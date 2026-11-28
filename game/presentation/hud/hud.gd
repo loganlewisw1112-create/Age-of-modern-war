@@ -1040,6 +1040,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_move_infantry", "Move Infantry Here", {})
 			_add_understrike_action(bid, "understrike_secure_sector", "Secure Sector", {})
 			_add_understrike_action(bid, "understrike_bore_exit", "Bore Surface Exit", {})
+			_add_understrike_action(bid, "understrike_emerge_vehicle", "Deploy Through Exit", {})
 			produces = []
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
@@ -1178,7 +1179,7 @@ func _understrike_command(base: Dictionary, bunker: Dictionary) -> Dictionary:
 			"power", "storage", "air": cmd.type = "understrike_toggle_utility"
 	if cmd.type == "understrike_build_room":
 		cmd.room = _understrike_room_picker.get_selected_metadata()
-	elif cmd.type in ["understrike_lift", "understrike_service"]:
+	elif cmd.type in ["understrike_lift", "understrike_service", "understrike_emerge_vehicle"]:
 		var occupants: Array = floors[index].get("vehicles", [])
 		cmd.up = not occupants.is_empty()
 		var picked := int(_understrike_vehicle_picker.get_selected_metadata()) if _understrike_vehicle_picker.selected >= 0 else -1
@@ -1469,7 +1470,10 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							tip = "Order stationed infantry to retake this sector."
 						elif order.type == "understrike_bore_exit":
 							btn.text = "Surface Exit Ready" if floor.has("surface_exit") else ("Boring Surface Exit" if floor.has("boring") else "Bore Surface Exit")
-							tip = "Open an alternate infantry deployment route. Cost 300 credits and 100 ore."
+							tip = "Open an alternate deployment route. Cost 300 credits and 100 ore."
+						elif order.type == "understrike_emerge_vehicle":
+							btn.visible = floor.has("surface_exit") and not floor.get("vehicles", []).is_empty()
+							tip = "Deploy the selected parked vehicles through this floor's alternate exit."
 						if tip.is_empty():
 							tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
 						if order.type == "understrike_service_template":

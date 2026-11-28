@@ -274,3 +274,14 @@ func test_breakthrough_resumes_and_deploys_infantry() -> void:
 	if check(w.entities.has(soldier), "infantry return to surface"):
 		check(Vector2(level.surface_exit).distance_to(w.entities[soldier].pos) < 3.0,
 			"infantry emerge from the alternate exit")
+	var vehicle := w.spawn_unit("ifv", 0, bunker.pos)
+	level.vehicles = [w.entities[vehicle]]
+	w.entities.erase(vehicle)
+	w.cache.erase("sim_index")
+	Understrike._track(w, bunker)
+	do_cmd(w, 0, {"type": "understrike_emerge_vehicle", "building_id": id, "floor_id": level.id,
+		"vehicle_id": vehicle})
+	if check(w.entities.has(vehicle), "vehicle emerges with its original ID"):
+		check(Vector2(level.surface_exit).distance_to(w.entities[vehicle].pos) < 3.0,
+			"vehicle emerges from the alternate exit")
+	check(level.vehicles.is_empty(), "the parked vehicle is removed from the floor")

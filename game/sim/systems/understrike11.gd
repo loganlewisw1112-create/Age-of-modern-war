@@ -62,6 +62,16 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var floors: Array = entrance.get("understrike_floors", [])
 	if floors.is_empty():
 		return "Finish the bunker entrance before excavating."
+	if cmd.type == "understrike_emerge_vehicle":
+		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
+		if not floor.has("surface_exit") or floor.has("occupied_by") or floor.has("raid"):
+			return "This floor needs a secure surface exit."
+		var vehicles := _return_load(floor, int(cmd.get("vehicle_id", -1)))
+		if vehicles.is_empty():
+			return "Park a vehicle on this floor first."
+		if _infantry_exits(w, entrance, int(floor.id), "vehicle").size() < vehicles.size():
+			return "Clear the surface exit before deploying vehicles."
+		return ""
 	if cmd.type == "understrike_bore_exit":
 		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
 		if floor.is_empty() or floor.has("occupied_by") or floor.has("raid"):
@@ -197,6 +207,17 @@ static func _remaining_ticks(w: SimWorld, job: Dictionary) -> int:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var id := int(cmd.building_id)
 	var entrance: Dictionary = w.entities[id]
+	if cmd.type == "understrike_emerge_vehicle":
+		var floor := _floor(entrance, int(cmd.floor_id))
+		var vehicles := _return_load(floor, int(cmd.get("vehicle_id", -1)))
+		_return_vehicles(w, vehicles, _infantry_exits(w, entrance, int(floor.id), "vehicle"))
+		var room: Dictionary = floor.get("room", {})
+		for unit in vehicles:
+			floor.vehicles.erase(unit)
+			if int(room.get("priority_vehicle", -1)) == int(unit.id):
+				room.erase("priority_vehicle")
+		w.emit("UnderstrikeVehiclesEmerged", {"building_id": id, "floor_id": floor.id, "count": vehicles.size()})
+		return
 	if cmd.type == "understrike_bore_exit":
 		var floor := _floor(entrance, int(cmd.floor_id))
 		if w.spend(int(cmd.issuer), {"credits": 300, "ore": 100}, "understrike_bore_exit"):
@@ -458,7 +479,7 @@ static func _breakthrough_site(w: SimWorld, entrance: Dictionary) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-static func _infantry_exits(w: SimWorld, entrance: Dictionary, floor_id: int = -1) -> Array:
+static func _infantry_exits(w: SimWorld, entrance: Dictionary, floor_id: int = -1, move_class: String = "foot") -> Array:
 	var points := []
 	var occupied := {}
 	for e in SimWorld.SimIndex.of(w, "unit"):
@@ -467,7 +488,7 @@ static func _infantry_exits(w: SimWorld, entrance: Dictionary, floor_id: int = -
 	var alternate: bool = floor.has("surface_exit") and not floor.has("occupied_by")
 	var origin: Vector2i = floor.surface_exit if alternate else entrance.cell
 	for cell in SimWorld.Construction.ring_cells(origin, 1 if alternate else int(entrance.size), 1):
-		if not occupied.has(cell) and w.in_bounds(cell) and Movement.is_passable(w, cell, "foot") \
+		if not occupied.has(cell) and w.in_bounds(cell) and Movement.is_passable(w, cell, move_class) \
 				and not SimWorld.Construction.building_at_cell(w, cell):
 			points.append(Vector2(cell) + Vector2(0.5, 0.5))
 	return points
