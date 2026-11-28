@@ -1039,6 +1039,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_deploy_infantry", "Deploy Infantry", {})
 			_add_understrike_action(bid, "understrike_move_infantry", "Move Infantry Here", {})
 			_add_understrike_action(bid, "understrike_secure_sector", "Secure Sector", {})
+			_add_understrike_action(bid, "understrike_bore_exit", "Bore Surface Exit", {})
 			produces = []
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
@@ -1466,6 +1467,9 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						elif order.type == "understrike_secure_sector":
 							btn.visible = floor.has("raid") or floor.has("occupied_by")
 							tip = "Order stationed infantry to retake this sector."
+						elif order.type == "understrike_bore_exit":
+							btn.text = "Surface Exit Ready" if floor.has("surface_exit") else ("Boring Surface Exit" if floor.has("boring") else "Bore Surface Exit")
+							tip = "Open an alternate infantry deployment route. Cost 300 credits and 100 ore."
 						if tip.is_empty():
 							tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
 						if order.type == "understrike_service_template":

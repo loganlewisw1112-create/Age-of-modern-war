@@ -385,6 +385,14 @@ static func build(w) -> void:
 				"powered": SimWorld.Understrike11.bunker_has_power(w, entrance)})
 		if not shafts.is_empty():
 			snap["understrike_shafts"] = shafts
+	if w.sys_state.has(SimWorld.Understrike11.SECTORS):
+		var exits := []
+		for id in w.sys_state[SimWorld.Understrike11.SECTORS]:
+			var bunker: Dictionary = w.entities.get(id, {})
+			for level in bunker.get("understrike_floors", []):
+				if level.has("surface_exit"):
+					exits.append({"cell": level.surface_exit, "owner": bunker.owner})
+		snap["understrike_exits"] = exits
 	if w.sys_state.has("coalition_buildings10") or w.factions.values().any(func(side): return side.get("faction_def", "") == "shadow_coalition"):
 		snap["g10_building_art"] = SimWorld.CoalitionBuildings10.display_snapshot(w, statics)
 	if w.sys_state.has("coalition10"):

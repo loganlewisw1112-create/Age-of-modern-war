@@ -245,3 +245,32 @@ func test_sector_occupation_recovery_after_reload() -> void:
 	do_cmd(loaded, 0, {"type": "understrike_secure_sector", "building_id": id, "floor_id": first.id})
 	loaded.run_ticks(20)
 	check(Understrike.room_online(saved, "storage"), "recapture restores the module")
+
+
+func test_breakthrough_resumes_and_deploys_infantry() -> void:
+	var w := make_world()
+	w.credit(0, {"credits": 1000, "ore": 300}, "test")
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var site: Vector2i = hq.cell + Vector2i(4, 0)
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, site, true)
+	var bunker: Dictionary = w.entities[id]
+	var level: Dictionary = bunker.understrike_floors[0]
+	w.run_ticks(20)
+	var order := {"type": "understrike_bore_exit", "issuer": 0, "building_id": id, "floor_id": level.id}
+	if not check_eq(w.preview_command(order), "", "surface exit has a legal site"):
+		return
+	do_cmd(w, 0, order)
+	w.run_ticks(75)
+	var loaded := SimWorld.from_dict(w.to_dict().duplicate(true))
+	w.run_ticks(130)
+	loaded.run_ticks(130)
+	check_eq(w.state_hash(), loaded.state_hash(), "boring resumes identically after reload")
+	if not check(level.has("surface_exit"), "completed job opens an alternate exit"):
+		return
+	var soldier := w.spawn_unit("rifleman", 0, bunker.pos)
+	Understrike.quarter_squad(w, bunker, [soldier])
+	do_cmd(w, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": level.id})
+	do_cmd(w, 0, {"type": "understrike_deploy_infantry", "building_id": id, "floor_id": level.id})
+	if check(w.entities.has(soldier), "infantry return to surface"):
+		check(Vector2(level.surface_exit).distance_to(w.entities[soldier].pos) < 3.0,
+			"infantry emerge from the alternate exit")

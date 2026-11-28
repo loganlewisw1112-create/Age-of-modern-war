@@ -62,6 +62,17 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var floors: Array = entrance.get("understrike_floors", [])
 	if floors.is_empty():
 		return "Finish the bunker entrance before excavating."
+	if cmd.type == "understrike_bore_exit":
+		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
+		if floor.is_empty() or floor.has("occupied_by") or floor.has("raid"):
+			return "Select a secure excavated floor."
+		if floor.has("surface_exit") or floor.has("boring"):
+			return "This floor already has a breakthrough or a boring job."
+		if not bunker_has_power(w, entrance):
+			return "Restore bunker power."
+		if _breakthrough_site(w, entrance) == Vector2i(-1, -1):
+			return "No suitable explored ground for an exit."
+		return w.can_afford(fid, {"credits": 300, "ore": 100})
 	if cmd.type == "understrike_secure_sector":
 		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
 		if floor.is_empty() or (not floor.has("raid") and not floor.has("occupied_by")):
@@ -81,7 +92,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if cmd.type == "understrike_deploy_infantry":
 		if infantry_on_floor(entrance, int(cmd.get("floor_id", -1))).is_empty():
 			return "No infantry are stationed on this floor."
-		if _infantry_exits(w, entrance).is_empty():
+		if _infantry_exits(w, entrance, int(cmd.get("floor_id", -1))).is_empty():
 			return "Clear the entrance before deploying infantry."
 		return ""
 	if cmd.type == "understrike_assign_guards":
@@ -186,6 +197,12 @@ static func _remaining_ticks(w: SimWorld, job: Dictionary) -> int:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var id := int(cmd.building_id)
 	var entrance: Dictionary = w.entities[id]
+	if cmd.type == "understrike_bore_exit":
+		var floor := _floor(entrance, int(cmd.floor_id))
+		if w.spend(int(cmd.issuer), {"credits": 300, "ore": 100}, "understrike_bore_exit"):
+			floor.boring = {"cell": _breakthrough_site(w, entrance), "ticks": 200}
+			_track(w, entrance)
+		return
 	if cmd.type == "understrike_secure_sector":
 		var floor := _floor(entrance, int(cmd.floor_id))
 		floor.secure_order = true
@@ -200,7 +217,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if cmd.type == "understrike_deploy_infantry":
 		var reserve := bunked_infantry(entrance)
 		var selected := infantry_on_floor(entrance, int(cmd.get("floor_id", -1)))
-		var exits := _infantry_exits(w, entrance)
+		var exits := _infantry_exits(w, entrance, int(cmd.get("floor_id", -1)))
 		var deploying := selected.slice(0, exits.size())
 		for unit in deploying:
 			reserve.erase(unit)
@@ -428,12 +445,28 @@ static func quarter_squad(w: SimWorld, entrance: Dictionary, ids: Array) -> void
 	_track(w, entrance)
 
 
-static func _infantry_exits(w: SimWorld, entrance: Dictionary) -> Array:
+static func _breakthrough_site(w: SimWorld, entrance: Dictionary) -> Vector2i:
+	for cell in SimWorld.Construction.ring_cells(entrance.cell, int(entrance.size), 5):
+		if not w.in_bounds(cell) or not Terrain.buildable(w.terrain_at(cell)):
+			continue
+		if SimWorld.Construction.building_at_cell(w, cell) or not w.is_visible(int(entrance.owner), Vector2(cell) + Vector2(0.5, 0.5)):
+			continue
+		if entrance.understrike_floors.any(func(floor):
+			return floor.get("surface_exit") == cell or floor.get("boring", {}).get("cell") == cell):
+			continue
+		return cell
+	return Vector2i(-1, -1)
+
+
+static func _infantry_exits(w: SimWorld, entrance: Dictionary, floor_id: int = -1) -> Array:
 	var points := []
 	var occupied := {}
 	for e in SimWorld.SimIndex.of(w, "unit"):
 		occupied[w.cell_of(e.pos)] = true
-	for cell in SimWorld.Construction.ring_cells(entrance.cell, int(entrance.size), 1):
+	var floor := _floor(entrance, floor_id)
+	var alternate: bool = floor.has("surface_exit") and not floor.has("occupied_by")
+	var origin: Vector2i = floor.surface_exit if alternate else entrance.cell
+	for cell in SimWorld.Construction.ring_cells(origin, 1 if alternate else int(entrance.size), 1):
 		if not occupied.has(cell) and w.in_bounds(cell) and Movement.is_passable(w, cell, "foot") \
 				and not SimWorld.Construction.building_at_cell(w, cell):
 			points.append(Vector2(cell) + Vector2(0.5, 0.5))
@@ -548,6 +581,15 @@ static func _tick_operations(w: SimWorld) -> void:
 		var work_rate := _work_rate(w, entrance)
 		var keep := not bunked_infantry(entrance).is_empty()
 		for floor in entrance.understrike_floors:
+			if floor.has("boring"):
+				keep = true
+				if powered and not floor.has("occupied_by") and not floor.has("raid"):
+					var job: Dictionary = floor.boring
+					job.ticks = maxi(0, int(job.ticks) - 1)
+					if int(job.ticks) == 0 and Terrain.buildable(w.terrain_at(job.cell)) and not SimWorld.Construction.building_at_cell(w, job.cell):
+						floor.surface_exit = job.cell
+						floor.erase("boring")
+						w.emit("UnderstrikeBreakthroughOpened", {"building_id": id, "floor_id": floor.id, "cell": floor.surface_exit})
 			var room: Dictionary = floor.get("room", {})
 			var building := int(room.get("remaining_ticks", 0)) > 0
 			var repairing := false
