@@ -92,3 +92,6 @@ Expanded owner-approved design authority: eleven base-game experiences, includin
 ## G21 — Beyond Evolution extension (2026-11-27)
 
 G21 release follows G20; see dedicated delivery plan. Existing G17 acceptance and G18–G20 ordering unchanged. Planned only; no runtime or frozen gate changes. This additive scope supersedes earlier two-DLC-only roadmap wording where applicable, not earlier mode restrictions. [Master GDD](BEYOND_EVOLUTION_GDD.md) · [Architecture](BEYOND_EVOLUTION_ARCHITECTURE.md) · [Delivery](BEYOND_EVOLUTION_DELIVERY_PLAN.md).
+
+## G19–G22 frontier integration amendment
+G19 adds functional habitats, initial extraterrestrial wildlife, surveys, research outposts and automated expeditions. G20 adds territorial claims, species distribution, first contact and autonomous societies through existing XG/Forge. G21 adds engineered habitat compatibility, lineage, succession, invasive species and restoration. G22 follows full G21 acceptance and delivers [Hostile Frontiers](HOSTILE_FRONTIERS_GDD.md). Acceptance: prior releases independently complete, no unowned runtime work, migration preserves existing state, five directors only, VANGUARD human_a only. [Detailed gates](HOSTILE_FRONTIERS_DELIVERY.md).
