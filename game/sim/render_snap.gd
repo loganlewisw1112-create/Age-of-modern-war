@@ -382,7 +382,7 @@ static func build(w) -> void:
 				vehicles.append({"id": unit.id, "def": unit.def, "kind": "unit", "apron": apron})
 			shafts.append({"id": id, "opening": opening, "travel": travel, "vehicles": vehicles,
 				"phase": lift.phase, "ticks": lift.ticks, "up": lift.up,
-				"powered": SimWorld.Understrike11._has_power(w, int(entrance.owner))})
+				"powered": SimWorld.Understrike11.bunker_has_power(w, entrance)})
 		if not shafts.is_empty():
 			snap["understrike_shafts"] = shafts
 	if w.sys_state.has("coalition_buildings10") or w.factions.values().any(func(side): return side.get("faction_def", "") == "shadow_coalition"):

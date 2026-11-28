@@ -1035,6 +1035,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_build_room", "Build Workshop", {})
 			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {})
 			_add_understrike_action(bid, "understrike_service", "Prioritize Repair", {})
+			_add_understrike_action(bid, "understrike_service_template", "Service Template", {})
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
 			var btn := _card_button(String(p.name), HT.cost_text(p.cost), String(p.get("hotkey", "")), String(item))
@@ -1359,7 +1360,7 @@ func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 		_update_understrike_floors(ents[0].get("understrike_floors", []))
 		var selected := int(_understrike_vehicle_picker.get_selected_metadata()) if _understrike_vehicle_picker.selected >= 0 else -1
 		_understrike_view.display(ents[0], _understrike_depth, _understrike_mode,
-			SimWorld.Understrike11._has_power(w, pf), selected)
+			SimWorld.Understrike11.bunker_has_power(w, ents[0]), selected)
 	for rec in _card_buttons:
 		var btn: Button = rec.btn
 		var reason := ""
@@ -1416,11 +1417,16 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							var ticks := int(installed.remaining_ticks)
 							btn.text = "%s · %ds" % [name, ceili(ticks * SimWorld.DT)] if ticks > 0 else "%s Ready" % name
 						tip = "Floor B%d · %s" % [index + 1, HT.cost_text_long(room.cost)]
+						if room.has("function"):
+							tip += "\n" + String(room.function)
 						if not installed.is_empty() and int(installed.remaining_ticks) > 0 \
-								and not SimWorld.Understrike11._has_power(w, pf):
+								and not SimWorld.Understrike11.bunker_has_power(w, ents[0]):
 							reason = "Construction paused. Restore surface power."
 					else:
 						tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
+						if order.type == "understrike_service_template":
+							tip = "Fits backup power and a vehicle workshop on the two shallowest empty floors. " \
+								+ HT.cost_text_long(SimWorld.Understrike11.SERVICE_TEMPLATE)
 						if order.type == "understrike_lift":
 							if not lift.is_empty():
 								const PHASE_NAMES := {"opening": "Opening hatch", "boarding": "Vehicles approaching",

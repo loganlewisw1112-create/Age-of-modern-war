@@ -189,6 +189,7 @@ const COMMANDS := {
 	"understrike_build_room": Understrike11,
 	"understrike_lift": Understrike11,
 	"understrike_service": Understrike11,
+	"understrike_service_template": Understrike11,
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -1068,6 +1069,7 @@ static func from_dict(d: Dictionary) -> SimWorld:
 	w.memory = d.memory
 	w.ai_state = d.ai_state
 	w.sys_state = d.sys_state
+	Understrike11.restore_parked_tracking(w)
 	Movement.rebuild_nav(w)
 	return w
 

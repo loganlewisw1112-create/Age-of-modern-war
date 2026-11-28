@@ -8,13 +8,15 @@ const OPERATIONS := "understrike11_operations"
 const HATCH_TICKS := 23
 const TRANSFER_TICKS := 23
 const TRAVEL_TICKS := 48
+const ROOM_BUILD_TICKS := 100
+const SERVICE_TEMPLATE := {"credits": 330, "ore": 65}
 const ROOMS := {
-	"workshop": {"name": "Vehicle Workshop", "cost": {"credits": 180, "ore": 35}},
-	"storage": {"name": "Storage", "cost": {"credits": 100, "ore": 15}},
+	"workshop": {"name": "Vehicle Workshop", "cost": {"credits": 180, "ore": 35}, "function": "Repairs parked vehicles"},
+	"storage": {"name": "Storage", "cost": {"credits": 100, "ore": 15}, "function": "Salvages usable material from new excavation"},
 	"security": {"name": "Security", "cost": {"credits": 130, "ore": 25}},
 	"barracks": {"name": "Barracks", "cost": {"credits": 140, "ore": 20}},
-	"power": {"name": "Power", "cost": {"credits": 150, "ore": 30}},
-	"air": {"name": "Air", "cost": {"credits": 100, "ore": 20}},
+	"power": {"name": "Power", "cost": {"credits": 150, "ore": 30}, "function": "Keeps this bunker running during grid outages"},
+	"air": {"name": "Air", "cost": {"credits": 100, "ore": 20}, "function": "Ventilation speeds excavation and room construction"},
 }
 const Movement = preload("res://sim/systems/movement.gd")
 const Transport = preload("res://sim/systems/transport.gd")
@@ -56,6 +58,10 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var floors: Array = entrance.get("understrike_floors", [])
 	if floors.is_empty():
 		return "Finish the bunker entrance before excavating."
+	if cmd.type == "understrike_service_template":
+		if _vacant_floors(entrance).size() < 2:
+			return "Excavate two unfitted floors for the workshop and backup power."
+		return w.can_afford(fid, SERVICE_TEMPLATE)
 	if cmd.type == "understrike_build_room":
 		var room := String(cmd.get("room", ""))
 		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
@@ -71,7 +77,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		var room: Dictionary = floor.get("room", {})
 		if room.get("type") != "workshop" or int(room.get("remaining_ticks", 0)) > 0:
 			return "Build a Vehicle Workshop on this floor first."
-		if not _has_power(w, fid):
+		if not bunker_has_power(w, entrance):
 			return "Restore surface power to service vehicles."
 		var units := _return_load(floor, int(cmd.get("vehicle_id", -1)))
 		if units.size() != 1 or int(cmd.get("vehicle_id", -1)) < 0:
@@ -89,7 +95,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var rock := rock_at(w, entrance.cell, depth)
 	if rock == "fault":
 		return "A fault crosses this shaft at the next floor. Use another bunker site."
-	if not _has_power(w, fid):
+	if not bunker_has_power(w, entrance):
 		return "Restore surface power before excavating."
 	return w.can_afford(fid, excavation_cost(depth, rock))
 
@@ -104,9 +110,29 @@ static func _has_power(w: SimWorld, fid: int) -> bool:
 	return int(faction.power_prod) > 0 and int(faction.power_prod) >= int(faction.power_use)
 
 
+static func room_online(entrance: Dictionary, type: String) -> bool:
+	for floor in entrance.get("understrike_floors", []):
+		var room: Dictionary = floor.get("room", {})
+		if room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0:
+			return true
+	return false
+
+
+static func bunker_has_power(w: SimWorld, entrance: Dictionary) -> bool:
+	return _has_power(w, int(entrance.owner)) or room_online(entrance, "power")
+
+
+static func _vacant_floors(entrance: Dictionary) -> Array:
+	return entrance.understrike_floors.filter(func(floor): return not floor.has("room"))
+
+
+static func _install_room(w: SimWorld, floor: Dictionary, type: String) -> void:
+	floor.room = {"id": w._new_id(), "type": type, "remaining_ticks": ROOM_BUILD_TICKS}
+
+
 static func excavation_status(w: SimWorld, id: int) -> String:
 	var job: Dictionary = w.sys_state.get(JOBS, {}).get(id, {})
-	if not _has_power(w, int(job.owner)):
+	if not bunker_has_power(w, w.entities[id]):
 		return "Excavation paused. Restore surface power."
 	return "Excavation in progress (%ds remaining)." % ceili(_remaining_ticks(w, job) * SimWorld.DT)
 
@@ -118,6 +144,13 @@ static func _remaining_ticks(w: SimWorld, job: Dictionary) -> int:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var id := int(cmd.building_id)
 	var entrance: Dictionary = w.entities[id]
+	if cmd.type == "understrike_service_template":
+		if w.spend(int(cmd.issuer), SERVICE_TEMPLATE, "understrike_service_template"):
+			var vacant := _vacant_floors(entrance)
+			_install_room(w, vacant[0], "power")
+			_install_room(w, vacant[1], "workshop")
+			_track(w, entrance)
+		return
 	if cmd.type == "understrike_service":
 		var room: Dictionary = _floor(entrance, int(cmd.floor_id)).room
 		room.priority_vehicle = int(cmd.vehicle_id)
@@ -127,7 +160,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		var room := String(cmd.room)
 		if w.spend(int(cmd.issuer), ROOMS[room].cost, "understrike_room"):
 			var floor := _floor(entrance, int(cmd.floor_id))
-			floor.room = {"id": w._new_id(), "type": room, "remaining_ticks": 100}
+			_install_room(w, floor, room)
 			_track(w, entrance)
 		return
 	if cmd.type == "understrike_lift":
@@ -163,17 +196,23 @@ static func tick(w: SimWorld) -> void:
 			continue
 		var remaining := _remaining_ticks(w, job)
 		job.remaining_ticks = remaining
-		if not _has_power(w, int(job.owner)):
+		if not bunker_has_power(w, entrance):
 			continue
-		job.remaining_ticks = remaining - 1
+		job.remaining_ticks = maxi(0, remaining - _work_rate(w, entrance))
 		if int(job.remaining_ticks) > 0:
 			continue
 		var floor := _new_floor(w, entrance, int(job.depth), String(job.get("rock", "soft rock")))
 		entrance.understrike_floors.append(floor)
+		if room_online(entrance, "storage"):
+			w.credit(int(entrance.owner), {"salvage": 12 * int(job.depth)}, "understrike_excavation_recovery")
 		jobs.erase(id)
 		w.emit("UnderstrikeFloorExcavated", {"building_id": id, "floor_id": floor.id})
 	if jobs.is_empty():
 		w.sys_state.erase(JOBS)
+
+
+static func _work_rate(w: SimWorld, entrance: Dictionary) -> int:
+	return 2 if w.tick % 2 == 0 and room_online(entrance, "air") else 1
 
 
 static func _floor(entrance: Dictionary, floor_id: int) -> Dictionary:
@@ -187,6 +226,32 @@ static func _track(w: SimWorld, entrance: Dictionary) -> void:
 	if not w.sys_state.has(OPERATIONS):
 		w.sys_state[OPERATIONS] = {}
 	w.sys_state[OPERATIONS][int(entrance.id)] = true
+
+
+static func restore_parked_tracking(w: SimWorld) -> void:
+	for entrance in w.entities.values():
+		if entrance.get("def") != ENTRANCE:
+			continue
+		for floor in entrance.get("understrike_floors", []):
+			if not floor.get("vehicles", []).is_empty():
+				_track(w, entrance)
+				break
+
+
+static func add_parked_population(w: SimWorld, pop: Dictionary) -> void:
+	for id in w.sys_state.get(OPERATIONS, {}):
+		var entrance: Dictionary = w.entities.get(id, {})
+		for floor in entrance.get("understrike_floors", []):
+			_count_vehicle_population(floor.get("vehicles", []), pop)
+		_count_vehicle_population(entrance.get("understrike_lift", {}).get("units", []), pop)
+
+
+static func _count_vehicle_population(units: Array, pop: Dictionary) -> void:
+	for unit in units:
+		var fid := int(unit.owner)
+		if pop.has(fid):
+			pop[fid] += int(Content.unit(unit.def).get("pop", 1))
+		_count_vehicle_population(unit.get("cargo", []), pop)
 
 
 static func _lift_positions(w: SimWorld, entrance: Dictionary, for_exit: bool = false) -> Array:
@@ -218,7 +283,7 @@ static func _nearby_vehicles(w: SimWorld, entrance: Dictionary, points: Array) -
 static func _lift_error(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> String:
 	if entrance.has("understrike_lift"):
 		return "The lift is already in use."
-	if not _has_power(w, int(entrance.owner)):
+	if not bunker_has_power(w, entrance):
 		return "Restore surface power to operate the lift."
 	var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
 	if floor.is_empty():
@@ -272,14 +337,15 @@ static func _tick_operations(w: SimWorld) -> void:
 		if entrance.is_empty():
 			active.erase(id)
 			continue
-		var powered := _has_power(w, int(entrance.owner))
+		var powered := bunker_has_power(w, entrance)
+		var work_rate := _work_rate(w, entrance)
 		var keep := false
 		for floor in entrance.understrike_floors:
 			var room: Dictionary = floor.get("room", {})
 			var building := int(room.get("remaining_ticks", 0)) > 0
 			var repairing := false
 			if powered and building:
-				room.remaining_ticks -= 1
+				room.remaining_ticks = maxi(0, int(room.remaining_ticks) - work_rate)
 			if powered and not building and room.get("type") == "workshop":
 				for unit in floor.get("vehicles", []):
 					var priority := int(room.get("priority_vehicle", -1)) == int(unit.id)
@@ -287,7 +353,7 @@ static func _tick_operations(w: SimWorld) -> void:
 					if priority and float(unit.hp) >= float(unit.max_hp):
 						room.erase("priority_vehicle")
 					repairing = repairing or float(unit.hp) < float(unit.max_hp)
-			keep = keep or building or repairing or (not powered and not floor.get("vehicles", []).is_empty())
+			keep = keep or building or repairing or not floor.get("vehicles", []).is_empty()
 		if entrance.has("understrike_lift"):
 			if powered:
 				_tick_lift(w, entrance)

@@ -168,7 +168,7 @@ func _draw_floor() -> void:
 	var room: Dictionary = floor.get("room", {})
 	var module_note := "Module slot available"
 	if not room.is_empty():
-		module_note = "Powered vehicle service" if room.type == "workshop" else "Module fitted • service controls pending"
+		module_note = String(SimWorld.Understrike11.ROOMS[room.type].get("function", "Module fitted • service controls pending"))
 	_label(Vector2(19, 188), module_note, TEXT, 12)
 	if int(lift.get("floor_id", -1)) == int(floor.id):
 		var route := "Lift to surface" if bool(lift.up) else "Lift to B%d" % (active + 1)
@@ -264,7 +264,8 @@ func _draw_module(floor: Dictionary, origin: Vector2, scale: float, selected: bo
 	if ticks > 0:
 		var worksite := back + Vector2(15, -15) * scale
 		draw_rect(Rect2(worksite, Vector2(42, 16) * scale), Color("#313c3d"), false, 2)
-		_meter(Rect2(worksite + Vector2(0, 19) * scale, Vector2(42, 3) * scale), 1.0 - ticks / 100.0, AMBER)
+		_meter(Rect2(worksite + Vector2(0, 19) * scale, Vector2(42, 3) * scale),
+			1.0 - float(ticks) / SimWorld.Understrike11.ROOM_BUILD_TICKS, AMBER)
 	else:
 		_draw_equipment(type, back + Vector2(18, -4) * scale, scale)
 	var label := String(SimWorld.Understrike11.ROOMS.get(type, {}).get("name", "Excavated sector"))

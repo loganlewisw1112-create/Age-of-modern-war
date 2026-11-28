@@ -61,6 +61,7 @@ static func tick(w: SimWorld) -> void:
 	if SimIndex.profiling:
 		t0 = SimIndex.pt("eco.blds", t0)
 	_pop_counts(w, pop)
+	SimWorld.Understrike11.add_parked_population(w, pop)
 	if SimIndex.profiling:
 		t0 = SimIndex.pt("eco.pop", t0)
 	var cap_max := _cap_max(false)

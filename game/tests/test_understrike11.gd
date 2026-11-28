@@ -98,6 +98,9 @@ func _verify_workshop_and_lift(w: SimWorld, bunker: Dictionary) -> void:
 	if not check_eq(cargo.size(), 2, "both vehicles reached the floor"):
 		return
 	check(float(cargo[0].hp) > 200.0, "powered workshop repairs parked vehicles")
+	var parked_pop := {0: 0}
+	Understrike.add_parked_population(w, parked_pop)
+	check_eq(parked_pop[0], 6, "parked IFVs still count toward population")
 	var priority := {"type": "understrike_service", "building_id": bunker.id,
 		"floor_id": floor.id, "vehicle_id": first}
 	var before := float(cargo[0].hp)
@@ -135,3 +138,38 @@ func test_other_factions_cannot_place_bunker() -> void:
 			"scenario placement rejects " + faction)
 		check(Construction.placement_error(w, 1, Understrike.ENTRANCE, Vector2i(1, 1))
 			.contains("another faction"), "construction rejects " + faction)
+
+
+func test_service_template_and_utility_rooms() -> void:
+	var w := make_world()
+	w.credit(0, {"credits": 2000, "ore": 500}, "test")
+	var site := Vector2i(20, 20)
+	while Understrike.rock_at(w, site, 5) == "fault":
+		site.x += 1
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, site, true)
+	var bunker: Dictionary = w.entities[id]
+	for depth in range(2, 5):
+		bunker.understrike_floors.append(Understrike._new_floor(w, bunker, depth, "soft rock"))
+	var template := {"type": "understrike_service_template", "issuer": 0, "building_id": id}
+	w.step()
+	check_eq(w.preview_command(template), "", "template available with vacant floors")
+	do_cmd(w, 0, template)
+	w.run_ticks(100)
+	check(Understrike.room_online(bunker, "power") and Understrike.room_online(bunker, "workshop"),
+		"template fits both modules")
+	var surface_supply: int = w.factions[0].power_prod
+	w.factions[0].power_prod = 0
+	check(Understrike.bunker_has_power(w, bunker), "backup room supports bunker during grid outage")
+	w.factions[0].power_prod = surface_supply
+	for pair in [[2, "air"], [3, "storage"]]:
+		do_cmd(w, 0, {"type": "understrike_build_room", "building_id": id,
+			"floor_id": bunker.understrike_floors[pair[0]].id, "room": pair[1]})
+	w.run_ticks(100)
+	check(Understrike.room_online(bunker, "air") and Understrike.room_online(bunker, "storage"),
+		"utility rooms complete through normal commands")
+	check(w.preview_command(template).contains("unfitted"), "template preserves fitted floors")
+	var salvage := int(w.factions[0].stock.salvage)
+	do_cmd(w, 0, {"type": "understrike_expand_floor", "building_id": id})
+	w.run_ticks(206)
+	check_eq(bunker.understrike_floors.size(), 5, "ventilation speeds even hard rock excavation")
+	check_eq(int(w.factions[0].stock.salvage) - salvage, 60, "storage recovers excavation salvage once")
