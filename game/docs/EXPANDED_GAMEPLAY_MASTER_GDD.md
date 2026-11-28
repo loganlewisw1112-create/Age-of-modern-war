@@ -66,3 +66,9 @@ All 34 new scenario families across five modes are approved design scope. Four D
 ## Navigation
 [BLACK OPERATIONS](BLACK_OPERATIONS_GDD.md) · [SIEGE WARFARE](SIEGE_WARFARE_GDD.md) · [CONQUEST](CONQUEST_GDD.md) · [COMMANDER'S CRUCIBLE](COMMANDERS_CRUCIBLE_GDD.md) · [WAR THEATRE](WAR_THEATRE_GDD.md).
 [Operational Intelligence](OPERATIONAL_INTELLIGENCE.md) · [World Archive](WORLD_ARCHIVE.md) · [Dynamic Scenario Engine](DYNAMIC_SCENARIO_ENGINE.md) · [Procedural world and engineering](PROCEDURAL_WORLD_AND_ENGINEERING.md) · [Creator toolkit](CREATOR_TOOLKIT_AND_WORKSHOP.md) · [Replay/spectator/records](REPLAY_SPECTATOR_AND_RECORDS.md) · [Player experience](PLAYER_EXPERIENCE.md) · [Platform product](PLATFORM_PRODUCT_ROADMAP.md) · [Production/release](PRODUCTION_RELEASE_FRAMEWORK.md) · [Integrated delivery](EXPANDED_GAMEPLAY_DELIVERY_PLAN.md).
+
+## Phase III approved expansion (2026-11-28)
+
+All eleven experiences retain classic RTS controls; optional automation, resource profiles, shared intelligence and modular content enhance compatible modes without mandatory micromanagement.
+
+Authoritative additive planning references: [Intelligence GDD](PHASE_III_INTELLIGENCE_GDD.md), [Architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [Templates](UNIVERSAL_TEMPLATE_LIBRARY.md), [Economy](RESOURCE_ENERGY_INDUSTRIAL_GDD.md), [Content bible](ECONOMIC_CONTENT_BIBLE.md), [Delivery](PHASE_III_INTELLIGENCE_DELIVERY.md). Existing frozen requirements remain protected; implementation and source verification are pending.
