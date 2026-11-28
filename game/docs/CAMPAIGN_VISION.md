@@ -1369,3 +1369,9 @@ G18 is final base-game completion: internet multiplayer, independently owned ope
 Inheritance and Living World stay strictly offline solo; persistent formation identity, archive, causal objectives, doctrines, modernization, recovery and assistance enhance them without new mandatory management. WAR THEATRE is separate, never merges into Dynasty and does not override personally played Inheritance battles.
 
 [Expanded master](EXPANDED_GAMEPLAY_MASTER_GDD.md) · [Integrated delivery](EXPANDED_GAMEPLAY_DELIVERY_PLAN.md) · [Shared scenario engine](DYNAMIC_SCENARIO_ENGINE.md). No implementation or gate completion claimed.
+
+## Phase III approved expansion (2026-11-28)
+
+Preserve authored chapters and personally played battles; cumulative decisions and surviving people, technology, industry, territory and relationships produce variants of four canonical endings and distinct Living World inheritance.
+
+Authoritative additive planning references: [Intelligence GDD](PHASE_III_INTELLIGENCE_GDD.md), [Architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [Templates](UNIVERSAL_TEMPLATE_LIBRARY.md), [Economy](RESOURCE_ENERGY_INDUSTRIAL_GDD.md), [Content bible](ECONOMIC_CONTENT_BIBLE.md), [Delivery](PHASE_III_INTELLIGENCE_DELIVERY.md). Existing frozen requirements remain protected; implementation and source verification are pending.
