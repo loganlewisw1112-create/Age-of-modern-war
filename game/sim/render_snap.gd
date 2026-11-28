@@ -359,6 +359,21 @@ static func build(w) -> void:
 	snap["wnd"] = wnd  # G7 WOUND7: z zone bits, f flags, p panic (see Wounds.render_entry)
 	if w.sys_state.has("creep"):
 		snap["creep"] = SimWorld.Creep.snap(w)  # G7 CREEP7 CR: creep field for presentation/view/creep_layer.gd
+	if w.sys_state.has(SimWorld.Understrike11.OPERATIONS):
+		var shafts := []
+		for id in w.sys_state[SimWorld.Understrike11.OPERATIONS]:
+			var entrance: Dictionary = w.entities.get(id, {})
+			var lift: Dictionary = entrance.get("understrike_lift", {})
+			if lift.is_empty():
+				continue
+			var opening := 1.0
+			if lift.phase == "opening":
+				opening = 1.0 - clampf(float(lift.ticks) / 12.0, 0, 1)
+			elif lift.phase == "closing":
+				opening = clampf(float(lift.ticks) / 12.0, 0, 1)
+			shafts.append({"pos": entrance.pos, "owner": entrance.owner, "opening": opening})
+		if not shafts.is_empty():
+			snap["understrike_shafts"] = shafts
 	if w.sys_state.has("coalition_buildings10") or w.factions.values().any(func(side): return side.get("faction_def", "") == "shadow_coalition"):
 		snap["g10_building_art"] = SimWorld.CoalitionBuildings10.display_snapshot(w, statics)
 	if w.sys_state.has("coalition10"):

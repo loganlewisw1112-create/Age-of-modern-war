@@ -59,6 +59,56 @@ func test_bunker_build_and_mid_excavation_save() -> void:
 	loaded.run_ticks(125)
 	check_eq(w.state_hash(), loaded.state_hash(), "resumed excavation is deterministic")
 	check_eq(bunker.understrike_floors.size(), 2, "exactly one floor was added")
+	if bunker.understrike_floors.size() != 2:
+		return
+	_verify_workshop_and_lift(w, bunker)
+
+
+func _verify_workshop_and_lift(w: SimWorld, bunker: Dictionary) -> void:
+	var floor: Dictionary = bunker.understrike_floors[1]
+	var room := {"type": "understrike_build_room", "building_id": bunker.id,
+		"floor_id": floor.id, "room": "workshop"}
+	do_cmd(w, 0, room)
+	w.run_ticks(100)
+	if not check_eq(floor.get("room", {}).get("remaining_ticks", -1), 0, "workshop completed"):
+		return
+	var points := Understrike._lift_positions(w, bunker)
+	if not check(points.size() >= 2, "two boarding positions"):
+		return
+	var first := w.spawn_unit("ifv", 0, points[0])
+	var second := w.spawn_unit("ifv", 0, points[1])
+	w.entities[first].hp = 200.0
+	var lift := {"type": "understrike_lift", "building_id": bunker.id, "floor_id": floor.id}
+	do_cmd(w, 0, lift)
+	w.run_ticks(16)
+	if not check_eq(bunker.get("understrike_lift", {}).get("phase"), "travelling", "both IFVs boarded"):
+		return
+	SimWorld.RenderSnap.build(w)
+	check_eq(w.render_snap.get("understrike_shafts", []).size(), 1, "active lift has a surface render record")
+	var path := "user://understrike11-lift.sav"
+	check_eq(SaveSystem.save(w, path), "", "mid-trip save")
+	var loaded: SimWorld = SaveSystem.load(path)
+	DirAccess.remove_absolute(path)
+	if not check(loaded != null, "load mid-trip"):
+		return
+	w.run_ticks(80)
+	loaded.run_ticks(80)
+	check_eq(w.state_hash(), loaded.state_hash(), "mid-trip resume preserves floor and cargo state")
+	var cargo: Array = floor.get("vehicles", [])
+	if not check_eq(cargo.size(), 2, "both vehicles reached the floor"):
+		return
+	check(float(cargo[0].hp) > 200.0, "powered workshop repairs parked vehicles")
+	lift.up = true
+	do_cmd(w, 0, lift)
+	do_cmd(loaded, 0, lift)
+	w.run_ticks(75)
+	loaded.run_ticks(75)
+	check_eq(w.state_hash(), loaded.state_hash(), "return is deterministic after reload")
+	if not check(w.entities.has(first) and w.entities.has(second), "both original vehicle IDs returned"):
+		return
+	check(floor.get("vehicles", []).is_empty(), "return leaves no duplicate vehicles underground")
+	check_eq(w.cell_of(w.entities[first].pos) == w.cell_of(w.entities[second].pos), false,
+		"returned vehicles have distinct exit cells")
 
 
 func test_other_factions_cannot_place_bunker() -> void:

@@ -45,10 +45,32 @@ func _draw_body() -> void:
 		_draw_rings()
 	else:
 		_draw_g6_over()
+		_draw_understrike_lifts()
 		_draw_bars()
 		_draw_rally()
 		_draw_ghost()
 		_draw_marquee()
+
+
+func _draw_understrike_lifts() -> void:
+	for shaft in mv.snap.get("understrike_shafts", []):
+		if int(shaft.owner) != int(mv.player_fid):
+			continue
+		var center: Vector2 = shaft.pos
+		_draw_lift_plate(center, 0.0, 1.0, Color("#111b20"))
+		var slide := float(shaft.opening) * 0.72
+		_draw_lift_plate(center, -slide, 0.5 - slide, Color("#586a6b"))
+		_draw_lift_plate(center, 0.5 + slide, 1.0 + slide, Color("#586a6b"))
+
+
+func _draw_lift_plate(center: Vector2, x0: float, x1: float, color: Color) -> void:
+	var vertices := PackedVector2Array()
+	for offset in [Vector2(x0 - 0.5, -0.7), Vector2(x1 - 0.5, -0.7),
+			Vector2(x1 - 0.5, 0.7), Vector2(x0 - 0.5, 0.7)]:
+		vertices.append(_w2s(center + offset))
+	draw_colored_polygon(vertices, color)
+	vertices.append(vertices[0])
+	draw_polyline(vertices, Color("#a4aaa5"), 1.5, true)
 
 
 # ---------------------------------------------------------------- G6 (VIEW6) overlays

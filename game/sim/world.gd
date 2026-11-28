@@ -186,6 +186,8 @@ const COMMANDS := {
 	"gather": Gather,
 	"build": Construction,
 	"understrike_expand_floor": Understrike11,
+	"understrike_build_room": Understrike11,
+	"understrike_lift": Understrike11,
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -910,6 +912,8 @@ func destroy(id: int, cause: String, killer_owner: int = NEUTRAL) -> void:
 	Death71.on_destroyed(self, e)
 	if e.kind == "building":
 		Movement.on_footprint_changed(self, e.cell, int(e.size), false)
+		if e.def == Understrike11.ENTRANCE:
+			Understrike11.on_entrance_destroyed(self, e, killer_owner)
 		_spawn_wreck(e)
 	elif e.kind == "unit":
 		if Content.unit(e.def).get("leaves_wreck", false):

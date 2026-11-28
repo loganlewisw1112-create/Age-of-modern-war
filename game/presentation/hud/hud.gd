@@ -107,6 +107,9 @@ var _alerts: Array = []   # {text, color, born}
 var _alert_throttle: Dictionary = {}
 var _acc: float = 0.0
 var _card_sig: String = ""
+var _understrike_depth := 0
+var _understrike_mode := 0
+var _understrike_view: Control
 var _queue_sig: String = ""
 var _card_buttons: Array = []   # {btn, kind, ...}
 var _queue_bars: Array = []
@@ -961,6 +964,9 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 
 
 func _clear_card() -> void:
+	if is_instance_valid(_understrike_view):
+		_understrike_view.queue_free()
+		_understrike_view = null
 	cardbar.release()   # G7 CARDBAR8: facility card buttons back to their stash before the grid is emptied
 	_card_buttons.clear()
 	_card_pager = null
@@ -1003,10 +1009,24 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		_card_title.text = "TRAIN" if not produces.is_empty() else String(d.name).to_upper()
 		var bid: int = int(b.id)
 		if b.def == SimWorld.Understrike11.ENTRANCE:
+			_understrike_view = preload("res://presentation/hud/understrike_view.gd").new()
+			_card_cv.add_child(_understrike_view)
+			_card_cv.move_child(_understrike_view, 0)
 			var excavation := {"type": "understrike_expand_floor", "building_id": bid, "issuer": _pf()}
 			var expand := _card_button("Expand Floor", "", "", "")
 			expand.pressed.connect(_issue.bind(excavation))
 			_card_buttons.append({"btn": expand, "kind": "understrike", "cmd": excavation})
+			var view := _card_button("Surface / Cutaway / Floor", "", "", "")
+			view.pressed.connect(func(): _understrike_mode = (_understrike_mode + 1) % 3)
+			_card_buttons.append({"btn": view, "kind": "understrike_view"})
+			var floor_button := _card_button("Cycle Floor", "", "", "")
+			floor_button.pressed.connect(func(): _understrike_depth += 1)
+			_card_buttons.append({"btn": floor_button, "kind": "understrike_floor"})
+			for room in SimWorld.Understrike11.ROOMS:
+				_add_understrike_action(bid, "understrike_build_room",
+					SimWorld.Understrike11.ROOMS[room].name, {"room": room})
+			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {"up": false})
+			_add_understrike_action(bid, "understrike_lift", "Return Vehicles", {"up": true})
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
 			var btn := _card_button(String(p.name), HT.cost_text(p.cost), String(p.get("hotkey", "")), String(item))
@@ -1027,6 +1047,14 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 	g2_cmd.compact(_card_grid)
 	# G5 (UI5a): one fit routine for every card (replaces the G3a/G3b per-case shrinking)
 	_fit_card()
+
+
+func _add_understrike_action(bid: int, type: String, title: String, args: Dictionary) -> void:
+	var cmd := {"type": type, "building_id": bid, "issuer": _pf()}
+	cmd.merge(args)
+	var btn := _card_button(title, "", "", "")
+	btn.pressed.connect(_issue.bind(cmd))
+	_card_buttons.append({"btn": btn, "kind": "understrike_action", "cmd": cmd})
 
 
 ## G6 (UI6a): the research projects this side can see, from Progression.research_list (the sim hides
@@ -1193,6 +1221,8 @@ func _register_hotkey(key: String, btn: Button) -> void:
 func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 	var pf := _pf()
 	var hint := ""
+	if is_instance_valid(_understrike_view) and not ents.is_empty():
+		_understrike_view.display(ents[0], _understrike_depth, _understrike_mode)
 	for rec in _card_buttons:
 		var btn: Button = rec.btn
 		var reason := ""
@@ -1224,6 +1254,33 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 			btn.text = "Expand Floor (%d/%d)" % [floors.size(), SimWorld.Understrike11.MAX_FLOORS]
 			var rock := SimWorld.Understrike11.rock_at(w, ents[0].cell, depth)
 			tip = "%s • %s" % [rock.capitalize(), HT.cost_text_long(SimWorld.Understrike11.excavation_cost(depth, rock))]
+		elif kind.begins_with("understrike_"):
+			var floors: Array = ents[0].get("understrike_floors", [])
+			if floors.is_empty():
+				continue
+			var index := posmod(_understrike_depth, floors.size())
+			var floor: Dictionary = floors[index]
+			var lift: Dictionary = ents[0].get("understrike_lift", {})
+			match kind:
+				"understrike_view":
+					var views := ["Surface", "Cutaway", "Floor"]
+					btn.text = "View: " + views[_understrike_mode]
+					if _understrike_mode == 1:
+						btn.text += " • %d floors" % floors.size()
+					if not lift.is_empty():
+						btn.text += " • Lift %s" % String(lift.phase)
+				"understrike_floor":
+					var room: Dictionary = floor.get("room", {})
+					var title := String(SimWorld.Understrike11.ROOMS.get(room.get("type", ""), {}).get("name", "Empty"))
+					if int(room.get("remaining_ticks", 0)) > 0:
+						title += " (building)"
+					btn.text = "B%d • %s • %d vehicles" % [index + 1, title, floor.get("vehicles", []).size()]
+					tip = "Click to cycle excavated floors."
+				"understrike_action":
+					rec.cmd.floor_id = int(floor.id)
+					reason = w.preview_command(rec.cmd)
+					if rec.cmd.has("room"):
+						tip = HT.cost_text_long(SimWorld.Understrike11.ROOMS[rec.cmd.room].cost)
 		elif kind == "research_cancel":
 			reason = "" if String(w.factions[pf].get("research", {}).get("active", "")) != "" else "No project is active."
 			tip = "Cancel the active project (full refund; its progress is lost)."

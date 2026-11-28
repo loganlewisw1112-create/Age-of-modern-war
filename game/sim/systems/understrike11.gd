@@ -4,6 +4,17 @@ extends RefCounted
 const ENTRANCE := "a_understrike_entrance"
 const MAX_FLOORS := 15
 const JOBS := "understrike11_excavations"
+const OPERATIONS := "understrike11_operations"
+const ROOMS := {
+	"workshop": {"name": "Vehicle Workshop", "cost": {"credits": 180, "ore": 35}},
+	"storage": {"name": "Storage", "cost": {"credits": 100, "ore": 15}},
+	"security": {"name": "Security", "cost": {"credits": 130, "ore": 25}},
+	"barracks": {"name": "Barracks", "cost": {"credits": 140, "ore": 20}},
+	"power": {"name": "Power", "cost": {"credits": 150, "ore": 30}},
+	"air": {"name": "Air", "cost": {"credits": 100, "ore": 20}},
+}
+const Movement = preload("res://sim/systems/movement.gd")
+const Transport = preload("res://sim/systems/transport.gd")
 
 
 static func open_first_floor(w: SimWorld, entrance: Dictionary) -> void:
@@ -42,6 +53,16 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var floors: Array = entrance.get("understrike_floors", [])
 	if floors.is_empty():
 		return "Finish the bunker entrance before excavating."
+	if cmd.type == "understrike_build_room":
+		var room := String(cmd.get("room", ""))
+		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
+		if floor.is_empty() or not ROOMS.has(room):
+			return "Select an excavated floor and a room."
+		if floor.has("room"):
+			return "This floor already has a room."
+		return w.can_afford(fid, ROOMS[room].cost)
+	if cmd.type == "understrike_lift":
+		return _lift_error(w, entrance, cmd)
 	if floors.size() >= MAX_FLOORS:
 		return "This bunker has reached its floor limit."
 	if w.sys_state.get(JOBS, {}).has(id):
@@ -79,6 +100,16 @@ static func _remaining_ticks(w: SimWorld, job: Dictionary) -> int:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var id := int(cmd.building_id)
 	var entrance: Dictionary = w.entities[id]
+	if cmd.type == "understrike_build_room":
+		var room := String(cmd.room)
+		if w.spend(int(cmd.issuer), ROOMS[room].cost, "understrike_room"):
+			var floor := _floor(entrance, int(cmd.floor_id))
+			floor.room = {"id": w._new_id(), "type": room, "remaining_ticks": 100}
+			_track(w, entrance)
+		return
+	if cmd.type == "understrike_lift":
+		_start_lift(w, entrance, cmd)
+		return
 	var depth: int = entrance.understrike_floors.size() + 1
 	var rock := rock_at(w, entrance.cell, depth)
 	if not w.spend(int(cmd.issuer), excavation_cost(depth, rock), "understrike_excavation"):
@@ -95,6 +126,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 
 
 static func tick(w: SimWorld) -> void:
+	_tick_operations(w)
 	if not w.sys_state.has(JOBS):
 		return
 	var jobs: Dictionary = w.sys_state[JOBS]
@@ -119,3 +151,191 @@ static func tick(w: SimWorld) -> void:
 		w.emit("UnderstrikeFloorExcavated", {"building_id": id, "floor_id": floor.id})
 	if jobs.is_empty():
 		w.sys_state.erase(JOBS)
+
+
+static func _floor(entrance: Dictionary, floor_id: int) -> Dictionary:
+	for floor in entrance.get("understrike_floors", []):
+		if int(floor.id) == floor_id:
+			return floor
+	return {}
+
+
+static func _track(w: SimWorld, entrance: Dictionary) -> void:
+	if not w.sys_state.has(OPERATIONS):
+		w.sys_state[OPERATIONS] = {}
+	w.sys_state[OPERATIONS][int(entrance.id)] = true
+
+
+static func _lift_positions(w: SimWorld, entrance: Dictionary, for_exit: bool = false) -> Array:
+	var points := []
+	var occupied := {}
+	if for_exit:
+		for unit in SimWorld.SimIndex.of(w, "unit"):
+			occupied[w.cell_of(unit.pos)] = true
+	for cell in SimWorld.Construction.ring_cells(entrance.cell, int(entrance.size), 1):
+		if w.in_bounds(cell) and not SimWorld.Construction.building_at_cell(w, cell) \
+				and not occupied.has(cell) and Movement.is_passable(w, cell, "vehicle"):
+			points.append(Vector2(cell) + Vector2(0.5, 0.5))
+	return points
+
+
+static func _nearby_vehicles(w: SimWorld, entrance: Dictionary, points: Array) -> Array:
+	var ids := []
+	for unit in w.units_of(int(entrance.owner)):
+		if Content.unit(unit.def).get("move_class") != "vehicle" or unit.has("garrisoned_in"):
+			continue
+		if unit.get("order", {}).get("type") != "idle" or bool(unit.get("moving", false)):
+			continue
+		if Vector2(unit.pos).distance_to(Vector2(entrance.pos)) <= 9.0:
+			ids.append(int(unit.id))
+	ids.sort()
+	return ids.slice(0, mini(2, points.size()))
+
+
+static func _lift_error(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> String:
+	if entrance.has("understrike_lift"):
+		return "The lift is already in use."
+	if not _has_power(w, int(entrance.owner)):
+		return "Restore surface power to operate the lift."
+	var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
+	if floor.is_empty():
+		return "Select an excavated floor."
+	var points := _lift_positions(w, entrance, bool(cmd.get("up", false)))
+	if bool(cmd.get("up", false)):
+		if floor.get("vehicles", []).is_empty():
+			return "There are no vehicles on this floor."
+		if points.size() < floor.vehicles.size():
+			return "Clear the lift exit."
+	elif not floor.get("vehicles", []).is_empty():
+		return "Return the vehicles on this floor first."
+	elif _nearby_vehicles(w, entrance, points).is_empty():
+		return "Move an idle friendly ground vehicle near the entrance."
+	return ""
+
+
+static func _start_lift(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> void:
+	var floor := _floor(entrance, int(cmd.floor_id))
+	var up := bool(cmd.get("up", false))
+	var points := _lift_positions(w, entrance)
+	var lift := {"floor_id": int(floor.id), "phase": "opening", "ticks": 12, "up": up,
+		"owner": int(entrance.owner), "units": [], "ids": [], "points": points}
+	if up:
+		lift.units = floor.vehicles
+		floor.erase("vehicles")
+	else:
+		lift.ids = _nearby_vehicles(w, entrance, points)
+	entrance.understrike_lift = lift
+	_track(w, entrance)
+
+
+static func _tick_operations(w: SimWorld) -> void:
+	if not w.sys_state.has(OPERATIONS):
+		return
+	var active: Dictionary = w.sys_state[OPERATIONS]
+	for id in active.keys():
+		var entrance: Dictionary = w.entities.get(id, {})
+		if entrance.is_empty():
+			active.erase(id)
+			continue
+		var powered := _has_power(w, int(entrance.owner))
+		var keep := false
+		for floor in entrance.understrike_floors:
+			var room: Dictionary = floor.get("room", {})
+			var building := int(room.get("remaining_ticks", 0)) > 0
+			var repairing := false
+			if powered and building:
+				room.remaining_ticks -= 1
+			if powered and not building and room.get("type") == "workshop":
+				for unit in floor.get("vehicles", []):
+					unit.hp = minf(float(unit.max_hp), float(unit.hp) + 1.0)
+					repairing = repairing or float(unit.hp) < float(unit.max_hp)
+			keep = keep or building or repairing or (not powered and not floor.get("vehicles", []).is_empty())
+		if entrance.has("understrike_lift"):
+			if powered:
+				_tick_lift(w, entrance)
+			keep = true
+		if not keep:
+			active.erase(id)
+	if active.is_empty():
+		w.sys_state.erase(OPERATIONS)
+
+
+static func _tick_lift(w: SimWorld, entrance: Dictionary) -> void:
+	var lift: Dictionary = entrance.understrike_lift
+	var floor := _floor(entrance, int(lift.floor_id))
+	match String(lift.phase):
+		"opening":
+			lift.ticks -= 1
+			if int(lift.ticks) > 0:
+				return
+			lift.phase = "travelling" if lift.up else "boarding"
+			lift.ticks = 36 if lift.up else 240
+			if not lift.up:
+				for i in lift.ids.size():
+					var unit: Dictionary = w.entities.get(lift.ids[i], {})
+					if not unit.is_empty() and unit.owner == lift.owner:
+						Movement.order_path(w, unit, lift.points[i])
+						unit.understrike_boarding = int(entrance.id)
+		"boarding":
+			lift.ticks -= 1
+			for i in lift.ids.size():
+				var unit: Dictionary = w.entities.get(lift.ids[i], {})
+				if unit.get("understrike_boarding", -1) != int(entrance.id):
+					continue
+				if Vector2(unit.pos).distance_to(lift.points[i]) < 0.8:
+					unit.erase("understrike_boarding")
+					Movement.stop_path(unit)
+					unit.order = {"type": "idle"}
+					unit.target = -1
+					unit.erase("patrol")
+					unit.erase("guard")
+					w.entities.erase(int(unit.id))
+					lift.units.append(unit)
+					Transport._invalidate(w)
+					w.cache.erase("transport")
+				elif int(lift.ticks) <= 0:
+					unit.erase("understrike_boarding")
+			if lift.units.size() == lift.ids.size() or int(lift.ticks) <= 0:
+				lift.phase = "travelling"
+				lift.ticks = 36
+		"travelling":
+			lift.ticks -= 1
+			if int(lift.ticks) > 0:
+				return
+			if lift.up:
+				var points := _lift_positions(w, entrance, true)
+				if points.size() < lift.units.size():
+					return
+				_return_vehicles(w, lift.units, points)
+			else:
+				floor.vehicles = lift.units
+			lift.units = []
+			lift.phase = "closing"
+			lift.ticks = 12
+		"closing":
+			lift.ticks -= 1
+			if int(lift.ticks) <= 0:
+				entrance.erase("understrike_lift")
+
+
+static func _return_vehicles(w: SimWorld, units: Array, points: Array) -> void:
+	if units.is_empty():
+		return
+	for i in units.size():
+		units[i].pos = points[i]
+	Transport._reinsert(w, units)
+	w.cache.erase("transport")
+	for unit in units:
+		SimWorld.HotState.touch(w, int(unit.id))
+
+
+static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int) -> void:
+	var units: Array = entrance.get("understrike_lift", {}).get("units", []).duplicate()
+	for floor in entrance.get("understrike_floors", []):
+		units.append_array(floor.get("vehicles", []))
+	for unit in units:
+		unit.pos = entrance.pos
+		w.entities[int(unit.id)] = unit
+		w.destroy(int(unit.id), "bunker_entrance_destroyed", killer)
+	if not units.is_empty():
+		Transport._invalidate(w)
