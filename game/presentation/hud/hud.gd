@@ -1222,7 +1222,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 			var depth := floors.size() + 1
 			reason = w.preview_command(rec.cmd)
 			btn.text = "Expand Floor (%d/%d)" % [floors.size(), SimWorld.Understrike11.MAX_FLOORS]
-			tip = HT.cost_text_long(SimWorld.Understrike11.excavation_cost(depth))
+			var rock := SimWorld.Understrike11.rock_at(w, ents[0].cell, depth)
+			tip = "%s • %s" % [rock.capitalize(), HT.cost_text_long(SimWorld.Understrike11.excavation_cost(depth, rock))]
 		elif kind == "research_cancel":
 			reason = "" if String(w.factions[pf].get("research", {}).get("active", "")) != "" else "No project is active."
 			tip = "Cancel the active project (full refund; its progress is lost)."

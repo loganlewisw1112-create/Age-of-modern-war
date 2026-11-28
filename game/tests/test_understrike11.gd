@@ -11,7 +11,8 @@ func test_bunker_build_and_mid_excavation_save() -> void:
 	var hq: Dictionary = w.buildings_of(0, "hq")[0]
 	var origin := Vector2i(-1, -1)
 	for cell in Construction.ring_cells(hq.cell, int(hq.size), 4):
-		if Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty():
+		if Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty() \
+				and Understrike.rock_at(w, cell, 2) != "fault":
 			origin = cell
 			break
 	if not check(origin.x >= 0, "valid bunker site near HQ"):
@@ -40,15 +41,22 @@ func test_bunker_build_and_mid_excavation_save() -> void:
 	check_eq(bunker.understrike_floors[0].origin, Vector3i(origin.x, -1, origin.y), "first floor origin")
 	var expand := {"type": "understrike_expand_floor", "building_id": bunker.id, "issuer": 0}
 	do_cmd(w, 0, expand)
-	check(w.preview_command(expand).contains("already"), "duplicate excavation is blocked")
+	check(w.preview_command(expand).contains("in progress"), "duplicate excavation is blocked")
+	var job: Dictionary = w.sys_state[Understrike.JOBS][bunker.id]
+	var remaining: int = job.remaining_ticks
+	var supply: int = w.factions[0].power_prod
+	w.factions[0].power_prod = 0
+	Understrike.tick(w)
+	check_eq(job.remaining_ticks, remaining, "power outage pauses without consuming work")
+	w.factions[0].power_prod = supply
 	var path := "user://understrike11-excavation.sav"
 	check_eq(SaveSystem.save(w, path), "", "mid-excavation save")
 	var loaded: SimWorld = SaveSystem.load(path)
 	DirAccess.remove_absolute(path)
 	if not check(loaded != null, "mid-excavation load"):
 		return
-	w.run_ticks(45)
-	loaded.run_ticks(45)
+	w.run_ticks(125)
+	loaded.run_ticks(125)
 	check_eq(w.state_hash(), loaded.state_hash(), "resumed excavation is deterministic")
 	check_eq(bunker.understrike_floors.size(), 2, "exactly one floor was added")
 
