@@ -84,9 +84,12 @@ func _draw_understrike_lifts() -> void:
 		if travel >= 0.0:
 			var previous_offset := (1.0 - sub_tick) / SimWorld.Understrike11.TRAVEL_TICKS
 			travel = smoothstep(0.0, 1.0, clampf(travel + (previous_offset if shaft.up else -previous_offset), 0, 1))
-		if travel >= 0.0:
-			var sinking := travel * 42.0
-			_bunker_quad(center, Rect2(-0.65, -0.78, 1.30, 1.56), Color("#3b4743").darkened(travel * 0.6), -sinking)
+		if String(shaft.get("phase", "")) in ["boarding", "roll_in", "travelling", "roll_out"]:
+			var platform_depth := maxf(0.0, travel)
+			var sinking := platform_depth * 42.0
+			_bunker_quad(center, Rect2(-0.65, -0.78, 1.30, 1.56), Color("#46534d").darkened(platform_depth * 0.6), -sinking)
+			for lane in [-0.46, 0.39]:
+				_bunker_quad(center, Rect2(lane, -0.72, 0.07, 1.44), Color("#a29660").darkened(platform_depth * 0.64), -sinking + 0.5)
 		_draw_lift_vehicles(entrance, shaft, center, travel, sub_tick)
 		var opening := float(shaft.get("opening", 0.0))
 		if shaft.get("phase") in ["opening", "closing"]:

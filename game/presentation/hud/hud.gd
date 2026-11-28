@@ -1081,8 +1081,7 @@ func _build_understrike_options(bunker: Dictionary) -> void:
 	_understrike_options.add_child(_understrike_vehicle_picker)
 	_understrike_roster_sig = ""
 	_understrike_view = preload("res://presentation/hud/understrike_view.gd").new()
-	_understrike_view.position = Vector2(0, -158)
-	_understrike_view.size = Vector2(300, 150)
+	_understrike_view.size = Vector2(460, 300)
 	_card_cv.add_child(_understrike_view)
 	_understrike_view.set_as_top_level(true)
 	_update_understrike_floors(bunker.get("understrike_floors", []))
@@ -1341,7 +1340,8 @@ func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 	var pf := _pf()
 	var hint := ""
 	if is_instance_valid(_understrike_view) and not ents.is_empty():
-		_understrike_view.global_position = _card_cv.global_position - Vector2(0, 156)
+		var side_offset := maxf(0.0, _card_cv.size.x - _understrike_view.size.x)
+		_understrike_view.global_position = _card_cv.global_position + Vector2(side_offset, -_understrike_view.size.y - 6)
 		_understrike_view.display(ents[0], _understrike_depth, _understrike_mode)
 		_update_understrike_floors(ents[0].get("understrike_floors", []))
 	for rec in _card_buttons:
@@ -1420,6 +1420,11 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							var room: Dictionary = floor.get("room", {})
 							var priority := int(room.get("priority_vehicle", -1))
 							btn.text = "Priority Repair Active" if priority >= 0 and priority == int(order.vehicle_id) else "Prioritize Repair"
+							for unit in floor.get("vehicles", []):
+								if int(unit.id) == int(order.vehicle_id):
+									var rate := SimWorld.Understrike11.repair_per_tick(unit, priority == int(unit.id))
+									var seconds := ceili((float(unit.max_hp) - float(unit.hp)) / rate * SimWorld.DT)
+									tip += "\n%d seconds of repair remaining at the current rate." % seconds
 		elif kind == "research_cancel":
 			reason = "" if String(w.factions[pf].get("research", {}).get("active", "")) != "" else "No project is active."
 			tip = "Cancel the active project (full refund; its progress is lost)."

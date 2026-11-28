@@ -80,7 +80,7 @@ func _verify_workshop_and_lift(w: SimWorld, bunker: Dictionary) -> void:
 	w.entities[first].hp = 200.0
 	var lift := {"type": "understrike_lift", "building_id": bunker.id, "floor_id": floor.id}
 	do_cmd(w, 0, lift)
-	w.run_ticks(39)
+	w.run_ticks(51)
 	if not check_eq(bunker.get("understrike_lift", {}).get("phase"), "travelling", "both IFVs boarded"):
 		return
 	SimWorld.RenderSnap.build(w)
@@ -91,8 +91,8 @@ func _verify_workshop_and_lift(w: SimWorld, bunker: Dictionary) -> void:
 	DirAccess.remove_absolute(path)
 	if not check(loaded != null, "load mid-trip"):
 		return
-	w.run_ticks(80)
-	loaded.run_ticks(80)
+	w.run_ticks(105)
+	loaded.run_ticks(105)
 	check_eq(w.state_hash(), loaded.state_hash(), "mid-trip resume preserves floor and cargo state")
 	var cargo: Array = floor.get("vehicles", [])
 	if not check_eq(cargo.size(), 2, "both vehicles reached the floor"):
@@ -103,19 +103,22 @@ func _verify_workshop_and_lift(w: SimWorld, bunker: Dictionary) -> void:
 	var before := float(cargo[0].hp)
 	do_cmd(w, 0, priority)
 	do_cmd(loaded, 0, priority)
-	check_eq(float(cargo[0].hp) - before, 3.0, "priority service accelerates the chosen vehicle")
+	check(is_equal_approx(float(cargo[0].hp) - before, Understrike.repair_per_tick(cargo[0], true)),
+		"priority service accelerates the chosen vehicle")
+	check(Understrike.repair_per_tick({"def": "tank", "max_hp": 900}, false)
+		< Understrike.repair_per_tick(cargo[0], false), "heavier vehicles take longer to repair")
 	lift.up = true
 	lift.vehicle_id = first
 	do_cmd(w, 0, lift)
 	do_cmd(loaded, 0, lift)
-	w.run_ticks(105)
-	loaded.run_ticks(105)
+	w.run_ticks(125)
+	loaded.run_ticks(125)
 	check(w.entities.has(first) and not w.entities.has(second), "selected return leaves the other vehicle parked")
 	lift.erase("vehicle_id")
 	do_cmd(w, 0, lift)
 	do_cmd(loaded, 0, lift)
-	w.run_ticks(105)
-	loaded.run_ticks(105)
+	w.run_ticks(125)
+	loaded.run_ticks(125)
 	check_eq(w.state_hash(), loaded.state_hash(), "return is deterministic after reload")
 	if not check(w.entities.has(first) and w.entities.has(second), "both original vehicle IDs returned"):
 		return

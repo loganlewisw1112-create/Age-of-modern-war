@@ -5,9 +5,9 @@ const ENTRANCE := "a_understrike_entrance"
 const MAX_FLOORS := 15
 const JOBS := "understrike11_excavations"
 const OPERATIONS := "understrike11_operations"
-const HATCH_TICKS := 20
-const TRANSFER_TICKS := 16
-const TRAVEL_TICKS := 40
+const HATCH_TICKS := 23
+const TRANSFER_TICKS := 23
+const TRAVEL_TICKS := 48
 const ROOMS := {
 	"workshop": {"name": "Vehicle Workshop", "cost": {"credits": 180, "ore": 35}},
 	"storage": {"name": "Storage", "cost": {"credits": 100, "ore": 15}},
@@ -283,7 +283,7 @@ static func _tick_operations(w: SimWorld) -> void:
 			if powered and not building and room.get("type") == "workshop":
 				for unit in floor.get("vehicles", []):
 					var priority := int(room.get("priority_vehicle", -1)) == int(unit.id)
-					unit.hp = minf(float(unit.max_hp), float(unit.hp) + (3.0 if priority else 1.0))
+					unit.hp = minf(float(unit.max_hp), float(unit.hp) + repair_per_tick(unit, priority))
 					if priority and float(unit.hp) >= float(unit.max_hp):
 						room.erase("priority_vehicle")
 					repairing = repairing or float(unit.hp) < float(unit.max_hp)
@@ -296,6 +296,17 @@ static func _tick_operations(w: SimWorld) -> void:
 			active.erase(id)
 	if active.is_empty():
 		w.sys_state.erase(OPERATIONS)
+
+
+static func repair_per_tick(unit: Dictionary, priority: bool) -> float:
+	var def := Content.unit(String(unit.def))
+	var armor := String(def.get("armor", "light"))
+	var rate := 0.45
+	if armor in ["heavy", "superheavy"] or float(unit.max_hp) >= 700.0:
+		rate = 0.30
+	elif armor != "light" or float(unit.max_hp) >= 500.0:
+		rate = 0.38
+	return rate * (3.0 if priority else 1.0)
 
 
 static func _tick_lift(w: SimWorld, entrance: Dictionary) -> void:
