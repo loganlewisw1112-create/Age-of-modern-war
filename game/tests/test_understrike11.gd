@@ -221,3 +221,27 @@ func test_bunker_barracks_and_security() -> void:
 	do_cmd(loaded, 0, {"type": "understrike_deploy_infantry", "building_id": id, "floor_id": level})
 	check(loaded.entities.has(ready), "deployment restores the original infantry unit after reload")
 	check(Understrike.bunked_infantry(loaded.entities[id]).is_empty(), "deployment leaves no duplicate underground")
+
+
+func test_sector_occupation_recovery_after_reload() -> void:
+	var w := make_world()
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, Vector2i(14, 11), true)
+	var bunker: Dictionary = w.entities[id]
+	var first: Dictionary = bunker.understrike_floors[0]
+	first.raid = {"owner": 1, "strength": 4, "pressure": 14}
+	first.room = {"type": "storage", "remaining_ticks": 0}
+	bunker.understrike_floors.append(Understrike._new_floor(w, bunker, 2, "soft rock"))
+	w.run_ticks(20)
+	check_eq(first.get("occupied_by"), 1, "the raiders take the undefended sector")
+	check(not Understrike.room_online(bunker, "storage"), "the occupied room stops serving the bunker")
+	check(not bunker.understrike_floors[1].has("occupied_by"), "occupation does not spread to the next floor")
+	var loaded := SimWorld.from_dict(w.to_dict().duplicate(true))
+	var saved: Dictionary = loaded.entities[id]
+	var ids := []
+	for i in 4:
+		ids.append(loaded.spawn_unit("rifleman", 0, saved.pos))
+	Understrike.quarter_squad(loaded, saved, ids)
+	do_cmd(loaded, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": first.id})
+	do_cmd(loaded, 0, {"type": "understrike_secure_sector", "building_id": id, "floor_id": first.id})
+	loaded.run_ticks(20)
+	check(Understrike.room_online(saved, "storage"), "recapture restores the module")

@@ -205,6 +205,10 @@ func _draw_floor() -> void:
 
 
 func _room_status(floor: Dictionary) -> String:
+	if floor.has("occupied_by"):
+		return "Occupied"
+	if floor.has("raid"):
+		return "Contested"
 	var room: Dictionary = floor.get("room", {})
 	if room.is_empty():
 		return "Unfitted"

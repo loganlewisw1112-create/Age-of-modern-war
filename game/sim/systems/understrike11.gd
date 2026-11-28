@@ -5,6 +5,7 @@ const ENTRANCE := "a_understrike_entrance"
 const MAX_FLOORS := 15
 const JOBS := "understrike11_excavations"
 const OPERATIONS := "understrike11_operations"
+const SECTORS := "understrike11_sectors"
 const HATCH_TICKS := 23
 const TRANSFER_TICKS := 23
 const TRAVEL_TICKS := 48
@@ -24,6 +25,9 @@ const Transport = preload("res://sim/systems/transport.gd")
 
 static func open_first_floor(w: SimWorld, entrance: Dictionary) -> void:
 	entrance.understrike_floors = [_new_floor(w, entrance, 1, "reinforced")]
+	if not w.sys_state.has(SECTORS):
+		w.sys_state[SECTORS] = {}
+	w.sys_state[SECTORS][int(entrance.id)] = true
 
 
 static func _new_floor(w: SimWorld, entrance: Dictionary, depth: int, rock: String) -> Dictionary:
@@ -58,6 +62,15 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var floors: Array = entrance.get("understrike_floors", [])
 	if floors.is_empty():
 		return "Finish the bunker entrance before excavating."
+	if cmd.type == "understrike_secure_sector":
+		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
+		if floor.is_empty() or (not floor.has("raid") and not floor.has("occupied_by")):
+			return "This sector is secure."
+		if not bunked_infantry(entrance).any(func(unit): return infantry_floor(entrance, unit) == int(floor.id)):
+			return "Station infantry on this floor first."
+		if bool(floor.get("secure_order", false)):
+			return "Infantry are already securing this sector."
+		return ""
 	if cmd.type == "understrike_move_infantry":
 		var target := int(cmd.get("floor_id", -1))
 		if _floor(entrance, target).is_empty():
@@ -142,7 +155,7 @@ static func _has_power(w: SimWorld, fid: int) -> bool:
 static func room_online(entrance: Dictionary, type: String) -> bool:
 	for floor in entrance.get("understrike_floors", []):
 		var room: Dictionary = floor.get("room", {})
-		if room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0 and bool(room.get("enabled", true)):
+		if not floor.has("occupied_by") and room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0 and bool(room.get("enabled", true)):
 			return true
 	return false
 
@@ -173,6 +186,10 @@ static func _remaining_ticks(w: SimWorld, job: Dictionary) -> int:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var id := int(cmd.building_id)
 	var entrance: Dictionary = w.entities[id]
+	if cmd.type == "understrike_secure_sector":
+		var floor := _floor(entrance, int(cmd.floor_id))
+		floor.secure_order = true
+		return
 	if cmd.type == "understrike_move_infantry":
 		var target := int(cmd.floor_id)
 		for unit in bunked_infantry(entrance):
@@ -246,6 +263,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 
 
 static func tick(w: SimWorld) -> void:
+	if w.tick % 20 == 0 and w.sys_state.has(SECTORS):
+		_tick_sectors(w)
 	_tick_operations(w)
 	if not w.sys_state.has(JOBS):
 		return
@@ -286,6 +305,67 @@ static func _floor(entrance: Dictionary, floor_id: int) -> Dictionary:
 	return {}
 
 
+static func _tick_sectors(w: SimWorld) -> void:
+	var ids: Array = w.sys_state[SECTORS].keys()
+	ids.sort()
+	for id in ids:
+		var entrance: Dictionary = w.entities.get(id, {})
+		if entrance.is_empty():
+			continue
+		var floors: Array = entrance.understrike_floors
+		if floors.is_empty():
+			continue
+		var first: Dictionary = floors[0]
+		for floor in floors:
+			_resolve_sector(w, entrance, floor)
+		if not first.has("raid") and not first.has("occupied_by") and w.tick >= int(first.get("raid_after", 600)):
+			_detect_raid(w, entrance, first)
+
+
+static func _detect_raid(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	# Encounter pacing uses the existing surface visibility rules and faction AI.
+	var attackers := {}
+	for unit in SimWorld.SimIndex.of(w, "unit"):
+		var fid := int(unit.owner)
+		if not w.ai_state.has(fid) or w.is_ally(fid, int(entrance.owner)):
+			continue
+		if w.factions[fid].faction_def not in ["human_b", "machine"]:
+			continue
+		if Vector2(unit.pos).distance_squared_to(entrance.pos) <= 36.0 and w.is_visible(fid, entrance.pos):
+			attackers[fid] = int(attackers.get(fid, 0)) + 1
+	for fid in attackers:
+		if int(attackers[fid]) < 3:
+			continue
+		floor.raid = {"owner": fid, "strength": mini(8, int(attackers[fid])), "pressure": 0}
+		w.emit("UnderstrikeRaidDetected", {"building_id": entrance.id, "floor_id": floor.id, "attacker": fid})
+		break
+
+
+static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	if not floor.has("raid") and not floor.has("occupied_by"):
+		return
+	var defenders := infantry_on_floor(entrance, int(floor.id)).size()
+	if floor == entrance.understrike_floors[0]:
+		defenders += SimWorld.Garrison.occupants(w, int(entrance.id)).size()
+	var raid: Dictionary = floor.get("raid", {})
+	var resistance := int(raid.get("strength", 2))
+	if room_online(entrance, "security"):
+		resistance = maxi(1, resistance - 1)
+	if bool(floor.get("secure_order", false)) and defenders >= resistance:
+		floor.erase("raid")
+		floor.erase("occupied_by")
+		floor.erase("secure_order")
+		floor.raid_after = w.tick + 600
+		w.emit("UnderstrikeSectorSecured", {"building_id": entrance.id, "floor_id": floor.id})
+	elif not raid.is_empty():
+		raid.pressure = maxi(0, int(raid.pressure) + resistance - defenders)
+		if int(raid.pressure) >= 16:
+			floor.occupied_by = raid.owner
+			floor.erase("raid")
+			w.emit("UnderstrikeSectorOccupied", {"building_id": entrance.id, "floor_id": floor.id,
+				"attacker": floor.occupied_by})
+
+
 static func _track(w: SimWorld, entrance: Dictionary) -> void:
 	if not w.sys_state.has(OPERATIONS):
 		w.sys_state[OPERATIONS] = {}
@@ -296,6 +376,10 @@ static func restore_parked_tracking(w: SimWorld) -> void:
 	for entrance in w.entities.values():
 		if entrance.get("def") != ENTRANCE:
 			continue
+		if entrance.get("built", false) and not w.sys_state.get(SECTORS, {}).has(int(entrance.id)):
+			if not w.sys_state.has(SECTORS):
+				w.sys_state[SECTORS] = {}
+			w.sys_state[SECTORS][int(entrance.id)] = true
 		if not bunked_infantry(entrance).is_empty():
 			_track(w, entrance)
 		for floor in entrance.get("understrike_floors", []):
@@ -409,6 +493,8 @@ static func _lift_error(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> S
 	var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
 	if floor.is_empty():
 		return "Select an excavated floor."
+	if floor.has("occupied_by"):
+		return "Secure this sector before using the lift."
 	var points := _lift_positions(w, entrance, bool(cmd.get("up", false)))
 	if bool(cmd.get("up", false)):
 		var load := _return_load(floor, int(cmd.get("vehicle_id", -1)))
@@ -465,9 +551,9 @@ static func _tick_operations(w: SimWorld) -> void:
 			var room: Dictionary = floor.get("room", {})
 			var building := int(room.get("remaining_ticks", 0)) > 0
 			var repairing := false
-			if powered and building:
+			if powered and building and not floor.has("occupied_by"):
 				room.remaining_ticks = maxi(0, int(room.remaining_ticks) - work_rate)
-			if powered and not building and room.get("type") == "workshop":
+			if powered and not building and room.get("type") == "workshop" and not floor.has("occupied_by"):
 				for unit in floor.get("vehicles", []):
 					var priority := int(room.get("priority_vehicle", -1)) == int(unit.id)
 					unit.hp = minf(float(unit.max_hp), float(unit.hp) + repair_per_tick(unit, priority))
@@ -594,6 +680,8 @@ static func _return_vehicles(w: SimWorld, units: Array, points: Array) -> void:
 
 
 static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int) -> void:
+	if w.sys_state.has(SECTORS):
+		w.sys_state[SECTORS].erase(int(entrance.id))
 	var units: Array = entrance.get("understrike_lift", {}).get("units", []).duplicate()
 	units.append_array(bunked_infantry(entrance))
 	for floor in entrance.get("understrike_floors", []):
