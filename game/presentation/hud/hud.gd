@@ -1036,6 +1036,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {})
 			_add_understrike_action(bid, "understrike_module_action", "", {})
 			_add_understrike_action(bid, "understrike_service_template", "Service Template", {})
+			_add_understrike_action(bid, "understrike_deploy_infantry", "Deploy Infantry", {})
 			produces = []
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
@@ -1168,7 +1169,9 @@ func _understrike_command(base: Dictionary, bunker: Dictionary) -> Dictionary:
 			"barracks":
 				cmd.type = "queue_unit"
 				cmd.item = "rifle_squad"
-			"security": cmd.type = "ungarrison"
+			"security":
+				var guards := SimWorld.Garrison.occupants(_world(), int(bunker.id)).size()
+				cmd.type = "ungarrison" if guards >= SimWorld.Garrison.cap_of(bunker) else "understrike_assign_guards"
 			"power", "storage", "air": cmd.type = "understrike_toggle_utility"
 	if cmd.type == "understrike_build_room":
 		cmd.room = _understrike_room_picker.get_selected_metadata()
@@ -1427,7 +1430,10 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								tip = HT.cost_text_long(Content.production("rifle_squad").cost)
 							"ungarrison":
 								btn.text = "Release Guards"
-								tip = "Use the infantry Garrison order on this entrance to assign up to four guards."
+								tip = "Release the entrance defenders to the surface."
+							"understrike_assign_guards":
+								btn.text = "Assign Guards (%d/4)" % SimWorld.Garrison.occupants(w, int(ents[0].id)).size()
+								tip = "Uses bunker infantry first, then nearby idle infantry."
 							"understrike_toggle_utility":
 								var enabled := bool(installed.get("enabled", true))
 								btn.text = ("Disable " if enabled else "Enable ") + String(SimWorld.Understrike11.ROOMS[installed.type].name)
@@ -1447,6 +1453,11 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								and not SimWorld.Understrike11.bunker_has_power(w, ents[0]):
 							reason = "Construction paused. Restore surface power."
 					else:
+						if order.type == "understrike_deploy_infantry":
+							var ready := SimWorld.Understrike11.bunked_infantry(ents[0]).size()
+							btn.visible = floor.get("room", {}).get("type") == "barracks"
+							btn.text = "Deploy Infantry (%d)" % ready
+							tip = "Send trained infantry from the barracks to the surface."
 						if tip.is_empty():
 							tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
 						if order.type == "understrike_service_template":

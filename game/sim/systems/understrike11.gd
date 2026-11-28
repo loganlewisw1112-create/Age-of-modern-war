@@ -14,7 +14,7 @@ const ROOMS := {
 	"workshop": {"name": "Vehicle Workshop", "cost": {"credits": 180, "ore": 35}, "function": "Repairs parked vehicles"},
 	"storage": {"name": "Storage", "cost": {"credits": 100, "ore": 15}, "function": "Salvages usable material from new excavation"},
 	"security": {"name": "Security", "cost": {"credits": 130, "ore": 25}, "function": "Opens four infantry guard positions at the entrance"},
-	"barracks": {"name": "Barracks", "cost": {"credits": 140, "ore": 20}, "function": "Trains rifle squads and deploys them at the entrance"},
+	"barracks": {"name": "Barracks", "cost": {"credits": 140, "ore": 20}, "function": "Trains rifle squads and holds them in underground quarters"},
 	"power": {"name": "Power", "cost": {"credits": 150, "ore": 30}, "function": "Keeps this bunker running during grid outages"},
 	"air": {"name": "Air", "cost": {"credits": 100, "ore": 20}, "function": "Ventilation speeds excavation and room construction"},
 }
@@ -58,6 +58,21 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var floors: Array = entrance.get("understrike_floors", [])
 	if floors.is_empty():
 		return "Finish the bunker entrance before excavating."
+	if cmd.type == "understrike_deploy_infantry":
+		if bunked_infantry(entrance).is_empty():
+			return "Train a squad in the bunker Barracks first."
+		if _infantry_exits(w, entrance).is_empty():
+			return "Clear the entrance before deploying infantry."
+		return ""
+	if cmd.type == "understrike_assign_guards":
+		if not room_online(entrance, "security"):
+			return "Build a Security module first."
+		var free := SimWorld.Garrison.free_slots(w, entrance)
+		if free <= 0:
+			return "All four guard positions are staffed."
+		if bunked_infantry(entrance).is_empty() and _nearby_guards(w, entrance).is_empty():
+			return "Train a squad or move idle infantry near the entrance."
+		return ""
 	if cmd.type == "understrike_toggle_utility":
 		var room: Dictionary = _floor(entrance, int(cmd.get("floor_id", -1))).get("room", {})
 		if room.get("type") not in ["storage", "power", "air"] or int(room.get("remaining_ticks", 1)) > 0:
@@ -74,6 +89,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "Select an excavated floor and a room."
 		if floor.has("room"):
 			return "This floor already has a room."
+		if room == "barracks" and floors.any(func(level): return level.get("room", {}).get("type") == "barracks"):
+			return "This bunker already has a Barracks."
 		return w.can_afford(fid, ROOMS[room].cost)
 	if cmd.type == "understrike_lift":
 		return _lift_error(w, entrance, cmd)
@@ -149,6 +166,27 @@ static func _remaining_ticks(w: SimWorld, job: Dictionary) -> int:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var id := int(cmd.building_id)
 	var entrance: Dictionary = w.entities[id]
+	if cmd.type == "understrike_deploy_infantry":
+		var reserve := bunked_infantry(entrance)
+		var exits := _infantry_exits(w, entrance)
+		var count := mini(reserve.size(), exits.size())
+		_return_vehicles(w, reserve.slice(0, count), exits)
+		for i in count:
+			reserve.pop_front()
+		return
+	if cmd.type == "understrike_assign_guards":
+		var reserve := bunked_infantry(entrance)
+		var free := SimWorld.Garrison.free_slots(w, entrance)
+		var assigned := mini(free, reserve.size())
+		for i in assigned:
+			var unit: Dictionary = reserve.pop_front()
+			_return_vehicles(w, [unit], [entrance.pos])
+			SimWorld.Garrison.place_inside(w, id, int(unit.id))
+		var nearby := _nearby_guards(w, entrance).slice(0, free - assigned)
+		if not nearby.is_empty():
+			SimWorld.Garrison.apply_command(w, {"type": "garrison", "issuer": cmd.issuer,
+				"building_id": id, "unit_ids": nearby})
+		return
 	if cmd.type == "understrike_toggle_utility":
 		var room: Dictionary = _floor(entrance, int(cmd.floor_id)).room
 		room.enabled = not bool(room.get("enabled", true))
@@ -243,6 +281,8 @@ static func restore_parked_tracking(w: SimWorld) -> void:
 	for entrance in w.entities.values():
 		if entrance.get("def") != ENTRANCE:
 			continue
+		if not bunked_infantry(entrance).is_empty():
+			_track(w, entrance)
 		for floor in entrance.get("understrike_floors", []):
 			if not floor.get("vehicles", []).is_empty():
 				_track(w, entrance)
@@ -255,6 +295,45 @@ static func add_parked_population(w: SimWorld, pop: Dictionary) -> void:
 		for floor in entrance.get("understrike_floors", []):
 			_count_vehicle_population(floor.get("vehicles", []), pop)
 		_count_vehicle_population(entrance.get("understrike_lift", {}).get("units", []), pop)
+		_count_vehicle_population(bunked_infantry(entrance), pop)
+
+
+static func bunked_infantry(entrance: Dictionary) -> Array:
+	return entrance.get("understrike_infantry", [])
+
+
+static func quarter_squad(w: SimWorld, entrance: Dictionary, ids: Array) -> void:
+	if not entrance.has("understrike_infantry"):
+		entrance.understrike_infantry = []
+	for id in ids:
+		w.entities[id].pos = entrance.pos
+		entrance.understrike_infantry.append(w.entities[id])
+		w.entities.erase(id)
+	Transport._invalidate(w)
+	_track(w, entrance)
+
+
+static func _infantry_exits(w: SimWorld, entrance: Dictionary) -> Array:
+	var points := []
+	var occupied := {}
+	for e in SimWorld.SimIndex.of(w, "unit"):
+		occupied[w.cell_of(e.pos)] = true
+	for cell in SimWorld.Construction.ring_cells(entrance.cell, int(entrance.size), 1):
+		if not occupied.has(cell) and w.in_bounds(cell) and Movement.is_passable(w, cell, "foot") \
+				and not SimWorld.Construction.building_at_cell(w, cell):
+			points.append(Vector2(cell) + Vector2(0.5, 0.5))
+	return points
+
+
+static func _nearby_guards(w: SimWorld, entrance: Dictionary) -> Array:
+	var ids := []
+	for unit in w.units_of(int(entrance.owner)):
+		if unit.get("order", {}).get("type") != "idle" or unit.get("moving", false) or unit.has("garrisoned_in"):
+			continue
+		if SimWorld.Garrison.can_enter(unit.def) and Vector2(unit.pos).distance_to(Vector2(entrance.pos)) <= 9.0:
+			ids.append(int(unit.id))
+	ids.sort()
+	return ids
 
 
 static func _count_vehicle_population(units: Array, pop: Dictionary) -> void:
@@ -350,7 +429,7 @@ static func _tick_operations(w: SimWorld) -> void:
 			continue
 		var powered := bunker_has_power(w, entrance)
 		var work_rate := _work_rate(w, entrance)
-		var keep := false
+		var keep := not bunked_infantry(entrance).is_empty()
 		for floor in entrance.understrike_floors:
 			var room: Dictionary = floor.get("room", {})
 			var building := int(room.get("remaining_ticks", 0)) > 0
@@ -484,6 +563,7 @@ static func _return_vehicles(w: SimWorld, units: Array, points: Array) -> void:
 
 static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int) -> void:
 	var units: Array = entrance.get("understrike_lift", {}).get("units", []).duplicate()
+	units.append_array(bunked_infantry(entrance))
 	for floor in entrance.get("understrike_floors", []):
 		units.append_array(floor.get("vehicles", []))
 	for unit in units:

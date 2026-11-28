@@ -14,6 +14,7 @@ var floors: Array = []
 var active := 0
 var mode := 0
 var lift: Dictionary = {}
+var infantry: Array = []
 var powered := false
 var selected_vehicle := -1
 var _floor_hits: Dictionary = {}
@@ -46,6 +47,7 @@ func display(entrance: Dictionary, depth: int, view_mode: int, has_power: bool, 
 		return
 	active = floors.size() - 1 if depth < 0 else mini(depth, floors.size() - 1)
 	lift = entrance.get("understrike_lift", {})
+	infantry = SimWorld.Understrike11.bunked_infantry(entrance)
 	_update_cabin_depth()
 	powered = has_power
 	selected_vehicle = vehicle_id
@@ -135,7 +137,10 @@ func _draw_cutaway() -> void:
 		_draw_landing(Vector2(107, y + 1), 0.67, selected)
 		draw_circle(Vector2(349, y - 13), 2.0, _status_color(floor))
 		_label(Vector2(357, y - 9), _room_status(floor), TEXT, 11)
-		_label(Vector2(354, y + 8), "%d / 2 bays" % floor.get("vehicles", []).size(), TEXT, 11)
+		var occupancy := "%d / 2 bays" % floor.get("vehicles", []).size()
+		if floor.get("room", {}).get("type") == "barracks":
+			occupancy = "%d in quarters" % infantry.size()
+		_label(Vector2(354, y + 8), occupancy, TEXT, 11)
 	_draw_cabin(first)
 	_label(Vector2(17, size.y - 12), "Floors %d–%d of %d  •  Select a level to inspect it" % [first + 1, end, floors.size()], TEXT, 11)
 
@@ -192,7 +197,10 @@ func _draw_floor() -> void:
 		_label(Vector2(21, row.position.y + 15), line, AMBER if hp < 100 else TEXT, 13)
 		_meter(Rect2(21, row.position.y + 20, size.x - 42, 3), hp / 100.0, AMBER if hp < 100 else Color("#83aa82"))
 	if occupants.is_empty():
-		_label(Vector2(19, 240), "No vehicles parked", TEXT, 13)
+		var occupancy := "No vehicles parked"
+		if room.get("type") == "barracks":
+			occupancy = "%d / 8 infantry in quarters" % infantry.size()
+		_label(Vector2(19, 240), occupancy, TEXT, 13)
 
 
 func _room_status(floor: Dictionary) -> String:
@@ -270,6 +278,9 @@ func _draw_module(floor: Dictionary, origin: Vector2, scale: float, selected: bo
 			1.0 - float(ticks) / SimWorld.Understrike11.ROOM_BUILD_TICKS, AMBER)
 	else:
 		_draw_equipment(type, back + Vector2(18, -4) * scale, scale)
+		if type == "barracks":
+			for i in infantry.size():
+				_draw_vehicle(infantry[i], back + Vector2(85 + i * 17, 4) * scale, 18.0 * scale)
 	var label := String(SimWorld.Understrike11.ROOMS.get(type, {}).get("name", "Excavated sector"))
 	_label(back + Vector2(9, -32) * scale, label, AMBER if selected else TEXT, maxi(11, roundi(13 * scale)))
 	var vehicles: Array = floor.get("vehicles", [])

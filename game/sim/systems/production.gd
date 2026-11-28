@@ -29,6 +29,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 					return "Only Modern Human crews can operate UNDERSTRIKE production."
 				if not SimWorld.Understrike11.room_online(b, "barracks"):
 					return "Build a Barracks module in this bunker first."
+				if SimWorld.Understrike11.bunked_infantry(b).size() + b.queue.size() * 4 >= 8:
+					return "Barracks quarters are full. Deploy a squad first."
 			var item := String(cmd.get("item", ""))
 			var p := Content.production(item)
 			if p.is_empty():
@@ -159,6 +161,7 @@ static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, i
 	w.sys_state["production"] = st
 	var rally: Vector2 = b.rally
 	var spawns: Array = p.spawns
+	var bunker: bool = b.def == SimWorld.Understrike11.ENTRANCE
 	var cells := _spawn_cells(w, b, String(Content.unit(String(spawns[0])).get("move_class", "foot")), spawns.size(), rally)
 	var ids := []
 	for i in spawns.size():
@@ -169,13 +172,16 @@ static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, i
 		u.squad = squad
 		u.facing = (rally - pos).angle() if rally.distance_to(pos) > 0.01 else 0.0
 		var slot := rally + Vector2(float(i % 2) - 0.5, float(i / 2) - 0.5) * 1.1
-		u.order = {"type": "move", "target": slot}
-		Movement.order_path(w, u, slot)
+		if not bunker:
+			u.order = {"type": "move", "target": slot}
+			Movement.order_path(w, u, slot)
 		if Companies.is_commander_def(String(spawns[i])):
 			u.rank_role = "commander"  # G6 (ARMY6): a Commander queued as a normal HQ item
 			SimWorld.Morale.note_rank()  # G6.1 perf: leader cache
 		ids.append(uid)
 		f.stats.trained += 1
+	if bunker:
+		SimWorld.Understrike11.quarter_squad(w, b, ids)
 	f.pop = int(f.pop) + item_pop     # Economy recomputes next tick; keeps same-tick completions honest
 	# G3b gate counters (CONTRACTS_G3b 3.2): officers, and line units = the faction's infantry/antitank role
 	if item == PData.role(w, fid, "officer"):
