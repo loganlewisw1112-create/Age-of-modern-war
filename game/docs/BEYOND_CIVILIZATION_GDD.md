@@ -104,3 +104,7 @@ G20 finite canonical starting universe and inherited civilization rules remain; 
 
 ## Frontier integration amendment — G19 and G20
 G19: habitat patches, environmental construction constraints, initial extraterrestrial populations, scientific survey/outpost objectives and discovery archive. G20: persistent territorial claims, contested corridors, regional species distributions, independent societies and automated expeditions. Use existing XG/Forge and shared ledger; no extra canonical systems, no changes to six hull rosters or arrival outcomes. G22 expands these foundations, not required for their functionality. [Hostile Frontiers](HOSTILE_FRONTIERS_GDD.md).
+
+## Approved Phase III integration (2026-11-28)
+
+Reuse civilization intelligence, modular templates, economy and logistics for interstellar scope. See [Phase III delivery](PHASE_III_INTELLIGENCE_DELIVERY.md), [intelligence architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [economic GDD](RESOURCE_ENERGY_INDUSTRIAL_GDD.md) and [template library](UNIVERSAL_TEMPLATE_LIBRARY.md). Planning only; no premature DLC implementation. Five general-purpose and two mode-specific directors total seven.
