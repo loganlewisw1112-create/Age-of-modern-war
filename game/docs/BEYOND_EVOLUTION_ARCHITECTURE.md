@@ -18,3 +18,7 @@ Deterministic same-seed replay; save/load across epochs and tier transitions; mi
 
 ## G22 interoperability amendment
 Use shared versioned species, habitat, cohort and lineage contracts for natural and engineered life; reconcile populations and losses on tier transitions and habitat edits. Preserve canonical G20 geography plus G21 runtime entities. No duplicate ecology engine. See [G22 compatibility](HOSTILE_FRONTIERS_DELIVERY.md).
+
+## Approved Phase III integration (2026-11-28)
+
+Extend shared resource, utility, template and intelligence contracts rather than duplicate engines. See [Phase III delivery](PHASE_III_INTELLIGENCE_DELIVERY.md), [intelligence architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [economic GDD](RESOURCE_ENERGY_INDUSTRIAL_GDD.md) and [template library](UNIVERSAL_TEMPLATE_LIBRARY.md). Planning only; no premature DLC implementation. Five general-purpose and two mode-specific directors total seven.
