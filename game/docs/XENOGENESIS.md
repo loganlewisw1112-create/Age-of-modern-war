@@ -85,3 +85,6 @@ XENOGENESIS is fifth director, mandatory full G17 acceptance; no cross-activatio
 ## G21 — Beyond Evolution extension (2026-11-27)
 
 G21 extends the fifth director with Evolution coordination and fictional runtime species engineering; DLC2-only wording applies to original activation scope, not G21 extension. No sixth director or competing state. Earlier species restrictions remain. Planned only; no runtime or frozen gate changes. This additive scope supersedes earlier two-DLC-only roadmap wording where applicable, not earlier mode restrictions. [Master GDD](BEYOND_EVOLUTION_GDD.md) · [Architecture](BEYOND_EVOLUTION_ARCHITECTURE.md) · [Delivery](BEYOND_EVOLUTION_DELIVERY_PLAN.md).
+
+## Scheduling clarification and G22 extension
+Full existing XG-01–20 acceptance remains G17 before G18; earlier “DLC 2 only” wording describes interstellar content access, not implementation timing. G19–G22 extend existing subsystem content and interfaces, not a sixth director. G22 ecology, claims and military evolution use shared authority; VANGUARD eligibility restricted to human_a. [Integration](HOSTILE_FRONTIERS_DELIVERY.md).
