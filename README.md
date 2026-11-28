@@ -968,3 +968,9 @@ Planned after G20. Continue your inherited universe: terraform planets one by on
 
 ## Hostile Frontiers — DLC 4 (G22)
 Planned after G21. Three pillars: the independent territorial Kharvek Dominion, Human A-exclusive Project VANGUARD modernization, and a vastly expanded living universe. Existing five directors, offline-first persistent play and classic RTS controls remain. New factions playable in compatible owned Skirmish only. [Master design](game/docs/HOSTILE_FRONTIERS_GDD.md) · [Kharvek](game/docs/KHARVEK_DOMINION.md) · [VANGUARD](game/docs/PROJECT_VANGUARD.md) · [Biodiversity](game/docs/FRONTIER_LIVING_UNIVERSE.md) · [Delivery and compatibility](game/docs/HOSTILE_FRONTIERS_DELIVERY.md). No implementation or release date claimed.
+
+## Phase III approved expansion (2026-11-28)
+
+Phase III (G11–G18) now includes approved advanced offline intelligence, seven gatherable resource families, automated agriculture/water/energy/industry, modular designs, campaign inheritance and autonomous civilization evolution. These are planned, not shipped. Five general-purpose plus two mode-specific directors (seven total).
+
+Authoritative additive planning references: [Intelligence GDD](game/docs/PHASE_III_INTELLIGENCE_GDD.md), [Architecture](game/docs/AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [Templates](game/docs/UNIVERSAL_TEMPLATE_LIBRARY.md), [Economy](game/docs/RESOURCE_ENERGY_INDUSTRIAL_GDD.md), [Content bible](game/docs/ECONOMIC_CONTENT_BIBLE.md), [Delivery](game/docs/PHASE_III_INTELLIGENCE_DELIVERY.md). Existing frozen requirements remain protected; implementation and source verification are pending.
