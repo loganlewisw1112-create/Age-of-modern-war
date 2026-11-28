@@ -6,6 +6,22 @@
     "g3": "G3a: faction field; flags replace hard-coded defs: is_hq, deposit, supply_point (resupply), home (retreat target), refines (refinery cycle), recharge=R (free charge radius for energy units), scrap_magnet=R (Salvage Yard pulls scrap piles within R). PROVISIONAL.",
     "g3b": "G3b: research=true buildings host research projects (content/research.json); comms=true buildings count toward the 8->9 gate. stage_min/stage_max/requires_research as for units. PROVISIONAL."
   },
+  "a_understrike_entrance": {
+    "name": "UNDERSTRIKE Bunker Entrance",
+    "faction": "human_a",
+    "stage_min": 8,
+    "build_cat": "support",
+    "size": 3,
+    "hp": 1800,
+    "armor": "fortification",
+    "sight": 6,
+    "power": 0,
+    "buildable": true,
+    "requires": ["hq"],
+    "requires_power": false,
+    "cost": {"credits": 400, "salvage": 100, "ore": 80},
+    "build_time": 24
+  },
   "hq": {
     "name": "Headquarters",
     "size": 3,

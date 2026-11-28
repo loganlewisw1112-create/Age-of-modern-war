@@ -14,6 +14,7 @@ const Companies = preload("res://sim/systems/companies.gd")  # G6 (ARMY6 CR): Co
 const MachineG6 = preload("res://sim/systems/machine_g6.gd")  # G6 (MECH6b CR relay_build_range; preloads sim_index + hot_state only)
 const WallTurret7 = preload("res://sim/systems/wallturret7.gd")  # G7 WTUR7 CR 3637: facility wall-face placement
 const CoalitionTech10 = preload("res://sim/systems/coalition_tech10.gd")  # G10 NEED 164
+const Understrike11 = preload("res://sim/systems/understrike11.gd")
 
 const MAX_BUILD_RANGE := 20.0
 const BUILD_REACH := 1.0   # engineer must be within this distance of the footprint edge
@@ -362,6 +363,8 @@ static func build_step(w: SimWorld, e: Dictionary) -> void:
 		if after >= 1.0 - 0.000001:
 			b.progress = 1.0
 			b.built = true
+			if b.def == Understrike11.ENTRANCE:
+				Understrike11.open_first_floor(w, b)
 			if float(b.hp) > float(b.max_hp) - 0.01:
 				b.hp = float(b.max_hp)   # absorb float rounding when undamaged
 			w.factions[int(b.owner)].stats.built += 1

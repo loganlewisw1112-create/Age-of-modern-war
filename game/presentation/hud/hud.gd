@@ -1002,6 +1002,11 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		var produces: Array = d.get("produces", [])
 		_card_title.text = "TRAIN" if not produces.is_empty() else String(d.name).to_upper()
 		var bid: int = int(b.id)
+		if b.def == SimWorld.Understrike11.ENTRANCE:
+			var excavation := {"type": "understrike_expand_floor", "building_id": bid, "issuer": _pf()}
+			var expand := _card_button("Expand Floor", "", "", "")
+			expand.pressed.connect(_issue.bind(excavation))
+			_card_buttons.append({"btn": expand, "kind": "understrike", "cmd": excavation})
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
 			var btn := _card_button(String(p.name), HT.cost_text(p.cost), String(p.get("hotkey", "")), String(item))
@@ -1212,6 +1217,12 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 		elif kind == "ui6a":
 			reason = w.preview_command(rec.cmd) if rec.has("cmd") else ""
 			tip = String(rec.get("tip", ""))
+		elif kind == "understrike":
+			var floors: Array = ents[0].get("understrike_floors", [])
+			var depth := floors.size() + 1
+			reason = w.preview_command(rec.cmd)
+			btn.text = "Expand Floor (%d/%d)" % [floors.size(), SimWorld.Understrike11.MAX_FLOORS]
+			tip = HT.cost_text_long(SimWorld.Understrike11.excavation_cost(depth))
 		elif kind == "research_cancel":
 			reason = "" if String(w.factions[pf].get("research", {}).get("active", "")) != "" else "No project is active."
 			tip = "Cancel the active project (full refund; its progress is lost)."

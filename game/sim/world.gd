@@ -14,6 +14,7 @@ const Trade9 = preload("res://sim/systems/trade9.gd")
 const Territory9 = preload("res://sim/systems/territory9.gd")
 const Research9 = preload("res://sim/systems/research9.gd")
 const Construction = preload("res://sim/systems/construction.gd")
+const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const Production = preload("res://sim/systems/production.gd")
 const Gather = preload("res://sim/systems/gather.gd")
 const Movement = preload("res://sim/systems/movement.gd")
@@ -184,6 +185,7 @@ const COMMANDS := {
 	"attack": Combat,
 	"gather": Gather,
 	"build": Construction,
+	"understrike_expand_floor": Understrike11,
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -585,6 +587,7 @@ func step() -> void:
 	tick += 1
 	events = []
 	_apply_due_commands()
+	Understrike11.tick(self)
 	var live := bool(cfg.get("live_mode", false))
 	for sys in SYSTEM_ORDER:
 		if live and LIVE_SKIPS.has(sys):
@@ -829,6 +832,10 @@ func _spawn_facing(owner: int) -> float:
 func spawn_building(def_id: String, owner: int, origin: Vector2i, complete: bool) -> int:
 	var d := Content.building(def_id)
 	assert(not d.is_empty(), "unknown building def " + def_id)
+	if def_id == Understrike11.ENTRANCE:
+		var faction: Dictionary = factions.get(owner, {})
+		if faction.get("faction_def") != "human_a" or int(faction.get("stage", 0)) < 8:
+			return -1
 	var size := int(d.size)
 	var id := _new_id()
 	entities[id] = {
@@ -841,6 +848,8 @@ func spawn_building(def_id: String, owner: int, origin: Vector2i, complete: bool
 		"rally": Vector2(origin) + Vector2(size * 0.5, size + 1.0),
 		"target": -1, "cooldown": 0.0, "status": "",
 	}
+	if complete and def_id == Understrike11.ENTRANCE:
+		Understrike11.open_first_floor(self, entities[id])
 	Movement.on_footprint_changed(self, origin, size, true)
 	emit("EntitySpawned", {"id": id, "kind": "building", "def": def_id, "owner": owner, "pos": entities[id].pos})
 	return id
