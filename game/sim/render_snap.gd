@@ -371,7 +371,11 @@ static func build(w) -> void:
 				opening = 1.0 - clampf(float(lift.ticks) / 12.0, 0, 1)
 			elif lift.phase == "closing":
 				opening = clampf(float(lift.ticks) / 12.0, 0, 1)
-			shafts.append({"pos": entrance.pos, "owner": entrance.owner, "opening": opening})
+			var travel := -1.0
+			if lift.phase == "travelling":
+				var fraction := clampf(float(lift.ticks) / 36.0, 0, 1)
+				travel = fraction if lift.up else 1.0 - fraction
+			shafts.append({"id": id, "opening": opening, "travel": travel, "vehicles": lift.units.size()})
 		if not shafts.is_empty():
 			snap["understrike_shafts"] = shafts
 	if w.sys_state.has("coalition_buildings10") or w.factions.values().any(func(side): return side.get("faction_def", "") == "shadow_coalition"):

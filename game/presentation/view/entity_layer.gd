@@ -1826,6 +1826,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 					var le = ents.get(id)
 					if le != null:
 						vis_bld.append(le)
+				if e.def == SimWorld.Understrike11.ENTRANCE:
+					continue
 				# FACB7-3: the facility's hardened posts (gatehouse bunker, towers, walls) hold a standing Sentinel garrison
 				# (13.9c-10): they stay solid instead of see-through (the in-game shot showed the gatehouse as a ghost).
 				if roof_open_for(e.get("roof_open"), pf, mv._ally_fids) and not WALL_LINK.has(String(e.get("def", ""))):

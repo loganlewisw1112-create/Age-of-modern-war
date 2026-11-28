@@ -305,8 +305,15 @@ static func _tick_lift(w: SimWorld, entrance: Dictionary) -> void:
 			if lift.up:
 				var points := _lift_positions(w, entrance, true)
 				if points.size() < lift.units.size():
+					lift.ticks = 0
 					return
 				_return_vehicles(w, lift.units, points)
+				for i in lift.units.size():
+					var unit: Dictionary = lift.units[i]
+					var outward := (Vector2(points[i]) - Vector2(entrance.pos)).normalized()
+					var goal := Vector2(points[i]) + outward * 2.0
+					if w.in_bounds(w.cell_of(goal)) and Movement.is_passable_e(w, unit, w.cell_of(goal)):
+						Movement.order_path(w, unit, goal)
 			else:
 				floor.vehicles = lift.units
 			lift.units = []

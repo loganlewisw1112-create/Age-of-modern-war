@@ -518,6 +518,8 @@ static func effect_frames(name: String) -> Array:
 
 static func icon(id: String) -> Texture2D:
 	load_all()
+	if id == "a_understrike_entrance":
+		id = "a_atgm_bunker"  # Reuse the Modern Human bunker portrait for the lift entrance.
 	var rel = _man.get("icons", {}).get(id)
 	if rel is Dictionary:
 		rel = rel.get("file")

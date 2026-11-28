@@ -42,10 +42,10 @@ func _draw_body() -> void:
 		return
 	if mode == "under":
 		_draw_g6_under()
+		_draw_understrike_lifts()
 		_draw_rings()
 	else:
 		_draw_g6_over()
-		_draw_understrike_lifts()
 		_draw_bars()
 		_draw_rally()
 		_draw_ghost()
@@ -53,24 +53,63 @@ func _draw_body() -> void:
 
 
 func _draw_understrike_lifts() -> void:
+	var activity := {}
 	for shaft in mv.snap.get("understrike_shafts", []):
-		if int(shaft.owner) != int(mv.player_fid):
+		activity[shaft.id] = shaft
+	for entrance in mv.snap.get("statics", {}).values():
+		if entrance.def != SimWorld.Understrike11.ENTRANCE or not mv.entity_visible(entrance):
 			continue
-		var center: Vector2 = shaft.pos
-		_draw_lift_plate(center, 0.0, 1.0, Color("#111b20"))
-		var slide := float(shaft.opening) * 0.72
-		_draw_lift_plate(center, -slide, 0.5 - slide, Color("#586a6b"))
-		_draw_lift_plate(center, 0.5 + slide, 1.0 + slide, Color("#586a6b"))
+		var center: Vector2 = entrance.pos
+		var progress := clampf(float(entrance.get("progress", 1.0)), 0, 1)
+		var shaft: Dictionary = activity.get(entrance.id, {})
+		_bunker_quad(center, Rect2(-1.46, -1.46, 2.92, 2.92), Color("#333b35"))
+		_bunker_quad(center, Rect2(-1.32, -1.32, 2.64, 2.64), Color("#7a8275"))
+		_bunker_quad(center, Rect2(-1.18, -1.18, 2.36, 2.36), Color("#62695e"))
+		_bunker_quad(center, Rect2(-0.73, -1.08, 1.46, 2.48), Color("#353e39"))
+		for y in [-1.05, 1.04]:
+			for lane in range(7):
+				_bunker_quad(center, Rect2(-0.69 + lane * 0.21, y, 0.12, 0.13), Color("#c5a65a"))
+		_bunker_quad(center, Rect2(-0.72, -0.87, 1.44, 1.74), Color("#131a1a"))
+		for x in [-1.1, 0.88]:
+			_bunker_brace(center, x, progress)
+		if not bool(entrance.get("built", true)):
+			_bunker_quad(center, Rect2(-0.65, -0.79, 1.3 * progress, 1.58), Color("#657065"))
+			for n in range(5):
+				var spark := fposmod(float(mv.snap.get("tick", 0)) * 0.14 + n * 0.31, 1.0)
+				var point := _w2s(center + Vector2(-0.65 + progress * 1.3, -0.68 + n * 0.34))
+				draw_circle(point + Vector2(spark * 7.0, -spark * 11.0), 1.4, Color(1, 0.69, 0.27, 1 - spark))
+			continue
+		var travel := float(shaft.get("travel", -1))
+		if travel >= 0.0:
+			var sinking := travel * 22.0
+			_bunker_quad(center, Rect2(-0.65, -0.78, 1.30, 1.56), Color("#3b4743").darkened(travel * 0.6), -sinking)
+			for n in int(shaft.vehicles):
+				var lane := -0.48 + n * 0.50
+				_bunker_quad(center, Rect2(lane, -0.5, 0.36, 0.92), Color("#566552").darkened(travel * 0.6), 5.0 - sinking)
+				_bunker_quad(center, Rect2(lane + 0.065, -0.28, 0.23, 0.43), Color("#8c9578").darkened(travel * 0.6), 7.0 - sinking)
+		var slide := float(shaft.get("opening", 0.0)) * 0.68
+		for offset in [-0.69 - slide, 0.02 + slide]:
+			_bunker_quad(center, Rect2(offset, -0.84, 0.67, 1.68), Color("#545e52"), 2.0)
+			for y in [-0.65, -0.24, 0.17, 0.58]:
+				_bunker_quad(center, Rect2(offset + 0.06, y, 0.55, 0.055), Color("#2f3a34"), 3.0)
+		var lamp := Color("#95b276") if shaft.is_empty() else Color("#efb859")
+		for x in [-0.96, 0.99]:
+			draw_circle(_w2s(center + Vector2(x, 0.88)) - Vector2(0, 6), 2.6, lamp)
 
 
-func _draw_lift_plate(center: Vector2, x0: float, x1: float, color: Color) -> void:
+func _bunker_brace(center: Vector2, x: float, progress: float) -> void:
+	var roof := Rect2(x, -1.13, 0.24, 2.26)
+	var rise := progress * 9.0
+	_bunker_quad(center, roof, Color("#434c43"))
+	_bunker_quad(center, roof, Color("#899083"), rise)
+	draw_line(_w2s(center + roof.position), _w2s(center + roof.position) - Vector2(0, rise), Color("#404941"), 2.0)
+
+
+func _bunker_quad(center: Vector2, rect: Rect2, color: Color, rise: float = 0.0) -> void:
 	var vertices := PackedVector2Array()
-	for offset in [Vector2(x0 - 0.5, -0.7), Vector2(x1 - 0.5, -0.7),
-			Vector2(x1 - 0.5, 0.7), Vector2(x0 - 0.5, 0.7)]:
-		vertices.append(_w2s(center + offset))
+	for offset in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
+		vertices.append(_w2s(center + offset) - Vector2(0, rise))
 	draw_colored_polygon(vertices, color)
-	vertices.append(vertices[0])
-	draw_polyline(vertices, Color("#a4aaa5"), 1.5, true)
 
 
 # ---------------------------------------------------------------- G6 (VIEW6) overlays

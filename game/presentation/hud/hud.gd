@@ -107,9 +107,12 @@ var _alerts: Array = []   # {text, color, born}
 var _alert_throttle: Dictionary = {}
 var _acc: float = 0.0
 var _card_sig: String = ""
-var _understrike_depth := 0
+var _understrike_depth := -1
 var _understrike_mode := 0
 var _understrike_view: Control
+var _understrike_options: HBoxContainer
+var _understrike_floor_picker: OptionButton
+var _understrike_room_picker: OptionButton
 var _queue_sig: String = ""
 var _card_buttons: Array = []   # {btn, kind, ...}
 var _queue_bars: Array = []
@@ -504,6 +507,8 @@ func _fit_card() -> void:
 		avail -= _queue_box.get_combined_minimum_size().y + 4.0
 	if _hint.text != "":
 		avail -= _hint.get_combined_minimum_size().y + 4.0
+	if is_instance_valid(_understrike_options):
+		avail -= _understrike_options.get_combined_minimum_size().y + 4.0
 	var f: Font = UiKit.font(false)
 	var need3 := _btn_need(f, 11)   # 2-line name + cost line at the smallest card font
 	var cap_rows := maxi(1, int((avail + 4.0) / (need3 + 4.0)))
@@ -964,7 +969,12 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 
 
 func _clear_card() -> void:
+	if is_instance_valid(_understrike_options):
+		_card_cv.remove_child(_understrike_options)
+		_understrike_options.queue_free()
+		_understrike_options = null
 	if is_instance_valid(_understrike_view):
+		_card_cv.remove_child(_understrike_view)
 		_understrike_view.queue_free()
 		_understrike_view = null
 	cardbar.release()   # G7 CARDBAR8: facility card buttons back to their stash before the grid is emptied
@@ -1009,23 +1019,19 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		_card_title.text = "TRAIN" if not produces.is_empty() else String(d.name).to_upper()
 		var bid: int = int(b.id)
 		if b.def == SimWorld.Understrike11.ENTRANCE:
-			_understrike_view = preload("res://presentation/hud/understrike_view.gd").new()
-			_card_cv.add_child(_understrike_view)
-			_card_cv.move_child(_understrike_view, 0)
+			_build_understrike_options(b)
 			var excavation := {"type": "understrike_expand_floor", "building_id": bid, "issuer": _pf()}
 			var expand := _card_button("Expand Floor", "", "", "")
 			expand.pressed.connect(_issue.bind(excavation))
 			_card_buttons.append({"btn": expand, "kind": "understrike", "cmd": excavation})
 			var view := _card_button("Surface / Cutaway / Floor", "", "", "")
-			view.pressed.connect(func(): _understrike_mode = (_understrike_mode + 1) % 3)
+			view.pressed.connect(func():
+				_understrike_mode = (_understrike_mode + 1) % 3
+				_refresh()
+			)
 			_card_buttons.append({"btn": view, "kind": "understrike_view"})
-			var floor_button := _card_button("Cycle Floor", "", "", "")
-			floor_button.pressed.connect(func(): _understrike_depth += 1)
-			_card_buttons.append({"btn": floor_button, "kind": "understrike_floor"})
-			for room in SimWorld.Understrike11.ROOMS:
-				_add_understrike_action(bid, "understrike_build_room",
-					SimWorld.Understrike11.ROOMS[room].name, {"room": room})
-			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {"up": false})
+			_add_understrike_action(bid, "understrike_build_room", "Build Workshop", {})
+			_add_understrike_action(bid, "understrike_lift", "Lower 1–2 Vehicles", {"up": false})
 			_add_understrike_action(bid, "understrike_lift", "Return Vehicles", {"up": true})
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
@@ -1049,11 +1055,71 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 	_fit_card()
 
 
+func _build_understrike_options(bunker: Dictionary) -> void:
+	_understrike_depth = -1
+	_understrike_mode = 0
+	_understrike_options = HBoxContainer.new()
+	_card_cv.add_child(_understrike_options)
+	_card_cv.move_child(_understrike_options, _card_title.get_index() + 1)
+	_understrike_floor_picker = OptionButton.new()
+	_understrike_floor_picker.item_selected.connect(func(index: int):
+		_understrike_depth = index - 1
+		_refresh()
+	)
+	_understrike_options.add_child(_understrike_floor_picker)
+	_understrike_room_picker = OptionButton.new()
+	for key in SimWorld.Understrike11.ROOMS:
+		_understrike_room_picker.add_item(SimWorld.Understrike11.ROOMS[key].name)
+		_understrike_room_picker.set_item_metadata(_understrike_room_picker.item_count - 1, key)
+	_understrike_room_picker.item_selected.connect(func(_index: int): _refresh())
+	_understrike_options.add_child(_understrike_room_picker)
+	_understrike_view = preload("res://presentation/hud/understrike_view.gd").new()
+	_understrike_view.position = Vector2(0, -158)
+	_understrike_view.size = Vector2(300, 150)
+	_card_cv.add_child(_understrike_view)
+	_understrike_view.set_as_top_level(true)
+	_update_understrike_floors(bunker.get("understrike_floors", []))
+
+
+func _update_understrike_floors(floors: Array) -> void:
+	if _understrike_floor_picker.item_count == floors.size() + 1:
+		return
+	_understrike_floor_picker.clear()
+	_understrike_floor_picker.add_item("Newest Floor")
+	for index in floors.size():
+		_understrike_floor_picker.add_item("B%d" % (index + 1))
+	_understrike_floor_picker.select(clampi(_understrike_depth + 1, 0, floors.size()))
+
+
+func _understrike_command(base: Dictionary, bunker: Dictionary) -> Dictionary:
+	var floors: Array = bunker.get("understrike_floors", [])
+	if floors.is_empty():
+		return base
+	var cmd := base.duplicate()
+	var index := floors.size() - 1 if _understrike_depth < 0 else mini(_understrike_depth, floors.size() - 1)
+	cmd.floor_id = int(floors[index].id)
+	if cmd.type == "understrike_build_room":
+		cmd.room = _understrike_room_picker.get_selected_metadata()
+	return cmd
+
+
 func _add_understrike_action(bid: int, type: String, title: String, args: Dictionary) -> void:
 	var cmd := {"type": type, "building_id": bid, "issuer": _pf()}
 	cmd.merge(args)
 	var btn := _card_button(title, "", "", "")
-	btn.pressed.connect(_issue.bind(cmd))
+	btn.pressed.connect(func():
+		var w := _world()
+		if w == null:
+			return
+		var bunker: Dictionary = w.entities.get(bid, {})
+		var order := _understrike_command(cmd, bunker)
+		var reason := w.preview_command(order)
+		if reason == "":
+			_issue(order)
+		else:
+			_hint.text = reason
+			_hint.show()
+	)
 	_card_buttons.append({"btn": btn, "kind": "understrike_action", "cmd": cmd})
 
 
@@ -1222,7 +1288,9 @@ func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 	var pf := _pf()
 	var hint := ""
 	if is_instance_valid(_understrike_view) and not ents.is_empty():
+		_understrike_view.global_position = _card_cv.global_position - Vector2(0, 156)
 		_understrike_view.display(ents[0], _understrike_depth, _understrike_mode)
+		_update_understrike_floors(ents[0].get("understrike_floors", []))
 	for rec in _card_buttons:
 		var btn: Button = rec.btn
 		var reason := ""
@@ -1258,7 +1326,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 			var floors: Array = ents[0].get("understrike_floors", [])
 			if floors.is_empty():
 				continue
-			var index := posmod(_understrike_depth, floors.size())
+			var index := floors.size() - 1 if _understrike_depth < 0 else mini(_understrike_depth, floors.size() - 1)
 			var floor: Dictionary = floors[index]
 			var lift: Dictionary = ents[0].get("understrike_lift", {})
 			match kind:
@@ -1269,18 +1337,23 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						btn.text += " • %d floors" % floors.size()
 					if not lift.is_empty():
 						btn.text += " • Lift %s" % String(lift.phase)
-				"understrike_floor":
-					var room: Dictionary = floor.get("room", {})
-					var title := String(SimWorld.Understrike11.ROOMS.get(room.get("type", ""), {}).get("name", "Empty"))
-					if int(room.get("remaining_ticks", 0)) > 0:
-						title += " (building)"
-					btn.text = "B%d • %s • %d vehicles" % [index + 1, title, floor.get("vehicles", []).size()]
-					tip = "Click to cycle excavated floors."
 				"understrike_action":
-					rec.cmd.floor_id = int(floor.id)
-					reason = w.preview_command(rec.cmd)
-					if rec.cmd.has("room"):
-						tip = HT.cost_text_long(SimWorld.Understrike11.ROOMS[rec.cmd.room].cost)
+					var order := _understrike_command(rec.cmd, ents[0])
+					reason = w.preview_command(order)
+					if order.has("room"):
+						var room: Dictionary = SimWorld.Understrike11.ROOMS[order.room]
+						var installed: Dictionary = floor.get("room", {})
+						btn.text = "Build %s" % room.name
+						if not installed.is_empty():
+							var name: String = SimWorld.Understrike11.ROOMS[installed.type].name
+							var ticks := int(installed.remaining_ticks)
+							btn.text = "%s · %ds" % [name, ceili(ticks * SimWorld.DT)] if ticks > 0 else "%s Ready" % name
+						tip = "Floor B%d · %s" % [index + 1, HT.cost_text_long(room.cost)]
+						if not installed.is_empty() and int(installed.remaining_ticks) > 0 \
+								and not SimWorld.Understrike11._has_power(w, pf):
+							reason = "Construction paused. Restore surface power."
+					else:
+						tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
 		elif kind == "research_cancel":
 			reason = "" if String(w.factions[pf].get("research", {}).get("active", "")) != "" else "No project is active."
 			tip = "Cancel the active project (full refund; its progress is lost)."
