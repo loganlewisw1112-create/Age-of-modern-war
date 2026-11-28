@@ -1119,7 +1119,8 @@ static func _g6_out(w, snap: Dictionary, g6: Dictionary) -> void:
 	if g6.gar:
 		var gs = _sys("garrison")
 		for rec in ss.garrison.blds:
-			gar[int(rec.id)] = [(rec.get("units", []) as Array).size(), int(gs.slots_of(String(rec.get("def", "")))) + int(w.entities.get(int(rec.id), {}).get("g7_xs", 0))]   # LPRES7: + per-building extra slots
+			var building: Dictionary = w.entities.get(int(rec.id), {})
+			gar[int(rec.id)] = [(rec.get("units", []) as Array).size(), gs.cap_of(building) if not building.is_empty() else 0]
 	snap["garrison"] = gar
 	var mf: Array = []
 	var mn = ss.get("mines")

@@ -173,3 +173,31 @@ func test_service_template_and_utility_rooms() -> void:
 	w.run_ticks(206)
 	check_eq(bunker.understrike_floors.size(), 5, "ventilation speeds even hard rock excavation")
 	check_eq(int(w.factions[0].stock.salvage) - salvage, 60, "storage recovers excavation salvage once")
+
+
+func test_bunker_barracks_and_security() -> void:
+	var w := make_world()
+	w.credit(0, {"credits": 2000, "ore": 500}, "test")
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, Vector2i(14, 11), true)
+	var bunker: Dictionary = w.entities[id]
+	bunker.understrike_floors.append(Understrike._new_floor(w, bunker, 2, "soft rock"))
+	var train := {"type": "queue_unit", "issuer": 0, "building_id": id, "item": "rifle_squad"}
+	w.step()
+	check(w.preview_command(train).contains("Barracks"), "training requires a finished barracks")
+	check_eq(SimWorld.Garrison.cap_of(bunker), 0, "unfitted bunker has no guard positions")
+	for i in 2:
+		do_cmd(w, 0, {"type": "understrike_build_room", "building_id": id,
+			"floor_id": bunker.understrike_floors[i].id, "room": ["barracks", "security"][i]})
+	w.run_ticks(105)
+	check_eq(w.preview_command(train), "", "finished barracks accepts standard production")
+	check_eq(SimWorld.Garrison.cap_of(bunker), 4, "security adds four guard positions")
+	var before := w.units_of(0).size()
+	do_cmd(w, 0, train)
+	w.run_ticks(ceili(float(Content.production("rifle_squad").train_time) / SimWorld.DT) + 2)
+	check_eq(w.units_of(0).size(), before + 4, "training deploys a rifle squad")
+	var guard := w.spawn_unit("rifleman", 0, Vector2(bunker.pos) + Vector2(2.0, 0))
+	var order := {"type": "garrison", "issuer": 0, "building_id": id, "unit_ids": [guard]}
+	check_eq(w.preview_command(order), "", "normal garrison command accepts guards")
+	do_cmd(w, 0, order)
+	w.run_ticks(45)
+	check(SimWorld.Garrison.occupants(w, id).has(guard), "guard takes a position inside the entrance")

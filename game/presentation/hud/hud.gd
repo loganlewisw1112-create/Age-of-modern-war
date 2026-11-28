@@ -1018,7 +1018,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		var b: Dictionary = ents[0]
 		var d: Dictionary = Content.building(b.def)
 		var produces: Array = d.get("produces", [])
-		_card_title.text = "TRAIN" if not produces.is_empty() else String(d.name).to_upper()
+		_card_title.text = "TRAIN" if not produces.is_empty() and b.def != SimWorld.Understrike11.ENTRANCE else String(d.name).to_upper()
 		var bid: int = int(b.id)
 		if b.def == SimWorld.Understrike11.ENTRANCE:
 			_build_understrike_options(b)

@@ -116,6 +116,8 @@ static func free_slots(w: SimWorld, b: Dictionary) -> int:
 ## LPRES7 (13.9c-34): slots of building b = its def's slots + b.g7_xs (per-building extra slots: the Last Protocol
 ## barracks that also quarters the 100-Sentinel reserve, 120 -> 140; absent everywhere else).
 static func cap_of(b: Dictionary) -> int:
+	if b.def == SimWorld.Understrike11.ENTRANCE:
+		return 4 if SimWorld.Understrike11.room_online(b, "security") else 0
 	return slots_of(String(b.def)) + int(b.get("g7_xs", 0))
 
 
@@ -145,7 +147,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		"garrison":
 			if b == null:
 				return "Not your building."
-			if slots_of(String(b.def)) <= 0:
+			if cap_of(b) <= 0:
 				return "That building cannot be garrisoned."
 			if not bool(b.get("built", false)):
 				return "The building is not finished."
@@ -164,7 +166,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return ""
 		"clear_building":
 			var t = w.entities.get(int(cmd.get("building_id", -1)))
-			if t == null or t.kind != "building" or slots_of(String(t.def)) <= 0:
+			if t == null or t.kind != "building" or cap_of(t) <= 0:
 				return "Pick a building that troops can enter."
 			for raw in cmd.get("unit_ids", []):
 				var e = w.entities.get(int(raw))
@@ -223,7 +225,7 @@ static func tick(w: SimWorld) -> void:
 			continue
 		# G7 REST8B 13.9c-43: a building without garrison slots (a base barracks) only ever quarters resting men
 		# (Rest8 puts them in with place_inside(.., beds)): they never fire out, like the Sentinel Barracks.
-		var nf := no_fire(String(r.def)) or slots_of(String(r.def)) <= 0
+		var nf := no_fire(String(r.def)) or cap_of(b) <= 0
 		var units := []
 		for uid in r.units:
 			var e = w.entities.get(int(uid))
@@ -309,8 +311,8 @@ static func place_inside(w: SimWorld, bid: int, uid: int, beds: int = -1) -> Str
 		return "No building."
 	if e == null or e.kind != "unit" or int(e.owner) != int(b.owner):
 		return "Not a unit of the building's owner."
-	var qs := beds >= 0 and slots_of(String(b.def)) <= 0   # G7 REST8B: rest quarters
-	if slots_of(String(b.def)) <= 0 and not qs:
+	var qs := beds >= 0 and cap_of(b) <= 0   # G7 REST8B: rest quarters
+	if cap_of(b) <= 0 and not qs:
 		return "That building cannot be garrisoned."
 	if not bool(b.get("built", false)):
 		return "The building is not finished."

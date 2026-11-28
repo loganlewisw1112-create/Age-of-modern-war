@@ -24,6 +24,11 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		"queue_unit":
 			if not b.built:
 				return "The building is still under construction."
+			if b.def == SimWorld.Understrike11.ENTRANCE:
+				if String(w.factions[fid].faction_def) != "human_a":
+					return "Only Modern Human crews can operate UNDERSTRIKE production."
+				if not SimWorld.Understrike11.room_online(b, "barracks"):
+					return "Build a Barracks module in this bunker first."
 			var item := String(cmd.get("item", ""))
 			var p := Content.production(item)
 			if p.is_empty():
@@ -123,6 +128,8 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 	var p := Content.production(head.item)
 	if SimWorld.CoalitionDark10.blackout_power_cut(w, int(b.id)):
 		return "BLACKOUT"
+	if b.def == SimWorld.Understrike11.ENTRANCE and not SimWorld.Understrike11.bunker_has_power(w, b):
+		return "LOW_POWER"
 	if bool(bd.get("requires_power", false)) and int(f.power_use) > int(f.power_prod):
 		return "LOW_POWER"
 	var item_pop := 0

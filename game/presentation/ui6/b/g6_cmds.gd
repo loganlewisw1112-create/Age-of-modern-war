@@ -202,7 +202,7 @@ func add_building_buttons(b: Dictionary) -> void:
 	var def_id := String(b.def)
 	var bid := int(b.id)
 	_bld = bid
-	if bool(b.get("built", false)) and Garrison.slots_of(def_id) > 0:
+	if bool(b.get("built", false)) and (Garrison.cap_of(b) > 0 or def_id == SimWorld.Understrike11.ENTRANCE):
 		_btn("ungarrison", "", "Order every squad inside to leave the building.",
 			func(): hud._issue({"type": "ungarrison", "building_id": bid}))
 	var k := Strikes.kind_of(b)

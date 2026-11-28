@@ -269,7 +269,7 @@ func _click(m: String, p: Vector2) -> bool:
 			g4b._send({"type": "airdrop", "carrier_id": uid, "cell": cc}, at, Color(0.45, 0.85, 1.0))
 		"garrison":
 			var b = mv.entity_at(p, true)
-			if b == null or String(b.kind) != "building" or int(b.owner) != int(mv.player_fid) or Garrison.slots_of(String(b.def)) <= 0:
+			if b == null or String(b.kind) != "building" or int(b.owner) != int(mv.player_fid) or Garrison.cap_of(b) <= 0:
 				g4b.flash("Click an own building with garrison slots.")
 				return false
 			g4b._send({"type": "garrison", "unit_ids": ids, "building_id": int(b.id)}, b.pos, Color(0.45, 0.85, 1.0))

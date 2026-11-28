@@ -13,8 +13,8 @@ const SERVICE_TEMPLATE := {"credits": 330, "ore": 65}
 const ROOMS := {
 	"workshop": {"name": "Vehicle Workshop", "cost": {"credits": 180, "ore": 35}, "function": "Repairs parked vehicles"},
 	"storage": {"name": "Storage", "cost": {"credits": 100, "ore": 15}, "function": "Salvages usable material from new excavation"},
-	"security": {"name": "Security", "cost": {"credits": 130, "ore": 25}},
-	"barracks": {"name": "Barracks", "cost": {"credits": 140, "ore": 20}},
+	"security": {"name": "Security", "cost": {"credits": 130, "ore": 25}, "function": "Opens four infantry guard positions at the entrance"},
+	"barracks": {"name": "Barracks", "cost": {"credits": 140, "ore": 20}, "function": "Trains rifle squads and deploys them at the entrance"},
 	"power": {"name": "Power", "cost": {"credits": 150, "ore": 30}, "function": "Keeps this bunker running during grid outages"},
 	"air": {"name": "Air", "cost": {"credits": 100, "ore": 20}, "function": "Ventilation speeds excavation and room construction"},
 }
