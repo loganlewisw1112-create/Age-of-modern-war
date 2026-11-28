@@ -65,3 +65,9 @@ EX-A shared scenario/geometry/templates (G11–17); EX-B doctrine/operations/ide
 | EX-A39 | Cross-mode regression, native/fallback, long soaks, actual multiplayer, creator security and manual playtests |
 | EX-A40 | Existing G18-01–34 and EX-A01–40 all accepted; complete base game before G19; no premature DLC |
 These 40 expanded checks supplement, not replace, 34 prior G18 checks; overlap reuses evidence. No tests run. Candidate implementation choices (online variants, names, balance, generator budgets, platform licensing/providers, commerce policy and paid rollout) remain subject to gate sign-off. [Master](EXPANDED_GAMEPLAY_MASTER_GDD.md).
+
+## Phase III approved expansion (2026-11-28)
+
+Apply Phase III delivery acceptance and source audit prerequisites without replacing existing gate locks.
+
+Authoritative additive planning references: [Intelligence GDD](PHASE_III_INTELLIGENCE_GDD.md), [Architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [Templates](UNIVERSAL_TEMPLATE_LIBRARY.md), [Economy](RESOURCE_ENERGY_INDUSTRIAL_GDD.md), [Content bible](ECONOMIC_CONTENT_BIBLE.md), [Delivery](PHASE_III_INTELLIGENCE_DELIVERY.md). Existing frozen requirements remain protected; implementation and source verification are pending.
