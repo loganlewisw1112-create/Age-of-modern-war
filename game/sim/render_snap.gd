@@ -368,14 +368,21 @@ static func build(w) -> void:
 				continue
 			var opening := 1.0
 			if lift.phase == "opening":
-				opening = 1.0 - clampf(float(lift.ticks) / 12.0, 0, 1)
+				opening = 1.0 - clampf(float(lift.ticks) / SimWorld.Understrike11.HATCH_TICKS, 0, 1)
 			elif lift.phase == "closing":
-				opening = clampf(float(lift.ticks) / 12.0, 0, 1)
+				opening = clampf(float(lift.ticks) / SimWorld.Understrike11.HATCH_TICKS, 0, 1)
 			var travel := -1.0
 			if lift.phase == "travelling":
-				var fraction := clampf(float(lift.ticks) / 36.0, 0, 1)
+				var fraction := clampf(float(lift.ticks) / SimWorld.Understrike11.TRAVEL_TICKS, 0, 1)
 				travel = fraction if lift.up else 1.0 - fraction
-			shafts.append({"id": id, "opening": opening, "travel": travel, "vehicles": lift.units.size()})
+			var vehicles := []
+			for index in lift.units.size():
+				var unit: Dictionary = lift.units[index]
+				var apron: Vector2 = lift.points[index] if lift.up else unit.pos
+				vehicles.append({"id": unit.id, "def": unit.def, "kind": "unit", "apron": apron})
+			shafts.append({"id": id, "opening": opening, "travel": travel, "vehicles": vehicles,
+				"phase": lift.phase, "ticks": lift.ticks, "up": lift.up,
+				"powered": SimWorld.Understrike11._has_power(w, int(entrance.owner))})
 		if not shafts.is_empty():
 			snap["understrike_shafts"] = shafts
 	if w.sys_state.has("coalition_buildings10") or w.factions.values().any(func(side): return side.get("faction_def", "") == "shadow_coalition"):

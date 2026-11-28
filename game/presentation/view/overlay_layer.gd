@@ -80,14 +80,19 @@ func _draw_understrike_lifts() -> void:
 				draw_circle(point + Vector2(spark * 7.0, -spark * 11.0), 1.4, Color(1, 0.69, 0.27, 1 - spark))
 			continue
 		var travel := float(shaft.get("travel", -1))
+		var sub_tick := float(mv.get("_alpha")) if bool(shaft.get("powered", false)) and not mv.paused else 1.0
 		if travel >= 0.0:
-			var sinking := travel * 22.0
+			var previous_offset := (1.0 - sub_tick) / SimWorld.Understrike11.TRAVEL_TICKS
+			travel = smoothstep(0.0, 1.0, clampf(travel + (previous_offset if shaft.up else -previous_offset), 0, 1))
+		if travel >= 0.0:
+			var sinking := travel * 42.0
 			_bunker_quad(center, Rect2(-0.65, -0.78, 1.30, 1.56), Color("#3b4743").darkened(travel * 0.6), -sinking)
-			for n in int(shaft.vehicles):
-				var lane := -0.48 + n * 0.50
-				_bunker_quad(center, Rect2(lane, -0.5, 0.36, 0.92), Color("#566552").darkened(travel * 0.6), 5.0 - sinking)
-				_bunker_quad(center, Rect2(lane + 0.065, -0.28, 0.23, 0.43), Color("#8c9578").darkened(travel * 0.6), 7.0 - sinking)
-		var slide := float(shaft.get("opening", 0.0)) * 0.68
+		_draw_lift_vehicles(entrance, shaft, center, travel, sub_tick)
+		var opening := float(shaft.get("opening", 0.0))
+		if shaft.get("phase") in ["opening", "closing"]:
+			var previous_offset := (1.0 - sub_tick) / SimWorld.Understrike11.HATCH_TICKS
+			opening += previous_offset if shaft.phase == "closing" else -previous_offset
+		var slide := smoothstep(0.0, 1.0, clampf(opening, 0, 1)) * 0.68
 		for offset in [-0.69 - slide, 0.02 + slide]:
 			_bunker_quad(center, Rect2(offset, -0.84, 0.67, 1.68), Color("#545e52"), 2.0)
 			for y in [-0.65, -0.24, 0.17, 0.58]:
@@ -95,6 +100,39 @@ func _draw_understrike_lifts() -> void:
 		var lamp := Color("#95b276") if shaft.is_empty() else Color("#efb859")
 		for x in [-0.96, 0.99]:
 			draw_circle(_w2s(center + Vector2(x, 0.88)) - Vector2(0, 6), 2.6, lamp)
+
+
+func _draw_lift_vehicles(entrance: Dictionary, shaft: Dictionary, center: Vector2, travel: float, sub_tick: float) -> void:
+	var phase := String(shaft.get("phase", ""))
+	if phase not in ["boarding", "roll_in", "travelling", "roll_out"]:
+		return
+	var vehicles: Array = shaft.get("vehicles", [])
+	var color := Color("#7ca5b4")
+	for index in vehicles.size():
+		var vehicle: Dictionary = vehicles[index]
+		var silhouette := center + Vector2(-0.34 + index * 0.68, 0)
+		var apron: Vector2 = vehicle.apron
+		var progress := 1.0 - (float(shaft.ticks) + 1.0 - sub_tick) / SimWorld.Understrike11.TRANSFER_TICKS
+		progress = smoothstep(0.0, 1.0, clampf(progress, 0, 1))
+		var position_on_map := silhouette
+		if phase == "roll_in":
+			position_on_map = apron.lerp(silhouette, progress)
+		elif phase == "roll_out":
+			position_on_map = silhouette.lerp(apron, progress)
+		elif phase == "boarding":
+			position_on_map = apron
+		var direction := apron - silhouette if bool(shaft.up) else silhouette - apron
+		var proxy := {"id": vehicle.id, "def": vehicle.def, "kind": "unit", "facing": direction.angle(),
+			"moving": phase in ["roll_in", "roll_out"]}
+		var sprite := ArtCatalog.entity_sprite(proxy, color, float(mv.get("_anim_time")))
+		var tex: Texture2D = sprite.texture
+		var depth := maxf(0, travel)
+		var shrink := 1.0 - depth * 0.24
+		var anchor := _w2s(position_on_map) + Vector2(0, depth * 42.0)
+		var offset: Vector2 = sprite.offset
+		var shade := Color.WHITE.darkened(depth * 0.64)
+		shade.a = 1.0 - smoothstep(0.45, 0.94, depth)
+		draw_texture_rect(tex, Rect2(anchor + offset * shrink, tex.get_size() * shrink), false, shade)
 
 
 func _bunker_brace(center: Vector2, x: float, progress: float) -> void:

@@ -188,6 +188,7 @@ const COMMANDS := {
 	"understrike_expand_floor": Understrike11,
 	"understrike_build_room": Understrike11,
 	"understrike_lift": Understrike11,
+	"understrike_service": Understrike11,
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,

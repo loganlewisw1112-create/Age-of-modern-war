@@ -113,6 +113,8 @@ var _understrike_view: Control
 var _understrike_options: HBoxContainer
 var _understrike_floor_picker: OptionButton
 var _understrike_room_picker: OptionButton
+var _understrike_vehicle_picker: OptionButton
+var _understrike_roster_sig := ""
 var _queue_sig: String = ""
 var _card_buttons: Array = []   # {btn, kind, ...}
 var _queue_bars: Array = []
@@ -1031,8 +1033,8 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			)
 			_card_buttons.append({"btn": view, "kind": "understrike_view"})
 			_add_understrike_action(bid, "understrike_build_room", "Build Workshop", {})
-			_add_understrike_action(bid, "understrike_lift", "Lower 1–2 Vehicles", {"up": false})
-			_add_understrike_action(bid, "understrike_lift", "Return Vehicles", {"up": true})
+			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {})
+			_add_understrike_action(bid, "understrike_service", "Prioritize Repair", {})
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
 			var btn := _card_button(String(p.name), HT.cost_text(p.cost), String(p.get("hotkey", "")), String(item))
@@ -1064,6 +1066,7 @@ func _build_understrike_options(bunker: Dictionary) -> void:
 	_understrike_floor_picker = OptionButton.new()
 	_understrike_floor_picker.item_selected.connect(func(index: int):
 		_understrike_depth = index - 1
+		_understrike_roster_sig = ""
 		_refresh()
 	)
 	_understrike_options.add_child(_understrike_floor_picker)
@@ -1073,6 +1076,10 @@ func _build_understrike_options(bunker: Dictionary) -> void:
 		_understrike_room_picker.set_item_metadata(_understrike_room_picker.item_count - 1, key)
 	_understrike_room_picker.item_selected.connect(func(_index: int): _refresh())
 	_understrike_options.add_child(_understrike_room_picker)
+	_understrike_vehicle_picker = OptionButton.new()
+	_understrike_vehicle_picker.item_selected.connect(func(_index: int): _refresh())
+	_understrike_options.add_child(_understrike_vehicle_picker)
+	_understrike_roster_sig = ""
 	_understrike_view = preload("res://presentation/hud/understrike_view.gd").new()
 	_understrike_view.position = Vector2(0, -158)
 	_understrike_view.size = Vector2(300, 150)
@@ -1082,13 +1089,54 @@ func _build_understrike_options(bunker: Dictionary) -> void:
 
 
 func _update_understrike_floors(floors: Array) -> void:
-	if _understrike_floor_picker.item_count == floors.size() + 1:
+	if floors.is_empty():
 		return
-	_understrike_floor_picker.clear()
-	_understrike_floor_picker.add_item("Newest Floor")
+	if _understrike_floor_picker.item_count != floors.size() + 1:
+		_understrike_floor_picker.clear()
+		_understrike_floor_picker.add_item("Newest (B%d)" % floors.size())
+		for index in floors.size():
+			_understrike_floor_picker.add_item("B%d" % (index + 1))
+		_understrike_floor_picker.select(clampi(_understrike_depth + 1, 0, floors.size()))
 	for index in floors.size():
-		_understrike_floor_picker.add_item("B%d" % (index + 1))
-	_understrike_floor_picker.select(clampi(_understrike_depth + 1, 0, floors.size()))
+		var count: int = floors[index].get("vehicles", []).size()
+		_understrike_floor_picker.set_item_text(index + 1, "B%d · %d parked" % [index + 1, count])
+	var index := floors.size() - 1 if _understrike_depth < 0 else mini(_understrike_depth, floors.size() - 1)
+	var floor: Dictionary = floors[index]
+	var occupants: Array = floor.get("vehicles", [])
+	var selected := int(_understrike_vehicle_picker.get_selected_metadata()) if _understrike_vehicle_picker.selected >= 0 else -1
+	var rows := PackedStringArray()
+	var repair: Dictionary = floor.get("room", {})
+	for unit in occupants:
+		var condition := roundi(100.0 * float(unit.hp) / maxf(1.0, float(unit.max_hp)))
+		var priority := " • Priority" if int(repair.get("priority_vehicle", -1)) == int(unit.id) else ""
+		rows.append("%s #%d · %d%%%s" % [Content.unit(unit.def).get("name", unit.def), unit.id, condition, priority])
+	var sig := "%d|%s" % [floor.id, "|".join(rows)]
+	if _understrike_roster_sig == sig:
+		return
+	_understrike_roster_sig = sig
+	var picker := _understrike_vehicle_picker
+	var reset := picker.item_count != occupants.size() + 1
+	if not reset:
+		for row in occupants.size():
+			if int(picker.get_item_metadata(row + 1)) != int(occupants[row].id):
+				reset = true
+				break
+	if reset:
+		picker.clear()
+		picker.add_item("All parked vehicles")
+		picker.set_item_metadata(0, -1)
+		var match_index := 0
+		for unit in occupants:
+			picker.add_item("")
+			var row := picker.item_count - 1
+			picker.set_item_metadata(row, int(unit.id))
+			if int(unit.id) == selected:
+				match_index = row
+		picker.select(match_index)
+	picker.set_item_text(0, "No parked vehicles" if occupants.is_empty() else "All parked vehicles (%d)" % occupants.size())
+	for row in rows.size():
+		picker.set_item_text(row + 1, rows[row])
+	picker.disabled = occupants.is_empty()
 
 
 func _understrike_command(base: Dictionary, bunker: Dictionary) -> Dictionary:
@@ -1100,6 +1148,11 @@ func _understrike_command(base: Dictionary, bunker: Dictionary) -> Dictionary:
 	cmd.floor_id = int(floors[index].id)
 	if cmd.type == "understrike_build_room":
 		cmd.room = _understrike_room_picker.get_selected_metadata()
+	elif cmd.type in ["understrike_lift", "understrike_service"]:
+		var occupants: Array = floors[index].get("vehicles", [])
+		cmd.up = not occupants.is_empty()
+		var picked := int(_understrike_vehicle_picker.get_selected_metadata()) if _understrike_vehicle_picker.selected >= 0 else -1
+		cmd.vehicle_id = picked if occupants.any(func(unit): return int(unit.id) == picked) else -1
 	return cmd
 
 
@@ -1335,8 +1388,6 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 					btn.text = "View: " + views[_understrike_mode]
 					if _understrike_mode == 1:
 						btn.text += " • %d floors" % floors.size()
-					if not lift.is_empty():
-						btn.text += " • Lift %s" % String(lift.phase)
 				"understrike_action":
 					var order := _understrike_command(rec.cmd, ents[0])
 					reason = w.preview_command(order)
@@ -1354,6 +1405,21 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							reason = "Construction paused. Restore surface power."
 					else:
 						tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
+						if order.type == "understrike_lift":
+							if not lift.is_empty():
+								const PHASE_NAMES := {"opening": "Opening hatch", "boarding": "Vehicles approaching",
+									"roll_in": "Vehicles boarding", "roll_out": "Vehicles exiting", "closing": "Closing hatch"}
+								btn.text = PHASE_NAMES.get(lift.phase, "Raising lift" if lift.up else "Lowering lift")
+							elif order.up:
+								btn.text = "Return Vehicle" if int(order.vehicle_id) >= 0 else "Return All Vehicles"
+							else:
+								btn.text = "Lower Nearby Vehicles"
+						elif order.type == "understrike_service":
+							tip = "The powered workshop repairs parked vehicles automatically. Choose one to speed up its repair."
+							btn.visible = not floor.get("vehicles", []).is_empty()
+							var room: Dictionary = floor.get("room", {})
+							var priority := int(room.get("priority_vehicle", -1))
+							btn.text = "Priority Repair Active" if priority >= 0 and priority == int(order.vehicle_id) else "Prioritize Repair"
 		elif kind == "research_cancel":
 			reason = "" if String(w.factions[pf].get("research", {}).get("active", "")) != "" else "No project is active."
 			tip = "Cancel the active project (full refund; its progress is lost)."
