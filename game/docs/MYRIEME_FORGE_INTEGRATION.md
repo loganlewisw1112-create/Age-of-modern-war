@@ -87,3 +87,9 @@ Myrieme Forge full G17 acceptance; G18 platform and multiplayer can consume comp
 ## G21 — Beyond Evolution extension (2026-11-27)
 
 G21 consumes versioned offline language generation for runtime-created civilizations; canon locks and full G17 acceptance unchanged. Planned only; no runtime or frozen gate changes. This additive scope supersedes earlier two-DLC-only roadmap wording where applicable, not earlier mode restrictions. [Master GDD](BEYOND_EVOLUTION_GDD.md) · [Architecture](BEYOND_EVOLUTION_ARCHITECTURE.md) · [Delivery](BEYOND_EVOLUTION_DELIVERY_PLAN.md).
+
+## Phase III approved expansion (2026-11-28)
+
+Reuse scoped agent communication and historical language records; all 15 engines and eight adapters remain mandatory by G17. Forge is not a director.
+
+Authoritative additive planning references: [Intelligence GDD](PHASE_III_INTELLIGENCE_GDD.md), [Architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [Templates](UNIVERSAL_TEMPLATE_LIBRARY.md), [Economy](RESOURCE_ENERGY_INDUSTRIAL_GDD.md), [Content bible](ECONOMIC_CONTENT_BIBLE.md), [Delivery](PHASE_III_INTELLIGENCE_DELIVERY.md). Existing frozen requirements remain protected; implementation and source verification are pending.
