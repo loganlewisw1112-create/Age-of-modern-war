@@ -190,6 +190,7 @@ const COMMANDS := {
 	"understrike_lift": Understrike11,
 	"understrike_service": Understrike11,
 	"understrike_service_template": Understrike11,
+	"understrike_toggle_utility": Understrike11,
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,

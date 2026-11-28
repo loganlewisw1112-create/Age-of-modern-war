@@ -160,6 +160,12 @@ func test_service_template_and_utility_rooms() -> void:
 	var surface_supply: int = w.factions[0].power_prod
 	w.factions[0].power_prod = 0
 	check(Understrike.bunker_has_power(w, bunker), "backup room supports bunker during grid outage")
+	var toggle := {"type": "understrike_toggle_utility", "building_id": id,
+		"floor_id": bunker.understrike_floors[0].id}
+	do_cmd(w, 0, toggle)
+	w.factions[0].power_prod = 0
+	check(not Understrike.bunker_has_power(w, bunker), "disabled backup leaves bunker offline")
+	do_cmd(w, 0, toggle)
 	w.factions[0].power_prod = surface_supply
 	for pair in [[2, "air"], [3, "storage"]]:
 		do_cmd(w, 0, {"type": "understrike_build_room", "building_id": id,

@@ -201,6 +201,8 @@ func _room_status(floor: Dictionary) -> String:
 		return "Unfitted"
 	if int(room.get("remaining_ticks", 0)) > 0:
 		return "Building" if powered else "Build paused"
+	if not bool(room.get("enabled", true)):
+		return "Disabled"
 	if room.type == "workshop":
 		if not powered:
 			return "Power offline"

@@ -1034,8 +1034,9 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_card_buttons.append({"btn": view, "kind": "understrike_view"})
 			_add_understrike_action(bid, "understrike_build_room", "Build Workshop", {})
 			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {})
-			_add_understrike_action(bid, "understrike_service", "Prioritize Repair", {})
+			_add_understrike_action(bid, "understrike_module_action", "", {})
 			_add_understrike_action(bid, "understrike_service_template", "Service Template", {})
+			produces = []
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
 			var btn := _card_button(String(p.name), HT.cost_text(p.cost), String(p.get("hotkey", "")), String(item))
@@ -1160,6 +1161,15 @@ func _understrike_command(base: Dictionary, bunker: Dictionary) -> Dictionary:
 	var cmd := base.duplicate()
 	var index := floors.size() - 1 if _understrike_depth < 0 else mini(_understrike_depth, floors.size() - 1)
 	cmd.floor_id = int(floors[index].id)
+	if cmd.type == "understrike_module_action":
+		var installed: Dictionary = floors[index].get("room", {})
+		match String(installed.get("type", "")):
+			"workshop": cmd.type = "understrike_service"
+			"barracks":
+				cmd.type = "queue_unit"
+				cmd.item = "rifle_squad"
+			"security": cmd.type = "ungarrison"
+			"power", "storage", "air": cmd.type = "understrike_toggle_utility"
 	if cmd.type == "understrike_build_room":
 		cmd.room = _understrike_room_picker.get_selected_metadata()
 	elif cmd.type in ["understrike_lift", "understrike_service"]:
@@ -1408,6 +1418,20 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 				"understrike_action":
 					var order := _understrike_command(rec.cmd, ents[0])
 					reason = w.preview_command(order)
+					if rec.cmd.type == "understrike_module_action":
+						var installed: Dictionary = floor.get("room", {})
+						btn.visible = not installed.is_empty() and int(installed.get("remaining_ticks", 1)) == 0
+						match String(order.type):
+							"queue_unit":
+								btn.text = "Train Rifle Squad"
+								tip = HT.cost_text_long(Content.production("rifle_squad").cost)
+							"ungarrison":
+								btn.text = "Release Guards"
+								tip = "Use the infantry Garrison order on this entrance to assign up to four guards."
+							"understrike_toggle_utility":
+								var enabled := bool(installed.get("enabled", true))
+								btn.text = ("Disable " if enabled else "Enable ") + String(SimWorld.Understrike11.ROOMS[installed.type].name)
+								tip = SimWorld.Understrike11.ROOMS[installed.type].function
 					if order.has("room"):
 						var room: Dictionary = SimWorld.Understrike11.ROOMS[order.room]
 						var installed: Dictionary = floor.get("room", {})
@@ -1423,7 +1447,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								and not SimWorld.Understrike11.bunker_has_power(w, ents[0]):
 							reason = "Construction paused. Restore surface power."
 					else:
-						tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
+						if tip.is_empty():
+							tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
 						if order.type == "understrike_service_template":
 							tip = "Fits backup power and a vehicle workshop on the two shallowest empty floors. " \
 								+ HT.cost_text_long(SimWorld.Understrike11.SERVICE_TEMPLATE)

@@ -58,6 +58,11 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var floors: Array = entrance.get("understrike_floors", [])
 	if floors.is_empty():
 		return "Finish the bunker entrance before excavating."
+	if cmd.type == "understrike_toggle_utility":
+		var room: Dictionary = _floor(entrance, int(cmd.get("floor_id", -1))).get("room", {})
+		if room.get("type") not in ["storage", "power", "air"] or int(room.get("remaining_ticks", 1)) > 0:
+			return "Select a completed utility module."
+		return ""
 	if cmd.type == "understrike_service_template":
 		if _vacant_floors(entrance).size() < 2:
 			return "Excavate two unfitted floors for the workshop and backup power."
@@ -113,7 +118,7 @@ static func _has_power(w: SimWorld, fid: int) -> bool:
 static func room_online(entrance: Dictionary, type: String) -> bool:
 	for floor in entrance.get("understrike_floors", []):
 		var room: Dictionary = floor.get("room", {})
-		if room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0:
+		if room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0 and bool(room.get("enabled", true)):
 			return true
 	return false
 
@@ -144,6 +149,12 @@ static func _remaining_ticks(w: SimWorld, job: Dictionary) -> int:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var id := int(cmd.building_id)
 	var entrance: Dictionary = w.entities[id]
+	if cmd.type == "understrike_toggle_utility":
+		var room: Dictionary = _floor(entrance, int(cmd.floor_id)).room
+		room.enabled = not bool(room.get("enabled", true))
+		w.emit("UnderstrikeUtilityChanged", {"building_id": id, "floor_id": int(cmd.floor_id),
+			"module": room.type, "enabled": room.enabled})
+		return
 	if cmd.type == "understrike_service_template":
 		if w.spend(int(cmd.issuer), SERVICE_TEMPLATE, "understrike_service_template"):
 			var vacant := _vacant_floors(entrance)
