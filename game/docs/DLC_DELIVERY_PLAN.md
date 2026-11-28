@@ -95,3 +95,7 @@ G21 release follows G20; see dedicated delivery plan. Existing G17 acceptance an
 
 ## G19–G22 frontier integration amendment
 G19 adds functional habitats, initial extraterrestrial wildlife, surveys, research outposts and automated expeditions. G20 adds territorial claims, species distribution, first contact and autonomous societies through existing XG/Forge. G21 adds engineered habitat compatibility, lineage, succession, invasive species and restoration. G22 follows full G21 acceptance and delivers [Hostile Frontiers](HOSTILE_FRONTIERS_GDD.md). Acceptance: prior releases independently complete, no unowned runtime work, migration preserves existing state, five directors only, VANGUARD human_a only. [Detailed gates](HOSTILE_FRONTIERS_DELIVERY.md).
+
+## Approved Phase III integration (2026-11-28)
+
+G19–G22 depend on qualified Phase III shared contracts; preserve entitlement and faction boundaries. See [Phase III delivery](PHASE_III_INTELLIGENCE_DELIVERY.md), [intelligence architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [economic GDD](RESOURCE_ENERGY_INDUSTRIAL_GDD.md) and [template library](UNIVERSAL_TEMPLATE_LIBRARY.md). Planning only; no premature DLC implementation. Five general-purpose and two mode-specific directors total seven.
