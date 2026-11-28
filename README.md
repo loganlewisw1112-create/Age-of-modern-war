@@ -45,8 +45,9 @@ From improvised settlements to advanced military-industrial powers, thirteen tec
 | **Space Expansion (DLC 1)** | Interplanetary civilization | Planned G19 |
 | **Beyond Civilization (DLC 2)** | Finite interstellar civilization | Planned G20 |
 | **Beyond Evolution (DLC 3)** | Planetary, stellar, species and civilization engineering | Planned G21 |
+| **Hostile Frontiers (DLC 4)** | Territorial alien warfare, Human A modernization and biodiversity | Planned G22 |
 
-UNDERSTRIKE is an integrated gameplay system within Inheritance and Living World, with the same systems reused in dedicated warfare and compatible scenarios. It is not a standalone expansion. All three DLC civilization experiences remain offline solo; compatible owned content can extend Skirmish multiplayer.
+UNDERSTRIKE is an integrated gameplay system within Inheritance and Living World, with the same systems reused in dedicated warfare and compatible scenarios. It is not a standalone expansion. All four DLC civilization experiences remain offline solo; compatible owned content can extend Skirmish multiplayer.
 
 ## Core gameplay systems
 
@@ -830,7 +831,7 @@ Remaining development, in execution order. Complete the entire base game through
 | Gate | Development scope |
 |---|---|
 | G10.1 | **Stabilization** — full regression, outstanding fixes and acceptance. |
-| G11 | **UNDERSTRIKE I–II** — bunkers, underground construction and warfare; shared simulation and language-tool foundations; tactical pause, engineering templates, durable save foundations. |
+| G11 | **UNDERSTRIKE I–II** — bunkers, underground construction and warfare; shared simulation, species/habitat and faction eligibility foundations; language tools; tactical pause, engineering templates, durable save foundations. |
 | G12 | **Soldiers and Theatres** — training, careers, security, maps, weather, modes and optional uncapped skirmish; species, ecology and language systems; scenario creator and replay foundations, BLACK OPERATIONS/CRUCIBLE prototypes, Academy, doctrines/formation identity. |
 | G13 | **UNDERSTRIKE III** — connected bunker cities, logistics, underground economy and research; ancient languages and archaeological integration; procedural fortresses, industrial templates, reorganization and modernization. |
 | G14 | **All Thirteen** — remaining faction stages (1–6 and 11–13); civilization intelligence and language production engines; declarative mod SDK, content pipeline and doctrines. |
@@ -841,6 +842,7 @@ Remaining development, in execution order. Complete the entire base game through
 | G19 | **Space Expansion (DLC 1)** — 12 planets, 48 moons, five belts, orbital industry, autonomous colonies, space warfare and Hidden Chronicle. |
 | G20 | **Beyond Civilization (DLC 2)** — 50 star systems across seven regions, alien civilizations, interstellar exploration, industry and warfare. |
 | G21 | **Beyond Evolution (DLC 3)** — progressive terraforming, Dyson infrastructure, artificial worlds/systems, fictional species engineering and autonomous civilizations. |
+| G22 | **Hostile Frontiers (DLC 4)** — Kharvek Dominion, Human A-exclusive VANGUARD and living universe. |
 
 **G17 completion requirement:** XENOGENESIS (20 subsystems) and Myrieme Forge (15 engines, eight integration modules and offline runtime) must be fully implemented, integrated and tested across G11–G17. Both must pass acceptance before G18 begins. G20 uses these completed systems; its interstellar content is developed after G19.
 
@@ -963,3 +965,6 @@ Detailed narrative design material is not linked from this public overview. Some
 Planned after G20. Continue your inherited universe: terraform planets one by one, accelerate through Dyson infrastructure and autonomous engineering fleets, build artificial worlds and systems, then unlock fictional gene splicing, species hybridization and independent civilization creation. Vhessar and other autonomous powers compete and wage war over your creations. Classic RTS controls, optional advanced editors, offline solo and five coordinated directors remain. All twelve proposed gameplay additions are retained through shared systems. No implementation or release date claimed.
 
 [Master GDD](game/docs/BEYOND_EVOLUTION_GDD.md) · [Architecture](game/docs/BEYOND_EVOLUTION_ARCHITECTURE.md) · [Delivery](game/docs/BEYOND_EVOLUTION_DELIVERY_PLAN.md)
+
+## Hostile Frontiers — DLC 4 (G22)
+Planned after G21. Three pillars: the independent territorial Kharvek Dominion, Human A-exclusive Project VANGUARD modernization, and a vastly expanded living universe. Existing five directors, offline-first persistent play and classic RTS controls remain. New factions playable in compatible owned Skirmish only. [Master design](game/docs/HOSTILE_FRONTIERS_GDD.md) · [Kharvek](game/docs/KHARVEK_DOMINION.md) · [VANGUARD](game/docs/PROJECT_VANGUARD.md) · [Biodiversity](game/docs/FRONTIER_LIVING_UNIVERSE.md) · [Delivery and compatibility](game/docs/HOSTILE_FRONTIERS_DELIVERY.md). No implementation or release date claimed.
