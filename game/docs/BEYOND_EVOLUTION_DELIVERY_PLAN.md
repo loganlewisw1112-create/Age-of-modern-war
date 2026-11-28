@@ -16,3 +16,7 @@ Release only after complete polished expansion. Freeze measurable budgets, GOAL 
 
 ## Additional G21 acceptance
 Validate engineered food webs, habitat compatibility, lineage, invasive competition, succession, extinction/restoration and autonomous monitoring in G21.5–.10; G22 must not be needed for these capabilities. Preserve migration and prior gates. [G22 delivery](HOSTILE_FRONTIERS_DELIVERY.md).
+
+## Approved Phase III integration (2026-11-28)
+
+Validate Phase III contract reuse before DLC implementation; preserve existing gates. See [Phase III delivery](PHASE_III_INTELLIGENCE_DELIVERY.md), [intelligence architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [economic GDD](RESOURCE_ENERGY_INDUSTRIAL_GDD.md) and [template library](UNIVERSAL_TEMPLATE_LIBRARY.md). Planning only; no premature DLC implementation. Five general-purpose and two mode-specific directors total seven.
