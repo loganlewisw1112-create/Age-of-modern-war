@@ -12,3 +12,7 @@ Proposed 10–15 emerging intelligent species are biological archetypes, not aut
 G19 introduces extraterrestrial habitats and surveys; G20 distributes populations and societies across existing geography; G21 engineered species/worlds use same contracts, including lineage and habitat compatibility; G22 expands content and interaction depth. No new mandatory star systems. Terraforming updates habitat patches without silently deleting inhabitants or structures. World Archive records discoveries and extinctions; scenario engine uses actual events.
 ## Acceptance
 Prototype three connected habitats, producer/herbivore/predator/decomposer, migration and recovery, one research expedition and one rival claim. Test resource bounds, extinction persistence, restoration, save/replay, tier reconciliation, habitat change with occupants, long-run stability, no wildlife interference when disabled in skirmish, accessible alerts and offline operation. Expand via validated data packages and automated ecological/asset checks.
+
+## Approved Phase III integration (2026-11-28)
+
+Extend shared ecological LOD, population conservation and template contracts. See [Phase III delivery](PHASE_III_INTELLIGENCE_DELIVERY.md), [intelligence architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [economic GDD](RESOURCE_ENERGY_INDUSTRIAL_GDD.md) and [template library](UNIVERSAL_TEMPLATE_LIBRARY.md). Planning only; no premature DLC implementation. Five general-purpose and two mode-specific directors total seven.
