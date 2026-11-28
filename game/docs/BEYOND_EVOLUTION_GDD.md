@@ -32,3 +32,7 @@ See [architecture](BEYOND_EVOLUTION_ARCHITECTURE.md), [engineering](BEYOND_EVOLU
 
 ## Frontier integration amendment — G21
 Engineered habitats share natural ecology contracts: food webs, lineage, heritable traits, migration, invasive species, succession, extinction and restoration. Terraforming resolves occupied habitats explicitly; autonomous scientific monitoring reports consequences through existing archive/intelligence. G22 adds biodiversity and frontier interaction without changing G21 capability eras or requiring purchase for existing engineering features. [Hostile Frontiers](HOSTILE_FRONTIERS_GDD.md).
+
+## Approved Phase III integration (2026-11-28)
+
+Reuse engineering, ecology, energy and civilization intelligence for planetary and stellar projects. See [Phase III delivery](PHASE_III_INTELLIGENCE_DELIVERY.md), [intelligence architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [economic GDD](RESOURCE_ENERGY_INDUSTRIAL_GDD.md) and [template library](UNIVERSAL_TEMPLATE_LIBRARY.md). Planning only; no premature DLC implementation. Five general-purpose and two mode-specific directors total seven.
