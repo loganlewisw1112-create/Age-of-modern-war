@@ -181,6 +181,25 @@ static func room_online(entrance: Dictionary, type: String) -> bool:
 	return false
 
 
+static func borer_workshop(entrance: Dictionary) -> Dictionary:
+	for floor in entrance.understrike_floors:
+		var room: Dictionary = floor.get("room", {})
+		if room.get("type") == "workshop" and int(room.get("remaining_ticks", 1)) == 0 \
+				and not floor.has("occupied_by") and floor.get("vehicles", []).size() < 2:
+			return floor
+	return {}
+
+
+static func park_borer(w: SimWorld, entrance: Dictionary, id: int) -> void:
+	var floor := borer_workshop(entrance)
+	if not floor.has("vehicles"):
+		floor.vehicles = []
+	floor.vehicles.append(w.entities[id])
+	w.entities.erase(id)
+	Transport._invalidate(w)
+	_track(w, entrance)
+
+
 static func bunker_has_power(w: SimWorld, entrance: Dictionary) -> bool:
 	return _has_power(w, int(entrance.owner)) or room_online(entrance, "power")
 
@@ -221,7 +240,13 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if cmd.type == "understrike_bore_exit":
 		var floor := _floor(entrance, int(cmd.floor_id))
 		if w.spend(int(cmd.issuer), {"credits": 300, "ore": 100}, "understrike_bore_exit"):
-			floor.boring = {"cell": _breakthrough_site(w, entrance), "ticks": 200}
+			var duration := 200
+			for unit in floor.get("vehicles", []):
+				match String(unit.def):
+					"a_mb_wraith": duration = mini(duration, 170)
+					"a_mb_delver": duration = mini(duration, 130)
+					"a_mb_atlas": duration = mini(duration, 90)
+			floor.boring = {"cell": _breakthrough_site(w, entrance), "ticks": duration}
 			_track(w, entrance)
 		return
 	if cmd.type == "understrike_secure_sector":

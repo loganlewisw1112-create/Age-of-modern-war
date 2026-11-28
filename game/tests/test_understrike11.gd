@@ -247,6 +247,45 @@ func test_sector_occupation_recovery_after_reload() -> void:
 	check(Understrike.room_online(saved, "storage"), "recapture restores the module")
 
 
+func test_machine_raid_requires_visible_bunker_and_nearby_force() -> void:
+	var cfg := SimWorld.default_config()
+	cfg.sides[1].faction = "machine"
+	cfg.sides[1].ai = true
+	var w := SimWorld.new_match(cfg)
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, hq.cell + Vector2i(4, 0), true)
+	var entrance: Dictionary = w.entities[id]
+	var floor: Dictionary = entrance.understrike_floors[0]
+	w.tick = 599
+	w.step()
+	check(not floor.has("raid"), "A distant Machine side does not trigger a raid")
+	var machine_def: String = w.units_of(1)[0].def
+	for i in 3:
+		w.spawn_unit(machine_def, 1, Vector2(entrance.pos) + Vector2(2.0, float(i) - 1.0))
+	w.run_ticks(40)
+	check_eq(floor.get("raid", {}).get("owner"), 1, "normal ticks detect the visible bunker and initiate a raid")
+
+
+func test_wraith_builds_inside_workshop() -> void:
+	var w := make_world()
+	w.credit(0, {"credits": 2000, "ore": 500}, "test")
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, Vector2i(14, 11), true)
+	var bunker: Dictionary = w.entities[id]
+	var floor: Dictionary = bunker.understrike_floors[0]
+	var train := {"type": "queue_unit", "issuer": 0, "building_id": id, "item": "a_mb_wraith"}
+	w.step()
+	check(w.preview_command(train).contains("Workshop"), "borers require an underground workshop")
+	do_cmd(w, 0, {"type": "understrike_build_room", "building_id": id, "floor_id": floor.id, "room": "workshop"})
+	w.run_ticks(105)
+	check_eq(w.preview_command(train), "", "Wraith is available at Stage 8")
+	do_cmd(w, 0, train)
+	w.run_ticks(405)
+	var units: Array = floor.get("vehicles", [])
+	if check_eq(units.size(), 1, "Wraith finishes in a workshop bay"):
+		check_eq(units[0].def, "a_mb_wraith", "correct borer was produced")
+		check(not w.entities.has(units[0].id), "the Wraith is parked underground")
+
+
 func test_breakthrough_resumes_and_deploys_infantry() -> void:
 	var w := make_world()
 	w.credit(0, {"credits": 1000, "ore": 300}, "test")

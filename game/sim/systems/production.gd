@@ -27,9 +27,13 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			if b.def == SimWorld.Understrike11.ENTRANCE:
 				if String(w.factions[fid].faction_def) != "human_a":
 					return "Only Modern Human crews can operate UNDERSTRIKE production."
-				if not SimWorld.Understrike11.room_online(b, "barracks"):
+				var recipe := String(cmd.get("item", ""))
+				var borer := recipe.begins_with("a_mb_")
+				if borer and not SimWorld.Understrike11.room_online(b, "workshop"):
+					return "Build a Vehicle Workshop first."
+				if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
 					return "Build a Barracks module in this bunker first."
-				if SimWorld.Understrike11.bunked_infantry(b).size() + b.queue.size() * 4 >= 8:
+				if not borer and SimWorld.Understrike11.bunked_infantry(b).size() + b.queue.size() * 4 >= 8:
 					return "Barracks quarters are full. Deploy a squad first."
 			var item := String(cmd.get("item", ""))
 			var p := Content.production(item)
@@ -128,6 +132,9 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 	var f: Dictionary = w.factions[fid]
 	var head: Dictionary = b.queue[0]
 	var p := Content.production(head.item)
+	if b.def == SimWorld.Understrike11.ENTRANCE and String(head.item).begins_with("a_mb_"):
+		if SimWorld.Understrike11.borer_workshop(b).is_empty():
+			return "NO_WORKSHOP_BAY"
 	if SimWorld.CoalitionDark10.blackout_power_cut(w, int(b.id)):
 		return "BLACKOUT"
 	if b.def == SimWorld.Understrike11.ENTRANCE and not SimWorld.Understrike11.bunker_has_power(w, b):
@@ -181,7 +188,10 @@ static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, i
 		ids.append(uid)
 		f.stats.trained += 1
 	if bunker:
-		SimWorld.Understrike11.quarter_squad(w, b, ids)
+		if item.begins_with("a_mb_"):
+			SimWorld.Understrike11.park_borer(w, b, int(ids[0]))
+		else:
+			SimWorld.Understrike11.quarter_squad(w, b, ids)
 	f.pop = int(f.pop) + item_pop     # Economy recomputes next tick; keeps same-tick completions honest
 	# G3b gate counters (CONTRACTS_G3b 3.2): officers, and line units = the faction's infantry/antitank role
 	if item == PData.role(w, fid, "officer"):

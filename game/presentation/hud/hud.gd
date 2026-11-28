@@ -1041,6 +1041,8 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_secure_sector", "Secure Sector", {})
 			_add_understrike_action(bid, "understrike_bore_exit", "Bore Surface Exit", {})
 			_add_understrike_action(bid, "understrike_emerge_vehicle", "Deploy Through Exit", {})
+			for recipe in ["a_mb_wraith", "a_mb_delver", "a_mb_atlas"]:
+				_add_understrike_action(bid, "queue_unit", Content.production(recipe).name, {"item": recipe})
 			produces = []
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
@@ -1457,6 +1459,9 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								and not SimWorld.Understrike11.bunker_has_power(w, ents[0]):
 							reason = "Construction paused. Restore surface power."
 					else:
+						if rec.cmd.type == "queue_unit" and String(order.get("item", "")).begins_with("a_mb_"):
+							btn.visible = floor.get("room", {}).get("type") == "workshop" and reason.is_empty()
+							tip = HT.cost_text_long(Content.production(order.item).cost)
 						if order.type == "understrike_deploy_infantry":
 							var ready := SimWorld.Understrike11.infantry_on_floor(ents[0], int(floor.id)).size()
 							btn.visible = ready > 0

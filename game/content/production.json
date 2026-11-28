@@ -1,4 +1,43 @@
 {
+  "a_mb_wraith": {
+    "name": "MB-01 Wraith",
+    "spawns": [
+      "a_mb_wraith"
+    ],
+    "cost": {
+      "credits": 350,
+      "ore": 70
+    },
+    "train_time": 20,
+    "faction": "human_a",
+    "stage_min": 8
+  },
+  "a_mb_delver": {
+    "name": "MB-04 Delver",
+    "spawns": [
+      "a_mb_delver"
+    ],
+    "cost": {
+      "credits": 550,
+      "ore": 110
+    },
+    "train_time": 28,
+    "faction": "human_a",
+    "stage_min": 9
+  },
+  "a_mb_atlas": {
+    "name": "MB-12 Atlas",
+    "spawns": [
+      "a_mb_atlas"
+    ],
+    "cost": {
+      "credits": 800,
+      "ore": 160
+    },
+    "train_time": 36,
+    "faction": "human_a",
+    "stage_min": 10
+  },
   "_meta": {
     "schema_version": 1,
     "status": "PROVISIONAL. A production item is what a queue builds; it spawns one or more unit defs (a squad).",

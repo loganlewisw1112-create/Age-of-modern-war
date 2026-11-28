@@ -1,4 +1,46 @@
 {
+  "a_mb_wraith": {
+    "name": "MB-01 Wraith",
+    "role": "engineering",
+    "armor": "light",
+    "move_class": "vehicle",
+    "hp": 300,
+    "speed": 4.4,
+    "sight": 12,
+    "pop": 3,
+    "radius": 0.6,
+    "faction": "human_a",
+    "stage_min": 8,
+    "understrike_borer": true
+  },
+  "a_mb_delver": {
+    "name": "MB-04 Delver",
+    "role": "engineering",
+    "armor": "heavy",
+    "move_class": "vehicle",
+    "hp": 520,
+    "speed": 3.1,
+    "sight": 8,
+    "pop": 3,
+    "radius": 0.6,
+    "faction": "human_a",
+    "stage_min": 9,
+    "understrike_borer": true
+  },
+  "a_mb_atlas": {
+    "name": "MB-12 Atlas",
+    "role": "engineering",
+    "armor": "heavy",
+    "move_class": "vehicle",
+    "hp": 820,
+    "speed": 2.0,
+    "sight": 7,
+    "pop": 3,
+    "radius": 0.6,
+    "faction": "human_a",
+    "stage_min": 10,
+    "understrike_borer": true
+  },
   "_meta": {
     "schema_version": 1,
     "status": "PROVISIONAL balance fixtures for the G0+G1 slice. Not user-approved numbers (DEC-14).",

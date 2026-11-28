@@ -19,7 +19,7 @@
     "buildable": true,
     "requires": ["hq"],
     "requires_power": false,
-    "produces": ["rifle_squad"],
+    "produces": ["rifle_squad", "a_mb_wraith", "a_mb_delver", "a_mb_atlas"],
     "cost": {"credits": 400, "salvage": 100, "ore": 80},
     "build_time": 24
   },
