@@ -13,3 +13,6 @@ Planned after G20 acceptance. No dates, implementation or test claims. Preserve 
 | G21.9 | Optional laboratory, observatory, library, achievements and mode presets integrated; safe declarative imports and entitlement tests |
 | G21.10 | Full offline package, regression, migration, replay, native/fallback parity, performance and gameplay acceptance |
 Release only after complete polished expansion. Freeze measurable budgets, GOAL and Done-when before work. Test early-to-late capability changes, no mandatory micromanagement, AI parity, meaningful wars, failure/recovery, long-run bounded simulation and preservation of earlier content. No separate public phase releases.
+
+## Additional G21 acceptance
+Validate engineered food webs, habitat compatibility, lineage, invasive competition, succession, extinction/restoration and autonomous monitoring in G21.5–.10; G22 must not be needed for these capabilities. Preserve migration and prior gates. [G22 delivery](HOSTILE_FRONTIERS_DELIVERY.md).
