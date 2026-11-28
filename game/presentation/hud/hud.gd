@@ -1084,6 +1084,20 @@ func _build_understrike_options(bunker: Dictionary) -> void:
 	_understrike_view.size = Vector2(460, 300)
 	_card_cv.add_child(_understrike_view)
 	_understrike_view.set_as_top_level(true)
+	_understrike_view.floor_picked.connect(func(index: int):
+		_understrike_depth = index
+		_understrike_floor_picker.select(index + 1)
+		_understrike_roster_sig = ""
+		_understrike_mode = 2
+		_refresh()
+	)
+	_understrike_view.vehicle_picked.connect(func(id: int):
+		for index in _understrike_vehicle_picker.item_count:
+			if int(_understrike_vehicle_picker.get_item_metadata(index)) == id:
+				_understrike_vehicle_picker.select(index)
+				_refresh()
+				break
+	)
 	_update_understrike_floors(bunker.get("understrike_floors", []))
 
 
@@ -1342,8 +1356,10 @@ func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 	if is_instance_valid(_understrike_view) and not ents.is_empty():
 		var side_offset := maxf(0.0, _card_cv.size.x - _understrike_view.size.x)
 		_understrike_view.global_position = _card_cv.global_position + Vector2(side_offset, -_understrike_view.size.y - 6)
-		_understrike_view.display(ents[0], _understrike_depth, _understrike_mode)
 		_update_understrike_floors(ents[0].get("understrike_floors", []))
+		var selected := int(_understrike_vehicle_picker.get_selected_metadata()) if _understrike_vehicle_picker.selected >= 0 else -1
+		_understrike_view.display(ents[0], _understrike_depth, _understrike_mode,
+			SimWorld.Understrike11._has_power(w, pf), selected)
 	for rec in _card_buttons:
 		var btn: Button = rec.btn
 		var reason := ""
