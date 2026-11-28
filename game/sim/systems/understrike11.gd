@@ -58,9 +58,16 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var floors: Array = entrance.get("understrike_floors", [])
 	if floors.is_empty():
 		return "Finish the bunker entrance before excavating."
+	if cmd.type == "understrike_move_infantry":
+		var target := int(cmd.get("floor_id", -1))
+		if _floor(entrance, target).is_empty():
+			return "Select an excavated floor."
+		if not bunked_infantry(entrance).any(func(unit): return infantry_floor(entrance, unit) != target):
+			return "No infantry are stationed on another floor."
+		return ""
 	if cmd.type == "understrike_deploy_infantry":
-		if bunked_infantry(entrance).is_empty():
-			return "Train a squad in the bunker Barracks first."
+		if infantry_on_floor(entrance, int(cmd.get("floor_id", -1))).is_empty():
+			return "No infantry are stationed on this floor."
 		if _infantry_exits(w, entrance).is_empty():
 			return "Clear the entrance before deploying infantry."
 		return ""
@@ -166,13 +173,21 @@ static func _remaining_ticks(w: SimWorld, job: Dictionary) -> int:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var id := int(cmd.building_id)
 	var entrance: Dictionary = w.entities[id]
+	if cmd.type == "understrike_move_infantry":
+		var target := int(cmd.floor_id)
+		for unit in bunked_infantry(entrance):
+			unit.understrike_floor_id = target
+		w.emit("UnderstrikeInfantryMoved", {"building_id": id, "floor_id": target,
+			"count": bunked_infantry(entrance).size()})
+		return
 	if cmd.type == "understrike_deploy_infantry":
 		var reserve := bunked_infantry(entrance)
+		var selected := infantry_on_floor(entrance, int(cmd.get("floor_id", -1)))
 		var exits := _infantry_exits(w, entrance)
-		var count := mini(reserve.size(), exits.size())
-		_return_vehicles(w, reserve.slice(0, count), exits)
-		for i in count:
-			reserve.pop_front()
+		var deploying := selected.slice(0, exits.size())
+		for unit in deploying:
+			reserve.erase(unit)
+		_return_vehicles(w, deploying, exits)
 		return
 	if cmd.type == "understrike_assign_guards":
 		var reserve := bunked_infantry(entrance)
@@ -300,6 +315,22 @@ static func add_parked_population(w: SimWorld, pop: Dictionary) -> void:
 
 static func bunked_infantry(entrance: Dictionary) -> Array:
 	return entrance.get("understrike_infantry", [])
+
+
+static func infantry_floor(entrance: Dictionary, unit: Dictionary) -> int:
+	if unit.has("understrike_floor_id"):
+		return int(unit.understrike_floor_id)
+	for floor in entrance.get("understrike_floors", []):
+		if floor.get("room", {}).get("type") == "barracks":
+			return int(floor.id)
+	return -1
+
+
+static func infantry_on_floor(entrance: Dictionary, floor_id: int) -> Array:
+	var reserve := bunked_infantry(entrance)
+	if floor_id < 0:
+		return reserve.duplicate()
+	return reserve.filter(func(unit): return infantry_floor(entrance, unit) == floor_id)
 
 
 static func quarter_squad(w: SimWorld, entrance: Dictionary, ids: Array) -> void:
@@ -555,6 +586,7 @@ static func _return_vehicles(w: SimWorld, units: Array, points: Array) -> void:
 		return
 	for i in units.size():
 		units[i].pos = points[i]
+		units[i].erase("understrike_floor_id")
 	Transport._reinsert(w, units)
 	w.cache.erase("transport")
 	for unit in units:

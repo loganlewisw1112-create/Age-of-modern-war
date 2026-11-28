@@ -138,8 +138,9 @@ func _draw_cutaway() -> void:
 		draw_circle(Vector2(349, y - 13), 2.0, _status_color(floor))
 		_label(Vector2(357, y - 9), _room_status(floor), TEXT, 11)
 		var occupancy := "%d / 2 bays" % floor.get("vehicles", []).size()
-		if floor.get("room", {}).get("type") == "barracks":
-			occupancy = "%d in quarters" % infantry.size()
+		var stationed := _stationed(floor).size()
+		if stationed > 0:
+			occupancy += " · %d troops" % stationed
 		_label(Vector2(354, y + 8), occupancy, TEXT, 11)
 	_draw_cabin(first)
 	_label(Vector2(17, size.y - 12), "Floors %d–%d of %d  •  Select a level to inspect it" % [first + 1, end, floors.size()], TEXT, 11)
@@ -198,8 +199,8 @@ func _draw_floor() -> void:
 		_meter(Rect2(21, row.position.y + 20, size.x - 42, 3), hp / 100.0, AMBER if hp < 100 else Color("#83aa82"))
 	if occupants.is_empty():
 		var occupancy := "No vehicles parked"
-		if room.get("type") == "barracks":
-			occupancy = "%d / 8 infantry in quarters" % infantry.size()
+		if not _stationed(floor).is_empty():
+			occupancy = "%d infantry stationed here" % _stationed(floor).size()
 		_label(Vector2(19, 240), occupancy, TEXT, 13)
 
 
@@ -278,9 +279,9 @@ func _draw_module(floor: Dictionary, origin: Vector2, scale: float, selected: bo
 			1.0 - float(ticks) / SimWorld.Understrike11.ROOM_BUILD_TICKS, AMBER)
 	else:
 		_draw_equipment(type, back + Vector2(18, -4) * scale, scale)
-		if type == "barracks":
-			for i in infantry.size():
-				_draw_vehicle(infantry[i], back + Vector2(85 + i * 17, 4) * scale, 18.0 * scale)
+		var stationed := _stationed(floor)
+		for i in stationed.size():
+			_draw_vehicle(stationed[i], back + Vector2(85 + i * 17, 4) * scale, 18.0 * scale)
 	var label := String(SimWorld.Understrike11.ROOMS.get(type, {}).get("name", "Excavated sector"))
 	_label(back + Vector2(9, -32) * scale, label, AMBER if selected else TEXT, maxi(11, roundi(13 * scale)))
 	var vehicles: Array = floor.get("vehicles", [])
@@ -387,6 +388,12 @@ func _draw_vehicle(unit: Dictionary, point: Vector2, limit: float) -> void:
 	var raw := texture.get_size()
 	var bounds := raw * (limit / maxf(raw.x, raw.y))
 	draw_texture_rect(texture, Rect2(point - bounds * Vector2(0.5, 0.70), bounds), false)
+
+
+func _stationed(floor: Dictionary) -> Array:
+	var is_barracks: bool = floor.get("room", {}).get("type") == "barracks"
+	return infantry.filter(func(unit):
+		return int(unit.get("understrike_floor_id", floor.id if is_barracks else -1)) == int(floor.id))
 
 
 func _label(point: Vector2, text: String, color: Color, font_size: int) -> void:

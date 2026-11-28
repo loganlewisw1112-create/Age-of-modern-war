@@ -214,6 +214,10 @@ func test_bunker_barracks_and_security() -> void:
 	var ready := w.spawn_unit("rifleman", 0, bunker.pos)
 	Understrike.quarter_squad(w, bunker, [ready])
 	var loaded := SimWorld.from_dict(w.to_dict().duplicate(true))
-	do_cmd(loaded, 0, {"type": "understrike_deploy_infantry", "building_id": id})
+	var level: int = bunker.understrike_floors[1].id
+	do_cmd(loaded, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": level})
+	check_eq(Understrike.infantry_on_floor(loaded.entities[id], level).size(), 1, "infantry transfers to the chosen floor")
+	loaded = SimWorld.from_dict(loaded.to_dict().duplicate(true))
+	do_cmd(loaded, 0, {"type": "understrike_deploy_infantry", "building_id": id, "floor_id": level})
 	check(loaded.entities.has(ready), "deployment restores the original infantry unit after reload")
 	check(Understrike.bunked_infantry(loaded.entities[id]).is_empty(), "deployment leaves no duplicate underground")

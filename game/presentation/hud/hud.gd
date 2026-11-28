@@ -1037,6 +1037,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_module_action", "", {})
 			_add_understrike_action(bid, "understrike_service_template", "Service Template", {})
 			_add_understrike_action(bid, "understrike_deploy_infantry", "Deploy Infantry", {})
+			_add_understrike_action(bid, "understrike_move_infantry", "Move Infantry Here", {})
 			produces = []
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
@@ -1454,10 +1455,13 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							reason = "Construction paused. Restore surface power."
 					else:
 						if order.type == "understrike_deploy_infantry":
-							var ready := SimWorld.Understrike11.bunked_infantry(ents[0]).size()
-							btn.visible = floor.get("room", {}).get("type") == "barracks"
+							var ready := SimWorld.Understrike11.infantry_on_floor(ents[0], int(floor.id)).size()
+							btn.visible = ready > 0
 							btn.text = "Deploy Infantry (%d)" % ready
-							tip = "Send trained infantry from the barracks to the surface."
+							tip = "Send this floor's infantry to the surface."
+						elif order.type == "understrike_move_infantry":
+							btn.visible = reason.is_empty()
+							tip = "Move the bunker reserve to this floor."
 						if tip.is_empty():
 							tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
 						if order.type == "understrike_service_template":
