@@ -101,3 +101,6 @@ DLC 2 follows G19; compatible shared systems adapt to entitled interstellar cont
 ## G21 — Beyond Evolution extension (2026-11-27)
 
 G20 finite canonical starting universe and inherited civilization rules remain; G21 adds runtime artificial systems and civilization seeding only after G20 acceptance. Planned only; no runtime or frozen gate changes. This additive scope supersedes earlier two-DLC-only roadmap wording where applicable, not earlier mode restrictions. [Master GDD](BEYOND_EVOLUTION_GDD.md) · [Architecture](BEYOND_EVOLUTION_ARCHITECTURE.md) · [Delivery](BEYOND_EVOLUTION_DELIVERY_PLAN.md).
+
+## Frontier integration amendment — G19 and G20
+G19: habitat patches, environmental construction constraints, initial extraterrestrial populations, scientific survey/outpost objectives and discovery archive. G20: persistent territorial claims, contested corridors, regional species distributions, independent societies and automated expeditions. Use existing XG/Forge and shared ledger; no extra canonical systems, no changes to six hull rosters or arrival outcomes. G22 expands these foundations, not required for their functionality. [Hostile Frontiers](HOSTILE_FRONTIERS_GDD.md).
