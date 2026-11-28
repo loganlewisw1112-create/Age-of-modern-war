@@ -352,3 +352,9 @@ G21 follows G20; prior frozen gates and G17 acceptance remain unchanged. Future-
 
 ## Owner-approved Hostile Frontiers integration (2026-11-28)
 G10.1 closed per latest README; G11 next. Add to G11 proposed scope: stable species/habitat IDs and versioned schema fixtures, environmental compatibility and faction eligibility interfaces, modernization job contract stub; no full DLC content or reopening frozen gates. G12 terrestrial ecology/migration; G13 underground habitats; G14 modular technology and retrofit foundations; G15 discovery history; G16 ecological tier stress; G17 autonomous ecology and existing full director/Forge acceptance; G18 editor, wildlife toggles and entitlement acceptance. G19 planetary surveys and initial extraterrestrial ecology; G20 territorial claims and biodiversity distribution; G21 engineered habitat/lineage and ecological succession. G22 HOSTILE FRONTIERS: Kharvek, Human A-only VANGUARD and Living Universe. See [master GDD](HOSTILE_FRONTIERS_GDD.md) and [delivery](HOSTILE_FRONTIERS_DELIVERY.md). Existing gate order and acceptance remain; each addition contracted before coding.
+
+## Phase III approved expansion (2026-11-28)
+
+Integrate the additive G11–G18 workstream table in PHASE_III_INTELLIGENCE_DELIVERY.md; preserve all frozen gates and existing acceptance requirements. Source audit before affected implementation; no new gates.
+
+Authoritative additive planning references: [Intelligence GDD](PHASE_III_INTELLIGENCE_GDD.md), [Architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [Templates](UNIVERSAL_TEMPLATE_LIBRARY.md), [Economy](RESOURCE_ENERGY_INDUSTRIAL_GDD.md), [Content bible](ECONOMIC_CONTENT_BIBLE.md), [Delivery](PHASE_III_INTELLIGENCE_DELIVERY.md). Existing frozen requirements remain protected; implementation and source verification are pending.
