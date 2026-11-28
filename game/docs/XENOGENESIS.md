@@ -88,3 +88,9 @@ G21 extends the fifth director with Evolution coordination and fictional runtime
 
 ## Scheduling clarification and G22 extension
 Full existing XG-01–20 acceptance remains G17 before G18; earlier “DLC 2 only” wording describes interstellar content access, not implementation timing. G19–G22 extend existing subsystem content and interfaces, not a sixth director. G22 ecology, claims and military evolution use shared authority; VANGUARD eligibility restricted to human_a. [Integration](HOSTILE_FRONTIERS_DELIVERY.md).
+
+## Phase III approved expansion (2026-11-28)
+
+Reuse shared intelligence, ecological LOD, population conservation and approved biological templates. All 20 subsystems remain mandatory by G17.
+
+Authoritative additive planning references: [Intelligence GDD](PHASE_III_INTELLIGENCE_GDD.md), [Architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [Templates](UNIVERSAL_TEMPLATE_LIBRARY.md), [Economy](RESOURCE_ENERGY_INDUSTRIAL_GDD.md), [Content bible](ECONOMIC_CONTENT_BIBLE.md), [Delivery](PHASE_III_INTELLIGENCE_DELIVERY.md). Existing frozen requirements remain protected; implementation and source verification are pending.
