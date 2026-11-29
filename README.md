@@ -3,7 +3,7 @@
 [![Godot](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078d4?logo=windows&logoColor=white)](#play-the-packaged-build)
 [![Branch](https://img.shields.io/badge/branch-g71-111111)](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g71)
-[![Build](https://img.shields.io/badge/build-G10.1-2ea44f)](#development-status)
+[![Playtest](https://img.shields.io/badge/playtest-G11-2ea44f)](#development-status)
 [![Status](https://img.shields.io/badge/status-active%20development-orange)](#development-status)
 
 **Build a military civilization. Command its armies. Survive an enemy that adapts.**
@@ -530,11 +530,13 @@ Campaign retains authored milestones and personally played battles; Living World
 
 > **Civilization does not stop at the surface.**
 
-*Planned integrated base-game addition, not DLC · Human A track · G11–G13 foundations and G16 high-fidelity work.*
+*Integrated base-game system · Human A construction · G11 playable baseline, G11.1 full-screen RTS next.*
 
 The surface battlefield is only one layer of the war. UNDERSTRIKE introduces a military-industrial domain beneath it: excavated facilities, vertically connected infrastructure, underground logistics and subterranean defense.
 
-Establish a bunker foundation with a planned 15-floor architecture, modular facilities, cameras, concealed service elevators and automated management. Extend underground operations through military boring fleets, underground security, surface connections and eventually networked bunker cities.
+**Playable in G11.** Human A can build from Stage 8, excavate down to B15, install six bunker modules, move and repair vehicles, train and deploy infantry, and defend or retake sectors. Borer production, raids and alternate exits run from the existing bunker card, cutaway and floor schematics.
+
+**Next in G11.1.** Enter the bunker with a full-screen isometric camera and command units as you do on the surface. Two live cross-sections support floor-to-floor orders. The first playtest starts with three floors. Build a Workshop Wing and rear stairway, then use that route to reinforce B2 when raiders contest the main lift landing. [First playable development plan](game/docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md).
 
 Excavation is intended to be an engineering and economic problem, not a decorative building placement. Materials, time, energy, geology and structural conditions constrain construction. Reuse excavated material, transport supplies and develop specialized production and research beneath the surface.
 
@@ -811,27 +813,32 @@ Internal phases are dependency-driven and may overlap where safe. Release requir
 
 ## Development status
 
-**Latest verified stabilization build:** G10.1 · `592bebd7` · `g71`. The [G10.1 stabilization gate](.superpowers/sdd/g10.1.lock) is closed.
+**Latest verified playable source:** [G11 Windows bunker playtest](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9) · `9aa7721` · `g11`. **Implementation next:** [G11.1 UNDERSTRIKE Full-Screen RTS](game/docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) · approved plan, runtime work pending.
+
+**Latest verified Windows ZIP:** G10.1 · `592bebd7` · `g71`. The [G10.1 stabilization gate](.superpowers/sdd/g10.1.lock) is closed.
 
 ### Shipped milestones
 
 G0 engine → G1 core RTS → G2 smart warfare → G3a/G3b factions, stages 7–9 and maps → G4 editor, walls and scale → G5 air/naval/hospitals/tutorial → G6 elevation, companies and marketplace → G6.1 Field Command → G7 Last Protocol → G7.1 Tide Line → G8 Four Sides → G9 Machine overhaul → Pre-G10 AI/economy depth → G10 Shadow Coalition (closed).
 
-### Current stabilization
+### Completed and verified
 
-- G10 original lock: **122 passes / 0 failures**, matched stage hashes. [Historical evidence](.superpowers/sdd/g10.lock).
-- G10.1: all 31 formerly deferred Coalition art assets approved; authored four-facing runtime sprites, transport extraction, covert HUD and per-viewer facility states delivered.
-- Machine and combat verification: 74 checks across hive, countermeasures, combat, crew, behavior, siege and accuracy suites. AI uses observed combat history; automatic truces account for combat strength.
-- Latest reported G10 smoke: **129 passes / 0 failures**, 14 suites, zero script errors. Wider regression remains open.
+- **G10.1 stabilization:** 1,842 headless checks across 242 suites passed. All 31 deferred Coalition art assets, transport extraction, covert HUD and per-viewer facility states were verified in stabilization. [Report](.superpowers/sdd/g10.1-stabilization-report.md).
+- **G11 playable bunker baseline:** 1,856 Windows regression checks passed on the Windows-tested build. Playtest verification covered excavation through B15, the vehicle lift and repair loop, Barracks training, Security garrisoning and combined save/reload with a lift trip, excavation, raid and training underway. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9).
+
+### Current development
+
+G11.1 is the immediate next slice, with design approved and implementation steps documented. First playable acceptance is pending. The roadmap tracks broader XENOGENESIS and Myrieme Forge work toward the G17 acceptance gate.
 
 ### Roadmap
 
-Remaining development, in execution order. Complete the entire base game through G18 before any DLC begins.
+Development status in execution order. Complete the base game through G18 before DLC development.
 
 | Gate | Development scope |
 |---|---|
-| G10.1 | **Stabilization** — full regression, outstanding fixes and acceptance. |
-| G11 | **UNDERSTRIKE I–II** — bunkers, underground construction and warfare; shared simulation, species/habitat and faction eligibility foundations; language tools; tactical pause, engineering templates, durable save foundations. |
+| G10.1 | **Complete.** Stabilization, Windows package and full regression verified. |
+| G11 | **Playable and verified on `g11`.** UNDERSTRIKE I–II bunker baseline, including construction, modules, raids, lift and breakthroughs. Broader integration is tracked through G17. |
+| G11.1 | **Next.** [UNDERSTRIKE Full-Screen RTS first playable](game/docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) — live floor map and cross-sections, direct orders, branching expansion and a three-floor raid playtest. |
 | G12 | **Soldiers and Theatres** — training, careers, security, maps, weather, modes and optional uncapped skirmish; species, ecology and language systems; scenario creator and replay foundations, BLACK OPERATIONS/CRUCIBLE prototypes, Academy, doctrines/formation identity. |
 | G13 | **UNDERSTRIKE III** — connected bunker cities, logistics, underground economy and research; ancient languages and archaeological integration; procedural fortresses, industrial templates, reorganization and modernization. |
 | G14 | **All Thirteen** — remaining faction stages (1–6 and 11–13); civilization intelligence and language production engines; declarative mod SDK, content pipeline and doctrines. |
@@ -846,7 +853,7 @@ Remaining development, in execution order. Complete the entire base game through
 
 **G17 completion requirement:** XENOGENESIS (20 subsystems) and Myrieme Forge (15 engines, eight integration modules and offline runtime) must be fully implemented, integrated and tested across G11–G17. Both must pass acceptance before G18 begins. G20 uses these completed systems; its interstellar content is developed after G19.
 
-All remaining gates are planned, not completed. [Detailed roadmap](game/docs/ROADMAP.md) · [XENOGENESIS](game/docs/XENOGENESIS.md) · [Myrieme Forge](game/docs/MYRIEME_FORGE_INTEGRATION.md) · [Expansion pipeline](game/docs/DLC_DELIVERY_PLAN.md)
+G11.1 implementation and G12–G22 remain planned. [Detailed roadmap](game/docs/ROADMAP.md) · [XENOGENESIS](game/docs/XENOGENESIS.md) · [Myrieme Forge](game/docs/MYRIEME_FORGE_INTEGRATION.md) · [Expansion pipeline](game/docs/DLC_DELIVERY_PLAN.md)
 
 ## Performance and verification
 
@@ -932,7 +939,7 @@ Minimum and recommended hardware specifications and complete native build prereq
 
 ### Branch and verification
 
-Active branch: `g71` (`g10.lock` CLOSED). Ship path: commit → push `github` → `game/.plan/package_g71.ps1` → playable folder and ZIP in Downloads (keeps newest two). Build tag embeds the short git hash.
+The default branch is `g71`, home of the verified G10.1 package. The latest playable UNDERSTRIKE source is on [`g11`](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g11). The G10.1 package script `game/.plan/package_g71.ps1` writes the playable folder and ZIP to Downloads and embeds the short Git hash.
 
 ```powershell
 powershell -File game/tools/g71_donewhen_smoke.ps1
@@ -950,6 +957,7 @@ bash game/tests/run.sh
 | [Historical game README](game/README.md) | Earlier playable-slice notes |
 | [Development roadmap](game/docs/ROADMAP.md) | Gate order and development plans |
 | [UNDERSTRIKE design handoff](game/docs/understrike/) | Underground expansion design |
+| [G11.1 implementation and acceptance](game/docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) | Next build, scenario, milestones and playtest checks |
 | [G10.1 stabilization report](.superpowers/sdd/g10.1-stabilization-report.md) | Build, benchmarks and regression evidence |
 | [G10 lock](.superpowers/sdd/g10.lock) | Historical acceptance evidence |
 | [Coalition art and review sheets](game/docs/G10_1_DEFERRED_ART.md) | Approved vehicles and facilities |

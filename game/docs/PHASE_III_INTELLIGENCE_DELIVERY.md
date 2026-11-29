@@ -1,8 +1,9 @@
 # Phase III integrated delivery
-Approved planning scope, no implementation claims. Existing gate GOAL/Done-when and frozen requirements remain authoritative; owner review before each gate. No new gates.
+Approved planning scope, no implementation claims. Existing gate GOAL/Done-when and frozen requirements remain authoritative; owner review before each gate. G11.1 is the next development slice after the verified G11 playtest.
 | Gate | Additive work |
 |---|---|
 | G11 | UNDERSTRIKE I–II, tactical pause; stable IDs, versioned persistence, event ledger, bounded scheduler, authority/boards, template schema, ledger and utility contracts, Forge schema, species/habitat and eligibility contracts |
+| G11.1 | [Full-screen UNDERSTRIKE RTS first playable](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md). Reuse shared identity, persistence and template foundations for playable floors, connections and construction. |
 | G12 | Soldiers/theatres, tactical AI, careers/doctrine, infantry templates, surface gathering/vehicles/farms, resource-aware maps, terrestrial ecology, special ops, uncapped skirmish, Forge communication |
 | G13 | UNDERSTRIKE III, networked underground civilization, modular compounds, deep extraction, water, freight/rail, industry/agriculture, archaeology, Forge scripts/naming |
 | G14 | All Thirteen, remaining faction parity, research/design lineages, vehicles/air/naval/robotics, advanced energy/industry, SDK, Forge engines/adapters, XENOGENESIS civilization/economy/politics/military/research/engineering |

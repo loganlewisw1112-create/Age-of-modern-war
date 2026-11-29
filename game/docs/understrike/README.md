@@ -1,7 +1,7 @@
 # RTS: AGE OF MODERN WAR — PROJECT UNDERSTRIKE
 ## Feature handoff v1.0 | 2026-10-30 | 32/32 design decisions locked
 
-**This package is a design + engineering planning handoff, not a report of implemented features.**
+**Current delivery:** The [G11 Windows playtest](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9) delivers the bunker-card, floor and cutaway baseline. [G11.1 Full-Screen RTS First Playable](G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) is the approved next development slice. The historical specs below document the original UNDERSTRIKE design.
 
 UNDERSTRIKE is a Modern-Human-exclusive network of up-to-15-floor underground military and civilian complexes, supported by specialized boring vehicles, persistent geology, underground territorial warfare, deep automated economies, concealed service elevators, and first-class underground RTS perspectives. The experience must be **easy to command, deep to simulate**: the player chooses objectives and policies; managers, engineers, and officers carry out details.
 

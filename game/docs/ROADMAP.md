@@ -1,9 +1,17 @@
-# RTS: Age of Modern War — full roadmap to the finished game (owner-approved order 2026-10-31)
+# RTS: Age of Modern War — development roadmap
 
-One list of everything still planned, from every source on record, grouped into slices in a proposed build order.
-**Nothing below G7.1 is contracted yet.** The slice order and how the recorded G8 list is split across slices were
-approved by the owner on 2026-10-31 (merge decisions at the end). Each slice gets its own owner Q&A, GOAL block and frozen Done-when before it starts, as
-G6.1 / G7 / G7.1 did.
+## Current delivery status
+
+| Slice | Status | Evidence or next deliverable |
+|---|---|---|
+| G0–G10 | Delivered | Core RTS through Shadow Coalition. The G10 lock is closed. |
+| G10.1 | Complete | Closed stabilization gate, 1,842 passing checks and verified Windows ZIP. [Lock](../../.superpowers/sdd/g10.1.lock). |
+| G11 | Playable baseline delivered and Windows-tested | 1,856 passing checks. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). |
+| G11.1 | **Next in execution order. Design approved, implementation pending.** | [Full-screen UNDERSTRIKE RTS first playable](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) and its three-floor build-and-raid acceptance match. |
+| G12–G18 | Planned | Remaining base-game development, with XENOGENESIS and Myrieme Forge acceptance by G17. |
+| G19–G22 | Planned | Four DLCs after G18. |
+
+**Execution order:** G10.1 → G11 → **G11.1** → G12 → G13 → G14 → G15 → G16 → G17 → G18 → G19 → G20 → G21 → G22. The historical scope records below retain their original design requirements.
 
 ## Sources (the authority for each item stays in its own file)
 | Source | What it holds | Status |
@@ -13,13 +21,14 @@ G6.1 / G7 / G7.1 did.
 | `docs/CAMPAIGN_VISION.md` | Campaign "Inheritance" (13 chapters), Living World, space, 6 ship rosters, arrivals | Vision record, every decision closed; not contracted |
 | `docs/superpowers/specs/2026-11-23-ghost-exo-programme-design.md` | Ghost Exo Programme overlay (AI Conductor, Death squads, packages A–J) | Owner-approved 2026-11-23; G10/G15 gated |
 | `docs/superpowers/plans/2026-11-23-ghost-exo-programme.md` | Ghost Exo integration + slice plan | Phase 0 docs done; engine gated to G10+ |
-| `docs/understrike/` (new, from the owner's zip 2026-10-30) | UNDERSTRIKE: Human A underground bunkers, 32/32 decisions, 4 phases, 23 acceptance tests | Owner-approved design handoff; not built |
+| `docs/understrike/` (new, from the owner's zip 2026-10-30) | UNDERSTRIKE: Human A underground bunkers, 32/32 decisions, 4 phases, 23 acceptance tests | Owner-approved design handoff. Playable G11 baseline delivered. |
+| [G11.1 first playable](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) | Full-screen floor, cross-sections, movement, expansion, raid and lift contract | Owner-approved next slice |
 | `docs/understrike/References/Base_Project_v1.3/` | The original Master GDD + Development Roadmap v1.3 (G0–G6 + backlog F-001..F-025) | Base mechanics authority; long-term items folded below |
 | `docs/vision/` | 6 owner mockups (continental map, stronghold sieges, company cards) | Visual direction |
 
 ## Owner-approved next-generation simulation extension (2026-11-27)
 
-[Canonical GDD extension and 25 decisions](NEXTGEN_SIMULATION_GDD.md). Four coordinated directors, autonomous population/industry/military institutions, organic settlements, physical logistics, persistent environments, adaptive command and historical continuity are approved design direction for G15/G17. Introduce shared persistent IDs, event ledger, deterministic director framework and LOD foundation before dependent features; then civilian/settlement, industry/transport, military/facilities, environment/immersion and director behavior progressively. Integrate campaign at G15, Living World at G17, and reuse foundations in UNDERSTRIKE and G19 where relevant. The original director update does not widen frozen contracts; the subsequent owner-approved integration checkpoint and G20 sequencing supersede earlier planning assumptions. G10.1 regression remains open. Each future slice requires its own owner-reviewed acceptance contract, performance budgets and proof of classic RTS playability without mandatory micromanagement. Scale figures are research targets only.
+[Canonical GDD extension and 25 decisions](NEXTGEN_SIMULATION_GDD.md). Four coordinated directors, autonomous population/industry/military institutions, organic settlements, physical logistics, persistent environments, adaptive command and historical continuity are approved design direction for G15/G17. Introduce shared persistent IDs, event ledger, deterministic director framework and LOD foundation before dependent features; then civilian/settlement, industry/transport, military/facilities, environment/immersion and director behavior progressively. Integrate campaign at G15, Living World at G17, and reuse foundations in UNDERSTRIKE and G19 where relevant. The original director update does not widen frozen contracts; the subsequent owner-approved integration checkpoint and G20 sequencing supersede earlier planning assumptions. G10.1 stabilization is closed. Each future slice requires its own owner-reviewed acceptance contract, performance budgets and proof of classic RTS playability without mandatory micromanagement. Scale figures are research targets only.
 
 ## Shipped (for orientation)
 G0 engine spike → G1 core RTS → G2 smart warfare → G3a/G3b slice content (3 factions, stages 7–9, maps) → G4 harden +
@@ -28,7 +37,7 @@ carriers, marketplace) → G6.1 "Field Command" (chain of command, suppression, 
 "Last Protocol" (Signalborne ports, counter-nanite line, LP mode; shipped 2026-10-30).
 
 ---------------------------------------------------------------------------------------------------------------------
-## G7.1 "Tide Line" — the Last Protocol siege upgrade (LOCKED 2026-10-31, next to build; scope in `G71_SCOPE.md`)
+## G7.1 "Tide Line" — the Last Protocol siege upgrade (historical scope locked 2026-10-31; see `G71_SCOPE.md`)
 - **A. Fixes and flow:** aircraft land on their own pads (home-pad registry), longer fuel, hot-pit service, FARPs,
   patrol loops, one-click deploy, auto logistics, mission templates, bigger hitboxes, roster panel, edge scroll, zoom
   to cursor, minimap, +20% speed.
@@ -115,7 +124,9 @@ carriers, marketplace) → G6.1 "Field Command" (chain of command, suppression, 
     interceptor darts, Wreck mimic, Signal ghost, Ferro-tide, Mirror shell, Resonator, Creep seeder, Sky anchor,
     Lodestone, Storm-maker, Parasite riders, Silent clock, Sapper Architect, living siege tower.
 
-## G11 "UNDERSTRIKE I–II" — underground bunkers, foundation + military (NEW, owner zip 2026-10-30)
+## G11 "UNDERSTRIKE I–II" — playable foundation and military baseline
+
+**Delivered in the Windows playtest:** excavation through B15 and fault stabilization, six functional modules, animated vehicle lift and repairs, underground infantry training and deployment, security, borer production, sector raids and recovery, alternate exits and save continuity. The bunker card supplies the cutaway and floor schematics. The original phases and acceptance IDs below record the broader design. Full-screen movement and combat belong to G11.1. Broader director and language integration remains tracked through G17.
 
 **Expanded design integration:** tactical pause, engineering templates, durable save foundations. See [expanded delivery](EXPANDED_GAMEPLAY_DELIVERY_PLAN.md); original frozen gates remain protected.
 
@@ -137,6 +148,10 @@ branch, not required in every mode. Needs G9's destructible terrain and persiste
   major changes; every block explains what / why / next step; override any room, floor or army without turning
   automation off.
 - Acceptance: UX-01..03, ELEV-01..02, GEO-01..03, MIL-01..03, FCT-01..02, INT-01, PER-01, PERF-01, AI-01, A11Y-01.
+
+## G11.1 "UNDERSTRIKE Full-Screen RTS" — next slice
+
+Start directly from the verified G11 playtest, before G12. Build one playable three-floor Human A bunker with a full-screen isometric map, two live cross-sections, direct floor-to-floor RTS orders, a Workshop Wing and custom rear stairway, contested lift landing and a playable raid. The player-built route must change how squads reach the fight. [Build sequence and acceptance checks](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md).
 
 ## G12 "Soldiers and Theatres" — human depth + maps and modes [PROPOSED split of the G8 list]
 
@@ -269,7 +284,7 @@ endless crisis.
 Owner-approved sequence: G11–G17 full XENOGENESIS and Myrieme Forge integration and acceptance → G18 Online Multiplayer & Final Base Game → G19 Space Expansion → G20 Beyond Civilization (DLC 2). All 20 XENOGENESIS subsystems and full Myrieme Forge production/runtime integration (15 engines, eight adapters) must be implemented, integrated, tested and accepted by G17 exit (before G18 and G19), not merely prototyped. G20's actual interstellar gameplay and content development follows G19. G11–G17 validation may use bounded representative fixtures; it does not require the full G20 universe to be produced or exposed. DLC 2 runtime entitlement boundaries remain intact. No implementation or gate completion claimed.
 
 ## Parked / undecided (not in any slice until the owner says so)
-- Tactical pause with order queue → **G11**, approved expanded direction; mode-specific rules retained pending frozen gate review.
+- Tactical pause with order queue is available in the G11 baseline. Wider mode-specific acceptance remains with the applicable gates.
 - Surface survivor controls: out for good (merge decision 1; underground survivor view is in G16).
 - Co-op LP → **G18**. No pop-cap skirmish → **G12**. Leftover dark + G7.1 ideas → **G10** (owner 2026-11-23).
 
@@ -286,21 +301,21 @@ Owner-approved sequence: G11–G17 full XENOGENESIS and Myrieme Forge integratio
    names are working designations, decision register note; the role and Human A exclusivity are unchanged.)
 4. **Speed and settings:** G7.1 stays as decided (no speed control, no visible quality trades). G11 adds game-speed
    controls and an accessibility menu (reduced shake / flash, UI scale, remappable keys, non-colour threat cues).
-5. **Order approved:** G7.1 → G8 → G9 → G10 → G11 → G12 → G13 → G14 → G15 → G16 → G17 → G18 → **G19 → G20** (full XENOGENESIS + Myrieme Forge acceptance required by G17) as listed.
+5. **Order approved, updated 2026-11-29:** G7.1 → G8 → G9 → G10 → G10.1 → G11 → G11.1 → G12 → G13 → G14 → G15 → G16 → G17 → G18 → **G19 → G20 → G21 → G22** (full XENOGENESIS + Myrieme Forge acceptance required by G17) as listed.
    The [PROPOSED] slice placements above are the owner-approved plan; each slice still gets its own Q&A and Done-when.
    (G18 co-op LP, G12 no-pop-cap, G10 leftover dark/G7.1 ideas added owner 2026-11-23.)
 6. **Dark pass (2026-10-31): everything goes into G7.1** (part J), not a separate slice.
 
 
 ## Owner-approved DLC extension — 2026-11-27
-UNDERSTRIKE is a base-game addition, not DLC. G19 is DLC 1 (one home star system); its existing six ship rosters and arrival war are preserved. G18 completes the base game with all four original tracks plus expanded gameplay, creator, shared systems, platform and release workstreams in EXPANDED_GAMEPLAY_DELIVERY_PLAN.md. DLC 2 Beyond Civilization is G20 after G19; full XENOGENESIS and Myrieme Forge integration is mandatory by G17 exit. See [master design and 26 decisions](BEYOND_CIVILIZATION_GDD.md), [delivery pipeline, dependencies and acceptance](DLC_DELIVERY_PLAN.md), [universe bible](INTERSTELLAR_UNIVERSE.md), [XENOGENESIS](XENOGENESIS.md) and [Myrieme Forge](MYRIEME_FORGE_INTEGRATION.md). Campaign outcomes directly determine DLC/Living World starts. Fully offline, familiar RTS controls; no new DLC faction playability outside Skirmish. All work pending implementation; G10.1 broader regression remains open.
+UNDERSTRIKE is a base-game addition, not DLC. G19 is DLC 1 (one home star system); its existing six ship rosters and arrival war are preserved. G18 completes the base game with all four original tracks plus expanded gameplay, creator, shared systems, platform and release workstreams in EXPANDED_GAMEPLAY_DELIVERY_PLAN.md. DLC 2 Beyond Civilization is G20 after G19; full XENOGENESIS and Myrieme Forge integration is mandatory by G17 exit. See [master design and 26 decisions](BEYOND_CIVILIZATION_GDD.md), [delivery pipeline, dependencies and acceptance](DLC_DELIVERY_PLAN.md), [universe bible](INTERSTELLAR_UNIVERSE.md), [XENOGENESIS](XENOGENESIS.md) and [Myrieme Forge](MYRIEME_FORGE_INTEGRATION.md). Campaign outcomes directly determine DLC/Living World starts. Fully offline, familiar RTS controls; no new DLC faction playability outside Skirmish. Expansion work is pending. G10.1 stabilization is closed.
 
 
 ## 2026-11-27 — Authoritative expansion integration
 
 DLC 1 = Space Expansion (G19); DLC 2 = Beyond Civilization (G20). UNDERSTRIKE is integrated base game. True Dynasty is the primary earned progression from Inheritance through Living World and both expansions, preserving the same civilization history. Independent preset/custom starts in either owned DLC are separate saves, never modifying Dynasty; DLC 1 standalone can continue to DLC 2. New DLC factions playable only in Skirmish. Existing campaign battle rules, endings, arrival war, rosters and current gate statuses are protected. All new work is planned, not implemented.
 
-G19 encompasses 15 SP workstreams and 32 acceptance criteria; all NOT RUN. G10.1 wider regression and earlier gate scopes remain unchanged; full director and Forge integration precedes G18; G20 follows G19.
+G19 encompasses 15 SP workstreams and 32 acceptance criteria; all NOT RUN. G10.1 stabilization is closed and earlier gate scopes remain unchanged; full director and Forge integration precedes G18; G20 follows G19.
 
 [SPACE EXPANSION GDD](SPACE_EXPANSION_GDD.md) · [STELLAR SYSTEM BIBLE](STELLAR_SYSTEM_BIBLE.md) · [EXOTIC RESOURCE BIBLE](EXOTIC_RESOURCE_BIBLE.md) · [SPACE TECHNOLOGY ARCHITECTURE](SPACE_TECHNOLOGY_ARCHITECTURE.md) · [DYNAMIC SPACE ENVIRONMENT](DYNAMIC_SPACE_ENVIRONMENT.md) · [HIDDEN CHRONICLE](HIDDEN_CHRONICLE.md) · [AUTONOMOUS SPACE COMMAND](AUTONOMOUS_SPACE_COMMAND.md) · [SPACE EXPANSION DELIVERY PLAN](SPACE_EXPANSION_DELIVERY_PLAN.md)
 
@@ -342,7 +357,7 @@ G18 is final base-game completion: internet multiplayer, independently owned ope
 
 ## Expanded gameplay and creator authority — 2026-11-27
 
-Expanded owner-approved design authority: eleven base-game experiences, including BLACK OPERATIONS (7), SIEGE WARFARE (7), CONQUEST (6), COMMANDER'S CRUCIBLE (7) and WAR THEATRE (7), in addition to the six existing/planned modes. Three shared systems (OPERATIONAL INTELLIGENCE, WORLD ARCHIVE, DYNAMIC SCENARIO ENGINE), procedural world/fortress generation, engineering templates, full scenario editor/SDK, free Workshop/Creator Store, complete replays/spectators/records, player experience, reusable platform and production readiness are integrated across G11–G18. G18 finalizes all base-game scope. Seven directors unchanged, no new director; no online Inheritance/Living World, no new official playable DLC factions outside Skirmish, Human A-only protected bunker/borer construction, no individual soldier-follow in new modes. Full XENOGENESIS and Forge acceptance at G17; G19 then G20 after G18. All planned, not implemented. Existing frozen scopes and G10.1 regression unchanged.
+Expanded owner-approved design authority: eleven base-game experiences, including BLACK OPERATIONS (7), SIEGE WARFARE (7), CONQUEST (6), COMMANDER'S CRUCIBLE (7) and WAR THEATRE (7), in addition to the six existing/planned modes. Three shared systems (OPERATIONAL INTELLIGENCE, WORLD ARCHIVE, DYNAMIC SCENARIO ENGINE), procedural world/fortress generation, engineering templates, full scenario editor/SDK, free Workshop/Creator Store, complete replays/spectators/records, player experience, reusable platform and production readiness are integrated across G11–G18. G18 finalizes all base-game scope. Seven directors unchanged, no new director; no online Inheritance/Living World, no new official playable DLC factions outside Skirmish, Human A-only protected bunker/borer construction, no individual soldier-follow in new modes. Full XENOGENESIS and Forge acceptance at G17; G19 then G20 after G18. Expanded scope is planned beyond the delivered features recorded above. Existing frozen scopes remain authoritative.
 
 [Master GDD](EXPANDED_GAMEPLAY_MASTER_GDD.md) · [Delivery](EXPANDED_GAMEPLAY_DELIVERY_PLAN.md) · [Shared scenario engine](DYNAMIC_SCENARIO_ENGINE.md) · [Creator tools](CREATOR_TOOLKIT_AND_WORKSHOP.md) · [Platform](PLATFORM_PRODUCT_ROADMAP.md).
 
@@ -351,10 +366,10 @@ Expanded owner-approved design authority: eleven base-game experiences, includin
 G21 follows G20; prior frozen gates and G17 acceptance remain unchanged. Future-compatible interfaces only within approved earlier scope. Planned only; no runtime or frozen gate changes. This additive scope supersedes earlier two-DLC-only roadmap wording where applicable, not earlier mode restrictions. [Master GDD](BEYOND_EVOLUTION_GDD.md) · [Architecture](BEYOND_EVOLUTION_ARCHITECTURE.md) · [Delivery](BEYOND_EVOLUTION_DELIVERY_PLAN.md).
 
 ## Owner-approved Hostile Frontiers integration (2026-11-28)
-G10.1 closed per latest README; G11 next. Add to G11 proposed scope: stable species/habitat IDs and versioned schema fixtures, environmental compatibility and faction eligibility interfaces, modernization job contract stub; no full DLC content or reopening frozen gates. G12 terrestrial ecology/migration; G13 underground habitats; G14 modular technology and retrofit foundations; G15 discovery history; G16 ecological tier stress; G17 autonomous ecology and existing full director/Forge acceptance; G18 editor, wildlife toggles and entitlement acceptance. G19 planetary surveys and initial extraterrestrial ecology; G20 territorial claims and biodiversity distribution; G21 engineered habitat/lineage and ecological succession. G22 HOSTILE FRONTIERS: Kharvek, Human A-only VANGUARD and Living Universe. See [master GDD](HOSTILE_FRONTIERS_GDD.md) and [delivery](HOSTILE_FRONTIERS_DELIVERY.md). Existing gate order and acceptance remain; each addition contracted before coding.
+G10.1 is closed and the G11 playable baseline is delivered. The approved early integration work includes stable species/habitat IDs and versioned schema fixtures, environmental compatibility and faction eligibility interfaces, modernization job contract stub; no full DLC content or reopening frozen gates. G12 terrestrial ecology/migration; G13 underground habitats; G14 modular technology and retrofit foundations; G15 discovery history; G16 ecological tier stress; G17 autonomous ecology and existing full director/Forge acceptance; G18 editor, wildlife toggles and entitlement acceptance. G19 planetary surveys and initial extraterrestrial ecology; G20 territorial claims and biodiversity distribution; G21 engineered habitat/lineage and ecological succession. G22 HOSTILE FRONTIERS: Kharvek, Human A-only VANGUARD and Living Universe. See [master GDD](HOSTILE_FRONTIERS_GDD.md) and [delivery](HOSTILE_FRONTIERS_DELIVERY.md). Existing gate order and acceptance remain; each addition contracted before coding.
 
 ## Phase III approved expansion (2026-11-28)
 
-Integrate the additive G11–G18 workstream table in PHASE_III_INTELLIGENCE_DELIVERY.md; preserve all frozen gates and existing acceptance requirements. Source audit before affected implementation; no new gates.
+Integrate the additive G11–G18 workstream table in PHASE_III_INTELLIGENCE_DELIVERY.md; preserve existing acceptance requirements. G11.1 is the owner-approved next slice before G12. Audit the source before each affected implementation.
 
 Authoritative additive planning references: [Intelligence GDD](PHASE_III_INTELLIGENCE_GDD.md), [Architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [Templates](UNIVERSAL_TEMPLATE_LIBRARY.md), [Economy](RESOURCE_ENERGY_INDUSTRIAL_GDD.md), [Content bible](ECONOMIC_CONTENT_BIBLE.md), [Delivery](PHASE_III_INTELLIGENCE_DELIVERY.md). Existing frozen requirements remain protected; implementation and source verification are pending.
