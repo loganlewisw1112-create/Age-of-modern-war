@@ -54,11 +54,14 @@ func _draw_body() -> void:
 
 func _draw_understrike_lifts() -> void:
 	for exit in mv.snap.get("understrike_exits", []):
-		if int(exit.owner) == int(mv.player_fid):
+		if int(exit.owner) == int(mv.player_fid) or mv.cell_visible(exit.cell):
 			var center := Vector2(exit.cell) + Vector2(0.5, 0.5)
+			if exit.get("boring", false):
+				draw_arc(_w2s(center), 13.0, 0.0, TAU, 24, Color("#efb859"), 2.0, true)
+				continue
 			_bunker_quad(center, Rect2(-0.55, -0.55, 1.1, 1.1), Color("#777561"))
 			_bunker_quad(center, Rect2(-0.37, -0.37, 0.74, 0.74), Color("#242c28"))
-			draw_circle(_w2s(center), 2.8, Color("#efb859"))
+			draw_circle(_w2s(center), 2.8, Color("#efb859") if exit.get("clearing", false) else Color("#a1cc91"))
 	var activity := {}
 	for shaft in mv.snap.get("understrike_shafts", []):
 		activity[shaft.id] = shaft

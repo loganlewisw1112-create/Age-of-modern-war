@@ -383,8 +383,10 @@ func test_breakthrough_resumes_and_deploys_infantry() -> void:
 		return
 	var soldier := w.spawn_unit("rifleman", 0, bunker.pos)
 	Understrike.quarter_squad(w, bunker, [soldier])
-	do_cmd(w, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": level.id})
-	do_cmd(w, 0, {"type": "understrike_deploy_infantry", "building_id": id, "floor_id": level.id})
+	var deploy := {"type": "understrike_deploy_infantry", "issuer": 0, "building_id": id, "floor_id": level.id}
+	check(w.preview_command(deploy).contains("clearing"), "new exit gives a visible warning before deployment")
+	w.run_ticks(Understrike.EXIT_CLEARING_TICKS)
+	do_cmd(w, 0, deploy)
 	if check(w.entities.has(soldier), "infantry return to surface"):
 		check(Vector2(level.surface_exit).distance_to(w.entities[soldier].pos) < 3.0,
 			"infantry emerge from the alternate exit")
@@ -399,3 +401,12 @@ func test_breakthrough_resumes_and_deploys_infantry() -> void:
 		check(Vector2(level.surface_exit).distance_to(w.entities[vehicle].pos) < 3.0,
 			"vehicle emerges from the alternate exit")
 	check(level.vehicles.is_empty(), "the parked vehicle is removed from the floor")
+	var atlas := w.spawn_unit("a_mb_atlas", 0, bunker.pos)
+	level.vehicles = [w.entities[atlas]]
+	w.entities.erase(atlas)
+	w.cache.erase("sim_index")
+	var emerge := {"type": "understrike_emerge_vehicle", "issuer": 0, "building_id": id,
+		"floor_id": level.id, "vehicle_id": atlas}
+	check(w.preview_command(emerge).contains("Atlas-width"), "Atlas cannot emerge through a narrow opening")
+	level.exit_clearance = 2
+	check_eq(w.preview_command(emerge), "", "Atlas fits a widened clear opening")

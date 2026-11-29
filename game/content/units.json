@@ -42,7 +42,8 @@
     "faction": "human_a",
     "stage_min": 10,
     "understrike_borer": true,
-    "understrike_support": {"exit_clearance": 1}
+    "understrike_support": {"exit_clearance": 1},
+    "understrike_exit_width": 2
   },
   "_meta": {
     "schema_version": 1,

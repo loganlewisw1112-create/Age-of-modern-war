@@ -391,7 +391,10 @@ static func build(w) -> void:
 			var bunker: Dictionary = w.entities.get(id, {})
 			for level in bunker.get("understrike_floors", []):
 				if level.has("surface_exit"):
-					exits.append({"cell": level.surface_exit, "owner": bunker.owner})
+					exits.append({"cell": level.surface_exit, "owner": bunker.owner,
+						"clearing": w.tick < int(level.get("exit_ready_at", 0))})
+				elif level.has("boring"):
+					exits.append({"cell": level.boring.cell, "owner": bunker.owner, "boring": true})
 		snap["understrike_exits"] = exits
 	if w.sys_state.has("coalition_buildings10") or w.factions.values().any(func(side): return side.get("faction_def", "") == "shadow_coalition"):
 		snap["g10_building_art"] = SimWorld.CoalitionBuildings10.display_snapshot(w, statics)
