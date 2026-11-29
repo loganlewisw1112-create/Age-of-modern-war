@@ -17,7 +17,7 @@ const G4bMech = preload("res://sim/systems/g4b_mech.gd")
 const CORNER := Vector2(420, 250)
 const EDGE := 12.0         # G7 DFEED7: corner window margin to the screen edge (screen px)
 const GAP := 8.0           # ... and to any HUD panel
-const SHRINK := [1.0, 0.85, 0.72, 0.6]   # corner window size steps when full size has no free spot
+const SHRINK := [1.0, 0.85, 0.72, 0.6, 0.5, 0.42, 0.35]   # keep the feed clear at high UI scale
 const RELAYOUT_S := 0.2    # HUD panels grow / shrink (objectives done, pause banner): look again this often
 const AMBER := Color(1.0, 0.78, 0.25)
 const GREEN := Color(0.55, 1.0, 0.6)
@@ -134,12 +134,13 @@ static func place_corner(vs: Vector2, avoid: Array, sz: Vector2 = CORNER) -> Rec
 
 ## The best free rect of size sz (see place_corner), or an empty Rect2 when there is none.
 static func _free_spot(vs: Vector2, avoid: Array, sz: Vector2) -> Rect2:
-	var xs: Array = [vs.x - EDGE - sz.x]
+	var xs: Array = [vs.x - EDGE - sz.x, EDGE]
 	var ys: Array = [GAP]
 	for a in avoid:
 		var ar: Rect2 = a
 		xs.append(ar.position.x - GAP - sz.x)
 		xs.append(ar.end.x + GAP)
+		ys.append(ar.position.y - GAP - sz.y)
 		ys.append(ar.end.y + GAP)
 	var best := Rect2()
 	var best_score := INF
