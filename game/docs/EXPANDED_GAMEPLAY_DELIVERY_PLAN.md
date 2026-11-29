@@ -3,11 +3,12 @@
 Owner-approved expanded design direction; implementation pending. Candidate contracts and acceptance criteria are documentation only, not shipped capabilities.
 
 ## Authority and dependency order
-This supplements existing G18-01–34 (all required, NOT RUN), existing frozen gate contracts and mandatory G17 XENOGENESIS/Myrieme Forge acceptance. No new numbered gates; G10.1 full regression remains open. All 33 expanded design items accepted as direction; stage-specific scope/GOAL and acceptance must be owner-reviewed before implementation. Implement shared systems once, use semantic coordination board with owners, dependencies, interface handoffs, blockers, evidence and commit/push after verified work. No source changes in this push.
+This supplements existing G18-01–34 (all required, NOT RUN), existing frozen gate contracts and mandatory G17 XENOGENESIS/Myrieme Forge acceptance. G10.1 stabilization is closed, and the G11 bunker baseline is playable. [G11.1](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) is the next slice before G12. All 33 expanded design items accepted as direction; stage-specific scope/GOAL and acceptance must be owner-reviewed before implementation. Implement shared systems once, use semantic coordination board with owners, dependencies, interface handoffs, blockers, evidence and commit/push after verified work.
 
 | Gate | Added scope / exit contribution |
 |---|---|
 | G11 | Offline tactical pause/order queue compatible modes; engineering template and durable save/identity foundations; preserve UNDERSTRIKE I–II |
+| G11.1 | Full-screen UNDERSTRIKE floor and cross-section controls, branching expansion and a playable three-floor raid. [First playable acceptance](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md). |
 | G12 | Scenario schema/creator and replay recording foundations, BLACK OPERATIONS and CRUCIBLE prototype families, Academy, doctrine/formation identity; existing soldiers/theatres scope |
 | G13 | Smart fortress/industrial/underground templates, reorganization and modernization, legal procedural generation; UNDERSTRIKE III |
 | G14 | Native declarative mod SDK foundations, content/asset validation, faction/stage parity and doctrine integration |
@@ -24,7 +25,7 @@ EX-A shared scenario/geometry/templates (G11–17); EX-B doctrine/operations/ide
 ## Expanded acceptance criteria (all NOT RUN)
 | ID | Required evidence |
 |---|---|
-| EX-A01 | Existing G10.1 clean regression and G11–G17 gates accepted, full G17 XENOGENESIS/Forge evidence |
+| EX-A01 | Existing G10.1 clean regression and G11–G17 gates accepted, including G11.1, full G17 XENOGENESIS/Forge evidence |
 | EX-A02 | All eleven base-game experiences selectable and offline solo; existing Last Protocol/Skirmish unchanged |
 | EX-A03 | BLACK OPERATIONS seven families, legal covert roles, fog, extraction, persistence |
 | EX-A04 | SIEGE WARFARE seven families, functional faction-specific fortress generation, authored/imported bases and counterplay |
