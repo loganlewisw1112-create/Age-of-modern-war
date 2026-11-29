@@ -285,20 +285,26 @@ func test_contested_sector_survey_and_defender_damage() -> void:
 	var id := w.spawn_building(Understrike.ENTRANCE, 0, hq.cell + Vector2i(4, 0), true)
 	var bunker: Dictionary = w.entities[id]
 	var floor: Dictionary = bunker.understrike_floors[0]
+	var survey := {"type": "understrike_survey_sector", "building_id": id, "floor_id": floor.id, "issuer": 0}
+	do_cmd(w, 0, survey)
+	check_eq(floor.get("next_stratum"), Understrike.rock_at(w, bunker.cell, 2),
+		"surveying the deepest floor discovers the next stratum")
 	floor.raid = {"owner": 1, "strength": 4, "pressure": 0}
 	var defender := w.spawn_unit("rifleman", 0, bunker.pos)
 	Understrike.quarter_squad(w, bunker, [defender])
 	do_cmd(w, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": floor.id})
 	var unit: Dictionary = Understrike.infantry_on_floor(bunker, int(floor.id))[0]
 	var initial_hp := float(unit.hp)
-	var survey := {"type": "understrike_survey_sector", "building_id": id, "floor_id": floor.id, "issuer": 0}
 	do_cmd(w, 0, survey)
 	check(int(floor.get("survey_until", 0)) > w.tick, "survey records a timed contact report")
+	do_cmd(w, 0, {"type": "understrike_secure_sector", "building_id": id, "floor_id": floor.id})
 	var loaded := SimWorld.from_dict(w.to_dict().duplicate(true))
 	w.run_ticks(20)
 	loaded.run_ticks(20)
 	check_eq(w.state_hash(), loaded.state_hash(), "sector combat and intel resume deterministically")
 	check(float(unit.hp) < initial_hp, "underground defenders take damage during the raid")
+	check(int(floor.raid.strength) < 4, "an outmatched counterattack wears down the raiders")
+	check_eq(floor.survey_strength, 4, "the contact report retains the last surveyed strength")
 
 
 func test_wraith_builds_inside_workshop() -> void:

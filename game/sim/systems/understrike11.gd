@@ -85,11 +85,17 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return w.can_afford(fid, {"credits": 300, "ore": 100})
 	if cmd.type == "understrike_survey_sector":
 		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
-		if floor.is_empty() or (not floor.has("raid") and not floor.has("occupied_by")):
-			return "Select a contested or occupied sector."
+		if floor.is_empty():
+			return "Select an excavated sector."
 		if not bunker_has_power(w, entrance):
 			return "Restore power to the sector sensors."
-		if int(floor.get("survey_until", 0)) > w.tick:
+		var hostile := floor.has("raid") or floor.has("occupied_by")
+		if not hostile:
+			if int(floor.origin.y) != -floors.size() or floors.size() >= MAX_FLOORS:
+				return "Select the deepest floor to survey the next stratum."
+			if floor.has("next_stratum"):
+				return "The next stratum has already been surveyed."
+		elif int(floor.get("survey_until", 0)) > w.tick:
 			return "A current contact report is available."
 		return ""
 	if cmd.type == "understrike_secure_sector":
@@ -260,7 +266,13 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		return
 	if cmd.type == "understrike_survey_sector":
 		var floor := _floor(entrance, int(cmd.floor_id))
-		floor.survey_until = w.tick + 200 + _borer_support(floor, "survey_ticks")
+		if floor.has("raid") or floor.has("occupied_by"):
+			floor.survey_until = w.tick + 200 + _borer_support(floor, "survey_ticks")
+			floor.survey_strength = int(floor.get("raid", {}).get("strength", floor.get("occupation_strength", 2)))
+		else:
+			floor.next_stratum = rock_at(w, entrance.cell, 1 - int(floor.origin.y))
+			w.emit("UnderstrikeStratumSurveyed", {"building_id": id, "floor_id": floor.id,
+				"rock": floor.next_stratum})
 		return
 	if cmd.type == "understrike_secure_sector":
 		var floor := _floor(entrance, int(cmd.floor_id))
@@ -441,14 +453,26 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 	var resistance := int(raid.get("strength", floor.get("occupation_strength", 2)))
 	if room_online(entrance, "security"):
 		resistance = maxi(1, resistance - 1)
-	if bool(floor.get("secure_order", false)) and defenders >= resistance:
+	var counterattack := bool(floor.get("secure_order", false)) and not stationed.is_empty()
+	var attackers := int(raid.get("strength", floor.get("occupation_strength", 2)))
+	# Each exchange removes at most the current force. An outmatched squad can
+	# wear down a sector across several exchanges if it survives the return fire.
+	var repelled := counterattack and (defenders >= resistance or attackers <= 1)
+	if repelled:
 		floor.erase("raid")
 		floor.erase("occupied_by")
 		floor.erase("occupation_strength")
 		floor.erase("survey_until")
+		floor.erase("survey_strength")
 		floor.erase("secure_order")
 		floor.raid_after = w.tick + 600
 		w.emit("UnderstrikeSectorSecured", {"building_id": entrance.id, "floor_id": floor.id})
+	elif counterattack:
+		var remaining := maxi(1, attackers - maxi(1, int(defenders / 2.0)))
+		if not raid.is_empty():
+			raid.strength = remaining
+		else:
+			floor.occupation_strength = remaining
 	elif not raid.is_empty():
 		raid.pressure = maxi(0, int(raid.pressure) + resistance - defenders)
 		if int(raid.pressure) >= 16:
