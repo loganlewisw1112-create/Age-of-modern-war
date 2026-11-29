@@ -1,6 +1,15 @@
 # PROGRESS: RTS: Age of Modern War
 
-## SLICE STOP (2026-11-22) — packaged as-is. Read this first. Next slice starts below this line.
+## Current shipped milestone record
+
+- **G10 Shadow Coalition:** original [gate closed](../.superpowers/sdd/g10.lock).
+- **G10.1 stabilization:** [gate closed](../.superpowers/sdd/g10.1.lock), with 1,842 passing checks and a verified Windows ZIP.
+- **G11 UNDERSTRIKE:** playable Windows baseline on `g11`, with 1,856 passing checks. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9).
+- **Next development:** [G11.1 full-screen first playable](docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) before G12. Implementation and acceptance are pending.
+
+See the [shipped milestones](docs/ROADMAP.md#shipped-milestones) for the full sequence. The following notes record earlier checkpoints.
+
+## SLICE STOP (2026-11-22) — historical packaged checkpoint
 Branch `g71` at `24f68b4`. Wave 1 is the commit `82a887a` (suite 177/177). Wave 2 is in the working tree and is
 **not** a closed wave. After the Vanta2 checkpoint, the hive director C1–C6 stubs landed (dread, feints,
 breaking-point, logistics, regrow, adapt, C3/C4 units, sync, reclaim, wreck cover, glass camo). The package is

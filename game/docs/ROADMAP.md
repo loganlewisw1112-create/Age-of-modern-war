@@ -30,11 +30,20 @@
 
 [Canonical GDD extension and 25 decisions](NEXTGEN_SIMULATION_GDD.md). Four coordinated directors, autonomous population/industry/military institutions, organic settlements, physical logistics, persistent environments, adaptive command and historical continuity are approved design direction for G15/G17. Introduce shared persistent IDs, event ledger, deterministic director framework and LOD foundation before dependent features; then civilian/settlement, industry/transport, military/facilities, environment/immersion and director behavior progressively. Integrate campaign at G15, Living World at G17, and reuse foundations in UNDERSTRIKE and G19 where relevant. The original director update does not widen frozen contracts; the subsequent owner-approved integration checkpoint and G20 sequencing supersede earlier planning assumptions. G10.1 stabilization is closed. Each future slice requires its own owner-reviewed acceptance contract, performance budgets and proof of classic RTS playability without mandatory micromanagement. Scale figures are research targets only.
 
-## Shipped (for orientation)
-G0 engine spike → G1 core RTS → G2 smart warfare → G3a/G3b slice content (3 factions, stages 7–9, maps) → G4 harden +
-scale (save/load, walls, editor) → G5 (naval, air, hospitals, tutorial) → G6 (companies, armies, elevation, subs,
-carriers, marketplace) → G6.1 "Field Command" (chain of command, suppression, fatigue, veterancy, belief fog) → G7
-"Last Protocol" (Signalborne ports, counter-nanite line, LP mode; shipped 2026-10-30).
+## Shipped milestones
+
+| Milestone | Delivered scope |
+|---|---|
+| G0–G2 | Engine spike, core RTS and Smart Warfare. |
+| G3a–G3b | Factions, Skirmish, maps and Stages 7–9. |
+| G4–G5 | Scale and persistence, editor, walls, transports, naval and air play, hospitals and tutorial. |
+| G6–G6.1 | Companies, armies, elevation, marketplace and Field Command. [Historical delivery notes](../README.md). |
+| G7–G7.1 | Last Protocol and Tide Line. |
+| G8–G9 | Four Sides and the Hive Reborn Machine overhaul. |
+| Pre-G10 | AI, diplomacy, combat and economy depth. |
+| G10 | Shadow Coalition. [Closed gate](../../.superpowers/sdd/g10.lock). |
+| G10.1 | Stabilization and verified Windows ZIP. [Closed gate](../../.superpowers/sdd/g10.1.lock). |
+| G11 | UNDERSTRIKE I–II playable Windows baseline on `g11`: construction through B15, six modules, vehicle lift and workshop, infantry and sector defense, borers, raids, alternate exits and persistence. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). |
 
 ---------------------------------------------------------------------------------------------------------------------
 ## G7.1 "Tide Line" — the Last Protocol siege upgrade (historical scope locked 2026-10-31; see `G71_SCOPE.md`)
@@ -83,7 +92,7 @@ carriers, marketplace) → G6.1 "Field Command" (chain of command, suppression, 
 - **Presentation:** director-cam picture-in-picture for big moments, end-of-run highlight reel, end-of-run creep
   timelapse.
 
-## G9 "Hive Reborn" — Machine overhaul + combat systems [PROPOSED split of the G8 list]
+## G9 "Hive Reborn" — Machine overhaul and combat systems (delivered milestone scope)
 - **Machine faction, full overhaul:** the blended look; all 60+ defs; silhouettes; animations; hive network, adaptive
   evolution, nanite growth, modular units; minimal self-replication, eating the battlefield (wrecks included);
   hardest-but-fair tuning; glow team colour.

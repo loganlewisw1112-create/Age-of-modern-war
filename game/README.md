@@ -1,6 +1,8 @@
 # RTS: Age of Modern War — historical slice notes
 
-> **Public overview (GitHub):** see the repository root [`README.md`](../README.md) for current skirmish / Last Protocol / campaign / roadmap summary (Pre-G10 closed on branch `g71`). This file keeps older G0–G7.1 playable-slice detail for contributors.
+> **Current delivery:** [Shipped milestones](../README.md#shipped-milestones) run through the Windows-tested [G11 UNDERSTRIKE baseline](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). [G10.1](../.superpowers/sdd/g10.1.lock) is the verified Windows ZIP. [G11.1 full-screen UNDERSTRIKE](docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) is the next development slice.
+>
+> The build instructions and measurements below describe historical G0–G7.1 checkpoints. See the [development roadmap](docs/ROADMAP.md) for current status.
 
 The newest playable build is the **2026-11-22 G7.1 checkpoint** (`build/RTS_Age_of_Modern_War_G71_2026-11-22/`,
 also in Downloads; pck md5 `0d9b68a59f6abc40372bc40486bcb1d7`). It is G7 plus G7.1 wave 1, wave-2 work on the tree,
@@ -271,7 +273,7 @@ care, and the Vanta2 flight fix from this slice (momentum, bank, strafe, twin fr
 Left open: Last Protocol peak about 24 fps (gate 30), 2,000-unit case about 35 fps (gate 60), and waves 3–6.
 The stop note is the "SLICE STOP" block at the top of `PROGRESS.md`.
 
-## Status (honest)
+## Historical checkpoint status
 - **Done and verified:** G0+G1 core loop, G2 Smart Warfare, G3a Factions + Skirmish, G3b maps and stages, G4 editor / walls / transports / new units (see PROGRESS.md for the G4 items that are NOT met: 10k all-fighting speed, 2 Valley AI soaks drawing, G4 windowed fps unmeasured). Evidence is in `PROGRESS.md`.
 - **Measured performance (this PC, quiet):**
   - **Sim:** 2,000 fighting units average 29.5 ms per tick (p95 38.3), within the 20 Hz budget. That's about 4–5x faster than G3a.

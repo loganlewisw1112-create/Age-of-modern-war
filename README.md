@@ -819,7 +819,18 @@ Internal phases are dependency-driven and may overlap where safe. Release requir
 
 ### Shipped milestones
 
-G0 engine → G1 core RTS → G2 smart warfare → G3a/G3b factions, stages 7–9 and maps → G4 editor, walls and scale → G5 air/naval/hospitals/tutorial → G6 elevation, companies and marketplace → G6.1 Field Command → G7 Last Protocol → G7.1 Tide Line → G8 Four Sides → G9 Machine overhaul → Pre-G10 AI/economy depth → G10 Shadow Coalition (closed).
+| Milestone | Shipped or playable scope |
+|---|---|
+| G0–G2 | Engine, core RTS loop and Smart Warfare. |
+| G3a–G3b | Factions, Skirmish, maps and Stages 7–9. |
+| G4–G5 | Editor, fortifications, scale work, air and naval play, hospitals and tutorial. |
+| G6–G6.1 | Companies, terrain elevation, marketplace and Field Command. [Historical delivery notes](game/README.md). |
+| G7–G7.1 | Last Protocol and the Tide Line siege upgrade. |
+| G8–G9 | Four-sided camera and the Machine overhaul. |
+| Pre-G10 | AI, diplomacy, combat and economy depth. |
+| G10 | Shadow Coalition as the fourth faction, with Stages 1–13. [Closed gate](.superpowers/sdd/g10.lock). |
+| G10.1 | Stabilization, approved Coalition art, transport and HUD fixes, and a verified Windows ZIP. [Closed gate](.superpowers/sdd/g10.1.lock). |
+| G11 | **Windows-tested UNDERSTRIKE playable baseline on `g11`.** Bunker excavation through B15, six working modules, vehicle lift and repairs, underground training and defense, borers, raids, alternate exits and save/load. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). |
 
 ### Completed and verified
 
