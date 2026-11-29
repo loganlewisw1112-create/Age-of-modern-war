@@ -1045,6 +1045,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_deploy_infantry", "Deploy Infantry", {})
 			_add_understrike_action(bid, "understrike_move_infantry", "Move Infantry Here", {})
 			_add_understrike_action(bid, "understrike_secure_sector", "Secure Sector", {})
+			_add_understrike_action(bid, "understrike_sector_defense", "Sector Defense", {})
 			_add_understrike_action(bid, "understrike_survey_sector", "Survey Sector", {})
 			_add_understrike_action(bid, "understrike_bore_exit", "Bore Surface Exit", {})
 			_add_understrike_action(bid, "understrike_emerge_vehicle", "Deploy Through Exit", {})
@@ -1488,6 +1489,9 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						elif order.type == "understrike_secure_sector":
 							btn.visible = floor.has("raid") or floor.has("occupied_by")
 							tip = "Order stationed infantry to retake this sector."
+						elif order.type == "understrike_sector_defense":
+							btn.text = "Auto Defense On" if bool(floor.get("auto_defense", false)) else "Auto Defense Off"
+							tip = "Stationed troops automatically contest and retake this floor. Troops on other floors stay at their posts."
 						elif order.type == "understrike_survey_sector":
 							var hostile := floor.has("raid") or floor.has("occupied_by")
 							btn.visible = hostile or (index == floors.size() - 1 and floors.size() < SimWorld.Understrike11.MAX_FLOORS)

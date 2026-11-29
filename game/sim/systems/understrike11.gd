@@ -104,6 +104,10 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		elif int(floor.get("survey_until", 0)) > w.tick:
 			return "A current contact report is available."
 		return ""
+	if cmd.type == "understrike_sector_defense":
+		if _floor(entrance, int(cmd.get("floor_id", -1))).is_empty():
+			return "Select an excavated floor."
+		return ""
 	if cmd.type == "understrike_secure_sector":
 		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
 		if floor.is_empty() or (not floor.has("raid") and not floor.has("occupied_by")):
@@ -287,6 +291,13 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			w.emit("UnderstrikeStratumSurveyed", {"building_id": id, "floor_id": floor.id,
 				"rock": floor.next_stratum})
 		return
+	if cmd.type == "understrike_sector_defense":
+		var floor := _floor(entrance, int(cmd.floor_id))
+		if bool(floor.get("auto_defense", false)):
+			floor.erase("auto_defense")
+		else:
+			floor.auto_defense = true
+		return
 	if cmd.type == "understrike_secure_sector":
 		var floor := _floor(entrance, int(cmd.floor_id))
 		floor.secure_order = true
@@ -468,7 +479,8 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 	var resistance := int(raid.get("strength", floor.get("occupation_strength", 2)))
 	if room_online(entrance, "security"):
 		resistance = maxi(1, resistance - 1)
-	var counterattack := bool(floor.get("secure_order", false)) and not stationed.is_empty()
+	var commanded := bool(floor.get("secure_order", false))
+	var counterattack := (commanded or bool(floor.get("auto_defense", false))) and not stationed.is_empty()
 	var attackers := int(raid.get("strength", floor.get("occupation_strength", 2)))
 	# Each exchange removes at most the current force. An outmatched squad can
 	# wear down a sector across several exchanges if it survives the return fire.
@@ -501,7 +513,7 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 					w.credit(int(floor.occupied_by), {"salvage": salvage}, "understrike_raid_loot")
 			w.emit("UnderstrikeSectorOccupied", {"building_id": entrance.id, "floor_id": floor.id,
 				"attacker": floor.occupied_by})
-	if not stationed.is_empty() and (floor.has("raid") or bool(floor.get("secure_order", false))):
+	if not repelled and not stationed.is_empty() and (floor.has("raid") or counterattack):
 		var attacker := int(raid.get("owner", floor.get("occupied_by", -1)))
 		var damage := maxf(1.0, float(resistance) * 3.0 / float(maxi(1, defenders)))
 		for unit in stationed:

@@ -258,9 +258,13 @@ func test_sector_occupation_recovery_after_reload() -> void:
 		ids.append(loaded.spawn_unit("rifleman", 0, saved.pos))
 	Understrike.quarter_squad(loaded, saved, ids)
 	do_cmd(loaded, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": first.id})
-	do_cmd(loaded, 0, {"type": "understrike_secure_sector", "building_id": id, "floor_id": first.id})
+	do_cmd(loaded, 0, {"type": "understrike_sector_defense", "building_id": id, "floor_id": first.id})
+	loaded = SimWorld.from_dict(loaded.to_dict().duplicate(true))
+	saved = loaded.entities[id]
 	loaded.run_ticks(20)
-	check(Understrike.room_online(saved, "storage"), "recapture restores the module")
+	check(Understrike.room_online(saved, "storage"), "saved automatic defense restores the module without a manual assault")
+	check(bool(saved.understrike_floors[0].get("auto_defense", false)), "defense policy stays active after recapture")
+	check(not saved.understrike_floors[1].has("auto_defense"), "defense policy is floor-local")
 
 
 func test_infantry_waits_for_blocked_stairwell_to_clear() -> void:
