@@ -49,5 +49,9 @@
   "a_g71_light_mech": "a_exo_rifle",
   "a_g71_plasma_gunner": "g7_sent_arc",
   "a_g71_searchlight": "guard_tower",
-  "a_g71_shield_dome": "a_fob"
+  "a_g71_shield_dome": "a_fob",
+  "a_mb_wraith": "ifv",
+  "a_mb_delver": "a_mine_clearer",
+  "a_mb_atlas": "a_g71_breacher",
+  "a_understrike_entrance": "motor_pool"
 }
