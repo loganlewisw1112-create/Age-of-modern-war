@@ -150,6 +150,34 @@ func test_other_factions_cannot_place_bunker() -> void:
 			.contains("another faction"), "construction rejects " + faction)
 
 
+func test_surveyed_fault_can_be_stabilized() -> void:
+	var w := make_world()
+	w.credit(0, {"credits": 1000, "ore": 500}, "test")
+	var origin := Vector2i(14, 11)
+	while Understrike.rock_at(w, origin, 2) != "fault":
+		origin.x += 1
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, origin, true)
+	var bunker: Dictionary = w.entities[id]
+	var first: Dictionary = bunker.understrike_floors[0]
+	var expand := {"issuer": 0, "type": "understrike_expand_floor", "building_id": id}
+	check(w.preview_command(expand).contains("Survey"), "a fault needs a stabilization survey")
+	do_cmd(w, 0, {"type": "understrike_survey_sector", "building_id": id, "floor_id": first.id})
+	var ore := int(w.factions[0].stock.ore)
+	do_cmd(w, 0, expand)
+	check_eq(int(w.factions[0].stock.ore), ore - int(Understrike.excavation_cost(2, "fault").ore),
+		"reinforcement charges the surveyed cost once")
+	var job: Dictionary = w.sys_state.get(Understrike.JOBS, {}).get(id, {})
+	if not check(not job.is_empty(), "survey permits construction into the fault"):
+		return
+	var ticks := int(job.remaining_ticks)
+	check(ticks > 120, "fault stabilization takes longer than hard rock")
+	w.run_ticks(ticks)
+	check_eq(bunker.understrike_floors.size(), 2, "fault no longer seals the entire shaft")
+	for depth in range(3, Understrike.MAX_FLOORS + 1):
+		bunker.understrike_floors.append(Understrike._new_floor(w, bunker, depth, "soft rock"))
+	check(w.preview_command(expand).contains("floor limit"), "the same shaft still respects the fifteen-floor limit")
+
+
 func test_service_template_and_utility_rooms() -> void:
 	var w := make_world()
 	w.credit(0, {"credits": 2000, "ore": 500}, "test")

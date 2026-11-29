@@ -1438,8 +1438,9 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 			var deepest: Dictionary = floors.back() if not floors.is_empty() else {}
 			var rock := String(deepest.get("next_stratum", ""))
 			tip = "Survey the deepest floor for a geology and cost report."
-			if not rock.is_empty() and rock != "fault":
-				tip = "%s • %s" % [rock.capitalize(), HT.cost_text_long(SimWorld.Understrike11.excavation_cost(depth, rock))]
+			if not rock.is_empty():
+				var geology := "Stabilize fault" if rock == "fault" else rock.capitalize()
+				tip = "%s • %s" % [geology, HT.cost_text_long(SimWorld.Understrike11.excavation_cost(depth, rock))]
 		elif kind.begins_with("understrike_"):
 			var floors: Array = ents[0].get("understrike_floors", [])
 			if floors.is_empty():

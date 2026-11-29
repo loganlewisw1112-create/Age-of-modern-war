@@ -195,8 +195,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return excavation_status(w, id)
 	var depth := floors.size() + 1
 	var rock := rock_at(w, entrance.cell, depth)
-	if rock == "fault":
-		return "A fault crosses this shaft at the next floor. Use another bunker site."
+	if rock == "fault" and floors.back().get("next_stratum") != "fault":
+		return "Survey the deepest floor to plan fault stabilization."
 	if not _shaft_operational(entrance):
 		return "Restore the damaged shaft before excavating."
 	if not bunker_has_power(w, entrance):
@@ -205,7 +205,10 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 
 
 static func excavation_cost(depth: int, rock: String) -> Dictionary:
-	var hardness := 2 if rock == "hard rock" else 1
+	var hardness := 1
+	match rock:
+		"hard rock": hardness = 2
+		"fault": hardness = 3
 	return {"credits": 75 * depth * hardness, "ore": 20 * depth * hardness}
 
 
@@ -385,11 +388,15 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if not w.sys_state.has(JOBS):
 		w.sys_state[JOBS] = {}
 	var jobs: Dictionary = w.sys_state[JOBS]
+	var ticks_per_level := 40
+	match rock:
+		"hard rock": ticks_per_level = 60
+		"fault": ticks_per_level = 90
 	jobs[id] = {
 		"depth": depth,
 		"owner": int(cmd.issuer),
 		"rock": rock,
-		"remaining_ticks": 60 * depth if rock == "hard rock" else 40 * depth,
+		"remaining_ticks": ticks_per_level * depth,
 	}
 
 
@@ -414,7 +421,7 @@ static func tick(w: SimWorld) -> void:
 			continue
 		var deepest: Dictionary = entrance.understrike_floors.back()
 		var rate := _work_rate(w, entrance)
-		if job.get("rock") == "hard rock" and not deepest.has("raid"):
+		if job.get("rock") in ["hard rock", "fault"] and not deepest.has("raid"):
 			rate += _borer_support(deepest, "hard_rock_work")
 		job.remaining_ticks = maxi(0, remaining - rate)
 		if int(job.remaining_ticks) > 0:
