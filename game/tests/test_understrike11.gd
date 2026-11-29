@@ -225,6 +225,9 @@ func test_bunker_barracks_and_security() -> void:
 	var loaded := SimWorld.from_dict(w.to_dict().duplicate(true))
 	var level: int = bunker.understrike_floors[1].id
 	do_cmd(loaded, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": level})
+	check_eq(Understrike.infantry_on_floor(loaded.entities[id], level).size(), 0, "infantry do not teleport")
+	loaded = SimWorld.from_dict(loaded.to_dict().duplicate(true))
+	loaded.run_ticks(Understrike.INFANTRY_STAIR_TICKS)
 	check_eq(Understrike.infantry_on_floor(loaded.entities[id], level).size(), 1, "infantry transfers to the chosen floor")
 	loaded = SimWorld.from_dict(loaded.to_dict().duplicate(true))
 	do_cmd(loaded, 0, {"type": "understrike_deploy_infantry", "building_id": id, "floor_id": level})
@@ -258,6 +261,27 @@ func test_sector_occupation_recovery_after_reload() -> void:
 	do_cmd(loaded, 0, {"type": "understrike_secure_sector", "building_id": id, "floor_id": first.id})
 	loaded.run_ticks(20)
 	check(Understrike.room_online(saved, "storage"), "recapture restores the module")
+
+
+func test_infantry_waits_for_blocked_stairwell_to_clear() -> void:
+	var w := make_world()
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, Vector2i(14, 11), true)
+	var bunker: Dictionary = w.entities[id]
+	bunker.understrike_floors.append(Understrike._new_floor(w, bunker, 2, "soft rock"))
+	bunker.understrike_floors.append(Understrike._new_floor(w, bunker, 3, "soft rock"))
+	var intermediate: Dictionary = bunker.understrike_floors[1]
+	var target: int = bunker.understrike_floors[2].id
+	var unit_id := w.spawn_unit("rifleman", 0, bunker.pos)
+	Understrike.quarter_squad(w, bunker, [unit_id])
+	do_cmd(w, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": target})
+	intermediate.occupied_by = 1
+	w.run_ticks(Understrike.INFANTRY_STAIR_TICKS + 1)
+	check(Understrike.infantry_on_floor(bunker, target).is_empty(), "march cannot bypass hostile intermediate floor")
+	intermediate.erase("occupied_by")
+	w.step()
+	check_eq(Understrike.infantry_on_floor(bunker, int(intermediate.id)).size(), 1, "march resumes via intermediate floor")
+	w.run_ticks(Understrike.INFANTRY_STAIR_TICKS)
+	check_eq(Understrike.infantry_on_floor(bunker, target).size(), 1, "march reaches requested floor")
 
 
 func test_machine_raid_requires_visible_bunker_and_nearby_force() -> void:

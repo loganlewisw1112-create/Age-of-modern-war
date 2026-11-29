@@ -1478,8 +1478,13 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							btn.text = "Deploy Infantry (%d)" % ready
 							tip = "Send this floor's infantry to the surface."
 						elif order.type == "understrike_move_infantry":
-							btn.visible = reason.is_empty()
-							tip = "Move the bunker reserve to this floor."
+							var reserve := SimWorld.Understrike11.bunked_infantry(ents[0])
+							var incoming := reserve.filter(func(unit): return int(unit.get("understrike_march", {}).get("floor_id", -1)) == int(floor.id)).size()
+							btn.visible = reserve.any(func(unit): return SimWorld.Understrike11.infantry_floor(ents[0], unit) != int(floor.id))
+							btn.text = "Move Infantry Here" if incoming == 0 else "Infantry Moving (%d)" % incoming
+							if incoming > 0 and reason.is_empty():
+								reason = "Infantry are moving one floor at a time."
+							tip = "Move the bunker reserve here through the stairwell. Hostile floors block passage."
 						elif order.type == "understrike_secure_sector":
 							btn.visible = floor.has("raid") or floor.has("occupied_by")
 							tip = "Order stationed infantry to retake this sector."

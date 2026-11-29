@@ -10,6 +10,7 @@ const HATCH_TICKS := 23
 const TRANSFER_TICKS := 23
 const TRAVEL_TICKS := 48
 const ROOM_BUILD_TICKS := 100
+const INFANTRY_STAIR_TICKS := 16
 const SERVICE_TEMPLATE := {"credits": 330, "ore": 65}
 const ROOMS := {
 	"workshop": {"name": "Vehicle Workshop", "cost": {"credits": 180, "ore": 35}, "function": "Repairs parked vehicles"},
@@ -113,6 +114,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "Select an excavated floor."
 		if not bunked_infantry(entrance).any(func(unit): return infantry_floor(entrance, unit) != target):
 			return "No infantry are stationed on another floor."
+		if not bunked_infantry(entrance).any(func(unit): return _infantry_next_floor(entrance, unit, target) != -1):
+			return "Secure the intervening floors before moving the reserve."
 		return ""
 	if cmd.type == "understrike_deploy_infantry":
 		if infantry_on_floor(entrance, int(cmd.get("floor_id", -1))).is_empty():
@@ -281,9 +284,11 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if cmd.type == "understrike_move_infantry":
 		var target := int(cmd.floor_id)
 		for unit in bunked_infantry(entrance):
-			unit.understrike_floor_id = target
-		w.emit("UnderstrikeInfantryMoved", {"building_id": id, "floor_id": target,
-			"count": bunked_infantry(entrance).size()})
+			if infantry_floor(entrance, unit) != target:
+				unit.understrike_march = {"floor_id": target, "step_at": w.tick + INFANTRY_STAIR_TICKS}
+			else:
+				unit.erase("understrike_march")
+		_track(w, entrance)
 		return
 	if cmd.type == "understrike_deploy_infantry":
 		var reserve := bunked_infantry(entrance)
@@ -543,7 +548,38 @@ static func infantry_floor(entrance: Dictionary, unit: Dictionary) -> int:
 	for floor in entrance.get("understrike_floors", []):
 		if floor.get("room", {}).get("type") == "barracks":
 			return int(floor.id)
-	return -1
+	var floors: Array = entrance.get("understrike_floors", [])
+	return -1 if floors.is_empty() else int(floors[0].id)
+
+
+static func _infantry_next_floor(entrance: Dictionary, unit: Dictionary, target: int) -> int:
+	var current := _floor(entrance, infantry_floor(entrance, unit))
+	var destination := _floor(entrance, target)
+	if current.is_empty() or destination.is_empty() or int(current.id) == target:
+		return -1
+	var depth := -int(current.origin.y)
+	var target_depth := -int(destination.origin.y)
+	var next: Dictionary = entrance.understrike_floors[depth - 1 + signi(target_depth - depth)]
+	if int(next.id) != target and (next.has("occupied_by") or next.has("raid")):
+		return -1
+	return int(next.id)
+
+
+static func _tick_infantry_marches(w: SimWorld, entrance: Dictionary) -> void:
+	for unit in bunked_infantry(entrance):
+		var march: Dictionary = unit.get("understrike_march", {})
+		if march.is_empty() or w.tick < int(march.step_at):
+			continue
+		var next := _infantry_next_floor(entrance, unit, int(march.floor_id))
+		if next == -1:
+			continue
+		unit.understrike_floor_id = next
+		if next == int(march.floor_id):
+			unit.erase("understrike_march")
+			w.emit("UnderstrikeInfantryMoved", {"building_id": entrance.id, "floor_id": next,
+				"unit_id": unit.id, "count": 1})
+		else:
+			march.step_at = w.tick + INFANTRY_STAIR_TICKS
 
 
 static func infantry_on_floor(entrance: Dictionary, floor_id: int) -> Array:
@@ -705,6 +741,7 @@ static func _tick_operations(w: SimWorld) -> void:
 			continue
 		var powered := bunker_has_power(w, entrance)
 		var work_rate := _work_rate(w, entrance)
+		_tick_infantry_marches(w, entrance)
 		var keep := not bunked_infantry(entrance).is_empty()
 		for floor in entrance.understrike_floors:
 			if floor.has("boring"):
@@ -842,6 +879,7 @@ static func _return_vehicles(w: SimWorld, units: Array, points: Array) -> void:
 	for i in units.size():
 		units[i].pos = points[i]
 		units[i].erase("understrike_floor_id")
+		units[i].erase("understrike_march")
 	Transport._reinsert(w, units)
 	w.cache.erase("transport")
 	for unit in units:

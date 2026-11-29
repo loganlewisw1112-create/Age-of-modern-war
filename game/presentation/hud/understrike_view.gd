@@ -15,6 +15,7 @@ var active := 0
 var mode := 0
 var lift: Dictionary = {}
 var infantry: Array = []
+var quarters_floor_id := -1
 var powered := false
 var selected_vehicle := -1
 var _floor_hits: Dictionary = {}
@@ -48,6 +49,7 @@ func display(entrance: Dictionary, depth: int, view_mode: int, has_power: bool, 
 	active = floors.size() - 1 if depth < 0 else mini(depth, floors.size() - 1)
 	lift = entrance.get("understrike_lift", {})
 	infantry = SimWorld.Understrike11.bunked_infantry(entrance)
+	quarters_floor_id = SimWorld.Understrike11.infantry_floor(entrance, {})
 	_update_cabin_depth()
 	powered = has_power
 	selected_vehicle = vehicle_id
@@ -395,9 +397,8 @@ func _draw_vehicle(unit: Dictionary, point: Vector2, limit: float) -> void:
 
 
 func _stationed(floor: Dictionary) -> Array:
-	var is_barracks: bool = floor.get("room", {}).get("type") == "barracks"
 	return infantry.filter(func(unit):
-		return int(unit.get("understrike_floor_id", floor.id if is_barracks else -1)) == int(floor.id))
+		return int(unit.get("understrike_floor_id", quarters_floor_id)) == int(floor.id))
 
 
 func _label(point: Vector2, text: String, color: Color, font_size: int) -> void:
