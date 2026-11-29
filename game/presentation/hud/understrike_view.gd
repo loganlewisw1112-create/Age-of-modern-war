@@ -211,6 +211,8 @@ func _room_status(floor: Dictionary) -> String:
 		return "Occupied"
 	if floor.has("raid"):
 		return "Contested"
+	if int(floor.get("repair_ticks", 0)) > 0:
+		return "Restoring structure"
 	var room: Dictionary = floor.get("room", {})
 	if room.is_empty():
 		return "Unfitted"

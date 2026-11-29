@@ -84,6 +84,7 @@ func _verify_workshop_and_lift(w: SimWorld, bunker: Dictionary) -> void:
 	if not check_eq(bunker.get("understrike_lift", {}).get("phase"), "travelling", "both IFVs boarded"):
 		return
 	var cabin: Dictionary = bunker.understrike_lift
+	check(Understrike.borer_workshop(bunker).is_empty(), "a descending lift reserves the workshop bays")
 	var remaining := int(cabin.ticks)
 	var supply := int(w.factions[0].power_prod)
 	w.factions[0].power_prod = 0
@@ -262,7 +263,14 @@ func test_sector_occupation_recovery_after_reload() -> void:
 	loaded = SimWorld.from_dict(loaded.to_dict().duplicate(true))
 	saved = loaded.entities[id]
 	loaded.run_ticks(20)
-	check(Understrike.room_online(saved, "storage"), "saved automatic defense restores the module without a manual assault")
+	var recovered: Dictionary = saved.understrike_floors[0]
+	check(not recovered.has("occupied_by"), "saved automatic defense retakes the sector")
+	check(not Understrike.room_online(saved, "storage"), "the damaged module stays offline while crews restore it")
+	var recovering := SimWorld.from_dict(loaded.to_dict().duplicate(true))
+	loaded.run_ticks(Understrike.SECTOR_REPAIR_TICKS)
+	recovering.run_ticks(Understrike.SECTOR_REPAIR_TICKS)
+	check_eq(loaded.state_hash(), recovering.state_hash(), "structural repair persists across reload")
+	check(Understrike.room_online(saved, "storage"), "structural repair brings the module back online")
 	check(bool(saved.understrike_floors[0].get("auto_defense", false)), "defense policy stays active after recapture")
 	check(not saved.understrike_floors[1].has("auto_defense"), "defense policy is floor-local")
 
@@ -305,6 +313,62 @@ func test_machine_raid_requires_visible_bunker_and_nearby_force() -> void:
 		w.spawn_unit(machine_def, 1, Vector2(entrance.pos) + Vector2(2.0, float(i) - 1.0))
 	w.run_ticks(40)
 	check_eq(floor.get("raid", {}).get("owner"), 1, "normal ticks detect the visible bunker and initiate a raid")
+	var alternate := Understrike._new_floor(w, entrance, 2, "soft rock")
+	var exit := Vector2i(-1, -1)
+	for cell in SimWorld.Construction.ring_cells(entrance.cell, int(entrance.size), 6):
+		if w.in_bounds(cell) and Understrike.Movement.is_passable(w, cell, "foot") \
+				and not SimWorld.Construction.building_at_cell(w, cell):
+			exit = cell
+			break
+	if not check(w.in_bounds(exit), "the fixture has an alternate surface approach"):
+		return
+	alternate.surface_exit = exit
+	entrance.understrike_floors.append(alternate)
+	for i in 3:
+		w.spawn_unit(machine_def, 1, Vector2(exit) + Vector2(0.25 * i, 0.5))
+	w.run_ticks(20)
+	check_eq(alternate.get("raid", {}).get("approach"), exit, "a force at an alternate exit raids only its linked sector")
+
+
+func test_separate_squads_can_defend_separate_floors() -> void:
+	var w := make_world()
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, Vector2i(14, 11), true)
+	var bunker: Dictionary = w.entities[id]
+	var second := Understrike._new_floor(w, bunker, 2, "soft rock")
+	var third := Understrike._new_floor(w, bunker, 3, "soft rock")
+	bunker.understrike_floors.append_array([second, third])
+	var ids := []
+	for squad in 2:
+		for member in 4:
+			var unit_id := w.spawn_unit("rifleman", 0, bunker.pos)
+			w.entities[unit_id].squad = squad + 1
+			ids.append(unit_id)
+	Understrike.quarter_squad(w, bunker, ids)
+	do_cmd(w, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": second.id})
+	w.run_ticks(Understrike.INFANTRY_STAIR_TICKS)
+	do_cmd(w, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": third.id})
+	w.run_ticks(2 * Understrike.INFANTRY_STAIR_TICKS)
+	check_eq(Understrike.infantry_on_floor(bunker, int(second.id)).size(), 4, "the first squad keeps its post")
+	check_eq(Understrike.infantry_on_floor(bunker, int(third.id)).size(), 4, "the second squad reaches the second post")
+
+
+func test_breach_team_and_officer_train_and_counterattack() -> void:
+	var w := make_world()
+	w.credit(0, {"credits": 2000, "salvage": 500}, "test")
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, Vector2i(14, 11), true)
+	var bunker: Dictionary = w.entities[id]
+	var floor: Dictionary = bunker.understrike_floors[0]
+	floor.room = {"type": "barracks", "remaining_ticks": 0}
+	for item in ["a_tunnel_breach", "officer", "rifle_squad"]:
+		do_cmd(w, 0, {"type": "queue_unit", "item": item, "building_id": id})
+	var reason := w.preview_command({"issuer": 0, "type": "queue_unit", "item": "a_tunnel_breach", "building_id": id})
+	check(reason.contains("quarters are full"), "the queue reserves the exact number of berths")
+	w.run_ticks(605)
+	var reserve := Understrike.infantry_on_floor(bunker, int(floor.id))
+	check_eq(reserve.size(), 3, "breach specialists and their officer train inside the Barracks")
+	floor.raid = {"owner": 1, "strength": 5, "pressure": 0}
+	w.run_ticks(20)
+	check(not floor.has("raid"), "the officer automatically leads the nearby breach team to repel a stronger raid")
 
 
 func test_contested_sector_survey_and_defender_damage() -> void:

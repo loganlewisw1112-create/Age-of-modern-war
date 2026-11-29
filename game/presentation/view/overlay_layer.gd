@@ -46,10 +46,21 @@ func _draw_body() -> void:
 		_draw_rings()
 	else:
 		_draw_g6_over()
+		_draw_understrike_assaults()
 		_draw_bars()
 		_draw_rally()
 		_draw_ghost()
 		_draw_marquee()
+
+
+func _draw_understrike_assaults() -> void:
+	for assault in mv.snap.get("understrike_assaults", []):
+		if int(assault.owner) != int(mv.player_fid) and not mv.cell_visible(assault.cell):
+			continue
+		var center := Vector2(assault.cell) + Vector2(0.5, 0.5)
+		var pulse := 0.65 + 0.35 * sin(float(mv.snap.get("tick", 0)) * 0.2)
+		var color := Color("#efb859") if assault.digging else Color("#fa7758")
+		draw_arc(_w2s(center), 19.0, 0.0, TAU, 32, Color(color, pulse), 2.0, true)
 
 
 func _draw_understrike_lifts() -> void:

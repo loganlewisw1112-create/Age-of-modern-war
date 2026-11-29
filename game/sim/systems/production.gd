@@ -33,8 +33,6 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 					return "Build a Vehicle Workshop first."
 				if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
 					return "Build a Barracks module in this bunker first."
-				if not borer and SimWorld.Understrike11.bunked_infantry(b).size() + b.queue.size() * 4 >= 8:
-					return "Barracks quarters are full. Deploy a squad first."
 			var item := String(cmd.get("item", ""))
 			var p := Content.production(item)
 			if p.is_empty():
@@ -48,6 +46,13 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			var bd := Content.building(b.def)
 			if not bd.get("produces", []).has(item):
 				return "%s cannot produce %s." % [String(bd.get("name", b.def)), String(p.get("name", item))]
+			if b.def == SimWorld.Understrike11.ENTRANCE and not item.begins_with("a_mb_"):
+				var berths := SimWorld.Understrike11.bunked_infantry(b).size()
+				for order in b.queue:
+					if not String(order.item).begins_with("a_mb_"):
+						berths += Content.production(order.item).spawns.size()
+				if berths + p.spawns.size() > SimWorld.Understrike11.BARRACKS_BERTHS:
+					return "Barracks quarters are full. Deploy a squad first."
 			var gate := PData.production_reason(w, fid, item)  # G3b: "Requires Stage 8" / "Requires research: X"
 			if gate != "":
 				return "%s: %s." % [String(p.get("name", item)), gate]
@@ -132,9 +137,12 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 	var f: Dictionary = w.factions[fid]
 	var head: Dictionary = b.queue[0]
 	var p := Content.production(head.item)
-	if b.def == SimWorld.Understrike11.ENTRANCE and String(head.item).begins_with("a_mb_"):
-		if SimWorld.Understrike11.borer_workshop(b).is_empty():
+	if b.def == SimWorld.Understrike11.ENTRANCE:
+		var borer := String(head.item).begins_with("a_mb_")
+		if borer and SimWorld.Understrike11.borer_workshop(b).is_empty():
 			return "NO_WORKSHOP_BAY"
+		if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
+			return "BARRACKS_OFFLINE"
 	if SimWorld.CoalitionDark10.blackout_power_cut(w, int(b.id)):
 		return "BLACKOUT"
 	if b.def == SimWorld.Understrike11.ENTRANCE and not SimWorld.Understrike11.bunker_has_power(w, b):

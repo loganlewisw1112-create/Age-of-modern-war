@@ -1,4 +1,12 @@
 {
+  "a_tunnel_breach": {
+    "name": "Breach Team (2)",
+    "spawns": ["at_gunner", "at_gunner"],
+    "cost": {"credits": 250, "salvage": 120},
+    "train_time": 18,
+    "faction": "human_a",
+    "stage_min": 8
+  },
   "a_mb_wraith": {
     "name": "MB-01 Wraith",
     "spawns": [

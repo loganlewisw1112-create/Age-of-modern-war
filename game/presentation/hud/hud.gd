@@ -923,6 +923,8 @@ func _status_text(st: String) -> String:
 	match st:
 		"LOW_POWER": return "low power (build a %s)" % G3.role_name(G3.faction_def(_world(), _pf()), "power", "power plant")
 		"SUPPLY_CAP": return "supply cap reached (build a %s)" % G3.role_name(G3.faction_def(_world(), _pf()), "depot", "depot")
+		"BARRACKS_OFFLINE": return "secure and restore the Barracks sector"
+		"NO_WORKSHOP_BAY": return "restore the Workshop or free a vehicle bay"
 	return st.replace("_", " ").to_lower()
 
 
@@ -1051,6 +1053,8 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_emerge_vehicle", "Deploy Through Exit", {})
 			for recipe in ["a_mb_wraith", "a_mb_delver", "a_mb_atlas"]:
 				_add_understrike_action(bid, "queue_unit", Content.production(recipe).name, {"item": recipe})
+			_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"})
+			_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"})
 			produces = []
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
@@ -1473,6 +1477,11 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						if rec.cmd.type == "queue_unit" and String(order.get("item", "")).begins_with("a_mb_"):
 							btn.visible = floor.get("room", {}).get("type") == "workshop" and reason.is_empty()
 							tip = HT.cost_text_long(Content.production(order.item).cost)
+						elif rec.cmd.type == "queue_unit":
+							btn.visible = floor.get("room", {}).get("type") == "barracks"
+							tip = HT.cost_text_long(Content.production(order.item).cost)
+							tip += "\nOfficers lead automatic counterattacks on their floor." if order.item == "officer" \
+								else "\nBreach teams are stronger in underground counterattacks."
 						if order.type == "understrike_deploy_infantry":
 							var ready := SimWorld.Understrike11.infantry_on_floor(ents[0], int(floor.id)).size()
 							btn.visible = ready > 0
@@ -1482,10 +1491,10 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							var reserve := SimWorld.Understrike11.bunked_infantry(ents[0])
 							var incoming := reserve.filter(func(unit): return int(unit.get("understrike_march", {}).get("floor_id", -1)) == int(floor.id)).size()
 							btn.visible = reserve.any(func(unit): return SimWorld.Understrike11.infantry_floor(ents[0], unit) != int(floor.id))
-							btn.text = "Move Infantry Here" if incoming == 0 else "Infantry Moving (%d)" % incoming
+							btn.text = "Send a Squad Here" if incoming == 0 else "Infantry Moving (%d)" % incoming
 							if incoming > 0 and reason.is_empty():
 								reason = "Infantry are moving one floor at a time."
-							tip = "Move the bunker reserve here through the stairwell. Hostile floors block passage."
+							tip = "Send one squad here through the stairwell. Hostile floors block passage."
 						elif order.type == "understrike_secure_sector":
 							btn.visible = floor.has("raid") or floor.has("occupied_by")
 							tip = "Order stationed infantry to retake this sector."

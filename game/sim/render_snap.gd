@@ -387,15 +387,22 @@ static func build(w) -> void:
 			snap["understrike_shafts"] = shafts
 	if w.sys_state.has(SimWorld.Understrike11.SECTORS):
 		var exits := []
+		var assaults := []
 		for id in w.sys_state[SimWorld.Understrike11.SECTORS]:
 			var bunker: Dictionary = w.entities.get(id, {})
 			for level in bunker.get("understrike_floors", []):
+				var raid: Dictionary = level.get("raid", {})
+				var approach = raid.get("approach", level.get("assault_approach"))
+				if approach is Vector2i:
+					assaults.append({"cell": approach, "owner": bunker.owner,
+						"digging": w.tick < int(raid.get("opens_at", 0))})
 				if level.has("surface_exit"):
 					exits.append({"cell": level.surface_exit, "owner": bunker.owner,
 						"clearing": w.tick < int(level.get("exit_ready_at", 0))})
 				elif level.has("boring"):
 					exits.append({"cell": level.boring.cell, "owner": bunker.owner, "boring": true})
 		snap["understrike_exits"] = exits
+		snap["understrike_assaults"] = assaults
 	if w.sys_state.has("coalition_buildings10") or w.factions.values().any(func(side): return side.get("faction_def", "") == "shadow_coalition"):
 		snap["g10_building_art"] = SimWorld.CoalitionBuildings10.display_snapshot(w, statics)
 	if w.sys_state.has("coalition10"):
