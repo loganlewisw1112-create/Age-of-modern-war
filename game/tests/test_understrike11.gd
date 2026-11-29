@@ -83,6 +83,15 @@ func _verify_workshop_and_lift(w: SimWorld, bunker: Dictionary) -> void:
 	w.run_ticks(51)
 	if not check_eq(bunker.get("understrike_lift", {}).get("phase"), "travelling", "both IFVs boarded"):
 		return
+	var cabin: Dictionary = bunker.understrike_lift
+	var remaining := int(cabin.ticks)
+	var supply := int(w.factions[0].power_prod)
+	w.factions[0].power_prod = 0
+	Understrike.tick(w)
+	check_eq(int(cabin.ticks), remaining, "an outage stops the lift mid-trip")
+	check_eq(cabin.units.size(), 2, "an outage preserves both vehicles in the cabin")
+	check(not w.entities.has(first) and not w.entities.has(second), "cargo stays off the surface during an outage")
+	w.factions[0].power_prod = supply
 	SimWorld.RenderSnap.build(w)
 	check_eq(w.render_snap.get("understrike_shafts", []).size(), 1, "active lift has a surface render record")
 	var path := "user://understrike11-lift.sav"
@@ -231,10 +240,14 @@ func test_sector_occupation_recovery_after_reload() -> void:
 	first.raid = {"owner": 1, "strength": 4, "pressure": 14}
 	first.room = {"type": "storage", "remaining_ticks": 0}
 	bunker.understrike_floors.append(Understrike._new_floor(w, bunker, 2, "soft rock"))
+	var stored := int(w.factions[0].stock.salvage)
+	var raider_stock := int(w.factions[1].stock.salvage)
 	w.run_ticks(20)
 	check_eq(first.get("occupied_by"), 1, "the raiders take the undefended sector")
 	check(not Understrike.room_online(bunker, "storage"), "the occupied room stops serving the bunker")
 	check(not bunker.understrike_floors[1].has("occupied_by"), "occupation does not spread to the next floor")
+	check_eq(w.factions[0].stock.salvage, stored - 40, "raid removes stock from captured storage")
+	check_eq(w.factions[1].stock.salvage, raider_stock + 40, "raiders receive only the stock that was removed")
 	var loaded := SimWorld.from_dict(w.to_dict().duplicate(true))
 	var saved: Dictionary = loaded.entities[id]
 	var ids := []
@@ -264,6 +277,28 @@ func test_machine_raid_requires_visible_bunker_and_nearby_force() -> void:
 		w.spawn_unit(machine_def, 1, Vector2(entrance.pos) + Vector2(2.0, float(i) - 1.0))
 	w.run_ticks(40)
 	check_eq(floor.get("raid", {}).get("owner"), 1, "normal ticks detect the visible bunker and initiate a raid")
+
+
+func test_contested_sector_survey_and_defender_damage() -> void:
+	var w := make_world()
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var id := w.spawn_building(Understrike.ENTRANCE, 0, hq.cell + Vector2i(4, 0), true)
+	var bunker: Dictionary = w.entities[id]
+	var floor: Dictionary = bunker.understrike_floors[0]
+	floor.raid = {"owner": 1, "strength": 4, "pressure": 0}
+	var defender := w.spawn_unit("rifleman", 0, bunker.pos)
+	Understrike.quarter_squad(w, bunker, [defender])
+	do_cmd(w, 0, {"type": "understrike_move_infantry", "building_id": id, "floor_id": floor.id})
+	var unit: Dictionary = Understrike.infantry_on_floor(bunker, int(floor.id))[0]
+	var initial_hp := float(unit.hp)
+	var survey := {"type": "understrike_survey_sector", "building_id": id, "floor_id": floor.id, "issuer": 0}
+	do_cmd(w, 0, survey)
+	check(int(floor.get("survey_until", 0)) > w.tick, "survey records a timed contact report")
+	var loaded := SimWorld.from_dict(w.to_dict().duplicate(true))
+	w.run_ticks(20)
+	loaded.run_ticks(20)
+	check_eq(w.state_hash(), loaded.state_hash(), "sector combat and intel resume deterministically")
+	check(float(unit.hp) < initial_hp, "underground defenders take damage during the raid")
 
 
 func test_wraith_builds_inside_workshop() -> void:

@@ -194,6 +194,7 @@ const COMMANDS := {
 	"understrike_deploy_infantry": Understrike11,
 	"understrike_move_infantry": Understrike11,
 	"understrike_secure_sector": Understrike11,
+	"understrike_survey_sector": Understrike11,
 	"understrike_bore_exit": Understrike11,
 	"understrike_emerge_vehicle": Understrike11,
 	"understrike_assign_guards": Understrike11,

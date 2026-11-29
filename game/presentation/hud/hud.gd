@@ -689,6 +689,12 @@ func _refresh() -> void:
 	var spd: float = float(mv.get("speed"))
 	_btn_pause.set_pressed_no_signal(paused)
 	_paused_banner.visible = paused and not suppress_banner
+	if _paused_banner.visible:
+		var queued := 0
+		for command in w.pending:
+			if int(command.get("issuer", -1)) == _pf():
+				queued += 1
+		_paused_banner.text = "PAUSED" if queued == 0 else "PAUSED\n%d queued" % queued
 	for i in _btn_speed.size():
 		(_btn_speed[i] as Button).set_pressed_no_signal(is_equal_approx(spd, float(i + 1)))
 	objectives.update(w, _pf())
@@ -1039,6 +1045,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_deploy_infantry", "Deploy Infantry", {})
 			_add_understrike_action(bid, "understrike_move_infantry", "Move Infantry Here", {})
 			_add_understrike_action(bid, "understrike_secure_sector", "Secure Sector", {})
+			_add_understrike_action(bid, "understrike_survey_sector", "Survey Sector", {})
 			_add_understrike_action(bid, "understrike_bore_exit", "Bore Surface Exit", {})
 			_add_understrike_action(bid, "understrike_emerge_vehicle", "Deploy Through Exit", {})
 			for recipe in ["a_mb_wraith", "a_mb_delver", "a_mb_atlas"]:
@@ -1473,6 +1480,15 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						elif order.type == "understrike_secure_sector":
 							btn.visible = floor.has("raid") or floor.has("occupied_by")
 							tip = "Order stationed infantry to retake this sector."
+						elif order.type == "understrike_survey_sector":
+							btn.visible = floor.has("raid") or floor.has("occupied_by")
+							if int(floor.get("survey_until", 0)) > w.tick:
+								var strength := int(floor.get("raid", {}).get("strength", floor.get("occupation_strength", 2)))
+								btn.text = "Hostile Strength %d" % strength
+								tip = "Current contact report. The Security module reduces effective resistance."
+							else:
+								btn.text = "Survey Sector"
+								tip = "Scan this sector to estimate hostile strength."
 						elif order.type == "understrike_bore_exit":
 							btn.text = "Surface Exit Ready" if floor.has("surface_exit") else ("Boring Surface Exit" if floor.has("boring") else "Bore Surface Exit")
 							tip = "Open an alternate deployment route. Cost 300 credits and 100 ore."

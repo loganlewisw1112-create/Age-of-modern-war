@@ -83,6 +83,15 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if _breakthrough_site(w, entrance) == Vector2i(-1, -1):
 			return "No suitable explored ground for an exit."
 		return w.can_afford(fid, {"credits": 300, "ore": 100})
+	if cmd.type == "understrike_survey_sector":
+		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
+		if floor.is_empty() or (not floor.has("raid") and not floor.has("occupied_by")):
+			return "Select a contested or occupied sector."
+		if not bunker_has_power(w, entrance):
+			return "Restore power to the sector sensors."
+		if int(floor.get("survey_until", 0)) > w.tick:
+			return "A current contact report is available."
+		return ""
 	if cmd.type == "understrike_secure_sector":
 		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
 		if floor.is_empty() or (not floor.has("raid") and not floor.has("occupied_by")):
@@ -249,6 +258,10 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			floor.boring = {"cell": _breakthrough_site(w, entrance), "ticks": duration}
 			_track(w, entrance)
 		return
+	if cmd.type == "understrike_survey_sector":
+		var floor := _floor(entrance, int(cmd.floor_id))
+		floor.survey_until = w.tick + 200
+		return
 	if cmd.type == "understrike_secure_sector":
 		var floor := _floor(entrance, int(cmd.floor_id))
 		floor.secure_order = true
@@ -407,16 +420,19 @@ static func _detect_raid(w: SimWorld, entrance: Dictionary, floor: Dictionary) -
 static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
 	if not floor.has("raid") and not floor.has("occupied_by"):
 		return
-	var defenders := infantry_on_floor(entrance, int(floor.id)).size()
+	var stationed := infantry_on_floor(entrance, int(floor.id))
+	var defenders := stationed.size()
 	if floor == entrance.understrike_floors[0]:
 		defenders += SimWorld.Garrison.occupants(w, int(entrance.id)).size()
 	var raid: Dictionary = floor.get("raid", {})
-	var resistance := int(raid.get("strength", 2))
+	var resistance := int(raid.get("strength", floor.get("occupation_strength", 2)))
 	if room_online(entrance, "security"):
 		resistance = maxi(1, resistance - 1)
 	if bool(floor.get("secure_order", false)) and defenders >= resistance:
 		floor.erase("raid")
 		floor.erase("occupied_by")
+		floor.erase("occupation_strength")
+		floor.erase("survey_until")
 		floor.erase("secure_order")
 		floor.raid_after = w.tick + 600
 		w.emit("UnderstrikeSectorSecured", {"building_id": entrance.id, "floor_id": floor.id})
@@ -424,9 +440,29 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 		raid.pressure = maxi(0, int(raid.pressure) + resistance - defenders)
 		if int(raid.pressure) >= 16:
 			floor.occupied_by = raid.owner
+			floor.occupation_strength = raid.strength
 			floor.erase("raid")
+			if floor.get("room", {}).get("type") == "storage" and w.factions.has(int(floor.occupied_by)):
+				var owner := int(entrance.owner)
+				var salvage := mini(40, int(w.factions[owner].stock.get("salvage", 0)))
+				if salvage > 0 and w.spend(owner, {"salvage": salvage}, "understrike_raid_loot"):
+					w.credit(int(floor.occupied_by), {"salvage": salvage}, "understrike_raid_loot")
 			w.emit("UnderstrikeSectorOccupied", {"building_id": entrance.id, "floor_id": floor.id,
 				"attacker": floor.occupied_by})
+	if not stationed.is_empty() and (floor.has("raid") or bool(floor.get("secure_order", false))):
+		var attacker := int(raid.get("owner", floor.get("occupied_by", -1)))
+		var damage := maxf(1.0, float(resistance) * 3.0 / float(maxi(1, defenders)))
+		for unit in stationed:
+			unit.hp = maxf(0.0, float(unit.hp) - damage)
+			if float(unit.hp) <= 0.0:
+				bunked_infantry(entrance).erase(unit)
+				w.factions[int(unit.owner)].stats.lost += 1
+				if w.factions.has(attacker):
+					w.factions[attacker].stats.killed += 1
+				w.emit("UnderstrikeInfantryLost", {"building_id": entrance.id,
+					"floor_id": floor.id, "unit_id": unit.id, "owner": unit.owner})
+		if infantry_on_floor(entrance, int(floor.id)).is_empty():
+			floor.erase("secure_order")
 
 
 static func _track(w: SimWorld, entrance: Dictionary) -> void:
