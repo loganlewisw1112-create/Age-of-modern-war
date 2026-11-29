@@ -11,7 +11,8 @@
     "radius": 0.6,
     "faction": "human_a",
     "stage_min": 8,
-    "understrike_borer": true
+    "understrike_borer": true,
+    "understrike_support": {"survey_ticks": 200}
   },
   "a_mb_delver": {
     "name": "MB-04 Delver",
@@ -25,7 +26,8 @@
     "radius": 0.6,
     "faction": "human_a",
     "stage_min": 9,
-    "understrike_borer": true
+    "understrike_borer": true,
+    "understrike_support": {"hard_rock_work": 1}
   },
   "a_mb_atlas": {
     "name": "MB-12 Atlas",
@@ -39,7 +41,8 @@
     "radius": 0.6,
     "faction": "human_a",
     "stage_min": 10,
-    "understrike_borer": true
+    "understrike_borer": true,
+    "understrike_support": {"exit_clearance": 1}
   },
   "_meta": {
     "schema_version": 1,

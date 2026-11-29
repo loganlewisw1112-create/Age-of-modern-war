@@ -260,7 +260,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		return
 	if cmd.type == "understrike_survey_sector":
 		var floor := _floor(entrance, int(cmd.floor_id))
-		floor.survey_until = w.tick + 200
+		floor.survey_until = w.tick + 200 + _borer_support(floor, "survey_ticks")
 		return
 	if cmd.type == "understrike_secure_sector":
 		var floor := _floor(entrance, int(cmd.floor_id))
@@ -357,7 +357,11 @@ static func tick(w: SimWorld) -> void:
 		job.remaining_ticks = remaining
 		if not bunker_has_power(w, entrance):
 			continue
-		job.remaining_ticks = maxi(0, remaining - _work_rate(w, entrance))
+		var deepest: Dictionary = entrance.understrike_floors.back()
+		var rate := _work_rate(w, entrance)
+		if job.get("rock") == "hard rock" and not deepest.has("raid"):
+			rate += _borer_support(deepest, "hard_rock_work")
+		job.remaining_ticks = maxi(0, remaining - rate)
 		if int(job.remaining_ticks) > 0:
 			continue
 		var floor := _new_floor(w, entrance, int(job.depth), String(job.get("rock", "soft rock")))
@@ -372,6 +376,15 @@ static func tick(w: SimWorld) -> void:
 
 static func _work_rate(w: SimWorld, entrance: Dictionary) -> int:
 	return 2 if w.tick % 2 == 0 and room_online(entrance, "air") else 1
+
+
+static func _borer_support(floor: Dictionary, benefit: String) -> int:
+	if floor.has("occupied_by"):
+		return 0
+	var best := 0
+	for unit in floor.get("vehicles", []):
+		best = maxi(best, int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0)))
+	return best
 
 
 static func _floor(entrance: Dictionary, floor_id: int) -> Dictionary:
@@ -548,7 +561,14 @@ static func _infantry_exits(w: SimWorld, entrance: Dictionary, floor_id: int = -
 	var floor := _floor(entrance, floor_id)
 	var alternate: bool = floor.has("surface_exit") and not floor.has("occupied_by")
 	var origin: Vector2i = floor.surface_exit if alternate else entrance.cell
-	for cell in SimWorld.Construction.ring_cells(origin, 1 if alternate else int(entrance.size), 1):
+	var cells := SimWorld.Construction.ring_cells(origin, 1 if alternate else int(entrance.size), 1)
+	if alternate and int(floor.get("exit_clearance", 1)) > 1:
+		for cell in SimWorld.Construction.ring_cells(origin, 1, 2):
+			var approach := Vector2i(signi(cell.x - origin.x), signi(cell.y - origin.y)) + origin
+			if w.in_bounds(approach) and Movement.is_passable(w, approach, move_class) \
+					and not SimWorld.Construction.building_at_cell(w, approach):
+				cells.append(cell)
+	for cell in cells:
 		if not occupied.has(cell) and w.in_bounds(cell) and Movement.is_passable(w, cell, move_class) \
 				and not SimWorld.Construction.building_at_cell(w, cell):
 			points.append(Vector2(cell) + Vector2(0.5, 0.5))
@@ -670,6 +690,7 @@ static func _tick_operations(w: SimWorld) -> void:
 					job.ticks = maxi(0, int(job.ticks) - 1)
 					if int(job.ticks) == 0 and Terrain.buildable(w.terrain_at(job.cell)) and not SimWorld.Construction.building_at_cell(w, job.cell):
 						floor.surface_exit = job.cell
+						floor.exit_clearance = 1 + _borer_support(floor, "exit_clearance")
 						floor.erase("boring")
 						w.emit("UnderstrikeBreakthroughOpened", {"building_id": id, "floor_id": floor.id, "cell": floor.surface_exit})
 			var room: Dictionary = floor.get("room", {})

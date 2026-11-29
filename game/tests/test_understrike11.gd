@@ -319,6 +319,16 @@ func test_wraith_builds_inside_workshop() -> void:
 	if check_eq(units.size(), 1, "Wraith finishes in a workshop bay"):
 		check_eq(units[0].def, "a_mb_wraith", "correct borer was produced")
 		check(not w.entities.has(units[0].id), "the Wraith is parked underground")
+		check_eq(Understrike._borer_support(floor, "survey_ticks"), 200, "Wraith extends contact tracking")
+
+
+func test_borer_support_is_local_to_the_sector() -> void:
+	var floor := {"vehicles": [{"def": "a_mb_delver"}, {"def": "a_mb_atlas"}]}
+	check_eq(Understrike._borer_support(floor, "hard_rock_work"), 1, "Delver accelerates hard rock excavation")
+	check_eq(Understrike._borer_support(floor, "exit_clearance"), 1, "Atlas clears a wider exit")
+	check_eq(Understrike._borer_support(floor, "survey_ticks"), 0, "survey support requires a Wraith")
+	floor.occupied_by = 1
+	check_eq(Understrike._borer_support(floor, "hard_rock_work"), 0, "occupation disables local support")
 
 
 func test_breakthrough_resumes_and_deploys_infantry() -> void:
