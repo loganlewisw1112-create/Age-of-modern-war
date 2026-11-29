@@ -1549,6 +1549,13 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								const PHASE_NAMES := {"opening": "Opening hatch", "boarding": "Vehicles approaching",
 									"roll_in": "Vehicles boarding", "roll_out": "Vehicles exiting", "closing": "Closing hatch"}
 								btn.text = PHASE_NAMES.get(lift.phase, "Raising lift" if lift.up else "Lowering lift")
+								if not SimWorld.Understrike11.bunker_has_power(w, ents[0]):
+									btn.text = "Lift Paused"
+									reason = "Restore bunker power to resume the lift."
+								elif int(lift.ticks) <= 0:
+									btn.text = "Lift Holding"
+									reason = "Clear the surface exit to unload the lift." if lift.up \
+										else "Restore the destination floor to unload the lift."
 							elif order.up:
 								btn.text = "Return Vehicle" if int(order.vehicle_id) >= 0 else "Return All Vehicles"
 							else:
