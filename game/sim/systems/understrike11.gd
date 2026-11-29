@@ -155,7 +155,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "Select a completed utility module."
 		return ""
 	if cmd.type == "understrike_service_template":
-		if _vacant_floors(entrance).size() < 2:
+		if available_module_floors(entrance).size() < 2:
 			return "Excavate two unfitted floors for the workshop and backup power."
 		return w.can_afford(fid, SERVICE_TEMPLATE)
 	if cmd.type == "understrike_build_room":
@@ -252,7 +252,7 @@ static func bunker_has_power(w: SimWorld, entrance: Dictionary) -> bool:
 	return _has_power(w, int(entrance.owner)) or room_online(entrance, "power")
 
 
-static func _vacant_floors(entrance: Dictionary) -> Array:
+static func available_module_floors(entrance: Dictionary) -> Array:
 	return entrance.understrike_floors.filter(func(floor): return not floor.has("room") and sector_operational(floor))
 
 
@@ -358,7 +358,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		return
 	if cmd.type == "understrike_service_template":
 		if w.spend(int(cmd.issuer), SERVICE_TEMPLATE, "understrike_service_template"):
-			var vacant := _vacant_floors(entrance)
+			var vacant := available_module_floors(entrance)
 			_install_room(w, vacant[0], "power")
 			_install_room(w, vacant[1], "workshop")
 			_track(w, entrance)

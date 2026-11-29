@@ -1043,6 +1043,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_build_room", "Build Workshop", {})
 			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {})
 			_add_understrike_action(bid, "understrike_module_action", "", {})
+			_add_understrike_action(bid, "ungarrison", "Release Guards", {})
 			_add_understrike_action(bid, "understrike_service_template", "Service Template", {})
 			_add_understrike_action(bid, "understrike_deploy_infantry", "Deploy Infantry", {})
 			_add_understrike_action(bid, "understrike_move_infantry", "Move Infantry Here", {})
@@ -1119,10 +1120,11 @@ func _build_understrike_options(bunker: Dictionary) -> void:
 				_refresh()
 				break
 	)
-	_update_understrike_floors(bunker.get("understrike_floors", []))
+	_update_understrike_floors(bunker)
 
 
-func _update_understrike_floors(floors: Array) -> void:
+func _update_understrike_floors(bunker: Dictionary) -> void:
+	var floors: Array = bunker.get("understrike_floors", [])
 	if floors.is_empty():
 		return
 	if _understrike_floor_picker.item_count != floors.size() + 1:
@@ -1132,11 +1134,14 @@ func _update_understrike_floors(floors: Array) -> void:
 			_understrike_floor_picker.add_item("B%d" % (index + 1))
 		_understrike_floor_picker.select(clampi(_understrike_depth + 1, 0, floors.size()))
 	for index in floors.size():
-		var count: int = floors[index].get("vehicles", []).size()
-		_understrike_floor_picker.set_item_text(index + 1, "B%d · %d parked" % [index + 1, count])
+		var room_key := String(floors[index].get("room", {}).get("type", ""))
+		var room_name := String(SimWorld.Understrike11.ROOMS.get(room_key, {}).get("name", "Unfitted"))
+		_understrike_floor_picker.set_item_text(index + 1, "B%d · %s" % [index + 1, room_name])
 	var index := floors.size() - 1 if _understrike_depth < 0 else mini(_understrike_depth, floors.size() - 1)
 	var floor: Dictionary = floors[index]
+	_understrike_room_picker.visible = not floor.has("room")
 	var occupants: Array = floor.get("vehicles", [])
+	var infantry := SimWorld.Understrike11.infantry_on_floor(bunker, int(floor.id))
 	var selected := int(_understrike_vehicle_picker.get_selected_metadata()) if _understrike_vehicle_picker.selected >= 0 else -1
 	var rows := PackedStringArray()
 	var repair: Dictionary = floor.get("room", {})
@@ -1144,15 +1149,18 @@ func _update_understrike_floors(floors: Array) -> void:
 		var condition := roundi(100.0 * float(unit.hp) / maxf(1.0, float(unit.max_hp)))
 		var priority := " • Priority" if int(repair.get("priority_vehicle", -1)) == int(unit.id) else ""
 		rows.append("%s #%d · %d%%%s" % [Content.unit(unit.def).get("name", unit.def), unit.id, condition, priority])
+	for unit in infantry:
+		rows.append("%s #%d" % [Content.unit(unit.def).get("name", unit.def), unit.id])
 	var sig := "%d|%s" % [floor.id, "|".join(rows)]
 	if _understrike_roster_sig == sig:
 		return
 	_understrike_roster_sig = sig
 	var picker := _understrike_vehicle_picker
-	var reset := picker.item_count != occupants.size() + 1
+	var reset := picker.item_count != rows.size() + 1
 	if not reset:
-		for row in occupants.size():
-			if int(picker.get_item_metadata(row + 1)) != int(occupants[row].id):
+		var roster := occupants + infantry
+		for row in roster.size():
+			if int(picker.get_item_metadata(row + 1)) != int(roster[row].id):
 				reset = true
 				break
 	if reset:
@@ -1166,11 +1174,18 @@ func _update_understrike_floors(floors: Array) -> void:
 			picker.set_item_metadata(row, int(unit.id))
 			if int(unit.id) == selected:
 				match_index = row
+		for unit in infantry:
+			picker.add_item("")
+			var row := picker.item_count - 1
+			picker.set_item_metadata(row, int(unit.id))
+			picker.set_item_disabled(row, true)
 		picker.select(match_index)
-	picker.set_item_text(0, "No parked vehicles" if occupants.is_empty() else "All parked vehicles (%d)" % occupants.size())
+	var summary := "%d parked · %d infantry" % [occupants.size(), infantry.size()]
+	picker.set_item_text(0, "Floor empty" if rows.is_empty() else summary)
+	picker.tooltip_text = "View this floor's roster and select a parked vehicle to give it an order."
 	for row in rows.size():
 		picker.set_item_text(row + 1, rows[row])
-	picker.disabled = occupants.is_empty()
+	picker.disabled = rows.is_empty()
 
 
 func _understrike_command(base: Dictionary, bunker: Dictionary) -> Dictionary:
@@ -1188,8 +1203,7 @@ func _understrike_command(base: Dictionary, bunker: Dictionary) -> Dictionary:
 				cmd.type = "queue_unit"
 				cmd.item = "rifle_squad"
 			"security":
-				var guards := SimWorld.Garrison.occupants(_world(), int(bunker.id)).size()
-				cmd.type = "ungarrison" if guards >= SimWorld.Garrison.cap_of(bunker) else "understrike_assign_guards"
+				cmd.type = "understrike_assign_guards"
 			"power", "storage", "air": cmd.type = "understrike_toggle_utility"
 	if cmd.type == "understrike_build_room":
 		cmd.room = _understrike_room_picker.get_selected_metadata()
@@ -1388,7 +1402,7 @@ func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 	if is_instance_valid(_understrike_view) and not ents.is_empty():
 		var side_offset := maxf(0.0, _card_cv.size.x - _understrike_view.size.x)
 		_understrike_view.global_position = _card_cv.global_position + Vector2(side_offset, -_understrike_view.size.y - 6)
-		_update_understrike_floors(ents[0].get("understrike_floors", []))
+		_update_understrike_floors(ents[0])
 		var selected := int(_understrike_vehicle_picker.get_selected_metadata()) if _understrike_vehicle_picker.selected >= 0 else -1
 		_understrike_view.display(ents[0], _understrike_depth, _understrike_mode,
 			SimWorld.Understrike11.bunker_has_power(w, ents[0]), selected)
@@ -1449,9 +1463,6 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							"queue_unit":
 								btn.text = "Train Rifle Squad"
 								tip = HT.cost_text_long(Content.production("rifle_squad").cost)
-							"ungarrison":
-								btn.text = "Release Guards"
-								tip = "Release the entrance defenders to the surface."
 							"understrike_assign_guards":
 								btn.text = "Assign Guards (%d/4)" % SimWorld.Garrison.occupants(w, int(ents[0].id)).size()
 								tip = "Uses bunker infantry first, then nearby idle infantry."
@@ -1462,6 +1473,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 					if order.has("room"):
 						var room: Dictionary = SimWorld.Understrike11.ROOMS[order.room]
 						var installed: Dictionary = floor.get("room", {})
+						btn.visible = installed.is_empty() or int(installed.get("remaining_ticks", 0)) > 0
 						btn.text = "Build %s" % room.name
 						if not installed.is_empty():
 							var name: String = SimWorld.Understrike11.ROOMS[installed.type].name
@@ -1482,6 +1494,11 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							tip = HT.cost_text_long(Content.production(order.item).cost)
 							tip += "\nOfficers lead automatic counterattacks on their floor." if order.item == "officer" \
 								else "\nBreach teams are stronger in underground counterattacks."
+						elif order.type == "ungarrison":
+							var guards := SimWorld.Garrison.occupants(w, int(ents[0].id)).size()
+							btn.visible = floor.get("room", {}).get("type") == "security" and guards > 0
+							btn.text = "Release Guards (%d)" % guards
+							tip = "Return the entrance defenders to the surface."
 						if order.type == "understrike_deploy_infantry":
 							var ready := SimWorld.Understrike11.infantry_on_floor(ents[0], int(floor.id)).size()
 							btn.visible = ready > 0
@@ -1523,6 +1540,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						if tip.is_empty():
 							tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
 						if order.type == "understrike_service_template":
+							btn.visible = SimWorld.Understrike11.available_module_floors(ents[0]).size() >= 2
 							tip = "Fits backup power and a vehicle workshop on the two shallowest empty floors. " \
 								+ HT.cost_text_long(SimWorld.Understrike11.SERVICE_TEMPLATE)
 						if order.type == "understrike_lift":
