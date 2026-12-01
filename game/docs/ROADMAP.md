@@ -382,3 +382,7 @@ G10.1 is closed and the G11 playable baseline is delivered. The approved early i
 Integrate the additive G11–G18 workstream table in PHASE_III_INTELLIGENCE_DELIVERY.md; preserve existing acceptance requirements. G11.1 is the owner-approved next slice before G12. Audit the source before each affected implementation.
 
 Authoritative additive planning references: [Intelligence GDD](PHASE_III_INTELLIGENCE_GDD.md), [Architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [Templates](UNIVERSAL_TEMPLATE_LIBRARY.md), [Economy](RESOURCE_ENERGY_INDUSTRIAL_GDD.md), [Content bible](ECONOMIC_CONTENT_BIBLE.md), [Delivery](PHASE_III_INTELLIGENCE_DELIVERY.md). Existing frozen requirements remain protected; implementation and source verification are pending.
+
+
+## Living World intelligence extension (2026-11-30)
+[Approved design direction and delivery specification](LIVING_WORLD_INTELLIGENCE_SPEC.md). G12–G14 shared intelligence/template foundations, G15 campaign handoff/Chronicle/cinematic vertical slice, G16 arbitration and performance hardening, G17 full Living World integration and acceptance, G18 release regression, G19–G22 gated expansion upgrades. Preserve G11.1 immediate scope, existing locks, all G17 XENOGENESIS/Forge acceptance and gate order. Source audit and owner-reviewed gate contracts required before implementation.
