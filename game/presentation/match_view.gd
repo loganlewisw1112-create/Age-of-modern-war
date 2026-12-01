@@ -66,6 +66,9 @@ const G71Attach = preload("res://presentation/view/g71_attach.gd")   # G7.1 wave
 const PatrolDraw71 = preload("res://presentation/ui71/patrol_draw.gd")   # G7.1 AIRFIX71 CR seq 161
 const SimRunner = preload("res://presentation/view/sim_runner.gd")
 const RenderSnap = preload("res://sim/render_snap.gd")
+# G11.1 UNDERSTRIKE full-screen RTS views
+const UnderViewSwitch = preload("res://presentation/view/under_view_switch.gd")
+const Understrike11 = preload("res://sim/systems/understrike11.gd")
 
 signal selection_changed
 signal world_events(events: Array)
@@ -109,6 +112,7 @@ var last_alert_pos: Variant = null       # Vector2 world pos of the last alert (
 var camera: Camera2D
 var hover_outline: Node2D                # G7.1 CONTROL71
 var g71_layers: Array = []               # G7.1 wave 2 (ORCH): layers from G71Attach.LAYERS, refreshed each frame
+var under_switch: UnderViewSwitch = null          # G11.1 UNDERSTRIKE view switcher
 var terrain_layer: Node2D
 var creep_layer: Node2D  # G7 CREEP7
 var world7_layer: Node2D  # G7 LPMAP7
@@ -353,6 +357,23 @@ func _init_view() -> void:
 	Roster71.attach(self)               # G7.1 CONTROL71: unit roster panel (selected units by type)
 	G71Attach.attach_hud(self)          # G7.1 wave 2 (ORCH): HUD panels from G71Attach.HUD (hospital card)
 	PatrolDraw71.attach(self)           # G7.1 AIRFIX71 (A2): patrol-loop drawing tool, started by the air card / SHIFT+Y
+	# G11.1 UNDERSTRIKE view switcher (surface <-> floor)
+	# NOTE: added to get_parent() (Main), not add_child(self), so that
+	# match_view.hide() does not also hide the floor view.
+	under_switch = UnderViewSwitch.new()
+	get_parent().add_child(under_switch)
+	under_switch.bind_match_view(self, player_fid)
+	# G11.1 UNDERSTRIKE bunker mode: wire HUD set_bunker_mode via the switcher's signals.
+	# The HUD is a sibling of match_view under Main, named "hud".
+	var _hud: Node = get_parent().get("hud") if get_parent() != null else null
+	under_switch.bunker_entered.connect(func(eid: int, fid: int):
+		if _hud is Node and _hud.has_method("set_bunker_mode"):
+			_hud.set_bunker_mode(true))
+	under_switch.bunker_left.connect(func():
+		if _hud is Node and _hud.has_method("set_bunker_mode"):
+			_hud.set_bunker_mode(false))
+	under_switch.floor_changed.connect(func(fid: int):
+		pass)
 
 	# start centred on the player's HQ (or spawn)
 	var hq = _player_hq()
@@ -1299,6 +1320,31 @@ func _on_left_press(mb: InputEventMouseButton) -> void:
 		attack_move_armed = false
 		_command_attack_move(p)
 		return
+	# G11.1: check buildings under cursor for bunker entrance click.
+	# Units take priority in entity_at(), so check buildings separately first.
+	var bld_pick: Dictionary = {}
+	var c: Vector2i = Vector2i(floori(p.x), floori(p.y))
+	for id in world.entities:
+		var e: Dictionary = world.entities[id]
+		if e.kind == "building" and e.get("def") == "a_understrike_entrance" and int(e.owner) == player_fid:
+			var o: Vector2i = e.cell
+			var s: int = int(e.size)
+			if c.x >= o.x and c.y >= o.y and c.x < o.x + s and c.y < o.y + s:
+				bld_pick = e
+				break
+	if not bld_pick.is_empty():
+		if under_switch != null:
+			under_switch._enter_bunker(int(bld_pick.get("id", -1)), 0)
+		get_viewport().set_input_as_handled()
+		return
+	# G11.1: clicking a player-owned bunker entrance on the surface enters bunker view
+	var info := get_hover_info()
+	var ent: Dictionary = info.get("entity")
+	if ent != null and ent.get("def") == "a_understrike_entrance" and int(ent.owner) == player_fid:
+		if under_switch != null:
+			under_switch._enter_bunker(int(ent.id), 0)
+		get_viewport().set_input_as_handled()
+		return
 	if g4b.on_left(p, mb.shift_pressed):
 		return
 	if g2.on_left(p, mb.shift_pressed):
@@ -1617,6 +1663,49 @@ func _on_key(k: InputEventKey) -> bool:
 				if hud != null and hud.has_method("set_minimal"):
 					hud.set_minimal(not bool(hud.get("minimal")))
 					return true
+		KEY_B:
+			# G11.1: View Bunker — enter bunker floor view (auto-finds any player-owned bunker entrance)
+			if under_switch != null:
+				var w: SimWorld = world
+				if w != null:
+					for eid in w.entities.keys():
+						var e: Dictionary = w.entities[eid]
+						if e.get("def") == "a_understrike_entrance" and int(e.owner) == player_fid:
+							under_switch._enter_bunker(int(eid), 0)
+							break
+			return true
+		KEY_V:
+			# G11.1: Return to surface from bunker view
+			if under_switch != null and under_switch.get("current_view") != "surface":
+				under_switch._return_to_surface()
+			return true
+		KEY_F12:
+			# G11.1 DEBUG: spawn a bunker entrance near HQ and enter bunker view
+			var w: SimWorld = world
+			var hq: Dictionary = {}
+			for id in w.entities:
+				var e: Dictionary = w.entities[id]
+				if e.kind == "building" and e.get("def") == "hq" and int(e.owner) == player_fid:
+					hq = e
+					break
+			if not hq.is_empty():
+				var spawn_pos: Vector2 = hq.pos + Vector2(12, 0)
+				var bid := w.spawn_building("a_understrike_entrance", player_fid, Vector2i(floori(spawn_pos.x), floori(spawn_pos.y)), true)
+				print("DEBUG: spawned bunker entrance at %s" % [spawn_pos])
+				# Ensure first floor exists (spawn_building may not trigger completion)
+				var ent: Dictionary = w.entities.get(int(bid), {})
+				if ent.has("understrike_floors") and ent.understrike_floors.size() > 0:
+					if under_switch != null:
+						under_switch._enter_bunker(int(bid), int(ent.understrike_floors[0].id))
+				else:
+					Understrike11.open_first_floor(w, ent)
+					if under_switch != null:
+						var floors: Array = ent.get("understrike_floors", [])
+						if floors.size() > 0:
+							under_switch._enter_bunker(int(bid), int(floors[0].id))
+			else:
+				print("DEBUG: failed to spawn bunker entrance")
+			return true
 	# panning keys (A/S only pan when no own units are selected)
 	if kc in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] and not k.ctrl_pressed:
 		_pan_keys[kc] = true

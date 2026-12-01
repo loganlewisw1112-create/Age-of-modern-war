@@ -27,6 +27,16 @@ const ROOMS := {
 const Movement = preload("res://sim/systems/movement.gd")
 const Transport = preload("res://sim/systems/transport.gd")
 
+## Building def id -> ROOMS key for understrike_build_room command
+const DEF_TO_ROOM := {
+	"a_understrike_workshop_wing": "workshop",
+	"a_understrike_security_junction": "security",
+	"a_understrike_barracks_wing": "barracks",
+	"a_understrike_storage_wing": "storage",
+	"a_understrike_power_wing": "power",
+	"a_understrike_air_wing": "air",
+}
+
 
 static func open_first_floor(w: SimWorld, entrance: Dictionary) -> void:
 	entrance.understrike_floors = [_new_floor(w, entrance, 1, "reinforced")]
@@ -61,6 +71,16 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if String(w.factions[fid].faction_def) != "human_a" or int(w.factions[fid].stage) < 8:
 		return "Excavation requires Stage 8 Modern Human engineering."
 	var id := int(cmd.get("building_id", -1))
+	if cmd.type in ["understrike_move", "understrike_attack_move", "understrike_stop", "understrike_hold", "understrike_attack"]:
+		var uid := int(cmd.get("unit_id", -1))
+		var unit: Dictionary = w.entities.get(uid, {})
+		if unit.is_empty():
+			return "Unit not found."
+		if int(unit.owner) != fid:
+			return "Not your unit."
+		if not unit.has("understrike_floor_id"):
+			return "Unit is not bunker-assigned."
+		return ""
 	var entrance: Dictionary = w.entities.get(id, {})
 	if entrance.get("def") != ENTRANCE or int(entrance.get("owner", -1)) != fid:
 		return "Select a bunker entrance you control."
@@ -159,8 +179,10 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "Excavate two unfitted floors for the workshop and backup power."
 		return w.can_afford(fid, SERVICE_TEMPLATE)
 	if cmd.type == "understrike_build_room":
-		var room := String(cmd.get("room", ""))
-		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
+		var room_def := String(cmd.get("room", ""))
+		var room_key: String = String(DEF_TO_ROOM.get(room_def, room_def))
+		var room: String = room_key
+		var floor: Dictionary = _floor(entrance, int(cmd.get("floor_id", -1)))
 		if floor.is_empty() or not ROOMS.has(room):
 			return "Select an excavated floor and a room."
 		if not sector_operational(floor):
@@ -372,11 +394,47 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		_track(w, entrance)
 		return
 	if cmd.type == "understrike_build_room":
-		var room := String(cmd.room)
+		var room_def := String(cmd.room)
+		var room_key: String = String(DEF_TO_ROOM.get(room_def, room_def))
+		var room: String = room_key
 		if w.spend(int(cmd.issuer), ROOMS[room].cost, "understrike_room"):
 			var floor := _floor(entrance, int(cmd.floor_id))
 			_install_room(w, floor, room)
 			_track(w, entrance)
+		return
+	if cmd.type == "understrike_move" or cmd.type == "understrike_attack_move" or cmd.type == "understrike_stop" or cmd.type == "understrike_hold" or cmd.type == "understrike_attack":
+		var uid := int(cmd.get("unit_id", -1))
+		var unit: Dictionary = w.entities.get(uid, {})
+		if unit.is_empty():
+			return
+		var floor_id := int(unit.get("understrike_floor_id", -1))
+		if floor_id < 0:
+			return
+		if cmd.type == "understrike_stop":
+			unit.order = {"type": "idle"}
+			unit.erase("target")
+			Movement.stop_path(unit)
+			w.emit("UnderstrikeUnitStopped", {"building_id": entrance.id, "floor_id": floor_id, "unit_id": uid})
+			return
+		if cmd.type == "understrike_hold":
+			unit.order = {"type": "hold", "target": unit.pos}
+			w.emit("UnderstrikeUnitHold", {"building_id": entrance.id, "floor_id": floor_id, "unit_id": uid})
+			return
+		var tx := float(cmd.get("target_x", unit.pos.x))
+		var ty := float(cmd.get("target_y", unit.pos.y))
+		var target := Vector2(tx, ty)
+		if cmd.type == "understrike_attack":
+			var tid := int(cmd.get("target_id", -1))
+			var tgt: Dictionary = w.entities.get(tid, {})
+			if not tgt.is_empty():
+				unit.order = {"type": "attack", "target_id": tid}
+				unit.target = tid
+				w.emit("UnderstrikeUnitAttack", {"building_id": entrance.id, "floor_id": floor_id, "unit_id": uid, "target_id": tid})
+			return
+		# understrike_move or understrike_attack_move
+		unit.order = {"type": cmd.type == "understrike_attack_move" and "attack_move" or "move", "target": target}
+		Movement.order_path(w, unit, target)
+		w.emit("UnderstrikeUnitMoved", {"building_id": entrance.id, "floor_id": floor_id, "unit_id": uid, "target": target})
 		return
 	if cmd.type == "understrike_lift":
 		_start_lift(w, entrance, cmd)

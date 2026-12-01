@@ -1879,3 +1879,37 @@ func _ev_pos(w: SimWorld, ev: Dictionary) -> Variant:
 		if ev.has(k) and w.entities.has(int(ev[k])):
 			return w.entities[int(ev[k])].pos
 	return null
+
+
+## Public: switch the HUD to/from bunker mode. In bunker mode the surface-specific
+## panels (minimap, objectives, stage) are hidden; the top bar, command card and
+## inspector stay. The floor view overlay provides build buttons and floor info.
+func set_bunker_mode(enabled: bool) -> void:
+	if enabled == _bunker_mode:
+		return
+	_bunker_mode = enabled
+	if enabled:
+		# Hide surface-only panels
+		if _minimap != null:
+			_minimap.visible = false
+		if _right_scroll != null:
+			_right_scroll.visible = false
+		if _left_scroll != null:
+			_left_scroll.visible = false
+		if _obj_panel != null:
+			_obj_panel.visible = false
+		# Keep: top bar, command card, inspector, alerts
+	else:
+		# Restore surface panels
+		if _minimap != null:
+			_minimap.visible = true
+		if _right_scroll != null:
+			_right_scroll.visible = true
+		if _left_scroll != null:
+			_left_scroll.visible = true
+		if _obj_panel != null:
+			_obj_panel.visible = true
+		_refresh()
+
+
+var _bunker_mode := false

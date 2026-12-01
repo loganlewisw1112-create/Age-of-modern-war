@@ -36,6 +36,7 @@ const MapIO = preload("res://sim/map_io.gd")
 const TUTORIAL_PATH := "res://content/scenarios/tutorial.rtsmap"
 const SAVE_SYSTEM := "res://sim/save_system.gd"
 const QUICK_SAVE := "user://saves/quick.sav"
+const Understrike11 = preload("res://sim/systems/understrike11.gd")  # G11.1: bunker systems
 
 var match_view: Node = null
 var hud: Node = null
@@ -283,6 +284,18 @@ func _begin_world(w: SimWorld) -> void:
 	add_child(hud)
 	hud.setup(match_view, _ui_scale)
 	hud.menu_requested.connect(open_pause)
+	# G11.1: pre-place a bunker entrance near the player's HQ at match start.
+	var hq: Dictionary = {}
+	for id in w.entities:
+		var e: Dictionary = w.entities[id]
+		if e.kind == "building" and e.get("def") == "hq" and int(e.owner) == 0:
+			hq = e
+			break
+	if not hq.is_empty():
+		var spawn_pos: Vector2 = hq.pos + Vector2(12, 0)
+		var bid := w.spawn_building("a_understrike_entrance", 0, Vector2i(floori(spawn_pos.x), floori(spawn_pos.y)), true)
+		var ent: Dictionary = w.entities.get(int(bid), {})
+		Understrike11.open_first_floor(w, ent)
 	if TutorialPrompt.has_steps(w):
 		tutorial_prompt = TutorialPrompt.new()
 		add_child(tutorial_prompt)
