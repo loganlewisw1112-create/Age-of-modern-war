@@ -1113,6 +1113,8 @@ func _build_bunker_card(e: Dictionary) -> void:
 	_add_understrike_action(bid, "understrike_bore_exit", "Bore Surface Exit", {}, "us_exit")
 	_add_understrike_action(bid, "understrike_survey_sector", "Survey", {}, "us_survey")
 	_add_understrike_action(bid, "understrike_build_stairway", "Build Rear Stairway", {}, "us_stairs")
+	_add_understrike_action(bid, "understrike_lockdown", "Lockdown", {}, "us_defense", "K")
+	_add_understrike_action(bid, "understrike_prioritize_lift", "Prioritize Lift", {}, "us_lift")
 	var excavation := {"type": "understrike_expand_floor", "building_id": bid, "issuer": _pf()}
 	var expand := _card_button("Expand Floor", "", "", "us_dig")
 	expand.pressed.connect(_issue.bind(excavation))
@@ -1167,6 +1169,11 @@ func _understrike_command(base: Dictionary, bunker_e: Dictionary) -> Dictionary:
 			"security":
 				cmd.type = "understrike_assign_guards"
 			"power", "storage", "air": cmd.type = "understrike_toggle_utility"
+	if cmd.type == "understrike_prioritize_lift":   # G11.1: the units selected on the floor map
+		var picked_ids: Array = []
+		for u in bunker.selected_units():
+			picked_ids.append(int(u.id))
+		cmd.bunker_unit_ids = picked_ids
 	if cmd.type in ["understrike_lift", "understrike_service", "understrike_emerge_vehicle"]:
 		var occupants: Array = floors[index].get("vehicles", [])
 		cmd.up = bunker.active and not occupants.is_empty()
@@ -1454,6 +1461,17 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							btn.visible = (floor.get("room", {}).get("type") == "security" or not bunker.active) and guards > 0
 							btn.text = "Release Guards (%d)" % guards
 							tip = "Return the entrance defenders to the surface."
+						if order.type == "understrike_lockdown":   # G11.1
+							var sealed := SimWorld.UnderstrikeFloor11.sealed_units(ents[0], floor).size()
+							btn.text = "Open Blast Doors" if SimWorld.UnderstrikeFloor11.locked(floor) else "Lockdown"
+							tip = "Seal this floor's module room. Sealed doors slow a raid and keep raiders out of the room, but nothing passes them."
+							if sealed > 0:
+								tip += "\n%d of your units are in the room and %s." % [sealed, "are sealed in" if SimWorld.UnderstrikeFloor11.locked(floor) else "would be sealed in"]
+							if SimWorld.Understrike11.room_online(ents[0], "security"):
+								tip += "\nSecurity seals a raided floor automatically; this button overrides it."
+						elif order.type == "understrike_prioritize_lift":
+							btn.visible = not ents[0].get("understrike_transfer_queue", []).is_empty()
+							tip = "Put the selected waiting units on the next lift trip."
 						if order.type == "understrike_build_stairway":   # G11.1
 							btn.visible = index < floors.size() - 1 and not floor.has("rear_stair")
 							btn.text = "Rear Stairway
@@ -1781,6 +1799,9 @@ func _on_events(events: Array) -> void:
 				_bunker_alert(w, ev, "Excavation complete: %s  (Space: view)", HT.GREEN)
 			"UnderstrikeBreakthroughOpened":
 				_bunker_alert(w, ev, "Surface exit open on %s", HT.GREEN)
+			"UnderstrikeLockdown":
+				if bool(ev.get("auto", false)):
+					_bunker_alert(w, ev, ("Security sealed the blast doors on %s" if bool(ev.get("locked", false)) else "Blast doors reopened on %s"), HT.YELLOW)
 			"UnderstrikeStairwayOpened":
 				_bunker_alert(w, ev, "Rear stairway open on %s", HT.GREEN)
 			"UnderstrikeLiftTransfer":

@@ -429,7 +429,7 @@ static func _partition(axis: String, s: int) -> Dictionary:
 
 
 ## Open blast door frame spanning 2 tiles along `axis`: hazard-striped jambs, a lintel and the retracted door leaf.
-static func _door(axis: String, s: int) -> Dictionary:
+static func _door(axis: String, s: int, closed := false) -> Dictionary:
 	var dh := 52.0
 	var d := _canvas(2.0 if axis == "x" else 0.4, 0.4 if axis == "x" else 2.0, dh + 6.0, 0.0, 0.5)
 	var cv = d.cv
@@ -445,15 +445,30 @@ static func _door(axis: String, s: int) -> Dictionary:
 			for k in 5:
 				_bx(cv, o, -t * 0.5 + t - 0.01, u, 4.0 + k * 9.0, 0.02, 0.22, 4.0, HAZ_Y, HAZ_Y, 0.0, s)
 	jamb.call(0.0)
+	if closed:   # the steel leaf fills the opening: two panels, a hazard band and a centre seam
+		var lh := dh - 10.0
+		if axis == "x":
+			_bx(cv, o, 0.22, -0.07, 0.0, 1.56, 0.14, lh, Color8(110, 116, 118), STEEL_L, 0.05, s + 9)
+			_bx(cv, o, 0.22, 0.07, lh * 0.42, 1.56, 0.01, 7.0, HAZ_Y, HAZ_Y, 0.0, s)
+			for k in 6:
+				_bx(cv, o, 0.3 + k * 0.26, 0.075, lh * 0.42, 0.1, 0.01, 7.0, HAZ_K, HAZ_K, 0.0, s)
+			_line3(cv, o, Vector3(1.0, 0.075, 0.0), Vector3(1.0, 0.075, lh), STEEL_D)
+		else:
+			_bx(cv, o, -0.07, 0.22, 0.0, 0.14, 1.56, lh, Color8(110, 116, 118), STEEL_L, 0.05, s + 9)
+			_bx(cv, o, 0.07, 0.22, lh * 0.42, 0.01, 1.56, 7.0, HAZ_Y, HAZ_Y, 0.0, s)
+			for k in 6:
+				_bx(cv, o, 0.075, 0.3 + k * 0.26, lh * 0.42, 0.01, 0.1, 7.0, HAZ_K, HAZ_K, 0.0, s)
+			_line3(cv, o, Vector3(0.075, 1.0, 0.0), Vector3(0.075, 1.0, lh), STEEL_D)
 	jamb.call(1.78)
+	var lamp := Color8(230, 60, 46) if closed else Color8(60, 220, 110)
 	if axis == "x":
 		_bx(cv, o, 0.0, -t * 0.5, dh - 10.0, 2.0, t, 10.0, STEEL, STEEL_L, 0.05, s)
 		var lp := _pt(o, 1.0, t * 0.5, dh - 5.0)
-		cv.rect(int(lp.x) - 2, int(lp.y) - 2, 4, 3, Color8(60, 220, 110))
+		cv.rect(int(lp.x) - 2, int(lp.y) - 2, 4, 3, lamp)
 	else:
 		_bx(cv, o, -t * 0.5, 0.0, dh - 10.0, t, 2.0, 10.0, STEEL, STEEL_L, 0.05, s)
 		var lp2 := _pt(o, t * 0.5, 1.0, dh - 5.0)
-		cv.rect(int(lp2.x) - 2, int(lp2.y) - 2, 4, 3, Color8(60, 220, 110))
+		cv.rect(int(lp2.x) - 2, int(lp2.y) - 2, 4, 3, lamp)
 	return _done(d)
 
 
@@ -881,6 +896,7 @@ static func build() -> Dictionary:
 		sprites["lip_" + axis] = [_lip(axis, s), [1, 1]]
 		sprites["part_" + axis] = [_partition(axis, s), [1, 1]]
 		sprites["door_" + axis] = [_door(axis, s), [2, 1] if axis == "x" else [1, 2]]
+		sprites["door_%s_closed" % axis] = [_door(axis, s, true), [2, 1] if axis == "x" else [1, 2]]
 	sprites["wall_corner"] = [_wall_corner(s), [1, 1]]
 	sprites["lift_pit"] = [_lift_pit(s), [4, 4]]
 	sprites["lift_rim"] = [_lift_rim(s), [4, 4]]

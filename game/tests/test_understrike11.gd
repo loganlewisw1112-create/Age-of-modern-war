@@ -633,3 +633,111 @@ func test_vehicle_rides_the_lift_between_floors_and_save_resumes() -> void:
 	floors[1].vehicles = [{"id": 99001, "def": "ifv"}, {"id": 99002, "def": "ifv"}]
 	check(w.preview_command(full).contains("free vehicle bay"), "a full floor refuses more vehicles")
 	floors[1].vehicles = []
+
+
+func _squad_ids(bunker: Dictionary) -> Array:
+	var ids: Array = []
+	for u in Understrike.bunked_infantry(bunker):
+		ids.append(int(u.id))
+	return ids
+
+
+func test_contested_floor_blocks_stairs_and_squad_takes_lift_or_rear_stairs() -> void:
+	var w := make_world()
+	var bunker := _practice(w)
+	var floors: Array = bunker.understrike_floors
+	var squad := Understrike.bunked_infantry(bunker)
+	for u in squad:
+		u.understrike_floor_id = int(floors[2].id)   # start on B3
+	w.step()
+	floors[1].raid = {"owner": 1, "strength": 2, "pressure": 0, "approach": bunker.cell, "opens_at": w.tick + 100000}
+	check_eq(Floor11.stair_route(w, bunker, 2, 0), "lift", "a contested floor in between sends infantry to the lift")
+	var supply: int = w.factions[0].power_prod
+	w.factions[0].power_prod = 0
+	check_eq(Floor11.stair_route(w, bunker, 2, 0), "", "without power there is no way past the contested floor")
+	w.factions[0].power_prod = supply
+	floors[0].occupied_by = 1   # the destination sector is lost: the lift cannot unload there either
+	floors[0].occupation_strength = 2
+	var move := {"type": "understrike_order", "issuer": 0, "building_id": bunker.id, "bunker_unit_ids": _squad_ids(bunker),
+		"order": "move", "floor_id": floors[0].id, "target_x": 9.0, "target_y": 5.0}
+	do_cmd(w, 0, move)
+	w.run_ticks(60)
+	check(squad.all(func(u): return String(u.uorder.phase) == "blocked"), "the squad holds on B3 while the route is blocked")
+	check(squad.all(func(u): return Understrike.infantry_floor(bunker, u) == int(floors[2].id)), "and stays on B3")
+	floors[0].erase("occupied_by")
+	floors[0].erase("occupation_strength")
+	w.run_ticks(600)
+	check(squad.all(func(u): return Understrike.infantry_floor(bunker, u) == int(floors[0].id)), "once B1 is retaken the squad rides the lift there")
+	check(squad.all(func(u): return not u.has("uorder")), "and finishes its move there")
+	# rear stairways on B1 and B2 make a walking route past the contested floor
+	floors[0].rear_stair = {"remaining_ticks": 0}
+	floors[1].rear_stair = {"remaining_ticks": 0}
+	check_eq(Floor11.stair_route(w, bunker, 0, 2), "rear", "rear stairways bypass the contested floor on foot")
+	move.floor_id = floors[2].id
+	do_cmd(w, 0, move)
+	w.run_ticks(900)
+	check(squad.all(func(u): return Understrike.infantry_floor(bunker, u) == int(floors[2].id)), "the squad walks B1 to B3 by the rear stairways")
+	check(not bunker.has("understrike_transfer_queue") and not bunker.has("understrike_transfer"), "without using the lift")
+
+
+func test_lift_carries_vehicles_with_infantry_and_prioritize_reorders() -> void:
+	var w := make_world()
+	var bunker := _practice(w)
+	var floors: Array = bunker.understrike_floors
+	var ifv: Dictionary = floors[0].vehicles[0]
+	var squad := Understrike.bunked_infantry(bunker)
+	Floor11._queue_transfer(bunker, ifv, int(floors[0].id), int(floors[2].id))
+	ifv.uorder = {"type": "move", "floor_id": int(floors[2].id), "target": Vector2(9, 3), "path": [], "phase": "lift"}
+	for u in squad:
+		Floor11._queue_transfer(bunker, u, int(floors[1].id), int(floors[2].id))
+		u.uorder = {"type": "move", "floor_id": int(floors[2].id), "target": Vector2(4, 7), "path": [], "phase": "lift"}
+	var prio := {"type": "understrike_prioritize_lift", "issuer": 0, "building_id": bunker.id, "bunker_unit_ids": _squad_ids(bunker)}
+	check_eq(w.preview_command(prio), "", "waiting units can be prioritized")
+	do_cmd(w, 0, prio)
+	check_eq((bunker.get("understrike_transfer", {}).get("unit_ids", []) as Array).size(), 4, "the prioritized squad boards the next trip together")
+	check_eq(int(bunker.understrike_transfer_queue[0].id), int(ifv.id), "and the IFV waits for the trip after")
+	check(w.preview_command({"type": "understrike_lift", "issuer": 0, "building_id": bunker.id, "floor_id": floors[0].id,
+		"up": true, "vehicle_id": ifv.id}).contains("between floors"), "the surface lift waits for floor transfers")
+	w.run_ticks(400)
+	check(squad.all(func(u): return Understrike.infantry_floor(bunker, u) == int(floors[2].id)), "the squad arrived on B3")
+	check((floors[2].get("vehicles", []) as Array).has(ifv), "the IFV followed on the next trip")
+	check(w.preview_command(prio).contains("waiting for the lift"), "nothing left to prioritize")
+	# one trip carries vehicles and infantry together
+	Floor11._queue_transfer(bunker, ifv, int(floors[2].id), int(floors[0].id))
+	for u in squad:
+		Floor11._queue_transfer(bunker, u, int(floors[2].id), int(floors[0].id))
+	w.step()
+	check_eq((bunker.understrike_transfer.unit_ids as Array).size(), 5, "one trip takes the IFV and the squad together")
+
+
+func test_lockdown_seals_the_module_room() -> void:
+	var w := make_world()
+	var bunker := _practice(w)
+	var floors: Array = bunker.understrike_floors
+	var squad := Understrike.infantry_on_floor(bunker, int(floors[1].id))
+	check_eq(Floor11.sealed_units(bunker, floors[1]).size(), 4, "the squad stands inside the barracks")
+	var lock := {"type": "understrike_lockdown", "issuer": 0, "building_id": bunker.id, "floor_id": floors[1].id}
+	check_eq(w.preview_command(lock), "", "lockdown is available with power")
+	do_cmd(w, 0, lock)
+	check(Floor11.locked(floors[1]), "the blast doors are sealed")
+	check(Floor11.find_path(floors[1], Vector2(5.5, 5.5), Vector2(10.5, 10.5)).is_empty(), "no path through sealed doors")
+	var move := {"type": "understrike_order", "issuer": 0, "building_id": bunker.id, "bunker_unit_ids": _squad_ids(bunker),
+		"order": "move", "floor_id": floors[1].id, "target_x": 4.0, "target_y": 6.0}
+	do_cmd(w, 0, move)
+	w.run_ticks(40)
+	check(squad.all(func(u): return Floor11.in_room(u.ufp)), "sealed-in units stay in the room")
+	do_cmd(w, 0, lock)
+	check(not Floor11.locked(floors[1]), "the override reopens the doors")
+	check(not Floor11.find_path(floors[1], Vector2(5.5, 5.5), Vector2(10.5, 10.5)).is_empty(), "and the route is open again")
+	# automatic lockdown needs a Security module
+	floors[2].room = {"id": 99100, "type": "security", "remaining_ticks": 0}
+	floors[0].raid = {"owner": 1, "strength": 2, "pressure": 0, "approach": bunker.cell, "opens_at": w.tick + 100000}
+	w.step()
+	check(Floor11.locked(floors[0]) and floors[0].has("lock_auto"), "Security seals a raided floor automatically")
+	do_cmd(w, 0, {"type": "understrike_lockdown", "issuer": 0, "building_id": bunker.id, "floor_id": floors[0].id})
+	w.run_ticks(5)
+	check(not Floor11.locked(floors[0]), "a manual override holds for the rest of the raid")
+	do_cmd(w, 0, {"type": "understrike_lockdown", "issuer": 0, "building_id": bunker.id, "floor_id": floors[0].id})
+	floors[0].erase("raid")
+	w.run_ticks(3)
+	check(Floor11.locked(floors[0]), "a manual lockdown stays after the raid ends")

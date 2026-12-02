@@ -572,7 +572,10 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 		else:
 			floor.occupation_strength = remaining
 	elif not raid.is_empty():
-		raid.pressure = maxi(0, int(raid.pressure) + resistance - defenders)
+		var gain := resistance - defenders
+		if gain > 0 and bool(floor.get("lockdown", false)):
+			gain = int((gain + 1) / 2.0)   # G11.1: sealed blast doors slow the raid
+		raid.pressure = maxi(0, int(raid.pressure) + gain)
 		if int(raid.pressure) >= 16:
 			floor.occupied_by = raid.owner
 			floor.occupation_strength = raid.strength
@@ -581,7 +584,8 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 			floor.repair_ticks = SECTOR_REPAIR_TICKS
 			_track(w, entrance)
 			floor.erase("raid")
-			if floor.get("room", {}).get("type") == "storage" and w.factions.has(int(floor.occupied_by)):
+			if floor.get("room", {}).get("type") == "storage" and w.factions.has(int(floor.occupied_by)) \
+					and not bool(floor.get("lockdown", false)):   # G11.1: a sealed store is not looted
 				var owner := int(entrance.owner)
 				var salvage := mini(40, int(w.factions[owner].stock.get("salvage", 0)))
 				if salvage > 0 and w.spend(owner, {"salvage": salvage}, "understrike_raid_loot"):

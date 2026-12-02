@@ -35,8 +35,10 @@ echo [Launching...]
 echo    Controls:
 echo      B or BUNKER button = open the bunker command screen (B again / V / Esc = surface)
 echo      PgUp / PgDn / mouse wheel = change floor; click a floor in the floor stack
-echo      Click / drag = select bunker units; right-click lift or stairs = send them up
-echo      Command card = build modules, lift, deploy, train, survey, dig
+echo      Click / drag = select bunker units (selection stays when you change floor)
+echo      Right-click floor = move there, from any floor; A = attack-move, S = stop, H = hold
+echo      Right-click lift or stairs = send the selection to the surface
+echo      Command card = modules, rear stairway, Lockdown (K), Prioritize Lift, train, dig
 echo      Space = jump to the floor of the latest bunker alert
 echo.
 cd /d "%GAME_DIR%"

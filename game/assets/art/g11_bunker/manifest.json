@@ -15,7 +15,9 @@
     "props/cn_rubble.png": "532d9b943e0808b7901cb29b537b425a",
     "props/cn_scaffold.png": "9cc4a257cbda6f465a77eb7ec8db6aee",
     "props/door_x.png": "3b9d937bec934fb73a06dc86a21f396a",
+    "props/door_x_closed.png": "0cb4ac19a25d15e73c3ff3668d5ff48c",
     "props/door_y.png": "28e48b6f2a3128fd4584519ec1cb7f4c",
+    "props/door_y_closed.png": "0274a828c2e5f6e52ab3ab1364b301fc",
     "props/gen_crates.png": "674b8d24df3176b1808d36d33891c1f6",
     "props/glow_amber.png": "fd75986fd04a3a7dce37adb8899bc5b6",
     "props/glow_cool.png": "79ca3459ab05873f1e7646d01fab69a0",
@@ -255,8 +257,30 @@
         76
       ]
     },
+    "door_x_closed": {
+      "file": "props/door_x_closed.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        47,
+        76
+      ]
+    },
     "door_y": {
       "file": "props/door_y.png",
+      "fp": [
+        1,
+        2
+      ],
+      "pivot": [
+        98,
+        76
+      ]
+    },
+    "door_y_closed": {
+      "file": "props/door_y_closed.png",
       "fp": [
         1,
         2

@@ -202,6 +202,8 @@ const COMMANDS := {
 	"understrike_assign_guards": Understrike11,
 	"understrike_order": UnderstrikeFloor11,          # G11.1
 	"understrike_build_stairway": UnderstrikeFloor11,  # G11.1
+	"understrike_lockdown": UnderstrikeFloor11,
+	"understrike_prioritize_lift": UnderstrikeFloor11,
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,

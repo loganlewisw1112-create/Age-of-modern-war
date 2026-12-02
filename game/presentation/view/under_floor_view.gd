@@ -195,6 +195,8 @@ func hover_text() -> String:
 		"bay": return "Vehicle bay  ·  lower vehicles from the surface with the lift"
 		"room":
 			var room: Dictionary = floor.get("room", {})
+			if Floor11.locked(floor):
+				return "Blast doors sealed  ·  open them with Lockdown on the command card"
 			if room.is_empty():
 				return "Module slot  ·  build a module from the command card"
 			return "%s  ·  %s" % [Understrike11.ROOMS[room.type].name, Understrike11.ROOMS[room.type].function]
@@ -396,7 +398,13 @@ func _draw_markings(floor: Dictionary) -> void:
 func _draw_orders(floor: Dictionary) -> void:
 	for u in selected_units():
 		var o: Dictionary = u.get("uorder", {})
-		if o.is_empty() or String(o.get("type", "")) == "hold" or not u.has("ufp") or Floor11.floor_of(entrance(), u) != floor:
+		if o.is_empty() or String(o.get("type", "")) == "hold" or not u.has("ufp") or Floor11.floor_of(entrance(), u) != floor \
+				or u.has("ustair"):
+			continue
+		if String(o.get("phase", "")) == "blocked":   # no route: a red cross over the unit
+			var c := iso((u.ufp as Vector2).x, (u.ufp as Vector2).y) + Vector2(0, -26)
+			draw_line(c + Vector2(-5, -5), c + Vector2(5, 5), Color(0.95, 0.35, 0.3), 2.0)
+			draw_line(c + Vector2(-5, 5), c + Vector2(5, -5), Color(0.95, 0.35, 0.3), 2.0)
 			continue
 		var col := Color(0.95, 0.4, 0.35, 0.8) if String(o.type) == "attack_move" else Color(0.62, 0.95, 0.55, 0.8)
 		if int(o.get("floor_id", -1)) != int(floor.id):
@@ -457,12 +465,12 @@ func _draw_objects(floor: Dictionary) -> void:
 	# partitions + blast doors around the module room
 	for x in range(ROOM.position.x, W):
 		if x == DOOR_X:
-			items.append([float(x + ROOM.position.y) + 0.4, _sprite.bind("door_x", Vector2(x, ROOM.position.y), 0.0, dark)])
+			items.append([float(x + ROOM.position.y) + 0.4, _sprite.bind("door_x_closed" if Floor11.locked(floor) else "door_x", Vector2(x, ROOM.position.y), 0.0, dark)])
 		elif x != DOOR_X + 1:
 			items.append([float(x + ROOM.position.y) - 0.1, _sprite.bind("part_x", Vector2(x, ROOM.position.y), 0.0, dark)])
 	for y in range(ROOM.position.y + 1, D):
 		if y == DOOR_Y:
-			items.append([float(ROOM.position.x + y) + 0.4, _sprite.bind("door_y", Vector2(ROOM.position.x, y), 0.0, dark)])
+			items.append([float(ROOM.position.x + y) + 0.4, _sprite.bind("door_y_closed" if Floor11.locked(floor) else "door_y", Vector2(ROOM.position.x, y), 0.0, dark)])
 		elif y != DOOR_Y + 1:
 			items.append([float(ROOM.position.x + y) - 0.1, _sprite.bind("part_y", Vector2(ROOM.position.x, y), 0.0, dark)])
 	items.append([float(STAIRS.position.x + STAIRS.position.y) - 1.0, _sprite.bind("stairs_rail", Vector2(STAIRS.position), 0.0, dark)])
@@ -526,8 +534,8 @@ func _unit_slots(floor: Dictionary) -> Array:
 			out.append({"unit": cargo[i], "cell": Vector2(LIFT.position) + spots[i % 3], "facing": PI * 0.25,
 				"side": fid, "z": float(_cabin.z)})
 	for unit in Understrike11.infantry_on_floor(e, int(floor.id)):
-		if unit.has("understrike_march"):
-			continue   # on the stairs between floors
+		if unit.has("understrike_march") or unit.has("ustair") or moving_ids.has(int(unit.id)):
+			continue   # on the stairs or in the lift between floors
 		out.append({"unit": unit, "cell": unit.get("ufp", Floor11.STAIR_LANDING), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
 	var hostile_owner := int(floor.get("occupied_by", floor.get("raid", {}).get("owner", -1)))
 	if hostile_owner >= 0:
@@ -675,7 +683,10 @@ func _draw_labels() -> void:
 	if floor.has("occupied_by"):
 		banner = "SECTOR OCCUPIED  ·  hostile strength %d" % int(floor.get("occupation_strength", 2))
 	elif floor.has("raid"):
-		banner = "RAID  ·  raiders at the lift landing"
+		# contact first; with Security online the report is revised once the raiders commit to a target
+		banner = "RAID  ·  contact at the lift landing"
+		if Understrike11.room_online(e, "security") and int(floor.raid.get("pressure", 0)) >= 6:
+			banner = "RAID  ·  raiders heading for the %s" % (name.capitalize() if not room.is_empty() else "module slot")
 	elif int(floor.get("repair_ticks", 0)) > 0:
 		banner = "RESTORING SECTOR"
 		bcol = AMBER
@@ -685,6 +696,10 @@ func _draw_labels() -> void:
 	if banner != "":
 		var bpos := to_screen(Vector2(LIFT.position.x + 8.0, LIFT.position.y - 0.5), WH + 30.0)
 		_label(bpos, banner, Color(bcol, 0.75 + 0.25 * sin(_t * 4.0)), 16, true, true)
+	if Floor11.locked(floor):
+		var sealed := Floor11.sealed_units(e, floor).size()
+		var ltext := "LOCKDOWN  ·  blast doors sealed" + ("  ·  %d of your units inside" % sealed if sealed > 0 else "")
+		_label(to_screen(Vector2(ROOM.position.x + 6.5, ROOM.position.y + 0.2), 62.0), ltext, RED if floor.has("raid") or floor.has("occupied_by") else AMBER, 13, true, true)
 	var badge := content_rect.position + Vector2(16, 34)
 	_label(badge, "B%d" % (floor_index + 1), AMBER, 28)
 	_label(badge + Vector2(60, -6), name if not room.is_empty() else "UNFITTED FLOOR", TEXT, 16)

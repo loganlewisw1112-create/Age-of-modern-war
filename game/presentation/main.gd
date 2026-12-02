@@ -546,6 +546,16 @@ func _debug_select(what: String) -> void:
 		for u in w.units_of(pf):
 			if bool(Content.unit(String(u.def)).get("can_build", false)):
 				ids.append(int(u.id))
+	elif what == "bunker_lock":
+		# G11.1 playtest evidence: B2 (Barracks, squad inside) under raid with the blast doors sealed
+		for e in w.buildings_of(pf, Understrike11.ENTRANCE):
+			var fl: Array = e.understrike_floors
+			fl[1].raid = {"owner": 1, "strength": 4, "pressure": 8, "approach": e.cell, "opens_at": w.tick + 100000}
+			match_view.issue({"type": "understrike_lockdown", "issuer": pf, "building_id": int(e.id), "floor_id": int(fl[1].id)})
+			var sw2 = match_view.get("under_switch")
+			if sw2 != null:
+				sw2.enter(int(e.id), 1)
+			return
 	elif what == "bunker_demo":
 		# G11.1 playtest evidence: a raid holds B1's lift landing; B1 has a finished rear stairway; the B2 squad is
 		# ordered to B1 (it routes up the rear stairs) and the bunker screen opens on B1 with the squad selected.

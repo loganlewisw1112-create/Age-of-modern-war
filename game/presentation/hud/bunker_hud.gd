@@ -54,7 +54,7 @@ func sig() -> String:
 	var ids: Array = []
 	for u in selected_units():
 		ids.append(str(int(u.id)))
-	return "|B%d|%s|%s" % [floor_index(), String(room.get("type", "")), ",".join(ids)]
+	return "|B%d|%s|%s|%s" % [floor_index(), String(room.get("type", "")), ",".join(ids), str(int(current_floor().get("room", {}).get("remaining_ticks", 0)) > 0)]
 
 
 func set_mode(hud, on: bool, sw) -> void:
@@ -170,7 +170,12 @@ Right-click the lift%s to send it to the surface" % (" or stairs" if not (home.g
 			hp += float(u.hp)
 			mhp += float(u.max_hp)
 		hud._insp_icon.texture = ArtCatalog.icon(String(sel[0].def))
-		hud._insp_name.text = "%d selected  (B%d)" % [sel.size(), index + 1]
+		var depths := {}
+		for u in sel:
+			depths[Floor11.floor_index(e, int(Floor11.floor_of(e, u).get("id", -1))) + 1] = true
+		var where: Array = depths.keys()
+		where.sort()
+		hud._insp_name.text = "%d selected  (%s)" % [sel.size(), ", ".join(where.map(func(d): return "B%d" % d))]
 		hud._insp_hp.visible = true
 		hud._insp_hp.max_value = maxf(1.0, mhp)
 		hud._insp_hp.value = hp
@@ -217,8 +222,15 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 	var dest := Floor11.floor_index(e, int(o.get("floor_id", -1))) + 1
 	if w != null and w.tick - int(u.get("ufire", -100)) < 30:
 		return "Engaging raiders"
+	if u.has("ustair"):
+		return "On the %s stairs to B%d" % ["rear" if bool(u.ustair.rear) else "main", Floor11.floor_index(e, int(u.ustair.to)) + 1]
 	if u.has("understrike_march"):
-		return "On the %s stairs to B%d" % ["rear" if String(o.get("stair", "main")) == "rear" else "main", dest if dest > 0 else Floor11.floor_index(e, int(u.understrike_march.floor_id)) + 1]
+		return "On the main stairs to B%d" % (Floor11.floor_index(e, int(u.understrike_march.floor_id)) + 1)
+	if String(o.get("phase", "")) == "blocked":
+		var home: Dictionary = Floor11.floor_of(e, u)
+		if Floor11.locked(home) and Floor11.in_room(u.get("ufp", Vector2.ZERO)):
+			return "Sealed in by the lockdown: open the blast doors"
+		return "Route to B%d blocked: retake the floor in between, build rear stairways or restore the lift" % dest
 	if (e.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(u.id)):
 		return "Riding the lift to B%d" % dest
 	match String(o.get("type", "")):
@@ -226,7 +238,7 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 		"move", "attack_move":
 			var verb := "Attack-moving" if String(o.type) == "attack_move" else "Moving"
 			if String(o.get("phase", "")) == "lift":
-				return "Waiting for the lift to B%d" % dest
+				return "Waiting for the lift to B%d  ·  Prioritize Lift puts it on the next trip" % dest
 			return "%s to B%d" % [verb, dest]
 	return "Ready"
 
