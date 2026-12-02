@@ -506,3 +506,34 @@ func test_breakthrough_resumes_and_deploys_infantry() -> void:
 	check(w.preview_command(emerge).contains("Atlas-width"), "Atlas cannot emerge through a narrow opening")
 	level.exit_clearance = 2
 	check_eq(w.preview_command(emerge), "", "Atlas fits a widened clear opening")
+
+
+## G11.1: the PLAY_G11_1.bat practice bunker is three floors with live units, and its parked IFV can ride the lift up.
+func test_practice_bunker_is_playable() -> void:
+	var w := make_world()
+	w.factions[0].stage = 8
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var origin := Vector2i(-1, -1)
+	for cell in Construction.ring_cells(hq.cell, int(hq.size), 4):
+		if Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty():
+			origin = cell
+			break
+	if not check(origin.x >= 0, "valid bunker site near HQ"):
+		return
+	var bid := w.spawn_building(Understrike.ENTRANCE, 0, origin, true)
+	var bunker: Dictionary = w.entities[bid]
+	Understrike.setup_practice(w, bunker)
+	var floors: Array = bunker.understrike_floors
+	check_eq(floors.size(), 3, "three floors")
+	check_eq(String(floors[0].room.type), "workshop", "B1 workshop")
+	check_eq(String(floors[1].room.type), "barracks", "B2 barracks")
+	check(not floors[2].has("room"), "B3 unfitted")
+	check_eq(floors[0].vehicles.size(), 1, "an IFV parked on B1")
+	check(not w.entities.has(int(floors[0].vehicles[0].id)), "parked IFV left the surface")
+	check_eq(Understrike.infantry_on_floor(bunker, int(floors[1].id)).size(), 4, "rifle squad stationed on B2")
+	var room := {"type": "understrike_build_room", "issuer": 0, "building_id": bid, "floor_id": int(floors[2].id), "room": "power"}
+	w.credit(0, {"credits": 2000, "ore": 500}, "test")
+	check_eq(w.preview_command(room), "", "a module can be fitted on B3")
+	var lift := {"type": "understrike_lift", "issuer": 0, "building_id": bid, "floor_id": int(floors[0].id),
+		"up": true, "vehicle_id": int(floors[0].vehicles[0].id)}
+	check_eq(w.preview_command(lift), "", "the parked IFV can be sent up from the bunker screen")

@@ -284,18 +284,8 @@ func _begin_world(w: SimWorld) -> void:
 	add_child(hud)
 	hud.setup(match_view, _ui_scale)
 	hud.menu_requested.connect(open_pause)
-	# G11.1: pre-place a bunker entrance near the player's HQ at match start.
-	var hq: Dictionary = {}
-	for id in w.entities:
-		var e: Dictionary = w.entities[id]
-		if e.kind == "building" and e.get("def") == "hq" and int(e.owner) == 0:
-			hq = e
-			break
-	if not hq.is_empty():
-		var spawn_pos: Vector2 = hq.pos + Vector2(12, 0)
-		var bid := w.spawn_building("a_understrike_entrance", 0, Vector2i(floori(spawn_pos.x), floori(spawn_pos.y)), true)
-		var ent: Dictionary = w.entities.get(int(bid), {})
-		Understrike11.open_first_floor(w, ent)
+	if _args.has("understrike-practice"):   # G11.1: PLAY_G11_1.bat practice skirmish (three-floor bunker)
+		_setup_understrike_practice(w)
 	if TutorialPrompt.has_steps(w):
 		tutorial_prompt = TutorialPrompt.new()
 		add_child(tutorial_prompt)
@@ -507,6 +497,25 @@ func _notify(text: String, color: Color) -> void:
 		hud.notify(text, color)
 
 
+## G11.1 (--understrike-practice): a finished bunker entrance beside the player's HQ with a three-floor practice
+## bunker (Understrike11.setup_practice). Human A Stage 8+ only; other matches are untouched.
+func _setup_understrike_practice(w: SimWorld) -> void:
+	var pf := int(match_view.get("player_fid"))
+	var hq_def := G3.role_def(w, pf, "hq")
+	var hqs := w.buildings_of(pf, hq_def)
+	if hqs.is_empty() or not w.buildings_of(pf, Understrike11.ENTRANCE).is_empty():
+		return
+	var hq: Dictionary = hqs[0]
+	for off in [Vector2i(9, 3), Vector2i(-7, 6), Vector2i(6, -7), Vector2i(-6, -6), Vector2i(10, -2)]:
+		var cell: Vector2i = hq.cell + off
+		if not w.in_bounds(cell) or not w.in_bounds(cell + Vector2i(3, 3)):
+			continue
+		var bid := w.spawn_building(Understrike11.ENTRANCE, pf, cell, true)
+		if bid >= 0:
+			Understrike11.setup_practice(w, w.entities[bid])
+		return
+
+
 # ------------------------------------------------------------------ debug + autoshot
 func _setup_debug() -> void:
 	if _args.has("debug-menu-howto") and _menu != null:
@@ -537,6 +546,18 @@ func _debug_select(what: String) -> void:
 		for u in w.units_of(pf):
 			if bool(Content.unit(String(u.def)).get("can_build", false)):
 				ids.append(int(u.id))
+	elif what.begins_with("bunker"):
+		# G11.1: bunker = select the player's bunker entrance (its card); bunker_view[N] = open the bunker screen on BN
+		for e in w.buildings_of(pf, Understrike11.ENTRANCE):
+			if what == "bunker":
+				ids.append(int(e.id))
+			else:
+				var sw = match_view.get("under_switch")
+				if sw != null:
+					var n := what.trim_prefix("bunker_view")
+					sw.enter(int(e.id), maxi(0, int(n) - 1) if n.is_valid_int() else 0)
+				return
+			break
 	elif (what == "barracks" or what == "hq") and not w.buildings_of(pf, hq_def).is_empty():
 		var hq: Dictionary = w.buildings_of(pf, hq_def)[0]
 		if what == "barracks":

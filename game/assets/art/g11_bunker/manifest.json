@@ -1,0 +1,777 @@
+{
+  "files": {
+    "props/air_duct.png": "384e753c12cac8b6907d0c9cff1ae2b4",
+    "props/air_fan.png": "ab6a0258d81668469cf7acd2a6eb46e8",
+    "props/air_filter.png": "b6327bc2ff332ae5d7a969f496fd8b4e",
+    "props/alarm.png": "2eb3e3cea36ec18edc8256c47eb6171f",
+    "props/bk_bunk.png": "a9d9c18f7c7b67c0dba6f68f8be44f74",
+    "props/bk_lockers.png": "38fb941e1152c1c6f68bf0bdcd5779de",
+    "props/bk_rack.png": "f12283e3240422838e6632db04ebb2f0",
+    "props/bk_table.png": "04f53584bcbb5778d5786178b3e01483",
+    "props/bore.png": "23d66c71e98cd129a86564ce928e8ec1",
+    "props/cn_cones.png": "52ac8037f6d8c1530926b9a614eb23d4",
+    "props/cn_lamp.png": "4afee338b15c39dba897af6a46617e22",
+    "props/cn_pallet.png": "109cbe3a99d4295b02a6dce4bcdbaf1e",
+    "props/cn_rubble.png": "532d9b943e0808b7901cb29b537b425a",
+    "props/cn_scaffold.png": "9cc4a257cbda6f465a77eb7ec8db6aee",
+    "props/door_x.png": "3b9d937bec934fb73a06dc86a21f396a",
+    "props/door_y.png": "28e48b6f2a3128fd4584519ec1cb7f4c",
+    "props/gen_crates.png": "674b8d24df3176b1808d36d33891c1f6",
+    "props/glow_amber.png": "fd75986fd04a3a7dce37adb8899bc5b6",
+    "props/glow_cool.png": "79ca3459ab05873f1e7646d01fab69a0",
+    "props/glow_red.png": "e4335713141d1f2e2076ae0814c79fc8",
+    "props/glow_warm.png": "8961039d29ba104d73eaab9885cfbc41",
+    "props/lift_cabin.png": "e9914cf534e6631f55a241bb64febc4d",
+    "props/lift_pit.png": "6e70c6fed7eff42363daeedea559957f",
+    "props/lift_rim.png": "0232c209692ec0badf7a79c94e9697b1",
+    "props/lip_x.png": "db05c5f91822937521839d38778af243",
+    "props/lip_y.png": "0af731e379d25efebae429b113aa536c",
+    "props/part_x.png": "60e66acd0f33a5e177809690bf35320f",
+    "props/part_y.png": "a2a762a6dce46ee308b1b0c0608dfc8b",
+    "props/pw_batt.png": "2d5c72be76614027187f0c65c57170ae",
+    "props/pw_gen.png": "e99537ceffee480150e437da0f3f7eb5",
+    "props/pw_xfmr.png": "f1990814b7e4631b1b702a04965951fe",
+    "props/sc_ammo.png": "f0c4db93b60acbbff4df673bee144627",
+    "props/sc_console.png": "2721c4ddfd80a1533d9d397eb988c20d",
+    "props/sc_monitors.png": "1e3d9aeaf77799f3dadeebddcd4762dc",
+    "props/sc_rack.png": "334740075a5092d6c1674a1ed17e5fcc",
+    "props/sc_sandbags.png": "638073a88e318fbad2164e08e7676067",
+    "props/st_barrels.png": "4762098cdeba47b22d0dcf25c38b3461",
+    "props/st_forklift.png": "3d854de3dcabc35fc371ce5635642032",
+    "props/st_pallet.png": "35c91d022e9b09b5502aab95c8383998",
+    "props/st_rack.png": "35b87ad8515a6e199743f1ab25837a81",
+    "props/stairs.png": "75ccc50a8f3eebec12cc8d68fd3ac87e",
+    "props/stairs_rail.png": "cdfc32cbbc8aaf78f2a53d6ced86b33d",
+    "props/tunnel.png": "b90db81b45526d016db7fcfc2b8b9b49",
+    "props/wall_corner.png": "1e14b62f22d67560f4aab2b9a0788631",
+    "props/wall_x_light.png": "b980b570af3a5561b41c2b0a8b7219c7",
+    "props/wall_x_panel.png": "28b58a89fbab9050ca8053cdb0122c00",
+    "props/wall_x_pipes.png": "d101bedd422d0ff58d51573264b99128",
+    "props/wall_x_plain.png": "f737946c686099d59b7cb1f4908f728c",
+    "props/wall_x_sign.png": "7c33cb21874c6ecf89b862515b4bdde8",
+    "props/wall_x_vent.png": "58e0368514073f561a732ac915ca6724",
+    "props/wall_y_light.png": "60e838fbe5e47e0d217f3b79c36f72fe",
+    "props/wall_y_panel.png": "097ef154bb99dc43ce28fbbf78309ede",
+    "props/wall_y_pipes.png": "522f84dbc24bf9df98e5f7510ad27cad",
+    "props/wall_y_plain.png": "47d2085a95c7143538cfe643bcadf8bb",
+    "props/wall_y_sign.png": "2cdd0d5ce3cf7aed97f320c1afe8cffa",
+    "props/wall_y_vent.png": "a7c4fc74499d5b0f025e8657ec5a0d91",
+    "props/ws_bench.png": "88f8793e1182e4a7998a58825aa6c6d2",
+    "props/ws_engine.png": "ce8535aa93c5d703fdd4401e81968b6e",
+    "props/ws_gantry.png": "01b5f9172442a3f8ab4aec5e36c9c8e7",
+    "props/ws_rack.png": "480168042a0bfaa48daf97f928666ba0",
+    "props/ws_welder.png": "ed252cb57045c514ae56ddccf49ef936",
+    "tiles/conc_0.png": "8899871583d084fdaaa54a959cb0fe10",
+    "tiles/conc_1.png": "0caa6505164a8bedb58472fc98d5c404",
+    "tiles/conc_2.png": "ee06505874423634dd025abeab856161",
+    "tiles/conc_3.png": "ce9b9e98d578758c7ad69339608842ee",
+    "tiles/haz_0.png": "b28ed3035a48a7fa8c76a157dbe1d5c5",
+    "tiles/rock_0.png": "16e58d9a4452a360d49bac1bc7fe66d7",
+    "tiles/rock_1.png": "39701fa4a3087992d56cfbd77a0d5dc0",
+    "tiles/rock_2.png": "69c855a59eea8fc7e846c7c1d76ba5bf",
+    "tiles/steel_0.png": "0ce2fcf2652fc000db01a5d06aa72191"
+  },
+  "group": "g11_bunker",
+  "icons": {
+    "us_air": "props/air_fan.png",
+    "us_barracks": "props/bk_bunk.png",
+    "us_defense": "props/sc_sandbags.png",
+    "us_dig": "props/cn_scaffold.png",
+    "us_exit": "props/tunnel.png",
+    "us_guards": "props/sc_rack.png",
+    "us_lift": "props/lift_cabin.png",
+    "us_power": "props/pw_gen.png",
+    "us_repair": "props/ws_bench.png",
+    "us_security": "props/sc_console.png",
+    "us_stairs": "props/stairs.png",
+    "us_storage": "props/st_rack.png",
+    "us_survey": "props/cn_lamp.png",
+    "us_workshop": "props/ws_gantry.png"
+  },
+  "lip": 44.0,
+  "props": {
+    "air_duct": {
+      "file": "props/air_duct.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        66,
+        76
+      ]
+    },
+    "air_fan": {
+      "file": "props/air_fan.png",
+      "fp": [
+        3,
+        3
+      ],
+      "pivot": [
+        130,
+        62
+      ]
+    },
+    "air_filter": {
+      "file": "props/air_filter.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        66,
+        56
+      ]
+    },
+    "alarm": {
+      "file": "props/alarm.png",
+      "fp": [
+        0,
+        0
+      ],
+      "pivot": [
+        5,
+        10
+      ]
+    },
+    "bk_bunk": {
+      "file": "props/bk_bunk.png",
+      "fp": [
+        1,
+        2
+      ],
+      "pivot": [
+        98,
+        52
+      ]
+    },
+    "bk_lockers": {
+      "file": "props/bk_lockers.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        50,
+        62
+      ]
+    },
+    "bk_rack": {
+      "file": "props/bk_rack.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        50,
+        52
+      ]
+    },
+    "bk_table": {
+      "file": "props/bk_table.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        66,
+        38
+      ]
+    },
+    "bore": {
+      "file": "props/bore.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        66,
+        68
+      ]
+    },
+    "cn_cones": {
+      "file": "props/cn_cones.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        66,
+        34
+      ]
+    },
+    "cn_lamp": {
+      "file": "props/cn_lamp.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        66,
+        62
+      ]
+    },
+    "cn_pallet": {
+      "file": "props/cn_pallet.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        66,
+        40
+      ]
+    },
+    "cn_rubble": {
+      "file": "props/cn_rubble.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        66,
+        36
+      ]
+    },
+    "cn_scaffold": {
+      "file": "props/cn_scaffold.png",
+      "fp": [
+        2,
+        2
+      ],
+      "pivot": [
+        98,
+        78
+      ]
+    },
+    "door_x": {
+      "file": "props/door_x.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        47,
+        76
+      ]
+    },
+    "door_y": {
+      "file": "props/door_y.png",
+      "fp": [
+        1,
+        2
+      ],
+      "pivot": [
+        98,
+        76
+      ]
+    },
+    "gen_crates": {
+      "file": "props/gen_crates.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        66,
+        48
+      ]
+    },
+    "glow_amber": {
+      "file": "props/glow_amber.png",
+      "fp": [
+        0,
+        0
+      ],
+      "pivot": [
+        80,
+        40
+      ]
+    },
+    "glow_cool": {
+      "file": "props/glow_cool.png",
+      "fp": [
+        0,
+        0
+      ],
+      "pivot": [
+        112,
+        56
+      ]
+    },
+    "glow_red": {
+      "file": "props/glow_red.png",
+      "fp": [
+        0,
+        0
+      ],
+      "pivot": [
+        128,
+        64
+      ]
+    },
+    "glow_warm": {
+      "file": "props/glow_warm.png",
+      "fp": [
+        0,
+        0
+      ],
+      "pivot": [
+        96,
+        48
+      ]
+    },
+    "lift_cabin": {
+      "file": "props/lift_cabin.png",
+      "fp": [
+        4,
+        4
+      ],
+      "pivot": [
+        150,
+        52
+      ]
+    },
+    "lift_pit": {
+      "file": "props/lift_pit.png",
+      "fp": [
+        4,
+        4
+      ],
+      "pivot": [
+        150,
+        14
+      ]
+    },
+    "lift_rim": {
+      "file": "props/lift_rim.png",
+      "fp": [
+        4,
+        4
+      ],
+      "pivot": [
+        150,
+        14
+      ]
+    },
+    "lip_x": {
+      "file": "props/lip_x.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        47,
+        11
+      ]
+    },
+    "lip_y": {
+      "file": "props/lip_y.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        47,
+        11
+      ]
+    },
+    "part_x": {
+      "file": "props/part_x.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        60,
+        49
+      ]
+    },
+    "part_y": {
+      "file": "props/part_y.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        60,
+        49
+      ]
+    },
+    "pw_batt": {
+      "file": "props/pw_batt.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        66,
+        58
+      ]
+    },
+    "pw_gen": {
+      "file": "props/pw_gen.png",
+      "fp": [
+        3,
+        2
+      ],
+      "pivot": [
+        98,
+        88
+      ]
+    },
+    "pw_xfmr": {
+      "file": "props/pw_xfmr.png",
+      "fp": [
+        2,
+        2
+      ],
+      "pivot": [
+        98,
+        70
+      ]
+    },
+    "sc_ammo": {
+      "file": "props/sc_ammo.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        66,
+        44
+      ]
+    },
+    "sc_console": {
+      "file": "props/sc_console.png",
+      "fp": [
+        3,
+        1
+      ],
+      "pivot": [
+        66,
+        58
+      ]
+    },
+    "sc_monitors": {
+      "file": "props/sc_monitors.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        50,
+        74
+      ]
+    },
+    "sc_rack": {
+      "file": "props/sc_rack.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        50,
+        52
+      ]
+    },
+    "sc_sandbags": {
+      "file": "props/sc_sandbags.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        66,
+        40
+      ]
+    },
+    "st_barrels": {
+      "file": "props/st_barrels.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        66,
+        44
+      ]
+    },
+    "st_forklift": {
+      "file": "props/st_forklift.png",
+      "fp": [
+        1,
+        2
+      ],
+      "pivot": [
+        98,
+        60
+      ]
+    },
+    "st_pallet": {
+      "file": "props/st_pallet.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        66,
+        52
+      ]
+    },
+    "st_rack": {
+      "file": "props/st_rack.png",
+      "fp": [
+        3,
+        1
+      ],
+      "pivot": [
+        66,
+        68
+      ]
+    },
+    "stairs": {
+      "file": "props/stairs.png",
+      "fp": [
+        2,
+        3
+      ],
+      "pivot": [
+        118,
+        42
+      ]
+    },
+    "stairs_rail": {
+      "file": "props/stairs_rail.png",
+      "fp": [
+        2,
+        3
+      ],
+      "pivot": [
+        118,
+        42
+      ]
+    },
+    "tunnel": {
+      "file": "props/tunnel.png",
+      "fp": [
+        3,
+        1
+      ],
+      "pivot": [
+        79,
+        101
+      ]
+    },
+    "wall_corner": {
+      "file": "props/wall_corner.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        57,
+        98
+      ]
+    },
+    "wall_x_light": {
+      "file": "props/wall_x_light.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_x_panel": {
+      "file": "props/wall_x_panel.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_x_pipes": {
+      "file": "props/wall_x_pipes.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_x_plain": {
+      "file": "props/wall_x_plain.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_x_sign": {
+      "file": "props/wall_x_sign.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_x_vent": {
+      "file": "props/wall_x_vent.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_y_light": {
+      "file": "props/wall_y_light.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_y_panel": {
+      "file": "props/wall_y_panel.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_y_pipes": {
+      "file": "props/wall_y_pipes.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_y_plain": {
+      "file": "props/wall_y_plain.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_y_sign": {
+      "file": "props/wall_y_sign.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "wall_y_vent": {
+      "file": "props/wall_y_vent.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        73,
+        98
+      ]
+    },
+    "ws_bench": {
+      "file": "props/ws_bench.png",
+      "fp": [
+        2,
+        1
+      ],
+      "pivot": [
+        66,
+        58
+      ]
+    },
+    "ws_engine": {
+      "file": "props/ws_engine.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        66,
+        48
+      ]
+    },
+    "ws_gantry": {
+      "file": "props/ws_gantry.png",
+      "fp": [
+        1,
+        5
+      ],
+      "pivot": [
+        194,
+        92
+      ]
+    },
+    "ws_rack": {
+      "file": "props/ws_rack.png",
+      "fp": [
+        1,
+        2
+      ],
+      "pivot": [
+        98,
+        66
+      ]
+    },
+    "ws_welder": {
+      "file": "props/ws_welder.png",
+      "fp": [
+        1,
+        1
+      ],
+      "pivot": [
+        66,
+        52
+      ]
+    }
+  },
+  "tile": [
+    64,
+    32
+  ],
+  "tiles": {
+    "conc": 4,
+    "haz": 1,
+    "rock": 3,
+    "steel": 1
+  },
+  "version": 1,
+  "wall_height": 72.0
+}

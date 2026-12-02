@@ -1,685 +1,788 @@
 extends Node2D
+## G11.1 UNDERSTRIKE bunker floor view: one bunker floor as a full-screen, fixed-frame isometric map in the surface
+## map's projection, tile size and pixel art (assets/art/g11_bunker, tools/art/g11_bunker.gd). The whole floor is
+## framed to fit the space between the HUD's top bar and bottom panel; there is no pan, zoom or rotation.
+##
+## Layout (tiles, x to the lower right, y to the lower left; the camera sees the floor from +x +y):
+##   back walls on x = 0 and y = 0, slab lips on the two front edges
+##   lift shaft (4 x 4) in the back corner, two vehicle bays beside it, stairwell on the left
+##   the module room (13 x 7) at the front right behind a low partition with blast doors
+## Reads the authoritative bunker state (understrike11.gd) every frame and never mutates it. Orders go out through
+## `command_requested` so the HUD previews them (blocked reasons) before issuing.
 
-## UNDERSTRIKE G11.1 — Full-screen static bunker floor view.
-## Renders one bunker floor using the same isometric projection and tile
-## scale as the surface map, framed so the whole floor fits the screen.
-## No pan, no zoom, no rotate. All art drawn in code with the game's
-## military palette.
+signal selection_changed(ids: Array)
+signal floor_requested(index: int)
+signal surface_requested
+signal command_requested(cmd: Dictionary)
 
-signal floor_entered(floor_id: int)
-signal floor_left(floor_id: int)
-signal unit_selected(ids: Array[int])
-signal order_issued(cmd: Dictionary)
-signal lift_called(vehicle_id: int, up: bool)
-signal raid_alert(floor_id: int, attacker: int)
-signal view_requested(view: String)
-signal room_selected(def_id: String)
-
-const FLOOR_CELLS := 14
-const CELL_W := 48
-const CELL_H := 24
-
-const ViewUtil = preload("res://presentation/view/view_util.gd")
+const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
+const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
-const Content = preload("res://sim/content.gd")
+const ART := "res://assets/art/g11_bunker/"
 
-const BG := Color("0f1315")
-const FLOOR := Color("2a3338")
-const FLOOR_DARK := Color("1f262a")
-const JOINT := Color("1a2226")
-const WALL := Color("3a4248")
-const WALL_EDGE := Color("4a565c")
-const WALL_SHADOW := Color("0d1418")
-const STEEL := Color("7a898b")
+const W := 20
+const D := 14
+const TW := 32.0
+const TH := 16.0
+const WH := 72.0
+const LIP := 44.0
+const LIFT := Rect2i(1, 1, 4, 4)
+const STAIRS := Rect2i(1, 9, 2, 3)
+const BAYS := [Vector2(8.5, 2.6), Vector2(12.5, 2.6)]
+const ROOM := Rect2i(7, 7, 13, 7)
+const DOOR_X := 11
+const DOOR_Y := 9
+const TUNNEL_X := 15
+const BG := Color("0b0f12")
 const AMBER := Color("e3a83a")
-const OLIVE := Color("8fa24e")
 const TEXT := Color("dcdfd2")
 const DIM := Color("8e9893")
 const RED := Color("e0605a")
 const GREEN := Color("86c85e")
+const FP := {"ws_gantry": Vector2(1, 5), "st_rack": Vector2(3, 1), "pw_gen": Vector2(3, 2), "air_fan": Vector2(3, 3),
+	"sc_console": Vector2(3, 1), "ws_bench": Vector2(2, 1), "bk_lockers": Vector2(2, 1), "bk_table": Vector2(2, 1),
+	"pw_batt": Vector2(2, 1), "air_duct": Vector2(2, 1), "air_filter": Vector2(2, 1), "sc_monitors": Vector2(2, 1),
+	"sc_sandbags": Vector2(2, 1), "ws_rack": Vector2(1, 2), "bk_bunk": Vector2(1, 2), "st_forklift": Vector2(1, 2),
+	"pw_xfmr": Vector2(2, 2), "cn_scaffold": Vector2(2, 2)}
 
-var match_view: Node2D = null
-var entrance_id: int = -1
-var floor_id: int = -1
-var _selection: Array[int] = []
-var _hover_id: int = -1
-var _placing_def: String = ""
-var _attack_move_armed: bool = false
-var _placement_ghost_cell: Vector2i = Vector2i(-1, -1)
-var _placement_valid: bool = false
-var _placement_error: String = ""
-var _floor_data: Dictionary = {}
-var _entrance_data: Dictionary = {}
-var _all_floors: Array = []
-var _lift: Dictionary = {}
-var _units_on_floor: Array = []
-var _raid: Dictionary = {}
-var _powered: bool = false
-var _floor_origin: Vector2 = Vector2.ZERO
-var _cell_size: float = 1.0
+## Module layouts in tile coordinates: [prop, x, y]
+const LAYOUTS := {
+	"workshop": [["ws_gantry", 13.0, 8.2], ["ws_bench", 8.2, 7.3], ["ws_bench", 15.2, 7.3], ["ws_rack", 18.6, 8.0],
+		["ws_rack", 18.6, 10.6], ["ws_engine", 10.0, 11.0], ["ws_welder", 8.0, 12.0], ["gen_crates", 16.5, 12.2],
+		["ws_engine", 11.2, 9.1]],
+	"storage": [["st_rack", 8.0, 8.0], ["st_rack", 8.0, 10.0], ["st_rack", 8.0, 12.0], ["st_rack", 13.0, 8.0],
+		["st_rack", 13.0, 10.0], ["st_forklift", 16.6, 9.6], ["st_pallet", 17.2, 7.6], ["st_barrels", 18.4, 12.2],
+		["st_pallet", 13.4, 12.2], ["gen_crates", 18.4, 7.6]],
+	"barracks": [["bk_bunk", 8.0, 7.6], ["bk_bunk", 9.6, 7.6], ["bk_bunk", 11.2, 7.6], ["bk_bunk", 13.4, 7.6],
+		["bk_bunk", 15.0, 7.6], ["bk_lockers", 17.2, 7.4], ["bk_table", 15.4, 11.4], ["bk_rack", 18.6, 9.4],
+		["bk_rack", 18.6, 10.4], ["gen_crates", 18.4, 12.4]],
+	"power": [["pw_gen", 8.0, 7.8], ["pw_gen", 8.0, 10.9], ["pw_xfmr", 12.6, 9.0], ["pw_batt", 16.4, 7.6],
+		["pw_batt", 16.4, 9.2], ["pw_batt", 16.4, 10.8], ["st_barrels", 12.8, 12.2]],
+	"air": [["air_fan", 8.0, 8.4], ["air_fan", 12.4, 8.4], ["air_filter", 17.2, 7.6], ["air_filter", 17.2, 9.4],
+		["air_duct", 8.0, 7.3], ["air_duct", 10.0, 7.3], ["air_duct", 13.0, 7.3], ["air_duct", 15.0, 7.3],
+		["gen_crates", 18.4, 12.3]],
+	"security": [["sc_console", 8.4, 8.0], ["sc_monitors", 13.0, 7.4], ["sc_rack", 17.0, 7.5], ["sc_rack", 18.2, 7.5],
+		["sc_sandbags", 10.8, 9.3], ["sc_ammo", 16.6, 11.6], ["sc_ammo", 17.8, 11.6], ["sc_console", 13.6, 11.0]],
+	"_unfitted": [["cn_cones", 9.0, 9.0], ["cn_rubble", 14.6, 10.6], ["cn_lamp", 17.6, 8.0], ["cn_rubble", 10.4, 12.2],
+		["cn_cones", 16.0, 12.4]],
+	"_building": [["cn_scaffold", 9.0, 8.6], ["cn_scaffold", 13.6, 8.6], ["cn_lamp", 12.0, 11.8], ["cn_pallet", 17.0, 8.0],
+		["cn_pallet", 17.0, 9.2], ["cn_rubble", 8.2, 12.2], ["cn_cones", 15.6, 12.4]],
+}
+const LIGHTS_HALL := [Vector2(3.0, 3.0), Vector2(8.5, 2.6), Vector2(12.5, 2.6), Vector2(17.0, 3.0), Vector2(3.4, 7.6),
+	Vector2(3.4, 11.8)]
+const LIGHTS_ROOM := [Vector2(9.5, 9.0), Vector2(13.5, 9.0), Vector2(17.5, 9.0), Vector2(9.5, 12.2), Vector2(13.5, 12.2),
+	Vector2(17.5, 12.2)]
+
+var mv = null
+var fid := 0
+var entrance_id := -1
+var floor_index := 0
+var selection: Array = []
+var content_rect := Rect2(0, 0, 1600, 700)
+var hover_id := -1
+var hover_area := ""
+var _scale := 1.0
+var _tex: Dictionary = {}
+var _props: Dictionary = {}
+var _tiles: Dictionary = {}
+var _loaded := false
+var _glows: Node2D
+var _labels: Node2D
+var _drag_from = null
+var _drag_now := Vector2.ZERO
+var _units: Array = []   # last drawn: [{id, rect (screen), unit}]
+var _t := 0.0
+var _cabin := {"visible": false, "here": false, "z": 0.0}
+
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_glows = Node2D.new()
+	_glows.name = "Lights"
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glows.material = mat
+	_glows.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_glows.draw.connect(_draw_lights)
+	add_child(_glows)
+	_labels = Node2D.new()
+	_labels.name = "Labels"
+	_labels.top_level = true
+	_labels.draw.connect(_draw_labels)
+	add_child(_labels)
 	hide()
 
-func _process(delta: float) -> void:
-	if not is_inside_tree() or not visible or match_view == null:
-		return
-	var w: SimWorld = match_view.get("world")
-	if w == null:
-		return
-	_refresh_floor_state(w)
-	queue_redraw()
 
-func enter(entrance_id_arg: int, floor_id_arg: int, match_view_arg: Node2D) -> void:
-	match_view = match_view_arg
-	entrance_id = entrance_id_arg
-	var w: SimWorld = match_view.get("world")
-	_entrance_data = w.entities.get(entrance_id, {})
-	_all_floors = _entrance_data.get("understrike_floors", [])
-	_lift = _entrance_data.get("understrike_lift", {})
-	var resolved_floor_id: int = floor_id_arg
-	if _all_floors.size() > 0:
-		var found: bool = false
-		for f in _all_floors:
-			if int(f.id) == floor_id_arg:
-				found = true
-				break
-		if not found:
-			resolved_floor_id = int(_all_floors[0].id)
-	floor_id = resolved_floor_id
-	_floor_data = Understrike11._floor(_entrance_data, floor_id)
-	_selection = []
-	_hover_id = -1
-	_placing_def = ""
-	_attack_move_armed = false
-	_powered = Understrike11.bunker_has_power(w, _entrance_data)
+# ---------------------------------------------------------------- public API
+func open(match_view, player_fid: int, bunker_id: int, index: int) -> void:
+	mv = match_view
+	fid = player_fid
+	entrance_id = bunker_id
+	_load_art()
+	floor_index = -1
+	set_floor(index)
 	show()
-	emit_signal("floor_entered", floor_id)
-	queue_redraw()
 
-func leave() -> void:
-	emit_signal("floor_left", floor_id)
+
+func close() -> void:
+	selection.clear()
+	hover_id = -1
+	_drag_from = null
 	hide()
-	match_view = null
-	entrance_id = -1
-	floor_id = -1
-	_selection = []
-	_hover_id = -1
-	_placing_def = ""
 
-func switch_floor(new_floor_id: int) -> void:
-	floor_id = new_floor_id
-	var w: SimWorld = match_view.get("world")
-	_entrance_data = w.entities.get(entrance_id, {})
-	_floor_data = Understrike11._floor(_entrance_data, floor_id)
-	_lift = _entrance_data.get("understrike_lift", {})
-	_selection = []
-	_hover_id = -1
-	_placing_def = ""
-	_attack_move_armed = false
-	_powered = Understrike11.bunker_has_power(w, _entrance_data)
-	emit_signal("floor_entered", floor_id)
+
+func set_floor(index: int) -> void:
+	var clamped := clampi(index, 0, maxi(0, floors().size() - 1))
+	if clamped != floor_index:
+		selection.clear()
+		selection_changed.emit(selection.duplicate())
+	floor_index = clamped
+
+
+func set_content_rect(r: Rect2) -> void:
+	content_rect = r
+
+
+func world() -> SimWorld:
+	return mv.get("_world") as SimWorld if mv != null else null   # never mv.world: that getter joins the sim
+
+
+func entrance() -> Dictionary:
+	var w := world()
+	return w.entities.get(entrance_id, {}) if w != null else {}
+
+
+func floors() -> Array:
+	return entrance().get("understrike_floors", [])
+
+
+func current_floor() -> Dictionary:
+	var f := floors()
+	return f[floor_index] if floor_index >= 0 and floor_index < f.size() else {}
+
+
+## Units on this floor the player can select: parked vehicles, cargo on a docked cabin, stationed infantry.
+func floor_units() -> Array:
+	var out: Array = []
+	var e := entrance()
+	var floor := current_floor()
+	if floor.is_empty():
+		return out
+	out.append_array(floor.get("vehicles", []))
+	if bool(_cabin.get("here", false)):
+		out.append_array(e.get("understrike_lift", {}).get("units", []))
+	out.append_array(Understrike11.infantry_on_floor(e, int(floor.id)))
+	return out
+
+
+func selected_units() -> Array:
+	return floor_units().filter(func(u): return selection.has(int(u.id)))
+
+
+func hover_text() -> String:
+	if hover_id >= 0:
+		for u in floor_units():
+			if int(u.id) == hover_id:
+				var d := Content.unit(String(u.def))
+				var hp := roundi(100.0 * float(u.get("hp", 1)) / maxf(1.0, float(u.get("max_hp", 1))))
+				return "%s  ·  %d%% health" % [String(d.get("name", u.def)), hp]
+	var floor := current_floor()
+	match hover_area:
+		"lift": return "Main lift  ·  select vehicles, then right-click here to send them to the surface"
+		"stairs": return "Stairwell  ·  select infantry, then right-click here to deploy them to the surface"
+		"tunnel": return "Surface exit  ·  select vehicles, then right-click here to deploy them through it"
+		"bay": return "Vehicle bay  ·  lower vehicles from the surface with the lift"
+		"room":
+			var room: Dictionary = floor.get("room", {})
+			if room.is_empty():
+				return "Module slot  ·  build a module from the command card"
+			return "%s  ·  %s" % [Understrike11.ROOMS[room.type].name, Understrike11.ROOMS[room.type].function]
+	return ""
+
+
+# ---------------------------------------------------------------- art
+func _load_art() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	var p := ART + "manifest.json"
+	if not FileAccess.file_exists(p):
+		push_warning("UnderFloorView: %s missing (run tools/art/g11_bunker.gd)" % p)
+		return
+	var man = JSON.parse_string(FileAccess.get_file_as_string(p))
+	if not (man is Dictionary):
+		return
+	for name in man.get("props", {}):
+		var rec: Dictionary = man.props[name]
+		var t := _load_tex(ART + String(rec.file))
+		if t != null:
+			_tex[name] = t
+			_props[name] = Vector2(float(rec.pivot[0]), float(rec.pivot[1]))
+	for kind in man.get("tiles", {}):
+		var arr: Array = []
+		for v in int(man.tiles[kind]):
+			var t2 := _load_tex(ART + "tiles/%s_%d.png" % [kind, v])
+			if t2 != null:
+				arr.append(t2)
+		_tiles[kind] = arr
+
+
+static func _load_tex(path: String) -> Texture2D:
+	if FileAccess.file_exists(path):
+		var bytes := FileAccess.get_file_as_bytes(path)
+		var im := Image.new()
+		if not bytes.is_empty() and im.load_png_from_buffer(bytes) == OK:
+			return ImageTexture.create_from_image(im)
+	if ResourceLoader.exists(path):
+		var t = load(path)
+		if t is Texture2D:
+			return t
+	return null
+
+
+# ---------------------------------------------------------------- projection + framing
+static func iso(x: float, y: float, z: float = 0.0) -> Vector2:
+	return Vector2((x - y) * TW, (x + y) * TH - z)
+
+
+static func cell_of(local: Vector2) -> Vector2:
+	var a := local.x / TW
+	var b := local.y / TH
+	return Vector2((a + b) * 0.5, (b - a) * 0.5)
+
+
+func _fit() -> void:
+	var bounds := Rect2(-D * TW - 20.0, -WH - 40.0, (W + D) * TW + 40.0, (W + D) * TH + WH + LIP + 64.0)
+	var s := minf(content_rect.size.x / bounds.size.x, content_rect.size.y / bounds.size.y)
+	_scale = clampf(floorf(s * 4.0) / 4.0, 0.5, 3.0)
+	var origin := content_rect.get_center() - bounds.get_center() * _scale
+	position = origin.round()
+	scale = Vector2(_scale, _scale)
+
+
+func to_screen(cell: Vector2, z: float = 0.0) -> Vector2:
+	return position + iso(cell.x, cell.y, z) * _scale
+
+
+# ---------------------------------------------------------------- frame
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_t += delta
+	_fit()
+	_update_cabin()
+	_update_hover()
 	queue_redraw()
+	_glows.queue_redraw()
+	_labels.queue_redraw()
 
-func return_to_surface() -> void:
-	emit_signal("view_requested", "surface")
 
-func _refresh_floor_state(w: SimWorld) -> void:
-	_entrance_data = w.entities.get(entrance_id, {})
-	if _entrance_data.is_empty():
+func _update_cabin() -> void:
+	_cabin = {"visible": false, "here": false, "z": 0.0}
+	var lift: Dictionary = entrance().get("understrike_lift", {})
+	if lift.is_empty() or current_floor().is_empty():
 		return
-	_all_floors = _entrance_data.get("understrike_floors", [])
-	_floor_data = Understrike11._floor(_entrance_data, floor_id)
-	_lift = _entrance_data.get("understrike_lift", {})
-	_raid = _floor_data.get("raid", {})
-	_rebuild_unit_lists(w)
-	_powered = Understrike11.bunker_has_power(w, _entrance_data)
-	if _placing_def != "":
-		_validate_placement(w)
-
-func _rebuild_unit_lists(w: SimWorld) -> void:
-	_units_on_floor = []
-	var inf := Understrike11.bunked_infantry(_entrance_data)
-	for unit in inf:
-		if Understrike11.infantry_floor(_entrance_data, unit) == floor_id:
-			_units_on_floor.append(unit)
-	var floor_vehicles: Array = _floor_data.get("vehicles", [])
-	for v in floor_vehicles:
-		_units_on_floor.append(v)
-	var lift_units: Array = _lift.get("units", [])
-	for u in lift_units:
-		if int(_lift.get("floor_id", -1)) == floor_id:
-			_units_on_floor.append(u)
-
-func _issue_cmd(cmd: Dictionary) -> void:
-	if match_view != null and match_view.has_method("issue"):
-		match_view.issue(cmd)
-
-func _cell_to_screen(gx: int, gy: int) -> Vector2:
-	var sx: float = float(gx - gy) * (CELL_W * 0.5) * _cell_size + _floor_origin.x
-	var sy: float = float(gx + gy) * (CELL_H * 0.5) * _cell_size + _floor_origin.y
-	return Vector2(sx, sy)
-
-func _screen_to_cell(sx: float, sy: float) -> Vector2i:
-	var rel_x: float = (sx - _floor_origin.x) / _cell_size
-	var rel_y: float = (sy - _floor_origin.y) / _cell_size
-	var gx: float = (rel_x / (CELL_W * 0.5) + rel_y / (CELL_H * 0.5)) * 0.5
-	var gy: float = (rel_y / (CELL_H * 0.5) - rel_x / (CELL_W * 0.5)) * 0.5
-	return Vector2i(floori(gx), floori(gy))
-
-func _fit_floor_to_screen() -> void:
-	var vs: Vector2 = get_viewport_rect().size
-	var floor_w_px: float = FLOOR_CELLS * CELL_W * 0.5
-	var floor_h_px: float = FLOOR_CELLS * CELL_H * 0.5
-	var scale_w: float = (vs.x - 340) / (floor_w_px * 2.0)
-	var scale_h: float = (vs.y - 120) / (floor_h_px * 2.0)
-	_cell_size = clampf(mini(scale_w, scale_h), 0.5, 1.5)
-	var avail_w: float = vs.x - 340
-	var avail_h: float = vs.y - 120
-	var used_w: float = floor_w_px * 2.0 * _cell_size
-	var used_h: float = floor_h_px * 2.0 * _cell_size
-	_floor_origin = Vector2((avail_w - used_w) * 0.5 + 20, (avail_h - used_h) * 0.5 + 60)
-
-func _validate_placement(w: SimWorld) -> void:
-	_placement_valid = false
-	_placement_error = ""
-	if _placing_def == "":
+	var target_depth := 0
+	var fl := floors()
+	for i in fl.size():
+		if int(fl[i].id) == int(lift.get("floor_id", -1)):
+			target_depth = i + 1
+	if target_depth == 0:
 		return
-	var cost: Dictionary = Content.building(_placing_def).get("cost", {})
-	var fid: int = int(match_view.get("player_fid"))
-	if not w.can_afford(fid, cost):
-		_placement_error = "Insufficient resources."
+	var f := 0.0   # fraction of the way from the surface (0) to the target floor (1)
+	var phase := String(lift.get("phase", ""))
+	var progress := clampf(float(lift.get("ticks", 0)) / Understrike11.TRAVEL_TICKS, 0.0, 1.0)
+	if bool(lift.get("up", false)):
+		match phase:
+			"opening": f = 1.0
+			"travelling": f = smoothstep(0.0, 1.0, progress)
+	else:
+		match phase:
+			"travelling": f = smoothstep(0.0, 1.0, 1.0 - progress)
+			"closing": f = 1.0
+	var gap := f * target_depth - float(floor_index + 1)   # < 0: cabin above this floor, > 0: below
+	if absf(gap) >= 1.0:
 		return
-	if _placement_ghost_cell.x < 0:
-		_placement_error = "Move cursor onto the floor."
+	_cabin = {"visible": true, "here": absf(gap) < 0.02, "z": -gap * 110.0}
+
+
+# ---------------------------------------------------------------- drawing (floor space)
+func _draw() -> void:
+	var vp := get_viewport_rect().size
+	draw_rect(Rect2(-position / _scale, vp / _scale), BG)
+	var floor := current_floor()
+	if floor.is_empty() or _tiles.is_empty():
 		return
-	var sim_room: Dictionary = _floor_data.get("room", {})
-	if not sim_room.is_empty():
-		_placement_error = "This floor already has a room."
+	_draw_rock()
+	_draw_floor(floor)
+	_draw_markings(floor)
+	_draw_lips()
+	_draw_objects(floor)
+
+
+func _tile(kind: String, x: int, y: int) -> Texture2D:
+	var arr: Array = _tiles.get(kind, [])
+	if arr.is_empty():
+		return null
+	var h := posmod(x * 73 + y * 151 + posmod(x * y, 7), 23)
+	return arr[0] if h > arr.size() * 3 else arr[h % arr.size()]
+
+
+func _draw_rock() -> void:
+	for y in range(-7, D + 1):
+		for x in range(-7, W + 1):
+			if x >= 0 and y >= 0:
+				continue
+			var a := clampf(1.05 - float(maxi(-x, -y)) * 0.15, 0.0, 1.0)
+			var t := _tile("rock", x, y)
+			if t != null and a > 0.0:
+				draw_texture(t, iso(x, y, WH) - Vector2(32, 0), Color(0.78, 0.78, 0.78, a))
+
+
+func _draw_floor(floor: Dictionary) -> void:
+	var dark := _dim(floor)
+	# openings first: the slab drawn after them hides the parts of the shaft and stairwell under the floor in front
+	_sprite("lift_pit", Vector2(LIFT.position), 0.0, dark)
+	_sprite("stairs", Vector2(STAIRS.position), 0.0, dark)
+	for y in D:
+		for x in W:
+			if LIFT.has_point(Vector2i(x, y)) or STAIRS.has_point(Vector2i(x, y)):
+				continue
+			var t := _tile("conc", x, y)
+			if t != null:
+				draw_texture(t, iso(x, y) - Vector2(32, 0), dark)
+
+
+## Painted floor markings: vehicle bay brackets, the walkway lane and the module-slot tape.
+func _draw_markings(floor: Dictionary) -> void:
+	var paint := Color(0.86, 0.68, 0.24, 0.85)
+	for c in BAYS:
+		var corners := [Vector2(-1.5, -1.4), Vector2(1.5, -1.4), Vector2(1.5, 1.4), Vector2(-1.5, 1.4)]
+		for k in 4:
+			var a: Vector2 = c + corners[k]
+			var b: Vector2 = a.lerp(c + corners[(k + 1) % 4], 0.25)
+			var p: Vector2 = a.lerp(c + corners[(k + 3) % 4], 0.25)
+			draw_line(iso(a.x, a.y), iso(b.x, b.y), paint, 2.0)
+			draw_line(iso(a.x, a.y), iso(p.x, p.y), paint, 2.0)
+	var lane := Color(0.86, 0.68, 0.24, 0.45)
+	var x := 5.6
+	while x < W - 0.4:
+		draw_line(iso(x, 5.6), iso(minf(x + 0.5, W - 0.2), 5.6), lane, 2.0)
+		x += 0.9
+	var y := 5.6
+	while y < D - 0.4:
+		draw_line(iso(5.6, y), iso(5.6, minf(y + 0.5, D - 0.2)), lane, 2.0)
+		y += 0.9
+	if floor.get("room", {}).is_empty():
+		var r := Rect2(ROOM.position.x + 0.6, ROOM.position.y + 0.6, ROOM.size.x - 1.2, ROOM.size.y - 1.2)
+		var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+		for k in 4:
+			var a2: Vector2 = pts[k]
+			var b2: Vector2 = pts[(k + 1) % 4]
+			var n := int(a2.distance_to(b2) / 0.5)
+			for s in n:
+				if s % 2 == 0:
+					var p0 := a2.lerp(b2, float(s) / n)
+					var p1 := a2.lerp(b2, float(s + 1) / n)
+					draw_line(iso(p0.x, p0.y), iso(p1.x, p1.y), Color(0.86, 0.68, 0.24, 0.7), 2.0)
+
+
+func _draw_lips() -> void:
+	for x in W:
+		_sprite("lip_y", Vector2(x, D - 1))
+	for y in D:
+		_sprite("lip_x", Vector2(W - 1, y))
+
+
+func _sprite(name: String, cell: Vector2, z: float = 0.0, mod: Color = Color.WHITE) -> void:
+	var t: Texture2D = _tex.get(name)
+	if t == null:
 		return
-	_placement_valid = true
+	var piv: Vector2 = _props.get(name, Vector2.ZERO)
+	draw_texture(t, iso(cell.x, cell.y, z) - piv, mod)
+
+
+func _dim(floor: Dictionary) -> Color:
+	if floor.has("occupied_by"):
+		return Color(0.80, 0.64, 0.62)
+	if not _powered():
+		return Color(0.64, 0.62, 0.58)
+	return Color.WHITE
+
+
+func _powered() -> bool:
+	var w := world()
+	var e := entrance()
+	return w != null and not e.is_empty() and Understrike11.bunker_has_power(w, e)
+
+
+func _draw_objects(floor: Dictionary) -> void:
+	var items: Array = []   # [sort key, callable]
+	var dark := _dim(floor)
+	items.append([-2.0, _sprite.bind("wall_corner", Vector2.ZERO, 0.0, dark)])
+	var tunnel := floor.has("surface_exit")
+	for x in W:
+		if tunnel and x >= TUNNEL_X and x < TUNNEL_X + 3:
+			continue
+		items.append([float(x) - 0.6, _sprite.bind("wall_x_" + _wall_deco(x), Vector2(x, 0), 0.0, dark)])
+	if tunnel:
+		items.append([float(TUNNEL_X) - 0.6, _sprite.bind("tunnel", Vector2(TUNNEL_X, 0), 0.0, dark)])
+	for y in D:
+		items.append([float(y) - 0.6, _sprite.bind("wall_y_" + _wall_deco(y + 3), Vector2(0, y), 0.0, dark)])
+	if floor.has("boring"):
+		items.append([float(TUNNEL_X) + 0.8, _sprite.bind("bore", Vector2(TUNNEL_X + 0.4, 0.15), 0.0, dark)])
+	# partitions + blast doors around the module room
+	for x in range(ROOM.position.x, W):
+		if x == DOOR_X:
+			items.append([float(x + ROOM.position.y) + 0.4, _sprite.bind("door_x", Vector2(x, ROOM.position.y), 0.0, dark)])
+		elif x != DOOR_X + 1:
+			items.append([float(x + ROOM.position.y) - 0.1, _sprite.bind("part_x", Vector2(x, ROOM.position.y), 0.0, dark)])
+	for y in range(ROOM.position.y + 1, D):
+		if y == DOOR_Y:
+			items.append([float(ROOM.position.x + y) + 0.4, _sprite.bind("door_y", Vector2(ROOM.position.x, y), 0.0, dark)])
+		elif y != DOOR_Y + 1:
+			items.append([float(ROOM.position.x + y) - 0.1, _sprite.bind("part_y", Vector2(ROOM.position.x, y), 0.0, dark)])
+	items.append([float(STAIRS.position.x + STAIRS.position.y) - 1.0, _sprite.bind("stairs_rail", Vector2(STAIRS.position), 0.0, dark)])
+	# lift: cabin (when on or near this floor), then the rim and guide posts
+	var lift_key := float(LIFT.position.x + LIFT.position.y)
+	if bool(_cabin.visible):
+		var shade := dark.darkened(clampf(-float(_cabin.z) / 110.0, 0.0, 1.0) * 0.6)
+		items.append([lift_key + 0.1, _sprite.bind("lift_cabin", Vector2(LIFT.position), float(_cabin.z), shade)])
+	items.append([lift_key + 0.2, _sprite.bind("lift_rim", Vector2(LIFT.position), 0.0, dark)])
+	# module props
+	var room: Dictionary = floor.get("room", {})
+	var layout_key := "_unfitted"
+	if not room.is_empty():
+		layout_key = "_building" if int(room.get("remaining_ticks", 0)) > 0 else String(room.type)
+	for rec in LAYOUTS.get(layout_key, []):
+		var fp: Vector2 = FP.get(String(rec[0]), Vector2.ONE)
+		var key := float(rec[1]) + float(rec[2]) + (fp.x + fp.y) * 0.5
+		items.append([key, _sprite.bind(String(rec[0]), Vector2(float(rec[1]), float(rec[2])), 0.0, dark)])
+	# units
+	_units.clear()
+	for u in _unit_slots(floor):
+		var cell: Vector2 = u.cell
+		items.append([cell.x + cell.y, _draw_unit.bind(u)])
+	items.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	for it in items:
+		(it[1] as Callable).call()
+
+
+func _wall_deco(i: int) -> String:
+	if i % 5 == 2:
+		return "light"
+	if i % 7 == 4:
+		return "panel"
+	if i % 9 == 6:
+		return "vent"
+	if i % 11 == 8:
+		return "sign"
+	return "pipes" if i % 2 == 0 else "plain"
+
+
+# ---------------------------------------------------------------- units
+## Where each unit on this floor stands (tile coords). Parked vehicles take the bays, cabin cargo the lift deck,
+## infantry form up in the hall (or in the barracks), raiders hold the lift landing.
+func _unit_slots(floor: Dictionary) -> Array:
+	var out: Array = []
+	var e := entrance()
+	var vehicles: Array = floor.get("vehicles", [])
+	for i in vehicles.size():
+		var bay: Vector2 = BAYS[i % BAYS.size()] + Vector2(0, float(i / BAYS.size()) * 1.2)
+		out.append({"unit": vehicles[i], "cell": bay, "facing": PI * 0.25, "side": fid})
+	if bool(_cabin.visible):
+		var cargo: Array = e.get("understrike_lift", {}).get("units", [])
+		var spots := [Vector2(2.4, 3.6), Vector2(3.6, 2.4), Vector2(2.4, 2.4)]
+		for i in cargo.size():
+			out.append({"unit": cargo[i], "cell": Vector2(LIFT.position) + spots[i % 3], "facing": PI * 0.25,
+				"side": fid, "z": float(_cabin.z)})
+	var troops := Understrike11.infantry_on_floor(e, int(floor.id))
+	var room: Dictionary = floor.get("room", {})
+	var barracks: bool = room.get("type", "") == "barracks" and int(room.get("remaining_ticks", 0)) == 0
+	for i in troops.size():
+		var unit: Dictionary = troops[i]
+		var cell: Vector2
+		if unit.has("understrike_march"):
+			cell = Vector2(STAIRS.position) + Vector2(0.6 + (i % 2) * 0.7, 0.8 + (i % 3) * 0.7)
+		elif barracks:
+			cell = Vector2(8.6 + (i % 8) * 1.1, 10.2 + float(i / 8) * 0.9)
+		else:
+			cell = Vector2(3.2 + (i % 3) * 0.7, 6.4 + float(i / 3) * 0.75)
+		out.append({"unit": unit, "cell": cell, "facing": PI * 0.25, "side": fid})
+	var hostile_owner := int(floor.get("occupied_by", floor.get("raid", {}).get("owner", -1)))
+	if hostile_owner >= 0:
+		var strength := int(floor.get("occupation_strength", floor.get("raid", {}).get("strength", 2)))
+		var def := _hostile_def(hostile_owner)
+		var occupied := floor.has("occupied_by")
+		for i in clampi(strength, 1, 8):
+			var cell := Vector2(6.2 + (i % 4) * 0.8, 4.2 + float(i / 4) * 0.8) if not occupied \
+				else Vector2(10.0 + (i % 4) * 1.4, 10.0 + float(i / 4) * 1.2)
+			out.append({"unit": {"id": -100 - i, "def": def, "hp": 1, "max_hp": 1}, "cell": cell, "facing": PI * 1.25,
+				"side": hostile_owner, "hostile": true})
+	return out
+
+
+func _hostile_def(owner: int) -> String:
+	var w := world()
+	if w == null or not w.factions.has(owner):
+		return "rifleman"
+	var role := Content.role(String(w.factions[owner].get("faction_def", "")), "infantry")
+	var spawns: Array = Content.production(role).get("spawns", [])
+	return String(spawns[0]) if not spawns.is_empty() else role
+
+
+func _draw_unit(slot: Dictionary) -> void:
+	var u: Dictionary = slot.unit
+	var cell: Vector2 = slot.cell
+	var z := float(slot.get("z", 0.0))
+	var col: Color = mv.team_color(int(slot.side)) if mv != null and mv.has_method("team_color") else Color(0.5, 0.7, 0.9)
+	var hostile := bool(slot.get("hostile", false))
+	var firing := hostile and int(_t * 3.0 + cell.x * 2.0) % 5 == 0
+	var proxy := {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": float(slot.facing),
+		"moving": u.has("understrike_march"), "firing": 1 if firing else 0}
+	var spr := ArtCatalog.entity_sprite(proxy, col, _t)
+	var tex: Texture2D = spr.get("texture")
+	if tex == null:
+		return
+	var anchor := iso(cell.x, cell.y, z)
+	var sel := selection.has(int(u.id))
+	if sel or hover_id == int(u.id):
+		var big := not Understrike11.bunked_infantry(entrance()).has(u)
+		var ring := ArtCatalog.selection_ring(1.5 if big else 0.6)
+		draw_texture(ring, anchor - ring.get_size() * 0.5, Color(1, 1, 1, 1.0 if sel else 0.55))
+	var off: Vector2 = spr.get("offset", Vector2.ZERO)
+	var mod := Color(1, 0.86, 0.86) if hostile else Color.WHITE
+	if bool(spr.get("flip_h", false)):
+		draw_texture_rect(tex, Rect2(anchor + Vector2(-off.x, off.y), Vector2(-tex.get_size().x, tex.get_size().y)), false, mod)
+	else:
+		draw_texture(tex, anchor + off, mod)
+	if hostile:
+		return
+	var hp := float(u.get("hp", 1)) / maxf(1.0, float(u.get("max_hp", 1)))
+	if hp < 0.999 or sel:
+		var bw := 22.0
+		var bp := anchor + Vector2(-bw * 0.5, off.y - 5.0)
+		draw_rect(Rect2(bp, Vector2(bw, 3)), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(bp, Vector2(bw * hp, 3)), GREEN if hp > 0.5 else (AMBER if hp > 0.25 else RED))
+	var rect := Rect2(anchor + off, tex.get_size())
+	_units.append({"id": int(u.id), "rect": Rect2(position + rect.position * _scale, rect.size * _scale), "unit": u})
+
+
+# ---------------------------------------------------------------- lights (additive child)
+func _draw_lights() -> void:
+	var floor := current_floor()
+	if floor.is_empty() or not visible:
+		return
+	var powered := _powered()
+	var raid := floor.has("raid") or floor.has("occupied_by")
+	var room: Dictionary = floor.get("room", {})
+	for c in LIGHTS_HALL:
+		_glow("glow_cool" if powered else "glow_amber", c, 0.42 if powered else 0.40 + 0.12 * sin(_t * 2.0 + c.x))
+	for c in LIGHTS_ROOM:
+		var lit := powered and not room.is_empty()
+		_glow("glow_warm" if lit else "glow_amber", c, 0.45 if lit else 0.25)
+	if raid:
+		var pulse := 0.55 + 0.45 * absf(sin(_t * 3.2))
+		_glow("glow_red", Vector2(6.5, 4.2), pulse)
+		_glow("glow_red", Vector2(13.0, 10.0) if floor.has("occupied_by") else Vector2(3.0, 3.0), pulse * 0.8)
+
+
+func _glow(name: String, cell: Vector2, a: float) -> void:
+	var t: Texture2D = _tex.get(name)
+	if t != null:
+		_glows.draw_texture(t, iso(cell.x, cell.y) - t.get_size() * 0.5, Color(1, 1, 1, clampf(a, 0.0, 1.0)))
+
+
+# ---------------------------------------------------------------- labels (screen space)
+func _label(p: Vector2, text: String, col: Color, size: int, bold := true, center := false) -> void:
+	var f: Font = UiKit.font(bold)
+	var pos := p
+	if center:
+		pos.x -= f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 0.5
+	_labels.draw_string_outline(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0, 0, 0, 0.85))
+	_labels.draw_string(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+
+
+func _draw_labels() -> void:
+	var floor := current_floor()
+	if floor.is_empty() or not visible:
+		return
+	var e := entrance()
+	var w := world()
+	var room: Dictionary = floor.get("room", {})
+	var name := "MODULE SLOT"
+	if not room.is_empty():
+		name = String(Understrike11.ROOMS[room.type].name).to_upper()
+	_label(to_screen(Vector2(ROOM.position.x + 0.6, ROOM.position.y + 0.3), 40.0), name, AMBER, 14)
+	var lift: Dictionary = e.get("understrike_lift", {})
+	var lift_text := "LIFT  ·  at surface"
+	if bool(_cabin.get("here", false)):
+		lift_text = "LIFT  ·  here"
+	elif not lift.is_empty():
+		lift_text = "LIFT  ·  moving"
+	_label(to_screen(Vector2(LIFT.position.x + 2.0, LIFT.position.y + 4.7)), lift_text, TEXT, 13, true, true)
+	var up := "SURFACE" if floor_index == 0 else "B%d" % floor_index
+	var below := "B%d" % (floor_index + 2) if floor_index + 1 < floors().size() else "none"
+	_label(to_screen(Vector2(STAIRS.position.x + 1.0, STAIRS.position.y + 3.7)), "STAIRS  up %s  ·  down %s" % [up, below], TEXT, 12, true, true)
+	var vehicles: Array = floor.get("vehicles", [])
+	for i in BAYS.size():
+		_label(to_screen(BAYS[i] + Vector2(1.2, 1.9)), "BAY %d" % (i + 1), TEXT if i < vehicles.size() else DIM, 12, true, true)
+	var centre := to_screen(Vector2(ROOM.position.x + ROOM.size.x * 0.5, ROOM.position.y + ROOM.size.y * 0.5), 46.0)
+	if room.is_empty():
+		_label(centre, "Build a module from the command card", TEXT, 14, true, true)
+	elif int(room.get("remaining_ticks", 0)) > 0:
+		var p := 1.0 - float(room.remaining_ticks) / Understrike11.ROOM_BUILD_TICKS
+		var bw := 180.0
+		var bp := centre + Vector2(-bw * 0.5, 8.0)
+		_labels.draw_rect(Rect2(bp - Vector2(1, 1), Vector2(bw + 2, 8)), Color(0, 0, 0, 0.8))
+		_labels.draw_rect(Rect2(bp, Vector2(bw * p, 6)), AMBER)
+		var paused := w != null and not Understrike11.bunker_has_power(w, e)
+		_label(centre, "CONSTRUCTION PAUSED  ·  no power" if paused else "BUILDING %s  %d%%" % [name, int(p * 100.0)], AMBER, 14, true, true)
+	var banner := ""
+	var bcol := RED
+	if floor.has("occupied_by"):
+		banner = "SECTOR OCCUPIED  ·  hostile strength %d" % int(floor.get("occupation_strength", 2))
+	elif floor.has("raid"):
+		banner = "RAID  ·  raiders at the lift landing"
+	elif int(floor.get("repair_ticks", 0)) > 0:
+		banner = "RESTORING SECTOR"
+		bcol = AMBER
+	elif not _powered():
+		banner = "POWER OFFLINE  ·  emergency lighting"
+		bcol = AMBER
+	if banner != "":
+		var bpos := to_screen(Vector2(LIFT.position.x + 8.0, LIFT.position.y - 0.5), WH + 30.0)
+		_label(bpos, banner, Color(bcol, 0.75 + 0.25 * sin(_t * 4.0)), 16, true, true)
+	var badge := content_rect.position + Vector2(16, 34)
+	_label(badge, "B%d" % (floor_index + 1), AMBER, 28)
+	_label(badge + Vector2(60, -6), name if not room.is_empty() else "UNFITTED FLOOR", TEXT, 16)
+	_label(badge + Vector2(60, 14), "%s  ·  floor %d of %d" % [String(floor.get("rock", "rock")).capitalize(), floor_index + 1, floors().size()], DIM, 12, false)
+	var keys := "V / Esc  surface     PgUp / PgDn / wheel  floors"
+	var kf: Font = UiKit.font(false)
+	_label(Vector2(content_rect.end.x - 16 - kf.get_string_size(keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, content_rect.position.y + 26), keys, DIM, 12, false)
+	if _drag_from != null and (_drag_now - (_drag_from as Vector2)).length() > 6.0:
+		var r := Rect2(_drag_from as Vector2, _drag_now - (_drag_from as Vector2)).abs()
+		_labels.draw_rect(r, Color(0.62, 0.95, 0.55, 0.12))
+		_labels.draw_rect(r, Color(0.62, 0.95, 0.55, 0.8), false, 1.0)
+
+
+# ---------------------------------------------------------------- input
+func _update_hover() -> void:
+	var m := get_viewport().get_mouse_position()
+	hover_id = -1
+	if not content_rect.has_point(m):
+		hover_area = ""
+		return
+	for i in range(_units.size() - 1, -1, -1):
+		if (_units[i].rect as Rect2).has_point(m):
+			hover_id = int(_units[i].id)
+			break
+	hover_area = _area_at(cell_of((m - position) / _scale))
+
+
+func _area_at(c: Vector2) -> String:
+	var ci := Vector2i(floori(c.x), floori(c.y))
+	if LIFT.has_point(ci):
+		return "lift"
+	if STAIRS.has_point(ci):
+		return "stairs"
+	if current_floor().has("surface_exit") and c.y < 1.5 and c.x >= TUNNEL_X and c.x < TUNNEL_X + 3:
+		return "tunnel"
+	for b in BAYS:
+		if absf(c.x - b.x) < 1.6 and absf(c.y - b.y) < 1.5:
+			return "bay"
+	if ROOM.has_point(ci):
+		return "room"
+	return ""
+
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or match_view == null:
+	if not visible:
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.pressed:
-			match mb.button_index:
-				MOUSE_BUTTON_LEFT: _on_left_press(mb)
-				MOUSE_BUTTON_RIGHT: _on_right_press(mb)
-				MOUSE_BUTTON_MIDDLE:
-					pass
-			get_viewport().set_input_as_handled()
-	elif event is InputEventKey:
-		var k := event as InputEventKey
-		if k.echo or not k.pressed:
+		if mb.pressed and not content_rect.has_point(mb.position):
 			return
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				_drag_from = mb.position
+				_drag_now = mb.position
+			elif _drag_from != null:
+				_finish_select(mb.position, mb.shift_pressed)
+				_drag_from = null
+		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			_right_click()
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			floor_requested.emit(floor_index - 1)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			floor_requested.emit(floor_index + 1)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion:
+		if _drag_from != null:
+			_drag_now = (event as InputEventMouseMotion).position
+	elif event is InputEventKey and event.pressed and not event.echo:
+		var k := event as InputEventKey
 		match k.keycode:
+			KEY_PAGEUP:
+				floor_requested.emit(floor_index - 1)
+			KEY_PAGEDOWN:
+				floor_requested.emit(floor_index + 1)
+			KEY_V, KEY_B:
+				surface_requested.emit()
 			KEY_ESCAPE:
-				if _placing_def != "":
-					cancel_placement()
-				elif _attack_move_armed:
-					_attack_move_armed = false
-				elif _selection.size() > 0:
-					_selection = []
-					emit_signal("unit_selected", _selection)
+				if not selection.is_empty():
+					selection.clear()
+					selection_changed.emit(selection.duplicate())
 				else:
-					return_to_surface()
-			KEY_A:
-				_attack_move_armed = true
-				_placing_def = ""
-			KEY_S:
-				_issue_stop()
-			KEY_H:
-				_issue_hold()
-			KEY_V:
-				return_to_surface()
-			KEY_1:
-				if _selection.size() > 0:
-					_call_lift(_selection[0], true)
-			KEY_2:
-				if _selection.size() > 0:
-					_call_lift(_selection[0], false)
+					surface_requested.emit()
+			_:
+				return
 		get_viewport().set_input_as_handled()
 
-func _on_left_press(mb: InputEventMouseButton) -> void:
-	var vs: Vector2 = get_viewport_rect().size
-	var panel_x: float = vs.x - 310
-	var panel_start_y: float = 100
-	var row_h: float = 32
-	var room_defs: Array = [
-		{"def": "a_understrike_workshop_wing", "name": "Workshop Wing", "cost": "180cr / 35or"},
-		{"def": "a_understrike_security_junction", "name": "Security Junction", "cost": "130cr / 25or"},
-		{"def": "a_understrike_barracks_wing", "name": "Barracks Wing", "cost": "140cr / 20or"},
-		{"def": "a_understrike_storage_wing", "name": "Storage Wing", "cost": "100cr / 15or"},
-		{"def": "a_understrike_power_wing", "name": "Power Wing", "cost": "150cr / 30or"},
-		{"def": "a_understrike_air_wing", "name": "Air Wing", "cost": "100cr / 20or"},
-		{"def": "a_understrike_stairway", "name": "Stairway", "cost": "60cr / 10or"},
-		{"def": "a_understrike_corridor", "name": "Corridor", "cost": "40cr / 8or"},
-		{"def": "a_understrike_blast_door", "name": "Blast Door", "cost": "200cr / 40or"},
-	]
-	for i in room_defs.size():
-		var ry: float = panel_start_y + i * row_h
-		if mb.position.x >= panel_x + 10 and mb.position.x <= panel_x + 290 and mb.position.y >= ry and mb.position.y < ry + 26:
-			var def_id: String = String(room_defs[i].get("def", ""))
-			_begin_placement(def_id)
-			get_viewport().set_input_as_handled()
-			return
 
-	if _placing_def != "":
-		_attempt_placement()
-		return
-	if _attack_move_armed:
-		var cell: Vector2i = _screen_to_cell(mb.position.x, mb.position.y)
-		_issue_attack_move_cell(cell)
-		return
-	var cell: Vector2i = _screen_to_cell(mb.position.x, mb.position.y)
-	var picked := _pick_entity_at_cell(cell, mb.position)
-	if picked != null and int(picked.owner) == int(match_view.get("player_fid")):
-		_selection = [int(picked.id)]
-		emit_signal("unit_selected", _selection)
-		_hover_id = int(picked.id)
+func _finish_select(at: Vector2, additive: bool) -> void:
+	var picked: Array = []
+	var box := Rect2(_drag_from as Vector2, at - (_drag_from as Vector2)).abs()
+	if box.size.length() > 6.0:
+		for rec in _units:
+			if box.intersects(rec.rect):
+				picked.append(int(rec.id))
+	elif hover_id >= 0:
+		picked.append(hover_id)
+	if additive:
+		for id in picked:
+			if not selection.has(id):
+				selection.append(id)
 	else:
-		_selection = []
-		emit_signal("unit_selected", _selection)
-		_hover_id = -1
+		selection = picked
+	selection_changed.emit(selection.duplicate())
 
-func _on_right_press(mb: InputEventMouseButton) -> void:
-	var cell: Vector2i = _screen_to_cell(mb.position.x, mb.position.y)
-	if _placing_def != "":
-		cancel_placement()
+
+func _right_click() -> void:
+	var floor := current_floor()
+	var sel := selected_units()
+	if floor.is_empty() or sel.is_empty():
 		return
-	if _attack_move_armed:
-		_issue_attack_move_cell(cell)
-		return
-	var picked := _pick_entity_at_cell(cell, mb.position)
-	if picked != null and int(picked.owner) != int(match_view.get("player_fid")):
-		_issue_attack_target(picked)
-		return
-	_issue_move_cell(cell)
-
-func _pick_entity_at_cell(cell: Vector2i, screen_pos: Vector2) -> Dictionary:
-	var best: Dictionary = {}
-	var best_d: float = 1e9
-	for u in _units_on_floor:
-		var p: Variant = u.pos
-		if typeof(p) != TYPE_VECTOR2:
-			continue
-		var up: Vector2 = p as Vector2
-		var gpos: Vector2i = _world_to_cell(up)
-		if gpos == cell:
-			var d: float = up.distance_to(screen_pos)
-			if d < best_d:
-				best = u
-				best_d = d
-	return best
-
-func _world_to_cell(wp: Vector2) -> Vector2i:
-	return _screen_to_cell(wp.x, wp.y)
-
-func _issue_move_cell(target: Vector2i) -> void:
-	var w: SimWorld = match_view.get("world")
-	var fid: int = int(match_view.get("player_fid"))
-	for id in _selection:
-		var u: Dictionary = w.entities.get(id, {})
-		if u.is_empty() or int(u.owner) != fid:
-			continue
-		var wp: Vector2 = _cell_to_screen(target.x, target.y)
-		var cmd: Dictionary = {
-			"type": "understrike_move",
-			"issuer": fid,
-			"unit_id": id,
-			"floor_id": floor_id,
-			"target_x": wp.x,
-			"target_y": wp.y,
-		}
-		_issue_cmd(cmd)
-
-func _issue_attack_move_cell(target: Vector2i) -> void:
-	var w: SimWorld = match_view.get("world")
-	var fid: int = int(match_view.get("player_fid"))
-	for id in _selection:
-		var u: Dictionary = w.entities.get(id, {})
-		if u.is_empty() or int(u.owner) != fid:
-			continue
-		var wp: Vector2 = _cell_to_screen(target.x, target.y)
-		var cmd: Dictionary = {
-			"type": "understrike_attack_move",
-			"issuer": fid,
-			"unit_id": id,
-			"floor_id": floor_id,
-			"target_x": wp.x,
-			"target_y": wp.y,
-		}
-		_issue_cmd(cmd)
-	_attack_move_armed = false
-
-func _issue_stop() -> void:
-	var w: SimWorld = match_view.get("world")
-	var fid: int = int(match_view.get("player_fid"))
-	for id in _selection:
-		var cmd: Dictionary = {"type": "understrike_stop", "issuer": fid, "unit_id": id, "floor_id": floor_id}
-		_issue_cmd(cmd)
-
-func _issue_hold() -> void:
-	var w: SimWorld = match_view.get("world")
-	var fid: int = int(match_view.get("player_fid"))
-	for id in _selection:
-		var cmd: Dictionary = {"type": "understrike_hold", "issuer": fid, "unit_id": id, "floor_id": floor_id}
-		_issue_cmd(cmd)
-
-func _issue_attack_target(target: Dictionary) -> void:
-	var w: SimWorld = match_view.get("world")
-	var fid: int = int(match_view.get("player_fid"))
-	for id in _selection:
-		var u: Dictionary = w.entities.get(id, {})
-		if u.is_empty() or int(u.owner) != fid:
-			continue
-		var cmd: Dictionary = {
-			"type": "understrike_attack",
-			"issuer": fid,
-			"unit_id": id,
-			"floor_id": floor_id,
-			"target_id": int(target.id),
-		}
-		_issue_cmd(cmd)
-
-func _call_lift(vehicle_id: int, up: bool) -> void:
-	var w: SimWorld = match_view.get("world")
-	var fid: int = int(match_view.get("player_fid"))
-	var cmd: Dictionary = {
-		"type": "understrike_lift",
-		"issuer": fid,
-		"building_id": entrance_id,
-		"floor_id": floor_id,
-		"vehicle_id": vehicle_id,
-		"up": up,
-	}
-	_issue_cmd(cmd)
-
-func cancel_placement() -> void:
-	_placing_def = ""
-	_placement_ghost_cell = Vector2i(-1, -1)
-	_placement_valid = false
-	_placement_error = ""
-	queue_redraw()
-
-func _begin_placement(def_id: String) -> void:
-	_placing_def = def_id
-	_attack_move_armed = false
-	queue_redraw()
-
-func _attempt_placement() -> void:
-	if not _placement_valid:
-		return
-	var w: SimWorld = match_view.get("world")
-	var fid: int = int(match_view.get("player_fid"))
-	var cmd: Dictionary = {
-		"type": "understrike_build_room",
-		"issuer": fid,
-		"building_id": entrance_id,
-		"floor_id": floor_id,
-		"room": _placing_def,
-	}
-	_issue_cmd(cmd)
-	cancel_placement()
-
-func _draw() -> void:
-	if not visible:
-		return
-	_fit_floor_to_screen()
-	var size: Vector2 = get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, size), BG)
-	_draw_floor_grid()
-	_draw_walls()
-	_draw_room()
-	_draw_lift_platform()
-	_draw_units()
-	_draw_placement_ghost()
-	_draw_hover()
-	_draw_raid_indicator()
-	_draw_ui_overlay()
-
-func _draw_floor_grid() -> void:
-	var half: int = FLOOR_CELLS / 2
-	for x in range(-half, half + 1):
-		for y in range(-half, half + 1):
-			var sp: Vector2 = _cell_to_screen(x, y)
-			var hw: float = CELL_W * 0.5 * _cell_size
-			var hh: float = CELL_H * 0.5 * _cell_size
-			var c1: Vector2 = sp + Vector2(-hw, 0)
-			var c2: Vector2 = sp + Vector2(0, hh)
-			var c3: Vector2 = sp + Vector2(hw, 0)
-			var c4: Vector2 = sp + Vector2(0, -hh)
-			var color: Color = FLOOR if ((x + y) % 2 == 0) else FLOOR_DARK
-			var cols := PackedColorArray()
-			cols.append(color)
-			cols.append(color)
-			cols.append(color)
-			cols.append(color)
-			draw_polygon(PackedVector2Array([c1, c2, c3, c4]), cols)
-			draw_line(c1, c2, JOINT, 1, true)
-			draw_line(c2, c3, JOINT, 1, true)
-			draw_line(c3, c4, JOINT, 1, true)
-			draw_line(c4, c1, JOINT, 1, true)
-
-func _draw_walls() -> void:
-	var half: int = FLOOR_CELLS / 2
-	var hw: float = CELL_W * 0.5 * _cell_size
-	var hh: float = CELL_H * 0.5 * _cell_size
-	for x in range(-half, half + 1):
-		_draw_wall_cell(x, -half, hw, hh)
-		_draw_wall_cell(x, half, hw, hh)
-		_draw_wall_cell(-half, x, hw, hh)
-		_draw_wall_cell(half, x, hw, hh)
-
-func _draw_wall_cell(gx: int, gy: int, hw: float, hh: float) -> void:
-	if abs(gx) <= 2 and abs(gy) <= 2:
-		return
-	var sp: Vector2 = _cell_to_screen(gx, gy)
-	var c1: Vector2 = sp + Vector2(-hw, 0)
-	var c2: Vector2 = sp + Vector2(0, hh)
-	var c3: Vector2 = sp + Vector2(hw, 0)
-	var c4: Vector2 = sp + Vector2(0, -hh)
-	var cols := PackedColorArray()
-	cols.append(WALL)
-	cols.append(WALL)
-	cols.append(WALL)
-	cols.append(WALL)
-	draw_polygon(PackedVector2Array([c1, c2, c3, c4]), cols)
-	draw_line(c1, c2, WALL_EDGE, 2, true)
-	draw_line(c2, c3, WALL_EDGE, 2, true)
-	draw_line(c3, c4, WALL_EDGE, 2, true)
-	draw_line(c4, c1, WALL_EDGE, 2, true)
-	draw_line(c3, c4, WALL_SHADOW, 1, true)
-	draw_line(c4, c1, WALL_SHADOW, 1, true)
-
-func _draw_room() -> void:
-	var sim_room: Dictionary = _floor_data.get("room", {})
-	if sim_room.is_empty():
-		return
-	var rtype: String = String(sim_room.get("type", ""))
-	var def_id: String = _room_def_for_type(rtype)
-	var def: Dictionary = Content.building(def_id)
-	if def.is_empty():
-		return
-	var remaining: int = int(sim_room.get("remaining_ticks", 0))
-	var building: bool = remaining > 0
-
-	var half: int = FLOOR_CELLS / 2
-	var hw: float = CELL_W * 0.5 * _cell_size
-	var hh: float = CELL_H * 0.5 * _cell_size
-
-	var rcolor: Color = WALL
-	match def_id:
-		"a_understrike_power_wing": rcolor = Color("3a3a2a")
-		"a_understrike_storage_wing": rcolor = Color("3a3a3a")
-		"a_understrike_barracks_wing": rcolor = Color("3a322a")
-		"a_understrike_workshop_wing": rcolor = Color("323a2a")
-		"a_understrike_security_junction": rcolor = Color("3a3232")
-		"a_understrike_air_wing": rcolor = Color("2a3a3a")
-		"a_understrike_stairway": rcolor = Color("3a323a")
-		"a_understrike_corridor": rcolor = Color("303030")
-		"a_understrike_blast_door": rcolor = Color("2a2a32")
-
-	var start: int = -half + 1
-	var end: int = half - 1
-	for x in range(start, end + 1):
-		for y in range(start, end + 1):
-			if abs(x) <= 2 and abs(y) <= 2:
-				continue
-			var sp: Vector2 = _cell_to_screen(x, y)
-			var c1: Vector2 = sp + Vector2(-hw, 0)
-			var c2: Vector2 = sp + Vector2(0, hh)
-			var c3: Vector2 = sp + Vector2(hw, 0)
-			var c4: Vector2 = sp + Vector2(0, -hh)
-			var tile_color: Color = rcolor.lightened(0.3) if building else rcolor
-			var rcols := PackedColorArray()
-			rcols.append(tile_color)
-			rcols.append(tile_color)
-			rcols.append(tile_color)
-			rcols.append(tile_color)
-			draw_polygon(PackedVector2Array([c1, c2, c3, c4]), rcols)
-			draw_line(c1, c2, WALL_EDGE, 1, true)
-			draw_line(c2, c3, WALL_EDGE, 1, true)
-			draw_line(c3, c4, WALL_EDGE, 1, true)
-			draw_line(c4, c1, WALL_EDGE, 1, true)
-
-func _room_def_for_type(rtype: String) -> String:
-	match rtype:
-		"workshop": return "a_understrike_workshop_wing"
-		"security": return "a_understrike_security_junction"
-		"barracks": return "a_understrike_barracks_wing"
-		"storage": return "a_understrike_storage_wing"
-		"power": return "a_understrike_power_wing"
-		"air": return "a_understrike_air_wing"
-		"stairway": return "a_understrike_stairway"
-		"corridor": return "a_understrike_corridor"
-		"blast_door": return "a_understrike_blast_door"
-	return ""
-
-func _draw_lift_platform() -> void:
-	var sp: Vector2 = _cell_to_screen(0, 0)
-	var r: float = 28.0 * _cell_size
-	draw_circle(sp, r + 1, WALL_EDGE)
-	draw_circle(sp, r, Color("263036"))
-	draw_circle(sp, r - 2, AMBER)
-	draw_circle(sp, r - 4, Color("2a3338"))
-	draw_circle(sp, 6 * _cell_size, AMBER)
-	draw_circle(sp, 5 * _cell_size, Color("1a2226"))
-
-func _draw_units() -> void:
-	var fid: int = int(match_view.get("player_fid"))
-	var zm: float = _cell_size
-	for u in _units_on_floor:
-		var p: Variant = u.pos
-		if typeof(p) != TYPE_VECTOR2:
-			continue
-		var screen_p: Vector2 = _world_to_screen(p as Vector2)
-		var r: float = float(Content.unit(u.def).get("radius", 0.3)) * 90 * zm
-		var is_selected: bool = _selection.has(int(u.id))
-		var is_hover: bool = int(u.id) == _hover_id
-		var tint: Color = Color("dcdfd2")
-		if int(u.owner) != fid:
-			tint = Color("e0605a")
-		elif is_selected:
-			tint = Color("86c85e")
-		elif is_hover:
-			tint = Color("e3a83a")
-		draw_circle(screen_p, r, tint)
-		draw_circle(screen_p, r, Color(0, 0, 0, 0.5))
-		var hp: float = float(u.get("hp", 100))
-		var max_hp: float = float(u.get("max_hp", 100))
-		if hp < max_hp:
-			var bar_w: float = r * 2
-			draw_rect(Rect2(screen_p.x - bar_w * 0.5, screen_p.y - r - 7, bar_w, 4), Color("2a3338"))
-			draw_rect(Rect2(screen_p.x - bar_w * 0.5, screen_p.y - r - 7, bar_w * clampf(hp / max_hp, 0, 1), 4), RED)
-		if is_selected:
-			draw_circle(screen_p, r + 5, GREEN)
-
-func _world_to_screen(wp: Vector2) -> Vector2:
-	var cell: Vector2i = _world_to_cell(wp)
-	return _cell_to_screen(cell.x, cell.y)
-
-func _draw_placement_ghost() -> void:
-	if _placing_def == "":
-		return
-	var cell: Vector2i = _placement_ghost_cell
-	if cell.x < 0:
-		return
-	var sp: Vector2 = _cell_to_screen(cell.x, cell.y)
-	var def: Dictionary = Content.building(_placing_def)
-	var size: int = int(def.get("size", 3))
-	var hw: float = CELL_W * 0.5 * _cell_size
-	var hh: float = CELL_H * 0.5 * _cell_size
-	var color: Color = GREEN if _placement_valid else RED
-	for dx in range(size):
-		for dy in range(size):
-			var csp: Vector2 = _cell_to_screen(cell.x + dx, cell.y + dy)
-			var c1: Vector2 = csp + Vector2(-hw, 0)
-			var c2: Vector2 = csp + Vector2(0, hh)
-			var c3: Vector2 = csp + Vector2(hw, 0)
-			var c4: Vector2 = csp + Vector2(0, -hh)
-			draw_line(c1, c2, color, 2, true)
-			draw_line(c2, c3, color, 2, true)
-			draw_line(c3, c4, color, 2, true)
-			draw_line(c4, c1, color, 2, true)
-
-func _draw_hover() -> void:
-	if _hover_id < 0:
-		return
-	var w: SimWorld = match_view.get("world")
-	var u: Dictionary = w.entities.get(_hover_id, {})
-	if u.is_empty():
-		return
-	var p: Variant = u.pos
-	if typeof(p) != TYPE_VECTOR2:
-		return
-	var screen_p: Vector2 = _world_to_screen(p as Vector2)
-	var r: float = float(Content.unit(u.def).get("radius", 0.3)) * 90 * _cell_size
-	draw_circle(screen_p, r + 7, AMBER)
-
-func _draw_raid_indicator() -> void:
-	if _raid.is_empty():
-		return
-	var p: Vector2 = Vector2(120, 120)
-	draw_rect(Rect2(p - Vector2(110, 22), Vector2(220, 44)), Color("2a1a1a"))
-	draw_rect(Rect2(p - Vector2(106, 18), Vector2(212, 36)), RED, false, 2)
-
-func _draw_ui_overlay() -> void:
-	var floor_label: String = "B%d" % (floor_id + 1)
-	var vs: Vector2 = get_viewport_rect().size
-	var px: float = vs.x - 310
-	var panel_h: float = vs.y - 160
-	draw_rect(Rect2(px - 10, 60, 300, panel_h), Color("1b2226"))
-	draw_rect(Rect2(px - 10, 60, 300, 2), WALL_EDGE)
-	draw_rect(Rect2(px - 10, 60 + panel_h, 300, 2), WALL_EDGE)
-
-	var room_defs: Array = [
-		{"def": "a_understrike_workshop_wing", "name": "Workshop Wing", "cost": "180cr / 35or"},
-		{"def": "a_understrike_security_junction", "name": "Security Junction", "cost": "130cr / 25or"},
-		{"def": "a_understrike_barracks_wing", "name": "Barracks Wing", "cost": "140cr / 20or"},
-		{"def": "a_understrike_storage_wing", "name": "Storage Wing", "cost": "100cr / 15or"},
-		{"def": "a_understrike_power_wing", "name": "Power Wing", "cost": "150cr / 30or"},
-		{"def": "a_understrike_air_wing", "name": "Air Wing", "cost": "100cr / 20or"},
-		{"def": "a_understrike_stairway", "name": "Stairway", "cost": "60cr / 10or"},
-		{"def": "a_understrike_corridor", "name": "Corridor", "cost": "40cr / 8or"},
-		{"def": "a_understrike_blast_door", "name": "Blast Door", "cost": "200cr / 40or"},
-	]
-
-	var ry: float = 122
-	for room_def in room_defs:
-		var btn_color: Color = OLIVE if (_placing_def == String(room_def.get("def", ""))) else Color("263036")
-		draw_rect(Rect2(px + 10, ry, 280, 24), btn_color)
-		draw_rect(Rect2(px + 10, ry, 280, 1), WALL_EDGE)
-		ry += 30
-
-	ry += 10
-	var power_color: Color = GREEN if _powered else RED
-	draw_rect(Rect2(px + 10, ry, 280, 24), Color("263036"))
-	draw_rect(Rect2(px + 10, ry, 280, 1), WALL_EDGE)
-
-	if not _lift.is_empty():
-		draw_rect(Rect2(px + 10, ry + 30, 280, 34), Color("263036"))
-		draw_rect(Rect2(px + 10, ry + 30, 280, 1), WALL_EDGE)
+	var base := {"building_id": entrance_id, "issuer": fid, "floor_id": int(floor.id)}
+	var parked: Array = floor.get("vehicles", [])
+	var vehicles := sel.filter(func(u): return parked.has(u))
+	var infantry := sel.filter(func(u): return not parked.has(u))
+	var one := int(vehicles[0].id) if vehicles.size() == 1 else -1
+	var cmd := {}
+	match hover_area:
+		"lift":
+			if not vehicles.is_empty():
+				cmd = base.merged({"type": "understrike_lift", "up": true, "vehicle_id": one})
+			elif not infantry.is_empty():
+				cmd = base.merged({"type": "understrike_deploy_infantry"})
+		"stairs":
+			if not infantry.is_empty():
+				cmd = base.merged({"type": "understrike_deploy_infantry"})
+		"tunnel":
+			if not vehicles.is_empty():
+				cmd = base.merged({"type": "understrike_emerge_vehicle", "vehicle_id": one})
+		"room":
+			if vehicles.size() == 1 and floor.get("room", {}).get("type", "") == "workshop":
+				cmd = base.merged({"type": "understrike_service", "vehicle_id": one})
+	if not cmd.is_empty():
+		command_requested.emit(cmd)

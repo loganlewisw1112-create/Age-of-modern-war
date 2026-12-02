@@ -107,14 +107,9 @@ var _alerts: Array = []   # {text, color, born}
 var _alert_throttle: Dictionary = {}
 var _acc: float = 0.0
 var _card_sig: String = ""
-var _understrike_depth := -1
-var _understrike_mode := 0
-var _understrike_view: Control
-var _understrike_options: HBoxContainer
-var _understrike_floor_picker: OptionButton
-var _understrike_room_picker: OptionButton
-var _understrike_vehicle_picker: OptionButton
-var _understrike_roster_sig := ""
+var bunker = preload("res://presentation/hud/bunker_hud.gd").new()   # G11.1 UNDERSTRIKE bunker command screen mode
+var _btn_bunker: Button
+var _bunker_jump: Dictionary = {}
 var _queue_sig: String = ""
 var _card_buttons: Array = []   # {btn, kind, ...}
 var _queue_bars: Array = []
@@ -218,6 +213,18 @@ func _build_ui() -> void:
 		b.pressed.connect(_set_speed.bind(s))
 		hb.add_child(b)
 		_btn_speed.append(b)
+	# G11.1: the bunker command screen from anywhere (shown once the player has an excavated bunker)
+	_btn_bunker = UiKit.button("Bunker", "B", "UNDERSTRIKE: open the bunker command screen (B). Press again or V to return to the surface.")
+	_btn_bunker.name = "BunkerButton"
+	_btn_bunker.toggle_mode = true
+	_btn_bunker.visible = false
+	_btn_bunker.pressed.connect(func():
+		var sw = _bunker_switch()
+		if sw != null:
+			sw.toggle()
+		_refresh()
+	)
+	hb.add_child(_btn_bunker)
 	var fb := UiKit.button("Forces", "", "Forces: your armies and companies (cards, refill, form / disband armies)")
 	fb.name = "ForcesButton"
 	fb.pressed.connect(func(): ui6a.toggle("forces"))
@@ -509,8 +516,6 @@ func _fit_card() -> void:
 		avail -= _queue_box.get_combined_minimum_size().y + 4.0
 	if _hint.text != "":
 		avail -= _hint.get_combined_minimum_size().y + 4.0
-	if is_instance_valid(_understrike_options):
-		avail -= _understrike_options.get_combined_minimum_size().y + 4.0
 	var f: Font = UiKit.font(false)
 	var need3 := _btn_need(f, 11)   # 2-line name + cost line at the smallest card font
 	var cap_rows := maxi(1, int((avail + 4.0) / (need3 + 4.0)))
@@ -709,6 +714,13 @@ func _refresh() -> void:
 	teams.refresh()              # G6.1 (SQUAD61)
 	cardbar.place()              # G7 CARDBAR8: info strip above the bottom bar
 	_cap_stacks()
+	var sw = _bunker_switch()   # G11.1 UNDERSTRIKE
+	if _btn_bunker != null and sw != null:
+		_btn_bunker.visible = bunker.active or sw.has_bunker()
+		_btn_bunker.set_pressed_no_signal(bunker.active)
+		_btn_bunker.text = "Surface" if bunker.active else "Bunker"
+	if bunker.active:
+		bunker.enforce(self)
 
 
 func _refresh_objectives() -> void:
@@ -724,6 +736,9 @@ func _refresh_objectives() -> void:
 
 func _refresh_hover() -> void:
 	_hover_lbl.text = ""
+	if bunker.active:   # G11.1
+		_hover_lbl.text = bunker.hover_text()
+		return
 	if mv != null and mv.has_method("get_hover_info"):
 		var h = mv.get_hover_info()
 		if typeof(h) == TYPE_STRING:
@@ -772,6 +787,12 @@ func _order_text(e: Dictionary) -> String:
 
 
 func _refresh_selection(w: SimWorld) -> void:
+	if bunker.active:   # G11.1: the bunker screen's floor + selection drive the inspector and the card
+		var e: Dictionary = bunker.entrance()
+		bunker.inspect(self, w)
+		if not e.is_empty():
+			_set_card("bunker", [e], w)
+		return
 	var ents := _sel_entities(w)
 	var pf := _pf()
 	g2_insp.update(w, ents)
@@ -958,6 +979,8 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 	for e in ents:
 		id_strs.append(str(int(e.id)))
 	var sig := mode + ":" + ",".join(id_strs) + cardbar.sig(mode)   # G7 CARDBAR8: facility card set + tab
+	if mode == "bunker":
+		sig += bunker.sig()   # G11.1: floor, module and bunker selection
 	var qsig := ""
 	if mode == "building":
 		var items: Array = []
@@ -979,14 +1002,6 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 
 
 func _clear_card() -> void:
-	if is_instance_valid(_understrike_options):
-		_card_cv.remove_child(_understrike_options)
-		_understrike_options.queue_free()
-		_understrike_options = null
-	if is_instance_valid(_understrike_view):
-		_card_cv.remove_child(_understrike_view)
-		_understrike_view.queue_free()
-		_understrike_view = null
 	cardbar.release()   # G7 CARDBAR8: facility card buttons back to their stash before the grid is emptied
 	_card_buttons.clear()
 	_card_pager = null
@@ -1029,33 +1044,22 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		_card_title.text = "TRAIN" if not produces.is_empty() and b.def != SimWorld.Understrike11.ENTRANCE else String(d.name).to_upper()
 		var bid: int = int(b.id)
 		if b.def == SimWorld.Understrike11.ENTRANCE:
-			_build_understrike_options(b)
+			# G11.1: on the surface the entrance card opens the bunker; floor-level controls live on the bunker screen
+			_card_title.text = "UNDERSTRIKE BUNKER"
+			var enter := _card_button("Enter Bunker", "command screen", "B", "us_lift")
+			enter.pressed.connect(func():
+				var sw = _bunker_switch()
+				if sw != null:
+					sw.enter(bid)
+			)
+			_card_buttons.append({"btn": enter, "kind": "understrike_enter", "building": bid})
 			var excavation := {"type": "understrike_expand_floor", "building_id": bid, "issuer": _pf()}
-			var expand := _card_button("Expand Floor", "", "", "")
+			var expand := _card_button("Expand Floor", "", "", "us_dig")
 			expand.pressed.connect(_issue.bind(excavation))
 			_card_buttons.append({"btn": expand, "kind": "understrike", "cmd": excavation})
-			var view := _card_button("Surface / Cutaway / Floor", "", "", "")
-			view.pressed.connect(func():
-				_understrike_mode = (_understrike_mode + 1) % 3
-				_refresh()
-			)
-			_card_buttons.append({"btn": view, "kind": "understrike_view"})
-			_add_understrike_action(bid, "understrike_build_room", "Build Workshop", {})
-			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {})
-			_add_understrike_action(bid, "understrike_module_action", "", {})
-			_add_understrike_action(bid, "ungarrison", "Release Guards", {})
-			_add_understrike_action(bid, "understrike_service_template", "Service Template", {})
-			_add_understrike_action(bid, "understrike_deploy_infantry", "Deploy Infantry", {})
-			_add_understrike_action(bid, "understrike_move_infantry", "Move Infantry Here", {})
-			_add_understrike_action(bid, "understrike_secure_sector", "Secure Sector", {})
-			_add_understrike_action(bid, "understrike_sector_defense", "Sector Defense", {})
-			_add_understrike_action(bid, "understrike_survey_sector", "Survey Sector", {})
-			_add_understrike_action(bid, "understrike_bore_exit", "Bore Surface Exit", {})
-			_add_understrike_action(bid, "understrike_emerge_vehicle", "Deploy Through Exit", {})
-			for recipe in ["a_mb_wraith", "a_mb_delver", "a_mb_atlas"]:
-				_add_understrike_action(bid, "queue_unit", Content.production(recipe).name, {"item": recipe})
-			_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"})
-			_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"})
+			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {}, "us_lift")
+			_add_understrike_action(bid, "understrike_assign_guards", "Assign Guards", {}, "us_guards")
+			_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
 			produces = []
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
@@ -1067,6 +1071,8 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_research_buttons(bid)
 		_add_g6_building_buttons(b, d)
 		g4b_cmd.add_building_buttons(b)
+	elif mode == "bunker":
+		_build_bunker_card(ents[0])
 	elif mode == "construct":
 		var b2: Dictionary = ents[0]
 		_card_title.text = "UNDER CONSTRUCTION"
@@ -1079,121 +1085,71 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 	_fit_card()
 
 
-func _build_understrike_options(bunker: Dictionary) -> void:
-	_understrike_depth = -1
-	_understrike_mode = 0
-	_understrike_options = HBoxContainer.new()
-	_card_cv.add_child(_understrike_options)
-	_card_cv.move_child(_understrike_options, _card_title.get_index() + 1)
-	_understrike_floor_picker = OptionButton.new()
-	_understrike_floor_picker.item_selected.connect(func(index: int):
-		_understrike_depth = index - 1
-		_understrike_roster_sig = ""
-		_refresh()
-	)
-	_understrike_options.add_child(_understrike_floor_picker)
-	_understrike_room_picker = OptionButton.new()
+## G11.1: the bunker command card for the floor on the bunker screen. The G11 bunker actions (labels, costs, blocked
+## reasons, progress) are shared with _update_card_state; the floor and the vehicle come from the bunker screen.
+func _build_bunker_card(e: Dictionary) -> void:
+	var bid := int(e.id)
+	var floors: Array = e.get("understrike_floors", [])
+	var index := mini(bunker.floor_index(), floors.size() - 1)
+	var room: Dictionary = floors[index].get("room", {}) if index >= 0 else {}
+	_card_title.text = "B%d  ·  %s" % [index + 1, "MODULE SLOT: CHOOSE A MODULE" if room.is_empty() else String(SimWorld.Understrike11.ROOMS[room.type].name).to_upper()]
+	var keys := ["Q", "W", "E", "R", "T", "Y"]
+	var k := 0
 	for key in SimWorld.Understrike11.ROOMS:
-		_understrike_room_picker.add_item(SimWorld.Understrike11.ROOMS[key].name)
-		_understrike_room_picker.set_item_metadata(_understrike_room_picker.item_count - 1, key)
-	_understrike_room_picker.item_selected.connect(func(_index: int): _refresh())
-	_understrike_options.add_child(_understrike_room_picker)
-	_understrike_vehicle_picker = OptionButton.new()
-	_understrike_vehicle_picker.item_selected.connect(func(_index: int): _refresh())
-	_understrike_options.add_child(_understrike_vehicle_picker)
-	_understrike_roster_sig = ""
-	_understrike_view = preload("res://presentation/hud/understrike_view.gd").new()
-	_understrike_view.size = Vector2(460, 300)
-	_card_cv.add_child(_understrike_view)
-	_understrike_view.set_as_top_level(true)
-	_understrike_view.floor_picked.connect(func(index: int):
-		_understrike_depth = index
-		_understrike_floor_picker.select(index + 1)
-		_understrike_roster_sig = ""
-		_understrike_mode = 2
-		_refresh()
+		_add_understrike_action(bid, "understrike_build_room", String(SimWorld.Understrike11.ROOMS[key].name), {"room": key}, "us_" + String(key), keys[k % keys.size()])
+		k += 1
+	_add_understrike_action(bid, "understrike_module_action", "", {}, "us_" + String(room.get("type", "dig")))
+	for recipe in ["a_mb_wraith", "a_mb_delver", "a_mb_atlas"]:
+		_add_understrike_action(bid, "queue_unit", Content.production(recipe).name, {"item": recipe}, recipe)
+	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
+	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
+	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
+	_add_understrike_action(bid, "understrike_lift", "Lift", {}, "us_lift", "L")
+	_add_understrike_action(bid, "understrike_emerge_vehicle", "Deploy Through Exit", {}, "us_exit")
+	_add_understrike_action(bid, "understrike_deploy_infantry", "Deploy Infantry", {}, "us_stairs")
+	_add_understrike_action(bid, "understrike_move_infantry", "Send a Squad Here", {}, "us_stairs")
+	_add_understrike_action(bid, "understrike_secure_sector", "Secure Sector", {}, "us_defense")
+	_add_understrike_action(bid, "understrike_sector_defense", "Auto Defense", {}, "us_defense")
+	_add_understrike_action(bid, "understrike_bore_exit", "Bore Surface Exit", {}, "us_exit")
+	_add_understrike_action(bid, "understrike_survey_sector", "Survey", {}, "us_survey")
+	var excavation := {"type": "understrike_expand_floor", "building_id": bid, "issuer": _pf()}
+	var expand := _card_button("Expand Floor", "", "", "us_dig")
+	expand.pressed.connect(_issue.bind(excavation))
+	_card_buttons.append({"btn": expand, "kind": "understrike", "cmd": excavation})
+	_add_understrike_action(bid, "understrike_service_template", "Service Template", {}, "us_power")
+	var back := _card_button("Surface", "return", "V", "")
+	back.pressed.connect(func():
+		var sw = _bunker_switch()
+		if sw != null:
+			sw.leave()
 	)
-	_understrike_view.vehicle_picked.connect(func(id: int):
-		for index in _understrike_vehicle_picker.item_count:
-			if int(_understrike_vehicle_picker.get_item_metadata(index)) == id:
-				_understrike_vehicle_picker.select(index)
-				_refresh()
-				break
-	)
-	_update_understrike_floors(bunker)
+	_card_buttons.append({"btn": back, "kind": "plain"})
 
 
-func _update_understrike_floors(bunker: Dictionary) -> void:
-	var floors: Array = bunker.get("understrike_floors", [])
+## The floor a bunker action targets: the bunker screen's floor; on the surface the newest floor (or, for the lift,
+## the shallowest floor with a free vehicle bay).
+func _us_index(floors: Array, type: String = "") -> int:
 	if floors.is_empty():
-		return
-	if _understrike_floor_picker.item_count != floors.size() + 1:
-		_understrike_floor_picker.clear()
-		_understrike_floor_picker.add_item("Newest (B%d)" % floors.size())
-		for index in floors.size():
-			_understrike_floor_picker.add_item("B%d" % (index + 1))
-		_understrike_floor_picker.select(clampi(_understrike_depth + 1, 0, floors.size()))
-	for index in floors.size():
-		var room_key := String(floors[index].get("room", {}).get("type", ""))
-		var room_name := String(SimWorld.Understrike11.ROOMS.get(room_key, {}).get("name", "Unfitted"))
-		_understrike_floor_picker.set_item_text(index + 1, "B%d · %s" % [index + 1, room_name])
-	var index := floors.size() - 1 if _understrike_depth < 0 else mini(_understrike_depth, floors.size() - 1)
-	var floor: Dictionary = floors[index]
-	_understrike_room_picker.visible = not floor.has("room")
-	var occupants: Array = floor.get("vehicles", [])
-	var infantry := SimWorld.Understrike11.infantry_on_floor(bunker, int(floor.id))
-	var selected := int(_understrike_vehicle_picker.get_selected_metadata()) if _understrike_vehicle_picker.selected >= 0 else -1
-	var rows := PackedStringArray()
-	var repair: Dictionary = floor.get("room", {})
-	for unit in occupants:
-		var condition := roundi(100.0 * float(unit.hp) / maxf(1.0, float(unit.max_hp)))
-		var priority := " • Priority" if int(repair.get("priority_vehicle", -1)) == int(unit.id) else ""
-		rows.append("%s #%d · %d%%%s" % [Content.unit(unit.def).get("name", unit.def), unit.id, condition, priority])
-	for unit in infantry:
-		rows.append("%s #%d" % [Content.unit(unit.def).get("name", unit.def), unit.id])
-	var sig := "%d|%s" % [floor.id, "|".join(rows)]
-	if _understrike_roster_sig == sig:
-		return
-	_understrike_roster_sig = sig
-	var picker := _understrike_vehicle_picker
-	var reset := picker.item_count != rows.size() + 1
-	if not reset:
-		var roster := occupants + infantry
-		for row in roster.size():
-			if int(picker.get_item_metadata(row + 1)) != int(roster[row].id):
-				reset = true
-				break
-	if reset:
-		picker.clear()
-		picker.add_item("All parked vehicles")
-		picker.set_item_metadata(0, -1)
-		var match_index := 0
-		for unit in occupants:
-			picker.add_item("")
-			var row := picker.item_count - 1
-			picker.set_item_metadata(row, int(unit.id))
-			if int(unit.id) == selected:
-				match_index = row
-		for unit in infantry:
-			picker.add_item("")
-			var row := picker.item_count - 1
-			picker.set_item_metadata(row, int(unit.id))
-			picker.set_item_disabled(row, true)
-		picker.select(match_index)
-	var summary := "%d parked · %d infantry" % [occupants.size(), infantry.size()]
-	picker.set_item_text(0, "Floor empty" if rows.is_empty() else summary)
-	picker.tooltip_text = "View this floor's roster and select a parked vehicle to give it an order."
-	for row in rows.size():
-		picker.set_item_text(row + 1, rows[row])
-	picker.disabled = rows.is_empty()
+		return -1
+	if bunker.active:
+		return clampi(bunker.floor_index(), 0, floors.size() - 1)
+	if type == "understrike_lift":
+		for i in floors.size():
+			if floors[i].get("vehicles", []).size() < 2 and SimWorld.Understrike11.sector_operational(floors[i]):
+				return i
+	return floors.size() - 1
 
 
-func _understrike_command(base: Dictionary, bunker: Dictionary) -> Dictionary:
-	var floors: Array = bunker.get("understrike_floors", [])
+func _us_vehicle() -> int:
+	return bunker.selected_vehicle() if bunker.active else -1
+
+
+func _understrike_command(base: Dictionary, bunker_e: Dictionary) -> Dictionary:
+	var floors: Array = bunker_e.get("understrike_floors", [])
 	if floors.is_empty():
 		return base
 	var cmd := base.duplicate()
-	var index := floors.size() - 1 if _understrike_depth < 0 else mini(_understrike_depth, floors.size() - 1)
+	var index := _us_index(floors, String(cmd.type))
 	cmd.floor_id = int(floors[index].id)
 	if cmd.type == "understrike_module_action":
 		var installed: Dictionary = floors[index].get("room", {})
@@ -1205,26 +1161,24 @@ func _understrike_command(base: Dictionary, bunker: Dictionary) -> Dictionary:
 			"security":
 				cmd.type = "understrike_assign_guards"
 			"power", "storage", "air": cmd.type = "understrike_toggle_utility"
-	if cmd.type == "understrike_build_room":
-		cmd.room = _understrike_room_picker.get_selected_metadata()
-	elif cmd.type in ["understrike_lift", "understrike_service", "understrike_emerge_vehicle"]:
+	if cmd.type in ["understrike_lift", "understrike_service", "understrike_emerge_vehicle"]:
 		var occupants: Array = floors[index].get("vehicles", [])
-		cmd.up = not occupants.is_empty()
-		var picked := int(_understrike_vehicle_picker.get_selected_metadata()) if _understrike_vehicle_picker.selected >= 0 else -1
+		cmd.up = bunker.active and not occupants.is_empty()
+		var picked := _us_vehicle()
 		cmd.vehicle_id = picked if occupants.any(func(unit): return int(unit.id) == picked) else -1
 	return cmd
 
 
-func _add_understrike_action(bid: int, type: String, title: String, args: Dictionary) -> void:
+func _add_understrike_action(bid: int, type: String, title: String, args: Dictionary, icon := "", hotkey := "") -> void:
 	var cmd := {"type": type, "building_id": bid, "issuer": _pf()}
 	cmd.merge(args)
-	var btn := _card_button(title, "", "", "")
+	var btn := _card_button(title, "", hotkey, icon)
 	btn.pressed.connect(func():
 		var w := _world()
 		if w == null:
 			return
-		var bunker: Dictionary = w.entities.get(bid, {})
-		var order := _understrike_command(cmd, bunker)
+		var bunker_e: Dictionary = w.entities.get(bid, {})
+		var order := _understrike_command(cmd, bunker_e)
 		var reason := w.preview_command(order)
 		if reason == "":
 			_issue(order)
@@ -1232,6 +1186,7 @@ func _add_understrike_action(bid: int, type: String, title: String, args: Dictio
 			_hint.text = reason
 			_hint.show()
 	)
+	_register_hotkey(hotkey, btn)
 	_card_buttons.append({"btn": btn, "kind": "understrike_action", "cmd": cmd})
 
 
@@ -1399,13 +1354,6 @@ func _register_hotkey(key: String, btn: Button) -> void:
 func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 	var pf := _pf()
 	var hint := ""
-	if is_instance_valid(_understrike_view) and not ents.is_empty():
-		var side_offset := maxf(0.0, _card_cv.size.x - _understrike_view.size.x)
-		_understrike_view.global_position = _card_cv.global_position + Vector2(side_offset, -_understrike_view.size.y - 6)
-		_update_understrike_floors(ents[0])
-		var selected := int(_understrike_vehicle_picker.get_selected_metadata()) if _understrike_vehicle_picker.selected >= 0 else -1
-		_understrike_view.display(ents[0], _understrike_depth, _understrike_mode,
-			SimWorld.Understrike11.bunker_has_power(w, ents[0]), selected)
 	for rec in _card_buttons:
 		var btn: Button = rec.btn
 		var reason := ""
@@ -1445,15 +1393,10 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 			var floors: Array = ents[0].get("understrike_floors", [])
 			if floors.is_empty():
 				continue
-			var index := floors.size() - 1 if _understrike_depth < 0 else mini(_understrike_depth, floors.size() - 1)
+			var index := _us_index(floors, String(rec.cmd.type) if rec.has("cmd") else "")
 			var floor: Dictionary = floors[index]
 			var lift: Dictionary = ents[0].get("understrike_lift", {})
 			match kind:
-				"understrike_view":
-					var views := ["Surface", "Cutaway", "Floor"]
-					btn.text = "View: " + views[_understrike_mode]
-					if _understrike_mode == 1:
-						btn.text += " • %d floors" % floors.size()
 				"understrike_action":
 					var order := _understrike_command(rec.cmd, ents[0])
 					reason = w.preview_command(order)
@@ -1476,6 +1419,11 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						var installed: Dictionary = floor.get("room", {})
 						btn.visible = installed.is_empty() or int(installed.get("remaining_ticks", 0)) > 0
 						btn.text = "Build %s" % room.name
+						if installed.is_empty():   # G11.1: name + cost, like the build and train cards
+							btn.text = "%s
+%s" % [room.name, HT.cost_text(room.cost)]
+						else:
+							btn.visible = btn.visible and String(installed.type) == String(order.room)
 						if not installed.is_empty():
 							var name: String = SimWorld.Understrike11.ROOMS[installed.type].name
 							var ticks := int(installed.remaining_ticks)
@@ -1497,9 +1445,13 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								else "\nBreach teams are stronger in underground counterattacks."
 						elif order.type == "ungarrison":
 							var guards := SimWorld.Garrison.occupants(w, int(ents[0].id)).size()
-							btn.visible = floor.get("room", {}).get("type") == "security" and guards > 0
+							btn.visible = (floor.get("room", {}).get("type") == "security" or not bunker.active) and guards > 0
 							btn.text = "Release Guards (%d)" % guards
 							tip = "Return the entrance defenders to the surface."
+						if order.type == "understrike_assign_guards" and not bunker.active:   # G11.1 surface card
+							btn.visible = SimWorld.Understrike11.room_online(ents[0], "security")
+							btn.text = "Assign Guards (%d/4)" % SimWorld.Garrison.occupants(w, int(ents[0].id)).size()
+							tip = "Uses bunker infantry first, then nearby idle infantry."
 						if order.type == "understrike_deploy_infantry":
 							var ready := SimWorld.Understrike11.infantry_on_floor(ents[0], int(floor.id)).size()
 							btn.visible = ready > 0
@@ -1707,6 +1659,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ui6a.on_key(k):   # G6 (UI6a): Esc closes an open G6 panel first
 		get_viewport().set_input_as_handled()
 		return
+	if k.keycode == KEY_SPACE and not _bunker_jump.is_empty() and Time.get_ticks_msec() - int(_bunker_jump.at) < 20000:
+		var sw = _bunker_switch()   # G11.1: jump to the floor of the latest bunker alert
+		if sw != null:
+			sw.jump_to(int(_bunker_jump.building_id), int(_bunker_jump.floor_id))
+			_bunker_jump = {}
+			get_viewport().set_input_as_handled()
+			return
 	if k.keycode == KEY_P:
 		_set_paused(not bool(mv.get("paused")))
 		get_viewport().set_input_as_handled()
@@ -1799,6 +1758,20 @@ func _on_events(events: Array) -> void:
 	objectives.update(w, pf, events)
 	for ev in events:
 		match String(ev.get("type", "")):
+			"UnderstrikeRaidDetected":   # G11.1: bunker alerts (Space jumps to the floor)
+				_bunker_alert(w, ev, "Raid detected on %s  (Space: view)", HT.RED)
+			"UnderstrikeSectorOccupied":
+				_bunker_alert(w, ev, "Raiders occupied %s  (Space: view)", HT.RED)
+			"UnderstrikeSectorSecured":
+				_bunker_alert(w, ev, "%s secured", HT.GREEN)
+			"UnderstrikeSectorRestored":
+				_bunker_alert(w, ev, "%s restored", HT.GREEN)
+			"UnderstrikeFloorExcavated":
+				_bunker_alert(w, ev, "Excavation complete: %s  (Space: view)", HT.GREEN)
+			"UnderstrikeBreakthroughOpened":
+				_bunker_alert(w, ev, "Surface exit open on %s", HT.GREEN)
+			"UnderstrikeInfantryLost":
+				_bunker_alert(w, ev, "Infantry lost on %s", HT.RED)
 			"CommandRejected":
 				if int(ev.get("issuer", -1)) == pf:
 					_push_alert(String(ev.get("reason", "Command rejected.")), HT.RED)
@@ -1881,35 +1854,47 @@ func _ev_pos(w: SimWorld, ev: Dictionary) -> Variant:
 	return null
 
 
-## Public: switch the HUD to/from bunker mode. In bunker mode the surface-specific
-## panels (minimap, objectives, stage) are hidden; the top bar, command card and
-## inspector stay. The floor view overlay provides build buttons and floor info.
-func set_bunker_mode(enabled: bool) -> void:
-	if enabled == _bunker_mode:
+
+# ------------------------------------------------------------------ G11.1 UNDERSTRIKE bunker mode
+## The switcher (under_view_switch.gd) calls these while the bunker command screen opens, changes floor or closes.
+func set_bunker_mode(on: bool, switch) -> void:
+	bunker.set_mode(self, on, switch)
+
+
+func bunker_refresh() -> void:
+	_card_sig = "?"
+	_refresh()
+
+
+func bunker_command(cmd: Dictionary) -> void:
+	bunker.command(self, cmd)
+
+
+## The screen area between the top bar and the bottom panel (viewport px): the bunker floor is framed to it.
+func content_rect() -> Rect2:
+	var vp := get_viewport().get_visible_rect().size
+	var k: float = layer.scale.y if layer != null else 1.0
+	var top := (TOP_H + 8.0) * k
+	var bottom := vp.y - BOTTOM_H * k
+	var bp: Node = layer.root.get_node_or_null("BottomPanel") if layer != null else null
+	if bp is Control:
+		bottom = minf(bottom, (bp as Control).get_global_rect().position.y * k)
+	return Rect2(0.0, top, vp.x, maxf(100.0, bottom - top - 4.0))
+
+
+func _bunker_switch():
+	return mv.get("under_switch") if mv != null else null
+
+
+## G11.1: bunker events in the alert feed. Space (or the BUNKER button) jumps to the floor of the last one.
+func _bunker_alert(w: SimWorld, ev: Dictionary, text: String, color: Color) -> void:
+	var e: Dictionary = w.entities.get(int(ev.get("building_id", -1)), {})
+	if e.is_empty() or int(e.get("owner", -1)) != _pf():
 		return
-	_bunker_mode = enabled
-	if enabled:
-		# Hide surface-only panels
-		if _minimap != null:
-			_minimap.visible = false
-		if _right_scroll != null:
-			_right_scroll.visible = false
-		if _left_scroll != null:
-			_left_scroll.visible = false
-		if _obj_panel != null:
-			_obj_panel.visible = false
-		# Keep: top bar, command card, inspector, alerts
-	else:
-		# Restore surface panels
-		if _minimap != null:
-			_minimap.visible = true
-		if _right_scroll != null:
-			_right_scroll.visible = true
-		if _left_scroll != null:
-			_left_scroll.visible = true
-		if _obj_panel != null:
-			_obj_panel.visible = true
-		_refresh()
-
-
-var _bunker_mode := false
+	var floors: Array = e.get("understrike_floors", [])
+	var depth := 0
+	for i in floors.size():
+		if int(floors[i].id) == int(ev.get("floor_id", -1)):
+			depth = i + 1
+	_push_alert(text % ("B%d" % depth if depth > 0 else "the bunker"), color)
+	_bunker_jump = {"building_id": int(e.id), "floor_id": int(ev.get("floor_id", -1)), "at": Time.get_ticks_msec()}

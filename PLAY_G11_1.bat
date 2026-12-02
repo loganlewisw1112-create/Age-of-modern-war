@@ -33,15 +33,14 @@ echo [OK] G11.1 project found
 echo.
 echo [Launching...]
 echo    Controls:
-    echo      B   = View Bunker (hover Human A bunker entrance on surface)
-    echo      V   = Return to surface
-    echo      Q/E = Rotate view 90 deg
-    echo      G/C = Open angled / side cross-section
-    echo      1/2 = Lift vehicle up/down
-    echo      A/S/H = Attack-move / Stop / Hold
+echo      B or BUNKER button = open the bunker command screen (B again / V / Esc = surface)
+echo      PgUp / PgDn / mouse wheel = change floor; click a floor in the floor stack
+echo      Click / drag = select bunker units; right-click lift or stairs = send them up
+echo      Command card = build modules, lift, deploy, train, survey, dig
+echo      Space = jump to the floor of the latest bunker alert
 echo.
 cd /d "%GAME_DIR%"
-start "" "%GODOT%" --path . -- --autostart --autostart-factions=human_a,machine --autostart-seed=42 --autostart-stages=8
+start "" "%GODOT%" --path . -- --autostart --autostart-factions=human_a,machine --autostart-seed=42 --autostart-stages=8 --understrike-practice
 
 goto :done
 
