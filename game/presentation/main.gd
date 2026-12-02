@@ -546,6 +546,24 @@ func _debug_select(what: String) -> void:
 		for u in w.units_of(pf):
 			if bool(Content.unit(String(u.def)).get("can_build", false)):
 				ids.append(int(u.id))
+	elif what == "bunker_demo":
+		# G11.1 playtest evidence: a raid holds B1's lift landing; B1 has a finished rear stairway; the B2 squad is
+		# ordered to B1 (it routes up the rear stairs) and the bunker screen opens on B1 with the squad selected.
+		for e in w.buildings_of(pf, Understrike11.ENTRANCE):
+			var floors: Array = e.understrike_floors
+			floors[0].rear_stair = {"remaining_ticks": 0}
+			floors[0].raid = {"owner": 1, "strength": 3, "pressure": 6, "approach": e.cell}
+			var squad: Array = []
+			for u in Understrike11.infantry_on_floor(e, int(floors[1].id)):
+				squad.append(int(u.id))
+			match_view.issue({"type": "understrike_order", "issuer": pf, "building_id": int(e.id), "bunker_unit_ids": squad,
+				"order": "attack_move", "floor_id": int(floors[0].id), "target_x": 9.0, "target_y": 5.0})
+			var sw = match_view.get("under_switch")
+			if sw != null:
+				sw.enter(int(e.id), 0)
+				sw.floor_view.selection = squad
+				sw.floor_view.selection_changed.emit(squad)
+			return
 	elif what.begins_with("bunker"):
 		# G11.1: bunker = select the player's bunker entrance (its card); bunker_view[N] = open the bunker screen on BN
 		for e in w.buildings_of(pf, Understrike11.ENTRANCE):

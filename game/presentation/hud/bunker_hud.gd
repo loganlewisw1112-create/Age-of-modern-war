@@ -9,6 +9,7 @@ extends RefCounted
 const BunkerStack = preload("res://presentation/hud/bunker_stack.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 
 var active := false
 var switch = null           # UnderViewSwitch
@@ -141,23 +142,23 @@ func inspect(hud, w: SimWorld) -> void:
 		hud._insp_hp.max_value = maxf(1.0, float(u.max_hp))
 		hud._insp_hp.value = float(u.hp)
 		var info := "HP %d / %d" % [int(u.hp), int(u.max_hp)]
-		var parked: Array = floor.get("vehicles", [])
-		var room: Dictionary = floor.get("room", {})
-		if parked.has(u):
-			info += "\nParked in bay %d" % (parked.find(u) + 1)
-			if float(u.hp) < float(u.max_hp):
-				if room.get("type", "") == "workshop" and int(room.get("remaining_ticks", 0)) == 0:
-					info += "  ·  repairing" + ("  (priority)" if int(room.get("priority_vehicle", -1)) == int(u.id) else "")
-				else:
-					info += "  ·  damaged: park it on a Workshop floor for repairs"
-			info += "\nRight-click the lift to send it to the surface"
-			if floor.has("surface_exit"):
-				info += ", or the surface exit to deploy it"
-		elif u.has("understrike_march"):
-			info += "\nMoving through the stairwell"
-		else:
-			info += "\nStationed on B%d" % (index + 1)
-			info += "\nRight-click the stairs to deploy to the surface"
+		var home: Dictionary = Floor11.floor_of(e, u)
+		var depth := Floor11.floor_index(e, int(home.get("id", -1))) + 1
+		hud._insp_name.text = "%s  (B%d)" % [String(d.get("name", u.def)), depth]
+		info += "
+" + activity(w, e, u)
+		var room: Dictionary = home.get("room", {})
+		if (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp):
+			if room.get("type", "") == "workshop" and int(room.get("remaining_ticks", 0)) == 0:
+				info += "
+Repairing" + ("  (priority)" if int(room.get("priority_vehicle", -1)) == int(u.id) else "")
+			else:
+				info += "
+Damaged: park it on a Workshop floor for repairs"
+		info += "
+Right-click the floor to move · A attack-move · S stop · H hold"
+		info += "
+Right-click the lift%s to send it to the surface" % (" or stairs" if not (home.get("vehicles", []) as Array).has(u) else "")
 		hud._insp_info.text = info
 		return
 	if sel.size() > 1:
@@ -173,7 +174,9 @@ func inspect(hud, w: SimWorld) -> void:
 		hud._insp_hp.visible = true
 		hud._insp_hp.max_value = maxf(1.0, mhp)
 		hud._insp_hp.value = hp
-		hud._insp_info.text = "Total HP %d / %d" % [int(hp), int(mhp)]
+		hud._insp_info.text = "Total HP %d / %d
+Right-click the floor to move here, including from other floors
+A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 		hud._insp_counts.visible = true
 		for def in counts:
 			var tr := TextureRect.new()
@@ -208,6 +211,26 @@ func inspect(hud, w: SimWorld) -> void:
 	hud._insp_info.text = "\n".join(lines)
 
 
+## What a bunker unit is doing, for the inspector.
+static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
+	var o: Dictionary = u.get("uorder", {})
+	var dest := Floor11.floor_index(e, int(o.get("floor_id", -1))) + 1
+	if w != null and w.tick - int(u.get("ufire", -100)) < 30:
+		return "Engaging raiders"
+	if u.has("understrike_march"):
+		return "On the %s stairs to B%d" % ["rear" if String(o.get("stair", "main")) == "rear" else "main", dest if dest > 0 else Floor11.floor_index(e, int(u.understrike_march.floor_id)) + 1]
+	if (e.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(u.id)):
+		return "Riding the lift to B%d" % dest
+	match String(o.get("type", "")):
+		"hold": return "Holding position"
+		"move", "attack_move":
+			var verb := "Attack-moving" if String(o.type) == "attack_move" else "Moving"
+			if String(o.get("phase", "")) == "lift":
+				return "Waiting for the lift to B%d" % dest
+			return "%s to B%d" % [verb, dest]
+	return "Ready"
+
+
 static func status_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String:
 	if floor.has("occupied_by"):
 		return "OCCUPIED by raiders (strength %d)" % int(floor.get("occupation_strength", 2))
@@ -224,6 +247,17 @@ static func status_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String
 	if not bool(room.get("enabled", true)):
 		return "Disabled"
 	return "Online" if powered else "Power offline"
+
+
+## Card buttons for the floor-view selection: stop / hold / attack-move.
+func order(hud, kind: String) -> void:
+	var fv = floor_view()
+	if fv == null:
+		return
+	if kind == "attack_move":
+		fv.attack_armed = true
+		return
+	fv._order(kind, Vector2.ZERO)
 
 
 ## A floor-view order (right-click): preview it, then issue it or explain why not.

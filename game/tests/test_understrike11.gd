@@ -537,3 +537,99 @@ func test_practice_bunker_is_playable() -> void:
 	var lift := {"type": "understrike_lift", "issuer": 0, "building_id": bid, "floor_id": int(floors[0].id),
 		"up": true, "vehicle_id": int(floors[0].vehicles[0].id)}
 	check_eq(w.preview_command(lift), "", "the parked IFV can be sent up from the bunker screen")
+
+
+# ---------------------------------------------------------------- G11.1 floor map
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+
+
+func _practice(w: SimWorld) -> Dictionary:
+	w.factions[0].stage = 8
+	w.credit(0, {"credits": 4000, "ore": 1000}, "test")
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	for cell in Construction.ring_cells(hq.cell, int(hq.size), 4):
+		if Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty():
+			var bid := w.spawn_building(Understrike.ENTRANCE, 0, cell, true)
+			Understrike.setup_practice(w, w.entities[bid])
+			w.step()
+			return w.entities[bid]
+	return {}
+
+
+func test_bunker_units_move_on_the_floor_map() -> void:
+	var w := make_world()
+	var bunker := _practice(w)
+	var floors: Array = bunker.understrike_floors
+	var ifv: Dictionary = floors[0].vehicles[0]
+	check(ifv.has("ufp"), "parked vehicles get a floor position")
+	var order := {"type": "understrike_order", "issuer": 0, "building_id": bunker.id, "bunker_unit_ids": [ifv.id],
+		"order": "move", "floor_id": floors[0].id, "target_x": 15.5, "target_y": 4.5}
+	check_eq(w.preview_command(order), "", "move order on the floor map is valid")
+	do_cmd(w, 0, order)
+	w.run_ticks(200)
+	check((ifv.ufp as Vector2).distance_to(Vector2(14.3, 4.5)) < 0.6, "the IFV drives to the precise destination (%s)" % [ifv.ufp])
+	check(not ifv.has("uorder"), "arrived units drop the order")
+	var path := Floor11.find_path(floors[0], Vector2(5.5, 5.5), Vector2(9.5, 10.5))
+	check(not path.is_empty(), "the room is reachable through its door")
+	for p in path:
+		var c := Vector2i(floori(p.x), floori(p.y))
+		check(Floor11.walkable(floors[0], c), "path avoids blocked cells")
+
+
+func test_squad_crosses_floors_and_uses_the_rear_stairway() -> void:
+	var w := make_world()
+	var bunker := _practice(w)
+	var floors: Array = bunker.understrike_floors
+	var squad := Understrike.infantry_on_floor(bunker, int(floors[1].id))
+	var ids: Array = []
+	for u in squad:
+		ids.append(int(u.id))
+	var stair := {"type": "understrike_build_stairway", "issuer": 0, "building_id": bunker.id, "floor_id": floors[0].id}
+	check_eq(w.preview_command(stair), "", "B1 can build a rear stairway to B2")
+	do_cmd(w, 0, stair)
+	check(w.preview_command(stair).contains("already"), "one rear stairway per floor")
+	w.run_ticks(Floor11.STAIR_TICKS + 5)
+	check(Floor11.rear_link(bunker, 0, 1), "the rear stairway links B1 and B2")
+	floors[0].raid = {"owner": 1, "strength": 3, "pressure": 0, "approach": bunker.cell}
+	var move := {"type": "understrike_order", "issuer": 0, "building_id": bunker.id, "bunker_unit_ids": ids,
+		"order": "move", "floor_id": floors[0].id, "target_x": 15.0, "target_y": 5.0}
+	do_cmd(w, 0, move)
+	var used_rear := false
+	for i in 900:
+		w.step()
+		for u in squad:
+			if String(u.get("uorder", {}).get("stair", "")) == "rear":
+				used_rear = true
+		if squad.all(func(u): return Understrike.infantry_floor(bunker, u) == int(floors[0].id) and not u.has("uorder")):
+			break
+	check(used_rear, "with the main landing contested the squad routes through the rear stairway")
+	check(squad.all(func(u): return Understrike.infantry_floor(bunker, u) == int(floors[0].id)), "the squad reached B1")
+	check(squad.any(func(u): return (u.ufp as Vector2).distance_to(Vector2(15.0, 5.0)) < 2.5), "the squad stands at the precise destination")
+	check(floors[0].has("raiders") and not (floors[0].raiders as Array).is_empty(), "raiders are visible on the floor map")
+
+
+func test_vehicle_rides_the_lift_between_floors_and_save_resumes() -> void:
+	var w := make_world()
+	var bunker := _practice(w)
+	var floors: Array = bunker.understrike_floors
+	var ifv: Dictionary = floors[0].vehicles[0]
+	var move := {"type": "understrike_order", "issuer": 0, "building_id": bunker.id, "bunker_unit_ids": [ifv.id],
+		"order": "move", "floor_id": floors[2].id, "target_x": 9.0, "target_y": 3.0}
+	check_eq(w.preview_command(move), "", "vehicles can be ordered to another floor")
+	do_cmd(w, 0, move)
+	w.run_ticks(60)
+	var path := "user://understrike11-floor-map.sav"
+	check_eq(SaveSystem.save(w, path), "", "save during a floor-to-floor move")
+	var loaded: SimWorld = SaveSystem.load(path)
+	DirAccess.remove_absolute(path)
+	w.run_ticks(400)
+	loaded.run_ticks(400)
+	check_eq(w.state_hash(), loaded.state_hash(), "floor-map movement resumes deterministically after load")
+	check((floors[2].get("vehicles", []) as Array).has(ifv), "the IFV moved to B3 by lift")
+	check(not (floors[0].get("vehicles", []) as Array).has(ifv), "and left B1")
+	check((ifv.ufp as Vector2).distance_to(Vector2(7.8, 3.0)) < 1.0, "it parked at the ordered spot on B3 (%s)" % [ifv.ufp])
+	var full := {"type": "understrike_order", "issuer": 0, "building_id": bunker.id, "bunker_unit_ids": [ifv.id],
+		"order": "move", "floor_id": floors[1].id, "target_x": 9.0, "target_y": 3.0}
+	floors[1].vehicles = [{"id": 99001, "def": "ifv"}, {"id": 99002, "def": "ifv"}]
+	check(w.preview_command(full).contains("free vehicle bay"), "a full floor refuses more vehicles")
+	floors[1].vehicles = []

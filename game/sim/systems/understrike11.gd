@@ -828,6 +828,8 @@ static func _nearby_vehicles(w: SimWorld, entrance: Dictionary, points: Array) -
 
 
 static func _lift_error(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> String:
+	if entrance.has("understrike_transfer") or not entrance.get("understrike_transfer_queue", []).is_empty():
+		return "The lift is moving vehicles between floors."   # G11.1
 	if entrance.has("understrike_lift"):
 		return "The lift is already in use."
 	if not bunker_has_power(w, entrance):

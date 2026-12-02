@@ -18,6 +18,7 @@ signal command_requested(cmd: Dictionary)
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const ART := "res://assets/art/g11_bunker/"
 
 const W := 20
@@ -26,12 +27,13 @@ const TW := 32.0
 const TH := 16.0
 const WH := 72.0
 const LIP := 44.0
-const LIFT := Rect2i(1, 1, 4, 4)
-const STAIRS := Rect2i(1, 9, 2, 3)
-const BAYS := [Vector2(8.5, 2.6), Vector2(12.5, 2.6)]
-const ROOM := Rect2i(7, 7, 13, 7)
-const DOOR_X := 11
-const DOOR_Y := 9
+const LIFT := Floor11.LIFT
+const STAIRS := Floor11.STAIRS
+const REAR := Floor11.REAR
+const BAYS := Floor11.BAYS
+const ROOM := Floor11.ROOM
+const DOOR_X := Floor11.DOOR_X
+const DOOR_Y := Floor11.DOOR_Y
 const TUNNEL_X := 15
 const BG := Color("0b0f12")
 const AMBER := Color("e3a83a")
@@ -77,7 +79,8 @@ var mv = null
 var fid := 0
 var entrance_id := -1
 var floor_index := 0
-var selection: Array = []
+var selection: Array = []   # bunker unit ids; kept across floor switches
+var attack_armed := false
 var content_rect := Rect2(0, 0, 1600, 700)
 var hover_id := -1
 var hover_area := ""
@@ -132,11 +135,8 @@ func close() -> void:
 
 
 func set_floor(index: int) -> void:
-	var clamped := clampi(index, 0, maxi(0, floors().size() - 1))
-	if clamped != floor_index:
-		selection.clear()
-		selection_changed.emit(selection.duplicate())
-	floor_index = clamped
+	floor_index = clampi(index, 0, maxi(0, floors().size() - 1))
+	selection_changed.emit(selection.duplicate())
 
 
 func set_content_rect(r: Rect2) -> void:
@@ -176,7 +176,7 @@ func floor_units() -> Array:
 
 
 func selected_units() -> Array:
-	return floor_units().filter(func(u): return selection.has(int(u.id)))
+	return Floor11.bunker_units(entrance()).filter(func(u): return selection.has(int(u.id)))
 
 
 func hover_text() -> String:
@@ -189,6 +189,7 @@ func hover_text() -> String:
 	var floor := current_floor()
 	match hover_area:
 		"lift": return "Main lift  ·  select vehicles, then right-click here to send them to the surface"
+		"rear": return "Rear stairway  ·  a second route between floors; squads use it when the main landing is contested"
 		"stairs": return "Stairwell  ·  select infantry, then right-click here to deploy them to the surface"
 		"tunnel": return "Surface exit  ·  select vehicles, then right-click here to deploy them through it"
 		"bay": return "Vehicle bay  ·  lower vehicles from the surface with the lift"
@@ -317,6 +318,7 @@ func _draw() -> void:
 	_draw_floor(floor)
 	_draw_markings(floor)
 	_draw_lips()
+	_draw_orders(floor)
 	_draw_objects(floor)
 
 
@@ -344,9 +346,12 @@ func _draw_floor(floor: Dictionary) -> void:
 	# openings first: the slab drawn after them hides the parts of the shaft and stairwell under the floor in front
 	_sprite("lift_pit", Vector2(LIFT.position), 0.0, dark)
 	_sprite("stairs", Vector2(STAIRS.position), 0.0, dark)
+	if Floor11.rear_stair_ready(floor):
+		_sprite("stairs", Vector2(REAR.position), 0.0, dark)
 	for y in D:
 		for x in W:
-			if LIFT.has_point(Vector2i(x, y)) or STAIRS.has_point(Vector2i(x, y)):
+			if LIFT.has_point(Vector2i(x, y)) or STAIRS.has_point(Vector2i(x, y)) \
+					or (Floor11.rear_stair_ready(floor) and REAR.has_point(Vector2i(x, y))):
 				continue
 			var t := _tile("conc", x, y)
 			if t != null:
@@ -385,6 +390,24 @@ func _draw_markings(floor: Dictionary) -> void:
 					var p0 := a2.lerp(b2, float(s) / n)
 					var p1 := a2.lerp(b2, float(s + 1) / n)
 					draw_line(iso(p0.x, p0.y), iso(p1.x, p1.y), Color(0.86, 0.68, 0.24, 0.7), 2.0)
+
+
+## Route lines of the selected units on this floor (green move, red attack-move, amber leaving the floor).
+func _draw_orders(floor: Dictionary) -> void:
+	for u in selected_units():
+		var o: Dictionary = u.get("uorder", {})
+		if o.is_empty() or String(o.get("type", "")) == "hold" or not u.has("ufp") or Floor11.floor_of(entrance(), u) != floor:
+			continue
+		var col := Color(0.95, 0.4, 0.35, 0.8) if String(o.type) == "attack_move" else Color(0.62, 0.95, 0.55, 0.8)
+		if int(o.get("floor_id", -1)) != int(floor.id):
+			col = Color(0.9, 0.7, 0.3, 0.85)
+		var prev: Vector2 = u.ufp
+		for wp in o.get("path", []):
+			draw_line(iso(prev.x, prev.y), iso((wp as Vector2).x, (wp as Vector2).y), col, 2.0)
+			prev = wp
+		if int(o.get("floor_id", -1)) == int(floor.id) and o.has("target"):
+			var t: Vector2 = o.target
+			draw_circle(iso(t.x, t.y), 4.0, col)
 
 
 func _draw_lips() -> void:
@@ -443,6 +466,10 @@ func _draw_objects(floor: Dictionary) -> void:
 		elif y != DOOR_Y + 1:
 			items.append([float(ROOM.position.x + y) - 0.1, _sprite.bind("part_y", Vector2(ROOM.position.x, y), 0.0, dark)])
 	items.append([float(STAIRS.position.x + STAIRS.position.y) - 1.0, _sprite.bind("stairs_rail", Vector2(STAIRS.position), 0.0, dark)])
+	if Floor11.rear_stair_ready(floor):
+		items.append([float(REAR.position.x + REAR.position.y) - 1.0, _sprite.bind("stairs_rail", Vector2(REAR.position), 0.0, dark)])
+	elif floor.has("rear_stair"):
+		items.append([float(REAR.position.x + REAR.position.y) + 1.0, _sprite.bind("cn_scaffold", Vector2(REAR.position), 0.0, dark)])
 	# lift: cabin (when on or near this floor), then the rim and guide posts
 	var lift_key := float(LIFT.position.x + LIFT.position.y)
 	if bool(_cabin.visible):
@@ -486,39 +513,33 @@ func _wall_deco(i: int) -> String:
 func _unit_slots(floor: Dictionary) -> Array:
 	var out: Array = []
 	var e := entrance()
-	var vehicles: Array = floor.get("vehicles", [])
-	for i in vehicles.size():
-		var bay: Vector2 = BAYS[i % BAYS.size()] + Vector2(0, float(i / BAYS.size()) * 1.2)
-		out.append({"unit": vehicles[i], "cell": bay, "facing": PI * 0.25, "side": fid})
+	var w := world()
+	var moving_ids: Array = e.get("understrike_transfer", {}).get("unit_ids", [])
+	for unit in floor.get("vehicles", []):
+		if moving_ids.has(int(unit.id)):
+			continue   # riding the lift between floors
+		out.append({"unit": unit, "cell": unit.get("ufp", BAYS[0]), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
 	if bool(_cabin.visible):
 		var cargo: Array = e.get("understrike_lift", {}).get("units", [])
 		var spots := [Vector2(2.4, 3.6), Vector2(3.6, 2.4), Vector2(2.4, 2.4)]
 		for i in cargo.size():
 			out.append({"unit": cargo[i], "cell": Vector2(LIFT.position) + spots[i % 3], "facing": PI * 0.25,
 				"side": fid, "z": float(_cabin.z)})
-	var troops := Understrike11.infantry_on_floor(e, int(floor.id))
-	var room: Dictionary = floor.get("room", {})
-	var barracks: bool = room.get("type", "") == "barracks" and int(room.get("remaining_ticks", 0)) == 0
-	for i in troops.size():
-		var unit: Dictionary = troops[i]
-		var cell: Vector2
+	for unit in Understrike11.infantry_on_floor(e, int(floor.id)):
 		if unit.has("understrike_march"):
-			cell = Vector2(STAIRS.position) + Vector2(0.6 + (i % 2) * 0.7, 0.8 + (i % 3) * 0.7)
-		elif barracks:
-			cell = Vector2(8.6 + (i % 8) * 1.1, 10.2 + float(i / 8) * 0.9)
-		else:
-			cell = Vector2(3.2 + (i % 3) * 0.7, 6.4 + float(i / 3) * 0.75)
-		out.append({"unit": unit, "cell": cell, "facing": PI * 0.25, "side": fid})
+			continue   # on the stairs between floors
+		out.append({"unit": unit, "cell": unit.get("ufp", Floor11.STAIR_LANDING), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
 	var hostile_owner := int(floor.get("occupied_by", floor.get("raid", {}).get("owner", -1)))
 	if hostile_owner >= 0:
-		var strength := int(floor.get("occupation_strength", floor.get("raid", {}).get("strength", 2)))
 		var def := _hostile_def(hostile_owner)
-		var occupied := floor.has("occupied_by")
-		for i in clampi(strength, 1, 8):
-			var cell := Vector2(6.2 + (i % 4) * 0.8, 4.2 + float(i / 4) * 0.8) if not occupied \
-				else Vector2(10.0 + (i % 4) * 1.4, 10.0 + float(i / 4) * 1.2)
-			out.append({"unit": {"id": -100 - i, "def": def, "hp": 1, "max_hp": 1}, "cell": cell, "facing": PI * 1.25,
+		for r in floor.get("raiders", []):
+			out.append({"unit": {"id": int(r.id), "def": def, "hp": 1, "max_hp": 1}, "cell": r.pos, "facing": float(r.get("facing", PI * 1.25)),
 				"side": hostile_owner, "hostile": true})
+	var tick := w.tick if w != null else 0
+	for slot in out:
+		var u: Dictionary = slot.unit
+		slot["moving"] = u.has("uorder") and String(u.uorder.get("type", "")) != "hold" and String(u.uorder.get("phase", "")) != "lift"
+		slot["firing"] = slot.get("hostile", false) and int(_t * 3.0 + float(u.id)) % 5 == 0 or tick - int(u.get("ufire", -100)) < 4
 	return out
 
 
@@ -537,9 +558,8 @@ func _draw_unit(slot: Dictionary) -> void:
 	var z := float(slot.get("z", 0.0))
 	var col: Color = mv.team_color(int(slot.side)) if mv != null and mv.has_method("team_color") else Color(0.5, 0.7, 0.9)
 	var hostile := bool(slot.get("hostile", false))
-	var firing := hostile and int(_t * 3.0 + cell.x * 2.0) % 5 == 0
 	var proxy := {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": float(slot.facing),
-		"moving": u.has("understrike_march"), "firing": 1 if firing else 0}
+		"moving": bool(slot.get("moving", false)), "firing": 1 if bool(slot.get("firing", false)) else 0}
 	var spr := ArtCatalog.entity_sprite(proxy, col, _t)
 	var tex: Texture2D = spr.get("texture")
 	if tex == null:
@@ -624,6 +644,18 @@ func _draw_labels() -> void:
 	var up := "SURFACE" if floor_index == 0 else "B%d" % floor_index
 	var below := "B%d" % (floor_index + 2) if floor_index + 1 < floors().size() else "none"
 	_label(to_screen(Vector2(STAIRS.position.x + 1.0, STAIRS.position.y + 3.7)), "STAIRS  up %s  ·  down %s" % [up, below], TEXT, 12, true, true)
+	if floor.has("rear_stair"):
+		var rs: Dictionary = floor.rear_stair
+		var rtext := "REAR STAIRS  down B%d" % (floor_index + 2)
+		if int(rs.get("remaining_ticks", 0)) > 0:
+			rtext = "BUILDING REAR STAIRS  %d%%" % int(100.0 * (1.0 - float(rs.remaining_ticks) / Floor11.STAIR_TICKS))
+		_label(to_screen(Vector2(REAR.position.x + 1.0, REAR.position.y + 3.7)), rtext, AMBER if int(rs.get("remaining_ticks", 0)) > 0 else TEXT, 12, true, true)
+	elif floor_index > 0 and Floor11.rear_stair_ready(floors()[floor_index - 1]):
+		_label(to_screen(Vector2(REAR.position.x + 1.0, REAR.position.y + 3.7)), "REAR STAIRS  up B%d" % floor_index, TEXT, 12, true, true)
+	if e.has("understrike_transfer") or not e.get("understrike_transfer_queue", []).is_empty():
+		_label(to_screen(Vector2(LIFT.position.x + 2.0, LIFT.position.y + 5.5)), "moving vehicles between floors", AMBER, 12, true, true)
+	if attack_armed:
+		_label(get_viewport().get_mouse_position() + Vector2(14, -10), "ATTACK MOVE", RED, 13)
 	var vehicles: Array = floor.get("vehicles", [])
 	for i in BAYS.size():
 		_label(to_screen(BAYS[i] + Vector2(1.2, 1.9)), "BAY %d" % (i + 1), TEXT if i < vehicles.size() else DIM, 12, true, true)
@@ -686,6 +718,8 @@ func _area_at(c: Vector2) -> String:
 		return "lift"
 	if STAIRS.has_point(ci):
 		return "stairs"
+	if current_floor().has("rear_stair") and REAR.has_point(ci):
+		return "rear"
 	if current_floor().has("surface_exit") and c.y < 1.5 and c.x >= TUNNEL_X and c.x < TUNNEL_X + 3:
 		return "tunnel"
 	for b in BAYS:
@@ -704,7 +738,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mb.pressed and not content_rect.has_point(mb.position):
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed:
+			if mb.pressed and attack_armed:
+				attack_armed = false
+				_order("attack_move", cell_of((mb.position - position) / _scale))
+			elif mb.pressed:
 				_drag_from = mb.position
 				_drag_now = mb.position
 			elif _drag_from != null:
@@ -723,6 +760,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var k := event as InputEventKey
 		match k.keycode:
+			KEY_A:
+				if selection.is_empty():
+					return
+				attack_armed = true
+			KEY_S:
+				if selection.is_empty():
+					return
+				_order("stop", Vector2.ZERO)
+			KEY_H:
+				if selection.is_empty():
+					return
+				_order("hold", Vector2.ZERO)
 			KEY_PAGEUP:
 				floor_requested.emit(floor_index - 1)
 			KEY_PAGEDOWN:
@@ -730,7 +779,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_V, KEY_B:
 				surface_requested.emit()
 			KEY_ESCAPE:
-				if not selection.is_empty():
+				if attack_armed:
+					attack_armed = false
+				elif not selection.is_empty():
 					selection.clear()
 					selection_changed.emit(selection.duplicate())
 				else:
@@ -763,10 +814,13 @@ func _right_click() -> void:
 	var sel := selected_units()
 	if floor.is_empty() or sel.is_empty():
 		return
+	attack_armed = false
+	var here: Array = floor_units()
+	var on_floor := sel.filter(func(u): return here.has(u))
 	var base := {"building_id": entrance_id, "issuer": fid, "floor_id": int(floor.id)}
 	var parked: Array = floor.get("vehicles", [])
-	var vehicles := sel.filter(func(u): return parked.has(u))
-	var infantry := sel.filter(func(u): return not parked.has(u))
+	var vehicles := on_floor.filter(func(u): return parked.has(u))
+	var infantry := on_floor.filter(func(u): return not parked.has(u))
 	var one := int(vehicles[0].id) if vehicles.size() == 1 else -1
 	var cmd := {}
 	match hover_area:
@@ -776,13 +830,22 @@ func _right_click() -> void:
 			elif not infantry.is_empty():
 				cmd = base.merged({"type": "understrike_deploy_infantry"})
 		"stairs":
-			if not infantry.is_empty():
+			if not infantry.is_empty() and infantry.size() == on_floor.size():
 				cmd = base.merged({"type": "understrike_deploy_infantry"})
 		"tunnel":
 			if not vehicles.is_empty():
 				cmd = base.merged({"type": "understrike_emerge_vehicle", "vehicle_id": one})
-		"room":
-			if vehicles.size() == 1 and floor.get("room", {}).get("type", "") == "workshop":
-				cmd = base.merged({"type": "understrike_service", "vehicle_id": one})
 	if not cmd.is_empty():
 		command_requested.emit(cmd)
+		return
+	_order("move", cell_of((get_viewport().get_mouse_position() - position) / _scale))
+
+
+## Floor-map order for the whole selection (units on other floors route here through the stairs or the lift).
+func _order(kind: String, at: Vector2) -> void:
+	var floor := current_floor()
+	if floor.is_empty() or selection.is_empty():
+		return
+	command_requested.emit({"type": "understrike_order", "building_id": entrance_id, "issuer": fid,
+		"bunker_unit_ids": selection.duplicate(), "order": kind, "floor_id": int(floor.id),
+		"target_x": clampf(at.x, 0.5, W - 0.5), "target_y": clampf(at.y, 0.5, D - 0.5)})

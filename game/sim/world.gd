@@ -15,6 +15,7 @@ const Territory9 = preload("res://sim/systems/territory9.gd")
 const Research9 = preload("res://sim/systems/research9.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
+const UnderstrikeFloor11 = preload("res://sim/systems/understrike_floor11.gd")   # G11.1 floor map
 const Production = preload("res://sim/systems/production.gd")
 const Gather = preload("res://sim/systems/gather.gd")
 const Movement = preload("res://sim/systems/movement.gd")
@@ -199,6 +200,8 @@ const COMMANDS := {
 	"understrike_bore_exit": Understrike11,
 	"understrike_emerge_vehicle": Understrike11,
 	"understrike_assign_guards": Understrike11,
+	"understrike_order": UnderstrikeFloor11,          # G11.1
+	"understrike_build_stairway": UnderstrikeFloor11,  # G11.1
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -601,6 +604,7 @@ func step() -> void:
 	events = []
 	_apply_due_commands()
 	Understrike11.tick(self)
+	UnderstrikeFloor11.tick(self)   # G11.1: positions, orders, raiders, rear stairways, lift transfers
 	var live := bool(cfg.get("live_mode", false))
 	for sys in SYSTEM_ORDER:
 		if live and LIVE_SKIPS.has(sys):

@@ -1,6 +1,20 @@
 # G11.1 — UNDERSTRIKE Full-Screen RTS First Playable
 
-**Status:** Owner-approved design. Next development slice after the verified G11 bunker playtest and before G12 Soldiers and Theatres. Implementation, manual playtest and acceptance are pending.
+**Status:** In development on `g11.1-understrike-fullscreen`. The bunker command screen and floor-map gameplay below are implemented and tested headless; the owner playtest (UFP-07) is next.
+
+## Implementation status (2026-12-01)
+
+**Owner decisions after this plan (2026-11-30 design review) take precedence:** the bunker view is a fixed full-screen floor framed to the screen (no pan, zoom or rotation), it uses the surface map's isometric projection and pixel art, the surface HUD steps aside for bunker controls, and the cross-section views are dropped. The floor stack in the minimap slot replaces them for floor-to-floor navigation.
+
+| Check | State |
+|---|---|
+| UFP-01 Camera and control | **Done.** B or the top-bar Bunker button opens the bunker screen from anywhere; B, V or Esc return. Surface play keeps running. Selection survives floor switches; right-click gives a precise floor-map order; Space jumps to the latest bunker alert. `PLAY_G11_1.bat` starts the practice match. |
+| UFP-02 Live routing | **Done for infantry, partial for templates.** Deterministic tile pathing on each floor (walls, doors, module props). Squads cross floors by the main stairs or a buildable rear stairway and take the rear stairway when the destination's main landing is contested; blocked routes stop at the last safe position. Attack-move engages raiders on contact. Custom corridors are not implemented. |
+| UFP-03 Expansion | **Partial.** Modules, excavation, surveys and fault stabilization (G11) plus the rear stairway (staged construction, power-gated). Free-form wing templates and per-branch geological exceptions are not implemented. |
+| UFP-04 Raid and recovery | **Partial.** Raiders are visible on the floor map, push from the lift landing toward the module as pressure builds and hold the room when they occupy it; defenders move to engage and fire. Outcomes, losses, repairs and Auto Defense use the tested G11 raid resolution. Lockdown overrides and intent revision are not implemented. |
+| UFP-05 Lift | **Partial.** Surface lift trips (G11) plus floor-to-floor vehicle transfers with queueing, two-vehicle trips, bay capacity checks and power pauses. Mixed infantry payloads and Prioritize Lift are not implemented. |
+| UFP-06 Save and regression | **Done for the new state.** Positions, orders, raiders, stairways and transfers save with the bunker; a mid-move save resumes with an identical state hash. Full regression: see the commit message. |
+| UFP-07 Owner playtest | Pending. |
 
 **Goal:** Make the underground feel like the same RTS as the surface. A player can select and move the same units through connected floors, build routes that change the outcome of a raid, and follow the action in three views of one live match.
 

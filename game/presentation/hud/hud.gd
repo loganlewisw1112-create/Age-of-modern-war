@@ -1112,11 +1112,17 @@ func _build_bunker_card(e: Dictionary) -> void:
 	_add_understrike_action(bid, "understrike_sector_defense", "Auto Defense", {}, "us_defense")
 	_add_understrike_action(bid, "understrike_bore_exit", "Bore Surface Exit", {}, "us_exit")
 	_add_understrike_action(bid, "understrike_survey_sector", "Survey", {}, "us_survey")
+	_add_understrike_action(bid, "understrike_build_stairway", "Build Rear Stairway", {}, "us_stairs")
 	var excavation := {"type": "understrike_expand_floor", "building_id": bid, "issuer": _pf()}
 	var expand := _card_button("Expand Floor", "", "", "us_dig")
 	expand.pressed.connect(_issue.bind(excavation))
 	_card_buttons.append({"btn": expand, "kind": "understrike", "cmd": excavation})
 	_add_understrike_action(bid, "understrike_service_template", "Service Template", {}, "us_power")
+	if not bunker.selected_units().is_empty():   # G11.1: orders for the units selected on the floor map
+		for o in [["Attack Move", "attack_move", "A"], ["Stop", "stop", "S"], ["Hold", "hold", "H"]]:
+			var ob := _card_button(String(o[0]), "", String(o[2]), "")
+			ob.pressed.connect(bunker.order.bind(self, String(o[1])))
+			_card_buttons.append({"btn": ob, "kind": "plain"})
 	var back := _card_button("Surface", "return", "V", "")
 	back.pressed.connect(func():
 		var sw = _bunker_switch()
@@ -1448,6 +1454,11 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							btn.visible = (floor.get("room", {}).get("type") == "security" or not bunker.active) and guards > 0
 							btn.text = "Release Guards (%d)" % guards
 							tip = "Return the entrance defenders to the surface."
+						if order.type == "understrike_build_stairway":   # G11.1
+							btn.visible = index < floors.size() - 1 and not floor.has("rear_stair")
+							btn.text = "Rear Stairway
+%s" % HT.cost_text(SimWorld.UnderstrikeFloor11.STAIR_COST)
+							tip = "A second stairway from B%d down to B%d. Squads use it when the main landing is contested." % [index + 1, index + 2]
 						if order.type == "understrike_assign_guards" and not bunker.active:   # G11.1 surface card
 							btn.visible = SimWorld.Understrike11.room_online(ents[0], "security")
 							btn.text = "Assign Guards (%d/4)" % SimWorld.Garrison.occupants(w, int(ents[0].id)).size()
@@ -1770,6 +1781,10 @@ func _on_events(events: Array) -> void:
 				_bunker_alert(w, ev, "Excavation complete: %s  (Space: view)", HT.GREEN)
 			"UnderstrikeBreakthroughOpened":
 				_bunker_alert(w, ev, "Surface exit open on %s", HT.GREEN)
+			"UnderstrikeStairwayOpened":
+				_bunker_alert(w, ev, "Rear stairway open on %s", HT.GREEN)
+			"UnderstrikeLiftTransfer":
+				_bunker_alert(w, ev, "Vehicles arrived on %s by lift", HT.GREEN)
 			"UnderstrikeInfantryLost":
 				_bunker_alert(w, ev, "Infantry lost on %s", HT.RED)
 			"CommandRejected":
