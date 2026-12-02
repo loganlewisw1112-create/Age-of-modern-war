@@ -10,11 +10,15 @@ extends RefCounted
 ##   floor.rear_stair  {remaining_ticks}: a second stairway from this floor to the next one down
 ##   floor.lockdown  the module room's blast doors are sealed (manual, or automatic with a Security module)
 ##   entrance.understrike_transfer  {unit_ids, from, to, ticks}: units riding the lift between floors
-##   entrance.understrike_transfer_queue  [{id, from, to}]: waiting for the lift (two vehicles + eight infantry a trip)
+##   entrance.understrike_transfer_queue  [{id, from, to, emergency}]: waiting for the lift (vehicles by weight plus
+##                    eight infantry a trip; emergency reinforcements board first)
+##   entrance.auto_reinforce  idle reserves on other floors answer a raid by themselves
+## Dug corridors, wings and stairways (understrike_works11.gd) extend the walkable map behind the two back walls.
 ## Floor layout constants are shared with the renderer (presentation/view/under_floor_view.gd).
 
 const U = preload("res://sim/systems/understrike11.gd")
 const Movement = preload("res://sim/systems/movement.gd")
+const Works = preload("res://sim/systems/understrike_works11.gd")
 
 const W := 20
 const D := 14
@@ -34,6 +38,7 @@ const STAIR_TICKS := 120
 const TRANSFER_TICKS := 60                  # per floor travelled
 const LIFT_VEHICLES := 2
 const LIFT_INFANTRY := 8                    # two four-person squads
+const LIFT_LOAD := 6                        # vehicle weight a trip carries: three light (2 each) or two heavy (3 each)
 const SIGHT := 7.0
 const ENGAGE := 3.2
 const FIRE_EVERY := 12
@@ -150,19 +155,72 @@ static func sealed_units(entrance: Dictionary, floor: Dictionary) -> Array:
 	return out
 
 
+## The walkable map of a floor: the fixed hall plus what the works have dug behind the back walls.
+##   blocked  cells nothing can stand on (shaft, stairwells, module and wing props)
+##   open     dug rock cells
+##   doors    dug cells that open through a hall wall
+##   foot     dug cells too narrow for vehicles (everything but a wing with a vehicle door)
+static func _grid(floor: Dictionary) -> Dictionary:
+	var g := {"blocked": _blocked_cells(floor), "open": {}, "doors": {}, "foot": {}}
+	for work in floor.get("works", []):
+		var cells: Array = work.cells
+		var rect := Works.rect_of(work)
+		var wide: bool = String(work.kind) == "wing" and bool(Works.TEMPLATES[work.template].vehicles)
+		for i in mini(int(work.done), cells.size()):
+			g.open[cells[i]] = true
+			if not (wide and rect.has_point(cells[i])):
+				g.foot[cells[i]] = true
+		for c in work.get("doors", []):
+			g.doors[c] = true
+		var well := Works.well_of(work)
+		for y in range(well.position.y, well.end.y):
+			for x in range(well.position.x, well.end.x):
+				g.blocked[Vector2i(x, y)] = true
+		if String(work.kind) == "wing" and String(work.state) == "done":
+			for prop in Works.TEMPLATES[work.template].props:
+				for y in int(prop[4]):
+					for x in int(prop[3]):
+						g.blocked[rect.position + Vector2i(int(prop[1]) + x, int(prop[2]) + y)] = true
+	return g
+
+
+static func _enter(g: Dictionary, c: Vector2i, vehicle: bool) -> bool:
+	if not (Works.is_hall(c) or g.open.has(c)) or g.blocked.has(c):
+		return false
+	return not (vehicle and g.foot.has(c))
+
+
+## Stepping between two neighbouring cells: the module room's partitions, and the hall walls (open only at a door).
+static func _cross(g: Dictionary, a: Vector2i, b: Vector2i, lk: bool) -> bool:
+	if not _edge_open(a, b, lk):
+		return false
+	if Works.is_hall(a) == Works.is_hall(b):
+		return true
+	return g.doors.has(b if Works.is_hall(a) else a)
+
+
+static func _cell(g: Dictionary, p: Vector2) -> Vector2i:
+	var c := Vector2i(floori(p.x), floori(p.y))
+	if g.open.has(c):
+		return c
+	return Vector2i(clampi(c.x, 0, W - 1), clampi(c.y, 0, D - 1))
+
+
 static func walkable(floor: Dictionary, c: Vector2i) -> bool:
-	return c.x >= 0 and c.y >= 0 and c.x < W and c.y < D and not _blocked_cells(floor).has(c)
+	return _enter(_grid(floor), c, false)
 
 
 ## Breadth-first path over tile cells (8-neighbour, no corner cutting). Returns waypoints (cell centres) ending at
-## `to`, or [] when unreachable. Deterministic: fixed neighbour order.
-static func find_path(floor: Dictionary, from: Vector2, to: Vector2) -> Array:
-	var blocked := _blocked_cells(floor)
+## `to`, or [] when unreachable. Deterministic: fixed neighbour order. Vehicles keep out of foot-only passages.
+static func find_path(floor: Dictionary, from: Vector2, to: Vector2, vehicle := false) -> Array:
+	var g := _grid(floor)
 	var lk := locked(floor)
-	var start := Vector2i(clampi(floori(from.x), 0, W - 1), clampi(floori(from.y), 0, D - 1))
-	var goal := Vector2i(clampi(floori(to.x), 0, W - 1), clampi(floori(to.y), 0, D - 1))
-	if blocked.has(goal):
-		goal = _nearest_open(blocked, goal)
+	var start := _cell(g, from)
+	var goal := Vector2i(floori(to.x), floori(to.y))
+	if not _enter(g, goal, vehicle):
+		# a blocked tile, undug rock or (for a vehicle) a foot passage: stop at the nearest tile that can be stood on
+		var near := _nearest_open(g, goal, vehicle)
+		goal = near if _enter(g, near, vehicle) else _nearest_open(g, _cell(g, to), vehicle)
 		to = Vector2(goal) + Vector2(0.5, 0.5)
 	if start == goal:
 		return [to]
@@ -178,15 +236,15 @@ static func find_path(floor: Dictionary, from: Vector2, to: Vector2) -> Array:
 			break
 		for d in dirs:
 			var n: Vector2i = c + d
-			if n.x < 0 or n.y < 0 or n.x >= W or n.y >= D or prev.has(n) or blocked.has(n):
+			if prev.has(n) or not _enter(g, n, vehicle):
 				continue
 			if d.x != 0 and d.y != 0:
 				var a := c + Vector2i(d.x, 0)
 				var b := c + Vector2i(0, d.y)
-				if blocked.has(a) or blocked.has(b) or not _edge_open(c, a, lk) or not _edge_open(c, b, lk) \
-						or not _edge_open(a, n, lk) or not _edge_open(b, n, lk):
+				if not _enter(g, a, vehicle) or not _enter(g, b, vehicle) or not _cross(g, c, a, lk) \
+						or not _cross(g, c, b, lk) or not _cross(g, a, n, lk) or not _cross(g, b, n, lk):
 					continue
-			elif not _edge_open(c, n, lk):
+			elif not _cross(g, c, n, lk):
 				continue
 			prev[n] = c
 			queue.append(n)
@@ -204,12 +262,12 @@ static func find_path(floor: Dictionary, from: Vector2, to: Vector2) -> Array:
 	return out
 
 
-static func _nearest_open(blocked: Dictionary, c: Vector2i) -> Vector2i:
+static func _nearest_open(g: Dictionary, c: Vector2i, vehicle: bool) -> Vector2i:
 	for r in range(1, 8):
 		for dy in range(-r, r + 1):
 			for dx in range(-r, r + 1):
 				var n := c + Vector2i(dx, dy)
-				if n.x >= 0 and n.y >= 0 and n.x < W and n.y < D and not blocked.has(n):
+				if _enter(g, n, vehicle):
 					return n
 	return c
 
@@ -218,11 +276,26 @@ static func _nearest_open(blocked: Dictionary, c: Vector2i) -> Vector2i:
 static func _home(entrance: Dictionary, floor: Dictionary, unit: Dictionary, index: int) -> Vector2:
 	if is_vehicle(entrance, unit):
 		var i: int = (floor.get("vehicles", []) as Array).find(unit)
+		if i >= BAYS.size():   # the third space is a Workshop Wing's service bay
+			for work in floor.get("works", []):
+				if String(work.kind) == "wing" and String(work.template) == "workshop" and String(work.state) == "done":
+					return Vector2(Works.rect_of(work).position) + (Works.TEMPLATES.workshop.bay as Vector2)
 		return BAYS[maxi(0, i) % BAYS.size()] + Vector2(0, float(maxi(0, i) / BAYS.size()) * 1.2)
 	var room: Dictionary = floor.get("room", {})
 	if room.get("type", "") == "barracks" and int(room.get("remaining_ticks", 0)) == 0:
 		return Vector2(8.6 + (index % 8) * 1.1, 10.2 + float(index / 8) * 0.9)
 	return Vector2(3.2 + (index % 3) * 0.7, 6.4 + float(index / 3) * 0.75)
+
+
+## Vehicle spaces on a floor: the two bays, plus the service bay of a finished Workshop Wing.
+static func vehicle_capacity(floor: Dictionary) -> int:
+	return BAYS.size() + (1 if U.wing_online(floor, "workshop") else 0)
+
+
+## Lift weight of a vehicle: heavy armour takes half the deck (3), anything lighter a third (2).
+static func _weight(unit: Dictionary) -> int:
+	var def := Content.unit(String(unit.def))
+	return 3 if String(def.get("armor", "light")) in ["heavy", "superheavy"] or float(unit.max_hp) >= 700.0 else 2
 
 
 static func _ensure_positions(entrance: Dictionary) -> void:
@@ -275,6 +348,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if not U.sector_operational(floor) or floor.has("raid"):
 			return "Secure this sector before building."
 		return w.can_afford(fid, STAIR_COST)
+	if cmd.type == "understrike_auto_reinforce":
+		return ""
 	if cmd.type == "understrike_lockdown":
 		var floor := U._floor(entrance, int(cmd.get("floor_id", -1)))
 		if floor.is_empty():
@@ -306,7 +381,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if order in ["move", "attack_move"] and is_vehicle(entrance, unit) and floor_of(entrance, unit) != dest:
 			incoming += 1
 	if incoming > 0:
-		var free := 2 - (dest.get("vehicles", []) as Array).size()
+		var free := vehicle_capacity(dest) - (dest.get("vehicles", []) as Array).size()
 		if incoming > free:
 			return "B%d has %d free vehicle bay%s." % [floor_index(entrance, int(dest.id)) + 1, maxi(0, free), "" if free == 1 else "s"]
 	return ""
@@ -315,6 +390,11 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var entrance: Dictionary = w.entities[int(cmd.building_id)]
 	_ensure_positions(entrance)
+	if cmd.type == "understrike_auto_reinforce":
+		entrance.auto_reinforce = not bool(entrance.get("auto_reinforce", false))
+		if not bool(entrance.auto_reinforce):
+			entrance.erase("auto_reinforce")
+		return
 	if cmd.type == "understrike_build_stairway":
 		var floor := U._floor(entrance, int(cmd.floor_id))
 		if w.spend(int(cmd.issuer), STAIR_COST, "understrike_stairway"):
@@ -378,11 +458,60 @@ static func tick(w: SimWorld) -> void:
 				floor.rear_stair.remaining_ticks = int(floor.rear_stair.remaining_ticks) - 1
 				if int(floor.rear_stair.remaining_ticks) == 0:
 					w.emit("UnderstrikeStairwayOpened", {"building_id": entrance.id, "floor_id": floor.id})
+			Works.tick_floor(w, entrance, floor, powered)
+			_tick_wings(entrance, floor, powered)
 			_tick_lockdown(w, entrance, floor, powered)
 			_tick_raiders(w, floor)
+		if bool(entrance.get("auto_reinforce", false)) and w.tick % 20 == int(entrance.id) % 20:
+			_auto_reinforce(w, entrance)
 		_tick_transfer(w, entrance)
 		for unit in bunker_units(entrance):
 			_tick_unit(w, entrance, unit)
+
+
+## Finished wings at work: a Workshop Wing repairs the vehicle parked in its service bay, a Barracks Wing rests the
+## infantry standing in it.
+static func _tick_wings(entrance: Dictionary, floor: Dictionary, powered: bool) -> void:
+	if not powered or not U.sector_operational(floor):
+		return
+	for work in floor.get("works", []):
+		if String(work.kind) != "wing" or String(work.state) != "done":
+			continue
+		var r := Rect2(Works.rect_of(work))
+		match String(work.template):
+			"workshop":
+				for unit in floor.get("vehicles", []):
+					if unit.has("ufp") and r.has_point(unit.ufp) and float(unit.hp) < float(unit.max_hp):
+						unit.hp = minf(float(unit.max_hp), float(unit.hp) + U.repair_per_tick(unit, false))
+			"barracks":
+				for unit in U.infantry_on_floor(entrance, int(floor.id)):
+					if unit.has("ufp") and not unit.has("ustair") and r.has_point(unit.ufp) and float(unit.hp) < float(unit.max_hp):
+						unit.hp = minf(float(unit.max_hp), float(unit.hp) + 0.25)
+
+
+## Auto Reinforce: idle reserves on quiet floors attack-move to the shallowest floor under attack. Squads with an
+## order (including Hold) and squads on a floor that is itself under attack stay where they are.
+static func _auto_reinforce(w: SimWorld, entrance: Dictionary) -> void:
+	var target := {}
+	for floor in entrance.understrike_floors:
+		if floor.has("raid") or floor.has("occupied_by"):
+			target = floor
+			break
+	if target.is_empty():
+		return
+	var sent := 0
+	for unit in U.bunked_infantry(entrance):
+		if unit.has("uorder") or unit.has("ustair") or unit.has("understrike_march") or not unit.has("ufp"):
+			continue
+		var home := floor_of(entrance, unit)
+		if home.is_empty() or home == target or home.has("raid") or home.has("occupied_by"):
+			continue
+		unit.uorder = {"type": "attack_move", "floor_id": int(target.id), "path": [], "phase": "plan", "reinforce": true,
+			"target": Vector2(7.6 + (sent % 4) * 0.8, 5.0 + float(sent / 4) * 0.8)}
+		sent += 1
+	if sent > 0:
+		U._track(w, entrance)
+		w.emit("UnderstrikeReinforce", {"building_id": entrance.id, "floor_id": target.id, "count": sent})
 
 
 ## Automatic lockdown: with a Security module online the blast doors seal when a raid reaches the floor and reopen
@@ -391,7 +520,7 @@ static func _tick_lockdown(w: SimWorld, entrance: Dictionary, floor: Dictionary,
 	var hostile := floor.has("raid") or floor.has("occupied_by")
 	if hostile and not floor.has("lock_seen"):
 		floor.lock_seen = true
-		if powered and not locked(floor) and U.room_online(entrance, "security"):
+		if powered and not locked(floor) and (U.room_online(entrance, "security") or U.wing_online(floor, "security")):
 			floor.lockdown = true
 			floor.lock_auto = true
 			w.emit("UnderstrikeLockdown", {"building_id": entrance.id, "floor_id": floor.id, "locked": true, "auto": true})
@@ -480,29 +609,61 @@ static func _nearest(list: Array, p: Vector2) -> Dictionary:
 static func _step_toward(floor: Dictionary, unit: Dictionary, to: Vector2, speed: float) -> void:
 	var p: Vector2 = unit.ufp
 	var n := p.move_toward(to, speed)
-	if walkable(floor, Vector2i(floori(n.x), floori(n.y))) and _edge_open(Vector2i(floori(p.x), floori(p.y)), Vector2i(floori(n.x), floori(n.y)), locked(floor)):
+	var g := _grid(floor)
+	var a := Vector2i(floori(p.x), floori(p.y))
+	var b := Vector2i(floori(n.x), floori(n.y))
+	if a == b or (_enter(g, b, false) and _cross(g, a, b, locked(floor))):
 		unit.ufacing = (to - p).angle()
 		unit.ufp = n
 
 
-## The stairway an infantry unit takes for its next hop from floor `here` toward `there`:
-##   main  the next floor is clear, or it is the destination and there is no other way in (fight in, as in G11)
-##   rear  the next floor is contested and a rear stairway links to it
-##   lift  a contested floor lies in between with no rear stairway: ride the lift straight to the destination
-##   ""    no route (lift unpowered or the destination sector is lost): hold at the last safe position
-static func stair_route(w: SimWorld, entrance: Dictionary, here: int, there: int) -> String:
+## Stairways between floor `index` and the floor below it: [{kind: main | rear | custom, pos}]. `pos` is the landing,
+## the same spot on both floors. The main flight drops out while it is collapsed (floor.blockage).
+static func links(entrance: Dictionary, index: int) -> Array:
+	var floors: Array = entrance.get("understrike_floors", [])
+	var out: Array = []
+	if index < 0 or index >= floors.size() - 1:
+		return out
+	var top: Dictionary = floors[index]
+	if not top.has("blockage"):
+		out.append({"kind": "main", "pos": STAIR_LANDING})
+	if rear_stair_ready(top):
+		out.append({"kind": "rear", "pos": REAR_LANDING})
+	for work in top.get("works", []):
+		if String(work.kind) == "stair" and bool(work.get("linked", false)):
+			out.append({"kind": "custom", "pos": Works.landing_of(work)})
+	return out
+
+
+## The way an infantry unit takes for its next hop from floor `here` toward `there`: {kind, pos}.
+##   main    the next floor is clear, or it is the destination and there is no other way in (fight in, as in G11)
+##   rear / custom  the next floor is contested, or the main flight has collapsed, and a second stairway links to it
+##   lift    no stairway serves: ride the lift straight to the destination
+##   {}      no route (lift unpowered or the destination sector is lost): hold at the last safe position
+static func stair_link(w: SimWorld, entrance: Dictionary, here: int, there: int) -> Dictionary:
 	var floors: Array = entrance.understrike_floors
 	var ni := here + signi(there - here)
 	var next: Dictionary = floors[ni]
+	var ways := links(entrance, mini(here, ni))
+	var main := ways.filter(func(l): return String(l.kind) == "main")
+	var side := ways.filter(func(l): return String(l.kind) != "main")
 	if not (next.has("raid") or next.has("occupied_by")):
-		return "main"
-	if rear_link(entrance, here, ni):
-		return "rear"
-	if ni == there:
-		return "main"
+		if not main.is_empty():
+			return main[0]
+		if not side.is_empty():
+			return side[0]
+	else:
+		if not side.is_empty():
+			return side[0]
+		if ni == there and not main.is_empty():
+			return main[0]
 	if U.bunker_has_power(w, entrance) and U.sector_operational(floors[there]):
-		return "lift"
-	return ""
+		return {"kind": "lift", "pos": LIFT_LANDING}
+	return {}
+
+
+static func stair_route(w: SimWorld, entrance: Dictionary, here: int, there: int) -> String:
+	return String(stair_link(w, entrance, here, there).get("kind", ""))
 
 
 static func _tick_stair(w: SimWorld, unit: Dictionary, order: Dictionary) -> void:
@@ -511,7 +672,11 @@ static func _tick_stair(w: SimWorld, unit: Dictionary, order: Dictionary) -> voi
 		return
 	unit.understrike_floor_id = int(st.to)
 	unit.ufloor = int(st.to)
-	unit.ufp = _landing(unit, "rear" if bool(st.rear) else "main")
+	if String(st.get("via", "")) == "custom":
+		var k := int(unit.id)
+		unit.ufp = (st.land as Vector2) + Vector2((k % 3) * 0.3 - 0.3, (k % 2) * 0.4 - 0.2)
+	else:
+		unit.ufp = _landing(unit, "rear" if bool(st.rear) else "main")
 	unit.erase("ustair")
 	if not order.is_empty():
 		order.phase = "plan"
@@ -527,16 +692,18 @@ static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: 
 		return
 	if order.phase == "blocked" and w.tick % 20 != int(unit.id) % 20:
 		return   # re-check a blocked route once a second
+	var vehicle := is_vehicle(entrance, unit)
 	if here != there:
-		# leave this floor: vehicles by the lift, infantry by a stairway (or the lift past a contested floor)
-		var route := "lift" if is_vehicle(entrance, unit) else stair_route(w, entrance, here, there)
-		if route == "":
+		# leave this floor: vehicles by the lift, infantry by a stairway (or the lift when no stairway serves)
+		var link: Dictionary = {"kind": "lift", "pos": LIFT_LANDING} if vehicle else stair_link(w, entrance, here, there)
+		if link.is_empty():
 			order.phase = "blocked"
 			return
-		if order.phase != "exit" or String(order.get("route", "")) != route:
-			var exit: Vector2 = {"lift": LIFT_LANDING, "rear": REAR_LANDING, "main": STAIR_LANDING}[route]
-			order.path = find_path(floor, unit.ufp, exit)
+		var route := String(link.kind)
+		if order.phase != "exit" or String(order.get("route", "")) != route or order.get("exit_pos") != link.pos:
+			order.path = find_path(floor, unit.ufp, link.pos, vehicle)
 			order.route = route
+			order.exit_pos = link.pos
 			order.phase = "exit"
 			if (order.path as Array).is_empty():
 				order.phase = "blocked"   # sealed in by a lockdown
@@ -547,13 +714,14 @@ static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: 
 				order.phase = "lift"
 			else:
 				var next: Dictionary = entrance.understrike_floors[here + signi(there - here)]
-				unit.ustair = {"to": int(next.id), "at": w.tick + U.INFANTRY_STAIR_TICKS, "rear": route == "rear"}
+				unit.ustair = {"to": int(next.id), "at": w.tick + U.INFANTRY_STAIR_TICKS, "rear": route == "rear",
+					"via": route, "land": link.pos}
 				order.stair = route
 				order.phase = "stairs"
 				U._track(w, entrance)
 		return
 	if order.phase != "final":
-		order.path = find_path(floor, unit.ufp, order.target)
+		order.path = find_path(floor, unit.ufp, order.target, vehicle)
 		order.phase = "final"
 		if (order.path as Array).is_empty():
 			unit.erase("uorder")   # no route: hold at the last safe position
@@ -587,10 +755,20 @@ static func lift_busy(entrance: Dictionary) -> bool:
 	return entrance.has("understrike_lift") or entrance.has("understrike_transfer")
 
 
+## Join the lift queue. Emergency reinforcements (Auto Reinforce) go ahead of everything but other reinforcements.
 static func _queue_transfer(entrance: Dictionary, unit: Dictionary, from_floor: int, to_floor: int) -> void:
 	if not entrance.has("understrike_transfer_queue"):
 		entrance.understrike_transfer_queue = []
-	(entrance.understrike_transfer_queue as Array).append({"id": int(unit.id), "from": from_floor, "to": to_floor})
+	var queue: Array = entrance.understrike_transfer_queue
+	var entry := {"id": int(unit.id), "from": from_floor, "to": to_floor}
+	if bool(unit.get("uorder", {}).get("reinforce", false)):
+		entry.emergency = true
+		var at := 0
+		while at < queue.size() and bool(queue[at].get("emergency", false)):
+			at += 1
+		queue.insert(at, entry)
+	else:
+		queue.append(entry)
 
 
 static func _dequeue(entrance: Dictionary, id: int) -> void:
@@ -607,13 +785,14 @@ static func waiting_for_lift(entrance: Dictionary, id: int) -> bool:
 
 
 static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
+	var powered := U.bunker_has_power(w, entrance)
 	var t: Dictionary = entrance.get("understrike_transfer", {})
 	if t.is_empty():
 		var queue: Array = entrance.get("understrike_transfer_queue", [])
-		if queue.is_empty() or entrance.has("understrike_lift") or not U.bunker_has_power(w, entrance):
-			return
-		# one trip: everything waiting on the first group's floor for the same destination, up to two vehicles
-		# (and the destination's free bays) plus eight infantry; the rest stays queued for the next trip
+		if queue.is_empty() or entrance.has("understrike_lift") or not powered:
+			return   # new trips wait for power
+		# one trip: everything waiting on the first group's floor for the same destination, vehicles up to the deck's
+		# weight (three light or two heavy) and the destination's free spaces, plus eight infantry; the rest stays queued
 		var first: Dictionary = queue[0]
 		var dest := U._floor(entrance, int(first.to))
 		if dest.is_empty():
@@ -621,8 +800,9 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			return
 		if not U.sector_operational(dest):
 			return   # the destination sector is lost: hold until it is restored
-		var free := LIFT_VEHICLES - (dest.get("vehicles", []) as Array).size()
+		var free := vehicle_capacity(dest) - (dest.get("vehicles", []) as Array).size()
 		var vehicles := 0
+		var weight := 0
 		var infantry := 0
 		var board: Array = []
 		for q in queue.duplicate():
@@ -633,16 +813,17 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 				queue.erase(q)
 				continue
 			if is_vehicle(entrance, unit):
-				if vehicles >= mini(LIFT_VEHICLES, free):
+				if vehicles >= free or weight + _weight(unit) > LIFT_LOAD:
 					continue
 				vehicles += 1
+				weight += _weight(unit)
 			else:
 				if infantry >= LIFT_INFANTRY:
 					continue
 				infantry += 1
 			board.append(int(q.id))
 			queue.erase(q)
-		if board.is_empty():   # no bay free at the destination: let the next group go first
+		if board.is_empty():   # no space free at the destination: let the next group go first
 			queue.erase(first)
 			queue.append(first)
 			return
@@ -653,14 +834,19 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			"ticks": TRANSFER_TICKS * hops, "total": TRANSFER_TICKS * hops}
 		U._track(w, entrance)
 		return
-	if not U.bunker_has_power(w, entrance):
-		return   # the cabin waits for power
+	if powered:
+		t.erase("outage")
+	elif not bool(t.get("reserve", false)):
+		t.outage = int(t.get("outage", 0)) + 1   # the cabin stops; the reserve engages if power stays out
+		if int(t.outage) < U.RESERVE_DELAY or not _engage_reserve(entrance, t):
+			return   # (nowhere to unload: it waits in the shaft for power)
 	t.ticks = maxi(0, int(t.ticks) - 1)
 	if int(t.ticks) > 0:
 		return
 	var dest := U._floor(entrance, int(t.to))
 	if not dest.is_empty() and not U.sector_operational(dest):
 		return   # hold at the landing until the sector is restored
+	var stranded := 0
 	for id in t.unit_ids:
 		var unit := find_unit(entrance, int(id))
 		var src := floor_of(entrance, unit)
@@ -677,6 +863,46 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 		unit.ufloor = int(dest.id)
 		var order: Dictionary = unit.get("uorder", {})
 		if not order.is_empty():
-			order.phase = "plan"
+			order.phase = "plan"   # units keep their orders and re-plan from where they were set down
+			if is_vehicle(entrance, unit) and int(order.get("floor_id", dest.id)) != int(dest.id):
+				stranded += 1
 	entrance.erase("understrike_transfer")
-	w.emit("UnderstrikeLiftTransfer", {"building_id": entrance.id, "floor_id": int(t.to), "count": (t.unit_ids as Array).size()})
+	if bool(t.get("reserve", false)):
+		w.emit("UnderstrikeLiftEmergency", {"building_id": entrance.id, "floor_id": int(t.to),
+			"count": (t.unit_ids as Array).size(), "stranded": stranded})
+	else:
+		w.emit("UnderstrikeLiftTransfer", {"building_id": entrance.id, "floor_id": int(t.to), "count": (t.unit_ids as Array).size()})
+
+
+## Power failed with the cabin between floors: its emergency reserve carries it to the nearest landing it can unload
+## at (a working floor on its way with space for the vehicles aboard; the floor it left always has). Backup power
+## (a Power module) never gets here: the trip simply completes.
+static func _engage_reserve(entrance: Dictionary, t: Dictionary) -> bool:
+	var floors: Array = entrance.understrike_floors
+	var fi := floor_index(entrance, int(t.from))
+	var ti := floor_index(entrance, int(t.to))
+	if fi < 0 or ti < 0:
+		return false
+	var pos := lerpf(float(fi), float(ti), 1.0 - float(t.ticks) / maxf(1.0, float(t.total)))
+	var vehicles := 0
+	for id in t.unit_ids:
+		var unit := find_unit(entrance, int(id))
+		if not unit.is_empty() and is_vehicle(entrance, unit):
+			vehicles += 1
+	var best := -1
+	var best_gap := INF
+	for i in range(mini(fi, ti), maxi(fi, ti) + 1):
+		var level: Dictionary = floors[i]
+		if not U.sector_operational(level):
+			continue
+		if i != fi and vehicle_capacity(level) - (level.get("vehicles", []) as Array).size() < vehicles:
+			continue
+		if absf(float(i) - pos) < best_gap:
+			best = i
+			best_gap = absf(float(i) - pos)
+	if best < 0:
+		return false
+	t.reserve = true
+	t.to = int(floors[best].id)
+	t.ticks = maxi(1, ceili(best_gap * TRANSFER_TICKS))
+	return true

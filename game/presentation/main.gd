@@ -574,6 +574,54 @@ func _debug_select(what: String) -> void:
 				sw.floor_view.selection = squad
 				sw.floor_view.selection_changed.emit(squad)
 			return
+	elif what == "bunker_ui_test":
+		await _bunker_ui_test(w, pf)
+		return
+	elif what in ["bunker_wing", "bunker_block", "bunker_plan"]:
+		# G11.1 playtest evidence: bunker_wing = B1 with a finished Workshop Wing, a Barracks Wing off a corridor, a
+		# corridor being dug and a stairway stopped at a fault; bunker_block = collapsed main stairs with a bypass under
+		# way; bunker_plan = the dig page with the Workshop Wing tool armed over the north zone
+		var W11 = SimWorld.UnderstrikeWorks11
+		for e in w.buildings_of(pf, Understrike11.ENTRANCE):
+			var fl2: Array = e.understrike_floors
+			var b1: Dictionary = fl2[0]
+			var sw3 = match_view.get("under_switch")
+			if what == "bunker_wing":
+				for spec in [{"kind": "wing", "template": "workshop", "x": 6, "y": -4},
+						{"kind": "corridor", "cells": [Vector2i(-1, 6), Vector2i(-2, 6), Vector2i(-2, 5), Vector2i(-2, 4)], "from_hall": true},
+						{"kind": "wing", "template": "barracks", "x": -6, "y": 7},
+						{"kind": "corridor", "cells": [Vector2i(-2, 7)]},
+						{"kind": "corridor", "cells": [Vector2i(1, -1), Vector2i(1, -2), Vector2i(2, -2), Vector2i(3, -2), Vector2i(3, -3)], "from_hall": true},
+						{"kind": "stair", "x": -5, "y": 12 - 1}]:
+					var p: Dictionary = W11.plan(w, e, b1, spec)
+					if String(p.error) == "":
+						W11._start(w, e, b1, p)
+					else:
+						push_warning("bunker_wing: %s -> %s" % [str(spec), String(p.error)])
+				var works: Array = b1.get("works", [])
+				for i in works.size():
+					var work: Dictionary = works[i]
+					work.shored = (work.cells as Array).duplicate()
+					if i < 4:
+						work.done = (work.cells as Array).size()
+						work.state = "done"
+					elif i == 4:
+						work.done = 3
+					else:
+						work.done = 4
+						work.state = "fault"
+						work.fault = work.cells[4]
+						b1.faults = [work.cells[4]]
+			elif what == "bunker_block":
+				b1.blockage = {"since": w.tick}
+				match_view.issue({"type": "understrike_blockage", "issuer": pf, "building_id": int(e.id), "floor_id": int(b1.id), "choice": "bypass"})
+			if sw3 != null:
+				sw3.enter(int(e.id), 0)
+				if what == "bunker_plan":
+					hud.bunker.set_page(hud, "dig")
+					hud.bunker.begin_plan(hud, "wing", "workshop")
+					get_viewport().warp_mouse(sw3.floor_view.to_screen(Vector2(8.5, -2.0)))
+			return
 	elif what.begins_with("bunker"):
 		# G11.1: bunker = select the player's bunker entrance (its card); bunker_view[N] = open the bunker screen on BN
 		for e in w.buildings_of(pf, Understrike11.ENTRANCE):
@@ -598,6 +646,150 @@ func _debug_select(what: String) -> void:
 		else:
 			ids.append(int(hq.id))
 	_select(ids)
+
+
+# ------------------------------------------------------------------ G11.1 scripted bunker-screen click test
+## --debug-select=bunker_ui_test: drive the bunker screen through the real input path (synthetic mouse and key
+## events into the viewport) and print one "UI-TEST PASS/FAIL" line per step. Run windowed, with --understrike-practice.
+func _ui_frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _ui_move(pos: Vector2) -> void:
+	get_viewport().warp_mouse(pos)
+	var mm := InputEventMouseMotion.new()
+	mm.position = pos
+	mm.global_position = pos
+	Input.parse_input_event(mm)
+	await _ui_frames(2)
+
+
+func _ui_button(pos: Vector2, button: MouseButton, pressed: bool) -> void:
+	var mb := InputEventMouseButton.new()
+	mb.position = pos
+	mb.global_position = pos
+	mb.button_index = button
+	mb.pressed = pressed
+	mb.button_mask = (MOUSE_BUTTON_MASK_LEFT if button == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_MASK_RIGHT) if pressed else 0
+	Input.parse_input_event(mb)
+	await _ui_frames(2)
+
+
+func _ui_click(pos: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	await _ui_move(pos)
+	await _ui_button(pos, button, true)
+	await _ui_button(pos, button, false)
+
+
+func _ui_drag(from: Vector2, to: Vector2) -> void:
+	await _ui_move(from)
+	await _ui_button(from, MOUSE_BUTTON_LEFT, true)
+	for i in 5:
+		await _ui_move(from.lerp(to, float(i + 1) / 5.0))
+	await _ui_button(to, MOUSE_BUTTON_LEFT, false)
+
+
+func _ui_key(code: Key) -> void:
+	for down in [true, false]:
+		var k := InputEventKey.new()
+		k.keycode = code
+		k.physical_keycode = code
+		k.pressed = down
+		Input.parse_input_event(k)
+		await _ui_frames(2)
+
+
+func _ui_check(ok: bool, what: String) -> void:
+	print("UI-TEST %s: %s" % ["PASS" if ok else "FAIL", what])
+
+
+func _bunker_ui_test(w: SimWorld, pf: int) -> void:
+	var bunkers := w.buildings_of(pf, Understrike11.ENTRANCE)
+	var sw = match_view.get("under_switch")
+	if bunkers.is_empty() or sw == null:
+		_ui_check(false, "a practice bunker and the bunker screen exist")
+		return
+	var e: Dictionary = bunkers[0]
+	var floors: Array = e.understrike_floors
+	var b2: Dictionary = floors[1]
+	sw.enter(int(e.id), 1)
+	await _ui_frames(20)
+	var fv = sw.floor_view
+	_ui_check(fv.visible and int(fv.floor_index) == 1, "the bunker screen opens on B2")
+	# select the rifle squad with a drag box
+	var squad: Array = Understrike11.infantry_on_floor(e, int(b2.id))
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for u in squad:
+		var p: Vector2 = fv.to_screen(u.ufp)
+		lo = lo.min(p)
+		hi = hi.max(p)
+	await _ui_drag(lo - Vector2(30, 50), hi + Vector2(30, 14))
+	_ui_check((fv.selection as Array).size() == squad.size(), "a drag box selects the squad (%d of %d)" % [(fv.selection as Array).size(), squad.size()])
+	# right-click orders a move on the floor map
+	await _ui_click(fv.to_screen(Vector2(5.5, 6.5)), MOUSE_BUTTON_RIGHT)
+	await _ui_frames(8)
+	_ui_check(squad.all(func(u): return u.has("uorder") or (u.ufp as Vector2).distance_to(Vector2(5.5, 6.5)) < 3.0), "a right-click on the floor orders the squad to move")
+	# Esc clears the selection; G opens the dig page; Q arms the corridor tool
+	await _ui_key(KEY_ESCAPE)
+	_ui_check((fv.selection as Array).is_empty() and fv.visible, "Esc clears the selection and stays in the bunker")
+	await _ui_key(KEY_G)
+	await _ui_frames(6)
+	_ui_check(String(hud.bunker.page) == "dig", "G opens the dig page of the command card")
+	await _ui_key(KEY_Q)
+	await _ui_frames(4)
+	_ui_check(String(fv.plan_mode.get("kind", "")) == "corridor", "Q arms the corridor tool")
+	# drag a corridor from the north wall into the rock
+	await _ui_drag(fv.to_screen(Vector2(6.5, 0.5)), fv.to_screen(Vector2(6.5, -2.5)))
+	await _ui_frames(8)
+	var works: Array = b2.get("works", [])
+	_ui_check(works.size() == 1 and (works[0].cells as Array).size() == 3 and (works[0].doors as Array) == [Vector2i(6, -1)],
+		"dragging from the wall into the rock plans a three-tile corridor with a door (%d works)" % works.size())
+	_ui_check(String(fv.plan_mode.get("kind", "")) == "corridor", "the corridor tool stays armed for the next stretch")
+	# W arms the Workshop Wing; pointing inside the hall near the north wall snaps it against the wall; a click places it
+	await _ui_key(KEY_W)
+	await _ui_frames(4)
+	_ui_check(String(fv.plan_mode.get("template", "")) == "workshop", "W arms the Workshop Wing")
+	await _ui_move(fv.to_screen(Vector2(11.5, 0.5)))
+	await _ui_frames(4)
+	_ui_check(String(fv._plan.get("error", "x")) == "", "the ghost near the north wall is a valid plan (%s)" % String(fv._plan.get("error", "none")))
+	await _ui_click(fv.to_screen(Vector2(11.5, 0.5)))
+	await _ui_frames(8)
+	works = b2.get("works", [])
+	_ui_check(works.size() == 2 and String(works[1].get("template", "")) == "workshop", "a click places the wing (%d works)" % works.size())
+	_ui_check(fv.plan_mode.is_empty(), "placing a wing puts the tool away")
+	# a tool can be put away with the right mouse button; the Back button returns to the floor page
+	await _ui_key(KEY_E)
+	await _ui_frames(4)
+	await _ui_click(fv.to_screen(Vector2(9.5, 4.5)), MOUSE_BUTTON_RIGHT)
+	_ui_check(fv.plan_mode.is_empty(), "right-click puts an armed tool away")
+	await _ui_frames(6)   # the card was rebuilt: let its grid lay the new buttons out
+	var back: Button = null
+	for rec in hud._card_buttons:
+		if (rec.btn as Button).text.begins_with("Back"):
+			back = rec.btn
+	var found := back != null   # the click rebuilds the card and frees this button
+	if found:
+		await _ui_click(back.get_global_rect().get_center() * hud.layer.scale.x)
+		await _ui_frames(6)
+	_ui_check(found and String(hud.bunker.page) == "floor", "clicking Back on the card returns to the floor controls")
+	# floor stack: click B1's row; PageDown goes back down
+	var stack = hud.bunker.stack
+	var row := Vector2.ZERO
+	for hit in stack._hits:
+		if int(hit.index) == 0:
+			row = stack.get_global_rect().position + (hit.rect as Rect2).get_center()
+	await _ui_click(row * hud.layer.scale.x)
+	await _ui_frames(6)
+	_ui_check(int(fv.floor_index) == 0, "clicking B1 in the floor stack switches floor")
+	await _ui_key(KEY_PAGEDOWN)
+	await _ui_frames(4)
+	_ui_check(int(fv.floor_index) == 1, "PageDown goes down a floor")
+	await _ui_key(KEY_V)
+	await _ui_frames(6)
+	_ui_check(not fv.visible, "V returns to the surface")
+	print("UI-TEST DONE")
 
 
 func _select(ids: Array) -> void:

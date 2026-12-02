@@ -19,6 +19,8 @@ const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+const Works = preload("res://sim/systems/understrike_works11.gd")
+const HT = preload("res://presentation/hud/hud_theme.gd")
 const ART := "res://assets/art/g11_bunker/"
 
 const W := 20
@@ -41,6 +43,8 @@ const TEXT := Color("dcdfd2")
 const DIM := Color("8e9893")
 const RED := Color("e0605a")
 const GREEN := Color("86c85e")
+## Rock columns that would stand in front of a tile (toward the camera) and hide it: cut away to floor level.
+const CUT := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 3)]
 const FP := {"ws_gantry": Vector2(1, 5), "st_rack": Vector2(3, 1), "pw_gen": Vector2(3, 2), "air_fan": Vector2(3, 3),
 	"sc_console": Vector2(3, 1), "ws_bench": Vector2(2, 1), "bk_lockers": Vector2(2, 1), "bk_table": Vector2(2, 1),
 	"pw_batt": Vector2(2, 1), "air_duct": Vector2(2, 1), "air_filter": Vector2(2, 1), "sc_monitors": Vector2(2, 1),
@@ -96,6 +100,12 @@ var _drag_now := Vector2.ZERO
 var _units: Array = []   # last drawn: [{id, rect (screen), unit}]
 var _t := 0.0
 var _cabin := {"visible": false, "here": false, "z": 0.0}
+var plan_mode := {}        # {kind: corridor | wing | stair, template}: a dig tool is armed
+var _plan := {}            # what the armed tool would dig under the cursor (Works.plan + the sim's verdict)
+var _plan_from = null      # corridor drag: the tile the press started on
+var _dig := {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "blueprint": false}
+var _intel := {}           # floor id -> last raider positions seen with sensor coverage
+var _intel_live := true
 
 
 func _ready() -> void:
@@ -131,7 +141,28 @@ func close() -> void:
 	selection.clear()
 	hover_id = -1
 	_drag_from = null
+	plan_mode = {}
+	_plan = {}
+	_plan_from = null
 	hide()
+
+
+## Arm a dig tool (command card): the dig zones drop to a floor-level plan and the cursor carries the footprint.
+func begin_plan(kind: String, template: String = "") -> void:
+	plan_mode = {"kind": kind, "template": template}
+	_plan_from = null
+	_drag_from = null
+	attack_armed = false
+	selection_changed.emit(selection.duplicate())
+
+
+func cancel_plan() -> void:
+	if plan_mode.is_empty():
+		return
+	plan_mode = {}
+	_plan = {}
+	_plan_from = null
+	selection_changed.emit(selection.duplicate())
 
 
 func set_floor(index: int) -> void:
@@ -180,6 +211,10 @@ func selected_units() -> Array:
 
 
 func hover_text() -> String:
+	if not plan_mode.is_empty():
+		if String(plan_mode.kind) == "corridor":
+			return "Corridor  ·  press on a back wall or a passage and drag through the rock  ·  infantry only"
+		return "Move the footprint over the rock behind a back wall and click to place it"
 	if hover_id >= 0:
 		for u in floor_units():
 			if int(u.id) == hover_id:
@@ -187,12 +222,21 @@ func hover_text() -> String:
 				var hp := roundi(100.0 * float(u.get("hp", 1)) / maxf(1.0, float(u.get("max_hp", 1))))
 				return "%s  ·  %d%% health" % [String(d.get("name", u.def)), hp]
 	var floor := current_floor()
+	if hover_area.begins_with("wing:"):
+		var def: Dictionary = Works.TEMPLATES[hover_area.trim_prefix("wing:")]
+		return "%s  ·  %s" % [def.name, def.function]
 	match hover_area:
 		"lift": return "Main lift  ·  select vehicles, then right-click here to send them to the surface"
 		"rear": return "Rear stairway  ·  a second route between floors; squads use it when the main landing is contested"
-		"stairs": return "Stairwell  ·  select infantry, then right-click here to deploy them to the surface"
+		"stairs":
+			if floor.has("blockage") or (floor_index > 0 and floors()[floor_index - 1].has("blockage")):
+				return "Main stairs  ·  one flight has collapsed: reopen it or dig a bypass from the command card"
+			return "Stairwell  ·  select infantry, then right-click here to deploy them to the surface"
 		"tunnel": return "Surface exit  ·  select vehicles, then right-click here to deploy them through it"
 		"bay": return "Vehicle bay  ·  lower vehicles from the surface with the lift"
+		"dugstair": return "Dug stairway  ·  squads use it when the main landing is contested or the main stairs are blocked"
+		"corridor": return "Corridor  ·  infantry only"
+		"planned": return "Planned dig  ·  crews open it one tile at a time"
 		"room":
 			var room: Dictionary = floor.get("room", {})
 			if Floor11.locked(floor):
@@ -256,7 +300,8 @@ static func cell_of(local: Vector2) -> Vector2:
 
 func _fit() -> void:
 	var bounds := Rect2(-D * TW - 20.0, -WH - 40.0, (W + D) * TW + 40.0, (W + D) * TH + WH + LIP + 64.0)
-	var s := minf(content_rect.size.x / bounds.size.x, content_rect.size.y / bounds.size.y)
+	# the dig zone behind the west wall reaches 200 px past the floor's left corner: keep it on screen too
+	var s := minf((content_rect.size.x - 400.0) / bounds.size.x, content_rect.size.y / bounds.size.y)
 	_scale = clampf(floorf(s * 4.0) / 4.0, 0.5, 3.0)
 	var origin := content_rect.get_center() - bounds.get_center() * _scale
 	position = origin.round()
@@ -273,11 +318,300 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	_fit()
+	_update_plan()
+	_update_dig()
 	_update_cabin()
 	_update_hover()
 	queue_redraw()
 	_glows.queue_redraw()
 	_labels.queue_redraw()
+
+
+# ---------------------------------------------------------------- dug works (corridors, wings, stairways)
+## What this floor's works have dug or planned, and which rock is cut away to floor level so it stays in view.
+func _update_dig() -> void:
+	var floor := current_floor()
+	var open := {}
+	var planned := {}
+	var doors := {}
+	for work in floor.get("works", []):
+		var cells: Array = work.cells
+		for i in cells.size():
+			if i < int(work.done):
+				open[cells[i]] = work
+			else:
+				planned[cells[i]] = work
+		for c in work.get("doors", []):
+			doors[c] = true
+	var shown := {}
+	for c in open:
+		shown[c] = true
+	for c in planned:
+		shown[c] = true
+	for c in floor.get("faults", []):
+		shown[c] = true
+	for c in _plan.get("cells", []):
+		shown[c] = true
+	var blueprint := not plan_mode.is_empty()
+	var cut := {}
+	var front: Array = shown.keys()
+	if blueprint:   # a dig tool is armed: both zones drop to floor level, like a plan drawing
+		for y in range(-Works.REACH, D):
+			for x in range(-Works.REACH, W):
+				var c := Vector2i(x, y)
+				if Works.diggable(c) and not shown.has(c):
+					cut[c] = true
+					front.append(c)
+	for c in front:
+		for o in CUT:
+			var n: Vector2i = c + o
+			if (n.x < 0 or n.y < 0) and not shown.has(n):
+				cut[n] = true
+	_dig = {"open": open, "planned": planned, "doors": doors, "shown": shown, "cut": cut, "blueprint": blueprint}
+
+
+## A tile the player needs to see: dug, planned, under the ghost, or (with a dig tool armed) anywhere in a dig zone.
+func _seen(c: Vector2i) -> bool:
+	return _dig.shown.has(c) or (bool(_dig.blueprint) and Works.diggable(c))
+
+
+## Would a full-height wall on the far-y edge of tile (x, y) hide a tile the player needs to see?
+func _hides_x(x: int, y: int) -> bool:
+	for o in [Vector2i(0, -1), Vector2i(-1, -1), Vector2i(-1, -2), Vector2i(-2, -2), Vector2i(-2, -3)]:
+		if _seen(Vector2i(x, y) + o):
+			return true
+	return false
+
+
+## The same for a wall on the far-x edge.
+func _hides_y(x: int, y: int) -> bool:
+	for o in [Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(-2, -1), Vector2i(-2, -2), Vector2i(-3, -2)]:
+		if _seen(Vector2i(x, y) + o):
+			return true
+	return false
+
+
+func _cell_points(c: Vector2i, inset: float = 0.06) -> PackedVector2Array:
+	var a := Vector2(c) + Vector2(inset, inset)
+	var b := Vector2(c) + Vector2(1.0 - inset, 1.0 - inset)
+	return PackedVector2Array([iso(a.x, a.y), iso(b.x, a.y), iso(b.x, b.y), iso(a.x, b.y)])
+
+
+func _outline_cell(c: Vector2i, col: Color, width: float = 1.5) -> void:
+	var p := _cell_points(c)
+	p.append(p[0])
+	draw_polyline(p, col, width)
+
+
+func _fill_cell(c: Vector2i, col: Color) -> void:
+	draw_colored_polygon(_cell_points(c, 0.0), col)
+
+
+func _mouse_cell(m: Vector2) -> Vector2i:
+	var c := cell_of((m - position) / _scale)
+	return Vector2i(floori(c.x), floori(c.y))
+
+
+## Footprint origin for the cursor: centred on it and kept inside the dig zone on that side of the hall, so pointing
+## near a back wall from inside the hall places the footprint against that wall. `wall`: the footprint needs a
+## vehicle door, so it always sits against the wall.
+func _snap(cell: Vector2i, size: Vector2i, wall: bool = false) -> Vector2i:
+	var north := cell.x >= cell.y
+	if cell.y < 0 and cell.x >= 0:
+		north = true
+	elif cell.x < 0 and cell.y >= 0:
+		north = false
+	var o := cell - size / 2
+	if north:
+		o.y = -size.y if wall else clampi(o.y, -Works.REACH, -size.y)
+		o.x = clampi(o.x, maxi(0, -3 - o.y), Works.NORTH_MAX_X + 1 - size.x)
+	else:
+		o.x = -size.x if wall else clampi(o.x, -Works.REACH, -size.x)
+		o.y = clampi(o.y, maxi(0, -3 - o.x), D - size.y)
+	return o
+
+
+## The rock tile behind the back wall a hall tile touches (the tile itself when it touches none).
+func _across(c: Vector2i) -> Vector2i:
+	if c.y == 0 and c.x <= Works.NORTH_MAX_X:
+		return Vector2i(c.x, -1)
+	if c.x == 0:
+		return Vector2i(-1, c.y)
+	return c
+
+
+static func _line(a: Vector2i, b: Vector2i) -> Array:
+	var out: Array = [a]
+	var c := a
+	while c != b:
+		c += Vector2i(signi(b.x - c.x), 0) if c.x != b.x else Vector2i(0, signi(b.y - c.y))
+		out.append(c)
+	return out
+
+
+func _clear(path: Array) -> bool:
+	return path.all(func(c): return Works.diggable(c) and not _dig.open.has(c) and not _dig.planned.has(c))
+
+
+## A corridor from the press tile to the release tile: an L through the rock (whichever leg order is clear). A press
+## or release on a hall tile at a back wall starts or ends the corridor with a door through that wall.
+func _corridor(a: Vector2i, b: Vector2i) -> Dictionary:
+	var out := {"cells": [], "from_hall": false, "to_hall": false}
+	var s := a
+	var e := b
+	if Works.is_hall(s):
+		s = _across(s)
+		if Works.is_hall(s):
+			return out
+		out.from_hall = true
+	if Works.is_hall(e):
+		var r := _across(e)
+		if Works.is_hall(r) or a == b:
+			e = s
+		else:
+			e = r
+			out.to_hall = true
+	var p1 := _line(s, Vector2i(e.x, s.y)) + _line(Vector2i(e.x, s.y), e).slice(1)
+	var p2 := _line(s, Vector2i(s.x, e.y)) + _line(Vector2i(s.x, e.y), e).slice(1)
+	out.cells = p2 if (not _clear(p1) and _clear(p2)) else p1
+	return out
+
+
+## The plan command the armed tool would issue for the cursor position ({} when it points at nothing).
+func _plan_cmd(m: Vector2) -> Dictionary:
+	var cell := _mouse_cell(m)
+	var kind := String(plan_mode.kind)
+	var base := {"type": "understrike_plan", "building_id": entrance_id, "issuer": fid,
+		"floor_id": int(current_floor().id), "kind": kind}
+	if kind == "corridor":
+		var c := _corridor(_plan_from if _plan_from != null else cell, cell)
+		return base.merged(c) if not (c.cells as Array).is_empty() else {}
+	var size: Vector2i = Works.STAIR_SIZE if kind == "stair" else Works.TEMPLATES[plan_mode.template].size
+	var o := _snap(cell, size, kind == "wing" and bool(Works.TEMPLATES[plan_mode.template].vehicles))
+	return base.merged({"template": String(plan_mode.get("template", "")), "x": o.x, "y": o.y})
+
+
+func _update_plan() -> void:
+	_plan = {}
+	var w := world()
+	var floor := current_floor()
+	if plan_mode.is_empty() or w == null or floor.is_empty():
+		return
+	var m := get_viewport().get_mouse_position()
+	if not content_rect.has_point(m):
+		return
+	var cmd := _plan_cmd(m)
+	if cmd.is_empty():
+		return
+	_plan = Works.plan(w, entrance(), floor, cmd)
+	if String(_plan.error) == "":
+		_plan.error = w.preview_command(cmd)   # power, a raid on the floor, the price
+	elif String(cmd.kind) == "corridor":
+		_plan.cells = cmd.cells
+
+
+## The armed dig tool's ghost: the tiles it would dig (green), or why it cannot (red, reason beside the cursor).
+func _draw_plan() -> void:
+	if plan_mode.is_empty() or _plan.is_empty():
+		return
+	var ok := String(_plan.get("error", "")) == ""
+	var col := Color(0.52, 0.9, 0.5) if ok else Color(0.95, 0.4, 0.35)
+	for c in _plan.get("cells", []):
+		_fill_cell(c, Color(col, 0.28))
+		_outline_cell(c, Color(col, 0.9))
+	for c in _plan.get("doors", []):
+		_outline_cell(c, Color(1, 1, 1, 0.95), 2.5)
+	var size: Vector2i = _plan.get("size", Vector2i.ZERO)
+	if size != Vector2i.ZERO:
+		var o: Vector2i = _plan.origin
+		var pts := PackedVector2Array([iso(o.x, o.y), iso(o.x + size.x, o.y), iso(o.x + size.x, o.y + size.y), iso(o.x, o.y + size.y)])
+		if (_plan.get("cells", []) as Array).is_empty():
+			draw_colored_polygon(pts, Color(col, 0.22))
+		pts.append(pts[0])
+		draw_polyline(pts, Color(col, 0.95), 2.0)
+
+
+func _plan_input(mb: InputEventMouseButton) -> void:
+	if mb.button_index == MOUSE_BUTTON_RIGHT:
+		if mb.pressed:
+			cancel_plan()
+		return
+	if String(plan_mode.kind) == "corridor":
+		if mb.pressed:
+			_plan_from = _mouse_cell(mb.position)
+		elif _plan_from != null:
+			var cmd := _plan_cmd(mb.position) if content_rect.has_point(mb.position) else {}
+			_plan_from = null
+			if not cmd.is_empty():
+				command_requested.emit(cmd)   # the tool stays armed: draw the next stretch, or right-click to finish
+	elif mb.pressed:
+		var cmd2 := _plan_cmd(mb.position)
+		if cmd2.is_empty():
+			return
+		var ok := String(_plan.get("error", "x")) == ""
+		command_requested.emit(cmd2)
+		if ok:
+			cancel_plan()
+
+
+## Works drawn with the depth-sorted objects: rock walls of dug tiles, wing fittings, construction gear, stair rails.
+func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
+	var open: Dictionary = _dig.open
+	for c in open:
+		var back := Vector2i(c.x, c.y - 1)
+		if not _seen(back) and not _dig.cut.has(back) and not Works.is_hall(back):
+			items.append([float(c.x + c.y) - 0.6, _sprite.bind("wall_x_plain", Vector2(c), 0.0, dark)])
+		var side := Vector2i(c.x - 1, c.y)
+		if not _seen(side) and not _dig.cut.has(side) and not Works.is_hall(side):
+			items.append([float(c.x + c.y) - 0.6, _sprite.bind("wall_y_plain", Vector2(c), 0.0, dark)])
+	for work in floor.get("works", []):
+		var kind := String(work.kind)
+		var state := String(work.state)
+		var cells: Array = work.cells
+		var o := Vector2(work.get("origin", Vector2i.ZERO))
+		if state in ["digging", "fault"] and int(work.done) < cells.size():
+			var head := Vector2(cells[int(work.done)])
+			items.append([head.x + head.y + 0.6, _sprite.bind("cn_rubble", head, 0.0, dark)])
+			if int(work.done) > 0:
+				var last := Vector2(cells[int(work.done) - 1])
+				items.append([last.x + last.y + 0.5, _sprite.bind("cn_lamp", last, 0.0, dark)])
+		if kind == "wing":
+			var def: Dictionary = Works.TEMPLATES[work.template]
+			if state == "done":
+				for p in def.props:
+					var fp := Vector2(maxi(1, int(p[3])), maxi(1, int(p[4])))
+					var at := o + Vector2(float(p[1]), float(p[2]))
+					items.append([at.x + at.y + (fp.x + fp.y) * 0.5, _sprite.bind(String(p[0]), at, 0.0, dark)])
+			elif state == "fitting":
+				var mid := o + Vector2(def.size) * 0.5 - Vector2(1, 1)
+				items.append([mid.x + mid.y + 2.0, _sprite.bind("cn_scaffold", mid, 0.0, dark)])
+				items.append([o.x + o.y + 1.0, _sprite.bind("cn_pallet", o, 0.0, dark)])
+		elif kind in ["stair", "foot"] and state in ["fitting", "done"]:
+			items.append([o.x + o.y - 1.0, _sprite.bind("stairs_rail", o, 0.0, dark)])
+			if state == "fitting":
+				items.append([o.x + o.y + 3.0, _sprite.bind("cn_scaffold", o, 0.0, dark)])
+	# a collapsed main flight: rubble over the stairwell on both of its floors
+	if floor.has("blockage") or (floor_index > 0 and floors()[floor_index - 1].has("blockage")):
+		var s := Vector2(STAIRS.position)
+		for off in [Vector2(-0.1, 0.1), Vector2(0.8, 0.5), Vector2(0.1, 1.1), Vector2(0.9, 1.6), Vector2(0.2, 2.0)]:
+			items.append([s.x + s.y + off.x + off.y + 1.0, _sprite.bind("cn_rubble", s + off, 0.0, dark)])
+		items.append([s.x + s.y + 5.4, _sprite.bind("cn_cones", s + Vector2(2.0, 1.2), 0.0, dark)])
+
+
+## Painted marks inside finished wings: the service bay of a Workshop Wing.
+func _draw_dig_marks(floor: Dictionary) -> void:
+	var paint := Color(0.86, 0.68, 0.24, 0.85)
+	for work in floor.get("works", []):
+		if String(work.kind) != "wing" or String(work.state) != "done" or not bool(Works.TEMPLATES[work.template].vehicles):
+			continue
+		var c: Vector2 = Vector2(work.origin) + (Works.TEMPLATES[work.template].bay as Vector2)
+		var corners := [Vector2(-1.3, -1.1), Vector2(1.3, -1.1), Vector2(1.3, 1.1), Vector2(-1.3, 1.1)]
+		for k in 4:
+			var a: Vector2 = c + corners[k]
+			var b: Vector2 = a.lerp(c + corners[(k + 1) % 4], 0.25)
+			var p: Vector2 = a.lerp(c + corners[(k + 3) % 4], 0.25)
+			draw_line(iso(a.x, a.y), iso(b.x, b.y), paint, 2.0)
+			draw_line(iso(a.x, a.y), iso(p.x, p.y), paint, 2.0)
 
 
 func _update_cabin() -> void:
@@ -319,9 +653,11 @@ func _draw() -> void:
 	_draw_rock()
 	_draw_floor(floor)
 	_draw_markings(floor)
+	_draw_dig_marks(floor)
 	_draw_lips()
 	_draw_orders(floor)
 	_draw_objects(floor)
+	_draw_plan()
 
 
 func _tile(kind: String, x: int, y: int) -> Texture2D:
@@ -333,13 +669,21 @@ func _tile(kind: String, x: int, y: int) -> Texture2D:
 
 
 func _draw_rock() -> void:
+	var open: Dictionary = _dig.open
 	for y in range(-7, D + 1):
 		for x in range(-7, W + 1):
 			if x >= 0 and y >= 0:
 				continue
+			var c := Vector2i(x, y)
+			if open.has(c):
+				continue   # dug: the floor pass draws it
 			var a := clampf(1.05 - float(maxi(-x, -y)) * 0.15, 0.0, 1.0)
 			var t := _tile("rock", x, y)
-			if t != null and a > 0.0:
+			if t == null or a <= 0.0:
+				continue
+			if _seen(c) or _dig.cut.has(c):
+				draw_texture(t, iso(x, y) - Vector2(32, 0), Color(0.47, 0.48, 0.5, a))   # cut away to floor level
+			else:
 				draw_texture(t, iso(x, y, WH) - Vector2(32, 0), Color(0.78, 0.78, 0.78, a))
 
 
@@ -350,6 +694,11 @@ func _draw_floor(floor: Dictionary) -> void:
 	_sprite("stairs", Vector2(STAIRS.position), 0.0, dark)
 	if Floor11.rear_stair_ready(floor):
 		_sprite("stairs", Vector2(REAR.position), 0.0, dark)
+	var wells: Array = []
+	for work in floor.get("works", []):
+		if String(work.kind) in ["stair", "foot"] and String(work.state) in ["fitting", "done"]:
+			_sprite("stairs", Vector2(work.origin), 0.0, dark)
+			wells.append(Works.well_of(work))
 	for y in D:
 		for x in W:
 			if LIFT.has_point(Vector2i(x, y)) or STAIRS.has_point(Vector2i(x, y)) \
@@ -358,6 +707,36 @@ func _draw_floor(floor: Dictionary) -> void:
 			var t := _tile("conc", x, y)
 			if t != null:
 				draw_texture(t, iso(x, y) - Vector2(32, 0), dark)
+	# dug rock: passages a shade darker than rooms
+	var open: Dictionary = _dig.open
+	for c in open:
+		if wells.any(func(r): return (r as Rect2i).has_point(c)):
+			continue
+		var work: Dictionary = open[c]
+		var t2 := _tile("conc", c.x, c.y)
+		if t2 != null:
+			var room: bool = String(work.kind) == "wing" and Works.rect_of(work).has_point(c)
+			draw_texture(t2, iso(c.x, c.y) - Vector2(32, 0), dark if room else dark * Color(0.8, 0.83, 0.88))
+	if bool(_dig.blueprint):   # a dig tool is armed: show how far the two dig zones reach
+		for y in range(-Works.REACH, D):
+			for x in range(-Works.REACH, W):
+				var z := Vector2i(x, y)
+				if Works.diggable(z) and not open.has(z):
+					_outline_cell(z, Color(0.89, 0.66, 0.23, 0.13), 1.0)
+	# still to dig: outlined; the tile crews are on pulses; a fault is marked red
+	for c in _dig.planned:
+		var work2: Dictionary = _dig.planned[c]
+		var cells: Array = work2.cells
+		if String(work2.state) == "fault" and work2.get("fault") == c:
+			_fill_cell(c, Color(0.88, 0.3, 0.25, 0.3 + 0.15 * sin(_t * 4.0)))
+			_outline_cell(c, Color(0.95, 0.4, 0.35, 0.95), 2.0)
+			continue
+		if String(work2.state) == "digging" and int(work2.done) < cells.size() and cells[int(work2.done)] == c:
+			_fill_cell(c, Color(0.89, 0.66, 0.23, 0.16 + 0.1 * sin(_t * 5.0)))
+		_outline_cell(c, Color(0.89, 0.66, 0.23, 0.5))
+	for c in floor.get("faults", []):   # faults crews have found stay marked for later plans
+		if not open.has(c) and not _dig.planned.has(c):
+			_outline_cell(c, Color(0.95, 0.4, 0.35, 0.75))
 
 
 ## Painted floor markings: vehicle bay brackets, the walkway lane and the module-slot tape.
@@ -450,16 +829,27 @@ func _powered() -> bool:
 func _draw_objects(floor: Dictionary) -> void:
 	var items: Array = []   # [sort key, callable]
 	var dark := _dim(floor)
-	items.append([-2.0, _sprite.bind("wall_corner", Vector2.ZERO, 0.0, dark)])
+	if not (_hides_x(0, 0) and _hides_y(0, 0)):   # both walls beside the corner are cut away: no lone pillar
+		items.append([-2.0, _sprite.bind("wall_corner", Vector2.ZERO, 0.0, dark)])
 	var tunnel := floor.has("surface_exit")
 	for x in W:
 		if tunnel and x >= TUNNEL_X and x < TUNNEL_X + 3:
 			continue
-		items.append([float(x) - 0.6, _sprite.bind("wall_x_" + _wall_deco(x), Vector2(x, 0), 0.0, dark)])
+		if _dig.doors.has(Vector2i(x, -1)) and _dig.open.has(Vector2i(x, -1)):
+			continue   # a doorway into a dug passage
+		if _hides_x(x, 0):
+			items.append([float(x) - 0.1, _sprite.bind("part_x", Vector2(x, 0), 0.0, dark)])
+		else:
+			items.append([float(x) - 0.6, _sprite.bind("wall_x_" + _wall_deco(x), Vector2(x, 0), 0.0, dark)])
 	if tunnel:
 		items.append([float(TUNNEL_X) - 0.6, _sprite.bind("tunnel", Vector2(TUNNEL_X, 0), 0.0, dark)])
 	for y in D:
-		items.append([float(y) - 0.6, _sprite.bind("wall_y_" + _wall_deco(y + 3), Vector2(0, y), 0.0, dark)])
+		if _dig.doors.has(Vector2i(-1, y)) and _dig.open.has(Vector2i(-1, y)):
+			continue
+		if _hides_y(0, y):
+			items.append([float(y) - 0.1, _sprite.bind("part_y", Vector2(0, y), 0.0, dark)])
+		else:
+			items.append([float(y) - 0.6, _sprite.bind("wall_y_" + _wall_deco(y + 3), Vector2(0, y), 0.0, dark)])
 	if floor.has("boring"):
 		items.append([float(TUNNEL_X) + 0.8, _sprite.bind("bore", Vector2(TUNNEL_X + 0.4, 0.15), 0.0, dark)])
 	# partitions + blast doors around the module room
@@ -493,6 +883,7 @@ func _draw_objects(floor: Dictionary) -> void:
 		var fp: Vector2 = FP.get(String(rec[0]), Vector2.ONE)
 		var key := float(rec[1]) + float(rec[2]) + (fp.x + fp.y) * 0.5
 		items.append([key, _sprite.bind(String(rec[0]), Vector2(float(rec[1]), float(rec[2])), 0.0, dark)])
+	_dig_objects(floor, items, dark)
 	# units
 	_units.clear()
 	for u in _unit_slots(floor):
@@ -538,16 +929,29 @@ func _unit_slots(floor: Dictionary) -> Array:
 			continue   # on the stairs or in the lift between floors
 		out.append({"unit": unit, "cell": unit.get("ufp", Floor11.STAIR_LANDING), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
 	var hostile_owner := int(floor.get("occupied_by", floor.get("raid", {}).get("owner", -1)))
+	_intel_live = true
+	if hostile_owner < 0:
+		_intel.erase(int(floor.id))
 	if hostile_owner >= 0:
 		var def := _hostile_def(hostile_owner)
-		for r in floor.get("raiders", []):
-			out.append({"unit": {"id": int(r.id), "def": def, "hp": 1, "max_hp": 1}, "cell": r.pos, "facing": float(r.get("facing", PI * 1.25)),
-				"side": hostile_owner, "hostile": true})
+		# sensors (bunker power) or friendly eyes on the floor give live contacts; without either the map keeps the
+		# last positions seen
+		_intel_live = _powered() or not out.is_empty()
+		var contacts: Array = []
+		if _intel_live:
+			for r in floor.get("raiders", []):
+				contacts.append({"id": int(r.id), "pos": r.pos, "facing": float(r.get("facing", PI * 1.25))})
+			_intel[int(floor.id)] = contacts
+		else:
+			contacts = _intel.get(int(floor.id), [])
+		for r in contacts:
+			out.append({"unit": {"id": int(r.id), "def": def, "hp": 1, "max_hp": 1}, "cell": r.pos, "facing": float(r.facing),
+				"side": hostile_owner, "hostile": true, "ghost": not _intel_live})
 	var tick := w.tick if w != null else 0
 	for slot in out:
 		var u: Dictionary = slot.unit
 		slot["moving"] = u.has("uorder") and String(u.uorder.get("type", "")) != "hold" and String(u.uorder.get("phase", "")) != "lift"
-		slot["firing"] = slot.get("hostile", false) and int(_t * 3.0 + float(u.id)) % 5 == 0 or tick - int(u.get("ufire", -100)) < 4
+		slot["firing"] = (slot.get("hostile", false) and not slot.get("ghost", false) and int(_t * 3.0 + float(u.id)) % 5 == 0) 	or tick - int(u.get("ufire", -100)) < 4
 	return out
 
 
@@ -580,6 +984,8 @@ func _draw_unit(slot: Dictionary) -> void:
 		draw_texture(ring, anchor - ring.get_size() * 0.5, Color(1, 1, 1, 1.0 if sel else 0.55))
 	var off: Vector2 = spr.get("offset", Vector2.ZERO)
 	var mod := Color(1, 0.86, 0.86) if hostile else Color.WHITE
+	if bool(slot.get("ghost", false)):
+		mod = Color(1, 0.8, 0.8, 0.4)   # last known position, not a live contact
 	if bool(spr.get("flip_h", false)):
 		draw_texture_rect(tex, Rect2(anchor + Vector2(-off.x, off.y), Vector2(-tex.get_size().x, tex.get_size().y)), false, mod)
 	else:
@@ -609,6 +1015,11 @@ func _draw_lights() -> void:
 	for c in LIGHTS_ROOM:
 		var lit := powered and not room.is_empty()
 		_glow("glow_warm" if lit else "glow_amber", c, 0.45 if lit else 0.25)
+	for work in floor.get("works", []):
+		if String(work.kind) == "wing" and String(work.state) == "done":
+			_glow("glow_warm" if powered else "glow_amber", Vector2(work.origin) + Vector2(work.size) * 0.5, 0.4)
+		elif String(work.state) in ["digging", "fitting"] and int(work.done) > 0:
+			_glow("glow_amber", Vector2(work.cells[int(work.done) - 1]) + Vector2(0.5, 0.5), 0.35)
 	if raid:
 		var pulse := 0.55 + 0.45 * absf(sin(_t * 3.2))
 		_glow("glow_red", Vector2(6.5, 4.2), pulse)
@@ -651,7 +1062,16 @@ func _draw_labels() -> void:
 	_label(to_screen(Vector2(LIFT.position.x + 2.0, LIFT.position.y + 4.7)), lift_text, TEXT, 13, true, true)
 	var up := "SURFACE" if floor_index == 0 else "B%d" % floor_index
 	var below := "B%d" % (floor_index + 2) if floor_index + 1 < floors().size() else "none"
-	_label(to_screen(Vector2(STAIRS.position.x + 1.0, STAIRS.position.y + 3.7)), "STAIRS  up %s  ·  down %s" % [up, below], TEXT, 12, true, true)
+	var fallen := floor.has("blockage")
+	if fallen:
+		below = "COLLAPSED"
+	if floor_index > 0 and floors()[floor_index - 1].has("blockage"):
+		up = "COLLAPSED"
+		fallen = true
+	_label(to_screen(Vector2(STAIRS.position.x + 1.0, STAIRS.position.y + 3.7)), "STAIRS  up %s  ·  down %s" % [up, below], RED if fallen else TEXT, 12, true, true)
+	if floor.get("blockage", {}).has("clearing"):
+		var done := 1.0 - float(floor.blockage.clearing) / Works.REOPEN_TICKS
+		_label(to_screen(Vector2(STAIRS.position.x + 1.0, STAIRS.position.y + 4.5)), "CLEARING THE STAIRS  %d%%" % int(done * 100.0), AMBER, 12, true, true)
 	if floor.has("rear_stair"):
 		var rs: Dictionary = floor.rear_stair
 		var rtext := "REAR STAIRS  down B%d" % (floor_index + 2)
@@ -687,6 +1107,11 @@ func _draw_labels() -> void:
 		banner = "RAID  ·  contact at the lift landing"
 		if Understrike11.room_online(e, "security") and int(floor.raid.get("pressure", 0)) >= 6:
 			banner = "RAID  ·  raiders heading for the %s" % (name.capitalize() if not room.is_empty() else "module slot")
+	elif not Works.faulted(floor).is_empty():
+		banner = "FAULT FOUND  ·  approve shoring or cancel the plan on the command card"
+		bcol = AMBER
+	elif floor.has("blockage") and not floor.blockage.has("clearing") and not floor.blockage.has("bypass"):
+		banner = "MAIN STAIRS TO B%d COLLAPSED  ·  reopen them or dig a bypass" % (floor_index + 2)
 	elif int(floor.get("repair_ticks", 0)) > 0:
 		banner = "RESTORING SECTOR"
 		bcol = AMBER
@@ -694,12 +1119,15 @@ func _draw_labels() -> void:
 		banner = "POWER OFFLINE  ·  emergency lighting"
 		bcol = AMBER
 	if banner != "":
-		var bpos := to_screen(Vector2(LIFT.position.x + 8.0, LIFT.position.y - 0.5), WH + 30.0)
+		var bpos := Vector2(content_rect.get_center().x, content_rect.position.y + 58.0)   # top centre: clear of the dig zones
 		_label(bpos, banner, Color(bcol, 0.75 + 0.25 * sin(_t * 4.0)), 16, true, true)
 	if Floor11.locked(floor):
 		var sealed := Floor11.sealed_units(e, floor).size()
 		var ltext := "LOCKDOWN  ·  blast doors sealed" + ("  ·  %d of your units inside" % sealed if sealed > 0 else "")
 		_label(to_screen(Vector2(ROOM.position.x + 6.5, ROOM.position.y + 0.2), 62.0), ltext, RED if floor.has("raid") or floor.has("occupied_by") else AMBER, 13, true, true)
+	if (floor.has("raid") or floor.has("occupied_by")) and not _intel_live:
+		_label(Vector2(content_rect.get_center().x, content_rect.position.y + 78.0), "NO SENSOR COVERAGE  ·  last known contacts", AMBER, 12, true, true)
+	_draw_work_labels(floor)
 	var badge := content_rect.position + Vector2(16, 34)
 	_label(badge, "B%d" % (floor_index + 1), AMBER, 28)
 	_label(badge + Vector2(60, -6), name if not room.is_empty() else "UNFITTED FLOOR", TEXT, 16)
@@ -711,6 +1139,54 @@ func _draw_labels() -> void:
 		var r := Rect2(_drag_from as Vector2, _drag_now - (_drag_from as Vector2)).abs()
 		_labels.draw_rect(r, Color(0.62, 0.95, 0.55, 0.12))
 		_labels.draw_rect(r, Color(0.62, 0.95, 0.55, 0.8), false, 1.0)
+
+
+## Names and progress of the works on this floor, and the armed dig tool's prompt and price.
+func _draw_work_labels(floor: Dictionary) -> void:
+	for work in floor.get("works", []):
+		var kind := String(work.kind)
+		var state := String(work.state)
+		var cells: Array = work.cells
+		if cells.is_empty():
+			continue
+		var title := ""
+		var col := AMBER
+		match kind:
+			"wing": title = String(Works.TEMPLATES[work.template].name).to_upper()
+			"stair": title = "STAIRWAY  down B%d" % (floor_index + 2)
+			"foot": title = "STAIRWAY  up B%d" % floor_index
+		match state:
+			"digging":
+				title = ("%s  ·  " % title if title != "" else "") + "DIGGING %d%%" % int(100.0 * float(work.done) / cells.size())
+			"fitting":
+				title += "  ·  FITTING OUT"
+			"fault":
+				title = "FAULT  ·  shore it or cancel the plan"
+				col = RED
+			"done":
+				if kind != "wing":
+					col = TEXT
+				if kind in ["stair", "foot"] and not bool(work.get("linked", false)):
+					title += "  ·  other end still digging"
+		if title == "":
+			continue
+		var at: Vector2 = Vector2(cells[mini(int(work.done), cells.size() - 1)]) + Vector2(0.5, 0.5)
+		if kind != "corridor":
+			at = Vector2(work.origin) + Vector2(Vector2(work.size).x * 0.5, 0.2)
+		_label(to_screen(at, 16.0 if kind == "corridor" else 34.0), title, col, 12, true, true)
+	if plan_mode.is_empty():
+		return
+	var kind2 := String(plan_mode.kind)
+	var tool := "Corridor" if kind2 == "corridor" else ("Stairway Down" if kind2 == "stair" else String(Works.TEMPLATES[plan_mode.template].name))
+	var how := "press and drag through the rock behind a back wall" if kind2 == "corridor" else "click the rock behind a back wall to place it"
+	_label(Vector2(content_rect.get_center().x, content_rect.position.y + 28), "DIG PLAN  ·  %s  ·  %s  ·  right-click or Esc to finish" % [tool, how], AMBER, 14, true, true)
+	if _plan.is_empty():
+		return
+	var m := get_viewport().get_mouse_position() + Vector2(18, 22)
+	if String(_plan.get("error", "")) != "":
+		_label(m, String(_plan.error), RED, 13)
+	else:
+		_label(m, "%s  ·  about %d s" % [HT.cost_text(_plan.cost), int(_plan.seconds)], GREEN, 13)
 
 
 # ---------------------------------------------------------------- input
@@ -729,6 +1205,14 @@ func _update_hover() -> void:
 
 func _area_at(c: Vector2) -> String:
 	var ci := Vector2i(floori(c.x), floori(c.y))
+	if _dig.open.has(ci):
+		var work: Dictionary = _dig.open[ci]
+		match String(work.kind):
+			"wing": return "wing:" + String(work.template) if Works.rect_of(work).has_point(ci) else "corridor"
+			"stair", "foot": return "dugstair"
+		return "corridor"
+	if _dig.planned.has(ci):
+		return "planned"
 	if LIFT.has_point(ci):
 		return "lift"
 	if STAIRS.has_point(ci):
@@ -751,6 +1235,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and not content_rect.has_point(mb.position):
+			return
+		if not plan_mode.is_empty() and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			_plan_input(mb)
+			get_viewport().set_input_as_handled()
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed and attack_armed:
@@ -794,7 +1282,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_V, KEY_B:
 				surface_requested.emit()
 			KEY_ESCAPE:
-				if attack_armed:
+				if not plan_mode.is_empty():
+					cancel_plan()
+				elif attack_armed:
 					attack_armed = false
 				elif not selection.is_empty():
 					selection.clear()
@@ -861,6 +1351,9 @@ func _order(kind: String, at: Vector2) -> void:
 	var floor := current_floor()
 	if floor.is_empty() or selection.is_empty():
 		return
+	var target := Vector2(clampf(at.x, 0.5, W - 0.5), clampf(at.y, 0.5, D - 0.5))
+	if _dig.open.has(Vector2i(floori(at.x), floori(at.y))):
+		target = at   # a dug tile behind a back wall
 	command_requested.emit({"type": "understrike_order", "building_id": entrance_id, "issuer": fid,
 		"bunker_unit_ids": selection.duplicate(), "order": kind, "floor_id": int(floor.id),
-		"target_x": clampf(at.x, 0.5, W - 0.5), "target_y": clampf(at.y, 0.5, D - 0.5)})
+		"target_x": target.x, "target_y": target.y})

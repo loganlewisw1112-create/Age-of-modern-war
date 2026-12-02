@@ -127,13 +127,23 @@ func _draw() -> void:
 		_text(Vector2(row.position.x + 54, ry + 11), name, TEXT if not hostile else Color("f0b0a8"), 10, true)
 		var vehicles: int = floor.get("vehicles", []).size()
 		var troops := Understrike11.infantry_on_floor(entrance, int(floor.id)).size()
-		var line := "%d/2 bays" % vehicles
+		var line := "%d/%d bays" % [vehicles, 3 if Understrike11.wing_online(floor, "workshop") else 2]
 		if troops > 0:
 			line += " · %d troops" % troops
 		if hostile:
 			line = "RAID" if floor.has("raid") else "OCCUPIED"
 		_text(Vector2(row.position.x + 54, ry + 21), line, RED if hostile else DIM, 9)
 		draw_circle(Vector2(row.end.x - 7, ry + 8), 3.0, _status_color(floor))
+		# G11.1 works and stairs: an amber mark while crews dig, red for a fault; a red bar under the row when the main
+		# stairs below this floor have collapsed
+		var works: Array = floor.get("works", [])
+		if works.any(func(work): return String(work.state) == "fault"):
+			draw_rect(Rect2(row.end.x - 20, ry + 5, 6, 6), Color(RED, 0.6 + 0.4 * absf(sin(t * 4.0))))
+		elif works.any(func(work): return String(work.state) in ["digging", "fitting"]):
+			draw_rect(Rect2(row.end.x - 20, ry + 5, 6, 6), Color(AMBER, 0.6 + 0.4 * absf(sin(t * 2.0))))
+		if floor.has("blockage"):
+			draw_rect(Rect2(row.position.x, row.end.y - 2.0, row.size.x, 2.0), RED)
+			_text(Vector2(row.end.x - 74, ry + 21), "stairs down cut", RED, 9)
 	# lift cabin in the shaft
 	var lift: Dictionary = entrance.get("understrike_lift", {})
 	var depth := 0.0   # 0 = surface row, k = floor k (1-based)

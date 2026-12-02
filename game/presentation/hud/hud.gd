@@ -1089,6 +1089,9 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 ## reasons, progress) are shared with _update_card_state; the floor and the vehicle come from the bunker screen.
 func _build_bunker_card(e: Dictionary) -> void:
 	var bid := int(e.id)
+	if bunker.page == "dig":
+		_build_dig_card(e)
+		return
 	var floors: Array = e.get("understrike_floors", [])
 	var index := mini(bunker.floor_index(), floors.size() - 1)
 	var room: Dictionary = floors[index].get("room", {}) if index >= 0 else {}
@@ -1099,6 +1102,11 @@ func _build_bunker_card(e: Dictionary) -> void:
 		_add_understrike_action(bid, "understrike_build_room", String(SimWorld.Understrike11.ROOMS[key].name), {"room": key}, "us_" + String(key), keys[k % keys.size()])
 		k += 1
 	_add_understrike_action(bid, "understrike_module_action", "", {}, "us_" + String(room.get("type", "dig")))
+	# G11.1: decisions the floor is waiting on come first
+	_add_understrike_action(bid, "understrike_work_decision", "Approve Shoring", {"choice": "approve"}, "us_dig")
+	_add_understrike_action(bid, "understrike_work_decision", "Cancel Plan", {"choice": "cancel"}, "us_dig")
+	_add_understrike_action(bid, "understrike_blockage", "Reopen Stairs", {"choice": "reopen"}, "us_stairs")
+	_add_understrike_action(bid, "understrike_blockage", "Dig Bypass", {"choice": "bypass"}, "us_dig")
 	for recipe in ["a_mb_wraith", "a_mb_delver", "a_mb_atlas"]:
 		_add_understrike_action(bid, "queue_unit", Content.production(recipe).name, {"item": recipe}, recipe)
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
@@ -1115,6 +1123,11 @@ func _build_bunker_card(e: Dictionary) -> void:
 	_add_understrike_action(bid, "understrike_build_stairway", "Build Rear Stairway", {}, "us_stairs")
 	_add_understrike_action(bid, "understrike_lockdown", "Lockdown", {}, "us_defense", "K")
 	_add_understrike_action(bid, "understrike_prioritize_lift", "Prioritize Lift", {}, "us_lift")
+	_add_understrike_action(bid, "understrike_auto_reinforce", "Auto Reinforce", {}, "us_guards")
+	var dig := _card_button("Dig Plans", "corridors, wings", "G", "us_dig")
+	dig.pressed.connect(bunker.set_page.bind(self, "dig"))
+	_register_hotkey("G", dig)
+	_card_buttons.append({"btn": dig, "kind": "plain"})
 	var excavation := {"type": "understrike_expand_floor", "building_id": bid, "issuer": _pf()}
 	var expand := _card_button("Expand Floor", "", "", "us_dig")
 	expand.pressed.connect(_issue.bind(excavation))
@@ -1131,6 +1144,31 @@ func _build_bunker_card(e: Dictionary) -> void:
 		if sw != null:
 			sw.leave()
 	)
+	_card_buttons.append({"btn": back, "kind": "plain"})
+
+
+## G11.1: the dig page of the bunker card. Each tool arms on the floor map (the dig zones drop to a floor-level
+## plan); the price and time show beside the cursor before anything is spent.
+func _build_dig_card(e: Dictionary) -> void:
+	var bid := int(e.id)
+	var W11 = SimWorld.UnderstrikeWorks11
+	_card_title.text = "B%d  ·  DIG PLANS  ·  in the rock behind the two back walls" % (bunker.floor_index() + 1)
+	var tools: Array = [["corridor", "", "Corridor", HT.cost_text(W11.CELL_COST) + " a tile", "us_dig"]]
+	for id in W11.TEMPLATES:
+		tools.append(["wing", String(id), String(W11.TEMPLATES[id].name), HT.cost_text(W11.TEMPLATES[id].cost), String(W11.TEMPLATES[id].icon)])
+	tools.append(["stair", "", "Stairway Down", HT.cost_text(W11.STAIR_COST), "us_stairs"])
+	var keys := ["Q", "W", "E", "R", "T", "Y"]
+	for i in tools.size():
+		var t: Array = tools[i]
+		var btn := _card_button(String(t[2]), String(t[3]), keys[i], String(t[4]))
+		btn.pressed.connect(bunker.begin_plan.bind(self, String(t[0]), String(t[1])))
+		_register_hotkey(keys[i], btn)
+		_card_buttons.append({"btn": btn, "kind": "bunker_plan", "plan": String(t[0]), "template": String(t[1]), "title": String(t[2]), "cost": String(t[3])})
+	_add_understrike_action(bid, "understrike_work_decision", "Approve Shoring", {"choice": "approve"}, "us_dig")
+	_add_understrike_action(bid, "understrike_work_decision", "Cancel Plan", {"choice": "cancel"}, "us_dig")
+	var back := _card_button("Back", "floor controls", "G", "")
+	back.pressed.connect(bunker.set_page.bind(self, "floor"))
+	_register_hotkey("G", back)
 	_card_buttons.append({"btn": back, "kind": "plain"})
 
 
@@ -1169,6 +1207,13 @@ func _understrike_command(base: Dictionary, bunker_e: Dictionary) -> Dictionary:
 			"security":
 				cmd.type = "understrike_assign_guards"
 			"power", "storage", "air": cmd.type = "understrike_toggle_utility"
+	if cmd.type == "understrike_work_decision":   # G11.1: the faulted work; Cancel Plan falls back to the newest unfinished one
+		var pending: Dictionary = SimWorld.UnderstrikeWorks11.faulted(floors[index])
+		if pending.is_empty() and String(cmd.get("choice", "")) == "cancel":
+			pending = SimWorld.UnderstrikeWorks11.unfinished(floors[index])
+		cmd.work_id = int(pending.get("id", -1))
+	if cmd.type == "understrike_blockage" and not floors[index].has("blockage") and index > 0 and floors[index - 1].has("blockage"):
+		cmd.floor_id = int(floors[index - 1].id)   # viewed from the foot of the collapsed flight
 	if cmd.type == "understrike_prioritize_lift":   # G11.1: the units selected on the floor map
 		var picked_ids: Array = []
 		for u in bunker.selected_units():
@@ -1519,6 +1564,36 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						elif order.type == "understrike_emerge_vehicle":
 							btn.visible = floor.has("surface_exit") and not floor.get("vehicles", []).is_empty()
 							tip = "Deploy the selected parked vehicles through this floor's alternate exit."
+						if order.type == "understrike_work_decision":   # G11.1
+							var fault: Dictionary = SimWorld.UnderstrikeWorks11.faulted(floor)
+							if String(order.get("choice", "")) == "approve":
+								btn.visible = not fault.is_empty()
+								btn.text = "Approve Shoring
+%s" % HT.cost_text(SimWorld.UnderstrikeWorks11.SHORING_COST)
+								tip = "Crews found a fault. Shore it and carry on with this plan. Other works on the floor are not affected."
+							else:
+								btn.visible = not fault.is_empty() or (bunker.page == "dig" and not SimWorld.UnderstrikeWorks11.unfinished(floor).is_empty())
+								btn.text = "Cancel Plan"
+								tip = "Withdraw the newest unfinished plan on this floor. What has been dug stays as a passage; undug tiles are refunded."
+						elif order.type == "understrike_blockage":
+							var held: Dictionary = floor if floor.has("blockage") else (floors[index - 1] if index > 0 else {})
+							var bl: Dictionary = held.get("blockage", {})
+							btn.visible = not bl.is_empty()
+							if String(order.get("choice", "")) == "reopen":
+								btn.text = "Reopen Stairs
+%s" % HT.cost_text(SimWorld.UnderstrikeWorks11.REOPEN_COST)
+								if bl.has("clearing"):
+									btn.text = "Clearing Stairs · %ds" % ceili(int(bl.clearing) * SimWorld.DT)
+								tip = "Clear the collapsed main stairs. Cheap, but it takes %d seconds." % ceili(SimWorld.UnderstrikeWorks11.REOPEN_TICKS * SimWorld.DT)
+							else:
+								btn.text = "Dig Bypass
+%s" % HT.cost_text(SimWorld.UnderstrikeWorks11.BYPASS_COST)
+								if bl.has("bypass"):
+									btn.text = "Bypass Open" if SimWorld.UnderstrikeWorks11._stair_linked(held, int(bl.bypass)) else "Digging Bypass"
+								tip = "Dig a second stairway around the collapse. It costs more, opens sooner and stays as a permanent second route."
+						elif order.type == "understrike_auto_reinforce":
+							btn.text = "Auto Reinforce On" if bool(ents[0].get("auto_reinforce", false)) else "Auto Reinforce Off"
+							tip = "Idle reserves on quiet floors answer a raid by themselves and board the lift first. Squads with orders, or holding a post, stay."
 						if tip.is_empty():
 							tip = "Floor B%d · %d vehicles parked" % [index + 1, floor.get("vehicles", []).size()]
 						if order.type == "understrike_service_template":
@@ -1552,6 +1627,25 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 									var rate := SimWorld.Understrike11.repair_per_tick(unit, priority == int(unit.id))
 									var seconds := ceili((float(unit.max_hp) - float(unit.hp)) / rate * SimWorld.DT)
 									tip += "\n%d seconds of repair remaining at the current rate." % seconds
+		elif kind == "bunker_plan":   # G11.1 dig tools: why a tool cannot be used on this floor, and which one is armed
+			var floors2: Array = ents[0].get("understrike_floors", [])
+			var index2 := _us_index(floors2)
+			var W11 = SimWorld.UnderstrikeWorks11
+			if index2 >= 0:
+				var floor2: Dictionary = floors2[index2]
+				if not SimWorld.Understrike11.sector_operational(floor2) or floor2.has("raid"):
+					reason = "Secure this sector before digging."
+				elif not SimWorld.Understrike11.bunker_has_power(w, ents[0]):
+					reason = "Restore bunker power before digging."
+				elif String(rec.plan) == "stair" and index2 >= floors2.size() - 1:
+					reason = "Excavate the floor below first: the stairway leads down to it."
+			match String(rec.plan):
+				"corridor": tip = "Corridor\nPress on a back wall or a passage and drag through the rock. Infantry only.\nCost: %s a tile" % HT.cost_text_long(W11.CELL_COST)
+				"stair": tip = "Stairway Down\nA second stairway to the floor below, with its own access corridor on both floors.\nCost: %s" % HT.cost_text_long(W11.STAIR_COST)
+				_: tip = "%s\n%s\nCost: %s" % [W11.TEMPLATES[rec.template].name, W11.TEMPLATES[rec.template].function, HT.cost_text_long(W11.TEMPLATES[rec.template].cost)]
+			var fv = bunker.floor_view()
+			var armed: bool = fv != null and String(fv.plan_mode.get("kind", "")) == String(rec.plan) and String(fv.plan_mode.get("template", "")) == String(rec.template)
+			btn.modulate = Color(1.0, 0.86, 0.5) if armed else Color.WHITE
 		elif kind == "research_cancel":
 			reason = "" if String(w.factions[pf].get("research", {}).get("active", "")) != "" else "No project is active."
 			tip = "Cancel the active project (full refund; its progress is lost)."
@@ -1808,6 +1902,23 @@ func _on_events(events: Array) -> void:
 				_bunker_alert(w, ev, "Vehicles arrived on %s by lift", HT.GREEN)
 			"UnderstrikeInfantryLost":
 				_bunker_alert(w, ev, "Infantry lost on %s", HT.RED)
+			"UnderstrikeFault":   # G11.1 works, stairs and the lift reserve
+				_bunker_alert(w, ev, "Fault found on %s: approve shoring or cancel the plan  (Space: view)", HT.YELLOW)
+			"UnderstrikeWorkDone":
+				var what := "Corridor"
+				match String(ev.get("kind", "")):
+					"wing": what = String(SimWorld.UnderstrikeWorks11.TEMPLATES[String(ev.template)].name)
+					"stair", "foot": what = "Stairway"
+				_bunker_alert(w, ev, what + " finished on %s", HT.GREEN)
+			"UnderstrikeStairsCollapsed":
+				_bunker_alert(w, ev, "Raiders collapsed the main stairs below %s: reopen them or dig a bypass  (Space: view)", HT.RED)
+			"UnderstrikeStairsReopened":
+				_bunker_alert(w, ev, "Main stairs below %s are open again", HT.GREEN)
+			"UnderstrikeLiftEmergency":
+				var waits := int(ev.get("stranded", 0))
+				_bunker_alert(w, ev, "Power lost: the lift's emergency reserve unloaded at %s" + ("  ·  %d waiting for power" % waits if waits > 0 else ""), HT.YELLOW)
+			"UnderstrikeReinforce":
+				_bunker_alert(w, ev, "Reserves are moving to reinforce %s", HT.YELLOW)
 			"CommandRejected":
 				if int(ev.get("issuer", -1)) == pf:
 					_push_alert(String(ev.get("reason", "Command rejected.")), HT.RED)

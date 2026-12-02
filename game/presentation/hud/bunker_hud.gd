@@ -10,10 +10,12 @@ const BunkerStack = preload("res://presentation/hud/bunker_stack.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+const Works = preload("res://sim/systems/understrike_works11.gd")
 
 var active := false
 var switch = null           # UnderViewSwitch
 var stack: Control = null
+var page := "floor"         # command card page: "floor" (the floor's controls) or "dig" (corridors, wings, stairways)
 var _hidden: Array = []     # root children hidden on entry (restored on exit)
 
 
@@ -48,13 +50,47 @@ func selected_vehicle() -> int:
 	return int(picked[0].id) if picked.size() == 1 else -1
 
 
-## Card signature: rebuild the card when the floor, its module or the selection changes.
+## Card signature: rebuild the card when the floor, its module, the selection, the card page, the armed dig tool or
+## the state of the floor's works and stairs changes.
 func sig() -> String:
-	var room: Dictionary = current_floor().get("room", {})
+	var floor := current_floor()
+	var room: Dictionary = floor.get("room", {})
 	var ids: Array = []
 	for u in selected_units():
 		ids.append(str(int(u.id)))
-	return "|B%d|%s|%s|%s" % [floor_index(), String(room.get("type", "")), ",".join(ids), str(int(current_floor().get("room", {}).get("remaining_ticks", 0)) > 0)]
+	var works: Array = []
+	for work in floor.get("works", []):
+		works.append(String(work.state))
+	var fv = floor_view()
+	var tool: Dictionary = fv.plan_mode if fv != null else {}
+	var b: Dictionary = floor.get("blockage", {})
+	var above: bool = floor_index() > 0 and (entrance().get("understrike_floors", [])[floor_index() - 1] as Dictionary).has("blockage")
+	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
+		str(int(room.get("remaining_ticks", 0)) > 0), page, String(tool.get("kind", "")) + String(tool.get("template", "")),
+		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above)]
+
+
+## Switch the command card page. Leaving the dig page puts the armed tool away.
+func set_page(hud, p: String) -> void:
+	page = p
+	var fv = floor_view()
+	if p != "dig" and fv != null:
+		fv.cancel_plan()
+	hud._card_sig = "?"
+	hud._refresh()
+
+
+## Arm a dig tool on the floor map (dig page buttons).
+func begin_plan(hud, kind: String, template: String) -> void:
+	var fv = floor_view()
+	if fv == null:
+		return
+	if String(fv.plan_mode.get("kind", "")) == kind and String(fv.plan_mode.get("template", "")) == template:
+		fv.cancel_plan()   # pressing the armed tool again puts it away
+	else:
+		fv.begin_plan(kind, template)
+	hud._card_sig = "?"
+	hud._refresh()
 
 
 func set_mode(hud, on: bool, sw) -> void:
@@ -64,6 +100,7 @@ func set_mode(hud, on: bool, sw) -> void:
 		hud._refresh()
 		return
 	active = on
+	page = "floor"
 	var root: Control = hud.layer.root
 	var keep := ["TopBar", "BottomPanel"]
 	if on:
@@ -204,7 +241,23 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 	if not room.is_empty():
 		lines.append(String(Understrike11.ROOMS[room.type].function))
 	var troops := Understrike11.infantry_on_floor(e, int(floor.id)).size()
-	lines.append("Vehicle bays %d / 2  ·  troops %d" % [floor.get("vehicles", []).size(), troops])
+	lines.append("Vehicle spaces %d / %d  ·  troops %d" % [floor.get("vehicles", []).size(), Floor11.vehicle_capacity(floor), troops])
+	var built: Array = []
+	for work in floor.get("works", []):
+		if String(work.state) != "done" or (String(work.kind) in ["stair", "foot"] and not bool(work.get("linked", false))):
+			lines.append(work_line(index, work))   # anything still in hand gets its own line
+		elif String(work.kind) == "wing":
+			built.append(String(Works.TEMPLATES[work.template].name))
+		elif String(work.kind) != "corridor":
+			built.append("Stairway to B%d" % (index + 2 if String(work.kind) == "stair" else index))
+	if not built.is_empty():
+		lines.append("Dug: " + ", ".join(built))
+	if floor.has("blockage"):
+		var bl: Dictionary = floor.blockage
+		if bl.has("clearing"):
+			lines.append("Clearing the main stairs to B%d  ·  %ds" % [index + 2, ceili(int(bl.clearing) * SimWorld.DT)])
+		else:
+			lines.append("Main stairs to B%d collapsed: reopen them or dig a bypass" % (index + 2))
 	lines.append("Geology: %s" % String(floor.get("rock", "rock")).capitalize())
 	if floor.has("next_stratum"):
 		lines.append("Below: %s (surveyed)" % String(floor.next_stratum).capitalize())
@@ -212,7 +265,8 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 		lines.append("Surface exit open")
 	elif floor.has("boring"):
 		lines.append("Boring a surface exit")
-	lines.append("Select units here, then right-click the lift or stairs")
+	if lines.size() < 6:
+		lines.append("Select units here, then right-click the lift or stairs")
 	hud._insp_info.text = "\n".join(lines)
 
 
@@ -223,14 +277,15 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 	if w != null and w.tick - int(u.get("ufire", -100)) < 30:
 		return "Engaging raiders"
 	if u.has("ustair"):
-		return "On the %s stairs to B%d" % ["rear" if bool(u.ustair.rear) else "main", Floor11.floor_index(e, int(u.ustair.to)) + 1]
+		var via := String(u.ustair.get("via", "rear" if bool(u.ustair.rear) else "main"))
+		return "On the %s to B%d" % [{"rear": "rear stairs", "custom": "dug stairway"}.get(via, "main stairs"), Floor11.floor_index(e, int(u.ustair.to)) + 1]
 	if u.has("understrike_march"):
 		return "On the main stairs to B%d" % (Floor11.floor_index(e, int(u.understrike_march.floor_id)) + 1)
 	if String(o.get("phase", "")) == "blocked":
 		var home: Dictionary = Floor11.floor_of(e, u)
 		if Floor11.locked(home) and Floor11.in_room(u.get("ufp", Vector2.ZERO)):
 			return "Sealed in by the lockdown: open the blast doors"
-		return "Route to B%d blocked: retake the floor in between, build rear stairways or restore the lift" % dest
+		return "Route to B%d blocked: retake the floor in between, reopen or bypass collapsed stairs, or restore the lift" % dest
 	if (e.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(u.id)):
 		return "Riding the lift to B%d" % dest
 	match String(o.get("type", "")):
@@ -239,8 +294,29 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 			var verb := "Attack-moving" if String(o.type) == "attack_move" else "Moving"
 			if String(o.get("phase", "")) == "lift":
 				return "Waiting for the lift to B%d  ·  Prioritize Lift puts it on the next trip" % dest
+			if bool(o.get("reinforce", false)):
+				return "Reinforcing B%d" % dest
 			return "%s to B%d" % [verb, dest]
 	return "Ready"
+
+
+## One line for the inspector about a corridor, wing or stairway on the viewed floor.
+static func work_line(index: int, work: Dictionary) -> String:
+	var name := "Corridor"
+	match String(work.kind):
+		"wing": name = String(Works.TEMPLATES[work.template].name)
+		"stair": name = "Stairway to B%d" % (index + 2)
+		"foot": name = "Stairway to B%d" % index
+	var cells: Array = work.cells
+	match String(work.state):
+		"digging": return "%s  ·  digging %d%%" % [name, int(100.0 * float(work.done) / maxi(1, cells.size()))]
+		"fitting": return "%s  ·  fitting out" % name
+		"fault": return "%s  ·  stopped at a fault: approve shoring or cancel the plan" % name
+	if String(work.kind) == "wing":
+		return "%s  ·  %s" % [name, String(Works.TEMPLATES[work.template].function)]
+	if String(work.kind) in ["stair", "foot"] and not bool(work.get("linked", false)):
+		return "%s  ·  the other end is still being dug" % name
+	return "%s  ·  open" % name
 
 
 static func status_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String:

@@ -16,6 +16,7 @@ const SECTOR_REPAIR_TICKS := 100
 const ASSAULT_DIG_TICKS := 40
 const BARRACKS_BERTHS := 8
 const SERVICE_TEMPLATE := {"credits": 330, "ore": 65}
+const RESERVE_DELAY := 40   # G11.1: ticks a travelling cabin waits without power before its emergency reserve engages
 const ROOMS := {
 	"workshop": {"name": "Vehicle Workshop", "cost": {"credits": 180, "ore": 35}, "function": "Repairs parked vehicles"},
 	"storage": {"name": "Storage", "cost": {"credits": 100, "ore": 15}, "function": "Salvages usable material from new excavation"},
@@ -127,6 +128,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if not bunked_infantry(entrance).any(func(unit): return infantry_floor(entrance, unit) != target):
 			return "No infantry are stationed on another floor."
 		if _squad_for_march(entrance, target).is_empty():
+			if floors.any(func(level): return level.has("blockage")):
+				return "The main stairs have collapsed. Reopen them, or order the squad from the floor map."
 			return "Secure the intervening floors before moving the reserve."
 		return ""
 	if cmd.type == "understrike_deploy_infantry":
@@ -227,6 +230,40 @@ static func room_online(entrance: Dictionary, type: String) -> bool:
 
 static func sector_operational(floor: Dictionary) -> bool:
 	return not floor.has("occupied_by") and int(floor.get("repair_ticks", 0)) == 0
+
+
+## G11.1: a finished wing of this type on this floor (understrike_works11.gd), with the sector in working order.
+static func wing_online(floor: Dictionary, template: String) -> bool:
+	if not sector_operational(floor):
+		return false
+	for work in floor.get("works", []):
+		if String(work.kind) == "wing" and String(work.template) == template and String(work.state) == "done":
+			return true
+	return false
+
+
+## G11.1: infantry can walk between floor `index` and the one below it: the main flight has not collapsed, or a
+## rear or dug stairway links the two floors.
+static func flight_passable(entrance: Dictionary, index: int) -> bool:
+	var floors: Array = entrance.get("understrike_floors", [])
+	if index < 0 or index >= floors.size():
+		return false
+	var top: Dictionary = floors[index]
+	if not top.has("blockage"):
+		return true
+	if top.has("rear_stair") and int(top.rear_stair.get("remaining_ticks", 1)) == 0:
+		return true
+	return (top.get("works", []) as Array).any(func(work): return bool(work.get("linked", false)))
+
+
+## G11.1: raiders who take a sector blow the main stair flight below it. One collapse per bunker at a time; the
+## player reopens it or digs a bypass (understrike_works11.gd).
+static func _collapse_stairs(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	var floors: Array = entrance.understrike_floors
+	if floor == floors.back() or floors.any(func(level): return level.has("blockage")):
+		return
+	floor.blockage = {"since": w.tick}
+	w.emit("UnderstrikeStairsCollapsed", {"building_id": entrance.id, "floor_id": floor.id})
 
 
 static func borer_workshop(entrance: Dictionary) -> Dictionary:
@@ -543,6 +580,8 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 	var resistance := int(raid.get("strength", floor.get("occupation_strength", 2)))
 	if room_online(entrance, "security"):
 		resistance = maxi(1, resistance - 1)
+	if wing_online(floor, "security"):
+		resistance = maxi(1, resistance - 1)   # G11.1: a Security Junction guards its own floor
 	var commanded := bool(floor.get("secure_order", false))
 	var officer := stationed.any(func(unit): return unit.def == "officer")
 	var counterattack := (commanded or officer or bool(floor.get("auto_defense", false))) and not stationed.is_empty()
@@ -584,6 +623,7 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 			floor.repair_ticks = SECTOR_REPAIR_TICKS
 			_track(w, entrance)
 			floor.erase("raid")
+			_collapse_stairs(w, entrance, floor)
 			if floor.get("room", {}).get("type") == "storage" and w.factions.has(int(floor.occupied_by)) \
 					and not bool(floor.get("lockdown", false)):   # G11.1: a sealed store is not looted
 				var owner := int(entrance.owner)
@@ -663,6 +703,8 @@ static func _infantry_next_floor(entrance: Dictionary, unit: Dictionary, target:
 	var next: Dictionary = entrance.understrike_floors[depth - 1 + signi(target_depth - depth)]
 	if int(next.id) != target and (next.has("occupied_by") or next.has("raid")):
 		return -1
+	if (entrance.understrike_floors[mini(depth, -int(next.origin.y)) - 1] as Dictionary).has("blockage"):
+		return -1   # G11.1: the main flight between the two floors has collapsed
 	return int(next.id)
 
 
@@ -716,6 +758,8 @@ static func _stairs_to_entrance_open(entrance: Dictionary, floor: Dictionary) ->
 		var level: Dictionary = entrance.understrike_floors[index]
 		if level.has("raid") or level.has("occupied_by"):
 			return false
+		if index < depth - 1 and not flight_passable(entrance, index):
+			return false   # G11.1: a collapsed flight with no other stairway cuts the floors below off
 	return true
 
 
@@ -931,12 +975,65 @@ static func _tick_operations(w: SimWorld) -> void:
 			keep = keep or building or repairing or not floor.get("vehicles", []).is_empty()
 		if entrance.has("understrike_lift"):
 			if powered:
+				entrance.understrike_lift.erase("outage")
+				_tick_lift(w, entrance)
+			elif _lift_reserve(w, entrance):
 				_tick_lift(w, entrance)
 			keep = true
 		if not keep:
 			active.erase(id)
 	if active.is_empty():
 		w.sys_state.erase(OPERATIONS)
+
+
+## G11.1: the cabin's emergency reserve. When bunker power fails while the cabin is travelling it stops, as in G11;
+## if power is still out after RESERVE_DELAY the reserve carries it to the nearest landing it can unload at (a
+## working floor with free bays, or the surface) and finishes that trip. A cabin standing at a landing waits for
+## power, as before. Returns true while the reserve is driving the lift.
+static func _lift_reserve(w: SimWorld, entrance: Dictionary) -> bool:
+	var lift: Dictionary = entrance.understrike_lift
+	if bool(lift.get("reserve", false)):
+		return true
+	if String(lift.phase) != "travelling":
+		return false
+	lift.outage = int(lift.get("outage", 0)) + 1
+	if int(lift.outage) < RESERVE_DELAY:
+		return false
+	var floors: Array = entrance.understrike_floors
+	var bound := 0   # the floor this trip serves (1-based depth)
+	for i in floors.size():
+		if int(floors[i].id) == int(lift.floor_id):
+			bound = i + 1
+	if bound == 0:
+		return false
+	var progress := clampf(float(lift.ticks) / TRAVEL_TICKS, 0.0, 1.0)
+	var depth := progress * bound if bool(lift.up) else (1.0 - progress) * bound   # 0 = surface
+	var load: int = (lift.units as Array).size()
+	var best := -1
+	var best_gap := INF
+	if _lift_positions(w, entrance, true).size() >= load:
+		best = 0
+		best_gap = depth
+	for i in bound:
+		var level: Dictionary = floors[i]
+		if not sector_operational(level) or 2 - (level.get("vehicles", []) as Array).size() < load:
+			continue
+		if absf(float(i + 1) - depth) < best_gap:
+			best = i + 1
+			best_gap = absf(float(i + 1) - depth)
+	if best < 0:
+		return false   # nowhere to unload: hold in the shaft until power returns
+	lift.reserve = true
+	if best == 0:
+		lift.up = true
+		lift.ticks = maxi(1, roundi(depth / float(bound) * TRAVEL_TICKS))
+	else:
+		lift.up = false
+		lift.floor_id = int(floors[best - 1].id)
+		lift.ticks = maxi(1, roundi(clampf(1.0 - depth / float(best), 0.0, 1.0) * TRAVEL_TICKS))
+	w.emit("UnderstrikeLiftEmergency", {"building_id": entrance.id, "floor_id": -1 if best == 0 else int(floors[best - 1].id),
+		"count": load, "stranded": 0})
+	return true
 
 
 static func repair_per_tick(unit: Dictionary, priority: bool) -> float:

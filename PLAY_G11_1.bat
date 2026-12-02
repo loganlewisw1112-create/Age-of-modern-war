@@ -39,6 +39,8 @@ echo      Click / drag = select bunker units (selection stays when you change fl
 echo      Right-click floor = move there, from any floor; A = attack-move, S = stop, H = hold
 echo      Right-click lift or stairs = send the selection to the surface
 echo      Command card = modules, rear stairway, Lockdown (K), Prioritize Lift, train, dig
+echo      G = Dig Plans: pick Corridor, a wing or Stairway Down, then drag or click in the rock behind a back wall
+echo      After a raid collapses the stairs: Reopen Stairs or Dig Bypass on the command card
 echo      Space = jump to the floor of the latest bunker alert
 echo.
 cd /d "%GAME_DIR%"

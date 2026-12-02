@@ -16,6 +16,7 @@ const Research9 = preload("res://sim/systems/research9.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const UnderstrikeFloor11 = preload("res://sim/systems/understrike_floor11.gd")   # G11.1 floor map
+const UnderstrikeWorks11 = preload("res://sim/systems/understrike_works11.gd")   # G11.1 corridors, wings, stairways
 const Production = preload("res://sim/systems/production.gd")
 const Gather = preload("res://sim/systems/gather.gd")
 const Movement = preload("res://sim/systems/movement.gd")
@@ -204,6 +205,10 @@ const COMMANDS := {
 	"understrike_build_stairway": UnderstrikeFloor11,  # G11.1
 	"understrike_lockdown": UnderstrikeFloor11,
 	"understrike_prioritize_lift": UnderstrikeFloor11,
+	"understrike_auto_reinforce": UnderstrikeFloor11,
+	"understrike_plan": UnderstrikeWorks11,            # G11.1: dig a corridor, wing or stairway
+	"understrike_work_decision": UnderstrikeWorks11,   # approve shoring for a fault, or withdraw a plan
+	"understrike_blockage": UnderstrikeWorks11,        # reopen collapsed stairs, or dig a bypass
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
