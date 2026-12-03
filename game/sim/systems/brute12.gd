@@ -6,7 +6,8 @@ extends RefCounted
 ##   `throw_m` metres at the centre and less toward the edge, and lands with the usual fall damage and knock-down.
 ## A unit definition opts in with `slam12: {radius, throw_m, throw_edge}`. Runs from Morale.tick on this tick's
 ## Damage events, one slam per Brute per tick. No state of its own: the flights are Blast8's (saved, hashed).
-## Emits "BruteSlam" {id, owner, pos, kind: "wall" | "ground", thrown}.
+## Emits "BruteSlam" {id, owner, pos, kind: "wall" | "ground", thrown, radius (ground only)}; the view draws a dust
+## ring for a ground slam and a puff for a wall slam (presentation/view/fx_layer.gd).
 
 const Blast8 = preload("res://sim/systems/blast8.gd")
 
@@ -63,4 +64,4 @@ static func _slam(w: SimWorld, s: Dictionary, t) -> void:
 			# thrown away from the Brute, not from the exact impact point, so the blow clears its front
 			Blast8._throw(w, e, sp.lerp(at, 0.5), lerpf(far, near, clampf(d / rad, 0.0, 1.0)), 0, int(s.id))
 			n += 1
-	w.emit("BruteSlam", {"id": int(s.id), "owner": int(s.owner), "pos": at, "kind": "ground", "thrown": n})
+	w.emit("BruteSlam", {"id": int(s.id), "owner": int(s.owner), "pos": at, "kind": "ground", "thrown": n, "radius": rad})

@@ -36,8 +36,9 @@ Hauler, Vault Spider, Mega Siege Walker, Repair Bot, Arc Skimmer, Interceptor Sw
   within 2.5 tiles (Alpha 3.0) away from the Brute, up to 9 m (Alpha 11 m) at the centre and 3 m (4 m) at the
   edge; they land with the usual fall damage and knock-down. A blow on a building throws nobody. The Brute no
   longer has an ammunition count. Test: `tests/test_brute12.gd`.
-  Not done: no dust ring or other effect is drawn for the ground slam (the event `BruteSlam` is there for it);
-  vehicles and squads are not pushed; the weapon is still of class "cannon" in the damage table.
+  Effect: a ground slam draws two dust rings that spread to the throw radius plus dust puffs round it; a wall
+  slam draws a dust puff (`presentation/view/fx_layer.gd`). Not yet watched in a running match.
+  Not done: vehicles and squads are not pushed; the weapon is still of class "cannon" in the damage table.
 
 ## The six designs changed in the third pass
 

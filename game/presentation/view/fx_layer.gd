@@ -868,7 +868,8 @@ func _on_world_events(evs: Array) -> void:
 ## Sim events -> fx61: Ricochet71 (glancing sparks + a streak away from the shooter), PlateShear71 (sparks, the plate
 ## tumbling off, a scrap mark), PartDestroyed71 (sparks + silver nanite fluid and a silver pool), CellCookoff71 (a small
 ## blast), NaniteRegrow71 (silver glints over the regrowing part). Presentation only; off-screen events are skipped.
-const D71_FX := {"Ricochet71": 1, "PlateShear71": 1, "PartDestroyed71": 1, "CellCookoff71": 1, "NaniteRegrow71": 1, "Trampled71": 1}
+const D71_FX := {"Ricochet71": 1, "PlateShear71": 1, "PartDestroyed71": 1, "CellCookoff71": 1, "NaniteRegrow71": 1, "Trampled71": 1, "BruteSlam": 1}
+var slam12_made := {"ground": 0, "wall": 0}   # G12: Brute slam effects started (tests / playtest evidence)
 func _fx71(ev: Dictionary) -> void:
 	if not ev.has("pos"):
 		return
@@ -895,6 +896,22 @@ func _fx71(ev: Dictionary) -> void:
 		"Trampled71":   # a tank / heavy Machine rolls over a body: a fresh smear of blood and a puff of churned dirt
 			e.blood(b, 9.0, false)
 			e.dust(b, Color(0.32, 0.27, 0.2, 0.7), false)
+		"BruteSlam":   # G12: the Gorilla Brute's fists land. Ground: a dust ring that spreads to the throw radius.
+			var dcol := Color(0.46, 0.4, 0.3, 0.8)
+			if String(ev.get("kind", "")) == "ground":
+				slam12_made.ground += 1
+				var rad := float(ev.get("radius", 2.5))
+				for ring in 2:
+					_fx.append({"kind": "blast", "t": -0.08 * ring, "life": 0.5 + 0.15 * ring, "a": b, "b": b,
+						"size": ISO_R * rad / 1.2 * (1.0 - 0.35 * ring), "color": Color(0.62, 0.55, 0.42)})
+				e.dust(b, dcol, false)
+				if lod < 2:
+					for i in 10:
+						e.dust(_w2s(wp + Vector2.from_angle(TAU * i / 10.0) * rad * (0.45 if i % 2 == 0 else 0.8)), dcol, false)
+			else:
+				slam12_made.wall += 1
+				for i in 3:
+					e.dust(b + Vector2((i - 1) * 9.0, -8.0 - i * 3.0), dcol, false)
 
 
 # ---------------------------------------------------------------- G6 (VIEW6) effects

@@ -67,3 +67,20 @@ func test_wall_slam_throws_nobody() -> void:
 			got = ev
 	check_eq(String(got.get("kind", "")), "wall", "a blow on a building is a wall slam")
 	check(not Blast8.flying(w, s), "a wall slam throws nobody")
+
+
+func test_slam_event_carries_what_the_view_draws() -> void:
+	var w := _world()
+	var mid := _mid(w)
+	var b: int = w.spawn_unit("g71_m_brute", 1, mid)
+	var s: int = w.spawn_unit("rifleman", 0, mid + Vector2(1.5, 0.0))
+	Brute12._slam(w, w.entities[b], w.entities[s])
+	var got := {}
+	for ev in w.events:
+		if String(ev.type) == "BruteSlam":
+			got = ev
+	check_eq(String(got.get("kind", "")), "ground", "a blow on a unit is a ground slam")
+	check_eq(float(got.get("radius", 0.0)), float(Content.unit("g71_m_brute").slam12.radius), "the event gives the ring its radius")
+	check(got.get("pos") is Vector2, "the event says where the fists landed")
+	var src := FileAccess.get_file_as_string("res://presentation/view/fx_layer.gd")
+	check(src.contains('"BruteSlam": 1') and src.contains("slam12_made.ground += 1"), "the effects layer draws the slam")
