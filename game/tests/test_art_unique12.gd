@@ -187,3 +187,23 @@ func test_shared_roster_only_shrinks() -> void:
 			% [id, roster[id]])
 	for id in known:
 		check(roster.has(id), "%s left shared_roster.json: remove it from borrowed in %s" % [id, KNOWN_PATH])
+
+
+## G12 slice 5a: an owner-approved Machine redraw (assets/art/g12_machine, tools/art/g12_machine_redraw.gd) is the
+## picture, wreck and icon the game draws for that definition, and no older entry of the same id is left in the way.
+func test_machine_redraws_are_live() -> void:
+	var grp = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/g12_machine/manifest.json"))
+	if not check(grp is Dictionary and grp.get("vehicles") is Dictionary, "g12_machine manifest reads"):
+		return
+	var man: Dictionary = ArtCatalog.manifest()
+	var n := 0
+	for id in grp.vehicles:
+		n += 1
+		check(not Content.unit(String(id)).is_empty(), "%s is a unit definition in the game" % id)
+		var spec: Dictionary = man.get("vehicles", {}).get(id, {})
+		check(String(spec.get("file", "")).contains("/g12_machine/"), "%s draws its redraw (%s)" % [id, String(spec.get("file", ""))])
+		check(not (man.get("infantry", {}) as Dictionary).has(id), "%s has no older foot-unit picture in front of the redraw" % id)
+		check(String(man.get("vehicle_wrecks", {}).get(id, {}).get("file", "")).contains("/g12_machine/"), "%s leaves the redraw's wreck" % id)
+		check(String(man.get("icons", {}).get(id, "")).contains("/g12_machine/"), "%s shows the redraw's icon" % id)
+		check(_resolve("units", String(id)).get("file", "") == String(spec.get("file", "")), "%s resolves to the redraw" % id)
+	check(n >= 11, "at least the 11 designs approved on 2026-12-03 are built (%d)" % n)

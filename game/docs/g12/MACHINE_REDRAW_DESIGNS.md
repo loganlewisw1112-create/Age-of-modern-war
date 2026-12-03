@@ -1,6 +1,7 @@
 # G12 slice 5a: Machine redraws, third pass
 
-Nothing here is in the game yet. Sprite sets, wrecks and icons are built only from approved designs.
+The 11 designs approved in the second review are in the game (see "In the game" below). The six changed in the
+third pass are proposals until the owner approves them.
 
 - Sheets: `contact/machine_redraw_3_changed.png` (the six designs changed in this pass, for review),
   `contact/machine_redraw_1.png`, `contact/machine_redraw_2.png` (all 17), outlines `contact/machine_redraw_outlines.png`
@@ -41,6 +42,21 @@ Hauler, Vault Spider, Mega Siege Walker, Repair Bot, Arc Skimmer, Interceptor Sw
 Pictures looked at for this pass (picture searches only, no pages opened): armoured robot soldier and commander
 concept art, Brokk demolition robots, wheeled and tracked carriers that launch drone swarms, ammunition resupply
 ground robots, excavator demolition shears. Layouts and ideas were taken from these; no design copies one.
+
+## In the game
+
+`tools/art/g12_machine_redraw.gd` builds the sprite sets for the approved designs into `assets/art/g12_machine/`:
+8 facings, team mask, burnt wreck, command icon; vehicles have idle / move / fire / two track frames, walkers
+idle / two walk frames / fire, the Interceptor Swarm the aircraft set with ground shadows; the four units that do
+a job (Forge Node, Reclaimer, Hauler, Repair Bot) also have a work frame. The group is merged last by
+`presentation/art/art_catalog.gd` and replaces the older picture, wreck and icon of the same definition. Game-size
+sheet: `contact/machine_redraw_game.png`.
+
+Five are drawn smaller than the design so the picture stays near the space the unit takes up on the map:
+Mega Siege Walker 0.6, Hauler 0.7, Arc Skimmer 0.75, Reclaimer 0.8, Vault Spider 0.85. The others are true size.
+
+To add a design after approval: put its definition id in `APPROVED` in `g12_machine_redraw.gd`, run that script,
+then `tools/art/muzzle7_gen.gd`.
 
 ## Approved in the second review (unchanged)
 

@@ -72,7 +72,8 @@ awaiting review (sheet `g12/contact/machine_redraw_3_changed.png`): Gorilla Brut
 ripper boom), Maintenance Swarm, Munitions Drone, Breacher Crawler, Captain Node (all four redesigned). Struck
 from the roster: Ember Hound, Reef Lurker, Signal Wasp, Siege Crawler (deleted) and Mimic Drone (unbuildable,
 definition kept for the disguise rule). See `g12/MACHINE_REDRAW_DESIGNS.md` for what each removal changed.
-`test_hive9::test_catalog_ge_60` fails (needs 60 Machine units); owner to decide. No sprite sets built yet.
+`test_hive9::test_catalog_ge_60` fails (needs 60 Machine units); owner to decide. The 11 approved designs are in
+the game: sprite sets in `assets/art/g12_machine/` from `tools/art/g12_machine_redraw.gd`.
 
 From `g12/G12_ART_BACKLOG.md`. Machine first, then Human B, then the rest.
 
