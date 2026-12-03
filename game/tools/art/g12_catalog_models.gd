@@ -47,7 +47,7 @@ const HUMAN := [
 	["new_ah01_sentinel", "AH-01 SENTINEL (2X + TRUE SIZE)", "01B TACTICAL QUADROTOR, 2.4 M"], ["new_ah02_overlord", "AH-02 OVERLORD", "02B HEAVY VTOL GUNSHIP"],
 	["new_ah03_falcon", "AH-03 FALCON", "04A SUPERSONIC INTERCEPTOR"], ["new_ah04_tempest", "AH-04 TEMPEST", "04D DELTA-WING INTERCEPTOR"],
 	["new_ah05_panthera", "AH-05 PANTHERA (2.5X + TRUE SIZE)", "08C MECHANICAL PANTHER, 2.4 M"], ["new_ah06_bastion", "AH-06 BASTION (2.5X + TRUE SIZE)", "09B WHEELED COMBAT DRONE, 1.9 M"],
-	["new_ah07_aegis", "AH-07 AEGIS (3.2X + TRUE SIZE)", "11C HUMANOID COMBAT UNIT, 2.0 M, BUILT TO RUN"], ["new_ah08_mule", "AH-08 MULE (2X)", "13B GROUND LOGISTICS ROVER"],
+	["new_ah07_aegis", "AH-07 AEGIS (3.2X + TRUE SIZE)", "HUMANOID ASSAULT ROBOT, 2.1 M, ROUND 6"], ["new_ah08_mule", "AH-08 MULE (2X)", "13B GROUND LOGISTICS ROVER"],
 	["new_ah09_lifeline", "AH-09 LIFELINE", "14A FLYING MEDICAL ASSISTANT"], ["new_ah10_guardian", "AH-10 GUARDIAN (6X + IN USE AT TRUE SIZE)", "15B SHIELD PROJECTOR, 0.3 M, FRONT WALL COVERS A SOLDIER"]]
 
 
@@ -76,7 +76,7 @@ static func build(id: String, S: Array, T: Dictionary) -> void:
 		"new_ah04_tempest": _place(tempest, S, Ta, 0.7, Vector3.ZERO)
 		"new_ah05_panthera": _dual(panthera, S, T, 1.0, 2.5, 7.0)
 		"new_ah06_bastion": _dual(bastion, S, T, 1.0, 2.5, 6.0)
-		"new_ah07_aegis": _dual(aegis, S, T, 1.0, 3.2, 6.0)
+		"new_ah07_aegis": _dual(aegis, S, T, 1.0, 3.2, 6.5)
 		"new_ah08_mule": _x2(mule_rover, S, T, 2.0)
 		"new_ah09_lifeline": lifeline(S, Ta)
 		"new_ah10_guardian":
@@ -890,77 +890,101 @@ static func bastion(S: Array, T: Dictionary) -> void:
 	V._team(gn, T, -0.3, 0.0, 0.1, 0.53)
 
 
-## AH-07 Aegis: the human robot soldier, built to stand in a rifle squad, look like one of them and outrun them.
-## A man's height on a light frame: the legs are a runner's, with a drive at the hip, a short thigh, a thin shank
-## and a sprung blade for a foot (the shape of a sprinter's prosthetic blade, which stores and returns energy each
-## stride), so it sprints, jumps and lands quietly. Armour only where it counts: chest plate, knee caps, shoulder
-## plates in dark grey. A rounded helmet head with one wide visor, a webbing rig with pouches, a slim power and
-## radio pack, a sidearm, and a service rifle held in the shoulder the way a rifleman holds it: butt in the
-## shoulder, cheek on the stock, support hand forward. No colour panels: olive, grey and black.
+## AH-07 Aegis: the human assault robot, after the owner's second picture (2026-12-03). A tall machine on long legs:
+## charcoal frame, grey armour slabs, orange lights. A small flat head with a camera block on one side and one orange
+## eye on the other, on a thin neck. A blocky chest with a lit vent and a mesh grille, big angular shoulder guards
+## with a lit panel, a narrow waist of exposed drives and cable. Each leg is an armoured thigh, a round knee drive,
+## a shin that leans back under a plate with a light strip, a round ankle drive and a clawed two-toe foot with a
+## heel spur. Kit pouches on one hip, an aerial behind the shoulder, and a heavy rifle carried across the body in
+## both hands at the low ready.
 static func aegis(S: Array, T: Dictionary) -> void:
-	var AR := Color8(124, 130, 108)       # olive armour
-	var AL := Color8(164, 166, 142)
-	var UN := Color8(36, 38, 40)          # black under-frame
-	var KH := Color8(150, 132, 96)        # webbing
+	var UN := Color8(30, 31, 35)          # charcoal frame
+	var G0 := Color8(58, 60, 64)
+	var G1 := Color8(106, 108, 112)       # armour slab
+	var G2 := Color8(156, 158, 160)       # light edge plate
+	var OR := Color8(255, 122, 40)        # lights
 	var pt := M.part(S, 1)
-	var BL := Color8(92, 96, 98)          # spring blade
 	for s: float in [-1.0, 1.0]:
-		var hip := Vector3(0.0, s * 0.12, 1.0)
-		var knee := Vector3(0.16 + s * 0.12, s * 0.14, 0.62)
-		var hock := Vector3(-0.08 + s * 0.14, s * 0.15, 0.32)
-		var toe := Vector3(0.14 + s * 0.16, s * 0.15, 0.03)
-		L.cylr(pt, T, 0.0, 1.0, s * 0.12 - 0.07, s * 0.12 + 0.07, 0.09, L.rp(AL), 8)                         # hip drive
-		L.beam(pt, T, hip, knee, 0.11, 0.13, L.rp(Color8(62, 64, 68)))                                                      # thigh
-		L.bx(pt, T, knee.x - 0.02, knee.x + 0.08, knee.y - 0.07, knee.y + 0.07, knee.z - 0.07, knee.z + 0.07, L.rp(AR), Vector3(0.02, 0.01, 0.02))   # knee cap
-		L.beam(pt, T, knee, hock, 0.07, 0.08, L.rp(Color8(62, 64, 68)))                                                     # shank
-		L.rod(pt, T, knee + Vector3(-0.08, 0, 0.02), hock + Vector3(-0.03, 0, 0.06), 0.018, L.rp(STEEL), 3)  # tendon rod
-		L.beam(pt, T, hock, toe, 0.08, 0.035, L.rp(BL))                                                     # sprung blade foot
-		L.bx(pt, T, toe.x - 0.04, toe.x + 0.1, toe.y - 0.05, toe.y + 0.05, 0.0, 0.05, L.rp(DARK))            # toe pad
-	L.bx(pt, T, -0.08, 0.04, -0.3, -0.24, 0.62, 0.86, L.rp(DARK))                                           # holster
-	L.bx(pt, T, -0.11, 0.12, -0.19, 0.19, 0.94, 1.1, L.rp(UN))                                              # pelvis
-	L.bx(pt, T, -0.13, 0.14, -0.21, 0.21, 1.04, 1.1, L.rp(KH))                                              # belt
-	for q: float in [-0.14, 0.0, 0.14]:
-		L.bx(pt, T, 0.12, 0.19, q - 0.05, q + 0.05, 0.98, 1.1, L.rp(KH))                                    # belt pouches
+		var hip := Vector3(0.0, s * 0.17, 1.14)
+		var knee := Vector3(0.12 + s * 0.1, s * 0.23, 0.66)
+		var ank := Vector3(-0.06 + s * 0.14, s * 0.28, 0.2)
+		L.cylr(pt, T, hip.x, hip.z, hip.y - 0.08, hip.y + 0.08, 0.1, L.rp(G0), 8)                          # hip drive
+		L.beam(pt, T, hip, knee, 0.13, 0.15, L.rp(UN))                                                      # thigh frame
+		L.beam(pt, T, hip + Vector3(0.07, s * 0.02, -0.04), knee + Vector3(0.07, s * 0.01, 0.1), 0.13, 0.06, L.rp(G1))   # thigh front slab
+		L.beam(pt, T, hip + Vector3(0.0, s * 0.09, -0.06), knee + Vector3(0.0, s * 0.08, 0.12), 0.04, 0.12, L.rp(G2))    # thigh side slab
+		L.cylr(pt, T, knee.x, knee.z, knee.y - 0.09, knee.y + 0.09, 0.085, L.rp(G0), 8)                    # knee drive
+		M.dpx(pt, T, Vector3(knee.x, knee.y + s * 0.095, knee.z), OR, Vector3(0, s, 0))
+		L.bx(pt, T, knee.x + 0.05, knee.x + 0.13, knee.y - 0.08, knee.y + 0.08, knee.z - 0.1, knee.z + 0.08, L.rp(G1), Vector3(0.03, 0.01, 0.03))   # knee cap
+		L.beam(pt, T, knee, ank, 0.09, 0.11, L.rp(UN))                                                      # shin frame
+		L.beam(pt, T, knee + Vector3(0.08, 0, -0.1), ank + Vector3(0.09, 0, 0.08), 0.14, 0.06, L.rp(G1))    # shin plate
+		M.dline(pt, T, knee + Vector3(0.115, 0, -0.2), ank + Vector3(0.125, 0, 0.14), OR, Vector3(1, 0, 0))  # light strip
+		L.rod(pt, T, knee + Vector3(-0.09, 0, -0.02), ank + Vector3(-0.08, 0, 0.06), 0.022, L.rp(G0), 4)   # calf ram
+		L.cylr(pt, T, ank.x, ank.z, ank.y - 0.08, ank.y + 0.08, 0.07, L.rp(G0), 8)                         # ankle drive
+		L.bx(pt, T, ank.x - 0.05, ank.x + 0.12, ank.y - 0.09, ank.y + 0.09, 0.06, 0.16, L.rp(G1), Vector3(0.02, 0.01, 0.02))   # foot block
+		for q: float in [-0.055, 0.055]:
+			L.beam(pt, T, Vector3(ank.x + 0.1, ank.y + q, 0.1), Vector3(ank.x + 0.3, ank.y + q * 1.5, 0.035), 0.075, 0.07, L.rp(G2))   # toe
+			L.bx(pt, T, ank.x + 0.27, ank.x + 0.34, ank.y + q * 1.5 - 0.04, ank.y + q * 1.5 + 0.04, 0.0, 0.05, L.rp(UN))               # claw tip
+		L.beam(pt, T, Vector3(ank.x - 0.04, ank.y, 0.1), Vector3(ank.x - 0.17, ank.y, 0.03), 0.07, 0.06, L.rp(G0))                       # heel spur
+	L.bx(pt, T, -0.1, 0.1, -0.13, 0.13, 1.06, 1.22, L.rp(UN))                                              # pelvis
+	L.bx(pt, T, 0.08, 0.14, -0.07, 0.07, 1.0, 1.2, L.rp(G1), Vector3(0.02, 0.01, 0.03))                     # groin plate
+	for q: float in [0.0, 0.14]:
+		L.bx(pt, T, -0.08 + q, 0.03 + q, 0.27, 0.33, 0.9, 1.06, L.rp(UN))                                   # hip pouches
+	L.bx(pt, T, -0.06, 0.06, 0.34, 0.39, 0.7, 0.9, L.rp(UN))                                               # tool case
+	M.dline(pt, T, Vector3(0.0, -0.1, 1.06), Vector3(0.04, -0.2, 0.9), OR)                                 # cable
 	var up := M.part(S, 2)
-	L.bx(up, T, -0.1, 0.11, -0.16, 0.16, 1.1, 1.26, L.rp(UN))                                               # waist
-	L.bx(up, T, -0.13, 0.16, -0.22, 0.22, 1.24, 1.62, L.rp(AR), Vector3(0.03, 0.03, 0.03))                   # chest plate
-	L.bx(up, T, 0.16, 0.2, -0.17, 0.17, 1.28, 1.44, L.rp(KH))                                               # rig
-	for q: float in [-0.11, 0.0, 0.11]:
-		L.bx(up, T, 0.2, 0.25, q - 0.045, q + 0.045, 1.28, 1.42, L.rp(Color8(126, 110, 80)))                # magazine pouches
-	M.dline(up, T, Vector3(0.165, -0.14, 1.52), Vector3(0.165, 0.14, 1.52), WHITE, Vector3(1, 0, 0))
-	L.bx(up, T, -0.22, -0.13, -0.14, 0.14, 1.3, 1.62, L.rp(Color8(70, 74, 76)), Vector3(0.02, 0.02, 0.02))   # slim power and radio pack
-	L.rod(up, T, Vector3(-0.2, 0.1, 1.62), Vector3(-0.28, 0.1, 2.2), 0.01, L.rp(STEEL), 3)
+	L.cylz(up, T, 0.0, 0.0, 1.2, 1.36, 0.11, L.rp(UN), 8)                                                   # waist drives
+	M.dline(up, T, Vector3(0.11, -0.06, 1.26), Vector3(0.11, 0.06, 1.26), OR, Vector3(1, 0, 0))
+	L.bx(up, T, -0.14, 0.15, -0.22, 0.22, 1.34, 1.74, L.rp(G0), Vector3(0.03, 0.03, 0.04))                   # chest block
+	L.bx(up, T, 0.13, 0.2, -0.18, 0.18, 1.42, 1.72, L.rp(G1), Vector3(0.02, 0.03, 0.03))                      # chest plate
+	for k in 3:
+		M.dline(up, T, Vector3(0.205, 0.04, 1.6 - k * 0.05), Vector3(0.205, 0.16, 1.6 - k * 0.05), OR, Vector3(1, 0, 0))   # lit vent
+	for k in 4:
+		M.dline(up, T, Vector3(0.205, -0.16, 1.66 - k * 0.05), Vector3(0.205, -0.05, 1.66 - k * 0.05), UN, Vector3(1, 0, 0))   # mesh grille
+	L.bx(up, T, -0.22, -0.13, -0.15, 0.15, 1.4, 1.72, L.rp(G0), Vector3(0.02, 0.02, 0.03))                   # power pack
+	L.rod(up, T, Vector3(-0.18, 0.12, 1.72), Vector3(-0.2, 0.12, 2.32), 0.014, L.rp(UN), 3)                 # aerial
+	L.bx(up, T, -0.07, 0.09, -0.1, 0.1, 1.74, 1.8, L.rp(G1))                                               # collar
 	for s: float in [-1.0, 1.0]:
-		M.prism(up, T, [Vector3(-0.12, s * 0.2, 1.66), Vector3(0.14, s * 0.2, 1.66), Vector3(0.12, s * 0.4, 1.54), Vector3(-0.1, s * 0.4, 1.54)], Vector3(0, 0, -0.05),
-			L.rp(Color8(70, 74, 76)))                                                                     # shoulder plate
-	# rifle in the shoulder: butt in the right shoulder pocket, right hand on the grip with the elbow down,
-	# left hand out under the hand guard, head down on the sight
-	L.beam(up, T, Vector3(0.0, -0.3, 1.54), Vector3(0.14, -0.36, 1.3), 0.09, 0.1, L.rp(UN))
-	L.beam(up, T, Vector3(0.14, -0.36, 1.3), Vector3(0.36, -0.22, 1.44), 0.08, 0.09, L.rp(UN))
-	L.beam(up, T, Vector3(0.0, 0.3, 1.54), Vector3(0.3, 0.24, 1.32), 0.09, 0.1, L.rp(UN))
-	L.beam(up, T, Vector3(0.3, 0.24, 1.32), Vector3(0.7, -0.12, 1.46), 0.08, 0.09, L.rp(UN))
-	L.bx(up, T, 0.34, 0.5, 0.06, 0.16, 1.34, 1.42, L.rp(AR))
+		L.cylr(up, T, 0.0, 1.66, s * 0.22, s * 0.34, 0.09, L.rp(UN), 8)                                     # shoulder drive
+		M.prism(up, T, [Vector3(-0.11, s * 0.26, 1.8), Vector3(0.11, s * 0.26, 1.8), Vector3(0.13, s * 0.46, 1.74),
+			Vector3(-0.13, s * 0.46, 1.74)], Vector3(0, 0, -0.05), L.rp(G1))    # shoulder guard, top slab
+		L.bx(up, T, -0.12, 0.12, s * 0.45 - 0.03, s * 0.45 + 0.03, 1.5, 1.74, L.rp(G2), Vector3(0.03, 0.0, 0.04))   # shoulder guard, side slab
+		M.dpoly(up, T, [Vector3(-0.04, s * 0.485, 1.56), Vector3(0.04, s * 0.485, 1.56), Vector3(0.04, s * 0.485, 1.64), Vector3(-0.04, s * 0.485, 1.64)], OR, Vector3(0, s, 0))   # lit panel
+	# arms: far hand on the grip, near hand under the hand guard
+	var ga := Vector3(0.04, -0.24, 1.44)
+	var gb := Vector3(1.22, 0.14, 1.2)
+	var gd := gb - ga
+	for e: Array in [[Vector3(0.0, -0.33, 1.62), Vector3(0.06, -0.4, 1.32), ga + gd * 0.3 + Vector3(0, -0.02, -0.08)],
+			[Vector3(0.0, 0.33, 1.62), Vector3(0.26, 0.4, 1.34), ga + gd * 0.66 + Vector3(0, 0.02, -0.07)]]:
+		var sh: Vector3 = e[0]
+		var el: Vector3 = e[1]
+		var hn: Vector3 = e[2]
+		L.beam(up, T, sh, el, 0.1, 0.11, L.rp(UN))                                                          # upper arm
+		L.cylr(up, T, el.x, el.z, el.y - 0.065, el.y + 0.065, 0.07, L.rp(G0), 8)                           # elbow drive
+		M.dpx(up, T, Vector3(el.x, el.y + signf(el.y) * 0.07, el.z), OR, Vector3(0, signf(el.y), 0))
+		L.beam(up, T, el, hn, 0.11, 0.12, L.rp(G1))                                                         # forearm
+		L.bx(up, T, hn.x - 0.05, hn.x + 0.05, hn.y - 0.05, hn.y + 0.05, hn.z - 0.05, hn.z + 0.05, L.rp(UN))  # hand
 	var gun := M.part(S, 3)
-	L.bx(gun, T, 0.2, 0.66, -0.22, -0.14, 1.46, 1.6, L.rp(Color8(56, 58, 58)))
-	L.bx(gun, T, 0.66, 0.9, -0.21, -0.15, 1.49, 1.58, L.rp(KH))                                             # hand guard
-	L.cylf(gun, T, 0.9, 1.22, 0.022, 1.54, L.rp(DARK), 5, {}, -1.0, -0.18)
-	L.bx(gun, T, -0.02, 0.2, -0.21, -0.15, 1.46, 1.6, L.rp(KH))                                             # stock in the shoulder
-	L.bx(gun, T, 0.42, 0.52, -0.21, -0.15, 1.28, 1.46, L.rp(DARK))                                          # magazine
-	L.bx(gun, T, 0.3, 0.5, -0.2, -0.16, 1.6, 1.68, L.rp(DARK))                                              # optic
-	M.dpx(gun, T, Vector3(0.51, -0.18, 1.64), LENS, Vector3(1, 0, 0))
+	var gz := Vector3(0, 0, 1)
+	L.beam(gun, T, ga, ga + gd * 0.2, 0.06, 0.13, L.rp(G2))                                                 # stock
+	L.beam(gun, T, ga + gd * 0.2, ga + gd * 0.56, 0.075, 0.15, L.rp(G1))                                    # receiver
+	L.beam(gun, T, ga + gd * 0.56, ga + gd * 0.86, 0.065, 0.11, L.rp(G2))                                   # hand guard
+	for k in 6:
+		M.dpx(gun, T, ga + gd * (0.58 + k * 0.05) + gz * 0.06, UN)                                         # rail teeth
+	L.rod(gun, T, ga + gd * 0.86, ga + gd * 0.97, 0.022, L.rp(UN), 5)                                      # barrel
+	L.beam(gun, T, ga + gd * 0.96, ga + gd * 1.03, 0.06, 0.06, L.rp(G0))                                    # muzzle brake
+	L.beam(gun, T, ga + gd * 0.44 - gz * 0.06, ga + gd * 0.47 - gz * 0.3, 0.055, 0.1, L.rp(G1))             # magazine
+	M.dline(gun, T, ga + gd * 0.455 - gz * 0.26 + Vector3(0, 0.03, 0), ga + gd * 0.485 - gz * 0.26 + Vector3(0, 0.03, 0), OR)
+	L.beam(gun, T, ga + gd * 0.3 + gz * 0.11, ga + gd * 0.5 + gz * 0.11, 0.06, 0.07, L.rp(UN))              # optic
+	M.dpx(gun, T, ga + gd * 0.51 + gz * 0.11, EYE, Vector3(1, 0, 0))
 	var hd := M.part(S, 4)
-	var Th := M.sub(T, Vector3(0.05, -0.05, -0.02))
-	L.cylz(hd, Th, 0.0, 0.0, 1.62, 1.7, 0.07, L.rp(UN), 6)                                                   # neck
-	L.cylz(hd, Th, 0.01, 0.0, 1.68, 1.84, 0.125, L.rp(AR), 10)                                               # helmet
-	L.cylz(hd, Th, 0.01, 0.0, 1.84, 1.93, 0.125, L.rp(AL), 10, {}, 0.07)
-	for k in 5:
-		var a := -0.9 + k * 0.45
-		M.dpoly(hd, Th, [Vector3(0.01 + cos(a - 0.23) * 0.128, sin(a - 0.23) * 0.128, 1.74), Vector3(0.01 + cos(a + 0.23) * 0.128, sin(a + 0.23) * 0.128, 1.74),
-			Vector3(0.01 + cos(a + 0.23) * 0.128, sin(a + 0.23) * 0.128, 1.82), Vector3(0.01 + cos(a - 0.23) * 0.128, sin(a - 0.23) * 0.128, 1.82)], LENS, Vector3(cos(a), sin(a), 0))   # visor
-	L.bx(hd, Th, -0.06, 0.04, 0.12, 0.16, 1.72, 1.86, L.rp(DARK))                                            # comms module
-	L.rod(hd, Th, Vector3(-0.03, 0.14, 1.86), Vector3(-0.06, 0.14, 2.08), 0.008, L.rp(STEEL), 3)
-	L.bx(hd, Th, 0.02, 0.1, -0.03, 0.03, 1.93, 1.97, L.rp(DARK))                                             # helmet lamp
-	M.dpx(hd, Th, Vector3(0.11, 0.0, 1.95), HOT, Vector3(1, 0, 0))
+	L.cylz(hd, T, 0.02, 0.0, 1.78, 1.94, 0.045, L.rp(UN), 6)                                                  # neck
+	L.bx(hd, T, -0.11, 0.14, -0.15, 0.15, 1.93, 2.07, L.rp(G0), Vector3(0.03, 0.02, 0.02))                    # head block
+	L.bx(hd, T, -0.12, 0.18, -0.16, 0.16, 2.07, 2.11, L.rp(G1), Vector3(0.05, 0.03, 0.02))                  # brow slab
+	L.bx(hd, T, 0.12, 0.21, 0.03, 0.15, 1.95, 2.05, L.rp(UN))                                               # camera block
+	M.dpx(hd, T, Vector3(0.215, 0.09, 2.0), Color8(150, 156, 160), Vector3(1, 0, 0))
+	L.cylf(hd, T, 0.12, 0.2, 0.05, 1.995, L.rp(UN), 6, {}, -1.0, -0.08)                                    # eye barrel
+	M.dpx(hd, T, Vector3(0.205, -0.08, 1.985), OR, Vector3(1, 0, 0))
+	M.dpx(hd, T, Vector3(0.205, -0.08, 2.005), HOT, Vector3(1, 0, 0))
 
 
 ## AH-08 Mule: squad cargo robot after the Army's S-MET (an eight-wheel robot that follows a rifle squad carrying
