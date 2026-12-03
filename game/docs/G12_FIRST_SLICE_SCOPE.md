@@ -1,6 +1,6 @@
 # G12 first slice — "Tunnel Fleet": own art for the borrowed 55, and twelve real borers
 
-**Status:** PROPOSED 2026-12-02, awaiting owner review. Nothing is built. This document and its two audits are the only changes on `g12-scope`, which was cut from `origin/g11.1-understrike-fullscreen` at `6389ead2` because `origin/g11` is still at `b47851e1` and does not contain the G11.1 close-out. No game code, content or art was touched.
+**Status:** PROPOSED 2026-12-02. The owner answered the five open questions the same day (see "Owner decisions" below); approval of the scope as a whole is still pending. Nothing is built. This document and its two audits are the only changes on `g12-scope`, which was cut from `origin/g11.1-understrike-fullscreen` at `6389ead2` because `origin/g11` is still at `b47851e1` and does not contain the G11.1 close-out. No game code, content or art was touched.
 
 **Audits behind this scope:** [shared art](g12/G12_ART_SHARING_AUDIT.md) (with [the full roster](g12/g12_art_roster.csv)) and [MB borers](g12/G12_MB_BORER_AUDIT.md).
 
@@ -32,11 +32,11 @@ Work runs in this order. ART comes before BOR only where they compete for the sa
 
 | ID | Build item |
 |---|---|
-| ART-01 | **Uniqueness check.** A test that resolves every definition to its picture the way the game does and fails when two vehicles or buildings draw the same picture or the same outline, when two infantry draw the same picture, or when anything falls back to the placeholder silhouette. It starts with a list of today's known offenders taken from the audit; entries can only be removed. |
-| ART-02 | **Designs for the 52 non-borer borrowed entries**, as pixel contact sheets for owner review before full sheets are drawn: 21 buildings (including the UNDERSTRIKE entrance and the Bulwark APC shed), 14 infantry, 10 vehicles, 7 aircraft. Each vehicle and building gets its own outline; infantry may keep Human A body proportions but differ by gear, weapon and pose. Real engineering mixed with plausible near-future hardware, in Human A's existing style. |
+| ART-01 | **Uniqueness check.** A test that resolves every definition to its picture the way the game does and fails when any two definitions, infantry included, draw the same picture or the same outline, or when anything falls back to the placeholder silhouette. It starts with a list of today's known offenders taken from the audit; entries can only be removed. |
+| ART-02 | **Designs for the 52 non-borer borrowed entries**, as pixel contact sheets for owner review before full sheets are drawn: 21 buildings (including the UNDERSTRIKE entrance and the Bulwark APC shed), 14 infantry, 10 vehicles, 7 aircraft. Every one gets its own outline. Infantry may keep Human A body proportions, but each needs its own outline and must also differ in at least two of gear, weapon and pose (owner decision 4). Real engineering mixed with plausible near-future hardware, in Human A's existing style. |
 | ART-03 | **Draw the 52** through pixel-art kit scripts (`tools/art/g12_roster_*.gd`, a new `g12_roster` art group), each to the same standard as the sprite it replaces: facings, animation frames, team-colour mask, wreck, command icon, and for buildings the construction, damage and rotation states. |
 | ART-04 | **Retire the borrowing.** Remove each `shared_roster.json` entry as its art lands, until the file is empty. Remove the hard-coded "entrance uses the ATGM bunker icon" line in `art_catalog.gd`. |
-| ART-05 | **Wider art audit.** Contact sheets of all 543 definitions by faction and class, an automated near-duplicate pass, and a look at wrecks, icons and turret overlays, which the first audit did not compare. Output: a ranked redraw backlog (`docs/g12/G12_ART_BACKLOG.md`), starting from the 44 and 43 already found. This slice delivers the backlog, not the redraws. |
+| ART-05 | **Wider art audit.** Contact sheets of all 543 definitions by faction and class, an automated near-duplicate pass, and a look at wrecks, icons and turret overlays, which the first audit did not compare. Output: a ranked redraw backlog (`docs/g12/G12_ART_BACKLOG.md`), starting from the 44 and 43 already found, plus the disguise and loadout states that owner decision 3 brings in. This slice delivers the backlog, not the redraws. |
 
 ### Part B — the twelve borers
 
@@ -50,7 +50,7 @@ Work runs in this order. ART comes before BOR only where they compete for the sa
 | BOR-06 | **Borers visibly bore.** A borer that is digging drives to the rock face on the floor map and cuts tile by tile; a bore to the surface shows the machine breaking through. |
 | BOR-07 | **Saves.** A G11.1 save with the old three borers loads and plays on. A save taken mid-bore resumes with an identical state hash. |
 | PLAY-01 | **Practice match** (`PLAY_G12_1.bat`): the G11.1 three-floor practice bunker with a workshop, all twelve borers unlocked and resources to build them, and a surface base that shows the redrawn Counter-Ghost units and buildings. |
-| DOC-01 | **Roadmap.** Mark this slice in `ROADMAP.md`; change the G13 line "the remaining borer classes" (custom vehicle design stays in G13); fix "MOLE-X" in the UNDERSTRIKE spec table. |
+| DOC-01 | **Roadmap.** Mark this slice in `ROADMAP.md`; change the G13 line "the remaining borer classes" (custom vehicle design stays in G13); in the UNDERSTRIKE spec table fix "MOLE-X" to Delver and rename MB-07 Sentinel to Watchdog. |
 
 ### Proposed borer designs (for review under BOR-01)
 
@@ -64,7 +64,7 @@ Each borer has one job that no other has. "Uses" names the existing system it pl
 | MB-04 Delver | Roadheader: boom-mounted cutting head, loading apron, conveyor | **Dig-plan workhorse.** Corridors, wings and stairways on its floor are dug faster. Keeps today's hard-rock bonus. | Moderate speed, unarmed | Dig plans |
 | MB-05 Badger | Single-shield tunnel boring machine scaled to an APC, rear ramp | **Armoured carrier.** Takes eight infantry out through a vehicle exit under armour and holds the exit mouth with a machine gun. The first armed borer. | Wide and loud; needs a vehicle-width exit | Transport, vehicle exits |
 | MB-06 Striker | Hard-rock cutterhead with a thermal spallation torch ring | **Fastest breakthrough.** The shortest vehicle-width bore to the surface. | Must cool down before boring again | Bore to surface |
-| MB-07 Sentinel (rename proposed) | Seismic listening array and small drill on a tracked carrier, remote weapon station | **Counter-tunnelling.** Parked on a floor, it weakens raids there and fights them. | Cannot bore an exit; poor on the move | Raids, floor defence |
+| MB-07 Watchdog (was Sentinel) | Seismic listening array and small drill on a tracked carrier, remote weapon station | **Counter-tunnelling.** Parked on a floor, it weakens raids there and fights them. | Cannot bore an exit; poor on the move | Raids, floor defence |
 | MB-08 Ironclad | Double-shield tunnel boring machine, two-section body with a cargo deck | **Heavy lift without the lift.** Carries one vehicle and eight infantry to the surface through a wide exit in one trip, even when the lift is out. | Expensive; needs an Atlas-width exit | Wide exits, transport |
 | MB-09 Titan | Main-beam gripper machine with a large disc cutterhead and rock-bolting rigs | **Deepening.** New floors are excavated faster in any rock, with the largest bonus in hard rock and faults; shoring a fault on its floor costs less. | Slow, heavy, costly | New-floor excavation, faults |
 | MB-10 Leviathan | Large-diameter slurry shield with trailing gantry cars | **Vehicle galleries.** The only borer that digs vehicle-width corridors in the dig zones (corridors are infantry-only today). | Too big for the lift: assembled on its floor and takes both vehicle spaces | Dig plans (one new plan type) |
@@ -78,7 +78,7 @@ Stage bands, costs, hit points and speeds are set on the design sheets. The star
 | Check | Required evidence |
 |---|---|
 | S1-01 Borrowed sprites gone | `shared_roster.json` is empty. All 55 former entries draw art made for them. Before-and-after contact sheets are in `docs/g12/`. |
-| S1-02 Outline rule holds for new art | The ART-01 test passes with all 55 removed from its known-offender list: no new vehicle or building shares a picture or outline with any definition. The owner has looked at the infantry sheet and agrees the 14 differ clearly by gear, weapon and pose. |
+| S1-02 Outline rule holds for new art | The ART-01 test passes with all 55 removed from its known-offender list: none of the new sprites, infantry included, shares a picture or outline with any definition. The owner has looked at the infantry sheet and agrees the 14 also differ in at least two of gear, weapon and pose. |
 | S1-03 Wider audit delivered | `G12_ART_BACKLOG.md` lists every remaining offender with counts by faction and class, ranked, and the owner has reviewed it. |
 | S1-04 Twelve borers exist | Twelve definitions, twelve approved design sheets, twelve sprite sets. Each can be built in the practice match from the Borers menu. |
 | S1-05 Each borer has its own job | One sim test per borer shows its function changing an outcome (for example: the same plan through a fault stops without an Atlas and completes with one), and a test shows no two borers grant the same benefit. No borer is recognised by its name in code. |
@@ -92,7 +92,7 @@ Stage bands, costs, hit points and speeds are set on the design sheets. The star
 
 ## Left for later G12 slices
 
-- **Art backlog redraws** from ART-05: the 44 remaining shared pictures (22 Machine, 19 Human B, 3 others), the roughly 43 same-outline cases, and whatever the contact-sheet review adds.
+- **Art backlog redraws** from ART-05, all required by the owner's decisions: the 44 remaining shared pictures (22 Machine, 19 Human B including the 17 mirrored Counter-Nanite definitions, 3 others), the roughly 43 same-outline cases including all 18 infantry, own art for the disguise and loadout states (Machine mimic, exo armour, the enlarged dropship), and whatever the contact-sheet review adds.
 - **Human depth:** training facilities and courses, readiness, bunk rotation, base security, combined arms and CQB, recon and sniper teams, upgrades, named soldiers and careers, specialists, veterancy.
 - **Maps and modes:** new biomes, urban depth, procedural map generator, special operations missions, weather and day/night for every mode, after-action reports.
 - **No pop-cap skirmish.**
@@ -101,12 +101,18 @@ Stage bands, costs, hit points and speeds are set on the design sheets. The star
 
 Left for G13 or later, not G12: borers tunnelling between bunkers and logistics corridors, custom vehicle design, per-component borer damage, signature and stealth simulation, Atlas route blueprints (G16).
 
-## Open questions for the owner
+## Owner decisions (2026-12-02)
 
-1. **Are all twelve borers playable in this slice, or only designed and drawn?** Recommendation: all twelve playable, each with the single function in the table. Each function sits on a system that already exists, so the cost is small, and twelve machines that look different but do nothing would not meet "its own distinct function".
-2. **MB-07 "Sentinel" is already the name of a Human A infantry line and building. Rename it?** Recommendation: yes, to **MB-07 Listener**, following the earlier Mole-X to Delver rename. The other eight working names (Needle, Viper, Badger, Striker, Ironclad, Titan, Leviathan, Phantom) clash with nothing and can stay.
-3. **Do deliberate look-alikes count as reused sprites?** Human B's Counter-Nanite teams are drawn with Human A's sheets (17 definitions); a Machine mimic draws as the unit it copies; marines in exo armour draw as the exo trooper. Recommendation: disguises and loadout swaps are exempt because looking alike is their purpose; the Human B teams get their own designs in the next art batch.
-4. **How different must two infantry types be?** The rule lets infantry share body proportions. Recommendation: they must differ in at least two of gear, weapon and pose at normal game zoom; the automated check flags identical infantry outlines for the owner to look at instead of failing them. This decides whether the 18 same-outline infantry found in the audit need redrawing.
-5. **What follows this slice?** Recommendation: slice 2 starts human depth with training facilities and readiness, and the art backlog continues beside it in batches by faction (Machine first, then Human B), so that neither waits for the other.
+The five open questions were put to the owner on 2026-12-02. Answers:
+
+| # | Question | Decision | Effect on this scope |
+|---|---|---|---|
+| 1 | All twelve borers playable in this slice, or only designed and drawn? | **All twelve playable**, each with its one function. | As proposed (BOR-04, BOR-05). |
+| 2 | Rename MB-07 "Sentinel", which clashes with the Human A Sentinel infantry line and building? | **Rename to MB-07 Watchdog.** No existing definition uses that name. | Table above and DOC-01 updated. The other eight working names stay. |
+| 3 | Do deliberate look-alikes (Machine mimic disguise, exo-armour loadout swap, Human B Counter-Nanite teams on Human A's sheets) count as reused sprites? | **Redraw everything. No exemptions.** | The 17 Human B definitions and the disguise and loadout states join the redraw backlog (ART-05). See the note below. |
+| 4 | How different must two infantry types be? | **Both tests:** each infantry type has its own outline, and also differs in at least two of gear, weapon and pose at game zoom. | ART-01 fails on shared infantry outlines; the 14 roster infantry are designed to this bar; all 18 same-outline infantry in the audit need redrawing. |
+| 5 | What follows this slice? | **Human depth, with the art backlog beside it.** Slice 2 starts training facilities and readiness; redraws continue in batches by faction, Machine first, then Human B. | Recorded for slice 2 scoping. |
+
+Note on decision 3, to settle at the design review: a mimic exists to be mistaken for the unit it copies. "Its own art" is read here as the disguised mimic getting its own sprite that resembles the target without reusing the target's sheet, and marines in exo armour getting an exo sprite of their own instead of the exo trooper's. If the disguise sprite is visibly different to the enemy player, the mimic's deception gets weaker, so how close the copy may look is a gameplay choice as well as an art one.
 
 [Development roadmap](ROADMAP.md) · [Shared art audit](g12/G12_ART_SHARING_AUDIT.md) · [MB borer audit](g12/G12_MB_BORER_AUDIT.md) · [G11.1 slice, the model for this one](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md)

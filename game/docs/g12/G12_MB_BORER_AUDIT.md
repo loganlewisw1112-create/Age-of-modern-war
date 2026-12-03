@@ -69,4 +69,4 @@ Other mentions:
 - `docs/understrike/Specs/08_PHASES_TESTS_AND_DEFINITION_OF_DONE.md`: test MIL-01, "Borer geometry and route: cannot pass through undersized tunnel or invalid geology".
 - `docs/understrike/Specs/09_DECISIONS_01_TO_32.md` line 44: the MB names are working designations; distinct classes and Human A exclusivity are binding.
 
-One name clash: "Sentinel" (MB-07) is already a line of Human A infantry and a building (`g7_sent_*`, "Sentinel Barracks"). None of the other eight working names is used by any definition.
+One name clash: "Sentinel" (MB-07) is already a line of Human A infantry and a building (`g7_sent_*`, "Sentinel Barracks"). None of the other eight working names is used by any definition. The owner renamed MB-07 to **Watchdog** on 2026-12-02.
