@@ -37,7 +37,6 @@
         "m_hover_tank": 45.0,
         "b_landship": 25.0,
         "m_tracked": 50.0,
-        "m_siege_crawler": 25.0,
         "a_recon_car": 70.0,
         "b_armored_car": 80.0,
         "a_spaag": 90.0,

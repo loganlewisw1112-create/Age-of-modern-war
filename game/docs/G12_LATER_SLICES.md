@@ -64,12 +64,15 @@ Reading: the average stays well inside the budget up to 1500 units. Single ticks
 (a short hitch when a very large group is given one order). Drawing cost was not measured; that needs a windowed
 run on the owner's machine. Not done: level-of-detail changes for very large armies.
 
-## Slice 5: art backlog redraws (5a second-pass designs drawn, awaiting owner approval)
+## Slice 5: art backlog redraws (5a: 11 designs approved, 6 third-pass designs awaiting owner approval)
 
-5a status, 2026-12-03: first sheets reviewed by the owner. Brute kept (more detail added), Ember Hound and Reef
-Lurker struck from the roster, the other 19 redesigned after reference research. See
-`g12/MACHINE_REDRAW_DESIGNS.md`. Striking the two units makes `test_hive9::test_catalog_ge_60` fail (needs 60
-Machine units); owner to decide.
+5a status, 2026-12-03, after two owner reviews. Approved: Forge Node, Gravity Mortar, Reclaimer, Artillery Node,
+EW Node, Cargo Hauler, Vault Spider, Mega Siege Walker, Repair Bot, Arc Skimmer, Interceptor Swarm. Changed and
+awaiting review (sheet `g12/contact/machine_redraw_3_changed.png`): Gorilla Brute (guns removed), Nanite Ram (new
+ripper boom), Maintenance Swarm, Munitions Drone, Breacher Crawler, Captain Node (all four redesigned). Struck
+from the roster: Ember Hound, Reef Lurker, Signal Wasp, Siege Crawler (deleted) and Mimic Drone (unbuildable,
+definition kept for the disguise rule). See `g12/MACHINE_REDRAW_DESIGNS.md` for what each removal changed.
+`test_hive9::test_catalog_ge_60` fails (needs 60 Machine units); owner to decide. No sprite sets built yet.
 
 From `g12/G12_ART_BACKLOG.md`. Machine first, then Human B, then the rest.
 

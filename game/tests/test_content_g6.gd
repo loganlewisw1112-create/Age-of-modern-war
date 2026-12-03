@@ -29,6 +29,8 @@ const IDS := [
 	"m_repair_swarm2:9:U m_breacher_crawler:9:U m_charge_tender:8:U m_lance_cruiser:9:U m_commander:8:U ",
 	"m_captain:8:U m_lieutenant:8:U ",
 ]
+## G12 slice 5a (owner 2026-12-03): struck from the roster. The definition stays for the disguise rule; no side builds it.
+const RETIRED := ["m_mimic_drone"]
 const LEADERS := ["a_captain", "a_lieutenant", "b_captain", "b_lieutenant", "m_captain", "m_lieutenant"]
 const COMMANDERS := {"a_commander": "a_company_hq", "b_commander": "b_company_hq", "m_commander": "m_company_hq"}
 ## Squad sizes fixed by the art kit (docs/g6_art_kit/notes/g6_infantry.md, g6_dronebld.md).
@@ -141,6 +143,9 @@ func test_every_id_producible_or_buildable_at_its_stage() -> void:
 					check(PData.unavailable_reason(w, 0, d).contains("Stage %d" % st), "%s not before Stage %d" % [id, st])
 				continue
 			if LEADERS.has(id):
+				continue
+			if RETIRED.has(id):
+				check(_items_spawning(id).is_empty(), "%s is retired: nothing produces it" % id)
 				continue
 			var items := _items_spawning(id)
 			if not check(items.size() == 1, "%s has exactly one production item (%s)" % [id, str(items)]):

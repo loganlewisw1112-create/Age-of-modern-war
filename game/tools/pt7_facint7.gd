@@ -54,7 +54,7 @@ const SENT := ["g7_sent_warden", "g7_sent_marksman", "g7_sent_gunner", "g7_sent_
 const SUITS := ["g7_cns_bastion", "g7_cns_breaker", "g7_cns_aegis", "g7_cns_purifier"]
 const PKGS := ["purge", "seed_hunter", "barrier", "core_breaker"]
 const WAVE1 := [["m_scout_crawler", 14], ["m_swarm", 6], ["g7_m_packhunter", 4], ["m_walker", 2], ["m_tracked", 2],
-	["m_lancer", 2], ["g7_m_spitter", 2], ["m_siege_crawler", 1], ["m_drone", 6]]
+	["m_lancer", 2], ["g7_m_spitter", 2], ["m_artillery_node", 1], ["m_drone", 6]]
 const WAVE2 := [["m_scout_crawler", 8], ["m_walker", 1], ["m_tracked", 1], ["m_drone", 4]]
 
 var pt

@@ -14,7 +14,7 @@ const PData = preload("res://sim/systems/progression_data.gd")
 ## G7 (ORCH ruling, REGRESS7-4): the three Human A G7 turrets a_t7_emp, a_t7_microwave, a_t7_railgun are ordinary
 ## Stage 10 buildables (factions.json stage_unlocks["10"]).
 const UNLOCKS := {"human_a": ["a_laser_tank", "a_exo_trooper", "a_exo_aa", "a_t7_emp", "a_t7_microwave", "a_t7_railgun"], "human_b": [],
-	"machine": ["m_mass_driver", "m_colossus", "m_hover_tank", "m_assimilator", "m_swarm_queen", "m_mimic_drone",
+	"machine": ["m_mass_driver", "m_colossus", "m_hover_tank", "m_assimilator", "m_swarm_queen",
 		"m_stalker_synth", "m_stealth_drone", "m_overmind"]}
 const GATE_RESEARCH := {"human_a": "g6_automation_doctrine", "human_b": "g6_automation_doctrine", "machine": "g6_overmind_protocols"}
 

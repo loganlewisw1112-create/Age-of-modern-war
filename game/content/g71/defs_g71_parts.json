@@ -149,7 +149,6 @@
         "m_walker": {"tpl": "walker4"},
         "m_lancer": {"tpl": "walker4"},
         "m_tracked": {"tpl": "tracked"},
-        "m_siege_crawler": {"tpl": "tracked"},
         "g71_m_brute": {"tpl": "walker4", "heavy": true, "topple": 1.4},
         "g71_m_brute_alpha": {"tpl": "walker4", "heavy": true, "topple": 1.6},
         "g71_m_siege_walker": {"tpl": "walker4", "heavy": true, "topple": 1.8},

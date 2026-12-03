@@ -1,12 +1,17 @@
 extends SceneTree
-## G12 slice 5a: design contact sheets for the 22 Machine redraws (tools/art/g12_machine_models.gd). Design
+## G12 slice 5a: design contact sheets for the Machine redraws (tools/art/g12_machine_models.gd). Design
 ## proposals for the owner's review only: nothing is written under assets/ and no art group changes.
 ##   godot --headless --path . -s tools/art/g12_machine_designs.gd [-- --out=<dir>]
 ## Second pass (2026-12-03): 20 designs after the owner's review of the first sheets.
-## Writes machine_redraw_1.png, machine_redraw_2.png and machine_redraw_outlines.png.
+## Third pass (2026-12-03): 17 designs after the second review (three more units struck, six changed).
+## Writes machine_redraw_1.png, machine_redraw_2.png, machine_redraw_3_changed.png (only the six designs changed
+## in the third pass, for review) and machine_redraw_outlines.png.
 ## Prints "G12_MACHINE_DESIGNS n=<n> max_overlap=<pair> <value>". Deterministic.
 const L = preload("res://tools/art/g12_lib.gd")
 const MM = preload("res://tools/art/g12_machine_models.gd")
+
+## Changed in the third pass; they get a sheet of their own.
+const CHANGED := ["brute", "nanite_ram", "maint_swarm", "munitions_drone", "breacher_crawler", "captain"]
 
 var _dir := "res://docs/g12/contact"
 
@@ -25,8 +30,13 @@ func _init() -> void:
 		var s := L.silhouette(r.img)
 		sil.append(s)
 		outl.append({"img": s, "label": String(e[2]).left(22)})
-	L.sheet(cells.slice(0, 10), 4, 3, "G12 MACHINE REDRAWS, SECOND PASS, 1 OF 2 (PROPOSAL)", _dir.path_join("machine_redraw_1.png"), {"grid": true})
-	L.sheet(cells.slice(10), 4, 3, "G12 MACHINE REDRAWS, SECOND PASS, 2 OF 2 (PROPOSAL)", _dir.path_join("machine_redraw_2.png"), {"grid": true})
+	L.sheet(cells.slice(0, 9), 3, 3, "G12 MACHINE REDRAWS, THIRD PASS, 1 OF 2", _dir.path_join("machine_redraw_1.png"), {"grid": true})
+	L.sheet(cells.slice(9), 4, 3, "G12 MACHINE REDRAWS, THIRD PASS, 2 OF 2", _dir.path_join("machine_redraw_2.png"), {"grid": true})
+	var changed: Array = []
+	for i in MM.LIST.size():
+		if String(MM.LIST[i][1]) in CHANGED:
+			changed.append(cells[i])
+	L.sheet(changed, 3, 4, "G12 MACHINE REDRAWS, THIRD PASS: THE SIX CHANGED DESIGNS (FOR REVIEW)", _dir.path_join("machine_redraw_3_changed.png"), {"grid": true})
 	L.sheet(outl, 6, 2, "G12 MACHINE REDRAWS - OUTLINES", _dir.path_join("machine_redraw_outlines.png"))
 	var worst := 0.0
 	var pair := ""

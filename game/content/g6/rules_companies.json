@@ -79,7 +79,7 @@
           {"def": "m_walker", "count": 5, "alt": "m_tracked"}, {"def": "m_lancer", "count": 2, "alt": "m_walker"}, {"def": "m_tracked", "count": 4},
           {"def": "m_shield_drone", "count": 2, "alt": "m_maint_swarm"}, {"def": "m_maint_swarm", "count": 2}]},
         "m_siege_array": {"faction": "machine", "name": "Siege Array", "slots": [
-          {"def": "m_siege_crawler", "count": 4}, {"def": "m_artillery_node", "count": 4, "alt": "m_siege_crawler"}, {"def": "m_tracked", "count": 3},
+          {"def": "m_artillery_node", "count": 6, "alt": "m_tracked"}, {"def": "m_tracked", "count": 5},
           {"def": "m_scout_crawler", "count": 3}, {"def": "m_ew_node", "count": 1, "alt": "m_scout_crawler"}]},
         "m_hunter_pack": {"faction": "machine", "name": "Hunter Pack", "slots": [
           {"def": "m_scout_crawler", "count": 6}, {"def": "m_tracked", "count": 4}, {"def": "m_stalker_synth", "count": 2, "alt": "m_scout_crawler"},

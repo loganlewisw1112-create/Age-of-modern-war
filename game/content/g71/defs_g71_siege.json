@@ -23,7 +23,7 @@
       "legged": true,
       "leaves_wreck": true,
       "components": {"mobility": 100, "weapon": 100, "sensors": 100},
-      "_role": "C3: charges walls head-on, pounds them, fires heavy shots. Art roll-out live. PROVISIONAL."
+      "_role": "C3: charges walls head-on and pounds them with its fists; it carries no gun (owner, 2026-12-03). Art roll-out live. PROVISIONAL."
     },
     "g71_m_siege_walker": {
       "name": "Siege Walker",

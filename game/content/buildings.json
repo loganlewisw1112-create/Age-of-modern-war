@@ -475,7 +475,6 @@
       "m_walker",
       "m_tracked",
       "m_artillery_node",
-      "m_siege_crawler",
       "m_ew_node",
       "m_lancer"
     ],

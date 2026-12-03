@@ -611,21 +611,6 @@
     "faction": "human_b",
     "stage_min": 9
   },
-  "m_siege_crawler": {
-    "name": "Siege Crawler",
-    "spawns": [
-      "m_siege_crawler"
-    ],
-    "facility": "m_crawler_works",
-    "cost": {
-      "credits": 560,
-      "salvage": 180,
-      "ore": 200
-    },
-    "train_time": 38,
-    "hotkey": "K",
-    "faction": "machine"
-  },
   "m_swarm": {
     "name": "Drone Swarm",
     "spawns": [

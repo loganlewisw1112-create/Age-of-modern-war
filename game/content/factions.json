@@ -178,9 +178,7 @@
     ],
     "stage_roles": {
       "7": {
-        "heavy": "m_siege_crawler",
-        "artillery": "",
-        "antitank": "m_siege_crawler"
+        "artillery": "m_artillery_node"
       },
       "9": {
         "air": "m_swarm",
@@ -203,7 +201,6 @@
         "m_hover_tank",
         "m_assimilator",
         "m_swarm_queen",
-        "m_mimic_drone",
         "m_stalker_synth",
         "m_stealth_drone",
         "m_overmind"
