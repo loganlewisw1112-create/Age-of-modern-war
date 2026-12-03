@@ -622,6 +622,95 @@ func _debug_select(what: String) -> void:
 		for u in w.units_of(pf):
 			if bool(Content.unit(String(u.def)).get("can_build", false)):
 				ids.append(int(u.id))
+	elif what == "town12":
+		# G12 playtest evidence (use with --map=proc_city_m): a squad walks into a town house, a depot beside it is a
+		# farmstead with its plot and two soldiers cut timber in the nearest wood; the camera sits on the house.
+		var H12 = SimWorld.Houses12
+		var L12 = SimWorld.Land12
+		w.cfg["land"] = true
+		L12.setup(w)
+		w.factions[pf].credits = int(w.factions[pf].credits) + 5000
+		var hcell := Vector2i(-1, -1)
+		var hq: Dictionary = w.buildings_of(pf)[0]
+		var bd := INF
+		for d in w.map.get("decor", []):
+			if String(d.id) == "town_house" and Vector2(d.cell).distance_to(hq.pos) < bd:
+				bd = Vector2(d.cell).distance_to(hq.pos)
+				hcell = Vector2i(d.cell)
+		if hcell.x < 0:
+			return
+		var hcell_view := Vector2(hcell)
+		var squad: Array = []
+		for i in 4:
+			squad.append(w.spawn_unit("rifleman", pf, Vector2(hcell) + Vector2(-1.5 - 0.4 * i, 3.5)))
+		match_view.issue({"type": "occupy12", "issuer": pf, "unit_ids": squad, "cell": [hcell.x, hcell.y]})
+		for dn in Content.ids("buildings"):
+			var bdf: Dictionary = Content.building(String(dn))
+			if String(dn).contains("depot") and String(bdf.get("faction", "")) in [String(w.factions[pf].faction_def), "shared"] and int(bdf.get("size", 9)) <= 2:
+				# the nearest free ground to the house that takes the depot and leaves room for its plot
+				var at := Vector2i(-1, -1)
+				var ad := INF
+				for y in range(hcell.y - 14, hcell.y + 15):
+					for x in range(hcell.x - 14, hcell.x + 15):
+						var dd := Vector2(x, y).distance_to(Vector2(hcell))
+						if dd < ad and L12.ground_free(w, Vector2i(x, y), 2) and L12.ground_free(w, Vector2i(x + 2, y), 2) 								and not L12._crowded(w, Vector2i(x, y), 2, -1) and not L12._crowded(w, Vector2i(x + 2, y), 2, -1):
+							ad = dd
+							at = Vector2i(x, y)
+				var bid := w.spawn_building(String(dn), pf, at, true) if at.x >= 0 else -1
+				if bid >= 0:
+					match_view.issue({"type": "farm12", "issuer": pf, "building_id": bid})
+					print("TOWN12 depot=%s" % str(at))
+					hcell_view = (Vector2(hcell) + Vector2(at)) * 0.5
+				break
+		var best := Vector2(-1, -1)
+		var fd := INF
+		for y in int(w.map.h):
+			for x in int(w.map.w):
+				if w.terrain_at(Vector2i(x, y)) == Terrain.FOREST and Vector2(x, y).distance_to(Vector2(hcell)) < fd:
+					fd = Vector2(x, y).distance_to(Vector2(hcell))
+					best = Vector2(x, y)
+		if best.x >= 0:
+			var cut: Array = []
+			for i in 2:
+				cut.append(w.spawn_unit("rifleman", pf, best + Vector2(0.5, 0.5 + 0.9 * i)))
+			match_view.issue({"type": "forage12", "issuer": pf, "unit_ids": cut})
+			print("TOWN12 house=%s wood=%s" % [str(hcell), str(best)])
+		match_view.center_camera_on(hcell_view + Vector2(1.0, 1.0))
+		await get_tree().create_timer(5.0).timeout
+		var l12 = w.sys_state.get("land12", {})
+		print("TOWN12 farms=%d plots=%d foragers=%d sites=%d held=%d" % [(l12.get("farms", []) as Array).size(), (l12.get("plots", {}) as Dictionary).size(),
+			(l12.get("forage", []) as Array).size(), (l12.get("sites", []) as Array).size(), (w.sys_state.get("houses12", {}).get("held", []) as Array).size()])
+		# placement audit in the running match: every G12 placed object stands on its own ground
+		var bad := 0
+		for id in w.entities:
+			var b: Dictionary = w.entities[id]
+			if String(b.kind) != "building" or not String(b.def) in ["s_farm_plot12", "s_cut_site12", "s_town_house12"]:
+				continue
+			var lo := Vector2(b.cell)
+			var hi := lo + Vector2(int(b.size), int(b.size))
+			var note := ""
+			for dy in int(b.size):
+				for dx in int(b.size):
+					var tc := Vector2i(b.cell) + Vector2i(dx, dy)
+					if String(b.def) != "s_town_house12" and not Terrain.buildable(w.terrain_at(tc)):
+						note += " terrain@%s" % str(tc)
+			for id2 in w.entities:
+				var o2: Dictionary = w.entities[id2]
+				if int(id2) == int(id):
+					continue
+				if String(o2.kind) == "building":
+					var c2 := Vector2(o2.cell)
+					if lo.x < c2.x + int(o2.size) and hi.x > c2.x and lo.y < c2.y + int(o2.size) and hi.y > c2.y:
+						note += " overlaps:%s" % String(o2.def)
+				elif o2.has("pos") and not o2.has("garrisoned_in"):
+					var p2: Vector2 = o2.pos
+					if p2.x > lo.x and p2.x < hi.x and p2.y > lo.y and p2.y < hi.y:
+						note += " on_it:%s" % String(o2.get("def", o2.kind))
+			if note != "":
+				bad += 1
+			print("TOWN12 placed %s cell=%s size=%d%s" % [String(b.def), str(b.cell), int(b.size), note if note != "" else " clear"])
+		print("TOWN12 placement_problems=%d" % bad)
+		return
 	elif what == "bunker_lock":
 		# G11.1 playtest evidence: B2 (Barracks, squad inside) under raid with the blast doors sealed
 		for e in w.buildings_of(pf, Understrike11.ENTRANCE):

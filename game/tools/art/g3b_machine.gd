@@ -25,7 +25,7 @@ const OUTL := Color(0.07, 0.08, 0.09, 1)
 
 
 static func build(out: Dictionary) -> void:
-	G.sheet(out, "m_siege_crawler", SPEC.m_siege_crawler, siege_crawler)
+	# G12 slice 5a: the Siege Crawler was struck from the roster; its sheet is no longer generated.
 	G.sheet(out, "m_swarm", SPEC.m_swarm, swarm, false, false)
 	G.air(out, "m_swarm", 20, 2, G.shadow_blobs(40, 20, [[20, 10, 5.0, 2.6], [13, 8, 4.0, 2.0], [22, 6, 4.0, 2.0], [28, 11, 4.0, 2.0],
 		[18, 13, 4.0, 2.0], [10, 13, 3.5, 1.8], [26, 15, 3.5, 1.8]]), [20, 10])

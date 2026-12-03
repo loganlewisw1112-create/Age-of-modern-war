@@ -12,7 +12,7 @@ const RED := Color("#b5583a")
 const UNIT_GROUPS := {
 	"human_a": ["a_old_tank", "a_guided_arty", "a_ew_truck", "a_uav"],
 	"human_b": ["b_field_gun", "b_radar_aa", "b_jammer_truck", "b_guided_battery"],
-	"machine": ["m_siege_crawler", "m_swarm", "m_ew_node", "m_lancer"],
+	"machine": ["m_swarm", "m_ew_node", "m_lancer"],
 }
 
 

@@ -139,6 +139,7 @@ const Sentinels7 = preload("res://sim/systems/sentinels7.gd")  # G7 SENT7 (CR 36
 const LpReserve7 = preload("res://sim/systems/lp_reserve7.gd")  # G7 LPRES7 (13.9c-34): Last Protocol 100-Sentinel barracks reserve
 const Engineer7 = preload("res://sim/systems/engineer7.gd")  # G7 ENG7 Facility Engineer (CR 3963)
 const Env12 = preload("res://sim/systems/env12.gd")  # G12 slice 8: weather, seasons, day and night (off unless cfg.env)
+const Houses12 = preload("res://sim/systems/houses12.gd")  # G12: town houses can be entered (state only after the first occupy12 order)
 const Land12 = preload("res://sim/systems/land12.gd")  # G12 slice 10: terrestrial ecology, surface gathering, farms (off unless cfg.land)
 const Tactical12 = preload("res://sim/ai/tactical12.gd")  # G12 slice 10: tactical AI layer for computer sides (off unless cfg.tactical_ai)
 const Doctrine12 = preload("res://sim/systems/doctrine12.gd")  # G12 slice 9: doctrine and formation identity (off unless cfg.doctrine)
@@ -191,6 +192,7 @@ static func live_skips() -> Array:
 const COMMANDS := {
 	"ops12_start": Ops12, "ops12_cancel": Ops12,   # G12 special operations
 	"forage12": Land12, "farm12": Land12,   # G12 land use
+	"occupy12": Houses12,   # G12 town houses
 	"train12": Depth12, "harden12": Depth12, "breach12": Depth12, "team12": Depth12, "kit12": Depth12, "upgrade12": Depth12,   # G12 soldier depth
 	"move": Movement,
 	"attack_move": Movement,
@@ -757,6 +759,8 @@ func _apply_due_commands() -> void:
 		CnMission8.on_applied(self, c)  # G7 CNMISSION8: a fresh player order to a team on a purge mission takes over
 		Ops12.on_applied(self, c)  # G12: another order takes a soldier off a special operations mission
 		Land12.on_applied(self, c)  # G12: another order ends a soldier's foraging
+		if sys_state.has("houses12"):
+			Houses12.on_applied(self, c)  # G12: another order ends a soldier's walk to a town house
 		SpecOps8.on_applied(self, c)  # G7 SPECOPS8: same for a spec-ops squad on a mission
 		AiCommand.on_applied(self, c)  # G6 (AI7-CMD CR 743): stamps e.player_order_tick; no-op unless the side used AI commanders
 		if DIRECT_ORDERS.has(String(c.type)):

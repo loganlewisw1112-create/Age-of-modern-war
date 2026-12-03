@@ -25,6 +25,9 @@ const Xeno12 = preload("res://sim/xeno12.gd")
 
 const KEY := "land12"
 const REGION := 8
+const PLOT := "s_farm_plot12"     # the farm plot beside a farmstead (2 x 2, its own building)
+const SITE := "s_cut_site12"      # a foragers' cutting site (1 x 1, its own building)
+const SITE_REACH := 2.6
 const TAKEOVER := ["move", "attack_move", "attack", "stop", "patrol", "guard", "hold", "load", "garrison", "ops12_start"]
 
 
@@ -151,6 +154,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				return "That depot is already a farmstead."
 			if float(region(w, b.pos).fertility) < float(R.get("farm_min_fertility", 0.2)):
 				return "The ground around that depot is too poor to farm."
+			if plot_cell(w, b).x < 0:
+				return "There is no free ground beside that depot for the farm plot."
 			return w.can_afford(fid, {"credits": int(R.get("farm_cost", 200))})
 	return "Unknown order."
 
@@ -169,6 +174,15 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		"farm12":
 			if not w.spend(fid, {"credits": int(rules().get("farm_cost", 200))}, "farm12"):
 				return
+			# the farm plot takes real ground beside the depot (its own building, so nothing else can stand there)
+			var depot: Dictionary = w.entities[int(cmd.building_id)]
+			var pc := plot_cell(w, depot)
+			var pid := w.spawn_building(PLOT, fid, pc, true) if pc.x >= 0 else -1
+			if pid < 0:
+				return
+			if not st.has("plots"):
+				st["plots"] = {}
+			st.plots[int(cmd.building_id)] = pid
 			st.farms.append(int(cmd.building_id))
 			st.farms.sort()
 			w.emit("FarmFounded", {"owner": fid, "id": int(cmd.building_id)})
@@ -217,10 +231,13 @@ static func on_tick(w: SimWorld) -> void:
 			paid[int(e.owner)] = float(paid.get(int(e.owner), 0.0)) + rate * value
 			keep.append(int(id))
 		st.forage = keep
+		_sites(w, st)
 		var fids: Array = paid.keys()
 		fids.sort()
 		for fid in fids:
 			_pay(w, st, fid, "timber", int(round(float(paid[fid]))))
+	elif not (st.get("sites", []) as Array).is_empty():
+		_sites(w, st)
 	if sec % 10 != 0:
 		return
 	# regrowth
@@ -239,8 +256,13 @@ static func on_tick(w: SimWorld) -> void:
 	var near := float(R.get("farm_enemy_range", 8.0))
 	for bid in st.farms:
 		var b = w.entities.get(int(bid))
-		if b == null:
-			continue   # destroyed: the farmstead is gone with it
+		var plot = w.entities.get(int((st.get("plots", {}) as Dictionary).get(int(bid), -1)))
+		if b == null or plot == null:
+			# the depot or its plot was destroyed: the farmstead is gone; what is left of the pair is cleared away
+			if plot != null:
+				_take_away(w, plot)
+			(st.get("plots", {}) as Dictionary).erase(int(bid))
+			continue
 		keep_f.append(int(bid))
 		var blocked := false
 		for id in w.entities:
@@ -252,6 +274,124 @@ static func on_tick(w: SimWorld) -> void:
 			continue
 		_pay(w, st, int(b.owner), "crops", int(round(base * float(st.fert[region_of(w, b.pos)]) * season_factor(w))))
 	st.farms = keep_f
+
+
+# ---------------------------------------------------------------- placed objects: farm plot, cutting sites
+## True when the n x n footprint at o is free ground: inside the map, buildable terrain (so no road, forest, water,
+## ridge or map building), and no building, resource, wreck or unit on it.
+static func ground_free(w: SimWorld, o: Vector2i, n: int) -> bool:
+	for dy in n:
+		for dx in n:
+			var c := o + Vector2i(dx, dy)
+			if not w.in_bounds(c) or not Terrain.buildable(w.terrain_at(c)):
+				return false
+	var lo := Vector2(o) - Vector2(0.3, 0.3)
+	var hi := Vector2(o) + Vector2(n, n) + Vector2(0.3, 0.3)
+	for id in w.entities:
+		var e: Dictionary = w.entities[id]
+		if String(e.kind) == "building":
+			var bc := Vector2i(e.cell)
+			var bs := int(e.size)
+			if o.x < bc.x + bs and o.x + n > bc.x and o.y < bc.y + bs and o.y + n > bc.y:
+				return false
+		elif e.has("pos"):
+			var p: Vector2 = e.pos
+			if p.x > lo.x and p.x < hi.x and p.y > lo.y and p.y < hi.y:
+				return false
+	return true
+
+
+## Where the farm plot of depot b goes: the free 2 x 2 footprint touching the depot that is nearest its front
+## (the rally side) and, when there is a choice, not wedged against another building; (-1, -1) when there is none.
+static func plot_cell(w: SimWorld, b: Dictionary) -> Vector2i:
+	var bc := Vector2i(b.cell)
+	var bs := int(b.size)
+	var n := int(Content.building(PLOT).get("size", 2))
+	var best := Vector2i(-1, -1)
+	var bd := INF
+	var want := Vector2(bc) + Vector2(bs + 0.5 * n, bs * 0.5)   # centre of a plot just outside the +x side
+	for y in range(bc.y - n, bc.y + bs + 1):
+		for x in range(bc.x - n, bc.x + bs + 1):
+			var touching := x == bc.x - n or x == bc.x + bs or y == bc.y - n or y == bc.y + bs
+			var corner := (x == bc.x - n or x == bc.x + bs) and (y == bc.y - n or y == bc.y + bs)
+			if not touching or corner or not ground_free(w, Vector2i(x, y), n):
+				continue
+			var d := (Vector2(x, y) + Vector2(n, n) * 0.5).distance_to(want)
+			if _crowded(w, Vector2i(x, y), n, int(b.id)):
+				d += 100.0        # ground wedged against another building is the last choice, so lanes stay open
+			if d < bd:
+				bd = d
+				best = Vector2i(x, y)
+	return best
+
+
+## True when a building other than `skip` stands on the one-cell ring around the n x n footprint at o.
+static func _crowded(w: SimWorld, o: Vector2i, n: int, skip: int) -> bool:
+	for id in w.entities:
+		var e: Dictionary = w.entities[id]
+		if String(e.kind) != "building" or int(e.id) == skip:
+			continue
+		var bc := Vector2i(e.cell)
+		var bs := int(e.size)
+		if o.x - 1 < bc.x + bs and o.x + n + 1 > bc.x and o.y - 1 < bc.y + bs and o.y + n + 1 > bc.y:
+			return true
+	return false
+
+
+## Takes a placed object away without a wreck.
+static func _take_away(w: SimWorld, b: Dictionary) -> void:
+	w.entities.erase(int(b.id))
+	SimWorld.Movement.on_footprint_changed(w, Vector2i(b.cell), int(b.size), false)
+	w.cache.erase("sim_index")
+	w.cache.erase("unit_subsets")
+	w.emit("EntityRemoved", {"id": int(b.id), "kind": "building", "def": String(b.def), "owner": int(b.owner), "pos": b.pos})
+
+
+## Cutting sites: every forager works at a site within reach (SITE_REACH). A forager without one gets a site on the
+## nearest free cell beside it (never on a road, in the trees, on a building or under a unit); foragers close
+## together share one. A site nobody works at is taken away. st.sites = [building ids] ascending.
+static func _sites(w: SimWorld, st: Dictionary) -> void:
+	if not st.has("sites"):
+		st["sites"] = []
+	var used := {}
+	var live: Array = []
+	for sid in st.sites:
+		if w.entities.has(int(sid)):
+			live.append(int(sid))
+	for uid in st.forage:
+		var e = w.entities.get(int(uid))
+		if e == null:
+			continue
+		var mine := -1
+		for sid in live:
+			if (w.entities[sid].pos as Vector2).distance_to(e.pos) <= SITE_REACH:
+				mine = sid
+				break
+		if mine < 0:
+			var c0: Vector2i = w.cell_of(e.pos)
+			var best := Vector2i(-1, -1)
+			var bd := INF
+			for dy in range(-2, 3):
+				for dx in range(-2, 3):
+					var c := c0 + Vector2i(dx, dy)
+					var d := (Vector2(c) + Vector2(0.5, 0.5)).distance_to(e.pos)
+					if d < bd and d <= SITE_REACH and ground_free(w, c, 1):
+						bd = d
+						best = c
+			if best.x >= 0:
+				mine = w.spawn_building(SITE, int(e.owner), best, true)
+				if mine >= 0:
+					live.append(mine)
+					live.sort()
+		if mine >= 0:
+			used[mine] = true
+	var keep: Array = []
+	for sid in live:
+		if used.has(sid):
+			keep.append(sid)
+		else:
+			_take_away(w, w.entities[sid])
+	st.sites = keep
 
 
 ## Lines for an info card: a farmstead's yield, a forager's woodland.

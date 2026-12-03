@@ -150,7 +150,8 @@ Write-up: `docs/g12/MAPS_AND_MODES.md`. All of it is a match option, off by defa
 - After-action report on the end screen of every mode: `sim/systems/aar12.gd`.
 
 Open: `test_maps` expects 6 skirmish maps and now finds 11 (owner decides the new number); numbers unbalanced;
-the computer player does not run missions; town houses cannot be entered.
+the computer player does not run missions. Town houses can be entered since 2026-12-03
+([details](g12/LAND_AND_TOWN_ART.md)).
 
 ## Slice 9: expanded-design items (done as prototypes; owner look open)
 
@@ -164,7 +165,8 @@ Write-ups: `docs/g12/SCENARIOS_AND_REPLAY.md`, `docs/g12/DOCTRINE_AND_FORMATIONS
 - Doctrine per side and formation identity with battle honours: `sim/systems/doctrine12.gd`.
 
 Open: these are prototypes on one shared engine, not the full GDD designs (no persistent campaign, medals, online
-play or rewind); no screen for writing a scenario by hand; the computer player picks no doctrine; numbers unbalanced.
+play or rewind); no screen for writing a scenario by hand; numbers unbalanced. A computer side picks a doctrine
+since 2026-12-03 when the match has doctrine on.
 
 ## Slice 10: Forge and XENOGENESIS G12 contracts (done as foundations; owner look open)
 
@@ -186,8 +188,27 @@ Built 2026-12-03:
 - Write-ups: [Forge and XENOGENESIS](g12/FORGE_AND_XENOGENESIS.md) · [land use and tactical AI](g12/LAND_AND_TACTICAL_AI.md).
 - Tests: `test_forge12`, `test_xeno12`, `test_land12`, `test_tactical12`.
 
-Open: no match uses a Forge language yet; the ecology model is offline only; farmsteads and foragers have no art
-of their own; every number is a first value.
+Open: no match uses a Forge language yet; the ecology model is offline only; every number is a first value.
+Farmsteads and foragers have their own art since 2026-12-03 ([details](g12/LAND_AND_TOWN_ART.md)).
+
+## Owner approval and playtest notes (2026-12-03)
+
+The owner played `PLAY_G12_1.bat` on 2026-12-03 and wrote: "i approve of g12 in full". That closes S1-08 and the
+open owner looks listed in the slices above. The same message asked for the smaller gaps to be fixed; done the
+same day:
+
+- The Siege Crawler's leftover art entry is gone (`tools/art/g3b*.gd`, `assets/generated/`).
+- A computer side picks a doctrine (`tests/test_doctrine12.gd`).
+- Town houses can be entered (`tests/test_houses12.gd`).
+- Farmsteads and foragers have their own art.
+
+Two further notes from the owner while playing, both still to do:
+
+- **Slice 11: building scale.** "buildings done in g12 need proper sizing in porportion to the units they
+  train/etc". Every G12 building is to be checked against the largest unit it trains or houses and resized where
+  it is too small or too large.
+- **Slice 12: animation.** "all the units/vehicles in g12 need wayyy better more realistic animations for their
+  movements, shooting, agility, standing still, etc, reloading, everything".
 
 ## Owed from the first slice
 

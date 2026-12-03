@@ -411,6 +411,8 @@ static func tick(w: SimWorld) -> void:
 		SimWorld.Doctrine12.on_tick(w)   # G12 formation honours
 	if w.sys_state.has("land12"):
 		SimWorld.Land12.on_tick(w)   # G12 land use: foraging, regrowth, farms
+	if w.sys_state.has("houses12"):
+		SimWorld.Houses12.on_tick(w)   # G12 town houses: soldiers walking in, empty houses given up
 	if w.sys_state.has("tac12"):
 		SimWorld.Tactical12.on_tick(w)   # G12 tactical AI layer
 	Brute12.on_tick(w)   # G12: a Brute's blow on the ground throws nearby enemy soldiers back

@@ -91,7 +91,7 @@ func status_text(m: String) -> String:
 		"airdrop":
 			return "AIRDROP: click the drop zone (3x3). Esc cancels."
 		"garrison":
-			return "GARRISON: click an own bunker, pillbox, FOB or garrison building. Esc cancels."
+			return "GARRISON: click an own bunker, pillbox, FOB, garrison building or a town house. Esc cancels."
 		"breach":
 			return "BREACH: click a wall, gate or building. Esc cancels."
 		"assimilate":
@@ -270,7 +270,12 @@ func _click(m: String, p: Vector2) -> bool:
 		"garrison":
 			var b = mv.entity_at(p, true)
 			if b == null or String(b.kind) != "building" or int(b.owner) != int(mv.player_fid) or Garrison.cap_of(b) <= 0:
-				g4b.flash("Click an own building with garrison slots.")
+				# G12: an empty town house can be walked into (sim/systems/houses12.gd)
+				var hc := _cell(p)
+				if SimWorld.Houses12.house_at(w, hc) >= 0:
+					g4b._send({"type": "occupy12", "unit_ids": ids, "cell": [hc.x, hc.y]}, p, Color(0.45, 0.85, 1.0))
+					return true
+				g4b.flash("Click an own building with garrison slots, or a town house.")
 				return false
 			g4b._send({"type": "garrison", "unit_ids": ids, "building_id": int(b.id)}, b.pos, Color(0.45, 0.85, 1.0))
 		"breach":

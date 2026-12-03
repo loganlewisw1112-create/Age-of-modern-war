@@ -144,6 +144,8 @@ func test_farmstead() -> void:
 		w.step()
 		if not w.entities.has(depot):
 			break
+		if not w.entities.has(foe):      # the defenders shoot it down: an enemy stays close for the whole test
+			foe = w.spawn_unit("rifleman", 1, (w.entities[depot].pos as Vector2) + Vector2(3, 0))
 	if w.entities.has(depot):
 		check_eq(int(L.earned(w, 0).crops), before, "no harvest while an enemy unit is close")
 	w.sys_state.land12.fert[L.region_of(w, w.entities[w.buildings_of(1)[0].id].pos)] = 0.05
@@ -168,3 +170,102 @@ func test_save_keeps_land() -> void:
 			w.step()
 			w2.step()
 		check_eq(w2.state_hash(), w.state_hash(), "the loaded match runs the same")
+
+
+## Every cell of building b's footprint.
+func _cells(b: Dictionary) -> Array:
+	var out: Array = []
+	for dy in int(b.size):
+		for dx in int(b.size):
+			out.append(Vector2i(b.cell) + Vector2i(dx, dy))
+	return out
+
+
+## Nothing else stands on b's footprint: no other building, unit, resource or wreck, and the ground is buildable.
+func _stands_clear(w: SimWorld, b: Dictionary, what: String) -> void:
+	var mine := {}
+	for c in _cells(b):
+		mine[c] = true
+		check(Terrain.buildable(w.terrain_at(c)), "%s: cell %s is free buildable ground (not a road, wood, water or map building)" % [what, str(c)])
+	for id in w.entities:
+		var e: Dictionary = w.entities[id]
+		if int(e.id) == int(b.id):
+			continue
+		if String(e.kind) == "building":
+			for c in _cells(e):
+				check(not mine.has(c), "%s does not overlap %s" % [what, String(e.def)])
+		elif e.has("pos"):
+			check(not mine.has(w.cell_of(e.pos)) or e.has("garrisoned_in"), "%s: no %s stands on it (%s)" % [what, String(e.kind), String(e.get("def", ""))])
+
+
+## Top-left cell of the first n x n block of free ground on the map (scanned row by row), for a test to build on.
+func _open_ground(w: SimWorld, n: int) -> Vector2i:
+	for y in range(4, int(w.map.h) - n - 4):
+		for x in range(4, int(w.map.w) - n - 4):
+			if L.ground_free(w, Vector2i(x, y), n):
+				return Vector2i(x, y)
+	return Vector2i(-1, -1)
+
+
+## G12 placement: the farm plot and the cutting sites are real buildings on their own free ground.
+func test_farm_plot_takes_its_own_free_ground() -> void:
+	var w := _match({"map": "proc_city_m", "seed": 7})
+	w.factions[0].credits = 5000
+	var at := _open_ground(w, 6)
+	var depot := w.spawn_building("depot", 0, at + Vector2i(2, 2), true)
+	var before: Vector2i = L.plot_cell(w, w.entities[depot])
+	check(before.x >= 0, "there is free ground beside the depot")
+	check_eq(_do(w, {"type": "farm12", "building_id": depot}), "", "the depot becomes a farmstead")
+	var pid := int(w.sys_state.land12.plots[depot])
+	var plot: Dictionary = w.entities[pid]
+	check_eq(String(plot.def), L.PLOT, "a farm plot stands beside it")
+	check_eq(Vector2i(plot.cell), before, "on the ground that was offered")
+	_stands_clear(w, plot, "farm plot")
+	var d: Dictionary = w.entities[depot]
+	var gap := maxi(maxi(int(d.cell.x) - (int(plot.cell.x) + int(plot.size)), int(plot.cell.x) - (int(d.cell.x) + int(d.size))),
+		maxi(int(d.cell.y) - (int(plot.cell.y) + int(plot.size)), int(plot.cell.y) - (int(d.cell.y) + int(d.size))))
+	check_eq(gap, 0, "the plot touches its depot")
+	check(not SimWorld.Movement.is_passable(w, Vector2i(plot.cell), "foot"), "units cannot walk through the plot")
+	# a unit cannot be built over, and a second building cannot go on the plot
+	check(not L.ground_free(w, Vector2i(plot.cell), 2), "the plot's ground is taken")
+	# destroying the plot ends the farmstead
+	w.destroy(pid, "test", 1)
+	for i in 10 * T + 5:
+		w.step()
+	check(not L.is_farm(w, w.entities[depot]), "a destroyed plot ends the farmstead")
+	# a depot boxed in on every side has no ground for a plot
+	var w2 := _match({"map": "proc_city_m", "seed": 7})
+	w2.factions[0].credits = 5000
+	var d2 := w2.spawn_building("depot", 0, at + Vector2i(2, 2), true)
+	for o in [Vector2i(0, 2), Vector2i(4, 2), Vector2i(2, 0), Vector2i(2, 4), Vector2i(0, 0), Vector2i(4, 0), Vector2i(0, 4), Vector2i(4, 4)]:
+		w2.spawn_building("depot", 0, at + o, true)
+	check(w2.preview_command({"type": "farm12", "issuer": 0, "building_id": d2}).contains("no free ground"), "no free ground, no farmstead")
+
+
+func test_cutting_sites_stand_on_free_ground_and_never_overlap() -> void:
+	var w := _match()
+	var at := _woodland(w)
+	var ids: Array = []
+	for i in 5:
+		ids.append(w.spawn_unit("rifleman", 0, at + Vector2(0.3 * (i % 3), 0.3 * (i / 3))))
+	check_eq(_do(w, {"type": "forage12", "unit_ids": ids}), "", "five soldiers forage")
+	for i in 3 * T:
+		w.step()
+	var sites: Array = w.sys_state.land12.get("sites", [])
+	check(sites.size() >= 1, "a cutting site is set up (%d)" % sites.size())
+	check(sites.size() < ids.size(), "soldiers working together share a site (%d sites for %d soldiers)" % [sites.size(), ids.size()])
+	var seen := {}
+	for sid in sites:
+		var s: Dictionary = w.entities[sid]
+		check_eq(String(s.def), L.SITE, "it is a cutting site")
+		_stands_clear(w, s, "cutting site")
+		check(not seen.has(Vector2i(s.cell)), "no two sites on one cell")
+		seen[Vector2i(s.cell)] = true
+		check(w.terrain_at(Vector2i(s.cell)) != Terrain.FOREST, "the site is beside the trees, not in them")
+	# stopping takes the sites away again
+	w.submit({"type": "stop", "issuer": 0, "unit_ids": ids})
+	for i in 3 * T:
+		w.step()
+	check((w.sys_state.land12.get("sites", []) as Array).is_empty(), "the sites are taken away when the work stops")
+	for sid in sites:
+		check(not w.entities.has(sid), "and leave nothing behind")

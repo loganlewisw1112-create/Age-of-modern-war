@@ -97,7 +97,7 @@ Stage bands, costs, hit points and speeds are set on the design sheets. The star
 | S1-05 | Met | `tests/test_borers12.gd`, one test per borer plus the no-duplicate and no-names-in-code test |
 | S1-06 | Met by click test, **owner look open** | `--debug-select=borer_ui_test` 11 of 11; pictures in `g12/contact/play/` |
 | S1-07 | Save tests met; **full regression not yet run on the candidate commit** | `test_saves_old_borers_and_mid_bore` |
-| S1-08 | **Open** | `PLAY_G12_1.bat` is ready |
+| S1-08 | Met 2026-12-03 | The owner played `PLAY_G12_1.bat` and wrote "i approve of g12 in full". Two playtest notes (building scale, animation) are recorded in `G12_LATER_SLICES.md` as slices 11 and 12 |
 
 What was built differs from the plan above in these places:
 

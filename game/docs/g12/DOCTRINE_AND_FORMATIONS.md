@@ -37,7 +37,10 @@ Honours are a record. They change nothing in the fight. They are listed in the a
 
 ## Limits
 
-- The computer player does not pick a doctrine by itself.
+- In a match with doctrine on, a computer side with no doctrine of its own picks one from its faction's list
+  (Human A: armour, firepower or manoeuvre; Human B: infantry, defence or firepower; Machine: manoeuvre, firepower
+  or infantry). The match seed decides, so the same match always picks the same. A match with no doctrine at all
+  stays without one.
 - Honours last for the match; nothing carries over to the next one.
 - Companies keep their existing names; the formation name is for the side as a whole.
 - Numbers are first values and are not balanced.

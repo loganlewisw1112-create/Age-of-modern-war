@@ -109,6 +109,7 @@ var burnt: Dictionary = {}
 # G7 (BASE7-3): cells a counter-nanite compound paved over (TerrainChanged cause "cn_facility"): their terrain decor
 # (rocks, bushes, trees) is skipped. Presentation-only; the sim cell is ROAD, so a rebuilt view draws no decor there.
 var cleared: Dictionary = {}
+var house12: Dictionary = {}   # G12: cell index of a town house that is held or rubble (its decor picture is not drawn)
 var fires_drawn := 0                       # last frame's counts (playtest / debug)
 var burnt_drawn := 0
 var g4b_fx_drawn := 0                      # mines + charges drawn from effect art
@@ -354,6 +355,14 @@ func _build_poi_decor() -> void:
 		return
 	var pois: Dictionary = ArtCatalog.manifest().get("poi_decor", {})
 	var lists: Dictionary = ArtCatalog.manifest().get("decor", {})
+	# G12: houses already held or in rubble when the view starts (a loaded save)
+	var h12 = ww.sys_state.get("houses12")
+	if h12 != null:
+		var dl: Array = ww.map.get("decor", [])
+		for h in h12.held:
+			on_house12(Vector2i(dl[int(h.i)].cell), int(ww.map.w), true)
+		for hi in h12.ruined:
+			on_house12(Vector2i(dl[int(hi)].cell), int(ww.map.w), true)
 	for d in ww.map.get("decor", []):
 		var spec: Dictionary = pois.get(String(d.get("id", "")), {})
 		if spec.is_empty():
@@ -379,7 +388,9 @@ func _build_poi_decor() -> void:
 				if not bk.has(ck):
 					bk[ck] = []
 					rk[ck] = r
-				(bk[ck] as Array).append_array([p, art.out_page, art.out_src, art.out_off, -1])
+				# G12: a town house remembers its cell, so it can be hidden while a fortified house stands there
+				var hk: int = (c0.y + oy) * int(ww.map.w) + c0.x + ox if String(d.get("id", "")) == "town_house" else -1
+				(bk[ck] as Array).append_array([p, art.out_page, art.out_src, art.out_off, hk])
 				rk[ck] = (rk[ck] as Rect2).merge(r)
 				decor_count += 1
 				poi_count += 1
@@ -1060,6 +1071,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 				continue  # G4b: the tree on this cell burnt down
 			if not cleared.is_empty() and cleared.has(arr[k + 4]):
 				continue  # G7 BASE7-3: paved over by a counter-nanite compound
+			if not house12.is_empty() and house12.has(arr[k + 4]):
+				continue  # G12: this town house is held (a Fortified House is drawn) or rubble
 			var p: Vector2 = arr[k]
 			var dl := 0.0
 			if hl_n > 0:
@@ -2012,6 +2025,15 @@ func on_cleared(cells: Array, mw: int) -> void:
 	for c in cells:
 		var v := Vector2i(c)
 		cleared[v.y * mw + v.x] = true
+	_far_key = []
+
+
+## G12: a town house was occupied or destroyed (hide its decor picture) or given up (show it again).
+func on_house12(cell: Vector2i, mw: int, hidden: bool) -> void:
+	if hidden:
+		house12[cell.y * mw + cell.x] = true
+	else:
+		house12.erase(cell.y * mw + cell.x)
 	_far_key = []
 
 

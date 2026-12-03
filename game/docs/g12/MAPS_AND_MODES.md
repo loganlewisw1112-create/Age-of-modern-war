@@ -35,8 +35,8 @@ Fixed on every one: 128 x 128 cells, four starts, a road from each start to the 
 every side, point symmetry (every side gets the same ground). Each generated map must pass the standard map checks
 (every start and resource reachable on foot and by vehicle); the generator retries up to 12 times with the same seed.
 
-Limits: one ground level (hills are hill terrain, not height steps), no rivers or bridges, no naval play. The town's
-houses are solid blocks; soldiers cannot go inside them.
+Limits: one ground level (hills are hill terrain, not height steps), no rivers or bridges, no naval play. Foot
+soldiers can go inside the town's houses (Garrison key, then click the house): see [town houses](LAND_AND_TOWN_ART.md).
 
 ## Special operations missions (`sim/systems/ops12.gd`)
 

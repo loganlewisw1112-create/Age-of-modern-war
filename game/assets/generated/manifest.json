@@ -3639,7 +3639,6 @@
     "icons/m_scout_crawler.png": "7cee36dbd6315c874cecd40bccc5224b",
     "icons/m_sensor_relay.png": "1687bd97ca310d98d264489b2a11c1dd",
     "icons/m_sentry.png": "9010081a57c26398a5f723026aaf6c22",
-    "icons/m_siege_crawler.png": "2dbf264091690810f76cc2ce2c1a72f6",
     "icons/m_spire.png": "cb9783021b9c77a88ae91986fd10df59",
     "icons/m_swarm.png": "3eda54df8139d328f9371054c4694459",
     "icons/m_tracked.png": "2d33834e78950d5648ae3858b0864ef5",
@@ -3864,8 +3863,6 @@
     "units/m_repair_bot_mask.png": "f21ad44a7977e94c03dbc17cd1c79b2d",
     "units/m_scout_crawler.png": "42a1abc70801e1c63fb07a78d55c5096",
     "units/m_scout_crawler_mask.png": "8aa6be8de5a77a9ed93e72fb1f21bd7a",
-    "units/m_siege_crawler.png": "50aac795acd2237c8113eae616e4a3ff",
-    "units/m_siege_crawler_mask.png": "0c3686d4fd2f654562505d404943e444",
     "units/m_swarm.png": "de588548eeeae499750e097333d1b4a9",
     "units/m_swarm_mask.png": "61e42244e8772191ffe2eadbde2a2f21",
     "units/m_swarm_shadow.png": "790fb752fb89e31994b8d542bc5bf860",
@@ -3904,7 +3901,6 @@
     "wrecks/m_ew_node_wreck.png": "8c1f05340609246960d6c8d425c1df2f",
     "wrecks/m_hauler_wreck.png": "4c092280624edd71a4bc5b43063a062e",
     "wrecks/m_lancer_wreck.png": "5fe037d54592058721518397a10ebb14",
-    "wrecks/m_siege_crawler_wreck.png": "5859cc0631feb6ca2a016293a0dc2d90",
     "wrecks/m_tracked_wreck.png": "5ee3d8d2b8585d87895d21dd18ae2f53",
     "wrecks/m_walker_wreck.png": "644604394ec4501bb4c5e8d5aed3607b",
     "wrecks/mbt_wreck.png": "795c5a190fc0c6bf95f940e0b79e7645",
@@ -4037,7 +4033,6 @@
     "m_scout_crawler": "icons/m_scout_crawler.png",
     "m_sensor_relay": "icons/m_sensor_relay.png",
     "m_sentry": "icons/m_sentry.png",
-    "m_siege_crawler": "icons/m_siege_crawler.png",
     "m_spire": "icons/m_spire.png",
     "m_swarm": "icons/m_swarm.png",
     "m_tracked": "icons/m_tracked.png",
@@ -6147,19 +6142,6 @@
       "pivot": [
         36,
         50
-      ]
-    },
-    "m_siege_crawler": {
-      "facings": 8,
-      "fh": 62,
-      "file": "wrecks/m_siege_crawler_wreck.png",
-      "frames": [
-        "wreck"
-      ],
-      "fw": 86,
-      "pivot": [
-        43,
-        38
       ]
     },
     "m_tracked": {
@@ -8411,106 +8393,6 @@
       "pivot": [
         31,
         30
-      ]
-    },
-    "m_siege_crawler": {
-      "anim61": {
-        "damaged": "damaged",
-        "muzzle": [
-          [
-            32,
-            3
-          ],
-          [
-            -17,
-            14
-          ],
-          [
-            -33,
-            3
-          ],
-          [
-            -30,
-            -12
-          ],
-          [
-            -32,
-            -17
-          ],
-          [
-            -4,
-            -38
-          ],
-          [
-            31,
-            -17
-          ],
-          [
-            29,
-            -22
-          ]
-        ],
-        "pulse": "pulse",
-        "recoil": "recoil",
-        "smoke": [
-          [
-            -1,
-            -27
-          ],
-          [
-            0,
-            -25
-          ],
-          [
-            1,
-            -27
-          ],
-          [
-            0,
-            -25
-          ],
-          [
-            -1,
-            -34
-          ],
-          [
-            0,
-            -36
-          ],
-          [
-            1,
-            -34
-          ],
-          [
-            0,
-            -25
-          ]
-        ],
-        "track": [
-          "move",
-          "track_1",
-          "track_2"
-        ],
-        "v": 1
-      },
-      "facings": 8,
-      "fh": 62,
-      "file": "units/m_siege_crawler.png",
-      "frames": [
-        "idle",
-        "move",
-        "fire",
-        "track_1",
-        "track_2",
-        "recoil",
-        "damaged",
-        "pulse"
-      ],
-      "fw": 86,
-      "mask": "units/m_siege_crawler_mask.png",
-      "pivot": [
-        43,
-        38
       ]
     },
     "m_swarm": {

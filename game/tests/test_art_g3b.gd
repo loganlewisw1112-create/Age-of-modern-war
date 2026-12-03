@@ -208,4 +208,5 @@ func test_g3b_deterministic() -> void:
 				failures.append("shipped %s differs from regenerated g3b output" % rel)
 	check_eq(diff, 0, "g3b regenerates byte-identically")
 	check_eq(stale, 0, "shipped G3b files match the generator")
-	check(a.images.size() >= 110, "G3b image count (%d)" % a.images.size())
+	# 109 since G12: the Siege Crawler was struck from the roster (owner, slice 5a) and its four images are no longer generated
+	check(a.images.size() >= 109, "G3b image count (%d)" % a.images.size())

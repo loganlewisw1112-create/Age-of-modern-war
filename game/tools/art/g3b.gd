@@ -16,7 +16,7 @@ const LOD = preload("res://tools/art/g3b_lod.gd")
 const UNIT_ICONS := {
 	"a_old_tank": [0, ""], "a_uav": [0, ""], "a_ew_truck": [0, ""], "a_guided_arty": [0, ""],
 	"b_field_gun": [0, "b"], "b_radar_aa": [0, "b"], "b_jammer_truck": [0, "b"], "b_guided_battery": [0, "b"],
-	"m_siege_crawler": [1, "m"], "m_swarm": [1, "m"], "m_ew_node": [1, "m"], "m_lancer": [1, "m"],
+	"m_swarm": [1, "m"], "m_ew_node": [1, "m"], "m_lancer": [1, "m"],
 }
 const BUILDING_ICONS := {"research_station": "", "comms_tower": "", "b_drafting_office": "b", "b_signal_mast": "b",
 	"m_compute_node": "m"}

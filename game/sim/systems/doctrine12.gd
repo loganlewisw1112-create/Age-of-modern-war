@@ -65,6 +65,25 @@ static func setup(w: SimWorld) -> void:
 		var h := absi(int(w.seed_value) * 31 + fid * 977 + id.hash())
 		st.name[fid] = "%s %s" % [ORDINAL[h % ORDINAL.size()], String(D[id].get("formation", "Brigade"))]
 		st.hon[fid] = []
+	# A computer side with no entry picks one itself (rules.ai_pick, by faction): the same match always picks the same.
+	var picks: Dictionary = rules().get("ai_pick", {})
+	var fids: Array = w.factions.keys()
+	fids.sort()
+	for fid in fids:
+		if st.d.has(fid) or not bool(w.factions[fid].get("is_ai", false)):
+			continue
+		var opts: Array = picks.get(String(w.factions[fid].get("faction_def", "")), picks.get("default", []))
+		var ok: Array = []
+		for o in opts:
+			if D.has(String(o)):
+				ok.append(String(o))
+		if ok.is_empty():
+			continue
+		var id := String(ok[absi(int(w.seed_value) * 131 + int(fid) * 7919) % ok.size()])
+		st.d[fid] = id
+		var h := absi(int(w.seed_value) * 31 + int(fid) * 977 + id.hash())
+		st.name[fid] = "%s %s" % [ORDINAL[h % ORDINAL.size()], String(D[id].get("formation", "Brigade"))]
+		st.hon[fid] = []
 	if not (st.d as Dictionary).is_empty():
 		w.sys_state[KEY] = st
 

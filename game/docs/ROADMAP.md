@@ -199,8 +199,10 @@ branch, not required in every mode. Needs G9's destructible terrain and persiste
   [redraw backlog](g12/G12_ART_BACKLOG.md).
 - **Later slices 2 to 10: built 2026-12-03** on the same branch (local, not pushed). Slices 7b to 10 are
   switched on per match in skirmish setup or by a scenario; a match without them runs as before. Slices 9 and 10
-  are prototypes and foundations. Open: owner look at the new art and screens, balance of all new numbers, full
-  regression. [What each slice built and what is open](G12_LATER_SLICES.md).
+  are prototypes and foundations. The owner approved G12 on 2026-12-03 after playing it. Still to do, from the
+  owner's playtest notes: building scale against the units each building trains (slice 11) and more realistic
+  unit and vehicle animation (slice 12). Open: balance of all new numbers.
+  [What each slice built and what is open](G12_LATER_SLICES.md).
 
 ## G13 "UNDERSTRIKE III" — the networked underground civilization (NEW)
 

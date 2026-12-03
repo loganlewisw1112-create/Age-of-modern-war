@@ -95,3 +95,24 @@ func test_formation_name_honours_and_save() -> void:
 			w.step()
 			w2.step()
 		check_eq(w2.state_hash(), w.state_hash(), "the loaded match runs the same")
+
+
+## A computer side with no entry picks a doctrine itself, from its faction's list, the same one every time.
+func test_computer_side_picks_a_doctrine() -> void:
+	var c := SimWorld.default_config()
+	c.doctrine = {"0": "infantry"}
+	var w := SimWorld.new_match(c)
+	var pick := D.doctrine_of(w, 1)
+	var opts: Array = D.rules().ai_pick.get(String(w.factions[1].faction_def), [])
+	check(opts.has(pick), "the computer side picked one of its faction's doctrines: '%s'" % pick)
+	check(D.formation_name(w, 1) != "", "and fights as a named formation: %s" % D.formation_name(w, 1))
+	check_eq(D.doctrine_of(SimWorld.new_match(c), 1), pick, "the same match picks the same doctrine")
+	var seen := {}
+	for s in 12:
+		c.seed = 100 + s
+		seen[D.doctrine_of(SimWorld.new_match(c), 1)] = true
+	check(seen.size() >= 2, "different seeds give different picks (%d seen)" % seen.size())
+	c.doctrine = {"0": "infantry", "1": "defence"}
+	check_eq(D.doctrine_of(SimWorld.new_match(c), 1), "defence", "a doctrine given in the config is kept")
+	var plain := SimWorld.new_match(SimWorld.default_config())
+	check(not plain.sys_state.has("doc12"), "a match without doctrine still creates nothing")

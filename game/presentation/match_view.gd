@@ -821,6 +821,10 @@ func _on_step_events(evs: Array) -> void:
 				var t = world.entities.get(int(ev.get("target", -1)))
 				if t != null and int(t.owner) == player_fid:
 					last_alert_pos = t.pos
+			"HouseOccupied", "HouseRuined":
+				entity_layer.on_house12(Vector2i(ev.cell), int(world.map.w), true)   # G12 town houses
+			"HouseLeft":
+				entity_layer.on_house12(Vector2i(ev.cell), int(world.map.w), false)
 			"TerrainChanged":
 				# G4b: burnt-out forest became DIRT (g4b_mech fire); re-bake those chunks
 				var tc: Array = ev.get("cells", [])

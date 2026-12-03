@@ -1,0 +1,67 @@
+{
+  "_meta": "G12 placed objects that cannot be built from the menu. s_town_house12: a town house while soldiers hold it (sim/systems/houses12.gd). s_farm_plot12: the plot beside a farmstead; s_cut_site12: a foragers' cutting site (sim/systems/land12.gd). Numbers are provisional.",
+  "buildings": {
+    "s_town_house12": {
+      "name": "Fortified House",
+      "faction": "shared",
+      "stage_min": 1,
+      "size": 2,
+      "hp": 1600,
+      "armor": "building",
+      "sight": 6,
+      "power": 0,
+      "buildable": false,
+      "requires": [],
+      "requires_power": false,
+      "cost": {
+        "credits": 0,
+        "salvage": 0,
+        "ore": 0
+      },
+      "build_time": 1,
+      "garrison_slots": 4,
+      "garrison_death": "eject",
+      "g12_house": true
+    },
+    "s_farm_plot12": {
+      "name": "Farm Plot",
+      "size": 2,
+      "hp": 500,
+      "sight": 3,
+      "g12_prop": true,
+      "faction": "shared",
+      "stage_min": 1,
+      "armor": "building",
+      "power": 0,
+      "buildable": false,
+      "requires": [],
+      "requires_power": false,
+      "cost": {
+        "credits": 0,
+        "salvage": 0,
+        "ore": 0
+      },
+      "build_time": 1
+    },
+    "s_cut_site12": {
+      "name": "Cutting Site",
+      "size": 1,
+      "hp": 120,
+      "sight": 2,
+      "g12_prop": true,
+      "faction": "shared",
+      "stage_min": 1,
+      "armor": "building",
+      "power": 0,
+      "buildable": false,
+      "requires": [],
+      "requires_power": false,
+      "cost": {
+        "credits": 0,
+        "salvage": 0,
+        "ore": 0
+      },
+      "build_time": 1
+    }
+  }
+}

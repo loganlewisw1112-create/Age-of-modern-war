@@ -46,7 +46,9 @@ Numbers: `content/g12/rules_g12_tactical.json`. Test: `tests/test_tactical12.gd`
 
 ## Not done
 
-- No new art: a farmstead looks like a depot, and foragers have no cutting animation.
+- Added 2026-12-03: a farmstead has a fenced farm plot on its own free ground beside the depot, and foragers
+  work at cutting sites placed on free cells by the trees ([details](LAND_AND_TOWN_ART.md)). A depot with no free
+  ground beside it cannot become a farmstead. The forager's own body does not animate.
 - Timber is paid as credits; there is no separate timber resource.
 - The tactical layer does not plan attacks, flank or use cover. It is four fixed rules.
 - All numbers are first values and have not been balanced in play.

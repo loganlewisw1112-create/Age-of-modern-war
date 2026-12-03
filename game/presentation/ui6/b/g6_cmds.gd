@@ -33,7 +33,7 @@ const UNIT_ACTIONS := {
 	"sweep": ["sweep", "sweep", "drag a rectangle", "Clear mines in a dragged rectangle (cell by cell)."],
 	"line_charge": ["line_charge", "line_charge", "click a cell", "Fire the line charge: clears a 2x10 lane toward the clicked cell at once (long reload)."],
 	"build_rail": ["build_rail", "build_rail", "drag a line", "Lay rail tiles along the dragged line, starting at a Rail Yard or an existing rail end."],
-	"garrison": ["garrison", "garrison", "click a building", "Squads enter an own bunker, pillbox, FOB or garrison building: x0.5 damage, hidden until they fire."],
+	"garrison": ["garrison", "garrison", "click a building", "Squads enter an own bunker, pillbox, FOB or garrison building, or a town house: x0.5 damage, hidden until they fire."],
 	"loadout": ["", "loadout", "panel", "Change the squads' loadout at a nearby barracks or Company HQ (opens the loadout panel)."],
 	"designate": ["designate", "designate", "click an enemy", "Mark a target: friendly strikes and artillery on it are more accurate and arrive sooner."],
 	"breach": ["breach", "breach", "click a wall", "Plant a breaching charge on a wall, gate or building (x2 vs walls and gates)."],

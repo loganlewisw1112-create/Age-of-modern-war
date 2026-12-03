@@ -19,6 +19,12 @@
           "text": "Everything moves 12% faster. Everything takes 6% more damage.",
           "speed": {"foot": 1.12, "vehicle": 1.12, "air": 1.12}, "in": {"foot": 1.06, "vehicle": 1.06, "air": 1.06}}
       },
+      "ai_pick": {
+        "human_a": ["armour", "firepower", "manoeuvre"],
+        "human_b": ["infantry", "defence", "firepower"],
+        "machine": ["manoeuvre", "firepower", "infantry"],
+        "default": ["infantry", "armour", "firepower", "defence", "manoeuvre"]
+      },
       "honours": {
         "first_blood": {"name": "First Blood", "text": "Destroyed its first enemy."},
         "hundred": {"name": "The Hundred", "text": "Destroyed a hundred of the enemy's units and structures.", "n": 100},
