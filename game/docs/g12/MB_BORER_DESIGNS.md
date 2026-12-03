@@ -1,7 +1,8 @@
 # G12 Tunnel Fleet: MB borer design sheets (BOR-01)
 
-Status: **owner reviewed twice on 2026-12-02. Ten designs are approved (MB-01 to MB-09 and MB-12). Leviathan and
-Phantom were sent back a second time and are redrawn here, each from a named real machine, for a third review.**
+Status: **owner reviewed three times on 2026-12-02. Eleven designs are approved (MB-01 to MB-09, MB-11 and MB-12).
+Leviathan was sent back a third time ("looks nothing like a massive borer machine vehicle") and is redrawn here as a
+mega-shield tunnel boring machine on crawlers, for a fourth review.**
 Nothing here is in the game yet. No definition, sprite sheet or art group changes until these sheets and the contact
 sheet below are approved (BOR-02 onward). Real-world references: `ROSTER_DESIGN_REFERENCES.md`.
 
@@ -192,30 +193,30 @@ volumes, hard 1-px outline. The soldier beside each machine is 1.8 m tall.
 - **Outline:** a big disc head on a thin open ochre beam, side gripper shoes, two upright bolting rigs and a conveyor
   to a rear cab. The only one where you can see through the body behind the head.
 
-## MB-10 Leviathan: gallery miner
+## MB-10 Leviathan: mega-shield on crawlers
 
-*Redesigned a second time 2026-12-02: the triple-face shield is replaced. It is no longer a round shield at all.*
+*Redesigned a third time 2026-12-02: the gallery miner is dropped. The Leviathan is a round borer again, and the
+biggest one.*
 
-- **Real machine basis:** the continuous miner, the tracked machine that cuts flat-floored, square-shouldered
-  roadways in room-and-pillar mines: a pick drum across its full width on a lifting boom, a gathering apron that
-  sweeps the cut rock onto a chain conveyor through the hull, and a tail boom that loads whatever follows it. The
-  roof bars come from longwall powered supports (a canopy pushed against the roof by hydraulic legs). Round shield
-  machines cut round tunnel; a vehicle gallery wants a flat floor and a flat roof, which is what this layout cuts.
-- **Near-future element:** scaled to twice the width of any real continuous miner, cutting the full gallery in one
-  pass, and its own walking roof bars so it never waits for a bolting crew.
-- **Cutter:** one horizontal pick drum about 8 m wide and 2.3 m across, with scroll vanes, raised and lowered on
-  two boom arms. Below it a gathering apron with two star-wheel loaders.
-- **Size:** about 15 m long with the tail conveyor, 8 m wide, 5.7 m to the roof bars. The widest machine by far.
-  **Lift class:** Oversize (assembled on the floor).
+- **Real machine basis:** the largest shield machines built, the 17.6 m Mixshield class (the Tuen Mun to Chek Lap
+  Kok machine: a 17.63 m cutterhead, about 120 m long with its backup train, about 4,850 t). What makes them read
+  as what they are: one cutterhead as tall as a house, a short thick shield behind it, and a train of backup
+  gantries carrying the control cabin, ventilation duct and slurry plant.
+- **Near-future element:** it is a vehicle. A real mega-shield is pushed off the lining it builds; ours carries the
+  shield on four crawler units and tows a short two-deck backup gantry, so it drives to the face under its own power.
+- **Cutter:** one spoked cutterhead 8 m across with disc cutters along eight spokes, muck openings between them,
+  gauge cutters round the rim and a centre nose.
+- **Size:** about 16 m long with the gantry, 8 m wide, 8.7 m to the top of the shield. The tallest and heaviest
+  machine by far. **Lift class:** Oversize (assembled on the floor).
 - **Crew / passengers:** 6 / none.
 - **Weapon:** none.
 - **Distinct function:** cuts vehicle gallery: tunnel wide enough for two columns to pass, where every unit moves
   faster.
 - **Trade-off:** slowest machine, highest purchase cost, cannot surface, must be assembled underground.
 - **Stage / cost / HP / speed:** 10 / 1400 credits, 360 ore / 1300 / 1.2.
-- **Outline against the other eleven:** the only one with no round face. A dark drum lying across the whole front
-  like a rolling pin, a black apron wedge on the ground under it, a low hull with a blue scrubber duct, two roof
-  bars held up on four legs either side, and an ochre conveyor boom sticking out behind.
+- **Outline against the other eleven:** the same family (a round face) at twice the height: a huge dark disc with
+  pale spokes and a hazard ring, a fat shield with a team band riding above two pairs of crawlers, and behind it an
+  ochre two-deck gantry with a cabin, a yellow ventilation duct and blue and rust slurry pipes.
 
 ## MB-11 Phantom: porpoising exit borer
 
@@ -281,4 +282,5 @@ volumes, hard 1-px outline. The soldier beside each machine is 1.8 m tall.
    first.
 7. **Atlas is drawn standing in its own lining.** In game the pale tube would be part of the sprite. Say if the
    lining should instead appear only on the tunnel it leaves behind.
-8. **Leviathan is wide and long.** Its footprint would be about two tiles across and four long.
+8. **Leviathan is wide, long and tall.** Its footprint would be about two tiles across and four long, and it stands
+   nearly nine metres high, so it will overlap whatever is drawn behind it.

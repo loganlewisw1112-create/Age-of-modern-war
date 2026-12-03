@@ -1,8 +1,9 @@
-# G12 Tunnel Fleet: real-world references for the third-review redesigns
+# G12 Tunnel Fleet: real-world references for the redesigns
 
-Status: **proposal for owner review (third round, 2026-12-02).** The owner sent sixteen designs back a second time
-and asked for each to be redrawn from real, current military hardware, and asked for one new unit (a drone bomber).
-This file records, for each, the real system it is drawn from, what was taken from it, and what we added.
+Status: **proposal for owner review (fourth round, 2026-12-02).** The owner has sent designs back three times and
+asked each time for them to be redrawn from real, current military hardware; the second review also asked for one
+new unit (a drone bomber). This file records, for each redesign, the real system it is drawn from, what was taken
+from it, and what we added. Rows marked **R4** changed in the fourth round (owner review 3); the rest are approved.
 Nothing here is in the game: no definition, roster entry, art group or sprite sheet changed.
 
 Sheets: `contact/borers.png`, `contact/roster_vehicles.png`, `contact/roster_aircraft.png`,
@@ -17,7 +18,7 @@ the row says so. Figures are for flavour, not for stats.
 
 | Design | Real basis | Taken from it | Our addition |
 |---|---|---|---|
-| MB-10 Leviathan | Continuous miner (room-and-pillar roadway machine) and longwall powered roof supports. The roof-support part is from search results (a canopy against the roof on hydraulic legs from a base); the miner layout itself is general knowledge, the search returned patents that describe it only loosely. | Full-width pick drum on a lifting boom, gathering apron with star-wheel loaders, chain conveyor through the hull, swinging tail boom, canopy on hydraulic legs. | Double the width of any real machine; walking roof bars built in. |
+| MB-10 Leviathan **R4** | The 17.6 m Mixshield class of mega tunnel boring machines (Tuen Mun to Chek Lap Kok: 17.63 m cutterhead, about 120 m long with backup, about 4,850 t). | One huge spoked cutterhead with disc cutters and muck openings, a short thick shield, tail skin, a backup gantry with control cabin, ventilation duct and slurry lines. | Crawler units under the shield so it drives itself; the gantry cut down to one short two-deck car. |
 | MB-11 Phantom | The Boring Company's Prufrock: designed to "porpoise", launching from the surface, mining and re-emerging with no pits. | A slim machine that leaves and re-enters the ground on its own. | A pitch knuckle so the front half tilts up; sound tiles; a probe spike; a portal collar left as the exit frame. |
 
 Also looked at and not used: multi-axis rectangular shields (a 2002 Japanese multi-axial rectangular slurry shield
@@ -28,18 +29,20 @@ and double-head machines for wide rectangular sections). That was the idea behin
 | Design | Real basis | Taken from it | Our addition |
 |---|---|---|---|
 | Ward Coach | Oshkosh M-ATV and the wider MRAP class (V-hull crew capsule, roof turret or remote weapon station, gun ports); Lenco BearCat (armoured steel body, up to 12 seats) for the escort role. | Bonnet in front of a tall V-bottomed capsule, small armoured windows with gun ports under them, crew steps, remote weapon station, tall jammer aerials (aerials: general knowledge). | Six wheels for a longer passenger capsule; four flat ward emitter panels at the roof corners. |
-| QRF Ghost-Runner | GM Defense Infantry Squad Vehicle (Colorado ZR2 based, nine soldiers, open tube roll cage, no doors, outward-facing rear seats). | The whole layout: pickup tub, no skin above the sills, roll cage, nine seats with the last two facing out, spare on the cage. | Silent hybrid drive pack in the bed; swing-arm machine gun. |
+| QRF Ghost-Runner **R4** | GM Defense Infantry Squad Vehicle (Colorado ZR2 based, nine soldiers, open tube roll cage, no doors, outward-facing rear seats). | The whole layout: pickup tub, no skin above the sills, roll cage, nine seats with the last two facing out, spare on the cage. R4: the seats are drawn empty with harnesses (the boxes the owner asked about were seated soldiers). | Silent hybrid drive pack in the bed; swing-arm machine gun. |
+| Bulwark APC **R4** | Namer heavy APC (Merkava Mk 4 chassis, V belly, Trophy active protection) and its engineer fit with a dozer blade. | Tank-chassis hull with long glacis, tall troop compartment, skirt armour, corner radar panels, remote weapon station, blade on push arms with lift rams. | The blade grown into a three-panel armoured shield the squad dismounts behind. |
 
 ## Aircraft
 
 | Design | Real basis | Taken from it | Our addition |
 |---|---|---|---|
 | CAP Knife | Anduril Roadrunner / Roadrunner-M: twin-turbojet, vertical take-off and landing, reusable interceptor that lives in a box. | Slim body, two podded jets, tail-sitting launch and return, landing legs. | Scaled up to a full-size airframe; seeker nose; clipped wings carrying the pods. |
-| CG Sensor Drone | Shield AI V-BAT: ducted-fan tail-sitter, about 9 ft long with a 9.7 ft wing, lands in a 12 x 12 ft space, 10 hours or more aloft. | Hovering on its tail on a fan duct, one straight wing, sensor under the nose. | Fin feet; Counter-Ghost colours. Drawn at about real size. |
-| Shade Dart | Aurora Flight Sciences SPRINT X-plane: blended wing body with lift fans buried in the wing under covers. | Fans inside the wing, covers that open for the hover, blended body, no rotor. | Four fans (the full-size concept's count), V tail, dark finish. |
+| CG Sensor Drone **R4** | Shield AI V-BAT: ducted-fan tail-sitter, about 9 ft long with a 9.7 ft wing, 10 hours or more aloft. | Fan duct at the tail, one straight wing, sensor ball under the nose. R4: drawn in level cruise, the way it spends its time, and no longer standing on its tail. | Fin feet; Counter-Ghost colours. Drawn at about real size. |
+| Shade Dart **R4** | Aurora Flight Sciences SPRINT X-plane: blended wing body with lift fans buried in the wing. | Fans inside the wing, blended body, no rotor. R4: the open fan covers are gone; the fans sit flush under louvres. | Four fans (the full-size concept's count), V tail, dark finish. |
 | Medevac Hook | HH-60M medevac Black Hawk: six litters, external rescue hoist, nose sensor turret. | The classic layout: long cabin with sliding door, twin engines on the roof, four-blade rotor, tail rotor and stabilator, wheels, hoist with a litter on the cable. | Little: this one is deliberately the real thing in our colours. |
 | QRF Insert VTOL | Bell V-280 Valor (now MV-75): tiltrotor with a straight high wing, proprotors at the tips, engines that stay level while the rotors tilt (which keeps the wide side doors clear), 14 troops. | Wing, tip rotors drawn tilted up for the hover, level engine pods, big side door, fast-rope. | V tail drawn from general knowledge (not confirmed by the search). |
 | **Drone Bomber (new)** | B-21 Raider (flying wing, internal bays); GJ-11 Sharp Sword and S-70 Okhotnik-B (flying-wing combat drones with internal bays). Swarm load-out: DARPA Gremlins / X-61A (small drones launched in groups from a larger aircraft). | Tailless flying wing, no cockpit, intakes and slit exhausts on top, two internal bays. | Two load-outs on one airframe (see below). |
+| Watch Rotor **R4** | AH-64E Apache (tandem seats, M230 chain gun under the chin, Longbow radar on the mast). | Narrow fuselage with a stepped tandem canopy, shoulder engine pods, stub wings with rocket pods and missiles, chin gun, nose sensor turret, wheels, mast radar dome. | Little: Counter-Ghost colours. The mast radar is what makes it the "watch" aircraft. |
 
 ### The new drone bomber
 
@@ -48,9 +51,11 @@ either drops bombs and carpet-bombs an area, or is fitted to release small swarm
 
 - **Airframe:** flying wing, about 17 m span and 7 m long, no tail and no cockpit. A wide wing with little drag is
   what gives the long patrol time.
-- **Bomb load-out:** two internal bays; drawn with the bay doors open and a stick of nine bombs falling behind it
-  (the carpet-bombing run).
-- **Swarm load-out:** the same bays hold a dispenser; drawn spilling a dozen small pop-out-wing drones.
+- **Bomb load-out (R4):** two internal bays; drawn with a stick of finned bombs falling in a curve from the bays,
+  nose-down further along the stick, and the earlier bombs already bursting in a line on the ground with smoke
+  drifting back (the carpet-bombing run).
+- **Swarm load-out (R4):** the same bays hold a dispenser; drawn with four drones just released, wings still folded,
+  and fourteen with wings out fanning forward and down in a spreading formation.
 - **Suggested behaviour (not built):** orbits a point the player sets; one load-out per sortie, chosen at its pad;
   slow, expensive, and an obvious target for the CAP Knife class.
 - **What it still needs before it can exist in the game:** a name, a definition and stats, a home building, and its
@@ -62,22 +67,33 @@ either drops bombs and carpet-bombs an area, or is fitted to release small swarm
 | Design | Real basis | Taken from it | Our addition |
 |---|---|---|---|
 | Suit Cage | Modular steel arms vaults (Armag multiplex and portable armories built to the military arms-storage rules) and high-density weapon racks. | A row of windowless steel vault modules, one heavy door each, bolted side by side; alarm, fence. | Powered suits on the racks; a monorail hoist to bring a suit out. |
-| Cage Dock | Container handling yards (Kalmar RT240 rough-terrain container handler: 53,000 lb loads) and Hesco earth-filled barrier walls at forward bases. The straddle lane and the entry-control booth are general knowledge. | Saddles that hold a load at lifting height in a marked lane, gabion blast walls, guard booth with a drop arm. | Containment capsules and their umbilical gantry, sized for the approved Suit Cage Truck to drive over. |
-| Mule Stall | Ghost Robotics Vision 60 (wireless charging station for round-the-clock use); DARPA LS3 pack robot. | Floor charging pads the robots stand on. | Camouflage net on poles (field practice, general knowledge), generator container, load rack. |
+| Cage Dock **R4** | Container handling yards (Kalmar RT240 rough-terrain container handler: 53,000 lb loads) and Hesco earth-filled barrier walls at forward bases. The straddle lane is general knowledge. | Saddles that hold a load at lifting height in a marked lane, gabion blast walls. R4: the gate booth and drop arm are removed. | Containment capsules and their umbilical gantry, sized for the approved Suit Cage Truck to drive over. |
+| Mule Stall **R4** | Ghost Robotics Vision 60 (charging station for round-the-clock use); DARPA LS3 pack robot; ordinary truck loading docks and roller conveyors (general knowledge). | A charging post per robot; a dock at the height of the load bed. | Everything is sized from our Exo Mule model: dock 1.4 m high (its cargo deck), stalls 1.6 m wide, painted hoof marks, a rail hoist lowering a crate into the empty stall. Two Mules are drawn in their stalls. |
 | Ghost-Runner Bay | Hesco bastion revetments at forward bases; the U-shaped soil-filled aircraft revetment described by US Air Force civil engineers. | U of gabions, two courses at the back, with the vehicle parked nose-out. | Fuel bladder, alert mast with siren and beacon, scramble line. |
-| CAP Strip | Anduril Roadrunner's Nest: the sealed, climate-controlled box the interceptor launches from and returns to. | A box per aircraft, opening to launch; no runway at all. | Boxes scaled to our Knife; recovery circle; control shelter and flat-panel radar. The name "strip" no longer fits: see the open points. |
-| UGV Nest | Milrem THeMIS class ground robots and how they are shipped and housed (containers, an air-drop cage); drone-in-a-box hangars. | Container garages with drop ramps, robots charging outside. | Control cabin stacked on top with link mast and dish. |
-| Shade Dart Pad | Marine expeditionary airfield AM-2 matting: aluminium panels laid brickwork-fashion, rated for vertical landings. | The mat surface and its pattern. | Downwash pit grating for the lift fans and louvred blast fences (hover pits and blast fences: general knowledge), optical landing light bar. |
+| CAP Strip **R4** | Anduril Roadrunner's Nest (a sealed box the interceptor launches from and returns to); containerised missile launchers with an erector (Typhon: Mk 41 cells in a 40 ft container; Lockheed's 10 ft container launcher with a hinged roof). | A box per aircraft; roof leaves that open; a strongback and ram that stand the round upright. | The Knife lies flat inside and is stood on its tail over a blast-grate table with a flame bucket, and lands back on the same table. Three clear states for animation: shut, leaves open, erected. |
+| UGV Nest **R4** | Milrem THeMIS class ground robots and how they are shipped and housed (containers, an air-drop cage); ISO 20 ft container dimensions (general knowledge: 6.06 x 2.44 x 2.59 m, door 2.34 x 2.28 m). | Container garages with drop ramps. R4: containers redrawn to the true dimensions, a 37-degree stair with handrails to a landing at a 2 m door, posts under the cabin overhang, and the robot under the stair removed. | Control cabin stacked on top with link mast and dish. |
+| Shade Dart Pad **R4** | Hover pits and grated decks used for vertical-lift jet testing, and offshore helideck practice (CAP 437: perimeter safety nets, flush perimeter lights). The hover-pit point is general knowledge. | An open grating the fan downwash passes through; nothing above deck level; nets outboard. | Raised trestle deck; the Dart is drawn parked corner to corner (its 8.8 m wing fits an 8 m pad only that way) on three short legs, to show it lifts straight off. |
+| Understrike Entrance **R4** | Cheyenne Mountain class hardened sites: vehicle tunnel portals and plug-type blast doors (about 23 to 25 t, about 3 ft thick). | Concrete headwall in an earth berm, arched mouth, a door as thick as a wall. | The door rolls aside on floor rails (the real ones swing); ramp going down, vent shafts, pillbox. |
+| Bulwark APC Shed **R4** | Hardened vehicle shelters and tank pens (general knowledge; the search found nothing specific). | Thick walls, slab roof under earth, open front, vehicle nose-out. | One side wall cut short for crew access; our APC drawn inside with its shield clear of the roof. |
+| Ward Coach House **R4** | Military vehicle maintenance bays and the mobile column lifts used on MRAP-class trucks (general knowledge; the search for the Army's standard maintenance facility returned nothing). | Open portal-frame shed, overhead travelling crane, column lifts, tyre rack, oil store. | The Ward Coach drawn on the lifts with a power pack on the hook. |
+| Seismic Bay **R4** | Seismic vault and borehole stations (sensors on bedrock pads or down boreholes under insulated vaults) and the US Army's tunnel detection work with buried seismic and acoustic sensor lines. | White borehole vaults in a line, signal cables to a recorder room, solar power, telemetry mast, a line of geophone stakes. | Earth-topped concrete bay with the crawler's service door; a steel calibration plate. |
+| Insert VTOL Pad **R4** | Forward arming and refuelling points and AM-2 landing mat. The search found little layout detail, so the layout is general knowledge. | Mat pad, bermed fuel bladder with pump and hose, cargo pallets, ready shelter. | Tiltrotor markings (fuselage line and two proprotor circles); control cab on stilts. |
+| Watch Helipad **R4** | Offshore helidecks built to CAP 437 (perimeter safety net, green perimeter lights, yellow touchdown circle, white H). | Net, lights, circle and H; fire monitor, lit windsock. | The mushroom tower itself (kept at the owner's request), with raking struts and a wider glazed operations ring. |
 
 ## Open points for the owner
 
 1. **The drone bomber is a picture only.** Say if it should go ahead, and what it is called.
-2. **CAP Strip is no longer a strip.** With a tail-sitter there is no runway. Keep the name, or rename (CAP Nest?).
-3. **Sizes.** The Knife is drawn about three times the size of the real Roadrunner so it reads as an aircraft; the
-   nest boxes are tall to match. The sensor drone is drawn at real size and is small.
-4. **Medevac Hook is nearly a plain Black Hawk.** That was the brief (real hardware), but it is the least original.
-5. **Leviathan is no longer a round borer.** It is a mining machine by ancestry, which the brief allows ("real
-   tunnel boring machines"), but it breaks the family look of the other eleven.
+2. **CAP Strip is not a strip.** It is two launch nests. Keep the name, or rename (CAP Nest?).
+3. **Sizes.** The Knife is drawn about three times the size of the real Roadrunner so it reads as an aircraft. The
+   sensor drone is drawn at real size and is small.
+4. **Medevac Hook and Watch Rotor are nearly the real aircraft** (Black Hawk, Apache). That was the brief, but they
+   are the least original.
+5. **Several buildings now show a unit parked in them** (Mule Stall, APC Shed, Coach House, CAP Strip, Shade Dart
+   Pad, UGV Nest, Ghost-Runner Bay). On the sheet that shows the fit. In the game the building sprite would normally
+   be drawn empty; say if any should keep its unit.
+6. **Shade Dart Pad:** the Dart's wing is wider than the pad's side, so it only fits corner to corner.
+7. **Understrike Entrance:** the mouth is 4.6 m wide. Infantry and light vehicles fit; the large borers do not, and
+   were never meant to use it.
 
 ## Sources (search result summaries read 2026-12-02)
 
@@ -103,3 +119,9 @@ Site address only where the exact page address was not kept.
 - AM-2 matting: https://www.navair.navy.mil/product/expeditionary-airfields-0
 - Longwall roof supports: US patent texts returned by the search (image-ppubs.uspto.gov)
 - Rectangular shields (not used): https://www.slideshare.net/slideshow/2022engtbm/251784616
+- **Fourth round: no addresses kept.** The fourth-round references were looked up the same way (web search,
+  summaries only) but the result addresses were not recorded, so none are listed. The searches were: the 17.6 m
+  Herrenknecht Mixshield (Tuen Mun to Chek Lap Kok); the Namer heavy APC and its engineer variant; the AH-64E
+  Apache; the Cheyenne Mountain blast doors and portals; forward arming and refuelling points; CAP 437 helideck
+  rules; containerised missile launchers (Typhon, Lockheed's 10 ft container launcher); seismic vault and borehole
+  stations; US Army tunnel detection. Treat every fourth-round figure as unverified until someone opens a source.
