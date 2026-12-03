@@ -71,7 +71,7 @@ static func on_tick(w: SimWorld) -> void:
 			_farm(w, st, fid)
 	# forget units that are gone or healed
 	for uid in (st.back as Dictionary).keys():
-		var e = w.entities.get(int(uid))
+		var e = w.entities.get(int(uid))  # AI-FAIR: own unit ids this layer ordered back itself
 		if e == null or w.tick >= int(st.back[uid]):
 			st.back.erase(uid)
 
@@ -153,11 +153,11 @@ static func _mission(w: SimWorld, st: Dictionary, fid: int, units: Array) -> voi
 	var home := Vector2(w.factions[fid].spawn)
 	var target := -1
 	var td := 1.0e9
-	var mem: Dictionary = w.memory.get(fid, {})
+	var mem: Dictionary = w.memory[fid]
 	var mids: Array = mem.keys()
 	mids.sort()
 	for id in mids:
-		var b = w.entities.get(int(id))
+		var b = w.entities.get(int(id))  # AI-FAIR: ids from this side's own intel memory (what it has seen)
 		if b == null or String(b.kind) != "building" or not w.is_enemy(fid, int(b.owner)) or not Content.building(String(b.def)).has("produces"):
 			continue
 		var d := (b.pos as Vector2).distance_to(home)
