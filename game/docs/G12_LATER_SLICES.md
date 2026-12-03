@@ -64,7 +64,7 @@ Reading: the average stays well inside the budget up to 1500 units. Single ticks
 (a short hitch when a very large group is given one order). Drawing cost was not measured; that needs a windowed
 run on the owner's machine. Not done: level-of-detail changes for very large armies.
 
-## Slice 5: art backlog redraws (next)
+## Slice 5: art backlog redraws (5a designs drawn, awaiting owner approval)
 
 From `g12/G12_ART_BACKLOG.md`. Machine first, then Human B, then the rest.
 
