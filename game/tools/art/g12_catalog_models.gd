@@ -33,22 +33,22 @@ const ALT := 3.2
 
 ## [key, label, catalog id and role]. "2X" = drawn at twice real size so a small unit can be judged.
 const MACHINE_AIR := [
-	["new_m01_wasp", "M-01 WASP (3X + TRUE SIZE)", "01B TACTICAL QUADROTOR, 1.6 M"], ["new_m02_hornet", "M-02 HORNET", "01C TWIN-ENGINE ATTACK DRONE"],
-	["new_m03_reaper", "M-03 REAPER", "02A AUTONOMOUS GUNSHIP"], ["new_m04_dreadwing", "M-04 DREADWING", "02D HUNTER-KILLER"],
-	["new_m05_wraith", "M-05 WRAITH (10X + TRUE SIZE)", "03D COVERT INFILTRATION DRONE, 1 M"], ["new_m06_raptor", "M-06 RAPTOR", "04D DELTA-WING INTERCEPTOR"],
+	["new_m01_wasp", "M-01 STINGER (3X + TRUE SIZE)", "01B TACTICAL QUADROTOR, 1.6 M"], ["new_m02_hornet", "M-02 HORNET", "01C TWIN-ENGINE ATTACK DRONE"],
+	["new_m03_reaper", "M-03 HARRIER", "02A AUTONOMOUS GUNSHIP"], ["new_m04_dreadwing", "M-04 DREADWING", "02D HUNTER-KILLER"],
+	["new_m05_wraith", "M-05 PHANTOM (10X + TRUE SIZE)", "03D COVERT INFILTRATION DRONE, 1 M"], ["new_m06_raptor", "M-06 RAPTOR", "04D DELTA-WING INTERCEPTOR"],
 	["new_m07_watcher", "M-07 WATCHER (13X + TRUE SIZE)", "05A COMPACT OPTICAL SCOUT, 0.4 M"],
 	["new_m17_eclipse", "M-17 ECLIPSE (4X + TRUE SIZE)", "19B ADVANCED SPHERICAL DRONE, 1.2 M"]]
 const MACHINE_GROUND := [
 	["new_m09_mauler", "M-09 MAULER (2.6X + TRUE SIZE)", "08D HEAVY PREDATORY MACHINE, BEAR SIZE"], ["new_m10_jackal", "M-10 JACKAL (2.6X + TRUE SIZE)", "09B WHEELED COMBAT DRONE, 2.6 M"],
-	["new_m11_leviathan", "M-11 LEVIATHAN", "09C HEAVY AUTONOMOUS TANK"], ["new_m12_crawler", "M-12 CRAWLER", "09D ALL-TERRAIN COMBAT ROVER"],
+	["new_m11_leviathan", "M-11 JUGGERNAUT", "09C HEAVY AUTONOMOUS TANK"], ["new_m12_crawler", "M-12 ROVER", "09D ALL-TERRAIN COMBAT ROVER"],
 	["new_m13_arachnid", "M-13 ARACHNID", "10A ARMORED SPIDER TANK"], ["new_m14_enforcer", "M-14 ENFORCER (3.2X + TRUE SIZE)", "11C HUMANOID COMBAT UNIT, 2.1 M"],
-	["new_m15_colossus", "M-15 COLOSSUS", "11D HEAVY BIPEDAL WALKER"], ["new_m16_harvester", "M-16 HARVESTER", "13B SALVAGE COLLECTOR"]]
+	["new_m15_colossus", "M-15 GOLIATH", "11D HEAVY BIPEDAL WALKER"], ["new_m16_harvester", "M-16 SALVOR", "13B SALVAGE COLLECTOR"]]
 const HUMAN := [
-	["new_ah01_sentinel", "AH-01 SENTINEL (2X + TRUE SIZE)", "01B TACTICAL QUADROTOR, 2.4 M"], ["new_ah02_overlord", "AH-02 OVERLORD", "02B HEAVY VTOL GUNSHIP"],
-	["new_ah03_falcon", "AH-03 FALCON", "04A SUPERSONIC INTERCEPTOR"], ["new_ah04_tempest", "AH-04 TEMPEST", "04D DELTA-WING INTERCEPTOR"],
-	["new_ah05_panthera", "AH-05 PANTHERA (2.5X + TRUE SIZE)", "08C MECHANICAL PANTHER, 2.4 M"], ["new_ah06_bastion", "AH-06 BASTION (2.5X + TRUE SIZE)", "09B WHEELED COMBAT DRONE, 1.9 M"],
-	["new_ah07_aegis", "AH-07 AEGIS (3.2X + TRUE SIZE)", "HUMANOID ASSAULT ROBOT, 2.1 M, ROUND 7"], ["new_ah08_mule", "AH-08 MULE (2X)", "13B GROUND LOGISTICS ROVER"],
-	["new_ah09_lifeline", "AH-09 LIFELINE", "14A FLYING MEDICAL ASSISTANT"], ["new_ah10_guardian", "AH-10 GUARDIAN (6X + IN USE AT TRUE SIZE)", "15B SHIELD PROJECTOR, 0.3 M, FRONT WALL COVERS A SOLDIER"]]
+	["new_ah01_sentinel", "AH-01 OUTRIDER (2X + TRUE SIZE)", "01B TACTICAL QUADROTOR, 2.4 M"], ["new_ah02_overlord", "AH-02 OVERLORD", "02B HEAVY VTOL GUNSHIP"],
+	["new_ah03_falcon", "AH-03 FALCON", "04A SUPERSONIC INTERCEPTOR"], ["new_ah04_tempest", "AH-04 STORMWING", "04D DELTA-WING INTERCEPTOR"],
+	["new_ah05_panthera", "AH-05 PANTHERA (2.5X + TRUE SIZE)", "08C MECHANICAL PANTHER, 2.4 M"], ["new_ah06_bastion", "AH-06 RAMPART (2.5X + TRUE SIZE)", "09B WHEELED COMBAT DRONE, 1.9 M"],
+	["new_ah07_aegis", "AH-07 VANGUARD (3.2X)", "HUMANOID ASSAULT ROBOT, 1.93 M, ROUND 8"], ["new_ah08_mule", "AH-08 PACKHORSE (2X)", "13B GROUND LOGISTICS ROVER"],
+	["new_ah09_lifeline", "AH-09 LIFELINE", "14A FLYING MEDICAL ASSISTANT"], ["new_ah10_guardian", "AH-10 PALADIN (6X + IN USE AT TRUE SIZE)", "15B SHIELD PROJECTOR, 0.3 M, FRONT WALL COVERS A SOLDIER"]]
 
 
 static func build(id: String, S: Array, T: Dictionary) -> void:
@@ -76,7 +76,9 @@ static func build(id: String, S: Array, T: Dictionary) -> void:
 		"new_ah04_tempest": _place(tempest, S, Ta, 0.7, Vector3.ZERO)
 		"new_ah05_panthera": _dual(panthera, S, T, 1.0, 2.5, 7.0)
 		"new_ah06_bastion": _dual(bastion, S, T, 1.0, 2.5, 6.0)
-		"new_ah07_aegis": _dual(aegis, S, T, 1.0, 3.2, 6.5)
+		"new_ah07_aegis":
+			_place(aegis, S, T, 3.2, Vector3.ZERO)
+			_place(aegis_small, S, T, 1.0, Vector3(6.5, -6.5, 0))
 		"new_ah08_mule": _x2(mule_rover, S, T, 2.0)
 		"new_ah09_lifeline": lifeline(S, Ta)
 		"new_ah10_guardian":
@@ -1356,3 +1358,67 @@ static func _drive(pt: Dictionary, T: Dictionary, c: Vector3, s: float, rad: flo
 ## AH-07 Aegis with the rifle in the shoulder, firing.
 static func aegis_fire(S: Array, T: Dictionary) -> void:
 	aegis(S, T, true)
+
+
+## AH-07 at game size, 1.93 m (half a head taller than a soldier). The detailed model turns to noise at 19 pixels,
+## so this is the same robot built from a few big parts with strong contrast, the way the game's soldiers are
+## drawn: dark frame, light grey head, shoulder guards, shin plates and feet, one orange eye, an orange chest vent,
+## an orange strip down each shin and a light rifle with a dark muzzle. Same stance and the same two rifle poses.
+static func aegis_small(S: Array, T: Dictionary, fire := false) -> void:
+	var un: Array = L.rp(Color8(34, 35, 40))
+	var g0: Array = L.rp(Color8(70, 72, 78))
+	var g1: Array = L.rp(Color8(118, 120, 126))
+	var g2: Array = L.rp(Color8(172, 174, 178))
+	var OR := Color8(255, 122, 36)
+	var E := {"edge": false}
+	var pt := M.part(S, 1)
+	for s: float in [-1.0, 1.0]:
+		var hip := Vector3(0.0, s * 0.15, 1.06)
+		var knee := Vector3(0.08 + s * 0.08, s * 0.22, 0.62)
+		var ank := Vector3(-0.02 + s * 0.1, s * 0.28, 0.14)
+		L.beam(pt, T, hip, knee, 0.15, 0.16, g0, E)                                                 # thigh
+		L.beam(pt, T, hip + Vector3(0.08, 0, -0.08), knee + Vector3(0.08, 0, 0.1), 0.15, 0.05, g1, E)   # thigh plate
+		L.beam(pt, T, knee, ank, 0.12, 0.13, g0, E)                                                 # shin frame
+		L.beam(pt, T, knee + Vector3(0.07, 0, -0.04), ank + Vector3(0.08, 0, 0.08), 0.15, 0.06, g2, E)   # shin plate
+		M.dline(pt, T, knee + Vector3(0.105, 0, -0.14), ank + Vector3(0.115, 0, 0.12), OR, Vector3(1, 0, 0))
+		L.bx(pt, T, ank.x - 0.12, ank.x + 0.26, ank.y - 0.1, ank.y + 0.1, 0.0, 0.13, g1, Vector3(0.04, 0.0, 0.03), E)   # foot
+	L.bx(pt, T, -0.11, 0.11, -0.16, 0.16, 0.98, 1.18, un, Vector3.ZERO, E)                          # pelvis
+	var up := M.part(S, 2)
+	L.bx(up, T, -0.1, 0.1, -0.13, 0.13, 1.16, 1.3, un, Vector3.ZERO, E)                             # waist
+	L.bx(up, T, -0.19, 0.17, -0.22, 0.22, 1.28, 1.62, un, Vector3(0.02, 0.02, 0.03), E)             # chest
+	L.bx(up, T, -0.26, -0.19, -0.15, 0.15, 1.32, 1.62, g0, Vector3.ZERO, E)                          # pack
+	_lit(up, T, Vector3(-0.262, 0.0, 1.47), Vector3(0, 0.09, 0), Vector3(0, 0, 0.03), OR, Vector3(-1, 0, 0))
+	L.bx(up, T, 0.15, 0.2, -0.17, 0.17, 1.36, 1.6, g0, Vector3.ZERO, E)                             # chest plate
+	_lit(up, T, Vector3(0.203, 0.07, 1.5), Vector3(0, 0.06, 0), Vector3(0, 0, 0.07), OR, Vector3(1, 0, 0))   # vent
+	L.rod(up, T, Vector3(-0.17, 0.12, 1.64), Vector3(-0.18, 0.12, 2.16), 0.012, un, 3)              # aerial
+	for s: float in [-1.0, 1.0]:
+		L.bx(up, T, -0.15, 0.15, s * 0.27, s * 0.45, 1.46, 1.7, g1, Vector3(0.03, 0.02, 0.04), E)  # shoulder guard
+		_lit(up, T, Vector3(0.0, s * 0.452, 1.6), Vector3(0.05, 0, 0), Vector3(0, 0, 0.05), OR, Vector3(0, s, 0))
+	var ga := Vector3(0.02, 0.24, 1.5) if fire else Vector3(0.1, 0.24, 1.3)
+	var gb := Vector3(1.12, 0.18, 1.48) if fire else Vector3(0.72, -0.66, 1.12)
+	var gd := gb - ga
+	var el_r := Vector3(0.02, 0.44, 1.28) if fire else Vector3(-0.05, 0.46, 1.24)
+	var el_l := Vector3(0.32, -0.34, 1.3) if fire else Vector3(0.22, -0.44, 1.26)
+	for e: Array in [[1.0, el_r, ga + gd * 0.3], [-1.0, el_l, ga + gd * 0.62]]:
+		var s: float = e[0]
+		var el: Vector3 = e[1]
+		var hn: Vector3 = e[2]
+		L.beam(up, T, Vector3(0.0, s * 0.34, 1.52), el, 0.11, 0.12, un, E)                          # upper arm
+		L.beam(up, T, el, hn, 0.12, 0.13, g1, E)                                                    # forearm
+	var gun := M.part(S, 3)
+	L.beam(gun, T, ga, ga + gd * 0.84, 0.07, 0.12, g2, E)                                           # rifle
+	L.beam(gun, T, ga + gd * 0.84, gb, 0.045, 0.05, un, E)                                          # barrel and muzzle
+	L.beam(gun, T, ga + gd * 0.42 - Vector3(0, 0, 0.06), ga + gd * 0.45 - Vector3(0, 0, 0.24), 0.06, 0.09, g0, E)   # magazine
+	if fire:
+		M.dpoly(gun, T, [gb + Vector3(0, 0, 0.05), gb + gd.normalized() * 0.22, gb - Vector3(0, 0, 0.05)], HOT, Vector3.ZERO)
+	var hd := M.part(S, 4)
+	var Th := M.sub(T, Vector3(0.02, 0.0, 0.0), 0.0 if fire else -0.55)
+	L.cylz(hd, Th, 0.0, 0.0, 1.6, 1.72, 0.06, un, 6, E)                                            # neck
+	L.bx(hd, Th, -0.12, 0.14, -0.15, 0.15, 1.72, 1.86, g0, Vector3.ZERO, E)                         # head
+	L.bx(hd, Th, -0.14, 0.17, -0.17, 0.17, 1.86, 1.93, g2, Vector3(0.04, 0.02, 0.02), E)             # brow slab
+	_lit(hd, Th, Vector3(0.142, 0.02, 1.79), Vector3(0, 0.12, 0), Vector3(0, 0, 0.05), Color8(34, 35, 40), Vector3(1, 0, 0))   # face band
+	_lit(hd, Th, Vector3(0.144, -0.08, 1.79), Vector3(0, 0.05, 0), Vector3(0, 0, 0.05), OR, Vector3(1, 0, 0))                 # eye
+
+
+static func aegis_small_fire(S: Array, T: Dictionary) -> void:
+	aegis_small(S, T, true)
