@@ -1,6 +1,6 @@
 # G12 first slice — "Tunnel Fleet": own art for the borrowed 55, and twelve real borers
 
-**Status:** PROPOSED 2026-12-02. The owner answered the five open questions the same day (see "Owner decisions" below); approval of the scope as a whole is still pending. Nothing is built. This document and its two audits are the only changes on `g12-scope`, which was cut from `origin/g11.1-understrike-fullscreen` at `6389ead2` because `origin/g11` is still at `b47851e1` and does not contain the G11.1 close-out. No game code, content or art was touched.
+**Status:** APPROVED by the owner 2026-12-02, with the five answers under "Owner decisions" below. Development has not started; nothing is built. This document and its two audits are the only changes on `g12-scope`, which was cut from `origin/g11.1-understrike-fullscreen` at `6389ead2` because `origin/g11` is still at `b47851e1` and does not contain the G11.1 close-out. No game code, content or art was touched.
 
 **Audits behind this scope:** [shared art](g12/G12_ART_SHARING_AUDIT.md) (with [the full roster](g12/g12_art_roster.csv)) and [MB borers](g12/G12_MB_BORER_AUDIT.md).
 
