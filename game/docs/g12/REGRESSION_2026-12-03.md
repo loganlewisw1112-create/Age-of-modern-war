@@ -1,0 +1,33 @@
+# G12 full regression, 2026-12-03
+
+Commit `eb73a2dd` on `g12-tunnel-fleet`. Every `tests/test_*.gd` file (266), run with `bash tests/run.sh --only=...`
+in five parallel groups. The four failures first seen in groups 2 and 4 were run again alone and failed the same way.
+
+| Group | Files | Passed | Failed |
+|---|---|---|---|
+| 0 | 53 | 416 | 0 |
+| 1 | 54 | 402 | 1 |
+| 2 | 53 | 384 | 3 |
+| 3 | 53 | 400 | 3 |
+| 4 | 53 | 394 | 1 |
+| Total | 266 | 1996 | 8 |
+
+## Failures waiting on an owner decision (known before this run)
+
+| Test | What fails | Decision needed |
+|---|---|---|
+| `test_hive9::test_catalog_ge_60` | The blended Machine catalog has fewer than 60 units | Machine roster count |
+| `test_maps::test_maps_json_matches_generators` | `maps.json` lists 11 skirmish maps, the test expects 6 | Skirmish map count |
+| `test_art_g3b::test_g3b_units` | 25 unit sheets have frames over the 128 px limit | Frame size limit |
+
+## Failures found by this run (caused by earlier G12 slices, not yet fixed)
+
+| Test | What fails | Cause |
+|---|---|---|
+| `test_art_machine::test_machine_units` | 14 Machine units have no bright cyan pixel in the idle views; `m_maint_swarm` has no walk frames | The slice 5a and catalog redraws (`g12_machine`, `g12_catalog`) use red-orange eyes and, on these units, no cyan line. `m_maint_swarm` used to be skipped as G5 art; its redraw lives in `g12_machine`, so the skip no longer applies. |
+| `test_art_machine::test_drone_air_fields` | `m_interceptor_swarm` shadow is empty at its pivot | Same skip: the swarm's shadow is several blobs, and the unit was not checked here while its art was in `g5_air`. |
+| `test_view5::test_g5_art_groups_merged` | `a_hmg_team` art path is not under `g5_units` | Slice 5c (`g12_fit`) replaces that sheet on purpose. The test still names the old folder. |
+| `test_anim61::test_split_atlas_blocks` | Packed sheet of `a_overlord` is 2088 px wide, limit 2046 | The `g12_catalog` redraw has 238 px frames. It needs a wide atlas page. |
+| `test_elevation::test_builtin_maps_validate_reachable` | The five `proc_*_m` maps have one height level | The slice 8 map generator makes flat maps. |
+
+None of these is weakened or skipped. Fixes are owed in a later commit.
