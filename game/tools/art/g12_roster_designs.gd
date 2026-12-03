@@ -1,6 +1,6 @@
 extends SceneTree
 ## G12 ART-02: design contact sheets for the 52 non-borer entries of assets/art/shared_roster.json (21 buildings,
-## 14 infantry, 10 vehicles, 7 aircraft). One facing each. Design proposals for the owner's review only: nothing is
+## 14 infantry, 10 vehicles, 7 aircraft), plus new unit proposals (keys starting new_). One facing each. Design proposals for the owner's review only: nothing is
 ## written under assets/, shared_roster.json is not changed and no art group or definition changes.
 ##   godot --headless --path . -s tools/art/g12_roster_designs.gd                # writes docs/g12/contact/
 ##   godot --headless --path . -s tools/art/g12_roster_designs.gd -- --out=<dir> [--only=vehicles,aircraft,buildings,infantry]
@@ -27,8 +27,8 @@ func _init() -> void:
 		_models("vehicles", V.VEHICLES, func(id, S, T): V.build(id, S, T), 5, 3, true,
 			"G12 ART-02 - 10 VEHICLE DESIGNS FOR THE BORROWED ROSTER (PROPOSAL)")
 	if only.is_empty() or only.has("aircraft"):
-		_models("aircraft", V.AIRCRAFT, func(id, S, T): V.build(id, S, T), 4, 3, true,
-			"G12 ART-02 - 7 AIRCRAFT DESIGNS FOR THE BORROWED ROSTER (PROPOSAL, DRAWN IN FLIGHT)")
+		_models("aircraft", V.AIRCRAFT + V.NEW_AIRCRAFT, func(id, S, T): V.build(id, S, T), 3, 3, true,
+			"G12 ART-02 - 7 AIRCRAFT DESIGNS FOR THE BORROWED ROSTER + 1 NEW DRONE BOMBER (PROPOSAL, DRAWN IN FLIGHT)")
 	if only.is_empty() or only.has("buildings"):
 		_models("buildings_1", B.LIST.slice(0, 11), func(id, S, T): B.build(id, S, T), 4, 2, true,
 			"G12 ART-02 - BUILDING DESIGNS 1 OF 2 FOR THE BORROWED ROSTER (PROPOSAL)")
@@ -47,7 +47,8 @@ func _models(name: String, list: Array, build: Callable, cols: int, zoom: int, f
 	var sil: Array = []
 	for e in list:
 		var id: String = e[0]
-		_ids[id] = true
+		if not id.begins_with("new_"):   # new unit proposals are not roster entries
+			_ids[id] = true
 		var r := L.render(func(S, T): build.call(id, S, T), 0.0, 460, 420, Vector2(230, 300), 40 + cells.size())
 		cells.append({"img": r.img, "pivot": r.pivot, "label": String(e[1]), "sub": String(e[2]), "figure": figure})
 		var s := L.silhouette(r.img)

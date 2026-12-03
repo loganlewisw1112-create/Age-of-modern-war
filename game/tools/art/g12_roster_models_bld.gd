@@ -6,6 +6,7 @@ extends RefCounted
 const P = preload("res://tools/art/pix.gd")
 const M = preload("res://tools/art/g7_cn_mesh.gd")
 const L = preload("res://tools/art/g12_lib.gd")
+const V = preload("res://tools/art/g12_roster_models_veh.gd")   # the units some buildings show parked
 
 const CONC := Color8(150, 146, 136)
 const CONC_D := Color8(112, 110, 104)
@@ -15,6 +16,7 @@ const ROOF := Color8(70, 74, 78)
 const SLATE := Color8(72, 80, 94)
 const STONE := Color8(140, 134, 120)
 const EARTH := Color8(88, 98, 64)
+const SAND := Color8(156, 140, 104)
 const ASPH := Color8(64, 66, 66)
 const STEEL := Color8(126, 126, 118)
 const STEEL_D := Color8(78, 80, 78)
@@ -291,102 +293,118 @@ static func workshop(S: Array, T: Dictionary) -> void:
 		L.bx(tk, T, f - 0.15, f + 0.15, 2.0, 3.2, 0.12, 0.5, L.rp(CONC_D))
 
 
-## Suit Cage: round strongroom. A squat buttressed drum with barred alcoves where locked suits stand in view,
-## one vault door, a shallow cone roof and a glazed watch cupola.
+## Suit Cage: arms-vault row after the modular steel arms vaults armies bolt together for weapon storage. Three
+## windowless vault modules side by side, each with its own heavy door and lock bars; the middle one stands open on
+## its racked suits, and a monorail hoist carries a suit out on a hook. Alarm strobe, cooler unit, bollards and a
+## security fence on the open side.
 static func suit_cage(S: Array, T: Dictionary) -> void:
-	_slab(S, T, 2)
+	var gr := _slab(S, T, 2)
+	_top(gr, T, 0.5, 3.7, -3.6, 3.0, 0.12, ASPH)
 	var pt := M.part(S, 1)
-	var R := 3.2
-	L.cylz(pt, T, 0.0, 0.0, 0.0, 4.2, R, L.rp(CONC_D), 12)
-	var ap := R * cos(PI / 12.0) + 0.03
-	var hw := R * sin(PI / 12.0) - 0.22
-	for k: int in [-1, 0, 1, 2, 3, 4]:
-		var a := TAU * k / 12.0
-		var n := Vector3(cos(a), sin(a), 0)
-		var t := Vector3(-sin(a), cos(a), 0)
-		var c := n * ap
-		if k == 1:   # vault door
-			var rim: Array = []
-			var hub: Array = []
-			for i in 12:
-				var q := TAU * i / 12.0
-				rim.append(c + t * cos(q) * 0.72 + Vector3(0, 0, 1.5 + sin(q) * 1.3))
-				hub.append(c + n * 0.03 + t * cos(q) * 0.55 + Vector3(0, 0, 1.5 + sin(q) * 1.0))
-			M.dpoly(pt, T, rim, DARK, n)
-			M.dpoly(pt, T, hub, STEEL, n)
-			M.dline(pt, T, c + n * 0.05 - t * 0.4 + Vector3(0, 0, 1.5), c + n * 0.05 + t * 0.4 + Vector3(0, 0, 1.5), DARK, n)
-			M.dline(pt, T, c + n * 0.05 + Vector3(0, 0, 0.8), c + n * 0.05 + Vector3(0, 0, 2.2), DARK, n)
-			M.dline(pt, T, c - t * hw + Vector3(0, 0, 3.2), c + t * hw + Vector3(0, 0, 3.2), HAZ, n)
-			continue
-		M.dpoly(pt, T, [c - t * hw + Vector3(0, 0, 1.0), c + t * hw + Vector3(0, 0, 1.0), c + t * hw + Vector3(0, 0, 3.5),
-			c - t * hw + Vector3(0, 0, 3.5)], HOLE, n)                                       # alcove
-		M.dpoly(pt, T, [c + n * 0.02 - t * 0.22 + Vector3(0, 0, 1.1), c + n * 0.02 + t * 0.22 + Vector3(0, 0, 1.1),
-			c + n * 0.02 + t * 0.22 + Vector3(0, 0, 2.9), c + n * 0.02 - t * 0.22 + Vector3(0, 0, 2.9)], PALE, n)   # suit
-		M.dpx(pt, T, c + n * 0.04 + Vector3(0, 0, 3.1), AMBER, n)
-		for j in 3:
-			var o := -hw + hw * j
-			M.dline(pt, T, c + n * 0.05 + t * o + Vector3(0, 0, 1.0), c + n * 0.05 + t * o + Vector3(0, 0, 3.5), STEEL_D, n)   # bars
-		if k == 0 or k == 3:
-			M.dpoly(pt, T, [c - t * hw + Vector3(0, 0, 3.7), c + t * hw + Vector3(0, 0, 3.7), c + t * hw + Vector3(0, 0, 4.05),
-				c - t * hw + Vector3(0, 0, 4.05)], TEAMG, n, true)
-	for i in 6:
-		var a := TAU * (i + 0.25) / 6.0
-		var b := Vector3(cos(a), sin(a), 0) * (R + 0.15)
-		L.bx(pt, T, b.x - 0.32, b.x + 0.32, b.y - 0.32, b.y + 0.32, 0.0, 4.5, L.rp(CONC), Vector3(0.1, 0.1, 0.1))   # buttress
-	var rf := M.part(S, 2)
-	L.cylz(rf, T, 0.0, 0.0, 4.2, 5.3, R + 0.35, L.rp(ROOF), 12, {}, 1.2)
-	L.cylz(rf, T, 0.0, 0.0, 5.3, 6.1, 1.0, L.rp(CGD), 8)
-	for i in 8:
-		var a := TAU * i / 8.0
-		M.dpx(rf, T, Vector3(-sin(a) * 1.02, cos(a) * 1.02, 5.75), GLASS, Vector3(-sin(a), cos(a), 0))
-		M.dpx(rf, T, Vector3(-sin(a) * 1.02, cos(a) * 1.02, 5.6), GLASS, Vector3(-sin(a), cos(a), 0))
-	L.cylz(rf, T, 0.0, 0.0, 6.1, 6.6, 1.25, L.rp(ROOF), 8, {}, 0.1)
-	M.dpx(rf, T, Vector3(0, 0, 6.7), AMBER)
+	var st := Color8(164, 168, 166)
+	for i in 3:
+		var r0 := -3.6 + i * 2.2
+		if i == 1:                                                                            # open module: walls only
+			L.bx(pt, T, -3.5, 0.4, r0, r0 + 0.14, 0.12, 3.0, L.rp(st))
+			L.bx(pt, T, -3.5, 0.4, r0 + 1.86, r0 + 2.0, 0.12, 3.0, L.rp(st))
+			L.bx(pt, T, -3.5, -3.36, r0, r0 + 2.0, 0.12, 3.0, L.rp(st))
+			L.bx(pt, T, -3.5, 0.4, r0, r0 + 2.0, 2.86, 3.0, L.rp(st))
+			L.bx(pt, T, -3.36, 0.4, r0 + 0.14, r0 + 1.86, 0.12, 0.2, L.rp(DARK))
+			_wf(pt, T, -3.36, r0 + 0.14, r0 + 1.86, 0.2, 2.86, HOLE)
+			_suit_fig(pt, T, -1.6, r0 + 1.0, 0.2)
+			L.bx(pt, T, 0.4, 0.55, r0 - 0.1, r0 + 0.06, 0.2, 2.86, L.rp(STEEL_D))               # door leaf swung flat
+			L.beam(pt, T, Vector3(0.4, r0 + 1.94, 1.5), Vector3(1.75, r0 + 2.5, 1.5), 0.14, 2.6, L.rp(STEEL_D))   # door leaf swung out
+		else:
+			L.bx(pt, T, -3.5, 0.4, r0, r0 + 2.0, 0.12, 3.0, L.rp(st))
+			_wf(pt, T, 0.4, r0 + 0.25, r0 + 1.75, 0.3, 2.7, Color8(96, 100, 100))               # vault door
+			_wf(pt, T, 0.42, r0 + 0.35, r0 + 1.65, 0.4, 2.6, STEEL_D)
+			for z: float in [0.9, 1.5, 2.1]:
+				M.dline(pt, T, Vector3(0.46, r0 + 0.3, z), Vector3(0.46, r0 + 1.7, z), Color8(40, 42, 44), Vector3(1, 0, 0))   # lock bars
+			M.dpx(pt, T, Vector3(0.47, r0 + 1.0, 1.5), OCHRE, Vector3(1, 0, 0))
+			M.dpx(pt, T, Vector3(0.47, r0 + 1.0, 1.6), OCHRE, Vector3(1, 0, 0))
+			M.dpx(pt, T, Vector3(0.44, r0 + 1.88, 1.6), AMBER, Vector3(1, 0, 0))               # keypad
+		_wf(pt, T, 0.4, r0 + 0.05, r0 + 1.95, 2.78, 2.98, TEAMG, true)
+		for f: float in [-3.4, 0.3]:
+			for q: float in [0.08, 1.92]:
+				M.dpx(pt, T, Vector3(f, r0 + q, 3.04), DARK, Vector3(0, 0, 1))                   # lifting lugs
+	for i in 9:                                                                             # ribbed side of the end vault
+		M.dline(pt, T, Vector3(-3.3 + i * 0.44, 2.82, 0.3), Vector3(-3.3 + i * 0.44, 2.82, 2.85), Color8(128, 132, 130), Vector3(0, 1, 0))
+	L.bx(pt, T, -2.9, -1.7, 2.8, 3.4, 1.3, 2.3, L.rp(CGD))                                  # cooler unit
+	_disc(pt, T, Vector3(-2.3, 3.1, 2.3), 0.4, DARK, 10)
+	var top := M.part(S, 2)
+	L.rod(top, T, Vector3(-2.6, -2.6, 3.0), Vector3(-2.6, -2.6, 3.7), 0.05, L.rp(STEEL_D), 3)
+	M.dpx(top, T, Vector3(-2.6, -2.6, 3.8), RED)
+	M.dpx(top, T, Vector3(-2.6, -2.6, 3.9), RED)
+	L.beam(top, T, Vector3(-3.2, -0.4, 3.35), Vector3(3.5, -0.4, 3.35), 0.26, 0.4, L.rp(OCHRE))   # monorail
+	for s: float in [-1.5, 0.7]:
+		L.rod(top, T, Vector3(3.3, s, 0.12), Vector3(3.3, s, 3.5), 0.1, L.rp(OCHRE), 5)
+	L.beam(top, T, Vector3(3.3, -1.5, 3.55), Vector3(3.3, 0.7, 3.55), 0.2, 0.2, L.rp(OCHRE))
+	L.bx(top, T, 1.75, 2.25, -0.6, -0.2, 2.95, 3.2, L.rp(DARK))                             # hoist trolley
+	M.dline(top, T, Vector3(2.0, -0.4, 2.95), Vector3(2.0, -0.4, 2.75), Color8(30, 30, 30))
+	_suit_fig(top, T, 2.0, -0.4, 0.3)
+	var fn := M.part(S, 2)
+	for i in 6:                                                                             # security fence, open side
+		var f := 0.6 + i * 0.62
+		L.rod(fn, T, Vector3(f, 3.7, 0.12), Vector3(f, 3.7, 2.3), 0.04, L.rp(STEEL_D), 3)
+		L.rod(fn, T, Vector3(f, 3.7, 2.3), Vector3(f, 3.95, 2.6), 0.03, L.rp(STEEL_D), 3)
+	M.dpoly(fn, T, [Vector3(0.6, 3.7, 0.2), Vector3(3.7, 3.7, 0.2), Vector3(3.7, 3.7, 2.3), Vector3(0.6, 3.7, 2.3)], Color(0.7, 0.74, 0.72, 0.22), Vector3(0, 1, 0))
+	M.dline(fn, T, Vector3(0.6, 3.95, 2.6), Vector3(3.7, 3.95, 2.6), Color8(60, 62, 62))
+	for r: float in [-2.6, 0.2, 1.4]:
+		L.cylz(fn, T, 3.6, r, 0.12, 0.95, 0.12, L.rp(HAZ), 6)                                 # bollards
 
 
-## Cage Dock: a row of barred holding pens behind a loading platform, served by a slewing pedestal crane whose
-## jib swings a cage out over the truck lane.
+## Cage Dock: straddle dock. The Suit Cage Truck drives over a capsule and lifts it, so the dock is a container-yard
+## lane: concrete saddles that hold containment capsules at lifting height, a service gantry with umbilicals, an
+## entry-control booth with a drop arm, and earth-filled gabion blast walls on the two back sides.
 static func cage_dock(S: Array, T: Dictionary) -> void:
 	var gr := _slab(S, T, 2)
-	_top(gr, T, -3.7, 3.7, 1.3, 3.7, 0.12, ASPH)
-	M.dline(gr, T, Vector3(-3.6, 1.4, 0.16), Vector3(3.6, 1.4, 0.16), HAZ, Vector3(0, 0, 1))
+	for r: float in [-2.45, 0.55, 3.45]:
+		M.dline(gr, T, Vector3(-2.4, r, 0.15), Vector3(3.7, r, 0.15), HAZ, Vector3(0, 0, 1))  # straddle wheel lanes
 	var pt := M.part(S, 1)
-	L.bx(pt, T, -3.7, 0.9, -3.7, -0.7, 0.0, 2.7, L.rp(CGH))                                 # pen block
-	L.bx(pt, T, -3.8, 1.0, -3.8, -0.6, 2.7, 2.95, L.rp(CGD))
-	_top(pt, T, -2.6, -1.2, -2.8, -1.6, 2.95, TEAMG, true)
-	for i in 3:
-		var f0 := -3.4 + i * 1.45
-		_wr(pt, T, f0, f0 + 1.1, -0.7, 0.95, 2.3, HOLE)
-		for j in 5:
-			M.dline(pt, T, Vector3(f0 + 0.05 + j * 0.25, -0.66, 0.95), Vector3(f0 + 0.05 + j * 0.25, -0.66, 2.3), STEEL, Vector3(0, 1, 0))
-		M.dpx(pt, T, Vector3(f0 + 0.55, -0.66, 2.5), AMBER, Vector3(0, 1, 0))
-	L.bx(pt, T, -3.7, 0.9, -0.7, 1.1, 0.0, 0.9, L.rp(CONC))                                 # platform
-	for i in 6:
-		_wr(pt, T, -3.7 + i * 0.77, -3.3 + i * 0.77, 1.1, 0.6, 0.9, HAZ if i % 2 == 0 else DARK)
-	var cr := M.part(S, 2)
-	var st: Array = L.rp(OCHRE)
-	L.cylz(cr, T, 2.5, -2.3, 0.0, 5.4, 0.7, L.rp(CONC), 8, {}, 0.55)                        # pedestal
-	L.cylz(cr, T, 2.5, -2.3, 5.4, 5.8, 1.0, L.rp(DARK), 10)
-	L.bx(cr, T, 1.6, 3.4, -3.2, -1.5, 5.8, 7.0, st)                                         # machinery house
-	_wr(cr, T, 1.8, 2.6, -1.5, 6.2, 6.8, GLASS)
-	L.bx(cr, T, 1.8, 3.2, -3.9, -3.2, 5.8, 6.6, L.rp(CONC_D))                               # counterweight
-	var tip := Vector3(1.6, 3.0, 9.4)
-	L.beam(cr, T, Vector3(2.5, -1.5, 6.8), tip, 0.34, 0.34, st)                             # jib
+	_hesco(pt, T, -3.85, -2.75, -3.85, 3.85, 0.12, 2.5)
+	_hesco(pt, T, -2.75, 1.6, -3.85, -2.9, 0.12, 2.5)
+	for rc: float in [-0.95, 2.0]:
+		for f: float in [-1.5, 0.9]:
+			L.bx(pt, T, f - 0.3, f + 0.3, rc - 0.95, rc + 0.95, 0.12, 0.75, L.rp(CONC), Vector3(0.05, 0.05, 0.25))   # saddles
+			_wf(pt, T, f + 0.3, rc - 0.5, rc + 0.5, 0.5, 0.74, HOLE)
+	var cap := M.part(S, 1)
+	var rc2 := 2.0
+	L.cylf(cap, T, -2.0, 1.4, 1.0, 1.55, L.rp(PALE), 14, {}, -1.0, rc2)                    # containment capsule in its saddle
+	L.cylf(cap, T, 1.4, 1.85, 1.0, 1.55, L.rp(PALE), 14, {}, 0.55, rc2)
+	L.cylf(cap, T, -2.45, -2.0, 0.55, 1.55, L.rp(PALE), 14, {}, 1.0, rc2)
+	for f: float in [-1.4, 0.8]:
+		L.ring(cap, T, f, 1.55, 1.0, DARK, 20, rc2)
+		L.ring(cap, T, f + 0.08, 1.55, 1.0, DARK, 20, rc2)
+	M.dpoly(cap, T, [Vector3(-0.9, rc2 + 1.02, 1.45), Vector3(0.3, rc2 + 1.02, 1.45), Vector3(0.3, rc2 + 0.9, 2.0), Vector3(-0.9, rc2 + 0.9, 2.0)], Color8(28, 30, 32),
+		Vector3(0, 1, 0.3))
 	for i in 5:
-		var p0 := Vector3(2.5, -1.5, 6.8).lerp(tip, i / 5.0)
-		var p1 := Vector3(2.5, -1.5, 6.8).lerp(tip, (i + 1) / 5.0)
-		M.dline(cr, T, p0 + Vector3(0, 0, 0.18), p1 + Vector3(0, 0, -0.18), DARK)
-	L.rod(cr, T, Vector3(2.5, -2.6, 7.0), Vector3(2.5, -2.6, 8.8), 0.1, st, 4)              # A-frame
-	M.dline(cr, T, Vector3(2.5, -2.6, 8.8), tip, Color8(28, 28, 28))
-	M.dline(cr, T, Vector3(2.5, -2.6, 8.8), Vector3(2.5, -3.6, 6.6), Color8(28, 28, 28))
-	M.dline(cr, T, tip, Vector3(tip.x, tip.y, 4.6), Color8(28, 28, 28))
-	var cg := M.part(S, 2)
-	L.bx(cg, T, tip.x - 0.7, tip.x + 0.7, tip.y - 0.6, tip.y + 0.6, 4.45, 4.6, L.rp(CGD))
-	L.bx(cg, T, tip.x - 0.7, tip.x + 0.7, tip.y - 0.6, tip.y + 0.6, 2.3, 2.45, L.rp(CGD))
-	L.bx(cg, T, tip.x - 0.22, tip.x + 0.22, tip.y - 0.3, tip.y + 0.3, 2.45, 4.0, L.rp(PALE))
-	for sf: float in [-0.65, 0.0, 0.65]:
-		for sr: float in [-0.55, 0.55]:
-			L.rod(cg, T, Vector3(tip.x + sf, tip.y + sr, 2.45), Vector3(tip.x + sf, tip.y + sr, 4.45), 0.07, L.rp(STEEL_D), 4)
+		M.dline(cap, T, Vector3(-0.8 + i * 0.25, rc2 + 1.03, 1.45), Vector3(-0.8 + i * 0.25, rc2 + 0.91, 2.0), STEEL, Vector3(0, 1, 0.3))
+	M.dpx(cap, T, Vector3(1.86, rc2, 1.55), AMBER, Vector3(1, 0, 0))
+	var gt := M.part(S, 2)
+	var st: Array = L.rp(OCHRE)
+	for r: float in [-2.7, 0.55, 3.6]:
+		L.rod(gt, T, Vector3(-2.5, r, 0.12), Vector3(-2.5, r, 4.4), 0.12, st, 5)              # service gantry
+	L.beam(gt, T, Vector3(-2.5, -2.8, 4.45), Vector3(-2.5, 3.7, 4.45), 0.3, 0.3, st)
+	for rc: float in [-0.95, 2.0]:
+		L.beam(gt, T, Vector3(-2.5, rc, 4.3), Vector3(-0.8, rc, 4.3), 0.2, 0.2, st)           # umbilical arm
+		M.dpx(gt, T, Vector3(-0.75, rc - 0.3, 4.15), HOT)
+		M.dpx(gt, T, Vector3(-0.75, rc + 0.3, 4.15), HOT)
+	L.rod(gt, T, Vector3(-0.9, 2.0, 4.2), Vector3(-0.9, 2.0, 2.55), 0.07, L.rp(Color8(84, 110, 128)), 4)   # connected umbilical
+	L.rod(gt, T, Vector3(-1.2, 2.0, 4.2), Vector3(-1.2, 2.0, 2.55), 0.07, L.rp(Color8(132, 84, 54)), 4)
+	L.rod(gt, T, Vector3(-0.9, -0.95, 4.2), Vector3(-0.9, -0.95, 3.3), 0.07, L.rp(Color8(84, 110, 128)), 4)   # stowed umbilical
+	var bo := M.part(S, 1)
+	L.bx(bo, T, 2.1, 3.5, -3.75, -2.6, 0.12, 2.5, L.rp(CGH))                                # entry-control booth
+	L.bx(bo, T, 1.95, 3.7, -3.85, -2.4, 2.5, 2.68, L.rp(ROOF))
+	_wf(bo, T, 3.5, -3.6, -2.75, 1.2, 2.1, GLASS)
+	_wr(bo, T, 2.3, 3.3, -2.6, 1.2, 2.1, GLASS)
+	_top(bo, T, 2.3, 3.3, -3.6, -2.7, 2.68, TEAMG, true)
+	L.cylz(bo, T, 3.3, -2.1, 0.12, 1.2, 0.14, L.rp(DARK), 6)                                # barrier post
+	var a0 := Vector3(3.3, -2.1, 1.15)
+	var a1 := Vector3(3.3, 1.2, 2.9)
+	L.beam(bo, T, a0, a1, 0.12, 0.14, L.rp(WHITE))                                          # drop arm, half raised
+	for i in 4:
+		M.dline(bo, T, a0.lerp(a1, (i * 2 + 0.5) / 8.0) + Vector3(0.08, 0, 0), a0.lerp(a1, (i * 2 + 1.5) / 8.0) + Vector3(0.08, 0, 0), RED, Vector3(1, 0, 0))
+	_lamp(bo, T, 3.6, 3.6, 3.0, HOT)
 
 
 ## Bulwark APC Shed: arched drive-in shelter between two thick sloped blast walls.
@@ -444,85 +462,118 @@ static func coach_house(S: Array, T: Dictionary) -> void:
 	L.beam(gb, T, Vector3(5.7, 3.3, 1.0), Vector3(5.7, -0.5, 1.6), 0.1, 0.1, L.rp(WHITE))   # barrier arm
 
 
-## Ghost-Runner Bay: roundhouse. Three stalls fan out around a turntable that spins a runner to face its exit.
+## Ghost-Runner Bay: alert revetment. A U of earth-filled gabions, two courses high at the back and one course on the
+## near side, with one runner parked nose-out on the scramble line; fuel bladder and pump inside the wall, and an
+## alert mast with siren and beacon at the back corner.
 static func runner_bay(S: Array, T: Dictionary) -> void:
-	var gr := _slab(S, T, 2, ASPH)
-	var C := Vector3(1.7, 1.7, 0.0)
-	_disc(gr, T, C + Vector3(0, 0, 0.12), 2.0, DARK, 16)
-	_disc(gr, T, C + Vector3(0, 0, 0.14), 1.8, CONC, 16)
-	for s: float in [-0.5, 0.5]:
-		M.dline(gr, T, C + Vector3(-1.25 + s, -1.25 - s, 0.18), C + Vector3(1.25 + s, 1.25 - s, 0.18), STEEL_D, Vector3(0, 0, 1))
-	M.dpoly(gr, T, [C + Vector3(-0.4, -0.4, 0.18), C + Vector3(0.4, -0.4, 0.18), C + Vector3(0.4, 0.4, 0.18), C + Vector3(-0.4, 0.4, 0.18)], TEAMG,
-		Vector3(0, 0, 1), true)
-	for i in 16:
-		var a := TAU * i / 16.0
-		M.dpx(gr, T, C + Vector3(cos(a) * 1.9, sin(a) * 1.9, 0.16), HAZ if i % 2 == 0 else DARK, Vector3(0, 0, 1))
-	var k := 0
-	for a: float in [PI, PI * 1.25, PI * 1.5]:
-		var Ti := M.sub(T, Vector3(C.x + cos(a) * 3.75, C.y + sin(a) * 3.75, 0.0), a)
-		var pt := M.part(S, 1)
-		L.bx(pt, Ti, -1.6, 1.6, -1.2, 1.2, 0.0, 2.5, L.rp(CGH))
-		L.beam(pt, Ti, Vector3(-1.85, 0.0, 3.5), Vector3(1.75, 0.0, 2.6), 2.7, 0.2, L.rp(ROOF))   # roof, high at the door
-		M.dpoly(pt, Ti, [Vector3(-1.62, -0.95, 0.12), Vector3(-1.62, 0.95, 0.12), Vector3(-1.62, 0.95, 2.3), Vector3(-1.62, -0.95, 2.3)], HOLE,
-			Vector3(-1, 0, 0))
-		M.dline(pt, Ti, Vector3(-1.64, -0.95, 2.4), Vector3(-1.64, 0.95, 2.4), HAZ, Vector3(-1, 0, 0))
-		M.dpx(pt, Ti, Vector3(-1.66, 0.0, 2.8), AMBER if k != 1 else LENS, Vector3(-1, 0, 0))
-		k += 1
-	var tw := M.part(S, 2)
-	L.cylz(tw, T, -3.2, -3.2, 0.0, 5.2, 0.4, L.rp(STEEL_D), 6)                              # signal mast
-	L.bx(tw, T, -3.6, -2.8, -3.6, -2.8, 5.2, 5.9, L.rp(CGD))
-	M.dpx(tw, T, Vector3(-2.78, -3.2, 5.6), RED, Vector3(1, 0, 0))
-	M.dpx(tw, T, Vector3(-3.2, -2.78, 5.6), LENS, Vector3(0, 1, 0))
+	var gr := _slab(S, T, 2)
+	for i in 7:
+		_top(gr, T, 3.2, 3.6, -2.6 + i * 0.75, -2.22 + i * 0.75, 0.12, HAZ if i % 2 == 0 else DARK)   # scramble line
+	M.dline(gr, T, Vector3(-2.4, -1.75, 0.15), Vector3(3.2, -1.75, 0.15), WHITE, Vector3(0, 0, 1))
+	M.dline(gr, T, Vector3(-2.4, 1.1, 0.15), Vector3(3.2, 1.1, 0.15), WHITE, Vector3(0, 0, 1))
+	var pt := M.part(S, 1)
+	_hesco(pt, T, -3.85, -2.75, -3.85, 3.85, 0.12, 1.4)                                     # back wall, lower course
+	_hesco(pt, T, -3.85, -3.05, -3.85, 3.85, 1.4, 2.6)                                      # back wall, upper course
+	_hesco(pt, T, -2.75, 2.6, -3.85, -2.75, 0.12, 1.4)                                      # far side
+	_hesco(pt, T, -2.75, 1.0, -3.85, -3.05, 1.4, 2.6)
+	_hesco(pt, T, -2.75, 2.6, 2.75, 3.85, 0.12, 1.4)                                        # near side, one course
+	L.bx(pt, T, -2.4, -0.7, 1.35, 2.6, 0.12, 0.6, L.rp(Color8(88, 84, 66)), Vector3(0.3, 0.3, 0.3))   # fuel bladder
+	L.bx(pt, T, -0.4, 0.2, 1.9, 2.5, 0.12, 1.1, L.rp(OCHRE))                                # pump
+	M.dline(pt, T, Vector3(0.2, 2.2, 0.5), Vector3(0.9, 1.4, 0.16), Color8(28, 28, 28))
+	M.dline(pt, T, Vector3(-0.7, 2.2, 0.4), Vector3(-0.4, 2.2, 0.6), Color8(28, 28, 28))
+	V.runner(S, M.sub(T, Vector3(0.3, -0.35, 0.12)))                                        # a runner on alert
+	var ms := M.part(S, 2)
+	L.rod(ms, T, Vector3(-3.4, -3.4, 2.6), Vector3(-3.4, -3.4, 6.4), 0.09, L.rp(STEEL_D), 5)   # alert mast
+	L.cylz(ms, T, -3.4, -3.4, 6.4, 6.75, 0.2, L.rp(AMBER), 6)
+	M.dpx(ms, T, Vector3(-3.4, -3.4, 6.85), HOT)
+	L.cylf(ms, T, -3.3, -2.7, 0.14, 5.6, L.rp(DARK), 6, {}, 0.36, -3.4)                     # siren horn
+	_flag(ms, T, -3.4, -3.4, 4.2, 5.3)
+	_lamp(ms, T, -2.9, 3.3, 3.2, HOT)
 
 
-## Mule Stall: steep gabled stable with three open stalls and a swing-out charging arm.
+## Mule Stall: charging line under a camouflage net. Three floor charging pads with a post each (pack robots that
+## dock themselves to recharge), two mules standing on charge, a generator container and a load rack behind, and a
+## single-pitch camouflage net on poles and guy lines over the lot.
 static func mule_stall(S: Array, T: Dictionary) -> void:
-	_slab(S, T, 2)
+	var gr := _slab(S, T, 2, Color8(104, 104, 92))
 	var pt := M.part(S, 1)
-	L.bx(pt, T, -3.5, 3.5, -3.5, 1.8, 0.0, 2.8, L.rp(WOOD))
-	_gable(pt, T, -3.8, 3.8, -4.0, 2.3, 2.8, 5.9, ROOF)
-	for i in 3:
-		var f0 := -3.2 + i * 2.2
-		_wr(pt, T, f0, f0 + 1.9, 1.8, 0.12, 2.4, HOLE)
-		_wr(pt, T, f0, f0 + 1.9, 1.8, 0.12, 1.1, Color8(104, 82, 56))                        # half door
-		M.dline(pt, T, Vector3(f0, 1.84, 1.1), Vector3(f0 + 1.9, 1.84, 0.2), Color8(70, 56, 40), Vector3(0, 1, 0))
-	_wf(pt, T, 3.8, -1.6, -0.1, 3.6, 4.5, HOLE)                                             # loft hatch
-	L.rod(pt, T, Vector3(3.8, -0.85, 5.6), Vector3(4.9, -0.85, 5.6), 0.07, L.rp(STEEL_D), 4)   # hoist beam
-	M.dline(pt, T, Vector3(4.8, -0.85, 5.5), Vector3(4.8, -0.85, 4.4), Color8(28, 28, 28))
-	var ch := M.part(S, 2)
-	L.rod(ch, T, Vector3(-3.2, 3.2, 0.1), Vector3(-3.2, 3.2, 3.6), 0.1, L.rp(OCHRE), 4)     # charging post and arm
-	L.beam(ch, T, Vector3(-3.2, 3.2, 3.6), Vector3(-0.6, 3.2, 3.6), 0.16, 0.16, L.rp(OCHRE))
-	M.dline(ch, T, Vector3(-0.8, 3.2, 3.5), Vector3(-0.8, 3.2, 1.6), Color8(28, 28, 28))
-	M.dpx(ch, T, Vector3(-0.8, 3.2, 1.5), LENS)
-	L.bx(ch, T, 1.6, 3.2, 2.2, 3.4, 0.1, 1.0, L.rp(DARK))                                   # battery crates
-	L.bx(ch, T, 1.8, 3.0, 2.3, 3.3, 1.0, 1.7, L.rp(CGD))
-	_top(ch, T, 2.0, 2.8, 2.5, 3.1, 1.7, TEAMG, true)
+	_iso(pt, T, -3.7, -1.6, -3.6, -0.6, 0.12, 2.5, CGD)                                     # generator container
+	_top(pt, T, -3.3, -2.1, -3.2, -1.0, 2.5, TEAMG, true)
+	L.rod(pt, T, Vector3(-3.3, -3.2, 2.5), Vector3(-3.3, -3.2, 3.5), 0.1, L.rp(DARK), 5)
+	_wf(pt, T, -1.6, -2.8, -1.6, 0.5, 1.9, DARK)
+	M.dpx(pt, T, Vector3(-1.56, -1.2, 1.3), LENS, Vector3(1, 0, 0))
+	L.bx(pt, T, -3.6, -2.0, 0.6, 3.5, 0.12, 0.3, L.rp(WOOD))                                # load rack
+	L.bx(pt, T, -3.5, -2.4, 0.8, 1.9, 0.3, 1.3, L.rp(WOOD))
+	L.bx(pt, T, -3.4, -2.3, 2.1, 3.3, 0.3, 0.9, L.rp(CGH))
+	L.bx(pt, T, -3.3, -2.5, 2.3, 3.1, 0.9, 1.5, L.rp(OCHRE))
+	for r: float in [-2.4, 0.0, 2.4]:
+		_disc(gr, T, Vector3(1.4, r, 0.12), 1.0, Color8(56, 60, 60), 14)                      # charging pad
+		_disc(gr, T, Vector3(1.4, r, 0.13), 0.7, Color8(44, 48, 50), 12)
+		for i in 8:
+			M.dpx(gr, T, Vector3(1.4 + cos(TAU * i / 8.0) * 0.85, r + sin(TAU * i / 8.0) * 0.85, 0.16), CYAN, Vector3(0, 0, 1))
+		L.bx(pt, T, -0.25, 0.05, r - 0.2, r + 0.2, 0.12, 1.3, L.rp(CGD))                      # charging post
+		M.dpx(pt, T, Vector3(0.07, r, 1.1), CYAN, Vector3(1, 0, 0))
+		M.dline(gr, T, Vector3(-0.25, r, 0.15), Vector3(-1.6, -1.2, 0.15), Color8(28, 28, 28), Vector3(0, 0, 1))
+	_mule_fig(pt, T, 1.4, 0.0, 0.12)
+	_mule_fig(pt, T, 1.4, 2.4, 0.12)
+	var nt := M.part(S, 2)
+	var net := Color8(88, 100, 70)
+	for r: float in [-3.6, 0.0, 3.6]:
+		L.rod(nt, T, Vector3(-1.2, r, 0.12), Vector3(-1.2, r, 4.5), 0.07, L.rp(WOOD), 4)
+		L.rod(nt, T, Vector3(3.5, r, 0.12), Vector3(3.5, r, 3.3), 0.07, L.rp(WOOD), 4)
+	for s: float in [-1.0, 1.0]:
+		M.dline(nt, T, Vector3(3.5, s * 3.6, 3.3), Vector3(3.85, s * 3.85, 0.15), Color8(40, 40, 36))
+	M.prism(nt, T, [Vector3(-1.5, -3.8, 4.6), Vector3(-1.5, 3.8, 4.6), Vector3(3.7, 3.8, 3.3), Vector3(3.7, -3.8, 3.3)], Vector3(0, 0, -0.07), L.rp(net))
+	var nn := Vector3(0.24, 0, 1)
+	for e: Array in [[-0.9, -2.9, 1.3, 1.0, 0], [0.6, -0.6, 1.5, 1.2, 1], [-0.6, 1.6, 1.2, 1.5, 0], [1.9, 2.3, 1.2, 1.0, 1], [1.8, -3.1, 1.3, 1.1, 1],
+			[2.6, 0.2, 0.9, 1.3, 0], [-1.2, -0.4, 0.8, 1.4, 1]]:
+		var z0: float = 4.6 - (e[0] + 1.5) * 0.25 + 0.03
+		var z1: float = 4.6 - (e[0] + e[2] + 1.5) * 0.25 + 0.03
+		M.dpoly(nt, T, [Vector3(e[0], e[1], z0), Vector3(e[0] + e[2], e[1] + 0.2, z1), Vector3(e[0] + e[2] - 0.2, e[1] + e[3], z1), Vector3(e[0] + 0.15, e[1] + e[3] - 0.2, z0)],
+			Color8(62, 74, 54) if e[4] == 0 else Color8(128, 124, 92), nn)
+	for i in 10:                                                                            # scalloped front edge
+		var r0 := -3.8 + i * 0.76
+		M.dpoly(nt, T, [Vector3(3.72, r0, 3.28), Vector3(3.72, r0 + 0.76, 3.28), Vector3(3.72, r0 + 0.38, 2.85)], P.mul(net, 0.8), Vector3(1, 0, 0))
 
 
-## UGV Nest: low six-sided bunker with a port and ramp on every face and an aerial cluster on the cap.
+## UGV Nest: robot garage in shipping containers, after the way tracked and wheeled ground robots are shipped and
+## housed. Two garage containers with drop ramps, one robot rolling out and one on the charging pad, and a control
+## cabin stacked crosswise on top with its stair, link mast and dish.
 static func ugv_nest(S: Array, T: Dictionary) -> void:
-	_slab(S, T, 2)
+	var gr := _slab(S, T, 2)
 	var pt := M.part(S, 1)
-	M.cyl(pt, T, Vector3(0, 0, 1.1), Vector3(0, 0, 1), 3.5, 1.1, 6, L.rp(CONC), {}, 0.0)
-	M.cyl(pt, T, Vector3(0, 0, 2.7), Vector3(0, 0, 1), 3.5, 0.5, 6, L.rp(CONC_D), {}, 0.0, 2.0)
-	_disc(pt, T, Vector3(0, 0, 3.2), 1.2, TEAMG, 6)
-	for i in 6:
-		var a := TAU * (i + 0.5) / 6.0
-		var n := Vector3(cos(a), sin(a), 0)
-		var t := Vector3(-sin(a), cos(a), 0)
-		var c := n * (3.5 * cos(PI / 6.0) + 0.03)
-		M.dpoly(pt, T, [c - t * 0.8 + Vector3(0, 0, 0.12), c + t * 0.8 + Vector3(0, 0, 0.12), c + t * 0.8 + Vector3(0, 0, 1.5),
-			c - t * 0.8 + Vector3(0, 0, 1.5)], HOLE, n)
-		M.dline(pt, T, c - t * 0.8 + Vector3(0, 0, 1.6), c + t * 0.8 + Vector3(0, 0, 1.6), HAZ, n)
-		var rm := M.part(S, 0)
-		M.prism(rm, T, [c - t * 0.8 + Vector3(0, 0, 0.3), c + t * 0.8 + Vector3(0, 0, 0.3), c + t * 0.8 + n * 0.9 + Vector3(0, 0, 0.13),
-			c - t * 0.8 + n * 0.9 + Vector3(0, 0, 0.13)], Vector3(0, 0, -0.12), L.rp(STEEL_D))
-	var an := M.part(S, 2)
-	L.cylz(an, T, 0.0, 0.0, 3.2, 3.7, 0.5, L.rp(CGD), 6)
-	for i in 3:
-		var a := TAU * i / 3.0 + 0.4
-		L.rod(an, T, Vector3(cos(a) * 0.3, sin(a) * 0.3, 3.7), Vector3(cos(a) * 0.9, sin(a) * 0.9, 5.6 + i * 0.6), 0.04, L.rp(DARK), 3)
-	M.dpx(an, T, Vector3(0, 0, 3.8), LENS)
+	for r0: float in [-3.7, -1.0]:
+		_iso(pt, T, -3.7, 1.9, r0, r0 + 2.45, 0.12, 2.75, CGH)                                # garage container
+		_wf(pt, T, 1.9, r0 + 0.2, r0 + 2.25, 0.3, 2.5, HOLE)
+		M.prism(pt, T, [Vector3(1.9, r0 + 0.2, 0.3), Vector3(3.5, r0 + 0.2, 0.12), Vector3(3.5, r0 + 0.2, 0.2), Vector3(1.9, r0 + 0.2, 0.4)], Vector3(0, 2.05, 0),
+			L.rp(STEEL_D))                                                                   # drop ramp
+		for i in 4:
+			M.dline(pt, T, Vector3(2.2 + i * 0.35, r0 + 0.25, 0.4 - i * 0.045), Vector3(2.2 + i * 0.35, r0 + 2.2, 0.4 - i * 0.045), HAZ, Vector3(0.1, 0, 1))
+		M.dpx(pt, T, Vector3(1.94, r0 + 1.22, 2.62), AMBER, Vector3(1, 0, 0))
+	V.net_ugv(S, M.sub(T, Vector3(2.35, 0.2, 0.3)))                                         # rolling out
+	_disc(gr, T, Vector3(1.0, 2.7, 0.12), 1.0, Color8(52, 56, 56), 12)
+	for i in 8:
+		M.dpx(gr, T, Vector3(1.0 + cos(TAU * i / 8.0) * 0.85, 2.7 + sin(TAU * i / 8.0) * 0.85, 0.16), CYAN, Vector3(0, 0, 1))
+	V.net_ugv(S, M.sub(T, Vector3(1.0, 2.7, 0.12)))                                         # on charge
+	L.bx(pt, T, -0.6, -0.3, 2.5, 2.9, 0.12, 1.2, L.rp(CGD))
+	M.dpx(pt, T, Vector3(-0.28, 2.7, 1.0), CYAN, Vector3(1, 0, 0))
+	var cb := M.part(S, 2)
+	_iso(cb, T, -3.5, -1.0, -3.7, 2.4, 2.75, 5.2, SLATE)                                    # control cabin, crosswise
+	_wf(cb, T, -1.0, -3.3, 1.2, 3.9, 4.7, GLASS)
+	M.dline(cb, T, Vector3(-0.97, -1.05, 3.9), Vector3(-0.97, -1.05, 4.7), SLATE, Vector3(1, 0, 0))
+	_wr(cb, T, -2.9, -2.0, 2.4, 2.9, 4.8, DARK)                                             # door
+	_top(cb, T, -3.0, -1.5, -3.2, -1.6, 5.2, TEAMG, true)
+	L.bx(cb, T, -3.1, -1.8, 2.45, 3.3, 2.65, 2.75, L.rp(STEEL_D))                           # landing
+	L.beam(cb, T, Vector3(-1.8, 2.9, 2.7), Vector3(1.6, 3.3, 0.15), 0.8, 0.12, L.rp(STEEL_D))   # stair
+	L.rod(cb, T, Vector3(-1.8, 3.3, 3.7), Vector3(1.6, 3.7, 1.15), 0.04, L.rp(STEEL), 3)
+	L.rod(cb, T, Vector3(-3.1, 3.3, 2.75), Vector3(-3.1, 3.3, 3.7), 0.04, L.rp(STEEL), 3)
+	L.rod(cb, T, Vector3(-3.1, 3.3, 3.7), Vector3(-1.8, 3.3, 3.7), 0.04, L.rp(STEEL), 3)
+	_lattice(cb, T, -2.9, 1.5, 5.2, 8.6, 0.35, 0.15)
+	for z: float in [7.4, 8.0, 8.6]:
+		M.dline(cb, T, Vector3(-2.9, 0.9, z), Vector3(-2.9, 2.1, z), DARK)
+	M.dpx(cb, T, Vector3(-2.9, 1.5, 8.8), RED)
+	L.cylz(cb, T, -2.2, -0.4, 5.2, 5.6, 0.12, L.rp(STEEL_D), 5)
+	M.cyl(cb, T, Vector3(-2.05, -0.4, 5.95), Vector3(0.7, 0.2, 0.7), 0.6, 0.08, 10, L.rp(PALE), {})   # dish
 
 
 ## Drone Cage: hive tower. A slim six-sided tower of launch cells with landing shelves, on a concrete base,
@@ -613,29 +664,62 @@ static func seismic_bay(S: Array, T: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ air facilities
-## CAP Strip: short launch strip with a ski-jump lip, a jet-blast deflector at the tail and a control cab on stilts.
+## CAP Strip: nest site after the Anduril Roadrunner's Nest, the sealed, climate-controlled box each interceptor
+## launches from and flies back to. Two tall nest boxes on a hardstand, one shut and one open with a CAP Knife standing
+## on its tail inside; a painted recovery circle, and a control shelter with a flat-panel radar on a mast.
 static func cap_strip(S: Array, T: Dictionary) -> void:
-	var gr := _slab(S, T, 3, ASPH)
-	for i in 5:
-		_top(gr, T, -4.2 + i * 1.7, -3.3 + i * 1.7, 0.85, 1.15, 0.12, WHITE)
-	for s: float in [-1.4, 3.4]:
-		M.dline(gr, T, Vector3(-5.4, s, 0.16), Vector3(3.2, s, 0.16), HAZ, Vector3(0, 0, 1))
+	var gr := _slab(S, T, 3)
+	_disc(gr, T, Vector3(2.2, 1.2, 0.12), 3.0, Color8(86, 88, 86), 18)
+	_disc(gr, T, Vector3(2.2, 1.2, 0.13), 1.2, Color8(60, 60, 58), 12)                      # scorch
+	_hmark(gr, T, 2.2, 1.2, 0.12, 2.8, HAZ)
 	var pt := M.part(S, 1)
-	L.bx(pt, T, 3.2, 5.8, -1.4, 3.4, 0.0, 1.4, L.rp(CONC), Vector3(0.0, 2.4, 0.0))          # ski-jump lip
-	L.beam(pt, T, Vector3(-4.5, 1.0, 0.1), Vector3(-5.7, 1.0, 3.0), 5.2, 0.16, L.rp(STEEL_D))   # blast deflector
-	for r: float in [-1.2, 3.2]:
-		L.rod(pt, T, Vector3(-4.4, r, 0.1), Vector3(-5.5, r, 2.2), 0.07, L.rp(STEEL), 3)
-	var cb := M.part(S, 2)
-	for sf: float in [-0.9, 0.9]:
-		for sr: float in [-5.0, -3.4]:
-			L.rod(cb, T, Vector3(sf, sr, 0.1), Vector3(sf, sr, 3.4), 0.08, L.rp(STEEL_D), 4)
-	L.bx(cb, T, -1.2, 1.2, -5.3, -3.1, 3.4, 5.2, L.rp(CGH), Vector3(-0.2, -0.2, -0.2))      # control cab, flared
-	_wr(cb, T, -1.0, 1.0, -3.0, 4.0, 4.8, GLASS)
-	_wf(cb, T, 1.3, -5.1, -3.3, 4.0, 4.8, GLASS)
-	_top(cb, T, -0.7, 0.7, -4.8, -3.6, 5.2, TEAMG, true)
-	L.beam(cb, T, Vector3(1.2, -3.8, 0.1), Vector3(1.2, -2.0, 3.4), 0.6, 0.1, L.rp(STEEL))  # stair
-	_lamp(cb, T, 5.4, -2.2, 2.6, CYAN)
-	_lamp(cb, T, 5.4, 4.2, 2.6, CYAN)
+	var box := Color8(182, 186, 184)
+	# closed nest
+	L.bx(pt, T, -5.7, -2.2, -5.7, -0.9, 0.12, 0.6, L.rp(CGD))
+	L.bx(pt, T, -5.6, -2.3, -5.6, -1.0, 0.6, 7.0, L.rp(box))
+	_wf(pt, T, -2.3, -5.4, -1.2, 0.8, 6.6, Color8(160, 164, 162))
+	M.dline(pt, T, Vector3(-2.26, -3.3, 0.8), Vector3(-2.26, -3.3, 6.6), Color8(96, 100, 100), Vector3(1, 0, 0))
+	_wf(pt, T, -2.3, -5.4, -1.2, 6.65, 6.95, TEAMG, true)
+	for i in 5:
+		M.dline(pt, T, Vector3(-5.0, -0.98, 1.2 + i * 0.25), Vector3(-3.6, -0.98, 1.2 + i * 0.25), Color8(96, 100, 100), Vector3(0, 1, 0))   # cooling louvres
+	M.dpx(pt, T, Vector3(-2.26, -1.35, 3.2), LENS, Vector3(1, 0, 0))
+	M.dline(pt, T, Vector3(-5.6, -3.3, 7.02), Vector3(-2.3, -3.3, 7.02), Color8(96, 100, 100), Vector3(0, 0, 1))
+	# open nest: back and side walls only, doors folded back
+	L.bx(pt, T, -5.7, -2.2, 0.9, 5.7, 0.12, 0.6, L.rp(CGD))
+	L.bx(pt, T, -5.6, -5.45, 1.0, 5.6, 0.6, 7.0, L.rp(box))
+	L.bx(pt, T, -5.45, -2.3, 1.0, 1.15, 0.6, 7.0, L.rp(box))
+	L.bx(pt, T, -5.45, -2.3, 5.45, 5.6, 0.6, 7.0, L.rp(box))
+	_wf(pt, T, -5.45, 1.15, 5.45, 0.6, 7.0, Color8(46, 50, 52))
+	_wr(pt, T, -5.45, -2.3, 1.15, 0.6, 7.0, Color8(58, 62, 64))
+	for z: float in [2.4, 4.6]:
+		M.dline(pt, T, Vector3(-5.42, 1.2, z), Vector3(-5.42, 5.4, z), OCHRE, Vector3(1, 0, 0))   # launch rail clamps
+	L.beam(pt, T, Vector3(-2.3, 1.07, 3.8), Vector3(-0.3, 0.3, 3.8), 0.12, 6.4, L.rp(box))  # front door leaves, open
+	L.bx(pt, T, -5.3, -2.3, 5.6, 5.72, 0.7, 7.0, L.rp(box))                                 # near leaf folded flat on the wall
+	L.beam(pt, T, Vector3(-3.9, 1.0, 7.0), Vector3(-3.9, 0.1, 8.3), 3.1, 0.12, L.rp(box))   # roof leaves, open
+	L.beam(pt, T, Vector3(-3.9, 5.6, 7.0), Vector3(-3.9, 5.9, 8.5), 3.1, 0.12, L.rp(box))
+	_wf(pt, T, -5.44, 1.2, 5.4, 6.65, 6.95, TEAMG, true)
+	V.knife(S, M.sub(T, Vector3(-2.2, 2.9, 3.85), 0.0, PI * 0.5))                           # a Knife on its tail in the nest
+	var sh := M.part(S, 1)
+	L.bx(sh, T, 2.6, 5.6, -5.6, -3.4, 0.5, 2.7, L.rp(CGH), Vector3(0.0, 0.0, 0.0))          # control shelter
+	for f: float in [2.8, 5.4]:
+		for r: float in [-5.4, -3.6]:
+			L.rod(sh, T, Vector3(f, r, 0.12), Vector3(f, r, 0.5), 0.1, L.rp(STEEL_D), 4)
+	_wr(sh, T, 3.0, 3.8, -3.4, 0.7, 2.4, DARK)
+	_wr(sh, T, 4.3, 5.2, -3.4, 1.5, 2.2, GLASS)
+	_wf(sh, T, 5.6, -5.2, -3.8, 1.5, 2.2, GLASS)
+	L.bx(sh, T, 0.9, 2.2, -5.5, -4.2, 0.12, 1.3, L.rp(OCHRE))                               # generator
+	L.rod(sh, T, Vector3(1.2, -5.2, 1.3), Vector3(1.2, -5.2, 2.0), 0.07, L.rp(DARK), 4)
+	var rd := M.part(S, 2)
+	L.rod(rd, T, Vector3(3.3, -4.9, 2.7), Vector3(3.3, -4.9, 5.6), 0.12, L.rp(STEEL_D), 5)  # radar mast
+	L.beam(rd, T, Vector3(3.3, -5.7, 6.3), Vector3(3.3, -4.1, 6.3), 0.16, 1.6, L.rp(CGD))
+	M.dpoly(rd, T, [Vector3(3.4, -5.6, 5.6), Vector3(3.4, -4.2, 5.6), Vector3(3.4, -4.2, 7.0), Vector3(3.4, -5.6, 7.0)], Color8(150, 156, 150), Vector3(1, 0, 0))
+	for i in 3:
+		M.dline(rd, T, Vector3(3.42, -5.6, 5.95 + i * 0.35), Vector3(3.42, -4.2, 5.95 + i * 0.35), CGD, Vector3(1, 0, 0))
+	M.dpx(rd, T, Vector3(3.3, -4.9, 7.15), RED)
+	M.dline(gr, T, Vector3(2.6, -4.4, 0.15), Vector3(-2.2, -3.3, 0.15), Color8(28, 28, 28), Vector3(0, 0, 1))
+	M.dline(gr, T, Vector3(2.6, -4.2, 0.15), Vector3(-2.2, 3.3, 0.15), Color8(28, 28, 28), Vector3(0, 0, 1))
+	_lamp(gr, T, 5.5, 5.5, 2.6)
+	_lamp(gr, T, 5.5, -2.6, 2.6)
 
 
 ## Insert VTOL Pad: raised eight-sided landing deck with corner lights, a loading ramp and a ready hut.
@@ -664,36 +748,54 @@ static func vtol_pad(S: Array, T: Dictionary) -> void:
 	M.cyl(ht, T, Vector3(-5.4, -4.7, 5.0), Vector3(0, 1, 0), 0.3, 0.7, 6, L.rp(Color8(226, 120, 40)), {"edge": false}, 0.0, 0.12)
 
 
-## Shade Dart Pad: landing cradle. Four sprung arms rise from a round service plinth and catch the craft above a
-## blast pit; an umbilical mast stands in the middle.
+## Shade Dart Pad: expeditionary vertical-landing pad after the AM-2 aluminium matting of Marine expeditionary
+## airfields. A square of interlocked mat panels laid brickwork-fashion, a steel grating over a downwash pit for
+## the lift fans, louvred blast fences on the two back sides, and an optical landing-aid light bar at the corner.
 static func dart_pad(S: Array, T: Dictionary) -> void:
 	_slab(S, T, 2)
 	var pt := M.part(S, 1)
-	L.cylz(pt, T, 0.0, 0.0, 0.0, 1.2, 3.5, L.rp(CONC), 8)
-	_disc(pt, T, Vector3(0, 0, 1.2), 2.9, ASPH, 8)
-	_disc(pt, T, Vector3(0, 0, 1.22), 1.5, HOLE, 12)                                        # blast pit grate
-	for i in 5:
-		M.dline(pt, T, Vector3(-1.2 + i * 0.6, -1.3, 1.24), Vector3(-1.2 + i * 0.6, 1.3, 1.24), STEEL_D, Vector3(0, 0, 1))
-	for i in 16:
-		var a := TAU * i / 16.0
-		M.dpx(pt, T, Vector3(cos(a) * 2.7, sin(a) * 2.7, 1.24), HAZ if i % 2 == 0 else DARK, Vector3(0, 0, 1))
-	_wr(pt, T, -0.6, 0.6, 3.5 * cos(PI / 8.0), 0.12, 1.0, DARK)
-	var ar := M.part(S, 2)
+	var mat := Color8(126, 134, 120)
+	L.bx(pt, T, -3.3, 3.5, -3.3, 3.5, 0.12, 0.32, L.rp(mat))
+	var seam := Color8(98, 106, 94)
+	for i in range(1, 11):
+		var f := -3.3 + i * 0.62
+		M.dline(pt, T, Vector3(f, -3.3, 0.34), Vector3(f, 3.5, 0.34), seam, Vector3(0, 0, 1))
+		for j in 4:
+			var r := -3.3 + j * 1.86 + (0.93 if i % 2 == 0 else 0.0)
+			if r < 3.4:
+				M.dline(pt, T, Vector3(f, r, 0.34), Vector3(f + 0.62, r, 0.34), seam, Vector3(0, 0, 1))
+	_top(pt, T, -1.5, 1.7, -1.5, 1.7, 0.32, Color8(30, 32, 32))                             # downwash pit grating
+	for i in range(1, 8):
+		M.dline(pt, T, Vector3(-1.5 + i * 0.4, -1.5, 0.36), Vector3(-1.5 + i * 0.4, 1.7, 0.36), Color8(92, 96, 94), Vector3(0, 0, 1))
+		M.dline(pt, T, Vector3(-1.5, -1.5 + i * 0.4, 0.36), Vector3(1.7, -1.5 + i * 0.4, 0.36), Color8(92, 96, 94), Vector3(0, 0, 1))
+	for i in 20:                                                                            # landing circle
+		var a := TAU * i / 20.0
+		var b := TAU * (i + 1) / 20.0
+		M.dline(pt, T, Vector3(0.1 + cos(a) * 2.9, 0.1 + sin(a) * 2.9, 0.35), Vector3(0.1 + cos(b) * 2.9, 0.1 + sin(b) * 2.9, 0.35), HAZ, Vector3(0, 0, 1))
+	M.dline(pt, T, Vector3(1.7, 0.1, 0.35), Vector3(3.4, 0.1, 0.35), HAZ, Vector3(0, 0, 1))
+	_top(pt, T, 2.7, 3.4, -3.2, -2.3, 0.32, TEAMG, true)
+	_top(pt, T, -3.2, -2.5, 2.5, 3.4, 0.32, TEAMG, true)
+	for i in 5:                                                                             # edge lights
+		M.dpx(pt, T, Vector3(3.45, -3.2 + i * 1.65, 0.36), LENS, Vector3(0, 0, 1))
+		M.dpx(pt, T, Vector3(-3.2 + i * 1.65, 3.45, 0.36), LENS, Vector3(0, 0, 1))
+	var fn := M.part(S, 2)
+	var fc: Array = L.rp(STEEL_D)
+	M.prism(fn, T, [Vector3(-3.45, -3.8, 0.12), Vector3(-3.3, -3.8, 0.12), Vector3(-3.75, -3.8, 2.9), Vector3(-3.9, -3.8, 2.9)], Vector3(0, 7.4, 0), fc)   # back blast fence
+	M.prism(fn, T, [Vector3(-3.3, -3.45, 0.12), Vector3(-3.3, -3.3, 0.12), Vector3(-3.3, -3.75, 2.9), Vector3(-3.3, -3.9, 2.9)], Vector3(6.9, 0, 0), fc)   # side blast fence
+	for i in 7:
+		var z := 0.45 + i * 0.36
+		var o := (z - 0.12) / 2.78 * 0.45
+		M.dline(fn, T, Vector3(-3.28 - o, -3.7, z), Vector3(-3.28 - o, 3.5, z), Color8(40, 42, 44), Vector3(1, 0, 0.16))
+		M.dline(fn, T, Vector3(-3.2, -3.28 - o, z), Vector3(3.5, -3.28 - o, z), Color8(40, 42, 44), Vector3(0, 1, 0.16))
 	for i in 4:
-		var a := PI * 0.25 + PI * 0.5 * i
-		var d := Vector3(cos(a), sin(a), 0)
-		var p0 := d * 3.0 + Vector3(0, 0, 1.2)
-		var p1 := d * 4.3 + Vector3(0, 0, 3.4)
-		var p2 := d * 2.5 + Vector3(0, 0, 4.7)
-		L.beam(ar, T, p0, p1, 0.45, 0.45, L.rp(CGH))
-		L.rod(ar, T, d * 3.2 + Vector3(0, 0, 1.2), p1.lerp(p2, 0.5), 0.1, L.rp(STEEL), 5)     # spring strut
-		L.beam(ar, T, p1, p2, 0.36, 0.36, L.rp(CGD))
-		L.cylz(ar, T, p2.x, p2.y, 4.6, 4.85, 0.5, L.rp(OCHRE), 8)                            # catch pad
-		M.dpx(ar, T, p1 + Vector3(0, 0, 0.3), CYAN)
-	L.cylz(ar, T, 0.0, 0.0, 1.2, 3.2, 0.22, L.rp(STEEL_D), 6)                               # umbilical mast
-	L.cylz(ar, T, 0.0, 0.0, 3.2, 3.5, 0.34, L.rp(DARK), 6)
-	M.dpx(ar, T, Vector3(0, 0, 3.6), CYAN)
-	M.dpoly(ar, T, [Vector3(1.9, -0.5, 1.24), Vector3(2.6, -0.5, 1.24), Vector3(2.6, 0.5, 1.24), Vector3(1.9, 0.5, 1.24)], TEAMG, Vector3(0, 0, 1), true)
+		L.rod(fn, T, Vector3(-3.75, -3.0 + i * 2.1, 2.6), Vector3(-3.85, -3.0 + i * 2.1, 0.12), 0.05, L.rp(DARK), 3)
+	L.rod(fn, T, Vector3(3.2, 3.2, 0.32), Vector3(3.2, 3.2, 2.3), 0.07, L.rp(STEEL_D), 4)   # optical landing aid
+	L.beam(fn, T, Vector3(3.2, 2.0, 2.5), Vector3(3.2, 3.7, 2.5), 0.2, 0.4, L.rp(DARK))
+	for i in 5:
+		M.dpx(fn, T, Vector3(3.32, 2.15 + i * 0.35, 2.5), LENS if i != 2 else AMBER, Vector3(1, 0, 0))
+		M.dpx(fn, T, Vector3(3.32, 2.15 + i * 0.35, 2.6), LENS if i != 2 else AMBER, Vector3(1, 0, 0))
+	L.bx(fn, T, 2.4, 3.3, -3.2, -2.7, 0.32, 1.0, L.rp(RED))                                 # fire cart
+	L.cylr(fn, T, 2.85, 1.1, -3.2, -2.7, 0.28, L.rp(DARK), 8)
 
 
 ## Watch Helipad: mushroom tower. A round pad wider than the concrete stem it stands on, a glazed watch ring just
@@ -812,3 +914,57 @@ static func shield_dome(S: Array, T: Dictionary) -> void:
 		var a := PI * i / 12.0
 		dome.append(Vector3(cos(a) * 4.6, -cos(a) * 4.6, 0.5 + sin(a) * 9.4))
 	M.dpoly(rg, T, dome, Color(0.45, 0.85, 1.0, 0.12))
+
+
+## Earth-filled gabion wall (Hesco type): tan fabric cells in wire mesh, soil on top.
+static func _hesco(pt: Dictionary, T: Dictionary, f0: float, f1: float, r0: float, r1: float, z0: float, z1: float) -> void:
+	L.bx(pt, T, f0, f1, r0, r1, z0, z1, L.rp(SAND))
+	_top(pt, T, f0 + 0.12, f1 - 0.12, r0 + 0.12, r1 - 0.12, z1, Color8(112, 100, 72))
+	var mesh := Color8(110, 100, 78)
+	var nf := maxi(1, int(round((f1 - f0) / 1.1)))
+	for i in range(1, nf):
+		var f := lerpf(f0, f1, float(i) / nf)
+		M.dline(pt, T, Vector3(f, r1 + 0.02, z0), Vector3(f, r1 + 0.02, z1), mesh, Vector3(0, 1, 0))
+	var nr := maxi(1, int(round((r1 - r0) / 1.1)))
+	for i in range(1, nr):
+		var r := lerpf(r0, r1, float(i) / nr)
+		M.dline(pt, T, Vector3(f1 + 0.02, r, z0), Vector3(f1 + 0.02, r, z1), mesh, Vector3(1, 0, 0))
+	if z1 - z0 > 1.6:
+		M.dline(pt, T, Vector3(f0, r1 + 0.02, (z0 + z1) * 0.5), Vector3(f1, r1 + 0.02, (z0 + z1) * 0.5), mesh, Vector3(0, 1, 0))
+		M.dline(pt, T, Vector3(f1 + 0.02, r0, (z0 + z1) * 0.5), Vector3(f1 + 0.02, r1, (z0 + z1) * 0.5), mesh, Vector3(1, 0, 0))
+
+
+## Corrugated steel shipping-container body.
+static func _iso(pt: Dictionary, T: Dictionary, f0: float, f1: float, r0: float, r1: float, z0: float, z1: float, col: Color) -> void:
+	L.bx(pt, T, f0, f1, r0, r1, z0, z1, L.rp(col))
+	var ln := P.mul(col, 0.78)
+	var nf := int((f1 - f0) / 0.4)
+	for i in range(1, nf):
+		M.dline(pt, T, Vector3(f0 + i * 0.4, r1 + 0.02, z0 + 0.15), Vector3(f0 + i * 0.4, r1 + 0.02, z1 - 0.15), ln, Vector3(0, 1, 0))
+	var nr := int((r1 - r0) / 0.4)
+	for i in range(1, nr):
+		M.dline(pt, T, Vector3(f1 + 0.02, r0 + i * 0.4, z0 + 0.15), Vector3(f1 + 0.02, r0 + i * 0.4, z1 - 0.15), ln, Vector3(1, 0, 0))
+
+
+## A powered suit standing (or hanging) with its feet at z0.
+static func _suit_fig(pt: Dictionary, T: Dictionary, f: float, r: float, z0: float) -> void:
+	var sh: Array = L.rp(PALE)
+	for s: float in [-1.0, 1.0]:
+		L.bx(pt, T, f - 0.18, f + 0.18, r + s * 0.26 - 0.15, r + s * 0.26 + 0.15, z0, z0 + 1.05, sh)             # legs
+		L.bx(pt, T, f - 0.16, f + 0.16, r + s * 0.66 - 0.13, r + s * 0.66 + 0.13, z0 + 0.95, z0 + 1.95, sh)      # arms
+	L.bx(pt, T, f - 0.3, f + 0.3, r - 0.5, r + 0.5, z0 + 1.05, z0 + 2.05, sh, Vector3(0.05, 0.05, 0.05))         # torso
+	L.bx(pt, T, f - 0.2, f + 0.22, r - 0.22, r + 0.22, z0 + 2.05, z0 + 2.45, L.rp(CGD))                          # helmet
+	M.dpx(pt, T, Vector3(f + 0.24, r, z0 + 2.25), LENS, Vector3(1, 0, 0))
+	M.dpx(pt, T, Vector3(f + 0.32, r, z0 + 1.65), AMBER, Vector3(1, 0, 0))
+
+
+## A four-legged pack robot standing with its nose toward +f.
+static func _mule_fig(pt: Dictionary, T: Dictionary, f: float, r: float, z0: float) -> void:
+	for sf: float in [-0.7, 0.7]:
+		for s: float in [-1.0, 1.0]:
+			L.rod(pt, T, Vector3(f + sf, r + s * 0.38, z0 + 1.0), Vector3(f + sf - 0.2, r + s * 0.5, z0 + 0.5), 0.09, L.rp(CGD), 4)
+			L.rod(pt, T, Vector3(f + sf - 0.2, r + s * 0.5, z0 + 0.5), Vector3(f + sf + 0.05, r + s * 0.5, z0), 0.06, L.rp(STEEL), 4)
+	L.bx(pt, T, f - 1.05, f + 1.05, r - 0.42, r + 0.42, z0 + 0.92, z0 + 1.25, L.rp(CGH))
+	L.bx(pt, T, f - 0.9, f + 0.0, r - 0.38, r + 0.38, z0 + 1.25, z0 + 1.7, L.rp(WOOD))
+	L.bx(pt, T, f + 1.05, f + 1.25, r - 0.18, r + 0.18, z0 + 0.98, z0 + 1.2, L.rp(DARK))
+	M.dpx(pt, T, Vector3(f + 1.27, r, z0 + 1.1), LENS, Vector3(1, 0, 0))
