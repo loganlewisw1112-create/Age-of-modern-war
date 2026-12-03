@@ -1,6 +1,6 @@
 # G12 first slice — "Tunnel Fleet": own art for the borrowed 55, and twelve real borers
 
-**Status:** APPROVED by the owner 2026-12-02, with the five answers under "Owner decisions" below. Development has not started; nothing is built. This document and its two audits are the only changes on `g12-scope`, which was cut from `origin/g11.1-understrike-fullscreen` at `6389ead2` because `origin/g11` is still at `b47851e1` and does not contain the G11.1 close-out. No game code, content or art was touched.
+**Status:** APPROVED by the owner 2026-12-02, with the five answers under "Owner decisions" below. Development started 2026-12-02 on `g12-tunnel-fleet` (cut from `g12-scope`): DOC-01, ART-01, the BOR-01 design sheets and the ART-02 and borer contact sheets come first and then wait for the owner's two design reviews. This document and its two audits are the only changes on `g12-scope`, which was cut from `origin/g11.1-understrike-fullscreen` at `6389ead2` because `origin/g11` is still at `b47851e1` and does not contain the G11.1 close-out. No game code, content or art was touched.
 
 **Audits behind this scope:** [shared art](g12/G12_ART_SHARING_AUDIT.md) (with [the full roster](g12/g12_art_roster.csv)) and [MB borers](g12/G12_MB_BORER_AUDIT.md).
 

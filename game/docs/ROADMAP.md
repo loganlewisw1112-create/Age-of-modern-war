@@ -190,6 +190,10 @@ branch, not required in every mode. Needs G9's destructible terrain and persiste
   exist (MB-01 Wraith, MB-04 Delver, MB-12 Atlas) borrow surface-vehicle sprites today and get new art plus
   rethought stats and gameplay as real tunnel boring vehicles; the other nine are designed new. Each borer has
   its own look and its own distinct function and capabilities.
+- **First slice "Tunnel Fleet": approved 2026-12-02, in development** on `g12-tunnel-fleet`. Own art for the 55
+  borrowed sprites in `shared_roster.json`, a wider art audit ending in a redraw backlog, and all twelve MB borers
+  designed, drawn and playable, each with one distinct function. MB-07 is named Watchdog (was Sentinel).
+  [Scope and acceptance checks](G12_FIRST_SLICE_SCOPE.md) · [borer design sheets](g12/MB_BORER_DESIGNS.md).
 
 ## G13 "UNDERSTRIKE III" — the networked underground civilization (NEW)
 
@@ -202,7 +206,8 @@ automated cross-bunker shipments; late maglev; resident cohorts and visible peop
 micromanaged); civilian districts and governance; closed-loop food / water / air / energy / medicine; energy grids
 with storage and backups; specialized research; geological discoveries (natural first, plus ancient / nonhuman
 structures and unknown materials; four material origins: extraterrestrial, lost advanced human, ancient nonhuman,
-unresolved); the remaining borer classes and custom vehicle design (save / produce / retrofit variants); enemy
+unresolved); custom vehicle design (save / produce / retrofit variants; all twelve MB borer classes are
+built in G12, owner 2026-12-02); enemy
 attacks on logistics and research. Tests LIFE-01, LOG-01..02.
 
 ## G14 "All Thirteen" — Stages 1–6 and 11–13 for every faction (original backlog F-025; campaign needs it)

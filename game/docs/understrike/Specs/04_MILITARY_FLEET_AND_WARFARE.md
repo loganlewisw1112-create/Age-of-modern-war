@@ -11,10 +11,10 @@ All twelve classes are **approved as a design direction and distinct roles**, wh
 | MB-01 **WRAITH** | Quiet scout/special-operations carrier; narrow route + limited passengers | Slower in stealth mode, poor protection and low payload |
 | MB-02 **NEEDLE** | Micro-bore probe/precision route maker; sensor deployment | Cannot move conventional squads or heavy equipment |
 | MB-03 **VIPER** | Fast small-team insertion, compact personnel passage | Limited stores, low support capability |
-| MB-04 **MOLE-X** | General-purpose armored excavation / battlefield engineer | Moderate speed; not optimized for direct heavy combat |
+| MB-04 **DELVER** | General-purpose armored excavation / battlefield engineer | Moderate speed; not optimized for direct heavy combat |
 | MB-05 **BADGER** | Armored tunneling troop carrier / defended drop-off | Broad profile needs route clearance, low stealth |
 | MB-06 **STRIKER** | High-energy rapid assault borer for breakthrough timing | Heat/power/noise and increased wear |
-| MB-07 **SENTINEL** | Counter-tunneling detection and local defense | Better defensive posture than mobile assault |
+| MB-07 **WATCHDOG** | Counter-tunneling detection and local defense | Better defensive posture than mobile assault |
 | MB-08 **IRONCLAD** | Protected heavy troop/cargo insertion platform | Significant cost, large tunnels and transport bottlenecks |
 | MB-09 **TITAN** | Difficult-rock excavation, deep support and military engineering | Slow, expensive, prominent survey signature |
 | MB-10 **LEVIATHAN** | Strategic mega-tunnel builder / logistics corridor support | Extremely large footprint, slow, high resource demand |
