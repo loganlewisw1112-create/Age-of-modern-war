@@ -75,22 +75,27 @@ Faction look:
 | AH-09 | Lifeline, flying medical assistant | large aircraft | Tactical Robotics Cormorant (shrouded fans for casualty pick-up); layout of the 14A picture | Redone: long white fuselage with red flanks and tail fin, glazed roof, four big shrouded lift fans (two by the nose, two on the tail wing), rear ramp, red crosses |
 | AH-10 | Guardian, shield projector | 0.3 m, held in two hands | The faceted ball of the 15B picture; the shield is the game's own invention | No rotors. Round 4: the field is one curved wall in front of a standing soldier, 2.2 m high and about 2 m across. Front only; flanks and back are open. The sheet shows it in use at true size with a stand-in figure behind the wall |
 
-## Open points for the owner
+## Owner decisions (2026-12-03)
 
-0. **Still original.** Where you asked for a near-exact match (M-14, AH-07, AH-02, AH-05, AH-09) the build and layout
-   now follow the picture, but the 11C robot is from a published game and is not reproduced part for part.
-1. **Name clashes.** M-05 WRAITH and M-11 LEVIATHAN share names with the MB borers Wraith and Leviathan. AH-08 MULE
-   shares a name with the Exo Mule. "Tempest" is the name of a real fighter programme.
-2. **Factions.** The game code has no "Machine AI" or "Modern Human" faction yet. Which existing or new factions
-   these units belong to is not decided here.
-3. **Two catalog pictures were not designed**: the heavy cargo VTOL drone and the compact tracked combat drone. The
-   catalog lists them as extra references, not approved designs.
-4. **Tiny units.** At true size the Watcher, Guardian and Sentinel are only a few pixels. In game they may need to
-   be drawn somewhat larger than life to be seen; that is your call.
-5. **One facing only.** These are design sheets. Full facing sets come after approval.
-6. **Harvester's job is my proposal.** The catalog calls it a ground logistics rover; round 3 makes it a salvage
-   collector, as you suggested. Say if it should do something else.
-7. **Round 5** changed only AH-01 (size) and AH-07 (rifle hold), at the owner's request.
+1. **Factions.** The 16 Machine AI units go to the existing `machine` faction. The 10 Modern Human units go to
+   `human_a` only.
+2. **Names.** Four catalog units are renamed to end the clashes: M-05 Wraith becomes **Shade**, M-11 Leviathan becomes
+   **Juggernaut**, AH-08 Mule becomes **Packhorse**, AH-04 Tempest becomes **Stormwing**. The MB borers and the Exo
+   Mule keep their names. (The sheets still carry the old names until they are next regenerated.)
+3. **Stats and roles.** Claude drafts each unit's numbers from the closest existing unit of the same class and
+   faction, in one table; the owner approves or changes the table before anything is wired in.
+4. **Harvester.** It is a salvage gatherer, on the game's existing salvage and gatherer rules.
+5. **Facings and animation.** Match what existing units of each class have, for now. Later in G12 every unit in the
+   game is to be made much richer than the current standard.
+6. **Tiny units** (Watcher, Guardian, Shade). Draw them 2 to 3 times true size and put a small team-colour marker
+   under them. The owner answered "option 1 and 2 ... I think?", so this is to be confirmed on the first in-game look.
+
+## Still open
+
+- Two catalog pictures were not designed (heavy cargo VTOL drone, compact tracked combat drone): the catalog lists
+  them as extra references, not approved designs.
+- Aegis carries no team colour after the blue panel was removed.
+- Several pictures are from published games; the designs follow their build but are not part-for-part copies.
 
 ## Sources (search result summaries read 2026-12-03; the pages themselves were not opened)
 
