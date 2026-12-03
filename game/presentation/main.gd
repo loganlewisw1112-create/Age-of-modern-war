@@ -711,6 +711,79 @@ func _debug_select(what: String) -> void:
 			print("TOWN12 placed %s cell=%s size=%d%s" % [String(b.def), str(b.cell), int(b.size), note if note != "" else " clear"])
 		print("TOWN12 placement_problems=%d" % bad)
 		return
+	elif what == "pads12":
+		# G12 slice 11 playtest evidence: the six resized Counter-Ghost buildings stand in a row on free ground with
+		# the unit each one keeps beside it (aircraft over their pad), then the same placement audit as town12.
+		var LP = SimWorld.Land12
+		var hq12: Dictionary = w.buildings_of(pf)[0]
+		var pairs := [["a_cg_cage_dock", "a_cg_suit_cage_truck"], ["a_cg_seismic_bay", "a_cg_seismic_crawler"],
+			["a_cg_watch_helipad", "a_cg_watch_rotor"], ["a_cg_insert_vtol_pad", "a_cg_qrf_vtol"],
+			["a_cg_medevac_helipad", "a_cg_medevac_hook"], ["a_cg_shade_dart_pad", "a_cg_shade_dart"]]
+		var row := Vector2i(-1, -1)      # a free 23 x 6 strip: the six footprints (3,3,3,4,3,3) with one clear cell between
+		var rd := INF
+		for y in range(2, int(w.map.h) - 8):
+			for x in range(2, int(w.map.w) - 26):
+				var dd := Vector2(x + 12, y + 2).distance_to(hq12.pos)
+				if dd >= rd or dd < 8.0:
+					continue
+				var ok := true
+				for k in 5:
+					if not LP.ground_free(w, Vector2i(x + k * 5 - 1, y - 1), 6):
+						ok = false
+						break
+				if ok:
+					rd = dd
+					row = Vector2i(x, y)
+		if row.x < 0:
+			print("PADS12 no free strip")
+			return
+		var placed: Array = []
+		var cx := row.x
+		for pr in pairs:
+			var sz := int(Content.building(String(pr[0])).size)
+			var bid12 := w.spawn_building(String(pr[0]), pf, Vector2i(cx, row.y), true)
+			var air := bool(Content.unit(String(pr[1])).get("is_air", false))
+			var up := Vector2(cx, row.y) + (Vector2(sz, sz) * 0.5 if air else Vector2(sz * 0.5, sz + 1.2))
+			var uid12 := w.spawn_unit(String(pr[1]), pf, up)
+			placed.append(bid12)
+			print("PADS12 %s cell=%s size=%d id=%d unit=%s id=%d at=%s" % [pr[0], str(Vector2i(cx, row.y)), sz, bid12, pr[1], uid12, str(up)])
+			cx += sz + 1
+		match_view.center_camera_on(Vector2(row.x + 11.5, row.y + 2.0))
+		await get_tree().create_timer(4.0).timeout
+		var bad12 := 0
+		for bid12 in placed:
+			var b12 = w.entities.get(int(bid12))
+			if b12 == null:
+				bad12 += 1
+				print("PADS12 building %d was not placed" % int(bid12))
+				continue
+			var lo12 := Vector2(b12.cell)
+			var hi12 := lo12 + Vector2(int(b12.size), int(b12.size))
+			var note12 := ""
+			for dy in int(b12.size):
+				for dx in int(b12.size):
+					var tc12 := Vector2i(b12.cell) + Vector2i(dx, dy)
+					if not Terrain.buildable(w.terrain_at(tc12)):
+						note12 += " terrain@%s" % str(tc12)
+					if SimWorld.Movement.is_passable(w, tc12, "vehicle"):
+						note12 += " passable@%s" % str(tc12)
+			for id2 in w.entities:
+				var o12: Dictionary = w.entities[id2]
+				if int(id2) == int(bid12):
+					continue
+				if String(o12.kind) == "building":
+					var c12 := Vector2(o12.cell)
+					if lo12.x < c12.x + int(o12.size) and hi12.x > c12.x and lo12.y < c12.y + int(o12.size) and hi12.y > c12.y:
+						note12 += " overlaps:%s" % String(o12.def)
+				elif o12.has("pos") and not bool(Content.unit(String(o12.get("def", ""))).get("is_air", false)):
+					var p12: Vector2 = o12.pos
+					if p12.x > lo12.x and p12.x < hi12.x and p12.y > lo12.y and p12.y < hi12.y:
+						note12 += " on_it:%s" % String(o12.get("def", o12.kind))
+			if note12 != "":
+				bad12 += 1
+			print("PADS12 placed %s cell=%s size=%d%s" % [String(b12.def), str(b12.cell), int(b12.size), note12 if note12 != "" else " clear"])
+		print("PADS12 placement_problems=%d" % bad12)
+		return
 	elif what == "bunker_lock":
 		# G11.1 playtest evidence: B2 (Barracks, squad inside) under raid with the blast doors sealed
 		for e in w.buildings_of(pf, Understrike11.ENTRANCE):

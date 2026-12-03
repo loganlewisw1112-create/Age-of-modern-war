@@ -40,7 +40,7 @@ const AIR_FRAMES := ["idle", "move", "fire", "idle_b", "move_b"]
 const GROUND_FRAMES := ["landed", "parked"]
 ## Buildings whose approved design is drawn on a bigger plot than the definition gives them: [definition size, model scale].
 ## The sprite is the same design scaled to the definition's footprint; changing a footprint is a definition change.
-const FOOT := {"a_cg_cage_dock": [2, 2.0 / 3.0]}
+const FOOT := {}   # G12 slice 11: the Cage Dock is a 3 x 3 building now and is drawn at true scale
 const BURNT_LO := Color(0.09, 0.085, 0.08)
 const BURNT_HI := Color(0.34, 0.31, 0.28)
 
