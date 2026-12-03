@@ -1,6 +1,6 @@
-# G12 ART-02: catalog designs (26 faction variants, round 4)
+# G12 ART-02: catalog designs (26 faction variants, round 5)
 
-Status: **proposal, round 4 after the owner's third review, waiting for approval of the art.** Nothing here is wired
+Status: **proposal, round 5 after the owner's fourth review, waiting for approval of the art.** Nothing here is wired
 into the game: no roster entry, definition or art group was added or changed.
 
 Source: the owner's `AOMW_Approved_Designs_Visual_Catalog.pdf`. Each row below is one variant from that catalog.
@@ -64,13 +64,13 @@ Faction look:
 
 | ID | Unit | True size | Real basis | What ours is |
 |---|---|---|---|---|
-| AH-01 | Sentinel, tactical quadrotor | 0.6 m, launched from one hand | Small armed quadcopters (general knowledge); the 01B picture | Redone small: wedge body, four folding arms with open propellers, slung gun and drum, nose camera |
+| AH-01 | Sentinel, tactical quadrotor | 2.4 m across the rotors (round 5: four times bigger) | Armed quadcopters (general knowledge); the 01B picture | Wedge body, four folding arms with open propellers, slung gun and drum, nose camera |
 | AH-02 | Overlord, heavy VTOL gunship | large aircraft | Tiltrotor transports (V-22 class) and the AC-130 side-firing gunship (general knowledge) | Round 3, redone as a real aircraft: armoured fuselage, glazed flight deck, high wing with a tilting proprotor on each tip, twin-fin tail over a ramp, chin rotary cannon, a howitzer and two autocannon out of the left side, missiles on stub pylons |
 | AH-03 | Falcon, supersonic interceptor | fighter size | Current twin-tail fighters (general knowledge) | Unchanged |
 | AH-04 | Tempest, delta-wing interceptor | 30% smaller than round 1 | Tailless delta studies (general knowledge) | Same design, smaller |
 | AH-05 | Panthera, mechanical panther | 2.4 m plus tail | Running robots (MIT Cheetah class, general knowledge); pose and build of the 08C picture | Redone: crouched long body, deep chest, round drive unit with an amber sensor at each shoulder and hip, folded legs, flat head with ears and amber eyes, long segmented tail arched over the back |
 | AH-06 | Bastion, wheeled combat drone | 1.9 m | Small armed ground robots; the 09B picture | Redone: flat tub between four knobbly wheels, angled wheel guards, sensor ball, a machine gun rail and a grenade launcher rail. No side walls |
-| AH-07 | Aegis, humanoid combat unit | 2.0 m | Man-sized humanoid robots in infantry kit; sprinters' sprung running blades (general knowledge) | Round 4: built for speed and agility. A light frame with a runner's legs: hip drive, short thigh, thin shank and a sprung blade foot. Armour only on chest, knees and shoulders. Helmet head with one wide visor, webbing rig and pouches, slim pack, sidearm, service rifle. Olive, grey and black only: no blue panel |
+| AH-07 | Aegis, humanoid combat unit | 2.0 m | Man-sized humanoid robots in infantry kit; sprinters' sprung running blades (general knowledge) | Built for speed and agility: light frame, hip drive, short thigh, thin shank, sprung blade foot. Armour only on chest, knees and shoulders. Helmet head with one wide visor, webbing rig, slim pack, sidearm. Round 5: the rifle is held in the shoulder as a rifleman holds it (butt in the shoulder, cheek on the stock, support hand forward), so later animation can move it like a person. Olive, grey and black only |
 | AH-08 | Mule, ground logistics rover (2X) | 3 m | US Army S-MET | Unchanged |
 | AH-09 | Lifeline, flying medical assistant | large aircraft | Tactical Robotics Cormorant (shrouded fans for casualty pick-up); layout of the 14A picture | Redone: long white fuselage with red flanks and tail fin, glazed roof, four big shrouded lift fans (two by the nose, two on the tail wing), rear ramp, red crosses |
 | AH-10 | Guardian, shield projector | 0.3 m, held in two hands | The faceted ball of the 15B picture; the shield is the game's own invention | No rotors. Round 4: the field is one curved wall in front of a standing soldier, 2.2 m high and about 2 m across. Front only; flanks and back are open. The sheet shows it in use at true size with a stand-in figure behind the wall |
@@ -90,7 +90,7 @@ Faction look:
 5. **One facing only.** These are design sheets. Full facing sets come after approval.
 6. **Harvester's job is my proposal.** The catalog calls it a ground logistics rover; round 3 makes it a salvage
    collector, as you suggested. Say if it should do something else.
-7. **Approved in review 3:** every design except AH-07 and AH-10, which were changed in round 4.
+7. **Round 5** changed only AH-01 (size) and AH-07 (rifle hold), at the owner's request.
 
 ## Sources (search result summaries read 2026-12-03; the pages themselves were not opened)
 

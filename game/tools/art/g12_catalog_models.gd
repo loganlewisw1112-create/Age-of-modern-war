@@ -44,7 +44,7 @@ const MACHINE_GROUND := [
 	["new_m13_arachnid", "M-13 ARACHNID", "10A ARMORED SPIDER TANK"], ["new_m14_enforcer", "M-14 ENFORCER (3.2X + TRUE SIZE)", "11C HUMANOID COMBAT UNIT, 2.1 M"],
 	["new_m15_colossus", "M-15 COLOSSUS", "11D HEAVY BIPEDAL WALKER"], ["new_m16_harvester", "M-16 HARVESTER", "13B SALVAGE COLLECTOR"]]
 const HUMAN := [
-	["new_ah01_sentinel", "AH-01 SENTINEL (8X + TRUE SIZE)", "01B TACTICAL QUADROTOR, 0.6 M"], ["new_ah02_overlord", "AH-02 OVERLORD", "02B HEAVY VTOL GUNSHIP"],
+	["new_ah01_sentinel", "AH-01 SENTINEL (2X + TRUE SIZE)", "01B TACTICAL QUADROTOR, 2.4 M"], ["new_ah02_overlord", "AH-02 OVERLORD", "02B HEAVY VTOL GUNSHIP"],
 	["new_ah03_falcon", "AH-03 FALCON", "04A SUPERSONIC INTERCEPTOR"], ["new_ah04_tempest", "AH-04 TEMPEST", "04D DELTA-WING INTERCEPTOR"],
 	["new_ah05_panthera", "AH-05 PANTHERA (2.5X + TRUE SIZE)", "08C MECHANICAL PANTHER, 2.4 M"], ["new_ah06_bastion", "AH-06 BASTION (2.5X + TRUE SIZE)", "09B WHEELED COMBAT DRONE, 1.9 M"],
 	["new_ah07_aegis", "AH-07 AEGIS (3.2X + TRUE SIZE)", "11C HUMANOID COMBAT UNIT, 2.0 M, BUILT TO RUN"], ["new_ah08_mule", "AH-08 MULE (2X)", "13B GROUND LOGISTICS ROVER"],
@@ -70,7 +70,7 @@ static func build(id: String, S: Array, T: Dictionary) -> void:
 		"new_m14_enforcer": _dual(enforcer, S, T, 1.0, 3.2, 6.0)
 		"new_m15_colossus": colossus(S, T)
 		"new_m16_harvester": harvester(S, T)
-		"new_ah01_sentinel": _dual(sentinel, S, T, 1.0, 8.0, 5.5, 1.4, 2.2)
+		"new_ah01_sentinel": _dual(sentinel, S, T, 4.0, 2.0, 8.0, 1.8, 2.4)
 		"new_ah02_overlord": overlord(S, M.sub(T, Vector3(0, 0, ALT + 0.8)))
 		"new_ah03_falcon": falcon(S, Ta)
 		"new_ah04_tempest": _place(tempest, S, Ta, 0.7, Vector3.ZERO)
@@ -679,7 +679,7 @@ static func harvester(S: Array, T: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ Modern Human
-## AH-01 Sentinel: pocket gun drone, small enough to launch from one hand. A flat wedge body the length of a forearm,
+## AH-01 Sentinel: squad gun drone, 2.4 m across the rotors (drawn here at a quarter of that and scaled up). A flat wedge body,
 ## four folding arms with open two-blade propellers and a pointed motor cap, a light gun and its drum slung under
 ## the body, a camera in the nose and drop legs on the front arms.
 static func sentinel(S: Array, T: Dictionary) -> void:
@@ -895,7 +895,8 @@ static func bastion(S: Array, T: Dictionary) -> void:
 ## and a sprung blade for a foot (the shape of a sprinter's prosthetic blade, which stores and returns energy each
 ## stride), so it sprints, jumps and lands quietly. Armour only where it counts: chest plate, knee caps, shoulder
 ## plates in dark grey. A rounded helmet head with one wide visor, a webbing rig with pouches, a slim power and
-## radio pack, a sidearm and a service rifle at the ready. No colour panels: olive, grey and black.
+## radio pack, a sidearm, and a service rifle held in the shoulder the way a rifleman holds it: butt in the
+## shoulder, cheek on the stock, support hand forward. No colour panels: olive, grey and black.
 static func aegis(S: Array, T: Dictionary) -> void:
 	var AR := Color8(124, 130, 108)       # olive armour
 	var AL := Color8(164, 166, 142)
@@ -932,33 +933,34 @@ static func aegis(S: Array, T: Dictionary) -> void:
 	for s: float in [-1.0, 1.0]:
 		M.prism(up, T, [Vector3(-0.12, s * 0.2, 1.66), Vector3(0.14, s * 0.2, 1.66), Vector3(0.12, s * 0.4, 1.54), Vector3(-0.1, s * 0.4, 1.54)], Vector3(0, 0, -0.05),
 			L.rp(Color8(70, 74, 76)))                                                                     # shoulder plate
-	# arms: right on the grip, left under the fore-end
-	L.beam(up, T, Vector3(0.0, -0.3, 1.54), Vector3(0.1, -0.3, 1.24), 0.09, 0.1, L.rp(UN))
-	L.beam(up, T, Vector3(0.1, -0.3, 1.24), Vector3(0.36, -0.2, 1.24), 0.08, 0.09, L.rp(UN))
-	L.bx(up, T, 0.14, 0.32, -0.3, -0.24, 1.2, 1.3, L.rp(AR))
-	L.beam(up, T, Vector3(0.0, 0.3, 1.54), Vector3(0.16, 0.28, 1.26), 0.09, 0.1, L.rp(UN))
-	L.beam(up, T, Vector3(0.16, 0.28, 1.26), Vector3(0.62, -0.08, 1.22), 0.08, 0.09, L.rp(UN))
-	L.bx(up, T, 0.22, 0.4, 0.14, 0.22, 1.24, 1.32, L.rp(AR))
+	# rifle in the shoulder: butt in the right shoulder pocket, right hand on the grip with the elbow down,
+	# left hand out under the hand guard, head down on the sight
+	L.beam(up, T, Vector3(0.0, -0.3, 1.54), Vector3(0.14, -0.36, 1.3), 0.09, 0.1, L.rp(UN))
+	L.beam(up, T, Vector3(0.14, -0.36, 1.3), Vector3(0.36, -0.22, 1.44), 0.08, 0.09, L.rp(UN))
+	L.beam(up, T, Vector3(0.0, 0.3, 1.54), Vector3(0.3, 0.24, 1.32), 0.09, 0.1, L.rp(UN))
+	L.beam(up, T, Vector3(0.3, 0.24, 1.32), Vector3(0.7, -0.12, 1.46), 0.08, 0.09, L.rp(UN))
+	L.bx(up, T, 0.34, 0.5, 0.06, 0.16, 1.34, 1.42, L.rp(AR))
 	var gun := M.part(S, 3)
-	L.bx(gun, T, 0.14, 0.6, -0.2, -0.12, 1.2, 1.34, L.rp(Color8(56, 58, 58)))
-	L.bx(gun, T, 0.6, 0.82, -0.19, -0.13, 1.23, 1.32, L.rp(KH))                                             # hand guard
-	L.cylf(gun, T, 0.82, 1.12, 0.022, 1.28, L.rp(DARK), 5, {}, -1.0, -0.16)
-	L.bx(gun, T, -0.08, 0.14, -0.19, -0.13, 1.22, 1.34, L.rp(KH))                                           # stock
-	L.bx(gun, T, 0.36, 0.46, -0.19, -0.13, 1.02, 1.2, L.rp(DARK))                                           # magazine
-	L.bx(gun, T, 0.26, 0.44, -0.18, -0.14, 1.34, 1.42, L.rp(DARK))                                          # optic
-	M.dpx(gun, T, Vector3(0.45, -0.16, 1.38), LENS, Vector3(1, 0, 0))
+	L.bx(gun, T, 0.2, 0.66, -0.22, -0.14, 1.46, 1.6, L.rp(Color8(56, 58, 58)))
+	L.bx(gun, T, 0.66, 0.9, -0.21, -0.15, 1.49, 1.58, L.rp(KH))                                             # hand guard
+	L.cylf(gun, T, 0.9, 1.22, 0.022, 1.54, L.rp(DARK), 5, {}, -1.0, -0.18)
+	L.bx(gun, T, -0.02, 0.2, -0.21, -0.15, 1.46, 1.6, L.rp(KH))                                             # stock in the shoulder
+	L.bx(gun, T, 0.42, 0.52, -0.21, -0.15, 1.28, 1.46, L.rp(DARK))                                          # magazine
+	L.bx(gun, T, 0.3, 0.5, -0.2, -0.16, 1.6, 1.68, L.rp(DARK))                                              # optic
+	M.dpx(gun, T, Vector3(0.51, -0.18, 1.64), LENS, Vector3(1, 0, 0))
 	var hd := M.part(S, 4)
-	L.cylz(hd, T, 0.0, 0.0, 1.62, 1.7, 0.07, L.rp(UN), 6)                                                   # neck
-	L.cylz(hd, T, 0.01, 0.0, 1.68, 1.84, 0.125, L.rp(AR), 10)                                               # helmet
-	L.cylz(hd, T, 0.01, 0.0, 1.84, 1.93, 0.125, L.rp(AL), 10, {}, 0.07)
+	var Th := M.sub(T, Vector3(0.05, -0.05, -0.02))
+	L.cylz(hd, Th, 0.0, 0.0, 1.62, 1.7, 0.07, L.rp(UN), 6)                                                   # neck
+	L.cylz(hd, Th, 0.01, 0.0, 1.68, 1.84, 0.125, L.rp(AR), 10)                                               # helmet
+	L.cylz(hd, Th, 0.01, 0.0, 1.84, 1.93, 0.125, L.rp(AL), 10, {}, 0.07)
 	for k in 5:
 		var a := -0.9 + k * 0.45
-		M.dpoly(hd, T, [Vector3(0.01 + cos(a - 0.23) * 0.128, sin(a - 0.23) * 0.128, 1.74), Vector3(0.01 + cos(a + 0.23) * 0.128, sin(a + 0.23) * 0.128, 1.74),
+		M.dpoly(hd, Th, [Vector3(0.01 + cos(a - 0.23) * 0.128, sin(a - 0.23) * 0.128, 1.74), Vector3(0.01 + cos(a + 0.23) * 0.128, sin(a + 0.23) * 0.128, 1.74),
 			Vector3(0.01 + cos(a + 0.23) * 0.128, sin(a + 0.23) * 0.128, 1.82), Vector3(0.01 + cos(a - 0.23) * 0.128, sin(a - 0.23) * 0.128, 1.82)], LENS, Vector3(cos(a), sin(a), 0))   # visor
-	L.bx(hd, T, -0.06, 0.04, 0.12, 0.16, 1.72, 1.86, L.rp(DARK))                                            # comms module
-	L.rod(hd, T, Vector3(-0.03, 0.14, 1.86), Vector3(-0.06, 0.14, 2.08), 0.008, L.rp(STEEL), 3)
-	L.bx(hd, T, 0.02, 0.1, -0.03, 0.03, 1.93, 1.97, L.rp(DARK))                                             # helmet lamp
-	M.dpx(hd, T, Vector3(0.11, 0.0, 1.95), HOT, Vector3(1, 0, 0))
+	L.bx(hd, Th, -0.06, 0.04, 0.12, 0.16, 1.72, 1.86, L.rp(DARK))                                            # comms module
+	L.rod(hd, Th, Vector3(-0.03, 0.14, 1.86), Vector3(-0.06, 0.14, 2.08), 0.008, L.rp(STEEL), 3)
+	L.bx(hd, Th, 0.02, 0.1, -0.03, 0.03, 1.93, 1.97, L.rp(DARK))                                             # helmet lamp
+	M.dpx(hd, Th, Vector3(0.11, 0.0, 1.95), HOT, Vector3(1, 0, 0))
 
 
 ## AH-08 Mule: squad cargo robot after the Army's S-MET (an eight-wheel robot that follows a rifle squad carrying
