@@ -125,40 +125,46 @@ static func _teamflat(pt: Dictionary, T: Dictionary, f0: float, f1: float, hw: f
 	M.dpoly(pt, T, [Vector3(f0, -hw, z), Vector3(f1, -hw, z), Vector3(f1, hw, z), Vector3(f0, hw, z)], TEAMG, Vector3(0, 0, 1), true)
 
 
-## MB-04 Delver: roadheader. Boom with a pick-studded cutting head, loading apron on the ground, conveyor tail.
+## MB-04 Delver: articulated three-segment shield that bends through tight turns, with a fold-out side-gallery cutter.
 static func mb04(S: Array, T: Dictionary) -> void:
-	L.tracks(S, T, -2.6, 1.5, 0.98, 0.52, 0.7)
-	var pt := M.part(S, 1)
-	L.bx(pt, T, -2.7, 1.3, -1.18, 1.18, 0.5, 1.5, L.rp(HULL), Vector3(0.25, 0.15, 0.1))
-	L.bx(pt, T, -1.7, -0.4, 0.2, 1.12, 1.5, 2.2, L.rp(HULL), Vector3(0.25, 0.1, 0.08))     # operator cab
-	L.glass(pt, T, Vector3(-1.55, 1.07, 1.72), Vector3(-0.7, 1.07, 1.72), Vector3(-0.8, 1.05, 2.05), Vector3(-1.5, 1.05, 2.05), Vector3(0, 1, 0))
-	_teamflat(pt, T, -2.5, -1.9, 0.9, 1.52)
-	L.cylz(pt, T, 0.75, 0.0, 1.5, 1.95, 0.62, L.rp(STEEL_D))                               # boom turntable
-	var ap := M.part(S, 1)
-	L.bx(ap, T, 1.3, 2.8, -1.45, 1.45, 0.0, 0.5, L.rp(STEEL), Vector3(1.2, 0.0, 0.0))      # loading apron
-	for s in [-1.0, 1.0]:                                                                  # gathering stars
-		M.dpx(ap, T, Vector3(1.75, s * 0.7, 0.5), DARK, Vector3(0, 0, 1))
-		M.dline(ap, T, Vector3(1.6, s * 0.5, 0.5), Vector3(1.9, s * 0.9, 0.48), DARK, Vector3(0, 0, 1))
-	var bm := M.part(S, 2)
-	var a := Vector3(0.8, 0.0, 1.95)
-	var b := Vector3(3.5, 0.0, 2.75)
-	L.beam(bm, T, a, b, 0.46, 0.46, L.rp(OCHRE))
-	L.rod(bm, T, Vector3(1.1, 0.0, 1.6), a.lerp(b, 0.55) - Vector3(0, 0, 0.2), 0.09, L.rp(STEEL))   # lift ram
-	var d := (b - a).normalized()
-	M.cyl(bm, T, b + d * 0.5, d, 0.62, 0.5, 10, L.rp(STEEL_D), {}, 0.0, 0.3)               # cutting head
-	for i in 14:   # picks
-		var t := TAU * i / 7.0
-		var q := b + d * (0.15 + 0.06 * i) + Vector3(0, cos(t), sin(t)) * (0.62 - 0.02 * i)
-		M.dpx(bm, T, q, Color8(232, 224, 190))
-	var cv := M.part(S, 1)
-	var c0 := Vector3(-1.4, -0.3, 1.55)
-	var c1 := Vector3(-4.6, -0.3, 2.7)
-	L.beam(cv, T, c0, c1, 0.78, 0.2, L.rp(OCHRE))                                          # conveyor tail
-	L.beam(cv, T, c0 + Vector3(0, 0, 0.12), c1 + Vector3(0, 0, 0.12), 0.56, 0.08, L.rp(DARK))   # belt
-	for i in 6:
-		var q := c0.lerp(c1, 0.1 + i * 0.16) + Vector3(0, 0, 0.17)
-		M.dline(cv, T, q + Vector3(0, -0.2, 0), q + Vector3(0, 0.2, 0), Color8(96, 90, 80), Vector3(0, 0, 1))   # muck on the belt
-	L.rod(cv, T, Vector3(-2.7, -0.3, 1.2), Vector3(-3.4, -0.3, 2.1), 0.07, L.rp(STEEL_D))
+	var zc := 1.45
+	var rad := 1.22
+	var yaws := [0.0, 0.3, 0.62]
+	var hl := [1.35, 1.3, 1.25]
+	var head := Vector2(3.0, 0.5)
+	for i in 3:
+		var a: float = yaws[i]
+		var h: float = hl[i]
+		var d := Vector2(cos(a), sin(a))
+		var c := head - d * h
+		head = c - d * (h + 0.22)
+		var Ti := M.sub(T, Vector3(c.x, c.y, 0.0), a)
+		L.tracks(S, Ti, -h + 0.25, h - 0.25, 0.82, 0.45, 0.42)
+		var pt := M.part(S, 1)
+		L.cylf(pt, Ti, -h, h, rad, zc, L.rp(HULL if i != 1 else HULL_D), 14)
+		L.cylf(pt, Ti, -h - 0.24, -h, rad * 0.8, zc, L.rp(DARK), 12)                      # bellows joint
+		L.ring(pt, Ti, -h + 0.3, zc, rad, HULL_D if i != 1 else HULL)
+		L.bx(pt, Ti, -0.5, 0.5, rad - 0.05, rad + 0.16, zc - 0.5, zc + 0.5, L.rp(STEEL_D))   # gripper pad
+		M.dline(pt, Ti, Vector3(-0.5, rad + 0.18, zc), Vector3(0.5, rad + 0.18, zc), STEEL, Vector3(0, 1, 0))
+		if i == 1:
+			_team(pt, Ti, -0.7, 0.7, zc, rad)
+		if i == 2:
+			L.rod(pt, Ti, Vector3(-h - 0.2, 0.0, zc - 0.5), Vector3(-h - 1.6, 0.3, 0.25), 0.2, L.rp(RUST), 6)   # spoil hose
+		if i == 0:
+			L.hazard(pt, Ti, h - 0.3, h, zc, rad)
+			L.cylf(pt, Ti, h, h + 0.3, rad + 0.03, zc, L.rp(STEEL_D), 14)
+			L.cylf(pt, Ti, h + 0.3, h + 1.0, rad + 0.03, zc, L.rp(STEEL), 14, {}, 0.3)       # dome cutterhead
+			for k in 3:
+				for j in 8:
+					M.dpx(pt, Ti, L.ring_pt(h + 0.42 + k * 0.2, zc, rad * (0.92 - k * 0.24), TAU * (j + k * 0.5) / 8.0), Color8(226, 222, 200))
+			M.dline(pt, Ti, Vector3(0.2, 0.5, zc + rad * 0.86), Vector3(0.9, 0.5, zc + rad * 0.86), LENS, Vector3(0, 0.5, 0.86))
+			var ar := M.part(S, 2)
+			L.cylz(ar, Ti, -0.6, rad + 0.1, zc + 0.3, zc + 0.75, 0.3, L.rp(OCHRE), 8)        # side-cutter pivot
+			L.beam(ar, Ti, Vector3(-0.6, rad + 0.1, zc + 0.55), Vector3(0.9, rad + 1.1, zc + 0.35), 0.3, 0.3, L.rp(OCHRE))
+			M.cyl(ar, Ti, Vector3(1.05, rad + 1.25, zc + 0.3), Vector3(0.55, 0.83, 0.0), 0.55, 0.28, 10, L.rp(STEEL), {})   # gallery cutter drum
+			for j in 8:
+				var t := TAU * j / 8.0
+				M.dpx(ar, Ti, Vector3(1.22 + cos(t) * 0.1, rad + 1.5, zc + 0.3 + sin(t) * 0.42), Color8(226, 222, 200))
 
 
 ## MB-05 Badger: single-shield TBM scaled to an APC. Short fat armoured drum, full-face cutterhead, rear ramp, roof MG.
@@ -308,47 +314,43 @@ static func mb09(S: Array, T: Dictionary) -> void:
 	L.glass(cb, T, Vector3(-4.3, 0.63, 2.8), Vector3(-3.5, 0.63, 2.8), Vector3(-3.5, 0.6, 3.15), Vector3(-4.3, 0.6, 3.15), Vector3(0, 1, 0))
 
 
-## MB-10 Leviathan: large-diameter slurry shield with two trailing gantry cars and slurry lines along the top.
+## MB-10 Leviathan: triple-face shield. Three overlapping cutterheads (the centre one set back) on one wide flat-oval hull cut a vehicle gallery.
 static func mb10(S: Array, T: Dictionary) -> void:
-	L.tracks(S, T, 3.4, 8.6, 1.5, 0.8, 0.5)
+	L.tracks(S, T, -4.0, 2.2, 3.0, 0.9, 0.7)
+	L.track(S, T, -4.0, 2.2, 0.0, 0.9, 0.7)
+	var zc := 2.7
 	var pt := M.part(S, 1)
-	var zc := 2.85
-	var r := 2.6
-	L.cylf(pt, T, 3.0, 9.0, r, zc, L.rp(HULL), 20)
-	L.cylf(pt, T, 5.0, 5.25, r + 0.08, zc, L.rp(HULL_D), 20)
-	L.cylf(pt, T, 7.0, 7.25, r + 0.08, zc, L.rp(HULL_D), 20)
-	L.hazard(pt, T, 8.6, 9.0, zc, r, 20)
-	_team(pt, T, 5.6, 6.7, zc, r)
-	L.cylf(pt, T, 9.0, 9.5, r, zc, L.rp(STEEL_D), 20, {}, 2.35)
-	L.cutter_face(pt, T, 9.5, zc, 2.35, 6, "spoke", PI / 6.0)
-	L.cylf(pt, T, 1.8, 3.0, 2.45, zc, L.rp(HULL_D), 18)                                    # tail skin
-	var n := 0
-	for base in [-3.4, -8.8]:
-		for i in 3:
-			for s in [-1.0, 1.0]:
-				L.wheel(S, T, base + 0.7 + i * 1.6, s * 1.35, 0.45)
-		var car := M.part(S, 1)
-		L.bx(car, T, base, base + 4.6, -1.5, 1.5, 0.8, 1.1, L.rp(HULL_D))                  # lower deck
-		for f in [base + 0.1, base + 2.3, base + 4.5]:
-			for s in [-1.0, 1.0]:
-				L.bx(car, T, f - 0.1, f + 0.1, s * 1.4 - 0.1, s * 1.4 + 0.1, 1.1, 3.6, L.rp(OCHRE), Vector3.ZERO, {"edge": false})
-		L.bx(car, T, base, base + 4.6, -1.5, 1.5, 3.6, 3.82, L.rp(OCHRE))                  # upper deck
-		if n == 0:
-			for s in [-1.0, 1.0]:
-				L.cylf(car, T, base + 0.5, base + 4.1, 0.72, 1.85, L.rp(CONC), 12, {}, -1.0, s * 0.74)   # slurry tanks
-		else:
-			L.bx(car, T, base + 0.3, base + 2.0, -1.1, 1.1, 1.1, 2.6, L.rp(HULL), Vector3(0.0, 0.0, 0.08))   # power unit
-			L.bx(car, T, base + 2.6, base + 4.3, -1.2, 1.2, 1.1, 2.9, L.rp(HULL), Vector3(0.2, 0.1, 0.08))   # control cabin
-			L.glass(car, T, Vector3(base + 2.8, 1.21, 2.0), Vector3(base + 4.0, 1.21, 2.0), Vector3(base + 4.0, 1.15, 2.6),
-				Vector3(base + 2.8, 1.15, 2.6), Vector3(0, 1, 0))
-		n += 1
-	var pp := M.part(S, 2)
-	L.rod(pp, T, Vector3(-8.6, 0.6, 4.05), Vector3(2.4, 0.6, 4.05), 0.16, L.rp(PIPE_B), 6)    # slurry feed
-	L.rod(pp, T, Vector3(-8.6, -0.6, 4.05), Vector3(2.4, -0.6, 4.05), 0.16, L.rp(RUST), 6)    # slurry return
-	L.rod(pp, T, Vector3(2.4, 0.6, 4.05), Vector3(3.2, 0.6, 5.0), 0.16, L.rp(PIPE_B), 6)
-	L.rod(pp, T, Vector3(2.4, -0.6, 4.05), Vector3(3.2, -0.6, 5.0), 0.16, L.rp(RUST), 6)
-	L.rod(pp, T, Vector3(-4.2, 0.0, 1.0), Vector3(-3.4, 0.0, 1.0), 0.1, L.rp(STEEL_D))        # drawbars
-	L.rod(pp, T, Vector3(1.2, 0.0, 1.0), Vector3(1.9, 0.0, 1.0), 0.1, L.rp(STEEL_D))
+	var sec := _stadium(2.4, 2.15, zc)
+	M.loft(pt, T, [[-4.6, _stadium(2.2, 1.9, zc)], [-3.8, sec], [2.6, sec]], L.rp(HULL))
+	for f: float in [-2.6, -0.6, 1.4]:   # hull seams over the crown
+		M.dline(pt, T, Vector3(f, -2.4, zc + 2.17), Vector3(f, 2.4, zc + 2.17), HULL_D, Vector3(0, 0, 1))
+		M.dline(pt, T, Vector3(f, 4.57, zc - 0.9), Vector3(f, 4.57, zc + 0.9), HULL_D, Vector3(0, 1, 0))
+	_teamflat(pt, T, -1.9, -0.9, 2.2, zc + 2.17)
+	for i in 9:
+		M.dpoly(pt, T, [Vector3(2.2, -2.4 + i * 0.54, zc + 2.17), Vector3(2.6, -2.4 + i * 0.54, zc + 2.17), Vector3(2.6, -1.86 + i * 0.54, zc + 2.17),
+			Vector3(2.2, -1.86 + i * 0.54, zc + 2.17)], Color8(214, 168, 58) if i % 2 == 0 else Color8(36, 36, 34), Vector3(0, 0, 1))
+	for s: float in [-1.0, 1.0]:   # outer cutterheads
+		L.cylf(pt, T, 2.6, 3.5, 2.12, zc, L.rp(STEEL_D), 16, {}, -1.0, s * 2.4)
+		L.hazard(pt, T, 3.0, 3.25, zc, 2.12, 16, s * 2.4)
+		L.cutter_face(pt, T, 3.5, zc, 2.12, 6, "spoke", PI / 6.0, s * 2.4)
+	var mid := M.part(S, 1)
+	L.cylf(mid, T, 2.6, 2.85, 2.3, zc + 0.15, L.rp(STEEL_D), 18)                             # centre cutterhead, set back
+	L.cutter_face(mid, T, 2.85, zc + 0.15, 2.3, 8, "disc")
+	var dk := M.part(S, 2)
+	L.bx(dk, T, -3.4, -0.2, -1.0, 1.0, zc + 2.15, zc + 3.1, L.rp(HULL_D), Vector3(0.5, 0.2, 0.15))   # control house on the crown
+	L.glass(dk, T, Vector3(-0.42, -0.8, zc + 2.6), Vector3(-0.42, 0.8, zc + 2.6), Vector3(-0.6, 0.75, zc + 3.0), Vector3(-0.6, -0.75, zc + 3.0),
+		Vector3(1, 0, 0.4))
+	L.glass(dk, T, Vector3(-3.0, 0.92, zc + 2.6), Vector3(-0.8, 0.92, zc + 2.6), Vector3(-0.9, 0.86, zc + 3.0), Vector3(-2.9, 0.86, zc + 3.0),
+		Vector3(0, 1, 0.2))
+	for s: float in [-1.0, 1.0]:
+		L.rod(dk, T, Vector3(-4.6, s * 1.9, zc + 2.0), Vector3(1.9, s * 1.9, zc + 2.3), 0.16, L.rp(PIPE_B if s > 0.0 else RUST), 6)   # slurry lines
+	var th := M.part(S, 1)   # thrust frame pushing off the gallery behind
+	for s: float in [-1.0, 1.0]:
+		L.beam(th, T, Vector3(-6.0, s * 4.3, 0.5), Vector3(-6.0, s * 4.3, zc + 1.9), 0.5, 0.5, L.rp(OCHRE))
+		for z: float in [1.3, zc + 1.2]:
+			L.rod(th, T, Vector3(-6.0, s * 4.0, z), Vector3(-4.5, s * 3.8, z), 0.16, L.rp(STEEL), 6)   # rams
+	L.beam(th, T, Vector3(-6.0, -4.3, zc + 2.0), Vector3(-6.0, 4.3, zc + 2.0), 0.5, 0.5, L.rp(OCHRE))
+	L.beam(th, T, Vector3(-6.0, -4.3, 0.45), Vector3(-6.0, 4.3, 0.45), 0.5, 0.5, L.rp(OCHRE))
 
 
 static func _hexsec(s: float) -> PackedVector2Array:
@@ -361,67 +363,93 @@ static func _hexsec(s: float) -> PackedVector2Array:
 	return out
 
 
-## MB-11 Phantom: convertible variable-density machine in a faceted low-signature shell. No round surface anywhere.
+## MB-11 Phantom: sound-tiled drum that carries a second, upward-facing reamer on a telescopic column and the
+## camouflage cap it leaves over the exit it cuts.
 static func mb11(S: Array, T: Dictionary) -> void:
-	L.tracks(S, T, -2.4, 2.9, 0.55, 0.4, 0.32)
+	L.tracks(S, T, -2.6, 2.2, 0.85, 0.5, 0.42)
 	var pt := M.part(S, 1)
+	var zc := 1.35
+	var rad := 1.12
 	var sk: Array = L.rp(MATTE_V)
-	M.loft(pt, T, [[-4.2, _hexsec(0.3)], [-2.2, _hexsec(0.72)], [1.6, _hexsec(0.86)], [2.5, _hexsec(1.22)], [3.5, _hexsec(1.22)], [3.75, _hexsec(1.0)]], sk)
-	var mouth: Array = []
-	for q in _hexsec(0.86):
-		mouth.append(Vector3(3.77, q.x, q.y))
-	M.dpoly(pt, T, mouth, Color8(24, 24, 28), Vector3(1, 0, 0))                           # recessed cutter well
-	L.cutter_face(pt, T, 3.76, 1.02, 0.78, 6, "iris")
-	M.dline(pt, T, Vector3(-2.1, 1.08, 0.68), Vector3(1.5, 1.29, 0.73), Color8(96, 96, 116), Vector3(0, 1, 0.2))   # chine
-	M.dline(pt, T, Vector3(2.7, 1.2, 2.08), Vector3(3.4, 1.2, 2.08), LENS, Vector3(0, 0.6, 0.6))                 # sensor slit
-	M.dpoly(pt, T, [Vector3(-1.6, -0.22, 1.56), Vector3(-0.8, -0.22, 1.6), Vector3(-0.8, 0.22, 1.6), Vector3(-1.6, 0.22, 1.56)], TEAMG,
-		Vector3(0, 0, 1), true)
-	for f in [-1.6, -0.2, 1.2]:
-		M.dline(pt, T, Vector3(f, 1.2, 0.72), Vector3(f + 0.2, 0.8, 1.5), sk[0], Vector3(0, 1, 0.5))           # facet seams
-	M.dline(pt, T, Vector3(2.6, 1.84, 0.87), Vector3(3.4, 1.84, 0.87), Color8(214, 168, 58), Vector3(0, 1, 0.2))   # low-vis hazard tick
+	L.cylf(pt, T, -3.2, 2.4, rad, zc, sk, 14)
+	L.cylf(pt, T, -4.1, -3.2, 0.55, zc, sk, 12, {}, rad)
+	for i in 7:   # sound-damping tiles
+		L.ring(pt, T, -3.0 + i * 0.86, zc, rad, sk[0])
+	for k in 5:
+		var t := PI * (0.05 + 0.2 * k)
+		M.dline(pt, T, L.ring_pt(-3.2, zc, rad + 0.02, t), L.ring_pt(2.4, zc, rad + 0.02, t), sk[0], Vector3(0, cos(t), sin(t)))
+	L.cylf(pt, T, 2.4, 3.4, rad, zc, L.rp(DARK), 14, {}, 0.3)                              # shrouded pilot cutter
+	for j in 8:
+		M.dpx(pt, T, L.ring_pt(2.95, zc, 0.72, TAU * j / 8.0), Color8(150, 150, 160))
+	L.band(pt, T, -2.75, -2.15, zc, rad, PI * 0.25, PI * 0.75, TEAMG, true)
+	for f: float in [-1.6, 1.4]:   # stabiliser jacks
+		L.rod(pt, T, Vector3(f, rad - 0.1, zc - 0.2), Vector3(f, rad + 0.9, 0.2), 0.1, L.rp(STEEL_D), 5)
+		L.cylz(pt, T, f, rad + 0.95, 0.0, 0.18, 0.35, L.rp(DARK), 8)
+	var up := M.part(S, 2)
+	L.cylz(up, T, 0.5, 0.0, zc + rad - 0.25, 3.0, 0.8, L.rp(STEEL_D), 12)                  # column collar
+	L.cylz(up, T, 0.5, 0.0, 3.0, 4.0, 0.56, L.rp(STEEL), 10)                               # telescopic stage
+	L.cylz(up, T, 0.5, 0.0, 4.0, 4.5, 1.3, L.rp(DARK), 14, {}, 1.05)                       # raise reamer, cutting face up
+	for j in 6:
+		var a := TAU * j / 6.0
+		M.dline(up, T, Vector3(0.5 + cos(a) * 0.2, sin(a) * 0.2, 4.52), Vector3(0.5 + cos(a) * 1.0, sin(a) * 1.0, 4.52), Color8(118, 116, 108),
+			Vector3(0, 0, 1))
+		M.dpx(up, T, Vector3(0.5 + cos(a + 0.5) * 0.7, sin(a + 0.5) * 0.7, 4.52), Color8(226, 222, 200), Vector3(0, 0, 1))
+	L.cylz(up, T, 0.5, 0.0, 4.5, 5.0, 0.22, L.rp(STEEL), 6, {}, 0.04)                      # pilot bit
+	var cap := M.part(S, 2)   # exit cap: a turf-topped lid carried tilted on the tail
+	var ax := Vector3(-0.45, 0.0, 0.89)
+	M.cyl(cap, T, Vector3(-2.5, 0.0, 3.1), ax, 1.4, 0.09, 14, L.rp(Color8(92, 106, 64)), {})
+	M.cyl(cap, T, Vector3(-2.5, 0.0, 3.1) - ax * 0.14, ax, 1.25, 0.06, 14, L.rp(STEEL_D), {})
+	for s: float in [-1.0, 1.0]:
+		L.rod(cap, T, Vector3(-2.0, s * 0.6, zc + rad - 0.2), Vector3(-2.4, s * 0.6, 2.95), 0.07, L.rp(STEEL_D), 4)
+	for j in 5:
+		M.dpx(cap, T, Vector3(-2.5 + cos(j * 1.9) * 0.8, sin(j * 2.3) * 0.9, 3.24 + cos(j * 1.9) * 0.4), Color8(128, 146, 80))
 
 
-## MB-12 Atlas: TBM with a segment erector hoop and lining printer. Drum, tall hoop, two material silos, segment stack.
+## MB-12 Atlas: shield that leaves finished tunnel behind it. The machine sits in the mouth of a short pale lining
+## tube wider than its own shield, pushes off it with a ring of rams, and feeds segments along a crown rail.
 static func mb12(S: Array, T: Dictionary) -> void:
-	L.tracks(S, T, 2.3, 5.0, 1.2, 0.6, 0.6)
-	for f in [-0.6, -2.4, -4.2, -5.4]:
-		for s in [-1.0, 1.0]:
-			L.wheel(S, T, f, s * 1.1, 0.5)
+	L.tracks(S, T, 2.6, 5.2, 1.1, 0.55, 0.5)
 	var pt := M.part(S, 1)
-	var zc := 1.85
-	L.cylf(pt, T, 2.7, 5.2, 1.6, zc, L.rp(HULL), 16)
-	L.hazard(pt, T, 4.9, 5.2, zc, 1.6)
-	_team(pt, T, 3.3, 4.2, zc, 1.6)
-	L.cylf(pt, T, 5.2, 5.5, 1.62, zc, L.rp(STEEL_D), 16)
-	L.cutter_face(pt, T, 5.5, zc, 1.62, 5, "spoke", PI / 2.0)
-	L.cylf(pt, T, 2.0, 2.7, 1.5, zc, L.rp(HULL_D), 16)                                     # tail shield
-	var hp := M.part(S, 1)
-	L.cylf(hp, T, 1.25, 1.55, 2.08, zc, L.rp(OCHRE), 18)                                   # segment erector hoop
-	var inner: Array = []
-	for i in 18:
-		inner.append(L.ring_pt(1.57, zc, 1.72, TAU * i / 18.0))
-	M.dpoly(hp, T, inner, Color8(30, 30, 28), Vector3(1, 0, 0))
-	var seg: Array = []
-	for i in 5:
-		seg.append(L.ring_pt(1.59, zc, 1.7, PI * 0.1 + PI * 0.3 * i / 4.0))
-	for i in 5:
-		seg.append(L.ring_pt(1.59, zc, 1.38, PI * 0.4 - PI * 0.3 * i / 4.0))
-	M.dpoly(hp, T, seg, CONC, Vector3(1, 0, 0))                                            # lining segment in the erector
-	var gt := M.part(S, 1)
-	L.bx(gt, T, -5.9, 1.25, -1.2, 1.2, 1.0, 1.3, L.rp(HULL_D))                             # gantry deck
-	L.bx(gt, T, -5.9, 1.25, -0.5, 0.5, 1.3, 2.0, L.rp(OCHRE))                              # gantry beam
-	for f in [-1.2, -3.1]:
-		L.cylz(gt, T, f, 0.0, 2.0, 4.1, 0.86, L.rp(CONC), 12)                              # lining material silos
-		L.cylz(gt, T, f, 0.0, 4.1, 4.5, 0.86, L.rp(CONC), 12, {}, 0.3)
-		for z in [2.6, 3.4]:
-			for i in 12:
-				var a := TAU * i / 12.0
-				var b := TAU * (i + 1) / 12.0
-				M.dline(gt, T, Vector3(f + cos(a) * 0.88, sin(a) * 0.88, z), Vector3(f + cos(b) * 0.88, sin(b) * 0.88, z),
-					Color8(120, 118, 108), Vector3(cos((a + b) * 0.5), sin((a + b) * 0.5), 0))
-	for i in 3:
-		L.bx(gt, T, -5.8, -4.4, -0.9, 0.9, 2.0 + i * 0.3, 2.24 + i * 0.3, L.rp(CONC))      # precast segment stack
-	var ar := M.part(S, 2)
-	L.rod(ar, T, Vector3(0.5, 0.4, 2.0), Vector3(0.7, 1.5, 3.0), 0.09, L.rp(STEEL))        # printer arm
-	L.rod(ar, T, Vector3(0.7, 1.5, 3.0), Vector3(1.0, 2.1, 1.9), 0.08, L.rp(STEEL))
-	M.dpx(ar, T, Vector3(1.0, 2.1, 1.85), HOT_L)
+	var zc := 2.05
+	var lin: Array = L.rp(CONC)
+	L.cylf(pt, T, -5.2, 1.2, 2.0, zc, lin, 18)                                             # lining already built
+	for i in 6:
+		var f := -5.2 + i * 1.07
+		L.ring(pt, T, f + 1.07, zc, 2.0, Color8(128, 124, 112))
+		for k in 5:
+			var t := PI * (0.02 + 0.2 * k + (0.1 if i % 2 == 0 else 0.0))
+			M.dline(pt, T, L.ring_pt(f, zc, 2.02, t), L.ring_pt(f + 1.07, zc, 2.02, t), Color8(128, 124, 112), Vector3(0, cos(t), sin(t)))
+	L.cylf(pt, T, 1.2, 2.3, 1.15, zc, L.rp(DARK), 12)                                      # thrust gap
+	for j in 10:
+		var t := TAU * j / 10.0
+		L.rod(pt, T, L.ring_pt(1.2, zc, 1.62, t), L.ring_pt(2.3, zc, 1.5, t), 0.11, L.rp(STEEL), 5)   # thrust rams
+	L.cylf(pt, T, 2.3, 5.0, 1.7, zc, L.rp(HULL), 16)                                       # shield
+	L.hazard(pt, T, 4.7, 5.0, zc, 1.7)
+	_team(pt, T, 3.0, 3.9, zc, 1.7)
+	L.cylf(pt, T, 5.0, 5.3, 1.72, zc, L.rp(STEEL_D), 16)
+	L.cutter_face(pt, T, 5.3, zc, 1.72, 6, "spoke", PI / 2.0)
+	var top := M.part(S, 2)
+	L.beam(top, T, Vector3(-6.6, 0.0, zc + 2.75), Vector3(2.0, 0.0, zc + 2.75), 0.3, 0.36, L.rp(OCHRE))   # segment feed rail
+	for f: float in [-4.4, -1.6, 0.8]:
+		L.bx(top, T, f - 0.15, f + 0.15, -0.5, 0.5, zc + 1.95, zc + 2.6, L.rp(OCHRE))
+	for f: float in [-5.9, -2.9]:   # lining segments riding the rail
+		var arc: Array = []
+		for k in 5:
+			arc.append(Vector3(f, -0.9 + k * 0.45, zc + 2.1 + sin(PI * k / 4.0) * 0.32))
+		M.prism(top, T, arc, Vector3(1.1, 0.0, 0.0), lin)
+		M.dline(top, T, Vector3(f + 0.55, 0.0, zc + 2.45), Vector3(f + 0.55, 0.0, zc + 2.6), Color8(28, 28, 28))
+	L.bx(top, T, 2.4, 3.3, -0.55, 0.55, zc + 1.6, zc + 2.5, L.rp(HULL_D), Vector3(0.15, 0.15, 0.2))   # grout hopper
+	L.rod(top, T, Vector3(2.4, 0.3, zc + 1.9), Vector3(1.3, 1.0, zc + 1.75), 0.09, L.rp(RUST), 5)
+	M.dpx(top, T, Vector3(1.25, 1.05, zc + 1.7), HOT_L)
+
+
+## Flat-oval (stadium) hull section: two half circles of radius r whose centres are hs either side of the centre line.
+static func _stadium(hs: float, r: float, zc: float, n := 6) -> PackedVector2Array:
+	var o := PackedVector2Array()
+	for i in n + 1:
+		var a := -PI * 0.5 + PI * i / n
+		o.append(Vector2(hs + cos(a) * r, zc + sin(a) * r))
+	for i in n + 1:
+		var a := PI * 0.5 + PI * i / n
+		o.append(Vector2(-hs + cos(a) * r, zc + sin(a) * r))
+	return o

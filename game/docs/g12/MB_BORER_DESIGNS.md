@@ -1,6 +1,7 @@
 # G12 Tunnel Fleet: MB borer design sheets (BOR-01)
 
-Status: **proposal for owner review, 2026-12-02.** Nothing here is in the game yet. No definition, sprite sheet or
+Status: **owner reviewed 2026-12-02: eight designs approved; Delver, Leviathan, Phantom and Atlas were sent back and
+are redrawn here for a second review.** Nothing here is in the game yet. No definition, sprite sheet or
 art group changes until these sheets and the contact sheet below are approved (BOR-02 onward).
 
 ![Twelve borer design sprites](contact/borers.png)
@@ -96,19 +97,24 @@ volumes, hard 1-px outline. The soldier beside each machine is 1.8 m tall.
 
 ## MB-04 Delver: general works borer (was MOLE-X)
 
-- **Real machine basis:** roadheader: a tracked machine with a boom-mounted cutting head, a loading apron and a
-  conveyor out of the tail.
-- **Near-future element:** autonomous boom profiling, so it cuts junctions, chambers and side galleries to a plan.
-- **Cutter:** pick-studded cutting head on an articulated boom.
-- **Size:** 9.0 m long. **Lift class:** Medium.
+*Redesigned 2026-12-02 after owner review: the roadheader read as a surface excavator.*
+
+- **Real machine basis:** articulated (steerable) shield machines used for curved drives: short shield sections
+  joined by bellows so the machine bends through a tight radius.
+- **Near-future element:** three powered joints that follow a dig plan on their own, and a fold-out side cutter that
+  opens a gallery off the bore without the machine backing up.
+- **Cutter:** dome cutterhead studded with picks, plus a small gallery cutter drum on a swing arm at the right
+  shoulder.
+- **Size:** about 8.5 m long in three sections, 2.4 m bore. **Lift class:** Medium.
 - **Crew / passengers:** 3 / none.
 - **Weapon:** none.
-- **Distinct function:** the only borer that cuts side galleries and chambers off an existing tunnel (the workhorse
-  for shaping the network).
+- **Distinct function:** the only borer that cuts side galleries and chambers off an existing tunnel, and the only
+  one that turns inside its own length.
 - **Trade-off:** average at everything else; no passengers.
 - **Stage / cost / HP / speed:** 9 / 550 credits, 110 ore / 520 / 3.1.
-- **Outline:** a raised boom with a ball cutter in front, a shovel apron on the ground and a framed conveyor
-  sticking out behind. The only one with a boom arm.
+- **Outline against the other eleven:** the only bent one: three short drums on a curve, like a grub, with dark
+  bellows between them, a gripper pad on each, a round dome nose and a cutter arm at the shoulder. Nothing stands
+  above the hull line.
 
 ## MB-05 Badger: assault carrier borer
 
@@ -187,43 +193,55 @@ volumes, hard 1-px outline. The soldier beside each machine is 1.8 m tall.
 
 ## MB-10 Leviathan: main-line borer
 
-- **Real machine basis:** large-diameter slurry shield with its trailing gantry train.
-- **Near-future element:** continuous cutting with no stops for lining; a slurry circuit that carries spoil to the
-  bunker for reuse.
-- **Cutter:** closed full-face slurry cutterhead, the largest bore.
-- **Size:** 18.5 m long with two gantry cars, 5.2 m bore. **Lift class:** Oversize (assembled on the floor).
+*Redesigned 2026-12-02 after owner review: the shield-and-gantry train is replaced.*
+
+- **Real machine basis:** multi-face shield machines (double-O-tube and triple-face shields) that cut a wide, flat
+  bore with overlapping cutterheads, pushed forward by rams off a thrust frame.
+- **Near-future element:** three heads timed to cut continuously with no stops, and a slurry circuit that sends
+  spoil back to the bunker for reuse.
+- **Cutter:** three overlapping full-face cutterheads side by side, the centre one set back.
+- **Size:** about 10 m long, 9 m wide, 5 m high. The widest machine by far. **Lift class:** Oversize (assembled on
+  the floor).
 - **Crew / passengers:** 6 / none.
 - **Weapon:** none.
-- **Distinct function:** cuts main-line tunnel: every unit moves faster through tunnel it has cut, and two columns
-  can pass in it.
+- **Distinct function:** cuts vehicle gallery: tunnel wide enough for two columns to pass, where every unit moves
+  faster.
 - **Trade-off:** slowest machine, highest purchase cost, cannot surface, must be assembled underground.
 - **Stage / cost / HP / speed:** 10 / 1400 credits, 360 ore / 1300 / 1.2.
-- **Outline:** by far the longest: a large shield followed by two gantry cars with tanks, with blue and rust pipes
-  running the length. The only one that is a train.
+- **Outline against the other eleven:** the only one wider than it is long: a flat-oval slab of hull with three
+  discs across the front, a control house on the crown and an ochre thrust frame standing behind it.
 
 ## MB-11 Phantom: masked exit borer
 
-- **Real machine basis:** none whole; the shape follows faceted low-observable design, the cutter a retracting iris
-  of the kind used on raise-borer reamers.
-- **Near-future element:** a hull that damps its seismic and thermal signature, and an exit cap that closes the
-  surface hole behind it.
-- **Cutter:** recessed iris cutter inside a hooded cowl.
-- **Size:** 7.8 m long, faceted. **Lift class:** Light.
+*Redesigned 2026-12-02 after owner review: the faceted arrowhead is replaced.*
+
+- **Real machine basis:** raise-boring rigs, which ream a shaft upward from below, on the body of a small
+  pipe-jacking machine.
+- **Near-future element:** sound-damping tiles over the whole hull, and a turf-topped cap it leaves over the shaft
+  so the exit is hidden from the surface.
+- **Cutter:** two. A small shrouded pilot cone at the nose for travel, and an upward-facing reamer on a telescopic
+  column amidships that cuts the exit shaft.
+- **Size:** about 7.5 m long, 2.2 m bore, 5 m to the top of the stowed reamer. **Lift class:** Light.
 - **Crew / passengers:** 2 / 4 infantry.
 - **Weapon:** none.
 - **Distinct function:** opens a hidden exit at a point the player picks: the enemy does not see the exit until a
   unit comes out of it or a detector is near.
-- **Trade-off:** the dearest of the light machines, thin, slow to open its exit.
+- **Trade-off:** the dearest of the light machines, thin, slow to open its exit (it must plant its jacks first).
 - **Stage / cost / HP / speed:** 10 / 1100 credits, 200 ore / 380 / 4.0.
-- **Outline:** a faceted violet-grey arrowhead that widens toward a hooded front, with no round section anywhere
-  and no visible cutter. The only one with flat facets.
+- **Outline against the other eleven:** the only one with a cutter pointing up: a dark tiled drum with a mushroom
+  of reamer standing on its back, a round green lid leaning on the tail, and two splayed jacks.
 
 ## MB-12 Atlas: lining and construction borer
 
-- **Real machine basis:** segmental-lining machine: an erector ring that places concrete segments behind the shield.
-- **Near-future element:** a printer arm that sprays structural lining, fed from on-board silos.
-- **Cutter:** shield drum cutterhead.
-- **Size:** 12.5 m long, 4.0 m bore. **Lift class:** Heavy.
+*Redesigned 2026-12-02 after owner review: the hoop, silos and wheeled gantry are replaced.*
+
+- **Real machine basis:** segmental-lining shield machines, which build the tunnel ring behind themselves and
+  push forward off the ring they have just built.
+- **Near-future element:** fast-set printed grout between segments, so the ring carries load as soon as it is
+  placed.
+- **Cutter:** shield cutterhead with six spokes.
+- **Size:** about 11 m long including the lining it stands in; 3.4 m shield inside a 4.0 m lining.
+  **Lift class:** Heavy.
 - **Crew / passengers:** 4 / none.
 - **Weapon:** none.
 - **Distinct function:** the only borer whose tunnel is lined as it goes: lined tunnel cannot be collapsed and its
@@ -231,8 +249,9 @@ volumes, hard 1-px outline. The soldier beside each machine is 1.8 m tall.
 - **Trade-off:** slowest surface exit (180 ticks) and the highest running cost: lining spends ore for every cell
   it lines.
 - **Stage / cost / HP / speed:** 10 / 800 credits, 160 ore / 820 / 2.0.
-- **Outline:** a drum with an upright ochre erector hoop behind it, two tall concrete silos, a segment stack and a
-  jointed printer arm. The only one with a ring standing across its body and with silos.
+- **Outline against the other eleven:** the only one that is mostly pale: a wide white segmented tube with the
+  green shield poking out of its mouth on a ring of rams, and an ochre feed rail along the crown carrying curved
+  segments.
 
 ---
 
@@ -248,5 +267,9 @@ volumes, hard 1-px outline. The soldier beside each machine is 1.8 m tall.
    slowly instead.
 5. **Hard-rock cells** (slow Viper, ignored by Titan) do not exist yet. Without them, Viper's limit becomes "loud"
    only and Titan keeps only the ore yield.
-6. **Closest outlines by measured overlap:** Ironclad and Atlas (0.78 on a crude area-overlap score). They read
-   apart by eye (two drums and a deck against a hoop and silos) but they are the pair to look at first.
+6. **Closest outlines by measured overlap:** Delver and Striker (0.78 on a crude area-overlap score). They read
+   apart by eye (a bent three-part grub against a straight hull with a fin comb) but they are the pair to look at
+   first.
+7. **Atlas is drawn standing in its own lining.** In game the pale tube would be part of the sprite. Say if the
+   lining should instead appear only on the tunnel it leaves behind.
+8. **Leviathan is now wide, not long.** Its footprint would be about two tiles across.
