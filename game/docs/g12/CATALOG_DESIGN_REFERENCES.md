@@ -1,6 +1,6 @@
-# G12 ART-02: catalog designs (26 faction variants, round 3)
+# G12 ART-02: catalog designs (26 faction variants, round 4)
 
-Status: **proposal, round 3 after the owner's second review, waiting for approval of the art.** Nothing here is wired
+Status: **proposal, round 4 after the owner's third review, waiting for approval of the art.** Nothing here is wired
 into the game: no roster entry, definition or art group was added or changed.
 
 Source: the owner's `AOMW_Approved_Designs_Visual_Catalog.pdf`. Each row below is one variant from that catalog.
@@ -70,10 +70,10 @@ Faction look:
 | AH-04 | Tempest, delta-wing interceptor | 30% smaller than round 1 | Tailless delta studies (general knowledge) | Same design, smaller |
 | AH-05 | Panthera, mechanical panther | 2.4 m plus tail | Running robots (MIT Cheetah class, general knowledge); pose and build of the 08C picture | Redone: crouched long body, deep chest, round drive unit with an amber sensor at each shoulder and hip, folded legs, flat head with ears and amber eyes, long segmented tail arched over the back |
 | AH-06 | Bastion, wheeled combat drone | 1.9 m | Small armed ground robots; the 09B picture | Redone: flat tub between four knobbly wheels, angled wheel guards, sensor ball, a machine gun rail and a grenade launcher rail. No side walls |
-| AH-07 | Aegis, humanoid combat unit | 2.0 m | Man-sized humanoid robots in infantry kit (general knowledge) | Round 3, redone to look like one of the squad, not a machine: a man's proportions, rounded helmet head with one wide visor, olive chest plate with a webbing rig and pouches, angled shoulder plates (left in unit colour), knee pads, radio pack with aerial, sidearm, service rifle at the ready |
+| AH-07 | Aegis, humanoid combat unit | 2.0 m | Man-sized humanoid robots in infantry kit; sprinters' sprung running blades (general knowledge) | Round 4: built for speed and agility. A light frame with a runner's legs: hip drive, short thigh, thin shank and a sprung blade foot. Armour only on chest, knees and shoulders. Helmet head with one wide visor, webbing rig and pouches, slim pack, sidearm, service rifle. Olive, grey and black only: no blue panel |
 | AH-08 | Mule, ground logistics rover (2X) | 3 m | US Army S-MET | Unchanged |
 | AH-09 | Lifeline, flying medical assistant | large aircraft | Tactical Robotics Cormorant (shrouded fans for casualty pick-up); layout of the 14A picture | Redone: long white fuselage with red flanks and tail fin, glazed roof, four big shrouded lift fans (two by the nose, two on the tail wing), rear ramp, red crosses |
-| AH-10 | Guardian, shield projector | 0.3 m, held in two hands | The faceted ball of the 15B picture; the shield is the game's own invention | No rotors. Round 3: the field is a closed dome 1.7 m in radius and 2.5 m high, so a standing soldier is covered from every side and above. The sheet shows it in use at true size with a stand-in figure inside |
+| AH-10 | Guardian, shield projector | 0.3 m, held in two hands | The faceted ball of the 15B picture; the shield is the game's own invention | No rotors. Round 4: the field is one curved wall in front of a standing soldier, 2.2 m high and about 2 m across. Front only; flanks and back are open. The sheet shows it in use at true size with a stand-in figure behind the wall |
 
 ## Open points for the owner
 
@@ -90,7 +90,7 @@ Faction look:
 5. **One facing only.** These are design sheets. Full facing sets come after approval.
 6. **Harvester's job is my proposal.** The catalog calls it a ground logistics rover; round 3 makes it a salvage
    collector, as you suggested. Say if it should do something else.
-7. **Approved in review 2:** every design except M-10, M-16, AH-02, AH-07 and AH-10, which were redone in round 3.
+7. **Approved in review 3:** every design except AH-07 and AH-10, which were changed in round 4.
 
 ## Sources (search result summaries read 2026-12-03; the pages themselves were not opened)
 

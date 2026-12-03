@@ -47,8 +47,8 @@ const HUMAN := [
 	["new_ah01_sentinel", "AH-01 SENTINEL (8X + TRUE SIZE)", "01B TACTICAL QUADROTOR, 0.6 M"], ["new_ah02_overlord", "AH-02 OVERLORD", "02B HEAVY VTOL GUNSHIP"],
 	["new_ah03_falcon", "AH-03 FALCON", "04A SUPERSONIC INTERCEPTOR"], ["new_ah04_tempest", "AH-04 TEMPEST", "04D DELTA-WING INTERCEPTOR"],
 	["new_ah05_panthera", "AH-05 PANTHERA (2.5X + TRUE SIZE)", "08C MECHANICAL PANTHER, 2.4 M"], ["new_ah06_bastion", "AH-06 BASTION (2.5X + TRUE SIZE)", "09B WHEELED COMBAT DRONE, 1.9 M"],
-	["new_ah07_aegis", "AH-07 AEGIS (3.2X + TRUE SIZE)", "11C HUMANOID COMBAT UNIT, 2.1 M"], ["new_ah08_mule", "AH-08 MULE (2X)", "13B GROUND LOGISTICS ROVER"],
-	["new_ah09_lifeline", "AH-09 LIFELINE", "14A FLYING MEDICAL ASSISTANT"], ["new_ah10_guardian", "AH-10 GUARDIAN (6X + IN USE AT TRUE SIZE)", "15B SHIELD PROJECTOR, 0.3 M, DOME COVERS A SOLDIER"]]
+	["new_ah07_aegis", "AH-07 AEGIS (3.2X + TRUE SIZE)", "11C HUMANOID COMBAT UNIT, 2.0 M, BUILT TO RUN"], ["new_ah08_mule", "AH-08 MULE (2X)", "13B GROUND LOGISTICS ROVER"],
+	["new_ah09_lifeline", "AH-09 LIFELINE", "14A FLYING MEDICAL ASSISTANT"], ["new_ah10_guardian", "AH-10 GUARDIAN (6X + IN USE AT TRUE SIZE)", "15B SHIELD PROJECTOR, 0.3 M, FRONT WALL COVERS A SOLDIER"]]
 
 
 static func build(id: String, S: Array, T: Dictionary) -> void:
@@ -890,27 +890,31 @@ static func bastion(S: Array, T: Dictionary) -> void:
 	V._team(gn, T, -0.3, 0.0, 0.1, 0.53)
 
 
-## AH-07 Aegis: the human robot soldier, built to stand in a rifle squad and to look like one of them. A man's
-## proportions and height, not a heavy frame: a rounded helmet head with one wide visor, a ceramic chest plate with
-## a load-bearing rig and pouches over it, angled shoulder plates (the left in the unit colour), hip plates, knee
-## pads, slim black limbs with the actuators inside, a radio pack with a whip aerial, a sidearm on the thigh and a
-## service rifle held at the ready.
+## AH-07 Aegis: the human robot soldier, built to stand in a rifle squad, look like one of them and outrun them.
+## A man's height on a light frame: the legs are a runner's, with a drive at the hip, a short thigh, a thin shank
+## and a sprung blade for a foot (the shape of a sprinter's prosthetic blade, which stores and returns energy each
+## stride), so it sprints, jumps and lands quietly. Armour only where it counts: chest plate, knee caps, shoulder
+## plates in dark grey. A rounded helmet head with one wide visor, a webbing rig with pouches, a slim power and
+## radio pack, a sidearm and a service rifle at the ready. No colour panels: olive, grey and black.
 static func aegis(S: Array, T: Dictionary) -> void:
 	var AR := Color8(124, 130, 108)       # olive armour
 	var AL := Color8(164, 166, 142)
 	var UN := Color8(36, 38, 40)          # black under-frame
 	var KH := Color8(150, 132, 96)        # webbing
 	var pt := M.part(S, 1)
+	var BL := Color8(92, 96, 98)          # spring blade
 	for s: float in [-1.0, 1.0]:
-		var hip := Vector3(0.0, s * 0.13, 0.98)
-		var knee := Vector3(0.07 + s * 0.04, s * 0.15, 0.52)
-		var ank := Vector3(-0.02 + s * 0.08, s * 0.16, 0.1)
-		L.bx(pt, T, ank.x - 0.1, ank.x + 0.2, ank.y - 0.07, ank.y + 0.07, 0.0, 0.1, L.rp(UN), Vector3(0.05, 0.0, 0.03))   # boot
-		L.beam(pt, T, ank, knee, 0.1, 0.12, L.rp(UN))
-		L.bx(pt, T, ank.x + 0.04, ank.x + 0.12, ank.y - 0.07, ank.y + 0.07, 0.14, 0.44, L.rp(AR))           # shin guard
-		L.bx(pt, T, knee.x + 0.02, knee.x + 0.12, knee.y - 0.08, knee.y + 0.08, 0.46, 0.6, L.rp(AL), Vector3(0.02, 0.01, 0.03))   # knee pad
-		L.beam(pt, T, knee, hip, 0.13, 0.15, L.rp(UN))
-		L.bx(pt, T, -0.06, 0.1, s * 0.22, s * 0.26, 0.66, 0.98, L.rp(AR), Vector3(0.02, 0.0, 0.04))          # hip plate
+		var hip := Vector3(0.0, s * 0.12, 1.0)
+		var knee := Vector3(0.16 + s * 0.12, s * 0.14, 0.62)
+		var hock := Vector3(-0.08 + s * 0.14, s * 0.15, 0.32)
+		var toe := Vector3(0.14 + s * 0.16, s * 0.15, 0.03)
+		L.cylr(pt, T, 0.0, 1.0, s * 0.12 - 0.07, s * 0.12 + 0.07, 0.09, L.rp(AL), 8)                         # hip drive
+		L.beam(pt, T, hip, knee, 0.11, 0.13, L.rp(Color8(62, 64, 68)))                                                      # thigh
+		L.bx(pt, T, knee.x - 0.02, knee.x + 0.08, knee.y - 0.07, knee.y + 0.07, knee.z - 0.07, knee.z + 0.07, L.rp(AR), Vector3(0.02, 0.01, 0.02))   # knee cap
+		L.beam(pt, T, knee, hock, 0.07, 0.08, L.rp(Color8(62, 64, 68)))                                                     # shank
+		L.rod(pt, T, knee + Vector3(-0.08, 0, 0.02), hock + Vector3(-0.03, 0, 0.06), 0.018, L.rp(STEEL), 3)  # tendon rod
+		L.beam(pt, T, hock, toe, 0.08, 0.035, L.rp(BL))                                                     # sprung blade foot
+		L.bx(pt, T, toe.x - 0.04, toe.x + 0.1, toe.y - 0.05, toe.y + 0.05, 0.0, 0.05, L.rp(DARK))            # toe pad
 	L.bx(pt, T, -0.08, 0.04, -0.3, -0.24, 0.62, 0.86, L.rp(DARK))                                           # holster
 	L.bx(pt, T, -0.11, 0.12, -0.19, 0.19, 0.94, 1.1, L.rp(UN))                                              # pelvis
 	L.bx(pt, T, -0.13, 0.14, -0.21, 0.21, 1.04, 1.1, L.rp(KH))                                              # belt
@@ -923,11 +927,11 @@ static func aegis(S: Array, T: Dictionary) -> void:
 	for q: float in [-0.11, 0.0, 0.11]:
 		L.bx(up, T, 0.2, 0.25, q - 0.045, q + 0.045, 1.28, 1.42, L.rp(Color8(126, 110, 80)))                # magazine pouches
 	M.dline(up, T, Vector3(0.165, -0.14, 1.52), Vector3(0.165, 0.14, 1.52), WHITE, Vector3(1, 0, 0))
-	L.bx(up, T, -0.3, -0.13, -0.18, 0.18, 1.2, 1.64, L.rp(Color8(90, 96, 82)), Vector3(0.02, 0.02, 0.02))    # radio pack
-	L.rod(up, T, Vector3(-0.26, 0.14, 1.64), Vector3(-0.34, 0.14, 2.35), 0.01, L.rp(STEEL), 3)
+	L.bx(up, T, -0.22, -0.13, -0.14, 0.14, 1.3, 1.62, L.rp(Color8(70, 74, 76)), Vector3(0.02, 0.02, 0.02))   # slim power and radio pack
+	L.rod(up, T, Vector3(-0.2, 0.1, 1.62), Vector3(-0.28, 0.1, 2.2), 0.01, L.rp(STEEL), 3)
 	for s: float in [-1.0, 1.0]:
 		M.prism(up, T, [Vector3(-0.12, s * 0.2, 1.66), Vector3(0.14, s * 0.2, 1.66), Vector3(0.12, s * 0.4, 1.54), Vector3(-0.1, s * 0.4, 1.54)], Vector3(0, 0, -0.05),
-			L.rp(AL), {"team": s > 0.0})                                                                     # shoulder plate
+			L.rp(Color8(70, 74, 76)))                                                                     # shoulder plate
 	# arms: right on the grip, left under the fore-end
 	L.beam(up, T, Vector3(0.0, -0.3, 1.54), Vector3(0.1, -0.3, 1.24), 0.09, 0.1, L.rp(UN))
 	L.beam(up, T, Vector3(0.1, -0.3, 1.24), Vector3(0.36, -0.2, 1.24), 0.08, 0.09, L.rp(UN))
@@ -1188,9 +1192,9 @@ static func _humanoid(S: Array, T: Dictionary, pal: Array, machine: bool) -> voi
 		V._team(hd, T, -0.14, 0.14, 0.14, 2.075)
 
 
-## The Guardian in use, at true size: the ball on the ground, a standing soldier beside it (a plain stand-in figure,
-## 1.8 m), and the field it throws: a closed dome 1.7 m in radius and 2.5 m high, so the soldier is covered from
-## every side and from above.
+## The Guardian in use, at true size: the ball on the ground in front of a standing soldier (a plain stand-in
+## figure, 1.8 m), and the field it throws: one curved wall in front of the soldier, 2.2 m high and about 2 m
+## across, wrapping a little round each side. It covers the front only; flanks and back are open.
 static func guardian_field(S: Array, T: Dictionary) -> void:
 	guardian(S, T)
 	var mn := M.part(S, 1)
@@ -1201,19 +1205,25 @@ static func guardian_field(S: Array, T: Dictionary) -> void:
 	L.bx(mn, T, -0.7, -0.5, 0.32, 0.68, 0.9, 1.5, sd)
 	L.cylz(mn, T, -0.6, 0.5, 1.52, 1.8, 0.12, L.rp(Color8(92, 98, 76)), 8)
 	var fd := M.part(S, 5)
-	var n := 14
-	var m := 5
+	var n := 10
+	var m := 4
+	var R := 1.15
 	for i in m:
-		var l0 := PI * 0.5 * i / m
-		var l1 := PI * 0.5 * (i + 1) / m
+		var z0 := 2.2 * i / m
+		var z1 := 2.2 * (i + 1) / m
 		for k in n:
-			var a := TAU * k / n
-			var b := TAU * (k + 1) / n
-			var p0 := Vector3(cos(a) * cos(l0) * 1.7 - 0.3, sin(a) * cos(l0) * 1.7 + 0.25, sin(l0) * 2.5)
-			var p1 := Vector3(cos(b) * cos(l0) * 1.7 - 0.3, sin(b) * cos(l0) * 1.7 + 0.25, sin(l0) * 2.5)
-			var p2 := Vector3(cos(b) * cos(l1) * 1.7 - 0.3, sin(b) * cos(l1) * 1.7 + 0.25, sin(l1) * 2.5)
-			var p3 := Vector3(cos(a) * cos(l1) * 1.7 - 0.3, sin(a) * cos(l1) * 1.7 + 0.25, sin(l1) * 2.5)
-			M.dpoly(fd, T, [p0, p1, p2, p3], Color(0.47, 0.86, 1.0, 0.16))
-			M.dline(fd, T, p0, p1, Color(0.6, 0.9, 1.0, 0.55 if i == 0 else 0.3))
-			if k % 2 == 0:
-				M.dline(fd, T, p0, p3, Color(0.6, 0.9, 1.0, 0.3))
+			var a := -1.05 + 2.1 * k / n
+			var b := -1.05 + 2.1 * (k + 1) / n
+			var p0 := Vector3(cos(a) * R - 0.55, sin(a) * R + 0.5, z0)
+			var p1 := Vector3(cos(b) * R - 0.55, sin(b) * R + 0.5, z0)
+			var p2 := Vector3(cos(b) * R - 0.55, sin(b) * R + 0.5, z1)
+			var p3 := Vector3(cos(a) * R - 0.55, sin(a) * R + 0.5, z1)
+			M.dpoly(fd, T, [p0, p1, p2, p3], Color(0.47, 0.86, 1.0, 0.2))
+			if i == 0:
+				M.dline(fd, T, p0, p1, Color(0.6, 0.9, 1.0, 0.5))
+			if i == m - 1:
+				M.dline(fd, T, p3, p2, Color(0.6, 0.9, 1.0, 0.7))
+			if k == 0:
+				M.dline(fd, T, p0, p3, Color(0.6, 0.9, 1.0, 0.6))
+			if k == n - 1:
+				M.dline(fd, T, p1, p2, Color(0.6, 0.9, 1.0, 0.6))
