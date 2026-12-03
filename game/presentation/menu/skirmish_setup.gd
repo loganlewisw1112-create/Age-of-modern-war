@@ -18,6 +18,7 @@ const MapIO = preload("res://sim/map_io.gd")
 var slots: Array = []        # [{kind, faction, blurb, team, color, credits, diff, swatch}]
 var economy: OptionButton
 var start_stock: OptionButton  # owner 2026-10-26: start with up to 50k of every resource
+var supply: OptionButton       # G12: supply cap mode (rules.g12_supply): standard, high, no cap
 var director_adapt: CheckButton
 const START_STOCK := [-1, 1000, 5000, 10000, 25000, 50000]  # -1 = the standard start package (cfg.start_stock)
 var faction_ids: Array = []
@@ -83,6 +84,17 @@ func build() -> void:
 	start_stock.select(0)
 	start_stock.item_selected.connect(_emit)
 	er.add_child(start_stock)
+	er.add_child(HT.make_label("Supply cap", HT.DIM, 14))
+	supply = OptionButton.new()
+	supply.name = "SupplyOption"
+	supply.tooltip_text = "Standard: build depots to raise your supply cap. High: every side can field 400 supply without depots. No cap: you have no limit; AI sides stop at 400 so the match keeps running smoothly."
+	var modes: Dictionary = Content.rules().get("g12_supply", {})
+	for m in modes:
+		supply.add_item(String(modes[m].get("name", String(m).capitalize())))
+		supply.set_item_metadata(supply.item_count - 1, String(m))
+	supply.select(0)
+	supply.item_selected.connect(_emit)
+	er.add_child(supply)
 	director_adapt = CheckButton.new()
 	director_adapt.name = "DirectorAdaptToggle"
 	director_adapt.text = "Adaptive Machine director"
@@ -298,6 +310,10 @@ func apply(cfg: Dictionary, stage: int) -> String:
 	cfg.sides = sides
 	if economy != null and economy.selected >= 0 and economy.selected < econs.size():
 		cfg.economy = econs[economy.selected]
+	if supply != null and supply.selected > 0:   # G12: the first entry is standard, which leaves the config as it was
+		cfg.supply = String(supply.get_item_metadata(supply.selected))
+	elif cfg.has("supply"):
+		cfg.erase("supply")
 	if start_stock != null and start_stock.selected > 0 and start_stock.selected < START_STOCK.size():
 		cfg.start_stock = int(START_STOCK[start_stock.selected])
 	elif cfg.has("start_stock"):

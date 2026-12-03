@@ -1,0 +1,10 @@
+{
+  "_meta": "G12 no pop-cap skirmish (owner 2026-11-23). Match config key `supply`: absent or \"standard\" is the normal depot-built supply cap. The other modes give each side a supply floor, so depots are not needed up to it. AI sides stop at `ai_floor` in the uncapped mode so that an AI army cannot grow without limit and stall the match.",
+  "rules": {
+    "g12_supply": {
+      "standard": {"name": "Standard"},
+      "high": {"name": "High (400)", "floor": 400, "ai_floor": 400},
+      "uncapped": {"name": "No cap", "floor": 1000000, "ai_floor": 400}
+    }
+  }
+}

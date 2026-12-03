@@ -497,6 +497,8 @@ static func validate_config(c: Dictionary) -> String:
 		return "Unknown advancement rules '%s'." % c.get("advancement", "")
 	if not rules.ai_difficulties.has(c.get("ai_difficulty", "normal")):
 		return "Unknown AI difficulty '%s'." % c.get("ai_difficulty", "")
+	if c.has("supply") and not rules.get("g12_supply", {}).has(String(c.supply)):   # G12: no pop-cap skirmish
+		return "Unknown supply mode '%s'." % c.supply
 	return ""
 
 
@@ -567,6 +569,12 @@ static func new_match(c: Dictionary) -> SimWorld:
 			"research": {"done": [], "active": "", "progress": 0.0, "facility": -1},
 			"advancing": {"to": 0, "ticks_left": 0},
 		}
+	# G12 no pop-cap skirmish: a supply mode other than standard gives each side a supply floor (Economy keeps
+	# pop_cap >= pop_cap_floor), so nothing is added to a standard match and its hashes do not change.
+	var supply: Dictionary = rules.get("g12_supply", {}).get(String(c.get("supply", "standard")), {})
+	if supply.has("floor"):
+		for fid in w.factions:
+			w.factions[fid].pop_cap_floor = int(supply.get("ai_floor", supply.floor)) if bool(w.factions[fid].is_ai) else int(supply.floor)
 	for r in w.map.resources:
 		w.spawn_resource(String(r.res), int(r.amount), Vector2(r.cell) + Vector2(0.5, 0.5))
 	for fid in w.factions:
