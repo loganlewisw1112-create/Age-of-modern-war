@@ -503,7 +503,7 @@ func test_practice_match_places_everything_cleanly() -> void:
 		if String(id).begins_with("a_cg_"):
 			show_b.append(String(id))
 	for id in Content.ids("units"):
-		if String(id).begins_with("a_cg_"):
+		if String(id).begins_with("a_cg_") or bool(Content.unit(id).get("g12", false)):   # + the 26 G12 catalog units
 			show_u.append(String(id))
 	show_b.sort()
 	show_u.sort()

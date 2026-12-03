@@ -1,8 +1,22 @@
-# G12 catalog units: draft stats and roles (for owner review)
+# G12 catalog units: stats and roles (approved)
 
-Status: **draft, not approved, nothing wired in.** Owner rule (2026-12-03): Claude drafts each unit's numbers from the
-closest existing unit of the same class and faction; the owner approves or changes this table before any definition
-is added.
+Status: **approved by the owner 2026-12-03 and wired in.** The numbers below are the ones in
+`content/g12/defs_g12_catalog.json`; `tests/test_catalog12.gd` fails if a definition drifts from this table.
+
+How the open points were settled (the draft's defaults stand):
+
+- Paladin is its own small unit. It cuts damage to 0.4 for the one nearest friendly foot soldier within 1.2 tiles,
+  for shots that come from inside its 90 degree front arc. It stops rifle, laser and autocannon fire; anti-tank
+  rounds and shells go through. Rule: `sim/systems/catalog12.gd`.
+- Overlord fires at ground targets only.
+- One weapon per unit.
+- Units are built in the existing buildings.
+- Speeds are before the game-wide speed factor (`rules.g71_speed_mult`), like every other unit's.
+- Stinger, Phantom, Watcher, Eclipse and Outrider are free-flying drones like the Combat Drone: no hangar, no
+  rearming. Hornet, Harrier, Dreadwing, Raptor, Overlord, Falcon and Stormwing use the aircraft rules (hangar,
+  fuel, rearm). Phantom uses the sniper's hide-when-still rule (hidden after holding still, seen inside 3 tiles).
+- Sprites: `tools/art/g12_catalog.gd`, sheets in `docs/g12/contact/catalog_game_machine.png` and
+  `catalog_game_human.png`. The art still needs the owner's sign-off at game size.
 
 How to read it:
 
@@ -50,7 +64,7 @@ How to read it:
 | AH-09 | Lifeline | Flying ambulance | Medevac Helicopter (520 HP, 6.0, 4 wounded) | 480 | 5.6 | 10 | 2 | none. Carries 6 wounded | 700 / 160 / 50, 30 s, Helipad | 9 |
 | AH-10 | Paladin | Front shield for one soldier | Machine Shield Drone's shield rule (halves damage in a 120 degree arc) | 60 | 2.5 | 6 | 0 | none. Front wall: damage from the front arc (90 degrees) times 0.4, for one soldier | 180 / 60 / 30, 10 s, Barracks | 9 |
 
-## Things you need to decide
+## Things that were decided (kept for the record)
 
 1. ~~Name clashes~~ Settled 2026-12-03: every clashing name was changed; the table above uses the final names
    (list in `CATALOG_DESIGN_REFERENCES.md`).

@@ -23,6 +23,7 @@ const Counterdrone = preload("res://sim/systems/counterdrone.gd")  # AIRDEF6 CR 
 const Vanta7 = preload("res://sim/systems/vanta7.gd")  # G7 AIRV7 CR 4527 (preloads sim_index + hot_state only)
 const Sentinels7 = preload("res://sim/systems/sentinels7.gd")  # G7 SENT7 CR 3681 (lazy loads only)
 const WallWalk7 = preload("res://sim/systems/wallwalk7.gd")  # G7 WALL7 CR 3392 (preloads elevation only)
+const Catalog12 = preload("res://sim/systems/catalog12.gd")  # G12 catalog units: Paladin front wall (preloads g4b_mech only)
 const Apc7 = preload("res://sim/systems/apc7.gd")  # G7 CNSIM7 CR: APC dome / APS / panels (no preloads, no cycle)
 
 
@@ -30,7 +31,8 @@ const Apc7 = preload("res://sim/systems/apc7.gd")  # G7 CNSIM7 CR: APC dome / AP
 static func damage_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictionary) -> float:
 	return Elevation.defence_mult(w, src, t) * Fieldworks.cover_mult(w, src, s, t) \
 		* Garrison.protect_mult(w, src, s, t) * Loadouts.armor_mult(w, src, s, t) \
-		* MachineG6.shield_mult(w, src, s, t) * Counterdrone.damage_mult(w, src, s, t) * Apc7.damage_mult(w, src, s, t) 		* Sonar.torpedo_mult(w, src, s, t) * WallWalk7.defence_mult(w, src, t) * Sentinels7.damage_mult(w, src, s, t)
+		* MachineG6.shield_mult(w, src, s, t) * Counterdrone.damage_mult(w, src, s, t) * Apc7.damage_mult(w, src, s, t) 		* Sonar.torpedo_mult(w, src, s, t) * WallWalk7.defence_mult(w, src, t) * Sentinels7.damage_mult(w, src, s, t) \
+		* Catalog12.front_wall_mult(w, src, s, t)
 
 
 ## Shooter-side accuracy factor for src firing at t.

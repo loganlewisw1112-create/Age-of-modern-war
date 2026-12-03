@@ -521,7 +521,7 @@ func _setup_understrike_practice(w: SimWorld) -> void:
 
 ## G12 (--tunnel-fleet, PLAY-01): on top of the practice bunker, the player is at Stage 10 with the resources to
 ## build every borer in the B1 workshop; a works borer and a pick-the-site borer are already parked on B3; and one of
-## every Counter-Ghost unit and building stands beside the base so the redrawn art can be looked at.
+## every Counter-Ghost unit and building and every G12 catalog unit stands beside the base so the art can be looked at.
 func _setup_tunnel_fleet(w: SimWorld) -> void:
 	var pf := int(match_view.get("player_fid"))
 	var bunkers := w.buildings_of(pf, Understrike11.ENTRANCE)
@@ -533,7 +533,7 @@ func _setup_tunnel_fleet(w: SimWorld) -> void:
 		if String(id).begins_with("a_cg_"):
 			show_b.append(String(id))
 	for id in Content.ids("units"):
-		if String(id).begins_with("a_cg_"):
+		if String(id).begins_with("a_cg_") or bool(Content.unit(id).get("g12", false)):   # + the 26 G12 catalog units
 			show_u.append(String(id))
 	show_b.sort()
 	show_u.sort()

@@ -1,7 +1,9 @@
 # G12 ART-02: catalog designs (26 faction variants, round 5)
 
-Status: **25 of 26 designs approved by the owner on 2026-12-03 (round 5). AH-07 Vanguard (was Aegis) was redone to a new owner picture (round 8) and awaits approval.** They are still design sheets only: nothing
-is wired into the game yet, and no roster entry, definition or art group was added or changed.
+Status: **25 of 26 designs approved by the owner on 2026-12-03 (round 5). AH-07 Vanguard (was Aegis) was redone to a new owner picture (round 8) and awaits approval.** Since then (2026-12-03) the stats table was
+approved and all 26 were wired in: definitions in `content/g12/defs_g12_catalog.json`, game sprites from
+`tools/art/g12_catalog.gd` (art group `g12_catalog`), tests in `tests/test_catalog12.gd`. The game-size sprites
+still need the owner's sign-off (`docs/g12/contact/catalog_game_machine.png`, `catalog_game_human.png`).
 
 Source: the owner's `AOMW_Approved_Designs_Visual_Catalog.pdf`. Each row below is one variant from that catalog.
 M-08 Oracle and M-18 Nemesis were dropped from the roster by the owner in review 1.
