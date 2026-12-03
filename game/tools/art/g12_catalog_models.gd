@@ -39,16 +39,16 @@ const MACHINE_AIR := [
 	["new_m07_watcher", "M-07 WATCHER (13X + TRUE SIZE)", "05A COMPACT OPTICAL SCOUT, 0.4 M"],
 	["new_m17_eclipse", "M-17 ECLIPSE (4X + TRUE SIZE)", "19B ADVANCED SPHERICAL DRONE, 1.2 M"]]
 const MACHINE_GROUND := [
-	["new_m09_mauler", "M-09 MAULER (2.6X + TRUE SIZE)", "08D HEAVY PREDATORY MACHINE, BEAR SIZE"], ["new_m10_jackal", "M-10 JACKAL (6X + TRUE SIZE)", "09B WHEELED COMBAT DRONE, 1 M"],
+	["new_m09_mauler", "M-09 MAULER (2.6X + TRUE SIZE)", "08D HEAVY PREDATORY MACHINE, BEAR SIZE"], ["new_m10_jackal", "M-10 JACKAL (2.6X + TRUE SIZE)", "09B WHEELED COMBAT DRONE, 2.6 M"],
 	["new_m11_leviathan", "M-11 LEVIATHAN", "09C HEAVY AUTONOMOUS TANK"], ["new_m12_crawler", "M-12 CRAWLER", "09D ALL-TERRAIN COMBAT ROVER"],
 	["new_m13_arachnid", "M-13 ARACHNID", "10A ARMORED SPIDER TANK"], ["new_m14_enforcer", "M-14 ENFORCER (3.2X + TRUE SIZE)", "11C HUMANOID COMBAT UNIT, 2.1 M"],
-	["new_m15_colossus", "M-15 COLOSSUS", "11D HEAVY BIPEDAL WALKER"], ["new_m16_harvester", "M-16 HARVESTER", "13B GROUND LOGISTICS ROVER"]]
+	["new_m15_colossus", "M-15 COLOSSUS", "11D HEAVY BIPEDAL WALKER"], ["new_m16_harvester", "M-16 HARVESTER", "13B SALVAGE COLLECTOR"]]
 const HUMAN := [
 	["new_ah01_sentinel", "AH-01 SENTINEL (8X + TRUE SIZE)", "01B TACTICAL QUADROTOR, 0.6 M"], ["new_ah02_overlord", "AH-02 OVERLORD", "02B HEAVY VTOL GUNSHIP"],
 	["new_ah03_falcon", "AH-03 FALCON", "04A SUPERSONIC INTERCEPTOR"], ["new_ah04_tempest", "AH-04 TEMPEST", "04D DELTA-WING INTERCEPTOR"],
 	["new_ah05_panthera", "AH-05 PANTHERA (2.5X + TRUE SIZE)", "08C MECHANICAL PANTHER, 2.4 M"], ["new_ah06_bastion", "AH-06 BASTION (2.5X + TRUE SIZE)", "09B WHEELED COMBAT DRONE, 1.9 M"],
 	["new_ah07_aegis", "AH-07 AEGIS (3.2X + TRUE SIZE)", "11C HUMANOID COMBAT UNIT, 2.1 M"], ["new_ah08_mule", "AH-08 MULE (2X)", "13B GROUND LOGISTICS ROVER"],
-	["new_ah09_lifeline", "AH-09 LIFELINE", "14A FLYING MEDICAL ASSISTANT"], ["new_ah10_guardian", "AH-10 GUARDIAN (6X + TRUE SIZE)", "15B MOBILE SHIELD DRONE, 0.3 M"]]
+	["new_ah09_lifeline", "AH-09 LIFELINE", "14A FLYING MEDICAL ASSISTANT"], ["new_ah10_guardian", "AH-10 GUARDIAN (6X + IN USE AT TRUE SIZE)", "15B SHIELD PROJECTOR, 0.3 M, DOME COVERS A SOLDIER"]]
 
 
 static func build(id: String, S: Array, T: Dictionary) -> void:
@@ -63,7 +63,7 @@ static func build(id: String, S: Array, T: Dictionary) -> void:
 		"new_m07_watcher": _dual(watcher, S, T, 0.3, 13.0, 5.5, 1.6, 3.0)
 		"new_m17_eclipse": _dual(eclipse, S, T, 0.5, 4.0, 6.0, 1.3, 2.6)
 		"new_m09_mauler": _dual(mauler, S, T, 0.38, 2.6, 8.0)
-		"new_m10_jackal": _dual(jackal, S, T, 0.3, 6.6, 7.0)
+		"new_m10_jackal": _dual(jackal, S, T, 0.75, 2.6, 9.0)
 		"new_m11_leviathan": leviathan(S, T)
 		"new_m12_crawler": crawler(S, T)
 		"new_m13_arachnid": arachnid(S, T)
@@ -71,7 +71,7 @@ static func build(id: String, S: Array, T: Dictionary) -> void:
 		"new_m15_colossus": colossus(S, T)
 		"new_m16_harvester": harvester(S, T)
 		"new_ah01_sentinel": _dual(sentinel, S, T, 1.0, 8.0, 5.5, 1.4, 2.2)
-		"new_ah02_overlord": overlord(S, T)
+		"new_ah02_overlord": overlord(S, M.sub(T, Vector3(0, 0, ALT + 0.8)))
 		"new_ah03_falcon": falcon(S, Ta)
 		"new_ah04_tempest": _place(tempest, S, Ta, 0.7, Vector3.ZERO)
 		"new_ah05_panthera": _dual(panthera, S, T, 1.0, 2.5, 7.0)
@@ -79,7 +79,9 @@ static func build(id: String, S: Array, T: Dictionary) -> void:
 		"new_ah07_aegis": _dual(aegis, S, T, 1.0, 3.2, 6.0)
 		"new_ah08_mule": _x2(mule_rover, S, T, 2.0)
 		"new_ah09_lifeline": lifeline(S, Ta)
-		"new_ah10_guardian": _dual(guardian, S, T, 1.0, 6.0, 8.5)
+		"new_ah10_guardian":
+			_place(guardian, S, T, 6.0, Vector3(-2.5, 2.5, 0))
+			_place(guardian_field, S, T, 1.0, Vector3(3.5, -3.5, 0))
 
 
 ## Builds a small unit and enlarges it k times about the ground point under it, so it can be read on the sheet.
@@ -607,45 +609,73 @@ static func colossus(S: Array, T: Dictionary) -> void:
 	V._team(bd, T, -0.5, 0.1, 0.45, 5.52)
 
 
-## M-16 Harvester: armoured supply rover, the wedge 6x6 of the owner's 13B picture put to work as a hauler. No cab:
-## a sensor band in the nose. Hub-motor wheels with deep tread, one axle forward and two aft under the load. The
-## whole rear body is a closed cargo hold with a roll-up side door each side and a tail ramp; a folding loader arm
-## rides on the roof and hands pallets down to units; a small gun for self-defence.
+## M-16 Harvester: salvage collector. It drives onto a battlefield after the fight, cuts wrecks apart and hauls the
+## metal home. Front half: a wedge drive unit with no cab, a sensor band, and a toothed push blade that doubles as a
+## shear. Middle: a knuckle-boom crane with a grapple claw (the arm of a scrap-yard loader) on a turntable. Rear half:
+## an open armoured hopper that tips, shown part full of cut scrap. Six deep-tread hub-motor wheels, two axles under
+## the load.
 static func harvester(S: Array, T: Dictionary) -> void:
 	for f: float in [-2.9, -1.1, 2.6]:
 		for s: float in [-1.0, 1.0]:
 			_twheel(S, T, f, s * 1.3, 0.75, 0.55, 12)
 	var pt := M.part(S, 1)
-	L.bx(pt, T, -4.0, 3.9, -1.05, 1.05, 0.7, 1.6, L.rp(MD), Vector3(0.3, 0.1, 0.0))                           # chassis tub
+	L.bx(pt, T, -4.0, 3.9, -1.05, 1.05, 0.7, 1.6, L.rp(MD), Vector3(0.3, 0.1, 0.0))                           # chassis
+	# hopper
+	L.bx(pt, T, -4.2, 0.5, -1.5, 1.5, 1.5, 1.7, L.rp(MD))
 	for s: float in [-1.0, 1.0]:
-		M.prism(pt, T, [Vector3(-4.1, s * 1.5, 1.5), Vector3(3.6, s * 1.5, 1.5), Vector3(4.3, s * 1.2, 1.9), Vector3(3.3, s * 1.2, 2.95),
-			Vector3(0.9, s * 1.3, 3.1), Vector3(-3.6, s * 1.3, 2.75), Vector3(-4.1, s * 1.4, 2.2)], Vector3(0, -s * 1.3, 0), L.rp(MH))          # wedge body half
-		M.dpoly(pt, T, [Vector3(-3.3, s * 1.52, 1.65), Vector3(-0.3, s * 1.52, 1.65), Vector3(-0.3, s * 1.42, 2.6), Vector3(-3.3, s * 1.42, 2.5)],
-			MP, Vector3(0, s, 0.1))                                                                          # roll-up cargo door
+		L.bx(pt, T, -4.2, 0.5, s * 1.5 - 0.1, s * 1.5 + 0.1, 1.7, 2.9, L.rp(MH), Vector3(0.0, 0.0, 0.0))
 		for i in 5:
-			M.dline(pt, T, Vector3(-3.3, s * 1.5, 1.8 + i * 0.16), Vector3(-0.3, s * 1.5, 1.8 + i * 0.16), MD, Vector3(0, s, 0.1))
-		for i in 12:
-			var f0 := -4.0 + i * 0.65
-			M.dline(pt, T, Vector3(f0, s * 1.53, 1.56), Vector3(f0 + 0.33, s * 1.53, 1.56), OCHRE, Vector3(0, s, 0))                              # hazard line
-		M.dpoly(pt, T, [Vector3(0.6, s * 1.5, 1.75), Vector3(2.2, s * 1.5, 1.75), Vector3(2.9, s * 1.32, 2.6), Vector3(0.9, s * 1.36, 2.75)],
-			Color8(48, 52, 62), Vector3(0, s, 0.2))                                                          # side armour panel
-		M.dline(pt, T, Vector3(0.9, s * 1.5, 1.9), Vector3(2.3, s * 1.5, 1.9), CYAN, Vector3(0, s, 0))
-	M.dpoly(pt, T, [Vector3(4.2, -0.9, 2.05), Vector3(4.2, 0.9, 2.05), Vector3(3.6, 0.9, 2.7), Vector3(3.6, -0.9, 2.7)], Color8(18, 20, 26), Vector3(1, 0, 0.6))   # sensor band
-	_eye(pt, T, Vector3(3.92, 0.0, 2.38), Vector3(1, 0, 0.6), 6)
-	L.bx(pt, T, 3.9, 4.5, -1.2, 1.2, 0.8, 1.3, L.rp(STEEL_D), Vector3(0.2, 0.0, 0.1))                         # bumper
-	for i in 2:
-		M.dpoly(pt, T, [Vector3(-3.2 + i * 1.6, -0.7, 2.8 + i * 0.12), Vector3(-1.9 + i * 1.6, -0.7, 2.9 + i * 0.12), Vector3(-1.9 + i * 1.6, 0.7, 2.9 + i * 0.12),
-			Vector3(-3.2 + i * 1.6, 0.7, 2.8 + i * 0.12)], MP, Vector3(0, 0, 1))                              # roof hatches
-	var arm := M.part(S, 2)
-	L.cylz(arm, T, 0.6, 0.0, 3.05, 3.35, 0.4, L.rp(MD), 8)
-	L.beam(arm, T, Vector3(0.6, 0.0, 3.4), Vector3(-1.6, 0.0, 4.1), 0.26, 0.3, L.rp(OCHRE))
-	L.beam(arm, T, Vector3(-1.6, 0.0, 4.1), Vector3(-3.3, 0.0, 3.5), 0.2, 0.24, L.rp(OCHRE))
-	L.cylr(arm, T, -1.6, 4.1, -0.2, 0.2, 0.2, L.rp(MD), 8)
-	L.bx(arm, T, -3.6, -3.2, -0.3, 0.3, 3.2, 3.5, L.rp(STEEL_D))                                            # pallet grab
-	L.cylz(arm, T, 2.4, 0.0, 3.0, 3.25, 0.3, L.rp(MD), 8)                                                   # defence gun
-	L.cylf(arm, T, 2.4, 3.6, 0.05, 3.2, L.rp(DARK), 5)
-	L.rod(arm, T, Vector3(-3.7, -1.1, 2.6), Vector3(-3.8, -1.1, 4.6), 0.02, L.rp(STEEL), 3)
-	V._team(arm, T, 1.2, 2.0, 0.5, 3.1)
+			L.bx(pt, T, -4.0 + i * 1.05, -3.85 + i * 1.05, s * 1.62 - 0.05, s * 1.62 + 0.05, 1.6, 2.95, L.rp(MP))  # ribs
+		for i in 7:
+			M.dline(pt, T, Vector3(-4.1 + i * 0.65, s * 1.68, 1.62), Vector3(-3.8 + i * 0.65, s * 1.68, 1.62), OCHRE, Vector3(0, s, 0))
+	L.bx(pt, T, -4.3, -4.1, -1.5, 1.5, 1.7, 2.75, L.rp(MP))                                                 # tailgate
+	L.bx(pt, T, 0.4, 0.6, -1.5, 1.5, 1.7, 3.1, L.rp(MH))                                                    # bulkhead
+	L.rod(pt, T, Vector3(0.3, 0.0, 1.5), Vector3(-1.2, 0.0, 1.0), 0.1, L.rp(STEEL), 5)                      # tip ram
+	# scrap load
+	var sc := M.part(S, 2)
+	var cols := [Color8(120, 84, 60), Color8(96, 98, 96), Color8(140, 110, 70), Color8(70, 74, 80), Color8(150, 150, 142)]
+	var k := 0
+	for f: float in [-3.6, -2.7, -1.8, -0.9, -0.1]:
+		for r: float in [-0.9, 0.0, 0.9]:
+			var h := 0.25 + 0.2 * float((k * 7) % 4)
+			L.bx(sc, T, f - 0.4, f + 0.35, r - 0.4, r + 0.38, 1.7, 2.2 + h, L.rp(cols[k % 5]), Vector3(0.05 * (k % 3), 0.04 * (k % 2), 0.05))
+			k += 1
+	L.beam(sc, T, Vector3(-3.4, -0.6, 2.7), Vector3(-1.2, 0.5, 3.1), 0.12, 0.12, L.rp(Color8(96, 98, 96)))   # bent girder
+	L.cylf(sc, T, -2.6, -1.4, 0.2, 3.0, L.rp(Color8(70, 74, 80)), 6, {}, -1.0, -0.5)                         # gun tube
+	L.beam(sc, T, Vector3(-0.8, 0.9, 2.6), Vector3(-2.6, 0.2, 2.95), 0.5, 0.06, L.rp(Color8(120, 84, 60)))  # plate
+	# drive unit
+	var cb := M.part(S, 2)
+	for s: float in [-1.0, 1.0]:
+		M.prism(cb, T, [Vector3(0.6, s * 1.5, 1.5), Vector3(3.7, s * 1.5, 1.5), Vector3(4.3, s * 1.2, 1.9), Vector3(3.5, s * 1.2, 2.8),
+			Vector3(0.6, s * 1.3, 3.0)], Vector3(0, -s * 1.3, 0), L.rp(MH))
+		M.dpoly(cb, T, [Vector3(1.0, s * 1.5, 1.75), Vector3(2.6, s * 1.5, 1.75), Vector3(3.1, s * 1.32, 2.55), Vector3(1.1, s * 1.36, 2.7)], Color8(48, 52, 62), Vector3(0, s, 0.2))
+		M.dline(cb, T, Vector3(1.1, s * 1.5, 1.9), Vector3(2.7, s * 1.5, 1.9), CYAN, Vector3(0, s, 0))
+	M.dpoly(cb, T, [Vector3(4.2, -0.9, 2.0), Vector3(4.2, 0.9, 2.0), Vector3(3.7, 0.9, 2.6), Vector3(3.7, -0.9, 2.6)], Color8(18, 20, 26), Vector3(1, 0, 0.6))
+	_eye(cb, T, Vector3(3.97, 0.0, 2.3), Vector3(1, 0, 0.6), 6)
+	# push blade and shear
+	L.rod(cb, T, Vector3(3.6, -0.9, 1.0), Vector3(4.7, -0.9, 0.8), 0.1, L.rp(STEEL_D), 5)
+	L.rod(cb, T, Vector3(3.6, 0.9, 1.0), Vector3(4.7, 0.9, 0.8), 0.1, L.rp(STEEL_D), 5)
+	L.bx(cb, T, 4.6, 4.9, -1.7, 1.7, 0.25, 1.45, L.rp(STEEL_D), Vector3(0.1, 0.0, 0.1))
+	for i in 8:
+		L.bx(cb, T, 4.9, 5.15, -1.6 + i * 0.44, -1.4 + i * 0.44, 0.25, 0.5, L.rp(STEEL))                    # teeth
+	for i in 6:
+		M.dline(cb, T, Vector3(4.91, -1.6 + i * 0.6, 1.3), Vector3(4.91, -1.3 + i * 0.6, 1.3), OCHRE, Vector3(1, 0, 0))
+	# crane
+	var arm := M.part(S, 3)
+	L.cylz(arm, T, 1.6, 0.0, 2.95, 3.3, 0.55, L.rp(MD), 10)
+	L.bx(arm, T, 1.2, 2.0, -0.35, 0.35, 3.3, 3.8, L.rp(MP))
+	L.beam(arm, T, Vector3(1.6, 0.0, 3.7), Vector3(-0.4, -0.6, 5.6), 0.34, 0.4, L.rp(OCHRE))                 # main boom
+	L.rod(arm, T, Vector3(1.9, 0.0, 3.6), Vector3(0.5, -0.4, 4.9), 0.08, L.rp(STEEL), 5)
+	L.cylr(arm, T, -0.4, 5.6, -0.85, -0.35, 0.24, L.rp(MD), 8)
+	L.beam(arm, T, Vector3(-0.4, -0.6, 5.6), Vector3(-2.2, -1.2, 4.6), 0.26, 0.3, L.rp(OCHRE))               # stick
+	L.rod(arm, T, Vector3(-2.2, -1.2, 4.6), Vector3(-2.2, -1.2, 4.1), 0.06, L.rp(STEEL), 4)
+	L.cylz(arm, T, -2.2, -1.2, 3.95, 4.15, 0.2, L.rp(MD), 6)
+	for a: float in [0.0, 1.57, 3.14, 4.71]:
+		L.rod(arm, T, Vector3(-2.2, -1.2, 4.0), Vector3(-2.2 + cos(a) * 0.5, -1.2 + sin(a) * 0.5, 3.75), 0.04, L.rp(STEEL_D), 4)
+		L.rod(arm, T, Vector3(-2.2 + cos(a) * 0.5, -1.2 + sin(a) * 0.5, 3.75), Vector3(-2.2 + cos(a) * 0.25, -1.2 + sin(a) * 0.25, 3.35), 0.04, L.rp(STEEL_D), 4)
+	L.bx(arm, T, -2.5, -1.9, -1.45, -0.95, 3.4, 3.7, L.rp(Color8(120, 84, 60)))                             # chunk in the grapple
+	M.dpx(arm, T, Vector3(2.01, 0.0, 3.6), EYE, Vector3(1, 0, 0))
+	L.rod(arm, T, Vector3(0.9, 1.2, 3.0), Vector3(0.8, 1.2, 4.8), 0.02, L.rp(STEEL), 3)
 
 
 # ------------------------------------------------------------------ Modern Human
@@ -671,66 +701,61 @@ static func sentinel(S: Array, T: Dictionary) -> void:
 	V._team(pt, T, -0.1, 0.02, 0.04, 0.066)
 
 
-## AH-02 Overlord: heavy gunship, the layout of the owner's 02B picture. A deep armoured hull with a faceted glass
-## flight deck, two long cannon under the chin, a cannon sponson low on each flank, a dorsal turret, and four engine
-## nacelles in two stacked pairs at the back. The nacelles sit on swivel collars: turned down they lift it off a
-## road, turned back they drive it forward. It stands on four folding skid legs.
+## AH-02 Overlord: heavy gunship built the way a real one would be: a tiltrotor. A deep armoured fuselage with a
+## glazed flight deck, a high wing with a big tilting proprotor on each tip (up to hover and land anywhere, forward
+## to cruise), a twin-fin tail over a loading ramp, and wheeled gear in the sponsons. Weapons: a rotary cannon in a
+## chin turret, a howitzer and two autocannon firing out of the left side as it circles (the AC-130's method), and
+## missiles on stub pylons. A sensor ball under the nose and a refuelling probe.
 static func overlord(S: Array, T: Dictionary) -> void:
-	var G1 := Color8(74, 82, 92)
-	var G2 := Color8(52, 58, 66)
-	var G3 := Color8(112, 120, 128)
 	var pt := M.part(S, 1)
-	for e: Array in [[3.6, 1.3], [-2.6, 1.5]]:
-		for s: float in [-1.0, 1.0]:
-			var fx: float = e[0]
-			var ry: float = float(e[1]) * s
-			L.beam(pt, T, Vector3(fx, ry, 1.5), Vector3(fx + 0.5, ry * 1.25, 0.3), 0.3, 0.34, L.rp(G2))        # skid leg
-			L.bx(pt, T, fx - 0.3, fx + 1.5, ry * 1.25 - 0.3, ry * 1.25 + 0.3, 0.0, 0.25, L.rp(G2), Vector3(0.3, 0.05, 0.08))
-			M.dline(pt, T, Vector3(fx - 0.2, ry * 1.25 + s * 0.31, 0.12), Vector3(fx + 1.1, ry * 1.25 + s * 0.31, 0.12), OCHRE, Vector3(0, s, 0))
-	var hl := M.part(S, 2)
-	L.bx(hl, T, -5.2, 4.2, -1.9, 1.9, 1.3, 3.6, L.rp(G1), Vector3(0.8, 0.5, 0.5))                             # hull
-	L.bx(hl, T, -4.2, 2.6, -1.3, 1.3, 3.5, 4.1, L.rp(G3), Vector3(0.8, 0.3, 0.25))                            # spine
-	L.bx(hl, T, 3.6, 7.0, -1.45, 1.45, 1.5, 3.3, L.rp(G1), Vector3(1.4, 0.5, 0.7))                            # nose
+	var h: Array = L.rp(HH)
+	M.loft(pt, T, [[-7.4, V._ell(0.3, 1.5, 0.3, 6)], [-4.6, V._ell(1.05, 0.9, 0.95, 6)], [-1.0, V._ell(1.45, 0.5, 1.3, 6)], [3.2, V._ell(1.45, 0.45, 1.25, 6)],
+		[5.4, V._ell(1.1, 0.25, 0.9, 6)], [6.8, V._ell(0.35, -0.05, 0.3, 6)]], h)
 	for s: float in [-1.0, 1.0]:
-		L.glass(hl, T, Vector3(4.6, s * 0.1, 3.3), Vector3(6.1, s * 0.1, 2.95), Vector3(6.3, s * 0.95, 2.6), Vector3(4.7, s * 1.0, 3.0), Vector3(0.3, s * 0.3, 1))
-		L.glass(hl, T, Vector3(4.7, s * 1.05, 2.95), Vector3(6.3, s * 1.0, 2.55), Vector3(6.4, s * 1.4, 2.1), Vector3(4.8, s * 1.47, 2.4), Vector3(0.2, s, 0.4))
-		L.cylf(hl, T, 6.2, 9.4, 0.09, 1.45, L.rp(DARK), 5, {}, -1.0, s * 0.4)                               # chin cannon
-		L.cylf(hl, T, 5.6, 6.6, 0.16, 1.45, L.rp(G2), 6, {}, -1.0, s * 0.4)
-		L.bx(hl, T, -1.4, 1.6, s * 1.9, s * 2.5, 1.7, 2.9, L.rp(G2), Vector3(0.3, 0.1, 0.15))                 # flank sponson
-		for z: float in [2.05, 2.55]:
-			L.cylf(hl, T, 1.6, 2.6, 0.17, z, L.rp(G3), 6, {}, -1.0, s * 2.2)
-			L.cylf(hl, T, 2.6, 4.9, 0.1, z, L.rp(DARK), 6, {}, -1.0, s * 2.2)
-		for i in 6:
-			M.dline(hl, T, Vector3(-4.6 + i * 0.5, s * 1.91, 3.0), Vector3(-4.35 + i * 0.5, s * 1.91, 3.0), OCHRE, Vector3(0, s, 0))
-		M.dpoly(hl, T, [Vector3(2.6, s * 1.91, 1.8), Vector3(3.5, s * 1.91, 1.8), Vector3(3.5, s * 1.91, 2.8), Vector3(2.6, s * 1.91, 2.8)], G2, Vector3(0, s, 0))   # crew door
-		M.dpx(hl, T, Vector3(3.3, s * 1.92, 2.5), HOT, Vector3(0, s, 0))
-		for i in 4:
-			M.dpoly(hl, T, [Vector3(1.2 - i * 0.5, s * 1.25, 4.11), Vector3(1.5 - i * 0.5, s * 1.25, 4.11), Vector3(1.5 - i * 0.5, s * 0.75, 4.11), Vector3(1.2 - i * 0.5, s * 0.75, 4.11)],
-				Color8(34, 38, 44), Vector3(0, 0, 1))                                                       # roof windows
-	L.cylz(hl, T, -2.4, 0.0, 4.1, 4.4, 0.6, L.rp(G2), 8)                                                    # dorsal turret
-	L.bx(hl, T, -2.9, -1.9, -0.45, 0.45, 4.4, 4.85, L.rp(G3), Vector3(0.15, 0.1, 0.08))
+		L.glass(pt, T, Vector3(4.2, s * 0.08, 1.6), Vector3(5.5, s * 0.08, 1.12), Vector3(5.7, s * 0.75, 0.85), Vector3(4.3, s * 0.95, 1.3), Vector3(0.4, s * 0.3, 1))
+		L.glass(pt, T, Vector3(4.3, s * 1.0, 1.25), Vector3(5.7, s * 0.8, 0.8), Vector3(5.8, s * 1.02, 0.35), Vector3(4.4, s * 1.3, 0.7), Vector3(0.2, s, 0.4))
+		# sponson with gear and a stub pylon
+		L.bx(pt, T, -2.4, 1.6, s * 1.3, s * 2.1, -0.85, 0.05, L.rp(HD), Vector3(0.4, 0.1, 0.1))
+		_plate(pt, T, [Vector3(1.0, s * 2.0, -0.2), Vector3(-0.6, s * 2.0, -0.2), Vector3(-0.4, s * 3.6, -0.2), Vector3(0.6, s * 3.6, -0.2)], 0.14, L.rp(HP))
+		for q: float in [2.5, 3.0, 3.5]:
+			L.cylf(pt, T, -0.7, 1.0, 0.09, -0.48, L.rp(PALE), 5, {}, 0.03, s * q)                           # missiles
+		# high wing, nacelle and proprotor
+		_plate(pt, T, [Vector3(1.5, s * 0.6, 1.95), Vector3(-0.7, s * 0.6, 1.95), Vector3(-0.2, s * 6.6, 1.95), Vector3(1.1, s * 6.6, 1.95)], 0.26, L.rp(HP))
+		L.cylz(pt, T, 0.45, s * 6.9, 1.2, 3.1, 0.6, L.rp(HD), 10, {}, 0.45)                                 # nacelle, tilted up
+		L.cylz(pt, T, 0.45, s * 6.9, 3.1, 3.5, 0.3, L.rp(DARK), 8, {}, 0.12)                                # spinner
+		L.cylr(pt, T, 0.45, 1.85, s * 6.3, s * 6.6, 0.4, L.rp(HP), 8)                                       # tilt collar
+		M.dpoly(pt, T, [Vector3(1.06, s * 6.7, 1.5), Vector3(1.06, s * 7.1, 1.5), Vector3(1.06, s * 7.1, 2.0), Vector3(1.06, s * 6.7, 2.0)], Color8(18, 18, 22), Vector3(1, 0, 0))
+		M.dpx(pt, T, Vector3(0.45, s * 6.9, 1.18), AMBER, Vector3(0, 0, -1))
+		V._rotor3(pt, T, Vector3(0.45, s * 6.9, 3.4), 3.6, s * 0.4)
+		# tail: tailplane and fin
+		_plate(pt, T, [Vector3(-6.0, s * 0.2, 1.75), Vector3(-7.3, s * 0.2, 1.75), Vector3(-7.5, s * 2.5, 1.75), Vector3(-6.6, s * 2.5, 1.75)], 0.14, L.rp(HP))
+		M.prism(pt, T, [Vector3(-6.5, s * 2.45, 1.2), Vector3(-7.6, s * 2.45, 1.2), Vector3(-8.1, s * 2.45, 3.1), Vector3(-7.4, s * 2.45, 3.1)], Vector3(0, s * 0.12, 0), h)
+		for i in 5:
+			M.dpx(pt, T, Vector3(2.6 - i * 0.9, s * 1.47, 0.9), Color8(40, 62, 74), Vector3(0, s, 0.2))     # cabin windows
+	# left-side guns
+	M.dpoly(pt, T, [Vector3(-2.6, 1.47, 0.0), Vector3(-0.9, 1.47, 0.0), Vector3(-0.9, 1.47, 1.0), Vector3(-2.6, 1.47, 1.0)], Color8(20, 22, 24), Vector3(0, 1, 0))
+	L.cylr(pt, T, -1.75, 0.5, 1.4, 2.4, 0.26, L.rp(HD), 8)
+	L.cylr(pt, T, -1.75, 0.5, 2.4, 4.2, 0.15, L.rp(DARK), 8)                                                # howitzer
+	L.cylr(pt, T, -1.75, 0.5, 4.2, 4.5, 0.22, L.rp(HD), 8)
+	for f: float in [1.9, 3.0]:
+		M.dpoly(pt, T, [Vector3(f - 0.3, 1.47, 0.2), Vector3(f + 0.3, 1.47, 0.2), Vector3(f + 0.3, 1.47, 0.7), Vector3(f - 0.3, 1.47, 0.7)], Color8(20, 22, 24), Vector3(0, 1, 0))
+		L.cylr(pt, T, f, 0.45, 1.4, 3.0, 0.08, L.rp(DARK), 6)                                               # autocannon
+	# chin turret, sensor ball, probe
+	L.cylz(pt, T, 4.4, 0.0, -1.15, -0.6, 0.45, L.rp(HD), 8)
+	L.cylf(pt, T, 4.4, 6.6, 0.11, -0.95, L.rp(DARK), 6)
+	L.ring(pt, T, 5.6, -0.95, 0.11, STEEL, 8)
+	L.cylz(pt, T, 6.0, 0.0, -0.75, -0.35, 0.26, L.rp(DARK), 8)
+	M.dpx(pt, T, Vector3(6.27, 0.0, -0.55), LENS, Vector3(1, 0, 0))
+	L.rod(pt, T, Vector3(5.6, -0.9, 0.3), Vector3(8.2, -0.9, 0.2), 0.05, L.rp(STEEL_D), 4)
+	# engines' exhaust on the wing root, aerials, ramp seam
 	for s: float in [-1.0, 1.0]:
-		L.cylf(hl, T, -1.9, 0.2, 0.07, 4.62, L.rp(DARK), 5, {}, -1.0, s * 0.2)
-	L.cylz(hl, T, 6.0, 0.0, 1.0, 1.5, 0.3, L.rp(DARK), 8)                                                   # sensor ball
-	M.dpx(hl, T, Vector3(6.3, 0.0, 1.2), LENS, Vector3(1, 0, 0))
-	L.rod(hl, T, Vector3(-4.0, 0.9, 4.1), Vector3(-4.3, 0.9, 5.4), 0.025, L.rp(STEEL), 3)
-	V._team(hl, T, 0.2, 1.4, 0.5, 4.12)
-	var en := M.part(S, 3)
-	for e: Array in [[2.9, 3.9, 0.85], [3.2, 2.1, 0.8]]:
-		for s: float in [-1.0, 1.0]:
-			var ry: float = float(e[0]) * s
-			var zc: float = e[1]
-			var rad: float = e[2]
-			L.bx(en, T, -5.6, -4.2, s * 1.7, ry, zc - 0.3, zc + 0.3, L.rp(G2))                              # pylon
-			L.cylr(en, T, -5.0, zc, ry - s * 0.5, ry - s * 0.2, 0.45, L.rp(G3), 8)                          # swivel collar
-			L.cylf(en, T, -7.6, -4.0, rad, zc, L.rp(G1), 10, {}, -1.0, ry)
-			L.cylf(en, T, -4.0, -3.4, rad, zc, L.rp(G3), 10, {}, rad * 0.75, ry)                            # intake lip
-			L.cylf(en, T, -8.6, -7.6, rad * 0.9, zc, L.rp(G2), 10, {}, rad * 0.65, ry)                      # nozzle
-			_fdisc(en, T, Vector3(-3.39, ry, zc), rad * 0.7, Color8(16, 16, 20), 10)
-			_fdisc(en, T, Vector3(-8.61, ry, zc), rad * 0.55, AMBER, 10, true)
-			L.ring(en, T, -5.8, zc, rad, G2, 12, ry)
-			L.ring(en, T, -6.8, zc, rad, G2, 12, ry)
-			M.dline(en, T, Vector3(-7.2, ry + s * (rad + 0.02), zc), Vector3(-4.4, ry + s * (rad + 0.02), zc), G3, Vector3(0, s, 0))
+		L.bx(pt, T, -0.6, 1.2, s * 0.5, s * 1.1, 1.95, 2.3, L.rp(HD), Vector3(0.3, 0.1, 0.1))
+		M.dpx(pt, T, Vector3(-0.62, s * 0.8, 2.1), AMBER, Vector3(-1, 0, 0))
+	L.rod(pt, T, Vector3(2.4, 0.0, 1.75), Vector3(2.2, 0.0, 2.5), 0.03, L.rp(STEEL), 3)
+	M.dline(pt, T, Vector3(-4.6, -0.9, 0.3), Vector3(-4.6, 0.9, 0.3), HD, Vector3(-0.3, 0, -1))
+	V._team(pt, T, -3.6, -2.4, 0.6, 1.72)
+	for s: float in [-1.0, 1.0]:
+		V._team(pt, T, 0.0, 0.9, 0.5, 1.96, s * 4.2)
 
 
 ## AH-03 Falcon: crewed air-superiority fighter in the F-22 line: trapezoid wings and tailplanes with matching edge
@@ -865,10 +890,71 @@ static func bastion(S: Array, T: Dictionary) -> void:
 	V._team(gn, T, -0.3, 0.0, 0.1, 0.53)
 
 
-## AH-07 Aegis: the human robot soldier, the same heavy frame as the 11C picture in service colours: white hood,
-## pale numbered shoulder drums, sand-coloured rifle, a camera eye and a shoulder lamp.
+## AH-07 Aegis: the human robot soldier, built to stand in a rifle squad and to look like one of them. A man's
+## proportions and height, not a heavy frame: a rounded helmet head with one wide visor, a ceramic chest plate with
+## a load-bearing rig and pouches over it, angled shoulder plates (the left in the unit colour), hip plates, knee
+## pads, slim black limbs with the actuators inside, a radio pack with a whip aerial, a sidearm on the thigh and a
+## service rifle held at the ready.
 static func aegis(S: Array, T: Dictionary) -> void:
-	_humanoid(S, T, [Color8(74, 78, 82), Color8(44, 46, 50), Color8(128, 132, 130), WHITE, Color8(170, 172, 166), Color8(186, 148, 96), Color8(255, 150, 60)], false)
+	var AR := Color8(124, 130, 108)       # olive armour
+	var AL := Color8(164, 166, 142)
+	var UN := Color8(36, 38, 40)          # black under-frame
+	var KH := Color8(150, 132, 96)        # webbing
+	var pt := M.part(S, 1)
+	for s: float in [-1.0, 1.0]:
+		var hip := Vector3(0.0, s * 0.13, 0.98)
+		var knee := Vector3(0.07 + s * 0.04, s * 0.15, 0.52)
+		var ank := Vector3(-0.02 + s * 0.08, s * 0.16, 0.1)
+		L.bx(pt, T, ank.x - 0.1, ank.x + 0.2, ank.y - 0.07, ank.y + 0.07, 0.0, 0.1, L.rp(UN), Vector3(0.05, 0.0, 0.03))   # boot
+		L.beam(pt, T, ank, knee, 0.1, 0.12, L.rp(UN))
+		L.bx(pt, T, ank.x + 0.04, ank.x + 0.12, ank.y - 0.07, ank.y + 0.07, 0.14, 0.44, L.rp(AR))           # shin guard
+		L.bx(pt, T, knee.x + 0.02, knee.x + 0.12, knee.y - 0.08, knee.y + 0.08, 0.46, 0.6, L.rp(AL), Vector3(0.02, 0.01, 0.03))   # knee pad
+		L.beam(pt, T, knee, hip, 0.13, 0.15, L.rp(UN))
+		L.bx(pt, T, -0.06, 0.1, s * 0.22, s * 0.26, 0.66, 0.98, L.rp(AR), Vector3(0.02, 0.0, 0.04))          # hip plate
+	L.bx(pt, T, -0.08, 0.04, -0.3, -0.24, 0.62, 0.86, L.rp(DARK))                                           # holster
+	L.bx(pt, T, -0.11, 0.12, -0.19, 0.19, 0.94, 1.1, L.rp(UN))                                              # pelvis
+	L.bx(pt, T, -0.13, 0.14, -0.21, 0.21, 1.04, 1.1, L.rp(KH))                                              # belt
+	for q: float in [-0.14, 0.0, 0.14]:
+		L.bx(pt, T, 0.12, 0.19, q - 0.05, q + 0.05, 0.98, 1.1, L.rp(KH))                                    # belt pouches
+	var up := M.part(S, 2)
+	L.bx(up, T, -0.1, 0.11, -0.16, 0.16, 1.1, 1.26, L.rp(UN))                                               # waist
+	L.bx(up, T, -0.13, 0.16, -0.22, 0.22, 1.24, 1.62, L.rp(AR), Vector3(0.03, 0.03, 0.03))                   # chest plate
+	L.bx(up, T, 0.16, 0.2, -0.17, 0.17, 1.28, 1.44, L.rp(KH))                                               # rig
+	for q: float in [-0.11, 0.0, 0.11]:
+		L.bx(up, T, 0.2, 0.25, q - 0.045, q + 0.045, 1.28, 1.42, L.rp(Color8(126, 110, 80)))                # magazine pouches
+	M.dline(up, T, Vector3(0.165, -0.14, 1.52), Vector3(0.165, 0.14, 1.52), WHITE, Vector3(1, 0, 0))
+	L.bx(up, T, -0.3, -0.13, -0.18, 0.18, 1.2, 1.64, L.rp(Color8(90, 96, 82)), Vector3(0.02, 0.02, 0.02))    # radio pack
+	L.rod(up, T, Vector3(-0.26, 0.14, 1.64), Vector3(-0.34, 0.14, 2.35), 0.01, L.rp(STEEL), 3)
+	for s: float in [-1.0, 1.0]:
+		M.prism(up, T, [Vector3(-0.12, s * 0.2, 1.66), Vector3(0.14, s * 0.2, 1.66), Vector3(0.12, s * 0.4, 1.54), Vector3(-0.1, s * 0.4, 1.54)], Vector3(0, 0, -0.05),
+			L.rp(AL), {"team": s > 0.0})                                                                     # shoulder plate
+	# arms: right on the grip, left under the fore-end
+	L.beam(up, T, Vector3(0.0, -0.3, 1.54), Vector3(0.1, -0.3, 1.24), 0.09, 0.1, L.rp(UN))
+	L.beam(up, T, Vector3(0.1, -0.3, 1.24), Vector3(0.36, -0.2, 1.24), 0.08, 0.09, L.rp(UN))
+	L.bx(up, T, 0.14, 0.32, -0.3, -0.24, 1.2, 1.3, L.rp(AR))
+	L.beam(up, T, Vector3(0.0, 0.3, 1.54), Vector3(0.16, 0.28, 1.26), 0.09, 0.1, L.rp(UN))
+	L.beam(up, T, Vector3(0.16, 0.28, 1.26), Vector3(0.62, -0.08, 1.22), 0.08, 0.09, L.rp(UN))
+	L.bx(up, T, 0.22, 0.4, 0.14, 0.22, 1.24, 1.32, L.rp(AR))
+	var gun := M.part(S, 3)
+	L.bx(gun, T, 0.14, 0.6, -0.2, -0.12, 1.2, 1.34, L.rp(Color8(56, 58, 58)))
+	L.bx(gun, T, 0.6, 0.82, -0.19, -0.13, 1.23, 1.32, L.rp(KH))                                             # hand guard
+	L.cylf(gun, T, 0.82, 1.12, 0.022, 1.28, L.rp(DARK), 5, {}, -1.0, -0.16)
+	L.bx(gun, T, -0.08, 0.14, -0.19, -0.13, 1.22, 1.34, L.rp(KH))                                           # stock
+	L.bx(gun, T, 0.36, 0.46, -0.19, -0.13, 1.02, 1.2, L.rp(DARK))                                           # magazine
+	L.bx(gun, T, 0.26, 0.44, -0.18, -0.14, 1.34, 1.42, L.rp(DARK))                                          # optic
+	M.dpx(gun, T, Vector3(0.45, -0.16, 1.38), LENS, Vector3(1, 0, 0))
+	var hd := M.part(S, 4)
+	L.cylz(hd, T, 0.0, 0.0, 1.62, 1.7, 0.07, L.rp(UN), 6)                                                   # neck
+	L.cylz(hd, T, 0.01, 0.0, 1.68, 1.84, 0.125, L.rp(AR), 10)                                               # helmet
+	L.cylz(hd, T, 0.01, 0.0, 1.84, 1.93, 0.125, L.rp(AL), 10, {}, 0.07)
+	for k in 5:
+		var a := -0.9 + k * 0.45
+		M.dpoly(hd, T, [Vector3(0.01 + cos(a - 0.23) * 0.128, sin(a - 0.23) * 0.128, 1.74), Vector3(0.01 + cos(a + 0.23) * 0.128, sin(a + 0.23) * 0.128, 1.74),
+			Vector3(0.01 + cos(a + 0.23) * 0.128, sin(a + 0.23) * 0.128, 1.82), Vector3(0.01 + cos(a - 0.23) * 0.128, sin(a - 0.23) * 0.128, 1.82)], LENS, Vector3(cos(a), sin(a), 0))   # visor
+	L.bx(hd, T, -0.06, 0.04, 0.12, 0.16, 1.72, 1.86, L.rp(DARK))                                            # comms module
+	L.rod(hd, T, Vector3(-0.03, 0.14, 1.86), Vector3(-0.06, 0.14, 2.08), 0.008, L.rp(STEEL), 3)
+	L.bx(hd, T, 0.02, 0.1, -0.03, 0.03, 1.93, 1.97, L.rp(DARK))                                             # helmet lamp
+	M.dpx(hd, T, Vector3(0.11, 0.0, 1.95), HOT, Vector3(1, 0, 0))
 
 
 ## AH-08 Mule: squad cargo robot after the Army's S-MET (an eight-wheel robot that follows a rifle squad carrying
@@ -943,8 +1029,7 @@ static func lifeline(S: Array, T: Dictionary) -> void:
 
 ## AH-10 Guardian: hand-carried shield projector, the faceted ball of the owner's 15B picture. No rotors: a soldier
 ## carries it in two hands, sets it down or throws it, and it rights itself on three stub feet. Twelve armoured
-## panels with emitter plates behind them; opened, they throw a curved field wall in front of the squad. An amber
-## sensor finds the threat side.
+## panels with emitter plates behind them and an amber sensor that finds the threat side.
 static func guardian(S: Array, T: Dictionary) -> void:
 	var pt := M.part(S, 1)
 	var wh: Array = L.rp(WHITE)
@@ -967,14 +1052,6 @@ static func guardian(S: Array, T: Dictionary) -> void:
 	for k in 3:
 		var a := TAU * k / 3.0 + 0.5
 		L.rod(pt, T, Vector3(cos(a) * 0.06, sin(a) * 0.06, 0.05), Vector3(cos(a) * 0.12, sin(a) * 0.12, 0.0), 0.012, L.rp(DARK), 3)
-	var fd := M.part(S, 2)
-	for k in 8:
-		var a := -0.8 + k * 0.2
-		var b := a + 0.2
-		M.dpoly(fd, T, [Vector3(cos(a) * 0.9, sin(a) * 0.9, 0.0), Vector3(cos(b) * 0.9, sin(b) * 0.9, 0.0), Vector3(cos(b) * 0.9, sin(b) * 0.9, 0.75), Vector3(cos(a) * 0.9, sin(a) * 0.9, 0.75)],
-			Color(0.47, 0.86, 1.0, 0.2))
-		M.dline(fd, T, Vector3(cos(a) * 0.9, sin(a) * 0.9, 0.75), Vector3(cos(b) * 0.9, sin(b) * 0.9, 0.75), Color(0.6, 0.9, 1.0, 0.7))
-		M.dline(fd, T, Vector3(cos(a) * 0.9, sin(a) * 0.9, 0.0), Vector3(cos(b) * 0.9, sin(b) * 0.9, 0.0), Color(0.6, 0.9, 1.0, 0.5))
 
 
 ## Filled circle facing forward at c (intakes, lenses, nozzles).
@@ -1109,3 +1186,34 @@ static func _humanoid(S: Array, T: Dictionary, pal: Array, machine: bool) -> voi
 	else:
 		M.dpx(hd, T, Vector3(0.3, -0.18, 2.0), HOT, Vector3(1, 0, 0))
 		V._team(hd, T, -0.14, 0.14, 0.14, 2.075)
+
+
+## The Guardian in use, at true size: the ball on the ground, a standing soldier beside it (a plain stand-in figure,
+## 1.8 m), and the field it throws: a closed dome 1.7 m in radius and 2.5 m high, so the soldier is covered from
+## every side and from above.
+static func guardian_field(S: Array, T: Dictionary) -> void:
+	guardian(S, T)
+	var mn := M.part(S, 1)
+	var sd: Array = L.rp(Color8(104, 112, 84))
+	for s: float in [-1.0, 1.0]:
+		L.bx(mn, T, -0.67, -0.53, 0.5 + s * 0.1 - 0.07, 0.5 + s * 0.1 + 0.07, 0.0, 0.9, L.rp(Color8(78, 84, 66)))
+		L.bx(mn, T, -0.66, -0.54, 0.5 + s * 0.26 - 0.05, 0.5 + s * 0.26 + 0.05, 0.85, 1.45, sd)
+	L.bx(mn, T, -0.7, -0.5, 0.32, 0.68, 0.9, 1.5, sd)
+	L.cylz(mn, T, -0.6, 0.5, 1.52, 1.8, 0.12, L.rp(Color8(92, 98, 76)), 8)
+	var fd := M.part(S, 5)
+	var n := 14
+	var m := 5
+	for i in m:
+		var l0 := PI * 0.5 * i / m
+		var l1 := PI * 0.5 * (i + 1) / m
+		for k in n:
+			var a := TAU * k / n
+			var b := TAU * (k + 1) / n
+			var p0 := Vector3(cos(a) * cos(l0) * 1.7 - 0.3, sin(a) * cos(l0) * 1.7 + 0.25, sin(l0) * 2.5)
+			var p1 := Vector3(cos(b) * cos(l0) * 1.7 - 0.3, sin(b) * cos(l0) * 1.7 + 0.25, sin(l0) * 2.5)
+			var p2 := Vector3(cos(b) * cos(l1) * 1.7 - 0.3, sin(b) * cos(l1) * 1.7 + 0.25, sin(l1) * 2.5)
+			var p3 := Vector3(cos(a) * cos(l1) * 1.7 - 0.3, sin(a) * cos(l1) * 1.7 + 0.25, sin(l1) * 2.5)
+			M.dpoly(fd, T, [p0, p1, p2, p3], Color(0.47, 0.86, 1.0, 0.16))
+			M.dline(fd, T, p0, p1, Color(0.6, 0.9, 1.0, 0.55 if i == 0 else 0.3))
+			if k % 2 == 0:
+				M.dline(fd, T, p0, p3, Color(0.6, 0.9, 1.0, 0.3))
