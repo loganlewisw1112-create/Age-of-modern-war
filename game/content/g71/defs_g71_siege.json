@@ -11,7 +11,7 @@
       "speed": 2.4,
       "sight": 9,
       "weapon": "g71_brute_slam",
-      "ammo_max": 24,
+      "slam12": {"radius": 2.5, "throw_m": 9.0, "throw_edge": 3.0},
       "pop": 5,
       "radius": 0.9,
       "stage_min": 10,
@@ -59,7 +59,7 @@
       "speed": 2.2,
       "sight": 10,
       "weapon": "g71_brute_slam",
-      "ammo_max": 36,
+      "slam12": {"radius": 3.0, "throw_m": 11.0, "throw_edge": 4.0},
       "pop": 8,
       "radius": 1.15,
       "stage_min": 10,
@@ -180,7 +180,7 @@
       "cooldown": 1.8,
       "accuracy": 0.85,
       "g71": true,
-      "_note": "Close-range wall pound for the gorilla brute. PROVISIONAL."
+      "_note": "The Gorilla Brute's fists (no gun, no ammunition; owner 2026-12-03). It rears up and pounds a wall, or slams the ground and throws nearby enemy soldiers back (unit key slam12, sim/systems/brute12.gd). PROVISIONAL."
     },
     "g71_siege_gun": {
       "class": "artillery",

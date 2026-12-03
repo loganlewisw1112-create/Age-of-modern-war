@@ -36,7 +36,9 @@ func _init() -> void:
 	for i in MM.LIST.size():
 		if String(MM.LIST[i][1]) in CHANGED:
 			changed.append(cells[i])
-	L.sheet(changed, 3, 4, "G12 MACHINE REDRAWS, THIRD PASS: THE SIX CHANGED DESIGNS (FOR REVIEW)", _dir.path_join("machine_redraw_3_changed.png"), {"grid": true})
+	var rr := L.render(func(S, T): MM.CM._place(func(S2, T2): MM.brute(S2, T2, true), S, T, 1.0, Vector3.ZERO), 0.0, 400, 400, Vector2(190, 310), 77)
+	changed.insert(1, {"img": rr.img, "pivot": rr.pivot, "label": "GORILLA BRUTE, ATTACK POSE", "sub": "REARS UP, THEN SLAMS WALL OR GROUND", "figure": true})
+	L.sheet(changed, 4, 3, "G12 MACHINE REDRAWS, THIRD PASS: THE SIX CHANGED DESIGNS (APPROVED 2026-12-03, CAPTAIN WITHOUT CREST)", _dir.path_join("machine_redraw_3_changed.png"), {"grid": true})
 	L.sheet(outl, 6, 2, "G12 MACHINE REDRAWS - OUTLINES", _dir.path_join("machine_redraw_outlines.png"))
 	var worst := 0.0
 	var pair := ""

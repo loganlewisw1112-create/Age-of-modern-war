@@ -1,7 +1,6 @@
 # G12 slice 5a: Machine redraws, third pass
 
-The 11 designs approved in the second review are in the game (see "In the game" below). The six changed in the
-third pass are proposals until the owner approves them.
+All 17 designs are approved and in the game (see "In the game" below).
 
 - Sheets: `contact/machine_redraw_3_changed.png` (the six designs changed in this pass, for review),
   `contact/machine_redraw_1.png`, `contact/machine_redraw_2.png` (all 17), outlines `contact/machine_redraw_outlines.png`
@@ -28,7 +27,19 @@ Hauler, Vault Spider, Mega Siege Walker, Repair Bot, Arc Skimmer, Interceptor Sw
 | Signal Wasp | Struck | Removed from the game |
 | Mimic Drone | Struck | Taken off the build list (see "Units struck") |
 
-## The six designs to review
+**Third review.** All six approved, with three changes, all done:
+
+- Captain Node: the red crest and the aerial are removed. Nothing stands above the helmet.
+- Gorilla Brute: its attack is to stand up on its hind legs and slam a wall with its fists, or slam the ground
+  and throw units back. The fire frame is now the reared-up pose. Rule: `sim/systems/brute12.gd`, unit key
+  `slam12`. A blow that lands on a unit throws every enemy soldier (and other body light enough to be thrown)
+  within 2.5 tiles (Alpha 3.0) away from the Brute, up to 9 m (Alpha 11 m) at the centre and 3 m (4 m) at the
+  edge; they land with the usual fall damage and knock-down. A blow on a building throws nobody. The Brute no
+  longer has an ammunition count. Test: `tests/test_brute12.gd`.
+  Not done: no dust ring or other effect is drawn for the ground slam (the event `BruteSlam` is there for it);
+  vehicles and squads are not pushed; the weapon is still of class "cannon" in the damage table.
+
+## The six designs changed in the third pass
 
 | Definition | Design | Draws on | Working features shown |
 |---|---|---|---|
@@ -37,7 +48,7 @@ Hauler, Vault Spider, Mega Siege Walker, Repair Bot, Arc Skimmer, Interceptor Sw
 | m_maint_swarm | Six-wheeled tender with a tilted rack of six charging cells; three ball-cage drones | Wheeled carriers that launch drones from a rack of cells; ball-cage inspection drones | Lit cells for the drones at home, tool-swap arm, spares bin, homing mast; each drone is one fan inside hoops with a tool stinger |
 | m_munitions_drone | Tracked sled with three ammunition cassettes and a conveyor boom | Tracked resupply robots; ammunition vehicles that feed a gun over a conveyor arm | Cassettes with shell noses showing, cradle rails, tower and boom on two rams, rounds riding the belt, drop chute at the end |
 | m_breacher_crawler | Small tracked demolition robot with a boom larger than itself | Remote demolition robots (Brokk) | Four outriggers planted, three-part boom, shaped charge on stand-off legs, hydraulic breaker beside it, split blast shield, four spare charges on the deck, camera mast |
-| m_captain | Armoured two-legged commander, half as tall again as a soldier | Heavy armoured infantry concept work in general; plate armour (gorget, tassets, greaves) | Wedge helmet with one red eye slit and a swept crest, lit chest chevron, layered shoulder plates with rank bars, mantle of armour slats down the back, twin-rail rifle, forearm shield, command aerial |
+| m_captain | Armoured two-legged commander, half as tall again as a soldier | Heavy armoured infantry concept work in general; plate armour (gorget, tassets, greaves) | Wedge helmet with one red eye slit and no crest, lit chest chevron, layered shoulder plates with rank bars, mantle of armour slats down the back, twin-rail rifle, forearm shield |
 
 Pictures looked at for this pass (picture searches only, no pages opened): armoured robot soldier and commander
 concept art, Brokk demolition robots, wheeled and tracked carriers that launch drone swarms, ammunition resupply
@@ -46,9 +57,9 @@ ground robots, excavator demolition shears. Layouts and ideas were taken from th
 ## In the game
 
 `tools/art/g12_machine_redraw.gd` builds the sprite sets for the approved designs into `assets/art/g12_machine/`:
-8 facings, team mask, burnt wreck, command icon; vehicles have idle / move / fire / two track frames, walkers
-idle / two walk frames / fire, the Interceptor Swarm the aircraft set with ground shadows; the four units that do
-a job (Forge Node, Reclaimer, Hauler, Repair Bot) also have a work frame. The group is merged last by
+8 facings, team mask, burnt wreck, command icon (17 units); vehicles have idle / move / fire / two track frames, walkers
+idle / two walk frames / fire, the Interceptor Swarm the aircraft set with ground shadows; the six units that do
+a job (Forge Node, Reclaimer, Hauler, Repair Bot, Maintenance Swarm, Munitions Drone) also have a work frame. The group is merged last by
 `presentation/art/art_catalog.gd` and replaces the older picture, wreck and icon of the same definition. Game-size
 sheet: `contact/machine_redraw_game.png`.
 
@@ -104,5 +115,3 @@ Still failing, left for the owner:
   take it below that. The limit was not touched: either the number comes down, or new Machine units fill the
   places.
 
-Open point on the Brute: its attack in the rules (`g71_brute_slam`) is still a short-range weapon of class
-"cannon" with an ammunition count of 24. The picture has no gun now; the rule has not been changed.

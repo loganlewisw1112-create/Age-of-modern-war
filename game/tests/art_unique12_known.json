@@ -3,7 +3,6 @@
   "borrowed": [],
   "same_picture": [
     "cn_vanta_b",
-    "g71_m_nanite_ram",
     "g7_b_cn_deploy",
     "g7_b_cn_ew",
     "g7_b_cn_gunner",
@@ -24,14 +23,7 @@
     "g7_b_op_tactical_apc",
     "g7_cns_gunner",
     "g7_fac_engineer",
-    "m_coordinator",
-    "m_lancer",
-    "m_maint_swarm",
     "m_mimic_drone",
-    "m_munitions_drone",
-    "m_scout_crawler",
-    "m_swarm",
-    "m_tracked",
     "x_patron_office"
   ],
   "same_outline": [

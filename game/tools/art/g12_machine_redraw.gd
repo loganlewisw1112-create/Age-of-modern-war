@@ -22,9 +22,11 @@ const MM = preload("res://tools/art/g12_machine_models.gd")
 const OUT := "res://assets/art/g12_machine/"
 ## Designs the owner approved (second review, 2026-12-03). Add an id here only after its design is approved.
 const APPROVED := ["g71_m_forge_node", "g71_m_gravity_mortar", "g71_m_reclaimer", "m_artillery_node", "m_ew_node",
-	"m_hauler", "g71_m_vault_spider", "g71_m_mega_walker", "m_repair_bot", "g71_m_arc_skimmer", "m_interceptor_swarm"]
+	"m_hauler", "g71_m_vault_spider", "g71_m_mega_walker", "m_repair_bot", "g71_m_arc_skimmer", "m_interceptor_swarm",
+	# third review, 2026-12-03
+	"g71_m_brute", "g71_m_nanite_ram", "m_maint_swarm", "m_munitions_drone", "m_breacher_crawler", "m_captain"]
 ## Units that do a job (build, repair, gather, reclaim): they get a `work` frame.
-const WORKERS := ["g71_m_forge_node", "g71_m_reclaimer", "m_hauler", "m_repair_bot"]
+const WORKERS := ["g71_m_forge_node", "g71_m_reclaimer", "m_hauler", "m_repair_bot", "m_maint_swarm", "m_munitions_drone"]
 ## [altitude px, bob px] for aircraft.
 const AIR := {"m_interceptor_swarm": [20, 1]}
 ## More team panels where the biggest decks are hidden under other parts.
@@ -72,9 +74,12 @@ func _init() -> void:
 
 
 ## The design model for `e` at true size, with team panels on its largest upward faces.
-static func build(e: Array, S: Array, T: Dictionary) -> void:
+static func build(e: Array, S: Array, T: Dictionary, fire := false) -> void:
 	var S2: Array = []
-	CM._place(MM.fn_of(String(e[1])), S2, T, float(e[4]) * float(FIT.get(String(e[0]), 1.0)), Vector3.ZERO)
+	var fn := MM.fn_of(String(e[1]))
+	if fire and String(e[1]) == "brute":
+		fn = func(S3, T3): MM.brute(S3, T3, true)   # the Brute rears up to strike
+	CM._place(fn, S2, T, float(e[4]) * float(FIT.get(String(e[0]), 1.0)), Vector3.ZERO)
 	CAT._team_panels(S2, int(PANELS.get(String(e[0]), 2)))
 	S.append_array(S2)
 
@@ -96,7 +101,7 @@ static func _draw(cv, e: Array, k: int, f: String, o: Vector2) -> void:
 		"walk_b": opt["roll"] = -0.035
 		"fire": opt["pitch"] = 0.03 if air else -0.03
 		"work": opt["pitch"] = 0.02
-	R._model(cv, func(S, T): build(e, S, T), k, o, opt)
+	R._model(cv, func(S, T): build(e, S, T, f == "fire"), k, o, opt)
 
 
 static func _unit(out: Dictionary, e: Array) -> void:

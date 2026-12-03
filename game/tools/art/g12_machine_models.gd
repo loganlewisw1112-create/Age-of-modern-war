@@ -29,7 +29,7 @@ const ALT := 3.2
 ## [definition id, model, label, what it is, scale of the model to true size, enlargement on the sheet (0 = none),
 ##  kind for the sprite set: vehicle / walker / drone / jet / heli]
 const LIST := [
-	["g71_m_brute", "brute", "GORILLA BRUTE (NO GUNS)", "PISTON-HAMMER FISTS ARE THE WEAPON", 1.0, 0.0, "walker"],
+	["g71_m_brute", "brute", "GORILLA BRUTE", "FISTS ONLY: REARS UP AND SLAMS", 1.0, 0.0, "walker"],
 	["g71_m_forge_node", "forge_node", "MOBILE FORGE NODE", "TWO WELDING ARMS OVER A BUILD TABLE", 1.0, 0.0, "vehicle"],
 	["g71_m_gravity_mortar", "gravity_mortar", "GRAVITY MORTAR", "REAR-HINGED TUBE ON A GROUND PLATE", 1.0, 0.0, "vehicle"],
 	["g71_m_nanite_ram", "nanite_ram", "NANITE RAM", "PLOUGH, LINE CHARGES, SHEAR-JAW RIPPER BOOM", 1.0, 0.0, "vehicle"],
@@ -141,53 +141,59 @@ static func _arm(pt: Dictionary, T: Dictionary, base: Vector3, e1: Vector3, e2: 
 ##     back store the pressure for each punch, with a hose down to each shoulder;
 ##   - chest: a reactor grille that glows; twin exhaust stacks;
 ##   - knee guards and toe claws on the short back legs; a jaw guard and sensor bar on the head.
-static func brute(S: Array, T: Dictionary) -> void:
+## `rear` is the attack pose (owner, 2026-12-03): standing on the hind legs to slam a wall or the ground.
+static func brute(S: Array, T: Dictionary, rear := false) -> void:
 	for s: float in [-1.0, 1.0]:
 		var lg := M.part(S, 1)
 		_leg(lg, T, Vector3(-1.1, s * 0.8, 1.7), Vector3(-0.7, s * 0.95, 0.95), Vector3(-1.1, s * 0.95, 0.0), 0.6, 0.5, 0.5)
 		L.bx(lg, T, -0.75, -0.25, s * 0.95 - 0.36, s * 0.95 + 0.36, 0.7, 1.25, L.rp(MP), Vector3(0.1, 0.05, 0.1))    # knee guard
 		for k: float in [-0.25, 0.0, 0.25]:
 			L.rod(lg, T, Vector3(-0.7, s * 0.95 + k, 0.18), Vector3(-0.3, s * 0.95 + k, 0.0), 0.05, L.rp(STEEL), 4)       # toe claws
+	# Attack pose: it stands up on its hind legs, body and arms swung up about the hips, fists ready to come down.
+	var TB := T
+	if rear:
+		var hipc := Vector3(-1.1, 0.0, 1.7)
+		TB = M.sub(M.sub(T, hipc + Vector3(0.5, 0.0, 0.5), 0.0, 0.8), -hipc)
 	var pt := M.part(S, 2)
-	M.loft(pt, T, [[-1.7, V._ell(0.85, 1.8, 0.65, 6)], [-0.3, V._ell(1.25, 2.4, 0.95, 6)], [1.1, V._ell(1.5, 2.95, 1.0, 6)], [1.9, V._ell(0.9, 2.7, 0.6, 6)]], L.rp(MH))
-	L.bx(pt, T, 1.7, 2.35, -0.38, 0.38, 2.55, 3.05, L.rp(MD), Vector3(0.1, 0.0, 0.08))                           # head
-	L.bx(pt, T, 2.1, 2.5, -0.42, 0.42, 2.4, 2.62, L.rp(STEEL_D), Vector3(0.1, 0.05, 0.0))                        # jaw guard
-	M.dline(pt, T, Vector3(2.36, -0.3, 2.88), Vector3(2.36, 0.3, 2.88), EYE, Vector3(1, 0, 0))                    # sensor bar
-	_eyes(pt, T, Vector3(2.37, 0.0, 2.74), 2, Vector3(1, 0, 0), 0.3)
+	M.loft(pt, TB, [[-1.7, V._ell(0.85, 1.8, 0.65, 6)], [-0.3, V._ell(1.25, 2.4, 0.95, 6)], [1.1, V._ell(1.5, 2.95, 1.0, 6)], [1.9, V._ell(0.9, 2.7, 0.6, 6)]], L.rp(MH))
+	L.bx(pt, TB, 1.7, 2.35, -0.38, 0.38, 2.55, 3.05, L.rp(MD), Vector3(0.1, 0.0, 0.08))                           # head
+	L.bx(pt, TB, 2.1, 2.5, -0.42, 0.42, 2.4, 2.62, L.rp(STEEL_D), Vector3(0.1, 0.05, 0.0))                        # jaw guard
+	M.dline(pt, TB, Vector3(2.36, -0.3, 2.88), Vector3(2.36, 0.3, 2.88), EYE, Vector3(1, 0, 0))                    # sensor bar
+	_eyes(pt, TB, Vector3(2.37, 0.0, 2.74), 2, Vector3(1, 0, 0), 0.3)
 	for i in 4:                                                                                                   # back plates
-		L.bx(pt, T, -1.4 + i * 0.7, -0.85 + i * 0.7, -0.42, 0.42, 2.75 + i * 0.2, 3.02 + i * 0.2, L.rp(MP), Vector3(0.05, 0.08, 0.04))
-	L.rod(pt, T, Vector3(-1.6, 0.0, 2.45), Vector3(1.3, 0.0, 3.5), 0.07, L.rp(DARK), 5)                           # spine cable run
+		L.bx(pt, TB, -1.4 + i * 0.7, -0.85 + i * 0.7, -0.42, 0.42, 2.75 + i * 0.2, 3.02 + i * 0.2, L.rp(MP), Vector3(0.05, 0.08, 0.04))
+	L.rod(pt, TB, Vector3(-1.6, 0.0, 2.45), Vector3(1.3, 0.0, 3.5), 0.07, L.rp(DARK), 5)                           # spine cable run
 	for s: float in [-1.0, 1.0]:
-		L.cylz(pt, T, -1.35, s * 0.55, 2.3, 3.2, 0.14, L.rp(DARK), 6)                                              # exhaust stacks
-		M.dpx(pt, T, Vector3(-1.35, s * 0.55, 3.22), AMBER, Vector3(0, 0, 1))
+		L.cylz(pt, TB, -1.35, s * 0.55, 2.3, 3.2, 0.14, L.rp(DARK), 6)                                              # exhaust stacks
+		M.dpx(pt, TB, Vector3(-1.35, s * 0.55, 3.22), AMBER, Vector3(0, 0, 1))
 	for i in 4:                                                                                                   # chest reactor grille
-		M.dline(pt, T, Vector3(1.75, -0.5, 2.05 + i * 0.12), Vector3(1.75, 0.5, 2.05 + i * 0.12), AMBER if i % 2 == 0 else DARK, Vector3(1, 0, -0.4))
+		M.dline(pt, TB, Vector3(1.75, -0.5, 2.05 + i * 0.12), Vector3(1.75, 0.5, 2.05 + i * 0.12), AMBER if i % 2 == 0 else DARK, Vector3(1, 0, -0.4))
 	for s: float in [-1.0, 1.0]:                                                                                  # accumulator bottles and hoses
-		L.cylf(pt, T, -0.9, 0.6, 0.26, 3.55, L.rp(STEEL_D), 8, {}, -1.0, s * 0.42)
-		L.cylf(pt, T, 0.6, 0.72, 0.16, 3.55, L.rp(OCHRE), 8, {}, -1.0, s * 0.42)
-		L.rod(pt, T, Vector3(0.72, s * 0.42, 3.55), Vector3(1.05, s * 1.2, 3.35), 0.05, L.rp(DARK), 4)
-		M.dline(pt, T, Vector3(-0.4, s * 0.42, 3.82), Vector3(0.2, s * 0.42, 3.82), AMBER, Vector3(0, 0, 1))
+		L.cylf(pt, TB, -0.9, 0.6, 0.26, 3.55, L.rp(STEEL_D), 8, {}, -1.0, s * 0.42)
+		L.cylf(pt, TB, 0.6, 0.72, 0.16, 3.55, L.rp(OCHRE), 8, {}, -1.0, s * 0.42)
+		L.rod(pt, TB, Vector3(0.72, s * 0.42, 3.55), Vector3(1.05, s * 1.2, 3.35), 0.05, L.rp(DARK), 4)
+		M.dline(pt, TB, Vector3(-0.4, s * 0.42, 3.82), Vector3(0.2, s * 0.42, 3.82), AMBER, Vector3(0, 0, 1))
 	for s: float in [-1.0, 1.0]:
 		var ar := M.part(S, 3)
 		var sh := Vector3(1.1, s * 1.6, 3.0)
 		var el := Vector3(1.7, s * 1.95, 1.7)
 		var fist := Vector3(2.2, s * 1.8, 0.45)
-		L.cylr(ar, T, sh.x, sh.z, sh.y - 0.45, sh.y + 0.45, 0.6, L.rp(MP), 8)
-		L.bx(ar, T, sh.x - 0.75, sh.x + 0.6, sh.y - 0.55, sh.y + 0.55, sh.z + 0.35, sh.z + 0.6, L.rp(MX), Vector3(0.2, 0.1, 0.05))   # pauldron, two layers
-		L.bx(ar, T, sh.x - 0.55, sh.x + 0.4, sh.y - 0.45, sh.y + 0.45, sh.z + 0.6, sh.z + 0.78, L.rp(MP), Vector3(0.15, 0.1, 0.05))
-		L.beam(ar, T, sh, el, 0.7, 0.7, L.rp(MH))
-		_ram(ar, T, sh + Vector3(-0.35, s * 0.1, -0.2), el + Vector3(-0.35, s * 0.1, 0.25), 0.1)                    # elbow ram
-		L.cylr(ar, T, el.x, el.z, el.y - 0.5, el.y + 0.5, 0.48, L.rp(MD), 8)
-		L.beam(ar, T, el, fist, 0.95, 0.95, L.rp(MP))
-		_seam(ar, T, el.lerp(fist, 0.3) + Vector3(0, s * 0.49, 0.2), el.lerp(fist, 0.8) + Vector3(0, s * 0.49, 0.2), s)
-		L.bx(ar, T, fist.x - 0.6, fist.x + 0.6, fist.y - 0.55, fist.y + 0.55, 0.0, 0.9, L.rp(STEEL_D), Vector3(0.15, 0.15, 0.1))    # fist housing
+		L.cylr(ar, TB, sh.x, sh.z, sh.y - 0.45, sh.y + 0.45, 0.6, L.rp(MP), 8)
+		L.bx(ar, TB, sh.x - 0.75, sh.x + 0.6, sh.y - 0.55, sh.y + 0.55, sh.z + 0.35, sh.z + 0.6, L.rp(MX), Vector3(0.2, 0.1, 0.05))   # pauldron, two layers
+		L.bx(ar, TB, sh.x - 0.55, sh.x + 0.4, sh.y - 0.45, sh.y + 0.45, sh.z + 0.6, sh.z + 0.78, L.rp(MP), Vector3(0.15, 0.1, 0.05))
+		L.beam(ar, TB, sh, el, 0.7, 0.7, L.rp(MH))
+		_ram(ar, TB, sh + Vector3(-0.35, s * 0.1, -0.2), el + Vector3(-0.35, s * 0.1, 0.25), 0.1)                    # elbow ram
+		L.cylr(ar, TB, el.x, el.z, el.y - 0.5, el.y + 0.5, 0.48, L.rp(MD), 8)
+		L.beam(ar, TB, el, fist, 0.95, 0.95, L.rp(MP))
+		_seam(ar, TB, el.lerp(fist, 0.3) + Vector3(0, s * 0.49, 0.2), el.lerp(fist, 0.8) + Vector3(0, s * 0.49, 0.2), s)
+		L.bx(ar, TB, fist.x - 0.6, fist.x + 0.6, fist.y - 0.55, fist.y + 0.55, 0.0, 0.9, L.rp(STEEL_D), Vector3(0.15, 0.15, 0.1))    # fist housing
 		for k: float in [-0.25, 0.25]:
-			_ram(ar, T, Vector3(fist.x + 0.3, fist.y + k, 0.5), Vector3(fist.x + 0.95, fist.y + k, 0.5), 0.08)       # hammer rams
-		L.bx(ar, T, fist.x + 0.9, fist.x + 1.1, fist.y - 0.5, fist.y + 0.5, 0.1, 0.9, L.rp(STEEL))                  # ram plate
+			_ram(ar, TB, Vector3(fist.x + 0.3, fist.y + k, 0.5), Vector3(fist.x + 0.95, fist.y + k, 0.5), 0.08)       # hammer rams
+		L.bx(ar, TB, fist.x + 0.9, fist.x + 1.1, fist.y - 0.5, fist.y + 0.5, 0.1, 0.9, L.rp(STEEL))                  # ram plate
 		for i in 3:
-			M.dline(ar, T, Vector3(fist.x + 1.11, fist.y - 0.4 + i * 0.3, 0.2), Vector3(fist.x + 1.11, fist.y - 0.2 + i * 0.3, 0.8), AMBER, Vector3(1, 0, 0))
+			M.dline(ar, TB, Vector3(fist.x + 1.11, fist.y - 0.4 + i * 0.3, 0.2), Vector3(fist.x + 1.11, fist.y - 0.2 + i * 0.3, 0.8), AMBER, Vector3(1, 0, 0))
 		for i in 3:                                                                                                 # knuckle studs
-			M.dpx(ar, T, Vector3(fist.x - 0.3 + i * 0.3, fist.y, 0.92), STEEL, Vector3(0, 0, 1))
+			M.dpx(ar, TB, Vector3(fist.x - 0.3 + i * 0.3, fist.y, 0.92), STEEL, Vector3(0, 0, 1))
 
 
 # ------------------------------------------------------------------ vehicles
@@ -749,11 +755,10 @@ static func breacher_crawler(S: Array, T: Dictionary) -> void:
 ## infantry concept work in general (plated shoulders, a helmet with one slit) and on real plate armour (gorget,
 ## tassets, greaves). A two-legged armoured frame half as tall again as a soldier, with a man's proportions: long
 ## plated legs, a narrow waist, a deep chest plate with a lit chevron, a raised collar round a wedge helmet with a
-## single red eye slit and a swept-back crest, layered shoulder plates (the left one larger, with rank bars), a
+## single red eye slit (no crest: owner, 2026-12-03), layered shoulder plates (the left one larger, with rank bars), a
 ## mantle of hanging armour slats down the back, a twin-rail rifle in the right hand, a forearm shield on the
-## left and one command aerial on the power pack.
+## left. Nothing stands above the helmet: no crest and no aerials (owner, 2026-12-03).
 static func captain(S: Array, T: Dictionary) -> void:
-	var CREST := Color8(176, 40, 34)
 	for s: float in [-1.0, 1.0]:
 		var lg := M.part(S, 1)
 		var fwd := -0.14 * s
@@ -784,7 +789,6 @@ static func captain(S: Array, T: Dictionary) -> void:
 	L.bx(pt, T, 0.17, 0.28, -0.13, 0.13, 2.56, 2.82, L.rp(STEEL_D), Vector3(0.05, 0.02, 0.0))                    # face plate
 	M.dline(pt, T, Vector3(0.285, -0.12, 2.75), Vector3(0.285, 0.12, 2.75), EYE, Vector3(1, 0, 0))               # eye slit
 	M.dline(pt, T, Vector3(0.285, -0.12, 2.73), Vector3(0.285, 0.12, 2.73), EYE, Vector3(1, 0, 0))
-	M.prism(pt, T, [Vector3(0.18, -0.03, 2.9), Vector3(-0.1, -0.03, 2.9), Vector3(-0.5, -0.03, 3.24), Vector3(-0.34, -0.03, 3.32)], Vector3(0, 0.06, 0), L.rp(CREST))   # crest
 	for s: float in [-1.0, 1.0]:                                                                                  # shoulder plates, left one larger
 		var big := 0.08 if s > 0.0 else 0.0
 		L.bx(pt, T, -0.26 - big, 0.26 + big, minf(s * 0.34, s * (0.66 + big)), maxf(s * 0.34, s * (0.66 + big)), 2.36, 2.6, L.rp(MP), Vector3(0.09, 0.08, 0.06))
@@ -794,14 +798,12 @@ static func captain(S: Array, T: Dictionary) -> void:
 		M.dline(pt, T, Vector3(-0.15 + i * 0.14, 0.44, 2.71), Vector3(-0.15 + i * 0.14, 0.64, 2.71), AMBER, Vector3(0, 0, 1))
 	L.bx(pt, T, -0.46, -0.25, -0.25, 0.25, 2.02, 2.56, L.rp(MX), Vector3(0.04, 0.04, 0.04))                      # power pack
 	M.dline(pt, T, Vector3(-0.47, -0.15, 2.3), Vector3(-0.47, 0.15, 2.3), CYAN, Vector3(-1, 0, 0))
-	L.rod(pt, T, Vector3(-0.4, -0.16, 2.56), Vector3(-0.46, -0.18, 3.5), 0.015, L.rp(STEEL_D), 3)                # command aerial
-	M.dpx(pt, T, Vector3(-0.46, -0.18, 3.52), AMBER, Vector3(0, 0, 1))
 	for i in 6:                                                                                                   # mantle of armour slats
 		var y0 := -0.38 + i * 0.127
 		var drop := 1.1 if i < 2 else 0.85 + i * 0.02
 		M.dpoly(pt, T, [Vector3(-0.47, y0, 2.04), Vector3(-0.47, y0 + 0.12, 2.04), Vector3(-0.68, y0 * 1.3 + 0.14, 2.04 - drop), Vector3(-0.68, y0 * 1.3, 2.04 - drop)],
 			MD if i % 2 == 0 else MH, Vector3(-1, 0, 0.25))
-		M.dline(pt, T, Vector3(-0.68, y0 * 1.3, 2.04 - drop), Vector3(-0.68, y0 * 1.3 + 0.14, 2.04 - drop), CREST, Vector3(-1, 0, 0.25))
+		M.dline(pt, T, Vector3(-0.68, y0 * 1.3, 2.04 - drop), Vector3(-0.68, y0 * 1.3 + 0.14, 2.04 - drop), STEEL, Vector3(-1, 0, 0.25))
 	var arm := M.part(S, 3)
 	var rs := Vector3(0.0, -0.5, 2.42)                                                                            # right arm: rifle
 	var re := Vector3(0.08, -0.56, 1.98)

@@ -64,16 +64,14 @@ Reading: the average stays well inside the budget up to 1500 units. Single ticks
 (a short hitch when a very large group is given one order). Drawing cost was not measured; that needs a windowed
 run on the owner's machine. Not done: level-of-detail changes for very large armies.
 
-## Slice 5: art backlog redraws (5a: 11 designs approved, 6 third-pass designs awaiting owner approval)
+## Slice 5: art backlog redraws (5a done: 17 Machine redraws approved and in the game)
 
-5a status, 2026-12-03, after two owner reviews. Approved: Forge Node, Gravity Mortar, Reclaimer, Artillery Node,
-EW Node, Cargo Hauler, Vault Spider, Mega Siege Walker, Repair Bot, Arc Skimmer, Interceptor Swarm. Changed and
-awaiting review (sheet `g12/contact/machine_redraw_3_changed.png`): Gorilla Brute (guns removed), Nanite Ram (new
-ripper boom), Maintenance Swarm, Munitions Drone, Breacher Crawler, Captain Node (all four redesigned). Struck
-from the roster: Ember Hound, Reef Lurker, Signal Wasp, Siege Crawler (deleted) and Mimic Drone (unbuildable,
-definition kept for the disguise rule). See `g12/MACHINE_REDRAW_DESIGNS.md` for what each removal changed.
-`test_hive9::test_catalog_ge_60` fails (needs 60 Machine units); owner to decide. The 11 approved designs are in
-the game: sprite sets in `assets/art/g12_machine/` from `tools/art/g12_machine_redraw.gd`.
+5a status, 2026-12-03, after three owner reviews. All 17 Machine designs are approved and drawn in the game from
+`assets/art/g12_machine/` (`tools/art/g12_machine_redraw.gd`). Struck from the roster: Ember Hound, Reef Lurker,
+Signal Wasp, Siege Crawler (deleted) and Mimic Drone (unbuildable, definition kept for the disguise rule). The
+Gorilla Brute fights with its fists: it rears up and slams, and a ground slam throws enemy soldiers back
+(`sim/systems/brute12.gd`). Details and what each removal changed: `g12/MACHINE_REDRAW_DESIGNS.md`.
+`test_hive9::test_catalog_ge_60` fails (needs 60 Machine units); owner to decide. 5b onward not started.
 
 From `g12/G12_ART_BACKLOG.md`. Machine first, then Human B, then the rest.
 
