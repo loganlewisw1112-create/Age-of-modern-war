@@ -7,7 +7,7 @@
     "icons/a_mb_ironclad.png": "6c90d4793038fea38ae9204c73a4ce04",
     "icons/a_mb_leviathan.png": "0a874c1c2bea2e433dc246ed2624df0c",
     "icons/a_mb_needle.png": "ab2f47c0e22bab913bd5b1e0e29ce5e8",
-    "icons/a_mb_phantom.png": "a5aa85755dc9032ab1c2c694cb31f6c8",
+    "icons/a_mb_phantom.png": "d098aca6bf892103cdc93fdfa8aa9dbc",
     "icons/a_mb_striker.png": "fd3484b010935de210315c69ad30efbf",
     "icons/a_mb_titan.png": "89140ed11b0254c398f4514ab4cc963a",
     "icons/a_mb_viper.png": "e12709eddf6f34a2106592410d7729e0",
@@ -25,8 +25,8 @@
     "units/a_mb_leviathan_mask.png": "bd5da9c5a6c99c9f5ece109e08eab179",
     "units/a_mb_needle.png": "caf4b631eddc3dd8beb616482e761043",
     "units/a_mb_needle_mask.png": "0bcf61f683f18cd6a2771b9e7b6bd3a8",
-    "units/a_mb_phantom.png": "1734a71a65bdd925629e1866601851b8",
-    "units/a_mb_phantom_mask.png": "a75cfb7455a653cc087f0b505d21a2e5",
+    "units/a_mb_phantom.png": "cb4a6feb94e6b50378578acf3c02366b",
+    "units/a_mb_phantom_mask.png": "ab650e3ff7e756fcf14c28f3b77ff940",
     "units/a_mb_striker.png": "669e2fb11a90ec042ab89022fa8c7073",
     "units/a_mb_striker_mask.png": "3acf7fb37873d74ad31813bf998bbc2f",
     "units/a_mb_titan.png": "b2ee78481b7eb6ffc4914018461dcd9d",
@@ -43,7 +43,7 @@
     "wrecks/a_mb_ironclad_wreck.png": "7d63d79c60c7c5ff53eb1f4c38f3f2ad",
     "wrecks/a_mb_leviathan_wreck.png": "ab7261f0cf02cc5b86dc36aa46070870",
     "wrecks/a_mb_needle_wreck.png": "8adb88adefb14980a6019d748f1c6761",
-    "wrecks/a_mb_phantom_wreck.png": "8c6ee6c9cde39c66f252db0e2cd9175c",
+    "wrecks/a_mb_phantom_wreck.png": "bfb4972f9168edc12324e0f43a6fc6f1",
     "wrecks/a_mb_striker_wreck.png": "60900c2a5b42f1b1423a44155f550491",
     "wrecks/a_mb_titan_wreck.png": "dc4576808e4e9b68098c2402b8aece30",
     "wrecks/a_mb_viper_wreck.png": "fb9d042a676508c54a4e9d2d1af42b7b",
@@ -216,15 +216,15 @@
     },
     "a_mb_phantom": {
       "facings": 8,
-      "fh": 118,
+      "fh": 110,
       "file": "wrecks/a_mb_phantom_wreck.png",
       "frames": [
         "wreck"
       ],
-      "fw": 164,
+      "fw": 158,
       "pivot": [
-        79,
-        77
+        78,
+        69
       ]
     },
     "a_mb_striker": {
@@ -549,6 +549,14 @@
     "a_mb_delver": {
       "anim61": {
         "damaged": "damaged",
+        "move": [
+          "worm_0",
+          "worm_1",
+          "worm_2",
+          "worm_3",
+          "worm_4",
+          "worm_5"
+        ],
         "muzzle": [
           [
             14,
@@ -1083,71 +1091,71 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            13,
-            -19
+            18,
+            -8
           ],
           [
-            -3,
-            -16
+            -7,
+            -8
           ],
           [
-            -15,
-            -20
+            -19,
+            -11
           ],
           [
-            -27,
+            -34,
+            -18
+          ],
+          [
+            -30,
             -30
           ],
           [
-            -22,
-            -42
+            14,
+            -40
           ],
           [
-            11,
-            -46
+            28,
+            -31
           ],
           [
-            22,
-            -42
-          ],
-          [
-            26,
-            -30
+            33,
+            -17
           ]
         ],
         "recoil": "recoil",
         "smoke": [
           [
-            -10,
+            -7,
             -42
           ],
           [
-            4,
+            3,
             -48
           ],
           [
+            5,
+            -42
+          ],
+          [
             8,
-            -42
+            -30
           ],
           [
-            13,
-            -42
+            7,
+            -43
           ],
           [
-            10,
-            -59
+            -3,
+            -49
           ],
           [
-            -4,
-            -65
+            -5,
+            -43
           ],
           [
             -8,
-            -59
-          ],
-          [
-            -13,
-            -42
+            -30
           ]
         ],
         "track": [
@@ -1158,7 +1166,7 @@
         "v": 1
       },
       "facings": 8,
-      "fh": 118,
+      "fh": 110,
       "file": "units/a_mb_phantom.png",
       "frames": [
         "idle",
@@ -1169,22 +1177,13 @@
         "bore_0",
         "bore_1",
         "bore_2",
-        "worm_0",
-        "worm_1",
-        "worm_2",
-        "worm_3",
-        "worm_4",
-        "worm_5",
-        "dive_0",
-        "dive_1",
-        "dive_2",
-        "dive_3",
-        "dive_4",
-        "dive_5",
+        "level_0",
+        "level_1",
+        "level_2",
         "recoil",
         "damaged"
       ],
-      "fw": 164,
+      "fw": 158,
       "g7": {
         "art": "G12 BOR-02",
         "bore_frames": [
@@ -1193,17 +1192,9 @@
           "bore_2"
         ],
         "budget": 2097152,
-        "bytes": 2790732,
+        "bytes": 1609504,
         "class": "vehicle",
         "detail_level": "DL7-3",
-        "dive_frames": [
-          "dive_0",
-          "dive_1",
-          "dive_2",
-          "dive_3",
-          "dive_4",
-          "dive_5"
-        ],
         "key_frames": [
           "idle",
           "move",
@@ -1214,22 +1205,19 @@
           "bore_1",
           "bore_2"
         ],
+        "level_frames": [
+          "level_0",
+          "level_1",
+          "level_2"
+        ],
         "mirror": -1,
-        "raw_bytes": 13623808,
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
-        "worm_frames": [
-          "worm_0",
-          "worm_1",
-          "worm_2",
-          "worm_3",
-          "worm_4",
-          "worm_5"
-        ]
+        "raw_bytes": 7230080,
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "mask": "units/a_mb_phantom_mask.png",
       "pivot": [
-        79,
-        77
+        78,
+        69
       ]
     },
     "a_mb_striker": {

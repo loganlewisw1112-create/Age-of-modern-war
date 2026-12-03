@@ -32,6 +32,8 @@ static var SPIN := 0.0
 static var WAVE := -1.0
 ## The wave runs up and down (climbing or diving) instead of side to side (level travel).
 static var WAVE_V := false
+## Head pitch in degrees for a borer with a pitching head (Phantom); negative = the design pose.
+static var HEAD := -1.0
 
 
 ## Wave offset (-1..1) for body section i (0 = head) at the current WAVE phase; 0 when the wave is off.

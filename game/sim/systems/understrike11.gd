@@ -1318,6 +1318,23 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 
 ## G11.1 practice skirmish (PLAY_G11_1.bat passes --understrike-practice): a compact three-floor bunker ready to play.
 ## B1 Vehicle Workshop with a damaged IFV parked, B2 Barracks with a rifle squad stationed, B3 excavated and unfitted.
+## G12 (PLAY-01): parks a new vehicle of `def` in a bay on `floor`, as if the workshop had just built it. Practice
+## setups only. Returns the parked unit, or {} when the floor has no free bay.
+static func park_practice_vehicle(w: SimWorld, entrance: Dictionary, floor: Dictionary, def: String) -> Dictionary:
+	if bays_used(floor) + int(Content.unit(def).get("understrike_bays", 1)) > SimWorld.UnderstrikeFloor11.BAYS.size():
+		return {}
+	var id := w.spawn_unit(def, int(entrance.owner), entrance.pos)
+	var unit: Dictionary = w.entities[id]
+	if not floor.has("vehicles"):
+		floor.vehicles = []
+	floor.vehicles.append(unit)
+	w.entities.erase(id)
+	w.cache.erase("sim_index")
+	Transport._invalidate(w)
+	_track(w, entrance)
+	return unit
+
+
 static func setup_practice(w: SimWorld, entrance: Dictionary) -> void:
 	if entrance.get("understrike_floors", []).is_empty():
 		open_first_floor(w, entrance)

@@ -378,7 +378,10 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 			if not spec.is_empty():
 				var frames: Array = spec.frames
 				var fi := 0
-				if int(e.get("firing", 0)) > 0:
+				var boring := String(e.get("boring", ""))
+				if boring != "" and frames.has("bore_0"):
+					fi = bore_frame(frames, boring, anim_time, int(e.get("id", 0)))
+				elif int(e.get("firing", 0)) > 0:
 					fi = frames.find("fire")
 				elif bool(e.get("deployed", false)) and frames.has("deployed"):
 					fi = frames.find("deployed")  # G4b: mortar set up (ART-U-3 CR seq 1935)
@@ -390,6 +393,10 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 					var ph := int(floor(anim_time * 6.0 + int(e.get("id", 0)) * 0.37))
 					if frames.has("walk_a"):
 						fi = frames.find("walk_a") if ph % 2 == 0 else frames.find("walk_b")
+					elif frames.has("worm_0"):
+						fi = bore_frame(frames, "level", anim_time, int(e.get("id", 0)))   # G12: a worm borer snakes as it drives
+					elif frames.has("track_1"):
+						fi = frames.find(["move", "track_1", "track_2"][posmod(ph, 3)])
 					else:
 						fi = frames.find("move") if ph % 2 == 0 else 0
 				var row := facing_index(float(e.get("facing", 0.0)))
@@ -419,6 +426,22 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 			if not rb.is_empty():
 				return {"texture": _texture(String(rb.file)), "offset": Vector2(-float(rb.pivot[0]), -float(rb.pivot[1])), "flip_h": false}
 	return placeholder_for(e, team_color)  # G5 scaffold: team-tinted silhouette by class (was a magenta square)
+
+
+## G12 BOR-06: the frame of a borer that is cutting. `dir` is "level" (along a floor) or "up" (to the surface).
+## A worm borer (Delver) swings side to side when it cuts level and up and down when it climbs. A borer with a
+## pitching head (Phantom) lays the head flat to cut level and tilts it up to climb. The others turn their cutter.
+static func bore_frame(frames: Array, dir: String, anim_time: float, id: int) -> int:
+	var ph := int(floor(anim_time * 8.0 + id * 0.37))
+	var set := "dive" if dir == "up" else "worm"
+	if frames.has(set + "_0"):
+		var n := 0
+		while frames.has("%s_%d" % [set, n]):
+			n += 1
+		return frames.find("%s_%d" % [set, posmod(ph, n)])
+	if dir != "up" and frames.has("level_0"):   # a rigid borer with a pitching head lays it flat to cut level
+		return frames.find("level_%d" % posmod(ph, 3))
+	return frames.find("bore_%d" % posmod(ph, 3))
 
 
 ## G4b (UI4B-3): engineer at work. Accepts a live unit dict (order lay_mine / plant_charge with

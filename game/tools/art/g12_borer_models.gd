@@ -406,18 +406,10 @@ static func _hexsec(s: float) -> PackedVector2Array:
 ## ground where it is told to: a probe spike breaks surface first, and the portal collar round its neck stays behind
 ## as the frame of the exit.
 static func mb11(S: Array, T: Dictionary) -> void:
-	# Still, the head holds the pitched-up design pose. Moving, a wave runs from the head into the tail (L.WAVE):
-	# side to side on the level, up and down (porpoising) when it climbs or dives.
-	var still := L.WAVE < 0.0
+	# A rigid machine. The only thing that moves is the head, on its knuckle and two rams (L.HEAD, degrees): lowered
+	# to drive, flat to cut level, tilted up 32 degrees (the design pose) to climb to the surface.
 	var fy := 0.0
-	var fp := deg_to_rad(32.0)
-	if not still and L.WAVE_V:
-		T = M.sub(T, Vector3(0.0, 0.0, 0.45 + 0.4 * L.wave(0.5)), 0.0, 0.16 * L.wave(1.0))
-		fp = deg_to_rad(12.0) + 0.42 * L.wave(0.0)
-	elif not still:
-		T = M.sub(T, Vector3(0.0, 0.75 * L.wave(0.5), 0.0), 0.3 * L.wave(1.0))
-		fy = 0.5 * L.wave(0.0)
-		fp = deg_to_rad(8.0)
+	var fp := deg_to_rad(32.0 if L.HEAD < 0.0 else L.HEAD)
 	L.tracks(S, T, -4.3, -0.5, 0.82, 0.5, 0.45)
 	var pt := M.part(S, 1)
 	var zc := 1.32
@@ -436,8 +428,8 @@ static func mb11(S: Array, T: Dictionary) -> void:
 	L.cylf(pt, T, -0.9, -0.15, 0.86, zc, L.rp(DARK), 12)                                    # pitch knuckle
 	for s: float in [-1.0, 1.0]:
 		L.bx(pt, T, -0.6, 2.0, s * 0.82 - 0.22, s * 0.82 + 0.22, 0.0, 0.2, L.rp(STEEL_D), Vector3(0.0, 0.3, 0.0))   # front skid
-		if still:
-			L.rod(pt, T, Vector3(1.2, s * 0.82, 0.2), Vector3(1.77, s * 0.62, 1.6), 0.13, L.rp(STEEL), 6)         # pitch ram
+		var top := Vector3(-0.4 + 2.2 * cos(fp) + 0.9 * sin(fp), s * 0.62, 1.32 + 2.2 * sin(fp) - 0.9 * cos(fp))
+		L.rod(pt, T, Vector3(1.2, s * 0.82, 0.2), top, 0.13, L.rp(STEEL), 6)                                  # pitch ram
 		L.cylz(pt, T, 1.2, s * 0.82, 0.2, 0.42, 0.2, L.rp(OCHRE), 6)
 	var T2 := M.sub(T, Vector3(-0.4, 0.0, zc), fy, fp)
 	var fr := M.part(S, 2)

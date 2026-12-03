@@ -925,9 +925,14 @@ func _unit_slots(floor: Dictionary) -> Array:
 	var e := entrance()
 	var w := world()
 	var moving_ids: Array = e.get("understrike_transfer", {}).get("unit_ids", [])
+	var posts := borer_posts(floor)
 	for unit in floor.get("vehicles", []):
 		if moving_ids.has(int(unit.id)):
 			continue   # riding the lift between floors
+		if posts.has(int(unit.id)):   # G12 BOR-06: a borer that is cutting stands at its rock face, not in its bay
+			var post: Dictionary = posts[int(unit.id)]
+			out.append({"unit": unit, "cell": post.cell, "facing": float(post.facing), "side": fid, "boring": String(post.boring)})
+			continue
 		out.append({"unit": unit, "cell": unit.get("ufp", BAYS[0]), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
 	if bool(_cabin.visible):
 		var cargo: Array = e.get("understrike_lift", {}).get("units", [])
@@ -961,9 +966,46 @@ func _unit_slots(floor: Dictionary) -> Array:
 	var tick := w.tick if w != null else 0
 	for slot in out:
 		var u: Dictionary = slot.unit
+		if slot.has("boring"):
+			slot["moving"] = false
+			slot["firing"] = false
+			continue
 		slot["moving"] = u.has("uorder") and String(u.uorder.get("type", "")) != "hold" and String(u.uorder.get("phase", "")) != "lift"
 		slot["firing"] = (slot.get("hostile", false) and not slot.get("ghost", false) and int(_t * 3.0 + float(u.id)) % 5 == 0) 	or tick - int(u.get("ufire", -100)) < 4
 	return out
+
+
+## G12 BOR-06: where each working borer on this floor stands. {unit id: {cell, facing, boring}}.
+## The borer cutting a surface exit drives into the tunnel mouth in the back wall as the bore advances ("up").
+## A works borer (one that speeds floor digging) stands behind the cell being cut in the first live dig and moves up
+## a tile each time a cell is finished ("level").
+func borer_posts(floor: Dictionary) -> Dictionary:
+	var posts := {}
+	var job: Dictionary = floor.get("boring", {})
+	if job.has("borer"):
+		var done := 1.0 - float(job.ticks) / maxf(1.0, float(job.get("total", job.ticks)))
+		posts[int(job.borer)] = {"cell": Vector2(TUNNEL_X + 1.5, 1.9 - 1.5 * done), "facing": -PI * 0.5, "boring": "up"}
+	var diggers: Array = []
+	for unit in floor.get("vehicles", []):
+		var support: Dictionary = Content.unit(String(unit.def)).get("understrike_support", {})
+		if not posts.has(int(unit.id)) and (int(support.get("dig_work", 0)) > 0 or int(support.get("excavation_work", 0)) > 0):
+			diggers.append(unit)
+	for work in floor.get("works", []):
+		if diggers.is_empty():
+			break
+		var cells: Array = work.cells
+		var at := int(work.done)
+		if String(work.state) != "digging" or at >= cells.size():
+			continue
+		var head := Vector2(cells[at])
+		var dir := Vector2(0, -1)
+		if at > 0:
+			dir = (head - Vector2(cells[at - 1])).normalized()
+		elif cells.size() > 1:
+			dir = (Vector2(cells[1]) - head).normalized()
+		var unit: Dictionary = diggers.pop_front()
+		posts[int(unit.id)] = {"cell": head + Vector2(0.5, 0.5) - dir * 0.8, "facing": dir.angle(), "boring": "level"}
+	return posts
 
 
 func _hostile_def(owner: int) -> String:
@@ -982,7 +1024,8 @@ func _draw_unit(slot: Dictionary) -> void:
 	var col: Color = mv.team_color(int(slot.side)) if mv != null and mv.has_method("team_color") else Color(0.5, 0.7, 0.9)
 	var hostile := bool(slot.get("hostile", false))
 	var proxy := {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": float(slot.facing),
-		"moving": bool(slot.get("moving", false)), "firing": 1 if bool(slot.get("firing", false)) else 0}
+		"moving": bool(slot.get("moving", false)), "firing": 1 if bool(slot.get("firing", false)) else 0,
+		"boring": String(slot.get("boring", ""))}
 	var spr := ArtCatalog.entity_sprite(proxy, col, _t)
 	var tex: Texture2D = spr.get("texture")
 	if tex == null:

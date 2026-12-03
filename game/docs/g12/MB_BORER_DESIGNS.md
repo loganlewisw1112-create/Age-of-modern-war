@@ -228,6 +228,9 @@ biggest one.*
   portal collar it leaves in the breach as the frame of the exit.
 - **Cutter:** five-spoke soft-ground cutterhead, with a probe spike through the hub that breaks surface first and
   looks around before the head follows.
+- **How it moves (owner, 2026-12-03):** as a rigid machine. It does not snake. The body stays straight; only the
+  front half moves, on its knuckle and two rams. The head is lowered a little to drive, laid flat to cut level and
+  tilted up 32 degrees to climb out. Sheet: `docs/g12/contact/borers_phantom_motion.png`.
 - **Size:** about 9.5 m long, 2.0 m bore; the nose stands about 3.7 m up when pitched. **Lift class:** Light.
 - **Crew / passengers:** 2 / 4 infantry.
 - **Weapon:** none.

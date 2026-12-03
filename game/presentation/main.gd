@@ -284,8 +284,10 @@ func _begin_world(w: SimWorld) -> void:
 	add_child(hud)
 	hud.setup(match_view, _ui_scale)
 	hud.menu_requested.connect(open_pause)
-	if _args.has("understrike-practice"):   # G11.1: PLAY_G11_1.bat practice skirmish (three-floor bunker)
+	if _args.has("understrike-practice") or _args.has("tunnel-fleet"):   # G11.1: PLAY_G11_1.bat practice skirmish (three-floor bunker)
 		_setup_understrike_practice(w)
+	if _args.has("tunnel-fleet"):   # G12: PLAY_G12_1.bat (borers to build, two parked, the Counter-Ghost corps on show)
+		_setup_tunnel_fleet(w)
 	if TutorialPrompt.has_steps(w):
 		tutorial_prompt = TutorialPrompt.new()
 		add_child(tutorial_prompt)
@@ -516,6 +518,59 @@ func _setup_understrike_practice(w: SimWorld) -> void:
 		return
 
 
+## G12 (--tunnel-fleet, PLAY-01): on top of the practice bunker, the player is at Stage 10 with the resources to
+## build every borer in the B1 workshop; a works borer and a pick-the-site borer are already parked on B3; and one of
+## every Counter-Ghost unit and building stands beside the base so the redrawn art can be looked at.
+func _setup_tunnel_fleet(w: SimWorld) -> void:
+	var pf := int(match_view.get("player_fid"))
+	var bunkers := w.buildings_of(pf, Understrike11.ENTRANCE)
+	if bunkers.is_empty():
+		return
+	var e: Dictionary = bunkers[0]
+	w.factions[pf].stage = 10
+	w.credit(pf, {"credits": 60000, "ore": 25000, "salvage": 8000}, "tunnel_fleet_practice")
+	var floors: Array = e.understrike_floors
+	var want := {"dig_work": false, "site": false}
+	for recipe in Content.building(String(e.def)).get("produces", []):
+		var d := Content.unit(String(recipe))
+		if not Understrike11.is_borer(String(recipe)):
+			continue
+		if not want.dig_work and int(d.get("understrike_support", {}).get("dig_work", 0)) > 0:
+			want.dig_work = not Understrike11.park_practice_vehicle(w, e, floors[2], String(recipe)).is_empty()
+		elif not want.site and bool(d.get("understrike_bore_site", false)):
+			want.site = not Understrike11.park_practice_vehicle(w, e, floors[2], String(recipe)).is_empty()
+	# the Counter-Ghost corps: buildings in a row east of the bunker, units in a block in front of them
+	var show_b: Array = []
+	var show_u: Array = []
+	for id in Content.table("buildings"):
+		if String(id).begins_with("a_cg_"):
+			show_b.append(String(id))
+	for id in Content.table("units"):
+		if String(id).begins_with("a_cg_"):
+			show_u.append(String(id))
+	var origin: Vector2i = e.cell + Vector2i(6, -8)
+	var at := origin
+	var row_h := 0
+	for id in show_b:
+		var size := int(Content.building(id).get("size", 2))
+		var placed := false
+		for attempt in 40:
+			if at.x + size > origin.x + 22:
+				at = Vector2i(origin.x, at.y + row_h + 1)
+				row_h = 0
+			if w.in_bounds(at) and w.in_bounds(at + Vector2i(size, size)) and SimWorld.Construction.placement_error(w, pf, id, at).is_empty():
+				placed = w.spawn_building(id, pf, at, true) >= 0
+			at.x += size + 1 if placed else 1
+			if placed:
+				row_h = maxi(row_h, size)
+				break
+	var base := Vector2(e.cell + Vector2i(6, 6))
+	for i in show_u.size():
+		var p := base + Vector2((i % 9) * 1.8, (i / 9) * 1.8)
+		if w.in_bounds(Vector2i(p)):
+			w.spawn_unit(show_u[i], pf, p)
+
+
 # ------------------------------------------------------------------ debug + autoshot
 func _setup_debug() -> void:
 	if _args.has("debug-menu-howto") and _menu != null:
@@ -576,6 +631,9 @@ func _debug_select(what: String) -> void:
 			return
 	elif what == "bunker_ui_test":
 		await _bunker_ui_test(w, pf)
+		return
+	elif what == "borer_ui_test":
+		await _borer_ui_test(w, pf)
 		return
 	elif what in ["bunker_wing", "bunker_block", "bunker_plan", "bunker_rear", "bunker_rear2"]:
 		# G11.1 playtest evidence: bunker_wing = B1 with a finished Workshop Wing, a Barracks Wing off a corridor, a
@@ -795,6 +853,88 @@ func _bunker_ui_test(w: SimWorld, pf: int) -> void:
 	await _ui_frames(6)
 	_ui_check(not fv.visible, "V returns to the surface")
 	print("UI-TEST DONE")
+
+
+## G12 BOR-06 (--debug-select=borer_ui_test, with --tunnel-fleet, windowed): the Borers page opens from the card and
+## lists every borer; a corridor dug with a works borer on the floor shows that borer at the rock face; an exit bored
+## where the player picks shows the borer in the tunnel mouth on the floor map and breaking through on the surface.
+## --borer-shots=ABS_DIR saves a picture of each stage.
+func _borer_ui_test(w: SimWorld, pf: int) -> void:
+	var bunkers := w.buildings_of(pf, Understrike11.ENTRANCE)
+	var sw = match_view.get("under_switch")
+	if bunkers.is_empty() or sw == null:
+		_ui_check(false, "a practice bunker and the bunker screen exist")
+		return
+	var shots := String(_args.get("borer-shots", ""))
+	var e: Dictionary = bunkers[0]
+	var floors: Array = e.understrike_floors
+	var b3: Dictionary = floors[2]
+	sw.enter(int(e.id), 0)
+	await _ui_frames(20)
+	var fv = sw.floor_view
+	await _ui_key(KEY_N)
+	await _ui_frames(6)
+	var listed := 0
+	for rec in hud._card_buttons:
+		if String(rec.get("kind", "")) == "understrike_action" and Understrike11.is_borer_recipe(String(rec.get("cmd", {}).get("item", ""))):
+			listed += 1
+	_ui_check(String(hud.bunker.page) == "borers", "N opens the Borers page of the command card")
+	_ui_check(listed == 12, "the Borers page lists all twelve borers (%d)" % listed)
+	await _borer_shot(shots, "1_borers_page")
+	await _ui_key(KEY_N)
+	sw.enter(int(e.id), 2)
+	await _ui_frames(10)
+	_ui_check((b3.get("vehicles", []) as Array).size() == 2, "two borers are parked on B3")
+	match_view.issue({"type": "understrike_plan", "issuer": pf, "building_id": int(e.id), "floor_id": int(b3.id), "kind": "corridor",
+		"from_hall": true, "cells": [Vector2i(6, -1), Vector2i(6, -2), Vector2i(6, -3), Vector2i(6, -4), Vector2i(6, -5), Vector2i(6, -6)]})
+	var site: Vector2i = e.cell + Vector2i(-5, 5)
+	for off in [Vector2i(-5, 5), Vector2i(-6, 0), Vector2i(0, 8), Vector2i(-5, -5), Vector2i(4, 9)]:
+		site = e.cell + off
+		if w.preview_command({"type": "understrike_bore_exit", "issuer": pf, "building_id": int(e.id), "floor_id": int(b3.id), "cell": site}) == "":
+			break
+	match_view.issue({"type": "understrike_bore_exit", "issuer": pf, "building_id": int(e.id), "floor_id": int(b3.id), "cell": site})
+	var level_seen := {}
+	var up_seen := false
+	var shot_floor := false
+	for i in 900:
+		await _ui_frames(2)
+		var posts: Dictionary = fv.borer_posts(b3)
+		for id in posts:
+			if String(posts[id].boring) == "level":
+				level_seen[posts[id].cell] = true
+			else:
+				up_seen = true
+		if not shot_floor and level_seen.size() >= 2 and up_seen and (not b3.has("boring") or float(b3.boring.ticks) < 0.8 * float(b3.boring.get("total", 1))):
+			shot_floor = true
+			await _borer_shot(shots, "2_floor_map_cutting")
+		if shot_floor and (not b3.has("boring") or float(b3.boring.ticks) / maxf(1.0, float(b3.boring.get("total", 1))) < 0.12):
+			break
+	_ui_check(level_seen.size() >= 2, "the works borer stands at the rock face and steps forward as cells are cut (%d places)" % level_seen.size())
+	_ui_check(up_seen, "the exit borer is shown in the tunnel mouth, boring upward")
+	sw.leave()
+	match_view.center_camera_on(Vector2(site) + Vector2(0.5, 0.5))
+	await _ui_frames(12)
+	var exits: Array = match_view.snap.get("understrike_exits", [])
+	var rising := exits.any(func(x): return bool(x.get("boring", false)) and x.has("def") and float(x.get("done", 0.0)) > 0.66)
+	_ui_check(rising, "on the surface the snapshot shows the machine close to breaking through")
+	await _borer_shot(shots, "3_surface_breakthrough")
+	for i in 600:
+		await _ui_frames(2)
+		if b3.has("surface_exit"):
+			break
+	_ui_check(b3.has("surface_exit") and b3.surface_exit == site, "the exit opens where it was picked")
+	await _ui_frames(10)
+	await _borer_shot(shots, "4_exit_open")
+	print("UI-TEST DONE")
+	if shots != "":
+		get_tree().quit()
+
+
+func _borer_shot(dir: String, name: String) -> void:
+	if dir == "":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir.path_join("g12_borer_%s.png" % name))
 
 
 func _select(ids: Array) -> void:

@@ -400,7 +400,15 @@ static func build(w) -> void:
 					exits.append({"cell": level.surface_exit, "owner": bunker.owner,
 						"clearing": w.tick < int(level.get("exit_ready_at", 0))})
 				elif level.has("boring"):
-					exits.append({"cell": level.boring.cell, "owner": bunker.owner, "boring": true})
+					var job: Dictionary = level.boring
+					var cutter := {"cell": job.cell, "owner": bunker.owner, "boring": true}
+					if job.has("borer"):   # G12 BOR-06: which machine is coming up, and how far it has got
+						for vehicle in level.get("vehicles", []):
+							if int(vehicle.id) == int(job.borer):
+								cutter["def"] = String(vehicle.def)
+								cutter["id"] = int(vehicle.id)
+						cutter["done"] = 1.0 - float(job.ticks) / maxf(1.0, float(job.get("total", job.ticks)))
+					exits.append(cutter)
 		snap["understrike_exits"] = exits
 		snap["understrike_assaults"] = assaults
 	if w.sys_state.has("coalition_buildings10") or w.factions.values().any(func(side): return side.get("faction_def", "") == "shadow_coalition"):

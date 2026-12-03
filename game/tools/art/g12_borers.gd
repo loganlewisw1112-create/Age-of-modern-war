@@ -26,10 +26,13 @@ const IDS := {"mb01": "a_mb_wraith", "mb02": "a_mb_needle", "mb03": "a_mb_viper"
 	"mb05": "a_mb_badger", "mb06": "a_mb_striker", "mb07": "a_mb_watchdog", "mb08": "a_mb_ironclad",
 	"mb09": "a_mb_titan", "mb10": "a_mb_leviathan", "mb11": "a_mb_phantom", "mb12": "a_mb_atlas"}
 const FRAMES := ["idle", "move", "fire", "track_1", "track_2", "bore_0", "bore_1", "bore_2"]
-## The two worm-like borers (owner, 2026-12-03: Delver and Phantom move like worms through the dirt). They get two
-## six-phase travelling-wave sets: worm_0..5 side to side (level travel) and dive_0..5 up and down (climbing or
-## diving, as when boring to the surface). Their move, track and bore frames are phases of the side-to-side wave.
-const WORMS := ["mb04", "mb11"]
+## The worm-like borer (Delver). It gets two six-phase travelling-wave sets: worm_0..5 side to side (level travel)
+## and dive_0..5 up and down (climbing, as when boring to the surface). Its move, track and bore frames are phases
+## of the side-to-side wave.
+const WORMS := ["mb04"]
+## Rigid borers with a pitching head (Phantom; owner, 2026-12-03: simple practical movement, no snaking). The head is
+## lowered to drive, flat in level_0..2 (cutting level) and up at the design angle in bore_0..2 (climbing out).
+const HEADS := ["mb11"]
 const WORM_N := 6
 const WAVES := {"move": 0.0, "track_1": 1.0 / 3.0, "track_2": 2.0 / 3.0, "bore_0": 0.0, "bore_1": 1.0 / 3.0, "bore_2": 2.0 / 3.0}
 const BORE := {"bore_0": [0.0, 0.0, 0.0], "bore_1": [1.0 / 3.0, 0.025, 0.008], "bore_2": [2.0 / 3.0, 0.01, -0.008]}   # spin, lift, pitch
@@ -46,6 +49,11 @@ func _init() -> void:
 	for e in B.LIST:
 		_borer(out, String(e[0]), String(IDS[e[0]]))
 	G7Anim.apply(out)
+	for key in WORMS:   # BOR-06: a worm drives with its side-to-side cycle, not a track cycle
+		var spec: Dictionary = out.manifest.vehicles[String(IDS[key])]
+		var a61: Dictionary = spec.get("anim61", {})
+		a61["move"] = spec.g7.worm_frames.duplicate()
+		spec["anim61"] = a61
 	var dir := ProjectSettings.globalize_path(OUT)
 	DirAccess.make_dir_recursive_absolute(dir)
 	for sub in ["units", "wrecks", "icons"]:
@@ -68,6 +76,13 @@ static func _draw(cv, key: String, k: int, f: String, o: Vector2) -> void:
 		L.SPIN = float(BORE[f][0])
 	L.WAVE = float(WAVES.get(f, -1.0)) if WORMS.has(key) else -1.0
 	L.WAVE_V = false
+	L.HEAD = -1.0
+	if HEADS.has(key):   # a pitching head: lowered to drive, flat to cut level, up (design pose) to climb
+		L.HEAD = 0.0 if f.begins_with("level_") else (32.0 if BORE.has(f) else 10.0)
+	if f.begins_with("level_"):
+		var lj := int(f.substr(6))
+		L.SPIN = float(lj) / 3.0
+		opt["lift"] = 0.012 * (lj % 2)
 	if f.begins_with("worm_") or f.begins_with("dive_"):
 		var j := int(f.substr(5))
 		L.WAVE = float(j) / WORM_N
@@ -86,6 +101,7 @@ static func _draw(cv, key: String, k: int, f: String, o: Vector2) -> void:
 	L.SPIN = 0.0
 	L.WAVE = -1.0
 	L.WAVE_V = false
+	L.HEAD = -1.0
 
 
 static func _borer(out: Dictionary, key: String, id: String) -> void:
@@ -101,6 +117,11 @@ static func _borer(out: Dictionary, key: String, id: String) -> void:
 		for j in WORM_N:
 			frames.append("dive_%d" % j)
 			extra.dive_frames.append("dive_%d" % j)
+	if HEADS.has(key):
+		extra["level_frames"] = []
+		for j in 3:
+			frames.append("level_%d" % j)
+			extra.level_frames.append("level_%d" % j)
 	var draw := func(cv, k, f, o): _draw(cv, key, k, String(f), o)
 	var wreck := func(cv, k, o):
 		R._model(cv, func(S, T): B.build(key, S, T), k, o, {"roll": 0.1, "pitch": 0.05, "lift": -0.06, "seed": 77})
@@ -130,5 +151,17 @@ static func _contact(dir: String) -> void:
 					_draw(cv, String(e[0]), k, "%s_%d" % [set_name, j], Vector2(210, 200))
 					worm.append({"img": cv.img, "pivot": Vector2(210, 200), "label": "%s %s" % [e[1], e[2]],
 						"sub": "%s %d" % ["SIDE TO SIDE" if set_name == "worm" else "UP AND DOWN", j]})
-	L.sheet(worm, WORM_N, 2, "G12 TUNNEL FLEET - WORM MOTION: SIX PHASES, SIDE TO SIDE AND UP AND DOWN, TWO FACINGS",
+	L.sheet(worm, WORM_N, 2, "G12 TUNNEL FLEET - DELVER WORM MOTION: SIX PHASES, SIDE TO SIDE AND UP AND DOWN, TWO FACINGS",
 		dir.path_join("borers_worm_motion.png"))
+	var head: Array = []
+	for e in B.LIST:
+		if not HEADS.has(String(e[0])):
+			continue
+		for k in [0, 2]:
+			for rec in [["idle", "PARKED, HEAD LOWERED"], ["move", "DRIVING"], ["level_0", "CUTTING LEVEL, HEAD FLAT"], ["level_1", "CUTTING LEVEL"],
+					["bore_0", "CLIMBING OUT, HEAD UP"], ["bore_1", "CLIMBING OUT"]]:
+				var cv = P.Canvas.new(420, 300)
+				_draw(cv, String(e[0]), k, String(rec[0]), Vector2(210, 200))
+				head.append({"img": cv.img, "pivot": Vector2(210, 200), "label": "%s %s" % [e[1], e[2]], "sub": String(rec[1])})
+	L.sheet(head, 6, 2, "G12 TUNNEL FLEET - PHANTOM MOTION: RIGID BODY, ONLY THE HEAD PITCHES. TWO FACINGS",
+		dir.path_join("borers_phantom_motion.png"))

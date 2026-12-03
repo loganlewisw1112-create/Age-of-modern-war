@@ -9,6 +9,8 @@ const Works = preload("res://sim/systems/understrike_works11.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const Transport = preload("res://sim/systems/transport.gd")
 const SaveSystem = preload("res://sim/save_system.gd")
+const RenderSnap = preload("res://sim/render_snap.gd")
+const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 
 const BORERS := ["a_mb_wraith", "a_mb_needle", "a_mb_viper", "a_mb_delver", "a_mb_badger", "a_mb_striker",
 	"a_mb_watchdog", "a_mb_ironclad", "a_mb_titan", "a_mb_leviathan", "a_mb_phantom", "a_mb_atlas"]
@@ -411,3 +413,74 @@ func test_saves_old_borers_and_mid_bore() -> void:
 	loaded.run_ticks(300)
 	check_eq(w.state_hash(), loaded.state_hash(), "the mid-bore save resumes with an identical state hash")
 	check(floors[1].has("surface_exit"), "and the exit opens")
+
+
+## BOR-06: boring can be seen. The floor map puts the working borer at its rock face and moves it up as the cut
+## advances; the surface snapshot says which machine is coming up and how far; the catalog plays cutting frames,
+## and a worm borer swings side to side on the level and up and down when it climbs.
+func test_boring_is_shown_on_the_floor_map_and_the_surface() -> void:
+	var view = load("res://presentation/view/under_floor_view.gd").new()
+	# a surface exit
+	var w := make_world()
+	var bunker := _practice(w)
+	var floor: Dictionary = bunker.understrike_floors[2]
+	var phantom := _park(w, bunker, floor, "a_mb_phantom")
+	check(view.borer_posts(floor).is_empty(), "a parked borer with no work stays in its bay")
+	do_cmd(w, 0, _bore(bunker, floor))
+	w.step()
+	var first: Dictionary = view.borer_posts(floor).get(int(phantom.id), {})
+	check_eq(String(first.get("boring", "")), "up", "the borer cutting an exit is shown boring upward")
+	RenderSnap.build(w)
+	var early: Dictionary = RenderSnap.latest(w).get("understrike_exits", [{}])[0]
+	check_eq(String(early.get("def", "")), "a_mb_phantom", "the surface view knows which machine is coming up")
+	for i in 60:
+		w.step()
+	var later: Dictionary = view.borer_posts(floor).get(int(phantom.id), {})
+	check(not later.is_empty() and float(later.cell.y) < float(first.cell.y), "and it moves into the tunnel mouth as the bore advances")
+	RenderSnap.build(w)
+	var late: Dictionary = RenderSnap.latest(w).get("understrike_exits", [{}])[0]
+	check(float(late.get("done", 0.0)) > float(early.get("done", 0.0)), "the surface view sees the bore getting closer")
+	# a dug corridor
+	var w2 := make_world()
+	var bunker2 := _practice(w2)
+	var floor2: Dictionary = bunker2.understrike_floors[2]
+	var delver := _park(w2, bunker2, floor2, "a_mb_delver")
+	_park(w2, bunker2, floor2, "a_mb_watchdog")
+	do_cmd(w2, 0, _plan(bunker2, floor2, {"kind": "corridor", "from_hall": true,
+		"cells": [Vector2i(6, -1), Vector2i(6, -2), Vector2i(6, -3), Vector2i(6, -4)]}))
+	floor2.works[0].shored = (floor2.works[0].cells as Array).duplicate()
+	var seen := {}
+	var n := 0
+	while String(floor2.works[0].state) != "done" and n < 400:
+		w2.step()
+		n += 1
+		var posts: Dictionary = view.borer_posts(floor2)
+		if posts.has(int(delver.id)):
+			seen[posts[int(delver.id)].cell] = String(posts[int(delver.id)].boring)
+		check_eq(posts.size(), 1 if posts.has(int(delver.id)) else 0, "only the works borer goes to the face, not the guard borer")
+	check(seen.size() >= 3, "the works borer steps forward tile by tile as the corridor is cut (%d places)" % seen.size())
+	check(seen.values().all(func(kind): return kind == "level"), "and is shown cutting level")
+	check(view.borer_posts(floor2).is_empty(), "when the dig is done it goes back to its bay")
+	view.free()
+	# frames
+	var man: Dictionary = ArtCatalog.manifest().get("vehicles", {})
+	var worm: Array = man.get("a_mb_delver", {}).get("frames", [])
+	var rigid: Array = man.get("a_mb_titan", {}).get("frames", [])
+	var level := {}
+	var up := {}
+	var turn := {}
+	for i in 12:
+		level[worm[ArtCatalog.bore_frame(worm, "level", i / 8.0, 0)]] = true
+		up[worm[ArtCatalog.bore_frame(worm, "up", i / 8.0, 0)]] = true
+		turn[rigid[ArtCatalog.bore_frame(rigid, "up", i / 8.0, 0)]] = true
+	check(level.size() == 6 and level.keys().all(func(f): return String(f).begins_with("worm_")), "a worm borer cutting level plays all six side-to-side frames")
+	check(up.size() == 6 and up.keys().all(func(f): return String(f).begins_with("dive_")), "and all six up-and-down frames when it climbs")
+	check(turn.size() == 3 and turn.keys().all(func(f): return String(f).begins_with("bore_")), "a rigid borer turns its cutter through three frames")
+	var head: Array = man.get("a_mb_phantom", {}).get("frames", [])
+	check(not head.has("worm_0") and not head.has("dive_0"), "the Phantom is rigid: it has no snaking frames")
+	check(String(head[ArtCatalog.bore_frame(head, "level", 0.0, 0)]).begins_with("level_"), "the Phantom lays its head flat to cut level")
+	check(String(head[ArtCatalog.bore_frame(head, "up", 0.0, 0)]).begins_with("bore_"), "and tilts it up to climb out")
+	var still := ArtCatalog.entity_sprite({"id": 1, "def": "a_mb_delver", "kind": "unit", "facing": 0.0}, Color.RED, 0.0)
+	var cutting := ArtCatalog.entity_sprite({"id": 1, "def": "a_mb_delver", "kind": "unit", "facing": 0.0, "boring": "level"}, Color.RED, 0.2)
+	check(still.get("texture") != null and cutting.get("texture") != still.get("texture"), "the catalog draws a cutting borer with a different frame than a parked one")
+

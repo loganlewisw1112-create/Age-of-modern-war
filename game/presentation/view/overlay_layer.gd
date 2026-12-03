@@ -69,6 +69,8 @@ func _draw_understrike_lifts() -> void:
 			var center := Vector2(exit.cell) + Vector2(0.5, 0.5)
 			if exit.get("boring", false):
 				draw_arc(_w2s(center), 13.0, 0.0, TAU, 24, Color("#efb859"), 2.0, true)
+				if exit.has("def"):
+					_draw_breakthrough(exit, center)
 				continue
 			_bunker_quad(center, Rect2(-0.55, -0.55, 1.1, 1.1), Color("#777561"))
 			_bunker_quad(center, Rect2(-0.37, -0.37, 0.74, 0.74), Color("#242c28"))
@@ -156,6 +158,49 @@ func _draw_lift_vehicles(entrance: Dictionary, shaft: Dictionary, center: Vector
 		var shade := Color.WHITE.darkened(depth * 0.64)
 		shade.a = 1.0 - smoothstep(0.45, 0.94, depth)
 		draw_texture_rect(tex, Rect2(anchor + offset * shrink, tex.get_size() * shrink), false, shade)
+
+
+## G12 BOR-06: the machine cutting a surface exit, seen from above ground. While it is still deep the ground heaves
+## into a spoil mound and throws dust. Over the last third of the bore a hole opens in the mound and the machine
+## climbs out of it nose first, toward the camera, cutter turning; its tail stays down the hole until the exit opens.
+func _draw_breakthrough(exit: Dictionary, center: Vector2) -> void:
+	var done := clampf(float(exit.get("done", 0.0)), 0.0, 1.0)
+	var at := _w2s(center)
+	var t := float(mv.get("_anim_time"))
+	var rise := smoothstep(0.66, 1.0, done)
+	var rx := 16.0 + 22.0 * smoothstep(0.0, 0.7, done)
+	var shake := Vector2(sin(t * 31.0), cos(t * 27.0)) * (0.6 + 0.8 * done)
+	draw_colored_polygon(_oval(at + shake, rx, rx * 0.52, 0.0), Color("#4a3c2b"))
+	draw_colored_polygon(_oval(at + shake + Vector2(0, -1.5), rx * 0.84, rx * 0.42, 1.7), Color("#6a563c"))
+	for i in 9:   # clods on the mound
+		var a := TAU * i / 9.0 + 0.4
+		draw_circle(at + shake + Vector2(cos(a) * rx * 0.66, sin(a) * rx * 0.33 - 1.0), 2.0 + (i % 3), Color("#7d6747") if i % 2 == 0 else Color("#3d3124"))
+	if rise > 0.0:
+		draw_colored_polygon(_oval(at + Vector2(0, -2.0), rx * 0.56 * (0.5 + 0.5 * rise), rx * 0.27 * (0.5 + 0.5 * rise), 0.0), Color("#120f0c"))
+		var color: Color = mv.team_color(int(exit.owner)) if mv.has_method("team_color") else Color(0.5, 0.7, 0.9)
+		var proxy := {"id": int(exit.get("id", 0)), "def": String(exit.def), "kind": "unit", "facing": PI * 0.25, "boring": "up"}
+		var sprite := ArtCatalog.entity_sprite(proxy, color, t)
+		var tex: Texture2D = sprite.get("texture")
+		if tex != null:
+			var size := tex.get_size()
+			var out := floorf(size.y * (0.22 + 0.5 * rise))   # rows of the sprite that are above ground: the nose end
+			var offset: Vector2 = sprite.get("offset", Vector2.ZERO)
+			draw_texture_rect_region(tex, Rect2(at.x + offset.x, at.y - 4.0, size.x, out), Rect2(0, size.y - out, size.x, out))
+			# the hull fades into the dark of the hole where it is cut off
+			for k in 4:
+				draw_rect(Rect2(at.x - rx * 0.3, at.y - 4.0 + k * 2.0, rx * 0.6, 2.0), Color(0.07, 0.06, 0.05, 0.6 - 0.15 * k))
+	for i in 6:   # dust thrown up off the mound
+		var puff := fposmod(t * 0.9 + i * 0.19, 1.0)
+		draw_circle(at + Vector2(sin(i * 2.1) * rx * 0.7, -4.0 - puff * (10.0 + 16.0 * done)), 2.0 + 4.0 * puff, Color(0.72, 0.64, 0.5, 0.5 * (1.0 - puff)))
+
+
+func _oval(at: Vector2, rx: float, ry: float, phase: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 18:
+		var a := TAU * i / 18.0
+		var wob := 1.0 + 0.09 * sin(a * 3.0 + phase)
+		pts.append(at + Vector2(cos(a) * rx * wob, sin(a) * ry * wob))
+	return pts
 
 
 func _bunker_brace(center: Vector2, x: float, progress: float) -> void:
