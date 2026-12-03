@@ -6,6 +6,7 @@ extends RefCounted
 const Morale = preload("res://sim/systems/morale.gd")
 const Fatigue = preload("res://sim/systems/fatigue.gd")
 const Veterancy = preload("res://sim/systems/veterancy.gd")
+const Soldiers12 = preload("res://sim/systems/soldiers12.gd")   # G12: named soldiers
 
 const BAR := 10
 
@@ -27,6 +28,9 @@ static func lines(w: SimWorld, e: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	if w == null or e.is_empty() or String(e.get("kind", "")) != "unit":
 		return out
+	var car := Soldiers12.career(w, e)   # G12: name and kills first, when the match keeps careers
+	if not car.is_empty():
+		out.append("%s  -  %d kill%s" % [String(car.name), int(car.kills), "" if int(car.kills) == 1 else "s"])
 	var st := Morale.state(w, e)
 	if st != "":
 		out.append("Suppression: %s %d%%" % [st.capitalize(), roundi(Morale.supp_level(w, e) * 100.0)])

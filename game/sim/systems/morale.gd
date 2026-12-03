@@ -56,6 +56,7 @@ static func max_morale(def_id: String) -> float:
 ## factor from the suppressed state, fatigue and the fast trait; Movement multiplies it in, ORCH CR realism_move),
 ## objective XP. e.rz / e.mvm exist only when != 1.0 (saved + hashed with the entity).
 const Veterancy = preload("res://sim/systems/veterancy.gd")
+const Soldiers12 = preload("res://sim/systems/soldiers12.gd")   # G12: named soldiers and careers (off unless cfg.careers)
 const Fatigue = preload("res://sim/systems/fatigue.gd")
 const Elevation = preload("res://sim/systems/elevation.gd")
 const Fieldworks = preload("res://sim/systems/fieldworks.gd")
@@ -391,6 +392,7 @@ static func tick(w: SimWorld) -> void:
 		_realism_pass(w, every)   # PERF61-2: this tick's id bucket
 		if w.tick % every == REAL_PHASE:
 			Veterancy.objectives(w)   # objective XP: once per cycle on the phase tick, as before
+		Soldiers12.on_tick(w)   # G12: kills, promotions and the fallen, from this tick's events
 	if w.tick % UPDATE_EVERY != 0:
 		return
 	var R: Dictionary = Content.rules()

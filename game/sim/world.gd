@@ -497,6 +497,8 @@ static func validate_config(c: Dictionary) -> String:
 		return "Unknown advancement rules '%s'." % c.get("advancement", "")
 	if not rules.ai_difficulties.has(c.get("ai_difficulty", "normal")):
 		return "Unknown AI difficulty '%s'." % c.get("ai_difficulty", "")
+	if c.has("careers") and typeof(c.careers) != TYPE_BOOL:   # G12: named soldiers and careers
+		return "careers must be true or false."
 	if c.has("supply") and not rules.get("g12_supply", {}).has(String(c.supply)):   # G12: no pop-cap skirmish
 		return "Unknown supply mode '%s'." % c.supply
 	return ""

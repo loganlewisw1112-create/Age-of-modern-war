@@ -89,9 +89,37 @@ Check: per-class frame lists in a test, and contact sheets for the owner.
 ## Slice 7: human depth
 
 Training facilities and courses, readiness, bunk rotation, base security, combined arms and close-quarters
-battle, recon and sniper teams, upgrades, named soldiers and careers, specialists, veterancy. To be split into
-its own slices when scoped; the first is veterancy and named soldiers, because the others build on a per-soldier
-record.
+battle, recon and sniper teams, upgrades, specialists. Split into its own slices; 7a is done first because the
+others build on a per-soldier record.
+
+### 7a Named soldiers and careers (done)
+
+Veterancy (experience and five ranks) was already in the game from G6.1. 7a adds the person:
+
+- Every human foot soldier has a name, shown with their rank: "Sgt J. Mercer". The name comes from the match seed
+  and the soldier's id, so it never changes and costs nothing to store.
+- Kills are counted per soldier and shown first in the unit inspector.
+- A soldier with 3 kills or the rank of veteran and above who dies goes on a roll of the fallen (last 30).
+- "Named soldiers" switch in skirmish setup, on by default. A match started without it keeps no record, so
+  older saves, replays and reference hashes are not affected.
+
+| Check | State | Evidence |
+|---|---|---|
+| Off: no record, match unchanged | Met | `tests/test_soldiers12.gd` 6 of 6 |
+| Names stable, varied, differ by seed | Met | same test |
+| Machines and vehicles are not named | Met | same test |
+| Kills counted and shown in the inspector | Met | same test |
+| Notable dead go on the fallen roll | Met | same test |
+| Save and load keep careers | Met | same test |
+| Owner look at the inspector line and the switch | **Open** | |
+
+Not done in 7a: a screen that lists the roll and the fallen (belongs with the after-action report, slice 8);
+names for vehicle crews.
+
+### 7b onward (not started)
+
+Training courses and readiness, bunk rotation, base security, close-quarters battle, recon and sniper teams,
+specialists and upgrades. Each needs its own scope note before code.
 
 ## Slice 8: maps and modes
 

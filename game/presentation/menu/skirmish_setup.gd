@@ -20,6 +20,7 @@ var economy: OptionButton
 var start_stock: OptionButton  # owner 2026-10-26: start with up to 50k of every resource
 var supply: OptionButton       # G12: supply cap mode (rules.g12_supply): standard, high, no cap
 var director_adapt: CheckButton
+var careers: CheckButton         # G12: named soldiers and careers (cfg.careers)
 const START_STOCK := [-1, 1000, 5000, 10000, 25000, 50000]  # -1 = the standard start package (cfg.start_stock)
 var faction_ids: Array = []
 var colors: Array = []        # html strings
@@ -95,6 +96,13 @@ func build() -> void:
 	supply.select(0)
 	supply.item_selected.connect(_emit)
 	er.add_child(supply)
+	careers = CheckButton.new()
+	careers.name = "CareersToggle"
+	careers.text = "Named soldiers"
+	careers.button_pressed = true
+	careers.tooltip_text = "Every human foot soldier has a name and a record: kills, rank, and a roll of the notable soldiers who fell."
+	careers.toggled.connect(_emit)
+	er.add_child(careers)
 	director_adapt = CheckButton.new()
 	director_adapt.name = "DirectorAdaptToggle"
 	director_adapt.text = "Adaptive Machine director"
@@ -320,6 +328,10 @@ func apply(cfg: Dictionary, stage: int) -> String:
 		cfg.erase("start_stock")
 	if first_ai_diff != "":
 		cfg.ai_difficulty = first_ai_diff
+	if careers != null and careers.button_pressed:   # G12: off leaves the config as it was
+		cfg.careers = true
+	elif cfg.has("careers"):
+		cfg.erase("careers")
 	cfg.skirm9 = {"director_adapt": director_adapt != null and director_adapt.button_pressed}
 	return reason
 

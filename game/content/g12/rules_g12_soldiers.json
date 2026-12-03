@@ -1,0 +1,13 @@
+{
+  "_meta": "G12 slice 7a: named soldiers and careers (sim/systems/soldiers12.gd). Used only when the match config has careers: true.",
+  "rules": {
+    "g12_soldiers": {
+      "titles": ["Pvt", "Cpl", "Sgt", "SSgt", "MSgt"],
+      "notable_kills": 3,
+      "notable_rank": 2,
+      "fallen_max": 30,
+      "given": ["Aaron", "Abel", "Ada", "Alma", "Amos", "Anders", "Anton", "Asha", "Basil", "Beth", "Boris", "Bram", "Cal", "Cara", "Cato", "Clem", "Cora", "Dag", "Dana", "Dev", "Dinah", "Edda", "Eli", "Emre", "Enzo", "Esme", "Ewan", "Faye", "Finn", "Gail", "Gus", "Hale", "Hana", "Hugo", "Ida", "Ilya", "Ines", "Ivo", "Jago", "Jana", "Joss", "Kai", "Kira", "Lars", "Lena", "Lior", "Luka", "Mara", "Milo", "Mina", "Nadia", "Nell", "Nico", "Odile", "Omar", "Orla", "Otto", "Pavel", "Petra", "Quin", "Rafe", "Rhea", "Rolf", "Rosa", "Saul", "Sela", "Signe", "Soren", "Tamsin", "Teo", "Thea", "Tomas", "Una", "Vera", "Viggo", "Wren", "Yara", "Yusuf", "Zane", "Zora"],
+      "family": ["Abbot", "Adler", "Alvar", "Arden", "Bakari", "Barros", "Becker", "Blythe", "Brandt", "Calloway", "Castell", "Chen", "Corrin", "Dahl", "Dalca", "Demir", "Drake", "Eklund", "Emery", "Falk", "Farrow", "Ferro", "Garza", "Grau", "Haddad", "Halloran", "Harker", "Havel", "Holt", "Ibarra", "Imre", "Jansen", "Joshi", "Kader", "Keane", "Kessler", "Kowal", "Lang", "Larkin", "Lindqvist", "Lozano", "Maddox", "Marek", "Mercer", "Moreau", "Nakai", "Novak", "Nwosu", "Okafor", "Olsen", "Orlov", "Pace", "Paredes", "Petrov", "Quill", "Rahim", "Rasku", "Reyes", "Rowe", "Sable", "Salo", "Santoro", "Shaw", "Sokol", "Tanaka", "Thorne", "Tolland", "Ueda", "Varga", "Vance", "Voss", "Wade", "Weller", "Whitlock", "Yilmaz", "Yorke", "Zamora", "Ziegler"]
+    }
+  }
+}
