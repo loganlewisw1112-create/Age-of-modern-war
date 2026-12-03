@@ -1,6 +1,6 @@
 # RTS: Age of Modern War — historical slice notes
 
-> **Current delivery:** [Shipped milestones](../README.md#shipped-milestones) run through the Windows-tested [G11 UNDERSTRIKE baseline](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). [G10.1](../.superpowers/sdd/g10.1.lock) is the verified Windows ZIP. [G11.1 full-screen UNDERSTRIKE](docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) is the next development slice.
+> **Current delivery:** [Shipped milestones](../README.md#shipped-milestones) run through the Windows-tested [G11 UNDERSTRIKE baseline](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). [G10.1](../.superpowers/sdd/g10.1.lock) is the verified Windows ZIP. [G11.1 full-screen UNDERSTRIKE](docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) is built on `g11.1-understrike-fullscreen` and in owner playtest; sign-off and merge are pending.
 >
 > The build instructions and measurements below describe historical G0–G7.1 checkpoints. See the [development roadmap](docs/ROADMAP.md) for current status.
 

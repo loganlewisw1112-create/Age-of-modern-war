@@ -44,6 +44,8 @@
     "props/st_rack.png": "35b87ad8515a6e199743f1ab25837a81",
     "props/stairs.png": "75ccc50a8f3eebec12cc8d68fd3ac87e",
     "props/stairs_rail.png": "cdfc32cbbc8aaf78f2a53d6ced86b33d",
+    "props/stairs_up.png": "d17477c14528627d7f083dd3a1c859f4",
+    "props/stairs_up_half.png": "fc9e5cbf0ee9ef84c3964a31b75b1cb5",
     "props/tunnel.png": "b90db81b45526d016db7fcfc2b8b9b49",
     "props/wall_corner.png": "1e14b62f22d67560f4aab2b9a0788631",
     "props/wall_x_light.png": "b980b570af3a5561b41c2b0a8b7219c7",
@@ -574,6 +576,28 @@
       "pivot": [
         118,
         42
+      ]
+    },
+    "stairs_up": {
+      "file": "props/stairs_up.png",
+      "fp": [
+        2,
+        3
+      ],
+      "pivot": [
+        137,
+        134
+      ]
+    },
+    "stairs_up_half": {
+      "file": "props/stairs_up_half.png",
+      "fp": [
+        1,
+        3
+      ],
+      "pivot": [
+        137,
+        134
       ]
     },
     "tunnel": {

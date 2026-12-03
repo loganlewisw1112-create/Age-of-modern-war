@@ -411,6 +411,43 @@ static func _stair_rails(d: Dictionary, s: int) -> Dictionary:
 	return _done(d)
 
 
+## A flight rising from this floor to the one above (footprint 2 x 3; `half` = the far tile-wide half, beside a
+## stairwell that also goes down). Solid concrete steps climb toward y = 0 to ceiling height, where they meet a piece
+## of the upper floor's slab with its own guard rail. Drawn with the objects, not under the floor.
+static func _stairs_up(s: int, half := false) -> Dictionary:
+	var d := _canvas(2.0, 3.0, WH + 40.0, 0.0, 0.6)
+	var cv = d.cv
+	var o: Vector2 = d.o
+	var w := 1.0 if half else 2.0
+	var steps := 12
+	var rise := WH / steps
+	var run := 2.9 / steps
+	_shadow(cv, o, 0.0, 0.0, w, 3.0, 26.0)
+	# the slab of the floor above, seen in section at the head of the flight
+	_bx(cv, o, -0.15, -0.55, WH, w + 0.3, 0.62, 7.0, P.mul(CONC, 0.9), CONC_L, 0.06, s)
+	for k in 3:   # guard rail on the upper floor
+		_bx(cv, o, -0.1 + k * (w + 0.12) * 0.5, -0.5, WH + 7.0, 0.07, 0.07, 20.0, HAZ_Y, HAZ_Y, 0.0, s)
+	_line3(cv, o, Vector3(-0.1, -0.46, WH + 27.0), Vector3(w + 0.1, -0.46, WH + 27.0), P.mul(HAZ_Y, 1.05))
+	# steps, far (highest) to near (lowest): each is solid down to the floor
+	for i in steps:
+		var y0 := 0.06 + float(i) * run
+		var h := WH - float(i) * rise
+		_bx(cv, o, 0.0, y0, 0.0, w, run + 0.02, h, P.mul(CONC, 0.92 - i * 0.012), P.mul(CONC_L, 1.02), 0.05, s + i)
+		_line3(cv, o, Vector3(0.0, y0 + run, h), Vector3(w, y0 + run, h), P.mul(HAZ_Y, 0.95))
+	# hand rail up the open side
+	for i in [0, 4, 8, 11]:
+		var py := 0.06 + (float(i) + 0.5) * run
+		_bx(cv, o, w - 0.09, py, WH - float(i) * rise, 0.07, 0.07, 20.0, HAZ_Y, HAZ_Y, 0.0, s)
+	_line3(cv, o, Vector3(w - 0.05, 0.06, WH + 20.0), Vector3(w - 0.05, 2.96, rise + 20.0), P.mul(HAZ_Y, 1.05))
+	_line3(cv, o, Vector3(w - 0.05, 0.06, WH + 12.0), Vector3(w - 0.05, 2.96, rise + 12.0), P.mul(HAZ_Y, 0.8))
+	# "up" chevrons painted on the side of the flight
+	for k in 2:
+		var c := _pt(o, w, 1.25 + k * 0.5, 14.0 + (1 - k) * 8.0)
+		cv.line(int(c.x) - 4, int(c.y) + 3, int(c.x), int(c.y) - 2, HAZ_Y)
+		cv.line(int(c.x), int(c.y) - 2, int(c.x) + 4, int(c.y) + 3, HAZ_Y)
+	return _done(d)
+
+
 # ---------------------------------------------------------------- partitions (low room walls) + door
 static func _partition(axis: String, s: int) -> Dictionary:
 	var d := _canvas(1.0, 1.0, PH + 4.0, 0.0, 0.4)
@@ -903,6 +940,8 @@ static func build() -> Dictionary:
 	sprites["lift_cabin"] = [_lift_cabin(s), [4, 4]]
 	sprites["stairs"] = [_stairs(s), [2, 3]]
 	sprites["stairs_rail"] = [_stairs(s, true), [2, 3]]
+	sprites["stairs_up"] = [_stairs_up(s), [2, 3]]
+	sprites["stairs_up_half"] = [_stairs_up(s, true), [1, 3]]
 	for name in PROPS:
 		s += 7
 		sprites[name] = [_prop(name, s), PROPS[name]]

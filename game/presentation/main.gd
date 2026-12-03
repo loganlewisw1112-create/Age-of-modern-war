@@ -577,11 +577,11 @@ func _debug_select(what: String) -> void:
 	elif what == "bunker_ui_test":
 		await _bunker_ui_test(w, pf)
 		return
-	elif what in ["bunker_wing", "bunker_block", "bunker_plan", "bunker_rear"]:
+	elif what in ["bunker_wing", "bunker_block", "bunker_plan", "bunker_rear", "bunker_rear2"]:
 		# G11.1 playtest evidence: bunker_wing = B1 with a finished Workshop Wing, a Barracks Wing off a corridor, a
 		# corridor being dug and a stairway stopped at a fault; bunker_block = collapsed main stairs with a bypass under
 		# way; bunker_plan = the dig page with the Workshop Wing tool armed over the north zone; bunker_rear = B2 with
-	# the rear stairway from B1 coming up and its own going down to B3
+	# the rear stairway from B1 coming up; bunker_rear2 = the same with B2's own rear stairway down to B3
 		var W11 = SimWorld.UnderstrikeWorks11
 		for e in w.buildings_of(pf, Understrike11.ENTRANCE):
 			var fl2: Array = e.understrike_floors
@@ -616,11 +616,12 @@ func _debug_select(what: String) -> void:
 			elif what == "bunker_block":
 				b1.blockage = {"since": w.tick}
 				match_view.issue({"type": "understrike_blockage", "issuer": pf, "building_id": int(e.id), "floor_id": int(b1.id), "choice": "bypass"})
-			if what == "bunker_rear":
+			if what.begins_with("bunker_rear"):
 				fl2[0].rear_stair = {"remaining_ticks": 0}
-				fl2[1].rear_stair = {"remaining_ticks": 0}
+				if what == "bunker_rear2":
+					fl2[1].rear_stair = {"remaining_ticks": 0}
 			if sw3 != null:
-				sw3.enter(int(e.id), 1 if what == "bunker_rear" else 0)
+				sw3.enter(int(e.id), 1 if what.begins_with("bunker_rear") else 0)
 				if what == "bunker_plan":
 					hud.bunker.set_page(hud, "dig")
 					hud.bunker.begin_plan(hud, "wing", "workshop")

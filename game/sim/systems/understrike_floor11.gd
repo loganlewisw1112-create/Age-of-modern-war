@@ -33,7 +33,8 @@ const DOOR_Y := 9
 const BAYS := [Vector2(8.5, 2.6), Vector2(12.5, 2.6)]
 const LIFT_LANDING := Vector2(5.6, 3.0)     # where vehicles wait for / leave the lift
 const STAIR_LANDING := Vector2(3.5, 10.5)   # foot of the main stairwell
-const REAR_LANDING := Vector2(16.4, 3.5)    # foot of the rear stairway
+const REAR_LANDING := Vector2(16.4, 3.5)    # head of the rear stairway, on the floor that built it
+const REAR_FOOT := Vector2(18.0, 5.6)       # its foot on the floor below, where the flight rises toward the back wall
 const RAID_ENTRY := Vector2(6.2, 4.2)       # raiders come off the lift landing
 const STAIR_COST := {"credits": 120, "ore": 30}
 const STAIR_TICKS := 120
@@ -625,8 +626,9 @@ static func _step_toward(floor: Dictionary, unit: Dictionary, to: Vector2, speed
 		unit.ufp = n
 
 
-## Stairways between floor `index` and the floor below it: [{kind: main | rear | custom, pos}]. `pos` is the landing,
-## the same spot on both floors. The main flight drops out while it is collapsed (floor.blockage).
+## Stairways between floor `index` and the floor below it: [{kind: main | rear | custom, pos, foot}]. `pos` is the
+## landing on the upper floor and `foot` the one on the lower floor (the same spot when `foot` is absent). The main
+## flight drops out while it is collapsed (floor.blockage).
 static func links(entrance: Dictionary, index: int) -> Array:
 	var floors: Array = entrance.get("understrike_floors", [])
 	var out: Array = []
@@ -636,14 +638,15 @@ static func links(entrance: Dictionary, index: int) -> Array:
 	if not top.has("blockage"):
 		out.append({"kind": "main", "pos": STAIR_LANDING})
 	if rear_stair_ready(top):
-		out.append({"kind": "rear", "pos": REAR_LANDING})
+		out.append({"kind": "rear", "pos": REAR_LANDING, "foot": REAR_FOOT})
 	for work in top.get("works", []):
 		if String(work.kind) == "stair" and bool(work.get("linked", false)):
 			out.append({"kind": "custom", "pos": Works.landing_of(work)})
 	return out
 
 
-## The way an infantry unit takes for its next hop from floor `here` toward `there`: {kind, pos}.
+## The way an infantry unit takes for its next hop from floor `here` toward `there`: {kind, pos, land}: `pos` is
+## where it steps on, on its own floor, and `land` where it steps off on the next.
 ##   main    the next floor is clear, or it is the destination and there is no other way in (fight in, as in G11)
 ##   rear / custom  the next floor is contested, or the main flight has collapsed, and a second stairway links to it
 ##   lift    no stairway serves: ride the lift straight to the destination
@@ -655,19 +658,27 @@ static func stair_link(w: SimWorld, entrance: Dictionary, here: int, there: int)
 	var ways := links(entrance, mini(here, ni))
 	var main := ways.filter(func(l): return String(l.kind) == "main")
 	var side := ways.filter(func(l): return String(l.kind) != "main")
+	var down := ni > here
 	if not (next.has("raid") or next.has("occupied_by")):
 		if not main.is_empty():
-			return main[0]
+			return _oriented(main[0], down)
 		if not side.is_empty():
-			return side[0]
+			return _oriented(side[0], down)
 	else:
 		if not side.is_empty():
-			return side[0]
+			return _oriented(side[0], down)
 		if ni == there and not main.is_empty():
-			return main[0]
+			return _oriented(main[0], down)
 	if U.bunker_has_power(w, entrance) and U.sector_operational(floors[there]):
 		return {"kind": "lift", "pos": LIFT_LANDING}
 	return {}
+
+
+## A stair link as travelled: stepping on at its head and off at its foot going down, the other way going up.
+static func _oriented(l: Dictionary, down: bool) -> Dictionary:
+	var head: Vector2 = l.pos
+	var foot: Vector2 = l.get("foot", l.pos)
+	return {"kind": l.kind, "pos": head if down else foot, "land": foot if down else head}
 
 
 static func stair_route(w: SimWorld, entrance: Dictionary, here: int, there: int) -> String:
@@ -680,7 +691,8 @@ static func _tick_stair(w: SimWorld, unit: Dictionary, order: Dictionary) -> voi
 		return
 	unit.understrike_floor_id = int(st.to)
 	unit.ufloor = int(st.to)
-	if String(st.get("via", "")) == "custom":
+	var via := String(st.get("via", ""))
+	if via == "custom" or (via == "rear" and st.has("land") and not (st.land as Vector2).is_equal_approx(REAR_LANDING)):
 		var k := int(unit.id)
 		unit.ufp = (st.land as Vector2) + Vector2((k % 3) * 0.3 - 0.3, (k % 2) * 0.4 - 0.2)
 	else:
@@ -723,7 +735,7 @@ static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: 
 			else:
 				var next: Dictionary = entrance.understrike_floors[here + signi(there - here)]
 				unit.ustair = {"to": int(next.id), "at": w.tick + U.INFANTRY_STAIR_TICKS, "rear": route == "rear",
-					"via": route, "land": link.pos}
+					"via": route, "land": link.get("land", link.pos)}
 				order.stair = route
 				order.phase = "stairs"
 				U._track(w, entrance)

@@ -487,6 +487,19 @@ func test_rear_stairway_comes_up_on_the_floor_below() -> void:
 		"order": "attack_move", "floor_id": floors[0].id, "target_x": 9.0, "target_y": 5.0})
 	w.run_ticks(500)
 	check(squad.all(func(u): return Understrike.infantry_floor(bunker, u) == int(floors[0].id)), "the B2 squad climbs them to B1")
+	floors[0].erase("raid")
+	floors[0].erase("raiders")
+	floors[1].raid = {"owner": 1, "strength": 2, "pressure": 0, "approach": bunker.cell, "opens_at": w.tick + 100000}
+	do_cmd(w, 0, {"type": "understrike_order", "issuer": 0, "building_id": bunker.id, "bunker_unit_ids": _squad_ids(bunker),
+		"order": "attack_move", "floor_id": floors[1].id, "target_x": 9.0, "target_y": 5.0})
+	var stepped_off := false
+	for i in 500:
+		w.step()
+		for u in squad:
+			if not stepped_off and Understrike.infantry_floor(bunker, u) == int(floors[1].id) and (u.ufp as Vector2).distance_to(Floor11.REAR_FOOT) < 0.8:
+				stepped_off = true
+	check(stepped_off, "coming down, a squad steps off at the foot of the flight on B2")
+	floors[1].erase("raid")
 	floors[0].erase("rear_stair")
 	w.step()
 	check(not floors[1].has("rear_up"), "without the stairway above, B2 has no up stairs")
