@@ -4,7 +4,7 @@ extends SceneTree
 ## written under assets/, shared_roster.json is not changed and no art group or definition changes.
 ##   godot --headless --path . -s tools/art/g12_roster_designs.gd                # writes docs/g12/contact/
 ##   godot --headless --path . -s tools/art/g12_roster_designs.gd -- --out=<dir> [--only=vehicles,aircraft,buildings,infantry]
-## Writes roster_vehicles.png, roster_aircraft.png, roster_buildings_1.png, roster_buildings_2.png,
+## Writes roster_vehicles.png, roster_aircraft.png, roster_buildings_1.png, roster_buildings_2.png, roster_bomber_pads.png,
 ## roster_infantry.png and one <class>_outlines.png each. Prints "G12_ROSTER_DESIGNS <class> n=<n> max_overlap=...".
 ## Every sheet first checks that the script covers exactly the roster ids of its class. Deterministic.
 const L = preload("res://tools/art/g12_lib.gd")
@@ -34,6 +34,8 @@ func _init() -> void:
 			"G12 ART-02 - BUILDING DESIGNS 1 OF 2 FOR THE BORROWED ROSTER (PROPOSAL)")
 		_models("buildings_2", B.LIST.slice(11), func(id, S, T): B.build(id, S, T), 4, 2, true,
 			"G12 ART-02 - BUILDING DESIGNS 2 OF 2 FOR THE BORROWED ROSTER (PROPOSAL)")
+		_models("bomber_pads", B.NEW_PADS, func(id, S, T): B.build(id, S, T), 2, 2, true,
+			"G12 ART-02 - 2 NEW BUILDING DESIGNS: DRONE BOMBER PADS (PROPOSAL)")
 	if only.is_empty() or only.has("infantry"):
 		_infantry()
 	if only.is_empty():

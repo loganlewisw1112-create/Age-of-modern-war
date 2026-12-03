@@ -1,8 +1,7 @@
 # G12 Tunnel Fleet: MB borer design sheets (BOR-01)
 
-Status: **owner reviewed three times on 2026-12-02. Eleven designs are approved (MB-01 to MB-09, MB-11 and MB-12).
-Leviathan was sent back a third time ("looks nothing like a massive borer machine vehicle") and is redrawn here as a
-mega-shield tunnel boring machine on crawlers, for a fourth review.**
+Status: **all twelve designs approved by the owner (2026-12-03).** Leviathan, sent back three times, was approved as
+the mega-shield tunnel boring machine on crawlers.
 Nothing here is in the game yet. No definition, sprite sheet or art group changes until these sheets and the contact
 sheet below are approved (BOR-02 onward). Real-world references: `ROSTER_DESIGN_REFERENCES.md`.
 

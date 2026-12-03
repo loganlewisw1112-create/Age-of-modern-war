@@ -747,7 +747,7 @@ static func bomber(S: Array, T: Dictionary, load := 0) -> void:
 	M.dpx(bd, T, Vector3(3.4, 0.2, zc + 0.16), LENS, Vector3(1, 0, 0.5))
 	M.dline(bd, T, Vector3(2.6, 0.0, zc + 0.4), Vector3(0.7, 0.0, zc + 0.73), Color8(58, 62, 66), Vector3(0, 0, 1))
 	var ld := M.part(S, 0)
-	for s: float in [-1.0, 1.0]:                                                            # open bay doors under the body
+	for s: float in ([-1.0, 1.0] if load >= 0 else []):                                     # open bay doors under the body (in flight)
 		L.bx(ld, T, -1.6, 1.2, s * 1.3 - 0.04, s * 1.3 + 0.04, zc - 0.95, zc - 0.2, L.rp(Color8(60, 64, 68)))
 	if load == 0:
 		var ob: Array = L.rp(Color8(78, 86, 64))
@@ -774,7 +774,7 @@ static func bomber(S: Array, T: Dictionary, load := 0) -> void:
 				for j in 8:
 					var a := TAU * j / 8.0 + k
 					M.dline(ld, T, c + Vector3(0, 0, 0.2), c + Vector3(cos(a) * 1.5, sin(a) * 1.5, 0.5 + 0.3 * (j % 2)), HOT)
-	else:
+	elif load == 1:
 		var db: Array = L.rp(Color8(52, 56, 62))
 		var dw: Array = L.rp(Color8(104, 110, 116))
 		for i in 4:                                                                           # just released: wings still folded
@@ -791,6 +791,11 @@ static func bomber(S: Array, T: Dictionary, load := 0) -> void:
 				Vector3(c.x - 0.52, c.y - 0.3, c.z + 0.14)], Vector3(0, 0, -0.04), dw)             # tail
 			M.dpx(ld, T, Vector3(c.x + 0.66, c.y, c.z), LENS, Vector3(1, 0, 0))
 			M.dpx(ld, T, Vector3(c.x - 0.55, c.y, c.z), AMBER)
+	else:                                                                                   # parked: bay shut, standing on its gear
+		for e: Array in [[2.3, 0.0], [-0.9, 2.0], [-0.9, -2.0]]:
+			L.rod(ld, T, Vector3(e[0], e[1], zc - 0.2), Vector3(e[0], e[1], 0.22), 0.07, L.rp(Color8(150, 152, 150)), 4)
+			L.bx(ld, T, e[0] - 0.24, e[0] + 0.24, e[1] - 0.14, e[1] + 0.14, 0.0, 0.44, L.rp(Color8(34, 34, 36)), Vector3.ZERO, {"edge": false})
+
 
 
 ## Three-blade proprotor disc.

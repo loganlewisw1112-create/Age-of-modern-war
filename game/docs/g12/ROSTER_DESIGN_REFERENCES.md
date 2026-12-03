@@ -1,13 +1,16 @@
 # G12 Tunnel Fleet: real-world references for the redesigns
 
-Status: **proposal for owner review (fifth round, 2026-12-02).** The owner has sent designs back four times and
+Status: **proposal for owner review (sixth round, 2026-12-03).** The owner has sent designs back five times and
 asked each time for them to be redrawn from real, current military hardware; the second review also asked for one
 new unit (a drone bomber). This file records, for each redesign, the real system it is drawn from, what was taken
-from it, and what we added. Rows marked **R5** changed in the fifth round (owner review 4); the rest are approved.
+from it, and what we added. Rows marked **R6** changed in the sixth round (owner review 5): the Suit Cage, the Cage
+Dock, the Kennel and Sensor Annex, and two new bomber pads. Everything else is approved, including rows still
+marked R4 or R5.
 Nothing here is in the game: no definition, roster entry, art group or sprite sheet changed.
 
 Sheets: `contact/borers.png`, `contact/roster_vehicles.png`, `contact/roster_aircraft.png`,
-`contact/roster_buildings_1.png`, `contact/roster_buildings_2.png` (and the `_outlines` sheet of each).
+`contact/roster_buildings_1.png`, `contact/roster_buildings_2.png`, `contact/roster_bomber_pads.png` (and the
+`_outlines` sheet of each).
 
 **How the research was done, and its limit.** Each reference was looked up by web search on 2026-12-02 and the
 search result summaries were read; the linked pages themselves were not opened one by one. The links at the end
@@ -66,8 +69,9 @@ either drops bombs and carpet-bombs an area, or is fitted to release small swarm
 
 | Design | Real basis | Taken from it | Our addition |
 |---|---|---|---|
-| Suit Cage **R5** | Rows of single-unit storage bays with roll-up doors, and modular steel arms vaults bolted side by side (general knowledge plus the earlier vault search). | One long, shallow block; a door, lamp and number per bay. | Six suit bays in a row; each suit on a rack that slides out on floor rails; a monorail along the row to a pick-up point. Longer, not wider, as asked. |
-| Cage Dock **R5** | Straddle carrier container yards: boxes are set down in ground slots in lanes the carrier drives along, with nothing needing to be there to receive them (Kalmar AutoStrad white paper). | Drive-through lanes, set-down slots, painted wheel paths. | Low cradles with locating pins, steel wheel guides with an entry funnel, a knee-high service post that plugs into the pod. Nothing crosses a lane, so the truck drives in, lowers the pod and drives out. The truck is drawn in one lane. |
+| Suit Cage **R6** | Railway roundhouses: engine stalls in a fan round a turntable, so every stall is the same short move from the way out (general knowledge). Fire stations: the bays are what the building is planned round, gear is kept beside them, and the crew rooms are kept apart from them (fire station design guides). | Bays in a fan round a turntable; the crew room over the bays, looking down on them. | Six suit bays; each suit hangs on a donning frame that runs out on floor rails to the turntable, which turns it to face the way out; curved shutters, a lamp per bay, a crew door in each end wall, the ready room on the roof. |
+| Cage Dock **R6** | Straddle carrier yards as before (set-down slots in drive-through lanes), plus the pump island of a filling station and depot charging of electric buses and yard vehicles (general knowledge for the last two). | Drive-through bays with a service island between them; the vehicle charges where it stops to work. | Two bays, so two trucks at once. A green painted charge slot in each bay and a charge post per bay on the island; the pod's power comes up through a floor duct so nothing crosses the wheel path. Drawn on a 12 m plot (was 8 m). |
+| Kennel + Sensor Annex **R6** | Air Force military working dog kennel standard design: a roofed block of individual kennels, a support and office area, and a fenced training area with an obedience course; staff are a kennel master, trainers and handlers. | One indoor pen per dog with its own hatch to an outdoor run; office on the end; fenced yard with obstacles. | Four runs under a shade roof, an A-frame, a hurdle and a tunnel in the yard. The sensor annex is the storey over the office: a glazed watch room with a turning ground radar, camera ball, link mast and dish on its roof, and listening posts along the kennel roof. |
 | Mule Stall **R4** | Ghost Robotics Vision 60 (charging station for round-the-clock use); DARPA LS3 pack robot; ordinary truck loading docks and roller conveyors (general knowledge). | A charging post per robot; a dock at the height of the load bed. | Everything is sized from our Exo Mule model: dock 1.4 m high (its cargo deck), stalls 1.6 m wide, painted hoof marks, a rail hoist lowering a crate into the empty stall. Two Mules are drawn in their stalls. |
 | Ghost-Runner Bay | Hesco bastion revetments at forward bases; the U-shaped soil-filled aircraft revetment described by US Air Force civil engineers. | U of gabions, two courses at the back, with the vehicle parked nose-out. | Fuel bladder, alert mast with siren and beacon, scramble line. |
 | CAP Strip **R5** | As R4 (Roadrunner Nest; container launchers with an erector), plus how real launchers are reloaded: Patriot launchers are reloaded from a guided missile transporter truck with a crane, four canisters in under an hour. | Reload is a separate, planned step with its own vehicle or store. | A magazine hall across the back holding spare Knives on rail carts; a roller door in the back of each nest; the next Knife rolls in along the cradle rails. Deliveries come through a garage door on the magazine's end. Control room and radar moved to the magazine roof. |
@@ -84,6 +88,27 @@ either drops bombs and carpet-bombs an area, or is fitted to release small swarm
 | CG Workshop **R5** | General knowledge only (heavy repair shops); nothing searched. | Barrel-vault hall, sectional door, jib crane, flues, gas store. | Enlarged to fill the plot, with a side machine bay and a suit on a work stand. |
 | Drone Cage **R5** | Drone-in-a-box docks (a box that is hangar, landing pad and charger), multi-drone docks with automatic battery swapping (Hollyway Hive: four aircraft; other docks claim swaps in about 90 seconds). | Each drone has its own cell; batteries are swapped, not charged in the drone. | Forty-two cells stacked into a tower; launch from the side trays and land on the roof so both happen at once; a core lift and a battery room in the base. No real tower like this was found. |
 
+### The two bomber pads (new buildings, R6)
+
+Asked for by the owner on 2026-12-03: launch pads for the two drone bombers, "slightly larger raised flat vertical
+lift pads" with an attached command structure for flight control and the operators who fly the bomber. Sheet:
+`contact/roster_bomber_pads.png`. Both are drawn on a 16 m plot (size 4) with the bomber parked on the deck.
+
+- **The deck (both pads):** a concrete podium 2.4 m high with a 12.75 m square deck. Real vertical landing pads for
+  jets are one unbroken slab of heat-resistant concrete, because joints and sealant do not survive the exhaust (US
+  Navy and Air Force pad guidance; RAF Marham's pads). Ours has that one-piece slab, a touchdown circle, flush edge
+  lights, tie-downs, fire monitors, and an open blast grate under the engines that vents through louvres in the
+  podium wall. The 17 m wing fits corner to corner.
+- **Flight control (both pads):** the Air Force flies the MQ-9 in two parts: a ground control station at the base
+  handles take-off and landing over a line-of-sight antenna, and the mission is flown over a satellite link. Each
+  pad has both aerials and a control room that looks straight out over the deck.
+- **Bomb-load pad:** a two-storey control block along the back edge with a glazed visual control cab on its roof,
+  radome, satellite dish and tracking dish. Bombs come up from a magazine inside the podium on a deck lift and are
+  towed to the bay on trolleys; the magazine's delivery door is in the podium's front wall.
+- **Swarm-load pad:** a three-storey island on the back corner, after an aircraft carrier's island, with a
+  wrap-round bridge and flat link arrays on the roof for holding many drone links at once. Along the side, a store
+  with a wall of launch-tube cells facing the deck and a rail loader that swings a six-tube pallet out to the bay.
+
 ## Open points for the owner
 
 1. **The drone bomber is a picture only.** Say if it should go ahead, and what it is called.
@@ -91,7 +116,7 @@ either drops bombs and carpet-bombs an area, or is fitted to release small swarm
 3. **Sizes.** The Knife is drawn about three times the size of the real Roadrunner so it reads as an aircraft. The
    sensor drone is drawn at real size and is small.
 4. **Workshop and Suit Cage are as big as their plots allow.** Both are 8 m plots (size 2). The Workshop now fills
-   its plot; the Suit Cage runs the full 7.5 m. Making either bigger than that means changing the building's
+   its plot; the Suit Cage roundhouse reaches the plot edge on both back sides. Making either bigger than that means changing the building's
    footprint in its definition, which this slice may not do. Say if you want that as a later change.
 5. **Several buildings show a unit in them** (Garage, Cage Dock, Mule Stall, APC Shed, Coach House, CAP Strip, Shade
    Dart Pad, UGV Nest, Ghost-Runner Bay). On the sheet that shows the fit. In the game the building sprite would
@@ -99,6 +124,15 @@ either drops bombs and carpet-bombs an area, or is fitted to release small swarm
 6. **Shade Dart Pad:** the Dart's wing is wider than the pad's side, so it only fits corner to corner.
 7. **CAP Strip has no separate landing circle now.** The magazine took its room; the Knife lands back on its table.
 8. **VTOL Pad:** the tiltrotor is wider than the pad with its rotors turning, as before.
+9. **Cage Dock is drawn one size up (12 m plot, was 8 m).** Two trucks do not fit side by side on 8 m. Using it
+   means changing the footprint in the building's definition, which this slice may not do. Say if that is wanted.
+10. **Bomber pads need everything except the picture:** names, definitions, footprint (drawn at size 4), cost and
+    place in the tech tree. Also say whether one pad building with a load-out switch would do instead of two.
+11. **"Vertical lift" was read as vertical take-off and landing.** The approved bomber has no lift fans or
+    swivelling nozzles drawn, so as pictured it could not rise straight up. Either it gets them at ART-03, or the
+    pad is treated as a short catapult/arrest deck in the fiction. If you meant a pad that itself rises (a lift
+    platform from a hangar below), say so and the deck gets redrawn that way.
+12. **Suit Cage holds six suits** on its 8 m plot; more needs a bigger footprint (see point 4).
 
 ## Sources (search result summaries read 2026-12-02)
 
@@ -146,3 +180,13 @@ Site address only where the exact page address was not kept.
   command posts: https://www.fema.gov/sites/default/files/2020-07/tx_hardened_cs_2003.pdf,
   https://defence-solutions.airbus.com/en/solutions/land/fortion-mobile-command-post-solutions,
   https://hdtglobal.com/series/c2-systems
+- **Sixth round (search summaries read 2026-12-02 and 2026-12-03; pages not opened):**
+  drone ground control: https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104470/mq-9-reaper/ ;
+  working dog kennels: https://stg.wbdg.org/FFC/AF/AFDP/KENNEL/standard_design_mil_working_dog_july_2018.pdf,
+  https://www.wbdg.org/FFC/AF/AFDG/ARCHIVES/mwdfacilities.pdf,
+  https://stg.wbdg.org/FFC/AF/AFMAN/730841_SF_Kennel_Canine.pdf ;
+  fire station bays: https://www.firehouse.com/article/12341699/anatomy-of-the-apparatus-bay,
+  https://www.usfa.fema.gov/downloads/pdf/publications/design_of_fire_ems_stations.pdf, https://wbdg.org/node/153 ;
+  vertical landing pads: https://www.gov.uk/government/news/f-35-jets-use-new-vertical-landing-pads-at-raf-marham-for-the-first-time,
+  https://www.wbdg.org/FFC/AF/AFETL/ARCHIVES/etl_14_4.pdf .
+  The roundhouse, filling-station island, depot charging and carrier island are general knowledge, not searched.

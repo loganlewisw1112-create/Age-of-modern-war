@@ -39,7 +39,7 @@ const TEAMG := Color8(152, 152, 152)
 const LIST := [
 	["a_understrike_entrance", "UNDERSTRIKE ENTRANCE", "WAS: MOTOR POOL", 3], ["a_cg_garage", "COUNTER-GHOST GARAGE", "WAS: MOTOR POOL", 3],
 	["a_cg_command", "CG COMMAND", "WAS: RESEARCH STATION", 2], ["a_cg_workshop", "CG WORKSHOP", "WAS: EXO GARAGE", 2],
-	["a_cg_suit_cage", "SUIT CAGE", "WAS: EXO GARAGE", 2], ["a_cg_cage_dock", "CAGE DOCK", "WAS: EXO GARAGE", 2],
+	["a_cg_suit_cage", "SUIT CAGE", "WAS: EXO GARAGE", 2], ["a_cg_cage_dock", "CAGE DOCK", "WAS: EXO GARAGE", 3],
 	["a_cg_bulwark_apc_shed", "BULWARK APC SHED", "WAS: CN GARAGE PROP", 3], ["a_cg_ward_coach_house", "WARD COACH HOUSE", "WAS: REPAIR BAY", 3],
 	["a_cg_ghost_runner_bay", "GHOST-RUNNER BAY", "WAS: LIGHT HANGAR", 2], ["a_cg_mule_stall", "MULE STALL", "WAS: HEAVY HANGAR", 2],
 	["a_cg_ugv_nest", "UGV NEST", "WAS: DRONE CC", 2],
@@ -48,6 +48,14 @@ const LIST := [
 	["a_cg_insert_vtol_pad", "INSERT VTOL PAD", "WAS: FORWARD STRIP", 3], ["a_cg_shade_dart_pad", "SHADE DART PAD", "WAS: AIRFIELD", 2],
 	["a_cg_watch_helipad", "WATCH HELIPAD", "WAS: HELIPAD", 2], ["a_cg_medevac_helipad", "MEDEVAC HELIPAD", "WAS: FORWARD HELIPAD", 2],
 	["a_g71_searchlight", "SEARCHLIGHT TOWER", "WAS: GUARD TOWER", 1], ["a_g71_shield_dome", "ENERGY SHIELD DOME", "WAS: FOB", 3]]
+## New building proposals that are not in shared_roster.json (no definition yet): [key, label, note, footprint size]
+const NEW_PADS := [
+	["new_bomber_pad_bombs", "BOMBER PAD: BOMB LOAD", "NEW BUILDING (PROPOSAL)", 4],
+	["new_bomber_pad_swarm", "BOMBER PAD: SWARM LOAD", "NEW BUILDING (PROPOSAL)", 4]]
+## The bomber pads' raised deck: its extent along f and r, and its height.
+const PAD_LO := -5.0
+const PAD_HI := 7.75
+const PAD_Z := 2.4
 
 
 static func build(id: String, S: Array, T: Dictionary) -> void:
@@ -73,6 +81,8 @@ static func build(id: String, S: Array, T: Dictionary) -> void:
 		"a_cg_medevac_helipad": medevac_pad(S, T)
 		"a_g71_searchlight": searchlight(S, T)
 		"a_g71_shield_dome": shield_dome(S, T)
+		"new_bomber_pad_bombs": bomber_pad_a(S, T)
+		"new_bomber_pad_swarm": bomber_pad_b(S, T)
 
 
 # ------------------------------------------------------------------ helpers
@@ -440,115 +450,177 @@ static func workshop(S: Array, T: Dictionary) -> void:
 	_suit_fig(yd, T, 2.0, 1.9, 0.3)
 
 
-## Suit Cage: suit garage row. One long, shallow block of six single-suit bays side by side, each with its own roller
-## door, status lamp and bay number, and each suit on a rack that slides out on floor rails to the apron. Two racks
-## are out with their suits, one bay stands open and empty, three are shut. A monorail runs the length of the row to
-## carry a suit to the pick-up point at the end. Cable tray and coolers on the roof. After rows of roll-up-door unit
-## storage and the modular arms vaults armies bolt side by side.
+## Suit Cage: suit roundhouse, laid out like a locomotive roundhouse. Five suit bays stand in a fan round a turntable,
+## every bay the same short ride from it. A suit hangs in its bay on a donning frame with its charge lead; when it is
+## called the frame runs out along floor rails to the turntable, which turns it to face the way out, and the trooper
+## climbs in there. Open-fronted bays under one curved roof on steel posts, curved shutters on the bays that are shut,
+## a bay lamp over each. The operators' ready room sits on the roof over the middle bays and looks down on the
+## turntable. Coolers and alarm beacon on the roof.
 static func suit_cage(S: Array, T: Dictionary) -> void:
 	var gr := _slab(S, T, 2)
-	_top(gr, T, -3.75, 3.75, -0.6, 3.75, 0.12, ASPH)
-	var pt := M.part(S, 1)
-	var st := Color8(164, 168, 166)
-	var r0 := -3.5
-	var r1 := -0.6
-	var top := 3.3
-	L.bx(pt, T, -3.75, 3.75, r0, r0 + 0.14, 0.12, top, L.rp(st))                            # back wall
-	L.bx(pt, T, -3.75, 3.75, r0, r1, top, top + 0.14, L.rp(st))                             # roof
-	_wr(pt, T, -3.75, 3.75, r0 + 0.14, 0.12, top, Color8(48, 52, 54))
-	_top(pt, T, -3.75, 3.75, r0 + 0.14, r1, 0.12, Color8(60, 64, 66))
-	for i in 7:
-		var pf := -3.75 + i * 1.235
-		L.bx(pt, T, pf, pf + 0.09, r0 + 0.14, r1, 0.12, top, L.rp(st))                         # partitions
-	_wr(pt, T, -3.75, 3.75, r1, 2.95, top + 0.12, st)                                       # door head
-	_wr(pt, T, -3.75, 3.75, r1 + 0.01, 3.02, 3.26, TEAMG, true)
-	var open: Array = [false, true, false, true, false, true]
-	var suit: Array = [false, true, false, true, false, false]
-	for i in 6:
-		var f0 := -3.66 + i * 1.235
-		var fc := f0 + 0.573
-		M.dpx(pt, T, Vector3(fc, r1 + 0.03, 3.14), LENS if open[i] else RED, Vector3(0, 1, 0))  # status lamp
-		for s: float in [-0.3, 0.3]:
-			M.dline(gr, T, Vector3(fc + s, r1, 0.15), Vector3(fc + s, 0.75, 0.15), STEEL, Vector3(0, 0, 1))   # rack rails
-		if not open[i]:
-			L.bx(pt, T, f0, f0 + 1.146, r1 - 0.1, r1 - 0.02, 0.12, 2.95, L.rp(Color8(84, 90, 98)))
-			_wr(pt, T, f0, f0 + 1.146, r1 - 0.02, 0.12, 2.95, Color8(84, 90, 98))
-			for k in 8:
-				M.dline(pt, T, Vector3(f0, r1, 0.4 + k * 0.32), Vector3(f0 + 1.146, r1, 0.4 + k * 0.32), Color8(124, 130, 138), Vector3(0, 1, 0))
-			M.dline(pt, T, Vector3(f0, r1, 0.16), Vector3(f0 + 1.146, r1, 0.16), HAZ, Vector3(0, 1, 0))
-		elif suit[i]:
-			L.bx(pt, T, fc - 0.45, fc + 0.45, r1 - 0.3, 0.7, 0.12, 0.26, L.rp(STEEL_D))          # rack slid out
-			L.rod(pt, T, Vector3(fc, -0.35, 0.26), Vector3(fc, -0.35, 2.85), 0.06, L.rp(OCHRE), 4)
-			L.rod(pt, T, Vector3(fc, -0.35, 2.8), Vector3(fc, 0.1, 2.8), 0.05, L.rp(OCHRE), 4)
-			_suit_fig(pt, M.sub(T, Vector3(fc, 0.15, 0.26), PI * 0.5), 0.0, 0.0, 0.0)
-	for i in 3:
-		L.bx(pt, T, -3.2 + i * 2.5, -2.2 + i * 2.5, -3.2, -2.3, top + 0.14, top + 0.75, L.rp(CGD))   # coolers
-		_disc(pt, T, Vector3(-2.7 + i * 2.5, -2.75, top + 0.75), 0.34, DARK, 10)
-	L.bx(pt, T, -3.7, 3.7, -1.5, -1.2, top + 0.14, top + 0.3, L.rp(STEEL_D))                # cable tray
-	L.rod(pt, T, Vector3(-3.5, -3.3, top), Vector3(-3.5, -3.3, top + 1.0), 0.05, L.rp(STEEL_D), 3)
-	M.dpx(pt, T, Vector3(-3.5, -3.3, top + 1.1), RED)
-	var mr := M.part(S, 2)
+	var c := Vector2(1.6, 1.6)
+	var a0 := deg_to_rad(156.0)
+	var da := deg_to_rad(23.0)
+	var ri := 3.6
+	var ro := 5.3
+	var top := 3.6
+	var st: Array = L.rp(Color8(150, 154, 152))
 	var oc: Array = L.rp(OCHRE)
-	for f: float in [-3.6, 3.6]:
-		L.rod(mr, T, Vector3(f, 0.2, 0.12), Vector3(f, 0.2, 3.9), 0.1, oc, 5)                 # monorail posts
-		L.beam(mr, T, Vector3(f, 0.2, 3.75), Vector3(f, -0.6, 3.75), 0.16, 0.2, oc)
-	L.beam(mr, T, Vector3(-3.7, 0.2, 3.95), Vector3(3.7, 0.2, 3.95), 0.24, 0.34, oc)        # monorail along the row
-	L.bx(mr, T, 2.75, 3.25, 0.0, 0.4, 3.5, 3.78, L.rp(DARK))                                # trolley
-	M.dline(mr, T, Vector3(3.0, 0.2, 3.5), Vector3(3.0, 0.2, 2.85), Color8(30, 30, 30))
-	_suit_fig(mr, M.sub(T, Vector3(3.0, 0.2, 0.4), PI * 0.5), 0.0, 0.0, 0.0)                # a suit on its way to the pick-up point
-	_top(gr, T, 2.2, 3.7, 1.0, 2.6, 0.12, Color8(58, 60, 60))                               # pick-up point
-	for e: Array in [[2.2, 1.0, 3.7, 1.0], [3.7, 1.0, 3.7, 2.6], [3.7, 2.6, 2.2, 2.6], [2.2, 2.6, 2.2, 1.0]]:
-		M.dline(gr, T, Vector3(e[0], e[1], 0.15), Vector3(e[2], e[3], 0.15), HAZ, Vector3(0, 0, 1))
-	for f: float in [-3.4, -1.0]:
-		L.cylz(mr, T, f, 3.5, 0.12, 0.95, 0.12, L.rp(HAZ), 6)
-
-
-## Cage Dock: drive-through set-down lanes for the Suit Cage Truck, laid out like the ground slots of a straddle
-## carrier yard. The truck drives straight in over a low cradle, lowers its pod onto it and drives out the far end:
-## nothing stands across a lane and nothing is taller than the truck's belly. Steel wheel guides funnel it in, a low
-## service post between the lanes plugs into each pod, a signal lamp at each entry. One pod is drawn set down; the
-## truck is in the other lane arriving with the next.
-static func cage_dock(S: Array, T: Dictionary) -> void:
-	var gr := _slab(S, T, 2)
 	var pt := M.part(S, 1)
-	for rc: float in [-1.9, 1.9]:
-		_top(gr, T, -3.75, 3.75, rc - 1.0, rc + 1.0, 0.12, Color8(60, 64, 64))                 # pod strip
+	var open: Array = [false, true, true, true, true, false]
+	var suit: Array = [false, true, true, false, true, false]
+	for i in 6:
+		var a := a0 + i * da
+		var b := a + da
+		var m := a + da * 0.5
+		var inw := Vector3(-cos(m), -sin(m), 0.0)
+		M.dpoly(gr, T, [_pol(c, a, ri, 0.14), _pol(c, b, ri, 0.14), _pol(c, b, ro, 0.14), _pol(c, a, ro, 0.14)], Color8(58, 62, 64), Vector3(0, 0, 1))
+		M.prism(pt, T, [_pol(c, a, ro, top), _pol(c, b, ro, top), _pol(c, b, ro - 0.2, top), _pol(c, a, ro - 0.2, top)], Vector3(0, 0, 0.12 - top), st)   # back wall
+		M.dpoly(pt, T, [_pol(c, a, ro - 0.22, 0.14), _pol(c, b, ro - 0.22, 0.14), _pol(c, b, ro - 0.22, top), _pol(c, a, ro - 0.22, top)], Color8(50, 54, 56), inw)
+		M.prism(pt, T, [_pol(c, a, ri - 0.35, top + 0.4), _pol(c, b, ri - 0.35, top + 0.4), _pol(c, b, ro + 0.1, top + 0.4), _pol(c, a, ro + 0.1, top + 0.4)],
+			Vector3(0, 0, -0.4), st)                                                             # roof
+		M.dpoly(pt, T, [_pol(c, a, ri - 0.37, top + 0.07), _pol(c, b, ri - 0.37, top + 0.07), _pol(c, b, ri - 0.37, top + 0.33), _pol(c, a, ri - 0.37, top + 0.33)],
+			TEAMG, inw, true)                                                                    # fascia band
+		M.dpx(pt, T, _pol(c, m, ri - 0.42, top + 0.2), LENS if open[i] else RED, inw)           # bay lamp
+		if not open[i]:
+			var dc := Color8(84, 90, 98)
+			M.prism(pt, T, [_pol(c, a + 0.03, ri, top), _pol(c, b - 0.03, ri, top), _pol(c, b - 0.03, ri + 0.1, top), _pol(c, a + 0.03, ri + 0.1, top)],
+				Vector3(0, 0, 0.12 - top), L.rp(dc))                                               # curved shutter, shut
+			for k in 9:
+				M.dline(pt, T, _pol(c, a + 0.03, ri - 0.03, 0.45 + k * 0.34), _pol(c, b - 0.03, ri - 0.03, 0.45 + k * 0.34), Color8(124, 130, 138), inw)
+			M.dline(pt, T, _pol(c, a + 0.03, ri - 0.03, 0.18), _pol(c, b - 0.03, ri - 0.03, 0.18), HAZ, inw)
+		else:
+			var perp := Vector3(-sin(m), cos(m), 0.0)
+			for s: float in [-0.32, 0.32]:
+				M.dline(gr, T, _pol(c, m, 4.9, 0.16) + perp * s, _pol(c, m, 1.3, 0.16) + perp * s, STEEL, Vector3(0, 0, 1))   # frame rails to the turntable
+				L.rod(pt, T, _pol(c, m, 4.75, 0.14) + perp * s * 1.7, _pol(c, m, 4.75, 3.0) + perp * s * 1.7, 0.06, oc, 4)     # donning frame
+			L.rod(pt, T, _pol(c, m, 4.75, 3.0) + perp * 0.55, _pol(c, m, 4.75, 3.0) - perp * 0.55, 0.06, oc, 4)
+			L.rod(pt, T, _pol(c, m, 4.75, 3.0), _pol(c, m, 4.2, 3.0), 0.05, oc, 4)
+			if suit[i]:
+				_suit_fig(pt, M.sub(T, _pol(c, m, 4.15, 0.3), m + PI), 0.0, 0.0, 0.0)
+				M.dline(pt, T, _pol(c, m, 4.2, 3.0), _pol(c, m, 4.2, 2.75), Color8(30, 30, 30))
+			else:
+				M.dpx(pt, T, _pol(c, m, 4.2, 2.9), AMBER)
+	for i in 7:
+		var a := a0 + i * da
+		L.rod(pt, T, _pol(c, a, ri, 0.12), _pol(c, a, ri, top), 0.11, st, 5)                    # posts
+		M.dpx(pt, T, _pol(c, a, ri - 0.12, 0.5), HAZ)
+		M.dpx(pt, T, _pol(c, a, ri - 0.12, 0.7), HAZ)
+	for e: Array in [[a0, -1.0], [a0 + 6.0 * da, 1.0]]:                                     # end walls, each with a crew door
+		var ea: float = e[0]
+		var sg: float = e[1]
+		var out := Vector3(-sin(ea), cos(ea), 0.0) * sg
+		M.prism(pt, T, [_pol(c, ea, ri, top) + out * 0.1, _pol(c, ea, ro, top) + out * 0.1, _pol(c, ea, ro, top) - out * 0.1, _pol(c, ea, ri, top) - out * 0.1],
+			Vector3(0, 0, 0.12 - top), st)
+		M.dpoly(pt, T, [_pol(c, ea, 4.05, 0.14) + out * 0.13, _pol(c, ea, 4.85, 0.14) + out * 0.13, _pol(c, ea, 4.85, 2.15) + out * 0.13, _pol(c, ea, 4.05, 2.15) + out * 0.13],
+			DARK, out)
+		M.dline(pt, T, _pol(c, ea, 3.98, 2.22) + out * 0.14, _pol(c, ea, 4.92, 2.22) + out * 0.14, HAZ, out)
+		M.dpx(pt, T, _pol(c, ea, 4.2, 1.15) + out * 0.15, HAZ, out)
+	var rm := M.part(S, 1)
+	var zt := top + 0.4 + 2.2
+	for i in range(1, 5):                                                                    # ready room on the roof
+		var a := a0 + i * da
+		var b := a + da
+		var m := a + da * 0.5
+		var inw := Vector3(-cos(m), -sin(m), 0.0)
+		M.prism(rm, T, [_pol(c, a, 4.2, zt), _pol(c, b, 4.2, zt), _pol(c, b, ro + 0.1, zt), _pol(c, a, ro + 0.1, zt)], Vector3(0, 0, -2.2), L.rp(CGH))
+		L.glass(rm, T, _pol(c, a + 0.03, 4.18, top + 1.35), _pol(c, b - 0.03, 4.18, top + 1.35), _pol(c, b - 0.03, 4.18, top + 2.15), _pol(c, a + 0.03, 4.18, top + 2.15), inw)
+		M.prism(rm, T, [_pol(c, a, 3.9, zt + 0.14), _pol(c, b, 3.9, zt + 0.14), _pol(c, b, ro + 0.2, zt + 0.14), _pol(c, a, ro + 0.2, zt + 0.14)], Vector3(0, 0, -0.14),
+			L.rp(ROOF))
+	var mp := _pol(c, a0 + 3.0 * da, 4.9, zt + 0.14)
+	L.rod(rm, T, mp, mp + Vector3(0, 0, 1.5), 0.05, L.rp(STEEL_D), 3)                        # alarm beacon
+	M.dpx(rm, T, mp + Vector3(0, 0, 1.6), RED)
+	M.dpx(rm, T, mp + Vector3(0, 0, 1.7), RED)
+	for i: int in [0, 5]:
+		var p := _pol(c, a0 + (i + 0.5) * da, 4.5, top + 0.4)
+		L.bx(rm, T, p.x - 0.5, p.x + 0.5, p.y - 0.5, p.y + 0.5, p.z, p.z + 0.65, L.rp(CGD))    # coolers
+		_disc(rm, T, p + Vector3(0, 0, 0.65), 0.34, DARK, 10)
+	var fp := _pol(c, a0 + 0.12, 5.1, top + 0.4)
+	_flag(rm, T, fp.x, fp.y, fp.z, fp.z + 2.6)
+	L.cylz(pt, T, c.x, c.y, 0.12, 0.22, 1.3, L.rp(Color8(86, 90, 92)), 18)                   # turntable
+	for k in 18:
+		var a := TAU * k / 18.0
+		var b := TAU * (k + 1) / 18.0
+		M.dline(pt, T, Vector3(c.x + cos(a) * 1.22, c.y + sin(a) * 1.22, 0.25), Vector3(c.x + cos(b) * 1.22, c.y + sin(b) * 1.22, 0.25), HAZ, Vector3(0, 0, 1))
+	for s: float in [-0.32, 0.32]:
+		M.dline(pt, T, Vector3(c.x - 0.75 + s, c.y - 0.75 - s, 0.25), Vector3(c.x + 0.75 + s, c.y + 0.75 - s, 0.25), STEEL, Vector3(0, 0, 1))
+	var tt := M.part(S, 2)
+	_suit_fig(tt, M.sub(T, Vector3(c.x, c.y, 0.22), PI * 0.25), 0.0, 0.0, 0.0)               # a suit on the turntable, turned to the way out
+	L.bx(tt, T, c.x - 1.15, c.x - 0.75, c.y + 0.1, c.y + 0.7, 0.22, 0.75, oc)                # step stand for climbing in
+	L.bx(tt, T, c.x - 1.15, c.x - 0.75, c.y + 0.1, c.y + 0.4, 0.75, 1.25, oc)
+	for k in 3:                                                                              # way-out chevrons
+		var p := 3.0 + k * 0.3
+		M.dline(gr, T, Vector3(p - 0.25, p + 0.25, 0.15), Vector3(p + 0.12, p + 0.12, 0.15), WHITE, Vector3(0, 0, 1))
+		M.dline(gr, T, Vector3(p + 0.25, p - 0.25, 0.15), Vector3(p + 0.12, p + 0.12, 0.15), WHITE, Vector3(0, 0, 1))
+
+
+## Cage Dock: two drive-through bays with a service island between them, like the pump island of a filling station.
+## A Suit Cage Truck drives in at the back, stops inside the painted charge slot with its pod over the cradle, plugs
+## into the island's charge post while it lowers the pod, and drives out at the front. Two trucks can work at once.
+## Nothing stands across a bay and nothing in a bay is taller than the truck's belly; the pod's power and data come
+## up through a duct in the floor, so no arm crosses the wheel path. Drawn on a 12 m plot, one size up from before.
+static func cage_dock(S: Array, T: Dictionary) -> void:
+	var gr := _slab(S, T, 3)
+	var pt := M.part(S, 1)
+	var lane := 3.3
+	var slot := Color8(96, 196, 128)
+	for rc: float in [-lane, lane]:
+		var sg := signf(rc)
+		_top(gr, T, -5.8, 5.8, rc - 2.2, rc + 2.2, 0.12, ASPH)                                 # bay
+		_top(gr, T, -3.3, 3.3, rc - 0.95, rc + 0.95, 0.12, Color8(128, 130, 124))              # pod strip
+		for e: Array in [[-4.3, -2.08, 4.3, -2.08], [4.3, -2.08, 4.3, 2.08], [4.3, 2.08, -4.3, 2.08], [-4.3, 2.08, -4.3, -2.08]]:
+			for o: float in [0.0, 0.07]:                                                         # charge slot outline
+				M.dline(gr, T, Vector3(e[0] - o * signf(e[0]), rc + e[1] - o * signf(e[1]), 0.15), Vector3(e[2] - o * signf(e[2]), rc + e[3] - o * signf(e[3]), 0.15), slot, Vector3(0, 0, 1))
 		for s: float in [-1.0, 1.0]:
-			_top(gr, T, -3.75, 3.75, rc + s * 1.55 - 0.3, rc + s * 1.55 + 0.3, 0.12, ASPH)       # wheel paths
-			L.bx(pt, T, -3.3, 2.6, rc + s * 1.12 - 0.06, rc + s * 1.12 + 0.06, 0.12, 0.34, L.rp(HAZ))   # wheel guides
-			L.beam(pt, T, Vector3(2.6, rc + s * 1.12, 0.23), Vector3(3.6, rc + s * 0.8, 0.23), 0.1, 0.22, L.rp(HAZ))   # entry funnel
+			L.bx(pt, T, -3.4, 3.4, rc + s * 1.1 - 0.06, rc + s * 1.1 + 0.06, 0.12, 0.34, L.rp(HAZ))   # wheel guides
+			for e2: float in [-1.0, 1.0]:
+				L.beam(pt, T, Vector3(e2 * 3.4, rc + s * 1.1, 0.23), Vector3(e2 * 4.4, rc + s * 0.72, 0.23), 0.1, 0.22, L.rp(HAZ))   # funnels, both ends
 		for f: float in [-1.3, 1.3]:
 			L.bx(pt, T, f - 0.3, f + 0.3, rc - 0.8, rc + 0.8, 0.12, 0.5, L.rp(CONC), Vector3(0.05, 0.05, 0.2))   # cradle
 			_top(pt, T, f - 0.2, f + 0.2, rc - 0.45, rc + 0.45, 0.5, DARK)
 			for s: float in [-1.0, 1.0]:
 				L.cylz(pt, T, f, rc + s * 0.72, 0.5, 0.75, 0.07, L.rp(STEEL), 5, {}, 0.02)         # locating pins
-		for i in 3:                                                                           # way-in arrows
-			var af := 3.4 - i * 0.5
-			M.dline(gr, T, Vector3(af, rc - 0.3, 0.15), Vector3(af - 0.3, rc, 0.15), WHITE, Vector3(0, 0, 1))
-			M.dline(gr, T, Vector3(af, rc + 0.3, 0.15), Vector3(af - 0.3, rc, 0.15), WHITE, Vector3(0, 0, 1))
-	L.bx(pt, T, -0.5, 0.5, -0.16, 0.16, 0.12, 1.05, L.rp(CGD))                              # service post between the lanes
-	_top(pt, T, -0.4, 0.4, -0.12, 0.12, 1.05, TEAMG, true)
+		_top(gr, T, -0.22, 0.22, minf(sg * 0.8, sg * 2.35), maxf(sg * 0.8, sg * 2.35), 0.125, STEEL_D)   # floor duct, island to pod
+		L.bx(pt, T, -0.25, 0.25, rc - sg * 1.0, rc - sg * 0.8, 0.12, 0.6, L.rp(CGD))           # pod plug box
+		M.dpx(pt, T, Vector3(0.0, rc - sg * 0.9, 0.66), HOT, Vector3(0, 0, 1))
+		for i in 3:                                                                           # way-out arrows
+			var af := 4.75 + i * 0.4
+			M.dline(gr, T, Vector3(af, rc - 0.35, 0.15), Vector3(af + 0.35, rc, 0.15), WHITE, Vector3(0, 0, 1))
+			M.dline(gr, T, Vector3(af, rc + 0.35, 0.15), Vector3(af + 0.35, rc, 0.15), WHITE, Vector3(0, 0, 1))
+		for i in (1 if rc < 0.0 else 2):                                                       # bay number bars
+			_top(gr, T, -5.5, -4.8, rc - 0.25 + i * 0.4, rc - 0.05 + i * 0.4, 0.125, WHITE)
+	L.bx(pt, T, -4.5, 4.5, -0.8, 0.8, 0.12, 0.38, L.rp(CONC))                               # service island
+	_wf(pt, T, 4.5, -0.8, 0.8, 0.14, 0.38, HAZ)
+	for i in 4:
+		M.dline(pt, T, Vector3(4.53, -0.7 + i * 0.4, 0.14), Vector3(4.53, -0.5 + i * 0.4, 0.38), DARK, Vector3(1, 0, 0))
+	for s: float in [-1.0, 1.0]:                                                            # one charge post per bay
+		L.bx(pt, T, 2.95, 3.55, s * 0.42 - 0.26, s * 0.42 + 0.26, 0.38, 1.9, L.rp(CGH))
+		_wf(pt, T, 3.55, s * 0.42 - 0.18, s * 0.42 + 0.18, 1.25, 1.65, slot)
+		_top(pt, T, 2.95, 3.55, s * 0.42 - 0.26, s * 0.42 + 0.26, 1.9, TEAMG, true)
+		M.dpx(pt, T, Vector3(3.57, s * 0.42, 1.05), HOT, Vector3(1, 0, 0))
+	L.rod(pt, T, Vector3(3.25, -0.68, 1.45), Vector3(3.25, -1.5, 0.95), 0.06, L.rp(Color8(70, 100, 124)), 4)   # far bay: lead plugged into the truck
+	M.dpx(pt, T, Vector3(3.25, -1.52, 0.95), HOT)
+	L.rod(pt, T, Vector3(3.25, 0.68, 1.3), Vector3(3.25, 0.74, 2.3), 0.06, L.rp(Color8(70, 100, 124)), 4)      # near bay: lead stowed upright
+	L.bx(pt, T, -0.45, 0.45, -0.3, 0.3, 0.38, 1.15, L.rp(CGD))                              # pod service cabinet
+	_top(pt, T, -0.35, 0.35, -0.22, 0.22, 1.15, STEEL)
+	L.rod(pt, T, Vector3(-4.2, 0.0, 0.38), Vector3(-4.2, 0.0, 2.7), 0.06, L.rp(STEEL_D), 4) # way-in signals
 	for s: float in [-1.0, 1.0]:
-		L.rod(pt, T, Vector3(0.0, s * 0.16, 0.9), Vector3(0.0, s * 0.95, 0.9), 0.05, L.rp(Color8(84, 110, 128)), 4)   # umbilical arms
-		M.dpx(pt, T, Vector3(0.0, s * 0.97, 0.9), HOT)
-	L.rod(pt, T, Vector3(3.6, 0.0, 0.12), Vector3(3.6, 0.0, 1.5), 0.05, L.rp(STEEL_D), 3)   # entry signal
-	M.dpx(pt, T, Vector3(3.62, 0.0, 1.6), LENS)
-	M.dpx(pt, T, Vector3(3.62, 0.0, 1.45), RED)
+		L.bx(pt, T, -4.3, -4.1, s * 0.3 - 0.14, s * 0.3 + 0.14, 2.3, 2.8, L.rp(DARK))
+		M.dpx(pt, T, Vector3(-4.08, s * 0.3, 2.65), RED if s < 0.0 else LENS, Vector3(1, 0, 0))
 	var cap := M.part(S, 1)
-	var rc2 := 1.9
 	var zc := 1.5
-	L.cylf(cap, T, -1.9, 1.9, 1.0, zc, L.rp(PALE), 14, {}, -1.0, rc2)                       # a pod set down on its cradle
-	L.cylf(cap, T, 1.9, 2.35, 1.0, zc, L.rp(PALE), 14, {}, 0.55, rc2)
-	L.cylf(cap, T, -2.35, -1.9, 0.55, zc, L.rp(PALE), 14, {}, 1.0, rc2)
+	L.cylf(cap, T, -1.9, 1.9, 1.0, zc, L.rp(PALE), 14, {}, -1.0, lane)                      # near bay: a pod set down on its cradle
+	L.cylf(cap, T, 1.9, 2.35, 1.0, zc, L.rp(PALE), 14, {}, 0.55, lane)
+	L.cylf(cap, T, -2.35, -1.9, 0.55, zc, L.rp(PALE), 14, {}, 1.0, lane)
 	for f: float in [-1.3, 1.3]:
-		L.ring(cap, T, f, zc, 1.0, DARK, 20, rc2)
-		L.ring(cap, T, f + 0.08, zc, 1.0, DARK, 20, rc2)
-	M.dpoly(cap, T, [Vector3(-0.6, rc2 + 1.02, zc - 0.1), Vector3(0.6, rc2 + 1.02, zc - 0.1), Vector3(0.6, rc2 + 0.9, zc + 0.45), Vector3(-0.6, rc2 + 0.9, zc + 0.45)],
+		L.ring(cap, T, f, zc, 1.0, DARK, 20, lane)
+		L.ring(cap, T, f + 0.08, zc, 1.0, DARK, 20, lane)
+	M.dpoly(cap, T, [Vector3(-0.6, lane + 1.02, zc - 0.1), Vector3(0.6, lane + 1.02, zc - 0.1), Vector3(0.6, lane + 0.9, zc + 0.45), Vector3(-0.6, lane + 0.9, zc + 0.45)],
 		Color8(28, 30, 32), Vector3(0, 1, 0.3))
 	for i in 5:
-		M.dline(cap, T, Vector3(-0.5 + i * 0.25, rc2 + 1.03, zc - 0.1), Vector3(-0.5 + i * 0.25, rc2 + 0.91, zc + 0.45), STEEL, Vector3(0, 1, 0.3))
-	M.dpx(cap, T, Vector3(2.36, rc2, zc), AMBER, Vector3(1, 0, 0))
-	V.cage_truck(S, M.sub(T, Vector3(0.6, -1.9, 0.12)))                                     # the truck driving in with the next pod
+		M.dline(cap, T, Vector3(-0.5 + i * 0.25, lane + 1.03, zc - 0.1), Vector3(-0.5 + i * 0.25, lane + 0.91, zc + 0.45), STEEL, Vector3(0, 1, 0.3))
+	M.dpx(cap, T, Vector3(2.36, lane, zc), AMBER, Vector3(1, 0, 0))
+	V.cage_truck(S, M.sub(T, Vector3(0.5, -lane, 0.12)))                                    # far bay: a truck on charge, about to lower its pod
 
 
 ## Bulwark APC Shed: hardened vehicle pen. Thick concrete walls and a slab roof under a layer of earth, open at the
@@ -863,32 +935,110 @@ static func drone_cage(S: Array, T: Dictionary) -> void:
 	M.dpx(dk, T, Vector3(-1.9, -1.9, 12.8), RED)
 
 
-## Kennel and Sensor Annex: low kennel block with a row of arched dog doors, a fenced run and a roof dish.
+## Kennel and Sensor Annex: a working-dog kennel after the standard military layout. A kennel block with one indoor
+## pen per dog, each with its own hatch to a fenced outdoor run under a shade roof; the kennel master's office and
+## feed room on the end; a fenced training yard in front with an A-frame, a hurdle and a tunnel. The sensor annex is
+## the upper storey over the office: a glazed watch room, and on its roof a turning ground radar, a camera ball, a
+## link mast and a dish; a row of listening posts along the kennel roof.
 static func kennel(S: Array, T: Dictionary) -> void:
 	var gr := _slab(S, T, 2, EARTH)
+	_top(gr, T, -3.8, 3.8, -3.8, 0.75, 0.12, CONC_D)
 	var pt := M.part(S, 1)
-	L.bx(pt, T, -3.6, 3.6, -3.6, -0.6, 0.0, 2.3, L.rp(CGH))
-	L.beam(pt, T, Vector3(0.0, -3.9, 3.0), Vector3(0.0, -0.3, 2.35), 7.6, 0.18, L.rp(ROOF))   # lean-to roof
+	var wall := Color8(160, 154, 138)
+	var mesh := Color(0.8, 0.82, 0.8, 0.18)
+	L.bx(pt, T, -3.7, 1.3, -3.7, -1.7, 0.12, 2.5, L.rp(wall))                               # kennel block
+	L.bx(pt, T, -3.8, 1.3, -3.8, -1.6, 2.5, 2.68, L.rp(ROOF))
+	_wr(pt, T, -3.7, 1.3, -1.7, 2.1, 2.4, TEAMG, true)
+	for i in 4:
+		var f0 := -3.7 + i * 1.25
+		_top(gr, T, f0 + 0.08, f0 + 1.17, -1.7, 0.6, 0.125, Color8(134, 132, 124))             # run floor
+		_wr(pt, T, f0 + 0.38, f0 + 0.92, -1.7, 0.14, 0.9, HOLE)                                # dog hatch
+		_wr(pt, T, f0 + 0.32, f0 + 0.98, -1.7, 0.9, 1.0, STEEL)
+		_wr(pt, T, f0 + 0.3, f0 + 1.0, -1.7, 1.45, 1.8, Color8(52, 58, 62))                    # vent louvre
+		M.dline(pt, T, Vector3(f0 + 0.3, -1.66, 1.62), Vector3(f0 + 1.0, -1.66, 1.62), STEEL, Vector3(0, 1, 0))
+	L.bx(pt, T, -3.75, 1.3, -1.7, -0.7, 2.02, 2.1, L.rp(Color8(96, 104, 100)))              # shade roof over the runs
+	var fn := M.part(S, 1)
+	var po: Array = L.rp(STEEL)
 	for i in 5:
-		var f0 := -3.2 + i * 1.35
-		_wr(pt, T, f0, f0 + 0.9, -0.6, 0.12, 0.9, HOLE)
-		M.dpoly(pt, T, [Vector3(f0, -0.58, 0.9), Vector3(f0 + 0.9, -0.58, 0.9), Vector3(f0 + 0.45, -0.58, 1.25)], HOLE, Vector3(0, 1, 0))
-	_wf(pt, T, 3.6, -2.8, -1.8, 0.12, 2.0, DARK)
-	var fn := M.part(S, 2)
-	var wire := Color8(150, 150, 140)
-	for i in 6:
-		L.rod(fn, T, Vector3(-3.6 + i * 1.44, 3.5, 0.1), Vector3(-3.6 + i * 1.44, 3.5, 1.7), 0.05, L.rp(STEEL_D), 3)
-	for r: float in [-0.6, 1.45]:
-		L.rod(fn, T, Vector3(3.6, r, 0.1), Vector3(3.6, r, 1.7), 0.05, L.rp(STEEL_D), 3)
-	for z: float in [0.6, 1.15, 1.7]:
-		M.dline(fn, T, Vector3(-3.6, 3.5, z), Vector3(3.6, 3.5, z), wire)
-		M.dline(fn, T, Vector3(3.6, -0.6, z), Vector3(3.6, 3.5, z), wire)
-	L.bx(fn, T, 1.0, 1.9, 1.0, 1.6, 0.1, 0.6, L.rp(WOOD))                                   # training ramp
-	var ds := M.part(S, 2)
-	L.rod(ds, T, Vector3(-2.2, -2.4, 2.7), Vector3(-2.2, -2.4, 4.0), 0.09, L.rp(STEEL_D), 4)
-	M.cyl(ds, T, Vector3(-2.0, -2.2, 4.4), Vector3(0.6, 0.5, 0.62), 1.15, 0.1, 10, L.rp(PALE), {"cap_t": 3})   # sensor dish
-	M.dpx(ds, T, Vector3(-1.6, -1.9, 4.8), LENS)
-	_top(ds, T, 1.0, 2.6, -3.0, -1.6, 2.9, TEAMG, true)
+		var f := -3.7 + i * 1.25 - (0.04 if i == 4 else -0.04)
+		for r: float in [-0.7, 0.6]:
+			L.rod(fn, T, Vector3(f, r, 0.12), Vector3(f, r, 2.05 if r < 0.0 else 1.9), 0.04, po, 3)
+		M.dpoly(fn, T, [Vector3(f, -1.7, 0.14), Vector3(f, 0.6, 0.14), Vector3(f, 0.6, 1.9), Vector3(f, -1.7, 1.9)], mesh, Vector3(1, 0, 0))   # run sides
+		M.dline(fn, T, Vector3(f, -1.7, 1.9), Vector3(f, 0.6, 1.9), STEEL)
+	M.dpoly(fn, T, [Vector3(-3.66, 0.6, 0.14), Vector3(1.26, 0.6, 0.14), Vector3(1.26, 0.6, 1.9), Vector3(-3.66, 0.6, 1.9)], mesh, Vector3(0, 1, 0))   # run gates
+	M.dline(fn, T, Vector3(-3.66, 0.6, 1.9), Vector3(1.26, 0.6, 1.9), STEEL)
+	M.dline(fn, T, Vector3(-3.66, 0.6, 1.0), Vector3(1.26, 0.6, 1.0), STEEL)
+	for i in 4:
+		M.dpx(fn, T, Vector3(-3.7 + i * 1.25 + 1.0, 0.62, 1.05), HAZ, Vector3(0, 1, 0))       # gate latches
+	var dg := M.part(S, 1)
+	_dog_fig(dg, M.sub(T, Vector3(-3.05, -0.25, 0.14), PI * 0.5), 0.0, 0.0, 0.0)             # dogs in their runs
+	_dog_fig(dg, M.sub(T, Vector3(-0.55, -0.5, 0.14), PI * 0.2), 0.0, 0.0, 0.0)
+	_dog_fig(dg, M.sub(T, Vector3(0.7, 0.0, 0.14), PI * 0.5), 0.0, 0.0, 0.0)
+	var of := M.part(S, 1)
+	L.bx(of, T, 1.3, 3.75, -3.7, -0.4, 0.12, 3.0, L.rp(CONC))                               # office and feed room
+	_wr(of, T, 1.75, 2.55, -0.4, 0.14, 2.15, DARK)                                          # door
+	_wr(of, T, 1.68, 2.62, -0.4, 2.15, 2.27, STEEL)
+	M.dpx(of, T, Vector3(2.45, -0.37, 1.15), HAZ, Vector3(0, 1, 0))
+	_wr(of, T, 2.85, 3.5, -0.4, 1.2, 2.0, GLASS)
+	_wf(of, T, 3.75, -3.2, -1.3, 1.2, 2.1, GLASS)
+	M.dline(of, T, Vector3(3.78, -2.25, 1.2), Vector3(3.78, -2.25, 2.1), STEEL, Vector3(1, 0, 0))
+	_wf(of, T, 3.75, -3.7, -0.4, 2.6, 2.9, TEAMG, true)
+	L.bx(of, T, 1.5, 3.75, -3.7, -1.0, 3.0, 5.1, L.rp(CGH))                                 # sensor annex: watch room
+	_wr(of, T, 1.62, 3.66, -1.0, 3.85, 4.6, Color8(40, 62, 74))
+	_wf(of, T, 3.75, -3.6, -1.1, 3.85, 4.6, Color8(40, 62, 74))
+	for i in 4:
+		M.dline(of, T, Vector3(1.62 + i * 0.68, -0.97, 3.85), Vector3(1.62 + i * 0.68, -0.97, 4.6), CGH, Vector3(0, 1, 0))
+		M.dline(of, T, Vector3(3.78, -3.6 + i * 0.83, 3.85), Vector3(3.78, -3.6 + i * 0.83, 4.6), CGH, Vector3(1, 0, 0))
+	L.bx(of, T, 1.4, 3.85, -3.8, -0.9, 5.1, 5.24, L.rp(ROOF))
+	for f: float in [1.4, 3.7]:                                                             # balcony rail and ladder
+		L.rod(of, T, Vector3(f, -0.45, 3.0), Vector3(f, -0.45, 3.9), 0.03, po, 3)
+	M.dline(of, T, Vector3(1.4, -0.45, 3.9), Vector3(3.7, -0.45, 3.9), STEEL)
+	M.dline(of, T, Vector3(1.4, -0.45, 3.45), Vector3(3.7, -0.45, 3.45), STEEL)
+	for s: float in [0.0, 0.35]:
+		M.dline(of, T, Vector3(3.78, -0.95 + s, 0.14), Vector3(3.78, -0.95 + s, 3.4), STEEL, Vector3(1, 0, 0))
+	for k in 9:
+		M.dline(of, T, Vector3(3.78, -0.95, 0.4 + k * 0.34), Vector3(3.78, -0.6, 0.4 + k * 0.34), STEEL, Vector3(1, 0, 0))
+	var rf := M.part(S, 2)
+	var zr := 5.24
+	L.cylz(rf, T, 2.7, -2.5, zr, zr + 0.75, 0.2, L.rp(STEEL_D), 6)                           # turning ground radar
+	M.box(rf, M.sub(T, Vector3(2.7, -2.5, zr + 1.2), 0.5), Vector3.ZERO, Vector3(0.12, 1.05, 0.42), L.rp(PALE))
+	L.rod(rf, T, Vector3(3.45, -1.25, zr), Vector3(3.45, -1.25, zr + 1.3), 0.05, L.rp(STEEL_D), 4)   # camera ball
+	L.cylz(rf, T, 3.45, -1.25, zr + 1.3, zr + 1.7, 0.24, L.rp(DARK), 8, {}, 0.12)
+	M.dpx(rf, T, Vector3(3.62, -1.2, zr + 1.45), LENS, Vector3(1, 0, 0))
+	_lattice(rf, T, 1.9, -3.3, zr, zr + 3.6, 0.28, 0.1)                                     # link mast
+	L.bx(rf, T, 1.98, 2.08, -3.6, -3.0, zr + 2.5, zr + 3.3, L.rp(PALE))
+	L.rod(rf, T, Vector3(1.9, -3.3, zr + 3.6), Vector3(1.9, -3.3, zr + 4.6), 0.02, L.rp(STEEL), 3)
+	M.dpx(rf, T, Vector3(1.9, -3.3, zr + 3.7), RED)
+	L.rod(rf, T, Vector3(3.3, -3.3, zr), Vector3(3.3, -3.3, zr + 0.6), 0.06, L.rp(STEEL_D), 4)   # dish
+	M.cyl(rf, T, Vector3(3.38, -3.25, zr + 0.95), Vector3(1.0, 0.25, 0.7), 0.62, 0.07, 10, L.rp(PALE), {}, 0.0, 0.2)
+	for i in 4:                                                                             # listening posts on the kennel roof
+		var f := -3.2 + i * 1.25
+		L.rod(rf, T, Vector3(f, -3.0, 2.68), Vector3(f, -3.0, 3.5), 0.03, L.rp(STEEL_D), 3)
+		L.cylz(rf, T, f, -3.0, 3.5, 3.72, 0.13, L.rp(DARK), 6)
+	L.bx(rf, T, -2.2, -1.2, -2.6, -1.9, 2.68, 3.2, L.rp(CGD))                               # cooler
+	_disc(rf, T, Vector3(-1.7, -2.25, 3.2), 0.3, DARK, 10)
+	_flag(rf, T, 1.6, -1.2, 5.24, 7.4)
+	var yd := M.part(S, 1)
+	for f: float in [-3.7, -2.2, -0.7, 0.8, 2.2, 3.7]:                                      # training yard fence
+		L.rod(yd, T, Vector3(f, 3.7, 0.1), Vector3(f, 3.7, 1.3), 0.035, po, 3)
+	for r: float in [0.75, 2.2]:
+		L.rod(yd, T, Vector3(3.7, r, 0.1), Vector3(3.7, r, 1.3), 0.035, po, 3)
+	for z: float in [0.7, 1.28]:
+		M.dline(yd, T, Vector3(-3.7, 3.7, z), Vector3(2.2, 3.7, z), STEEL)
+		M.dline(yd, T, Vector3(3.7, 0.75, z), Vector3(3.7, 2.2, z), STEEL)
+	_gable(yd, T, -3.3, -2.5, 1.1, 3.2, 0.12, 1.35, WOOD)                                   # A-frame
+	for r: float in [1.25, 3.05]:
+		M.dline(yd, T, Vector3(-3.3, r, 0.2), Vector3(-2.5, r, 0.2), HAZ)
+	for r: float in [1.3, 2.9]:                                                             # hurdle
+		L.rod(yd, T, Vector3(-0.9, r, 0.1), Vector3(-0.9, r, 0.95), 0.04, L.rp(WHITE), 3)
+	L.rod(yd, T, Vector3(-0.9, 1.3, 0.62), Vector3(-0.9, 2.9, 0.62), 0.035, L.rp(RED), 3)
+	L.rod(yd, T, Vector3(-0.9, 1.3, 0.38), Vector3(-0.9, 2.9, 0.38), 0.035, L.rp(WHITE), 3)
+	L.cylf(yd, T, 0.5, 2.3, 0.42, 0.54, L.rp(Color8(62, 96, 150)), 10, {}, -1.0, 2.1)       # tunnel
+	var mouth: Array = []
+	for k in 10:
+		mouth.append(Vector3(2.32, 2.1 + cos(TAU * k / 10.0) * 0.33, 0.54 + sin(TAU * k / 10.0) * 0.33))
+	M.dpoly(yd, T, mouth, HOLE, Vector3(1, 0, 0))
+	_dog_fig(yd, M.sub(T, Vector3(-1.9, 2.1, 0.12)), 0.0, 0.0, 0.0)                         # a dog running the course
 
 
 ## Seismic Bay: listening station. A low earth-topped concrete instrument bay (the recorder room and the crawler's
@@ -1343,3 +1493,214 @@ static func _quad(pt: Dictionary, T: Dictionary, c: Vector3) -> void:
 			M.dline(pt, T, c + Vector3(0, 0, 0.2), m, Color8(30, 32, 34))
 			_disc(pt, T, m, 0.17, Color8(150, 156, 150), 6)
 	M.dpx(pt, T, c + Vector3(0.17, 0.0, 0.16), LENS, Vector3(1, 0, 0))
+
+
+## Point at angle a and radius rad round the centre c, at height z.
+static func _pol(c: Vector2, a: float, rad: float, z: float) -> Vector3:
+	return Vector3(c.x + cos(a) * rad, c.y + sin(a) * rad, z)
+
+
+## A working dog standing with its nose toward +f.
+static func _dog_fig(pt: Dictionary, T: Dictionary, f: float, r: float, z0: float) -> void:
+	var c: Array = L.rp(Color8(104, 78, 50))
+	var d: Array = L.rp(Color8(50, 40, 32))
+	for sf: float in [-0.3, 0.27]:
+		for s: float in [-1.0, 1.0]:
+			L.bx(pt, T, f + sf - 0.05, f + sf + 0.05, r + s * 0.1 - 0.04, r + s * 0.1 + 0.04, z0, z0 + 0.42, d, Vector3.ZERO, {"edge": false})
+	L.bx(pt, T, f - 0.42, f + 0.36, r - 0.14, r + 0.14, z0 + 0.38, z0 + 0.68, c)
+	L.bx(pt, T, f + 0.3, f + 0.6, r - 0.11, r + 0.11, z0 + 0.62, z0 + 0.9, c)
+	L.bx(pt, T, f + 0.6, f + 0.76, r - 0.06, r + 0.06, z0 + 0.62, z0 + 0.76, d, Vector3.ZERO, {"edge": false})
+	M.dpx(pt, T, Vector3(f + 0.36, r - 0.1, z0 + 0.96), Color8(50, 40, 32))
+	M.dpx(pt, T, Vector3(f + 0.36, r + 0.1, z0 + 0.96), Color8(50, 40, 32))
+	M.dline(pt, T, Vector3(f - 0.42, r, z0 + 0.66), Vector3(f - 0.68, r, z0 + 0.86), Color8(104, 78, 50))
+
+
+## The raised deck both bomber pads share: a concrete podium 2.4 m high and 12.75 m square, topped with one unbroken
+## heat-resistant slab (joints and sealant do not survive jet lift, so real vertical landing pads are poured in one
+## piece). Touchdown circle, a centre line on the diagonal the bomber parks along, flush edge lights, tie-down points
+## and an open blast grate under the engines that vents out through louvres in the podium wall. The bomber is drawn
+## parked corner to corner, which is how a 17 m wing fits. Returns the deck part.
+static func _bomber_deck(S: Array, T: Dictionary) -> Dictionary:
+	_slab(S, T, 4, ASPH)
+	var pt := M.part(S, 1)
+	var lo := PAD_LO
+	var hi := PAD_HI
+	var dz := PAD_Z
+	L.bx(pt, T, lo, hi, lo, hi, 0.12, dz, L.rp(Color8(140, 140, 132)))                      # podium
+	_top(pt, T, lo + 0.45, hi - 0.45, lo + 0.45, hi - 0.45, dz, Color8(98, 100, 98))        # one-piece hot slab
+	var z := dz + 0.04
+	for e: Array in [[lo + 0.45, lo + 0.45, hi - 0.45, lo + 0.45], [hi - 0.45, lo + 0.45, hi - 0.45, hi - 0.45], [hi - 0.45, hi - 0.45, lo + 0.45, hi - 0.45],
+			[lo + 0.45, hi - 0.45, lo + 0.45, lo + 0.45]]:
+		M.dline(pt, T, Vector3(e[0], e[1], z), Vector3(e[2], e[3], z), WHITE, Vector3(0, 0, 1))
+	var cc := Vector3(3.0, 3.0, z)
+	for k in 36:
+		var a := TAU * k / 36.0
+		var b := TAU * (k + 1) / 36.0
+		for rr: float in [3.6, 3.74]:
+			M.dline(pt, T, cc + Vector3(cos(a), sin(a), 0) * rr, cc + Vector3(cos(b), sin(b), 0) * rr, HAZ, Vector3(0, 0, 1))   # touchdown circle
+	M.dline(pt, T, Vector3(1.6, 1.6, z), Vector3(7.0, 7.0, z), HAZ, Vector3(0, 0, 1))      # parking line on the diagonal
+	M.dline(pt, T, Vector3(1.6, 1.7, z), Vector3(7.0, 7.1, z), HAZ, Vector3(0, 0, 1))
+	_top(pt, T, 1.0, 2.6, 1.0, 2.6, dz + 0.01, Color8(40, 42, 42))                          # blast grate under the engines
+	for i in 5:
+		M.dline(pt, T, Vector3(1.0 + i * 0.4, 1.0, z), Vector3(1.0 + i * 0.4, 2.6, z), Color8(84, 86, 84), Vector3(0, 0, 1))
+		M.dline(pt, T, Vector3(1.0, 1.0 + i * 0.4, z), Vector3(2.6, 1.0 + i * 0.4, z), Color8(84, 86, 84), Vector3(0, 0, 1))
+	for i in 8:
+		var o := lo + 0.2 + i * (hi - lo - 0.4) / 7.0
+		for e: Array in [[o, lo + 0.2], [o, hi - 0.2], [lo + 0.2, o], [hi - 0.2, o]]:
+			M.dpx(pt, T, Vector3(e[0], e[1], z + 0.02), LENS, Vector3(0, 0, 1))                  # flush edge lights
+	for e: Array in [[5.6, 0.6], [0.6, 5.6], [5.6, 5.6], [0.4, 0.4]]:
+		M.dpx(pt, T, Vector3(e[0], e[1], z), DARK, Vector3(0, 0, 1))                           # tie-down points
+	_wf(pt, T, hi, lo, hi, dz - 0.22, dz, HAZ)                                              # deck edge
+	_wr(pt, T, lo, hi, hi, dz - 0.22, dz, HAZ)
+	_wf(pt, T, hi, -1.0, 3.0, 0.9, 1.5, TEAMG, true)
+	for i in 3:                                                                             # blast louvres in the podium
+		var f0 := 0.2 + i * 1.3
+		_wr(pt, T, f0, f0 + 1.0, hi, 0.5, 1.6, Color8(46, 48, 50))
+		for k in 4:
+			M.dline(pt, T, Vector3(f0, hi + 0.04, 0.7 + k * 0.25), Vector3(f0 + 1.0, hi + 0.04, 0.7 + k * 0.25), STEEL_D, Vector3(0, 1, 0))
+	for e: Array in [[hi - 0.25, hi - 0.25], [hi - 0.25, lo + 0.25]]:                        # fire monitors
+		L.cylz(pt, T, e[0], e[1], dz, dz + 0.7, 0.14, L.rp(RED), 6)
+		L.rod(pt, T, Vector3(e[0], e[1], dz + 0.7), Vector3(e[0] - 0.5, e[1] - 0.2 * signf(e[1]), dz + 0.95), 0.05, L.rp(RED), 4)
+	V.bomber(S, M.sub(T, Vector3(3.0, 3.0, dz), PI * 0.25), -1)
+	return pt
+
+
+## Bomber Pad, bomb load: the shared raised deck with a flight control block along its back edge. Ground floor at
+## yard level; the operators' floor above it looks straight out over the deck through a long window and has its own
+## door onto the deck; a glazed visual control cab stands on the roof at the deck end. Radome and satellite dish for
+## flying the bomber beyond line of sight, and a small tracking dish for take-off and landing, the split real drone
+## bases use. Bombs come up from a magazine inside the podium on a deck lift behind the tail and are towed to the bay
+## on trolleys; the magazine's own delivery door is in the podium's front wall.
+static func bomber_pad_a(S: Array, T: Dictionary) -> void:
+	var pt := _bomber_deck(S, T)
+	var lo := PAD_LO
+	var hi := PAD_HI
+	var dz := PAD_Z
+	_door_f(pt, T, hi, 4.4, 6.9, 2.0, Color8(74, 78, 74))                                   # magazine delivery door
+	_wf(pt, T, hi, 4.3, 7.0, 2.0, 2.12, HAZ)
+	var lf := M.part(S, 1)
+	_top(lf, T, -4.1, -1.3, -3.8, -1.2, dz + 0.02, HAZ)                                     # ordnance lift, up
+	_top(lf, T, -3.75, -1.65, -3.45, -1.55, dz + 0.03, Color8(70, 72, 72))
+	var ob: Array = L.rp(Color8(78, 86, 64))
+	for e: Array in [[-2.7, -2.5], [0.2, -1.6]]:                                           # bomb trolleys: one on the lift, one on its way
+		var bf: float = e[0]
+		var br: float = e[1]
+		L.bx(lf, T, bf - 0.95, bf + 0.95, br - 0.6, br + 0.6, dz + 0.3, dz + 0.42, L.rp(OCHRE))
+		for s: float in [-1.0, 1.0]:
+			L.bx(lf, T, bf + s * 0.7 - 0.12, bf + s * 0.7 + 0.12, br - 0.62, br + 0.62, dz + 0.04, dz + 0.3, L.rp(DARK), Vector3.ZERO, {"edge": false})
+			L.cylf(lf, T, bf - 0.75, bf + 0.45, 0.2, dz + 0.64, ob, 8, {}, -1.0, br + s * 0.3)
+			L.cylf(lf, T, bf + 0.45, bf + 0.9, 0.2, dz + 0.64, ob, 8, {}, 0.03, br + s * 0.3)
+			M.dpx(lf, T, Vector3(bf + 0.2, br + s * 0.3, dz + 0.86), OCHRE, Vector3(0, 0, 1))
+	var tw := M.part(S, 1)
+	var b0 := -7.7
+	L.bx(tw, T, b0, lo, b0, -1.0, 0.12, 5.4, L.rp(CONC))                                    # flight control block
+	_wf(tw, T, lo, -7.2, -3.0, 3.5, 4.6, Color8(40, 62, 74))                                # operators' floor window, over the deck
+	for i in 6:
+		M.dline(tw, T, Vector3(lo + 0.04, -7.2 + i * 0.84, 3.5), Vector3(lo + 0.04, -7.2 + i * 0.84, 4.6), CONC, Vector3(1, 0, 0))
+	_wf(tw, T, lo, -2.4, -1.5, dz, dz + 2.0, DARK)                                          # door onto the deck
+	_wf(tw, T, lo, -2.5, -1.4, dz + 2.0, dz + 2.12, HAZ)
+	_wr(tw, T, -7.2, -5.2, -1.0, 3.5, 4.6, Color8(40, 62, 74))
+	_wr(tw, T, -6.7, -5.8, -1.0, 0.14, 2.1, DARK)                                           # yard door
+	_wr(tw, T, b0, lo, -1.0, 4.9, 5.25, TEAMG, true)
+	_wf(tw, T, lo, b0, -1.0, 4.9, 5.25, TEAMG, true)
+	L.bx(tw, T, -7.5, -5.2, -4.1, -1.25, 5.4, 7.5, L.rp(CGH))                             # visual control cab
+	_wf(tw, T, -5.2, -4.0, -1.35, 6.05, 7.15, Color8(40, 62, 74))
+	_wr(tw, T, -7.4, -5.3, -1.25, 6.05, 7.15, Color8(40, 62, 74))
+	for i in 4:
+		M.dline(tw, T, Vector3(-5.17, -4.0 + i * 0.88, 6.05), Vector3(-5.17, -4.0 + i * 0.88, 7.15), CGH, Vector3(1, 0, 0))
+		M.dline(tw, T, Vector3(-7.4 + i * 0.7, -1.22, 6.05), Vector3(-7.4 + i * 0.7, -1.22, 7.15), CGH, Vector3(0, 1, 0))
+	L.bx(tw, T, -7.65, -5.0, -4.25, -1.05, 7.5, 7.66, L.rp(ROOF))
+	var rf := M.part(S, 2)
+	L.cylz(rf, T, -6.35, -6.3, 5.4, 6.2, 1.0, L.rp(PALE), 12)                                # radome
+	L.cylz(rf, T, -6.35, -6.3, 6.2, 6.9, 1.0, L.rp(PALE), 12, {}, 0.62)
+	L.cylz(rf, T, -6.35, -6.3, 6.9, 7.2, 0.62, L.rp(PALE), 12, {}, 0.15)
+	L.rod(rf, T, Vector3(-5.6, -4.9, 5.4), Vector3(-5.6, -4.9, 6.1), 0.07, L.rp(STEEL_D), 4)   # satellite dish
+	M.cyl(rf, T, Vector3(-5.5, -4.85, 6.55), Vector3(0.7, 0.3, 1.0), 0.75, 0.07, 12, L.rp(PALE), {}, 0.0, 0.25)
+	L.rod(rf, T, Vector3(-5.6, -2.0, 7.66), Vector3(-5.6, -2.0, 8.2), 0.06, L.rp(STEEL_D), 4)  # take-off and landing tracking dish
+	M.cyl(rf, T, Vector3(-5.5, -1.95, 8.45), Vector3(1.0, 1.0, 0.25), 0.45, 0.06, 10, L.rp(PALE), {}, 0.0, 0.15)
+	_lattice(rf, T, -6.9, -3.6, 7.66, 10.4, 0.25, 0.09)
+	L.rod(rf, T, Vector3(-6.9, -3.6, 10.4), Vector3(-6.9, -3.6, 11.3), 0.02, L.rp(STEEL), 3)
+	M.dpx(rf, T, Vector3(-6.9, -3.6, 10.5), RED)
+	_flag(rf, T, -7.4, -7.4, 5.4, 8.0)
+
+
+## Bomber Pad, swarm load: the shared raised deck with a carrier-style island on its back corner and the drone store
+## along its side. The island is three storeys with a glazed bridge that wraps the two faces over the deck; on its
+## roof the flat array panels and whip aerials that hold the links to a whole swarm at once. The store is a wall of
+## canister cells facing the deck: swarm drones are kept folded in launch tubes, six tubes to a pallet, and a rail
+## loader on the store roof swings a pallet out to the bomber's bay. One pallet is drawn on a trolley behind the tail.
+static func bomber_pad_b(S: Array, T: Dictionary) -> void:
+	var pt := _bomber_deck(S, T)
+	var lo := PAD_LO
+	var dz := PAD_Z
+	var b0 := -7.7
+	var st := M.part(S, 1)
+	var top := 4.5
+	L.bx(st, T, lo, 3.6, b0, lo, 0.12, top, L.rp(CONC))                                     # drone store
+	_wr(st, T, lo, 3.6, lo, top - 0.3, top, TEAMG, true)
+	for i in 9:                                                                             # canister cells, two rows
+		for k in 2:
+			var f0 := lo + 0.25 + i * 0.92
+			var z0 := dz + 0.2 + k * 0.85
+			var opened := (i == 2 and k == 0) or (i == 5 and k == 1) or (i == 6 and k == 0)
+			_wr(st, T, f0, f0 + 0.72, lo, z0, z0 + 0.7, Color8(30, 32, 34) if opened else Color8(86, 92, 100))
+			if opened:
+				for q in 3:
+					M.dpx(st, T, Vector3(f0 + 0.14 + q * 0.22, lo + 0.03, z0 + 0.22), PALE, Vector3(0, 1, 0))
+					M.dpx(st, T, Vector3(f0 + 0.14 + q * 0.22, lo + 0.03, z0 + 0.48), PALE, Vector3(0, 1, 0))
+			else:
+				M.dline(st, T, Vector3(f0, lo + 0.03, z0 + 0.35), Vector3(f0 + 0.72, lo + 0.03, z0 + 0.35), Color8(124, 130, 138), Vector3(0, 1, 0))
+	_door_f(st, T, 3.6, -7.2, -5.1, 2.1, Color8(74, 78, 74))                                # store delivery door
+	var ld := M.part(S, 2)
+	var oc: Array = L.rp(OCHRE)
+	L.beam(ld, T, Vector3(lo + 0.2, lo - 0.35, top + 0.25), Vector3(3.5, lo - 0.35, top + 0.25), 0.25, 0.25, oc)   # loader rail
+	L.bx(ld, T, 0.5, 1.3, lo - 0.75, lo + 0.05, top + 0.38, top + 0.95, L.rp(CGD))          # loader carriage
+	L.beam(ld, T, Vector3(0.9, lo - 0.3, top + 0.8), Vector3(0.9, -1.3, top + 0.8), 0.22, 0.26, oc)   # loader arm, swung out over the deck
+	M.dline(ld, T, Vector3(0.9, -1.5, top + 0.67), Vector3(0.9, -1.5, dz + 1.75), Color8(30, 30, 30))
+	_canister_pallet(ld, T, Vector3(0.9, -1.5, dz + 0.95))                                  # a pallet on the hook
+	L.bx(ld, T, -1.8, -0.2, -2.9, -1.9, dz + 0.3, dz + 0.42, oc)                            # a pallet on its trolley behind the tail
+	for s: float in [-1.0, 1.0]:
+		L.bx(ld, T, -1.0 + s * 0.6 - 0.12, -1.0 + s * 0.6 + 0.12, -2.92, -1.88, dz + 0.04, dz + 0.3, L.rp(DARK), Vector3.ZERO, {"edge": false})
+	_canister_pallet(ld, T, Vector3(-1.0, -2.4, dz + 0.42))
+	var tw := M.part(S, 1)
+	L.bx(tw, T, b0, lo, b0, lo, 0.12, 7.6, L.rp(CGH))                                       # island
+	L.bx(tw, T, b0, lo + 0.5, b0, lo + 0.5, 5.3, 5.48, L.rp(ROOF))                          # bridge wing
+	_wf(tw, T, lo, b0 + 0.15, lo - 0.15, 5.9, 7.0, Color8(40, 62, 74))                      # wrap-round bridge windows
+	_wr(tw, T, b0 + 0.15, lo - 0.15, lo, 5.9, 7.0, Color8(40, 62, 74))
+	for i in 4:
+		M.dline(tw, T, Vector3(lo + 0.04, b0 + 0.15 + i * 0.93, 5.9), Vector3(lo + 0.04, b0 + 0.15 + i * 0.93, 7.0), CGH, Vector3(1, 0, 0))
+		M.dline(tw, T, Vector3(b0 + 0.15 + i * 0.93, lo + 0.04, 5.9), Vector3(b0 + 0.15 + i * 0.93, lo + 0.04, 7.0), CGH, Vector3(0, 1, 0))
+	_wf(tw, T, lo, -6.1, -5.3, dz, dz + 2.0, DARK)                                          # door onto the deck
+	_wf(tw, T, lo, -6.2, -5.2, dz + 2.0, dz + 2.12, HAZ)
+	_wf(tw, T, lo, b0, lo, 4.7, 5.05, TEAMG, true)
+	for k in 2:
+		_wr(tw, T, -7.0, -6.2, lo, 0.9 + k * 1.7, 1.6 + k * 1.7, Color8(40, 62, 74))
+	L.bx(tw, T, b0 - 0.1, lo + 0.1, b0 - 0.1, lo + 0.1, 7.6, 7.76, L.rp(ROOF))
+	var rf := M.part(S, 2)
+	var zr := 7.76
+	for e: Array in [[0.0, 0.0], [PI * 0.5, 1.0]]:                                          # swarm link arrays, one facing each deck side
+		var yaw: float = e[0]
+		var Ta := M.sub(T, Vector3(-5.5 if yaw == 0.0 else -6.6, -6.6 if yaw == 0.0 else -5.5, zr + 1.0), yaw, -0.22)
+		M.box(rf, Ta, Vector3.ZERO, Vector3(0.08, 0.95, 0.8), L.rp(Color8(196, 198, 190)))
+		for i in 3:
+			M.dline(rf, Ta, Vector3(0.1, -0.95, -0.4 + i * 0.4), Vector3(0.1, 0.95, -0.4 + i * 0.4), STEEL_D, Vector3(1, 0, 0))
+			M.dline(rf, Ta, Vector3(0.1, -0.48 + i * 0.48, -0.8), Vector3(0.1, -0.48 + i * 0.48, 0.8), STEEL_D, Vector3(1, 0, 0))
+		L.rod(rf, T, Vector3(-5.75 if yaw == 0.0 else -6.6, -6.6 if yaw == 0.0 else -5.75, zr), Vector3(-5.6 if yaw == 0.0 else -6.6, -6.6 if yaw == 0.0 else -5.6, zr + 0.9), 0.06,
+			L.rp(STEEL_D), 4)
+	_lattice(rf, T, -6.9, -6.9, zr, zr + 3.2, 0.3, 0.1)
+	L.rod(rf, T, Vector3(-6.9, -7.5, zr + 2.5), Vector3(-6.9, -6.3, zr + 2.5), 0.03, L.rp(STEEL), 3)   # yardarm
+	for s: float in [-0.6, 0.0, 0.6]:
+		L.rod(rf, T, Vector3(-6.9, -6.9 + s, zr + 2.5 if s != 0.0 else zr + 3.2), Vector3(-6.9, -6.9 + s, zr + 4.3), 0.02, L.rp(STEEL), 3)   # whips
+	M.dpx(rf, T, Vector3(-6.9, -6.9, zr + 3.3), RED)
+	L.cylz(rf, T, -5.7, -5.7, zr, zr + 0.5, 0.4, L.rp(PALE), 8, {}, 0.3)                     # satcom dome
+	L.cylz(rf, T, -5.7, -5.7, zr + 0.5, zr + 0.75, 0.3, L.rp(PALE), 8, {}, 0.08)
+	_flag(st, T, 3.4, -7.5, top, top + 2.4)
+
+
+## A pallet of six swarm-drone launch tubes, tube ends toward +f, standing on c.
+static func _canister_pallet(pt: Dictionary, T: Dictionary, c: Vector3) -> void:
+	L.bx(pt, T, c.x - 0.75, c.x + 0.75, c.y - 0.48, c.y + 0.48, c.z, c.z + 0.78, L.rp(Color8(70, 78, 88)))
+	for i in 3:
+		for k in 2:
+			M.dpx(pt, T, Vector3(c.x + 0.77, c.y - 0.3 + i * 0.3, c.z + 0.22 + k * 0.34), PALE, Vector3(1, 0, 0))
+	M.dline(pt, T, Vector3(c.x - 0.75, c.y + 0.5, c.z + 0.39), Vector3(c.x + 0.75, c.y + 0.5, c.z + 0.39), HAZ, Vector3(0, 1, 0))
