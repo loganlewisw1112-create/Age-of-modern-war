@@ -133,14 +133,26 @@ static func mb04(S: Array, T: Dictionary) -> void:
 	var rad := 1.22
 	var yaws := [0.0, 0.3, 0.62]
 	var hl := [1.35, 1.3, 1.25]
-	var head := Vector2(3.0, 0.5)
+	# The body is a chain: each segment follows the one ahead. Still, it holds the bent design pose. Moving, a wave
+	# runs from the head to the tail (L.WAVE): side to side on the level, up and down when it climbs or dives.
+	var still := L.WAVE < 0.0
+	var poses: Array = []
+	var head := Vector3(3.0, 0.5, zc) if still else Vector3(3.6, 0.0, zc)
+	var mean := Vector3.ZERO
 	for i in 3:
-		var a: float = yaws[i] + 0.2 * L.wave(i)                                            # the body snakes as it moves
+		var a: float = yaws[i] if still else (0.0 if L.WAVE_V else 0.44 * L.wave(i))
+		var p: float = 0.0 if still or not L.WAVE_V else 0.3 * L.wave(i)
 		var h: float = hl[i]
-		var d := Vector2(cos(a), sin(a))
-		var c := head - d * h
-		head = c - d * (h + 0.22)
-		var Ti := M.sub(T, Vector3(c.x, c.y, 0.0), a)
+		var d := Vector3(cos(p) * cos(a), cos(p) * sin(a), sin(p))
+		var ca := head - d * h                                                                # segment centre, on its axis
+		head = ca - d * (h + 0.22)
+		poses.append([ca - Vector3(-sin(p) * cos(a), -sin(p) * sin(a), cos(p)) * zc, a, p])
+		mean += ca / 3.0
+	var shift := Vector3.ZERO if still else Vector3(0.0, -mean.y, 0.3 - (mean.z - zc) if L.WAVE_V else 0.0)
+	for i in 3:
+		var a: float = poses[i][1]
+		var h: float = hl[i]
+		var Ti := M.sub(T, (poses[i][0] as Vector3) + shift, a, float(poses[i][2]))
 		L.tracks(S, Ti, -h + 0.25, h - 0.25, 0.82, 0.45, 0.42)
 		var pt := M.part(S, 1)
 		L.cylf(pt, Ti, -h, h, rad, zc, L.rp(HULL if i != 1 else HULL_D), 14)
@@ -396,7 +408,18 @@ static func _hexsec(s: float) -> PackedVector2Array:
 ## ground where it is told to: a probe spike breaks surface first, and the portal collar round its neck stays behind
 ## as the frame of the exit.
 static func mb11(S: Array, T: Dictionary) -> void:
-	T = M.sub(T, Vector3.ZERO, 0.07 * L.wave(1.0), -0.03 * L.wave(1.0))                    # the tail follows the head's wave
+	# Still, the head holds the pitched-up design pose. Moving, a wave runs from the head into the tail (L.WAVE):
+	# side to side on the level, up and down (porpoising) when it climbs or dives.
+	var still := L.WAVE < 0.0
+	var fy := 0.0
+	var fp := deg_to_rad(32.0)
+	if not still and L.WAVE_V:
+		T = M.sub(T, Vector3(0.0, 0.0, 0.45 + 0.4 * L.wave(0.5)), 0.0, 0.16 * L.wave(1.0))
+		fp = deg_to_rad(12.0) + 0.42 * L.wave(0.0)
+	elif not still:
+		T = M.sub(T, Vector3(0.0, 0.75 * L.wave(0.5), 0.0), 0.3 * L.wave(1.0))
+		fy = 0.5 * L.wave(0.0)
+		fp = deg_to_rad(8.0)
 	L.tracks(S, T, -4.3, -0.5, 0.82, 0.5, 0.45)
 	var pt := M.part(S, 1)
 	var zc := 1.32
@@ -415,9 +438,10 @@ static func mb11(S: Array, T: Dictionary) -> void:
 	L.cylf(pt, T, -0.9, -0.15, 0.86, zc, L.rp(DARK), 12)                                    # pitch knuckle
 	for s: float in [-1.0, 1.0]:
 		L.bx(pt, T, -0.6, 2.0, s * 0.82 - 0.22, s * 0.82 + 0.22, 0.0, 0.2, L.rp(STEEL_D), Vector3(0.0, 0.3, 0.0))   # front skid
-		L.rod(pt, T, Vector3(1.2, s * 0.82, 0.2), Vector3(1.77, s * 0.62, 1.6), 0.13, L.rp(STEEL), 6)             # pitch ram
+		if still:
+			L.rod(pt, T, Vector3(1.2, s * 0.82, 0.2), Vector3(1.77, s * 0.62, 1.6), 0.13, L.rp(STEEL), 6)         # pitch ram
 		L.cylz(pt, T, 1.2, s * 0.82, 0.2, 0.42, 0.2, L.rp(OCHRE), 6)
-	var T2 := M.sub(T, Vector3(-0.4, 0.0, zc), 0.1 * L.wave(0.0), deg_to_rad(32.0 + 13.0 * L.wave(0.0)))   # porpoising head
+	var T2 := M.sub(T, Vector3(-0.4, 0.0, zc), fy, fp)
 	var fr := M.part(S, 2)
 	L.cylf(fr, T2, 0.1, 3.5, 1.0, 0.0, sk, 14)                                              # front body, pitched up
 	for i in 3:

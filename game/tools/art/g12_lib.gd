@@ -30,6 +30,8 @@ static var SPIN := 0.0
 ## Body wave for the worm-like borers (Delver, Phantom): phase 0..1 of one travelling wave, or -1 for the still
 ## design pose. Three frames a third of a phase apart loop.
 static var WAVE := -1.0
+## The wave runs up and down (climbing or diving) instead of side to side (level travel).
+static var WAVE_V := false
 
 
 ## Wave offset (-1..1) for body section i (0 = head) at the current WAVE phase; 0 when the wave is off.

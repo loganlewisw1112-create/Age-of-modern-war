@@ -17,16 +17,16 @@
     "units/a_mb_atlas_mask.png": "d931e01171730e0988a89774674af64d",
     "units/a_mb_badger.png": "9dc6b70d1e819f81194d11eba5f0e77f",
     "units/a_mb_badger_mask.png": "dff134b1ca803633006512f595a105ef",
-    "units/a_mb_delver.png": "cb4933913dbe3df776c01434bf8fa6c8",
-    "units/a_mb_delver_mask.png": "c9986ab2fabff92600a361f0ef8c92a2",
+    "units/a_mb_delver.png": "50f4fa1e2e21c84fb98676d0278c2faa",
+    "units/a_mb_delver_mask.png": "c54316aa3b5115ed49f04bc5de118015",
     "units/a_mb_ironclad.png": "748a0361d7432986a46fa8ba7eaac085",
     "units/a_mb_ironclad_mask.png": "91cbe54fddda9dd567f4dc046d210e1c",
     "units/a_mb_leviathan.png": "029cd95b3e092fdefdf47935bab5bee4",
     "units/a_mb_leviathan_mask.png": "bd5da9c5a6c99c9f5ece109e08eab179",
     "units/a_mb_needle.png": "a55ae25918cbd44b5f9a964f97396e40",
     "units/a_mb_needle_mask.png": "2f8841c8e111fbc4f414d63d76d652bd",
-    "units/a_mb_phantom.png": "a7a119ca3e03027b1b76e97973c7c947",
-    "units/a_mb_phantom_mask.png": "8ef953904a5a8899d2649e5666d1fc59",
+    "units/a_mb_phantom.png": "1734a71a65bdd925629e1866601851b8",
+    "units/a_mb_phantom_mask.png": "a75cfb7455a653cc087f0b505d21a2e5",
     "units/a_mb_striker.png": "669e2fb11a90ec042ab89022fa8c7073",
     "units/a_mb_striker_mask.png": "3acf7fb37873d74ad31813bf998bbc2f",
     "units/a_mb_titan.png": "b2ee78481b7eb6ffc4914018461dcd9d",
@@ -39,11 +39,11 @@
     "units/a_mb_wraith_mask.png": "1ff0790793b36c4dc2d8e0225ed7725e",
     "wrecks/a_mb_atlas_wreck.png": "c33e1438c7d45f2c1c5fd183ca6036c3",
     "wrecks/a_mb_badger_wreck.png": "1a65a381d888822efa64b6fd0857bdf2",
-    "wrecks/a_mb_delver_wreck.png": "989bfb2963e44c77a848737569b09e25",
+    "wrecks/a_mb_delver_wreck.png": "b9d36fcb7ef424a192337bd818199133",
     "wrecks/a_mb_ironclad_wreck.png": "7d63d79c60c7c5ff53eb1f4c38f3f2ad",
     "wrecks/a_mb_leviathan_wreck.png": "ab7261f0cf02cc5b86dc36aa46070870",
     "wrecks/a_mb_needle_wreck.png": "77ee046cfd830462b3a677aff3e57267",
-    "wrecks/a_mb_phantom_wreck.png": "f9619b6d37a57b5ab2495cc1d660bf55",
+    "wrecks/a_mb_phantom_wreck.png": "8c6ee6c9cde39c66f252db0e2cd9175c",
     "wrecks/a_mb_striker_wreck.png": "60900c2a5b42f1b1423a44155f550491",
     "wrecks/a_mb_titan_wreck.png": "dc4576808e4e9b68098c2402b8aece30",
     "wrecks/a_mb_viper_wreck.png": "fb9d042a676508c54a4e9d2d1af42b7b",
@@ -164,15 +164,15 @@
     },
     "a_mb_delver": {
       "facings": 8,
-      "fh": 96,
+      "fh": 98,
       "file": "wrecks/a_mb_delver_wreck.png",
       "frames": [
         "wreck"
       ],
       "fw": 156,
       "pivot": [
-        77,
-        57
+        75,
+        58
       ]
     },
     "a_mb_ironclad": {
@@ -216,15 +216,15 @@
     },
     "a_mb_phantom": {
       "facings": 8,
-      "fh": 114,
+      "fh": 118,
       "file": "wrecks/a_mb_phantom_wreck.png",
       "frames": [
         "wreck"
       ],
-      "fw": 160,
+      "fw": 164,
       "pivot": [
-        78,
-        74
+        79,
+        77
       ]
     },
     "a_mb_striker": {
@@ -626,7 +626,7 @@
         "v": 1
       },
       "facings": 8,
-      "fh": 96,
+      "fh": 98,
       "file": "units/a_mb_delver.png",
       "frames": [
         "idle",
@@ -637,6 +637,18 @@
         "bore_0",
         "bore_1",
         "bore_2",
+        "worm_0",
+        "worm_1",
+        "worm_2",
+        "worm_3",
+        "worm_4",
+        "worm_5",
+        "dive_0",
+        "dive_1",
+        "dive_2",
+        "dive_3",
+        "dive_4",
+        "dive_5",
         "recoil",
         "damaged"
       ],
@@ -649,9 +661,17 @@
           "bore_2"
         ],
         "budget": 2097152,
-        "bytes": 2310744,
+        "bytes": 4970264,
         "class": "vehicle",
         "detail_level": "DL7-3",
+        "dive_frames": [
+          "dive_0",
+          "dive_1",
+          "dive_2",
+          "dive_3",
+          "dive_4",
+          "dive_5"
+        ],
         "key_frames": [
           "idle",
           "move",
@@ -663,13 +683,21 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 4792320,
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+        "raw_bytes": 10762752,
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "worm_frames": [
+          "worm_0",
+          "worm_1",
+          "worm_2",
+          "worm_3",
+          "worm_4",
+          "worm_5"
+        ]
       },
       "mask": "units/a_mb_delver_mask.png",
       "pivot": [
-        77,
-        57
+        75,
+        58
       ]
     },
     "a_mb_ironclad": {
@@ -1130,7 +1158,7 @@
         "v": 1
       },
       "facings": 8,
-      "fh": 114,
+      "fh": 118,
       "file": "units/a_mb_phantom.png",
       "frames": [
         "idle",
@@ -1141,10 +1169,22 @@
         "bore_0",
         "bore_1",
         "bore_2",
+        "worm_0",
+        "worm_1",
+        "worm_2",
+        "worm_3",
+        "worm_4",
+        "worm_5",
+        "dive_0",
+        "dive_1",
+        "dive_2",
+        "dive_3",
+        "dive_4",
+        "dive_5",
         "recoil",
         "damaged"
       ],
-      "fw": 160,
+      "fw": 164,
       "g7": {
         "art": "G12 BOR-02",
         "bore_frames": [
@@ -1153,9 +1193,17 @@
           "bore_2"
         ],
         "budget": 2097152,
-        "bytes": 1358340,
+        "bytes": 2790732,
         "class": "vehicle",
         "detail_level": "DL7-3",
+        "dive_frames": [
+          "dive_0",
+          "dive_1",
+          "dive_2",
+          "dive_3",
+          "dive_4",
+          "dive_5"
+        ],
         "key_frames": [
           "idle",
           "move",
@@ -1167,13 +1215,21 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 5836800,
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+        "raw_bytes": 13623808,
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "worm_frames": [
+          "worm_0",
+          "worm_1",
+          "worm_2",
+          "worm_3",
+          "worm_4",
+          "worm_5"
+        ]
       },
       "mask": "units/a_mb_phantom_mask.png",
       "pivot": [
-        78,
-        74
+        79,
+        77
       ]
     },
     "a_mb_striker": {
