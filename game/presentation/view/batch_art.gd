@@ -173,8 +173,11 @@ static func pack_layout(raw: Image, s: Dictionary) -> Dictionary:
 	var fh := int(s.fh)
 	var b := int(blk.b)
 	var mm := int(blk.get("mirror", 1))
-	var mirror: bool = mm == 1 or (mm < 0 and mirror_iou(raw, fw, fh) >= MIRROR_IOU)
-	var rows: Array = R5_ROWS if mirror else [0, 1, 2, 3, 4, 5, 6, 7]
+	# G12 slice 6: a four-facing sheet (Shadow Coalition) stores four rows; nothing is mirrored and heading row r
+	# draws stored row ArtCatalog.unit_sheet_row(r, 4)
+	var four: bool = s.get("spec") is Dictionary and int((s.spec as Dictionary).get("facings", 8)) == 4
+	var mirror: bool = not four and (mm == 1 or (mm < 0 and mirror_iou(raw, fw, fh) >= MIRROR_IOU))
+	var rows: Array = [0, 1, 2, 3] if four else (R5_ROWS if mirror else [0, 1, 2, 3, 4, 5, 6, 7])
 	var keep: Array = blk.keep
 	var cells: Array = []
 	for col in keep:
@@ -189,7 +192,7 @@ static func pack_layout(raw: Image, s: Dictionary) -> Dictionary:
 	var colw := 0
 	var at := {}
 	for cl in cells:
-		if y + int(cl[1]) > fh * 8:
+		if y + int(cl[1]) > fh * (4 if four else 8):
 			x += colw
 			y = 0
 			colw = 0
@@ -210,7 +213,7 @@ static func pack_layout(raw: Image, s: Dictionary) -> Dictionary:
 		for row in 8:
 			var fl: bool = mirror and RFLIP[row]
 			var sc: int = int(swap.get(int(col), int(col))) if fl else int(col)
-			var sr: int = int(R5_ROWS[int(R5[row])]) if fl else row
+			var sr: int = int(R5_ROWS[int(R5[row])]) if fl else (ArtCatalog.unit_sheet_row(row, 4) if four else row)
 			var a = at.get(sc * 8 + sr)
 			if a == null:
 				continue
@@ -261,7 +264,8 @@ static func split_image(file: String, mask: String, team: Color, s: Dictionary) 
 	var raw: Image = ArtCatalog._image(file)
 	var fw := int(s.fw)
 	var fh := int(s.fh)
-	if raw == null or raw.get_width() < fw * int(s.n) or raw.get_height() < fh * 8:
+	var nrows := 4 if s.get("spec") is Dictionary and int((s.spec as Dictionary).get("facings", 8)) == 4 else 8   # G12 slice 6
+	if raw == null or raw.get_width() < fw * int(s.n) or raw.get_height() < fh * nrows:
 		return null
 	var m: Image = ArtCatalog._image(mask) if mask != "" else null
 	if m != null and m.get_size() != raw.get_size():
@@ -269,11 +273,11 @@ static func split_image(file: String, mask: String, team: Color, s: Dictionary) 
 	var lay := layout_of(file, raw, s)  # G6.1 (ANIMC61): cropped, shelf-packed cells
 	var b := int(blk.b)
 	var w := int(lay.w)
-	var img := Image.create(w, fh * 8, false, raw.get_format())
-	var mi: Image = Image.create(w, fh * 8, false, m.get_format()) if m != null else null
-	img.blit_rect(raw, Rect2i(0, 0, b * fw, fh * 8), Vector2i.ZERO)
+	var img := Image.create(w, fh * nrows, false, raw.get_format())
+	var mi: Image = Image.create(w, fh * nrows, false, m.get_format()) if m != null else null
+	img.blit_rect(raw, Rect2i(0, 0, b * fw, fh * nrows), Vector2i.ZERO)
 	if mi != null:
-		mi.blit_rect(m, Rect2i(0, 0, b * fw, fh * 8), Vector2i.ZERO)
+		mi.blit_rect(m, Rect2i(0, 0, b * fw, fh * nrows), Vector2i.ZERO)
 	var at: Dictionary = lay.at
 	for key in at:
 		var a: Array = at[key]

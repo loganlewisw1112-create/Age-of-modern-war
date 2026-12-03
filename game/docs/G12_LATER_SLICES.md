@@ -64,14 +64,19 @@ Reading: the average stays well inside the budget up to 1500 units. Single ticks
 (a short hitch when a very large group is given one order). Drawing cost was not measured; that needs a windowed
 run on the owner's machine. Not done: level-of-detail changes for very large armies.
 
-## Slice 5: art backlog redraws (5a done: 17 Machine redraws approved and in the game)
+## Slice 5: art backlog redraws (done; 5b to 5d await owner review)
 
 5a status, 2026-12-03, after three owner reviews. All 17 Machine designs are approved and drawn in the game from
 `assets/art/g12_machine/` (`tools/art/g12_machine_redraw.gd`). Struck from the roster: Ember Hound, Reef Lurker,
 Signal Wasp, Siege Crawler (deleted) and Mimic Drone (unbuildable, definition kept for the disguise rule). The
 Gorilla Brute fights with its fists: it rears up and slams, and a ground slam throws enemy soldiers back
 (`sim/systems/brute12.gd`). Details and what each removal changed: `g12/MACHINE_REDRAW_DESIGNS.md`.
-`test_hive9::test_catalog_ge_60` fails (needs 60 Machine units); owner to decide. 5b onward not started.
+`test_hive9::test_catalog_ge_60` fails (needs 60 Machine units); owner to decide.
+
+5b, 5c and 5d status, 2026-12-03: built and in the game without design-sheet review, on the owner's instruction to
+finish G12 without stopping. What was drawn, the sheets to review and the audit counts: `g12/ART_SLICES_5B_TO_6.md`.
+The audit now finds no shared outline, no missing wreck and no missing icon; one shared picture is left on purpose
+(the retired Mimic Drone looks like the Drone).
 
 From `g12/G12_ART_BACKLOG.md`. Machine first, then Human B, then the rest.
 
@@ -86,7 +91,11 @@ Checks: `tests/test_art_unique12.gd` extended so that no two definitions in the 
 outline; the audit tool's counts for the redrawn groups drop to zero; owner approval of each design sheet recorded
 in `g12/` before the sprite set is made final.
 
-## Slice 6: richer animation
+## Slice 6: richer animation (done; owner look open)
+
+Status 2026-12-03: the 24 vehicles that still had only idle, move and fire frames (the Shadow Coalition's and one
+Human A drone) now carry the full movement set; `tests/test_anim12.gd` checks every unit against the frame list
+of its class. Details and what was left out: `g12/ART_SLICES_5B_TO_6.md`.
 
 Every unit gets more than the present idle, move and fire frames, matched to how the machine really moves:
 tracked vehicles get track and suspension motion, walkers a full gait, aircraft banking and rotor or thrust
