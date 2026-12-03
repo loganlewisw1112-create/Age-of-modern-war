@@ -1,40 +1,57 @@
-# G12 slice 5a: Machine redraws (proposal, awaiting owner approval)
+# G12 slice 5a: Machine redraws, second pass (proposal, awaiting owner approval)
 
-22 Machine definitions shared a picture with another definition (`G12_ART_BACKLOG.md`, Rank 1). Each now has its
-own design. These are design sheets only: nothing is wired into the game until the owner approves.
+Owner review of the first sheets, 2026-12-03:
+
+- **Gorilla Brute**: liked. Wanted more detail and more working features. Done below.
+- **Ember Hound, Reef Lurker**: struck from the roster. Both definitions are removed from
+  `content/g71/defs_g71_hive9_roster.json`.
+- **Everything else**: not approved. Redesigned from scratch after looking at real machines and reference pictures.
+
+Nothing here is in the game. Sprite sets, wrecks and icons follow only after approval.
 
 - Sheets: `contact/machine_redraw_1.png`, `contact/machine_redraw_2.png`, outlines `contact/machine_redraw_outlines.png`
 - Models: `tools/art/g12_machine_models.gd`. Sheet script: `tools/art/g12_machine_designs.gd`
-- Closest pair of outlines: Nanite Ram and Reclaimer, 0.70 overlap (both are long tracked hulls; the ram has the
-  wedge and boom, the Reclaimer the intake, arms and printer stack).
+- Closest pair of outlines: Forge Node and Nanite Ram, 0.76 overlap (both long tracked hulls with an arm).
 
-| Definition | Design | Why it looks like this |
-|---|---|---|
-| g71_m_forge_node | Four-axle carrier with an open printing bay | A gantry runs over the bed and prints a hull; feedstock drums at the back, repair arm on the side |
-| g71_m_gravity_mortar | Tracked carrier, one short fat tube on a turntable | Steep tube with recuperators, drum magazine, recoil spade at the back |
-| g71_m_nanite_ram | Tracked wedge with a charge boom | Plough nose splits the wall; the boom sets the charge off against it first |
-| g71_m_reclaimer | Tracked hull with a toothed intake | Two shredder rollers, grab arms to drag scrap in, printer stack at the back; amber marks kept |
-| m_artillery_node | Light six-wheeler, twin mortar tubes | Four outrigger feet take the recoil a light chassis cannot |
-| m_ew_node | Small four-wheeler that is mostly mast | Telescopic mast, two array panels, a dish, whip aerials |
-| m_hauler | Six-wheel tipper | Open tub with a load, loading scoop at the nose, no weapon |
-| m_siege_crawler | Casemate assault gun | No turret: long gun in a sloped casemate, wide tracks, rear spades, side ammunition bins |
-| g71_m_brute | Knuckle-walker | Forearms as thick as the body with slab fists for walls; one cannon on the shoulder |
-| g71_m_vault_spider | Four long spring legs over a small body | Legs fold high so it can crouch and jump a wall; twin chin guns |
-| m_repair_bot | Small four-legged tool carrier | Welding arm, tool rack, beacon |
-| m_maint_swarm | Dock cart with three tool drones | The cart carries power and spares; the drones do the work |
-| m_munitions_drone | Six-legged pack carrier | Two rows of ammunition cans on its back |
-| m_breacher_crawler | Flat six-legged crawler | Holds one shaped charge in two front arms |
-| m_captain | Slim two-legged command machine | Fan of aerials, link panel on the back, one light laser |
-| g71_m_mega_walker | Four-legged gun platform | Hull stands above a tank so the siege gun clears walls; counterweight behind |
-| g71_m_ember_hound | Lean running quadruped | Glowing heat vents down the spine, jaw laser, whip aerial tail |
-| g71_m_arc_skimmer | Twin-pod hover sled | Catamaran layout for fast turns; bridge gun, arc prongs on each pod |
-| m_interceptor_swarm | Three dart interceptors | Leader and two wingmen fly as one unit |
-| m_mimic_drone | Ducted disc | One shrouded fan, projector panels round the rim, dive spike under the hub |
-| g71_m_signal_wasp | Dragonfly-layout scout | Four small rotors, long tail boom with the relay dish |
-| g71_m_reef_lurker | Awash ambush boat | Flat arrow hull barely above the water, forward laser, thin sensor mast |
+## What the research looked at
+
+Picture searches and articles on: robot combat vehicles (Ripsaw M5, Type-X, THeMIS, Uran-9), the 2S4 Tyulpan heavy
+mortar, breaching vehicles (Keiler NG, M1150, Terrier), the Krasukha-4 jammer, cabless haul trucks (Scania AXL,
+Volvo TA15), container workshops that print metal parts, scrap shredders and shears, pack-mule and inspection
+quadrupeds (LS3, Spot, Vision 60), jumping robots (Salto), spider and artillery walker concept sheets, hover-craft
+concept sheets, interceptor drones (Roadrunner, Coyote, Anvil) and the Festo dragonfly robot. Ideas and layouts
+were taken from these; no design is a copy of one.
+
+## The designs
+
+| Definition | Design | Draws on | Working features shown |
+|---|---|---|---|
+| g71_m_brute | Knuckle-walker, shape as approved | (owner-approved shape) | Piston-hammer fists with ram plates, elbow rams, layered shoulder plates, belt-fed shoulder gun with ammunition drum, six smoke dischargers, glowing chest grille, exhaust stacks, knee guards, toe claws |
+| g71_m_forge_node | Low carrier, two welding arms arched over a build table | Container workshops that weld parts up layer by layer; car-plant robot arms | Half-built hull on the table, wire spools, open clamshell roof, radiator bank, four track pods |
+| g71_m_gravity_mortar | Long tube hinged at the stern, base plate on the ground | 2S4 Tyulpan | Five accelerator rings, two raising rams, shell carousel, loading tray |
+| g71_m_nanite_ram | Full-width V plough, two line-charge launchers, ripper arm | Keiler NG, M1150 | Plough tines, push arms and rams, nanite spray heads behind the plough |
+| g71_m_reclaimer | Crab-like: shear claw, grab claw, maw, smelter hump | Scrap shears, grabs, shredders | Two toothed drums, glowing pour slots, stack, print cradle at the back; amber marks kept |
+| m_artillery_node | Six-wheel rover with a six-tube revolver mortar | Rover rocker suspension; revolver launchers | Tube ring on trunnions, ground plate on rams |
+| m_ew_node | Turning jammer head with three dishes | Krasukha-4 | Four outrigger jacks, lattice mast with ring array, generator |
+| m_hauler | Cabless tipper | Scania AXL, Volvo TA15 | Sensor wedge nose, ribbed tub on tipping rams, loader arm with clam bucket |
+| m_siege_crawler | Flat wedge hull, long gun in a rear cradle | Robot-tank studies | Four track pods, round drum behind the breech, stern spades, sensor mast |
+| g71_m_vault_spider | Spider with oversized spring hind legs | Salto jumping robot; jumping spiders | Coil packs on the jump legs, four walking legs, eye cluster, twin chin guns |
+| g71_m_mega_walker | Crab stance, hull hung below the knees | Crane outriggers; walker concept sheets | Armoured thighs, leg rams, three-claw feet, twin long guns, missile rack, spine radiators, chin gun |
+| m_repair_bot | Dog-legged quadruped with one arm | Spot with arm, ANYmal | Welding head, tool pack, beacon |
+| m_maint_swarm | Walking nest box with four tool drones | Box launchers for quadcopters (Anvil) | Open lids, six charging cells, drones with tool arms |
+| m_munitions_drone | Four-legged pack mule | LS3 | Shell racks as panniers with rounds showing, tube guard, sensor head on a neck |
+| m_breacher_crawler | Three armour shells over ten legs | Woodlice; sapper frame charges | Square frame charge held upright on two arms |
+| m_captain | Tall bird-legged command machine | Wading birds; airborne radar aircraft | Sensor halo, four swept aerial vanes, long gun arm, designator hand |
+| g71_m_arc_skimmer | Manta hull with a forked prow | Tuning forks; catamarans | Arc between the tines, lift rings underneath, thrust fins |
+| m_interceptor_swarm | Three cross-finned interceptors | Roadrunner, Coyote | Four fins in a cross, nose vanes, twin engines, seeker eye |
+| m_mimic_drone | Lift fan in a ring with six projector petals | Shrouded-fan drones | Petals that throw the false picture, warhead pod under the hub |
+| g71_m_signal_wasp | Four-winged relay scout | Festo dragonfly robot | Two wing pairs, segmented aerial tail, sensor head, relay dish |
 
 Not changed (they keep the picture they have): m_tracked, m_lancer, m_swarm, m_drone, m_scout_crawler,
 m_coordinator, m_drone_carrier, m_hydro_skiff, m_walker, g7_m_packhunter, m_hover_tank.
 
-After approval: sprite sets, wrecks and icons for all 22, wired into the art catalog, with
-`tests/test_art_unique12.gd` extended to cover them.
+## Knock-on from striking the two units
+
+`tests/test_hive9.gd::test_catalog_ge_60` now fails. It requires at least 60 Machine units in the G7.1 catalog and
+the two removals take it below that. The limit was left alone (it is a pass/fail rule): the owner should say
+whether the number comes down to match, or two new Machine units take the empty places.

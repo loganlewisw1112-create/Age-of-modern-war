@@ -64,7 +64,12 @@ Reading: the average stays well inside the budget up to 1500 units. Single ticks
 (a short hitch when a very large group is given one order). Drawing cost was not measured; that needs a windowed
 run on the owner's machine. Not done: level-of-detail changes for very large armies.
 
-## Slice 5: art backlog redraws (5a designs drawn, awaiting owner approval)
+## Slice 5: art backlog redraws (5a second-pass designs drawn, awaiting owner approval)
+
+5a status, 2026-12-03: first sheets reviewed by the owner. Brute kept (more detail added), Ember Hound and Reef
+Lurker struck from the roster, the other 19 redesigned after reference research. See
+`g12/MACHINE_REDRAW_DESIGNS.md`. Striking the two units makes `test_hive9::test_catalog_ge_60` fail (needs 60
+Machine units); owner to decide.
 
 From `g12/G12_ART_BACKLOG.md`. Machine first, then Human B, then the rest.
 
