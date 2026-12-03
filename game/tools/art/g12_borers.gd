@@ -3,7 +3,8 @@ extends SceneTree
 ## (tools/art/g12_borer_models.gd) on the project mesh kit:
 ##   8 facings x idle / move / fire / track_1 / track_2 / bore_0 / bore_1 / bore_2, team mask, 8-facing burnt wreck,
 ##   32x32 command icon. In the bore frames the cutting gear turns one spoke step over the three frames (so they loop)
-##   and the hull shudders; g7_anim then adds the G6.1 set (recoil, damaged, muzzle and smoke points) as for every
+##   and the hull shudders; Delver and Phantom move like worms (owner, 2026-12-03): their move and bore frames
+##   step a travelling body wave; g7_anim then adds the G6.1 set (recoil, damaged, muzzle and smoke points) as for every
 ##   other kit-built group. The bunker floor map draws units through the same catalog call as the surface view, so
 ##   the same sheet serves both.
 ## Writes assets/art/g12_borers/ (manifest.json + units/ wrecks/ icons/). Deterministic.
@@ -26,6 +27,9 @@ const IDS := {"mb01": "a_mb_wraith", "mb02": "a_mb_needle", "mb03": "a_mb_viper"
 	"mb05": "a_mb_badger", "mb06": "a_mb_striker", "mb07": "a_mb_watchdog", "mb08": "a_mb_ironclad",
 	"mb09": "a_mb_titan", "mb10": "a_mb_leviathan", "mb11": "a_mb_phantom", "mb12": "a_mb_atlas"}
 const FRAMES := ["idle", "move", "fire", "track_1", "track_2", "bore_0", "bore_1", "bore_2"]
+## Body-wave phase per frame for the two worm-like borers (Delver snakes side to side, Phantom porpoises): the
+## moving and boring frames step a travelling wave; idle and fire keep the still design pose.
+const WAVES := {"move": 0.0, "track_1": 1.0 / 3.0, "track_2": 2.0 / 3.0, "bore_0": 0.0, "bore_1": 1.0 / 3.0, "bore_2": 2.0 / 3.0}
 const BORE := {"bore_0": [0.0, 0.0, 0.0], "bore_1": [1.0 / 3.0, 0.025, 0.008], "bore_2": [2.0 / 3.0, 0.01, -0.008]}   # spin, lift, pitch
 
 
@@ -58,6 +62,7 @@ func _init() -> void:
 static func _draw(cv, key: String, k: int, f: String, o: Vector2) -> void:
 	var opt := {"seed": 400 + absi(key.hash()) % 97}
 	L.SPIN = 0.0
+	L.WAVE = float(WAVES.get(f, -1.0))
 	match f:
 		"move": opt["lift"] = 0.02
 		"track_1": opt["pitch"] = 0.012
@@ -69,6 +74,7 @@ static func _draw(cv, key: String, k: int, f: String, o: Vector2) -> void:
 		opt["pitch"] = float(BORE[f][2])
 	R._model(cv, func(S, T): B.build(key, S, T), k, o, opt)
 	L.SPIN = 0.0
+	L.WAVE = -1.0
 
 
 static func _borer(out: Dictionary, key: String, id: String) -> void:

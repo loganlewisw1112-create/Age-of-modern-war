@@ -135,7 +135,7 @@ static func mb04(S: Array, T: Dictionary) -> void:
 	var hl := [1.35, 1.3, 1.25]
 	var head := Vector2(3.0, 0.5)
 	for i in 3:
-		var a: float = yaws[i]
+		var a: float = yaws[i] + 0.2 * L.wave(i)                                            # the body snakes as it moves
 		var h: float = hl[i]
 		var d := Vector2(cos(a), sin(a))
 		var c := head - d * h
@@ -396,6 +396,7 @@ static func _hexsec(s: float) -> PackedVector2Array:
 ## ground where it is told to: a probe spike breaks surface first, and the portal collar round its neck stays behind
 ## as the frame of the exit.
 static func mb11(S: Array, T: Dictionary) -> void:
+	T = M.sub(T, Vector3.ZERO, 0.07 * L.wave(1.0), -0.03 * L.wave(1.0))                    # the tail follows the head's wave
 	L.tracks(S, T, -4.3, -0.5, 0.82, 0.5, 0.45)
 	var pt := M.part(S, 1)
 	var zc := 1.32
@@ -416,7 +417,7 @@ static func mb11(S: Array, T: Dictionary) -> void:
 		L.bx(pt, T, -0.6, 2.0, s * 0.82 - 0.22, s * 0.82 + 0.22, 0.0, 0.2, L.rp(STEEL_D), Vector3(0.0, 0.3, 0.0))   # front skid
 		L.rod(pt, T, Vector3(1.2, s * 0.82, 0.2), Vector3(1.77, s * 0.62, 1.6), 0.13, L.rp(STEEL), 6)             # pitch ram
 		L.cylz(pt, T, 1.2, s * 0.82, 0.2, 0.42, 0.2, L.rp(OCHRE), 6)
-	var T2 := M.sub(T, Vector3(-0.4, 0.0, zc), 0.0, deg_to_rad(32.0))
+	var T2 := M.sub(T, Vector3(-0.4, 0.0, zc), 0.1 * L.wave(0.0), deg_to_rad(32.0 + 13.0 * L.wave(0.0)))   # porpoising head
 	var fr := M.part(S, 2)
 	L.cylf(fr, T2, 0.1, 3.5, 1.0, 0.0, sk, 14)                                              # front body, pitched up
 	for i in 3:

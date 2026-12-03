@@ -27,6 +27,14 @@ const FONT := {"A": 0x2BED, "B": 0x6BAE, "C": 0x7927, "D": 0x6B6E, "E": 0x79A7, 
 ## Cutter rotation for animation frames, as a fraction (0..1) of the angle between two cutter spokes, so a short
 ## run of frames loops. 0 is the pose of the approved design sheets.
 static var SPIN := 0.0
+## Body wave for the worm-like borers (Delver, Phantom): phase 0..1 of one travelling wave, or -1 for the still
+## design pose. Three frames a third of a phase apart loop.
+static var WAVE := -1.0
+
+
+## Wave offset (-1..1) for body section i (0 = head) at the current WAVE phase; 0 when the wave is off.
+static func wave(i: float) -> float:
+	return 0.0 if WAVE < 0.0 else sin(TAU * (WAVE - i / 3.0))
 
 
 static func rp(c: Color) -> Array:
