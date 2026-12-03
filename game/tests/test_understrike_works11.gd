@@ -466,3 +466,28 @@ func test_g11_save_loads_and_dig_lift_raid_resume() -> void:
 	w.run_ticks(600)
 	loaded.run_ticks(600)
 	check_eq(w.state_hash(), loaded.state_hash(), "the resumed match is identical")
+
+
+func test_rear_stairway_comes_up_on_the_floor_below() -> void:
+	var w := make_world()
+	var bunker := _practice(w)
+	var floors: Array = bunker.understrike_floors
+	var well := Vector2i(17, 3)
+	check(Floor11.walkable(floors[1], well), "before the stairway the tiles on B2 are open floor")
+	do_cmd(w, 0, {"type": "understrike_build_stairway", "issuer": 0, "building_id": bunker.id, "floor_id": floors[0].id})
+	w.run_ticks(5)
+	check(int(floors[1].get("rear_up", 0)) > 0, "B2 shows the stairwell being built from B1")
+	check(not floors[2].has("rear_up") and not floors[0].has("rear_up"), "only the floor directly below")
+	check(not Floor11.walkable(floors[1], well), "and its tiles are closed off on B2 too")
+	w.run_ticks(Floor11.STAIR_TICKS + 5)
+	check_eq(int(floors[1].get("rear_up", -1)), 0, "when it opens, B2 has its up stairs")
+	var squad := Understrike.bunked_infantry(bunker)
+	floors[0].raid = {"owner": 1, "strength": 2, "pressure": 0, "approach": bunker.cell, "opens_at": w.tick + 100000}
+	do_cmd(w, 0, {"type": "understrike_order", "issuer": 0, "building_id": bunker.id, "bunker_unit_ids": _squad_ids(bunker),
+		"order": "attack_move", "floor_id": floors[0].id, "target_x": 9.0, "target_y": 5.0})
+	w.run_ticks(500)
+	check(squad.all(func(u): return Understrike.infantry_floor(bunker, u) == int(floors[0].id)), "the B2 squad climbs them to B1")
+	floors[0].erase("rear_stair")
+	w.step()
+	check(not floors[1].has("rear_up"), "without the stairway above, B2 has no up stairs")
+

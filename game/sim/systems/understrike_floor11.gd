@@ -8,6 +8,8 @@ extends RefCounted
 ##   floor.raiders   visible raiders [{id, pos, facing}] mirroring the G11 raid strength
 ##   unit.ustair     {to, at, rear}: on a stairway between two floors (one hop at a time)
 ##   floor.rear_stair  {remaining_ticks}: a second stairway from this floor to the next one down
+##   floor.rear_up   the same stairwell seen from the floor below it: ticks left on it (0 = open). Kept in step
+##                   with the floor above every tick, so the lower floor shows and blocks its up stairs too.
 ##   floor.lockdown  the module room's blast doors are sealed (manual, or automatic with a Security module)
 ##   entrance.understrike_transfer  {unit_ids, from, to, ticks}: units riding the lift between floors
 ##   entrance.understrike_transfer_queue  [{id, from, to, emergency}]: waiting for the lift (vehicles by weight plus
@@ -111,7 +113,7 @@ static func _blocked_cells(floor: Dictionary) -> Dictionary:
 	for y in range(STAIRS.position.y, STAIRS.end.y):
 		for x in range(STAIRS.position.x, STAIRS.end.x):
 			out[Vector2i(x, y)] = true
-	if floor.has("rear_stair"):
+	if floor.has("rear_stair") or floor.has("rear_up"):
 		for y in range(REAR.position.y, REAR.end.y):
 			for x in range(REAR.position.x, REAR.end.x):
 				out[Vector2i(x, y)] = true
@@ -462,6 +464,12 @@ static func tick(w: SimWorld) -> void:
 			_tick_wings(entrance, floor, powered)
 			_tick_lockdown(w, entrance, floor, powered)
 			_tick_raiders(w, floor)
+		var levels: Array = entrance.understrike_floors
+		for i in levels.size():   # a rear stairway comes up through the floor below it
+			if i > 0 and levels[i - 1].has("rear_stair"):
+				levels[i].rear_up = int(levels[i - 1].rear_stair.get("remaining_ticks", 0))
+			else:
+				levels[i].erase("rear_up")
 		if bool(entrance.get("auto_reinforce", false)) and w.tick % 20 == int(entrance.id) % 20:
 			_auto_reinforce(w, entrance)
 		_tick_transfer(w, entrance)

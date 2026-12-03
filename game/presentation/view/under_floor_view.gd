@@ -692,7 +692,7 @@ func _draw_floor(floor: Dictionary) -> void:
 	# openings first: the slab drawn after them hides the parts of the shaft and stairwell under the floor in front
 	_sprite("lift_pit", Vector2(LIFT.position), 0.0, dark)
 	_sprite("stairs", Vector2(STAIRS.position), 0.0, dark)
-	if Floor11.rear_stair_ready(floor):
+	if _rear_open(floor):
 		_sprite("stairs", Vector2(REAR.position), 0.0, dark)
 	var wells: Array = []
 	for work in floor.get("works", []):
@@ -702,7 +702,7 @@ func _draw_floor(floor: Dictionary) -> void:
 	for y in D:
 		for x in W:
 			if LIFT.has_point(Vector2i(x, y)) or STAIRS.has_point(Vector2i(x, y)) \
-					or (Floor11.rear_stair_ready(floor) and REAR.has_point(Vector2i(x, y))):
+					or (_rear_open(floor) and REAR.has_point(Vector2i(x, y))):
 				continue
 			var t := _tile("conc", x, y)
 			if t != null:
@@ -826,6 +826,11 @@ func _powered() -> bool:
 	return w != null and not e.is_empty() and Understrike11.bunker_has_power(w, e)
 
 
+## The rear stairwell is open on this floor: its own (down), or the one coming up from the floor above.
+func _rear_open(floor: Dictionary) -> bool:
+	return Floor11.rear_stair_ready(floor) or (floor.has("rear_up") and int(floor.rear_up) == 0)
+
+
 func _draw_objects(floor: Dictionary) -> void:
 	var items: Array = []   # [sort key, callable]
 	var dark := _dim(floor)
@@ -864,9 +869,9 @@ func _draw_objects(floor: Dictionary) -> void:
 		elif y != DOOR_Y + 1:
 			items.append([float(ROOM.position.x + y) - 0.1, _sprite.bind("part_y", Vector2(ROOM.position.x, y), 0.0, dark)])
 	items.append([float(STAIRS.position.x + STAIRS.position.y) - 1.0, _sprite.bind("stairs_rail", Vector2(STAIRS.position), 0.0, dark)])
-	if Floor11.rear_stair_ready(floor):
+	if _rear_open(floor):
 		items.append([float(REAR.position.x + REAR.position.y) - 1.0, _sprite.bind("stairs_rail", Vector2(REAR.position), 0.0, dark)])
-	elif floor.has("rear_stair"):
+	elif floor.has("rear_stair") or floor.has("rear_up"):
 		items.append([float(REAR.position.x + REAR.position.y) + 1.0, _sprite.bind("cn_scaffold", Vector2(REAR.position), 0.0, dark)])
 	# lift: cabin (when on or near this floor), then the rim and guide posts
 	var lift_key := float(LIFT.position.x + LIFT.position.y)
@@ -1072,14 +1077,20 @@ func _draw_labels() -> void:
 	if floor.get("blockage", {}).has("clearing"):
 		var done := 1.0 - float(floor.blockage.clearing) / Works.REOPEN_TICKS
 		_label(to_screen(Vector2(STAIRS.position.x + 1.0, STAIRS.position.y + 4.5)), "CLEARING THE STAIRS  %d%%" % int(done * 100.0), AMBER, 12, true, true)
+	# the rear stairwell: down from the floor that built it, up from the floor below
+	var rear_parts: Array = []
+	var rear_left := 0
+	if floor.has("rear_up"):
+		rear_left = int(floor.rear_up)
+		rear_parts.append("up B%d" % floor_index)
 	if floor.has("rear_stair"):
-		var rs: Dictionary = floor.rear_stair
-		var rtext := "REAR STAIRS  down B%d" % (floor_index + 2)
-		if int(rs.get("remaining_ticks", 0)) > 0:
-			rtext = "BUILDING REAR STAIRS  %d%%" % int(100.0 * (1.0 - float(rs.remaining_ticks) / Floor11.STAIR_TICKS))
-		_label(to_screen(Vector2(REAR.position.x + 1.0, REAR.position.y + 3.7)), rtext, AMBER if int(rs.get("remaining_ticks", 0)) > 0 else TEXT, 12, true, true)
-	elif floor_index > 0 and Floor11.rear_stair_ready(floors()[floor_index - 1]):
-		_label(to_screen(Vector2(REAR.position.x + 1.0, REAR.position.y + 3.7)), "REAR STAIRS  up B%d" % floor_index, TEXT, 12, true, true)
+		rear_left = maxi(rear_left, int(floor.rear_stair.get("remaining_ticks", 0)))
+		rear_parts.append("down B%d" % (floor_index + 2))
+	if not rear_parts.is_empty():
+		var rtext := "REAR STAIRS  " + "  ·  ".join(rear_parts)
+		if rear_left > 0:
+			rtext = "BUILDING REAR STAIRS  %d%%" % int(100.0 * (1.0 - float(rear_left) / Floor11.STAIR_TICKS))
+		_label(to_screen(Vector2(REAR.position.x + 1.0, REAR.position.y + 3.7)), rtext, AMBER if rear_left > 0 else TEXT, 12, true, true)
 	if e.has("understrike_transfer") or not e.get("understrike_transfer_queue", []).is_empty():
 		_label(to_screen(Vector2(LIFT.position.x + 2.0, LIFT.position.y + 5.5)), "moving vehicles between floors", AMBER, 12, true, true)
 	if attack_armed:
@@ -1217,7 +1228,7 @@ func _area_at(c: Vector2) -> String:
 		return "lift"
 	if STAIRS.has_point(ci):
 		return "stairs"
-	if current_floor().has("rear_stair") and REAR.has_point(ci):
+	if (current_floor().has("rear_stair") or current_floor().has("rear_up")) and REAR.has_point(ci):
 		return "rear"
 	if current_floor().has("surface_exit") and c.y < 1.5 and c.x >= TUNNEL_X and c.x < TUNNEL_X + 3:
 		return "tunnel"
