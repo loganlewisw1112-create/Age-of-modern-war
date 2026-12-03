@@ -632,7 +632,7 @@ func _update_cabin() -> void:
 		return
 	var f := 0.0   # fraction of the way from the surface (0) to the target floor (1)
 	var phase := String(lift.get("phase", ""))
-	var progress := clampf(float(lift.get("ticks", 0)) / Understrike11.TRAVEL_TICKS, 0.0, 1.0)
+	var progress := clampf(float(lift.get("ticks", 0)) / float(lift.get("travel", Understrike11.TRAVEL_TICKS)), 0.0, 1.0)
 	if bool(lift.get("up", false)):
 		match phase:
 			"opening": f = 1.0
@@ -658,6 +658,7 @@ func _draw() -> void:
 	_draw_floor(floor)
 	_draw_markings(floor)
 	_draw_dig_marks(floor)
+	_draw_deepening(floor)
 	_draw_lips()
 	_draw_orders(floor)
 	_draw_objects(floor)
@@ -979,8 +980,56 @@ func _unit_slots(floor: Dictionary) -> Array:
 ## The borer cutting a surface exit drives into the tunnel mouth in the back wall as the bore advances ("up").
 ## A works borer (one that speeds floor digging) stands behind the cell being cut in the first live dig and moves up
 ## a tile each time a cell is finished ("level").
+## G12: where the next floor is being sunk, on the deepest floor: a cut in the hall floor beside the lift shaft.
+const SINK := Rect2(1.4, 6.3, 2.6, 2.0)
+const SINK_POST := Vector2(5.5, 7.3)   # the deepening borer stands here, nose to the cut
+
+
+## The deepening job when `floor` is the one it is dug from, else {}.
+func deepening(floor: Dictionary) -> Dictionary:
+	var w := world()
+	var e := entrance()
+	if w == null or e.is_empty():
+		return {}
+	var job: Dictionary = Understrike11.deepening(w, e)
+	return job if not job.is_empty() and int(job.floor_id) == int(floor.get("id", -1)) else {}
+
+
+## The cut where the next floor down is being dug: a pit that darkens as it deepens, a hazard edge, the ramp the
+## spoil comes up, and how far along it is.
+func _draw_deepening(floor: Dictionary) -> void:
+	var job := deepening(floor)
+	if job.is_empty():
+		return
+	var done := float(job.done)
+	var r := SINK
+	var rim := PackedVector2Array([iso(r.position.x, r.position.y), iso(r.end.x, r.position.y), iso(r.end.x, r.end.y), iso(r.position.x, r.end.y)])
+	draw_colored_polygon(rim, Color(0.10, 0.09, 0.08))
+	var drop := 6.0 + 26.0 * done   # the far walls of the pit show more as it gets deeper
+	var back := PackedVector2Array([rim[0], rim[1], rim[1] + Vector2(0, drop), rim[0] + Vector2(0, drop)])
+	var side := PackedVector2Array([rim[0], rim[3], rim[3] + Vector2(0, drop * 0.55), rim[0] + Vector2(0, drop)])
+	draw_colored_polygon(back, Color(0.26, 0.23, 0.20))
+	draw_colored_polygon(side, Color(0.20, 0.18, 0.16))
+	var ramp := PackedVector2Array([rim[1], rim[2], rim[2].lerp(rim[3], 0.45), rim[1].lerp(rim[0], 0.45) + Vector2(0, drop * 0.8)])
+	draw_colored_polygon(ramp, Color(0.33, 0.30, 0.26))   # the spoil ramp on the side the machine works from
+	for i in 4:
+		var a: Vector2 = rim[i]
+		var b: Vector2 = rim[(i + 1) % 4]
+		for k in 6:   # hazard edge: amber and dark dashes
+			draw_line(a.lerp(b, k / 6.0), a.lerp(b, (k + 0.5) / 6.0), AMBER, 2.0)
+	var t := float(Time.get_ticks_msec()) * 0.001
+	if _powered() and not floor.has("raid"):
+		for n in 5:   # dust rising off the cut while crews work
+			var ph := fposmod(t * 0.5 + n * 0.2, 1.0)
+			var at := iso(r.position.x + 0.5 + 0.4 * n, r.position.y + 1.0) + Vector2(sin(t + n) * 4.0, drop * 0.5 - ph * 30.0)
+			draw_circle(at, 3.0 + ph * 5.0, Color(0.62, 0.57, 0.50, 0.30 * (1.0 - ph)))
+
+
 func borer_posts(floor: Dictionary) -> Dictionary:
 	var posts := {}
+	var sink := deepening(floor)
+	if int(sink.get("borer", -1)) >= 0:
+		posts[int(sink.borer)] = {"cell": SINK_POST, "facing": PI, "boring": "level"}
 	var job: Dictionary = floor.get("boring", {})
 	if job.has("borer"):
 		var done := 1.0 - float(job.ticks) / maxf(1.0, float(job.get("total", job.ticks)))
@@ -1114,6 +1163,9 @@ func _draw_labels() -> void:
 	elif not lift.is_empty():
 		lift_text = "LIFT  ·  moving"
 	_label(to_screen(Vector2(LIFT.position.x + 2.0, LIFT.position.y + 4.7)), lift_text, TEXT, 13, true, true)
+	var sink := deepening(floor)
+	if not sink.is_empty():   # G12: the next floor being dug
+		_label(to_screen(Vector2(SINK.position.x - 1.2, SINK.get_center().y), 34.0), "DIGGING B%d  ·  %d%%" % [int(sink.depth), int(round(float(sink.done) * 100.0))], AMBER, 13, true, true)
 	var up := "SURFACE" if floor_index == 0 else "B%d" % floor_index
 	var below := "B%d" % (floor_index + 2) if floor_index + 1 < floors().size() else "none"
 	var fallen := floor.has("blockage")

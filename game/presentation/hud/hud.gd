@@ -1181,6 +1181,7 @@ func _pick_exit_site(bid: int) -> void:
 	if floors.is_empty():
 		return
 	var floor_id := int(floors[_us_index(floors)].id)
+	var site_borer := _us_borer(floors[_us_index(floors)], "understrike_bore_site")   # read before leaving the floor map clears the selection
 	var sw = _bunker_switch()
 	if sw != null and bunker.active:
 		sw.leave()
@@ -1189,6 +1190,8 @@ func _pick_exit_site(bid: int) -> void:
 	mv.begin_point_pick(func(p):
 		var order := {"type": "understrike_bore_exit", "building_id": bid, "issuer": _pf(), "floor_id": floor_id,
 			"cell": Vector2i(floori(p.x), floori(p.y))}
+		if site_borer >= 0:
+			order.vehicle_id = site_borer
 		var w2 := _world()
 		if w2 == null:
 			return
@@ -1282,7 +1285,22 @@ func _understrike_command(base: Dictionary, bunker_e: Dictionary) -> Dictionary:
 		cmd.up = bunker.active and not occupants.is_empty()
 		var picked := _us_vehicle()
 		cmd.vehicle_id = picked if occupants.any(func(unit): return int(unit.id) == picked) else -1
+	if cmd.type == "understrike_bore_exit":   # G12: a borer selected on the floor map is the one that bores
+		var chosen := _us_borer(floors[index])
+		if chosen >= 0:
+			cmd.vehicle_id = chosen
 	return cmd
+
+
+## G12: the id of the borer selected on the floor map, when it is parked on `floor` and can bore an exit; else -1
+## (the sim then uses the fastest ready borer on the floor).
+func _us_borer(floor: Dictionary, also_needs := "") -> int:
+	var picked := _us_vehicle()
+	for unit in floor.get("vehicles", []):
+		var d := Content.unit(String(unit.def))
+		if int(unit.id) == picked and d.has("understrike_bore_ticks") and (also_needs == "" or bool(d.get(also_needs, false))):
+			return picked
+	return -1
 
 
 func _add_understrike_action(bid: int, type: String, title: String, args: Dictionary, icon := "", hotkey := "") -> void:
@@ -1625,6 +1643,12 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						elif order.type == "understrike_bore_exit":
 							btn.text = "Surface Exit Ready" if floor.has("surface_exit") else ("Boring Surface Exit" if floor.has("boring") else "Bore Surface Exit")
 							tip = "Open an alternate deployment route. Cost 300 credits and 100 ore."
+							if not floor.has("surface_exit") and not floor.has("boring"):   # G12: name the borer that will cut it
+								var cutter: Dictionary = SimWorld.Understrike11._exit_borer(w, floor, int(order.get("vehicle_id", -1)))
+								if not cutter.is_empty():
+									btn.text = "Bore Surface Exit
+%s" % String(Content.unit(String(cutter.def)).name)
+									tip += " Select another parked borer on the floor map to use that one instead." if order.has("vehicle_id") else " The fastest ready borer on this floor does it. Select a parked borer on the floor map to choose."
 						elif order.type == "understrike_emerge_vehicle":
 							btn.visible = floor.has("surface_exit") and not floor.get("vehicles", []).is_empty()
 							tip = "Deploy the selected parked vehicles through this floor's alternate exit."

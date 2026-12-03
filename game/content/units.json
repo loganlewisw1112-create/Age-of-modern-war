@@ -54,7 +54,7 @@
     "understrike_carry": true,
     "cargo_slots": 4
   },
-  "a_mb_delver": {
+  "a_mb_delver": {"understrike_lift_class": "medium", 
     "understrike_job": "Works borer. Dig plans on its floor are dug faster; hard-rock floors are excavated faster.",
     "name": "MB-04 Delver",
     "role": "engineering",
@@ -71,7 +71,7 @@
     "understrike_bore_ticks": 130,
     "understrike_support": {"hard_rock_work": 1, "dig_work": 1}
   },
-  "a_mb_badger": {
+  "a_mb_badger": {"understrike_lift_class": "medium", 
     "understrike_job": "Armoured carrier. Takes eight infantry out through a vehicle exit under armour. Machine gun.",
     "name": "MB-05 Badger",
     "role": "engineering",
@@ -90,7 +90,7 @@
     "cargo_slots": 8,
     "weapon": "hmg"
   },
-  "a_mb_striker": {
+  "a_mb_striker": {"understrike_lift_class": "medium", 
     "understrike_job": "Fastest breakthrough. The shortest vehicle-width bore to the surface, then it must cool down.",
     "name": "MB-06 Striker",
     "role": "engineering",
@@ -107,7 +107,7 @@
     "understrike_bore_ticks": 60,
     "understrike_bore_cooldown": 600
   },
-  "a_mb_watchdog": {
+  "a_mb_watchdog": {"understrike_lift_class": "medium", 
     "understrike_job": "Counter-tunnelling. Parked on a floor it weakens raids there and fights them. Cannot bore an exit.",
     "name": "MB-07 Watchdog",
     "role": "engineering",
@@ -124,7 +124,7 @@
     "weapon": "autocannon",
     "understrike_support": {"raid_defence": 1, "raid_guns": 2}
   },
-  "a_mb_ironclad": {
+  "a_mb_ironclad": {"understrike_lift_class": "heavy", 
     "understrike_job": "Heavy lift without the lift. Bores a wide exit and carries one vehicle and eight infantry out through it.",
     "name": "MB-08 Ironclad",
     "role": "engineering",
@@ -146,7 +146,7 @@
     "cargo_accepts": ["foot", "vehicle_light", "vehicle_heavy"],
     "understrike_bore_wide": true
   },
-  "a_mb_titan": {
+  "a_mb_titan": {"understrike_lift_class": "heavy", 
     "understrike_job": "Deepening. New floors are excavated faster in any rock; shoring a fault on its floor costs half.",
     "name": "MB-09 Titan",
     "role": "engineering",
@@ -201,7 +201,7 @@
     "understrike_carry": true,
     "cargo_slots": 4
   },
-  "a_mb_atlas": {
+  "a_mb_atlas": {"understrike_lift_class": "heavy", 
     "understrike_job": "Finished routes. Its exits are wide, and dig plans on its floor never stop at a fault, for extra ore per tile.",
     "name": "MB-12 Atlas",
     "role": "engineering",

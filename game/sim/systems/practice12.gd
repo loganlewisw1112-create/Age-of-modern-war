@@ -11,6 +11,7 @@ const Movement = preload("res://sim/systems/movement.gd")
 const POWER_PLANTS := 6        # the display buildings draw power; the bunker must stay powered
 const BUILDING_GAP := 2        # clear tiles kept round every display building (tall art hides the tile behind it)
 const UNIT_GAP := 1.2          # clear distance kept between two display units, on top of their radii
+const AIRCRAFT_SPACE := 2.2   # display radius, in tiles, given to helicopters, VTOLs and jets
 const SEARCH := 34             # how far from the bunker a place may be
 
 
@@ -57,6 +58,8 @@ static func setup(w: SimWorld, fid: int, entrance: Dictionary, show_buildings: A
 	for id in show_units:
 		var d := Content.unit(String(id))
 		var r := float(d.get("radius", 0.4))
+		if d.has("aircraft"):   # a parked aircraft is drawn far wider than its hit circle: leave room for wings and rotors
+			r = maxf(r, AIRCRAFT_SPACE)
 		var placed := false
 		for c in park:
 			var p := Vector2(c) + Vector2(0.5, 0.5)

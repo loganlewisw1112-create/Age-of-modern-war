@@ -858,6 +858,18 @@ func _borer_ui_test(w: SimWorld, pf: int) -> void:
 	sw.enter(int(e.id), 2)
 	await _ui_frames(10)
 	_ui_check((b3.get("vehicles", []) as Array).size() == 2, "two borers are parked on B3")
+	# which borer bores: none selected leaves the choice to the sim; a selected parked borer is named in the order
+	var bore_cmd := {"type": "understrike_bore_exit", "building_id": int(e.id), "issuer": pf}
+	var unpicked: Dictionary = hud._understrike_command(bore_cmd, e)
+	var picked_ok := not unpicked.has("vehicle_id")
+	for unit in b3.get("vehicles", []):
+		if Content.unit(String(unit.def)).has("understrike_bore_ticks"):
+			fv.selection = [int(unit.id)]
+			await _ui_frames(4)
+			picked_ok = picked_ok and int(hud._understrike_command(bore_cmd, e).get("vehicle_id", -1)) == int(unit.id)
+	fv.selection = []
+	await _ui_frames(2)
+	_ui_check(picked_ok, "a borer selected on the floor map is the one ordered to bore the exit")
 	match_view.issue({"type": "understrike_plan", "issuer": pf, "building_id": int(e.id), "floor_id": int(b3.id), "kind": "corridor",
 		"from_hall": true, "cells": [Vector2i(6, -1), Vector2i(6, -2), Vector2i(6, -3), Vector2i(6, -4), Vector2i(6, -5), Vector2i(6, -6)]})
 	var site: Vector2i = e.cell + Vector2i(-5, 5)
@@ -908,6 +920,42 @@ func _borer_ui_test(w: SimWorld, pf: int) -> void:
 	match_view.center_camera_on(Vector2(e.cell) + Vector2(11, 2))
 	await _ui_frames(20)
 	await _borer_shot(shots, "5_counter_ghost_corps")
+	# a Titan sinking the next floor: seen at the cut beside the lift on the deepest floor
+	for unit in (b3.get("vehicles", []) as Array).duplicate():
+		if int(Content.unit(String(unit.def)).get("understrike_support", {}).get("dig_work", 0)) > 0:
+			b3.vehicles.erase(unit)   # its corridor is finished: free the bay for the Titan
+	var titan: Dictionary = Understrike11.park_practice_vehicle(w, e, b3, "a_mb_titan")
+	if not b3.has("next_stratum"):
+		b3.next_stratum = Understrike11.rock_at(w, e.cell, floors.size() + 1)
+	match_view.issue({"type": "understrike_expand_floor", "issuer": pf, "building_id": int(e.id)})
+	sw.enter(int(e.id), 2)
+	var at_cut := false
+	var sink_done := 0.0
+	for i in 400:
+		await _ui_frames(2)
+		var sink: Dictionary = fv.deepening(b3)
+		if sink.is_empty():
+			continue
+		sink_done = float(sink.done)
+		var post: Dictionary = fv.borer_posts(b3).get(int(titan.get("id", -1)), {})
+		at_cut = at_cut or (not post.is_empty() and String(post.boring) == "level")
+		if sink_done >= 0.5:
+			break
+	_ui_check(not titan.is_empty() and at_cut and sink_done >= 0.5, "a Titan digging the next floor is shown working at the cut beside the lift (%d%% dug)" % int(sink_done * 100.0))
+	await _borer_shot(shots, "7_titan_deepening")
+	sw.leave()
+	await _ui_frames(6)
+	var catalog := 0
+	var catalog_at := Vector2.ZERO
+	for u in w.units_of(pf):
+		if bool(Content.unit(String(u.def)).get("g12", false)):
+			catalog += 1
+			catalog_at += Vector2(u.pos)
+	_ui_check(catalog == 26, "all 26 catalog units stand by the base (%d)" % catalog)
+	if catalog > 0:
+		match_view.center_camera_on(catalog_at / float(catalog))
+		await _ui_frames(20)
+		await _borer_shot(shots, "6_catalog_units")
 	print("UI-TEST DONE")
 	if shots != "":
 		get_tree().quit()

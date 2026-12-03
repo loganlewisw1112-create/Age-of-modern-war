@@ -95,18 +95,18 @@ Stage bands, costs, hit points and speeds are set on the design sheets. The star
 | S1-03 | Delivered, **owner review open** | `g12/G12_ART_BACKLOG.md`, `g12/g12_art_audit.json`, sheets in `g12/contact/audit/` |
 | S1-04 | Met, except the owner's approval of the reworked Delver and Phantom motion | twelve definitions and sprite sets; Borers page lists twelve (click test) |
 | S1-05 | Met | `tests/test_borers12.gd`, one test per borer plus the no-duplicate and no-names-in-code test |
-| S1-06 | Met by click test, **owner look open** | `--debug-select=borer_ui_test` 8 of 8; pictures in `g12/contact/play/` |
+| S1-06 | Met by click test, **owner look open** | `--debug-select=borer_ui_test` 11 of 11; pictures in `g12/contact/play/` |
 | S1-07 | Save tests met; **full regression not yet run on the candidate commit** | `test_saves_old_borers_and_mid_bore` |
 | S1-08 | **Open** | `PLAY_G12_1.bat` is ready |
 
 What was built differs from the plan above in these places:
 
 - The functions follow the scope table (Part B), not the longer wording in the design sheets, where the two differ.
-- Lift weight classes (open point 2) were not built. Only the Leviathan rule is in: it takes two bays and cannot use the lift.
-- When several borers that can bore an exit are parked on one floor, the fastest ready one is used. The sim accepts a chosen borer; the bunker card does not offer the choice yet.
-- A Titan deepening the bunker is not drawn at a rock face (the new floor has no map until it is finished).
+- Lift weight classes are in (added after the first pass): light borers share the lift, medium ones (Delver, Badger, Striker, Watchdog) ride alone, heavy ones (Ironclad, Titan, Atlas) ride alone and the lift takes twice as long, and the Leviathan never rides it.
+- When several borers that can bore an exit are parked on one floor, the fastest ready one is used unless the player selects a parked borer on the floor map first; the Bore Surface Exit button names the machine that will cut.
+- A new floor being dug is shown on the deepest floor as a cut beside the lift with its progress; a Titan parked there is drawn working at the cut.
 - The Phantom moves as a rigid machine with a pitching head, not as a worm (owner, 2026-12-03). The Delver keeps worm motion.
-- The 26 catalog units (`g12/CATALOG_DESIGN_REFERENCES.md`) are designs only. Their stats table (`g12/CATALOG_STATS_DRAFT.md`) waits for the owner, so no sprite set or definition was made.
+- The 26 catalog units were added after the owner approved their stats table (`g12/CATALOG_STATS_DRAFT.md`): definitions in `content/g12/`, sprites from `tools/art/g12_catalog.gd`, tests in `tests/test_catalog12.gd`. Their game-size art still needs the owner's sign-off.
 
 ## Size of the slice
 

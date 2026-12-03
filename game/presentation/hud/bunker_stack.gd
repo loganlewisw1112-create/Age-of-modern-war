@@ -152,7 +152,7 @@ func _draw() -> void:
 		for i in floors.size():
 			if int(floors[i].id) == int(lift.get("floor_id", -1)):
 				target = i + 1
-		var p := clampf(float(lift.get("ticks", 0)) / Understrike11.TRAVEL_TICKS, 0.0, 1.0)
+		var p := clampf(float(lift.get("ticks", 0)) / float(lift.get("travel", Understrike11.TRAVEL_TICKS)), 0.0, 1.0)
 		var f := 0.0
 		if bool(lift.get("up", false)):
 			f = 1.0 if lift.phase == "opening" else (p if lift.phase == "travelling" else 0.0)

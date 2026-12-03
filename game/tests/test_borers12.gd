@@ -278,9 +278,17 @@ func test_titan_deepens_faster_and_shores_cheaper() -> void:
 		floors[2].next_stratum = Understrike.rock_at(w, bunker.cell, 4)
 		do_cmd(w, 0, {"type": "understrike_expand_floor", "issuer": 0, "building_id": bunker.id})
 		var n := 0
+		var seen := []   # what the floor map is told about the job, tick by tick
 		while floors.size() < 4 and n < 2000:
 			w.step()
 			n += 1
+			var job: Dictionary = Understrike.deepening(w, bunker)
+			if not job.is_empty():
+				seen.append(job)
+		check(seen.size() > 2 and float(seen[-1].done) > float(seen[0].done) and float(seen[-1].done) <= 1.0, "the floor map can show the new floor's progress")
+		check(seen.all(func(j): return int(j.depth) == 4 and int(j.floor_id) == int(floors[2].id)), "the job is shown on the deepest floor, as B4")
+		check(seen.all(func(j): return (int(j.borer) >= 0) == with_titan), "the Titan is named as the machine at the cut only when one is parked there")
+		check(Understrike.deepening(w, bunker).is_empty(), "nothing is shown once the floor is finished")
 		done[with_titan] = n
 		if with_titan:
 			check(int(Works.shoring_cost(floors[2]).credits) < int(Works.SHORING_COST.credits), "shoring a fault on a Titan's floor costs less")
@@ -353,6 +361,42 @@ func test_atlas_lines_what_it_bores() -> void:
 
 
 # ---------------------------------------------------------------- the family
+## Lift weight classes: a light borer shares the lift, a medium one rides alone, a heavy one rides alone at half speed.
+func test_lift_weight_classes() -> void:
+	var w := make_world()
+	var bunker := _practice(w)
+	var floor: Dictionary = bunker.understrike_floors[0]
+	var want := {"a_mb_wraith": "light", "a_mb_needle": "light", "a_mb_viper": "light", "a_mb_phantom": "light",
+		"a_mb_delver": "medium", "a_mb_badger": "medium", "a_mb_striker": "medium", "a_mb_watchdog": "medium",
+		"a_mb_ironclad": "heavy", "a_mb_titan": "heavy", "a_mb_atlas": "heavy"}
+	for id in want:
+		check_eq(Understrike.lift_class(id), String(want[id]), "%s lift class" % id)
+	check(bool(Content.unit("a_mb_leviathan").get("understrike_no_lift", false)), "the Leviathan is oversize: it never rides the lift")
+	var up := {"type": "understrike_lift", "issuer": 0, "building_id": bunker.id, "floor_id": floor.id, "up": true}
+	var times := {}
+	for pair in [["a_mb_wraith", "a_mb_needle"], ["a_mb_delver", "a_mb_needle"], ["a_mb_titan", "a_mb_needle"]]:
+		var first := _park(w, bunker, floor, String(pair[0]))
+		var second := _park(w, bunker, floor, String(pair[1]))
+		var together := w.preview_command(up)
+		if Understrike.lift_class(String(pair[0])) == "light":
+			check_eq(together, "", "two light borers ride the lift together")
+		else:
+			check(together.contains("fills the lift"), "%s cannot share the lift: %s" % [pair[0], together])
+		floor.vehicles.erase(second)
+		check_eq(w.preview_command(up.merged({"vehicle_id": first.id})), "", "%s rides alone" % pair[0])
+		do_cmd(w, 0, up.merged({"vehicle_id": first.id}))
+		var n := 1
+		while bunker.has("understrike_lift") and n < 600:
+			w.step()
+			n += 1
+		check(not bunker.has("understrike_lift") and w.entities.has(int(first.id)), "%s reached the surface" % pair[0])
+		times[Understrike.lift_class(String(pair[0]))] = n
+		w.entities.erase(int(first.id))   # clear the lift exit for the next machine
+		w.cache.erase("transport")
+	check_eq(int(times.medium), int(times.light), "a medium borer travels at the normal lift speed")
+	check_eq(int(times.heavy) - int(times.light), Understrike.TRAVEL_TICKS, "a heavy borer makes the lift take twice as long between floors")
+
+
 func test_twelve_borers_one_job_each_and_no_names_in_code() -> void:
 	var holders := {}
 	for id in BORERS:

@@ -524,6 +524,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		"owner": int(cmd.issuer),
 		"rock": rock,
 		"remaining_ticks": ticks_per_level * depth,
+		"total_ticks": ticks_per_level * depth,   # G12: so the floor map can show how far the new floor is dug
 	}
 
 
@@ -563,6 +564,26 @@ static func tick(w: SimWorld) -> void:
 		w.emit("UnderstrikeFloorExcavated", {"building_id": id, "floor_id": floor.id})
 	if jobs.is_empty():
 		w.sys_state.erase(JOBS)
+
+
+## G12: the bunker's deepening job as the floor map needs it, or {}: {depth, done (0..1), borer (id of the parked
+## machine with excavation_work on the deepest floor that is speeding it up, or -1)}.
+static func deepening(w: SimWorld, entrance: Dictionary) -> Dictionary:
+	var job: Dictionary = w.sys_state.get(JOBS, {}).get(int(entrance.id), {})
+	if job.is_empty() or entrance.get("understrike_floors", []).is_empty():
+		return {}
+	var total := float(job.get("total_ticks", maxi(int(job.remaining_ticks), 40 * int(job.depth))))
+	var deepest: Dictionary = entrance.understrike_floors.back()
+	var borer := -1
+	var best := 0
+	if not deepest.has("raid") and not deepest.has("occupied_by"):
+		for unit in deepest.get("vehicles", []):
+			var work := int(Content.unit(String(unit.def)).get("understrike_support", {}).get("excavation_work", 0))
+			if work > best:
+				best = work
+				borer = int(unit.id)
+	return {"depth": int(job.depth), "done": clampf(1.0 - float(job.remaining_ticks) / maxf(1.0, total), 0.0, 1.0),
+		"borer": borer, "floor_id": int(deepest.id)}
 
 
 static func _work_rate(w: SimWorld, entrance: Dictionary) -> int:
@@ -1043,13 +1064,47 @@ static func _lift_error(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> S
 			return "No matching vehicles are parked on this floor."
 		if load.any(func(unit): return bool(Content.unit(unit.def).get("understrike_no_lift", false))):
 			return "This machine is too big for the lift. It was assembled on its floor."
+		var alone := _rides_alone(load)
+		if alone != "":
+			return "The %s fills the lift. Select it on the floor map and send it up by itself." % alone
 		if points.size() < load.size():
 			return "Clear the lift exit."
 	elif not floor.get("vehicles", []).is_empty():
 		return "Return the vehicles on this floor first."
 	elif _nearby_vehicles(w, entrance, points).is_empty():
 		return "Move an idle friendly ground vehicle near the entrance."
+	else:
+		var riders: Array = []
+		for uid in _nearby_vehicles(w, entrance, points):
+			riders.append(w.entities[uid])
+		var alone := _rides_alone(riders)
+		if alone != "":
+			return "The %s fills the lift. Move the other vehicle away from the entrance first." % alone
 	return ""
+
+
+## G12 lift weight classes (definition field understrike_lift_class). No class or "light": two vehicles share the
+## lift, as before. "medium": rides alone. "heavy": rides alone and the lift moves at half speed.
+static func lift_class(def_id: String) -> String:
+	return String(Content.unit(def_id).get("understrike_lift_class", "light"))
+
+
+## The name of a vehicle in `load` that must ride alone but has company, or "".
+static func _rides_alone(load: Array) -> String:
+	if load.size() < 2:
+		return ""
+	for unit in load:
+		if lift_class(String(unit.def)) != "light":
+			return String(Content.unit(String(unit.def)).get("name", unit.def))
+	return ""
+
+
+## Ticks the cabin takes between the surface and the floor with this load: doubled by a heavy machine.
+static func lift_travel_ticks(load: Array) -> int:
+	for unit in load:
+		if lift_class(String(unit.def)) == "heavy":
+			return TRAVEL_TICKS * 2
+	return TRAVEL_TICKS
 
 
 static func _return_load(floor: Dictionary, vehicle_id: int) -> Array:
@@ -1157,7 +1212,8 @@ static func _lift_reserve(w: SimWorld, entrance: Dictionary) -> bool:
 			bound = i + 1
 	if bound == 0:
 		return false
-	var progress := clampf(float(lift.ticks) / TRAVEL_TICKS, 0.0, 1.0)
+	var travel := float(lift.get("travel", TRAVEL_TICKS))   # G12: a heavy load takes twice as long
+	var progress := clampf(float(lift.ticks) / travel, 0.0, 1.0)
 	var depth := progress * bound if bool(lift.up) else (1.0 - progress) * bound   # 0 = surface
 	var load: int = (lift.units as Array).size()
 	var best := -1
@@ -1177,11 +1233,11 @@ static func _lift_reserve(w: SimWorld, entrance: Dictionary) -> bool:
 	lift.reserve = true
 	if best == 0:
 		lift.up = true
-		lift.ticks = maxi(1, roundi(depth / float(bound) * TRAVEL_TICKS))
+		lift.ticks = maxi(1, roundi(depth / float(bound) * travel))
 	else:
 		lift.up = false
 		lift.floor_id = int(floors[best - 1].id)
-		lift.ticks = maxi(1, roundi(clampf(1.0 - depth / float(best), 0.0, 1.0) * TRAVEL_TICKS))
+		lift.ticks = maxi(1, roundi(clampf(1.0 - depth / float(best), 0.0, 1.0) * travel))
 	w.emit("UnderstrikeLiftEmergency", {"building_id": entrance.id, "floor_id": -1 if best == 0 else int(floors[best - 1].id),
 		"count": load, "stranded": 0})
 	return true
@@ -1207,7 +1263,9 @@ static func _tick_lift(w: SimWorld, entrance: Dictionary) -> void:
 			if int(lift.ticks) > 0:
 				return
 			lift.phase = "travelling" if lift.up else "boarding"
-			lift.ticks = TRAVEL_TICKS if lift.up else 240
+			lift.ticks = lift_travel_ticks(lift.units) if lift.up else 240
+			if lift.up:
+				lift.travel = int(lift.ticks)
 			if not lift.up:
 				for i in lift.ids.size():
 					var unit: Dictionary = w.entities.get(lift.ids[i], {})
@@ -1240,7 +1298,8 @@ static func _tick_lift(w: SimWorld, entrance: Dictionary) -> void:
 			lift.ticks -= 1
 			if int(lift.ticks) <= 0:
 				lift.phase = "travelling"
-				lift.ticks = TRAVEL_TICKS
+				lift.ticks = lift_travel_ticks(lift.units)
+				lift.travel = int(lift.ticks)
 		"travelling":
 			lift.ticks -= 1
 			if int(lift.ticks) > 0:

@@ -104,7 +104,7 @@ func _draw_understrike_lifts() -> void:
 		var travel := float(shaft.get("travel", -1))
 		var sub_tick := float(mv.get("_alpha")) if bool(shaft.get("powered", false)) and not mv.paused else 1.0
 		if travel >= 0.0:
-			var previous_offset := (1.0 - sub_tick) / SimWorld.Understrike11.TRAVEL_TICKS
+			var previous_offset := (1.0 - sub_tick) / float(shaft.get("travel_ticks", SimWorld.Understrike11.TRAVEL_TICKS))
 			travel = smoothstep(0.0, 1.0, clampf(travel + (previous_offset if shaft.up else -previous_offset), 0, 1))
 		if String(shaft.get("phase", "")) in ["boarding", "roll_in", "travelling", "roll_out"]:
 			var platform_depth := maxf(0.0, travel)
