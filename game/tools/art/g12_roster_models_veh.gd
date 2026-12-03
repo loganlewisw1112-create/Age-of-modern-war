@@ -73,6 +73,15 @@ static func _team(pt: Dictionary, T: Dictionary, f0: float, f1: float, hw: float
 		Vector3(0, 0, 1), true)
 
 
+## Team marks on a helicopter tail: the stabilator top (f0..f1, half-span hw, at height z) and a band on each side
+## of the fin (z0..z1, at +-y), so the colour shows from above and from either side.
+static func _team_tail(pt: Dictionary, T: Dictionary, f0: float, f1: float, hw: float, z: float, z0: float, z1: float, y: float) -> void:
+	_team(pt, T, f0, f1, hw, z)
+	for s: float in [-1.0, 1.0]:
+		M.dpoly(pt, T, [Vector3(f0, s * y, z0), Vector3(f1, s * y, z0), Vector3(f1 - 0.3, s * y, z1), Vector3(f0 - 0.3, s * y, z1)], TEAMG,
+			Vector3(0, s, 0), true)
+
+
 static func _ell(rw: float, zc: float, rh: float, n := 8) -> PackedVector2Array:
 	var o := PackedVector2Array()
 	for i in n:
@@ -490,6 +499,7 @@ static func decoy(S: Array, T: Dictionary) -> void:
 	var pt := M.part(S, 1)
 	L.cylz(pt, T, 0.0, 0.0, 0.5, 0.62, 0.5, L.rp(DARK), 10)
 	_circle(pt, T, Vector3(0, 0, 0.63), 0.34, Color8(96, 104, 96))
+	_team(pt, T, -0.22, 0.22, 0.22, 0.64)
 	for i in 4:
 		var a := PI * 0.25 + PI * 0.5 * i
 		_rotor(pt, T, Vector3(cos(a) * 0.62, sin(a) * 0.62, 0.7), 0.3, a)
@@ -511,6 +521,7 @@ static func hook(S: Array, T: Dictionary) -> void:
 	L.beam(pt, T, Vector3(-3.3, 0.0, 2.1), Vector3(-6.9, 0.0, 2.45), 0.42, 0.5, sk)        # tail boom
 	M.prism(pt, T, [Vector3(-6.3, 0.07, 2.5), Vector3(-7.2, 0.07, 2.5), Vector3(-7.9, 0.07, 4.3), Vector3(-7.3, 0.07, 4.3)], Vector3(0, -0.14, 0), sk)
 	M.prism(pt, T, [Vector3(-6.6, -1.5, 2.6), Vector3(-6.6, 1.5, 2.6), Vector3(-7.3, 1.5, 2.6), Vector3(-7.3, -1.5, 2.6)], Vector3(0, 0, -0.1), sk)   # stabilator
+	_team_tail(pt, T, -7.25, -6.65, 1.45, 2.61, 2.7, 3.5, 0.08)
 	var tr: Array = []
 	for i in 12:
 		tr.append(Vector3(-7.6 + cos(TAU * i / 12.0) * 1.0, 0.2, 4.1 + sin(TAU * i / 12.0) * 1.0))
@@ -672,7 +683,7 @@ static func watch(S: Array, T: Dictionary) -> void:
 	M.dpoly(pt, T, tr, DISC, Vector3(0, 1, 0))                                               # tail rotor
 	M.dline(pt, T, Vector3(-8.3, 0.2, 3.2), Vector3(-6.7, 0.2, 4.0), BLADE, Vector3(0, 1, 0))
 	M.dline(pt, T, Vector3(-7.9, 0.2, 4.4), Vector3(-7.1, 0.2, 2.8), BLADE, Vector3(0, 1, 0))
-	_team(pt, T, -2.9, -2.0, 0.3, 2.34)
+	_team_tail(pt, T, -7.45, -6.95, 1.25, 2.16, 2.6, 3.3, 0.07)
 	L.cylz(pt, T, 3.25, 0.0, 0.55, 0.95, 0.24, L.rp(DARK), 8)                               # nose sensor turret
 	M.dpx(pt, T, Vector3(3.5, 0.0, 0.75), LENS, Vector3(1, 0, 0))
 	M.dpx(pt, T, Vector3(3.46, 0.14, 0.8), AMBER, Vector3(1, 0, 0))

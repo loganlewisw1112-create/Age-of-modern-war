@@ -13,7 +13,10 @@ const L = preload("res://tools/art/g12_lib.gd")
 const W := 56
 const HT := 44
 const O := Vector2(24, 36)
-const K := 0
+static var K := 0          # facing row being drawn (0..7)
+static var POSE := ""     # sheet frame being drawn; "" = each figure's signature pose (the design sheet)
+static var LOCK := false   # true: _p leaves GEAR alone (second pass of draw)
+static var GEAR := true    # false: body-worn extras that only fit the signature stance are left off
 
 const SUIT := Color8(100, 108, 98)
 const PLATE := Color8(72, 80, 94)
@@ -53,25 +56,66 @@ static func _rig(hip := 7.4) -> Dictionary:
 
 
 static func _ln(cv, R: Dictionary, a: Vector3, b: Vector3, col: Color) -> void:
+	if not GEAR:
+		return
 	cv.team = false
 	cv.line_v(C.fpt(R, a.x, a.y, a.z), C.fpt(R, b.x, b.y, b.z), col)
 
 
 static func _tb(cv, R: Dictionary, a: Vector3, b: Vector3, r: float, col: Color, team := false) -> void:
+	if not GEAR:
+		return
 	C.tube(cv, C.fpt(R, a.x, a.y, a.z), C.fpt(R, b.x, b.y, b.z), r, C.ramp(col), team)
 	cv.team = false
 
 
 static func _px(cv, R: Dictionary, a: Vector3, col: Color) -> void:
+	if not GEAR:
+		return
 	cv.team = false
 	var q := C.fpt(R, a.x, a.y, a.z)
 	cv.px(int(round(q.x)), int(round(q.y)), col)
 
 
-static func render(id: String) -> Dictionary:
-	if id == "a_cg_spider_killer":
-		return L.render(func(S, T): _spider(S, T), 0.0, W, HT, O, 77)
-	var cv = P.Canvas.new(W, HT)
+## Stance class of a rig pose: 2 lying, 1 kneeling, 0 standing.
+static func _stance(pose: String) -> int:
+	if pose in ["fire_p", "prone", "crawl_0", "crawl_1", "wounded", "die_0", "die_1", "die_2"]:
+		return 2
+	return 1 if pose in ["fire_c", "crouch"] else 0
+
+
+## The rig pose for the current sheet frame. sig is the figure's signature pose from the design sheet: it stays the
+## idle pose when it is a held stance and the fire pose when it is a firing or throwing one.
+static func _p(sig: String) -> String:
+	if POSE == "":
+		return sig
+	var p := String(C.POSE_ALIAS.get(POSE, POSE))
+	if POSE in ["idle", "idle_0", "idle_1"] and sig in ["idle", "fire_p", "fire_c", "fire_s"]:
+		p = sig if POSE != "idle_1" or sig == "idle" else sig
+		if sig == "idle":
+			p = "idle_0" if POSE != "idle_1" else "idle_1"
+	elif POSE in ["fire", "fire_s"] and (sig.begins_with("fire") or sig.begins_with("throw")):
+		p = sig
+	if not LOCK:
+		GEAR = _stance(p) == _stance(sig)
+	return p
+
+
+## One sheet cell: figure `id` at facing row k in sheet frame fname, feet at O on a W x HT canvas.
+static func draw(cv, id: String, k: int, fname: String) -> void:
+	K = k
+	POSE = fname
+	GEAR = true
+	_figure(P.Canvas.new(W, HT), id)   # first pass only finds out whether the gear fits this stance
+	LOCK = true
+	_figure(cv, id)
+	LOCK = false
+	K = 0
+	POSE = ""
+	GEAR = true
+
+
+static func _figure(cv, id: String) -> void:
 	var R := _rig()
 	match id:
 		"a_cg_intercept": _intercept(cv, R)
@@ -87,6 +131,13 @@ static func render(id: String) -> Dictionary:
 		"a_g71_coilgunner": _coil(cv, R)
 		"a_g71_plasma_gunner": _plasma(cv, R)
 		"a_g71_dust_operator": _dust(cv, R)
+
+
+static func render(id: String) -> Dictionary:
+	if id == "a_cg_spider_killer":
+		return L.render(func(S, T): _spider(S, T), 0.0, W, HT, O, 77)
+	var cv = P.Canvas.new(W, HT)
+	_figure(cv, id)
 	C.selout(cv)
 	return {"img": H.tint(cv.img, cv.mask, L.TEAM), "raw": cv.img, "mask": cv.mask, "pivot": O}
 
@@ -94,7 +145,9 @@ static func render(id: String) -> Dictionary:
 ## Interceptor: sprinting pursuit trooper. Calf boosters, short carbine, whip aerial, team sash.
 static func _intercept(cv, R: Dictionary) -> void:
 	_ln(cv, R, Vector3(-1.6, -1.0, 13.0), Vector3(-4.6, -1.0, 21.0), DARK)                 # whip aerial
-	FIG.draw(cv, _kit({"weapon": "carbine", "wlen": 5.0, "pack": "radio", "bulk": 2.2, "head": "nvg"}), K, "run_1", O)
+	FIG.draw(cv, _kit({"weapon": "carbine", "wlen": 5.0, "pack": "radio", "bulk": 2.2, "head": "nvg"}), K, _p("run_1"), O)
+	if not GEAR:
+		return
 	for s: float in [-1.0, 1.0]:
 		_tb(cv, R, Vector3(-1.6 + s * 1.2, s * 1.7, 3.8), Vector3(-2.0 + s * 1.2, s * 1.7, 1.8), 1.1, STEEL)   # calf boosters
 		_px(cv, R, Vector3(-2.6 + s * 1.2, s * 1.7, 1.2), AMBER)
@@ -103,7 +156,9 @@ static func _intercept(cv, R: Dictionary) -> void:
 
 ## Bulwark: breacher behind a tall tower shield with a view slit. Heavy armour, shotgun.
 static func _breach(cv, R: Dictionary) -> void:
-	FIG.draw(cv, _kit({"weapon": "shotgun", "wlen": 5.5, "pack": "demo", "bulk": 3.2, "plate": Color8(64, 70, 82)}), K, "idle", O)
+	FIG.draw(cv, _kit({"weapon": "shotgun", "wlen": 5.5, "pack": "demo", "bulk": 3.2, "plate": Color8(64, 70, 82)}), K, _p("idle"), O)
+	if not GEAR:
+		return
 	cv.team = false
 	var a := C.fpt(R, 4.2, -3.4, 0.6)
 	var b := C.fpt(R, 4.2, 1.2, 0.6)
@@ -124,7 +179,9 @@ static func _breach(cv, R: Dictionary) -> void:
 
 ## Seeker: prone scout behind a long rifle, a sensor mast planted beside it.
 static func _recon(cv, R: Dictionary) -> void:
-	FIG.draw(cv, _kit({"weapon": "dmr", "wlen": 9.0, "pack": "sensor", "bulk": 2.2, "suit": Color8(92, 100, 84), "head": "nvg"}), K, "fire_p", O)
+	FIG.draw(cv, _kit({"weapon": "dmr", "wlen": 9.0, "pack": "sensor", "bulk": 2.2, "suit": Color8(92, 100, 84), "head": "nvg"}), K, _p("fire_p"), O)
+	if not GEAR:
+		return
 	_ln(cv, R, Vector3(-3.0, -4.0, 0.4), Vector3(-3.0, -4.0, 11.0), DARK)                  # sensor mast
 	_ln(cv, R, Vector3(-4.6, -4.0, 0.4), Vector3(-3.0, -4.0, 3.0), DARK)
 	_ln(cv, R, Vector3(-1.4, -4.0, 0.4), Vector3(-3.0, -4.0, 3.0), DARK)
@@ -135,7 +192,9 @@ static func _recon(cv, R: Dictionary) -> void:
 ## Ward Prime: bodyguard carrying a ward projector, a flat canopy on a back mast that covers the principal.
 static func _ward_prime(cv, R: Dictionary) -> void:
 	_ln(cv, R, Vector3(-2.2, 0.0, 9.0), Vector3(-2.2, 0.0, 21.5), DARK)                    # back mast
-	FIG.draw(cv, _kit({"weapon": "carbine", "wlen": 6.0, "pack": "ew", "bulk": 2.8, "plate": Color8(86, 92, 104)}), K, "idle", O)
+	FIG.draw(cv, _kit({"weapon": "carbine", "wlen": 6.0, "pack": "ew", "bulk": 2.8, "plate": Color8(86, 92, 104)}), K, _p("idle"), O)
+	if not GEAR:
+		return
 	cv.team = false
 	var cen := Vector3(-0.6, 0.0, 21.5)
 	for i in 5:   # canopy disc
@@ -153,7 +212,9 @@ static func _ward_prime(cv, R: Dictionary) -> void:
 static func _ward_shadow(cv, R: Dictionary) -> void:
 	var coat := Color8(58, 62, 72)
 	FIG.draw(cv, _kit({"weapon": "dmr", "wlen": 8.5, "pack": "none", "bulk": 2.3, "suit": coat, "plate": Color8(48, 52, 62),
-		"helm": Color8(50, 54, 62), "head": "nvg"}), K, "fire_s", O)
+		"helm": Color8(50, 54, 62), "head": "nvg"}), K, _p("fire_s"), O)
+	if not GEAR:
+		return
 	for s: float in [-1.0, 1.0]:   # coat skirts to the calf
 		_tb(cv, R, Vector3(-0.8, s * 1.5, 7.8), Vector3(-1.6, s * 2.0, 3.2), 1.3, coat)
 	_tb(cv, R, Vector3(-1.4, 0.0, 8.0), Vector3(-2.4, 0.0, 3.0), 1.2, coat)
@@ -175,7 +236,9 @@ static func _px_team(cv, R: Dictionary, a: Vector3) -> void:
 static func _recovery(cv, R: Dictionary) -> void:
 	_tb(cv, R, Vector3(-3.4, 0.0, 9.0), Vector3(-3.4, 0.0, 18.6), 1.5, Color8(92, 88, 70))   # frame pack
 	_tb(cv, R, Vector3(-3.4, -3.6, 19.6), Vector3(-3.4, 3.6, 19.6), 1.2, HIVIS)              # rolled litter
-	FIG.draw(cv, _kit({"weapon": "none", "pack": "none", "bulk": 2.5, "helm": Color8(200, 196, 180)}), K, "walk_1", O)
+	FIG.draw(cv, _kit({"weapon": "none", "pack": "none", "bulk": 2.5, "helm": Color8(200, 196, 180)}), K, _p("walk_1"), O)
+	if not GEAR:
+		return
 	_ln(cv, R, Vector3(3.2, 2.2, 0.4), Vector3(3.2, 2.2, 20.5), STEEL)                       # pole
 	_ln(cv, R, Vector3(3.2, 2.2, 20.5), Vector3(5.0, 2.2, 20.5), STEEL)
 	_ln(cv, R, Vector3(5.0, 2.2, 20.5), Vector3(5.0, 2.2, 18.8), STEEL)
@@ -184,7 +247,9 @@ static func _recovery(cv, R: Dictionary) -> void:
 
 ## Hound Handler: walking with a tracker dog at heel on a short lead; pistol-length carbine, no pack.
 static func _handler(cv, R: Dictionary) -> void:
-	FIG.draw(cv, _kit({"weapon": "carbine", "wlen": 4.2, "pack": "none", "bulk": 2.3, "head": "nvg", "suit": Color8(96, 104, 84)}), K, "walk_4", O)
+	FIG.draw(cv, _kit({"weapon": "carbine", "wlen": 4.2, "pack": "none", "bulk": 2.3, "head": "nvg", "suit": Color8(96, 104, 84)}), K, _p("walk_4"), O)
+	if not GEAR:
+		return
 	var fur := Color8(120, 92, 60)
 	_tb(cv, R, Vector3(2.5, -6.0, 4.2), Vector3(7.0, -6.0, 4.6), 1.5, fur)                   # dog body
 	_tb(cv, R, Vector3(7.6, -6.0, 5.6), Vector3(9.0, -6.0, 6.8), 1.2, fur)                   # neck and head
@@ -200,7 +265,9 @@ static func _handler(cv, R: Dictionary) -> void:
 ## Seismic Sapper: stands holding a planted geophone staff; a cable reel on the back.
 static func _sapper(cv, R: Dictionary) -> void:
 	_tb(cv, R, Vector3(-3.4, -1.4, 11.0), Vector3(-3.4, 1.4, 11.0), 2.4, Color8(168, 138, 70))   # cable reel
-	FIG.draw(cv, _kit({"weapon": "none", "pack": "none", "bulk": 2.5, "helm": Color8(168, 138, 70)}), K, "idle", O)
+	FIG.draw(cv, _kit({"weapon": "none", "pack": "none", "bulk": 2.5, "helm": Color8(168, 138, 70)}), K, _p("idle"), O)
+	if not GEAR:
+		return
 	_tb(cv, R, Vector3(-3.4, 1.6, 11.0), Vector3(-3.4, 1.9, 11.0), 1.0, DARK)
 	_ln(cv, R, Vector3(6.6, -0.6, 0.2), Vector3(6.6, -0.6, 17.0), Color8(214, 180, 96))                       # staff
 	_tb(cv, R, Vector3(6.6, -0.6, 0.6), Vector3(6.6, -0.6, 1.4), 1.6, DARK)                    # geophone foot
@@ -213,7 +280,9 @@ static func _sapper(cv, R: Dictionary) -> void:
 ## Killswitch Tech: kneels aiming a boom aerial with crossed elements; battery pack with a coiled lead.
 static func _killswitch(cv, R: Dictionary) -> void:
 	var Rc := _rig(7.4 - 0.45 * 3.4)
-	FIG.draw(cv, _kit({"weapon": "jammer", "wlen": 5.0, "pack": "ew", "bulk": 2.4}), K, "fire_c", O)
+	FIG.draw(cv, _kit({"weapon": "jammer", "wlen": 5.0, "pack": "ew", "bulk": 2.4}), K, _p("fire_c"), O)
+	if not GEAR:
+		return
 	var z := 10.4
 	_ln(cv, Rc, Vector3(2.0, 0.8, z), Vector3(13.0, 0.8, z + 0.6), STEEL)                    # boom
 	for i in 4:
@@ -227,7 +296,9 @@ static func _killswitch(cv, R: Dictionary) -> void:
 ## Night Watch: sentry in a rain cape with four-tube night goggles, rifle carried muzzle-up at the shoulder.
 static func _night_watch(cv, R: Dictionary) -> void:
 	var cape := Color8(70, 78, 70)
-	FIG.draw(cv, _kit({"weapon": "none", "pack": "none", "bulk": 2.6, "suit": cape, "plate": cape, "helm": Color8(58, 64, 60)}), K, "idle", O)
+	FIG.draw(cv, _kit({"weapon": "none", "pack": "none", "bulk": 2.6, "suit": cape, "plate": cape, "helm": Color8(58, 64, 60)}), K, _p("idle"), O)
+	if not GEAR:
+		return
 	_tb(cv, R, Vector3(0.0, 0.0, 12.6), Vector3(0.0, 0.0, 7.0), 3.6, cape)                   # cape, flared to the knee
 	_tb(cv, R, Vector3(0.0, -2.2, 7.0), Vector3(0.0, 2.2, 7.0), 2.6, cape)
 	_tb(cv, R, Vector3(-0.4, -2.8, 5.0), Vector3(-0.4, 2.8, 5.0), 1.6, Color8(60, 68, 60))
@@ -245,7 +316,9 @@ static func _coil(cv, R: Dictionary) -> void:
 	for i in 4:
 		_ln(cv, Rc, Vector3(-5.2, 0.0, 8.8 + i * 1.3), Vector3(-3.6, 0.0, 8.8 + i * 1.3), CYAN if i % 2 == 0 else DARK)
 	FIG.draw(cv, _kit({"weapon": "dmr", "wlen": 7.0, "pack": "none", "bulk": 2.5, "plate": Color8(64, 72, 92), "helm": Color8(64, 72, 92)}),
-		K, "fire_c", O)
+		K, _p("fire_c"), O)
+	if not GEAR:
+		return
 	var z := 10.5
 	_tb(cv, Rc, Vector3(1.0, 0.8, z), Vector3(15.0, 0.8, z), 0.9, Color8(60, 64, 72))        # twin rails
 	_ln(cv, Rc, Vector3(4.0, 0.8, z + 1.3), Vector3(15.5, 0.8, z + 1.3), DARK)
@@ -259,7 +332,9 @@ static func _coil(cv, R: Dictionary) -> void:
 static func _plasma(cv, R: Dictionary) -> void:
 	_tb(cv, R, Vector3(-3.6, 0.0, 12.4), Vector3(-3.6, 0.0, 12.6), 3.0, Color8(196, 190, 170))   # sphere tank
 	FIG.draw(cv, _kit({"weapon": "none", "pack": "none", "bulk": 3.0, "suit": Color8(110, 104, 92), "plate": Color8(86, 80, 72),
-		"helm": Color8(196, 190, 170)}), K, "fire_s", O)
+		"helm": Color8(196, 190, 170)}), K, _p("fire_s"), O)
+	if not GEAR:
+		return
 	_tb(cv, R, Vector3(1.0, 1.6, 9.2), Vector3(7.4, 1.6, 9.4), 1.8, Color8(150, 152, 164))      # projector body
 	_tb(cv, R, Vector3(7.8, 1.6, 9.4), Vector3(8.8, 1.6, 9.4), 2.3, DARK)                    # muzzle bell
 	_px(cv, R, Vector3(9.6, 1.6, 9.4), Color8(255, 150, 240))
@@ -275,7 +350,9 @@ static func _dust(cv, R: Dictionary) -> void:
 		_tb(cv, R, Vector3(-3.2, s * 1.5, 8.6), Vector3(-3.2, s * 1.5, 14.6), 1.3, Color8(150, 146, 136))   # canisters
 		_px(cv, R, Vector3(-3.2, s * 1.5, 16.0), DARK)
 	FIG.draw(cv, _kit({"weapon": "none", "pack": "none", "bulk": 2.3, "suit": Color8(104, 100, 110), "plate": Color8(80, 76, 90),
-		"helm": Color8(80, 76, 90)}), K, "throw_1", O)
+		"helm": Color8(80, 76, 90)}), K, _p("throw_1"), O)
+	if not GEAR:
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 71
 	for i in 26:   # the swarm
@@ -292,6 +369,9 @@ static func _spider(S: Array, T: Dictionary) -> void:
 	var pt := M.part(S, 1)
 	L.bx(pt, T, -0.55, 0.55, -0.32, 0.32, 0.42, 0.72, L.rp(HIVIS), Vector3(0.12, 0.06, 0.0))
 	L.bx(pt, T, -0.2, 0.2, -0.2, 0.2, 0.72, 0.8, L.rp(TEAMG))
+	M.dpoly(pt, T, [Vector3(-0.2, -0.2, 0.81), Vector3(0.2, -0.2, 0.81), Vector3(0.2, 0.2, 0.81), Vector3(-0.2, 0.2, 0.81)], TEAMG, Vector3(0, 0, 1), true)
+	for s: float in [-1.0, 1.0]:
+		M.dpoly(pt, T, [Vector3(-0.4, s * 0.33, 0.48), Vector3(0.4, s * 0.33, 0.48), Vector3(0.4, s * 0.33, 0.66), Vector3(-0.4, s * 0.33, 0.66)], TEAMG, Vector3(0, s, 0), true)
 	for s: float in [-1.0, 1.0]:
 		for i in 3:
 			var f := -0.42 + i * 0.42
