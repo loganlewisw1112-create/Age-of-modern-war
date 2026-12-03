@@ -1,7 +1,7 @@
 # G12 ART-02: catalog designs (26 faction variants, round 5)
 
-Status: **proposal, round 5 after the owner's fourth review, waiting for approval of the art.** Nothing here is wired
-into the game: no roster entry, definition or art group was added or changed.
+Status: **all 26 designs approved by the owner on 2026-12-03 (round 5).** They are still design sheets only: nothing
+is wired into the game yet, and no roster entry, definition or art group was added or changed.
 
 Source: the owner's `AOMW_Approved_Designs_Visual_Catalog.pdf`. Each row below is one variant from that catalog.
 M-08 Oracle and M-18 Nemesis were dropped from the roster by the owner in review 1.
