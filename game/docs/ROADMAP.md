@@ -193,7 +193,10 @@ branch, not required in every mode. Needs G9's destructible terrain and persiste
 - **First slice "Tunnel Fleet": approved 2026-12-02, in development** on `g12-tunnel-fleet`. Own art for the 55
   borrowed sprites in `shared_roster.json`, a wider art audit ending in a redraw backlog, and all twelve MB borers
   designed, drawn and playable, each with one distinct function. MB-07 is named Watchdog (was Sentinel).
-  [Scope and acceptance checks](G12_FIRST_SLICE_SCOPE.md) · [borer design sheets](g12/MB_BORER_DESIGNS.md).
+  State 2026-12-03: all twelve borers are built, tested and shown boring in game; the 55 sprites are redrawn; the
+  redraw backlog is written. Open: owner playtest (`PLAY_G12_1.bat`), owner review of the backlog, full regression.
+  [Scope and acceptance checks](G12_FIRST_SLICE_SCOPE.md) · [borer design sheets](g12/MB_BORER_DESIGNS.md) ·
+  [redraw backlog](g12/G12_ART_BACKLOG.md).
 
 ## G13 "UNDERSTRIKE III" — the networked underground civilization (NEW)
 

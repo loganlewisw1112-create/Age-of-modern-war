@@ -1,0 +1,1766 @@
+{
+	"definitions": 552,
+	"generated_by": "tools/art/g12_art_audit.gd",
+	"icon": [
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_gunner"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cns_gunner"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_gunner"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cns_gunner"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_drone"
+			},
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_mimic_drone"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_munitions_drone"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_breacher_crawler"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_scout_crawler"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_siege_crawler"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_captain"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_coordinator"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_b",
+				"id": "g7_b_op_tactical_apc"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g7_op_tactical_apc"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_purge"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_purge"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_medic"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_medic"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_marksman"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_marksman"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_leader"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_leader"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_hunter"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_hunter"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_emp"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_emp"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_antidrone"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_antidrone"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_team_leader"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_team_leader"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_b",
+				"id": "g7_b_cn_strike_apc"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g7_cn_strike_apc"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_scanner"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_scanner"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_radio"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_radio"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_medic"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_medic"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_ew"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_ew"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_deploy"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_deploy"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_arc_skimmer"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_hover_tank"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "engineer"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_fac_engineer"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "b_crew"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_fac_engineer"
+			}
+		]
+	],
+	"none": {
+		"icon": [
+			"g71_m_ember_hound",
+			"g71_m_forge_node",
+			"g71_m_gravity_mortar",
+			"g71_m_nanite_ram",
+			"g71_m_reef_lurker",
+			"g71_m_signal_wasp",
+			"g71_m_vault_spider",
+			"x_ambush_cell",
+			"x_anchor_medic",
+			"x_anchor_tech",
+			"x_backdoor_hacker",
+			"x_broker",
+			"x_cell_at",
+			"x_cell_medic",
+			"x_cell_rifle",
+			"x_cell_sapper",
+			"x_death_assault",
+			"x_death_recon",
+			"x_death_strike",
+			"x_ghost_infiltrator",
+			"x_officer",
+			"x_patron_cas",
+			"x_pmc_assault",
+			"x_pmc_ew",
+			"x_pmc_rifle",
+			"x_pmc_sniper",
+			"x_prototype_walker",
+			"x_recon_drone",
+			"x_shadow_decoy",
+			"x_shadow_ew",
+			"x_shadow_pathfinder",
+			"x_shadow_signal",
+			"x_shock_drone",
+			"x_silent_rotor",
+			"x_sleeper_cell",
+			"x_stealth_drone",
+			"x_stealth_transport"
+		],
+		"picture": [
+			"bridge_span"
+		],
+		"wreck": [
+			"a_g71_maint_drone",
+			"a_uav",
+			"cn_stealth_dropship",
+			"g71_m_ember_hound",
+			"g71_m_glass_stalker",
+			"g71_m_sapper",
+			"g7_cn_barrier",
+			"g7_cn_sentry",
+			"g7_m_burrower",
+			"g7_m_leech",
+			"g7_m_mimic",
+			"g7_m_packhunter",
+			"g7_m_spitter",
+			"g7_m_weaver",
+			"g8_b_cargo_carrier",
+			"g8_cargo_carrier",
+			"g8_supply_pod",
+			"x_captured_tank",
+			"x_exo_mule",
+			"x_ghost_drone_carrier",
+			"x_ghost_runner",
+			"x_mini_sub",
+			"x_patrol_boat",
+			"x_patron_cas",
+			"x_prototype_walker",
+			"x_recon_drone",
+			"x_recovery_truck",
+			"x_refit_ifv",
+			"x_river_ghost",
+			"x_shock_drone",
+			"x_shock_truck",
+			"x_silent_rotor",
+			"x_smuggler_boat",
+			"x_stealth_apc",
+			"x_stealth_drone",
+			"x_stealth_transport",
+			"x_technical_aa",
+			"x_technical_mg",
+			"x_technical_mortar",
+			"x_technical_recoilless",
+			"x_technical_rocket"
+		]
+	},
+	"outline": [
+		[
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_ambush_cell"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_cell_at"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_cell_rifle"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_cell_sapper"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_pmc_assault"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_pmc_rifle"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_pmc_sniper"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_sleeper_cell"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_anchor_tech"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_death_assault"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_death_strike"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_shadow_decoy"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_shadow_pathfinder"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_shadow_signal"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_cache"
+			},
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_forward_repair"
+			},
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_remote_cache"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "a_g71_am_team"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "a_g71_mg_crew"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "a_hmg_team"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_apex_vault_wing"
+			},
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_underground_barracks"
+			},
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_vault_core"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_g71_drone_ambulance"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_ugv"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g71_ugv_mg"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_g71_flame_tank"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_laser_tank"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g71_hunter_tank"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_apex_patron_desk"
+			},
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_broker_exchange"
+			},
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_patron_office"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_disguised_workshop"
+			},
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_weld_shop"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_bunker_hatch"
+			},
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_tunnel_entrance"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "human_a",
+				"id": "a_helipad"
+			},
+			{
+				"class": "building",
+				"faction": "human_b",
+				"id": "b_helipad"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "human_a",
+				"id": "a_hangar_light"
+			},
+			{
+				"class": "building",
+				"faction": "human_b",
+				"id": "b_hangar_light"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "human_a",
+				"id": "a_g71_rotary_rail"
+			},
+			{
+				"class": "building",
+				"faction": "human_a",
+				"id": "a_t7_railgun"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "human_a",
+				"id": "a_forward_strip"
+			},
+			{
+				"class": "building",
+				"faction": "human_b",
+				"id": "b_forward_strip"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "human_a",
+				"id": "a_forward_helipad"
+			},
+			{
+				"class": "building",
+				"faction": "human_b",
+				"id": "b_forward_helipad"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "human_a",
+				"id": "a_cn_facility"
+			},
+			{
+				"class": "building",
+				"faction": "human_b",
+				"id": "b_cn_facility"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "human_a",
+				"id": "a_airstrip"
+			},
+			{
+				"class": "building",
+				"faction": "human_b",
+				"id": "b_airstrip"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_broker"
+			},
+			{
+				"class": "infantry",
+				"faction": "shadow_coalition",
+				"id": "x_ghost_infiltrator"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_b",
+				"id": "g8_b_cargo_carrier"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g8_cargo_carrier"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_lazarus"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_colossus"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_g71_wingman"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g7_a_strike_drone"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_g71_mlrs"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_mlrs"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_g71_medevac_heli"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_transport_gunship"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "a_g71_grenadier"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "b_grenadiers"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "a_g71_at_team"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "b_at_rocket_team"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "a_commander"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "b_commander"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_attack_heli"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_g71_conductor"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_ambulance"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g71_robot_mule"
+			}
+		]
+	],
+	"picture": [
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_forge_node"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_gravity_mortar"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_nanite_ram"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_reclaimer"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_artillery_node"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_ew_node"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_hauler"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_tracked"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_brute"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_vault_spider"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_lancer"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_repair_bot"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_gunner"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cns_gunner"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_gunner"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cns_gunner"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_interceptor_swarm"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_maint_swarm"
+			},
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_swarm"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_drone"
+			},
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_mimic_drone"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_munitions_drone"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_breacher_crawler"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_scout_crawler"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_siege_crawler"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_team_leader"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_team_leader"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_antidrone"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_antidrone"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_emp"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_emp"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_hunter"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_hunter"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_leader"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_leader"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_marksman"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_marksman"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_medic"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_medic"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_op_purge"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_op_purge"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_b",
+				"id": "g7_b_op_tactical_apc"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g7_op_tactical_apc"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_captain"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_coordinator"
+			}
+		],
+		[
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_apex_patron_desk"
+			},
+			{
+				"class": "building",
+				"faction": "shadow_coalition",
+				"id": "x_patron_office"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_b",
+				"id": "g7_b_cn_strike_apc"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g7_cn_strike_apc"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_scanner"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_scanner"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_radio"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_radio"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_medic"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_medic"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_ew"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_ew"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_cn_deploy"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_cn_deploy"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "g71_m_signal_wasp"
+			},
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_drone_carrier"
+			}
+		],
+		[
+			{
+				"class": "naval",
+				"faction": "machine",
+				"id": "g71_m_reef_lurker"
+			},
+			{
+				"class": "naval",
+				"faction": "machine",
+				"id": "m_hydro_skiff"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_mega_walker"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_walker"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_ember_hound"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g7_m_packhunter"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_arc_skimmer"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_hover_tank"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "engineer"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_a",
+				"id": "g7_fac_engineer"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "cn_vanta_a"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "cn_vanta_b"
+			}
+		],
+		[
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "b_crew"
+			},
+			{
+				"class": "infantry",
+				"faction": "human_b",
+				"id": "g7_b_fac_engineer"
+			}
+		]
+	],
+	"turret": [],
+	"wreck": [
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_forge_node"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_gravity_mortar"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_nanite_ram"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_reclaimer"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_assimilator"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_drone_emp"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_drone_frag"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_drone_recon"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_drone_strike"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g71_ew_drone"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_g71_wingman"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g71_ucav"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g7_a_fpv"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g7_a_strike_drone"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "b_drone_emp"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "b_drone_frag"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "b_drone_recon"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "b_drone_strike"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_brute"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_vault_spider"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_repair_bot"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_g71_drone_ambulance"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_ugv"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g71_ugv_mg"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_g71_flame_tank"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_laser_tank"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g71_hunter_tank"
+			}
+		],
+		[
+			{
+				"class": "naval",
+				"faction": "machine",
+				"id": "g71_m_reef_lurker"
+			},
+			{
+				"class": "naval",
+				"faction": "machine",
+				"id": "m_hydro_skiff"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "g71_m_signal_wasp"
+			},
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_drone_carrier"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g71_purge_bot"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_maint_swarm"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_b",
+				"id": "g7_b_cn_strike_apc"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g7_cn_strike_apc"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "g7_b_fpv"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "g7_b_strike_drone"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_b",
+				"id": "g7_b_op_tactical_apc"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g7_op_tactical_apc"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_breacher_crawler"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_scout_crawler"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_captain"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_coordinator"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_drone"
+			},
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_mimic_drone"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_interceptor_swarm"
+			},
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_swarm"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_hive_conductor"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_walker"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_arc_skimmer"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_hover_tank"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "cn_vanta_a"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "cn_vanta_b"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "shared",
+				"id": "cn_gun_drone"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g7_cn_interceptor_drone"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_g71_mlrs"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_mlrs"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_g71_medevac_heli"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_transport_gunship"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_g71_breacher"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_b",
+				"id": "b_armored_dozer"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_exo_aa"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_exo_rifle"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_attack_heli"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_g71_conductor"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "a_ambulance"
+			},
+			{
+				"class": "vehicle",
+				"faction": "human_a",
+				"id": "g71_robot_mule"
+			}
+		]
+	],
+	"wreck_outline": [
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_drone_emp"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_drone_frag"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_drone_recon"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_drone_strike"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "b_drone_emp"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "b_drone_frag"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "b_drone_recon"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "b_drone_strike"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g71_ew_drone"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "a_g71_wingman"
+			},
+			{
+				"class": "aircraft",
+				"faction": "shared",
+				"id": "cn_gun_drone"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g71_ucav"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g7_a_fpv"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g7_a_strike_drone"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "g7_b_fpv"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_b",
+				"id": "g7_b_strike_drone"
+			},
+			{
+				"class": "aircraft",
+				"faction": "human_a",
+				"id": "g7_cn_interceptor_drone"
+			}
+		],
+		[
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_brute"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_brute_alpha"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_lazarus"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "g71_m_vault_spider"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_colossus"
+			},
+			{
+				"class": "vehicle",
+				"faction": "machine",
+				"id": "m_repair_bot"
+			}
+		],
+		[
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "g71_m_turret_eater"
+			},
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_drone"
+			},
+			{
+				"class": "aircraft",
+				"faction": "machine",
+				"id": "m_mimic_drone"
+			}
+		]
+	]
+}

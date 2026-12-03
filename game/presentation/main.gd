@@ -548,17 +548,25 @@ func _setup_tunnel_fleet(w: SimWorld) -> void:
 	for id in Content.table("units"):
 		if String(id).begins_with("a_cg_"):
 			show_u.append(String(id))
+	for i in 6:   # the display buildings draw power: generators first, so the bunker stays powered
+		show_b.push_front(G3.role_def(w, pf, "power"))
 	var origin: Vector2i = e.cell + Vector2i(6, -8)
 	var at := origin
 	var row_h := 0
 	for id in show_b:
 		var size := int(Content.building(id).get("size", 2))
 		var placed := false
-		for attempt in 40:
+		for attempt in 120:
 			if at.x + size > origin.x + 22:
 				at = Vector2i(origin.x, at.y + row_h + 1)
 				row_h = 0
-			if w.in_bounds(at) and w.in_bounds(at + Vector2i(size, size)) and SimWorld.Construction.placement_error(w, pf, id, at).is_empty():
+			# a display, so the tech requirements are skipped: only the ground has to be clear
+			var clear := w.in_bounds(at) and w.in_bounds(at + Vector2i(size, size))
+			for dy in size:
+				for dx in size:
+					var c := at + Vector2i(dx, dy)
+					clear = clear and Terrain.buildable(w.terrain_at(c)) and not SimWorld.Construction.building_at_cell(w, c)
+			if clear:
 				placed = w.spawn_building(id, pf, at, true) >= 0
 			at.x += size + 1 if placed else 1
 			if placed:
@@ -925,6 +933,16 @@ func _borer_ui_test(w: SimWorld, pf: int) -> void:
 	_ui_check(b3.has("surface_exit") and b3.surface_exit == site, "the exit opens where it was picked")
 	await _ui_frames(10)
 	await _borer_shot(shots, "4_exit_open")
+	var corps_b := 0
+	var corps_u := 0
+	for b in w.buildings_of(pf):
+		corps_b += 1 if String(b.def).begins_with("a_cg_") else 0
+	for u in w.units_of(pf):
+		corps_u += 1 if String(u.def).begins_with("a_cg_") else 0
+	_ui_check(corps_b == 18 and corps_u == 26, "every Counter-Ghost building and unit stands by the base (%d buildings, %d units)" % [corps_b, corps_u])
+	match_view.center_camera_on(Vector2(e.cell) + Vector2(14, 0))
+	await _ui_frames(20)
+	await _borer_shot(shots, "5_counter_ghost_corps")
 	print("UI-TEST DONE")
 	if shots != "":
 		get_tree().quit()
