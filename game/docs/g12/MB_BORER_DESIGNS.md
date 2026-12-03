@@ -102,10 +102,10 @@ volumes, hard 1-px outline. The soldier beside each machine is 1.8 m tall.
 
 - **Real machine basis:** articulated (steerable) shield machines used for curved drives: short shield sections
   joined by bellows so the machine bends through a tight radius.
-- **Near-future element:** three powered joints that follow a dig plan on their own, and a fold-out side cutter that
-  opens a gallery off the bore without the machine backing up.
-- **Cutter:** dome cutterhead studded with picks, plus a small gallery cutter drum on a swing arm at the right
-  shoulder.
+- **Near-future element:** three powered joints that follow a dig plan on their own. It moves like a worm: the
+  body snakes side to side on the level and arches up and down when it climbs or dives (owner, 2026-12-03).
+- **Cutter:** dome cutterhead studded with picks. (The side cutter arm was removed on the owner's instruction,
+  2026-12-03.)
 - **Size:** about 8.5 m long in three sections, 2.4 m bore. **Lift class:** Medium.
 - **Crew / passengers:** 3 / none.
 - **Weapon:** none.
@@ -114,7 +114,7 @@ volumes, hard 1-px outline. The soldier beside each machine is 1.8 m tall.
 - **Trade-off:** average at everything else; no passengers.
 - **Stage / cost / HP / speed:** 9 / 550 credits, 110 ore / 520 / 3.1.
 - **Outline against the other eleven:** the only bent one: three short drums on a curve, like a grub, with dark
-  bellows between them, a gripper pad on each, a round dome nose and a cutter arm at the shoulder. Nothing stands
+  bellows between them, a gripper pad on each, and a round dome nose. Nothing stands
   above the hull line.
 
 ## MB-05 Badger: assault carrier borer

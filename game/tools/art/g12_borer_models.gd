@@ -127,7 +127,8 @@ static func _teamflat(pt: Dictionary, T: Dictionary, f0: float, f1: float, hw: f
 	M.dpoly(pt, T, [Vector3(f0, -hw, z), Vector3(f1, -hw, z), Vector3(f1, hw, z), Vector3(f0, hw, z)], TEAMG, Vector3(0, 0, 1), true)
 
 
-## MB-04 Delver: articulated three-segment shield that bends through tight turns, with a fold-out side-gallery cutter.
+## MB-04 Delver: articulated three-segment shield that bends through tight turns. (The fold-out side cutter arm was
+## removed on the owner's instruction, 2026-12-03.)
 static func mb04(S: Array, T: Dictionary) -> void:
 	var zc := 1.45
 	var rad := 1.22
@@ -172,13 +173,6 @@ static func mb04(S: Array, T: Dictionary) -> void:
 				for j in 8:
 					M.dpx(pt, Ti, L.ring_pt(h + 0.42 + k * 0.2, zc, rad * (0.92 - k * 0.24), TAU * (j + k * 0.5 + L.SPIN) / 8.0), Color8(226, 222, 200))
 			M.dline(pt, Ti, Vector3(0.2, 0.5, zc + rad * 0.86), Vector3(0.9, 0.5, zc + rad * 0.86), LENS, Vector3(0, 0.5, 0.86))
-			var ar := M.part(S, 2)
-			L.cylz(ar, Ti, -0.6, rad + 0.1, zc + 0.3, zc + 0.75, 0.3, L.rp(OCHRE), 8)        # side-cutter pivot
-			L.beam(ar, Ti, Vector3(-0.6, rad + 0.1, zc + 0.55), Vector3(0.9, rad + 1.1, zc + 0.35), 0.3, 0.3, L.rp(OCHRE))
-			M.cyl(ar, Ti, Vector3(1.05, rad + 1.25, zc + 0.3), Vector3(0.55, 0.83, 0.0), 0.55, 0.28, 10, L.rp(STEEL), {})   # gallery cutter drum
-			for j in 8:
-				var t := TAU * (j + L.SPIN) / 8.0
-				M.dpx(ar, Ti, Vector3(1.22 + cos(t) * 0.1, rad + 1.5, zc + 0.3 + sin(t) * 0.42), Color8(226, 222, 200))
 
 
 ## MB-05 Badger: single-shield TBM scaled to an APC. Short fat armoured drum, full-face cutterhead, rear ramp, roof MG.
