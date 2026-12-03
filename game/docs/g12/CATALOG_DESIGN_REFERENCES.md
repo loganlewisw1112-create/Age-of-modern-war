@@ -1,6 +1,6 @@
 # G12 ART-02: catalog designs (26 faction variants, round 5)
 
-Status: **25 of 26 designs approved by the owner on 2026-12-03 (round 5). AH-07 Aegis was redone in round 6 to a new owner picture and awaits approval.** They are still design sheets only: nothing
+Status: **25 of 26 designs approved by the owner on 2026-12-03 (round 5). AH-07 Aegis was redone to a new owner picture (round 7) and awaits approval.** They are still design sheets only: nothing
 is wired into the game yet, and no roster entry, definition or art group was added or changed.
 
 Source: the owner's `AOMW_Approved_Designs_Visual_Catalog.pdf`. Each row below is one variant from that catalog.
@@ -70,7 +70,7 @@ Faction look:
 | AH-04 | Tempest, delta-wing interceptor | 30% smaller than round 1 | Tailless delta studies (general knowledge) | Same design, smaller |
 | AH-05 | Panthera, mechanical panther | 2.4 m plus tail | Running robots (MIT Cheetah class, general knowledge); pose and build of the 08C picture | Redone: crouched long body, deep chest, round drive unit with an amber sensor at each shoulder and hip, folded legs, flat head with ears and amber eyes, long segmented tail arched over the back |
 | AH-06 | Bastion, wheeled combat drone | 1.9 m | Small armed ground robots; the 09B picture | Redone: flat tub between four knobbly wheels, angled wheel guards, sensor ball, a machine gun rail and a grenade launcher rail. No side walls |
-| AH-07 | Aegis, humanoid assault robot | 2.1 m | The owner's second picture (sent 2026-12-03, round 6) | **Round 6, awaiting approval.** Redone to that picture: charcoal frame, grey armour slabs, orange lights. Small flat head with a camera block and one orange eye, blocky chest with a lit vent and grille, angular shoulder guards with a lit panel, narrow waist of exposed drives, armoured thighs, round knee and ankle drives, shin plates with a light strip, clawed two-toe feet, hip pouches, aerial, heavy rifle carried across the body in both hands. Replaces the olive blade-leg design of round 5 |
+| AH-07 | Aegis, humanoid assault robot | 2.1 m | The owner's second picture (sent 2026-12-03) | **Round 7, awaiting approval.** Rebuilt as a detailed model in the stance of that picture: tall, feet wide apart, near leg forward, head turned along the rifle. Charcoal frame, grey slabs with light edges, orange lights. Flat head with camera block and one orange eye; chest with a three-slat lit vent and mesh grille; layered shoulder guards with a lit panel over ringed drives; plated forearms; ribbed waist with orange cable; hip pouches and a case; armoured thighs; ringed knee drives and knee guards; shin plates with a light strip; calf actuators; three-toed clawed feet. Two poses: rifle carried across the body as in the picture, and rifle in the shoulder to fire. Detail sheet at 8 times the pixel density: `docs/g12/contact/catalog_ah07_aegis_round7.png` |
 | AH-08 | Mule, ground logistics rover (2X) | 3 m | US Army S-MET | Unchanged |
 | AH-09 | Lifeline, flying medical assistant | large aircraft | Tactical Robotics Cormorant (shrouded fans for casualty pick-up); layout of the 14A picture | Redone: long white fuselage with red flanks and tail fin, glazed roof, four big shrouded lift fans (two by the nose, two on the tail wing), rear ramp, red crosses |
 | AH-10 | Guardian, shield projector | 0.3 m, held in two hands | The faceted ball of the 15B picture; the shield is the game's own invention | No rotors. Round 4: the field is one curved wall in front of a standing soldier, 2.2 m high and about 2 m across. Front only; flanks and back are open. The sheet shows it in use at true size with a stand-in figure behind the wall |
@@ -94,7 +94,7 @@ Faction look:
 
 - Two catalog pictures were not designed (heavy cargo VTOL drone, compact tracked combat drone): the catalog lists
   them as extra references, not approved designs.
-- Aegis (round 6) is charcoal, grey and orange as in the owner's picture; it carries no team colour.
+- Aegis (round 7) is charcoal, grey and orange as in the owner's picture; it carries no team colour.
 - Several pictures are from published games; the designs follow their build but are not part-for-part copies.
 
 ## Sources (search result summaries read 2026-12-03; the pages themselves were not opened)

@@ -7,6 +7,7 @@ extends SceneTree
 ## Prints "G12_CATALOG_DESIGNS <sheet> n=<n> max_overlap=...". Deterministic.
 const L = preload("res://tools/art/g12_lib.gd")
 const C = preload("res://tools/art/g12_catalog_models.gd")
+const M = preload("res://tools/art/g7_cn_mesh.gd")
 
 var _dir := "res://docs/g12/contact"
 
@@ -18,7 +19,29 @@ func _init() -> void:
 	_sheet("machine_air", C.MACHINE_AIR, 4, "G12 ART-02 - CATALOG DESIGNS: MACHINE AI, AIR (8, PROPOSAL, ROUND 5)")
 	_sheet("machine_ground", C.MACHINE_GROUND, 4, "G12 ART-02 - CATALOG DESIGNS: MACHINE AI, GROUND (8, PROPOSAL, ROUND 5)")
 	_sheet("human", C.HUMAN, 5, "G12 ART-02 - CATALOG DESIGNS: MODERN HUMAN (10, PROPOSAL, ROUND 5)")
+	_aegis_portrait()
 	quit()
+
+
+## AH-07 at eight times the sheet's pixel density (each metre about 80 px), so every part can be read. Top row:
+## seen from eye level, the angle of the owner's picture (the model is leaned toward the camera; no ground shadow),
+## in the carry pose of the picture and the shouldered firing pose, then the true-size unit beside a soldier.
+## Bottom row: the same two poses from the game's own camera.
+func _aegis_portrait() -> void:
+	var cells: Array = []
+	var poses: Array = [[C.aegis, "CARRY (AS THE PICTURE)"], [C.aegis_fire, "FIRING (SHOULDERED)"]]
+	for e: Array in poses:
+		var fn: Callable = e[0]
+		var r := L.render(func(S, T): C._place(fn, S, M.sub(T, Vector3.ZERO, 0.0, 0.3, 0.3), 8.0, Vector3.ZERO), 0.0, 520, 520,
+			Vector2(250, 440), 7, false)
+		cells.append({"img": r.img, "pivot": r.pivot, "label": "AH-07 AEGIS  " + String(e[1]), "sub": "8X DETAIL, EYE-LEVEL VIEW, 2.1 M TALL"})
+	var t := L.render(func(S, T): C.aegis(S, T), 0.0, 120, 120, Vector2(50, 90), 7)
+	cells.append({"img": t.img, "pivot": t.pivot, "label": "TRUE SIZE IN THE GAME VIEW", "sub": "BESIDE A SOLDIER", "figure": true})
+	for e: Array in poses:
+		var fn: Callable = e[0]
+		var r := L.render(func(S, T): C._place(fn, S, T, 8.0, Vector3.ZERO), 0.0, 520, 520, Vector2(250, 440), 7)
+		cells.append({"img": r.img, "pivot": r.pivot, "label": "AH-07 AEGIS  " + String(e[1]), "sub": "8X DETAIL, GAME CAMERA"})
+	L.sheet(cells, 3, 2, "G12 ART-02 - AH-07 AEGIS, ROUND 7 (PROPOSAL)", _dir.path_join("catalog_ah07_aegis_round7.png"))
 
 
 func _sheet(name: String, list: Array, cols: int, title: String) -> void:
