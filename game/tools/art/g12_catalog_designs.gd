@@ -1,5 +1,5 @@
 extends SceneTree
-## G12 ART-02: design contact sheets for the 28 faction variants of the owner's approved design catalog
+## G12 ART-02: design contact sheets for the 26 faction variants of the owner's approved design catalog
 ## (tools/art/g12_catalog_models.gd). One facing each. Design proposals for the owner's review only: nothing is
 ## written under assets/, and no roster entry, definition or art group changes.
 ##   godot --headless --path . -s tools/art/g12_catalog_designs.gd [-- --out=<dir>]
@@ -15,9 +15,9 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if String(a).begins_with("--out="):
 			_dir = String(a).substr(6)
-	_sheet("machine_air", C.MACHINE_AIR, 5, "G12 ART-02 - CATALOG DESIGNS: MACHINE AI, AIR (10, PROPOSAL)")
-	_sheet("machine_ground", C.MACHINE_GROUND, 4, "G12 ART-02 - CATALOG DESIGNS: MACHINE AI, GROUND (8, PROPOSAL)")
-	_sheet("human", C.HUMAN, 5, "G12 ART-02 - CATALOG DESIGNS: MODERN HUMAN (10, PROPOSAL)")
+	_sheet("machine_air", C.MACHINE_AIR, 4, "G12 ART-02 - CATALOG DESIGNS: MACHINE AI, AIR (8, PROPOSAL, ROUND 2)")
+	_sheet("machine_ground", C.MACHINE_GROUND, 4, "G12 ART-02 - CATALOG DESIGNS: MACHINE AI, GROUND (8, PROPOSAL, ROUND 2)")
+	_sheet("human", C.HUMAN, 5, "G12 ART-02 - CATALOG DESIGNS: MODERN HUMAN (10, PROPOSAL, ROUND 2)")
 	quit()
 
 

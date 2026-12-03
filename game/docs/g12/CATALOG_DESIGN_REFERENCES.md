@@ -1,14 +1,14 @@
-# G12 ART-02: catalog designs (28 faction variants)
+# G12 ART-02: catalog designs (26 faction variants, round 2)
 
-Status: **proposal, waiting for the owner's approval of the art.** Nothing here is wired into the game: no roster
-entry, definition or art group was added or changed.
+Status: **proposal, round 2 after the owner's first review, waiting for approval of the art.** Nothing here is wired
+into the game: no roster entry, definition or art group was added or changed.
 
-Source: the owner's `AOMW_Approved_Designs_Visual_Catalog.pdf` (23 approved designs, 18 Machine AI variants and
-10 Modern Human variants). Each row below is one variant from that catalog.
+Source: the owner's `AOMW_Approved_Designs_Visual_Catalog.pdf`. Each row below is one variant from that catalog.
+M-08 Oracle and M-18 Nemesis were dropped from the roster by the owner in review 1.
 
 Sheets (one facing each, with a soldier for size):
 
-- `docs/g12/contact/catalog_machine_air.png` (10)
+- `docs/g12/contact/catalog_machine_air.png` (8)
 - `docs/g12/contact/catalog_machine_ground.png` (8)
 - `docs/g12/contact/catalog_human.png` (10)
 - one `_outlines.png` beside each
@@ -16,79 +16,80 @@ Sheets (one facing each, with a soldier for size):
 Regenerate: `godot --headless --path . -s tools/art/g12_catalog_designs.gd`. Models are in
 `tools/art/g12_catalog_models.gd`.
 
+## How to read the sheets
+
+A small unit is drawn twice in its cell: enlarged in the middle so the design can be read, and at **true size** on
+the right, next to the soldier. The label gives the enlargement and the true size. Large units are drawn once, at
+true size.
+
 ## How the pictures were used
 
-The catalog pictures set the type, role and feel of each unit. The models are original: several of the pictures are
-concept art from published games and films, and the catalog itself says production assets need independent creation.
-So each design keeps what the picture is (a sphere drone, a spider tank, a coaxial gunship) and is built from real
-hardware of that kind, not traced from the picture.
+Round 2 follows the layout, build and pose of each catalog picture much more closely than round 1. They are still
+our own models, not copies: several pictures are concept art from published games (the 11C robot, the 11D walker,
+the 09B and 09C drones, the 15B ball), and the catalog itself says production assets need independent creation. So
+the build, proportions and equipment match the picture; logos, markings and exact part shapes do not.
 
 Faction look:
 
 - **Machine AI**: blue-black gunmetal, faceted plates, no cabs or windows, red-orange sensor eyes, cyan light lines.
-  Next-generation hardware: tilt-jets, lifting bodies, hub-motor wheels, rail gun, legs.
-- **Modern Human**: grey-green and pale grey, glass canopies, aerials, visible crew features. Hardware close to what
-  armies field now or are testing.
-
-Small units are drawn enlarged so they can be read; the label says by how much (2X, 3X, 4X). The soldier beside them
-is always true size.
+- **Modern Human**: grey, white and service colours, glass, aerials, markings.
 
 ## Machine AI, air
 
-| ID | Unit | Real basis | What ours is |
-|---|---|---|---|
-| M-01 | Wasp, tactical quadrotor (3X) | Gun-carrying quadcopters (Songar class, general knowledge) | Four shrouded rotors on a faceted body, rotary gun on a belly gimbal with its drum, sensor strip |
-| M-02 | Hornet, twin-engine attack drone | Bell V-247 unmanned tiltrotor (armed escort) | Same layout with the rotors swapped for two swivelling jet pods; chin gun, four missiles, V tail |
-| M-03 | Reaper, autonomous gunship | Sikorsky S-97 Raider (rigid coaxial rotors plus pusher propeller) | No cockpit, stub wings with rocket pods, chin gun, twin tail |
-| M-04 | Dreadwing, hunter-killer | Tailless lifting-body combat drones (general knowledge; the catalog has no picture for this one) | Arrowhead body, buried engines with flat exhaust slots, turned-down tips, six half-sunk weapons |
-| M-05 | Wraith, covert infiltration drone (2X) | Ducted-fan hover drones (RQ-16 T-Hawk class) | Matt black core with one cold eye, a lift fan on each shoulder, three long blades that steer it and serve as legs; unarmed |
-| M-06 | Raptor, delta-wing interceptor | Canard-delta fighters and unmanned fighter studies (general knowledge) | No canopy, canards, twin canted fins, sensor eyes in the nose |
-| M-07 | Watcher, compact optical scout (4X) | Stabilised targeting-pod optics; indoor inspection drones | One big lens behind a glass nose, two small fans, steadying fins, a folding probe arm |
-| M-08 | Oracle, spherical observation drone (3X) | All-round camera masts on ships | Armoured ball with a lens band all the way round, thruster pod each side, second sensor underneath, aerials |
-| M-17 | Eclipse, advanced spherical drone (2X) | Ring-shrouded lift fans | Armoured core through a ring fan shroud, a gun pod each side |
-| M-18 | Nemesis, next-gen combat platform | Twin-hull heavy lifters; naval rail gun trials (general knowledge) | Two hulls joined by a deck, four lift pods, a rail gun between the hulls |
+| ID | Unit | True size | Real basis | What ours is |
+|---|---|---|---|---|
+| M-01 | Wasp, tactical quadrotor | 1.6 m across, about a person | Gun-carrying quadcopters (general knowledge) | Unchanged from round 1 (approved shape), now at person size |
+| M-02 | Hornet, twin-engine attack drone | large aircraft | Bell V-247 unmanned tiltrotor | Two swivelling jet pods on the wing tips, chin gun, four missiles, V tail |
+| M-03 | Reaper, autonomous gunship | large aircraft | Sikorsky S-97 Raider | Coaxial rotors plus pusher propeller, no cockpit, rocket pods, chin gun |
+| M-04 | Dreadwing, hunter-killer | large aircraft | Tailless lifting-body drones (general knowledge; no catalog picture) | Arrowhead body, buried engines, turned-down tips, six half-sunk weapons |
+| M-05 | Wraith, covert infiltration drone | 1 m, a few helmets across | Ducted-fan hover drones (RQ-16 T-Hawk class) | Same design as round 1, cut to a fifth of the size |
+| M-06 | Raptor, delta-wing interceptor | large aircraft | Canard-delta fighters (general knowledge) | No canopy, canards, twin canted fins |
+| M-07 | Watcher, compact optical scout | 0.4 m, a little bigger than a helmet | Targeting-pod optics; indoor inspection drones | Same design as round 1, cut to helmet size |
+| M-17 | Eclipse, advanced spherical drone | 1.2 m, smaller than a person | Ring-shrouded lift fans | Same design as round 1, halved |
 
 ## Machine AI, ground
 
-| ID | Unit | Real basis | What ours is |
-|---|---|---|---|
-| M-09 | Mauler, heavy predatory machine | Ghost Robotics Vision 60 with the SPUR rifle (armed legged robot) | The same idea at rhino weight: arched armoured back, low ram head, tail counterweight, twin-gun turret and missiles on the shoulders |
-| M-10 | Jackal, wheeled combat drone (2X) | Small robotic combat vehicles with hub motors | Narrow spine, a wheel on a swing arm at each corner, sensor head, twin cannon on one side and missiles on the other |
-| M-11 | Leviathan, heavy autonomous tank | Ripsaw M5 and Milrem Type-X (unmanned, flat deck, remote turret) | Very low hull with no crew space, long gun, rotary cannon pod each side of the turret, hard-kill launchers, mast sight |
-| M-12 | Crawler, all-terrain combat rover | Planetary-rover running gear (each wheel on its own arm and motor) | Six big airless wheels, faceted hull with lit sensor panels in place of windows, low turret |
-| M-13 | Arachnid, armored spider tank | Six-legged walking machines (Mantis class, general knowledge) | Six legs round a low armoured body, gun turret on top |
-| M-14 | Enforcer, humanoid combat unit (3X) | Electric humanoid robots (Atlas class, general knowledge) | Lean frame, no face, one sensor bar, battery pack with cooling fin, rifle built into the forearm |
-| M-15 | Colossus, heavy bipedal walker | Tank turret on a hip ring; bird-leg walkers | Backward-bending legs that fold to lower the hull, one long gun, side cannon, roof missiles |
-| M-16 | Harvester, ground logistics rover | Driverless PLS load-handling trucks | 8x8 with no cab, two containers, its own loading crane |
+| ID | Unit | True size | Real basis | What ours is |
+|---|---|---|---|---|
+| M-09 | Mauler, heavy predatory machine | about 3 m nose to tail, 1.5 m tall: a large bear | Vision 60 armed robot dog | Same design, cut from rhino to bear size |
+| M-10 | Jackal, wheeled combat drone | about 1 m long: a big RC truck | Small robotic combat vehicles with hub motors | Same design, cut to a third |
+| M-11 | Leviathan, heavy autonomous tank | tank size | Ripsaw M5 and Milrem Type-X; the four-track layout of the 09C picture | Redone: four separate track units under armour shells, long gun, a rotary cannon on an arm each side of the turret, missile rack, hard-kill launchers, mast sight |
+| M-12 | Crawler, all-terrain combat rover | armoured-car size | Planetary-rover running gear | Added: deep-tread off-road wheels, heavier gun with sleeve and muzzle brake, missile box on each turret cheek, gun blister each side of the hull |
+| M-13 | Arachnid, armored spider tank | about 10 m across the legs | Six-legged walking machines (general knowledge); layout of the 10A picture | Redone from nothing: wide faceted hull slung low, six legs each with a hip turntable, an upper arm and a long armoured blade, full tank turret, nose sensor block, two gun pods |
+| M-14 | Enforcer, humanoid combat unit | 2.1 m | Heavy electric humanoids (general knowledge); build of the 11C picture | Redone: sensor head under a flat hood, big drum shoulders, deep chest, narrow waist, open-frame legs with plates, rifle held in both hands, shoulder launcher |
+| M-15 | Colossus, heavy bipedal walker | about 7 m tall | Gun house on a hip ring; build of the 11D picture | Redone: hip drives, armoured thighs, backward knees with rams, two-toed feet, twin cannon on the right, missile pod on the left, point-defence gun, radiator and engine pack |
+| M-16 | Harvester, ground logistics rover | heavy-truck size | Driverless load-handling trucks; the wedge 6x6 of the 13B picture | Redone: closed wedge hull, one axle forward and two aft on deep-tread hub-motor wheels, roll-up cargo doors, roof loader arm, nose sensor band, small defence gun |
 
 ## Modern Human
 
-| ID | Unit | Real basis | What ours is |
-|---|---|---|---|
-| AH-01 | Sentinel, tactical quadrotor (3X) | Field quadcopters flown by a soldier | Open propellers on an H frame, camera ball, two launch tubes, control aerial |
-| AH-02 | Overlord, heavy VTOL gunship | AC-130 side-firing gunship; quad tiltrotor studies (general knowledge) | Four tilting ducted fans on two wings, flight deck, howitzer and two cannon out of the left side |
-| AH-03 | Falcon, supersonic interceptor | Current twin-tail fighters (general knowledge) | Crewed, glass canopy, twin fins, missiles under the wings |
-| AH-04 | Tempest, delta-wing interceptor | Tailless delta sixth-generation studies (general knowledge) | Crewed delta with one fin and a canopy |
-| AH-05 | Panthera, mechanical panther (3X) | Running robots (MIT Cheetah class, general knowledge) | Flexing spine, motors at the shoulders, balance tail, cameras for a face; scout |
-| AH-06 | Bastion, wheeled combat drone (2X) | Rheinmetall Mission Master (eight-wheel squad robot) | Machine gun on a remote mount and an armour plate each side that swings up as walking cover |
-| AH-07 | Aegis, humanoid combat unit (3X) | Same class of humanoid as the Enforcer | Heavier limbs, full-height shield on the left arm, carbine, camera visor |
-| AH-08 | Mule, ground logistics rover (2X) | US Army S-MET (eight-wheel robot carrying 1,000 lb for a squad) | Flat deck with rails, cases and cans, rolled stretcher, follow-me lamp |
-| AH-09 | Lifeline, flying medical assistant | Tactical Robotics Cormorant (internal lift fans, carries two casualties) | Lift fans inside the body, two thrusters, a closed stretcher pod each side, red cross |
-| AH-10 | Guardian, mobile shield drone (2X) | Hexacopters; the shield is the game's own invention | Six-rotor drone carrying a projector that throws a curved field wall |
+| ID | Unit | True size | Real basis | What ours is |
+|---|---|---|---|---|
+| AH-01 | Sentinel, tactical quadrotor | 0.6 m, launched from one hand | Small armed quadcopters (general knowledge); the 01B picture | Redone small: wedge body, four folding arms with open propellers, slung gun and drum, nose camera |
+| AH-02 | Overlord, heavy VTOL gunship | large aircraft | Layout of the 02B picture; swivelling nacelles as on tilt-engine aircraft | Redone: deep armoured hull, glass flight deck, two chin cannon, a twin-cannon sponson on each flank, dorsal turret, four engine nacelles in stacked pairs on swivel collars, four skid legs |
+| AH-03 | Falcon, supersonic interceptor | fighter size | Current twin-tail fighters (general knowledge) | Unchanged |
+| AH-04 | Tempest, delta-wing interceptor | 30% smaller than round 1 | Tailless delta studies (general knowledge) | Same design, smaller |
+| AH-05 | Panthera, mechanical panther | 2.4 m plus tail | Running robots (MIT Cheetah class, general knowledge); pose and build of the 08C picture | Redone: crouched long body, deep chest, round drive unit with an amber sensor at each shoulder and hip, folded legs, flat head with ears and amber eyes, long segmented tail arched over the back |
+| AH-06 | Bastion, wheeled combat drone | 1.9 m | Small armed ground robots; the 09B picture | Redone: flat tub between four knobbly wheels, angled wheel guards, sensor ball, a machine gun rail and a grenade launcher rail. No side walls |
+| AH-07 | Aegis, humanoid combat unit | 2.1 m | Same heavy frame as the Enforcer; colours of the 11C picture | Redone: white hood, pale shoulder drums, sand-coloured rifle held in both hands, camera eye, shoulder lamp |
+| AH-08 | Mule, ground logistics rover (2X) | 3 m | US Army S-MET | Unchanged |
+| AH-09 | Lifeline, flying medical assistant | large aircraft | Tactical Robotics Cormorant (shrouded fans for casualty pick-up); layout of the 14A picture | Redone: long white fuselage with red flanks and tail fin, glazed roof, four big shrouded lift fans (two by the nose, two on the tail wing), rear ramp, red crosses |
+| AH-10 | Guardian, mobile shield drone | 0.3 m, held in two hands | The faceted ball of the 15B picture; the shield is the game's own invention | Redone with no rotors: twelve-panel ball on three stub feet that is carried, set down or thrown, and throws a curved field wall |
 
 ## Open points for the owner
 
+0. **Still original.** Where you asked for a near-exact match (M-14, AH-07, AH-02, AH-05, AH-09) the build and layout
+   now follow the picture, but the 11C robot is from a published game and is not reproduced part for part.
 1. **Name clashes.** M-05 WRAITH and M-11 LEVIATHAN share names with the MB borers Wraith and Leviathan. AH-08 MULE
    shares a name with the Exo Mule. "Tempest" is the name of a real fighter programme.
 2. **Factions.** The game code has no "Machine AI" or "Modern Human" faction yet. Which existing or new factions
    these units belong to is not decided here.
 3. **Two catalog pictures were not designed**: the heavy cargo VTOL drone and the compact tracked combat drone. The
    catalog lists them as extra references, not approved designs.
-4. **Enlarged drawings.** Units marked 2X, 3X or 4X are drawn larger than true size. The final sprites would be at
-   true size unless you want them bigger in game.
+4. **Tiny units.** At true size the Watcher, Guardian and Sentinel are only a few pixels. In game they may need to
+   be drawn somewhat larger than life to be seen; that is your call.
 5. **One facing only.** These are design sheets. Full facing sets come after approval.
-6. **Shared concepts.** Where the catalog gives one picture to both factions (01B, 04D, 09B, 11C, 13B) the two
-   variants are deliberately different machines, as the catalog requires.
+6. **Shared concepts.** Enforcer and Aegis now share one frame (both were asked to match the 11C picture) and differ
+   in colour, head, lights and second weapon. The other shared pictures still give two different machines.
 
 ## Sources (search result summaries read 2026-12-03; the pages themselves were not opened)
 
