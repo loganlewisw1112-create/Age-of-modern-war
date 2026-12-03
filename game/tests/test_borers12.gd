@@ -10,6 +10,8 @@ const Construction = preload("res://sim/systems/construction.gd")
 const Transport = preload("res://sim/systems/transport.gd")
 const SaveSystem = preload("res://sim/save_system.gd")
 const RenderSnap = preload("res://sim/render_snap.gd")
+const NativeCore = preload("res://sim/native_core.gd")
+const Practice12 = preload("res://sim/systems/practice12.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 
 const BORERS := ["a_mb_wraith", "a_mb_needle", "a_mb_viper", "a_mb_delver", "a_mb_badger", "a_mb_striker",
@@ -483,4 +485,48 @@ func test_boring_is_shown_on_the_floor_map_and_the_surface() -> void:
 	var still := ArtCatalog.entity_sprite({"id": 1, "def": "a_mb_delver", "kind": "unit", "facing": 0.0}, Color.RED, 0.0)
 	var cutting := ArtCatalog.entity_sprite({"id": 1, "def": "a_mb_delver", "kind": "unit", "facing": 0.0, "boring": "level"}, Color.RED, 0.2)
 	check(still.get("texture") != null and cutting.get("texture") != still.get("texture"), "the catalog draws a cutting borer with a different frame than a parked one")
+
+
+## PLAY-01 (owner, 2026-12-03: no unit, vehicle or building placement issues): the practice match puts every
+## display building and unit on clear ground, and nothing on the map overlaps, hangs off the map or stands where
+## it cannot move.
+func test_practice_match_places_everything_cleanly() -> void:
+	for id in Content.ids("units"):   # a unit whose movement class the pathfinder does not know cannot be placed or routed
+		var mc := String(Content.unit(id).get("move_class", "foot"))
+		check(NativeCore.MC.has(mc), "%s has movement class '%s', which the pathfinder does not know" % [id, mc])
+	var w := make_world()
+	check(Practice12.placement_errors(w).is_empty(), "a fresh match has no placement faults: %s" % str(Practice12.placement_errors(w).slice(0, 3)))
+	var bunker := _practice(w)
+	var show_b: Array = []
+	var show_u: Array = []
+	for id in Content.ids("buildings"):
+		if String(id).begins_with("a_cg_"):
+			show_b.append(String(id))
+	for id in Content.ids("units"):
+		if String(id).begins_with("a_cg_"):
+			show_u.append(String(id))
+	show_b.sort()
+	show_u.sort()
+	var before := w.entities.size()
+	var placed: Dictionary = Practice12.setup(w, 0, bunker, show_b, show_u, "generator")
+	check_eq(placed.skipped, [], "every display building and unit found clear ground")
+	check_eq(int(placed.buildings), show_b.size() + Practice12.POWER_PLANTS, "all the display buildings and power plants are placed")
+	check_eq(int(placed.units), show_u.size(), "all the display units are placed")
+	check_eq(w.entities.size() - before, int(placed.buildings) + int(placed.units), "and nothing else was added to the map")
+	var faults: Array = Practice12.placement_errors(w)
+	check(faults.is_empty(), "nothing overlaps or stands where it cannot be (%d faults): %s" % [faults.size(), str(faults.slice(0, 4))])
+	check_eq((bunker.understrike_floors[2].get("vehicles", []) as Array).size(), 2, "a works borer and a pick-the-site borer are parked on B3")
+	var b3: Dictionary = bunker.understrike_floors[2]
+	do_cmd(w, 0, _bore(bunker, b3))
+	var n := 0
+	while not b3.has("surface_exit") and n < 400:
+		w.step()
+		n += 1
+	check(b3.has("surface_exit"), "the bunker still has power with the display base built: an exit bores through")
+	faults = Practice12.placement_errors(w)
+	check(faults.is_empty(), "still clean after the match has run for a while (%d faults): %s" % [faults.size(), str(faults.slice(0, 4))])
+	# the checker does catch a fault
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	w.spawn_unit("rifleman", 0, Vector2(hq.cell) + Vector2(0.5, 0.5))
+	check(not Practice12.placement_errors(w).is_empty(), "the checker reports a unit standing inside a building")
 

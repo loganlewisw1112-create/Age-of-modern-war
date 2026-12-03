@@ -37,6 +37,7 @@ const TUTORIAL_PATH := "res://content/scenarios/tutorial.rtsmap"
 const SAVE_SYSTEM := "res://sim/save_system.gd"
 const QUICK_SAVE := "user://saves/quick.sav"
 const Understrike11 = preload("res://sim/systems/understrike11.gd")  # G11.1: bunker systems
+const Practice12 = preload("res://sim/systems/practice12.gd")       # G12: Tunnel Fleet practice setup
 
 var match_view: Node = null
 var hud: Node = null
@@ -526,57 +527,21 @@ func _setup_tunnel_fleet(w: SimWorld) -> void:
 	var bunkers := w.buildings_of(pf, Understrike11.ENTRANCE)
 	if bunkers.is_empty():
 		return
-	var e: Dictionary = bunkers[0]
-	w.factions[pf].stage = 10
-	w.credit(pf, {"credits": 60000, "ore": 25000, "salvage": 8000}, "tunnel_fleet_practice")
-	var floors: Array = e.understrike_floors
-	var want := {"dig_work": false, "site": false}
-	for recipe in Content.building(String(e.def)).get("produces", []):
-		var d := Content.unit(String(recipe))
-		if not Understrike11.is_borer(String(recipe)):
-			continue
-		if not want.dig_work and int(d.get("understrike_support", {}).get("dig_work", 0)) > 0:
-			want.dig_work = not Understrike11.park_practice_vehicle(w, e, floors[2], String(recipe)).is_empty()
-		elif not want.site and bool(d.get("understrike_bore_site", false)):
-			want.site = not Understrike11.park_practice_vehicle(w, e, floors[2], String(recipe)).is_empty()
-	# the Counter-Ghost corps: buildings in a row east of the bunker, units in a block in front of them
 	var show_b: Array = []
 	var show_u: Array = []
-	for id in Content.table("buildings"):
+	for id in Content.ids("buildings"):
 		if String(id).begins_with("a_cg_"):
 			show_b.append(String(id))
-	for id in Content.table("units"):
+	for id in Content.ids("units"):
 		if String(id).begins_with("a_cg_"):
 			show_u.append(String(id))
-	for i in 6:   # the display buildings draw power: generators first, so the bunker stays powered
-		show_b.push_front(G3.role_def(w, pf, "power"))
-	var origin: Vector2i = e.cell + Vector2i(6, -8)
-	var at := origin
-	var row_h := 0
-	for id in show_b:
-		var size := int(Content.building(id).get("size", 2))
-		var placed := false
-		for attempt in 120:
-			if at.x + size > origin.x + 22:
-				at = Vector2i(origin.x, at.y + row_h + 1)
-				row_h = 0
-			# a display, so the tech requirements are skipped: only the ground has to be clear
-			var clear := w.in_bounds(at) and w.in_bounds(at + Vector2i(size, size))
-			for dy in size:
-				for dx in size:
-					var c := at + Vector2i(dx, dy)
-					clear = clear and Terrain.buildable(w.terrain_at(c)) and not SimWorld.Construction.building_at_cell(w, c)
-			if clear:
-				placed = w.spawn_building(id, pf, at, true) >= 0
-			at.x += size + 1 if placed else 1
-			if placed:
-				row_h = maxi(row_h, size)
-				break
-	var base := Vector2(e.cell + Vector2i(6, 6))
-	for i in show_u.size():
-		var p := base + Vector2((i % 9) * 1.8, (i / 9) * 1.8)
-		if w.in_bounds(Vector2i(p)):
-			w.spawn_unit(show_u[i], pf, p)
+	show_b.sort()
+	show_u.sort()
+	var placed: Dictionary = Practice12.setup(w, pf, bunkers[0], show_b, show_u, G3.role_def(w, pf, "power"))
+	for fault in Practice12.placement_errors(w):
+		push_warning("PLACEMENT: " + String(fault))
+	if not (placed.skipped as Array).is_empty():
+		push_warning("PLACEMENT: no clear ground for %s" % str(placed.skipped))
 
 
 # ------------------------------------------------------------------ debug + autoshot
@@ -940,7 +905,7 @@ func _borer_ui_test(w: SimWorld, pf: int) -> void:
 	for u in w.units_of(pf):
 		corps_u += 1 if String(u.def).begins_with("a_cg_") else 0
 	_ui_check(corps_b == 18 and corps_u == 26, "every Counter-Ghost building and unit stands by the base (%d buildings, %d units)" % [corps_b, corps_u])
-	match_view.center_camera_on(Vector2(e.cell) + Vector2(14, 0))
+	match_view.center_camera_on(Vector2(e.cell) + Vector2(11, 2))
 	await _ui_frames(20)
 	await _borer_shot(shots, "5_counter_ghost_corps")
 	print("UI-TEST DONE")
