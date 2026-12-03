@@ -7,7 +7,7 @@
 | G0–G10 | Delivered | Core RTS through Shadow Coalition. The G10 lock is closed. |
 | G10.1 | Complete | Closed stabilization gate, 1,842 passing checks and verified Windows ZIP. [Lock](../../.superpowers/sdd/g10.1.lock). |
 | G11 | Playable baseline delivered and Windows-tested | 1,856 passing checks. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). |
-| G11.1 | **Built; owner playtest sign-off and merge pending** | Branch [`g11.1-understrike-fullscreen`](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g11.1-understrike-fullscreen). 1,871 of 1,872 regression checks passed on `2aaef040`; the one failure is a music-stem check that needs this checkout's audio assets imported and predates G11.1. The two bunker suites (31 checks) pass on the latest commit, and a scripted click test drives the bunker screen in a real window. [Plan and status](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md). |
+| G11.1 | **Closed 2026-12-02; owner playtest approved** | Merged into `g11` from [`g11.1-understrike-fullscreen`](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g11.1-understrike-fullscreen). 1,871 of 1,873 regression checks passed on `56c9a127` (2026-12-02), with no script errors. The two failures are a music-stem check that predates G11.1 and appears to need this checkout's audio assets imported, and a wall-clock timing probe (`test_perf_g6`) that missed its budget while another job was loading the machine and passed when rerun alone. The run was assembled from one sequential pass over the first 197 test files and five parallel groups for the remaining 47, all on that commit. A scripted click test drives the bunker screen in a real window. [Plan and status](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md). |
 | G12–G18 | Planned | Remaining base-game development, with XENOGENESIS and Myrieme Forge acceptance by G17. |
 | G19–G22 | Planned | Four DLCs after G18. |
 
@@ -22,7 +22,7 @@
 | `docs/superpowers/specs/2026-11-23-ghost-exo-programme-design.md` | Ghost Exo Programme overlay (AI Conductor, Death squads, packages A–J) | Owner-approved 2026-11-23; G10/G15 gated |
 | `docs/superpowers/plans/2026-11-23-ghost-exo-programme.md` | Ghost Exo integration + slice plan | Phase 0 docs done; engine gated to G10+ |
 | `docs/understrike/` (new, from the owner's zip 2026-10-30) | UNDERSTRIKE: Human A underground bunkers, 32/32 decisions, 4 phases, 23 acceptance tests | Owner-approved design handoff. Playable G11 baseline delivered. |
-| [G11.1 first playable](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) | Full-screen floor, movement, expansion, raid and lift contract, with build status | Built; owner playtest in progress |
+| [G11.1 first playable](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) | Full-screen floor, movement, expansion, raid and lift contract, with build status | Closed 2026-12-02; owner playtest approved |
 | `docs/understrike/References/Base_Project_v1.3/` | The original Master GDD + Development Roadmap v1.3 (G0–G6 + backlog F-001..F-025) | Base mechanics authority; long-term items folded below |
 | `docs/vision/` | 6 owner mockups (continental map, stronghold sieges, company cards) | Visual direction |
 
@@ -44,7 +44,7 @@
 | G10 | Shadow Coalition. [Closed gate](../../.superpowers/sdd/g10.lock). |
 | G10.1 | Stabilization and verified Windows ZIP. [Closed gate](../../.superpowers/sdd/g10.1.lock). |
 | G11 | UNDERSTRIKE I–II playable Windows baseline on `g11`: construction through B15, six modules, vehicle lift and workshop, infantry and sector defense, borers, raids, alternate exits and persistence. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). |
-| G11.1 | **Built on `g11.1-understrike-fullscreen`; owner playtest sign-off and merge pending.** Full-screen, fixed-frame bunker command screen in the surface game's art and HUD (B from anywhere, floor stack in the minimap slot). Units are selected and ordered on the floor map and cross floors by stairs or lift. Dig plans add corridors, four wing templates and extra stairways in the rock behind each floor's back walls, opened tile by tile, with faults to shore or cancel. Raids are fought on the map: lockdown, Auto Reinforce, collapsed stairs to reopen or bypass, and a lift emergency reserve on power loss. [Plan and status](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md). |
+| G11.1 | **Closed 2026-12-02 (owner playtest approved). Built on `g11.1-understrike-fullscreen` and merged into `g11`.** Full-screen, fixed-frame bunker command screen in the surface game's art and HUD (B from anywhere, floor stack in the minimap slot). Units are selected and ordered on the floor map and cross floors by stairs or lift. Dig plans add corridors, four wing templates and extra stairways in the rock behind each floor's back walls, opened tile by tile, with faults to shore or cancel. Raids are fought on the map: lockdown, Auto Reinforce, collapsed stairs to reopen or bypass, and a lift emergency reserve on power loss. [Plan and status](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md). |
 
 ---------------------------------------------------------------------------------------------------------------------
 ## G7.1 "Tide Line" — the Last Protocol siege upgrade (historical scope locked 2026-10-31; see `G71_SCOPE.md`)
@@ -159,9 +159,9 @@ branch, not required in every mode. Needs G9's destructible terrain and persiste
   automation off.
 - Acceptance: UX-01..03, ELEV-01..02, GEO-01..03, MIL-01..03, FCT-01..02, INT-01, PER-01, PERF-01, AI-01, A11Y-01.
 
-## G11.1 "UNDERSTRIKE Full-Screen RTS" — built, owner sign-off pending
+## G11.1 "UNDERSTRIKE Full-Screen RTS" — closed 2026-12-02
 
-**Built (2026-12-02) on `g11.1-understrike-fullscreen`.** Full-screen, fixed-frame bunker command screen in the surface game's art and HUD (B from anywhere, floor stack in the minimap slot). Units are selected and ordered on the floor map and cross floors by stairs or lift. Dig plans add corridors, four wing templates and extra stairways in the rock behind each floor's back walls, opened tile by tile, with faults to shore or cancel. Raids are fought on the map: lockdown, Auto Reinforce, collapsed stairs to reopen or bypass, and a lift emergency reserve on power loss. The owner's 2026-11-30 design review replaced the moving camera and live cross-sections below with a fixed command screen. Not built: rotating or mirroring a wing template. 1,871 of 1,872 regression checks passed on `2aaef040`; the one failure is a music-stem check that needs this checkout's audio assets imported and predates G11.1. The two bunker suites (31 checks) pass on the latest commit, and a scripted click test drives the bunker screen in a real window.
+**Built and closed (2026-12-02) on `g11.1-understrike-fullscreen`; the owner approved the playtest and it is merged into `g11`.** Full-screen, fixed-frame bunker command screen in the surface game's art and HUD (B from anywhere, floor stack in the minimap slot). Units are selected and ordered on the floor map and cross floors by stairs or lift. Dig plans add corridors, four wing templates and extra stairways in the rock behind each floor's back walls, opened tile by tile, with faults to shore or cancel. Raids are fought on the map: lockdown, Auto Reinforce, collapsed stairs to reopen or bypass, and a lift emergency reserve on power loss. The owner's 2026-11-30 design review replaced the moving camera and live cross-sections below with a fixed command screen. Not built: rotating or mirroring a wing template. 1,871 of 1,873 regression checks passed on `56c9a127` (2026-12-02), with no script errors. The two failures are a music-stem check that predates G11.1 and appears to need this checkout's audio assets imported, and a wall-clock timing probe (`test_perf_g6`) that missed its budget while another job was loading the machine and passed when rerun alone. The run was assembled from one sequential pass over the first 197 test files and five parallel groups for the remaining 47, all on that commit. A scripted click test drives the bunker screen in a real window.
 
 **Original scope:** Start directly from the verified G11 playtest, before G12. Build one playable three-floor Human A bunker with a full-screen isometric map, two live cross-sections, direct floor-to-floor RTS orders, a Workshop Wing and custom rear stairway, contested lift landing and a playable raid. The player-built route must change how squads reach the fight. [Build sequence and acceptance checks](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md).
 
@@ -180,6 +180,16 @@ branch, not required in every mode. Needs G9's destructible terrain and persiste
   reports for every mode.
 - **No pop-cap skirmish (owner 2026-11-23, was parked 13.9c-40):** optional uncapped (or soft-cap) population for
   skirmish; perf budgets, LOD, and AI pathing must hold; setup toggle; default capped mode remains.
+- **Unique art for everything (owner 2026-12-02):** every unit, vehicle and building gets its own thought-out
+  design; none may reuse another's sprite. A shared style per faction is fine. Every vehicle and building has its
+  own outline, with no hull shared even between versions of one base vehicle; infantry types may share body
+  proportions but must differ clearly by gear, weapon and pose. Designs mix real-world engineering with plausible
+  near-future hardware. Order of work: the entries in `assets/art/shared_roster.json` that borrow another sprite
+  first (55 on 2026-12-02), then an audit of all remaining art.
+- **MB borers redesigned (owner 2026-12-02):** all twelve MB borers (MB-01 to MB-12) are in scope. The three that
+  exist (MB-01 Wraith, MB-04 Delver, MB-12 Atlas) borrow surface-vehicle sprites today and get new art plus
+  rethought stats and gameplay as real tunnel boring vehicles; the other nine are designed new. Each borer has
+  its own look and its own distinct function and capabilities.
 
 ## G13 "UNDERSTRIKE III" — the networked underground civilization (NEW)
 
@@ -382,6 +392,6 @@ G10.1 is closed and the G11 playable baseline is delivered. The approved early i
 
 ## Phase III approved expansion (2026-11-28)
 
-Integrate the additive G11–G18 workstream table in PHASE_III_INTELLIGENCE_DELIVERY.md; preserve existing acceptance requirements. G11.1 (built, in owner playtest) precedes G12. Audit the source before each affected implementation.
+Integrate the additive G11–G18 workstream table in PHASE_III_INTELLIGENCE_DELIVERY.md; preserve existing acceptance requirements. G11.1 (closed 2026-12-02) precedes G12. Audit the source before each affected implementation.
 
 Authoritative additive planning references: [Intelligence GDD](PHASE_III_INTELLIGENCE_GDD.md), [Architecture](AUTONOMOUS_INTELLIGENCE_ARCHITECTURE.md), [Templates](UNIVERSAL_TEMPLATE_LIBRARY.md), [Economy](RESOURCE_ENERGY_INDUSTRIAL_GDD.md), [Content bible](ECONOMIC_CONTENT_BIBLE.md), [Delivery](PHASE_III_INTELLIGENCE_DELIVERY.md). Existing frozen requirements remain protected; implementation and source verification are pending.

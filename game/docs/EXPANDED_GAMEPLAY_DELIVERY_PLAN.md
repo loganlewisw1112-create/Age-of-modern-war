@@ -3,7 +3,7 @@
 Owner-approved expanded design direction; implementation pending. Candidate contracts and acceptance criteria are documentation only, not shipped capabilities.
 
 ## Authority and dependency order
-This supplements existing G18-01–34 (all required, NOT RUN), existing frozen gate contracts and mandatory G17 XENOGENESIS/Myrieme Forge acceptance. G10.1 stabilization is closed, and the G11 bunker baseline is playable. [G11.1](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) is the next slice before G12. All 33 expanded design items accepted as direction; stage-specific scope/GOAL and acceptance must be owner-reviewed before implementation. Implement shared systems once, use semantic coordination board with owners, dependencies, interface handoffs, blockers, evidence and commit/push after verified work.
+This supplements existing G18-01–34 (all required, NOT RUN), existing frozen gate contracts and mandatory G17 XENOGENESIS/Myrieme Forge acceptance. G10.1 stabilization is closed, and the G11 bunker baseline is playable. [G11.1](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) closed on 2026-12-02; G12 is next. All 33 expanded design items accepted as direction; stage-specific scope/GOAL and acceptance must be owner-reviewed before implementation. Implement shared systems once, use semantic coordination board with owners, dependencies, interface handoffs, blockers, evidence and commit/push after verified work.
 
 | Gate | Added scope / exit contribution |
 |---|---|

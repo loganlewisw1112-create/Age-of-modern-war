@@ -3,7 +3,7 @@
 [![Godot](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078d4?logo=windows&logoColor=white)](#play-the-packaged-build)
 [![Branch](https://img.shields.io/badge/branch-g71-111111)](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g71)
-[![Playtest](https://img.shields.io/badge/playtest-G11-2ea44f)](#development-status)
+[![Playtest](https://img.shields.io/badge/playtest-G11.1-2ea44f)](#development-status)
 [![Status](https://img.shields.io/badge/status-active%20development-orange)](#development-status)
 
 **Build a military civilization. Command its armies. Survive an enemy that adapts.**
@@ -530,13 +530,13 @@ Campaign retains authored milestones and personally played battles; Living World
 
 > **Civilization does not stop at the surface.**
 
-*Integrated base-game system · Human A construction · G11 playable baseline · G11.1 full-screen bunker command screen built, owner sign-off pending.*
+*Integrated base-game system · Human A construction · G11 playable baseline · G11.1 full-screen bunker command screen, owner-approved 2026-12-02.*
 
 The surface battlefield is only one layer of the war. UNDERSTRIKE introduces a military-industrial domain beneath it: excavated facilities, vertically connected infrastructure, underground logistics and subterranean defense.
 
 **Playable in G11.** Human A can build from Stage 8, excavate down to B15, install six bunker modules, move and repair vehicles, train and deploy infantry, and defend or retake sectors. Borer production, raids and alternate exits run from the existing bunker card, cutaway and floor schematics.
 
-**Built in G11.1 (branch `g11.1-understrike-fullscreen`, owner sign-off pending).** Press B to open the bunker as a full-screen isometric floor and command units there as you do on the surface, including from one floor to another. Dig corridors, a Workshop Wing or other wings and extra stairways into the rock behind each floor, then use those routes to reinforce a floor when raiders contest the main lift landing or collapse the stairs. The practice match starts with three floors. During the 2026-11-30 design review the owner chose a fixed command screen in place of the moving camera and live cross-sections of the original plan. [Plan and status](game/docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md).
+**Built in G11.1 (closed 2026-12-02 with the owner's playtest approval; merged into `g11`).** Press B to open the bunker as a full-screen isometric floor and command units there as you do on the surface, including from one floor to another. Dig corridors, a Workshop Wing or other wings and extra stairways into the rock behind each floor, then use those routes to reinforce a floor when raiders contest the main lift landing or collapse the stairs. The practice match starts with three floors. During the 2026-11-30 design review the owner chose a fixed command screen in place of the moving camera and live cross-sections of the original plan. [Plan and status](game/docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md).
 
 Excavation is intended to be an engineering and economic problem, not a decorative building placement. Materials, time, energy, geology and structural conditions constrain construction. Reuse excavated material, transport supplies and develop specialized production and research beneath the surface.
 
@@ -813,7 +813,7 @@ Internal phases are dependency-driven and may overlap where safe. Release requir
 
 ## Development status
 
-**Latest verified playable source:** [G11 Windows bunker playtest](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9) · `9aa7721` · `g11`. **In owner playtest:** [G11.1 UNDERSTRIKE Full-Screen RTS](game/docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) · [`g11.1-understrike-fullscreen`](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g11.1-understrike-fullscreen) · every build item implemented; sign-off and merge into `g11` pending.
+**Latest verified playable source:** [G11 Windows bunker playtest](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9) · `9aa7721` · `g11`. **Closed 2026-12-02:** [G11.1 UNDERSTRIKE Full-Screen RTS](game/docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) · [`g11.1-understrike-fullscreen`](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g11.1-understrike-fullscreen) · owner playtest approved; merged into `g11`.
 
 **Latest verified Windows ZIP:** G10.1 · `592bebd7` · `g71`. The [G10.1 stabilization gate](.superpowers/sdd/g10.1.lock) is closed.
 
@@ -831,7 +831,7 @@ Internal phases are dependency-driven and may overlap where safe. Release requir
 | G10 | Shadow Coalition as the fourth faction, with Stages 1–13. [Closed gate](.superpowers/sdd/g10.lock). |
 | G10.1 | Stabilization, approved Coalition art, transport and HUD fixes, and a verified Windows ZIP. [Closed gate](.superpowers/sdd/g10.1.lock). |
 | G11 | **Windows-tested UNDERSTRIKE playable baseline on `g11`.** Bunker excavation through B15, six working modules, vehicle lift and repairs, underground training and defense, borers, raids, alternate exits and save/load. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). |
-| G11.1 | **Built on [`g11.1-understrike-fullscreen`](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g11.1-understrike-fullscreen); owner playtest sign-off and merge pending.** Full-screen, fixed-frame bunker command screen in the surface game's art and HUD (B from anywhere, floor stack in the minimap slot). Units are selected and ordered on the floor map and cross floors by stairs or lift. Dig plans add corridors, four wing templates and extra stairways in the rock behind each floor's back walls, opened tile by tile, with faults to shore or cancel. Raids are fought on the map: lockdown, Auto Reinforce, collapsed stairs to reopen or bypass, and a lift emergency reserve on power loss. |
+| G11.1 | **Closed 2026-12-02 (owner playtest approved). Built on [`g11.1-understrike-fullscreen`](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g11.1-understrike-fullscreen) and merged into `g11`.** Full-screen, fixed-frame bunker command screen in the surface game's art and HUD (B from anywhere, floor stack in the minimap slot). Units are selected and ordered on the floor map and cross floors by stairs or lift. Dig plans add corridors, four wing templates and extra stairways in the rock behind each floor's back walls, opened tile by tile, with faults to shore or cancel. Raids are fought on the map: lockdown, Auto Reinforce, collapsed stairs to reopen or bypass, and a lift emergency reserve on power loss. |
 
 ### Completed and verified
 
@@ -840,7 +840,7 @@ Internal phases are dependency-driven and may overlap where safe. Release requir
 
 ### Current development
 
-G11.1 is built and in owner playtest on its branch. 1,871 of 1,872 regression checks passed on `2aaef040`; the one failure is a music-stem check that needs this checkout's audio assets imported and predates G11.1. The two bunker suites (31 checks) pass on the latest commit, and a scripted click test drives the bunker screen in a real window. Not built: rotating or mirroring a wing template. Owner sign-off and the merge into `g11` are the remaining steps; G12 follows. The roadmap tracks broader XENOGENESIS and Myrieme Forge work toward the G17 acceptance gate.
+G11.1 is closed: the owner approved the playtest on 2026-12-02 and the branch is merged into `g11`. 1,871 of 1,873 regression checks passed on `56c9a127` (2026-12-02), with no script errors. The two failures are a music-stem check that predates G11.1 and appears to need this checkout's audio assets imported, and a wall-clock timing probe (`test_perf_g6`) that missed its budget while another job was loading the machine and passed when rerun alone. The run was assembled from one sequential pass over the first 197 test files and five parallel groups for the remaining 47, all on that commit. A scripted click test drives the bunker screen in a real window. Not built: rotating or mirroring a wing template. G12 is next. The roadmap tracks broader XENOGENESIS and Myrieme Forge work toward the G17 acceptance gate.
 
 ### Roadmap
 
@@ -850,7 +850,7 @@ Development status in execution order. Complete the base game through G18 before
 |---|---|
 | G10.1 | **Complete.** Stabilization, Windows package and full regression verified. |
 | G11 | **Playable and verified on `g11`.** UNDERSTRIKE I–II bunker baseline, including construction, modules, raids, lift and breakthroughs. Broader integration is tracked through G17. |
-| G11.1 | **Built; owner playtest sign-off pending.** [UNDERSTRIKE Full-Screen RTS first playable](game/docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) — full-screen bunker command screen, direct orders across floors, dig plans (corridors, wings, stairways) and a three-floor raid playtest. |
+| G11.1 | **Closed 2026-12-02; owner playtest approved.** [UNDERSTRIKE Full-Screen RTS first playable](game/docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md) — full-screen bunker command screen, direct orders across floors, dig plans (corridors, wings, stairways) and a three-floor raid playtest. |
 | G12 | **Soldiers and Theatres** — training, careers, security, maps, weather, modes and optional uncapped skirmish; species, ecology and language systems; scenario creator and replay foundations, BLACK OPERATIONS/CRUCIBLE prototypes, Academy, doctrines/formation identity. |
 | G13 | **UNDERSTRIKE III** — connected bunker cities, logistics, underground economy and research; ancient languages and archaeological integration; procedural fortresses, industrial templates, reorganization and modernization. |
 | G14 | **All Thirteen** — remaining faction stages (1–6 and 11–13); civilization intelligence and language production engines; declarative mod SDK, content pipeline and doctrines. |

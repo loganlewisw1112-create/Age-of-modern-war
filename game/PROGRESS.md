@@ -5,8 +5,8 @@
 - **G10 Shadow Coalition:** original [gate closed](../.superpowers/sdd/g10.lock).
 - **G10.1 stabilization:** [gate closed](../.superpowers/sdd/g10.1.lock), with 1,842 passing checks and a verified Windows ZIP.
 - **G11 UNDERSTRIKE:** playable Windows baseline on `g11`, with 1,856 passing checks. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9).
-- **G11.1 UNDERSTRIKE full-screen bunker:** built on `g11.1-understrike-fullscreen` (2026-12-02). Owner playtest in progress; sign-off and merge into `g11` pending. 1,871 of 1,872 regression checks passed on `2aaef040`; the one failure is a music-stem check that needs this checkout's audio assets imported and predates G11.1. The two bunker suites (31 checks) pass on the latest commit, and a scripted click test drives the bunker screen in a real window. [Plan and status](docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md).
-- **Next development:** G12, after G11.1 sign-off.
+- **G11.1 UNDERSTRIKE full-screen bunker:** closed 2026-12-02. The owner approved the playtest and the close-out; `g11.1-understrike-fullscreen` is merged into `g11`. 1,871 of 1,873 regression checks passed on `56c9a127` (2026-12-02), with no script errors. The two failures are a music-stem check that predates G11.1 and appears to need this checkout's audio assets imported, and a wall-clock timing probe (`test_perf_g6`) that missed its budget while another job was loading the machine and passed when rerun alone. The run was assembled from one sequential pass over the first 197 test files and five parallel groups for the remaining 47, all on that commit. A scripted click test drives the bunker screen in a real window. [Plan and status](docs/understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md).
+- **Next development:** G12. Owner additions for its scope (2026-12-02) are recorded in the G12 section of [the roadmap](docs/ROADMAP.md).
 
 See the [shipped milestones](docs/ROADMAP.md#shipped-milestones) for the full sequence. The following notes record earlier checkpoints.
 
