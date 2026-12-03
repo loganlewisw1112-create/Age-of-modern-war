@@ -1,0 +1,10 @@
+{
+  "_meta": "G12 slice 10 (Phase III): tactical AI layer for computer sides (sim/ai/tactical12.gd). Used only when the match config has tactical_ai: true. Numbers are provisional.",
+  "rules": {
+    "g12_tactical": {
+      "pull_back_below": 0.3, "pull_back_near": 6.0, "pull_back_secs": 25,
+      "focus_range": 7.0, "focus_hurt_below": 0.7,
+      "mission_gap_secs": 120, "mission_party": 3
+    }
+  }
+}

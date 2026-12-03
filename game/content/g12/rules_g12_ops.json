@@ -1,0 +1,11 @@
+{
+  "_meta": "G12 slice 8: special operations missions in every mode (sim/systems/ops12.gd). Used only when the match config has ops: true. Numbers are provisional.",
+  "rules": {
+    "g12_ops": {
+      "party_min": 2, "party_max": 6, "max_running": 3, "home_reach": 3.5, "log_max": 40,
+      "raid": {"cost": 150, "reach": 2.5, "work_secs": 6, "fuse_secs": 5, "damage": 900},
+      "sabotage": {"cost": 100, "reach": 2.5, "work_secs": 8, "down_secs": 90},
+      "recon": {"cost": 40, "reach": 3.0, "work_secs": 8, "radius": 10.0, "mark_secs": 60}
+    }
+  }
+}

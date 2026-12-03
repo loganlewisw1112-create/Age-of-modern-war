@@ -138,6 +138,15 @@ const WallTurret7 = preload("res://sim/systems/wallturret7.gd") # G7 WTUR7 unman
 const Sentinels7 = preload("res://sim/systems/sentinels7.gd")  # G7 SENT7 (CR 3681)
 const LpReserve7 = preload("res://sim/systems/lp_reserve7.gd")  # G7 LPRES7 (13.9c-34): Last Protocol 100-Sentinel barracks reserve
 const Engineer7 = preload("res://sim/systems/engineer7.gd")  # G7 ENG7 Facility Engineer (CR 3963)
+const Env12 = preload("res://sim/systems/env12.gd")  # G12 slice 8: weather, seasons, day and night (off unless cfg.env)
+const Land12 = preload("res://sim/systems/land12.gd")  # G12 slice 10: terrestrial ecology, surface gathering, farms (off unless cfg.land)
+const Tactical12 = preload("res://sim/ai/tactical12.gd")  # G12 slice 10: tactical AI layer for computer sides (off unless cfg.tactical_ai)
+const Doctrine12 = preload("res://sim/systems/doctrine12.gd")  # G12 slice 9: doctrine and formation identity (off unless cfg.doctrine)
+const Scenario12 = preload("res://sim/systems/scenario12.gd")  # G12 slice 9: scenario definitions and objectives (off unless cfg.scenario)
+const Replay12 = preload("res://sim/replay12.gd")  # G12 slice 9: replay recording (runtime only, never saved or hashed)
+const Aar12 = preload("res://sim/systems/aar12.gd")  # G12 slice 8: after-action report (read-only)
+const Ops12 = preload("res://sim/systems/ops12.gd")  # G12 slice 8: special operations missions (off unless cfg.ops)
+const Depth12 = preload("res://sim/systems/depth12.gd")  # G12 slice 7b-7g: soldier depth (off unless cfg.depth)
 const Supply8 = preload("res://sim/systems/supply8.gd")  # G7 SUPPLY8 (13.9c-48): magazine card + airdrop retrieval op
 const Cards8b = preload("res://sim/systems/cards8b.gd")  # G7 CARDS8B (13.9c-48): armory + garage building cards
 const Cards8c = preload("res://sim/systems/cards8c.gd")  # G7 CARDS8C (13.9c-48): barracks / air / aid station building cards
@@ -180,6 +189,9 @@ static func live_skips() -> Array:
 
 ## command type -> handler script (must implement validate_command / apply_command).
 const COMMANDS := {
+	"ops12_start": Ops12, "ops12_cancel": Ops12,   # G12 special operations
+	"forage12": Land12, "farm12": Land12,   # G12 land use
+	"train12": Depth12, "harden12": Depth12, "breach12": Depth12, "team12": Depth12, "kit12": Depth12, "upgrade12": Depth12,   # G12 soldier depth
 	"move": Movement,
 	"attack_move": Movement,
 	"stop": Movement,
@@ -433,6 +445,9 @@ var render_snap: Dictionary = {}  # G4 THREAD: latest render snapshot (runtime, 
 var snap_request: Array = []      # G4 THREAD: ids whose full dicts go into render_snap.detail
 var snap_enabled: bool = false    # G4 THREAD: build render_snap at the end of step()
 # >>> G5 HOT (owner CORE10K, CONTRACTS_G5 section 1): packed hot-state runtime fields go here.
+var play12 = null   # G12 replay viewing: a cursor over recorded orders, fed in at the start of every step; runtime only
+var rec12 = null   # G12 replay recording (sim/replay12.gd): runtime only, never saved or hashed
+var _stepping := false   # true inside step(): an order submitted then is the sim's own (AI), not a player's
 var hot = null   # G5 HOT: HotState instance (sim/hot_state.gd): packed per-id hot arrays; runtime only, never saved
 # <<< G5 HOT
 
@@ -497,6 +512,21 @@ static func validate_config(c: Dictionary) -> String:
 		return "Unknown advancement rules '%s'." % c.get("advancement", "")
 	if not rules.ai_difficulties.has(c.get("ai_difficulty", "normal")):
 		return "Unknown AI difficulty '%s'." % c.get("ai_difficulty", "")
+	if c.has("env") and Env12.validate(c.env) != "":   # G12: weather, seasons, day and night
+		return Env12.validate(c.env)
+	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
+		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
+			return "%s must be true or false." % k12
+	if c.has("doctrine") and Doctrine12.validate(c.doctrine) != "":   # G12: doctrine per side
+		return Doctrine12.validate(c.doctrine)
+	if c.has("scenario"):   # G12: scenario definition and objectives
+		var sp: Array = Scenario12.validate(c.scenario)
+		if not sp.is_empty():
+			return "scenario: " + String(sp[0])
+	if c.has("ops") and typeof(c.ops) != TYPE_BOOL:   # G12: special operations missions
+		return "ops must be true or false"
+	if c.has("depth") and typeof(c.depth) != TYPE_BOOL:   # G12: soldier depth (training, readiness, security, teams)
+		return "depth must be true or false."
 	if c.has("careers") and typeof(c.careers) != TYPE_BOOL:   # G12: named soldiers and careers
 		return "careers must be true or false."
 	if c.has("supply") and not rules.get("g12_supply", {}).has(String(c.supply)):   # G12: no pop-cap skirmish
@@ -577,6 +607,12 @@ static func new_match(c: Dictionary) -> SimWorld:
 	if supply.has("floor"):
 		for fid in w.factions:
 			w.factions[fid].pop_cap_floor = int(supply.get("ai_floor", supply.floor)) if bool(w.factions[fid].is_ai) else int(supply.floor)
+	Env12.setup(w)   # G12 weather, seasons, day and night: state only when cfg.env; before the nav grid is built
+	Ops12.setup(w)   # G12 special operations: state only when cfg.ops
+	Doctrine12.setup(w)   # G12 doctrine and formation identity: state only when cfg.doctrine
+	Land12.setup(w)   # G12 land use: state only when cfg.land; after Env12 (a frozen river is not farmland)
+	Tactical12.setup(w)   # G12 tactical AI: state only when cfg.tactical_ai
+	Depth12.setup(w)   # G12 soldier depth: state only when cfg.depth, so other matches hash as before
 	for r in w.map.resources:
 		w.spawn_resource(String(r.res), int(r.amount), Vector2(r.cell) + Vector2(0.5, 0.5))
 	for fid in w.factions:
@@ -584,6 +620,7 @@ static func new_match(c: Dictionary) -> SimWorld:
 			w._place_start_package(fid)
 	if c.has("map_file"):
 		MapIO.place_entities(w, c)   # G4: pre-placed units/buildings, tags, regions, triggers
+	Scenario12.setup(w)   # G12 scenario: its extra forces and objective state, only when cfg.scenario
 	w._spawn_bridge()
 	Movement.rebuild_nav(w)
 	Fog.init_faction_fog(w)
@@ -617,8 +654,11 @@ func step() -> void:
 	if match_state.ended:
 		events = []  # never re-broadcast the final tick's events after the match ends
 		return
+	if play12 != null:
+		Replay12.feed(self, play12)   # G12 replay viewing: the recorded orders due on this tick
 	tick += 1
 	events = []
+	_stepping = true
 	_apply_due_commands()
 	Understrike11.tick(self)
 	UnderstrikeFloor11.tick(self)   # G11.1: positions, orders, raiders, rear stairways, lift transfers
@@ -643,6 +683,9 @@ func step() -> void:
 		event_log.append(ev)
 	if event_log.size() > EVENT_LOG_MAX:
 		event_log = event_log.slice(event_log.size() - EVENT_LOG_MAX)
+	_stepping = false
+	if rec12 != null:
+		Replay12.on_step(self)   # G12 replay: hash checkpoints, and the trailer when the match ends
 	if snap_enabled:
 		HotState.flush(self)     # G5 (CORE10K CR): flush before the render snapshot
 		RenderSnap.build(self)   # G4 THREAD: built on the sim thread, read by the renderer/HUD
@@ -675,6 +718,8 @@ func submit(cmd: Dictionary) -> Dictionary:
 	next_cmd_id += 1
 	c.tick = maxi(int(c.get("tick", tick + 1)), tick + 1)
 	pending.append(c)
+	if rec12 != null and not _stepping:
+		Replay12.on_submit(self, c)   # G12 replay: a player's order, with the tick it will be applied on
 	return {"ok": true, "id": c.id, "reason": ""}
 
 
@@ -710,6 +755,8 @@ func _apply_due_commands() -> void:
 			continue
 		COMMANDS[c.type].apply_command(self, c)
 		CnMission8.on_applied(self, c)  # G7 CNMISSION8: a fresh player order to a team on a purge mission takes over
+		Ops12.on_applied(self, c)  # G12: another order takes a soldier off a special operations mission
+		Land12.on_applied(self, c)  # G12: another order ends a soldier's foraging
 		SpecOps8.on_applied(self, c)  # G7 SPECOPS8: same for a spec-ops squad on a mission
 		AiCommand.on_applied(self, c)  # G6 (AI7-CMD CR 743): stamps e.player_order_tick; no-op unless the side used AI commanders
 		if DIRECT_ORDERS.has(String(c.type)):
@@ -739,6 +786,10 @@ func _common_validate(c: Dictionary) -> String:
 		c.unit_ids = ok_ids
 		if ok_ids.is_empty():
 			return "No valid units selected."
+		if sys_state.has("env12"):   # G12: a storm grounds aircraft
+			var grounded := Env12.ground_filter(self, c)
+			if grounded != "":
+				return grounded
 	if c.has("building_id"):
 		var b = entities.get(int(c.building_id))
 		# G6 (NAVAL6 CR naval6_carrier_building_id): a carrier registered as a mobile field is a valid

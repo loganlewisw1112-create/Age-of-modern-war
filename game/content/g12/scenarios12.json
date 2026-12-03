@@ -1,0 +1,2142 @@
+{
+ "_meta": "G12 slice 9: scenario templates for COMMANDERS CRUCIBLE (cc01-cc07), BLACK OPERATIONS (bo01-bo07) and the Academy (ac01-ac05). sim/scenario_gen12.gd turns a template plus a seed and a difficulty into a scenario definition (sim/systems/scenario12.gd). Prototypes: numbers are first values.",
+ "rules": {
+  "g12_scenarios": {
+   "families": {
+    "crucible": "Commanders Crucible",
+    "blackops": "Black Operations",
+    "academy": "Academy"
+   },
+   "difficulty": {
+    "easy": {
+     "name": "Easy",
+     "military": 0.6,
+     "economic": 1.5
+    },
+    "normal": {
+     "name": "Normal",
+     "military": 1.0,
+     "economic": 1.0
+    },
+    "hard": {
+     "name": "Hard",
+     "military": 1.5,
+     "economic": 0.7
+    }
+   },
+   "templates": [
+    {
+     "id": "cc01",
+     "name": "Against the Odds",
+     "family": "crucible",
+     "brief": "A stronger force holds the far side of the map. You cannot beat it head on. Destroy its command post and the job is done.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 2500,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "at_gunner",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         3
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "building": "comms_tower",
+       "n": 1,
+       "at": {
+        "a": "foe",
+        "d": [
+         -7,
+         -7
+        ]
+       },
+       "tag": "post"
+      },
+      {
+       "side": 1,
+       "unit": "mbt",
+       "n": 2,
+       "at": {
+        "a": "foe",
+        "d": [
+         -5,
+         -9
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "unit": "ifv",
+       "n": 3,
+       "at": {
+        "a": "foe",
+        "d": [
+         -9,
+         -5
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 8,
+       "at": {
+        "a": "foe",
+        "d": [
+         -8,
+         -8
+        ]
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "post",
+       "text": "Destroy the enemy command post",
+       "type": "destroy",
+       "tag": "post"
+      },
+      {
+       "id": "toll",
+       "text": "Destroy 15 enemy units or structures",
+       "type": "kills",
+       "n": 15,
+       "optional": true
+      }
+     ],
+     "fail": [
+      {
+       "id": "wiped",
+       "text": "All your units are lost",
+       "type": "strength",
+       "n": 1
+      }
+     ],
+     "time_limit": 0,
+     "map": "proc_plains_m",
+     "score": {
+      "par_secs": 1200
+     }
+    },
+    {
+     "id": "cc02",
+     "name": "Last Stand",
+     "family": "crucible",
+     "brief": "You hold one position with what you have. Keep the supply bunker standing for eight minutes.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 2500,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "building": "depot",
+       "n": 1,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         6
+        ]
+       },
+       "tag": "bunker"
+      },
+      {
+       "side": 0,
+       "building": "guard_tower",
+       "n": 3,
+       "at": {
+        "a": "own",
+        "d": [
+         8,
+         8
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 8,
+       "at": {
+        "a": "own",
+        "d": [
+         7,
+         5
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "at_gunner",
+       "n": 3,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         7
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 10,
+       "at": {
+        "a": "line",
+        "f": 0.55
+       }
+      },
+      {
+       "side": 1,
+       "unit": "ifv",
+       "n": 3,
+       "at": {
+        "a": "line",
+        "f": 0.6
+       }
+      },
+      {
+       "side": 1,
+       "unit": "mbt",
+       "n": 1,
+       "at": {
+        "a": "line",
+        "f": 0.65
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "hold",
+       "text": "Survive for 8 minutes",
+       "type": "survive",
+       "secs": 480
+      },
+      {
+       "id": "toll",
+       "text": "Destroy 20 attackers",
+       "type": "kills",
+       "n": 20,
+       "optional": true
+      }
+     ],
+     "fail": [
+      {
+       "id": "bunker",
+       "text": "The supply bunker is destroyed",
+       "type": "lose",
+       "tag": "bunker"
+      }
+     ],
+     "time_limit": 0,
+     "score": {
+      "par_secs": 0
+     }
+    },
+    {
+     "id": "cc03",
+     "name": "Encirclement",
+     "family": "crucible",
+     "brief": "A detachment is cut off near the enemy base. Bring at least four of its soldiers home.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "line",
+        "f": 0.72
+       },
+       "tag": "cutoff"
+      },
+      {
+       "side": 0,
+       "unit": "at_gunner",
+       "n": 2,
+       "at": {
+        "a": "line",
+        "f": 0.72,
+        "d": [
+         2,
+         0
+        ]
+       },
+       "tag": "cutoff"
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 8,
+       "at": {
+        "a": "line",
+        "f": 0.5
+       }
+      },
+      {
+       "side": 1,
+       "unit": "ifv",
+       "n": 2,
+       "at": {
+        "a": "line",
+        "f": 0.45
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "home",
+       "text": "Bring 4 of the cut-off soldiers back to your base",
+       "type": "reach",
+       "at": {
+        "a": "own"
+       },
+       "r": 10.0,
+       "n": 4,
+       "tag": "cutoff"
+      },
+      {
+       "id": "all",
+       "text": "Bring all 8 back",
+       "type": "reach",
+       "at": {
+        "a": "own"
+       },
+       "r": 10.0,
+       "n": 8,
+       "tag": "cutoff",
+       "optional": true
+      }
+     ],
+     "fail": [
+      {
+       "id": "lost",
+       "text": "Fewer than 4 of the cut-off soldiers are alive",
+       "type": "strength",
+       "n": 4,
+       "tag": "cutoff"
+      }
+     ],
+     "time_limit": 0,
+     "score": {
+      "par_secs": 600
+     }
+    },
+    {
+     "id": "cc04",
+     "name": "Counteroffensive",
+     "family": "crucible",
+     "brief": "The enemy took the middle of the map and dug in. Break both of its strongpoints, then hold the centre.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "mbt",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         6
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "ifv",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         7,
+         4
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 8,
+       "at": {
+        "a": "own",
+        "d": [
+         4,
+         7
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "building": "guard_tower",
+       "n": 2,
+       "at": {
+        "a": "line",
+        "f": 0.42
+       },
+       "tag": "line_a"
+      },
+      {
+       "side": 1,
+       "building": "guard_tower",
+       "n": 2,
+       "at": {
+        "a": "line",
+        "f": 0.58
+       },
+       "tag": "line_b"
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 8,
+       "at": {
+        "a": "mid"
+       }
+      },
+      {
+       "side": 1,
+       "unit": "at_gunner",
+       "n": 4,
+       "at": {
+        "a": "mid",
+        "d": [
+         2,
+         2
+        ]
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "a",
+       "text": "Destroy the near strongpoint",
+       "type": "destroy",
+       "tag": "line_a"
+      },
+      {
+       "id": "b",
+       "text": "Destroy the far strongpoint",
+       "type": "destroy",
+       "tag": "line_b"
+      },
+      {
+       "id": "centre",
+       "text": "Hold the centre for 60 seconds",
+       "type": "hold",
+       "at": {
+        "a": "mid"
+       },
+       "r": 8.0,
+       "secs": 60,
+       "needs": [
+        "a",
+        "b"
+       ]
+      }
+     ],
+     "fail": [
+      {
+       "id": "wiped",
+       "text": "All your units are lost",
+       "type": "strength",
+       "n": 1
+      }
+     ],
+     "time_limit": 0,
+     "map": "proc_desert_m",
+     "score": {
+      "par_secs": 1200
+     }
+    },
+    {
+     "id": "cc05",
+     "name": "Resource Crisis",
+     "family": "crucible",
+     "brief": "You start with almost nothing. Build the economy up to 1500 credits in hand inside twelve minutes while the enemy presses you.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 150,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "engineer",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         4,
+         4
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "line",
+        "f": 0.6
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "stock",
+       "text": "Hold 1500 credits",
+       "type": "stock",
+       "res": "credits",
+       "n": 1500
+      },
+      {
+       "id": "toll",
+       "text": "Destroy 10 enemy units or structures",
+       "type": "kills",
+       "n": 10,
+       "optional": true
+      }
+     ],
+     "fail": [
+      {
+       "id": "wiped",
+       "text": "All your units are lost",
+       "type": "strength",
+       "n": 1
+      }
+     ],
+     "time_limit": 720,
+     "score": {
+      "par_secs": 720
+     }
+    },
+    {
+     "id": "cc06",
+     "name": "Combined Arms",
+     "family": "crucible",
+     "brief": "You have armour, infantry, guns and drones. Knock out the enemy battery and its tanks, then take the centre.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "mbt",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         6
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "ifv",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         7,
+         4
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "a_uav",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         3,
+         3
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "a_guided_arty",
+       "n": 1,
+       "at": {
+        "a": "own",
+        "d": [
+         2,
+         6
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "own",
+        "d": [
+         4,
+         7
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "unit": "a_guided_arty",
+       "n": 2,
+       "at": {
+        "a": "foe",
+        "d": [
+         -8,
+         -8
+        ]
+       },
+       "tag": "battery"
+      },
+      {
+       "side": 1,
+       "unit": "mbt",
+       "n": 2,
+       "at": {
+        "a": "line",
+        "f": 0.6
+       },
+       "tag": "armour"
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 8,
+       "at": {
+        "a": "line",
+        "f": 0.65
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "battery",
+       "text": "Destroy the enemy gun battery",
+       "type": "destroy",
+       "tag": "battery"
+      },
+      {
+       "id": "armour",
+       "text": "Destroy the enemy tank platoon",
+       "type": "destroy",
+       "tag": "armour"
+      },
+      {
+       "id": "centre",
+       "text": "Hold the centre for 45 seconds",
+       "type": "hold",
+       "at": {
+        "a": "mid"
+       },
+       "r": 8.0,
+       "secs": 45,
+       "needs": [
+        "battery",
+        "armour"
+       ]
+      }
+     ],
+     "fail": [
+      {
+       "id": "wiped",
+       "text": "All your units are lost",
+       "type": "strength",
+       "n": 1
+      }
+     ],
+     "time_limit": 0,
+     "map": "proc_plains_m",
+     "score": {
+      "par_secs": 1200
+     }
+    },
+    {
+     "id": "cc07",
+     "name": "Total Crisis",
+     "family": "crucible",
+     "brief": "Everything at once: little money, a base under attack and an enemy camp that must go. Decide what comes first.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 300,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 2000,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "building": "depot",
+       "n": 1,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         6
+        ]
+       },
+       "tag": "bunker"
+      },
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "own",
+        "d": [
+         7,
+         5
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "ifv",
+       "n": 1,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         7
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "building": "barracks",
+       "n": 1,
+       "at": {
+        "a": "line",
+        "f": 0.55
+       },
+       "tag": "camp"
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 8,
+       "at": {
+        "a": "line",
+        "f": 0.5
+       }
+      },
+      {
+       "side": 1,
+       "unit": "ifv",
+       "n": 2,
+       "at": {
+        "a": "line",
+        "f": 0.6
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "hold",
+       "text": "Survive for 5 minutes",
+       "type": "survive",
+       "secs": 300
+      },
+      {
+       "id": "camp",
+       "text": "Destroy the enemy forward camp",
+       "type": "destroy",
+       "tag": "camp"
+      },
+      {
+       "id": "stock",
+       "text": "Hold 800 credits",
+       "type": "stock",
+       "res": "credits",
+       "n": 800
+      },
+      {
+       "id": "toll",
+       "text": "Destroy 20 enemy units or structures",
+       "type": "kills",
+       "n": 20,
+       "optional": true
+      }
+     ],
+     "fail": [
+      {
+       "id": "bunker",
+       "text": "The supply bunker is destroyed",
+       "type": "lose",
+       "tag": "bunker"
+      }
+     ],
+     "time_limit": 0,
+     "map": "proc_waste_m",
+     "score": {
+      "par_secs": 900
+     }
+    },
+    {
+     "id": "bo01",
+     "name": "Ghost Protocol",
+     "family": "blackops",
+     "brief": "A six-man team goes in for a data cache behind the enemy line and walks out again. Two of them must get to the cache and two must get home.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 4,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       },
+       "tag": "team"
+      },
+      {
+       "side": 0,
+       "unit": "recon",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         4
+        ]
+       },
+       "tag": "team"
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "line",
+        "f": 0.7
+       }
+      },
+      {
+       "side": 1,
+       "building": "guard_tower",
+       "n": 2,
+       "at": {
+        "a": "line",
+        "f": 0.75
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "cache",
+       "text": "Get 2 of the team to the data cache",
+       "type": "reach",
+       "at": {
+        "a": "line",
+        "f": 0.8
+       },
+       "r": 4.0,
+       "n": 2,
+       "tag": "team"
+      },
+      {
+       "id": "out",
+       "text": "Bring 2 of the team back to your base",
+       "type": "reach",
+       "at": {
+        "a": "own"
+       },
+       "r": 10.0,
+       "n": 2,
+       "tag": "team",
+       "needs": [
+        "cache"
+       ]
+      },
+      {
+       "id": "clean",
+       "text": "Bring all 6 back",
+       "type": "reach",
+       "at": {
+        "a": "own"
+       },
+       "r": 10.0,
+       "n": 6,
+       "tag": "team",
+       "needs": [
+        "cache"
+       ],
+       "optional": true
+      }
+     ],
+     "fail": [
+      {
+       "id": "lost",
+       "text": "Fewer than 2 of the team are alive",
+       "type": "strength",
+       "n": 2,
+       "tag": "team"
+      }
+     ],
+     "time_limit": 0,
+     "services": {
+      "ops": true,
+      "careers": true
+     },
+     "score": {
+      "par_secs": 600,
+      "survivor": 0
+     }
+    },
+    {
+     "id": "bo02",
+     "name": "Counterstrike",
+     "family": "blackops",
+     "brief": "An enemy cell is loose near your base and is after the laboratory. Find it and destroy it before the laboratory falls.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "building": "research_station",
+       "n": 1,
+       "at": {
+        "a": "own",
+        "d": [
+         7,
+         7
+        ]
+       },
+       "tag": "lab"
+      },
+      {
+       "side": 0,
+       "building": "comms_tower",
+       "n": 1,
+       "at": {
+        "a": "own",
+        "d": [
+         -6,
+         7
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "line",
+        "f": 0.3
+       },
+       "tag": "cell"
+      },
+      {
+       "side": 1,
+       "unit": "at_gunner",
+       "n": 2,
+       "at": {
+        "a": "line",
+        "f": 0.3,
+        "d": [
+         2,
+         1
+        ]
+       },
+       "tag": "cell"
+      }
+     ],
+     "objectives": [
+      {
+       "id": "cell",
+       "text": "Destroy the enemy cell",
+       "type": "destroy",
+       "tag": "cell"
+      }
+     ],
+     "fail": [
+      {
+       "id": "lab",
+       "text": "The laboratory is destroyed",
+       "type": "lose",
+       "tag": "lab"
+      }
+     ],
+     "time_limit": 0,
+     "services": {
+      "ops": true,
+      "careers": true
+     },
+     "score": {
+      "par_secs": 480
+     }
+    },
+    {
+     "id": "bo03",
+     "name": "Deep Recon",
+     "family": "blackops",
+     "brief": "Nobody knows what is on the far side. Run two reconnaissance missions and get the scouts home.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "recon",
+       "n": 4,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       },
+       "tag": "scouts"
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "line",
+        "f": 0.65
+       }
+      },
+      {
+       "side": 1,
+       "building": "guard_tower",
+       "n": 1,
+       "at": {
+        "a": "line",
+        "f": 0.7
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "recon",
+       "text": "Finish 2 reconnaissance missions",
+       "type": "mission",
+       "kind": "recon",
+       "n": 2
+      },
+      {
+       "id": "eyes",
+       "text": "Get a scout within sight of the enemy base",
+       "type": "reach",
+       "at": {
+        "a": "foe"
+       },
+       "r": 14.0,
+       "n": 1,
+       "tag": "scouts",
+       "optional": true
+      },
+      {
+       "id": "home",
+       "text": "Bring 2 scouts back to your base",
+       "type": "reach",
+       "at": {
+        "a": "own"
+       },
+       "r": 10.0,
+       "n": 2,
+       "tag": "scouts",
+       "needs": [
+        "recon"
+       ]
+      }
+     ],
+     "fail": [
+      {
+       "id": "lost",
+       "text": "Fewer than 2 scouts are alive",
+       "type": "strength",
+       "n": 2,
+       "tag": "scouts"
+      }
+     ],
+     "time_limit": 0,
+     "services": {
+      "ops": true,
+      "careers": true
+     },
+     "score": {
+      "par_secs": 720,
+      "survivor": 0
+     }
+    },
+    {
+     "id": "bo04",
+     "name": "Asset Recovery",
+     "family": "blackops",
+     "brief": "A truck with an experimental part broke down in the open. Reach it and bring it home in one piece.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "logistics_truck",
+       "n": 1,
+       "at": {
+        "a": "line",
+        "f": 0.62
+       },
+       "tag": "asset"
+      },
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "ifv",
+       "n": 1,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         3
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "line",
+        "f": 0.75
+       }
+      },
+      {
+       "side": 1,
+       "unit": "ifv",
+       "n": 1,
+       "at": {
+        "a": "line",
+        "f": 0.8
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "find",
+       "text": "Reach the truck",
+       "type": "reach",
+       "at": {
+        "a": "line",
+        "f": 0.62
+       },
+       "r": 5.0,
+       "n": 2
+      },
+      {
+       "id": "home",
+       "text": "Bring the truck back to your base",
+       "type": "reach",
+       "at": {
+        "a": "own"
+       },
+       "r": 9.0,
+       "n": 1,
+       "tag": "asset",
+       "needs": [
+        "find"
+       ]
+      }
+     ],
+     "fail": [
+      {
+       "id": "asset",
+       "text": "The truck is destroyed",
+       "type": "lose",
+       "tag": "asset"
+      }
+     ],
+     "time_limit": 0,
+     "services": {
+      "ops": true,
+      "careers": true
+     },
+     "score": {
+      "par_secs": 600
+     }
+    },
+    {
+     "id": "bo05",
+     "name": "Silent War",
+     "family": "blackops",
+     "brief": "No front line, only jobs. One reconnaissance, one sabotage and one raid, in any order.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1200,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 8,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "recon",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         3
+        ]
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "recon",
+       "text": "Finish a reconnaissance mission",
+       "type": "mission",
+       "kind": "recon",
+       "n": 1
+      },
+      {
+       "id": "sab",
+       "text": "Finish a sabotage mission",
+       "type": "mission",
+       "kind": "sabotage",
+       "n": 1
+      },
+      {
+       "id": "raid",
+       "text": "Finish a raid",
+       "type": "mission",
+       "kind": "raid",
+       "n": 1
+      }
+     ],
+     "fail": [
+      {
+       "id": "wiped",
+       "text": "Fewer than 2 of your units are left",
+       "type": "strength",
+       "n": 2
+      }
+     ],
+     "time_limit": 0,
+     "services": {
+      "ops": true,
+      "careers": true
+     },
+     "score": {
+      "par_secs": 900
+     }
+    },
+    {
+     "id": "bo06",
+     "name": "Black Fortress",
+     "family": "blackops",
+     "brief": "The vault sits behind four towers. Get to it and destroy it. How you deal with the towers is up to you.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 8,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "at_gunner",
+       "n": 3,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         3
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "ifv",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         3,
+         6
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "building": "research_station",
+       "n": 1,
+       "at": {
+        "a": "line",
+        "f": 0.7
+       },
+       "tag": "vault"
+      },
+      {
+       "side": 1,
+       "building": "guard_tower",
+       "n": 4,
+       "at": {
+        "a": "line",
+        "f": 0.66
+       },
+       "tag": "wall"
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 8,
+       "at": {
+        "a": "line",
+        "f": 0.7,
+        "d": [
+         3,
+         3
+        ]
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "vault",
+       "text": "Destroy the vault",
+       "type": "destroy",
+       "tag": "vault"
+      },
+      {
+       "id": "wall",
+       "text": "Destroy all four towers",
+       "type": "destroy",
+       "tag": "wall",
+       "optional": true
+      }
+     ],
+     "fail": [
+      {
+       "id": "wiped",
+       "text": "All your units are lost",
+       "type": "strength",
+       "n": 1
+      }
+     ],
+     "time_limit": 0,
+     "services": {
+      "ops": true,
+      "careers": true
+     },
+     "map": "proc_city_m",
+     "score": {
+      "par_secs": 900
+     }
+    },
+    {
+     "id": "bo07",
+     "name": "Total Black Operations",
+     "family": "blackops",
+     "brief": "The whole trade in one operation: scout, cripple the factory, break the vault, get the team out.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": true,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       },
+       "tag": "team"
+      },
+      {
+       "side": 0,
+       "unit": "recon",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         3
+        ]
+       },
+       "tag": "team"
+      },
+      {
+       "side": 0,
+       "unit": "at_gunner",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         3,
+         6
+        ]
+       },
+       "tag": "team"
+      },
+      {
+       "side": 1,
+       "building": "research_station",
+       "n": 1,
+       "at": {
+        "a": "line",
+        "f": 0.72
+       },
+       "tag": "vault"
+      },
+      {
+       "side": 1,
+       "building": "guard_tower",
+       "n": 2,
+       "at": {
+        "a": "line",
+        "f": 0.68
+       }
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "line",
+        "f": 0.7,
+        "d": [
+         3,
+         3
+        ]
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "recon",
+       "text": "Finish a reconnaissance mission",
+       "type": "mission",
+       "kind": "recon",
+       "n": 1
+      },
+      {
+       "id": "sab",
+       "text": "Finish a sabotage mission",
+       "type": "mission",
+       "kind": "sabotage",
+       "n": 1,
+       "needs": [
+        "recon"
+       ]
+      },
+      {
+       "id": "vault",
+       "text": "Destroy the vault",
+       "type": "destroy",
+       "tag": "vault",
+       "needs": [
+        "sab"
+       ]
+      },
+      {
+       "id": "out",
+       "text": "Bring 3 of the team back to your base",
+       "type": "reach",
+       "at": {
+        "a": "own"
+       },
+       "r": 10.0,
+       "n": 3,
+       "tag": "team",
+       "needs": [
+        "vault"
+       ]
+      }
+     ],
+     "fail": [
+      {
+       "id": "lost",
+       "text": "Fewer than 3 of the team are alive",
+       "type": "strength",
+       "n": 3,
+       "tag": "team"
+      }
+     ],
+     "time_limit": 0,
+     "services": {
+      "ops": true,
+      "careers": true
+     },
+     "score": {
+      "par_secs": 1200,
+      "survivor": 0
+     }
+    },
+    {
+     "id": "ac01",
+     "name": "Lesson 1: Moving",
+     "family": "academy",
+     "brief": "Select soldiers and send them somewhere.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 4,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       },
+       "tag": "squad"
+      }
+     ],
+     "objectives": [
+      {
+       "id": "move",
+       "text": "Move 3 soldiers to the marked ground ahead",
+       "type": "reach",
+       "at": {
+        "a": "line",
+        "f": 0.25
+       },
+       "r": 5.0,
+       "n": 3,
+       "hint": "Drag a box around your soldiers with the left mouse button, then right-click the ground where they should go."
+      },
+      {
+       "id": "back",
+       "text": "Bring them back to your base",
+       "type": "reach",
+       "at": {
+        "a": "own"
+       },
+       "r": 8.0,
+       "n": 3,
+       "needs": [
+        "move"
+       ],
+       "tag": "squad",
+       "hint": "Right-click near your headquarters. Units keep their last order until you give a new one."
+      }
+     ],
+     "fail": [],
+     "time_limit": 0,
+     "score": {
+      "par_secs": 180,
+      "survivor": 0
+     }
+    },
+    {
+     "id": "ac02",
+     "name": "Lesson 2: Fighting",
+     "family": "academy",
+     "brief": "Attack something and see what cover and numbers do.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "at_gunner",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         3
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "building": "depot",
+       "n": 1,
+       "at": {
+        "a": "line",
+        "f": 0.45
+       },
+       "tag": "dump"
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 3,
+       "at": {
+        "a": "line",
+        "f": 0.45,
+        "d": [
+         3,
+         0
+        ]
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "kill",
+       "text": "Destroy the enemy supply depot",
+       "type": "destroy",
+       "tag": "dump",
+       "hint": "Select your soldiers and right-click the depot. Anti-tank gunners do far more damage to structures and vehicles than riflemen."
+      },
+      {
+       "id": "guards",
+       "text": "Destroy 4 enemy units",
+       "type": "kills",
+       "n": 4,
+       "optional": true,
+       "hint": "The guards shoot back. Soldiers standing in woods are harder to hit."
+      }
+     ],
+     "fail": [],
+     "time_limit": 0,
+     "score": {
+      "par_secs": 300
+     }
+    },
+    {
+     "id": "ac03",
+     "name": "Lesson 3: Economy",
+     "family": "academy",
+     "brief": "Money comes from resources. Get the economy running.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 600,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "engineer",
+       "n": 2,
+       "at": {
+        "a": "own",
+        "d": [
+         4,
+         4
+        ]
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "stock",
+       "text": "Hold 1500 credits",
+       "type": "stock",
+       "res": "credits",
+       "n": 1500,
+       "hint": "Select the headquarters and train engineers; send them to an ore or salvage pile. A refinery near the pile shortens the trip."
+      }
+     ],
+     "fail": [],
+     "time_limit": 0,
+     "score": {
+      "par_secs": 600,
+      "survivor": 0
+     }
+    },
+    {
+     "id": "ac04",
+     "name": "Lesson 4: Holding ground",
+     "family": "academy",
+     "brief": "Take a position and keep it.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       }
+      },
+      {
+       "side": 0,
+       "unit": "ifv",
+       "n": 1,
+       "at": {
+        "a": "own",
+        "d": [
+         6,
+         3
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "unit": "rifleman",
+       "n": 3,
+       "at": {
+        "a": "mid",
+        "d": [
+         3,
+         3
+        ]
+       }
+      }
+     ],
+     "objectives": [
+      {
+       "id": "take",
+       "text": "Move 4 units to the centre",
+       "type": "reach",
+       "at": {
+        "a": "mid"
+       },
+       "r": 7.0,
+       "n": 4,
+       "hint": "Send soldiers and the vehicle together. Vehicles are faster; use Group pace on the Formations page to keep them together."
+      },
+      {
+       "id": "hold",
+       "text": "Hold the centre for 30 seconds with no enemy near",
+       "type": "hold",
+       "at": {
+        "a": "mid"
+       },
+       "r": 7.0,
+       "secs": 30,
+       "needs": [
+        "take"
+       ],
+       "hint": "The timer only runs while your units are there and no enemy unit is. Clear the enemy out first."
+      }
+     ],
+     "fail": [],
+     "time_limit": 0,
+     "score": {
+      "par_secs": 420
+     }
+    },
+    {
+     "id": "ac05",
+     "name": "Lesson 5: Missions",
+     "family": "academy",
+     "brief": "Send a small party to do one job and come back.",
+     "sides": [
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 800,
+       "ai": false,
+       "name": "You",
+       "team": 0
+      },
+      {
+       "faction": "human_a",
+       "stage": 8,
+       "credits": 1000,
+       "ai": false,
+       "name": "Opposition",
+       "team": 1
+      }
+     ],
+     "assets": [
+      {
+       "side": 0,
+       "unit": "rifleman",
+       "n": 6,
+       "at": {
+        "a": "own",
+        "d": [
+         5,
+         5
+        ]
+       }
+      },
+      {
+       "side": 1,
+       "building": "depot",
+       "n": 1,
+       "at": {
+        "a": "line",
+        "f": 0.5
+       },
+       "tag": "dump"
+      }
+     ],
+     "objectives": [
+      {
+       "id": "recon",
+       "text": "Finish a reconnaissance mission",
+       "type": "mission",
+       "kind": "recon",
+       "n": 1,
+       "hint": "Select two or more foot soldiers, open Missions on the orders card and press Recon: map centre. They walk there, watch and walk back by themselves."
+      },
+      {
+       "id": "raid",
+       "text": "Finish a raid on the enemy depot",
+       "type": "mission",
+       "kind": "raid",
+       "n": 1,
+       "needs": [
+        "recon"
+       ],
+       "hint": "Missions page, Raid. The party sets charges on the nearest enemy building and pulls back before they go off."
+      }
+     ],
+     "fail": [],
+     "time_limit": 0,
+     "services": {
+      "ops": true
+     },
+     "score": {
+      "par_secs": 480
+     }
+    }
+   ]
+  }
+ }
+}

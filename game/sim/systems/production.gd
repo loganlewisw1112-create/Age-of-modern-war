@@ -123,7 +123,9 @@ static func tick(w: SimWorld) -> void:
 		if not bd.has("produces"):
 			continue
 		var new_status := ""
-		if b.built and not b.queue.is_empty():
+		if b.has("sab12") and SimWorld.Ops12.sabotaged(w, b):   # G12 special operations: machinery wrecked for a while
+			new_status = "Sabotaged: repairs under way"
+		elif b.built and not b.queue.is_empty():
 			new_status = _step_head(w, b, bd)
 		if String(b.status) != new_status:
 			b.status = new_status

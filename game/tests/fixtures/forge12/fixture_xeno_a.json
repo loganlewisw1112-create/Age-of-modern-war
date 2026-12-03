@@ -1,0 +1,347 @@
+{
+  "affix_side": {},
+  "canon_version": 1,
+  "checksum": "1284b1759d1716c874fa140f40d9412702bb6e1b3359ea0659a2c53483b235f2",
+  "engine_version": "forge12/1",
+  "family_id": "fixture_xeno",
+  "language_id": "fixture_xeno_a",
+  "lexicon": {
+    "aircraft": {
+      "canon": false,
+      "native": "nomae"
+    },
+    "all": {
+      "canon": false,
+      "native": "vayo"
+    },
+    "attack": {
+      "canon": false,
+      "native": "lamoo"
+    },
+    "base": {
+      "canon": false,
+      "native": "va"
+    },
+    "building": {
+      "canon": false,
+      "native": "laassa"
+    },
+    "city": {
+      "canon": false,
+      "native": "ossan"
+    },
+    "danger": {
+      "canon": false,
+      "native": "laeuui"
+    },
+    "dead": {
+      "canon": false,
+      "native": "lathuu"
+    },
+    "defend": {
+      "canon": false,
+      "native": "thuunssiae"
+    },
+    "destroy": {
+      "canon": false,
+      "native": "yaemamuu"
+    },
+    "east": {
+      "canon": false,
+      "native": "nass"
+    },
+    "enemy": {
+      "canon": false,
+      "native": "ssuuaniuu"
+    },
+    "far": {
+      "canon": false,
+      "native": "thoyoth"
+    },
+    "few": {
+      "canon": false,
+      "native": "yuulaess"
+    },
+    "finish": {
+      "canon": false,
+      "native": "layaelae"
+    },
+    "fire": {
+      "canon": false,
+      "native": "naa"
+    },
+    "food": {
+      "canon": false,
+      "native": "naessaess"
+    },
+    "forest": {
+      "canon": false,
+      "native": "oae"
+    },
+    "friend": {
+      "canon": false,
+      "native": "uu"
+    },
+    "fuel": {
+      "canon": false,
+      "native": "vaetha"
+    },
+    "greeting": {
+      "canon": true,
+      "native": "aelith"
+    },
+    "ground": {
+      "canon": false,
+      "native": "i"
+    },
+    "help": {
+      "canon": false,
+      "native": "thalnuul"
+    },
+    "here": {
+      "canon": false,
+      "native": "luu"
+    },
+    "hill": {
+      "canon": false,
+      "native": "han"
+    },
+    "hold": {
+      "canon": false,
+      "native": "mathlae"
+    },
+    "home": {
+      "canon": false,
+      "native": "vuu"
+    },
+    "later": {
+      "canon": false,
+      "native": "uuthol"
+    },
+    "leader": {
+      "canon": false,
+      "native": "maemi"
+    },
+    "many": {
+      "canon": false,
+      "native": "nae"
+    },
+    "metal": {
+      "canon": false,
+      "native": "huunhuuvinuu"
+    },
+    "mission": {
+      "canon": false,
+      "native": "thoiaelae"
+    },
+    "move": {
+      "canon": false,
+      "native": "omi"
+    },
+    "near": {
+      "canon": false,
+      "native": "mihssa"
+    },
+    "no": {
+      "canon": false,
+      "native": "may"
+    },
+    "none": {
+      "canon": false,
+      "native": "thiva"
+    },
+    "north": {
+      "canon": false,
+      "native": "thiothoi"
+    },
+    "now": {
+      "canon": false,
+      "native": "a"
+    },
+    "one": {
+      "canon": false,
+      "native": "ssouu"
+    },
+    "peace": {
+      "canon": true,
+      "native": "ommae"
+    },
+    "people": {
+      "canon": false,
+      "native": "uuyuunassi"
+    },
+    "power": {
+      "canon": false,
+      "native": "aehae"
+    },
+    "price": {
+      "canon": false,
+      "native": "yayaeini"
+    },
+    "ready": {
+      "canon": false,
+      "native": "ssuuae"
+    },
+    "request": {
+      "canon": false,
+      "native": "ssuuyaelae"
+    },
+    "retreat": {
+      "canon": false,
+      "native": "loanoy"
+    },
+    "river": {
+      "canon": false,
+      "native": "ssovaeyhaeha"
+    },
+    "road": {
+      "canon": false,
+      "native": "yi"
+    },
+    "safe": {
+      "canon": false,
+      "native": "assaey"
+    },
+    "see": {
+      "canon": false,
+      "native": "yiya"
+    },
+    "send": {
+      "canon": false,
+      "native": "vaae"
+    },
+    "sky": {
+      "canon": false,
+      "native": "ho"
+    },
+    "soldier": {
+      "canon": false,
+      "native": "lima"
+    },
+    "south": {
+      "canon": false,
+      "native": "ssuuthamyuussa"
+    },
+    "supply": {
+      "canon": false,
+      "native": "o"
+    },
+    "target": {
+      "canon": false,
+      "native": "niaya"
+    },
+    "thanks": {
+      "canon": false,
+      "native": "thothaevina"
+    },
+    "there": {
+      "canon": false,
+      "native": "ovaeuuni"
+    },
+    "three": {
+      "canon": false,
+      "native": "li"
+    },
+    "trade": {
+      "canon": false,
+      "native": "thivlaeuuvah"
+    },
+    "tunnel": {
+      "canon": false,
+      "native": "muuha"
+    },
+    "two": {
+      "canon": false,
+      "native": "maethssa"
+    },
+    "under": {
+      "canon": false,
+      "native": "thaethi"
+    },
+    "unit": {
+      "canon": false,
+      "native": "no"
+    },
+    "unknown": {
+      "canon": false,
+      "native": "ssaemoma"
+    },
+    "vehicle": {
+      "canon": false,
+      "native": "yaessuuhuuo"
+    },
+    "war": {
+      "canon": false,
+      "native": "avo"
+    },
+    "water": {
+      "canon": false,
+      "native": "uunuumomvo"
+    },
+    "weapon": {
+      "canon": false,
+      "native": "iuu"
+    },
+    "west": {
+      "canon": false,
+      "native": "yiyae"
+    },
+    "wounded": {
+      "canon": false,
+      "native": "yothuu"
+    },
+    "yes": {
+      "canon": false,
+      "native": "yuu"
+    }
+  },
+  "modalities": [
+    "acoustic",
+    "visual"
+  ],
+  "morphology": {
+    "agent": "ni",
+    "honorific": "lae",
+    "negation": "hi",
+    "place": "tho",
+    "plural": "nuu"
+  },
+  "name": "Fixture language A",
+  "phonology": {
+    "consonants": [
+      "l",
+      "m",
+      "n",
+      "th",
+      "v",
+      "y",
+      "h",
+      "ss"
+    ],
+    "stress": "penult",
+    "vowels": [
+      "a",
+      "ae",
+      "i",
+      "o",
+      "uu"
+    ]
+  },
+  "phonotactics": {
+    "forbid": [
+      "aeae",
+      "uuuu"
+    ],
+    "max_cluster": 2,
+    "max_letters": 14,
+    "max_syllables": 4,
+    "syllables": {
+      "CV": 4,
+      "CVC": 1,
+      "V": 2
+    }
+  },
+  "schema": 1,
+  "seed": 20031,
+  "word_order": "SOV"
+}

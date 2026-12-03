@@ -21,6 +21,14 @@ var start_stock: OptionButton  # owner 2026-10-26: start with up to 50k of every
 var supply: OptionButton       # G12: supply cap mode (rules.g12_supply): standard, high, no cap
 var director_adapt: CheckButton
 var careers: CheckButton         # G12: named soldiers and careers (cfg.careers)
+var depth: CheckButton           # G12: soldier depth (cfg.depth)
+var ops: CheckButton             # G12: special operations missions (cfg.ops)
+var land: CheckButton            # G12: land use (cfg.land)
+var tactical: CheckButton        # G12: tactical AI (cfg.tactical_ai)
+var doctrine: OptionButton       # G12: your doctrine (cfg.doctrine["0"])
+var _doctrine_ids: Array = [""]
+var season: OptionButton         # G12: season (cfg.env.season)
+var clock: CheckButton           # G12: day and night (cfg.env.clock)
 const START_STOCK := [-1, 1000, 5000, 10000, 25000, 50000]  # -1 = the standard start package (cfg.start_stock)
 var faction_ids: Array = []
 var colors: Array = []        # html strings
@@ -103,12 +111,72 @@ func build() -> void:
 	careers.tooltip_text = "Every human foot soldier has a name and a record: kills, rank, and a roll of the notable soldiers who fell."
 	careers.toggled.connect(_emit)
 	er.add_child(careers)
+	# G12: the slice 7-10 options sit on their own wrapping row so the menu fits at 1280 wide.
+	var er2 := HFlowContainer.new()
+	er2.name = "G12Options"
+	er2.add_theme_constant_override("h_separation", 10)
+	er2.add_theme_constant_override("v_separation", 4)
+	add_child(er2)
+	season = OptionButton.new()
+	season.name = "SeasonOption"
+	for nm in ["Summer", "Winter: frozen rivers", "Mud season: slow off road", "Storm season: aircraft grounded"]:
+		season.add_item(nm)
+	season.tooltip_text = "Winter: rivers freeze and can be crossed anywhere. Mud season: vehicles are slow off roads. Storm season: storms come and go; in a storm aircraft take no new orders and everyone sees less."
+	season.item_selected.connect(_emit)
+	er2.add_child(season)
+	clock = CheckButton.new()
+	clock.name = "ClockToggle"
+	clock.text = "Day and night"
+	clock.button_pressed = false
+	clock.tooltip_text = "The match runs through day, dusk, night and dawn. At night soldiers without night vision shoot worse unless lit."
+	clock.toggled.connect(_emit)
+	er2.add_child(clock)
+	depth = CheckButton.new()
+	depth.name = "DepthToggle"
+	depth.text = "Soldier depth"
+	depth.button_pressed = false
+	depth.tooltip_text = "Training courses, readiness and bunks, base threat states, close-quarters and breaching, shooter and spotter teams, kits and upgrades. Orders are on the Soldiers page of the orders card."
+	depth.toggled.connect(_emit)
+	er2.add_child(depth)
+	ops = CheckButton.new()
+	ops.name = "OpsToggle"
+	ops.text = "Special operations"
+	ops.button_pressed = false
+	ops.tooltip_text = "Small parties of foot soldiers can be sent on raids, sabotage jobs and reconnaissance. Orders are on the Missions page of the orders card."
+	ops.toggled.connect(_emit)
+	er2.add_child(ops)
+	land = CheckButton.new()
+	land.name = "LandToggle"
+	land.text = "Land use"
+	land.button_pressed = false
+	land.tooltip_text = "Foot soldiers can cut timber in woodland, and supply depots can be turned into farmsteads. Woodland grows back; farms depend on the ground and the season. Orders are on the Land page of the orders card."
+	land.toggled.connect(_emit)
+	er2.add_child(land)
+	tactical = CheckButton.new()
+	tactical.name = "TacticalToggle"
+	tactical.text = "Tactical AI"
+	tactical.button_pressed = false
+	tactical.tooltip_text = "Computer sides pull badly hurt units back, concentrate fire on a hurt enemy, and use special operations and farms when those are switched on."
+	tactical.toggled.connect(_emit)
+	er2.add_child(tactical)
+	doctrine = OptionButton.new()
+	doctrine.name = "DoctrineOption"
+	doctrine.add_item("No doctrine")
+	var dtip := "Your side's doctrine for the whole match. Each makes one arm better and another worse."
+	for dd in SimWorld.Doctrine12.catalogue():
+		doctrine.add_item("Doctrine: " + String(dd.name))
+		_doctrine_ids.append(String(dd.id))
+		dtip += "
+%s: %s" % [String(dd.name), String(dd.text)]
+	doctrine.tooltip_text = dtip
+	doctrine.item_selected.connect(_emit)
+	er2.add_child(doctrine)
 	director_adapt = CheckButton.new()
 	director_adapt.name = "DirectorAdaptToggle"
 	director_adapt.text = "Adaptive Machine director"
 	director_adapt.tooltip_text = "Machine siege composition reacts to observed weapon use; normal resource and unit caps still apply."
 	director_adapt.toggled.connect(_emit)
-	er.add_child(director_adapt)
+	er2.add_child(director_adapt)
 	_refresh_rows()
 
 
@@ -332,6 +400,32 @@ func apply(cfg: Dictionary, stage: int) -> String:
 		cfg.careers = true
 	elif cfg.has("careers"):
 		cfg.erase("careers")
+	var env := {}   # G12: weather, seasons, day and night; nothing chosen leaves the config as it was
+	if season != null and season.selected > 0:
+		env["season"] = ["summer", "winter", "mud", "storm"][season.selected]
+	if clock != null and clock.button_pressed:
+		env["clock"] = true
+	if not env.is_empty():
+		cfg.env = env
+	elif cfg.has("env"):
+		cfg.erase("env")
+	if depth != null and depth.button_pressed:   # G12: off leaves the config as it was
+		cfg.depth = true
+	elif cfg.has("depth"):
+		cfg.erase("depth")
+	if doctrine != null and doctrine.selected > 0:   # G12: no doctrine leaves the config as it was
+		cfg.doctrine = {"0": String(_doctrine_ids[doctrine.selected])}
+	elif cfg.has("doctrine"):
+		cfg.erase("doctrine")
+	for pair in [["land", land], ["tactical_ai", tactical]]:   # G12: off leaves the config as it was
+		if pair[1] != null and pair[1].button_pressed:
+			cfg[pair[0]] = true
+		elif cfg.has(pair[0]):
+			cfg.erase(pair[0])
+	if ops != null and ops.button_pressed:   # G12: off leaves the config as it was
+		cfg.ops = true
+	elif cfg.has("ops"):
+		cfg.erase("ops")
 	cfg.skirm9 = {"director_adapt": director_adapt != null and director_adapt.button_pressed}
 	return reason
 

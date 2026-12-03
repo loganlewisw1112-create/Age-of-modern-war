@@ -1,0 +1,12 @@
+{
+  "_meta": "G12 slice 8: weather, seasons and day and night in every mode (sim/systems/env12.gd). Used only when the match config has an env entry.",
+  "rules": {
+    "g12_env": {
+      "season_names": {"summer": "Summer", "winter": "Winter", "mud": "Mud season", "storm": "Storm season"},
+      "clock": {"day_s": 240, "dusk_s": 40, "night_s": 160, "dawn_s": 40},
+      "mud": {"vehicle_speed": 0.65},
+      "storm": {"first_secs": 60, "secs": 60, "gap_secs": 120, "sight": 0.75,
+        "grounded_orders": ["move", "attack_move", "attack", "patrol", "guard"]}
+    }
+  }
+}

@@ -13,7 +13,7 @@ static func R() -> Dictionary:
 
 
 static func active(w: SimWorld) -> bool:
-	return w.sys_state.has("lp")
+	return w.sys_state.has("lp") or SimWorld.Env12.clock_on(w)   # G12: the clock runs in any mode that asks for it
 
 
 static func _st(w: SimWorld) -> Dictionary:

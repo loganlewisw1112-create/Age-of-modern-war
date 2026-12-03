@@ -1,0 +1,40 @@
+{
+  "_meta": "G12 slice 7b to 7g: soldier depth (sim/systems/depth12.gd). Used only when the match config has depth: true.",
+  "rules": {
+    "g12_depth": {
+      "facility_words": ["barracks"],
+      "bunk_words": ["barracks", "bunker", "hq"],
+      "facility_range": 6.0,
+      "long_range": 6.0,
+      "learn_kills": 5,
+      "courses": {
+        "marksmanship": {"name": "Marksmanship", "cost": 40, "secs": 30, "acc": 1.1, "text": "Shoots 10% better beyond 6 tiles."},
+        "cqb": {"name": "Close quarters", "cost": 40, "secs": 30, "text": "Shoots 25% better inside 3 tiles instead of 10% worse."},
+        "fieldcraft": {"name": "Fieldcraft", "cost": 30, "secs": 25, "loss": 0.7, "text": "Loses readiness in combat 30% more slowly."},
+        "breaching": {"name": "Breaching", "cost": 50, "secs": 35, "text": "Can blow a charge on an enemy building."}
+      },
+      "readiness": {
+        "start": 80, "acc_low": 0.8, "acc_high": 1.05,
+        "combat_secs": 10, "loss_combat": 0.25, "loss_field": 0.03, "gain_bunk": 1.5, "bunk_range": 4.0,
+        "refresher_secs": 40, "ceiling_secs_per_point": 20, "ceiling_min": 70
+      },
+      "security": {
+        "outer": 14.0, "inner": 7.0, "calm_secs": 15, "stand_to": [1.0, 1.08, 1.15],
+        "harden": {"cost": 60, "hp": 1.25}
+      },
+      "cqb": {"range": 3.0, "trained": 1.25, "untrained": 0.9},
+      "breach": {"reach": 2.5, "damage": 120, "stun_radius": 3.0, "suppress": 70, "cooldown": 45},
+      "teams": {"range": 3.0, "shooter_acc": 1.2, "mark_range": 12.0, "mark_secs": 8, "mark_acc": 1.1},
+      "kits": {
+        "marksman": {"name": "Marksman kit", "cost": 35, "acc": 1.1, "text": "Scope and bipod: 10% better beyond 6 tiles."},
+        "breacher": {"name": "Breacher kit", "cost": 45, "cooldown": 0.6, "text": "Charges and tools: can breach without the course, and again sooner."},
+        "signaller": {"name": "Signaller kit", "cost": 40, "text": "Radio and laser marker: marks the nearest enemy for everyone."}
+      },
+      "upgrades": {
+        "optics": {"name": "Optics for all", "cost": 150, "acc": 1.05, "text": "Every soldier shoots 5% better."},
+        "armour": {"name": "Body armour", "cost": 200, "damage": 0.9, "text": "Every soldier takes 10% less damage."},
+        "radios": {"name": "Section radios", "cost": 120, "mark_secs": 1.5, "text": "Marks last half as long again."}
+      }
+    }
+  }
+}

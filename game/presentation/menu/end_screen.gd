@@ -9,6 +9,8 @@ const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")   # G5 (UI5a)
 
 
 ## stats: {won:bool, clock:String, trained:int, built:int, lost:int, killed:int, reason:String}
+## G12: stats.report (sim/systems/aar12.gd report()) adds the after-action report under the totals: one titled block
+## per section, in a scroll box so a long roll never pushes the buttons off the screen.
 func setup(stats: Dictionary) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -54,6 +56,28 @@ func setup(stats: Dictionary) -> void:
 		v.add_child(HT.make_label("TEAM RESULTS", HT.AMBER, 14))
 		for t in teams:
 			v.add_child(HT.make_label(String(t.get("text", "")), t.get("color", HT.TEXT), 14))
+	var rep: Dictionary = stats.get("report", {})
+	var secs: Array = rep.get("sections", [])
+	if secs.size() > 1:   # the first section repeats the totals above; show the report only when it adds something
+		v.add_child(HSeparator.new())
+		v.add_child(HT.make_label("AFTER-ACTION REPORT", HT.AMBER, 14))
+		var sc := ScrollContainer.new()
+		sc.name = "ReportScroll"
+		sc.custom_minimum_size = Vector2(0, 190)
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		v.add_child(sc)
+		var rv := VBoxContainer.new()
+		rv.name = "ReportBox"
+		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rv.add_theme_constant_override("separation", 2)
+		sc.add_child(rv)
+		for s in secs:
+			rv.add_child(HT.make_label(String(s.get("title", "")), HT.DIM, 12))
+			for l in s.get("lines", []):
+				var ll := HT.make_label(String(l), HT.TEXT, 13)
+				ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				ll.custom_minimum_size = Vector2(400, 0)
+				rv.add_child(ll)
 	v.add_child(HSeparator.new())
 	var cont := Button.new()
 	cont.text = "Continue watching"

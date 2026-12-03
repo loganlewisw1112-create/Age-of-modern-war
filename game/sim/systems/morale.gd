@@ -319,6 +319,7 @@ static func _realism_pass(w: SimWorld, every: int) -> void:
 	var hgm: PackedByteArray = w.map.height if hgt else PackedByteArray()
 	var hmw := int(w.map.w)
 	var hmh := int(w.map.h)
+	var doc12 := w.sys_state.has("doc12")   # G12 doctrine: speed factor by class
 	for e in units:
 		if not ents.has(int(e.id)):
 			continue
@@ -331,6 +332,10 @@ static func _realism_pass(w: SimWorld, every: int) -> void:
 			mv *= 1.0 + Veterancy.trait_weight(w, int(e.id), "speed")
 		if e.has("t7mv"):
 			mv *= float(e.t7mv)   # G7 (THREAT7 CR): Weaver web slow / burrower speed, vehicles included
+		if e.has("mud12"):
+			mv *= float(e.mud12)   # G12 mud season: vehicles off a road
+		if doc12:
+			mv *= SimWorld.Doctrine12.speed_mult(w, e)   # G12 doctrine
 		if e.has("c8mv"):
 			mv *= float(e.c8mv)   # G7 CARDS8B (13.9c-48): vehicle Engines upgrade (only on fitted APCs)
 		if not e.has("morale"):
@@ -394,6 +399,20 @@ static func tick(w: SimWorld) -> void:
 		if w.tick % every == REAL_PHASE:
 			Veterancy.objectives(w)   # objective XP: once per cycle on the phase tick, as before
 		Soldiers12.on_tick(w)   # G12: kills, promotions and the fallen, from this tick's events
+	if w.sys_state.has("env12"):
+		SimWorld.Env12.on_tick(w)   # G12 seasons: storms, mud
+	if w.sys_state.has("depth12"):
+		SimWorld.Depth12.on_tick(w)   # G12 soldier depth: courses, readiness, threat states, marks
+	if w.sys_state.has("ops12"):
+		SimWorld.Ops12.on_tick(w)   # G12 special operations missions
+	if w.sys_state.has("scn12"):
+		SimWorld.Scenario12.on_tick(w)   # G12 scenario objectives
+	if w.sys_state.has("doc12"):
+		SimWorld.Doctrine12.on_tick(w)   # G12 formation honours
+	if w.sys_state.has("land12"):
+		SimWorld.Land12.on_tick(w)   # G12 land use: foraging, regrowth, farms
+	if w.sys_state.has("tac12"):
+		SimWorld.Tactical12.on_tick(w)   # G12 tactical AI layer
 	Brute12.on_tick(w)   # G12: a Brute's blow on the ground throws nearby enemy soldiers back
 	if w.tick % UPDATE_EVERY != 0:
 		return

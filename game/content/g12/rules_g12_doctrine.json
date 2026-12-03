@@ -1,0 +1,31 @@
+{
+  "_meta": "G12 slice 9: doctrine and formation identity (sim/systems/doctrine12.gd). Used only when the match config has a doctrine entry. Each doctrine: factors by class (foot, vehicle, air, building) on accuracy (acc), damage dealt (out), damage taken (in) and speed. Numbers are provisional.",
+  "rules": {
+    "g12_doctrine": {
+      "doctrines": {
+        "infantry": {"name": "Infantry", "formation": "Rifle Brigade",
+          "text": "Foot soldiers shoot 10% better and move 5% faster. Vehicles deal 8% less damage.",
+          "acc": {"foot": 1.10}, "speed": {"foot": 1.05}, "out": {"vehicle": 0.92}},
+        "armour": {"name": "Armour", "formation": "Armoured Brigade",
+          "text": "Vehicles move 10% faster and take 8% less damage. Foot soldiers shoot 5% worse.",
+          "speed": {"vehicle": 1.10}, "in": {"vehicle": 0.92}, "acc": {"foot": 0.95}},
+        "firepower": {"name": "Firepower", "formation": "Fires Brigade",
+          "text": "Everything deals 10% more damage. Everything moves 7% slower.",
+          "out": {"foot": 1.10, "vehicle": 1.10, "air": 1.10, "building": 1.10}, "speed": {"foot": 0.93, "vehicle": 0.93, "air": 0.93}},
+        "defence": {"name": "Defence", "formation": "Garrison Brigade",
+          "text": "Structures take 15% less damage and foot soldiers 5% less. Everything moves 5% slower.",
+          "in": {"building": 0.85, "foot": 0.95}, "speed": {"foot": 0.95, "vehicle": 0.95, "air": 0.95}},
+        "manoeuvre": {"name": "Manoeuvre", "formation": "Light Brigade",
+          "text": "Everything moves 12% faster. Everything takes 6% more damage.",
+          "speed": {"foot": 1.12, "vehicle": 1.12, "air": 1.12}, "in": {"foot": 1.06, "vehicle": 1.06, "air": 1.06}}
+      },
+      "honours": {
+        "first_blood": {"name": "First Blood", "text": "Destroyed its first enemy."},
+        "hundred": {"name": "The Hundred", "text": "Destroyed a hundred of the enemy's units and structures.", "n": 100},
+        "steadfast": {"name": "Steadfast", "text": "Still in the field after ten minutes.", "secs": 600},
+        "raiders": {"name": "Raiders", "text": "Carried out three special operations missions.", "n": 3},
+        "clean": {"name": "Clean Sweep", "text": "Destroyed at least twenty and lost no more than a third of that.", "kills": 20, "ratio": 3}
+      }
+    }
+  }
+}

@@ -1,0 +1,346 @@
+{
+  "affix_side": {},
+  "canon_version": 1,
+  "checksum": "b2193e8480253d5f500b31fe81176d8ad3483eb36484ea1803382d79eeac60ac",
+  "engine_version": "forge12/1",
+  "family_id": "human_slang",
+  "language_id": "scav_cant",
+  "lexicon": {
+    "aircraft": {
+      "canon": false,
+      "native": "ke"
+    },
+    "all": {
+      "canon": false,
+      "native": "shedu"
+    },
+    "attack": {
+      "canon": false,
+      "native": "u"
+    },
+    "base": {
+      "canon": false,
+      "native": "tuz"
+    },
+    "building": {
+      "canon": false,
+      "native": "da"
+    },
+    "city": {
+      "canon": false,
+      "native": "zotu"
+    },
+    "danger": {
+      "canon": false,
+      "native": "ro"
+    },
+    "dead": {
+      "canon": false,
+      "native": "keton"
+    },
+    "defend": {
+      "canon": false,
+      "native": "kutuko"
+    },
+    "destroy": {
+      "canon": false,
+      "native": "na"
+    },
+    "east": {
+      "canon": false,
+      "native": "de"
+    },
+    "enemy": {
+      "canon": false,
+      "native": "gekat"
+    },
+    "far": {
+      "canon": false,
+      "native": "son"
+    },
+    "few": {
+      "canon": false,
+      "native": "rad"
+    },
+    "finish": {
+      "canon": false,
+      "native": "te"
+    },
+    "fire": {
+      "canon": false,
+      "native": "ra"
+    },
+    "food": {
+      "canon": false,
+      "native": "zo"
+    },
+    "forest": {
+      "canon": false,
+      "native": "agar"
+    },
+    "friend": {
+      "canon": false,
+      "native": "seta"
+    },
+    "fuel": {
+      "canon": false,
+      "native": "runtu"
+    },
+    "greeting": {
+      "canon": false,
+      "native": "ku"
+    },
+    "ground": {
+      "canon": false,
+      "native": "sad"
+    },
+    "help": {
+      "canon": false,
+      "native": "a"
+    },
+    "here": {
+      "canon": false,
+      "native": "zaste"
+    },
+    "hill": {
+      "canon": false,
+      "native": "ka"
+    },
+    "hold": {
+      "canon": false,
+      "native": "neg"
+    },
+    "home": {
+      "canon": false,
+      "native": "ret"
+    },
+    "later": {
+      "canon": false,
+      "native": "kunosh"
+    },
+    "leader": {
+      "canon": false,
+      "native": "nod"
+    },
+    "many": {
+      "canon": false,
+      "native": "kerok"
+    },
+    "metal": {
+      "canon": false,
+      "native": "shokagge"
+    },
+    "mission": {
+      "canon": false,
+      "native": "gadad"
+    },
+    "move": {
+      "canon": false,
+      "native": "ge"
+    },
+    "near": {
+      "canon": false,
+      "native": "e"
+    },
+    "no": {
+      "canon": false,
+      "native": "taso"
+    },
+    "none": {
+      "canon": false,
+      "native": "eru"
+    },
+    "north": {
+      "canon": false,
+      "native": "rugektu"
+    },
+    "now": {
+      "canon": false,
+      "native": "net"
+    },
+    "one": {
+      "canon": false,
+      "native": "gute"
+    },
+    "peace": {
+      "canon": false,
+      "native": "daz"
+    },
+    "people": {
+      "canon": false,
+      "native": "deka"
+    },
+    "power": {
+      "canon": false,
+      "native": "osho"
+    },
+    "price": {
+      "canon": false,
+      "native": "rusha"
+    },
+    "ready": {
+      "canon": false,
+      "native": "guge"
+    },
+    "request": {
+      "canon": false,
+      "native": "kashete"
+    },
+    "retreat": {
+      "canon": false,
+      "native": "sozo"
+    },
+    "river": {
+      "canon": false,
+      "native": "tu"
+    },
+    "road": {
+      "canon": false,
+      "native": "shen"
+    },
+    "safe": {
+      "canon": false,
+      "native": "to"
+    },
+    "see": {
+      "canon": false,
+      "native": "ne"
+    },
+    "send": {
+      "canon": false,
+      "native": "zashdo"
+    },
+    "sky": {
+      "canon": false,
+      "native": "kas"
+    },
+    "soldier": {
+      "canon": false,
+      "native": "ta"
+    },
+    "south": {
+      "canon": false,
+      "native": "zashozsa"
+    },
+    "supply": {
+      "canon": false,
+      "native": "she"
+    },
+    "target": {
+      "canon": false,
+      "native": "zed"
+    },
+    "thanks": {
+      "canon": false,
+      "native": "tetoso"
+    },
+    "there": {
+      "canon": false,
+      "native": "roo"
+    },
+    "three": {
+      "canon": false,
+      "native": "tarak"
+    },
+    "trade": {
+      "canon": false,
+      "native": "get"
+    },
+    "tunnel": {
+      "canon": false,
+      "native": "sore"
+    },
+    "two": {
+      "canon": false,
+      "native": "zege"
+    },
+    "under": {
+      "canon": false,
+      "native": "resshushu"
+    },
+    "unit": {
+      "canon": false,
+      "native": "zunze"
+    },
+    "unknown": {
+      "canon": false,
+      "native": "tak"
+    },
+    "vehicle": {
+      "canon": false,
+      "native": "nura"
+    },
+    "war": {
+      "canon": false,
+      "native": "kuzna"
+    },
+    "water": {
+      "canon": false,
+      "native": "rok"
+    },
+    "weapon": {
+      "canon": false,
+      "native": "o"
+    },
+    "west": {
+      "canon": false,
+      "native": "sho"
+    },
+    "wounded": {
+      "canon": false,
+      "native": "datok"
+    },
+    "yes": {
+      "canon": false,
+      "native": "sud"
+    }
+  },
+  "modalities": [
+    "acoustic"
+  ],
+  "morphology": {
+    "agent": "kog",
+    "honorific": "ko",
+    "negation": "dog",
+    "place": "kad",
+    "plural": "zot"
+  },
+  "name": "Scavenger cant",
+  "phonology": {
+    "consonants": [
+      "k",
+      "r",
+      "t",
+      "s",
+      "z",
+      "g",
+      "d",
+      "n",
+      "sh"
+    ],
+    "stress": "first",
+    "vowels": [
+      "a",
+      "o",
+      "u",
+      "e"
+    ]
+  },
+  "phonotactics": {
+    "forbid": [
+      "shsh",
+      "zz"
+    ],
+    "max_cluster": 2,
+    "max_letters": 10,
+    "max_syllables": 3,
+    "syllables": {
+      "CV": 5,
+      "CVC": 3,
+      "V": 1
+    }
+  },
+  "schema": 1,
+  "seed": 4101,
+  "word_order": "SVO"
+}

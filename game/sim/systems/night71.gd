@@ -12,7 +12,7 @@ static func R() -> Dictionary:
 
 
 static func active(w: SimWorld) -> bool:
-	return w.sys_state.has("lp")
+	return w.sys_state.has("lp") or SimWorld.Env12.clock_on(w)   # G12: night in any mode that runs the clock
 
 
 static func _st(w: SimWorld) -> Dictionary:
@@ -33,6 +33,8 @@ static func is_night(w: SimWorld) -> bool:
 	var Tod71 = preload("res://sim/systems/tod71.gd")
 	if Tod71.active(w) and Tod71.phase(w) == "night":
 		return true
+	if not w.sys_state.has("lp"):
+		return false   # G12: outside Last Protocol only the clock makes night
 	return float(w.sys_state.lp.get("dread", 0.0)) >= float(R().get("night_dread", 0.85))
 
 

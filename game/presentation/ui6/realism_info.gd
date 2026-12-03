@@ -7,6 +7,7 @@ const Morale = preload("res://sim/systems/morale.gd")
 const Fatigue = preload("res://sim/systems/fatigue.gd")
 const Veterancy = preload("res://sim/systems/veterancy.gd")
 const Soldiers12 = preload("res://sim/systems/soldiers12.gd")   # G12: named soldiers
+const Depth12 = preload("res://sim/systems/depth12.gd")   # G12: soldier depth
 
 const BAR := 10
 
@@ -31,6 +32,15 @@ static func lines(w: SimWorld, e: Dictionary) -> Array[String]:
 	var car := Soldiers12.career(w, e)   # G12: name and kills first, when the match keeps careers
 	if not car.is_empty():
 		out.append("%s  -  %d kill%s" % [String(car.name), int(car.kills), "" if int(car.kills) == 1 else "s"])
+	for ln in Depth12.info(w, e):   # G12 soldier depth: readiness, courses, kit, team, standing to
+		out.append(String(ln))
+	for ln in SimWorld.Doctrine12.info(w, e):   # G12 doctrine: formation name and what the doctrine does to this unit
+		out.append(String(ln))
+	for ln in SimWorld.Land12.info(w, e):   # G12 land use: foraging
+		out.append(String(ln))
+	var op := SimWorld.Ops12.line(w, int(e.id))   # G12 special operations: the mission this soldier is on
+	if op != "":
+		out.append(op)
 	var st := Morale.state(w, e)
 	if st != "":
 		out.append("Suppression: %s %d%%" % [st.capitalize(), roundi(Morale.supp_level(w, e) * 100.0)])

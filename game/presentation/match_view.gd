@@ -844,6 +844,8 @@ func _on_step_events(evs: Array) -> void:
 
 # ================================================================ public API
 func issue(cmd: Dictionary) -> Dictionary:
+	if _world != null and _world.play12 != null:
+		return {"ok": false, "id": -1, "reason": "This is a replay: orders are not taken."}   # G12 replay viewing
 	cmd.issuer = player_fid
 	if _runner != null:
 		return _runner.submit(cmd)  # G4: queued while a step is in flight, handed over at join

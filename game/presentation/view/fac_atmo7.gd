@@ -492,7 +492,7 @@ func time_of_day() -> String:
 		v = SettingsMenu.get_value("graphics", "time_of_day")
 	if v != null and TODS.has(String(v)):
 		return String(v)
-	if map.has("lp") and mv != null:
+	if mv != null:   # G12: any match that runs the day and night clock (state tod71), not only Last Protocol
 		var w = mv.get("_world")
 		if w != null and w.sys_state.has("tod71"):
 			var ph := String((w.sys_state.tod71 as Dictionary).get("phase", "dusk"))

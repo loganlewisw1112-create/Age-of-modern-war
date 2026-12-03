@@ -132,26 +132,62 @@ Veterancy (experience and five ranks) was already in the game from G6.1. 7a adds
 Not done in 7a: a screen that lists the roll and the fallen (belongs with the after-action report, slice 8);
 names for vehicle crews.
 
-### 7b onward (not started)
+### 7b to 7g Soldier depth (done; owner look open)
 
-Training courses and readiness, bunk rotation, base security, close-quarters battle, recon and sniper teams,
-specialists and upgrades. Each needs its own scope note before code.
+Training courses and learning by doing, readiness, bunks and refreshers, base threat states and hardening,
+close-quarters and breaching, shooter and spotter teams with marked targets, kits and side upgrades. One match
+option, off by default. What each part does, the numbers, the checks and what is not done:
+`g12/SOLDIER_DEPTH.md`. Test: `tests/test_depth12.gd`.
 
-## Slice 8: maps and modes
+## Slice 8: maps and modes (done; owner look open)
 
-New biomes, urban depth, a procedural map generator, special operations missions, weather and day and night in
-every mode, after-action reports.
+Write-up: `docs/g12/MAPS_AND_MODES.md`. All of it is a match option, off by default.
 
-## Slice 9: expanded-design items
+- Seasons (winter, mud, storm), storms, and day and night in every mode: `sim/systems/env12.gd`.
+- Procedural map generator with five presets (plains, desert, snow, wasteland, town): `sim/maps/procedural12.gd`.
+  The desert, snow and wasteland presets use the biome tile sets; the town preset is the urban map.
+- Special operations missions (raid, sabotage, reconnaissance) in every mode: `sim/systems/ops12.gd`.
+- After-action report on the end screen of every mode: `sim/systems/aar12.gd`.
 
-Scenario schema and creator, replay recording, BLACK OPERATIONS and CRUCIBLE prototypes, Academy, doctrine and
-formation identity.
+Open: `test_maps` expects 6 skirmish maps and now finds 11 (owner decides the new number); numbers unbalanced;
+the computer player does not run missions; town houses cannot be entered.
 
-## Slice 10: Forge and XENOGENESIS G12 contracts
+## Slice 9: expanded-design items (done as prototypes; owner look open)
+
+Write-ups: `docs/g12/SCENARIOS_AND_REPLAY.md`, `docs/g12/DOCTRINE_AND_FORMATIONS.md`.
+
+- Scenario schema, validation and objective engine: `sim/systems/scenario12.gd`.
+- Scenario creator (main menu, Scenarios) with seed and difficulty: `sim/scenario_gen12.gd`,
+  `presentation/menu/scenario_menu.gd`, templates in `content/g12/scenarios12.json`.
+- Seven COMMANDERS CRUCIBLE and seven BLACK OPERATIONS prototypes, five Academy lessons, local records.
+- Replay recording of every match, rerun with hash checks, Watch last replay: `sim/replay12.gd`.
+- Doctrine per side and formation identity with battle honours: `sim/systems/doctrine12.gd`.
+
+Open: these are prototypes on one shared engine, not the full GDD designs (no persistent campaign, medals, online
+play or rewind); no screen for writing a scenario by hand; the computer player picks no doctrine; numbers unbalanced.
+
+## Slice 10: Forge and XENOGENESIS G12 contracts (done as foundations; owner look open)
 
 Forge language generation and communication foundations; XENOGENESIS species, ecology, population and environment
 contracts; representative offline fixtures. Also the Phase III G12 items: tactical AI, surface gathering, farms,
 terrestrial ecology.
+
+Built 2026-12-03:
+
+- Forge (`sim/forge12.gd`): languages generated from a profile into a checked package; words for 72 fixed
+  concepts, names, typed messages with gloss and subtitle, partial understanding, quality checks. Three profiles,
+  stored packages in `tests/fixtures/forge12/`, written-out languages in `docs/g12/forge/`.
+- XENOGENESIS (`sim/xeno12.gd`): species, regions and populations stepped a season at a time, with a ledger that
+  must add up; one offline fixture (`temperate_valley`).
+- Land use (`sim/systems/land12.gd`, config `land`): regional timber and fertility, foraging, regrowth by season,
+  farmsteads.
+- Tactical AI (`sim/ai/tactical12.gd`, config `tactical_ai`): computer sides pull hurt units back, focus fire,
+  and use missions and farms when those are on.
+- Write-ups: [Forge and XENOGENESIS](g12/FORGE_AND_XENOGENESIS.md) · [land use and tactical AI](g12/LAND_AND_TACTICAL_AI.md).
+- Tests: `test_forge12`, `test_xeno12`, `test_land12`, `test_tactical12`.
+
+Open: no match uses a Forge language yet; the ecology model is offline only; farmsteads and foragers have no art
+of their own; every number is a first value.
 
 ## Owed from the first slice
 

@@ -197,6 +197,10 @@ branch, not required in every mode. Needs G9's destructible terrain and persiste
   redraw backlog is written. Open: owner playtest (`PLAY_G12_1.bat`), owner review of the backlog, full regression.
   [Scope and acceptance checks](G12_FIRST_SLICE_SCOPE.md) · [borer design sheets](g12/MB_BORER_DESIGNS.md) ·
   [redraw backlog](g12/G12_ART_BACKLOG.md).
+- **Later slices 2 to 10: built 2026-12-03** on the same branch (local, not pushed). Slices 7b to 10 are
+  switched on per match in skirmish setup or by a scenario; a match without them runs as before. Slices 9 and 10
+  are prototypes and foundations. Open: owner look at the new art and screens, balance of all new numbers, full
+  regression. [What each slice built and what is open](G12_LATER_SLICES.md).
 
 ## G13 "UNDERSTRIKE III" — the networked underground civilization (NEW)
 

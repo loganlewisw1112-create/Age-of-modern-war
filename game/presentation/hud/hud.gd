@@ -690,6 +690,8 @@ func _refresh() -> void:
 		_pop.add_theme_color_override("font_color", HT.RED if pop >= cap and cap > 0 else HT.BLUE)
 	_stage.text = "STAGE %d" % int(f.stage)
 	_clock.text = HT.clock_text(w.tick)
+	if w.sys_state.has("env12"):   # G12: season, storm and time of day beside the match clock
+		_clock.text += "   " + SimWorld.Env12.line(w)
 	var paused: bool = bool(mv.get("paused"))
 	var spd: float = float(mv.get("speed"))
 	_btn_pause.set_pressed_no_signal(paused)

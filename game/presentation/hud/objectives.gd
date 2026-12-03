@@ -48,6 +48,29 @@ func configure(fac: String, victory: String = "hq_elimination") -> void:
 		items.append({"id": "officer", "role": "officer", "text": "Assign %s and give a mission" % _a(G3.role_name(fac, "officer", "officer"))})
 
 
+## G12 slice 9: the list is the scenario's objective board (sim/systems/scenario12.gd). The open objective carries
+## its hint (Academy lessons); a locked one says it comes later.
+func _scenario(w: SimWorld) -> void:
+	faction_id = "scenario"
+	items = []
+	done = {}
+	for b in SimWorld.Scenario12.board(w):
+		var t := String(b.text)
+		if bool(b.optional):
+			t += " (optional)"
+		var st := String(b.state)
+		if st == "locked":
+			t += " (later)"
+		elif st == "active":
+			if float(b.progress) > 0.0:
+				t += "  %d%%" % int(round(float(b.progress) * 100.0))
+			if String(b.hint) != "":
+				t += "
+" + String(b.hint)
+		items.append({"id": String(b.id), "role": "", "text": t})
+		done[String(b.id)] = st == "done"
+
+
 ## "a Barracks" / "an Assembler Cell".
 static func _a(noun: String) -> String:
 	return ("an " if noun.length() > 0 and "AEIOUaeiou".contains(noun[0]) else "a ") + noun
@@ -76,6 +99,9 @@ func _infantry_units() -> Array:
 ## Call whenever world events arrive (events may be empty) and periodically for state checks.
 func update(w: SimWorld, fid: int, events: Array = []) -> void:
 	if w == null:
+		return
+	if SimWorld.Scenario12.on(w):   # G12 slice 9: a scenario's own objectives replace the skirmish checklist
+		_scenario(w)
 		return
 	var fac := G3.faction_def(w, fid)
 	if fac != faction_id:

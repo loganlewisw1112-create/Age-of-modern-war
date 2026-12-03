@@ -1,0 +1,342 @@
+{
+  "affix_side": {},
+  "canon_version": 1,
+  "checksum": "0d78d934e8ea6520571e9bb0fa2ef653b4793b6803dbadf6c2ed03509f4a9498",
+  "engine_version": "forge12/1",
+  "family_id": "machine",
+  "language_id": "machine_proto",
+  "lexicon": {
+    "aircraft": {
+      "canon": false,
+      "native": "nenqu"
+    },
+    "all": {
+      "canon": false,
+      "native": "qizxux"
+    },
+    "attack": {
+      "canon": false,
+      "native": "kiz"
+    },
+    "base": {
+      "canon": false,
+      "native": "xete"
+    },
+    "building": {
+      "canon": false,
+      "native": "qix"
+    },
+    "city": {
+      "canon": false,
+      "native": "vik"
+    },
+    "danger": {
+      "canon": false,
+      "native": "ninuz"
+    },
+    "dead": {
+      "canon": false,
+      "native": "tiqxi"
+    },
+    "defend": {
+      "canon": false,
+      "native": "tezni"
+    },
+    "destroy": {
+      "canon": false,
+      "native": "zix"
+    },
+    "east": {
+      "canon": false,
+      "native": "ketne"
+    },
+    "enemy": {
+      "canon": false,
+      "native": "xeqtu"
+    },
+    "far": {
+      "canon": false,
+      "native": "qu"
+    },
+    "few": {
+      "canon": false,
+      "native": "xet"
+    },
+    "finish": {
+      "canon": false,
+      "native": "niv"
+    },
+    "fire": {
+      "canon": false,
+      "native": "teku"
+    },
+    "food": {
+      "canon": false,
+      "native": "zekke"
+    },
+    "forest": {
+      "canon": false,
+      "native": "zuq"
+    },
+    "friend": {
+      "canon": false,
+      "native": "vuk"
+    },
+    "fuel": {
+      "canon": false,
+      "native": "ke"
+    },
+    "greeting": {
+      "canon": false,
+      "native": "zequt"
+    },
+    "ground": {
+      "canon": false,
+      "native": "nekit"
+    },
+    "help": {
+      "canon": false,
+      "native": "zuqviv"
+    },
+    "here": {
+      "canon": false,
+      "native": "qev"
+    },
+    "hill": {
+      "canon": false,
+      "native": "net"
+    },
+    "hold": {
+      "canon": false,
+      "native": "kinte"
+    },
+    "home": {
+      "canon": false,
+      "native": "tun"
+    },
+    "later": {
+      "canon": false,
+      "native": "xukti"
+    },
+    "leader": {
+      "canon": false,
+      "native": "kix"
+    },
+    "many": {
+      "canon": false,
+      "native": "zev"
+    },
+    "metal": {
+      "canon": false,
+      "native": "xu"
+    },
+    "mission": {
+      "canon": false,
+      "native": "vuzve"
+    },
+    "move": {
+      "canon": false,
+      "native": "vux"
+    },
+    "near": {
+      "canon": false,
+      "native": "nik"
+    },
+    "no": {
+      "canon": false,
+      "native": "nutte"
+    },
+    "none": {
+      "canon": false,
+      "native": "nu"
+    },
+    "north": {
+      "canon": false,
+      "native": "xut"
+    },
+    "now": {
+      "canon": false,
+      "native": "kekti"
+    },
+    "one": {
+      "canon": false,
+      "native": "viqzu"
+    },
+    "peace": {
+      "canon": false,
+      "native": "nektek"
+    },
+    "people": {
+      "canon": false,
+      "native": "vezni"
+    },
+    "power": {
+      "canon": false,
+      "native": "zu"
+    },
+    "price": {
+      "canon": false,
+      "native": "nenvu"
+    },
+    "ready": {
+      "canon": false,
+      "native": "kez"
+    },
+    "request": {
+      "canon": false,
+      "native": "xiv"
+    },
+    "retreat": {
+      "canon": false,
+      "native": "nez"
+    },
+    "river": {
+      "canon": false,
+      "native": "vixnen"
+    },
+    "road": {
+      "canon": false,
+      "native": "qezvut"
+    },
+    "safe": {
+      "canon": false,
+      "native": "qiqnu"
+    },
+    "see": {
+      "canon": false,
+      "native": "xiku"
+    },
+    "send": {
+      "canon": false,
+      "native": "xenvu"
+    },
+    "sky": {
+      "canon": false,
+      "native": "tutni"
+    },
+    "soldier": {
+      "canon": false,
+      "native": "qinxek"
+    },
+    "south": {
+      "canon": false,
+      "native": "xe"
+    },
+    "supply": {
+      "canon": false,
+      "native": "qinqev"
+    },
+    "target": {
+      "canon": false,
+      "native": "keztut"
+    },
+    "thanks": {
+      "canon": false,
+      "native": "nivxe"
+    },
+    "there": {
+      "canon": false,
+      "native": "xutuz"
+    },
+    "three": {
+      "canon": false,
+      "native": "tez"
+    },
+    "trade": {
+      "canon": false,
+      "native": "zuz"
+    },
+    "tunnel": {
+      "canon": false,
+      "native": "quz"
+    },
+    "two": {
+      "canon": false,
+      "native": "tettiz"
+    },
+    "under": {
+      "canon": false,
+      "native": "ziq"
+    },
+    "unit": {
+      "canon": false,
+      "native": "tux"
+    },
+    "unknown": {
+      "canon": false,
+      "native": "veq"
+    },
+    "vehicle": {
+      "canon": false,
+      "native": "qe"
+    },
+    "war": {
+      "canon": false,
+      "native": "zinev"
+    },
+    "water": {
+      "canon": false,
+      "native": "vexez"
+    },
+    "weapon": {
+      "canon": false,
+      "native": "zukut"
+    },
+    "west": {
+      "canon": false,
+      "native": "nivzu"
+    },
+    "wounded": {
+      "canon": false,
+      "native": "ze"
+    },
+    "yes": {
+      "canon": false,
+      "native": "qixkik"
+    }
+  },
+  "modalities": [
+    "synthetic"
+  ],
+  "morphology": {
+    "agent": "xex",
+    "honorific": "vix",
+    "negation": "nen",
+    "place": "qiv",
+    "plural": "zuk"
+  },
+  "name": "Machine protocol",
+  "phonology": {
+    "consonants": [
+      "x",
+      "k",
+      "t",
+      "v",
+      "z",
+      "q",
+      "n"
+    ],
+    "stress": "last",
+    "vowels": [
+      "i",
+      "e",
+      "u"
+    ]
+  },
+  "phonotactics": {
+    "forbid": [
+      "qq",
+      "xx"
+    ],
+    "max_cluster": 2,
+    "max_letters": 8,
+    "max_syllables": 2,
+    "syllables": {
+      "CV": 2,
+      "CVC": 5
+    }
+  },
+  "schema": 1,
+  "seed": 9002,
+  "word_order": "VSO"
+}

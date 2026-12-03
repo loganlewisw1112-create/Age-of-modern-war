@@ -1027,10 +1027,14 @@ static func _hlos(w: SimWorld, e: Dictionary, t: Dictionary) -> bool:
 ## (front_armor_mult divides front hits), foot infantry cover on HILL (Terrain.cover_mult, NAT) and the
 ## weapon's cover_mult vs infantry in cover. ignore_cover weapons (flamer) skip both cover terms.
 static func _g4_mult(w: SimWorld, e: Dictionary, s: Dictionary, t: Dictionary) -> float:
-	if t.kind != "unit":
-		return 1.0
-	var ts := stats(t)
 	var m := 1.0
+	if w.sys_state.has("doc12"):
+		m = SimWorld.Doctrine12.dmg_mult(w, e, t)   # G12 doctrine: damage dealt and taken, structures included
+	if t.kind != "unit":
+		return m
+	var ts := stats(t)
+	if w.sys_state.has("depth12"):
+		m *= SimWorld.Depth12.dmg_mult(w, t)   # G12 soldier depth: body armour
 	if float(ts.front_mult) != 1.0 and Damage.hit_side(e.pos, t) == "front":
 		m /= float(ts.front_mult)
 	if t.has("morale") and not bool(s.get("ignore_cover", false)):
@@ -2026,6 +2030,10 @@ static func _fire(w: SimWorld, e: Dictionary, s: Dictionary, t: Dictionary, los_
 	if SimIndex.g6m(w) & SimIndex.G6_ACC:
 		shot_mult = SimIndex.g6h().accuracy_mult(w, e, s, t)
 	acc *= shot_mult * SimWorld.Morale.acc_mult(w, e) * float(e.get("p71acc", 1.0))
+	if w.sys_state.has("depth12"):
+		acc *= SimWorld.Depth12.shot_mult(w, e, s, t)   # G12 soldier depth: readiness, courses, kits, teams, stand-to
+	if w.sys_state.has("doc12"):
+		acc *= SimWorld.Doctrine12.acc_mult(w, e)   # G12 doctrine
 	if e.has("wz"):
 		acc *= SimWorld.Wounds.acc_mult(e)   # G7 (WOUND7): arm wounds aim worse (same single rng draw)
 	var tam := Time.get_ticks_usec() if SimIndex.profiling else 0

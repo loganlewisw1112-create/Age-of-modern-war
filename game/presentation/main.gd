@@ -28,6 +28,8 @@ const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
 const MainMenuScript = preload("res://presentation/menu/main_menu.gd")
 const PauseMenuScript = preload("res://presentation/menu/pause_menu.gd")
 const EndScreenScript = preload("res://presentation/menu/end_screen.gd")
+const ScenarioMenu = preload("res://presentation/menu/scenario_menu.gd")   # G12 slice 9: scenario creator screen, local records
+const REPLAY_PATH := "user://replays/last.rep"   # G12 slice 9: the last recorded match
 const G3 = preload("res://presentation/hud/g3_faction.gd")
 const G3Score = preload("res://presentation/hud/g3_score.gd")
 const MapEditorScene = preload("res://presentation/editor/editor_scene.gd")
@@ -189,6 +191,11 @@ func show_menu() -> void:
 	_menu.ui_scale_changed.connect(_set_ui_scale)
 	if _menu.has_signal("editor_requested"):
 		_menu.editor_requested.connect(open_editor)
+	if _menu.has_signal("replay_requested"):   # G12 slice 9: Scenarios screen, "Watch last replay"
+		_menu.replay_requested.connect(func(path):
+			var why := watch_replay(path)
+			if why != "" and _menu != null:
+				_menu.show_error(why))
 	if _menu.has_signal("tutorial_requested"):   # G5 (ED5): main menu "Tutorial" (CR to ORCH for the button)
 		_menu.tutorial_requested.connect(_on_menu_tutorial)
 	_menu_layer.visible = true
@@ -269,8 +276,44 @@ func start_match(cfg: Dictionary) -> bool:
 	var w := SimWorld.new_match(cfg)
 	if w == null:
 		return false
+	SimWorld.Replay12.start(w, 2400)   # G12: every new match is recorded; the last one is kept (user://replays/last.rep)
 	_begin_world(w)
 	return true
+
+
+## G12 slice 9: reruns a recorded match for viewing. Orders are not taken while it plays.
+func watch_replay(path: String) -> String:
+	var rec: Dictionary = SimWorld.Replay12.load_file(path)
+	if rec.is_empty():
+		return "There is no replay to watch."
+	var why: String = SimWorld.Replay12.check(rec)
+	if why != "":
+		return why
+	var w := SimWorld.new_match((rec.header.cfg as Dictionary).duplicate(true))
+	if w == null:
+		return "The replay's match could not be created."
+	w.play12 = SimWorld.Replay12.player(rec)
+	_begin_world(w)
+	return ""
+
+
+## G12: closes the recording of the match on screen and keeps it as the last replay. A replay being watched, a
+## loaded save and a match that never ran are not written.
+func _save_replay(w: SimWorld) -> void:
+	if w == null or w.rec12 == null or w.play12 != null or w.tick < SimWorld.TICK_RATE:
+		return
+	var rec: Dictionary = SimWorld.Replay12.finish(w)
+	SimWorld.Replay12.save(rec, REPLAY_PATH)
+	w.rec12 = null
+
+
+## G12: a finished scenario goes into the local records file if it is the best so far.
+func _record_scenario(w: SimWorld, pf: int) -> void:
+	if not SimWorld.Scenario12.on(w) or w.play12 != null or String(w.sys_state.scn12.result) == "":
+		return
+	var d: Dictionary = w.cfg.scenario
+	ScenarioMenu.record_result(ScenarioMenu.RECORDS_PATH, String(d.id), String((d.get("difficulty", {}) as Dictionary).get("preset", "normal")),
+		int(w.sys_state.scn12.score), String(w.sys_state.scn12.result) == "won", int(d.get("seed", 0)), int(w.tick / SimWorld.TICK_RATE))
 
 
 func _begin_world(w: SimWorld) -> void:
@@ -300,6 +343,8 @@ func _begin_world(w: SimWorld) -> void:
 
 
 func _teardown_match() -> void:
+	if match_view != null and match_view.world != null:
+		_save_replay(match_view.world)   # G12: leaving a match mid-way still keeps what was played
 	if tutorial_prompt != null:
 		tutorial_prompt.queue_free()
 		tutorial_prompt = null
@@ -431,6 +476,8 @@ func _show_end(won: bool, w: SimWorld) -> void:
 	var pf := int(match_view.get("player_fid"))
 	var st: Dictionary = w.factions[pf].stats if w.factions.has(pf) else {}
 	var info: Dictionary = G3Score.end_info(w, pf)
+	_save_replay(w)          # G12: keep this match as the last replay
+	_record_scenario(w, pf)  # G12: local scenario records
 	_end = EndScreenScript.new()
 	_overlay_layer.root.add_child(_end)
 	_end.setup({
@@ -439,6 +486,7 @@ func _show_end(won: bool, w: SimWorld) -> void:
 		"lost": int(st.get("lost", 0)), "killed": int(st.get("killed", 0)),
 		"subtitle": String(info.subtitle) if bool(w.match_state.get("ended", false)) else ("Debug end screen."),
 		"teams": info.teams,
+		"report": SimWorld.Aar12.report(w, pf),   # G12: after-action report (soldier roll, the fallen, missions)
 	})
 	_end.continue_requested.connect(_on_end_continue)
 	_end.menu_requested.connect(show_menu)

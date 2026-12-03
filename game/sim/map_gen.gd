@@ -30,6 +30,8 @@ const MODULES := {
 }
 ## G7 (SCALE7): the same generator at another size (id -> [module, side]); generate() calls module.gen().
 const SIZED := {"lp_test768": ["lp_test512", 768]}
+## G12 slice 8: procedural maps, one generator with a preset per id (the match seed decides the layout).
+const Procedural12 = preload("res://sim/maps/procedural12.gd")
 const MapCheck = preload("res://sim/maps/map_check.gd")
 ## G6 (owner ELEV, CONTRACTS_G6 section 7): authored height for River Crossing (_rc_height, its own rng
 ## stream, so the terrain bytes and re-roll decisions stay exactly as before), height noise + ramp
@@ -55,11 +57,11 @@ static func defs() -> Dictionary:
 
 
 static func ids() -> Array:
-	return [DEFAULT_ID] + MODULES.keys() + SIZED.keys()
+	return [DEFAULT_ID] + MODULES.keys() + SIZED.keys() + Procedural12.ids()
 
 
 static func has_map(map_id: String) -> bool:
-	return map_id == DEFAULT_ID or MODULES.has(map_id) or SIZED.has(map_id)
+	return map_id == DEFAULT_ID or MODULES.has(map_id) or SIZED.has(map_id) or Procedural12.PRESETS.has(map_id)
 
 
 ## Spawn cell for side i of n (CONTRACTS_G3b section 4): map.spawns[map.spawn_sets[str(n)][i]].
@@ -78,7 +80,9 @@ static func generate(seed_value: int, map_id: String = "river_crossing_s") -> Di
 	var mod = MODULES.get(map_id)
 	var sized: Array = SIZED.get(map_id, [])
 	for attempt in MAX_ATTEMPTS:
-		if not sized.is_empty():
+		if Procedural12.PRESETS.has(map_id):
+			m = Procedural12.gen(map_id, seed_value, attempt)
+		elif not sized.is_empty():
 			m = MODULES[String(sized[0])].gen(seed_value, attempt, int(sized[1]))
 		else:
 			m = _try(seed_value, attempt) if mod == null else mod.try_gen(seed_value, attempt)

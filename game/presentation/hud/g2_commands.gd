@@ -43,6 +43,8 @@ var page := ""                 # G6.1: "" | "formation" | "stance" (a sub-card f
 var _page_ids: Array = []
 var _bearers: Array = []        # G6.1 (INTEG61): selected ammo bearers (Join / Leave squad)
 const AB = preload("res://sim/systems/ammo_bearer.gd")
+const Ops12 = preload("res://sim/systems/ops12.gd")   # G12 slice 8: special operations missions
+const Depth12 = preload("res://sim/systems/depth12.gd")   # G12 slice 7b-7g: soldier depth
 
 
 func _mv():
@@ -115,6 +117,15 @@ func add_buttons(mode: String, ids: Array) -> void:
 		sp.btn.pressed.connect(_open_page.bind("stance"))
 		var rg = _btn2("Regroup", "on leader", "regroup", "regroup", "Selected squads and platoons reform on their leader.")
 		rg.btn.pressed.connect(func(): hud._issue({"type": "regroup", "unit_ids": _combat.duplicate()}))
+		if hud._world() != null and Depth12.on(hud._world()):   # G12 soldier depth (match option)
+			var dp = _btn("Soldiers", "train, kit, team", "", "depth12", "Courses, kits, teams, breaching, upgrades and hardening for the selected soldiers.")
+			dp.btn.pressed.connect(_open_page.bind("depth12"))
+		if hud._world() != null and SimWorld.Land12.on(hud._world()):   # G12 land use (match option)
+			var lp12 = _btn("Land", "forage, farm", "", "land12", "Cut timber where the selected soldiers stand, or turn the nearest supply depot into a farmstead.")
+			lp12.btn.pressed.connect(_open_page.bind("land12"))
+		if hud._world() != null and Ops12.on(hud._world()):   # G12 special operations (match option)
+			var op = _btn("Missions", "raid, sabotage, recon", "", "ops12", "Send the selected foot soldiers on a raid, a sabotage job or a reconnaissance, and call missions off.")
+			op.btn.pressed.connect(_open_page.bind("ops12"))
 	_add_casualty_buttons()
 	_add_span_button(_ids)   # G7 (FISSURE7 CR 710): repair units (can_repair) on a units card
 	_add_cn_buttons()        # G7 (CNSIM7-3 CR 557): counter-nanite team orders
@@ -397,6 +408,12 @@ func add_page(ids: Array) -> bool:
 	_combat = ids.duplicate()
 	if page.begins_with("cn8_"):
 		return _cn8_page()
+	if page == "depth12":
+		return _depth12_page()
+	if page == "ops12":
+		return _ops12_page()
+	if page == "land12":
+		return _land12_page()
 	if page == "formation":
 		hud._card_title.text = "FORMATION   (the group faces its move direction; armour leads mixed groups)"
 		for f in Orders.PLAYER_FORMATIONS:
@@ -589,6 +606,10 @@ func update_state(w: SimWorld) -> void:
 			"cancel_mission":
 				if G2.mission_type(G2.group_of(w, _officer)) == "":
 					reason = "This officer has no mission."
+		if rec.has("d12"):   # G12 soldier depth: the sim says why an order cannot be given
+			var probe: Dictionary = (rec.d12 as Dictionary).duplicate(true)
+			probe["issuer"] = pf
+			reason = w.preview_command(probe)
 		rec["reason"] = reason
 		b.disabled = reason != ""
 		b.tooltip_text = String(rec.tip) + ("\nUnavailable: " + reason if reason != "" else "")
@@ -905,3 +926,154 @@ func so8_reason(w: SimWorld, kind: String) -> String:
 		"so8_insert":
 			return SO8.team_reason(w, pf, tid, "drive")
 	return SO8.team_reason(w, pf, tid, so8_mode)
+
+
+# ---------------------------------------------------------------- G12 soldier depth (sim/systems/depth12.gd)
+## One page for the selected soldiers: a button per course, kit and side upgrade, plus Team (two soldiers),
+## Breach (the nearest enemy building) and Harden (the nearest own building). Every button's tooltip carries the
+## sim's own refusal reason, so a greyed-out button says why.
+func _depth12_page() -> bool:
+	var w = hud._world()
+	if w == null or not Depth12.on(w):
+		page = ""
+		return false
+	var R: Dictionary = Depth12.rules()
+	var pf: int = int(hud._pf())
+	hud._card_title.text = "SOLDIERS   (base threat: %s)" % Depth12.threat_name(w, pf).to_upper()
+	var ids := _combat.duplicate()
+	var courses: Dictionary = R.get("courses", {})
+	for c in courses:
+		_depth12_btn(w, pf, "Course: " + String(courses[c].name), "%d cr, %d s" % [int(courses[c].cost), int(courses[c].secs)],
+			"course_" + String(c), String(courses[c].get("text", "")) + " Soldiers must stand by a barracks.",
+			{"type": "train12", "unit_ids": ids, "course": String(c)})
+	var kits: Dictionary = R.get("kits", {})
+	for k in kits:
+		_depth12_btn(w, pf, String(kits[k].name), "%d cr each" % int(kits[k].cost), "kit_" + String(k), String(kits[k].get("text", "")),
+			{"type": "kit12", "unit_ids": ids, "kit": String(k)})
+	_depth12_btn(w, pf, "Form team", "shooter + spotter", "team", "Select two soldiers. The first shoots, the second spots and marks targets.",
+		{"type": "team12", "unit_ids": ids})
+	var cen: Vector2 = _group_frame()[0]
+	var foe := _depth12_nearest(w, pf, cen, true)
+	_depth12_btn(w, pf, "Breach", "nearest enemy building", "breach", "A trained breacher beside an enemy building blows a charge: damage, and everyone around it is pinned.",
+		{"type": "breach12", "unit_ids": ids, "target": foe})
+	var own := _depth12_nearest(w, pf, cen, false)
+	_depth12_btn(w, pf, "Harden", "nearest building, %d cr" % int(R.get("security", {}).get("harden", {}).get("cost", 0)), "harden",
+		"The nearest own building gets a quarter more hit points. Once per building.", {"type": "harden12", "building_id": own})
+	var ups: Dictionary = R.get("upgrades", {})
+	for u in ups:
+		_depth12_btn(w, pf, String(ups[u].name), "%d cr, whole side" % int(ups[u].cost), "up_" + String(u), String(ups[u].get("text", "")),
+			{"type": "upgrade12", "upgrade": String(u)})
+	var bk = _btn("Back", "", "BACKSPACE", "back", "Back to the orders card.")
+	bk.btn.pressed.connect(_close_page)
+	return true
+
+
+func _depth12_btn(_w2, _pf: int, title: String, sub: String, kind: String, tip: String, cmd: Dictionary) -> void:
+	var r = _btn(title, sub, "", "d12_" + kind, tip)
+	r["d12"] = cmd
+	r.btn.name = "D12_" + kind
+	r.btn.pressed.connect(func(): hud._issue(cmd))
+
+
+# ---------------------------------------------------------------- G12 special operations (sim/systems/ops12.gd)
+## Missions for the selected foot soldiers: raid and sabotage go for the nearest enemy building of the right kind,
+## reconnaissance for the nearest enemy building's ground or the middle of the map. One Call off button per running
+## mission of this side. Greyed-out buttons carry the sim's own reason.
+func _ops12_page() -> bool:
+	var w = hud._world()
+	if w == null or not Ops12.on(w):
+		page = ""
+		return false
+	var R: Dictionary = Ops12.rules()
+	var pf: int = int(hud._pf())
+	var running: Array = Ops12.missions(w, pf)
+	hud._card_title.text = "MISSIONS   (%d running, party of %d to %d foot soldiers)" % [running.size(), int(R.get("party_min", 2)), int(R.get("party_max", 6))]
+	var ids := _combat.duplicate()
+	var cen: Vector2 = _group_frame()[0]
+	var foe := _depth12_nearest(w, pf, cen, true)
+	var plant := _ops12_nearest_plant(w, pf, cen)
+	_depth12_btn(w, pf, "Raid", "nearest enemy building, %d cr" % int(R.get("raid", {}).get("cost", 0)), "raid",
+		"The party walks to the building, sets charges, pulls back; the charges go off a few seconds later.",
+		{"type": "ops12_start", "unit_ids": ids, "kind": "raid", "target_id": foe})
+	_depth12_btn(w, pf, "Sabotage", "nearest enemy factory, %d cr" % int(R.get("sabotage", {}).get("cost", 0)), "sabotage",
+		"The party wrecks the machinery of an enemy production building: it builds nothing for %d seconds." % int(R.get("sabotage", {}).get("down_secs", 0)),
+		{"type": "ops12_start", "unit_ids": ids, "kind": "sabotage", "target_id": plant})
+	var near: Array = [int(w.map.w) / 2, int(w.map.h) / 2]
+	if foe >= 0:
+		var c: Vector2i = w.cell_of(w.entities[foe].pos)
+		near = [c.x, c.y]
+	_depth12_btn(w, pf, "Recon: enemy ground", "%d cr" % int(R.get("recon", {}).get("cost", 0)), "recon_foe",
+		"The party watches the ground by the nearest enemy building: every enemy near it stays visible for %d seconds." % int(R.get("recon", {}).get("mark_secs", 0)),
+		{"type": "ops12_start", "unit_ids": ids, "kind": "recon", "target": near})
+	_depth12_btn(w, pf, "Recon: map centre", "%d cr" % int(R.get("recon", {}).get("cost", 0)), "recon_mid",
+		"The party watches the middle of the map and marks every enemy near it.",
+		{"type": "ops12_start", "unit_ids": ids, "kind": "recon", "target": [int(w.map.w) / 2, int(w.map.h) / 2]})
+	for m in running:
+		_depth12_btn(w, pf, "Call off %s %d" % [String(Ops12.KIND_NAME[String(m.kind)]).to_lower(), int(m.id)], String(Ops12.PHASE_NAME[String(m.phase)]),
+			"cancel_%d" % int(m.id), "The party stops where it is and takes your orders again.", {"type": "ops12_cancel", "mission": int(m.id)})
+	var bk = _btn("Back", "", "BACKSPACE", "back", "Back to the orders card.")
+	bk.btn.pressed.connect(_close_page)
+	return true
+
+
+# ---------------------------------------------------------------- G12 land use (sim/systems/land12.gd)
+## Forage (the selected foot soldiers cut timber where they stand) and Farm (the nearest own supply depot becomes a
+## farmstead). The title shows the woodland and fertility of the ground under the selection.
+func _land12_page() -> bool:
+	var w = hud._world()
+	if w == null or not SimWorld.Land12.on(w):
+		page = ""
+		return false
+	var R: Dictionary = SimWorld.Land12.rules()
+	var pf: int = int(hud._pf())
+	var cen: Vector2 = _group_frame()[0]
+	var rg: Dictionary = SimWorld.Land12.region(w, cen)
+	hud._card_title.text = "LAND   (woodland here %d%%, fertility %d%%)" % [int(round(100.0 * float(rg.wood) / maxf(1.0, float(rg.cap)))), int(round(float(rg.fertility) * 100.0))]
+	var ids := _combat.duplicate()
+	_depth12_btn(w, pf, "Forage", "cut timber here", "forage", "Foot soldiers cut timber where they stand for as long as they have no other order. The woodland runs down and grows back slowly.",
+		{"type": "forage12", "unit_ids": ids})
+	var depot := -1
+	var bd := 1.0e9
+	for id in w.entities:
+		var e: Dictionary = w.entities[id]
+		if String(e.kind) == "building" and int(e.owner) == pf and String(e.def).contains("depot") and not SimWorld.Land12.is_farm(w, e):
+			var d := Vector2(e.pos).distance_to(cen)
+			if d < bd:
+				bd = d
+				depot = int(id)
+	_depth12_btn(w, pf, "Farmstead", "nearest depot, %d cr" % int(R.get("farm_cost", 0)), "farm",
+		"The nearest supply depot becomes a farmstead: it pays every ten seconds by the fertility of its ground and the season, and nothing while enemy units are close.",
+		{"type": "farm12", "building_id": depot})
+	var bk = _btn("Back", "", "BACKSPACE", "back", "Back to the orders card.")
+	bk.btn.pressed.connect(_close_page)
+	return true
+
+
+## Id of the nearest enemy building that produces something. -1 when none.
+func _ops12_nearest_plant(w, pf: int, p: Vector2) -> int:
+	var best := -1
+	var bd := 1.0e9
+	for id in w.entities:
+		var e: Dictionary = w.entities[id]
+		if String(e.kind) == "building" and w.is_enemy(pf, int(e.owner)) and Content.building(e.def).has("produces"):
+			var d := Vector2(e.pos).distance_to(p)
+			if d < bd:
+				bd = d
+				best = int(id)
+	return best
+
+
+## Id of the building nearest to p: an enemy's (enemy = true) or one of ours. -1 when none.
+func _depth12_nearest(w, pf: int, p: Vector2, enemy: bool) -> int:
+	var best := -1
+	var bd := 1.0e9
+	for id in w.entities:
+		var e: Dictionary = w.entities[id]
+		if String(e.kind) != "building":
+			continue
+		if (w.is_enemy(pf, int(e.owner)) if enemy else int(e.owner) == pf):
+			var d := Vector2(e.pos).distance_to(p)
+			if d < bd:
+				bd = d
+				best = int(id)
+	return best

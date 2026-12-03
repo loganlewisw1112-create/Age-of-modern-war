@@ -7,6 +7,7 @@ signal quit_requested
 signal ui_scale_changed(s: float)
 signal editor_requested   # G4e (ED1): "Map Editor" button
 signal tutorial_requested   # G5 (ED5 CR): "Tutorial" button
+signal replay_requested(path: String)   # G12 slice 9: "Watch last replay" on the Scenarios screen
 
 const HT = preload("res://presentation/hud/hud_theme.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")   # G5 (UI5a)
@@ -56,6 +57,7 @@ var _summary: Label
 var _scale_opt: OptionButton
 var _load_panel: VBoxContainer
 var _howto: PanelContainer
+var _scenarios: Control = null   # G12 slice 9: scenario creator screen
 var _howto_scroll: ScrollContainer
 var _row: BoxContainer
 var _margin: MarginContainer
@@ -142,6 +144,9 @@ func _build() -> void:
 	tut_b.pressed.connect(func(): tutorial_requested.emit())
 	var lp_b := _menu_button("Last Protocol", _btn_flow)   # G7 LPMODE7 CR: Last Protocol mode entry + records line
 	preload("res://presentation/ui7/lp_menu.gd").add_entry(_btn_flow, func(cfg): start_requested.emit(cfg), "user://lp_records.json", _left, lp_b)
+	var scn_b := _menu_button("Scenarios", _btn_flow)   # G12 slice 9: Commanders Crucible, Black Operations, Academy, replay
+	scn_b.name = "ScenariosButton"
+	scn_b.pressed.connect(open_scenarios)
 	var how := _menu_button("How to Play", _btn_flow)
 	how.pressed.connect(_toggle_howto)
 	var quit := _menu_button("Quit", _btn_flow)
@@ -437,6 +442,20 @@ func _on_start() -> void:
 func show_error(msg: String) -> void:
 	_summary.text = "Cannot start: " + msg
 	_summary.add_theme_color_override("font_color", HT.RED)
+
+
+## G12 slice 9: the scenario creator screen over the menu.
+func open_scenarios() -> void:
+	if _scenarios != null:
+		return
+	_scenarios = preload("res://presentation/menu/scenario_menu.gd").new()
+	_scenarios.name = "ScenarioMenu"
+	add_child(_scenarios)
+	_scenarios.start_requested.connect(func(cfg): start_requested.emit(cfg))
+	_scenarios.replay_requested.connect(func(path): replay_requested.emit(path))
+	_scenarios.closed.connect(func():
+		_scenarios.queue_free()
+		_scenarios = null)
 
 
 func _toggle_howto() -> void:

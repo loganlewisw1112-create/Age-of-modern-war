@@ -1,0 +1,235 @@
+{
+ "_meta": "G12 slice 10: representative offline fixture for the XENOGENESIS species, environment, ecology and population contracts (sim/xeno12.gd). A small temperate valley. It is test data, not shipped canon. Nothing in a match reads the fixture.",
+ "rules": {
+  "g12_xeno": {
+   "fixtures": {
+    "temperate_valley": {
+     "species": {
+      "grass": {
+       "id": "grass",
+       "name": "Grass",
+       "kind": "producer",
+       "diet": [],
+       "needs": {
+        "temp": [
+         5,
+         28
+        ],
+        "water": [
+         0.25,
+         0.9
+        ]
+       },
+       "growth": 0.5,
+       "mortality": 0.0,
+       "mobility": 0.0,
+       "yield": 1.0,
+       "capacity": 100.0
+      },
+      "shrub": {
+       "id": "shrub",
+       "name": "Shrub",
+       "kind": "producer",
+       "diet": [],
+       "needs": {
+        "temp": [
+         2,
+         24
+        ],
+        "water": [
+         0.35,
+         1.0
+        ]
+       },
+       "growth": 0.3,
+       "mortality": 0.0,
+       "mobility": 0.0,
+       "yield": 1.2,
+       "capacity": 60.0
+      },
+      "grazer": {
+       "id": "grazer",
+       "name": "Grazer",
+       "kind": "herbivore",
+       "diet": [
+        "grass"
+       ],
+       "needs": {
+        "temp": [
+         0,
+         28
+        ],
+        "water": [
+         0.2,
+         0.8
+        ]
+       },
+       "growth": 0.25,
+       "mortality": 0.06,
+       "starve": 0.4,
+       "mobility": 0.3,
+       "intake": 1.2,
+       "yield": 12.0,
+       "territory": 10.0
+      },
+      "browser": {
+       "id": "browser",
+       "name": "Browser",
+       "kind": "herbivore",
+       "diet": [
+        "shrub",
+        "grass"
+       ],
+       "needs": {
+        "temp": [
+         -2,
+         22
+        ],
+        "water": [
+         0.4,
+         1.0
+        ]
+       },
+       "growth": 0.18,
+       "mortality": 0.05,
+       "starve": 0.35,
+       "mobility": 0.2,
+       "intake": 1.5,
+       "yield": 18.0,
+       "territory": 6.0
+      },
+      "stalker": {
+       "id": "stalker",
+       "name": "Stalker",
+       "kind": "carnivore",
+       "diet": [
+        "grazer",
+        "browser"
+       ],
+       "needs": {
+        "temp": [
+         -5,
+         26
+        ],
+        "water": [
+         0.2,
+         0.9
+        ]
+       },
+       "growth": 0.14,
+       "mortality": 0.07,
+       "starve": 0.5,
+       "mobility": 0.5,
+       "intake": 1.0,
+       "yield": 8.0,
+       "territory": 0.6
+      },
+      "settler": {
+       "id": "settler",
+       "name": "Settlers",
+       "kind": "sapient",
+       "diet": [
+        "grass",
+        "grazer"
+       ],
+       "needs": {
+        "temp": [
+         4,
+         26
+        ],
+        "water": [
+         0.3,
+         0.8
+        ]
+       },
+       "growth": 0.03,
+       "mortality": 0.01,
+       "starve": 0.2,
+       "mobility": 0.1,
+       "intake": 1.0,
+       "yield": 1.0,
+       "territory": 30.0
+      }
+     },
+     "regions": {
+      "meadow": {
+       "id": "meadow",
+       "name": "Meadow",
+       "biome": "grassland",
+       "temp": 16,
+       "water": 0.5,
+       "fertility": 0.8,
+       "area": 10,
+       "neighbours": [
+        "forest",
+        "wetland"
+       ]
+      },
+      "forest": {
+       "id": "forest",
+       "name": "Forest",
+       "biome": "forest",
+       "temp": 12,
+       "water": 0.65,
+       "fertility": 0.7,
+       "area": 12,
+       "neighbours": [
+        "meadow",
+        "highland"
+       ]
+      },
+      "wetland": {
+       "id": "wetland",
+       "name": "Wetland",
+       "biome": "wetland",
+       "temp": 15,
+       "water": 0.95,
+       "fertility": 0.9,
+       "area": 6,
+       "neighbours": [
+        "meadow"
+       ]
+      },
+      "highland": {
+       "id": "highland",
+       "name": "Highland",
+       "biome": "alpine",
+       "temp": 3,
+       "water": 0.4,
+       "fertility": 0.3,
+       "area": 8,
+       "neighbours": [
+        "forest"
+       ]
+      }
+     },
+     "start": {
+      "meadow": {
+       "grass": 500,
+       "shrub": 60,
+       "grazer": 40,
+       "stalker": 3,
+       "settler": 30
+      },
+      "forest": {
+       "grass": 150,
+       "shrub": 400,
+       "browser": 25,
+       "stalker": 2
+      },
+      "wetland": {
+       "grass": 200,
+       "shrub": 250,
+       "browser": 8
+      },
+      "highland": {
+       "grass": 60,
+       "shrub": 40,
+       "grazer": 6
+      }
+     }
+    }
+   }
+  }
+ }
+}

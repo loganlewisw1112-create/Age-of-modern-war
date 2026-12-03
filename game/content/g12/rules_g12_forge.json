@@ -1,0 +1,22 @@
+{
+  "_meta": "G12 slice 10: representative offline language profiles for the Myrieme Forge foundations (sim/forge12.gd). These are fixtures for testing the generator, not shipped canon. Nothing in a match reads them.",
+  "rules": {
+    "g12_forge": {
+      "profiles": {
+        "scav_cant": {"id": "scav_cant", "name": "Scavenger cant", "family": "human_slang", "seed": 4101,
+          "consonants": ["k", "r", "t", "s", "z", "g", "d", "n", "sh"], "vowels": ["a", "o", "u", "e"],
+          "syllables": {"CV": 5, "CVC": 3, "V": 1}, "forbid": ["shsh", "zz"], "max_syllables": 3, "max_cluster": 2, "max_letters": 10,
+          "stress": "first", "word_order": "SVO", "modalities": ["acoustic"]},
+        "machine_proto": {"id": "machine_proto", "name": "Machine protocol", "family": "machine", "seed": 9002,
+          "consonants": ["x", "k", "t", "v", "z", "q", "n"], "vowels": ["i", "e", "u"],
+          "syllables": {"CVC": 5, "CV": 2}, "forbid": ["qq", "xx"], "max_syllables": 2, "max_cluster": 2, "max_letters": 8,
+          "stress": "last", "word_order": "VSO", "modalities": ["synthetic"]},
+        "fixture_xeno_a": {"id": "fixture_xeno_a", "name": "Fixture language A", "family": "fixture_xeno", "seed": 20031,
+          "consonants": ["l", "m", "n", "th", "v", "y", "h", "ss"], "vowels": ["a", "ae", "i", "o", "uu"],
+          "syllables": {"CV": 4, "V": 2, "CVC": 1}, "forbid": ["aeae", "uuuu"], "max_syllables": 4, "max_cluster": 2, "max_letters": 14,
+          "stress": "penult", "word_order": "SOV", "modalities": ["acoustic", "visual"],
+          "canon": {"greeting": "aelith", "peace": "ommae"}, "canon_version": 1}
+      }
+    }
+  }
+}
