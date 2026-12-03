@@ -1,14 +1,7 @@
 {
   "_about": "Known offenders for tests/test_art_unique12.gd, taken from the game on 2026-12-02 (docs/g12/G12_ART_SHARING_AUDIT.md). Entries may only be REMOVED, as each definition gets art of its own. Never add one.",
-  "borrowed": [
-    "a_mb_atlas",
-    "a_mb_delver",
-    "a_mb_wraith"
-  ],
+  "borrowed": [],
   "same_picture": [
-    "a_mb_atlas",
-    "a_mb_delver",
-    "a_mb_wraith",
     "cn_vanta_b",
     "g71_m_gravity_mortar",
     "g71_m_nanite_ram",

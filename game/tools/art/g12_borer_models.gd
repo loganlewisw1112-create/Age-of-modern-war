@@ -90,6 +90,8 @@ static func mb02(S: Array, T: Dictionary) -> void:
 		M.dpx(m, T, q + Vector3(0, 0.18, 0.05), Color8(60, 52, 34), Vector3(0, 1, 0))
 	L.beam(m, T, a.lerp(b, 0.2), a.lerp(b, 0.36), 0.54, 0.54, L.rp(STEEL_D))               # rotary carriage
 	L.rod(m, T, a.lerp(b, 0.36) + Vector3(0, 0, 0.24), b + d * 1.7 + Vector3(0, 0, 0.24), 0.07, L.rp(STEEL))   # drill string
+	for i in 5:   # joint marks that travel down the turning drill string
+		M.dpx(m, T, a.lerp(b, 0.4 + 0.15 * (i + L.SPIN)) + d * 0.2 + Vector3(0, 0, 0.32), DARK, Vector3(0, 0, 1))
 	L.rod(m, T, Vector3(-0.3, -0.1, 1.0), a.lerp(b, 0.42), 0.08, L.rp(STEEL_D))            # mast prop
 	L.rod(m, T, Vector3(0.9, -0.1, 1.0), a.lerp(b, 0.66), 0.07, L.rp(STEEL_D))
 	for i in 3:   # rod rack on the right side
@@ -116,7 +118,7 @@ static func mb03(S: Array, T: Dictionary) -> void:
 	var au := M.part(S, 1)
 	L.cylf(au, T, 1.1, 3.5, 0.2, 0.86, L.rp(STEEL_D), 8)                                   # auger shaft
 	for i in 6:                                                                            # flights
-		L.cylf(au, T, 1.3 + i * 0.38, 1.38 + i * 0.38, 0.6, 0.86, L.rp(STEEL), 10, {"cap_t": 2})
+		L.cylf(au, T, 1.3 + (i + L.SPIN) * 0.38, 1.38 + (i + L.SPIN) * 0.38, 0.6, 0.86, L.rp(STEEL), 10, {"cap_t": 2})
 	L.cylf(au, T, 3.5, 3.95, 0.42, 0.86, L.rp(STEEL), 8, {}, 0.06)                         # pilot bit
 	M.dpx(au, T, Vector3(3.96, 0.0, 0.86), Color8(230, 226, 200))
 
@@ -156,14 +158,14 @@ static func mb04(S: Array, T: Dictionary) -> void:
 			L.cylf(pt, Ti, h + 0.3, h + 1.0, rad + 0.03, zc, L.rp(STEEL), 14, {}, 0.3)       # dome cutterhead
 			for k in 3:
 				for j in 8:
-					M.dpx(pt, Ti, L.ring_pt(h + 0.42 + k * 0.2, zc, rad * (0.92 - k * 0.24), TAU * (j + k * 0.5) / 8.0), Color8(226, 222, 200))
+					M.dpx(pt, Ti, L.ring_pt(h + 0.42 + k * 0.2, zc, rad * (0.92 - k * 0.24), TAU * (j + k * 0.5 + L.SPIN) / 8.0), Color8(226, 222, 200))
 			M.dline(pt, Ti, Vector3(0.2, 0.5, zc + rad * 0.86), Vector3(0.9, 0.5, zc + rad * 0.86), LENS, Vector3(0, 0.5, 0.86))
 			var ar := M.part(S, 2)
 			L.cylz(ar, Ti, -0.6, rad + 0.1, zc + 0.3, zc + 0.75, 0.3, L.rp(OCHRE), 8)        # side-cutter pivot
 			L.beam(ar, Ti, Vector3(-0.6, rad + 0.1, zc + 0.55), Vector3(0.9, rad + 1.1, zc + 0.35), 0.3, 0.3, L.rp(OCHRE))
 			M.cyl(ar, Ti, Vector3(1.05, rad + 1.25, zc + 0.3), Vector3(0.55, 0.83, 0.0), 0.55, 0.28, 10, L.rp(STEEL), {})   # gallery cutter drum
 			for j in 8:
-				var t := TAU * j / 8.0
+				var t := TAU * (j + L.SPIN) / 8.0
 				M.dpx(ar, Ti, Vector3(1.22 + cos(t) * 0.1, rad + 1.5, zc + 0.3 + sin(t) * 0.42), Color8(226, 222, 200))
 
 
@@ -246,6 +248,8 @@ static func mb07(S: Array, T: Dictionary) -> void:
 	L.bx(dr, T, 1.9, 2.3, 0.75, 1.15, 0.9, 1.5, L.rp(STEEL_D))                             # probe drill
 	L.rod(dr, T, Vector3(2.1, 0.95, 1.5), Vector3(2.1, 0.95, 2.5), 0.06, L.rp(STEEL))
 	L.rod(dr, T, Vector3(2.1, 0.95, 0.9), Vector3(2.1, 0.95, 0.0), 0.09, L.rp(STEEL))
+	for i in 2:   # flutes on the turning probe drill
+		M.dpx(dr, T, Vector3(2.2, 0.95, 0.15 + 0.35 * (i + L.SPIN)), DARK, Vector3(1, 0, 0))
 
 
 ## MB-08 Ironclad: double-shield TBM. Two drums on a telescopic joint, troop cabin, flat vehicle deck, upright tail ramp.
@@ -332,7 +336,7 @@ static func mb10(S: Array, T: Dictionary) -> void:
 	L.cylf(pt, T, 5.2, 6.0, R + 0.1, zc, L.rp(STEEL_D), 24)                                 # cutterhead
 	L.cutter_face(pt, T, 6.0, zc, R + 0.1, 8, "disc", PI / 8.0)
 	for i in 8:                                                                             # muck openings between the spokes
-		var a := TAU * (i + 0.5) / 8.0 + PI / 8.0
+		var a := TAU * (i + 0.5 + L.SPIN) / 8.0 + PI / 8.0
 		M.dpoly(pt, T, [L.ring_pt(6.04, zc, 1.3, a - 0.14), L.ring_pt(6.04, zc, 3.5, a - 0.09), L.ring_pt(6.04, zc, 3.5, a + 0.09), L.ring_pt(6.04, zc, 1.3, a + 0.14)],
 			Color8(24, 24, 22), Vector3(1, 0, 0))
 	for i in 16:                                                                            # gauge cutters round the rim

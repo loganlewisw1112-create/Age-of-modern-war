@@ -24,6 +24,11 @@ const FONT := {"A": 0x2BED, "B": 0x6BAE, "C": 0x7927, "D": 0x6B6E, "E": 0x79A7, 
 	".": 0x0002, "/": 0x12A4, "+": 0x05D0, ":": 0x0410, "(": 0x2922, ")": 0x224A}
 
 
+## Cutter rotation for animation frames, as a fraction (0..1) of the angle between two cutter spokes, so a short
+## run of frames loops. 0 is the pose of the approved design sheets.
+static var SPIN := 0.0
+
+
 static func rp(c: Color) -> Array:
 	return C.ramp(c)
 
@@ -157,6 +162,7 @@ static func iou(a: Image, b: Image) -> float:
 static func cutter_face(pt: Dictionary, T: Dictionary, f: float, zc: float, r: float, spokes: int, style := "disc",
 		phase := 0.0, rc := 0.0) -> void:
 	var nl := Vector3(1, 0, 0)
+	phase += SPIN * TAU / float(maxi(1, spokes))
 	var steel: Array = rp(Color8(118, 116, 108))
 	var dark := Color8(26, 26, 24)
 	var e := f + 0.03
