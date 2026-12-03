@@ -102,6 +102,10 @@ static func mb02(S: Array, T: Dictionary) -> void:
 	L.bx(pt, T, 1.0, 1.4, -0.2, 0.2, 1.0, 1.3, L.rp(DARK))                                 # camera head (no cab: unmanned)
 	M.dpx(pt, T, Vector3(1.42, 0.0, 1.18), LENS)
 	L.rod(pt, T, Vector3(-1.5, 0.4, 1.45), Vector3(-1.6, 0.4, 2.7), 0.03, L.rp(DARK), 3)
+	_teamflat(pt, T, -0.45, 0.95, 0.5, 1.01)   # team panel on the hull deck and down both flanks
+	for sd: float in [-1.0, 1.0]:
+		M.dpoly(pt, T, [Vector3(-0.45, sd * 0.53, 0.6), Vector3(0.95, sd * 0.53, 0.6), Vector3(0.95, sd * 0.53, 1.0), Vector3(-0.45, sd * 0.53, 1.0)], TEAMG,
+			Vector3(0, sd, 0), true)
 
 
 ## MB-03 Viper: auger boring machine. Long open screw out front, narrow hull, crew cab at the back.

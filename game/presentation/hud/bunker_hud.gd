@@ -248,6 +248,8 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 			lines.append(work_line(index, work))   # anything still in hand gets its own line
 		elif String(work.kind) == "wing":
 			built.append(String(Works.TEMPLATES[work.template].name))
+		elif String(work.kind) == "gallery":
+			built.append("Vehicle Gallery")
 		elif String(work.kind) != "corridor":
 			built.append("Stairway to B%d" % (index + 2 if String(work.kind) == "stair" else index))
 	if not built.is_empty():

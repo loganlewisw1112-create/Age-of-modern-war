@@ -16,6 +16,7 @@ const SECTOR_REPAIR_TICKS := 100
 const ASSAULT_DIG_TICKS := 40
 const BARRACKS_BERTHS := 8
 const SERVICE_TEMPLATE := {"credits": 330, "ore": 65}
+const CHOSEN_EXIT_RANGE := 14   # G12: how far from the entrance a Phantom-class borer may open its exit
 const RESERVE_DELAY := 40   # G11.1: ticks a travelling cabin waits without power before its emergency reserve engages
 const ROOMS := {
 	"workshop": {"name": "Vehicle Workshop", "cost": {"credits": 180, "ore": 35}, "function": "Repairs parked vehicles"},
@@ -77,6 +78,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		var vehicles := _return_load(floor, int(cmd.get("vehicle_id", -1)))
 		if vehicles.is_empty():
 			return "Park a vehicle on this floor first."
+		if int(floor.get("exit_clearance", 1)) < 1:
+			return "This exit is infantry-only. Use the lift instead."
 		if vehicles.any(func(unit): return _exit_clearance_required(unit) > int(floor.get("exit_clearance", 1))):
 			return "This vehicle needs an Atlas-width surface exit. Use the lift instead."
 		if _infantry_exits(w, entrance, int(floor.id), "vehicle").size() < vehicles.size():
@@ -90,7 +93,13 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "This floor already has a breakthrough or a boring job."
 		if not bunker_has_power(w, entrance):
 			return "Restore bunker power."
-		if _breakthrough_site(w, entrance) == Vector2i(-1, -1):
+		if cmd.has("vehicle_id") and _exit_borer(w, floor, int(cmd.vehicle_id)).is_empty():
+			return "That borer cannot open a surface exit now."
+		if cmd.has("cell"):
+			var chosen := _chosen_site_error(w, entrance, floor, Vector2i(cmd.cell), int(cmd.get("vehicle_id", -1)))
+			if chosen != "":
+				return chosen
+		elif _breakthrough_site(w, entrance) == Vector2i(-1, -1):
 			return "No suitable explored ground for an exit."
 		return w.can_afford(fid, {"credits": 300, "ore": 100})
 	if cmd.type == "understrike_survey_sector":
@@ -266,20 +275,94 @@ static func _collapse_stairs(w: SimWorld, entrance: Dictionary, floor: Dictionar
 	w.emit("UnderstrikeStairsCollapsed", {"building_id": entrance.id, "floor_id": floor.id})
 
 
-static func borer_workshop(entrance: Dictionary) -> Dictionary:
+static func borer_workshop(entrance: Dictionary, bays: int = 1) -> Dictionary:
 	var lift: Dictionary = entrance.get("understrike_lift", {})
 	for floor in entrance.understrike_floors:
 		var room: Dictionary = floor.get("room", {})
 		if not bool(lift.get("up", true)) and int(lift.floor_id) == int(floor.id):
 			continue
 		if room.get("type") == "workshop" and int(room.get("remaining_ticks", 1)) == 0 \
-				and sector_operational(floor) and floor.get("vehicles", []).size() < 2:
+				and sector_operational(floor) and bays_used(floor) + bays <= 2:
 			return floor
 	return {}
 
 
+## G12: vehicle bays the parked vehicles of a floor take up (a definition's understrike_bays, default 1).
+static func bays_used(floor: Dictionary) -> int:
+	var used := 0
+	for unit in floor.get("vehicles", []):
+		used += int(Content.unit(String(unit.def)).get("understrike_bays", 1))
+	return used
+
+
+## G12: borers are known by their definition, never by name.
+static func is_borer(def_id: String) -> bool:
+	return bool(Content.unit(def_id).get("understrike_borer", false))
+
+
+## G12: a production item that builds a borer (it is assembled in a workshop bay instead of the barracks).
+static func is_borer_recipe(item: String) -> bool:
+	for def_id in Content.production(item).get("spawns", []):
+		if is_borer(String(def_id)):
+			return true
+	return false
+
+
+## G12: bays the borer of a production item needs.
+static func recipe_bays(item: String) -> int:
+	var bays := 1
+	for def_id in Content.production(item).get("spawns", []):
+		bays = maxi(bays, int(Content.unit(String(def_id)).get("understrike_bays", 1)))
+	return bays
+
+
+## G12: the parked borer that would cut this floor's surface exit: the one asked for, else the fastest that can bore
+## now (definition field understrike_bore_ticks; a borer still cooling after its last bore is passed over).
+static func _exit_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1) -> Dictionary:
+	var best := {}
+	var best_ticks := 1 << 30
+	for unit in floor.get("vehicles", []):
+		var def := Content.unit(String(unit.def))
+		if not def.has("understrike_bore_ticks") or w.tick < int(unit.get("bore_ready_at", 0)):
+			continue
+		if vehicle_id >= 0 and int(unit.id) != vehicle_id:
+			continue
+		if int(def.understrike_bore_ticks) < best_ticks:
+			best = unit
+			best_ticks = int(def.understrike_bore_ticks)
+	return best
+
+
+## G12: the parked borer that may open an exit at a spot the player picks (understrike_bore_site), or {}.
+static func _site_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1) -> Dictionary:
+	for unit in floor.get("vehicles", []):
+		var def := Content.unit(String(unit.def))
+		if vehicle_id >= 0 and int(unit.id) != vehicle_id:
+			continue
+		if bool(def.get("understrike_bore_site", false)) and def.has("understrike_bore_ticks") and w.tick >= int(unit.get("bore_ready_at", 0)):
+			return unit
+	return {}
+
+
+## G12: "" when `cell` is a legal exit site picked by the player.
+static func _chosen_site_error(w: SimWorld, entrance: Dictionary, floor: Dictionary, cell: Vector2i, vehicle_id: int) -> String:
+	if _site_borer(w, floor, vehicle_id).is_empty():
+		return "Only a Phantom-class borer parked on this floor can open an exit at a chosen spot."
+	if not w.in_bounds(cell) or not Terrain.buildable(w.terrain_at(cell)) or SimWorld.Construction.building_at_cell(w, cell):
+		return "The exit needs clear, buildable ground."
+	if not w.is_visible(int(entrance.owner), Vector2(cell) + Vector2(0.5, 0.5)):
+		return "The exit site must be in view."
+	if Vector2(cell).distance_to(Vector2(entrance.cell)) > CHOSEN_EXIT_RANGE:
+		return "That is too far from the bunker (%d tiles at most)." % CHOSEN_EXIT_RANGE
+	for id in w.sys_state.get(SECTORS, {}):
+		for level in w.entities.get(id, {}).get("understrike_floors", []):
+			if level.get("surface_exit", Vector2i(-9, -9)) == cell or level.get("boring", {}).get("cell", Vector2i(-9, -9)) == cell:
+				return "Another exit already opens there."
+	return ""
+
+
 static func park_borer(w: SimWorld, entrance: Dictionary, id: int) -> void:
-	var floor := borer_workshop(entrance)
+	var floor := borer_workshop(entrance, int(Content.unit(String(w.entities[id].def)).get("understrike_bays", 1)))
 	if not floor.has("vehicles"):
 		floor.vehicles = []
 	floor.vehicles.append(w.entities[id])
@@ -325,18 +408,25 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			floor.vehicles.erase(unit)
 			if int(room.get("priority_vehicle", -1)) == int(unit.id):
 				room.erase("priority_vehicle")
+		for unit in vehicles:
+			_board_carrier(w, entrance, floor, unit)
 		w.emit("UnderstrikeVehiclesEmerged", {"building_id": id, "floor_id": floor.id, "count": vehicles.size()})
 		return
 	if cmd.type == "understrike_bore_exit":
 		var floor := _floor(entrance, int(cmd.floor_id))
 		if w.spend(int(cmd.issuer), {"credits": 300, "ore": 100}, "understrike_bore_exit"):
 			var duration := 200
-			for unit in floor.get("vehicles", []):
-				match String(unit.def):
-					"a_mb_wraith": duration = mini(duration, 170)
-					"a_mb_delver": duration = mini(duration, 130)
-					"a_mb_atlas": duration = mini(duration, 90)
-			floor.boring = {"cell": _breakthrough_site(w, entrance), "ticks": duration}
+			var site := Vector2i(cmd.cell) if cmd.has("cell") else _breakthrough_site(w, entrance)
+			var borer := _exit_borer(w, floor, int(cmd.get("vehicle_id", -1)))
+			if cmd.has("cell"):
+				borer = _site_borer(w, floor, int(cmd.get("vehicle_id", -1)))
+			floor.boring = {"cell": site, "ticks": duration}
+			if not borer.is_empty():
+				var bdef := Content.unit(String(borer.def))
+				duration = int(bdef.understrike_bore_ticks)
+				floor.boring = {"cell": site, "ticks": duration, "total": duration, "borer": int(borer.id)}
+				if bdef.has("understrike_bore_cooldown"):
+					borer.bore_ready_at = w.tick + duration + int(bdef.understrike_bore_cooldown)
 			_track(w, entrance)
 			w.emit("UnderstrikeBreakthroughStarted", {"building_id": id, "floor_id": floor.id,
 				"cell": floor.boring.cell})
@@ -459,7 +549,9 @@ static func tick(w: SimWorld) -> void:
 		var deepest: Dictionary = entrance.understrike_floors.back()
 		var rate := _work_rate(w, entrance)
 		if job.get("rock") in ["hard rock", "fault"] and not deepest.has("raid"):
-			rate += _borer_support(deepest, "hard_rock_work")
+			rate += _borer_support(deepest, "hard_rock_work") + _borer_support(deepest, "deep_rock_work")
+		if not deepest.has("raid"):
+			rate += _borer_support(deepest, "excavation_work")   # G12: a Titan-class borer deepens in any rock
 		job.remaining_ticks = maxi(0, remaining - rate)
 		if int(job.remaining_ticks) > 0:
 			continue
@@ -484,6 +576,61 @@ static func _borer_support(floor: Dictionary, benefit: String) -> int:
 	for unit in floor.get("vehicles", []):
 		best = maxi(best, int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0)))
 	return best
+
+
+## G12: like _borer_support, but for a floor under raid: the machine is still there and still working.
+static func _parked_support(floor: Dictionary, benefit: String) -> int:
+	if floor.has("occupied_by"):
+		return 0
+	var best := 0
+	for unit in floor.get("vehicles", []):
+		best = maxi(best, int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0)))
+	return best
+
+
+## G12: extra ticks before a raid on this floor opens, from an early-warning borer parked here or on the floor above.
+static func _raid_warning(entrance: Dictionary, floor: Dictionary) -> int:
+	var floors: Array = entrance.understrike_floors
+	var index := floors.find(floor)
+	var best := _borer_support(floor, "raid_warning")
+	if index > 0:
+		best = maxi(best, _borer_support(floors[index - 1], "raid_warning"))
+	return best
+
+
+## G12: how wide the exit a finished bore leaves is. 0 = infantry only, 1 = vehicles, 2 = wide (Atlas-width).
+## A job cut by a named borer takes that machine's width; an older job takes the floor's best support, as in G11.1.
+static func _bored_clearance(floor: Dictionary, job: Dictionary) -> int:
+	if not job.has("borer"):
+		return 1 + _borer_support(floor, "exit_clearance")
+	for unit in floor.get("vehicles", []):
+		if int(unit.id) == int(job.borer):
+			var def := Content.unit(String(unit.def))
+			if bool(def.get("understrike_bore_infantry_only", false)):
+				return 0
+			if bool(def.get("understrike_bore_wide", false)) or int(def.get("understrike_support", {}).get("exit_clearance", 0)) > 0:
+				return 2
+	return 1
+
+
+## G12: a carrier borer (understrike_carry) leaving by an exit takes the floor's infantry, and for a vehicle carrier
+## one other parked vehicle, aboard as ordinary transport cargo, as far as its hold allows.
+static func _board_carrier(w: SimWorld, entrance: Dictionary, floor: Dictionary, carrier: Dictionary) -> void:
+	if not bool(Content.unit(String(carrier.def)).get("understrike_carry", false)) or not w.entities.has(int(carrier.id)):
+		return
+	var reserve := bunked_infantry(entrance)
+	var riders: Array = infantry_on_floor(entrance, int(floor.id))
+	riders.append_array((floor.get("vehicles", []) as Array).duplicate())
+	for unit in riders:
+		if Transport.can_carry(carrier, unit) != "" or not Transport.fits(carrier, unit):
+			continue
+		reserve.erase(unit)
+		(floor.get("vehicles", []) as Array).erase(unit)
+		_return_vehicles(w, [unit], [carrier.pos])
+		Transport.load_now(w, carrier, unit)
+	if not (carrier.get("cargo", []) as Array).is_empty():
+		w.emit("UnderstrikeCarrierLoaded", {"building_id": entrance.id, "floor_id": floor.id, "unit_id": carrier.id,
+			"count": (carrier.cargo as Array).size()})
 
 
 static func _shaft_operational(entrance: Dictionary) -> bool:
@@ -557,7 +704,7 @@ static func _detect_raids(w: SimWorld, entrance: Dictionary, approaches: Array) 
 			if int(attackers[fid]) < 3:
 				continue
 			floor.raid = {"owner": fid, "strength": mini(8, int(attackers[fid])), "pressure": 0,
-				"approach": w.cell_of(site.pos), "opens_at": w.tick + ASSAULT_DIG_TICKS}
+				"approach": w.cell_of(site.pos), "opens_at": w.tick + ASSAULT_DIG_TICKS + _raid_warning(entrance, floor)}
 			w.emit("UnderstrikeRaidDetected", {"building_id": entrance.id, "floor_id": floor.id,
 				"attacker": fid, "approach": floor.raid.approach})
 			break
@@ -582,6 +729,8 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 		resistance = maxi(1, resistance - 1)
 	if wing_online(floor, "security"):
 		resistance = maxi(1, resistance - 1)   # G11.1: a Security Junction guards its own floor
+	resistance = maxi(1, resistance - _parked_support(floor, "raid_defence"))   # G12: a Watchdog-class borer hears them coming
+	defenders += _parked_support(floor, "raid_guns")                            # and its weapon station fights
 	var commanded := bool(floor.get("secure_order", false))
 	var officer := stationed.any(func(unit): return unit.def == "officer")
 	var counterattack := (commanded or officer or bool(floor.get("auto_defense", false))) and not stationed.is_empty()
@@ -892,6 +1041,8 @@ static func _lift_error(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> S
 		var load := _return_load(floor, int(cmd.get("vehicle_id", -1)))
 		if load.is_empty():
 			return "No matching vehicles are parked on this floor."
+		if load.any(func(unit): return bool(Content.unit(unit.def).get("understrike_no_lift", false))):
+			return "This machine is too big for the lift. It was assembled on its floor."
 		if points.size() < load.size():
 			return "Clear the lift exit."
 	elif not floor.get("vehicles", []).is_empty():
@@ -956,7 +1107,7 @@ static func _tick_operations(w: SimWorld) -> void:
 					job.ticks = maxi(0, int(job.ticks) - 1)
 					if int(job.ticks) == 0 and Terrain.buildable(w.terrain_at(job.cell)) and not SimWorld.Construction.building_at_cell(w, job.cell):
 						floor.surface_exit = job.cell
-						floor.exit_clearance = 1 + _borer_support(floor, "exit_clearance")
+						floor.exit_clearance = _bored_clearance(floor, job)
 						floor.exit_ready_at = w.tick + EXIT_CLEARING_TICKS
 						floor.erase("boring")
 						w.emit("UnderstrikeBreakthroughOpened", {"building_id": id, "floor_id": floor.id, "cell": floor.surface_exit})
@@ -1016,7 +1167,7 @@ static func _lift_reserve(w: SimWorld, entrance: Dictionary) -> bool:
 		best_gap = depth
 	for i in bound:
 		var level: Dictionary = floors[i]
-		if not sector_operational(level) or 2 - (level.get("vehicles", []) as Array).size() < load:
+		if not sector_operational(level) or 2 - bays_used(level) < load:
 			continue
 		if absf(float(i + 1) - depth) < best_gap:
 			best = i + 1

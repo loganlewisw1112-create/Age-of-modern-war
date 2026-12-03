@@ -28,7 +28,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				if String(w.factions[fid].faction_def) != "human_a":
 					return "Only Modern Human crews can operate UNDERSTRIKE production."
 				var recipe := String(cmd.get("item", ""))
-				var borer := recipe.begins_with("a_mb_")
+				var borer := SimWorld.Understrike11.is_borer_recipe(recipe)
 				if borer and not SimWorld.Understrike11.room_online(b, "workshop"):
 					return "Build a Vehicle Workshop first."
 				if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
@@ -46,10 +46,10 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			var bd := Content.building(b.def)
 			if not bd.get("produces", []).has(item):
 				return "%s cannot produce %s." % [String(bd.get("name", b.def)), String(p.get("name", item))]
-			if b.def == SimWorld.Understrike11.ENTRANCE and not item.begins_with("a_mb_"):
+			if b.def == SimWorld.Understrike11.ENTRANCE and not SimWorld.Understrike11.is_borer_recipe(item):
 				var berths := SimWorld.Understrike11.bunked_infantry(b).size()
 				for order in b.queue:
-					if not String(order.item).begins_with("a_mb_"):
+					if not SimWorld.Understrike11.is_borer_recipe(String(order.item)):
 						berths += Content.production(order.item).spawns.size()
 				if berths + p.spawns.size() > SimWorld.Understrike11.BARRACKS_BERTHS:
 					return "Barracks quarters are full. Deploy a squad first."
@@ -138,8 +138,8 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 	var head: Dictionary = b.queue[0]
 	var p := Content.production(head.item)
 	if b.def == SimWorld.Understrike11.ENTRANCE:
-		var borer := String(head.item).begins_with("a_mb_")
-		if borer and SimWorld.Understrike11.borer_workshop(b).is_empty():
+		var borer := SimWorld.Understrike11.is_borer_recipe(String(head.item))
+		if borer and SimWorld.Understrike11.borer_workshop(b, SimWorld.Understrike11.recipe_bays(String(head.item))).is_empty():
 			return "NO_WORKSHOP_BAY"
 		if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
 			return "BARRACKS_OFFLINE"
@@ -196,7 +196,7 @@ static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, i
 		ids.append(uid)
 		f.stats.trained += 1
 	if bunker:
-		if item.begins_with("a_mb_"):
+		if SimWorld.Understrike11.is_borer_recipe(item):
 			SimWorld.Understrike11.park_borer(w, b, int(ids[0]))
 		else:
 			SimWorld.Understrike11.quarter_squad(w, b, ids)

@@ -169,9 +169,10 @@ static func _grid(floor: Dictionary) -> Dictionary:
 		var cells: Array = work.cells
 		var rect := Works.rect_of(work)
 		var wide: bool = String(work.kind) == "wing" and bool(Works.TEMPLATES[work.template].vehicles)
+		var gallery: bool = String(work.kind) == "gallery"   # G12: a vehicle-width corridor
 		for i in mini(int(work.done), cells.size()):
 			g.open[cells[i]] = true
-			if not (wide and rect.has_point(cells[i])):
+			if not gallery and not (wide and rect.has_point(cells[i])):
 				g.foot[cells[i]] = true
 		for c in work.get("doors", []):
 			g.doors[c] = true
@@ -384,7 +385,11 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if order in ["move", "attack_move"] and is_vehicle(entrance, unit) and floor_of(entrance, unit) != dest:
 			incoming += 1
 	if incoming > 0:
-		var free := vehicle_capacity(dest) - (dest.get("vehicles", []) as Array).size()
+		for id in ids:
+			var mover := find_unit(entrance, int(id))
+			if is_vehicle(entrance, mover) and floor_of(entrance, mover) != dest and bool(Content.unit(String(mover.def)).get("understrike_no_lift", false)):
+				return "This machine is too big for the lift. It stays on the floor it was assembled on."
+		var free := vehicle_capacity(dest) - U.bays_used(dest)
 		if incoming > free:
 			return "B%d has %d free vehicle bay%s." % [floor_index(entrance, int(dest.id)) + 1, maxi(0, free), "" if free == 1 else "s"]
 	return ""
@@ -820,7 +825,7 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			return
 		if not U.sector_operational(dest):
 			return   # the destination sector is lost: hold until it is restored
-		var free := vehicle_capacity(dest) - (dest.get("vehicles", []) as Array).size()
+		var free := vehicle_capacity(dest) - U.bays_used(dest)
 		var vehicles := 0
 		var weight := 0
 		var infantry := 0
@@ -915,7 +920,7 @@ static func _engage_reserve(entrance: Dictionary, t: Dictionary) -> bool:
 		var level: Dictionary = floors[i]
 		if not U.sector_operational(level):
 			continue
-		if i != fi and vehicle_capacity(level) - (level.get("vehicles", []) as Array).size() < vehicles:
+		if i != fi and vehicle_capacity(level) - U.bays_used(level) < vehicles:
 			continue
 		if absf(float(i) - pos) < best_gap:
 			best = i

@@ -19,7 +19,7 @@
     "buildable": true,
     "requires": ["hq"],
     "requires_power": false,
-    "produces": ["rifle_squad", "a_tunnel_breach", "officer", "a_mb_wraith", "a_mb_delver", "a_mb_atlas"],
+    "produces": ["rifle_squad", "a_tunnel_breach", "officer", "a_mb_wraith", "a_mb_needle", "a_mb_viper", "a_mb_delver", "a_mb_badger", "a_mb_striker", "a_mb_watchdog", "a_mb_ironclad", "a_mb_titan", "a_mb_leviathan", "a_mb_phantom", "a_mb_atlas"],
     "cost": {"credits": 400, "salvage": 100, "ore": 80},
     "build_time": 24
   },

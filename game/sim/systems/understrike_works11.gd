@@ -19,6 +19,7 @@ const D := 14
 const REACH := 6
 const NORTH_MAX_X := 13
 const MAX_CORRIDOR := 40
+const GALLERY_COST := {"credits": 30, "ore": 8}   # G12: per tile of a vehicle-width gallery (a Leviathan-class borer digs it)
 const CELL_COST := {"credits": 10, "ore": 2}
 const SHORING_COST := {"credits": 60, "ore": 40}
 const STAIR_COST := {"credits": 150, "ore": 40}
@@ -250,10 +251,15 @@ static func _stair_entries(origin: Vector2i) -> Array:
 static func plan(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dictionary) -> Dictionary:
 	var kind := String(cmd.get("kind", ""))
 	var known: Array = floor.get("faults", [])
+	var tile_cost: Dictionary = CELL_COST
 	var out := {"error": "", "kind": kind, "template": "", "origin": Vector2i.ZERO, "size": Vector2i.ZERO, "cells": [],
 		"doors": [], "lower": {}, "cost": {}, "seconds": 0, "bypass": bool(cmd.get("bypass", false))}
 	match kind:
-		"corridor":
+		"corridor", "gallery":
+			if kind == "gallery":
+				if U._borer_support(floor, "vehicle_gallery") <= 0:
+					return out.merged({"error": "A vehicle gallery needs a Leviathan-class borer on this floor."}, true)
+				tile_cost = GALLERY_COST
 			var state := cells_state(floor)
 			var cells: Array = []
 			for raw in cmd.get("cells", []):
@@ -286,7 +292,7 @@ static func plan(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dict
 				doors.append(last)
 			out.cells = cells
 			out.doors = doors
-			out.cost = _sum({}, CELL_COST, cells.size())
+			out.cost = _sum({}, tile_cost, cells.size())
 		"wing":
 			var template := String(cmd.get("template", ""))
 			if not TEMPLATES.has(template):
@@ -328,12 +334,27 @@ static func plan(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dict
 			out.cost = _sum(BYPASS_COST if bool(cmd.get("bypass", false)) else STAIR_COST, CELL_COST, int(site.extra) + int(below.extra))
 		_:
 			return out.merged({"error": "Choose what to dig."}, true)
+	# G12: a scout borer on the floor (support reveal_geology) shows the faults on the way before the plan is approved
+	out["faults"] = []
+	if U._borer_support(floor, "reveal_geology") > 0:
+		known = known.duplicate()
+		for c in out.cells:
+			if cell_rock(w, entrance, floor, c) == "fault":
+				out.faults.append(c)
+				if not known.has(c):
+					known.append(c)
+	out["known"] = known
 	# faults already found on the way are shored as part of the plan
 	var shoring := 0
 	for c in (out.cells as Array) + (out.lower.get("cells", []) as Array):
 		if known.has(c):
 			shoring += 1
-	out.cost = _sum(out.cost, SHORING_COST, shoring)
+	if U._borer_support(floor, "pre_shored") > 0:
+		shoring = 0   # G12: a lining borer shores as it goes; it charges ore per tile instead
+	out.cost = _sum(out.cost, shoring_cost(floor), shoring)
+	var lining := lining_ore(floor)
+	if lining > 0:
+		out.cost = _sum(out.cost, {"ore": lining}, (out.cells as Array).size())
 	var ticks := (out.cells as Array).size() * 16
 	if kind == "wing":
 		ticks += int(TEMPLATES[out.template].fit_ticks)
@@ -359,7 +380,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if String(cmd.get("choice", "")) == "approve":
 			if String(work.state) != "fault":
 				return "Crews are not waiting on a fault here."
-			return w.can_afford(fid, SHORING_COST)
+			return w.can_afford(fid, shoring_cost(floor))
 		return ""
 	if bool(w.cfg.get("live_mode", false)):
 		return "Excavation is unavailable in Live mode."
@@ -387,6 +408,27 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	return w.can_afford(fid, p.cost)
 
 
+## G12: what shoring one fault costs on this floor (a Titan-class borer's rock bolting makes it cheaper).
+static func shoring_cost(floor: Dictionary) -> Dictionary:
+	var cut := clampi(U._borer_support(floor, "shoring_discount"), 0, 90)
+	if cut == 0:
+		return SHORING_COST
+	var out := {}
+	for k in SHORING_COST:
+		out[k] = int(int(SHORING_COST[k]) * (100 - cut) / 100.0)
+	return out
+
+
+## G12: extra ore per dug tile while a lining borer (definition field understrike_lining_ore) is parked on the floor.
+static func lining_ore(floor: Dictionary) -> int:
+	if floor.has("occupied_by"):
+		return 0
+	var best := 0
+	for unit in floor.get("vehicles", []):
+		best = maxi(best, int(Content.unit(String(unit.def)).get("understrike_lining_ore", 0)))
+	return best
+
+
 static func _stair_linked(floor: Dictionary, id: int) -> bool:
 	return bool(find_work(floor, id).get("linked", false))
 
@@ -406,7 +448,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if cmd.type == "understrike_work_decision":
 		var work := find_work(floor, int(cmd.work_id))
 		if String(cmd.get("choice", "")) == "approve":
-			if w.spend(fid, SHORING_COST, "understrike_shoring"):
+			if w.spend(fid, shoring_cost(floor), "understrike_shoring"):
 				if not work.has("shored"):
 					work.shored = []
 				work.shored.append(work.fault)
@@ -437,7 +479,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 static func _start(w: SimWorld, entrance: Dictionary, floor: Dictionary, p: Dictionary) -> int:
 	if not floor.has("works"):
 		floor.works = []
-	var known: Array = floor.get("faults", [])
+	var known: Array = p.get("known", floor.get("faults", []))
 	var urgent := bool(p.get("bypass", false))   # an emergency bypass is shored as it goes: its price covers it
 	var work := {"id": w._new_id(), "kind": String(p.kind), "template": String(p.template), "origin": p.origin,
 		"size": p.size, "cells": p.cells, "doors": p.doors, "done": 0, "state": "digging",
@@ -504,6 +546,7 @@ static func tick_floor(w: SimWorld, entrance: Dictionary, floor: Dictionary, pow
 	var rate := U._work_rate(w, entrance)
 	if w.tick % 2 == 1 and U.wing_online(floor, "utility"):
 		rate += 1
+	rate += U._borer_support(floor, "dig_work")   # G12: a works borer on the floor digs its plans faster
 	var state := {}
 	for work in works:
 		match String(work.state):
@@ -532,7 +575,7 @@ static func _dig(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dic
 			if not reachable:
 				return
 			var rock := cell_rock(w, entrance, floor, c)
-			if rock == "fault" and not (work.get("shored", []) as Array).has(c):
+			if rock == "fault" and not (work.get("shored", []) as Array).has(c) and U._borer_support(floor, "pre_shored") <= 0:
 				work.state = "fault"
 				work.fault = c
 				if not floor.has("faults"):
@@ -552,7 +595,7 @@ static func _dig(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dic
 			w.credit(int(entrance.owner), {"salvage": 2}, "understrike_works_recovery")
 		if int(work.done) < cells.size():
 			return
-	if String(work.kind) == "corridor":
+	if String(work.kind) in ["corridor", "gallery"]:
 		work.state = "done"
 		_finished(w, entrance, floor, work)
 	else:

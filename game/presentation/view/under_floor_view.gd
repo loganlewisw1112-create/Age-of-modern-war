@@ -212,8 +212,9 @@ func selected_units() -> Array:
 
 func hover_text() -> String:
 	if not plan_mode.is_empty():
-		if String(plan_mode.kind) == "corridor":
-			return "Corridor  ·  press on a back wall or a passage and drag through the rock  ·  infantry only"
+		if String(plan_mode.kind) in ["corridor", "gallery"]:
+			return "%s  ·  press on a back wall or a passage and drag through the rock  ·  %s" % ["Vehicle Gallery" if String(plan_mode.kind) == "gallery" else "Corridor",
+				"vehicles and infantry" if String(plan_mode.kind) == "gallery" else "infantry only"]
 		return "Move the footprint over the rock behind a back wall and click to place it"
 	if hover_id >= 0:
 		for u in floor_units():
@@ -483,7 +484,7 @@ func _plan_cmd(m: Vector2) -> Dictionary:
 	var kind := String(plan_mode.kind)
 	var base := {"type": "understrike_plan", "building_id": entrance_id, "issuer": fid,
 		"floor_id": int(current_floor().id), "kind": kind}
-	if kind == "corridor":
+	if kind in ["corridor", "gallery"]:
 		var c := _corridor(_plan_from if _plan_from != null else cell, cell)
 		return base.merged(c) if not (c.cells as Array).is_empty() else {}
 	var size: Vector2i = Works.STAIR_SIZE if kind == "stair" else Works.TEMPLATES[plan_mode.template].size
@@ -506,7 +507,7 @@ func _update_plan() -> void:
 	_plan = Works.plan(w, entrance(), floor, cmd)
 	if String(_plan.error) == "":
 		_plan.error = w.preview_command(cmd)   # power, a raid on the floor, the price
-	elif String(cmd.kind) == "corridor":
+	elif String(cmd.kind) in ["corridor", "gallery"]:
 		_plan.cells = cmd.cells
 
 
@@ -536,7 +537,7 @@ func _plan_input(mb: InputEventMouseButton) -> void:
 		if mb.pressed:
 			cancel_plan()
 		return
-	if String(plan_mode.kind) == "corridor":
+	if String(plan_mode.kind) in ["corridor", "gallery"]:
 		if mb.pressed:
 			_plan_from = _mouse_cell(mb.position)
 		elif _plan_from != null:
@@ -1188,14 +1189,14 @@ func _draw_work_labels(floor: Dictionary) -> void:
 		if title == "":
 			continue
 		var at: Vector2 = Vector2(cells[mini(int(work.done), cells.size() - 1)]) + Vector2(0.5, 0.5)
-		if kind != "corridor":
+		if not kind in ["corridor", "gallery"]:
 			at = Vector2(work.origin) + Vector2(Vector2(work.size).x * 0.5, 0.2)
-		_label(to_screen(at, 16.0 if kind == "corridor" else 34.0), title, col, 12, true, true)
+		_label(to_screen(at, 16.0 if kind in ["corridor", "gallery"] else 34.0), title, col, 12, true, true)
 	if plan_mode.is_empty():
 		return
 	var kind2 := String(plan_mode.kind)
-	var tool := "Corridor" if kind2 == "corridor" else ("Stairway Down" if kind2 == "stair" else String(Works.TEMPLATES[plan_mode.template].name))
-	var how := "press and drag through the rock behind a back wall" if kind2 == "corridor" else "click the rock behind a back wall to place it"
+	var tool := "Vehicle Gallery" if kind2 == "gallery" else "Corridor" if kind2 == "corridor" else ("Stairway Down" if kind2 == "stair" else String(Works.TEMPLATES[plan_mode.template].name))
+	var how := "press and drag through the rock behind a back wall" if kind2 in ["corridor", "gallery"] else "click the rock behind a back wall to place it"
 	_label(Vector2(content_rect.get_center().x, content_rect.position.y + 28), "DIG PLAN  ·  %s  ·  %s  ·  right-click or Esc to finish" % [tool, how], AMBER, 14, true, true)
 	if _plan.is_empty():
 		return

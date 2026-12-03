@@ -1092,6 +1092,9 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == "dig":
 		_build_dig_card(e)
 		return
+	if bunker.page == "borers":
+		_build_borers_card(e)
+		return
 	var floors: Array = e.get("understrike_floors", [])
 	var index := mini(bunker.floor_index(), floors.size() - 1)
 	var room: Dictionary = floors[index].get("room", {}) if index >= 0 else {}
@@ -1107,8 +1110,14 @@ func _build_bunker_card(e: Dictionary) -> void:
 	_add_understrike_action(bid, "understrike_work_decision", "Cancel Plan", {"choice": "cancel"}, "us_dig")
 	_add_understrike_action(bid, "understrike_blockage", "Reopen Stairs", {"choice": "reopen"}, "us_stairs")
 	_add_understrike_action(bid, "understrike_blockage", "Dig Bypass", {"choice": "bypass"}, "us_dig")
-	for recipe in ["a_mb_wraith", "a_mb_delver", "a_mb_atlas"]:
-		_add_understrike_action(bid, "queue_unit", Content.production(recipe).name, {"item": recipe}, recipe)
+	# G12: the twelve borers have a page of their own (BOR-03)
+	var borers := _card_button("Borers", "build a tunnel borer", "N", "us_dig")
+	borers.pressed.connect(bunker.set_page.bind(self, "borers"))
+	_register_hotkey("N", borers)
+	_card_buttons.append({"btn": borers, "kind": "understrike_borers"})
+	var site := _card_button("Bore Exit: Pick Site", "choose where it opens", "", "us_exit")
+	site.pressed.connect(_pick_exit_site.bind(bid))
+	_card_buttons.append({"btn": site, "kind": "understrike_pick_site"})
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
 	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
@@ -1147,6 +1156,52 @@ func _build_bunker_card(e: Dictionary) -> void:
 	_card_buttons.append({"btn": back, "kind": "plain"})
 
 
+## G12 (BOR-03): the Borers page of the bunker card: every borer the entrance's definition can build, read from
+## content (a production item whose unit has understrike_borer). Twelve buttons do not fit beside the floor controls.
+func _build_borers_card(e: Dictionary) -> void:
+	var bid := int(e.id)
+	_card_title.text = "B%d  ·  BORERS  ·  built in a Vehicle Workshop bay" % (bunker.floor_index() + 1)
+	for recipe in Content.building(String(e.def)).get("produces", []):
+		if SimWorld.Understrike11.is_borer_recipe(String(recipe)):
+			_add_understrike_action(bid, "queue_unit", String(Content.production(recipe).name), {"item": recipe}, String(recipe))
+	var back := _card_button("Back", "floor controls", "N", "")
+	back.pressed.connect(bunker.set_page.bind(self, "floor"))
+	_register_hotkey("N", back)
+	_card_buttons.append({"btn": back, "kind": "plain"})
+
+
+## G12: a borer that opens its exit where the player says (definition field understrike_bore_site) is parked on the
+## viewed floor: go up to the surface and take the next map click as the exit site.
+func _pick_exit_site(bid: int) -> void:
+	var w := _world()
+	if w == null or mv == null or not mv.has_method("begin_point_pick"):
+		return
+	var e: Dictionary = w.entities.get(bid, {})
+	var floors: Array = e.get("understrike_floors", [])
+	if floors.is_empty():
+		return
+	var floor_id := int(floors[_us_index(floors)].id)
+	var sw = _bunker_switch()
+	if sw != null and bunker.active:
+		sw.leave()
+	_hint.text = "Click the ground where the exit should open (within %d tiles of the bunker). Right-click cancels." % SimWorld.Understrike11.CHOSEN_EXIT_RANGE
+	_hint.show()
+	mv.begin_point_pick(func(p):
+		var order := {"type": "understrike_bore_exit", "building_id": bid, "issuer": _pf(), "floor_id": floor_id,
+			"cell": Vector2i(floori(p.x), floori(p.y))}
+		var w2 := _world()
+		if w2 == null:
+			return
+		var reason := w2.preview_command(order)
+		if reason == "":
+			_issue(order)
+			_hint.hide()
+		else:
+			_hint.text = reason
+			_hint.show()
+	)
+
+
 ## G11.1: the dig page of the bunker card. Each tool arms on the floor map (the dig zones drop to a floor-level
 ## plan); the price and time show beside the cursor before anything is spent.
 func _build_dig_card(e: Dictionary) -> void:
@@ -1154,10 +1209,13 @@ func _build_dig_card(e: Dictionary) -> void:
 	var W11 = SimWorld.UnderstrikeWorks11
 	_card_title.text = "B%d  ·  DIG PLANS  ·  in the rock behind the two back walls" % (bunker.floor_index() + 1)
 	var tools: Array = [["corridor", "", "Corridor", HT.cost_text(W11.CELL_COST) + " a tile", "us_dig"]]
+	var here: Array = e.get("understrike_floors", [])
+	if not here.is_empty() and SimWorld.Understrike11._borer_support(here[mini(bunker.floor_index(), here.size() - 1)], "vehicle_gallery") > 0:
+		tools.append(["gallery", "", "Vehicle Gallery", HT.cost_text(W11.GALLERY_COST) + " a tile", "us_dig"])   # G12: Leviathan on the floor
 	for id in W11.TEMPLATES:
 		tools.append(["wing", String(id), String(W11.TEMPLATES[id].name), HT.cost_text(W11.TEMPLATES[id].cost), String(W11.TEMPLATES[id].icon)])
 	tools.append(["stair", "", "Stairway Down", HT.cost_text(W11.STAIR_COST), "us_stairs"])
-	var keys := ["Q", "W", "E", "R", "T", "Y"]
+	var keys := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"]
 	for i in tools.size():
 		var t: Array = tools[i]
 		var btn := _card_button(String(t[2]), String(t[3]), keys[i], String(t[4]))
@@ -1455,6 +1513,12 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 			var floor: Dictionary = floors[index]
 			var lift: Dictionary = ents[0].get("understrike_lift", {})
 			match kind:
+				"understrike_borers":   # G12: the Borers page, on a floor with a Vehicle Workshop
+					btn.visible = floor.get("room", {}).get("type") == "workshop"
+					tip = "Build one of the twelve tunnel borers in this floor's workshop bays."
+				"understrike_pick_site":   # G12: a borer that opens its exit where you choose is parked here
+					btn.visible = not SimWorld.Understrike11._site_borer(w, floor).is_empty() and not floor.has("surface_exit") and not floor.has("boring")
+					tip = "Go up to the surface and click where this floor's exit should open. Cost 300 credits and 100 ore."
 				"understrike_action":
 					var order := _understrike_command(rec.cmd, ents[0])
 					reason = w.preview_command(order)
@@ -1493,9 +1557,9 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								and not SimWorld.Understrike11.bunker_has_power(w, ents[0]):
 							reason = "Construction paused. Restore surface power."
 					else:
-						if rec.cmd.type == "queue_unit" and String(order.get("item", "")).begins_with("a_mb_"):
-							btn.visible = floor.get("room", {}).get("type") == "workshop" and reason.is_empty()
-							tip = HT.cost_text_long(Content.production(order.item).cost)
+						if rec.cmd.type == "queue_unit" and SimWorld.Understrike11.is_borer_recipe(String(order.get("item", ""))):
+							tip = "%s\n%s" % [String(Content.unit(String(Content.production(order.item).spawns[0])).get("understrike_job", "")),
+								HT.cost_text_long(Content.production(order.item).cost)]
 						elif rec.cmd.type == "queue_unit":
 							btn.visible = floor.get("room", {}).get("type") == "barracks"
 							tip = HT.cost_text_long(Content.production(order.item).cost)
@@ -1640,6 +1704,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 				elif String(rec.plan) == "stair" and index2 >= floors2.size() - 1:
 					reason = "Excavate the floor below first: the stairway leads down to it."
 			match String(rec.plan):
+				"gallery": tip = "Vehicle Gallery\nA corridor wide enough for vehicles. Press on a back wall or a passage and drag through the rock.\nCost: %s a tile" % HT.cost_text_long(W11.GALLERY_COST)
 				"corridor": tip = "Corridor\nPress on a back wall or a passage and drag through the rock. Infantry only.\nCost: %s a tile" % HT.cost_text_long(W11.CELL_COST)
 				"stair": tip = "Stairway Down\nA second stairway to the floor below, with its own access corridor on both floors.\nCost: %s" % HT.cost_text_long(W11.STAIR_COST)
 				_: tip = "%s\n%s\nCost: %s" % [W11.TEMPLATES[rec.template].name, W11.TEMPLATES[rec.template].function, HT.cost_text_long(W11.TEMPLATES[rec.template].cost)]

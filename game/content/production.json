@@ -9,40 +9,97 @@
   },
   "a_mb_wraith": {
     "name": "MB-01 Wraith",
-    "spawns": [
-      "a_mb_wraith"
-    ],
-    "cost": {
-      "credits": 350,
-      "ore": 70
-    },
+    "spawns": ["a_mb_wraith"],
+    "cost": {"credits": 350, "ore": 70},
     "train_time": 20,
+    "faction": "human_a",
+    "stage_min": 8
+  },
+  "a_mb_needle": {
+    "name": "MB-02 Needle",
+    "spawns": ["a_mb_needle"],
+    "cost": {"credits": 220, "ore": 40},
+    "train_time": 14,
+    "faction": "human_a",
+    "stage_min": 8
+  },
+  "a_mb_viper": {
+    "name": "MB-03 Viper",
+    "spawns": ["a_mb_viper"],
+    "cost": {"credits": 400, "ore": 80},
+    "train_time": 22,
     "faction": "human_a",
     "stage_min": 8
   },
   "a_mb_delver": {
     "name": "MB-04 Delver",
-    "spawns": [
-      "a_mb_delver"
-    ],
-    "cost": {
-      "credits": 550,
-      "ore": 110
-    },
+    "spawns": ["a_mb_delver"],
+    "cost": {"credits": 550, "ore": 110},
     "train_time": 28,
     "faction": "human_a",
     "stage_min": 9
   },
+  "a_mb_badger": {
+    "name": "MB-05 Badger",
+    "spawns": ["a_mb_badger"],
+    "cost": {"credits": 650, "ore": 140},
+    "train_time": 30,
+    "faction": "human_a",
+    "stage_min": 9
+  },
+  "a_mb_striker": {
+    "name": "MB-06 Striker",
+    "spawns": ["a_mb_striker"],
+    "cost": {"credits": 700, "ore": 150},
+    "train_time": 30,
+    "faction": "human_a",
+    "stage_min": 9
+  },
+  "a_mb_watchdog": {
+    "name": "MB-07 Watchdog",
+    "spawns": ["a_mb_watchdog"],
+    "cost": {"credits": 600, "ore": 120},
+    "train_time": 28,
+    "faction": "human_a",
+    "stage_min": 9
+  },
+  "a_mb_ironclad": {
+    "name": "MB-08 Ironclad",
+    "spawns": ["a_mb_ironclad"],
+    "cost": {"credits": 950, "ore": 220},
+    "train_time": 40,
+    "faction": "human_a",
+    "stage_min": 10
+  },
+  "a_mb_titan": {
+    "name": "MB-09 Titan",
+    "spawns": ["a_mb_titan"],
+    "cost": {"credits": 900, "ore": 240},
+    "train_time": 40,
+    "faction": "human_a",
+    "stage_min": 10
+  },
+  "a_mb_leviathan": {
+    "name": "MB-10 Leviathan",
+    "spawns": ["a_mb_leviathan"],
+    "cost": {"credits": 1400, "ore": 360},
+    "train_time": 55,
+    "faction": "human_a",
+    "stage_min": 10
+  },
+  "a_mb_phantom": {
+    "name": "MB-11 Phantom",
+    "spawns": ["a_mb_phantom"],
+    "cost": {"credits": 1100, "ore": 200},
+    "train_time": 38,
+    "faction": "human_a",
+    "stage_min": 10
+  },
   "a_mb_atlas": {
     "name": "MB-12 Atlas",
-    "spawns": [
-      "a_mb_atlas"
-    ],
-    "cost": {
-      "credits": 800,
-      "ore": 160
-    },
-    "train_time": 36,
+    "spawns": ["a_mb_atlas"],
+    "cost": {"credits": 800, "ore": 160},
+    "train_time": 34,
     "faction": "human_a",
     "stage_min": 10
   },
