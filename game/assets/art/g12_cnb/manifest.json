@@ -21,54 +21,102 @@
     "icons/g7_b_op_tactical_apc.png": "98a8574034097a835e7ef149db5294b0",
     "icons/g7_cns_gunner.png": "bf2b92a430e55846a3d2a57a1080b3f1",
     "icons/g7_fac_engineer.png": "ba4cf30a3c2ba9afd856840cbce733f7",
-    "units/g7_b_cn_deploy.png": "98cdf87692e49430481d6d626b349fc6",
-    "units/g7_b_cn_deploy_mask.png": "5fc96a97ad4e9fe58fe5a3a688cca7ba",
-    "units/g7_b_cn_ew.png": "fc2250cf848170e359c43281f6e44523",
-    "units/g7_b_cn_ew_mask.png": "3f482390f4eb9b147f65a0c9a73639a1",
-    "units/g7_b_cn_gunner.png": "c19e3d7db8a07f1ca85d297b0a1910a3",
-    "units/g7_b_cn_gunner_mask.png": "60b9f5d06966e5feb813f8721e1f195a",
-    "units/g7_b_cn_medic.png": "68a98edb9bc340ab83bc05553b7dd279",
-    "units/g7_b_cn_medic_mask.png": "02bff2e4618881c8e23606e8d4a2f9e4",
-    "units/g7_b_cn_radio.png": "3600a92d8c9b60d3acc92dd0025f0e8b",
-    "units/g7_b_cn_radio_mask.png": "c0cd93d2414fa2771e874fc1974d9c84",
-    "units/g7_b_cn_scanner.png": "3d1e18d6c919beea84cc5c20d61d878e",
-    "units/g7_b_cn_scanner_mask.png": "ba5c3a2383d0aedbfb8bd97ac34bdcde",
-    "units/g7_b_cn_strike_apc.png": "9a16d916f8414fed40adc68980954f6a",
+    "units/g7_b_cn_deploy.png": "d124305272cc7d30e5ec2eb9a008df5d",
+    "units/g7_b_cn_deploy@2x.png": "0a14323c79e664d7aed3d48595a5d9dd",
+    "units/g7_b_cn_deploy@2x_mask.png": "5d66e7d7383f775e3c0198967e4c0870",
+    "units/g7_b_cn_deploy_mask.png": "6f2b36a14b36ea16f99a8f9fca00a419",
+    "units/g7_b_cn_ew.png": "eb20848034efaac19e37bbde1f736ffe",
+    "units/g7_b_cn_ew@2x.png": "f89cfd2624dcd6ef58f4c5bc2d3e1c10",
+    "units/g7_b_cn_ew@2x_mask.png": "b1becd01b8b843b254d61bd9a59d7d0b",
+    "units/g7_b_cn_ew_mask.png": "2640dfe61a6f341af8efc643fd1157b9",
+    "units/g7_b_cn_gunner.png": "6861998ed6a8aa8b439a8ba9f9d16a94",
+    "units/g7_b_cn_gunner@2x.png": "47a192cf700296daeba3b2f153a732aa",
+    "units/g7_b_cn_gunner@2x_mask.png": "c56f2c400d6e08c64810c0c43e49b84c",
+    "units/g7_b_cn_gunner_mask.png": "879ee499aead8c124747605782f52e70",
+    "units/g7_b_cn_medic.png": "929bbc84f71f1c5ca2e1e88932f38ff9",
+    "units/g7_b_cn_medic@2x.png": "27a56f1dadcfc0cd4f2f3d4e7b703c12",
+    "units/g7_b_cn_medic@2x_mask.png": "269a2d2da1b02b5da169a73f0b944a72",
+    "units/g7_b_cn_medic_mask.png": "8c6056029d8ffa575ab75a3b6412c29d",
+    "units/g7_b_cn_radio.png": "2b2b65cdd56642c22452875c58d9d806",
+    "units/g7_b_cn_radio@2x.png": "28f7e782518c3c4ec0075ff9ec30f5a7",
+    "units/g7_b_cn_radio@2x_mask.png": "0c16e458721ecf727528c904d0cf57e1",
+    "units/g7_b_cn_radio_mask.png": "446dfedb2f007ed219e511bae0a2ad11",
+    "units/g7_b_cn_scanner.png": "f3ed71a0460022a7c93428d24540b390",
+    "units/g7_b_cn_scanner@2x.png": "8763d879f7ad04649f42ff62e30aae9c",
+    "units/g7_b_cn_scanner@2x_mask.png": "de7498510e511e5ad4be673c5e9a0924",
+    "units/g7_b_cn_scanner_mask.png": "0868b813bb1e9218f9e671171d4ef491",
+    "units/g7_b_cn_strike_apc.png": "0e8817f5314d253c91ec2d8a73988d23",
+    "units/g7_b_cn_strike_apc@2x.png": "166dd9962ec051be02f8d9a879d0d208",
+    "units/g7_b_cn_strike_apc@2x_mask.png": "5501c09edf5c7d6caacae88b9ae63c89",
     "units/g7_b_cn_strike_apc_gun.png": "b2261540f1ad7f9f7deb96d0648ce60d",
+    "units/g7_b_cn_strike_apc_gun@2x.png": "f72cd203b1ffb6e5cb46a744b3a9839f",
+    "units/g7_b_cn_strike_apc_gun@2x_mask.png": "735f89778f62a82f46211578e64138a9",
     "units/g7_b_cn_strike_apc_gun_mask.png": "02f6a4dffb472cec825c53af288b78be",
-    "units/g7_b_cn_strike_apc_mask.png": "1135a2d66f44656efeddcf0b8274c70d",
+    "units/g7_b_cn_strike_apc_mask.png": "987ec2d2be2a78b8c08e02ae2127c369",
     "units/g7_b_cn_strike_apc_rkt.png": "8cabe9abcd61c1e014b34d9d3c1be333",
+    "units/g7_b_cn_strike_apc_rkt@2x.png": "42773a604463a7633f8c07e620c74232",
+    "units/g7_b_cn_strike_apc_rkt@2x_mask.png": "166280a9d7d3dfe6cef7850f0601a0c8",
     "units/g7_b_cn_strike_apc_rkt_mask.png": "4b536521c1c0b8ff661f153bcf0dcaca",
-    "units/g7_b_cn_team_leader.png": "02377abeedc07db5ba7923377c663964",
-    "units/g7_b_cn_team_leader_mask.png": "68432c875420d88e67eb7d8fdd772a81",
-    "units/g7_b_cns_gunner.png": "5b2a5dc310a21eb3bf26de66ecacc413",
-    "units/g7_b_cns_gunner_mask.png": "d1213dd75e38346bbc31539acb6b6f4a",
-    "units/g7_b_fac_engineer.png": "49ed18a61c6cea977eaea1b89a2972f0",
-    "units/g7_b_fac_engineer_mask.png": "4b7d3e61d5cc967513d776b7de574642",
-    "units/g7_b_op_antidrone.png": "2a2375bac09bc3a3bbfb42b485b3cc46",
-    "units/g7_b_op_antidrone_mask.png": "5395cd0f2ab3e537f4812900fec02129",
-    "units/g7_b_op_emp.png": "3797ef5386b0b3d15a6db7a35ebbf8af",
-    "units/g7_b_op_emp_mask.png": "e7c4bdb3367fd76a5d1a3d416a2577c4",
-    "units/g7_b_op_hunter.png": "0b1e3b6fff4890ee5d1df5b29f6c7fce",
-    "units/g7_b_op_hunter_mask.png": "31a1391d5ab063a5bbec5882828a7b84",
-    "units/g7_b_op_leader.png": "eeeb5b1e779c27d52a818bc9bef92b03",
-    "units/g7_b_op_leader_mask.png": "941557944989d81989cb25e6ea627dae",
-    "units/g7_b_op_marksman.png": "b4bb6c594989353a38de7b531c9695e4",
-    "units/g7_b_op_marksman_mask.png": "47eaef17ca5f6a2aa97e4478e20ce713",
-    "units/g7_b_op_medic.png": "64ec2b912c445fae0690ea9464c1748b",
-    "units/g7_b_op_medic_mask.png": "0efba1761c63727a1ff6daceca1f0ea3",
-    "units/g7_b_op_purge.png": "debd8e540eb3cb5a5870af14e37a44cb",
-    "units/g7_b_op_purge_mask.png": "d0ddae69ebcaeea3e1fa758bf8d08c13",
-    "units/g7_b_op_tactical_apc.png": "e5a72542e2265eaabc7956d173bb81bf",
+    "units/g7_b_cn_team_leader.png": "0f8b62a2e6f41ad539c169d1bae9af13",
+    "units/g7_b_cn_team_leader@2x.png": "bf81df16af27e41f492bb6a0b1d09e79",
+    "units/g7_b_cn_team_leader@2x_mask.png": "44fec9425f1b108a9f299b5e9c384b0f",
+    "units/g7_b_cn_team_leader_mask.png": "ed1ff06ed7cd6c6604a12bcc86571798",
+    "units/g7_b_cns_gunner.png": "f4c6b88aa3f5c3da474d627d9cf3e679",
+    "units/g7_b_cns_gunner@2x.png": "c845bb6905e73791fd3ff598ad1ad8fc",
+    "units/g7_b_cns_gunner@2x_mask.png": "745c91f4a91620346886e30f4fff85f8",
+    "units/g7_b_cns_gunner_mask.png": "1a5105681a8e437a72b01603c4bc4821",
+    "units/g7_b_fac_engineer.png": "d20b62863f854ce0196019810cfc613b",
+    "units/g7_b_fac_engineer@2x.png": "c714c6fb6f5eda5a3c219ee775e76cfb",
+    "units/g7_b_fac_engineer@2x_mask.png": "7d7e8594738c90d6689fecd373143582",
+    "units/g7_b_fac_engineer_mask.png": "0c23784ce8a967ea3bd5ca26810bce51",
+    "units/g7_b_op_antidrone.png": "bad08221366830aedf13323883cdaa59",
+    "units/g7_b_op_antidrone@2x.png": "04983d9a9223f783c08481ec626a0ca0",
+    "units/g7_b_op_antidrone@2x_mask.png": "a79fc06e156433b733c9923f7a8f3be7",
+    "units/g7_b_op_antidrone_mask.png": "bd43516d0a59a40b000478f8680cd5b4",
+    "units/g7_b_op_emp.png": "aa69b12e3f20dad2f2c27075ad1b88ad",
+    "units/g7_b_op_emp@2x.png": "4aa58332e39b9133dda8997d0571578d",
+    "units/g7_b_op_emp@2x_mask.png": "40fdf69fe84d63a218815c0a5831a898",
+    "units/g7_b_op_emp_mask.png": "4b3f0624ff19e63d37a546b653fbf00f",
+    "units/g7_b_op_hunter.png": "b5c7cff534997bc2d0914eebacdbdd2b",
+    "units/g7_b_op_hunter@2x.png": "ca54545e9de499e0fb4aac8a51905296",
+    "units/g7_b_op_hunter@2x_mask.png": "4ae098cc312533d35987a70a78c95cca",
+    "units/g7_b_op_hunter_mask.png": "c768a2f40a2b3ba22c9b46fe988347d1",
+    "units/g7_b_op_leader.png": "09f1f57ef288649fcb8eb7ee22251612",
+    "units/g7_b_op_leader@2x.png": "78d207b786bb15b69ef7f25e70b63187",
+    "units/g7_b_op_leader@2x_mask.png": "46495296b21087e455f7b643f1434d18",
+    "units/g7_b_op_leader_mask.png": "457ddf73ce905746baef269d74c0536c",
+    "units/g7_b_op_marksman.png": "6856b58db1b5f1f06a0c828799c360ca",
+    "units/g7_b_op_marksman@2x.png": "abcda7f89c832b26d551121dab4d14df",
+    "units/g7_b_op_marksman@2x_mask.png": "87c2427dbdb2388eef1753fba6904545",
+    "units/g7_b_op_marksman_mask.png": "589ceb55ef9aaf4867aeb13a6b03077a",
+    "units/g7_b_op_medic.png": "05d79f92bb84a80f94de40067625d034",
+    "units/g7_b_op_medic@2x.png": "139686b21898cf1c3fed03176d2712cc",
+    "units/g7_b_op_medic@2x_mask.png": "8f29922c1a6045a5dd92b386abd944f4",
+    "units/g7_b_op_medic_mask.png": "8d25a13547c35977bb21d477a5e34a4d",
+    "units/g7_b_op_purge.png": "8c49de389384d76298ad3ed1db470972",
+    "units/g7_b_op_purge@2x.png": "30306b471ea5d2a82ba314fd1ab28c72",
+    "units/g7_b_op_purge@2x_mask.png": "c6d394be9dc251fd9d5166e18f108783",
+    "units/g7_b_op_purge_mask.png": "9d30adc0fcd04c421fa38e30aa032fb4",
+    "units/g7_b_op_tactical_apc.png": "350b8364856e25871c60fe55ee223fa9",
+    "units/g7_b_op_tactical_apc@2x.png": "b6f3bcf046198b38c22832eebe9509cb",
+    "units/g7_b_op_tactical_apc@2x_mask.png": "862f18b77d855b6de2951a5c287fded6",
     "units/g7_b_op_tactical_apc_gun.png": "ac282612914d520505ec18a3b9a30246",
+    "units/g7_b_op_tactical_apc_gun@2x.png": "2f91ab5ed3785071f5365ef28f25e5e0",
+    "units/g7_b_op_tactical_apc_gun@2x_mask.png": "c32636c6cad7f863c1527c9182ceb988",
     "units/g7_b_op_tactical_apc_gun_mask.png": "6ee1e0dccab48a66023f3becc8491b78",
-    "units/g7_b_op_tactical_apc_mask.png": "dccd7ce7a391c12d6de68108ce193b53",
+    "units/g7_b_op_tactical_apc_mask.png": "5f5aa128c73902f64cba315b19003c62",
     "units/g7_b_op_tactical_apc_rkt.png": "0f1a3a863b61279e4f3c5b39ccf7b1d5",
+    "units/g7_b_op_tactical_apc_rkt@2x.png": "23a1c073f617dd73d361e3fd4b1101cb",
+    "units/g7_b_op_tactical_apc_rkt@2x_mask.png": "ca53b31b37c426d73cb64dacb0ba3602",
     "units/g7_b_op_tactical_apc_rkt_mask.png": "396f55d5a0f126dcb85111f24f80d920",
-    "units/g7_cns_gunner.png": "8238e0f3c4f86d5bfc0b59b69eb3f8ae",
-    "units/g7_cns_gunner_mask.png": "a42ca4023e69adc0ddc4655afe81d9c7",
-    "units/g7_fac_engineer.png": "b4f7cde188a7aeb48204e6ac3cf7e5d0",
-    "units/g7_fac_engineer_mask.png": "f3780de141c7209e44764e447e3e48b0",
+    "units/g7_cns_gunner.png": "5e4ab924f7f005d5962ccdb91d357e23",
+    "units/g7_cns_gunner@2x.png": "8629f1218a21973df017b7338430f67e",
+    "units/g7_cns_gunner@2x_mask.png": "33b1e8a6929977c7b01c2c8e258392e9",
+    "units/g7_cns_gunner_mask.png": "a6f7b9ac2ef81692c5e42c75f16d7958",
+    "units/g7_fac_engineer.png": "299e61122b1050c4d6501da16a0ce5f5",
+    "units/g7_fac_engineer@2x.png": "aa492cef19c4c0287be9cb2219e84dd8",
+    "units/g7_fac_engineer@2x_mask.png": "b14a97ad4e9f66023ea683ae7aced859",
+    "units/g7_fac_engineer_mask.png": "72285f9a55b377b15f96530b7f2b1cb4",
     "wrecks/g7_b_cn_strike_apc_wreck.png": "93aff19c8183bf97edcc15d08b095d86",
     "wrecks/g7_b_op_tactical_apc_wreck.png": "e45ba2fce22e8862c1d6c49636d3aa68"
   },
@@ -212,7 +260,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 185100,
+        "bytes": 184068,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -225,6 +273,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_cn_deploy@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_cn_deploy@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_cn_deploy_mask.png",
@@ -284,7 +337,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 237624,
+        "bytes": 235428,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -297,6 +350,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_cn_ew@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_cn_ew@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_cn_ew_mask.png",
@@ -356,7 +414,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 188936,
+        "bytes": 185052,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -369,6 +427,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_cn_gunner@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_cn_gunner@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_cn_gunner_mask.png",
@@ -428,7 +491,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 189264,
+        "bytes": 186816,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -441,6 +504,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_cn_medic@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_cn_medic@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_cn_medic_mask.png",
@@ -500,7 +568,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 205848,
+        "bytes": 202064,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -513,6 +581,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_cn_radio@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_cn_radio@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_cn_radio_mask.png",
@@ -572,7 +645,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 211168,
+        "bytes": 211016,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -585,6 +658,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_cn_scanner@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_cn_scanner@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_cn_scanner_mask.png",
@@ -644,7 +722,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 229732,
+        "bytes": 226724,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -657,6 +735,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_cn_team_leader@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_cn_team_leader@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_cn_team_leader_mask.png",
@@ -716,7 +799,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 176896,
+        "bytes": 177612,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -729,6 +812,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_cns_gunner@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_cns_gunner@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_cns_gunner_mask.png",
@@ -788,7 +876,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 173964,
+        "bytes": 176664,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -801,6 +889,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_fac_engineer@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_fac_engineer@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_fac_engineer_mask.png",
@@ -860,7 +953,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 211620,
+        "bytes": 208160,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -873,6 +966,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_op_antidrone@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_op_antidrone@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_op_antidrone_mask.png",
@@ -932,7 +1030,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 189020,
+        "bytes": 185964,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -945,6 +1043,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_op_emp@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_op_emp@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_op_emp_mask.png",
@@ -1004,7 +1107,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 227892,
+        "bytes": 224312,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1017,6 +1120,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_op_hunter@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_op_hunter@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_op_hunter_mask.png",
@@ -1076,7 +1184,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 185260,
+        "bytes": 182884,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1089,6 +1197,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_op_leader@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_op_leader@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_op_leader_mask.png",
@@ -1148,7 +1261,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 215800,
+        "bytes": 214848,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1161,6 +1274,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_op_marksman@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_op_marksman@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_op_marksman_mask.png",
@@ -1220,7 +1338,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 179076,
+        "bytes": 178044,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1233,6 +1351,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_op_medic@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_op_medic@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_op_medic_mask.png",
@@ -1292,7 +1415,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 174100,
+        "bytes": 172816,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1305,6 +1428,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_b_op_purge@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_op_purge@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_b_op_purge_mask.png",
@@ -1364,7 +1492,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 173320,
+        "bytes": 172812,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1377,6 +1505,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_cns_gunner@2x.png",
+        "k": 2,
+        "mask": "units/g7_cns_gunner@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_cns_gunner_mask.png",
@@ -1436,7 +1569,7 @@
       "g7": {
         "art": "G12 slice 5b",
         "budget": 524288,
-        "bytes": 175084,
+        "bytes": 183580,
         "class": "infantry",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1449,6 +1582,11 @@
         ],
         "mirror": 1,
         "raw_bytes": 2885120
+      },
+      "hd": {
+        "file": "units/g7_fac_engineer@2x.png",
+        "k": 2,
+        "mask": "units/g7_fac_engineer@2x_mask.png"
       },
       "legged": true,
       "mask": "units/g7_fac_engineer_mask.png",
@@ -1494,8 +1632,49 @@
   "vehicles": {
     "g7_b_cn_strike_apc": {
       "alias_of": "g7_cn_strike_apc",
+      "anim12": {
+        "added": 18,
+        "kind": "wheel",
+        "motion12": 1,
+        "weapon": "hull"
+      },
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.05,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "wheeled"
+          ],
+          "roll": {
+            "deg_per_frame": 27.0,
+            "drawn": "five lugs on the tyre and five hub bolts redrawn over each wheel of the picture, turned 27 deg a frame",
+            "sym": 5,
+            "wheel_r_m": 0.3
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 3.53677651315323,
         "muzzle": [
           [
             51,
@@ -1531,6 +1710,10 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             4,
@@ -1570,6 +1753,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1591,7 +1776,25 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 128,
       "g7": {
@@ -1704,6 +1907,13 @@
         "raw_bytes": 7340032,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
+      "hd": {
+        "file": "units/g7_b_cn_strike_apc@2x.png",
+        "how_motion12": "columns from 16 on (MOTION12 part animation) are a Scale2x enlargement; the model's columns are drawn at 2x",
+        "k": 2,
+        "mask": "units/g7_b_cn_strike_apc@2x_mask.png",
+        "upscaled_from_col": 16
+      },
       "mask": "units/g7_b_cn_strike_apc_mask.png",
       "pivot": [
         64,
@@ -1758,6 +1968,11 @@
         "mirror": -1,
         "raw_bytes": 6422528,
         "weapon_sheet_of": "g7_b_cn_strike_apc"
+      },
+      "hd": {
+        "file": "units/g7_b_cn_strike_apc_gun@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_cn_strike_apc_gun@2x_mask.png"
       },
       "mask": "units/g7_b_cn_strike_apc_gun_mask.png",
       "pivot": [
@@ -1815,6 +2030,11 @@
         "raw_bytes": 5505024,
         "weapon_sheet_of": "g7_b_cn_strike_apc"
       },
+      "hd": {
+        "file": "units/g7_b_cn_strike_apc_rkt@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_cn_strike_apc_rkt@2x_mask.png"
+      },
       "mask": "units/g7_b_cn_strike_apc_rkt_mask.png",
       "pivot": [
         64,
@@ -1823,8 +2043,49 @@
     },
     "g7_b_op_tactical_apc": {
       "alias_of": "g7_op_tactical_apc",
+      "anim12": {
+        "added": 18,
+        "kind": "wheel",
+        "motion12": 1,
+        "weapon": "hull"
+      },
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.05,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "wheeled"
+          ],
+          "roll": {
+            "deg_per_frame": 27.0,
+            "drawn": "five lugs on the tyre and five hub bolts redrawn over each wheel of the picture, turned 27 deg a frame",
+            "sym": 5,
+            "wheel_r_m": 0.3
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 3.53677651315323,
         "muzzle": [
           [
             41,
@@ -1860,6 +2121,10 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             1,
@@ -1899,6 +2164,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1918,7 +2185,25 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 120,
       "g7": {
@@ -1989,6 +2274,13 @@
         "raw_bytes": 5591040,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
+      "hd": {
+        "file": "units/g7_b_op_tactical_apc@2x.png",
+        "how_motion12": "columns from 14 on (MOTION12 part animation) are a Scale2x enlargement; the model's columns are drawn at 2x",
+        "k": 2,
+        "mask": "units/g7_b_op_tactical_apc@2x_mask.png",
+        "upscaled_from_col": 14
+      },
       "mask": "units/g7_b_op_tactical_apc_mask.png",
       "pivot": [
         60,
@@ -2029,6 +2321,11 @@
         "mirror": -1,
         "raw_bytes": 2795520,
         "weapon_sheet_of": "g7_b_op_tactical_apc"
+      },
+      "hd": {
+        "file": "units/g7_b_op_tactical_apc_gun@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_op_tactical_apc_gun@2x_mask.png"
       },
       "mask": "units/g7_b_op_tactical_apc_gun_mask.png",
       "pivot": [
@@ -2085,6 +2382,11 @@
         "mirror": -1,
         "raw_bytes": 4792320,
         "weapon_sheet_of": "g7_b_op_tactical_apc"
+      },
+      "hd": {
+        "file": "units/g7_b_op_tactical_apc_rkt@2x.png",
+        "k": 2,
+        "mask": "units/g7_b_op_tactical_apc_rkt@2x_mask.png"
       },
       "mask": "units/g7_b_op_tactical_apc_rkt_mask.png",
       "pivot": [

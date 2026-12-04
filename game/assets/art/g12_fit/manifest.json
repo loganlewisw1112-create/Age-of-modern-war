@@ -2522,72 +2522,156 @@
     "icons/x_shadow_pathfinder.png": "c4d4e4c25e90da4ded5179f6bfa209a9",
     "icons/x_shadow_signal.png": "6febead1a2a6bfbb80575804965b3396",
     "icons/x_sleeper_cell.png": "3b51227858696d2a4e08b49c2125708f",
-    "units/a_g71_conductor.png": "2f8e70bbc38bfa16e30ee7d481089d57",
-    "units/a_g71_conductor_mask.png": "778df83cfa40fa910b6970477329db45",
-    "units/a_g71_mg_crew.png": "3dcb04076de02939fac5521e93e9e131",
-    "units/a_g71_mg_crew_a1.png": "0b663c2c7e89fd12815020c255a03a24",
-    "units/a_g71_mg_crew_a1_mask.png": "7cd4b28ec3fbe26c752480b758f5f629",
-    "units/a_g71_mg_crew_a2.png": "1180b887f64dfb49b1cd5bdf057a8ec8",
-    "units/a_g71_mg_crew_a2_mask.png": "34c5bf24c4cdc3c1cb89bbc6fc410295",
-    "units/a_g71_mg_crew_mask.png": "e918bd0c8d4a9964b5bc43d1606b4c56",
-    "units/a_hmg_team.png": "f2fd2fe754110e58445801b76cbb9f21",
-    "units/a_hmg_team_a1.png": "f2316576ec7a5419c3dd442c7fef9d8c",
-    "units/a_hmg_team_a1_mask.png": "f879a0ce0432e5ddc961f8f040eb8887",
-    "units/a_hmg_team_a2.png": "6212b95c675e10e3816e79337c849bb2",
-    "units/a_hmg_team_a2_mask.png": "03f984f388aff567a5bd81113db4b99e",
-    "units/a_hmg_team_mask.png": "3b15ffd71358b5cb91fe13811ceb15d7",
-    "units/a_laser_tank.png": "181b164a554206cdb0dd1777a96db2b3",
-    "units/a_laser_tank_mask.png": "cd123042162bf92a1c064c1a928c70f5",
-    "units/a_mlrs.png": "e90b4ceeeaa957ea8211430dc7e71de4",
-    "units/a_mlrs_mask.png": "e8d6acef4ebd9595c70323ab69f8e14b",
-    "units/a_transport_gunship.png": "12a2a16b6e11ca56edf189fb6036ad1f",
-    "units/a_transport_gunship_mask.png": "5774b1d49495a8fcbb446c2fc5c1700b",
-    "units/a_ugv.png": "ea652344dfb383565a80e9167453e043",
-    "units/a_ugv_mask.png": "8406d43ab595819bfffcdc2e41805042",
-    "units/b_at_rocket_team.png": "84d914fe329caa775b62cfd9fe48167b",
-    "units/b_at_rocket_team_a1.png": "6beaacd30eac0fc5d10ed2ff678e5e00",
-    "units/b_at_rocket_team_a1_mask.png": "88c2f2f110eb744d864235656f94cc9a",
-    "units/b_at_rocket_team_a2.png": "645c0a08325608e63f5ea5e27520d2bc",
-    "units/b_at_rocket_team_a2_mask.png": "02a185fba284016d30d7e3f27c7d35ca",
-    "units/b_at_rocket_team_mask.png": "a8cb97cb27c187de8e205444ce007819",
-    "units/b_commander.png": "895ae9b380d744b282b925ca3ca9a219",
-    "units/b_commander_mask.png": "da8b3a5f3cd4f9adcfc0967eb3546d59",
-    "units/b_grenadiers.png": "65fa8618850276acb2f541ffa059b6e2",
-    "units/b_grenadiers_a1.png": "6754d69ba269c5456c9ba9f4bd4f9285",
-    "units/b_grenadiers_a1_mask.png": "14df46dd629f11156e93fa5192b1d0a0",
-    "units/b_grenadiers_a2.png": "6dbaefaa307c8666d8cecce12e77ca53",
-    "units/b_grenadiers_a2_mask.png": "2273c72dfef5652804fc31bc234c2d5c",
-    "units/b_grenadiers_a3.png": "5fde0b912ef09d870c2fabdc51e0e96f",
-    "units/b_grenadiers_a3_mask.png": "d666f5c81b03141afe3b6f7ae8ebf2fc",
-    "units/b_grenadiers_mask.png": "e0c529625acb4e02906be327f9573406",
-    "units/cn_vanta_b.png": "aae662b390c7c00d46e65aaa7ad5c1d7",
-    "units/cn_vanta_b_mask.png": "b7c309b697d6d4f1d36e07daa422c078",
-    "units/g71_hunter_tank.png": "a93be57227d89cbce36371bb5c4098b1",
-    "units/g71_hunter_tank_mask.png": "816e10c2860f0ed7fd28a0f6bd31e0b6",
-    "units/g71_robot_mule.png": "9ee7d050aff648f3b6524d85561a19b6",
-    "units/g71_robot_mule_mask.png": "f406d6d2a46178f01bd0064ee554dc31",
-    "units/g71_ugv_mg.png": "b06da332aee52dc8348eed81dcc215c7",
-    "units/g71_ugv_mg_mask.png": "3cdb7fcebb775b2dbb7699b15160f84e",
-    "units/g7_a_strike_drone.png": "10fbba802c730aeb4b6af56f045aaaf8",
-    "units/g7_a_strike_drone_mask.png": "7dfe81814959e818faa071435a3b58f6",
-    "units/g8_b_cargo_carrier.png": "32fcef2a15dfa135e633f3275b79746b",
-    "units/g8_b_cargo_carrier_mask.png": "8869cebc2bb626f7f480ca9a0c2da4c7",
-    "units/m_colossus.png": "290bc2a2a48eb3cf99aff37ac8bbcf70",
-    "units/m_colossus_mask.png": "f13baac70f3880c309e2f465c63e166d",
-    "units/x_ambush_cell.png": "451ea731e1655674cedc375981771217",
-    "units/x_anchor_tech.png": "b7fc345cd45c53f67045aec3486fa244",
-    "units/x_broker.png": "b6c5d71666e49edd684d8c6a310e4cc3",
-    "units/x_cell_at.png": "6d4cd23d3d7340b1a00bf1ab6145e44b",
-    "units/x_cell_sapper.png": "1d01f1832e54246569c357b442ee267d",
-    "units/x_death_assault.png": "2e28d55229d0686770079de76e3dd006",
-    "units/x_ghost_infiltrator.png": "20be6eb62f4d05eec0234e3addfdf5a0",
-    "units/x_pmc_assault.png": "330e0f0494ad28d9d247210fabd4ee24",
-    "units/x_pmc_rifle.png": "f5a7c4a39b4d503194cfe46cbae74d06",
-    "units/x_pmc_sniper.png": "45cdd487f3e758e6c337d07fd2e1010d",
-    "units/x_shadow_decoy.png": "0ac70af812acf13ebf5929647ad8fac6",
-    "units/x_shadow_pathfinder.png": "f4e23a8347d23a7c79775c0de3bc0333",
-    "units/x_shadow_signal.png": "12bc9ed763f321dfd024d29fd38e97f1",
-    "units/x_sleeper_cell.png": "cb17ce35ddbb2f1474423256faf61ca5"
+    "units/a_g71_conductor.png": "8d091c132a4e0026296ca1d23405428c",
+    "units/a_g71_conductor@2x.png": "e96df766479527011ed806717765c43e",
+    "units/a_g71_conductor@2x_mask.png": "44c769c2c155358135cb0e88e82e944c",
+    "units/a_g71_conductor_mask.png": "d00e286b63b3a52ae7e7ff48b68c1859",
+    "units/a_g71_conductor_spin.png": "3e51700fe69011f0c0304cafee9c9f17",
+    "units/a_g71_conductor_spin@2x.png": "5949f1c81a4c2607ee44c4ba4026b4dd",
+    "units/a_g71_mg_crew.png": "f255bc0d7afb5e07638ee016cb2acd4f",
+    "units/a_g71_mg_crew@2x.png": "512039ab03361391c734b62da6b4f960",
+    "units/a_g71_mg_crew@2x_mask.png": "ed0354bd7ad008303a5aa75b74a52470",
+    "units/a_g71_mg_crew_a1.png": "cd0bb2ff309dc86e1da8e20892183aaf",
+    "units/a_g71_mg_crew_a1_mask.png": "a87ee8898a27ee8e36b1d3cf5eca4392",
+    "units/a_g71_mg_crew_a2.png": "42c23ab7b08897f75da568c79278e129",
+    "units/a_g71_mg_crew_a2_mask.png": "3bde5646b9fb15c16174625f4774404d",
+    "units/a_g71_mg_crew_mask.png": "ce6dd65810da231f180ecb15aef378cb",
+    "units/a_hmg_team.png": "baf2647fcf358efa0635a371cf4e7c1a",
+    "units/a_hmg_team@2x.png": "38010c18351348fb82967500f35fe052",
+    "units/a_hmg_team@2x_mask.png": "ac20f8d932b74715686f744471d1f856",
+    "units/a_hmg_team_a1.png": "e52bc514b53c658c0a5d96bce366f7b8",
+    "units/a_hmg_team_a1_mask.png": "5fc62abe41e93b280981eb45bc4bb8ea",
+    "units/a_hmg_team_a2.png": "6b3d854425c5719d2b98e6f8540043d0",
+    "units/a_hmg_team_a2_mask.png": "de05cb2ce8c000a53f3afa0fe2a62dec",
+    "units/a_hmg_team_mask.png": "a73ee5093a85b7afd5624de0793f13dc",
+    "units/a_laser_tank.png": "be65c4ad35ae1c0228e2b406bf079eca",
+    "units/a_laser_tank@2x.png": "6771e30b6a02f99d326d7c20de417a2c",
+    "units/a_laser_tank@2x_mask.png": "155a2ee6bb160d5b39f1dc8806cdcf5b",
+    "units/a_laser_tank_mask.png": "c8fec41ba1700b3ab1baae3e8d814532",
+    "units/a_mlrs.png": "c305df0d9bea74074235808a459e913b",
+    "units/a_mlrs@2x.png": "d9bab29eeef36c5514c89e5b58821a5f",
+    "units/a_mlrs@2x_mask.png": "86206ebd8c67cd65d3982a719ea9d789",
+    "units/a_mlrs_mask.png": "ca02938c1816a76b7423723f807e8179",
+    "units/a_transport_gunship.png": "31b99b27fa32eccf13b6914b4660265f",
+    "units/a_transport_gunship@2x.png": "6e6c07b28922ff451a7ae5bc97048502",
+    "units/a_transport_gunship@2x_mask.png": "42fecd7ae2fa39d6c9550528f1f5e739",
+    "units/a_transport_gunship_mask.png": "b55c166d2867c0694b1e0922a728bb84",
+    "units/a_transport_gunship_spin.png": "5a78aa1ccf5d018608d4c011b8da9ffa",
+    "units/a_transport_gunship_spin@2x.png": "b8b2236287fa93ef70d9a5fc985694bf",
+    "units/a_ugv.png": "e68d8ae7fe27374e66e39b305c8b1fa1",
+    "units/a_ugv@2x.png": "6a1cddfd0efaf4c2a018ba8768ad93bf",
+    "units/a_ugv@2x_mask.png": "b334802abaa38bc7fc1bfc50825f0eea",
+    "units/a_ugv_mask.png": "7c6cfaceb39a3c42fb9f35599de054a1",
+    "units/b_at_rocket_team.png": "a3e99426ba7f8d88542cdce5a9f6c4de",
+    "units/b_at_rocket_team@2x.png": "82bf06b20dc89ddca35bd9d04f88475a",
+    "units/b_at_rocket_team@2x_mask.png": "b0ee48abaca270b010d1a48ae72e6a8f",
+    "units/b_at_rocket_team_a1.png": "0c36eaeb1d7f01f243221442b738fc95",
+    "units/b_at_rocket_team_a1_mask.png": "014056d7c4013de975dee5c09a99f42d",
+    "units/b_at_rocket_team_a2.png": "2dab023791f027a5fe36c7d0e7843d7a",
+    "units/b_at_rocket_team_a2_mask.png": "e600c799fb05ac647fd4db7ca7323ca3",
+    "units/b_at_rocket_team_mask.png": "7ef9a18ab50e13e8106cc31ab66b8556",
+    "units/b_commander.png": "2d2da08a74925a58a0f9a23e2aa0ce4a",
+    "units/b_commander@2x.png": "8a3443e58cf72a42539d1ebb7a39f722",
+    "units/b_commander@2x_mask.png": "c3d6ab4b82cc3ae965a3acc73dfa442f",
+    "units/b_commander_mask.png": "61c548710abb2bbab4d50b1fb2508d42",
+    "units/b_grenadiers.png": "1d4918058336ad867c2d9b34593ede25",
+    "units/b_grenadiers@2x.png": "6b7534cb2dbbd4fe5866734f6b14fb4d",
+    "units/b_grenadiers@2x_mask.png": "a641f1789a67f01a4ef0e2d5bc5d37d4",
+    "units/b_grenadiers_a1.png": "1e4219a3f57c08c8eec184a84e36caf9",
+    "units/b_grenadiers_a1_mask.png": "45b52c699dd5e2829ce76354e4615211",
+    "units/b_grenadiers_a2.png": "591886d1594f09061318296e92963926",
+    "units/b_grenadiers_a2_mask.png": "28776c98b7591828930fc01b825c2ec6",
+    "units/b_grenadiers_a3.png": "4f44bf33f417304a035f197466613b11",
+    "units/b_grenadiers_a3_mask.png": "01249d9ba8c26d71260b77227baf2f28",
+    "units/b_grenadiers_mask.png": "1091044f505e348c3f99fd2de80da073",
+    "units/cn_vanta_b.png": "316e6d468c1115397c67a0212c207009",
+    "units/cn_vanta_b@2x.png": "fd928a4d65267ff1081e3be8d66aaab7",
+    "units/cn_vanta_b@2x_mask.png": "17e35ea426e2873c335be8842c377ea3",
+    "units/cn_vanta_b_mask.png": "2be0e9c6a4a1f9b97d3aaaeac3da294a",
+    "units/cn_vanta_b_spin.png": "236e9713a40062587c235f4ac431fc6b",
+    "units/cn_vanta_b_spin@2x.png": "7f44984553d3f45dd13d843308cfc2fc",
+    "units/g71_hunter_tank.png": "baca1b3fd4be9e117c9358bccdacd33d",
+    "units/g71_hunter_tank@2x.png": "22604581aa370f6a39719397e5b09ec4",
+    "units/g71_hunter_tank@2x_mask.png": "46de00fb274dc76d679e6ab108723e80",
+    "units/g71_hunter_tank_mask.png": "9946bd0d4a4e6b26f2600ecc62fc7e74",
+    "units/g71_robot_mule.png": "8929b62cd920f7d731e02146d0bf7b4b",
+    "units/g71_robot_mule@2x.png": "eda0f2b308d6b503d2d723e8e6823b2c",
+    "units/g71_robot_mule@2x_mask.png": "2c760e55e1242c741b5b33328d3d32ef",
+    "units/g71_robot_mule_mask.png": "a3b0b3d463446ebfee98691997db147c",
+    "units/g71_ugv_mg.png": "47f688b8597e3d3e85d1ad19501465bd",
+    "units/g71_ugv_mg@2x.png": "a27daf080a1687c95fbc214f1cda55bb",
+    "units/g71_ugv_mg@2x_mask.png": "68464375ced7aa4d63f70feaf715edc9",
+    "units/g71_ugv_mg_mask.png": "9d935332ade78fab72835d2761714a2f",
+    "units/g7_a_strike_drone.png": "7443ddb836d5d414f6662363d013e6c1",
+    "units/g7_a_strike_drone@2x.png": "de2f76ec21047370b0596aae38e1a40a",
+    "units/g7_a_strike_drone@2x_mask.png": "19a6e4906712bc0dee4816ede96ef550",
+    "units/g7_a_strike_drone_mask.png": "707c39df4b56c3c2a039cf43553008a3",
+    "units/g7_a_strike_drone_spin.png": "e4e88f9809923418a6f00ae8a145033d",
+    "units/g7_a_strike_drone_spin@2x.png": "daac3800f2b431b5b5d3481624e00f94",
+    "units/g8_b_cargo_carrier.png": "677287691fe28d4f3de9dc580f619442",
+    "units/g8_b_cargo_carrier@2x.png": "de948bc88723e69b1989f7bfc25bcb53",
+    "units/g8_b_cargo_carrier@2x_mask.png": "589475f65634f02d2f78dca748f0f786",
+    "units/g8_b_cargo_carrier_mask.png": "ef829185fa335029d55ae594d09ee2ad",
+    "units/m_colossus.png": "7a794070dda0337cb8e6625b72534e03",
+    "units/m_colossus@2x.png": "53ddda68e106aa55c53a1c0a1dcb10d4",
+    "units/m_colossus@2x_mask.png": "16e837ef6f69fbb33e49f28cb36c94cb",
+    "units/m_colossus_mask.png": "b152ad7f0e2551ea0c6641c27e9aef23",
+    "units/x_ambush_cell.png": "cd9630f4704dd76ce7024a335cc2ec6b",
+    "units/x_ambush_cell@2x.png": "ccf60b8199bb2ed120e1d31419331271",
+    "units/x_ambush_cell@2x_mask.png": "92fd28c17dc27f276f0784e004164b5d",
+    "units/x_ambush_cell_mask.png": "2a728c6e3613b609e4cc6019b56af490",
+    "units/x_anchor_tech.png": "b61e3adeb1e2f2a5c59aa79362222a88",
+    "units/x_anchor_tech@2x.png": "d2062b0647f5932d98a5793422c59c49",
+    "units/x_anchor_tech@2x_mask.png": "8a161b8410251aa075658d11ad983fc5",
+    "units/x_anchor_tech_mask.png": "b4c61d7a2f7d5803d370e5e8e69ed699",
+    "units/x_broker.png": "81c44b8818d10fef26d5f41c0894a3f2",
+    "units/x_broker@2x.png": "aaaef406245929ed1d2ae15f6888ac7d",
+    "units/x_broker@2x_mask.png": "1fccf67be25ad7f4bfd47ef760206d3b",
+    "units/x_broker_mask.png": "25b5f83c64133b1debebab92e709d534",
+    "units/x_cell_at.png": "0deb6ef521e6aac2d232d1de3a43c540",
+    "units/x_cell_at@2x.png": "cb5b81e668261df6e018f6e31309c41a",
+    "units/x_cell_at@2x_mask.png": "ba3b9d15376dcc51ac5ecf5dd38b612d",
+    "units/x_cell_at_mask.png": "e2c6c9983e301443c769890e2ef9c0e3",
+    "units/x_cell_sapper.png": "c82c76f557ad5d5ed009be6dc828f6a1",
+    "units/x_cell_sapper@2x.png": "186ba6efbf340e7c6dfd1cd907478ce9",
+    "units/x_cell_sapper@2x_mask.png": "a25051536850480a9d34be2bfc9b23ee",
+    "units/x_cell_sapper_mask.png": "7f766926268f3c84db00d14b4f46a5f3",
+    "units/x_death_assault.png": "a2bb39754eddbeaeff41013c2f353c6a",
+    "units/x_death_assault@2x.png": "63fedcbe2765d67938f0565d15da2b4d",
+    "units/x_death_assault@2x_mask.png": "636a3ef25ca220b38a881dc7b32f484d",
+    "units/x_death_assault_mask.png": "62aea212ad70f1827e8ee18a116a84f9",
+    "units/x_ghost_infiltrator.png": "73438ea774508a82ed47c86be11df19b",
+    "units/x_ghost_infiltrator@2x.png": "f73f7c3368daa44fc41ed10358541766",
+    "units/x_ghost_infiltrator@2x_mask.png": "c5d9af37b034d897623f32edf2c9df61",
+    "units/x_ghost_infiltrator_mask.png": "2921ab6602d72dbe1d2a91088fad9cf3",
+    "units/x_pmc_assault.png": "112c65291a83c8a4f51adf4755b7bae4",
+    "units/x_pmc_assault@2x.png": "5613c1469ee64b39939815812425cdd3",
+    "units/x_pmc_assault@2x_mask.png": "16f9091e67ecbfa513e731c6bc489960",
+    "units/x_pmc_assault_mask.png": "4ac3980fe168d19e1a3ce4db5a21260d",
+    "units/x_pmc_rifle.png": "c9a7ee91546dd477d67f5311dd117059",
+    "units/x_pmc_rifle@2x.png": "567ea425ce65db5135135f6e8d201182",
+    "units/x_pmc_rifle@2x_mask.png": "5b3a39ea7f3d0f151bec923296bf7b2c",
+    "units/x_pmc_rifle_mask.png": "6f6d82dd76d5e0c781b08a8ea2bc84d7",
+    "units/x_pmc_sniper.png": "0b64303b90c88cba83b10f728e9ecfbd",
+    "units/x_pmc_sniper@2x.png": "89c65d29a5e7497b34859529dc49191f",
+    "units/x_pmc_sniper@2x_mask.png": "aff2ef6092ce210cc39e34dea65775ac",
+    "units/x_pmc_sniper_mask.png": "2fed550c1bd373bbf630f2a300f00973",
+    "units/x_shadow_decoy.png": "2e274b2d3226531598fbbf18ef95206f",
+    "units/x_shadow_decoy@2x.png": "d0e71050c9725256aed1b5a404a269a1",
+    "units/x_shadow_decoy@2x_mask.png": "c046ba47eea7f4e51b7a3ecd4529a6dd",
+    "units/x_shadow_decoy_mask.png": "2bcc6c6424bc28ef97f8d21279cd4cf0",
+    "units/x_shadow_pathfinder.png": "6c4e9f912dfc877199d102f95aa906b0",
+    "units/x_shadow_pathfinder@2x.png": "9f65f598b9229e6c37b3f58034cb3d43",
+    "units/x_shadow_pathfinder@2x_mask.png": "8cd0d49c72262cde63e53b8d2be88ad2",
+    "units/x_shadow_pathfinder_mask.png": "0c8a1be92a8c8dd4f379342c8e6b889f",
+    "units/x_shadow_signal.png": "2c5f49051cf15db2fb82897319779c0c",
+    "units/x_shadow_signal@2x.png": "845a5e9d6947da693bbb6b5548d57c60",
+    "units/x_shadow_signal@2x_mask.png": "0bc838d2da28e44edf2e33c87c0985fd",
+    "units/x_shadow_signal_mask.png": "6457e9484ff385a8fc08a18f82ac1788",
+    "units/x_sleeper_cell.png": "05d6bf086f3b6a1a5a6dd69c94bbcc02",
+    "units/x_sleeper_cell@2x.png": "d705033275f72f33671f8640345314e9",
+    "units/x_sleeper_cell@2x_mask.png": "3b726d40373285f6e5bbeb668b0572b0",
+    "units/x_sleeper_cell_mask.png": "d8da8c3a18585655fdcb9cfbfea62aff"
   },
   "group": "g12_fit",
   "icons": {
@@ -2726,6 +2810,14 @@
         "base": "a_hmg_team",
         "mark": "crew_brass"
       },
+      "hd": {
+        "file": "units/a_g71_mg_crew@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/a_g71_mg_crew@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/a_g71_mg_crew_mask.png",
       "pivot": [
         27,
@@ -2831,6 +2923,14 @@
           5
         ]
       },
+      "hd": {
+        "file": "units/a_hmg_team@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/a_hmg_team@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/a_hmg_team_mask.png",
       "pivot": [
         26,
@@ -2935,6 +3035,14 @@
           9
         ]
       },
+      "hd": {
+        "file": "units/b_at_rocket_team@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/b_at_rocket_team@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/b_at_rocket_team_mask.png",
       "pivot": [
         34,
@@ -3029,6 +3137,14 @@
           2,
           2
         ]
+      },
+      "hd": {
+        "file": "units/b_commander@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/b_commander@2x_mask.png",
+        "upscaled": true
       },
       "mask": "units/b_commander_mask.png",
       "pivot": [
@@ -3137,6 +3253,14 @@
           8
         ]
       },
+      "hd": {
+        "file": "units/b_grenadiers@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/b_grenadiers@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/b_grenadiers_mask.png",
       "pivot": [
         33,
@@ -3145,6 +3269,12 @@
       "squad_size": 4.0
     },
     "x_ambush_cell": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_ambush_cell.png",
@@ -3168,7 +3298,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3186,7 +3354,14 @@
       "g12_fit": {
         "fitting": "LEAF CAPE"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_ambush_cell_mask.png",
+      "hd": {
+        "file": "units/x_ambush_cell@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_ambush_cell@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_ambush_cell_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3194,6 +3369,12 @@
       ]
     },
     "x_anchor_tech": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_anchor_tech.png",
@@ -3217,7 +3398,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3235,7 +3454,14 @@
       "g12_fit": {
         "fitting": "FRAME PACK, TRIPOD LEGS"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_anchor_tech_mask.png",
+      "hd": {
+        "file": "units/x_anchor_tech@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_anchor_tech@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_anchor_tech_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3243,6 +3469,12 @@
       ]
     },
     "x_broker": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_broker.png",
@@ -3266,7 +3498,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3284,7 +3554,14 @@
       "g12_fit": {
         "fitting": "BRIMMED HAT, CASE"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_broker_mask.png",
+      "hd": {
+        "file": "units/x_broker@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_broker@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_broker_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3292,6 +3569,12 @@
       ]
     },
     "x_cell_at": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_cell_at.png",
@@ -3315,7 +3598,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3333,7 +3654,14 @@
       "g12_fit": {
         "fitting": "ROCKET TUBE SLUNG ON THE BACK"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_cell_at_mask.png",
+      "hd": {
+        "file": "units/x_cell_at@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_cell_at@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_cell_at_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3341,6 +3669,12 @@
       ]
     },
     "x_cell_sapper": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_cell_sapper.png",
@@ -3364,7 +3698,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3382,7 +3754,14 @@
       "g12_fit": {
         "fitting": "SHOVEL AND SATCHEL"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_cell_sapper_mask.png",
+      "hd": {
+        "file": "units/x_cell_sapper@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_cell_sapper@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_cell_sapper_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3390,6 +3769,12 @@
       ]
     },
     "x_death_assault": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_death_assault.png",
@@ -3413,7 +3798,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3431,7 +3854,14 @@
       "g12_fit": {
         "fitting": "SLUNG SHIELD, SHOULDER PLATES"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_death_assault_mask.png",
+      "hd": {
+        "file": "units/x_death_assault@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_death_assault@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_death_assault_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3439,6 +3869,12 @@
       ]
     },
     "x_ghost_infiltrator": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_ghost_infiltrator.png",
@@ -3462,7 +3898,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3480,7 +3954,14 @@
       "g12_fit": {
         "fitting": "ROPE COIL, GRAPNEL"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_ghost_infiltrator_mask.png",
+      "hd": {
+        "file": "units/x_ghost_infiltrator@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_ghost_infiltrator@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_ghost_infiltrator_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3488,6 +3969,12 @@
       ]
     },
     "x_pmc_assault": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_pmc_assault.png",
@@ -3511,7 +3998,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3529,7 +4054,14 @@
       "g12_fit": {
         "fitting": "SHOULDER PLATES, RAM ON THE BACK"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_pmc_assault_mask.png",
+      "hd": {
+        "file": "units/x_pmc_assault@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_pmc_assault@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_pmc_assault_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3537,6 +4069,12 @@
       ]
     },
     "x_pmc_rifle": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_pmc_rifle.png",
@@ -3560,7 +4098,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3578,7 +4154,14 @@
       "g12_fit": {
         "fitting": "RUCKSACK WITH BEDROLL"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_pmc_rifle_mask.png",
+      "hd": {
+        "file": "units/x_pmc_rifle@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_pmc_rifle@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_pmc_rifle_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3586,6 +4169,12 @@
       ]
     },
     "x_pmc_sniper": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_pmc_sniper.png",
@@ -3609,7 +4198,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3627,7 +4254,14 @@
       "g12_fit": {
         "fitting": "RIFLE CASE, HOOD FRINGE"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_pmc_sniper_mask.png",
+      "hd": {
+        "file": "units/x_pmc_sniper@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_pmc_sniper@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_pmc_sniper_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3635,6 +4269,12 @@
       ]
     },
     "x_shadow_decoy": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_shadow_decoy.png",
@@ -3658,7 +4298,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3676,7 +4354,14 @@
       "g12_fit": {
         "fitting": "DECOY BALLOON PACKS"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_shadow_decoy_mask.png",
+      "hd": {
+        "file": "units/x_shadow_decoy@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_shadow_decoy@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_shadow_decoy_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3684,6 +4369,12 @@
       ]
     },
     "x_shadow_pathfinder": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_shadow_pathfinder.png",
@@ -3707,7 +4398,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3725,7 +4454,14 @@
       "g12_fit": {
         "fitting": "BEACON POLE, MARKER FLAGS"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_shadow_pathfinder_mask.png",
+      "hd": {
+        "file": "units/x_shadow_pathfinder@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_shadow_pathfinder@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_shadow_pathfinder_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3733,6 +4469,12 @@
       ]
     },
     "x_shadow_signal": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_shadow_signal.png",
@@ -3756,7 +4498,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3774,7 +4554,14 @@
       "g12_fit": {
         "fitting": "DISH ON A MAST"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_shadow_signal_mask.png",
+      "hd": {
+        "file": "units/x_shadow_signal@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_shadow_signal@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_shadow_signal_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3782,6 +4569,12 @@
       ]
     },
     "x_sleeper_cell": {
+      "anim12_inf": {
+        "base": 20,
+        "note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames",
+        "nvg12": 19,
+        "v": 1
+      },
       "facings": 4.0,
       "fh": 64.0,
       "file": "units/x_sleeper_cell.png",
@@ -3805,7 +4598,45 @@
         "die_0_nvg_down",
         "run_3_nvg_down",
         "die_1_nvg_down",
-        "die_2_nvg_down"
+        "die_2_nvg_down",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "run_1",
+        "run_2",
+        "run_4",
+        "run_5",
+        "idle_0",
+        "idle_1",
+        "fire_s",
+        "reload_0",
+        "reload_1",
+        "throw_0",
+        "throw_1",
+        "crawl_0",
+        "crawl_1",
+        "walk_0_nvg_down",
+        "walk_1_nvg_down",
+        "walk_2_nvg_down",
+        "walk_3_nvg_down",
+        "walk_4_nvg_down",
+        "walk_5_nvg_down",
+        "run_1_nvg_down",
+        "run_2_nvg_down",
+        "run_4_nvg_down",
+        "run_5_nvg_down",
+        "idle_0_nvg_down",
+        "idle_1_nvg_down",
+        "fire_s_nvg_down",
+        "reload_0_nvg_down",
+        "reload_1_nvg_down",
+        "throw_0_nvg_down",
+        "throw_1_nvg_down",
+        "crawl_0_nvg_down",
+        "crawl_1_nvg_down"
       ],
       "fw": 80.0,
       "g10": {
@@ -3823,7 +4654,14 @@
       "g12_fit": {
         "fitting": "FLAT CAP, LONG COAT"
       },
-      "mask": "res://assets/art/g10_coalition/units/x_sleeper_cell_mask.png",
+      "hd": {
+        "file": "units/x_sleeper_cell@2x.png",
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body",
+        "k": 2,
+        "mask": "units/x_sleeper_cell@2x_mask.png",
+        "upscaled": true
+      },
+      "mask": "units/x_sleeper_cell_mask.png",
       "nvg_offset": 10.0,
       "pivot": [
         40.0,
@@ -3851,10 +4689,40 @@
           "move_b"
         ]
       },
+      "anim12": {
+        "added": 12,
+        "kind": "heli",
+        "motion12": 1,
+        "weapon": "rail"
+      },
       "anim61": {
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.3,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3"
+        ],
         "muzzle": [
           [
             11.0,
@@ -3888,6 +4756,10 @@
             15.0,
             -4.0
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
         ],
         "smoke": [
           [
@@ -3940,7 +4812,19 @@
         "parked",
         "bank_l",
         "bank_r",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1"
       ],
       "fw": 97,
       "g12_fit": {
@@ -3960,6 +4844,14 @@
         "landed",
         "parked"
       ],
+      "hd": {
+        "file": "units/a_g71_conductor@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/a_g71_conductor@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/a_g71_conductor_mask.png",
       "pivot": [
         45,
@@ -3983,11 +4875,67 @@
           45.0,
           45.0
         ]
+      },
+      "spin12": {
+        "drawn": "motion-blurred blade streaks over a faint disc at the hubs found in the picture; one loop = one blade interval",
+        "file": "units/a_g71_conductor_spin.png",
+        "hd_file": "units/a_g71_conductor_spin@2x.png",
+        "hd_upscaled": true,
+        "hz": {
+          "idle": 24.0,
+          "move": 30.0,
+          "work": 30.0
+        },
+        "n": 6,
+        "part": "rotor",
+        "ramp_s": 0.8,
+        "rows_with_part": 8,
+        "skip": []
       }
     },
     "a_laser_tank": {
+      "anim12": {
+        "added": 18,
+        "kind": "track",
+        "motion12": 1,
+        "weapon": "beam"
+      },
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.02,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "tracked"
+          ],
+          "track": {
+            "drawn": "tread bars over the running gear; bottom run goes back, top run forward",
+            "links_per_cycle": 3.0,
+            "pitch_m": 0.5
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 2.66666666666667,
         "muzzle": [
           [
             51.0,
@@ -4023,6 +4971,10 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             0.0,
@@ -4062,6 +5014,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1.0
       },
       "facings": 8.0,
@@ -4074,7 +5028,25 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 96,
       "g12_fit": {
@@ -4086,6 +5058,14 @@
           0
         ]
       },
+      "hd": {
+        "file": "units/a_laser_tank@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/a_laser_tank@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/a_laser_tank_mask.png",
       "pivot": [
         44,
@@ -4093,8 +5073,48 @@
       ]
     },
     "a_mlrs": {
+      "anim12": {
+        "added": 18,
+        "kind": "track",
+        "motion12": 1,
+        "weapon": "rocket"
+      },
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.06,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "tracked"
+          ],
+          "track": {
+            "drawn": "tread bars over the running gear; bottom run goes back, top run forward",
+            "links_per_cycle": 3.0,
+            "pitch_m": 0.5
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 2.66666666666667,
         "muzzle": [
           [
             12.0,
@@ -4130,6 +5150,10 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             0.0,
@@ -4169,6 +5193,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1.0
       },
       "facings": 8.0,
@@ -4181,7 +5207,25 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 84,
       "g12_fit": {
@@ -4192,6 +5236,14 @@
           0,
           0
         ]
+      },
+      "hd": {
+        "file": "units/a_mlrs@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/a_mlrs@2x_mask.png",
+        "upscaled": true
       },
       "mask": "units/a_mlrs_mask.png",
       "pivot": [
@@ -4218,10 +5270,40 @@
           "sling_b"
         ]
       },
+      "anim12": {
+        "added": 12,
+        "kind": "heli",
+        "motion12": 1,
+        "weapon": "mg"
+      },
       "anim61": {
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.03,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3"
+        ],
         "muzzle": [
           [
             9.0,
@@ -4255,6 +5337,10 @@
             13.0,
             -8.0
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
         ],
         "smoke": [
           [
@@ -4311,7 +5397,19 @@
         "unload",
         "bank_l",
         "bank_r",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1"
       ],
       "fw": 105,
       "g12_fit": {
@@ -4328,6 +5426,14 @@
         "parked",
         "unload"
       ],
+      "hd": {
+        "file": "units/a_transport_gunship@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/a_transport_gunship@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/a_transport_gunship_mask.png",
       "pivot": [
         49,
@@ -4357,11 +5463,67 @@
         "hook_dz": 3.0,
         "hook_frame": "sling_hook",
         "load_dy": 14.0
+      },
+      "spin12": {
+        "drawn": "motion-blurred blade streaks over a faint disc at the hubs found in the picture; one loop = one blade interval",
+        "file": "units/a_transport_gunship_spin.png",
+        "hd_file": "units/a_transport_gunship_spin@2x.png",
+        "hd_upscaled": true,
+        "hz": {
+          "idle": 24.0,
+          "move": 30.0,
+          "work": 30.0
+        },
+        "n": 6,
+        "part": "rotor",
+        "ramp_s": 0.8,
+        "rows_with_part": 8,
+        "skip": []
       }
     },
     "a_ugv": {
+      "anim12": {
+        "added": 18,
+        "kind": "track",
+        "motion12": 1,
+        "weapon": "gun"
+      },
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.12,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "tracked"
+          ],
+          "track": {
+            "drawn": "tread bars over the running gear; bottom run goes back, top run forward",
+            "links_per_cycle": 3.0,
+            "pitch_m": 0.5
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 2.66666666666667,
         "muzzle": [
           [
             9.0,
@@ -4397,6 +5559,10 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             -1.0,
@@ -4436,6 +5602,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1.0
       },
       "facings": 8.0,
@@ -4448,7 +5616,25 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 48,
       "g12_fit": {
@@ -4459,6 +5645,14 @@
           0,
           0
         ]
+      },
+      "hd": {
+        "file": "units/a_ugv@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/a_ugv@2x_mask.png",
+        "upscaled": true
       },
       "mask": "units/a_ugv_mask.png",
       "pivot": [
@@ -4479,10 +5673,40 @@
           "move_b"
         ]
       },
+      "anim12": {
+        "added": 12,
+        "kind": "fan",
+        "motion12": 1,
+        "weapon": "mg"
+      },
       "anim61": {
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.03,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3"
+        ],
         "muzzle": [
           [
             19.0,
@@ -4516,6 +5740,10 @@
             24.0,
             -10.0
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
         ],
         "smoke": [
           [
@@ -4567,7 +5795,19 @@
         "fire",
         "damaged",
         "bank_l",
-        "bank_r"
+        "bank_r",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1"
       ],
       "fw": 208,
       "g12_fit": {
@@ -4627,15 +5867,79 @@
           3.5
         ]
       },
+      "hd": {
+        "file": "units/cn_vanta_b@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/cn_vanta_b@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/cn_vanta_b_mask.png",
       "pivot": [
         104,
         92
-      ]
+      ],
+      "spin12": {
+        "drawn": "motion-blurred blade streaks over a faint disc at the hubs found in the picture; one loop = one blade interval",
+        "file": "units/cn_vanta_b_spin.png",
+        "hd_file": "units/cn_vanta_b_spin@2x.png",
+        "hd_upscaled": true,
+        "hz": {
+          "idle": 12.0,
+          "move": 16.0,
+          "work": 16.0
+        },
+        "n": 6,
+        "part": "fan",
+        "ramp_s": 0.4,
+        "rows_with_part": 8,
+        "skip": []
+      }
     },
     "g71_hunter_tank": {
+      "anim12": {
+        "added": 18,
+        "kind": "track",
+        "motion12": 1,
+        "weapon": "mg"
+      },
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.03,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "tracked"
+          ],
+          "track": {
+            "drawn": "tread bars over the running gear; bottom run goes back, top run forward",
+            "links_per_cycle": 3.0,
+            "pitch_m": 0.5
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 2.66666666666667,
         "muzzle": [
           [
             51.0,
@@ -4671,6 +5975,10 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             0.0,
@@ -4710,6 +6018,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1.0
       },
       "facings": 8.0,
@@ -4722,7 +6032,25 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 96,
       "g12_fit": {
@@ -4739,6 +6067,14 @@
         "mark": "hunter",
         "src_group": "g6_units"
       },
+      "hd": {
+        "file": "units/g71_hunter_tank@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/g71_hunter_tank@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/g71_hunter_tank_mask.png",
       "pivot": [
         44,
@@ -4746,8 +6082,43 @@
       ]
     },
     "g71_robot_mule": {
+      "anim12": {
+        "added": 12,
+        "kind": "wheel",
+        "motion12": 1,
+        "weapon": "none"
+      },
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "wheeled"
+          ],
+          "roll": {
+            "deg_per_frame": 27.0,
+            "drawn": "five lugs on the tyre and five hub bolts redrawn over each wheel of the picture, turned 27 deg a frame",
+            "sym": 5,
+            "wheel_r_m": 0.4
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 2.65258238486492,
         "muzzle": [
           [
             21.0,
@@ -4822,6 +6193,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1.0
       },
       "facings": 8.0,
@@ -4835,7 +6208,19 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 64,
       "g12_fit": {
@@ -4852,6 +6237,14 @@
         "mark": "mule",
         "src_group": "g5_units"
       },
+      "hd": {
+        "file": "units/g71_robot_mule@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/g71_robot_mule@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/g71_robot_mule_mask.png",
       "pivot": [
         32,
@@ -4859,8 +6252,48 @@
       ]
     },
     "g71_ugv_mg": {
+      "anim12": {
+        "added": 18,
+        "kind": "track",
+        "motion12": 1,
+        "weapon": "mg"
+      },
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.03,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "tracked"
+          ],
+          "track": {
+            "drawn": "tread bars over the running gear; bottom run goes back, top run forward",
+            "links_per_cycle": 3.0,
+            "pitch_m": 0.5
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 2.66666666666667,
         "muzzle": [
           [
             9.0,
@@ -4896,6 +6329,10 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             -1.0,
@@ -4935,6 +6372,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1.0
       },
       "facings": 8.0,
@@ -4947,7 +6386,25 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 48,
       "g12_fit": {
@@ -4964,6 +6421,14 @@
         "mark": "ugv",
         "src_group": "g6_units"
       },
+      "hd": {
+        "file": "units/g71_ugv_mg@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/g71_ugv_mg@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/g71_ugv_mg_mask.png",
       "pivot": [
         24,
@@ -4973,10 +6438,34 @@
     "g7_a_strike_drone": {
       "air": true,
       "altitude": 16.0,
+      "anim12": {
+        "added": 6,
+        "kind": "quad",
+        "motion12": 1,
+        "weapon": "none"
+      },
+      "anim12_unarmed": true,
       "anim61": {
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3"
+        ],
         "muzzle": [
           [
             11.0,
@@ -5060,7 +6549,13 @@
         "release",
         "dive",
         "trail",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3"
       ],
       "fw": 38,
       "g12_fit": {
@@ -5082,6 +6577,14 @@
         "raw_bytes": 372096.0,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
+      "hd": {
+        "file": "units/g7_a_strike_drone@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/g7_a_strike_drone@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/g7_a_strike_drone_mask.png",
       "pivot": [
         19,
@@ -5095,11 +6598,61 @@
           6.0,
           3.0
         ]
+      },
+      "spin12": {
+        "drawn": "motion-blurred blade streaks over a faint disc at the hubs found in the picture; one loop = one blade interval",
+        "file": "units/g7_a_strike_drone_spin.png",
+        "hd_file": "units/g7_a_strike_drone_spin@2x.png",
+        "hd_upscaled": true,
+        "hz": {
+          "idle": 24.0,
+          "move": 30.0,
+          "work": 30.0
+        },
+        "n": 6,
+        "part": "rotor",
+        "ramp_s": 0.8,
+        "rows_with_part": 8,
+        "skip": []
       }
     },
     "g8_b_cargo_carrier": {
+      "anim12": {
+        "added": 12,
+        "kind": "track",
+        "motion12": 1,
+        "weapon": "none"
+      },
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "kinds": [
+            "tracked"
+          ],
+          "track": {
+            "drawn": "tread bars over the running gear; bottom run goes back, top run forward",
+            "links_per_cycle": 3.0,
+            "pitch_m": 0.5
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 2.66666666666667,
         "muzzle": [
           [
             29.0,
@@ -5174,6 +6727,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1.0
       },
       "facings": 8.0,
@@ -5186,7 +6741,19 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 64,
       "g12_fit": {
@@ -5223,6 +6790,14 @@
           1.95
         ]
       },
+      "hd": {
+        "file": "units/g8_b_cargo_carrier@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/g8_b_cargo_carrier@2x_mask.png",
+        "upscaled": true
+      },
       "mask": "units/g8_b_cargo_carrier_mask.png",
       "pivot": [
         32,
@@ -5230,8 +6805,146 @@
       ]
     },
     "m_colossus": {
+      "anim12": {
+        "added": 26,
+        "kind": "walker4",
+        "motion12": 1,
+        "weapon": "rail"
+      },
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.3,
+        "motion12": {
+          "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)",
+          "gait": {
+            "duty": 0.75,
+            "feet_x": [
+              [
+                -0.3,
+                0.2,
+                -0.2,
+                0.6
+              ],
+              [
+                0.3,
+                0.0,
+                -0.4,
+                0.4
+              ],
+              [
+                0.6,
+                -0.2,
+                -0.3,
+                0.2
+              ],
+              [
+                0.4,
+                -0.4,
+                0.3,
+                0.0
+              ],
+              [
+                0.2,
+                -0.3,
+                0.6,
+                -0.2
+              ],
+              [
+                0.0,
+                0.3,
+                0.4,
+                -0.4
+              ],
+              [
+                -0.2,
+                0.6,
+                0.2,
+                -0.3
+              ],
+              [
+                -0.4,
+                0.4,
+                0.0,
+                0.3
+              ]
+            ],
+            "feet_z": [
+              [
+                0.2828,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.2828,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.2828,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.2828,
+                0.0
+              ],
+              [
+                0.0,
+                0.2828,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.2828,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.2828
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.2828
+              ]
+            ],
+            "legs": 4,
+            "legs_index": "0 hind side A, 1 hind side B, 2 fore side A, 3 fore side B",
+            "order": "lateral sequence: hind A, fore A, hind B, fore B (A/B the two sides)",
+            "phase": [
+              0.0,
+              0.5,
+              0.25,
+              0.75
+            ],
+            "pose": "picture legs: each leg pivots at the hip and its foot is moved by this function (shear along the leg), not a two-bone solve",
+            "stride_m": 1.6
+          },
+          "kinds": [
+            "walker"
+          ]
+        },
         "move": [
           "walk_0",
           "walk_1",
@@ -5240,6 +6953,17 @@
           "walk_4",
           "walk_5"
         ],
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 2.5,
         "muzzle": [
           [
             39.0,
@@ -5276,6 +7000,10 @@
         ],
         "pulse": "pulse",
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             2.0,
@@ -5310,6 +7038,20 @@
             -52.0
           ]
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "turnstep12_l": [
+          "turnstep12_l_0",
+          "turnstep12_l_1",
+          "turnstep12_l_2",
+          "turnstep12_l_3"
+        ],
+        "turnstep12_r": [
+          "turnstep12_r_0",
+          "turnstep12_r_1",
+          "turnstep12_r_2",
+          "turnstep12_r_3"
+        ],
         "v": 1.0
       },
       "facings": 8.0,
@@ -5329,7 +7071,33 @@
         "walk_5",
         "recoil",
         "damaged",
-        "pulse"
+        "pulse",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12",
+        "turnstep12_l_0",
+        "turnstep12_l_1",
+        "turnstep12_l_2",
+        "turnstep12_l_3",
+        "turnstep12_r_0",
+        "turnstep12_r_1",
+        "turnstep12_r_2",
+        "turnstep12_r_3"
       ],
       "fw": 108,
       "g12_fit": {
@@ -5345,6 +7113,14 @@
         "base": "m_colossus",
         "blend": "hive9",
         "silhouette": "colossus"
+      },
+      "hd": {
+        "file": "units/m_colossus@2x.png",
+        "fitting_2x": true,
+        "how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body; the modelled fitting re-rendered at real 2x density over the old columns",
+        "k": 2,
+        "mask": "units/m_colossus@2x_mask.png",
+        "upscaled": true
       },
       "mask": "units/m_colossus_mask.png",
       "pivot": [
