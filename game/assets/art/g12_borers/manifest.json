@@ -13,30 +13,78 @@
     "icons/a_mb_viper.png": "e12709eddf6f34a2106592410d7729e0",
     "icons/a_mb_watchdog.png": "2aa896b48d7e6ff6fd44f501ff7914a6",
     "icons/a_mb_wraith.png": "d5e1916af577f573788fe16041453326",
-    "units/a_mb_atlas.png": "1ff50a8b66b4ff87774a64635b983154",
-    "units/a_mb_atlas_mask.png": "d931e01171730e0988a89774674af64d",
-    "units/a_mb_badger.png": "9dc6b70d1e819f81194d11eba5f0e77f",
-    "units/a_mb_badger_mask.png": "dff134b1ca803633006512f595a105ef",
-    "units/a_mb_delver.png": "1770829b4ecac78eb785f29e236c9188",
-    "units/a_mb_delver_mask.png": "6af1083a5abb499e86656461eb40e8b7",
-    "units/a_mb_ironclad.png": "748a0361d7432986a46fa8ba7eaac085",
-    "units/a_mb_ironclad_mask.png": "91cbe54fddda9dd567f4dc046d210e1c",
-    "units/a_mb_leviathan.png": "029cd95b3e092fdefdf47935bab5bee4",
-    "units/a_mb_leviathan_mask.png": "bd5da9c5a6c99c9f5ece109e08eab179",
-    "units/a_mb_needle.png": "caf4b631eddc3dd8beb616482e761043",
-    "units/a_mb_needle_mask.png": "0bcf61f683f18cd6a2771b9e7b6bd3a8",
-    "units/a_mb_phantom.png": "cb4a6feb94e6b50378578acf3c02366b",
-    "units/a_mb_phantom_mask.png": "ab650e3ff7e756fcf14c28f3b77ff940",
-    "units/a_mb_striker.png": "669e2fb11a90ec042ab89022fa8c7073",
-    "units/a_mb_striker_mask.png": "3acf7fb37873d74ad31813bf998bbc2f",
-    "units/a_mb_titan.png": "b2ee78481b7eb6ffc4914018461dcd9d",
-    "units/a_mb_titan_mask.png": "60d8b0bd296acda3367655ee59aad0e8",
-    "units/a_mb_viper.png": "124b3c8880b9f8f1022cba8a3caba097",
-    "units/a_mb_viper_mask.png": "cc1166f4475cc8aaea365bd08ded6880",
-    "units/a_mb_watchdog.png": "23ab7fc8b6c1008101ffced1febb0590",
-    "units/a_mb_watchdog_mask.png": "302e268719028bb15f7aeea655c7154f",
-    "units/a_mb_wraith.png": "a8ec83d89f338dfbf0fb8e7e69b8713c",
-    "units/a_mb_wraith_mask.png": "1ff0790793b36c4dc2d8e0225ed7725e",
+    "units/a_mb_atlas.png": "ebb131f5a3016d6c985a761bfb7426b6",
+    "units/a_mb_atlas@2x.png": "100a7aefd37dfc10d01d6194f5478285",
+    "units/a_mb_atlas@2x_mask.png": "63c0402f317978fe1c875da14f130a23",
+    "units/a_mb_atlas_mask.png": "01913d2267a4e1f4044c4f8d6b6da863",
+    "units/a_mb_atlas_spin.png": "395e2e9c93dcf6ba06aed7f368680dad",
+    "units/a_mb_atlas_spin@2x.png": "ac45a9b0a77169d4483bd82afe7fd848",
+    "units/a_mb_badger.png": "8773834707df919c95c8086c35639632",
+    "units/a_mb_badger@2x.png": "5c7b8cae095679e04c01fdafee5ce420",
+    "units/a_mb_badger@2x_mask.png": "db30679f88649de128d54699772d772d",
+    "units/a_mb_badger_mask.png": "6423ffbe8bf9f2c3c066411b55b0c4d8",
+    "units/a_mb_badger_spin.png": "741422c8b21a856b004bd64232987be0",
+    "units/a_mb_badger_spin@2x.png": "4b68a1a444a305e31e2c613b4f850af1",
+    "units/a_mb_delver.png": "a393618cfab660e32c0b36b5d45c981e",
+    "units/a_mb_delver@2x.png": "e8d2ad2c7faaa9c24349d3996ea410ae",
+    "units/a_mb_delver@2x_mask.png": "32426b399ac7ef00692b7e87be96eebf",
+    "units/a_mb_delver_mask.png": "9458bcb9c1410cbffa8a0eba6dad619e",
+    "units/a_mb_delver_spin.png": "f4dd84b804d01748e73b3bbe2b355cb3",
+    "units/a_mb_delver_spin@2x.png": "377fd7bc13b85db93a051d44b1abdd4f",
+    "units/a_mb_ironclad.png": "bd8a301282fcd3a5f27a2306c171c801",
+    "units/a_mb_ironclad@2x.png": "642079b0f25ac88a114d3fd8fb71ae93",
+    "units/a_mb_ironclad@2x_mask.png": "7d0aeb2d9f833f7d2e292c5c68a57f1d",
+    "units/a_mb_ironclad_mask.png": "28f6972e489b5a4bd60615ce7f97343f",
+    "units/a_mb_ironclad_spin.png": "b27c2713005095a8a619ef4d6fae7c56",
+    "units/a_mb_ironclad_spin@2x.png": "7b3a324f7b4ea212613f22190225d24b",
+    "units/a_mb_leviathan.png": "b7aa3849900dfe6da1f86cecf4495e58",
+    "units/a_mb_leviathan@2x.png": "2cc4690b7c444a90d14d156a331484fe",
+    "units/a_mb_leviathan@2x_mask.png": "e3cec15bb86223122c63bde063279007",
+    "units/a_mb_leviathan_mask.png": "ea8bf51dc1fbb2e7cdf3630579ef3646",
+    "units/a_mb_leviathan_spin.png": "1ee5b27cc707ec3389d4802413130422",
+    "units/a_mb_leviathan_spin@2x.png": "b5037434064891495db617d5c512190e",
+    "units/a_mb_needle.png": "7d200c2d43047afb834ef554d5c65839",
+    "units/a_mb_needle@2x.png": "34f4975eb3ebcf2e9ea9218ba5ec5ddf",
+    "units/a_mb_needle@2x_mask.png": "8cc41012e4c628ff0dcdb736cc48a927",
+    "units/a_mb_needle_mask.png": "ecab6b0937ab1c7c749e7871e3a2b56c",
+    "units/a_mb_needle_spin.png": "6026ea75a54632f89c05963beff9eb98",
+    "units/a_mb_needle_spin@2x.png": "8c5038cf81128177f7670d764591fb8b",
+    "units/a_mb_phantom.png": "fc98c5a5c4e5aa4b3fa13158121eedaa",
+    "units/a_mb_phantom@2x.png": "643c3c9436496bed8b7f6a8c5ad03e0b",
+    "units/a_mb_phantom@2x_mask.png": "170c1d84f1a70398c8e59a3f83b9f729",
+    "units/a_mb_phantom_mask.png": "ce3e23d84a9958e07b0bc427e375c204",
+    "units/a_mb_phantom_spin.png": "ced4bf142ad3602b7ac0dc5bc0ce233e",
+    "units/a_mb_phantom_spin@2x.png": "fe220c3961029b94ebd28d922257bd79",
+    "units/a_mb_striker.png": "0edf9684c45a98ae364707448e7e592b",
+    "units/a_mb_striker@2x.png": "bca98bd623ea575e0025939c81da8d8a",
+    "units/a_mb_striker@2x_mask.png": "4781ee031e90505001eeb7d022dcbfb1",
+    "units/a_mb_striker_mask.png": "8f7f0606dfb3b23a3df05e979cdb1e76",
+    "units/a_mb_striker_spin.png": "4e6c85ed255aecc29f20d1515384f25a",
+    "units/a_mb_striker_spin@2x.png": "bac21e1f42dad0527f8f35624761e0cd",
+    "units/a_mb_titan.png": "43ca4edff04ef30a41eb4eea6367b566",
+    "units/a_mb_titan@2x.png": "507024470889a7a8762e53997f755c02",
+    "units/a_mb_titan@2x_mask.png": "c5af7cbfb8aef6f049d7498974dc1d57",
+    "units/a_mb_titan_mask.png": "5c4055df7cb7ef875529980f3f259fb2",
+    "units/a_mb_titan_spin.png": "ae2934cdf6e4f162302b17a9687891d5",
+    "units/a_mb_titan_spin@2x.png": "3d169e6343a36fe73ee72bb21c4a5944",
+    "units/a_mb_viper.png": "44fe6b2b4cd619411c5b294e58b30162",
+    "units/a_mb_viper@2x.png": "64583759ed849a9a51a0ee5efa86dc58",
+    "units/a_mb_viper@2x_mask.png": "b147331e541a4dc09a5192219b16f051",
+    "units/a_mb_viper_mask.png": "ca08d6fd1b5db48c12b955a67b35dd7b",
+    "units/a_mb_viper_spin.png": "be18fbcfdc7df80e98f87e4655442ec7",
+    "units/a_mb_viper_spin@2x.png": "644c2efa3e8b793d175d7fe74982036d",
+    "units/a_mb_watchdog.png": "3c5e05df1e36fa91724877329fbfc6d9",
+    "units/a_mb_watchdog@2x.png": "b56ba4fbc5d0df9c3e2785a4852169b8",
+    "units/a_mb_watchdog@2x_mask.png": "b84f3584656beed57efe26b6bca28a76",
+    "units/a_mb_watchdog_mask.png": "b59946ad1eafe7a3b632ae9644d5e9e8",
+    "units/a_mb_watchdog_spin.png": "79ac857e70f18cc22582e527f88d46c1",
+    "units/a_mb_watchdog_spin@2x.png": "cc3d58466756c9bcb276ead89cfad827",
+    "units/a_mb_wraith.png": "7468d2353c1ebe166c4a1a4e14c8cea8",
+    "units/a_mb_wraith@2x.png": "493b5ed4088173bb4550094ab35733c8",
+    "units/a_mb_wraith@2x_mask.png": "362c225bdf00b8f579cc710c2187247f",
+    "units/a_mb_wraith_mask.png": "dae6af50ecd374bbd72005f84377692f",
+    "units/a_mb_wraith_spin.png": "fb595d73baa0611948a3e735b5f1fccd",
+    "units/a_mb_wraith_spin@2x.png": "f8271636915a6b2910b9e3db2dbb6ec1",
     "wrecks/a_mb_atlas_wreck.png": "c33e1438c7d45f2c1c5fd183ca6036c3",
     "wrecks/a_mb_badger_wreck.png": "1a65a381d888822efa64b6fd0857bdf2",
     "wrecks/a_mb_delver_wreck.png": "6ff3448766d76b673fbaae299800672a",
@@ -295,8 +343,32 @@
   },
   "vehicles": {
     "a_mb_atlas": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 1.07
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 3.74,
         "muzzle": [
           [
             -2,
@@ -371,6 +443,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -386,7 +460,23 @@
         "bore_1",
         "bore_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 178,
       "g7": {
@@ -394,10 +484,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 2288016,
+        "bytes": 6019264,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -411,18 +507,72 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 7632640,
+        "raw_bytes": 19844864,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_atlas@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_atlas@2x_mask.png"
       },
       "mask": "units/a_mb_atlas_mask.png",
       "pivot": [
         79,
         88
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_atlas_spin.png",
+        "hd_file": "units/a_mb_atlas_spin@2x.png",
+        "hz": {
+          "idle": 0.6,
+          "move": 1.5,
+          "work": 3.6
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 3.0,
+        "rpm": [
+          1.0,
+          2.5,
+          6.0
+        ],
+        "skip": [],
+        "turn_per_loop": 0.1667
+      }
     },
     "a_mb_badger": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.04,
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.6
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.67,
         "muzzle": [
           [
             13,
@@ -458,6 +608,10 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             -3,
@@ -497,6 +651,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -512,7 +668,29 @@
         "bore_1",
         "bore_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 92,
       "g7": {
@@ -520,10 +698,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 830240,
+        "bytes": 2705084,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -537,18 +721,57 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 2178560,
+        "raw_bytes": 6971392,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_badger@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_badger@2x_mask.png"
       },
       "mask": "units/a_mb_badger_mask.png",
       "pivot": [
         46,
         48
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_badger_spin.png",
+        "hd_file": "units/a_mb_badger_spin@2x.png",
+        "hz": {
+          "idle": 0.8,
+          "move": 2.0,
+          "work": 4.8
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 1.5,
+        "rpm": [
+          2.0,
+          5.0,
+          12.0
+        ],
+        "skip": [],
+        "turn_per_loop": 0.25
+      }
     },
     "a_mb_delver": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.6
+          }
+        },
         "move": [
           "worm_0",
           "worm_1",
@@ -557,6 +780,15 @@
           "worm_4",
           "worm_5"
         ],
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.67,
         "muzzle": [
           [
             14,
@@ -631,6 +863,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -658,7 +892,23 @@
         "dive_4",
         "dive_5",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 156,
       "g7": {
@@ -666,10 +916,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 4407128,
+        "bytes": 7535200,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "dive_frames": [
@@ -691,7 +947,7 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 10762752,
+        "raw_bytes": 18590208,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
         "worm_frames": [
           "worm_0",
@@ -702,15 +958,96 @@
           "worm_5"
         ]
       },
+      "hd": {
+        "file": "units/a_mb_delver@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_delver@2x_mask.png"
+      },
       "mask": "units/a_mb_delver_mask.png",
       "pivot": [
         75,
         58
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_delver_spin.png",
+        "hd_file": "units/a_mb_delver_spin@2x.png",
+        "hz": {
+          "idle": 0.8,
+          "move": 2.4,
+          "work": 6.4
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 2.0,
+        "rpm": [
+          1.0,
+          3.0,
+          8.0
+        ],
+        "skip": [
+          "move",
+          "track_1",
+          "track_2",
+          "bore_0",
+          "bore_1",
+          "bore_2",
+          "worm_0",
+          "worm_1",
+          "worm_2",
+          "worm_3",
+          "worm_4",
+          "worm_5",
+          "dive_0",
+          "dive_1",
+          "dive_2",
+          "dive_3",
+          "dive_4",
+          "dive_5",
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "turn_l12",
+          "turn_r12",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
+        ],
+        "turn_per_loop": 0.125
+      }
     },
     "a_mb_ironclad": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.6
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.67,
         "muzzle": [
           [
             35,
@@ -785,6 +1122,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -800,7 +1139,23 @@
         "bore_1",
         "bore_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 158,
       "g7": {
@@ -808,10 +1163,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 1815820,
+        "bytes": 4767120,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -825,18 +1186,66 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 5460480,
+        "raw_bytes": 14197248,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_ironclad@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_ironclad@2x_mask.png"
       },
       "mask": "units/a_mb_ironclad_mask.png",
       "pivot": [
         74,
         65
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_ironclad_spin.png",
+        "hd_file": "units/a_mb_ironclad_spin@2x.png",
+        "hz": {
+          "idle": 0.9,
+          "move": 2.4,
+          "work": 5.4
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 2.5,
+        "rpm": [
+          1.5,
+          4.0,
+          9.0
+        ],
+        "skip": [],
+        "turn_per_loop": 0.1667
+      }
     },
     "a_mb_leviathan": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.9
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 4.44,
         "muzzle": [
           [
             -13,
@@ -911,6 +1320,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -926,7 +1337,23 @@
         "bore_1",
         "bore_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 254,
       "g7": {
@@ -934,10 +1361,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 5853916,
+        "bytes": 15462980,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -951,18 +1384,66 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 15443200,
+        "raw_bytes": 40152320,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_leviathan@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_leviathan@2x_mask.png"
       },
       "mask": "units/a_mb_leviathan_mask.png",
       "pivot": [
         113,
         126
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_leviathan_spin.png",
+        "hd_file": "units/a_mb_leviathan_spin@2x.png",
+        "hz": {
+          "idle": 0.64,
+          "move": 1.6,
+          "work": 3.2
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 4.0,
+        "rpm": [
+          0.8,
+          2.0,
+          4.0
+        ],
+        "skip": [],
+        "turn_per_loop": 0.125
+      }
     },
     "a_mb_needle": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.6
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.67,
         "muzzle": [
           [
             35,
@@ -1037,6 +1518,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1052,7 +1535,23 @@
         "bore_1",
         "bore_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 104,
       "g7": {
@@ -1060,10 +1559,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 585540,
+        "bytes": 1526532,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1077,18 +1582,66 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 2529280,
+        "raw_bytes": 6576128,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_needle@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_needle@2x_mask.png"
       },
       "mask": "units/a_mb_needle_mask.png",
       "pivot": [
         51,
         49
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_needle_spin.png",
+        "hd_file": "units/a_mb_needle_spin@2x.png",
+        "hz": {
+          "idle": 2.0,
+          "move": 6.0,
+          "work": 24.0
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 0.8,
+        "rpm": [
+          10.0,
+          30.0,
+          120.0
+        ],
+        "skip": [],
+        "turn_per_loop": 0.5
+      }
     },
     "a_mb_phantom": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.6
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.67,
         "muzzle": [
           [
             18,
@@ -1163,6 +1716,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1181,7 +1736,23 @@
         "level_1",
         "level_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 158,
       "g7": {
@@ -1189,10 +1760,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 1609504,
+        "bytes": 3663144,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1211,18 +1788,79 @@
           "level_2"
         ],
         "mirror": -1,
-        "raw_bytes": 7230080,
+        "raw_bytes": 16128640,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_phantom@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_phantom@2x_mask.png"
       },
       "mask": "units/a_mb_phantom_mask.png",
       "pivot": [
         78,
         69
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_phantom_spin.png",
+        "hd_file": "units/a_mb_phantom_spin@2x.png",
+        "hz": {
+          "idle": 1.0,
+          "move": 2.5,
+          "work": 6.0
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 1.5,
+        "rpm": [
+          2.0,
+          5.0,
+          12.0
+        ],
+        "skip": [
+          "bore_0",
+          "bore_1",
+          "bore_2",
+          "level_0",
+          "level_1",
+          "level_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
+        ],
+        "turn_per_loop": 0.2
+      }
     },
     "a_mb_striker": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.6
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.67,
         "muzzle": [
           [
             16,
@@ -1297,6 +1935,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1312,7 +1952,23 @@
         "bore_1",
         "bore_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 104,
       "g7": {
@@ -1320,10 +1976,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 1019020,
+        "bytes": 2683116,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1337,18 +1999,66 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 2795520,
+        "raw_bytes": 7268352,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_striker@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_striker@2x_mask.png"
       },
       "mask": "units/a_mb_striker_mask.png",
       "pivot": [
         49,
         56
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_striker_spin.png",
+        "hd_file": "units/a_mb_striker_spin@2x.png",
+        "hz": {
+          "idle": 1.2,
+          "move": 3.0,
+          "work": 9.0
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 1.0,
+        "rpm": [
+          4.0,
+          10.0,
+          30.0
+        ],
+        "skip": [],
+        "turn_per_loop": 0.3333
+      }
     },
     "a_mb_titan": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.6
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.67,
         "muzzle": [
           [
             28,
@@ -1423,6 +2133,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1438,7 +2150,23 @@
         "bore_1",
         "bore_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 134,
       "g7": {
@@ -1446,10 +2174,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 2968852,
+        "bytes": 7768940,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1463,18 +2197,66 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 4716800,
+        "raw_bytes": 12263680,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_titan@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_titan@2x_mask.png"
       },
       "mask": "units/a_mb_titan_mask.png",
       "pivot": [
         60,
         73
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_titan_spin.png",
+        "hd_file": "units/a_mb_titan_spin@2x.png",
+        "hz": {
+          "idle": 0.8,
+          "move": 2.4,
+          "work": 5.6
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 3.0,
+        "rpm": [
+          1.0,
+          3.0,
+          7.0
+        ],
+        "skip": [],
+        "turn_per_loop": 0.125
+      }
     },
     "a_mb_viper": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.6
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.67,
         "muzzle": [
           [
             32,
@@ -1549,6 +2331,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1564,7 +2348,23 @@
         "bore_1",
         "bore_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 100,
       "g7": {
@@ -1572,10 +2372,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 576136,
+        "bytes": 1519692,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1589,18 +2395,72 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 2112000,
+        "raw_bytes": 5491200,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_viper@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_viper@2x_mask.png"
       },
       "mask": "units/a_mb_viper_mask.png",
       "pivot": [
         48,
         40
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_viper_spin.png",
+        "hd_file": "units/a_mb_viper_spin@2x.png",
+        "hz": {
+          "idle": 1.0,
+          "move": 2.0,
+          "work": 6.0
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 1.0,
+        "rpm": [
+          10.0,
+          20.0,
+          60.0
+        ],
+        "skip": [],
+        "turn_per_loop": 1.0
+      }
     },
     "a_mb_watchdog": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.09,
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.6
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.67,
         "muzzle": [
           [
             49,
@@ -1636,6 +2496,10 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             0,
@@ -1675,6 +2539,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1690,7 +2556,29 @@
         "bore_1",
         "bore_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 104,
       "g7": {
@@ -1698,10 +2586,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 1310528,
+        "bytes": 4193480,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1715,18 +2609,66 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 2795520,
+        "raw_bytes": 8945664,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_watchdog@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_watchdog@2x_mask.png"
       },
       "mask": "units/a_mb_watchdog_mask.png",
       "pivot": [
         52,
         55
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_watchdog_spin.png",
+        "hd_file": "units/a_mb_watchdog_spin@2x.png",
+        "hz": {
+          "idle": 2.0,
+          "move": 6.0,
+          "work": 18.0
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 0.8,
+        "rpm": [
+          10.0,
+          30.0,
+          90.0
+        ],
+        "skip": [],
+        "turn_per_loop": 0.5
+      }
     },
     "a_mb_wraith": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked",
+            "spin"
+          ],
+          "track": {
+            "pitch_m": 0.6
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.67,
         "muzzle": [
           [
             16,
@@ -1801,6 +2743,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1816,7 +2760,23 @@
         "bore_1",
         "bore_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12",
+        "bore12_0",
+        "bore12_1",
+        "bore12_2",
+        "bore12_3",
+        "bore12_4",
+        "bore12_5"
       ],
       "fw": 108,
       "g7": {
@@ -1824,10 +2784,16 @@
         "bore_frames": [
           "bore_0",
           "bore_1",
-          "bore_2"
+          "bore_2",
+          "bore12_0",
+          "bore12_1",
+          "bore12_2",
+          "bore12_3",
+          "bore12_4",
+          "bore12_5"
         ],
         "budget": 2097152,
-        "bytes": 698448,
+        "bytes": 1851500,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1841,14 +2807,38 @@
           "bore_2"
         ],
         "mirror": -1,
-        "raw_bytes": 2626560,
+        "raw_bytes": 6829056,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_mb_wraith@2x.png",
+        "k": 2,
+        "mask": "units/a_mb_wraith@2x_mask.png"
       },
       "mask": "units/a_mb_wraith_mask.png",
       "pivot": [
         51,
         49
-      ]
+      ],
+      "spin12": {
+        "file": "units/a_mb_wraith_spin.png",
+        "hd_file": "units/a_mb_wraith_spin@2x.png",
+        "hz": {
+          "idle": 1.2,
+          "move": 3.0,
+          "work": 9.0
+        },
+        "n": 6,
+        "part": "cutter",
+        "ramp_s": 1.0,
+        "rpm": [
+          4.0,
+          10.0,
+          30.0
+        ],
+        "skip": [],
+        "turn_per_loop": 0.3333
+      }
     }
   },
   "version": 2
