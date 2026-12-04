@@ -47,3 +47,9 @@ commented at the line it touches.
 
 Result after the fixes: test_art_machine, test_view5, test_anim61, test_elevation and test_art_unique12 pass
 (39 of 39). The three failures waiting on owner decisions are unchanged.
+
+A wider run after the fixes (62 art, view, map, scenario and AI test files) found one more: the muzzle-flash
+table (`assets/art/muzzle7.json`, built from the art by `tools/art/muzzle7_gen.gd`) still held the Overlord's tip
+points from before it was drawn at 97%. The table was regenerated; only the 14 redrawn units' entries changed.
+test_muzzle7, test_vfx61, test_turret7, test_wallturret7, test_look7, test_anim61 and test_art_machine then pass
+(68 of 68). The rest of that run: 387 passed; the only failures were the three waiting on owner decisions.
