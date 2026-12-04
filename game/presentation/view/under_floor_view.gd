@@ -1066,6 +1066,18 @@ func _hostile_def(owner: int) -> String:
 	return String(spawns[0]) if not spawns.is_empty() else role
 
 
+## G12 MOTION12: the spin layer ArtCatalog.entity_sprite attached (cutter head / rotor), over the body at the same
+## anchor and modulate. A borer posted with "boring" spins at its work speed (the proxy carries it), spooling up over
+## its ramp_s. Draw-only.
+func _draw_spin12(spr: Dictionary, anchor: Vector2, mod: Color) -> void:
+	var s12 = spr.get("spin")
+	if not (s12 is Dictionary):
+		return
+	var st: Texture2D = s12.get("texture")
+	if st != null:
+		draw_texture(st, anchor + (s12.get("offset", Vector2.ZERO) as Vector2), mod)
+
+
 func _draw_unit(slot: Dictionary) -> void:
 	var u: Dictionary = slot.unit
 	var cell: Vector2 = slot.cell
@@ -1093,6 +1105,7 @@ func _draw_unit(slot: Dictionary) -> void:
 		draw_texture_rect(tex, Rect2(anchor + Vector2(-off.x, off.y), Vector2(-tex.get_size().x, tex.get_size().y)), false, mod)
 	else:
 		draw_texture(tex, anchor + off, mod)
+	_draw_spin12(spr, anchor, mod)
 	if hostile:
 		return
 	var hp := float(u.get("hp", 1)) / maxf(1.0, float(u.get("max_hp", 1)))

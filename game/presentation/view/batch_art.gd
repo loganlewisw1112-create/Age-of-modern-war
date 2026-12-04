@@ -36,6 +36,171 @@ func forget(id: int) -> void:
 	_ec.erase(id)
 
 
+# ---------------------------------------------------------------- G12 slice 12 (HD12): hi-def unit sheets
+## A unit entry with "hd": {"k": 2, "file", "mask"} has a sheet rendered at twice the pixel density. With hi-def on
+## (default; ART_HD=0 in the environment turns it off) cache_unit packs that sheet instead, into a separate atlas whose
+## pages are drawn with linear filtering and mipmaps. Every number the rest of the view sees (c[3], c[34], the tb / sz /
+## off tables, out_src, out_off, out_dsz) stays in NORMAL sheet pixels: an HD page index is HD_BASE + page and its
+## source rects are multiplied by HD_K at the one place that samples the texture (page_src), so the unit is drawn at
+## half the hi-def size at the same ground point. Cells carry an HD_GAP px clear border (mip level 2, zoom 0.5 on a
+## half-size sheet, still keeps a 2 px gutter). The hi-def file loads the first time a unit of that type is cached.
+const HD_BASE := 1 << 12
+const HD_K := 2
+const HD_GAP := 8
+var hd := hd_default()
+var hd_atlas = BatchAtlas.new()
+var hd_tex: Array = []          # hd page index -> CanvasTexture (linear, mipmaps) once flushed
+
+
+static func hd_default() -> bool:
+	return OS.get_environment("ART_HD") != "0"
+
+
+## Texture of atlas page `page` (normal or HD).
+func page_texture(page: int) -> Texture2D:
+	if page >= HD_BASE:
+		return hd_tex[page - HD_BASE] if page - HD_BASE < hd_tex.size() else null
+	return atlas.texture(page)
+
+
+## Texture-pixel source rect of a normal-pixel rect on page `page`.
+static func page_src(page: int, r: Rect2) -> Rect2:
+	return Rect2(r.position * HD_K, r.size * HD_K) if page >= HD_BASE else r
+
+
+## Uploads dirty hi-def pages with their mipmaps. Call once per frame before drawing (after atlas.flush()).
+func hd_flush() -> void:
+	for i in hd_atlas.pages.size():
+		var p: Dictionary = hd_atlas.pages[i]
+		if not bool(p.dirty):
+			continue
+		p.dirty = false
+		hd_atlas.uploads += 1
+		var im: Image = (p.img as Image).duplicate()
+		im.generate_mipmaps()
+		if p.tex == null or (p.tex as ImageTexture).get_size() != Vector2(im.get_size()):
+			p.tex = ImageTexture.create_from_image(im)
+		else:
+			(p.tex as ImageTexture).update(im)
+		while hd_tex.size() <= i:
+			hd_tex.append(null)
+		var ct := CanvasTexture.new()
+		ct.diffuse_texture = p.tex
+		ct.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		hd_tex[i] = ct
+
+
+## Hi-def spec of a unit spec ({} = none): the normal spec with the hi-def file, cell and pivot times HD_K and a packing
+## block that stores every column as a cell (block A empty). Cached in s.hds; independent of the hd switch.
+static func hd_spec(s: Dictionary) -> Dictionary:
+	if s.is_empty():
+		return {}
+	if s.has("hds"):
+		return s.hds
+	var r := {}
+	var h = (s.spec as Dictionary).get("hd")
+	# Four-facing sheets (Shadow Coalition aircraft and drones) keep the normal sheet: tests/test_g10_content pins their
+	# atlas region and frame size, and their @2x files are enlargements, not hi-def (docs/g12/HD12_CONTRACT.md).
+	if h is Dictionary and int(h.get("k", 0)) == HD_K and String(h.get("file", "")) != "" 			and int((s.spec as Dictionary).get("facings", 8)) == 8:
+		var blk: Dictionary = s.get("blk", {})
+		var split := not blk.is_empty()
+		r = {"file": String(h.file), "mask": String(h.get("mask", "")), "k": HD_K, "fw": int(s.fw) * HD_K, "fh": int(s.fh) * HD_K,
+			"pivot": (s.pivot as Vector2) * HD_K, "n": int(s.n), "spec": s.spec,
+			"nfile": String(s.file), "nmask": String(s.mask), "nfw": int(s.fw), "nfh": int(s.fh),   # (no back reference: s holds hs)
+			"blk": {"b": int(blk.b) if split else int(s.n), "keep": blk.get("keep", []) if split else [],
+				"mirror": int(blk.get("mirror", 1)) if split else 0, "swap": blk.get("swap", {}) if split else {},
+				"lut": blk.get("lut", PackedInt32Array()), "nb": int(blk.get("nb", 0))}}
+	s["hds"] = r
+	return r
+
+
+## The hi-def sheet (is_mask: its mask) at full width: a sheet with fewer columns than the frame list (the G8 side-sheet
+## columns ArtCatalog joins onto soldier sheets at load) gets those columns from the normal sheet, enlarged HD_K times
+## (nearest, so the mask stays aligned). null when the file is missing or not exactly HD_K times the cell height.
+static func hd_raw(hs: Dictionary, is_mask: bool) -> Image:
+	var ck := "img_m" if is_mask else "img"
+	if hs.has(ck):
+		return hs[ck]
+	var rel := String(hs.mask if is_mask else hs.file)
+	var img: Image = ArtCatalog._image(rel) if rel != "" else null
+	var fw := int(hs.fw)
+	var fh := int(hs.fh)
+	var nrows := 4 if int((hs.spec as Dictionary).get("facings", 8)) == 4 else 8
+	if img != null and (img.get_height() < fh * nrows or img.get_width() < fw):
+		img = null
+	var have := img.get_width() / fw if img != null else 0
+	if img != null and have < int(hs.n):
+		var nrel := String(hs.nmask if is_mask else hs.nfile)
+		var nr: Image = ArtCatalog._image(nrel) if nrel != "" else null
+		var nfw := int(hs.nfw)
+		if nr == null or nr.get_width() < nfw * int(hs.n):
+			img = null
+		else:
+			var ex := nr.get_region(Rect2i(have * nfw, 0, (int(hs.n) - have) * nfw, int(hs.nfh) * nrows))
+			ex.resize(ex.get_width() * HD_K, ex.get_height() * HD_K, Image.INTERPOLATE_NEAREST)
+			var j := Image.create(fw * int(hs.n), fh * nrows, false, Image.FORMAT_RGBA8)
+			j.blit_rect(img, Rect2i(0, 0, have * fw, fh * nrows), Vector2i.ZERO)
+			j.blit_rect(ex, Rect2i(Vector2i.ZERO, ex.get_size()), Vector2i(have * fw, 0))
+			img = j
+			if not is_mask:
+				hs["joined"] = int(hs.n) - have
+	hs[ck] = img
+	return img
+
+
+## Fills the split-block fields of cache entry c from the hi-def sheet of hs, team-tinted. Returns the HD page
+## (HD_BASE + n) or -1 (no usable hi-def sheet: the caller uses the normal one).
+func _cache_hd(c: Array, hs: Dictionary, team: Color, ck: String) -> int:
+	var raw := hd_raw(hs, false)
+	if raw == null:
+		return -1
+	var key := "hd|" + String(hs.file) + "|" + ck
+	if hd_atlas.page_of(key) < 0:
+		var imgs := split_raw(String(hs.file), raw, hd_raw(hs, true), team, hs, HD_GAP, 0)
+		if imgs.is_empty():
+			return -1
+		hd_atlas.add(key, imgs[0])
+		for si in range(1, imgs.size()):
+			hd_atlas.add(key + "|s%d" % si, imgs[si])
+	var lay: Dictionary = (hs.get("lay", {}) as Dictionary).get(String(hs.file), {})
+	if lay.is_empty():
+		return -1
+	var kk := float(HD_K)
+	var nim := (lay.ws as Array).size()
+	var orgs: Array = []
+	var pgs: Array = []
+	for si in nim:
+		var kx := key if si == 0 else key + "|s%d" % si
+		orgs.append(hd_atlas.rect_of(kx).position)
+		pgs.append(HD_BASE + hd_atlas.page_of(kx))
+	var tb: PackedVector2Array = (lay.tb as PackedVector2Array).duplicate()
+	var sz: PackedVector2Array = (lay.sz as PackedVector2Array).duplicate()
+	var off: PackedVector2Array = (lay.off as PackedVector2Array).duplicate()
+	var lpg: PackedInt32Array = lay.get("pg", PackedInt32Array())
+	var cpg := PackedInt32Array()
+	if nim > 1:
+		cpg.resize(tb.size())
+	for k in tb.size():
+		if tb[k].x >= 0.0:
+			var ii := int(lpg[k]) if k < lpg.size() else 0
+			tb[k] = (tb[k] + (orgs[ii] as Vector2)) / kk
+			sz[k] = sz[k] / kk
+			off[k] = off[k] / kk
+			if nim > 1:
+				cpg[k] = int(pgs[ii])
+	c[33] = int(pgs[0])
+	c[34] = (orgs[0] as Vector2) / kk
+	c[35] = int(lay.b)
+	c[36] = (hs.blk as Dictionary).get("lut", PackedInt32Array())
+	c[37] = int((hs.blk as Dictionary).get("nb", 0))
+	c[38] = tb
+	c[39] = sz
+	c[40] = off
+	c[43] = cpg
+	c[44] = HD_K
+	return int(pgs[0])
+
+
 func _unit_spec(def: String) -> Dictionary:
 	if _uspec.has(def):
 		return _uspec[def]
@@ -65,10 +230,25 @@ func _unit_spec(def: String) -> Dictionary:
 			# G6 (VIEW6, ART-G6b s3.2): officers / Machine command nodes carry a `command` pose column
 			"cmd": frames.find("command"),
 			# G6.1 (ANIMA61): infantry animation set columns ({} = none) / ANIMB61 vehicle anim61 selectors
-			"a61": inf_cols(frames), "v61": veh_cols(spec, frames)}
+			"a61": inf_cols(frames), "v61": veh_cols(spec, frames),
+			# G12 slice 12, third wave (MOTION12): the spin layer ({} = none), cache slot 45
+			"spin12": spin12_of(spec, frames)}
 		if bool(spec.get("g10", {}).get("anim_board", false)):
 			s.g10 = {"hit": frames.find("hit"), "flight": frames.find("flight"), "gunship": frames.find("gunship"), "run": [frames.find("run_0"), frames.find("run_3")],
 				"die": [frames.find("die_0"), frames.find("die_1"), frames.find("die_2")], "nvg": int(spec.get("nvg_offset", 0))}
+			# G12 slice 12 (ANIM12): a Shadow Coalition sheet that carries the six-phase walk and run, the idle pair and
+			# the shouldered fire frame plays them; each set exists once plain and once with the goggles down
+			for sfx in ["", "_nvg_down"]:
+				var a12 := {}
+				for k in [["walk", ["walk_0", "walk_1", "walk_2", "walk_3", "walk_4", "walk_5"]], ["run", ["run_0", "run_1", "run_2", "run_3", "run_4", "run_5"]],
+						["idle", ["idle", "idle_0", "idle_1"]], ["fire", ["fire", "fire_s"]]]:
+					var cc: Array = []
+					for nm in k[1]:
+						cc.append(frames.find(String(nm) + sfx))
+					if not cc.has(-1):
+						a12[k[0]] = cc
+				if a12.size() == 4:
+					s.g10["a12n" if sfx != "" else "a12"] = a12
 			s.wnd = s.g10.hit
 		if (s.a61 as Dictionary).has("swalk"):   # EXO7-3 CR 6346: walk cadence matched to ground speed (cycles / s at full speed)
 			var g7s = spec.get("g7", {})
@@ -130,7 +310,7 @@ static func _v61_block(s: Dictionary, frames: Array) -> Dictionary:
 		return {}
 	var cols: Array = []
 	for k in v:
-		if k == "turret":
+		if k == "turret" or v[k] is float:   # G12 slice 12: move12_tile / fire12_s / reload12_s / kick12 are numbers, not columns
 			continue
 		for c in (v[k] if v[k] is Array else [v[k]]):
 			var ci := int(c)
@@ -167,38 +347,62 @@ static func mirror_iou(raw: Image, fw: int, fh: int) -> float:
 ## shelf-packed (columns of cells, widest first) right of block A inside the sheet height. Tables per col * 8 + row
 ## (all 8 rows; mirrored rows point at their stored source): tb = source position relative to the image origin
 ## (x < 0 = not stored), sz = draw size (negative x = draw mirrored), off = draw offset from the ground point.
-static func pack_layout(raw: Image, s: Dictionary) -> Dictionary:
+## G12 slice 12 (ANIM12): sheets gain up to 17 columns, so no packed image is wider than max_w (IMG_W: one regular
+## 2048 page with its 2 px pad). Block A keeps the first floor(max_w / fw) columns; its other columns become cropped
+## cells too (all rows, never mirrored). Cells that would pass max_w spill onto further images (index 1, 2, ...),
+## each fh * rows high. Extra results: b = block-A end column actually stored whole (<= blk.b), ws = image widths,
+## pg = image index per col * 8 + row. max_w = 1 << 30 gives the pre-slice-12 single-image layout (memory reports).
+const IMG_W := 2046
+## G12 slice 12 (HD12): gap > 0 (hi-def sheets) leaves `gap` transparent pixels round every cell and the image edge,
+## crops cells to even rects (so halved coordinates stay whole pixels) and ba_force = 0 stores every column as a cell,
+## so filtered, mipmapped sampling never pulls in a neighbour. gap = 0 is the layout above, unchanged.
+static func pack_layout(raw: Image, s: Dictionary, max_w: int = IMG_W, gap: int = 0, ba_force: int = -1) -> Dictionary:
 	var blk: Dictionary = s.blk
 	var fw := int(s.fw)
 	var fh := int(s.fh)
 	var b := int(blk.b)
+	var ba := mini(b, maxi(1, max_w / maxi(1, fw))) if ba_force < 0 else mini(b, ba_force)
 	var mm := int(blk.get("mirror", 1))
 	# G12 slice 6: a four-facing sheet (Shadow Coalition) stores four rows; nothing is mirrored and heading row r
 	# draws stored row ArtCatalog.unit_sheet_row(r, 4)
 	var four: bool = s.get("spec") is Dictionary and int((s.spec as Dictionary).get("facings", 8)) == 4
 	var mirror: bool = not four and (mm == 1 or (mm < 0 and mirror_iou(raw, fw, fh) >= MIRROR_IOU))
 	var rows: Array = [0, 1, 2, 3] if four else (R5_ROWS if mirror else [0, 1, 2, 3, 4, 5, 6, 7])
+	var all_rows: Array = [0, 1, 2, 3] if four else [0, 1, 2, 3, 4, 5, 6, 7]
 	var keep: Array = blk.keep
 	var cells: Array = []
-	for col in keep:
-		for r in rows:
+	for col in range(ba, b) + keep:
+		for r in (all_rows if int(col) < b else rows):
 			var ur := raw.get_region(Rect2i(int(col) * fw, int(r) * fh, fw, fh)).get_used_rect()
 			if ur.size.x <= 0 or ur.size.y <= 0:
 				ur = Rect2i(0, 0, 1, 1)
+			if gap > 0:   # HD12: even crop rect inside the cell
+				var ex0 := ur.position.x & ~1
+				var ey0 := ur.position.y & ~1
+				ur = Rect2i(ex0, ey0, mini(fw, (ur.end.x + 1) & ~1) - ex0, mini(fh, (ur.end.y + 1) & ~1) - ey0)
 			cells.append([ur.size.x, ur.size.y, int(col), int(r), ur.position.x, ur.position.y])
 	cells.sort_custom(func(p, q): return int(p[0]) > int(q[0]) or (int(p[0]) == int(q[0]) and int(p[2]) * 8 + int(p[3]) < int(q[2]) * 8 + int(q[3])))
-	var x := b * fw
-	var y := 0
+	var hh := fh * (4 if four else 8) + 2 * gap
+	var x := ba * fw + gap
+	var y := gap
 	var colw := 0
+	var im := 0
+	var ws: Array = []
 	var at := {}
 	for cl in cells:
-		if y + int(cl[1]) > fh * (4 if four else 8):
-			x += colw
-			y = 0
+		if y + int(cl[1]) + gap > hh:
+			x += colw + gap
+			y = gap
 			colw = 0
-		at[int(cl[2]) * 8 + int(cl[3])] = [x, y, int(cl[4]), int(cl[5]), int(cl[0]), int(cl[1])]
-		y += int(cl[1])
+		if y == gap and x > gap and x + int(cl[0]) + gap > max_w:   # spill: this column starts the next image
+			ws.append(x)
+			im += 1
+			x = gap
+			colw = 0
+		at[int(cl[2]) * 8 + int(cl[3])] = [x, y, int(cl[4]), int(cl[5]), int(cl[0]), int(cl[1]), im]
+		y += int(cl[1]) + gap
 		colw = maxi(colw, int(cl[0]))
+	ws.append(x + colw + gap)
 	var n := int(s.n)
 	var tb := PackedVector2Array()
 	tb.resize(n * 8)
@@ -207,11 +411,13 @@ static func pack_layout(raw: Image, s: Dictionary) -> Dictionary:
 	sz.resize(n * 8)
 	var off := PackedVector2Array()
 	off.resize(n * 8)
+	var pg := PackedInt32Array()
+	pg.resize(n * 8)
 	var pv: Vector2 = s.pivot
 	var swap: Dictionary = blk.get("swap", {})
-	for col in keep:
+	for col in range(ba, b) + keep:
 		for row in 8:
-			var fl: bool = mirror and RFLIP[row]
+			var fl: bool = mirror and RFLIP[row] and int(col) >= b
 			var sc: int = int(swap.get(int(col), int(col))) if fl else int(col)
 			var sr: int = int(R5_ROWS[int(R5[row])]) if fl else (ArtCatalog.unit_sheet_row(row, 4) if four else row)
 			var a = at.get(sc * 8 + sr)
@@ -219,22 +425,23 @@ static func pack_layout(raw: Image, s: Dictionary) -> Dictionary:
 				continue
 			var k := int(col) * 8 + row
 			tb[k] = Vector2(a[0], a[1])
+			pg[k] = int(a[6])
 			if fl:
 				sz[k] = Vector2(-float(a[4]), float(a[5]))
 				off[k] = Vector2(pv.x - float(a[2]) - float(a[4]), -pv.y + float(a[3]))
 			else:
 				sz[k] = Vector2(float(a[4]), float(a[5]))
 				off[k] = Vector2(-pv.x + float(a[2]), -pv.y + float(a[3]))
-	return {"w": x + colw, "at": at, "tb": tb, "sz": sz, "off": off, "mirror": mirror}
+	return {"w": int(ws[0]), "ws": ws, "b": ba, "pg": pg, "at": at, "tb": tb, "sz": sz, "off": off, "mirror": mirror, "h": hh}
 
 
 ## G6.1 (ANIMC61): block-B layout of one sheet file (cached in the def spec; depends only on the untinted art).
-static func layout_of(file: String, raw: Image, s: Dictionary) -> Dictionary:
+static func layout_of(file: String, raw: Image, s: Dictionary, gap: int = 0, ba_force: int = -1) -> Dictionary:
 	if not s.has("lay"):
 		s["lay"] = {}
 	var lc: Dictionary = s.lay
 	if not lc.has(file):
-		lc[file] = pack_layout(raw, s)
+		lc[file] = pack_layout(raw, s, IMG_W, gap, ba_force)
 	return lc[file]
 
 
@@ -260,33 +467,54 @@ static func _tint(img: Image, m: Image, col: Color) -> void:
 ## (anim61 columns, 5 stored rows), tinted per team (only kept pixels; not cached in ArtCatalog's whole-sheet tint
 ## cache). null when the files are missing / too small.
 static func split_image(file: String, mask: String, team: Color, s: Dictionary) -> Image:
-	var blk: Dictionary = s.blk
-	var raw: Image = ArtCatalog._image(file)
+	var imgs := split_images(file, mask, team, s)
+	return imgs[0] if not imgs.is_empty() else null
+
+
+## G12 slice 12: every packed image of a split sheet (index 0 = block A + the first block-B cells, then the spill
+## images of pack_layout), tinted per team. [] when the files are missing / too small.
+static func split_images(file: String, mask: String, team: Color, s: Dictionary) -> Array:
+	return split_raw(file, ArtCatalog._image(file), ArtCatalog._image(mask) if mask != "" else null, team, s)
+
+
+## split_images on images already in hand (HD12: the hi-def sheet, joined with any enlarged side-sheet columns).
+## gap / ba_force as pack_layout; with gap > 0 every image is even-sized and its clear pixels take their neighbours'
+## colour (Image.fix_alpha_edges), so filtering and mipmaps do not darken the edges.
+static func split_raw(file: String, raw: Image, m: Image, team: Color, s: Dictionary, gap: int = 0, ba_force: int = -1) -> Array:
 	var fw := int(s.fw)
 	var fh := int(s.fh)
 	var nrows := 4 if s.get("spec") is Dictionary and int((s.spec as Dictionary).get("facings", 8)) == 4 else 8   # G12 slice 6
 	if raw == null or raw.get_width() < fw * int(s.n) or raw.get_height() < fh * nrows:
-		return null
-	var m: Image = ArtCatalog._image(mask) if mask != "" else null
+		return []
 	if m != null and m.get_size() != raw.get_size():
 		m = null
-	var lay := layout_of(file, raw, s)  # G6.1 (ANIMC61): cropped, shelf-packed cells
-	var b := int(blk.b)
-	var w := int(lay.w)
-	var img := Image.create(w, fh * nrows, false, raw.get_format())
-	var mi: Image = Image.create(w, fh * nrows, false, m.get_format()) if m != null else null
-	img.blit_rect(raw, Rect2i(0, 0, b * fw, fh * nrows), Vector2i.ZERO)
-	if mi != null:
-		mi.blit_rect(m, Rect2i(0, 0, b * fw, fh * nrows), Vector2i.ZERO)
+	var lay := layout_of(file, raw, s, gap, ba_force)  # G6.1 (ANIMC61): cropped, shelf-packed cells
+	var b := int(lay.b)
+	var ih := int(lay.get("h", fh * nrows))
+	var imgs: Array = []
+	var mis: Array = []
+	for w in lay.ws:
+		var iw := maxi(1, int(w))
+		if gap > 0:
+			iw += iw & 1
+		imgs.append(Image.create(iw, ih, false, raw.get_format()))
+		mis.append(Image.create(iw, ih, false, m.get_format()) if m != null else null)
+	if b > 0:
+		(imgs[0] as Image).blit_rect(raw, Rect2i(0, 0, b * fw, fh * nrows), Vector2i(gap, gap))
+		if m != null:
+			(mis[0] as Image).blit_rect(m, Rect2i(0, 0, b * fw, fh * nrows), Vector2i(gap, gap))
 	var at: Dictionary = lay.at
 	for key in at:
 		var a: Array = at[key]
 		var sr := Rect2i((int(key) / 8) * fw + int(a[2]), (int(key) % 8) * fh + int(a[3]), int(a[4]), int(a[5]))
-		img.blit_rect(raw, sr, Vector2i(int(a[0]), int(a[1])))
-		if mi != null:
-			mi.blit_rect(m, sr, Vector2i(int(a[0]), int(a[1])))
-	_tint(img, mi, team)
-	return img
+		(imgs[int(a[6])] as Image).blit_rect(raw, sr, Vector2i(int(a[0]), int(a[1])))
+		if m != null:
+			(mis[int(a[6])] as Image).blit_rect(m, sr, Vector2i(int(a[0]), int(a[1])))
+	for i in imgs.size():
+		_tint(imgs[i], mis[i], team)
+		if gap > 0:
+			(imgs[i] as Image).fix_alpha_edges()
+	return imgs
 
 
 ## G6.1: atlas page / source rect / mirror flag of column fi, sheet row `row` for a cache_unit entry c
@@ -298,13 +526,16 @@ func frame_src(c: Array, fi: int, row: int) -> void:
 		var k := fi * 8 + row
 		if k < tb.size() and tb[k].x >= 0.0:
 			var dz: Vector2 = (c[39] as PackedVector2Array)[k]
-			out_page = c[33]
+			out_page = c[33] if c.size() <= 43 or (c[43] as PackedInt32Array).is_empty() else (c[43] as PackedInt32Array)[k]   # G12 slice 12: spill images
 			out_src = Rect2(tb[k], Vector2(absf(dz.x), dz.y))
 			out_flip = dz.x < 0.0
 			out_doff = (c[40] as PackedVector2Array)[k]
 			out_dsz = dz
 			# unflipped offset of the same cell (callers that cannot draw mirrored)
 			out_off = Vector2(-out_doff.x - out_src.size.x, out_doff.y) if out_flip else out_doff
+			return
+		if int(c[35]) == 0 and fi != 0:   # HD12: a hi-def sheet keeps no block A; fall back to column 0's cell
+			frame_src(c, 0, row)
 			return
 		fi = 0
 	out_page = c[2]
@@ -444,12 +675,120 @@ static func veh_cols(spec: Dictionary, frames: Array) -> Dictionary:
 	for k in ["recoil", "bank_l", "bank_r", "damaged", "burner", "pulse"]:  # G6.1 (ANIMC61): + damaged / burner / pulse
 		if frames.has(a.get(k, "")):
 			d[k] = frames.find(a[k])
+	# G12 slice 12 (ANIM12): column lists idle12 / move12 / fire12 / reload12 (a list missing a name is dropped whole, so a
+	# half-drawn set never plays), turn_l12 / turn_r12 (one column), timing floats move12_tile / fire12_s / reload12_s
+	for k in ["idle12", "move12", "fire12", "reload12"]:
+		var nl = a.get(k)
+		if not (nl is Array) or (nl as Array).is_empty():
+			continue
+		var cols: Array = []
+		for n in nl:
+			cols.append(frames.find(String(n)))
+		if not cols.has(-1):
+			d[k] = cols
+	var tl := frames.find(String(a.get("turn_l12", "")))
+	var tr := frames.find(String(a.get("turn_r12", "")))
+	if tl >= 0 and tr >= 0:
+		d["turn_l12"] = tl
+		d["turn_r12"] = tr
+	if d.has("idle12") or d.has("move12") or d.has("fire12"):
+		for k in ["move12_tile", "fire12_s", "reload12_s"]:
+			if a.get(k) is float or a.get(k) is int:
+				d[k] = maxf(0.01, float(a[k]))
+	# G12 slice 12, third wave (MOTION12): walker turn-on-the-spot sets (column lists, dropped whole when a name is
+	# missing) and the recoil kick (metres, a float like the timings). Every value here stays an int, a float or a list
+	# of columns (tests/test_anim61 walks them as columns); the spin layer lives in its own cache slot (c[45]).
+	var m12 = a.get("motion12")
+	var m12d: Dictionary = m12 if m12 is Dictionary else {}
+	for k in ["turnstep12_l", "turnstep12_r"]:
+		var nl = a.get(k, m12d.get(k))
+		if not (nl is Array) or (nl as Array).is_empty():
+			continue
+		var cols: Array = []
+		for n in nl:
+			cols.append(frames.find(String(n)))
+		if not cols.has(-1):
+			d[k] = cols
+	var kk = a.get("kick12", m12d.get("kick12"))
+	if kk is float or kk is int:
+		d["kick12"] = clampf(float(kk), 0.01, 0.6)
 	if a.get("turret") is Dictionary:
 		d["turret"] = a.turret
 		var hl: Dictionary = (a.turret as Dictionary).get("hull", {})  # G6.1 (ANIMC61): hull-only columns
 		d["hull_idle"] = frames.find(String(hl.get("idle", "")))
 		d["hull_move"] = frames.find(String(hl.get("move", "")))
 	return d
+
+
+## G12 slice 12, third wave (MOTION12 section 3): the spin layer of a unit entry ({} = none). The manifest puts
+## "spin12": {file, hd_file, n, part, hz: {idle, move, work}, ramp_s, skip: [frame names]} on the entry (also read from
+## anim61.spin12 / anim61.motion12.spin12). Same cell, pivot and facing rows as the unit sheet. Normalised to
+## {file, hd_file, n, part, hz: [idle, move, work], ramp_s, skip: [names], skip_cols: [columns], fw, fh, pivot, facings}.
+static func spin12_of(spec: Dictionary, frames: Array) -> Dictionary:
+	var a = spec.get("anim61")
+	var src = spec.get("spin12")
+	if not (src is Dictionary) and a is Dictionary:
+		src = a.get("spin12")
+		if not (src is Dictionary) and a.get("motion12") is Dictionary:
+			src = (a.motion12 as Dictionary).get("spin12")
+	if not (src is Dictionary) or String(src.get("file", "")) == "" or int(src.get("n", 0)) < 1:
+		return {}
+	var hz = src.get("hz", {})
+	var hza: Array = [0.0, 0.0, 0.0]
+	if hz is Dictionary:
+		hza = [float(hz.get("idle", 0.0)), float(hz.get("move", hz.get("idle", 0.0))), float(hz.get("work", hz.get("move", hz.get("idle", 0.0))))]
+	elif hz is Array and (hz as Array).size() >= 3:
+		hza = [float(hz[0]), float(hz[1]), float(hz[2])]
+	var skip: Array = src.get("skip", []) if src.get("skip") is Array else []
+	var sc: Array = []
+	for nm in skip:
+		var ci := frames.find(String(nm))
+		if ci >= 0:
+			sc.append(ci)
+	var pv: Array = spec.get("pivot", [0, 0])
+	return {"file": String(src.file), "hd_file": String(src.get("hd_file", "")), "n": int(src.n), "part": String(src.get("part", "")),
+		"hz": hza, "ramp_s": maxf(0.01, float(src.get("ramp_s", 0.6))), "skip": skip, "skip_cols": sc,
+		"fw": int(spec.get("fw", 0)), "fh": int(spec.get("fh", 0)), "pivot": Vector2(float(pv[0]), float(pv[1])),
+		"facings": int(spec.get("facings", 8))}
+
+
+## MOTION12: frame (col, row) of a spin layer (sp12 = spin12_of): untinted (team tint off), packed into the atlas the
+## first time. hd: the unit is drawn from its hi-def sheet, so use the layer's hd_file (2x cell) on the hi-def atlas;
+## the source rect stays in normal pixels like every hi-def cell (page_src scales it). Sets out_page / out_src /
+## out_off; false when the sheet is missing or not the cell size (then nothing is drawn).
+var _spc: Dictionary = {}   # "file|hd" -> [page, origin (normal px), fw, fh, -pivot, cols, rows] or []
+func resolve_spin(sp12: Dictionary, col: int, row: int, use_hd: bool) -> bool:
+	var file := String(sp12.get("hd_file", "")) if use_hd else String(sp12.get("file", ""))
+	if use_hd and file == "":
+		file = String(sp12.get("file", ""))
+		use_hd = false
+	var key := file + ("|hd" if use_hd else "")
+	var c = _spc.get(key)
+	if c == null:
+		c = []
+		var k := HD_K if use_hd else 1
+		var fw := int(sp12.get("fw", 0))
+		var fh := int(sp12.get("fh", 0))
+		var nrows := 4 if int(sp12.get("facings", 8)) == 4 else 8
+		var img: Image = ArtCatalog._image(file) if file != "" else null
+		if img != null and fw > 0 and fh > 0 and img.get_width() >= fw * k and img.get_height() >= fh * k * nrows:
+			var ak := "spin|" + file
+			var at = hd_atlas if use_hd else atlas
+			var pg: int = at.add(ak, img)
+			if pg >= 0:
+				var org: Vector2 = (at.rect_of(ak) as Rect2).position / float(k)
+				c = [(HD_BASE + pg) if use_hd else pg, org, fw, fh, -(sp12.get("pivot", Vector2.ZERO) as Vector2),
+					img.get_width() / (fw * k), nrows]
+		_spc[key] = c
+	if (c as Array).is_empty():
+		out_page = -1
+		return false
+	out_page = c[0]
+	var r := ArtCatalog.unit_sheet_row(row, int(sp12.get("facings", 8)))
+	out_src = Rect2((c[1] as Vector2) + Vector2(posmod(col, maxi(1, mini(int(c[5]), int(sp12.get("n", 1))))) * int(c[2]),
+		clampi(r, 0, int(c[6]) - 1) * int(c[3])), Vector2(c[2], c[3]))
+	out_off = c[4]
+	return true
 
 
 ## G6.1 (ANIMC61): separate turret sheet (vehicles[def].anim61.turret: mbt / ifv) tinted per team, in the atlas.
@@ -500,7 +839,9 @@ func _fallback(e: Dictionary, team: Color) -> void:
 ## squad_alive (0 = full sheet), wounded, tactical, carry, dive, parked, landed, air anim cols, move anim cols, anim fps,
 ## wake, swim, swim_move, ramp, command (G6 officer pose, index 30), G6.1 infantry set cols (31, {} = none),
 ## G6.1 vehicle anim61 cols (32, {} = none), G6.1 split block B: page (33, -1 = none), origin (34), base column (35,
-## NO_BLK = none), column lut (36), block-B cell columns (37), block-B src table col * 8 + row (38), size table (39), offset table (40), sheet facings (41), G10 pose columns (42)]
+## NO_BLK = none), column lut (36), block-B cell columns (37), block-B src table col * 8 + row (38), size table (39), offset table (40), sheet facings (41), G10 pose columns (42),
+## spill page per cell (43), HD12 pixel density of the packed sheet (44: 1 normal, HD_K hi-def; pages >= HD_BASE),
+## MOTION12 spin layer (45: spin12_of, {} = none)]
 ## (page -2 = fallback; frame index -1 = the sheet has no such column).
 func cache_unit(e: Dictionary, team: Color, ck: String) -> Array:
 	var def := String(e.def)
@@ -508,23 +849,31 @@ func cache_unit(e: Dictionary, team: Color, ck: String) -> Array:
 	var alive := int(e.get("squad_alive", 0))
 	var c: Array = [def, int(e.owner), -2, Vector2.ZERO, 0, 0, Vector2.ZERO, 0, false, 0, 0, 0, G3View.is_air_entity(e), -1, -1, -1,
 		alive, -1, -1, -1, -1, -1, -1, [], [], 8.0, {}, -1, -1, -1, -1, {}, {},
-		-1, Vector2.ZERO, NO_BLK, PackedInt32Array(), 1, PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), 8, {}]
+		-1, Vector2.ZERO, NO_BLK, PackedInt32Array(), 1, PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), 8, {},
+		PackedInt32Array(), 1, {}]
 	if not s.is_empty():
 		c[41] = int(s.spec.get("facings", 8))
 		var sh: Dictionary = G5Art.squad_sheet(s.spec, alive)  # G5: alive_sheets[n] for a reduced squad
 		var key: String = String(sh.file) + "|" + ck
 		var split := not (s.get("blk", {}) as Dictionary).is_empty()
-		var pg := atlas.page_of(key)
-		if pg < 0 and split:
+		# G12 slice 12 (HD12): the hi-def sheet (full squad sheet only; a reduced-squad sheet has no hi-def copy)
+		var hpg := _cache_hd(c, hd_spec(s), team, ck) if hd and String(sh.file) == String(s.file) and not hd_spec(s).is_empty() else -1
+		var pg := hpg if hpg >= 0 else atlas.page_of(key)
+		if hpg >= 0:
+			pass
+		elif pg < 0 and split:
 			# G6.1 (ANIMA61-2): block A under the usual key, block B (anim61 set, 5 rows, banded) under key|a61
-			var simg := split_image(String(sh.file), String(sh.get("mask", "")), team, s)
-			if simg != null:
-				pg = atlas.add(key, simg)
+			# G12 slice 12: spill images (sheets past IMG_W) under key|s1, key|s2, ...
+			var simgs := split_images(String(sh.file), String(sh.get("mask", "")), team, s)
+			if not simgs.is_empty():
+				pg = atlas.add(key, simgs[0])
+				for si in range(1, simgs.size()):
+					atlas.add(key + "|s%d" % si, simgs[si])
 		elif pg < 0:
 			var img: Image = ArtCatalog._sheet(String(sh.file), String(sh.get("mask", "")), team)
 			if img != null and img.get_width() >= int(s.fw) * maxi(1, int(s.n)) and img.get_height() >= int(s.fh) * int(c[41]):
 				pg = atlas.add(key, img)
-		if pg >= 0 and split:
+		if pg >= 0 and split and hpg < 0:
 			# G6.1 (ANIMC61): block-B tables from the sheet's packed layout (cropped cells, mirrored rows)
 			var blk: Dictionary = s.blk
 			var lay: Dictionary = (s.get("lay", {}) as Dictionary).get(String(sh.file), {})
@@ -534,22 +883,36 @@ func cache_unit(e: Dictionary, team: Color, ck: String) -> Array:
 				var org: Vector2 = atlas.rect_of(key).position
 				c[33] = pg
 				c[34] = org
-				c[35] = int(blk.b)
+				c[35] = int(lay.get("b", blk.b))   # G12 slice 12: block A may end before blk.b (its other columns are cells)
 				c[36] = blk.get("lut", PackedInt32Array())
 				c[37] = int(blk.get("nb", 0))
 				# owner bug 2026-10-26 (units flicker / vanish): packed arrays are SHARED on assignment, so adding org in
 				# place shifted the cached per-sheet layout again on every later cache build (other team, squad size,
 				# rebuild) and the frames drifted into empty atlas space. Copy before offsetting.
 				var tb: PackedVector2Array = (lay.tb as PackedVector2Array).duplicate()
+				var nim := (lay.get("ws", [0]) as Array).size()
+				var orgs: Array = [org]
+				var pgs: Array = [pg]
+				for si in range(1, nim):   # G12 slice 12: spill images: own atlas slot (page, origin) each
+					orgs.append(atlas.rect_of(key + "|s%d" % si).position)
+					pgs.append(atlas.page_of(key + "|s%d" % si))
+				var lpg: PackedInt32Array = lay.get("pg", PackedInt32Array())
+				var cpg := PackedInt32Array()
+				if nim > 1:
+					cpg.resize(tb.size())
 				for k in tb.size():
 					if tb[k].x >= 0.0:
-						tb[k] += org
+						var ii := int(lpg[k]) if k < lpg.size() else 0
+						tb[k] += orgs[ii]
+						if nim > 1:
+							cpg[k] = int(pgs[ii])
 				c[38] = tb
+				c[43] = cpg
 				c[39] = lay.sz
 				c[40] = lay.off
 		if pg >= 0:
 			c[2] = pg
-			c[3] = atlas.rect_of(key).position
+			c[3] = c[34] if hpg >= 0 else atlas.rect_of(key).position
 			c[4] = int(s.fw)
 			c[5] = int(s.fh)
 			c[6] = -(s.pivot as Vector2)
@@ -578,6 +941,7 @@ func cache_unit(e: Dictionary, team: Color, ck: String) -> Array:
 			c[31] = s.get("a61", {})
 			c[32] = s.get("v61", {})
 			c[42] = s.get("g10", {})
+			c[45] = s.get("spin12", {})
 	_ec[int(e.id)] = c
 	return c
 
@@ -600,6 +964,16 @@ static func coalition_pose(c: Array, flags: int, nvg_down: bool, running: bool, 
 	elif flags & RenderSnap.FLAG_MOVING and bool(c[8]):
 		var run_col := int(poses.run[phase])
 		frame = run_col if running and run_col >= 0 else int(c[9 + phase])
+	# G12 slice 12 (ANIM12): the full sets, when the sheet has them (plain and goggles-down copies are separate columns)
+	var a12 = poses.get("a12n" if nvg_down else "a12")
+	if a12 is Dictionary and not (flags & (RenderSnap.FLAG_WOUNDED | RenderSnap.FLAG_RECENT_HIT)) \
+			and not (flags & RenderSnap.FLAG_WEAPONS_OPEN and int(poses.gunship) >= 0) and int(poses.flight) < 0:
+		if flags & RenderSnap.FLAG_FIRING:
+			return int(a12.fire[int(t * 8.0) & 1])   # shouldered, then the recoil frame
+		if flags & RenderSnap.FLAG_MOVING and bool(c[8]):
+			return int(a12.run[int(t * 12.0 + id * 0.37) % 6]) if running else int(a12.walk[int(t * 8.0 + id * 0.37) % 6])
+		if not (flags & RenderSnap.FLAG_UNLOAD):
+			return int(a12.idle[int(t * 2.0 + fmod(id * 0.37, 1.0)) % 3])   # breathes; every soldier starts on the rest frame
 	return maxi(0, frame) + (int(poses.nvg) if nvg_down else 0)
 
 

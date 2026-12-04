@@ -784,6 +784,83 @@ func _debug_select(what: String) -> void:
 			print("PADS12 placed %s cell=%s size=%d%s" % [String(b12.def), str(b12.cell), int(b12.size), note12 if note12 != "" else " clear"])
 		print("PADS12 placement_problems=%d" % bad12)
 		return
+	elif what == "anim12":
+		# G12 slice 12 playtest evidence (ANIM12): G12 vehicles near the HQ in three groups, standing (idle12, damaged on
+		# one), driving a patrol loop (move12, turn_l12 / turn_r12) and firing at a target (fire12, reload12). Units with
+		# an ANIM12 set come first; the others fill the groups so the scene also runs while the art is half done.
+		var hq12a: Dictionary = w.buildings_of(pf)[0]
+		var man12: Dictionary = ArtCatalog.manifest().get("vehicles", {})
+		var with12: Array = []
+		var without12: Array = []
+		for d12 in man12:
+			var sp12: Dictionary = man12[d12]
+			if not String(sp12.get("file", "")).contains("g12_") or Content.unit(String(d12)).is_empty():
+				continue
+			var an12 = sp12.get("anim61")
+			if an12 is Dictionary and (an12 as Dictionary).has("idle12"):
+				with12.append(String(d12))
+			else:
+				without12.append(String(d12))
+		with12.sort()
+		without12.sort()
+		var pool12: Array = with12 + without12
+		if _args.has("anim12-defs"):   # --anim12-defs=a,b,c: look at these units instead of the first twelve
+			var pick12: Array = []
+			for p12 in String(_args["anim12-defs"]).split(",", false):
+				if (man12.has(p12) or (ArtCatalog.manifest().get("infantry", {}) as Dictionary).has(p12)) \
+						and not Content.unit(String(p12)).is_empty():
+					pick12.append(String(p12))
+			if not pick12.is_empty():
+				pool12 = pick12
+		if pool12.is_empty():
+			print("ANIM12 scene units=0 (no G12 vehicle art)")
+			return
+		var foe12 := -1
+		for e12 in w.entities.values():
+			if String(e12.get("kind", "")) == "building" and int(e12.get("owner", pf)) != pf and int(e12.get("owner", -1)) >= 0:
+				foe12 = int(e12.owner)
+				break
+		if foe12 < 0:
+			foe12 = 1 if pf == 0 else 0
+		var base12: Vector2 = Vector2(hq12a.pos) + Vector2(7.0, 0.0)
+		var n12 := 0
+		var n12a := 0
+		var k12 := 0
+		var stand12: Array = []
+		var drive12: Array = []
+		var fire12: Array = []
+		for g12 in 3:
+			for j12 in 4:
+				var d12: String = pool12[k12 % pool12.size()]
+				k12 += 1
+				var gap12 := maxf(1.0, float(_args.get("anim12-gap", 3.0)))   # --anim12-gap=<tiles> for large units
+				var at12: Vector2 = base12 + Vector2(float(j12) * gap12, float(g12) * (gap12 + 1.0))
+				var uid12a := int(w.spawn_unit(d12, pf, at12))
+				if uid12a < 0 or not w.entities.has(uid12a):
+					continue
+				n12 += 1
+				n12a += int(with12.has(d12))
+				[stand12, drive12, fire12][g12].append(uid12a)
+				print("ANIM12 unit group=%s def=%s id=%d anim12=%s at=%s" % [["stand", "drive", "fire"][g12], d12, uid12a,
+					str(with12.has(d12)), str(at12)])
+		if not stand12.is_empty():   # one standing unit wounded: its damaged frame shows part of the time
+			var ws12: Dictionary = w.entities[int(stand12[0])]
+			ws12.hp = maxf(1.0, float(ws12.get("max_hp", ws12.get("hp", 100.0))) * 0.35)
+		if not drive12.is_empty():
+			var o12 := base12 + Vector2(0.0, 4.0)
+			w.submit({"type": "patrol", "issuer": pf, "unit_ids": drive12, "points": [o12 + Vector2(-2, -1), o12 + Vector2(12, -1),
+				o12 + Vector2(12, 3), o12 + Vector2(-2, 3)]})
+		if not fire12.is_empty():
+			var tgt12 := int(w.spawn_unit(String(pool12[0]), foe12, base12 + Vector2(5.0, 14.0)))
+			if w.entities.has(tgt12):
+				var te12: Dictionary = w.entities[tgt12]
+				te12.max_hp = 1.0e6   # a target that lasts the whole look
+				te12.hp = 1.0e6
+				w.submit({"type": "attack", "issuer": pf, "unit_ids": fire12, "target_id": tgt12})
+				print("ANIM12 target def=%s id=%d owner=%d" % [String(pool12[0]), tgt12, foe12])
+		print("ANIM12 scene units=%d with_anim12=%d defs_with_anim12=%d" % [n12, n12a, with12.size()])
+		match_view.center_camera_on(base12 + Vector2(5.0, 5.0))
+		return
 	elif what == "hill12":
 		# G12 playtest evidence (use with a proc_* map): the hill nearest the player's HQ, with a squad on top and a
 		# squad at its foot, so the raised ground and its slopes can be seen in the running game.
@@ -1245,6 +1322,13 @@ func _setup_autoshot() -> void:
 		await booted
 	await get_tree().create_timer(delay).timeout
 	await RenderingServer.frame_post_draw
+	var seq := int(_args.get("autoshot-seq", 0))   # G12 slice 12: --autoshot-seq=N saves N frames first, <name>_00.png ...,
+	if seq > 0:                                     # --autoshot-step seconds apart (motion evidence: gait, spin, recoil)
+		var step := float(_args.get("autoshot-step", 0.1))
+		for i in seq:
+			get_viewport().get_texture().get_image().save_png("%s_%02d.png" % [shot.get_basename(), i])
+			await get_tree().create_timer(step).timeout
+			await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(shot)
 	print("AUTOSHOT saved ", shot)

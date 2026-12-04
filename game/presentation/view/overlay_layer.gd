@@ -158,6 +158,19 @@ func _draw_lift_vehicles(entrance: Dictionary, shaft: Dictionary, center: Vector
 		var shade := Color.WHITE.darkened(depth * 0.64)
 		shade.a = 1.0 - smoothstep(0.45, 0.94, depth)
 		draw_texture_rect(tex, Rect2(anchor + offset * shrink, tex.get_size() * shrink), false, shade)
+		_spin12_region(sprite, Rect2(anchor + offset * shrink, tex.get_size() * shrink), Rect2(Vector2.ZERO, tex.get_size()), shade)
+
+
+## G12 MOTION12 (spin hook): the spin layer ArtCatalog.entity_sprite attached ("spin": cutter head / rotor), drawn over
+## the body into the same destination rect from the same source region (same cell size and pivot as the body). The
+## breakthrough proxy carries "boring", so the cutter turns at its work speed as it climbs out. Draw-only.
+func _spin12_region(sprite: Dictionary, dst: Rect2, src: Rect2, mod: Color) -> void:
+	var s12 = sprite.get("spin")
+	if not (s12 is Dictionary):
+		return
+	var st: Texture2D = s12.get("texture")
+	if st != null:
+		draw_texture_rect_region(st, dst, src, mod)
 
 
 ## G12 BOR-06: the machine cutting a surface exit, seen from above ground. While it is still deep the ground heaves
@@ -186,6 +199,7 @@ func _draw_breakthrough(exit: Dictionary, center: Vector2) -> void:
 			var out := floorf(size.y * (0.22 + 0.5 * rise))   # rows of the sprite that are above ground: the nose end
 			var offset: Vector2 = sprite.get("offset", Vector2.ZERO)
 			draw_texture_rect_region(tex, Rect2(at.x + offset.x, at.y - 4.0, size.x, out), Rect2(0, size.y - out, size.x, out))
+			_spin12_region(sprite, Rect2(at.x + offset.x, at.y - 4.0, size.x, out), Rect2(0, size.y - out, size.x, out), Color.WHITE)
 			# the hull fades into the dark of the hole where it is cut off
 			for k in 4:
 				draw_rect(Rect2(at.x - rx * 0.3, at.y - 4.0 + k * 2.0, rx * 0.6, 2.0), Color(0.07, 0.06, 0.05, 0.6 - 0.15 * k))

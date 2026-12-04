@@ -120,11 +120,15 @@ func _unit(out: Dictionary, id: String, src: Dictionary, cells: Array) -> void:
 	spec["frames"] = all
 	var nf := int(spec.get("facings", 8))
 	spec["file"] = "units/%s.png" % id
-	out.images[spec.file] = _rows_back(res[0], fh, nf)
-	if res[1] != null:
-		spec["mask"] = "units/%s_mask.png" % id
-		out.images[spec.mask] = _rows_back(res[1], fh, nf)
 	spec["anim61"] = V.block(probe, all, walk, res[2], res[3])
+	var a12 := anim12(id, spec, _rows_back(res[0], fh, nf), _rows_back(res[1], fh, nf) if res[1] != null else null)
+	out.images[spec.file] = a12[0]
+	if a12[1] != null:
+		spec["mask"] = "units/%s_mask.png" % id
+		out.images[spec.mask] = a12[1]
+	var up := hd_up(a12[0], a12[1], fw, fh)   # HD12: picture only, so an upscaled @2x sheet (see hd_up)
+	hd_put(out, spec, id, up[0], up[1])
+	spin_put(out, spec, id)   # MOTION12 spin layer
 	spec["g12_anim"] = {"added": add, "kind": V.kind(probe)}
 	out.manifest.vehicles[id] = spec
 	var piv := Vector2(float(spec.pivot[0]), float(spec.pivot[1]))
@@ -259,3 +263,1081 @@ static func _img(path: String) -> Image:
 	if im != null and im.get_format() != Image.FORMAT_RGBA8:
 		im.convert(Image.FORMAT_RGBA8)
 	return im
+
+
+# ================================================================== ANIM12 (G12 slice 12)
+## Part animation of an approved picture. The idle cell of each facing row is split into parts: ground shadow and
+## rotor disc (translucent, they stay put), running gear (lowest band), hull, weapon (a capsule from the muzzle point
+## back along the barrel axis) and, on a walker, four legs. Each new frame moves those parts the way the real
+## machine moves them and draws what the machine gives off (flash, smoke, dust, wake, exhaust, rotor blades).
+## Shared with tools/art/g12_fit.gd. Docs: docs/g12/anim12/fit.md. Deterministic: integer pixel work only.
+
+## [kind, weapon] per unit. kind: track wheel boat heli tilt fan jet prop quad hover walker4.
+## weapon: gun mg mortar rocket recoilless beam rail none.
+const A12 := {
+	"a_laser_tank": ["track", "beam"], "a_mlrs": ["track", "rocket"], "a_ugv": ["track", "gun"],
+	"g71_hunter_tank": ["track", "mg"], "g71_ugv_mg": ["track", "mg"], "g8_b_cargo_carrier": ["track", "none"],
+	"g71_robot_mule": ["wheel", "none"], "m_colossus": ["walker4", "rail"], "g7_a_strike_drone": ["quad", "none"],
+	"a_g71_conductor": ["heli", "rail"], "a_transport_gunship": ["heli", "mg"], "cn_vanta_b": ["fan", "mg"],
+	"a_g71_maint_drone": ["hover", "none"], "x_captured_tank": ["track", "gun"], "x_exo_mule": ["walker4", "mg"],
+	"g7_b_cn_strike_apc": ["wheel", "hull"], "g7_b_op_tactical_apc": ["wheel", "hull"],
+	"x_ghost_drone_carrier": ["wheel", "mg"], "x_ghost_runner": ["wheel", "mg"], "x_mini_sub": ["boat", "rocket"],
+	"x_patrol_boat": ["boat", "mg"], "x_patron_cas": ["jet", "rocket"], "x_recon_drone": ["prop", "mg"],
+	"x_recovery_truck": ["wheel", "mg"], "x_refit_ifv": ["track", "ac"], "x_river_ghost": ["boat", "mg"],
+	"x_shock_drone": ["quad", "mg"], "x_shock_truck": ["wheel", "mg"], "x_silent_rotor": ["heli", "mg"],
+	"x_smuggler_boat": ["boat", "mg"], "x_stealth_apc": ["wheel", "mg"], "x_stealth_drone": ["prop", "mg"],
+	"x_stealth_transport": ["tilt", "mg"], "x_technical_aa": ["wheel", "mg"], "x_technical_mg": ["wheel", "mg"],
+	"x_technical_mortar": ["wheel", "mortar"], "x_technical_recoilless": ["wheel", "recoilless"],
+	"x_technical_rocket": ["wheel", "rocket"]}
+## Units that cannot take the set honestly: id -> reason.
+const A12_SKIP := {}
+const A12_AIR := ["heli", "tilt", "fan", "jet", "prop", "quad"]
+
+const C_FLASH := Color8(255, 250, 214)
+const C_FIRE := Color8(255, 172, 62)
+const C_SMOKE := Color8(150, 150, 142)
+const C_SMOKE_D := Color8(92, 92, 90)
+const C_DUST := Color8(156, 134, 98)
+const C_FOAM := Color8(222, 232, 232)
+const C_BRASS := Color8(214, 172, 72)
+const C_STEEL := Color8(150, 154, 156)
+const C_BLADE := Color8(38, 40, 42)
+const C_BEAM := Color8(160, 244, 255)
+const C_VAPOUR := Color8(226, 236, 240)
+const C_NAV_R := Color8(236, 56, 44)
+const C_NAV_G := Color8(70, 230, 96)
+
+
+## Adds the ANIM12 columns to a finished sheet. Returns [img, mask]; writes frames and anim61 keys into spec.
+static func anim12(id: String, spec: Dictionary, img: Image, mask: Image) -> Array:
+	if A12_SKIP.has(id):
+		spec["anim12_skip"] = String(A12_SKIP[id])
+		return [img, mask]
+	if not A12.has(id):
+		return [img, mask]
+	var kind := String(A12[id][0])
+	var wpn := String(A12[id][1])
+	var fw := int(spec.fw)
+	var fh := int(spec.fh)
+	var rows := int(spec.get("facings", 8))
+	var frames: Array = (spec.frames as Array).duplicate()
+	var ic := frames.find("idle")
+	var man_air := bool(spec.get("air", false)) or spec.has("aircraft")
+	var a61: Dictionary = spec.anim61
+	var ground := kind == "track" or kind == "wheel"
+	var walker := kind == "walker4"
+	# MOTION12: a full cycle of 8 frames for anything that rolls or walks; aircraft, boats and hover keep 4
+	var nmv := 8 if ground or walker else 4
+	var mvl: Array = []
+	for k in nmv:
+		mvl.append("move12_%d" % k)
+	var add: Array = ["idle12_1", "idle12_2"] + mvl
+	a61["idle12"] = ["idle", "idle12_1", "idle12_2"]
+	a61["move12"] = mvl
+	if wpn == "none":
+		spec["anim12_unarmed"] = true
+	else:
+		add.append_array(["fire12_0", "fire12_1", "fire12_2", "fire12_3", "reload12_0", "reload12_1"])
+		a61["fire12"] = ["fire12_0", "fire12_1", "fire12_2", "fire12_3"]
+		a61["reload12"] = ["reload12_0", "reload12_1"]
+		a61["kick12"] = float(KICK12.get(id, KICK12.get(wpn, 0.05)))
+	if not man_air:
+		# the manifest does not flag these as aircraft, so the runtime asks for turn frames: an aircraft gets a roll
+		# into the turn drawn by part (rotors keep turning), a ground unit leans out on its suspension
+		add.append_array(["turn_l12", "turn_r12"])
+		a61["turn_l12"] = "turn_l12"
+		a61["turn_r12"] = "turn_r12"
+	if walker:
+		for s in ["l", "r"]:
+			var tl: Array = []
+			for j in 4:
+				tl.append("turnstep12_%s_%d" % [s, j])
+			add.append_array(tl)
+			a61["turnstep12_" + s] = tl
+	var n0 := frames.size()
+	var nn := n0 + add.size()
+	var out := Image.create(fw * nn, fh * rows, false, Image.FORMAT_RGBA8)
+	out.blit_rect(img, Rect2i(0, 0, fw * n0, fh * rows), Vector2i.ZERO)
+	var om: Image = null
+	if mask != null:
+		om = Image.create(fw * nn, fh * rows, false, Image.FORMAT_RGBA8)
+		om.blit_rect(mask, Rect2i(0, 0, mini(mask.get_width(), fw * n0), mini(mask.get_height(), fh * rows)), Vector2i.ZERO)
+	var geos: Array = []
+	var rvs: Array = []
+	for r in rows:
+		var cell := img.get_region(Rect2i(ic * fw, r * fh, fw, fh))
+		var mc: Image = mask.get_region(Rect2i(ic * fw, r * fh, fw, fh)) if mask != null and mask.get_width() >= (ic + 1) * fw else null
+		var g := _a12_geo(cell, kind, wpn, spec, r, rows, float((WALK12.get(id, [0, 0, 0.45]) as Array)[2]))
+		if kind == "wheel":
+			g["wheels"] = _m12_wheels(cell, mc, g)
+			for wh in g.wheels:
+				if not bool(wh[4]):
+					rvs.append(float((wh[2] as Vector2).length()))
+		geos.append([cell, mc, g])
+	# the motion data, from the same numbers that pose the parts
+	var m12 := {"kinds": KINDS12.get(kind, ["static"]), "from": "picture: approved idle cell split into parts (docs/g12/anim12/m_fit.md)"}
+	var mo := {"nmv": nmv, "trk": 0.0, "whl": 0.0}
+	if kind == "track":
+		# drawn link pitch TRK_PITCH m, TRK_LINKS links per cycle: one cycle is a whole number of links
+		a61["move12_tile"] = 4.0 / (TRK_PITCH * TRK_LINKS)
+		m12["track"] = {"pitch_m": TRK_PITCH, "links_per_cycle": TRK_LINKS, "drawn": "tread bars over the running gear; bottom run goes back, top run forward"}
+		mo.trk = TRK_LINKS / float(nmv)
+	elif kind == "wheel":
+		rvs.sort()
+		var rv := float(rvs[rvs.size() / 2]) if not rvs.is_empty() else 3.0
+		var wr := clampf(snappedf(rv / VPM, 0.05), 0.3, 0.8)
+		a61["move12_tile"] = 4.0 / (float(nmv) * wr * deg_to_rad(WHL_DEG))
+		m12["roll"] = {"wheel_r_m": wr, "deg_per_frame": WHL_DEG, "sym": WHL_SYM,
+			"drawn": "five lugs on the tyre and five hub bolts redrawn over each wheel of the picture, turned %d deg a frame" % int(WHL_DEG)}
+		mo.whl = deg_to_rad(WHL_DEG)
+	elif walker:
+		var wk: Array = WALK12.get(id, [1.2, 0.3, 0.45])
+		var S := float(wk[0])
+		a61["move12_tile"] = 4.0 / S
+		var fx: Array = []
+		var fz: Array = []
+		for k in nmv:
+			var rx: Array = []
+			var rz: Array = []
+			for li in 4:
+				var f := _m12_foot(li, k, nmv, S, float(wk[1]))
+				rx.append(snappedf(f.x, 0.0001))
+				rz.append(snappedf(f.y, 0.0001))
+			fx.append(rx)
+			fz.append(rz)
+		m12["gait"] = {"legs": 4, "duty": 0.75, "stride_m": S, "phase": GAIT_PH.duplicate(), "feet_x": fx, "feet_z": fz,
+			"order": "lateral sequence: hind A, fore A, hind B, fore B (A/B the two sides)",
+			"legs_index": "0 hind side A, 1 hind side B, 2 fore side A, 3 fore side B",
+			"pose": "picture legs: each leg pivots at the hip and its foot is moved by this function (shear along the leg), not a two-bone solve"}
+		mo["S"] = S
+		mo["lift"] = float(wk[1])
+	var spin := Image.create(fw * SPIN_N, fh * rows, false, Image.FORMAT_RGBA8) if SPIN_PART.has(kind) else null
+	var spun := 0
+	for r in rows:
+		var cell: Image = geos[r][0]
+		var mc: Image = geos[r][1]
+		var g: Dictionary = geos[r][2]
+		g["mo"] = mo
+		for j in add.size():
+			var P := _a12_params(kind, wpn, String(add[j]), g)
+			if spin != null:
+				P.rot = -1.0   # the rotors are on their own layer now (MOTION12 section 3)
+			var res := _a12_draw(cell, mc, g, P)
+			out.blit_rect(res[0], Rect2i(0, 0, fw, fh), Vector2i((n0 + j) * fw, r * fh))
+			if om != null and res[1] != null:
+				om.blit_rect(res[1], Rect2i(0, 0, fw, fh), Vector2i((n0 + j) * fw, r * fh))
+		if spin != null and not (g.hubs as Array).is_empty():
+			spun += 1
+			for p in SPIN_N:
+				_m12_spin(spin, p * fw, r * fh, fw, fh, g.hubs, float(p) / float(SPIN_N))
+	if spin != null:
+		var part := String(SPIN_PART[kind])
+		spec["spin12"] = {"file": "units/%s_spin.png" % id, "n": SPIN_N, "part": part, "hz": SPIN_HZ[part].duplicate(),
+			"ramp_s": 0.8 if part == "rotor" else 0.4, "skip": [], "rows_with_part": spun,
+			"drawn": "motion-blurred blade streaks over a faint disc at the hubs found in the picture; one loop = one blade interval"}
+		spec["_spin_img"] = spin
+	a61["motion12"] = m12
+	spec["frames"] = frames + add
+	spec["anim61"] = a61
+	spec["anim12"] = {"kind": kind, "weapon": wpn, "added": add.size(), "motion12": 1}
+	return [out, om]
+
+
+# ------------------------------------------------------------------ MOTION12 (G12 slice 12, third wave)
+## docs/g12/MOTION12_CONTRACT.md, docs/g12/anim12/m_fit.md.
+const KINDS12 := {"track": ["tracked"], "wheel": ["wheeled"], "walker4": ["walker"], "heli": ["spin"], "tilt": ["spin"],
+	"quad": ["spin"], "prop": ["spin"], "fan": ["spin"], "jet": ["jet"], "hover": ["hover"], "boat": ["static"]}
+## Knock-back of the whole unit for one shot, metres. Tank gun: a 120 mm gun recoils about 0.48 m inside the mount
+## (CN120-25 and the compact 120 mm brochure); the hull moves far less. Autocannon and MG barely move the vehicle.
+const KICK12 := {"gun": 0.25, "a_ugv": 0.12, "ac": 0.08, "mg": 0.03, "rocket": 0.06, "mortar": 0.12, "recoilless": 0.04,
+	"beam": 0.02, "rail": 0.3, "hull": 0.05}
+const VPM := 9.8            # picture px per metre, vertical (art scale)
+const TRK_PITCH := 0.5      # drawn link pitch, m (a 9 px/m picture cannot show the real ~0.16 m link; one drawn bar = ~3 links)
+const TRK_LINKS := 3.0      # links per 8-frame cycle: 3/8 of a link a frame, so the run reads forward, not strobing back
+const WHL_DEG := 27.0       # wheel turn per frame; 8 x 27 = 216 = 3 x 72, so the 5-fold wheel closes its cycle
+const WHL_SYM := 5
+## Walkers: [stride m per cycle, foot lift m, share of the silhouette height that is leg]
+const WALK12 := {"m_colossus": [1.6, 0.4, 0.45], "x_exo_mule": [0.8, 0.2, 0.3]}
+## Lateral-sequence walk (Hildebrand): swing starts per leg index, hind A 0, fore A .25, hind B .5, fore B .75; duty .75
+const GAIT_PH := [0.0, 0.5, 0.25, 0.75]
+const SPIN_N := 6
+const SPIN_PART := {"heli": "rotor", "tilt": "rotor", "quad": "rotor", "prop": "prop", "fan": "fan"}
+const SPIN_HZ := {"rotor": {"idle": 24.0, "move": 30.0, "work": 30.0}, "prop": {"idle": 20.0, "move": 26.0, "work": 26.0},
+	"fan": {"idle": 12.0, "move": 16.0, "work": 16.0}}
+
+
+## Screen offset of one metre of travel for heading h (the game's ground: a 4 m tile is 64 x 32 px).
+static func _m12_dvs(h: int) -> Vector2:
+	var a := h * PI / 4.0
+	return Vector2((cos(a) - sin(a)) * 8.0, (cos(a) + sin(a)) * 4.0)
+
+
+## Foot of leg li at frame k: x metres along travel from its rest place (body frame), y = lift in metres.
+## Stance: the foot goes back at exactly body speed (0.75 S over 0.75 of the cycle); swing: lifts, forward, plants.
+static func _m12_foot(li: int, k: int, nf: int, S: float, lift: float) -> Vector2:
+	var tau := fposmod(float(k) / float(nf) - float(GAIT_PH[li]), 1.0)
+	if tau < 0.25 - 1e-6:
+		var u := (tau + 0.5 / float(nf)) / 0.25
+		return Vector2(-0.375 * S + 0.75 * S * u, lift * sin(PI * u))
+	var v := (tau - 0.25) / 0.75
+	return Vector2(0.375 * S - 0.75 * S * v, 0.0)
+
+
+## Walker body at frame k: sinks a pixel as a foot takes weight (even frames), level at mid-stance, and rolls a
+## pixel toward the side whose feet carry it (away from the swinging leg).
+static func _m12_body(k: int, nf: int, mo: Dictionary, lat: Vector2) -> Vector2:
+	var kk := posmod(k, nf)
+	var sw := 0
+	for li in 4:
+		if _m12_foot(li, kk, nf, float(mo.S), float(mo.lift)).y > 0.0:
+			sw = li
+	var side := 1.0 if sw % 2 == 1 else -1.0
+	return Vector2(0, 1 if kk % 2 == 0 else 0) + (-lat * side * 0.6).round()
+
+
+static func _m12_dark(cell: Image, mc: Image, lab: PackedByteArray, x: int, y: int, fw: int, ymid := 0) -> bool:
+	var l := lab[y * fw + x]
+	if not (l == 2 or (l == 3 and y >= ymid)):
+		return false
+	var c := cell.get_pixel(x, y)
+	return c.a > 0.5 and c.get_luminance() < 0.2 and (mc == null or mc.get_pixel(x, y).a < 0.15)
+
+
+## The wheels of the picture: dark blobs of the running-gear band, split along the travel direction into wheels of
+## the blob's own height. Each: [centre, U (forward radius), V (up radius), pixel indices, edge_on].
+static func _m12_wheels(cell: Image, mc: Image, g: Dictionary) -> Array:
+	var fw := int(g.fw)
+	var fh := int(g.fh)
+	var lab: PackedByteArray = g.lab
+	var dvs := _m12_dvs(int(g.h))
+	var du := dvs.normalized()
+	var seen := PackedByteArray()
+	seen.resize(fw * fh)
+	var out: Array = []
+	var ym := int(g.bot) - int(round((int(g.bot) - int(g.top)) * 0.5))
+	for y0 in fh:
+		for x0 in fw:
+			var i0 := y0 * fw + x0
+			if seen[i0] != 0 or not _m12_dark(cell, mc, lab, x0, y0, fw, ym):
+				continue
+			seen[i0] = 1
+			var st: Array = [i0]
+			var px: Array = []
+			while not st.is_empty():
+				var j: int = st.pop_back()
+				px.append(j)
+				var jx := j % fw
+				var jy := j / fw
+				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var nx := jx + d.x
+					var ny := jy + d.y
+					if nx < 0 or ny < 0 or nx >= fw or ny >= fh:
+						continue
+					var kk := ny * fw + nx
+					if seen[kk] == 0 and _m12_dark(cell, mc, lab, nx, ny, fw, ym):
+						seen[kk] = 1
+						st.append(kk)
+			if px.size() < 6:
+				continue
+			var ya := fh
+			var yb := -1
+			var s0 := 1e9
+			var s1 := -1e9
+			for j in px:
+				var p := Vector2(j % fw, j / fw)
+				ya = mini(ya, int(p.y))
+				yb = maxi(yb, int(p.y))
+				s0 = minf(s0, p.dot(du))
+				s1 = maxf(s1, p.dot(du))
+			var rv := maxf(1.5, (yb - ya + 1) * 0.5)
+			var ru := rv * dvs.length() / VPM
+			var edge := absf(du.x) < 0.35   # travel almost straight at the viewer: the wheels show their tread
+			var n := 1 if edge else clampi(int(round((s1 - s0 + 1.0) / maxf(2.0 * ru, 1.0))), 1, 6)
+			var span := (s1 - s0 + 1.0) / float(n)
+			for q in n:
+				var part: Array = []
+				var cs := Vector2.ZERO
+				for j in px:
+					var p := Vector2(j % fw, j / fw)
+					if n == 1 or clampi(int((p.dot(du) - s0) / span), 0, n - 1) == q:
+						part.append(j)
+						cs += p
+				if part.size() < 4:
+					continue
+				out.append([cs / float(part.size()), du * ru, Vector2(0, -rv), part, edge])
+				for j in part:
+					lab[j] = 2   # a tyre stays on the road; the hull rides over it on the suspension
+	g.lab = lab
+	return out
+
+
+## One wheel turned by th radians (rolling forward: the top goes forward): tyre lugs and hub bolts redrawn.
+static func _m12_wheel_px(c0: Color, p: Vector2, wh: Array, th: float) -> Color:
+	var U: Vector2 = wh[1]
+	var V: Vector2 = wh[2]
+	var d := p - Vector2(wh[0])
+	if bool(wh[4]):   # edge-on: lugs across the tread run down at the rim speed
+		var s := d.dot(V.normalized()) / maxf(1.0, V.length()) - th / (TAU / WHL_SYM)
+		return c0.lightened(0.14) if posmod(int(floor(s * 2.0)), 2) == 0 else c0.darkened(0.2)
+	var det := U.x * V.y - U.y * V.x
+	if absf(det) < 0.01:
+		return c0
+	var x := (d.x * V.y - d.y * V.x) / det
+	var y := (U.x * d.y - U.y * d.x) / det
+	var rho := sqrt(x * x + y * y)
+	if rho > 1.2:
+		return c0
+	var mat := fposmod(atan2(y, x) + th, TAU)
+	if rho >= 0.6:   # tyre: five lugs, light face and dark gap
+		return c0.lightened(0.16) if int(floor(mat / (TAU / WHL_SYM) * 2.0)) % 2 == 0 else c0.darkened(0.25)
+	if rho < 0.18:
+		return c0.lerp(C_STEEL, 0.2)
+	for b in WHL_SYM:
+		var da := absf(angle_difference(mat, b * TAU / WHL_SYM))
+		if da < 0.45 and rho >= 0.22:
+			return c0.lerp(C_STEEL, 0.6)
+	return c0.lerp(C_STEEL, 0.3)
+
+
+## One phase of the spin layer for one facing: blurred blade streaks over a faint disc, per hub.
+static func _m12_spin(img: Image, ox: int, oy: int, fw: int, fh: int, hubs: Array, t: float) -> void:
+	for hb in hubs:
+		var c: Vector2 = hb[0]
+		var R := float(hb[1])
+		var nb := int(hb[2])
+		var ir := int(ceil(R)) + 1
+		for dy in range(-ir, ir + 1):
+			for dx in range(-ir, ir + 1):
+				var e := (dx / R) * (dx / R) + (dy / (R * 0.5)) * (dy / (R * 0.5))
+				if e <= 1.0:
+					_m12_over(img, ox, oy, fw, fh, c + Vector2(dx, dy), Color(0.72, 0.74, 0.76, 0.14))
+		var arc := minf(0.7, TAU / nb * 0.45)
+		for b in nb:
+			var a0 := TAU * (float(b) + t) / float(nb)
+			for j in 5:
+				var a := a0 - arc * float(j) / 4.0
+				var al := [0.9, 0.6, 0.4, 0.26, 0.16][j] as float
+				var col := Color(C_BLADE.r, C_BLADE.g, C_BLADE.b, al) if j == 0 else Color(0.32, 0.33, 0.35, al)
+				var n := int(ceil(R)) + 1
+				for i in n + 1:
+					var s := 0.18 + 0.82 * float(i) / float(n)
+					var q := c + Vector2(cos(a) * R * s, sin(a) * R * 0.5 * s)
+					_m12_over(img, ox, oy, fw, fh, q, Color(0.85, 0.85, 0.8, al) if j == 0 and i == n else col)
+
+
+static func _m12_over(img: Image, ox: int, oy: int, fw: int, fh: int, p: Vector2, c: Color) -> void:
+	var q := Vector2i(p.round())
+	if q.x < 1 or q.y < 1 or q.x >= fw - 1 or q.y >= fh - 1:
+		return
+	var o := img.get_pixel(ox + q.x, oy + q.y)
+	if c.a > o.a:
+		img.set_pixel(ox + q.x, oy + q.y, c)
+
+
+## Writes the spin layer of spec (from anim12) as units/<id>_spin.png, and its @2x enlargement when spec has hd.
+static func spin_put(out: Dictionary, spec: Dictionary, id: String) -> void:
+	if not spec.has("_spin_img"):
+		return
+	var im: Image = spec["_spin_img"]
+	spec.erase("_spin_img")
+	out.images["units/%s_spin.png" % id] = im
+	if spec.get("hd") is Dictionary:
+		var up := hd_up(im, null, int(spec.fw), int(spec.fh))
+		out.images["units/%s_spin@2x.png" % id] = up[0]
+		spec.spin12["hd_file"] = "units/%s_spin@2x.png" % id
+		spec.spin12["hd_upscaled"] = true
+
+
+static func _dirv(h: int) -> Vector2:
+	var a := h * PI / 4.0
+	return Vector2((cos(a) - sin(a)) * 32.0, (cos(a) + sin(a)) * 16.0).normalized()
+
+
+## Part labels and the points the frames work from, for one facing row.
+## lab: 0 empty, 1 translucent (shadow, rotor disc), 2 running gear, 3 hull, 4 weapon, 5..8 legs.
+static func _a12_geo(cell: Image, kind: String, wpn: String, spec: Dictionary, r: int, rows: int, band := 0.45) -> Dictionary:
+	var fw := cell.get_width()
+	var fh := cell.get_height()
+	var h := r if rows == 8 else (2 * r) % 8
+	var dv := _dirv(h)
+	var lat := _dirv((h + 2) % 8)
+	var piv := Vector2(float(spec.pivot[0]), float(spec.pivot[1]))
+	var mz: Array = (spec.anim61 as Dictionary).get("muzzle", [])
+	var M := piv + (Vector2(float(mz[h][0]), float(mz[h][1])) if mz.size() > h else Vector2.ZERO)
+	var top := fh
+	var bot := -1
+	var minx := fw
+	var maxx := -1
+	for y in fh:
+		for x in fw:
+			if cell.get_pixel(x, y).a > 0.5:
+				top = mini(top, y)
+				bot = maxi(bot, y)
+				minx = mini(minx, x)
+				maxx = maxi(maxx, x)
+	var lab := PackedByteArray()
+	lab.resize(fw * fh)
+	var yg := fh + 1
+	if kind == "track" or kind == "wheel":
+		yg = bot - int(round((bot - top) * 0.28))
+	elif kind == "walker4":
+		yg = top + int(round((bot - top) * (1.0 - band)))
+	var C := Vector2.ZERO
+	var nc := 0
+	var Cl := Vector2.ZERO
+	var nl := 0
+	for y in fh:
+		for x in fw:
+			var a := cell.get_pixel(x, y).a
+			var i := y * fw + x
+			if a > 0.5:
+				if y >= yg:
+					lab[i] = 2
+					Cl += Vector2(x, y)
+					nl += 1
+				else:
+					lab[i] = 3
+					C += Vector2(x, y)
+					nc += 1
+			elif a > 0.03:
+				lab[i] = 1
+	C = C / float(maxi(nc, 1))
+	Cl = Cl / float(maxi(nl, 1)) if nl > 0 else C
+	if kind == "walker4":
+		for y in fh:
+			for x in fw:
+				var i := y * fw + x
+				if lab[i] == 2:
+					var p := Vector2(x, y) - Cl
+					lab[i] = 5 + int(p.dot(dv) > 0.0) * 2 + int(p.dot(lat) > 0.0)
+	var axis := (M - C).normalized() if (M - C).length() > 2.0 else dv
+	# the stored muzzle point can sit past the picture (it was found from a flash); bring it back to the barrel tip
+	var near := 1e9
+	var tip := M
+	var tipd := -1e9
+	for y in fh:
+		for x in fw:
+			if lab[y * fw + x] == 3:
+				near = minf(near, Vector2(x, y).distance_to(M))
+				var pr := Vector2(x, y).dot(axis) - 0.35 * absf((Vector2(x, y) - C).dot(Vector2(-axis.y, axis.x)))
+				if pr > tipd:
+					tipd = pr
+					tip = Vector2(x, y)
+	if near > 3.0:
+		M = tip
+	if wpn == "rocket" and kind == "wheel":
+		# a pod on a truck bed: the rounds leave from the front face of the dark launcher box, pointed up and ahead
+		var pod := 0
+		var pf := -1e9
+		for y in fh:
+			for x in fw:
+				var c := cell.get_pixel(x, y)
+				if lab[y * fw + x] == 3 and y < C.y + 2.0 and c.get_luminance() < 0.2:
+					pod += 1
+					if Vector2(x, y).dot(dv) - 0.4 * y > pf:
+						pf = Vector2(x, y).dot(dv) - 0.4 * y
+						M = Vector2(x, y)
+		if pod >= 20:
+			axis = (dv + Vector2(0, -0.6)).normalized()
+	var lw := clampf((M - C).length() * 0.5, 3.0, 14.0)
+	var hw := {"rocket": 2.4, "mortar": 1.6, "recoilless": 1.6, "beam": 2.0, "rail": 1.8}.get(wpn, 1.3) as float
+	var R0 := M - axis * lw
+	if wpn != "none" and wpn != "hull":
+		for y in fh:
+			for x in fw:
+				var i := y * fw + x
+				if lab[i] != 3:
+					continue
+				var d := Vector2(x, y) - R0
+				var t := d.dot(axis) / lw
+				if t < -0.05 or t > 1.2:
+					continue
+				if absf(d.dot(Vector2(-axis.y, axis.x))) <= hw:
+					lab[i] = 4
+	# working points: rear-top (exhaust), rear-bottom (dust, wake), front-bottom (bow), lateral extremes
+	var best := [-1e9, -1e9, -1e9, -1e9, -1e9]
+	var pts := [C, C, C, C, C]
+	for y in fh:
+		for x in fw:
+			var i := y * fw + x
+			if lab[i] < 2:
+				continue
+			var p := Vector2(x, y)
+			var sc := [-p.dot(dv) - 0.6 * y if lab[i] == 3 else -1e9, -p.dot(dv) + 0.6 * y, p.dot(dv) + 0.6 * y, p.dot(lat), -p.dot(lat)]
+			for k in 5:
+				if float(sc[k]) > float(best[k]):
+					best[k] = sc[k]
+					pts[k] = p
+	var half := 1.0
+	for y in fh:
+		for x in fw:
+			if lab[y * fw + x] >= 2:
+				half = maxf(half, absf((Vector2(x, y) - C).dot(dv)))
+	var g := {"sc": clampf(fw / 80.0, 0.85, 2.0), "fw": fw, "fh": fh, "lab": lab, "dv": dv, "lat": lat, "M": M, "C": C, "axis": axis, "lw": lw, "R0": R0,
+		"E": pts[0], "G": pts[1], "F": pts[2], "Lp": pts[3], "Rp": pts[4], "top": top, "bot": bot, "yg": yg,
+		"half": half, "minx": minx, "maxx": maxx, "hubs": [], "h": h}
+	# rotors: [centre, radius, blades]
+	if kind == "heli":
+		var tc := Vector2.ZERO
+		var tn := 0
+		var tx0 := fw
+		var tx1 := -1
+		for y in fh:
+			for x in fw:
+				if lab[y * fw + x] == 1 and y <= C.y + 2.0:
+					tc += Vector2(x, y)
+					tn += 1
+					tx0 = mini(tx0, x)
+					tx1 = maxi(tx1, x)
+		if tn >= 12:
+			g.hubs = [[tc / float(tn), (tx1 - tx0) * 0.5, 4]]
+		else:   # blades drawn opaque: hub over the middle of the span, the disc's near edge at the top
+			var R := (maxx - minx) * 0.46
+			g.hubs = [[Vector2((minx + maxx) * 0.5, top + R * 0.5), R, 4]]
+	elif kind == "tilt":
+		var R := fw * 0.13
+		g.hubs = [[Vector2(pts[3]) - lat * R * 0.6 + Vector2(0, -1), R, 3], [Vector2(pts[4]) + lat * R * 0.6 + Vector2(0, -1), R, 3]]
+	elif kind == "quad":
+		var R := maxf(2.0, fw * 0.07)
+		var hubs: Array = []
+		for k in [1, 3, 5, 7]:
+			var d := _dirv((h + k) % 8)
+			var bp := C
+			var bs := -1e9
+			for y in fh:
+				for x in fw:
+					if lab[y * fw + x] >= 3 and Vector2(x, y).dot(d) > bs:
+						bs = Vector2(x, y).dot(d)
+						bp = Vector2(x, y)
+			hubs.append([bp, R, 2])
+		g.hubs = hubs
+	elif kind == "fan":
+		g.hubs = _a12_orange(cell, lab, fw, fh)
+	elif kind == "prop":
+		g.hubs = [[Vector2(pts[0]) - dv * 1.0, maxf(2.5, fw * 0.045), 2]]
+	return g
+
+
+## Ducted fans of the Vanta: clusters of the orange duct rims; centre and radius of each.
+static func _a12_orange(cell: Image, lab: PackedByteArray, fw: int, fh: int) -> Array:
+	var cl: Array = []   # [sum, n, minx, maxx]
+	for y in fh:
+		for x in fw:
+			var c := cell.get_pixel(x, y)
+			if lab[y * fw + x] < 3 or c.r < 0.45 or c.g > c.r * 0.72 or c.b > c.r * 0.5 or c.g < c.r * 0.3:
+				continue
+			var hit := -1
+			for k in cl.size():
+				var ce: Vector2 = cl[k][0] / float(cl[k][1])
+				if ce.distance_to(Vector2(x, y)) < 7.0:
+					hit = k
+					break
+			if hit < 0:
+				cl.append([Vector2(x, y), 1, x, x])
+			else:
+				cl[hit][0] += Vector2(x, y)
+				cl[hit][1] += 1
+				cl[hit][2] = mini(cl[hit][2], x)
+				cl[hit][3] = maxi(cl[hit][3], x)
+	var out: Array = []
+	for k in cl.size():
+		if int(cl[k][1]) >= 4:
+			out.append([cl[k][0] / float(cl[k][1]), maxf(2.0, (int(cl[k][3]) - int(cl[k][2])) * 0.42), 3])
+	return out
+
+
+## What each new frame does, per kind and weapon.
+static func _a12_params(kind: String, wpn: String, nm: String, g: Dictionary) -> Dictionary:
+	var P := {"ph": -1, "hull": Vector2.ZERO, "lean": 0.0, "pitch": 0.0, "wr": 0.0, "we": 0.0, "breech": 0.0,
+		"legs": [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], "rot": -1.0, "glow": 0.0, "root_glow": 0.0, "fx": []}
+	var fx: Array = P.fx
+	var dv: Vector2 = g.dv
+	var lat: Vector2 = g.lat
+	var M: Vector2 = g.M
+	var ax: Vector2 = g.axis
+	var R0: Vector2 = g.R0
+	var E: Vector2 = g.E
+	var G: Vector2 = g.G
+	var F: Vector2 = g.F
+	var ground := kind == "track" or kind == "wheel"
+	var air := A12_AIR.has(kind) or kind == "hover"
+	var seq := int(nm.substr(nm.length() - 1)) if nm.substr(nm.length() - 1).is_valid_int() else 0
+	# rotor phase runs through every frame (a rotor never stops in flight)
+	var order := {"idle12_1": 1, "idle12_2": 3, "move12_0": 0, "move12_1": 1, "move12_2": 2, "move12_3": 3,
+		"fire12_0": 0, "fire12_1": 1, "fire12_2": 2, "reload12_0": 3, "reload12_1": 1, "turn_l12": 2, "turn_r12": 0}
+	if not (g.hubs as Array).is_empty():
+		P.rot = float(order.get(nm, 0)) / 4.0
+	if nm.begins_with("idle12"):
+		var k := seq
+		if ground or kind == "boat" or kind == "walker4":
+			P.hull = Vector2(0, -1) if k == 1 else Vector2.ZERO
+		else:
+			P.hull = Vector2(0, -1) if k == 1 else Vector2(0, 1)   # hover bob against the ground shadow
+		if ground:   # engine idling: exhaust puffs from the rear deck
+			fx.append(["puff", E + Vector2(0, -2), 1.0, C_SMOKE_D] if k == 1 else ["puff", E + Vector2(-dv.x, -4), 1.6, C_SMOKE])
+		elif kind == "boat":
+			P.pitch = 0.0 if k == 1 else 1.0
+			fx.append(["foam", F + Vector2(0, 1) + dv * float(k), 1, k])
+			fx.append(["foam", G + Vector2(0, 1) - dv * float(k), 1, k + 1])
+		elif kind == "walker4":
+			P.hull = Vector2(0, -1) if k == 1 else lat.round()
+			P.glow = 0.35 if k == 1 else 0.0
+		elif kind == "hover":
+			P.glow = 0.45 if k == 1 else -0.25
+		elif kind == "jet" or kind == "prop":
+			if k == 1:
+				fx.append(["dot", g.Lp, C_NAV_R])
+				fx.append(["dot", g.Rp, C_NAV_G])
+			else:
+				fx.append(["dot", E, Color.WHITE])
+			if kind == "jet":
+				fx.append(["plume", E, -dv, 2 + k])
+	elif nm.begins_with("move12"):
+		var k := seq
+		if ground:   # gear runs by the distance travelled; hull rides the suspension (bounce, a little pitch)
+			P.ph = k
+			P.hull = Vector2(0, [0, -1, -1, 0, 0, -1, 0, 0][k % 8])
+			P.pitch = [0.0, 0.3, 0.0, -0.3, 0.0, 0.3, 0.0, -0.3][k % 8]
+			var k4 := k % 4
+			fx.append(["puff", G - dv * (2.0 + k4) + Vector2(0, -float(k4) * 0.5), 1.0 + 0.3 * (k % 2), C_DUST])
+			if k % 2 == 0:
+				fx.append(["puff", E + Vector2(0, -2 - k4), 1.0, C_SMOKE_D])
+		elif kind == "boat":
+			P.pitch = [1.0, 0.0, -1.0, 0.0][k]
+			P.hull = Vector2(0, -1) if k == 1 else Vector2.ZERO
+			fx.append(["wake", G, -dv, lat, k])
+			fx.append(["foam", F + Vector2(0, 1) + dv, 1, k])
+		elif kind == "walker4":   # lateral-sequence walk from _m12_foot (the same function writes motion12.gait)
+			var mo: Dictionary = g.mo
+			var nf := int(mo.nmv)
+			var dvs := _m12_dvs(int(g.h))
+			var legs: Array = []
+			var swing := -1
+			for li in 4:
+				var f := _m12_foot(li, k, nf, float(mo.S), float(mo.lift))
+				legs.append(dvs * f.x + Vector2(0, -f.y * VPM))
+				if f.y > 0.0:
+					swing = li
+			P.legs = legs
+			P.feet = true
+			# weight comes onto the leg just planted (even frames): the body sinks, rises at mid-stance; it rolls
+			# toward the side carrying it and pitches a little as a fore foot plants; the gun lags the body
+			P.hull = _m12_body(k, nf, mo, lat)
+			# (no gun lag: the weapon capsule is only the muzzle end of the picture's barrel, so lag tore the barrel)
+			P.pitch = 0.5 if swing >= 0 and posmod(k, 4) == 0 else 0.0
+		elif kind == "hover":
+			P.pitch = 1.0
+			P.hull = Vector2(0, -1) if k % 2 == 1 else Vector2.ZERO
+			P.glow = [0.5, 0.2, 0.6, 0.1][k]
+		else:   # aircraft: nose down into forward flight, rotors / props / thrust
+			P.pitch = 1.0 if kind != "jet" and kind != "prop" else 0.0
+			P.hull = Vector2(0, -1) if k % 2 == 1 else Vector2.ZERO
+			if kind == "jet":
+				fx.append(["plume", E, -dv, [4, 6, 5, 7][k]])
+				fx.append(["dot", g.Lp, C_NAV_R if k < 2 else Color8(70, 30, 26)])
+			elif kind == "prop":
+				fx.append(["dot", g.Lp if k % 2 == 0 else g.Rp, C_NAV_R if k % 2 == 0 else C_NAV_G])
+	elif nm.begins_with("turnstep12"):
+		# turning on the spot: one foot at a time (lateral sequence) lifts and steps round; the planted feet are
+		# carried round the other way as the body turns over them; fore and hind feet go opposite ways
+		var s := 1.0 if nm.begins_with("turnstep12_l") else -1.0
+		var mo: Dictionary = g.mo
+		var stepo := [0, 2, 1, 3]
+		var legs: Array = []
+		for li in 4:
+			var tang: Vector2 = lat * s * (1.0 if li >= 2 else -1.0) * float(mo.S) * 2.0
+			var pos := stepo.find(li)
+			if pos == seq:
+				legs.append(tang * 0.5 + Vector2(0, -float(mo.lift) * VPM))
+			elif pos < seq:
+				legs.append(tang * (0.5 - 0.25 * float(seq - pos)))
+			else:
+				legs.append(-tang * 0.25 * float(seq + 1))
+		P.legs = legs
+		P.feet = true
+		P.hull = Vector2(0, 1 if seq % 2 == 0 else 0)
+		P.lean = s * 0.3
+	elif nm.begins_with("turn"):
+		var s := 1.0 if nm == "turn_l12" else -1.0
+		P.lean = -s if air else s
+		if ground:
+			P.ph = 2
+			P.turn_side = s
+		elif kind == "boat":
+			fx.append(["wake", G + lat * s * 2.0, -dv - lat * s * 0.5, lat, 1])
+		elif kind == "walker4":
+			P.legs = [Vector2.ZERO, lat * s, Vector2.ZERO, lat * s]
+	elif nm.begins_with("fire12"):
+		var k := seq
+		# MOTION12: shot (weapon at full recoil travel, flash) / mount at its furthest (hull rocked back) / return with
+		# a small overshoot / settled (only a thin wisp of smoke left)
+		if kind == "walker4" or ground or kind == "boat":
+			P.hull = [Vector2.ZERO, (-ax).round(), ax.round(), Vector2.ZERO][k]
+			if wpn != "gun" and wpn != "rail" and wpn != "mortar":   # light weapons: the mount shudders with each burst
+				P.hull = [(-ax).round(), Vector2.ZERO, ax.round(), Vector2.ZERO][k]
+			if wpn == "hull":   # APC main sheet: the guns are the shared overlay sheets, so the hull alone takes it
+				P.hull = [(-ax).round(), (-ax).round() + Vector2(0, 1), ax.round(), Vector2.ZERO][k]
+		else:
+			P.hull = [(-ax).round(), (-ax).round() + Vector2(0, -1), Vector2(0, -1), Vector2.ZERO][k]
+		if kind == "walker4":   # knees take it: the legs give a pixel at the furthest point
+			P.legs = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+			P.feet = true
+		P.wr = float({"gun": [4, 2, 0, 0], "mg": [1, 0, 1, 0], "ac": [2, 0, 2, 0], "mortar": [2, 1, 0, 0], "rail": [2, 1, 0, 0]}.get(wpn, [0, 0, 0, 0])[k])
+		if k == 3:
+			fx.append(["puff", M + ax * 5.0 + Vector2(0, -4), 1.0, C_SMOKE])
+			return P
+		match wpn:
+			"ac":
+				fx.append_array([[["flash", M + ax, 2.0], ["dot", R0 + lat * 2.0, C_BRASS]], [["flash", M + ax * 1.5, 1.2], ["dot", R0 + lat * 3.0 + Vector2(0, 1), C_BRASS]],
+					[["flash", M + ax, 1.9], ["puff", M + ax * 3.5 + Vector2(0, -1), 1.3, C_SMOKE], ["dot", R0 + lat * 4.0 + Vector2(0, 3), C_BRASS]]][k])
+			"gun":
+				fx.append_array([[["flash", M + ax, 2.2]], [["flash", M + ax * 2.0, 1.0], ["puff", M + ax * 3.0, 1.5, C_SMOKE]],
+					[["puff", M + ax * 4.0 + Vector2(0, -2), 2.0, C_SMOKE]]][k])
+			"mg":
+				P.wr = [1.0, 0.0, 1.0][k]
+				fx.append_array([[["flash", M + ax, 1.7], ["dot", R0 + lat * 2.0, C_BRASS]],
+					[["flash", M + ax * 1.5, 1.0], ["dot", R0 + lat * 3.0 + Vector2(0, 1), C_BRASS]],
+					[["flash", M + ax, 1.6], ["puff", M + ax * 3.5 + Vector2(0, -1), 1.1, C_SMOKE], ["dot", R0 + lat * 4.0 + Vector2(0, 3), C_BRASS]]][k])
+			"mortar":
+				P.wr = [2.0, 1.0, 0.0][k]
+				if k == 0:
+					P.hull = Vector2(0, 1)
+				fx.append_array([[["flash", M + ax, 2.0]], [["puff", M + ax * 3.0, 1.8, C_SMOKE]], [["puff", M + ax * 5.0 + Vector2(0, -2), 2.3, C_SMOKE]]][k])
+			"rocket":
+				fx.append_array([[["flash", M, 2.0], ["line", M + ax, M + ax * 7.0, C_FIRE], ["puff", R0 - ax * 2.0, 2.0, C_SMOKE]],
+					[["puff", M + ax * 3.0, 2.0, C_SMOKE], ["puff", R0 - ax * 3.0, 2.5, C_SMOKE], ["line", M + ax * 8.0, M + ax * 11.0, C_FIRE]],
+					[["puff", M + ax * 4.0 + Vector2(0, -3), 2.5, C_SMOKE], ["puff", R0 - ax * 3.0 + Vector2(0, -3), 2.0, C_SMOKE]]][k])
+			"recoilless":
+				fx.append_array([[["flash", M + ax, 2.0], ["flash", R0 - ax * 2.5, 2.4]],
+					[["puff", M + ax * 3.0, 1.6, C_SMOKE], ["puff", R0 - ax * 4.0, 2.6, C_SMOKE]],
+					[["puff", R0 - ax * 5.0 + Vector2(0, -3), 2.8, C_SMOKE]]][k])
+			"beam", "rail":
+				P.wr = 1.0 if wpn == "rail" and k == 0 else 0.0
+				P.glow = [0.6, 0.3, 0.0][k]
+				P.wglow = [0.6, 0.3, 0.0][k]
+				fx.append_array([[["flash", M, 2.0], ["line", M + ax, M + ax * 9.0, C_BEAM]],
+					[["flash", M, 1.0], ["dot", M + ax * 2.0 + lat, C_BEAM], ["dot", M + ax * 3.0 - lat, C_BEAM]],
+					[["puff", E + Vector2(0, -2), 1.6, C_VAPOUR]]][k])
+	elif nm.begins_with("reload12"):
+		var k := seq
+		if air:   # an aircraft holds station while it reloads: a slow bob against its shadow
+			P.hull = Vector2(0, -1) if k == 0 else Vector2.ZERO
+		fx.append(["puff", M + Vector2(0, -2.0 - 2.5 * k), 1.3 + 0.5 * k, C_VAPOUR if wpn == "beam" or wpn == "rail" else C_SMOKE])
+		match wpn:
+			"gun", "ac":   # gun lifts to the loading angle, breech fumes, spent stub case
+				P.we = [2.0, 1.0][k]
+				fx.append_array([[["puff", R0 + Vector2(0, -2), 1.3, C_SMOKE_D], ["dot", R0 + lat * 2.0, C_BRASS], ["dot", R0 + lat * 2.0 + Vector2(1, 0), C_BRASS]],
+					[["puff", R0 + Vector2(0, -4), 1.7, C_SMOKE], ["dot", R0 + lat * 3.0 + Vector2(0, 2), C_BRASS], ["dot", R0 + lat * 3.0 + Vector2(1, 2), C_BRASS]]][k])
+			"mg":   # feed cover up, belt drawn through
+				fx.append_array([[["line", R0 + Vector2(-1, -1), R0 + Vector2(1, -3), C_STEEL], ["belt", R0, lat, 0]],
+					[["line", R0 + Vector2(-1, -1), R0 + Vector2(1, -1), C_STEEL], ["belt", R0, lat, 1]]][k])
+				P.we = [2.0, 1.0][k]
+			"mortar":   # bomb held over the muzzle, then let go into the tube; the tube is re-laid
+				P.we = [1.0, 0.0][k]
+				fx.append_array([[["bomb", M + ax * 3.0, ax]], [["bomb", M + ax * 1.0, ax], ["puff", M + ax * 2.0 + Vector2(0, -1), 1.0, C_SMOKE]]][k])
+			"rocket":   # launcher lowered to the reload angle, empty tubes, new rounds
+				P.we = [-3.0, -1.0][k]
+				fx.append_array([[["dot", M, C_BLADE], ["dot", M + lat, C_BLADE], ["dot", M - lat, C_BLADE]],
+					[["dot", M, C_STEEL], ["dot", M + lat, C_STEEL], ["dot", M - lat, C_STEEL], ["dot", M + ax, C_STEEL]]][k])
+			"recoilless":   # breech swung open, round in, breech shut
+				P.breech = [2.0, 1.0][k]
+				fx.append_array([[["dot", R0 - ax * 1.5, C_BRASS], ["dot", R0 - ax * 2.5, C_BRASS], ["puff", R0 - ax * 2.0 + Vector2(0, -2), 1.0, C_SMOKE_D]],
+					[["dot", R0 - ax * 0.5, C_BRASS], ["puff", R0 - ax * 2.0 + Vector2(0, -4), 1.4, C_SMOKE]]][k])
+			"beam", "rail":   # capacitor recharge on the emitter, coolant vented from the rear deck
+				P.root_glow = [0.45, 0.8][k]
+				P.glow = [-0.3, 0.3][k]
+				fx.append_array([[["puff", E + Vector2(0, -2), 1.8, C_VAPOUR]], [["puff", E + Vector2(-dv.x, -5), 2.4, C_VAPOUR], ["puff", E + Vector2(0, -2), 1.0, C_VAPOUR]]][k])
+	return P
+
+
+static func _a12_draw(cell: Image, mc: Image, g: Dictionary, P: Dictionary) -> Array:
+	var fw := int(g.fw)
+	var fh := int(g.fh)
+	var lab: PackedByteArray = g.lab
+	var out := Image.create(fw, fh, false, Image.FORMAT_RGBA8)
+	var om: Image = Image.create(fw, fh, false, Image.FORMAT_RGBA8) if mc != null else null
+	var dv: Vector2 = g.dv
+	var lat: Vector2 = g.lat
+	var C: Vector2 = g.C
+	var ax: Vector2 = g.axis
+	var R0: Vector2 = g.R0
+	var lw := float(g.lw)
+	var base := float(g.yg) if int(g.yg) <= fh else float(g.bot)
+	var hgt := maxf(1.0, base - float(g.top))
+	var hull: Vector2 = P.hull
+	var side := float(P.get("turn_side", 0.0))
+	# translucent first (ground shadow, rotor disc stay where they are), then gear, legs, hull, weapon
+	for ps in [1, 2, 5, 3, 4]:
+		for y in fh:
+			for x in fw:
+				var l := int(lab[y * fw + x])
+				if l == 0 or (ps == 5 and l < 5) or (ps != 5 and l != ps):
+					continue
+				var c := cell.get_pixel(x, y)
+				var p := Vector2(x, y)
+				var off := Vector2.ZERO
+				if l == 2:
+					if int(P.ph) >= 0 and c.s < 0.4 and c.get_luminance() < 0.42 and (mc == null or mc.get_pixel(x, y).a < 0.15):
+						var ph := int(P.ph)
+						if side != 0.0 and (p - C).dot(lat) * side > 0.0:
+							ph = 0   # inner track / wheels on the inside of the turn run slower
+						var mo: Dictionary = g.get("mo", {})
+						if float(mo.get("trk", 0.0)) > 0.0 and c.get_luminance() < 0.26:
+							# tread bars of TRK_PITCH m: the bottom run goes back, the top run forward, by the distance travelled
+							var dvs := _m12_dvs(int(g.h))
+							var sm := (p - C).dot(dvs.normalized()) / dvs.length()
+							var sg := 1.0 if y > (int(g.yg) + int(g.bot)) / 2 else -1.0
+							var u := sm / TRK_PITCH + sg * float(mo.trk) * float(ph)
+							var band := posmod(int(floor(u * 3.0)), 3)
+							if band == 0:
+								c = Color(minf(1.0, c.r + 0.15), minf(1.0, c.g + 0.15), minf(1.0, c.b + 0.15), c.a)
+							elif band == 2:
+								c = Color(c.r * 0.72, c.g * 0.72, c.b * 0.72, c.a)
+						elif float(mo.get("whl", 0.0)) > 0.0:
+							for wh in g.get("wheels", []):
+								if (wh[3] as Array).has(y * fw + x):
+									c = _m12_wheel_px(c, p, wh, float(mo.whl) * float(ph))
+									break
+						else:
+							var band := posmod(int(floor(p.dot(dv) / 1.5)) - ph, 4)
+							if band == 0:
+								c = Color(minf(1.0, c.r + 0.14), minf(1.0, c.g + 0.14), minf(1.0, c.b + 0.14), c.a)
+							elif band == 2:
+								c = Color(c.r * 0.74, c.g * 0.74, c.b * 0.74, c.a)
+				elif l >= 5:
+					# a leg pivots at the hip (moves with the body) and its foot goes where the gait puts it
+					var t := clampf((y - float(g.yg)) / maxf(1.0, float(g.bot) - float(g.yg)), 0.0, 1.0)
+					off = hull * (1.0 - t) + Vector2((P.legs as Array)[l - 5]) * t
+				elif l >= 3:
+					off = hull
+					var up := clampf((base - y) / hgt, 0.0, 1.0)
+					off += lat * float(P.lean) * (1.0 + up)
+					if float(P.pitch) != 0.0:
+						off.y -= float(P.pitch) * (p - C).dot(dv) / float(g.half) * 1.4
+					if l == 4:
+						var t := clampf((p - R0).dot(ax) / lw, 0.0, 1.0)
+						off += -ax * float(P.wr) + Vector2(0, -float(P.we) * t) + Vector2(P.get("wlag", Vector2.ZERO))
+						if float(P.breech) != 0.0 and t < 0.35:
+							off += lat * float(P.breech)
+						var gl := float(P.get("wglow", 0.0)) + (float(P.root_glow) if t < 0.6 else 0.0)
+						if gl > 0.0:
+							c = c.lerp(C_BEAM, minf(gl, 0.9))
+					elif float(P.glow) != 0.0 and c.b > c.r * 1.25 and c.g > c.r * 1.1 and c.get_luminance() > 0.35:
+						c = c.lightened(P.glow) if float(P.glow) > 0.0 else c.darkened(-float(P.glow))   # cyan lights pulse
+				var q := Vector2i((p + off).round())
+				if q.x < 0 or q.y < 0 or q.x >= fw or q.y >= fh:
+					continue
+				if (q.x == 0 or q.y == 0 or q.x == fw - 1 or q.y == fh - 1) and q != Vector2i(x, y):
+					continue   # a moved part never lands on the cell border
+				out.set_pixel(q.x, q.y, c)
+				if om != null:
+					om.set_pixel(q.x, q.y, mc.get_pixel(x, y))
+	# tears left by shear and pitch: fill from the source where the part closes round the hole
+	for y in range(1, fh - 1):
+		for x in range(1, fw - 1):
+			if out.get_pixel(x, y).a > 0.5 or cell.get_pixel(x, y).a <= 0.5:
+				continue
+			var v := out.get_pixel(x, y - 1).a > 0.5 and out.get_pixel(x, y + 1).a > 0.5
+			var hz := out.get_pixel(x - 1, y).a > 0.5 and out.get_pixel(x + 1, y).a > 0.5
+			if v or hz:
+				out.set_pixel(x, y, cell.get_pixel(x, y))
+				if om != null:
+					om.set_pixel(x, y, mc.get_pixel(x, y))
+	# rotors
+	if float(P.rot) >= 0.0:
+		for hb in g.hubs:
+			var hc: Vector2 = hb[0] + Vector2(P.hull)
+			var R := float(hb[1])
+			var nb := int(hb[2])
+			var bc := C_BLADE if cell.get_pixel(clampi(int(hc.x), 0, fw - 1), clampi(int(hc.y), 0, fh - 1)).get_luminance() > 0.3 else Color8(118, 122, 126)
+			for b in nb:
+				var a := TAU * (float(b) + float(P.rot)) / float(nb)
+				var dr := Vector2(cos(a) * R, sin(a) * R * 0.5)
+				_a12_line(out, om, hc + dr * 0.22, hc + dr, bc, 1)   # the hub and mast stay in front
+	for f in P.fx:
+		_a12_fx(out, om, f, float(g.sc))
+	return [out, om]
+
+
+## A centre kept far enough inside the cell for a disc of radius r to be drawn whole.
+static func _a12_in(out: Image, p: Vector2, r: float) -> Vector2:
+	var m := ceilf(r) + 1.0
+	return Vector2(clampf(p.x, m, out.get_width() - 1.0 - m), clampf(p.y, m, out.get_height() - 1.0 - m))
+
+
+static func _a12_put(out: Image, om: Image, p: Vector2, c: Color, inset := 1) -> void:
+	var q := Vector2i(p.round())
+	if q.x < inset or q.y < inset or q.x >= out.get_width() - inset or q.y >= out.get_height() - inset:
+		return
+	out.set_pixel(q.x, q.y, c)
+	if om != null:
+		om.set_pixel(q.x, q.y, Color(0, 0, 0, 0))
+
+
+static func _a12_line(out: Image, om: Image, a: Vector2, b: Vector2, c: Color, inset := 1) -> void:
+	var n := int(ceil(maxf(absf(b.x - a.x), absf(b.y - a.y))))
+	for i in n + 1:
+		_a12_put(out, om, a.lerp(b, float(i) / float(maxi(n, 1))), c, inset)
+
+
+static func _a12_disc(out: Image, om: Image, p: Vector2, r: float, c: Color, core := Color(0, 0, 0, 0)) -> void:
+	var ir := int(ceil(r))
+	for dy in range(-ir, ir + 1):
+		for dx in range(-ir, ir + 1):
+			var d := Vector2(dx, dy).length()
+			if d <= r:
+				_a12_put(out, om, p + Vector2(dx, dy), core if core.a > 0.0 and d <= r * 0.5 else c)
+
+
+static func _a12_fx(out: Image, om: Image, f: Array, sc: float) -> void:
+	match String(f[0]):
+		"flash":
+			var r := float(f[2]) * sc
+			_a12_disc(out, om, _a12_in(out, f[1], r), r, C_FIRE, C_FLASH)
+		"puff":
+			var r := float(f[2]) * sc
+			_a12_disc(out, om, _a12_in(out, f[1], r), r, f[3])
+		"dot":
+			_a12_put(out, om, f[1], f[2])
+		"line":
+			_a12_line(out, om, f[1], f[2], f[3])
+		"plume":   # jet exhaust: white core, orange tail, length by thrust
+			var p: Vector2 = f[1]
+			var d: Vector2 = f[2]
+			for i in int(f[3]):
+				_a12_put(out, om, p + d * float(i + 1), C_FLASH if i < 2 else C_FIRE)
+		"foam":   # small ripples where the hull meets the water
+			var p: Vector2 = f[1]
+			var k := int(f[3])
+			for i in 3:
+				_a12_put(out, om, p + Vector2(float(i * 2 - 2 + (k % 2)), float(i % 2)), C_FOAM)
+		"wake":   # V of foam trailing from the stern; the crests travel back one step a frame
+			var p: Vector2 = f[1]
+			var d: Vector2 = f[2]
+			var lt: Vector2 = f[3]
+			var k := int(f[4])
+			for i in 4:
+				var s := float(i * 3 + k % 3) + 1.0
+				for e in 2:
+					_a12_put(out, om, p + d * (s + e) + lt * (0.5 + s * 0.35) + Vector2(0, 1), C_FOAM)
+					_a12_put(out, om, p + d * (s + e) - lt * (0.5 + s * 0.35) + Vector2(0, 1), C_FOAM)
+		"belt":   # ammunition belt hanging from the feed tray, links one pitch on
+			var p: Vector2 = f[1]
+			var lt: Vector2 = f[2]
+			var k := int(f[3])
+			for i in 4:
+				_a12_put(out, om, p + lt * (1.0 + i) + Vector2(0, 1.0 + i * 0.5 + (k % 2) * 0.5), C_BRASS if (i + k) % 2 == 0 else Color8(120, 100, 52))
+		"bomb":
+			var p: Vector2 = f[1]
+			var a: Vector2 = f[2]
+			for i in 3:
+				_a12_put(out, om, p + a * float(i - 1), Color8(70, 78, 60))
+			_a12_put(out, om, p + a * 1.5 + Vector2(1, 0), Color8(70, 78, 60))
+
+
+# ================================================================== HD12 (G12 slice 12, second wave)
+## docs/g12/HD12_CONTRACT.md, docs/g12/anim12/hd_fit.md. These units are older pictures with no model behind them, so
+## the @2x sheet cannot be a re-render: it is an edge-smoothed 2x enlargement (Scale2x / EPX), marked upscaled, and
+## is reported as NOT hi-def. Every output pixel is a copy of one source pixel (the centre or one of its four edge
+## neighbours), so the team mask goes through exactly the same choice and lines up pixel for pixel. Neighbours are
+## taken inside the cell only (the cell edge repeats the edge pixel), so nothing bleeds across cell borders.
+## Integer work only: deterministic.
+
+## Two pixels (RGBA8 packed as int32: R low byte .. A high byte) count as the same colour for the edge test:
+## both nearly clear, or close in alpha and close in colour.
+const HD_TOL := 40
+
+
+static func _hd_eq(p: int, q: int) -> bool:
+	if p == q:
+		return true
+	var pa := (p >> 24) & 255
+	var qa := (q >> 24) & 255
+	if pa < 16 and qa < 16:
+		return true
+	if absi(pa - qa) > HD_TOL:
+		return false
+	return absi((p & 255) - (q & 255)) + absi(((p >> 8) & 255) - ((q >> 8) & 255)) + absi(((p >> 16) & 255) - ((q >> 16) & 255)) <= HD_TOL
+
+
+## [sheet, mask] enlarged 2x per fw x fh cell by Scale2x. mask may be null (then the second item is null).
+static func hd_up(img: Image, mask: Image, fw: int, fh: int) -> Array:
+	var src := img.duplicate() as Image
+	src.convert(Image.FORMAT_RGBA8)
+	var w := src.get_width()
+	var h := src.get_height()
+	var a := src.get_data().to_int32_array()
+	var ma := PackedInt32Array()
+	if mask != null:
+		var sm := mask.duplicate() as Image
+		sm.convert(Image.FORMAT_RGBA8)
+		ma = sm.get_data().to_int32_array()
+	var w2 := w * 2
+	var o := PackedInt32Array()
+	o.resize(w2 * h * 2)
+	var om := PackedInt32Array()
+	if mask != null:
+		om.resize(w2 * h * 2)
+	var hm := mask != null
+	for y in h:
+		var cy := y % fh
+		var ru := (y - 1 if cy > 0 else y) * w
+		var rd := (y + 1 if cy < fh - 1 else y) * w
+		var r0 := y * w
+		var q0 := (2 * y) * w2
+		var q1 := q0 + w2
+		for x in w:
+			var cx := x % fw
+			var ie := r0 + x
+			var ib := ru + x
+			var ih := rd + x
+			var id_ := r0 + (x - 1 if cx > 0 else x)
+			var if_ := r0 + (x + 1 if cx < fw - 1 else x)
+			var i0 := ie
+			var i1 := ie
+			var i2 := ie
+			var i3 := ie
+			var B := a[ib]
+			var D := a[id_]
+			var F := a[if_]
+			var H := a[ih]
+			if not _hd_eq(B, H) and not _hd_eq(D, F):
+				if _hd_eq(D, B):
+					i0 = id_
+				if _hd_eq(B, F):
+					i1 = if_
+				if _hd_eq(D, H):
+					i2 = id_
+				if _hd_eq(H, F):
+					i3 = if_
+			var p := q0 + 2 * x
+			var pq := q1 + 2 * x
+			o[p] = a[i0]
+			o[p + 1] = a[i1]
+			o[pq] = a[i2]
+			o[pq + 1] = a[i3]
+			if hm:
+				om[p] = ma[i0]
+				om[p + 1] = ma[i1]
+				om[pq] = ma[i2]
+				om[pq + 1] = ma[i3]
+	var out := Image.create_from_data(w2, h * 2, false, Image.FORMAT_RGBA8, o.to_byte_array())
+	var outm: Image = Image.create_from_data(w2, h * 2, false, Image.FORMAT_RGBA8, om.to_byte_array()) if hm else null
+	return [out, outm]
+
+
+## Adds the upscaled @2x sheet (and mask) of `spec` to out.images and the hd entry to spec. fit2x: the modelled
+## fitting on the old columns was drawn again at real 2x density over the enlarged picture (g12_fit).
+static func hd_put(out: Dictionary, spec: Dictionary, id: String, img: Image, mask: Image, fit2x := false) -> void:
+	var hf := "units/%s@2x.png" % id
+	out.images[hf] = img
+	var hd := {"k": 2, "file": hf, "upscaled": true,
+		"how": "Scale2x edge-smoothed enlargement of the approved picture, per cell; no model behind the body"}
+	if fit2x:
+		hd["fitting_2x"] = true
+		hd["how"] = String(hd.how) + "; the modelled fitting re-rendered at real 2x density over the old columns"
+	if mask != null:
+		var hm := "units/%s@2x_mask.png" % id
+		out.images[hm] = mask
+		hd["mask"] = hm
+	spec["hd"] = hd

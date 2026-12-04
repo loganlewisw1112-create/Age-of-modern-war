@@ -123,6 +123,7 @@ var baseprops_layer: Node2D  # G7 BASE7
 var entity_layer: Node2D
 var fog_layer: Node2D
 var fx_layer: Node2D
+var fx12: Node2D   # G12 FX12 (presentation/view/fx12.gd)
 var ring_layer: Node2D
 var overlay_layer: Node2D
 var g2 = G2Input.new()                   # G2 order modes (patrol/guard/repair/mission)
@@ -305,6 +306,9 @@ func _init_view() -> void:
 	fx_layer = FxLayer.new()
 	fx_layer.z_index = 3
 	add_child(fx_layer)
+	fx12 = preload("res://presentation/view/fx12.gd").new()   # G12 FX12: runtime unit effects (adds to VFX61)
+	fx12.z_index = 3
+	add_child(fx12)
 	var audio61 = preload("res://presentation/audio/audio_director.gd").new()  # G6.1 AUDIO61: battle sound + radio chatter
 	add_child(audio61)
 	audio61.setup(self)
@@ -347,6 +351,7 @@ func _init_view() -> void:
 	world7_layer.setup(self)  # G7 LPMAP7
 	baseprops_layer.setup(self)  # G7 BASE7
 	fac_atmo7.setup(self)   # G7 ATMO7 CR 3757
+	fx12.setup(self)        # G12 FX12
 	fac_seq7.setup(self)   # G7 SEQ7 CR 3721
 	camera.setup(self)
 	if camera.has_method("recompute_bounds"):
@@ -666,6 +671,9 @@ func _process(delta: float) -> void:
 	tp = Time.get_ticks_usec()
 	fx_layer.tick(delta)
 	ViewUtil.prof_add("p_fx", tp)
+	if fx12 != null:   # G12 FX12: after fx_layer (same LOD)
+		fx12.lod = entity_layer.lod
+		fx12.tick(delta)
 	# PEAK60: hover outline on far-LOD icons is sub-readable; skip the per-frame pick while zoomed far.
 	if hover_outline != null:
 		hover_outline.set_process(entity_layer.lod < 2)
@@ -816,6 +824,8 @@ func _on_step_events(evs: Array) -> void:
 				entity_layer.on_blast_corpse(ev)
 			"ShotFired":
 				fx_layer.on_shot(ev)
+				if fx12 != null:
+					fx12.on_shot(ev)   # G12 FX12: after fx_layer (reads its measured barrel tip)
 				if entity_layer.has_method("on_shot"):  # G6.1 ANIMA61 CR: recoil kick + hit flinch
 					entity_layer.on_shot(ev)
 				var t = world.entities.get(int(ev.get("target", -1)))

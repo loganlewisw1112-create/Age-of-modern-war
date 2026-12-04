@@ -18,6 +18,7 @@ const L = preload("res://tools/art/g12_lib.gd")
 const FM = preload("res://tools/art/g12_fit_models.gd")
 const FF = preload("res://tools/art/g12_fit_figures.gd")
 const HB = preload("res://tools/art/g12_cnb_models.gd")
+const AN = preload("res://tools/art/g12_anim.gd")
 
 const OUT := "res://assets/art/g12_fit/"
 const SELF := ["g12_fit"]
@@ -219,6 +220,10 @@ func _unit(out: Dictionary, id: String, src: Dictionary, cells: Array, what: Str
 		if im == null:
 			push_error("G12_FIT cannot read %s" % String(sh[0]))
 			return
+		if FF.CREW12.has(id):   # slice 12 (ANIM12): crew frames redrawn by part before the fitting goes on
+			var cr: Array = FF.crew12(id, im, mk, fw, fh, spec.frames)
+			im = cr[0]
+			mk = cr[1]
 		if String(sh[2]) == "":
 			before = im.get_region(Rect2i(0, 0, fw, fh))
 		var img := _repad(im, fw, fh, pad)
@@ -226,9 +231,22 @@ func _unit(out: Dictionary, id: String, src: Dictionary, cells: Array, what: Str
 		if id == "cn_vanta_b":
 			_repaint(img)
 		var nf := im.get_width() / fw
+		var body: Image = img.duplicate()   # HD12: the picture before the fitting goes on (old columns)
+		var bodym: Image = msk.duplicate() if msk != null else null
 		for k in rows:
 			for i in nf:
 				_lay(img, null if KEEP_MASK.has(id) else msk, cvs[k], i * nw, k * nh, fw, fh, pad)
+		if String(sh[2]) == "" and alive == null:   # slice 12: ANIM12 part-animation columns after the old ones
+			var sp12 := spec.duplicate(true)
+			sp12["fw"] = nw
+			sp12["fh"] = nh
+			sp12["pivot"] = [int(piv.x) + int(pad[0]), int(piv.y) + int(pad[1])]
+			var a12: Array = AN.anim12(id, sp12, img, msk)
+			img = a12[0]
+			msk = a12[1]
+			for k in ["frames", "anim61", "anim12", "anim12_unarmed", "anim12_skip", "spin12", "_spin_img"]:
+				if sp12.has(k):
+					spec[k] = sp12[k]
 		var stem := "units/%s%s" % [id, String(sh[2])]
 		out.images[stem + ".png"] = img
 		if msk != null:
@@ -237,6 +255,8 @@ func _unit(out: Dictionary, id: String, src: Dictionary, cells: Array, what: Str
 			spec["file"] = stem + ".png"
 			if msk != null:
 				spec["mask"] = stem + "_mask.png"
+			var h2: Array = _hd_unit(id, img, msk, body, bodym, nf, rows, nw, nh, piv + Vector2(int(pad[0]), int(pad[1])))
+			AN.hd_put(out, spec, id, h2[0], h2[1], true)
 			after = img.get_region(Rect2i(0, 0, nw, nh))
 			C.icon(out, id, img, nw, nh, 1 if rows == 8 else 0)
 		else:
@@ -248,6 +268,7 @@ func _unit(out: Dictionary, id: String, src: Dictionary, cells: Array, what: Str
 	spec["fh"] = nh
 	spec["pivot"] = [int(piv.x) + int(pad[0]), int(piv.y) + int(pad[1])]
 	spec["g12_fit"] = {"fitting": what, "pad": pad}
+	AN.spin_put(out, spec, id)   # MOTION12: rotor / fan / prop layer (docs/g12/anim12/m_fit.md)
 	out.manifest[sec][id] = spec
 	_pair(cells, id, what, before, piv, after, piv + Vector2(int(pad[0]), int(pad[1])))
 	print("G12_FIT %s %s cell=%dx%d (was %dx%d)" % [id, sec, nw, nh, fw, fh])
@@ -314,6 +335,7 @@ func _building(out: Dictionary, id: String, src: Dictionary, cells: Array, what:
 		states[st] = nrec
 	spec["pivot"] = [int(piv.x) + int(pad[0]), int(piv.y) + int(pad[1])]
 	spec["g12_fit"] = {"fitting": what, "pad": pad}
+	AN.spin_put(out, spec, id)   # MOTION12: rotor / fan / prop layer (docs/g12/anim12/m_fit.md)
 	out.manifest.buildings[id] = spec
 	_pair(cells, id, what, first, piv, out.images[String(states.built.file)], piv + Vector2(int(pad[0]), int(pad[1])))
 	print("G12_FIT %s building pad=%s states=%d files=%d" % [id, str(pad), names.size(), done.size()])
@@ -342,9 +364,22 @@ func _figure(out: Dictionary, id: String, src: Dictionary, cells: Array, what: S
 			if String(frames[i]).begins_with("die") or String(frames[i]).begins_with("hit"):
 				continue
 			FF.stamp(img, Rect2i(i * fw, k * fh, fw, fh), id, k)
+	# slice 12 (ANIM12): part-drawn walk / run / idle / fire / reload / throw / crawl frames after the old columns,
+	# each also with the goggles down; the team mask is extended with the same mapping
+	var mk: Image = _img(String(spec.mask)) if spec.has("mask") and FileAccess.file_exists(String(spec.mask)) else null
+	var a12: Array = FF.figure12(img, mk, fw, fh, frames, rows, int(spec.get("nvg_offset", 0)))
+	img = a12[0]
+	spec["frames"] = a12[2]
 	var stem := "units/%s" % id
 	out.images[stem + ".png"] = img
 	spec["file"] = stem + ".png"
+	if a12[1] != null:
+		out.images[stem + "_mask.png"] = a12[1]
+		spec["mask"] = stem + "_mask.png"
+	var up: Array = AN.hd_up(img, a12[1], fw, fh)   # HD12: picture only, so an upscaled @2x sheet
+	AN.hd_put(out, spec, id, up[0], up[1])
+	spec["anim12_inf"] = {"v": 1, "base": frames.size(), "nvg12": FF.NEW12.size(),
+		"note": "run_0 / run_3 are the old columns (phases 0 and 3); <name>_nvg_down follows the 19 new frames"}
 	spec["g12_fit"] = {"fitting": what}
 	out.manifest.infantry[id] = spec
 	C.icon(out, id, img, fw, fh, 0)
@@ -357,3 +392,83 @@ func _figure(out: Dictionary, id: String, src: Dictionary, cells: Array, what: S
 static func _pair(cells: Array, id: String, what: String, before: Image, pb: Vector2, after: Image, pa: Vector2) -> void:
 	cells.append({"img": before, "pivot": pb, "label": id.to_upper().left(30), "sub": "BEFORE"})
 	cells.append({"img": after, "pivot": pa, "label": "", "sub": what.left(44)})
+
+
+# ------------------------------------------------------------------ HD12 (G12 slice 12, second wave)
+## docs/g12/HD12_CONTRACT.md, docs/g12/anim12/hd_fit.md. The body of every unit here is an older approved picture,
+## so its @2x sheet is the picture enlarged by Scale2x (AN.hd_up) and marked upscaled. The fitting is a model, so on
+## the old columns (where it was laid at a fixed place) it is rendered again at twice the density over the enlarged
+## picture, without an enlarged copy of itself under it; the ANIM12 columns (where the animator moved the fitting
+## with the hull by pixels) keep the enlarged frame. Returns [sheet, mask] of the @2x sheet.
+const HD_M := 12   # margin of the 2x fitting canvas
+
+
+static func _hd_unit(id: String, img: Image, msk: Image, body: Image, bodym: Image, nf: int, rows: int, nw: int, nh: int, piv: Vector2) -> Array:
+	var up: Array = AN.hd_up(img, msk, nw, nh)
+	var ub: Array = AN.hd_up(body, bodym, nw, nh)
+	var i2: Image = up[0]
+	var m2: Image = up[1]
+	var w2 := nw * 2
+	var h2 := nh * 2
+	for k in rows:
+		var cv = _fit_cv2(id, k * TAU / rows, w2, h2, piv * 2.0, 300 + k)
+		for i in nf:
+			var r := Rect2i(i * w2, k * h2, w2, h2)
+			i2.blit_rect(ub[0], r, r.position)
+			if m2 != null:
+				m2.blit_rect(ub[1], r, r.position)
+			_lay2(i2, null if KEEP_MASK.has(id) else m2, cv, r.position.x, r.position.y, w2, h2)
+	return [i2, m2]
+
+
+## The fitting of `id` at twice the density: every world point of the model scaled by 2 about the unit origin and
+## drawn round the doubled pivot o2 on a w2 x h2 cell (with an HD_M margin). One-pixel decals become 2 x 2.
+static func _fit_cv2(id: String, yaw: float, w2: int, h2: int, o2: Vector2, seed: int):
+	var cv = P.Canvas.new(w2 + 2 * HD_M, h2 + 2 * HD_M)
+	var o := o2 + Vector2(HD_M, HD_M)
+	var S0: Array = []
+	FM.fit(id, S0, M.pose(o, yaw))
+	var S: Array = []
+	for p in S0:
+		p.sum = p.sum * 2.0
+		for fc in p.f:
+			var w: PackedVector3Array = fc.w
+			for i in w.size():
+				w[i] = w[i] * 2.0
+			fc.w = w
+			fc.c = fc.c * 2.0
+		var dec: Array = []
+		for d in p.dec:
+			if d.has("a"):
+				d.a = d.a * 2.0
+			if d.has("b"):
+				d.b = d.b * 2.0
+			if d.has("w"):
+				var dw: PackedVector3Array = d.w
+				for i in dw.size():
+					dw[i] = dw[i] * 2.0
+				d.w = dw
+			dec.append(d)
+			if String(d.k) == "px":
+				for off: Vector3 in [Vector3(0.0625, -0.0625, 0.0), Vector3(0.0, 0.0, -1.0 / 9.8), Vector3(0.0625, -0.0625, -1.0 / 9.8)]:
+					var e: Dictionary = d.duplicate()
+					e.a = (d.a as Vector3) + off
+					dec.append(e)
+		p.dec = dec
+		S.append(p)
+	M.render_z(cv, S, o, seed)
+	C.selout(cv)
+	return cv
+
+
+## Lays a 2x fitting canvas over the w2 x h2 cell at (x, y) of dst; clears mask under it.
+static func _lay2(dst: Image, mask: Image, cv, x: int, y: int, w2: int, h2: int) -> void:
+	var src: Image = cv.img
+	for yy in h2:
+		for xx in w2:
+			var c := src.get_pixel(HD_M + xx, HD_M + yy)
+			if c.a < 0.5:
+				continue
+			dst.set_pixel(x + xx, y + yy, c)
+			if mask != null:
+				mask.set_pixel(x + xx, y + yy, Color(0, 0, 0, 0))

@@ -418,8 +418,31 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 						fi = frames.find(["move", "track_1", "track_2"][posmod(ph, 3)])
 					else:
 						fi = frames.find("move") if ph % 2 == 0 else 0
+				var v12 := anim12_cols(def, spec, frames)   # G12 slice 12 (ANIM12): same sets as the batch path
+				if not v12.is_empty() and boring == "" and not (bool(e.get("deployed", false)) and frames.has("deployed")) \
+						and not (is_working(e) and frames.has("work")) and not (is_unloading(e) and frames.has("unload")):
+					fi = anim12_frame(e, v12, maxi(0, fi), anim_time)
 				var row := facing_index(float(e.get("facing", 0.0)))
-				return _sheet_sprite(spec, team_color, maxi(0, fi), unit_sheet_row(row, int(spec.get("facings", 8))))
+				var srow := unit_sheet_row(row, int(spec.get("facings", 8)))
+				var out := {}
+				if hd_on:   # G12 slice 12 (HD12): the hi-def frame, same size and offset as the normal one
+					out = hd_sprite(spec, team_color, maxi(0, fi), srow)
+				var used_hd := not out.is_empty()
+				if out.is_empty():
+					out = _sheet_sprite(spec, team_color, maxi(0, fi), srow)
+				# G12 MOTION12: the spin layer (rotor / prop / fan / cutter) for this frame, drawn by the caller over the body
+				# at the same anchor: "spin": {texture, offset} (absent on skip frames / units without spin12)
+				var sp12 := spin12_cols(def, spec, frames)
+				if not sp12.is_empty():
+					var stt := "work" if boring != "" or is_working(e) else ("move" if bool(e.get("moving", false)) or bool(e.get("airborne", false)) else "idle")
+					var VA = load("res://presentation/view/veh_anim61.gd")
+					var scol: int = VA.spin_col(sp12, int(e.get("id", 0)), stt, anim_time, maxi(0, fi))
+					if scol >= 0:
+						var spt = spin_texture(sp12, scol, srow, used_hd)
+						if spt != null:
+							out = out.duplicate()
+							out["spin"] = {"texture": spt, "offset": Vector2(-float(spec.pivot[0]), -float(spec.pivot[1]))}
+				return out
 		"building":
 			var b: Dictionary = _man.get("buildings", {}).get(def, {})
 			if not b.is_empty():
@@ -445,6 +468,85 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 			if not rb.is_empty():
 				return {"texture": _texture(String(rb.file)), "offset": Vector2(-float(rb.pivot[0]), -float(rb.pivot[1])), "flip_h": false}
 	return placeholder_for(e, team_color)  # G5 scaffold: team-tinted silhouette by class (was a magenta square)
+
+
+## G12 slice 12 (ANIM12): vehicle selector columns of def (BatchArt.veh_cols), {} unless the sheet has an ANIM12 set.
+static var _v12: Dictionary = {}
+static func anim12_cols(def: String, spec: Dictionary, frames: Array) -> Dictionary:
+	var v = _v12.get(def)
+	if v == null:
+		v = {}
+		var an = spec.get("anim61")
+		if an is Dictionary and (an.has("idle12") or an.has("move12") or an.has("fire12")):
+			var d: Dictionary = load("res://presentation/view/batch_art.gd").veh_cols(spec, frames)
+			if load("res://presentation/view/veh_anim61.gd").has12(d):
+				v = d
+		_v12[def] = v
+	return v
+
+
+## G12 MOTION12: the unit's spin layer (BatchArt.spin12_of), {} when it has none. Cached per def.
+static var _sp12: Dictionary = {}
+static func spin12_cols(def: String, spec: Dictionary, frames: Array) -> Dictionary:
+	var v = _sp12.get(def)
+	if v == null:
+		v = load("res://presentation/view/batch_art.gd").spin12_of(spec, frames)
+		_sp12[def] = v
+	return v
+
+
+## G12 MOTION12: one cell (col, sheet row) of a spin layer as a texture, untinted (team tint off). hd: from hd_file (2x
+## cell) with mipmaps and linear filtering, reporting the normal cell size like hd_sprite. null when the sheet is missing
+## or too small.
+static var _spt: Dictionary = {}
+static func spin_texture(sp12: Dictionary, col: int, row: int, hd: bool):
+	var file := String(sp12.get("hd_file", "")) if hd else String(sp12.get("file", ""))
+	if file == "":
+		hd = false
+		file = String(sp12.get("file", ""))
+	var key := "%s|%d|%d" % [file, col, row]
+	if _spt.has(key):
+		return _spt[key]
+	var t = null
+	var k := 2 if hd else 1
+	var fw := int(sp12.get("fw", 0))
+	var fh := int(sp12.get("fh", 0))
+	var img := _image(file)
+	if img != null and fw > 0 and fh > 0 and img.get_width() >= (col + 1) * fw * k and img.get_height() >= (row + 1) * fh * k:
+		var fr := img.get_region(Rect2i(col * fw * k, row * fh * k, fw * k, fh * k))
+		if hd:
+			fr.fix_alpha_edges()
+			fr.generate_mipmaps()
+			var it := ImageTexture.create_from_image(fr)
+			it.set_size_override(Vector2i(fw, fh))
+			var ct := CanvasTexture.new()
+			ct.diffuse_texture = it
+			ct.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			t = ct
+		else:
+			t = ImageTexture.create_from_image(fr)
+	_spt[key] = t
+	return t
+
+
+## G12 slice 12 (ANIM12): the non-batch frame of an ANIM12 unit, by the same rules as VehAnim61.pick12. No motion
+## state here: a proxy may carry fire_age (s since the shot), turn_rate (rad/s), dist (tiles travelled), hp_frac;
+## else a firing unit replays fire12 + reload12 back to back, distance is time x 1.5 tiles/s.
+static func anim12_frame(e: Dictionary, v12: Dictionary, base: int, anim_time: float) -> int:
+	var VA = load("res://presentation/view/veh_anim61.gd")
+	var id := int(e.get("id", 0))
+	var moving := bool(e.get("moving", false))
+	var firing := int(e.get("firing", 0)) > 0
+	var age := float(e.get("fire_age", -1.0))
+	if age < 0.0 and firing:
+		var per := float(v12.get("fire12_s", VA.FIRE12_S)) + float(v12.get("reload12_s", VA.RELOAD12_S))
+		age = fposmod(anim_time + float(id) * 0.37, per)
+	var hp := float(e.get("hp_frac", float(e.get("hp", 1.0)) / maxf(1.0, float(e.get("max_hp", e.get("hp", 1.0))))))
+	# no distance on a plain entity: move12 steps 6 frames per second, the old non-batch move / walk cadence
+	var ml: Array = v12.get("move12", [0])
+	var dist := float(e.get("dist", (anim_time * 6.0 + float(id) * 0.37 + 0.001) / (float(v12.get("move12_tile", VA.TILE12)) * maxf(1.0, ml.size()))))
+	return int(VA.pick12(v12, base, not moving and not firing, moving, firing, age, float(e.get("turn_rate", 0.0)),
+		dist, id, hp, anim_time))
 
 
 ## G12 BOR-06: the frame of a borer that is cutting. `dir` is "level" (along a floor) or "up" (to the surface).
@@ -530,6 +632,56 @@ static func command_icons() -> Dictionary:
 	load_all()
 	var c = _man.get("command_icons", {})
 	return c if c is Dictionary else {}
+
+
+## G12 slice 12 (HD12): hi-def unit art switch (ART_HD=0 in the environment turns it off; BatchArt.hd is the batch twin).
+static var hd_on := OS.get_environment("ART_HD") != "0"
+
+
+## Frame (frame, row) of a unit's hi-def sheet (spec.hd {k: 2, file, mask}) as a sprite dict like _sheet_sprite: the texture
+## holds k times the pixels (with mipmaps, linear filtering) but reports the normal cell size (size override), so a
+## consumer that draws it at its size and offset puts the unit exactly where and as big as the normal frame. {} when the
+## unit has no hi-def sheet, the sheet is not k times the cell, or it has no such column (normal frame then).
+static var _hdf: Dictionary = {}
+static func hd_sprite(spec: Dictionary, col: Color, frame: int, row: int) -> Dictionary:
+	var h = spec.get("hd")
+	if not (h is Dictionary) or int(h.get("k", 0)) != 2 or String(h.get("file", "")) == "":
+		return {}
+	if int(spec.get("facings", 8)) != 8:   # four-facing sheets keep the normal frame (see BatchArt.hd_spec)
+		return {}
+	var k := 2
+	var fw := int(spec.fw)
+	var fh := int(spec.fh)
+	var key := "%s|%s|%d|%d" % [String(h.file), col.to_html(), frame, row]
+	var t = _hdf.get(key)
+	if t == null:
+		t = false
+		var img := _image(String(h.file))
+		var nrows := int(spec.get("facings", 8))
+		if img != null and img.get_height() >= fh * k * nrows and img.get_width() >= (frame + 1) * fw * k:
+			var r := Rect2i(frame * fw * k, row * fh * k, fw * k, fh * k)
+			var fr := img.get_region(r)
+			var m := _image(String(h.get("mask", ""))) if String(h.get("mask", "")) != "" else null
+			if m != null and m.get_size() == img.get_size():
+				var mr := m.get_region(r)
+				for y in fr.get_height():
+					for x in fr.get_width():
+						if mr.get_pixel(x, y).a > 0.0:
+							var b := fr.get_pixel(x, y)
+							var kk := 0.45 + b.r * 0.9
+							fr.set_pixel(x, y, Color(col.r * kk, col.g * kk, col.b * kk, b.a).clamp())
+			fr.fix_alpha_edges()
+			fr.generate_mipmaps()
+			var it := ImageTexture.create_from_image(fr)
+			it.set_size_override(Vector2i(fw, fh))
+			var ct := CanvasTexture.new()
+			ct.diffuse_texture = it
+			ct.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			t = ct
+		_hdf[key] = t
+	if not (t is Texture2D):
+		return {}
+	return {"texture": t, "offset": Vector2(-float(spec.pivot[0]), -float(spec.pivot[1])), "flip_h": false, "hd": k}
 
 
 static func _sheet_sprite(spec: Dictionary, col: Color, frame: int, row: int, tinted := true) -> Dictionary:

@@ -1,0 +1,26 @@
+{
+  "agent": "m_roster",
+  "reason": "budget.handoff_now directive at call 124 (guard projected 551k of 800k)",
+  "done": [
+    "tools/art/g12_roster_models_veh.gd: MOTION12 gait engine (GAIT12 table, gait12, _foot12, _body12, _lag12, gait12_data), all 5 walkers (heavy mech, light mech, exo mule, tracker dog, spider killer) posed from it incl. step-turn (tstep); wheel bead-lock bolts (sym 2); track road-wheel hubs turning; spin / spin_off pose keys and _spin12 on hook, watch, vtol, decoy, sensor drone, dart; heavy mech recoil 0.31 m (M256 305 mm)",
+    "tools/art/g12_roster.gd: RIG strides (wheels D = pi r, heavy 2.4 m, dog 0.45 m), MOTION / FIRE12 tables, _plan (walker move12 8, heavy 12, mid-frame gait times; 4-5 fire12 frames by weapon class; turnstep12_l/_r 4 frames), _motion12 writes anim61.motion12 (kinds, gait, roll, track), kick12, spin12 + units/<id>_spin.png, _hd writes _spin@2x.png",
+    "docs/g12/anim12/m_roster.md written (per unit kinds, gait/roll/track numbers, recoil, sources)",
+    "Regen 3 (assets on disk now, consistent manifest, files=1061 EXIT=0): MOTION12_CHECK units=18 ok=17 fail=1 (a_cg_sensor_drone: spinning part shows on 1 of 8 rows); ANIM12_CHECK units=18 ok=18 fail=0; HD12_CHECK units=31 ok=31 fail=0; ANIM12_CHECK_INF units=13 ok=13 fail=0",
+    "Soldier files: 65 PNGs hashed before and after regen 3, 0 changed",
+    "Strips looked at (regen 2): heavy mech motion (legs lift/plant, knees bend, cannon recoil), ghost runner (bolts turn), exo mule, hook / sensor / decoy spin sheets"
+  ],
+  "left_to_do": [
+    "Code AFTER regen 3 is not yet regenerated: _spin_img now renders a blades-only pass (RV.SPIN_NODISC) and keeps over-body pixels only where the blades differ (fixes body pixels leaking into the layer: seen in regen 1 hook sheet, and the regen-3 filter that lost the sensor drone fan over its dark duct); sensor drone and dart fans drawn with light metal blades. Both files pass --check-only.",
+    "Run regen 4, then the four checks; expect sensor drone to pass the rows check (unverified). If it still fails rows: the V-BAT fan is hidden by its duct from front facings; consider drawing the fan disc slightly aft (x=-1.95) or larger.",
+    "Look at the regen-4 _spin strips (hook, vtol, watch, sensor, dart) to confirm no body pixels in the layer.",
+    "Post done with the four check lines."
+  ],
+  "exact_next_step": "cd game; G=<godot>; \"$G\" --headless --path . -s tools/art/g12_roster.gd (background, ~20 min, heartbeat every 4 min; do not run a check while it writes manifest.json: regen 1 failed opening manifest.json for write), then anim12_check.gd -- --group=g12_roster --motion --strip=<abs .plan/s12/strips/m_roster>, then plain, --hd, --infantry",
+  "files_touched": [
+    "tools/art/g12_roster.gd",
+    "tools/art/g12_roster_models_veh.gd",
+    "docs/g12/anim12/m_roster.md",
+    "assets/art/g12_roster/ (regenerated: vehicle sheets, *_spin.png, *_spin@2x.png, manifest.json)"
+  ],
+  "notes": "Regen takes ~20 min here (not 5). Rotor rpm not confirmed by search; hz are display rates. Track upper-run sag not done (L.track is shared)."
+}

@@ -75,7 +75,28 @@ const S_ROW := 22   # PATH7-2 CR 6994: drawn facing row + 1 (0 = unset)
 const S_WT := 23    # G7.1 ANIM71 E4-2.4: companion weight kind (WT_*)
 const S_HP := 24    # G7.1 ANIM71 E4-2.5: last hp_frac 0..1 (damage gait)
 const S_TERR := 25  # G7.1 ANIM71 E4-2.5: terrain raise cue (px) for adaptive plant / scramble
-const S_N := 26
+const S_MVT := 26   # G12 MOTION12: time of the last start / stop (suspension bob clock)
+const S_MVS := 27   # G12 MOTION12: +1 the last change was a stop, -1 a start, 0 none yet
+const S_N := 28
+## G12 slice 12, third wave (MOTION12 section 5). Both default off, so the older reactions stay for callers that do
+## not ask (tests pin them); the entity layer turns them on:
+## kick12: the linear recoil push (KICK_T) is not added to out_px; the layer draws VehAnim61.kick_px (damped spring)
+## susp12: ground vehicles (not walkers / Machines) settle with one damped bob of at most BOB12_PX on start and stop,
+##         in place of the brake / launch squat.
+var kick12 := false
+var susp12 := false
+const BOB12_PX := 1.0     # bob amplitude (px): "a pixel or less"
+const BOB12_HZ := 2.4     # bob frequency
+const BOB12_TAU := 0.16   # bob decay time constant (s)
+const BOB12_S := 0.8      # s the bob is drawn after a start / stop
+
+
+## The suspension bob (px, +y = down) age s after a start (sgn -1) or stop (sgn +1): a stop dips the nose then
+## rebounds, a start sits back on the rear; one damped swing, |y| <= BOB12_PX.
+static func bob12(age: float, sgn: float) -> float:
+	if sgn == 0.0 or age < 0.0 or age >= BOB12_S:
+		return 0.0
+	return clampf(BOB12_PX * 1.6 * sgn * exp(-age / BOB12_TAU) * sin(TAU * BOB12_HZ * age), -BOB12_PX, BOB12_PX)
 const ROW_HYS := 0.12   # rad past the 22.5 deg boundary before the drawn row changes
 const SUSP_T := 0.22 # G7.1 ANIM71 E4-2.2: s of suspension after start / brake (was 0.15)
 const BRAKE_PX := 2.35 # G7.1 ANIM71 E4-2.2: max brake squat (stop dip) px
@@ -255,6 +276,8 @@ func step(id: int, cls: int, pos: Vector2, facing: float, flags: int, t: float, 
 		var mvg := 1.0 if flags & P_MOVING else 0.0
 		if mvg != s[S_MV]:
 			s[S_SUSP] = -SUSP_T if mvg > 0.0 else SUSP_T
+			s[S_MVT] = t   # MOTION12 bob clock
+			s[S_MVS] = -1.0 if mvg > 0.0 else 1.0
 		s[S_MV] = mvg
 		var su := s[S_SUSP]
 		if su != 0.0:
@@ -285,7 +308,13 @@ func step(id: int, cls: int, pos: Vector2, facing: float, flags: int, t: float, 
 	var mach := wt == WT_WALKER or wt == WT_MACHINE
 	var hp := float(s[S_HP]) if s.size() > S_HP else 1.0
 	var dmg_list := mach and hp < 0.55
-	if kk <= 0.0 and fk <= 0.0 and su2 == 0.0 and not mv_inf and not lean_inf and not mv_veh and not dmg_list:
+	if kick12:
+		kk = 0.0   # MOTION12: the layer draws the damped recoil spring instead
+	var bob12v := 0.0
+	if susp12 and veh_w and not mach:
+		su2 = 0.0   # MOTION12: one damped bob replaces the squat
+		bob12v = bob12(t - float(s[S_MVT]), float(s[S_MVS]))
+	if kk <= 0.0 and fk <= 0.0 and su2 == 0.0 and bob12v == 0.0 and not mv_inf and not lean_inf and not mv_veh and not dmg_list:
 		out_px = Vector2.ZERO
 		return
 	var px := Vector2.ZERO
@@ -381,6 +410,9 @@ func step(id: int, cls: int, pos: Vector2, facing: float, flags: int, t: float, 
 			else:
 				px.y += BRAKE_PX * ease
 				px -= dir * 0.55 * ease   # nose dive into the brake
+	if bob12v != 0.0:
+		px.y += bob12v
+		px.x += dir.x * 0.25 * bob12v   # stop: the hull pitches forward as it dips; start: it sits back (y stays <= 1 px)
 	if fk > 0.0:
 		var side := 1.0 if seed > 0.5 else -1.0
 		px += Vector2(-dir.y, dir.x) * side * fk * 1.5 - dir * fk * 0.8

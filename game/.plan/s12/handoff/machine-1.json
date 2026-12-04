@@ -1,0 +1,29 @@
+{
+  "agent": "machine",
+  "lane": "g12_machine (ANIM12)",
+  "check_line": "ANIM12_CHECK group=g12_machine units=17 ok=5 skip=0 unarmed=5 fail=12",
+  "pass": ["g71_m_nanite_ram", "g71_m_gravity_mortar", "g71_m_vault_spider", "m_ew_node", "m_repair_bot"],
+  "strips_looked_at": ["g71_m_nanite_ram (track links travel, launcher kick + flash, charge box reload, boom swing)"],
+  "coded_but_failing": {
+    "g71_m_brute": "tr12 row 2 cut off at the cell edge -> reduce turn: b_yaw 0.12 / fist-wide 0.25 in brute() (or fist fd.y)",
+    "g71_m_forge_node": "r12_1 row 0 cut off -> lower reload arm lift (d1/d2 in forge_node 'reload' branch, z 0.15 base)",
+    "g71_m_mega_walker": "reload12 too little change (31/37 px, 11 vs idle) -> bigger bustle slide / case throw, or add hull settle (bob) in 'reload'",
+    "g71_m_reclaimer": "f12_0, f12_1 row 3 cut off -> shrink shear lunge d1 (0.8*_rec()+0.15 in x) and spark line length",
+    "m_artillery_node": "f12_2 row 0 cut off -> the puff at the tube muzzle (fire, _pi()>0) is too tall; use smaller k or drop it on f12_2",
+    "m_hauler": "i12_1 row 3 cut off -> smaller idle arm d (Vector3(0.2,-0.15,0.35)*_scan())"
+  },
+  "not_coded_yet (model ignores PZ, so idle12 frames equal idle)": {
+    "m_captain": "biped walk (legs phase 0/0.5, counter arm swing), rail rifle recoil along its axis + flash, power cell eject/insert reload, helmet turn idle",
+    "m_maint_swarm": "cage drones change place (orbit offsets by _ph / _scan), rack cell lights; wheels already turn via _wheel",
+    "m_munitions_drone": "rounds travel along the conveyor boom (idle/move), boom bob; tracks already animate via _tracks",
+    "m_breacher_crawler": "boom extends + charge flash on fire, charge gone after, reload picks a charge from the rack; camera mast turn idle; outriggers up on move",
+    "g71_m_arc_skimmer": "hover bob, lift rings/arc flicker idle, fin thrust flare move, arc burst + hull pitch fire, emitter studs charging reload, bank lean turn",
+    "m_interceptor_swarm": "darts drift/trade formation places (idle, move), engine flame, nose flash fire, rejoin reload (air: no turn frames)"
+  },
+  "pose_api": "tools/art/g12_machine_models.gd: static var PZ = {set: idle|move|fire|reload|turn, i, n, t=i/n, dir}. Helpers _ps() _pi() _ph() _mov() _rec() (1,0.4,0.1 over fire frames) _rl() (reload progress) _scan() (idle 0,+1,-1) _turn() _about(T,c,yaw,pitch,roll) _gait(ph,stride,lift,duty)->(dx,lift) _walk_ph() _track/_tracks (moving link plates, inner track slower in a turn) _wheel(...,steer) (tread blocks + hub spokes turn) _armd(...,d) (arm with tool tip moved by d) _puff. RULE: with PZ empty every offset must be exactly 0 so the idle frame stays pixel-identical (check verifies). Redraw (tools/art/g12_machine_redraw.gd): _sets12 (frame names i12_1,i12_2, m12_0..(6 for walkers<=135px else 4), f12_0..2, r12_0..1, tl12/tr12), _pose12, _opt12 (vehicle body bob/rock/lean), _anim12 (appends columns after G7Anim.apply, team mask, anim61 keys, move12_tile from CYCLE_M, anim12_unarmed for UNARMED), then G7Anim.remeasure.",
+  "web_research": "1 of 4 searches used: great-ape / gorilla knuckle-walking footfall (primates typically diagonal-sequence; great apes variable). Brute uses a diagonal-sequence knuckle walk.",
+  "docs": "docs/g12/anim12/machine.md NOT written yet; per-unit mechanism notes are in the ANIM12 comments at the top of each model function.",
+  "next_step": "1) Fix the 6 cut-off/too-small units listed above (small parameter edits). 2) Code captain, maint_swarm, munitions_drone, breacher_crawler, arc_skimmer, interceptor_swarm with PZ. 3) Regenerate: \"$G\" --headless --path . -s tools/art/g12_machine_redraw.gd ; check: \"$G\" --headless --path . -s tools/art/anim12_check.gd -- --group=g12_machine --strip=<abs .plan/s12/strips/machine>. 4) Look at strips; write docs/g12/anim12/machine.md.",
+  "files_touched": ["tools/art/g12_machine_models.gd", "tools/art/g12_machine_redraw.gd", "assets/art/g12_machine/ (regenerated from current code)", ".plan/s12/strips/machine/ (check output)"],
+  "notes": "Both scripts parse; assets regenerated from the current code after the last edit. Earlier a run was blocked by a parse error in tools/art/g12_roster_models_veh.gd (another lane), since fixed."
+}

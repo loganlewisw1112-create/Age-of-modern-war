@@ -167,8 +167,60 @@ var _hlift_src := PackedByteArray()
 var _hlift_px := -1.0
 var g6_counts: Dictionary = {}
 # G6.1 (ANIMA61): render motion layer + per-id cosmetic state (view only; never written back to the sim)
-var motion = Motion.new()
+var motion = _motion12(Motion.new())
 var motion_on := true         # last frame's decision (MOTION_CAP)
+
+
+## G12 slice 12, third wave (MOTION12 section 5): the layer's motion state draws the damped recoil spring (kick_px
+## below) and the one-bob suspension settle instead of the older linear kick / squat.
+static func _motion12(m):
+	m.kick12 = true
+	m.susp12 = true
+	return m
+
+
+var _k12m: Dictionary = {}   # MOTION12: def -> kick metres (anim61.kick12 or the weapon-class default)
+## MOTION12: recoil spring offset (screen px) of unit id drawn at sp this frame; ZERO when no recent shot. Draw-only.
+func _kick12(id: int, dname: String, v61: Dictionary, sp: Vector2, t: float, soldier: bool) -> Vector2:
+	var st = motion.vs.get(id)
+	var age: float = VehAnim61.shot_age(motion, st, id, t)
+	if age < 0.0 or age >= VehAnim61.KICK12_S:
+		return Vector2.ZERO
+	var km = _k12m.get(dname)
+	if km == null:
+		var Core = load("res://presentation/view/fx61_core.gd")
+		km = VehAnim61.kick_m(v61.get("kick12"), Core.weapon_class(String(Content.unit(dname).get("weapon", ""))), soldier)
+		_k12m[dname] = km
+	# line of fire: toward the screen spot of the last shot target, else along the drawn facing
+	var dir := Vector2.ZERO
+	if st != null and float(st[Motion.S_AIM]) >= 0.0:
+		var ts = motion.vs.get(int(st[Motion.S_AIM]))
+		if ts != null:
+			dir = Vector2(float(ts[Motion.S_SX]), float(ts[Motion.S_SY])) - sp
+	if dir.length_squared() < 4.0:
+		var f: float = motion.out_face
+		dir = Vector2(cos(f) - sin(f), (cos(f) + sin(f)) * 0.5)
+	return VehAnim61.kick_px(float(km), age, dir.normalized(), soldier)
+
+
+## MOTION12: spin layer (rotor / prop / fan / cutter) over the body just pushed: same ground point, depth and modulate
+## (cloak, fog-of-war fade, hit flash), untinted. state "work" while boring / working, "move" while moving or airborne.
+func _push_spin12(id: int, c: Array, s12: Dictionary, fi: int, row: int, fl: int, airborne: bool, layer: int, ky: float,
+		sp: Vector2, t: float, mod: Color) -> void:
+	var state := "idle"
+	if fl & RenderSnap.FLAG_WORK:
+		state = "work"
+	elif (fl & RenderSnap.FLAG_MOVING) or airborne:
+		state = "move"
+	var col := VehAnim61.spin_col(s12, id, state, t, fi)
+	if col < 0:
+		return
+	if art.resolve_spin(s12, col, row, c.size() > 44 and int(c[44]) > 1):
+		_push(layer, ky, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, mod)
+		spin12_drawn += 1
+
+
+var spin12_drawn := 0   # MOTION12 diagnostics: spin layer sprites pushed (cumulative)
 var _atlas_at: float = float(OS.get_environment("ANIM61_ATLAS_AT")) if OS.has_environment("ANIM61_ATLAS_AT") else -1.0
 var _units_drawn := 0
 var _mcls: Dictionary = {}    # def -> Motion class
@@ -468,6 +520,7 @@ func on_destroyed(id: int, def_name: String = "") -> void:
 	if _sw != null:   # G7.1 SWARMNAT71
 		_sw.forget(id)
 	_sw_reg.erase(id)
+	VehAnim61.forget(id)   # G12 slice 12: its fire12 / reload12 shot clock
 	art.forget(id)
 	art.forget(-1 - id)  # G5: its sling-load sprite cache
 	_seen_wrecks.erase(id)
@@ -976,6 +1029,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 		_atlas_at = -1.0
 		var st: Dictionary = art.atlas.stats()
 		print("ANIM61_ATLAS pages=%d MB=%.1f units_drawn=%d t=%.1f" % [int(st.pages), float(st.bytes) / 1e6, _units_drawn, t])
+		var hst: Dictionary = art.hd_atlas.stats() if art.hd_atlas != null else {}   # G12 slice 12 (HD12): hi-def pages
+		print("HD12_ATLAS pages=%d MB=%.1f" % [int(hst.get("pages", 0)), float(hst.get("bytes", 0)) / 1e6])
 		# G7.1 PERFDRAW71 diag (same env gate): uploads so far, page sizes, page switches in last frame's sorted list
 		var psz: Array = []
 		for pgd in art.atlas.pages:
@@ -1301,7 +1356,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 					if r_tb.x >= 0.0:
 						var r_k61 := r_fi * 8 + r_row
 						var r_dz: Vector2 = (r_c[39] as PackedVector2Array)[r_k61]
-						_page[r_ii] = r_c[33]
+						_page[r_ii] = r_c[33] if (r_c[43] as PackedInt32Array).is_empty() else (r_c[43] as PackedInt32Array)[r_k61]   # G12 slice 12
 						_src[r_ii] = r_tb
 						_dst[r_ii] = r_sp + (r_c[40] as PackedVector2Array)[r_k61]
 						_dsz[r_ii] = r_dz
@@ -1494,6 +1549,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 			var ms: PackedFloat32Array = motion.out_s   # G7 PERFFPS7: = motion.mark_screen(id, sp) on the state step() just ran
 			ms[Motion.S_SX] = sp.x
 			ms[Motion.S_SY] = sp.y
+			if float(ms[Motion.S_KICK]) > 0.0 or VehAnim61._shot.has(id):   # MOTION12: recoil spring (after the aim mark, draw only)
+				sp += _kick12(id, dname, c[32], sp, t, mcls == Motion.CLS_INF)
 			if motion.out_flash > 0.0:
 				var fk: float = motion.out_flash
 				mod6 = Color(mod6.r * (1.0 + 0.9 * fk), mod6.g * (1.0 + 0.6 * fk), mod6.b * (1.0 + 0.5 * fk), mod6.a)
@@ -1590,13 +1647,16 @@ func _refresh(rc: bool, rs: bool) -> void:
 		# mbt / ifv turret aimed at the last shot target. Only while the motion layer runs (<= MOTION_CAP drawn).
 		var tur: Array = []
 		var v61: Dictionary = c[32]
-		if mcls >= 0 and not v61.is_empty():
+		var a12: bool = VehAnim61.has12(v61)   # G12 slice 12 (ANIM12): idle12 / move12 / fire12 / reload12 / turn sets
+		if (mcls >= 0 or a12) and not v61.is_empty():
 			var vmv: bool = (fl & RenderSnap.FLAG_MOVING) != 0 and (fi == c[11] or fi == 0 or (ad != null and (c[24] as Array).has(fi)))
 			var vid: bool = not vmv and fi == 0
+			if a12 and not vmv and ad != null and ((c[23] as Array).has(fi) or (c[24] as Array).has(fi)):
+				vid = true   # ANIM12 aircraft: idle12 / move12 replace the anim.air / anim.move cycle (bank_l / bank_r stay)
 			var hpf: float = hp_a[i] if i < hp_a.size() else 1.0
 			var vfire: bool = fi == c[7] and (fl & RenderSnap.FLAG_FIRING) != 0
 			var fb := fi
-			fi = VehAnim61.pick(v61, fi, vid, vmv, motion, id, hpf, t)
+			fi = VehAnim61.pick(v61, fi, vid, vmv, motion if mcls >= 0 else null, id, hpf, t, vfire and a12)
 			gc61.veh += 1
 			if fi != fb:
 				if fi == int(v61.get("bank_l", -2)) or fi == int(v61.get("bank_r", -2)):
@@ -1605,7 +1665,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 					gc61.recoil += 1
 				elif v61.has("track") or v61.has("move"):
 					gc61.track += 1
-			if v61.has("turret") and (vid or vmv or vfire) and fi != int(v61.get("damaged", -2)):
+			if v61.has("turret") and mcls >= 0 and not a12 and (vid or vmv or vfire) and fi != int(v61.get("damaged", -2)):   # ANIM12 frames draw the whole machine
 				var hc: int = int(v61.get("hull_move" if vmv else "hull_idle", -1))
 				var ts: Array = art.turret_src(v61.turret, _team.get(ow, neutral), String(_ck.get(ow, "x")))
 				if hc >= 0 and not ts.is_empty():
@@ -1694,7 +1754,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 			# G6.1: anim61 column in the split block B: cropped cell (ANIMC61), mirrored rows drawn with a negative width
 			var k61 := fi * 8 + row
 			var dz: Vector2 = (c[39] as PackedVector2Array)[k61]
-			_page[ii] = c[33]
+			_page[ii] = c[33] if (c[43] as PackedInt32Array).is_empty() else (c[43] as PackedInt32Array)[k61]   # G12 slice 12: spill images
 			_src[ii] = tb61
 			_dst[ii] = sp + (c[40] as PackedVector2Array)[k61]
 			_dsz[ii] = dz
@@ -1713,7 +1773,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 			_sw_reg_unit(id, c, def_a[i], ow, mcls, v61, dname, defs[def_a[i]])
 		if use_rc and _rc_k[i] == 0:   # G7.1 PERFDRAW71-8: first full draw of this unit in this snapshot: record it?
 			_rc_k[i] = _rc_put(i, id, c, fl, a61, row, fi, ii, dname, defs[def_a[i]], sq_al > 0, gv == null and sqb == 0 and ad == null \
-				and ww_ky < 0 and not has_cr and tur.is_empty() and mcls < 0 and not (has_g6 and (fl & RenderSnap.FLAG_G6) != 0) \
+				and ww_ky < 0 and not has_cr and tur.is_empty() and mcls < 0 and not a12 and not (c.size() > 45 and not (c[45] as Dictionary).is_empty()) and not (has_g6 and (fl & RenderSnap.FLAG_G6) != 0) \
 				and not (has_x7 and x7.get(id) != null) and not (not v61.is_empty() and ApcGun7.DEFS.has(dname)) and layer == (1 if c[12] else 0), t)
 		if not tur.is_empty():  # G6.1 (ANIMC61): turret over its hull (same depth, later index sorts after)
 			_push(layer, sp.y + hl, tur[0], Rect2(tur[1], tur[3]), sp + (tur[2] as Vector2), tur[3], mod6)
@@ -1721,6 +1781,9 @@ func _refresh(rc: bool, rs: bool) -> void:
 		if not v61.is_empty() and ApcGun7.DEFS.has(dname):   # G7 MUZZLE7-2 CR 5911 (13.9c-28a): APC pods / RWS over the hull, same depth key
 			for gs in apc_gun7.sprites(self, id, dname, row, motion.out_face if mcls >= 0 else fac_a[i], t, _team.get(ow, neutral), String(_ck.get(ow, "x")), sp):
 				_push(layer, float(ky), gs[0], gs[1], sp + (gs[2] as Vector2), gs[3], mod6)
+		if c.size() > 45 and not (c[45] as Dictionary).is_empty():   # MOTION12: spinning part over the body (and turret), same depth key
+			_push_spin12(id, c, c[45], fi, row, fl, (ad != null and not (fl & RenderSnap.FLAG_LANDED)) or (ad == null and bool(c[12])),
+				layer, float(ky), sp, t, mod6)
 		if lod == 0 and motion_on and (int(_chev.get(id, 0)) > 0 or int(_pips.get(id, 0)) > 0):   # G7 PERFFPS7: no call for unmarked men
 			_push_marks(id, sp, c, layer, hl, gc61)
 		if fl & RenderSnap.FLAG_SLUNG:
@@ -1927,6 +1990,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 	_push_fire(sn, vr, mw, vis, ally_vis, t, neutral)
 	_push_ghosts(statics, mem, vr, neutral)
 	art.atlas.flush()
+	art.hd_flush()   # G12 slice 12 (HD12): hi-def pages, with mipmaps
 	_sorted = _keys.slice(0, _n)
 	_sorted.sort()
 	ViewUtil.prof_add("p_e3_sort", t_sub)
@@ -2150,9 +2214,15 @@ func _draw_body() -> void:
 	var texs: Array = []
 	for p in art.atlas.pages:
 		texs.append(p.tex)
+	var hdt: Array = art.hd_tex   # G12 slice 12 (HD12): hi-def pages (index - HD_BASE), source rects in normal pixels x HD_K
 	for k in _sorted:
 		var i := k % IDX_MUL
-		draw_texture_rect_region(texs[_page[i]], Rect2(_dst[i], _dsz[i]), Rect2(_src[i], _size[i]), _mod[i])
+		var pi: int = _page[i]
+		if pi >= BatchArt.HD_BASE:
+			if pi - BatchArt.HD_BASE < hdt.size() and hdt[pi - BatchArt.HD_BASE] != null:
+				draw_texture_rect_region(hdt[pi - BatchArt.HD_BASE], Rect2(_dst[i], _dsz[i]), Rect2(_src[i] * BatchArt.HD_K, _size[i] * BatchArt.HD_K), _mod[i])
+			continue
+		draw_texture_rect_region(texs[pi], Rect2(_dst[i], _dsz[i]), Rect2(_src[i], _size[i]), _mod[i])
 	for b in _badges:
 		_draw_badge(b[0], int(b[1]), b[2])
 
@@ -2415,12 +2485,19 @@ func _push_bay(id: int, dname: String, ow: int, facing: float, gb: Dictionary, s
 	var c = art._ec.get(pid)
 	if c == null or c[1] != ow or c[0] != sheet:
 		c = art.cache_unit(_proxy(pid, sheet, ow, facing, 0), _team.get(ow, neutral), String(_ck.get(ow, "x")))
-	if int(c[2]) < 0 or col >= int(c[35]):
-		return false
 	var row := posmod(int(round(facing * FACING_INV)), 8)
+	var hd2: bool = c.size() > 44 and int(c[44]) > 1   # G12 slice 12 (HD12): hi-def sheet, every column is a cropped cell
+	if int(c[2]) < 0 or (not hd2 and col >= int(c[35])):
+		return false
+	if hd2 and (col * 8 + row >= (c[38] as PackedVector2Array).size() or (c[38] as PackedVector2Array)[col * 8 + row].x < 0.0):
+		return false
 	var fsz := Vector2(c[4], c[5])
 	var cy := _craft_y(id, int(sp.y + hl))
-	_push(0, float(cy), int(c[2]), Rect2((c[3] as Vector2) + Vector2(col, row) * fsz, fsz), sp + (c[6] as Vector2), fsz, mod6)
+	if hd2:
+		art.frame_src(c, col, row)
+		_push(0, float(cy), art.out_page, art.out_src, sp + art.out_doff, art.out_dsz, mod6)
+	else:
+		_push(0, float(cy), int(c[2]), Rect2((c[3] as Vector2) + Vector2(col, row) * fsz, fsz), sp + (c[6] as Vector2), fsz, mod6)
 	bay_drawn += 1
 	if not _crafts.is_empty():
 		var img: Image = ArtCat._image(String(art._unit_spec(sheet).get("file", "")))
@@ -2921,7 +2998,12 @@ static func _sw_v(v: Dictionary, k: String) -> int:
 func _sw_reg_unit(id: int, c: Array, dx: int, ow: int, mcls: int, v61: Dictionary, dname: String, d0: String) -> void:
 	_sw_reg[id] = c
 	var a61f := _sw_a61_flat(c[31] as Dictionary) if _sw65 else PackedInt32Array()
-	if int(c[41]) != 8:
+	# G12 slice 12 (ANIM12): the kernel cannot pick idle12 / move12 / fire12 / reload12 / turn frames, nor read cells
+	# spilled onto further atlas images (c[43]); those units stay on the GDScript path
+	# G12 slice 12 (HD12): nor hi-def sheets (c[44] > 1; their pages are HD_BASE + n, sampled at HD_K times the rect)
+	if int(c[41]) != 8 or VehAnim61.has12(v61) or (c.size() > 45 and not (c[45] as Dictionary).is_empty()) or not (c[43] as PackedInt32Array).is_empty() or (c.size() > 44 and int(c[44]) > 1):
+		if sw_verify and VehAnim61.has12(v61):
+			sw_fg["anim12:" + dname] = int(sw_fg.get("anim12:" + dname, 0)) + 1
 		_sw.forget(id)
 		return
 	var a61_ok: bool = (c[31] as Dictionary).is_empty() or (_sw65 and a61f.size() == 26)
