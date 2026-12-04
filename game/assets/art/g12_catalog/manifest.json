@@ -27,84 +27,152 @@
     "icons/m_salvor.png": "83bcba07d37ce81071c1d5a2c8f7c391",
     "icons/m_stinger.png": "0886901543f0c90f4b7fbd12c25a7ddb",
     "icons/m_watcher.png": "bf51c91fc9e96049709adc53a5f90082",
-    "units/a_falcon.png": "8d746448cb0d9f5db361727592ff7c99",
-    "units/a_falcon_mask.png": "22d3d875b21bc83b14ca71188aca0b06",
+    "units/a_falcon.png": "dbb4096497d1ac1f24c690ebf6e62abb",
+    "units/a_falcon@2x.png": "1a7493926296b987ddd6d658f1f1950e",
+    "units/a_falcon@2x_mask.png": "bad847d2d358ce60c09e05233c065c24",
+    "units/a_falcon_mask.png": "546c3d778c3f1d63efa0afbd77be29d9",
     "units/a_falcon_shadow.png": "e6135c2415610230f45ad78afd62845e",
     "units/a_falcon_shadow8.png": "0950d17e6ae9e2ca2ec3e78694f98460",
-    "units/a_lifeline.png": "f4920ac5a1ee423bfffaea7d6bf11ab5",
-    "units/a_lifeline_mask.png": "6ecef3c3128ef890c9d8460aaf5fddd9",
+    "units/a_lifeline.png": "14a8c8fc1fc67c1bf7c3af651d7cf4de",
+    "units/a_lifeline@2x.png": "ae17cf30827614837ab9c15bc5ad1811",
+    "units/a_lifeline@2x_mask.png": "9f55d4793128aab4d568ede586e69299",
+    "units/a_lifeline_mask.png": "9819598d6e1315a643c2b938f9ac53ea",
     "units/a_lifeline_shadow.png": "9012f03d2595a427cb3a641bf7967877",
     "units/a_lifeline_shadow8.png": "3021f124c89fde59194d1cb6f36e2369",
-    "units/a_outrider.png": "b9f29e746d2d29d99d9515d48c0fe346",
-    "units/a_outrider_mask.png": "928242db0a21d9896959997788fb0b47",
+    "units/a_lifeline_spin.png": "491c0a4698c2b3a79f1a95498e3ce1d2",
+    "units/a_lifeline_spin@2x.png": "a573dbe35815cdbc57998406bf19abf7",
+    "units/a_outrider.png": "bc276c8b1cb60f595127db6d83ca4993",
+    "units/a_outrider@2x.png": "eaf4554c29d72fe85f77de269405ea97",
+    "units/a_outrider@2x_mask.png": "75d3947cf306866855751e5b01dfb44d",
+    "units/a_outrider_mask.png": "100f51bfa6177e73df82f6acb117d0fb",
     "units/a_outrider_shadow.png": "3c6cc602c84f131437f575a4d07474e5",
     "units/a_outrider_shadow8.png": "116dc4d806e88d7a59ebf6ed6bb16359",
-    "units/a_overlord.png": "e47cf1a8501bba1c31b2515a220a044a",
-    "units/a_overlord_mask.png": "df44bdd0dc38a3fd25ae901f13289519",
+    "units/a_outrider_spin.png": "6308b0aaddb4c2d6e31734e40402de2c",
+    "units/a_outrider_spin@2x.png": "72c94ab8ae86f529bbbc70c923c2a506",
+    "units/a_overlord.png": "f9dbb3717ef5afabea6087dba6070a65",
+    "units/a_overlord@2x.png": "1df6333a514a7ebd7f96f6a0d2346750",
+    "units/a_overlord@2x_mask.png": "5f595b0299ea0a052ebd36971458f3ba",
+    "units/a_overlord_mask.png": "2ef3a7758edf4ed1ede89b0354f5645c",
     "units/a_overlord_shadow.png": "04633dce27b3f109444c1d541bb74e5c",
     "units/a_overlord_shadow8.png": "36c212bf66702ddad4f19c1420ef943a",
-    "units/a_packhorse.png": "bdacfc6393bf0868b2ea0fd2c43f4f03",
-    "units/a_packhorse_mask.png": "2a6c306381c193265340d90379b64327",
-    "units/a_paladin.png": "669c382d468a361820abb9bf8858bc24",
-    "units/a_paladin_mask.png": "3f7c85b0d9addc431851ac5c16d5a15e",
-    "units/a_panthera.png": "8495947ae12c6b69fcfdeef35cc66df5",
-    "units/a_panthera_mask.png": "e1dc081715b6a01fe222ead83d64e1a8",
-    "units/a_rampart.png": "1a686010889680638f457586b2183ec1",
-    "units/a_rampart_mask.png": "16010a73bac52f009488a7e4c276f7c7",
-    "units/a_stormwing.png": "faf7ff1f500f4cdaa3823db17fbfe56a",
-    "units/a_stormwing_mask.png": "78e7e701e22f3a121524fdb679e11456",
+    "units/a_overlord_spin.png": "cefaa9dfb6d34efbe53f4ac6f9245b13",
+    "units/a_overlord_spin@2x.png": "2234ab26e8b9e3415e3cf097f681a4ba",
+    "units/a_packhorse.png": "f6439287cd50e96123f82b8130df01bd",
+    "units/a_packhorse@2x.png": "8b3b511ad2f9616a42e2eef44db39291",
+    "units/a_packhorse@2x_mask.png": "aa7d5229b6cdabf171034d9e5b88b8a1",
+    "units/a_packhorse_mask.png": "0a245d6f8130207ebd98331b5683b089",
+    "units/a_paladin.png": "f91de3f4c3eb49d50ae191ca57b97dd9",
+    "units/a_paladin@2x.png": "b1c982fc1937b9640c2446dd071eb12b",
+    "units/a_paladin@2x_mask.png": "35abd7965ea3c328af3c67820962f18c",
+    "units/a_paladin_mask.png": "ce8f0b6475ec057128ff0cb61a17d9d5",
+    "units/a_panthera.png": "3589c4774570ca0816d5fde7027fb4da",
+    "units/a_panthera@2x.png": "582606cc838d772ae78ac3dfd69ada42",
+    "units/a_panthera@2x_mask.png": "5d80b8b860cc3e2603e36717f5ba93fe",
+    "units/a_panthera_mask.png": "c75fc7ef8281c51a8b5a54f2eed849dd",
+    "units/a_rampart.png": "9b611e9226fecdf9ed1b2b768c6a6543",
+    "units/a_rampart@2x.png": "fe2ddb28f2b2e615abff6e5c9038bb96",
+    "units/a_rampart@2x_mask.png": "19bae6c0360be84a37a01ecfa64e0b4a",
+    "units/a_rampart_mask.png": "029933bdbafad4a269aed6181f375026",
+    "units/a_stormwing.png": "5bd646b75ca21fb2c3821e2ec0b17e1a",
+    "units/a_stormwing@2x.png": "dab5290e0b25d4abadbed28002d78ae2",
+    "units/a_stormwing@2x_mask.png": "57869d7731ead513f620070f4e588f4a",
+    "units/a_stormwing_mask.png": "b2f5de30523c726ab8b4f3f22d2b53c3",
     "units/a_stormwing_shadow.png": "3f4cf39fd3fbdcc424958dc18ee9171c",
     "units/a_stormwing_shadow8.png": "370e5e6bd66b59f3a997face875bb599",
-    "units/a_vanguard.png": "e225590ae439ceb6d59fb1630b254a68",
-    "units/a_vanguard_mask.png": "d4a24940c3cb1c41a10ab2930f4ab92b",
-    "units/m_arachnid.png": "810f4b1ff3a028cb97e183f08abaad83",
-    "units/m_arachnid_mask.png": "dd765442b07bbdbbd92773162a086e50",
-    "units/m_dreadwing.png": "6592d20438a14a17d75a128b457b5f83",
-    "units/m_dreadwing_mask.png": "2418f1d8a91f77963c07a167e900d6c0",
+    "units/a_vanguard.png": "33bfc43b569b4fed1179ad7614e5d58d",
+    "units/a_vanguard@2x.png": "00db7fda5c933396e785445cb4d0a2e7",
+    "units/a_vanguard@2x_mask.png": "f369baca00676bc47f9404512e99b57b",
+    "units/a_vanguard_mask.png": "4c547dc91793bef5a8f8f8b04e2c0c69",
+    "units/m_arachnid.png": "71a45a6af7e87abec6b12bd71dd0d395",
+    "units/m_arachnid@2x.png": "4baf810671ed12c3b78cb04347a2b0ce",
+    "units/m_arachnid@2x_mask.png": "d477414bc24c71b3c44f8aed2e8d318c",
+    "units/m_arachnid_mask.png": "94e76282bf2a04a36f75f22724f7b240",
+    "units/m_dreadwing.png": "c9229983e7091c1d3b8a86c17ab14620",
+    "units/m_dreadwing@2x.png": "b1b0b4fafcebd08c12e8c0bcffd498dd",
+    "units/m_dreadwing@2x_mask.png": "0cd842e7fa393796d24802976f22d604",
+    "units/m_dreadwing_mask.png": "7cb16024b5277dc1c7feeeac5fae82b9",
     "units/m_dreadwing_shadow.png": "0c46015df3e5e4fd555fb00b8fbe4873",
     "units/m_dreadwing_shadow8.png": "29e989c18e9f4b22a58eeac048e16510",
-    "units/m_eclipse.png": "45c08baf3c9539c71c99879221d4a8b8",
-    "units/m_eclipse_mask.png": "825e08634a185e079168d479215d4b6a",
+    "units/m_eclipse.png": "578add775be88e512fa8f1b1b9fdf4ef",
+    "units/m_eclipse@2x.png": "f824f93220bc43b67f1e225f83b580f7",
+    "units/m_eclipse@2x_mask.png": "12c31a2b50d16f671d5fbc8edd51b937",
+    "units/m_eclipse_mask.png": "3bf087e0aebf53bffd271af013a4a7ce",
     "units/m_eclipse_shadow.png": "c25f03fd6dae43a61f9d79d87943307d",
     "units/m_eclipse_shadow8.png": "a5365a15fc02a41c7119c892ff0de1dd",
-    "units/m_enforcer.png": "0da25e827effd936d752d14b6bc0a15b",
-    "units/m_enforcer_mask.png": "65fb66dcab2690faed4c7be492c4e1e3",
-    "units/m_goliath.png": "8c49d17d065c7688f24cc5eaeb31a010",
-    "units/m_goliath_mask.png": "338bd48dd7da25e589ffba950974dc8d",
-    "units/m_harrier.png": "7d1224e2b6232f781e723f5887b53648",
-    "units/m_harrier_mask.png": "be2d5bce7ee111c80a4ddbdb7deda4e1",
+    "units/m_eclipse_spin.png": "ee2bb2d6adc15c0cd3183417c3e4bbb8",
+    "units/m_eclipse_spin@2x.png": "0a97c715310d4abf4ba3c344aa4c3420",
+    "units/m_enforcer.png": "1ee460ec4850a10ec0c313fa431609ab",
+    "units/m_enforcer@2x.png": "53738e86dfe034586134916c68dca209",
+    "units/m_enforcer@2x_mask.png": "c6595b7917c059afd581b5bbc6451da6",
+    "units/m_enforcer_mask.png": "124881e52b1118779f8d7221c0db66b8",
+    "units/m_goliath.png": "af8ee38720872b348ad4c25d6d72ef68",
+    "units/m_goliath@2x.png": "35c7411f905f4a097057b95504f8c243",
+    "units/m_goliath@2x_mask.png": "7579cb169701f1abdd79e41046686292",
+    "units/m_goliath_mask.png": "bb805eb74c995f8ea29eddd3495e2210",
+    "units/m_harrier.png": "68c014663d2cdae85109c27df31d4fea",
+    "units/m_harrier@2x.png": "a482ff4e671c03318884225869be21c6",
+    "units/m_harrier@2x_mask.png": "df1df45ea58030a03826e1c852f7b3ec",
+    "units/m_harrier_mask.png": "6e20bd1e708b5560767590f10b3138ee",
     "units/m_harrier_shadow.png": "85131d67e0f3e27654957fca5ad3535b",
     "units/m_harrier_shadow8.png": "bf0bda6dc273f955ed336d3d5f65cce5",
-    "units/m_hornet.png": "5ff61b160804c03b48bef2d51eadf46b",
-    "units/m_hornet_mask.png": "28af3093c63e97201d39c1ea9a32bafb",
+    "units/m_harrier_spin.png": "e82e875ef39ebbcd26a94ba2bb796e8e",
+    "units/m_harrier_spin@2x.png": "84101b4494b6baa7a7a2a4d4a8a6de18",
+    "units/m_hornet.png": "1da9efff9ef44fa865f088c6fcc98200",
+    "units/m_hornet@2x.png": "d0e81b85d9024cba2bcb2f28370692e0",
+    "units/m_hornet@2x_mask.png": "97088072fef24b52556ffd84d803311c",
+    "units/m_hornet_mask.png": "b278bb06d3ce5008263deb970df45a66",
     "units/m_hornet_shadow.png": "f9544fad869879c2a097adcd39d4f9db",
     "units/m_hornet_shadow8.png": "d44f6958cb973e0ed0236f93dad03c6a",
-    "units/m_jackal.png": "0f80027bb99059468e3d748568e12c40",
-    "units/m_jackal_mask.png": "5c896e8dea4f35bcbeedc7bbf7d89df0",
-    "units/m_juggernaut.png": "edbd1b347411abef117f872c3425cb05",
-    "units/m_juggernaut_mask.png": "aaecdb53a46d271182419ac5e8be9560",
-    "units/m_mauler.png": "d563b6588918997342a97262fafba36b",
-    "units/m_mauler_mask.png": "e60166c1af93711990c2c68166a16a4f",
-    "units/m_phantom.png": "462f32c0d600360d41b39e4c315baf20",
-    "units/m_phantom_mask.png": "86c931c15923d86d10060de2efb2ccc2",
+    "units/m_jackal.png": "a6b7163f48720d43a8bb36198f8a0449",
+    "units/m_jackal@2x.png": "460fd8b0daff35693dfec0adb6a4636f",
+    "units/m_jackal@2x_mask.png": "0967bf0a261ce75eb8a0d5df1e020c46",
+    "units/m_jackal_mask.png": "ffe54c0e1722a18f37392d1c99aaeb36",
+    "units/m_juggernaut.png": "0c849a80552acfbfbcc83dd44fd9d70a",
+    "units/m_juggernaut@2x.png": "52e4bdc3944cdd9747412a8613162076",
+    "units/m_juggernaut@2x_mask.png": "8e471e63deebb09ed75b9e32674d8b13",
+    "units/m_juggernaut_mask.png": "a7175aded0e7020396fc5d8157c255ee",
+    "units/m_mauler.png": "5a328065f49ab5836ea789fc8c8a017f",
+    "units/m_mauler@2x.png": "3de0cd1c81dd8939f5ccd84e326ad642",
+    "units/m_mauler@2x_mask.png": "cacc7009abe56f207f23a31824619a70",
+    "units/m_mauler_mask.png": "d95f056aafcb7f0ddd947475d8655f5a",
+    "units/m_phantom.png": "2287413a734a367aea61a8fa68c7a63f",
+    "units/m_phantom@2x.png": "ea7784ae5d70e3607cb4e5e1e42767ce",
+    "units/m_phantom@2x_mask.png": "1b907549f9349ef2e09ee87947623f3a",
+    "units/m_phantom_mask.png": "8486e5072f43a428cef523d145a8b7e2",
     "units/m_phantom_shadow.png": "4f13caefa23d38fe79fd548c74120ca5",
     "units/m_phantom_shadow8.png": "c281b6b56474f6963d2ed871a6cb9b93",
-    "units/m_raptor.png": "ca186047c6b4c22a58ac754bda4dd0fe",
-    "units/m_raptor_mask.png": "583ce593993bf86eddf2e0d48bf7ae26",
+    "units/m_phantom_spin.png": "a75fe56e663ab798fc4efbdb2d6cbaf6",
+    "units/m_phantom_spin@2x.png": "e3fb75c2e1a24eaa8d1e00b3f52306a4",
+    "units/m_raptor.png": "a8561356db4596252216c2dc57311ba8",
+    "units/m_raptor@2x.png": "e5f8f88b5c7dc06df61f3c9644881882",
+    "units/m_raptor@2x_mask.png": "1220aec863cc21fc25f3696153aa4ce0",
+    "units/m_raptor_mask.png": "cbbf43847d28817749627d66d0e1249f",
     "units/m_raptor_shadow.png": "35cf15fdf59c524de82d7b31bd2d2f74",
     "units/m_raptor_shadow8.png": "0f0f596fb9fa7b81df45f9f127f64d4d",
-    "units/m_rover.png": "2c7834615f92f2e431b807152aadadb5",
-    "units/m_rover_mask.png": "99e993ad524caaa0691d673c865b9a4e",
-    "units/m_salvor.png": "dbffed79f1a53e529d8826023ac7b7f0",
-    "units/m_salvor_mask.png": "f17e46ad7282d10f3148a1a59128f00f",
-    "units/m_stinger.png": "145c15e259387ee7a7b70c75fdd4761a",
-    "units/m_stinger_mask.png": "c705939658e462bc34d7b5090272148a",
+    "units/m_rover.png": "745bfa21f2364412abe5199a6ae0aa88",
+    "units/m_rover@2x.png": "96ab82285680fa4d57c0f896cc945c7d",
+    "units/m_rover@2x_mask.png": "e0b7d93600ffd677e0b25e1c2ba62515",
+    "units/m_rover_mask.png": "cd1f0d941902bb294a59f9ecac9ad8e9",
+    "units/m_salvor.png": "787460ffa0f6b946148f132e67f347da",
+    "units/m_salvor@2x.png": "f3e09e8203047f9e53cd42bd6c13a849",
+    "units/m_salvor@2x_mask.png": "ccdab1fca3372cbbfafa23ac2cf2ae7f",
+    "units/m_salvor_mask.png": "6cb2a1c13644654d97d730d794c785b1",
+    "units/m_stinger.png": "a2426eb601d7dad8dc2ae24d6d9dc7f9",
+    "units/m_stinger@2x.png": "9a234f33f19c52a0e747e8dd868a5b75",
+    "units/m_stinger@2x_mask.png": "bc7c3f5c3b64efd04d7ac988e7a06064",
+    "units/m_stinger_mask.png": "d2eca5b9cd3b2a6d5292302801e5c6a9",
     "units/m_stinger_shadow.png": "da5b003c6b093bf0c377f728c5393309",
     "units/m_stinger_shadow8.png": "7de5073d36ce7735cc3dee2f6403fc26",
-    "units/m_watcher.png": "e5ee7f6c5416dad9c0b1ff21aa60248e",
-    "units/m_watcher_mask.png": "a465a39f291a01f881da8136352b0027",
+    "units/m_stinger_spin.png": "bfd9f57fc5b7f4fc41ce2c1f3cffcf92",
+    "units/m_stinger_spin@2x.png": "674a9f2396f4a3acfb64f78d9cc463b4",
+    "units/m_watcher.png": "a287e80fb0fd08f7f3f9c56d133d7fcd",
+    "units/m_watcher@2x.png": "2634630b051b07563cbffe650701f0f0",
+    "units/m_watcher@2x_mask.png": "4eb4268fd9cceb3fd755c1a0d418779e",
+    "units/m_watcher_mask.png": "cedf02be54445be3129513ff45312e26",
     "units/m_watcher_shadow.png": "4893c487a01e5388ded004c0ab0b69e9",
     "units/m_watcher_shadow8.png": "f1521e6f146736aa7dcf67adbaa71853",
+    "units/m_watcher_spin.png": "ecb6d0ca87cc2e127973b6e042cbe3d1",
+    "units/m_watcher_spin@2x.png": "93d0e3e7d3497a35f825cb593db03579",
     "wrecks/a_falcon_wreck.png": "1921c2535ac7373b9fcfe87ac897d7a5",
     "wrecks/a_lifeline_wreck.png": "1de66e49d24336443b39939f702acdf5",
     "wrecks/a_outrider_wreck.png": "3f6aa6e1ced81d27d676c6a4be8e5377",
@@ -592,6 +660,30 @@
         "bank_r": "bank_r",
         "burner": "burner",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.015,
+        "motion12": {
+          "kinds": [
+            "jet"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             58,
@@ -625,6 +717,10 @@
             82,
             -3
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
         ],
         "smoke": [
           [
@@ -676,13 +772,25 @@
         "bank_l",
         "bank_r",
         "damaged",
-        "burner"
+        "burner",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1"
       ],
       "fw": 170,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 1975044,
+        "bytes": 4607332,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -693,8 +801,13 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 5581440,
+        "raw_bytes": 13023360,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_falcon@2x.png",
+        "k": 2,
+        "mask": "units/a_falcon@2x_mask.png"
       },
       "mask": "units/a_falcon_mask.png",
       "pivot": [
@@ -736,10 +849,28 @@
           "move_b"
         ]
       },
+      "anim12_unarmed": true,
       "anim61": {
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             67,
@@ -825,13 +956,19 @@
         "parked",
         "bank_l",
         "bank_r",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3"
       ],
       "fw": 166,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 2194624,
+        "bytes": 3490192,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -844,13 +981,18 @@
           "parked"
         ],
         "mirror": -1,
-        "raw_bytes": 5418240,
+        "raw_bytes": 8669184,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "ground_frames": [
         "landed",
         "parked"
       ],
+      "hd": {
+        "file": "units/a_lifeline@2x.png",
+        "k": 2,
+        "mask": "units/a_lifeline@2x_mask.png"
+      },
       "mask": "units/a_lifeline_mask.png",
       "pivot": [
         83,
@@ -874,6 +1016,24 @@
           83,
           55
         ]
+      },
+      "spin12": {
+        "file": "units/a_lifeline_spin.png",
+        "hd_file": "units/a_lifeline_spin@2x.png",
+        "hz": {
+          "idle": 16.0,
+          "move": 20.0,
+          "work": 20.0
+        },
+        "n": 8,
+        "part": "fan",
+        "ramp_s": 0.6,
+        "skip": [
+          "landed",
+          "parked",
+          "bank_l",
+          "bank_r"
+        ]
       }
     },
     "a_outrider": {
@@ -883,6 +1043,35 @@
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "kick12": 0.03,
+        "motion12": {
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             19,
@@ -916,6 +1105,11 @@
             13,
             -9
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
         ],
         "smoke": [
           [
@@ -965,13 +1159,31 @@
         "move_b",
         "bank_l",
         "bank_r",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2"
       ],
       "fw": 44,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 143564,
+        "bytes": 471912,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -982,8 +1194,13 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 382976,
+        "raw_bytes": 1244672,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_outrider@2x.png",
+        "k": 2,
+        "mask": "units/a_outrider@2x_mask.png"
       },
       "mask": "units/a_outrider_mask.png",
       "pivot": [
@@ -1008,6 +1225,22 @@
           22,
           19
         ]
+      },
+      "spin12": {
+        "file": "units/a_outrider_spin.png",
+        "hd_file": "units/a_outrider_spin@2x.png",
+        "hz": {
+          "idle": 24.0,
+          "move": 32.0,
+          "work": 32.0
+        },
+        "n": 8,
+        "part": "rotor",
+        "ramp_s": 0.6,
+        "skip": [
+          "bank_l",
+          "bank_r"
+        ]
       }
     },
     "a_overlord": {
@@ -1029,6 +1262,30 @@
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.06,
+        "motion12": {
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             71,
@@ -1062,6 +1319,10 @@
             90,
             -10
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
         ],
         "smoke": [
           [
@@ -1114,13 +1375,25 @@
         "parked",
         "bank_l",
         "bank_r",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1"
       ],
       "fw": 230,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 4554340,
+        "bytes": 9976940,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1133,13 +1406,18 @@
           "parked"
         ],
         "mirror": -1,
-        "raw_bytes": 10451200,
+        "raw_bytes": 22992640,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "ground_frames": [
         "landed",
         "parked"
       ],
+      "hd": {
+        "file": "units/a_overlord@2x.png",
+        "k": 2,
+        "mask": "units/a_overlord@2x_mask.png"
+      },
       "mask": "units/a_overlord_mask.png",
       "pivot": [
         115,
@@ -1163,11 +1441,54 @@
           115,
           94
         ]
+      },
+      "spin12": {
+        "file": "units/a_overlord_spin.png",
+        "hd_file": "units/a_overlord_spin@2x.png",
+        "hz": {
+          "idle": 18.0,
+          "move": 22.0,
+          "work": 22.0
+        },
+        "n": 8,
+        "part": "rotor",
+        "ramp_s": 0.6,
+        "skip": [
+          "landed",
+          "parked",
+          "bank_l",
+          "bank_r"
+        ]
       }
     },
     "a_packhorse": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "wheeled"
+          ],
+          "roll": {
+            "deg_per_frame": 20.0,
+            "sym": 6,
+            "wheel_r_m": 0.6
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 3.183,
         "muzzle": [
           [
             0,
@@ -1242,6 +1563,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1254,13 +1577,23 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 98,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 1202232,
+        "bytes": 2917212,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1271,8 +1604,13 @@
           "track_2"
         ],
         "mirror": -1,
-        "raw_bytes": 1975680,
+        "raw_bytes": 4798080,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_packhorse@2x.png",
+        "k": 2,
+        "mask": "units/a_packhorse@2x_mask.png"
       },
       "mask": "units/a_packhorse_mask.png",
       "pivot": [
@@ -1281,8 +1619,127 @@
       ]
     },
     "a_paladin": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "motion12": {
+          "gait": {
+            "duty": 0.67,
+            "feet_x": [
+              [
+                0.15,
+                0.0007,
+                -0.1485
+              ],
+              [
+                0.094,
+                -0.0552,
+                -0.0394
+              ],
+              [
+                0.0381,
+                -0.1112,
+                0.0742
+              ],
+              [
+                -0.0179,
+                -0.1152,
+                0.1313
+              ],
+              [
+                -0.0739,
+                -0.0015,
+                0.0754
+              ],
+              [
+                -0.1299,
+                0.1121,
+                0.0194
+              ],
+              [
+                -0.0773,
+                0.1127,
+                -0.0366
+              ],
+              [
+                0.0364,
+                0.0567,
+                -0.0925
+              ]
+            ],
+            "feet_z": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0916
+              ],
+              [
+                0.0,
+                0.0,
+                0.0713
+              ],
+              [
+                0.0,
+                0.0357,
+                0.0
+              ],
+              [
+                0.0,
+                0.1,
+                0.0
+              ],
+              [
+                0.0,
+                0.0386,
+                0.0
+              ],
+              [
+                0.069,
+                0.0,
+                0.0
+              ],
+              [
+                0.0928,
+                0.0,
+                0.0
+              ]
+            ],
+            "legs": 3,
+            "lift_m": 0.1,
+            "phase": [
+              0.67,
+              0.3367,
+              0.0033
+            ],
+            "stride_m": 0.4478,
+            "turn_rad": 0.4
+          },
+          "kinds": [
+            "walker"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 8.933,
         "muzzle": [
           [
             4,
@@ -1357,6 +1814,20 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "turnstep12_l": [
+          "turnstep12_l_0",
+          "turnstep12_l_1",
+          "turnstep12_l_2",
+          "turnstep12_l_3"
+        ],
+        "turnstep12_r": [
+          "turnstep12_r_0",
+          "turnstep12_r_1",
+          "turnstep12_r_2",
+          "turnstep12_r_3"
+        ],
         "v": 1
       },
       "facings": 8,
@@ -1369,13 +1840,34 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "turn_l12",
+        "turn_r12",
+        "turnstep12_l_0",
+        "turnstep12_l_1",
+        "turnstep12_l_2",
+        "turnstep12_l_3",
+        "turnstep12_r_0",
+        "turnstep12_r_1",
+        "turnstep12_r_2",
+        "turnstep12_r_3"
       ],
       "fw": 18,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 32864,
+        "bytes": 131804,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1386,8 +1878,13 @@
           "track_2"
         ],
         "mirror": -1,
-        "raw_bytes": 72576,
+        "raw_bytes": 290304,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_paladin@2x.png",
+        "k": 2,
+        "mask": "units/a_paladin@2x_mask.png"
       },
       "mask": "units/a_paladin_mask.png",
       "pivot": [
@@ -1398,6 +1895,137 @@
     "a_panthera": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "kick12": 0.04,
+        "motion12": {
+          "gait": {
+            "duty": 0.75,
+            "feet_x": [
+              [
+                -0.1,
+                0.1,
+                0.3,
+                -0.3
+              ],
+              [
+                -0.2,
+                0.0,
+                0.2,
+                0.0
+              ],
+              [
+                -0.3,
+                -0.1,
+                0.1,
+                0.3
+              ],
+              [
+                0.0,
+                -0.2,
+                0.0,
+                0.2
+              ],
+              [
+                0.3,
+                -0.3,
+                -0.1,
+                0.1
+              ],
+              [
+                0.2,
+                0.0,
+                -0.2,
+                0.0
+              ],
+              [
+                0.1,
+                0.3,
+                -0.3,
+                -0.1
+              ],
+              [
+                0.0,
+                0.2,
+                0.0,
+                -0.2
+              ]
+            ],
+            "feet_z": [
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.18
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.16,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.18,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.16,
+                0.0
+              ]
+            ],
+            "legs": 4,
+            "lift_m": 0.16,
+            "phase": [
+              0.25,
+              0.5,
+              0.75,
+              0.0
+            ],
+            "stride_m": 0.8,
+            "turn_rad": 0.4
+          },
+          "kinds": [
+            "walker"
+          ]
+        },
         "move": [
           "walk_0",
           "walk_1",
@@ -1406,6 +2034,17 @@
           "walk_4",
           "walk_5"
         ],
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 5.0,
         "muzzle": [
           [
             12,
@@ -1441,6 +2080,11 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
+        ],
         "smoke": [
           [
             -2,
@@ -1475,6 +2119,20 @@
             -22
           ]
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "turnstep12_l": [
+          "turnstep12_l_0",
+          "turnstep12_l_1",
+          "turnstep12_l_2",
+          "turnstep12_l_3"
+        ],
+        "turnstep12_r": [
+          "turnstep12_r_0",
+          "turnstep12_r_1",
+          "turnstep12_r_2",
+          "turnstep12_r_3"
+        ],
         "v": 1
       },
       "facings": 8,
@@ -1492,13 +2150,41 @@
         "walk_4",
         "walk_5",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2",
+        "turn_l12",
+        "turn_r12",
+        "turnstep12_l_0",
+        "turnstep12_l_1",
+        "turnstep12_l_2",
+        "turnstep12_l_3",
+        "turnstep12_r_0",
+        "turnstep12_r_1",
+        "turnstep12_r_2",
+        "turnstep12_r_3"
       ],
       "fw": 54,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 381112,
+        "bytes": 1273664,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1508,8 +2194,13 @@
           "fire"
         ],
         "mirror": -1,
-        "raw_bytes": 1036800,
+        "raw_bytes": 3456000,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_panthera@2x.png",
+        "k": 2,
+        "mask": "units/a_panthera@2x_mask.png"
       },
       "mask": "units/a_panthera_mask.png",
       "pivot": [
@@ -1520,6 +2211,40 @@
     "a_rampart": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "kick12": 0.025,
+        "motion12": {
+          "kinds": [
+            "wheeled"
+          ],
+          "roll": {
+            "deg_per_frame": 13.5,
+            "sym": 10,
+            "wheel_r_m": 0.3
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 7.074,
         "muzzle": [
           [
             15,
@@ -1555,6 +2280,11 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
+        ],
         "smoke": [
           [
             1,
@@ -1594,6 +2324,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -1606,13 +2338,33 @@
         "track_1",
         "track_2",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 40,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 92860,
+        "bytes": 364100,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1623,8 +2375,13 @@
           "track_2"
         ],
         "mirror": -1,
-        "raw_bytes": 304640,
+        "raw_bytes": 1175040,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_rampart@2x.png",
+        "k": 2,
+        "mask": "units/a_rampart@2x_mask.png"
       },
       "mask": "units/a_rampart_mask.png",
       "pivot": [
@@ -1652,6 +2409,30 @@
         "bank_r": "bank_r",
         "burner": "burner",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.015,
+        "motion12": {
+          "kinds": [
+            "jet"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             42,
@@ -1685,6 +2466,10 @@
             59,
             -2
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
         ],
         "smoke": [
           [
@@ -1736,13 +2521,25 @@
         "bank_l",
         "bank_r",
         "damaged",
-        "burner"
+        "burner",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1"
       ],
       "fw": 142,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 1189628,
+        "bytes": 2791960,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1753,8 +2550,13 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 3598848,
+        "raw_bytes": 8397312,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_stormwing@2x.png",
+        "k": 2,
+        "mask": "units/a_stormwing@2x_mask.png"
       },
       "mask": "units/a_stormwing_mask.png",
       "pivot": [
@@ -1784,6 +2586,103 @@
     "a_vanguard": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "kick12": 0.02,
+        "motion12": {
+          "gait": {
+            "duty": 0.6,
+            "feet_x": [
+              [
+                0.3,
+                -0.2
+              ],
+              [
+                0.175,
+                -0.2625
+              ],
+              [
+                0.05,
+                -0.075
+              ],
+              [
+                -0.075,
+                0.1125
+              ],
+              [
+                -0.2,
+                0.3
+              ],
+              [
+                -0.2625,
+                0.175
+              ],
+              [
+                -0.075,
+                0.05
+              ],
+              [
+                0.1125,
+                -0.075
+              ]
+            ],
+            "feet_z": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0312
+              ],
+              [
+                0.0,
+                0.1478
+              ],
+              [
+                0.0,
+                0.133
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0312,
+                0.0
+              ],
+              [
+                0.1478,
+                0.0
+              ],
+              [
+                0.133,
+                0.0
+              ]
+            ],
+            "legs": 2,
+            "lift_m": 0.16,
+            "phase": [
+              0.6,
+              0.1
+            ],
+            "stride_m": 1.0,
+            "turn_rad": 0.4
+          },
+          "kinds": [
+            "walker"
+          ]
+        },
         "move": [
           "walk_0",
           "walk_1",
@@ -1792,6 +2691,17 @@
           "walk_4",
           "walk_5"
         ],
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 4.0,
         "muzzle": [
           [
             9,
@@ -1827,6 +2737,11 @@
           ]
         ],
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
+        ],
         "smoke": [
           [
             3,
@@ -1861,6 +2776,20 @@
             -19
           ]
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "turnstep12_l": [
+          "turnstep12_l_0",
+          "turnstep12_l_1",
+          "turnstep12_l_2",
+          "turnstep12_l_3"
+        ],
+        "turnstep12_r": [
+          "turnstep12_r_0",
+          "turnstep12_r_1",
+          "turnstep12_r_2",
+          "turnstep12_r_3"
+        ],
         "v": 1
       },
       "facings": 8,
@@ -1878,13 +2807,41 @@
         "walk_4",
         "walk_5",
         "recoil",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2",
+        "turn_l12",
+        "turn_r12",
+        "turnstep12_l_0",
+        "turnstep12_l_1",
+        "turnstep12_l_2",
+        "turnstep12_l_3",
+        "turnstep12_r_0",
+        "turnstep12_r_1",
+        "turnstep12_r_2",
+        "turnstep12_r_3"
       ],
       "fw": 36,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 190232,
+        "bytes": 633988,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1894,8 +2851,13 @@
           "fire"
         ],
         "mirror": -1,
-        "raw_bytes": 497664,
+        "raw_bytes": 1658880,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_vanguard@2x.png",
+        "k": 2,
+        "mask": "units/a_vanguard@2x_mask.png"
       },
       "mask": "units/a_vanguard_mask.png",
       "pivot": [
@@ -1906,6 +2868,170 @@
     "m_arachnid": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.1,
+        "motion12": {
+          "gait": {
+            "duty": 0.55,
+            "feet_x": [
+              [
+                0.7,
+                -0.5727,
+                0.7,
+                -0.5727,
+                0.7,
+                -0.5727
+              ],
+              [
+                0.3818,
+                -0.4667,
+                0.3818,
+                -0.4667,
+                0.3818,
+                -0.4667
+              ],
+              [
+                0.0636,
+                -0.0778,
+                0.0636,
+                -0.0778,
+                0.0636,
+                -0.0778
+              ],
+              [
+                -0.2545,
+                0.3111,
+                -0.2545,
+                0.3111,
+                -0.2545,
+                0.3111
+              ],
+              [
+                -0.5727,
+                0.7,
+                -0.5727,
+                0.7,
+                -0.5727,
+                0.7
+              ],
+              [
+                -0.4667,
+                0.3818,
+                -0.4667,
+                0.3818,
+                -0.4667,
+                0.3818
+              ],
+              [
+                -0.0778,
+                0.0636,
+                -0.0778,
+                0.0636,
+                -0.0778,
+                0.0636
+              ],
+              [
+                0.3111,
+                -0.2545,
+                0.3111,
+                -0.2545,
+                0.3111,
+                -0.2545
+              ]
+            ],
+            "feet_z": [
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.3,
+                0.0,
+                0.3,
+                0.0,
+                0.3
+              ],
+              [
+                0.0,
+                0.5909,
+                0.0,
+                0.5909,
+                0.0,
+                0.5909
+              ],
+              [
+                0.0,
+                0.4596,
+                0.0,
+                0.4596,
+                0.0,
+                0.4596
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.3,
+                0.0,
+                0.3,
+                0.0,
+                0.3,
+                0.0
+              ],
+              [
+                0.5909,
+                0.0,
+                0.5909,
+                0.0,
+                0.5909,
+                0.0
+              ],
+              [
+                0.4596,
+                0.0,
+                0.4596,
+                0.0,
+                0.4596,
+                0.0
+              ]
+            ],
+            "legs": 6,
+            "lift_m": 0.6,
+            "phase": [
+              0.55,
+              0.05,
+              0.55,
+              0.05,
+              0.55,
+              0.05
+            ],
+            "stride_m": 2.5455,
+            "turn_rad": 0.4
+          },
+          "kinds": [
+            "walker"
+          ]
+        },
         "move": [
           "walk_0",
           "walk_1",
@@ -1914,6 +3040,17 @@
           "walk_4",
           "walk_5"
         ],
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 1.571,
         "muzzle": [
           [
             60,
@@ -1950,6 +3087,10 @@
         ],
         "pulse": "pulse",
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             0,
@@ -1984,6 +3125,20 @@
             -52
           ]
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "turnstep12_l": [
+          "turnstep12_l_0",
+          "turnstep12_l_1",
+          "turnstep12_l_2",
+          "turnstep12_l_3"
+        ],
+        "turnstep12_r": [
+          "turnstep12_r_0",
+          "turnstep12_r_1",
+          "turnstep12_r_2",
+          "turnstep12_r_3"
+        ],
         "v": 1
       },
       "facings": 8,
@@ -2002,13 +3157,39 @@
         "walk_5",
         "recoil",
         "damaged",
-        "pulse"
+        "pulse",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12",
+        "turnstep12_l_0",
+        "turnstep12_l_1",
+        "turnstep12_l_2",
+        "turnstep12_l_3",
+        "turnstep12_r_0",
+        "turnstep12_r_1",
+        "turnstep12_r_2",
+        "turnstep12_r_3"
       ],
       "fw": 162,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 4661284,
+        "bytes": 13904896,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -2018,8 +3199,13 @@
           "fire"
         ],
         "mirror": -1,
-        "raw_bytes": 7413120,
+        "raw_bytes": 22239360,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_arachnid@2x.png",
+        "k": 2,
+        "mask": "units/m_arachnid@2x_mask.png"
       },
       "mask": "units/m_arachnid_mask.png",
       "pivot": [
@@ -2047,6 +3233,30 @@
         "bank_r": "bank_r",
         "burner": "burner",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.01,
+        "motion12": {
+          "kinds": [
+            "jet"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             -29,
@@ -2080,6 +3290,10 @@
             -43,
             -2
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
         ],
         "smoke": [
           [
@@ -2131,13 +3345,25 @@
         "bank_l",
         "bank_r",
         "damaged",
-        "burner"
+        "burner",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1"
       ],
       "fw": 208,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 2452680,
+        "bytes": 5781148,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -2148,8 +3374,13 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 6948864,
+        "raw_bytes": 16214016,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_dreadwing@2x.png",
+        "k": 2,
+        "mask": "units/m_dreadwing@2x_mask.png"
       },
       "mask": "units/m_dreadwing_mask.png",
       "pivot": [
@@ -2183,6 +3414,35 @@
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "kick12": 0.02,
+        "motion12": {
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             8,
@@ -2216,6 +3476,11 @@
             7,
             3
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
         ],
         "smoke": [
           [
@@ -2265,13 +3530,31 @@
         "move_b",
         "bank_l",
         "bank_r",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2"
       ],
       "fw": 24,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 27276,
+        "bytes": 92336,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -2282,8 +3565,13 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 98304,
+        "raw_bytes": 319488,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_eclipse@2x.png",
+        "k": 2,
+        "mask": "units/m_eclipse@2x_mask.png"
       },
       "mask": "units/m_eclipse_mask.png",
       "pivot": [
@@ -2308,11 +3596,124 @@
           12,
           8
         ]
+      },
+      "spin12": {
+        "file": "units/m_eclipse_spin.png",
+        "hd_file": "units/m_eclipse_spin@2x.png",
+        "hz": {
+          "idle": 16.0,
+          "move": 20.0,
+          "work": 20.0
+        },
+        "n": 8,
+        "part": "fan",
+        "ramp_s": 0.6,
+        "skip": [
+          "bank_l",
+          "bank_r"
+        ]
       }
     },
     "m_enforcer": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "kick12": 0.02,
+        "motion12": {
+          "gait": {
+            "duty": 0.6,
+            "feet_x": [
+              [
+                0.275,
+                -0.1833
+              ],
+              [
+                0.1604,
+                -0.2406
+              ],
+              [
+                0.0458,
+                -0.0688
+              ],
+              [
+                -0.0688,
+                0.1031
+              ],
+              [
+                -0.1833,
+                0.275
+              ],
+              [
+                -0.2406,
+                0.1604
+              ],
+              [
+                -0.0688,
+                0.0458
+              ],
+              [
+                0.1031,
+                -0.0688
+              ]
+            ],
+            "feet_z": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0312
+              ],
+              [
+                0.0,
+                0.1478
+              ],
+              [
+                0.0,
+                0.133
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0312,
+                0.0
+              ],
+              [
+                0.1478,
+                0.0
+              ],
+              [
+                0.133,
+                0.0
+              ]
+            ],
+            "legs": 2,
+            "lift_m": 0.16,
+            "phase": [
+              0.6,
+              0.1
+            ],
+            "stride_m": 0.9167,
+            "turn_rad": 0.4
+          },
+          "kinds": [
+            "walker"
+          ]
+        },
         "move": [
           "walk_0",
           "walk_1",
@@ -2321,6 +3722,17 @@
           "walk_4",
           "walk_5"
         ],
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 4.364,
         "muzzle": [
           [
             14,
@@ -2357,6 +3769,11 @@
         ],
         "pulse": "pulse",
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
+        ],
         "smoke": [
           [
             4,
@@ -2391,6 +3808,20 @@
             -22
           ]
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "turnstep12_l": [
+          "turnstep12_l_0",
+          "turnstep12_l_1",
+          "turnstep12_l_2",
+          "turnstep12_l_3"
+        ],
+        "turnstep12_r": [
+          "turnstep12_r_0",
+          "turnstep12_r_1",
+          "turnstep12_r_2",
+          "turnstep12_r_3"
+        ],
         "v": 1
       },
       "facings": 8,
@@ -2409,13 +3840,41 @@
         "walk_5",
         "recoil",
         "damaged",
-        "pulse"
+        "pulse",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2",
+        "turn_l12",
+        "turn_r12",
+        "turnstep12_l_0",
+        "turnstep12_l_1",
+        "turnstep12_l_2",
+        "turnstep12_l_3",
+        "turnstep12_r_0",
+        "turnstep12_r_1",
+        "turnstep12_r_2",
+        "turnstep12_r_3"
       ],
       "fw": 46,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 307928,
+        "bytes": 966648,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -2425,8 +3884,13 @@
           "fire"
         ],
         "mirror": -1,
-        "raw_bytes": 803712,
+        "raw_bytes": 2534784,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_enforcer@2x.png",
+        "k": 2,
+        "mask": "units/m_enforcer@2x_mask.png"
       },
       "mask": "units/m_enforcer_mask.png",
       "pivot": [
@@ -2437,6 +3901,102 @@
     "m_goliath": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.09,
+        "motion12": {
+          "gait": {
+            "duty": 0.62,
+            "feet_x": [
+              [
+                0.9,
+                -0.5516
+              ],
+              [
+                0.5371,
+                -0.8763
+              ],
+              [
+                0.1742,
+                -0.2842
+              ],
+              [
+                -0.1887,
+                0.3079
+              ],
+              [
+                -0.5516,
+                0.9
+              ],
+              [
+                -0.8763,
+                0.5371
+              ],
+              [
+                -0.2842,
+                0.1742
+              ],
+              [
+                0.3079,
+                -0.1887
+              ]
+            ],
+            "feet_z": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0248
+              ],
+              [
+                0.0,
+                0.5277
+              ],
+              [
+                0.0,
+                0.5154
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0248,
+                0.0
+              ],
+              [
+                0.5277,
+                0.0
+              ],
+              [
+                0.5154,
+                0.0
+              ]
+            ],
+            "legs": 2,
+            "lift_m": 0.6,
+            "phase": [
+              0.62,
+              0.12
+            ],
+            "stride_m": 2.9032,
+            "turn_rad": 0.4
+          },
+          "kinds": [
+            "walker"
+          ]
+        },
         "move": [
           "walk_0",
           "walk_1",
@@ -2445,6 +4005,17 @@
           "walk_4",
           "walk_5"
         ],
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 1.378,
         "muzzle": [
           [
             61,
@@ -2481,6 +4052,10 @@
         ],
         "pulse": "pulse",
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             13,
@@ -2515,6 +4090,20 @@
             -63
           ]
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "turnstep12_l": [
+          "turnstep12_l_0",
+          "turnstep12_l_1",
+          "turnstep12_l_2",
+          "turnstep12_l_3"
+        ],
+        "turnstep12_r": [
+          "turnstep12_r_0",
+          "turnstep12_r_1",
+          "turnstep12_r_2",
+          "turnstep12_r_3"
+        ],
         "v": 1
       },
       "facings": 8,
@@ -2533,13 +4122,39 @@
         "walk_5",
         "recoil",
         "damaged",
-        "pulse"
+        "pulse",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12",
+        "turnstep12_l_0",
+        "turnstep12_l_1",
+        "turnstep12_l_2",
+        "turnstep12_l_3",
+        "turnstep12_r_0",
+        "turnstep12_r_1",
+        "turnstep12_r_2",
+        "turnstep12_r_3"
       ],
       "fw": 150,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 4079104,
+        "bytes": 12220644,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -2549,8 +4164,13 @@
           "fire"
         ],
         "mirror": -1,
-        "raw_bytes": 7987200,
+        "raw_bytes": 23961600,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_goliath@2x.png",
+        "k": 2,
+        "mask": "units/m_goliath@2x_mask.png"
       },
       "mask": "units/m_goliath_mask.png",
       "pivot": [
@@ -2577,6 +4197,32 @@
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.04,
+        "motion12": {
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             40,
@@ -2610,6 +4256,11 @@
             56,
             7
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
         ],
         "smoke": [
           [
@@ -2662,13 +4313,28 @@
         "parked",
         "bank_l",
         "bank_r",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2"
       ],
       "fw": 126,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 1737432,
+        "bytes": 4341624,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -2681,13 +4347,18 @@
           "parked"
         ],
         "mirror": -1,
-        "raw_bytes": 3951360,
+        "raw_bytes": 9878400,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "ground_frames": [
         "landed",
         "parked"
       ],
+      "hd": {
+        "file": "units/m_harrier@2x.png",
+        "k": 2,
+        "mask": "units/m_harrier@2x_mask.png"
+      },
       "mask": "units/m_harrier_mask.png",
       "pivot": [
         63,
@@ -2711,6 +4382,24 @@
           63,
           57
         ]
+      },
+      "spin12": {
+        "file": "units/m_harrier_spin.png",
+        "hd_file": "units/m_harrier_spin@2x.png",
+        "hz": {
+          "idle": 18.0,
+          "move": 22.0,
+          "work": 22.0
+        },
+        "n": 8,
+        "part": "rotor",
+        "ramp_s": 0.6,
+        "skip": [
+          "landed",
+          "parked",
+          "bank_l",
+          "bank_r"
+        ]
       }
     },
     "m_hornet": {
@@ -2733,6 +4422,32 @@
         "bank_r": "bank_r",
         "burner": "burner",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.015,
+        "motion12": {
+          "kinds": [
+            "jet"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             32,
@@ -2766,6 +4481,11 @@
             45,
             -1
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
         ],
         "smoke": [
           [
@@ -2817,13 +4537,28 @@
         "bank_l",
         "bank_r",
         "damaged",
-        "burner"
+        "burner",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2"
       ],
       "fw": 106,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 943376,
+        "bytes": 2494856,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -2834,8 +4569,13 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 2259072,
+        "raw_bytes": 6024192,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_hornet@2x.png",
+        "k": 2,
+        "mask": "units/m_hornet@2x_mask.png"
       },
       "mask": "units/m_hornet_mask.png",
       "pivot": [
@@ -2865,6 +4605,40 @@
     "m_jackal": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "kick12": 0.04,
+        "motion12": {
+          "kinds": [
+            "wheeled"
+          ],
+          "roll": {
+            "deg_per_frame": 22.5,
+            "sym": 6,
+            "wheel_r_m": 0.435
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 2.927,
         "muzzle": [
           [
             19,
@@ -2901,6 +4675,11 @@
         ],
         "pulse": "pulse",
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
+        ],
         "smoke": [
           [
             0,
@@ -2940,6 +4719,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -2953,13 +4734,33 @@
         "track_2",
         "recoil",
         "damaged",
-        "pulse"
+        "pulse",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 48,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 179916,
+        "bytes": 642000,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -2970,8 +4771,13 @@
           "track_2"
         ],
         "mirror": -1,
-        "raw_bytes": 466944,
+        "raw_bytes": 1634304,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_jackal@2x.png",
+        "k": 2,
+        "mask": "units/m_jackal@2x_mask.png"
       },
       "mask": "units/m_jackal_mask.png",
       "pivot": [
@@ -2982,6 +4788,36 @@
     "m_juggernaut": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.14,
+        "motion12": {
+          "kinds": [
+            "tracked"
+          ],
+          "track": {
+            "links_per_cycle": 2,
+            "pitch_m": 0.4143
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 4.828,
         "muzzle": [
           [
             54,
@@ -3018,6 +4854,10 @@
         ],
         "pulse": "pulse",
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
+        ],
         "smoke": [
           [
             2,
@@ -3057,6 +4897,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -3070,13 +4912,29 @@
         "track_2",
         "recoil",
         "damaged",
-        "pulse"
+        "pulse",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 162,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 1194356,
+        "bytes": 3555064,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3087,8 +4945,13 @@
           "track_2"
         ],
         "mirror": -1,
-        "raw_bytes": 4147200,
+        "raw_bytes": 12441600,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_juggernaut@2x.png",
+        "k": 2,
+        "mask": "units/m_juggernaut@2x_mask.png"
       },
       "mask": "units/m_juggernaut_mask.png",
       "pivot": [
@@ -3099,6 +4962,137 @@
     "m_mauler": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "kick12": 0.05,
+        "motion12": {
+          "gait": {
+            "duty": 0.75,
+            "feet_x": [
+              [
+                -0.0887,
+                0.266,
+                0.0887,
+                -0.266
+              ],
+              [
+                -0.1773,
+                0.1773,
+                0.0,
+                0.0
+              ],
+              [
+                -0.266,
+                0.0887,
+                -0.0887,
+                0.266
+              ],
+              [
+                0.0,
+                0.0,
+                -0.1773,
+                0.1773
+              ],
+              [
+                0.266,
+                -0.0887,
+                -0.266,
+                0.0887
+              ],
+              [
+                0.1773,
+                -0.1773,
+                0.0,
+                0.0
+              ],
+              [
+                0.0887,
+                -0.266,
+                0.266,
+                -0.0887
+              ],
+              [
+                0.0,
+                0.0,
+                0.1773,
+                -0.1773
+              ]
+            ],
+            "feet_z": [
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.171
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.171,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.171,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.171,
+                0.0,
+                0.0
+              ]
+            ],
+            "legs": 4,
+            "lift_m": 0.171,
+            "phase": [
+              0.25,
+              0.75,
+              0.5,
+              0.0
+            ],
+            "stride_m": 0.7093,
+            "turn_rad": 0.4
+          },
+          "kinds": [
+            "walker"
+          ]
+        },
         "move": [
           "walk_0",
           "walk_1",
@@ -3107,6 +5101,17 @@
           "walk_4",
           "walk_5"
         ],
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 5.639,
         "muzzle": [
           [
             14,
@@ -3143,6 +5148,11 @@
         ],
         "pulse": "pulse",
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
+        ],
         "smoke": [
           [
             1,
@@ -3177,6 +5187,20 @@
             -16
           ]
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "turnstep12_l": [
+          "turnstep12_l_0",
+          "turnstep12_l_1",
+          "turnstep12_l_2",
+          "turnstep12_l_3"
+        ],
+        "turnstep12_r": [
+          "turnstep12_r_0",
+          "turnstep12_r_1",
+          "turnstep12_r_2",
+          "turnstep12_r_3"
+        ],
         "v": 1
       },
       "facings": 8,
@@ -3195,13 +5219,41 @@
         "walk_5",
         "recoil",
         "damaged",
-        "pulse"
+        "pulse",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2",
+        "turn_l12",
+        "turn_r12",
+        "turnstep12_l_0",
+        "turnstep12_l_1",
+        "turnstep12_l_2",
+        "turnstep12_l_3",
+        "turnstep12_r_0",
+        "turnstep12_r_1",
+        "turnstep12_r_2",
+        "turnstep12_r_3"
       ],
       "fw": 46,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 319160,
+        "bytes": 998276,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3211,8 +5263,13 @@
           "fire"
         ],
         "mirror": -1,
-        "raw_bytes": 688896,
+        "raw_bytes": 2172672,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_mauler@2x.png",
+        "k": 2,
+        "mask": "units/m_mauler@2x_mask.png"
       },
       "mask": "units/m_mauler_mask.png",
       "pivot": [
@@ -3223,10 +5280,33 @@
     "m_phantom": {
       "air": true,
       "altitude": 12,
+      "anim12_unarmed": true,
       "anim61": {
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "motion12": {
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             9,
@@ -3309,13 +5389,24 @@
         "move_b",
         "bank_l",
         "bank_r",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7"
       ],
       "fw": 38,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 108344,
+        "bytes": 250696,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3326,8 +5417,13 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 330752,
+        "raw_bytes": 785536,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_phantom@2x.png",
+        "k": 2,
+        "mask": "units/m_phantom@2x_mask.png"
       },
       "mask": "units/m_phantom_mask.png",
       "pivot": [
@@ -3352,6 +5448,22 @@
           19,
           11
         ]
+      },
+      "spin12": {
+        "file": "units/m_phantom_spin.png",
+        "hd_file": "units/m_phantom_spin@2x.png",
+        "hz": {
+          "idle": 16.0,
+          "move": 20.0,
+          "work": 20.0
+        },
+        "n": 4,
+        "part": "fan",
+        "ramp_s": 0.6,
+        "skip": [
+          "bank_l",
+          "bank_r"
+        ]
       }
     },
     "m_raptor": {
@@ -3374,6 +5486,30 @@
         "bank_r": "bank_r",
         "burner": "burner",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.015,
+        "motion12": {
+          "kinds": [
+            "jet"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             45,
@@ -3407,6 +5543,10 @@
             64,
             -2
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1"
         ],
         "smoke": [
           [
@@ -3458,13 +5598,25 @@
         "bank_l",
         "bank_r",
         "damaged",
-        "burner"
+        "burner",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1"
       ],
       "fw": 136,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 1207660,
+        "bytes": 2823768,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3475,8 +5627,13 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 3446784,
+        "raw_bytes": 8042496,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_raptor@2x.png",
+        "k": 2,
+        "mask": "units/m_raptor@2x_mask.png"
       },
       "mask": "units/m_raptor_mask.png",
       "pivot": [
@@ -3506,6 +5663,37 @@
     "m_rover": {
       "anim61": {
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "kick12": 0.08,
+        "motion12": {
+          "kinds": [
+            "wheeled"
+          ],
+          "roll": {
+            "deg_per_frame": 8.5714,
+            "sym": 14,
+            "wheel_r_m": 0.72
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 6.189,
         "muzzle": [
           [
             43,
@@ -3542,6 +5730,11 @@
         ],
         "pulse": "pulse",
         "recoil": "recoil",
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
+        ],
         "smoke": [
           [
             3,
@@ -3581,6 +5774,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -3594,13 +5789,30 @@
         "track_2",
         "recoil",
         "damaged",
-        "pulse"
+        "pulse",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 132,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 772000,
+        "bytes": 2417632,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3611,8 +5823,13 @@
           "track_2"
         ],
         "mirror": -1,
-        "raw_bytes": 2973696,
+        "raw_bytes": 9292800,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_rover@2x.png",
+        "k": 2,
+        "mask": "units/m_rover@2x_mask.png"
       },
       "mask": "units/m_rover_mask.png",
       "pivot": [
@@ -3621,8 +5838,33 @@
       ]
     },
     "m_salvor": {
+      "anim12_unarmed": true,
       "anim61": {
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "wheeled"
+          ],
+          "roll": {
+            "deg_per_frame": 10.0,
+            "sym": 12,
+            "wheel_r_m": 0.75
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5"
+        ],
+        "move12_tile": 5.093,
         "muzzle": [
           [
             54,
@@ -3698,6 +5940,8 @@
           "track_1",
           "track_2"
         ],
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
         "v": 1
       },
       "facings": 8,
@@ -3711,13 +5955,23 @@
         "track_2",
         "recoil",
         "damaged",
-        "pulse"
+        "pulse",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "turn_l12",
+        "turn_r12"
       ],
       "fw": 126,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 1334496,
+        "bytes": 3010396,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3728,8 +5982,13 @@
           "track_2"
         ],
         "mirror": -1,
-        "raw_bytes": 3225600,
+        "raw_bytes": 7257600,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_salvor@2x.png",
+        "k": 2,
+        "mask": "units/m_salvor@2x_mask.png"
       },
       "mask": "units/m_salvor_mask.png",
       "pivot": [
@@ -3744,6 +6003,35 @@
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "fire12": [
+          "fire12_0",
+          "fire12_1",
+          "fire12_2",
+          "fire12_3"
+        ],
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "kick12": 0.03,
+        "motion12": {
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             11,
@@ -3777,6 +6065,11 @@
             10,
             2
           ]
+        ],
+        "reload12": [
+          "reload12_0",
+          "reload12_1",
+          "reload12_2"
         ],
         "smoke": [
           [
@@ -3826,13 +6119,31 @@
         "move_b",
         "bank_l",
         "bank_r",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "fire12_0",
+        "fire12_1",
+        "fire12_2",
+        "fire12_3",
+        "reload12_0",
+        "reload12_1",
+        "reload12_2"
       ],
       "fw": 28,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 56804,
+        "bytes": 186984,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3843,8 +6154,13 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 157696,
+        "raw_bytes": 512512,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_stinger@2x.png",
+        "k": 2,
+        "mask": "units/m_stinger@2x_mask.png"
       },
       "mask": "units/m_stinger_mask.png",
       "pivot": [
@@ -3869,15 +6185,54 @@
           14,
           11
         ]
+      },
+      "spin12": {
+        "file": "units/m_stinger_spin.png",
+        "hd_file": "units/m_stinger_spin@2x.png",
+        "hz": {
+          "idle": 24.0,
+          "move": 32.0,
+          "work": 32.0
+        },
+        "n": 8,
+        "part": "rotor",
+        "ramp_s": 0.6,
+        "skip": [
+          "bank_l",
+          "bank_r"
+        ]
       }
     },
     "m_watcher": {
       "air": true,
       "altitude": 12,
+      "anim12_unarmed": true,
       "anim61": {
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2",
+          "idle12_3"
+        ],
+        "motion12": {
+          "kinds": [
+            "spin"
+          ]
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 1.5,
         "muzzle": [
           [
             3,
@@ -3960,13 +6315,24 @@
         "move_b",
         "bank_l",
         "bank_r",
-        "damaged"
+        "damaged",
+        "idle12_1",
+        "idle12_2",
+        "idle12_3",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7"
       ],
       "fw": 24,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 30792,
+        "bytes": 72740,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3977,8 +6343,13 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 135168,
+        "raw_bytes": 321024,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/m_watcher@2x.png",
+        "k": 2,
+        "mask": "units/m_watcher@2x_mask.png"
       },
       "mask": "units/m_watcher_mask.png",
       "pivot": [
@@ -4002,6 +6373,22 @@
         "pivot": [
           12,
           11
+        ]
+      },
+      "spin12": {
+        "file": "units/m_watcher_spin.png",
+        "hd_file": "units/m_watcher_spin@2x.png",
+        "hz": {
+          "idle": 16.0,
+          "move": 20.0,
+          "work": 20.0
+        },
+        "n": 4,
+        "part": "fan",
+        "ramp_s": 0.6,
+        "skip": [
+          "bank_l",
+          "bank_r"
         ]
       }
     }
