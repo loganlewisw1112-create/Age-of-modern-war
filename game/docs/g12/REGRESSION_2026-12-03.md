@@ -30,4 +30,20 @@ in five parallel groups. The four failures first seen in groups 2 and 4 were run
 | `test_anim61::test_split_atlas_blocks` | Packed sheet of `a_overlord` is 2088 px wide, limit 2046 | The `g12_catalog` redraw has 238 px frames. It needs a wide atlas page. |
 | `test_elevation::test_builtin_maps_validate_reachable` | The five `proc_*_m` maps have one height level | The slice 8 map generator makes flat maps. |
 
-None of these is weakened or skipped. Fixes are owed in a later commit.
+At the time of this run none of these was weakened, skipped or fixed. The fixes are in the next section.
+
+## Fixes for the five new failures (owner go-ahead 2026-12-03: "Yes, fix all five")
+
+| Failure | Fix | Kind |
+|---|---|---|
+| No cyan on 13 Machine redraws | Cyan light lines added to the models of the Brute, Forge Node, Gravity Mortar, Reclaimer, Artillery Node, Hauler, Repair Bot (`g12_machine_models.gd`) and the Harrier, Phantom, Raptor, Watcher, Eclipse, Jackal (`g12_catalog_models.gd`). Art regenerated; only these sheets changed. Picture: `contact/fixes/cyan_lines.png`. | Art |
+| Maintenance Swarm walk frames, Interceptor Swarm shadow | `tests/test_art_machine.gd`: a unit defined by a G5 art group stays out of this G3/G4 test when G12 redraws it, as it was before the redraw. The two swarms keep the G5 frame layout. | Test expectation |
+| HMG team art path | `tests/test_view5.gd`: the path may be under `g5_units` or `g12_fit`. | Test expectation |
+| Overlord sheet 2088 px | The Overlord is drawn at 97% (`g12_catalog.gd`); frames are 230 px wide (were 238). | Art |
+| Generated maps had one height level | `sim/maps/procedural12.gd`: every hill is height level 2 with sloped edges all round, by the same rule old maps use when they load (`Elevation.migrate_hill`). Township gets five rises outside the streets from their own generator, so the rest of its layout for a seed is unchanged. Pictures: `contact/fixes/hill_city.png`, `contact/fixes/hill_desert.png`. | Game rule |
+
+The two test changes alter a pass/fail decider. The authority is the owner's go-ahead above; each change is
+commented at the line it touches.
+
+Result after the fixes: test_art_machine, test_view5, test_anim61, test_elevation and test_art_unique12 pass
+(39 of 39). The three failures waiting on owner decisions are unchanged.

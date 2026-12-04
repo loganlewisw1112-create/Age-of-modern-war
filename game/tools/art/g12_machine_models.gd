@@ -162,6 +162,8 @@ static func brute(S: Array, T: Dictionary, rear := false) -> void:
 	_eyes(pt, TB, Vector3(2.37, 0.0, 2.74), 2, Vector3(1, 0, 0), 0.3)
 	for i in 4:                                                                                                   # back plates
 		L.bx(pt, TB, -1.4 + i * 0.7, -0.85 + i * 0.7, -0.42, 0.42, 2.75 + i * 0.2, 3.02 + i * 0.2, L.rp(MP), Vector3(0.05, 0.08, 0.04))
+	for s: float in [-1.0, 1.0]:                                                                                  # cyan light line along the back plates
+		M.dline(pt, TB, Vector3(-1.3, s * 0.44, 2.88), Vector3(1.25, s * 0.44, 3.5), CYAN, Vector3(0, s, 0.3))
 	L.rod(pt, TB, Vector3(-1.6, 0.0, 2.45), Vector3(1.3, 0.0, 3.5), 0.07, L.rp(DARK), 5)                           # spine cable run
 	for s: float in [-1.0, 1.0]:
 		L.cylz(pt, TB, -1.35, s * 0.55, 2.3, 3.2, 0.14, L.rp(DARK), 6)                                              # exhaust stacks
@@ -207,6 +209,9 @@ static func forge_node(S: Array, T: Dictionary) -> void:
 	L.bx(pt, T, -4.2, 4.2, -1.35, 1.35, 0.55, 1.25, L.rp(MD), Vector3(0.5, 0.15, 0.1))
 	L.bx(pt, T, 3.0, 4.3, -1.2, 1.2, 1.25, 1.75, L.rp(MX), Vector3(0.7, 0.2, 0.15))                              # sensor prow
 	M.dline(pt, T, Vector3(4.0, -0.8, 1.5), Vector3(4.0, 0.8, 1.5), EYE, Vector3(1, 0, 0.5))
+	M.dline(pt, T, Vector3(3.3, -1.0, 1.77), Vector3(3.3, 1.0, 1.77), CYAN, Vector3(0, 0, 1))                                # cyan light lines
+	for s: float in [-1.0, 1.0]:
+		M.dline(pt, T, Vector3(-3.9, s * 1.37, 1.12), Vector3(3.9, s * 1.37, 1.12), CYAN, Vector3(0, s, 0))
 	L.cylz(pt, T, 0.0, 0.0, 1.25, 1.5, 1.15, L.rp(STEEL_D), 12)                                                  # build table
 	L.bx(pt, T, -0.9, 0.9, -0.55, 0.55, 1.5, 2.1, L.rp(STEEL), Vector3(0.5, 0.3, 0.25))                          # hull being built
 	for i in 4:
@@ -237,6 +242,9 @@ static func gravity_mortar(S: Array, T: Dictionary) -> void:
 	L.bx(pt, T, -3.5, 3.4, -1.25, 1.25, 0.6, 1.35, L.rp(MH), Vector3(1.0, 0.25, 0.2))
 	L.bx(pt, T, 1.6, 3.0, -0.9, 0.9, 1.35, 1.7, L.rp(MX), Vector3(0.6, 0.2, 0.1))
 	_eyes(pt, T, Vector3(2.95, 0.0, 1.55), 3, Vector3(1, 0, 0.5))
+	for s: float in [-1.0, 1.0]:                                                                                  # cyan light lines
+		M.dline(pt, T, Vector3(-3.3, s * 1.27, 1.2), Vector3(3.1, s * 1.27, 1.2), CYAN, Vector3(0, s, 0))
+		M.dline(pt, T, Vector3(-3.2, s * 0.95, 1.37), Vector3(-1.6, s * 0.95, 1.37), CYAN, Vector3(0, 0, 1))
 	_vents(pt, T, 1.8, 2.6, -0.6, 0.6, 1.71, 4)
 	L.cylz(pt, T, -0.4, 0.0, 1.35, 2.0, 0.95, L.rp(STEEL_D), 10)                                                 # shell carousel
 	for i in 8:
@@ -350,6 +358,9 @@ static func reclaimer(S: Array, T: Dictionary) -> void:
 		for i in 7:
 			M.dpx(pt, T, Vector3(3.36, -0.95 + i * 0.32, z), AMBER, Vector3(1, 0, 0))
 	_eyes(pt, T, Vector3(2.4, 0.0, 1.92), 5, Vector3(0.4, 0, 1), 0.22)
+	M.dline(pt, T, Vector3(2.05, -1.1, 1.92), Vector3(2.05, 1.1, 1.92), CYAN, Vector3(0, 0, 1))                              # cyan light lines
+	for s: float in [-1.0, 1.0]:
+		M.dline(pt, T, Vector3(-3.0, s * 1.47, 0.9), Vector3(1.7, s * 1.47, 0.9), CYAN, Vector3(0, s, 0))
 	M.loft(pt, T, [[-2.2, V._ell(0.7, 1.9, 0.5, 8)], [-1.2, V._ell(1.1, 2.3, 0.85, 8)], [0.2, V._ell(1.15, 2.3, 0.85, 8)], [1.2, V._ell(0.7, 1.9, 0.5, 8)]], L.rp(MX))   # smelter hump
 	M.dpoly(pt, T, [Vector3(-0.9, 1.16, 2.0), Vector3(0.1, 1.16, 2.0), Vector3(0.1, 1.12, 2.35), Vector3(-0.9, 1.12, 2.35)], HOT, Vector3(0, 1, 0.2))
 	M.dpoly(pt, T, [Vector3(-0.9, -1.16, 2.0), Vector3(0.1, -1.16, 2.0), Vector3(0.1, -1.12, 2.35), Vector3(-0.9, -1.12, 2.35)], HOT, Vector3(0, -1, 0.2))
@@ -389,6 +400,10 @@ static func artillery_node(S: Array, T: Dictionary) -> void:
 	L.bx(pt, T, -1.5, 1.7, -0.7, 0.7, 0.75, 1.2, L.rp(MH), Vector3(0.5, 0.2, 0.1))
 	L.bx(pt, T, 1.0, 1.9, -0.5, 0.5, 1.2, 1.5, L.rp(MX), Vector3(0.4, 0.1, 0.1))
 	_eyes(pt, T, Vector3(1.85, 0.0, 1.35), 2, Vector3(1, 0, 0.5))
+	M.dline(pt, T, Vector3(1.15, -0.4, 1.52), Vector3(1.15, 0.4, 1.52), CYAN, Vector3(0, 0, 1))                              # cyan light lines
+	for s: float in [-1.0, 1.0]:
+		M.dline(pt, T, Vector3(-1.4, s * 0.72, 1.08), Vector3(1.5, s * 0.72, 1.08), CYAN, Vector3(0, s, 0))
+		M.dline(pt, T, Vector3(-1.3, s * 0.6, 1.22), Vector3(0.9, s * 0.6, 1.22), CYAN, Vector3(0, 0, 1))
 	L.rod(pt, T, Vector3(1.2, 0.35, 1.5), Vector3(1.0, 0.35, 2.6), 0.025, L.rp(STEEL), 3)
 	L.bx(pt, T, -1.3, -0.1, -0.55, 0.55, 0.15, 0.3, L.rp(STEEL_D))                                               # ground plate, lowered
 	for s: float in [-1.0, 1.0]:
@@ -466,6 +481,9 @@ static func hauler(S: Array, T: Dictionary) -> void:
 	L.bx(pt, T, 1.5, 2.5, -0.85, 0.85, 0.7, 1.45, L.rp(MX), Vector3(0.6, 0.15, 0.2))                             # sensor wedge
 	M.dline(pt, T, Vector3(2.38, -0.6, 1.1), Vector3(2.38, 0.6, 1.1), EYE, Vector3(1, 0, 0.3))
 	M.dline(pt, T, Vector3(2.45, -0.7, 0.85), Vector3(2.45, 0.7, 0.85), DARK, Vector3(1, 0, 0))
+	M.dline(pt, T, Vector3(1.85, -0.7, 1.47), Vector3(1.85, 0.7, 1.47), CYAN, Vector3(0, 0, 1))                              # cyan light lines
+	for s: float in [-1.0, 1.0]:
+		M.dline(pt, T, Vector3(1.6, s * 0.87, 1.2), Vector3(2.3, s * 0.87, 1.2), CYAN, Vector3(0, s, 0))
 	for s: float in [-1.0, 1.0]:
 		M.dpx(pt, T, Vector3(2.46, s * 0.72, 0.95), HOT, Vector3(1, 0, 0))                                          # lamps
 		_ram(pt, T, Vector3(-0.2, s * 0.45, 0.95), Vector3(0.9, s * 0.45, 1.5), 0.08)                               # tipping rams
@@ -478,6 +496,7 @@ static func hauler(S: Array, T: Dictionary) -> void:
 		for i in 5:
 			L.beam(tub, T, Vector3(-2.0 + i * 0.75, s * 1.02, 1.05), Vector3(-2.0 + i * 0.75, s * 1.14, 1.98), 0.08, 0.06, L.rp(MP))   # ribs
 	L.bx(tub, T, 1.3, 1.6, -1.05, 1.05, 1.9, 2.35, L.rp(MP), Vector3(-0.1, 0.0, 0.0))                            # spill guard
+	M.dline(tub, T, Vector3(1.45, -0.95, 2.37), Vector3(1.45, 0.95, 2.37), CYAN, Vector3(0, 0, 1))
 	var arm := M.part(S, 3)
 	_arm(arm, T, Vector3(1.9, -0.6, 1.5), Vector3(2.2, -0.9, 2.6), Vector3(3.3, -0.9, 2.2), Vector3(3.5, -0.9, 1.3), 0.2, STEEL)
 	for s: float in [-1.0, 1.0]:
@@ -598,6 +617,9 @@ static func repair_bot(S: Array, T: Dictionary) -> void:
 	L.bx(pt, T, -0.6, 0.6, -0.22, 0.22, 0.65, 0.9, L.rp(OCHRE), Vector3(0.08, 0.04, 0.04))
 	L.bx(pt, T, 0.55, 0.72, -0.18, 0.18, 0.62, 0.86, L.rp(DARK))                                                 # sensor face
 	_eyes(pt, T, Vector3(0.73, 0.0, 0.76), 2, Vector3(1, 0, 0), 0.16)
+	for s: float in [-1.0, 1.0]:                                                                                  # cyan light lines
+		M.dline(pt, T, Vector3(-0.5, s * 0.235, 0.8), Vector3(0.5, s * 0.235, 0.8), CYAN, Vector3(0, s, 0))
+		M.dline(pt, T, Vector3(0.0, s * 0.16, 0.92), Vector3(0.5, s * 0.16, 0.92), CYAN, Vector3(0, 0, 1))
 	L.bx(pt, T, -0.55, -0.05, -0.24, 0.24, 0.9, 1.12, L.rp(MX))                                                  # tool pack
 	for i in 3:
 		L.rod(pt, T, Vector3(-0.45 + i * 0.16, 0.25, 0.95), Vector3(-0.45 + i * 0.16, 0.25, 1.25), 0.02, L.rp(STEEL), 3)

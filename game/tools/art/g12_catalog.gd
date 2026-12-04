@@ -40,7 +40,7 @@ const LIST := [
 	["m_goliath", "colossus", 1.0, "walker", 0, 0, 0.0, "M-15 GOLIATH"],
 	["m_salvor", "harvester", 1.0, "vehicle", 0, 0, 0.0, "M-16 SALVOR"],
 	["a_outrider", "sentinel", 4.0, "drone", 14, 1, 0.0, "AH-01 OUTRIDER"],
-	["a_overlord", "overlord", 1.0, "vtol", 24, 2, 0.0, "AH-02 OVERLORD"],
+	["a_overlord", "overlord", 0.97, "vtol", 24, 2, 0.0, "AH-02 OVERLORD"],
 	["a_falcon", "falcon", 1.0, "jet", 22, 1, 0.0, "AH-03 FALCON"],
 	["a_stormwing", "tempest", 0.7, "jet", 22, 1, 0.0, "AH-04 STORMWING"],
 	["a_panthera", "panthera", 1.0, "walker", 0, 0, 0.0, "AH-05 PANTHERA"],

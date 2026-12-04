@@ -8,13 +8,26 @@ const AC = preload("res://presentation/art/art_catalog.gd")
 ## G5 scope (ORCH, 2026-10-25, authority fact `authority.g3g4_art_test_scope`): units whose art comes from a
 ## G5 manifest (res://assets/art/g5_*) have a different frame layout and are fully checked by
 ## tests/test_art_g5_units.gd / test_art_g5_air.gd / test_art_g5_naval.gd, so this G3/G4 test skips them.
+## G12 (owner go-ahead 2026-12-03, docs/g12/REGRESSION_2026-12-03.md): a G5 unit whose picture was redrawn in G12
+## (m_maint_swarm, m_interceptor_swarm: the sheet now lives in assets/art/g12_machine) is still a G5 unit with the G5
+## frame layout (a hovering swarm has no walk frames; a swarm's shadow is several blobs), so it stays out of this
+## G3/G4 test exactly as it was before the redraw. The rule is "defined by a G5 art group", not "file path".
+static var _g5_ids := {}
 static func _g5_art(def: String) -> bool:
 	var m: Dictionary = AC.manifest()
 	for sec in ["infantry", "vehicles"]:
 		var s = m.get(sec, {}).get(def)
 		if s is Dictionary and String(s.get("file", "")).begins_with("res://assets/art/g5_"):
 			return true
-	return false
+	if _g5_ids.is_empty():
+		_g5_ids["_"] = true
+		for grp in ["g5_units", "g5_air", "g5_naval"]:
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/%s/manifest.json" % grp))
+			if parsed is Dictionary:
+				for sec in ["infantry", "vehicles"]:
+					for k in (parsed.get(sec, {}) as Dictionary):
+						_g5_ids[String(k)] = true
+	return _g5_ids.has(def)
 const GEN = preload("res://tools/gen_art.gd")
 const FM = preload("res://tools/art/faction_m.gd")
 

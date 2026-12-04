@@ -784,6 +784,40 @@ func _debug_select(what: String) -> void:
 			print("PADS12 placed %s cell=%s size=%d%s" % [String(b12.def), str(b12.cell), int(b12.size), note12 if note12 != "" else " clear"])
 		print("PADS12 placement_problems=%d" % bad12)
 		return
+	elif what == "hill12":
+		# G12 playtest evidence (use with a proc_* map): the hill nearest the player's HQ, with a squad on top and a
+		# squad at its foot, so the raised ground and its slopes can be seen in the running game.
+		var hq13: Dictionary = w.buildings_of(pf)[0]
+		var hg13: PackedByteArray = w.map.get("height", PackedByteArray())
+		var top13 := Vector2i(-1, -1)
+		var td13 := INF
+		for i in hg13.size():
+			if int(hg13[i]) == 2:
+				var c13 := Vector2i(i % int(w.map.w), i / int(w.map.w))
+				var ring := 0
+				for d13 in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+					var q13: Vector2i = c13 + d13
+					if w.in_bounds(q13) and int(hg13[q13.y * int(w.map.w) + q13.x]) == 2:
+						ring += 1
+				if ring == 4 and Vector2(c13).distance_to(hq13.pos) < td13:
+					td13 = Vector2(c13).distance_to(hq13.pos)
+					top13 = c13
+		if top13.x < 0:
+			print("HILL12 no hill on this map")
+			return
+		var foot13 := top13
+		for step in 12:
+			foot13 += Vector2i(1, 0)
+			if not w.in_bounds(foot13) or int(hg13[foot13.y * int(w.map.w) + foot13.x]) == 1:
+				break
+		foot13 += Vector2i(2, 0)
+		for i in 3:
+			w.spawn_unit("rifleman", pf, Vector2(top13) + Vector2(0.5 + 0.5 * i, 0.5))
+			w.spawn_unit("rifleman", pf, Vector2(foot13) + Vector2(0.5 + 0.5 * i, 0.5))
+		print("HILL12 top=%s level=%d foot=%s level=%d" % [str(top13), int(hg13[top13.y * int(w.map.w) + top13.x]), str(foot13),
+			int(hg13[foot13.y * int(w.map.w) + foot13.x]) if w.in_bounds(foot13) else -1])
+		match_view.center_camera_on(Vector2(top13) + Vector2(1.5, 0.5))
+		return
 	elif what == "bunker_lock":
 		# G11.1 playtest evidence: B2 (Barracks, squad inside) under raid with the blast doors sealed
 		for e in w.buildings_of(pf, Understrike11.ENTRANCE):

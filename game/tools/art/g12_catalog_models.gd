@@ -191,6 +191,9 @@ static func reaper(S: Array, T: Dictionary) -> void:
 	M.loft(pt, T, [[-5.0, V._ell(0.2, 0.5, 0.25)], [-2.0, V._ell(0.55, 0.3, 0.6)], [0.5, V._ell(0.85, 0.2, 0.95)], [2.6, V._ell(0.75, 0.0, 0.75)], [4.0, V._ell(0.3, -0.25, 0.3)], [4.5, V._ell(0.05, -0.3, 0.05)]], h)
 	L.bx(pt, T, -1.0, 1.2, -0.6, 0.6, 1.0, 1.5, L.rp(MD), Vector3(0.4, 0.3, 0.1))
 	L.cylz(pt, T, 0.1, 0.0, 1.5, 2.6, 0.14, L.rp(STEEL_D), 6)
+	for s: float in [-1.0, 1.0]:                                                            # cyan light lines
+		M.dline(pt, T, Vector3(-0.8, s * 0.62, 1.25), Vector3(1.0, s * 0.62, 1.25), CYAN, Vector3(0, s, 0))
+		M.dline(pt, T, Vector3(0.4, s * 0.85, 0.36), Vector3(0.4, s * 2.2, 0.27), CYAN, Vector3(0, 0, 1))
 	V._rotor3(pt, T, Vector3(0.1, 0.0, 2.05), 4.6, 0.3)
 	V._rotor3(pt, T, Vector3(0.1, 0.0, 2.6), 4.6, 0.9)
 	_prop(pt, T, Vector3(-5.2, 0.0, 0.5), 1.1)
@@ -248,7 +251,7 @@ static func wraith(S: Array, T: Dictionary) -> void:
 		V._circle(pt, T, Vector3(0.1, s * 1.35, 0.45), 0.42, Color8(16, 16, 20), 12)
 		V._rotor(pt, T, Vector3(0.1, s * 1.35, 0.46), 0.4)
 		M.prism(pt, T, [Vector3(0.5, s * 1.75, 0.2), Vector3(-0.3, s * 1.75, 0.2), Vector3(-0.9, s * 2.5, -2.3), Vector3(-0.5, s * 2.5, -2.3), Vector3(0.3, s * 2.05, -0.9)], Vector3(0, s * 0.1, 0), h)
-		M.dline(pt, T, Vector3(0.3, s * 1.87, 0.0), Vector3(-0.6, s * 2.56, -2.1), Color8(70, 110, 140))
+		M.dline(pt, T, Vector3(0.3, s * 1.87, 0.0), Vector3(-0.6, s * 2.56, -2.1), CYAN)
 	M.prism(pt, T, [Vector3(-0.9, 0.0, 0.3), Vector3(-1.4, 0.0, 0.3), Vector3(-2.3, 0.0, -2.1), Vector3(-2.0, 0.0, -2.1), Vector3(-1.2, 0.0, -0.6)], Vector3(0, 0.1, 0), h)
 	V._team(pt, T, -0.5, 0.2, 0.22, 0.56)
 
@@ -264,6 +267,7 @@ static func raptor(S: Array, T: Dictionary) -> void:
 		_plate(pt, T, [Vector3(3.2, s * 0.4, 0.3), Vector3(2.3, s * 1.7, 0.3), Vector3(1.9, s * 1.7, 0.3), Vector3(2.2, s * 0.4, 0.3)], 0.1, h)
 		M.prism(pt, T, [Vector3(-2.6, s * 0.5, 0.55), Vector3(-4.2, s * 0.5, 0.55), Vector3(-4.7, s * 1.3, 1.9), Vector3(-4.0, s * 1.3, 1.9)], Vector3(0, s * 0.08, 0), h)
 		V._team(pt, T, -3.4, -2.6, 0.35, 0.17, s * 2.6)
+		M.dline(pt, T, Vector3(1.3, s * 0.75, 0.36), Vector3(-3.0, s * 3.75, 0.36), CYAN, Vector3(0, 0, 1))   # cyan light line along the leading edge
 	M.dpoly(pt, T, [Vector3(2.9, -0.4, -0.35), Vector3(2.9, 0.4, -0.35), Vector3(2.9, 0.3, -0.05), Vector3(2.9, -0.3, -0.05)], Color8(18, 18, 22), Vector3(1, 0, 0))
 	L.cylf(pt, T, -5.1, -4.6, 0.42, 0.15, L.rp(DARK), 8)
 	M.dpx(pt, T, Vector3(-5.12, 0.0, 0.15), AMBER, Vector3(-1, 0, 0))
@@ -284,6 +288,10 @@ static func watcher(S: Array, T: Dictionary) -> void:
 		L.rod(pt, T, Vector3(0.0, s * 0.2, 0.08), Vector3(0.0, s * 0.36, 0.12), 0.03, L.rp(MD), 4)
 		L.cylz(pt, T, 0.0, s * 0.48, 0.04, 0.2, 0.19, L.rp(MD), 10)
 		V._rotor(pt, T, Vector3(0.0, s * 0.48, 0.21), 0.16)
+		for k in 10:                                                                         # cyan lit rim
+			var ra := TAU * k / 10.0
+			var rb := TAU * (k + 1) / 10.0
+			M.dline(pt, T, Vector3(cos(ra) * 0.19, s * 0.48 + sin(ra) * 0.19, 0.215), Vector3(cos(rb) * 0.19, s * 0.48 + sin(rb) * 0.19, 0.215), CYAN, Vector3(0, 0, 1))
 		M.prism(pt, T, [Vector3(-0.3, s * 0.1, 0.1), Vector3(-0.5, s * 0.08, 0.08), Vector3(-0.95, s * 0.5, 0.42), Vector3(-0.8, s * 0.5, 0.42)], Vector3(0, 0, -0.03), L.rp(MP))
 		M.prism(pt, T, [Vector3(-0.3, s * 0.1, -0.08), Vector3(-0.5, s * 0.08, -0.06), Vector3(-0.9, s * 0.38, -0.3), Vector3(-0.76, s * 0.38, -0.3)], Vector3(0, 0, -0.03), L.rp(MP))
 	M.prism(pt, T, [Vector3(-0.25, 0.0, 0.2), Vector3(-0.5, 0.0, 0.12), Vector3(-0.9, 0.0, 0.62), Vector3(-0.72, 0.0, 0.62)], Vector3(0, 0.03, 0), L.rp(MP))
@@ -305,6 +313,10 @@ static func eclipse(S: Array, T: Dictionary) -> void:
 	L.cylz(pt, T, 0.0, 0.0, -0.08, 0.08, 0.95, L.rp(MD), 16)
 	V._circle(pt, T, Vector3(0, 0, 0.085), 0.86, Color8(26, 28, 34), 16)
 	V._rotor(pt, T, Vector3(0, 0, 0.09), 0.84)
+	for k in 16:                                                                            # cyan lit rim
+		var ra := TAU * k / 16.0
+		var rb := TAU * (k + 1) / 16.0
+		M.dline(pt, T, Vector3(cos(ra) * 0.91, sin(ra) * 0.91, 0.09), Vector3(cos(rb) * 0.91, sin(rb) * 0.91, 0.09), CYAN, Vector3(0, 0, 1))
 	var top := M.part(S, 2)
 	L.cylz(top, T, 0.0, 0.0, 0.0, 0.3, 0.5, L.rp(MH), 12)
 	L.cylz(top, T, 0.0, 0.0, 0.3, 0.55, 0.5, L.rp(MP), 12, {}, 0.22)
@@ -389,6 +401,10 @@ static func jackal(S: Array, T: Dictionary) -> void:
 				for j in 2:
 					_fdisc(pt, T, Vector3(0.26, s * 1.0 - 0.13 + i * 0.26, 1.43 + j * 0.24), 0.09, Color8(18, 18, 22), 6)
 	L.rod(pt, T, Vector3(-1.5, 0.0, 1.1), Vector3(-1.7, 0.0, 2.3), 0.015, L.rp(STEEL), 3)
+	M.dline(pt, T, Vector3(0.1, -0.25, 1.77), Vector3(0.1, 0.25, 1.77), CYAN, Vector3(0, 0, 1))        # cyan light lines
+	for s: float in [-1.0, 1.0]:
+		M.dline(pt, T, Vector3(-0.85, s * 1.29, 1.55), Vector3(0.15, s * 1.29, 1.55), CYAN, Vector3(0, s, 0))
+		M.dline(pt, T, Vector3(-0.85, s * 1.0, 1.82), Vector3(0.15, s * 1.0, 1.82), CYAN, Vector3(0, 0, 1))
 	V._team(pt, T, -1.5, -0.8, 0.3, 1.11)
 
 

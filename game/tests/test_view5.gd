@@ -313,7 +313,10 @@ func test_g5_art_groups_merged() -> void:
 	check((ArtCatalog.manifest().get("g5_groups", []) as Array).has("g5_units"), "ART-U5 group merged")
 	var man: Dictionary = ArtCatalog.manifest()
 	var hmg: Dictionary = man.get("infantry", {}).get("a_hmg_team", {})
-	check(String(hmg.get("file", "")).begins_with("res://assets/art/g5_units/"), "G5 paths rebased")
+	# G12 slice 5c (owner go-ahead 2026-12-03): the HMG team's sheet is the G5 one with its own equipment added and
+	# is served from g12_fit; either folder shows the path was rebased to an absolute res:// path.
+	var hmg_file := String(hmg.get("file", ""))
+	check(hmg_file.begins_with("res://assets/art/g5_units/") or hmg_file.begins_with("res://assets/art/g12_fit/"), "G5 paths rebased")
 	check(ArtCatalog._image(String(hmg.get("file", ""))) != null, "rebased sheet loads")
 	check(String(G5Art.squad_sheet(hmg, 2).file).ends_with("_a2.png"), "2-alive squad sheet")
 	check_eq(String(G5Art.squad_sheet(hmg, 0).file), String(hmg.get("file", "")), "full squad sheet")

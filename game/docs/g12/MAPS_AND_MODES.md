@@ -35,7 +35,10 @@ Fixed on every one: 128 x 128 cells, four starts, a road from each start to the 
 every side, point symmetry (every side gets the same ground). Each generated map must pass the standard map checks
 (every start and resource reachable on foot and by vehicle); the generator retries up to 12 times with the same seed.
 
-Limits: one ground level (hills are hill terrain, not height steps), no rivers or bridges, no naval play. Foot
+Height: plain ground is level 1 and every hill is level 2 with sloped edges all round, so a unit on a hill sees
+and shoots further and nothing is cut off. Township has five rises outside its streets.
+
+Limits: no cliffs, valleys or ridges (two levels only), no rivers or bridges, no naval play. Foot
 soldiers can go inside the town's houses (Garrison key, then click the house): see [town houses](LAND_AND_TOWN_ART.md).
 
 ## Special operations missions (`sim/systems/ops12.gd`)

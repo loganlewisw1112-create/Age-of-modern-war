@@ -11,8 +11,10 @@ extends RefCounted
 ## What is fixed: the four starts, a road from each start to the centre (so routes always exist), base resources.
 ## What the seed moves: every wood, ridge, pond, hill, dirt patch, contested resource pile, and in the town which
 ## lots are built on.
+## Height: plain ground is level 1 and every hill is level 2 with sloped edges all round (no cliffs).
 
 const MapUtil = preload("res://sim/maps/map_util.gd")
+const Elevation = preload("res://sim/systems/elevation.gd")
 
 const W := 128
 const H := 128
@@ -25,7 +27,7 @@ const PRESETS := {
 	"proc_desert_m": {"name": "Dry Basin", "biome": 1, "forest": 4, "dirt": 18, "ridge": 10, "pond": 0, "hill": 10, "ruin": 0, "town": 0.0, "piles": 6},
 	"proc_snow_m": {"name": "Frozen Plain", "biome": 2, "forest": 24, "dirt": 4, "ridge": 6, "pond": 7, "hill": 5, "ruin": 0, "town": 0.0, "piles": 6},
 	"proc_waste_m": {"name": "Dead Zone", "biome": 3, "forest": 3, "dirt": 14, "ridge": 8, "pond": 1, "hill": 4, "ruin": 7, "town": 0.0, "piles": 8},
-	"proc_city_m": {"name": "Township", "biome": 0, "forest": 12, "dirt": 6, "ridge": 0, "pond": 0, "hill": 0, "ruin": 0, "town": 0.62, "piles": 6},
+	"proc_city_m": {"name": "Township", "biome": 0, "forest": 12, "dirt": 6, "ridge": 0, "pond": 0, "hill": 0, "rise": 5, "ruin": 0, "town": 0.62, "piles": 6},
 }
 ## Town district: streets every STREET cells between TOWN_LO and TOWN_HI on both axes.
 const TOWN_LO := 40
@@ -69,6 +71,11 @@ static func gen(id: String, seed_value: int, attempt: int) -> Dictionary:
 		MapUtil.blob(t, prot, W, H, rng, Vector2i(rng.randi_range(8, W - 9), rng.randi_range(8, 58)), rng.randf_range(2.0, 4.0), Terrain.WATER)
 	for k in int(P.hill):
 		MapUtil.blob(t, prot, W, H, rng, Vector2i(rng.randi_range(6, W - 7), rng.randi_range(6, 60)), rng.randf_range(2.5, 5.0), Terrain.HILL)
+	# Township has no seeded hills of its own, so it gets a few rises outside the streets. They are drawn from their
+	# own generator so the rest of the town's layout for a seed stays what it was.
+	var rng2 := SimRng.new(seed_value * 7919 + attempt * 104729 + (absi(id.hash()) % 9973) + 17)
+	for k in int(P.get("rise", 0)):
+		MapUtil.blob(t, prot, W, H, rng2, Vector2i(rng2.randi_range(6, W - 7), rng2.randi_range(6, 34)), rng2.randf_range(2.5, 4.5), Terrain.HILL)
 	for k in int(P.dirt):
 		MapUtil.blob(t, prot, W, H, rng, Vector2i(rng.randi_range(4, W - 5), rng.randi_range(4, 60)), rng.randf_range(1.5, 3.5), Terrain.DIRT)
 	for k in int(P.forest):
@@ -87,14 +94,18 @@ static func gen(id: String, seed_value: int, attempt: int) -> Dictionary:
 	var biome := PackedByteArray()
 	biome.resize(W * H)
 	biome.fill(int(P.biome))
-	return {
+	var m := {
 		"id": id, "name": String(P.name), "size": "m", "w": W, "h": H, "terrain": t, "biome": biome,
 		"spawns": SPAWNS.duplicate(), "spawn_sets": SPAWN_SETS.duplicate(true), "max_sides": 4,
 		"resources": resources, "bridges": [], "hold_bridge": 0, "bridge_cells": [], "decor": decor, "pois": pois, "seed": seed_value,
 		"fair_tol": 3.0, "min_open_frac": 0.45, "procedural": true,
-		# one ground level, no cliffs: hills here are the HILL terrain, not height steps
 		"height": MapUtil.new_layer(W, H, 1), "ramps": MapUtil.new_layer(W, H, 0),
 	}
+	# Hills are real high ground (height level 2), the same rule old maps follow when they load (Elevation.migrate_hill):
+	# a unit on a hill sees and shoots further. Every edge of a hill is a slope, so there are no cliffs and nothing
+	# is cut off. Placement is unchanged: this runs on the finished terrain.
+	Elevation.migrate_hill(m)
+	return m
 
 
 ## Street grid with houses on the lots. Works on the upper half; every write is mirrored.

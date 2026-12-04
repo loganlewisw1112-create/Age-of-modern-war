@@ -4,7 +4,7 @@
     "icons/a_falcon.png": "f5e85bc7bee32f36f9244d1a315f91d7",
     "icons/a_lifeline.png": "acf30939fd6764c2e89853373d8c289c",
     "icons/a_outrider.png": "49cabbbca71e1ee12ce4b31cdbaa919a",
-    "icons/a_overlord.png": "79917c81796a9ee468a88e319b780cb6",
+    "icons/a_overlord.png": "593d7a0a08d89c2b118f95beaaca0f38",
     "icons/a_packhorse.png": "480df657300264f6ff09c0562438981c",
     "icons/a_paladin.png": "bfdb3079e9e0160c3da69a6c216ad029",
     "icons/a_panthera.png": "eefefc29d144bb090f9298504f629cf8",
@@ -13,20 +13,20 @@
     "icons/a_vanguard.png": "7aff09a403c90e312e29bcf9f3facc4a",
     "icons/m_arachnid.png": "636e305fafabada3ce94667c4795986b",
     "icons/m_dreadwing.png": "cdc72e31476d8fd83f6d915be01b7a71",
-    "icons/m_eclipse.png": "147b03176022446a96521cf6c138c049",
+    "icons/m_eclipse.png": "74a986ef5595a7e1e3acafd3011b3f78",
     "icons/m_enforcer.png": "b46540f16c94dfc3bc5ab4c84efd32bd",
     "icons/m_goliath.png": "c214e7d9ad9e83c992986c6b93046c95",
-    "icons/m_harrier.png": "222d4488a585389d9caac21e2cdf73dd",
+    "icons/m_harrier.png": "c738009ec3695c0069e95da44d8513c5",
     "icons/m_hornet.png": "d58d664c275967385b53612265a556fa",
-    "icons/m_jackal.png": "b106424c069d8b822495d3c5d122d434",
+    "icons/m_jackal.png": "62b507da9a8fe90a056a3a4590de4134",
     "icons/m_juggernaut.png": "b7ba93f6a753f68eb7fe19873f9f30bc",
     "icons/m_mauler.png": "8f796aa604f30627c11638c1e323fca9",
-    "icons/m_phantom.png": "d24b9561da97b91e63e6714b25c25125",
-    "icons/m_raptor.png": "df97c66b0ab22e70545caa13fa1b17b4",
+    "icons/m_phantom.png": "e64e41f1aba7d831e212beccde51e743",
+    "icons/m_raptor.png": "54c2e75e91edd8aa3d7d1ab3119725ea",
     "icons/m_rover.png": "a621e5435b201aa4b1c792130d19ddb2",
     "icons/m_salvor.png": "83bcba07d37ce81071c1d5a2c8f7c391",
     "icons/m_stinger.png": "0886901543f0c90f4b7fbd12c25a7ddb",
-    "icons/m_watcher.png": "b27f5f81c51a67a7edc32b8df51e43cd",
+    "icons/m_watcher.png": "bf51c91fc9e96049709adc53a5f90082",
     "units/a_falcon.png": "8d746448cb0d9f5db361727592ff7c99",
     "units/a_falcon_mask.png": "22d3d875b21bc83b14ca71188aca0b06",
     "units/a_falcon_shadow.png": "e6135c2415610230f45ad78afd62845e",
@@ -39,10 +39,10 @@
     "units/a_outrider_mask.png": "928242db0a21d9896959997788fb0b47",
     "units/a_outrider_shadow.png": "3c6cc602c84f131437f575a4d07474e5",
     "units/a_outrider_shadow8.png": "116dc4d806e88d7a59ebf6ed6bb16359",
-    "units/a_overlord.png": "7908dfef784a69d5acbb181824fedfb0",
-    "units/a_overlord_mask.png": "8ba4ea3fd0507418a57b91236337b41a",
-    "units/a_overlord_shadow.png": "d9e636782c17854e8c9323875dbfaa4d",
-    "units/a_overlord_shadow8.png": "441f139f8822c97dd5a6dfe86530abc6",
+    "units/a_overlord.png": "e47cf1a8501bba1c31b2515a220a044a",
+    "units/a_overlord_mask.png": "df44bdd0dc38a3fd25ae901f13289519",
+    "units/a_overlord_shadow.png": "04633dce27b3f109444c1d541bb74e5c",
+    "units/a_overlord_shadow8.png": "36c212bf66702ddad4f19c1420ef943a",
     "units/a_packhorse.png": "bdacfc6393bf0868b2ea0fd2c43f4f03",
     "units/a_packhorse_mask.png": "2a6c306381c193265340d90379b64327",
     "units/a_paladin.png": "669c382d468a361820abb9bf8858bc24",
@@ -63,7 +63,7 @@
     "units/m_dreadwing_mask.png": "2418f1d8a91f77963c07a167e900d6c0",
     "units/m_dreadwing_shadow.png": "0c46015df3e5e4fd555fb00b8fbe4873",
     "units/m_dreadwing_shadow8.png": "29e989c18e9f4b22a58eeac048e16510",
-    "units/m_eclipse.png": "89ca2134b585d9d195a8872a08caf403",
+    "units/m_eclipse.png": "45c08baf3c9539c71c99879221d4a8b8",
     "units/m_eclipse_mask.png": "825e08634a185e079168d479215d4b6a",
     "units/m_eclipse_shadow.png": "c25f03fd6dae43a61f9d79d87943307d",
     "units/m_eclipse_shadow8.png": "a5365a15fc02a41c7119c892ff0de1dd",
@@ -71,25 +71,25 @@
     "units/m_enforcer_mask.png": "65fb66dcab2690faed4c7be492c4e1e3",
     "units/m_goliath.png": "8c49d17d065c7688f24cc5eaeb31a010",
     "units/m_goliath_mask.png": "338bd48dd7da25e589ffba950974dc8d",
-    "units/m_harrier.png": "7ddf648a1ba287b22595ab82e1599f33",
-    "units/m_harrier_mask.png": "b802a780f34c20381fd9438acdd3752a",
+    "units/m_harrier.png": "7d1224e2b6232f781e723f5887b53648",
+    "units/m_harrier_mask.png": "be2d5bce7ee111c80a4ddbdb7deda4e1",
     "units/m_harrier_shadow.png": "85131d67e0f3e27654957fca5ad3535b",
     "units/m_harrier_shadow8.png": "bf0bda6dc273f955ed336d3d5f65cce5",
     "units/m_hornet.png": "5ff61b160804c03b48bef2d51eadf46b",
     "units/m_hornet_mask.png": "28af3093c63e97201d39c1ea9a32bafb",
     "units/m_hornet_shadow.png": "f9544fad869879c2a097adcd39d4f9db",
     "units/m_hornet_shadow8.png": "d44f6958cb973e0ed0236f93dad03c6a",
-    "units/m_jackal.png": "f7e6558a83eb8f602e7d96233559d245",
-    "units/m_jackal_mask.png": "60cc453ed617394ef0c44cbdf415f7d4",
+    "units/m_jackal.png": "0f80027bb99059468e3d748568e12c40",
+    "units/m_jackal_mask.png": "5c896e8dea4f35bcbeedc7bbf7d89df0",
     "units/m_juggernaut.png": "edbd1b347411abef117f872c3425cb05",
     "units/m_juggernaut_mask.png": "aaecdb53a46d271182419ac5e8be9560",
     "units/m_mauler.png": "d563b6588918997342a97262fafba36b",
     "units/m_mauler_mask.png": "e60166c1af93711990c2c68166a16a4f",
-    "units/m_phantom.png": "966e50354500144ddb72a95e7c423730",
+    "units/m_phantom.png": "462f32c0d600360d41b39e4c315baf20",
     "units/m_phantom_mask.png": "86c931c15923d86d10060de2efb2ccc2",
     "units/m_phantom_shadow.png": "4f13caefa23d38fe79fd548c74120ca5",
     "units/m_phantom_shadow8.png": "c281b6b56474f6963d2ed871a6cb9b93",
-    "units/m_raptor.png": "07b02b3b637eb83c8781c3b26b5208f4",
+    "units/m_raptor.png": "ca186047c6b4c22a58ac754bda4dd0fe",
     "units/m_raptor_mask.png": "583ce593993bf86eddf2e0d48bf7ae26",
     "units/m_raptor_shadow.png": "35cf15fdf59c524de82d7b31bd2d2f74",
     "units/m_raptor_shadow8.png": "0f0f596fb9fa7b81df45f9f127f64d4d",
@@ -101,14 +101,14 @@
     "units/m_stinger_mask.png": "c705939658e462bc34d7b5090272148a",
     "units/m_stinger_shadow.png": "da5b003c6b093bf0c377f728c5393309",
     "units/m_stinger_shadow8.png": "7de5073d36ce7735cc3dee2f6403fc26",
-    "units/m_watcher.png": "7f3df8240edf9f3014f7d3fdc3ffe864",
-    "units/m_watcher_mask.png": "4a8b6ea7e022c317ab2cd8f57842c2d9",
+    "units/m_watcher.png": "e5ee7f6c5416dad9c0b1ff21aa60248e",
+    "units/m_watcher_mask.png": "a465a39f291a01f881da8136352b0027",
     "units/m_watcher_shadow.png": "4893c487a01e5388ded004c0ab0b69e9",
     "units/m_watcher_shadow8.png": "f1521e6f146736aa7dcf67adbaa71853",
     "wrecks/a_falcon_wreck.png": "1921c2535ac7373b9fcfe87ac897d7a5",
     "wrecks/a_lifeline_wreck.png": "1de66e49d24336443b39939f702acdf5",
     "wrecks/a_outrider_wreck.png": "3f6aa6e1ced81d27d676c6a4be8e5377",
-    "wrecks/a_overlord_wreck.png": "b7252efdd7822d6c53e000a5e5ea0c51",
+    "wrecks/a_overlord_wreck.png": "5c6f8c1f415b7eac6c84f69b1d8597b4",
     "wrecks/a_packhorse_wreck.png": "bf2c9c232eceaae11669f29c88791c67",
     "wrecks/a_paladin_wreck.png": "7de2ba6d59bdcc208e0022e8c9ee1ecb",
     "wrecks/a_panthera_wreck.png": "cf851323941bef2d58ced2b2747b85a2",
@@ -117,20 +117,20 @@
     "wrecks/a_vanguard_wreck.png": "381305a8dfc53c14cc5b911267a4e06d",
     "wrecks/m_arachnid_wreck.png": "465315830476c19adcfd0a0d0c057e55",
     "wrecks/m_dreadwing_wreck.png": "7589d670163a533516de87f61db9ebce",
-    "wrecks/m_eclipse_wreck.png": "40ec4645b8808cd30af84f6d66f36038",
+    "wrecks/m_eclipse_wreck.png": "57dc6f93d15102847098dcedfe6e9d3e",
     "wrecks/m_enforcer_wreck.png": "4c1ddec159967c58d266c0284e7c618b",
     "wrecks/m_goliath_wreck.png": "fcc32e09d37d599a17e3040373acd9f9",
-    "wrecks/m_harrier_wreck.png": "4c83730c7f3c6364602ceddfb85b699f",
+    "wrecks/m_harrier_wreck.png": "4d865ddbcf9ca88778b89401d2be2bed",
     "wrecks/m_hornet_wreck.png": "e4053442790e938208db5f90064d826f",
-    "wrecks/m_jackal_wreck.png": "6a99ac767b469e2f275fbde648b447b8",
+    "wrecks/m_jackal_wreck.png": "83cb713d6370b80e3de66c4ae32c2af1",
     "wrecks/m_juggernaut_wreck.png": "2e07c57eb749336200a1d4dcd6396f91",
     "wrecks/m_mauler_wreck.png": "f64602b5390d2b634ee5b61abd35561d",
-    "wrecks/m_phantom_wreck.png": "6f0548439b7b0ec642a6bdf0680cbfe9",
-    "wrecks/m_raptor_wreck.png": "9c538882e17599a09ca6044675fe2fbd",
+    "wrecks/m_phantom_wreck.png": "091eda265fd8f5f2a66db52f07f2a5fe",
+    "wrecks/m_raptor_wreck.png": "73c2d5444cdf00b858b23bcc97400c5d",
     "wrecks/m_rover_wreck.png": "7f04eb3afc065b51e981776fc01c7c04",
     "wrecks/m_salvor_wreck.png": "1d285169f849d029abf82988e6f3c920",
     "wrecks/m_stinger_wreck.png": "73051adb7503df0be60054e7257c1c71",
-    "wrecks/m_watcher_wreck.png": "e26fcce1eab534a6225a9b6fc0c362df"
+    "wrecks/m_watcher_wreck.png": "40bd497e5a44d7498d4a03afe9614207"
   },
   "g7_detail_level": {
     "air": {
@@ -273,15 +273,15 @@
     },
     "a_overlord": {
       "facings": 8,
-      "fh": 144,
+      "fh": 142,
       "file": "wrecks/a_overlord_wreck.png",
       "frames": [
         "wreck"
       ],
-      "fw": 238,
+      "fw": 230,
       "pivot": [
-        119,
-        96
+        115,
+        94
       ]
     },
     "a_packhorse": {
@@ -1031,70 +1031,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            73,
+            71,
             24
           ],
           [
             -27,
-            43
+            42
           ],
           [
-            -59,
-            31
+            -57,
+            30
           ],
           [
-            -94,
+            -91,
             0
           ],
           [
-            5,
-            -18
+            -94,
+            -16
           ],
           [
-            -74,
-            -72
-          ],
-          [
-            -6,
-            -18
+            -3,
+            -17
           ],
           [
             93,
+            -16
+          ],
+          [
+            90,
             -10
           ]
         ],
         "smoke": [
           [
-            3,
-            -79
+            2,
+            -76
           ],
           [
             2,
-            -78
-          ],
-          [
-            -3,
-            -79
-          ],
-          [
-            -1,
-            -84
-          ],
-          [
-            -3,
-            -81
+            -75
           ],
           [
             -2,
-            -69
-          ],
-          [
-            3,
-            -81
+            -76
           ],
           [
             1,
-            -84
+            -82
+          ],
+          [
+            -2,
+            -79
+          ],
+          [
+            -2,
+            -67
+          ],
+          [
+            2,
+            -79
+          ],
+          [
+            1,
+            -82
           ]
         ],
         "v": 1
@@ -1102,7 +1102,7 @@
       "anim_fps": 10,
       "bob": 2,
       "facings": 8,
-      "fh": 144,
+      "fh": 142,
       "file": "units/a_overlord.png",
       "frames": [
         "idle",
@@ -1116,11 +1116,11 @@
         "bank_r",
         "damaged"
       ],
-      "fw": 238,
+      "fw": 230,
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 4833672,
+        "bytes": 4554340,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -1133,7 +1133,7 @@
           "parked"
         ],
         "mirror": -1,
-        "raw_bytes": 10967040,
+        "raw_bytes": 10451200,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "ground_frames": [
@@ -1142,26 +1142,26 @@
       ],
       "mask": "units/a_overlord_mask.png",
       "pivot": [
-        119,
-        96
+        115,
+        94
       ],
       "shadow": {
-        "fh": 76,
+        "fh": 73,
         "file": "units/a_overlord_shadow.png",
-        "fw": 157,
+        "fw": 153,
         "pivot": [
-          85,
-          43
+          83,
+          41
         ]
       },
       "shadow_sheet": {
         "facings": 8,
-        "fh": 144,
+        "fh": 142,
         "file": "units/a_overlord_shadow8.png",
-        "fw": 238,
+        "fw": 230,
         "pivot": [
-          119,
-          96
+          115,
+          94
         ]
       }
     },
@@ -2271,7 +2271,7 @@
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 26712,
+        "bytes": 27276,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3464,7 +3464,7 @@
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 1207168,
+        "bytes": 1207660,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3896,12 +3896,12 @@
             2
           ],
           [
-            -5,
-            -2
+            -6,
+            -1
           ],
           [
             -5,
-            -4
+            -5
           ],
           [
             5,
@@ -3934,8 +3934,8 @@
             -3
           ],
           [
-            -1,
-            -2
+            0,
+            -3
           ],
           [
             -2,
@@ -3966,7 +3966,7 @@
       "g7": {
         "art": "G12 catalog",
         "budget": 3145728,
-        "bytes": 29336,
+        "bytes": 30792,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
