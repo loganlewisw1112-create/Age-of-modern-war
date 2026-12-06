@@ -25,6 +25,9 @@ func _init() -> void:
 	var root := ProjectSettings.globalize_path("res://")
 	var gdir := root + "assets/art/" + group + "/"
 	var bdir := root + ".plan/s12/base/" + group + "/"
+	for a in OS.get_cmdline_user_args():   # --dir=<abs dir>: check a scratch copy of the group (a rebuild lane's output)
+		if String(a).begins_with("--dir="):
+			gdir = String(a).substr(6).replace("\\", "/").trim_suffix("/") + "/"
 	var man = JSON.parse_string(FileAccess.get_file_as_string(gdir + "manifest.json"))
 	var bman = JSON.parse_string(FileAccess.get_file_as_string(bdir + "manifest.json"))
 	if not (man is Dictionary) or not (bman is Dictionary):
@@ -62,7 +65,8 @@ func _init() -> void:
 			continue
 		if bool(sp.get("anim12_unarmed", false)):
 			unarmed += 1
-		var errs := _unit(String(id), sp, bveh.get(id, {}), gdir, bdir, strip)
+		var bo := _base_of(sp, "vehicles", String(id), bveh, bdir)
+		var errs := _unit(String(id), sp, bo[0], gdir, String(bo[1]), strip)
 		if errs.is_empty():
 			ok += 1
 		else:
@@ -96,7 +100,9 @@ func _unit(id: String, sp: Dictionary, bs: Dictionary, gdir: String, bdir: Strin
 		errs.append("not in the baseline (new unit?)")
 	else:
 		if int(bs.fw) != fw or int(bs.fh) != fh or int(bs.pivot[0]) != int(sp.pivot[0]) or int(bs.pivot[1]) != int(sp.pivot[1]):
-			errs.append("cell or pivot changed: was %dx%d pivot %s, is %dx%d pivot %s" % [int(bs.fw), int(bs.fh), str(bs.pivot), fw, fh, str(sp.pivot)])
+			var why := _larger_cell(sp, bs)
+			if why != "":
+				errs.append("cell or pivot changed: was %dx%d pivot %s, is %dx%d pivot %s (%s)" % [int(bs.fw), int(bs.fh), str(bs.pivot), fw, fh, str(sp.pivot), why])
 		var bf: Array = bs.frames
 		for i in bf.size():
 			if i >= frames.size() or String(frames[i]) != String(bf[i]):
@@ -105,9 +111,12 @@ func _unit(id: String, sp: Dictionary, bs: Dictionary, gdir: String, bdir: Strin
 		var bimg := Image.load_from_file(bdir + String(bs.file))
 		if bimg != null and errs.is_empty():
 			var ic := frames.find("idle")
-			var d := _diff(img, bimg, ic * fw, 0, ic * fw, 0, fw, fh * rows)
-			if d > 0:
-				errs.append("the idle frame changed (%d px); the look of the unit at rest is approved art" % d)
+			if sp.get("rebuilt12") is Dictionary:
+				errs.append_array(_rebuilt(sp, bs, img, bimg, ic, fw, fh, rows, air))
+			else:
+				var d := _diff(img, bimg, ic * fw, 0, ic * fw, 0, fw, fh * rows)
+				if d > 0:
+					errs.append("the idle frame changed (%d px); the look of the unit at rest is approved art" % d)
 	# 2. the sets
 	var need := {"idle12": 3, "move12": 4}
 	if not bool(sp.get("anim12_unarmed", false)):
@@ -175,6 +184,108 @@ func _unit(id: String, sp: Dictionary, bs: Dictionary, gdir: String, bdir: Strin
 	return errs
 
 
+## A rebuilt unit may name the art group its old picture lives in (`rebuilt12.base`, for example a Shadow Coalition
+## soldier that moved from g10_coalition into g12_fit). Returns [baseline entry, baseline dir] for this id.
+var _bcache := {}
+func _base_of(sp: Dictionary, sec: String, id: String, bsec: Dictionary, bdir: String) -> Array:
+	var rb = sp.get("rebuilt12")
+	var g := String((rb as Dictionary).get("base", "")) if rb is Dictionary else ""
+	if g == "" or bsec.has(id):
+		return [bsec.get(id, {}), bdir]
+	var d := ProjectSettings.globalize_path("res://") + ".plan/s12/base/" + g + "/"
+	if not _bcache.has(g):
+		var m = JSON.parse_string(FileAccess.get_file_as_string(d + "manifest.json"))
+		_bcache[g] = m if m is Dictionary else {}
+	var s2 = (_bcache[g] as Dictionary).get(sec, {})
+	return [(s2 as Dictionary).get(id, {}) if s2 is Dictionary else {}, d]
+
+
+## Owner decision 2026-12-05 ("Yes, larger cells", docs/g12/REBUILD12_CONTRACT.md): a rebuilt unit that was clipped
+## or shrunk by its old cell may use a larger one. It must say so: `rebuilt12.cell.was` = [old fw, old fh, old pivot
+## x, old pivot y] must be the baseline cell, the new cell is not smaller in either direction, and rebuilt12.scale_note
+## says what size the unit is drawn at. Any other change of cell or pivot still fails. Returns "" when allowed.
+func _larger_cell(sp: Dictionary, bs: Dictionary) -> String:
+	var rb = sp.get("rebuilt12")
+	if not (rb is Dictionary):
+		return "only a rebuilt unit may change its cell"
+	var c = (rb as Dictionary).get("cell")
+	if not (c is Dictionary) or not ((c as Dictionary).get("was") is Array) or ((c as Dictionary).was as Array).size() != 4:
+		return "a rebuilt unit must declare a larger cell in rebuilt12.cell.was"
+	var was: Array = (c as Dictionary).was
+	if int(was[0]) != int(bs.fw) or int(was[1]) != int(bs.fh) or int(was[2]) != int(bs.pivot[0]) or int(was[3]) != int(bs.pivot[1]):
+		return "rebuilt12.cell.was %s is not the old cell" % str(was)
+	if int(sp.fw) < int(bs.fw) or int(sp.fh) < int(bs.fh):
+		return "the declared cell is smaller than the old one"
+	if String((rb as Dictionary).get("scale_note", "")) == "":
+		return "a larger cell needs rebuilt12.scale_note (the size the unit is drawn at, and why)"
+	return ""
+
+
+## REBUILD12 (docs/g12/REBUILD12_CONTRACT.md; owner decision 2026-12-04, "Yes, rebuild them"): a unit whose entry
+## carries `rebuilt12` is an owner-approved rebuild of an older picture as a model, so its pictures may change. In
+## place of "the idle frame is unchanged" it must: name its model and its sources, have a real hi-def sheet, be a new
+## picture, be drawn on every old frame and facing, and stand where the old one stood at about the old size.
+func _rebuilt(sp: Dictionary, bs: Dictionary, img: Image, bimg: Image, ic: int, fw: int, fh: int, rows: int, air: bool) -> Array:
+	var errs: Array = []
+	var rb: Dictionary = sp.rebuilt12
+	if String(rb.get("model", "")) == "":
+		errs.append("rebuilt12.model is missing (file::function of the model)")
+	if not (rb.get("refs") is Array) or (rb.refs as Array).is_empty():
+		errs.append("rebuilt12.refs is empty (the real machines or kit the model was researched from, with sources)")
+	var hd = sp.get("hd")
+	if not (hd is Dictionary) or bool((hd as Dictionary).get("upscaled", false)):
+		errs.append("a rebuilt unit needs a real hi-def sheet (hd without upscaled)")
+	# Owner decision 2026-12-04 ("Yes, eight facings"): a rebuilt Shadow Coalition unit has eight rows where the old
+	# sheet had four. New row r is compared with the old row the game showed for heading r.
+	# the old sheet's own cell and pivot: the same as the new ones unless the unit declares a larger cell
+	# (_larger_cell); pictures are then compared by their place relative to the pivot
+	var bfw := int(bs.fw)
+	var bfh := int(bs.fh)
+	var dpx := int(sp.pivot[0]) - int(bs.pivot[0])
+	var dpy := int(sp.pivot[1]) - int(bs.pivot[1])
+	var orows := maxi(1, bimg.get_height() / bfh)
+	if rows != 8:
+		errs.append("a rebuilt unit has eight facing rows (this one has %d)" % rows)
+		return errs
+	if orows == rows and bfw == fw and bfh == fh and _diff(img, bimg, ic * fw, 0, ic * fw, 0, fw, fh * rows) == 0:
+		errs.append("rebuilt12 is set but the idle frame is still the old picture")
+	var noted := String(rb.get("scale_note", "")) != ""
+	for r in rows:
+		var q := r if orows == rows else ((r + 1) >> 1) & 3
+		var nb := img.get_region(Rect2i(ic * fw, r * fh, fw, fh)).get_used_rect()
+		var ob := bimg.get_region(Rect2i(ic * bfw, q * bfh, bfw, bfh)).get_used_rect()
+		ob.position += Vector2i(dpx, dpy)
+		if nb.size.x == 0 or ob.size.x == 0:
+			errs.append("row %d: the idle frame is empty" % r)
+			break
+		var sx := float(nb.size.x) / float(ob.size.x)
+		var sy := float(nb.size.y) / float(ob.size.y)
+		if not noted and (sx < 0.6 or sx > 1.5 or sy < 0.6 or sy > 1.5):
+			errs.append("row %d: the rebuilt unit is %.2f x %.2f the size of the old picture (0.6 to 1.5 allowed; say why in rebuilt12.scale_note)" % [r, sx, sy])
+			break
+		var cx := absf((nb.position.x + nb.size.x * 0.5) - (ob.position.x + ob.size.x * 0.5))
+		var by := absi(nb.end.y - ob.end.y)
+		if cx > maxf(6.0, fw * 0.15) or (not air and by > maxi(6, int(fh * 0.15))):
+			errs.append("row %d: the rebuilt unit does not stand where the old one stood (centre off by %.0f px, bottom by %d px)" % [r, cx, by])
+			break
+	var bf: Array = bs.frames
+	var per := 0
+	for r in rows:
+		per += _count(img, ic * fw, r * fh, fw, fh)
+	per = maxi(1, per / rows)
+	for i in bf.size():   # every old frame is drawn again wherever the old sheet had a picture
+		var bad := false
+		for r in rows:
+			var q := r if orows == rows else ((r + 1) >> 1) & 3
+			if _count(bimg, i * bfw, q * bfh, bfw, bfh) > 20 and _count(img, i * fw, r * fh, fw, fh) < per / 4:
+				errs.append("old frame %s row %d is empty or mostly missing in the rebuild" % [String(bf[i]), r])
+				bad = true
+				break
+		if bad:
+			break
+	return errs
+
+
 ## Foot soldiers (--infantry). The frame names and their number are fixed (the engine and the native kernel read the
 ## standard set), so this checks the quality of the poses: every cycle frame is a real change from the one before it.
 ## Prints  ANIM12_CHECK_INF group=<g> units=<n> ok=<n> skip=<n> fail=<n>
@@ -204,7 +315,9 @@ func _infantry(group: String, inf: Dictionary, binf: Dictionary, gdir: String, b
 		var fh := int(sp.fh)
 		var rows := int(sp.get("facings", 8))
 		var frames: Array = sp.frames
-		var bs: Dictionary = binf.get(id, {})
+		var bo := _base_of(sp, "infantry", String(id), binf, bdir)
+		var bs: Dictionary = bo[0]
+		bdir = String(bo[1])
 		var img := Image.load_from_file(gdir + String(sp.file))
 		if img == null or img.get_width() != fw * frames.size() or img.get_height() != fh * rows:
 			errs.append("sheet does not load or is not %d frames of %dx%d on %d rows" % [frames.size(), fw, fh, rows])
@@ -219,8 +332,30 @@ func _infantry(group: String, inf: Dictionary, binf: Dictionary, gdir: String, b
 					errs.append("old frame %d (%s) moved; new frames go after the old ones" % [i, String(bf[i])])
 					break
 			var bimg := Image.load_from_file(bdir + String(bs.file))
-			if bimg != null and errs.is_empty() and _diff(img, bimg, 0, 0, 0, 0, fw, fh * rows) > 0:
+			if bimg != null and errs.is_empty() and sp.get("rebuilt12") is Dictionary:
+				errs.append_array(_rebuilt(sp, bs, img, bimg, 0, fw, fh, rows, false))
+			elif bimg != null and errs.is_empty() and _diff(img, bimg, 0, 0, 0, 0, fw, fh * rows) > 0:
 				errs.append("the idle frame changed; the look of the soldier at rest is approved art")
+		# REBUILD12: a rebuilt soldier's extra state sheets (Ghost Wing camouflage) are drawn from the model too:
+		# one frame, every facing row drawn, with a real hi-def twin
+		if errs.is_empty() and sp.get("rebuilt12") is Dictionary and sp.get("states") is Dictionary:
+			for st in sp.states:
+				var ss: Dictionary = sp.states[st]
+				var sfw := int(ss.get("fw", fw))
+				var sfh := int(ss.get("fh", fh))
+				var srows := int(ss.get("facings", rows))
+				var simg := Image.load_from_file(gdir + String(ss.get("file", "")))
+				if simg == null or simg.get_width() != sfw or simg.get_height() != sfh * srows or srows != rows:
+					errs.append("state sheet %s does not load or is not one %dx%d frame on %d rows" % [String(st), sfw, sfh, rows])
+					continue
+				for r in srows:
+					if _count(simg, 0, r * sfh, sfw, sfh) < 20:
+						errs.append("state sheet %s is empty on facing %d" % [String(st), r])
+						break
+				var shd = ss.get("hd")
+				var himg: Image = Image.load_from_file(gdir + String(shd.file)) if shd is Dictionary and shd.has("file") else null
+				if himg == null or himg.get_width() != sfw * 2 or himg.get_height() != sfh * srows * 2:
+					errs.append("state sheet %s has no hi-def twin of twice the size" % String(st))
 		if errs.is_empty():
 			var per := 0
 			for r in rows:

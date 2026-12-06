@@ -1,0 +1,35 @@
+{
+  "agent": "rb_crew2",
+  "calls_used": 60,
+  "tokens_used_est": 540000,
+  "token_basis": "~4,000 tokens per tool call (project measure) plus ~5 image reads of 1-2.6k px strips",
+  "file_state": "tools/art/g12_rb_crew.gd parses (--check-only clean after last edit); run5 built from it",
+  "all_crews": {
+    "fixed": [
+      "fitting: false + own depth-sorted copy of FM.fit equipment (_fit_items/_fit_draw, metres x 9.8); before, pipeline laid crates/rockets OVER men in rows 3/7",
+      "bulk 2.1/2.2 -> 1.8/1.9 (slimmer, like old men)",
+      "1x weapon readability: lighter TUBE + lit top / dark underside lines on 84mm; lit top + barrel highlight on MG and M2 at hk 1",
+      "SPACING rule (comment in file): pairs ~14-15 px apart along directions off every row depth axis (45,90,135,159.4 deg)"
+    ],
+    "last_build": "run5 RB_RUN ids=5 ok=5 fail=0 out=.plan/s12/tmp/rb_crew2/out (no RB_EDGE)",
+    "checks": {
+      "infantry": "ANIM12_CHECK_INF group=g12_fit units=5 ok=5 skip=0 fail=0",
+      "hd": "HD12_CHECK group=g12_fit units=5 ok=5 skip=0 upscaled=0 fail=0"
+    }
+  },
+  "crews": {
+    "a_g71_mg_crew": {"fixed": "move layout (11.7,-2.6)/(-3,-5.7)/(-8.7,8.2); gun mode third man (-8,11.5), cans/rifle follow him", "still_wrong": "belt only dots at 1x; rows 3/7 still somewhat tight"},
+    "a_hmg_team": {"fixed": "assistant r -8.2; move layout shifted back 7.7 px out of sandbag arc (run5, NOT viewed)", "still_wrong": "gun-mode men crowd inside the sandbag arc in row 1; receiver dark at 1x"},
+    "b_at_rocket_team": {"fixed": "loader (g.f-4, g.r-11.5); rifleman to right front (7,12.5); crate/rockets now depth-sorted", "still_wrong": "row 3 still stacked-looking; tube thin (0.8 px radius)"},
+    "b_commander": {"fixed": "refs R_RTO, R_RH, R_PRC from 1 web search (summaries only, pages not opened)", "still_wrong": "no separate RTO (squad 1); map board is the fitting table"},
+    "b_grenadiers": {"fixed": "echelon at 67.5 deg, 14 px steps (16 px failed row-4 ground line by 7 px in run4)", "still_wrong": "rows 0 and 3/7 read as diagonal stacks of heads"}
+  },
+  "alive_sheets": "viewed mg a1 (1 man), grenadiers a3 (3), AT a2 (2): counts right (run4)",
+  "left": [
+    "look at run5 strips .plan/s12/tmp/rb_crew2/out/strips/a_hmg_team.png (crop: .plan/s12/tmp/rb_crew2/w_hmg.png already written) to confirm HMG idle men are clear of the sandbags",
+    "post done rb_crew with the two check lines above (docs/g12/anim12/rb_crew.md is written)"
+  ],
+  "next_command": "Read .plan/s12/tmp/rb_crew2/w_hmg.png; then bash .plan/s12/b.sh post <id> orch done rb_crew '{...}'",
+  "files_touched": ["tools/art/g12_rb_crew.gd", "docs/g12/anim12/rb_crew.md", ".plan/s12/tmp/rb_crew2/ (run1-5 logs, chk logs, crops, out/)", ".plan/s12/handoff/rb_crew2-1.json"],
+  "web": "1 search used (commander), 0 fetches"
+}

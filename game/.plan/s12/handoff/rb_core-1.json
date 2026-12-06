@@ -1,0 +1,28 @@
+{
+  "agent": "rb_core",
+  "calls_used": 63,
+  "done": {
+    "1_mesh_mode": "tools/art/g12_rb.gd: loads tools/art/g12_rb_*_models.gd + g12_rb_inf.gd/g12_rb_crew.gd at run time (skips unparsable, prints RB_LIB), build(id) -> {ok, err, group, sec, entry, images, log}; put(out,id). 8 rows always at V7.row_yaw(k). Old frames by default pose table + UNITS.frames; ANIM12/MOTION12 plan mirrors g12_roster _plan; body keys lift/pitch/roll/yaw applied by the pipeline; auto-fit offset (median over rows vs old idle, old 4-row mapped ((r+1)>>1)&3); 2x sheet+mask from the model; spin layer (spin/spin_off/spin_only keys); anim61.muzzle projected for 8 headings; pipeline-drawn flash/smoke at the muzzle kept 2 px off the cell edge; air shadow sheets; rebuilt12; optional UNITS fitting:true adds FM.fit (g12_fit_models.gd, loaded at run time) to mesh scene or lays it over figure frames.",
+    "2_run": "tools/art/g12_rb_run.gd -- --ids=a,b \"--out=<abs>\" writes <out>/<group>/manifest.json (merged), units/*.png, <out>/strips/<id>.png (old/new pairs rows 1,3,5,7 + new ANIM12 line).",
+    "3_api": "fact rb.api posted (board seq ~444); fact rb.fitting answered rb_crew; fact rb.scale answered rb_air8.",
+    "4_figure_mode": "proven on rb_inf's x_pmc_rifle: ANIM12_CHECK_INF group=g12_fit units=1 ok=1 fail=0; HD12_CHECK ok=1 fail=0. Shadow soldiers get NEW12 + _nvg_down frames appended; alive sheets 1x.",
+    "5_hooks": "g12_fit.gd (_unit, _figure) and g12_anim.gd (_unit): const RB = preload(g12_rb.gd); if RB.LIVE.has(id) and RB.put(out, id): return. LIVE = [] . Both pass --check-only. Generators NOT run.",
+    "6_units": "a_ugv (THeMIS Combat 30 mm RWS + sensor mast, olive) and g71_ugv_mg (THeMIS 12.7 mm RWS, gun shield, ammo rack, tan) in tools/art/g12_rb_core_models.gd. Scratch .plan/s12/tmp/rb_core/run2/g12_fit: both units ANIM12_CHECK ok=1 fail=0, HD12_CHECK ok=1 fail=0, MOTION12_CHECK ok=1 fail=0 (tracked=1 armed=1). a_ugv strip looked at once: recognisable (mast, two whips, olive), darker than the old picture."
+  },
+  "trial_run3_result": "Finished after handoff. All 3 built (RB_RUN ok=3 fail=0). a_g71_conductor: ANIM12 ok, HD12 ok, MOTION12 ok spin=1 (spin layer proven). x_exo_mule: HD12 ok, MOTION12 ok walker=1 (gait data proven), ANIM12 fails move12 frames cut at cell edge (lane rb_walk model size). x_captured_tank (4-row old sheet, fit ok): HD12 ok, MOTION12 ok, ANIM12 fails idle12 0 px change (model ignores scan/sway/exh) and fire12 row 0 cut at edge (lane rb_armor model/barrel length). These are lane model issues, not pipeline; tell rb_walk / rb_armor.",
+  "left": [
+    "Read background result of trial run (x_captured_tank 4-row, a_g71_conductor heli spin, x_exo_mule walker4; other lanes' models, read-only) in .plan/s12/tmp/rb_core/run3 - re-run if lost: \"$G\" --headless --path . -s tools/art/g12_rb_run.gd -- --ids=x_captured_tank,a_g71_conductor,x_exo_mule \"--out=$W/.plan/s12/tmp/rb_core/run3\" then anim12_check per group (g12_anim / g12_fit / g12_anim) default,--hd,--motion. Failures there may be lane model issues; pipeline issues (spin layer, 4-row fit, walker gait data) are rb_core's.",
+    "Look at the g71_ugv_mg strip once (.plan/s12/tmp/rb_core/run2/strips/g71_ugv_mg.png); compare palette with old (tan guessed, not sampled).",
+    "Post updated fact rb.api delta: flash/smoke now kept >=2 px from the cell edge; UNITS fitting:true option; RB_EDGE log line (currently noisy: lists frames touching any edge even when idle does too).",
+    "Write docs/g12/anim12/rb_core.md (pipeline summary, refs: THeMIS flyer https://products-webfiles.edgegroup.ae/s3fs-public/2025-02/milrem-themis-combat-with-rws-flyer-en.pdf, https://milremrobotics.com/themis-family, https://en.wikipedia.org/wiki/THeMIS, https://en.wikipedia.org/wiki/Uran-9; per unit what differs from the old picture: rows 1/5 three-quarter view (V7 HEAD_TWIST) vs old head-on, darker olive, size 0.84..1.47 / 0.83..1.44 of old; weak: hd detail thin, tracks dark).",
+    "Post done rb_core with the check lines."
+  ],
+  "known_issues": [
+    "RB_EDGE log noisy (cosmetic).",
+    "old_pose 'fire' bakes a flash; the runtime may also draw one at anim61.muzzle (possible double flash in the legacy fire frame).",
+    "Rows 1 and 5 use V7.row_yaw twist (0.36 rad) per orchestrator rb.rows8; old pictures show those rows head-on.",
+    "Two web searches used (THeMIS dims, Uran-9 dims); 0 fetches."
+  ],
+  "next_command": "cd game; G=<godot>; W=$(pwd -W); read the bstzqv3rq output or re-run the run3 trial above",
+  "files_touched": ["tools/art/g12_rb.gd", "tools/art/g12_rb_run.gd", "tools/art/g12_rb_core_models.gd", "tools/art/g12_fit.gd (hook only)", "tools/art/g12_anim.gd (hook only)", ".plan/s12/tmp/rb_core/*"]
+}

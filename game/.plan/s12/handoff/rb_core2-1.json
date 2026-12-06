@@ -1,0 +1,36 @@
+{
+  "agent": "rb_core2",
+  "calls_used": 128,
+  "tokens_used_est": 530000,
+  "done": {
+    "paths_proven": "scratch .plan/s12/tmp/rb_core2/run2: x_captured_tank (old 4-row) HD12 ok=1 fail=0, MOTION12 ok=1 tracked=1; a_g71_conductor (rotor spin) ANIM12/HD12/MOTION12 ok=1 fail=0 spin=1; x_exo_mule (walker4) HD12 ok=1, MOTION12 ok=1 walker=1. ANIM12 fails there were model faults, posted as facts rb.x_captured_tank / rb.x_exo_mule; both lanes since posted done with fail=0.",
+    "spin_fix": "spin_img passes A/O without spin_off (fact rb.spin).",
+    "rb_edge": "RB_EDGE = opaque border px like anim12_check._edge, one line per unit, worst frames + 'check FAILS' (only ANIM12 columns the check tests).",
+    "g71_ugv_mg": "palette sampled from old picture (green olive); own units ANIM12/HD12/MOTION12 ok=2 fail=0 (.plan/s12/tmp/rb_core2/own).",
+    "a_air_shadow": "DONE in g12_rb.gd: _ctx.shadow_in (fly kind, no shadow_sheet/shadow, g12_anim.kind==air, or UNITS shadow_in_cell) -> _cell draws M.shadow(..., Vector2.ZERO) in the cell; entry air:true. Answered rb_xair (seq 637): set SHADOW_IN_MODEL false (else double shadow; x_recon_drone test 0.83x1.53). Not re-verified after rb_xair changes its file.",
+    "b_tracked_baseline": "DONE: tools/art/g12_rb_base.json (71 units). g12_rb.gd base()/old_rect() read only it; base_plan()/old_cell()/write_snapshot() read .plan/s12/base. g12_rb_run.gd --snapshot (RB_SNAPSHOT units=71 missing=[]) and --nobase. Proof: a_ugv,g71_ugv_mg snapA vs --nobase snapB vs .plan-based own: diff -r identical; g10 figures (x_ghost_ace_01 7 states, x_officer) g10 vs g10b identical. fact rb.base seq 644.",
+    "c_extra_ids": "DONE: g12_fit.gd _init after FM.FIGURES loop: for id in RB.extra_ids(\"g12_fit\"): RB.put(out, id). Parses; generator not run.",
+    "g10_coalition": "GROUPS += g10_coalition, OUT_GROUP -> g12_fit, states sheets drawn with opt.state, rebuilt12.base; fact rb.api2 seq 619; check works as --group=g10_coalition --dir=<out>/g12_fit.",
+    "d_doc": "docs/g12/anim12/rb_core.md: fixes 1-5, proof table, g10_coalition section, going-live steps (LIVE ids, snapshot, g12_fit -> g12_anim -> g12_wrecks + muzzle7_gen), LIVE==scratch equivalence, runtime 4->8 rows keys, problems (g12_anim icons ignored by catalog merge; fire-frame double flash; rows 1/5 twist)."
+  },
+  "left": [
+    "Doc: the 'The pipeline' section paragraph 'What build does' still says it reads the old entry from .plan/s12/base; change it to tools/art/g12_rb_base.json (fixes item 5 already says so).",
+    "Re-run --snapshot if rb_xair or rb_inf3 add ids to UNITS (rb_xair's 6 ids are already in the 71).",
+    "Support: rb_xair and rb_inf3 not done yet; answer their needs to rb_core (none open at seq 644).",
+    "Post done rb_core with the check lines below."
+  ],
+  "open_needs": "none to rb_core/rb_core2 open at seq 644 (rb.air_shadow answered).",
+  "known_issues": [
+    "Icons of g12_anim units stay old: art_catalog _merge_g5 takes only vehicles from g12_anim (runtime file, orchestrator).",
+    "old_pose fire bakes a flash; runtime may add another at anim61.muzzle (unverified).",
+    "anim12_check: per-id baseline from rebuilt12.base not yet in the check (orchestrator said it will add it); states sheets unchecked by any tool."
+  ],
+  "check_lines": [
+    "ANIM12_CHECK group=g12_fit units=2 ok=2 skip=0 unarmed=0 fail=0 (a_ugv, g71_ugv_mg)",
+    "HD12_CHECK group=g12_fit units=2 ok=2 skip=0 upscaled=0 fail=0",
+    "MOTION12_CHECK group=g12_fit units=2 ok=2 fail=0 walker=0 wheeled=0 tracked=2 spin=0 armed=2",
+    "RB_SNAPSHOT units=71 missing=[] file=res://tools/art/g12_rb_base.json"
+  ],
+  "next_command": "cd game; bash .plan/s12/tmp/rb_core2/watch.sh 1 644   (board since 644), then fix the doc paragraph and post done rb_core",
+  "files_touched": ["tools/art/g12_rb.gd", "tools/art/g12_rb_run.gd", "tools/art/g12_rb_base.json (new)", "tools/art/g12_fit.gd (extra_ids loop)", "tools/art/g12_rb_core_models.gd (palette)", "docs/g12/anim12/rb_core.md (new)", ".plan/s12/tmp/rb_core2/*"]
+}

@@ -1,0 +1,13 @@
+{"agent": "rb_inf",
+ "done": ["tools/art/g12_rb_inf.gd: UNITS (14, figure true, refs, scale_note) + draw(cv,id,k,frame,o,opt) for all 58 frames x 8 rows at hk 1/2, jointed figure on g12_roster_models_inf pose12/_ik plus own idle, fire, hit, die_0..2, pistol, RPG poses",
+          "docs/g12/anim12/rb_inf.md written (per-soldier kit, refs, differences, weak points)",
+          "scratch build: g12_rb_run.gd --ids=<14> --out=.plan/s12/tmp/rb_inf/out -> RB_RUN ids=14 ok=14 fail=0",
+          "anim12_check --group=g12_fit --dir=.plan/s12/tmp/rb_inf/out/g12_fit --infantry -> ANIM12_CHECK_INF group=g12_fit units=14 ok=14 skip=0 fail=0",
+          "anim12_check ... --hd -> HD12_CHECK group=g12_fit units=14 ok=14 skip=0 upscaled=0 fail=0"],
+ "left": ["look at the old-beside-new strips .plan/s12/tmp/rb_inf/out/strips/<id>.png (6156x1170; crop before viewing) for 2-3 soldiers; only my own scratch previews were looked at, not the pipeline strips",
+          "add the two check lines to docs/g12/anim12/rb_inf.md and post done"],
+ "next_step": "crop .plan/s12/tmp/rb_inf/out/strips/x_cell_at.png and look; then bash .plan/s12/b.sh post rb_inf orch done rb_inf '{summary,check,files}'",
+ "notes": ["true-scale 18 px figure is ~0.35x the old ~52 px Shadow pictures; scale_note set on every unit; pipeline auto-fit off ~(1..3, 4) px",
+           "row angle used: k*PI/4 (as the roster rig, per orchestrator); opt.yaw (V7.row_yaw with +0.36 twist on rows 1 and 5) is NOT applied",
+           "web: 5 searches, 0 fetches; refs are search-result leads, marked as not fetched"],
+ "files": ["tools/art/g12_rb_inf.gd", "docs/g12/anim12/rb_inf.md", ".plan/s12/tmp/rb_inf/prev.gd", ".plan/s12/tmp/rb_inf/crop_old.py", ".plan/s12/tmp/rb_inf/cropc.py", ".plan/s12/tmp/rb_inf/out/"]}

@@ -1,0 +1,27 @@
+{
+  "agent": "rb_armor",
+  "reason": "guard budget nudge (projected 580k of 800k), handed off at about 60 tool calls",
+  "files_touched": ["tools/art/g12_rb_armor_models.gd", "docs/g12/anim12/rb_armor.md", ".plan/s12/tmp/rb_armor/*"],
+  "state": "tools/art/g12_rb_armor_models.gd parses (--check-only clean). All 7 models written and previewed: laser_tank, hunter_tank, mlrs, cargo_carrier, robot_mule, captured_tank, refit_ifv. UNITS follows fact rb.api: weapon beam|mg|rocket|none|gun|ac, own_fx true, rec_m, pitch_m, wheel_r and wheel_sym for the mule, refs with URLs, scale_note. The models no longer apply pitch, lift, roll or yaw (the pipeline does). Reload (ld) is shown on every armed unit. A doc draft is written: docs/g12/anim12/rb_armor.md.",
+  "scratch_run1": {
+    "cmd_was": "g12_rb_run.gd --ids=all 7 --out=.plan/s12/tmp/rb_armor/rb, log in .plan/s12/tmp/rb_armor/run1.log. It was still running in the background at handoff (captured_tank and refit_ifv not yet built). Do not start a second copy while it runs: check whether RB_RUN is in run1.log first.",
+    "lines": [
+      "RB a_laser_tank ... off=(3.0, 7.0) size 0.70..1.38; RB_EDGE a_laser_tank touches the cell edge in all frames (bottom edge on the diagonal rows: bbox y reaches 60)",
+      "RB g71_hunter_tank ... off=(3.0, 7.0) size 0.79..1.38; RB_EDGE (same bottom edge)",
+      "RB a_mlrs ... off=(2.0, 1.0) size 0.81..1.66; RB_EDGE in all frames",
+      "RB g8_b_cargo_carrier ... off=(-1.0, 0.0) size 0.83..1.13; no edge; RB_BUILT",
+      "RB g71_robot_mule ... off=(3.0, 8.0) size 0.56..1.26; RB_EDGE in all frames"
+    ]
+  },
+  "fixes_already_made_after_run1": "\"off\": [3, 3] added to a_laser_tank and g71_hunter_tank. With off y 3 the diagonal-row bottom moves up about 4 px; the check allows a bottom shift of up to 9 px.",
+  "left_to_do": [
+    "a_mlrs RB_EDGE: probably the reload boom or pod (ld) or the 0.35 rad elevation going over the top of the 84x64 cell, and the aerial. Inspect the bbox per row of rb/g12_fit/units/a_mlrs.png (python PIL, crop 84x64), then lower the boom arc or the elevation, shorten the cab aerial (1.05 m), or set off.",
+    "g71_robot_mule RB_EDGE and size 0.56 (scale_note is set, so the size passes): the whip aerial (to z 3.3 m) probably hits the top of the cell with off y 8. Shorten it to about z 2.6, or set off [3, 4].",
+    "Rebuild: \"$G\" --headless --path . -s tools/art/g12_rb_run.gd -- --ids=a_laser_tank,g71_hunter_tank,a_mlrs,g71_robot_mule,x_captured_tank,x_refit_ifv \"--out=$W/.plan/s12/tmp/rb_armor/rb\" (about 2 min per unit; use run_in_background)",
+    "Checks, for each group: \"$G\" --headless --path . -s tools/art/anim12_check.gd -- --group=g12_fit \"--dir=$W/.plan/s12/tmp/rb_armor/rb/g12_fit\" --only=<id> [--hd|--motion] \"--strip=$W/.plan/s12/tmp/rb_armor/strip\". Do the same with --group=g12_anim for x_captured_tank and x_refit_ifv. Fix until fail=0 in default, --hd and --motion.",
+    "If --hd wants more detail, the key is a.hk == 2 (add detail then).",
+    "Look at the strips (<out>/strips/<id>.png), update docs/g12/anim12/rb_armor.md with the check lines, then post done."
+  ],
+  "next_step": "grep RB_RUN .plan/s12/tmp/rb_armor/run1.log; when it is done, read the captured_tank and refit_ifv lines, then fix the MLRS and mule edges as above and rebuild.",
+  "not_verified": "No anim12_check has been run yet. The motion cycle closure of the tracks and wheels has not been checked."
+}

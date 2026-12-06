@@ -1,0 +1,25 @@
+{
+  "agent": "rb_walk",
+  "calls_used": 76,
+  "reason": "guard budget nudge (projected 560k of 800k)",
+  "files_touched": ["tools/art/g12_rb_walk_models.gd", "docs/g12/anim12/rb_walk.md"],
+  "scratch": ".plan/s12/tmp/rb_walk/ (previews p_*.png, old_*.png, run log run1.log, build out rb/, backup2.gd = the file before the rb.api adaptation)",
+  "state_of_model_file": "parses (check-only 0 errors). All 6 models written and adapted to fact rb.api. Walkers: legs drawn in the ground frame _frames()[0] (row yaw only), hips from the body frame, feet from RB.foot when a.gait_def is present (local GAIT otherwise, for previews). Gait tables G_COL / G_MULE are in world metres and handed over as UNITS.gait. The mule is drawn 1.3x via _scaled (MULE_K); its feet are converted from world to model units. Boats: the pipeline owns lift/pitch/roll; the model adds planing pitch and heave under way; water is drawn in _ground(T). All weapons own_fx true with rec_m set; reload is shown via _reload() (sub: pod tilts, breech cover, rocket slides in).",
+  "units": {
+    "m_colossus": {"model": "done (previewed)", "build": "RB m_colossus ... off=(-3.0, -3.0) size 1.05..1.43 of the old picture; RB_EDGE m_colossus touches the cell edge in nearly every frame (idle, walk_*, move12_*, fire12_*, ...)", "check": "not run"},
+    "x_exo_mule": {"model": "done (previewed)", "build": "RB x_exo_mule ... off=(-2.0, -4.0) size 0.74..1.47; RB_EDGE in every frame", "check": "not run"},
+    "x_patrol_boat": {"model": "done (previewed)", "build": "RB x_patrol_boat ... off=(1.0, -3.0) size 0.65..1.30; RB_EDGE in every frame", "check": "not run"},
+    "x_river_ghost": {"model": "done (previewed)", "build": "RB x_river_ghost ... off=(1.0, -3.0) size 0.57..1.12 (BELOW the 0.6 minimum: enlarge about 10 percent); RB_EDGE line not seen yet", "check": "not run"},
+    "x_smuggler_boat": {"model": "done (previewed)", "build": "pending when handed off (run still going in background, log .plan/s12/tmp/rb_walk/run1.log)", "check": "not run"},
+    "x_mini_sub": {"model": "done (previewed)", "build": "pending", "check": "not run"}
+  },
+  "left_to_do": [
+    "1. Wait for run1.log to print RB_RUN; read the remaining RB / RB_EDGE / RB_FAIL lines.",
+    "2. Fix RB_EDGE on all units. The 1.43x / 1.47x upper sizes say the moving and fired poses reach past the cell. Colossus: pull the feet in (G_COL fx and ank0 2.3 -> ~2.0, hip/knee in proportion), shorten the gun (muzzle 4.2 -> ~3.7; also UNITS.muzzle and the barrel/_eflash x values), lower the spike heights (hs). Mule: MULE_K 1.3 -> ~1.15 (G_MULE fx 1.69 -> fx*1.15/1.3; update scale_note and the muzzle = (1.38,0,2.3)*MULE_K). Boats: rows 1/5 (bow toward the camera) reach the bottom of the 80x64 cell (pivot y 54): shorten the hulls (~4.6-5.0 m) and/or make the wake/swell ring smaller (the _water swell ring r up to 1.4x the hull and the bow-wave polys are the likely edge-touchers). River ghost also needs >= 0.6 of the old size: keep it close to the other boats.",
+    "3. Re-run the build: \"$G\" --headless --path . -s tools/art/g12_rb_run.gd -- --ids=m_colossus,x_exo_mule,x_patrol_boat,x_river_ghost,x_smuggler_boat,x_mini_sub \"--out=$W/.plan/s12/tmp/rb_walk/rb\" (run_in_background; minutes).",
+    "4. Checks per group, default / --hd / --motion: \"$G\" --headless --path . -s tools/art/anim12_check.gd -- --group=g12_fit \"--dir=$W/.plan/s12/tmp/rb_walk/rb/g12_fit\" --only=m_colossus [--hd|--motion] \"--strip=$W/.plan/s12/tmp/rb_walk/strip\"; the same with --group=g12_anim for the five x_ ids. Fix until fail=0.",
+    "5. Look at .plan/s12/tmp/rb_walk/rb/strips/<id>.png (feet sliding/floating, legs crossing, overlaps), then fill in the 'Checks and what is still weak' section of docs/g12/anim12/rb_walk.md (currently a placeholder) and post done."
+  ],
+  "known_weak": "hi-def (hk 2) detail is not added on purpose (only the panel lines and bolts that are always there); the --hd check is not yet run. The walker body shift on idle (shift) is applied by the model. If the pipeline also maps shift it would be doubled (not verified). Exo Mule knee directions (front back, hind forward) are taken from memory of BigDog/LS3, not from an image.",
+  "env": "G=/c/Users/logan/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe ; W=$(pwd -W) from the game folder; web budget used: 5 of 6 searches, 0 of 4 fetches"
+}

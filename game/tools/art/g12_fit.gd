@@ -19,6 +19,7 @@ const FM = preload("res://tools/art/g12_fit_models.gd")
 const FF = preload("res://tools/art/g12_fit_figures.gd")
 const HB = preload("res://tools/art/g12_cnb_models.gd")
 const AN = preload("res://tools/art/g12_anim.gd")
+const RB = preload("res://tools/art/g12_rb.gd")   # REBUILD12: ids in RB.LIVE are built from their model
 
 const OUT := "res://assets/art/g12_fit/"
 const SELF := ["g12_fit"]
@@ -56,6 +57,11 @@ func _init() -> void:
 			push_error("G12_FIT no source sprite for %s" % id)
 			continue
 		_figure(out, id, src, cells, String(e[1]))
+	# REBUILD12: LIVE ids whose baseline is another group (the g10_coalition soldiers) are not in FM.LIST / FM.FIGURES;
+	# they are built from their model and the tracked baseline tools/art/g12_rb_base.json into this group.
+	for id in RB.extra_ids("g12_fit"):
+		if not RB.put(out, String(id)):
+			push_error("G12_FIT rebuilt unit %s failed to build" % id)
 	var dir := ProjectSettings.globalize_path(OUT)
 	DirAccess.make_dir_recursive_absolute(dir)
 	for sub in ["units", "icons", "buildings"]:
@@ -195,6 +201,8 @@ static func _repad(src: Image, fw: int, fh: int, pad: Array) -> Image:
 
 # ------------------------------------------------------------------ units
 func _unit(out: Dictionary, id: String, src: Dictionary, cells: Array, what: String) -> void:
+	if RB.LIVE.has(id) and RB.put(out, id):
+		return
 	var spec: Dictionary = (src.spec as Dictionary).duplicate(true)
 	var sec := String(src.sec)
 	var fw := int(spec.fw)
@@ -349,6 +357,8 @@ static func _padded(im: Image, w: int, h: int, pad: Array) -> Image:
 
 # ------------------------------------------------------------------ Shadow Coalition figures
 func _figure(out: Dictionary, id: String, src: Dictionary, cells: Array, what: String) -> void:
+	if RB.LIVE.has(id) and RB.put(out, id):
+		return
 	var spec: Dictionary = (src.spec as Dictionary).duplicate(true)
 	var fw := int(spec.fw)
 	var fh := int(spec.fh)

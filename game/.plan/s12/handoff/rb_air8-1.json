@@ -1,0 +1,26 @@
+{
+  "agent": "rb_air8",
+  "reason": "directive budget.handoff_now (projected 570000 of 800000, calls 75); stopped at call 80",
+  "done": [
+    "tools/art/g12_rb_air8_models.gd: five models (transport_gunship, vanta_b, conductor, strike_drone, maint_drone) with UNITS finished per fact rb.api (spin dicts, own_fx, frames, refs, scale 0.56 transport / 0.6 conductor with scale_note). Parses (--check-only clean).",
+    "First scratch build: RB_RUN ids=5 ok=5 fail=0; sizes in range (transport 0.79..1.20, vanta 0.64..1.08, conductor 0.82..1.24, strike drone 1.00..1.38, maint drone 0.68..1.07).",
+    "First checks: ANIM12 fail=0 for vanta, conductor, strike drone, maint drone; HD12 fail=0 for all five. Failures found and fixed in the file since: (1) MOTION12 'spinning part shows on 0 of 8 rows' on all five: the models returned on spin_off even when spin was also given; now spin takes precedence. (2) transport ANIM12 'move12 row 7 cut off at the cell edge': scale 0.6 -> 0.56. (3) maint drone MOTION12 'last fire12 frame has not settled': prop picture now ignores rot in shot poses; beam also drawn on flash.",
+    "Strips looked at: transport and vanta (old beside new) read correctly. Need for scale posted to rb_core (topic rb.scale).",
+    "docs/g12/anim12/rb_air8.md: skeleton only (intro + shared mechanisms); per-unit sections and check lines still to write."
+  ],
+  "left_to_do": [
+    "A rebuild + 15 checks was started in the background at call 76 (bash .plan/s12/tmp/rb_air8/runcheck.sh <5 ids>); it may have been cut by the 600 s tool timeout. Re-run it if .plan/s12/tmp/rb_air8/check.log is incomplete.",
+    "Confirm fail=0 in default, --hd, --motion for all five (g12_fit: a_transport_gunship, cn_vanta_b, a_g71_conductor, g7_a_strike_drone; g12_anim: a_g71_maint_drone).",
+    "Look at strips for conductor, strike drone and maint drone (.plan/s12/tmp/rb_air8/rb/strips/).",
+    "Write per-unit sections in docs/g12/anim12/rb_air8.md (refs are in UNITS; differences and weak points noted below) and replace CHECKS_PLACEHOLDER with the check lines; post done."
+  ],
+  "notes_for_doc": {
+    "a_transport_gunship": "Mi-24/35 layout: 5-blade rotor, 3-blade port tail rotor, stepped tandem bubble canopies, stub wings with 2 rocket pods + 2 ATGM tubes a side, chin 4-barrel MG turret, door guns in the cabin windows, split clamshell doors open in unload with troops stepping down, retractable gear (down only when landed), sling load / bare hook frames. Old picture was a generic twin-pod gunship; new is longer and slimmer. Weak: drawn at 0.56 scale; door troops are simple blocks.",
+    "cn_vanta_b": "X-22A-style four ducted fans (7-blade fans spin; ducts tilt forward with move), faceted hex-section hull, twin canted fins, two exhaust stacks with hot rims, chin 30 mm cannon with recoil and smoke, ventral searchlight, missiles under the side pylons, gear legs down only when landed. Weak: fans appear as lift fans (horizontal) where the old picture showed them more edge-on.",
+    "a_g71_conductor": "AH-64E-style: 4-blade rotor with a large radar disc above the hub, 4-blade port tail rotor, stepped tandem canopy, 3-barrel chin railgun with coil rings that turns as it fires, missile cell launchers and missile rails on the stubs, port-tip side cannon, laser CIWS turret, aerial farm of whips, flare boxes, fixed gear. Weak: at 0.6 scale the aerials are single pixels.",
+    "g7_a_strike_drone": "Bomber multirotor: carbon X frame, 4 two-blade props with guards counter-rotating, long fuselage with twin canted fins (old silhouette), gimbal camera, rack of 4 grenades; release frame drops one, trail frame shows it falling with a streak. Weak: unarmed in the pipeline (weapon none), the falling grenade is small.",
+    "a_g71_maint_drone": "Old picture's dome core with cyan band, four raised rotor pods (spin layer), green repair cross on a mast; added two PD6B-AW-ARM-style tool arms (torch, gripper) folded under the core, reaching to the turret with cyan repair beams and sparks in work / fire. Hover drift on walk frames (bob and lean). Weak: arms are thin rods."
+  },
+  "exact_next_step": "cd game dir; bash .plan/s12/tmp/rb_air8/runcheck.sh a_transport_gunship,cn_vanta_b,a_g71_conductor,g7_a_strike_drone,a_g71_maint_drone (run_in_background, takes ~15 min), then read .plan/s12/tmp/rb_air8/check.log",
+  "files_touched": ["tools/art/g12_rb_air8_models.gd", "docs/g12/anim12/rb_air8.md", ".plan/s12/tmp/rb_air8/*"]
+}

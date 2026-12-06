@@ -1,0 +1,12595 @@
+{
+	"_note": "REBUILD12 baseline of the rebuilt units (tools/art/g12_rb.gd reads only this). Written by g12_rb_run.gd -- --snapshot from .plan/s12/base/ (pre-ANIM12 snapshot of g12_fit, g12_anim, g10_coalition). Do not edit by hand.",
+	"units": {
+		"a_g71_conductor": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"air": true,
+				"aircraft": "heli",
+				"alt_scale": {},
+				"altitude": 20.0,
+				"anim": {
+					"air": [
+						"idle",
+						"idle_b"
+					],
+					"move": [
+						"move",
+						"move_b"
+					]
+				},
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							11.0,
+							1.0
+						],
+						[
+							0.0,
+							5.0
+						],
+						[
+							-12.0,
+							1.0
+						],
+						[
+							-16.0,
+							-4.0
+						],
+						[
+							-13.0,
+							-10.0
+						],
+						[
+							0.0,
+							-14.0
+						],
+						[
+							12.0,
+							-10.0
+						],
+						[
+							15.0,
+							-4.0
+						]
+					],
+					"smoke": [
+						[
+							-4.0,
+							-32.0
+						],
+						[
+							0.0,
+							-37.0
+						],
+						[
+							3.0,
+							-32.0
+						],
+						[
+							6.0,
+							-21.0
+						],
+						[
+							3.0,
+							-20.0
+						],
+						[
+							0.0,
+							-21.0
+						],
+						[
+							-3.0,
+							-20.0
+						],
+						[
+							-7.0,
+							-21.0
+						]
+					],
+					"v": 1.0
+				},
+				"anim_fps": 10.0,
+				"bob": 2.0,
+				"facings": 8.0,
+				"fh": 79.0,
+				"file": "units/a_g71_conductor.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"idle_b",
+					"move_b",
+					"landed",
+					"parked",
+					"bank_l",
+					"bank_r",
+					"damaged"
+				],
+				"fw": 97.0,
+				"g12_fit": {
+					"fitting": "RADAR DISC ABOVE THE ROTOR, AERIAL FARM",
+					"pad": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"g71": {
+					"base": "a_attack_heli",
+					"mark": "cond"
+				},
+				"ground_frames": [
+					"landed",
+					"parked"
+				],
+				"mask": "units/a_g71_conductor_mask.png",
+				"pivot": [
+					45.0,
+					45.0
+				],
+				"shadow": {
+					"fh": 16.0,
+					"file": "res://assets/art/g71_fires/units/a_g71_conductor_shadow.png",
+					"fw": 30.0,
+					"pivot": [
+						15.0,
+						8.0
+					]
+				},
+				"shadow_sheet": {
+					"facings": 8.0,
+					"fh": 79.0,
+					"file": "res://assets/art/g71_fires/units/a_g71_conductor_shadow_sheet.png",
+					"fw": 97.0,
+					"pivot": [
+						45.0,
+						45.0
+					]
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						14,
+						11,
+						61,
+						42
+					],
+					[
+						15,
+						6,
+						60,
+						51
+					],
+					[
+						15,
+						11,
+						60,
+						42
+					],
+					[
+						15,
+						12,
+						72,
+						37
+					],
+					[
+						15,
+						12,
+						61,
+						45
+					],
+					[
+						15,
+						12,
+						60,
+						49
+					],
+					[
+						15,
+						12,
+						60,
+						45
+					],
+					[
+						3,
+						12,
+						72,
+						37
+					]
+				]
+			}
+		},
+		"a_g71_maint_drone": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"move": [
+						"walk_0",
+						"walk_1",
+						"walk_2",
+						"walk_3",
+						"walk_4",
+						"walk_5"
+					],
+					"muzzle": [
+						[
+							16.0,
+							4.0
+						],
+						[
+							-1.0,
+							8.0
+						],
+						[
+							-17.0,
+							4.0
+						],
+						[
+							-24.0,
+							-5.0
+						],
+						[
+							-17.0,
+							-13.0
+						],
+						[
+							-1.0,
+							-17.0
+						],
+						[
+							16.0,
+							-13.0
+						],
+						[
+							23.0,
+							-5.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							1.0,
+							-19.0
+						],
+						[
+							0.0,
+							-18.0
+						],
+						[
+							-1.0,
+							-19.0
+						],
+						[
+							-1.0,
+							-21.0
+						],
+						[
+							-1.0,
+							-19.0
+						],
+						[
+							0.0,
+							-18.0
+						],
+						[
+							1.0,
+							-19.0
+						],
+						[
+							1.0,
+							-21.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 46.0,
+				"file": "units/a_g71_maint_drone.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"fire",
+					"work",
+					"walk_0",
+					"walk_1",
+					"walk_2",
+					"walk_3",
+					"walk_4",
+					"walk_5",
+					"recoil",
+					"damaged"
+				],
+				"fw": 54.0,
+				"g12_anim": {
+					"added": [
+						"walk_0",
+						"walk_1",
+						"walk_2",
+						"walk_3",
+						"walk_4",
+						"walk_5",
+						"recoil",
+						"damaged"
+					],
+					"kind": "walker"
+				},
+				"g71": {
+					"base": "m_maint_swarm",
+					"mark": "Human A drab + green repair cross"
+				},
+				"mask": "units/a_g71_maint_drone_mask.png",
+				"pivot": [
+					27.0,
+					31.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						13,
+						10,
+						29,
+						28
+					],
+					[
+						9,
+						11,
+						37,
+						29
+					],
+					[
+						12,
+						10,
+						29,
+						28
+					],
+					[
+						8,
+						8,
+						37,
+						32
+					],
+					[
+						12,
+						10,
+						29,
+						28
+					],
+					[
+						9,
+						11,
+						37,
+						29
+					],
+					[
+						13,
+						10,
+						29,
+						28
+					],
+					[
+						10,
+						8,
+						36,
+						32
+					]
+				]
+			}
+		},
+		"a_g71_mg_crew": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"alive_sheets": {
+					"1": {
+						"file": "units/a_g71_mg_crew_a1.png",
+						"mask": "units/a_g71_mg_crew_a1_mask.png"
+					},
+					"2": {
+						"file": "units/a_g71_mg_crew_a2.png",
+						"mask": "units/a_g71_mg_crew_a2_mask.png"
+					}
+				},
+				"anim61": {
+					"base": 7.0,
+					"v": 1.0
+				},
+				"anim7": {
+					"base": 35.0,
+					"v": 1.0
+				},
+				"armband7": {
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 43.0,
+				"file": "units/a_g71_mg_crew.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"fire",
+					"deployed",
+					"deploy",
+					"wounded",
+					"walk_0",
+					"walk_1",
+					"walk_2",
+					"walk_3",
+					"walk_4",
+					"walk_5",
+					"run_0",
+					"run_1",
+					"run_2",
+					"run_3",
+					"run_4",
+					"run_5",
+					"crouch",
+					"prone",
+					"crawl_0",
+					"crawl_1",
+					"fire_s",
+					"fire_c",
+					"fire_p",
+					"reload_0",
+					"reload_1",
+					"throw_0",
+					"throw_1",
+					"die_0",
+					"die_1",
+					"die_2",
+					"idle_0",
+					"idle_1",
+					"cwalk_0",
+					"cwalk_1",
+					"cwalk_2",
+					"cwalk_3",
+					"duck_0",
+					"duck_1",
+					"duck_2",
+					"duck_3",
+					"back_0",
+					"back_1",
+					"stumble",
+					"limp_0",
+					"limp_1",
+					"knock",
+					"kdown",
+					"unc",
+					"aid_0",
+					"aid_1",
+					"drag_0",
+					"drag_1",
+					"carry_0",
+					"carry_1",
+					"peek_l",
+					"peek_r",
+					"cower",
+					"drop"
+				],
+				"fw": 54.0,
+				"g12_fit": {
+					"fitting": "AMMUNITION CRATES AND SPARE BARREL CASE",
+					"pad": [
+						3.0,
+						0.0,
+						3.0,
+						7.0
+					]
+				},
+				"g71": {
+					"base": "a_hmg_team",
+					"mark": "crew_brass"
+				},
+				"mask": "units/a_g71_mg_crew_mask.png",
+				"pivot": [
+					27.0,
+					28.0
+				],
+				"squad_size": 3.0
+			},
+			"used": {
+				"idle": [
+					[
+						1,
+						7,
+						45,
+						32
+					],
+					[
+						1,
+						7,
+						51,
+						28
+					],
+					[
+						6,
+						7,
+						46,
+						31
+					],
+					[
+						8,
+						7,
+						34,
+						34
+					],
+					[
+						8,
+						7,
+						45,
+						34
+					],
+					[
+						2,
+						7,
+						51,
+						28
+					],
+					[
+						2,
+						7,
+						46,
+						35
+					],
+					[
+						14,
+						7,
+						31,
+						35
+					]
+				]
+			}
+		},
+		"a_hmg_team": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"alive_sheets": {
+					"1": {
+						"file": "units/a_hmg_team_a1.png",
+						"mask": "units/a_hmg_team_a1_mask.png"
+					},
+					"2": {
+						"file": "units/a_hmg_team_a2.png",
+						"mask": "units/a_hmg_team_a2_mask.png"
+					}
+				},
+				"anim61": {
+					"base": 7.0,
+					"v": 1.0
+				},
+				"anim7": {
+					"base": 35.0,
+					"v": 1.0
+				},
+				"armband7": {
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 43.0,
+				"file": "units/a_hmg_team.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"fire",
+					"deployed",
+					"deploy",
+					"wounded",
+					"walk_0",
+					"walk_1",
+					"walk_2",
+					"walk_3",
+					"walk_4",
+					"walk_5",
+					"run_0",
+					"run_1",
+					"run_2",
+					"run_3",
+					"run_4",
+					"run_5",
+					"crouch",
+					"prone",
+					"crawl_0",
+					"crawl_1",
+					"fire_s",
+					"fire_c",
+					"fire_p",
+					"reload_0",
+					"reload_1",
+					"throw_0",
+					"throw_1",
+					"die_0",
+					"die_1",
+					"die_2",
+					"idle_0",
+					"idle_1",
+					"cwalk_0",
+					"cwalk_1",
+					"cwalk_2",
+					"cwalk_3",
+					"duck_0",
+					"duck_1",
+					"duck_2",
+					"duck_3",
+					"back_0",
+					"back_1",
+					"stumble",
+					"limp_0",
+					"limp_1",
+					"knock",
+					"kdown",
+					"unc",
+					"aid_0",
+					"aid_1",
+					"drag_0",
+					"drag_1",
+					"carry_0",
+					"carry_1",
+					"peek_l",
+					"peek_r",
+					"cower",
+					"drop"
+				],
+				"fw": 52.0,
+				"g12_fit": {
+					"fitting": "SANDBAG ARC, AIR SIGHT ON A STAKE",
+					"pad": [
+						2.0,
+						2.0,
+						2.0,
+						5.0
+					]
+				},
+				"mask": "units/a_hmg_team_mask.png",
+				"pivot": [
+					26.0,
+					30.0
+				],
+				"squad_size": 3.0
+			},
+			"used": {
+				"idle": [
+					[
+						14,
+						2,
+						35,
+						40
+					],
+					[
+						7,
+						8,
+						44,
+						34
+					],
+					[
+						3,
+						9,
+						46,
+						33
+					],
+					[
+						4,
+						9,
+						37,
+						33
+					],
+					[
+						3,
+						9,
+						38,
+						32
+					],
+					[
+						1,
+						9,
+						44,
+						28
+					],
+					[
+						3,
+						6,
+						46,
+						31
+					],
+					[
+						14,
+						1,
+						34,
+						39
+					]
+				]
+			}
+		},
+		"a_laser_tank": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							51.0,
+							11.0
+						],
+						[
+							0.0,
+							23.0
+						],
+						[
+							-44.0,
+							7.0
+						],
+						[
+							-44.0,
+							-15.0
+						],
+						[
+							-41.0,
+							-36.0
+						],
+						[
+							0.0,
+							-36.0
+						],
+						[
+							40.0,
+							-36.0
+						],
+						[
+							51.0,
+							-15.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-31.0
+						],
+						[
+							0.0,
+							-32.0
+						],
+						[
+							0.0,
+							-28.0
+						],
+						[
+							0.0,
+							-25.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-25.0
+						],
+						[
+							0.0,
+							-21.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 60.0,
+				"file": "units/a_laser_tank.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 96.0,
+				"g12_fit": {
+					"fitting": "COOLING FIN STACK AND BEAM DIRECTOR ON THE REAR DECK",
+					"pad": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"mask": "units/a_laser_tank_mask.png",
+				"pivot": [
+					44.0,
+					36.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						13,
+						7,
+						69,
+						53
+					],
+					[
+						28,
+						3,
+						40,
+						57
+					],
+					[
+						13,
+						2,
+						69,
+						58
+					],
+					[
+						15,
+						6,
+						65,
+						47
+					],
+					[
+						13,
+						9,
+						69,
+						51
+					],
+					[
+						28,
+						7,
+						40,
+						53
+					],
+					[
+						13,
+						9,
+						69,
+						51
+					],
+					[
+						15,
+						11,
+						65,
+						42
+					]
+				]
+			}
+		},
+		"a_mlrs": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							12.0,
+							-23.0
+						],
+						[
+							0.0,
+							-20.0
+						],
+						[
+							-14.0,
+							-23.0
+						],
+						[
+							-18.0,
+							-29.0
+						],
+						[
+							-13.0,
+							-32.0
+						],
+						[
+							-4.0,
+							-34.0
+						],
+						[
+							12.0,
+							-35.0
+						],
+						[
+							17.0,
+							-29.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-35.0
+						],
+						[
+							0.0,
+							-35.0
+						],
+						[
+							0.0,
+							-35.0
+						],
+						[
+							0.0,
+							-28.0
+						],
+						[
+							0.0,
+							-33.0
+						],
+						[
+							0.0,
+							-38.0
+						],
+						[
+							0.0,
+							-40.0
+						],
+						[
+							0.0,
+							-36.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 64.0,
+				"file": "units/a_mlrs.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 84.0,
+				"g12_fit": {
+					"fitting": "RELOAD CRANE FOLDED OVER THE REAR, CAB BEACON",
+					"pad": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"mask": "units/a_mlrs_mask.png",
+				"pivot": [
+					42.0,
+					43.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						11,
+						6,
+						70,
+						58
+					],
+					[
+						26,
+						4,
+						41,
+						60
+					],
+					[
+						11,
+						5,
+						69,
+						59
+					],
+					[
+						13,
+						10,
+						66,
+						53
+					],
+					[
+						11,
+						8,
+						69,
+						56
+					],
+					[
+						26,
+						3,
+						41,
+						61
+					],
+					[
+						11,
+						1,
+						70,
+						63
+					],
+					[
+						13,
+						5,
+						67,
+						58
+					]
+				]
+			}
+		},
+		"a_transport_gunship": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"air": true,
+				"aircraft": "lift",
+				"alt_scale": {},
+				"altitude": 22.0,
+				"anim": {
+					"air": [
+						"idle",
+						"idle_b"
+					],
+					"move": [
+						"move",
+						"move_b"
+					],
+					"sling": [
+						"sling",
+						"sling_b"
+					]
+				},
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							9.0,
+							-2.0
+						],
+						[
+							-1.0,
+							0.0
+						],
+						[
+							-10.0,
+							-2.0
+						],
+						[
+							-14.0,
+							-8.0
+						],
+						[
+							-11.0,
+							-13.0
+						],
+						[
+							-1.0,
+							-15.0
+						],
+						[
+							10.0,
+							-13.0
+						],
+						[
+							13.0,
+							-8.0
+						]
+					],
+					"smoke": [
+						[
+							-8.0,
+							-33.0
+						],
+						[
+							2.0,
+							-39.0
+						],
+						[
+							8.0,
+							-33.0
+						],
+						[
+							10.0,
+							-20.0
+						],
+						[
+							8.0,
+							-32.0
+						],
+						[
+							2.0,
+							-21.0
+						],
+						[
+							-8.0,
+							-32.0
+						],
+						[
+							-10.0,
+							-20.0
+						]
+					],
+					"v": 1.0
+				},
+				"anim_fps": 10.0,
+				"bob": 2.0,
+				"facings": 8.0,
+				"fh": 83.0,
+				"file": "units/a_transport_gunship.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"idle_b",
+					"move_b",
+					"landed",
+					"parked",
+					"sling",
+					"sling_b",
+					"sling_hook",
+					"unload",
+					"bank_l",
+					"bank_r",
+					"damaged"
+				],
+				"fw": 105.0,
+				"g12_fit": {
+					"fitting": "STUB WINGS WITH ROCKET PODS, CHIN GUN",
+					"pad": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"ground_frames": [
+					"landed",
+					"parked",
+					"unload"
+				],
+				"mask": "units/a_transport_gunship_mask.png",
+				"pivot": [
+					49.0,
+					47.0
+				],
+				"shadow": {
+					"fh": 18.0,
+					"file": "res://assets/art/g5_air/units/a_transport_gunship_shadow.png",
+					"fw": 33.0,
+					"pivot": [
+						16.0,
+						9.0
+					]
+				},
+				"shadow_sheet": {
+					"facings": 8.0,
+					"fh": 83.0,
+					"file": "res://assets/art/g5_air/units/a_transport_gunship_shadow8.png",
+					"fw": 105.0,
+					"pivot": [
+						49.0,
+						47.0
+					]
+				},
+				"sling": {
+					"frame": "sling",
+					"hook_dz": 3.0,
+					"hook_frame": "sling_hook",
+					"load_dy": 14.0
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						15,
+						11,
+						67,
+						42
+					],
+					[
+						16,
+						6,
+						66,
+						49
+					],
+					[
+						16,
+						11,
+						67,
+						42
+					],
+					[
+						16,
+						11,
+						79,
+						41
+					],
+					[
+						16,
+						11,
+						67,
+						48
+					],
+					[
+						16,
+						11,
+						66,
+						53
+					],
+					[
+						15,
+						11,
+						67,
+						48
+					],
+					[
+						3,
+						11,
+						79,
+						41
+					]
+				]
+			}
+		},
+		"a_ugv": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							9.0,
+							-5.0
+						],
+						[
+							-1.0,
+							-4.0
+						],
+						[
+							-10.0,
+							-5.0
+						],
+						[
+							-14.0,
+							-11.0
+						],
+						[
+							-10.0,
+							-16.0
+						],
+						[
+							-1.0,
+							-17.0
+						],
+						[
+							9.0,
+							-16.0
+						],
+						[
+							13.0,
+							-11.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-1.0,
+							-18.0
+						],
+						[
+							0.0,
+							-20.0
+						],
+						[
+							1.0,
+							-21.0
+						],
+						[
+							0.0,
+							-18.0
+						],
+						[
+							-1.0,
+							-15.0
+						],
+						[
+							0.0,
+							-17.0
+						],
+						[
+							1.0,
+							-15.0
+						],
+						[
+							0.0,
+							-15.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 40.0,
+				"file": "units/a_ugv.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 48.0,
+				"g12_fit": {
+					"fitting": "SENSOR MAST WITH CAMERA HEAD",
+					"pad": [
+						0.0,
+						2.0,
+						0.0,
+						0.0
+					]
+				},
+				"mask": "units/a_ugv_mask.png",
+				"pivot": [
+					24.0,
+					27.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						6,
+						3,
+						38,
+						37
+					],
+					[
+						13,
+						1,
+						25,
+						37
+					],
+					[
+						7,
+						1,
+						37,
+						39
+					],
+					[
+						9,
+						4,
+						32,
+						32
+					],
+					[
+						6,
+						5,
+						38,
+						35
+					],
+					[
+						13,
+						6,
+						25,
+						32
+					],
+					[
+						7,
+						5,
+						37,
+						35
+					],
+					[
+						9,
+						4,
+						32,
+						32
+					]
+				]
+			}
+		},
+		"b_at_rocket_team": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"alive_sheets": {
+					"1": {
+						"file": "units/b_at_rocket_team_a1.png",
+						"mask": "units/b_at_rocket_team_a1_mask.png"
+					},
+					"2": {
+						"file": "units/b_at_rocket_team_a2.png",
+						"mask": "units/b_at_rocket_team_a2_mask.png"
+					}
+				},
+				"anim61": {
+					"base": 6.0,
+					"v": 1.0
+				},
+				"anim7": {
+					"base": 34.0,
+					"v": 1.0
+				},
+				"armband7": {
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 48.0,
+				"file": "units/b_at_rocket_team.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"fire",
+					"deployed",
+					"wounded",
+					"walk_0",
+					"walk_1",
+					"walk_2",
+					"walk_3",
+					"walk_4",
+					"walk_5",
+					"run_0",
+					"run_1",
+					"run_2",
+					"run_3",
+					"run_4",
+					"run_5",
+					"crouch",
+					"prone",
+					"crawl_0",
+					"crawl_1",
+					"fire_s",
+					"fire_c",
+					"fire_p",
+					"reload_0",
+					"reload_1",
+					"throw_0",
+					"throw_1",
+					"die_0",
+					"die_1",
+					"die_2",
+					"idle_0",
+					"idle_1",
+					"cwalk_0",
+					"cwalk_1",
+					"cwalk_2",
+					"cwalk_3",
+					"duck_0",
+					"duck_1",
+					"duck_2",
+					"duck_3",
+					"back_0",
+					"back_1",
+					"stumble",
+					"limp_0",
+					"limp_1",
+					"knock",
+					"kdown",
+					"unc",
+					"aid_0",
+					"aid_1",
+					"drag_0",
+					"drag_1",
+					"carry_0",
+					"carry_1",
+					"peek_l",
+					"peek_r",
+					"cower",
+					"drop"
+				],
+				"fw": 68.0,
+				"g12_fit": {
+					"fitting": "ROCKET CRATE, TWO SPARE ROCKETS",
+					"pad": [
+						10.0,
+						3.0,
+						10.0,
+						9.0
+					]
+				},
+				"mask": "units/b_at_rocket_team_mask.png",
+				"pivot": [
+					34.0,
+					31.0
+				],
+				"squad_size": 3.0
+			},
+			"used": {
+				"idle": [
+					[
+						20,
+						3,
+						36,
+						35
+					],
+					[
+						22,
+						10,
+						45,
+						28
+					],
+					[
+						17,
+						10,
+						47,
+						33
+					],
+					[
+						16,
+						10,
+						33,
+						37
+					],
+					[
+						12,
+						10,
+						37,
+						37
+					],
+					[
+						1,
+						10,
+						48,
+						28
+					],
+					[
+						4,
+						8,
+						45,
+						30
+					],
+					[
+						20,
+						1,
+						29,
+						37
+					]
+				]
+			}
+		},
+		"b_commander": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"alive_sheets": {},
+				"anim61": {
+					"base": 6.0,
+					"v": 1.0
+				},
+				"anim7": {
+					"base": 34.0,
+					"v": 1.0
+				},
+				"armband7": {
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 51.0,
+				"file": "units/b_commander.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"fire",
+					"command",
+					"wounded",
+					"walk_0",
+					"walk_1",
+					"walk_2",
+					"walk_3",
+					"walk_4",
+					"walk_5",
+					"run_0",
+					"run_1",
+					"run_2",
+					"run_3",
+					"run_4",
+					"run_5",
+					"crouch",
+					"prone",
+					"crawl_0",
+					"crawl_1",
+					"fire_s",
+					"fire_c",
+					"fire_p",
+					"reload_0",
+					"reload_1",
+					"throw_0",
+					"throw_1",
+					"die_0",
+					"die_1",
+					"die_2",
+					"idle_0",
+					"idle_1",
+					"cwalk_0",
+					"cwalk_1",
+					"cwalk_2",
+					"cwalk_3",
+					"duck_0",
+					"duck_1",
+					"duck_2",
+					"duck_3",
+					"back_0",
+					"back_1",
+					"stumble",
+					"limp_0",
+					"limp_1",
+					"knock",
+					"kdown",
+					"unc",
+					"aid_0",
+					"aid_1",
+					"drag_0",
+					"drag_1",
+					"carry_0",
+					"carry_1",
+					"peek_l",
+					"peek_r",
+					"cower",
+					"drop"
+				],
+				"fw": 52.0,
+				"g12_fit": {
+					"fitting": "PLANTED STANDARD, MAP TABLE",
+					"pad": [
+						2.0,
+						13.0,
+						2.0,
+						2.0
+					]
+				},
+				"mask": "units/b_commander_mask.png",
+				"pivot": [
+					26.0,
+					41.0
+				],
+				"squad_size": 1.0
+			},
+			"used": {
+				"idle": [
+					[
+						4,
+						10,
+						47,
+						34
+					],
+					[
+						5,
+						5,
+						39,
+						45
+					],
+					[
+						17,
+						1,
+						18,
+						49
+					],
+					[
+						9,
+						5,
+						29,
+						45
+					],
+					[
+						1,
+						8,
+						48,
+						36
+					],
+					[
+						8,
+						16,
+						39,
+						31
+					],
+					[
+						17,
+						18,
+						17,
+						26
+					],
+					[
+						14,
+						16,
+						29,
+						31
+					]
+				]
+			}
+		},
+		"b_grenadiers": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"alive_sheets": {
+					"1": {
+						"file": "units/b_grenadiers_a1.png",
+						"mask": "units/b_grenadiers_a1_mask.png"
+					},
+					"2": {
+						"file": "units/b_grenadiers_a2.png",
+						"mask": "units/b_grenadiers_a2_mask.png"
+					},
+					"3": {
+						"file": "units/b_grenadiers_a3.png",
+						"mask": "units/b_grenadiers_a3_mask.png"
+					}
+				},
+				"anim61": {
+					"base": 5.0,
+					"v": 1.0
+				},
+				"anim7": {
+					"base": 33.0,
+					"v": 1.0
+				},
+				"armband7": {
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 44.0,
+				"file": "units/b_grenadiers.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"fire",
+					"wounded",
+					"walk_0",
+					"walk_1",
+					"walk_2",
+					"walk_3",
+					"walk_4",
+					"walk_5",
+					"run_0",
+					"run_1",
+					"run_2",
+					"run_3",
+					"run_4",
+					"run_5",
+					"crouch",
+					"prone",
+					"crawl_0",
+					"crawl_1",
+					"fire_s",
+					"fire_c",
+					"fire_p",
+					"reload_0",
+					"reload_1",
+					"throw_0",
+					"throw_1",
+					"die_0",
+					"die_1",
+					"die_2",
+					"idle_0",
+					"idle_1",
+					"cwalk_0",
+					"cwalk_1",
+					"cwalk_2",
+					"cwalk_3",
+					"duck_0",
+					"duck_1",
+					"duck_2",
+					"duck_3",
+					"back_0",
+					"back_1",
+					"stumble",
+					"limp_0",
+					"limp_1",
+					"knock",
+					"kdown",
+					"unc",
+					"aid_0",
+					"aid_1",
+					"drag_0",
+					"drag_1",
+					"carry_0",
+					"carry_1",
+					"peek_l",
+					"peek_r",
+					"cower",
+					"drop"
+				],
+				"fw": 66.0,
+				"g12_fit": {
+					"fitting": "OPEN GRENADE CRATE, RANGE STAKE",
+					"pad": [
+						9.0,
+						0.0,
+						9.0,
+						8.0
+					]
+				},
+				"mask": "units/b_grenadiers_mask.png",
+				"pivot": [
+					33.0,
+					28.0
+				],
+				"squad_size": 4.0
+			},
+			"used": {
+				"idle": [
+					[
+						2,
+						5,
+						53,
+						33
+					],
+					[
+						1,
+						5,
+						56,
+						31
+					],
+					[
+						12,
+						3,
+						39,
+						36
+					],
+					[
+						14,
+						2,
+						37,
+						38
+					],
+					[
+						11,
+						5,
+						53,
+						31
+					],
+					[
+						9,
+						5,
+						56,
+						31
+					],
+					[
+						17,
+						2,
+						38,
+						41
+					],
+					[
+						17,
+						1,
+						37,
+						42
+					]
+				]
+			}
+		},
+		"cn_vanta_b": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"air": true,
+				"altitude": 150.0,
+				"anim": {
+					"air": [
+						"idle",
+						"idle_b"
+					],
+					"move": [
+						"move",
+						"move_b"
+					]
+				},
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							19.0,
+							3.0
+						],
+						[
+							-1.0,
+							-1.0
+						],
+						[
+							-30.0,
+							7.0
+						],
+						[
+							-21.0,
+							-10.0
+						],
+						[
+							-13.0,
+							-17.0
+						],
+						[
+							0.0,
+							31.0
+						],
+						[
+							26.0,
+							-21.0
+						],
+						[
+							24.0,
+							-10.0
+						]
+					],
+					"smoke": [
+						[
+							-3.0,
+							-69.0
+						],
+						[
+							0.0,
+							-81.0
+						],
+						[
+							3.0,
+							-69.0
+						],
+						[
+							0.0,
+							-49.0
+						],
+						[
+							3.0,
+							-51.0
+						],
+						[
+							0.0,
+							-60.0
+						],
+						[
+							-3.0,
+							-51.0
+						],
+						[
+							0.0,
+							-49.0
+						]
+					],
+					"v": 1.0
+				},
+				"anim_fps": 6.0,
+				"bob": 1.0,
+				"facings": 8.0,
+				"fh": 144.0,
+				"file": "units/cn_vanta_b.png",
+				"frames": [
+					"idle",
+					"idle_b",
+					"move",
+					"move_b",
+					"landed",
+					"fire",
+					"damaged",
+					"bank_l",
+					"bank_r"
+				],
+				"fw": 208.0,
+				"g12_fit": {
+					"fitting": "HUMAN B PAINT, EXHAUST STACKS, VENTRAL SEARCHLIGHT",
+					"pad": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"g7": {
+					"altitude_m": {
+						"damaged": 0.7,
+						"fire": 0.7,
+						"flight": 0.9,
+						"flight_b": 0.9,
+						"hover": 0.7,
+						"hover_b": 0.7,
+						"landed": 0.0
+					},
+					"budget": 3145728.0,
+					"bytes": 2148160.0,
+					"class": "air",
+					"deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
+					"detail_level": "DL7-3",
+					"line": "counter_nanite",
+					"loadout": {
+						"nose": "cannon",
+						"rear": "flares",
+						"side": "missiles"
+					},
+					"mirror": -1.0,
+					"mounts_m": {
+						"nose": [
+							5.59999990463257,
+							0.0,
+							0.800000011920929
+						],
+						"rear": [
+							-6.0,
+							0.0,
+							1.35000002384186
+						],
+						"side": [
+							0.600000023841858,
+							1.75,
+							1.10000002384186
+						]
+					},
+					"raw_bytes": 8626176.0,
+					"sample": "air",
+					"scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+					"size_m": [
+						14.0,
+						6.7,
+						3.5
+					]
+				},
+				"mask": "units/cn_vanta_b_mask.png",
+				"pivot": [
+					104.0,
+					92.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						38,
+						21,
+						127,
+						101
+					],
+					[
+						60,
+						9,
+						93,
+						126
+					],
+					[
+						44,
+						21,
+						131,
+						101
+					],
+					[
+						20,
+						38,
+						176,
+						77
+					],
+					[
+						44,
+						39,
+						131,
+						87
+					],
+					[
+						60,
+						30,
+						93,
+						106
+					],
+					[
+						38,
+						39,
+						128,
+						87
+					],
+					[
+						20,
+						37,
+						170,
+						78
+					]
+				]
+			}
+		},
+		"g71_hunter_tank": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							51.0,
+							11.0
+						],
+						[
+							0.0,
+							23.0
+						],
+						[
+							-44.0,
+							7.0
+						],
+						[
+							-44.0,
+							-15.0
+						],
+						[
+							-41.0,
+							-36.0
+						],
+						[
+							0.0,
+							-36.0
+						],
+						[
+							40.0,
+							-36.0
+						],
+						[
+							51.0,
+							-15.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-31.0
+						],
+						[
+							0.0,
+							-32.0
+						],
+						[
+							0.0,
+							-28.0
+						],
+						[
+							0.0,
+							-25.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-25.0
+						],
+						[
+							0.0,
+							-21.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 60.0,
+				"file": "units/g71_hunter_tank.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 96.0,
+				"g12_fit": {
+					"fitting": "PANORAMIC SIGHT MAST, MISSILE BOX ON THE TURRET SIDE",
+					"pad": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"g71": {
+					"base": "a_laser_tank",
+					"mark": "hunter",
+					"src_group": "g6_units"
+				},
+				"mask": "units/g71_hunter_tank_mask.png",
+				"pivot": [
+					44.0,
+					36.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						13,
+						7,
+						69,
+						53
+					],
+					[
+						28,
+						3,
+						40,
+						57
+					],
+					[
+						13,
+						2,
+						69,
+						58
+					],
+					[
+						15,
+						6,
+						65,
+						47
+					],
+					[
+						13,
+						9,
+						69,
+						51
+					],
+					[
+						28,
+						7,
+						40,
+						53
+					],
+					[
+						13,
+						9,
+						69,
+						51
+					],
+					[
+						15,
+						11,
+						65,
+						42
+					]
+				]
+			}
+		},
+		"g71_robot_mule": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							21.0,
+							0.0
+						],
+						[
+							-9.0,
+							7.0
+						],
+						[
+							-22.0,
+							0.0
+						],
+						[
+							-22.0,
+							-12.0
+						],
+						[
+							-21.0,
+							-21.0
+						],
+						[
+							-8.0,
+							-27.0
+						],
+						[
+							20.0,
+							-21.0
+						],
+						[
+							21.0,
+							-14.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-28.0
+						],
+						[
+							0.0,
+							-28.0
+						],
+						[
+							0.0,
+							-28.0
+						],
+						[
+							0.0,
+							-22.0
+						],
+						[
+							0.0,
+							-25.0
+						],
+						[
+							0.0,
+							-25.0
+						],
+						[
+							0.0,
+							-25.0
+						],
+						[
+							0.0,
+							-22.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 60.0,
+				"file": "units/g71_robot_mule.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 64.0,
+				"g12_fit": {
+					"fitting": "CARGO FRAME WITH CRATES, WHIP AERIAL",
+					"pad": [
+						0.0,
+						6.0,
+						0.0,
+						0.0
+					]
+				},
+				"g71": {
+					"base": "a_ambulance",
+					"mark": "mule",
+					"src_group": "g5_units"
+				},
+				"mask": "units/g71_robot_mule_mask.png",
+				"pivot": [
+					32.0,
+					41.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						10,
+						1,
+						53,
+						59
+					],
+					[
+						19,
+						11,
+						31,
+						49
+					],
+					[
+						10,
+						5,
+						53,
+						55
+					],
+					[
+						10,
+						9,
+						53,
+						47
+					],
+					[
+						10,
+						11,
+						53,
+						49
+					],
+					[
+						19,
+						14,
+						31,
+						46
+					],
+					[
+						10,
+						8,
+						53,
+						52
+					],
+					[
+						10,
+						4,
+						53,
+						52
+					]
+				]
+			}
+		},
+		"g71_ugv_mg": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							9.0,
+							-5.0
+						],
+						[
+							-1.0,
+							-4.0
+						],
+						[
+							-10.0,
+							-5.0
+						],
+						[
+							-14.0,
+							-11.0
+						],
+						[
+							-10.0,
+							-16.0
+						],
+						[
+							-1.0,
+							-17.0
+						],
+						[
+							9.0,
+							-16.0
+						],
+						[
+							13.0,
+							-11.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-1.0,
+							-18.0
+						],
+						[
+							0.0,
+							-20.0
+						],
+						[
+							1.0,
+							-21.0
+						],
+						[
+							0.0,
+							-18.0
+						],
+						[
+							-1.0,
+							-15.0
+						],
+						[
+							0.0,
+							-17.0
+						],
+						[
+							1.0,
+							-15.0
+						],
+						[
+							0.0,
+							-15.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 38.0,
+				"file": "units/g71_ugv_mg.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 48.0,
+				"g12_fit": {
+					"fitting": "GUN SHIELD AND AMMUNITION RACK",
+					"pad": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"g71": {
+					"base": "a_ugv",
+					"mark": "ugv",
+					"src_group": "g6_units"
+				},
+				"mask": "units/g71_ugv_mg_mask.png",
+				"pivot": [
+					24.0,
+					25.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						6,
+						5,
+						38,
+						33
+					],
+					[
+						13,
+						3,
+						25,
+						33
+					],
+					[
+						7,
+						2,
+						37,
+						36
+					],
+					[
+						9,
+						5,
+						32,
+						29
+					],
+					[
+						6,
+						6,
+						38,
+						32
+					],
+					[
+						13,
+						6,
+						25,
+						30
+					],
+					[
+						7,
+						6,
+						37,
+						32
+					],
+					[
+						9,
+						6,
+						32,
+						28
+					]
+				]
+			}
+		},
+		"g7_a_strike_drone": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"air": true,
+				"altitude": 16.0,
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							11.0,
+							0.0
+						],
+						[
+							-5.0,
+							4.0
+						],
+						[
+							-12.0,
+							0.0
+						],
+						[
+							-11.0,
+							-4.0
+						],
+						[
+							-12.0,
+							-3.0
+						],
+						[
+							-6.0,
+							-8.0
+						],
+						[
+							11.0,
+							-3.0
+						],
+						[
+							10.0,
+							-5.0
+						]
+					],
+					"smoke": [
+						[
+							0.0,
+							-9.0
+						],
+						[
+							0.0,
+							-9.0
+						],
+						[
+							1.0,
+							-10.0
+						],
+						[
+							0.0,
+							-10.0
+						],
+						[
+							0.0,
+							-9.0
+						],
+						[
+							0.0,
+							-9.0
+						],
+						[
+							-1.0,
+							-10.0
+						],
+						[
+							0.0,
+							-10.0
+						]
+					],
+					"v": 1.0
+				},
+				"bob": 1.0,
+				"facings": 8.0,
+				"fh": 34.0,
+				"file": "units/g7_a_strike_drone.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"bank_l",
+					"bank_r",
+					"release",
+					"dive",
+					"trail",
+					"damaged"
+				],
+				"fw": 38.0,
+				"g12_fit": {
+					"fitting": "TWIN TAIL FINS, UNDERSLUNG MUNITION",
+					"pad": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"g7": {
+					"art": "ART7B",
+					"budget": 3145728.0,
+					"bytes": 60928.0,
+					"class": "air",
+					"detail_level": "DL7-3",
+					"kind": "strike",
+					"raw_bytes": 372096.0,
+					"scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+				},
+				"mask": "units/g7_a_strike_drone_mask.png",
+				"pivot": [
+					19.0,
+					21.0
+				],
+				"shadow": {
+					"fh": 7.0,
+					"file": "res://assets/art/drone7/units/g7_drone_shadow.png",
+					"fw": 13.0,
+					"pivot": [
+						6.0,
+						3.0
+					]
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						5,
+						2,
+						26,
+						21
+					],
+					[
+						7,
+						3,
+						24,
+						20
+					],
+					[
+						8,
+						2,
+						25,
+						21
+					],
+					[
+						7,
+						6,
+						26,
+						17
+					],
+					[
+						7,
+						10,
+						26,
+						13
+					],
+					[
+						7,
+						10,
+						24,
+						13
+					],
+					[
+						5,
+						9,
+						25,
+						14
+					],
+					[
+						5,
+						6,
+						26,
+						17
+					]
+				]
+			}
+		},
+		"g8_b_cargo_carrier": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							29.0,
+							-1.0
+						],
+						[
+							-8.0,
+							11.0
+						],
+						[
+							-30.0,
+							-1.0
+						],
+						[
+							-30.0,
+							-1.0
+						],
+						[
+							-28.0,
+							-13.0
+						],
+						[
+							-6.0,
+							-28.0
+						],
+						[
+							27.0,
+							-13.0
+						],
+						[
+							29.0,
+							-7.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							1.0,
+							-27.0
+						],
+						[
+							0.0,
+							-24.0
+						],
+						[
+							1.0,
+							-22.0
+						],
+						[
+							0.0,
+							-17.0
+						],
+						[
+							1.0,
+							-19.0
+						],
+						[
+							0.0,
+							-20.0
+						],
+						[
+							1.0,
+							-19.0
+						],
+						[
+							0.0,
+							-23.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 52.0,
+				"file": "units/g8_b_cargo_carrier.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 64.0,
+				"g12_fit": {
+					"fitting": "EXHAUST STACK, TARPED LOAD, STAKE SIDES",
+					"pad": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"g7": {
+					"art": "ART8C",
+					"budget": 2097152.0,
+					"bytes": 228932.0,
+					"class": "vehicle",
+					"detail_level": "DL7-3",
+					"faction": "human_b",
+					"key_frames": [
+						"idle",
+						"move",
+						"fire",
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"mirror": -1.0,
+					"raw_bytes": 745472.0,
+					"scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+					"size_m": [
+						3.4,
+						2.1,
+						1.95
+					]
+				},
+				"mask": "units/g8_b_cargo_carrier_mask.png",
+				"pivot": [
+					32.0,
+					33.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						8,
+						4,
+						49,
+						41
+					],
+					[
+						13,
+						6,
+						40,
+						39
+					],
+					[
+						9,
+						6,
+						47,
+						39
+					],
+					[
+						11,
+						11,
+						44,
+						30
+					],
+					[
+						9,
+						8,
+						47,
+						37
+					],
+					[
+						13,
+						3,
+						40,
+						42
+					],
+					[
+						8,
+						2,
+						48,
+						43
+					],
+					[
+						9,
+						5,
+						45,
+						36
+					]
+				]
+			}
+		},
+		"m_colossus": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"move": [
+						"walk_0",
+						"walk_1",
+						"walk_2",
+						"walk_3",
+						"walk_4",
+						"walk_5"
+					],
+					"muzzle": [
+						[
+							39.0,
+							0.0
+						],
+						[
+							22.0,
+							13.0
+						],
+						[
+							-37.0,
+							0.0
+						],
+						[
+							-54.0,
+							-39.0
+						],
+						[
+							-45.0,
+							-62.0
+						],
+						[
+							0.0,
+							-66.0
+						],
+						[
+							44.0,
+							-62.0
+						],
+						[
+							53.0,
+							-39.0
+						]
+					],
+					"pulse": "pulse",
+					"recoil": "recoil",
+					"smoke": [
+						[
+							2.0,
+							-56.0
+						],
+						[
+							2.0,
+							-59.0
+						],
+						[
+							2.0,
+							-60.0
+						],
+						[
+							-6.0,
+							-57.0
+						],
+						[
+							2.0,
+							-58.0
+						],
+						[
+							2.0,
+							-63.0
+						],
+						[
+							2.0,
+							-58.0
+						],
+						[
+							8.0,
+							-52.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 92.0,
+				"file": "units/m_colossus.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"fire",
+					"scale",
+					"walk_0",
+					"walk_1",
+					"walk_2",
+					"walk_3",
+					"walk_4",
+					"walk_5",
+					"recoil",
+					"damaged",
+					"pulse"
+				],
+				"fw": 108.0,
+				"g12_fit": {
+					"fitting": "DORSAL SPINE ARRAY, SHOULDER PYLONS",
+					"pad": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"g9": {
+					"base": "m_colossus",
+					"blend": "hive9",
+					"silhouette": "colossus"
+				},
+				"mask": "units/m_colossus_mask.png",
+				"pivot": [
+					54.0,
+					66.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						17,
+						5,
+						77,
+						80
+					],
+					[
+						27,
+						4,
+						60,
+						76
+					],
+					[
+						17,
+						4,
+						77,
+						81
+					],
+					[
+						11,
+						7,
+						76,
+						73
+					],
+					[
+						17,
+						6,
+						77,
+						79
+					],
+					[
+						27,
+						1,
+						60,
+						79
+					],
+					[
+						17,
+						6,
+						77,
+						79
+					],
+					[
+						26,
+						8,
+						71,
+						72
+					]
+				]
+			}
+		},
+		"x_ambush_cell": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ambush_cell.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ambush",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "LEAF CAPE"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_ambush_cell_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						25,
+						2,
+						31,
+						58
+					],
+					[
+						25,
+						2,
+						31,
+						58
+					],
+					[
+						29,
+						2,
+						27,
+						58
+					],
+					[
+						29,
+						2,
+						27,
+						58
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					]
+				]
+			}
+		},
+		"x_anchor_medic": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_anchor_medic.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "anchor_medic",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_death_strike",
+					"unique_air": false
+				},
+				"mask": "units/x_anchor_medic_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_anchor_tech": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_anchor_tech.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "anchor_tech",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_death_strike",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "FRAME PACK, TRIPOD LEGS"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_anchor_tech_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						22,
+						0,
+						35,
+						60
+					],
+					[
+						26,
+						0,
+						32,
+						60
+					],
+					[
+						26,
+						0,
+						32,
+						60
+					],
+					[
+						24,
+						0,
+						33,
+						60
+					],
+					[
+						24,
+						0,
+						33,
+						60
+					],
+					[
+						28,
+						0,
+						29,
+						60
+					],
+					[
+						28,
+						0,
+						29,
+						60
+					],
+					[
+						22,
+						0,
+						35,
+						60
+					]
+				]
+			}
+		},
+		"x_backdoor_hacker": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_backdoor_hacker.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "hacker",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"mask": "units/x_backdoor_hacker_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						29,
+						4,
+						27,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						4,
+						27,
+						56
+					]
+				]
+			}
+		},
+		"x_broker": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_broker.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "broker",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "BRIMMED HAT, CASE"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_broker_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						29,
+						0,
+						28,
+						60
+					],
+					[
+						23,
+						0,
+						33,
+						60
+					],
+					[
+						23,
+						0,
+						33,
+						60
+					],
+					[
+						25,
+						2,
+						31,
+						58
+					],
+					[
+						25,
+						2,
+						31,
+						58
+					],
+					[
+						29,
+						2,
+						27,
+						58
+					],
+					[
+						29,
+						2,
+						27,
+						58
+					],
+					[
+						29,
+						0,
+						28,
+						60
+					]
+				]
+			}
+		},
+		"x_captured_tank": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							29.0,
+							-4.0
+						],
+						[
+							-31.0,
+							-4.0
+						],
+						[
+							-31.0,
+							-4.0
+						],
+						[
+							-31.0,
+							-33.0
+						],
+						[
+							-31.0,
+							-33.0
+						],
+						[
+							29.0,
+							-34.0
+						],
+						[
+							29.0,
+							-34.0
+						],
+						[
+							29.0,
+							-4.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-2.0,
+							-29.0
+						],
+						[
+							2.0,
+							-29.0
+						],
+						[
+							2.0,
+							-29.0
+						],
+						[
+							-2.0,
+							-33.0
+						],
+						[
+							-2.0,
+							-33.0
+						],
+						[
+							2.0,
+							-33.0
+						],
+						[
+							2.0,
+							-33.0
+						],
+						[
+							-2.0,
+							-29.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_captured_tank.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "tracked",
+					"owner_look_approved": true,
+					"profile": "turret"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_captured_tank_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						0,
+						23,
+						77,
+						41
+					],
+					[
+						3,
+						23,
+						77,
+						41
+					],
+					[
+						3,
+						23,
+						77,
+						41
+					],
+					[
+						0,
+						19,
+						77,
+						45
+					],
+					[
+						0,
+						19,
+						77,
+						45
+					],
+					[
+						3,
+						19,
+						77,
+						45
+					],
+					[
+						3,
+						19,
+						77,
+						45
+					],
+					[
+						0,
+						23,
+						77,
+						41
+					]
+				]
+			}
+		},
+		"x_cell_at": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_cell_at.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "at",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "ROCKET TUBE SLUNG ON THE BACK"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_cell_at_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						0,
+						28,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						25,
+						0,
+						31,
+						60
+					],
+					[
+						25,
+						0,
+						31,
+						60
+					],
+					[
+						29,
+						0,
+						27,
+						60
+					],
+					[
+						29,
+						0,
+						27,
+						60
+					],
+					[
+						28,
+						0,
+						28,
+						60
+					]
+				]
+			}
+		},
+		"x_cell_medic": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_cell_medic.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "medic",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"mask": "units/x_cell_medic_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						29,
+						4,
+						27,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						4,
+						27,
+						56
+					]
+				]
+			}
+		},
+		"x_cell_rifle": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_cell_rifle.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "locked_template",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"mask": "units/x_cell_rifle_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						29,
+						4,
+						27,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						4,
+						27,
+						56
+					]
+				]
+			}
+		},
+		"x_cell_sapper": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_cell_sapper.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "sapper",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "SHOVEL AND SATCHEL"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_cell_sapper_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						25,
+						0,
+						31,
+						60
+					],
+					[
+						25,
+						0,
+						31,
+						60
+					],
+					[
+						29,
+						0,
+						27,
+						60
+					],
+					[
+						29,
+						0,
+						27,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					]
+				]
+			}
+		},
+		"x_death_assault": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_death_assault.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "death_assault",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_death_strike",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "SLUNG SHIELD, SHOULDER PLATES"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_death_assault_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						25,
+						1,
+						32,
+						59
+					],
+					[
+						24,
+						1,
+						33,
+						59
+					],
+					[
+						24,
+						1,
+						33,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						25,
+						1,
+						32,
+						59
+					]
+				]
+			}
+		},
+		"x_death_recon": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_death_recon.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "death_recon",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_death_strike",
+					"unique_air": false
+				},
+				"mask": "units/x_death_recon_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_death_strike": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_death_strike.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "locked_template",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_death_strike",
+					"unique_air": false
+				},
+				"mask": "units/x_death_strike_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_exo_mule": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							29.0,
+							-2.0
+						],
+						[
+							-10.0,
+							9.0
+						],
+						[
+							-30.0,
+							-2.0
+						],
+						[
+							-30.0,
+							-16.0
+						],
+						[
+							-30.0,
+							-16.0
+						],
+						[
+							7.0,
+							-28.0
+						],
+						[
+							29.0,
+							-16.0
+						],
+						[
+							29.0,
+							-3.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-27.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_exo_mule.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "scout",
+					"owner_look_approved": true,
+					"profile": "cargo"
+				},
+				"g12_anim": {
+					"added": [
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_exo_mule_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					]
+				]
+			}
+		},
+		"x_ghost_ace_01": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_ace_01.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_ace_1",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_ace_01_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_01_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_01_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_01_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_01_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_01_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_01_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_01_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_01_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_01_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_01_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_01_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_01_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_01_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_01_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_ace_02": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_ace_02.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_ace_2",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_ace_02_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_02_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_02_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_02_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_02_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_02_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_02_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_02_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_02_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_02_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_02_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_02_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_02_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_02_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_02_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_ace_03": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_ace_03.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_ace_3",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_ace_03_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_03_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_03_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_03_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_03_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_03_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_03_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_03_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_03_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_03_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_03_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_03_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_03_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_03_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_03_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_ace_04": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_ace_04.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_ace_4",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_ace_04_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_04_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_04_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_04_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_04_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_04_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_04_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_04_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_04_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_04_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_04_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_04_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_04_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_04_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_04_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_ace_05": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_ace_05.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_ace_5",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_ace_05_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_05_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_05_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_05_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_05_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_05_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_05_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_05_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_05_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_05_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_05_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_05_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_05_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_05_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_05_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_ace_06": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_ace_06.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_ace_6",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_ace_06_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_06_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_06_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_06_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_06_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_06_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_06_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_06_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_06_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_06_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_06_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_06_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_06_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_06_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_06_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_ace_07": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_ace_07.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_ace_7",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_ace_07_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_07_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_07_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_07_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_07_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_07_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_07_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_07_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_07_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_07_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_07_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_07_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_07_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_07_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_07_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_ace_08": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_ace_08.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_ace_8",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_ace_08_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_08_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_08_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_08_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_08_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_08_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_08_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_08_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_08_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_08_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_08_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_08_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_08_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_08_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_08_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_ace_09": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_ace_09.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_ace_9",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_ace_09_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_09_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_09_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_09_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_09_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_09_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_09_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_09_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_09_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_09_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_09_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_09_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_09_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_ace_09_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_ace_09_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_base": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_base.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_base",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_base_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_base_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_base_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_base_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_base_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_base_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_base_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_base_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_base_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_base_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_base_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_base_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_base_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_base_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_base_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_drone_carrier": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							38.0,
+							0.0
+						],
+						[
+							-17.0,
+							9.0
+						],
+						[
+							-39.0,
+							0.0
+						],
+						[
+							-39.0,
+							-13.0
+						],
+						[
+							-38.0,
+							-18.0
+						],
+						[
+							11.0,
+							-32.0
+						],
+						[
+							37.0,
+							-18.0
+						],
+						[
+							38.0,
+							0.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-31.0
+						],
+						[
+							0.0,
+							-31.0
+						],
+						[
+							0.0,
+							-31.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-31.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_drone_carrier.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "heavy",
+					"owner_look_approved": true,
+					"profile": "drone trays"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_ghost_drone_carrier_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						1,
+						21,
+						78,
+						43
+					],
+					[
+						1,
+						21,
+						78,
+						43
+					],
+					[
+						1,
+						21,
+						78,
+						43
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						21,
+						78,
+						43
+					]
+				]
+			}
+		},
+		"x_ghost_infiltrator": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_infiltrator.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "ROPE COIL, GRAPNEL"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_ghost_infiltrator_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						24,
+						0,
+						32,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						25,
+						1,
+						31,
+						59
+					],
+					[
+						25,
+						1,
+						31,
+						59
+					],
+					[
+						28,
+						1,
+						28,
+						59
+					],
+					[
+						28,
+						1,
+						28,
+						59
+					],
+					[
+						24,
+						0,
+						32,
+						60
+					]
+				]
+			}
+		},
+		"x_ghost_judge": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_judge.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_judge",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_judge_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_judge_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_judge_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_judge_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_judge_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_judge_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_judge_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_judge_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_judge_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_judge_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_judge_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_judge_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_judge_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_judge_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_judge_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_mk1": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_mk1.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_mk1",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_mk1_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk1_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk1_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk1_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk1_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk1_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk1_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk1_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk1_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk1_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk1_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk1_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk1_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk1_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk1_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_mk2": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_mk2.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_mk2",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_mk2_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk2_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk2_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk2_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk2_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk2_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk2_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk2_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk2_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk2_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk2_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk2_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk2_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk2_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk2_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_mk3": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_mk3.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_mk3",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_mk3_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk3_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk3_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk3_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk3_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk3_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk3_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk3_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk3_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk3_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk3_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk3_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk3_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_mk3_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_mk3_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_runner": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							-16.0,
+							-29.0
+						],
+						[
+							14.0,
+							-29.0
+						],
+						[
+							14.0,
+							-29.0
+						],
+						[
+							14.0,
+							-14.0
+						],
+						[
+							14.0,
+							-14.0
+						],
+						[
+							-16.0,
+							-14.0
+						],
+						[
+							-16.0,
+							-14.0
+						],
+						[
+							-16.0,
+							-29.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-28.0
+						],
+						[
+							0.0,
+							-28.0
+						],
+						[
+							0.0,
+							-28.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-28.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_runner.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "scout",
+					"owner_look_approved": true,
+					"profile": "sensor"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_ghost_runner_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						10,
+						24,
+						62,
+						40
+					],
+					[
+						10,
+						24,
+						62,
+						40
+					],
+					[
+						10,
+						24,
+						62,
+						40
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						24,
+						62,
+						40
+					]
+				]
+			}
+		},
+		"x_ghost_sergeant": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_sergeant.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_sergeant",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_sergeant_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_sergeant_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_sergeant_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_sergeant_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_sergeant_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_sergeant_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_sergeant_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_sergeant_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_sergeant_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_sergeant_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_sergeant_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_sergeant_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_sergeant_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_sergeant_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_sergeant_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_shade": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_shade.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_shade",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_shade_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_shade_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_shade_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_shade_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_shade_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_shade_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_shade_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_shade_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_shade_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_shade_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_shade_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_shade_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_shade_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_shade_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_shade_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_ghost_warden": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_ghost_warden.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"anim_states": [
+						"idle",
+						"walk_a",
+						"walk_b",
+						"run_0",
+						"fire",
+						"hit",
+						"die_0"
+					],
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"camo_is_anim_crop": true,
+					"camo_states": [
+						"rest",
+						"walk",
+						"sprint",
+						"fire",
+						"hit",
+						"battery",
+						"shield"
+					],
+					"ghost_wing": true,
+					"look": "G10_GHOST_LOOK",
+					"mark": "ghost_warden",
+					"template": "x_death_strike"
+				},
+				"mask": "units/x_ghost_warden_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				],
+				"states": {
+					"battery": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_warden_camo_battery.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_warden_camo_battery_mask.png",
+						"pose": "idle"
+					},
+					"fire": {
+						"anim_frame": "fire",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_warden_camo_fire.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_warden_camo_fire_mask.png",
+						"pose": "fire"
+					},
+					"hit": {
+						"anim_frame": "hit",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_warden_camo_hit.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_warden_camo_hit_mask.png",
+						"pose": "hit"
+					},
+					"rest": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_warden_camo_rest.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_warden_camo_rest_mask.png",
+						"pose": "idle"
+					},
+					"shield": {
+						"anim_frame": "idle",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_warden_camo_shield.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_warden_camo_shield_mask.png",
+						"pose": "idle"
+					},
+					"sprint": {
+						"anim_frame": "run_0",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_warden_camo_sprint.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_warden_camo_sprint_mask.png",
+						"pose": "run_0"
+					},
+					"walk": {
+						"anim_frame": "walk_a",
+						"facings": 4.0,
+						"fh": 64.0,
+						"file": "units/x_ghost_warden_camo_walk.png",
+						"fw": 80.0,
+						"mask": "units/x_ghost_warden_camo_walk_mask.png",
+						"pose": "walk_a"
+					}
+				}
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_mini_sub": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							26.0,
+							7.0
+						],
+						[
+							-16.0,
+							9.0
+						],
+						[
+							-27.0,
+							7.0
+						],
+						[
+							-28.0,
+							-19.0
+						],
+						[
+							-28.0,
+							-19.0
+						],
+						[
+							26.0,
+							-20.0
+						],
+						[
+							27.0,
+							-19.0
+						],
+						[
+							26.0,
+							6.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-2.0,
+							-17.0
+						],
+						[
+							2.0,
+							-17.0
+						],
+						[
+							2.0,
+							-17.0
+						],
+						[
+							1.0,
+							-18.0
+						],
+						[
+							1.0,
+							-18.0
+						],
+						[
+							-1.0,
+							-18.0
+						],
+						[
+							-1.0,
+							-18.0
+						],
+						[
+							-2.0,
+							-17.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_mini_sub.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"bank_l",
+					"bank_r",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "sub",
+					"owner_look_approved": true,
+					"profile": "periscope"
+				},
+				"g12_anim": {
+					"added": [
+						"bank_l",
+						"bank_r",
+						"recoil",
+						"damaged"
+					],
+					"kind": "naval"
+				},
+				"mask": "units/x_mini_sub_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						10,
+						35,
+						57,
+						29
+					],
+					[
+						13,
+						35,
+						57,
+						29
+					],
+					[
+						13,
+						35,
+						57,
+						29
+					],
+					[
+						12,
+						34,
+						58,
+						30
+					],
+					[
+						12,
+						34,
+						58,
+						30
+					],
+					[
+						10,
+						34,
+						58,
+						30
+					],
+					[
+						10,
+						34,
+						58,
+						30
+					],
+					[
+						10,
+						35,
+						57,
+						29
+					]
+				]
+			}
+		},
+		"x_officer": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_officer.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "officer",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"mask": "units/x_officer_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						29,
+						4,
+						27,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						4,
+						27,
+						56
+					]
+				]
+			}
+		},
+		"x_patrol_boat": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							2.0,
+							-17.0
+						],
+						[
+							-4.0,
+							-17.0
+						],
+						[
+							-4.0,
+							-17.0
+						],
+						[
+							-4.0,
+							-20.0
+						],
+						[
+							-4.0,
+							-20.0
+						],
+						[
+							2.0,
+							-20.0
+						],
+						[
+							2.0,
+							-20.0
+						],
+						[
+							2.0,
+							-17.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-3.0,
+							-30.0
+						],
+						[
+							3.0,
+							-30.0
+						],
+						[
+							3.0,
+							-30.0
+						],
+						[
+							3.0,
+							-21.0
+						],
+						[
+							3.0,
+							-21.0
+						],
+						[
+							-3.0,
+							-21.0
+						],
+						[
+							-3.0,
+							-21.0
+						],
+						[
+							-3.0,
+							-30.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_patrol_boat.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"bank_l",
+					"bank_r",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "boat",
+					"owner_look_approved": true,
+					"profile": "patrol turret"
+				},
+				"g12_anim": {
+					"added": [
+						"bank_l",
+						"bank_r",
+						"recoil",
+						"damaged"
+					],
+					"kind": "naval"
+				},
+				"mask": "units/x_patrol_boat_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						6,
+						22,
+						62,
+						42
+					],
+					[
+						12,
+						22,
+						62,
+						42
+					],
+					[
+						12,
+						22,
+						62,
+						42
+					],
+					[
+						12,
+						31,
+						62,
+						33
+					],
+					[
+						12,
+						31,
+						62,
+						33
+					],
+					[
+						6,
+						31,
+						62,
+						33
+					],
+					[
+						6,
+						31,
+						62,
+						33
+					],
+					[
+						6,
+						22,
+						62,
+						42
+					]
+				]
+			}
+		},
+		"x_patron_cas": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							22.0,
+							-11.0
+						],
+						[
+							-23.0,
+							-10.0
+						],
+						[
+							-23.0,
+							-10.0
+						],
+						[
+							-33.0,
+							-29.0
+						],
+						[
+							-33.0,
+							-29.0
+						],
+						[
+							30.0,
+							-30.0
+						],
+						[
+							30.0,
+							-30.0
+						],
+						[
+							22.0,
+							-11.0
+						]
+					],
+					"smoke": [
+						[
+							-3.0,
+							-52.0
+						],
+						[
+							3.0,
+							-52.0
+						],
+						[
+							3.0,
+							-52.0
+						],
+						[
+							3.0,
+							-43.0
+						],
+						[
+							3.0,
+							-43.0
+						],
+						[
+							-3.0,
+							-43.0
+						],
+						[
+							-3.0,
+							-43.0
+						],
+						[
+							-3.0,
+							-52.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_patron_cas.png",
+				"frames": [
+					"idle",
+					"flight",
+					"fire",
+					"hit",
+					"bank_l",
+					"bank_r",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"air_states": [
+						"idle",
+						"flight",
+						"fire",
+						"hit"
+					],
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"identity": "Fixed-wing swept-delta attack CAS — no rotors, chin EO + wing guns",
+					"look": "G10_GHOST_LOOK",
+					"mark": "locked_template",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_patron_cas",
+					"unique_air": true
+				},
+				"g12_anim": {
+					"added": [
+						"bank_l",
+						"bank_r",
+						"damaged"
+					],
+					"kind": "air"
+				},
+				"mask": "units/x_patron_cas_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						0,
+						0,
+						80,
+						64
+					],
+					[
+						6,
+						0,
+						74,
+						64
+					],
+					[
+						6,
+						0,
+						74,
+						64
+					],
+					[
+						6,
+						9,
+						74,
+						55
+					],
+					[
+						6,
+						9,
+						74,
+						55
+					],
+					[
+						0,
+						9,
+						80,
+						55
+					],
+					[
+						0,
+						9,
+						80,
+						55
+					],
+					[
+						0,
+						0,
+						80,
+						64
+					]
+				]
+			}
+		},
+		"x_pmc_assault": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_pmc_assault.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "pmc_assault",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "SHOULDER PLATES, RAM ON THE BACK"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_pmc_assault_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						25,
+						4,
+						31,
+						56
+					],
+					[
+						24,
+						4,
+						32,
+						56
+					],
+					[
+						24,
+						4,
+						32,
+						56
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						25,
+						4,
+						31,
+						56
+					]
+				]
+			}
+		},
+		"x_pmc_ew": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_pmc_ew.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "pmc_ew",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"mask": "units/x_pmc_ew_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						29,
+						4,
+						27,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						4,
+						27,
+						56
+					]
+				]
+			}
+		},
+		"x_pmc_rifle": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_pmc_rifle.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "pmc",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "RUCKSACK WITH BEDROLL"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_pmc_rifle_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						25,
+						4,
+						31,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						26,
+						4,
+						30,
+						56
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						25,
+						7,
+						31,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						29,
+						7,
+						27,
+						53
+					],
+					[
+						25,
+						4,
+						31,
+						56
+					]
+				]
+			}
+		},
+		"x_pmc_sniper": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_pmc_sniper.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "pmc_sniper",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "RIFLE CASE, HOOD FRINGE"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_pmc_sniper_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						0,
+						28,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						26,
+						0,
+						30,
+						60
+					],
+					[
+						25,
+						0,
+						31,
+						60
+					],
+					[
+						25,
+						0,
+						31,
+						60
+					],
+					[
+						29,
+						0,
+						27,
+						60
+					],
+					[
+						29,
+						0,
+						27,
+						60
+					],
+					[
+						28,
+						0,
+						28,
+						60
+					]
+				]
+			}
+		},
+		"x_recon_drone": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							3.0,
+							-7.0
+						],
+						[
+							-5.0,
+							-7.0
+						],
+						[
+							-5.0,
+							-7.0
+						],
+						[
+							-5.0,
+							-10.0
+						],
+						[
+							-5.0,
+							-10.0
+						],
+						[
+							3.0,
+							-10.0
+						],
+						[
+							3.0,
+							-10.0
+						],
+						[
+							3.0,
+							-7.0
+						]
+					],
+					"smoke": [
+						[
+							-1.0,
+							-17.0
+						],
+						[
+							1.0,
+							-17.0
+						],
+						[
+							1.0,
+							-17.0
+						],
+						[
+							1.0,
+							-12.0
+						],
+						[
+							1.0,
+							-12.0
+						],
+						[
+							-1.0,
+							-13.0
+						],
+						[
+							-1.0,
+							-13.0
+						],
+						[
+							-1.0,
+							-17.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_recon_drone.png",
+				"frames": [
+					"idle",
+					"flight",
+					"fire",
+					"hit",
+					"bank_l",
+					"bank_r",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"air_states": [
+						"idle",
+						"flight",
+						"fire",
+						"hit"
+					],
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"identity": "Tiny high-wing spyglass — slender boom EO pod, no rotors",
+					"look": "G10_GHOST_LOOK",
+					"revise": 16.0,
+					"sample": true,
+					"unique_air": true
+				},
+				"g12_anim": {
+					"added": [
+						"bank_l",
+						"bank_r",
+						"damaged"
+					],
+					"kind": "air"
+				},
+				"mask": "units/x_recon_drone_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						35,
+						24,
+						24
+					],
+					[
+						29,
+						35,
+						23,
+						24
+					],
+					[
+						29,
+						35,
+						23,
+						24
+					],
+					[
+						29,
+						40,
+						23,
+						19
+					],
+					[
+						29,
+						40,
+						23,
+						19
+					],
+					[
+						28,
+						39,
+						24,
+						20
+					],
+					[
+						28,
+						39,
+						24,
+						20
+					],
+					[
+						28,
+						35,
+						24,
+						24
+					]
+				]
+			}
+		},
+		"x_recovery_truck": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							-35.0,
+							-44.0
+						],
+						[
+							33.0,
+							-44.0
+						],
+						[
+							33.0,
+							-44.0
+						],
+						[
+							33.0,
+							-10.0
+						],
+						[
+							33.0,
+							-10.0
+						],
+						[
+							-35.0,
+							-10.0
+						],
+						[
+							-35.0,
+							-10.0
+						],
+						[
+							-35.0,
+							-44.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-43.0
+						],
+						[
+							0.0,
+							-43.0
+						],
+						[
+							0.0,
+							-43.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-43.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_recovery_truck.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "heavy",
+					"owner_look_approved": true,
+					"profile": "boom"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_recovery_truck_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						1,
+						9,
+						78,
+						55
+					],
+					[
+						1,
+						9,
+						78,
+						55
+					],
+					[
+						1,
+						9,
+						78,
+						55
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						9,
+						78,
+						55
+					]
+				]
+			}
+		},
+		"x_refit_ifv": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							16.0,
+							-10.0
+						],
+						[
+							-18.0,
+							-10.0
+						],
+						[
+							-18.0,
+							-10.0
+						],
+						[
+							-18.0,
+							-27.0
+						],
+						[
+							-18.0,
+							-27.0
+						],
+						[
+							16.0,
+							-27.0
+						],
+						[
+							16.0,
+							-27.0
+						],
+						[
+							16.0,
+							-10.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-2.0,
+							-29.0
+						],
+						[
+							2.0,
+							-29.0
+						],
+						[
+							2.0,
+							-29.0
+						],
+						[
+							-2.0,
+							-29.0
+						],
+						[
+							-2.0,
+							-29.0
+						],
+						[
+							2.0,
+							-29.0
+						],
+						[
+							2.0,
+							-29.0
+						],
+						[
+							-2.0,
+							-29.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_refit_ifv.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "tracked",
+					"owner_look_approved": true,
+					"profile": "sensor turret"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_refit_ifv_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						0,
+						23,
+						77,
+						41
+					],
+					[
+						3,
+						23,
+						77,
+						41
+					],
+					[
+						3,
+						23,
+						77,
+						41
+					],
+					[
+						0,
+						23,
+						77,
+						41
+					],
+					[
+						0,
+						23,
+						77,
+						41
+					],
+					[
+						3,
+						23,
+						77,
+						41
+					],
+					[
+						3,
+						23,
+						77,
+						41
+					],
+					[
+						0,
+						23,
+						77,
+						41
+					]
+				]
+			}
+		},
+		"x_river_ghost": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							2.0,
+							-14.0
+						],
+						[
+							-4.0,
+							-14.0
+						],
+						[
+							-4.0,
+							-14.0
+						],
+						[
+							-4.0,
+							-17.0
+						],
+						[
+							-4.0,
+							-17.0
+						],
+						[
+							2.0,
+							-17.0
+						],
+						[
+							2.0,
+							-17.0
+						],
+						[
+							2.0,
+							-14.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-3.0,
+							-25.0
+						],
+						[
+							3.0,
+							-25.0
+						],
+						[
+							3.0,
+							-25.0
+						],
+						[
+							3.0,
+							-21.0
+						],
+						[
+							3.0,
+							-21.0
+						],
+						[
+							-3.0,
+							-21.0
+						],
+						[
+							-3.0,
+							-21.0
+						],
+						[
+							-3.0,
+							-25.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_river_ghost.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"bank_l",
+					"bank_r",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "boat",
+					"owner_look_approved": true,
+					"profile": "low gun"
+				},
+				"g12_anim": {
+					"added": [
+						"bank_l",
+						"bank_r",
+						"recoil",
+						"damaged"
+					],
+					"kind": "naval"
+				},
+				"mask": "units/x_river_ghost_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						6,
+						27,
+						62,
+						37
+					],
+					[
+						12,
+						27,
+						62,
+						37
+					],
+					[
+						12,
+						27,
+						62,
+						37
+					],
+					[
+						12,
+						31,
+						62,
+						33
+					],
+					[
+						12,
+						31,
+						62,
+						33
+					],
+					[
+						6,
+						31,
+						62,
+						33
+					],
+					[
+						6,
+						31,
+						62,
+						33
+					],
+					[
+						6,
+						27,
+						62,
+						37
+					]
+				]
+			}
+		},
+		"x_shadow_decoy": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_shadow_decoy.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "shadow_decoy",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_death_strike",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "DECOY BALLOON PACKS"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_shadow_decoy_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						22,
+						0,
+						35,
+						60
+					],
+					[
+						26,
+						0,
+						32,
+						60
+					],
+					[
+						26,
+						0,
+						32,
+						60
+					],
+					[
+						24,
+						0,
+						33,
+						60
+					],
+					[
+						24,
+						0,
+						33,
+						60
+					],
+					[
+						27,
+						0,
+						30,
+						60
+					],
+					[
+						27,
+						0,
+						30,
+						60
+					],
+					[
+						22,
+						0,
+						35,
+						60
+					]
+				]
+			}
+		},
+		"x_shadow_ew": {
+			"group": "g10_coalition",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_shadow_ew.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "shadow_ew",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_death_strike",
+					"unique_air": false
+				},
+				"mask": "units/x_shadow_ew_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						1,
+						29,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						26,
+						1,
+						31,
+						59
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						24,
+						4,
+						33,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						4,
+						29,
+						56
+					],
+					[
+						28,
+						1,
+						29,
+						59
+					]
+				]
+			}
+		},
+		"x_shadow_pathfinder": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_shadow_pathfinder.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "shadow_path",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_death_strike",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "BEACON POLE, MARKER FLAGS"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_shadow_pathfinder_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						28,
+						0,
+						29,
+						60
+					],
+					[
+						26,
+						0,
+						31,
+						60
+					],
+					[
+						26,
+						0,
+						31,
+						60
+					],
+					[
+						24,
+						0,
+						33,
+						60
+					],
+					[
+						24,
+						0,
+						33,
+						60
+					],
+					[
+						28,
+						0,
+						29,
+						60
+					],
+					[
+						28,
+						0,
+						29,
+						60
+					],
+					[
+						28,
+						0,
+						29,
+						60
+					]
+				]
+			}
+		},
+		"x_shadow_signal": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_shadow_signal.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "shadow_signal",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_death_strike",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "DISH ON A MAST"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_shadow_signal_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						27,
+						0,
+						30,
+						60
+					],
+					[
+						26,
+						0,
+						31,
+						60
+					],
+					[
+						26,
+						0,
+						31,
+						60
+					],
+					[
+						24,
+						0,
+						33,
+						60
+					],
+					[
+						24,
+						0,
+						33,
+						60
+					],
+					[
+						28,
+						0,
+						29,
+						60
+					],
+					[
+						28,
+						0,
+						29,
+						60
+					],
+					[
+						27,
+						0,
+						30,
+						60
+					]
+				]
+			}
+		},
+		"x_shock_drone": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							8.0,
+							-7.0
+						],
+						[
+							-9.0,
+							-7.0
+						],
+						[
+							-9.0,
+							-7.0
+						],
+						[
+							-9.0,
+							-15.0
+						],
+						[
+							-9.0,
+							-15.0
+						],
+						[
+							7.0,
+							-15.0
+						],
+						[
+							7.0,
+							-15.0
+						],
+						[
+							8.0,
+							-7.0
+						]
+					],
+					"smoke": [
+						[
+							-1.0,
+							-26.0
+						],
+						[
+							1.0,
+							-25.0
+						],
+						[
+							1.0,
+							-25.0
+						],
+						[
+							1.0,
+							-26.0
+						],
+						[
+							1.0,
+							-26.0
+						],
+						[
+							-1.0,
+							-25.0
+						],
+						[
+							-1.0,
+							-25.0
+						],
+						[
+							-1.0,
+							-26.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_shock_drone.png",
+				"frames": [
+					"idle",
+					"flight",
+					"fire",
+					"hit",
+					"bank_l",
+					"bank_r",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"air_states": [
+						"idle",
+						"flight",
+						"fire",
+						"hit"
+					],
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"identity": "Compact X-frame multi-rotor striker — chin gun blister + rotor arms",
+					"look": "G10_GHOST_LOOK",
+					"revise": 16.0,
+					"sample": true,
+					"unique_air": true
+				},
+				"g12_anim": {
+					"added": [
+						"bank_l",
+						"bank_r",
+						"damaged"
+					],
+					"kind": "air"
+				},
+				"mask": "units/x_shock_drone_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						19,
+						26,
+						41,
+						34
+					],
+					[
+						19,
+						27,
+						43,
+						33
+					],
+					[
+						19,
+						27,
+						43,
+						33
+					],
+					[
+						20,
+						26,
+						41,
+						34
+					],
+					[
+						20,
+						26,
+						41,
+						34
+					],
+					[
+						18,
+						27,
+						43,
+						33
+					],
+					[
+						18,
+						27,
+						43,
+						33
+					],
+					[
+						19,
+						26,
+						41,
+						34
+					]
+				]
+			}
+		},
+		"x_shock_truck": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							-20.0,
+							-31.0
+						],
+						[
+							18.0,
+							-31.0
+						],
+						[
+							18.0,
+							-31.0
+						],
+						[
+							18.0,
+							-12.0
+						],
+						[
+							18.0,
+							-12.0
+						],
+						[
+							-20.0,
+							-12.0
+						],
+						[
+							-20.0,
+							-12.0
+						],
+						[
+							-20.0,
+							-31.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-31.0
+						],
+						[
+							0.0,
+							-31.0
+						],
+						[
+							0.0,
+							-31.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-31.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_shock_truck.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "heavy",
+					"owner_look_approved": true,
+					"profile": "emitter"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_shock_truck_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						1,
+						21,
+						78,
+						43
+					],
+					[
+						1,
+						21,
+						78,
+						43
+					],
+					[
+						1,
+						21,
+						78,
+						43
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						21,
+						78,
+						43
+					]
+				]
+			}
+		},
+		"x_silent_rotor": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							-4.0,
+							-11.0
+						],
+						[
+							4.0,
+							-11.0
+						],
+						[
+							4.0,
+							-11.0
+						],
+						[
+							-18.0,
+							-17.0
+						],
+						[
+							-18.0,
+							-17.0
+						],
+						[
+							17.0,
+							-18.0
+						],
+						[
+							17.0,
+							-18.0
+						],
+						[
+							-4.0,
+							-11.0
+						]
+					],
+					"smoke": [
+						[
+							-1.0,
+							-52.0
+						],
+						[
+							1.0,
+							-52.0
+						],
+						[
+							1.0,
+							-52.0
+						],
+						[
+							1.0,
+							-52.0
+						],
+						[
+							1.0,
+							-52.0
+						],
+						[
+							-1.0,
+							-52.0
+						],
+						[
+							-1.0,
+							-52.0
+						],
+						[
+							-1.0,
+							-52.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_silent_rotor.png",
+				"frames": [
+					"idle",
+					"flight",
+					"fire",
+					"hit",
+					"gunship",
+					"bank_l",
+					"bank_r",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"air_states": [
+						"idle",
+						"flight",
+						"fire",
+						"hit"
+					],
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"identity": "Slender quiet-insert helo — main rotor disc + fenestron, stub gun pods",
+					"look": "G10_GHOST_LOOK",
+					"revise": 16.0,
+					"sample": true,
+					"unique_air": true
+				},
+				"g12_anim": {
+					"added": [
+						"bank_l",
+						"bank_r",
+						"damaged"
+					],
+					"kind": "air"
+				},
+				"mask": "units/x_silent_rotor_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						5,
+						0,
+						69,
+						64
+					],
+					[
+						6,
+						0,
+						69,
+						64
+					],
+					[
+						6,
+						0,
+						69,
+						64
+					],
+					[
+						6,
+						0,
+						69,
+						64
+					],
+					[
+						6,
+						0,
+						69,
+						64
+					],
+					[
+						5,
+						0,
+						69,
+						64
+					],
+					[
+						5,
+						0,
+						69,
+						64
+					],
+					[
+						5,
+						0,
+						69,
+						64
+					]
+				]
+			}
+		},
+		"x_sleeper_cell": {
+			"group": "g12_fit",
+			"sec": "infantry",
+			"entry": {
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_sleeper_cell.png",
+				"frames": [
+					"idle",
+					"walk_a",
+					"walk_b",
+					"run_0",
+					"fire",
+					"hit",
+					"die_0",
+					"run_3",
+					"die_1",
+					"die_2",
+					"idle_nvg_down",
+					"walk_a_nvg_down",
+					"walk_b_nvg_down",
+					"run_0_nvg_down",
+					"fire_nvg_down",
+					"hit_nvg_down",
+					"die_0_nvg_down",
+					"run_3_nvg_down",
+					"die_1_nvg_down",
+					"die_2_nvg_down"
+				],
+				"fw": 80.0,
+				"g10": {
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"look": "G10_GHOST_LOOK",
+					"mark": "sleeper",
+					"revise": 16.0,
+					"sample": true,
+					"template": "x_cell_rifle",
+					"unique_air": false
+				},
+				"g12_fit": {
+					"fitting": "FLAT CAP, LONG COAT"
+				},
+				"mask": "res://assets/art/g10_coalition/units/x_sleeper_cell_mask.png",
+				"nvg_offset": 10.0,
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						29,
+						2,
+						27,
+						58
+					],
+					[
+						26,
+						2,
+						30,
+						58
+					],
+					[
+						26,
+						2,
+						30,
+						58
+					],
+					[
+						25,
+						5,
+						31,
+						55
+					],
+					[
+						25,
+						5,
+						31,
+						55
+					],
+					[
+						29,
+						5,
+						27,
+						55
+					],
+					[
+						29,
+						5,
+						27,
+						55
+					],
+					[
+						29,
+						2,
+						27,
+						58
+					]
+				]
+			}
+		},
+		"x_smuggler_boat": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							27.0,
+							3.0
+						],
+						[
+							-16.0,
+							9.0
+						],
+						[
+							-28.0,
+							3.0
+						],
+						[
+							-28.0,
+							-22.0
+						],
+						[
+							-28.0,
+							-22.0
+						],
+						[
+							1.0,
+							-23.0
+						],
+						[
+							27.0,
+							-22.0
+						],
+						[
+							27.0,
+							2.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-3.0,
+							-28.0
+						],
+						[
+							3.0,
+							-28.0
+						],
+						[
+							3.0,
+							-28.0
+						],
+						[
+							3.0,
+							-21.0
+						],
+						[
+							3.0,
+							-21.0
+						],
+						[
+							-3.0,
+							-21.0
+						],
+						[
+							-3.0,
+							-21.0
+						],
+						[
+							-3.0,
+							-28.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_smuggler_boat.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"bank_l",
+					"bank_r",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "boat",
+					"owner_look_approved": true,
+					"profile": "covered hold"
+				},
+				"g12_anim": {
+					"added": [
+						"bank_l",
+						"bank_r",
+						"recoil",
+						"damaged"
+					],
+					"kind": "naval"
+				},
+				"mask": "units/x_smuggler_boat_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						6,
+						24,
+						62,
+						40
+					],
+					[
+						12,
+						24,
+						62,
+						40
+					],
+					[
+						12,
+						24,
+						62,
+						40
+					],
+					[
+						12,
+						31,
+						62,
+						33
+					],
+					[
+						12,
+						31,
+						62,
+						33
+					],
+					[
+						6,
+						31,
+						62,
+						33
+					],
+					[
+						6,
+						31,
+						62,
+						33
+					],
+					[
+						6,
+						24,
+						62,
+						40
+					]
+				]
+			}
+		},
+		"x_stealth_apc": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							38.0,
+							0.0
+						],
+						[
+							-17.0,
+							9.0
+						],
+						[
+							-39.0,
+							0.0
+						],
+						[
+							-39.0,
+							-13.0
+						],
+						[
+							-38.0,
+							-18.0
+						],
+						[
+							11.0,
+							-32.0
+						],
+						[
+							37.0,
+							-18.0
+						],
+						[
+							38.0,
+							0.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-33.0
+						],
+						[
+							0.0,
+							-33.0
+						],
+						[
+							0.0,
+							-33.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-30.0
+						],
+						[
+							0.0,
+							-33.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_stealth_apc.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "heavy",
+					"owner_look_approved": true,
+					"profile": "troop ramp"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_stealth_apc_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						1,
+						19,
+						78,
+						45
+					],
+					[
+						1,
+						19,
+						78,
+						45
+					],
+					[
+						1,
+						19,
+						78,
+						45
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						22,
+						78,
+						42
+					],
+					[
+						1,
+						19,
+						78,
+						45
+					]
+				]
+			}
+		},
+		"x_stealth_drone": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							-8.0,
+							-11.0
+						],
+						[
+							5.0,
+							-11.0
+						],
+						[
+							5.0,
+							-11.0
+						],
+						[
+							5.0,
+							-5.0
+						],
+						[
+							5.0,
+							-5.0
+						],
+						[
+							-7.0,
+							-5.0
+						],
+						[
+							-7.0,
+							-5.0
+						],
+						[
+							-8.0,
+							-11.0
+						]
+					],
+					"smoke": [
+						[
+							-2.0,
+							-15.0
+						],
+						[
+							2.0,
+							-15.0
+						],
+						[
+							2.0,
+							-15.0
+						],
+						[
+							2.0,
+							-15.0
+						],
+						[
+							2.0,
+							-15.0
+						],
+						[
+							-2.0,
+							-15.0
+						],
+						[
+							-2.0,
+							-15.0
+						],
+						[
+							-2.0,
+							-15.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_stealth_drone.png",
+				"frames": [
+					"idle",
+					"flight",
+					"fire",
+					"hit",
+					"bank_l",
+					"bank_r",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"air_states": [
+						"idle",
+						"flight",
+						"fire",
+						"hit"
+					],
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"identity": "Flat diamond flying-wing UCAV — serrated edges, no rotors",
+					"look": "G10_GHOST_LOOK",
+					"revise": 16.0,
+					"sample": true,
+					"unique_air": true
+				},
+				"g12_anim": {
+					"added": [
+						"bank_l",
+						"bank_r",
+						"damaged"
+					],
+					"kind": "air"
+				},
+				"mask": "units/x_stealth_drone_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						25,
+						37,
+						34,
+						24
+					],
+					[
+						27,
+						37,
+						32,
+						24
+					],
+					[
+						27,
+						37,
+						32,
+						24
+					],
+					[
+						27,
+						37,
+						32,
+						24
+					],
+					[
+						27,
+						37,
+						32,
+						24
+					],
+					[
+						25,
+						37,
+						34,
+						24
+					],
+					[
+						25,
+						37,
+						34,
+						24
+					],
+					[
+						25,
+						37,
+						34,
+						24
+					]
+				]
+			}
+		},
+		"x_stealth_transport": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"bank_l": "bank_l",
+					"bank_r": "bank_r",
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							9.0,
+							-21.0
+						],
+						[
+							-10.0,
+							-21.0
+						],
+						[
+							-10.0,
+							-21.0
+						],
+						[
+							-11.0,
+							-31.0
+						],
+						[
+							-11.0,
+							-31.0
+						],
+						[
+							9.0,
+							-31.0
+						],
+						[
+							9.0,
+							-31.0
+						],
+						[
+							9.0,
+							-21.0
+						]
+					],
+					"smoke": [
+						[
+							0.0,
+							-52.0
+						],
+						[
+							0.0,
+							-52.0
+						],
+						[
+							0.0,
+							-52.0
+						],
+						[
+							0.0,
+							-52.0
+						],
+						[
+							0.0,
+							-52.0
+						],
+						[
+							0.0,
+							-52.0
+						],
+						[
+							0.0,
+							-52.0
+						],
+						[
+							0.0,
+							-52.0
+						]
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_stealth_transport.png",
+				"frames": [
+					"idle",
+					"flight",
+					"fire",
+					"hit",
+					"unload",
+					"bank_l",
+					"bank_r",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"air_states": [
+						"idle",
+						"flight",
+						"fire",
+						"hit"
+					],
+					"anim_board": true,
+					"approved_core": true,
+					"bulk": true,
+					"bulk_wave": 4.0,
+					"identity": "Faceted stealth tilt-rotor insert craft — box cargo fuse, twin tip nacelles, H-tail, rear ramp",
+					"look": "G10_GHOST_LOOK",
+					"revise": 16.0,
+					"sample": true,
+					"unique_air": true
+				},
+				"g12_anim": {
+					"added": [
+						"bank_l",
+						"bank_r",
+						"damaged"
+					],
+					"kind": "air"
+				},
+				"mask": "units/x_stealth_transport_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						0,
+						0,
+						80,
+						64
+					],
+					[
+						0,
+						0,
+						80,
+						64
+					],
+					[
+						0,
+						0,
+						80,
+						64
+					],
+					[
+						0,
+						0,
+						80,
+						64
+					],
+					[
+						0,
+						0,
+						80,
+						64
+					],
+					[
+						0,
+						0,
+						80,
+						64
+					],
+					[
+						0,
+						0,
+						80,
+						64
+					],
+					[
+						0,
+						0,
+						80,
+						64
+					]
+				]
+			}
+		},
+		"x_technical_aa": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							-1.0,
+							-20.0
+						],
+						[
+							-6.0,
+							-23.0
+						],
+						[
+							-6.0,
+							-23.0
+						],
+						[
+							-1.0,
+							-25.0
+						],
+						[
+							-1.0,
+							-25.0
+						],
+						[
+							4.0,
+							-22.0
+						],
+						[
+							4.0,
+							-22.0
+						],
+						[
+							-1.0,
+							-20.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-32.0
+						],
+						[
+							0.0,
+							-32.0
+						],
+						[
+							0.0,
+							-32.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-32.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_technical_aa.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "technical",
+					"owner_look_approved": true,
+					"profile": "air search"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_technical_aa_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						10,
+						20,
+						62,
+						44
+					],
+					[
+						10,
+						20,
+						62,
+						44
+					],
+					[
+						10,
+						20,
+						62,
+						44
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						20,
+						62,
+						44
+					]
+				]
+			}
+		},
+		"x_technical_mg": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							3.0,
+							-14.0
+						],
+						[
+							-5.0,
+							-14.0
+						],
+						[
+							-5.0,
+							-14.0
+						],
+						[
+							-5.0,
+							-18.0
+						],
+						[
+							-5.0,
+							-18.0
+						],
+						[
+							3.0,
+							-18.0
+						],
+						[
+							3.0,
+							-18.0
+						],
+						[
+							3.0,
+							-14.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-27.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_technical_mg.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "technical",
+					"owner_look_approved": true,
+					"profile": "ring gun"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_technical_mg_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					]
+				]
+			}
+		},
+		"x_technical_mortar": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							-9.0,
+							-27.0
+						],
+						[
+							7.0,
+							-27.0
+						],
+						[
+							7.0,
+							-27.0
+						],
+						[
+							7.0,
+							-18.0
+						],
+						[
+							7.0,
+							-18.0
+						],
+						[
+							-9.0,
+							-19.0
+						],
+						[
+							-9.0,
+							-19.0
+						],
+						[
+							-9.0,
+							-27.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-27.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_technical_mortar.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "technical",
+					"owner_look_approved": true,
+					"profile": "short mortar"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_technical_mortar_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					]
+				]
+			}
+		},
+		"x_technical_recoilless": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							8.0,
+							-16.0
+						],
+						[
+							-10.0,
+							-16.0
+						],
+						[
+							-10.0,
+							-16.0
+						],
+						[
+							-10.0,
+							-25.0
+						],
+						[
+							-10.0,
+							-25.0
+						],
+						[
+							8.0,
+							-25.0
+						],
+						[
+							8.0,
+							-25.0
+						],
+						[
+							8.0,
+							-16.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-27.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_technical_recoilless.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "technical",
+					"owner_look_approved": true,
+					"profile": "long tube"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_technical_recoilless_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					]
+				]
+			}
+		},
+		"x_technical_rocket": {
+			"group": "g12_anim",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							-1.0,
+							-18.0
+						],
+						[
+							-6.0,
+							-21.0
+						],
+						[
+							-6.0,
+							-21.0
+						],
+						[
+							-1.0,
+							-23.0
+						],
+						[
+							-1.0,
+							-23.0
+						],
+						[
+							4.0,
+							-20.0
+						],
+						[
+							4.0,
+							-20.0
+						],
+						[
+							-1.0,
+							-18.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-27.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-26.0
+						],
+						[
+							0.0,
+							-27.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 4.0,
+				"fh": 64.0,
+				"file": "units/x_technical_rocket.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"unload",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 80.0,
+				"g10": {
+					"family": "technical",
+					"owner_look_approved": true,
+					"profile": "rocket rack"
+				},
+				"g12_anim": {
+					"added": [
+						"track_1",
+						"track_2",
+						"recoil",
+						"damaged"
+					],
+					"kind": "ground"
+				},
+				"mask": "units/x_technical_rocket_mask.png",
+				"pivot": [
+					40.0,
+					54.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						26,
+						62,
+						38
+					],
+					[
+						10,
+						25,
+						62,
+						39
+					]
+				]
+			}
+		}
+	}
+}

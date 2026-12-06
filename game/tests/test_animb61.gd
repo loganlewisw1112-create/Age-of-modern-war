@@ -148,7 +148,9 @@ func test_every_vehicle_def_has_its_frames() -> void:
 		var frames: Array = sp.get("frames", [])
 		if sp.has("g10"):
 			var locomotion := "flight" if frames.has("flight") else "walk_a" if frames.has("walk_a") else "move"
-			_check_authored_atlas(String(def), sp, 4, ["idle", locomotion, "fire"])
+			# REBUILD12 (owner decision 2026-12-04, "Yes, eight facings"): a Shadow Coalition unit rebuilt as a model
+			# has eight facing rows; one that is still its authored picture keeps four
+			_check_authored_atlas(String(def), sp, 8 if sp.get("rebuilt12") is Dictionary else 4, ["idle", locomotion, "fire"])
 			continue
 		if not sp.has("anim61") and sp.get("g71", {}).get("base") == "m_maint_swarm":
 			_check_authored_atlas(String(def), sp, 8, ["idle", "walk_a", "walk_b", "work"])

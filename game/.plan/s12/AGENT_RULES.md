@@ -37,3 +37,14 @@ Work from `C:\Users\logan\Downloads\Age of Modern War\G11.1_Dev\g11_baseline\gam
   own one: run `"$G" --headless --path . --check-only -s <file>` after EVERY edit, never leave it broken, and never
   change the signature or the default picture of an existing function. If another lane's file fails to parse, wait a
   minute and retry; never edit it.
+
+## Added for the fourth wave (REBUILD12): read `docs/g12/REBUILD12_CONTRACT.md` first
+- The project path has spaces. Quote EVERY argument that contains a path: `"--out=$W/.plan/s12/tmp/<id>/x.png"` with
+  `W="$(pwd -W)"`. An unquoted path creates a stray folder `C:\Users\logan\Downloads\Age`; that happened four times.
+- You never write under `assets/`, never run `g12_fit.gd`, `g12_anim.gd` or any other group generator, and never edit
+  `assets/art/muzzle7.json` or a test. Your pictures go to `.plan/s12/tmp/<id>/`.
+- Web: at most 6 searches and 4 page fetches in total. Record the sources you used.
+- After every edit of a `.gd` file: `"$G" --headless --path . --check-only -s <file>`; never leave a file that does not parse.
+- Wait for the pipeline by reading the board for `fact rb.api` (`bash .plan/s12/b.sh read --type fact --topic rb.api`);
+  do not write your own sheet writer. Until it is posted, build and preview models with `tools/art/g12_rb_preview.gd`.
+- Look at pictures sparingly: one preview per model while shaping it, one old-beside-new strip at the end.

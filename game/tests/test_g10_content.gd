@@ -280,6 +280,12 @@ func _g10_art_spec(id: String) -> Dictionary:
 	return {}
 
 
+## REBUILD12 (owner decision 2026-12-04, "Yes, eight facings", docs/g12/REBUILD12_CONTRACT.md): a Shadow Coalition
+## unit rebuilt as a model has eight facing rows; the pictures that were not rebuilt (buildings) keep four.
+func _g10_rows(spec: Dictionary) -> int:
+	return 8 if spec.get("rebuilt12") is Dictionary else 4
+
+
 func test_g10_approved_art_catalog_coverage() -> void:
 	ArtCatalog.load_all()
 	check((ArtCatalog.manifest().get("g5_groups", []) as Array).has("g10_coalition"), "g10_coalition group merged")
@@ -287,7 +293,7 @@ func test_g10_approved_art_catalog_coverage() -> void:
 	for id in G10_APPROVED_ART_IDS:
 		var spec := _g10_art_spec(id)
 		check(not spec.is_empty(), "approved art missing for %s" % id)
-		check_eq(int(spec.get("facings", 0)), 4, "%s facings" % id)
+		check_eq(int(spec.get("facings", 0)), _g10_rows(spec), "%s facings" % id)
 		check(int(spec.get("fw", 0)) > 0 and int(spec.get("fh", 0)) > 0, "%s dimensions" % id)
 		var frames: Array = spec.get("frames", [])
 		check(frames.size() >= 4, "%s has anim frames (>=4)" % id)
@@ -328,7 +334,7 @@ func test_g10_approved_art_is_drawable() -> void:
 		else:
 			var u := {"kind": "unit", "owner": 0, "id": i, "def": id}
 			var cached: Array = art.cache_unit(u, Color.WHITE, "test")
-			check(int(cached[2]) >= 0 and int(cached[41]) == 4, "%s uses a four-facing atlas sheet" % id)
+			check(int(cached[2]) >= 0 and int(cached[41]) == _g10_rows(_g10_art_spec(id)), "%s uses its own facing rows in the atlas" % id)
 			check(int(cached[7]) >= 0 and int(cached[11]) >= 0, "%s has motion and fire frames" % id)
 
 
@@ -356,7 +362,7 @@ func test_g10_ghost_wing_set_coverage() -> void:
 	for id in G10_GHOST_SET_IDS:
 		var spec := _g10_art_spec(id)
 		check(not spec.is_empty(), "ghost set missing %s" % id)
-		check_eq(int(spec.get("facings", 0)), 4, "%s facings" % id)
+		check_eq(int(spec.get("facings", 0)), _g10_rows(spec), "%s facings" % id)
 		var g10 = spec.get("g10", {})
 		check(g10 is Dictionary and bool(g10.get("ghost_wing", false)), "%s ghost_wing flag" % id)
 		check(bool(g10.get("approved_core", false)), "%s approved_core" % id)
@@ -412,21 +418,37 @@ func test_g10_four_facing_sheets_resolve_at_runtime() -> void:
 	for i in ids.size():
 		var e := {"id": i, "def": ids[i], "kind": "unit", "owner": 0, "facing": PI * 0.5, "firing": 1}
 		var cached: Array = batch.cache_unit(e, Color.WHITE, "test")
-		check(int(cached[2]) >= 0 and int(cached[41]) == 4, "%s uses a four-facing atlas sheet" % ids[i])
+		check(int(cached[2]) >= 0 and int(cached[41]) == _g10_rows(_g10_art_spec(ids[i])), "%s uses its own facing rows in the atlas" % ids[i])
 		if int(cached[2]) < 0:
 			continue
 		var size := Vector2(cached[4], cached[5])
+		var rows := _g10_rows(_g10_art_spec(ids[i]))
+		var seen := {}
 		for camera in 4:
 			ViewUtil.view_facing = camera
 			batch.resolve_unit(e, Color.WHITE, "test", 0.0)
-			var row := posmod(1 - camera, 4)
-			var expected := Rect2(Vector2(cached[3]) + Vector2(cached[7], row) * size, size)
-			check_eq(batch.out_src, expected, "%s firing region at camera %d" % [ids[i], camera])
 			var sprite := ArtCatalog.entity_sprite(e, Color.WHITE, 0.0)
 			var pixels: Image = sprite.texture.get_image()
-			check(pixels != null and pixels.get_size() == Vector2i(size) and pixels.get_used_rect().has_area(),
-				"%s has visible pixels at camera %d" % [ids[i], camera])
+			if rows == 4:
+				var row := posmod(1 - camera, 4)
+				var expected := Rect2(Vector2(cached[3]) + Vector2(cached[7], row) * size, size)
+				check_eq(batch.out_src, expected, "%s firing region at camera %d" % [ids[i], camera])
+				check(pixels != null and pixels.get_size() == Vector2i(size) and pixels.get_used_rect().has_area(),
+					"%s has visible pixels at camera %d" % [ids[i], camera])
+			else:
+				# REBUILD12: an eight-row sheet is packed (each cell trimmed to its picture), so the region is the
+				# packed cell of the facing this camera shows, not a whole cell of a four-row grid
+				check(batch.out_src.has_area() and batch.out_src.size.x <= size.x and batch.out_src.size.y <= size.y,
+					"%s firing region at camera %d is a packed cell" % [ids[i], camera])
+				seen[batch.out_src] = true
+				check(pixels != null and pixels.get_used_rect().has_area(), "%s has visible pixels at camera %d" % [ids[i], camera])
+		if rows == 8:
+			check_eq(seen.size(), 4, "%s shows a different facing at each of the four cameras" % ids[i])
 	ViewUtil.view_facing = saved
+
+
+static func _laser_green(c: Color) -> bool:
+	return c.a > 0.5 and c.g8 >= 215 and c.r8 <= 110 and c.b8 <= 135
 
 
 func test_g10_runtime_poses_follow_snapshot_state() -> void:
@@ -465,15 +487,16 @@ func test_g10_runtime_poses_follow_snapshot_state() -> void:
 	check_eq(cache[42].die.size(), 3, "death has three stages")
 	var fire := BatchArt.coalition_pose(cache, RenderSnap.FLAG_FIRING, false, false, 0.0, uid)
 	check_eq(frames[fire], "fire", "firing selects the shouldered weapon pose")
-	var beam_colors := [Color8(40, 220, 72), Color8(72, 255, 120)]
-	var found_beam := false
-	var idle_beam := false
-	for row in 4:
+	# REBUILD12: the rebuilt figure has a green helmet lens in every pose, so the beam is told by how much bright
+	# laser green the firing pose adds over the pose at rest (the old picture used two exact beam colours)
+	var fire_green := 0
+	var idle_green := 0
+	for row in image.get_height() / size.y:
 		for y in size.y:
 			for x in size.x:
-				found_beam = found_beam or image.get_pixel(fire * size.x + x, row * size.y + y) in beam_colors
-				idle_beam = idle_beam or image.get_pixel(day * size.x + x, row * size.y + y) in beam_colors
-	check(found_beam and not idle_beam, "green beam appears only in the firing pose")
+				fire_green += int(_laser_green(image.get_pixel(fire * size.x + x, row * size.y + y)))
+				idle_green += int(_laser_green(image.get_pixel(day * size.x + x, row * size.y + y)))
+	check(fire_green >= idle_green + 20, "green beam appears only in the firing pose (%d bright green pixels firing, %d at rest)" % [fire_green, idle_green])
 	var t := {"id": -2, "kind": "unit", "owner": 0, "def": "x_stealth_transport"}
 	var tc: Array = batch.cache_unit(t, Color.WHITE, "test")
 	var air_frames: Array = _g10_art_spec(t.def).frames

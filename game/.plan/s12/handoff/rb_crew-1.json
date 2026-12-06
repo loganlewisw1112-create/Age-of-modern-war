@@ -1,0 +1,29 @@
+{
+  "agent": "rb_crew",
+  "calls_used": 60,
+  "done": {
+    "file": "tools/art/g12_rb_crew.gd (parses; UNITS with figure:true, fitting:true, refs; draw(cv,id,k,frame,o,opt) uses opt.yaw, opt.hk, opt.alive; jointed men via INF._fig12/pose12 plus modelled MG+tripod, M2 HMG+M3 tripod, 84mm recoilless tube with venturi/backblast, 40mm break-open launchers, ammo cans, packs, flashes, belts, ejected brass)",
+    "crews": {
+      "a_g71_mg_crew": "figures done, all 61 frames, alive 1..3",
+      "a_hmg_team": "figures done, all 61 frames, alive 1..3",
+      "b_at_rocket_team": "figures done, all 60 frames, alive 1..3",
+      "b_commander": "figures done, all 60 frames (single man)",
+      "b_grenadiers": "figures done, all 59 frames, alive 1..4"
+    },
+    "scratch_build": "RB_RUN ids=5 ok=5 fail=0 (first run); re-run after the reload/throw fix: RB_RUN ids=4 ok=4 fail=0 (a_g71_mg_crew,a_hmg_team,b_at_rocket_team,b_grenadiers) into .plan/s12/tmp/rb_crew/out",
+    "checks": {
+      "infantry_after_fix": "ANIM12_CHECK_INF group=g12_fit units=5 ok=5 skip=0 fail=0",
+      "hd_before_fix": "HD12_CHECK group=g12_fit units=5 ok=5 skip=0 upscaled=0 fail=0  (NOT re-run after the reload/throw pose fix)"
+    },
+    "research": "4 web searches (M240 crew duties, M2 component weights/carry, Carl Gustaf backblast/loader, M203/M320 loading); result summaries only, pages not opened; sources are in UNITS refs"
+  },
+  "left": [
+    "re-run --hd check on the current build",
+    "look at strips (.plan/s12/tmp/rb_crew/out/strips/<id>.png) old beside new and fix what looks wrong: men read as a clump in some rows (spacing r ~ +-8..12), figures slightly bulkier than the old 17 px men, AT tube small at 1x",
+    "write docs/g12/anim12/rb_crew.md (per crew: refs, what differs from old, what is weak)",
+    "post done rb_crew with the check lines"
+  ],
+  "next_command": "G=...Godot_v4.7.2-stable_win64_console.exe; W=\"$(pwd -W)\"; \"$G\" --headless --path . -s tools/art/anim12_check.gd -- --group=g12_fit \"--dir=$W/.plan/s12/tmp/rb_crew/out/g12_fit\" --hd \"--strip=$W/.plan/s12/tmp/rb_crew/strip\"",
+  "files_touched": ["tools/art/g12_rb_crew.gd", ".plan/s12/tmp/rb_crew/old_peek.gd", ".plan/s12/tmp/rb_crew/prev.gd", ".plan/s12/tmp/rb_crew/flashdir.gd", ".plan/s12/tmp/rb_crew/*.png|*.log", ".plan/s12/tmp/rb_crew/out/"],
+  "notes": "preview: .plan/s12/tmp/rb_crew/prev.gd -- --id=<id> --all|--frames=a,b --rows=1,3 --hk=1|2 --zoom=3 \"--out=<abs png>\". docs/g12/anim12/rb_crew.md not written yet."
+}

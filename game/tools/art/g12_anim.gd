@@ -16,6 +16,7 @@ const GEN = preload("res://tools/gen_art.gd")
 const L = preload("res://tools/art/g12_lib.gd")
 const V = preload("res://tools/art/g61_anim_veh.gd")
 const A = preload("res://tools/art/g61_anim.gd")
+const RB = preload("res://tools/art/g12_rb.gd")   # REBUILD12: ids in RB.LIVE are built from their model
 
 const OUT := "res://assets/art/g12_anim/"
 const SELF := ["g12_anim"]
@@ -76,6 +77,8 @@ func _init() -> void:
 
 
 func _unit(out: Dictionary, id: String, src: Dictionary, cells: Array) -> void:
+	if RB.LIVE.has(id) and RB.put(out, id):
+		return
 	var spec: Dictionary = src.duplicate(true)
 	var fw := int(spec.fw)
 	var fh := int(spec.fh)

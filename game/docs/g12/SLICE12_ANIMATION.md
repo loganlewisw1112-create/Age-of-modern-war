@@ -213,3 +213,60 @@ were drawn from. Per-lane notes: `anim12/m_roster.md`, `m_catalog.md`, `m_machin
 - **Budget audits, waves 1 and 2**: 16 of 18 agents audited OK from harness figures (about 3.79 million tokens, largest 335k
   against an 800k cap). The catalog and CNB hi-def agents ended on network errors without usage figures and could
   not be audited; their work was verified from disk.
+
+## REBUILD12: the picture-only units rebuilt as models (2026-12-05)
+
+The contract, the owner's decisions and the integration notes are in `docs/g12/REBUILD12_CONTRACT.md`; each lane's
+notes are in `docs/g12/anim12/rb_*.md`.
+
+What was built: all 81 units that were only older pictures are now drawn from models by `tools/art/g12_rb.gd`: 36
+vehicles (12 in `g12_fit`, 24 in `g12_anim`) and 45 foot units (19 in `g12_fit` plus the other 26 Shadow soldiers,
+moved from `g10_coalition` into `g12_fit`). Every one has eight facings, a hi-def sheet rendered from the model (none
+upscaled), the ANIM12 frame sets and MOTION12 data. All 40 Shadow soldiers are at true scale. 18 vehicles use a larger
+cell than before (owner: "Yes, larger cells").
+
+Checks on the live art after the last regeneration (orchestrator's own run, `.plan/s12/tmp/orch/int/chain5.log`):
+
+```
+ANIM12_CHECK group=g12_fit units=12 ok=12 skip=0 unarmed=3 fail=0
+ANIM12_CHECK_INF group=g12_fit units=45 ok=45 skip=0 fail=0
+HD12_CHECK group=g12_fit units=57 ok=57 skip=0 upscaled=0 fail=0
+MOTION12_CHECK group=g12_fit units=12 ok=12 fail=0 walker=1 wheeled=1 tracked=6 spin=4 armed=9
+ANIM12_CHECK group=g12_anim units=24 ok=24 skip=0 unarmed=1 fail=0
+HD12_CHECK group=g12_anim units=24 ok=24 skip=0 upscaled=0 fail=0
+MOTION12_CHECK group=g12_anim units=24 ok=24 fail=0 walker=1 wheeled=10 tracked=2 spin=5 armed=23
+```
+
+Tests (the 46 art test files, same run): 416 tests pass, 1 fails. The failure is
+`test_art_g3b::test_g3b_units`, "sane frame size", on 25 units with cells over 128 px (for example `a_overlord`,
+230x142). None of the 25 is a rebuilt unit; the failure is in the repository at `fa328ec6`, before this work, and
+was left alone. The full suite was not run.
+
+Seen in the running game (debug scene, 1600x900, screenshots in `.plan/s12/shots/rb1` to `rb4`): Shadow soldiers at
+true scale with team colour; the laser tank's beam; the grown tank, IFV, trucks, APC and pickups beside each other
+and beside soldiers; the three grown aircraft and a drone in the air with one ground shadow each. Three faults were
+found this way and fixed (pale rotorcraft, missing team colour on four units, two shadows under the Shadow aircraft);
+the contract lists them.
+
+Not done, or not looked at:
+
+- Weapon crews: 23 pairs of figures still overlap by more than 6 px in some frame (worst: the heavy machine gun's
+  `peek_l`, and the wounded / aid frames).
+- Hull rock on tracked units is at most 1 px at normal size.
+- The scaled trucks' wheels turn by the unscaled distance.
+- Shadow soldiers are very dark and the ace numerals are 1 px.
+- The Colossus muzzle flash is small. The exo mule's knee direction was drawn from memory of the LS3, not checked.
+- Several references in `rebuilt12.refs` are search summaries, not pages that were opened.
+- Most hi-def sheets were checked by the tool, not by eye. Crews, the Colossus and the boats were not looked at in the
+  running game after the last regeneration.
+- `tools/art/g12_anim.gd` clears only `units/*.png` before writing, so an icon of a unit that leaves the group would
+  stay.
+- A dark oval shows inside every aircraft's ground shadow, the other factions' too. It was not traced.
+- Found while testing, not fixed (simulation, not art): `sim/systems/machine_g6.gd` treats any definition with a
+  `disguise` field as a Machine mimic and reads it as a dictionary. `x_stealth_apc` and `x_sleeper_cell` carry
+  `"disguise": true`, so a script error is raised every five ticks while one of them is alive
+  (`_mimic_step`, line 416), and `disguise_for` (line 591) takes the same path.
+
+Budget audits: 18 agents, all `GUARD AUDIT OK` against an 800k cap from harness figures, about 4.70 million tokens in
+all, largest 323,761. Three lanes ended on a network error and were resumed under their original cap; for those the
+tool-call counts are the agents' own reports.

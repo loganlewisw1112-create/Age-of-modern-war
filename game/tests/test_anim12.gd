@@ -87,7 +87,8 @@ func test_slice6_sheets_are_sound() -> void:
 		check(sp.has("g12_anim"), def + " comes from the slice 6 group")
 		var fr: Array = sp.get("frames", [])
 		var rows := int(sp.get("facings", 8))
-		check_eq(rows, 8 if def == "a_g71_maint_drone" else 4, def + " keeps its own number of facing rows")
+		# REBUILD12 (owner decision 2026-12-04, "Yes, eight facings"): a unit rebuilt as a model has eight rows
+		check_eq(rows, 8 if def == "a_g71_maint_drone" or sp.get("rebuilt12") is Dictionary else 4, def + " keeps its own number of facing rows")
 		var img: Image = AC._raw_image(String(sp.file))
 		check(img != null, def + " sheet loads")
 		if img == null:
@@ -134,4 +135,13 @@ func test_tracked_frames_differ_and_keep_the_hull() -> void:
 				changed += 1
 				if y < u.position.y + u.size.y / 2:
 					changed_top += 1
-	check(changed > 0 and changed_top == 0, "only the running gear changes (%d pixels, %d in the upper half)" % [changed, changed_top])
+	if sp.get("rebuilt12") is Dictionary:
+		# REBUILD12: the model rides on its suspension, so the body moves a little with the wheels; the hull must
+		# still stand in the same place in every running-gear phase (its outline within 2 px)
+		var keeps := changed > 0
+		for t: Image in [t1, t2]:
+			var v := t.get_used_rect()
+			keeps = keeps and absi(v.position.x - u.position.x) <= 2 and absi(v.position.y - u.position.y) <= 2 				and absi(v.end.x - u.end.x) <= 2 and absi(v.end.y - u.end.y) <= 2
+		check(keeps, "the running gear turns and the hull keeps its place (%d pixels change)" % changed)
+	else:
+		check(changed > 0 and changed_top == 0, "only the running gear changes (%d pixels, %d in the upper half)" % [changed, changed_top])

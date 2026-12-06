@@ -98,8 +98,9 @@ static func _merge_g5() -> void:
 				elif grp == "g12_fit" and sec in ["infantry", "vehicles", "buildings", "icons"]:
 					# G12 slice 5c: the same sheet with the definition's own equipment replaces the shared outline
 					dst[k] = v[k]
-				elif grp == "g12_anim" and sec == "vehicles":
-					# G12 slice 6: the same sheet with the G6.1 movement frames added replaces the three-frame one
+				elif grp == "g12_anim" and sec in ["vehicles", "icons"]:
+					# G12 slice 6: the same sheet with the G6.1 movement frames added replaces the three-frame one.
+					# REBUILD12: a unit rebuilt as a model brings its own command icon, cut from the new sheet
 					dst[k] = v[k]
 				elif grp == "g12_wrecks" and sec in ["vehicle_wrecks", "icons"]:
 					# G12 slice 5d: a wreck made from the definition's own sheet replaces a shared one
