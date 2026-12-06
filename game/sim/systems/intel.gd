@@ -79,7 +79,7 @@ static var _disg := {}
 
 static func _disguisable(def_id: String) -> bool:
 	if not _disg.has(def_id):
-		_disg[def_id] = Content.unit(def_id).has("disguise")
+		_disg[def_id] = Content.unit(def_id).get("disguise") is Dictionary  # Machine mimic only, not G10 civilian cover
 	return bool(_disg[def_id])
 
 

@@ -244,6 +244,29 @@ func test_mimic_disguise_until_3_tiles() -> void:
 	check_eq(MachineG6.disguise_for(w, 1, m), "a_drone_recon", "disguise returns once the observer leaves")
 
 
+## REBUILD12 fix: G10 Shadow defs carry "disguise": true (civilian cover, CivilianCells10), not the mimic's
+## {as, reveal_range}. Machine mimic code must skip them: no SCRIPT ERROR in _mimic_step (tests/run.sh counts
+## them), a real mimic listed after the Shadow unit still updates, and nobody sees the APC as their own drone.
+func test_shadow_bool_disguise_is_not_a_mimic() -> void:
+	var w := make_world({"sides": [
+		{"faction": "machine", "stage": 8, "credits": 5000, "ai": false, "name": "M", "team": 0},
+		{"faction": "human_a", "stage": 8, "credits": 5000, "ai": false, "name": "A", "team": 1},
+		{"faction": "shadow_coalition", "stage": 8, "credits": 5000, "ai": false, "name": "X", "team": 2}]})
+	check(Content.unit("x_stealth_apc").get("disguise") is bool, "x_stealth_apc still carries the G10 boolean disguise")
+	var c := _open(w)
+	var p := Vector2(c) + Vector2(0.5, 0.5)
+	var apc := _unit(w, "x_stealth_apc", 2, p + Vector2(-6, 0))
+	var m := _unit(w, "m_mimic_drone", 0, p)
+	check(int(apc.id) < int(m.id), "the Shadow APC comes before the mimic in the mimic list")
+	_run(w, 2 * maxi(int(MachineG6.R().get("mimic", {}).get("update_every_ticks", 5)), 1) + 1)
+	check(w.entities.has(int(apc.id)), "the APC is alive across the mimic updates")
+	check(not apc.has("mg6_spot"), "the APC is not treated as a mimic")
+	check(m.get("mg6_spot") is Array, "the mimic after the APC still updates (mg6_spot is written only by _mimic_step)")
+	check_eq(MachineG6.disguise_for(w, 1, m), "a_drone_recon", "the real mimic still disguises for Human A")
+	for viewer in [0, 1, 2]:
+		check_eq(MachineG6.disguise_for(w, viewer, apc), "", "viewer %d sees the real x_stealth_apc" % viewer)
+
+
 func test_stalker_cloak_when_still() -> void:
 	var w := _mw()
 	var c := _open(w, 7)

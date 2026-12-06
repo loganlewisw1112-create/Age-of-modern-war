@@ -1063,7 +1063,7 @@ static func _sys(k: String):
 
 
 static func _g6_def_bits(ud: Dictionary) -> int:
-	if ud.has("cloak") or ud.has("disguise") or ud.has("submersible") or ud.has("sonar") 			or String(ud.get("move_class", "")).begins_with("naval"):
+	if ud.has("cloak") or ud.get("disguise") is Dictionary or ud.has("submersible") or ud.has("sonar") 			or String(ud.get("move_class", "")).begins_with("naval"):
 		return DEF_G6
 	return 0
 
@@ -1092,7 +1092,7 @@ static func _g6_unit(w, e: Dictionary, id: int, dfl: int, g6: Dictionary, hid_sp
 			r["art"] = String(ad)
 	if dfl & DEF_G6:
 		var ud: Dictionary = Content.unit(String(e.def))
-		if ud.has("disguise"):
+		if ud.get("disguise") is Dictionary:  # Machine mimic only; G10 Shadow "disguise": true is civilian cover
 			var dis := {}
 			var mg = _sys("machine_g6")
 			for f in g6.fids:

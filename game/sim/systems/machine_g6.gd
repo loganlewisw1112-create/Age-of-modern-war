@@ -124,7 +124,7 @@ static func _mask_of(st: Dictionary, e: Dictionary) -> int:
 			v |= M_ASSIM
 		if d.has("micro_drones") and not (e.kind == "unit" and d.has("aircraft")):
 			v |= M_SPAWN
-		if d.has("disguise"):
+		if d.get("disguise") is Dictionary:  # G10 Shadow "disguise": true is civilian cover (CivilianCells10), not a mimic
 			v |= M_MIMIC
 		if d.has("cloak"):
 			v |= M_CLOAK
@@ -578,7 +578,7 @@ static func wrecks(w: SimWorld) -> Array:
 ## unit/building is within reveal_range (e.mg6_spot). Reads only e.def / e.owner / e.mg6_spot.
 static func disguise_for(w: SimWorld, viewer_fid: int, e: Dictionary) -> String:
 	var d := Content.unit(String(e.get("def", "")))
-	if not d.has("disguise"):
+	if not (d.get("disguise") is Dictionary):
 		return ""
 	var o := int(e.get("owner", SimWorld.NEUTRAL))
 	if o == viewer_fid or w.is_ally(viewer_fid, o):

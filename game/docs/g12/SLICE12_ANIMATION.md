@@ -266,6 +266,9 @@ Not done, or not looked at:
   `disguise` field as a Machine mimic and reads it as a dictionary. `x_stealth_apc` and `x_sleeper_cell` carry
   `"disguise": true`, so a script error is raised every five ticks while one of them is alive
   (`_mimic_step`, line 416), and `disguise_for` (line 591) takes the same path.
+  Fixed afterwards: the Shadow boolean is the G10 civilian-cover tag, not a mimic. `machine_g6.gd`, `intel.gd` and
+  `render_snap.gd` now treat only a dictionary `disguise` (the `m_mimic_drone` shape) as a mimic. Test:
+  `test_machine_g6::test_shadow_bool_disguise_is_not_a_mimic`.
 
 Budget audits: 18 agents, all `GUARD AUDIT OK` against an 800k cap from harness figures, about 4.70 million tokens in
 all, largest 323,761. Three lanes ended on a network error and were resumed under their original cap; for those the
