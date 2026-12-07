@@ -1,5 +1,5 @@
 extends RefCounted
-## G12 slice 10 (Phase III): terrestrial ecology, surface gathering and farms (docs/g12/LAND_AND_TACTICAL_AI.md).
+## G12 slice 10 (Phase III): terrestrial ecology and farms (docs/g12/LAND_AND_TACTICAL_AI.md); G12 close-out: timber.
 ## Off unless the match config has `land: true`; a match without it creates no state and hashes as before.
 ##
 ## The map is split into regions of 8 x 8 cells. Each region has:
@@ -8,27 +8,26 @@ extends RefCounted
 ## Woodland grows back towards what the region carries (the growth law is the one in sim/xeno12.gd), slower when
 ## little is left, not at all in winter.
 ##
-## Surface gathering: foot soldiers told to forage cut timber where they stand while they have no other order.
-##   Every forager takes a little woodland a second and the side is paid for it. A stripped region gives nothing
-##   until it has grown back. Any other order ends the foraging.
-## Farms: a finished supply depot can be turned into a farmstead. Every ten seconds it pays according to the
-##   fertility of its region and the season; it pays nothing while enemy units are close.
+## Timber (sim/systems/timber12.gd): the wood buildings' vehicles cut logs from the woodland and their workers saw them
+##   into timber, a building material. Soldiers no longer forage (owner, 2026-12-06).
+## Farms: a side's finished main supply building can be turned into a farmstead. Every ten seconds it makes food
+##   (sim/systems/food12.gd; G12 close-out food12, owner 2026-12-07) according to the fertility of its region and the
+##   season; it makes nothing while enemy units are close. A side without food (none farms today) is paid credits.
 ##
 ## Commands (world.gd COMMANDS):
-##   forage12 {issuer, unit_ids}        the foot soldiers among them start foraging where they stand
-##   farm12   {issuer, building_id}     turn that depot into a farmstead (cost in the rules)
-## State (w.sys_state.land12): {cols, rows, wood: [..], cap: [..], fert: [..], forage: [unit ids],
-##   farms: [building ids], got: {fid: {timber, crops}}}. Numbers: content/g12/rules_g12_land.json (provisional).
+##   farm12   {issuer, building_id}     turn that supply building into a farmstead (cost in the rules)
+## State (w.sys_state.land12): {cols, rows, wood: [..], cap: [..], fert: [..], farms: [building ids],
+##   plots: {depot id: plot id}, got: {fid: {timber, crops}}}  (timber in timber, crops in food).
+## Numbers: content/g12/rules_g12_land.json (provisional).
 
-const Soldiers12 = preload("res://sim/systems/soldiers12.gd")
 const Xeno12 = preload("res://sim/xeno12.gd")
+const EcoMatch12 = preload("res://sim/systems/eco_match12.gd")  # G12 close-out: ecology (plant health 1.0 when off)
+const Timber12 = preload("res://sim/systems/timber12.gd")  # G12 close-out: wood buildings, workers and gatherer vehicles
+const Food12 = preload("res://sim/systems/food12.gd")  # G12 close-out (food12): food stock, eating, hunger, selling
 
 const KEY := "land12"
 const REGION := 8
 const PLOT := "s_farm_plot12"     # the farm plot beside a farmstead (2 x 2, its own building)
-const SITE := "s_cut_site12"      # a foragers' cutting site (1 x 1, its own building)
-const SITE_REACH := 2.6
-const TAKEOVER := ["move", "attack_move", "attack", "stop", "patrol", "guard", "hold", "load", "garrison", "ops12_start"]
 
 
 static func rules() -> Dictionary:
@@ -77,7 +76,9 @@ static func setup(w: SimWorld) -> void:
 			cap.append(c)
 			wood.append(snappedf(c * float(R.get("timber_start", 0.8)), 0.01))
 			fert.append(snappedf(sum / float(maxi(1, n)), 0.001))
-	w.sys_state[KEY] = {"cols": cols, "rows": rows, "wood": wood, "cap": cap, "fert": fert, "forage": [], "farms": [], "got": {}}
+	w.sys_state[KEY] = {"cols": cols, "rows": rows, "wood": wood, "cap": cap, "fert": fert, "farms": [], "got": {}}
+	Timber12.setup(w)   # timber: the human sides' starting stock and the wood buildings' state
+	Food12.setup(w)   # food: the human sides' starting stock (Machine has none)
 
 
 static func _st(w: SimWorld) -> Dictionary:
@@ -112,28 +113,27 @@ static func is_farm(w: SimWorld, b: Dictionary) -> bool:
 	return on(w) and (_st(w).farms as Array).has(int(b.id))
 
 
-static func foraging(w: SimWorld, uid: int) -> bool:
-	return on(w) and (_st(w).forage as Array).has(uid)
-
-
-## What a side has earned from the land so far: {timber, crops} in credits.
+## What a side has earned from the land so far: {timber: timber sawn, crops: credits from farms}.
 static func earned(w: SimWorld, fid: int) -> Dictionary:
 	if not on(w):
 		return {"timber": 0, "crops": 0}
 	return _st(w).got.get(fid, {"timber": 0, "crops": 0})
 
 
-static func _is_depot(b: Dictionary) -> bool:
-	return String(b.kind) == "building" and String(b.def).contains("depot")
-
-
-static func _foragers(w: SimWorld, cmd: Dictionary) -> Array:
-	var out: Array = []
-	for id in cmd.get("unit_ids", []):
-		var e = w.entities.get(int(id))
-		if e != null and int(e.owner) == int(cmd.issuer) and Soldiers12.is_soldier(e) and float(region(w, e.pos).wood) >= 1.0:
-			out.append(e)
-	return out
+## G12 close-out (owner, 2026-12-06): each side farms from its own main supply building, the factions.json role
+## "depot" at any stage (Human A depot, Human B salvage yard, Shadow Coalition black market). Machine does not farm.
+static func is_supply(w: SimWorld, b: Dictionary) -> bool:
+	if String(b.kind) != "building" or int(b.owner) < 0 or int(b.owner) >= w.factions.size():
+		return false
+	var fdef := String(w.factions[int(b.owner)].get("faction_def", ""))
+	if fdef == "" or fdef == "machine":
+		return false
+	var f := Content.faction(fdef)
+	var ids: Array = [String(f.get("roles", {}).get("depot", ""))]
+	for sr in (f.get("stage_roles", {}) as Dictionary).values():
+		if (sr as Dictionary).has("depot"):
+			ids.append(String(sr.depot))
+	return String(b.def) != "" and ids.has(String(b.def))
 
 
 static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
@@ -142,13 +142,9 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var R := rules()
 	var fid := int(cmd.issuer)
 	match String(cmd.type):
-		"forage12":
-			if _foragers(w, cmd).is_empty():
-				return "No foot soldier here is standing in woodland that has timber left."
-			return ""
 		"farm12":
 			var b = w.entities.get(int(cmd.get("building_id", -1)))
-			if b == null or int(b.owner) != fid or not _is_depot(b) or not bool(b.get("built", false)):
+			if b == null or int(b.owner) != fid or not is_supply(w, b) or not bool(b.get("built", false)):
 				return "Pick one of your finished supply depots."
 			if is_farm(w, b):
 				return "That depot is already a farmstead."
@@ -164,13 +160,6 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var st := _st(w)
 	var fid := int(cmd.issuer)
 	match String(cmd.type):
-		"forage12":
-			for e in _foragers(w, cmd):
-				if not (st.forage as Array).has(int(e.id)):
-					st.forage.append(int(e.id))
-				e.order = {"type": "idle"}
-			st.forage.sort()
-			w.emit("ForageStarted", {"owner": fid, "units": cmd.get("unit_ids", [])})
 		"farm12":
 			if not w.spend(fid, {"credits": int(rules().get("farm_cost", 200))}, "farm12"):
 				return
@@ -188,56 +177,40 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			w.emit("FarmFounded", {"owner": fid, "id": int(cmd.building_id)})
 
 
-## Any other order ends a soldier's foraging.
+## Another order to a worker on its way to a wood building ends the walk (world.gd calls this after every order).
 static func on_applied(w: SimWorld, cmd: Dictionary) -> void:
-	if not on(w) or not TAKEOVER.has(String(cmd.type)):
-		return
-	var st := _st(w)
-	for id in cmd.get("unit_ids", []):
-		(st.forage as Array).erase(int(id))
+	if on(w):
+		Timber12.on_applied(w, cmd)
 
 
 static func _pay(w: SimWorld, st: Dictionary, fid: int, what: String, amount: int) -> void:
 	if amount <= 0:
 		return
-	w.credit(fid, {"credits": amount}, "land12_" + what)
+	if Food12.has_food(w, fid):
+		Food12.add(w, fid, amount, "farmstead")   # food12: the farmstead makes food, not credits
+	else:
+		w.credit(fid, {"credits": amount}, "land12_" + what)
+	note_earned(w, fid, what, amount)
+
+
+## Adds to what a side has earned from the land (timber12 notes the timber it saws).
+static func note_earned(w: SimWorld, fid: int, what: String, amount: int) -> void:
+	var st := _st(w)
 	if not st.got.has(fid):
 		st.got[fid] = {"timber": 0, "crops": 0}
-	st.got[fid][what] = int(st.got[fid][what]) + amount
+	st.got[fid][what] = int(st.got[fid].get(what, 0)) + amount
 
 
-## Called once a second (Morale's realism pass, tick % 20 == 3).
+## Called every tick by Morale's realism pass; the work runs once a second (tick % 20 == 3).
 static func on_tick(w: SimWorld) -> void:
+	Timber12.on_tick(w)   # wood buildings, workers and vehicles (once a second, same phase)
+	if Food12.on(w):
+		Food12.on_tick(w)   # food: meals, hunger, the computer player's food choices (once a second, same phase)
 	if w.tick % SimWorld.TICK_RATE != 3:
 		return
 	var st := _st(w)
 	var R := rules()
 	var sec := int(w.tick / SimWorld.TICK_RATE)
-	# surface gathering
-	if not (st.forage as Array).is_empty():
-		var rate := float(R.get("forage_rate", 1.0))
-		var value := float(R.get("timber_value", 2.0))
-		var paid := {}
-		var keep: Array = []
-		for id in st.forage:
-			var e = w.entities.get(int(id))
-			if e == null or String((e.get("order", {}) as Dictionary).get("type", "idle")) != "idle":
-				continue   # dead, or doing something else: no longer foraging
-			var i := region_of(w, e.pos)
-			if float(st.wood[i]) < rate:
-				w.emit("ForageExhausted", {"owner": int(e.owner), "id": int(e.id), "pos": e.pos})
-				continue
-			st.wood[i] = snappedf(float(st.wood[i]) - rate, 0.01)
-			paid[int(e.owner)] = float(paid.get(int(e.owner), 0.0)) + rate * value
-			keep.append(int(id))
-		st.forage = keep
-		_sites(w, st)
-		var fids: Array = paid.keys()
-		fids.sort()
-		for fid in fids:
-			_pay(w, st, fid, "timber", int(round(float(paid[fid]))))
-	elif not (st.get("sites", []) as Array).is_empty():
-		_sites(w, st)
 	if sec % 10 != 0:
 		return
 	# regrowth
@@ -247,7 +220,7 @@ static func on_tick(w: SimWorld) -> void:
 			var c := float(st.cap[i])
 			if c > 0.0 and float(st.wood[i]) < c:
 				var seed_stock := maxf(float(st.wood[i]), c * float(R.get("regrow_floor", 0.05)))   # stumps and seedlings: a stripped wood still comes back
-				st.wood[i] = snappedf(minf(c, float(st.wood[i]) + Xeno12.logistic(seed_stock, c, g)), 0.01)
+				st.wood[i] = snappedf(minf(c, float(st.wood[i]) + Xeno12.logistic(seed_stock, c, g * EcoMatch12.plant_health(w, i))), 0.01)
 	# farms
 	if (st.farms as Array).is_empty():
 		return
@@ -272,11 +245,11 @@ static func on_tick(w: SimWorld) -> void:
 				break
 		if blocked:
 			continue
-		_pay(w, st, int(b.owner), "crops", int(round(base * float(st.fert[region_of(w, b.pos)]) * season_factor(w))))
+		_pay(w, st, int(b.owner), "crops", int(round(base * float(st.fert[region_of(w, b.pos)]) * season_factor(w) * EcoMatch12.plant_health(w, region_of(w, b.pos)))))
 	st.farms = keep_f
 
 
-# ---------------------------------------------------------------- placed objects: farm plot, cutting sites
+# ---------------------------------------------------------------- placed objects: the farm plot
 ## True when the n x n footprint at o is free ground: inside the map, buildable terrain (so no road, forest, water,
 ## ridge or map building), and no building, resource, wreck or unit on it.
 static func ground_free(w: SimWorld, o: Vector2i, n: int) -> bool:
@@ -347,64 +320,16 @@ static func _take_away(w: SimWorld, b: Dictionary) -> void:
 	w.emit("EntityRemoved", {"id": int(b.id), "kind": "building", "def": String(b.def), "owner": int(b.owner), "pos": b.pos})
 
 
-## Cutting sites: every forager works at a site within reach (SITE_REACH). A forager without one gets a site on the
-## nearest free cell beside it (never on a road, in the trees, on a building or under a unit); foragers close
-## together share one. A site nobody works at is taken away. st.sites = [building ids] ascending.
-static func _sites(w: SimWorld, st: Dictionary) -> void:
-	if not st.has("sites"):
-		st["sites"] = []
-	var used := {}
-	var live: Array = []
-	for sid in st.sites:
-		if w.entities.has(int(sid)):
-			live.append(int(sid))
-	for uid in st.forage:
-		var e = w.entities.get(int(uid))
-		if e == null:
-			continue
-		var mine := -1
-		for sid in live:
-			if (w.entities[sid].pos as Vector2).distance_to(e.pos) <= SITE_REACH:
-				mine = sid
-				break
-		if mine < 0:
-			var c0: Vector2i = w.cell_of(e.pos)
-			var best := Vector2i(-1, -1)
-			var bd := INF
-			for dy in range(-2, 3):
-				for dx in range(-2, 3):
-					var c := c0 + Vector2i(dx, dy)
-					var d := (Vector2(c) + Vector2(0.5, 0.5)).distance_to(e.pos)
-					if d < bd and d <= SITE_REACH and ground_free(w, c, 1):
-						bd = d
-						best = c
-			if best.x >= 0:
-				mine = w.spawn_building(SITE, int(e.owner), best, true)
-				if mine >= 0:
-					live.append(mine)
-					live.sort()
-		if mine >= 0:
-			used[mine] = true
-	var keep: Array = []
-	for sid in live:
-		if used.has(sid):
-			keep.append(sid)
-		else:
-			_take_away(w, w.entities[sid])
-	st.sites = keep
-
-
-## Lines for an info card: a farmstead's yield, a forager's woodland.
+## Lines for an info card: a farmstead's yield; a wood building's deck and workers, a gatherer's work.
 static func info(w: SimWorld, e: Dictionary) -> Array:
 	var out: Array = []
 	if not on(w):
 		return out
 	var rg := region(w, e.pos)
 	if String(e.kind) == "building" and is_farm(w, e):
-		out.append("Farmstead: %d credits every 10 s (fertility %d%%, season x%s)" % [
-			int(round(float(rules().get("farm_yield", 30.0)) * float(rg.fertility) * season_factor(w))), int(round(float(rg.fertility) * 100.0)), str(season_factor(w))])
-	elif String(e.kind) == "unit" and foraging(w, int(e.id)):
-		out.append("Foraging: woodland here at %d%%" % int(round(100.0 * float(rg.wood) / maxf(1.0, float(rg.cap)))))
+		out.append("Farmstead: %d %s every 10 s (fertility %d%%, season x%s)" % [
+			int(round(float(rules().get("farm_yield", 30.0)) * float(rg.fertility) * season_factor(w) * EcoMatch12.plant_health(w, region_of(w, e.pos)))), "food" if Food12.has_food(w, int(e.owner)) else "credits", int(round(float(rg.fertility) * 100.0)), str(season_factor(w))])
+	out.append_array(Timber12.info(w, e))
 	return out
 
 
@@ -417,4 +342,6 @@ static func report_lines(w: SimWorld, fid: int) -> Array:
 		var b = w.entities.get(int(bid))
 		if b != null and int(b.owner) == fid:
 			farms += 1
-	return ["Timber cut: %d credits. Crops: %d credits from %d farmstead%s." % [int(g.timber), int(g.crops), farms, "" if farms == 1 else "s"]]
+	var out := ["Timber sawn: %d. Crops: %d %s from %d farmstead%s." % [int(g.timber), int(g.crops), "food" if Food12.has_food(w, fid) else "credits", farms, "" if farms == 1 else "s"]]
+	out.append_array(Food12.report_lines(w, fid))
+	return out

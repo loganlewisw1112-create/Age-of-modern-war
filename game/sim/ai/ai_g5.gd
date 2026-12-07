@@ -305,7 +305,7 @@ static func manage_hospital(w: SimWorld, fid: int, st: Dictionary, ctx: Dictiona
 			break
 	if want == "":
 		return
-	var cost: Dictionary = Content.building(want).get("cost", {})
+	var cost: Dictionary = w.cost_of(fid, want)
 	if w.can_afford(fid, cost) != "" or int(w.factions[fid].credits) < int(cost.get("credits", 0)) + (0 if care else HOSP_HEADROOM):
 		return
 	if int(cost.get("salvage", 0)) > 0 and U.salvage_scarce(w, fid, st):
@@ -354,7 +354,10 @@ static func manage_drones(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary
 		var e: Dictionary = teams[(off + j) % n]
 		var def_id := String(e.def)
 		if brk.has(def_id):
-			_tactical(w, fid, st, ctx, e, false)
+			# G12 close-out (ai12c): the sim takes `tactical` orders from Drone Teams only (g5_mech.validate_command:
+			# "Only Drone Teams can do that."); a shock or special forces squad that is not one was refused every time
+			if bool(Content.unit(def_id).get("drone_team", false)):
+				_tactical(w, fid, st, ctx, e, false)
 			continue
 		if _wounded(e):
 			continue

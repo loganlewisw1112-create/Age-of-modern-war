@@ -146,7 +146,7 @@ static func queue_item(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, i
 static func build_at(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, def_id: String, at: Vector2, key: String) -> bool:
 	if def_id == "" or not bool(ctx.get("g6_spend", true)) or U.blocked(st, w, key) or int(ctx.unfinished_total) > 1:
 		return false
-	var cost: Dictionary = Content.building(def_id).get("cost", {})
+	var cost: Dictionary = w.cost_of(fid, def_id)
 	if w.can_afford(fid, cost) != "" or int(w.factions[fid].credits) < int(cost.get("credits", 0)) + MIN_CREDITS:
 		return false
 	var origin := Econ.find_origin(w, fid, st, def_id, at)

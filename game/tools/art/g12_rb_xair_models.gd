@@ -516,9 +516,24 @@ static func _sr(S: Array, T: Dictionary, a: Dictionary) -> void:
 	if _no_spin(a):
 		return
 	var rt := M.part(S, 3)
-	_rotor(rt, T, Vector3(0.5, 0.0, 3.25), Vector3(0, 0, 1), 5.95, 5, 0.3 + _ph(a) * TAU / 5.0, a, 0.25)
 	var fp := M.part(S, 2)                                                                                  # fenestron fan in its duct (8 blades, 3x faster)
 	var fc := Vector3(-6.45, 0.0, 2.45)
+	if _f(a, "landed") <= 0.5 and not a.has("spin"):
+		# airborne body picture (rbfix12): the game draws the spin layer over every airborne frame, so the body keeps
+		# only a faint disc for the main rotor and the fan; still blades here showed under the turning ones
+		var dc := Color(0.8, 0.85, 0.8, 0.16)
+		var mc := Vector3(0.5, 0.0, 3.25)
+		var mp: Array = []
+		for i in 20:
+			mp.append(mc + Vector3(cos(TAU * i / 20.0), sin(TAU * i / 20.0), 0.0) * 5.95)
+		M.dpoly(rt, T, mp, dc, Vector3(0, 0, 1))
+		for sd: float in [1.0, -1.0]:
+			var fpts: Array = []
+			for i in 12:
+				fpts.append(fc + Vector3(cos(TAU * i / 12.0), 0.0, sin(TAU * i / 12.0)) * 0.52)
+			M.dpoly(fp, T, fpts, dc, Vector3(0, sd, 0))
+		return
+	_rotor(rt, T, Vector3(0.5, 0.0, 3.25), Vector3(0, 0, 1), 5.95, 5, 0.3 + _ph(a) * TAU / 5.0, a, 0.25)
 	if _f(a, "landed") > 0.5 and not a.has("spin"):
 		for i in 8:
 			var t := TAU * i / 8.0
@@ -566,8 +581,12 @@ static func _sr_body(S: Array, T: Dictionary, a: Dictionary) -> void:
 	L.cylz(pt, T, 5.75, 0.0, 1.55, 1.85, 0.22, dk, 8)
 	M.dpx(pt, T, Vector3(5.98, 0.0, 1.7), LENS, Vector3(1, 0, 0))
 	var Tg := T
+	# reload (rbfix12): the weapons-bay doors crack open and close, an ammunition cassette is lowered out of each bay
+	# and the chin gun swings aft, step by step; before, only the still rotor blades changed between the reload frames
+	var rload := _f(a, "reload") > 0.0
+	var rld := clampf(_f(a, "ld"), 0.0, 1.0) if rload else 0.0
 	if not a.is_empty():
-		Tg = RV._piv(T, Vector3(4.4, 0.0, 1.0), _f(a, "scan") * 2.0)
+		Tg = RV._piv(T, Vector3(4.4, 0.0, 1.0), _f(a, "scan") * 2.0 + (0.95 * PI * rld if rload else 0.0))
 	L.cylz(pt, T, 4.4, 0.0, 0.88, 1.12, 0.22, dk, 8)
 	var bs := _f(a, "rec") * 0.9 + _f(a, "fire") * 2.0
 	for j in 3:
@@ -576,13 +595,23 @@ static func _sr_body(S: Array, T: Dictionary, a: Dictionary) -> void:
 	if _f(a, "rec") > 0.0:                                                                                    # spent cases
 		for j in 3:
 			M.dpx(pt, T, Vector3(4.3 - 0.1 * j, 0.12 * (j - 1), 0.75 - 0.25 * j * (0.4 + _f(a, "fire"))), OCHRE)
+	if rload:   # reload: an ammunition cassette lowered out of each bay on its trapeze, a step lower each frame
+		var drop := 1.4 * rld
+		var cc: Array = L.rp(Color8(80, 84, 88))
+		for s: float in [-1.0, 1.0]:
+			var top := Vector3(0.45, s * 0.55, 1.05)
+			var cm := top - Vector3(0, 0, drop)
+			for q: float in [-0.5, 0.5]:
+				L.rod(pt, T, top + Vector3(q, 0, 0), cm + Vector3(q, 0, 0.1), 0.03, dk, 4)
+			L.cylf(pt, T, cm.x - 0.75, cm.x + 0.75, 0.13, cm.z, cc, 6, {}, -1.0, cm.y)
 	# side weapons-bay doors: closed flush, open (gunship) swung out as stub wings with a gun pod and missiles
 	for s: float in [-1.0, 1.0]:
 		var h0 := Vector3(1.7, s * 0.82, 1.6)
 		var h1 := Vector3(-0.8, s * 0.82, 1.6)
-		var ang := lerpf(-PI * 0.5, 0.05, bay)
+		var dopen := maxf(bay, 0.5 * sin(PI * rld) if rload else 0.0)
+		var ang := lerpf(-PI * 0.5, 0.05, dopen)
 		var e := Vector3(0, s * cos(ang), sin(ang)) * 0.85
-		if bay > 0.02:
+		if dopen > 0.02:
 			M.dpoly(pt, T, [h0, h1, h1 + Vector3(0, 0, -0.6), h0 + Vector3(0, 0, -0.6)], HOLE, Vector3(0, s, 0))
 		M.dpoly(pt, T, [h0, h1, h1 + e, h0 + e], SKIN_L, Vector3(0, s * 0.3, 1).rotated(Vector3(1, 0, 0), 0.0))
 		if bay > 0.02:

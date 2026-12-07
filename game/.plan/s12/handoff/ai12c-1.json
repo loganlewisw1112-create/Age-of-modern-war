@@ -1,0 +1,70 @@
+{
+  "agent": "ai12c",
+  "when": "2026-12-06 10:57Z, on budget.handoff_now (113 calls)",
+  "status": "partway. Nothing of mine is running (r7 ended 10:56Z). Every file I edited parses (check-only after the last edit of each). No git writes. Originals kept at .plan/s12/tmp/ai12c/{strike12,ai_army,ai_g5}.orig.gd (ops_ai12 original = the ai12b version; diff by the (ai12c) comments).",
+
+  "why_waves_were_called_home": {
+    "source": "original code (ai12b's), tac, river_crossing_s seeds 1-3, 1200 s, both sides: .plan/s12/tmp/ai12c/r0_tac_*.txt (reasons), r1_*.txt and r2_tac_*.txt (member breakdown and per-wave trace)",
+    "counts_in_form_or_flank": "28 waves called home while the layer drove them: 27 'attack group down to N of M' (17 while forming up, 10 on the flank walk), 1 'base under threat', 0 'wave stalled', 0 'officer withdrew'. Outside the plan: 1 'officer withdrew', 1 'attack group down to'.",
+    "progress_timeout_suspicion": "ruled out: PROGRESS_TIMEOUT is 9600 ticks = 480 s, no wave was in form/flank that long, and no recall had the 'wave stalled' reason.",
+    "what_shrank_the_waves": "losses in fights on the way. Both sides launch their first wave at 421 s and the two meet mid-map 55-70 tiles from the target (example: 34 units down to 12 in 26 s, 27 down to 11 in 6 s). Later waves fought defenders near the old form-up point 24 tiles out and on the flank walk 23-34 tiles out. Wounded members lie immobile and the army module does not count them. Many late waves were only 3-7 units (all-in and salvage-short thresholds), so 2-3 losses put them under 40%. Base waves are called home the same way ('attack group down to', 7 of 8 base recalls in seed 1)."
+  },
+
+  "files_changed": {
+    "sim/ai/strike12.gd": [
+      "MIN_WAVE 3 -> 6: smaller waves go straight in (counter waves_small)",
+      "a wave launched in the middle of a fight is not planned at once: the plan waits until the fight is over, up to DEFER_SECS 60 (counters plan_deferred, defer_dropped)",
+      "stale fight state cleared at each new plan (it carried over from the last wave)",
+      "FORM_DIST 24 -> 30 (form up out of reach of the base defenders), FORM_MIN 34 -> 40",
+      "form-up point swung FORM_SWING 40 deg off the straight line, toward the side the wave will come in from (counter form_swung); legs recomputed from the swung point",
+      "FLANK_DIST 13 -> 17, stepping in to 15 or 13 when a target in a map corner leaves no room (river_crossing_s HQs sit 15 tiles from two edges); WIDE 18 -> 26, CLEAR 9 -> 16 (the walk round stays outside the enemy's 14-tile defence ring)",
+      "STRIKE_NEAR 18 -> 24; contact during the flank phase strikes at once from where the wave stands (counter flank_contact)",
+      "group pace from launch (meets the enemy as one body), off when a fight on the way starts, on again when the march resumes; re-paced with everyone at the form-up -> flank change",
+      "the wounded are left out of the head count at the form-up and flank points (_mobile)"
+    ],
+    "sim/ai/ops_ai12.gd": [
+      "COOL_SECS 150/150/90 -> 240/240/180, RESERVE 150 -> 500 credits, new ARMY_FRAC 0.5: no party while the army is home and below half its launch size (ai.army_pop_eff < 0.5 x ai.thr_eff). Why: with the old values human_a sent 9-11 missions a match, its army sat at 4.5-4.8 pop against a 11-14 threshold, and it launched 0-1 waves (base 5-6); ops alone launched 26 against base 36 (r6_ops.txt)."
+    ],
+    "sim/ai/ai_g5.gd": [
+      "manage_drones: BREACH_ROLES squads (special_forces, shock) that are not Drone Teams no longer get `tactical` orders. g5_mech.validate_command takes `tactical` and `launch_drone` from Drone Teams only, so every such order was refused with 'Only Drone Teams can do that.' The refused orders were `tactical` (breach) for b_shock_troops, not `launch_drone` (harness key drone_refused_tac_b_shock_troops). Seen in tac and all matches, not in base seeds 1-3. A plain bug, not the layer's doing; the layer only makes it show (its waves and recon see more enemy walls, which fills fort_seen). Not yet confirmed in a run after the fix; the base hash check below will show whether it touched option-off matches."
+    ],
+    "sim/ai/ai_army.gd": "not changed"
+  },
+
+  "run_table_so_far": {
+    "note": "river_crossing_s, human_a vs human_b, seeds 1-3, 1200 s, both sides summed (6 side-matches). node .plan/s12/tmp/ai12c/table.mjs <files> (adds 'called home', 'small/in-fight', recall reasons R_*).",
+    "base": "m_base.txt (with the ai_g5 fix): kills/losses 305/386, 36 launched, no drone refusals",
+    "tac_original": "r0_tac_*.txt: 34 launched, 30 planned, 11 formed, 11 flanks, 1 flank reached, 1 strike, 28 called home",
+    "tac_v1b": "r4_tac_*.txt: 35 launched, 21 planned, 12 formed, 12 flanks, 0 reached, 11 strikes (all on contact during the flank walk), 9 called home",
+    "tac_v2": "r6_tac_*.txt (in-fight waves skipped, not deferred): 33 launched, 11 planned, 8 formed, 8 flanks, 6 reached, 8 strikes, 3 called home",
+    "tac_v3_current_code": "r7_tac_1.txt r7_tac_23.txt: 266/332, 32 launched, 18 planned (13 small not planned, 7 deferred), 10 formed (5 +5 late), 10 flanks, 5 flank reached, 4 struck on contact on the flank, 9 strikes, 8 called home (7 attack group down while forming, 1 on the flank), cover 91%",
+    "all_current_code": "r7_all_1.txt r7_all_23.txt (BEFORE the orchestrator's world.gd command hook and with depth12's course change): 224/292, 23 launched (base 36, ai12b 21), 18 planned, 9 formed, 9 flanks, 5 reached, 9 strikes, 6 called home; missions 0 raid / 6 sabotage / 2 recon",
+    "ops_old_code": "r6_ops.txt: 26 launched; depth (old code, before depth12 course change): r6_depth.txt 30 launched"
+  },
+
+  "goals": {
+    "tac": "9 of 18 planned waves struck (50%); target two thirds NOT met. Launches 32 against base 36 (close).",
+    "all": "9 of 18 struck; launches 23 against base 36: target (within 20%, i.e. 29 or more) NOT met."
+  },
+
+  "hash_check": "NOT RUN yet. Expected (base, 14000 ticks): seeds 1-3 6ee9c0407535 9e73727e09b4 6520b431c8fe; seeds 4-5 --fa=human_b --fb=machine 9dfd6f4aef29 08f5ed47fe37. strike12 and ops_ai12 create no state with options off; the ai_g5 fix is the only change that can touch option-off matches.",
+  "tests": "bash tests/run.sh --only=test_ai12_ops,test_ai12_strike -> RESULT pass=7 fail=0 files=2 (after the ops change and strike12 v2; v3 deferral added after that test run is NOT tested). The full brief list has NOT been run.",
+
+  "harness": ".plan/s12/tmp/ai12c/runs_c.gd = ai12b's runs_b.gd plus: recall{phase:reason} per side, drone_refused_<order>_<def>, home{pop,thr,held,cred} (army size against the launch threshold while home), --trace prints a WAVE line at every strike12 phase change and a RECALL line with the member breakdown. Run: \"$G\" --headless --path . -s res://.plan/s12/tmp/ai12c/runs_c.gd -- --cfgs=tac --seeds=1 --ticks=24000 [--trace] [--det] [--fa=human_b --fb=machine] [--map=proc_city_m]. Each run ~100 s; one Godot console run shows as 2 processes.",
+
+  "exact_next_step": [
+    "1. bash tests/run.sh --only=test_ai12_strike,test_ai12_ops (v3 deferral untested)",
+    "2. tac: the remaining recalls are 'attack group down to' while forming (7 of 18); 'late' form-ups are 5 of 10. Ideas not tried: FORM_FRAC 0.8 -> 0.6 and a shorter tmax so the wave waits less 30 tiles out; plan only once the wave has crossed half the map; do not resume a march after a fight that cost more than a third of the wave (strike or let the army decide). Check with r-style runs: tac seeds 1,2,3 --trace.",
+    "3. all: launches 23 vs 36. Measure ops alone and depth alone with the current code (the world.gd hook and depth12 course change are now in) to see which still costs waves; then tighten ops_ai12 (ARMY_FRAC 0.75, or missions only while the wave is out) and/or depth_ai12 (MAX_COURSE 4 -> 2, RESERVE 400 -> 600). test_ai12_ops needs all three mission kinds within 240 s with 12 riflemen and 8000 credits and no launch: keep MAX_RUNNING 2 and GAP 45 s or it fails.",
+    "4. hash check: --cfgs=base --seeds=1,2,3 --ticks=14000 and --cfgs=base --seeds=4,5 --ticks=14000 --fa=human_b --fb=machine; compare with the five expected hashes",
+    "5. --det --seeds=1 for base, tac, all; measured set base/tac/all seeds 1-3 24000 (base: m_base.txt is final unless ai_g5 changes again); one --cfgs=all --map=proc_city_m run (breaching, cover)",
+    "6. bash tests/run.sh --only=test_tactical12,test_depth12,test_ops12,test_doctrine12,test_ai,test_supply12,test_land12,test_det7,test_ai12_depth,test_ai12_ops,test_ai12_strike",
+    "7. write 'Strikes that land (ai12c)' in docs/g12/close12/ai12.md (why called home with the counts above, what changed, new table beside ai12b's, hash check, not done); post done ai12"
+  ],
+  "not_done": [
+    "tac completion 50%, not two thirds",
+    "all launches 23 vs 36, not within 20%",
+    "hash check, determinism runs, final measured set, proc_city_m run, full test list, the write-up",
+    "drone fix not yet confirmed by a run after it"
+  ]
+}

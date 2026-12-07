@@ -24,7 +24,9 @@ func test_catalog_ge_60() -> void:
 		var art_path := "res://assets/art/g71_hive9/" + String(spec.get("file", ""))
 		if String(unit_def.get("faction", "")) == "machine" and String(g9.get("blend", "")) == "hive9" and FileAccess.file_exists(art_path):
 			content_backed += 1
-	check(content_backed >= 60, "content-backed blended Machine catalog >= 60")
+	# 60 -> 56 by the owner, 2026-12-06 ("yes apply them": Machine count to current). G12 slice 5a struck Ember Hound,
+	# Reef Lurker, Signal Wasp and Siege Crawler, so 56 of the 60 manifest entries are content-backed.
+	check(content_backed >= 56, "content-backed blended Machine catalog >= 56")
 	check_eq(Hive9.catalog_count(), content_backed, "catalog_count validates Content.unit + blended art")
 	check(not vehicles.keys().any(func(id): return String(id).contains("__mod_")), "no asset-only modular count fillers")
 

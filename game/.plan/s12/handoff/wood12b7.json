@@ -1,0 +1,49 @@
+{
+  "agent": "wood12b7",
+  "lane": "wood12b (timber yard building art)",
+  "written": "2026-12-07 about 09:57Z, on budget.handoff_now",
+  "running": {
+    "process": "full regen started 09:55Z by wood12b7 in the background: godot --headless -s tools/art/g12_wood_buildings.gd -- --contact=<W>/docs/g12/contact/wood/game --order=<W>/.plan/s12/tmp/wood12b7/order ; output .plan/s12/tmp/wood12b7/regen.log, last line 'exit <code>' when it ends. Expected 60-90 min (about 35% more states than regen 4). Let it finish; do not start a second one while it runs. If it has to be stopped, only the Godot process running g12_wood_buildings.gd started at 09:55Z is ours.",
+    "lock": "fact lock.assets_regen seq 2569 by wood12b7, state locked, assets/art/g12_wood_bld only (+ docs/g12/contact/wood/game/buildings.png, buildings_sawing.png). The successor must post the unlock (same topic, state unlocked) after the regen ends."
+  },
+  "done": {
+    "tools/art/g12_wood_bld_models.gd": [
+      "Fall: NFALL 7, REL = release points from fact wood12.release seq 2554 (A (-1.0, 0.75, 2.45) log 4.4 m r 0.20; X (-1.417, 0.915, 2.554) log 3.28 m r 0.156), fall_log(id, k, fr), fall() part 'fall' (pile of k logs + log k falling, one part so pile and falling log never mis-order), fall_clear(id), _fall_ok/_settle_z/_fall_below (pile logs + skids).",
+      "Fall design: frames 0-4 drop under gravity (z = Rz - (Rz - Lz) t^2, t = (fr+1)/5) drifting sideways to a landing point at most 0.15 m from the slot toward the release, as low as the logs/skids below allow; frames 5-6 roll 55% and 88% of the way into the slot with bounce 0.045 and 0.012 m; after frame 6 the pile n+1 shows it settled. Size goes from the vehicle's drawn log to the slot's over frames 0-4. Never into a log or skid below (gap >= min(0.01, settled gap if >= 0)).",
+      "Pile untangle: pile_slots for A and X now cached (_PS) and _untangle shrinks each slot's radius (centre kept) to stand 3 mm clear of earlier slots and skids; the rule's random radii overlapped up to 3.1 cm (A) / 2.4 cm (X). Largest cut 0.020 / 0.023 m. Pile top now A 2.092, X 2.216. log_rl A now (0.188, 4.6), X (0.205, 4.2).",
+      "rev12c finding 3: vehicle_obs now built from the units tool's _obstacles (loaded lazily via load(), VKEY hw/fs/lt, scale 1/1/0.82) + crane at park (B, X) + X load caps; A keeps its YARD_REST crane; B keeps the old cab box (units tool lists no fs cab). NOTE: the brief's stake numbers (r 1.16-1.26, z 3.0) are the log truck's; the harwarder stakes are r 1.2-1.32, z 1.5-3.05 (that is what is now used).",
+      "A crane fix: with real stakes, truck slot 0 failed jib -0.040 and tines -0.014 (frames 12-15): the log's middle sits 0.06 m from the middle bunk stake (f -1.8), so tines cannot close there. CR a_timber_yard 'go': 0.3 = the grapple grips every log 0.3 m forward of its middle (applied in _solve; dev and dev_caps tines use J.g). Then frame 22 log v stake 0.019: truck hover min top 2.6 -> 3.05 (real stake tops). A now passes.",
+      "NF comment: 48 ticks A/B, 52 Shadow."
+    ],
+    "tools/art/g12_wood_buildings.gd": "parts(): fl<k>_<fr> for A and X (anchor = pile centre); _dev_checks prints WOOD12B_FALL; manifest w12.nfall; _order_sets adds 2 fall sets for A and X (6 sets there, 4 for B); contact buildings_sawing.png adds 2 rows per A and X: slot 4 and last slot, 7 fall frames then the settled pile.",
+    "presentation/view/wood12_bld_view.gd": "NFALL 7, FALL {a, x}; snap(): while the device rests (fr < 0), logs > 0, def in FALL and w is not a Dictionary, reads T12._vehicle(w, id).w12.up; if drop <= up < 1: index 10 = 1 + int((up-drop)/(1-drop)*NFALL) (snapshot stays 11 long for the test). parts(): v[9] < 0 and v[10] > 0 -> 'fl<logs-1>_<v[10]-1>' instead of p<logs>. register_g71 line untouched. Probe: [5,20,0,0,-1000,0,0,0,0,-1,3] -> fl4_2; slot 0 -> p5.",
+    "docs/g12/WOOD_DESIGNS.md": "47-frame wording fixed (48 ticks Yard/Sawmill, 52 Camp); new bullet 'Logs onto the pile'; clearance sentence says real collision shapes.",
+    "scratch": ".plan/s12/tmp/wood12b7/probe_a.gd, probe_fall.gd, clash3.txt, clash.txt"
+  },
+  "checks_latest": {
+    "check_only_and_regen_start": [
+      "WOOD12B_CLEAR a_timber_yard worst=0.030 at log v saw bed frame 34 (pile slot 0) fail=0",
+      "WOOD12B_MOTION a_timber_yard grip=1.16 m slew=13.2 deg boom=13.9 deg yaw=0.0 deg fail=0",
+      "WOOD12B_FALL a_timber_yard slots=20 frames=7 pile_worst=0.010 at slot 1 frame 4 v pile 0 bld_worst=0.247 at slot 0 frame 4 v ground fail=0; pile's own settled worst 0.003",
+      "WOOD12B_CLEAR b_sawmill worst=0.027 at tine v ground frame 15 (pile slot 7) fail=0",
+      "WOOD12B_MOTION b_sawmill grip=1.25 m slew=7.2 deg boom=11.8 deg yaw=5.5 deg fail=0",
+      "WOOD12B_CLEAR x_cutters_camp worst=0.030 at log v trestle frame 34 (pile slot 0) fail=0",
+      "WOOD12B_MOTION x_cutters_camp grip=1.16 m slew=0.0 deg boom=0.0 deg yaw=0.0 deg fail=0",
+      "WOOD12B_FALL x_cutters_camp slots=15 frames=7 pile_worst=0.004 at slot 0 frame 4 v pile skid 1 bld_worst=0.283 at slot 0 frame 4 v ground fail=0; pile's own settled worst 0.003"
+    ],
+    "clash3 (rev12c, new release)": "carried log vs pile below: A worst 0.205 m (pile 19), X worst 0.539 m (pile 14); release z A 2.45 frame 74/100, X 2.55 frame 44/60; the 'jump' (0.59-2.13 m) is now drawn by the fall frames. File .plan/s12/tmp/wood12b7/clash3.txt",
+    "clash (rev12c)": "A device(truck) vs harwarder now worst 0.061 m (was -0.040 jib v stake). B device(pile) vs loaded skidder -0.412 and B pile vs loaded skidder -0.420 unchanged (sim keeps a loaded skidder out of the lane while the hitch lies there; not this lane). File .plan/s12/tmp/wood12b7/clash.txt",
+    "ORDER": "not yet: comes from the running regen (regen.log WOOD12B_ORDER lines, limit 0.5%)"
+  },
+  "next_step": "Wait for 'exit' in .plan/s12/tmp/wood12b7/regen.log (post a status every 4 min). Read WOOD12B_ORDER lines (all fail=0, worst under 0.5%) and WOOD12B_CHECK (fail=0, exit 0).",
+  "remaining": [
+    "If ORDER fails on a fall set: look at .plan/s12/tmp/wood12b7/order/*_compose.png vs _truth.png; fall states use the pile's anchor (pc) like p<n>.",
+    "Post unlock: fact lock.assets_regen {by: wood12b7 successor, what: assets/art/g12_wood_bld, state: unlocked}.",
+    "bash tests/run.sh --only=test_wood12,test_wood12b_art,test_art_unique12 (test_wood12b_art one_log_size: A log_rl radius is now 0.188; tolerance 0.02 vs each source's mean; should pass).",
+    "Options-off hashes unchanged: 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37 (sim untouched; use the hash probe the earlier lane used, .plan/s12/tmp/wood12pb6/ hash1.txt/hash2.txt show how).",
+    "Look once at docs/g12/contact/wood/game/buildings_sawing.png: the new A and X fall rows (slot 4 and last slot, 7 frames + settled).",
+    "Update docs/g12/close12/wood12b.md in plain words: line 22 '47 frames, one per sim tick' -> drawn in 47 frames picked from the phase, 48 ticks Yard/Sawmill (2.4 s), 52 ticks Camp (2.6 s); new section for this pass (fall, release points seq 2554, pile untangle, real vehicle shapes, A grip offset 0.3 m and truck hover 3.75 m, check lines, clash3/clash lines, test and hash lines); known gaps: (1) the fall happens in the last quarter of the unload cycle (A 0.4 s, X 0.375 s), so a 2 m drop is about 3x faster than real gravity; (2) outer slots sit up to 1.25 m sideways from the one release point, so the log drifts sideways while it falls, as if swung off the grapple; (3) the log truck's drawn log (3.28 m x 0.156 at 0.82) is smaller than the Camp pile logs (4.2 m x 0.21), so the falling log grows over frames 0-4 (A: 4.4 -> 4.6 m); (4) Human A device now grips 0.3 m off each log's middle.",
+    "Post done wood12b with summary, check lines, files: tools/art/g12_wood_bld_models.gd, tools/art/g12_wood_buildings.gd, presentation/view/wood12_bld_view.gd, docs/g12/close12/wood12b.md, docs/g12/WOOD_DESIGNS.md, assets/art/g12_wood_bld/."
+  ],
+  "budget": {"calls_used": 75, "tokens_used_est": 540000}
+}

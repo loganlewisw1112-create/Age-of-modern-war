@@ -308,6 +308,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			for e in air:
 				var hc := String(adef(e).get("hangar", ""))
 				var home := int(e.get("air_home", -1))
+				if hc == "pad" and home != bid and Airfield.homes_free(w, bid, String(e.def)) <= 0:
+					continue   # HELI12: a pad is home only to craft that fit on it beside the craft homed there
 				if home == bid or Airfield.field_of(w, home) == bid or int(free.get(hc, 0)) > 0 or (hc == "light" and int(free.heavy) > 0) or (hc == "bay" and int(free.light) + int(free.heavy) > 0):
 					return ""
 			return "No free hangar or pad there."
@@ -458,6 +460,8 @@ static func _depart(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 
 
 static func _lift(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
+	f.erase("beside71")   # fix12: no longer standing beside its pad
+	f.erase("spot12")   # HELI12: off its landing spot
 	e.air_landed = false
 	e.air_at = -1
 	f.phase = "air"
@@ -524,11 +528,19 @@ static func _register(w: SimWorld, e: Dictionary, producer: int) -> void:
 	if home < 0:
 		e.air_home = -1
 		return
+	# HELI12: bind_home gives a pad slot only when the craft fits beside the craft homed on that pad (Airfield.home_fits),
+	# so a new craft never shares a pad it cannot stand on (was AIR12d's home_room check here: land beside such a pad)
 	_park(w, e, f, home)
 
 
 ## Puts e on the ground at building `at` (its home hangar / pad, another pad or a field apron).
 static func _park(w: SimWorld, e: Dictionary, f: Dictionary, at: int) -> void:
+	var sfb := Airfield.spot_field(w, e, at)   # HELI12: a craft wider than its airfield's base stands on the field's spot
+	if sfb >= 0 and _spot_taken(w, e, sfb):
+		sfb = -1   # another craft already stands there: the old place (the field / hangar), as before HELI12
+	if sfb < 0 and not pad_room(w, at, e):
+		_land_beside(w, e, f, at)   # AIR12: no room beside the craft already on that pad
+		return
 	e.air_landed = true
 	e.air_at = at
 	Movement.stop_path(e)
@@ -539,8 +551,12 @@ static func _park(w: SimWorld, e: Dictionary, f: Dictionary, at: int) -> void:
 		f.erase(k)
 	f.svc = 0.0
 	f.erase("pad_slot")
+	f.erase("spot12")
+	f.erase("land_spot")
 	var fr := Airfield.field(w, at)
-	if not fr.is_empty():
+	if sfb >= 0:
+		f.spot12 = sfb   # HELI12: on the landing spot of field sfb (no pad slot of the field's base)
+	elif not fr.is_empty():
 		var slot := -1
 		for i in (fr.pads as Array).size():
 			if int(fr.pads[i].landed) < 0 and (slot < 0 or int(fr.pads[i].occupant) == int(e.id)):
@@ -559,12 +575,19 @@ static func _park(w: SimWorld, e: Dictionary, f: Dictionary, at: int) -> void:
 static func _land_here(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 	var c := w.cell_of(e.pos)
 	e.pos = Vector2(c) + Vector2(0.5, 0.5)
+	var lsf := int(f.get("land_spot", -1))   # HELI12: back on its airfield's landing spot (pick71 mode "spot")
+	f.erase("land_spot")
+	if lsf >= 0 and Airfield.usable(w, lsf) and c == w.cell_of(Airfield.spot(w, lsf).get_center()):
+		var home := int(e.get("air_home", -1))
+		_park(w, e, f, home if Airfield.field_of(w, home) == lsf else lsf)
+		f.erase("land_cell")
+		return
 	var sp := Airfield.service_point_at(w, int(e.owner), Vector2(e.pos))
 	var d := adef(e)
 	if regular_dropship(d):
 		# VTOL8 (13.9c-42): never parked onto (or pinned to) a helipad it does not fit; on a dropship pad it sits on
 		# the pad centre, nose away from the pad's approach lane (the rear ramp opens onto the lane)
-		if sp >= 0 and not Airfield.pad_fits(w, sp, d):
+		if sp >= 0 and not Airfield.pad_fits(w, sp, d) and not _own_field(w, e, sp):   # AIR12b: own home field always
 			sp = -1
 		var pid := vtol_pad_at(w, c)
 		if pid >= 0:
@@ -575,8 +598,10 @@ static func _land_here(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 			if pb.has("facing_i"):
 				e.facing = [PI, -PI / 2.0, 0.0, PI / 2.0][posmod(int(pb.facing_i), 4)]
 	if sp >= 0 and not (Airfield.field(w, sp).pads as Array).is_empty():
-		_park(w, e, f, sp)
-		return
+		if pad_room(w, sp, e):
+			_park(w, e, f, sp)
+			return
+		sp = -1   # AIR12: no room on that pad beside the craft already there: it stays on the open ground it landed on
 	e.air_landed = true
 	e.air_at = sp
 	Movement.stop_path(e)
@@ -593,24 +618,189 @@ static func _pin_ground(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 	var p: Vector2 = e.pos
 	if b != null:
 		p = Vector2(b.pos)
-		if f.has("pad_slot"):
+		if f.has("spot12") and w.entities.has(int(f.spot12)):
+			p = Airfield.spot(w, int(f.spot12)).get_center()   # HELI12: on its airfield's landing spot
+		elif f.has("pad_slot"):
 			# LPFIN7: side by side across the craft actually landed on the pad (a lone craft sits centred on it; was
 			# spread over every pad slot, so a lone helicopter stood 0.45 tiles off-centre at slot 0)
+			# AIR12: neighbours stand row_gap apart (the larger craft's size, never under the old 0.9 tile)
 			var pads: Array = Airfield.field(w, int(b.id)).get("pads", [])
-			var n := 0
+			var row := []
 			var k := 0
 			for i in pads.size():
 				if int(pads[i].landed) >= 0:
 					if i < int(f.pad_slot):
 						k += 1
-					n += 1
-			p += Vector2(0.9 * float(k) - 0.45 * float(maxi(n, 1) - 1), 0.0)
+					row.append(_size_tiles(w, int(pads[i].landed)))
+			p += Vector2(_row_x(row, k), 0.0)
 		f.erase("pin")
 	elif f.has("pin"):
 		p = f.pin
 	p = Airfield.clamp_in(w, p)
 	if e.pos != p:
 		e.pos = p
+
+
+# ================================================================ AIR12 (G12 close-out 2026-12-06): no overlap on a shared pad
+## Craft side by side on one pad stand at least the larger one's size apart (Airfield.size_m: its rotor / wing span or
+## length as drawn, whichever is wider), never closer than the old 0.9 tile. A pad takes a second craft only when that
+## row, centred on the pad, stays inside the pad's footprint; otherwise the pad takes one. Rows of small craft (every gap
+## 0.9 tile) keep the old positions exactly, so matches with no wide pair on a pad keep their state hashes.
+const PARK_MIN := 0.9
+
+
+## Size (tiles) of aircraft aid as drawn; a missing entity counts as small (old 0.9 tile gap).
+static func _size_tiles(w: SimWorld, aid: int) -> float:
+	return Airfield.size_tiles(w, aid)
+
+
+## x offset (tiles) of the k-th craft of a row whose sizes (tiles) are `row`, the row centred on the pad.
+## HELI12: the row math lives in Airfield (row_x / row_fits) so homes and the production gate use the same rule.
+static func _row_x(row: Array, k: int) -> float:
+	return Airfield.row_x(row, k)
+
+
+## True when rotorcraft / VTOL e can stand on pad field bid beside the craft already landed there (see above). A lone
+## craft always has room (its size against the pad is Airfield.pad_fits' rule). Jets, hangars, fields without pads: true.
+static func pad_room(w: SimWorld, bid: int, e: Dictionary) -> bool:
+	var fr := Airfield.field(w, bid)
+	var b = w.entities.get(bid)
+	if b == null or fr.is_empty() or (fr.pads as Array).is_empty() or is_jet(e):
+		return true
+	var id := int(e.id)
+	var slot := -1
+	for i in (fr.pads as Array).size():   # the slot _park would give e
+		if int(fr.pads[i].landed) < 0 and (slot < 0 or int(fr.pads[i].occupant) == id):
+			slot = i
+	var row := []
+	var k := -1
+	for i in (fr.pads as Array).size():
+		var lid := int(fr.pads[i].landed)
+		if i == slot:
+			k = row.size()
+			row.append(Airfield.size_m_of(String(e.def)) / 4.0)
+		elif lid >= 0 and lid != id:
+			row.append(_size_tiles(w, lid))
+	if row.size() <= 1:
+		return k >= 0 or row.is_empty()
+	if k < 0:
+		return false   # every slot taken by other craft
+	return _row_fits(row, float(b.size))
+
+
+## True when every craft of a row (sizes in tiles, slot order), centred on a pad `size` tiles wide, stays inside it.
+static func _row_fits(row: Array, size: float) -> bool:
+	return Airfield.row_fits(row, size)
+
+
+## HELI12: true when a craft other than e already stands on (or is landing on) the landing spot of field fb.
+static func _spot_taken(w: SimWorld, e: Dictionary, fb: int) -> bool:
+	var fl: Dictionary = flights(w)
+	for id in _sorted(fl):
+		if int(id) != int(e.id) and int((fl[id] as Dictionary).get("spot12", -1)) == fb and w.entities.has(int(id)):
+			return true
+	return false
+
+
+## HELI12: field whose landing spot e returns to: the spot of its home hangar's field when e is wider than that field's
+## base (Airfield.spot_field) and the field is usable; else -1.
+static func _spot_home(w: SimWorld, e: Dictionary) -> int:
+	var home := int(e.get("air_home", -1))
+	if home < 0 or not w.entities.has(home):
+		return -1
+	var fb := Airfield.spot_field(w, e, home)
+	return fb if fb >= 0 and Airfield.usable(w, fb) else -1
+
+
+## e has no room on pad `at`: it sets down on the nearest open ground beside the pad (the no-pad search of AIRFIX71),
+## not on the pad. Serviced there only while inside a service radius, like any open-ground landing.
+static func _land_beside(w: SimWorld, e: Dictionary, f: Dictionary, at: int) -> void:
+	var b = w.entities.get(at)
+	var c := _ground71(w, e, Vector2(b.pos) if b != null else Vector2(e.pos))
+	e.pos = Vector2(c) + Vector2(0.5, 0.5)
+	e.air_landed = true
+	e.air_at = -1
+	Movement.stop_path(e)
+	e.order = {"type": "idle"}
+	e.target = -1
+	f.phase = "landed"
+	for k in ["mission", "goal", "dest", "land_cell", "next", "loiter"]:
+		f.erase(k)
+	f.svc = 0.0
+	f.erase("pad_slot")
+	f.erase("spot12")
+	f.pin = Vector2(e.pos)
+	w.emit("AircraftLanded", {"id": int(e.id), "at": -1, "owner": int(e.owner), "beside": at})
+
+
+## Airfield.free_pad_near for e, skipping pads with no room for it ({bid, slot} or {}). Same pick when the nearest has room.
+static func _free_pad_room(w: SimWorld, e: Dictionary) -> Dictionary:
+	var p := Airfield.free_pad_near(w, int(e.owner), Vector2(e.pos), adef(e))
+	if p.is_empty() or pad_room(w, int(p.bid), e):
+		return p
+	var best := {}
+	var bd := INF
+	for fb in _sorted(Airfield.fields(w)):
+		var fr: Dictionary = Airfield.fields(w)[fb]
+		var fe = w.entities.get(int(fb))
+		if fe == null or int(fr.owner) != int(e.owner) or not bool(fe.get("built", true)):
+			continue
+		if not Airfield.pad_fits(w, int(fb), adef(e)) or not pad_room(w, int(fb), e):
+			continue
+		for i in (fr.pads as Array).size():
+			var dd: float = Vector2(fe.pos).distance_to(e.pos)
+			if int(fr.pads[i].landed) < 0 and dd < bd:
+				bd = dd
+				best = {"bid": int(fb), "slot": i}
+	return best
+
+
+## True when field bid is e's own home: its home building, or the field whose hangar is its home. Airfield.pad_fits'
+## size rule never turns a craft away from its own home (the 19.6 m Overlord still lands at the 8 m airfield whose
+## heavy hangar it was built into, as before AIR12; the size mismatch is open in docs/g12/BUILDING_SIZES.md).
+static func _own_field(w: SimWorld, e: Dictionary, bid: int) -> bool:
+	var home := int(e.get("air_home", -1))
+	if home < 0:
+		return false
+	if bid == home:
+		return true
+	for h in Airfield.field(w, bid).get("hangars", []):
+		if int(h.bid) == home:
+			return true
+	return false
+
+
+## Pads71 pad key has room for e (helipad / FARP fields: pad_room; other pad kinds hold one craft by their cap).
+static func _room71(w: SimWorld, key: String, e: Dictionary) -> bool:
+	var p := Pads71.pad(w, key)
+	if p.is_empty() or not ["helipad", "farp"].has(String(p.k)) or Airfield.field(w, int(p.ref)).is_empty():
+		return true
+	return pad_room(w, int(p.ref), e)
+
+
+static func _free71(w: SimWorld, key: String, ids: Array, e: Dictionary) -> bool:
+	return Pads71.is_free(w, key, ids, int(e.id)) and _room71(w, key, e)
+
+
+## Pads71.nearest_free with room for e (same pick when the nearest free pad has room).
+static func _nearest71(w: SimWorld, e: Dictionary, kinds: Array, ids: Array, ms: float) -> String:
+	var id := int(e.id)
+	var alt := Pads71.nearest_free(w, int(e.owner), kinds, Vector2(e.pos), ids, id, ms)
+	if alt == "" or _room71(w, alt, e):
+		return alt
+	var best := ""
+	var bd := INF
+	var ks: Array = Pads71.pads(w).keys()
+	ks.sort()
+	for k in ks:
+		var p: Dictionary = Pads71.pads(w)[k]
+		if int(p.o) != int(e.owner) or not kinds.has(String(p.k)) or float(p.s) < ms:
+			continue
+		var dd := Vector2(float(p.x), float(p.y)).distance_to(e.pos)
+		if dd < bd and _free71(w, String(k), ids, e):
+			bd = dd
+			best = String(k)
+	return best
 
 
 # ================================================================ tick
@@ -845,7 +1035,7 @@ static func _tick_rotor_return(w: SimWorld, e: Dictionary, f: Dictionary) -> voi
 	var dest := int(f.get("dest", -1))
 	var b = w.entities.get(dest)
 	if b == null:
-		var p := Airfield.free_pad_near(w, int(e.owner), Vector2(e.pos), adef(e))
+		var p := _free_pad_room(w, e)   # AIR12: a pad with room for it
 		if p.is_empty():
 			f.phase = "air"
 			return
@@ -856,6 +1046,15 @@ static func _tick_rotor_return(w: SimWorld, e: Dictionary, f: Dictionary) -> voi
 		Movement.order_path(w, e, b.pos)
 	var dist := Vector2(e.pos).distance_to(b.pos)
 	if dist <= 1.0 or (not bool(e.moving) and dist <= 2.5):
+		if not pad_room(w, dest, e):   # AIR12: no room beside the craft on it: land on open ground beside the pad
+			var cell := _ground71(w, e, Vector2(b.pos))
+			f.erase("dest")
+			f.phase = "air"
+			f.land_cell = cell
+			var g := Vector2(cell) + Vector2(0.5, 0.5)
+			e.order = {"type": "move", "target": g}
+			Movement.order_path(w, e, g)
+			return
 		_park(w, e, f, dest)
 	elif not bool(e.moving):
 		e.order = {"type": "move", "target": Vector2(b.pos)}
@@ -1064,6 +1263,9 @@ static func _service(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 	var at := int(e.get("air_at", -1))
 	var fb := Airfield.field_of(w, at)
 	var sp := at if fb >= 0 else Airfield.service_point_at(w, int(e.owner), Vector2(e.pos))
+	if sp < 0 and at < 0 and f.has("beside71") and int(f.beside71) == int(e.get("air_home", -1)) and w.entities.has(int(f.beside71)) \
+			and Vector2(e.pos).distance_to(Vector2(w.entities[int(f.beside71)].pos)) <= 21.0:
+		sp = int(f.beside71)   # fix12: landed beside its own pad (within the open-ground search, 20 tiles) because its pad-mate holds it
 	fb = Airfield.field_of(w, sp) if sp >= 0 else -1
 	var eng := fb >= 0 and not Airfield.engineers_at(w, fb).is_empty()
 	if fb < 0 and not is_jet(e):
@@ -1255,13 +1457,18 @@ static func pick71(w: SimWorld, e: Dictionary) -> Dictionary:
 	var id := int(e.id)
 	var d := adef(e)
 	var kinds: Array = PAD_KINDS71[craft71(d)]
+	var sfb := _spot_home(w, e)   # HELI12: a craft wider than its airfield's base returns to the field's landing spot
+	if sfb >= 0 and not _spot_taken(w, e, sfb):
+		var sc := w.cell_of(Airfield.spot(w, sfb).get_center())
+		if landing_ok(w, sc, d, id):
+			return {"mode": "spot", "key": "", "pos": Vector2(sc) + Vector2(0.5, 0.5), "cell": sc, "field": sfb}
 	var home := home71(w, e)
 	if home != "" and Pads71.alive(w, home):
-		if Pads71.is_free(w, home, ids, id):
+		if _free71(w, home, ids, e):   # AIR12: and room beside the craft already on it
 			return {"mode": "home", "key": home, "pos": Pads71.pos_of(w, home)}
 		return {"mode": "busy", "key": home, "pos": _hold_spot71(w, home)}
 	var ms := float(lz_size(d)) if craft71(d) == "vtol" else 0.0
-	var alt := Pads71.nearest_free(w, int(e.owner), kinds, Vector2(e.pos), ids, id, ms)
+	var alt := _nearest71(w, e, kinds, ids, ms)   # AIR12: Pads71.nearest_free with room for e
 	if alt != "":
 		return {"mode": "alt", "key": alt, "pos": Pads71.pos_of(w, alt), "lost": home}
 	var anchor := Pads71.pos_of(w, home) if home != "" else _base_anchor71(w, e)
@@ -1322,11 +1529,15 @@ static func rtb71(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 		_remember71(e, f)   # A2: back to this task after the hot-pit
 	if GROUND.has(String(f.phase)):
 		_lift(w, e, f)
-	for k in ["land_cell", "dest", "pad71", "hold71", "mission", "loiter", "pat71", "wp71"]:
+	for k in ["land_cell", "dest", "pad71", "hold71", "mission", "loiter", "pat71", "wp71", "land_spot"]:
 		f.erase(k)
 	var id := int(e.id)
 	var goal: Vector2 = p.pos
 	match String(p.mode):
+		"spot":
+			f.land_cell = p.cell   # HELI12: lands on the spot centre (_land_here parks it at its hangar, on the spot)
+			f.land_spot = int(p.field)
+			f.phase = "air"
 		"home", "alt":
 			f.pad71 = String(p.key)
 			f.phase = "ret"
@@ -1397,6 +1608,9 @@ static func _tick_ret71(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 	if not Pads71.alive(w, key):
 		rtb71(w, e, f)   # destroyed on the way: the next pad / open ground
 		return
+	if _mate_holds71(w, e, key):
+		_beside71(w, e, f, key)   # fix12: its pad-mate keeps the pad: land beside it, do not circle
+		return
 	if holding:
 		if e.has("fuel") and float(e.fuel) <= burn71(w, e, f) * g71("hold_reserve_s", 6.0):
 			# fuel for a few more seconds only: give up the wait, land on open ground beside its base (alerted)
@@ -1410,7 +1624,7 @@ static func _tick_ret71(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 			Movement.order_path(w, e, g)
 			w.emit("AirNoPad", {"id": id, "owner": int(e.owner), "pad": key, "reason": "fuel"})
 			return
-		if (w.tick + id) % HOLD_RECHECK == 0 and Pads71.is_free(w, key, _sorted(flights(w)), id):
+		if (w.tick + id) % HOLD_RECHECK == 0 and _free71(w, key, _sorted(flights(w)), e):
 			f.erase("hold71")
 			var pp := Pads71.pos_of(w, key)
 			e.order = {"type": "move", "target": pp}
@@ -1430,7 +1644,7 @@ static func _tick_ret71(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 		return
 	var dist := Vector2(e.pos).distance_to(goal)
 	if dist <= 0.6 or (not bool(e.moving) and dist <= 1.6):
-		if Pads71.is_free(w, key, _sorted(flights(w)), id):
+		if _free71(w, key, _sorted(flights(w)), e):
 			land71(w, e, f, key)
 		else:
 			var hs := _hold_spot71(w, key)
@@ -1440,6 +1654,39 @@ static func _tick_ret71(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 			w.emit("AirPadBusy", {"id": id, "owner": int(e.owner), "pad": key})
 	elif not bool(e.moving):
 		Movement.order_path(w, e, goal)
+
+
+## fix12 (G12 close-out): true when e's own home pad (a helipad / FARP field) has no room for it beside a craft homed on
+## the same pad that has landed there. That craft keeps the pad until it flies again, so waiting for it is pointless: the
+## 8 m Human A Helipad gives two home slots but holds one 7 m helicopter, and the second one home circled for good.
+static func _mate_holds71(w: SimWorld, e: Dictionary, key: String) -> bool:
+	var p := Pads71.pad(w, key)
+	var bid := int(p.get("ref", -1))
+	if bid < 0 or bid != int(e.get("air_home", -1)) or not ["helipad", "farp"].has(String(p.get("k", ""))):
+		return false
+	var fr := Airfield.field(w, bid)
+	if fr.is_empty() or pad_room(w, bid, e):
+		return false
+	for slot in fr.pads:
+		var lid := int(slot.landed)
+		if lid >= 0 and lid != int(e.id) and w.entities.has(lid) and int(w.entities[lid].get("air_home", -1)) == bid:
+			return true
+	return false
+
+
+## fix12: e flies to the nearest open ground beside pad key (AIRFIX71's open-ground search) and lands there; it is
+## serviced from its own pad while it stands there (_service, f.beside71) and takes the pad on its next return.
+static func _beside71(w: SimWorld, e: Dictionary, f: Dictionary, key: String) -> void:
+	var cell := _ground71(w, e, Pads71.pos_of(w, key))
+	f.erase("pad71")
+	f.erase("hold71")
+	f.phase = "air"
+	f.land_cell = cell
+	f.beside71 = int(Pads71.pad(w, key).get("ref", -1))
+	var g := Vector2(cell) + Vector2(0.5, 0.5)
+	e.order = {"type": "move", "target": g}
+	Movement.order_path(w, e, g)
+	w.emit("AirNoPad", {"id": int(e.id), "owner": int(e.owner), "pad": key, "reason": "pad_mate"})
 
 
 # ================================================================ AIRFIX71 (G7.1 A2): air ops (endurance, hot-pit, patrols)

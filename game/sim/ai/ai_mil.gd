@@ -298,7 +298,7 @@ static func manage_production(w: SimWorld, fid: int, st: Dictionary, ctx: Dictio
 	var reserve := 0
 	for r in URGENT_ROLES:
 		if String(st.saving_for) != "" and String(st.saving_for) == U.role(w, fid, r):
-			reserve = int(Content.building(String(st.saving_for)).cost.credits)
+			reserve = int(w.cost_of(fid, String(st.saving_for)).get("credits", 0))  # G12 timber: the side's cost
 	var defending := String(st.objective) == "defend"
 	var ammo_tight := int(f.stock.get("ammo", 0)) < AMMO_FLOOR and int(ctx.get("army_n", 0)) >= AMMO_ARMY
 	var ew_n: int = (ctx.get("ew", []) as Array).size()

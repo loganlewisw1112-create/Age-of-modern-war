@@ -25,20 +25,25 @@ const R_M203 := "M203 40 mm launcher, leaf sight, round loaded at the breech, ht
 const R_M320 := "M320 40 mm launcher: barrel swings out to load, leaf sight 50-350 m (lobbed fire), https://en.wikipedia.org/wiki/M320_Grenade_Launcher_Module"
 const R_FM31 := "FM 3-22.31 40 mm grenade launcher, firing positions, https://www.globalsecurity.org/military/library/policy/army/fm/3-22-31/chap3.htm"
 
+## "cell" (crew12): the sheet cell at 1x [w, h, x, y of the drawing origin = baseline pivot + the pipeline's fit offset,
+## see the RB line of a build]. A man moved by the placement rule stays 2 px inside it (outline and a clear ring).
+## "off" (fin12): that fit offset pinned, so the sheet's origin stays the "cell" origin. Left to the pipeline, it is the
+## median over the rows of where the idle frame's bottom stands; moving the mast and the stake (UP_MOVE) moved it 1 px
+## down for these two units, and every man then stood 1 px nearer the cell's bottom edge than placed (1030 new edge cells).
 const UNITS := {
-	"a_g71_mg_crew": {"figure": true, "fitting": false, "own_fit": true, "squad": 3, "scale_note": "",
+	"a_g71_mg_crew": {"figure": true, "fitting": false, "own_fit": true, "cell": [54, 43, 28, 31], "squad": 3, "scale_note": "",
 		"refs": [R_M240, R_FM, R_BO],
 		"what": "belt-fed MG nest crew: gunner prone on a tripod gun, assistant feeding the belt, ammunition man with two cans"},
-	"a_hmg_team": {"figure": true, "fitting": false, "own_fit": true, "squad": 3, "scale_note": "",
+	"a_hmg_team": {"figure": true, "fitting": false, "own_fit": true, "cell": [52, 43, 27, 32], "off": [1.0, 2.0], "squad": 3, "scale_note": "",
 		"refs": [R_M2, R_M2F, R_FM],
 		"what": "HMG team: .50 cal on an M3 tripod, gunner kneeling at the spade grips, assistant on the belt, spotter; on the move receiver, tripod and barrel + can carried by the three men"},
-	"b_at_rocket_team": {"figure": true, "fitting": false, "own_fit": true, "squad": 3, "scale_note": "",
+	"b_at_rocket_team": {"figure": true, "fitting": false, "own_fit": true, "cell": [68, 48, 33, 33], "squad": 3, "scale_note": "",
 		"refs": [R_CG, R_BB, R_RCL],
 		"what": "AT rocket team: gunner with an 84 mm recoilless tube on the shoulder, loader with a two-round carrier, rifleman; backblast cone behind the tube"},
-	"b_commander": {"figure": true, "fitting": false, "own_fit": true, "squad": 1, "scale_note": "",
+	"b_commander": {"figure": true, "fitting": false, "own_fit": true, "cell": [52, 51, 26, 41], "squad": 1, "scale_note": "",
 		"refs": ["Field officer kit drawn as on the old picture (peaked cap, rifle, binoculars, map case; planted standard and map table of the g12_fit equipment); team colour on the cap band and collar tabs where the old picture has it. No radio is drawn (rb_crew3 removed it), so the manpack-radio references were dropped"],
 		"what": "commander with rifle, binoculars and map case; points out targets (command)"},
-	"b_grenadiers": {"figure": true, "fitting": false, "own_fit": true, "squad": 4, "scale_note": "",
+	"b_grenadiers": {"figure": true, "fitting": false, "own_fit": true, "cell": [66, 44, 34, 30], "off": [1.0, 2.0], "squad": 4, "scale_note": "",
 		"refs": [R_M203, R_M320, R_FM31],
 		"what": "grenadier squad: four men with single-shot 40 mm break-open launchers, lobbed fire, breech reload"},
 }
@@ -120,12 +125,57 @@ static func draw(cv, id: String, k: int, frame: String, o: Vector2, opt := {}) -
 
 ## Row yaw of the frame being drawn (set by draw), for _spos.
 static var _yaw := 0.0
+## Where a placed man may be drawn: the unit's cell, as a rect of the placement canvas (set by scene, see UNITS.cell).
+static var _cell := Rect2i()
 
 
 ## The whole scene of one frame and row (men, items incl. the g12_fit equipment, fx), the men placed clear of each
 ## other by _declutter. Used by draw and by the overlap probe (.plan/s12/tmp/rb_crew4/probe.gd).
 static func scene(id: String, frame: String, alive: int, yaw: float, k := -1) -> Dictionary:
 	_yaw = yaw
+	_cell = Rect2i()
+	var ce = UNITS.get(id, {}).get("cell")
+	if ce is Array:
+		_cell = Rect2i(int(BOXO.x) - int(ce[2]) + 2, int(BOXO.y) - int(ce[3]) + 2, int(ce[0]) - 4, int(ce[1]) - 4)
+	var sc := _scene0(id, frame, alive)
+	var fit := _fit_items(id)
+	# frames of one motion are placed together: one place per man for the whole group (no jump between its frames)
+	var gname := frame
+	var others: Array = []
+	for g: Array in PGROUP:
+		if frame in g:
+			gname = String(g[0]) + "*"
+			for f2 in g:
+				if String(f2) != frame:
+					others.append(String(f2))
+	var key := "%s|%s|%d|%d|%.3f" % [id, gname, alive, k, yaw]
+	var scs: Array = [sc]
+	if not _dcache.has(key):
+		for f2 in others:
+			scs.append(_scene0(id, String(f2), alive))
+		_declutter(scs, fit, yaw, key)
+		if _look_ahead(id, frame, others, alive, fit, yaw, key):
+			sc = _scene0(id, frame, alive)   # placed again from scratch with the picks _look_ahead kept
+			_declutter([sc], fit, yaw, key)
+	else:
+		_declutter(scs, fit, yaw, key)
+	for m in sc.men:
+		(sc.items as Array).append_array(m.get("gear", []))
+	(sc.items as Array).append_array(fit)
+	return sc
+
+
+## Frames placed together (crew12): a man keeps one place through a crawl cycle, a fall, a drag or carry, the aid drill.
+const PGROUP := [["prone", "crawl_0", "crawl_1", "drop"], ["die_0", "die_1", "die_2"], ["knock", "kdown", "unc"],
+	["drag_0", "drag_1"], ["carry_0", "carry_1"], ["wounded", "aid_0", "aid_1"]]
+## Frames off the weapon where men lie, fall or carry a casualty (long bodies on the ground): every man but the first
+## (and the casualty's carrier) may shift up to 12 px on screen from the SCREEN LAYOUT place to stay clear of the others.
+const OFF_FREE := ["prone", "crawl_0", "crawl_1", "drop", "die_0", "die_1", "die_2", "knock", "kdown", "unc", "cower",
+	"drag_0", "drag_1", "carry_0", "carry_1"]
+
+
+## The scene of one frame as the unit's builder makes it (men at their nominal places, not yet placed).
+static func _scene0(id: String, frame: String, alive: int) -> Dictionary:
 	var sc: Dictionary
 	match id:
 		"a_g71_mg_crew":
@@ -138,12 +188,54 @@ static func scene(id: String, frame: String, alive: int, yaw: float, k := -1) ->
 			sc = _cmd_scene(frame)
 		_:
 			sc = _gren_scene(frame, alive)
-	var fit := _fit_items(id)
-	_declutter(sc, fit, yaw, "%s|%s|%d|%d|%.3f" % [id, frame, alive, k, yaw])
-	for m in sc.men:
-		(sc.items as Array).append_array(m.get("gear", []))
-	(sc.items as Array).append_array(fit)
+	if frame in OFF_FREE:
+		var men: Array = sc.men
+		var i0 := 2 if frame.begins_with("drag") or frame.begins_with("carry") else 1
+		if id == "a_hmg_team" and frame in PGROUP[0]:   # lying / crawling, the HMG gunner may also slide clear of the emplacement's crates
+			i0 = 0
+		for i in range(i0, men.size()):
+			if i == 0 and not (men[0] as Dictionary).has("cands"):
+				men[0]["cands"] = _sgrid([0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0], [0.0, -2.0, 2.0, -4.0, 4.0, -6.0, 6.0])
+				continue
+			if not (men[i] as Dictionary).has("cands"):
+				men[i]["cands"] = _sgrid([0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 10.0, -10.0, 12.0, -12.0], [0.0, -2.0, 2.0, -4.0, 4.0, -6.0, 6.0, -8.0, 8.0])
+		# polish12d: a man who falls or is knocked down may lie any way, a man going prone a little turned. The turned
+		# places (the nearest TURN_N of his own, turned) come after his own, so he keeps his place when it is clear.
+		if frame in PGROUP[0] or frame in PGROUP[1] or frame in PGROUP[2]:
+			var turns: Array = [PI / 4.0, -PI / 4.0] if frame in PGROUP[0] else [PI / 2.0, -PI / 2.0, PI]
+			for i in range(1, men.size()):
+				var mi: Dictionary = men[i]
+				if not mi.has("cands") or mi.has("follow"):
+					continue
+				var cs: Array = mi.cands
+				var more: Array = []
+				var tl: Array = turns
+				if frame in PGROUP[0] and i == men.size() - 1:   # the last man lying down: also an eighth or three eighths
+					tl = turns + [PI / 8.0, -PI / 8.0, 3.0 * PI / 8.0, -3.0 * PI / 8.0]
+				for tn in tl:
+					for j in mini(TURN_N, cs.size()):
+						var cc = cs[j]
+						var c: Vector3 = cc if cc is Vector3 else Vector3(cc.x, cc.y, 0.0)
+						more.append(Vector3(c.x, c.y, c.z + float(tn)))
+				# the last man placed may also go 1 px up, down, left or right on screen (the 2 px grid can leave a lying man 1 px into
+				# the cell's clear ring); given to every man, an earlier man took a nudged place and crowded the last one
+				if frame in PGROUP[0] and i == men.size() - 1:
+					var o0 := _spos(0.0, 0.0)
+					var nup := _spos(0.0, -1.0) - o0
+					var ndn := _spos(0.0, 1.0) - o0
+					var nlf := _spos(-1.0, 0.0) - o0
+					var nrt := _spos(1.0, 0.0) - o0
+					var base: Array = cs.slice(0, mini(TURN_N, cs.size())) + more
+					for cc in base:
+						var c: Vector3 = cc if cc is Vector3 else Vector3(cc.x, cc.y, 0.0)
+						more.append(c + Vector3(nup.x, nup.y, 0.0))
+						more.append(c + Vector3(ndn.x, ndn.y, 0.0))
+						more.append(c + Vector3(nlf.x, nlf.y, 0.0))
+						more.append(c + Vector3(nrt.x, nrt.y, 0.0))
+				mi["cands"] = cs + more
 	return sc
+
+const TURN_N := 48
 
 
 # ------------------------------------------------------------------ placement: no man drawn through another
@@ -155,8 +247,22 @@ static func scene(id: String, frame: String, alive: int, yaw: float, k := -1) ->
 # placed by more than 2 px in both axes, does not stand inside the g12_fit equipment (crates, sandbags, stakes)
 # and, when `gunclear`, does not cut the weapon's box. Hands set by _hand follow him (re-solved by IK). A pair that
 # must touch (aid man on the casualty, loader at the gunner's breech) is marked `touch` and only weighs 0.2.
+# crew12 (2026-12-06): a place is scored first by the pixels the man would share with every man already placed
+# (W_SHARED each; a `touch` pair excepted), then by box cuts, so a man is never drawn through another when any of
+# his places is clear. A man marked `follow` (the aid man) moves with the man he works on before his own search.
+# Boxes are drawn on a whole-pixel origin (BOXO), the grid of the sheets, so the measured pixels are the drawn ones.
 const BOXW := 170
 const BOXH := 130
+const BOXO := Vector2(85, 86)
+const W_SHARED := 2000.0
+const SHARE_MAX := 6         # a pair may share this many pixels (outline contact) before it reads as one through the other
+const W_BIG := 200000.0      # per shared pixel past SHARE_MAX
+const W_OUT := 60000.0       # a placed man 1 px into the cell's 2 px clear ring (one side): his outline then reaches the edge
+const W_CUT := 400000.0      # per pixel deeper than that (on the cell edge or past it: cut off in the sheet)
+# polish12d: W_OUT stays below the cost of a man through equipment (W_EQ, below). Raised above it (500000, or 700000
+# with W_BIG 1000000) the men left the edge ring but went through crates (MG die_2 row 3, HMG kdown / unc row 6) or
+# into each other (HMG die_0 / knock row 6). The turned places in _scene0 give them room instead.
+const W_BLOCK := 500000.0    # standing inside the g12_fit equipment
 static var _dcache := {}
 
 
@@ -190,20 +296,62 @@ static func _sgrid(dxs: Array, dys: Array) -> Array:
 	return res
 
 
-static func _mbox(m: Dictionary, a: float) -> Rect2i:
+## Man m drawn alone at 1x (row yaw a) on the probe canvas.
+static func _mimg(m: Dictionary, a: float) -> Image:
 	var cv = P.Canvas.new(BOXW, BOXH)
-	var R := {"a": a, "o": Vector2(BOXW * 0.5, BOXH * 0.66), "tilt": 0.0, "bob": 0.0, "sc": 1.0, "lean": 0.0, "hip": 7.4}
+	var R := {"a": a, "o": BOXO, "tilt": 0.0, "bob": 0.0, "sc": 1.0, "lean": 0.0, "hip": 7.4}
 	_draw_man(cv, R, m)
-	return (cv.img as Image).get_used_rect()
+	return cv.img
 
 
-static func _gbox(items: Array, a: float) -> Rect2i:
+static func _mbox(m: Dictionary, a: float) -> Rect2i:
+	return _mimg(m, a).get_used_rect()
+
+
+## The weapon alone (gun, tripod, tube) at 1x on the probe canvas.
+static func _gimg(items: Array, a: float) -> Image:
 	var cv = P.Canvas.new(BOXW, BOXH)
-	var R := {"a": a, "o": Vector2(BOXW * 0.5, BOXH * 0.66), "tilt": 0.0, "bob": 0.0, "sc": 1.0, "lean": 0.0, "hip": 7.4}
+	var R := {"a": a, "o": BOXO, "tilt": 0.0, "bob": 0.0, "sc": 1.0, "lean": 0.0, "hip": 7.4}
 	for it in items:
 		if String(it.k) in ["mg", "hmg", "tri", "cg"]:
 			_item(cv, R, it)
-	return (cv.img as Image).get_used_rect()
+	return cv.img
+
+
+static func _gbox(items: Array, a: float) -> Rect2i:
+	return _gimg(items, a).get_used_rect()
+
+
+## Pixels covered (alpha > 0.5) in both images inside rr.
+static func shared_px(x: Image, y: Image, rr: Rect2i) -> int:
+	var n := 0
+	for yy in range(rr.position.y, rr.end.y):
+		for xx in range(rr.position.x, rr.end.x):
+			if x.get_pixel(xx, yy).a > 0.5 and y.get_pixel(xx, yy).a > 0.5:
+				n += 1
+	return n
+
+
+## Cost of box b reaching outside the cell rect (_cell, 2 px inside the sheet cell), per side: W_OUT for the first
+## pixel (still clear of the edge), W_CUT for each pixel past it; 0 when no cell is set.
+static func _out_cost(b: Rect2i) -> float:
+	if _cell.size.x <= 0 or b.size.x <= 0:
+		return 0.0
+	var s := 0.0
+	for o in [_cell.position.x - b.position.x, b.end.x - _cell.end.x, _cell.position.y - b.position.y, b.end.y - _cell.end.y]:
+		if int(o) > 0:
+			s += W_OUT + W_CUT * (int(o) - 1)
+	return s
+
+
+## Cost of the pixels man image x (box bx) shares with a placed man y (box by): W_SHARED each and W_BIG each past
+## SHARE_MAX. Counted wherever the boxes meet, also a thin overlap (a hand or a muzzle across the other man).
+static func _share_cost(x: Image, bx: Rect2i, y: Image, by: Rect2i) -> float:
+	var rr := bx.intersection(by)
+	if rr.size.x <= 0 or rr.size.y <= 0:
+		return 0.0
+	var n := shared_px(x, y, rr)
+	return W_SHARED * n + W_BIG * maxi(0, n - SHARE_MAX)
 
 
 ## Overlap area of two boxes when they cut each other by more than 2 px in both axes, else 0.
@@ -226,6 +374,174 @@ static func _blocked(fit: Array, f: float, r: float) -> bool:
 	return false
 
 
+# ------------------------------------------------------------------ men against equipment (close-out, polish12b)
+# A man may not be drawn through a piece of equipment: his body (as the rig draws it) may not pass through a crate,
+# an ammo can, a bag or a rod (barrel case, stake, pole) on the ground. Tested in 3D in the crew frame, so a man who
+# only stands in front of or behind a crate is not counted (that reads as one hiding the other, not as one through
+# the other). A tall thin item (pole, stake, mast, leaning rocket) standing in front of a man may also not be drawn
+# across him on screen (EQ_UP).
+const EQ_K := ["box", "tb", "can", "bag"]
+const W_EQ := 300000.0       # a man's body through a piece of equipment
+const W_EQP := 20000.0       # per body sample inside it
+const W_UP := 250000.0       # a tall thin item drawn across a man (it stands in front of him)
+
+
+## Body point b (body frame of man m) in the crew frame, as _mrig and C.fpt place it (lying tilt, partial-fall
+## pivot, sway, lift).
+static func _b2c(m: Dictionary, b: Vector3) -> Vector3:
+	var J: Dictionary = m.J
+	var t: float = float(J.get("tilt", 0.0))
+	var qx := b.x
+	var qz := b.z
+	var ox := 0.0
+	var oz := float(J.get("bob", 0.0))
+	if t != 0.0:
+		var s := sin(t)
+		var c := cos(t)
+		qx = b.x * c + b.z * s - s * 7.5
+		qz = -b.x * s + b.z * c + absf(s) * 1.6
+		if absf(t) > 0.05 and absf(t) < 1.2:
+			ox = -(0.6 * s - s * 7.5)
+			oz += 0.6 - (0.6 * c + absf(s) * 1.6)
+	var dy: float = m.dy
+	var x := qx + ox
+	var y := b.y + float(J.get("sway", 0.0))
+	return Vector3(float(m.f) + x * cos(dy) - y * sin(dy), float(m.r) + x * sin(dy) + y * cos(dy), qz + oz)
+
+
+## Man m as points in the crew frame, about 1 unit apart along legs, torso, shoulders, neck and arms: [[pos, radius]].
+static func _body_pts(m: Dictionary) -> Array:
+	var J: Dictionary = m.J
+	var hz: float = J.hz
+	var L2: float = float(J.get("lean", 0.0))
+	var yw: float = float(J.get("yaw", 0.0))
+	var hd: Vector3 = J.get("hd", Vector3.ZERO)
+	var shr := Vector3(L2, 2.2, hz + 4.6)
+	var shl := Vector3(L2, -2.2, hz + 4.6)
+	var v := Vector2(shr.x, shr.y).rotated(yw)
+	shr = Vector3(v.x, v.y, shr.z)
+	v = Vector2(shl.x, shl.y).rotated(yw)
+	shl = Vector3(v.x, v.y, shl.z)
+	var segs: Array = [[Vector3(0, 0, hz + 0.6), Vector3(L2, 0, hz + 4.1), 1.8], [shr, shl, 1.0],
+		[Vector3(L2, 0, hz + 4.6), Vector3(L2 + 0.3 + hd.x, hd.y, hz + 7.6 + hd.z), 1.4]]
+	for s: float in [1.0, -1.0]:
+		var ft = J.get("fr" if s > 0 else "fl")
+		if ft is Dictionary:
+			segs.append([Vector3(0, s * 1.15, hz), ft.p, 1.0])
+		var hand = J.get("rh" if s > 0 else "lh")
+		if hand is Vector3:
+			segs.append([shr if s > 0 else shl, hand, 0.7])
+	var out: Array = []
+	for sg in segs:
+		var a: Vector3 = sg[0]
+		var b: Vector3 = sg[1]
+		var n := maxi(1, ceili(a.distance_to(b)))
+		for i in n + 1:
+			out.append([_b2c(m, a.lerp(b, float(i) / n)), float(sg[2])])
+	return out
+
+
+## Body points of pts inside item it (expanded by each point's radius).
+static func _eq_hits(pts: Array, it: Dictionary) -> int:
+	var k := String(it.k)
+	var n := 0
+	if k == "box" or k == "can":
+		var c: Vector3 = it.c
+		var ax: Vector3 = it.ax
+		var ay: Vector3 = it.ay
+		var la := ax.length()
+		var lb := ay.length()
+		var z0 := 0.0 if bool(it.get("table", false)) else c.z   # a table stands on its legs
+		var z1 := c.z + float(it.h)
+		for q in pts:
+			var p: Vector3 = q[0]
+			var rb: float = q[1]
+			var d := p - c
+			if p.z < z0 - rb or p.z > z1 + rb:
+				continue
+			if absf(d.dot(ax) / la) <= la + rb and absf(d.dot(ay) / lb) <= lb + rb:
+				n += 1
+		return n
+	var a: Vector3 = it.a
+	var b: Vector3 = it.b
+	var r: float = 0.7 if k == "bag" else maxf(float(it.get("r", 0.3)), 0.3)
+	var ab := b - a
+	var l2 := maxf(ab.length_squared(), 0.0001)
+	for q in pts:
+		var p: Vector3 = q[0]
+		var u := clampf((p - a).dot(ab) / l2, 0.0, 1.0)
+		if p.distance_to(a + ab * u) <= r + float(q[1]):
+			n += 1
+	return n
+
+
+## A tall thin item (a rod rising 1 m or more: pole, stake, mast, leaning rocket).
+static func _eq_up(it: Dictionary) -> bool:
+	return String(it.k) == "tb" and absf((it.b as Vector3).z - (it.a as Vector3).z) >= 1.0 * FK
+
+
+## The equipment man m of scene men may not pass through: the unit's g12_fit items, and every can, bag or rod on the
+## ground that is not his own gear or carried by him.
+static func _eq_items(m: Dictionary, items: Array, fit: Array) -> Array:
+	var out: Array = fit.duplicate()
+	for it in items:
+		if not (String(it.k) in EQ_K) or out.has(it):
+			continue
+		var own := false
+		for g in m.get("gear", []):
+			if is_same(g, it):
+				own = true
+		if not own:
+			out.append(it)
+	return out
+
+
+## Equipment cost of man m at the place being tried (_declutter): his body through the unit's equipment, things on
+## the ground or the gear of a man already placed (W_EQ from 3 body points inside, W_EQP each); his own gear (moved
+## with him by gv) under the body of a man already placed; a tall thin item standing in front of him drawn across
+## him (W_UP; im / bx: his image and box, ups: the items drawn alone).
+static func _eq_cost(m: Dictionary, im: Image, bx: Rect2i, items: Array, fit: Array, placed: Array, ups: Array, a: float, gv: Vector3) -> float:
+	var s := 0.0
+	var pts := _body_pts(m)
+	var eq: Array = fit.duplicate()
+	for it in items:
+		if String(it.k) in EQ_K:
+			eq.append(it)
+	for pm in placed:
+		if (pm as Array).size() < 4:
+			pm.append(_body_pts(pm[1]))
+		for g in (pm[1] as Dictionary).get("gear", []):
+			if String(g.k) in EQ_K:
+				eq.append(g)
+	for it in eq:
+		var h := _eq_hits(pts, it)
+		if h > 0:
+			s += W_EQP * h + (W_EQ if h >= 3 else 0.0)
+	var gear: Array = m.get("gear", [])
+	if not gear.is_empty() and not placed.is_empty():
+		_shift_items(gear, gv)
+		for pm in placed:
+			for g in gear:
+				if String(g.k) in EQ_K:
+					var h := _eq_hits(pm[3], g)
+					if h > 0:
+						s += W_EQP * h + (W_EQ if h >= 3 else 0.0)
+		_shift_items(gear, -gv)
+	var dm := C.depth(a, float(m.f), float(m.r))
+	for u in ups:
+		var it: Dictionary = u[0]
+		var at: Vector3 = it.at
+		if C.depth(a, at.x, at.y) + float(it.get("dd", 0.0)) <= dm:
+			continue
+		var ui: Image = u[1]
+		var rr := bx.intersection(ui.get_used_rect())
+		if rr.size.x > 0 and rr.size.y > 0:
+			var n := shared_px(im, ui, rr)
+			if n > 2:
+				s += W_UP + W_EQP * n
+	return s
+
+
 static func _shift_items(its: Array, v: Vector3) -> void:
 	for it in its:
 		for key in ["p", "c", "a", "b", "at"]:
@@ -233,10 +549,37 @@ static func _shift_items(its: Array, v: Vector3) -> void:
 				it[key] = (it[key] as Vector3) + v
 
 
-static func _declutter(sc: Dictionary, fit: Array, a: float, key: String) -> void:
-	var men: Array = sc.men
+## _grid with turns: every place also with the body turned by each of rots (rad); unturned and near places first.
+static func _grid3(fs: Array, rs: Array, rots: Array) -> Array:
+	var out: Array = []
+	for t in rots:
+		for v: Vector2 in _grid(fs, rs):
+			out.append(Vector3(v.x, v.y, float(t)))
+	out.sort_custom(func(p, q): return Vector2(p.x, p.y).length() + 3.0 * absf(p.z) < Vector2(q.x, q.y).length() + 3.0 * absf(q.z))
+	return out
+
+
+## Puts a man who works on another (`follow`): that man, nominally at nom, was put at nom + pick.xy and turned by
+## pick.z, so this man's offset from him (and his hand targets) turn with him.
+static func _follow_to(m: Dictionary, nom: Vector2, pick: Vector3) -> void:
+	var rel := Vector2(float(m.f) - nom.x, float(m.r) - nom.y).rotated(pick.z)
+	m.f = nom.x + pick.x + rel.x
+	m.r = nom.y + pick.y + rel.y
+	m.dy = float(m.dy) + pick.z
+	for h in m.get("ht", {}):
+		var hp: Vector3 = m.ht[h]
+		var hr := Vector2(hp.x - nom.x, hp.y - nom.y).rotated(pick.z)
+		m.ht[h] = Vector3(nom.x + pick.x + hr.x, nom.y + pick.y + hr.y, hp.z)
+
+
+## Places the free men (those with `cands`) of scs[0]. scs[1..] are the other frames of its group (scene()): each
+## place is scored over all of them at once, so the man keeps it through the group. Decisions are cached by key.
+static func _declutter(scs: Array, fit: Array, a: float, key: String) -> void:
+	_dcost = []
+	var sc0: Dictionary = scs[0]
+	var men0: Array = sc0.men
 	var free := false
-	for m in men:
+	for m in men0:
 		if m.has("cands"):
 			free = true
 	if not free:
@@ -245,63 +588,198 @@ static func _declutter(sc: Dictionary, fit: Array, a: float, key: String) -> voi
 	INF.HDK = 1.0
 	var picks: Array = _dcache.get(key, [])
 	var known := not picks.is_empty()
-	var placed: Array = []   # [Rect2i, man]
+	var group: Array = [sc0]
 	if not known:
-		for m in men:
-			if not m.has("cands"):
-				placed.append([_mbox(m, a), m])
-	var gb := Rect2i()
-	var gun_known := false
+		for qi in range(1, scs.size()):
+			if (scs[qi].men as Array).size() == men0.size():
+				group.append(scs[qi])
+	var placed: Array = []   # per scene of the group: [[Rect2i, man, Image], ...]
+	var gis: Array = []      # per scene: the weapon drawn alone (made when first needed)
+	for q in group:
+		var pl: Array = []
+		if not known:
+			for i in men0.size():
+				if not (men0[i] as Dictionary).has("cands"):
+					var im0 := _mimg(q.men[i], a)
+					pl.append([im0.get_used_rect(), q.men[i], im0])
+		placed.append(pl)
+		gis.append(null)
+	var ups: Array = []   # tall thin items of the unit's equipment drawn alone (EQ_UP)
+	if not known:
+		for it in fit:
+			if _eq_up(it):
+				var cv = P.Canvas.new(BOXW, BOXH)
+				_item(cv, {"a": a, "o": BOXO, "tilt": 0.0, "bob": 0.0, "sc": 1.0, "lean": 0.0, "hip": 7.4}, it)
+				ups.append([it, cv.img])
 	var n := 0
-	for m in men:
-		if not m.has("cands"):
+	for i in men0.size():
+		if not (men0[i] as Dictionary).has("cands"):
 			continue
-		var f0: float = m.f
-		var r0: float = m.r
-		var pick := Vector2.ZERO
+		var cands: Array = men0[i].cands
+		var f0s: Array = []
+		var r0s: Array = []
+		var d0s: Array = []
+		var fps: Array = []   # where he stood before (gear on the ground moves with him)
+		for q in group:
+			var m: Dictionary = q.men[i]
+			fps.append(Vector2(float(m.f), float(m.r)))
+			if m.has("follow"):   # kneels at the man he works on: goes (and turns) where that man was put
+				var fo: Dictionary = m.follow
+				_follow_to(m, fo.get("nom", Vector2(float(fo.f), float(fo.r))), fo.get("pick", Vector3.ZERO))
+			f0s.append(float(m.f))
+			r0s.append(float(m.r))
+			d0s.append(float(m.dy))
+		var pick := Vector3.ZERO
 		if known:
 			pick = picks[n]
 		else:
-			if bool(m.get("gunclear", false)) and not gun_known:
-				gb = _gbox(sc.items, a)
-				gun_known = true
 			var best := INF_SCORE
-			var bb := Rect2i()
-			for c: Vector2 in m.cands:
-				m.f = f0 + c.x
-				m.r = r0 + c.y
+			var bbs: Array = []
+			var rank := int(_force.get(n, 0))
+			if rank > 0:   # _look_ahead: this man takes his rank-th best place (all scored, ties in list order)
+				var rk: Array = []
+				for ci in cands.size():
+					var cc = cands[ci]
+					var c: Vector3 = cc if cc is Vector3 else Vector3(cc.x, cc.y, 0.0)
+					var s := 0.0
+					for qi in group.size():
+						var m: Dictionary = group[qi].men[i]
+						m.f = float(f0s[qi]) + c.x
+						m.r = float(r0s[qi]) + c.y
+						m.dy = float(d0s[qi]) + c.z
+						s += _place_cost(m, c, group[qi], placed[qi], gis, qi, fit, ups, a, Vector2(float(f0s[qi]), float(r0s[qi])), fps[qi], [])
+					rk.append([s, ci])
+				rk.sort_custom(func(x, y): return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
+				cands = [cands[int(rk[mini(rank, rk.size() - 1)][1])]]
+			for cc in cands:
+				var c: Vector3 = cc if cc is Vector3 else Vector3(cc.x, cc.y, 0.0)
 				var s := 0.0
-				if _blocked(fit, float(m.f), float(m.r)):
-					s += 100000.0
-				var hv := Vector3(c.x, c.y, 0.0) if bool(m.get("ht_move", false)) else Vector3.ZERO
-				for h in m.get("ht", {}):
-					m.J[h] = _tob(m, (m.ht[h] as Vector3) + hv)
-				var bx := _mbox(m, a)
-				for pm in placed:
-					var w := 1.0 if (m.has("touch") and is_same(m.touch, pm[1])) or (pm[1].has("touch") and is_same(pm[1].touch, m)) else 1.0
-					s += w * box_cut(bx, pm[0])
-				if bool(m.get("gunclear", false)) and gb.size.x > 0:
-					s += 0.5 * box_cut(bx, gb)
+				var cur: Array = []
+				for qi in group.size():
+					var m: Dictionary = group[qi].men[i]
+					m.f = float(f0s[qi]) + c.x
+					m.r = float(r0s[qi]) + c.y
+					m.dy = float(d0s[qi]) + c.z
+					s += _place_cost(m, c, group[qi], placed[qi], gis, qi, fit, ups, a, Vector2(float(f0s[qi]), float(r0s[qi])), fps[qi], cur)
+					if s >= best:
+						break
 				if s < best:
 					best = s
 					pick = c
-					bb = bx
+					bbs = cur
 				if s == 0.0:
 					break
-			placed.append([bb, m])
+			_dcost.append(best)
+			for qi in group.size():
+				placed[qi].append(bbs[qi])
 			picks.append(pick)
-		m.f = f0 + pick.x
-		m.r = r0 + pick.y
-		var hv2 := Vector3(pick.x, pick.y, 0.0) if bool(m.get("ht_move", false)) else Vector3.ZERO
-		for h in m.get("ht", {}):
-			m.J[h] = _tob(m, (m.ht[h] as Vector3) + hv2)
-		_shift_items(m.get("gear", []), Vector3(pick.x, pick.y, 0.0))
+		for qi in group.size():
+			var m: Dictionary = group[qi].men[i]
+			var fp: Vector2 = fps[qi]
+			m.f = float(f0s[qi]) + pick.x
+			m.r = float(r0s[qi]) + pick.y
+			m.dy = float(d0s[qi]) + pick.z
+			m["nom"] = Vector2(float(f0s[qi]), float(r0s[qi]))
+			m["pick"] = pick
+			var hv2 := Vector3(pick.x, pick.y, 0.0) if bool(m.get("ht_move", false)) else Vector3.ZERO
+			for h in m.get("ht", {}):
+				m.J[h] = _tob(m, (m.ht[h] as Vector3) + hv2)
+			_shift_items(m.get("gear", []), Vector3(float(m.f) - fp.x, float(m.r) - fp.y, 0.0))
 		n += 1
 	if not known:
 		_dcache[key] = picks
 	INF.HDK = old_hdk
 
 const INF_SCORE := 1.0e12
+
+
+## Cost of man m of scene q at the place c being tried (he is moved there already): room for the man who will work
+## on him, standing in the equipment, the cell edge, pixels shared with the men already placed (placed_q), the weapon
+## (gunclear), the unit's equipment. Appends [box, man, image] to cur. nom: his place before the move; fpq: where he
+## stood before (gear on the ground moves with him). (fin12: taken out of _declutter unchanged, for _look_ahead.)
+static func _place_cost(m: Dictionary, c: Vector3, q: Dictionary, placed_q: Array, gis: Array, qi: int, fit: Array, ups: Array, a: float, nom: Vector2, fpq: Vector2, cur: Array) -> float:
+	var s := 0.0
+	if m.has("partner_i"):   # the man who will work on him (aid man), at the place he would take
+		var pt: Dictionary = q.men[int(m.partner_i)]
+		var sv: Array = [pt.f, pt.r, pt.dy, (pt.get("ht", {}) as Dictionary).duplicate()]
+		_follow_to(pt, nom, c)
+		var pim := _mimg(pt, a)
+		var pbx := pim.get_used_rect()
+		s += _out_cost(pbx)
+		for pm in placed_q:
+			s += box_cut(pbx, pm[0]) + _share_cost(pim, pbx, pm[2], pm[0])
+		pt.f = sv[0]
+		pt.r = sv[1]
+		pt.dy = sv[2]
+		if pt.has("ht"):
+			pt.ht = sv[3]
+	if _blocked(fit, float(m.f), float(m.r)):
+		s += W_BLOCK
+	var hv := Vector3(c.x, c.y, 0.0) if bool(m.get("ht_move", false)) else Vector3.ZERO
+	for h in m.get("ht", {}):
+		m.J[h] = _tob(m, (m.ht[h] as Vector3) + hv)
+	var im := _mimg(m, a)
+	var bx := im.get_used_rect()
+	s += _out_cost(bx)
+	cur.append([bx, m, im])
+	for pm in placed_q:
+		var t: bool = (m.has("touch") and is_same(m.touch, pm[1])) or ((pm[1] as Dictionary).has("touch") and is_same(pm[1].touch, m))
+		s += (0.2 if t else 1.0) * box_cut(bx, pm[0])
+		if not t:
+			s += _share_cost(im, bx, pm[2], pm[0])
+	if bool(m.get("gunclear", false)):
+		if gis[qi] == null:
+			gis[qi] = _gimg(q.items, a)
+		var gi: Image = gis[qi]
+		var gb := gi.get_used_rect()
+		var gc := box_cut(bx, gb) if gb.size.x > 0 else 0
+		if gc > 0:
+			s += 0.5 * gc + 500.0 * maxi(0, shared_px(im, gi, bx.intersection(gb)) - 2)
+	s += _eq_cost(m, im, bx, q.items, fit, placed_q, ups, a, Vector3(float(m.f) - fpq.x, float(m.r) - fpq.y, 0.0))
+	return s
+
+
+## fin12: when a free man is left with no clear place (his best place costs W_EQ or more: through equipment, through
+## another man or cut at the cell edge), the free man placed just before him takes his next LOOK_N places in turn,
+## every man after him placed again each time, and the run with the lowest total cost is kept (HMG die r4: the third
+## man fell through the sandbag because the second took the first of his many clear places). True when it changed
+## the picks of key.
+const LOOK_N := 12
+static var _force := {}          # free man (order placed) -> the rank of the place he must take (_declutter)
+static var _dcost: Array = []    # cost of each free man's place in the last _declutter run
+
+
+static func _look_ahead(id: String, frame: String, others: Array, alive: int, fit: Array, yaw: float, key: String) -> bool:
+	var costs: Array = _dcost.duplicate()
+	var w := -1
+	for n in costs.size():
+		if float(costs[n]) >= W_EQ:
+			w = n
+			break
+	if w < 1:
+		return false
+	var total := 0.0
+	for c in costs:
+		total += float(c)
+	var keep: Array = _dcache[key]
+	var changed := false
+	for j in range(1, LOOK_N + 1):
+		_force = {w - 1: j}
+		_dcache.erase(key)
+		var scs: Array = [_scene0(id, frame, alive)]
+		for f2 in others:
+			scs.append(_scene0(id, String(f2), alive))
+		_declutter(scs, fit, yaw, key)
+		var t := 0.0
+		for c in _dcost:
+			t += float(c)
+		if t < total:
+			total = t
+			keep = _dcache[key]
+			changed = true
+	_force = {}
+	_dcache[key] = keep
+	return changed
 
 
 ## SCREEN LAYOUT. Crew-frame point (f, r) of a man who stands at screen offset (x, y) px from the pivot (hk 1) in the
@@ -967,7 +1445,7 @@ static func _mg_scene(fr: String, alive: int, hmg: bool) -> Dictionary:
 				a = _man(p.x - (5.0 if hmg else 1.0), -5.2, 0.5, Jw, kit1)
 				_lie(a.J, -1.0, 6.5, false)
 				a.J.lh = Vector3(1.6, -1.0, 10.8)   # hand pressed on the wound
-				a["cands"] = _grid(range(-8, 9, 2), [0.0, -2.0, -4.0, -6.0])   # fell clear of the gunner, inside the position
+				a["cands"] = _grid3(range(-12, 11, 2), [0.0, -2.0, -4.0, -6.0, 2.0], [0.0, PI / 2.0, -PI / 2.0])   # fell clear of the gunner, inside the position, lying any way
 			elif mo == "reload" and ph == 0:   # laying the new belt on the feed tray
 				_hand(a, "rh", feed + Vector3(0.2, 0.2, 0.6))
 				_hand(a, "lh", feed + Vector3(-0.6, -1.6, 0.2))
@@ -988,7 +1466,7 @@ static func _mg_scene(fr: String, alive: int, hmg: bool) -> Dictionary:
 				_hand(a, "lh", bo + Vector3(0, 0, -0.6 + 0.3 * rec))
 				_hand(a, "rh", bo + bd * 2.6 + Vector3(0, 0, 0.6))
 				a["ht_move"] = true   # the can and his hands go with him; the belt to the tray just runs longer
-				a["cands"] = _grid(range(-8, 9), [0.0, -1.0, -2.0, -3.0, -4.0, -5.0, -6.0, 1.0, 2.0])
+				a["cands"] = _grid(range(-10, 11), [0.0, -1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0, -8.0, 1.0, 2.0, 3.0])
 				a["gear"] = [cit]
 			a["touch"] = g   # hands on the gun the gunner holds
 			if bool(a.get("ht_move", false)) or mo == "wounded" or mo == "aid":
@@ -1013,6 +1491,7 @@ static func _mg_scene(fr: String, alive: int, hmg: bool) -> Dictionary:
 				m3 = _man(p.x - (5.4 if hmg else 1.4), -9.8, 1.57, J3, kit2)
 				if men.size() >= 2:
 					m3["touch"] = men[men.size() - 1]   # hands on the casualty
+					men[men.size() - 1]["partner_i"] = men.size()   # the casualty is placed with room for him
 				if not hmg:
 					items.append({"k": "can", "c": Vector3(-4.0, 4.4, 0), "ax": Vector3(1.5, 0, 0), "ay": Vector3(0, 0.55, 0), "h": 1.9, "at": Vector3(-4.0, 4.4, 0)})
 			else:
@@ -1040,7 +1519,10 @@ static func _mg_scene(fr: String, alive: int, hmg: bool) -> Dictionary:
 				m3.items = []
 			if mo == "peek":
 				m3.J.sway = 0.8 * ph
-			m3["cands"] = _grid(range(-10, 13, 2), range(-6, 10, 2))
+			m3["cands"] = _grid(range(-14, 15, 2), range(-10, 14, 2))
+			if m3.has("touch"):   # aid man: stays kneeling at the casualty, sliding along him, hands on him
+				m3["follow"] = m3.touch
+				m3["cands"] = _grid([0.0, 1.0, -1.0, 2.0, -2.0, 3.0, -3.0, 4.0, -4.0, 5.0, -5.0], [0.0, -1.0, 1.0])
 			m3["gunclear"] = not (mo == "wounded" or mo == "aid")
 			men.append(m3)
 		if mo == "peek":
@@ -1127,6 +1609,7 @@ static func _casualty(men: Array, mo: String, ph: int, kits: Array) -> void:
 		Jw.rh = Vector3(0.2, 2.6, 15.0)
 		Jw.lh = Vector3(0.2, -2.6, 15.0)
 	w["dd_on"] = h
+	w["touch"] = h   # dragged by the strap / carried on the shoulders: in contact by design
 
 
 # ================================================================== AT rocket team
@@ -1433,6 +1916,39 @@ static func _frod(a: Vector3, b: Vector3, r: float, col: Color) -> Dictionary:
 	return {"k": "tb", "a": a * FK, "b": b * FK, "r": r * FK, "col": col, "at": (a.lerp(b, 0.5) * FK) * Vector3(1, 1, 0)}
 
 
+## Commander's planted standard: foot (f, r) and height in metres, flag side (+1: the unit's right, -1: left).
+## rb_crew3 drew it at (-0.9, 0.9), 3.0 m, flag right: in rows r5, r6 and r7 that place is nearer the camera than he is,
+## so the pole stood in front of him and was drawn across him. polish12b moved it 1.8 m behind him (-1.8, -0.1), flag
+## left: off him in every row, but the unit then failed the sheet check (size and centre against the old picture in
+## rows r1, r2, r5, r6), and no single place passes both (.plan/s12/tmp/polish12d/polesearch3.gd).
+## polish12d: crew12's place, 2.5 m (a field standard is 2 to 2.5 m). In rows r5-r7 it is planted on the same line of
+## sight CMD_BACK m behind his back instead, so it keeps its place on screen sideways and he is drawn in front of it
+## (.plan/s12/tmp/polish12d/polec.gd: the nearest distance clear of his body in every frame and of the map table;
+## in r5 he falls towards it, so 1.3 m there).
+const CMD_POLE := [-0.9, 0.9, 2.5, 1.0]
+const CMD_BACK := {5: 1.3, 6: 0.7, 7: 0.7}
+static var cmd_pole: Array = CMD_POLE   # the standard drawn (a place search may try others)
+
+
+## The standard's place in the row being drawn (_yaw): cp, or in the rows of CMD_BACK where cp is nearer the camera
+## than he is (he stands at 0, 0), the same line of sight moved to CMD_BACK m behind him.
+static func _cmd_place(cp: Array) -> Array:
+	var p := Vector2(float(cp[0]), float(cp[1]))
+	var d := Vector2(cos(_yaw) + sin(_yaw), cos(_yaw) - sin(_yaw)) * 0.70710678   # towards the camera, as C.depth
+	var k := posmod(roundi(_yaw / (PI / 4.0)), 8)
+	if p.dot(d) <= 0.0 or not CMD_BACK.has(k):
+		return cp
+	var q := p - d * (p.dot(d) + float(CMD_BACK[k]))
+	return [q.x, q.y, cp[2], cp[3]]
+
+
+static func _cmd_pole(cp: Array) -> Dictionary:
+	var pole := _frod(Vector3(float(cp[0]), float(cp[1]), 0.0), Vector3(float(cp[0]), float(cp[1]), float(cp[2])), 0.05, F_CRATE)
+	pole["flag"] = true
+	pole["fside"] = float(cp[3])
+	return pole
+
+
 static func _fit_items(id: String) -> Array:
 	var its: Array = []
 	match id:
@@ -1471,14 +1987,49 @@ static func _fit_items(id: String) -> Array:
 				r1["dd"] = -0.02
 				its.append(r1)
 		"b_commander":     # planted standard, map table
-			var pole := _frod(Vector3(-0.9, 0.9, 0.0), Vector3(-0.9, 0.9, 3.0), 0.05, F_CRATE)
-			pole["flag"] = true
-			its.append(pole)
+			its.append(_cmd_pole(_cmd_place(cmd_pole)))
 			var tb := _fbox(0.5, 1.4, -1.5, -0.8, 0.62, 0.7, F_CRATE)
 			tb["table"] = true
 			tb.at = Vector3(0.95, -1.15, 0) * FK
 			its.append(tb)
+	for it in its:
+		if _eq_up(it):
+			_up_move(id, it)
 	return its
+
+
+## fin12: the place of a tall thin item (HMG air-sight mast, AT spare rockets, grenadier range stake) in the row being
+## drawn (_yaw). In the rows of UP_MOVE its own place is nearer the camera than a man it would be drawn across, so it
+## is moved there by [df, dr] metres (a third value -1 flies the pennant to the other side). Each move is the shortest
+## that keeps it off every man in every frame of the row, inside the cell and clear of the other equipment, with the
+## idle frame still at the old picture's size and place (.plan/s12/tmp/fin12/upsearch.gd):
+## HMG mast r2 0.2 m to the left, r3 behind the men on their right (1.6 m back, 1.2 m right), r4 1.2 m forward beside
+## the sandbags; AT rockets r3 1.4 m along the crate, off its end; grenadier stake r1 and r2 2.4 m back (behind the
+## men), r3 2.4 m forward, r4 in place with the pennant flown to the left.
+const UP_MOVE := {
+	"a_hmg_team": {2: [0.0, -0.2], 3: [-1.6, 1.2], 4: [1.2, 0.0]},
+	"b_at_rocket_team": {3: [-1.4, 0.0]},
+	"b_grenadiers": {1: [-2.4, 0.0], 2: [-2.4, 0.0], 3: [2.4, 0.0], 4: [0.0, 0.0, -1.0]},
+}
+static var up_move: Dictionary = UP_MOVE   # a place search may try others
+
+
+static func _up_move(id: String, it: Dictionary) -> void:
+	var rows: Dictionary = up_move.get(id, {})
+	var k := posmod(roundi(_yaw / (PI / 4.0)), 8)
+	if not rows.has(k):
+		return
+	var mv: Array = rows[k]
+	var v := Vector3(float(mv[0]), float(mv[1]), 0.0) * FK
+	_shift_items([it], v)
+	it["mv"] = v
+	if it.has("ring"):
+		it.ring.c = (it.ring.c as Vector3) + v
+	if it.has("tip"):
+		it.tip.a = (it.tip.a as Vector3) + v
+		it.tip.b = (it.tip.b as Vector3) + v
+	if mv.size() > 2:
+		it["pside"] = float(mv[2])
 
 
 static func _fit_draw(cv, R: Dictionary, it: Dictionary) -> void:
@@ -1509,15 +2060,21 @@ static func _fit_draw(cv, R: Dictionary, it: Dictionary) -> void:
 			_pt(cv, R, c + Vector3(0, cos(a) * rr, sin(a) * rr), F_DARK)
 	if bool(it.get("pennant", false)):   # pennant off the stake top, 0.6 m long, 0.4 m deep at the hoist
 		var pts := PackedVector2Array()
+		var mv: Vector3 = it.get("mv", Vector3.ZERO)
 		for v in [Vector3(0.6, -2.0, 1.6), Vector3(0.6, -2.0, 1.2), Vector3(0.6, -1.4, 1.36), Vector3(0.6, -1.4, 1.5)]:
-			pts.append(_q(R, (v as Vector3) * FK))
+			var w := (v as Vector3) * FK
+			if float(it.get("pside", 1.0)) < 0.0:   # flown to the other side of the stake
+				w.y = -4.0 * FK - w.y
+			pts.append(_q(R, w + mv))
 		C.face(cv, pts, C.ramp(F_RED), 2)
-	if bool(it.get("flag", false)):
+	if bool(it.get("flag", false)):   # flag off the pole top, 0.85 m long, toward fside (+1: the unit's right)
+		var tp: Vector3 = (it.b as Vector3) / FK
+		var sd: float = float(it.get("fside", 1.0))
 		var pts := PackedVector2Array()
-		for v in [Vector3(-0.9, 0.9, 2.95), Vector3(-0.9, 0.9, 2.15), Vector3(-0.9, 1.75, 2.3), Vector3(-0.9, 1.75, 2.85)]:
-			pts.append(_q(R, (v as Vector3) * FK))
+		for v in [Vector3(0, 0, -0.05), Vector3(0, 0, -0.85), Vector3(0, 0.85 * sd, -0.7), Vector3(0, 0.85 * sd, -0.15)]:
+			pts.append(_q(R, (tp + (v as Vector3)) * FK))
 		C.face(cv, pts, C.ramp(F_RUST), 2)
-		_ln(cv, R, Vector3(-0.87, 1.0, 2.55) * FK, Vector3(-0.87, 1.6, 2.55) * FK, F_BONE)
+		_ln(cv, R, (tp + Vector3(0.03, 0.1 * sd, -0.45)) * FK, (tp + Vector3(0.03, 0.7 * sd, -0.45)) * FK, F_BONE)
 
 
 # ================================================================== drawing kit

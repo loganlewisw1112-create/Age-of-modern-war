@@ -1,0 +1,50 @@
+{
+ "agent": "wood12pb5",
+ "lane": "wood12pb (timber buildings, yard work, layered art), successor of wood12pb4",
+ "calls_used": 95,
+ "tokens_used_est": 540000,
+ "status": "handed off on budget.handoff_now. One process of mine is still running: regen 4 (see lock). No other process of mine runs (I stopped my regen 2 and 3 and a hung probe of my own).",
+ "lock": {
+  "state": "lock.assets_regen for assets/art/g12_wood_bld is HELD by wood12pb5 (fact posted for regen 2, re-taken for 3 and 4; never unlocked after regen 1's unlock). wood12pv5 holds its own lock for g12_wood_units (disjoint dirs, orch answer to need 2071).",
+  "regen4": "started about 06:3x Z in the background: godot -s res://tools/art/g12_wood_buildings.gd -- --contact=<abs>/docs/g12/contact/wood/game --order=<abs>/.plan/s12/tmp/wood12pb5/order, log .plan/s12/tmp/wood12pb5/regen4.log, ends with a line EXIT=<rc>. Takes about 17 min (A ~400 s, B ~280 s, X, then the draw-order check, then save and sheets). Successor: wait for EXIT=, read WOOD12B_ORDER / WOOD12B_CHECK lines, then post unlock.assets_regen {by: wood12pb5 successor, what: assets/art/g12_wood_bld, result: <CHECK line>, files: <find assets/art/g12_wood_bld -type f | wc -l>}. Never leave it held. If it died, rerun the same command (quoted paths, ROOT=$(pwd -W))."
+ },
+ "done": [
+  "Need 2036 cut pace: content/g12/rules_g12_land.json vehicles cut a_timber_harwarder 1.0->0.4, x_log_truck 0.8->0.4, b_feller_skidder 1.2->0.33.",
+  "Need 2036 piles (tools/art/g12_wood_bld_models.gd): PILE a_timber_yard centre (-1.0, 0.75, 0.32) along f; PILE x_cutters_camp centre (-1.368, 0.66, 0.35) along f (release spot corrected by wood12pv5 seq 2095 to (-1.368, 0.89, 0.697) because the truck is drawn at 0.82; centre 0.23 m nearer the camp because at 0.89 / 0.72 the outer log and open tongs came within 0.02 m of the truck proxy); _rule fills each row centre-out.",
+  "A crane: CR a_timber_yard C (-1.0,0.2) -> (0.0,-1.4) (handoff's (-1,-1.5) put the hold 2.96 m from the column, under the jib minimum 1.1 m, boom would rise into the eave beam). KEY rest (-4.38,1.43,3.0) beta 40 -> (-3.3,-0.9,3.0) beta 40 (folded-ish 3.3 m reach, clear of the pile); KEY back waypoints 2 and 3 lowered: (-3.75,-3.7,1.9) beta 0, (-4.0,-2.4,2.1) beta 4 (jib v eave beam). A deck skids along r at f -2.9 and 0.9, r -0.6..2.1. Pedestal comment updated.",
+  "X gantry: GF1 -0.5 -> 1.4; gantry rails r -2.7..2.05 (was -3.0, kept clear of the scrap shed); skid logs at f -2.47 and -0.27, r -0.6..1.95.",
+  "tools/art/g12_wood_buildings.gd: new func _veh_hit; in _overlay a non-front part that overlaps the parked vehicle gets dy = min(dy, lane_dy - 1) (drawn before the vehicle; its _v layer brings back the pixels in front). Fixes regen 1's order fails: b_sawmill sides 2-3 dropped hitch drawn over the parked skidder (2-3.4 %), X side 3 0.59 %. Not yet confirmed by a finished regen (regen 4 is the first with it).",
+  "Parse checks rc=0 for entity_layer.gd and both generator files (before the last X edits; the generator ran fine after them in check-only).",
+  "Replies to wood12pv5: seq 2089 (need 2036 applied) and a reply to seq 2095 (X pile moved, gantry at f 1.4). wood12pv5 re-checked its truck crane against the gantry at f 1.4: no contact, worst 0.678 m (seq 2150).",
+  "docs/g12/close12/wood12b.md rewritten (plain words); it still has placeholders CLEAR_LINES, MOTION_LINES, ORDER_LINES, CHECK_LINE, TEST_LINES, SHEET_NOTE, TEST_GAP to fill from regen 4 and the tests."
+ ],
+ "results": {
+  "check_only_latest": "WOOD12B_CLEAR a_timber_yard worst=0.030 at log v saw bed frame 34 fail=0; b_sawmill worst=0.027 at tine v ground frame 15 fail=0; x_cutters_camp worst=0.030 at log v trestle frame 34 fail=0. WOOD12B_MOTION A grip=1.16 m slew=12.7 boom=13.4 yaw 0.0 fail=0; B grip=1.25 slew=7.2 boom=11.8 yaw=5.5 fail=0; X grip=1.17 fail=0. WOOD12B_CHECK check-only fail=0.",
+  "pile_gap": "pile logs (full) v static scene + vehicle proxies: A 0.208 m (crane pad), X 0.259 m (log truck proxy). Script .plan/s12/tmp/wood12pb5/pilegap.gd",
+  "regen1_order (old X, before the _veh_hit fix)": "A all sides <= 0.21 % fail 0; B sides 0-1 ok, sides 2-3 2.2-3.4 % (hitch over skidder) fail; X side 3 set 1 0.59 % fail; CHECK states=5308 fail=9; files 7039.",
+  "hashes": "five equal: 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37 (logs .plan/s12/tmp/wood12pb5/hash1.txt, hash2.txt; run after the cut pace change; art changes since then do not touch the sim)",
+  "timber_10_min_new_pace": "human_a 649 (was 763), human_b 702 (was 924), shadow_coalition 563 with enemy AI off (was 641). With enemy AI on the Machine destroyed the Shadow camp at 542 s (265 at 300 s, identical to the AI-off run up to then). Mean boards per log 6.02-6.03. Logs .plan/s12/tmp/wood12pb5/m_*.txt; no-AI probe .plan/s12/tmp/wood12pb5/match_probe_noai.gd",
+  "tests": "bash tests/run.sh --only=test_wood12,test_land12,test_save -> RESULT pass=25 fail=1: test_wood12::test_cycle_cuts_hauls_and_saws 'the woodland was cut: 25 less ...' wants >= 30 (cut pace). Need posted to orch (topic test.wood12_cut_pace): no owner words, so not changed. Art tests not run yet (wait for regen 4)."
+ },
+ "contact_sheets": "Looked at regen 1's sheets (copies in .plan/s12/tmp/wood12pb5/sheets1/, crop tool .plan/s12/tmp/wood12pb5/crop.gd: godot -s crop.gd -- <in> <out> x y w h scale). A: pile in the open yard under the release spot, crane behind it, grabs the top log, swings it under the eave to the table, same log size; harwarder parks in front. X: pile under the gantry between the frames, chainsaw mill on trestles, stickered bundle. The old A rest held the jib 5.2 m across the yard -> changed (above). Not yet looked at: regen 4's sheets (new A rest, X at the corrected spot, B/X draw order).",
+ "remaining_steps_in_order": [
+  "1. Wait for regen 4 EXIT= in .plan/s12/tmp/wood12pb5/regen4.log (do not start a second copy). Read WOOD12B_CLEAR/MOTION/ORDER/CHECK. Post unlock.assets_regen with the CHECK line and file count.",
+  "2. If WOOD12B_ORDER still fails somewhere: look at the worst pair in .plan/s12/tmp/wood12pb5/order and the top disagreeing id pairs (20+index = part in the set, 7 vehicle, 0 scene); fix, retake the lock, regen again.",
+  "3. bash tests/run.sh --only=test_wood12b_art,test_art_g5_bld,test_art_unique12,test_wood12,test_land12,test_save (expect only the test_wood12 cut-pace check to fail unless orch answers the need).",
+  "4. Look at docs/g12/contact/wood/game/buildings.png and buildings_sawing.png with crops (crop.gd): machines read as real, nothing overlaps, depth order, one log size pile->crane->table, boards on stickered bundles, smooth crane moves.",
+  "5. Fill the placeholders in docs/g12/close12/wood12b.md (CLEAR_LINES, MOTION_LINES, ORDER_LINES, CHECK_LINE, TEST_LINES, SHEET_NOTE, TEST_GAP).",
+  "6. Optional per brief: short dated note in docs/g12/WOOD_DESIGNS.md section 'Yard work in the game' (it still says crane column f -1.0 r 0.2 and gantry rails at f -5.9 and -0.5): update to column (0.0,-1.4), gantry f -5.9 and 1.4, piles under the release spots.",
+  "7. Post done to orch with the report (what changed, check lines, 10-min timber, sheet look, not done)."
+ ],
+ "files_touched": [
+  "content/g12/rules_g12_land.json (cut pace, 3 numbers)",
+  "tools/art/g12_wood_bld_models.gd (PILE, _rule centre-out, A skids, X skids and rails, CR C, GF1, KEY A rest/back, comments)",
+  "tools/art/g12_wood_buildings.gd (_veh_hit, part dy before the vehicle when overlapping, _veh_front uses _veh_hit)",
+  "docs/g12/close12/wood12b.md (rewritten, placeholders left)",
+  "assets/art/g12_wood_bld and docs/g12/contact/wood/game/buildings*.png (regen 1 written; regen 4 overwriting)",
+  "scratch: .plan/s12/tmp/wood12pb5/ (logs, pilegap.gd, crop.gd, match_probe_noai.gd, models_before_rest.gd)"
+ ],
+ "need_2095": "answered: X pile moved under (-1.368, 0.89, 0.697) with centre r 0.66 (reason above), gantry frame at f 1.4; wood12pv5 confirmed no contact at f 1.4 (seq 2150).",
+ "not_my_files": "no edits to the vehicle lane files or to entity_layer.gd in this run",
+ "web_research": "none"
+}

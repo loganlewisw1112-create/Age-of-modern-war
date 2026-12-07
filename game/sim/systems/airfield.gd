@@ -184,7 +184,8 @@ static func layout_for(def_id: String, cell: Vector2i, facing_i: int, extra: int
 		for k in int(d.get("strips", 1)) + extra:
 			runways.append(_runway(def_id, pos, size, f, extra, k))
 	return {"base": Rect2i(cell, Vector2i(size, size)), "apron": Rect2(a0, Vector2.ZERO).expand(a1),
-		"slots": slot_cells, "runways": runways, "strip_len": int(d.get("strip_len", 0)), "slot_size": ss, "facing_i": f}
+		"slots": slot_cells, "runways": runways, "strip_len": int(d.get("strip_len", 0)), "slot_size": ss, "facing_i": f,
+		"spot": _spot_rect(d, cell, f)}   # HELI12: the heavy VTOL landing spot (Rect2() when the def has none)
 
 
 ## v2 layout of an existing field building (see layout_for).
@@ -207,6 +208,13 @@ static func site_ok(w: SimWorld, def_id: String, cell: Vector2i, facing_i: int) 
 				var q: Vector2i = c + Vector2i(x, y)
 				if not w.in_bounds(q) or not Movement.is_passable(w, q, "vehicle"):
 					return "No room for the apron here."
+	var sr: Rect2 = lo.get("spot", Rect2())   # HELI12: the heavy VTOL landing spot on open ground too
+	if sr.has_area():
+		for y in range(roundi(sr.position.y), roundi(sr.end.y)):
+			for x in range(roundi(sr.position.x), roundi(sr.end.x)):
+				var q := Vector2i(x, y)
+				if not w.in_bounds(q) or not Movement.is_passable(w, q, "vehicle"):
+					return "No room for the landing spot here."
 	for rw in lo.runways:
 		var n := maxi(1, int(lo.strip_len))
 		for i in n + 1:
@@ -448,7 +456,9 @@ static func can_produce(w: SimWorld, fid: int, def_id: String) -> String:
 				q[c] = int(q[c]) + 1
 	match hc:
 		"pad":
-			if int(free.pad) - int(q.pad) <= 0:
+			# HELI12: homes by room (homes_free): a small helipad with one helicopter has no home for a second
+			var sp0: Array = Content.production(def_id).get("spawns", [])
+			if _homes_free_of(w, fid, String(sp0[0])) - int(q.pad) <= 0:
 				return "no_free_pad"
 		"bay":
 			if int(free.bay) + int(free.light) + int(free.heavy) - int(q.bay) <= 0:
@@ -507,7 +517,8 @@ static func bind_home(w: SimWorld, e: Dictionary, near: Vector2, max_d: float, o
 					continue
 				for i in (fr.pads as Array).size():
 					var dd: float = Vector2(fe.pos).distance_to(near)
-					if int(fr.pads[i].occupant) < 0 and dd < bd:
+					# HELI12: only a slot whose craft fits beside the craft already homed on that pad
+					if int(fr.pads[i].occupant) < 0 and dd < bd and home_fits(w, int(fb), String(e.def), i, int(e.id)):
 						bd = dd
 						best = int(fb)
 						best_slot = i
@@ -576,15 +587,179 @@ static func service_point_at(w: SimWorld, fid: int, pos: Vector2) -> int:
 ## VTOL8 (13.9c-42): a regular (non counter-nanite) VTOL dropship (aircraft "vtol", no cn_dropship) never takes a pad
 ## field smaller than its landing square (the 2x2 helicopter helipads); airfield / strip fields and pads at least
 ## lz_size wide still serve it. Every other aircraft: true (unchanged).
+## AIR12 (G12 close-out): nor a pad field narrower than the craft as drawn (size_m; the field's footprint, 4 m a tile),
+## airfield / strip fields included (a landed craft stands on the field's base). This keeps the 16 m CN Vanta (lz 4)
+## off 3x3 helipads and 2x2 airfield bases; the dropships (6.7 / 8.0 m) still fit every field they fitted before.
 static func pad_fits(w: SimWorld, bid: int, def: Dictionary) -> bool:
 	if String(def.get("aircraft", "")) != "vtol" or bool(def.get("cn_dropship", false)):
 		return true
 	var b = w.entities.get(bid)
 	if b == null:
 		return false
+	if float(b.get("size", 1)) * 4.0 < size_m(def):
+		return false
 	if HANGAR_FIELDS.has(String(field(w, bid).get("kind", ""))):
 		return true
 	return int(b.get("size", 1)) >= maxi(1, int(def.get("lz_size", 2)))
+
+
+## AIR12: size of aircraft def as drawn, in metres (rules.g5_air.size_m by def id; else lz_size x 4 m). Content defs
+## carry no id, so def is matched to its table entry by reference (Content.unit returns the stored dictionary).
+static func size_m(def: Dictionary) -> float:
+	var t: Dictionary = R().get("size_m", {})
+	for k in t:
+		if is_same(Content.unit(String(k)), def):
+			return float(t[k])
+	return 4.0 * float(maxi(1, int(def.get("lz_size", 2))))
+
+
+## AIR12: size_m by unit id.
+static func size_m_of(def_id: String) -> float:
+	var t: Dictionary = R().get("size_m", {})
+	if t.has(def_id):
+		return float(t[def_id])
+	return 4.0 * float(maxi(1, int(Content.unit(def_id).get("lz_size", 2))))
+
+
+# ================================================================ HELI12 (G12 close-out 2026-12-06, owner pick): homes by room
+## A pad is home only to craft that fit on it side by side. The room rule is AIR12's (moved here from Air so homes and
+## the production gate use it too): craft side by side on one pad stand at least the larger one's size apart (tiles),
+## never closer than PARK_MIN; a row fits when every craft, the row centred on the pad, stays inside the pad's footprint.
+## So the 8 m Human A Helipad and the 12 m Human B Helipad are home to one helicopter (a second one is refused with
+## no_free_pad), an 8 m pad is still home to two 2 m drones, and a pad wide enough for two keeps both slots.
+const PARK_MIN := 0.9
+
+
+## x offset (tiles) of the k-th craft of a row whose sizes (tiles) are `row`, the row centred on the pad. Rows with no
+## gap wider than PARK_MIN keep the old even row exactly.
+static func row_x(row: Array, k: int) -> float:
+	var n := row.size()
+	var gaps := []
+	var wide := false
+	for i in maxi(n - 1, 0):
+		var g := maxf(PARK_MIN, maxf(float(row[i]), float(row[i + 1])))
+		wide = wide or g > PARK_MIN
+		gaps.append(g)
+	if not wide:
+		return 0.9 * float(k) - 0.45 * float(maxi(n, 1) - 1)
+	var x := 0.0
+	var total := 0.0
+	for i in gaps.size():
+		total += float(gaps[i])
+		if i < k:
+			x += float(gaps[i])
+	return x - total * 0.5
+
+
+## True when every craft of a row (sizes in tiles, slot order), centred on a pad `size` tiles wide, stays inside it.
+static func row_fits(row: Array, size: float) -> bool:
+	var half := size * 0.5 + 0.0001
+	for i in row.size():
+		if absf(row_x(row, i)) + float(row[i]) * 0.5 > half:
+			return false
+	return true
+
+
+## Size in tiles of aircraft aid as drawn (size_m / 4); a missing entity counts as 0.
+static func size_tiles(w: SimWorld, aid: int) -> float:
+	var o = w.entities.get(aid)
+	return size_m_of(String(o.def)) / 4.0 if o != null else 0.0
+
+
+## True when a craft of def_id homed on slot `slot` of pad field fb fits beside the craft homed on its other slots
+## (landed or not). own_id: that craft itself, never counted twice. Not a pad field: true.
+static func home_fits(w: SimWorld, fb: int, def_id: String, slot: int, own_id: int = -1) -> bool:
+	var b = w.entities.get(fb)
+	var fr := field(w, fb)
+	if b == null or fr.is_empty():
+		return true
+	var row := []
+	for i in (fr.pads as Array).size():
+		var oid := int(fr.pads[i].occupant)
+		if i == slot:
+			row.append(size_m_of(def_id) / 4.0)
+		elif oid >= 0 and oid != own_id and w.entities.has(oid):
+			row.append(size_tiles(w, oid))
+	return row.size() <= 1 or row_fits(row, float(b.size))
+
+
+## How many more craft of def_id pad field fb can be home to: its free home slots, taken one by one in slot order while
+## the row still fits. 0 for a field that is not built, not a home (home_ok false) or has no pads.
+static func homes_free(w: SimWorld, fb: int, def_id: String) -> int:
+	var fr := field(w, fb)
+	var fe = w.entities.get(fb)
+	if fr.is_empty() or fe == null or fe.kind != "building" or not bool(fe.get("built", true)) \
+			or not bool(Content.building(String(fe.def)).get("home_ok", true)):
+		return 0
+	var pads: Array = fr.pads
+	var sz := size_m_of(def_id) / 4.0
+	var taken := {}   # slot -> size in tiles (-1: taken by a craft that no longer exists, not in the row)
+	for i in pads.size():
+		var oid := int(pads[i].occupant)
+		if oid >= 0:
+			taken[i] = size_tiles(w, oid) if w.entities.has(oid) else -1.0
+	var n := 0
+	for i in pads.size():
+		if taken.has(i):
+			continue
+		taken[i] = sz
+		var row := []
+		for j in pads.size():
+			if taken.has(j) and float(taken[j]) >= 0.0:
+				row.append(float(taken[j]))
+		if row.size() <= 1 or row_fits(row, float(fe.size)):
+			n += 1
+		else:
+			taken.erase(i)
+	return n
+
+
+## Sum of homes_free over fid's fields.
+static func _homes_free_of(w: SimWorld, fid: int, def_id: String) -> int:
+	var n := 0
+	for fb in _sorted(fields(w)):
+		if int(fields(w)[fb].owner) == fid:
+			n += homes_free(w, int(fb), def_id)
+	return n
+
+
+# ================================================================ HELI12: the Overlord's landing spot at its airfield
+## A field def with `vtol_spot` n (content: a_airfield 5, 20 m) has an n x n landing spot on the side of its base away
+## from the apron and runways (local axis -size/2 .. -size/2 + n, perp -size/2 - n .. -size/2). Virtual like the
+## runways (no cells); placement (site_ok) keeps it on open, passable ground. A craft homed at that field (its hangar)
+## that is wider than the field's base (size_m > base size x 4 m: the 19.6 m Overlord on the 8 m Airfield base) lands
+## on the spot centre (Air: _park / _pin_ground / pick71). Drawn by the airfield art (airfield.spot_pads).
+static func _spot_rect(d: Dictionary, cell: Vector2i, facing_i: int) -> Rect2:
+	var n := int(d.get("vtol_spot", 0))
+	if n <= 0:
+		return Rect2()
+	var s := float(int(d.get("size", 1)))
+	var pos := Vector2(cell) + Vector2(s, s) * 0.5
+	var axis: Vector2 = AXES[facing_i % 4]
+	var perp := Vector2(-axis.y, axis.x)
+	var p0: Vector2 = pos + axis * (-s * 0.5) + perp * (-s * 0.5)
+	var p1: Vector2 = p0 + axis * float(n) - perp * float(n)
+	return Rect2(p0, Vector2.ZERO).expand(p1)
+
+
+## World rect of field fb's landing spot (Rect2() when it has none).
+static func spot(w: SimWorld, fb: int) -> Rect2:
+	var b = w.entities.get(fb)
+	if b == null or b.kind != "building" or not fields(w).has(fb):
+		return Rect2()
+	return _spot_rect(Content.building(String(b.def)), b.cell, int(b.get("facing_i", 0)))
+
+
+## Field whose landing spot aircraft e uses when it stands at building `at` (its home hangar or that hangar's field):
+## the field id, or -1 (no spot there, or e fits the field's base).
+static func spot_field(w: SimWorld, e: Dictionary, at: int) -> int:
+	var fb := field_of(w, at)
+	var b = w.entities.get(fb)
+	if fb < 0 or b == null or b.kind != "building" or int(Content.building(String(b.def)).get("vtol_spot", 0)) <= 0:
+		return -1
+	if size_m_of(String(e.def)) <= float(b.size) * 4.0:
+		return -1
+	return fb
 
 
 ## Nearest of fid's pads with a free landing spot: {bid, slot} or {}. def (optional): only pads that fit it (pad_fits).

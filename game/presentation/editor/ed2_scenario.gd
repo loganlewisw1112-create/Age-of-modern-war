@@ -130,10 +130,14 @@ static func normalize_victory(scenario: Dictionary) -> void:
 
 ## Match config for a saved map file: sides from the file's players (slot order), the file's
 ## victory, cfg.map_file. If no side is human, the first one becomes the player's side.
-static func test_play_cfg(path: String, seed: int = 1) -> Dictionary:
+## G12 opts (the Test Play boxes): {instant_build: bool, reveal_map: bool}; a cfg key is set only when its box is on.
+static func test_play_cfg(path: String, seed: int = 1, opts: Dictionary = {}) -> Dictionary:
 	var c: Dictionary = MapIO.config_for(path, {"seed": seed})
 	if c.has("error"):
 		return c
+	for k in ["instant_build", "reveal_map"]:
+		if bool(opts.get(k, false)):
+			c[k] = true
 	var human := false
 	for s in c.sides:
 		human = human or not bool(s.get("ai", true))
@@ -210,7 +214,8 @@ static func run_test_play(editor, seed: int = 1) -> String:
 	if err != "":
 		editor.status("Test Play: save failed: %s" % err, HT.RED)
 		return err
-	var cfg := test_play_cfg(M.TEMP_PATH, seed)
+	var opts := {"instant_build": bool(editor.get_meta("tp_instant_build", false)), "reveal_map": bool(editor.get_meta("tp_reveal_map", false))}
+	var cfg := test_play_cfg(M.TEMP_PATH, seed, opts)
 	if cfg.has("error"):
 		editor.status("Test Play: %s" % String(cfg.error), HT.RED)
 		return String(cfg.error)

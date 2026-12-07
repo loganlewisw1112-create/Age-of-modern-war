@@ -20,6 +20,10 @@ const STYLES := {
 	"fwd": {"deck": Color8(104, 110, 98), "edge": Color8(236, 120, 40), "line": Color8(214, 210, 190)},
 }
 const KINDS := ["start", "mid", "end", "link"]
+const SPOT_N := 5                       # HELI12: landing spot side in tiles (content a_airfield vtol_spot)
+const SPOT_W := SPOT_N * 64 + 12
+const SPOT_H := SPOT_N * 32 + 12
+const SPOT_PIV := Vector2(SPOT_W / 2, SPOT_H / 2)
 
 
 static func build(out: Dictionary) -> Dictionary:
@@ -62,7 +66,59 @@ static func build(out: Dictionary) -> Dictionary:
 			out.images[file] = cv.img
 			per[str(f)] = {"file": file, "pivot": [int(PIV.x), int(PIV.y)]}
 		sec.apron_pads[st] = per
+	# HELI12 (G12 close-out 2026-12-06): the heavy VTOL landing spot (Airfield.layout_for(...).spot, n x n tiles on the
+	# -perp side of the base; only a_airfield has one, content vtol_spot 5): one flat pad per facing, centred on the
+	# canvas pivot, drawn at the spot centre.
+	sec["spot_note"] = "HELI12: spot_pads.<style>.<facing_i> is a SPOT_N x SPOT_N tile pad centred on the canvas pivot; draw it at the centre of Airfield.layout_for(def, cell, facing_i).spot"
+	sec["spot_pads"] = {}
+	for st in ["a"]:
+		var per := {}
+		for f in 4:
+			var cv = P.Canvas.new(SPOT_W, SPOT_H)
+			spot(cv, SPOT_PIV, st, f)
+			var file := "strips/%s_f%d_spot.png" % [st, f]
+			out.images[file] = cv.img
+			per[str(f)] = {"file": file, "pivot": [int(SPOT_PIV.x), int(SPOT_PIV.y)], "tiles": SPOT_N}
+		sec.spot_pads[st] = per
 	return sec
+
+
+## HELI12: the heavy VTOL landing spot, SPOT_N x SPOT_N tiles centred on o: concrete slabs with joints every tile,
+## a white edge line, a yellow touchdown circle with a white H across it (the H's bar along the field axis) and
+## green edge lights every tile.
+static func spot(cv, o: Vector2, st: String, f: int) -> void:
+	var s: Dictionary = STYLES[st]
+	var h := SPOT_N * 0.5
+	var deck: Color = P.mul(s.deck, 1.08)
+	cv.poly(PackedVector2Array([K.pt(o, f, -h, -h, 0), K.pt(o, f, h, -h, 0), K.pt(o, f, h, h, 0), K.pt(o, f, -h, h, 0)]),
+		deck, P.speckle(0.06, 31 + f))
+	var joint := P.mul(deck, 0.84)
+	for i in SPOT_N - 1:
+		var t := -h + 1.0 + i
+		K.gline(cv, o, f, t, -h, t, h, 0, joint)
+		K.gline(cv, o, f, -h, t, h, t, 0, joint)
+	var e := h - 0.18
+	var lw := 0.07
+	K.gquad(cv, o, f, -e, -e, e, -e + lw, 0, s.edge)
+	K.gquad(cv, o, f, -e, e - lw, e, e, 0, s.edge)
+	K.gquad(cv, o, f, -e, -e, -e + lw, e, 0, s.edge)
+	K.gquad(cv, o, f, e - lw, -e, e, e, 0, s.edge)
+	var ring := PackedVector2Array()
+	var hole := PackedVector2Array()
+	for k in 48:
+		var a := k * TAU / 48.0
+		ring.append(K.pt(o, f, cos(a) * 1.75, sin(a) * 1.75, 0))
+		hole.append(K.pt(o, f, cos(a) * 1.55, sin(a) * 1.55, 0))
+	cv.poly(ring, Color8(236, 196, 60))
+	cv.poly(hole, deck, P.speckle(0.06, 41 + f))
+	var w := s.line as Color
+	K.gquad(cv, o, f, -0.75, -0.85, -0.5, 0.85, 0, w)
+	K.gquad(cv, o, f, 0.5, -0.85, 0.75, 0.85, 0, w)
+	K.gquad(cv, o, f, -0.5, -0.1, 0.5, 0.1, 0, w)
+	for i in SPOT_N + 1:
+		var t := -h + 0.1 + i * (SPOT_N - 0.2) / float(SPOT_N)
+		for q in [Vector2(t, -h + 0.08), Vector2(t, h - 0.08), Vector2(-h + 0.08, t), Vector2(h - 0.08, t)]:
+			K.lamp(cv, K.pt(o, f, q.x, q.y, 0), Color8(120, 236, 120))
 
 
 ## Airfield v2 apron pad: a 2x2-tile parking square centred on the canvas pivot, seamless with its

@@ -1,0 +1,59 @@
+{
+  "lane": "parts12",
+  "by": "parts12c (third agent), handed off on guard budget.handoff_now at 113+ calls, about 610k projected",
+  "read_first": [
+    ".plan/s12/handoff/parts12-1.json (first agent's hand-off: what each item changed in the model files)",
+    ".plan/s12/tmp/parts12c/ (my logs, snapshots and look strips; check_*.log, tests_a.log, tests_b.log, *_regen*.log)",
+    "viewer: python .plan/s12/tmp/parts12/strip.py <group> <id> <out.png> <rows> <sets|frames|spin> [zoom] [hd]; stacker: C:/Users/logan/AppData/Local/Temp/claude/s/950247395813/scratchpad/stack.py out.png \"group id rows sets zoom [hd]\" ... (scratchpad, may be gone)"
+  ],
+  "locks": "none held. lock.g12_roster taken again at seq 1120 for run 4 and released at seq 1128.",
+  "all_files_parse": "yes: --check-only rc=0 on anim12_check, g12_roster, g12_roster_models_veh, g12_catalog, g12_catalog_models, g12_machine_models, g12_machine_redraw, g12_borer_models, g12_borers, g12_anim",
+  "files_touched": {
+    "tools/art/g12_roster_models_veh.gd": "parts12: NOBLADE, hub12, track sag (_belt12/_sag12)",
+    "tools/art/g12_roster.gd": "parts12: NOBLADE / BLADED12 / NBMZ / --only merge. parts12c: (1) _plan: heli and vtol reload12 frames carry a small hover lift and roll, a[blift] = 0.1 sin(TAU ld), a[broll] = 0.03 sin(TAU ld), because with the still blades gone the reload frames of qrf_vtol and watch_rotor were 0 px apart on one facing; (2) const MINCELL := 24 and padding in _aircraft after the fit (grow with an empty margin, pivot += half the growth) for a_cg_decoy_flare 28x20.",
+    "tools/art/g12_catalog_models.gd": "parts12: wheel marks (jackal treads, packhorse, rampart)",
+    "tools/art/g12_catalog.gd": "parts12: WHEEL12 marks / rampart roll; parts12b: MINCELL 24 padding",
+    "tools/art/g12_machine_models.gd": "parts12: _wheel marks, swarm _cage_drone(ph), arc_skimmer deck intake fans on the spin layer",
+    "tools/art/g12_machine_redraw.gd": "parts12: roll marks text, swarm sym 1",
+    "tools/art/g12_borer_models.gd": "parts12b: _spin_rod (needle r 0.13 pitch 1.94; watchdog two rods r 0.15 pitch 0.77), lit edge line, two dark flutes, spin layer only",
+    "tools/art/anim12_check.gd": "parts12b: still-blade exception (_outside_spin) and padded-cell compare (_padded, _diff_padded). parts12c: the padded branch now also allows still blades left out: when _diff_padded > 0 it calls _outside_spin(..., pad, old fw, old fh), which compares each pixel with the baseline pixel at the offset (margin pixel vs empty); 0 outside the spin area = NOTE, else FAIL. Parses. NOT yet run on the padded decoy flare.",
+    "tools/art/g12_anim.gd": "parts12c, wheel code only (icon code untouched): WHL_DEG/5-fold removed; WHL_TURN 180 deg per move cycle, WHL_SYM 2, WHL_EDGE_LUG 60, WHL_PALE, WHL_DARK; roll data deg_per_frame = 180/nmv (22.5 on 8 frames), move12_tile = 4/(nmv*wr*deg) (CNB APCs 3.537 -> 4.244), drawn text; _m12_wheel_px: two pale blocks on the tyre wall (rho >= 0.5, within 0.6 rad of a mark), plain tyre darkened 0.1, dark bar across the hub along the marks (rho*sin(da) < 0.2), grey hub; edge-on lugs every 60 deg. Only g7_b_cn_strike_apc and g7_b_op_tactical_apc (g12_cnb) use this code. Parses. Not run (orchestrator regenerates g12_cnb)."
+  },
+  "groups_regenerated": {
+    "g12_roster": "run 2 (parts12, --only=vehicles,aircraft) rc=0 129 files; run 3 (parts12c, --only=a_cg_qrf_vtol,a_cg_watch_rotor) rc=0, only those two sheets+masks 1x/2x changed; run 4 (parts12c, --only=a_cg_decoy_flare) rc=0, 0 error lines, log .plan/s12/tmp/parts12c/roster_regen4.log, NOT checked. Manifest vs original snapshot after run 3: only file hashes, g7 bytes, 4 roll marks texts (no muzzle/smoke/pivot change). Snapshot before run 4: .plan/s12/tmp/parts12c/roster_manifest_run3.json, roster_md5_run3.txt.",
+    "g12_catalog": "parts12c, rc=0, 199 files, 39 files changed (jackal, rampart, packhorse; a_paladin, m_eclipse, m_stinger, m_watcher padded: sheets, masks, spin, shadow8, wrecks). Manifest: rampart sym 10->2, 13.5->22.5 deg, move12_tile 7.074->4.244; jackal sym 6->2; packhorse sym 6->3; paladin 18x18->24x24 pivot +3,+3; eclipse 24x16->24x24 +0,+4; stinger 28x22->28x24 +0,+1; watcher 24x22->24x24 +0,+1; a_paladin muzzle facing 1 x -2 -> 1 (need posted).",
+    "g12_machine": "parts12c, rc=0, 109 files, 10 changed (arc_skimmer spin 1x/2x; artillery_node, ew_node, hauler, maint_swarm 1x/2x). Swarm roll sym 3->1, 20->60 deg/frame, move12_tile 9.549->3.183. No muzzle change.",
+    "g12_borers": "parts12b, rc=0, 97 files; only needle and watchdog spin 1x/2x changed, manifest only file hashes.",
+    "g12_cnb": "not regenerated (orchestrator's, after the g12_anim.gd wheel edit)"
+  },
+  "check_lines": {
+    "g12_roster (after run 3, before run 4)": "noop ANIM12_CHECK units=18 ok=18 fail=0 (NOTEs: decoy_flare 644 px, medevac_hook 2880, qrf_vtol 3010, watch_rotor 2506 all inside spin area); infantry 13/13; hd HD12_CHECK 31/31; motion MOTION12_CHECK 18/18. Before run 3 noop was 16/18 (qrf_vtol, watch_rotor reload12 0 px on a facing).",
+    "g12_catalog": "noop 26/26 (padded-cell NOTEs: a_paladin pivot (3,3), m_eclipse (0,4), m_stinger (0,1), m_watcher (0,1), idle unchanged); infantry 0/0; hd 26/26; motion 26/26",
+    "g12_machine": "noop 17/17; infantry 0/0; hd 17/17; motion 17/17",
+    "g12_borers": "noop 12/12; infantry 0/0; hd 12/12; motion 12/12"
+  },
+  "tests": {
+    "group a (10:14-10:18Z, before run 4)": "test_anim12, test_art, test_art_g3b, test_art_machine, test_art_unique12: RESULT pass=24 fail=1; FAIL test_art_g3b::test_g3b_units 'sane frame size a_cg_decoy_flare' (roster cell 28x20, same size before this lane) -> run 4 pads it to 28x24",
+    "group b (10:15Z)": "test_hd12, test_motion12, test_catalog12, test_borers12, test_muzzle7: RESULT pass=45 fail=1; FAIL test_muzzle7::test_tips_lie_on_the_barrel_in_the_fire_frame: muzzle7.json tips of a_cg_decoy_flare rows 0,2,3,4,6,7, a_cg_qrf_vtol 0,2,4,6, a_cg_watch_rotor 2,4,6, a_cg_medevac_hook 4 were edge-fallback points on still blade tips, now transparent. Needs muzzle7_gen re-run (orchestrator): need posted seq 1124."
+  },
+  "facts_and_needs_posted": "fact decider.change seq 1020 (rule 1 still blades, rule 2 padded cell) - does NOT yet describe the combined case added later (padded + still blades); fact unlock.g12_roster seq 1033 and 1128; fact lock.g12_roster seq 1120; need muzzle7 a_paladin facing 1 (after the catalog regen); need muzzle7 four aircraft seq 1124",
+  "items": {
+    "1_small_wheels": {"done": "roster, catalog, machine regenerated, checked and looked at 1x and hi-def; CNB APC wheel code in g12_anim.gd written and parses", "left": "g12_cnb regen and its checks (orchestrator)", "next": "write-up only"},
+    "2_jackal_treads": {"done": "catalog regenerated, checked, looked at", "left": "none", "next": "write-up"},
+    "3_skimmer_fans": {"done": "machine regenerated, checked, spin strip looked at 1x and hi-def", "left": "none", "next": "write-up"},
+    "4_needle_watchdog": {"done": "borers checked 4 modes, spin strips looked at 1x and hi-def", "left": "none", "next": "write-up"},
+    "5_swarm_rotors": {"done": "machine regenerated, checked, idle12 and move12 looked at", "left": "none", "next": "write-up"},
+    "6_track_sag": {"done": "a_cg_seismic_crawler changed (run 2) and looked at; a_cg_apc did not change one pixel: its hull and side skirts hide the upper run, so the sag cannot show there", "left": "say it plainly in the write-up; catalog m_juggernaut and machine tracked units were not part of this item", "next": "write-up"},
+    "7_still_blades": {"done": "roster aircraft body frames without still blades; anim12_check exception; decider.change posted; reload12 fix for qrf_vtol and watch_rotor (run 3), roster checks pass", "left": "post an updated fact decider.change adding the combined rule (padded cell + still blades, compare at the offset) once the decoy flare check passes; muzzle7 re-measure (orchestrator)", "next": "run the 4 check modes on g12_roster, expect a NOTE 'a_cg_decoy_flare: cell padded from 28x20 to 28x24 ... idle frame differs by N px, all inside the area its prop layer draws'"},
+    "extra_padding": {"done": "catalog a_paladin, m_eclipse (+ m_stinger, m_watcher caught by the same rule) padded, checked; roster a_cg_decoy_flare padded in run 4", "left": "check run 4, rerun test_art_g3b; check whether a_cg_decoy_flare anim61.muzzle moved (diff roster manifest vs .plan/s12/tmp/parts12c/roster_manifest_run3.json; post need if so)", "next": "see next_steps"}
+  },
+  "next_steps": [
+    "1. G=<godot console exe>; for m in noop infantry hd motion: \"$G\" --headless --path . -s tools/art/anim12_check.gd -- --group=g12_roster --$m (expect 18/18, 13/13, 31/31, 18/18)",
+    "2. python .../jdiff.py .plan/s12/tmp/parts12c/roster_manifest_run3.json assets/art/g12_roster/manifest.json: expect only decoy_flare fh 20->24, pivot[1] +2, shadow_sheet, wreck cell, file hashes; post need muzzle7 if anim61.muzzle moved",
+    "3. bash tests/run.sh --only=test_art_g3b (expect pass) and, if the orchestrator re-ran muzzle7_gen, --only=test_muzzle7",
+    "4. post fact decider.change addendum: padded cell + still blades = compare at the offset inside the spin area (anim12_check.gd _unit padded branch, _outside_spin pad/bw/bh)",
+    "5. look at a_cg_decoy_flare once at 1x and hi-def",
+    "6. write docs/g12/close12/parts12.md (not started) from this file and parts12-1.json; post done parts12"
+  ],
+  "web": "none used by parts12c"
+}

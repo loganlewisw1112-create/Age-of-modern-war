@@ -18,6 +18,11 @@ extends RefCounted
 ##                  spotter marks the nearest enemy; every friendly shot at a marked enemy is better.
 ##   7g Kits and upgrades   one kit per soldier (marksman, breacher, signaller); side-wide upgrades (optics, body
 ##                  armour, radios).
+##   Close-out (2026-12-06)  side-wide vehicle upgrades (add-on armour, smoke dischargers, thermal sights) that need
+##                  a vehicle factory, bought with the same order (numbers: content/g12/rules_g12_depth_close.json).
+##                  A soldier on a course is held at the barracks: his order is "course12" (no automatic fire or
+##                  chase, only return fire), group orders leave him out (on_command), and firing or an order to him
+##                  alone ends the course with the reason kept for the inspector.
 ##
 ## State (w.sys_state.depth12, saved with the match):
 ##   tr: {unit id -> {c: [course ids], k: kills, busy: [course, end tick, building id]}}
@@ -25,6 +30,7 @@ extends RefCounted
 ##   sec: {side -> [state 0..2, tick it last rose or was confirmed]}
 ##   teams: {shooter id -> spotter id}     marks: {target id -> [team, until tick]}
 ##   up: {side -> [upgrade ids]}           kit: {unit id -> kit id}      breach: {unit id -> tick ready again}
+##   smoke: {vehicle id -> [screened until tick, ready again tick]}   (only once a side has bought smoke dischargers)
 ## Entity fields (only on soldiers, only when on): s12 = 1 or 2 while standing to inside their own perimeter.
 ## Hooks: Combat._fire multiplies accuracy by shot_mult; Combat._g4_mult multiplies damage by dmg_mult;
 ## Morale.tick calls on_tick. All three are skipped when w.sys_state has no depth12.
@@ -73,6 +79,44 @@ static func is_facility(b: Dictionary) -> bool:
 
 static func is_bunk(b: Dictionary) -> bool:
 	return String(b.get("kind", "")) == "building" and bool(b.get("built", false)) and _matches(String(b.def), rules().get("bunk_words", []))
+
+
+static func veh_rules() -> Dictionary:
+	return Content.rules().get("g12_depth_veh", {})
+
+
+## A human ground vehicle (what the vehicle upgrades apply to): not a foot soldier, not a machine, not air or sea.
+static func is_vehicle(e: Dictionary) -> bool:
+	if String(e.get("kind", "")) != "unit":
+		return false
+	var d: Dictionary = Content.unit(String(e.get("def", "")))
+	return String(d.get("faction", "")) != "machine" and (veh_rules().get("vehicle_classes", ["vehicle"]) as Array).has(String(d.get("move_class", "")))
+
+
+static var _vf := {}   # building def -> true when it builds ground vehicles (content is fixed, so cached)
+
+
+## A finished building that builds ground vehicles (a motor pool, works or underground factory).
+static func makes_vehicles(b: Dictionary) -> bool:
+	if String(b.get("kind", "")) != "building" or not bool(b.get("built", false)):
+		return false
+	var did := String(b.def)
+	if not _vf.has(did):
+		var yes := false
+		for p in Content.building(did).get("produces", []):
+			yes = yes or String(Content.unit(String(p)).get("move_class", "")) == "vehicle"
+		_vf[did] = yes
+	return bool(_vf[did])
+
+
+## The def of a soldier or vehicle upgrade; {} when unknown.
+static func upgrade_def(id: String) -> Dictionary:
+	var u: Dictionary = rules().get("upgrades", {}).get(id, {})
+	return u if not u.is_empty() else veh_rules().get("upgrades", {}).get(id, {})
+
+
+static func is_veh_upgrade(id: String) -> bool:
+	return (veh_rules().get("upgrades", {}) as Dictionary).has(id)
 
 
 ## Nearest own barracks (facility) or bunk within r tiles of p; -1 when none.
@@ -152,8 +196,10 @@ static func marked(w: SimWorld, tid: int, team: int) -> bool:
 
 ## Lines for the unit inspector. Empty when off or not a soldier.
 static func info(w: SimWorld, e: Dictionary) -> Array:
-	if not on(w) or not is_soldier(e):
+	if not on(w):
 		return []
+	if not is_soldier(e):
+		return _veh_info(w, e)
 	var uid := int(e.id)
 	var out: Array = ["Readiness %d" % int(round(readiness(w, uid)))]
 	var names: Dictionary = rules().get("courses", {})
@@ -173,6 +219,37 @@ static func info(w: SimWorld, e: Dictionary) -> Array:
 		out.append("Team: %s" % ("shooter" if _st(w).teams.has(uid) else "spotter"))
 	if e.has("s12"):
 		out.append("Standing to (%s)" % STATES[int(e.s12)])
+	var d := dropped(w, uid)
+	if not d.is_empty() and w.tick - int(d[2]) <= DROP_SHOW_SECS * SimWorld.TICK_RATE:
+		out.append("Course dropped: %s (%s)" % [String(names.get(d[0], {}).get("name", d[0])), String(d[1])])
+	return out
+
+
+const DROP_SHOW_SECS := 30
+
+
+## [course, reason, tick] of the last course this soldier dropped, [] when none.
+static func dropped(w: SimWorld, uid: int) -> Array:
+	if not on(w):
+		return []
+	return (_st(w).tr.get(uid, {}) as Dictionary).get("drop", [])
+
+
+## Inspector lines for a vehicle: the side's vehicle upgrades it carries, and a smoke screen while it is up.
+static func _veh_info(w: SimWorld, e: Dictionary) -> Array:
+	if not is_vehicle(e):
+		return []
+	var out: Array = []
+	var vu: Dictionary = veh_rules().get("upgrades", {})
+	var fitted: Array = []
+	for u in upgrades_of(w, int(e.owner)):
+		if vu.has(u):
+			fitted.append(String(vu[u].get("name", u)))
+	if not fitted.is_empty():
+		out.append("Fitted: " + ", ".join(fitted))
+	var sm = (_st(w).get("smoke", {}) as Dictionary).get(int(e.id))
+	if sm != null and int(sm[0]) >= w.tick:
+		out.append("Smoke screen up, %d s" % ceili(float(int(sm[0]) - w.tick) / SimWorld.TICK_RATE))
 	return out
 
 
@@ -186,6 +263,12 @@ static func shot_mult(w: SimWorld, e: Dictionary, _s: Dictionary, t: Dictionary)
 	var R := rules()
 	if mk != null and int(mk[0]) == team and int(mk[1]) >= w.tick:
 		m *= float(R.get("teams", {}).get("mark_acc", 1.1))
+	if st.has("smoke"):   # vehicle upgrade: a screened vehicle is harder to hit
+		var sm = st.smoke.get(int(t.id))
+		if sm != null and int(sm[0]) >= w.tick:
+			m *= float(veh_rules().get("upgrades", {}).get("smoke", {}).get("acc", 0.6))
+	if (st.up.get(int(e.owner), []) as Array).has("thermals") and is_vehicle(e):
+		m *= float(veh_rules().get("upgrades", {}).get("thermals", {}).get("acc", 1.1))
 	if String(e.get("kind", "")) != "unit" or not is_soldier(e):
 		return m
 	var uid := int(e.id)
@@ -219,7 +302,11 @@ static func shot_mult(w: SimWorld, e: Dictionary, _s: Dictionary, t: Dictionary)
 
 ## Damage factor for one hit on t. Called only when the state exists.
 static func dmg_mult(w: SimWorld, t: Dictionary) -> float:
-	if String(t.get("kind", "")) != "unit" or not is_soldier(t):
+	if String(t.get("kind", "")) != "unit":
+		return 1.0
+	if not is_soldier(t):
+		if (_st(w).up.get(int(t.owner), []) as Array).has("applique") and is_vehicle(t):
+			return float(veh_rules().get("upgrades", {}).get("applique", {}).get("damage", 0.85))
 		return 1.0
 	if (_st(w).up.get(int(t.owner), []) as Array).has("armour"):
 		return float(rules().get("upgrades", {}).get("armour", {}).get("damage", 0.9))
@@ -242,10 +329,16 @@ static func on_tick(w: SimWorld) -> void:
 static func _events(w: SimWorld, st: Dictionary) -> void:
 	var R := rules()
 	var counted := {}
+	var smokers := {}   # sides with smoke dischargers
+	for fid in st.up:
+		if (st.up[fid] as Array).has("smoke"):
+			smokers[int(fid)] = true
 	for ev in w.events:
 		var ty := String(ev.type)
 		if ty == "EntityDestroyed":
 			var id := int(ev.id)
+			if st.has("smoke"):
+				st.smoke.erase(id)
 			st.tr.erase(id)
 			st.rdy.erase(id)
 			st.kit.erase(id)
@@ -259,6 +352,8 @@ static func _events(w: SimWorld, st: Dictionary) -> void:
 		if ty != "Damage":
 			continue
 		var tid := int(ev.get("target", -1))
+		if not smokers.is_empty() and w.entities.has(tid):
+			_smoke(w, st, w.entities[tid], smokers)
 		if counted.has(tid) or w.entities.has(tid):
 			continue
 		counted[tid] = true
@@ -282,6 +377,20 @@ static func _events(w: SimWorld, st: Dictionary) -> void:
 		if not (rec.c as Array).has(course):
 			(rec.c as Array).append(course)
 			w.emit("CourseLearned", {"id": int(s.id), "owner": int(s.owner), "course": course, "how": "doing"})
+
+
+## Smoke dischargers: a hit vehicle of a side that bought them screens itself, then reloads.
+static func _smoke(w: SimWorld, st: Dictionary, t: Dictionary, smokers: Dictionary) -> void:
+	if not smokers.has(int(t.get("owner", -1))) or not is_vehicle(t):
+		return
+	if not st.has("smoke"):
+		st["smoke"] = {}
+	var s = st.smoke.get(int(t.id))
+	if s != null and int(s[1]) > w.tick:
+		return
+	var u: Dictionary = veh_rules().get("upgrades", {}).get("smoke", {})
+	st.smoke[int(t.id)] = [w.tick + int(float(u.get("secs", 8)) * SimWorld.TICK_RATE), w.tick + int(float(u.get("reload", 45)) * SimWorld.TICK_RATE)]
+	w.emit("SmokeScreen", {"id": int(t.id), "owner": int(t.owner), "pos": t.pos})
 
 
 ## Once a second: courses finishing, readiness, bunks, threat states, standing to, marks.
@@ -357,13 +466,20 @@ static func _second(w: SimWorld, st: Dictionary) -> void:
 		if rec != null and rec.has("busy"):
 			var bz: Array = rec.busy
 			var fb = w.entities.get(int(bz[2]))
-			if fb == null or (fb.pos as Vector2).distance_to(e.pos) > float(R.get("facility_range", 6.0)) + float(fb.size) * 0.5:
-				rec.erase("busy")
-				w.emit("TrainingCancelled", {"id": uid, "owner": fid, "course": String(bz[0])})
+			var why := ""
+			if fb == null:
+				why = "barracks lost"
+			elif (fb.pos as Vector2).distance_to(e.pos) > float(R.get("facility_range", 6.0)) + float(fb.size) * 0.5:
+				why = "left the barracks"
+			elif bz.size() > 3 and int(e.get("last_fired_tick", -100000)) >= int(bz[3]):
+				why = "fired his weapon"
+			if why != "":
+				_drop(w, e, rec, why)
 			elif w.tick >= int(bz[1]):
 				rec.erase("busy")
 				if not (rec.c as Array).has(String(bz[0])):
 					(rec.c as Array).append(String(bz[0]))
+				_release(w, e)
 				w.emit("CourseLearned", {"id": uid, "owner": fid, "course": String(bz[0]), "how": "course"})
 		# readiness
 		var r = st.rdy.get(uid)
@@ -449,6 +565,60 @@ static func _second(w: SimWorld, st: Dictionary) -> void:
 		st.marks[best] = [team, w.tick + int(secs * SimWorld.TICK_RATE)]
 		if was == null:
 			w.emit("TargetMarked", {"id": best, "by": int(e.id), "owner": fid})
+
+
+# ================================================================ courses hold soldiers (close-out)
+## Orders that would take a soldier away from his course. A group order leaves soldiers on a course out; an order
+## given to soldiers on a course alone (the player picked them) ends their course: "ordered away".
+const HOLD_FROM := ["move", "attack_move", "attack", "stop", "hold", "patrol", "guard", "fall_back", "suppress_area",
+	"clear_building", "flow_send", "load", "garrison", "board", "ops12_start", "occupy12"]
+
+
+## Called by SimWorld._apply_due_commands before a command is validated, only when the state exists.
+static func on_command(w: SimWorld, c: Dictionary) -> void:
+	if not HOLD_FROM.has(String(c.get("type", ""))):
+		return
+	var ids: Array = c.get("unit_ids", [])
+	if ids.is_empty():
+		return
+	var st := _st(w)
+	var held: Array = []
+	var free: Array = []
+	for id in ids:
+		if (st.tr.get(int(id), {}) as Dictionary).has("busy"):
+			held.append(int(id))
+		else:
+			free.append(id)
+	if held.is_empty():
+		return
+	if free.is_empty():
+		for id in held:
+			var e = w.entities.get(id)
+			if e != null:
+				_drop(w, e, st.tr[id], "ordered away")
+		return
+	c["unit_ids"] = free
+	w.emit("CourseHeld", {"ids": held, "owner": int(c.get("issuer", -1)), "type": String(c.type)})
+
+
+## On a course: stand still, no automatic fire or chase (order "course12": combat only returns fire).
+static func _hold(w: SimWorld, e: Dictionary) -> void:
+	SimWorld.Movement.stop_path(e)
+	SimWorld.HotState.set_target(w, int(e.id), -1)
+	SimWorld.HotState.set_order(w, int(e.id), {"type": "course12"})
+
+
+static func _release(w: SimWorld, e: Dictionary) -> void:
+	if e.get("order") is Dictionary and String(e.order.get("type", "")) == "course12":
+		SimWorld.HotState.set_order(w, int(e.id), "idle")
+
+
+static func _drop(w: SimWorld, e: Dictionary, rec: Dictionary, why: String) -> void:
+	var bz: Array = rec.busy
+	rec.erase("busy")
+	rec["drop"] = [String(bz[0]), why, w.tick]
+	_release(w, e)
+	w.emit("TrainingCancelled", {"id": int(e.id), "owner": int(e.owner), "course": String(bz[0]), "reason": why})
 
 
 # ================================================================ commands
@@ -545,16 +715,18 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				return "No soldier here needs that kit."
 			return w.can_afford(fid, _cost(k, n))
 		"upgrade12":
-			var u: Dictionary = R.get("upgrades", {}).get(String(cmd.get("upgrade", "")), {})
+			var uk := String(cmd.get("upgrade", ""))
+			var u := upgrade_def(uk)
 			if u.is_empty():
 				return "Unknown upgrade."
-			if upgrades_of(w, fid).has(String(cmd.upgrade)):
+			if upgrades_of(w, fid).has(uk):
 				return "Already bought."
+			var veh := is_veh_upgrade(uk)
 			var have := false
 			for b in w.buildings_of(fid):
-				have = have or is_facility(b)
+				have = have or (makes_vehicles(b) if veh else is_facility(b))
 			if not have:
-				return "Needs a barracks."
+				return "Needs a vehicle factory." if veh else "Needs a barracks."
 			return w.can_afford(fid, _cost(u))
 	return "Unknown command type."
 
@@ -576,7 +748,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 				if rec.is_empty():
 					rec = {"c": [], "k": 0}
 					st.tr[uid] = rec
-				rec["busy"] = [course, w.tick + int(float(c.get("secs", 30)) * SimWorld.TICK_RATE), int(p[1])]
+				rec["busy"] = [course, w.tick + int(float(c.get("secs", 30)) * SimWorld.TICK_RATE), int(p[1]), w.tick]
+				_hold(w, p[0])
 				w.emit("TrainingStarted", {"id": uid, "owner": fid, "course": course, "building": int(p[1])})
 		"harden12":
 			var b: Dictionary = w.entities[int(cmd.building_id)]
@@ -631,7 +804,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 				st.kit[int(e.id)] = kit
 				w.emit("KitIssued", {"id": int(e.id), "owner": fid, "kit": kit})
 		"upgrade12":
-			if not w.spend(fid, _cost(R.upgrades[String(cmd.upgrade)]), "upgrade12"):
+			if not w.spend(fid, _cost(upgrade_def(String(cmd.upgrade))), "upgrade12"):
 				return
 			if not st.up.has(fid):
 				st.up[fid] = []

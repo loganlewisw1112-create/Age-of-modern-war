@@ -1,0 +1,33 @@
+{
+  "agent": "crew12",
+  "calls_used": 106,
+  "tokens_used_est": 580000,
+  "file_state": "tools/art/g12_rb_crew.gd parses (--check-only exit 0 after the last edit, edit3.py). Line endings CRLF throughout (it was mixed after an earlier edit; normalised).",
+  "files_touched": [
+    "tools/art/g12_rb_crew.gd (only owned file edited)",
+    ".plan/s12/tmp/crew12/* (scratch: probe_all.gd, g12_rb_hd.gd, rb_run_hd.gd, alive_hd_check.py, view.py, edge.py, cmpcols.py, swapscan.py, edit2.py, edit3.py, need_*.json, logs, look/*.png, out/, out2/)"
+  ],
+  "done": {
+    "task1_overlap": "g12_rb_crew.gd placement rewritten. _declutter(scs, fit, a, key) now: (1) scores each candidate place first by pixels shared with every man already placed (W_SHARED 2000 per px, touch pairs excepted), then box cuts (touch 0.2), weapon box/pixels for gunclear men, blocked equipment 100000; (2) places a frame GROUP jointly (PGROUP: prone/crawl_0/crawl_1/drop, die_0-2, knock/kdown/unc, drag_0-1, carry_0-1, wounded/aid_0/aid_1) so a man keeps one place through a motion; (3) candidates may be Vector3 (z = body turn): the MG/HMG casualty may lie turned +-90 deg (_grid3); (4) the aid man has follow = casualty (moves and turns with him, _follow_to) and the casualty is scored with room for him (partner_i); (5) off-gun frames in OFF_FREE give every man but the first (drag/carry: but the casualty and carrier) screen-offset candidates up to 12 px x 8 px; (6) drag/carry casualty marked touch with the carrier; (7) box canvas has a whole-pixel origin BOXO (85, 86); (8) LAST EDIT, NOT YET VERIFIED: UNITS[id].cell [w, h, origin x, origin y] + static _cell + _out_px + W_OUT 60000 keep a placed man 2 px inside the sheet cell (the spreading had pushed men to the cell edge in ~98 cells).",
+    "task1_numbers": "Probe (.plan/s12/tmp/crew12/probe_all.gd = rb_crew4 probe + BIG lines for >6 px pairs in any frame). Before (probe_before.log): gun-mode pairs sharing >6 px MG 9 + HMG 14 = 23; off-gun pairs >6 px 720 (MG 125, HMG 157, AT 131, grenadiers 307); gunmode box-cut pairs 196; gun_shared 2. After edit2 + wider off-gun grid (probe_3.log, BEFORE the cell-bound edit): gun-mode >6 px 0, off-gun >6 px 0, gunmode box-cut pairs 54 (MG 30, HMG 9, AT 6, grenadiers 9), gun_shared 0, PROBE_TOTAL pairs=54 gun_touch=0.",
+    "task2_swap": "Shown: the a61 swap in batch_art._a61_block touches only the 5 rebuilt12 units. Live sheets (swapscan.py / cmpcols.py): idle=idle_0, walk_a=walk_0, walk_b=walk_3 pixel-identical for all 5 at 1x and @2x; b_commander fire=fire_s identical -> the officer's redrawn frames already show (pipeline redraws the old columns from the same model). fire vs fire_s differ for the 4 crews (MG 232 px, HMG 325, AT 442, grenadiers 1426 at 1x): the swap shows 'fire' in place of the crews' own fire_s. Need posted: a61_swap_rebuilt (seq ~770) to view12: skip the swap when spec.has('rebuilt12').",
+    "task3_alive_hd": "Scratch copy of the pipeline with alive @2x: .plan/s12/tmp/crew12/g12_rb_hd.gd (+ rb_run_hd.gd preloading it). Build .plan/s12/tmp/crew12/out (made BEFORE the cell-bound edit): RB_RUN ids=5 ok=5 fail=0; rb_check: ANIM12_CHECK_INF group=g12_fit units=5 ok=5 skip=0 fail=0, HD12_CHECK group=g12_fit units=5 ok=5 skip=0 upscaled=0 fail=0; ALIVE_HD_CHECK sheets=9 ok=9 fail=0. Needs posted: alive_hd_pipeline (rbfix12, g12_rb.gd lines 1137/1158-1160) and alive_hd_runtime (view12, batch_art cache_unit + hd_alive_spec)."
+  },
+  "running_when_handed_off": "Background job (started ~08:44): probe_all -> .plan/s12/tmp/crew12/probe_4.log, then rebuild -> .plan/s12/tmp/crew12/out2 (log run2.log), then edge.py -> edge_2.txt. All three use the cell-bound version of the file.",
+  "left_to_do": [
+    "Read probe_4.log: BIGSUM lines must still show gunmode_over6=0 and other_over6=0 for all five (the cell bound may force a few overlaps back; if so widen that man's candidates or lower W_OUT so overlap and cell edge are balanced, re-run).",
+    "Read edge_2.txt and compare with edge_before.txt (rb_crew4 build, EDGE_TOTAL 594, pre-existing: MG idle r7 equipment 12 px, HMG r3 mast 1 px, commander r1/r2 flag pole) and edge_1.txt (687): new edge cells caused by placement should be 0. Compare with the python snippet used before (load EDGE lines, set difference per unit/sheet).",
+    "If out2 is good: bash .plan/s12/tmp/orch/rb_check.sh \"$W/.plan/s12/tmp/crew12/out2\" figure (both lines ok=5 fail=0) and python .plan/s12/tmp/crew12/alive_hd_check.py .plan/s12/tmp/crew12/out2/g12_fit (9/9).",
+    "Look once at 1x and hi-def: python .plan/s12/tmp/crew12/view.py .plan/s12/tmp/crew12/out2/g12_fit <id> <frames> <png> [alive]; already looked at MG, HMG, grenadiers from out (crews readable; grenadier men cut at the cell edge -> cell-bound edit). AT, commander and one alive sheet not yet viewed.",
+    "Write docs/g12/close12/crew12.md (folder exists, empty): what changed, before/after numbers above, how checked, what is not done (pre-existing equipment edge touches; runtime/pipeline needs pending; not seen in game).",
+    "Post done crew12 with summary, check lines, files [tools/art/g12_rb_crew.gd, docs/g12/close12/crew12.md]; scratch build path .plan/s12/tmp/crew12/out2."
+  ],
+  "exact_next_step": "cat .plan/s12/tmp/crew12/probe_4.log | grep -E '^PROBE|^BIGSUM| BIG ' ; then grep -E '^RB |^RB_RUN|SCRIPT ERROR' .plan/s12/tmp/crew12/run2.log ; tail -1 .plan/s12/tmp/crew12/edge_2.txt",
+  "commands": {
+    "godot": "G=/c/Users/logan/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe",
+    "probe": "\"$G\" --headless --path . -s .plan/s12/tmp/crew12/probe_all.gd -- --all > .plan/s12/tmp/crew12/probe_N.log  (~80 s)",
+    "build": "W=\"$(pwd -W)\"; \"$G\" --headless --path . -s .plan/s12/tmp/crew12/rb_run_hd.gd -- --ids=a_g71_mg_crew,a_hmg_team,b_at_rocket_team,b_commander,b_grenadiers \"--out=$W/.plan/s12/tmp/crew12/outN\"  (~210 s)",
+    "parse": "\"$G\" --headless --path . --check-only -s tools/art/g12_rb_crew.gd"
+  },
+  "warnings": "No WARN no budget.cap seen. Edits to g12_rb_crew.gd via python must keep CRLF (read, replace \\r\\n->\\n, edit, write back with \\r\\n)."
+}

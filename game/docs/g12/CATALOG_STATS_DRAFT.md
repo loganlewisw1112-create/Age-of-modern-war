@@ -35,11 +35,11 @@ How to read it:
 | M-01 | Stinger | Cheap gun drone, built in pairs | Combat Drone (120 HP, 4.6) | 130 | 5.0 | 9 | 1 | `drone_gun` 6 / 5 / 0.5 | pair: 280 / 120 / 30, 16 s, Assembler | 8 |
 | M-02 | Hornet | Attack drone against vehicles | Attack Helicopter (420 HP, 4.5) | 440 | 5.0 | 11 | 3 | new missile 45 / 7 / 2.0 | 720 / 260 / 150, 30 s, Launch Rail | 8 |
 | M-03 | Harrier | Heavy gunship, slower and tougher than Hornet | Drone Carrier (450 HP, 3.8) | 620 | 4.4 | 11 | 4 | new rocket pod 55 / 7.5 / 2.0 | 900 / 320 / 200, 36 s, Launch Rail | 9 |
-| M-04 | Dreadwing | Stealth bomber: flies in, drops, flies home | Stealth Strike Drone (700 HP, 8.5) | 760 | 8.0 | 12 | 5 | bomb load, 3 drops per sortie (Stealth Strike Drone has 2) | 1400 / 420 / 320, 48 s, Launch Rail | 10 |
+| M-04 | Dreadwing | Stealth bomber: flies in, drops, flies home | Stealth Strike Drone (700 HP, 8.5) | 760 | 8.0 | 12 | 5 | bomb load, 3 drops per sortie (Stealth Strike Drone has 2) | 1800 / 540 / 420, 48 s, Launch Rail | 10 |
 | M-05 | Phantom | Unarmed spy drone, hidden while it holds still | Stalker Synth's hide-when-still rule; Micro Drone body (40 HP, 6.0) | 60 | 6.0 | 12 | 1 | none | 220 / 80 / 20, 12 s, Assembler | 9 |
 | M-06 | Raptor | Fighter: kills aircraft | Interceptor Swarm (320 HP, 10.0) | 360 | 10.5 | 13 | 4 | new air-to-air missile 70 / 9 / 3.0 | 880 / 300 / 200, 34 s, Launch Rail | 9 |
 | M-07 | Watcher | Tiny unarmed scout with long sight | Micro Drone (40 HP, 6.0, sight 7) | 40 | 5.5 | 14 | 0 | none | 150 / 40 / 10, 10 s, Assembler | 8 |
-| M-17 | Eclipse | Tough hover gun drone, fires in any direction | Signal Wasp (180 HP, 6.2) | 220 | 5.6 | 11 | 2 | `laser_mg` 9 / 7 / 0.5 | 340 / 120 / 50, 18 s, Assembler | 9 |
+| M-17 | Eclipse | Tough hover gun drone, fires in any direction | Signal Wasp (180 HP, 6.2) | 220 | 5.6 | 11 | 2 | `laser_mg` 9 / 7 / 0.5 | 280 / 100 / 40, 18 s, Assembler | 9 |
 | M-09 | Mauler | Fast four-legged close-combat machine | Packhunter Walker (380 HP, 4.6) | 520 | 4.2 | 10 | 2 | `g6_claw` 60 / 1.5 / 1.5 | 380 / 120 / 80, 20 s, Assembler | 9 |
 | M-10 | Jackal | Fast wheeled raider | Scout Crawler (110 HP, 3.8) and human Robotic UGV (380 HP, 3.0) | 340 | 4.4 | 11 | 1 | `twin_ac` 14 / 7 / 0.45 | 280 / 100 / 60, 16 s, Crawler Works | 8 |
 | M-11 | Juggernaut | Heaviest Machine tank | Hover Tank (1100 HP, 3.4) | 1900 | 2.2 | 9 | 6 | new heavy cannon 150 / 9 / 3.5 | 1300 / 360 / 460, 55 s, Crawler Works | 10 |
@@ -57,7 +57,7 @@ How to read it:
 | AH-02 | Overlord | Heavy gunship: circles and shells ground targets | VTOL Dropship (1400 HP, 3.6) | 1500 | 3.8 | 12 | 7 | new side howitzer 120 / 10 / 4.0 | 1900 / 620 / 420, 52 s, Airfield | 10 |
 | AH-03 | Falcon | Fighter: kills aircraft | Interceptor (340 HP, 10.0) | 380 | 10.5 | 13 | 4 | `aam_missile` 70 / 9 / 3.0 | 950 / 300 / 220, 34 s, Airfield | 9 |
 | AH-04 | Stormwing | Lighter, faster, cheaper fighter | Interceptor (340 HP, 10.0) | 300 | 11.5 | 12 | 3 | `aam_missile` 70 / 9 / 3.0 | 800 / 260 / 180, 30 s, Airfield | 9 |
-| AH-05 | Panthera | Fast close-combat robot that runs down infantry | Robot Dog (180 HP, 4.2) | 420 | 4.8 | 12 | 2 | new pounce 55 / 1.5 / 1.2 | 400 / 120 / 80, 20 s, Motor Pool | 9 |
+| AH-05 | Panthera | Fast close-combat robot that runs down infantry | Robot Dog (180 HP, 4.2) | 420 | 4.8 | 12 | 2 | new pounce 55 / 1.5 / 1.2 (half damage to light Machine units, owner 2026-12-06) | 400 / 120 / 80, 20 s, Motor Pool | 9 |
 | AH-06 | Rampart | Small cheap gun robot | Robotic UGV (380 HP, 3.0) | 320 | 3.4 | 9 | 1 | `g6_ugv_gun` 12 / 8 / 0.35 | 240 / 80 / 50, 15 s, Motor Pool | 9 |
 | AH-07 | Vanguard | Fast robot rifleman | Rifle Suit (700 HP, 2.2) | 380 | 3.6 | 10 | 1 | new rifle 12 / 7.5 / 0.45 | 340 / 110 / 60, 18 s, Barracks | 10 |
 | AH-08 | Packhorse | Carries ammunition to troops | Robot Mule (280 HP, 3.6) and the ammo bearer rules (load 3) | 300 | 3.4 | 7 | 1 | none. Ammo load 6 | 260 / 70 / 30, 14 s, Motor Pool | 8 |

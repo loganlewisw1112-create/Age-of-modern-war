@@ -64,11 +64,12 @@ const UNITS := {
 			"sling_b": {"sling": 1.0, "sway": 1.0, "move": 1.0, "rot": 0.75},
 			"sling_hook": {"hook": 1.0, "rot": 0.5}, "unload": {"landed": 1.0, "bay": 1.0}}},
 	"cn_vanta_b": {"fn": "vanta_b", "kind": "fan", "weapon": "ac", "muzzle": Vector3(8.0, 0.0, 0.55), "rec_m": 0.3, "own_fx": true, "kick12": 0.08,
+		"scale": 0.93,
 		"spin": {"part": "fan", "blades": 7, "n": 8, "hz": {"idle": 16.0, "move": 18.0, "work": 16.0}, "ramp_s": 2.0, "skip": ["landed"]},
 		"refs": [
 			"Bell X-22A: four tilting ducted fans, two at mid-body and two at the tail, nacelles tilt forward for transition - https://en.wikipedia.org/wiki/Bell_X-22 , https://aerospaceweb.org/aircraft/research/x22/",
 			"Game definition AIRV7 (content/g7/defs_g7_vanta.json): 14 m faceted rotorless attack craft, four ducted lift/vector fans, 2 crew in tandem, 30 mm chin cannon; Human B olive-sand finish"],
-		"scale_note": "",
+		"scale_note": "HELI12 (G12 close-out 2026-12-06, owner pick): drawn at 0.93 so it fits the 15 x 7 m roof deck of its Sentinel barracks (was 16.0 m across landed, now about 14.9 m); same scale as cn_vanta_a in tools/art/g7_vanta.gd.",
 		"frames": {"idle_b": {"rot": 0.5, "t": 0.5}}},
 	"a_g71_conductor": {"cell": "auto", "fn": "conductor", "kind": "heli", "weapon": "ac", "muzzle": Vector3(4.3, 0.0, 0.42), "rec_m": 0.1, "own_fx": true, "kick12": 0.06,
 		"scale": 0.6,

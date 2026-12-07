@@ -1,7 +1,12 @@
 {
-  "_meta": "G12 slice 10: representative offline language profiles for the Myrieme Forge foundations (sim/forge12.gd). These are fixtures for testing the generator, not shipped canon. Nothing in a match reads them.",
+  "_meta": "G12 slice 10: language profiles for the Myrieme Forge foundations (sim/forge12.gd), not shipped canon. G12 close-out: with the match option `languages: true`, Shadow Coalition sides speak scav_cant and Machine sides machine_proto (sim/systems/forge_match12.gd, numbers under `match`). Off by default.",
   "rules": {
     "g12_forge": {
+      "match": {"speak": {"shadow_coalition": "scav_cant", "machine": "machine_proto"},
+        "bark_gap_s": 5, "order_gap_s": 10, "unit_gap_s": 15,
+        "intercept_range": 12, "intercept_gap_s": 25, "log_max": 24, "seen_max": 400,
+        "teach_first": ["enemy", "see", "unit", "attack", "target", "move", "there", "hold", "here", "fire", "north", "south",
+          "east", "west", "retreat", "now", "request", "help", "danger", "near", "mission", "finish", "soldier", "wounded"]},
       "profiles": {
         "scav_cant": {"id": "scav_cant", "name": "Scavenger cant", "family": "human_slang", "seed": 4101,
           "consonants": ["k", "r", "t", "s", "z", "g", "d", "n", "sh"], "vowels": ["a", "o", "u", "e"],

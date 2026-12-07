@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cy6k2udqjb0sv"
+
+[deps]
+
+files=["res://docs/g12/g12_art_roster.name.translation", "res://docs/g12/g12_art_roster.class.translation", "res://docs/g12/g12_art_roster.faction.translation", "res://docs/g12/g12_art_roster.defined.translation", "res://docs/g12/g12_art_roster.sprite.translation", "res://docs/g12/g12_art_roster.how.translation", "res://docs/g12/g12_art_roster.shares.translation", "res://docs/g12/g12_art_roster.same.translation"]
+
+source_file="res://docs/g12/g12_art_roster.csv"
+dest_files=["res://docs/g12/g12_art_roster.name.translation", "res://docs/g12/g12_art_roster.class.translation", "res://docs/g12/g12_art_roster.faction.translation", "res://docs/g12/g12_art_roster.defined.translation", "res://docs/g12/g12_art_roster.sprite.translation", "res://docs/g12/g12_art_roster.how.translation", "res://docs/g12/g12_art_roster.shares.translation", "res://docs/g12/g12_art_roster.same.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

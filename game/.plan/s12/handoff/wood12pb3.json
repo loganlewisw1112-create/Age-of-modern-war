@@ -1,0 +1,59 @@
+{
+ "agent": "wood12pb3",
+ "lane": "wood12pb (timber buildings, yard work, layered art), successor of wood12pb2",
+ "calls_used": 61,
+ "tokens_used_est": 590000,
+ "status": "handed off on budget.handoff_now; full regeneration of assets/art/g12_wood_bld RUNNING in the background under my lock",
+ "lock": {
+  "state": "HELD by wood12pb3 (fact lock.assets_regen posted ~01:0xZ, 'assets/art/g12_wood_bld only'). Not released.",
+  "regen_command": "\"$G\" --headless --path . -s res://tools/art/g12_wood_buildings.gd -- --contact=<abs>/docs/g12/contact/wood/game  (all three buildings, rots 0-3), started in the background by wood12pb3",
+  "logs": ".plan/s12/tmp/wood12pb3/regen.txt (progress lines 'G12_WOOD_BLD <id> rot_<f> states so far N', final 'WOOD12B_CHECK buildings=3 states=N fail=0' and two WOOD12B_CONTACT_SHEET lines), .plan/s12/tmp/wood12pb3/regen_time.txt (gets 'real ...' when the process ends)",
+  "successor_action": "Wait until regen_time.txt has 'real'. If regen.txt ends with WOOD12B_CHECK ... fail=0 and 'G12_WOOD_BLD group=g12_wood_bld files=N', post fact unlock.assets_regen {by: wood12pb3 (released by successor), result: ...}. If it failed or crashed, fix, re-run under the same lock, then unlock. Do not leave the lock held. Expected time: X alone took 21 s for one side (367 states); all three x 4 sides about 4-6 min."
+ },
+ "interim_game_state_warning": "presentation/view/wood12_bld_view.gd and entity_layer.gd already use the NEW layered states (base appearance 'b', parts). Until the regen finishes and writes the new manifest, the game would draw the old assets: appearance 'b' is missing so the base falls back to rot_<f>, and every missing part state falls back to the whole 'built' picture (b.states.get(st, built)) drawn again at the part depth. So the regen must finish before any playtest.",
+ "checks_so_far": {
+  "step1_after_hold_edit": "bash tests/run.sh --only=test_wood12 -> RESULT pass=13 fail=0 files=1; five hashes equal 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37 (logs .plan/s12/tmp/wood12pb3/t_wood12.txt h1.txt h2.txt) - these runs were BEFORE my view/entity_layer edits; the sim was not touched by me, but re-run the hashes once at the end anyway.",
+  "timber_10_min": "match probe (.plan/s12/tmp/wood12pb/match_probe.gd, 600 s): human_a 60/120/300/600 s = 40/118/354/763; human_b 59/151/442/924; shadow 47/110/322/641 (logs .plan/s12/tmp/wood12pb3/m_*.txt). Boards per log mean 6.05/6.04/6.03, all 5-7.",
+  "WOOD12B_CLEAR": "a_timber_yard worst=0.030 (log v saw bed frame 34) fail=0; b_sawmill worst=0.027 (tine v ground frame 15 pile slot 7) fail=0; x_cutters_camp worst=0.030 (log v trestle frame 34) fail=0. The A run in the regen already reads wood12pv2's real const YARD_REST (added seq 1972) and still passes.",
+  "WOOD12B_MOTION": "A grip 1.17 m, slew 14.1 deg, boom 10.0 deg, yaw 13.3 deg; B 1.25 / 7.1 / 11.7 / 5.5; X 1.17 / 0 / 0 / 0; limits grip 1.25 m, slew 15 deg, boom 15 deg; fail=0 all.",
+  "generator_trial": "--only=x_cutters_camp --rots=0 into .plan/s12/tmp/wood12pb3/out/: 367 states, WOOD12B_CHECK fail=0, 21 s; contact sheets render and compose (.plan/s12/tmp/wood12pb3/contact/).",
+  "parse": "godot --check-only clean for entity_layer.gd, wood12_bld_view.gd, g12_wood_buildings.gd; models run fine in the checks.",
+  "not_run": "test_wood12b_art (expects the OLD states, will fail until rewritten), test_art_g5_bld, test_art_unique12, test_land12, test_save; hashes after the view edits; no in-game look at the layering yet."
+ },
+ "files": {
+  "tools/art/g12_wood_bld_models.gd": "COMPLETE, runs. NF 47, SEG [16,14,5,12], SLOT0 10, SLOT1 17 (one device frame per sim tick). Device: CR (crane data), GF0/GF1/GR0/GR1/GLEG 0.75/GZ 4.2 (gantry), KEY keyframes, dev_pose(id,src,k,fr), _path (cylinder-coordinate interpolation, trapezoid easing _ease), _solve (crane joints, main boom chosen nearest the keyframe's preference with the jib in range), _tines, _gantry, dev() drawing, _gantry_draw, _tongs, dev_caps; checks static_obs, busy_obs, vehicle_obs (proxies: harwarder hull/cab/stakes |y| 1.5/headboard x -0.6..-0.4 + its crane at YARD_REST read from WU constants; feller hull/cab; log truck box), dev_clear, dev_motion. A pedestal moved to CR C (-1.0, 0.2). X pile centre r 0.65 -> 0.45, pile skids r -0.8..1.7, gantry rails at GF0/GF1.",
+  "tools/art/g12_wood_buildings.gd": "COMPLETE (rewritten), runs. States per side: rot_<f>, _damaged, _build_0..2 (legacy, part full), rot_<f>_b (fixed scene, team mask), rot_<f>_fr (scene pixels in front of the parked vehicle, design model WM.build), overlays p<n>, s0, s<bd>_<j>_<k>, w1_<k>, w2_<k>, n<m>_<u>, dr, d<t|p>_<fr>, d<t|p><slot>_<fr>, dc_<fr>; each cropped with its own pivot, mask '', dy (anchor screen y minus pivot), front 1 for truck-source device frames; manifest w12 block with lane_dy per side. Runs the device checks first (also --check-only). Contact sheets via --contact=<dir>: buildings.png (empty, filling, full, vehicle parked, holding by a busy saw, lowering) and buildings_sawing.png (device cycle from the pile 8 frames, one board pass 8 frames).",
+  "presentation/view/wood12_bld_view.gd": "COMPLETE (rewritten), parses. Snapshot [logs, max, saw, sp*1000, xf*1000, src, bd, bed, boards total, device frame, slot]; dev_name, dev_frame; appearance() returns 'b' when the timber state shows else ''; parts() returns [[appearance, front], ...]. Old API (code, deck_level, FRAMES, TICKS_PER_FRAME) removed; no other game code used it (grep), tests/test_wood12b_art.gd may.",
+  "presentation/view/entity_layer.gd": "COMPLETE, parses. In the static draw: when appearance == 'b' for a wood building the base depth is min(gs.y, gs.y + lane_dy) - 6 and _push_wood12 pushes each part (synthetic id -(1000000 + id*16 + i), depth gs.y + dy clamped above the base, truck-source device frames after the vehicle at lane + 5). New funcs _wood12_side, _wood12_lane, _push_wood12 just above _push_marks.",
+  "docs/g12/WOOD_DESIGNS.md": "COMPLETE: dated section 'Yard work in the game (wood12pb, 2026-12-06)' appended at the end; approved parts untouched.",
+  "content/g12/rules_g12_land.json, sim/systems/timber12.gd": "unchanged by me (wood12pb2's hold 0.64 edit stands).",
+  "tests/test_wood12b_art.gd": "UNCHANGED - still tests the old states; must be rewritten.",
+  "docs/g12/close12/wood12b.md": "UNCHANGED - must be rewritten.",
+  "docs/g12/contact/wood/game/buildings.png, buildings_sawing.png": "being written by the running regen (current art only).",
+  "scratch": ".plan/s12/tmp/wood12pb3/ (chk.gd = standalone device check, slots.gd, dbg.gd, dev_part*.gd and gen*.gd = sources already spliced in)"
+ },
+ "device_keyframes": {
+  "frames": "0-9 rest -> hover over the source (open); 10-13 down to the slot (open 1 -> 0.3); 14 open 0.15; 15 shut; 16-17 lift out to the hover (pick = frame 16; log levelled, yaw to the source's yaw); 18-29 swing hover -> hold; 30 hold (waiting frame); 30-34 lowering via 'down' waypoints to the table (34 = log 3 cm above); 35 open 0.6 on the table (log is the saw's); 36-46 back via 'back' waypoints to rest. Carried log from frame 18 has the source's mean radius/length (_nominal).",
+  "a_timber_yard": "crane C (-1.0,0.2), zb 2.55, pivot 0.3 out at z 2.85, L1 2.4, jib 1.1-5.4, link 0.22, rotator 0.7 above grip; rest G (-4.38,1.43,3.0) boom 40; hold (-3.75,-2.6,2.0) boom 4; down (-3.75,-3.7,1.9) 0, (-3.75,-4.85,1.9) 0; table (-3.75,-5.5,0.62+r+0.03) boom 0; back (-3.75,-4.9,1.95) 0, (-3.75,-3.7,2.0) 0, (-4.0,-2.4,2.2) 6; hover boom 45, slot boom 30; hover z = max(source top + 0.7, 2.3), A truck top at least 2.6.",
+  "b_sawmill": "loader C (1.6,1.4), zb 3.15, pivot z 4.05, L1 3.6, jib 1.5-5.6, link 0.25, rotator 0.9; rest (-2.4,1.4,3.6) 60; hold (-4.5,-1.5,2.2) -4; down (-4.5,-2.7,1.9) -14, (-4.5,-3.6,1.8) -16; table (-4.5,-4.34,0.75+r+0.03) -16; back (-4.5,-3.7,1.9) -16, (-4.5,-2.5,2.3) -10; hover boom 30.",
+  "x_cutters_camp": "gantry frames at f -5.9/-0.5, legs 0.75 either way along the rails, frame r clamped to [GR0+0.85, GR1-0.85], beam z 4.2, hook = grip z + r + 0.12; rest (-3.2,-1.6,2.9); hold (-3.2,-1.6,2.42); table (-3.2,-1.6,0.85+r+0.03); source pile only."
+ },
+ "known_gaps": [
+  "Carried log size: pile/bunk logs are r ~0.2 m (pile rule) while the saw part draws LOG_R 0.28-0.36 and B's table log 5.4 m vs 6.2 m stems: the log changes size when it lands on the table (frame 34 -> 35). Fix idea: draw the table log with the carried log's radius/length, or give the device frames 30-34 the bd radius.",
+  "Vehicle obstacles are proxy boxes (harwarder hull/cab/stakes/headboard, feller hull/cab, log truck box), not the vehicle meshes; the harwarder crane uses the real YARD_REST.",
+  "Overlays have no cast shadows and no selout outline; the front layer includes a thin sliver of ground slab over the vehicle's wheel bottoms.",
+  "No draw-order check against a true render with the vehicle (planned 'percent of differing pixels'); the contact sheet composes in the view's depth order with the design-model vehicle.",
+  "Device frames use one slot index per frame; the view computes the slot from the pile count or the vehicle load (Timber12._vehicle)."
+ ],
+ "remaining_steps_in_order": [
+  "1. Wait for the running regen (logs above). On success post fact unlock.assets_regen with the WOOD12B_CHECK line and file count; on failure fix, re-run under the lock, then unlock.",
+  "2. Look at docs/g12/contact/wood/game/buildings.png and buildings_sawing.png (written by the regen); check the crane/loader/gantry read as real machines, nothing overlaps, parts sit in the right depth order. Fix and regen (under lock) if not.",
+  "3. Rewrite tests/test_wood12b_art.gd for the new states (manifest has rot_<f>_b, _fr, p1..max, s0, s<bd>_<j>_<k>, w1_/w2_ k 0..7, n<m>_<u>, dr, d<t|p>_<fr>, d<t|p><slot>_<fr> for fr 10-17, dc_30..46 per side; each overlay has pivot, dy, mask ''; Wood12BldView.parts() picks existing states for sample w12 states; dev_frame maps pick/hold/drop to frames 16/30/35). Quote the owner's words from .plan/s12/close12_briefs.md (17:40Z/17:45Z/17:55Z notes) beside each changed expectation.",
+  "4. Run: bash tests/run.sh --only=test_wood12b_art,test_art_g5_bld,test_art_unique12,test_wood12,test_land12,test_save; then the five hashes (commands in close12_briefs.md 'Shared facts for this wave'); expect 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37.",
+  "5. If possible, a short in-game look (land on, a wood building with its vehicle) to confirm the layering and depths.",
+  "6. Rewrite docs/g12/close12/wood12b.md in plain words: what changed (see files above), numbers (timber 10 min A 763 / B 924 / X 641; yield mean 6.0 per log, 5-7), checks with RESULT and WOOD12B_CLEAR / WOOD12B_MOTION / WOOD12B_CHECK lines, sources (from .plan/s12/handoff/wood12pb-1.json reference_research), known gaps above, not done.",
+  "7. Post done to orch."
+ ],
+ "board": "told wood12pv2 (fact wood12.yard_device): hold 0.64 is device-only (vehicles must not draw from xf), X pile moved to r 0.45 (pile_slots live), A crane column moved, vehicle proxies used. wood12pv2 answered wood12pb2 at seq 1972 (YARD_REST const added; bunk slots WU.slots('hw'/'lt')).",
+ "web_research": "none used by wood12pb3"
+}

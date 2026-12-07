@@ -300,16 +300,23 @@ static func _plume(pt: Dictionary, T: Dictionary, m: Vector3, dir: Vector3, r: f
 
 
 ## Tread marks round a plain tyre (L.wheel) turned by angle a: what shows a smooth tyre rolling. Not at rest.
-static func _wmarks(S: Array, T: Dictionary, f: float, r: float, wr: float, ww: float, a: float) -> void:
-	if A.is_empty():
+## CLOSE12 (owner 2026-12-06): only on the move and turn frames (the idle loop keeps the plain approved wheel, so it
+## does not blink). The six tread blocks were near black on a black tyre; they are now worn rubber, lighter than the
+## tyre and a lug wide. The turn is carried by nb bold hub marks (V.hub12); the cycle turns a whole number of their
+## spacings (jackal: half a turn, 2 marks; packhorse: a third, 3 marks).
+const TREAD12 := Color8(122, 116, 98)
+static func _wmarks(S: Array, T: Dictionary, f: float, r: float, wr: float, ww: float, a: float, nb := 2) -> void:
+	if not (_on("move") or _on("turn_l") or _on("turn_r")):
 		return
 	var pt := M.part(S, 0)
 	var s := signf(r)
 	for i in 6:
 		var q := a + TAU * i / 6.0
 		var c := Vector3(f + cos(q) * wr * 1.01, r, wr + sin(q) * wr * 1.01)
-		M.dline(pt, T, c - Vector3(0, ww * 0.5, 0), c + Vector3(0, ww * 0.5, 0), Color8(16, 16, 14), Vector3(cos(q), 0, sin(q)))
-		M.dpx(pt, T, Vector3(f + cos(q) * wr * 0.32, r + s * (ww * 0.5 + 0.035), wr + sin(q) * wr * 0.32), Color8(30, 30, 28), Vector3(0, s, 0))
+		var tg := Vector3(-sin(q), 0.0, cos(q)) * wr * 0.14
+		var hw := Vector3(0, ww * 0.5, 0)
+		M.dpoly(pt, T, [c - tg - hw, c + tg - hw, c + tg + hw, c - tg + hw], TREAD12, Vector3(cos(q), 0, sin(q)))
+	V.hub12(pt, T, Vector3(f, r + s * (ww * 0.5 + 0.045), wr), wr, s, a, nb)
 
 
 ## Ground-vehicle hull on its suspension: pitch and heave over the ground in the move set, thrown back by the
@@ -1673,7 +1680,7 @@ static func bastion(S: Array, T: Dictionary) -> void:
 	for f: float in [-0.62, 0.62]:
 		for s: float in [-1.0, 1.0]:
 			var Tw := _pv(T, Vector3(f, s * 0.58, 0.3), Vector3(0, 0, 0.05 * _wvs("move", f * 0.4 + (0.3 if s > 0.0 else 0.0))))
-			_twheel(S, Tw, f, s * 0.58, 0.3, 0.3, 10, -_roll12(TAU / 10.0))
+			_twheel(S, Tw, f, s * 0.58, 0.3, 0.3, 10, -_roll12(TAU / 6.0), 2)   # CLOSE12: hub marks, half a turn per cycle
 	var Tb := _hull(T, Vector3(0, 0, 0.4), 1.4)
 	var pt := M.part(S, 1)
 	L.bx(pt, Tb, -0.85, 0.9, -0.36, 0.36, 0.2, 0.52, L.rp(HD), Vector3(0.2, 0.06, 0.05))                       # tub
@@ -1906,7 +1913,7 @@ static func mule_rover(S: Array, T: Dictionary) -> void:
 		for s: float in [-1.0, 1.0]:
 			var Tw := _pv(T, Vector3(f, s * 0.68, 0.3), Vector3(0, 0, 0.045 * _wvs("move", f * 0.3 + (0.25 if s > 0.0 else 0.0))))
 			L.wheel(S, Tw, f, s * 0.68, 0.3, 0.28)
-			_wmarks(S, Tw, f, s * 0.68, 0.3, 0.28, -_roll12(TAU / 6.0))
+			_wmarks(S, Tw, f, s * 0.68, 0.3, 0.28, -_roll12(TAU / 6.0), 3)
 	var Tb := _hull(T, Vector3(0, 0, 0.5), 1.6)
 	var Tc := _pv(Tb, Vector3(0, 0, 0.8), Vector3(0, 0, 0.035 * absf(_wvs("move", 0.3))), 0.0, 0.0, 0.03 * _wvs("move", 0.1))
 	var pt := M.part(S, 1)
@@ -2085,10 +2092,17 @@ static func _dual(fn: Callable, S: Array, T: Dictionary, ts: float, kd: float, d
 
 
 ## Off-road wheel: tyre and hub with raised tread lugs round the rim.
-static func _twheel(S: Array, T: Dictionary, f: float, r: float, wr: float, ww: float, lugs := 12, a0 := 0.0) -> void:
+## hub > 0 (CLOSE12, small wheels): on the move and turn frames the lugs, 1 px at game size, are blurred into a still
+## ring and `hub` bold marks on the wheel face (V.hub12) turn by a0 instead. Other frames: as before.
+static func _twheel(S: Array, T: Dictionary, f: float, r: float, wr: float, ww: float, lugs := 12, a0 := 0.0, hub := 0) -> void:
 	L.wheel(S, T, f, r, wr, ww)
 	var pt := M.part(S, 0)
 	var lg: Array = L.rp(Color8(66, 66, 62))
+	var mv := hub > 0 and (_on("move") or _on("turn_l") or _on("turn_r"))
+	if mv:
+		V.hub12(pt, T, Vector3(f, r + signf(r) * (ww * 0.5 + 0.045), wr), wr, signf(r), a0, hub)
+		lugs *= 2
+		a0 = 0.0
 	for i in lugs:
 		var a := TAU * i / lugs + a0                                                           # a0: ANIM12 roll angle
 		var c := Vector3(f + cos(a) * wr, r, wr + sin(a) * wr)

@@ -47,6 +47,9 @@ const INTENTS := {
 	"greeting": {"s": [], "v": ["greeting"], "o": ["friend"], "sub": "Greetings, friend."},
 	"warning": {"s": [], "v": [], "o": ["danger", "{where}"], "sub": "Danger {where}."},
 	"trade_offer": {"s": ["people"], "v": ["trade"], "o": ["{good}"], "sub": "We will trade {good}."},
+	# G12 close-out (barks in matches): added at the end; the ones above are unchanged
+	"moving": {"s": ["unit"], "v": ["move"], "o": ["there"], "sub": "Moving."},
+	"under_fire": {"s": ["enemy"], "v": ["fire"], "o": ["here"], "sub": "Taking fire!"},
 }
 const SLOT_WORDS := {"north": "north", "south": "south", "east": "east", "west": "west", "near": "nearby", "far": "far off",
 	"here": "here", "there": "over there", "water": "water", "food": "food", "metal": "metal", "fuel": "fuel", "power": "power"}

@@ -1,156 +1,156 @@
 {
   "files": {
-    "icons/g7_vanta_anti_drone_anti_drone_anti_drone.png": "61c167b1ed2a370d1a7af21bb01371ee",
-    "icons/g7_vanta_anti_drone_anti_drone_deterrents.png": "61c167b1ed2a370d1a7af21bb01371ee",
-    "icons/g7_vanta_anti_drone_anti_drone_flares.png": "61c167b1ed2a370d1a7af21bb01371ee",
-    "icons/g7_vanta_anti_drone_anti_drone_gun.png": "61c167b1ed2a370d1a7af21bb01371ee",
-    "icons/g7_vanta_anti_drone_drones_anti_drone.png": "607e69ea84d7e17addaf67139daa8554",
-    "icons/g7_vanta_anti_drone_drones_deterrents.png": "607e69ea84d7e17addaf67139daa8554",
-    "icons/g7_vanta_anti_drone_drones_flares.png": "607e69ea84d7e17addaf67139daa8554",
-    "icons/g7_vanta_anti_drone_drones_gun.png": "607e69ea84d7e17addaf67139daa8554",
-    "icons/g7_vanta_anti_drone_gun_anti_drone.png": "c50d494bba5798d916bb740ebbaca684",
-    "icons/g7_vanta_anti_drone_gun_deterrents.png": "c50d494bba5798d916bb740ebbaca684",
-    "icons/g7_vanta_anti_drone_gun_flares.png": "c50d494bba5798d916bb740ebbaca684",
-    "icons/g7_vanta_anti_drone_gun_gun.png": "c50d494bba5798d916bb740ebbaca684",
-    "icons/g7_vanta_anti_drone_missiles_anti_drone.png": "d5ec11b4d7bfd7dfbf626ef1c5b82dc9",
-    "icons/g7_vanta_anti_drone_missiles_deterrents.png": "d5ec11b4d7bfd7dfbf626ef1c5b82dc9",
-    "icons/g7_vanta_anti_drone_missiles_flares.png": "d5ec11b4d7bfd7dfbf626ef1c5b82dc9",
-    "icons/g7_vanta_anti_drone_missiles_gun.png": "d5ec11b4d7bfd7dfbf626ef1c5b82dc9",
-    "icons/g7_vanta_bare.png": "ed8cca28947c7c3359fdf7b4ad48b648",
-    "icons/g7_vanta_bare_b.png": "0a7521872ba923cd0bc3c23ba78fa8ab",
-    "icons/g7_vanta_cannon_anti_drone_anti_drone.png": "f21c4104e0c422093f7fbb5a6b92c94f",
-    "icons/g7_vanta_cannon_anti_drone_deterrents.png": "f21c4104e0c422093f7fbb5a6b92c94f",
-    "icons/g7_vanta_cannon_anti_drone_flares.png": "f21c4104e0c422093f7fbb5a6b92c94f",
-    "icons/g7_vanta_cannon_anti_drone_gun.png": "f21c4104e0c422093f7fbb5a6b92c94f",
-    "icons/g7_vanta_cannon_drones_anti_drone.png": "fcbeebc52d9a2d013f4abbf94a2a4b9c",
-    "icons/g7_vanta_cannon_drones_deterrents.png": "fcbeebc52d9a2d013f4abbf94a2a4b9c",
-    "icons/g7_vanta_cannon_drones_flares.png": "fcbeebc52d9a2d013f4abbf94a2a4b9c",
-    "icons/g7_vanta_cannon_drones_gun.png": "fcbeebc52d9a2d013f4abbf94a2a4b9c",
-    "icons/g7_vanta_cannon_gun_anti_drone.png": "ab2863a25a669dc33022430e0b5acd9d",
-    "icons/g7_vanta_cannon_gun_deterrents.png": "ab2863a25a669dc33022430e0b5acd9d",
-    "icons/g7_vanta_cannon_gun_flares.png": "ab2863a25a669dc33022430e0b5acd9d",
-    "icons/g7_vanta_cannon_gun_gun.png": "ab2863a25a669dc33022430e0b5acd9d",
-    "icons/g7_vanta_cannon_missiles_anti_drone.png": "31c9d5ee6c4ff1cdbbd8920ee419fd68",
-    "icons/g7_vanta_cannon_missiles_deterrents.png": "31c9d5ee6c4ff1cdbbd8920ee419fd68",
-    "icons/g7_vanta_cannon_missiles_flares.png": "31c9d5ee6c4ff1cdbbd8920ee419fd68",
-    "icons/g7_vanta_cannon_missiles_gun.png": "31c9d5ee6c4ff1cdbbd8920ee419fd68",
-    "icons/g7_vanta_missiles_anti_drone_anti_drone.png": "cc4f81963dd712c509db668ee17c92e6",
-    "icons/g7_vanta_missiles_anti_drone_deterrents.png": "cc4f81963dd712c509db668ee17c92e6",
-    "icons/g7_vanta_missiles_anti_drone_flares.png": "cc4f81963dd712c509db668ee17c92e6",
-    "icons/g7_vanta_missiles_anti_drone_gun.png": "cc4f81963dd712c509db668ee17c92e6",
-    "icons/g7_vanta_missiles_drones_anti_drone.png": "4df03724f19271639786c9a64b209510",
-    "icons/g7_vanta_missiles_drones_deterrents.png": "4df03724f19271639786c9a64b209510",
-    "icons/g7_vanta_missiles_drones_flares.png": "4df03724f19271639786c9a64b209510",
-    "icons/g7_vanta_missiles_drones_gun.png": "4df03724f19271639786c9a64b209510",
-    "icons/g7_vanta_missiles_gun_anti_drone.png": "7361d8bd0a05bf1a29a213452a32ed42",
-    "icons/g7_vanta_missiles_gun_deterrents.png": "7361d8bd0a05bf1a29a213452a32ed42",
-    "icons/g7_vanta_missiles_gun_flares.png": "7361d8bd0a05bf1a29a213452a32ed42",
-    "icons/g7_vanta_missiles_gun_gun.png": "7361d8bd0a05bf1a29a213452a32ed42",
-    "icons/g7_vanta_missiles_missiles_anti_drone.png": "2a6223158f60013abef53cc51126fc79",
-    "icons/g7_vanta_missiles_missiles_deterrents.png": "2a6223158f60013abef53cc51126fc79",
-    "icons/g7_vanta_missiles_missiles_flares.png": "2a6223158f60013abef53cc51126fc79",
-    "icons/g7_vanta_missiles_missiles_gun.png": "2a6223158f60013abef53cc51126fc79",
-    "units/g7_vanta_16.png": "e5dfa44e9917adb7f82450c8218ab23b",
-    "units/g7_vanta_16_mask.png": "79e17d20f855cb687c5b6a8bf296bc8b",
-    "units/g7_vanta_anti_drone_anti_drone_anti_drone.png": "81c856de7152c8f87d7c18cf979a22fa",
-    "units/g7_vanta_anti_drone_anti_drone_anti_drone_mask.png": "bab18219d20c91335946689da02ae4cc",
-    "units/g7_vanta_anti_drone_anti_drone_deterrents.png": "96f4ae327e574665a5d067c72e964fa2",
-    "units/g7_vanta_anti_drone_anti_drone_deterrents_mask.png": "c43af0e17d8a7d7bea0efba0951ace7e",
-    "units/g7_vanta_anti_drone_anti_drone_flares.png": "106629448866959ed5d425efe590f315",
-    "units/g7_vanta_anti_drone_anti_drone_flares_mask.png": "94b99c0c931fdea3c9f9a0e67872da63",
-    "units/g7_vanta_anti_drone_anti_drone_gun.png": "7f77aeb4c90a8a84ae0885cbe8b6c24d",
-    "units/g7_vanta_anti_drone_anti_drone_gun_mask.png": "3b52b67b1136115c5d7fc7bb5762b7ea",
-    "units/g7_vanta_anti_drone_drones_anti_drone.png": "63c0c9a5116e239f282cca556ef9e619",
-    "units/g7_vanta_anti_drone_drones_anti_drone_mask.png": "bab18219d20c91335946689da02ae4cc",
-    "units/g7_vanta_anti_drone_drones_deterrents.png": "920a44f3ac224e57e49c8d8756669926",
-    "units/g7_vanta_anti_drone_drones_deterrents_mask.png": "c43af0e17d8a7d7bea0efba0951ace7e",
-    "units/g7_vanta_anti_drone_drones_flares.png": "b061f38349a5d4ceac04a60b860fce6f",
-    "units/g7_vanta_anti_drone_drones_flares_mask.png": "94b99c0c931fdea3c9f9a0e67872da63",
-    "units/g7_vanta_anti_drone_drones_gun.png": "3b1503c6ed6d544e8c50a43079a5d29a",
-    "units/g7_vanta_anti_drone_drones_gun_mask.png": "3b52b67b1136115c5d7fc7bb5762b7ea",
-    "units/g7_vanta_anti_drone_gun_anti_drone.png": "84d0f9afd56dd717a1d2fd23fd15af30",
-    "units/g7_vanta_anti_drone_gun_anti_drone_mask.png": "bab18219d20c91335946689da02ae4cc",
-    "units/g7_vanta_anti_drone_gun_deterrents.png": "d41fc156f8f6b03950b04e86365f10f0",
-    "units/g7_vanta_anti_drone_gun_deterrents_mask.png": "c43af0e17d8a7d7bea0efba0951ace7e",
-    "units/g7_vanta_anti_drone_gun_flares.png": "209133afd634c21dc36c6a11433e1fcb",
-    "units/g7_vanta_anti_drone_gun_flares_mask.png": "94b99c0c931fdea3c9f9a0e67872da63",
-    "units/g7_vanta_anti_drone_gun_gun.png": "e104e1d7226043210cb0165b8d6c90c4",
-    "units/g7_vanta_anti_drone_gun_gun_mask.png": "3b52b67b1136115c5d7fc7bb5762b7ea",
-    "units/g7_vanta_anti_drone_missiles_anti_drone.png": "bec31ae6dca076861aa62737581e3cac",
-    "units/g7_vanta_anti_drone_missiles_anti_drone_mask.png": "bab18219d20c91335946689da02ae4cc",
-    "units/g7_vanta_anti_drone_missiles_deterrents.png": "413ff68cc488f3bfe7d16768f0b24abf",
-    "units/g7_vanta_anti_drone_missiles_deterrents_mask.png": "c43af0e17d8a7d7bea0efba0951ace7e",
-    "units/g7_vanta_anti_drone_missiles_flares.png": "8cd223df8879fe9624d9d69e8bf8affa",
-    "units/g7_vanta_anti_drone_missiles_flares_mask.png": "94b99c0c931fdea3c9f9a0e67872da63",
-    "units/g7_vanta_anti_drone_missiles_gun.png": "0d3c92ef548d23043db54f06c12fd0e8",
-    "units/g7_vanta_anti_drone_missiles_gun_mask.png": "3b52b67b1136115c5d7fc7bb5762b7ea",
-    "units/g7_vanta_bare.png": "01e7414023b896d57c0e3dc6b2181e97",
-    "units/g7_vanta_bare_mask.png": "29abee795809dd3943671a1aec2a92e7",
-    "units/g7_vanta_cannon_anti_drone_anti_drone.png": "9b66a56a3318cccada5d1c99b9123776",
-    "units/g7_vanta_cannon_anti_drone_anti_drone_mask.png": "efa5efc804edd03945466b0864a58a1a",
-    "units/g7_vanta_cannon_anti_drone_deterrents.png": "f9e43dbddc8fa29d9953a91140be03c7",
-    "units/g7_vanta_cannon_anti_drone_deterrents_mask.png": "58fb943882b02694b5f98948b92afefd",
-    "units/g7_vanta_cannon_anti_drone_flares.png": "f77b2a0157467168ef918f622808ef4e",
-    "units/g7_vanta_cannon_anti_drone_flares_mask.png": "90736a62c02e2b8f8bbbd630dbcb55b4",
-    "units/g7_vanta_cannon_anti_drone_gun.png": "ce654121e69cd0991bc945d147e56f09",
-    "units/g7_vanta_cannon_anti_drone_gun_mask.png": "dc041e6eabc44d709958d47e74898630",
-    "units/g7_vanta_cannon_drones_anti_drone.png": "783c37a7c7fa5865c3d557b1068bd640",
-    "units/g7_vanta_cannon_drones_anti_drone_mask.png": "efa5efc804edd03945466b0864a58a1a",
-    "units/g7_vanta_cannon_drones_deterrents.png": "6d4f1dc8c62e13c96714216ea4553520",
-    "units/g7_vanta_cannon_drones_deterrents_mask.png": "58fb943882b02694b5f98948b92afefd",
-    "units/g7_vanta_cannon_drones_flares.png": "3d430ccb7f2f64b41feadba41aae8ef8",
-    "units/g7_vanta_cannon_drones_flares_mask.png": "90736a62c02e2b8f8bbbd630dbcb55b4",
-    "units/g7_vanta_cannon_drones_gun.png": "f2ff499e77ef4b3b200f28b093ace3a2",
-    "units/g7_vanta_cannon_drones_gun_mask.png": "dc041e6eabc44d709958d47e74898630",
-    "units/g7_vanta_cannon_gun_anti_drone.png": "fbc41ebaa29e0f345b99381a14199e2e",
-    "units/g7_vanta_cannon_gun_anti_drone_mask.png": "efa5efc804edd03945466b0864a58a1a",
-    "units/g7_vanta_cannon_gun_deterrents.png": "7a672d54fb9b7f082bff1760fea3b3a0",
-    "units/g7_vanta_cannon_gun_deterrents_mask.png": "58fb943882b02694b5f98948b92afefd",
-    "units/g7_vanta_cannon_gun_flares.png": "3137e06b04e2595c30682f5b2f816f29",
-    "units/g7_vanta_cannon_gun_flares_mask.png": "90736a62c02e2b8f8bbbd630dbcb55b4",
-    "units/g7_vanta_cannon_gun_gun.png": "5d37a49a866728eaa66b48285f14394d",
-    "units/g7_vanta_cannon_gun_gun_mask.png": "dc041e6eabc44d709958d47e74898630",
-    "units/g7_vanta_cannon_missiles_anti_drone.png": "8a9d8f59fc55b6ff1b3ede5a1363d041",
-    "units/g7_vanta_cannon_missiles_anti_drone_mask.png": "efa5efc804edd03945466b0864a58a1a",
-    "units/g7_vanta_cannon_missiles_deterrents.png": "ed24c40871c65c0769666ab8ff71459e",
-    "units/g7_vanta_cannon_missiles_deterrents_mask.png": "58fb943882b02694b5f98948b92afefd",
-    "units/g7_vanta_cannon_missiles_flares.png": "4f5fa0606472fb7be8e8959574191512",
-    "units/g7_vanta_cannon_missiles_flares_mask.png": "90736a62c02e2b8f8bbbd630dbcb55b4",
-    "units/g7_vanta_cannon_missiles_gun.png": "6c8a99d2a363921e1b88875c4f66fcda",
-    "units/g7_vanta_cannon_missiles_gun_mask.png": "dc041e6eabc44d709958d47e74898630",
-    "units/g7_vanta_missiles_anti_drone_anti_drone.png": "7937b8d61fe690e63a443f49dd3e358c",
-    "units/g7_vanta_missiles_anti_drone_anti_drone_mask.png": "b728c607011d0cd4a7564aedd9948479",
-    "units/g7_vanta_missiles_anti_drone_deterrents.png": "29fe0a47466da8b11f6766f913529720",
-    "units/g7_vanta_missiles_anti_drone_deterrents_mask.png": "505dab5f581bf2c17b0ac42623036636",
-    "units/g7_vanta_missiles_anti_drone_flares.png": "6fc133dd9292c42993ecc70bdc368c37",
-    "units/g7_vanta_missiles_anti_drone_flares_mask.png": "70cab5ee7f88b10960958e9f88038493",
-    "units/g7_vanta_missiles_anti_drone_gun.png": "6547f7b246d60d5892b261a1ed026742",
-    "units/g7_vanta_missiles_anti_drone_gun_mask.png": "bdd6cc62dc248d61a74b60c7184de188",
-    "units/g7_vanta_missiles_drones_anti_drone.png": "a7602a06ffe83375679c77d0c67a83b1",
-    "units/g7_vanta_missiles_drones_anti_drone_mask.png": "b728c607011d0cd4a7564aedd9948479",
-    "units/g7_vanta_missiles_drones_deterrents.png": "3e3abfc62f70e44666e54195efe2cb78",
-    "units/g7_vanta_missiles_drones_deterrents_mask.png": "505dab5f581bf2c17b0ac42623036636",
-    "units/g7_vanta_missiles_drones_flares.png": "7d7c2945f91324570861a8d87fe6b90f",
-    "units/g7_vanta_missiles_drones_flares_mask.png": "70cab5ee7f88b10960958e9f88038493",
-    "units/g7_vanta_missiles_drones_gun.png": "441b55b3b05f28f5fc008bfc4373f751",
-    "units/g7_vanta_missiles_drones_gun_mask.png": "bdd6cc62dc248d61a74b60c7184de188",
-    "units/g7_vanta_missiles_gun_anti_drone.png": "ffd0be324f14b698eab934ec42f6ecc6",
-    "units/g7_vanta_missiles_gun_anti_drone_mask.png": "b728c607011d0cd4a7564aedd9948479",
-    "units/g7_vanta_missiles_gun_deterrents.png": "5c6d588182f1e184ab80b51ec7be3200",
-    "units/g7_vanta_missiles_gun_deterrents_mask.png": "505dab5f581bf2c17b0ac42623036636",
-    "units/g7_vanta_missiles_gun_flares.png": "38a5058e709b03b48b150a9735c32c8f",
-    "units/g7_vanta_missiles_gun_flares_mask.png": "70cab5ee7f88b10960958e9f88038493",
-    "units/g7_vanta_missiles_gun_gun.png": "5d1b5a80d2e5bb68816d0737e304983d",
-    "units/g7_vanta_missiles_gun_gun_mask.png": "bdd6cc62dc248d61a74b60c7184de188",
-    "units/g7_vanta_missiles_missiles_anti_drone.png": "79ae58687436d0d87942e3cd4a9bc089",
-    "units/g7_vanta_missiles_missiles_anti_drone_mask.png": "b728c607011d0cd4a7564aedd9948479",
-    "units/g7_vanta_missiles_missiles_deterrents.png": "942d102174738211a57d6c1d0412e7d7",
-    "units/g7_vanta_missiles_missiles_deterrents_mask.png": "505dab5f581bf2c17b0ac42623036636",
-    "units/g7_vanta_missiles_missiles_flares.png": "49572cb6ac58228673b51d2edf1f3e02",
-    "units/g7_vanta_missiles_missiles_flares_mask.png": "70cab5ee7f88b10960958e9f88038493",
-    "units/g7_vanta_missiles_missiles_gun.png": "fce0e14a488b4cab09fcea8b60d5cfff",
-    "units/g7_vanta_missiles_missiles_gun_mask.png": "bdd6cc62dc248d61a74b60c7184de188",
-    "wrecks/g7_vanta_bare_wreck.png": "89eb7b1b8de42518bc18ec3a25d18a56"
+    "icons/g7_vanta_anti_drone_anti_drone_anti_drone.png": "5131c48b3a1d5f923c0269176bf21875",
+    "icons/g7_vanta_anti_drone_anti_drone_deterrents.png": "5131c48b3a1d5f923c0269176bf21875",
+    "icons/g7_vanta_anti_drone_anti_drone_flares.png": "5131c48b3a1d5f923c0269176bf21875",
+    "icons/g7_vanta_anti_drone_anti_drone_gun.png": "5131c48b3a1d5f923c0269176bf21875",
+    "icons/g7_vanta_anti_drone_drones_anti_drone.png": "bcaf11d3446c9e02d8605747475d5ec6",
+    "icons/g7_vanta_anti_drone_drones_deterrents.png": "bcaf11d3446c9e02d8605747475d5ec6",
+    "icons/g7_vanta_anti_drone_drones_flares.png": "bcaf11d3446c9e02d8605747475d5ec6",
+    "icons/g7_vanta_anti_drone_drones_gun.png": "bcaf11d3446c9e02d8605747475d5ec6",
+    "icons/g7_vanta_anti_drone_gun_anti_drone.png": "cb23646c1f747d33c0dbc0f8daba1141",
+    "icons/g7_vanta_anti_drone_gun_deterrents.png": "cb23646c1f747d33c0dbc0f8daba1141",
+    "icons/g7_vanta_anti_drone_gun_flares.png": "cb23646c1f747d33c0dbc0f8daba1141",
+    "icons/g7_vanta_anti_drone_gun_gun.png": "cb23646c1f747d33c0dbc0f8daba1141",
+    "icons/g7_vanta_anti_drone_missiles_anti_drone.png": "2d75d3ad6a6769becbc6f9c04ccd3caf",
+    "icons/g7_vanta_anti_drone_missiles_deterrents.png": "2d75d3ad6a6769becbc6f9c04ccd3caf",
+    "icons/g7_vanta_anti_drone_missiles_flares.png": "2d75d3ad6a6769becbc6f9c04ccd3caf",
+    "icons/g7_vanta_anti_drone_missiles_gun.png": "2d75d3ad6a6769becbc6f9c04ccd3caf",
+    "icons/g7_vanta_bare.png": "036d26f8a42942e9534b9351685c79f1",
+    "icons/g7_vanta_bare_b.png": "ec811fd0a6b424c6cbd64d4e260f6dac",
+    "icons/g7_vanta_cannon_anti_drone_anti_drone.png": "5f52f800966f3e9091254e69fa477208",
+    "icons/g7_vanta_cannon_anti_drone_deterrents.png": "5f52f800966f3e9091254e69fa477208",
+    "icons/g7_vanta_cannon_anti_drone_flares.png": "5f52f800966f3e9091254e69fa477208",
+    "icons/g7_vanta_cannon_anti_drone_gun.png": "5f52f800966f3e9091254e69fa477208",
+    "icons/g7_vanta_cannon_drones_anti_drone.png": "3942640cb80f2925ff7ced82b00ee890",
+    "icons/g7_vanta_cannon_drones_deterrents.png": "3942640cb80f2925ff7ced82b00ee890",
+    "icons/g7_vanta_cannon_drones_flares.png": "3942640cb80f2925ff7ced82b00ee890",
+    "icons/g7_vanta_cannon_drones_gun.png": "3942640cb80f2925ff7ced82b00ee890",
+    "icons/g7_vanta_cannon_gun_anti_drone.png": "9995b65cdcb00947f8691d2c8815cf86",
+    "icons/g7_vanta_cannon_gun_deterrents.png": "9995b65cdcb00947f8691d2c8815cf86",
+    "icons/g7_vanta_cannon_gun_flares.png": "9995b65cdcb00947f8691d2c8815cf86",
+    "icons/g7_vanta_cannon_gun_gun.png": "9995b65cdcb00947f8691d2c8815cf86",
+    "icons/g7_vanta_cannon_missiles_anti_drone.png": "d1175406c5b5176676a8fc04f1b823f1",
+    "icons/g7_vanta_cannon_missiles_deterrents.png": "d1175406c5b5176676a8fc04f1b823f1",
+    "icons/g7_vanta_cannon_missiles_flares.png": "d1175406c5b5176676a8fc04f1b823f1",
+    "icons/g7_vanta_cannon_missiles_gun.png": "d1175406c5b5176676a8fc04f1b823f1",
+    "icons/g7_vanta_missiles_anti_drone_anti_drone.png": "0c9ef88b1ca7687231c302dfd15644b3",
+    "icons/g7_vanta_missiles_anti_drone_deterrents.png": "0c9ef88b1ca7687231c302dfd15644b3",
+    "icons/g7_vanta_missiles_anti_drone_flares.png": "0c9ef88b1ca7687231c302dfd15644b3",
+    "icons/g7_vanta_missiles_anti_drone_gun.png": "0c9ef88b1ca7687231c302dfd15644b3",
+    "icons/g7_vanta_missiles_drones_anti_drone.png": "68108529c3606a2bf525e19089d8b491",
+    "icons/g7_vanta_missiles_drones_deterrents.png": "68108529c3606a2bf525e19089d8b491",
+    "icons/g7_vanta_missiles_drones_flares.png": "68108529c3606a2bf525e19089d8b491",
+    "icons/g7_vanta_missiles_drones_gun.png": "68108529c3606a2bf525e19089d8b491",
+    "icons/g7_vanta_missiles_gun_anti_drone.png": "79858297906b9866aaac2b36a9f6128c",
+    "icons/g7_vanta_missiles_gun_deterrents.png": "79858297906b9866aaac2b36a9f6128c",
+    "icons/g7_vanta_missiles_gun_flares.png": "79858297906b9866aaac2b36a9f6128c",
+    "icons/g7_vanta_missiles_gun_gun.png": "79858297906b9866aaac2b36a9f6128c",
+    "icons/g7_vanta_missiles_missiles_anti_drone.png": "4908a7157ec16244a675b2f1ae57247c",
+    "icons/g7_vanta_missiles_missiles_deterrents.png": "4908a7157ec16244a675b2f1ae57247c",
+    "icons/g7_vanta_missiles_missiles_flares.png": "4908a7157ec16244a675b2f1ae57247c",
+    "icons/g7_vanta_missiles_missiles_gun.png": "4908a7157ec16244a675b2f1ae57247c",
+    "units/g7_vanta_16.png": "14439beec29e134112c86dadd5506433",
+    "units/g7_vanta_16_mask.png": "ee2e7dc5d55939275de0590eb892f7d1",
+    "units/g7_vanta_anti_drone_anti_drone_anti_drone.png": "9e40e4f6d092015b04b94bbf906b3a75",
+    "units/g7_vanta_anti_drone_anti_drone_anti_drone_mask.png": "799f51cc1f968a845ced627b47acedcd",
+    "units/g7_vanta_anti_drone_anti_drone_deterrents.png": "33e506fd2879e9acff687ec458e8ff98",
+    "units/g7_vanta_anti_drone_anti_drone_deterrents_mask.png": "693b98d2004819d23118a0c572c56d9d",
+    "units/g7_vanta_anti_drone_anti_drone_flares.png": "7ad81f7c350a700c81f4ea899c11c6d1",
+    "units/g7_vanta_anti_drone_anti_drone_flares_mask.png": "c40f5e0fb697146754206067cbbd9313",
+    "units/g7_vanta_anti_drone_anti_drone_gun.png": "c0b8f3ea7b0680ae84a9e5e8986a3e67",
+    "units/g7_vanta_anti_drone_anti_drone_gun_mask.png": "9f34f8d4d47c5d53bea0cf5f4fb1104a",
+    "units/g7_vanta_anti_drone_drones_anti_drone.png": "2657bdb8ee0883a05b2595d0259b4b5e",
+    "units/g7_vanta_anti_drone_drones_anti_drone_mask.png": "799f51cc1f968a845ced627b47acedcd",
+    "units/g7_vanta_anti_drone_drones_deterrents.png": "3a64e57bd3be466517aac7ec30bfd179",
+    "units/g7_vanta_anti_drone_drones_deterrents_mask.png": "693b98d2004819d23118a0c572c56d9d",
+    "units/g7_vanta_anti_drone_drones_flares.png": "0ee5c6b6f22a4e76cb2b4fa163decbf8",
+    "units/g7_vanta_anti_drone_drones_flares_mask.png": "c40f5e0fb697146754206067cbbd9313",
+    "units/g7_vanta_anti_drone_drones_gun.png": "1802540a277dda5e5ec1cb991dd9f340",
+    "units/g7_vanta_anti_drone_drones_gun_mask.png": "9f34f8d4d47c5d53bea0cf5f4fb1104a",
+    "units/g7_vanta_anti_drone_gun_anti_drone.png": "f1336d472337a7657c9f716a25160d2a",
+    "units/g7_vanta_anti_drone_gun_anti_drone_mask.png": "799f51cc1f968a845ced627b47acedcd",
+    "units/g7_vanta_anti_drone_gun_deterrents.png": "6a1c7c0276176c9a3868a62f8f8e6b03",
+    "units/g7_vanta_anti_drone_gun_deterrents_mask.png": "693b98d2004819d23118a0c572c56d9d",
+    "units/g7_vanta_anti_drone_gun_flares.png": "7651843d492af1b41738183dec904629",
+    "units/g7_vanta_anti_drone_gun_flares_mask.png": "c40f5e0fb697146754206067cbbd9313",
+    "units/g7_vanta_anti_drone_gun_gun.png": "15e1593ff375fa9d650faa832d0cfec2",
+    "units/g7_vanta_anti_drone_gun_gun_mask.png": "9f34f8d4d47c5d53bea0cf5f4fb1104a",
+    "units/g7_vanta_anti_drone_missiles_anti_drone.png": "7e0b93a367f5783ec16d1d0b2753fdac",
+    "units/g7_vanta_anti_drone_missiles_anti_drone_mask.png": "799f51cc1f968a845ced627b47acedcd",
+    "units/g7_vanta_anti_drone_missiles_deterrents.png": "52a5d1365598b04605a3372c4d95b26e",
+    "units/g7_vanta_anti_drone_missiles_deterrents_mask.png": "693b98d2004819d23118a0c572c56d9d",
+    "units/g7_vanta_anti_drone_missiles_flares.png": "80f48a3af7393d3289c7575a44ecd099",
+    "units/g7_vanta_anti_drone_missiles_flares_mask.png": "c40f5e0fb697146754206067cbbd9313",
+    "units/g7_vanta_anti_drone_missiles_gun.png": "1ea4f0269bdd3b9733943ab1ac183028",
+    "units/g7_vanta_anti_drone_missiles_gun_mask.png": "9f34f8d4d47c5d53bea0cf5f4fb1104a",
+    "units/g7_vanta_bare.png": "4ff39624b95b4d7683807aea8ad62a6c",
+    "units/g7_vanta_bare_mask.png": "9106a550525b6067a55ead588fc6062a",
+    "units/g7_vanta_cannon_anti_drone_anti_drone.png": "b35976165c3ca4ac3c6c7705b7f0e942",
+    "units/g7_vanta_cannon_anti_drone_anti_drone_mask.png": "8dfa6556be87880f3405434039e60ead",
+    "units/g7_vanta_cannon_anti_drone_deterrents.png": "06a7d0f52fb4580eab50d621d1512465",
+    "units/g7_vanta_cannon_anti_drone_deterrents_mask.png": "e0848ace6ab256c9dc1dfe796c0fe137",
+    "units/g7_vanta_cannon_anti_drone_flares.png": "7c1922c8f00ab9cdb9134515b8a1f620",
+    "units/g7_vanta_cannon_anti_drone_flares_mask.png": "9c0c2c23e95b8d609f8e0b0a7fd88579",
+    "units/g7_vanta_cannon_anti_drone_gun.png": "3806e183236991d61a123534da9dbbac",
+    "units/g7_vanta_cannon_anti_drone_gun_mask.png": "62633a2fe2e8d1077dee1ac0253291d2",
+    "units/g7_vanta_cannon_drones_anti_drone.png": "0d6d78d3f0804bae1e38e68fbf283d6a",
+    "units/g7_vanta_cannon_drones_anti_drone_mask.png": "8dfa6556be87880f3405434039e60ead",
+    "units/g7_vanta_cannon_drones_deterrents.png": "73817a3d72a02d7fef30960b1c071c64",
+    "units/g7_vanta_cannon_drones_deterrents_mask.png": "e0848ace6ab256c9dc1dfe796c0fe137",
+    "units/g7_vanta_cannon_drones_flares.png": "8d744748ab358ecc3be5fa47677e19dd",
+    "units/g7_vanta_cannon_drones_flares_mask.png": "9c0c2c23e95b8d609f8e0b0a7fd88579",
+    "units/g7_vanta_cannon_drones_gun.png": "dfaf33ead4c942da0a80a47164a7b717",
+    "units/g7_vanta_cannon_drones_gun_mask.png": "62633a2fe2e8d1077dee1ac0253291d2",
+    "units/g7_vanta_cannon_gun_anti_drone.png": "6e7a40007b918496404d7dd74ff0ee2d",
+    "units/g7_vanta_cannon_gun_anti_drone_mask.png": "8dfa6556be87880f3405434039e60ead",
+    "units/g7_vanta_cannon_gun_deterrents.png": "e0b5cb7ff3a4ba8cd2b8062e6b30a9c3",
+    "units/g7_vanta_cannon_gun_deterrents_mask.png": "e0848ace6ab256c9dc1dfe796c0fe137",
+    "units/g7_vanta_cannon_gun_flares.png": "e2312eb330fc835b27484379d1085624",
+    "units/g7_vanta_cannon_gun_flares_mask.png": "9c0c2c23e95b8d609f8e0b0a7fd88579",
+    "units/g7_vanta_cannon_gun_gun.png": "10b33adf18d7d02a6753cee05e98b596",
+    "units/g7_vanta_cannon_gun_gun_mask.png": "62633a2fe2e8d1077dee1ac0253291d2",
+    "units/g7_vanta_cannon_missiles_anti_drone.png": "635a3289dd336d8fc7d1e2a0481c2e9d",
+    "units/g7_vanta_cannon_missiles_anti_drone_mask.png": "8dfa6556be87880f3405434039e60ead",
+    "units/g7_vanta_cannon_missiles_deterrents.png": "d38896a596475e89f2a4eeb4c966b4bf",
+    "units/g7_vanta_cannon_missiles_deterrents_mask.png": "e0848ace6ab256c9dc1dfe796c0fe137",
+    "units/g7_vanta_cannon_missiles_flares.png": "e96aef627eed5aa8b05a0b0e542664fd",
+    "units/g7_vanta_cannon_missiles_flares_mask.png": "9c0c2c23e95b8d609f8e0b0a7fd88579",
+    "units/g7_vanta_cannon_missiles_gun.png": "b5705873944b484dfd08bdb4949b403f",
+    "units/g7_vanta_cannon_missiles_gun_mask.png": "62633a2fe2e8d1077dee1ac0253291d2",
+    "units/g7_vanta_missiles_anti_drone_anti_drone.png": "248090211d3a3343a8a1d410b189822f",
+    "units/g7_vanta_missiles_anti_drone_anti_drone_mask.png": "8a191edf0fb766299ebe91f8b46c075e",
+    "units/g7_vanta_missiles_anti_drone_deterrents.png": "86e3b2f16a48f16dd200b87f328e254a",
+    "units/g7_vanta_missiles_anti_drone_deterrents_mask.png": "b675ddfea12896d509323855151a5af2",
+    "units/g7_vanta_missiles_anti_drone_flares.png": "ecafe9c622e6b3005dd3712efd699abe",
+    "units/g7_vanta_missiles_anti_drone_flares_mask.png": "f9acb2c67d7b078bafcb64df2976b6e4",
+    "units/g7_vanta_missiles_anti_drone_gun.png": "679c5435eaaa0e2e0cd20438c5c4d71c",
+    "units/g7_vanta_missiles_anti_drone_gun_mask.png": "bcec7d616ad33513bb65ad2900583cc8",
+    "units/g7_vanta_missiles_drones_anti_drone.png": "59ea00a514c53b72b230ae75def627a6",
+    "units/g7_vanta_missiles_drones_anti_drone_mask.png": "8a191edf0fb766299ebe91f8b46c075e",
+    "units/g7_vanta_missiles_drones_deterrents.png": "a4bfa620411ef5846f814dd2afdf39db",
+    "units/g7_vanta_missiles_drones_deterrents_mask.png": "b675ddfea12896d509323855151a5af2",
+    "units/g7_vanta_missiles_drones_flares.png": "87cccd7621511aea76de78a7136038e8",
+    "units/g7_vanta_missiles_drones_flares_mask.png": "f9acb2c67d7b078bafcb64df2976b6e4",
+    "units/g7_vanta_missiles_drones_gun.png": "9e52a9371fad30b9707660f1bdad72aa",
+    "units/g7_vanta_missiles_drones_gun_mask.png": "bcec7d616ad33513bb65ad2900583cc8",
+    "units/g7_vanta_missiles_gun_anti_drone.png": "01c6427c275c066eb8b43a75cea8e337",
+    "units/g7_vanta_missiles_gun_anti_drone_mask.png": "8a191edf0fb766299ebe91f8b46c075e",
+    "units/g7_vanta_missiles_gun_deterrents.png": "9902513c060dc2390bfbcdb08fa002f4",
+    "units/g7_vanta_missiles_gun_deterrents_mask.png": "b675ddfea12896d509323855151a5af2",
+    "units/g7_vanta_missiles_gun_flares.png": "97f863664f89321c1f8c6e064d87374e",
+    "units/g7_vanta_missiles_gun_flares_mask.png": "f9acb2c67d7b078bafcb64df2976b6e4",
+    "units/g7_vanta_missiles_gun_gun.png": "2e32fd95c382c7ab4e6f8089994e8a4b",
+    "units/g7_vanta_missiles_gun_gun_mask.png": "bcec7d616ad33513bb65ad2900583cc8",
+    "units/g7_vanta_missiles_missiles_anti_drone.png": "21f8aab7b2d39b4bbda79452023fe903",
+    "units/g7_vanta_missiles_missiles_anti_drone_mask.png": "8a191edf0fb766299ebe91f8b46c075e",
+    "units/g7_vanta_missiles_missiles_deterrents.png": "c5af30a3e31f8841d08ce10c77d9d3d1",
+    "units/g7_vanta_missiles_missiles_deterrents_mask.png": "b675ddfea12896d509323855151a5af2",
+    "units/g7_vanta_missiles_missiles_flares.png": "174f068644e0523574f866be55856de6",
+    "units/g7_vanta_missiles_missiles_flares_mask.png": "f9acb2c67d7b078bafcb64df2976b6e4",
+    "units/g7_vanta_missiles_missiles_gun.png": "293c4b0c5cf9e5b1ddc53d7bc6fb9cfd",
+    "units/g7_vanta_missiles_missiles_gun_mask.png": "bcec7d616ad33513bb65ad2900583cc8",
+    "wrecks/g7_vanta_bare_wreck.png": "698fed78c03e8567b35382331ee9d328"
   },
   "g7_detail_level": {
     "air": {
@@ -316,29 +316,29 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "note": "16-facing showcase of the default loadout (the renderer draws 8 facings today)",
         "raw_bytes": 5750784,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_16_mask.png",
@@ -555,70 +555,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            19,
-            3
+            17,
+            2
           ],
           [
             -1,
-            -1
+            -2
           ],
           [
-            -30,
-            7
+            -23,
+            5
           ],
           [
             -21,
-            -10
+            -9
           ],
           [
-            -13,
+            -15,
             -17
           ],
           [
-            0,
-            31
+            -2,
+            29
           ],
           [
-            26,
-            -21
+            22,
+            -20
           ],
           [
-            24,
-            -10
+            19,
+            -9
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -651,7 +651,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2148160,
+        "bytes": 1862704,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -664,28 +664,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_missiles_flares_mask.png",
@@ -713,70 +713,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            19,
-            3
+            17,
+            2
           ],
           [
             -1,
-            -1
+            -2
           ],
           [
-            -30,
-            7
+            -23,
+            5
           ],
           [
             -21,
-            -10
+            -9
           ],
           [
-            -13,
+            -15,
             -17
           ],
           [
-            0,
-            31
+            -2,
+            29
           ],
           [
-            26,
-            -21
+            22,
+            -20
           ],
           [
-            24,
-            -10
+            19,
+            -9
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -809,7 +809,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2148160,
+        "bytes": 1862704,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -822,28 +822,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_missiles_flares_mask.png",
@@ -871,70 +871,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            75,
-            27
+            69,
+            25
           ],
           [
             0,
-            44
+            41
           ],
           [
-            -75,
-            28
+            -70,
+            26
           ],
           [
-            -104,
-            -8
+            -98,
+            -9
           ],
           [
-            -76,
-            -46
+            -70,
+            -43
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            74,
-            -46
+            69,
+            -43
           ],
           [
-            103,
-            -11
+            97,
+            -9
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -967,7 +967,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135220,
+        "bytes": 1854620,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -980,28 +980,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_anti_drone_anti_drone_mask.png",
@@ -1029,70 +1029,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            75,
-            27
+            69,
+            25
           ],
           [
             0,
-            44
+            41
           ],
           [
-            -75,
-            28
+            -70,
+            26
           ],
           [
-            -104,
-            -8
+            -98,
+            -9
           ],
           [
-            -76,
-            -46
+            -70,
+            -43
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            74,
-            -46
+            69,
+            -43
           ],
           [
-            103,
-            -11
+            97,
+            -9
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -1125,7 +1125,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135168,
+        "bytes": 1854820,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -1138,28 +1138,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_anti_drone_deterrents_mask.png",
@@ -1187,70 +1187,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            -69,
-            -42
-          ],
-          [
-            1,
-            -58
-          ],
-          [
-            74,
+            -64,
             -40
           ],
           [
-            89,
-            -12
-          ],
-          [
-            61,
-            19
-          ],
-          [
             0,
-            31
+            -54
           ],
           [
-            -66,
-            17
+            71,
+            -37
           ],
           [
-            -89,
+            82,
+            -11
+          ],
+          [
+            58,
+            18
+          ],
+          [
+            -2,
+            29
+          ],
+          [
+            -59,
+            15
+          ],
+          [
+            -83,
             -14
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -1283,7 +1283,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2136648,
+        "bytes": 1854600,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -1296,28 +1296,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_anti_drone_flares_mask.png",
@@ -1345,70 +1345,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            -58,
-            -46
+            -53,
+            -43
           ],
           [
             0,
-            44
+            41
           ],
           [
-            57,
-            -46
+            52,
+            -43
           ],
           [
-            82,
-            -18
+            76,
+            -17
           ],
           [
-            57,
-            11
+            53,
+            10
           ],
           [
             0,
-            23
+            21
           ],
           [
-            -59,
-            11
+            -54,
+            10
           ],
           [
-            -83,
-            -18
+            -77,
+            -17
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -1441,7 +1441,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2123632,
+        "bytes": 1842788,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -1454,28 +1454,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_anti_drone_gun_mask.png",
@@ -1503,70 +1503,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            75,
-            27
+            69,
+            25
           ],
           [
             0,
-            44
+            41
           ],
           [
-            -75,
-            28
+            -70,
+            26
           ],
           [
-            -104,
-            -8
+            -98,
+            -9
           ],
           [
-            -76,
-            -46
+            -70,
+            -43
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            74,
-            -46
+            69,
+            -43
           ],
           [
-            103,
-            -11
+            97,
+            -9
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -1599,7 +1599,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135220,
+        "bytes": 1854620,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -1612,28 +1612,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_drones_anti_drone_mask.png",
@@ -1661,70 +1661,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            75,
-            27
+            69,
+            25
           ],
           [
             0,
-            44
+            41
           ],
           [
-            -75,
-            28
+            -70,
+            26
           ],
           [
-            -104,
-            -8
+            -98,
+            -9
           ],
           [
-            -76,
-            -46
+            -70,
+            -43
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            74,
-            -46
+            69,
+            -43
           ],
           [
-            103,
-            -11
+            97,
+            -9
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -1757,7 +1757,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135168,
+        "bytes": 1854820,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -1770,28 +1770,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_drones_deterrents_mask.png",
@@ -1819,70 +1819,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            -69,
-            -42
-          ],
-          [
-            1,
-            -58
-          ],
-          [
-            74,
+            -64,
             -40
           ],
           [
-            89,
-            -12
-          ],
-          [
-            61,
-            19
-          ],
-          [
             0,
-            31
+            -54
           ],
           [
-            -66,
-            17
+            71,
+            -37
           ],
           [
-            -89,
+            82,
+            -11
+          ],
+          [
+            58,
+            18
+          ],
+          [
+            -2,
+            29
+          ],
+          [
+            -59,
+            15
+          ],
+          [
+            -83,
             -14
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -1915,7 +1915,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2136648,
+        "bytes": 1854600,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -1928,28 +1928,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_drones_flares_mask.png",
@@ -1977,70 +1977,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            -58,
-            -46
+            -53,
+            -43
           ],
           [
             0,
-            44
+            41
           ],
           [
-            57,
-            -46
+            52,
+            -43
           ],
           [
-            82,
-            -18
+            76,
+            -17
           ],
           [
-            57,
-            11
+            53,
+            10
           ],
           [
             0,
-            23
+            21
           ],
           [
-            -59,
-            11
+            -54,
+            10
           ],
           [
-            -83,
-            -18
+            -77,
+            -17
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -2073,7 +2073,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2123632,
+        "bytes": 1842788,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -2086,28 +2086,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_drones_gun_mask.png",
@@ -2143,62 +2143,62 @@
             -4
           ],
           [
-            -3,
+            -2,
             -1
           ],
           [
-            -23,
-            -6
+            -22,
+            -5
           ],
           [
-            -76,
-            -46
+            -70,
+            -43
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            74,
-            -46
+            69,
+            -43
           ],
           [
-            22,
-            -6
+            20,
+            -5
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -2231,7 +2231,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135220,
+        "bytes": 1854620,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -2244,28 +2244,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_gun_anti_drone_mask.png",
@@ -2301,62 +2301,62 @@
             -4
           ],
           [
-            -3,
+            -2,
             -1
           ],
           [
-            -23,
-            -6
+            -22,
+            -5
           ],
           [
-            -76,
-            -46
+            -70,
+            -43
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            74,
-            -46
+            69,
+            -43
           ],
           [
-            22,
-            -6
+            20,
+            -5
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -2389,7 +2389,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135168,
+        "bytes": 1854820,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -2402,28 +2402,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_gun_deterrents_mask.png",
@@ -2451,7 +2451,7 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            -17,
+            -18,
             -12
           ],
           [
@@ -2459,62 +2459,62 @@
             -17
           ],
           [
-            9,
-            -7
-          ],
-          [
-            22,
+            13,
             -8
           ],
           [
-            61,
-            19
+            24,
+            -8
           ],
           [
-            0,
-            31
+            58,
+            18
           ],
           [
-            -66,
-            17
+            -2,
+            29
           ],
           [
-            -20,
+            -59,
+            15
+          ],
+          [
+            -23,
             -9
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -2547,7 +2547,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2136648,
+        "bytes": 1854600,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -2560,28 +2560,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_gun_flares_mask.png",
@@ -2609,70 +2609,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            -18,
-            -15
+            -16,
+            -14
           ],
           [
             0,
             -4
           ],
           [
-            16,
+            15,
             -14
           ],
           [
-            26,
-            -12
+            27,
+            -11
           ],
           [
-            57,
-            11
+            53,
+            10
           ],
           [
             0,
-            23
+            21
           ],
           [
-            -59,
-            11
+            -54,
+            10
           ],
           [
-            -27,
-            -12
+            -26,
+            -11
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -2705,7 +2705,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2123632,
+        "bytes": 1842788,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -2718,28 +2718,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_gun_gun_mask.png",
@@ -2767,70 +2767,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            4,
+            5,
             4
           ],
           [
-            -3,
+            -1,
             0
           ],
           [
-            -9,
+            -8,
             2
           ],
           [
-            -30,
+            -28,
             -5
           ],
           [
-            -36,
-            -19
+            -34,
+            -18
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            37,
-            -17
+            34,
+            -16
           ],
           [
-            29,
+            27,
             -3
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -2863,7 +2863,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135220,
+        "bytes": 1854620,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -2876,28 +2876,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_missiles_anti_drone_mask.png",
@@ -2925,70 +2925,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            4,
+            5,
             4
           ],
           [
-            -3,
+            -1,
             0
           ],
           [
-            -9,
+            -8,
             2
           ],
           [
-            -30,
+            -28,
             -5
           ],
           [
-            -36,
-            -19
+            -34,
+            -18
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            37,
-            -17
+            34,
+            -16
           ],
           [
-            29,
+            27,
             -3
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -3021,7 +3021,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135168,
+        "bytes": 1854820,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -3034,28 +3034,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_missiles_deterrents_mask.png",
@@ -3083,32 +3083,32 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            -20,
-            -12
+            -18,
+            -11
           ],
           [
-            -2,
-            -18
+            -1,
+            -17
           ],
           [
             12,
             -8
           ],
           [
-            29,
-            -9
+            20,
+            -8
           ],
           [
-            37,
-            9
+            33,
+            8
           ],
           [
-            0,
-            31
+            -2,
+            29
           ],
           [
-            -4,
-            -4
+            -13,
+            -1
           ],
           [
             -23,
@@ -3117,36 +3117,36 @@
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -3179,7 +3179,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2136648,
+        "bytes": 1854600,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -3192,28 +3192,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_missiles_flares_mask.png",
@@ -3241,70 +3241,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            -21,
-            -16
-          ],
-          [
-            -3,
-            0
-          ],
-          [
-            20,
-            -19
-          ],
-          [
-            34,
+            -17,
             -13
           ],
           [
-            38,
-            5
+            -1,
+            0
+          ],
+          [
+            14,
+            -14
+          ],
+          [
+            24,
+            -11
+          ],
+          [
+            34,
+            4
           ],
           [
             0,
-            23
+            21
           ],
           [
-            -16,
-            -2
+            -26,
+            2
           ],
           [
-            -31,
-            -11
+            -27,
+            -10
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -3337,7 +3337,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2123632,
+        "bytes": 1842788,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -3350,28 +3350,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_anti_drone_missiles_gun_mask.png",
@@ -3399,70 +3399,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            56,
-            8
+            52,
+            7
           ],
           [
             -2,
-            21
+            19
           ],
           [
-            -57,
-            8
+            -54,
+            5
           ],
           [
-            -80,
-            -23
+            -74,
+            -21
           ],
           [
-            -58,
-            -49
+            -54,
+            -46
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            57,
-            -49
+            53,
+            -46
           ],
           [
-            79,
-            -23
+            73,
+            -21
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -3495,7 +3495,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2103672,
+        "bytes": 1824940,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -3503,29 +3503,29 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "note": "bare airframe (no hardpoint items): reference",
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_bare_mask.png",
@@ -3553,70 +3553,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            61,
-            19
+            56,
+            17
           ],
           [
             0,
-            31
+            29
           ],
           [
-            -62,
-            19
+            -57,
+            17
           ],
           [
-            -87,
-            -12
+            -81,
+            -11
           ],
           [
-            -62,
-            -42
+            -57,
+            -39
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            61,
-            -42
+            56,
+            -39
           ],
           [
-            86,
-            -12
+            80,
+            -11
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -3649,7 +3649,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2146768,
+        "bytes": 1863136,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -3662,28 +3662,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_anti_drone_anti_drone_mask.png",
@@ -3711,70 +3711,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            61,
-            19
+            56,
+            17
           ],
           [
             0,
-            31
+            29
           ],
           [
-            -62,
-            19
+            -57,
+            17
           ],
           [
-            -87,
-            -12
+            -81,
+            -11
           ],
           [
-            -62,
-            -42
+            -57,
+            -39
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            61,
-            -42
+            56,
+            -39
           ],
           [
-            86,
-            -12
+            80,
+            -11
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -3807,7 +3807,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2146716,
+        "bytes": 1862956,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -3820,28 +3820,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_anti_drone_deterrents_mask.png",
@@ -3869,70 +3869,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            27,
-            3
+            23,
+            2
           ],
           [
             0,
-            -1
+            -3
           ],
           [
-            -41,
-            10
+            -32,
+            7
           ],
           [
             -17,
+            -11
+          ],
+          [
+            -12,
+            -17
+          ],
+          [
+            -2,
+            29
+          ],
+          [
+            18,
+            -21
+          ],
+          [
+            16,
             -12
-          ],
-          [
-            -9,
-            -16
-          ],
-          [
-            0,
-            31
-          ],
-          [
-            20,
-            -23
-          ],
-          [
-            22,
-            -13
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -3965,7 +3965,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2148160,
+        "bytes": 1862704,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -3978,28 +3978,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_anti_drone_flares_mask.png",
@@ -4028,69 +4028,69 @@
         "muzzle": [
           [
             23,
-            -2
-          ],
-          [
-            0,
-            31
-          ],
-          [
-            -26,
             -1
           ],
           [
-            -8,
-            -15
-          ],
-          [
-            -4,
-            -16
-          ],
-          [
             0,
-            23
+            29
           ],
           [
-            5,
+            -24,
+            -1
+          ],
+          [
+            -10,
+            -14
+          ],
+          [
+            -7,
             -17
           ],
           [
+            0,
+            21
+          ],
+          [
+            -1,
+            -14
+          ],
+          [
             9,
-            -15
+            -14
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -4123,7 +4123,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135180,
+        "bytes": 1851304,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -4136,28 +4136,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_anti_drone_gun_mask.png",
@@ -4185,70 +4185,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            61,
-            19
+            56,
+            17
           ],
           [
             0,
-            31
+            29
           ],
           [
-            -62,
-            19
+            -57,
+            17
           ],
           [
-            -87,
-            -12
+            -81,
+            -11
           ],
           [
-            -62,
-            -42
+            -57,
+            -39
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            61,
-            -42
+            56,
+            -39
           ],
           [
-            86,
-            -12
+            80,
+            -11
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -4281,7 +4281,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2146768,
+        "bytes": 1863136,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -4294,28 +4294,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_drones_anti_drone_mask.png",
@@ -4343,70 +4343,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            61,
-            19
+            56,
+            17
           ],
           [
             0,
-            31
+            29
           ],
           [
-            -62,
-            19
+            -57,
+            17
           ],
           [
-            -87,
-            -12
+            -81,
+            -11
           ],
           [
-            -62,
-            -42
+            -57,
+            -39
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            61,
-            -42
+            56,
+            -39
           ],
           [
-            86,
-            -12
+            80,
+            -11
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -4439,7 +4439,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2146716,
+        "bytes": 1862956,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -4452,28 +4452,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_drones_deterrents_mask.png",
@@ -4501,70 +4501,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            27,
-            3
+            23,
+            2
           ],
           [
             0,
-            -1
+            -3
           ],
           [
-            -41,
-            10
+            -32,
+            7
           ],
           [
             -17,
+            -11
+          ],
+          [
+            -12,
+            -17
+          ],
+          [
+            -2,
+            29
+          ],
+          [
+            18,
+            -21
+          ],
+          [
+            16,
             -12
-          ],
-          [
-            -9,
-            -16
-          ],
-          [
-            0,
-            31
-          ],
-          [
-            20,
-            -23
-          ],
-          [
-            22,
-            -13
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -4597,7 +4597,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2148160,
+        "bytes": 1862704,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -4610,28 +4610,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_drones_flares_mask.png",
@@ -4660,69 +4660,69 @@
         "muzzle": [
           [
             23,
-            -2
-          ],
-          [
-            0,
-            31
-          ],
-          [
-            -26,
             -1
           ],
           [
-            -8,
-            -15
-          ],
-          [
-            -4,
-            -16
-          ],
-          [
             0,
-            23
+            29
           ],
           [
-            5,
+            -24,
+            -1
+          ],
+          [
+            -10,
+            -14
+          ],
+          [
+            -7,
             -17
           ],
           [
+            0,
+            21
+          ],
+          [
+            -1,
+            -14
+          ],
+          [
             9,
-            -15
+            -14
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -4755,7 +4755,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135180,
+        "bytes": 1851304,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -4768,28 +4768,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_drones_gun_mask.png",
@@ -4817,7 +4817,7 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            31,
+            30,
             9
           ],
           [
@@ -4825,62 +4825,62 @@
             8
           ],
           [
-            -32,
+            -31,
             9
           ],
           [
-            -55,
-            -9
+            -54,
+            -8
           ],
           [
-            -62,
-            -42
+            -57,
+            -39
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            61,
-            -42
+            56,
+            -39
           ],
           [
-            55,
-            -9
+            52,
+            -8
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -4913,7 +4913,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2146768,
+        "bytes": 1863136,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -4926,28 +4926,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_gun_anti_drone_mask.png",
@@ -4975,7 +4975,7 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            31,
+            30,
             9
           ],
           [
@@ -4983,62 +4983,62 @@
             8
           ],
           [
-            -32,
+            -31,
             9
           ],
           [
-            -55,
-            -9
+            -54,
+            -8
           ],
           [
-            -62,
-            -42
+            -57,
+            -39
           ],
           [
-            -2,
-            -62
+            -1,
+            -58
           ],
           [
-            61,
-            -42
+            56,
+            -39
           ],
           [
-            55,
-            -9
+            52,
+            -8
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -5071,7 +5071,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2146716,
+        "bytes": 1862956,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -5084,28 +5084,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_gun_deterrents_mask.png",
@@ -5133,70 +5133,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            16,
+            14,
             1
           ],
           [
             0,
-            -3
-          ],
-          [
-            -23,
-            5
+            -4
           ],
           [
             -19,
-            -10
+            3
           ],
           [
-            -9,
-            -16
+            -19,
+            -9
           ],
           [
-            0,
-            31
+            -12,
+            -17
           ],
           [
-            20,
-            -23
+            -2,
+            29
           ],
           [
-            22,
+            18,
+            -21
+          ],
+          [
+            18,
             -10
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -5229,7 +5229,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2148160,
+        "bytes": 1862704,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -5242,28 +5242,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_gun_flares_mask.png",
@@ -5299,62 +5299,62 @@
             8
           ],
           [
-            -16,
+            -15,
             -1
           ],
           [
-            -13,
-            -12
+            -14,
+            -11
           ],
           [
-            -4,
-            -16
-          ],
-          [
-            0,
-            23
-          ],
-          [
-            5,
+            -7,
             -17
           ],
           [
+            0,
+            21
+          ],
+          [
+            -1,
+            -14
+          ],
+          [
             13,
-            -12
+            -11
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -5387,7 +5387,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135180,
+        "bytes": 1851304,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -5400,28 +5400,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_gun_gun_mask.png",
@@ -5449,70 +5449,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            37,
-            13
+            34,
+            12
           ],
           [
             -1,
-            14
-          ],
-          [
-            -43,
             13
           ],
           [
-            -64,
-            -9
+            -36,
+            11
           ],
           [
             -57,
-            -38
+            -8
           ],
           [
-            -2,
-            -62
+            -53,
+            -35
           ],
           [
-            51,
+            -1,
+            -58
+          ],
+          [
+            49,
             -32
           ],
           [
-            62,
+            57,
             -8
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -5545,7 +5545,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2146768,
+        "bytes": 1863136,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -5558,28 +5558,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_missiles_anti_drone_mask.png",
@@ -5607,70 +5607,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            37,
-            13
+            34,
+            12
           ],
           [
             -1,
-            14
-          ],
-          [
-            -43,
             13
           ],
           [
-            -64,
-            -9
+            -36,
+            11
           ],
           [
             -57,
-            -38
+            -8
           ],
           [
-            -2,
-            -62
+            -53,
+            -35
           ],
           [
-            51,
+            -1,
+            -58
+          ],
+          [
+            49,
             -32
           ],
           [
-            62,
+            57,
             -8
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -5703,7 +5703,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2146716,
+        "bytes": 1862956,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -5716,28 +5716,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_missiles_deterrents_mask.png",
@@ -5765,70 +5765,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            19,
-            3
+            17,
+            2
           ],
           [
             -1,
-            -1
+            -2
           ],
           [
-            -30,
-            7
+            -23,
+            5
           ],
           [
             -21,
-            -10
+            -9
           ],
           [
-            -13,
+            -15,
             -17
           ],
           [
-            0,
-            31
+            -2,
+            29
           ],
           [
-            26,
-            -21
+            22,
+            -20
           ],
           [
-            24,
-            -10
+            19,
+            -9
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -5861,7 +5861,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2148160,
+        "bytes": 1862704,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -5874,28 +5874,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_missiles_flares_mask.png",
@@ -5924,69 +5924,69 @@
         "muzzle": [
           [
             17,
-            0
+            1
           ],
           [
             -1,
-            14
+            13
           ],
           [
-            -21,
+            -18,
             0
           ],
           [
-            -14,
-            -12
+            -16,
+            -11
           ],
           [
-            -8,
+            -10,
             -17
           ],
           [
             0,
-            23
+            21
+          ],
+          [
+            6,
+            -14
           ],
           [
             14,
-            -17
-          ],
-          [
-            15,
             -11
           ]
         ],
         "smoke": [
           [
             -3,
-            -69
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             3,
-            -69
+            -64
           ],
           [
             0,
-            -49
+            -45
           ],
           [
             3,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -3,
-            -51
+            -47
           ],
           [
             0,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -6019,7 +6019,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2135180,
+        "bytes": 1851304,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -6032,28 +6032,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_cannon_missiles_gun_mask.png",
@@ -6081,70 +6081,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            59,
-            18
+            55,
+            17
           ],
           [
             -3,
-            30
+            28
           ],
           [
-            -63,
-            16
+            -59,
+            15
           ],
           [
-            -88,
-            -15
+            -82,
+            -14
           ],
           [
-            -60,
-            -45
+            -56,
+            -42
           ],
           [
             2,
-            -64
+            -59
           ],
           [
-            62,
-            -43
+            58,
+            -40
           ],
           [
-            87,
+            81,
             -12
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -6177,7 +6177,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2137452,
+        "bytes": 1854936,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -6190,28 +6190,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_anti_drone_anti_drone_mask.png",
@@ -6239,70 +6239,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            59,
-            18
+            55,
+            17
           ],
           [
             -3,
-            30
+            28
           ],
           [
-            -63,
-            16
+            -59,
+            15
           ],
           [
-            -88,
-            -15
+            -82,
+            -14
           ],
           [
-            -60,
-            -45
+            -56,
+            -42
           ],
           [
             2,
-            -64
+            -59
           ],
           [
-            62,
-            -43
+            58,
+            -40
           ],
           [
-            87,
+            81,
             -12
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -6335,7 +6335,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2137344,
+        "bytes": 1855088,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -6348,28 +6348,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_anti_drone_deterrents_mask.png",
@@ -6397,70 +6397,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            11,
-            -5
+            10,
+            -4
           ],
           [
-            -1,
-            -9
+            -2,
+            -11
           ],
           [
-            -38,
-            6
+            -22,
+            0
           ],
           [
-            -12,
-            -14
-          ],
-          [
-            1,
+            -15,
             -13
           ],
           [
-            0,
-            31
+            -4,
+            -15
           ],
           [
-            9,
-            -18
+            -2,
+            29
           ],
           [
-            6,
+            3,
+            -14
+          ],
+          [
+            12,
             -13
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -6493,7 +6493,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2138908,
+        "bytes": 1854940,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -6506,28 +6506,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_anti_drone_flares_mask.png",
@@ -6555,70 +6555,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            7,
-            -10
+            10,
+            -8
           ],
           [
             -3,
-            30
+            28
           ],
           [
-            -21,
-            -6
+            -13,
+            -9
           ],
           [
-            -3,
-            -17
+            -8,
+            -15
+          ],
+          [
+            0,
+            -15
+          ],
+          [
+            0,
+            21
+          ],
+          [
+            -15,
+            -7
           ],
           [
             5,
             -14
-          ],
-          [
-            0,
-            23
-          ],
-          [
-            -7,
-            -12
-          ],
-          [
-            -7,
-            -15
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -6651,7 +6651,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2125500,
+        "bytes": 1842816,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -6664,28 +6664,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_anti_drone_gun_mask.png",
@@ -6713,70 +6713,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            59,
-            18
+            55,
+            17
           ],
           [
             -3,
-            30
+            28
           ],
           [
-            -63,
-            16
+            -59,
+            15
           ],
           [
-            -88,
-            -15
+            -82,
+            -14
           ],
           [
-            -60,
-            -45
+            -56,
+            -42
           ],
           [
             2,
-            -64
+            -59
           ],
           [
-            62,
-            -43
+            58,
+            -40
           ],
           [
-            87,
+            81,
             -12
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -6809,7 +6809,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2137452,
+        "bytes": 1854936,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -6822,28 +6822,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_drones_anti_drone_mask.png",
@@ -6871,70 +6871,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            59,
-            18
+            55,
+            17
           ],
           [
             -3,
-            30
+            28
           ],
           [
-            -63,
-            16
+            -59,
+            15
           ],
           [
-            -88,
-            -15
+            -82,
+            -14
           ],
           [
-            -60,
-            -45
+            -56,
+            -42
           ],
           [
             2,
-            -64
+            -59
           ],
           [
-            62,
-            -43
+            58,
+            -40
           ],
           [
-            87,
+            81,
             -12
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -6967,7 +6967,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2137344,
+        "bytes": 1855088,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -6980,28 +6980,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_drones_deterrents_mask.png",
@@ -7029,70 +7029,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            11,
-            -5
+            10,
+            -4
           ],
           [
-            -1,
-            -9
+            -2,
+            -11
           ],
           [
-            -38,
-            6
+            -22,
+            0
           ],
           [
-            -12,
-            -14
-          ],
-          [
-            1,
+            -15,
             -13
           ],
           [
-            0,
-            31
+            -4,
+            -15
           ],
           [
-            9,
-            -18
+            -2,
+            29
           ],
           [
-            6,
+            3,
+            -14
+          ],
+          [
+            12,
             -13
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -7125,7 +7125,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2138908,
+        "bytes": 1854940,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -7138,28 +7138,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_drones_flares_mask.png",
@@ -7187,70 +7187,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            7,
-            -10
+            10,
+            -8
           ],
           [
             -3,
-            30
+            28
           ],
           [
-            -21,
-            -6
+            -13,
+            -9
           ],
           [
-            -3,
-            -17
+            -8,
+            -15
+          ],
+          [
+            0,
+            -15
+          ],
+          [
+            0,
+            21
+          ],
+          [
+            -15,
+            -7
           ],
           [
             5,
             -14
-          ],
-          [
-            0,
-            23
-          ],
-          [
-            -7,
-            -12
-          ],
-          [
-            -7,
-            -15
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -7283,7 +7283,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2125500,
+        "bytes": 1842816,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -7296,28 +7296,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_drones_gun_mask.png",
@@ -7345,7 +7345,7 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            22,
+            23,
             6
           ],
           [
@@ -7353,62 +7353,62 @@
             5
           ],
           [
-            -30,
-            7
+            -25,
+            6
           ],
           [
             -54,
             -10
           ],
           [
-            -60,
-            -45
+            -56,
+            -42
           ],
           [
             2,
-            -64
+            -59
           ],
           [
-            62,
-            -43
+            58,
+            -40
           ],
           [
-            49,
+            51,
             -9
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -7441,7 +7441,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2137452,
+        "bytes": 1854936,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -7454,28 +7454,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_gun_anti_drone_mask.png",
@@ -7503,7 +7503,7 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            22,
+            23,
             6
           ],
           [
@@ -7511,62 +7511,62 @@
             5
           ],
           [
-            -30,
-            7
+            -25,
+            6
           ],
           [
             -54,
             -10
           ],
           [
-            -60,
-            -45
+            -56,
+            -42
           ],
           [
             2,
-            -64
+            -59
           ],
           [
-            62,
-            -43
+            58,
+            -40
           ],
           [
-            49,
+            51,
             -9
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -7599,7 +7599,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2137344,
+        "bytes": 1855088,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -7612,28 +7612,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_gun_deterrents_mask.png",
@@ -7666,65 +7666,65 @@
           ],
           [
             -1,
-            -6
+            -7
           ],
           [
-            -20,
-            2
+            -12,
+            0
           ],
           [
             -17,
-            -11
+            -10
           ],
           [
-            1,
-            -13
+            -4,
+            -15
           ],
           [
-            0,
-            31
+            -2,
+            29
           ],
           [
-            9,
-            -18
+            3,
+            -14
           ],
           [
-            13,
+            15,
             -10
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -7757,7 +7757,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2138908,
+        "bytes": 1854940,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -7770,28 +7770,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_gun_flares_mask.png",
@@ -7819,70 +7819,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            4,
-            -6
+            6,
+            -4
           ],
           [
             -1,
             5
           ],
           [
+            -8,
+            -5
+          ],
+          [
             -13,
-            -3
-          ],
-          [
-            -10,
-            -13
-          ],
-          [
-            5,
-            -14
+            -12
           ],
           [
             0,
-            23
+            -15
           ],
           [
-            -7,
-            -12
+            0,
+            21
           ],
           [
-            4,
-            -12
+            -15,
+            -7
+          ],
+          [
+            10,
+            -11
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -7915,7 +7915,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2125500,
+        "bytes": 1842816,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -7928,28 +7928,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_gun_gun_mask.png",
@@ -7977,70 +7977,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            29,
+            27,
             10
           ],
           [
-            -3,
-            11
-          ],
-          [
-            -41,
+            -2,
             10
           ],
           [
-            -63,
-            -11
+            -31,
+            8
           ],
           [
-            -54,
-            -39
+            -57,
+            -10
+          ],
+          [
+            -51,
+            -37
           ],
           [
             2,
-            -64
+            -59
           ],
           [
-            49,
-            -30
+            47,
+            -29
           ],
           [
-            57,
+            56,
             -8
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -8073,7 +8073,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2137452,
+        "bytes": 1854936,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -8086,28 +8086,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_missiles_anti_drone_mask.png",
@@ -8135,70 +8135,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            29,
+            27,
             10
           ],
           [
-            -3,
-            11
-          ],
-          [
-            -41,
+            -2,
             10
           ],
           [
-            -63,
-            -11
+            -31,
+            8
           ],
           [
-            -54,
-            -39
+            -57,
+            -10
+          ],
+          [
+            -51,
+            -37
           ],
           [
             2,
-            -64
+            -59
           ],
           [
-            49,
-            -30
+            47,
+            -29
           ],
           [
-            57,
+            56,
             -8
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -8231,7 +8231,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2137344,
+        "bytes": 1855088,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -8244,28 +8244,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_missiles_deterrents_mask.png",
@@ -8297,66 +8297,66 @@
             -1
           ],
           [
-            -2,
+            -1,
             -5
           ],
           [
-            -27,
-            4
+            -16,
+            1
           ],
           [
-            -18,
-            -11
+            -20,
+            -10
           ],
           [
-            -5,
-            -14
+            -8,
+            -15
           ],
           [
-            0,
-            31
+            -2,
+            29
           ],
           [
-            19,
-            -18
+            13,
+            -15
           ],
           [
-            14,
-            -9
+            17,
+            -10
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -8389,7 +8389,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2138908,
+        "bytes": 1854940,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -8402,28 +8402,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_missiles_flares_mask.png",
@@ -8451,70 +8451,70 @@
         "damaged": "damaged",
         "muzzle": [
           [
-            6,
-            -5
-          ],
-          [
-            -3,
-            11
-          ],
-          [
-            -17,
+            8,
             -3
           ],
           [
-            -11,
-            -13
+            -2,
+            10
           ],
           [
-            0,
+            -11,
+            -4
+          ],
+          [
+            -15,
+            -12
+          ],
+          [
+            -4,
             -15
           ],
           [
             0,
-            23
+            21
           ],
           [
-            7,
-            -14
+            -4,
+            -9
           ],
           [
-            5,
+            12,
             -11
           ]
         ],
         "smoke": [
           [
-            -5,
-            -69
+            -4,
+            -64
           ],
           [
             0,
-            -81
+            -75
           ],
           [
             4,
-            -69
+            -64
           ],
           [
             2,
-            -49
+            -45
           ],
           [
             4,
-            -51
+            -47
           ],
           [
             0,
-            -60
+            -56
           ],
           [
             -4,
-            -51
+            -47
           ],
           [
             -2,
-            -49
+            -45
           ]
         ],
         "v": 1
@@ -8547,7 +8547,7 @@
           "landed": 0.0
         },
         "budget": 3145728,
-        "bytes": 2125500,
+        "bytes": 1842816,
         "class": "air",
         "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)",
         "detail_level": "DL7-3",
@@ -8560,28 +8560,28 @@
         "mirror": -1,
         "mounts_m": {
           "nose": [
-            5.59999990463257,
+            5.21,
             0.0,
-            0.800000011920929
+            0.74
           ],
           "rear": [
-            -6.0,
+            -5.58,
             0.0,
-            1.35000002384186
+            1.26
           ],
           "side": [
-            0.600000023841858,
-            1.75,
-            1.10000002384186
+            0.56,
+            1.63,
+            1.02
           ]
         },
         "raw_bytes": 8626176,
         "sample": "air",
-        "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at 0.93 (HELI12)",
         "size_m": [
-          14.0,
-          6.7,
-          3.5
+          13.02,
+          6.23,
+          3.26
         ]
       },
       "mask": "units/g7_vanta_missiles_missiles_gun_mask.png",

@@ -118,10 +118,17 @@ static func _piv(T: Dictionary, c: Vector3, yaw := 0.0, pitch := 0.0, roll := 0.
 	return M.sub(M.sub(T, c + Vector3(0, 0, lift), yaw, pitch, roll), -c)
 
 
-## The hull pose. Body pitch / lift / roll / yaw are applied to the whole model by the pipeline (fact rb.api), so the
-## hull is the model frame; road-wheel suspension travel (bump) is drawn by the running gear itself.
-static func _hull(T: Dictionary, _a: Dictionary, _c: Vector3) -> Dictionary:
-	return T
+## The hull pose. Body pitch / lift / roll / yaw are applied to the whole model by the pipeline (fact rb.api); on top
+## of that the hull (and the turret on it) rocks on its suspension about c while the tracks stay on the ground: hp
+## hull pitch (rad, nose up), hr hull roll (rad), hb bounce (m), set by the pipeline in move12 (g12_rb.gd rock_amp,
+## rbfix12 2026-12-06). Road-wheel suspension travel (bump) is drawn by the running gear itself.
+static func _hull(T: Dictionary, a: Dictionary, c: Vector3) -> Dictionary:
+	var hp := _f(a, "hp")
+	var hr := _f(a, "hr")
+	var hb := _f(a, "hb")
+	if hp == 0.0 and hr == 0.0 and hb == 0.0:
+		return T
+	return M.sub(M.sub(T, c + Vector3(0, 0, hb), 0.0, hp, hr), -c)
 
 
 ## Draws fn(S2, T, a) and scales the result by k about the vehicle origin (for machines that cannot fit at true scale).

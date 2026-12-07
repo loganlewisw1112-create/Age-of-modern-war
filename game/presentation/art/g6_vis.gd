@@ -10,6 +10,7 @@ const CLOAK_OWN_ALPHA := 0.42   # own / allied cloaked stalker: translucent
 const SUB_OWN_ALPHA := 0.55     # own / allied submerged sub: dim, under the surface
 const SUB_TINT := Color(0.55, 0.75, 0.95)
 const DEFAULT_LEVEL_PX := 0.0   # px per height level when the terrain layer publishes no lift (flat draw)
+const Airfield = preload("res://sim/systems/airfield.gd")   # HELI12: static layout_for only (content, no world)
 
 
 ## Art def the viewer pf sees for unit id (g6u entry ent, may be null): the mimic disguise for pf
@@ -89,6 +90,15 @@ static func apron_tiles(af: Dictionary) -> Array:
 	var pv: Array = pad.get("pivot", [0, 0])
 	for c in af.get("slots", []):
 		out.append([Vector2(c) + Vector2(ss, ss) * 0.5, String(pad.file), Vector2(float(pv[0]), float(pv[1]))])
+	# HELI12 (G12 close-out 2026-12-06): the heavy VTOL landing spot of a field whose def has vtol_spot (a_airfield)
+	var sp = (blk.get("spot_pads", {}) as Dictionary).get(String(style), {}).get(str(int(af.get("facing_i", 0)) % 4))
+	if sp is Dictionary and sp.has("file"):
+		var bsz := float(af.get("size", 1))
+		var cell := Vector2i((Vector2(af.get("pos", Vector2.ZERO)) - Vector2(bsz, bsz) * 0.5).round())
+		var r: Rect2 = Airfield.layout_for(String(af.get("def", "")), cell, int(af.get("facing_i", 0))).get("spot", Rect2())
+		if r.has_area():
+			var sv: Array = sp.get("pivot", [0, 0])
+			out.append([r.get_center(), String(sp.file), Vector2(float(sv[0]), float(sv[1]))])
 	return out
 
 

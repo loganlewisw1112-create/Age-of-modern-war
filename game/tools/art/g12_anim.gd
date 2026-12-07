@@ -63,6 +63,7 @@ func _init() -> void:
 		for fn in d.get_files():
 			if fn.ends_with(".png"):
 				d.remove(fn)
+	_clear_icons(dir)
 	var files := int(GEN.save(out, OUT))
 	print("G12_ANIM group=g12_anim units=%d files=%d" % [ids.size(), files])
 	if contact != "":
@@ -74,6 +75,38 @@ func _init() -> void:
 				contact.path_join("anim_%d.png" % n))
 			i += 24
 	quit(0)
+
+
+## rbfix12 (2026-12-06): this group's own stale command icons go too, as its units/*.png do. Only the icons the
+## last run wrote (the "icons" map of the manifest still on disk, read before this run saves over it) are removed;
+## a file another group's manifest names (text "g12_anim/icons/<file>") is left, and nothing else in icons/ is touched.
+## The icons this run makes are written again by GEN.save.
+func _clear_icons(dir: String) -> void:
+	var mp := dir.path_join("manifest.json")
+	if not FileAccess.file_exists(mp):
+		return
+	var old = JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not (old is Dictionary) or not (old.get("icons") is Dictionary):
+		return
+	var others := ""
+	var art := ProjectSettings.globalize_path("res://assets/art")
+	var ad := DirAccess.open(art)
+	if ad != null:
+		for g in ad.get_directories():
+			var gm := art.path_join(g).path_join("manifest.json")
+			if g != "g12_anim" and FileAccess.file_exists(gm):
+				others += FileAccess.get_file_as_string(gm)
+	var n := 0
+	for k in old.icons:
+		var rel := String(old.icons[k])
+		if not rel.begins_with("icons/") or rel.contains("..") or rel.substr(6).contains("/") or not rel.ends_with(".png"):
+			continue
+		if others.contains("g12_anim/" + rel):
+			continue
+		var p := dir.path_join(rel)
+		if FileAccess.file_exists(p) and DirAccess.remove_absolute(p) == OK:
+			n += 1
+	print("G12_ANIM cleared %d old icons" % n)
 
 
 func _unit(out: Dictionary, id: String, src: Dictionary, cells: Array) -> void:
@@ -389,10 +422,11 @@ static func anim12(id: String, spec: Dictionary, img: Image, mask: Image) -> Arr
 		rvs.sort()
 		var rv := float(rvs[rvs.size() / 2]) if not rvs.is_empty() else 3.0
 		var wr := clampf(snappedf(rv / VPM, 0.05), 0.3, 0.8)
-		a61["move12_tile"] = 4.0 / (float(nmv) * wr * deg_to_rad(WHL_DEG))
-		m12["roll"] = {"wheel_r_m": wr, "deg_per_frame": WHL_DEG, "sym": WHL_SYM,
-			"drawn": "five lugs on the tyre and five hub bolts redrawn over each wheel of the picture, turned %d deg a frame" % int(WHL_DEG)}
-		mo.whl = deg_to_rad(WHL_DEG)
+		var wdeg := WHL_TURN / float(nmv)
+		a61["move12_tile"] = 4.0 / (float(nmv) * wr * deg_to_rad(wdeg))
+		m12["roll"] = {"wheel_r_m": wr, "deg_per_frame": wdeg, "sym": WHL_SYM,
+			"drawn": "two pale blocks on the tyre wall joined by a dark bar across the grey hub, redrawn over each wheel of the picture on the move and turn frames, turned %.1f deg a frame (half a turn per cycle; CLOSE12)" % wdeg}
+		mo.whl = deg_to_rad(wdeg)
 	elif walker:
 		var wk: Array = WALK12.get(id, [1.2, 0.3, 0.45])
 		var S := float(wk[0])
@@ -457,8 +491,16 @@ const KICK12 := {"gun": 0.25, "a_ugv": 0.12, "ac": 0.08, "mg": 0.03, "rocket": 0
 const VPM := 9.8            # picture px per metre, vertical (art scale)
 const TRK_PITCH := 0.5      # drawn link pitch, m (a 9 px/m picture cannot show the real ~0.16 m link; one drawn bar = ~3 links)
 const TRK_LINKS := 3.0      # links per 8-frame cycle: 3/8 of a link a frame, so the run reads forward, not strobing back
-const WHL_DEG := 27.0       # wheel turn per frame; 8 x 27 = 216 = 3 x 72, so the 5-fold wheel closes its cycle
-const WHL_SYM := 5
+## Wheels (CLOSE12, owner 2026-12-06, small wheels must read as turning): the CNB APC wheels are about 3 px across
+## the hub, too small for five lugs, so each wheel shows two pale blocks on the tyre wall joined by a dark bar across
+## the grey hub, and turns half a turn per move cycle (the picture repeats every 180 deg, so the cycle closes; with
+## 8 frames that is 22.5 deg a frame, an eighth of the mark spacing, so it reads forward). Edge-on wheels show lugs
+## every 60 deg across the tread (180 = 3 x 60, closes too).
+const WHL_TURN := 180.0     # wheel turn per move cycle, deg
+const WHL_SYM := 2
+const WHL_EDGE_LUG := 60.0  # deg between tread lugs on an edge-on wheel
+const WHL_PALE := Color8(232, 222, 180)
+const WHL_DARK := Color8(22, 22, 20)
 ## Walkers: [stride m per cycle, foot lift m, share of the silhouette height that is leg]
 const WALK12 := {"m_colossus": [1.6, 0.4, 0.45], "x_exo_mule": [0.8, 0.2, 0.3]}
 ## Lateral-sequence walk (Hildebrand): swing starts per leg index, hind A 0, fore A .25, hind B .5, fore B .75; duty .75
@@ -574,14 +616,15 @@ static func _m12_wheels(cell: Image, mc: Image, g: Dictionary) -> Array:
 	return out
 
 
-## One wheel turned by th radians (rolling forward: the top goes forward): tyre lugs and hub bolts redrawn.
+## One wheel turned by th radians (rolling forward: the top goes forward): two pale blocks on the tyre wall and a
+## dark bar across the grey hub joining them (CLOSE12; was five 1 px lugs and five hub bolts, which did not read).
 static func _m12_wheel_px(c0: Color, p: Vector2, wh: Array, th: float) -> Color:
 	var U: Vector2 = wh[1]
 	var V: Vector2 = wh[2]
 	var d := p - Vector2(wh[0])
 	if bool(wh[4]):   # edge-on: lugs across the tread run down at the rim speed
-		var s := d.dot(V.normalized()) / maxf(1.0, V.length()) - th / (TAU / WHL_SYM)
-		return c0.lightened(0.14) if posmod(int(floor(s * 2.0)), 2) == 0 else c0.darkened(0.2)
+		var s := d.dot(V.normalized()) / maxf(1.0, V.length()) - th / deg_to_rad(WHL_EDGE_LUG)
+		return c0.lightened(0.2) if posmod(int(floor(s * 2.0)), 2) == 0 else c0.darkened(0.25)
 	var det := U.x * V.y - U.y * V.x
 	if absf(det) < 0.01:
 		return c0
@@ -591,15 +634,16 @@ static func _m12_wheel_px(c0: Color, p: Vector2, wh: Array, th: float) -> Color:
 	if rho > 1.2:
 		return c0
 	var mat := fposmod(atan2(y, x) + th, TAU)
-	if rho >= 0.6:   # tyre: five lugs, light face and dark gap
-		return c0.lightened(0.16) if int(floor(mat / (TAU / WHL_SYM) * 2.0)) % 2 == 0 else c0.darkened(0.25)
-	if rho < 0.18:
-		return c0.lerp(C_STEEL, 0.2)
+	var da := TAU
 	for b in WHL_SYM:
-		var da := absf(angle_difference(mat, b * TAU / WHL_SYM))
-		if da < 0.45 and rho >= 0.22:
-			return c0.lerp(C_STEEL, 0.6)
-	return c0.lerp(C_STEEL, 0.3)
+		da = minf(da, absf(angle_difference(mat, b * TAU / WHL_SYM)))
+	if rho >= 0.5 and da < 0.6:   # pale block on the tyre wall
+		return c0.lerp(WHL_PALE, 0.8)
+	if rho >= 0.6:
+		return c0.darkened(0.1)   # plain tyre
+	if rho * sin(da) < 0.2:   # dark bar across the hub, along the marks
+		return c0.lerp(WHL_DARK, 0.7)
+	return c0.lerp(C_STEEL, 0.5)   # grey hub
 
 
 ## One phase of the spin layer for one facing: blurred blade streaks over a faint disc, per hub.

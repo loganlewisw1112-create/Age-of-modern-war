@@ -1,12 +1,38 @@
 {
-  "_meta": "G12 slice 10 (Phase III): terrestrial ecology, surface gathering and farms (sim/systems/land12.gd). Used only when the match config has land: true. Numbers are provisional.",
+  "_meta": "G12 slice 10 (Phase III): terrestrial ecology and farms (sim/systems/land12.gd); G12 close-out: timber (sim/systems/timber12.gd, docs/g12/WOOD_DESIGNS.md). Used only when the match config has land: true. Numbers are provisional.",
   "rules": {
     "g12_land": {
       "timber_per_forest_cell": 40.0, "timber_start": 0.8, "regrow": 0.06, "regrow_floor": 0.05,
-      "forage_rate": 1.0, "timber_value": 2.0,
       "fertility": {"grass": 1.0, "forest": 0.4, "dirt": 0.5, "hill": 0.3},
-      "farm_cost": 200, "farm_yield": 30.0, "farm_min_fertility": 0.2, "farm_enemy_range": 8.0,
-      "season": {"summer": 1.0, "winter": 0.0, "mud": 0.8, "storm": 0.9}
+      "farm_cost": 200, "farm_yield": 12.0, "farm_min_fertility": 0.2, "farm_enemy_range": 8.0,
+      "season": {"summer": 1.0, "winter": 0.0, "mud": 0.8, "storm": 0.9},
+      "timber": {
+        "_note": "Timber is a building material. sides: who uses it (Machine never). start_stock: each of those sides at the start. building_frac: timber added to a building's cost, as a share of its credits. wood_works: field works mostly made of wood; they cost wood_works_credits of their credits and wood_works_timber of their credits in timber (salvage and ore unchanged). One log is one unit of woodland. Yield (owner 2026-12-06, 'i want 5-7 timber per log'): a sawn log gives timber_per_log_min to timber_per_log_max boards, one timber each, decided per log from the building id and its count of logs sawn. load: logs a vehicle carries; cut: logs it cuts a second; unload: seconds per cycle of its own unloading (one log onto the pile by crane, or the whole hitch when drop is true). buildings: lane: where the vehicle parks, tiles from the footprint centre at facing 0, nose to +x (the building art); deck: logs the pile holds; xfer: seconds per cycle of the yard's unmanned transfer device (pile or parked vehicle to the saw table); truck: the device reaches the parked vehicle's load; wait: where a loaded vehicle waits while the drop lane still has logs (tiles, like lane). pick, drop: the phase points of every transfer cycle where the log leaves its source and lands. hold: where the yard device waits with its log beside the saw table while the table is busy (it lowers the log on from there). saw: boards sawn a second by the yard worker alone, the driver alone, or both together. Pacing wood12pb 2026-12-06: provisional.",
+        "sides": ["human_a", "human_b", "shadow_coalition"],
+        "start_stock": 400,
+        "building_frac": 0.25,
+        "wood_works": ["guard_tower", "s_sandbags", "s_trench", "a_t7_hmg_nest", "b_pak_nest", "x_tunnel_entrance", "x_bunker_hatch"],
+        "wood_works_credits": 0.3,
+        "wood_works_timber": 0.7,
+        "workers": ["engineer", "b_crew", "x_cell_sapper"],
+        "buildings": {
+          "a_timber_yard": {"vehicle": "a_timber_harwarder", "deck": 20, "lane": [0.40, 1.01], "xfer": 2.4, "truck": true},
+          "b_sawmill": {"vehicle": "b_feller_skidder", "deck": 10, "lane": [0.65, 1.30], "xfer": 2.4, "truck": true, "wait": [3.35, 1.30]},
+          "x_cutters_camp": {"vehicle": "x_log_truck", "deck": 15, "lane": [0.15, 0.84], "xfer": 2.6, "truck": false}
+        },
+        "vehicles": {
+          "a_timber_harwarder": {"load": 12, "cut": 0.8, "unload": 1.6},
+          "b_feller_skidder": {"load": 10, "cut": 0.33, "unload": 3.0, "drop": true},
+          "x_log_truck": {"load": 8, "cut": 0.4, "unload": 1.5}
+        },
+        "pick": 0.35,
+        "drop": 0.75,
+        "hold": 0.64,
+        "saw": {"yard": 1.5, "driver": 0.9, "both": 2.4},
+        "timber_per_log_min": 5,
+        "timber_per_log_max": 7,
+        "reach": 1.6
+      }
     }
   }
 }

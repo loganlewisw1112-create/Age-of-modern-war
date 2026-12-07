@@ -48,6 +48,11 @@ const FLASH := Color8(255, 236, 160)
 const FLASH2 := Color8(255, 178, 72)
 const SMOKE := Color(0.32, 0.31, 0.30, 0.55)
 const LASER := Color(0.55, 0.95, 1.0, 0.85)
+## HELI12 (G12 close-out 2026-12-06, owner pick): the craft is drawn 7% smaller than its 14 m model so it fits the 15 x 7 m
+## roof deck of its Sentinel barracks (it measured 15.5 m across in the landed frame, now 14.4 m; Human B's own sheet in
+## g12_fit is scaled the same, g12_rb_air8_models.gd). Every scene (frames, wreck) is scaled about the ground point under
+## the pivot; rules.g7_vanta.mounts (sim muzzle points) are the model mounts times this scale.
+const SCALE12 := 0.93
 
 
 static func _secs() -> Array:
@@ -265,6 +270,28 @@ static func item(S: Array, T: Dictionary, slot: String, it: String, rp: Array, f
 
 
 # ------------------------------------------------------------------ one frame
+## HELI12: scales every world point of scene S (faces, centroids, decals) about the ground point under the pivot.
+static func _scale12(S: Array, k: float) -> void:
+	for pt in S:
+		pt.sum = (pt.sum as Vector3) * k
+		for fc in pt.f:
+			var wv: PackedVector3Array = fc.w
+			for i in wv.size():
+				wv[i] = wv[i] * k
+			fc.w = wv
+			fc.c = (fc.c as Vector3) * k
+		for d in pt.dec:
+			if d.has("a"):
+				d.a = (d.a as Vector3) * k
+			if d.has("b"):
+				d.b = (d.b as Vector3) * k
+			if d.has("w"):
+				var dw: PackedVector3Array = d.w
+				for i in dw.size():
+					dw[i] = dw[i] * k
+				d.w = dw
+
+
 static func craft(cv, k: int, fname: String, o: Vector2, lo: Array, nfac := 8) -> void:
 	var a := k * TAU / float(nfac)
 	var alt: float = ALT.get(fname, 0.0)
@@ -286,6 +313,7 @@ static func craft(cv, k: int, fname: String, o: Vector2, lo: Array, nfac := 8) -
 		item(S, M.sub(T, REAR_M, PI), "rear", String(lo[2]), rp, fire)
 	if fname == "damaged":
 		_damage(S, T, k)
+	_scale12(S, SCALE12)
 	M.shadow(cv, S, o, 0.34, Vector2(0.25, -0.06))
 	M.render_z(cv, S, o, 71 + k)
 
@@ -324,6 +352,7 @@ static func wreck(cv, k: int, o: Vector2) -> void:
 	for i in 18:
 		var t := float(i) / 18.0
 		M.dpx(sm, M.pose(o, 0.0), Vector3(-0.4 - t * 1.4, 0.2 + t * 0.8, 2.0 + t * 4.0), Color(SMOKE.r, SMOKE.g, SMOKE.b, 0.65 - t * 0.5))
+	_scale12(S, SCALE12)
 	M.shadow(cv, S, o, 0.3, Vector2(0.2, -0.05))
 	M.render_z(cv, S, o, 91 + k)
 
@@ -368,6 +397,11 @@ static func sheet(out: Dictionary, id: String, nfac: int, frames: Array, lo: Arr
 		out.images["wrecks/%s_wreck.png" % id] = wi
 
 
+## HELI12: a model mount as drawn (times SCALE12), [f, r, z] in metres.
+static func _m12(v: Vector3) -> Array:
+	return [snappedf(v.x * SCALE12, 0.01), snappedf(v.y * SCALE12, 0.01), snappedf(v.z * SCALE12, 0.01)]
+
+
 static func combos(which: String) -> Array:
 	if which == "default":
 		return [DEFAULT]
@@ -381,8 +415,9 @@ static func combos(which: String) -> Array:
 
 static func generate(which: String) -> Dictionary:
 	var out := {"images": {}, "manifest": {"version": 1, "tile": [64, 32], "group": "g7_vanta", "g7_detail_level": C.DL.duplicate(true)}}
-	var fx := {"sample": "air", "line": "counter_nanite", "size_m": [14.0, 6.7, 3.5], "scale": "4 m/tile, 9.8 px/m (fact art.scale)",
-		"mounts_m": {"nose": [NOSE_M.x, NOSE_M.y, NOSE_M.z], "side": [SIDE_M.x, SIDE_M.y, SIDE_M.z], "rear": [REAR_M.x, REAR_M.y, REAR_M.z]},
+	var fx := {"sample": "air", "line": "counter_nanite", "size_m": [snappedf(14.0 * SCALE12, 0.01), snappedf(6.7 * SCALE12, 0.01), snappedf(3.5 * SCALE12, 0.01)],
+		"scale": "4 m/tile, 9.8 px/m (fact art.scale); model drawn at %.2f (HELI12)" % SCALE12,
+		"mounts_m": {"nose": _m12(NOSE_M), "side": _m12(SIDE_M), "rear": _m12(REAR_M)},
 		"altitude_m": ALT, "deck_note": "drawn on the barracks roof deck at render alt 0.76 (114 of 150 px)"}
 	for lo in combos(which):
 		var id := "g7_vanta_%s_%s_%s" % lo

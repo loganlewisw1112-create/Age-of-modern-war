@@ -1,0 +1,42 @@
+{
+  "agent": "farm12gb",
+  "lane": "farm12gb: in-game art for Container Grow Lab (a_container_lab) and Vertical Grow Tower (a_grow_tower)",
+  "done": [
+    "Game models tools/art/g12_farm_bld_models_b.gd (from design tools/art/g12_farm_models_b.gd): cut-away working scene per view side (near wall/walkway mirrored for sides 1-2), lit/dark containers, tower lit/unlit, job loops (JF 12 frames, jobs from content/g12/defs_g12_farm.json: lab grower plant/tend/cut + packer pack; tower slot0 seed/tend/pack, slot1 tend/cut), pallet jack trip to the cold store (NJ 32), tray lift cycle (NFL 40: up 0-21, down 22-39), line trays, crate fill and stack (smax 8), carry of a full crate (HM_N 10); clear() and motion() checks.",
+    "Generator tools/art/g12_farm_bld_b.gd (Timber Yard method): 4 sides, closed/damaged/build_0..2, rot_<f>_b (and tower rot_<f>_bo), cropped overlays with dy, FARM12B_ORDER check against a true render, contact sheets; --check-only and --sheets-only (sheets from assets on disk).",
+    "Full regen done under my lock (seq 2275): assets/art/g12_farm_b, 2055 files, 7.4 MB. Log .plan/s12/tmp/farm12gb/regen.log (ended: line FARM12B_CHECK, background job exit 0).",
+    "View presentation/view/farm12_view_b.gd: registers a g71 snap (key farm12b) packing f12 per farm12.contract seq 2212; appearance b/bo; parts list. Container dark when no worker or no power; tower idle (bo, lift parked mr, no line trays) below 2 workers or no power.",
+    "Test tests/test_farm12_art_b.gd: view rules PASS, clearance/motion PASS (run before regen); every_state_on_disk failed only because the regen had not finished then -> rerun needed.",
+    "Need posted seq 2280 for entity_layer.gd + art_catalog.gd, exact lines in .plan/s12/tmp/farm12gb/need_entity_layer.txt.",
+    "Contact sheets: docs/g12/contact/farm/game/b_buildings.png (looked at, fine: closed, working sides 0-3, idle), b_work_lab.png, b_work_tower.png, b_work_lift.png (rebuilt with --sheets-only after the first single b_work.png was unreadable; these three NOT yet looked at)."
+  ],
+  "check_lines": [
+    "FARM12B_CLEAR a_container_lab worst=0.030 at jack 0 v cold store floor, jack frame 14 tests=2620008 fail=0",
+    "FARM12B_MOTION a_container_lab machine=0.94 m hand=0.34 m (packer frame 8) turn=18.8 deg fail=0 (limits 1.25 m, 0.45 m, 50 deg)",
+    "FARM12B_CLEAR a_grow_tower worst=0.005 at ts v seeding conveyor, line frame -1 tests=16700672 fail=0",
+    "FARM12B_MOTION a_grow_tower machine=0.98 m hand=0.40 m (carry frame 1) turn=22.5 deg fail=0",
+    "FARM12B_ORDER worst: lab 0.15% (side 1), tower 0.00% (limit 0.50%)",
+    "FARM12B_CHECK buildings=2 states=2000 fail=0",
+    "test_farm12_art_b (pre-regen): view_rules PASS, clearance_and_motion PASS, every_state_on_disk FAIL (manifest not yet written)"
+  ],
+  "left": [
+    "Rerun: bash tests/run.sh --only=test_farm12_art_b (expect 3 PASS now that the manifest exists).",
+    "Look once at docs/g12/contact/farm/game/b_work_lab.png, b_work_tower.png, b_work_lift.png; fix anything wrong (model edits need a new regen under a new lock fact naming assets/art/g12_farm_b; sheets alone: --sheets-only).",
+    "Lock: regen finished; unlock posted by farm12gb in this handoff (fact lock.assets_regen state unlocked).",
+    "Wait for fact need.applied for seq 2280 (entity_layer.gd, art_catalog.gd G5_GROUPS += g12_farm_b); then the art shows in game.",
+    "Post done farm12gb with the check lines above and the files.",
+    "Open item to report: contract says Lab beds are '3 containers left to right at facing 0'; the art maps bed i to design container CR[i] (r -5.4, -1.9, 1.6), which at facing 0 is right to left on screen. Sim has no geometry so this only matters if someone reads it literally.",
+    "Stale comment: tools/art/g12_farm_bld_b.gd line ~558 still says b_work.png (now three sheets)."
+  ],
+  "next_step": "bash tests/run.sh --only=test_farm12_art_b, then Read docs/g12/contact/farm/game/b_work_lab.png, b_work_tower.png, b_work_lift.png once",
+  "files": [
+    "tools/art/g12_farm_bld_models_b.gd",
+    "tools/art/g12_farm_bld_b.gd",
+    "presentation/view/farm12_view_b.gd",
+    "tests/test_farm12_art_b.gd",
+    "assets/art/g12_farm_b/ (generated)",
+    "docs/g12/contact/farm/game/b_buildings.png, b_work_lab.png, b_work_tower.png, b_work_lift.png",
+    ".plan/s12/tmp/farm12gb/need_entity_layer.txt",
+    ".plan/s12/tmp/farm12gb/regen.log, prev.log, order/, contact/ (scratch)"
+  ]
+}

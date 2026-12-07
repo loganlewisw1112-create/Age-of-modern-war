@@ -1,0 +1,23 @@
+{
+  "agent": "ai12b",
+  "when": "2026-12-06 10:30Z, on budget.handoff_now",
+  "status": "lane ai12 finished: all five steps done; nothing is running (the final chain bh32v8a8y ended at 10:26Z and its results are in the doc)",
+  "files_changed": [
+    "sim/ai/strike12.gd: _met() replaces strike-on-first-contact in the form and flank phases (the whole wave turns on the enemy it sees, carries on with the plan when the fight is over; strike at once within STRIKE_NEAR 18 of the target; fight time added to the allowed time); _hits(); constants STRIKE_NEAR, CLEAR_SECS; header comment",
+    "sim/ai/depth_ai12.gd: OPEN_SECS 240 / OPEN_RESERVE 2000 via _reserve(w) for courses, kits, upgrades, and for hardening a building not under fire; has_own_job(e) keeps sappers, medics, drone teams, fire controllers off courses; header comment",
+    "docs/g12/close12/ai12.md: written (what it does, run table, changes and why, off-hash check, how checked, not done)"
+  ],
+  "checks": {
+    "tests": "bash tests/run.sh --only=test_tactical12,test_depth12,test_ops12,test_doctrine12,test_ai,test_supply12,test_land12,test_det7,test_ai12_depth,test_ai12_ops,test_ai12_strike -> RESULT pass=80 fail=0 files=11, TESTS OK (final code, .plan/s12/tmp/ai12b/t6.txt)",
+    "off_hashes": "base 14000 ticks: seed1 6ee9c0407535, seed2 9e73727e09b4, seed3 6520b431c8fe, seed4 hb-vs-machine 9dfd6f4aef29, seed5 08f5ed47fe37: all equal the baseline, before and after the close-out edits (hash_*.txt, hash3_*.txt)",
+    "determinism": "seed 1 run twice, same hash: base, ops (set2), tac (set3), depth, all (set4)"
+  },
+  "run_table_files": "set2_*.txt (hooks, before fixes), set3_tac_*.txt, set4_{depth,all}_*.txt (after), noai_depth_*.txt (depth system without layer); summarise with node .plan/s12/tmp/ai12b/table.mjs <files>",
+  "not_done": [
+    "tac: 28 of 30 planned waves are called home by the army module before striking; only 1 flank completed; fewer launches (34 vs 49)",
+    "all options on launches 21 waves vs 36 in base (ops alone 26)",
+    "cover only at halts, not while moving",
+    "officer-led approach marches replaced while tactical_ai is on",
+    "no proc_city_m run (breaching measured once only)"
+  ]
+}

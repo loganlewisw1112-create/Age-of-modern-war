@@ -1,0 +1,117 @@
+{
+  "_meta": "G12 close-out farms (owner approved 2026-12-07, .plan/s12/tmp/orch/farm12_build.md; sheets docs/g12/contact/farm/farm_human_a_1.png and _2.png): the four Human A farm buildings and their rules. Used only with the Land use option (land: true); sim/systems/farm12.gd refuses them otherwise. They make food, counted in whole bins (Field Farm) or crates (the others). Cost: credits here, plus a quarter of that in timber (timber12 building_frac).",
+  "buildings": {
+    "a_field_farm": {
+      "name": "Field Farm",
+      "faction": "human_a",
+      "size": 5,
+      "hp": 600,
+      "armor": "building",
+      "sight": 6,
+      "power": 0,
+      "buildable": true,
+      "requires": [],
+      "hotkey": "F",
+      "cost": {"credits": 250, "salvage": 0, "ore": 0},
+      "build_time": 30,
+      "farm12": true,
+      "produces": []
+    },
+    "a_greenhouse": {
+      "name": "Greenhouse",
+      "faction": "human_a",
+      "size": 3,
+      "hp": 400,
+      "armor": "building",
+      "sight": 5,
+      "power": -5,
+      "buildable": true,
+      "requires": [],
+      "hotkey": "G",
+      "cost": {"credits": 450, "salvage": 0, "ore": 0},
+      "build_time": 45,
+      "farm12": true,
+      "produces": []
+    },
+    "a_container_lab": {
+      "name": "Container Grow Lab",
+      "faction": "human_a",
+      "size": 4,
+      "hp": 700,
+      "armor": "building",
+      "sight": 5,
+      "power": -10,
+      "buildable": true,
+      "requires": [],
+      "hotkey": "K",
+      "cost": {"credits": 700, "salvage": 0, "ore": 0},
+      "build_time": 45,
+      "farm12": true,
+      "produces": []
+    },
+    "a_grow_tower": {
+      "name": "Vertical Grow Tower",
+      "faction": "human_a",
+      "size": 4,
+      "hp": 900,
+      "armor": "building",
+      "sight": 8,
+      "power": -15,
+      "buildable": true,
+      "requires": [],
+      "hotkey": "V",
+      "cost": {"credits": 1200, "salvage": 0, "ore": 0},
+      "build_time": 75,
+      "farm12": true,
+      "produces": []
+    }
+  },
+  "rules": {
+    "g12_farm": {
+      "_note": "sides: who has farm buildings. workers: the only units that work there (Work Crew). enemy_range: tiles from the building centre; an enemy unit inside stops the work. Per building: slots (workers, filled in order), beds (Lab: 3 containers, slot i in container i/2), speed: work speed by workers in the building (Lab: by workers in that container), need2: idle below 2 workers. fertile: speed times the ground under it (grass 1, dirt 0.5, other 0), min_fertile: share of grass or dirt cells needed to place it. power: none, half (half speed without power) or need (stops without power). season: speed by season. cycle: seconds at full speed of the four crop stages (plant, young, growing, ripe and harvest). items: bins or crates filled in the harvest stage, max: heads or fruit per bin or crate, food: food per full bin or crate (added when it reaches the store), mv: seconds to carry it there, smax: stack shown. Full speed food per 10 s = items x food x 10 / sum(cycle). jobs: per slot the job in each stage; alone: the jobs of a worker working alone (in its container for the Lab). machine: the machine state in each stage. loop: seconds of one loop of each job's work animation.",
+      "sides": ["human_a"],
+      "workers": ["engineer"],
+      "enemy_range": 8.0,
+      "reach": 1.6,
+      "loop": {"drive": 4.0, "plant": 2.0, "carry": 3.0, "hoe": 2.0, "cut": 2.0, "pack": 2.5, "store": 3.0, "tend": 3.0,
+        "pick": 2.5, "run": 4.0, "stack": 3.0, "seed": 3.0},
+      "buildings": {
+        "a_field_farm": {
+          "slots": 8, "beds": 1, "speed": [0.2, 0.36, 0.5, 0.62, 0.73, 0.83, 0.92, 1.0],
+          "fertile": true, "min_fertile": 0.5, "power": "none",
+          "season": {"summer": 1.0, "mud": 0.8, "storm": 0.9, "winter": 0.0},
+          "cycle": [24, 24, 24, 48], "items": 6, "max": 12, "food": 60, "mv": 3.0, "smax": 6,
+          "jobs": [["drive", "drive", "drive", "drive"], ["plant", "hoe", "hoe", "cut"], ["carry", "hoe", "hoe", "pack"],
+            ["plant", "hoe", "hoe", "cut"], ["store", "store", "store", "store"], ["carry", "hoe", "hoe", "cut"],
+            ["carry", "hoe", "hoe", "cut"], ["carry", "hoe", "hoe", "cut"]],
+          "alone": ["plant", "hoe", "hoe", "cut"],
+          "machine": ["plant", "water", "water", "harvest"], "idle": "shed", "move": "lift", "machine_crew": 2
+        },
+        "a_greenhouse": {
+          "slots": 4, "beds": 1, "speed": [0.35, 0.62, 0.83, 1.0], "power": "half",
+          "season": {"summer": 1.0, "mud": 1.0, "storm": 0.9, "winter": 0.8},
+          "cycle": [10, 20, 20, 70], "items": 24, "max": 10, "food": 10, "mv": 2.0, "smax": 8,
+          "jobs": [["plant", "tend", "tend", "pick"], ["plant", "tend", "tend", "tend"], ["carry", "run", "run", "run"],
+            ["stack", "stack", "stack", "stack"]],
+          "alone": ["plant", "tend", "tend", "pick"],
+          "machine": ["wait", "tend", "tend", "pick"], "idle": "wait", "move": "cart", "machine_crew": 1
+        },
+        "a_container_lab": {
+          "slots": 6, "beds": 3, "speed": [0.5, 1.0], "power": "need",
+          "season": {},
+          "cycle": [20, 30, 30, 40], "items": 12, "max": 6, "food": 6, "mv": 2.5, "smax": 8, "jack": 6.0,
+          "jobs": [["plant", "tend", "tend", "cut"], ["pack", "pack", "pack", "pack"]],
+          "alone": ["plant", "tend", "tend", "cut"],
+          "machine": ["rest", "rest", "rest", "rest"], "idle": "rest", "move": "jack", "machine_crew": 1
+        },
+        "a_grow_tower": {
+          "slots": 2, "beds": 1, "speed": [0.0, 1.0], "need2": true, "power": "need",
+          "season": {},
+          "cycle": [20, 30, 30, 40], "items": 16, "max": 12, "food": 12, "mv": 2.0, "smax": 8, "trays": 5,
+          "jobs": [["seed", "tend", "tend", "pack"], ["tend", "tend", "tend", "cut"]],
+          "machine": ["up", "park", "park", "down"], "idle": "park", "move": "", "machine_crew": 2
+        }
+      }
+    }
+  }
+}

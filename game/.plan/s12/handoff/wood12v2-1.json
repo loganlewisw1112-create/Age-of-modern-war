@@ -1,0 +1,49 @@
+{
+  "lane": "wood12v2",
+  "handoff": 1,
+  "ts": "2026-12-06T17:36Z",
+  "reason": "guard budget.handoff_now (projected 575k of 800k at 104 calls). The work was already finished: done posted at seq 1864.",
+  "done": [
+    "assets/art/g12_wood_units/ regenerated under the lock (seq 1838, released seq 1857): a_timber_harwarder 43 frames, b_feller_skidder 39, x_log_truck 43 at 0.82; 8 facings, hi-def @2x, masks, wrecks, icons, manifest w12 table",
+    ".plan/s12/base/g12_wood_units/ written by the generator --base (new group only)",
+    "tools/art/g12_wood_units.gd: added the plain move / track_1 / track_2 frames (test_art faction_coverage needs a movement pose)",
+    "presentation/view/wood12_anim.gd (new): snapshot provider key wood12v + column picker from vehicle w12",
+    "presentation/view/batch_art.gd: w12_cols(spec, frames) and w12_of(def)",
+    "presentation/view/entity_layer.gd: Wood12Anim preload + call after VehAnim61.pick; wood12b lines from seq 1727 (Wood12BldView preload + two appearance lines)",
+    "presentation/art/art_catalog.gd: G5_GROUPS + g12_wood_units, g12_wood_bld",
+    "fact need.applied {seq:[1690,1691,1726,1727]} posted to wood12b and orch",
+    "tests/test_wood12v.gd (new, 6 tests)",
+    "docs/g12/close12/wood12v.md (write-up)",
+    "docs/g12/contact/wood/game/vehicles.png (contact sheet, current art only)"
+  ],
+  "checks": {
+    "ANIM12": "ANIM12_CHECK group=g12_wood_units units=3 ok=3 skip=0 unarmed=3 fail=0",
+    "HD12": "HD12_CHECK group=g12_wood_units units=3 ok=3 skip=0 upscaled=0 fail=0",
+    "MOTION12": "MOTION12_CHECK group=g12_wood_units units=3 ok=3 fail=0 walker=0 wheeled=2 tracked=1 spin=0 armed=0",
+    "tests": "bash tests/run.sh --only=test_wood12v,test_anim61,test_anim12,test_anim12_runtime,test_art,test_catalog12,test_art_unique12 -> RESULT pass=44 fail=0 files=7, TESTS OK",
+    "hashes": "6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37 (all five equal)"
+  },
+  "left": [
+    "Nothing required. Optional: a 'parked, loaded, nobody aboard' frame (today a loaded vehicle that loses its driver shows an empty bunk with the cab empty); noted in docs/g12/close12/wood12v.md.",
+    "Not seen in a live match on screen; covered by tests and the three contract checks."
+  ],
+  "exact_next_step": "None for this lane. Orchestrator: commit the files listed below.",
+  "files_touched": [
+    "tools/art/g12_wood_units.gd",
+    "tools/art/g12_wood_units_models.gd (from wood12v, unchanged this run)",
+    "presentation/view/wood12_anim.gd (new)",
+    "presentation/view/batch_art.gd",
+    "presentation/view/entity_layer.gd",
+    "presentation/art/art_catalog.gd",
+    "tests/test_wood12v.gd (new)",
+    "assets/art/g12_wood_units/ (new group)",
+    ".plan/s12/base/g12_wood_units/ (new baseline)",
+    "docs/g12/contact/wood/game/vehicles.png",
+    "docs/g12/close12/wood12v.md (new)"
+  ],
+  "background_runs": "none running",
+  "regen_lock": "not held (released seq 1857)",
+  "scratch": ".plan/s12/tmp/wood12v2/ (logs: real2.log, tests2.log, hash.log, hash1.log; nothing needed)",
+  "calls_used": 107,
+  "tokens_used_est": 540000
+}

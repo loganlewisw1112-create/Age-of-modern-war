@@ -1,0 +1,39 @@
+{
+  "agent": "farm12da",
+  "lane": "Human A Field Farm and Greenhouse design sheets",
+  "done": [
+    "Research: 6 web searches (Venlo greenhouse dimensions, JD 4066R, hose-reel traveller, high-wire tomatoes, pallet bins) and 5 Bing image searches viewed in the browser pane (Venlo roof vents, pipe-rail trolleys, hose reels, 2-row transplanters, cabbage harvest conveyor). Sources listed in .plan/s12/tmp/farm12da/farm_a.md.",
+    "tools/art/g12_farm_models_a.gd: Field Farm 5x5 (cabbage field, compact tractor with loader forks, 2-row transplanter, harvest trailer with side conveyor boom, hose reel + rain-gun cart, pallet bins, reefer cold store, shed, weather station), Greenhouse 3x3 (Venlo glasshouse, high-wire tomato rows, heating-pipe rails, scissor pipe-rail trolleys, crate cart, pallets, head house, flue, buffer tank), Work Crew working poses (crew(): cut, plant, drive, pack, hoe, pick, tend, push, carry, tray, stack, 2 key frames each). Owner change applied: Field Farm up to 8 workers (FIELD_SLOTS), Greenhouse up to 4 (GH_SLOTS). Parses.",
+    "tools/art/g12_farm_designs_a.gd: one sheet, per building: 2x detail + 4 facings, how-it-works steps + growth close-up, work growing with 1/2/4/6/8 (field) and 1-4 (greenhouse) workers, job key frames, building on its tile grid + notes + proposed rules. Greenhouse glass drawn see-through by mixing renders with and without glass. Prints footprint reach (both OK: field 9.87/10, greenhouse 5.97/6). Parses.",
+    "docs/g12/contact/farm/farm_human_a_1.png written (3526x5634) by the run BEFORE the last two edits (see left).",
+    ".plan/s12/tmp/farm12da/farm_a.md: full write-up (sheet, real basis, steps, workers, speed tables, proposed rules table, open questions, sources)."
+  ],
+  "left": [
+    "Rerun the sheet so it includes the last two edits: greenhouse job cells (tomato row moved behind the worker, heating pipes added, worker faces the row) and leafy tomato rows (canopy from 0.98 m, crowns on top, bare stems below).",
+    "Look at the greenhouse job-cell row and one greenhouse step once at full resolution; fix if the picker/crop worker is still hidden.",
+    "Post done farm12da with summary and files."
+  ],
+  "exact_next_step": "cd \"/c/Users/logan/Downloads/Age of Modern War/G11.1_Dev/g11_baseline/game\" && \"$G\" --headless --path . -s tools/art/g12_farm_designs_a.gd   (writes docs/g12/contact/farm/farm_human_a_1.png, ~20 s; expect two 'footprint ... OK' lines). Then crop rows near y 4400-5000 with python/PIL into .plan/s12/tmp/farm12da/ and Read it.",
+  "files_touched": [
+    "tools/art/g12_farm_models_a.gd",
+    "tools/art/g12_farm_designs_a.gd",
+    "docs/g12/contact/farm/farm_human_a_1.png",
+    ".plan/s12/tmp/farm12da/farm_a.md",
+    ".plan/s12/tmp/farm12da/ (run.log, v_*.png review crops, scratch farm_human_a_1.png)"
+  ],
+  "web_sources": [
+    "https://www.bigdutchman.asia/uploads/leaflet/e-horticulture-brochure-2024.pdf",
+    "https://prospiant.com/products/growing/greenhouses/venlo-pro",
+    "https://www.agriculture-xprt.com/products/venlogreenhouses-443512",
+    "https://www.tractordata.com/farm-tractors/007/5/7/7575-john-deere-4066r-dimensions.html",
+    "https://content.ces.ncsu.edu/selection-and-management-of-efficient-self-propelled-gun-traveler-irrigation-system",
+    "https://www.tractorhouse.com/listing/for-sale/220208271/2026-kifco-e110g-irrigation-equipment",
+    "https://edepot.wur.nl/507532",
+    "https://www.aces.edu/?p=109460",
+    "https://www.schoellerallibert.com/us/products/2310500",
+    "Bing image searches (browser pane): venlo glasshouse exterior roof vents open; greenhouse pipe rail trolley harvest tomatoes; hose reel irrigation traveller gun cart; compact tractor vegetable transplanter; cabbage harvest aid conveyor tractor trailer bins"
+  ],
+  "web_budget_used": "6 searches of 10, 0 fetches of 8 (5 image-search pages viewed in the browser pane)",
+  "open_questions_for_owner": "In farm_a.md: does the Depot farmstead stay; cabbages vs grain; greenhouse power 5; pay per bin/crate vs trickle; winter crew; quarter-timber rule; 5 cutters vs real 6-10.",
+  "not_verified": "No real-photo dimension for the harvest boom length or reel size (drawn from pictures, about 5 m boom, 1.8 m drum). Worker poses checked only as still key frames, no animation strips. No in-game sprites."
+}

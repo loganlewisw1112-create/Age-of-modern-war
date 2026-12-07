@@ -1,0 +1,42 @@
+{
+ "agent": "farm12ga5",
+ "lane": "farm12ga",
+ "calls_used": 67,
+ "tokens_used_est": 560000,
+ "running_processes": "none (no Godot process left running)",
+ "locks_held": "none (no fact lock.assets_regen taken; nothing written under assets/)",
+ "done": {
+  "tools/art/g12_farm_bld_models_a.gd": "Parses. FIELD moves: store hand slot 4 at (-3.3,-2.6) yaw -PI/2; carriers (slots 2,5,6,7) one lane at f -2.65, r -3.15/-1.95/-4.35/-5.55 all facing -r; cut slot 1 to (-2.6,-9.45) yaw +PI/2; hoe slot 7 (0.6,-4.0); GUN_F1 -3.0; new GUN_R -0.9 (gun lane, cart + hose); new REEL_F -7.4 (hose reel moved, clear obstacle and hose rod follow it); HAND_BIN (-4.35,-2.0). Riders: consts SEAT_F -1.55, SEAT_Z 0.78, rider_keys key 0 bend 0.0 (upright); new _planter(S,T) = D.transplanter + two raised seat pads (used by 'planter' and 'parked'). GREENHOUSE working scene (_gh_static only; 'full' = D.greenhouse untouched, so closed/idle/build pictures keep full height): consts ROW_CUT 1.3, HOUSE_CUT 1.2; tomato rows clipped at 1.3 m by new _zclip/_clip_poly (world-z section cut of faces, lines, polys, pixels) plus dark leaf lids; frame: far-wall columns/chord/gutter full height, inner roof members (inner gutters, chords, ridges) left off, inner and near columns stop at ROW_CUT; head house cut to 1.2 m with lid and team mark lowered unless it is in the far corner (cut unless nf<0 and nr>0), flue/air handler/mast dropped when cut; buffer tank cut to 1.2 m with cap unless in the far corner (nf<0 and nr<0); tank and door split into _gh_tank/_gh_door.",
+  "tools/art/g12_farm_bld_a.gd": "only change: gun part anchor uses FB.GUN_R. Parses.",
+  "presentation/view/farm12_view_a.gd": "NEW, parses. KEY farm12a, DEFS a_field_farm/a_greenhouse, snapshot bed has 10 ints (adds gp*1000), own MST list [\"\",shed,plant,water,harvest,lift,wait,tend,pick,cart]. appearance: field 'b', greenhouse 'b<stage>'. Field: plant -> k_q p_q it + riders r0/r1 (slots 1/3 job plant); harvest -> i=floor(gp*6): i0 k_q, u<0.8 kb<i-1>_<m> (m 0 if u<0.4), else k_q; t_q + ip + tk_q_j (slot 2 pack); lift -> kl<store%6>_<p*NL> + t_QSTOP[n+1] + ip; water -> kw + g_<gp*NG>; else ms; 'g' unless watering; f_<fill> stage 3 + shed; s_<store> (store%6 during lift); bands via BAND_Q [5,10,25,20,35,39] (rig) or gp*6 (hand); lone worker uses slot 0 pictures; drive skipped. Greenhouse: tend (k<=1)/pick (k0) -> t<k>_<job>_<q> + u<k>_<job>_<q>_<j>, else tw<k>; slot 2 run/carry with mv>=0 pushes cart c_<mv*NC> (else 'c'); k_<store> (+1, wrapping at smax, once mv>=0.5 while pushed); on-foot w<k>_<job>_<j> / w<k>_i.",
+  "tests/test_farm12_art_a.gd": "NEW. view_rules, picker_matches_the_art (incl. BAND_Q vs hitch path), every_state_on_disk, clearance_and_motion."
+ },
+ "check_lines": [
+  "CLEAR a_field_farm worst=0.010 at slot 1 cut hand v trailer, frame 0 n=15880088 fail=0",
+  "MOTION a_field_farm mach=1.13 hand=0.43 (slot 2 carry frame 4) turn=45.0 fail=0",
+  "CLEAR a_greenhouse worst=0.050 at crate cart v pallet stack, cart frame 8 n=850965 fail=0",
+  "MOTION a_greenhouse mach=0.52 hand=0.45 (cart pusher frame 4) turn=45.0 fail=0",
+  "FARM12A_VISIBLE a_field_farm worst=20 at side 3 gun (all four sides fail=0; riders min 41; workers min 42)",
+  "FARM12A_VISIBLE a_greenhouse worst=42 at side 1 w2_run (all four sides fail=0)",
+  "FARM12A_VISIBLE fail=0",
+  "tests/run.sh --only=test_farm12_art_a: pass=3 fail=1 (only every_state_on_disk fails: no manifest yet, regen not run)"
+ ],
+ "notes_for_doc": "Gun parked is exactly at the part limit (20 px) from side 3 (shed roof); seat raised 0.23 m on pads because the tray rack shelves hid seated riders (seat-only raise to 0.85 reached 37 px); greenhouse residual loss after the row cut was the overhead roof members crossing workers, so they were left off with the roof (dollhouse); layout moves listed above. Plus the open items from farm12ga4 step 9 (fast bin trip, uneven stops, implement swaps without a shed drive, tractor+trailer boxes touching at turns q 9-16 and 24-31, cart runner steps follow the cart).",
+ "left": [
+  "5. Preview regen one side: W=\"$(pwd -W)\"; godot --headless --path . -s tools/art/g12_farm_bld_a.gd -- \"--out=res://.plan/s12/tmp/<id>/prev/\" --rots=0 \"--contact=$W/.plan/s12/tmp/<id>/contact\" in the background (status every 4 min); look once at the contact sheet.",
+  "6. fact lock.assets_regen naming assets/art/g12_farm_a; full regen in background (status every 4 min, likely 40-60 min); check FARM12A_CHECK line fail=0; unlock.",
+  "7. need post + .plan/s12/tmp/<id>/need_entity_layer.txt mirroring .plan/s12/tmp/farm12gb/need_entity_layer.txt: const Farm12ViewA = preload(\"res://presentation/view/farm12_view_a.gd\"); appearance block with Farm12ViewA; push when appearance == 'b' or appearance.begins_with('b') for greenhouse b0..b3; _push_farm12a with ids -(4000000 + id*64 + i); art_catalog G5_GROUPS += 'g12_farm_a'.",
+  "8. bash tests/run.sh --only=test_farm12_art_a,test_farm12; look once at docs/g12/contact/farm/game/a_*.png.",
+  "9. docs/g12/close12/farm12ga.md in plain words, then `done farm12ga` with the check lines and files."
+ ],
+ "exact_next_step": "Start the one-side preview regen (step 5) in the background with run_in_background and post a waiting status.",
+ "files_touched": [
+  "tools/art/g12_farm_bld_models_a.gd",
+  "tools/art/g12_farm_bld_a.gd",
+  "presentation/view/farm12_view_a.gd (new)",
+  "tests/test_farm12_art_a.gd (new)",
+  ".plan/s12/tmp/farm12ga5/* (scratch: chk.gd, look.gd, gh_look.png, seat.gd, ghvis.gd, q.gd, vis.txt)",
+  ".plan/s12/handoff/farm12ga5.json"
+ ],
+ "not_touched": "no assets written, no lock taken, no farm12gb file, entity_layer.gd or art_catalog.gd edited, no existing test edited, no git"
+}

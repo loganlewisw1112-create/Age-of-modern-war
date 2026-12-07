@@ -24,6 +24,7 @@ var pick_def := ""
 var mode := "place"
 var facing := 0.0
 var built := true
+var free_place := false           # G12: Free placement box (placed entities get "free": true, MapIO.validate skips them)
 var selected := -1                # index into scenario.entities
 var _a = null                     # formation anchor
 var _move_from = null
@@ -69,6 +70,9 @@ func setup(editor) -> void:
 	_facing_label = HT.make_label("", HT.TEXT, 14)
 	fr.add_child(_facing_label)
 	W.check(self, "Built (off = foundation)", built, func(on: bool): built = on)
+	var fc := W.check(self, "Free placement", free_place, func(on: bool): free_place = on)   # G12
+	fc.name = "ED2FreePlacement"
+	fc.tooltip_text = "Place units and buildings on any ground (water, cliffs, rock), overlapping allowed, with no placement rules. The map remembers each one, so it saves, loads and plays with them where you put them."
 	W.note(self, "Click to place. Symmetry copies go to the nearest player's side. Right-click cancels.")
 	sel = UnitsSel.new()
 	add_child(sel)
@@ -254,8 +258,8 @@ func place_at(origin: Vector2i) -> int:
 		if o.x < 0 or o.y < 0 or o.x + s > int(ed.doc.map.w) or o.y + s > int(ed.doc.map.h):
 			continue
 		var owner := current_slot() if k == 0 else M.nearest_slot(players, o)
-		var why := M.place_reason(ed.doc.map, pick_kind, pick_def, o)   # G5 (ED5): ships on water, shore rules
-		if why == "" and is_field(pick_kind, pick_def):
+		var why := "" if free_place else M.place_reason(ed.doc.map, pick_kind, pick_def, o)   # G5 (ED5): ships on water, shore rules
+		if why == "" and not free_place and is_field(pick_kind, pick_def):
 			why = Airfield.site_ok(ed.view.world, pick_def, o, facing_i())   # G6 airfield v2: apron + runway room
 		if why != "":
 			ed.status(why, HT.YELLOW)
@@ -263,6 +267,8 @@ func place_at(origin: Vector2i) -> int:
 		var ent := M.make_entity(pick_kind, pick_def, owner, o, facing, built)
 		if is_field(pick_kind, pick_def):
 			ent["facing_i"] = facing_i()
+		if free_place:
+			ent["free"] = true   # G12: saved with the map; MapIO.validate skips its ground and overlap rules
 		ents().append(ent)
 		n += 1
 	return n

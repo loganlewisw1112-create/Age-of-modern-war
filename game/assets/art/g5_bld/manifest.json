@@ -691,6 +691,43 @@
         }
       }
     },
+    "spot_note": "HELI12: spot_pads.<style>.<facing_i> is a SPOT_N x SPOT_N tile pad centred on the canvas pivot; draw it at the centre of Airfield.layout_for(def, cell, facing_i).spot",
+    "spot_pads": {
+      "a": {
+        "0": {
+          "file": "strips/a_f0_spot.png",
+          "pivot": [
+            166,
+            86
+          ],
+          "tiles": 5
+        },
+        "1": {
+          "file": "strips/a_f1_spot.png",
+          "pivot": [
+            166,
+            86
+          ],
+          "tiles": 5
+        },
+        "2": {
+          "file": "strips/a_f2_spot.png",
+          "pivot": [
+            166,
+            86
+          ],
+          "tiles": 5
+        },
+        "3": {
+          "file": "strips/a_f3_spot.png",
+          "pivot": [
+            166,
+            86
+          ],
+          "tiles": 5
+        }
+      }
+    },
     "strip_spacing": 4,
     "strip_width": 3,
     "styles": {
@@ -1928,10 +1965,10 @@
         "variants": ""
       },
       "pivot": [
-        70,
-        58
+        102,
+        74
       ],
-      "size": 2,
+      "size": 3,
       "states": {
         "build_0": {
           "file": "buildings/b_forward_helipad_build_0.png",
@@ -2204,10 +2241,10 @@
         "variants": ""
       },
       "pivot": [
-        70,
-        58
+        102,
+        74
       ],
-      "size": 2,
+      "size": 3,
       "states": {
         "build_0": {
           "file": "buildings/b_helipad_build_0.png",
@@ -3387,16 +3424,16 @@
     "buildings/b_field_hospital_built_mask.png": "018aa982b6edb653aa9f2039d0505b13",
     "buildings/b_field_hospital_damaged.png": "cf49c763f30aae4e622d3dcfccb0738b",
     "buildings/b_field_hospital_damaged_mask.png": "018aa982b6edb653aa9f2039d0505b13",
-    "buildings/b_forward_helipad_build_0.png": "7a918dcd19df191386d2b63bac2845d6",
-    "buildings/b_forward_helipad_build_0_mask.png": "fe2eaf18fc1c39f262916bcb8c89bcfc",
-    "buildings/b_forward_helipad_build_1.png": "5658df5e111e1ab281c7d7a687f40f58",
-    "buildings/b_forward_helipad_build_1_mask.png": "fe2eaf18fc1c39f262916bcb8c89bcfc",
-    "buildings/b_forward_helipad_build_2.png": "0f5b76ecd030dddd862278817d2df150",
-    "buildings/b_forward_helipad_build_2_mask.png": "fe2eaf18fc1c39f262916bcb8c89bcfc",
-    "buildings/b_forward_helipad_built.png": "20734d1018826c42ff05c9cfa12ab653",
-    "buildings/b_forward_helipad_built_mask.png": "49f6d89f873c4c266fbef04c97e45c82",
-    "buildings/b_forward_helipad_damaged.png": "3c10cc3290715df43d8482422577be15",
-    "buildings/b_forward_helipad_damaged_mask.png": "7a822cf178d8f44f5a4b65d21a9e99a9",
+    "buildings/b_forward_helipad_build_0.png": "9dcbaf4b5eab1de917c87930a0d093e2",
+    "buildings/b_forward_helipad_build_0_mask.png": "67239cde930997cb7ff29d19d1cdfcfd",
+    "buildings/b_forward_helipad_build_1.png": "136e6b3d53c92e6885cb47446e20da77",
+    "buildings/b_forward_helipad_build_1_mask.png": "67239cde930997cb7ff29d19d1cdfcfd",
+    "buildings/b_forward_helipad_build_2.png": "169547de077c28daadf6046bfd59afed",
+    "buildings/b_forward_helipad_build_2_mask.png": "67239cde930997cb7ff29d19d1cdfcfd",
+    "buildings/b_forward_helipad_built.png": "b2b97698a2ffa02990c18e9827f6352e",
+    "buildings/b_forward_helipad_built_mask.png": "4d8bf124164aebadc3994a76b41c99a1",
+    "buildings/b_forward_helipad_damaged.png": "52d4313d7d9fa7c5d778a9c4614e4985",
+    "buildings/b_forward_helipad_damaged_mask.png": "141aff331dd40bde42a541b149f956be",
     "buildings/b_forward_strip_rot_0.png": "d9e0db52b4b1fadd7f4cf11cb16f3a74",
     "buildings/b_forward_strip_rot_0_build_0.png": "eefb1f3fe0daa5d37ce9da25fe798f9c",
     "buildings/b_forward_strip_rot_0_build_0_mask.png": "9dae96e80926f32b1f68ec389419528d",
@@ -3481,16 +3518,16 @@
     "buildings/b_hangar_light_lvl_3_damaged.png": "5311c92f39036f5d35f60081c8c8563a",
     "buildings/b_hangar_light_lvl_3_damaged_mask.png": "a5554b278655acfd5202b703d4890f45",
     "buildings/b_hangar_light_lvl_3_mask.png": "298b91cfe8276f3049a8117750d97783",
-    "buildings/b_helipad_build_0.png": "4f3c2f9322fc9dfd63a66a76d6d7e73c",
-    "buildings/b_helipad_build_0_mask.png": "fe2eaf18fc1c39f262916bcb8c89bcfc",
-    "buildings/b_helipad_build_1.png": "fe557d2b80f593f318cf62625662f606",
-    "buildings/b_helipad_build_1_mask.png": "fe2eaf18fc1c39f262916bcb8c89bcfc",
-    "buildings/b_helipad_build_2.png": "bda563be3d5c98eae21a9d4e3692000c",
-    "buildings/b_helipad_build_2_mask.png": "fe2eaf18fc1c39f262916bcb8c89bcfc",
-    "buildings/b_helipad_built.png": "059189d275025bc3875ac55cec254485",
-    "buildings/b_helipad_built_mask.png": "7bd4c07ebf0412c804ff1a8a7ca932c1",
-    "buildings/b_helipad_damaged.png": "21492d1019469c6701b981ec7dace433",
-    "buildings/b_helipad_damaged_mask.png": "19e4f1b8c27628d8cdf44c62015769dc",
+    "buildings/b_helipad_build_0.png": "97efd9da85028eab89c6712de9a12229",
+    "buildings/b_helipad_build_0_mask.png": "67239cde930997cb7ff29d19d1cdfcfd",
+    "buildings/b_helipad_build_1.png": "ec65b79f3b755614ade52a824a8345aa",
+    "buildings/b_helipad_build_1_mask.png": "67239cde930997cb7ff29d19d1cdfcfd",
+    "buildings/b_helipad_build_2.png": "474a11634492a7490e1fcf539d958af8",
+    "buildings/b_helipad_build_2_mask.png": "67239cde930997cb7ff29d19d1cdfcfd",
+    "buildings/b_helipad_built.png": "80a707b5e7486b0d9aba7a42d4479378",
+    "buildings/b_helipad_built_mask.png": "be689ecda5cd7719c734e84cb3ae9753",
+    "buildings/b_helipad_damaged.png": "25cbc9a456ceffaa809650d33352507d",
+    "buildings/b_helipad_damaged_mask.png": "be689ecda5cd7719c734e84cb3ae9753",
     "buildings/b_hospital_build_0.png": "d656ea3e45154e3962a0ba131aef7264",
     "buildings/b_hospital_build_0_mask.png": "122eea56b48600e0689a02202655a5a9",
     "buildings/b_hospital_build_1.png": "448c12ea05eea100453cddaf446fb089",
@@ -3764,13 +3801,13 @@
     "icons/b_bomber.png": "c4fcf502efa5bf6b8dc9035daa11d806",
     "icons/b_coastal_battery.png": "3793d46f873fdea29478ed923515079f",
     "icons/b_field_hospital.png": "e9c2f78c172ed98d6569d6f19a392042",
-    "icons/b_forward_helipad.png": "db0df948b54aed51ea2ff2649652afc7",
+    "icons/b_forward_helipad.png": "fedca3785e5ac0989729b3d6edbdd7da",
     "icons/b_forward_strip.png": "eabb04fd6c1ba80f8d504efb86b2efc5",
     "icons/b_gunship.png": "e177efd2a1574b44c1137eb850111222",
     "icons/b_hangar_heavy.png": "7eac04baf5595fdf291e95232ecf50b9",
     "icons/b_hangar_light.png": "aee434e89c9210c95ef006ee9afc4fa0",
     "icons/b_heavy_lift.png": "21ee7e000378a65e63c7bffd16103287",
-    "icons/b_helipad.png": "4528d52977b3ae4230da27f5e46f2b06",
+    "icons/b_helipad.png": "6a263d78d2d5aa51445d8aec9c8a692e",
     "icons/b_hospital.png": "0b3453c821d410952342fa432b8f7f9b",
     "icons/b_monitor.png": "31d7288052f68d82dee9bcf2c6de63cb",
     "icons/b_river_gunboat.png": "8285bd53989f9c16ad93363279d3ce96",
@@ -3824,21 +3861,25 @@
     "strips/a_f0_end.png": "a27507f11ceb32e5d801829863839598",
     "strips/a_f0_link.png": "9f11fe8843ff618240084fc0de792c2f",
     "strips/a_f0_mid.png": "304fe8f4229bc9fc0feaf28572c03c26",
+    "strips/a_f0_spot.png": "5dcd3239e5e680acd18cdd1d641c042d",
     "strips/a_f0_start.png": "4efd4e767d811767bcbeb06ede43d518",
     "strips/a_f1_apron.png": "7f5c3626e59f40db8d3b1f1f8e583b08",
     "strips/a_f1_end.png": "d115fd3bc7a7b76b934dac32d27cf89b",
     "strips/a_f1_link.png": "20694b524deb42293fb6c662548cacfd",
     "strips/a_f1_mid.png": "1cc24dfb73f640e3967e944fb936a6e5",
+    "strips/a_f1_spot.png": "0aad649a115bdd2ac4ab2a220946d72a",
     "strips/a_f1_start.png": "237f0ac93391e52bc427b00032a8c5c5",
     "strips/a_f2_apron.png": "f19df7d2c4add70fdf867b2c806614ec",
     "strips/a_f2_end.png": "cb595c5291e434b1d1e552941a27d15a",
     "strips/a_f2_link.png": "5563078c70961aec24ae3a28f50fe983",
     "strips/a_f2_mid.png": "8dd1c4fd68704eaca11b2f18231917d2",
+    "strips/a_f2_spot.png": "8a346be85b994a9a3d329d5d0eab0b8b",
     "strips/a_f2_start.png": "6b40fe0edbca6d6cd4b2fe4695483db0",
     "strips/a_f3_apron.png": "1a6e0a5b1680eaa661b481c10e37f8e1",
     "strips/a_f3_end.png": "1b95a80eab5e6e15b62cb6df467dcd4b",
     "strips/a_f3_link.png": "e5dfe9dc0ff82bdf3670a4855168dd36",
     "strips/a_f3_mid.png": "7da2d6bc7323bc10e064b746a9eb9b50",
+    "strips/a_f3_spot.png": "503f4d6e8c0151536025d16c0aa9c502",
     "strips/a_f3_start.png": "ffcee1630136864f7adbe7e8da7786bd",
     "strips/b_f0_apron.png": "00742ce6eb161b8fc13a62a4b3787b84",
     "strips/b_f0_end.png": "61d98d3c91baa07b5cc5ef0da8d1d151",

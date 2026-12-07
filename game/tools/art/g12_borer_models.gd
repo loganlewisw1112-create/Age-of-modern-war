@@ -415,6 +415,46 @@ const DUST := Color8(150, 136, 110)
 const DUST_D := Color8(108, 96, 76)
 
 
+const ROD_LIT := Color8(226, 230, 232)
+const FLUTE := Color8(28, 28, 26)
+
+
+## Spin layer only (G12 close-out): a turning drill rod from s0 to s1 drawn thick enough to read (radius r m), with a
+## pale line along the side that faces the light (of the sides the camera sees) and two dark helical flutes
+## (pitch m per turn) that travel half a turn per loop as the rod turns.
+static func _spin_rod(pt: Dictionary, T: Dictionary, s0: Vector3, s1: Vector3, r: float, pitch: float) -> void:
+	var ax := (s1 - s0).normalized()
+	var u1 := ax.cross(Vector3(0, 1, 0))
+	if u1.length() < 0.1:
+		u1 = ax.cross(Vector3(1, 0, 0))
+	u1 = u1.normalized()
+	var u2 := ax.cross(u1).normalized()
+	L.rod(pt, T, s0, s1, r, L.rp(STEEL), 6)
+	var lit := u1
+	var best := -2.0
+	for k in 24:
+		var t := TAU * k / 24.0
+		var nr := u1 * cos(t) + u2 * sin(t)
+		var wn := M.wdir(T, nr)
+		if wn.dot(M.VIEW) <= 0.2:
+			continue
+		var dd := wn.dot(M.LIGHT.normalized())
+		if dd > best:
+			best = dd
+			lit = nr
+	M.dline(pt, T, s0 + lit * r * 1.02, s1 + lit * r * 1.02, ROD_LIT, lit)
+	var ln := s0.distance_to(s1)
+	var n := maxi(8, int(ln / 0.05))
+	for fl in 2:
+		for i in n:
+			var t0 := TAU * (fl / 2.0 + (ln * i / n) / pitch + L.SPIN / 2.0)
+			var t1 := TAU * (fl / 2.0 + (ln * (i + 1) / n) / pitch + L.SPIN / 2.0)
+			var n0 := u1 * cos(t0) + u2 * sin(t0)
+			var n1 := u1 * cos(t1) + u2 * sin(t1)
+			M.dline(pt, T, s0.lerp(s1, float(i) / n) + n0 * r * 1.03, s0.lerp(s1, float(i + 1) / n) + n1 * r * 1.03,
+				FLUTE, (n0 + n1).normalized())
+
+
 ## Spin-layer detail on a cutterhead (face plane f, axis height zc, radius r, `spokes`-fold) and, posed with `dust`,
 ## the muck and rock dust thrown off the face while boring.
 static func _spin12(S: Array, pt: Dictionary, T: Dictionary, f: float, zc: float, r: float, spokes: int, phase := 0.0, rc := 0.0) -> void:
@@ -507,11 +547,7 @@ static func mb02(S: Array, T: Dictionary) -> void:
 		var u2 := d.cross(u1).normalized()
 		var s0 := a.lerp(b, 0.36) + Vector3(0, 0, 0.24)
 		var s1 := b + d * 1.7 + Vector3(0, 0, 0.24)
-		for i in 16:
-			for fl in 2:
-				var th := TAU * (fl / 2.0 + i * 0.17 + L.SPIN / 2.0)
-				var nr := u1 * cos(th) + u2 * sin(th)
-				M.dpx(m, T, s0.lerp(s1, (i + 0.5) / 16.0) + nr * 0.08, TOOTH, nr)
+		_spin_rod(m, T, s0, s1, 0.13, 1.94)   # close-out: thick enough to read (was r 0.07, 1 to 2 px)
 		for j in 4:
 			var th := TAU * (j / 4.0 + L.SPIN / 2.0)
 			var nr := u1 * cos(th) + u2 * sin(th)
@@ -804,12 +840,8 @@ static func mb07(S: Array, T: Dictionary) -> void:
 	for i in 2:   # flutes on the turning probe drill
 		M.dpx(dr, T, Vector3(2.2, 0.95, 0.15 + 0.35 * (i + L.SPIN)), DARK, Vector3(1, 0, 0))
 	if SPIN12:   # spin layer: probe drill and spindle turning, two helical flutes (half a turn per loop)
-		for z0: float in [0.04, 1.55]:
-			for i in 9:
-				for fl in 2:
-					var th := TAU * (fl / 2.0 + i * 0.13 + L.SPIN / 2.0)
-					var nr := Vector3(cos(th), sin(th), 0.0)
-					M.dpx(dr, T, Vector3(2.1, 0.95, z0 + i * 0.1) + nr * 0.11, TOOTH if z0 < 1.0 else BRASS, nr)
+		_spin_rod(dr, T, Vector3(2.1, 0.95, 2.5), Vector3(2.1, 0.95, 1.5), 0.15, 0.77)   # close-out: was r 0.06
+		_spin_rod(dr, T, Vector3(2.1, 0.95, 0.9), Vector3(2.1, 0.95, 0.0), 0.15, 0.77)   # was r 0.09
 	if HD:   # HD12: deck hatches and engine louvres, outrigger chevrons, probe-drill housing seams, station seams
 		var up := Vector3(0, 0, 1)
 		_hd_hatch(pt, T, Vector3(-2.0, -0.95, 1.31), Vector3(0.75, 0, 0), Vector3(0, 0.6, 0), up)

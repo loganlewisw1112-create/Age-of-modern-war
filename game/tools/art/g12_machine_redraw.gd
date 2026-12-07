@@ -333,7 +333,12 @@ static func _motion12(out: Dictionary, e: Array, a: Dictionary) -> void:
 	if kinds.has("wheeled"):   # treads (60 deg) and spokes (120 deg): a third of a turn per cycle rolls 2 pi r / 3
 		var wr := float(MM.REC12.get("wheel_r", 0.0)) * k
 		var cyc := TAU / 3.0 * wr
-		m["roll"] = {"wheel_r_m": snappedf(wr, 0.0001), "deg_per_frame": snappedf(120.0 / nm, 0.001), "sym": 3}
+		m["roll"] = {"wheel_r_m": snappedf(wr, 0.0001), "deg_per_frame": snappedf(120.0 / nm, 0.001), "sym": 3,
+			"marks": "three pale blocks on the tyre wall joined by dark spokes across the hub, on the move frames (CLOSE12)"}
+		if int(MM.REC12.get("wheel_marks", 3)) == 1:   # CLOSE12: 2 px tender wheels, one mark, a whole turn per cycle
+			cyc = TAU * wr
+			m["roll"] = {"wheel_r_m": snappedf(wr, 0.0001), "deg_per_frame": snappedf(360.0 / nm, 0.001), "sym": 1,
+				"marks": "one pale block on the tyre wall and a dark spoke to the hub, on the move frames (CLOSE12)"}
 		a["move12_tile"] = snappedf(4.0 / cyc, 0.001)
 	if kinds.has("tracked"):   # one link pitch per cycle
 		var lp := float(MM.REC12.get("track_pitch", 0.0)) * k

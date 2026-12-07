@@ -1,7 +1,13 @@
 {
- "_meta": "G12 slice 10: representative offline fixture for the XENOGENESIS species, environment, ecology and population contracts (sim/xeno12.gd). A small temperate valley. It is test data, not shipped canon. Nothing in a match reads the fixture.",
+ "_meta": "G12 slice 10: representative fixture for the XENOGENESIS species, environment, ecology and population contracts (sim/xeno12.gd). A small temperate valley, test data, not shipped canon. G12 close-out: with the match option `ecology: true` a match builds its wildlife from this fixture's species without the sapient people (sim/systems/eco_match12.gd, numbers under `match`). Off by default.",
  "rules": {
   "g12_xeno": {
+   "match": {"fixture": "temperate_valley", "species": ["grass", "shrub", "grazer", "browser", "stalker"], "step_s": 30, "area": 8.0,
+    "temp": {"summer": 16, "winter": 1, "mud": 9, "storm": 12},
+    "water": {"base": 0.4, "water_cell": 0.6, "forest_cell": 0.25},
+    "start": {"plants": 0.7, "grazer": 6.0, "browser": 3.0, "stalker": 0.4},
+    "harm": {"shell": 2.0, "strike": 6.0, "hit": 0.2, "wreck": 4.0, "building": 8.0},
+    "plant_half": 30.0, "plant_max": 0.9, "animal_half": 10.0, "animal_max": 0.95, "bare_below": 0.1},
    "fixtures": {
     "temperate_valley": {
      "species": {

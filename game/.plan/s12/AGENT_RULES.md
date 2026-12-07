@@ -48,3 +48,27 @@ Work from `C:\Users\logan\Downloads\Age of Modern War\G11.1_Dev\g11_baseline\gam
 - Wait for the pipeline by reading the board for `fact rb.api` (`bash .plan/s12/b.sh read --type fact --topic rb.api`);
   do not write your own sheet writer. Until it is posted, build and preview models with `tools/art/g12_rb_preview.gd`.
 - Look at pictures sparingly: one preview per model while shaping it, one old-beside-new strip at the end.
+
+## Added for the close-out wave (CLOSE12, 2026-12-06)
+Owner: "finish everything else in g12 (section 3 and 4) seamlessly - no fluff no jargon no slop". The list is in your brief.
+- Own only the files your brief lists. New files are yours if they sit where your brief says. `sim/world.gd`,
+  `sim/systems/morale.gd`, `presentation/main.gd` and every test file belong to the orchestrator: post `need` with the
+  exact lines you want and work round it until it is applied (read `fact need.applied`).
+- Sim work: every new rule stays behind its existing match option (or a new one, off by default). A match with it
+  off must give the same state hash as before your change. Use only the sim's own random source. The computer player
+  reads only what its own side may know (`tests/test_ai_fairness*` style scan must still pass).
+- You may add NEW test files `tests/test_<lane>12*.gd` for your work. Never edit an existing test.
+- Run only the tests your brief names plus your new ones (`bash tests/run.sh --only=a,b,c`). Never the full suite.
+- Write your part of the write-up where your brief says: plain words, what it does, numbers, how it was checked,
+  what is not done. No filler.
+- A regenerate of a live art group: only the groups your brief gives you. Run it with `run_in_background` and post a
+  status every 4 minutes while it runs.
+
+## Added 2026-12-06 10:10Z (orchestrator): no automatic status repeaters
+- Never run a loop or script that posts statuses for you (a "heartbeat" that reposts a saved status). It hides whether you
+  are alive from the guard. Every status must be posted by you, with your current numbers.
+- If you end your turn to wait on a background job, post one status first: what you wait on and when it should end
+  ("waiting on X, about HH:MMZ"). The orchestrator handles STALE lines while you are known to be waiting.
+
+## Added 2026-12-06 12:16Z (orchestrator): line endings
+Save every file with LF line endings (the repo is `eol=lf`). Several tests read source text and fail on CRLF. If a file you open has CRLF, convert it to LF when you save it.

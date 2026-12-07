@@ -1,0 +1,83 @@
+{
+  "lane": "parts12",
+  "by": "parts12 (first agent), handed off on guard NUDGE at about 560k of 800k tokens, 131 of 170 calls",
+  "read_first": [
+    ".plan/s12/tmp/parts12/plan.md (the plan for items 1-7)",
+    ".plan/s12/tmp/parts12/strip.py (PIL viewer: python strip.py <group> <id> <out.png> <rows> <sets/frames> [zoom] [hd]; 'spin' composites the layer over idle)",
+    ".plan/s12/tmp/parts12/before/ (before strips: runner, jackal, skimmer)",
+    ".plan/s12/tmp/parts12/draft/orig/ (copies of the owned files before any edit)",
+    ".plan/s12/tmp/parts12/snap/roster_manifest.json and roster_md5.txt (g12_roster state before any regen; md5 paths are relative to assets/art/g12_roster/, check with: cd assets/art/g12_roster && md5sum -c <abs>/roster_md5.txt)"
+  ],
+  "lock": "parts12 posted fact lock.g12_roster (seq 866). Roster regen 2 (background, log .plan/s12/tmp/parts12/roster_regen2.log, ends with rc=N) was running at hand-off. The first agent posts unlock.g12_roster when it finishes; if no unlock is on the board, the regen is the only thing that holds it.",
+  "files_touched": {
+    "tools/art/g12_roster_models_veh.gd": "NOBLADE static (rotor blades left out when the spin layer draws them: _rotor, _rotor3, hook and watch tail blades, sensor drone fan, dart hover fans); hub12() new shared mark helper (two pale blocks on the tyre wall + dark bar over the hub); _wh draws hub12 only on poses with 'ph' (move and turn frames); _trk uses _belt12/_sag12 on 'ph' poses (upper run sags between supports, return rollers, grousers follow the sag). Parses.",
+    "tools/art/g12_roster.gd": "aircraft base draw sets RV.NOBLADE from _noblade(); BLADED12 static keeps blades for the cell fit, for the muzzle/smoke measure (NBMZ, written over anim61 after G7Anim.apply) and for the icon; _queue a12 sets NOBLADE per pose; _noblade() new; --only= takes section names or ids; partial runs merge into the old manifest using str_to_var (keeps ints; tested: round-trips the snapshot text byte for byte); roll marks text updated. Parses.",
+    "tools/art/g12_catalog_models.gd": "_wmarks: 6 tread quads TREAD12 + V.hub12 on move/turn only, nb marks; packhorse 3 marks; _twheel hub param (rampart 2 marks, lugs doubled into a still ring on move). Parses.",
+    "tools/art/g12_catalog.gd": "WHEEL12 third element = mark count (m_jackal 2, a_rampart 2, a_packhorse 3) -> motion12 roll sym and marks text; rampart deg/frame 22.5, move12_tile about 4.24 (was 13.5 / 7.07). Parses. NOT regenerated yet.",
+    "tools/art/g12_machine_models.gd": "_wheel(..., marks := 3): REC12.wheel_marks, V.hub12 replaces the 3 thin spokes, tender wheels marks 1 (no tread lines, full turn per cycle); _cage_drone(ph) draws its own turning blades on frames where the swarm drone leaves its station; swarm rph per frame; arc_skimmer SPIN branch adds two deck intake fans (cyan rim + 3 turning blades) so the lift fans read from above. Parses. NOT regenerated yet.",
+    "tools/art/g12_machine_redraw.gd": "_motion12 wheeled roll: marks text; when MM.REC12.wheel_marks == 1 (maint swarm) roll sym 1, deg 360/nm, cycle TAU*wr. Parses. NOT regenerated yet."
+  },
+  "items": {
+    "1_small_wheels": {
+      "done": "roster wheeled units (ghost_runner, net_ugv, suit_cage_truck, ward_coach) regenerated with hub12 marks; catalog jackal/rampart/packhorse and machine artillery/ew/hauler/swarm wheels edited",
+      "left": "regenerate g12_catalog and g12_machine; look at the strips at 1x and hi-def; CNB APC wheels are drawn by g12_anim.gd (not ours): post need to the orchestrator",
+      "next": "after roster checks: run tools/art/g12_catalog.gd and tools/art/g12_machine_redraw.gd in the background, then the 4 check modes on each group"
+    },
+    "2_jackal_treads": {
+      "done": "TREAD12 pale tread quads (122,116,98) in _wmarks, move/turn frames only",
+      "left": "g12_catalog regen, checks, look at m_jackal move12 at 1x and hi-def",
+      "next": "same catalog regen as item 1"
+    },
+    "3_skimmer_fans": {
+      "done": "deck intake fans on the spin layer (g12_machine_models.gd arc_skimmer SPIN branch); idle unchanged",
+      "left": "g12_machine regen, checks, look at the spin strip",
+      "next": "same machine regen as item 1"
+    },
+    "4_needle_watchdog": {
+      "done": "nothing edited yet",
+      "left": "all",
+      "next": "tools/art/g12_borer_models.gd, SPIN12 branch only (idle stays): Needle mb02 drill string rod r 0.07 -> draw a thicker rod r 0.13 plus a lit edge line on the light side (light dir = M.LIGHT dotted into the local basis via M.wdir, made perpendicular to the axis) plus two dark helical flute stripes that move with L.SPIN (half a turn per loop; SPINREV for mb02/mb07 is 0.5); Watchdog mb07 probe rods at (2.1, 0.95) z 1.5-2.5 r 0.06 and z 0.9-0.0 r 0.09 -> r 0.15 the same way. Existing SPIN12 flute dots are r 0.08 / 0.11. Then check-only, regen tools/art/g12_borers.gd, 4 check modes on g12_borers."
+    },
+    "5_swarm_rotors": {
+      "done": "_cage_drone draws turning blades on the off-station frames (i12_1, i12_2, m12_*, tl12, tr12 are in the spin skip list, so they need their own)",
+      "left": "g12_machine regen, checks, look at m_maint_swarm idle12/move12/turn strips",
+      "next": "same machine regen as item 1"
+    },
+    "6_track_sag": {
+      "done": "roster _belt12/_sag12 on move and turn frames; a_cg_seismic_crawler sheet changed",
+      "left": "check the crawler move12 strip; roster APC/breach tracks did not change a pixel (hull and skirts hide the upper run), say so plainly in the write-up",
+      "next": "look at the crawler strip after the roster checks"
+    },
+    "7_still_blades": {
+      "done": "roster aircraft body frames drop their blades where the spin layer draws them (medevac_hook, qrf_vtol, watch_rotor, decoy_flare, sensor_drone, shade_dart changed in run 1). Run 1 had three faults, all fixed in g12_roster.gd before run 2: decoy flare cell pivot moved 1 px (fit now bladed), aircraft anim61 muzzle/smoke moved (now measured on bladed cells), manifest numbers rewritten as floats (merge now uses str_to_var)",
+      "left": "anim12_check.gd exception NOT written yet, so the ANIM12 check is expected to FAIL on the 6 aircraft idle frames (they differ from base by the removed blades); also expect possible idle12 'differs < 3 px' failures on roster wheeled units and aircraft",
+      "next": "tools/art/anim12_check.gd in _unit where d > 0: if sp.spin12 is a Dictionary, its part is rotor/prop/fan and 'idle' is not in spin12.skip, build a per-row mask from the spin sheet (any phase alpha > 0.08, dilate 2 px, fill enclosed holes by flood fill from the border); fail only if differing pixels outside the mask > 0, else print '  NOTE <id>: ...' and pass. Comment quotes the owner: \"finish everything else in g12 (section 3 and 4)\", 2026-12-06, the narrow exception (rotor blades may be left out of a frame when the spin layer draws them). Then post fact decider.change describing exactly that."
+    },
+    "extra_catalog_cell_padding": {
+      "done": "nothing yet",
+      "left": "test_art_g3b sane frame size now 24..256: a_paladin cell 18x18 and m_eclipse 24x16 in g12_catalog must be padded to at least 24x24 (empty margin, pivot moved to match, drawing unchanged)",
+      "next": "in tools/art/g12_catalog.gd find where the cell fw/fh/pivot is fitted for these two ids and grow it to >= 24 each way, shifting the pivot by the added margin; regen g12_catalog; bash tests/run.sh --only=test_art_g3b. The ANIM12 baseline idle compare may then need the padding taken into account: check anim12_check.gd output on those two."
+    }
+  },
+  "groups_regenerated": {
+    "g12_roster": "run 1 (--only=vehicles,aircraft) done, rc=0, 129 files; its manifest had floats and moved muzzles, so the snapshot manifest was restored and run 2 started (same --only). Check lines not run yet.",
+    "g12_catalog": "not yet",
+    "g12_machine": "not yet",
+    "g12_borers": "not yet",
+    "g12_cnb": "not changed, no regen needed"
+  },
+  "check_lines": "none run yet on any group after edits",
+  "decider_change": "none yet (anim12_check.gd untouched)",
+  "needs_to_post": [
+    "need: g12_anim.gd CNB APC small wheels (five lugs, sym 5, 27 deg/frame, r 0.3 m) want the same bolder marks; that file is not parts12's",
+    "need: muzzle7 regeneration only if a roster aircraft muzzle still moves after run 2 (run 2 measures on bladed cells, so it should not)"
+  ],
+  "verify_after_run2": [
+    "tail .plan/s12/tmp/parts12/roster_regen2.log for rc=0 and errors",
+    "md5 compare vs snap: only the wheeled/tracked vehicles and the spin aircraft (+ their masks) should change; decoy_flare shadow8/spin/wreck should now be unchanged",
+    "python diff of manifest vs snap: only bytes, roll marks text and files hashes should differ; no int->float changes; no muzzle/smoke/pivot changes",
+    "4 check modes on g12_roster (--noop, --infantry, --hd, --motion), then post fact unlock.g12_roster {\"by\":\"parts12\"} if not already posted"
+  ],
+  "web": "1 of 4 searches used (hovercraft lift fans). Search summaries only, pages not opened: US5279379 (Plasticair, compact coupled propulsion and lift unit, intake above the lift fan) https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5279379 ; US3860084A https://patents.google.com/patent/US3860084A",
+  "close_out": "write docs/g12/close12/parts12.md (plain words), post done parts12 {summary, check, files}"
+}

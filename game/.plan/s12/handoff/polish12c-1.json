@@ -1,0 +1,55 @@
+{
+  "agent": "polish12c",
+  "calls_used": 79,
+  "tokens_used_est": 560000,
+  "file_state": "Every edited file parses (--check-only, no errors after the last edit of each). tools/art/g12_rb_crew.gd keeps CRLF (2295 CRLF / 2295 LF). No Godot process of polish12c is running. Backups: .plan/s12/tmp/polish12c/g12_rb_crew.polish12b.gd = the file as polish12b left it (before any polish12c edit); .plan/s12/tmp/polish12c/g12_rb_crew.weights.gd = the current file (copy made at handoff).",
+  "files_touched": [
+    "tools/art/g12_rb_crew.gd (edit scripts .plan/s12/tmp/polish12c/ed1.py ed2.py ed3.py ed4.py)",
+    "tests/test_scenario_writer12.gd",
+    "presentation/menu/scenario_writer12.gd (two texts only)",
+    "docs/g12/close12/scen12.md (Close-out polish section written)",
+    ".plan/s12/tmp/polish12c/* (scratch: logs, ratio.gd, polesearch2.gd, edgediag.gd)",
+    ".plan/s12/tmp/polish12/crew/ (scratch build) and .plan/s12/tmp/polish12/writer_forces.png (screenshot)"
+  ],
+  "partA": {
+    "done": [
+      "ed1+ed2: in _scene0, HMG lying / crawling frames (PGROUP[0]: prone, crawl_0, crawl_1, drop) give the gunner (man0) small candidate places, so he slides off the emplacement crate. (A first try for every off-gun frame made HMG knock row3 men 1-2 share 8 px; narrowed.)",
+      "Probe after ed2 (.plan/s12/tmp/polish12c/thru_3.log, probe_3.log): THRU_TOTAL thru=154 up=608 (polish12b: thru=190 up=617). a_g71_mg_crew thru=136 up=0 (unchanged; no 3+ point crossing in MG rows r3/r7 lying frames: r3 has one hits=1, r7 is only the gunner's hand beside the can, hits=2, and peek_l a1 hits=3). a_hmg_team thru=18 up=193 (was 54 / 202). b_at_rocket_team 0/59, b_commander 0/0, b_grenadiers 0/356. Left 3+ crossings: HMG die_2 a3 r4 man2 box hits=5 px=20, HMG peek_l a2/a3 r4 man1 box hits=3 px=23. Overlap: all five BIGSUM gunmode_over6=0 other_over6=0 other_max=0, PROBE_TOTAL pairs=133 gun_touch=0.",
+      "Scratch build of the ed2 file: .plan/s12/tmp/polish12/crew -> RB_RUN ids=5 ok=5 fail=0. rb_check.sh figure: ANIM12_CHECK_INF group=g12_fit units=5 ok=4 skip=0 fail=1 (FAIL b_commander: row 1: the rebuilt unit is 0.54 x 1.09 the size of the old picture); HD12_CHECK group=g12_fit units=5 ok=5 skip=0 upscaled=0 fail=0. Edge (edge_4.txt vs crew12 edge_3.txt): EDGECMP before=553 after=562 new=9 gone=0: a_g71_mg_crew die_1/r3:1 die_2/r3:1; a_hmg_team crawl_0/r5:1 crawl_0/r6:1 crawl_1/r6:2 die_1/r6:1 knock/r6:6 prone/r5:1 prone/r6:2.",
+      "Edge diagnosis (edgediag.gd): in every cut cell the third man (man2) is placed 1 px into the cell's 2 px clear ring (o=1; HMG knock r6 o=2). W_OUT was 60000, cheaper than the equipment cost polish12b added (W_EQ 300000 + 20000 per point), so men avoiding equipment step into the ring; the sheet's outline then reaches the edge pixel.",
+      "ed4 (NOT YET PROBED OR BUILT): weights reordered so a man is never pushed to the edge or into another man to avoid equipment: W_BIG 200000 -> 1000000, W_OUT 60000 -> 700000, W_CUT 400000 -> 700000 (W_EQ / W_EQP unchanged). Expect the MG die r3 crossings that polish12b fixed via the ring may come back; check.",
+      "Commander check diagnosis (ratio.gd, idle frame against the old picture as anim12_check.gd measures it): out3 (crew12 pole (-0.9, 0.9), 3.0 m, flag right) passes every row (sx 0.69-0.88, centre <= 1 px). polish12b's pole (-1.8, -0.1), flag left, breaks rows r1 (0.54 wide, centre 10 px off), r2 (centre 10 px off), r5 (0.56 wide), r6 (1.53 wide); limits are size 0.6-1.5, centre <= 7.8 px, bottom <= 7 px. The centre rule applies even with a scale_note.",
+      "ed3: CMD_POLE stays const; new `static var cmd_pole: Array = CMD_POLE` is what _fit_items draws (lets a search try places). Output unchanged.",
+      "polesearch2.gd (polish12b's rules + the check's idle rule with a margin, candidates nearest the old place): tested=20110, passed polish12b's rules=8, found=0 (5 fail idle r1, 3 fail idle r0). Its canvas-to-sheet mapping is approximate: the pipeline shifts the figure in the cell per build (current pole: sheet rect = canvas rect grown 1 px and moved +3 px in x; out3 pole: no shift), so a near miss may pass in a real build."
+    ],
+    "left": [
+      "Probe ed4: thru.gd and probe_all.gd (commands below); need MG r3/r7 lying frames with no 3+ point crossing and all BIGSUM gunmode_over6=0 other_over6=0. If ed4 brings MG die r3 crossings back or breaks overlaps, revert ed4 (restore the three W_ lines from g12_rb_crew.polish12b.gd) and instead raise W_OUT only above the equipment cost.",
+      "Commander pole: no single planted place found that is never across him AND passes the sheet check. Options: (a) put back crew12's place [-0.9, 0.9, 3.0, 1.0] (passes the check, but the pole is across him in r5-r7: the brief's problem); (b) set CMD_POLE to one of polesearch2's 8 near misses and try a real build (print them by lowering the margin in _fits to 0.0); (c) UNITS b_commander scale_note (tools/art/g12_rb_crew.gd line ~40) only lifts the size rule, not the centre rule. If none passes, report the conflict plainly to the orchestrator.",
+      "Rebuild to scratch, rb_check (both lines ok=5 fail=0), edge compare new=0, look once at changed frames (MG prone/crawl/die/knock/drag rows r3 r7; HMG prone/crawl/drop; commander idle/fire/command rows r5-r7) with view.py at 1x and hi-def.",
+      "Write the 'Close-out polish' section in docs/g12/close12/crew12.md (CRLF file): what changed (polish12b cost terms + moved pole, polish12c HMG gunner places, weights, pole outcome), numbers, checks, not done (HMG mast / AT rockets / grenadier UP counts 193 / 59 / 356 not done; HMG die_2 r4 and peek_l r4 crossings).",
+      "Post done polish12 with both parts."
+    ],
+    "commands": {
+      "probes": "G=<godot>; \"$G\" --headless --path . -s .plan/s12/tmp/polish12/thru.gd -- --v > .plan/s12/tmp/polish12c/thru_4.log 2>&1; \"$G\" --headless --path . -s .plan/s12/tmp/crew12/probe_all.gd -- --all --strict > .plan/s12/tmp/polish12c/probe_4.log 2>&1 (about 2.5 min each; can run in parallel); grep -E 'THRUSUM|THRU_TOTAL|BIGSUM|PROBE_TOTAL|^  BIG '",
+      "build": "W=\"$(pwd -W)\"; \"$G\" --headless --path . -s .plan/s12/tmp/crew12/rb_run_hd.gd -- --ids=a_g71_mg_crew,a_hmg_team,b_at_rocket_team,b_commander,b_grenadiers \"--out=$W/.plan/s12/tmp/polish12/crew\" (about 4.5 min, overwrites the scratch build)",
+      "check": "bash .plan/s12/tmp/orch/rb_check.sh \"$W/.plan/s12/tmp/polish12/crew\" figure",
+      "edge": "python .plan/s12/tmp/crew12/edge.py \"$W/.plan/s12/tmp/polish12/crew/g12_fit\" > .plan/s12/tmp/polish12c/edge_5.txt; python .plan/s12/tmp/crew12/edgecmp.py .plan/s12/tmp/crew12/edge_3.txt .plan/s12/tmp/polish12c/edge_5.txt",
+      "commander_ratio": "\"$G\" --headless --path . -s .plan/s12/tmp/polish12c/ratio.gd -- \"--dir=$W/.plan/s12/tmp/polish12/crew/g12_fit\" --id=b_commander",
+      "edge_diag": "\"$G\" --headless --path . -s .plan/s12/tmp/polish12c/edgediag.gd (edit its CASES list)"
+    },
+    "exact_next_step": "Run the two probes on the current file (ed4 weights) and read THRUSUM / BIGSUM lines."
+  },
+  "partB": {
+    "done": [
+      "tests/test_scenario_writer12.gd: four new tests, hash checks kept: test_a_map_editor_map_can_be_used, test_a_click_on_the_map_places_a_force, test_delete_asks_first, test_copy_a_template_into_my_scenarios; _clean() also removes user://test_scenario_writer12_maps.",
+      "Runs: tests_1 RESULT pass=37 fail=1 (the new click test computed the click for an unscaled picture; the 260x260 minimum box scales it; test fixed, writer was right); tests_2 RESULT pass=38 fail=0 files=7 TESTS OK; after the writer text change tests_3 RESULT pass=38 fail=0 files=7 TESTS OK (.plan/s12/tmp/polish12c/tests_3.log).",
+      "Screenshot: timeout 120 windowed run with --debug-scenario-writer=forces --autoshot -> AUTOSHOT saved .plan/s12/tmp/polish12/writer_forces.png (Forces page, five forces with Place on map, map picture with the yellow force-4 square and the click hint). Looked at once.",
+      "Fixed after looking (presentation/menu/scenario_writer12.gd): the 'line' place name was cut off in its box; now 'From Opposition's base towards yours' / 'From your base towards Opposition's'; the map tooltip said squares for the round start marks. Parse ok; tests_3 run after.",
+      "docs/g12/close12/scen12.md: 'Close-out polish' section written (what changed, checks, run line, screenshot, not done)."
+    ],
+    "left": [
+      "Nothing for part B except including it in the final done post."
+    ]
+  },
+  "warnings": "No 'WARN no budget.cap' was printed on any post. Edits to g12_rb_crew.gd must keep CRLF (python: read, replace \\r\\n -> \\n, edit, write back with \\r\\n)."
+}

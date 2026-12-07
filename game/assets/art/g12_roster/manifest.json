@@ -1344,8 +1344,8 @@
       }
     },
     "a_cg_seismic_bay": {
-      "fh": 195,
-      "fw": 234,
+      "fh": 216,
+      "fw": 248,
       "g6": {
         "faction": "a",
         "variants": "rot"
@@ -1353,13 +1353,13 @@
       "g7": {
         "art": "G12 ART-03",
         "budget": 4194304,
-        "bytes": 3650400,
+        "bytes": 4285440,
         "class": "building",
         "detail_level": "DL7-3"
       },
       "pivot": [
-        117,
-        126
+        124,
+        140
       ],
       "size": 3,
       "states": {
@@ -1466,7 +1466,7 @@
       }
     },
     "a_cg_shade_dart_pad": {
-      "fh": 130,
+      "fh": 123,
       "fw": 208,
       "g6": {
         "faction": "a",
@@ -1475,13 +1475,13 @@
       "g7": {
         "art": "G12 ART-03",
         "budget": 4194304,
-        "bytes": 2163200,
+        "bytes": 2046720,
         "class": "building",
         "detail_level": "DL7-3"
       },
       "pivot": [
         104,
-        74
+        67
       ],
       "size": 3,
       "states": {
@@ -3005,86 +3005,86 @@
     "buildings/a_cg_mule_stall_rot_3_damaged.png": "3fe079e46ac5224404abd6a6de635035",
     "buildings/a_cg_mule_stall_rot_3_damaged_mask.png": "ed92a2256ba8d6a6d0f45fab45b3f70f",
     "buildings/a_cg_mule_stall_rot_3_mask.png": "ed92a2256ba8d6a6d0f45fab45b3f70f",
-    "buildings/a_cg_seismic_bay_rot_0.png": "e6747d88c663fa688056d43693765863",
-    "buildings/a_cg_seismic_bay_rot_0_build_0.png": "1eebb1841675d7bc7a966fb9ff0d9c33",
-    "buildings/a_cg_seismic_bay_rot_0_build_0_mask.png": "e77a6ddf7f7d2ce2264cf8a6fdff7ea0",
-    "buildings/a_cg_seismic_bay_rot_0_build_1.png": "90413c554774fa81b5bfd8b2fa117bc7",
-    "buildings/a_cg_seismic_bay_rot_0_build_1_mask.png": "071019823c8d23f726597006acd935fe",
-    "buildings/a_cg_seismic_bay_rot_0_build_2.png": "413a34f03a190a3ec5e329d83a5942cb",
-    "buildings/a_cg_seismic_bay_rot_0_build_2_mask.png": "4917caec4407034240198eec949a95f3",
-    "buildings/a_cg_seismic_bay_rot_0_damaged.png": "f86c68869ddcdebcd8c7cb75d3601b62",
-    "buildings/a_cg_seismic_bay_rot_0_damaged_mask.png": "7f8eb36b9d7ede5f4af38801526ebe92",
-    "buildings/a_cg_seismic_bay_rot_0_mask.png": "7f8eb36b9d7ede5f4af38801526ebe92",
-    "buildings/a_cg_seismic_bay_rot_1.png": "256f47cff23e2c3a0a48576156f27e67",
-    "buildings/a_cg_seismic_bay_rot_1_build_0.png": "1eebb1841675d7bc7a966fb9ff0d9c33",
-    "buildings/a_cg_seismic_bay_rot_1_build_0_mask.png": "e77a6ddf7f7d2ce2264cf8a6fdff7ea0",
-    "buildings/a_cg_seismic_bay_rot_1_build_1.png": "57ed0bb58e5a12f0723e3dc768441551",
-    "buildings/a_cg_seismic_bay_rot_1_build_1_mask.png": "071019823c8d23f726597006acd935fe",
-    "buildings/a_cg_seismic_bay_rot_1_build_2.png": "526df7adacae5797b2fb8de0e607bf00",
-    "buildings/a_cg_seismic_bay_rot_1_build_2_mask.png": "4917caec4407034240198eec949a95f3",
-    "buildings/a_cg_seismic_bay_rot_1_damaged.png": "9e0fe79bef2a0ed346a3971bfd9a1ade",
-    "buildings/a_cg_seismic_bay_rot_1_damaged_mask.png": "28fa4d75dc9f9ba634356eedff143345",
-    "buildings/a_cg_seismic_bay_rot_1_mask.png": "28fa4d75dc9f9ba634356eedff143345",
-    "buildings/a_cg_seismic_bay_rot_2.png": "9036151abe8af77f16448e0cb8c20d6a",
-    "buildings/a_cg_seismic_bay_rot_2_build_0.png": "1eebb1841675d7bc7a966fb9ff0d9c33",
-    "buildings/a_cg_seismic_bay_rot_2_build_0_mask.png": "e77a6ddf7f7d2ce2264cf8a6fdff7ea0",
-    "buildings/a_cg_seismic_bay_rot_2_build_1.png": "ed1631720f0948147b601d5214598f3f",
-    "buildings/a_cg_seismic_bay_rot_2_build_1_mask.png": "071019823c8d23f726597006acd935fe",
-    "buildings/a_cg_seismic_bay_rot_2_build_2.png": "5e321cce523034d9b0f96a865092bb26",
-    "buildings/a_cg_seismic_bay_rot_2_build_2_mask.png": "4917caec4407034240198eec949a95f3",
-    "buildings/a_cg_seismic_bay_rot_2_damaged.png": "4e01c9c92b4d76fded850a85e2a5e013",
-    "buildings/a_cg_seismic_bay_rot_2_damaged_mask.png": "28fa4d75dc9f9ba634356eedff143345",
-    "buildings/a_cg_seismic_bay_rot_2_mask.png": "28fa4d75dc9f9ba634356eedff143345",
-    "buildings/a_cg_seismic_bay_rot_3.png": "f810d82a92f0a8fe386a819a24c4d023",
-    "buildings/a_cg_seismic_bay_rot_3_build_0.png": "1eebb1841675d7bc7a966fb9ff0d9c33",
-    "buildings/a_cg_seismic_bay_rot_3_build_0_mask.png": "e77a6ddf7f7d2ce2264cf8a6fdff7ea0",
-    "buildings/a_cg_seismic_bay_rot_3_build_1.png": "0f49f282df6ad293e62243229599d54a",
-    "buildings/a_cg_seismic_bay_rot_3_build_1_mask.png": "071019823c8d23f726597006acd935fe",
-    "buildings/a_cg_seismic_bay_rot_3_build_2.png": "f534d37183d3e345e36ac0d26369d1f0",
-    "buildings/a_cg_seismic_bay_rot_3_build_2_mask.png": "4917caec4407034240198eec949a95f3",
-    "buildings/a_cg_seismic_bay_rot_3_damaged.png": "cdb3caf1742143d7d9bf01bfb32db3b1",
-    "buildings/a_cg_seismic_bay_rot_3_damaged_mask.png": "3368c2452e52a4b220664bc8d24a3106",
-    "buildings/a_cg_seismic_bay_rot_3_mask.png": "3368c2452e52a4b220664bc8d24a3106",
-    "buildings/a_cg_shade_dart_pad_rot_0.png": "43d13cdecab47ef0c3b93042b54f4c28",
-    "buildings/a_cg_shade_dart_pad_rot_0_build_0.png": "7fffe3c38faf114e9758a81ad4c0bd9c",
-    "buildings/a_cg_shade_dart_pad_rot_0_build_0_mask.png": "43f8594c0ace37daf702ad274e9b55ca",
-    "buildings/a_cg_shade_dart_pad_rot_0_build_1.png": "55614343878f04c7a40dbcaae17ac8a4",
-    "buildings/a_cg_shade_dart_pad_rot_0_build_1_mask.png": "ff7f64e8a57e97baa533cf660e42d5d5",
-    "buildings/a_cg_shade_dart_pad_rot_0_build_2.png": "df7fae0f8af749357d2dc1da8e9c88a0",
-    "buildings/a_cg_shade_dart_pad_rot_0_build_2_mask.png": "d36c39547573e220ba0c522859ceea1e",
-    "buildings/a_cg_shade_dart_pad_rot_0_damaged.png": "1d0dc603379713ec39bc6953d5e355ca",
-    "buildings/a_cg_shade_dart_pad_rot_0_damaged_mask.png": "a36fa624e1b6a3f612a51bae5b908c73",
-    "buildings/a_cg_shade_dart_pad_rot_0_mask.png": "05e417eb77f07c30dd19b457aee4a429",
-    "buildings/a_cg_shade_dart_pad_rot_1.png": "45183456b53f95a9f646519b577e7708",
-    "buildings/a_cg_shade_dart_pad_rot_1_build_0.png": "7fffe3c38faf114e9758a81ad4c0bd9c",
-    "buildings/a_cg_shade_dart_pad_rot_1_build_0_mask.png": "43f8594c0ace37daf702ad274e9b55ca",
-    "buildings/a_cg_shade_dart_pad_rot_1_build_1.png": "dc13394f6d9d3d0c4cdaf93be203a357",
-    "buildings/a_cg_shade_dart_pad_rot_1_build_1_mask.png": "ff7f64e8a57e97baa533cf660e42d5d5",
-    "buildings/a_cg_shade_dart_pad_rot_1_build_2.png": "a1be92f7742417a5afe842ac1ad14313",
-    "buildings/a_cg_shade_dart_pad_rot_1_build_2_mask.png": "d36c39547573e220ba0c522859ceea1e",
-    "buildings/a_cg_shade_dart_pad_rot_1_damaged.png": "82536c3bc19d5d628d0dd7eac4ec02e5",
-    "buildings/a_cg_shade_dart_pad_rot_1_damaged_mask.png": "cfef2c93348a8171751782cab702f0fa",
-    "buildings/a_cg_shade_dart_pad_rot_1_mask.png": "848ff025cfa52da505e94b8130b7dc46",
-    "buildings/a_cg_shade_dart_pad_rot_2.png": "8e40b82eb456103cf3115f4af46f66a5",
-    "buildings/a_cg_shade_dart_pad_rot_2_build_0.png": "7fffe3c38faf114e9758a81ad4c0bd9c",
-    "buildings/a_cg_shade_dart_pad_rot_2_build_0_mask.png": "43f8594c0ace37daf702ad274e9b55ca",
-    "buildings/a_cg_shade_dart_pad_rot_2_build_1.png": "317de414d6f3b9813a91975121c8a854",
-    "buildings/a_cg_shade_dart_pad_rot_2_build_1_mask.png": "ff7f64e8a57e97baa533cf660e42d5d5",
-    "buildings/a_cg_shade_dart_pad_rot_2_build_2.png": "622c4f173a2e24aa2dd9c67e7be99dce",
-    "buildings/a_cg_shade_dart_pad_rot_2_build_2_mask.png": "d36c39547573e220ba0c522859ceea1e",
-    "buildings/a_cg_shade_dart_pad_rot_2_damaged.png": "f79c5c9eac1c057c378b9946b468d51f",
-    "buildings/a_cg_shade_dart_pad_rot_2_damaged_mask.png": "f8fe364bbf35c68358919626998cee7b",
-    "buildings/a_cg_shade_dart_pad_rot_2_mask.png": "f8fe364bbf35c68358919626998cee7b",
-    "buildings/a_cg_shade_dart_pad_rot_3.png": "11edfdd28fa6140927d8f25702c8875b",
-    "buildings/a_cg_shade_dart_pad_rot_3_build_0.png": "7fffe3c38faf114e9758a81ad4c0bd9c",
-    "buildings/a_cg_shade_dart_pad_rot_3_build_0_mask.png": "43f8594c0ace37daf702ad274e9b55ca",
-    "buildings/a_cg_shade_dart_pad_rot_3_build_1.png": "9b734ef1d2c715a20c60395f25489a16",
-    "buildings/a_cg_shade_dart_pad_rot_3_build_1_mask.png": "ff7f64e8a57e97baa533cf660e42d5d5",
-    "buildings/a_cg_shade_dart_pad_rot_3_build_2.png": "5fd64cc7e567a7dd34d77008177c6821",
-    "buildings/a_cg_shade_dart_pad_rot_3_build_2_mask.png": "d36c39547573e220ba0c522859ceea1e",
-    "buildings/a_cg_shade_dart_pad_rot_3_damaged.png": "bd5d31c461d047dd89786bd960f13305",
-    "buildings/a_cg_shade_dart_pad_rot_3_damaged_mask.png": "d4af5604963c312b29d579f8cc3f4397",
-    "buildings/a_cg_shade_dart_pad_rot_3_mask.png": "d4af5604963c312b29d579f8cc3f4397",
+    "buildings/a_cg_seismic_bay_rot_0.png": "93de6b869c1a3d0c32c451b86fb8f713",
+    "buildings/a_cg_seismic_bay_rot_0_build_0.png": "9a9c5dafa9b17077e10cab3b0bca6ccd",
+    "buildings/a_cg_seismic_bay_rot_0_build_0_mask.png": "b1ab299442feb2f19dfa8562f8b1e474",
+    "buildings/a_cg_seismic_bay_rot_0_build_1.png": "03f8061fa146d8f5b914655e8c06f125",
+    "buildings/a_cg_seismic_bay_rot_0_build_1_mask.png": "45112ac3c03acbfba5657fdbc60f69db",
+    "buildings/a_cg_seismic_bay_rot_0_build_2.png": "d646e018a92dc61266f4495cbfce600e",
+    "buildings/a_cg_seismic_bay_rot_0_build_2_mask.png": "6da5ef406d7bcd6f3f652ab33a0b86b2",
+    "buildings/a_cg_seismic_bay_rot_0_damaged.png": "096fc3234c59b3a6882d9f2d862d390b",
+    "buildings/a_cg_seismic_bay_rot_0_damaged_mask.png": "c05c67d28c8dd69f065e80f8152084da",
+    "buildings/a_cg_seismic_bay_rot_0_mask.png": "c05c67d28c8dd69f065e80f8152084da",
+    "buildings/a_cg_seismic_bay_rot_1.png": "4fe1601f93d2d7da474fcf0cdb28753d",
+    "buildings/a_cg_seismic_bay_rot_1_build_0.png": "9a9c5dafa9b17077e10cab3b0bca6ccd",
+    "buildings/a_cg_seismic_bay_rot_1_build_0_mask.png": "b1ab299442feb2f19dfa8562f8b1e474",
+    "buildings/a_cg_seismic_bay_rot_1_build_1.png": "e78e080e93c9b2c25ad256f156b91682",
+    "buildings/a_cg_seismic_bay_rot_1_build_1_mask.png": "45112ac3c03acbfba5657fdbc60f69db",
+    "buildings/a_cg_seismic_bay_rot_1_build_2.png": "e0daca92c0bc222728a61e6ea8467087",
+    "buildings/a_cg_seismic_bay_rot_1_build_2_mask.png": "6da5ef406d7bcd6f3f652ab33a0b86b2",
+    "buildings/a_cg_seismic_bay_rot_1_damaged.png": "73c8b19f60c614593f5accd8a8971757",
+    "buildings/a_cg_seismic_bay_rot_1_damaged_mask.png": "5b2837048ad98614a28a6b101c031544",
+    "buildings/a_cg_seismic_bay_rot_1_mask.png": "5b2837048ad98614a28a6b101c031544",
+    "buildings/a_cg_seismic_bay_rot_2.png": "4c02d9e84adcc23c7e8605fdba3a0d7c",
+    "buildings/a_cg_seismic_bay_rot_2_build_0.png": "9a9c5dafa9b17077e10cab3b0bca6ccd",
+    "buildings/a_cg_seismic_bay_rot_2_build_0_mask.png": "b1ab299442feb2f19dfa8562f8b1e474",
+    "buildings/a_cg_seismic_bay_rot_2_build_1.png": "6e19c507446e88c3425affa6571dffd5",
+    "buildings/a_cg_seismic_bay_rot_2_build_1_mask.png": "45112ac3c03acbfba5657fdbc60f69db",
+    "buildings/a_cg_seismic_bay_rot_2_build_2.png": "3846b2ab87822641aa941eaf6711de82",
+    "buildings/a_cg_seismic_bay_rot_2_build_2_mask.png": "6da5ef406d7bcd6f3f652ab33a0b86b2",
+    "buildings/a_cg_seismic_bay_rot_2_damaged.png": "4f881a9f879d25f9f7533b56e26c34a2",
+    "buildings/a_cg_seismic_bay_rot_2_damaged_mask.png": "5b2837048ad98614a28a6b101c031544",
+    "buildings/a_cg_seismic_bay_rot_2_mask.png": "5b2837048ad98614a28a6b101c031544",
+    "buildings/a_cg_seismic_bay_rot_3.png": "70a7358bf5b8bdf825f9fd8aed77117a",
+    "buildings/a_cg_seismic_bay_rot_3_build_0.png": "9a9c5dafa9b17077e10cab3b0bca6ccd",
+    "buildings/a_cg_seismic_bay_rot_3_build_0_mask.png": "b1ab299442feb2f19dfa8562f8b1e474",
+    "buildings/a_cg_seismic_bay_rot_3_build_1.png": "30052db34a50e5aaf4919ee002a2c407",
+    "buildings/a_cg_seismic_bay_rot_3_build_1_mask.png": "45112ac3c03acbfba5657fdbc60f69db",
+    "buildings/a_cg_seismic_bay_rot_3_build_2.png": "d2995becb87183b933aa0af5068064a8",
+    "buildings/a_cg_seismic_bay_rot_3_build_2_mask.png": "6da5ef406d7bcd6f3f652ab33a0b86b2",
+    "buildings/a_cg_seismic_bay_rot_3_damaged.png": "3b44693c079f8e745a629ea616a9629a",
+    "buildings/a_cg_seismic_bay_rot_3_damaged_mask.png": "ffdd2e37d95ebd1a729633a6f3c47bf6",
+    "buildings/a_cg_seismic_bay_rot_3_mask.png": "ffdd2e37d95ebd1a729633a6f3c47bf6",
+    "buildings/a_cg_shade_dart_pad_rot_0.png": "51f62d74b80a9fcf2665888d5cb722a5",
+    "buildings/a_cg_shade_dart_pad_rot_0_build_0.png": "a8e884a4ad8e9c2b7ed3c6144fc7598c",
+    "buildings/a_cg_shade_dart_pad_rot_0_build_0_mask.png": "002f5271b14a0e585f0bcaf0f69d8f7d",
+    "buildings/a_cg_shade_dart_pad_rot_0_build_1.png": "1148bc1d0fe70bc26ea314a48961589b",
+    "buildings/a_cg_shade_dart_pad_rot_0_build_1_mask.png": "bc06868c16cfbb4af00ad6bbf68d163a",
+    "buildings/a_cg_shade_dart_pad_rot_0_build_2.png": "6a445781e58d4a92cb17421289ebef04",
+    "buildings/a_cg_shade_dart_pad_rot_0_build_2_mask.png": "816a219c3672d4e907ada858f326cedb",
+    "buildings/a_cg_shade_dart_pad_rot_0_damaged.png": "19c452bced5a7ca83698d13943da3eb9",
+    "buildings/a_cg_shade_dart_pad_rot_0_damaged_mask.png": "2c906ee45b63aa2a9736ddbf0cde4f11",
+    "buildings/a_cg_shade_dart_pad_rot_0_mask.png": "2c906ee45b63aa2a9736ddbf0cde4f11",
+    "buildings/a_cg_shade_dart_pad_rot_1.png": "ab315814b5074df1457da9e586b7f6c5",
+    "buildings/a_cg_shade_dart_pad_rot_1_build_0.png": "a8e884a4ad8e9c2b7ed3c6144fc7598c",
+    "buildings/a_cg_shade_dart_pad_rot_1_build_0_mask.png": "002f5271b14a0e585f0bcaf0f69d8f7d",
+    "buildings/a_cg_shade_dart_pad_rot_1_build_1.png": "0656b025f99a407d7611f24568ff9e30",
+    "buildings/a_cg_shade_dart_pad_rot_1_build_1_mask.png": "bc06868c16cfbb4af00ad6bbf68d163a",
+    "buildings/a_cg_shade_dart_pad_rot_1_build_2.png": "cec60a37c1bf3cefc6e2cd4fce0714d9",
+    "buildings/a_cg_shade_dart_pad_rot_1_build_2_mask.png": "816a219c3672d4e907ada858f326cedb",
+    "buildings/a_cg_shade_dart_pad_rot_1_damaged.png": "70b7703e5135948c53fe9d35449ebe15",
+    "buildings/a_cg_shade_dart_pad_rot_1_damaged_mask.png": "8de73096c91b1248a9be2512f1de1d2b",
+    "buildings/a_cg_shade_dart_pad_rot_1_mask.png": "8de73096c91b1248a9be2512f1de1d2b",
+    "buildings/a_cg_shade_dart_pad_rot_2.png": "901bb171e14425e00617e3c82098331d",
+    "buildings/a_cg_shade_dart_pad_rot_2_build_0.png": "a8e884a4ad8e9c2b7ed3c6144fc7598c",
+    "buildings/a_cg_shade_dart_pad_rot_2_build_0_mask.png": "002f5271b14a0e585f0bcaf0f69d8f7d",
+    "buildings/a_cg_shade_dart_pad_rot_2_build_1.png": "16931554480c823c6096748af3e581b0",
+    "buildings/a_cg_shade_dart_pad_rot_2_build_1_mask.png": "bc06868c16cfbb4af00ad6bbf68d163a",
+    "buildings/a_cg_shade_dart_pad_rot_2_build_2.png": "3bd236d2e63cf85eeee4b2fbed7811b1",
+    "buildings/a_cg_shade_dart_pad_rot_2_build_2_mask.png": "816a219c3672d4e907ada858f326cedb",
+    "buildings/a_cg_shade_dart_pad_rot_2_damaged.png": "c2711d5700581d48b68edce5af03e486",
+    "buildings/a_cg_shade_dart_pad_rot_2_damaged_mask.png": "74a1e7003f2438bc9d802b41d8ffd64a",
+    "buildings/a_cg_shade_dart_pad_rot_2_mask.png": "74a1e7003f2438bc9d802b41d8ffd64a",
+    "buildings/a_cg_shade_dart_pad_rot_3.png": "e380d60ec7bc4165653dba81baf117d2",
+    "buildings/a_cg_shade_dart_pad_rot_3_build_0.png": "a8e884a4ad8e9c2b7ed3c6144fc7598c",
+    "buildings/a_cg_shade_dart_pad_rot_3_build_0_mask.png": "002f5271b14a0e585f0bcaf0f69d8f7d",
+    "buildings/a_cg_shade_dart_pad_rot_3_build_1.png": "78e5337f0c1e6c3b8fb8ebd05ec54bf4",
+    "buildings/a_cg_shade_dart_pad_rot_3_build_1_mask.png": "bc06868c16cfbb4af00ad6bbf68d163a",
+    "buildings/a_cg_shade_dart_pad_rot_3_build_2.png": "79ac51b9833047f260e3a1e241eb4f89",
+    "buildings/a_cg_shade_dart_pad_rot_3_build_2_mask.png": "816a219c3672d4e907ada858f326cedb",
+    "buildings/a_cg_shade_dart_pad_rot_3_damaged.png": "254b7bd7034a03ea48775c158fc86c63",
+    "buildings/a_cg_shade_dart_pad_rot_3_damaged_mask.png": "74a1e7003f2438bc9d802b41d8ffd64a",
+    "buildings/a_cg_shade_dart_pad_rot_3_mask.png": "74a1e7003f2438bc9d802b41d8ffd64a",
     "buildings/a_cg_suit_cage_rot_0.png": "560afc1ac8702851b146913aabe8d8a3",
     "buildings/a_cg_suit_cage_rot_0_build_0.png": "0a34cadf35c376ab9011ad99a71230da",
     "buildings/a_cg_suit_cage_rot_0_build_0_mask.png": "47a8daa0182be6ded1ba70c223d97f7c",
@@ -3431,12 +3431,12 @@
     "icons/a_cg_qrf_vtol.png": "952e3467d44152cf21b81920e36c8a53",
     "icons/a_cg_recon.png": "2268a378695139af26a6c10edd80d02a",
     "icons/a_cg_recovery.png": "de38751cbd8892dfbf6d375454cea774",
-    "icons/a_cg_seismic_bay.png": "ffd2c2726cfa46d02d0da55f301f8516",
+    "icons/a_cg_seismic_bay.png": "ad0cab25c3888ad99f53976f6236e962",
     "icons/a_cg_seismic_crawler.png": "b6250b1ea17288d3c91312c73becacd5",
     "icons/a_cg_seismic_sapper.png": "97c0c81019c6de416affebde6446b5e1",
     "icons/a_cg_sensor_drone.png": "ebb9eaa54812d59a147cce4aa5cdcee5",
     "icons/a_cg_shade_dart.png": "27e6d5076f18f967ac819d4ad47bc883",
-    "icons/a_cg_shade_dart_pad.png": "8c62080b433d983a46f6edd290d26954",
+    "icons/a_cg_shade_dart_pad.png": "17ea35056bfe77fb591f327b00f00d66",
     "icons/a_cg_spider_killer.png": "5fe5ceca9b437f10e88c90512e0facdf",
     "icons/a_cg_suit_cage.png": "c1a605c500bc5faf4120f2b21e8ae5ff",
     "icons/a_cg_suit_cage_truck.png": "ef6b20942fb9c3df344f20264515b6e8",
@@ -3471,20 +3471,20 @@
     "units/a_cg_cap_knife_mask.png": "262c944b4487369a253d3e025dcde042",
     "units/a_cg_cap_knife_shadow.png": "7cd75fd102616c544e55f9ceba225f7d",
     "units/a_cg_cap_knife_shadow8.png": "3d8b458453f8b0ef4209504844c743db",
-    "units/a_cg_decoy_flare.png": "1ea5b670fdb75944fad1be56d7116a76",
-    "units/a_cg_decoy_flare@2x.png": "2bc72dbcc6f0b461f2b4f18d3ca1b729",
-    "units/a_cg_decoy_flare@2x_mask.png": "b738445aff3a7e269aaa3bf55dabc4a1",
-    "units/a_cg_decoy_flare_mask.png": "f07467fc3561d445830628c259622976",
+    "units/a_cg_decoy_flare.png": "004166c19061185732c28f565f16c68d",
+    "units/a_cg_decoy_flare@2x.png": "e2e8d1fb851f9dec3d56565ee00a3739",
+    "units/a_cg_decoy_flare@2x_mask.png": "c190dc8b57fa36db1f8df4693080861f",
+    "units/a_cg_decoy_flare_mask.png": "d98638cb8cd0a7dac4eedf7a817d060d",
     "units/a_cg_decoy_flare_shadow.png": "fcff8c7f71b671a94dddb4eda559f00d",
-    "units/a_cg_decoy_flare_shadow8.png": "067ad0fcc30241bf06fbe0e4e885cb83",
-    "units/a_cg_decoy_flare_spin.png": "3ba6d3e71278a5e6ed0ed84808803d81",
-    "units/a_cg_decoy_flare_spin@2x.png": "d63541aef85f219c703bac1ca842914a",
+    "units/a_cg_decoy_flare_shadow8.png": "dc54833145e1cf4baa19b5af7e018de2",
+    "units/a_cg_decoy_flare_spin.png": "08aaaa5e4a470cfdbf141679d04d3d4d",
+    "units/a_cg_decoy_flare_spin@2x.png": "98f929c10f39b5e0425d1ecb85fb498c",
     "units/a_cg_exo_mule.png": "5d4c32d821acfd078ad002c0c9dbb978",
     "units/a_cg_exo_mule@2x.png": "d416749caab261e4f28866c1f6004c85",
     "units/a_cg_exo_mule@2x_mask.png": "47b4d323f73d155e1c664310a21343da",
     "units/a_cg_exo_mule_mask.png": "386c79faff70cd58fefd24c392f3ae61",
-    "units/a_cg_ghost_runner.png": "1180a3d041048437d41365b3de62e6e1",
-    "units/a_cg_ghost_runner@2x.png": "27e3558a1f9a0081bd30293a54db7152",
+    "units/a_cg_ghost_runner.png": "5ae7783dbc54f6ce1883787725b353a1",
+    "units/a_cg_ghost_runner@2x.png": "848e2f695db0d79ce8e50b26a0e0d255",
     "units/a_cg_ghost_runner@2x_mask.png": "d52056f18cf6cef5e2f9a053d9f3317b",
     "units/a_cg_ghost_runner_mask.png": "2b1866e0972f66fc27adf6ef2abacfd9",
     "units/a_cg_hound_handler.png": "b7230ca658e1cdf9841ba75e960de763",
@@ -3499,26 +3499,26 @@
     "units/a_cg_killswitch_tech@2x.png": "b40ff042b7e9aa007bef5828777e02aa",
     "units/a_cg_killswitch_tech@2x_mask.png": "487afcd02db80574818a2b9f693dd335",
     "units/a_cg_killswitch_tech_mask.png": "7c15f1b2f8777d3e59702d9489300d23",
-    "units/a_cg_medevac_hook.png": "b1a276f5a01f39b07ff7d5b83b174777",
-    "units/a_cg_medevac_hook@2x.png": "a4c1bb3bc748c67fa8d8da18272ee540",
-    "units/a_cg_medevac_hook@2x_mask.png": "989ee343d5b9db47319f07693d2a76df",
-    "units/a_cg_medevac_hook_mask.png": "858b408ed051b3979ef60f44cf499706",
+    "units/a_cg_medevac_hook.png": "e44a1a5d478a412b6f655b4a8e367524",
+    "units/a_cg_medevac_hook@2x.png": "378a8cd7178754130f2366626edad4ed",
+    "units/a_cg_medevac_hook@2x_mask.png": "4a991ad680d0b96c68a0f9b670932823",
+    "units/a_cg_medevac_hook_mask.png": "a8f338b184cc1464d255966d3c23edf9",
     "units/a_cg_medevac_hook_shadow.png": "e81203871913d789f43b2cec1a9b689f",
     "units/a_cg_medevac_hook_shadow8.png": "ae0d8e9865e85a80ec06654a15e62969",
     "units/a_cg_medevac_hook_spin.png": "01858617edae364325e70d9d2e3135d7",
     "units/a_cg_medevac_hook_spin@2x.png": "c19c088fd5ee7096e494418b0f7f39fb",
-    "units/a_cg_net_ugv.png": "b87ffbc470acdc04791ffaefe80c0b00",
-    "units/a_cg_net_ugv@2x.png": "d233a36f14865feb013ac8c9972e288e",
+    "units/a_cg_net_ugv.png": "bc4e67822c0a4b48a6a8fbb72285884e",
+    "units/a_cg_net_ugv@2x.png": "f605c6b3af05181ad9c402e3d581e5a7",
     "units/a_cg_net_ugv@2x_mask.png": "6aa7613d938596ede42cdd78795e5029",
     "units/a_cg_net_ugv_mask.png": "a83355afacfcf498b835a5d27df685bc",
     "units/a_cg_night_watch.png": "f70ab373178479ba39a5b680b4f9391f",
     "units/a_cg_night_watch@2x.png": "0cf5ebfbdb7ef6fd72068a5b9e81290d",
     "units/a_cg_night_watch@2x_mask.png": "4b43b5ea9bcd1d7c877481e6c0a21f88",
     "units/a_cg_night_watch_mask.png": "ff8307be56aa6e96ef5bdf59228d4308",
-    "units/a_cg_qrf_vtol.png": "6d2dcd9ab9a54ebdade759d801d97cc6",
-    "units/a_cg_qrf_vtol@2x.png": "ed29bbc88abea1dcafdbca4c7c9f5e94",
-    "units/a_cg_qrf_vtol@2x_mask.png": "edf21cc4b2a8b37e57d5268fab515f8c",
-    "units/a_cg_qrf_vtol_mask.png": "a9267372de0e920833ccd5c5d2b71805",
+    "units/a_cg_qrf_vtol.png": "2015f8cf9224c2d05dc011218d710a0e",
+    "units/a_cg_qrf_vtol@2x.png": "8d7aad4ab06aee038fcaf7633639c103",
+    "units/a_cg_qrf_vtol@2x_mask.png": "1e2542c3dbb7eeb3fa27310b66a48ca3",
+    "units/a_cg_qrf_vtol_mask.png": "0e9ce2864730b3e1ba882f3e8a607f70",
     "units/a_cg_qrf_vtol_shadow.png": "9e77d6e85af6ddeb351e64420d7f582d",
     "units/a_cg_qrf_vtol_shadow8.png": "05626a86878abaa1cb2b4d2444990e2a",
     "units/a_cg_qrf_vtol_spin.png": "174e735e8ffca21c8bf867d19154f8d6",
@@ -3531,24 +3531,24 @@
     "units/a_cg_recovery@2x.png": "5007b833412de315b6eebf2afaaeca8c",
     "units/a_cg_recovery@2x_mask.png": "cf845cbbf061acd36f8fcd883af3962d",
     "units/a_cg_recovery_mask.png": "52a26f1fd46d1c14e2adbfdb79627d47",
-    "units/a_cg_seismic_crawler.png": "b4fd1acabae61210a12115f5d226a7ec",
-    "units/a_cg_seismic_crawler@2x.png": "24896f23a71e7af32886a06f37a8a705",
+    "units/a_cg_seismic_crawler.png": "b9bc4fafb60549f6685fb04389754786",
+    "units/a_cg_seismic_crawler@2x.png": "e802a43eeb9c79e2ad79ecbd9faa1efc",
     "units/a_cg_seismic_crawler@2x_mask.png": "b7f7c8bea0bb65475cb3b591f96ce5f1",
     "units/a_cg_seismic_crawler_mask.png": "67861f52c2921e5c7b37327ab12603e9",
     "units/a_cg_seismic_sapper.png": "1b0ea1a301453449e74bb94a9051733f",
     "units/a_cg_seismic_sapper@2x.png": "f6401ba79ef8f2dd15b9f1517a987ad1",
     "units/a_cg_seismic_sapper@2x_mask.png": "433d49e00f2fd80a8964f2701359fa0f",
     "units/a_cg_seismic_sapper_mask.png": "87077a0c0c9fa979606c143d53c9f5f2",
-    "units/a_cg_sensor_drone.png": "f64b5bde0f9487149501b9891b4b75f4",
-    "units/a_cg_sensor_drone@2x.png": "12ab939c3bd41e8f9d8474cf3e251388",
+    "units/a_cg_sensor_drone.png": "19e73ea59350dbb948a0ca43806faefe",
+    "units/a_cg_sensor_drone@2x.png": "76e9565d2037c82af792a2523d03415e",
     "units/a_cg_sensor_drone@2x_mask.png": "d817501bd0e618bdc231c5aedb745fec",
     "units/a_cg_sensor_drone_mask.png": "6f69da5b24ee73b204aab95eb412cb4f",
     "units/a_cg_sensor_drone_shadow.png": "80c42ddacfb7d069e428d4e68cd8d3e1",
     "units/a_cg_sensor_drone_shadow8.png": "c05564eb47e1bd2a595db56f02fb0d8b",
     "units/a_cg_sensor_drone_spin.png": "543f16348d323328fc027348efd0deef",
     "units/a_cg_sensor_drone_spin@2x.png": "a31500d8807974b83c64e7fa0432120c",
-    "units/a_cg_shade_dart.png": "9464fba7668956a062ba3641d0b27f6c",
-    "units/a_cg_shade_dart@2x.png": "9bb8d85b731ea589bf1137fa58daa40f",
+    "units/a_cg_shade_dart.png": "4b23d8fce45c11d57424e2c32cc8fa3d",
+    "units/a_cg_shade_dart@2x.png": "f1e01ad0fdfd45a83b026c62763c9909",
     "units/a_cg_shade_dart@2x_mask.png": "08f11f2ede82d5d9276384a720d873a9",
     "units/a_cg_shade_dart_mask.png": "5ebb45b8cbed31a6a7f5fbd0168c3444",
     "units/a_cg_shade_dart_shadow.png": "c963f2c5211e5208a767c7861fbc033d",
@@ -3559,16 +3559,16 @@
     "units/a_cg_spider_killer@2x.png": "d16241537115e4032e59c236eb7a8cc1",
     "units/a_cg_spider_killer@2x_mask.png": "d6af0d61f73222576dee655c413af34e",
     "units/a_cg_spider_killer_mask.png": "b6a98649fd9c3101285bce95643efa73",
-    "units/a_cg_suit_cage_truck.png": "5976eb5845bdb359852b0a0c340ab5c2",
-    "units/a_cg_suit_cage_truck@2x.png": "00e05fb087e196a640b44bad73746e2e",
+    "units/a_cg_suit_cage_truck.png": "a7045115acd8d5e4231fd64c466e297c",
+    "units/a_cg_suit_cage_truck@2x.png": "3b72385b8cbafbe92d5d9a130eb040ad",
     "units/a_cg_suit_cage_truck@2x_mask.png": "bc6d606224b43c7364fd5f490843f8e9",
     "units/a_cg_suit_cage_truck_mask.png": "fba3e4ad571261983f20844a3a16d55a",
     "units/a_cg_tracker.png": "bcf838c2c5d9ae51c138380a2e5aa669",
     "units/a_cg_tracker@2x.png": "5d26da39d0dc498e93dfee60f94db4b1",
     "units/a_cg_tracker@2x_mask.png": "1da26a65d08dad2da7856442510c055c",
     "units/a_cg_tracker_mask.png": "437010a96127a4219d1e635801ab78f2",
-    "units/a_cg_ward_coach.png": "f8709dcbc1d031558bd171869a396f99",
-    "units/a_cg_ward_coach@2x.png": "00cafa9d54de5c9da103349db86f3803",
+    "units/a_cg_ward_coach.png": "285e8a47c774b1c72669d1d61e2e9314",
+    "units/a_cg_ward_coach@2x.png": "a1b0dcfb51fee12c2b6d15a995f168d5",
     "units/a_cg_ward_coach@2x_mask.png": "0e66d8e9027796aa1556dac5b5e8618f",
     "units/a_cg_ward_coach_mask.png": "3fe07d71fe3587facf15b852a23b7019",
     "units/a_cg_ward_prime.png": "bb5d9d78ab11402fff04e552214e7581",
@@ -3579,10 +3579,10 @@
     "units/a_cg_ward_shadow@2x.png": "9b3e97800b7f0e6ffdb2ddd175100c42",
     "units/a_cg_ward_shadow@2x_mask.png": "9b59c29d2cbc72d1b8c1a4a9b697edf7",
     "units/a_cg_ward_shadow_mask.png": "1d906913591524fea66e741f5f18f05b",
-    "units/a_cg_watch_rotor.png": "9c328a29746b50e1e624800724346dde",
-    "units/a_cg_watch_rotor@2x.png": "a6f11ffc64a5e5762b37a9c9c67e8628",
-    "units/a_cg_watch_rotor@2x_mask.png": "7b4ca318fed0ce14793e3bf1e54bc303",
-    "units/a_cg_watch_rotor_mask.png": "edea6df74bccf6dd8078d3e4e8e9c85b",
+    "units/a_cg_watch_rotor.png": "49614ea116062e83e77a10c198628691",
+    "units/a_cg_watch_rotor@2x.png": "6adfd7676d19540dc704e9fb4e5edb3e",
+    "units/a_cg_watch_rotor@2x_mask.png": "8c48f377a4eba58d3d17151134e4d831",
+    "units/a_cg_watch_rotor_mask.png": "ccab7d6ac0fb3b7d5661475e14e04ad1",
     "units/a_cg_watch_rotor_shadow.png": "8c9fce6ba8193fdc5d2a4638859ab59b",
     "units/a_cg_watch_rotor_shadow8.png": "a6f6bf9f4c84ce2e7c44572636b1b919",
     "units/a_cg_watch_rotor_spin.png": "0e8135a81bd8ae554413cdc999850180",
@@ -3609,7 +3609,7 @@
     "units/a_g71_plasma_gunner_mask.png": "c4c96888cc6ad1c767b2b40accbf4cc4",
     "wrecks/a_cg_apc_wreck.png": "2a0659fdabf29ec4a5e0874de218f825",
     "wrecks/a_cg_cap_knife_wreck.png": "1bd8d9c21ada90e4a8d686e683e8e748",
-    "wrecks/a_cg_decoy_flare_wreck.png": "c59aaf47dce4526b6f75d570b188b02b",
+    "wrecks/a_cg_decoy_flare_wreck.png": "14fff3a5f423698256a3a830af65c8da",
     "wrecks/a_cg_exo_mule_wreck.png": "777c543c949d67f913b08a1f11e88c1e",
     "wrecks/a_cg_ghost_runner_wreck.png": "adc847a5a802364454e4711b511e740d",
     "wrecks/a_cg_medevac_hook_wreck.png": "a5e296f09d96f9057274865cb8acef44",
@@ -4757,7 +4757,7 @@
     },
     "a_cg_decoy_flare": {
       "facings": 8,
-      "fh": 20,
+      "fh": 24,
       "file": "wrecks/a_cg_decoy_flare_wreck.png",
       "frames": [
         "wreck"
@@ -4765,7 +4765,7 @@
       "fw": 28,
       "pivot": [
         14,
-        16
+        18
       ]
     },
     "a_cg_exo_mule": {
@@ -5374,36 +5374,36 @@
         ],
         "muzzle": [
           [
-            11,
-            -8
+            6,
+            -6
           ],
           [
             -1,
             1
           ],
           [
-            -12,
-            -8
+            -7,
+            -6
           ],
           [
-            -9,
-            -4
-          ],
-          [
-            -12,
+            -7,
             -7
           ],
           [
-            -5,
-            -13
-          ],
-          [
-            11,
+            -7,
             -7
           ],
           [
-            8,
-            -11
+            -3,
+            -10
+          ],
+          [
+            6,
+            -7
+          ],
+          [
+            6,
+            -7
           ]
         ],
         "smoke": [
@@ -5444,7 +5444,7 @@
       },
       "bob": 1,
       "facings": 8,
-      "fh": 20,
+      "fh": 24,
       "file": "units/a_cg_decoy_flare.png",
       "frames": [
         "idle",
@@ -5471,7 +5471,7 @@
       "g7": {
         "art": "G12 ART-03",
         "budget": 3145728,
-        "bytes": 128368,
+        "bytes": 102948,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -5482,7 +5482,7 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 340480,
+        "raw_bytes": 408576,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "hd": {
@@ -5493,7 +5493,7 @@
       "mask": "units/a_cg_decoy_flare_mask.png",
       "pivot": [
         14,
-        16
+        18
       ],
       "shadow": {
         "fh": 6,
@@ -5506,12 +5506,12 @@
       },
       "shadow_sheet": {
         "facings": 8,
-        "fh": 20,
+        "fh": 24,
         "file": "units/a_cg_decoy_flare_shadow8.png",
         "fw": 28,
         "pivot": [
           14,
-          16
+          18
         ]
       },
       "spin12": {
@@ -5849,7 +5849,7 @@
           ],
           "roll": {
             "deg_per_frame": 30.0,
-            "marks": "two opposite bead-lock bolts, four hub studs, eight tread blocks",
+            "marks": "two pale bead-lock blocks on the tyre wall joined by a dark bar across the hub, on the move and turn frames (CLOSE12)",
             "sym": 2,
             "wheel_r_m": 0.48
           }
@@ -5980,7 +5980,7 @@
       "g7": {
         "art": "G12 ART-03",
         "budget": 2097152,
-        "bytes": 1619824,
+        "bytes": 1617600,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -6059,16 +6059,16 @@
             -4
           ],
           [
-            -45,
-            -27
+            -37,
+            -32
           ],
           [
             19,
             3
           ],
           [
-            44,
-            -49
+            42,
+            -30
           ],
           [
             12,
@@ -6138,7 +6138,7 @@
       "g7": {
         "art": "G12 ART-03",
         "budget": 3145728,
-        "bytes": 3212896,
+        "bytes": 3199028,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -6227,7 +6227,7 @@
           ],
           "roll": {
             "deg_per_frame": 22.5,
-            "marks": "two opposite bead-lock bolts, four hub studs, eight tread blocks",
+            "marks": "two pale bead-lock blocks on the tyre wall joined by a dark bar across the hub, on the move and turn frames (CLOSE12)",
             "sym": 2,
             "wheel_r_m": 0.36
           }
@@ -6362,7 +6362,7 @@
       "g7": {
         "art": "G12 ART-03",
         "budget": 2097152,
-        "bytes": 901444,
+        "bytes": 896044,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -6432,16 +6432,16 @@
         ],
         "muzzle": [
           [
-            83,
-            -61
+            36,
+            4
           ],
           [
             -17,
             24
           ],
           [
-            -80,
-            -51
+            -37,
+            4
           ],
           [
             18,
@@ -6538,7 +6538,7 @@
       "g7": {
         "art": "G12 ART-03",
         "budget": 3145728,
-        "bytes": 7764124,
+        "bytes": 7711660,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -7503,7 +7503,7 @@
           ],
           "roll": {
             "deg_per_frame": 30.0,
-            "marks": "two opposite bead-lock bolts, four hub studs, eight tread blocks",
+            "marks": "two pale bead-lock blocks on the tyre wall joined by a dark bar across the hub, on the move and turn frames (CLOSE12)",
             "sym": 2,
             "wheel_r_m": 0.5
           }
@@ -7621,7 +7621,7 @@
       "g7": {
         "art": "G12 ART-03",
         "budget": 2097152,
-        "bytes": 5105164,
+        "bytes": 5098048,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -7983,7 +7983,7 @@
           ],
           "roll": {
             "deg_per_frame": 30.0,
-            "marks": "two opposite bead-lock bolts, four hub studs, eight tread blocks",
+            "marks": "two pale bead-lock blocks on the tyre wall joined by a dark bar across the hub, on the move and turn frames (CLOSE12)",
             "sym": 2,
             "wheel_r_m": 0.66
           }
@@ -8200,16 +8200,16 @@
             -12
           ],
           [
-            -39,
-            -23
+            -30,
+            -25
           ],
           [
-            -35,
-            -47
+            -8,
+            -36
           ],
           [
-            38,
-            -37
+            29,
+            -25
           ],
           [
             40,
@@ -8290,7 +8290,7 @@
       "g7": {
         "art": "G12 ART-03",
         "budget": 3145728,
-        "bytes": 3948396,
+        "bytes": 3920108,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [

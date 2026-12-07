@@ -1,0 +1,50 @@
+{
+ "agent": "wood12pv4",
+ "lane": "wood12pv (timber vehicles polish)",
+ "status": "recycled on budget.handoff_now (seq 2065, projected 560k at 68 calls)",
+ "running": {
+  "full_regen": "background run I started at the time in .plan/s12/tmp/wood12pv4/regen.start: godot --headless -s tools/art/g12_wood_units.gd -- \"--base=<game>/.plan/s12/base/g12_wood_units\" \"--contact=<game>/docs/g12/contact/wood/game\" > .plan/s12/tmp/wood12pv4/regen.log (writes assets/art/g12_wood_units, base, contact). Expect 1.5-2 h. Read regen.log for CLEARANCE/STEP/LAYERS ... MISMATCH lines per vehicle and the RESULT line.",
+  "lock": "fact lock.assets_regen HELD by wood12pv4 (seq 2051) for assets/art/g12_wood_units only. Successor: confirm the run ended, then post fact unlock.assets_regen with the result.",
+  "hashes": "DONE: all five equal 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37 (.plan/s12/tmp/wood12pv4/hash.log)",
+  "waiter": ".plan/s12/tmp/wood12pv4/wait.sh <calls> <tokens> waits up to 270 s for RESULT in regen.log and posts a status (edit the agent name inside for a successor).",
+  "regen_progress": "at 01:45Z regen.log: geometry checks ok for all three (hw/fs/lt CLEARANCE+STEP as in the fast runs), hw sheet cell=236x166 frames=141, fs cell=238x178 frames=114, lt sheet next; then anim12, HD sheets, layers per vehicle (lt fast layers took ~6 min; HD roughly doubles), then write + contact."
+ },
+ "done": {
+  "board": "need wood12.cut_pace_drop to wood12pb4 (seq 2036: cut 0.4/0.4/0.33 logs/s, re-measure 10-min timber; drop spots vehicle frame hw (-2.6,-3.3,0.9) lt (-2.4,-3.0,0.85) = building frame a_timber_yard (-1.0,0.75,0.9), x_cutters_camp (-1.8,0.35,0.85) via PARK translation); need wood12pv.entity_layer to orch (seq 2038), applied by orch (seq 2045); fact wood12pv.layers_ready (seq 2039).",
+  "mismatch_fix": "truck MISMATCH was 28 px (> 24) at w12_unl_41..48 with 8 logs. Dumps (W12_DUMP env, .plan/s12/tmp/wood12pv4/dump) showed 1-px contact-edge pixels: log pixels next to the boom darkened by the crane beside them, not crane id, so the front layer missed them. gD.gd now has _edge_fill: the front layer also takes truth pixels within 1 px (2 px HD) of a crane pixel that body + full load gets wrong. Fast truck rerun: MISMATCH worst=24 px (w12_unl_00 row 1, 1 log) limit 24 ok, edge_px=1170, RESULT pass. tools/art/g12_wood_units.gd re-catted from gA..gD (LF, parses).",
+  "contact_fast": ".plan/s12/tmp/wood12pv4/fastlt_out/vehicles.png (truck only, fast): logs fill log by log, unload goes down, crane in front of the logs. NOTE the inherited command split --out on the spaces in the path and wrote to C:/Users/logan/Downloads/Age (a new dir, nothing overwritten); I moved it to .plan/s12/tmp/wood12pv4/fastlt_out. Always quote --base/--contact/--out.",
+  "tests": "tests/test_wood12v.gd rewritten for table v2 with owner quotes (close12_briefs.md L265, L268). Table-free cases pass (picker_table, layer_ids, snapshot_provider, w12_sheets_never_mirror: 4/4). Asset cases (sheets_on_disk, catalog_merges_the_group, work_frames_differ) need the regen."
+ },
+ "remaining_steps": [
+  "1. Wait for regen.log RESULT (status every 5 calls). If fail: read FAIL lines; W12_DUMP=<abs dir> env makes the generator dump truth|composite|front|mismatch PNGs for front-layer mismatches.",
+  "2. Post fact unlock.assets_regen with the per-vehicle LAYERS/MISMATCH lines.",
+  "3. godot --headless --path . -s tools/art/anim12_check.gd -- --group=g12_wood_units (ANIM12/HD12/MOTION12 lines).",
+  "4. bash tests/run.sh --only=test_wood12v,test_wood12,test_art_unique12 (fix test_wood12v expectations only with a quoted owner reason).",
+  "6. Look at docs/g12/contact/wood/game/vehicles.png yourself (crop/zoom with python PIL): logs filling one by one, crane over the logs, nothing overlapping, unload going down log by log, all three vehicles.",
+  "7. Rewrite docs/g12/close12/wood12v.md in plain words (table v2 layers, frame counts hw cut 54/unload 120, fs 77/24, lt 50/60, clearance/step/mismatch numbers from regen.log, edge fill, cut pace ask, drop spots, not done items: layer masks mask_px=0 so crane/log layers carry no team colour).",
+  "8. Post done to orch with RESULT lines."
+ ],
+ "calls_used": 69,
+ "orch_rules": "strike 2 from orch: post status every 3 tool calls, including during waits (put the post inside each wait call). Foreground bash calls get moved to background after 180 s: keep each wait loop under ~160 s.",
+ "regen_finished_when": "regen.log has a line G12_WOOD_UNITS RESULT pass|fail fails=N (and the bash time lines); pass also prints group=g12_wood_units dir=... files=N and contact=.../vehicles.png cells=N",
+ "wood12pb4_reply": "none seen up to seq 2066",
+ "files": {
+  "tools/art/g12_wood_units.gd": "= cat .plan/s12/tmp/wood12pv2/gA.gd gB.gd gC.gd gD.gd (LF), parses; includes my gD changes (_edge_fill + EDGE_PX, W12_DUMP debug _dump). Do not edit while the regen runs.",
+  ".plan/s12/tmp/wood12pv2/gD.gd": "edited by wood12pv4 (edge fill in the front-layer loop, _edge_fill, _dump, static var EDGE_PX, front layers print shows edge_px)",
+  "gA/gB/gC.gd, tools/art/g12_wood_units_models.gd": "unchanged by me (as wood12pv3 left them)",
+  "presentation/view/wood12_anim.gd, presentation/view/batch_art.gd (w12 part)": "unchanged by me (wood12pv3 v2 versions); exercised by test_wood12v table-free cases: pass",
+  "presentation/view/entity_layer.gd": "orch applied my 4 lines + _rc_put condition (seq 2045)",
+  "tests/test_wood12v.gd": "rewritten for table v2 with owner quotes; 4/4 table-free cases pass; asset cases pending regen",
+  "assets/art/g12_wood_units": "being rewritten by the running regen (old v1 until it finishes)",
+  ".plan/s12/base/g12_wood_units": "rewritten by the running regen (base save happens before anim12)",
+  "docs/g12/contact/wood/game/vehicles.png": "written by the regen at the end (old until then)",
+  "docs/g12/close12/wood12v.md": "OLD, not yet rewritten"
+ },
+ "checks": {
+  "hashes": "5/5 equal",
+  "fast_truck": "CLEARANCE 0.029 m ok, STEP 0.416 m ok, LAYERS n=399 pages=11 MISMATCH worst=24 px limit 24 ok, RESULT pass",
+  "full_regen_geometry": "hw CLEARANCE 0.038 m / STEP 0.419 m, fs 0.242 m / 0.439 m, lt 0.029 m / 0.416 m (fast-run values; full run printed the same for fs and lt)",
+  "anim12_check": "not run yet",
+  "tests": "test_wood12v 4 table-free cases pass; test_wood12, test_art_unique12 not run yet"
+ }
+}

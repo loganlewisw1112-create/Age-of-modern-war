@@ -116,8 +116,10 @@ Operation: KUZOZ, ROSEK, DORTA, NAZSODA, RAZU, SHAKEKSHU
 | greeting | ku seta | greeting friend | Greetings, friend. |
 | hold_position | zunze neg zaste | unit hold here | Holding position. |
 | mission_done | gadad te | mission finish | Mission complete. |
+| moving | zunze ge roo | unit move there | Moving. |
 | request_support | zunze kashete a | unit request help | Requesting support. |
 | retreat | zunze sozo net | unit retreat now | Falling back. |
 | trade_offer | deka get runtu | people trade fuel | We will trade fuel. |
+| under_fire | gekat ra zaste | enemy fire here | Taking fire! |
 | warning | ro e | danger near | Danger nearby. |
 | wounded | ta datok | soldier wounded | We have wounded. |

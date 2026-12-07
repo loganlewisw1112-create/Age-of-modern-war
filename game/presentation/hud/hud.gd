@@ -6,6 +6,8 @@ extends Node
 signal menu_requested
 
 const HT = preload("res://presentation/hud/hud_theme.gd")
+const T12Hud = preload("res://presentation/hud/timber12_hud.gd")  # G12 close-out (wood12u): timber with land use on
+const F12Hud = preload("res://presentation/hud/food12_hud.gd")  # G12 close-out (food12): food with land use on
 const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
 const MinimapScript = preload("res://presentation/hud/minimap.gd")
 const ObjectivesScript = preload("res://presentation/hud/objectives.gd")
@@ -59,6 +61,8 @@ var g3b_stage = G3bStage.new()
 # Top bar
 var _credits: Label
 var _salvage: Label
+var _timber: Label   # G12 timber: shown only for a side that uses timber (land use on)
+var _food12: Dictionary = {}   # G12 food: shown only for a side that has food (land use on)
 var _ore: Label
 var _fuel: Label
 var _ammo: Label
@@ -195,6 +199,9 @@ func _build_ui() -> void:
 	_credits = _tb_label(rb, HT.AMBER, "Credits: spent on everything")
 	_salvage = _tb_label(rb, Color("c9ccc4"), "Salvage: gathered from wrecks and scrap fields")
 	_ore = _tb_label(rb, Color("e0944a"), "Ore: mined by gatherers")
+	_timber = _tb_label(rb, T12Hud.C_TIMBER, "Timber: sawn at your wood building from the logs its vehicle cuts. With Land use on, buildings cost timber too.")
+	_timber.visible = false
+	_food12 = F12Hud.build(self, rb)   # G12 food: stock, rates, Sell 50 / Sell surplus, hunger warning (hidden without food)
 	_fuel = _tb_label(rb, Color("d9c05a"), "Fuel stock: vehicles and aircraft burn it")
 	_ammo = _tb_label(rb, Color("d08a4a"), "Ammo stock: units restock from it")
 	_power = _tb_label(rb, HT.YELLOW, "Power: use / production")
@@ -670,6 +677,12 @@ func _refresh() -> void:
 	_credits.text = "CR %d" % int(f.credits)
 	_salvage.text = "SALV %d" % int(f.stock.get("salvage", 0))
 	_ore.text = "ORE %d" % int(f.stock.get("ore", 0))
+	var t12 := T12Hud.shows(w, _pf())   # G12 timber
+	if _timber.visible != t12:
+		_timber.visible = t12
+	if t12:
+		_timber.text = T12Hud.bar_text(w, _pf())
+	F12Hud.refresh(self, _food12, w, _pf())   # G12 food
 	var fuel := int(f.stock.get("fuel", 0))
 	var ammo := int(f.stock.get("ammo", 0))
 	_fuel.text = "FUEL %d%s" % [fuel, " LOW" if fuel < 100 else ""]
@@ -1028,9 +1041,11 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		# key that collides with an order button, e.g. F = Formation, R = Repair)
 		var used := {}
 		for bid in Content.buildable_for(G3.faction_def(_world(), _pf())):
+			if T12Hud.hide_build(_world(), String(bid)):
+				continue   # G12 timber: the wood buildings only with land use on
 			var d: Dictionary = Content.building(String(bid))
 			var hk := G3.build_hotkey(String(bid), used)
-			var btn := _card_button(String(d.name), HT.cost_text(d.cost), hk, String(bid))
+			var btn := _card_button(String(d.name), HT.cost_text(_cost_of(String(bid))), hk, String(bid))
 			btn.pressed.connect(_on_build_pressed.bind(String(bid)))
 			_card_buttons.append({"btn": btn, "kind": "build", "def": String(bid), "hk": hk})
 			_register_hotkey(hk, btn)
@@ -1073,6 +1088,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_research_buttons(bid)
 		_add_g6_building_buttons(b, d)
 		g4b_cmd.add_building_buttons(b)
+		T12Hud.add_card(self, b)   # G12 timber: a wood building's workers, deck, vehicle and Unassign buttons
 	elif mode == "bunker":
 		_build_bunker_card(ents[0])
 	elif mode == "construct":
@@ -1501,7 +1517,7 @@ func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 		if kind == "build":
 			reason = _build_reason(w, String(rec.def))
 			var d: Dictionary = Content.building(String(rec.def))
-			tip = "%s\nCost: %s\nBuild time: %ds" % [d.name, HT.cost_text_long(d.cost), int(d.build_time)]
+			tip = "%s\nCost: %s\nBuild time: %ds" % [d.name, HT.cost_text_long(_cost_of(String(rec.def))), int(d.build_time)]
 		elif kind == "research":
 			reason = _research_reason(w, rec)
 			var rp: Dictionary = G3bData.research_projects().get(String(rec.project), {})
@@ -1740,6 +1756,9 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 		elif kind == "research_cancel":
 			reason = "" if String(w.factions[pf].get("research", {}).get("active", "")) != "" else "No project is active."
 			tip = "Cancel the active project (full refund; its progress is lost)."
+		elif kind == "timber12":   # G12 timber: Unassign on a wood building, greyed with the sim's reason
+			reason = w.preview_command(rec.cmd)
+			tip = String(rec.tip)
 		elif kind == "train":
 			reason = G3bData.production_lock(String(rec.item), w.factions[pf], G3.faction_def(w, pf))
 			if reason == "":
@@ -1754,8 +1773,10 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 		rec["reason"] = reason
 		btn.disabled = reason != ""
 		if reason != "":
-			tip += "\nUnavailable: " + reason
+			tip += "\nUnavailable: " + HT.reason_text(reason)   # G12 close: air codes in plain words
 		btn.tooltip_text = tip
+	if mode == "building" and not ents.is_empty():
+		T12Hud.refresh(self, ents[0], w)   # G12 timber: the wood building's title stays current
 	if mode == "engineer" or mode == "units":
 		g2_cmd.update_state(w)
 	g4b_cmd.update_state(w)
@@ -1796,7 +1817,13 @@ func _build_reason(w: SimWorld, def_id: String) -> String:
 				have = true
 		if not have:
 			return "Requires %s." % String(Content.building(String(req)).get("name", req))
-	return w.can_afford(pf, d.cost)
+	return w.can_afford(pf, w.cost_of(pf, def_id))   # G12 timber: the side's cost
+
+
+## G12 timber: what a building costs the player's side (timber included with land use on).
+func _cost_of(def_id: String) -> Dictionary:
+	var w := _world()
+	return w.cost_of(_pf(), def_id) if w != null else Content.building(def_id).get("cost", {})
 
 
 func _rebuild_queue(b: Dictionary) -> void:

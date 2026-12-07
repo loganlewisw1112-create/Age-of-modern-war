@@ -1,0 +1,73 @@
+{
+  "lane": "fix12",
+  "stopped_at": "budget.handoff_now, 87 tool calls, about 565k tokens projected",
+  "nothing_running": "All my runs have finished (hash runs, quick tests, probes, catalog C4, both Overlord traces). No Godot process of mine is live.",
+  "files_changed": {
+    "sim/systems/combat.gd": "parses, LF. Original saved at .plan/s12/tmp/fix12/combat.gd.orig (md5 in .plan/s12/tmp/fix12/md5_before.txt).",
+    "sim/systems/air.gd": "parses, LF. Original saved at .plan/s12/tmp/fix12/air.gd.orig.",
+    "docs/g12/close12/fix12.md": "NOT WRITTEN YET"
+  },
+  "bug1_air_only": {
+    "cause": "combat.gd asked Air.can_target only for air targets, and the combat weapon record had no air_only key, so air_only weapons (aam_missile, g12_raptor_aam, swarm_aa, g6_sam, g6_ciws_laser, g6_flak_twin, g6_net, g6_pulse_aa, g6_manpads, g6_exo_aa_missile; all are anti_air) also took ground units and buildings. The native finder (find.rs) and native act (act.rs) have no air_only rule.",
+    "change_made (combat.gd)": [
+      "stats(): new keys air_only (weapon flag) and air_t (unit with is_air or a move_class starting 'air', the Air.can_target definition; covers the G10 Counter-Ghost craft whose JSON has move_class air_* but no is_air).",
+      "_g5_ok: first lines: if air_only and not (t.kind == 'unit' and stats(t).air_t): return false (landed aircraft stay targets).",
+      "_valid_target: structure branch returns null for an air_only shooter; ground-unit shortcut adds (air_only and not ts.air_t).",
+      "_dx_of: dcf bit 8 (C_ROOF_OUT) also set for air_only shooters. Bit 8 is read only for the shooter (find.rs find0 -> FB S_ROOF; act.rs act_pick -> Del D_VALID), so native find and native act hand air_only shooters to the GDScript _find / _unit_tick. No Rust change.",
+      "validate_command: when every armed selected unit is air_only and the target is not an aircraft, the refusal reads 'Selected units can only engage aircraft.' (the air-target text 'cannot engage aircraft.' that test_factions L262 pins is unchanged)."
+    ],
+    "OPEN BUG FOUND IN THE CHECK": "Catalog rerun C4 (.plan/s12/tmp/fix12/out/C4_*.jsonl, summary: node .plan/s12/tmp/fix12/aosum.mjs .plan/s12/tmp/fix12/out C4): air_only damage to ground UNITS is now 0 (before, C3: Falcon 22743, Stormwing 26857, Raptor 6087), but damage to BUILDINGS is NOT 0: Falcon 2597 (before 5285), Stormwing 3024 (before 6909), Raptor 9582 (before 8574). Cause (not yet confirmed by a run): the building half of combat.gd _find (the eb-grid loop, about L1352-1380, after 'enemy buildings of fid') never calls _g5_ok; it checks distance, Fog.entity_visible, WallFire7, Turrets71.disabled and the roof_out rule only. find_target (the fallback, about L1170-1200) probably has the same gap for buildings. Fix to make: in that building loop add `if ao and true: continue` style skip, i.e. read `var ao := bool(s.get(\"air_only\", false))` beside `var ro := ...` (L~1329) and skip every building when ao (an air_only weapon never takes a building); same in find_target's building part. Also check how a building target is kept or ordered (_pick -> _valid_target already rejects via can_target/_g5_ok). Then rerun C4 and the five hashes.",
+    "checks_done": [
+      "Before the change, .plan/s12/tmp/fix12/aocount.gd (runs_c.gd's config and loop plus an event tally) over the five hash matches: 0 shots of any air_only weapon (no air_only weapon fired at all) and 0 air events of any kind (no aircraft in these matches); all five hashes as expected (.plan/s12/tmp/fix12/ao_before_123.txt, ao_before_45.txt, ao2_before_*.txt). So the hashes must not change.",
+      "After all three changes: runs_c.gd hashes 6ee9c0407535 9e73727e09b4 6520b431c8fe (seeds 1,2,3) and 9dfd6f4aef29 08f5ed47fe37 (seeds 4,5 human_b v machine), all unchanged, exit=0 (.plan/s12/tmp/fix12/h_123.txt, h_45.txt). Must be rerun after the building fix.",
+      "C4 catalog rerun: 8 matches, no script errors (.plan/s12/tmp/fix12/C4_driver.txt). Unit table not yet compared with bal12c C3 (node .plan/s12/tmp/fix12/cattab.mjs C4 vs .plan/s12/tmp/bal12c/C3_table.txt)."
+    ]
+  },
+  "bug2_landed_no_ammo": {
+    "cause": "Combat gave a grounded aircraft with 0 ammo a target out of range; _engage's chase set e.moving; Air._tick_one lifts any grounded non-jet that moves; in the air it is dry so rtb71 lands it at once; repeat every 2 ticks (System order: Air runs before Combat).",
+    "change_made (combat.gd)": "new static func _dry_grounded(e): landed aircraft (air_landed), order not 'attack', unit def ammo_max > 0 and ammo <= 0. _engage: `elif can_chase and not _dry_grounded(e):` so the automatic chase never moves it; a player's attack order still does. The Vanta has ammo_max 0, so it is never 'dry'. Native act delegates chase repaths to GDScript (D_CHASE), so the rule always applies.",
+    "checks_done": [
+      "Probe .plan/s12/tmp/fix12/fix12_probe.gd --case=dry (log p_dry.txt): VTOL Dropship (ammo_max 120) and Overlord (ammo_max 24) on their VTOL pads, ammo 0, no ammo in stock, an enemy truck inside sight and outside range, 60 s: 0 take-offs, 0 landings each, target held 1198 of 1200 ticks. Before-numbers for the dropship were not measured (needs the old code).",
+      "Overlord trace, same job as bal12c's dbg_overlord.txt (base human_a v machine seed 1 river_crossing_s, cat_match.gd --dbg=a_overlord): AircraftLanded 33 / AircraftTookOff 33 in 1200 s (bal12c before: 560 landed lines) -> .plan/s12/tmp/fix12/dbg_overlord.txt. Second job (all human_a v machine seed 1 proc_city_m, bal12c reported 568 landings): 9 landed / 8 took off -> dbg_overlord2.txt. Both cover two Overlords (ids in the DBGA lines); a per-id split and a look for any remaining 2-tick hops is not done."
+    ]
+  },
+  "bug3_pad_mate_circling": {
+    "cause": "A small helipad gives two home slots but under the AIR12 room rule holds one 7 m helicopter. The second homed craft back found the pad not free and held (circled) beside it (Air._tick_ret71 holding branch) until the pad freed or fuel ran low.",
+    "change_made (air.gd)": [
+      "new static func _mate_holds71(w, e, key): e's own home pad (Pads71 key kind helipad/farp, ref == e.air_home) has no room for e (pad_room false) and a craft homed on that same pad (air_home == ref) is landed on one of its slots.",
+      "new static func _beside71(w, e, f, key): the AIRFIX71 low-fuel give-up pattern: fly to _ground71's open cell beside the pad and land there (phase air, land_cell), f.beside71 = pad id, emits AirNoPad with reason 'pad_mate' (HUD text: 'no pad, landing in the open beside base').",
+      "_tick_ret71: after the Pads71.alive check: if _mate_holds71: _beside71 and return (covers the busy start, the approach and holding).",
+      "_service: when not on a field (at < 0, no service point in radius) and f.beside71 == e.air_home, within 21 tiles of it: serviced from that pad (the helipad service radius is 2.6 tiles and _ground71 starts at 3 tiles, so without this the craft beside the pad was never rearmed).",
+      "_lift: f.erase('beside71').",
+      "Airfield.bind_home and the home slot count are untouched."
+    ],
+    "checks_done": [
+      "Probe fix12_probe.gd --case=pad --first=1 and --first=2 (p_pad1.txt, p_pad2.txt): second Attack Helicopter made at the skirmish Human A Helipad gets home slot 1; both fly out 14 tiles, go dry 1 s apart, return by rtb71. Whichever lands first is centred on the pad; the other gets AirNoPad(pad_mate) on the tick the first lands and lands beside 1.0-1.4 s later (3.2 / 3.4 s after its return began), 3.54 tiles from the pad centre, 0 ticks holding, rearmed beside the pad 12 s later (AircraftServiced at 41, ammo 16/16). Both orders give the same result.",
+      "test_air12_close passes; test_airfix71: 5 of 6 pass, test_airfix71_matrix_skirmish FAILS on 'heli with its own pad taken: ground_alert (want [\"hold_alert\"])' (.plan/s12/tmp/fix12/t_quick.txt, RESULT pass=12 fail=1 files=2). Cause: the probe's filler helicopter (tools/airfix71_probe.gd apply_state 'taken') is spawned at the pad and binds to its free second home slot, so it is a pad-mate and the new rule lands the heli beside. NEED POSTED: type need, topic test.airfix71, seq 1641 (text .plan/s12/tmp/fix12/need_airfix71.json): make the filler a visitor (release its home slot on the pad, air_home -1) inside `if by_room`. Proven by scratch .plan/s12/tmp/fix12/taken_check.gd: as is ground_alert, with the filler as visitor hold_alert (taken_check.txt)."
+    ]
+  },
+  "tests_not_run_yet": "The full set: 71 tests in .plan/s12/tmp/fix12/test_list.txt (tests29 from .plan/s12/handoff/air12d-1.json + 51 tests that name combat.gd / air_only / aam / sam / flak / ciws / manpads + test_lethal8, test_catalog12, test_g10_counterghost), split in 5 balanced batches .plan/s12/tmp/fix12/batch0.txt .. batch4.txt (comma lists for --only=). Known allowed failures: test_vtol8_land_on_small_helipad_redirects (need seq 1598), test_catalog12 cost pin (need seq 1504), test_airfix71_matrix_skirmish heli taken (need seq 1641). Perf tests (test_perf, test_perf_g6, test_perf_systems, test_perfsim71) may be timing-sensitive under parallel load: rerun alone if they fail.",
+  "left_to_do": [
+    "1. Fix the building gap of bug 1 in combat.gd _find (building loop) and find_target (building part): skip buildings for an air_only shooter. Parse check.",
+    "2. Rerun C4: bash .plan/s12/tmp/fix12/catrun.sh C5 4 24000 <the 8 jobs below>; node .plan/s12/tmp/fix12/aosum.mjs .plan/s12/tmp/fix12/out C5 -> dmg_unit and dmg_bld must be 0 for every air_only weapon. Compare node .plan/s12/tmp/fix12/cattab.mjs C5 with .plan/s12/tmp/bal12c/C3_table.txt (moved/fired/took damage/died for every unit; only the air_only shooters should change).",
+    "3. Rerun the five hashes (must stay the five expected values; no air_only weapon fires in them).",
+    "4. Run the 5 test batches (at most 6 Godot processes: 5 batches is fine once nothing else runs): for k in 0..4: bash tests/run.sh --only=$(cat .plan/s12/tmp/fix12/batch$k.txt) > .plan/s12/tmp/fix12/tb$k.txt. Expected failures only the three needs above.",
+    "5. Optional: split the two Overlord traces per Overlord id and confirm no 2-tick hops remain (grep DBGA lines, diff ticks).",
+    "6. Write docs/g12/close12/fix12.md (plain words): each bug, cause, change, numbers before/after (C3 vs C5 table; Overlord 560 -> 33 and 568 -> 9 landings; probe numbers), hash and test lines, needs (1641), what is not done (dropship before-number not measured; craft beside the pad stays beside until its next flight; any building-hit result). Do not edit docs/g12/BUILDING_SIZES.md (air12e owns it).",
+    "7. Post done: bash .plan/s12/b.sh post fix12 orch done fix12 '{\"summary\":...,\"check\":...,\"files\":[\"sim/systems/combat.gd\",\"sim/systems/air.gd\",\"docs/g12/close12/fix12.md\"]}'"
+  ],
+  "exact_next_step": "Read sim/systems/combat.gd around the line 'var ro := bool(s.get(\"roof_out\", false))   # G7 ROOF7' in _find and add `var ao := bool(s.get(\"air_only\", false))` with `if ao: continue` at the top of the building loop (or skip the whole building block when ao); do the same in find_target's building part; parse check; rerun catalog as C5.",
+  "commands": {
+    "G": "/c/Users/logan/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe",
+    "parse": "\"$G\" --headless --path . --check-only -s sim/systems/combat.gd",
+    "hash": "\"$G\" --headless --path . -s res://.plan/s12/tmp/ai12d/runs_c.gd -- --cfgs=base --seeds=1,2,3 --ticks=14000 ; and -- --cfgs=base --seeds=4,5 --fa=human_b --fb=machine --ticks=14000",
+    "hash_with_air_only_tally": "\"$G\" --headless --path . -s res://.plan/s12/tmp/fix12/aocount.gd -- --seeds=1,2,3 --ticks=14000 (and --seeds=4,5 --fa=human_b --fb=machine)",
+    "catalog_jobs": "base/human_a/machine/1/river_crossing_s base/human_a/machine/1/proc_city_m all/human_a/machine/1/river_crossing_s all/human_a/machine/1/proc_city_m base/machine/human_a/2/river_crossing_s base/machine/human_a/2/proc_city_m all/machine/human_a/2/river_crossing_s all/machine/human_a/2/proc_city_m",
+    "catalog": "bash .plan/s12/tmp/fix12/catrun.sh <tag> 4 24000 <catalog_jobs>  (outputs .plan/s12/tmp/fix12/out/<tag>_*.jsonl; uses bal12c's cat_match.gd unchanged)",
+    "overlord_trace": "\"$G\" --headless --path . -s res://.plan/s12/tmp/bal12c/cat_match.gd -- --jobs=base/human_a/machine/1/river_crossing_s --ticks=24000 --spawn_s=120 --dbg=a_overlord",
+    "probes": "\"$G\" --headless --path . -s res://.plan/s12/tmp/fix12/fix12_probe.gd -- --case=dry | --case=pad --first=1|2 ; taken check: -s res://.plan/s12/tmp/fix12/taken_check.gd",
+    "tests": "bash tests/run.sh --only=$(cat .plan/s12/tmp/fix12/batch<k>.txt)"
+  },
+  "needs_posted": ["test.airfix71 seq 1641"],
+  "web": "none used"
+}

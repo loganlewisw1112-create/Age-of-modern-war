@@ -1,6 +1,6 @@
 extends Control
 ## G5 (UI5b) settings menu + persistent store (user://settings.cfg, ConfigFile).
-##   Graphics: window mode, vsync, frame cap.   Game: default speed, edge-pan (+speed), health bars.
+##   Graphics: window mode, vsync, frame cap, effects quality, time of day, hi-def unit art (view12).   Game: default speed, edge-pan (+speed), health bars.
 ##   Keys: rebinding for every G5 command-card action (Hotkeys.ACTIONS; G1-G4 keys are fixed).
 ## Static store API (no instance needed): Settings.get_value(section, key), set_value(...), save(),
 ## get_bindings(), set_binding(action, key) -> "" | reason, reset_bindings(), apply_graphics(),
@@ -15,7 +15,7 @@ const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 const Hotkeys = preload("res://presentation/ui5/panels/hotkeys.gd")
 
 const DEFAULTS := {
-	"graphics": {"window_mode": "windowed", "vsync": true, "max_fps": 0, "fx_quality": "medium", "time_of_day": "auto"},   # G7 ATMO7 CR 3758: auto = day, Last Protocol dusk
+	"graphics": {"window_mode": "windowed", "vsync": true, "max_fps": 0, "fx_quality": "medium", "time_of_day": "auto", "hd_art": true},   # G7 ATMO7 CR 3758: auto = day, Last Protocol dusk
 	"game": {"speed": 1.0, "edge_pan": true, "edge_pan_speed": 1.0, "health_bars": "damaged"},
 	"protocol": {"advisor": "on"},  # G7 OPSUI7 CR 1403: PROTOCOL advisor on | muted | off
 	"last_protocol": {"skip_intro": false},  # G7 CINE7 CR 1544: skip the Last Protocol opening cinematic
@@ -111,6 +111,15 @@ static func health_bars() -> String:
 	return String(get_value("game", "health_bars"))
 
 
+## G12 close-out (view12): hi-def unit art on or off. ART_HD in the environment wins ("0" off, anything else on);
+## otherwise the saved setting (default on). Read at match start (BatchArt.hd_default, apply_to_match).
+static func hd_art() -> bool:
+	var e := OS.get_environment("ART_HD")
+	if e != "":
+		return e != "0"
+	return bool(get_value("graphics", "hd_art"))
+
+
 static func apply_graphics() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -132,6 +141,7 @@ static func apply_to_match(mv) -> void:
 	if mv == null:
 		return
 	mv.set("speed", float(get_value("game", "speed")))
+	ArtCatalog.hd_on = hd_art()   # view12: hi-def unit art for this match (the entity layer made next reads it too)
 	if not bool(get_value("game", "edge_pan")):
 		mv.set("_edge_pan_enabled", false)
 
@@ -220,6 +230,9 @@ func _graphics_tab() -> Control:
 		get_value("graphics", "fx_quality"), func(x): _store("graphics", "fx_quality", x, false))
 	_option(g, "Time of day", "OptTimeOfDay", TIMES_OF_DAY, ["Auto", "Day", "Dusk", "Night"],
 		get_value("graphics", "time_of_day"), func(x): _store("graphics", "time_of_day", x, false))  # G7 ATMO7 CR 3758
+	var hd := _check(g, "Hi-def unit art (from the next match)", "OptHdArt", hd_art(), func(on): _store("graphics", "hd_art", on, false))  # view12
+	hd.tooltip_text = "Sharper unit pictures at close zoom; uses more memory. ART_HD=0 or 1 in the environment overrides this."
+	hd.disabled = OS.get_environment("ART_HD") != ""
 	return g
 
 

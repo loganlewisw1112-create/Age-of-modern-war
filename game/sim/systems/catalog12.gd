@@ -1,11 +1,14 @@
 extends RefCounted
-## G12 catalog units: the one rule no earlier system covers.
+## G12 catalog units: the rules no earlier system covers.
 ##   front_wall {mult, arc_deg, radius, cover, vs}   Paladin: a shield robot that stands in front of soldiers. The
 ##     `cover` nearest friendly foot units within `radius` take damage x `mult` from weapons of a class in `vs`,
 ##     when the shot comes from inside the wall's front arc (`arc_deg`, centred on the way the wall faces).
+##   machine_light_mult (weapon field)   Panthera pounce: against a Machine unit with light armour the hit does its
+##     damage x this, in place of the armour table (the melee row gives 0 to light armour). Other targets keep the table.
 ## No saved state. The wall list is a cache keyed by next_id; who each wall covers is a cache keyed by tick.
 
 const G4bMech = preload("res://sim/systems/g4b_mech.gd")
+const ML_CLS := "melee_ml12"   # class of a machine_light_mult hit: no row in the armour, cover or suppression tables
 
 
 ## Ids of every live unit whose definition has a front wall. Grows as new ids appear; never rescans old ids.
@@ -80,3 +83,18 @@ static func front_wall_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dict
 			continue
 		best = minf(best, float(rec[3]))
 	return best
+
+
+## Stats for one hit of s on t. Combat stats carry "ml12" only for a weapon with machine_light_mult. Against a Machine
+## unit with light armour: a copy with damage x ml12 and a class with no armour-table row (the table then multiplies
+## by 1; no cover or suppression row either, as for melee). Any other target: s itself.
+static func vs_machine_light(s: Dictionary, t: Dictionary) -> Dictionary:
+	if not s.has("ml12") or String(t.get("kind", "")) != "unit":
+		return s
+	var d: Dictionary = Content.unit(String(t.def))
+	if String(d.get("faction", "")) != "machine" or String(d.get("armor", "infantry")) != "light":
+		return s
+	var s2 := s.duplicate()
+	s2.damage = float(s.damage) * float(s.ml12)
+	s2.cls = ML_CLS
+	return s2

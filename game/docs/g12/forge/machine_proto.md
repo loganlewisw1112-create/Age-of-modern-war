@@ -116,8 +116,10 @@ Operation: ZIXZI, VIVU, NIVEVKI, NUQUXKUN, TEVKUQ, QUZEZ
 | greeting | zequt vuk | greeting friend | Greetings, friend. |
 | hold_position | kinte tux qev | hold unit here | Holding position. |
 | mission_done | niv vuzve | finish mission | Mission complete. |
+| moving | vux tux xutuz | move unit there | Moving. |
 | request_support | xiv tux zuqviv | request unit help | Requesting support. |
 | retreat | nez tux kekti | retreat unit now | Falling back. |
 | trade_offer | zuz vezni ke | trade people fuel | We will trade fuel. |
+| under_fire | teku xeqtu qev | fire enemy here | Taking fire! |
 | warning | ninuz nik | danger near | Danger nearby. |
 | wounded | qinxek ze | soldier wounded | We have wounded. |

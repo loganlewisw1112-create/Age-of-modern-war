@@ -141,7 +141,10 @@ const Engineer7 = preload("res://sim/systems/engineer7.gd")  # G7 ENG7 Facility 
 const Env12 = preload("res://sim/systems/env12.gd")  # G12 slice 8: weather, seasons, day and night (off unless cfg.env)
 const Houses12 = preload("res://sim/systems/houses12.gd")  # G12: town houses can be entered (state only after the first occupy12 order)
 const Land12 = preload("res://sim/systems/land12.gd")  # G12 slice 10: terrestrial ecology, surface gathering, farms (off unless cfg.land)
+const Timber12 = preload("res://sim/systems/timber12.gd")  # G12 close-out: timber yards, workers and gatherer vehicles (off unless cfg.land)
+const Food12 = preload("res://sim/systems/food12.gd")  # G12 close-out (food12): food stock, eating, hunger, selling (off unless cfg.land)
 const Tactical12 = preload("res://sim/ai/tactical12.gd")  # G12 slice 10: tactical AI layer for computer sides (off unless cfg.tactical_ai)
+const MatchWorld12 = preload("res://sim/systems/match_world12.gd")  # G12 close-out: Forge languages and ecology in matches (off unless cfg.languages / cfg.ecology)
 const Doctrine12 = preload("res://sim/systems/doctrine12.gd")  # G12 slice 9: doctrine and formation identity (off unless cfg.doctrine)
 const Scenario12 = preload("res://sim/systems/scenario12.gd")  # G12 slice 9: scenario definitions and objectives (off unless cfg.scenario)
 const Replay12 = preload("res://sim/replay12.gd")  # G12 slice 9: replay recording (runtime only, never saved or hashed)
@@ -191,7 +194,7 @@ static func live_skips() -> Array:
 ## command type -> handler script (must implement validate_command / apply_command).
 const COMMANDS := {
 	"ops12_start": Ops12, "ops12_cancel": Ops12,   # G12 special operations
-	"forage12": Land12, "farm12": Land12,   # G12 land use
+	"farm12": Land12, "assign12": Timber12, "unassign12": Timber12, "sell_food12": Food12,   # G12 land use (timber: sim/systems/timber12.gd; soldier foraging removed)
 	"occupy12": Houses12,   # G12 town houses
 	"train12": Depth12, "harden12": Depth12, "breach12": Depth12, "team12": Depth12, "kit12": Depth12, "upgrade12": Depth12,   # G12 soldier depth
 	"move": Movement,
@@ -519,6 +522,8 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
+	if MatchWorld12.validate(c) != "":   # G12 close-out: languages, ecology
+		return MatchWorld12.validate(c)
 	if c.has("doctrine") and Doctrine12.validate(c.doctrine) != "":   # G12: doctrine per side
 		return Doctrine12.validate(c.doctrine)
 	if c.has("scenario"):   # G12: scenario definition and objectives
@@ -603,6 +608,8 @@ static func new_match(c: Dictionary) -> SimWorld:
 			"research": {"done": [], "active": "", "progress": 0.0, "facility": -1},
 			"advancing": {"to": 0, "ticks_left": 0},
 		}
+		if bool(s.get("unlimited", false)):
+			w.factions[i].unlimited = true   # G12 map editor "Unlimited" player: never runs short (can_afford / spend)
 	# G12 no pop-cap skirmish: a supply mode other than standard gives each side a supply floor (Economy keeps
 	# pop_cap >= pop_cap_floor), so nothing is added to a standard match and its hashes do not change.
 	var supply: Dictionary = rules.get("g12_supply", {}).get(String(c.get("supply", "standard")), {})
@@ -615,6 +622,7 @@ static func new_match(c: Dictionary) -> SimWorld:
 	Land12.setup(w)   # G12 land use: state only when cfg.land; after Env12 (a frozen river is not farmland)
 	Tactical12.setup(w)   # G12 tactical AI: state only when cfg.tactical_ai
 	Depth12.setup(w)   # G12 soldier depth: state only when cfg.depth, so other matches hash as before
+	MatchWorld12.setup(w)   # G12 close-out: state only when cfg.languages / cfg.ecology
 	for r in w.map.resources:
 		w.spawn_resource(String(r.res), int(r.amount), Vector2(r.cell) + Vector2(0.5, 0.5))
 	for fid in w.factions:
@@ -622,6 +630,9 @@ static func new_match(c: Dictionary) -> SimWorld:
 			w._place_start_package(fid)
 	if c.has("map_file"):
 		MapIO.place_entities(w, c)   # G4: pre-placed units/buildings, tags, regions, triggers
+	for fid in w.factions:
+		if w.factions[fid].has("unlimited"):
+			w._unlimited_fill(fid)   # G12 editor option: start full, after the file's own stock
 	Scenario12.setup(w)   # G12 scenario: its extra forces and objective state, only when cfg.scenario
 	w._spawn_bridge()
 	Movement.rebuild_nav(w)
@@ -671,6 +682,8 @@ func step() -> void:
 				Progression.Status.ew_tick(self)  # EW jamming is combat: keep it in Live
 			continue
 		sys.tick(self)
+	if sys_state.has("food12"):
+		Food12.hold_ceiling(self)   # G12 review (rev12b): a hungry side's morale cap after Morale's own update this tick
 	Ops.prune(self)  # end-of-tick: groups never reference units that died this tick
 	for fid in ai_state:
 		if factions[fid].alive:
@@ -681,6 +694,8 @@ func step() -> void:
 	for fid in g6_fids:
 		if factions[fid].alive and not ai_state.has(fid):
 			Commanders.think_player(self, fid)
+	if MatchWorld12.on(self):
+		MatchWorld12.tick(self)   # G12 close-out: barks, intercepts, ecology (reads this tick's events)
 	for ev in events:
 		event_log.append(ev)
 	if event_log.size() > EVENT_LOG_MAX:
@@ -750,6 +765,8 @@ func _apply_due_commands() -> void:
 	due.sort_custom(func(a, b): return int(a.id) < int(b.id))
 	for c in due:
 		var reason := _common_validate(c)
+		if reason == "" and sys_state.has("depth12"):
+			Depth12.on_command(self, c)   # G12 soldier depth: soldiers on a course stay out of group orders
 		if reason == "":
 			reason = COMMANDS[c.type].validate_command(self, c)
 		if reason != "":
@@ -759,6 +776,8 @@ func _apply_due_commands() -> void:
 		CnMission8.on_applied(self, c)  # G7 CNMISSION8: a fresh player order to a team on a purge mission takes over
 		Ops12.on_applied(self, c)  # G12: another order takes a soldier off a special operations mission
 		Land12.on_applied(self, c)  # G12: another order ends a soldier's foraging
+		if sys_state.has("forge12m"):
+			MatchWorld12.on_applied(self, c)  # G12 close-out: an order to a speaking side's units gets a spoken acknowledgement
 		if sys_state.has("houses12"):
 			Houses12.on_applied(self, c)  # G12: another order ends a soldier's walk to a town house
 		SpecOps8.on_applied(self, c)  # G7 SPECOPS8: same for a spec-ops squad on a mission
@@ -814,11 +833,13 @@ func emit(type: String, data: Dictionary = {}) -> void:
 
 
 # ================================================================ ledger (single source of truth for money/materials)
-const LEDGER_KEYS := ["credits", "salvage", "ore", "fuel", "ammo", "rare_metals"]
+const LEDGER_KEYS := ["credits", "salvage", "ore", "fuel", "ammo", "rare_metals", "timber"]
 
 ## Returns "" if faction can pay cost, else a reason like "Need 120 more salvage".
 func can_afford(fid: int, cost: Dictionary) -> String:
 	var f: Dictionary = factions[fid]
+	if f.has("unlimited"):
+		return ""   # G12 map editor "Unlimited" player (side cfg unlimited): every ledger key is always enough
 	for k in LEDGER_KEYS:
 		var need := int(cost.get(k, 0))
 		var have := _balance(f, k)
@@ -841,7 +862,22 @@ func spend(fid: int, cost: Dictionary, cause: String) -> bool:
 		if amt != 0:
 			delta[k] = -amt
 	_apply_delta(fid, delta, cause)
+	if factions[fid].has("unlimited"):
+		_unlimited_fill(fid)
 	return true
+
+
+## G12 map editor "Unlimited" player: every ledger key back up to at least UNLIMITED_FLOOR, so code that reads the
+## balance directly (AI, ammo bearers) also sees plenty. Only sides with the unlimited key ever reach this.
+const UNLIMITED_FLOOR := 1000000
+
+func _unlimited_fill(fid: int) -> void:
+	var f: Dictionary = factions[fid]
+	for k in LEDGER_KEYS:
+		if k == "credits":
+			f.credits = maxi(int(f.credits), UNLIMITED_FLOOR)
+		else:
+			f.stock[k] = maxi(int(f.stock.get(k, 0)), UNLIMITED_FLOOR)
 
 
 ## Adds resources (refunds, deliveries, stipend). Amounts must be >= 0.
@@ -853,6 +889,12 @@ func credit(fid: int, amounts: Dictionary, cause: String) -> void:
 		if amt != 0:
 			delta[k] = amt
 	_apply_delta(fid, delta, cause)
+
+
+## G12 timber: what building def_id costs side fid. The def cost, plus timber for the human sides when land use is on
+## (Timber12.cost_of). Build validation, spending, refunds, the AI and the HUD all use it.
+func cost_of(fid: int, def_id: String) -> Dictionary:
+	return Timber12.cost_of(self, fid, def_id)
 
 
 func _apply_delta(fid: int, delta: Dictionary, cause: String) -> void:

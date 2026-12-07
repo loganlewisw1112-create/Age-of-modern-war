@@ -7,6 +7,8 @@ const U = preload("res://sim/ai/ai_util.gd")
 const Economy = preload("res://sim/systems/economy.gd")  # cap_max_for: 200 with a built Company HQ (ECON-AIRF6-2)
 const Construction = preload("res://sim/systems/construction.gd")
 const Stage = preload("res://sim/ai/ai_stage.gd")
+const TimberAI = preload("res://sim/ai/timber_ai12.gd")  # G12 close-out (wood12u): the wood building with land use on
+const Timber12 = preload("res://sim/systems/timber12.gd")
 
 const PLACE_RADIUS := 13
 const PLACE_CHECKS := 50
@@ -32,8 +34,15 @@ static func next_build(w: SimWorld, fid: int, ctx: Dictionary) -> String:
 	var factory := U.role(w, fid, "factory")
 	var refinery := U.role(w, fid, "refinery")
 	var defense := U.role(w, fid, "defense")
+	# G12 timber (land use on, human sides): the wood building right after the first power plant, or first of all
+	# while timber is short (it costs credits only)
+	var wood := TimberAI.want_building(w, fid, ctx)
+	if wood != "" and TimberAI.short(w, fid):
+		return wood
 	if power != "" and int(have.get(power, 0)) == 0:
 		return power
+	if wood != "":
+		return wood
 	if barracks != "" and int(have.get(barracks, 0)) == 0:
 		return barracks
 	var cap_max := Economy.cap_max_for(w, fid)
@@ -125,9 +134,10 @@ static func manage_construction(w: SimWorld, fid: int, st: Dictionary, ctx: Dict
 	var credits := int(w.factions[fid].credits)
 	if sites >= 2 or (sites == 1 and credits < 1500):
 		return
-	var cost: Dictionary = Content.building(want).cost
+	var cost: Dictionary = w.cost_of(fid, want)  # G12 timber: the side's cost (the def cost with land use off)
 	if w.can_afford(fid, cost) != "":
-		st.saving_for = want
+		if not TimberAI.timber_only(w, fid, cost):
+			st.saving_for = want  # short of timber only: no credits held back, units keep coming while the yard saws
 		return
 	var key := "build:" + want
 	if U.blocked(st, w, key):
@@ -180,6 +190,8 @@ static func find_origin(w: SimWorld, fid: int, st: Dictionary, def_id: String, a
 		anchor = base + dir * 9.0  # Machine forward charging hub: recharge near the front
 	elif def_id == U.role(w, fid, "power") or def_id == U.role(w, fid, "depot"):
 		anchor = base - dir * 3.0
+	elif Timber12.is_wood_building(def_id):
+		anchor = base - dir * 6.0  # G12 timber: the wood building behind the base, away from the front
 	var occ := {}
 	for b in w.buildings_of(fid):
 		var bc: Vector2i = b.cell
@@ -426,7 +438,7 @@ static func manage_engineers(w: SimWorld, fid: int, st: Dictionary, ctx: Diction
 	var credits := int(w.factions[fid].credits)
 	var reserve := 0
 	if String(st.saving_for) != "":
-		reserve = int(Content.building(String(st.saving_for)).cost.credits)
+		reserve = int(w.cost_of(fid, String(st.saving_for)).get("credits", 0))  # G12 timber: the side's cost
 	var p := Content.production(item)
 	var cost := int(p.cost.credits)
 	# below 4 crews the economy itself is at risk: always rebuild

@@ -72,6 +72,10 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				g6_gate = Companies.can_produce(w, fid, item)  # G6: company-only defs (leaders)
 			if g6_gate == "":
 				g6_gate = Vanta7.can_produce(w, fid, item)  # G7 AIRV7 CR 4527: one Vanta per barracks roof pad
+			if g6_gate == "":
+				g6_gate = SimWorld.Timber12.can_produce(w, b, item)   # G12 timber: a wood building rebuilds only its own lost vehicle
+			if g6_gate == "" and w.sys_state.has("food12"):
+				g6_gate = SimWorld.Food12.can_produce(w, fid, item)   # G12 food (food12): a hungry side trains no infantry
 			if g6_gate != "":
 				return "%s: %s." % [String(p.get("name", item)), g6_gate]
 			return w.can_afford(fid, p.cost)

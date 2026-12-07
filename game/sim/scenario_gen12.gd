@@ -50,16 +50,25 @@ static func make(id: String, seed_value: int, difficulty := "normal", map := "")
 	var t := template(id)
 	if t.is_empty():
 		return {}
-	var D: Dictionary = rules().get("difficulty", {}).get(difficulty, {"military": 1.0, "economic": 1.0})
 	var d: Dictionary = t.duplicate(true)
 	d["schema"] = Scenario12.SCHEMA
 	d["seed"] = seed_value
 	if map != "":
 		d["map"] = map
+	_handicap(d, difficulty, "scenario_gen12/1")
+	return d
+
+
+## Writes the difficulty into a definition and applies its two handicaps in place: the opposition's placed forces
+## that no objective or fail condition counts on are multiplied by `military`, your starting credits by `economic`.
+## `generator` (when not "") is written right after the difficulty, as make() always has.
+static func _handicap(d: Dictionary, difficulty: String, generator := "") -> void:
+	var D: Dictionary = rules().get("difficulty", {}).get(difficulty, {"military": 1.0, "economic": 1.0})
 	d["difficulty"] = {"preset": difficulty, "military": float(D.get("military", 1.0)), "economic": float(D.get("economic", 1.0))}
-	d["generator"] = "scenario_gen12/1"
+	if generator != "":
+		d["generator"] = generator
 	var tagged := {}   # tags an objective or fail condition counts on are never scaled: the numbers in the text stay true
-	for o in (d.objectives as Array) + (d.get("fail", []) as Array):
+	for o in (d.get("objectives", []) as Array) + (d.get("fail", []) as Array):
 		if String(o.get("tag", "")) != "":
 			tagged[String(o.tag)] = true
 	for a in d.get("assets", []):
@@ -67,13 +76,12 @@ static func make(id: String, seed_value: int, difficulty := "normal", map := "")
 			a.n = maxi(1, int(round(float(a.get("n", 1)) * float(D.get("military", 1.0)))))
 		else:
 			a.n = int(a.get("n", 1))
-	if not (d.sides as Array).is_empty():
-		d.sides[0].credits = int(round(float(d.sides[0].credits) * float(D.get("economic", 1.0))))
+	if not (d.get("sides", []) as Array).is_empty():
+		d.sides[0].credits = int(round(float(d.sides[0].get("credits", 0)) * float(D.get("economic", 1.0))))
 		for s in d.sides:
-			s.stage = int(s.stage)
-			s.team = int(s.team)
-			s.credits = int(s.credits)
-	return d
+			s.stage = int(s.get("stage", 8))
+			s.team = int(s.get("team", 0))
+			s.credits = int(s.get("credits", 0))
 
 
 ## Match config for a template, ready for SimWorld.new_match. {} when the template is unknown.
@@ -82,3 +90,17 @@ static func config(id: String, seed_value: int, difficulty := "normal", map := "
 	if d.is_empty():
 		return {}
 	return Scenario12.config(d)
+
+
+## G12 close-out: a scenario the player wrote (My scenarios, presentation/menu/scenario_writer12.gd) with a seed and a
+## difficulty applied the same way as a template. Returns a copy; the saved definition keeps its own numbers.
+static func with_difficulty(d: Dictionary, seed_value: int, difficulty := "normal") -> Dictionary:
+	var x: Dictionary = d.duplicate(true)
+	x["seed"] = seed_value
+	_handicap(x, difficulty if difficulties().has(difficulty) else "normal")
+	return x
+
+
+## Match config for a written scenario with a seed and a difficulty. Errors are left to SimWorld.validate_config.
+static func config_for(d: Dictionary, seed_value: int, difficulty := "normal") -> Dictionary:
+	return Scenario12.config(with_difficulty(d, seed_value, difficulty))

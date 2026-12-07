@@ -22,7 +22,30 @@ const RealInfo = preload("res://presentation/ui6/realism_info.gd")
 const AmmoBearer = preload("res://sim/systems/ammo_bearer.gd")            # G6.1 BEARER61 load pips
 const VehAnim61 = preload("res://presentation/view/veh_anim61.gd")        # G6.1 (ANIMC61) vehicle frame selection
 const ApcGun7 = preload("res://presentation/view/apc_gun7.gd")          # G7 MUZZLE7-2 CR 5911 (13.9c-28a) CN APC roof-gun overlays
+const Wood12BldView = preload("res://presentation/view/wood12_bld_view.gd")   # G12 timber (wood12b): wood building deck / sawing pictures
+const Farm12ViewB = preload("res://presentation/view/farm12_view_b.gd")   # G12 farms (farm12gb): Container Grow Lab and Vertical Grow Tower working scene and parts
+const Farm12ViewA = preload("res://presentation/view/farm12_view_a.gd")   # G12 farms (farm12ga): Field Farm and Greenhouse working scene and parts
+const Wood12Anim = preload("res://presentation/view/wood12_anim.gd")   # G12 timber (wood12v): gatherer vehicle work cycles
 const MOTION_CAP := 700      # G6.1: motion layer (smooth facing, ease, bob, reactions) only while <= this many units drew
+## view12 (G12 close-out): army level of detail. In a crowd a drawn unit cost 45-75 us with the motion layer (smooth
+## turning, ease, bob, recoil spring, hit flash) and about 17 us without it, and the per-unit effects (fx12 dust,
+## exhaust, footfalls) come on top. army_lod 1 while more than ARMY_LOD1 units drew last frame (back to 0 below 80 % of
+## it, so a crowd on the line does not flip every frame): the motion layer is off (walk, run, fire, reload and death
+## frames stay; facing follows the sim) and the effects layers run at their mid level (lod 1: fx12 per-unit dust /
+## exhaust / footfalls / rotor wash and a few small hit effects drop; shots, tracers, flashes and explosions stay).
+##   army_lod 2 (more than ARMY_LOD2 drawn, back below 80 %): also the unit list is rebuilt every second frame; between
+##               rebuilds the canvas keeps the last one (it moves with the camera), so a huge crowd moves at half the
+##               frame rate while the camera, interface and effects keep the full rate.
+## Windowed games only by default (headless tests keep the full path); ARMY_LOD=0 / 1 in the environment overrides.
+const ARMY_LOD1 := 120
+const ARMY_LOD2 := 500
+var army_lod := 0
+var army_lod_on := false
+var army_reused := 0          # view12: level-2 frames that kept the last unit list (diagnostics)
+var standins_drawn := 0       # view12e: unit draws that showed the stand-in icon while the sheet built (diagnostics)
+const PREFETCH_EVERY := 15    # view12e: frames between two passes that start sheet builds for units anywhere on the map
+var _pf_seen: Dictionary = {} # view12e: def index * 4096 + owner * 64 + squad size already passed to BatchArt.prefetch
+var _army_key: Array = []     # view12: canvas scale + viewport size of the last full rebuild at level 2
 const RUN_SPEED := 2.3       # G6.1: drawn speed (tiles/s) above which infantry use the run cycle
 
 const LOD_MID := 0.8     # zoom below this: mid LOD (small FX dropped by fx_layer)
@@ -95,6 +118,7 @@ var _sorted := PackedInt64Array()
 var vis_units: Array = []                  # unit entity dicts
 var vis_sp := PackedVector2Array()         # ground screen pos (interpolated; not air-lifted)
 var vis_air := PackedInt32Array()          # indices into vis_units of air units
+var air_shadowed: Dictionary = {}          # G12 close-out (view12): ids whose ground shadow this layer drew (G5 air path); g3_view skips them
 var vis_bld: Array = []                    # visible (non-ghost) building dicts
 var _air_def: Dictionary = {}              # def -> bool (G3.is_air cache)
 var _far_key: Array = []                   # far LOD: last rebuild key (tick, view, fog, n)
@@ -346,7 +370,43 @@ func _height_lift(sn: Dictionary) -> PackedFloat32Array:
 func setup(view) -> void:
 	mv = view
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# view12: in a window, hi-def sheets build on a worker thread (no 2 s stall per team colour); headless runs (tests,
+	# tools) keep the in-line build, so a cache call returns the hi-def entry at once. HD12_ASYNC=0/1 overrides.
+	var ha := OS.get_environment("HD12_ASYNC")
+	art.hd_async = (ha != "0") if ha != "" else DisplayServer.get_name() != "headless"
+	# view12e: normal sheets too (the unit draws its level-of-detail icon until its sheet lands). SHEET_ASYNC=0/1 overrides.
+	var na := OS.get_environment("SHEET_ASYNC")
+	art.norm_async = (na != "0") if na != "" else DisplayServer.get_name() != "headless"
+	army_lod_on = army_lod_default()   # view12: army level of detail (see ARMY_LOD1)
 	_build_decor()
+
+
+## view12: army level of detail on for a new layer: ARMY_LOD in the environment wins ("0" off, anything else on);
+## otherwise on in a window and off headless (tests and tools keep the full path).
+static func army_lod_default() -> bool:
+	var al := OS.get_environment("ARMY_LOD")
+	return (al != "0") if al != "" else DisplayServer.get_name() != "headless"
+
+
+## view12: army level for `drawn` units drawn last frame, from the current level `cur` (up above ARMY_LOD1, back down
+## below 80 % of it).
+static func army_level(drawn: int, cur: int) -> int:
+	var lv := cur
+	if lv < 2 and drawn > ARMY_LOD2:
+		lv = 2
+	elif lv < 1 and drawn > ARMY_LOD1:
+		lv = 1
+	if lv == 2 and float(drawn) < ARMY_LOD2 * 0.8:
+		lv = 1
+	if lv == 1 and float(drawn) < ARMY_LOD1 * 0.8:
+		lv = 0
+	return lv
+
+
+## view12: at army level 2 every second frame keeps the last unit list (only while the zoom and window size are the
+## ones it was built for: a pan alone moves it with the canvas).
+static func army_reuse(level: int, frame: int, same_view: bool) -> bool:
+	return level >= 2 and same_view and (frame & 1) == 1
 
 
 func on_view_facing_changed() -> void:
@@ -1023,7 +1083,18 @@ func _refresh(rc: bool, rs: bool) -> void:
 	var pf: int = mv.player_fid
 	var z: float = mv.camera.zoom.x if mv.camera != null else 1.0
 	lod = 2 if z < LOD_FAR else (1 if z < LOD_MID else 0)
+	army_lod = army_level(_units_drawn, army_lod) if army_lod_on else 0
+	if army_lod >= 1 and lod == 0:
+		lod = 1   # view12: fx_layer, fx12 and cn71 read this (match_view copies it) as their mid level
 	var far: bool = lod == 2
+	if army_lod >= 2 and not far:
+		var ak := [get_viewport().get_canvas_transform().get_scale(), get_viewport_rect().size]
+		if army_reuse(army_lod, Engine.get_process_frames(), ak == _army_key):
+			army_reused += 1
+			return
+		_army_key = ak
+	else:
+		_army_key = []
 	var t: float = mv.anim_time()
 	if _atlas_at > 0.0 and t >= _atlas_at:  # G6.1 (ANIMC61): env ANIM61_ATLAS_AT=<s> prints the live atlas once
 		_atlas_at = -1.0
@@ -1073,6 +1144,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 		vis_units.clear()
 		vis_sp.resize(0)
 		vis_air.resize(0)
+		air_shadowed.clear()
 		vis_bld.clear()
 	var facs: Dictionary = sn.factions
 	for fid in facs:
@@ -1174,7 +1246,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 		"wake_sheets": 0, "sink_sheets": 0, "swim": 0, "ramp": 0}
 	g5_counts = gc5
 	# G6.1 (ANIMA61): motion layer on while the last frame drew <= MOTION_CAP units (2k-on-screen stays cheap)
-	motion_on = not far and not g61_off and _units_drawn <= MOTION_CAP
+	motion_on = not far and not g61_off and _units_drawn <= MOTION_CAP and army_lod == 0   # view12: off at army_lod 1
 	motion.gore_hand = (sn.get("g71", {}) as Dictionary).get("gore71") != null   # G7.1 DAMAGE71 CR 1897 (LP: Gore71 draws the body)
 	_roof_n.clear()
 	_badges.clear()
@@ -1254,6 +1326,16 @@ func _refresh(rc: bool, rs: bool) -> void:
 			has_ww, squad, g7u, g5air, sling)
 	var sw_next := 0
 	var sw_stop := -1
+	# view12e: every PREFETCH_EVERY frames the sheet builds of units anywhere on the map start (off screen and in the fog
+	# too: a picture is made, nothing is shown), so a unit that walks into view usually finds its sheet built
+	if art.norm_async and pframe % PREFETCH_EVERY == 0:
+		for i in n_u:
+			var psq: int = int(squad.get(ids[i], 0)) if has_sq else 0
+			var pk: int = def_a[i] * 4096 + (own_a[i] & 63) * 64 + (psq & 63)
+			if not _pf_seen.has(pk):
+				_pf_seen[pk] = true
+				var pow: int = own_a[i]
+				art.prefetch(defs[def_a[i]], pow, psq, _team.get(pow, neutral), String(_ck.get(pow, "x")))
 	var t_u := Time.get_ticks_usec()
 	for i in n_u:
 		if _hc >= 0:   # SWARMNAT71-4: close the hidden soldier's item range before the kernel pushes (else it swallowed them)
@@ -1568,6 +1650,14 @@ func _refresh(rc: bool, rs: bool) -> void:
 			if ad != null:
 				lz = _g5_lift(dname, id, ad, fl, fac_a[i], t, gc5, sp)
 				sp.y -= _lift
+			if int(c[16]) == BatchArt.PENDING:
+				# view12e: its sheet is still building on a worker thread: the level-of-detail icon in the team colour
+				var ic0: Array = icons.icon(art.atlas, String(_fac.get(ow, "")), icons.class_of(dname))
+				var tc0: Color = _team.get(ow, neutral)
+				tc0.a *= mod6.a
+				_push(lz, sp.y, art.atlas.page_of(ic0[0]), art.atlas.rect_of(ic0[0]), sp + (ic0[2] as Vector2), ic0[1], tc0)
+				standins_drawn += 1
+				continue
 			art.resolve_unit(_proxy(id, dname, ow, fac_a[i], fl, sq_al), _team.get(ow, neutral), String(_ck.get(ow, "x")), t)
 			if art.out_page >= 0:
 				_push(lz, sp.y, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, Color.WHITE)
@@ -1657,6 +1747,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 			var vfire: bool = fi == c[7] and (fl & RenderSnap.FLAG_FIRING) != 0
 			var fb := fi
 			fi = VehAnim61.pick(v61, fi, vid, vmv, motion if mcls >= 0 else null, id, hpf, t, vfire and a12)
+			if Wood12Anim.DEFS.has(dname):   # G12 timber (wood12v): cut / haul / unload / cab empty from the vehicle's w12 state
+				fi = Wood12Anim.col(art.w12_of(dname), sn, id, fi, (fl & RenderSnap.FLAG_MOVING) != 0, motion if mcls >= 0 else null, t)
 			gc61.veh += 1
 			if fi != fb:
 				if fi == int(v61.get("bank_l", -2)) or fi == int(v61.get("bank_r", -2)):
@@ -1773,7 +1865,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 			_sw_reg_unit(id, c, def_a[i], ow, mcls, v61, dname, defs[def_a[i]])
 		if use_rc and _rc_k[i] == 0:   # G7.1 PERFDRAW71-8: first full draw of this unit in this snapshot: record it?
 			_rc_k[i] = _rc_put(i, id, c, fl, a61, row, fi, ii, dname, defs[def_a[i]], sq_al > 0, gv == null and sqb == 0 and ad == null \
-				and ww_ky < 0 and not has_cr and tur.is_empty() and mcls < 0 and not a12 and not (c.size() > 45 and not (c[45] as Dictionary).is_empty()) and not (has_g6 and (fl & RenderSnap.FLAG_G6) != 0) \
+				and ww_ky < 0 and not has_cr and tur.is_empty() and mcls < 0 and not a12 and not Wood12Anim.DEFS.has(dname) and not (c.size() > 45 and not (c[45] as Dictionary).is_empty()) and not (has_g6 and (fl & RenderSnap.FLAG_G6) != 0) \
 				and not (has_x7 and x7.get(id) != null) and not (not v61.is_empty() and ApcGun7.DEFS.has(dname)) and layer == (1 if c[12] else 0), t)
 		if not tur.is_empty():  # G6.1 (ANIMC61): turret over its hull (same depth, later index sorts after)
 			_push(layer, sp.y + hl, tur[0], Rect2(tur[1], tur[3]), sp + (tur[2] as Vector2), tur[3], mod6)
@@ -1784,6 +1876,10 @@ func _refresh(rc: bool, rs: bool) -> void:
 		if c.size() > 45 and not (c[45] as Dictionary).is_empty():   # MOTION12: spinning part over the body (and turret), same depth key
 			_push_spin12(id, c, c[45], fi, row, fl, (ad != null and not (fl & RenderSnap.FLAG_LANDED)) or (ad == null and bool(c[12])),
 				layer, float(ky), sp, t, mod6)
+		if Wood12Anim.DEFS.has(dname):   # G12 timber (wood12pv): logs on board, then the crane in front of them, same depth key
+			for lc in Wood12Anim.layers(art.w12_of(dname), sn, id, fi, t):
+				if art.resolve_w12(dname, int(lc), row, c.size() > 44 and int(c[44]) > 1, _team.get(ow, neutral), String(_ck.get(ow, "x"))):
+					_push(layer, float(ky), art.out_page, art.out_src, sp + art.out_off, art.out_src.size, mod6)
 		if lod == 0 and motion_on and (int(_chev.get(id, 0)) > 0 or int(_pips.get(id, 0)) > 0):   # G7 PERFFPS7: no call for unmarked men
 			_push_marks(id, sp, c, layer, hl, gc61)
 		if fl & RenderSnap.FLAG_SLUNG:
@@ -1976,12 +2072,27 @@ func _refresh(rc: bool, rs: bool) -> void:
 			continue
 		var col: Color = _team.get(ow if kind != "wreck" else int(e.get("from_owner", -1)), neutral)
 		var appearance := String(g10_building_art.get(id, {}).get(pf, "")) if g10_building_art.has(id) else ""
+		if appearance == "" and kind == "building" and Wood12BldView.DEFS.has(String(e.get("def", ""))):   # G12 timber (wood12b)
+			appearance = Wood12BldView.appearance(int(id), e, sn)
+		if appearance == "" and kind == "building" and Farm12ViewB.DEFS.has(String(e.get("def", ""))):   # G12 farms (farm12gb)
+			appearance = Farm12ViewB.appearance(int(id), e, sn)
+		if appearance == "" and kind == "building" and Farm12ViewA.DEFS.has(String(e.get("def", ""))):   # G12 farms (farm12ga)
+			appearance = Farm12ViewA.appearance(int(id), e, sn)
 		art.resolve_static(e, col, String(_ck.get(ow, "x")), appearance)
 		if art.out_page >= 0:
 			# LPFIN7: a helipad is a flat deck: drawn under everything standing on it like the dropship pad (it sorted
 			# by its centre, so a helicopter parked on it sorted behind and only its tail showed past the pad's corner)
 			var fdep: float = 1.0 - float(Y_OFF) if kind == "building" and _flat_pad(String(e.get("def", ""))) else gs.y
+			var w12b := appearance == "b" and kind == "building" and Wood12BldView.DEFS.has(String(e.get("def", "")))
+			if w12b:   # G12 timber (wood12pb): the fixed scene goes under the parked vehicle
+				fdep = minf(gs.y, gs.y + _wood12_lane(e)) - 6.0
 			_push(0, fdep, art.out_page, art.out_src, gd + art.out_off + Vector2(0, sdy), art.out_src.size, mod)
+			if w12b:
+				_push_wood12(int(id), e, sn, col, String(_ck.get(ow, "x")), gs, gd + Vector2(0, sdy), mod, fdep)
+			if (appearance == "b" or appearance == "bo") and kind == "building" and Farm12ViewB.DEFS.has(String(e.get("def", ""))):   # G12 farms (farm12gb)
+				_push_farm12b(int(id), e, sn, col, String(_ck.get(ow, "x")), gs, gd + Vector2(0, sdy), mod, fdep)
+			if appearance.begins_with("b") and kind == "building" and Farm12ViewA.DEFS.has(String(e.get("def", ""))):   # G12 farms (farm12ga): Field "b", Greenhouse "b0".."b3"
+				_push_farm12a(int(id), e, sn, col, String(_ck.get(ow, "x")), gs, gd + Vector2(0, sdy), mod, fdep)
 			if use_rs and _rs_k[sj] == 0:   # G7.1 PERFDRAW71-8: first full draw of this static in this snapshot
 				_rs_k[sj] = _rs_put(sj, id, e, kind, ow, pf, gs, sn, 0)
 	_push_strips(sn, vr, pf, mem, statics, gc5)
@@ -1989,13 +2100,59 @@ func _refresh(rc: bool, rs: bool) -> void:
 	t_sub = Time.get_ticks_usec()
 	_push_fire(sn, vr, mw, vis, ally_vis, t, neutral)
 	_push_ghosts(statics, mem, vr, neutral)
-	art.atlas.flush()
-	art.hd_flush()   # G12 slice 12 (HD12): hi-def pages, with mipmaps
+	art.flush_frame()   # view12e: background sheet builds land (one per frame), then the normal and hi-def pages upload
 	_sorted = _keys.slice(0, _n)
 	_sorted.sort()
 	ViewUtil.prof_add("p_e3_sort", t_sub)
 	drawn = _n
 	queue_redraw()
+
+
+## G12 timber (wood12pb): the view side a wood building is drawn from (as G5Art.building_state picks rot_<f>).
+func _wood12_side(e: Dictionary) -> int:
+	var VF = load("res://presentation/view/view_facing.gd")
+	var authored := posmod(int(e.get("facing_i", 0)), 4)
+	return int(VF.art_side(authored, int(ViewUtil.view_facing))) if VF != null else authored
+
+
+## G12 timber (wood12pb): screen y of the vehicle parking spot below the building's pivot, from its manifest.
+func _wood12_lane(e: Dictionary) -> float:
+	var b: Dictionary = ArtCatalog.manifest().get("buildings", {}).get(String(e.get("def", "")), {})
+	return float(((b.get("w12", {}) as Dictionary).get("lane_dy", {}) as Dictionary).get(str(_wood12_side(e)), 0))
+
+
+## G12 timber (wood12pb): a wood building's moving parts over its fixed scene (Wood12BldView.parts): each a cropped
+## state with its own pivot, drawn at the building's depth plus the state's dy and never before the scene; the
+## scene's front layer and the device frames over the parked vehicle after the vehicle. Each part resolves under a
+## synthetic id so the per-id art cache keeps one entry per part slot.
+func _push_wood12(id: int, e: Dictionary, sn: Dictionary, col: Color, ck: String, gs: Vector2, at: Vector2, mod: Color, bdep: float) -> void:
+	var b: Dictionary = ArtCatalog.manifest().get("buildings", {}).get(String(e.get("def", "")), {})
+	var states: Dictionary = b.get("states", {})
+	var side := _wood12_side(e)
+	var lane := gs.y + _wood12_lane(e)
+	var i := 0
+	for pr: Array in Wood12BldView.parts(id, e, sn):
+		i += 1
+		var e2 := e.duplicate()
+		e2["id"] = -(1000000 + id * 16 + i)
+		art.resolve_static(e2, col, ck, String(pr[0]))
+		if art.out_page < 0:
+			continue
+		var st: Dictionary = states.get("rot_%d_%s" % [side, String(pr[0])], {})
+		var dep := maxf(gs.y + float(st.get("dy", 0)), bdep + 1.0)
+		if bool(pr[1]) and String(pr[0]) != "fr":
+			dep = maxf(dep, lane + 5.0)
+		_push(0, dep, art.out_page, art.out_src, at + art.out_off, art.out_src.size, mod)
+		# wood12pb4: the part's pixels in front of the parked vehicle (state <part>_v, only where the part reaches over
+		# it) drawn again after the vehicle; no such state, nothing more to draw
+		var vn := "%s_v" % String(pr[0])
+		if not bool(pr[1]) and states.has("rot_%d_%s" % [side, vn]):
+			i += 1
+			var e3 := e.duplicate()
+			e3["id"] = -(1000000 + id * 16 + i)
+			art.resolve_static(e3, col, ck, vn)
+			if art.out_page >= 0:
+				_push(0, maxf(dep, lane + 5.0), art.out_page, art.out_src, at + art.out_off, art.out_src.size, mod)
 
 
 ## G6.1: rank chevron (REAL61) and bearer ammo pips (BEARER61) above a drawn unit (close zoom only).
@@ -2275,6 +2432,7 @@ func _sync_burnt(arr: PackedByteArray) -> void:
 ## in _lift (the caller raises the sprite by it) and returns the draw layer (1 = above ground items).
 func _g5_lift(dname: String, id: int, ad: Dictionary, fl: int, facing: float, t: float, gc5: Dictionary, sp: Vector2) -> int:
 	_lift = G5Art.lift_px(dname, float(ad.get("alt", 1.0)), id, t)
+	air_shadowed[id] = true   # view12: this path owns the unit's shadow (none while landed), so g3_view draws no second one
 	if _lift <= 0.5:
 		_lift = 0.0
 		return 0
@@ -2483,7 +2641,7 @@ func _push_bay(id: int, dname: String, ow: int, facing: float, gb: Dictionary, s
 	var sheet: String = base + ["", "_apcload", "_squadload", "_squadunload"][sk]
 	var pid := -3000000 - id * 4 - sk
 	var c = art._ec.get(pid)
-	if c == null or c[1] != ow or c[0] != sheet:
+	if c == null or c[1] != ow or c[0] != sheet or int(c[16]) == BatchArt.PENDING:   # view12e: a stand-in retries
 		c = art.cache_unit(_proxy(pid, sheet, ow, facing, 0), _team.get(ow, neutral), String(_ck.get(ow, "x")))
 	var row := posmod(int(round(facing * FACING_INV)), 8)
 	var hd2: bool = c.size() > 44 and int(c[44]) > 1   # G12 slice 12 (HD12): hi-def sheet, every column is a cropped cell
@@ -3160,3 +3318,41 @@ func _sw_fb_note(i: int, ids: PackedInt32Array, flg_a: PackedInt32Array, pframe:
 	elif live and (pframe + id) % 8 == 0:
 		k = "post8"
 	sw_fb[k] = int(sw_fb.get(k, 0)) + 1
+
+
+## G12 farms (farm12gb): the Lab's and the Tower's parts over their working scene (Farm12ViewB.parts): each a cropped
+## state with its own pivot, drawn at the building's depth plus the state's dy and never before the scene. Up to 16
+## parts a building, so the synthetic ids step by 32 (the timber ones step by 16).
+func _push_farm12b(id: int, e: Dictionary, sn: Dictionary, col: Color, ck: String, gs: Vector2, at: Vector2, mod: Color, bdep: float) -> void:
+	var b: Dictionary = ArtCatalog.manifest().get("buildings", {}).get(String(e.get("def", "")), {})
+	var states: Dictionary = b.get("states", {})
+	var side := _wood12_side(e)
+	var i := 0
+	for pr: Array in Farm12ViewB.parts(id, e, sn):
+		i += 1
+		var e2 := e.duplicate()
+		e2["id"] = -(3000000 + id * 32 + i)
+		art.resolve_static(e2, col, ck, String(pr[0]))
+		if art.out_page < 0:
+			continue
+		var st: Dictionary = states.get("rot_%d_%s" % [side, String(pr[0])], {})
+		_push(0, maxf(gs.y + float(st.get("dy", 0)), bdep + 1.0), art.out_page, art.out_src, at + art.out_off, art.out_src.size, mod)
+
+
+## G12 farms (farm12ga): the Field Farm's and the Greenhouse's parts over their working scene (Farm12ViewA.parts): each a
+## cropped state with its own pivot, drawn at the building's depth plus the state's dy and never before the scene. The
+## Field can show about 30 parts (crop bands, the rig, bins, store and eight workers), so the synthetic ids step by 64.
+func _push_farm12a(id: int, e: Dictionary, sn: Dictionary, col: Color, ck: String, gs: Vector2, at: Vector2, mod: Color, bdep: float) -> void:
+	var b: Dictionary = ArtCatalog.manifest().get("buildings", {}).get(String(e.get("def", "")), {})
+	var states: Dictionary = b.get("states", {})
+	var side := _wood12_side(e)
+	var i := 0
+	for pr: Array in Farm12ViewA.parts(id, e, sn):
+		i += 1
+		var e2 := e.duplicate()
+		e2["id"] = -(4000000 + id * 64 + i)
+		art.resolve_static(e2, col, ck, String(pr[0]))
+		if art.out_page < 0:
+			continue
+		var st: Dictionary = states.get("rot_%d_%s" % [side, String(pr[0])], {})
+		_push(0, maxf(gs.y + float(st.get("dy", 0)), bdep + 1.0), art.out_page, art.out_src, at + art.out_off, art.out_src.size, mod)

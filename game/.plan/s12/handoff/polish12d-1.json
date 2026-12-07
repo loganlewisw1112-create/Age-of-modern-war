@@ -1,0 +1,43 @@
+{
+  "agent": "polish12d",
+  "calls_used": 64,
+  "tokens_used_est": 580000,
+  "file_state": "tools/art/g12_rb_crew.gd parses (--check-only, no errors after the last edit) and keeps CRLF (2341 CRLF / 2341 LF). No Godot process of polish12d is running. Backups in .plan/s12/tmp/polish12d/: g12_rb_crew.start.gd = the file as polish12c left it (ed4 weights, polish12b pole); g12_rb_crew.e6.gd = ed6 + ed7 + 90-degree prone turns (the state just before ed8). Edit scripts: ed5.py ed6.py ed7.py ed8.py (same folder).",
+  "current_file": "ed6 + ed7 + ed8: W_BIG 200000, W_OUT 60000, W_CUT 400000 (polish12b's values, comment explains why W_OUT stays below the equipment cost); in _scene0 men i>=1 in the die and knock groups get turned places (+90, -90, 180 deg) and in the prone group (+45, -45 deg) after their own places (nearest TURN_N = 48), and the prone group also 1 px up / down screen nudges of those; commander standard at crew12's place (-0.9, 0.9), 2.5 m, flag right, and in rows r5-r7 planted on the same line of sight behind him (CMD_BACK {5: 1.3, 6: 0.7, 7: 0.7} m, _cmd_place).",
+  "partA": {
+    "step1_weights": [
+      "ed4 probed (thru_ed4.log, probe_ed4.log): THRU_TOTAL thru=158 up=609; all five BIGSUM gunmode_over6=0 other_over6=0 other_max=0; PROBE_TOTAL pairs=133 gun_touch=0; but MG die_2 a3 r3 man2 box hits=3 px=25 (a 3-point crossing in an MG r3 lying frame) and HMG kdown/unc a3 r6 man2 box hits=5/6. Rejected.",
+      "ed5 = ed4 reverted + W_OUT only raised to 500000 (thru_w5.log, probe_w5.log): THRU_TOTAL thru=158 up=609; MG die_2 a3 r3 man2 box hits=3 px=25 again; BIGSUM a_hmg_team gunmode_over6=0 other_over6=2 other_max=10 (BIG die_0 a3 row6 men 1-2 7 px, knock a3 row6 men 1-2 10 px); edgediag: HMG prone/crawl r5/r6 man2 still 1 px into the ring. Rejected: fails both step-1 rules. With weights alone the MG die r3 man2 has only two choices (ring = edge pixel, or through the crate).",
+      "ed6 = W_OUT back to 60000 + turned places for lying/falling men (thru_e6.log, probe_e6.log, run on ed6 with the prone turns at 45 deg and the OLD polish12b pole): THRU_TOTAL thru=153 up=599 (polish12c thru_3: 154 / 608); MG a_g71_mg_crew thru=135 up=0 with NO crossing at all in rows r3 and r7 lying frames (THRU r3 = 0); a_hmg_team thru=18 up=184; b_at_rocket_team 0/59; b_commander 0/0; b_grenadiers 0/356; all five BIGSUM gunmode_over6=0 other_over6=0 other_max=0; PROBE_TOTAL pairs=133 gun_touch=0. 3+ point crossings left: HMG die_2 a3 r4 man2 box hits=5 px=20; HMG peek_l a2/a3 r4 man1 box hits=3 px=23; MG peek_l a1 man0 can hits=3 (standing frame, every row, there before).",
+      "edgediag on ed6: MG die_1/die_2 r3 and HMG crawl_0 r5, crawl_1 r6, die_1 r6, knock r6, prone r5 no longer past the clear ring; HMG prone r6 and crawl_0 r6 man2 still o=1. TURN_N 200 and 90-degree prone turns tried: no help (reverted).",
+      "ed8 (current): prone group also gets 1 px screen nudges. edgediag_e8.log: all nine cells that were new edge cells in polish12c's build now have every man at o <= 0 (HMG prone r6 / crawl_0 r6 man2 o bottom 0). NOT YET PROBED (thru / probe_all) OR BUILT."
+    ],
+    "step2_pole": [
+      "(a) polesearch2's near misses (.plan/s12/tmp/polish12d/polesearch3.gd, polesearch3.log, poles 2.0-3.0 m): 8 places pass polish12b's rules, all 8 fail the check unmargined in the model: row r1 width 0.49-0.54 of the old picture (limit 0.6) or row r0 width 0.51; the real build of polish12b's place measured r1 0.54 with the centre 10 px off, so these would fail a real build too. Not built.",
+      "(b) crew12's place with a shorter pole: across him (pole drawn after him and sharing his pixels) r5 18-20 px, r6 61-73 px, r7 12 px for every height 2.0-3.0 m (shortening does not move it sideways). Rejected.",
+      "(c) PASSES: crew12's place, 2.5 m, flag right; in r5-r7 planted on the same line of sight behind his back (polec.gd, polec.log, polec2.log: nearest distance clear of his body in every frame and 0.15 m clear of the map table: r5 1.3 m, r6 0.7 m, r7 0.7 m). Commander-only real build .plan/s12/tmp/polish12d/cmd: RB_RUN ids=1 ok=1 fail=0; ANIM12_CHECK_INF group=g12_fit units=1 ok=1 skip=0 fail=0; HD12_CHECK group=g12_fit units=1 ok=1 skip=0 upscaled=0 fail=0; ratio.gd: sx 0.69-0.88, sy 0.85-1.23, centre <= 1.0 px, bottom <= 3 px in every row. Looked at idle/fire/command/die_2/prone x 8 rows at 1x and hi-def (view_cmd.png, view_cmd_r57.png): in r5-r7 he is drawn in front of the pole, the flag shows above him. (d) not needed."
+    ],
+    "left": [
+      "Probe the current file (ed8 + pole c): thru.gd and probe_all.gd. Keep ed8 if MG r3/r7 lying frames have no 3+ point crossing and all five BIGSUM give gunmode_over6=0 other_over6=0; also b_commander should give thru=0 up=0. If ed8 breaks a rule, put back .plan/s12/tmp/polish12d/g12_rb_crew.e6.gd and re-run ed8.py's first replacement only (prone turns back to 45 deg) - or simply re-apply ed8 without its nudge block.",
+      "Full scratch build of the five crews, rb_check.sh (both lines ok=5 fail=0), edge compare vs crew12 edge_3.txt (want new=0), one look at MG prone/crawl/die/knock rows r3 r7 and HMG prone/crawl/drop.",
+      "Write 'Close-out polish' in docs/g12/close12/crew12.md (CRLF file) and post done polish12 covering part B (tests_3 RESULT pass=38 fail=0 files=7, .plan/s12/tmp/polish12/writer_forces.png, docs/g12/close12/scen12.md)."
+    ],
+    "commands": {
+      "probes": "G=<godot>; \"$G\" --headless --path . -s .plan/s12/tmp/polish12/thru.gd -- --v > .plan/s12/tmp/polish12d/thru_e8.log 2>&1 & \"$G\" --headless --path . -s .plan/s12/tmp/crew12/probe_all.gd -- --all --strict > .plan/s12/tmp/polish12d/probe_e8.log 2>&1 & wait; grep -E 'THRUSUM|THRU_TOTAL|BIGSUM|PROBE_TOTAL|^  BIG ' (about 2.5 min, run_in_background); 3+ crossings: grep -E 'hits=([3-9]|[1-9][0-9])' thru_e8.log",
+      "build": "W=\"$(pwd -W)\"; \"$G\" --headless --path . -s .plan/s12/tmp/crew12/rb_run_hd.gd -- --ids=a_g71_mg_crew,a_hmg_team,b_at_rocket_team,b_commander,b_grenadiers \"--out=$W/.plan/s12/tmp/polish12/crew\" (about 5 min or more with the extra places, run_in_background)",
+      "check": "bash .plan/s12/tmp/orch/rb_check.sh \"$W/.plan/s12/tmp/polish12/crew\" figure",
+      "edge": "python .plan/s12/tmp/crew12/edge.py \"$W/.plan/s12/tmp/polish12/crew/g12_fit\" > .plan/s12/tmp/polish12d/edge_e8.txt; python .plan/s12/tmp/crew12/edgecmp.py .plan/s12/tmp/crew12/edge_3.txt .plan/s12/tmp/polish12d/edge_e8.txt",
+      "edgediag": "\"$G\" --headless --path . -s .plan/s12/tmp/polish12c/edgediag.gd (a few seconds)",
+      "view": "python .plan/s12/tmp/crew12/view.py .plan/s12/tmp/polish12/crew/g12_fit <id> <frames,comma> <png>",
+      "commander_ratio": "\"$G\" --headless --path . -s .plan/s12/tmp/polish12c/ratio.gd -- \"--dir=$W/.plan/s12/tmp/polish12/crew/g12_fit\" --id=b_commander"
+    },
+    "exact_next_step": "Run the two probes on the current file (ed8 + pole c) in the background and read THRUSUM / BIGSUM / 3+ crossing lines."
+  },
+  "partB": "Done by polish12c: tests_3 RESULT pass=38 fail=0 files=7 TESTS OK (.plan/s12/tmp/polish12c/tests_3.log), screenshot .plan/s12/tmp/polish12/writer_forces.png, write-up in docs/g12/close12/scen12.md. Only needs to be included in the final done post.",
+  "files_touched": [
+    "tools/art/g12_rb_crew.gd (ed5, ed6, ed7, ed8, plus small TURN_N / turn-list tries, all via python keeping CRLF)",
+    ".plan/s12/tmp/polish12d/* (scratch: edit scripts, logs, polesearch3.gd, polec.gd, commander build cmd/, view pictures)",
+    ".plan/s12/handoff/polish12d-1.json"
+  ],
+  "warnings": "No 'WARN no budget.cap' was printed on any post. The guard flagged polish12d LATE once (calls 35-46 without a status)."
+}

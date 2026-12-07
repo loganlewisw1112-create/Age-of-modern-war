@@ -52,8 +52,421 @@ var hd_atlas = BatchAtlas.new()
 var hd_tex: Array = []          # hd page index -> CanvasTexture (linear, mipmaps) once flushed
 
 
+## Hi-def on or off for a new layer: ART_HD in the environment wins ("0" off, anything else on); otherwise the
+## settings menu's "Hi-def unit art" (graphics.hd_art, default on; view12). Read when the entity layer is made, i.e.
+## at match start.
 static func hd_default() -> bool:
-	return OS.get_environment("ART_HD") != "0"
+	var e := OS.get_environment("ART_HD")
+	if e != "":
+		return e != "0"
+	var st = load("res://presentation/menu/settings.gd")
+	return st == null or bool(st.hd_art())
+
+
+# ---------------------------------------------------------------- view12: hi-def sheets built off the main thread
+## Building a large hi-def sheet for one team colour (decode, crop and pack, tint, edge fix) took about 2 s on the main
+## thread. With hd_async (set by the entity layer in a windowed game; tests and tools keep the in-line build) the
+## build runs on a worker thread: the unit draws from its normal sheet meanwhile, and once the pages are in the atlas
+## the cached entries of that unit type are dropped so they re-cache on the hi-def sheet. At most HD_JOBS at a time.
+var hd_async := false
+const HD_JOBS := 2
+var _hd_jobs: Dictionary = {}   # atlas key -> {id: task id (-1 queued, -2 finished, not landed), out (the worker fills it), def, hs}
+var hd_built := 0               # finished background builds now drawable (tests / probe)
+
+
+# ---------------------------------------------------------------- view12e: normal sheets off the main thread too
+## view12 left the normal sheet in line: the first time a unit type showed in a team colour, its sheet was decoded,
+## packed and tinted on the main thread (0.2-0.65 s for a large unit; frames of 0.2-0.8 s early in a 400-unit fight,
+## when units of a type the camera had not shown in that colour walked into view). With norm_async (the entity layer
+## sets it with hd_async) that build runs on a worker thread as well. Until it lands cache_unit hands out a stand-in:
+## the unit's previous entry when only its squad size changed (same type, same colour), else an entry with page -2 and
+## squad field PENDING, which the entity layer draws as the unit's level-of-detail icon in its team colour and
+## re-caches every frame. The main-thread steps that cannot move are spread over frames: at most one finished sheet
+## lands in an atlas per frame (normal ones first); a hi-def page gets its mipmaps on a worker thread and is uploaded in
+## a frame where no normal sheet landed, one page per frame; a hi-def sheet is drawn only once its pages are uploaded.
+const PENDING := -1             # cache entry field 16 (squad size) of a stand-in entry
+const JOBS := 4                 # sheet builds running at once, normal and hi-def together (normal ones start first)
+var norm_async := false
+var _nm_jobs: Dictionary = {}   # atlas key -> {id (as _hd_jobs), out, spec, lut, file, mask, split, col, s, t0}
+var _nm_failed: Dictionary = {} # keys whose background build failed: they take the in-line path (with its fallbacks)
+var norm_built := 0             # normal sheets built in the background and landed (tests / probe)
+var standins := 0               # stand-in entries handed out (tests / probe)
+var wait_ms_max := 0.0          # longest time from a normal build's start to its landing (how long a stand-in can show)
+var steps := {"inline": 0, "inline_us": 0, "land": 0, "land_us": 0, "up": 0, "up_us": 0, "hd_up": 0, "hd_up_us": 0}   # probe
+var _landed := 0                # sheets landed since the last hd_flush (at most one per frame)
+var _landed_nm := false         # one of them was a normal sheet (its page uploads this frame)
+var _hd_land: Dictionary = {}   # landed hi-def job key -> [def, its atlas keys]; drawable once none of them waits
+var _hd_wait: Dictionary = {}   # hi-def atlas keys whose page is not uploaded yet
+var _mip: Dictionary = {}       # the running page mipmap job {id, page, img, keys}
+var _hd_failed: Dictionary = {}
+
+
+## Starts the background build of atlas key `key` (hi-def sheet hs, team colour) once. Nothing is decoded here: the
+## worker decodes what the main thread has not decoded yet.
+func _hd_job(key: String, hs: Dictionary, team: Color, def: String) -> void:
+	if _hd_jobs.has(key) or hd_atlas.page_of(key) >= 0:
+		return
+	var nf := String(hs.get("nfile", ""))
+	var nm := String(hs.get("nmask", ""))
+	var spec := {"fw": hs.fw, "fh": hs.fh, "n": hs.n, "pivot": hs.pivot, "spec": hs.spec, "blk": (hs.blk as Dictionary).duplicate(true),
+		"file": hs.file, "mask": hs.mask, "nfile": nf, "nmask": nm, "nfw": hs.nfw, "nfh": hs.nfh, "k": HD_K,
+		"nimg": ArtCatalog._imgs.get(nf), "nimg_m": ArtCatalog._imgs.get(nm), "nk8": _k8_of(nf), "nk8_m": _k8_of(nm),
+		"pimg": ArtCatalog._imgs.get(String(hs.file)), "pimg_m": ArtCatalog._imgs.get(String(hs.mask))}   # already decoded: reuse
+	_hd_jobs[key] = {"id": -1, "out": {}, "def": def, "hs": hs, "spec": spec, "lut": ArtCatalog.tint_lut(team)}
+	_start_jobs()
+
+
+## Whether hi-def atlas key `key` may be drawn: in the atlas and, after a background build, its pages uploaded.
+func _hd_live(key: String) -> bool:
+	return hd_atlas.page_of(key) >= 0 and not _hd_land.has(key)
+
+
+static func _k8_of(rel: String):
+	return ArtCatalog._k8.get(rel) if rel != "" and not ArtCatalog.anim8_off else null
+
+
+## Starts queued builds up to JOBS at once (normal ones first, at most HD_JOBS hi-def ones).
+func _start_jobs() -> void:
+	var running := 0
+	var hd_running := 0
+	for key in _nm_jobs:
+		if int(_nm_jobs[key].id) >= 0:
+			running += 1
+	for key in _hd_jobs:
+		if int(_hd_jobs[key].id) >= 0:
+			running += 1
+			hd_running += 1
+	for pass_vis in [true, false]:   # sheets a unit on screen waits for first, then the prefetched ones
+		for key in _nm_jobs:
+			if running >= JOBS:
+				return
+			var j: Dictionary = _nm_jobs[key]
+			if int(j.id) == -1 and bool(j.vis) == pass_vis:
+				j.id = WorkerThreadPool.add_task(_nm_build.bind(j.spec, j.lut, j.out), false, "view12e sheet")
+				running += 1
+	for key in _hd_jobs:
+		if running >= JOBS or hd_running >= HD_JOBS:
+			return
+		var j: Dictionary = _hd_jobs[key]
+		if int(j.id) == -1:
+			j.id = WorkerThreadPool.add_task(_hd_build.bind(j.spec, j.lut, j.out), false, "hd12 sheet")
+			running += 1
+			hd_running += 1
+
+
+## Marks finished builds, then lands at most one sheet since the last hd_flush (normal ones first) in its atlas.
+func _pump_jobs() -> void:
+	for jobs in [_nm_jobs, _hd_jobs]:
+		for key in jobs:
+			var j: Dictionary = jobs[key]
+			if int(j.id) >= 0 and WorkerThreadPool.is_task_completed(int(j.id)):
+				WorkerThreadPool.wait_for_task_completion(int(j.id))
+				j.id = -2
+	if _landed > 0:
+		return
+	for pass_vis in [true, false]:
+		for key in _nm_jobs:
+			if int(_nm_jobs[key].id) == -2 and bool(_nm_jobs[key].vis) == pass_vis:
+				var t := Time.get_ticks_usec()
+				_nm_land(key, _nm_jobs[key])
+				_nm_jobs.erase(key)
+				_landed += 1
+				_landed_nm = true
+				steps.land += 1
+				steps.land_us += Time.get_ticks_usec() - t
+				return
+	for key in _hd_jobs:
+		if int(_hd_jobs[key].id) == -2:
+			var t := Time.get_ticks_usec()
+			_hd_land_job(key, _hd_jobs[key])
+			_hd_jobs.erase(key)
+			_landed += 1
+			steps.land += 1
+			steps.land_us += Time.get_ticks_usec() - t
+			return
+
+
+## A finished hi-def build into the hi-def atlas; it is drawn once its pages are uploaded (_hd_mips, _hd_ready).
+func _hd_land_job(key: String, j: Dictionary) -> void:
+	var out: Dictionary = j.out
+	var imgs: Array = out.get("imgs", [])
+	if imgs.is_empty():
+		push_warning("BatchArt: hi-def build failed for %s; the normal sheet stays" % key)
+		_hd_failed[key] = true
+		return
+	var hs: Dictionary = j.hs
+	if not hs.has("lay"):
+		hs["lay"] = {}
+	if not (hs.lay as Dictionary).has(String(hs.file)):
+		hs.lay[String(hs.file)] = out.lay
+	if out.has("joined"):
+		hs["joined"] = out.joined
+	var keys: Array = []
+	for si in imgs.size():
+		var k := key if si == 0 else key + "|s%d" % si
+		var pi: int = hd_atlas.add(k, imgs[si])
+		if pi < 0:
+			continue
+		keys.append(k)
+		_hd_wait[k] = true
+		var p: Dictionary = hd_atlas.pages[pi]
+		if not p.has("wait"):
+			p["wait"] = []
+		(p.wait as Array).append(k)
+	_hd_land[key] = [String(j.def), keys]
+
+
+## One step of the hi-def page uploads: a finished mipmap job is uploaded (not when may_upload is false), else the next
+## dirty page gets its mipmaps on a worker thread. At most one page upload per call.
+func _hd_mips(may_upload: bool) -> void:
+	if not _mip.is_empty():
+		if not may_upload or not WorkerThreadPool.is_task_completed(int(_mip.id)):
+			return
+		WorkerThreadPool.wait_for_task_completion(int(_mip.id))
+		var t := Time.get_ticks_usec()
+		_hd_upload(int(_mip.page), _mip.img)
+		for k in _mip.keys:
+			_hd_wait.erase(k)
+		_mip = {}
+		_hd_ready()
+		steps.hd_up += 1
+		steps.hd_up_us += Time.get_ticks_usec() - t
+		return
+	for i in hd_atlas.pages.size():
+		var p: Dictionary = hd_atlas.pages[i]
+		if bool(p.dirty):
+			p.dirty = false
+			var keys: Array = p.get("wait", [])
+			p["wait"] = []
+			var im: Image = (p.img as Image).duplicate()   # shares the pixels until one side writes (copy on write)
+			_mip = {"id": WorkerThreadPool.add_task(_mip_build.bind(im), false, "view12e mipmaps"), "page": i, "img": im, "keys": keys}
+			return
+
+
+static func _mip_build(im: Image) -> void:
+	im.generate_mipmaps()
+
+
+## Hi-def page i's texture from im (the page image with its mipmaps).
+func _hd_upload(i: int, im: Image) -> void:
+	var p: Dictionary = hd_atlas.pages[i]
+	hd_atlas.uploads += 1
+	if p.tex == null or (p.tex as ImageTexture).get_size() != Vector2(im.get_size()):
+		p.tex = ImageTexture.create_from_image(im)
+	else:
+		(p.tex as ImageTexture).update(im)
+	while hd_tex.size() <= i:
+		hd_tex.append(null)
+	var ct := CanvasTexture.new()
+	ct.diffuse_texture = p.tex
+	ct.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	hd_tex[i] = ct
+
+
+## Landed hi-def builds whose pages are all uploaded become drawable: the cached entries of that unit type re-cache.
+func _hd_ready() -> void:
+	for key in _hd_land.keys():
+		var r: Array = _hd_land[key]
+		var wait := false
+		for k in r[1]:
+			wait = wait or _hd_wait.has(k)
+		if wait:
+			continue
+		_hd_land.erase(key)
+		hd_built += 1
+		for id in _ec.keys():   # re-cache this unit type on the hi-def sheet (other team colours wait for their own build)
+			var c: Array = _ec[id]
+			if c.size() > 44 and String(c[0]) == String(r[0]) and int(c[44]) == 1:
+				_ec.erase(id)
+
+
+## Starts the background build of a unit's sheets before it is drawn: the entity layer calls this for the units anywhere
+## on the map, so a unit that walks into view or rolls out of a factory usually finds its sheet built. No-op when built,
+## queued, building in line, or the unit has no sheet art. A unit on screen asking for the same sheet moves it ahead.
+func prefetch(def: String, owner: int, alive: int, team: Color, ck: String) -> void:
+	if not norm_async:
+		return
+	var s := _unit_spec(def)
+	if s.is_empty():
+		return
+	var sh: Dictionary = G5Art.squad_sheet(s.spec, alive)
+	if hd and hd_async:
+		var hs := hd_spec(s) if String(sh.file) == String(s.file) else hd_alive_spec(s, sh)
+		var hkey := "hd|" + String(hs.get("file", "")) + "|" + ck
+		if not hs.is_empty() and not _hd_failed.has(hkey) and not _hd_live(hkey):
+			_hd_job(hkey, hs, team, def)
+	var key: String = String(sh.file) + "|" + ck
+	if atlas.page_of(key) < 0 and not _nm_failed.has(key):
+		_nm_job(key, sh, s, team, false)
+
+
+## Starts the background build of normal atlas key `key` (sheet sh of unit spec s, team colour) once. vis: a unit on
+## screen waits for it (started and landed before the prefetched ones).
+func _nm_job(key: String, sh: Dictionary, s: Dictionary, team: Color, vis := true) -> void:
+	if _nm_jobs.has(key):
+		if vis and not bool(_nm_jobs[key].vis):
+			_nm_jobs[key].vis = true
+			_nm_jobs[key].t0 = Time.get_ticks_usec()   # a unit on screen waits from now (wait_ms_max)
+		return
+	var file := String(sh.file)
+	var mask := String(sh.get("mask", ""))
+	var split := not (s.get("blk", {}) as Dictionary).is_empty()
+	var spec := {"fw": int(s.fw), "fh": int(s.fh), "n": int(s.n), "pivot": s.pivot, "spec": {"facings": int((s.spec as Dictionary).get("facings", 8)), "w12": (s.spec as Dictionary).has("w12")},
+		"blk": (s.get("blk", {}) as Dictionary).duplicate(true), "split": split, "file": file, "mask": mask,
+		"lay": (s.get("lay", {}) as Dictionary).get(file, {}),   # the packing depends on the untinted art only: reuse
+		"img": ArtCatalog._imgs.get(file), "img_m": ArtCatalog._imgs.get(mask) if mask != "" else null,
+		"dec": not ArtCatalog._imgs.has(file), "dec_m": mask != "" and not ArtCatalog._imgs.has(mask), "k8": _k8_of(file), "k8_m": _k8_of(mask)}
+	_nm_jobs[key] = {"id": -1, "out": {}, "spec": spec, "lut": ArtCatalog.tint_lut(team), "file": file, "mask": mask, "split": split,
+		"col": team, "s": s, "t0": Time.get_ticks_usec(), "vis": vis}
+	_start_jobs()
+
+
+## Worker thread: the normal sheet of spec (a private copy of the unit spec) decoded (unless the main thread had it),
+## packed (split sheets) and tinted into out {imgs, lay, raw, raw_m}, with the size checks of the in-line path (no
+## imgs = failed). Touches nothing shared.
+static func _nm_build(spec: Dictionary, lut: PackedByteArray, out: Dictionary) -> void:
+	var raw = spec.img
+	if bool(spec.dec):
+		raw = ArtCatalog.decode(String(spec.file), spec.k8)
+		out["raw"] = raw
+	var m = spec.img_m
+	if bool(spec.dec_m):
+		m = ArtCatalog.decode(String(spec.mask), spec.k8_m)
+		out["raw_m"] = m
+	if not (raw is Image):
+		return
+	var fw := int(spec.fw)
+	var fh := int(spec.fh)
+	var fac := int(spec.spec.facings)
+	if m is Image and (m as Image).get_size() != (raw as Image).get_size():
+		m = null
+	if bool(spec.split):   # as split_raw
+		if (raw as Image).get_width() < fw * int(spec.n) or (raw as Image).get_height() < fh * (4 if fac == 4 else 8):
+			return
+		var lay: Dictionary = spec.lay if not (spec.lay as Dictionary).is_empty() else pack_layout(raw, spec, IMG_W, 0, -1)
+		out["lay"] = lay
+		out["imgs"] = split_with(raw, m, lut, spec, lay, 0)
+	else:   # as ArtCatalog._sheet and the size check in cache_unit
+		if (raw as Image).get_width() < fw * maxi(1, int(spec.n)) or (raw as Image).get_height() < fh * fac:
+			return
+		var img: Image = raw
+		if m is Image:
+			img = (raw as Image).duplicate()
+			ArtCatalog.tint_bytes(img, m, lut)
+		out["imgs"] = [img]
+
+
+## A finished normal build into the atlas (main thread); the decoded files, the layout and the tinted sheet go into the
+## shared caches as the in-line path would have put them.
+func _nm_land(key: String, j: Dictionary) -> void:
+	var out: Dictionary = j.out
+	var file := String(j.file)
+	var mask := String(j.mask)
+	if out.has("raw") and not ArtCatalog._imgs.has(file):
+		ArtCatalog._imgs[file] = out.raw
+	if out.has("raw_m") and not ArtCatalog._imgs.has(mask):
+		ArtCatalog._imgs[mask] = out.raw_m
+	if bool(j.vis):
+		wait_ms_max = maxf(wait_ms_max, (Time.get_ticks_usec() - int(j.t0)) / 1000.0)
+	var imgs: Array = out.get("imgs", [])
+	if imgs.is_empty():
+		_nm_failed[key] = true   # the in-line path next time, with its own fallback
+		return
+	if bool(j.split):
+		var s: Dictionary = j.s
+		if not s.has("lay"):
+			s["lay"] = {}
+		if not (s.lay as Dictionary).has(file):
+			s.lay[file] = out.lay
+	else:
+		var sk := "%s|%s" % [file, (j.col as Color).to_html()]
+		if not ArtCatalog._sheets.has(sk):
+			ArtCatalog._sheets[sk] = imgs[0]
+	atlas.add(key, imgs[0])
+	for si in range(1, imgs.size()):
+		atlas.add(key + "|s%d" % si, imgs[si])
+	norm_built += 1
+
+
+## view12e: once per frame before drawing (the entity layer): a finished build lands (at most one sheet), the dirty
+## normal pages upload, then the hi-def step (hd_flush).
+func flush_frame() -> void:
+	_pump_jobs()
+	var t := Time.get_ticks_usec()
+	var n0: int = atlas.uploads
+	atlas.flush()
+	if atlas.uploads > n0:
+		steps.up += atlas.uploads - n0
+		steps.up_us += Time.get_ticks_usec() - t
+	hd_flush()
+
+
+## view12e: true while a background build, a landing or a hi-def page upload is still to come.
+func busy() -> bool:
+	return not (_nm_jobs.is_empty() and _hd_jobs.is_empty() and _hd_land.is_empty() and _mip.is_empty())
+
+
+## Worker thread: the hi-def sheet of spec (a private copy of the hi-def spec) packed and tinted into out
+## {imgs, lay, joined}. Touches nothing shared: it decodes its own files and reads the normal sheet images the main
+## thread loaded before the task started.
+static func _hd_build(spec: Dictionary, lut: PackedByteArray, out: Dictionary) -> void:
+	var raw := _hd_raw_local(spec, false, out)
+	if raw == null:
+		return
+	var m := _hd_raw_local(spec, true, out)
+	if m != null and m.get_size() != raw.get_size():
+		m = null
+	var lay := pack_layout(raw, spec, IMG_W, HD_GAP, 0)
+	out["lay"] = lay
+	out["imgs"] = split_with(raw, m, lut, spec, lay, HD_GAP)
+
+
+## hd_raw without the shared caches (worker thread): the decoded hi-def file, joined with the enlarged side columns of
+## the normal sheet (spec.nimg / nimg_m, loaded on the main thread). null when missing or the wrong size.
+static func _hd_raw_local(hs: Dictionary, is_mask: bool, out: Dictionary) -> Image:
+	var rel := String(hs.mask if is_mask else hs.file)
+	if rel == "":
+		return null
+	var p := rel if rel.begins_with("res://") else ArtCatalog.BASE + rel
+	var img: Image = null
+	var pre = hs.get("pimg_m" if is_mask else "pimg")
+	if pre is Image:
+		img = pre if (pre as Image).get_format() == Image.FORMAT_RGBA8 and not (pre as Image).is_compressed() else (pre as Image).duplicate()
+	elif FileAccess.file_exists(p):
+		img = ArtCatalog._raw_image(p)
+	elif ResourceLoader.exists(p):
+		var tex = load(p)
+		if tex is Texture2D:
+			img = (tex as Texture2D).get_image()
+	if img == null or img.is_empty():
+		return null
+	if img.is_compressed():
+		img.decompress()
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	var fw := int(hs.fw)
+	var fh := int(hs.fh)
+	var nrows := 4 if int((hs.spec as Dictionary).get("facings", 8)) == 4 else 8
+	if img.get_height() < fh * nrows or img.get_width() < fw:
+		return null
+	var have := img.get_width() / fw
+	if have < int(hs.n):
+		var nr = hs.get("nimg_m" if is_mask else "nimg")
+		if not (nr is Image):   # view12e: the main thread had not decoded it: decode it here (no shared cache written)
+			var nrel := String(hs.get("nmask" if is_mask else "nfile", ""))
+			nr = ArtCatalog.decode(nrel, hs.get("nk8_m" if is_mask else "nk8")) if nrel != "" else null
+		var nfw := int(hs.nfw)
+		if not (nr is Image) or (nr as Image).get_width() < nfw * int(hs.n):
+			return null
+		var ex := (nr as Image).get_region(Rect2i(have * nfw, 0, (int(hs.n) - have) * nfw, int(hs.nfh) * nrows))
+		ex.resize(ex.get_width() * HD_K, ex.get_height() * HD_K, Image.INTERPOLATE_NEAREST)
+		var j := Image.create(fw * int(hs.n), fh * nrows, false, Image.FORMAT_RGBA8)
+		j.blit_rect(img, Rect2i(0, 0, have * fw, fh * nrows), Vector2i.ZERO)
+		j.blit_rect(ex, Rect2i(Vector2i.ZERO, ex.get_size()), Vector2i(have * fw, 0))
+		img = j
+		if not is_mask:
+			out["joined"] = int(hs.n) - have
+	return img
 
 
 ## Texture of atlas page `page` (normal or HD).
@@ -68,8 +481,19 @@ static func page_src(page: int, r: Rect2) -> Rect2:
 	return Rect2(r.position * HD_K, r.size * HD_K) if page >= HD_BASE else r
 
 
-## Uploads dirty hi-def pages with their mipmaps. Call once per frame before drawing (after atlas.flush()).
+## Uploads dirty hi-def pages with their mipmaps. Call once per frame before drawing (after atlas.flush(); the entity
+## layer calls flush_frame, which does both). view12e: with hd_async, finished builds land first (at most one sheet per
+## frame), a page's mipmaps are made on a worker thread and one page is uploaded per frame, not in a frame where a
+## normal sheet landed (see _hd_mips).
 func hd_flush() -> void:
+	_pump_jobs()
+	if hd_async:
+		_hd_mips(not _landed_nm)
+	_landed = 0
+	_landed_nm = false
+	_start_jobs()
+	if hd_async:
+		return
 	for i in hd_atlas.pages.size():
 		var p: Dictionary = hd_atlas.pages[i]
 		if not bool(p.dirty):
@@ -114,6 +538,27 @@ static func hd_spec(s: Dictionary) -> Dictionary:
 	return r
 
 
+## G12 close-out (crew12): hi-def copy of a reduced-squad sheet (alive_sheets[n].hd), laid out as the full sheet's
+## (same cell x2, same frames): the full sheet's hi-def spec with the files swapped and its per-file caches dropped.
+static func hd_alive_spec(s: Dictionary, sh: Dictionary) -> Dictionary:
+	var h = sh.get("hd")
+	var base := hd_spec(s)
+	if base.is_empty() or not (h is Dictionary) or int(h.get("k", 0)) != HD_K or String(h.get("file", "")) == "":
+		return {}
+	var al: Dictionary = s.get("hda", {})
+	if not al.has(String(h.file)):
+		var r := base.duplicate()
+		for k2 in ["img", "img_m", "lay", "joined"]:   # per-file caches of hd_raw / split_raw
+			r.erase(k2)
+		r.file = String(h.file)
+		r.mask = String(h.get("mask", ""))
+		r.nfile = String(sh.file)
+		r.nmask = String(sh.get("mask", ""))
+		al[String(h.file)] = r
+		s["hda"] = al
+	return al[String(h.file)]
+
+
 ## The hi-def sheet (is_mask: its mask) at full width: a sheet with fewer columns than the frame list (the G8 side-sheet
 ## columns ArtCatalog joins onto soldier sheets at load) gets those columns from the normal sheet, enlarged HD_K times
 ## (nearest, so the mask stays aligned). null when the file is missing or not exactly HD_K times the cell height.
@@ -151,11 +596,16 @@ static func hd_raw(hs: Dictionary, is_mask: bool) -> Image:
 ## Fills the split-block fields of cache entry c from the hi-def sheet of hs, team-tinted. Returns the HD page
 ## (HD_BASE + n) or -1 (no usable hi-def sheet: the caller uses the normal one).
 func _cache_hd(c: Array, hs: Dictionary, team: Color, ck: String) -> int:
-	var raw := hd_raw(hs, false)
-	if raw == null:
-		return -1
 	var key := "hd|" + String(hs.file) + "|" + ck
+	if hd_atlas.page_of(key) < 0 and _hd_failed.has(key):
+		return -1
+	if hd_async and not _hd_live(key):
+		_hd_job(key, hs, team, String(c[0]))   # view12: building on a worker thread; the normal sheet meanwhile
+		return -1
 	if hd_atlas.page_of(key) < 0:
+		var raw := hd_raw(hs, false)
+		if raw == null:
+			return -1
 		var imgs := split_raw(String(hs.file), raw, hd_raw(hs, true), team, hs, HD_GAP, 0)
 		if imgs.is_empty():
 			return -1
@@ -232,7 +682,9 @@ func _unit_spec(def: String) -> Dictionary:
 			# G6.1 (ANIMA61): infantry animation set columns ({} = none) / ANIMB61 vehicle anim61 selectors
 			"a61": inf_cols(frames), "v61": veh_cols(spec, frames),
 			# G12 slice 12, third wave (MOTION12): the spin layer ({} = none), cache slot 45
-			"spin12": spin12_of(spec, frames)}
+			"spin12": spin12_of(spec, frames),
+			# G12 timber (wood12v): the work-cycle columns of a timber gatherer ({} = none); read with w12_of(def)
+			"w12": w12_cols(spec, frames)}
 		if bool(spec.get("g10", {}).get("anim_board", false)):
 			s.g10 = {"hit": frames.find("hit"), "flight": frames.find("flight"), "gunship": frames.find("gunship"), "run": [frames.find("run_0"), frames.find("run_3")],
 				"die": [frames.find("die_0"), frames.find("die_1"), frames.find("die_2")], "nvg": int(spec.get("nvg_offset", 0))}
@@ -267,7 +719,8 @@ func _unit_spec(def: String) -> Dictionary:
 ## so a unit never switches texture between frames). Block A = the original columns [0, base) x 8 rows. Block B = the
 ## anim61 columns still needed, rows R5_ROWS only (rows 2 / 6 / 7 are drawn mirrored from 0 / 4 / 3), as frame cells
 ## packed 8 per column right of block A. walk_0 / walk_3 / fire_s / idle_0 are the original walk_a / walk_b / fire /
-## idle (identity copies in tools/art/g61_anim.gd), so a61 points at those columns instead.
+## idle (identity copies in tools/art/g61_anim.gd), so a61 points at those columns instead. Sheets marked rebuilt12
+## (drawn from a model) are not identity copies (fire_s is the crew's second shot), so they keep their own columns.
 ## Returns {} (whole sheet uploaded, as before) or {b, lut, nb, keep}. Rewrites s.a61 in place.
 static func _a61_block(s: Dictionary, spec: Dictionary, frames: Array) -> Dictionary:
 	var a: Dictionary = s.a61
@@ -275,13 +728,14 @@ static func _a61_block(s: Dictionary, spec: Dictionary, frames: Array) -> Dictio
 	if a.is_empty() or not (an is Dictionary) or not an.has("base"):
 		return {}
 	var b := int(an.base)
-	for al in [["walk", 0, "walk_a"], ["walk", 3, "walk_b"], ["idle", 0, "idle"]]:
-		var src := frames.find(al[2])
-		if src >= 0 and src < b:
-			(a[al[0]] as Array)[al[1]] = src
-	var fsrc := frames.find("fire")
-	if fsrc >= 0 and fsrc < b:
-		a["fire_s"] = fsrc
+	if not spec.has("rebuilt12"):   # REBUILD12 sheets: every column is its own render of the model, there are no identity copies
+		for al in [["walk", 0, "walk_a"], ["walk", 3, "walk_b"], ["idle", 0, "idle"]]:
+			var src := frames.find(al[2])
+			if src >= 0 and src < b:
+				(a[al[0]] as Array)[al[1]] = src
+		var fsrc := frames.find("fire")
+		if fsrc >= 0 and fsrc < b:
+			a["fire_s"] = fsrc
 	var keep: Array = []
 	for v in flat_cols(a):
 		if int(v) >= b and not keep.has(int(v)):
@@ -366,7 +820,11 @@ static func pack_layout(raw: Image, s: Dictionary, max_w: int = IMG_W, gap: int 
 	# G12 slice 6: a four-facing sheet (Shadow Coalition) stores four rows; nothing is mirrored and heading row r
 	# draws stored row ArtCatalog.unit_sheet_row(r, 4)
 	var four: bool = s.get("spec") is Dictionary and int((s.spec as Dictionary).get("facings", 8)) == 4
-	var mirror: bool = not four and (mm == 1 or (mm < 0 and mirror_iou(raw, fw, fh) >= MIRROR_IOU))
+	# G12 timber (wood12pv3): a sheet with w12 layers never mirrors (its layers are drawn unmirrored)
+	# (orch: a Dictionary compared with false is a script error in Godot 4 and broke the timber vehicles' hi-def sheets)
+	var w12v = (s.spec as Dictionary).get("w12") if s.get("spec") is Dictionary else null
+	var w12: bool = w12v is Dictionary or (w12v is bool and bool(w12v))
+	var mirror: bool = not four and not w12 and (mm == 1 or (mm < 0 and mirror_iou(raw, fw, fh) >= MIRROR_IOU))
 	var rows: Array = [0, 1, 2, 3] if four else (R5_ROWS if mirror else [0, 1, 2, 3, 4, 5, 6, 7])
 	var all_rows: Array = [0, 1, 2, 3] if four else [0, 1, 2, 3, 4, 5, 6, 7]
 	var keep: Array = blk.keep
@@ -452,7 +910,12 @@ static func cell_of(b: int, j: int, r: int) -> Vector2i:
 
 
 static func _tint(img: Image, m: Image, col: Color) -> void:
-	# same formula as ArtCatalog._sheet (team colour on the mask, shaded by the base red channel)
+	# same formula as ArtCatalog._sheet (team colour on the mask, shaded by the base red channel); view12: byte table
+	ArtCatalog.tint_bytes(img, m, ArtCatalog.tint_lut(col))
+
+
+## The per-pixel tint _tint replaced (view12), kept as the reference tests/test_view12_close compares against.
+static func _tint_px(img: Image, m: Image, col: Color) -> void:
 	if m == null or m.get_size() != img.get_size():
 		return
 	for y in img.get_height():
@@ -489,6 +952,15 @@ static func split_raw(file: String, raw: Image, m: Image, team: Color, s: Dictio
 	if m != null and m.get_size() != raw.get_size():
 		m = null
 	var lay := layout_of(file, raw, s, gap, ba_force)  # G6.1 (ANIMC61): cropped, shelf-packed cells
+	return split_with(raw, m, ArtCatalog.tint_lut(team), s, lay, gap)
+
+
+## split_raw's packing and tint with the layout and tint table in hand (view12: also run on a worker thread, where
+## nothing shared may be written: it reads s.fw / s.fh / s.spec only).
+static func split_with(raw: Image, m: Image, lut: PackedByteArray, s: Dictionary, lay: Dictionary, gap: int) -> Array:
+	var fw := int(s.fw)
+	var fh := int(s.fh)
+	var nrows := 4 if s.get("spec") is Dictionary and int((s.spec as Dictionary).get("facings", 8)) == 4 else 8
 	var b := int(lay.b)
 	var ih := int(lay.get("h", fh * nrows))
 	var imgs: Array = []
@@ -511,7 +983,7 @@ static func split_raw(file: String, raw: Image, m: Image, team: Color, s: Dictio
 		if m != null:
 			(mis[int(a[6])] as Image).blit_rect(m, sr, Vector2i(int(a[0]), int(a[1])))
 	for i in imgs.size():
-		_tint(imgs[i], mis[i], team)
+		ArtCatalog.tint_bytes(imgs[i], mis[i], lut)
 		if gap > 0:
 			(imgs[i] as Image).fix_alpha_edges()
 	return imgs
@@ -720,6 +1192,98 @@ static func veh_cols(spec: Dictionary, frames: Array) -> Dictionary:
 	return d
 
 
+## G12 timber (wood12v; table v2 by wood12pv3): the manifest's "w12" table of a timber gatherer vehicle resolved to
+## columns ({} = none, an older table, or a frame name the sheet lacks). Manifest v2 (tools/art/g12_wood_units.gd):
+## {v: 2, max, pick, drop, off, park, bare, idle: [names], haul: [names], haul_tile, cut / unload: [[name, lb, lofs, f,
+## cb]], rest: [[name, lb, f]], layers: {pages, masks, hd_pages, hd_masks, cells: flat [page, x, y, w, h, ox, oy] per
+## layer * 8 + row}, top, drop_at, unload_one}. Returned: the same with every name as its column, rest as {col: [lb, f]}
+## and cells as a PackedInt32Array. Kept out of veh_cols (its values must stay columns or floats for tests/test_anim61).
+static func w12_cols(spec: Dictionary, frames: Array) -> Dictionary:
+	var a = spec.get("w12")
+	if not (a is Dictionary) or int(a.get("v", 1)) < 2:
+		return {}
+	var d := {"max": int(a.get("max", 1)), "pick": float(a.get("pick", 0.35)), "drop": float(a.get("drop", 0.75)),
+		"haul_tile": maxf(0.01, float(a.get("haul_tile", 1.5))), "unload_one": bool(a.get("unload_one", true))}
+	for k in ["off", "park", "bare"]:
+		d[k] = frames.find(String(a.get(k, "")))
+		if int(d[k]) < 0:
+			return {}
+	for k in ["idle", "haul"]:
+		var cl: Array = []
+		for n in a.get(k, []):
+			var ci := frames.find(String(n))
+			if ci < 0:
+				return {}
+			cl.append(ci)
+		d[k] = cl
+	for k in ["cut", "unload"]:
+		var es: Array = []
+		for e in a.get(k, []):
+			var ci := frames.find(String(e[0]))
+			if ci < 0:
+				return {}
+			es.append([ci, int(e[1]), int(e[2]), int(e[3]), int(e[4])])
+		d[k] = es
+	var rest := {}
+	for e in a.get("rest", []):
+		var ci := frames.find(String(e[0]))
+		if ci >= 0:
+			rest[ci] = [int(e[1]), int(e[2])]
+	d["rest"] = rest
+	var ly = a.get("layers")
+	if ly is Dictionary:
+		d["layers"] = {"pages": ly.get("pages", []), "masks": ly.get("masks", []), "hd_pages": ly.get("hd_pages", []),
+			"hd_masks": ly.get("hd_masks", []), "cells": PackedInt32Array(ly.get("cells", []))}
+	return d
+
+
+## G12 timber (wood12v): the resolved w12 columns of def ({} = none). See w12_cols; used by presentation/view/wood12_anim.gd.
+func w12_of(def: String) -> Dictionary:
+	return _unit_spec(def).get("w12", {})
+
+
+## G12 timber (wood12pv3): layer lid, facing row of timber vehicle def (Wood12Anim.layers), team tinted like the unit
+## sheet, its page packed into the atlas the first time (hi-def: the @2x page on the hi-def atlas; the source rect stays
+## in normal pixels like every hi-def cell). The layers are drawn unmirrored, so w12 sheets never mirror rows (see
+## pack_layout). Sets out_page / out_src / out_off; false when there is nothing to draw.
+var _w12c: Dictionary = {}   # "def|page|hd|team" -> [page, origin (normal px)] or []
+func resolve_w12(def: String, lid: int, row: int, use_hd: bool, team: Color = Color.WHITE, ck: String = "x") -> bool:
+	out_page = -1
+	var ly = w12_of(def).get("layers")
+	if not (ly is Dictionary) or lid < 0:
+		return false
+	var cells: PackedInt32Array = ly.cells
+	var q := (lid * 8 + clampi(row, 0, 7)) * 7
+	if q + 6 >= cells.size() or cells[q] < 0:
+		return false
+	var pg := cells[q]
+	if use_hd and pg >= (ly.hd_pages as Array).size():
+		use_hd = false
+	if pg >= (ly.pages as Array).size():
+		return false
+	var key := "%s|%d|%s|%s" % [def, pg, "hd" if use_hd else "n", ck]
+	var c = _w12c.get(key)
+	if c == null:
+		c = []
+		var file := String((ly.hd_pages if use_hd else ly.pages)[pg])
+		var mask := String((ly.hd_masks if use_hd else ly.masks)[pg]) if pg < (ly.hd_masks if use_hd else ly.masks).size() else ""
+		var img: Image = ArtCatalog._sheet(file, mask, team)
+		if img != null:
+			var at = hd_atlas if use_hd else atlas
+			var ak := "w12|" + key
+			var pid: int = at.add(ak, img)
+			if pid >= 0:
+				var k := HD_K if use_hd else 1
+				c = [(HD_BASE + pid) if use_hd else pid, (at.rect_of(ak) as Rect2).position / float(k)]
+		_w12c[key] = c
+	if (c as Array).is_empty():
+		return false
+	out_page = c[0]
+	out_src = Rect2((c[1] as Vector2) + Vector2(cells[q + 1], cells[q + 2]), Vector2(cells[q + 3], cells[q + 4]))
+	out_off = Vector2(cells[q + 5], cells[q + 6])
+	return true
+
+
 ## G12 slice 12, third wave (MOTION12 section 3): the spin layer of a unit entry ({} = none). The manifest puts
 ## "spin12": {file, hd_file, n, part, hz: {idle, move, work}, ramp_s, skip: [frame names]} on the entry (also read from
 ## anim61.spin12 / anim61.motion12.spin12). Same cell, pivot and facing rows as the unit sheet. Normalised to
@@ -756,7 +1320,24 @@ static func spin12_of(spec: Dictionary, frames: Array) -> Dictionary:
 ## first time. hd: the unit is drawn from its hi-def sheet, so use the layer's hd_file (2x cell) on the hi-def atlas;
 ## the source rect stays in normal pixels like every hi-def cell (page_src scales it). Sets out_page / out_src /
 ## out_off; false when the sheet is missing or not the cell size (then nothing is drawn).
-var _spc: Dictionary = {}   # "file|hd" -> [page, origin (normal px), fw, fh, -pivot, cols, rows] or []
+var _spc: Dictionary = {}   # "file|hd" -> [page, origin (normal px), fw, fh, -pivot, cols, rows, gutter (normal px)] or []
+const SPIN_GAP := 2         # view12: gutter round each spin cell on the normal atlas (nearest filtering; a safety margin)
+
+
+## view12: a sheet of cols x rows cells (cw x ch px) re-laid with g clear pixels round every cell and the edge.
+## fix: spread the edge colours into the clear pixels (filtered pages), as the hi-def unit sheets do.
+static func gutter_sheet(img: Image, cw: int, ch: int, cols: int, rows: int, g: int, fix: bool) -> Image:
+	var out := Image.create(cols * (cw + g) + g, rows * (ch + g) + g, false, Image.FORMAT_RGBA8)
+	var src := img
+	if src.get_format() != Image.FORMAT_RGBA8:
+		src = img.duplicate()
+		src.convert(Image.FORMAT_RGBA8)
+	for r in rows:
+		for cl in cols:
+			out.blit_rect(src, Rect2i(cl * cw, r * ch, cw, ch), Vector2i(g + cl * (cw + g), g + r * (ch + g)))
+	if fix:
+		out.fix_alpha_edges()
+	return out
 func resolve_spin(sp12: Dictionary, col: int, row: int, use_hd: bool) -> bool:
 	var file := String(sp12.get("hd_file", "")) if use_hd else String(sp12.get("file", ""))
 	if use_hd and file == "":
@@ -774,19 +1355,24 @@ func resolve_spin(sp12: Dictionary, col: int, row: int, use_hd: bool) -> bool:
 		if img != null and fw > 0 and fh > 0 and img.get_width() >= fw * k and img.get_height() >= fh * k * nrows:
 			var ak := "spin|" + file
 			var at = hd_atlas if use_hd else atlas
-			var pg: int = at.add(ak, img)
+			# view12: cells re-laid with a clear gutter (hi-def: HD_GAP, edge colour spread; normal: SPIN_GAP), so
+			# filtered, mipmapped sampling at far zoom never pulls in the next cell's colour
+			var cols := img.get_width() / (fw * k)
+			var gp := HD_GAP if use_hd else SPIN_GAP
+			var pg: int = at.add(ak, gutter_sheet(img, fw * k, fh * k, cols, nrows, gp, use_hd))
 			if pg >= 0:
 				var org: Vector2 = (at.rect_of(ak) as Rect2).position / float(k)
 				c = [(HD_BASE + pg) if use_hd else pg, org, fw, fh, -(sp12.get("pivot", Vector2.ZERO) as Vector2),
-					img.get_width() / (fw * k), nrows]
+					cols, nrows, gp / k]
 		_spc[key] = c
 	if (c as Array).is_empty():
 		out_page = -1
 		return false
 	out_page = c[0]
 	var r := ArtCatalog.unit_sheet_row(row, int(sp12.get("facings", 8)))
-	out_src = Rect2((c[1] as Vector2) + Vector2(posmod(col, maxi(1, mini(int(c[5]), int(sp12.get("n", 1))))) * int(c[2]),
-		clampi(r, 0, int(c[6]) - 1) * int(c[3])), Vector2(c[2], c[3]))
+	var g := int(c[7])
+	out_src = Rect2((c[1] as Vector2) + Vector2(g + posmod(col, maxi(1, mini(int(c[5]), int(sp12.get("n", 1))))) * (int(c[2]) + g),
+		g + clampi(r, 0, int(c[6]) - 1) * (int(c[3]) + g)), Vector2(c[2], c[3]))
 	out_off = c[4]
 	return true
 
@@ -856,9 +1442,23 @@ func cache_unit(e: Dictionary, team: Color, ck: String) -> Array:
 		var sh: Dictionary = G5Art.squad_sheet(s.spec, alive)  # G5: alive_sheets[n] for a reduced squad
 		var key: String = String(sh.file) + "|" + ck
 		var split := not (s.get("blk", {}) as Dictionary).is_empty()
-		# G12 slice 12 (HD12): the hi-def sheet (full squad sheet only; a reduced-squad sheet has no hi-def copy)
-		var hpg := _cache_hd(c, hd_spec(s), team, ck) if hd and String(sh.file) == String(s.file) and not hd_spec(s).is_empty() else -1
+		# G12 slice 12 (HD12): the hi-def sheet; a reduced squad uses its own alive_sheets[n].hd when the manifest has one
+		# (crew12 close-out), else the normal sheet
+		var hs := hd_spec(s) if String(sh.file) == String(s.file) else hd_alive_spec(s, sh)
+		var hpg := _cache_hd(c, hs, team, ck) if hd and not hs.is_empty() else -1
 		var pg := hpg if hpg >= 0 else atlas.page_of(key)
+		if hpg < 0 and pg < 0 and norm_async and not _nm_failed.has(key):
+			# view12e: the sheet builds on a worker thread. Meanwhile the unit's previous entry when only its squad size
+			# changed (same type and colour, one picture late), else a stand-in entry (re-cached every frame)
+			_nm_job(key, sh, s, team)
+			var old = _ec.get(int(e.id))
+			if old is Array and (old as Array).size() > 44 and String(old[0]) == def and int(old[1]) == int(e.owner) and int(old[2]) >= 0:
+				return old
+			c[16] = PENDING
+			standins += 1
+			_ec[int(e.id)] = c
+			return c
+		var t_in := Time.get_ticks_usec()
 		if hpg >= 0:
 			pass
 		elif pg < 0 and split:
@@ -869,10 +1469,14 @@ func cache_unit(e: Dictionary, team: Color, ck: String) -> Array:
 				pg = atlas.add(key, simgs[0])
 				for si in range(1, simgs.size()):
 					atlas.add(key + "|s%d" % si, simgs[si])
+			steps.inline += 1
+			steps.inline_us += Time.get_ticks_usec() - t_in
 		elif pg < 0:
 			var img: Image = ArtCatalog._sheet(String(sh.file), String(sh.get("mask", "")), team)
 			if img != null and img.get_width() >= int(s.fw) * maxi(1, int(s.n)) and img.get_height() >= int(s.fh) * int(c[41]):
 				pg = atlas.add(key, img)
+			steps.inline += 1
+			steps.inline_us += Time.get_ticks_usec() - t_in
 		if pg >= 0 and split and hpg < 0:
 			# G6.1 (ANIMC61): block-B tables from the sheet's packed layout (cropped cells, mirrored rows)
 			var blk: Dictionary = s.blk

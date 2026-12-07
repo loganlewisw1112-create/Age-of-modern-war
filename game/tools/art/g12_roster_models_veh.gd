@@ -90,11 +90,20 @@ static func _ell(rw: float, zc: float, rh: float, n := 8) -> PackedVector2Array:
 	return o
 
 
+## Close-out (CLOSE12, owner 2026-12-06: "finish everything else in g12"): set by tools/art/g12_roster.gd while it
+## draws a body frame of an aircraft whose spin layer draws its rotors over that frame. The still blades are left
+## out (the faint disc stays), so only the turning blades of the layer show. False everywhere else: every other
+## caller draws exactly as before.
+static var NOBLADE := false
+
+
 static func _rotor(pt: Dictionary, T: Dictionary, c: Vector3, r: float, ph := 0.4) -> void:
 	var pts: Array = []
 	for i in 16:
 		pts.append(c + Vector3(cos(TAU * i / 16.0), sin(TAU * i / 16.0), 0) * r)
 	M.dpoly(pt, T, pts, DISC)
+	if NOBLADE:
+		return
 	for i in 2:
 		var a := ph + PI * 0.5 * i
 		M.dline(pt, T, c - Vector3(cos(a), sin(a), 0) * r, c + Vector3(cos(a), sin(a), 0) * r, BLADE)
@@ -723,7 +732,7 @@ static func hook(S: Array, T: Dictionary, a := {}) -> void:
 		pass
 	else:
 		M.dpoly(pt, T, tr, DISC, Vector3(0, 1, 0))                                           # tail rotor
-	if a.has("spin") or a.has("spin_off"):
+	if a.has("spin") or a.has("spin_off") or NOBLADE:
 		pass
 	elif a.is_empty():
 		M.dline(pt, T, Vector3(-8.3, 0.2, 3.4), Vector3(-6.9, 0.2, 4.8), BLADE, Vector3(0, 1, 0))
@@ -864,7 +873,7 @@ static func sensor_drone(S: Array, T: Dictionary, a := {}) -> void:
 		pass
 	elif not a.is_empty():                                                                  # fan turning in the duct; sensor ball slewing
 		var fa := _f(a, "rot") * TAU / 3.0 + _f(a, "t") * 1.3
-		for j in 3:
+		for j in (0 if NOBLADE else 3):                                                     # CLOSE12: the spin layer draws the fan
 			M.dline(pt, T, L.ring_pt(-1.15, zc, 0.07, fa + TAU * j / 3.0), L.ring_pt(-1.15, zc, 0.43, fa + TAU * j / 3.0 + 0.35), Color8(150, 154, 146), Vector3(1, 0, 0))
 		var sc := _f(a, "scan") * 4.0 + _f(a, "t") * 2.0
 		M.dpx(pt, T, Vector3(1.15 + 0.17 * cos(sc), 0.17 * sin(sc), zc - 0.3), LENS)
@@ -913,7 +922,7 @@ static func dart(S: Array, T: Dictionary, a := {}) -> void:
 		var pl := 0.6 + 0.5 * (0.5 + 0.5 * sin(TAU * _f(a, "t") * 2.0))
 		L.cylf(fu, T, -4.25 - pl, -4.2, 0.05, zc + 0.1, L.rp(AMBER), 6, {"edge": false}, 0.2)
 		L.cylf(fu, T, -4.25 - pl * 0.5, -4.2, 0.04, zc + 0.1, L.rp(HOT), 6, {"edge": false}, 0.12)
-	elif not a.is_empty():                                                                  # hover: lift fans spinning under the open louvres
+	elif not a.is_empty() and not NOBLADE:                                                  # hover: lift fans spinning under the open louvres
 		for s: float in [-1.0, 1.0]:
 			for e: Array in [[-0.55, 1.75, 0.82], [-1.5, 3.2, 0.6]]:
 				var c := Vector3(e[0], s * e[1], zc + 0.17)
@@ -939,7 +948,7 @@ static func watch(S: Array, T: Dictionary, a := {}) -> void:
 		_spin12(pt, T, Vector3(-7.5, 0.2, 3.6), Vector3(1, 0, 0), Vector3(0, 0, 1), 0.95, 0.4636 + _f(a, "spin") * 3.0 * PI * 0.5, 4, Vector3(0, 1, 0))
 	elif not a.has("spin_off"):
 		M.dpoly(pt, T, tr, DISC, Vector3(0, 1, 0))                                           # tail rotor
-	if a.has("spin") or a.has("spin_off"):
+	if a.has("spin") or a.has("spin_off") or NOBLADE:
 		pass
 	elif a.is_empty():
 		M.dline(pt, T, Vector3(-8.3, 0.2, 3.2), Vector3(-6.7, 0.2, 4.0), BLADE, Vector3(0, 1, 0))
@@ -1090,6 +1099,8 @@ static func _rotor3(pt: Dictionary, T: Dictionary, c: Vector3, r: float, ph := 0
 	for i in 16:
 		pts.append(c + Vector3(cos(TAU * i / 16.0), sin(TAU * i / 16.0), 0) * r)
 	M.dpoly(pt, T, pts, DISC)
+	if NOBLADE:
+		return
 	for i in 3:
 		var a := ph + TAU * i / 3.0
 		M.dline(pt, T, c, c + Vector3(cos(a), sin(a), 0) * r, BLADE)
@@ -1226,9 +1237,11 @@ static func _gun(pt: Dictionary, T: Dictionary, b0: Vector3, b1: Vector3, r: flo
 ## One crawler track with moving links: L.track, then grouser bars across the top run that travel forward and
 ## link joints on the lower run that travel back (the hull moves over a track laid still on the ground).
 static func _trk(S: Array, T: Dictionary, f0: float, f1: float, hg: float, w: float, h: float, a: Dictionary) -> void:
-	L.tracks(S, T, f0, f1, hg, w, h)
 	if not a.has("ph"):
+		L.tracks(S, T, f0, f1, hg, w, h)
 		return
+	for rc0: float in [-hg, hg]:   # CLOSE12: on the move and turn frames the upper run hangs between its supports
+		_belt12(S, T, f0, f1, rc0, w, h)
 	var pt := M.part(S, 0)
 	var D := float(a.get("D", 0.6))
 	var a0 := f0 + h * 0.7
@@ -1242,9 +1255,11 @@ static func _trk(S: Array, T: Dictionary, f0: float, f1: float, hg: float, w: fl
 		while a0 + o + i * D <= a1 + D:
 			var f := a0 + o + i * D
 			if f >= a0 and f <= a1:
-				M.dline(pt, T, Vector3(f, rc - w * 0.5, h + 0.01), Vector3(f, rc + w * 0.5, h + 0.01), lit, Vector3(0, 0, 1))
+				var zf := _sag12(f, f0, f1, h) + 0.01
+				M.dline(pt, T, Vector3(f, rc - w * 0.5, zf), Vector3(f, rc + w * 0.5, zf), lit, Vector3(0, 0, 1))
 				if f + 0.08 <= a1:
-					M.dline(pt, T, Vector3(f + 0.08, rc - w * 0.5, h + 0.01), Vector3(f + 0.08, rc + w * 0.5, h + 0.01), drk, Vector3(0, 0, 1))
+					zf = _sag12(f + 0.08, f0, f1, h) + 0.01
+					M.dline(pt, T, Vector3(f + 0.08, rc - w * 0.5, zf), Vector3(f + 0.08, rc + w * 0.5, zf), drk, Vector3(0, 0, 1))
 			var g := a1 - o - i * D
 			if g >= f0 + 0.1 and g <= f1 - 0.1:
 				M.dline(pt, T, Vector3(g, rc + s * (w * 0.5 + 0.02), 0.02), Vector3(g, rc + s * (w * 0.5 + 0.02), h * 0.32), lit, Vector3(0, s, 0))
@@ -1262,6 +1277,54 @@ static func _trk(S: Array, T: Dictionary, f0: float, f1: float, hg: float, w: fl
 				M.dline(pt, T, Vector3(fc, yy, rr) - d, Vector3(fc, yy, rr) + d, Color8(150, 150, 138) if q == 0 else Color8(96, 96, 88), Vector3(0, s, 0))
 
 
+## CLOSE12 (owner 2026-12-06, "roster tracks: draw the sag"): height of the upper run at f. The run is carried by
+## the sprocket and idler at its ends and by return rollers about every 1.6 m between them; between two supports
+## it hangs in a shallow curve, deepest mid-span. Real runs sag a few centimetres; this one sags 5 % of the span
+## (0.04 to 0.1 m) so the dip shows as a pixel at game size.
+static func _sag12(f: float, f0: float, f1: float, h: float) -> float:
+	var a := f0 + h * 0.7
+	var b := f1 - h * 0.7
+	if f <= a or f >= b:
+		return h
+	var spans := maxi(1, int(round((b - a) / 1.6)))
+	var sl := (b - a) / float(spans)
+	var u := fposmod(f - a, sl) / sl
+	return h - clampf(0.05 * sl, 0.04, 0.1) * 4.0 * u * (1.0 - u)
+
+
+## CLOSE12: one track belt as L.track draws it (sloped ends, road-wheel dots, a top line on the outer side), but
+## lofted along its length so the upper run follows _sag12, with the return rollers marked on the outer side.
+static func _belt12(S: Array, T: Dictionary, f0: float, f1: float, rc: float, w: float, h: float) -> void:
+	var pt := M.part(S, 0)
+	var tr: Array = L.rp(Color8(46, 46, 42))
+	var e := h * 0.7
+	var y0 := rc - w * 0.5
+	var y1 := rc + w * 0.5
+	var flat := PackedVector2Array([Vector2(y0, 0.0), Vector2(y1, 0.0), Vector2(y1, 0.001), Vector2(y0, 0.001)])
+	var secs: Array = [[f0, flat]]
+	var n := maxi(8, int((f1 - f0 - 2.0 * e) / 0.12))
+	for i in n + 1:
+		var f := lerpf(f0 + e, f1 - e, float(i) / float(n))
+		var z := _sag12(f, f0, f1, h)
+		secs.append([f, PackedVector2Array([Vector2(y0, 0.0), Vector2(y1, 0.0), Vector2(y1, z), Vector2(y0, z)])])
+	secs.append([f1, flat])
+	M.loft(pt, T, secs, tr, {"edge": false})
+	var s := signf(rc) if rc != 0.0 else 1.0
+	var yo := rc + s * (w * 0.5 + 0.02)
+	var nw := maxi(2, int(round((f1 - f0 - h * 1.4) / 0.6)))
+	for i in nw:
+		var f := lerpf(f0 + h * 0.8, f1 - h * 0.8, float(i) / float(maxi(1, nw - 1)))
+		M.dpx(pt, T, Vector3(f, yo, h * 0.45), tr[3], Vector3(0, s, 0))
+	for i in n:
+		var fa := lerpf(f0 + e, f1 - e, float(i) / float(n))
+		var fb := lerpf(f0 + e, f1 - e, float(i + 1) / float(n))
+		M.dline(pt, T, Vector3(fa, yo, _sag12(fa, f0, f1, h) - 0.02), Vector3(fb, yo, _sag12(fb, f0, f1, h) - 0.02), tr[3], Vector3(0, s, 0))
+	var spans := maxi(1, int(round((f1 - f0 - 2.0 * e) / 1.6)))
+	for j in range(1, spans):   # return rollers under the run
+		var fr := lerpf(f0 + e, f1 - e, float(j) / float(spans))
+		M.dpx(pt, T, Vector3(fr, yo, h - 0.1), Color8(112, 112, 102), Vector3(0, s, 0))
+
+
 ## Wheel with tread blocks and hub studs that turn with the distance travelled, steering and suspension travel.
 static func _wh(S: Array, T: Dictionary, f: float, r: float, wr: float, ww: float, a: Dictionary, steers := false) -> void:
 	if a.is_empty():
@@ -1272,23 +1335,29 @@ static func _wh(S: Array, T: Dictionary, f: float, r: float, wr: float, ww: floa
 	var Tw := M.sub(T, Vector3(f, r, bz), st)
 	var s := signf(r)
 	L.wheel(S, Tw, 0.0, s * 0.001, wr, ww)
-	var pt := M.part(S, 0)
-	var ang := -_f(a, "ph") / wr
-	var y := s * (ww * 0.5 + 0.045)
-	for i in 4:
-		var t := ang + PI * 0.5 * i
-		M.dline(pt, Tw, Vector3(cos(t) * wr * 0.12, y, wr + sin(t) * wr * 0.12), Vector3(cos(t) * wr * 0.46, y, wr + sin(t) * wr * 0.46),
-			Color8(168, 170, 158), Vector3(0, s, 0))
-	for i in 2:                                               # MOTION12: two bead-lock bolts, opposite: the wheel repeats every half turn
-		var t := ang + PI * i + 0.4
-		M.dline(pt, Tw, Vector3(cos(t) * wr * 0.52, y, wr + sin(t) * wr * 0.52), Vector3(cos(t) * wr * 0.82, y, wr + sin(t) * wr * 0.82),
-			Color8(214, 186, 112), Vector3(0, s, 0))
-	for i in 8:
-		var t := ang + PI * 0.25 * i
-		if sin(t) < -0.3:
-			continue
-		var p := Vector3(cos(t) * wr * 1.01, 0, wr + sin(t) * wr * 1.01)
-		M.dline(pt, Tw, p + Vector3(0, -ww * 0.5, 0), p + Vector3(0, ww * 0.5, 0), Color8(88, 88, 80), Vector3(cos(t), 0, sin(t)))
+	# CLOSE12 (owner 2026-12-06): the tyre is 3 to 6 px across at game size, so fine tread blocks and thin studs only
+	# flickered. On the move and turn frames the turn is carried by two bold marks (hub12); the other frames keep the
+	# plain approved wheel, so the idle loop does not blink. Half a turn per move cycle, as before (roll sym 2).
+	if not a.has("ph"):
+		return
+	hub12(M.part(S, 0), Tw, Vector3(0.0, s * (ww * 0.5 + 0.045), wr), wr, s, -_f(a, "ph") / wr, 2)
+
+
+## CLOSE12: bold marks on the outer face of a small wheel that read as turning at game size: `nb` pale blocks on the
+## tyre wall (bead-lock bolts / valve stem) joined by dark spokes across the grey hub. c = centre of the face (local),
+## s = which side the face looks to (+1 / -1 along y), ang = roll angle (rad; rolling forward makes it fall, so the
+## top of the wheel moves ahead). The picture repeats every TAU / nb.
+const HUB12_PALE := Color8(232, 222, 180)
+const HUB12_DARK := Color8(22, 22, 20)
+static func hub12(pt: Dictionary, T: Dictionary, c: Vector3, wr: float, s: float, ang: float, nb := 2) -> void:
+	var nl := Vector3(0, s, 0)
+	for i in nb:
+		var t := ang + TAU * i / nb
+		var d := Vector3(cos(t), 0.0, sin(t))
+		var q := Vector3(-sin(t), 0.0, cos(t))
+		M.dpoly(pt, T, [c - q * wr * 0.12, c + d * wr * 0.52 - q * wr * 0.12, c + d * wr * 0.52 + q * wr * 0.12, c + q * wr * 0.12], HUB12_DARK, nl)
+		M.dpoly(pt, T, [c + d * wr * 0.46 - q * wr * 0.2, c + d * wr * 0.98 - q * wr * 0.27, c + d * wr * 0.98 + q * wr * 0.27,
+			c + d * wr * 0.46 + q * wr * 0.2], HUB12_PALE, nl)
 
 
 ## Ammo can (olive box with a yellow stencil band) at local centre c.

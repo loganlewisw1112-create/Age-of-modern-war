@@ -1,0 +1,42 @@
+{
+  "lane": "view12e",
+  "calls_used": 74,
+  "godot_running": "none (all probe and test runs of this lane have ended)",
+  "files_touched": [
+    "presentation/art/art_catalog.gd (new static decode(rel, k8): _image without its cache, safe on a worker thread; _image now calls it)",
+    "presentation/view/batch_art.gd (view12e block after the view12 hi-def block: norm_async, PENDING stand-in entry, _nm_job/_nm_build/_nm_land, prefetch(), job queue _start_jobs (JOBS 4, HD_JOBS 2, on-screen first), _pump_jobs lands at most one sheet per frame, _hd_land_job/_hd_mips/_hd_upload/_hd_ready (hi-def page mipmaps on a worker, one page upload per frame, hi-def drawn only after upload), flush_frame(), busy(), steps counters; _hd_raw_local decodes the normal sheet on the worker; hd_flush rewritten; _cache_hd uses _hd_live; cache_unit returns stand-in or previous entry while the normal sheet builds)",
+    "presentation/view/entity_layer.gd (setup sets art.norm_async, SHEET_ASYNC=0/1 override; flush_frame instead of atlas.flush+hd_flush; pg == -2 branch draws the LOD icon in team colour for PENDING entries; bay path retries PENDING; prefetch pass every PREFETCH_EVERY=15 frames over all snapshot units; vars standins_drawn, PREFETCH_EVERY, _pf_seen)",
+    "tools/perf/view12_army_probe.gd (loading waits for art.busy(); VIEW12_STEPS line: frames over 100 ms timed/loading, art steps in worst timed and worst loading frame, run totals, wait_ms_max)",
+    "tools/perf/view12_tint_probe.gd (new --mode=game: normal and hi-def on workers, VIEW12_TINT_GAME line)",
+    "tests/test_view12_close.gd (3 new tests: test_normal_sheet_on_worker_thread_matches_inline, test_stand_in_rules_and_one_landing_per_frame, test_hd_sheet_drawn_only_after_its_page_upload)"
+  ],
+  "all_files_parse": "yes (--check-only clean on all six after the last edit)",
+  "measured": {
+    "before_army_probe_400": [
+      "10:52Z hd=1 CPU 63% godot 14: worst 325.8 ms, load_worst 1505.8 ms",
+      "10:53Z hd=1 CPU 37% godot 8: worst 199.3 ms, load_worst 47.0 ms",
+      "10:54Z hd=0 CPU 96% godot 14: worst 770.4 ms (6 normal page uploads, 43 entries cached, no decode), load_worst 24.8 ms",
+      "10:57Z hd=0 CPU 31% godot 2: worst 74.9 ms, load_worst 974.1 ms",
+      "10:57Z hd=1 CPU 25% godot 2: worst 169.7 ms, load_worst 1175.2 ms"
+    ],
+    "after1_army_probe_400 (new code WITHOUT prefetch)": [
+      "11:03Z hd=1 CPU 78% godot 14: worst 70.6 ms, load_worst 87.0 ms, over100=0 load_over100=0, inline builds 0, landed 51 (223 ms total), normal uploads 36 (102 ms), hi-def uploads 25 (146 ms), stand-in wait max 1061 ms",
+      "11:04Z hd=0 CPU 91% godot 14: worst 68.2 ms, load_worst 69.5 ms, over100=0 load_over100=0, inline 0, landed 33 (154 ms), uploads 40 (75 ms), stand-in wait max 736 ms"
+    ],
+    "tint_probe_before": "10:57Z CPU 11%: --mode=async (view12 code) a_mb_leviathan cache_ms=[651.5, 201.2, 192.9] (normal sheet in line per colour), flush_max 54.2 ms, wall 4925 ms",
+    "logs": ".plan/s12/tmp/view12e/probe_before.txt, probe_before2.txt, probe_after1.txt, tint.txt; runner .plan/s12/tmp/view12e/run_probe.sh <tag> <units> <hd> [args]"
+  },
+  "tests": "test_view12_close after adding prefetch: RESULT pass=12 fail=1. Failing check: test_stand_in_rules_and_one_landing_per_frame 'the two-man sheet is its own picture'. Cause is the test data, not the code: it compares cell (col 0,row 0), whose synthetic colour has red 0, and the team tint maps every masked pixel from its red byte, so the darkened alive sheet (adjust_bcs 0.5) tints to the same bytes there. Fix in the test: compare a cell with red > 0 (e.g. col 5 row 3: red (5*11)=55) or give the alive sheet a different shape (fill_rect a block in it). The other 12, including the 3 older view12 hi-def tests and the 2 other new tests, pass.",
+  "left_to_do": [
+    "1. Fix the test data in test_stand_in_rules_and_one_landing_per_frame as above (compare frame_src(c4,5,3) with frame_src(c1,5,3)), rerun: bash tests/run.sh --only=test_view12_close",
+    "2. Run tint probe new mode: G=<godot>; timeout 200 \"$G\" --headless --path . -s tools/perf/view12_tint_probe.gd -- --mode=game  (record CPU first; append to .plan/s12/tmp/view12e/tint.txt)",
+    "3. Run the army probe with prefetch (windowed, under timeout, each ~35 s): bash .plan/s12/tmp/view12e/run_probe.sh after2 400 1; bash .plan/s12/tmp/view12e/run_probe.sh after2 400 0 (run_in_background; results in probe_after2.txt). Expect wait_ms_max to drop for units walking into view; check over100=0.",
+    "4. Optional 'normal match' check: run_probe.sh with --units=40 or a plain skirmish; not done yet.",
+    "5. Full named test list: bash tests/run.sh --only=test_view12_close,test_anim12_runtime,test_hd12,test_view5,test_view6,test_g10_content,test_vis7,test_motion12,test_lpperf7,test_look7,test_fx12,test_anim61,test_anim8,test_art (not run yet on the new code; only test_view12_close was run).",
+    "6. Optional visual check: probe --shot-frame during loading to see stand-in icons; not done.",
+    "7. Write section 'Early-fight stall (view12e)' in docs/g12/close12/view12.md: what changed (above), before/after numbers with CPU load (above), no cache warm at loading (prefetch of units on the map instead, no loading time added), tests, not done (turret, wreck, building, effect sheets still built in line; stand-in icon can show up to about 1 s under heavy CPU load without prefetch; re-cache of many units after a landing costs about 10 ms in one frame).",
+    "8. Post done view12e with summary, test line, files."
+  ],
+  "exact_next_step": "Edit tests/test_view12_close.gd in test_stand_in_rules_and_one_landing_per_frame: change the two frame_src(..., 0, 0) calls to frame_src(..., 5, 3), then run bash tests/run.sh --only=test_view12_close.",
+  "needs_posted": "none (no change needed in main.gd or match_view.gd: no loading-screen warm was added)"
+}

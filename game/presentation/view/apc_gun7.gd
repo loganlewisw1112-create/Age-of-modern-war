@@ -27,12 +27,18 @@ const RELOAD_S := 1.8
 const LULL := 1.4            # s without a shot = a lull (belt change if the belt is half spent)
 const STEP := PI / 8.0       # 16 aim steps
 const ROW := PI / 4.0
+const VehAnim61 = preload("res://presentation/view/veh_anim61.gd")
+## G12 close-out (view12): the gun slides back along its barrel when it fires and runs out again on the hull's recoil
+## spring (same start, same frequency as the hull kick, VehAnim61.kick_px), so gun and hull move together. Metres of
+## travel at the art scale: a real .50 recoils about 3 cm, which is under a pixel; 0.12 m (1.2 px, 2.4 px on the
+## hi-def scale) reads at play zoom without looking loose.
+const GUN_KICK_M := 0.12
 
 var _defs: Dictionary = {}   # art def -> {} (no guns) or {m: [mount], sheet, cols, tips}
 var _st: Dictionary = {}     # unit id -> gun state
 var _prune := 0
 var _ct := -1.0              # time of the frame the counters belong to
-var counts := {"drawn": 0, "fire": 0, "tail": 0, "reload": 0, "turning": 0, "travel": 0}   # last frame (tests / playtest)
+var counts := {"drawn": 0, "fire": 0, "tail": 0, "reload": 0, "turning": 0, "travel": 0, "recoil": 0}   # last frame (tests / playtest)
 var totals := {"shots": 0, "snap": 0, "alt": 0, "reloads": 0}
 var last_shot: Array = []    # [id, gun, barrel tip screen px, drawn anchor, aim step, column name]
 
@@ -180,7 +186,13 @@ func sprites(el, id: int, dname: String, row: int, face: float, t: float, team: 
 			nm += "_h"
 		var c := int(d.cols.get(nm, 0))
 		var an: Vector2 = (m.anchor as PackedVector2Array)[posmod(row, 8)]
-		out.append([ts[0], Rect2((ts[1] as Vector2) + Vector2(c * fw, r * fh), Vector2(fw, fh)), an + (ts[4] as Vector2), Vector2(fw, fh)])
+		var rk := Vector2.ZERO
+		if not reloading:
+			rk = recoil_px(d, j, int(s.fb[g]), fe, hull_kick_m(el, dname))
+			if rk != Vector2.ZERO:
+				counts.recoil += 1
+				last_recoil = [id, g, rk]
+		out.append([ts[0], Rect2((ts[1] as Vector2) + Vector2(c * fw, r * fh), Vector2(fw, fh)), an + (ts[4] as Vector2) + rk, Vector2(fw, fh)])
 		counts.drawn += 1
 	_prune += 1
 	if _prune > 600:
@@ -248,6 +260,32 @@ func on_shot(id: int, dname: String, ang: float, t: float) -> Array:
 	var p: Vector2 = (s.sp as Vector2) + an + tip
 	last_shot = [id, g, p, s.sp, j, "fire_%d" % int(s.fb[g])]
 	return [p, s.sp]
+
+
+var last_recoil: Array = []   # view12: [id, gun, offset px] of the last gun drawn recoiled (tests / probe)
+
+
+## view12: offset (sheet px) of a gun at aim step j, barrel b, age s after its shot: back along the barrel as drawn
+## (the tips16 vector), by GUN_KICK_M on the hull's spring (frequency from the hull kick km); ZERO outside the window.
+static func recoil_px(d: Dictionary, j: int, b: int, age: float, km: float) -> Vector2:
+	if age < 0.0 or age >= VehAnim61.KICK12_S:
+		return Vector2.ZERO
+	var bar: Array = (d.tips as Array)[posmod(j, 16)]
+	if bar.is_empty():
+		return Vector2.ZERO
+	var tip: Vector2 = bar[posmod(b, bar.size())]
+	if tip.length_squared() < 0.01:
+		return Vector2.ZERO
+	var x := maxf(0.0, -VehAnim61.spring(age, VehAnim61.kick_hz(km)))   # 1 at the shot, back to 0; no run-out past battery
+	return -tip.normalized() * GUN_KICK_M * VehAnim61.PX_PER_M * x
+
+
+## The hull kick (metres) the entity layer uses for this art def (anim61.kick12 or the weapon default), 0.05 if unknown.
+static func hull_kick_m(el, dname: String) -> float:
+	var km = null
+	if el != null and el.get("_k12m") is Dictionary:
+		km = (el._k12m as Dictionary).get(dname)
+	return float(km) if km != null else 0.05
 
 
 func _reload(s: Dictionary, g: int, t: float) -> void:

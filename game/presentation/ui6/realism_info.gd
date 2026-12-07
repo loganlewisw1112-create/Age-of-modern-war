@@ -32,11 +32,22 @@ static func lines(w: SimWorld, e: Dictionary) -> Array[String]:
 	var car := Soldiers12.career(w, e)   # G12: name and kills first, when the match keeps careers
 	if not car.is_empty():
 		out.append("%s  -  %d kill%s" % [String(car.name), int(car.kills), "" if int(car.kills) == 1 else "s"])
+	var cw := Soldiers12.crew(w, e)   # G12 close-out: a crewed vehicle's named crew, kills counted to the vehicle
+	if not cw.is_empty():
+		var seats: Array = cw.crew
+		out.append("%s (%s)  -  %d kill%s" % [String(seats[0][1]), String(seats[0][0]), int(cw.kills), "" if int(cw.kills) == 1 else "s"])
+		var rest: Array = []
+		for i in range(1, seats.size()):
+			rest.append("%s (%s)" % [String(seats[i][1]), String(seats[i][0])])
+		if not rest.is_empty():
+			out.append("Crew: " + ", ".join(rest))
 	for ln in Depth12.info(w, e):   # G12 soldier depth: readiness, courses, kit, team, standing to
 		out.append(String(ln))
 	for ln in SimWorld.Doctrine12.info(w, e):   # G12 doctrine: formation name and what the doctrine does to this unit
 		out.append(String(ln))
-	for ln in SimWorld.Land12.info(w, e):   # G12 land use: foraging
+	for ln in SimWorld.Land12.info(w, e):   # G12 land use: farmsteads and timber (yards, workers, gatherer vehicles)
+		out.append(String(ln))
+	for ln in preload("res://sim/systems/eco_match12.gd").info(w, e):   # G12 close-out: ecology, the ground this unit stands on
 		out.append(String(ln))
 	var op := SimWorld.Ops12.line(w, int(e.id))   # G12 special operations: the mission this soldier is on
 	if op != "":

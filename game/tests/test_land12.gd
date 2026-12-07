@@ -1,5 +1,6 @@
 extends "res://tests/test_base.gd"
-## G12 slice 10 (Phase III): terrestrial ecology, surface gathering and farms (sim/systems/land12.gd, config `land`).
+## G12 slice 10 (Phase III): terrestrial ecology and farms (sim/systems/land12.gd, config `land`). Soldier foraging was removed
+## in the G12 close-out (owner, 2026-12-06); timber comes from the wood buildings (tests/test_wood12.gd).
 
 const L = preload("res://sim/systems/land12.gd")
 const SaveSystem = preload("res://sim/save_system.gd")
@@ -47,8 +48,7 @@ func test_off_keeps_nothing() -> void:
 		w.step()
 	check(not w.sys_state.has("land12"), "no state without land: true")
 	check(L.region(w, Vector2(5, 5)).is_empty(), "no region data")
-	var u := w.spawn_unit("rifleman", 0, Vector2(20, 20))
-	check(w.preview_command({"type": "forage12", "issuer": 0, "unit_ids": [u]}).contains("off"), "orders are refused")
+	check(w.preview_command({"type": "farm12", "issuer": 0, "building_id": int(w.buildings_of(0)[0].id)}).contains("off"), "orders are refused")
 	var c := SimWorld.default_config()
 	c.land = "yes"
 	check(SimWorld.validate_config(c).contains("land"), "a land value that is not true or false is a config error")
@@ -72,45 +72,23 @@ func test_regions_come_from_the_ground() -> void:
 	check(float(L.region(w, p).cap) > 0.0, "the woodland region carries timber")
 
 
-func test_foraging_pays_runs_the_wood_down_and_it_grows_back() -> void:
+func test_stripped_woodland_grows_back_and_soldiers_do_not_forage() -> void:
 	var w := _match()
 	var p := _woodland(w)
-	var a := w.spawn_unit("rifleman", 0, p)
-	var b := w.spawn_unit("rifleman", 0, p)
-	var tank := w.spawn_unit("mbt", 0, p + Vector2(1, 1))
-	var open := w.spawn_unit("rifleman", 0, Vector2(w.factions[0].spawn) + Vector2(4.5, 4.5))
-	check(float(L.region(w, w.entities[open].pos).wood) < 1.0 or true, "(the base may or may not have trees)")
-	check(_do(w, {"type": "forage12", "unit_ids": [tank]}).contains("No foot soldier"), "a tank cannot forage")
-	for i in T:
+	w.sys_state.land12.wood[L.region_of(w, p)] = 0.0
+	for k in 60 * T:
 		w.step()
-	var wood0 := float(L.region(w, p).wood)
-	var cr0 := int(w.factions[0].credits)
-	check_eq(_do(w, {"type": "forage12", "unit_ids": [a, b, tank]}), "", "two soldiers start foraging")
-	check(L.foraging(w, a) and L.foraging(w, b) and not L.foraging(w, tank), "the soldiers forage, the tank does not")
-	for i in 9 * T:
-		w.step()
-	var took := wood0 - float(L.region(w, p).wood)
-	check(took >= 15.0 and took <= 21.0, "two foragers take about one unit each a second, measured between regrowth passes: %s" % str(took))
-	check(int(L.earned(w, 0).timber) >= 30, "and the side is paid for it: %d" % int(L.earned(w, 0).timber))
-	check(int(w.factions[0].credits) > cr0, "the credits arrive")
-	check(String(L.info(w, w.entities[a])[0]).begins_with("Foraging"), "the unit card says so")
-	w.submit({"type": "stop", "issuer": 0, "unit_ids": [a, b]})
-	w.step()
-	check(not L.foraging(w, a), "another order ends the foraging")
-	var low := float(L.region(w, p).wood)
-	for i in 60 * T:
-		w.step()
-	check(float(L.region(w, p).wood) > low, "left alone the woodland grows back")
+	check(float(L.region(w, p).wood) > 0.0, "left alone a stripped woodland grows back")
 	check(float(L.region(w, p).wood) <= float(L.region(w, p).cap), "but never past what the region carries")
+	var a := w.spawn_unit("rifleman", 0, p)
+	check(w.preview_command({"type": "forage12", "issuer": 0, "unit_ids": [a]}) != "", "soldiers no longer forage (owner, 2026-12-06; timber: tests/test_wood12.gd)")
 
 
-func test_stripped_woodland_gives_nothing_and_winter_stops_growth() -> void:
+func test_winter_stops_growth() -> void:
 	var w := _match({"env": {"season": "winter"}})
 	var p := _woodland(w)
 	var i := L.region_of(w, p)
 	w.sys_state.land12.wood[i] = 0.4
-	var a := w.spawn_unit("rifleman", 0, p)
-	check(_do(w, {"type": "forage12", "unit_ids": [a]}).contains("timber left"), "nothing to cut in a stripped wood")
 	for k in 30 * T:
 		w.step()
 	check_eq(float(w.sys_state.land12.wood[i]), 0.4, "nothing grows in winter")
@@ -135,8 +113,9 @@ func test_farmstead() -> void:
 	check(_do(w, {"type": "farm12", "building_id": depot}).contains("already"), "not twice")
 	for k in 31 * T:
 		w.step()
-	check_eq(int(L.earned(w, 0).crops), 4 * 24, "four harvests of 30 x 0.8: one at the start and one every ten seconds")
-	check(String(L.info(w, w.entities[depot])[0]).contains("24 credits"), "the info line gives the yield: %s" % String(L.info(w, w.entities[depot])[0]))
+	check_eq(int(L.earned(w, 0).crops), 4 * 10, "four harvests of 12 x 0.8: one at the start and one every ten seconds")
+	## Expectation changed on owner authority, 2026-12-07: "any food gathered is either sold for credits OR utilized to feed your growing popoulation" (farms make food, not credits).
+	check(String(L.info(w, w.entities[depot])[0]).contains("10 food"), "the info line gives the yield: %s" % String(L.info(w, w.entities[depot])[0]))
 	var foe := w.spawn_unit("rifleman", 1, (w.entities[depot].pos as Vector2) + Vector2(3, 0))
 	w.entities[foe].hp = 1.0e6
 	var before := int(L.earned(w, 0).crops)
@@ -158,14 +137,14 @@ func test_farmstead() -> void:
 func test_save_keeps_land() -> void:
 	var w := _match()
 	var p := _woodland(w)
-	var a := w.spawn_unit("rifleman", 0, p)
-	check_eq(_do(w, {"type": "forage12", "unit_ids": [a]}), "", "foraging")
+	w.sys_state.land12.wood[L.region_of(w, p)] = 1.0     # a stripped wood growing back
 	for i in 3 * T:
 		w.step()
 	check_eq(SaveSystem.save(w, TMP), "", "saved")
 	var w2: SimWorld = SaveSystem.load(TMP)
-	check(w2 != null and L.foraging(w2, a), "the forager is in the save")
+	check(w2 != null and w2.sys_state.has("land12"), "the land state is in the save")
 	if w2 != null:
+		check_eq(w2.sys_state.land12.wood, w.sys_state.land12.wood, "the woodland is the same after loading")
 		for i in 12 * T:
 			w.step()
 			w2.step()
@@ -207,7 +186,7 @@ func _open_ground(w: SimWorld, n: int) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-## G12 placement: the farm plot and the cutting sites are real buildings on their own free ground.
+## G12 placement: the farm plot is a real building on its own free ground.
 func test_farm_plot_takes_its_own_free_ground() -> void:
 	var w := _match({"map": "proc_city_m", "seed": 7})
 	w.factions[0].credits = 5000
@@ -240,32 +219,3 @@ func test_farm_plot_takes_its_own_free_ground() -> void:
 	for o in [Vector2i(0, 2), Vector2i(4, 2), Vector2i(2, 0), Vector2i(2, 4), Vector2i(0, 0), Vector2i(4, 0), Vector2i(0, 4), Vector2i(4, 4)]:
 		w2.spawn_building("depot", 0, at + o, true)
 	check(w2.preview_command({"type": "farm12", "issuer": 0, "building_id": d2}).contains("no free ground"), "no free ground, no farmstead")
-
-
-func test_cutting_sites_stand_on_free_ground_and_never_overlap() -> void:
-	var w := _match()
-	var at := _woodland(w)
-	var ids: Array = []
-	for i in 5:
-		ids.append(w.spawn_unit("rifleman", 0, at + Vector2(0.3 * (i % 3), 0.3 * (i / 3))))
-	check_eq(_do(w, {"type": "forage12", "unit_ids": ids}), "", "five soldiers forage")
-	for i in 3 * T:
-		w.step()
-	var sites: Array = w.sys_state.land12.get("sites", [])
-	check(sites.size() >= 1, "a cutting site is set up (%d)" % sites.size())
-	check(sites.size() < ids.size(), "soldiers working together share a site (%d sites for %d soldiers)" % [sites.size(), ids.size()])
-	var seen := {}
-	for sid in sites:
-		var s: Dictionary = w.entities[sid]
-		check_eq(String(s.def), L.SITE, "it is a cutting site")
-		_stands_clear(w, s, "cutting site")
-		check(not seen.has(Vector2i(s.cell)), "no two sites on one cell")
-		seen[Vector2i(s.cell)] = true
-		check(w.terrain_at(Vector2i(s.cell)) != Terrain.FOREST, "the site is beside the trees, not in them")
-	# stopping takes the sites away again
-	w.submit({"type": "stop", "issuer": 0, "unit_ids": ids})
-	for i in 3 * T:
-		w.step()
-	check((w.sys_state.land12.get("sites", []) as Array).is_empty(), "the sites are taken away when the work stops")
-	for sid in sites:
-		check(not w.entities.has(sid), "and leave nothing behind")

@@ -223,6 +223,11 @@ static func _fn(e: Array, fire: bool) -> Callable:
 	return func(S, T): CM._place(func(S3, T3): build(e, S3, T3, fire), S, T, HDK, Vector3.ZERO)
 
 
+## Smallest cell side in px (tests/test_art_g3b: frames are 24 to 256 px each way). The fitted cell of a very small
+## unit (a_paladin 18x18, m_eclipse 24x16) is padded to it with empty pixels; the drawing does not change.
+const MINCELL := 24
+
+
 static func _unit(out: Dictionary, e: Array) -> void:
 	var id := String(e[0])
 	var kind := String(e[3])
@@ -240,6 +245,12 @@ static func _unit(out: Dictionary, e: Array) -> void:
 	var fw := int(fit[0])
 	var fh := int(fit[1])
 	var pv: Vector2i = fit[2]
+	if fw < MINCELL or fh < MINCELL:   # close-out: grow a small cell with an empty margin; the pivot moves with it
+		var gx := maxi(0, MINCELL - fw)
+		var gy := maxi(0, MINCELL - fh)
+		pv += Vector2i(gx / 2, gy / 2)
+		fw += gx
+		fh += gy
 	C.unit_sheet(out, id, "vehicles", "air" if air else "vehicle", fw, fh, pv, frames, draw,
 		{"art": "G12 catalog", "scale": "4 m/tile, 9.8 px/m (fact art.scale)", "key_frames": frames.duplicate()}, wreck)
 	var sp: Dictionary = out.manifest.vehicles[id]
@@ -296,8 +307,11 @@ const KINDS12 := {"m_stinger": ["spin"], "m_hornet": ["jet"], "m_harrier": ["spi
 	"a_paladin": ["walker"]}
 ## Wheels: [radius in model metres, how many times the tyre pattern (lugs or tread marks) repeats in a turn]. The
 ## models turn them with CM._roll12 by the same spacing (TAU / sym).
-const WHEEL12 := {"m_jackal": [0.58, 6], "m_rover": [0.72, 14], "m_salvor": [0.75, 12], "a_rampart": [0.3, 10],
-	"a_packhorse": [0.3, 6]}
+## CLOSE12 (owner 2026-12-06): the small wheels (3 to 6 px) turn by bold hub marks on the move frames; a third value
+## is how many times that picture repeats in a turn (motion12.roll.sym). The rampart now turns half a turn per cycle
+## (6-fold spacing, 3 of them on 8 frames) so its two marks close the cycle.
+const WHEEL12 := {"m_jackal": [0.58, 6, 2], "m_rover": [0.72, 14], "m_salvor": [0.75, 12], "a_rampart": [0.3, 6, 2],
+	"a_packhorse": [0.3, 6, 3]}
 ## Tracks: link pitch in model metres (the spacing leviathan() draws its links at, run by CM._roll12).
 const TRACK12 := {"m_juggernaut": 2.9 / 7.0}
 ## How far one shot knocks the whole unit back (m): a tank gun shoves the hull, an autocannon or rifle barely.
@@ -457,6 +471,9 @@ static func _motion12(e: Array, a: Dictionary, kinds: Array, nmove: int, glogs: 
 		var sym := int(WHEEL12[id][1])
 		var deg := 360.0 / float(sym) * float(c) / float(nmove)
 		m["roll"] = {"wheel_r_m": snappedf(r, 0.0001), "deg_per_frame": snappedf(deg, 0.0001), "sym": sym}
+		if (WHEEL12[id] as Array).size() > 2:
+			m.roll["sym"] = int(WHEEL12[id][2])
+			m.roll["marks"] = "%d pale blocks on the tyre wall joined by dark spokes across the hub, on the move and turn frames (CLOSE12)" % int(WHEEL12[id][2])
 		a["move12_tile"] = snappedf(4.0 / (float(nmove) * deg_to_rad(deg) * r), 0.001)
 	if TRACK12.has(id):
 		var pitch := float(TRACK12[id]) * sc

@@ -116,8 +116,10 @@ Operation: YUULI, UUOUU, AENAE, OSSAEV, LOSSUUAE, MUUSSSSASSAEY
 | greeting | uu aelith | friend greeting | Greetings, friend. |
 | hold_position | no luu mathlae | unit here hold | Holding position. |
 | mission_done | thoiaelae layaelae | mission finish | Mission complete. |
+| moving | no ovaeuuni omi | unit there move | Moving. |
 | request_support | no thalnuul ssuuyaelae | unit help request | Requesting support. |
 | retreat | no a loanoy | unit now retreat | Falling back. |
 | trade_offer | uuyuunassi vaetha thivlaeuuvah | people fuel trade | We will trade fuel. |
+| under_fire | ssuuaniuu luu naa | enemy here fire | Taking fire! |
 | warning | laeuui mihssa | danger near | Danger nearby. |
 | wounded | lima yothuu | soldier wounded | We have wounded. |

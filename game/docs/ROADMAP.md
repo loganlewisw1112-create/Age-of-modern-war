@@ -191,19 +191,23 @@ branch, not required in every mode. Needs G9's destructible terrain and persiste
   exist (MB-01 Wraith, MB-04 Delver, MB-12 Atlas) borrow surface-vehicle sprites today and get new art plus
   rethought stats and gameplay as real tunnel boring vehicles; the other nine are designed new. Each borer has
   its own look and its own distinct function and capabilities.
-- **First slice "Tunnel Fleet": approved 2026-12-02, in development** on `g12-tunnel-fleet`. Own art for the 55
+- **First slice "Tunnel Fleet": approved 2026-12-02, done 2026-12-03** (built on `g12-tunnel-fleet`, now `MAIN-g12-current`). Own art for the 55
   borrowed sprites in `shared_roster.json`, a wider art audit ending in a redraw backlog, and all twelve MB borers
   designed, drawn and playable, each with one distinct function. MB-07 is named Watchdog (was Sentinel).
   State 2026-12-03: all twelve borers are built, tested and shown boring in game; the 55 sprites are redrawn; the
-  redraw backlog is written. Open: owner playtest (`PLAY_G12_1.bat`), owner review of the backlog, full regression.
+  redraw backlog is written. Owner playtest done and approved 2026-12-03; full regression run on `eb73a2dd`.
   [Scope and acceptance checks](G12_FIRST_SLICE_SCOPE.md) · [borer design sheets](g12/MB_BORER_DESIGNS.md) ·
   [redraw backlog](g12/G12_ART_BACKLOG.md).
-- **Later slices 2 to 10: built 2026-12-03** on the same branch (local, not pushed). Slices 7b to 10 are
+- **Later slices 2 to 10: built 2026-12-03** on the same branch (pushed). Slices 7b to 10 are
   switched on per match in skirmish setup or by a scenario; a match without them runs as before. Slices 9 and 10
-  are prototypes and foundations. The owner approved G12 on 2026-12-03 after playing it. Still to do, from the
-  owner's playtest notes: building scale against the units each building trains (slice 11) and more realistic
-  unit and vehicle animation (slice 12). Open: balance of all new numbers.
-  [What each slice built and what is open](G12_LATER_SLICES.md).
+  are prototypes and foundations. The owner approved G12 on 2026-12-03 after playing it. From the owner's
+  playtest notes: building scale against the units each building trains (slice 11, done 2026-12-04) and more
+  realistic unit and vehicle animation (slice 12 with REBUILD12, done 2026-12-05). Close-out of the remaining art,
+  animation and gameplay work, with a balance pass over every new number: done 2026-12-06. The owner's decisions
+  were applied 2026-12-06 and 2026-12-07: timber with its six approved designs, the pinned numbers, one helicopter
+  per small pad, the Vanta and Overlord sizes, farming from each side's supply building, the Panthera against light
+  Machine units, Map Editor test options, four Human A farm buildings, and food (sold for credits or eaten by the
+  population). [What each slice built and what is open](G12_LATER_SLICES.md).
 
 ## G13 "UNDERSTRIKE III" — the networked underground civilization (NEW)
 

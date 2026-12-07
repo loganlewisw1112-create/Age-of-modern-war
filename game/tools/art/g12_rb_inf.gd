@@ -22,21 +22,22 @@ const LIE_DY := 8.5
 ## by up to about (2, 4) px after draw(), so the lying body keeps that much room.
 const FIT_MX := 4
 const FIT_MY := 6
-const R_NVG := "Flip-up NVG helmet mount, stowed above the brim / down over the eyes: https://patents.google.com/patent/US5471678 and https://patents.google.com/patent/US6457179 (search results, pages not fetched)"
+const R_NVG := "Night-vision goggles on the helmet: https://en.wikipedia.org/wiki/Night-vision_device (opened 2026-12-06: devices are handheld or attached to helmets; panoramic goggles add tubes to widen the view). The flip-up mount, stowed above the brim or down over the eyes, is from the old picture"
 const R_WALK := "Walk and run key poses (contact, down, passing, up; run flight phase): R. Williams, The Animator's Survival Kit (book, from memory)"
-const R_PMC := "Private security contractor kit (plate carrier, ball cap, non-issue camouflage): https://www.brookings.edu/articles/warriors-for-hire-in-iraq/ and https://loadoutroom.com/a-private-military-contractors-short-range-loadout/ (search results, pages not fetched)"
-const R_RPG := "RPG-7 (tube ~0.95 m on the right shoulder, PG-7V warhead loaded at the muzzle, back-blast, gunner + assistant with a 3-round pack): https://en.wikipedia.org/wiki/RPG-7 and https://www.thearmorylife.com/rpg-7/ (search results, pages not fetched)"
-const R_GHILLIE := "Sniper veil / ghillie hood with hanging fringe, rifle in a drag bag: https://en.wikipedia.org/wiki/Ghillie_suit and https://www.rothco.com/product/rothco-sniper-veil (search results, pages not fetched)"
-const R_SAT := "Manpack radio and backpack satellite antenna on a short mast: https://www.army.mil/article/159751 and https://www.army.mil/article/140589 and https://www.strategypage.com/htmw/htsf/20150521.aspx (search results, pages not fetched)"
+const R_PMC := "Private security contractors: https://en.wikipedia.org/wiki/Private_military_company (opened 2026-12-06: photos of armed contractors in Iraq, on a merchant ship and in the Green Zone; nothing on clothing). The kit look (plate carrier, ball cap, non-issue camouflage) is from the old picture"
+const R_RPG := "RPG-7: https://en.wikipedia.org/wiki/RPG-7 (opened 2026-12-06: steel tube 40 mm, 950 mm long, 7 kg, shoulder-fired, the 85 mm PG-7V warhead sticks out of the muzzle, back-blast needs 2 m clear behind). Gunner + assistant with a 3-round pack is from the old picture"
+const R_GHILLIE := "Ghillie suit: https://en.wikipedia.org/wiki/Ghillie_suit (opened 2026-12-06: net or cloth garment covered in loose strips of burlap that break up the outline). The hood / veil and the rifle drag bag are from the old picture"
+const R_SAT := "AN/PRC-117G manpack radio: https://en.wikipedia.org/wiki/AN/PRC-117 (opened 2026-12-06: manpack radio, 3.7 kg without batteries, 5.4 kg with, shown with a SATCOM antenna). The short antenna mast on the pack is from the old picture"
 const R_OLD := "Old approved picture .plan/s12/base/g12_fit/units/<id>.png (palette, head gear, back gear, chest band sampled from it)"
-## Lane rb_inf3 (the 26 of art group g10_coalition). Web searches 2026-12-05, result pages not fetched (leads).
-const R_EXO := "Powered armour prototype TALOS (SOCOM Tactical Assault Light Operator Suit): hard armour over ~60% of the body, powered lower-body exoskeleton with motorised actuators on each leg carrying the armour weight to the waist belt: https://en.wikipedia.org/wiki/TALOS_(uniform) and https://www.army.mil/article/125325 and https://taskandpurpose.com/tech-tactics/socom-iron-man-suit-subsystems (search results, pages not fetched)"
-const R_HULC := "HULC untethered hydraulic load-carrying exoskeleton (struts outside the legs, hip and knee actuators, load frame at the back): description from the same TALOS search (no page fetched)"
-const R_QUAD := "GPNVG-18 four-tube panoramic night-vision goggle on a helmet mount (Wilcox GSGM / G24): https://www.wilcoxind.com/product_mount_gsgm.php and https://armsunlimited.com/l3-harris-gpnvg-18-ground-panoramic-night-vision-goggle/ (search results, pages not fetched)"
-const R_EW := "Manpack / backpack jammers worn by one soldier: Thor III counter-RCIED manpack (https://en.wikipedia.org/wiki/Thor_III), Thales Storm 2 soldier-worn C-UAS jammer (https://ukdefencejournal.org.uk/thales-readies-storm-2-wearable-counter-drone-jammer/), US Army TLS-BCT Manpack by CACI (https://www.defensenews.com/electronic-warfare/2023/12/04/backpack-jammer-prototyped-by-cacis-mastodon-passes-early-army-test/) (search results, pages not fetched)"
-const R_MED := "M-9 assault medical backpack, the thin-profile combat medic aid bag worn on the back with a top drag handle and an ID patch: https://tactical-medicine.com/blogs/news/an-inventory-of-the-combat-medics-aid-bag and https://rescue-essentials.com/products/m-9-assault-medical-backpack (search results, pages not fetched)"
+## Lane rb_inf3 (the 26 of art group g10_coalition). References: pages opened 2026-12-06 (rbfix12); what a page does
+## not show is said to come from the old picture.
+const R_EXO := "Powered exoskeletons: https://en.wikipedia.org/wiki/Powered_exoskeleton (opened 2026-12-06: lists TALOS and HULC among the full-body and lower-body military prototypes, none fielded; no build details). Hard armour over a powered leg frame is drawn from the old picture"
+const R_HULC := "HULC (Human Universal Load Carrier), a lower-body load-carrying exoskeleton: same page as above (https://en.wikipedia.org/wiki/Powered_exoskeleton, opened 2026-12-06). Struts outside the legs, hip and knee actuators and the back load frame are from the old picture"
+const R_QUAD := "Four-tube panoramic night-vision goggle: https://en.wikipedia.org/wiki/Night-vision_device (opened 2026-12-06: panoramic goggles add tubes to widen the view; the GPNVG-18 gives 97 degrees). The helmet mount is from the old picture"
+const R_EW := "Thor III counter-RCIED jammer: https://en.wikipedia.org/wiki/Thor_III (opened 2026-12-06: three transceivers carried on backpacks, each carried by one soldier). The antenna layout is from the old picture"
+const R_MED := "Combat medic: https://en.wikipedia.org/wiki/Combat_medic (opened 2026-12-06: line medics carry an aid bag; many US medics no longer wear red cross markings, Norwegian medics wore red cross armbands in 2007). The back-worn bag with a drag handle and the cross patch are from the old picture"
 const R_OLD10 := "Old approved picture .plan/s12/base/g10_coalition/units/<id>.png (palette, sealed black kit, green laser) and its mark in tools/art/g10_coalition.gd::_mark_cell"
-const R_LASER := "Green aiming laser on the weapon rail: from the old picture's green beam and general knowledge (no source searched)"
+const R_LASER := "Infrared / green aiming laser on the weapon rail: https://en.wikipedia.org/wiki/Night-vision_device (opened 2026-12-06: an infrared laser sight is seen only through night vision). The visible green beam is from the old picture"
 const GHOST_REFS := [R_EXO, R_HULC, R_QUAD, R_LASER, R_WALK, R_OLD10]
 
 const UNITS := {
@@ -564,13 +565,13 @@ static func _lie_fit(J: Dictionary, a: float, t: float, o: Vector2, Z: float, hk
 
 
 static func _figure(cv, kt: Dictionary, J: Dictionary, R: Dictionary, R0: Dictionary, Z: float, hk: float) -> void:
-	var suit: Array = C.ramp(kt.suit)
-	var trou: Array = C.ramp(P.mul(kt.suit, 0.88))   # trousers a shade darker than the jacket
-	var plate: Array = C.ramp(kt.plate)
-	var boot: Array = C.ramp(kt.boot)
-	var web: Array = C.ramp(kt.web)
-	var glove: Array = C.ramp(Color8(34, 34, 36))
-	var team: Array = C.ramp(TEAMG)
+	var suit: Array = _ramp(kt.suit)
+	var trou: Array = _ramp(P.mul(kt.suit, 0.88))   # trousers a shade darker than the jacket
+	var plate: Array = _ramp(kt.plate)
+	var boot: Array = _ramp(kt.boot)
+	var web: Array = _ramp(kt.web)
+	var glove: Array = _ramp(Color8(34, 34, 36))
+	var team: Array = _ramp(TEAMG)
 	var hz: float = J.hz
 	var lean: float = J.lean
 	var yaw: float = J.yaw
@@ -619,7 +620,7 @@ static func _figure(cv, kt: Dictionary, J: Dictionary, R: Dictionary, R0: Dictio
 			"torso":
 				var sh := [RI._rot(Vector3(lean, -2.2, hz + 4.6 + br * 0.8), yaw), RI._rot(Vector3(lean, 2.2, hz + 4.6 + br * 0.8), yaw)]
 				if bool(kt.get("coat", false)):   # long coat: skirts over the thighs to the knee
-					var coat: Array = C.ramp(Color8(42, 40, 40))
+					var coat: Array = _ramp(Color8(42, 40, 40))
 					for s: float in [-1.0, 1.0]:
 						var kk: Array = knees[s]
 						var kn: Vector3 = kk[1]
@@ -646,7 +647,7 @@ static func _figure(cv, kt: Dictionary, J: Dictionary, R: Dictionary, R0: Dictio
 					var pd := RI._rot(Vector3(lean, s * 2.5, hz + 4.9 + float(J.shrug)), yaw)
 					C.blob(cv, _p(R, pd), (1.25 if bool(kt.get("pauldron", false)) else 0.8) * Z, plate)
 					if bool(kt.get("pauldron", false)):   # shoulder armour: a second, lower lame
-						C.blob(cv, _p(R, pd + Vector3(0, s * 0.3, -1.0)), 0.9 * Z, C.ramp(P.mul(kt.plate, 0.85)))
+						C.blob(cv, _p(R, pd + Vector3(0, s * 0.3, -1.0)), 0.9 * Z, _ramp(P.mul(kt.plate, 0.85)))
 						var bl := _p(R, pd + Vector3(0.2, s * 0.2, 0.3))
 						_fp(cv, hk, int(bl.x), int(bl.y), plate[4])   # rivet
 			"plate":
@@ -699,13 +700,13 @@ static func _leg(cv, kt: Dictionary, q: Dictionary, R: Dictionary, Z: float, hk:
 	C.tube(cv, b, c.lerp(b, 0.15), 0.9 * Z, trou)
 	var st := RI._hd_side(a, b)
 	var tp := _p(R, (q.a as Vector3).lerp(q.b, 0.55) + Vector3(0, s * 0.9, 0))
-	C.tube(cv, tp + Vector2(0, -0.45 * Z), tp + Vector2(0, 0.45 * Z), 0.6 * Z, C.ramp(P.mul(kt.suit, 0.8)))   # cargo pocket
+	C.tube(cv, tp + Vector2(0, -0.45 * Z), tp + Vector2(0, 0.45 * Z), 0.6 * Z, _ramp(P.mul(kt.suit, 0.8)))   # cargo pocket
 	_fl(cv, hk, tp + Vector2(-0.55 * Z, -0.5 * Z), tp + Vector2(0.55 * Z, -0.5 * Z), trou[0])                 # its flap
 	if String(kt.weapon) == "pistol" and s > 0:   # drop-leg holster on the right thigh, pistol grip out of it
 		var h3: Vector3 = (q.a as Vector3).lerp(q.b, 0.35) + Vector3(-0.2, 1.0, 0)
 		var hp := _p(R, h3)
-		C.tube(cv, hp + Vector2(0, -0.5 * Z), hp + Vector2(0, 0.8 * Z), 0.62 * Z, C.ramp(Color8(30, 30, 30)))
-		C.tube(cv, hp + Vector2(0, -0.6 * Z), hp + Vector2(-0.4 * Z, -1.3 * Z), 0.3 * Z, C.ramp(GR.GUNM))
+		C.tube(cv, hp + Vector2(0, -0.5 * Z), hp + Vector2(0, 0.8 * Z), 0.62 * Z, _ramp(Color8(30, 30, 30)))
+		C.tube(cv, hp + Vector2(0, -0.6 * Z), hp + Vector2(-0.4 * Z, -1.3 * Z), 0.3 * Z, _ramp(GR.GUNM))
 	_fl(cv, hk, b.lerp(a, 0.2) + st * 0.35 * Z, b.lerp(a, 0.34) - st * 0.25 * Z, trou[0])   # fold above the knee
 	var kn := b + C.sdir(float(R.a)) * 0.25 * Z
 	C.blob(cv, kn, 0.72 * Z, plate)                                                         # knee pad
@@ -717,11 +718,11 @@ static func _leg(cv, kt: Dictionary, q: Dictionary, R: Dictionary, Z: float, hk:
 		C.tube(cv, a.lerp(b, 0.15), a.lerp(b, 0.78), 1.0 * Z * gk, plate)
 		C.tube(cv, b.lerp(c, 0.1), b.lerp(c, 0.72), 0.92 * Z * gk, plate)
 		var ox := C.sdir(float(R.a) + PI / 2.0) * s * 1.0 * Z   # strut on the outside of the leg
-		var ex: Array = C.ramp(Color8(82, 86, 92))
+		var ex: Array = _ramp(Color8(82, 86, 92))
 		C.tube(cv, a + ox, b + ox, 0.26 * Z, ex)
 		C.tube(cv, b + ox, c.lerp(b, 0.1) + ox, 0.26 * Z, ex)
-		C.blob(cv, b + ox, 0.5 * Z, C.ramp(Color8(66, 70, 76)))    # knee actuator
-		C.blob(cv, a + ox, 0.55 * Z, C.ramp(Color8(66, 70, 76)))   # hip actuator
+		C.blob(cv, b + ox, 0.5 * Z, _ramp(Color8(66, 70, 76)))    # knee actuator
+		C.blob(cv, a + ox, 0.55 * Z, _ramp(Color8(66, 70, 76)))   # hip actuator
 		_fp(cv, hk, int(b.x + ox.x), int(b.y + ox.y), Color8(90, 210, 130))   # actuator status light
 		_fl(cv, hk, a.lerp(b, 0.2) - st * 0.6 * Z, a.lerp(b, 0.7) - st * 0.6 * Z, plate[4])   # plate edge
 		_fl(cv, hk, b.lerp(c, 0.15) - sd * 0.55 * Z, b.lerp(c, 0.65) - sd * 0.55 * Z, plate[4])
@@ -789,7 +790,7 @@ static func _chest(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, h
 		C.tube(cv, _p(R, Vector3(lean * 0.7 + 1.0, 0, hz + 2.2)), _p(R, Vector3(lean * 0.9 + 1.0, 0, hz + 4.2 + br * 0.6)), 1.3 * Z, suit)
 		var s0 := _p(R, Vector3(lean * 0.9 + 1.9, 0, hz + 3.4))
 		var s1 := _p(R, Vector3(lean * 0.9 + 1.9, 0, hz + 4.6))
-		C.tube(cv, s0, s1, 0.38 * Z, C.ramp(Color8(110, 112, 116)))
+		C.tube(cv, s0, s1, 0.38 * Z, _ramp(Color8(110, 112, 116)))
 		for s: float in [-1.0, 1.0]:   # lapels
 			_fl(cv, hk, _p(R, Vector3(lean * 0.9 + 1.9, s * 0.8, hz + 4.6)), _p(R, Vector3(lean * 0.8 + 1.9, s * 0.2, hz + 2.8)), suit[0])
 		var bt := _p(R, Vector3(lean * 0.8 + 2.0, 0.1, hz + 2.4))
@@ -807,7 +808,7 @@ static func _chest(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, h
 	if C.depth(float(R.a), 1.0, 0.0) > -0.45:   # front pouches are hidden when he faces away
 		var ad0 := _p(R, Vector3(lean * 0.85 + 2.3, -0.9, hz + 3.5))
 		var ad1 := _p(R, Vector3(lean * 0.85 + 2.3, 0.9, hz + 3.5))
-		C.tube(cv, ad0, ad1, 0.45 * Z, C.ramp(P.mul(kt.plate, 1.15)))   # admin pouch
+		C.tube(cv, ad0, ad1, 0.45 * Z, _ramp(P.mul(kt.plate, 1.15)))   # admin pouch
 		for r: float in [-1.2, 0.0, 1.2]:
 			var m0 := _p(R, Vector3(lean * 0.72 + 2.4, r, hz + 2.75))
 			var m1 := _p(R, Vector3(lean * 0.7 + 2.4, r, hz + 1.65))
@@ -854,7 +855,7 @@ static func _marks(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, h
 	cv.team = false
 	if "nodes" in mk:
 		for s: float in [-1.0, 1.0]:
-			C.blob(cv, _p(R, RI._rot(Vector3(lean, s * 2.6, hz + 5.6 + float(J.shrug)), yaw)), 0.45 * Z, C.ramp(CYAN))
+			C.blob(cv, _p(R, RI._rot(Vector3(lean, s * 2.6, hz + 5.6 + float(J.shrug)), yaw)), 0.45 * Z, _ramp(CYAN))
 	if not front:
 		return
 	if "chip" in mk:
@@ -868,14 +869,8 @@ static func _marks(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, h
 		cv.line_v(s0, s1, SCAR)
 		if hk > 1.0:
 			cv.line_v(s0 + Vector2(1, 0), s1 + Vector2(1, 0), Color8(150, 50, 36))
-	if "numeral" in mk:   # patron-gold numeral: n pips on the right chest (1x: one gold pip, the scar carries it)
-		var np := _p(R, Vector3(lean * 0.85 + 2.5, 1.3, hz + 4.2))
-		var n := int(kt.get("ace", 1))
-		if hk > 1.0:
-			for i in n:
-				cv.px(int(np.x) + (i % 3) * 2, int(np.y) + (i / 3) * 2, GOLD)
-		else:
-			cv.px(int(np.x), int(np.y), GOLD)
+	if "numeral" in mk and C.depth(float(R.a), 1.0, 0.0) > 0.3:   # patron-gold ace number on the chest plate (rbfix12: a real digit)
+		_digit(cv, _p(R, Vector3(lean * 0.85 + 2.5, 0.3, hz + 2.9)), int(kt.get("ace", 1)), Z)
 	if "rivets" in mk:
 		for i in 5:
 			var rp := _p(R, Vector3(lean * 0.8 + 2.5, -1.4 + i * 0.7, hz + 3.0))
@@ -902,7 +897,7 @@ static func _gun(cv, kt: Dictionary, J: Dictionary, R: Dictionary, wb3: Vector3,
 	var n := Vector2(-d.y, d.x)
 	if n.y < 0.0:
 		n = -n
-	var gm: Array = C.ramp(GR.GUNM)
+	var gm: Array = _ramp(GR.GUNM)
 	cv.team = false
 	if String(kt.weapon) == "pistol":   # slide over the frame, grip and magazine base down from the rear, bore
 		C.tube(cv, wb, wt, 0.36 * Z, gm)
@@ -913,7 +908,7 @@ static func _gun(cv, kt: Dictionary, J: Dictionary, R: Dictionary, wb3: Vector3,
 			if bool(kt.get("beam", false)):
 				cv.line_v(lm + d * 1.0 * Z, lm + d * 7.0 * Z, Color(LASER_G.r, LASER_G.g, LASER_G.b, 0.7))
 		var g0 := wb.lerp(wt, 0.12)
-		C.tube(cv, g0, g0 + n * 1.0 * Z - d * 0.25 * Z, 0.3 * Z, C.ramp(Color8(34, 34, 36)))
+		C.tube(cv, g0, g0 + n * 1.0 * Z - d * 0.25 * Z, 0.3 * Z, _ramp(Color8(34, 34, 36)))
 		cv.px(int(wt.x), int(wt.y), gm[0])
 		if hk > 1.0:   # slide serrations
 			for i in 3:
@@ -923,11 +918,11 @@ static func _gun(cv, kt: Dictionary, J: Dictionary, R: Dictionary, wb3: Vector3,
 			C.blob(cv, wt + d * 1.2 * Z, 0.8 * Z, [GR.FLASH_O, GR.FLASH_O, GR.FLASH, GR.FLASH, GR.FLASH])
 		return
 	if J.has("rpg"):
-		var tube: Array = C.ramp(OLIVE)
+		var tube: Array = _ramp(OLIVE)
 		C.tube(cv, wb, wt, 0.6 * Z, tube)
 		cv.line_v(wb - n * 0.5 * Z, wt - n * 0.5 * Z, Color8(140, 148, 112))   # lit top edge of the tube (reads at 1x)
-		C.tube(cv, wb.lerp(wt, 0.36), wb.lerp(wt, 0.5), 0.76 * Z, C.ramp(GR.WOOD))   # heat guard
-		cv.line_v(wb.lerp(wt, 0.36) - n * 0.4 * Z, wb.lerp(wt, 0.5) - n * 0.4 * Z, C.ramp(GR.WOOD)[4])
+		C.tube(cv, wb.lerp(wt, 0.36), wb.lerp(wt, 0.5), 0.76 * Z, _ramp(GR.WOOD))   # heat guard
+		cv.line_v(wb.lerp(wt, 0.36) - n * 0.4 * Z, wb.lerp(wt, 0.5) - n * 0.4 * Z, _ramp(GR.WOOD)[4])
 		C.tube(cv, wb.lerp(wt, 0.42), wb.lerp(wt, 0.42) + n * 1.2 * Z, 0.3 * Z, gm)  # grip
 		C.tube(cv, wb.lerp(wt, 0.32), wb.lerp(wt, 0.32) + n * 0.9 * Z, 0.24 * Z, gm)  # rear grip
 		C.tube(cv, wb.lerp(wt, 0.58), wb.lerp(wt, 0.58) - n * 0.9 * Z, 0.34 * Z, gm)    # optic
@@ -940,9 +935,9 @@ static func _gun(cv, kt: Dictionary, J: Dictionary, R: Dictionary, wb3: Vector3,
 			var hb := wt + d * (0.3 if fx != "rpg_load" else 3.5) * Z
 			if fx == "rpg_load":
 				hb = _p(R, J.lh) + d * 1.4 * Z
-			C.tube(cv, hb, hb + d * 1.2 * Z, 0.5 * Z, C.ramp(WARHEAD))
-			C.blob(cv, hb + d * 1.8 * Z, 1.05 * Z, C.ramp(WARHEAD))
-			C.tube(cv, hb + d * 2.4 * Z, hb + d * 3.2 * Z, 0.4 * Z, C.ramp(WARHEAD))
+			C.tube(cv, hb, hb + d * 1.2 * Z, 0.5 * Z, _ramp(WARHEAD))
+			C.blob(cv, hb + d * 1.8 * Z, 1.05 * Z, _ramp(WARHEAD))
+			C.tube(cv, hb + d * 2.4 * Z, hb + d * 3.2 * Z, 0.4 * Z, _ramp(WARHEAD))
 			var tip := hb + d * 3.3 * Z
 			cv.px(int(tip.x), int(tip.y), Color8(150, 150, 120))
 		return
@@ -955,9 +950,9 @@ static func _gun(cv, kt: Dictionary, J: Dictionary, R: Dictionary, wb3: Vector3,
 static func _rifle(cv, kt: Dictionary, wb: Vector2, wt: Vector2, d: Vector2, n: Vector2, flash: bool, Z: float, hk: float) -> void:
 	var w := String(kt.weapon)
 	var dmr := w == "dmr"
-	var poly: Array = C.ramp(GR.POLY if w != "carbine" else Color8(50, 52, 54))
-	var met: Array = C.ramp(GR.METAL)
-	var gm: Array = C.ramp(GR.GUNM)
+	var poly: Array = _ramp(GR.POLY if w != "carbine" else Color8(50, 52, 54))
+	var met: Array = _ramp(GR.METAL)
+	var gm: Array = _ramp(GR.GUNM)
 	C.tube(cv, wb.lerp(wt, 0.05), wb.lerp(wt, 0.21), 0.5 * Z, poly)                     # stock
 	C.tube(cv, wb - n * 0.4 * Z, wb + n * 0.6 * Z, 0.3 * Z, gm)                            # butt pad
 	C.tube(cv, wb.lerp(wt, 0.2), wb.lerp(wt, 0.5), 0.52 * Z, met)                          # receiver
@@ -1026,7 +1021,7 @@ static func _band(cv, kt: Dictionary, R: Dictionary, lean: float, hz: float, yaw
 	for i in n:
 		var t0 := i / float(n)
 		var t1 := (i + 1) / float(n)
-		C.tube(cv, _p(R, a3.lerp(b3, t0)), _p(R, a3.lerp(b3, t1)), 0.42 * Z, C.ramp(bc[(i / int(maxf(1.0, Z))) % 2]))
+		C.tube(cv, _p(R, a3.lerp(b3, t0)), _p(R, a3.lerp(b3, t1)), 0.42 * Z, _ramp(bc[(i / int(maxf(1.0, Z))) % 2]))
 
 
 ## Head: neck, head, face (balaclava with an eye slot and eyes, or a bare face with brows and mouth), head gear, comms
@@ -1042,17 +1037,17 @@ static func _head(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, hk
 	var dep := C.depth(a, 1.0, 0.0)
 	var front := dep > -0.35
 	var skin := String(kt.face) == "skin"
-	var mask: Array = C.ramp(MASKC)
+	var mask: Array = _ramp(MASKC)
 	C.blob(cv, _p(R, Vector3(lean + 0.1 + hd.x * 0.4, hd.y * 0.4, hz + 5.7 + br * 0.6)), 0.85 * Z, mask)   # neck
 	var hc := _p(R, Vector3(lean + 0.3 + hd.x, hd.y, hz + 7.6 + br + hd.z))
-	C.blob(cv, hc, 1.95 * Z, C.ramp(SKIN) if skin else mask)
+	C.blob(cv, hc, 1.95 * Z, _ramp(SKIN) if skin else mask)
 	if skin:   # hair at the back and sides under the hat
-		C.blob(cv, hc - fwd * 0.9 * Z + Vector2(0, -0.4 * Z), 1.5 * Z, C.ramp(Color8(40, 34, 30)))
+		C.blob(cv, hc - fwd * 0.9 * Z + Vector2(0, -0.4 * Z), 1.5 * Z, _ramp(Color8(40, 34, 30)))
 	if front and String(kt.hat) != "exo":   # the face (the exo helmet is sealed)
 		var fc := hc + fwd * 1.0 * Z + Vector2(0, 0.35 * Z)
 		var ey := fc + Vector2(0, -0.55 * Z)
 		if skin:
-			C.blob(cv, fc, 1.0 * Z, C.ramp(SKIN))
+			C.blob(cv, fc, 1.0 * Z, _ramp(SKIN))
 			_fl(cv, hk, ey - side * 0.6 * Z + Vector2(0, -0.3 * Z), ey + side * 0.6 * Z + Vector2(0, -0.3 * Z), Color8(70, 50, 40))   # brows
 			for s: float in [-1.0, 1.0]:
 				var e := ey + side * s * 0.4 * Z
@@ -1060,22 +1055,22 @@ static func _head(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, hk
 			var mo := fc + Vector2(0, 0.55 * Z)
 			_fl(cv, hk, mo - side * 0.25 * Z, mo + side * 0.25 * Z, Color8(110, 70, 60))   # mouth
 		else:
-			C.blob(cv, fc, 1.0 * Z, C.ramp(Color8(40, 41, 44)))   # balaclava over the face
+			C.blob(cv, fc, 1.0 * Z, _ramp(Color8(40, 41, 44)))   # balaclava over the face
 			if not bool(kt.nvg_down):
-				C.tube(cv, ey - side * 0.62 * Z, ey + side * 0.62 * Z, 0.3 * Z, C.ramp(SKIN))   # eye slot
+				C.tube(cv, ey - side * 0.62 * Z, ey + side * 0.62 * Z, 0.3 * Z, _ramp(SKIN))   # eye slot
 				for s: float in [-1.0, 1.0]:
 					var e := ey + side * s * 0.33 * Z
 					_fp(cv, hk, int(e.x), int(e.y), Color8(24, 22, 22))
 				if hk > 1.0:   # knit seam down the nose
 					_fl(cv, hk, fc + Vector2(0, -0.2 * Z), fc + Vector2(0, 0.6 * Z), Color8(30, 31, 34))
-	var helm: Array = C.ramp(kt.helm)
+	var helm: Array = _ramp(kt.helm)
 	match String(kt.hat):
 		"exo":      # sealed exo-suit helmet: shell, chin guard, dark face shield with the visor glow, crest by rank
 			C.blob(cv, hc + Vector2(0, -0.4 * Z), 2.05 * Z, helm)
-			C.blob(cv, hc + fwd * 0.6 * Z + Vector2(0, 0.95 * Z), 1.15 * Z, C.ramp(P.mul(kt.helm, 0.85)))
+			C.blob(cv, hc + fwd * 0.6 * Z + Vector2(0, 0.95 * Z), 1.15 * Z, _ramp(P.mul(kt.helm, 0.85)))
 			if front:
 				var vy := hc + fwd * 1.15 * Z + Vector2(0, -0.25 * Z)
-				C.tube(cv, vy - side * 1.0 * Z, vy + side * 1.0 * Z, 0.42 * Z, C.ramp(Color8(18, 20, 22)))
+				C.tube(cv, vy - side * 1.0 * Z, vy + side * 1.0 * Z, 0.42 * Z, _ramp(Color8(18, 20, 22)))
 				if not bool(kt.nvg_down):
 					cv.px(int(vy.x), int(vy.y), kt.visor)
 					if hk > 1.0:
@@ -1084,7 +1079,7 @@ static func _head(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, hk
 			var hl := hc + Vector2(-0.8 * Z, -1.8 * Z)
 			_fp(cv, hk, int(hl.x), int(hl.y), helm[4])
 			_fl(cv, hk, hc - side * 1.9 * Z + Vector2(0, 0.2 * Z), hc - fwd * 1.2 * Z + Vector2(0, 0.6 * Z), helm[0])   # shell seam
-			var ac := C.ramp(Color8(70, 74, 80))
+			var ac := _ramp(Color8(70, 74, 80))
 			match String(kt.crest):
 				"fin":     # ace: a low crest fin front to back
 					C.tube(cv, hc - fwd * 1.2 * Z + Vector2(0, -2.1 * Z), hc + fwd * 0.9 * Z + Vector2(0, -2.3 * Z), 0.4 * Z, ac)
@@ -1099,9 +1094,9 @@ static func _head(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, hk
 				"sensor":  # recon: long-range sensor block on the right of the helmet
 					C.tube(cv, hc + side * 1.9 * Z + Vector2(0, -0.6 * Z), hc + side * 1.9 * Z + fwd * 1.0 * Z + Vector2(0, -0.6 * Z), 0.45 * Z, ac)
 		"patrolcap":   # officer's patrol cap, peak forward, gold rank pip
-			C.tube(cv, hc - side * 1.6 * Z + Vector2(0, -1.0 * Z), hc + side * 1.6 * Z + Vector2(0, -1.0 * Z), 1.05 * Z, C.ramp(Color8(46, 48, 46)))
-			C.tube(cv, hc + Vector2(0, -1.3 * Z), hc + Vector2(0, -2.2 * Z), 1.5 * Z, C.ramp(Color8(50, 52, 50)))
-			C.tube(cv, hc + fwd * 0.6 * Z + Vector2(0, -0.8 * Z), hc + fwd * 2.2 * Z + Vector2(0, -0.6 * Z), 0.45 * Z, C.ramp(Color8(38, 40, 38)))
+			C.tube(cv, hc - side * 1.6 * Z + Vector2(0, -1.0 * Z), hc + side * 1.6 * Z + Vector2(0, -1.0 * Z), 1.05 * Z, _ramp(Color8(46, 48, 46)))
+			C.tube(cv, hc + Vector2(0, -1.3 * Z), hc + Vector2(0, -2.2 * Z), 1.5 * Z, _ramp(Color8(50, 52, 50)))
+			C.tube(cv, hc + fwd * 0.6 * Z + Vector2(0, -0.8 * Z), hc + fwd * 2.2 * Z + Vector2(0, -0.6 * Z), 0.45 * Z, _ramp(Color8(38, 40, 38)))
 			if front:
 				var gp := hc + fwd * 1.3 * Z + Vector2(0, -1.6 * Z)
 				cv.px(int(gp.x), int(gp.y), GOLD)
@@ -1109,10 +1104,10 @@ static func _head(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, hk
 			C.blob(cv, hc + Vector2(0, -0.55 * Z), 1.95 * Z, helm)
 			var rim0 := hc - side * 1.9 * Z + Vector2(0, -0.1 * Z)
 			var rim1 := hc + side * 1.9 * Z + Vector2(0, -0.1 * Z)
-			C.tube(cv, rim0, rim1, 0.36 * Z, C.ramp(P.mul(kt.helm, 0.7)))
+			C.tube(cv, rim0, rim1, 0.36 * Z, _ramp(P.mul(kt.helm, 0.7)))
 			for s: float in [-1.0, 1.0]:   # accessory rails on the sides
 				var rc := hc + side * s * 1.75 * Z + Vector2(0, -0.75 * Z)
-				C.tube(cv, rc - fwd * 0.7 * Z, rc + fwd * 0.7 * Z, 0.24 * Z, C.ramp(Color8(56, 58, 62)))
+				C.tube(cv, rc - fwd * 0.7 * Z, rc + fwd * 0.7 * Z, 0.24 * Z, _ramp(Color8(56, 58, 62)))
 			var hl := hc + Vector2(-0.8 * Z, -1.7 * Z)
 			_fp(cv, hk, int(hl.x), int(hl.y), helm[4])
 			_fp(cv, hk, int(hl.x) + 1, int(hl.y), helm[3])
@@ -1124,7 +1119,7 @@ static func _head(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, hk
 					var rb := hc + side * s * 1.75 * Z + Vector2(0, -0.75 * Z)
 					_fp(cv, hk, int(rb.x), int(rb.y), Color8(110, 112, 116))
 		"hood":     # hood drawn up over a cap, drawstring
-			var hoodc: Array = C.ramp(P.mul(kt.suit, 1.1))
+			var hoodc: Array = _ramp(P.mul(kt.suit, 1.1))
 			C.blob(cv, hc + Vector2(0, -0.35 * Z) - fwd * 0.3 * Z, 2.2 * Z, hoodc)
 			C.blob(cv, hc - fwd * 1.6 * Z + Vector2(0, 0.8 * Z), 0.9 * Z, hoodc)
 			if front:
@@ -1133,7 +1128,7 @@ static func _head(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, hk
 				_fl(cv, hk, op + side * 1.2 * Z + Vector2(0, -0.9 * Z), op + side * 1.1 * Z + Vector2(0, 0.9 * Z), hoodc[0])
 			_fl(cv, hk, hc + side * 0.4 * Z + Vector2(0, 1.6 * Z), hc + side * 0.5 * Z + Vector2(0, 2.6 * Z), hoodc[4])   # drawstring
 		"fringe":   # sniper veil: hood with burlap fringe hanging round the face and shoulders
-			C.blob(cv, hc + Vector2(0, -0.4 * Z), 2.2 * Z, C.ramp(Color8(70, 70, 56)))
+			C.blob(cv, hc + Vector2(0, -0.4 * Z), 2.2 * Z, _ramp(Color8(70, 70, 56)))
 			var nf := 13 if hk > 1.0 else 9
 			for i in nf:
 				var t := (i / float(nf - 1)) * 2.0 - 1.0
@@ -1143,21 +1138,21 @@ static func _head(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, hk
 				var col: Color = [TAN, LEAF_D, Color8(90, 96, 70)][i % 3]
 				C.tube(cv, root, root + Vector2(0.2 * t * Z, (2.0 + 0.8 * float(i % 3)) * Z), 0.22 * Z, [P.mul(col, 0.7), P.mul(col, 0.85), col, col, P.mul(col, 1.15)])
 		"brim":     # brimmed fedora-style hat with a band
-			var hat: Array = C.ramp(Color8(30, 30, 32))
+			var hat: Array = _ramp(Color8(30, 30, 32))
 			C.tube(cv, hc - side * 2.9 * Z - fwd * 0.6 * Z + Vector2(0, -0.9 * Z), hc + side * 2.9 * Z + fwd * 0.6 * Z + Vector2(0, -0.9 * Z), 0.55 * Z, hat)
 			C.tube(cv, hc - side * 2.6 * Z + fwd * 1.4 * Z + Vector2(0, -0.9 * Z), hc + side * 2.6 * Z - fwd * 1.4 * Z + Vector2(0, -0.9 * Z), 0.5 * Z, hat)
-			C.tube(cv, hc + Vector2(0, -1.4 * Z), hc + Vector2(0, -2.4 * Z), 1.4 * Z, C.ramp(Color8(34, 34, 36)))
-			C.tube(cv, hc - side * 1.4 * Z + Vector2(0, -1.4 * Z), hc + side * 1.4 * Z + Vector2(0, -1.4 * Z), 0.3 * Z, C.ramp(Color8(70, 30, 28)))   # band
+			C.tube(cv, hc + Vector2(0, -1.4 * Z), hc + Vector2(0, -2.4 * Z), 1.4 * Z, _ramp(Color8(34, 34, 36)))
+			C.tube(cv, hc - side * 1.4 * Z + Vector2(0, -1.4 * Z), hc + side * 1.4 * Z + Vector2(0, -1.4 * Z), 0.3 * Z, _ramp(Color8(70, 30, 28)))   # band
 			_fl(cv, hk, hc + Vector2(-0.4 * Z, -3.0 * Z), hc + Vector2(0.4 * Z, -3.0 * Z), hat[0])   # crown crease
 		"flatcap":  # flat cap, peak forward
-			C.tube(cv, hc - side * 1.5 * Z + Vector2(0, -1.0 * Z), hc + side * 1.5 * Z + Vector2(0, -1.0 * Z), 0.95 * Z, C.ramp(Color8(58, 56, 52)))
-			C.tube(cv, hc + Vector2(0, -0.9 * Z), hc + fwd * 2.1 * Z + Vector2(0, -0.7 * Z), 0.5 * Z, C.ramp(Color8(50, 48, 44)))
+			C.tube(cv, hc - side * 1.5 * Z + Vector2(0, -1.0 * Z), hc + side * 1.5 * Z + Vector2(0, -1.0 * Z), 0.95 * Z, _ramp(Color8(58, 56, 52)))
+			C.tube(cv, hc + Vector2(0, -0.9 * Z), hc + fwd * 2.1 * Z + Vector2(0, -0.7 * Z), 0.5 * Z, _ramp(Color8(50, 48, 44)))
 			if hk > 1.0:
 				_fl(cv, hk, hc - side * 1.2 * Z + Vector2(0, -1.4 * Z), hc + side * 1.2 * Z + Vector2(0, -1.4 * Z), Color8(72, 70, 64))   # tweed fleck
 		"ballcap":  # ball cap with the peak forward, a comms headset over it
-			var cap: Array = C.ramp(Color8(96, 88, 66))
+			var cap: Array = _ramp(Color8(96, 88, 66))
 			C.blob(cv, hc + Vector2(0, -0.8 * Z), 1.9 * Z, cap)
-			C.tube(cv, hc + Vector2(0, -0.7 * Z), hc + fwd * 2.4 * Z + Vector2(0, -0.4 * Z), 0.5 * Z, C.ramp(Color8(86, 80, 60)))
+			C.tube(cv, hc + Vector2(0, -0.7 * Z), hc + fwd * 2.4 * Z + Vector2(0, -0.4 * Z), 0.5 * Z, _ramp(Color8(86, 80, 60)))
 			_fl(cv, hk, hc - side * 1.6 * Z + Vector2(0, -1.0 * Z), hc + side * 1.6 * Z + Vector2(0, -1.0 * Z), cap[1])   # crown seam
 			var bt := hc + Vector2(0, -2.6 * Z)
 			_fp(cv, hk, int(bt.x), int(bt.y), cap[4])   # cap button
@@ -1166,14 +1161,14 @@ static func _head(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, hk
 		for s: float in [-1.0, 1.0]:
 			if C.depth(a, 0.0, s) < -0.6:
 				continue
-			C.blob(cv, hc + side * s * 1.75 * Z + Vector2(0, 0.25 * Z), 0.58 * Z, C.ramp(Color8(40, 40, 42)))
+			C.blob(cv, hc + side * s * 1.75 * Z + Vector2(0, 0.25 * Z), 0.58 * Z, _ramp(Color8(40, 40, 42)))
 		if front and C.depth(a, 0.0, -1.0) > -0.6:
 			var mc := hc - side * 1.7 * Z + Vector2(0, 0.6 * Z)
 			_fl(cv, hk, mc, mc + fwd * 1.3 * Z + Vector2(0, 0.5 * Z), Color8(30, 30, 32))
 	if String(kt.back) == "leaf":   # leaf cover tufts on the hood
 		for i in 4:
 			var t := i / 3.0 * 2.0 - 1.0
-			C.blob(cv, hc + side * t * 1.5 * Z + Vector2(0, (-1.6 + absf(t) * 0.6) * Z) - fwd * 0.3 * Z, 0.75 * Z, C.ramp(LEAF if i % 2 == 0 else LEAF_D))
+			C.blob(cv, hc + side * t * 1.5 * Z + Vector2(0, (-1.6 + absf(t) * 0.6) * Z) - fwd * 0.3 * Z, 0.75 * Z, _ramp(LEAF if i % 2 == 0 else LEAF_D))
 	if bool(kt.get("quad", false)):
 		_quad_nvg(cv, kt, hc, fwd, side, Z, hk)
 	elif bool(kt.nvg) and (bool(kt.nvg_down) or not skin):   # plain clothes: a goggle on a head strap, worn only when down
@@ -1183,25 +1178,25 @@ static func _head(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, hk
 ## Four-tube panoramic NVG (GPNVG-18 type) on the exo helmet: up on the mount over the brow, or down over the face
 ## shield with four green-lit tubes; battery pack on the back of the helmet.
 static func _quad_nvg(cv, kt: Dictionary, hc: Vector2, fwd: Vector2, side: Vector2, Z: float, hk: float) -> void:
-	C.blob(cv, hc - fwd * 1.6 * Z + Vector2(0, -0.7 * Z), 0.6 * Z, C.ramp(Color8(44, 46, 50)))   # battery pack
+	C.blob(cv, hc - fwd * 1.6 * Z + Vector2(0, -0.7 * Z), 0.6 * Z, _ramp(Color8(44, 46, 50)))   # battery pack
 	var mount := hc + Vector2(0, -1.45 * Z) + fwd * 0.3 * Z
-	C.blob(cv, mount, 0.45 * Z, C.ramp(Color8(52, 54, 58)))
+	C.blob(cv, mount, 0.45 * Z, _ramp(Color8(52, 54, 58)))
 	var lens: Array = [-1.05, -0.38, 0.38, 1.05]
 	if bool(kt.nvg_down):
 		var g := hc + fwd * 1.7 * Z + Vector2(0, -0.2 * Z)
-		C.tube(cv, mount, g, 0.2 * Z, C.ramp(GR.GUNM))
-		C.tube(cv, g - side * 1.3 * Z, g + side * 1.3 * Z, 0.58 * Z, C.ramp(Color8(30, 32, 34)))
+		C.tube(cv, mount, g, 0.2 * Z, _ramp(GR.GUNM))
+		C.tube(cv, g - side * 1.3 * Z, g + side * 1.3 * Z, 0.58 * Z, _ramp(Color8(30, 32, 34)))
 		for t: float in lens:
 			var lp := g + side * t * Z + fwd * 0.2 * Z
-			C.blob(cv, lp, 0.34 * Z, C.ramp(Color8(24, 38, 26)))
+			C.blob(cv, lp, 0.34 * Z, _ramp(Color8(24, 38, 26)))
 			cv.px(int(lp.x), int(lp.y), Color8(70, 235, 110))
 	else:
 		var g := mount + Vector2(0, -0.9 * Z) - fwd * 0.2 * Z
-		C.tube(cv, mount, g, 0.22 * Z, C.ramp(Color8(56, 58, 62)))
-		C.tube(cv, g - side * 1.3 * Z, g + side * 1.3 * Z, 0.6 * Z, C.ramp(Color8(70, 72, 78)))
+		C.tube(cv, mount, g, 0.22 * Z, _ramp(Color8(56, 58, 62)))
+		C.tube(cv, g - side * 1.3 * Z, g + side * 1.3 * Z, 0.6 * Z, _ramp(Color8(70, 72, 78)))
 		for t: float in lens:
 			var lp := g + side * t * Z + fwd * 0.3 * Z
-			C.blob(cv, lp, 0.3 * Z, C.ramp(Color8(32, 36, 32)))
+			C.blob(cv, lp, 0.3 * Z, _ramp(Color8(32, 36, 32)))
 		_fl(cv, hk, g - side * 1.2 * Z + Vector2(0, -0.45 * Z), g + side * 1.2 * Z + Vector2(0, -0.45 * Z), Color8(104, 108, 116))
 
 
@@ -1219,7 +1214,7 @@ static func _back(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float) ->
 	cv.team = false
 	match String(kt.back):
 		"small":
-			var pk: Array = C.ramp(Color8(44, 46, 46))
+			var pk: Array = _ramp(Color8(44, 46, 46))
 			var t0 := _p(R, Vector3(bx + 0.2, 0, hz + 4.6))
 			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.8)), t0, 1.55 * Z, pk)
 			C.blob(cv, _p(R, Vector3(bx - 0.6, 0, hz + 2.4)), 0.8 * Z, pk)   # back pouch
@@ -1233,89 +1228,89 @@ static func _back(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float) ->
 			for i in 14:
 				var r := rng.randf_range(-2.6, 2.6)
 				var z := rng.randf_range(0.6, 5.4)
-				C.blob(cv, _p(R, Vector3(bx + 0.3 + rng.randf_range(-0.4, 0.4), r, hz + z)), rng.randf_range(0.8, 1.2) * Z, C.ramp(LEAF if i % 3 else LEAF_D))
+				C.blob(cv, _p(R, Vector3(bx + 0.3 + rng.randf_range(-0.4, 0.4), r, hz + z)), rng.randf_range(0.8, 1.2) * Z, _ramp(LEAF if i % 3 else LEAF_D))
 		"tripod":   # frame pack with a folded sensor tripod: legs below the pack, head above
-			var fr: Array = C.ramp(Color8(58, 62, 70))
+			var fr: Array = _ramp(Color8(58, 62, 70))
 			C.tube(cv, _p(R, Vector3(bx, 0, hz + 0.6)), _p(R, Vector3(bx, 0, hz + 7.0)), 1.7 * Z, fr)
 			for s: float in [-1.0, 0.0, 1.0]:
 				_rod(cv, Z, _p(R, Vector3(bx - 0.6, s * 1.1, hz + 1.0)), _p(R, Vector3(bx - 0.9, s * 2.2, hz - 3.4)), STEEL)
-			C.blob(cv, _p(R, Vector3(bx - 0.3, 0, hz + 7.6)), 0.9 * Z, C.ramp(Color8(80, 84, 92)))
+			C.blob(cv, _p(R, Vector3(bx - 0.3, 0, hz + 7.6)), 0.9 * Z, _ramp(Color8(80, 84, 92)))
 			var l := _p(R, Vector3(bx - 0.6, 0, hz + 7.9))
 			_rod(cv, Z, l, l, BLUE)
 		"rpg":    # RPG-7 slung across the back (when it is not in the hands), warhead up, a rocket pack
-			C.tube(cv, _p(R, Vector3(bx, 0, hz + 1.6)), _p(R, Vector3(bx, 0, hz + 4.4)), 1.5 * Z, C.ramp(Color8(70, 74, 56)))
+			C.tube(cv, _p(R, Vector3(bx, 0, hz + 1.6)), _p(R, Vector3(bx, 0, hz + 4.4)), 1.5 * Z, _ramp(Color8(70, 74, 56)))
 			if not J.has("rpg"):
 				var a := _p(R, Vector3(bx - 0.9, 1.6, hz - 1.2))
 				var b := _p(R, Vector3(bx - 0.9, -1.4, hz + 8.0))
-				C.tube(cv, a, b, 0.6 * Z, C.ramp(OLIVE))
+				C.tube(cv, a, b, 0.6 * Z, _ramp(OLIVE))
 				var d := (b - a).normalized()
-				C.tube(cv, a.lerp(b, 0.4), a.lerp(b, 0.55), 0.75 * Z, C.ramp(GR.WOOD))
-				C.blob(cv, b + d * 1.4 * Z, 1.0 * Z, C.ramp(WARHEAD))
-				C.tube(cv, b + d * 2.0 * Z, b + d * 2.8 * Z, 0.4 * Z, C.ramp(WARHEAD))
+				C.tube(cv, a.lerp(b, 0.4), a.lerp(b, 0.55), 0.75 * Z, _ramp(GR.WOOD))
+				C.blob(cv, b + d * 1.4 * Z, 1.0 * Z, _ramp(WARHEAD))
+				C.tube(cv, b + d * 2.0 * Z, b + d * 2.8 * Z, 0.4 * Z, _ramp(WARHEAD))
 			else:   # the carbine slung on the back while the tube is shouldered
 				_rod(cv, Z, _p(R, Vector3(bx - 0.9, 1.5, hz + 6.0)), _p(R, Vector3(bx - 0.9, -1.2, hz - 0.6)), GR.GUNM)
 		"shovel":   # entrenching tool strapped to the pack, blade up
-			C.tube(cv, _p(R, Vector3(bx, 0, hz + 1.4)), _p(R, Vector3(bx, 0, hz + 4.4)), 1.5 * Z, C.ramp(Color8(70, 66, 52)))
-			_rod(cv, Z, _p(R, Vector3(bx - 0.8, 0.6, hz + 0.4)), _p(R, Vector3(bx - 0.8, 0.6, hz + 7.4)), C.ramp(GR.WOOD)[2])
-			C.tube(cv, _p(R, Vector3(bx - 0.8, 0.6, hz + 7.0)), _p(R, Vector3(bx - 0.8, 0.6, hz + 8.8)), 0.8 * Z, C.ramp(Color8(96, 100, 88)))
+			C.tube(cv, _p(R, Vector3(bx, 0, hz + 1.4)), _p(R, Vector3(bx, 0, hz + 4.4)), 1.5 * Z, _ramp(Color8(70, 66, 52)))
+			_rod(cv, Z, _p(R, Vector3(bx - 0.8, 0.6, hz + 0.4)), _p(R, Vector3(bx - 0.8, 0.6, hz + 7.4)), _ramp(GR.WOOD)[2])
+			C.tube(cv, _p(R, Vector3(bx - 0.8, 0.6, hz + 7.0)), _p(R, Vector3(bx - 0.8, 0.6, hz + 8.8)), 0.8 * Z, _ramp(Color8(96, 100, 88)))
 		"shield":   # folded ballistic shield slung on the back, view port
 			var sa := _p(R, Vector3(bx - 0.5, 0, hz - 0.4))
 			var sb := _p(R, Vector3(bx - 0.5, 0, hz + 6.2))
-			C.tube(cv, sa, sb, 2.5 * Z, C.ramp(Color8(54, 58, 64)))
+			C.tube(cv, sa, sb, 2.5 * Z, _ramp(Color8(54, 58, 64)))
 			var vp := _p(R, Vector3(bx - 1.0, 0, hz + 5.0))
 			if C.depth(float(R.a), 1.0, 0.0) < 0.3:
 				_rod(cv, Z, vp - C.sdir(float(R.a) + PI / 2.0) * Z, vp + C.sdir(float(R.a) + PI / 2.0) * Z, Color8(120, 150, 170))
 		"rope":   # coiled climbing rope over the pack, grapnel tines above the shoulder
-			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.8)), _p(R, Vector3(bx + 0.2, 0, hz + 4.4)), 1.4 * Z, C.ramp(Color8(44, 46, 46)))
+			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.8)), _p(R, Vector3(bx + 0.2, 0, hz + 4.4)), 1.4 * Z, _ramp(Color8(44, 46, 46)))
 			for i in 10:
 				var t := TAU * i / 10.0
 				var t2 := TAU * (i + 1) / 10.0
-				C.tube(cv, _p(R, Vector3(bx - 0.5, cos(t) * 1.8, hz + 3.0 + sin(t) * 1.8)), _p(R, Vector3(bx - 0.5, cos(t2) * 1.8, hz + 3.0 + sin(t2) * 1.8)), 0.45 * Z, C.ramp(TAN))
+				C.tube(cv, _p(R, Vector3(bx - 0.5, cos(t) * 1.8, hz + 3.0 + sin(t) * 1.8)), _p(R, Vector3(bx - 0.5, cos(t2) * 1.8, hz + 3.0 + sin(t2) * 1.8)), 0.45 * Z, _ramp(TAN))
 			var g := Vector3(bx - 0.3, -1.4, hz + 6.6)
 			_rod(cv, Z, _p(R, g + Vector3(0, 0, -2.0)), _p(R, g + Vector3(0, 0, 1.2)), STEEL)
 			for s: float in [-1.0, 1.0]:
 				_rod(cv, Z, _p(R, g + Vector3(0, 0, 1.2)), _p(R, g + Vector3(0, s * 1.0, 0.4)), STEEL)
 		"ram":    # breaching ram on the pack, handles out
-			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.8)), _p(R, Vector3(bx + 0.2, 0, hz + 4.6)), 1.5 * Z, C.ramp(Color8(44, 46, 46)))
-			C.tube(cv, _p(R, Vector3(bx - 0.9, 0, hz - 0.2)), _p(R, Vector3(bx - 0.9, 0, hz + 6.8)), 0.95 * Z, C.ramp(Color8(70, 72, 76)))
-			C.blob(cv, _p(R, Vector3(bx - 0.9, 0, hz + 6.9)), 1.05 * Z, C.ramp(RED))
+			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.8)), _p(R, Vector3(bx + 0.2, 0, hz + 4.6)), 1.5 * Z, _ramp(Color8(44, 46, 46)))
+			C.tube(cv, _p(R, Vector3(bx - 0.9, 0, hz - 0.2)), _p(R, Vector3(bx - 0.9, 0, hz + 6.8)), 0.95 * Z, _ramp(Color8(70, 72, 76)))
+			C.blob(cv, _p(R, Vector3(bx - 0.9, 0, hz + 6.9)), 1.05 * Z, _ramp(RED))
 		"ruck":   # tan rucksack, sleeping roll strapped across the top
-			C.tube(cv, _p(R, Vector3(bx - 0.1, 0, hz + 0.8)), _p(R, Vector3(bx - 0.1, 0, hz + 4.8)), 1.95 * Z, C.ramp(TAN))
-			C.tube(cv, _p(R, Vector3(bx - 0.3, -2.0, hz + 5.8)), _p(R, Vector3(bx - 0.3, 2.0, hz + 5.8)), 0.9 * Z, C.ramp(Color8(86, 92, 72)))
-			C.blob(cv, _p(R, Vector3(bx - 1.6, 0, hz + 2.2)), 0.9 * Z, C.ramp(P.mul(TAN, 0.85)))
+			C.tube(cv, _p(R, Vector3(bx - 0.1, 0, hz + 0.8)), _p(R, Vector3(bx - 0.1, 0, hz + 4.8)), 1.95 * Z, _ramp(TAN))
+			C.tube(cv, _p(R, Vector3(bx - 0.3, -2.0, hz + 5.8)), _p(R, Vector3(bx - 0.3, 2.0, hz + 5.8)), 0.9 * Z, _ramp(Color8(86, 92, 72)))
+			C.blob(cv, _p(R, Vector3(bx - 1.6, 0, hz + 2.2)), 0.9 * Z, _ramp(P.mul(TAN, 0.85)))
 		"case":   # rifle drag bag / case on the back, diagonal
-			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 2.0)), _p(R, Vector3(bx + 0.2, 0, hz + 4.4)), 1.3 * Z, C.ramp(Color8(60, 62, 52)))
-			C.tube(cv, _p(R, Vector3(bx - 0.6, 1.4, hz - 2.0)), _p(R, Vector3(bx - 0.6, -1.2, hz + 7.4)), 1.0 * Z, C.ramp(Color8(80, 82, 64)))
+			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 2.0)), _p(R, Vector3(bx + 0.2, 0, hz + 4.4)), 1.3 * Z, _ramp(Color8(60, 62, 52)))
+			C.tube(cv, _p(R, Vector3(bx - 0.6, 1.4, hz - 2.0)), _p(R, Vector3(bx - 0.6, -1.2, hz + 7.4)), 1.0 * Z, _ramp(Color8(80, 82, 64)))
 		"balloons":   # two packed decoy inflatables, grey canisters with valves
 			for s: float in [-1.0, 1.0]:
-				C.blob(cv, _p(R, Vector3(bx - 0.5, s * 1.8, hz + 4.0)), 1.9 * Z, C.ramp(Color8(150, 154, 160)))
-				C.blob(cv, _p(R, Vector3(bx - 0.5, s * 1.8, hz + 6.0)), 0.5 * Z, C.ramp(Color8(60, 62, 66)))
+				C.blob(cv, _p(R, Vector3(bx - 0.5, s * 1.8, hz + 4.0)), 1.9 * Z, _ramp(Color8(150, 154, 160)))
+				C.blob(cv, _p(R, Vector3(bx - 0.5, s * 1.8, hz + 6.0)), 0.5 * Z, _ramp(Color8(60, 62, 66)))
 		"beacon":   # beacon pole with a light, folded marker flags
-			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.6)), _p(R, Vector3(bx + 0.2, 0, hz + 4.6)), 1.5 * Z, C.ramp(Color8(44, 46, 46)))
+			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.6)), _p(R, Vector3(bx + 0.2, 0, hz + 4.6)), 1.5 * Z, _ramp(Color8(44, 46, 46)))
 			_rod(cv, Z, _p(R, Vector3(bx - 0.7, 1.0, hz + 0.6)), _p(R, Vector3(bx - 0.7, 1.0, hz + 12.6)), Color8(140, 140, 136))
-			C.blob(cv, _p(R, Vector3(bx - 0.7, 1.0, hz + 12.8)), 0.55 * Z, C.ramp(ORANGE))
+			C.blob(cv, _p(R, Vector3(bx - 0.7, 1.0, hz + 12.8)), 0.55 * Z, _ramp(ORANGE))
 			for i in 2:
 				var z := hz + 8.4 + i * 1.6
-				C.tube(cv, _p(R, Vector3(bx - 0.7, 1.0, z)), _p(R, Vector3(bx - 1.9, 1.0, z - 0.4)), 0.45 * Z, C.ramp(ORANGE if i == 0 else HAZ))
+				C.tube(cv, _p(R, Vector3(bx - 0.7, 1.0, z)), _p(R, Vector3(bx - 1.9, 1.0, z - 0.4)), 0.45 * Z, _ramp(ORANGE if i == 0 else HAZ))
 		"dish":   # manpack radio and a small satellite dish on a short mast
-			C.tube(cv, _p(R, Vector3(bx, 0, hz + 1.2)), _p(R, Vector3(bx, 0, hz + 5.0)), 1.7 * Z, C.ramp(Color8(56, 60, 58)))
+			C.tube(cv, _p(R, Vector3(bx, 0, hz + 1.2)), _p(R, Vector3(bx, 0, hz + 5.0)), 1.7 * Z, _ramp(Color8(56, 60, 58)))
 			_rod(cv, Z, _p(R, Vector3(bx - 0.6, -0.8, hz + 5.0)), _p(R, Vector3(bx - 0.6, -0.8, hz + 10.6)), GR.ANT)
 			var dc := Vector3(bx - 0.4, -0.8, hz + 11.4)
 			var fw := C.sdir(float(R.a))
 			var sd := C.sdir(float(R.a) + PI / 2.0)
 			var c2 := _p(R, dc)
-			C.tube(cv, c2 - sd * 1.9 * Z, c2 + sd * 1.9 * Z, (0.6 + 0.9 * absf(fw.y)) * Z, C.ramp(Color8(180, 184, 186)))
+			C.tube(cv, c2 - sd * 1.9 * Z, c2 + sd * 1.9 * Z, (0.6 + 0.9 * absf(fw.y)) * Z, _ramp(Color8(180, 184, 186)))
 			_rod(cv, Z, c2, c2 + fw * 1.6 * Z + Vector2(0, -0.4 * Z), GR.ANT)
 			_rod(cv, Z, _p(R, Vector3(bx - 0.2, 1.0, hz + 5.0)), _p(R, Vector3(bx - 0.4, 1.4, hz + 13.0)), GR.ANT)   # whip
 		"power", "power_open", "petals", "cloak", "mast", "wings":   # exo-suit power pack on the load frame
 			var open := String(kt.back) == "power_open"
-			var pk: Array = C.ramp(Color8(70, 72, 58) if open else Color8(38, 40, 44))
+			var pk: Array = _ramp(Color8(70, 72, 58) if open else Color8(38, 40, 44))
 			var t0 := _p(R, Vector3(bx + 0.2, 0, hz + 5.0))
 			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.4)), t0, 1.6 * Z, pk)
-			C.tube(cv, _p(R, Vector3(bx + 0.9, 0, hz + 1.4)), _p(R, Vector3(bx + 1.2, 0, hz - 0.3)), 0.35 * Z, C.ramp(Color8(78, 82, 88)))   # spine strut to the hip belt
+			C.tube(cv, _p(R, Vector3(bx + 0.9, 0, hz + 1.4)), _p(R, Vector3(bx + 1.2, 0, hz - 0.3)), 0.35 * Z, _ramp(Color8(78, 82, 88)))   # spine strut to the hip belt
 			if open:   # Mk1: scavenged pack, battery cells strapped on in the open
 				for s: float in [-1.0, 1.0]:
-					C.tube(cv, _p(R, Vector3(bx - 1.0, s * 0.6, hz + 1.8)), _p(R, Vector3(bx - 1.0, s * 0.6, hz + 4.2)), 0.42 * Z, C.ramp(TAN))
+					C.tube(cv, _p(R, Vector3(bx - 1.0, s * 0.6, hz + 1.8)), _p(R, Vector3(bx - 1.0, s * 0.6, hz + 4.2)), 0.42 * Z, _ramp(TAN))
 			for zz: float in [2.2, 3.0, 3.8]:   # cooling fins
 				_fl(cv, Z / C.FIG_S, _p(R, Vector3(bx - 1.0, -1.0, hz + zz)), _p(R, Vector3(bx - 1.0, 1.0, hz + zz)), pk[3])
 			var led := _p(R, Vector3(bx - 1.0, 0.9, hz + 4.6))
@@ -1329,18 +1324,18 @@ static func _back(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float) ->
 							for i in 3:
 								var pa := _p(R, Vector3(bx - 0.3, s * 1.2, hz + 5.0))
 								var pb := _p(R, Vector3(bx + 1.0 + i * 1.3, s * (2.8 + i * 0.4), hz + 8.6 - i * 2.0))
-								C.tube(cv, pa, pb, 0.85 * Z, C.ramp(Color8(62, 66, 74)))
+								C.tube(cv, pa, pb, 0.85 * Z, _ramp(Color8(62, 66, 74)))
 								cv.px(int(pb.x), int(pb.y), BONE)
 						else:
 							var pa := _p(R, Vector3(bx - 0.7, s * 1.1, hz + 0.8))
 							var pb := _p(R, Vector3(bx - 0.7, s * 1.1, hz + 7.4))
-							C.tube(cv, pa, pb, 0.85 * Z, C.ramp(Color8(58, 62, 70)))
+							C.tube(cv, pa, pb, 0.85 * Z, _ramp(Color8(58, 62, 70)))
 							cv.px(int(pb.x), int(pb.y), BONE)
 				"cloak":   # shade: long cloak panels from the shoulders
 					for s: float in [-1.0, 1.0]:
 						var ca := _p(R, Vector3(bx + 0.9, s * 2.0, hz + 4.8))
 						var cb := _p(R, Vector3(bx + 0.2, s * 2.3, hz - 2.2))
-						C.tube(cv, ca, cb, 1.15 * Z, C.ramp(Color8(34, 36, 42)))
+						C.tube(cv, ca, cb, 1.15 * Z, _ramp(Color8(34, 36, 42)))
 						_fl(cv, Z / C.FIG_S, ca.lerp(cb, 0.2), cb, Color8(52, 56, 66))
 				"mast":    # sergeant: short command mast with a gold tip and a cross-arm
 					var ma := _p(R, Vector3(bx - 0.8, -0.9, hz + 5.0))
@@ -1352,41 +1347,79 @@ static func _back(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float) ->
 					for s: float in [-1.0, 1.0]:
 						var wa := _p(R, Vector3(bx - 0.5, s * 1.0, hz + 5.0))
 						var wb2 := _p(R, Vector3(bx - 0.9, s * 3.3, hz + 8.2))
-						C.tube(cv, wa, wb2, 0.36 * Z, C.ramp(Color8(70, 74, 80)))
-						C.blob(cv, wb2, 0.6 * Z, C.ramp(BONE))
+						C.tube(cv, wa, wb2, 0.36 * Z, _ramp(Color8(70, 74, 80)))
+						C.blob(cv, wb2, 0.6 * Z, _ramp(BONE))
 		"medbag":   # M-9 style thin aid bag: drag handle on top, red cross patch on the flap
-			var mb: Array = C.ramp(Color8(54, 58, 50))
+			var mb: Array = _ramp(Color8(54, 58, 50))
 			var t0 := _p(R, Vector3(bx + 0.1, 0, hz + 5.0))
 			C.tube(cv, _p(R, Vector3(bx + 0.1, 0, hz + 1.0)), t0, 1.55 * Z, mb)
 			_rod(cv, Z, t0 + Vector2(-0.6 * Z, -0.6 * Z), t0 + Vector2(0.6 * Z, -0.6 * Z), Color8(36, 36, 34))   # drag handle
 			if C.depth(float(R.a), 1.0, 0.0) < 0.25:
 				_medcross(cv, _p(R, Vector3(bx - 1.5, 0, hz + 3.4)), Z)
 		"jammer":   # manpack jammer: box on the frame, blade and whip antennas of different heights
-			C.tube(cv, _p(R, Vector3(bx, 0, hz + 1.0)), _p(R, Vector3(bx, 0, hz + 5.4)), 1.7 * Z, C.ramp(Color8(56, 58, 56)))
+			C.tube(cv, _p(R, Vector3(bx, 0, hz + 1.0)), _p(R, Vector3(bx, 0, hz + 5.4)), 1.7 * Z, _ramp(Color8(56, 58, 56)))
 			var hs: Array = [3.0, 5.6, 4.2, 2.4]
 			var ys: Array = [-1.2, -0.4, 0.4, 1.2]
 			for i in 4:
 				var aa := _p(R, Vector3(bx - 0.4, ys[i], hz + 5.4))
 				var ab := _p(R, Vector3(bx - 0.4, ys[i], hz + 5.4 + float(hs[i])))
 				if i == 2:   # wide blade antenna
-					C.tube(cv, aa, ab, 0.42 * Z, C.ramp(Color8(70, 72, 70)))
+					C.tube(cv, aa, ab, 0.42 * Z, _ramp(Color8(70, 72, 70)))
 				else:
 					_rod(cv, Z, aa, ab, GR.ANT)
 				cv.px(int(ab.x), int(ab.y), kt.get("ewtip", CYAN))
 			var lt := _p(R, Vector3(bx - 1.2, -0.8, hz + 4.6))
 			cv.px(int(lt.x), int(lt.y), Color8(240, 180, 60))   # transmit light
 		"laptop":   # hacker: slim pack with a stub antenna
-			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.8)), _p(R, Vector3(bx + 0.2, 0, hz + 4.6)), 1.3 * Z, C.ramp(Color8(44, 46, 48)))
+			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.8)), _p(R, Vector3(bx + 0.2, 0, hz + 4.6)), 1.3 * Z, _ramp(Color8(44, 46, 48)))
 			var sa := _p(R, Vector3(bx - 0.4, 0.8, hz + 4.6))
 			var sb := _p(R, Vector3(bx - 0.4, 0.8, hz + 7.4))
 			_rod(cv, Z, sa, sb, GR.ANT)
 			cv.px(int(sb.x), int(sb.y), CYAN)
 		"radio":    # officer: radio on a small pack, whip antenna, handset cord to the shoulder
-			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.8)), _p(R, Vector3(bx + 0.2, 0, hz + 4.8)), 1.4 * Z, C.ramp(Color8(48, 50, 46)))
+			C.tube(cv, _p(R, Vector3(bx + 0.2, 0, hz + 1.8)), _p(R, Vector3(bx + 0.2, 0, hz + 4.8)), 1.4 * Z, _ramp(Color8(48, 50, 46)))
 			_rod(cv, Z, _p(R, Vector3(bx - 0.5, 1.0, hz + 4.8)), _p(R, Vector3(bx - 0.8, 1.4, hz + 12.2)), GR.ANT)
 			_fl(cv, Z / C.FIG_S, _p(R, Vector3(bx - 0.2, 1.2, hz + 4.2)), _p(R, Vector3(lean, 2.0, hz + 4.8)), Color8(30, 30, 30))
 		"none":
 			pass
+	if "numeral" in kt.get("marks", []) and C.depth(float(R.a), 1.0, 0.0) < -0.3:   # ace number on the back of the pack
+		_digit(cv, _p(R, Vector3(bx - 1.0, 0, hz + 3.0)), int(kt.get("ace", 1)), Z)
+
+
+## Ace number (rbfix12): a gold 3 x 5 digit, drawn the right way round (the old picture's table was mirrored).
+## Stroke 1 px at 1x (the 1x torso is about 5 x 4 px, a 2 px stroke digit needs 5 x 7 px or more) and 2 px on the
+## hi-def sheet (6 x 10 px digit). Screen-space, centred on c.
+const DIGIT := {1: [".#.", "##.", ".#.", ".#.", "###"], 2: ["##.", "..#", ".#.", "#..", "###"],
+	3: ["##.", "..#", ".#.", "..#", "##."], 4: ["#.#", "#.#", "###", "..#", "..#"], 5: ["###", "#..", "##.", "..#", "##."],
+	6: [".##", "#..", "###", "#.#", "###"], 7: ["###", "..#", ".#.", ".#.", ".#."], 8: ["###", "#.#", "###", "#.#", "###"],
+	9: ["###", "#.#", "###", "..#", "##."]}
+
+
+static func _digit(cv, c: Vector2, n: int, Z: float) -> void:
+	var g: Array = DIGIT.get(clampi(n, 1, 9), DIGIT[1])
+	var s := int(maxf(1.0, roundf(Z)))
+	var x0 := int(roundf(c.x)) - (3 * s) / 2
+	var y0 := int(roundf(c.y)) - (5 * s) / 2
+	cv.team = false
+	for r in 5:
+		for q in 3:
+			if String(g[r])[q] == "#":
+				cv.rect(x0 + q * s, y0 + r * s, s, s, GOLD)
+
+
+## Colour ramp for the Shadow soldiers (rbfix12): C.ramp, with dark colours lifted so the figures read like the
+## Human A / B soldiers while staying the darkest faction (idle frame, 8 rows, opaque pixels: Shadow median 32 / p90
+## 88 before, Human A 62 / 121, Human B 60 / 122). A base darker than luminance 78 gets mid = 0.5 Y + 39 (same hue),
+## lit and glint +36 / +66 above it, shade and deep at 0.8 / 0.6 of it. Brighter colours keep C.ramp.
+static func _ramp(base: Color) -> Array:
+	var y := (0.299 * base.r + 0.587 * base.g + 0.114 * base.b) * 255.0
+	if y >= 78.0:
+		return C.ramp(base)
+	var ym := 0.5 * y + 39.0
+	var k := ym / maxf(y, 1.0)
+	var m := Color(clampf(base.r * k, 0.0, 1.0), clampf(base.g * k, 0.0, 1.0), clampf(base.b * k, 0.0, 1.0), base.a)
+	return [C._tone(m, 0.60, C.COLD, 0.10, 0.06), C._tone(m, 0.80, C.COLD, 0.05, 0.03), m,
+		C._tone(m, (ym + 36.0) / ym, C.WARM, 0.04, -0.04), C._tone(m, (ym + 66.0) / ym, C.WARM, 0.08, -0.12)]
 
 
 ## Things in the left hand: the broker's case, the sapper's satchel (at the hip).
@@ -1399,9 +1432,9 @@ static func _carried(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float)
 			if f.begins_with("die_") or f.begins_with("crawl") or f.begins_with("throw") or f.begins_with("reload") or f.begins_with("fire"):
 				var g := Vector3(1.6, -2.6, 0.9) if not f.begins_with("die_") else Vector3(2.4, -3.0, 0.9)
 				var R0 := {"a": R.a, "o": R.o, "tilt": 0.0, "bob": 0.0, "sc": R.sc}
-				C.tube(cv, _p(R0, g), _p(R0, g + Vector3(0, -0.2, 1.4)), 1.25 * Z, C.ramp(BROWN))   # set down
+				C.tube(cv, _p(R0, g), _p(R0, g + Vector3(0, -0.2, 1.4)), 1.25 * Z, _ramp(BROWN))   # set down
 				return
-			C.tube(cv, _p(R, lh + Vector3(0, -0.2, -1.3)), _p(R, lh + Vector3(0, -0.2, -2.7)), 1.3 * Z, C.ramp(BROWN))
+			C.tube(cv, _p(R, lh + Vector3(0, -0.2, -1.3)), _p(R, lh + Vector3(0, -0.2, -2.7)), 1.3 * Z, _ramp(BROWN))
 			_rod(cv, Z, _p(R, lh + Vector3(0, -0.2, -0.2)), _p(R, lh + Vector3(0, -0.2, -1.2)), Color8(40, 30, 20))
 		"tablet":   # ruggedised tablet strapped to the left forearm, screen lit
 			if f.begins_with("die_") or f.begins_with("crawl"):
@@ -1413,7 +1446,7 @@ static func _carried(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float)
 		"satchel":
 			var hz: float = J.hz
 			var lean: float = J.lean
-			C.tube(cv, _p(R, Vector3(lean * 0.2 + 0.4, -2.4, hz + 0.2)), _p(R, Vector3(lean * 0.2 + 0.4, -2.4, hz - 1.6)), 1.15 * Z, C.ramp(Color8(96, 86, 62)))
+			C.tube(cv, _p(R, Vector3(lean * 0.2 + 0.4, -2.4, hz + 0.2)), _p(R, Vector3(lean * 0.2 + 0.4, -2.4, hz - 1.6)), 1.15 * Z, _ramp(Color8(96, 86, 62)))
 			_rod(cv, Z, _p(R, Vector3(lean + 0.6, 2.0, hz + 4.8)), _p(R, Vector3(lean * 0.2 + 0.6, -2.4, hz + 0.2)), Color8(60, 54, 40))
 
 
@@ -1423,7 +1456,7 @@ static func _fx(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float) -> v
 	var rh: Vector3 = J.rh
 	var wb: Vector3 = J.get("wb", Vector3.ZERO)
 	var wt: Vector3 = J.get("wt", Vector3.ZERO)
-	var gm: Array = C.ramp(GR.GUNM)
+	var gm: Array = _ramp(GR.GUNM)
 	cv.team = false
 	match String(J.fx):
 		"brass":
@@ -1438,26 +1471,26 @@ static func _fx(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float) -> v
 		"mag_in", "pmag_in":
 			C.tube(cv, _p(R, lh), _p(R, lh + Vector3(0.1, 0, 1.0)), 0.5 * Z, gm)
 		"nade_hand":
-			C.blob(cv, _p(R, rh + Vector3(-0.3, 0, 0.5)), 0.75 * Z, C.ramp(RI.NADE))
+			C.blob(cv, _p(R, rh + Vector3(-0.3, 0, 0.5)), 0.75 * Z, _ramp(RI.NADE))
 		"nade_fly":
 			var g := Vector3(float(J.lean) + 5.4, 0.2, float(J.hz) + 7.6)
-			C.blob(cv, _p(R, g), 0.75 * Z, C.ramp(RI.NADE))
+			C.blob(cv, _p(R, g), 0.75 * Z, _ramp(RI.NADE))
 			cv.line_v(_p(R, g - Vector3(2.2, 0, 1.0)), _p(R, g - Vector3(0.9, 0, 0.4)), Color(0.86, 0.86, 0.8, 0.55))
 		"rpg_fire":   # rocket leaving the muzzle, flash, back-blast cone behind the venturi
 			var bk := _p(R, wb)
 			var mz := _p(R, wt)
 			var d := (mz - bk).normalized()
 			C.blob(cv, mz + d * 1.4 * Z, 1.5 * Z, [GR.FLASH_O, GR.FLASH_O, GR.FLASH, GR.FLASH, GR.FLASH])
-			C.blob(cv, mz + d * 4.2 * Z, 0.9 * Z, C.ramp(WARHEAD))
+			C.blob(cv, mz + d * 4.2 * Z, 0.9 * Z, _ramp(WARHEAD))
 			for i in 4:
 				C.blob(cv, bk - d * (1.6 + i * 1.5) * Z + Vector2(0, -0.3 * i * Z), (1.0 + i * 0.45) * Z,
-					[GR.FLASH_O, GR.FLASH, Color8(200, 196, 184), Color8(220, 216, 206), Color8(236, 234, 226)] if i < 2 else C.ramp(Color8(196, 192, 182)))
+					[GR.FLASH_O, GR.FLASH, Color8(200, 196, 184), Color8(220, 216, 206), Color8(236, 234, 226)] if i < 2 else _ramp(Color8(196, 192, 182)))
 		"rpg_smoke":  # rocket gone; smoke hanging behind and a trail ahead
 			var bk := _p(R, wb)
 			var mz := _p(R, wt)
 			var d := (mz - bk).normalized()
 			for i in 3:
-				C.blob(cv, bk - d * (2.4 + i * 1.8) * Z + Vector2(0, -0.6 * i * Z), (1.3 + i * 0.4) * Z, C.ramp(Color8(176, 174, 166)))
+				C.blob(cv, bk - d * (2.4 + i * 1.8) * Z + Vector2(0, -0.6 * i * Z), (1.3 + i * 0.4) * Z, _ramp(Color8(176, 174, 166)))
 			cv.line_v(mz + d * 1.0 * Z, mz + d * 7.0 * Z, Color(0.86, 0.84, 0.8, 0.6))
 		"wound":
 			var c := _p(R, Vector3(float(J.lean) + 1.8, 0.4, float(J.hz) + 3.6))

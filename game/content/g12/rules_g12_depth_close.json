@@ -1,0 +1,29 @@
+{
+  "_meta": "G12 close-out (depth12): vehicle upgrades (sim/systems/depth12.gd, only with depth: true) and vehicle crews (sim/systems/soldiers12.gd, only with careers: true).",
+  "rules": {
+    "g12_depth_veh": {
+      "upgrades": {
+        "applique": {"name": "Add-on armour", "cost": 250, "damage": 0.85, "text": "Bolt-on armour plates for every vehicle: they take 15% less damage."},
+        "smoke": {"name": "Smoke dischargers", "cost": 150, "acc": 0.6, "secs": 8, "reload": 45, "text": "A vehicle that is hit fires a smoke screen: shots at it are 40% worse for 8 s. Reloads in 45 s."},
+        "thermals": {"name": "Thermal sights", "cost": 200, "acc": 1.1, "text": "Every vehicle shoots 10% better."}
+      },
+      "vehicle_classes": ["vehicle", "hover", "amphibious"]
+    },
+    "g12_crews": {
+      "crewless_words": ["drone", "uav", "ugv", "ucav", "fpv", "robot", "purge_bot", "mule", "sentry", "aerostat", "supply_pod", "wingman", "decoy", "shade_dart", "rampart", "unmanned"],
+      "roles": {
+        "vehicle": {"armed": ["commander", "gunner", "driver"], "unarmed": ["commander", "driver"]},
+        "hover": {"armed": ["commander", "gunner", "driver"], "unarmed": ["commander", "driver"]},
+        "amphibious": {"armed": ["commander", "gunner", "driver"], "unarmed": ["commander", "driver"]},
+        "rail": {"armed": ["commander", "gunner", "driver"], "unarmed": ["commander", "driver"]},
+        "air_low": {"armed": ["pilot", "gunner"], "unarmed": ["pilot", "co-pilot"]},
+        "air": {"armed": ["pilot"], "unarmed": ["pilot"]},
+        "air_high": {"armed": ["pilot"], "unarmed": ["pilot"]},
+        "naval": {"armed": ["captain", "helmsman", "gunner"], "unarmed": ["captain", "helmsman"]},
+        "naval_small": {"armed": ["skipper", "helmsman", "gunner"], "unarmed": ["skipper", "helmsman"]}
+      },
+      "officer_roles": ["pilot", "captain"],
+      "officer_titles": ["Lt", "Lt", "Capt", "Capt", "Maj"]
+    }
+  }
+}

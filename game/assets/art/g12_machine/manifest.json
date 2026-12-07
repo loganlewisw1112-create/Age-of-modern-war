@@ -22,8 +22,8 @@
     "units/g71_m_arc_skimmer@2x.png": "46e0c15db1b331fcf1d7e8ff46a8213d",
     "units/g71_m_arc_skimmer@2x_mask.png": "7e4228722eca82cffd7b60139bdc9df6",
     "units/g71_m_arc_skimmer_mask.png": "248d655c24ee27dd74b5d4bec1a3b583",
-    "units/g71_m_arc_skimmer_spin.png": "47d8c291cb749808c9a0e931161fe457",
-    "units/g71_m_arc_skimmer_spin@2x.png": "0d469250345c5663d72235dd6baf6793",
+    "units/g71_m_arc_skimmer_spin.png": "8d173b8d8468946e037d3c3057a72df9",
+    "units/g71_m_arc_skimmer_spin@2x.png": "d3ad95f7d5197b288e5c574b5faa87fa",
     "units/g71_m_brute.png": "cc2f4b0b8e0edee92c6a0a44deb9eac4",
     "units/g71_m_brute@2x.png": "54c4cc6b02b37cb55a1576a8526ff09c",
     "units/g71_m_brute@2x_mask.png": "013758da629d38043d7d2bc1ca85e9b1",
@@ -52,8 +52,8 @@
     "units/g71_m_vault_spider@2x.png": "ad85684726da1e5300dd232a52e88ae5",
     "units/g71_m_vault_spider@2x_mask.png": "8e03d11b968b3344aae912bda4053485",
     "units/g71_m_vault_spider_mask.png": "13404af507ec2e9352ae0d2c95fe0b98",
-    "units/m_artillery_node.png": "63518bdb8e3937e5c5768a231eaa8333",
-    "units/m_artillery_node@2x.png": "639db1c864bfef8f58920ec45f1f844e",
+    "units/m_artillery_node.png": "c5f736375e2034f7b73f903f2236af73",
+    "units/m_artillery_node@2x.png": "1b3e56c0e848cabb78716a9041c6c062",
     "units/m_artillery_node@2x_mask.png": "f410c3639cad74ce0280e336600ed481",
     "units/m_artillery_node_mask.png": "3cbe1aaba0df9685cbd1e8ddbb1528b6",
     "units/m_breacher_crawler.png": "49f709c5390115cadd3ddee35d180811",
@@ -64,12 +64,12 @@
     "units/m_captain@2x.png": "3b7fc57d7eb32773a16d17f10e97a564",
     "units/m_captain@2x_mask.png": "f84070f92ccea0e38019837089ea8fb7",
     "units/m_captain_mask.png": "29183702ff4dea0e53cc21674a7713ab",
-    "units/m_ew_node.png": "e9b8c1fd82e2ebaca196e132e43d4c00",
-    "units/m_ew_node@2x.png": "b53611bc89375b9c2dac7e730a638edc",
+    "units/m_ew_node.png": "d2385abb45bec3f90a96c4ef498a8ff5",
+    "units/m_ew_node@2x.png": "c06945833320cecd55c5ac363a9cc64d",
     "units/m_ew_node@2x_mask.png": "8a9f5f23a188eff447df378269ebac09",
     "units/m_ew_node_mask.png": "5dbda0a7839f8b97085c0fbfd2d2efe7",
-    "units/m_hauler.png": "bf01169615129069314fa52a2d61a7fe",
-    "units/m_hauler@2x.png": "d3181cff46a4a4d0d585dda681416ceb",
+    "units/m_hauler.png": "ef4b69d80885847cc67ed8f5c8b91a8f",
+    "units/m_hauler@2x.png": "4bd1140d6a015f77575f6c0f486b4fa3",
     "units/m_hauler@2x_mask.png": "dbcc1669a16f9bc064c874357ae2cb69",
     "units/m_hauler_mask.png": "c9a864b96011cf46175c0796138aed66",
     "units/m_interceptor_swarm.png": "f27afbd31607eeb12f879792daaae45c",
@@ -78,8 +78,8 @@
     "units/m_interceptor_swarm_mask.png": "79a91a1004a9ee147a16cd01dc7b4c1d",
     "units/m_interceptor_swarm_shadow.png": "1eb04357d40fed8d4874e5642d577211",
     "units/m_interceptor_swarm_shadow8.png": "f1188e4359742ecd6579d4462dae0cdf",
-    "units/m_maint_swarm.png": "2617325c3040281f30de070dfb45aaa6",
-    "units/m_maint_swarm@2x.png": "00e711b5503c277fcd1065e0cb7e8557",
+    "units/m_maint_swarm.png": "5ad6225b2c9e6b1665c96ff2fc37a1a2",
+    "units/m_maint_swarm@2x.png": "54cbef14a9267b4f7501ba12ade4dfe9",
     "units/m_maint_swarm@2x_mask.png": "d4274ff6b623eaf258160adb7f6f52fc",
     "units/m_maint_swarm_mask.png": "0a20721c0c94b45503e5f756759405a5",
     "units/m_maint_swarm_spin.png": "949616b0adbf17103e90ffcd1993edf3",
@@ -2282,6 +2282,7 @@
           ],
           "roll": {
             "deg_per_frame": 20.0,
+            "marks": "three pale blocks on the tyre wall joined by dark spokes across the hub, on the move frames (CLOSE12)",
             "sym": 3,
             "wheel_r_m": 0.48
           }
@@ -2411,7 +2412,7 @@
       "g7": {
         "art": "G12 Machine redraw",
         "budget": 2097152,
-        "bytes": 1150120,
+        "bytes": 1151520,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -2904,6 +2905,7 @@
           ],
           "roll": {
             "deg_per_frame": 20.0,
+            "marks": "three pale blocks on the tyre wall joined by dark spokes across the hub, on the move frames (CLOSE12)",
             "sym": 3,
             "wheel_r_m": 0.55
           }
@@ -3063,6 +3065,7 @@
           ],
           "roll": {
             "deg_per_frame": 20.0,
+            "marks": "three pale blocks on the tyre wall joined by dark spokes across the hub, on the move frames (CLOSE12)",
             "sym": 3,
             "wheel_r_m": 0.434
           }
@@ -3418,8 +3421,9 @@
             "spin"
           ],
           "roll": {
-            "deg_per_frame": 20.0,
-            "sym": 3,
+            "deg_per_frame": 60.0,
+            "marks": "one pale block on the tyre wall and a dark spoke to the hub, on the move frames (CLOSE12)",
+            "sym": 1,
             "wheel_r_m": 0.2
           }
         },
@@ -3431,7 +3435,7 @@
           "m12_4",
           "m12_5"
         ],
-        "move12_tile": 9.549,
+        "move12_tile": 3.183,
         "muzzle": [
           [
             9,

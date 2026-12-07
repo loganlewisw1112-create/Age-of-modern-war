@@ -1,0 +1,113 @@
+{
+  "_meta": "G12 close-out timber (docs/g12/WOOD_DESIGNS.md, approved 2026-12-06): the three wood buildings, their gatherer vehicles and the vehicle rebuild entries. passable_for vehicle: the yard is open ground with a lane, so its vehicle can park and unload inside it. Used only with the Land use option (land: true); sim/systems/timber12.gd refuses the buildings otherwise. Numbers are provisional.",
+  "buildings": {
+    "a_timber_yard": {
+      "name": "Timber Yard",
+      "faction": "human_a",
+      "size": 4,
+      "hp": 900,
+      "armor": "building",
+      "sight": 6,
+      "power": 0,
+      "buildable": true,
+      "requires": [],
+      "cost": {"credits": 300, "salvage": 0, "ore": 0},
+      "build_time": 20,
+      "wood12": true,
+      "passable_for": ["vehicle"],
+      "produces": []
+    },
+    "b_sawmill": {
+      "name": "Sawmill",
+      "faction": "human_b",
+      "size": 4,
+      "hp": 1000,
+      "armor": "building",
+      "sight": 6,
+      "power": 0,
+      "buildable": true,
+      "requires": [],
+      "cost": {"credits": 300, "salvage": 0, "ore": 0},
+      "build_time": 20,
+      "wood12": true,
+      "passable_for": ["vehicle"],
+      "produces": []
+    },
+    "x_cutters_camp": {
+      "name": "Cutters Camp",
+      "faction": "shadow_coalition",
+      "stage_min": 1,
+      "size": 3,
+      "hp": 700,
+      "armor": "building",
+      "sight": 7,
+      "power": 0,
+      "buildable": true,
+      "requires": [],
+      "cost": {"credits": 250, "salvage": 0, "ore": 0},
+      "build_time": 18,
+      "wood12": true,
+      "passable_for": ["vehicle"],
+      "produces": []
+    }
+  },
+  "units": {
+    "a_timber_harwarder": {
+      "name": "Timber Harwarder",
+      "faction": "human_a",
+      "role": "timber",
+      "armor": "light",
+      "move_class": "vehicle",
+      "hp": 520,
+      "speed": 2.4,
+      "sight": 7,
+      "weapon": "",
+      "pop": 0,
+      "radius": 0.9,
+      "ammo_max": 0,
+      "leaves_wreck": true,
+      "components": {"mobility": 100, "weapon": 100, "sensors": 100},
+      "wood12": true
+    },
+    "b_feller_skidder": {
+      "name": "Feller-Skidder",
+      "faction": "human_b",
+      "role": "timber",
+      "armor": "light",
+      "move_class": "vehicle",
+      "hp": 640,
+      "speed": 2.0,
+      "sight": 7,
+      "weapon": "",
+      "pop": 0,
+      "radius": 0.9,
+      "ammo_max": 0,
+      "leaves_wreck": true,
+      "components": {"mobility": 100, "weapon": 100, "sensors": 100},
+      "wood12": true
+    },
+    "x_log_truck": {
+      "name": "Log Truck",
+      "faction": "shadow_coalition",
+      "stage_min": 1,
+      "role": "timber",
+      "armor": "light",
+      "move_class": "vehicle",
+      "hp": 380,
+      "speed": 3.0,
+      "sight": 7,
+      "weapon": "",
+      "pop": 0,
+      "radius": 0.7,
+      "ammo_max": 0,
+      "leaves_wreck": true,
+      "components": {"mobility": 100, "weapon": 100, "sensors": 100},
+      "wood12": true
+    }
+  },
+  "production": {
+    "a_timber_harwarder": {"name": "Timber Harwarder", "spawns": ["a_timber_harwarder"], "facility": "a_timber_yard", "cost": {"credits": 300, "salvage": 0, "ore": 0}, "train_time": 20, "hotkey": "H", "faction": "human_a"},
+    "b_feller_skidder": {"name": "Feller-Skidder", "spawns": ["b_feller_skidder"], "facility": "b_sawmill", "cost": {"credits": 300, "salvage": 0, "ore": 0}, "train_time": 20, "hotkey": "H", "faction": "human_b"},
+    "x_log_truck": {"name": "Log Truck", "spawns": ["x_log_truck"], "facility": "x_cutters_camp", "cost": {"credits": 240, "salvage": 0, "ore": 0}, "train_time": 18, "hotkey": "H", "faction": "shadow_coalition", "stage_min": 1}
+  }
+}

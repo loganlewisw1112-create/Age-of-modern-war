@@ -661,7 +661,9 @@
    "strip_len": 12,
    "hangar_light": "a_hangar_light",
    "hangar_heavy": "a_hangar_heavy",
-   "pad_slots": 2
+   "pad_slots": 2,
+   "vtol_spot": 5,
+   "_vtol_spot_note": "HELI12 (G12 close-out 2026-12-06, owner pick): a 5 x 5 tile (20 m) landing spot on the side of the base away from the apron, for craft wider than the 8 m base (the 19.6 m Overlord). sim/systems/airfield.gd spot / spot_field; drawn by tools/art/g5_bld_strip.gd (airfield.spot_pads)."
   },
   "a_airstrip": {
    "name": "Airstrip",
@@ -914,7 +916,7 @@
   },
   "b_helipad": {
    "name": "Helipad",
-   "size": 2,
+   "size": 3,
    "hp": 700,
    "armor": "building",
    "sight": 7,
@@ -978,7 +980,7 @@
   },
   "b_forward_helipad": {
    "name": "Forward Helipad",
-   "size": 2,
+   "size": 3,
    "hp": 450,
    "armor": "building",
    "sight": 7,
@@ -1117,6 +1119,16 @@
     "runway_offset": 1.5,
     "runway_gap": 4.0,
     "carrier_deck_len": 4.0
+   },
+   "_size_m_doc": "AIR12 (G12 close-out 2026-12-06): each rotorcraft / VTOL's size as drawn, in metres: the widest it is across its 8 facings in the landed frame (idle for craft with no landed frame), measured from the live sprites at 11.3 px per m. Used by Airfield.pad_fits (a VTOL never takes a pad narrower than itself) and by Air parking (two craft on one pad stand at least the larger size apart, never closer than the old 0.9 tile; a pad holds two only when that spacing plus the larger size fits across it). A craft not listed counts as its lz_size x 4 m. HELI12 (2026-12-06): cn_vanta_a 15.5 -> 14.3 and cn_vanta_b 16.0 -> 14.9 (both redrawn at 0.93 to fit the 15 m roof deck).",
+   "size_m": {
+    "a_attack_heli": 7.0, "a_transport_gunship": 7.0, "a_g71_conductor": 7.1, "a_g71_wingman": 2.1, "g71_ucav": 2.1, "g71_ew_drone": 1.9,
+    "a_vtol_dropship": 8.0, "a_overlord": 19.6, "cn_vanta_a": 14.3, "cn_vanta_b": 14.9, "cn_stealth_dropship": 20.2,
+    "a_cg_sensor_drone": 4.2, "a_cg_watch_rotor": 12.0, "a_cg_qrf_vtol": 16.6, "a_cg_cap_knife": 6.5, "a_cg_medevac_hook": 13.5,
+    "a_cg_decoy_flare": 1.8, "a_cg_shade_dart": 9.8,
+    "b_gunship": 7.7, "b_heavy_lift": 9.6, "b_vtol_dropship": 6.7,
+    "x_silent_rotor": 8.1, "x_stealth_transport": 7.4,
+    "m_hornet": 8.5, "m_harrier": 10.4, "m_drone_carrier": 5.8, "m_lifter_drone": 6.5, "m_swarm_queen": 4.6, "m_mimic_drone": 1.9
    }
   }
  }

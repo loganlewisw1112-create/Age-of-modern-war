@@ -1,0 +1,57 @@
+{
+  "lane": "heli12",
+  "agent": "heli12 (first agent), stopped on budget.handoff_now at about 75 calls",
+  "brief": ".plan/s12/close12_briefs.md section '### heli12' (owner picks items 3 and 4), plus 'Shared facts for this wave'",
+  "background_run": {
+    "what": "five options-off hashes on the code as it is now (homes by room + Overlord spot + a_airfield vtol_spot), started 16:26Z, about 3-5 minutes",
+    "script": ".plan/s12/tmp/heli12/hash.sh a",
+    "logs": [
+      ".plan/s12/tmp/heli12/h_123_a.txt",
+      ".plan/s12/tmp/heli12/h_45_a.txt"
+    ],
+    "result_line": ".plan/s12/tmp/heli12/hash_a.txt (one line: the five hash=... values)",
+    "expected": "6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37",
+    "result": "DONE 16:3xZ: hash=6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37 - all five equal to expected, 0 script errors (code at handoff: homes by room, Overlord spot, a_airfield vtol_spot; art files do not affect hashes). Rerun at the end after step 3 (sim mounts)."
+  },
+  "done": [
+    "sim/systems/airfield.gd: HELI12 section after size_m_of: PARK_MIN, row_x, row_fits (moved from air.gd, same math), size_tiles, home_fits(w, fb, def_id, slot, own_id), homes_free(w, fb, def_id), _homes_free_of(w, fid, def_id). bind_home pad branch only takes a slot when home_fits. can_produce 'pad' branch counts _homes_free_of(spawned unit) minus queued pad items -> 'no_free_pad'. Parses.",
+    "sim/systems/airfield.gd: Overlord landing spot: _spot_rect(def, cell, facing) (n x n on the -perp side of the base: local axis -s/2..-s/2+n, perp -s/2-n..-s/2), spot(w, fb) -> Rect2, spot_field(w, e, at) -> field id when the field def has vtol_spot and size_m(e) > base size x 4 m, else -1. layout_for returns key 'spot'. site_ok refuses a site whose spot cells are off-map or not passable ('No room for the landing spot here.').",
+    "sim/systems/air.gd: _size_tiles/_row_x/_row_fits delegate to Airfield; home_room and the AIR12d _register branch removed (bind_home is room-aware, so a new craft never gets a slot it cannot stand on). _park: sfb = Airfield.spot_field(e, at), not when _spot_taken; skips pad_room and pad slot, sets f.spot12 = field. _pin_ground: f.spot12 -> spot centre. _lift and _land_beside erase spot12. pick71: mode 'spot' first when _spot_home(e) >= 0, spot free and landing_ok at the spot centre cell. rtb71: erases land_spot, mode 'spot' sets f.land_cell + f.land_spot, phase air, no alert. _land_here: land_spot and landing cell == spot centre cell -> _park at its home hangar (or the field). New helpers _spot_taken, _spot_home. rebase validate: a pad craft cannot rebase to a pad with homes_free <= 0. Parses.",
+    "content/g5/air.json: a_airfield 'vtol_spot': 5 plus '_vtol_spot_note'. JSON loads.",
+    "tools/art/g7_vanta.gd: SCALE12 0.93, _scale12(S, k) scales every scene (frames and wreck) about the ground point; manifest size_m and mounts_m are the scaled values (_m12). Parses. Scratch preview .plan/s12/tmp/heli12/vprev/g7_vanta: cn_vanta_a landed 162 px = 14.3 m (live sheet 175 px = 15.5 m). Measure tool: python .plan/s12/tmp/heli12/mw.py <group dir> <unit id>.",
+    "tools/art/g12_rb_air8_models.gd: cn_vanta_b UNITS entry 'scale': 0.93 and scale_note. Parses. Not yet built or measured.",
+    "First status named the generators: Vanta = tools/art/g7_vanta.gd (cn_vanta_a and the loadout sheets, group g7_vanta) and tools/art/g12_rb_air8_models.gd vanta_b built by tools/art/g12_fit.gd (cn_vanta_b, group g12_fit); a_airfield = tools/art/g5_bld.gd with its airfield ground art in tools/art/g5_bld_strip.gd (group g5_bld)."
+  ],
+  "left": [
+    "1. DONE: hashes 5/5 equal on the handoff code (.plan/s12/tmp/heli12/hash_a.txt). Rerun once at the end on the final code.",
+    "2. Scratch-build cn_vanta_b: \"$G\" --headless --path . -s tools/art/g12_rb_run.gd -- --ids=cn_vanta_b \"--out=$W/.plan/s12/tmp/heli12/rb\" and measure the landed frame with mw.py (target <= 15.0 m; was 16.0 m).",
+    "3. Sim mounts: content/g7/defs_g7_vanta.json rules.g7_vanta.mounts times 0.93 (nose [5.21, 0.0, 0.74], side [0.56, 1.63, 1.02], rear [-5.58, 0.0, 1.26]) so sim muzzle points match the smaller drawing; update the cn_vanta_a _lz_note text. Then content/g5/air.json rules.g5_air.size_m cn_vanta_a and cn_vanta_b to the new measured values (A 14.3 from the preview; B from step 2) and the _size_m_doc line.",
+    "4. Spot art: tools/art/g5_bld_strip.gd build(): add sec['spot_pads'] = {style 'a': {'0'..'3': {file, pivot}}}: a 5 x 5 tile flat pad (concrete, white edge line, yellow touchdown circle, edge lights), drawn like apron() but 5 tiles. Then post need for presentation/art/g6_vis.gd apron_tiles(af): after the slot loop, if af.def has a layout spot (Airfield.layout_for(String(af.def), Vector2i(Vector2(af.pos) - Vector2(af.size, af.size) * 0.5), int(af.facing_i)).spot has area) and blk.spot_pads[style][facing] exists, append [spot centre, file, pivot]. g6_vis may need to preload sim/systems/airfield.gd (pure static, Content only).",
+    "5. Post need test.airfield (owner authorised): tests/test_airfield.gd test_no_free_pad_blocks_helicopter_purchase lines 155-157 become: check_eq(int(w.entities[h1].air_home), pad, \"heli 1 home pad\") / check_eq(int(w.entities[h2].get(\"air_home\", -1)), -1, \"a small helipad is home to one helicopter: no home for the second\") / check_eq(Airfield.can_produce(w, 0, \"a_attack_heli\"), \"no_free_pad\", \"one helicopter on a small helipad -> no_free_pad\"). Line 151 (free_slots(w, pad).pad == 2) still holds: free_slots stays the raw slot count.",
+    "6. New tests/test_heli12.gd: (a) a_helipad: one attack heli homed -> can_produce no_free_pad and a production queue refused; (b) two a_g71_wingman drones both homed on one a_helipad (2.1 m fits two); (c) homes_free on a wider pad (FARP 4x4 has home_ok false, so use a_airfield? its base is 8 m: one heli) or a counterghost pad, pick one whose size fits two; (d) Overlord: spawn a_airfield + a_hangar_heavy + a_air_tower at stage 10, produce a_overlord through queue_unit, check it stands on Airfield.spot(...).get_center(), take_off, fly 15 tiles, set fuel low or ammo 0, run until landed, check it is back on the spot centre and air_at is its hangar; (e) layout_for('a_airfield').spot is 5 x 5 and does not overlap base, apron or runways for all 4 facings and extra strips 0..3.",
+    "7. Regen under lock (post fact lock.assets_regen, run_in_background, status every 4 minutes, unlock after): tools/art/g7_vanta.gd (whole group, default args), tools/art/g12_fit.gd -- --only=cn_vanta_b, tools/art/g5_bld_gen.gd or the g5_bld entry point bld12b used (see docs/g12/BUILDING_SIZES.md checks). Before each, snapshot the group manifest md5s and confirm only the intended files changed. Then ANIM12/HD12/MOTION12 checks for cn_vanta_b and art tests test_vanta7, test_art_g5_air, test_art_g5_bld (+ any a_airfield art test).",
+    "8. Matches: Overlord built at a_airfield lands on the spot and returns to it (probe in .plan/s12/tmp/heli12/); Vanta lands on its 15 m roof deck (see .plan/s12/tmp/air12/home_probe.gd and look_build.gd for patterns).",
+    "9. Checks: the five hashes again on the final code; the 29 air tests (list in close12 shared facts; runner pattern .plan/s12/tmp/air12c/run29.sh); fix12's 71 tests (.plan/s12/tmp/fix12/batch0..4.txt); test_heli12. test_vtol8 return test may change because LP Loyal Wingman drones no longer get a home on a helicopter's pad (they hover with no home; refuel as visitors).",
+    "10. Write-up: docs/g12/close12/heli12.md (new) and docs/g12/BUILDING_SIZES.md air part ('Not done' bullets on Vanta, Overlord, 2-slot pads now done). Note: fix12's pad-mate rule (_mate_holds71) is kept; it now fires only for saves made before HELI12 (two craft already homed on one small pad); visitors on a home pad still make the home craft hold (AIRFIX71). g12_wrecks wreck sheets for the Vanta are not scaled (another group).",
+    "11. Post done heli12 with summary, check line, files."
+  ],
+  "exact_next_step": "Step 2: scratch-build cn_vanta_b with tools/art/g12_rb_run.gd and measure it with .plan/s12/tmp/heli12/mw.py",
+  "files_touched": [
+    "sim/systems/airfield.gd",
+    "sim/systems/air.gd",
+    "content/g5/air.json",
+    "tools/art/g7_vanta.gd",
+    "tools/art/g12_rb_air8_models.gd",
+    ".plan/s12/tmp/heli12/hash.sh",
+    ".plan/s12/tmp/heli12/mw.py",
+    ".plan/s12/tmp/heli12/vprev/ (scratch preview, not assets)"
+  ],
+  "not_touched_yet": [
+    "content/g7/defs_g7_vanta.json",
+    "tools/art/g5_bld_strip.gd",
+    "tests/test_heli12.gd",
+    "docs/g12/BUILDING_SIZES.md",
+    "docs/g12/close12/heli12.md",
+    "assets/ (no regen run)"
+  ]
+}

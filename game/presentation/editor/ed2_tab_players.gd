@@ -11,7 +11,9 @@ const M = preload("res://presentation/editor/ed2_model.gd")
 const Symmetry = preload("res://presentation/editor/symmetry.gd")
 const G3bData = preload("res://presentation/hud/g3b_data.gd")
 const KINDS := ["Human", "AI", "Closed"]
-const STOCK_KEYS := ["salvage", "ore", "fuel", "ammo"]
+const STOCK_KEYS := ["salvage", "ore", "fuel", "ammo", "timber", "food"]   # G12: timber added; food12: food (land use; empty = the default 200)
+const CREDITS_MAX := 1000000   # G12: was 50,000
+const UNLIMITED_TIP := "This player never runs short of anything in the match: credits, salvage, ore, fuel, ammo, timber, food and every other resource; an Unlimited side is never hungry. Saved with the map."
 
 var ed
 var rows: Array = []              # per slot: {kind, faction, team, color, stage, credits, diff, stock{}, start, chip}
@@ -101,20 +103,28 @@ func _make_row(s: int) -> Dictionary:
 	r.stage = _opt(l2, snames, "ED2P%dStage" % s, _changed.bind(s, "stage"))
 	var l3 := HFlowContainer.new()
 	box.add_child(l3)
-	r.credits = _spin(l3, 0, 50000, 250, "ED2P%dCredits" % s, "Starting credits", _changed.bind(s, "credits"))
+	r.credits = _spin(l3, 0, CREDITS_MAX, 250, "ED2P%dCredits" % s, "Starting credits (up to 1,000,000)", _changed.bind(s, "credits"))
+	r.credits.custom_minimum_size = Vector2(104, 0)   # room for seven digits
 	var dn: Array = []
 	for d in _diffs:
 		dn.append(String(d).capitalize())
 	r.diff = _opt(l3, dn, "ED2P%dDiff" % s, _changed.bind(s, "diff"))
 	r.start_btn = W.button(l3, "Set start", arm_start.bind(s), "Then click the map")
 	r.start_btn.name = "ED2P%dStart" % s
+	r.unl = CheckBox.new()   # G12: the "Unlimited" player (MapIO side cfg unlimited)
+	r.unl.name = "ED2P%dUnlimited" % s
+	r.unl.text = "Unlimited"
+	r.unl.tooltip_text = UNLIMITED_TIP
+	r.unl.focus_mode = Control.FOCUS_NONE
+	r.unl.toggled.connect(func(_on): _fire(_changed.bind(s, "unlimited")))
+	l3.add_child(r.unl)
 	var l4 := GridContainer.new()   # label + spin pairs stay together (a flow row split them)
 	l4.columns = 4
 	box.add_child(l4)
 	r.stock = {}
 	for k in STOCK_KEYS:
 		l4.add_child(HT.make_label(k.capitalize(), HT.DIM, 12))
-		r.stock[k] = _spin(l4, 0, 20000, 50, "ED2P%dStock_%s" % [s, k], "Start stock: %s" % k, _changed.bind(s, "stock"))
+		r.stock[k] = _spin(l4, 0, 20000, 50, "ED2P%dStock_%s" % [s, k], ("Start stock: food (Land use on; 0 = the default 200)" if k == "food" else "Start stock: %s" % k), _changed.bind(s, "stock"))
 	r.start_lbl = HT.make_label("", HT.DIM, 12)
 	box.add_child(r.start_lbl)
 	return r
@@ -154,6 +164,8 @@ func refresh() -> void:
 		for k in ["faction", "team", "color", "stage", "diff", "start_btn"]:
 			r[k].disabled = not open
 		(r.credits as SpinBox).editable = open
+		(r.unl as CheckBox).disabled = not open
+		(r.unl as CheckBox).button_pressed = open and bool(players()[i].get("unlimited", false))
 		for k in STOCK_KEYS:
 			(r.stock[k] as SpinBox).editable = open
 		(r.box as Control).modulate = Color.WHITE if open else Color(1, 1, 1, 0.5)
@@ -210,6 +222,10 @@ func _changed(s: int, field: String) -> void:
 		p.stage = int(_stages[maxi(0, (r.stage as OptionButton).selected)]) if not _stages.is_empty() else 8
 		p.credits = int((r.credits as SpinBox).value)
 		p.difficulty = String(_diffs[maxi(0, (r.diff as OptionButton).selected)])
+		if (r.unl as CheckBox).button_pressed:
+			p.unlimited = true
+		else:
+			p.erase("unlimited")   # off = the key is absent, so the file and the match are as before
 		var st := {}
 		for k in STOCK_KEYS:
 			if int((r.stock[k] as SpinBox).value) > 0:

@@ -340,10 +340,10 @@ static func _econ(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, g: Dic
 				continue
 			if U.blocked(st, w, "air:build:" + d):
 				continue
-			if afford(w, fid, Content.building(d).get("cost", {}), HEADROOM):
+			if afford(w, fid, w.cost_of(fid, d), HEADROOM):
 				build_near(w, fid, st, ctx, d, anchor, int(pair[1]), String(pair[2]))
 			else:
-				hold(st, Content.building(d).get("cost", {}), HEADROOM)
+				hold(st, w.cost_of(fid, d), HEADROOM)
 			return
 		return
 	if not bool(fb.built):
@@ -352,11 +352,11 @@ static func _econ(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, g: Dic
 	var pl := plan(w, fid, fd, g)
 	var side := Vector2(-dir.y, dir.x)
 	if String(fd.tower) != "" and count_def(ctx, String(fd.tower)) == 0 and _needs(pl, "air_high") and U.available(w, fid, String(fd.tower)):
-		if afford(w, fid, Content.building(String(fd.tower)).get("cost", {}), HEADROOM):
+		if afford(w, fid, w.cost_of(fid, String(fd.tower)), HEADROOM):
 			build_near(w, fid, st, ctx, String(fd.tower), fpos - dir * 6.0, 0, "air tower for jets")
 		return
 	if String(fd.helipad) != "" and count_def(ctx, String(fd.helipad)) == 0 and _needs_facility(pl, String(fd.helipad)) and U.available(w, fid, String(fd.helipad)):
-		if afford(w, fid, Content.building(String(fd.helipad)).get("cost", {}), HEADROOM):
+		if afford(w, fid, w.cost_of(fid, String(fd.helipad)), HEADROOM):
 			build_near(w, fid, st, ctx, String(fd.helipad), fpos + side * 7.0, 0, "helipad for helicopters")
 		return
 	if _engineers(w, fid, st, ctx, g, fb):
@@ -419,8 +419,8 @@ static func _hangars(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, g: 
 	var hdef := String(Content.building(String(fb.def)).get("hangar_heavy" if cls == "heavy" else "hangar_light", ""))
 	if hdef == "":
 		return false
-	if not afford(w, fid, Content.building(hdef).get("cost", {}), HEADROOM):
-		hold(st, Content.building(hdef).get("cost", {}), HEADROOM)
+	if not afford(w, fid, w.cost_of(fid, hdef), HEADROOM):
+		hold(st, w.cost_of(fid, hdef), HEADROOM)
 		return true   # save up: the aircraft wait for their hangar
 	if U.submit(w, fid, st, {"type": "build_hangar", "building_id": int(fb.id), "class": cls}, "air:hangar"):
 		g.hangars = int(g.hangars) + 1

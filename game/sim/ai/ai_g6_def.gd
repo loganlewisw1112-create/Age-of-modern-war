@@ -94,7 +94,7 @@ static func _defences(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, g:
 		var have := L.count_def(ctx, d)
 		if have >= int(row[1]):
 			continue
-		var cost: Dictionary = Content.building(d).get("cost", {})
+		var cost: Dictionary = w.cost_of(fid, d)
 		if int(cost.get("salvage", 0)) > 0 and U.salvage_scarce(w, fid, st):
 			continue
 		if L.build_at(w, fid, st, ctx, d, _anchor(w, fid, have + n), "g6:def:" + d):

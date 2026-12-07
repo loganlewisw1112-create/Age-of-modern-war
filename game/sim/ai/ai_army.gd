@@ -12,6 +12,7 @@ const G3 = preload("res://sim/ai/ai_g3.gd")
 const Stage = preload("res://sim/ai/ai_stage.gd")
 const AB = preload("res://sim/systems/ammo_bearer.gd")   # G6.1 (INTEG61, BEARER61 CR seq 333)
 const Lib = preload("res://sim/ai/ai_g6_lib.gd")
+const Tac12 = preload("res://sim/ai/tactical12.gd")  # G12 close-out (ai12): wave form-up and flank
 
 const DEFEND_RADIUS := 14.0
 const HIT_RADIUS := 16.0
@@ -287,6 +288,12 @@ static func manage_army(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary) 
 			Tac.release(w, fid, st, ctx, "wave stalled")
 			_move_all(w, fid, st, army, Vector2(st.rally), "regroup")
 			st.attack_group = []
+			return
+		if Tac12.drives_wave(w, fid):
+			# G12 (ai12): the tactical layer gathers this wave short of the target and brings it in from a flank
+			st.attack_via = Vector2(-1, -1)
+			Tac.release(w, fid, st, ctx, "tactical layer forms the wave up")
+			_reinforce(w, fid, st, ctx, army, group, trickle, thr / 2 if big_map else 0)
 			return
 		# AI6-2 lever b: big-map staging. The first time the wave closes to STAGE_DIST of an enemy
 		# base it halts and gathers (stragglers, reinforcements, artillery), then pushes together.

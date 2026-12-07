@@ -143,6 +143,9 @@ static func placement_error(w: SimWorld, fid: int, def_id: String, origin: Vecto
 		return "%s cannot be constructed." % nm
 	if w.factions.has(fid) and d.has("faction") and String(d.faction) != "shared" and String(d.faction) != String(w.factions[fid].faction_def):  # G6: shared defs
 		return "%s belongs to another faction." % nm
+	var wood_gate: String = SimWorld.Timber12.gate_place(w, fid, def_id, origin)   # G12 timber and farms: land use only; the Field Farm needs half its ground grass or dirt
+	if wood_gate != "":
+		return wood_gate
 	var gate := PData.unavailable_reason(w, fid, d)  # G3b: "Requires Stage 8" / "Requires research: X"
 	if gate != "":
 		return "%s: %s." % [nm, gate]
@@ -270,7 +273,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				var so: String = _airfield().site_ok(w, def_id, origin, fi)
 				if so != "":
 					return so
-			return w.can_afford(fid, Content.building(def_id).cost)
+			return w.can_afford(fid, w.cost_of(fid, def_id))   # G12 timber: the side's cost
 		"assist_build":
 			if _builders(w, cmd).is_empty():
 				return "Only work crews (engineers) can assist construction."
@@ -294,16 +297,21 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		"build":
 			var def_id := String(cmd.def)
 			var origin := Vector2i(cmd.origin)
-			var cost: Dictionary = Content.building(def_id).cost
+			var cost: Dictionary = w.cost_of(fid, def_id)   # G12 timber
 			if not w.spend(fid, cost, "build:" + def_id):
 				return
 			var bid := w.spawn_building(def_id, fid, origin, false)
 			var b: Dictionary = w.entities[bid]
 			b.paid = {"credits": int(cost.get("credits", 0)), "salvage": int(cost.get("salvage", 0)), "ore": int(cost.get("ore", 0))}
+			if int(cost.get("timber", 0)) > 0:
+				b.paid.timber = int(cost.timber)   # G12 timber: refunded like the rest
 			if cmd.has("facing_i"):
 				b.facing_i = int(cmd.facing_i)  # read by Airfield.layout / strip layout; absent = facing 0 (G5)
 			w.emit("ConstructionStarted", {"building_id": bid, "def": def_id, "owner": fid})
 			_order_builders(w, cmd, bid)
+			if bool(w.cfg.get("instant_build", false)):   # G12 map editor Test Play "Instant build": done at once
+				b.hp = float(b.max_hp)
+				_finish(w, b)
 		"assist_build":
 			_order_builders(w, cmd, int(cmd.target_id))
 		"cancel_building":
@@ -357,17 +365,22 @@ static func build_step(w: SimWorld, e: Dictionary) -> void:
 		var bp := float(Content.unit(e.def).get("build_power", 1.0))
 		var bt := maxf(float(Content.building(b.def).get("build_time", 1)) * w.econ("build_time_mult"), 0.001)  # G3a profile
 		var before := float(b.progress)
-		var after := minf(1.0, before + bp * SimWorld.DT / bt)
+		var after := 1.0 if w.cfg.has("instant_build") and bool(w.cfg.instant_build) else minf(1.0, before + bp * SimWorld.DT / bt)   # G12 editor "Instant build": a placed foundation finishes on the first touch
 		b.progress = after
 		b.hp = minf(float(b.max_hp), float(b.hp) + (after - before) * float(b.max_hp) * 0.9)
 		if after >= 1.0 - 0.000001:
-			b.progress = 1.0
-			b.built = true
-			if b.def == Understrike11.ENTRANCE:
-				Understrike11.open_first_floor(w, b)
-			if float(b.hp) > float(b.max_hp) - 0.01:
-				b.hp = float(b.max_hp)   # absorb float rounding when undamaged
-			w.factions[int(b.owner)].stats.built += 1
-			w.emit("ConstructionCompleted", {"building_id": int(b.id), "def": b.def, "owner": int(b.owner)})
+			_finish(w, b)
 	else:
 		approach(w, e, b)
+
+
+## Completes building b (the last build step; G12 "Instant build" calls it as soon as the foundation is placed).
+static func _finish(w: SimWorld, b: Dictionary) -> void:
+	b.progress = 1.0
+	b.built = true
+	if b.def == Understrike11.ENTRANCE:
+		Understrike11.open_first_floor(w, b)
+	if float(b.hp) > float(b.max_hp) - 0.01:
+		b.hp = float(b.max_hp)   # absorb float rounding when undamaged
+	w.factions[int(b.owner)].stats.built += 1
+	w.emit("ConstructionCompleted", {"building_id": int(b.id), "def": b.def, "owner": int(b.owner)})

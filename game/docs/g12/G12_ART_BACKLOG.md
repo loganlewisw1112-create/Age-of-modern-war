@@ -1,6 +1,7 @@
 # G12 ART-05: art redraw backlog
 
-Status: **delivered for owner review (S1-03). Nothing in this list has been redrawn in this slice.**
+Status: **delivered for owner review (S1-03), then redrawn in slices 5a to 5d** (`../G12_LATER_SLICES.md`). The
+owner approved G12 in full on 2026-12-03. The counts below are the audit as first delivered, before the redraws.
 
 What was checked: all 552 unit and building definitions. For each one the tool looks up the picture the
 game really draws (after every art group is merged), its wreck, its command icon and its separate turret sheet, and

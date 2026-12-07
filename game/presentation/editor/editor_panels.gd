@@ -54,6 +54,23 @@ func build(editor) -> void:
 	redo_btn = W.button(tb, "Redo", ed.action_redo, "Redo (Ctrl+Y)")
 	W.button(tb, "Validate", ed.action_validate, "Check starts, reachability, placements")
 	W.button(tb, "Test Play", ed.action_test_play, "Play this map now, then come back")
+	# G12 Test Play options (ed2_scenario.run_test_play reads the editor metas; off = the match is as before). The two
+	# boxes sit in a small pop-up under one button so the top bar still fits the screen at UI scale 150%.
+	var tp_pop := PopupPanel.new()
+	tp_pop.name = "EdTestOptions"
+	var tp_box := VBoxContainer.new()
+	tp_pop.add_child(tp_box)
+	tb.add_child(tp_pop)
+	var tp_btn := W.button(tb, "Play options", func(): pass, "Test Play options: Instant build, Reveal map")
+	tp_btn.pressed.connect(func():
+		var p := tp_btn.get_screen_position() + Vector2(0.0, tp_btn.size.y * tp_btn.get_global_transform_with_canvas().get_scale().y)
+		tp_pop.popup(Rect2i(Vector2i(p), Vector2i(0, 0))))
+	var ib := W.check(tp_box, "Instant build", false, func(on: bool): ed.set_meta("tp_instant_build", on))
+	ib.name = "EdTestInstantBuild"
+	ib.tooltip_text = "Test Play: every building finishes the moment it is placed, for every player."
+	var rm := W.check(tp_box, "Reveal map", false, func(on: bool): ed.set_meta("tp_reveal_map", on))
+	rm.name = "EdTestRevealMap"
+	rm.tooltip_text = "Test Play: you see the whole map all match (no fog)."
 	live_btn = W.button(tb, "Live", ed.toggle_live, "Live (L): placed units fight right here; L again rewinds")
 	live_btn.toggle_mode = true
 	W.button(tb, "Exit", ed.action_exit, "Back to the main menu")

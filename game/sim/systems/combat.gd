@@ -47,6 +47,7 @@ const Inert7 = preload("res://sim/systems/inert7.gd")   # G7 LPPERF7: def-filter
 const Fortify = preload("res://sim/systems/fortify.gd")
 const Cards8a = preload("res://sim/systems/cards8a.gd")   # G7 CARDS8A (13.9c-48): defence card fire mode / priority
 const G4bMech = preload("res://sim/systems/g4b_mech.gd")  # G4b UNITS: concealment, ignite
+const Catalog12 = preload("res://sim/systems/catalog12.gd")  # pan12 (G12 close-out): Panthera pounce v light Machine units
 ## G6 PERF6 (CONTRACTS_G6 section 5.1): hit/splash damage_mult (next to _g4_mult), hit-roll accuracy_mult,
 ## acquisition + fire range_mult (_rm: hold/indirect scan radii, _pick, _engage, _return_fire, towers; the
 ## native scan radii are rescaled in _scan_rm), height LOS los_ok (_hlos, after the terrain line of fire;
@@ -143,6 +144,9 @@ static func stats(e: Dictionary) -> Dictionary:
 		"aa_low": bool(wd.get("anti_air_low", false)) or bool(wd.get("anti_air", false)),   # G5 section 3.6
 		"aa_high": bool(wd.get("anti_air_high", false)),
 		"naval_only": bool(wd.get("naval_only", false)),   # G6 NAVAL6: torpedoes hit naval ships only
+		"air_only": bool(wd.get("air_only", false)),   # fix12 (G12 close-out): air-to-air / SAM / flak / CIWS / MANPADS hit aircraft only
+		# fix12: an aircraft as Air.can_target sees one (is_air, or an "air..." move class: the G10 Counter-Ghost craft)
+		"air_t": e.kind == "unit" and (bool(d.get("is_air", false)) or String(d.get("move_class", "")).begins_with("air")),
 		"anti_drone": bool(wd.get("anti_drone", false)),
 		"indirect": bool(wd.get("indirect", false)),
 		"min_range": 0.0 if bool(wd.get("guided", false)) else float(wd.get("min_range", 0)),  # G3b STG4: guided
@@ -162,6 +166,8 @@ static func stats(e: Dictionary) -> Dictionary:
 	# (melee / demolition from the ground). Pure content, cached per def like the rest.
 	s["roof"] = e.kind == "building" and bool(d.get("roof_mount", false))
 	s["roof_out"] = e.kind == "unit" and Roof7.class_out(String(s.cls)) and not Roof7.shooter_air(e)
+	if wd.has("machine_light_mult"):
+		s["ml12"] = float(wd.machine_light_mult)   # pan12: damage x this on light Machine units (Catalog12.vs_machine_light)
 	_stats[key] = s
 	return s
 
@@ -169,6 +175,8 @@ static func stats(e: Dictionary) -> Dictionary:
 ## Damage one hit from shooter e would do to target t (weapon damage x armor table).
 static func shot_damage(e: Dictionary, t: Dictionary) -> float:
 	var s := stats(e)
+	if s.has("ml12"):
+		s = Catalog12.vs_machine_light(s, t)
 	return s.damage * Content.armor_mult(s.cls, stats(t).armor)
 
 
@@ -822,9 +830,12 @@ static func _dx_of(e: Dictionary, tabs: Dictionary) -> int:
 		var dcf: PackedInt32Array = tabs.dcf
 		var unit: bool = String(e.kind) == "unit"
 		dmr.append(float(s.min_range))
+		# fix12: bit 8 is also set for an air_only shooter. find.rs and act.rs have no air_only rule; on bit 8 the native
+		# find answers -2 and the native act hands the whole unit back, so the GDScript _find / _unit_tick (with
+		# _g5_ok's air_only rule) decide its target. Bit 8 is read only for the shooter (find0, act_pick).
 		dcf.append((1 if bool(s.is_air) else 0) \
 			| (2 if unit and bool(Content.unit(String(e.def)).get("naval_ship", false)) else 0) \
-			| (4 if bool(s.get("naval_only", false)) else 0) | (8 if bool(s.get("roof_out", false)) else 0) \
+			| (4 if bool(s.get("naval_only", false)) else 0) | (8 if bool(s.get("roof_out", false)) or bool(s.get("air_only", false)) else 0) \
 			| (16 if unit and Fog.Senses7._inf_def(String(e.def)) else 0) | (32 if unit else 0))
 		tabs.dmr = dmr
 		tabs.dcf = dcf
@@ -1058,6 +1069,11 @@ static func _landed(t: Dictionary) -> bool:
 ## G5 (CORE10K): the AIRSYS air rule for air targets + no direct fire at Wounded units. Call only
 ## after the G3a anti_air filter passed. True for every G4 target (no is_air rule change, no wounded).
 static func _g5_ok(s: Dictionary, t: Dictionary) -> bool:
+	# fix12 (G12 close-out): an air_only weapon never takes a ground unit, building or structure, the rule of Air.can_target
+	# (a landed aircraft stays a target). Before, combat asked Air.can_target only for air targets, so air-to-air missiles
+	# also hit tanks and buildings.
+	if bool(s.get("air_only", false)) and not (t.kind == "unit" and bool(stats(t).air_t)):
+		return false
 	# G6 (NAVAL6 CR naval6_torpedo_submerged, CONTRACTS_G6 section 11): naval_only weapons (torpedoes) hit
 	# naval ships only (same rule as Sonar.naval_target_ok). Only g6_torpedo carries the flag.
 	if s.get("naval_only", false) and not (t.kind == "unit" and bool(Content.unit(String(t.def)).get("naval_ship", false))):
@@ -1082,6 +1098,8 @@ static func _valid_target(w: SimWorld, fid: int, tid: int, s = null):
 		return null
 	var t = w.entities.get(tid)
 	if t != null and t.kind == "structure":
+		if s != null and bool(s.get("air_only", false)):
+			return null   # fix12: an air_only weapon never takes a bridge
 		return t if String(t.get("state", "")) != "ruined" and Fog.is_visible(w, fid, t.pos) else null  # explicit attack on the bridge only (C2: a ruin is never a target)
 	if t == null or (t.kind != "unit" and t.kind != "building") or not w.is_enemy(fid, int(t.owner)):
 		return null
@@ -1097,8 +1115,9 @@ static func _valid_target(w: SimWorld, fid: int, tid: int, s = null):
 					return null
 				if not _g5_ok(s, t):
 					return null
-			elif (s.get("naval_only", false) and not bool(Content.unit(String(t.def)).get("naval_ship", false))) or (t.has("wounded") and bool(t.wounded)):
-				return null   # == _g5_ok for a ground unit
+			elif (s.get("naval_only", false) and not bool(Content.unit(String(t.def)).get("naval_ship", false))) or (t.has("wounded") and bool(t.wounded)) \
+					or (bool(s.get("air_only", false)) and not bool(ts.air_t)):
+				return null   # == _g5_ok for a ground unit (+ fix12: air_only)
 		elif not can_target(s, t):
 			return null
 	if _d71 and t.kind == "building" and SimWorld.Turrets71.disabled(w, t):
@@ -1172,8 +1191,9 @@ static func find_target(w: SimWorld, e: Dictionary, radius: float, grid: Diction
 						break
 					xx += step
 	var ro := bool(s.get("roof_out", false))   # G7 ROOF7
+	var ao := bool(s.get("air_only", false))   # fix12: an air_only weapon never takes a building
 	for b in blds:
-		if not w.is_enemy(fid, int(b.owner)):
+		if ao or not w.is_enemy(fid, int(b.owner)):
 			continue
 		var d := dist_to(p, b)
 		var d2 := d * d
@@ -1324,6 +1344,7 @@ static func _find(w: SimWorld, e: Dictionary, radius: float, grid: Dictionary, b
 	# the cells of its radius box (+1 tile margin), which hold every building with d <= radius. The pick is the
 	# (distance, id) minimum over the same legal set, independent of visit order (a repeat visit changes nothing).
 	var ro := bool(s.get("roof_out", false))   # G7 ROOF7
+	var ao := bool(s.get("air_only", false))   # fix12: an air_only weapon never takes a building
 	var ebs: Dictionary = ng.eb
 	var eb = ebs.get(fid)
 	if eb == null:
@@ -1344,7 +1365,7 @@ static func _find(w: SimWorld, e: Dictionary, radius: float, grid: Dictionary, b
 	for cy in range(cy0, cy1 + 1):
 		for cx in range(cx0, cx1 + 1):
 			var cell = ebc[cy * egw + cx]
-			if cell == null:
+			if cell == null or ao:
 				continue
 			for q in cell:
 				var b: Dictionary = q[0]
@@ -1834,7 +1855,7 @@ static func _engage(w: SimWorld, e: Dictionary, s: Dictionary, t: Dictionary, ca
 		if e.moving and not (e.has("ss8") and Stray8.stepping(w, e)):   # G7 STRAY8B: a fire-discipline sidestep finishes its few steps
 			Movement.stop_path(e)
 		_fire(w, e, s, t, true)  # line of fire just checked (positions unchanged since)
-	elif can_chase:
+	elif can_chase and not _dry_grounded(e):
 		var tp: Vector2 = t.pos
 		if d < mr:
 			# too close for indirect fire: back away along target -> shooter
@@ -1851,6 +1872,16 @@ static func _engage(w: SimWorld, e: Dictionary, s: Dictionary, t: Dictionary, ca
 			Movement.order_path(w, e, tp)
 			if SimIndex.profiling:
 				SimIndex.pt("eng.chase_path", tcp)
+
+
+## fix12 (G12 close-out): an aircraft on the ground with no ammo left (ammo_max > 0, ammo 0) does not chase a target it
+## cannot shoot. The chase made it move, Air lifts any grounded rotorcraft / VTOL that moves, it went straight back to its
+## pad to rearm and the chase lifted it again, every 2 ticks (the Overlord: 559 landings in 1080 s). Only the automatic
+## chase: a player's attack order still lifts it. The Vanta keeps ammo_max 0 (it fires from its Vanta7 mags).
+static func _dry_grounded(e: Dictionary) -> bool:
+	if not _landed(e) or String((e.get("order", {}) as Dictionary).get("type", "idle")) == "attack":
+		return false
+	return int(Content.unit(String(e.def)).get("ammo_max", 0)) > 0 and int(e.get("ammo", 1)) <= 0
 
 
 static func _tower_tick(w: SimWorld, b: Dictionary, grid: Dictionary, blds: Array) -> void:
@@ -2078,6 +2109,8 @@ static func _fire(w: SimWorld, e: Dictionary, s: Dictionary, t: Dictionary, los_
 	var a8p = Accuracy8.take_place() if hit else null
 	if a8p != null:
 		w.cache["a8p"] = a8p
+	if hit and s.has("ml12"):
+		s = Catalog12.vs_machine_light(s, t)   # pan12 (G12 close-out): the Panthera pounce does half damage to light Machine units
 	if SimIndex.profiling:
 		var tdm := Time.get_ticks_usec()
 		Damage.apply_hit(w, e, t, s, hit)
@@ -2226,12 +2259,16 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if not _seen(w, fid, t) and not Fog.Senses7.seen_now(w, fid, t):   # REGRESS7-2: exact sight for an explicit order
 		return "Target not visible."
 	var armed := false
+	var air_only := true   # fix12: every armed unit selected carries an air_only weapon
 	for id in cmd.get("unit_ids", []):
 		var e = w.entities.get(int(id))
 		if e != null and stats(e).weapon != "":
 			armed = true
+			air_only = air_only and bool(stats(e).air_only)
 			if can_target(stats(e), t):
 				return ""
+	if armed and air_only and not (t.kind == "unit" and bool(stats(t).air_t)):
+		return "Selected units can only engage aircraft."
 	return "Selected units cannot engage aircraft." if armed else "Selected units have no weapons."
 
 

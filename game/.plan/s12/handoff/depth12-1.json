@@ -1,0 +1,71 @@
+{
+  "lane": "depth12",
+  "reason": "guard directive budget.handoff_now at 121 calls (projected 542750 of 800000)",
+  "state": "every edited .gd file passes --check-only; tests/test_depth12_close.gd 11 of 11 pass; options-off hashes identical before and after; no Godot process of mine left running (my background test run was stopped part way, its two Godot processes ended)",
+  "fact_course_change_posted": "yes, fact depth12.course_change seq 1212 at 10:44Z",
+  "needs_posted": [
+    {"topic": "depth12.overlay_hook", "seq": 1207, "file": "presentation/match_view.gd", "what": "5 lines after add_child(overlay_layer): preload depth12_overlay.gd, name Depth12Overlay, z_index 5, add_child, setup(self)", "applied": "not yet at 10:54Z"},
+    {"topic": "depth12.command_hook", "seq": 1213, "file": "sim/world.gd", "what": "in _apply_due_commands, after _common_validate: if reason == \"\" and sys_state.has(\"depth12\"): Depth12.on_command(self, c)", "applied": "not yet at 10:54Z"}
+  ],
+  "tasks": {
+    "1_markers_badges": {
+      "done": "presentation/view/depth12_overlay.gd: red bracket + pointer over enemies marked for the player's team (blinks in the last 2 s); own soldiers get blue course pills (MK CQ FC BR), amber kit pill (SC CH RD), green bar while on a course, red 'course dropped: <reason>' for 6 s; nothing at far LOD or with depth off; redraws only when mv._runner.task_id < 0. items() returns what _draw paints; test_overlay_marks_and_badges builds it with stub view.",
+      "left": "overlay screenshot after the orchestrator applies depth12.overlay_hook; add its path to the Close-out section.",
+      "exact_next_step": "when fact need.applied names match_view.gd for depth12: W=$(pwd -W); timeout 120 \"$G\" --path . -- \"--load=$W/.plan/s12/tmp/depth12/shot.sav\" --debug-select=engineers --debug-depth12-page \"--autoshot=$W/.plan/s12/tmp/depth12/overlay.png\" --autoshot-delay=6 ; Read the png once (marks may have expired if the enemies died; the badges on the four selected trained soldiers should show)."
+    },
+    "2_course_hold": {
+      "done": "sim/systems/depth12.gd: train12 stops the soldier, order {type: course12} (combat then only returns fire; no auto-engage or chase); busy gets a 4th element (start tick); once a second the course drops with reason 'fired his weapon' (last_fired_tick >= start), 'left the barracks', 'barracks lost'; finish or drop sets order back to idle; rec.drop = [course, reason, tick] shown in the inspector for 30 s and in TrainingCancelled.reason; on_command(w, c) drops course soldiers from group orders (emits CourseHeld) and an order to course soldiers alone ends their course ('ordered away').",
+      "left": "group-order filtering works in a live match only after need depth12.command_hook is applied (tested by calling on_command directly). Until then a group order walks him off and the course drops as 'left the barracks'.",
+      "exact_next_step": "after the hook is applied: bash tests/run.sh --only=test_depth12_close,test_depth12 and rerun both hash scripts."
+    },
+    "3_vehicle_upgrades": {
+      "done": "content/g12/rules_g12_depth_close.json g12_depth_veh: applique 250 cr x0.85 damage, smoke 150 cr x0.6 to-hit for 8 s then 45 s reload (state depth12.smoke), thermals 200 cr x1.1 accuracy; ground vehicles = human move_class vehicle/hover/amphibious; vehicle factory = finished building whose produces has a move_class vehicle unit; same upgrade12 order ('Needs a vehicle factory.'); vehicle inspector lines (Fitted, Smoke screen up); three buttons on the Soldiers page; table in docs.",
+      "left": "nothing",
+      "exact_next_step": "none"
+    },
+    "4_vehicle_crews": {
+      "done": "sim/systems/soldiers12.gd (careers on only): crew_roles by move class (commander/gunner/driver; pilot/gunner; pilot; captain or skipper/helmsman/gunner), crewless by drone/unmanned/words; crew_of names from (seed, id, seat), lead +2 ranks, second +1, pilots/captains officer titles; st.veh {id: [kills, first tick, rank]}; vehicle kills counted; notable crew lost goes on fallen as '<lead> and crew (<vehicle>)' with crew list (CrewFallen event); crews() roll; inspector lines in presentation/ui6/realism_info.gd; AAR CREWS section.",
+      "left": "nothing",
+      "exact_next_step": "none"
+    },
+    "5_roll_screen": {
+      "done": "sim/systems/aar12.gd honours(w, fid) put in report.honours when careers on; presentation/menu/roll12_screen.gd (SOLDIERS, CREWS, THE FALLEN, Back/Esc); end_screen.gd Roll of honour button + open_roll(); debug flag --debug-roll12.",
+      "left": "nothing",
+      "exact_next_step": "none"
+    }
+  },
+  "hash_check": {
+    "scripts": [".plan/s12/tmp/depth12/hash_off.gd", ".plan/s12/tmp/depth12/hash_fight.gd"],
+    "before_equals_after": true,
+    "seed_12345_2400_ticks": "54f67a6bef57c258b3d4b50c60a79daf5e84e710e86e1e91501c6f386c12d11e",
+    "seed_777_2400_ticks": "9ed1b2fc4c9032d05646fb599545230bfab0e42f1bc3b5c589af5469be43cd1e",
+    "fight_seed_4242_1600_ticks": "21c16ecb0488c6cec8af663a55220ac9577641c1a8f69e74e496c6d3ac7de738"
+  },
+  "tests": {
+    "run": "bash tests/run.sh --only=test_depth12_close",
+    "result": "RESULT pass=11 fail=0 files=1 time_ms=11983",
+    "not_finished": "the brief's list (test_depth12,test_soldiers12,test_aar12,test_doctrine12,test_det7,test_ui3) plus tests naming edited files (test_ai12_depth,test_cine7,test_cnmission8,test_ops12,test_real61,test_scenario_ui12,test_squad7) was started in the background and stopped by me at handoff before it printed a result. Rerun it.",
+    "exact_next_step": "timeout 1500 bash tests/run.sh --only=test_depth12,test_soldiers12,test_aar12,test_doctrine12,test_det7,test_ui3,test_depth12_close,test_ai12_depth,test_cine7,test_cnmission8,test_ops12,test_real61,test_scenario_ui12,test_squad7 (run_in_background; post a status every 4 minutes)"
+  },
+  "screenshots": {
+    "taken_and_looked_at": [".plan/s12/tmp/depth12/roll_screen.png (roll of honour over the end screen: 4 soldiers, 2 crews, 0 fallen from a real staged fight)", ".plan/s12/tmp/depth12/soldiers_page.png (Soldiers page with Add-on armour, Smoke dischargers, Thermal sights greyed as bought)"],
+    "save_used": ".plan/s12/tmp/depth12/shot.sav (made by .plan/s12/tmp/depth12/make_save.gd, seed 4242, depth and careers on)",
+    "missing": "overlay.png: waits on need depth12.overlay_hook"
+  },
+  "writeup": "docs/g12/SOLDIER_DEPTH.md: vehicle upgrade table under 7g, Not done rewritten (AI use is lane ai12, docs/g12/close12/ai12.md), Close-out (2026-12-06) section with checks, full hashes, screenshots. Still to add: the test result lines of the full run and the overlay screenshot path.",
+  "finish_with": "post done depth12 {summary, check: test RESULT line, files}",
+  "files_touched": [
+    "sim/systems/depth12.gd",
+    "sim/systems/soldiers12.gd",
+    "sim/systems/aar12.gd",
+    "presentation/menu/end_screen.gd",
+    "presentation/ui6/realism_info.gd",
+    "presentation/hud/g2_commands.gd",
+    "presentation/view/depth12_overlay.gd (new)",
+    "presentation/menu/roll12_screen.gd (new)",
+    "content/g12/rules_g12_depth_close.json (new)",
+    "tests/test_depth12_close.gd (new)",
+    "docs/g12/SOLDIER_DEPTH.md",
+    ".plan/s12/tmp/depth12/ (scratch: hash scripts, list_units.gd, make_save.gd, shot.sav, pngs)"
+  ]
+}

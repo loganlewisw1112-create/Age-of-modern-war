@@ -322,6 +322,11 @@ func _init_view() -> void:
 	overlay_layer.mode = "over"
 	overlay_layer.z_index = 5
 	add_child(overlay_layer)
+	var depth12_over = preload("res://presentation/view/depth12_overlay.gd").new()   # G12 soldier depth: marks over marked enemies, course and kit badges
+	depth12_over.name = "Depth12Overlay"
+	depth12_over.z_index = 5
+	add_child(depth12_over)
+	depth12_over.setup(self)
 	g2.mv = self
 	g2_ground = G2Overlay.new()
 	g2_ground.mode = "ground"
@@ -939,7 +944,12 @@ func _ensure_facing_hint() -> void:
 	add_child(layer)
 	_facing_hint = Label.new()
 	_facing_hint.name = "FacingLabel"
-	_facing_hint.position = Vector2(12, 12)
+	# G12 close-out: centred just under the [F3] COMMAND button (command_layer.gd: x -60..60, y 46, 30 high), clear of
+	# the credits readout, the alerts feed and the drone corner feed (which sits right of the button)
+	_facing_hint.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_facing_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_facing_hint.custom_minimum_size = Vector2(160, 0)
+	_facing_hint.position = Vector2(-80, 80)
 	_facing_hint.add_theme_font_size_override("font_size", 14)
 	_facing_hint.add_theme_color_override("font_color", Color(0.92, 0.95, 0.88, 0.92))
 	_facing_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))

@@ -83,6 +83,7 @@ static func build(id: String, S: Array, T: Dictionary) -> void:
 		"a_g71_shield_dome": shield_dome(S, T)
 		"new_bomber_pad_bombs": bomber_pad_a(S, T)
 		"new_bomber_pad_swarm": bomber_pad_b(S, T)
+		"b_helipad", "b_forward_helipad", "b_hangar_light": build_b(id, S, T)   # close-out: rendered by g12_fit.gd
 
 
 # ------------------------------------------------------------------ helpers
@@ -1042,38 +1043,47 @@ static func kennel(S: Array, T: Dictionary) -> void:
 
 
 ## Seismic Bay: listening station on a 3 x 3 plot (G12 slice 11: sized for the Seismic Crawler it keeps). A low
-## earth-topped concrete bay 6 m deep with a 3.6 m wide, 3.1 m high service door, so the crawler drives in with room
-## to work round it; solar panels and a telemetry mast on the roof; wired to a line of white borehole sensor vaults
-## sunk in the ground, plus a steel calibration plate. After seismic vault and borehole stations and the buried
-## sensor lines used for tunnel detection.
+## earth-topped concrete bay. Close-out 2026-12-06: the bay is drawn round the crawler as it is drawn, thumper tower
+## up: 9.1 m deep and 5.2 m wide outside for the 7.0 m long, 2.8 m wide crawler (about 0.85 m clear at each end and
+## 1 m each side), and a service door 4.0 m wide and 5.3 m high, 0.6 m over the tower's 4.7 m top (was a 6 m bay
+## with a 3.1 m door that the tower could not pass). Solar panels and a telemetry mast on the roof; wired to a line of
+## white borehole sensor vaults sunk in the ground, plus a steel calibration plate. After seismic vault and borehole
+## stations and the buried sensor lines used for tunnel detection.
 static func seismic_bay(S: Array, T: Dictionary) -> void:
 	var gr := _slab(S, T, 3, EARTH)
 	var pt := M.part(S, 1)
-	L.bx(pt, T, -5.6, 0.4, -5.6, -1.2, 0.0, 3.6, L.rp(CONC))                                # crawler bay
-	L.bx(pt, T, -5.7, 0.5, -5.7, -1.1, 3.6, 3.85, L.rp(CONC_D))
-	L.bx(pt, T, -5.4, 0.2, -5.4, -1.4, 3.85, 4.2, L.rp(EARTH), Vector3(0.35, 0.35, 0.35))   # earth insulation on the roof
-	_door_f(pt, T, 0.4, -5.2, -1.6, 3.1)
-	_wf(pt, T, 0.4, -5.2, -1.6, 3.15, 3.4, HAZ)
-	_wr(pt, T, -4.9, -4.1, -1.2, 0.12, 2.1, DARK)
-	_wr(pt, T, -3.2, -1.2, -1.2, 1.7, 2.5, TEAMG, true)
-	M.dpx(pt, T, Vector3(-3.7, -1.17, 2.4), AMBER, Vector3(0, 1, 0))
-	_top(gr, T, 0.4, 3.4, -5.2, -1.6, 0.12, Color8(96, 98, 94))                             # hardstanding in front of the door
+	var wz := 5.9                                                                           # wall top
+	L.bx(pt, T, -5.7, 3.4, -5.7, -0.5, 0.0, wz, L.rp(CONC))                                 # crawler bay
+	L.bx(pt, T, -5.8, 3.5, -5.8, -0.4, wz, wz + 0.25, L.rp(CONC_D))
+	L.bx(pt, T, -5.5, 3.2, -5.5, -0.7, wz + 0.25, wz + 0.6, L.rp(EARTH), Vector3(0.35, 0.35, 0.35))   # earth insulation on the roof
+	_door_f(pt, T, 3.4, -5.1, -1.1, 5.3)
+	_wf(pt, T, 3.4, -5.1, -1.1, 5.35, 5.6, HAZ)
+	for r: float in [-5.1, -1.1]:
+		_wf(pt, T, 3.4, r - 0.12, r + 0.12, 0.12, 5.3, P.mul(CONC, 0.8))                       # door jambs
+	_wr(pt, T, -4.9, -4.0, -0.5, 0.12, 2.1, DARK)                                          # side door for the crew
+	_wr(pt, T, -2.6, -0.2, -0.5, 3.4, 4.4, TEAMG, true)
+	M.dpx(pt, T, Vector3(-3.5, -0.47, 2.4), AMBER, Vector3(0, 1, 0))
+	_top(gr, T, 3.4, 5.8, -5.3, -0.9, 0.12, Color8(96, 98, 94))                             # hardstanding in front of the door
 	var sol := Color8(40, 56, 92)
-	for r0: float in [-5.0, -3.4]:                                                          # solar panels
-		M.dpoly(pt, T, [Vector3(-1.0, r0, 4.25), Vector3(-1.0, r0 + 1.2, 4.25), Vector3(-2.4, r0 + 1.2, 4.9), Vector3(-2.4, r0, 4.9)], sol, Vector3(0.45, 0, 1))
-		M.dline(pt, T, Vector3(-1.7, r0, 4.57), Vector3(-1.7, r0 + 1.2, 4.57), Color8(96, 116, 150), Vector3(0.45, 0, 1))
-		M.dline(pt, T, Vector3(-1.0, r0 + 0.6, 4.25), Vector3(-2.4, r0 + 0.6, 4.9), Color8(96, 116, 150), Vector3(0.45, 0, 1))
-		L.rod(pt, T, Vector3(-2.4, r0 + 0.6, 4.1), Vector3(-2.4, r0 + 0.6, 4.9), 0.04, L.rp(STEEL_D), 3)
+	var sz := wz + 0.65
+	for e: Array in [[-1.0, -5.0], [-1.0, -3.4], [1.4, -5.0], [1.4, -3.4]]:                 # solar panels
+		var f0: float = e[0]
+		var r0: float = e[1]
+		M.dpoly(pt, T, [Vector3(f0, r0, sz), Vector3(f0, r0 + 1.2, sz), Vector3(f0 - 1.4, r0 + 1.2, sz + 0.65), Vector3(f0 - 1.4, r0, sz + 0.65)], sol, Vector3(0.45, 0, 1))
+		M.dline(pt, T, Vector3(f0 - 0.7, r0, sz + 0.32), Vector3(f0 - 0.7, r0 + 1.2, sz + 0.32), Color8(96, 116, 150), Vector3(0.45, 0, 1))
+		M.dline(pt, T, Vector3(f0, r0 + 0.6, sz), Vector3(f0 - 1.4, r0 + 0.6, sz + 0.65), Color8(96, 116, 150), Vector3(0.45, 0, 1))
+		L.rod(pt, T, Vector3(f0 - 1.4, r0 + 0.6, sz - 0.15), Vector3(f0 - 1.4, r0 + 0.6, sz + 0.65), 0.04, L.rp(STEEL_D), 3)
 	var ms := M.part(S, 2)
-	_lattice(ms, T, -4.9, -4.9, 3.85, 8.3, 0.3, 0.12)
-	for z: float in [7.1, 7.7]:
+	var mz := wz + 0.25
+	_lattice(ms, T, -4.9, -4.9, mz, mz + 3.6, 0.3, 0.12)
+	for z: float in [mz + 2.5, mz + 3.1]:
 		M.dline(ms, T, Vector3(-4.9, -4.9, z), Vector3(-3.8, -4.9, z), DARK)
 		for i in 3:
 			M.dline(ms, T, Vector3(-4.7 + i * 0.4, -5.1, z), Vector3(-4.7 + i * 0.4, -4.7, z), DARK)   # yagi
-	M.dpx(ms, T, Vector3(-4.9, -4.9, 8.45), RED)
+	M.dpx(ms, T, Vector3(-4.9, -4.9, mz + 3.75), RED)
 	var vt := M.part(S, 1)
 	var cab := Color8(34, 34, 32)
-	for e: Array in [[-3.8, 2.2], [0.0, 3.6], [3.9, 2.6]]:                                  # borehole vaults
+	for e: Array in [[-3.8, 2.2], [0.0, 3.6], [2.4, 4.2]]:                                  # borehole vaults
 		var vf: float = e[0]
 		var vr: float = e[1]
 		L.cylz(vt, T, vf, vr, 0.0, 0.2, 1.0, L.rp(CONC), 12)
@@ -1081,23 +1091,25 @@ static func seismic_bay(S: Array, T: Dictionary) -> void:
 		L.cylz(vt, T, vf, vr, 0.75, 1.1, 0.72, L.rp(WHITE), 12, {}, 0.45)
 		L.cylz(vt, T, vf, vr, 1.1, 1.22, 0.45, L.rp(WHITE), 12, {}, 0.15)
 		M.dpx(vt, T, Vector3(vf + 0.73, vr, 0.5), LENS, Vector3(1, 0, 0))
-		M.dline(gr, T, Vector3(vf - 0.6, vr - 0.9, 0.14), Vector3(-2.2, -1.15, 0.14), cab, Vector3(0, 0, 1))   # signal cables
-	L.cylz(vt, T, 3.7, 0.0, 0.0, 0.22, 0.95, L.rp(STEEL_D), 12)                             # calibration plate
+		M.dline(gr, T, Vector3(vf - 0.6, vr - 0.9, 0.14), Vector3(-2.2, -0.45, 0.14), cab, Vector3(0, 0, 1))   # signal cables
+	var cf := 4.0                                                                           # calibration plate, off the apron
+	var cr := 1.4
+	L.cylz(vt, T, cf, cr, 0.0, 0.22, 0.8, L.rp(STEEL_D), 12)
 	for i in 3:
-		var rr := 1.25 + i * 0.4
+		var rr := 1.05 + i * 0.3
 		for k in 16:
 			if k % 2 == 0:
 				var a := TAU * k / 16.0
 				var b := TAU * (k + 1) / 16.0
-				M.dline(gr, T, Vector3(3.7 + cos(a) * rr, sin(a) * rr, 0.14), Vector3(3.7 + cos(b) * rr, sin(b) * rr, 0.14), HAZ, Vector3(0, 0, 1))
+				M.dline(gr, T, Vector3(cf + cos(a) * rr, cr + sin(a) * rr, 0.14), Vector3(cf + cos(b) * rr, cr + sin(b) * rr, 0.14), HAZ, Vector3(0, 0, 1))
 	for i in 8:                                                                             # geophone stakes with flags
 		var f := -5.0 + i * 1.4
 		L.rod(vt, T, Vector3(f, 5.45, 0.0), Vector3(f, 5.45, 0.55), 0.03, L.rp(STEEL), 3)
 		M.dpx(vt, T, Vector3(f, 5.45, 0.6), Color8(226, 120, 40))
 	M.dline(gr, T, Vector3(-5.0, 5.45, 0.14), Vector3(4.8, 5.45, 0.14), cab, Vector3(0, 0, 1))
-	L.cylr(vt, T, 1.3, 0.55, -1.0, -0.4, 0.42, L.rp(DARK), 10)                              # cable drum beside the door
-	for s: float in [-1.0, -0.4]:
-		L.cylr(vt, T, 1.3, 0.55, s - 0.04, s + 0.04, 0.52, L.rp(OCHRE), 10)
+	L.cylr(vt, T, 4.9, 0.55, -0.9, -0.35, 0.42, L.rp(DARK), 10)                             # cable drum beside the door
+	for s: float in [-0.9, -0.35]:
+		L.cylr(vt, T, 4.9, 0.55, s - 0.04, s + 0.04, 0.52, L.rp(OCHRE), 10)
 
 
 # ------------------------------------------------------------------ air facilities
@@ -1271,11 +1283,8 @@ static func dart_pad(S: Array, T: Dictionary) -> void:
 	M.dline(sv, T, Vector3(2.1, -0.5, 0.6), Vector3(4.9, -0.5, dz - 0.3), Color8(28, 28, 28))
 	L.cylf(sv, T, -3.4, -1.6, 2.2, 0.75, L.rp(PALE), 10, {}, -1.0, 1.4)                     # fuel tank
 	L.rod(sv, T, Vector3(-4.9, -4.9, dz), Vector3(-4.9, -4.9, dz + 0.3), 0.04, L.rp(STEEL), 3)
-	var dT := M.sub(T, Vector3(0.1, 0.0, dz - 0.35), 0.0)
-	for e: Array in [[1.5, 0.0], [-1.6, 1.0], [-1.6, -1.0]]:                                # its three short legs
-		var p: Vector3 = Vector3(e[0], e[1], 0.36)
-		L.rod(M.part(S, 2), dT, p, p + Vector3(0, 0, 0.5), 0.07, L.rp(DARK), 4)
-	V.dart(S, dT)
+	# close-out 2026-12-06: no parked Dart on the deck. The game draws the real Dart there when one is home, so a
+	# Dart drawn into the picture showed two.
 
 
 ## Watch Helipad: mushroom tower on a 3 x 3 plot (G12 slice 11: the deck is 10 m across, wider than the Watch
@@ -1712,3 +1721,244 @@ static func _canister_pallet(pt: Dictionary, T: Dictionary, c: Vector3) -> void:
 		for k in 2:
 			M.dpx(pt, T, Vector3(c.x + 0.77, c.y - 0.3 + i * 0.3, c.z + 0.22 + k * 0.34), PALE, Vector3(1, 0, 0))
 	M.dline(pt, T, Vector3(c.x - 0.75, c.y + 0.5, c.z + 0.39), Vector3(c.x + 0.75, c.y + 0.5, c.z + 0.39), HAZ, Vector3(0, 1, 0))
+
+
+# ------------------------------------------------------------------ Human B airfields (close-out 2026-12-06)
+## Human B's helipad, forward helipad and light hangar, drawn as models to true scale. They replace the G5 drawings
+## with G12 fittings (tools/art/g12_fit.gd renders them into the g12_fit group, which the catalog takes over g5_bld).
+## The fittings the owner approved on the old pictures are kept on the models. Human B look: dark asphalt, rusted
+## steel, primer grey, khaki crates, sandbags. Pads follow helipad practice (FAA heliport design: the landing surface
+## at least one rotor diameter across, white edge line, yellow touchdown circle, white H, green edge lights, windsock
+## and floodlights off the surface); the forward pad is laid in interlocking aluminium matting panels, as field
+## helipads are. Sizes: [definition id, footprint size in tiles].
+const B_AIR := [["b_helipad", 3], ["b_forward_helipad", 3], ["b_hangar_light", 2]]
+const B_ASPH := Color8(64, 64, 60)
+const B_RUST := Color8(150, 84, 44)
+const B_PRIMER := Color8(98, 100, 92)
+const B_KHAKI := Color8(118, 102, 70)
+const B_SAND := Color8(150, 136, 100)
+const B_TARP := Color8(124, 112, 82)
+const B_CORR := Color8(124, 126, 120)
+const B_GREEN := Color8(96, 226, 116)
+const B_YEL := Color8(226, 186, 62)
+const B_ORANGE := Color8(232, 120, 40)
+
+
+## Human B builders: the light hangar takes its upgrade level (0..3); build() draws level 0.
+static func build_b(id: String, S: Array, T: Dictionary, lvl := 0) -> void:
+	match id:
+		"b_helipad": b_helipad(S, T)
+		"b_forward_helipad": b_fwd_helipad(S, T)
+		"b_hangar_light": b_hangar_light(S, T, lvl)
+
+
+static func _drum(pt: Dictionary, T: Dictionary, f: float, r: float, z: float, col: Color) -> void:
+	L.cylz(pt, T, f, r, z, z + 0.88, 0.29, L.rp(col), 9)
+	for h: float in [0.28, 0.6]:
+		L.cylz(pt, T, f, r, z + h, z + h + 0.03, 0.305, L.rp(P.mul(col, 0.8)), 9)   # rolling hoops
+
+
+static func _crates(pt: Dictionary, T: Dictionary, f: float, r: float, col: Color, team := false) -> void:
+	L.bx(pt, T, f - 0.45, f + 0.45, r - 0.75, r - 0.05, 0.0, 0.6, L.rp(col))
+	L.bx(pt, T, f - 0.45, f + 0.45, r + 0.05, r + 0.75, 0.0, 0.6, L.rp(P.mul(col, 0.92)))
+	L.bx(pt, T, f - 0.4, f + 0.4, r - 0.4, r + 0.4, 0.6, 1.15, L.rp(col))
+	for e: Array in [[r - 0.4, 0.15, 0.45], [r + 0.4, 0.15, 0.45], [r, 0.75, 1.0]]:
+		M.dline(pt, T, Vector3(f + 0.47, e[0] - 0.25, e[1]), Vector3(f + 0.47, e[0] + 0.25, e[2]), P.mul(col, 0.7), Vector3(1, 0, 0))   # battens
+	if team:
+		M.dpoly(pt, T, [Vector3(f - 0.42, r - 0.42, 1.17), Vector3(f + 0.42, r - 0.42, 1.17), Vector3(f + 0.42, r + 0.42, 1.17), Vector3(f - 0.42, r + 0.42, 1.17)],
+			TEAMG, Vector3(0, 0, 1), true)
+
+
+static func _windsock(pt: Dictionary, T: Dictionary, f: float, r: float, h: float) -> void:
+	L.rod(pt, T, Vector3(f, r, 0.0), Vector3(f, r, h), 0.05, L.rp(B_PRIMER), 4)
+	for i in 4:                                                                             # sock in orange and white bands
+		var c := Vector3(f - 0.15 - i * 0.32, r + 0.1 + i * 0.06, h - 0.1 - i * 0.06)
+		M.cyl(pt, T, c, Vector3(-1, 0.2, -0.15), 0.26 - i * 0.04, 0.16, 6, L.rp(B_ORANGE if i % 2 == 0 else WHITE), {"edge": false})
+	M.dpx(pt, T, Vector3(f, r, h + 0.12), RED)
+
+
+static func _sandbags(pt: Dictionary, T: Dictionary, f: float, r0: float, r1: float, courses: int) -> void:
+	for c in courses:
+		var n := int((r1 - r0) / 0.62)
+		var off := 0.0 if c % 2 == 0 else 0.31
+		for i in n:
+			var a := r0 + off + i * 0.62
+			if a + 0.58 > r1 + 0.01:
+				break
+			L.bx(pt, T, f - 0.3 + c * 0.04, f + 0.3 - c * 0.04, a, a + 0.58, c * 0.26, c * 0.26 + 0.27,
+				L.rp(B_SAND if (i + c) % 3 != 0 else P.mul(B_SAND, 0.9)), Vector3(0.06, 0.06, 0.06))
+
+
+static func _hpaint(pt: Dictionary, T: Dictionary, z: float, h: float, w: float, col: Color) -> void:
+	var t := 0.34
+	_top(pt, T, -h, h, -w, -w + t, z, col)                                                 # the H: legs along f, bar across
+	_top(pt, T, -h, h, w - t, w, z, col)
+	_top(pt, T, -t * 0.5, t * 0.5, -w + t, w - t, z, col)
+
+
+## Helipad (Human B): a 10.2 m square asphalt landing surface on a 3 x 3 plot, wider than the Heavy-Lift's 9.5 m from
+## rotor tip to rotor tip (the old pad was a 2 x 2 drawing, 8 m). White edge line, yellow touchdown circle, white H,
+## flush green edge lights and tie-down rings. Off the surface on the back edges: the floodlight tower, fuel drums and
+## a crate stack (the fittings the G12 picture had), a fire extinguisher; the windsock stands at the right corner.
+static func b_helipad(S: Array, T: Dictionary) -> void:
+	var gr := _slab(S, T, 3, Color8(98, 92, 74))
+	var z := 0.18
+	L.bx(gr, T, -5.1, 5.1, -5.1, 5.1, 0.0, z, L.rp(B_ASPH), Vector3.ZERO, {"edge": false})
+	for e: Array in [[-1.0, 1.0, -5.1, 5.1], [-5.1, 5.1, 1.0, -1.0]]:                       # asphalt patching
+		M.dline(gr, T, Vector3(e[0] * 1.7, e[2] * 0.4, z + 0.02), Vector3(e[1] * 1.3, e[3] * 0.5, z + 0.02), Color8(54, 54, 50), Vector3(0, 0, 1))
+	for d: float in [4.72, 4.84]:                                                           # white edge line
+		for e: Array in [[-d, -d, d, -d], [d, -d, d, d], [d, d, -d, d], [-d, d, -d, -d]]:
+			M.dline(gr, T, Vector3(e[0], e[1], z + 0.03), Vector3(e[2], e[3], z + 0.03), WHITE, Vector3(0, 0, 1))
+	for k in 40:                                                                            # yellow touchdown circle
+		var a := TAU * k / 40.0
+		var b := TAU * (k + 1) / 40.0
+		for rr: float in [2.6, 2.72, 2.84]:
+			M.dline(gr, T, Vector3(cos(a) * rr, sin(a) * rr, z + 0.03), Vector3(cos(b) * rr, sin(b) * rr, z + 0.03), B_YEL, Vector3(0, 0, 1))
+	_hpaint(gr, T, z, 1.5, 0.95, WHITE)
+	for i in 7:                                                                             # flush green edge lights
+		var o := -4.95 + i * 1.65
+		for e: Array in [[o, -4.98], [o, 4.98], [-4.98, o], [4.98, o]]:
+			M.dpx(gr, T, Vector3(e[0], e[1], z + 0.05), B_GREEN, Vector3(0, 0, 1))
+	for e: Array in [[3.4, 3.4], [3.4, -3.4], [-3.4, 3.4], [-3.4, -3.4]]:
+		M.dpx(gr, T, Vector3(e[0], e[1], z + 0.04), Color8(30, 30, 30), Vector3(0, 0, 1))       # tie-down rings
+	var ft := M.part(S, 2)
+	_lattice(ft, T, -5.45, -5.45, 0.0, 6.4, 0.3, 0.12, B_RUST)                               # floodlight tower
+	L.bx(ft, T, -5.75, -5.15, -5.75, -5.15, 6.4, 6.55, L.rp(B_PRIMER))
+	for s: float in [-0.18, 0.18]:
+		L.bx(ft, T, -5.4 + s - 0.13, -5.4 + s + 0.13, -5.3, -5.05, 6.55, 6.95, L.rp(B_PRIMER))   # lamp heads aimed at the pad
+		M.dpx(ft, T, Vector3(-5.4 + s, -5.03, 6.75), Color8(255, 236, 170), Vector3(0, 1, 0))
+		L.bx(ft, T, -5.3, -5.05, -5.4 + s - 0.13, -5.4 + s + 0.13, 6.55, 6.95, L.rp(B_PRIMER))
+		M.dpx(ft, T, Vector3(-5.03, -5.4 + s, 6.75), Color8(255, 236, 170), Vector3(1, 0, 0))
+	var kit := M.part(S, 1)
+	for i in 3:
+		_drum(kit, T, -5.5, 1.7 + i * 0.64, 0.0, B_RUST if i != 1 else B_PRIMER)              # fuel drums
+	L.cylr(kit, T, -5.5, 1.2, 1.95, 2.85, 0.29, L.rp(B_KHAKI), 9)                            # one lying on top
+	L.rod(kit, T, Vector3(-5.5, 3.5, 0.0), Vector3(-5.5, 3.5, 1.05), 0.05, L.rp(B_RUST), 4)   # hand pump
+	L.bx(kit, T, -5.6, -5.4, 3.4, 3.6, 1.05, 1.2, L.rp(B_RUST))
+	_crates(kit, T, -5.45, -2.4, B_KHAKI, true)
+	L.cylz(kit, T, -5.5, -0.4, 0.0, 0.75, 0.14, L.rp(RED), 7)                                 # fire extinguisher
+	L.cylz(kit, T, -5.5, -0.4, 0.75, 0.85, 0.06, L.rp(DARK), 5)
+	_windsock(kit, T, 5.5, -5.5, 4.4)
+	_flag(kit, T, -5.6, 5.5, 0.0, 3.4)
+
+
+## Forward Helipad (Human B): a field pad on a 3 x 3 plot. A 10 m square of interlocking aluminium landing mat
+## (panels about 3.7 x 0.6 m laid in a brick pattern, edge clamps round it) on graded earth, wider than the
+## Heavy-Lift's 9.5 m from rotor tip to rotor tip (the old pad was a 2 x 2 drawing, 8 m). A painted H, orange marker
+## panels at the corners and battery marker lights. A sandbag blast wall along the back edge; windsock, a crate stack
+## under a team tarp and fuel drums at the corners (the fittings the G12 picture had).
+static func b_fwd_helipad(S: Array, T: Dictionary) -> void:
+	var gr := _slab(S, T, 3, Color8(110, 98, 72))
+	var z := 0.1
+	var mat := Color8(140, 142, 136)
+	var seam := Color8(108, 110, 104)
+	L.bx(gr, T, -5.0, 5.0, -5.0, 5.0, 0.0, z, L.rp(mat), Vector3.ZERO, {"edge": false})
+	for i in 17:                                                                            # panel joints along the rows
+		var f := -5.0 + (i + 1) * 0.5882
+		M.dline(gr, T, Vector3(f, -5.0, z + 0.03), Vector3(f, 5.0, z + 0.03), seam, Vector3(0, 0, 1))
+	for i in 17:                                                                            # end joints, staggered
+		var f0 := -5.0 + i * 0.5882
+		var off := 0.0 if i % 2 == 0 else 1.85
+		for k in 3:
+			var r := -5.0 + off + k * 3.7
+			if r > -4.9 and r < 4.9:
+				M.dline(gr, T, Vector3(f0, r, z + 0.03), Vector3(f0 + 0.5882, r, z + 0.03), seam, Vector3(0, 0, 1))
+	for e: Array in [[-5.0, -5.0, 5.0, -5.0], [5.0, -5.0, 5.0, 5.0], [5.0, 5.0, -5.0, 5.0], [-5.0, 5.0, -5.0, -5.0]]:
+		M.dline(gr, T, Vector3(e[0], e[1], z + 0.04), Vector3(e[2], e[3], z + 0.04), Color8(84, 86, 82), Vector3(0, 0, 1))   # edge clamps
+	_hpaint(gr, T, z, 1.4, 0.9, WHITE)
+	for e: Array in [[-4.4, -4.4], [-4.4, 4.4], [4.4, -4.4], [4.4, 4.4]]:                   # marker panels
+		_top(gr, T, e[0] - 0.35, e[0] + 0.35, e[1] - 0.35, e[1] + 0.35, z + 0.01, B_ORANGE)
+		M.dpx(gr, T, Vector3(e[0] * 1.1, e[1] * 1.1, z + 0.08), B_GREEN, Vector3(0, 0, 1))     # battery marker lights
+	var kit := M.part(S, 1)
+	_sandbags(kit, T, -5.5, -4.6, 4.6, 3)                                                   # blast wall along the back
+	_windsock(kit, T, -5.4, 5.45, 4.0)
+	_crates(kit, T, 5.3, -5.0, B_KHAKI, true)
+	_drum(kit, T, 5.45, 5.45, 0.0, B_RUST)
+	_drum(kit, T, 4.85, 5.5, 0.0, B_PRIMER)
+
+
+## Light Hangar (Human B): an arched steel hangar for one light plane, after the curved corrugated-steel hangars
+## field airstrips have used for single aircraft. It fills the fixed 2 x 2 apron slot (the slot cannot grow): 7.2 m
+## wide over 1.8 m side walls, 4.2 m to the crown and 6.1 m deep, so the door is about 7 m wide at wing height, 0.7 m
+## clear each side of the Recon Plane's 5.6 m wing (the old drawing's hall was 5.8 m wide outside, narrower than the
+## wing). Drawn open, no plane inside (the game draws the real one). Roof ventilators and a hoist gantry over the
+## apron (the fittings the G12 picture had). Upgrade looks, cumulative, as the G5 hangars: 1 fuel trailer and ammo
+## crates, 2 tool cart, engine stand and work lights inside, 3 hardened: concrete shell and earth berms.
+static func b_hangar_light(S: Array, T: Dictionary, lvl := 0) -> void:
+	var gr := _slab(S, T, 2)
+	var f0 := -3.6
+	var f1 := 2.5
+	var hw := 3.6
+	var wz := 1.8
+	var rise := 2.4
+	var hard := lvl >= 3
+	var skin := CONC if hard else B_CORR
+	var pt := M.part(S, 1)
+	for s: float in [-1.0, 1.0]:                                                             # low side walls
+		L.bx(pt, T, f0, f1, s * hw - 0.15 if s > 0.0 else -hw, hw if s > 0.0 else -hw + 0.15, 0.0, wz, L.rp(skin))
+	_arch(pt, T, f0, f1, 0.0, hw, wz, rise, skin, 12)
+	var sec: Array = []                                                                     # end section: walls + arch
+	sec.append(Vector2(-hw, 0.0))
+	for i in 13:
+		var a := PI - PI * i / 12.0
+		sec.append(Vector2(cos(a) * hw, wz + sin(a) * rise))
+	sec.append(Vector2(hw, 0.0))
+	var back: Array = []
+	for p: Vector2 in sec:
+		back.append(Vector3(f0, p.x, p.y))
+	M.dpoly(pt, T, back, P.mul(skin, 0.85), Vector3(-1, 0, 0))
+	var frame: Array = []
+	var mouth: Array = []
+	for p: Vector2 in sec:
+		frame.append(Vector3(f1 + 0.01, p.x, p.y))
+		var q := Vector2(p.x * 0.955, maxf(0.12, p.y - 0.18) if p.y > 0.0 else 0.12)
+		mouth.append(Vector3(f1 + 0.02, q.x, q.y))
+	M.dpoly(pt, T, frame, B_PRIMER if not hard else P.mul(CONC, 0.85), Vector3(1, 0, 0))   # door frame
+	M.dpoly(pt, T, mouth, HOLE, Vector3(1, 0, 0))                                            # the open door
+	if not hard:
+		for i in 11:                                                                        # corrugation ribs over the arch
+			var f := f0 + 0.3 + i * 0.55
+			for k in 12:
+				var a := PI * k / 12.0
+				var b := PI * (k + 1) / 12.0
+				var pa := Vector3(f, cos(a) * (hw + 0.02), wz + sin(a) * (rise + 0.02))
+				var pb := Vector3(f, cos(b) * (hw + 0.02), wz + sin(b) * (rise + 0.02))
+				M.dline(pt, T, pa, pb, P.mul(skin, 0.82), Vector3(0, cos((a + b) * 0.5), sin((a + b) * 0.5)))
+		for s: float in [-1.0, 1.0]:
+			M.dline(pt, T, Vector3(f0, s * (hw + 0.02), wz), Vector3(f1, s * (hw + 0.02), wz), B_RUST, Vector3(0, s, 0))   # rusted eaves
+	else:
+		L.bx(pt, T, f0 + 0.2, f1 - 0.2, -1.4, 1.4, wz + rise - 0.25, wz + rise + 0.25, L.rp(P.mul(CONC, 0.92)))   # concrete cap
+		for s: float in [-1.0, 1.0]:                                                          # earth berms against the walls
+			L.bx(gr, T, f0, f1 - 0.3, s * 3.85 - 0.25 if s > 0.0 else -3.85, 3.85 if s > 0.0 else -3.6, 0.0, 1.7, L.rp(EARTH),
+				Vector3(0.0, 0.25, 0.0))
+		_sandbags(gr, T, f0 - 0.15, -3.2, 3.2, 3)
+	_wf(pt, T, f1 + 0.03, -0.9, 0.9, wz + rise - 0.55, wz + rise - 0.3, TEAMG, true)         # team band over the door
+	L.cylr(pt, T, f1 + 0.1, wz + rise - 0.95, -1.7, 1.7, 0.18, L.rp(B_TARP), 8)             # door curtain, rolled up
+	for i in 3:                                                                             # roof ventilators
+		var f := f0 + 1.05 + i * 2.0
+		L.cylz(pt, T, f, 0.0, wz + rise - 0.1, wz + rise + 0.6, 0.27, L.rp(B_PRIMER), 7)
+		L.cylz(pt, T, f, 0.0, wz + rise + 0.6, wz + rise + 0.72, 0.42, L.rp(B_RUST), 7)
+	_top(gr, T, f1, 3.85, -3.4, 3.4, 0.12, Color8(112, 110, 104))                           # apron in front of the door
+	var gy := M.part(S, 2)
+	for s: float in [-1.0, 1.0]:                                                             # hoist gantry over the apron
+		L.rod(gy, T, Vector3(3.3, s * 3.55, 0.12), Vector3(3.3, s * 3.55, 4.4), 0.08, L.rp(B_RUST), 4)
+		L.rod(gy, T, Vector3(3.3, s * 3.55, 0.12), Vector3(3.3, s * 3.1, 1.2), 0.05, L.rp(B_RUST), 4)
+	L.beam(gy, T, Vector3(3.3, -3.6, 4.45), Vector3(3.3, 3.6, 4.45), 0.22, 0.28, L.rp(B_RUST))
+	L.bx(gy, T, 3.15, 3.45, 0.4, 0.8, 4.15, 4.32, L.rp(DARK))                                # trolley
+	L.rod(gy, T, Vector3(3.3, 0.6, 4.15), Vector3(3.3, 0.6, 2.9), 0.025, L.rp(DARK), 3)
+	L.bx(gy, T, 3.22, 3.38, 0.5, 0.7, 2.7, 2.9, L.rp(AMBER))                                  # hook block
+	if lvl >= 1:                                                                            # 1: fuel trailer and ammo crates
+		var kt := M.part(S, 1)
+		L.cylf(kt, T, 2.75, 3.8, 0.38, 0.75, L.rp(Color8(150, 132, 52)), 10, {}, -1.0, -3.3)
+		for f: float in [3.0, 3.55]:
+			L.cylr(kt, T, f, 0.24, -3.62, -2.98, 0.22, L.rp(DARK), 8)
+		L.bx(kt, T, 2.8, 3.75, 2.9, 3.75, 0.12, 0.55, L.rp(B_KHAKI))
+		L.bx(kt, T, 2.9, 3.6, 3.0, 3.6, 0.55, 0.95, L.rp(P.mul(B_KHAKI, 0.9)))
+	if lvl >= 2:                                                                            # 2: tool cart, engine stand, work lights
+		var wk := M.part(S, 1)
+		L.bx(wk, T, 2.65, 3.15, 1.6, 2.3, 0.12, 0.85, L.rp(RED))
+		L.bx(wk, T, 2.6, 3.2, 1.55, 2.35, 0.85, 0.9, L.rp(DARK))
+		L.bx(wk, T, 2.7, 3.2, -2.2, -1.5, 0.12, 0.5, L.rp(STEEL_D))                             # engine stand
+		L.cylf(wk, T, 2.75, 3.15, 0.28, 0.75, L.rp(STEEL), 8, {}, -1.0, -1.85)
+		for e: Array in [[-1.9, 0.6], [1.7, 0.9], [-0.4, 2.6]]:
+			M.dpx(wk, T, Vector3(f1 + 0.04, e[0], e[1]), HOT, Vector3(1, 0, 0))                  # work lights inside

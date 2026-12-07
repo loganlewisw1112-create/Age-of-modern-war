@@ -1,0 +1,27 @@
+{
+  "lane": "bal12",
+  "calls_used": 101,
+  "state": "Work is finished except the done post. Nothing of mine is still running: matrix A (189 matches) and matrix B (54 matches) both finished, the 16 brief tests finished, all my Godot processes have exited.",
+  "done": [
+    "Harness .plan/s12/tmp/bal12/bal.gd + run.sh (batch matches), tables flags.mjs, tab.mjs, run2.mjs; outputs .plan/s12/tmp/bal12/out/ (A_* before, B_* after, X_* combined for the before/after table).",
+    "Catalog comparison cat.mjs (units.json from dump_units.gd) and equal-cost fights duel.gd (duel1.txt).",
+    "Findings: no G12 option moves a pair's result past 2x seed noise (max 2.0, depth on human_b v shadow); careers, languages, ecology, supply high, land without tactical_ai do not change computer play; doctrine alone max 0.9x noise; farm paid back in 83-99 s; missions mostly lost on the way in; only Human A can farm; computer never builds catalog units.",
+    "Numbers changed: content/g12/rules_g12_land.json farm_yield 30.0 -> 12.0; content/g12/rules_g12_ops.json raid.work_secs 6 -> 4, sabotage.work_secs 8 -> 5, sabotage.down_secs 90 -> 120, recon.reach 3.0 -> 7.0, recon.work_secs 8 -> 4; content/g12/defs_g12_catalog.json m_eclipse cost 340/120/50 -> 280/100/40, m_dreadwing cost 1400/420/320 -> 1800/540/420. Originals in .plan/s12/tmp/bal12/orig/.",
+    "After (matrix B): farm payback 220-233 s, crops 10.5% -> 4.5% of credits; missions ok 31% -> 36% (ops), 11% -> 14% (all); shares unchanged (max 0.6x noise).",
+    "Hashes after all changes: 6ee9c0407535 9e73727e09b4 6520b431c8fe; 9dfd6f4aef29 08f5ed47fe37 (all as before).",
+    "Tests: RESULT pass=100 fail=2 files=16 (.plan/s12/tmp/bal12/t_all.txt); the 2 fails are pinned first values: test_land12::test_farmstead (lines 138-139) and test_catalog12::test_every_unit_matches_the_approved_table (lines 21, 25).",
+    "Needs posted: test.land12.farm_yield, test.catalog12.costs (also docs/g12/CATALOG_STATS_DRAFT.md rows M-04, M-17), code.land12.depot_words, code.ops_ai12.party.",
+    "Write-up written: docs/g12/close12/bal12.md (noise, tables before/after, every number changed, flagged-not-changed, catalog, hash and test lines, not done)."
+  ],
+  "left": [
+    "Post the done message (nothing else is left)."
+  ],
+  "exact_next_step": "cd \"/c/Users/logan/Downloads/Age of Modern War/G11.1_Dev/g11_baseline/game\" && bash .plan/s12/b.sh post bal12 orch done bal12 '{\"summary\":\"G12 balance pass: no option moves a pair past 2x seed noise; changed farm_yield 30->12, ops work times/recon reach/sabotage down time, Eclipse and Dreadwing costs; 4 needs posted\",\"check\":\"RESULT pass=100 fail=2 files=16 (2 pinned first values, needs posted); hashes 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37\",\"files\":[\"content/g12/rules_g12_land.json\",\"content/g12/rules_g12_ops.json\",\"content/g12/defs_g12_catalog.json\",\"docs/g12/close12/bal12.md\"]}'",
+  "files_touched": [
+    "content/g12/rules_g12_land.json",
+    "content/g12/rules_g12_ops.json",
+    "content/g12/defs_g12_catalog.json",
+    "docs/g12/close12/bal12.md",
+    ".plan/s12/tmp/bal12/ (harness, scripts, outputs, orig copies)"
+  ]
+}

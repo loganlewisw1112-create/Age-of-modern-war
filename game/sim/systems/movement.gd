@@ -1428,6 +1428,8 @@ static func _separate_native_only(w: SimWorld, steer) -> void:
 
 ## Safety invariant: never leave a unit inside an impassable cell (or off the map).
 static func _rescue(w: SimWorld, e: Dictionary, mc: String, solid: Dictionary, mw: int, bounds: Rect2i, team: int = -1) -> void:
+	if e.has("free12"):
+		return   # G12 map editor "Free placement": the map maker put it there on purpose (MapIO.place_one)
 	HotState.mark(w, int(e.id))
 	var p: Vector2 = e.pos
 	var cell := Vector2i(floori(p.x), floori(p.y))

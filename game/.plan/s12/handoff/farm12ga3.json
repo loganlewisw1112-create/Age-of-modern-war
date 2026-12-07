@@ -1,0 +1,39 @@
+{
+ "agent": "farm12ga3",
+ "lane": "farm12ga",
+ "calls_used": 37,
+ "tokens_used_est": 530000,
+ "done": {
+  "tools/art/g12_farm_bld_models_a.gd": "1195 lines, parses (--check-only clean). Game models for a_field_farm and a_greenhouse: man() pose-dict Work Crew (holds head/hoe/seedling/tray/crate/crate0/tom/knife, sit), loop_pose with lerp_angle, at_spot (pose 'd' offset, 'yo' yaw offset). FIELD: build part static (yard, bare field, reefer, reel, shed, station), crop {b 0..5 band (pass b/2, half b%2: 0 = r<0), c 0..4 seedling/young/growing/ripe/cut}, tractor {q 0..NQ-1 on 3-pass path}, planter {q, seat 0 = implement+rider, 1 = second rider}, trailer {q; front bin fill from fill_at(q)}, packer {q}, parked {imp all|kw|plant|trail: 'all' = tractor+planter+trailer in shed, 'kw' = same with driver, 'plant' = planter only parked, 'trail' = trailer only parked}, gun {q -1 parked, 0..NG-1}, lift {n bins already stacked 0..5, m 0..NL-1}, bin {m 0..4 hand-filled bin at HAND_BIN}, stack {n 0..6}, worker {k slot, job, j}. GREENHOUSE: static {f, st 0..3 crop stage: rows in the scene, roof glass and near glass walls off}, trolley {k 0/1, job wait|tend|pick, q 0..NT-1, rider inside}, cart {q -1 parked, 0..NC-1 trip, pusher}, stack {n 0..8}, worker {k, job, j}. clear(id) and motion(id) written (FARM12A_CONTACT lines).",
+  "scratch parts": ".plan/s12/tmp/farm12ga3/m1..m7.gd (already concatenated into the models file; edit the models file, not these)",
+  "check runner": ".plan/s12/tmp/farm12ga3/chk.gd prints CLEAR/MOTION for both buildings (godot --headless --path . -s .plan/s12/tmp/farm12ga3/chk.gd)"
+ },
+ "check_lines_so_far": [
+  "CLEAR a_field_farm worst=-0.141 at slot 5 cut hand v tractor, frame 1 n=5879804 fail=153",
+  "MOTION a_field_farm mach=1.13 hand=0.56 (packer frame 0) turn=45.0 fail=1",
+  "CLEAR a_greenhouse worst=-0.436 at slot 2 run body v crate cart, stage 2 frame 4 n=850965 fail=752",
+  "MOTION a_greenhouse mach=0.55 hand=0.81 (cart pusher frame 4) turn=45.0 fail=1"
+ ],
+ "fix_first (in tools/art/g12_farm_bld_models_a.gd)": [
+  "gh_spot slot 2 'run': move to Vector3(1.65, -1.7, 0.11) yaw PI*0.5 (main path between the trolley paths; was 1.65,0.95 into the cart path) - most of the 752 greenhouse fails.",
+  "cart_state: pusher (wp = p - dir*1.1) swings into the row at r 1.53 on the arc (frame 4) and its hands jump 0.81 m: use a larger arc radius / start the arc later, or put the pusher at p - dir*0.9 and smooth; keep the cart through the door r 0.85..1.55.",
+  "field_spot cut slot 5 (0.6,-8.9) hits the tractor at the end of pass 1 / bottom turn; slot 7 cut (8.4,-8.9) hits the loader forks at frame 8. Move them (e.g. slot 5 to (-0.6? no: lift lanes r -7.6..-5.0 f<0.2) try (1.2,-9.3) or put both on the +r end at r 8.9 with f outside -0.5..4.8; the top turn apex reaches r 8.2).",
+  "lift_state: loader forks v stacked bin -0.02 at lift n 3..5 frame 7 (setting a bin on level 1): raise 'low' a little (e.g. +0.03) or end the fork box below the carriage.",
+  "packer(): hand step 0.56 over a 4-frame loop: use loop_pose(keys, q, 6) or bring the two keys closer (view frame q from gp; motion() packer loop uses 4 -> change both)."
+ ],
+ "left": [
+  "tools/art/g12_farm_bld_a.gd generator: mirror tools/art/g12_farm_bld_b.gd (FB = models_a, D = g12_farm_models_a). Bases: field 'b' (static), greenhouse 'b0'..'b3' (static args st). parts(id,f): field crop c<b>_<c> (draw first: dy = -9999, put them first in the list), k_<q> tractor, p_<q> planter+rider, ps_<q> second rider, t_<q> trailer, tk_<q> packer, ms (parked all), kw (parked, driver in), ip (planter parked), it (trailer parked), g / g_<q> gun cart, kl<n>_<m> lift, f_<m> hand bin, s_<n> stack, w<k>_<job>_<j> / w<k>_i workers (FIELD_JOBS per slot). Greenhouse: tw<k> trolley waiting, t<k>_<job>_<q> (k0 tend,pick; k1 tend) cut against base st 2 (tend) / 3 (pick), c (cart parked) / c_<q> trip (pusher in it), k_<n> stack, w<k>_<job>_<j> / w<k>_i (plant/carry cut against b0; run/stack against b2). Static args carry f and st. Checks FARM12A_CLEAR / FARM12A_MOTION / FARM12A_ORDER / final FARM12A_CHECK buildings= states= fail=. Contact sheets to docs/g12/contact/farm/game/a_buildings.png and a_work.png. Write in parts of <=250 lines.",
+  "presentation/view/farm12_view_a.gd: mirror farm12_view_b.gd (KEY farm12a, DEFS a_field_farm,a_greenhouse); add bd.gp to the snapshot (sim f12 bd.gp). Field rules: bands: stage 0 with machine 'plant': band planted when the tractor's planter has passed it (pass b/2 done at its pass end; half 0 of passes 0,2 at mid-pass, half 1 of pass 1 at mid-pass), else by gp*6 (hand); stage 1 -> c1, 2 -> c2, 3 -> c3 unless harvested by the same progression -> c4. Machine st: shed -> ms; plant -> k_q + p_q (+ps_q if slot 3 present) + it; water -> kw + g_<floor(p*NG)>; harvest -> k_q + t_q (+tk_q if slot 2 present) + ip; lift -> kl<store>_<floor(p*NL)> + t_<floor(gp*NQ)> (+tk) + ip; gun cart 'g' when not watering; hand bin f_<fill> in stage 3 when machine is shed; stack s_<store>. Skip workers whose job is drive, plant on the machine (slots 1,3 when machine runs), pack. Greenhouse: base b<stage>; trolley k at wait unless slot k present and machine running: tend (stages 1-2, slot 1 also 3) / pick (slot 0 stage 3) with q = floor(gp*NT); cart c_<floor(mv*NC)> when mv>=0 and slot 2 present (skip slot 2 worker then), else c; k_<store> (+1 once mv >= 0.5); slots 0,1 on foot only when job plant.",
+  "tests/test_farm12_art_a.gd: mirror tests/test_farm12_art_b.gd.",
+  "preview regen one side (--rots=0) to .plan/s12/tmp/<id>/, look once, fix; then fact lock.assets_regen naming assets/art/g12_farm_a, full regen in background, unlock.",
+  "need post for entity_layer: mirror gb's need (.plan/s12/tmp/farm12gb/need_entity_layer.txt) as Farm12ViewA / _push_farm12a with synthetic ids -(4000000 + id*64 + i) (orchestrator asked for base 4000000; step 64 because the Field Farm can draw about 22 parts), appearance 'b' or 'b0'..'b3', and art_catalog G5_GROUPS += g12_farm_a.",
+  "done post: done farm12ga with check lines and files."
+ ],
+ "exact_next_step": "Edit tools/art/g12_farm_bld_models_a.gd per fix_first, rerun .plan/s12/tmp/farm12ga3/chk.gd until both CLEAR and MOTION fail=0, then write tools/art/g12_farm_bld_a.gd.",
+ "id_base_note": "_push_farm12a synthetic part ids: base 4000000 (farm12gb uses 3000000, step 32). Use step 64.",
+ "files_touched": [
+  "tools/art/g12_farm_bld_models_a.gd",
+  ".plan/s12/tmp/farm12ga3/*"
+ ],
+ "not_touched": "no assets written, no lock taken, no farm12gb file edited, no git"
+}

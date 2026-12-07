@@ -153,8 +153,9 @@ func test_no_free_pad_blocks_helicopter_purchase() -> void:
 	var h1 := _jet(w, "a_attack_heli", pad)
 	var h2 := _jet(w, "a_transport_gunship", pad)
 	check_eq(int(w.entities[h1].air_home), pad, "heli 1 home pad")
-	check_eq(int(w.entities[h2].air_home), pad, "heli 2 home pad")
-	check_eq(Airfield.can_produce(w, 0, "a_attack_heli"), "no_free_pad", "both pads taken -> no_free_pad")
+	# HELI12 (owner, 2026-12-06: "yes use your picks"): a small helipad is home to one helicopter
+	check_eq(int(w.entities[h2].get("air_home", -1)), -1, "a small helipad is home to one helicopter: no home for the second")
+	check_eq(Airfield.can_produce(w, 0, "a_attack_heli"), "no_free_pad", "one helicopter on a small helipad -> no_free_pad")
 	var r := w.preview_command({"type": "queue_unit", "issuer": 0, "building_id": pad, "item": "a_attack_heli"})
 	check(r.contains("no_free_pad"), "production refuses with no_free_pad (got '%s')" % r)
 	w.destroy(h1, "test")

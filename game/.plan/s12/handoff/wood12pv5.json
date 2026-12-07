@@ -1,0 +1,40 @@
+{
+ "agent": "wood12pv5",
+ "lane": "wood12pv (timber vehicles polish)",
+ "status": "recycled on budget.handoff_now (seq 2333) at 104 calls, ~515k est; regen run 2 at hw front layers at 07:50Z",
+ "calls_used": 104,
+ "note_for_doc": "fs hd frames: run 1 printed hd cell=476x356 frames=126 (doc table says 124, fix it). Doc table normal frames hw 141 / fs 114 / lt 84, hd hw 153 / lt 96.",
+ "running": {
+  "regen_run2": "started 07:26:27Z (.plan/s12/tmp/wood12pv4/regen.start) by wood12pv5: godot --headless --path . -s tools/art/g12_wood_units.gd -- \"--base=<game>/.plan/s12/base/g12_wood_units\" \"--contact=<game>/docs/g12/contact/wood/game\" > .plan/s12/tmp/wood12pv4/regen.log. Expect about 1.5-2 h (hw front layers ~12 min, hw crane layers ~15 min, fs ~25 min, lt ~13 min, then write + contact).",
+  "lock": "fact lock.assets_regen still HELD (taken by wood12pv4 seq 2051, inherited). Release with fact unlock.assets_regen once run 2 ends, with the per-vehicle LAYERS/MISMATCH lines.",
+  "waiter": "bash .plan/s12/tmp/wood12pv4/wait.sh <calls> <tokens> (145 s, posts status as wood12pv5; change the name for a successor)",
+  "how_to_tell_it_ended": "regen.log gets a line 'G12_WOOD_UNITS RESULT pass|fail fails=N' (pass also prints 'group=g12_wood_units dir=... files=N' and 'contact=.../vehicles.png cells=N'); the Godot process started 07:26Z (the big one, >1 GB in tasklist) exits. The fast fs check process (fsC) has already ended.",
+  "if_it_fails": "read the FAIL lines in regen.log; fix in .plan/s12/tmp/wood12pv2/g*.gd; re-cat gA gB gC gD into tools/art/g12_wood_units.gd (LF); re-run in the background under the same lock with quoted --base/--contact paths. A scratch copy with crane-layer dumps: .plan/s12/tmp/wood12pv5/gX.gd pattern (W12_DUMP=<abs dir>)."
+ },
+ "next_step": "Run .plan/s12/tmp/wood12pv4/wait.sh (rename the agent inside) until regen.log shows RESULT; then post fact unlock.assets_regen with the three LAYERS lines.",
+ "files": {
+  "tools/art/g12_wood_units.gd": "= cat .plan/s12/tmp/wood12pv2/gA.gd gB.gd gC.gd gD.gd (LF), parses (--info run ok); includes the wood12pv5 fs fix",
+  ".plan/s12/tmp/wood12pv2/gB.gd, gC.gd, gD.gd": "edited by wood12pv5 (comments mark wood12pv5); originals .plan/s12/tmp/wood12pv5/gB.orig.gd, gC.orig.gd, gD.orig.gd",
+  "docs/g12/close12/wood12v.md": "rewritten, placeholders left (see done.doc)",
+  "assets/art/g12_wood_units": "old until run 2 writes it",
+  ".plan/s12/base/g12_wood_units": "rewritten by run 1 and again by run 2",
+  "tests/test_wood12v.gd, presentation/view/wood12_anim.gd, batch_art.gd": "unchanged by wood12pv5"
+ },
+ "done": {
+  "run1": "regen run 1 ended RESULT fail fails=2293 (log .plan/s12/tmp/wood12pv4/regen_run1_fail.log): hw LAYERS MISMATCH 13 px ok, lt 24 px ok, fs 901 px FAIL (cut 42 k2 row 3 d2, pixels a layer cannot clear). Nothing written to assets; base dir WAS rewritten (base save comes before layers).",
+  "fs_fix": "Cause: fs cut frames 32-42 (pc body) drew the stem being laid at slot 1 in the body column, so for load k>0 the body had stem pixels the truth lacks; frames 31-51 (head over the stem bunch) also failed the front-layer 1/max check. Fix (gB/gC/gD in .plan/s12/tmp/wood12pv2, originals in .plan/s12/tmp/wood12pv5/g*.orig.gd): fs_cut key 11 (back) pc body until key 23 (pc none); w12_cut_ body pose for fs erases kslot; front layers of pc body frames skip edge fill and the 1/max check (their per-count layers are checked); per-count crane layers drawn with load + lofs logs (hw/lt lofs are 0, so their output is unchanged). tools/art/g12_wood_units.gd re-catted (LF, parses). Fast fs-only check: LAYERS n=745 MISMATCH worst=24 px (w12_cut_28 row 6, 1 log) limit 24 ok (.plan/s12/tmp/wood12pv5/fsC.log).",
+  "x_drop": "need seq 2095 to wood12pb5: truck release spot is drop_at x 0.82 + PARK = (-1.368, 0.89, 0.697), not (-1.8,0.35,0.85). Applied by wood12pb5 seq 2143 (pile centre (-1.368, 0.66, 0.35), gantry near A-frame moved to f 1.4).",
+  "x_gantry": "truck crane vs X gantry frame: no contact, worst 0.678 m (fact seq 2150); hook timing note sent (gantry hook must not hang over the pile while the truck unloads). Script .plan/s12/tmp/wood12pv5/gantry.gd",
+  "doc": "docs/g12/close12/wood12v.md rewritten; still has LAYERS_RESULT_PLACEHOLDER and CHECKS_PLACEHOLDER to fill from run 2, anim12_check and tests; fs hd frames written as 124 but run says 126 (fix); add the fs fix and the X drop correction."
+ },
+ "remaining_steps": [
+  "1. Wait for regen.log RESULT (status every wait call; orch wants one every ~4 min).",
+  "2. Post fact unlock.assets_regen with the LAYERS/MISMATCH lines.",
+  "3. godot --headless --path . -s tools/art/anim12_check.gd -- --group=g12_wood_units",
+  "4. bash tests/run.sh --only=test_wood12v,test_wood12,test_art_unique12",
+  "5. Hashes were 5/5 equal (wood12pv4, view-only change since).",
+  "6. Look at docs/g12/contact/wood/game/vehicles.png (crop/zoom with PIL): logs fill one by one, crane over logs, no overlap, unload log by log, all three.",
+  "7. Fill the doc placeholders.",
+  "8. Post done to orch."
+ ]
+}

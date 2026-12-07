@@ -214,6 +214,87 @@ the cell edge keep their size and get a cell that holds them.
 | `a_g71_conductor` | 97x79 | 118x88 | 0.6 (same) |
 | `a_g71_maint_drone` | 54x46 | 54x50 | true size (same) |
 
-Not changed: the Shadow boats and the mini submarine (drawn at about 5.5 m to match the old pictures; the real hulls
-are 10 to 29 m) and every unit that already stood at the old picture's size. Drawing all vehicles of all factions at
-one true scale is a game-wide change outside this rebuild.
+Not changed: every unit that already stood at the old picture's size. Drawing all vehicles of all factions at one true
+scale is a game-wide change outside this rebuild. The Shadow boats and the mini submarine were first left at about
+5.5 m, as in the old pictures. They were enlarged on 2026-12-06: see "Close-out fixes" below.
+
+## Close-out fixes (2026-12-06, lane rbfix12)
+
+All nine fixes, with their numbers and check lines, are in `docs/g12/close12/rbfix12.md`. This section records the
+ones that change a rule or a cell in this contract. The scratch builds are `.plan/s12/tmp/rbfix12/b1` (17 vehicles),
+`s3` (x_silent_rotor) and `f1` (40 soldiers), and all checks give `fail=0`.
+
+**Motion record in drawn metres.** A unit drawn at `scale` times its model is still posed in the model's own metres.
+Its MOTION12 record is now in metres as drawn, which `g12_rb.gd` (`motion()`, `_mesh`) writes:
+
+- track `pitch_m`, `roll.wheel_r_m`, walker `stride_m` and the foot positions are multiplied by the scale;
+- `motion12.drawn_scale` is recorded;
+- `move12_tile` = 4 / (cycle length x scale).
+
+Before, a truck drawn at 0.82 turned its wheels for the unscaled distance and slid.
+
+| Unit | Scale | Recorded (was -> now) | `move12_tile` (was -> now) |
+|---|---|---|---|
+| `x_shock_truck`, `x_recovery_truck`, `x_ghost_drone_carrier` | 0.82 | wheel_r_m 0.6 -> 0.492 | 3.1831 -> 3.8818 |
+| `x_captured_tank` | 1.3 | track pitch_m 0.224 -> 0.2912 | 5.9524 -> 4.5788 |
+| `x_refit_ifv` | 1.09 | track pitch_m 0.255 -> 0.278 | 5.2288 -> 4.797 |
+
+Their cells did not change.
+
+**Hull rock.** In move12, a tracked unit's hull now pitches and rolls on its suspension, and the tracks stay on the
+ground. `g12_rb.gd` sets the peak hull pitch with `ROCK_PX` 2.4 (hull end travel in px at 1x), `ROCK_BOUNCE` 0.07 m
+and `ROCK_ROLL` 0.012. `g12_rb_armor_models.gd` applies it in `_hull`. In `g12_rb_core_models.gd`, the two UGVs pitch
+about the track end that stays on the ground.
+
+Hull end travel measured on b1, side rows 3 / 7 (the live art moved 0.3 to 1.2 px):
+
+| Unit | Row 3 | Row 7 |
+|---|---|---|
+| `a_laser_tank` | 2.0 | 2.0 |
+| `g71_hunter_tank` | 2.0 | 1.9 |
+| `a_mlrs` | 1.4 | 2.0 |
+| `g8_b_cargo_carrier` | 1.5 | 1.8 |
+| `a_ugv` | 3.0 | 3.2 |
+| `g71_ugv_mg` | 2.1 | 1.9 |
+| `x_captured_tank` | 2.7 | 2.6 |
+| `x_refit_ifv` | 2.3 | 1.8 |
+
+The range is 1.4 to 3.2 px. The cells did not change.
+
+**Shadow boats and mini submarine.** They are now drawn larger, under the same larger-cell rule (`"cell": "auto"`,
+`rebuilt12.cell.was` declared, `scale_note` set). The scale follows the other factions' boats: drawn length about
+4.0 x L^0.21 m for a craft L metres long.
+
+| Unit | Taken as | Scale | Cell was | Cell now (pivot) | Broadside px, was -> now |
+|---|---|---|---|---|---|
+| `x_patrol_boat` | Mark VI, 26 m | 1.28 | 80x64 | 98x72 (48,54) | 62 -> 78 |
+| `x_river_ghost` | 15 m fast attack craft (an assumption) | 1.17 | 80x64 | 86x70 (43,54) | 60 -> 70 |
+| `x_smuggler_boat` | go-fast, 12.5 m | 1.09 | 80x64 | 88x68 (44,54) | 62 -> 67 |
+| `x_mini_sub` | Ghadir, 29 m | 1.42 | 80x64 | 100x72 (49,54) | 57 -> 80 |
+
+For comparison, the other factions' boats measure:
+
+| Unit | Broadside px |
+|---|---|
+| `m_hydro_skiff` | 56 |
+| `a_patrol_boat` | 60 |
+| `b_river_gunboat` | 66 |
+| `m_amphib_crawler` | 70 |
+| `a_landing_craft` | 76 |
+| `b_barge_carrier` | 88 |
+| `a_aa_frigate` | 98 |
+| `b_monitor` | 112 |
+| `a_destroyer` | 116 |
+
+The scales are measured on the whole picture, outline and stern gear included, as the other factions' boats were.
+Drawn lengths 78 / 70 / 67 / 80 px against the rule's 78 / 69 / 67 / 80 px (scratch build
+`.plan/s12/tmp/orch/boats1`; the first scales, taken from hull length alone, came out 7 to 15% long).
+
+**Colossus cell.** The in-sheet muzzle flash of `m_colossus` was enlarged to match the tanks', and its cell grew so the
+flash is not cut:
+
+| Unit | Cell was | Cell now | Drawn at |
+|---|---|---|---|
+| `m_colossus` | 108x92, pivot 54,66 | 126x94, pivot 66,66 | same size as before |
+
+The cell is declared in `rebuilt12.cell.was`, and `scale_note` says why.

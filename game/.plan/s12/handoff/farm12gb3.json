@@ -1,0 +1,69 @@
+{
+  "agent": "farm12gb3",
+  "lane": "farm12gb",
+  "status": "recycled at budget.handoff_now (calls ~74, tokens ~520k)",
+  "locks_held": "none (no fact lock.assets_regen taken yet; no regen run)",
+  "running_processes": "none (all background Godot runs finished; Monitors ended)",
+  "files_touched": [
+    "tools/art/g12_farm_bld_models_b.gd",
+    "tools/art/g12_farm_bld_b.gd",
+    ".plan/s12/tmp/farm12gb3/one.gd (scratch)",
+    ".plan/s12/tmp/farm12gb3/exp.gd (scratch)",
+    ".plan/s12/tmp/farm12gb3/exp2.gd (scratch)"
+  ],
+  "done": {
+    "lab_cutaway (g12_farm_bld_models_b.gd)": [
+      "const WCUT 1.1: in the working scene (_shell, _interior; closed picture D.grow_lab untouched) the far side wall, its lining, corrugation, the door-end far corner post are cut to 1.1 m over the container floor; a dark cap on the cut wall; team stripe moved down onto the cut wall; the top rail removed; the wall cabinet over the bench left off (it hung on the cut wall).",
+      "Unlit container shade moved from roof + near side to the floor and the cut lining only (translucent shades no longer dim workers seen across a dark container).",
+      "Grower and cart spots are per-side tables static var grow_f / cart_f [side][container] (container-local f): sides 0-1 grower 1.75, cart 2.75 (container 2 at side 0: grower -4.3, cart -3.4, clear of the cold store); sides 2-3 grower 1.75, cart 0.85 (original). cart_spot(c,f) added; generator parts() anchor and contact window use it; _lab_obs cart obstacle follows the table, plus rear cabinet / rear tank obstacles, far wall obstacle height WCUT.",
+      "Sides 2-3: the container in front of a grower (row_cut(k,f): side 2 k<2, side 3 k>0) has its 4 panel rows, LED arrays and rods cut to ROW_CUT_Z 1.5 m over local f ROW_CUT [-2.45, 0.5] (new _wall_low draws the low stretch with a cut edge). _interior takes the view side vf.",
+      "Side 3 only: cold store drawn by new _cold_store(S,T,f): roof off, the long wall facing the Lab cut to WCUT, floor and a stored pallet inside; door end, unit end and far long wall full. Other sides call D.cold_store unchanged. Added because the cold store hid container 2's packer from side 3 (9 px crouch frame)."
+    ],
+    "tower_cutaway (g12_farm_bld_models_b.gd)": [
+      "Method chosen: cut-away notch (no alpha). The orchestrator's 'cut down to just above the hall roof line' cannot work: lines of sight from the hall's work enter the tower 1.5-3.6 m up and climb 0.816 m per m through it. tower_cut(f): sides 0-1 none. Side 2: full width f -2.11..TF1+0.115 plus near half (r <= 0.9) back to f -5.3, z 0.45..6.85. Side 3 (view runs along the tower's long diagonal): full width f -4.0..front plus near half (r >= -0.9) back to TF0-0.2, z 0.45..7.8 (TCUT_Z = [0.45, 6.85, 7.8]).",
+      "Clip helpers _overlaps/_sub_box/_cut_boxes/_tb (box)/_tl (line)/_tp (axis-aligned rect decal)/_in_cut; static var _tcut set in _tower_static and reset after _hall_line. Applied to tower walls, front wall, glass mullions/bars/panes, glass streak, rack posts/shelves/LED strips/glow, rack trays (dropped when centre in cut), hall hatch poly. Corner posts, roof band, roof plant, lift rails not cut. bo (idle) uses the same cut so parts match.",
+      "_tower_static has lobj param: the hall line tagged as one object for the visibility count (static arg 'lobj').",
+      "TSLOT harvester moved from r 1.9 to r 1.55 (cutter no longer in front of him from side 2). Seeder kept at (1.5,-3.4)."
+    ],
+    "generator (g12_farm_bld_b.gd)": [
+      "FARM12B_VISIBLE: _vis_list/vis_count/_visible; VIS_WORKER 40, VIS_PART 20; runs in every normal run after _checks (adds to fails) and alone with --vis-only; --vis-dbg=<abs dir> prints per-frame counts and saves a 3x crop of each low case (hidden part pixels checkered magenta).",
+      "Lab entries: grower<c>, packer<c>, crate<c> (cart, full), stack<c>, jack<c>; Tower: seeder, harvester, carry, lift, lines, ts_tray, th_tray, crate, stack."
+    ]
+  },
+  "latest_lines": {
+    "CLEAR/MOTION/ORDER": "NOT RUN since the changes (last known from farm12gb: CLEAR fail=0, MOTION fail=0, ORDER lab 0.15% tower 0.00%).",
+    "VISIBLE_run3 (before the last tower/cold-store/harvester edits)": [
+      "FARM12B_VISIBLE a_container_lab side 0 grower0=54 packer0=62 crate0=81 stack0=169 jack0=171 grower1=54 packer1=62 crate1=81 stack1=169 jack1=171 grower2=56 packer2=62 crate2=86 stack2=169 jack2=173 fail=0",
+      "FARM12B_VISIBLE a_container_lab side 1 grower0=57 packer0=50 crate0=85 stack0=169 jack0=166 grower1=54 packer1=50 crate1=78 stack1=169 jack1=174 grower2=54 packer2=50 crate2=78 stack2=169 jack2=164 fail=0",
+      "FARM12B_VISIBLE a_container_lab side 2 grower0=60 packer0=66 crate0=89 stack0=169 jack0=165 grower1=59 packer1=66 crate1=87 stack1=127 jack1=92 grower2=59 packer2=66 crate2=87 stack2=127 jack2=92 fail=0",
+      "FARM12B_VISIBLE a_container_lab side 3 grower0=58 packer0=43 crate0=81 ... packer2=9(LOW, cold store; now cut away at side 3, not yet re-measured) fail=1",
+      "FARM12B_VISIBLE a_grow_tower side 0 seeder=58 harvester=59 carry=57 lift=177 lines=1552 ts_tray=50 th_tray=77 crate=35 stack=69 fail=0",
+      "FARM12B_VISIBLE a_grow_tower side 1 seeder=48 harvester=70 carry=70 lift=99 lines=1557 ts_tray=29 th_tray=73 crate=37 stack=91 fail=0"
+    ],
+    "EXP2 after the last tower edits (seeder seed0/seed6/tend0/tend6, harvester cut0/cut6/tend0/tend6, ts trays q 0,8,10,13,20,33)": [
+      "side 0 seeder=[77,63,73,70] harv=[62,61,59,58] ts=[130,50,72,113,113,136]",
+      "side 1 seeder=[49,35,42,32] harv=[63,62,64,63] ts=[131,29,61,92,92,94]",
+      "side 2 seeder=[64,34,44,37] harv=[45,49,52,44] ts=[101,32,58,66,66,42]",
+      "side 3 seeder=[64,56,54,53] harv=[44,46,50,44] ts=[147,4,11,50,50,126]"
+    ]
+  },
+  "open_problems": [
+    "Tower seeder side 1 and side 2 at seed j6 / tend j6: 32-37 px with no tower in the way (side view, seeder behind his own seeder machine). Same at side 1 before any change. Either accept (state it) or nudge TSLOT[0] r a little (e.g. -3.7) and re-measure all sides.",
+    "Tower ts tray at side 3, q 8 (4 px) and q 10 (11 px): the tray coming out of the magazine (r -4.9..-4.4) is under the magazine slats / seen through the far rack; consider widening the side-3 full-width block back further (f -5.3) or accept as the tray is inside the magazine; re-measure.",
+    "Lab packer2 side 3 with the new cut-away cold store: not yet measured."
+  ],
+  "next_step": "Run: G=<godot>; \"$G\" --headless --path . -s tools/art/g12_farm_bld_b.gd -- --vis-only \"--vis-dbg=$W/.plan/s12/tmp/<id>/dbg\"  (about 6 min; post every 4 min) and read the FARM12B_VISIBLE lines; fix or accept the open problems above.",
+  "remaining_steps": [
+    "1. --vis-only (above) until the visibility is acceptable; look at one debug picture of the side-3 tower notch and the side-3 cold store to judge how they read.",
+    "2. --check-only run for CLEAR and MOTION (FB.clear/motion): the grower/cart spot tables, harvester r 1.55, cold store and row cuts must keep fail=0.",
+    "3. Post fact lock.assets_regen naming assets/art/g12_farm_b, run the full regen in background: \"$G\" --headless --path . -s tools/art/g12_farm_bld_b.gd -- \"--contact=$W/docs/g12/contact/farm/game\" \"--order=$W/.plan/s12/tmp/<id>/order\" > .plan/s12/tmp/<id>/regen.log 2>&1 (about 12-15 min with the visibility pass; post every 4 min). Need CLEAR/MOTION fail=0, ORDER < 0.5%, FARM12B_CHECK fail=0. Then unlock.",
+    "4. bash tests/run.sh --only=test_farm12_art_b,test_farm12",
+    "5. Look once at docs/g12/contact/farm/game/b_work_lab.png and b_work_tower.png (and b_buildings.png for the cut-aways).",
+    "6. Update docs/g12/close12/farm12gb.md: method (Lab dollhouse walls 1.1 m + low row stretch at sides 2-3 + per-side grower/cart spots + side-3 cold store cut; Tower notch per side, why not 'down to the hall roof line', no alpha), the FARM12B_VISIBLE table, check lines, test line; replace open items 1-2.",
+    "7. Post done farm12gb with summary, check lines and files."
+  ],
+  "notes": [
+    "Lab has no separate idle picture: when nobody works it shows the working scene with dark containers, so the cut walls show there too (closed/damaged/build pictures keep full walls).",
+    "farm12ga's _a files were not touched. No git changes."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "lane": "view12",
+  "reason": "guard nudge at about 590k of 800k; calls used about 115 of 170",
+  "brief": "same view12 brief (tasks 1-7); plan in .plan/s12/tmp/view12/plan.md",
+  "tests_seen": {
+    "tests/test_view12_close.gd": "RESULT pass=7 fail=0 (new file, all items 1-5 and 7 covered)",
+    "group1 test_anim12_runtime,test_hd12,test_motion12,test_fx12": "RESULT pass=28 fail=0 (.plan/s12/tmp/view12/t1.log)",
+    "group2 test_view5,test_view6,test_g10_content,test_vis7": "RESULT pass=39 fail=0 (.plan/s12/tmp/view12/t2.log)",
+    "group3 test_lpperf7,test_look7,test_anim61,test_anim8": "RESULT pass=33 fail=0 (.plan/s12/tmp/view12/t3.log)"
+  },
+  "done": {
+    "1_shadow": "Cause: presentation/view/g3_view.gd drew a second shadow for every air unit (entity_layer.vis_air) and built its file path as res://assets/generated/ + file, which is wrong for art-group paths (already res://assets/art/...), so it drew its two stacked circles = the dark oval inside the entity layer's sheet shadow. Fix: entity_layer.gd `air_shadowed` dict (cleared with vis_air in _refresh, set at the top of _g5_lift); g3_view.shadow_idx(el) skips those ids; g3_view._spec loads ArtCatalog._image(file) directly. NOT yet seen on screen.",
+    "2_apc_recoil": "presentation/view/apc_gun7.gd: GUN_KICK_M 0.12, static recoil_px(d, j, barrel, age, km) = back along the tips16 barrel vector by max(0, -VehAnim61.spring(age, kick_hz(km))), hull_kick_m(el, dname) reads entity_layer._k12m; sprites() adds it to the gun offset (not while reloading), counts.recoil and last_recoil for checks. NOT yet seen on screen.",
+    "3_spin_gutter": "presentation/view/batch_art.gd resolve_spin repacks through gutter_sheet(): HD_GAP (8 hi-def px, edge colour spread) on the hi-def atlas, SPIN_GAP 2 on the normal atlas; cache entry gains index 7 = gutter in normal px. Other packed sheets checked by reading: hi-def unit sheets already have HD_GAP; normal atlas pages are nearest-filtered with no mipmaps (entity_layer texture_filter NEAREST, BatchAtlas ImageTexture without mipmaps), so they cannot bleed; turret, wake, fx and shadow sheets are all on the normal atlas.",
+    "4_setting": "presentation/menu/settings.gd: DEFAULTS.graphics.hd_art true, static hd_art() (ART_HD set wins), check button OptHdArt 'Hi-def unit art (from the next match)' on the Graphics tab (disabled when ART_HD is set), apply_to_match sets ArtCatalog.hd_on; batch_art.hd_default() reads ART_HD then settings (entity layer is created after apply_to_match in match_view._ready, so it applies at match start). NOT yet seen on screen.",
+    "5_stall": "presentation/art/art_catalog.gd tint_lut(col) (768-byte table built with the old get_pixel/set_pixel calls, so bytes are identical; test proves equality) and tint_bytes(img, m, lut); ArtCatalog._sheet and BatchArt._tint use it (old loop kept as BatchArt._tint_px for the test). batch_art.gd: hd_async (entity_layer.setup sets it true unless headless; HD12_ASYNC=0/1 overrides), _hd_job/_hd_pump/_hd_build/_hd_raw_local build the hi-def sheet on WorkerThreadPool (max HD_JOBS 2), the unit draws its normal sheet meanwhile, finished pages go into hd_atlas in hd_flush and that def's normal cache entries are dropped; split_raw split into split_with. hd_built counter. Stall NOT yet measured (before/after numbers still to take).",
+    "7_crew12": "seq 770 (a61_swap_rebuilt) applied in _a61_block; seq 836 (alive_hd_runtime) applied: hd_alive_spec + cache_unit; fact need.applied posted for both."
+  },
+  "left_to_do": {
+    "5_measure": "Write tools/perf/view12_tint_probe.gd (headless is fine): time on the main thread for the first cache_unit of a large hi-def unit (e.g. a borer or Goliath def with hd) for 3 team colours with (a) BatchArt._tint_px in place of _tint (before: copy split_raw path with _tint_px) and (b) current code with hd_async=false (byte tint, in line) and (c) hd_async=true (main-thread cost of cache_unit + hd_flush only, plus worker wall time). Report ms.",
+    "6_lod": "Probe written and parsing: tools/perf/view12_army_probe.gd (windowed; never run yet). Run e.g.: G=<godot console exe>; timeout 180 \"$G\" --path . --resolution 1600x900 -s tools/perf/view12_army_probe.gd -- --units=400 --hd=1 --zoom=1.0 ; for 200/400/800/1500 x hd 0/1, record VIEW12_ARMY lines (baseline). It prints el.get(\"army_lod\") which does not exist yet (prints <null>). Then add LOD in entity_layer.gd: e.g. var army_lod; when _units_drawn of the last frame > ~350 or zoom < 1.0, hi-def units fall back to the normal sheet (lets the native kernel draw them: kernel excludes c[44] > 1) and drop spin12 / fx12 per-unit extras; re-measure and fill the table. Kill only Godot processes you started (timeout leaves Godot_v4.7.2-stable_win64.exe children: find by command line containing view12_army_probe).",
+    "screens": "Shadow: --defs=a_attack_heli,a_strike_jet,a_transport_gunship --no-fight --zoom=2 --shot=<abs>/.plan/s12/tmp/view12/shadow.png --shot-frame=200 (spawned aircraft fly). Recoil: --defs=g7_cn_strike_apc,g7_op_tactical_apc,rifleman --zoom=2.5 --shot-when=recoil --shot=<abs>/.plan/s12/tmp/view12/recoil.png (the APC defs may belong to another faction; spawn_unit takes any def). Settings: --settings-shot=<abs>/.plan/s12/tmp/view12/settings.png. Look at each once.",
+    "writeup": "docs/g12/close12/view12.md with the frame-time table, stall numbers, and what is not done; then post done view12 {...}."
+  },
+  "exact_next_step": "run the army probe baseline at 400 units hd=1 once to see it works (all 12 named tests and test_view12_close already pass).",
+  "files_touched": [
+    "presentation/view/entity_layer.gd",
+    "presentation/view/g3_view.gd",
+    "presentation/view/batch_art.gd",
+    "presentation/view/apc_gun7.gd",
+    "presentation/art/art_catalog.gd",
+    "presentation/menu/settings.gd",
+    "tests/test_view12_close.gd (new)",
+    "tools/perf/view12_army_probe.gd (new)"
+  ],
+  "notes": "Every touched .gd passed --check-only after its last edit. No Godot process of mine is running. Tests read user://settings.cfg: if the owner switches hi-def off in the menu, tests that expect hi-def by default without setting ba.hd would see it off; ART_HD=1 in the environment restores it."
+}

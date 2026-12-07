@@ -96,6 +96,36 @@ Each lesson is a scenario with a hint on every objective. The opposition does no
 Local records: the best result for each scenario and difficulty is kept in `user://scenario_records.json`. A win
 beats any loss; otherwise the higher score wins.
 
+## Writing a scenario by hand (`presentation/menu/scenario_writer12.gd`)
+
+Main menu, Scenarios, My scenarios, then Write a new scenario, or Edit on a saved one. The top line holds the name,
+the seed and the difficulty. Below it are five pages:
+
+| Page | What you set |
+|---|---|
+| Map and sides | A built-in map, picked from the Map Editor's map list with its preview. Two to four sides: name, faction, stage, team, starting credits, a doctrine, and who plays it (the computer, or nobody, so it stands still). The first side is you. |
+| Match options | Supply cap, season, day and night, soldier depth, special operations, named soldiers, land use, tactical AI. Each one is explained on the page. |
+| Forces | Groups of units or single buildings placed at the start, for any side: what, how many (1 to 60), where (a side's base, the base it faces, the centre of the map, or a point on the way between the two bases, moved by some cells), and an optional tag that names the group. |
+| Objectives | The seven objective types, each with its own numbers, a text, an optional hint, optional or required, and which other objectives it waits for. Below them the ways to lose (too few units left, or any of a tagged group destroyed) and the time limit. |
+| Briefing | The text the player reads before the match. |
+
+An objective's text is written from its type and numbers ("Hold the centre of the map for 30 seconds") and follows
+them until you type your own. Tags are picked from the tags on the Forces page, so an objective cannot point at a
+group that does not exist.
+
+Every change is checked at once by `Scenario12.problems`: `Scenario12.validate` plus the setup check every match
+goes through (map, sides, factions, stages, teams, match options). The problems are listed under the pages in plain
+words, for example "Objective 2: switch Special operations on (Match options page)." Save and start stays off until
+there are none.
+
+Save writes the definition as a JSON file to `user://scenarios/<id>.json`. The id comes from the name
+(`my_hold_the_ford`; `my_hold_the_ford_2` if that is taken) and stays the same when the scenario is renamed. A
+scenario with problems can still be saved and finished later; My scenarios marks it unfinished and does not start it.
+My scenarios lists every file in the folder, shows the briefing, the objectives and the best local score, takes the
+scenario's own seed and difficulty (both can be changed before Start) and starts it the same way as a challenge.
+Difficulty works as it does for the challenges: Easy and Hard scale the computer's placed forces that no objective
+counts on, and your starting credits; the saved file keeps your own numbers.
+
 ## Replay recording (`sim/replay12.gd`)
 
 Every new match is recorded. A replay is the match setup plus every order a player gave, each with the tick it took
@@ -114,8 +144,9 @@ matches (edited, or made with other game data) is caught and reported with the t
 - The fourteen challenges are prototypes on the shared objective engine. They are not the full designs in
   `docs/COMMANDERS_CRUCIBLE_GDD.md` and `docs/BLACK_OPERATIONS_GDD.md`: no persistent campaign, no generated
   security layouts, no medals, no online play.
-- There is no screen for writing a definition by hand; the creator works from the templates. A definition can be
-  written as data and started through the match config.
+- Written scenarios use the built-in maps; a map made in the Map Editor cannot be picked yet. Forces are placed by
+  base, centre or the line between the bases plus a shift in cells, not by clicking on the map. There is no delete
+  button: remove a file from `user://scenarios/` by hand.
 - Replay: one slot (the last match). Seeking is done by rerunning from the start; there is no rewind. Matches with
   more than 3000 units and buildings skip the mid-match hashes and keep only the final one. A replay only reruns on
   the same game data.
@@ -124,4 +155,5 @@ matches (edited, or made with other game data) is caught and reported with the t
 
 ## Tests
 
-`tests/test_scenario12.gd`, `tests/test_scenario_gen12.gd`, `tests/test_replay12.gd`, `tests/test_scenario_ui12.gd`.
+`tests/test_scenario12.gd`, `tests/test_scenario_gen12.gd`, `tests/test_replay12.gd`, `tests/test_scenario_ui12.gd`,
+`tests/test_scenario_writer12.gd` (the writer screen, its files and My scenarios).

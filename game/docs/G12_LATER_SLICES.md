@@ -202,7 +202,7 @@ same day:
 - Town houses can be entered (`tests/test_houses12.gd`).
 - Farmsteads and foragers have their own art.
 
-Two further notes from the owner while playing, both still to do:
+Two further notes from the owner while playing became slices 11 and 12 (both done, below):
 
 - **Slice 11: building scale.** "buildings done in g12 need proper sizing in porportion to the units they
   train/etc". Every G12 building is to be checked against the largest unit it trains or houses and resized where
@@ -210,12 +210,128 @@ Two further notes from the owner while playing, both still to do:
 - **Slice 12: animation.** "all the units/vehicles in g12 need wayyy better more realistic animations for their
   movements, shooting, agility, standing still, etc, reloading, everything".
 
+## Slice 11: building scale (done 2026-12-04)
+
+Six Counter-Ghost buildings resized to the units they keep (commit `e28b6f18`). Write-up and what is not done:
+[BUILDING_SIZES.md](g12/BUILDING_SIZES.md).
+
+## Slice 12: animation (done 2026-12-05)
+
+Three waves (articulated frame sets, hi-def sheets with effects, real motion), then REBUILD12: the 81 units that were
+only older pictures rebuilt as models with eight facings, hi-def and full animation; all 40 Shadow soldiers at true
+scale; 18 vehicles in larger cells (owner: "Yes, larger cells"). Commits `497d15c7` to `17dc87e3`. Write-up, checks
+and what is not done: [SLICE12_ANIMATION.md](g12/SLICE12_ANIMATION.md); contract: [REBUILD12_CONTRACT.md](g12/REBUILD12_CONTRACT.md).
+
+## Close-out: art and gameplay (2026-12-06)
+
+The owner asked for everything left in G12's art and animation and its gameplay to be finished, and for G12 to stop
+there. Each lane wrote its own record (linked). Every new feature is off unless it is switched on for a match; with
+them off a match plays exactly as before (the same state hash on five seeds, checked after every lane).
+
+Full regression after the close-out: all 291 test files, 2,181 tests (2026-12-07, run `.plan/s12/tmp/orch/full/final*`).
+It found four problems; three were fixed and their tests rerun:
+- the Timber Yard, Sawmill and Cutters Camp had the fixed hotkey W, the global pan-up key. They now take a free
+  letter from their name (`test_ui_panels`).
+- the "View NE [Q/E]" label sat under the drone camera window at 1920x1080. It now sits under the COMMAND button
+  (`test_ui_fit`).
+- the map editor's two Test Play boxes pushed its top bar off the screen at UI scale 150%. They now sit in a pop-up
+  under one **Play options** button (`test_ui_fit`, `test_editor12x`).
+
+The fourth is `test_thread::test_snapshot_matches_world`, a timing check: snapshot building must stay under 2 times
+a floor. It came in at 2.25 times in two long runs and passed in seven others, including alone and after each test
+that ran before it. The G12 snapshot hooks return at once when land use is off, so this is load on the shared
+machine, not a G12 slowdown. One test group stopped once inside `test_army71` (exit 127, no script error); the files
+from there on were rerun and passed.
+
+**Art and animation**
+- Weapon crews (crew12, polish12, fin12): men are no longer drawn through each other or through their crates, cans
+  and sandbags. Tall items (flag pole, HMG mast, AT rockets, grenadier stake) no longer cross a man. Crew frames
+  swap at runtime, and reduced crews have hi-def sheets. [crew12.md](g12/close12/crew12.md)
+- Rebuilt units (rbfix12): wheels and tracks match the model, Shadow soldiers drawn lighter, ace numbers, Colossus
+  muzzle flash, exo mule knees, tracked hulls rock, old icons cleared, kit checked against references, Shadow boats
+  to the length rule, rotor blades in the air. [rbfix12.md](g12/close12/rbfix12.md)
+- Small moving parts (parts12): wheels, tread marks, lift fans, drill rods, swarm rotors, track sag, still blades
+  under turning rotors. [parts12.md](g12/close12/parts12.md)
+- Drawing in the game (view12): one shadow per aircraft, APC recoil, sheet gutters, a hi-def setting, the
+  first-load stall moved off the main thread, two levels of detail for large armies (400 units with hi-def on: no
+  frame over 100 ms on a quiet machine). [view12.md](g12/close12/view12.md)
+- Buildings (bld12): Seismic Bay door, Shade Dart Pad and Human B airfields sized to the craft they keep. Helipads
+  (air12): one helicopter per small pad, parking rows spaced by craft size, the Vanta needs a four-tile landing
+  zone, and every craft lands back at its own home. [BUILDING_SIZES.md](g12/BUILDING_SIZES.md)
+- The live art was regenerated twice (chains c12a and c12b). Every art check passes; art tests 416 of 417, the one
+  left waits on the owner (below).
+
+**Gameplay**
+- Computer player (ai12): uses soldier depth (courses, kits, teams), runs special operations, forms waves up, goes
+  round flanks and takes cover at halts. With tactical AI on, 53% of planned waves strike.
+  [ai12.md](g12/close12/ai12.md)
+- Scenario writer (scen12, polish12): Scenarios, My scenarios, a screen to write a scenario by hand: map and sides
+  (Map Editor maps too), match options, forces placed by clicking the map, objectives, briefing; delete, and copy a
+  template. [scen12.md](g12/close12/scen12.md)
+- Soldier depth (depth12): marks and badges on the map, a soldier on a course holds his place, vehicle upgrades,
+  named vehicle crews, a roll of honour on the end screen. [SOLDIER_DEPTH.md](g12/SOLDIER_DEPTH.md)
+- Languages and ecology in matches (world12): two new match options. Enemy sides speak their own language and your
+  side learns words from what it intercepts. Fighting strips plants and kills animals, and an ecology map (F8) shows
+  plant health. [FORGE_AND_XENOGENESIS.md](g12/FORGE_AND_XENOGENESIS.md)
+- Balance (bal12): 243 computer matches. No G12 option moves a result by more than twice the seed noise. Changed:
+  farm yield, mission work times and recon reach, Eclipse and Dreadwing costs (the owner confirms three of these,
+  below). Fixed: the Mauler and Panthera never struck. [bal12.md](g12/close12/bal12.md)
+- Combat and aircraft fixes (fix12): anti-air weapons (air-to-air missiles, SAM, flak, CIWS, MANPADS) now fire only
+  at aircraft; the Falcon, Stormwing and Raptor had done half or more of their damage to tanks and buildings. A
+  landed aircraft with no ammo no longer hops off its pad (an Overlord landed about 560 times a match, now at most
+  24). A helicopter whose small pad is held by its pad-mate lands beside the pad and is rearmed there instead of
+  circling. [fix12.md](g12/close12/fix12.md)
+
+**Owner decisions, applied (2026-12-06 and 2026-12-07)**
+- Numbers: Dreadwing 1800/540/420, Eclipse 280/100/40, farm yield 12. The tests now expect these.
+- Helipads (heli12): a small helipad is home to one helicopter. You cannot build a helicopter when every pad already
+  has one; the button says why in plain words. The Vanta is drawn 0.93 the size so it fits its deck, and the Human A
+  Airfield has a 5 x 5 tile landing spot for the Overlord.
+- Farms: each side farms from its own main supply building (Human A Logistics Depot, Human B Salvage Yard, Shadow
+  Black Market). Machine does not farm.
+- The Panthera's pounce does half damage to light Machine units.
+- Timber (wood12s, wood12u, wood12pb, wood12pv): built to the six approved designs. Only the side's basic worker
+  gathers, and only once assigned to its wood building, at most two (a driver and a yard worker). The vehicle fills
+  log by log and goes home full. At the Human A Timber Yard a fixed, unmanned crane lifts each log from the truck or
+  the pile to the saw. Each log gives 5 to 7 timber. Machine has no wood. Write-ups: [wood12u.md](g12/close12/wood12u.md),
+  [wood12b.md](g12/close12/wood12b.md), [wood12v.md](g12/close12/wood12v.md), designs [WOOD_DESIGNS.md](g12/WOOD_DESIGNS.md).
+- Map Editor (ed12x): per player Unlimited resources, Instant build, Reveal map, and Free placement of units and
+  buildings on any ground. [ed12x.md](g12/close12/ed12x.md)
+- Human A farm buildings (owner, 2026-12-07): Field Farm (up to 8 workers), Greenhouse (up to 4), Container Grow Lab
+  (three containers on one plot, 2 workers each) and Vertical Grow Tower (needs 2). Design sheets first, then built.
+  Each assigned worker is drawn at his own job and can be seen from all four sides; the working pictures cut away
+  roofs, near walls and tall crop rows to show the crew (closed pictures stay whole). Costs 250 / 450 / 700 / 1200
+  credits plus a quarter of that in timber; the Greenhouse runs at half speed without power, the Lab and Tower stop.
+  Designs [FARM_DESIGNS.md](g12/FARM_DESIGNS.md); write-ups [farm12s.md](g12/close12/farm12s.md),
+  [farm12ga.md](g12/close12/farm12ga.md), [farm12gb.md](g12/close12/farm12gb.md).
+- Food (food12, owner 2026-12-07): farms make food, kept as a stock (200 at the start). Every 10 seconds each side
+  eats one meal for each 10 of its population. A side with no food gets hungry: its soldiers' morale falls toward a
+  floor and it trains no new infantry (Work Crews are exempt); the HUD says "No food: build or work farms". Food
+  can be sold for credits at 1 each (Sell 50, or Sell surplus, which keeps 3 minutes of meals). The computer player
+  sells its surplus and builds farms when short. Machine has no food and never eats. The numbers are first values.
+  [food12.md](g12/close12/food12.md)
+
+**Still not done**
+- Computer player: 53% of planned waves strike (the goal was two thirds); with every option on it launches 28 waves
+  against 36; while it saves for the next stage it builds no units unless attacked. Mission parties mostly die on
+  the way in; a larger-party try made it worse and was undone.
+- Art: ace numbers half hidden by the rifle in the front rows; track sag only on the Seismic Crawler; muzzle points
+  set by rule, not per gun; Forward Repair and Patron Office still small beside their vehicles; a few crew frames
+  still touch a crate (HMG 10, and the MG gunner's hand at the feed can).
+- Drawing: turret, wreck and building sheets are still built on the main thread; a unit can show its stand-in icon
+  for up to about 1 s.
+- Scenario writer: a Map Editor map brings only its land and player starts.
+- Languages and ecology: barks do not follow a moving unit; animals change nothing in play.
+- The computer never builds the catalog units.
+- A helicopter that landed beside its pad stays there until its next flight.
+
 ## Owed from the first slice
 
-- Full regression run on the candidate commit (S1-07). Not run in the build session: the full suite takes two to
-  three hours and the session was told not to run it.
-- Owner playtest of `PLAY_G12_1.bat` (S1-08).
-- Owner review of the art backlog (S1-03), the Delver worm motion and the Vanguard game-size look.
-- `tests/test_art_g3b.gd` "sane frame size" fails for sprites wider or taller than 128 px. It already failed
-  before G12 for two older units; the large borers and catalog aircraft add to it. The 128 px limit is from G3b
-  and no longer fits; the owner should say whether the limit is raised or the check retired.
+All four are closed:
+
+- Full regression (S1-07): run on `eb73a2dd` on 2026-12-03 ([REGRESSION_2026-12-03.md](g12/REGRESSION_2026-12-03.md));
+  the close-out run is listed above.
+- Owner playtest of `PLAY_G12_1.bat` (S1-08): done 2026-12-03, approved.
+- Owner review of the art backlog (S1-03), the Delver worm motion and the Vanguard game-size look: covered by the
+  same approval ("i approve of g12 in full").
+- `tests/test_art_g3b.gd` "sane frame size": the limit was raised from 128 to 256 px by the owner on 2026-12-06.

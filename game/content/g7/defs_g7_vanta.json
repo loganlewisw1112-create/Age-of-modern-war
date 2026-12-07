@@ -8,15 +8,16 @@
     "cn_vanta_a": {
       "name": "CN Vanta Gunship", "role": "air", "faction": "human_a", "stage_min": 10, "armor": "heavy",
       "move_class": "air_low", "is_air": true, "aircraft": "vtol", "hp": 1500, "speed": 6.5, "sight": 11, "pop": 4,
-      "radius": 0.6, "lz_size": 3, "ammo_max": 0, "fuel_max": 600, "fuel_burn": 1.0, "fuel_per_tile": 0.0,
+      "radius": 0.6, "lz_size": 4, "ammo_max": 0, "fuel_max": 600, "fuel_burn": 1.0, "fuel_per_tile": 0.0,
       "weapon": "g7_vanta_fc", "stealth": {"radar_invisible": true, "reveal_range": 5.0},
       "unhackable": true, "g7": true, "cn_vanta": true, "air_thermal": true,
-      "_note": "AIRV7 PROVISIONAL: 14 m faceted rotorless attack craft (four ducted lift / vector fans, two in the hull sides, two at the tail), 2 crew in tandem. Human A: cool grey-blue stealth finish."
+      "_note": "AIRV7 PROVISIONAL: 14 m faceted rotorless attack craft (four ducted lift / vector fans, two in the hull sides, two at the tail), 2 crew in tandem. Human A: cool grey-blue stealth finish.",
+      "_lz_note": "AIR12 (G12 close-out 2026-12-06): lz_size 4 (16 m), was 3. HELI12 (same day, owner pick): both sprites drawn at 0.93, now 14.3 m (Human A) and 14.9 m (Human B) across, so the Vanta fits the 15 m roof deck of its Sentinel barracks; still wider than a 3 x 3 helipad (12 m), so it never takes one (Airfield.pad_fits; size in rules.g5_air.size_m)."
     },
     "cn_vanta_b": {
       "name": "CN Vanta Gunship", "role": "air", "faction": "human_b", "stage_min": 10, "armor": "heavy",
       "move_class": "air_low", "is_air": true, "aircraft": "vtol", "hp": 1600, "speed": 6.2, "sight": 11, "pop": 4,
-      "radius": 0.6, "lz_size": 3, "ammo_max": 0, "fuel_max": 640, "fuel_burn": 1.0, "fuel_per_tile": 0.0,
+      "radius": 0.6, "lz_size": 4, "ammo_max": 0, "fuel_max": 640, "fuel_burn": 1.0, "fuel_per_tile": 0.0,
       "weapon": "g7_vanta_fc", "stealth": {"radar_invisible": true, "reveal_range": 5.0},
       "unhackable": true, "g7": true, "cn_vanta": true, "air_thermal": true,
       "_note": "AIRV7 PROVISIONAL: Human B variant: heavier armour, a little slower, olive-sand finish (same airframe and hardpoints)."
@@ -45,7 +46,8 @@
       "_note": "AIRV7 PROVISIONAL numbers. Hardpoints (owner 13.9c-15): nose (main) and rear chosen independently; the two side hardpoints are ONE mirrored choice (both sides carry and fire the same item). Mounts in metres on the airframe (f forward, r right, z up). Arcs in degrees from the nose (side arcs are for the right side; the left side mirrors).",
       "slots": {"nose": ["cannon", "missiles", "anti_drone"], "side": ["missiles", "gun", "drones", "anti_drone"], "rear": ["flares", "deterrents", "anti_drone", "gun"]},
       "default": {"nose": "cannon", "side": "missiles", "rear": "flares"},
-      "mounts": {"nose": [5.6, 0.0, 0.8], "side": [0.6, 1.75, 1.1], "rear": [-6.0, 0.0, 1.35]},
+      "mounts": {"nose": [5.21, 0.0, 0.74], "side": [0.56, 1.63, 1.02], "rear": [-5.58, 0.0, 1.26]},
+      "_mounts_note": "HELI12 (G12 close-out 2026-12-06): mounts are 0.93 of the AIRV7 values (nose [5.6, 0, 0.8], side [0.6, 1.75, 1.1], rear [-6.0, 0, 1.35]) because both Vanta sprites are now drawn at 0.93 so they fit the 15 m roof deck.",
       "arcs": {"nose": [0.0, 80.0], "side": [70.0, 95.0], "rear": [180.0, 80.0]},
       "items": {
         "cannon": {"weapon": "g7_vanta_cannon", "mag": 300, "burst": 1},

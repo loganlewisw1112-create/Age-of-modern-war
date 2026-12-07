@@ -7,26 +7,57 @@ them creates no state for them and runs exactly as before.
 
 The map is divided into regions of 8 by 8 cells. Each region has:
 
-- **Timber**: 40 for each forest cell, starting at 80% of that.
+- **Woodland**: 40 logs for each forest cell, starting at 80% of that.
 - **Fertility**: from the ground in the region (grass 1.0, dirt 0.5, forest 0.4, hill 0.3), averaged.
 
-**Foraging.** Order foot soldiers standing in woodland to forage (Land page of the orders card, or the
-`forage12` command). Each forager cuts 1 timber a second, worth 2 credits. Any other order ends it. A region
-with less than 1 timber left gives nothing. Vehicles cannot forage.
+**Regrowth.** Every 10 seconds a region regrows towards what it can carry (6% growth, slower when little is
+left), never past it. A stripped region still comes back slowly, from stumps and seedlings (it grows as if 5% of
+its capacity were standing). Nothing grows in winter; mud season grows at 80% and storm season at 90%.
 
-**Regrowth.** Every 10 seconds a region regrows 6% of the gap to what it can carry, never past it, and not
-from nothing: a region stripped below 5% of its capacity stays bare. Nothing grows in winter; mud season grows
-at 80% and storm season at 90%.
+**Timber** (`sim/systems/timber12.gd`, added in the G12 close-out; design `WOOD_DESIGNS.md`). Timber is a
+building material and its own resource (stock key `timber`). Soldiers no longer forage (owner, 2026-12-06).
 
-**Farmsteads.** A supply depot can be turned into a farmstead for 200 credits (`farm12`). It pays
-30 credits x the region's fertility x the season factor every 10 seconds. It pays nothing while an enemy unit
-is within 8 cells, and cannot be set up on ground with fertility under 0.2. A depot stays a depot: it keeps its
-supply role.
+- Who uses it: Human A, Human B and the Shadow Coalition. Each starts with 400 timber. Machine never gets or
+  pays timber.
+- What it costs: every building a human side builds also costs timber, a quarter of its credits (a 300-credit
+  barracks adds 75 timber). Field works mostly made of wood cost 30% of their credits in credits and 70% in
+  timber, with salvage and ore unchanged: guard tower, sandbags, trench, the Human A HMG nest, the Human B PaK
+  nest, and the Shadow tunnel entrance and bunker hatch (their shafts are shored with timber). Units never cost
+  timber. Cancelling a foundation gives the timber back the same way as the credits. One function gives the cost
+  of a building for a side (`w.cost_of(fid, def_id)`); building, field-work lines, refunds, the computer player
+  and the HUD use it.
+- The wood buildings: Timber Yard (Human A, 4 x 4), Sawmill (Human B, 4 x 4), Cutters Camp (Shadow, 3 x 3).
+  They cost credits only (300, 300, 250), are built by the side's work crew, and cannot be built with land use
+  off. When one is finished its gatherer vehicle (Timber Harwarder, Feller-Skidder, Log Truck) appears free,
+  parked in its lane inside the building. A lost vehicle can be rebuilt there for credits (300, 300, 240), only
+  while the building has none.
+- Workers: only the Work Crew (`engineer`), the Works Crew (`b_crew`) and the Cell Sapper (`x_cell_sapper`).
+  The order `assign12` sends them to a wood building: the first becomes the driver, the second the yard worker,
+  never more than two. They walk there and go inside (hidden, like a garrison). `unassign12` with role
+  `driver` or `yard` brings one out beside the building; the vehicle stays parked. Any other order to a worker
+  also ends its job.
+- The work, once a second: with a driver, the vehicle drives to the nearest woodland it can reach that has
+  timber left, cuts logs (one log takes one unit of woodland), hauls them home and unloads them onto the
+  building's log deck (36 logs; the Cutters Camp 24). The yard worker saws logs into timber, 3 timber a log.
+  Sawing speed in logs a second: yard worker alone 0.5, driver alone 0.3, both together 1.0. With a yard worker
+  the driver keeps hauling and parks to help only when the deck has no room for another load. With no yard
+  worker the driver saws each load himself while parked, then goes out again. No woodland left in reach: the
+  vehicle parks and the driver saws. Vehicle lost: the driver stays inside and helps saw what is on the deck.
+- Vehicles: Harwarder carries 12 logs and cuts 1 a second; Feller-Skidder 10 logs, 1.2 a second; Log Truck 8
+  logs, 0.8 a second. Each unloads 3 logs a second.
 
-The unit card shows "Foraging" and the region's timber; a farmstead's card shows its yield. The after-action
-report has a LAND section with timber and crops earned.
+**Farmsteads.** Each side's main supply building can be turned into a farmstead for 200 credits (`farm12`):
+the Human A depot, the Human B salvage yard, the Shadow Coalition black market. Machine does not farm. A farm
+plot (2 x 2) takes free ground beside it. It pays 12 credits x the region's fertility x the season factor every
+10 seconds, nothing while an enemy unit is within 8 cells, and cannot be set up on ground with fertility under
+0.2. The building keeps its supply role.
 
-Numbers: `content/g12/rules_g12_land.json`. Test: `tests/test_land12.gd`.
+The building card of a wood building shows its log deck, driver, yard worker and how many are sawing; the
+vehicle's card shows what it is doing and its load; a farmstead's card shows its yield. The after-action report
+has a LAND section with timber sawn and crops earned.
+
+Numbers: `content/g12/rules_g12_land.json` (`g12_land`, timber under `timber`), the wood buildings and vehicles
+in `content/g12/defs_g12_wood.json`. Tests: `tests/test_land12.gd`, `tests/test_wood12.gd`.
 
 ## Tactical AI (`sim/ai/tactical12.gd`, config `tactical_ai: true`)
 
@@ -46,9 +77,11 @@ Numbers: `content/g12/rules_g12_tactical.json`. Test: `tests/test_tactical12.gd`
 
 ## Not done
 
-- Added 2026-12-03: a farmstead has a fenced farm plot on its own free ground beside the depot, and foragers
-  work at cutting sites placed on free cells by the trees ([details](LAND_AND_TOWN_ART.md)). A depot with no free
-  ground beside it cannot become a farmstead. The forager's own body does not animate.
-- Timber is paid as credits; there is no separate timber resource.
+- Added 2026-12-03: a farmstead has a fenced farm plot on its own free ground beside the depot
+  ([details](LAND_AND_TOWN_ART.md)). A depot with no free ground beside it cannot become a farmstead.
+- Timber (2026-12-06): the computer player and the HUD for timber are a separate step (wood12u). Until then the
+  computer player does not build a wood building, and with land use on it can run short of timber. Bridge
+  repair still costs salvage only (it is not a building). The unused cutting-site def `s_cut_site12` is still in
+  `content/g12/defs_g12_houses.json`. Timber numbers are first values.
 - The tactical layer does not plan attacks, flank or use cover. It is four fixed rules.
 - All numbers are first values and have not been balanced in play.

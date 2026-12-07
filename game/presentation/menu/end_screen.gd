@@ -79,6 +79,16 @@ func setup(stats: Dictionary) -> void:
 				ll.custom_minimum_size = Vector2(400, 0)
 				rv.add_child(ll)
 	v.add_child(HSeparator.new())
+	var hon: Dictionary = rep.get("honours", {})   # G12 close-out: roll of honour and the fallen (named soldiers on)
+	if not hon.is_empty():
+		var roll := Button.new()
+		roll.name = "RollButton"
+		roll.text = "Roll of honour"
+		roll.custom_minimum_size = Vector2(0, 40)
+		roll.pressed.connect(open_roll.bind(hon))
+		v.add_child(roll)
+		if OS.get_cmdline_user_args().has("--debug-roll12"):   # screenshot evidence: open it at once
+			open_roll.call_deferred(hon)
 	var cont := Button.new()
 	cont.text = "Continue watching"
 	cont.custom_minimum_size = Vector2(0, 40)
@@ -89,3 +99,14 @@ func setup(stats: Dictionary) -> void:
 	menu.custom_minimum_size = Vector2(0, 40)
 	menu.pressed.connect(func(): menu_requested.emit())
 	v.add_child(menu)
+
+
+## G12 close-out: the roll of honour over the end screen; Back returns here.
+func open_roll(hon: Dictionary) -> Control:
+	var old := get_node_or_null("Roll12Screen")
+	if old != null:
+		return old
+	var r = preload("res://presentation/menu/roll12_screen.gd").new()
+	add_child(r)
+	r.setup(hon)
+	return r

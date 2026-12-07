@@ -1,0 +1,68 @@
+{
+ "agent": "wood12pb",
+ "lane": "wood12pb (timber buildings, yard work and sim pacing)",
+ "calls_used": 47,
+ "tokens_used_est": 420000,
+ "status": "recycled after network drop / second silent flag",
+ "files_changed": {
+  "sim/systems/timber12.gd": "Header rewritten (new cycle, contract fields, yield). Tick section replaced: on_tick runs decisions once a second (tick%20==3) and a new _flow() every tick. _flow: vehicle cut progress cp per tick (load +1 at cp 1); yard transfer device xf (src truck|pile, pick/drop phase points, holds at drop-0.001 while the saw table is busy, bed flag in yard state); vehicle own unload up (crane: load -1 at pick, pile +1 at drop; Human B hitch drop: whole load to pile at drop); one transfer at a time per yard (device and vehicle crane take turns, device first when due); saw sp per tick in boards/s with bd boards per log, 1 timber credited per board as sp passes (j+1)/bd, TimberSawn per log, sawn +1. New public static boards(bid, n) (integer hash, 5..7) and wait_spot(w, b) (Human B lane mouth). _drive_step rewritten: Human B loaded with logs still in the drop lane waits at the lane mouth (st saw, driver helps); driver saws when no yard worker and the device is waiting over a busy table; pile-full -> saw with hysteresis; no leaving while own crane mid-cycle or device reaching for a log on it. New helpers _brule, _vrule, _truck_load, _saw_rate, _head_home. Yard state y = {v, cut, tries, bed, drv, carry, goal}; old y.sp/y.cp removed. info() line adds 'Logs sawn: N' (still starts 'Log deck'). Public API names for wood12u unchanged; two new public functions boards() and wait_spot().",
+  "content/g12/rules_g12_land.json": "timber block: timber_per_log replaced by timber_per_log_min 5 / timber_per_log_max 7; unload (logs/s) removed; per-vehicle unload = seconds per own-unload cycle (A 1.6, B 3.0 with drop:true, X 1.5); per-building deck (A 20, B 10 = one hitch, X 15), xfer seconds per device cycle (A 2.4, B 2.4, X 2.6), truck (A true, B true, X false), B wait [3.35, 1.30]; pick 0.35, drop 0.75; saw in boards/s {yard 1.5, driver 0.9, both 2.4}; _note rewritten.",
+  "tests/test_wood12.gd": "w12 key lists updated to the new contract; new test_yield_five_to_seven_per_log (owner quote in its comment) and test_flow_moves_in_small_steps (no progress field jumps > 0.07 a tick, logs sawn, device sources: A truck+pile, X never truck). Owner-quote comment beside changed yield expectations still to check (no old 3-per-log expectation existed in this file).",
+  ".plan/s12/tmp/wood12pb/match_probe.gd": "scratch probe (10 min land-on match per side v Machine AI)",
+  ".plan/s12/tmp/wood12pb/tick_block.gd": "scratch copy of the tick block (not used by the game)"
+ },
+ "timber12_state": "Last edit (round 3: device starts early only while the vehicle is not waiting to unload; X xfer 2.6, X unload 1.5) is COMPLETE. timber12.gd parses (check-only, 0 errors).",
+ "test_wood12": "bash tests/run.sh --only=test_wood12 -> RESULT pass=13 fail=0 (run before the round 3 edit; NOT re-run after round 3). Log: .plan/s12/tmp/wood12pb/t_wood12.txt",
+ "hashes": "NOT run yet (five options-off hashes; all new code is behind land: true via Timber12.on(w), so they should be equal, unverified).",
+ "match_probes": {
+  "baseline_wood12s2": "timber after 60/120/300/600 s: A 51/132/369/570, B 48/120/327/663, X 48/114/312/636 (3 timber per log)",
+  "round1 (.plan/s12/tmp/wood12pb/m1_<fac>.txt)": "A 50/135/398/841, B 60/157/461/966, X 50/93/258/476 (X deadlock: device held 1288 ticks after the yard worker was lost; fixed by the driver-saws rule)",
+  "round2 (m2_<fac>.txt)": "A 841 (logs cut 156 sawn 138, device truck 59 pile 81, unload 281 s), B 966 (sawn 160, waits at mouth 179 s), X 503 (sawn 83, unload 365 s); boards per log mean 6.04-6.06, all of 5/6/7",
+  "round3 (m3_<fac>.txt, final code)": "A 41/120/358/781 (cut 144 sawn 129, device truck 33 pile 96, unload 252 s), B 60/157/461/966 (sawn 160, waits 179 s), X 49/112/329/663 (cut 112 sawn 110, unload 269 s); boards mean 6.03-6.05; largest step per tick xf 0.021 up 0.033 cp 0.06 sp 0.024; no sp without a log on the table",
+  "note": "Owner's 5-7 yield roughly doubles timber per log; logs per 10 min fell (A ~190->129, B ~221->160, X ~212->110) because each log is now moved one at a time. Timber per 10 min v wood12s2: A +37%, B +46%, X +4%. Say so in the write-up (reason: owner yield decision + visible one-log-at-a-time pacing)."
+ },
+ "owner_decisions_being_implemented": [
+  "17:40Z timber polish (close12_briefs.md 'Owner notes 2026-12-06 ~17:40Z'): small fixed unmanned crane at the Human A yard, no overlapping, smooth realistic animation of all the work, realistic log stacking, all crane animations smooth with no contact with roofs/buildings.",
+  "17:45Z (close12_briefs.md '### Owner note 2026-12-06 ~17:45Z'): 'the unmanned pedestal crane lifts each log from truck and/or stacking pile at lumber yard TO the saw/cutting table(s)'. Yard device always delivers to the saw table, from the parked truck when loaded, else the pile; vehicle's own crane (harwarder, log truck) or hitch drop (feller-skidder) fills the pile; crane-vs-crane clearance at Human A; contract adds building w12 src.",
+  "Yield: 'i want 5-7 timber per log'. Done in sim: bd = 5 + integer hash(bid, logs sawn) % 3, one board = one timber credited as it lands; bd in building w12. Art: saw shows exactly bd boards; log on the table in three thicknesses for 5/6/7 if the state budget allows (else one thickness, say so)."
+ ],
+ "design_decisions_and_reasons": [
+  "Device and the vehicle's own crane never move at the same time at one yard (they work over the same load and pile, so paths cross): they take turns; device first when the table needs a log. Clearance check must test the moving crane against the other crane at rest.",
+  "Human B pile = one dropped hitch in the drop lane (deck 10); a loaded feller-skidder finding logs still there waits at the lane mouth (rules wait) so its hitch never lies on top of the dropped logs.",
+  "Shadow gantry cannot reach the truck lane (its A-frames would hit the truck), so X src is always pile (rules truck:false). Say why in the write-up.",
+  "Human A pile = only the deck behind the lane (deck 20); the harwarder crane cannot reach the back-left deck (about 11 m away v 9.1 m reach).",
+  "Saw table: the device lowers the log onto the saw table itself. At Human A the shelter's middle yard-side post (f -3.3, r -3.4) blocks a 4.3 m log entering under the 3.4 m eave: plan was to remove that one post (7.4 m open bay, eave beam) so the yard crane can reach under the eave with the outer boom near horizontal at about 2.5-3.0 m. Same issue at Human B (post f -3.9, r -2.6; eave 3.8 m). Shadow: mill under a 2.4-3.1 m tarp; plan was a rolling gantry on short rails along r over the pile (frames moved to f -5.9 / -0.7 clear of the pile ends) setting logs on skid rails at r -1.6 that run onto the trestles.",
+  "Contract phase points: pick 0.35 (log leaves source, count -1), drop 0.75 (log lands, count +1); between them the log is drawn on the crane only. Vehicle art draws exactly w12.load logs; building art draws exactly w12.logs on the pile."
+ ],
+ "contract_fields_now_in_sim": {
+  "vehicle w12": "st, load, max, driver, home, cp (0..1 in cut, else 0), up (0..1 own unload cycle in unload, else 0)",
+  "building w12": "logs, max, driver, yard, saw, sp (0..1 log on the table, 0 none), xf (0..1 device phase, -1 idle), src ('truck'|'pile'|''), sawn (logs sawn since finished), bd (boards of the log on the table or the one the device brings; 0 none)",
+  "rules": "pick 0.35, drop 0.75; seconds per cycle from rules (vehicles.<def>.unload, buildings.<def>.xfer); saw boards/s rules.saw; board j lands at sp (j+1)/bd",
+  "posted": "NOT yet posted as fact wood12.contract (must go to wood12pv and orch)"
+ },
+ "reference_research": {
+  "searches_used": 5,
+  "fetches_used": 1,
+  "sources": [
+   "Peterson Cat 569 SM/EHC stationary mount knuckleboom loader (mill yard use; 9.9 m knuckleboom std, 11.0 m max reach, 7 r/min swing, steel or concrete mount, 30 in riser option): https://petersoncat.com/node/31726",
+   "Hiab/Jonsered forestry cranes (stationary 2080SR type, reach 3-12.6 m): https://hiab.com/en/products/forestry-cranes",
+   "Palfinger Epsilon timber cranes (S260L 12.8 m outreach; yard log handling): https://www.palfinger.com/gb/en/our-products/cranes/epsilon-timber-cranes.html",
+   "Wood-Mizer LT40 Super Hydraulic (loading arms, chain log turner, clamp, side supports; 91 cm max log): https://woodmizer.com/us/lt40-super-hydraulic-portable-sawmill and https://woodmizer.com/us/hydraulic-log-loader-turner",
+   "Forwarder unloading crane cycle about 23.4 s per grapple load, about 16.7 cycles per load (Silva Fennica time study): https://silvafennica.fi/raw/1546 (game compresses to 1.5-3 s per log)",
+   "OSHA sawmill lumber sorting, stacking and piling (unit packages with stickers for stability): https://osha.gov/etools/sawmills/lumber-storage/sorting-stacking-piling",
+   "Clemson Extension stickers, 16-24 in sticker spacing: https://lgpress.clemson.edu/publication/using-your-portable-sawmill-to-cut-stickers-for-lumber-drying/"
+  ],
+  "left": "3 searches and 4 fetches of the 8/5 allowance (image references for a small pedestal knuckle-boom log crane if needed)"
+ },
+ "remaining_steps_in_order": [
+  "1. Re-run bash tests/run.sh --only=test_wood12 on the round-3 code; then the five options-off hashes (commands in close12_briefs.md 'Shared facts for this wave'), all must be 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37.",
+  "2. Post fact wood12.contract to wood12pv and orch with the field names, units and phase points above (contract_fields_now_in_sim), and tell wood12pv: its vehicle crane draws the log between pick and drop; Human A yard crane takes logs off the harwarder bunk (needs wood12pv's bunk log slot positions and the harwarder crane rest pose; ask for them / preload tools/art/g12_wood_units_models.gd read-only); the harwarder's own crane unloads onto the deck behind the lane, the log truck's onto the camp pile; feller-skidder drops the whole hitch at drop. Tell wood12u on the board: two new public functions boards(bid, n) and wait_spot(w, b); w12 building fields added; no existing public function changed.",
+  "3. Add a short dated section to docs/g12/WOOD_DESIGNS.md (yard crane, transfer devices, pacing, yield 5-7); do not change the approved parts.",
+  "4. Design the Human A pedestal knuckle-boom yard crane (column about 3 m, slewing house, main boom, knuckle, near-horizontal outer boom, rotator, grapple; reach about 7 m) placed in the open yard between the shelter and the lane so it reaches the bunk, the deck behind the lane and the saw table; remove the one middle yard-side shelter post so logs enter under the eave.",
+  "5. Building art (tools/art/g12_wood_bld_models.gd, tools/art/g12_wood_buildings.gd, presentation/view/wood12_bld_view.gd, wood lines of presentation/view/entity_layer.gd): static base per view side plus layered overlays pre-occluded against the static scene (render full scene and static scene, keep differing pixels); overlays: pile by log count, saw (log on table by sp with bd boards and three thicknesses if budget allows), sawn stack in sticker-separated bundles by boards (strapped when full), workers by saw, yard device frames by xf and source slot. Snapshot hook carries the new fields. Generator check: motion step limits, crane clearance (boom/grapple/log v roof, posts, walls, stacks, vehicle cab, ground, other crane at rest) printing worst clearance per crane and failing on contact, footprint spill, composite v true render draw-order error per view side. Mind vehicle-inside-footprint draw order at view sides where the lane is behind the building centre.",
+  "6. Regen assets/art/g12_wood_bld under fact lock.assets_regen / unlock.assets_regen (run_in_background, status every 4 min).",
+  "7. Checks: tests test_wood12b_art (update for the new states), test_art_g5_bld, test_art_unique12, test_wood12, test_land12, test_save; five hashes; land-on match per side (numbers above or re-run .plan/s12/tmp/wood12pb/match_probe.gd).",
+  "8. Contact sheets docs/g12/contact/wood/game/buildings.png and buildings_sawing.png (replace; current art only, no before/after).",
+  "9. Rewrite docs/g12/close12/wood12b.md (plain words: what, numbers, checks, sources, not done), post done."
+ ]
+}

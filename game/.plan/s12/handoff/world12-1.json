@@ -1,0 +1,59 @@
+{
+ "lane": "world12",
+ "calls_used": 72,
+ "tokens_used_est": 560000,
+ "state": "Both options work in real matches (orchestrator applied all six needs, seq 1354-1359). The two new tests pass. No Godot run of world12 is going.",
+ "options": {
+  "languages": "cfg.languages true. sim/systems/forge_match12.gd. Shadow Coalition speaks scav_cant, Machine machine_proto, humans English (no package). Barks (ForgeBark event): on an order (move/patrol -> Moving., attack/attack_move -> Attacking the target., stop/hold/guard -> Holding position.), on being hit (Taking fire! / Requesting support. under 35% health), on first sight of an enemy unit (Enemy sighted to the <dir>.). Limits: a side once per 5 s, order acknowledgements once per 10 s, a unit once per 15 s. Intercepts (ForgeIntercept event, shown by presentation/hud/world12_view.gd via hud.notify): once a second, a listener unit within 12 cells of a unit of an enemy speaking side, at most one per pair of sides per 25 s; the line depends on what the talking unit does and turns through 3 kinds. Learning: start with no words; each intercept teaches the first unknown word in it; each unit of theirs destroyed teaches the next word of teach_first (rules g12_forge.match) then the rest of the 72 concepts. Names: unit_name on barks; op_name in the AAR mission lines; person_name in soldiers12 name_for/full_name (orchestrator applied). AAR LANGUAGES section via report_lines.",
+  "ecology": "cfg.ecology true. sim/systems/eco_match12.gd. One xeno12 region per 8x8 cells (land12 grid); fertility from land12 fertility numbers, water = 0.4 + 0.6 x water share + 0.25 x forest share, area 8 x land share, temp by season (summer 16, winter 1, mud 9, storm 12). Species grass, shrub, grazer, browser, stalker (no settlers). Start plants 70% of capacity, grazer 6 / browser 3 / stalker 0.4 per area x suitability x fertility. Step every 30 s (season is fixed per match). War harm per region: indirect shot 2, strike 6, hit 0.2, unit destroyed 4, building destroyed 8; at the step plants lose harm/(harm+30) x 90%, animals harm/(harm+10) x 95%, booked as ledger deaths; audit every step (audit_bad). plant_health = plants now / plants at start, max 1, exactly 1.0 when off; land12 multiplies regrowth and farm yield by it. Visible: F8 / Ecology map button colours regions (world12_view.gd), card line via realism_info (EM.info), AAR ECOLOGY section (populations start/now/killed by fighting, regions stripped bare, species gone)."
+ },
+ "files_changed": [
+  "sim/forge12.gd (INTENTS + moving, under_fire at the end)",
+  "sim/systems/forge_match12.gd (new)",
+  "sim/systems/eco_match12.gd (new)",
+  "sim/systems/match_world12.gd (new hub)",
+  "presentation/hud/world12_view.gd (new)",
+  "content/g12/rules_g12_forge.json (_meta, g12_forge.match)",
+  "content/g12/rules_g12_xeno.json (_meta, g12_xeno.match)",
+  "presentation/menu/skirmish_setup.gd (Enemy languages and Ecology toggles)",
+  "presentation/menu/scenario_writer12.gd (SWITCHES + 2)",
+  "sim/systems/scenario12.gd (config key list + languages, ecology)",
+  "tests/test_forge_match12.gd (new)",
+  "tests/test_eco_match12.gd (new)"
+ ],
+ "needs_posted_and_applied": [
+  "world12.world_gd",
+  "world12.land12",
+  "world12.aar12",
+  "world12.realism_info",
+  "world12.main_gd",
+  "world12.soldiers12"
+ ],
+ "hashes_before_any_edit": {
+  "when": "11:04-11:08Z",
+  "base_seed1_human_a_v_human_b": "6ee9c0407535 (DET same)",
+  "base_seed1_human_b_v_machine": "6aed2b42a3e1 (DET same)",
+  "logs": ".plan/s12/tmp/world12/base_before_a.txt, base_before_b.txt"
+ },
+ "tests_run": [
+  "bash tests/run.sh --only=test_forge_match12,test_eco_match12 -> RESULT pass=13 fail=0 files=2, TESTS OK (11:28Z)"
+ ],
+ "scratch_driver": ".plan/s12/tmp/world12/drive.gd (hooks by hand; before the needs: 14000 ticks human_a v shadow: barks 13, intercepts 25, 20 of 72 words, eco 23 steps audit_bad 0, hash same twice, about 60 us a tick). Now that hooks are in world.gd it detects them (hooked=true).",
+ "left_to_do": [
+  "1. Option-off hash compare after the edits: same two harness runs; compare with 6ee9c0407535 and 6aed2b42a3e1. If one moved, check ai12d's sim/ai changes (and other lanes) before blaming world12: rerun with their files at the time, or ask the orchestrator what changed in sim/ since 11:04Z.",
+  "2. Run the named tests: bash tests/run.sh --only=test_forge12,test_xeno12,test_land12,test_det7,test_scenario12,test_scenario_ui12,test_ui3,test_tactical12,test_forge_match12,test_eco_match12 (plus any test naming aar12/realism_info/soldiers12, e.g. grep -l 'aar12\\|soldiers12' tests/*.gd).",
+  "3. Windowed screenshots (one per feature), timeout 120: languages: \"$G\" --path . -- --autostart --autostart-factions=shadow_coalition,machine --player-ai --autostart-options=languages --speed=4 --autoshot=<abs>/.plan/s12/tmp/world12/shot_languages.png --autoshot-delay=25 ; ecology: same with --autostart-options=ecology,land --eco-overlay --autoshot=<abs>/shot_ecology.png. Use W=$(pwd -W) and quote paths. Look at each PNG once.",
+  "4. Write the section 'In matches (G12 close-out)' in docs/g12/FORGE_AND_XENOGENESIS.md (replace the 'Not done' bullets that say nothing in a match uses them): what each option does (see options above), numbers, hash lines, test lines, screenshot paths, not done.",
+  "5. Optional: docs/g12/forge/*.md bibles were not regenerated after adding the two intents (tools/forge/forge12_export.gd); the packages and fixtures are unchanged, only the message tables would gain two rows.",
+  "6. Post done world12 {summary, check, files}."
+ ],
+ "not_done_known": [
+  "Barks show at the unit position at the time of the bark (they do not follow a moving unit).",
+  "Human sides have no barks (they speak English; the existing radio covers them).",
+  "Company names are not from the language package (companies.gd untouched).",
+  "Ecology does not feed animals into the land rules (only plant health) and has no evolution or disease."
+ ],
+ "exact_next_step": "Run the option-off harness twice (commands in left_to_do 1, $G from AGENT_RULES) in the background, and the named test list in the foreground.",
+ "G": "/c/Users/logan/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe",
+ "harness": "\"$G\" --headless --path . -s res://.plan/s12/tmp/ai12c/runs_c.gd -- --cfgs=base --seeds=1 --ticks=14000 --det   and the same with --fa=human_b --fb=machine; hash is the hash= field at the end of the RUN line"
+}

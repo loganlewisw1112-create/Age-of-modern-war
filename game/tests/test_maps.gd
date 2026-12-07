@@ -53,7 +53,8 @@ func test_maps_json_matches_generators() -> void:
 		else:
 			mode_only.append(String(id))
 			check(String(defs[id].get("mode", "")) != "", "%s (skirmish false) names its own mode" % id)
-	check_eq(skirm, 6, "maps.json lists 6 skirmish maps (G5: + coastal_front_m; G6 MODES6: + ridge_bastion_m, river_dam_m survival)")
+	# 6 -> 11 by the owner, 2026-12-06 ("yes apply them": maps to 11): G12 slice 8 added the five generated proc_*_m maps.
+	check_eq(skirm, 11, "maps.json lists 11 skirmish maps (G5: + coastal_front_m; G6 MODES6: + ridge_bastion_m, river_dam_m survival; G12: + five proc_*_m)")
 	mode_only.sort()
 	check_eq(mode_only, ["last_protocol", "lp_test512", "lp_test768"], "mode-only maps: G7 SCALE7 test maps + the Last Protocol map")
 	for id in MapGen.ids():

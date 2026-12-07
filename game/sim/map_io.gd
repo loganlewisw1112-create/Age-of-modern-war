@@ -372,6 +372,8 @@ static func sides_from(scenario: Dictionary) -> Array:
 			s.stock = (p.stock as Dictionary).duplicate()
 		if p.has("difficulty"):
 			s.difficulty = String(p.difficulty)
+		if bool(p.get("unlimited", false)):
+			s.unlimited = true   # G12 map editor "Unlimited" player (SimWorld.can_afford / spend)
 		out.append(s)
 	return out
 
@@ -503,6 +505,12 @@ static func place_entities(w: SimWorld, c: Dictionary) -> void:
 		Companies.form_from_units(w, int(blocks[key].fid), String(blocks[key].tid), blocks[key].ids)
 	_apply_progress(w, sc, sm)
 	Triggers.init_state(w, tags)
+	if bool(c.get("reveal_map", false)):
+		# G12 map editor Test Play "Reveal map": a whole-map trigger reveal for every human side (the trigger
+		# reveal is re-applied after each fog pass, so the map stays open all match).
+		for i in sides.size():
+			if not bool(sides[i].get("ai", false)) and w.factions.has(i):
+				w.sys_state.triggers.reveals.append({"fid": i, "rect": Rect2i(0, 0, int(w.map.w), int(w.map.h))})
 	Victory.note_hqless(w)
 
 
@@ -534,6 +542,8 @@ static func place_one(w: SimWorld, e: Dictionary, fid: int) -> int:
 		return -1
 	var id := w.spawn_unit(def, fid, p)
 	w.entities[id].facing = float(e.get("facing", 0.0))
+	if bool(e.get("free", false)):
+		w.entities[id].free12 = true   # G12 editor "Free placement": Movement._rescue leaves it where it was put
 	var cargo = e.get("cargo", [])
 	if typeof(cargo) == TYPE_ARRAY and not (cargo as Array).is_empty():
 		var carrier: Dictionary = w.entities[id]
@@ -843,6 +853,7 @@ static func _validate_entities(out: Array, ents: Array, slots: Dictionary, t: Pa
 		var slot := int(e.get("owner_slot", -1))
 		var kind := String(e.get("kind", "unit"))
 		var c := _v2i(e.get("cell")) if e.has("cell") else Vector2i(_v2(e.get("pos")).floor())
+		var free := bool(e.get("free", false))   # G12: placed with the editor's Free placement box on
 		if not slots.has(slot):
 			_issue(out, "bad_owner", "Entity %d (%s) belongs to slot %d, which has no player." % [i, def, slot], c)
 		if kind == "building":
@@ -858,6 +869,8 @@ static func _validate_entities(out: Array, ents: Array, slots: Dictionary, t: Pa
 					var fc := c + Vector2i(dx, dy)
 					if fc.x < 0 or fc.y < 0 or fc.x >= w or fc.y >= h:
 						bad = "is off the map"
+					elif free:
+						pass   # G12 map editor "Free placement": any ground, overlaps allowed (only off the map is refused)
 					elif not shore and not Terrain.buildable(t[fc.y * w + fc.x]):
 						bad = "is on unbuildable %s" % Terrain.NAMES[t[fc.y * w + fc.x]] if t[fc.y * w + fc.x] < Terrain.NAMES.size() else "is on unbuildable ground"
 					elif occupied.has(fc):
@@ -866,7 +879,7 @@ static func _validate_entities(out: Array, ents: Array, slots: Dictionary, t: Pa
 						break
 				if bad != "":
 					break
-			if bad == "" and (shore or bd.has("near_water")):
+			if bad == "" and not free and (shore or bd.has("near_water")):
 				var sr := _shore_reason(def, c, t, w, h)
 				if sr != "":
 					bad = "breaks the shore rule: %s" % sr.trim_suffix(".")
@@ -898,6 +911,8 @@ static func _validate_entities(out: Array, ents: Array, slots: Dictionary, t: Pa
 			var mc := String(Movement.udef(def).mc)
 			if c.x < 0 or c.y < 0 or c.x >= w or c.y >= h:
 				_issue(out, "illegal_placement", "Unit %d (%s) is off the map." % [i, def], c)
+			elif free:
+				pass   # G12 map editor "Free placement": any ground, inside a building too
 			elif not mc.begins_with("air") and not Terrain.passable(t[c.y * w + c.x], mc):
 				_issue(out, "illegal_placement", "Unit %d (%s) stands on impassable ground for %s." % [i, def, mc], c)
 			elif String(occupied.get(c, "")) == "building":

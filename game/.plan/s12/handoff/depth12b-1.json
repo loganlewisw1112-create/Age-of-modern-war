@@ -1,0 +1,19 @@
+{
+  "lane": "depth12b (finishes depth12)",
+  "reason": "guard directive budget.handoff_now at 84 calls (projected 560000 of 800000), after all work was finished",
+  "state": "all four brief steps done; every edited .gd file parses; no Godot process of mine left running",
+  "done": {
+    "1_hashes": "with both hooks in, hash_off.gd and hash_fight.gd give the handoff's values: 54f67a6bef57c258b3d4b50c60a79daf5e84e710e86e1e91501c6f386c12d11e, 9ed1b2fc4c9032d05646fb599545230bfab0e42f1bc3b5c589af5469be43cd1e, 21c16ecb0488c6cec8af663a55220ac9577641c1a8f69e74e496c6d3ac7de738",
+    "2_tests": "14-file run started 11:11Z: RESULT pass=113 fail=0 files=14 time_ms=712854, TESTS OK. The 10:56Z run had 1 failure (test_ai12_depth::test_courses_kits_upgrades_and_teams) caused by the old hold order in sim/ai/depth_ai12.gd, which lane ai12d removed at 11:09Z. New test test_live_group_order_leaves_him_out_and_an_order_to_him_alone_ends_the_course in tests/test_depth12_close.gd (12/12 pass).",
+    "3_overlay_shot": ".plan/s12/tmp/depth12/overlay3.png from shot2.sav (make_save2.gd: enemy trucks so the mark is still up). Marker redrawn round the body in a stronger red with the pointer above the health bar; badges 17x13 with 10 px text.",
+    "4_doc": "docs/g12/SOLDIER_DEPTH.md Close-out: test lines, hashes before = after with the hooks, overlay screenshot path and command, Not done"
+  },
+  "left": "nothing in this lane; owner look at the overlay, Soldiers page and roll screen is still open",
+  "exact_next_step": "none",
+  "files_touched": [
+    "presentation/view/depth12_overlay.gd",
+    "tests/test_depth12_close.gd",
+    "docs/g12/SOLDIER_DEPTH.md",
+    ".plan/s12/tmp/depth12/ (make_save2.gd, shot2.sav, check_save.gd, why_ai.gd, ranges.gd, overlay*.png, tests_run2.txt, tests_run3.txt)"
+  ]
+}

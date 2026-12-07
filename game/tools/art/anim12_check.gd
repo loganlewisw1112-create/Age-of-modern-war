@@ -99,8 +99,10 @@ func _unit(id: String, sp: Dictionary, bs: Dictionary, gdir: String, bdir: Strin
 	if bs.is_empty():
 		errs.append("not in the baseline (new unit?)")
 	else:
+		var pad := Vector2i(-1, -1)
 		if int(bs.fw) != fw or int(bs.fh) != fh or int(bs.pivot[0]) != int(sp.pivot[0]) or int(bs.pivot[1]) != int(sp.pivot[1]):
-			var why := _larger_cell(sp, bs)
+			pad = _padded(sp, bs)
+			var why := _larger_cell(sp, bs) if pad.x < 0 else ""
 			if why != "":
 				errs.append("cell or pivot changed: was %dx%d pivot %s, is %dx%d pivot %s (%s)" % [int(bs.fw), int(bs.fh), str(bs.pivot), fw, fh, str(sp.pivot), why])
 		var bf: Array = bs.frames
@@ -113,10 +115,26 @@ func _unit(id: String, sp: Dictionary, bs: Dictionary, gdir: String, bdir: Strin
 			var ic := frames.find("idle")
 			if sp.get("rebuilt12") is Dictionary:
 				errs.append_array(_rebuilt(sp, bs, img, bimg, ic, fw, fh, rows, air))
+			elif pad.x >= 0:
+				var dp := _diff_padded(img, bimg, ic, fw, fh, int(bs.fw), int(bs.fh), rows, pad)
+				# both exceptions at once (a padded cell whose still blades were left out): compare at the offset
+				var op := _outside_spin(sp, gdir, img, bimg, ic, fw, fh, rows, pad, int(bs.fw), int(bs.fh)) if dp > 0 else -1
+				if dp > 0 and op != 0:
+					errs.append("the cell was padded from %dx%d to %dx%d, but the idle frame changed (%d px, margin included%s); the look of the unit at rest is approved art" % [int(bs.fw), int(bs.fh), fw, fh, dp, (", %d outside the area its spin layer draws" % op) if op > 0 else ""])
+				elif dp > 0:
+					print("  NOTE %s: cell padded from %dx%d to %dx%d with an empty margin, pivot moved by %s; idle frame differs by %d px, all inside the area its %s layer draws (still blades left out)" % [id, int(bs.fw), int(bs.fh), fw, fh, str(pad), dp, String((sp.spin12 as Dictionary).get("part", ""))])
+				else:
+					print("  NOTE %s: cell padded from %dx%d to %dx%d with an empty margin, pivot moved by %s; idle frame unchanged" % [id, int(bs.fw), int(bs.fh), fw, fh, str(pad)])
 			else:
 				var d := _diff(img, bimg, ic * fw, 0, ic * fw, 0, fw, fh * rows)
 				if d > 0:
-					errs.append("the idle frame changed (%d px); the look of the unit at rest is approved art" % d)
+					var out := _outside_spin(sp, gdir, img, bimg, ic, fw, fh, rows)
+					if out < 0:
+						errs.append("the idle frame changed (%d px); the look of the unit at rest is approved art" % d)
+					elif out > 0:
+						errs.append("the idle frame changed (%d px, %d of them outside the area its spin layer draws); the look of the unit at rest is approved art" % [d, out])
+					else:
+						print("  NOTE %s: idle frame differs from the baseline by %d px, all inside the area its %s layer draws (still blades left out)" % [id, d, String((sp.spin12 as Dictionary).get("part", ""))])
 	# 2. the sets
 	var need := {"idle12": 3, "move12": 4}
 	if not bool(sp.get("anim12_unarmed", false)):
@@ -182,6 +200,113 @@ func _unit(id: String, sp: Dictionary, bs: Dictionary, gdir: String, bdir: Strin
 	if strip != "" and errs.is_empty():
 		_strip(id, img, fw, fh, rows, frames, cols, strip)
 	return errs
+
+
+## A padded cell (G12 close-out, 2026-12-06): tests/test_art_g3b now wants every cell at least 24 px each way, so a
+## smaller one may grow by an empty margin. Allowed only when the cell grew, the pivot moved right/down by the
+## margin added on the left/top, and the old cell fits inside the new one at that offset. Returns that offset, or
+## (-1, -1). The idle frame is then compared through _diff_padded, which also counts any opaque pixel in the margin.
+func _padded(sp: Dictionary, bs: Dictionary) -> Vector2i:
+	var fw := int(sp.fw)
+	var fh := int(sp.fh)
+	var bw := int(bs.fw)
+	var bh := int(bs.fh)
+	var dx := int(sp.pivot[0]) - int(bs.pivot[0])
+	var dy := int(sp.pivot[1]) - int(bs.pivot[1])
+	if fw < bw or fh < bh or (fw == bw and fh == bh) or dx < 0 or dy < 0 or dx + bw > fw or dy + bh > fh:
+		return Vector2i(-1, -1)
+	return Vector2i(dx, dy)
+
+
+func _diff_padded(img: Image, bimg: Image, ic: int, fw: int, fh: int, bw: int, bh: int, rows: int, pad: Vector2i) -> int:
+	var n := 0
+	for r in rows:
+		n += _diff(img, bimg, ic * fw + pad.x, r * fh + pad.y, ic * bw, r * bh, bw, bh)
+		n += _count(img, ic * fw, r * fh, fw, fh) - _count(img, ic * fw + pad.x, r * fh + pad.y, bw, bh)
+	return n
+
+
+## The one exception to "the idle frame does not change" (owner, 2026-12-06: "finish everything else in g12
+## (section 3 and 4)"; section 3 lists the still rotor blades that show under the turning spin layer).
+## Rotor, prop and fan blades may be left out of the idle frame when the unit's spin layer draws them there.
+## Applies only when sp.spin12 is a Dictionary, its part is rotor, prop or fan, and "idle" is not in spin12.skip.
+## Per facing row: the area is every pixel any spin phase shows (alpha > 0.08), grown 2 px (5x5 square), with the
+## holes it encloses filled (pixels the cell border cannot reach). Returns the number of idle pixels that differ
+## from the baseline outside that area (0 = allowed), or -1 when the exception does not apply.
+## A padded cell (see _padded) passes pad and the old cell size bw x bh: each pixel is compared with the baseline
+## pixel at the offset, and a margin pixel with an empty one.
+func _outside_spin(sp: Dictionary, gdir: String, img: Image, bimg: Image, ic: int, fw: int, fh: int, rows: int,
+		pad := Vector2i.ZERO, bw := -1, bh := -1) -> int:
+	if bw < 0:
+		bw = fw
+		bh = fh
+	var s = sp.get("spin12")
+	if not (s is Dictionary) or not ["rotor", "prop", "fan"].has(String(s.get("part", ""))):
+		return -1
+	if (s.get("skip", []) as Array).has("idle") or String(s.get("file", "")) == "":
+		return -1
+	var sn := int(s.get("n", 0))
+	var simg := Image.load_from_file(gdir + String(s.file))
+	if sn < 1 or simg == null or simg.get_width() != fw * sn or simg.get_height() != fh * rows:
+		return -1
+	var out := 0
+	for r in rows:
+		var m := PackedByteArray()
+		m.resize(fw * fh)
+		for y in fh:
+			for x in fw:
+				for p in sn:
+					if simg.get_pixel(p * fw + x, r * fh + y).a > 0.08:
+						m[y * fw + x] = 1
+						break
+		var g := PackedByteArray()   # grow 2 px: rows, then columns
+		g.resize(fw * fh)
+		for y in fh:
+			for x in fw:
+				for dx in range(-2, 3):
+					var xx := x + dx
+					if xx >= 0 and xx < fw and m[y * fw + xx] == 1:
+						g[y * fw + x] = 1
+						break
+		m.fill(0)
+		for y in fh:
+			for x in fw:
+				for dy in range(-2, 3):
+					var yy := y + dy
+					if yy >= 0 and yy < fh and g[yy * fw + x] == 1:
+						m[y * fw + x] = 1
+						break
+		var seen := PackedByteArray()   # fill enclosed holes: flood the outside from the border
+		seen.resize(fw * fh)
+		var todo: Array[int] = []
+		for x in fw:
+			todo.append(x)
+			todo.append((fh - 1) * fw + x)
+		for y in fh:
+			todo.append(y * fw)
+			todo.append(y * fw + fw - 1)
+		while not todo.is_empty():
+			var i: int = todo.pop_back()
+			if seen[i] == 1 or m[i] == 1:
+				continue
+			seen[i] = 1
+			var x := i % fw
+			var y := i / fw
+			if x > 0: todo.append(i - 1)
+			if x < fw - 1: todo.append(i + 1)
+			if y > 0: todo.append(i - fw)
+			if y < fh - 1: todo.append(i + fw)
+		for y in fh:
+			for x in fw:
+				if seen[y * fw + x] == 0:
+					continue   # inside the area
+				var p := img.get_pixel(ic * fw + x, r * fh + y)
+				var bx := x - pad.x
+				var by := y - pad.y
+				var q := bimg.get_pixel(ic * bw + bx, r * bh + by) if bx >= 0 and by >= 0 and bx < bw and by < bh else Color(0, 0, 0, 0)
+				if (p.a > OPAQUE) != (q.a > OPAQUE) or (p.a > OPAQUE and (absf(p.r - q.r) + absf(p.g - q.g) + absf(p.b - q.b)) > 0.06):
+					out += 1
+	return out
 
 
 ## A rebuilt unit may name the art group its old picture lives in (`rebuilt12.base`, for example a Shadow Coalition

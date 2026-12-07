@@ -28,9 +28,9 @@ static func _spec(def_id: String) -> Dictionary:
 	var spec := {"alt": float(m.get("altitude", DEFAULT_ALT)), "bob": float(m.get("bob", 2.0)), "shadow": null, "pivot": Vector2.ZERO}
 	var sh = m.get("shadow", {})
 	if sh is Dictionary and String(sh.get("file", "")) != "":
-		var p := "res://assets/generated/" + String(sh.file)
-		var img: Image = null
-		img = ArtCatalog._image(p)   # ORCH (G7 packaged fix): raw PNGs are not in an exported .pck
+		# view12: ArtCatalog._image takes base-manifest paths (relative) and art-group paths (already res://); prefixing
+		# BASE by hand broke every group shadow, so the two-circle fallback showed instead
+		var img: Image = ArtCatalog._image(String(sh.file))   # ORCH (G7 packaged fix): raw PNGs are not in an exported .pck
 		if img != null and not img.is_empty():
 			spec.shadow = ImageTexture.create_from_image(img)
 			var pv: Array = sh.get("pivot", [img.get_width() / 2, img.get_height() / 2])
@@ -72,7 +72,7 @@ func _draw_body() -> void:
 	if el != null:
 		var us: Array = el.vis_units
 		var sps: PackedVector2Array = el.vis_sp
-		for i in el.vis_air:
+		for i in shadow_idx(el):
 			_draw_shadow(us[i], sps[i])
 	if sel_hub.is_empty() and not energy_sel:
 		return
@@ -83,6 +83,18 @@ func _draw_body() -> void:
 			var r := G3.recharge_radius(String(e.def))
 			if r > 0.0 and bool(e.get("built", true)):
 				_draw_radius(e.pos, r, sel_hub.has(id))
+
+
+## view12 (one shadow per aircraft): indices into el.vis_units of the air units this overlay shadows. Units on the
+## G5 air path (el.air_shadowed) get their facing shadow from the entity layer, so they are left out.
+static func shadow_idx(el) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var us: Array = el.vis_units
+	var done = el.get("air_shadowed")
+	for i in el.vis_air:
+		if not (done is Dictionary and (done as Dictionary).has(int((us[i] as Dictionary).get("id", -1)))):
+			out.append(i)
+	return out
 
 
 func _draw_shadow(e: Dictionary, p: Vector2) -> void:

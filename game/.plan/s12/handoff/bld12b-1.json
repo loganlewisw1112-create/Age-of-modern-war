@@ -1,0 +1,43 @@
+{
+  "agent": "bld12b",
+  "lane": "bld12 (G12 close-out: building sizes)",
+  "stopped_at": "budget.handoff_now after about 93 calls; every file parses; lock.g12_roster released; lock.g12_fit released",
+  "tasks": {
+    "1_seismic_bay": {
+      "status": "done (art regenerated and looked at); write-up not done",
+      "what": "seismic_bay() in tools/art/g12_roster_models_bld.gd rewritten. Bay 9.1 m deep x 5.2 m wide outside (f -5.7..3.4, r -5.7..-0.5), walls 5.9 m, earth roof to 6.5 m. Service door on the +f face 4.0 m wide x 5.3 m high (0.6 m over the crawler's 4.7 m thumper-tower top). Before: bay 6.0 m deep x 4.4 m wide, door 3.6 m x 3.1 m. Crawler measured from its model (g12_roster_models_veh.gd seismic()): about 7.0 m long (f -3.85..3.1), 2.8 m wide, tower top 4.7 m. Footprint stays 3 (no definition change). Roof kit raised with the roof; calibration plate moved to (4.0, 1.4) with smaller rings, third vault to (2.4, 4.2), cable drum to (4.9, r -0.9..-0.35), hardstanding f 3.4..5.8.",
+      "regen": "g12_roster.gd -- --only=a_cg_seismic_bay,a_cg_shade_dart_pad, rc 0: 'G12_ROSTER a_cg_seismic_bay size=3 top=92 spill=20' (spill is the taller shadow), 'partial run ... merged into the group manifest', files=83"
+    },
+    "2_dart_pad": {
+      "status": "done (art regenerated with task 1 and looked at: one Dart on the deck)",
+      "what": "dart_pad(): removed the parked V.dart and its three legs (old lines 1274-1278)."
+    },
+    "3_human_b_airfields": {
+      "status": "art done and live; definition sizes set; tests, need for test_art_g5_bld, final checks and write-up NOT done",
+      "art_source_found": "Live art was group g12_fit (tools/art/g12_fit.gd): the G5 2D drawing from g5_bld (tools/art/g5_bld.gd, g5_bld_air / g5_bld_hangar) with G12 fittings laid over it. g12_roster cannot override g5_bld in the catalog; g12_fit can.",
+      "measurements": "Widest landed/parked sprite (bld12 measure.py, 11.31 px per m): b_heavy_lift 9.5 m (108 px), b_gunship 7.7 m long (rotor 5.6 m), b_vtol_dropship 6.7 m, cn_vanta_b 16.0 m, b_recon_plane 5.6 m (high-wing single-prop spotter, g6_seaair.gd). Old pads 2x2 = 8 m. Old g5 light hangar hall (g5_bld_hangar parts: arch half-width 0.72 of 4 m) = 5.8 m wide outside, narrower than the plane's 5.6 m wing once walls are counted.",
+      "decisions": "b_helipad and b_forward_helipad 2 -> 3 (content/g5/air.json, done). Hangar stays 2 (airfield v2 apron slot_size 2, fixed); redrawn to fill the slot: arched corrugated-steel hangar 7.2 m wide over 1.8 m side walls, crown 4.2 m, 6.1 m deep, door about 7 m wide at wing height = 0.7 m clear each side of the 5.6 m wing; no wing fold needed.",
+      "models": "tools/art/g12_roster_models_bld.gd: new section at the end: const B_AIR, colours B_*, build_b(id,S,T,lvl), b_helipad (10.2 m asphalt TLOF, white edge line, yellow touchdown circle r 2.6-2.84, white H, green edge lights, tie-downs; floodlight tower 6.4 m at (-5.45,-5.45), fuel drums + pump, crate stack with team tarp, extinguisher, windsock at (5.5,-5.5), team flag), b_fwd_helipad (10 m aluminium mat in brick-bond panels, white H, orange corner marker panels, marker lights, sandbag wall on the back edge, windsock, crates with team tarp, drums), b_hangar_light(lvl 0..3: 1 fuel trailer + ammo crates, 2 tool cart, engine stand, work lights, 3 concrete shell + cap + earth berms + sandbags). build() match routes the three ids to build_b. Not added to LIST (g12_roster full runs do not draw them).",
+      "pipeline": "tools/art/g12_fit.gd: preloads RMB (bld models), RO (g12_roster.gd), K5, H6; const MODEL12 {b_helipad:3, b_forward_helipad:3, b_hangar_light:2}; _model12 (pads via RO._building: rot_0..3, damaged, build stages, icon, g6.faction set to b; hangar via new static _model_lvl: lvl_0..3, lvl_n_damaged, build_0..2, built/damaged aliases, g5 {kind hangar_light, variants lvl}, icon); new --only=<ids> partial run (keeps every other entry with exact text like g12_roster, deletes old buildings/<id>_*.png of redrawn MODEL12 ids, drops them from the files list).",
+      "regen": "g12_fit.gd -- --only=b_helipad,b_forward_helipad,b_hangar_light --contact=<scratch>, rc 0: 'G12_FIT b_helipad model size=3 cell=242x188 states=25', 'b_forward_helipad model size=3 cell=236x160 states=25', 'b_hangar_light model size=2 cell=152x110 states=13', '... merged into the group manifest; 42 old files removed', files=106. Verified (.plan/s12/tmp/bld12b/check_fit.py against g12_fit_manifest_before.json): only those three buildings + their three icons changed; 1484 listed files all exist with matching md5; no unlisted png on disk.",
+      "side_effects_to_report": "1) Under the existing VTOL8 rule (sim/systems/airfield.gd pad_fits: a regular VTOL takes a pad only if pad size >= its lz_size 3), a 3x3 Human B helipad now also takes b_vtol_dropship and cn_vanta_b; before they could not use Human B helipads. cn_vanta_b is drawn 16 m, wider than the 12 m plot. 2) Two craft on one pad (b_helipad pad_slots 2) sit 0.9 tile = 3.6 m apart (sim/systems/air.gd _pin_ground), closer than their rotors; sim, not changed. 3) test_art_g5_bld line 74 checks the g5_bld manifest size (2) == content size: will fail for b_helipad and b_forward_helipad now. Needs orch: the g5_bld picture is no longer the live one for these two (g12_fit replaces it); suggested change: skip line 74 for defs whose g12_fit entry has g12_fit.model, or regenerate g5_bld at size 3 (g5_bld.gd table lines 33-34, not my file). Need NOT yet posted.",
+      "maps_ai_check": "AI builds the helipad with build_near using the definition size (sim/ai/ai_air.gd 231); no map, scenario or test map names b_helipad / b_forward_helipad (grep of the repo outside assets/.plan: only content, docs, tests' id lists, tools); lp_setup plot remap is Coalition only. test_editor_g5 only lists the ids. Not yet run: the tests."
+    }
+  },
+  "web": "2 searches, 2 fetches used (FAA AC 150/5390-2C PDF: HTTP 403; ICAO mirror: DNS failure). No page text opened, so the write-up must say the pad rules are the slice 11 rules (pad at least one rotor diameter, FAA heliport practice), not a re-read source. The search results did show AC 150/5390-2D (2023-01-05) replaced 2C and revised the TDPC and H marking.",
+  "pictures": [".plan/s12/tmp/bld12b/cg_two.png (seismic bay rot_0 and rot_2 beside crawler and soldier; dart pad with one Dart and soldier)",
+    ".plan/s12/tmp/bld12b/b_air.png (b_helipad rot_0 with Heavy-Lift landed, gunship and soldier beside; forward pad with Heavy-Lift; light hangar lvl_0 beside Recon Plane and soldier; lvl_3)",
+    ".plan/s12/tmp/bld12b/fit_1.png (g12_fit contact sheet: old picture left, model right, for the three)"],
+  "files_touched": ["tools/art/g12_roster_models_bld.gd", "tools/art/g12_fit.gd", "content/g5/air.json",
+    "assets/art/g12_roster/ (a_cg_seismic_bay, a_cg_shade_dart_pad entries and files, partial run)",
+    "assets/art/g12_fit/ (b_helipad, b_forward_helipad, b_hangar_light entries, icons, files, partial run)"],
+  "not_touched": "content/g10/defs_g10_counterghost.json (no size change needed: seismic bay and dart pad stay 3); docs/g12/BUILDING_SIZES.md (write-up not written)",
+  "next_steps": [
+    "1. Post need to orch for tests/test_art_g5_bld.gd line 74 (see side_effects 3) with the exact suggestion.",
+    "2. Run: bash tests/run.sh --only=test_airops71,test_borers12,test_g10_content,test_g10_counterghost,test_map_io,test_stage10,test_art_unique12,test_art_g3b,test_art_g5_bld,test_editor_g5 ; record result lines (expect test_art_g5_bld to fail only on 'b_helipad / b_forward_helipad footprint size matches content' until orch acts).",
+    "3. If test_art_unique12 objects to the new pictures, read tests/art_unique12_known.json and say why; do not edit tests.",
+    "4. Optional in-game check: --debug-select=pads12 is hard-wired to Human A buildings (presentation/main.gd 726-727, orch file); a placement check for the 3x3 Human B pads would need a need-request.",
+    "5. Write 'Close-out (2026-12-06)' in docs/g12/BUILDING_SIZES.md: what changed (table above), sizes before/after, checks (regens, verification, tests), pictures; update 'Not done' (remove the crawler-mast, dart and Human B airfield items; keep Forward Repair / Patron Office; add the VTOL pad side effect, two-craft spacing, cn_vanta_b 16 m vs 12 m pad, test_art_g5_bld need if open).",
+    "6. Post done bld12 {summary, check line, files}."
+  ]
+}

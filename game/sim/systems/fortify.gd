@@ -134,7 +134,7 @@ static func preview_line(w: SimWorld, fid: int, def_id: String, from, to) -> Dic
 	var cells := line_cells(_v2i(from), _v2i(to))
 	var res := _vet_cells(w, fid, def_id, cells)
 	res.cells = cells
-	res.cost_each = Content.building(def_id).get("cost", {})
+	res.cost_each = w.cost_of(fid, def_id)   # G12 timber
 	return res
 
 
@@ -441,7 +441,7 @@ static func _next_job(w: SimWorld, ln: Dictionary, e: Dictionary, busy: Dictiona
 			ln.next = int(ln.next) + 1
 			w.emit("LineSegmentSkipped", {"line": int(ln.id), "owner": fid, "cell": [c.x, c.y], "reason": why})
 			continue
-		var cost: Dictionary = Content.building(def_id).cost
+		var cost: Dictionary = w.cost_of(fid, def_id)   # G12 timber
 		if w.can_afford(fid, cost) != "":
 			if not bool(ln.get("waiting", false)):
 				ln.waiting = true
@@ -454,6 +454,8 @@ static func _next_job(w: SimWorld, ln: Dictionary, e: Dictionary, busy: Dictiona
 		var bid := w.spawn_building(def_id, fid, c, false)
 		var b: Dictionary = w.entities[bid]
 		b.paid = {"credits": int(cost.get("credits", 0)), "salvage": int(cost.get("salvage", 0)), "ore": int(cost.get("ore", 0))}
+		if int(cost.get("timber", 0)) > 0:
+			b.paid.timber = int(cost.timber)   # G12 timber
 		w.emit("ConstructionStarted", {"building_id": bid, "def": def_id, "owner": fid, "line": int(ln.id)})
 		ln.started.append(bid)
 		_assign(w, e, b)

@@ -1,0 +1,54 @@
+{
+  "lane": "heli12c",
+  "agent": "heli12c (successor of heli12 / heli12b), stopped on budget.handoff_now at 94 calls, about 575k projected",
+  "brief": ".plan/s12/close12_briefs.md '### heli12' + 'Shared facts for this wave'; first handoff .plan/s12/handoff/heli12-1.json (steps 2-11); orch additions in the heli12c dispatch (g6_vis apron_tiles spot lines are ours; Vanta wrecks; test_vtol8 / airfix71 check; need test.airfield; timber errors -> post to orch and wood12s2)",
+  "regen_lock": "released: fact unlock.assets_regen seq 1840 (taken seq 1815). No regen left to do.",
+  "background_run": {
+    "what": "72 test files (29 air tests + fix12's 71 + test_heli12, union) in two parallel halves, started 17:26Z, about 15-20 min",
+    "script": ".plan/s12/tmp/heli12c/tests.sh 1 (lists .plan/s12/tmp/heli12c/listA.txt, listB.txt)",
+    "logs": [".plan/s12/tmp/heli12c/t1_A.txt", ".plan/s12/tmp/heli12c/t1_B.txt"],
+    "summary": ".plan/s12/tmp/heli12c/t1_sum.txt (FAIL / FAILURE / RESULT / script-error / exit= lines of both halves; written when both halves end)",
+    "expected": "test_airfield::test_no_free_pad_blocks_helicopter_purchase fails until orch applies need test.airfield (seq 1765). test_vtol8 may fail (see left step 2). Anything else failing is new: look at it."
+  },
+  "done": [
+    "Step 2: cn_vanta_b scratch build (.plan/s12/tmp/heli12c/rb) 168 px = 14.9 m landed (was 181 px = 16.0 m). After regen, live: cn_vanta_a 162 px = 14.3 m (mw.py on assets/art/g7_vanta).",
+    "Step 3: content/g7/defs_g7_vanta.json mounts x0.93 (nose [5.21,0,0.74], side [0.56,1.63,1.02], rear [-5.58,0,1.26]) + _mounts_note; _lz_note updated (lz_size stays 4). content/g5/air.json size_m cn_vanta_a 14.3, cn_vanta_b 14.9 + _size_m_doc sentence. tests/test_air12_close.gd (ours) line ~189: Vanta sizes 14.9 / 14.3 with a HELI12 comment.",
+    "Step 4: tools/art/g5_bld_strip.gd: SPOT_N 5, SPOT_W/H/PIV consts, sec.spot_note, sec.spot_pads.a.<0..3> = {file strips/a_f<f>_spot.png, pivot [166,86], tiles 5}, static func spot() (concrete slabs, white edge, yellow touchdown circle, white H, green edge lights). Preview .plan/s12/tmp/heli12c/spot_f0.png. presentation/art/g6_vis.gd: preload Airfield; apron_tiles appends [spot centre, file, pivot] from Airfield.layout_for(def, cell from pos - size/2, facing_i).spot when manifest airfield.spot_pads.<style>.<facing> exists. Both parse; entity_layer.gd parses.",
+    "Step 5: need test.airfield posted, seq 1765 (exact old/new lines for test_airfield.gd 155-157; file .plan/s12/tmp/heli12c/need_airfield.json).",
+    "Step 6: tests/test_heli12.gd (new, 5 tests): small helipad home to one heli + no_free_pad + queue refused + homeless second craft + dead heli frees pad; two wingman drones share a helipad; rebase onto a full small pad refused; spot 5x5 clear of base/apron/runways for 4 facings x 0..3 extra strips; Overlord built at a_airfield + heavy hangar stands on spot centre, manual and low-fuel returns land back on spot centre parked at its hangar. RESULT pass=5 fail=0 files=1.",
+    "tools/airfix71_probe.gd (ours): preload Airfield; home_point returns the spot centre when Air._spot_home(w, e) >= 0 (Overlord).",
+    "Step 7 regen (under lock seq 1815 / unlock 1840): g7_vanta whole group rc 0 (151 files: icons 50, units 100, wreck 1); g12_fit --only=cn_vanta_b rc 0 (7 files + manifest, 0 old removed); g5_bld_gen rc 0 'wrote 942 files' - content vs HEAD: only the 22 b_helipad/b_forward_helipad files bld12b already changed + 4 new strips/a_f*_spot.png; g12_wrecks --only=cn_vanta_a,cn_vanta_b rc 0 (only the 2 Vanta wrecks + manifest written). All four manifests: every listed md5 matches its file (0 mismatches).",
+    "Vanta wrecks: tools/art/g12_wrecks.gd got '-- --only=<ids>' (rebuild those wrecks from the live sheets, merge into the existing manifest, nothing cleared) and _ints() so the merged manifest keeps whole numbers as ints (first merge wrote 64.0 etc.; fixed and the manifest rewritten; diff vs HEAD is md5 lines only). The wreck generator needed no per-unit scale: it draws each wreck from the unit's live sheet, so the 0.93 sheets give 0.93 wrecks.",
+    "ANIM12 check: anim12_check.gd --group=g12_fit --only=cn_vanta_b -> 'ANIM12_CHECK group=g12_fit units=1 ok=1 skip=0 unarmed=0 fail=0' (strip in .plan/s12/tmp/heli12c/strip). HD12 and MOTION12 have no separate script in tools/ (grep finds only anim12_check.gd); MOTION12_CONTRACT.md line 89 names a MOTION12_CHECK line - find which script prints it before claiming it.",
+    "Step 8 matches: .plan/s12/tmp/air12/home_probe.gd -- --only=cn_vanta_a,cn_vanta_b,a_overlord: 'HOME done craft=3 not_home=0'; Overlord prod=a_airfield size 19.6 landed on spot d=0.00, manual and low_fuel HOME d=0.00 at=hangar; Vanta A 14.3 / B 14.9 land on roof:40 d=0.00 both returns.",
+    "Hashes on final sim code (after mounts/size_m): hash=6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37, all five equal, 0 script errors (.plan/s12/tmp/heli12/hash_c.txt, logs h_123_c.txt, h_45_c.txt).",
+    "Draft write-up docs/g12/close12/heli12.md: sections (3), (4) Vanta, (4) Overlord written; 'Checks' and 'Not done' still empty."
+  ],
+  "left": [
+    "1. Read .plan/s12/tmp/heli12c/t1_sum.txt when the background run ends (or rerun: bash .plan/s12/tmp/heli12c/tests.sh 2 in background). Expected: only test_airfield::test_no_free_pad_blocks_helicopter_purchase fails while need 1765 is not applied (check fact need.applied). If any timber parse/runtime error shows (sim/world.gd preloads sim/systems/timber12.gd), post it to orch and wood12s2.",
+    "2. test_vtol8 and test_airfix71: Loyal Wingman drones no longer get a home on a helicopter's 8 m pad. If test_vtol8 or test_airfix71 fails, read the failing check: if it pins the old two-homes-per-pad rule, post need test.vtol8 / test.airfix71 with exact lines; if it is a real break, fix it in air.gd / airfield.gd. (Also need test.vtol8 seq 1598 from air12 may still be pending: test_vtol8_land_on_small_helipad_redirects.)",
+    "3. Optional: find the MOTION12/HD12 check script (grep -rn MOTION12_CHECK tools/ tests/ .plan/s12/tmp/) and run it for g12_fit cn_vanta_b and g7_vanta; else say in the write-up that only ANIM12 was run.",
+    "4. Fill docs/g12/close12/heli12.md 'Checks' (lines above: test_heli12 5/0, hashes, home probe, regen and md5 checks, ANIM12 line, the 72-file RESULT line) and 'Not done' (anything failing; need 1765 pending if so). In section (3), the claim 'and on the button' for production was not checked: drop it or verify the HUD uses Airfield.can_produce.",
+    "5. docs/g12/BUILDING_SIZES.md air part: update 'Not done' bullets at lines ~178-189 and 'Waiting on a decision' ~192-196 (Vanta smaller: done, 14.3/14.9 m; Overlord: 20 m landing spot at the Airfield, done; 2-slot pads: one helicopter per small pad, done, need test.airfield seq 1765) and the table row lines ~129/132 (Overlord stands on the Airfield's landing spot; Vanta 14.3/14.9 m). Point to docs/g12/close12/heli12.md.",
+    "6. Post done heli12 with summary, check line (hashes + test RESULT lines + ANIM12 line), files list below."
+  ],
+  "exact_next_step": "Wait for / read .plan/s12/tmp/heli12c/t1_sum.txt (72-file test run), then step 2 of 'left'.",
+  "files_touched": [
+    "content/g7/defs_g7_vanta.json",
+    "content/g5/air.json",
+    "tests/test_air12_close.gd",
+    "tests/test_heli12.gd (new)",
+    "tools/art/g5_bld_strip.gd",
+    "presentation/art/g6_vis.gd",
+    "tools/airfix71_probe.gd",
+    "tools/art/g12_wrecks.gd",
+    "docs/g12/close12/heli12.md (new, draft)",
+    "assets/art/g7_vanta/ (regen), assets/art/g12_fit/ (cn_vanta_b only), assets/art/g5_bld/ (regen; +4 spot pads), assets/art/g12_wrecks/ (2 Vanta wrecks + manifest)",
+    "scratch: .plan/s12/tmp/heli12c/ (regen.sh, regen.log, r_*.txt, tests.sh, listA/B.txt, spot_prev.gd, spot_f*.png, rb/, strip/)"
+  ],
+  "files_from_heli12_still_in_lane": ["sim/systems/airfield.gd", "sim/systems/air.gd", "tools/art/g7_vanta.gd", "tools/art/g12_rb_air8_models.gd"],
+  "notes": [
+    "snap.py in .plan/s12/tmp/heli12c has a broken backslash literal (the pre-regen snapshot failed); the change check was done instead with file mtimes and manifest diffs against git HEAD (read-only).",
+    "No WARN no budget.cap seen on any post."
+  ]
+}

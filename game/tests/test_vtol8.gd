@@ -137,6 +137,11 @@ func test_vtol8_land_on_small_helipad_redirects() -> void:
 			break
 	if check(target >= 0, "a free helipad for the helicopter"):
 		var h0: Dictionary = w.entities[target]
+		# AIR12 (owner, 2026-12-06): an 8 m helipad holds one 7 m helicopter: the target pad's own craft flies off first
+		for slot in Airfield.field(w, target).pads:
+			if int(slot.landed) >= 0:
+				do_cmd(w, fid, {"type": "take_off", "unit_ids": [int(slot.landed)]})
+		w.run_ticks(5)
 		do_cmd(w, fid, {"type": "land_at", "unit_ids": [heli], "cell": [int(h0.cell.x), int(h0.cell.y)]})
 		var parked := false
 		for i in 1500:

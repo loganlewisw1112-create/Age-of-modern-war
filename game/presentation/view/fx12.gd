@@ -433,6 +433,8 @@ func _scan(sn: Dictionary) -> void:
 			nf[id] = true
 		if fl & skip:
 			continue
+		if lod >= 1 and not (fl & RenderSnap.FLAG_FIRING):
+			continue   # view12: every continuous emitter is close-LOD only; firing units still go on for the flag fallback
 		var p: Vector2 = pos[i]
 		var sp := _w2s(p)
 		if not vr.has_point(sp) or not _visible_cell(p):
@@ -454,7 +456,7 @@ func _scan(sn: Dictionary) -> void:
 		if (fl & RenderSnap.FLAG_FIRING) and not _was_firing.has(id) and now - float(_shot_t.get(id, -9.0)) > 0.5:
 			_fire_from_flag(id, i, def, inf, p, fac[i], alt)
 		var wants := moving or bool(inf.exhaust) or (kind in ["rotor", "jet"] and not landed)
-		if wants:
+		if wants and lod == 0:
 			_act.append([id, i, kind, inf, k, moving, not landed, alt, fac[i]])
 	_was_firing = nf
 

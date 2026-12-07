@@ -1,0 +1,37 @@
+{
+  "lane": "air12",
+  "stopped_at": "budget.handoff_now, 89 tool calls, about 560k tokens",
+  "files_touched": {
+    "sim/systems/air.gd": "DONE, parses. New section 'AIR12 (G12 close-out)' after _pin_ground: PARK_MIN 0.9, _size_tiles, _row_x (row positions; rows of small craft keep the old 0.9*k - 0.45*(n-1) formula exactly), pad_room (second craft only if the centred row stays inside the pad), _land_beside (no room at _park: sets down on open ground beside via _ground71, air_at -1), _free_pad_room, _room71, _free71, _nearest71. _park guards with pad_room; _land_here skips the pad snap when no room (sp=-1); _pin_ground uses _row_x; pick71 uses _free71/_nearest71; _tick_ret71 both is_free checks -> _free71; _tick_rotor_return uses _free_pad_room and flies to open ground beside a pad with no room.",
+    "sim/systems/airfield.gd": "DONE, parses. pad_fits: regular VTOLs also refused by any field (airfields included) whose footprint (size x 4 m) is narrower than the craft's drawn size; new size_m(def) (matched by reference to Content.unit) and size_m_of(def_id).",
+    "content/g5/air.json": "DONE. rules.g5_air.size_m: drawn size in metres of 29 rotorcraft/VTOLs (widest of 8 facings, landed or idle frame, 11.3 px/m, measured by .plan/s12/tmp/air12/measure.py), plus _size_m_doc.",
+    "content/g7/defs_g7_vanta.json": "DONE. cn_vanta_a and cn_vanta_b lz_size 3 -> 4, _lz_note added.",
+    "tests/test_air12_close.gd": "NEW, 6 tests, RESULT pass=6 fail=0.",
+    ".plan/s12/tmp/air12/measure.py": "scratch: sprite size measure",
+    ".plan/s12/tmp/air12/pads_place.gd": "scratch: task 4 placement check"
+  },
+  "tasks": {
+    "1_parking": "DONE in code and tested. Spacing = max(3.6 m, larger craft size); a pad takes two only if spacing + larger size <= pad width, else one (second lands beside / holds as for a taken pad). In practice: Human A Helipad 8 m and Human B Helipad 12 m take one helicopter; FARP 16 m takes two 7.0-7.1 m helicopters 7.0 m apart; small drones keep the old 0.9 tile. Home slots (bind_home in airfield.gd, not owned) still give two homes per 2-slot pad; the second homed craft waits beside while the first stands on it.",
+    "2_vanta": "DONE (sim). Both sides build it (cn_vanta_a Human A, cn_vanta_b Human B) at the CN facility Sentinel barracks; its home is the barracks roof pad (Vanta7, one per roof, TLOF 15.0 x 7.0 m); AIRFIX71 return kinds roof_pad + farp (FARP a_g71_farp 4x4, Human A only); it reached Human B 3x3 pads only through the G5 snap in _land_here (pad_fits with lz 3). Drawn 15.5 m (A) / 16.0 m (B); model Vanta B is 15.7 m long, 7.5 m wide. Now lz_size 4 + metre check: no 3x3 pad and no 2x2 airfield base; FARP still fits. No pad redrawn. Open point for orchestrator: the roof deck 15 x 7 m is smaller than the craft (0.7 m short, 0.5 m narrow in its parked heading); it belongs to the CN facility barracks (content/g7/defs_g7_facility.json roof_pad + facility art), not in this lane's files. Human B has no other pad that fits a 16 m craft; growing the B Helipad to 4x4 was NOT done (judged wrong: the Vanta never homes there and the pad would be oversized for its own helicopters). Side effect: pad_fits metre check also keeps the a_overlord (Human A, 19.6 m drawn, lz 3) off 3x3 and 4x4 pads and airfields; it can still use open ground and the 6x6 VTOL pad.",
+    "3_vtol_dropship": "CHECKED, left as is. The dropship that reaches Human B pads is b_vtol_dropship (Human B's own, 6.7 m drawn, lz 3): 56% of the 12 m pad, pad_fits true. Human A's a_vtol_dropship (8.0 m) cannot use Human B pads (own pads only) and still never takes a 2x2 helipad.",
+    "4_placement": "DONE headless. .plan/s12/tmp/air12/pads_place.gd: every MapGen map, 2-side Human B match seed 7, both sides, b_helipad and b_forward_helipad, 4 anchors 10 tiles N/E/S/W of the HQ, AiAir.find_site with AiController._context, then placed and audited like pads12. Result: PADPLACE maps=14 tries=176 placed=176 no_site=0 placement_problems=0. 11 maps ran; 3 maps (lp_test512, last_protocol, lp_test768) refuse a skirmish match ('only available in its own game mode') and were not checked."
+  },
+  "hash_lines": "unchanged: base seeds 1,2,3 -> 6ee9c0407535 9e73727e09b4 6520b431c8fe; human_b vs machine seeds 4,5 -> 9dfd6f4aef29 08f5ed47fe37 (logs .plan/s12/tmp/air12/h_123.txt, h_45.txt)",
+  "test_lines": "test_air12_close: RESULT pass=6 fail=0 files=1. The 29-test run gave no output: not run in effect.",
+  "running": "Nothing of mine is running. The 29-test run ended (exit 0) but wrote an EMPTY log (.plan/s12/tmp/air12/tests1.txt, 0 lines): no test result exists. The successor must run the tests command below itself.",
+  "left_to_do": [
+    "Read .plan/s12/tmp/air12/tests1.txt (grep -E 'FAIL|RESULT'). Expected risk: test_vtol8 'two aircraft park side by side' checks the old 0.9-tile spacing when two craft share a pad; if it fails because two 7 m helicopters no longer share an 8 m pad, that is the intended rule change: post need to the orchestrator for the test (never edit tests).",
+    "Picture: one look at a pad with two craft (FARP + two a_attack_heli) and the Vanta on its roof pad / refused by a B helipad. Use .plan/s12/tmp/bld12b/look.py style composite or a windowed screenshot; not done.",
+    "Write 'Air close-out (2026-12-06)' in docs/g12/BUILDING_SIZES.md and update its 'Not done' (items 2 VTOL decision, 3 parking, 4 Vanta, 5 placement are now done or explained; add: roof deck 15x7 m vs 16 m Vanta, home slots still two per pad, 3 lp maps unchecked, Overlord side effect).",
+    "Post need to orchestrator about the Vanta roof deck (content/g7/defs_g7_facility.json roof_pad rect [16.125,14.125,3.75,1.75] = 15 x 7 m) if they want it grown.",
+    "Post done air12 with summary, check line, files."
+  ],
+  "exact_next_step": "Run the tests command (commands.tests) with run_in_background, log to .plan/s12/tmp/air12/tests2.txt, then grep -E 'FAIL|RESULT' on it.",
+  "commands": {
+    "hash": "\"$G\" --headless --path . -s res://.plan/s12/tmp/ai12d/runs_c.gd -- --cfgs=base --seeds=1,2,3 --ticks=14000 ; and -- --cfgs=base --seeds=4,5 --fa=human_b --fb=machine --ticks=14000",
+    "tests": "bash tests/run.sh --only=test_air,test_airfield,test_air_transport,test_airdef,test_ai_air_naval,test_airops71,test_g10_counterghost,test_g10_content,test_art_g5_bld,test_map_io,test_air12_close,test_ai_g6,test_airfield_g6,test_airfix71,test_art_g5_air,test_cards8c,test_cnfac7,test_cnops71,test_conductor71,test_director71,test_editor_g5,test_eng7,test_lpmap7,test_lpmode7,test_transport,test_tutorial,test_vanta7,test_view5,test_vtol8",
+    "placement": "\"$G\" --headless --path . -s res://.plan/s12/tmp/air12/pads_place.gd",
+    "measure": "python .plan/s12/tmp/air12/measure.py <unit ids>"
+  },
+  "web": "none used"
+}

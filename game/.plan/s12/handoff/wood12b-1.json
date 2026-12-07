@@ -1,0 +1,41 @@
+{
+  "lane": "wood12b",
+  "stopped_at": "budget.handoff_now, 77 tool calls",
+  "done": [
+    "tools/art/g12_wood_bld_models.gd (new): the three approved buildings (copied from the read-only tools/art/g12_wood_models.gd yard_a, sawmill_b, camp_x, layout unchanged) with deck 0/1/2 (logs on the deck), saw 0/1/2 (workers drawn at the saw) and a 6-frame sawing loop (frames 0-3 cut, 4-5 return): Timber Yard band-mill head travels the log with the sawyer, second worker carries sawn timber; Sawmill carriage feeds the log through the spinning headsaw, sawyer on the feed lever, off-bearer takes the board to a pile; Cutters Camp chainsaw mill pushed along the log, second worker carries tunnel props. Haze over the roof (yard head exhaust, sawmill stack) so the work shows from the walled sides. Vehicle lane left free (vehicle not drawn).",
+    "tools/art/g12_wood_buildings.gd (new generator): builds assets/art/g12_wood_bld (3 buildings x 4 view sides x 43 states = 516 states, 1036 files, 15 MB): rot_<f>, rot_<f>_damaged, rot_<f>_build_0..2, rot_<f>_d<deck>s<saw>f<frame>; team masks; icons; built/damaged/build_* aliases. Prints a per-side motion check, writes the contact sheets and review strips.",
+    "assets/art/g12_wood_bld/ generated under lock.assets_regen (lock seq 1778, unlock seq 1782). Final log .plan/s12/tmp/wood12b/gen_final.txt: WOOD12B_CHECK buildings=3 states=516 min_step=41 sides_seeing_saw_and_both_workers={a_timber_yard:[0,3], b_sawmill:[0,3], x_cutters_camp:[0,1,3]} fail=0, rc=0. Body spill past footprint 0 px for all three (shadows spill 16/24/3 px). Two runs in a row byte-identical (1035 files, 0 differ).",
+    "presentation/view/wood12_bld_view.gd (new): picker. Snapshot provider via RenderSnap.register_g71 key wood12b ({id: [deck, saw]}, only with cfg.land on), registered on first use; appearance(id, e, sn) -> d<deck>s<saw>f<frame> (10 ticks a frame, offset per id); none when being built or under 50% hp (build stage / damaged picture win).",
+    "tests/test_wood12b_art.gd (new, 5 tests).",
+    "docs/g12/contact/wood/game/buildings.png (contact sheet: each building empty, 1 worker sawing, 2 workers sawing, deck full, vehicle parked; soldier 1.8 m; tile grid) and docs/g12/contact/wood/game/buildings_sawing.png (the 6-frame loops close up). Vehicle column uses the approved design model because assets/art/g12_wood_units did not exist when it ran; the generator uses wood12v's game sprite automatically once that group exists.",
+    "Probe .plan/s12/tmp/wood12b/probe.gd (real match, land on, sim-built wood building, real RenderSnap.build): all three sides give snap [0,0]->rot_0_d0s0f0, [1,1]->rot_0_d1s1f1, [2,2]->rot_0_d2s2f1."
+  ],
+  "tests": [
+    "bash tests/run.sh --only=test_wood12b_art,test_art_g5_bld,test_art_unique12: RESULT pass=12 fail=1 files=3. test_wood12b_art 5/5, test_art_g5_bld 2/2. The one failure: test_art_unique12::test_no_definition_draws_the_placeholder for the six wood defs (a_timber_harwarder, b_feller_skidder, x_log_truck, a_timber_yard, b_sawmill, x_cutters_camp) because the groups g12_wood_bld and g12_wood_units are not yet in art_catalog.gd G5_GROUPS (need seq 1690/1691).",
+    "Raw rerun test_art_g5_bld + test_wood12b_art: RESULT pass=7 fail=0 files=2 (the load_from_file warnings come from test_art_g5_bld's g5_bld images, not this lane)."
+  ],
+  "not_covered": "ANIM12/HD12/MOTION12 checks (tools/art/anim12_check.gd) read vehicles and infantry only, not buildings; the generator's own WOOD12B_CHECK stands in for them. From view sides 1 and 2 the Timber Yard and Sawmill saws are behind the approved back walls (only the haze and stack smoke move there).",
+  "left": [
+    "Write docs/g12/close12/wood12b.md (plain words: what it does, numbers above, how checked, what is not done).",
+    "Wait for need.applied: seq 1690 (wood12v, now wood12v2: add \"g12_wood_bld\" to G5_GROUPS in presentation/art/art_catalog.gd) and seq 1726/1727 (entity_layer.gd: const Wood12BldView preload + 2 lines after line 2064, exact text in .plan/s12/tmp/wood12b/need_entity_layer.json). Then rerun: bash tests/run.sh --only=test_wood12b_art,test_art_g5_bld,test_art_unique12 (test_art_unique12 also needs wood12v's g12_wood_units group on disk).",
+    "Need seq ~1762/1763 to wood12s and orch: timber12.dock parks the vehicle on the cell in front of the building (probe: offset (0.5, 2.5) tiles from centre for the 4x4, (0, 2) for the camp); the art lane is inside the footprint at (+0.40,+1.01) yard, (+0.65,+1.30) sawmill, (+0.15,+0.84) camp, vehicle facing +x. Report in the write-up if not taken up.",
+    "Optional once wood12v2's sprites exist: rerun the generator with --contact to put the game vehicle sprite in the last column (needs lock.assets_regen; output byte-identical otherwise).",
+    "Post done wood12b with summary, check line and files."
+  ],
+  "exact_next_step": "Write docs/g12/close12/wood12b.md from this file, then read the board for need.applied on 1690 and 1727 (bash .plan/s12/b.sh read --type fact --topic need.applied) and rerun the three tests.",
+  "commands": {
+    "regen": "G=<godot>; W=\"$(pwd -W)\"; \"$G\" --headless --path . -s tools/art/g12_wood_buildings.gd -- \"--contact=$W/docs/g12/contact/wood/game\" \"--strip=$W/.plan/s12/tmp/wood12b/strips\"  (under fact lock.assets_regen / unlock.assets_regen)",
+    "probe": "\"$G\" --headless --path . -s res://.plan/s12/tmp/wood12b/probe.gd"
+  },
+  "files_touched": [
+    "tools/art/g12_wood_bld_models.gd (new)",
+    "tools/art/g12_wood_buildings.gd (new)",
+    "presentation/view/wood12_bld_view.gd (new)",
+    "tests/test_wood12b_art.gd (new)",
+    "assets/art/g12_wood_bld/ (new group, generated)",
+    "docs/g12/contact/wood/game/buildings.png, docs/g12/contact/wood/game/buildings_sawing.png (new)",
+    ".plan/s12/tmp/wood12b/* (scratch: logs, probe, strips, need text)"
+  ],
+  "background_runs": "none running; last regen ended rc=0 at 17:10Z, lock released (seq 1782)",
+  "board_warnings": "no WARN no budget.cap seen"
+}

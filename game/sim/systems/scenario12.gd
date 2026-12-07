@@ -5,7 +5,7 @@ extends RefCounted
 ## One definition format for authored scenarios, generated challenges (COMMANDERS CRUCIBLE, BLACK OPERATIONS) and
 ## Academy lessons. A definition is plain data:
 ##   {schema: 1, id, name, family, brief, map, seed, sides: [...]  (same shape as the match config sides),
-##    services: {ops, depth, careers, env},          match options the scenario needs
+##    services: {ops, depth, careers, land, tactical_ai, languages, ecology, env},   match options the scenario needs
 ##    assets: [{side, unit | building, n, at, tag}],  extra forces placed at the start
 ##    objectives: [{id, text, type, ...params, needs: [ids], optional, hint}],
 ##    fail: [{id, text, type, ...params}],            conditions that lose the scenario
@@ -211,13 +211,18 @@ static func config(d: Dictionary) -> Dictionary:
 	if d.has("sides"):
 		c.sides = (d.sides as Array).duplicate(true)
 	var sv: Dictionary = d.get("services", {})
-	for k in ["ops", "depth", "careers", "land", "tactical_ai"]:
+	for k in ["ops", "depth", "careers", "land", "tactical_ai", "languages", "ecology"]:   # G12 close-out: + languages, ecology
 		if bool(sv.get(k, false)):
 			c[k] = true
 	if sv.has("env"):
 		c.env = (sv.env as Dictionary).duplicate(true)
+	if String(sv.get("supply", "standard")) != "standard":   # G12 close-out: the writer's supply cap choice
+		c.supply = String(sv.supply)
 	if d.has("doctrine"):
 		c.doctrine = (d.doctrine as Dictionary).duplicate(true)
+	if String(d.get("map_file", "")) != "":   # G12 close-out: a Map Editor map; only its land and player starts are used
+		c.map_file = String(d.map_file)
+		c.scenario_rules = false
 	c.scenario = d.duplicate(true)
 	return c
 
@@ -526,4 +531,151 @@ static func report_lines(w: SimWorld, side: int) -> Array:
 	for p in sc.parts:
 		out.append("%s: %d, %d points" % [String(p.what), int(p.n), int(p.points)])
 	out.append("Score: %d" % int(sc.total))
+	return out
+
+
+# ================================================================ files (G12 close-out: the scenario writer)
+## Scenarios the player writes (presentation/menu/scenario_writer12.gd) are kept as plain JSON files of a definition,
+## one per scenario, in USER_DIR. The Scenarios screen lists them under My scenarios.
+const USER_DIR := "user://scenarios"
+
+
+## Whole-number floats become integers (JSON reads every number back as a float), so a definition hashes the same
+## before it is saved and after it is loaded.
+static func normalize(v):
+	if typeof(v) == TYPE_FLOAT and is_finite(v) and v == floorf(v) and absf(v) < 1.0e15:
+		return int(v)
+	if v is Dictionary:
+		var d := {}
+		for k in v:
+			d[k] = normalize(v[k])
+		return d
+	if v is Array:
+		var a: Array = []
+		for x in v:
+			a.append(normalize(x))
+		return a
+	return v
+
+
+## A name made safe for an id and a file name: lower-case letters, digits and _, at most 40 characters.
+static func slug(text: String) -> String:
+	var out := ""
+	for ch in text.to_lower():
+		if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9"):
+			out += ch
+		elif out != "" and not out.ends_with("_"):
+			out += "_"
+	out = out.trim_suffix("_").substr(0, 40)
+	return out if out != "" else "scenario"
+
+
+## The file a scenario id is kept in.
+static func path_for(id: String, dir := USER_DIR) -> String:
+	return dir.path_join(slug(id) + ".json")
+
+
+## An id for a new scenario that no file in the folder uses yet: my_<name>, then my_<name>_2, _3 ...
+static func free_id(scenario_name: String, dir := USER_DIR) -> String:
+	var base := "my_" + slug(scenario_name)
+	var id := base
+	var k := 2
+	while FileAccess.file_exists(path_for(id, dir)):
+		id = "%s_%d" % [base, k]
+		k += 1
+	return id
+
+
+## Writes a definition to a file, making the folder if needed. "" or the reason it failed, in plain words.
+static func save_file(d: Dictionary, path: String) -> String:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	if not DirAccess.dir_exists_absolute(path.get_base_dir()):
+		return "Could not make the folder %s." % ProjectSettings.globalize_path(path.get_base_dir())
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return "Could not write %s." % ProjectSettings.globalize_path(path)
+	f.store_string(JSON.stringify(normalize(d), "  ", true))
+	f.close()
+	return ""
+
+
+## The definition in a file, or {error: the reason in plain words}.
+static func load_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {"error": "There is no scenario file %s." % path.get_file()}
+	var j := JSON.new()
+	if j.parse(FileAccess.get_file_as_string(path)) != OK:
+		return {"error": "%s cannot be read: line %d is not valid JSON." % [path.get_file(), j.get_error_line()]}
+	if not (j.data is Dictionary):
+		return {"error": "%s is not a scenario file." % path.get_file()}
+	return normalize(j.data)
+
+
+## Removes a scenario file of the folder (My scenarios: Delete, after the player said yes). "" or the reason it was
+## not removed, in plain words. Only a .json file directly in dir is removed.
+static func delete_file(path: String, dir := USER_DIR) -> String:
+	if not path.ends_with(".json") or path.get_base_dir().simplify_path() != dir.simplify_path():
+		return "%s is not a file of the scenarios folder." % path.get_file()
+	if not FileAccess.file_exists(path):
+		return "There is no scenario file %s." % path.get_file()
+	if DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) != OK:
+		return "Could not remove %s." % ProjectSettings.globalize_path(path)
+	return ""
+
+
+## A copy of a definition for My scenarios (a template made by ScenarioGen12.make, or a written one): the new name,
+## a free id from it, family "mine", and the difficulty as a preset only (its scaling is applied when it starts).
+static func copy_of(d: Dictionary, new_name: String, dir := USER_DIR) -> Dictionary:
+	var c: Dictionary = d.duplicate(true)
+	c["name"] = new_name
+	c["id"] = free_id(new_name, dir)
+	c["family"] = "mine"
+	c["difficulty"] = {"preset": String((d.get("difficulty", {}) as Dictionary).get("preset", "normal"))}
+	c.erase("generator")
+	return normalize(c)
+
+
+## Every scenario file in a folder, by name: [{path, id, name, brief, problems}], or {path, id: "", name, error} for a
+## file that cannot be read. A missing folder gives [].
+static func list_files(dir := USER_DIR) -> Array:
+	var out: Array = []
+	if not DirAccess.dir_exists_absolute(dir):
+		return out
+	for fn in DirAccess.get_files_at(dir):
+		if not String(fn).ends_with(".json"):
+			continue
+		var p := dir.path_join(String(fn))
+		var d := load_file(p)
+		if d.has("error"):
+			out.append({"path": p, "id": "", "name": String(fn).get_basename(), "error": String(d.error)})
+		else:
+			out.append({"path": p, "id": String(d.get("id", "")), "name": String(d.get("name", String(fn).get_basename())),
+				"brief": String(d.get("brief", "")), "problems": problems(d)})
+	out.sort_custom(func(a, b): return String(a.name).naturalnocasecmp_to(String(b.name)) < 0)
+	return out
+
+
+## Every problem with a definition and with the match it sets up, as plain sentences: validate() plus forces on a
+## side that does not exist, a first side left to the computer, and the first match setup problem SimWorld finds
+## (map, sides, factions, stages, teams, match options). Empty = it can be played.
+static func problems(d) -> Array:
+	var out := validate(d)
+	if not (d is Dictionary):
+		return out
+	var sides = d.get("sides", [])
+	if not (sides is Array):
+		out.append("sides must be a list.")
+		return out
+	for a in d.get("assets", []):
+		if a is Dictionary and (int(a.get("side", 0)) < 0 or int(a.get("side", 0)) >= (sides as Array).size()):
+			out.append("Asset '%s' belongs to side %d, but the scenario has %d sides." % [String(a.get("unit", a.get("building", ""))),
+				int(a.get("side", 0)) + 1, (sides as Array).size()])
+	if not (sides as Array).is_empty() and sides[0] is Dictionary and bool(sides[0].get("ai", false)):
+		out.append("The first side is yours; it cannot be played by the computer.")
+	var sv = d.get("services", {})
+	if not (sv is Dictionary) or not (sv.get("env", {}) is Dictionary) or not (d.get("doctrine", {}) is Dictionary):
+		return out
+	var why := SimWorld.validate_config(config(d))
+	if why != "" and not why.begins_with("scenario:"):
+		out.append(why)
 	return out

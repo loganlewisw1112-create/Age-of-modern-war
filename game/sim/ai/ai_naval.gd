@@ -230,10 +230,10 @@ static func _econ(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, g: Dic
 		for req in Content.building(yard).get("requires", []):
 			if int(ctx.built.get(String(req), 0)) == 0:
 				return
-		if afford(w, fid, Content.building(yard).get("cost", {}), HEADROOM):
+		if afford(w, fid, w.cost_of(fid, yard), HEADROOM):
 			_build_shore(w, fid, st, ctx, g, yard, "shipyard on the coast")
 		else:
-			AiAir.hold(st, Content.building(yard).get("cost", {}), HEADROOM)
+			AiAir.hold(st, w.cost_of(fid, yard), HEADROOM)
 		return
 	if int(ctx.built.get(yard, 0)) == 0:
 		return
@@ -241,7 +241,7 @@ static func _econ(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, g: Dic
 		return
 	var pier := String(fd.pier)
 	if pier != "" and int(ctx.have.get(pier, 0)) == 0 and (ships.all as Array).size() >= 2 and int(ctx.unfinished_total) == 0:
-		if U.available(w, fid, pier) and afford(w, fid, Content.building(pier).get("cost", {}), HEADROOM):
+		if U.available(w, fid, pier) and afford(w, fid, w.cost_of(fid, pier), HEADROOM):
 			_build_shore(w, fid, st, ctx, g, pier, "supply pier for the fleet")
 
 
@@ -316,7 +316,7 @@ static func _outpost(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, g: 
 		if ok:
 			def_id = d
 			break
-	if def_id == "" or not afford(w, fid, Content.building(def_id).get("cost", {}), HEADROOM):
+	if def_id == "" or not afford(w, fid, w.cost_of(fid, def_id), HEADROOM):
 		return false
 	var anchor := from + (goal - from).normalized() * OUTPOST_STEP
 	return AiAir.build_near(w, fid, st, ctx, def_id, anchor, 0, "outpost toward the coast", "naval")

@@ -13,10 +13,10 @@ const R_URAN := "Uran-9 (size class and sensor mast idea only; too big for the c
 
 const UNITS := {
 	"a_ugv": {"cell": "auto", "fn": "ugv_ac", "kind": "track", "weapon": "ac", "muzzle": Vector3(2.38, 0.0, 1.43), "rec_m": 0.12,
-		"pitch_m": 0.25, "cycle_m": 0.75, "kick12": 0.12, "kick_pitch": 0.02,
+		"pitch_m": 0.25, "cycle_m": 0.75, "kick12": 0.12, "kick_pitch": 0.02, "rock": 0.65,
 		"refs": [R_THEMIS, R_FAMILY, R_URAN], "scale_note": "True size (THeMIS-class tracked robot, 2.4 m). Owner decision 2026-12-05 (\"Yes, larger cells\"): the gun and the track ends were cut by the old cell; the cell is now sized to the robot."},
 	"g71_ugv_mg": {"cell": "auto", "fn": "ugv_mg", "kind": "track", "weapon": "mg", "muzzle": Vector3(1.86, 0.0, 1.38), "rec_m": 0.05,
-		"pitch_m": 0.25, "cycle_m": 0.75, "kick12": 0.03,
+		"pitch_m": 0.25, "cycle_m": 0.75, "kick12": 0.03, "rock": 0.65,
 		"refs": [R_WIKI, R_FAMILY], "scale_note": "True size (THeMIS-class tracked robot, 2.4 m). Owner decision 2026-12-05 (\"Yes, larger cells\"): the gun and the track ends were cut by the old cell; the cell is now sized to the robot."},
 }
 
@@ -136,6 +136,22 @@ static func _chassis(S: Array, T: Dictionary, a: Dictionary, body: Color, body_d
 ## a_ugv: THeMIS Combat with a 30 mm RWS (EOS R400S class) and a sensor mast with a camera head (the old
 ## picture's fitting), olive.
 static func ugv_ac(S: Array, T: Dictionary, a := {}) -> void:
+	_ugv_ac(S, _rock(T, a), a)
+
+
+## Hull rock without a suspension (rbfix12, 2026-12-06): the rubber-tracked robot pitches as a whole about the track
+## end that stays on the ground (nose up: about the rear end, nose down: about the front end), so nothing sinks into
+## the ground; hp / hr are set by the pipeline in move12 (g12_rb.gd rock_amp; UNITS "rock" scales it for this lever).
+static func _rock(T: Dictionary, a: Dictionary) -> Dictionary:
+	var hp := _f(a, "hp")
+	var hr := _f(a, "hr")
+	if hp == 0.0 and hr == 0.0:
+		return T
+	var px := -1.2 if hp > 0.0 else 1.2
+	return M.sub(M.sub(T, Vector3(px, 0, 0), 0.0, hp, hr), Vector3(-px, 0, 0))
+
+
+static func _ugv_ac(S: Array, T: Dictionary, a := {}) -> void:
 	_chassis(S, T, a, OLIVE, OLIVE_D)
 	var hk := maxf(1.0, _f(a, "hk"))
 	var tu := M.part(S, 2)
@@ -174,6 +190,10 @@ static func ugv_ac(S: Array, T: Dictionary, a := {}) -> void:
 ## g71_ugv_mg: THeMIS with a 12.7 mm machine-gun RWS (Kongsberg PROTECTOR class) behind a gun shield, and an
 ## ammunition rack on the rear deck (the old picture's fitting), green olive (sampled from the old picture).
 static func ugv_mg(S: Array, T: Dictionary, a := {}) -> void:
+	_ugv_mg(S, _rock(T, a), a)
+
+
+static func _ugv_mg(S: Array, T: Dictionary, a := {}) -> void:
 	_chassis(S, T, a, TAN, TAN_D)
 	var hk := maxf(1.0, _f(a, "hk"))
 	var pt := M.part(S, 1)

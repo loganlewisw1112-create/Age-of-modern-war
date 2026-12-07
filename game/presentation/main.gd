@@ -9,12 +9,14 @@ extends Node
 ##   --autostart-map=industrial_heartland_m   (G3b) map id (alias --map=<id>)
 ##   --autostart-stages=7,8,9            (G3b) stage per side (adds AI sides if there are more stages)
 ##   --autostart-advancement=free|standard|simulation   (G3b)
+##   --autostart-options=languages,ecology   (G12) match options switched on (with --autostart)
 ##   --player-ai                         (with --autostart) the AI plays side 0 too (demo)
 ##   --autoshot=ABS.png --autoshot-delay=4   save the viewport after N seconds, then quit (KEEP)
 ##   --debug-end=win|lose                force the end screen (debug)
 ##   --debug-select=engineers|barracks|hq   select entities / add a barracks (debug)
 ##   --debug-pause                       open the pause menu (debug)
 ##   --debug-menu-howto                  open the How to Play panel (debug)
+##   --debug-scenario-writer[=objectives]   (G12) open Scenarios, then the scenario writer with a sample (debug)
 ##   --editor [--editor-open=user://maps/x.rtsmap]   (G4e) open the map editor directly
 ##   --editor-demo=ABS_DIR               (G4e) scripted editor tour: one screenshot per tab, then quit
 ##   --tutorial                          (G5 ED5) start the tutorial match (content/scenarios/tutorial.rtsmap)
@@ -155,6 +157,9 @@ func _apply_autostart_g3(cfg: Dictionary) -> void:
 			cfg.sides[i].stage = int(st[i])
 	if _args.has("autostart-advancement"):
 		cfg.advancement = String(_args["autostart-advancement"])
+	if _args.has("autostart-options"):   # G12 close-out: switch match options on for a dev start, e.g. languages,ecology,land
+		for k in String(_args["autostart-options"]).split(",", false):
+			cfg[k] = true
 
 
 func _parse_args() -> void:
@@ -328,6 +333,7 @@ func _begin_world(w: SimWorld) -> void:
 	add_child(hud)
 	hud.setup(match_view, _ui_scale)
 	hud.menu_requested.connect(open_pause)
+	preload("res://presentation/hud/world12_view.gd").attach(match_view, hud)   # G12 close-out: barks, intercepts, ecology map (only when those options are on)
 	if _args.has("understrike-practice") or _args.has("tunnel-fleet"):   # G11.1: PLAY_G11_1.bat practice skirmish (three-floor bunker)
 		_setup_understrike_practice(w)
 	if _args.has("tunnel-fleet"):   # G12: PLAY_G12_1.bat (borers to build, two parked, the Counter-Ghost corps on show)
@@ -596,6 +602,11 @@ func _setup_tunnel_fleet(w: SimWorld) -> void:
 func _setup_debug() -> void:
 	if _args.has("debug-menu-howto") and _menu != null:
 		_menu._toggle_howto()
+	if _args.has("debug-scenario-writer") and _menu != null and _menu.has_method("open_scenarios"):   # G12 close-out: the scenario writer screen (screenshot evidence)
+		_menu.open_scenarios()
+		var sw = _menu.get_node_or_null("ScenarioMenu")
+		if sw != null and sw.has_method("debug_open_writer"):
+			sw.debug_open_writer(String(_args["debug-scenario-writer"]))
 	if match_view == null:
 		return
 	if _args.has("debug-select"):
@@ -669,17 +680,36 @@ func _debug_select(what: String) -> void:
 				if w.terrain_at(Vector2i(x, y)) == Terrain.FOREST and Vector2(x, y).distance_to(Vector2(hcell)) < fd:
 					fd = Vector2(x, y).distance_to(Vector2(hcell))
 					best = Vector2(x, y)
-		if best.x >= 0:
-			var cut: Array = []
-			for i in 2:
-				cut.append(w.spawn_unit("rifleman", pf, best + Vector2(0.5, 0.5 + 0.9 * i)))
-			match_view.issue({"type": "forage12", "issuer": pf, "unit_ids": cut})
-			print("TOWN12 house=%s wood=%s" % [str(hcell), str(best)])
+		var wdef := String(SimWorld.Timber12.wood_building_for(w, pf))
+		var wid := -1
+		var crew: Array = []
+		if best.x >= 0 and wdef != "":
+			# G12 timber (wood12u): a finished wood building near the woodland and two work crews; assigned below once it counts as a yard
+			var wsz := int(Content.building(wdef).get("size", 4))
+			var wat := Vector2i(-1, -1)
+			var wd := INF
+			for y in range(int(best.y) - 12, int(best.y) + 13):
+				for x in range(int(best.x) - 12, int(best.x) + 13):
+					var dd := Vector2(x, y).distance_to(best)
+					if dd < wd and dd >= 3.0 and L12.ground_free(w, Vector2i(x, y), wsz):
+						wd = dd
+						wat = Vector2i(x, y)
+			wid = w.spawn_building(wdef, pf, wat, true) if wat.x >= 0 else -1
+			var wk := ""
+			for wdn in SimWorld.Timber12.rules().get("workers", []):
+				if String(Content.unit(String(wdn)).get("faction", "")) == String(w.factions[pf].faction_def):
+					wk = String(wdn)
+			if wid >= 0 and wk != "":
+				for i in 2:
+					crew.append(w.spawn_unit(wk, pf, Vector2(wat) + Vector2(-1.0, 0.5 + 0.9 * i)))
+			print("TOWN12 house=%s wood=%s yard=%s" % [str(hcell), str(best), str(wat)])
 		match_view.center_camera_on(hcell_view + Vector2(1.0, 1.0))
 		await get_tree().create_timer(5.0).timeout
+		if wid >= 0 and not crew.is_empty():
+			match_view.issue({"type": "assign12", "issuer": pf, "unit_ids": crew, "building_id": wid})
 		var l12 = w.sys_state.get("land12", {})
-		print("TOWN12 farms=%d plots=%d foragers=%d sites=%d held=%d" % [(l12.get("farms", []) as Array).size(), (l12.get("plots", {}) as Dictionary).size(),
-			(l12.get("forage", []) as Array).size(), (l12.get("sites", []) as Array).size(), (w.sys_state.get("houses12", {}).get("held", []) as Array).size()])
+		print("TOWN12 farms=%d plots=%d yards=%d walking=%d held=%d" % [(l12.get("farms", []) as Array).size(), (l12.get("plots", {}) as Dictionary).size(),
+			(SimWorld.Timber12.yards_of(w, pf)).size(), (w.sys_state.get("timber12", {}).get("go", []) as Array).size(), (w.sys_state.get("houses12", {}).get("held", []) as Array).size()])
 		# placement audit in the running match: every G12 placed object stands on its own ground
 		var bad := 0
 		for id in w.entities:

@@ -1,0 +1,33 @@
+{
+  "lane": "air12b",
+  "stopped_at": "budget.handoff_now from orchestrator, 76 tool calls, about 565k tokens (projected)",
+  "files_touched": {
+    "sim/systems/air.gd": "DONE, parses, LF. _land_here: 'if sp >= 0 and not Airfield.pad_fits(w, sp, d) and not _own_field(w, e, sp)'. New static func _own_field(w, e, bid) just above _room71: true when bid == e.air_home or bid's field has a hangar whose bid == e.air_home. Fixes the regression: a_overlord (19.6 m) came back to open ground 5 tiles off its 8 m airfield instead of parking on it (pad_fits metre check refused its own home field).",
+    "tests/test_air12_close.gd": "DONE, LF. New test test_air12_every_craft_lands_at_its_own_home plus helpers _home_world, _at_home, _home_case. 14 craft (every heli/vtol with a hangar class or cn_vanta and a producer): made by production at its producer, must stand at home, then return order from 14 tiles out, must land at home. RESULT pass=7 fail=0 files=1 (log .plan/s12/tmp/air12b/t_close.txt).",
+    "docs/g12/BUILDING_SIZES.md": "DRAFTED. New section '## Air close-out (2026-12-06)' before '## Not done', and 'Not done' rewritten. THREE PLACEHOLDER LINES STILL TO FILL: 'HASHES_PLACEHOLDER' (Checks list), 'TESTS29_PLACEHOLDER' (Checks list), 'NEEDS_PLACEHOLDER' (last Not done bullet).",
+    ".plan/s12/tmp/air12/inv.gd": "scratch: inventory of 33 helicopters/VTOLs (output .plan/s12/tmp/air12b/inv.txt)",
+    ".plan/s12/tmp/air12/home_probe.gd": "scratch: every craft made at its producer, return order + low fuel, where it ends (outputs .plan/s12/tmp/air12b/home_all.txt, home_machine.txt)",
+    ".plan/s12/tmp/air12/look_build.gd": "scratch: builds .plan/s12/tmp/air12b/look.save (FARP + 2 Attack Helicopters, B Helipad + 1 Gunship, Vanta A on roof)"
+  },
+  "done": {
+    "1_tests29": "air12's 29-test run (pid 50991, started 12:15Z, writes .plan/s12/tmp/air12/tests1.txt only at the end via run.sh; live output in /tmp/tmp.jgWlOqBvIY) was still running at handoff. So far: 1 FAIL = test_airfix71::test_airfix71_matrix_skirmish (heli pad=taken low_fuel => pad, want hold_alert). Everything else passed up to test_cnops71::test_gear_by_armory_preset.",
+    "2_need": "Posted need airfix71_taken_pad (seq 1476): intended one-craft-per-small-pad rule; the probe's taken setup (tools/airfix71_probe.gd apply_state 'taken') spawns cap=2 Attack Helicopters onto the a_helipad while the craft under test still stands on it, both land beside, pad ends empty. Text in .plan/s12/tmp/air12b/need_airfix71.json. test_vtol8 result not yet known.",
+    "3_homes": "All homed craft land home after the fix (home_all.txt, home_machine.txt): pad helicopters centred on their pad; a_vtol_dropship, a_overlord, b_vtol_dropship on their own airfield/aerodrome (air_at = field, 2 tiles from hangar, AirNoPad; old behaviour); Machine bay craft on their launch rail (3.8 tiles from bay; old behaviour); cn_vanta_a and cn_vanta_b on roof:<fac> d=0. Counter-Ghost (a_cg_*), Shadow Coalition (x_*) have no home system (hangar ''), unchanged; cn_stealth_dropship covered by test_airfix71.",
+    "5_picture": "Windowed screenshot .plan/s12/tmp/air12b/look.png (crops look_zoom.png), command: timeout 120 \"$G\" --path . --resolution 1600x900 -- \"--load=$W/.plan/s12/tmp/air12b/look.save\" --cam-cell=33,22 \"--autoshot=$W/.plan/s12/tmp/air12b/look.png\" --autoshot-delay=8. Seen: FARP with two Attack Helicopters each on its own H, rotors clear; Human B Helipad with one Gunship centred; Vanta A on the barracks roof deck filling it end to end, tail just past the back edge. B pad and gunship owned by side 0 in that save (all one team is refused by new_match)."
+  },
+  "running": "Background hash runs started 12:42Z (both at once): .plan/s12/tmp/air12b/h_123.txt (base seeds 1,2,3) and .plan/s12/tmp/air12b/h_45.txt (human_b vs machine seeds 4,5); each ends with an exit= line. Do not start them again while they run.",
+  "left_to_do": [
+    "Wait for h_123.txt and h_45.txt to show exit=; compare hashes to expected 6ee9c0407535 9e73727e09b4 6520b431c8fe and 9dfd6f4aef29 08f5ed47fe37. If any differs, check whether another lane changed a sim file since 04:13 local (air12's run) before blaming _own_field (it only re-allows the pre-AIR12 landing at a craft's own field).",
+    "Wait for air12's 29-test run: grep -E 'FAIL|RESULT|TESTS' .plan/s12/tmp/air12/tests1.txt (or /tmp/tmp.jgWlOqBvIY while it runs). If test_vtol8 fails on parking because a small pad takes one craft, post a need with the test name and exact check lines (never edit the test). Any other failure in owned files: fix.",
+    "Fill the three placeholders in docs/g12/BUILDING_SIZES.md: HASHES_PLACEHOLDER (the five hash lines and log paths), TESTS29_PLACEHOLDER (the 29-test RESULT line and which failures are needs), NEEDS_PLACEHOLDER (Not done bullet: test_airfix71 matrix heli taken case waits on need airfix71_taken_pad, plus test_vtol8 if it needs one). Keep LF.",
+    "Post done air12 {summary, check: 'test_air12_close RESULT pass=7 fail=0 files=1' + 29-test RESULT + hash lines, files: [sim/systems/air.gd, sim/systems/airfield.gd, content/g5/air.json, content/g7/defs_g7_vanta.json, tests/test_air12_close.gd, docs/g12/BUILDING_SIZES.md]}."
+  ],
+  "exact_next_step": "grep -E 'exit=|[0-9a-f]{12}' .plan/s12/tmp/air12b/h_123.txt .plan/s12/tmp/air12b/h_45.txt",
+  "commands": {
+    "G": "/c/Users/logan/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe",
+    "hash": "\"$G\" --headless --path . -s res://.plan/s12/tmp/ai12d/runs_c.gd -- --cfgs=base --seeds=1,2,3 --ticks=14000 ; and -- --cfgs=base --seeds=4,5 --fa=human_b --fb=machine --ticks=14000",
+    "own_test": "bash tests/run.sh --only=test_air12_close",
+    "home_probe": "\"$G\" --headless --path . -s res://.plan/s12/tmp/air12/home_probe.gd [-- --only=a,b] [--log]"
+  },
+  "web": "none used"
+}

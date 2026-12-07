@@ -158,6 +158,8 @@ func smart(p: Vector2, shift: bool, t, units: Array, engineers: Array) -> bool:
 	var pf: int = mv.player_fid
 	if t != null and t.kind in ["unit", "building"] and w.is_enemy(pf, int(t.owner)):
 		return false
+	if preload("res://presentation/hud/timber12_hud.gd").smart(mv, w, pf, t, units):   # G12 timber (wood12u): work crews + right-click an own wood building = assign12
+		return true
 	# G6.1 (INTEG61): only ammo bearers selected + right-click an own squad member = Join squad
 	if not units.is_empty() and _squad_target(t, units) and units.all(func(x): return AB.is_bearer(w.entities.get(int(x)))):
 		_issue_join(units, t)

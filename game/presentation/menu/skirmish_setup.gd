@@ -25,6 +25,8 @@ var depth: CheckButton           # G12: soldier depth (cfg.depth)
 var ops: CheckButton             # G12: special operations missions (cfg.ops)
 var land: CheckButton            # G12: land use (cfg.land)
 var tactical: CheckButton        # G12: tactical AI (cfg.tactical_ai)
+var languages: CheckButton       # G12 close-out: enemy languages (cfg.languages)
+var ecology: CheckButton         # G12 close-out: ecology (cfg.ecology)
 var doctrine: OptionButton       # G12: your doctrine (cfg.doctrine["0"])
 var _doctrine_ids: Array = [""]
 var season: OptionButton         # G12: season (cfg.env.season)
@@ -149,7 +151,7 @@ func build() -> void:
 	land.name = "LandToggle"
 	land.text = "Land use"
 	land.button_pressed = false
-	land.tooltip_text = "Foot soldiers can cut timber in woodland, and supply depots can be turned into farmsteads. Woodland grows back; farms depend on the ground and the season. Orders are on the Land page of the orders card."
+	land.tooltip_text = "Timber yards and farms. Each human side can build a wood building: its vehicle cuts woodland and two work crews saw the logs into timber, which every other building then costs too (Machine has none). Supply depots can be turned into farmsteads on the Land page of the orders card. Woodland grows back; farms depend on the ground and the season."
 	land.toggled.connect(_emit)
 	er2.add_child(land)
 	tactical = CheckButton.new()
@@ -159,6 +161,20 @@ func build() -> void:
 	tactical.tooltip_text = "Computer sides pull badly hurt units back, concentrate fire on a hurt enemy, and use special operations and farms when those are switched on."
 	tactical.toggled.connect(_emit)
 	er2.add_child(tactical)
+	languages = CheckButton.new()   # G12 close-out
+	languages.name = "LanguagesToggle"
+	languages.text = "Enemy languages"
+	languages.button_pressed = false
+	languages.tooltip_text = "Shadow Coalition and Machine units speak their own languages, with English subtitles. Near their units you intercept their talk in the message log and learn more of it with every line heard and every unit of theirs destroyed."
+	languages.toggled.connect(_emit)
+	er2.add_child(languages)
+	ecology = CheckButton.new()   # G12 close-out
+	ecology.name = "EcologyToggle"
+	ecology.text = "Ecology"
+	ecology.button_pressed = false
+	ecology.tooltip_text = "Plants and wildlife live in every region of the map. Shelling, fighting and wrecks strip them; with land use on, stripped ground farms and regrows timber worse. F8 in the match shows the ecology map."
+	ecology.toggled.connect(_emit)
+	er2.add_child(ecology)
 	doctrine = OptionButton.new()
 	doctrine.name = "DoctrineOption"
 	doctrine.add_item("No doctrine")
@@ -417,7 +433,7 @@ func apply(cfg: Dictionary, stage: int) -> String:
 		cfg.doctrine = {"0": String(_doctrine_ids[doctrine.selected])}
 	elif cfg.has("doctrine"):
 		cfg.erase("doctrine")
-	for pair in [["land", land], ["tactical_ai", tactical]]:   # G12: off leaves the config as it was
+	for pair in [["land", land], ["tactical_ai", tactical], ["languages", languages], ["ecology", ecology]]:   # G12: off leaves the config as it was
 		if pair[1] != null and pair[1].button_pressed:
 			cfg[pair[0]] = true
 		elif cfg.has(pair[0]):

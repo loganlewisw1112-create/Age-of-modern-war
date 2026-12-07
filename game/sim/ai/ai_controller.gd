@@ -32,6 +32,8 @@ const Waves = preload("res://sim/systems/waves.gd")  # G6: survival attacker (MO
 const CnRole7 = preload("res://sim/systems/cn_role7.gd")  # G7 CNROLE7 (13.9c-29): strike teams / spec ops are never in any AI roster
 const Coalition10 = preload("res://sim/systems/coalition10.gd")  # G10 AI doctrine adapter
 const CoalitionAi10 = preload("res://sim/ai/coalition_ai10.gd")
+const TimberAI = preload("res://sim/ai/timber_ai12.gd")  # G12 close-out (wood12u): timber with land use on (human sides only)
+const Tac12 = preload("res://sim/ai/tactical12.gd")  # G12 close-out (ai12): units the tactical layer drives itself are held
 
 
 static func new_state(w: SimWorld, fid: int) -> Dictionary:
@@ -198,6 +200,7 @@ static func think_with(w: SimWorld, fid: int, prof) -> void:
 		G4B.manage_fort(w, fid, st, ctx)
 		Econ.manage_gather(w, fid, st, ctx)
 		Econ.manage_engineers(w, fid, st, ctx)
+		TimberAI.manage(w, fid, st, ctx)   # G12 timber: wood building staffed, lost vehicle rebuilt (no-op unless land use is on)
 		Mil.manage_scout(w, fid, st, ctx)
 		if prof != null:
 			prof.mark(fid, "econ")
@@ -320,7 +323,15 @@ static func _context(w: SimWorld, fid: int, st: Dictionary) -> Dictionary:
 	var scout_id := int(st.scout_id)
 	var army_pop := 0
 	var pops := {}  # def -> pop (this think)
+	var wood12 := []
+	var t12: Dictionary = TimberAI.busy_ids(w, fid)  # G12 timber: own wood workers and gatherer vehicles (empty with land use off)
 	for e in units:
+		if not t12.is_empty() and t12.has(int(e.id)):
+			wood12.append(e)
+			continue  # they run themselves (Timber12): never builders, gatherers or army
+		if not SimWorld.Timber12.Farm12.worker_of(w, int(e.id)).is_empty():
+			wood12.append(e)
+			continue  # G12 farms: Work Crews working on a farm run themselves
 		if e.has("eng7") or e.has("s7"):
 			continue  # G7 ENG7/SENT7 CR 3964 (owner 13.9c-12): facility staff run themselves (Engineer7 / Sentinels7)
 		var def_id := String(e.def)
@@ -364,6 +375,8 @@ static func _context(w: SimWorld, fid: int, st: Dictionary) -> Dictionary:
 			held.append(e)  # G6 (AI7-USE): garrisoned squads hold their building (ai_g6_def)
 		elif bool(e.get("broken", false)):
 			held.append(e)  # morale.gd retreats it; never order it back into the fight
+		elif Tac12.holds(w, e):
+			held.append(e)  # G12 (ai12): on a special operations mission or a soldier depth course; the tactical layer drives it
 		else:
 			army.append(e)
 			var pp = pops.get(def_id)
@@ -404,7 +417,7 @@ static func _context(w: SimWorld, fid: int, st: Dictionary) -> Dictionary:
 		"power_planned": power, "cap_planned": cap_planned, "queued_pop": queued_pop, "hq": hq, "busy": {}, "visible": [],
 		"officers": officers, "trucks": trucks, "held": held,
 		"builders": builders, "gatherers": gatherers, "air": air, "arty": arty, "recon": recon, "ew": ew,
-		"army_pop": army_pop, "army_n": army.size(), "carriers": carriers, "cengs": cengs}
+		"army_pop": army_pop, "army_n": army.size(), "carriers": carriers, "cengs": cengs, "wood12": wood12}
 
 
 const K_BUILD := 1

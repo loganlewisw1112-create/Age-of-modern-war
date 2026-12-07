@@ -57,22 +57,22 @@
     "units/a_overlord_shadow8.png": "36c212bf66702ddad4f19c1420ef943a",
     "units/a_overlord_spin.png": "cefaa9dfb6d34efbe53f4ac6f9245b13",
     "units/a_overlord_spin@2x.png": "2234ab26e8b9e3415e3cf097f681a4ba",
-    "units/a_packhorse.png": "f6439287cd50e96123f82b8130df01bd",
-    "units/a_packhorse@2x.png": "8b3b511ad2f9616a42e2eef44db39291",
-    "units/a_packhorse@2x_mask.png": "aa7d5229b6cdabf171034d9e5b88b8a1",
-    "units/a_packhorse_mask.png": "0a245d6f8130207ebd98331b5683b089",
-    "units/a_paladin.png": "f91de3f4c3eb49d50ae191ca57b97dd9",
-    "units/a_paladin@2x.png": "b1c982fc1937b9640c2446dd071eb12b",
-    "units/a_paladin@2x_mask.png": "35abd7965ea3c328af3c67820962f18c",
-    "units/a_paladin_mask.png": "ce8f0b6475ec057128ff0cb61a17d9d5",
+    "units/a_packhorse.png": "e42134aaedf965b83e99a5a69ef2ebd0",
+    "units/a_packhorse@2x.png": "80cae0fb1eadce01d70878e611686528",
+    "units/a_packhorse@2x_mask.png": "d285bce213a92b1e03dc404c5c9bd0e2",
+    "units/a_packhorse_mask.png": "f0f55540c13a6e81d26551711393a561",
+    "units/a_paladin.png": "6b6a028835fe3d56647cf87bddfa1e6a",
+    "units/a_paladin@2x.png": "689f31edf650d98f4812b8d6b1e12b98",
+    "units/a_paladin@2x_mask.png": "9c98789c8e67f4650e5bc1971863a928",
+    "units/a_paladin_mask.png": "840f46d0752fd42460956732d1d0892c",
     "units/a_panthera.png": "3589c4774570ca0816d5fde7027fb4da",
     "units/a_panthera@2x.png": "582606cc838d772ae78ac3dfd69ada42",
     "units/a_panthera@2x_mask.png": "5d80b8b860cc3e2603e36717f5ba93fe",
     "units/a_panthera_mask.png": "c75fc7ef8281c51a8b5a54f2eed849dd",
-    "units/a_rampart.png": "9b611e9226fecdf9ed1b2b768c6a6543",
-    "units/a_rampart@2x.png": "fe2ddb28f2b2e615abff6e5c9038bb96",
-    "units/a_rampart@2x_mask.png": "19bae6c0360be84a37a01ecfa64e0b4a",
-    "units/a_rampart_mask.png": "029933bdbafad4a269aed6181f375026",
+    "units/a_rampart.png": "b0b5783637626a1b89d1ab427972b8f4",
+    "units/a_rampart@2x.png": "4a87321daf9af94247f4ab1005b407ed",
+    "units/a_rampart@2x_mask.png": "d2ffc2e42a45875a28ca8638c7a8cbc1",
+    "units/a_rampart_mask.png": "20be75656628a5c7019179d256aa82db",
     "units/a_stormwing.png": "5bd646b75ca21fb2c3821e2ec0b17e1a",
     "units/a_stormwing@2x.png": "dab5290e0b25d4abadbed28002d78ae2",
     "units/a_stormwing@2x_mask.png": "57869d7731ead513f620070f4e588f4a",
@@ -93,14 +93,14 @@
     "units/m_dreadwing_mask.png": "7cb16024b5277dc1c7feeeac5fae82b9",
     "units/m_dreadwing_shadow.png": "0c46015df3e5e4fd555fb00b8fbe4873",
     "units/m_dreadwing_shadow8.png": "29e989c18e9f4b22a58eeac048e16510",
-    "units/m_eclipse.png": "578add775be88e512fa8f1b1b9fdf4ef",
-    "units/m_eclipse@2x.png": "f824f93220bc43b67f1e225f83b580f7",
-    "units/m_eclipse@2x_mask.png": "12c31a2b50d16f671d5fbc8edd51b937",
-    "units/m_eclipse_mask.png": "3bf087e0aebf53bffd271af013a4a7ce",
+    "units/m_eclipse.png": "8d625c4f4dbd94f3a19bee7c877cb870",
+    "units/m_eclipse@2x.png": "11c9554cedf855aec9373ea76e88e382",
+    "units/m_eclipse@2x_mask.png": "9622b5a8271dcb4fa31f96a667e10010",
+    "units/m_eclipse_mask.png": "40d94c3e5cbcca950cf3169277bb6487",
     "units/m_eclipse_shadow.png": "c25f03fd6dae43a61f9d79d87943307d",
-    "units/m_eclipse_shadow8.png": "a5365a15fc02a41c7119c892ff0de1dd",
-    "units/m_eclipse_spin.png": "ee2bb2d6adc15c0cd3183417c3e4bbb8",
-    "units/m_eclipse_spin@2x.png": "0a97c715310d4abf4ba3c344aa4c3420",
+    "units/m_eclipse_shadow8.png": "31f469e67549bf8c53e12ccfc72326ee",
+    "units/m_eclipse_spin.png": "64e10368287d7981a5594c1779d39274",
+    "units/m_eclipse_spin@2x.png": "77b6dbbd13b9e2edc131351b007bfcda",
     "units/m_enforcer.png": "1ee460ec4850a10ec0c313fa431609ab",
     "units/m_enforcer@2x.png": "53738e86dfe034586134916c68dca209",
     "units/m_enforcer@2x_mask.png": "c6595b7917c059afd581b5bbc6451da6",
@@ -123,8 +123,8 @@
     "units/m_hornet_mask.png": "b278bb06d3ce5008263deb970df45a66",
     "units/m_hornet_shadow.png": "f9544fad869879c2a097adcd39d4f9db",
     "units/m_hornet_shadow8.png": "d44f6958cb973e0ed0236f93dad03c6a",
-    "units/m_jackal.png": "a6b7163f48720d43a8bb36198f8a0449",
-    "units/m_jackal@2x.png": "460fd8b0daff35693dfec0adb6a4636f",
+    "units/m_jackal.png": "e61f20042b333019b091decd5f6874d4",
+    "units/m_jackal@2x.png": "f7e78d33e916bae8b0e8d46b0c618d9b",
     "units/m_jackal@2x_mask.png": "0967bf0a261ce75eb8a0d5df1e020c46",
     "units/m_jackal_mask.png": "ffe54c0e1722a18f37392d1c99aaeb36",
     "units/m_juggernaut.png": "0c849a80552acfbfbcc83dd44fd9d70a",
@@ -157,35 +157,35 @@
     "units/m_salvor@2x.png": "f3e09e8203047f9e53cd42bd6c13a849",
     "units/m_salvor@2x_mask.png": "ccdab1fca3372cbbfafa23ac2cf2ae7f",
     "units/m_salvor_mask.png": "6cb2a1c13644654d97d730d794c785b1",
-    "units/m_stinger.png": "a2426eb601d7dad8dc2ae24d6d9dc7f9",
-    "units/m_stinger@2x.png": "9a234f33f19c52a0e747e8dd868a5b75",
-    "units/m_stinger@2x_mask.png": "bc7c3f5c3b64efd04d7ac988e7a06064",
-    "units/m_stinger_mask.png": "d2eca5b9cd3b2a6d5292302801e5c6a9",
+    "units/m_stinger.png": "870b5acf810d4475f4845e129b8d4eec",
+    "units/m_stinger@2x.png": "475727d692e81c8c67de5de5dde748ab",
+    "units/m_stinger@2x_mask.png": "b05b4cbd0a2a17b23ea9d47248735103",
+    "units/m_stinger_mask.png": "6651e10a86c2fb078af2e6836101fde8",
     "units/m_stinger_shadow.png": "da5b003c6b093bf0c377f728c5393309",
-    "units/m_stinger_shadow8.png": "7de5073d36ce7735cc3dee2f6403fc26",
-    "units/m_stinger_spin.png": "bfd9f57fc5b7f4fc41ce2c1f3cffcf92",
-    "units/m_stinger_spin@2x.png": "674a9f2396f4a3acfb64f78d9cc463b4",
-    "units/m_watcher.png": "a287e80fb0fd08f7f3f9c56d133d7fcd",
-    "units/m_watcher@2x.png": "2634630b051b07563cbffe650701f0f0",
-    "units/m_watcher@2x_mask.png": "4eb4268fd9cceb3fd755c1a0d418779e",
-    "units/m_watcher_mask.png": "cedf02be54445be3129513ff45312e26",
+    "units/m_stinger_shadow8.png": "2faf7b00aa092b17b3bb2b68885f2d1c",
+    "units/m_stinger_spin.png": "ec7a9812c5823dfd2b981875bbd9c609",
+    "units/m_stinger_spin@2x.png": "fff23fcc88cc45f2578e0f7b9457229b",
+    "units/m_watcher.png": "4abe0e80465ffc2acf1f4017bfe36a84",
+    "units/m_watcher@2x.png": "bef967b74e3efdf2d0413da78108bcf7",
+    "units/m_watcher@2x_mask.png": "5ae702e64817d1de350593d17f229327",
+    "units/m_watcher_mask.png": "a0f82df648c9d0665fc1854cbdc40606",
     "units/m_watcher_shadow.png": "4893c487a01e5388ded004c0ab0b69e9",
-    "units/m_watcher_shadow8.png": "f1521e6f146736aa7dcf67adbaa71853",
-    "units/m_watcher_spin.png": "ecb6d0ca87cc2e127973b6e042cbe3d1",
-    "units/m_watcher_spin@2x.png": "93d0e3e7d3497a35f825cb593db03579",
+    "units/m_watcher_shadow8.png": "7221db39519c6426f7a603fcd9d91253",
+    "units/m_watcher_spin.png": "df5b741a9f4f134427bbdea938e56997",
+    "units/m_watcher_spin@2x.png": "dd7f44861ccc1c074d6ba3743d9a62ef",
     "wrecks/a_falcon_wreck.png": "1921c2535ac7373b9fcfe87ac897d7a5",
     "wrecks/a_lifeline_wreck.png": "1de66e49d24336443b39939f702acdf5",
     "wrecks/a_outrider_wreck.png": "3f6aa6e1ced81d27d676c6a4be8e5377",
     "wrecks/a_overlord_wreck.png": "5c6f8c1f415b7eac6c84f69b1d8597b4",
     "wrecks/a_packhorse_wreck.png": "bf2c9c232eceaae11669f29c88791c67",
-    "wrecks/a_paladin_wreck.png": "7de2ba6d59bdcc208e0022e8c9ee1ecb",
+    "wrecks/a_paladin_wreck.png": "050bd5597fecbaae6160b084734883c6",
     "wrecks/a_panthera_wreck.png": "cf851323941bef2d58ced2b2747b85a2",
     "wrecks/a_rampart_wreck.png": "baa2ea855ff38dec35ae93f5773d4f2e",
     "wrecks/a_stormwing_wreck.png": "9402bf08b2ba9ca3767abd0e9903bc0f",
     "wrecks/a_vanguard_wreck.png": "381305a8dfc53c14cc5b911267a4e06d",
     "wrecks/m_arachnid_wreck.png": "465315830476c19adcfd0a0d0c057e55",
     "wrecks/m_dreadwing_wreck.png": "7589d670163a533516de87f61db9ebce",
-    "wrecks/m_eclipse_wreck.png": "57dc6f93d15102847098dcedfe6e9d3e",
+    "wrecks/m_eclipse_wreck.png": "c1e53b40d814d48565bae2b17a46bd5e",
     "wrecks/m_enforcer_wreck.png": "4c1ddec159967c58d266c0284e7c618b",
     "wrecks/m_goliath_wreck.png": "fcc32e09d37d599a17e3040373acd9f9",
     "wrecks/m_harrier_wreck.png": "4d865ddbcf9ca88778b89401d2be2bed",
@@ -197,8 +197,8 @@
     "wrecks/m_raptor_wreck.png": "73c2d5444cdf00b858b23bcc97400c5d",
     "wrecks/m_rover_wreck.png": "7f04eb3afc065b51e981776fc01c7c04",
     "wrecks/m_salvor_wreck.png": "1d285169f849d029abf82988e6f3c920",
-    "wrecks/m_stinger_wreck.png": "73051adb7503df0be60054e7257c1c71",
-    "wrecks/m_watcher_wreck.png": "40bd497e5a44d7498d4a03afe9614207"
+    "wrecks/m_stinger_wreck.png": "c1db977fd75aa3833fc1a731fddf9984",
+    "wrecks/m_watcher_wreck.png": "7894dfdac2ce0ccdb7ad9c0a1c79fb5d"
   },
   "g7_detail_level": {
     "air": {
@@ -367,15 +367,15 @@
     },
     "a_paladin": {
       "facings": 8,
-      "fh": 18,
+      "fh": 24,
       "file": "wrecks/a_paladin_wreck.png",
       "frames": [
         "wreck"
       ],
-      "fw": 18,
+      "fw": 24,
       "pivot": [
-        8,
-        12
+        11,
+        15
       ]
     },
     "a_panthera": {
@@ -458,7 +458,7 @@
     },
     "m_eclipse": {
       "facings": 8,
-      "fh": 16,
+      "fh": 24,
       "file": "wrecks/m_eclipse_wreck.png",
       "frames": [
         "wreck"
@@ -466,7 +466,7 @@
       "fw": 24,
       "pivot": [
         12,
-        8
+        12
       ]
     },
     "m_enforcer": {
@@ -614,7 +614,7 @@
     },
     "m_stinger": {
       "facings": 8,
-      "fh": 22,
+      "fh": 24,
       "file": "wrecks/m_stinger_wreck.png",
       "frames": [
         "wreck"
@@ -622,12 +622,12 @@
       "fw": 28,
       "pivot": [
         14,
-        11
+        12
       ]
     },
     "m_watcher": {
       "facings": 8,
-      "fh": 22,
+      "fh": 24,
       "file": "wrecks/m_watcher_wreck.png",
       "frames": [
         "wreck"
@@ -635,7 +635,7 @@
       "fw": 24,
       "pivot": [
         12,
-        11
+        12
       ]
     }
   },
@@ -1476,7 +1476,8 @@
           ],
           "roll": {
             "deg_per_frame": 20.0,
-            "sym": 6,
+            "marks": "3 pale blocks on the tyre wall joined by dark spokes across the hub, on the move and turn frames (CLOSE12)",
+            "sym": 3,
             "wheel_r_m": 0.6
           }
         },
@@ -1746,7 +1747,7 @@
             -2
           ],
           [
-            -2,
+            1,
             1
           ],
           [
@@ -1831,7 +1832,7 @@
         "v": 1
       },
       "facings": 8,
-      "fh": 18,
+      "fh": 24,
       "file": "units/a_paladin.png",
       "frames": [
         "idle",
@@ -1863,7 +1864,7 @@
         "turnstep12_r_2",
         "turnstep12_r_3"
       ],
-      "fw": 18,
+      "fw": 24,
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
@@ -1878,7 +1879,7 @@
           "track_2"
         ],
         "mirror": -1,
-        "raw_bytes": 290304,
+        "raw_bytes": 516096,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "hd": {
@@ -1888,8 +1889,8 @@
       },
       "mask": "units/a_paladin_mask.png",
       "pivot": [
-        8,
-        12
+        11,
+        15
       ]
     },
     "a_panthera": {
@@ -2229,8 +2230,9 @@
             "wheeled"
           ],
           "roll": {
-            "deg_per_frame": 13.5,
-            "sym": 10,
+            "deg_per_frame": 22.5,
+            "marks": "2 pale blocks on the tyre wall joined by dark spokes across the hub, on the move and turn frames (CLOSE12)",
+            "sym": 2,
             "wheel_r_m": 0.3
           }
         },
@@ -2244,7 +2246,7 @@
           "move12_6",
           "move12_7"
         ],
-        "move12_tile": 7.074,
+        "move12_tile": 4.244,
         "muzzle": [
           [
             15,
@@ -2364,7 +2366,7 @@
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 364100,
+        "bytes": 363848,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -3520,7 +3522,7 @@
       },
       "bob": 1,
       "facings": 8,
-      "fh": 16,
+      "fh": 24,
       "file": "units/m_eclipse.png",
       "frames": [
         "idle",
@@ -3565,7 +3567,7 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 319488,
+        "raw_bytes": 479232,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "hd": {
@@ -3576,7 +3578,7 @@
       "mask": "units/m_eclipse_mask.png",
       "pivot": [
         12,
-        8
+        12
       ],
       "shadow": {
         "fh": 6,
@@ -3589,12 +3591,12 @@
       },
       "shadow_sheet": {
         "facings": 8,
-        "fh": 16,
+        "fh": 24,
         "file": "units/m_eclipse_shadow8.png",
         "fw": 24,
         "pivot": [
           12,
-          8
+          12
         ]
       },
       "spin12": {
@@ -4624,7 +4626,8 @@
           ],
           "roll": {
             "deg_per_frame": 22.5,
-            "sym": 6,
+            "marks": "2 pale blocks on the tyre wall joined by dark spokes across the hub, on the move and turn frames (CLOSE12)",
+            "sym": 2,
             "wheel_r_m": 0.435
           }
         },
@@ -4760,7 +4763,7 @@
       "g7": {
         "art": "G12 catalog",
         "budget": 2097152,
-        "bytes": 642000,
+        "bytes": 637700,
         "class": "vehicle",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -6109,7 +6112,7 @@
       },
       "bob": 1,
       "facings": 8,
-      "fh": 22,
+      "fh": 24,
       "file": "units/m_stinger.png",
       "frames": [
         "idle",
@@ -6154,7 +6157,7 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 512512,
+        "raw_bytes": 559104,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "hd": {
@@ -6165,7 +6168,7 @@
       "mask": "units/m_stinger_mask.png",
       "pivot": [
         14,
-        11
+        12
       ],
       "shadow": {
         "fh": 12,
@@ -6178,12 +6181,12 @@
       },
       "shadow_sheet": {
         "facings": 8,
-        "fh": 22,
+        "fh": 24,
         "file": "units/m_stinger_shadow8.png",
         "fw": 28,
         "pivot": [
           14,
-          11
+          12
         ]
       },
       "spin12": {
@@ -6305,7 +6308,7 @@
       },
       "bob": 1,
       "facings": 8,
-      "fh": 22,
+      "fh": 24,
       "file": "units/m_watcher.png",
       "frames": [
         "idle",
@@ -6343,7 +6346,7 @@
           "move_b"
         ],
         "mirror": -1,
-        "raw_bytes": 321024,
+        "raw_bytes": 350208,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "hd": {
@@ -6354,7 +6357,7 @@
       "mask": "units/m_watcher_mask.png",
       "pivot": [
         12,
-        11
+        12
       ],
       "shadow": {
         "fh": 6,
@@ -6367,12 +6370,12 @@
       },
       "shadow_sheet": {
         "facings": 8,
-        "fh": 22,
+        "fh": 24,
         "file": "units/m_watcher_shadow8.png",
         "fw": 24,
         "pivot": [
           12,
-          11
+          12
         ]
       },
       "spin12": {

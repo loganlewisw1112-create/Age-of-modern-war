@@ -120,8 +120,11 @@ func add_buttons(mode: String, ids: Array) -> void:
 		if hud._world() != null and Depth12.on(hud._world()):   # G12 soldier depth (match option)
 			var dp = _btn("Soldiers", "train, kit, team", "", "depth12", "Courses, kits, teams, breaching, upgrades and hardening for the selected soldiers.")
 			dp.btn.pressed.connect(_open_page.bind("depth12"))
+			if not _d12_debug_done and OS.get_cmdline_user_args().has("--debug-depth12-page"):   # screenshot evidence: open the page once
+				_d12_debug_done = true
+				_open_page.call_deferred("depth12")
 		if hud._world() != null and SimWorld.Land12.on(hud._world()):   # G12 land use (match option)
-			var lp12 = _btn("Land", "forage, farm", "", "land12", "Cut timber where the selected soldiers stand, or turn the nearest supply depot into a farmstead.")
+			var lp12 = _btn("Land", "farmstead", "", "land12", "Turn the nearest supply depot into a farmstead. Timber comes from your wood building: right-click it with work crews selected.")
 			lp12.btn.pressed.connect(_open_page.bind("land12"))
 		if hud._world() != null and Ops12.on(hud._world()):   # G12 special operations (match option)
 			var op = _btn("Missions", "raid, sabotage, recon", "", "ops12", "Send the selected foot soldiers on a raid, a sabotage job or a reconnaissance, and call missions off.")
@@ -564,6 +567,8 @@ func _cycle_formation() -> void:
 ## Refresh labels / disabled state (called from hud._update_card_state every refresh).
 func update_state(w: SimWorld) -> void:
 	_w = w
+	if not _d12_debug_sel and w != null and Depth12.on(w) and OS.get_cmdline_user_args().has("--debug-depth12-page"):
+		_d12_debug(w)
 	var pf: int = hud._pf()
 	for rec in _recs:
 		var b: Button = rec.btn
@@ -932,6 +937,36 @@ func so8_reason(w: SimWorld, kind: String) -> String:
 ## One page for the selected soldiers: a button per course, kit and side upgrade, plus Team (two soldiers),
 ## Breach (the nearest enemy building) and Harden (the nearest own building). Every button's tooltip carries the
 ## sim's own refusal reason, so a greyed-out button says why.
+var _d12_debug_done := false   # --debug-depth12-page opened the Soldiers page already
+var _d12_debug_sel := false
+
+
+## --debug-depth12-page (screenshot evidence; start with --debug-select=engineers so the card is up): select up to
+## four of the side's soldiers that have a course, kit or course in progress, centre the camera on them, and the
+## Soldiers page then opens once.
+func _d12_debug(w: SimWorld) -> void:
+	_d12_debug_sel = true
+	var mv = _mv()
+	if mv == null or not mv.has_method("select_ids"):
+		return
+	var pf: int = hud._pf()
+	var ids: Array = []
+	var at := Vector2.ZERO
+	var keys: Array = w.entities.keys()
+	keys.sort()
+	for id in keys:
+		var e: Dictionary = w.entities[id]
+		if ids.size() < 4 and int(e.owner) == pf and Depth12.is_soldier(e) and \
+				(Depth12.kit_of(w, int(id)) != "" or not Depth12.courses_of(w, int(id)).is_empty() or not Depth12.busy(w, int(id)).is_empty()):
+			ids.append(int(id))
+			at += e.pos as Vector2
+	if ids.is_empty():
+		return
+	mv.select_ids(ids)
+	if mv.has_method("center_camera_on"):
+		mv.center_camera_on(at / float(ids.size()))
+
+
 func _depth12_page() -> bool:
 	var w = hud._world()
 	if w == null or not Depth12.on(w):
@@ -963,6 +998,10 @@ func _depth12_page() -> bool:
 	for u in ups:
 		_depth12_btn(w, pf, String(ups[u].name), "%d cr, whole side" % int(ups[u].cost), "up_" + String(u), String(ups[u].get("text", "")),
 			{"type": "upgrade12", "upgrade": String(u)})
+	var vups: Dictionary = Depth12.veh_rules().get("upgrades", {})   # G12 close-out: vehicle upgrades (need a vehicle factory)
+	for u in vups:
+		_depth12_btn(w, pf, String(vups[u].name), "%d cr, all vehicles" % int(vups[u].cost), "up_" + String(u),
+			String(vups[u].get("text", "")) + " Needs a vehicle factory.", {"type": "upgrade12", "upgrade": String(u)})
 	var bk = _btn("Back", "", "BACKSPACE", "back", "Back to the orders card.")
 	bk.btn.pressed.connect(_close_page)
 	return true
@@ -1017,8 +1056,7 @@ func _ops12_page() -> bool:
 
 
 # ---------------------------------------------------------------- G12 land use (sim/systems/land12.gd)
-## Forage (the selected foot soldiers cut timber where they stand) and Farm (the nearest own supply depot becomes a
-## farmstead). The title shows the woodland and fertility of the ground under the selection.
+## Farmstead: the nearest own supply depot becomes a farmstead (timber: the wood building, timber12_hud.gd). The title shows the woodland and fertility of the ground under the selection.
 func _land12_page() -> bool:
 	var w = hud._world()
 	if w == null or not SimWorld.Land12.on(w):
@@ -1029,14 +1067,11 @@ func _land12_page() -> bool:
 	var cen: Vector2 = _group_frame()[0]
 	var rg: Dictionary = SimWorld.Land12.region(w, cen)
 	hud._card_title.text = "LAND   (woodland here %d%%, fertility %d%%)" % [int(round(100.0 * float(rg.wood) / maxf(1.0, float(rg.cap)))), int(round(float(rg.fertility) * 100.0))]
-	var ids := _combat.duplicate()
-	_depth12_btn(w, pf, "Forage", "cut timber here", "forage", "Foot soldiers cut timber where they stand for as long as they have no other order. The woodland runs down and grows back slowly.",
-		{"type": "forage12", "unit_ids": ids})
 	var depot := -1
 	var bd := 1.0e9
 	for id in w.entities:
 		var e: Dictionary = w.entities[id]
-		if String(e.kind) == "building" and int(e.owner) == pf and String(e.def).contains("depot") and not SimWorld.Land12.is_farm(w, e):
+		if String(e.kind) == "building" and int(e.owner) == pf and SimWorld.Land12.is_supply(w, e) and not SimWorld.Land12.is_farm(w, e):
 			var d := Vector2(e.pos).distance_to(cen)
 			if d < bd:
 				bd = d

@@ -371,11 +371,17 @@ static func _tracks(S: Array, T: Dictionary, f0: float, f1: float, half_gauge: f
 
 ## A tyre and hub, as L.wheel, plus (moving) tread blocks and hub spokes that turn with the wheel. `steer` turns a
 ## front wheel about its kingpin in a turn.
-static func _wheel(S: Array, T: Dictionary, f: float, r: float, wr: float, ww := 0.4, steer := 0.0) -> void:
+## CLOSE12 (owner 2026-12-06): the wheels are 2 to 6 px across at game size, so the thin spokes only flickered. On
+## the move frames the turn is carried by `marks` bold marks on the face (V.hub12): three for a third of a turn per
+## cycle (treads at 60 deg loop with them), or one for the tiny tender wheels, which turn a whole turn per cycle (a
+## single mark going round is all a 2 px wheel can show; the 60-deg treads would look still at that step, so they
+## are left out there).
+static func _wheel(S: Array, T: Dictionary, f: float, r: float, wr: float, ww := 0.4, steer := 0.0, marks := 3) -> void:
 	var TW := T if steer == 0.0 else _about(T, Vector3(f, r, wr), steer)
 	L.wheel(S, TW, f, r, wr, ww)
 	REC12["wheel_r"] = wr
-	if HD:   # five wheel nuts on the hub, turning with the wheel (six on the move frames, so a third of a turn loops)
+	REC12["wheel_marks"] = marks
+	if HD and not (_mov() and marks == 1):   # five wheel nuts on the hub, turning with the wheel (six on the move frames, so a third of a turn loops)
 		var ph := (-_ph() * TAU / 3.0) if _mov() else 0.0
 		var hp := M.part(S, 0)
 		var sg := signf(r) if r != 0.0 else 1.0
@@ -387,16 +393,14 @@ static func _wheel(S: Array, T: Dictionary, f: float, r: float, wr: float, ww :=
 		return
 	var pt := M.part(S, 0)
 	var s := signf(r)
-	var rot := -_ph() * TAU / 3.0   # a third of a turn per cycle: treads (60 deg) and spokes (120 deg) loop cleanly
-	for i in 6:
-		var a := rot + TAU * i / 6.0
-		var n := Vector3(cos(a), 0.0, sin(a))
-		var c := Vector3(f, 0.0, wr) + n * (wr + 0.01)
-		M.dline(pt, TW, Vector3(c.x, r - ww * 0.45, c.z), Vector3(c.x, r + ww * 0.45, c.z), LINK, n)
-	for i in 3:
-		var a := rot + TAU * i / 3.0
-		var hub := Vector3(f, r + s * (ww * 0.5 + 0.04), wr)
-		M.dline(pt, TW, hub, hub + Vector3(cos(a), 0.0, sin(a)) * wr * 0.48, Color8(150, 154, 146), Vector3(0, s, 0))
+	var rot := -_ph() * TAU / (1.0 if marks == 1 else 3.0)   # a third of a turn per cycle (a whole turn with one mark)
+	if marks != 1:
+		for i in 6:
+			var a := rot + TAU * i / 6.0
+			var n := Vector3(cos(a), 0.0, sin(a))
+			var c := Vector3(f, 0.0, wr) + n * (wr + 0.01)
+			M.dline(pt, TW, Vector3(c.x, r - ww * 0.45, c.z), Vector3(c.x, r + ww * 0.45, c.z), LINK, n)
+	V.hub12(pt, TW, Vector3(f, r + s * (ww * 0.5 + 0.045), wr), wr, s, rot, marks)
 
 
 ## Exhaust or vent puff: a few grey pixels rising above a stack.
@@ -1471,12 +1475,19 @@ static func repair_bot(S: Array, T: Dictionary) -> void:
 
 ## One cage drone. Draws on the ball-cage inspection drones that can bump into walls and pipework without harm:
 ## one lift fan inside three hoops, a tool stinger hanging below.
-static func _cage_drone(S: Array, T: Dictionary, c: Vector3, r := 0.24) -> void:
+## ph >= 0 (CLOSE12, owner 2026-12-06): the drone is away from its station in this frame, where the spin layer is not
+## drawn (it holds the rotors at the stations), so the frame draws its own turning rotor: the same blurred blades
+## at phase ph of the loop.
+static func _cage_drone(S: Array, T: Dictionary, c: Vector3, r := 0.24, ph := -1.0) -> void:
 	var pt := M.part(S, 3)
 	L.cylz(pt, T, c.x, c.y, c.z - 0.07, c.z + 0.07, r * 0.5, L.rp(MP), 8)
 	M.dpx(pt, T, c + Vector3(0, 0, -0.08), CYAN, Vector3(0, 0, -1))
-	if SPIN >= 0.0:   # MOTION12 spin layer: the two-blade lift rotor, blurred, turning half a turn over the loop
+	if SPIN >= 0.0 or (ph >= 0.0 and SPIN == -1.0):   # MOTION12 spin layer: the two-blade lift rotor, blurred, turning half a turn over the loop
+		var keep := SPIN
+		if SPIN < 0.0:
+			SPIN = ph
 		_blades12(pt, T, c + Vector3(0, 0, 0.06), r * 0.85, 2, Vector3(0, 0, 1), Vector3(1, 0, 0), V.DISC, Color(0.86, 0.9, 0.86, 0.95))
+		SPIN = keep
 	elif SPIN > -1.5:
 		V._circle(pt, T, c + Vector3(0, 0, 0.06), r * 0.85, V.DISC, 10)
 	for i in 12:
@@ -1489,7 +1500,7 @@ static func _cage_drone(S: Array, T: Dictionary, c: Vector3, r := 0.24) -> void:
 	M.dpx(pt, T, c + Vector3(r * 0.45, 0, 0.0), EYE, Vector3(1, 0, 0))
 	if HD:   # rotor motor hub, the second rotor blade, and the camera lens glint
 		M.dpx(pt, T, c + Vector3(0, 0, 0.08), STEEL.lightened(0.3), Vector3(0, 0, 1))
-		if SPIN == -1.0:
+		if SPIN == -1.0 and ph < 0.0:
 			M.dline(pt, T, c + Vector3(-r * 0.7, -r * 0.2, 0.07), c + Vector3(r * 0.7, r * 0.2, 0.07), DARK, Vector3(0, 0, 1))
 		M.dpx(pt, T, c + Vector3(r * 0.45, 0, 0.0), HD_GLINT, Vector3(1, 0, 0))
 		(pt.dec[-1] as Dictionary)["hd"] = "one"
@@ -1507,7 +1518,7 @@ static func maint_swarm(S: Array, T: Dictionary) -> void:
 	var ps := _ps()
 	for f: float in [-0.62, 0.0, 0.62]:
 		for s: float in [-1.0, 1.0]:
-			_wheel(S, T, f, s * 0.44, 0.2, 0.16, 0.3 * _turn() if f > 0.0 else 0.0)
+			_wheel(S, T, f, s * 0.44, 0.2, 0.16, 0.3 * _turn() if f > 0.0 else 0.0, 1)
 	var pt := M.part(S, 1)
 	L.bx(pt, T, -0.92, 0.92, -0.36, 0.36, 0.2, 0.5, L.rp(MH), Vector3(0.14, 0.04, 0.03))
 	L.bx(pt, T, 0.6, 0.95, -0.3, 0.3, 0.5, 0.68, L.rp(MX), Vector3(0.14, 0.05, 0.04))                           # sensor prow
@@ -1543,15 +1554,20 @@ static func maint_swarm(S: Array, T: Dictionary) -> void:
 	var cs := [Vector3(1.25, 0.6, 1.25), Vector3(-0.5, -0.9, 2.0), Vector3(0.75, -0.45, 2.45)]
 	for k in 3:
 		var o := Vector3.ZERO
+		var rph := -1.0   # CLOSE12: rotor phase of a drone off its station (the layer is not drawn on these frames)
 		if ps == "idle":
 			var a := TAU * k / 3.0 + 2.1 * _pi()
 			o = Vector3(cos(a) * 0.22, sin(a) * 0.22, 0.12 * sin(a + k)) if _pi() > 0 else Vector3.ZERO
+			if _pi() > 0:
+				rph = fposmod(0.37 * float(_pi()) + 0.29 * k, 1.0)
 		elif ps == "move":
 			var a := TAU * (_ph() + k / 3.0)
 			o = Vector3(-0.25 + 0.22 * cos(a), 0.25 * sin(a), 0.12 * sin(2.0 * a))
+			rph = fposmod(0.37 * float(_pi()) + 0.29 * k, 1.0)
 		elif ps == "turn":
 			o = Vector3(-0.2, 0.3 * _turn(), -0.05 * k)
-		_cage_drone(S, T, cs[k] + o)
+			rph = fposmod(0.5 + 0.29 * k, 1.0)
+		_cage_drone(S, T, cs[k] + o, 0.24, rph)
 
 
 ## Munitions Drone (third design). Draws on tracked resupply robots and on the ammunition vehicles that feed a gun
@@ -1923,6 +1939,16 @@ static func arc_skimmer(S: Array, T: Dictionary) -> void:
 			if SPIN >= 0.0:   # MOTION12 spin layer: the lift fan in its ring, three blurred blades
 				_blades12(pt, T, Vector3(f, s * (1.0 if f < 0 else 0.95), z - 0.46), 0.36, 3, Vector3(0, 0, 1), Vector3(1, 0, 0),
 					Color(0.3, 0.32, 0.4, 0.55), Color(0.85, 0.95, 1.0, 0.95))
+				# CLOSE12 (owner 2026-12-06): under the hull the fans showed only as slivers. A lift fan draws its air
+				# down through the deck, so each one is also seen from above through its round intake: a cyan rim, the
+				# dark duct and the same three blades turning. The rear pair sits in the main deck, the front pair in
+				# the tine roots (radius and height fitted to each surface). On the spin layer only: the approved body
+				# picture does not change.
+				var ci := Vector3(f, s * (1.0 if f < 0 else 0.98), z + (0.15 if f < 0 else 0.12))
+				var ri := 0.34 if f < 0 else 0.29
+				V._circle(pt, T, ci, ri + 0.05, CYAN, 14)
+				_blades12(pt, T, ci + Vector3(0, 0, 0.005), ri, 3, Vector3(0, 0, 1), Vector3(1, 0, 0), Color8(14, 16, 24),
+					Color(0.88, 0.97, 1.0, 1.0))
 			if ps != "" and (_pi() + int(f > 0.0)) % 2 == 0:
 				V._circle(pt, T, Vector3(f, s * (1.0 if f < 0 else 0.95), z - 0.48), 0.26, VIOLET, 8)                # fan wash flicker
 		for i in 4:                                                                                                 # emitter studs

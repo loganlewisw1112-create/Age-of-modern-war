@@ -12,6 +12,7 @@ const Movement = preload("res://sim/systems/movement.gd")
 const SimIndex = preload("res://sim/systems/sim_index.gd")
 const Pads71 = preload("res://sim/systems/pads71.gd")
 const LastProtocol = preload("res://sim/systems/last_protocol.gd")
+const Airfield = preload("res://sim/systems/airfield.gd")
 
 const TYPES := ["heli", "vtol", "cn", "vanta"]
 const LOG_EVERY := 100
@@ -102,6 +103,9 @@ static func clone(w: SimWorld) -> SimWorld:
 
 ## The craft's home pad landing point: the Pads71 home when it has one, else what each system treats as home today.
 static func home_point(w: SimWorld, e: Dictionary) -> Vector2:
+	var sfb := Air._spot_home(w, e)   # HELI12: a craft wider than its airfield's base (Overlord) lives on the field's spot
+	if sfb >= 0:
+		return Airfield.spot(w, sfb).get_center()
 	var hk := Pads71.home(w, int(e.id))
 	if hk != "" and Pads71.has_pad(w, hk):
 		return Pads71.pos_of(w, hk)
@@ -202,7 +206,8 @@ static func _line(w: SimWorld, e: Dictionary, i: int, home0: Vector2) -> String:
 		String(f.get("pad71", "-")), str(f.has("hold71")), str(e.order)]
 
 
-## Puts the home pad of craft id into pad state st: "free" (as is), "taken" (other craft sit on every slot of it),
+## Puts the home pad of craft id into pad state st: "free" (as is), "taken" (other craft sit on every slot of it; on a
+## helipad / FARP field, on as many slots as its room allows, until it has no room left for craft id),
 ## "destroyed" (the building / facility carrying its home pad destroyed), "none" (every own pad it could use destroyed).
 static func apply_state(w: SimWorld, id: int, st: String) -> void:
 	var e: Dictionary = w.entities[id]
@@ -213,15 +218,35 @@ static func apply_state(w: SimWorld, id: int, st: String) -> void:
 	match st:
 		"taken":
 			var n := int(Pads71.pad(w, hk).get("cap", 1)) if hk != "" else 1
+			# AIR12: a helipad / FARP field holds craft by room (the 8 m Human A Helipad takes one 7 m helicopter). Craft
+			# id leaves its pad first (as run_case does), so the craft placed next stand on the pad, not beside craft id.
+			var by_room := hk != "" and ["helipad", "farp"].has(String(Pads71.pad(w, hk).get("k", "")))
+			var pos0 := Vector2(e.pos)
+			if by_room and bool(e.get("air_landed", false)):
+				Air._lift(w, e, Air._ensure(w, e))
+				e.pos = Airfield_clamp(w, pos0 + Vector2(14, -10))
+				Movement.stop_path(e)
+				e.order = {"type": "idle"}
+				w.run_ticks(1)   # the field clears its slot
 			for i in n:
+				if by_room and not Air._room71(w, hk, e):
+					break   # no room left on the pad for craft id
 				var b := w.spawn_unit(String(e.def), int(e.owner), hp)
 				w.run_ticks(1)
 				var be: Dictionary = w.entities[b]
+				if by_room:
+					# fix12: a craft homed on the same pad keeps it and the craft under test lands beside the pad; "taken" here means taken by a craft homed elsewhere
+					for sl in SimWorld.Airfield.field(w, int(Pads71.pad(w, hk).ref)).get("pads", []):
+						if int(sl.occupant) == b:
+							sl.occupant = -1
+					be.air_home = -1
 				if not bool(be.get("air_landed", false)) or Vector2(be.pos).distance_to(hp) > 0.75:
 					var fb: Dictionary = Air._ensure(w, be)
 					be.pos = hp
 					Air._lift(w, be, fb)
 					Air.land71(w, be, fb, hk)
+			if by_room and not bool(e.get("air_landed", false)):
+				e.pos = pos0   # back over its pad, in the air: run_case starts it from the same point as before
 		"destroyed":
 			var ref := int(Pads71.pad(w, hk).get("ref", -1))
 			if w.entities.has(ref):

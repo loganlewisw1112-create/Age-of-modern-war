@@ -45,8 +45,8 @@
     "units/g7_b_cn_scanner@2x.png": "8763d879f7ad04649f42ff62e30aae9c",
     "units/g7_b_cn_scanner@2x_mask.png": "de7498510e511e5ad4be673c5e9a0924",
     "units/g7_b_cn_scanner_mask.png": "0868b813bb1e9218f9e671171d4ef491",
-    "units/g7_b_cn_strike_apc.png": "0e8817f5314d253c91ec2d8a73988d23",
-    "units/g7_b_cn_strike_apc@2x.png": "166dd9962ec051be02f8d9a879d0d208",
+    "units/g7_b_cn_strike_apc.png": "105003af9819fcd488ec9b9b07e9009b",
+    "units/g7_b_cn_strike_apc@2x.png": "240b0054926d4df425fa28b66df7361e",
     "units/g7_b_cn_strike_apc@2x_mask.png": "5501c09edf5c7d6caacae88b9ae63c89",
     "units/g7_b_cn_strike_apc_gun.png": "b2261540f1ad7f9f7deb96d0648ce60d",
     "units/g7_b_cn_strike_apc_gun@2x.png": "f72cd203b1ffb6e5cb46a744b3a9839f",
@@ -97,8 +97,8 @@
     "units/g7_b_op_purge@2x.png": "30306b471ea5d2a82ba314fd1ab28c72",
     "units/g7_b_op_purge@2x_mask.png": "c6d394be9dc251fd9d5166e18f108783",
     "units/g7_b_op_purge_mask.png": "9d30adc0fcd04c421fa38e30aa032fb4",
-    "units/g7_b_op_tactical_apc.png": "350b8364856e25871c60fe55ee223fa9",
-    "units/g7_b_op_tactical_apc@2x.png": "b6f3bcf046198b38c22832eebe9509cb",
+    "units/g7_b_op_tactical_apc.png": "5eb297f2e1c3965aa7886ea620ff7851",
+    "units/g7_b_op_tactical_apc@2x.png": "6874397ce88500b10670c0da718542fb",
     "units/g7_b_op_tactical_apc@2x_mask.png": "862f18b77d855b6de2951a5c287fded6",
     "units/g7_b_op_tactical_apc_gun.png": "ac282612914d520505ec18a3b9a30246",
     "units/g7_b_op_tactical_apc_gun@2x.png": "2f91ab5ed3785071f5365ef28f25e5e0",
@@ -1658,9 +1658,9 @@
             "wheeled"
           ],
           "roll": {
-            "deg_per_frame": 27.0,
-            "drawn": "five lugs on the tyre and five hub bolts redrawn over each wheel of the picture, turned 27 deg a frame",
-            "sym": 5,
+            "deg_per_frame": 22.5,
+            "drawn": "two pale blocks on the tyre wall joined by a dark bar across the grey hub, redrawn over each wheel of the picture on the move and turn frames, turned 22.5 deg a frame (half a turn per cycle; CLOSE12)",
+            "sym": 2,
             "wheel_r_m": 0.3
           }
         },
@@ -1674,7 +1674,7 @@
           "move12_6",
           "move12_7"
         ],
-        "move12_tile": 3.53677651315323,
+        "move12_tile": 4.24413181578388,
         "muzzle": [
           [
             51,
@@ -2069,9 +2069,9 @@
             "wheeled"
           ],
           "roll": {
-            "deg_per_frame": 27.0,
-            "drawn": "five lugs on the tyre and five hub bolts redrawn over each wheel of the picture, turned 27 deg a frame",
-            "sym": 5,
+            "deg_per_frame": 22.5,
+            "drawn": "two pale blocks on the tyre wall joined by a dark bar across the grey hub, redrawn over each wheel of the picture on the move and turn frames, turned 22.5 deg a frame (half a turn per cycle; CLOSE12)",
+            "sym": 2,
             "wheel_r_m": 0.3
           }
         },
@@ -2085,7 +2085,7 @@
           "move12_6",
           "move12_7"
         ],
-        "move12_tile": 3.53677651315323,
+        "move12_tile": 4.24413181578388,
         "muzzle": [
           [
             41,

@@ -1,0 +1,38 @@
+{
+  "agent": "farm12db",
+  "done": [
+    "Research: 8 searches, 3 fetches (Freight Farms Greenery S / Greenery / LGM, IGS Growth Towers, Jones Food 17 tiers to 12 m, AeroFarms, Plenty, Square Roots). Sources in .plan/s12/tmp/farm12db/farm_b.md.",
+    "tools/art/g12_farm_models_b.gd: Container Grow Lab (4x4 tiles, 3 x 40 ft HC containers side by side, 2 workers each = 6, cold store, tank, battery, mast) and Vertical Grow Tower (4x4 tiles, 12.8 m, 2 racks x 13 shelves x 5 trays, yellow stacker lift, processing hall; idle unless 2 workers). Worker poses (job_pose / job: grow, pack, seed, harv x 3 frames). Parses (--check-only clean).",
+    "tools/art/g12_farm_designs_b.gd: writes docs/g12/contact/farm/farm_human_a_2.png (3732x4983). Checked by eye: lab steps, worker counts 1..6, tower steps, tower 0/1/2 workers, 12 job frames, grid views, notes, rules, open questions.",
+    "Write-up .plan/s12/tmp/farm12db/farm_b.md (sheet contents, both buildings, proposed rules, open questions, sources, what is unverified).",
+    "tools/art/g12_farm_overview.gd written and parses; NOT run yet (farm12da was not done)."
+  ],
+  "left": [
+    "Overview and outline sheets: docs/g12/contact/farm/farm_overview.png and farm_outlines.png (script tools/art/g12_farm_overview.gd is written and parses, not yet run).",
+    "Wait for farm12da's lane to be done (farm12da recycled at 06:42Z; its successor reruns tools/art/g12_farm_designs_a.gd).",
+    "Run the overview to scratch first, look at both PNGs, then write to docs/g12/contact/farm/.",
+    "Post done farm12db with the files list."
+  ],
+  "next_step": "G=<godot console exe>; \"$G\" --headless --path . -s tools/art/g12_farm_overview.gd -- \"--out=$(pwd -W)/.plan/s12/tmp/farm12db/ov\"  then Read ov/farm_overview.png and ov/farm_outlines.png; check the Work Crew placed at (half+1.4, half-1.0) is off every plot and not overlapping; if fine rerun without --out to write docs/g12/contact/farm/farm_overview.png and farm_outlines.png; record the printed G12_FARM_OVERVIEW line; post done farm12db.",
+  "files": [
+    "tools/art/g12_farm_models_b.gd",
+    "tools/art/g12_farm_designs_b.gd",
+    "tools/art/g12_farm_overview.gd",
+    "docs/g12/contact/farm/farm_human_a_2.png",
+    ".plan/s12/tmp/farm12db/farm_b.md",
+    ".plan/s12/tmp/farm12db/prev.gd (scratch preview)"
+  ],
+  "notes": "Optional polish if the owner asks: the tower lift reads small at game size through the glass. Proposed numbers: lab 700 cr / 45 s / 6 per container per 10 s (3 with 1 worker), tower 1200 cr / 75 s / 16 per 10 s with 2 workers.",
+  "sources": [
+    "Freight Farms, The Greenery S, https://www.freightfarms.com/greenery-s (search summary): 40x8x9.5 ft, 8 t, 320 sq ft",
+    "Freight Farms, Inside the Greenery S, https://www.freightfarms.com/greenery-s-hydroponics (read): plant panels, overhead drip, nursery troughs, dosing cabinet, 90 gal tank",
+    "Freight Farms, Greenery webinar recap, https://freightfarms.com/blog/greenery-webinar-recap (read): inset rear climate unit, 88 panels x 5 channels on sliding racks, 112 LED arrays, rows slide to open a walkway",
+    "Freight Farms Leafy Green Machine material (issuu LGC spec, Purdue article) via search: hanging towers, LED strips, seedling station by the door",
+    "Intelligent Growth Solutions Growth Towers, https://www.intelligentgrowthsolutions.com/product/growth-towers (search summary): 6/9/12 m towers, trays with own LEDs, central lift",
+    "Jones Food Company coverage (RICS Land Journal, Lincolnshire Life, Ingenia) via search: 17 tiers to 12 m",
+    "IEEE Spectrum on AeroFarms via search: 12 levels, 9 m",
+    "LAist / Science Focus on Plenty Compton via search: two-storey towers, robots on conveyor lines",
+    "Square Roots Brooklyn (6sqft, Technical.ly) via search: ten containers side by side on one lot",
+    "Failed: Siemens Infinite Acres page (404); AeroFarms Danville exterior search gave nothing"
+  ]
+}

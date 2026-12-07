@@ -563,9 +563,14 @@ static func budget(fw: int) -> Array:
 
 
 ## Metres per move12 cycle and the MOTION12 record: [cycle m, motion12 dict without kinds' extra data].
+## The cycle is in the model's own metres (the D the model is posed with: wheels turn by D / r, links move by D).
+## The record is in metres as drawn: a unit drawn `scale` times its model (UNITS "scale") has wheels, links and a
+## stride `scale` times as long on the screen, so it travels cycle * scale per cycle (rbfix12, 2026-12-06: before,
+## a truck at 0.82 turned its wheels by the unscaled distance and slid; move12_tile in _mesh uses the same length).
 static func motion(ctx: Dictionary, nmv: int) -> Array:
 	var u: Dictionary = ctx.u
 	var kind := String(ctx.kind)
+	var sc := float(ctx.scale)
 	var m := {}
 	var cyc := 4.0
 	match kind:
@@ -573,15 +578,24 @@ static func motion(ctx: Dictionary, nmv: int) -> Array:
 			var pitch := float(u.get("pitch_m", 0.16))
 			var links := maxi(1, int(round(float(u.get("cycle_m", 0.64)) / pitch)))
 			cyc = pitch * links
-			m = {"kinds": ["tracked"], "track": {"pitch_m": pitch, "links_per_cycle": links}}
+			m = {"kinds": ["tracked"], "track": {"pitch_m": snappedf(pitch * sc, 0.0001), "links_per_cycle": links}}
 		"wheel":
 			var wr := float(u.get("wheel_r", 0.45))
 			var sym := int(u.get("wheel_sym", 2))
 			cyc = TAU * wr / sym
-			m = {"kinds": ["wheeled"], "roll": {"wheel_r_m": wr, "deg_per_frame": snappedf(360.0 / sym / nmv, 0.0001), "sym": sym}}
+			m = {"kinds": ["wheeled"], "roll": {"wheel_r_m": snappedf(wr * sc, 0.0001), "deg_per_frame": snappedf(360.0 / sym / nmv, 0.0001), "sym": sym}}
 		"walker4", "walker2", "walker6":
 			cyc = float(u.get("stride_m", ctx.gait.get("stride", 1.2)))
-			m = {"kinds": ["walker"], "gait": gait_data(ctx.gait, nmv, cyc)}
+			var gd := gait_data(ctx.gait, nmv, cyc)
+			if sc != 1.0:
+				gd.stride_m = snappedf(cyc * sc, 0.0001)
+				for fx in gd.feet_x:
+					for l in (fx as Array).size():
+						fx[l] = snappedf(float(fx[l]) * sc, 0.0001)
+				for fz in gd.feet_z:
+					for l in (fz as Array).size():
+						fz[l] = snappedf(float(fz[l]) * sc, 0.0001)
+			m = {"kinds": ["walker"], "gait": gd}
 		"heli", "tilt", "quad", "fan", "prop":
 			m = {"kinds": ["spin"]}
 		"jet":
@@ -592,8 +606,33 @@ static func motion(ctx: Dictionary, nmv: int) -> Array:
 			m = {"kinds": ["static"]}
 	if u.get("spin") is Dictionary and not (m.kinds as Array).has("spin"):
 		(m.kinds as Array).append("spin")
+	if sc != 1.0:
+		m["drawn_scale"] = sc
 	m["from"] = "model: %s::%s (tools/art/g12_rb.gd)" % [String(ctx.file), String(ctx.fn)]
 	return [cyc, m]
+
+
+## Hull rock of a tracked unit in move12 (rbfix12, 2026-12-06; MOTION12 "the hull rides on its suspension"): the
+## hull end moves ROCK_PX px at 1x at the peak (it was 1 px or less). Peak hull pitch for the unit: the end
+## displacement less the bounce (ROCK_BOUNCE m), over the hull's half length as drawn (its rear overhang, so the
+## gun does not count). Models apply the pose keys hp (hull pitch, rad), hr (hull roll, rad) and hb (bounce, model
+## metres): on the suspension (g12_rb_armor_models.gd::_hull) or, without one, about the track end that stays on
+## the ground (g12_rb_core_models.gd). The whole-body pitch and lift stay at zero, so the tracks keep the ground.
+const ROCK_PX := 2.4
+const ROCK_BOUNCE := 0.07
+const ROCK_ROLL := 0.012
+
+
+static func rock_amp(ctx: Dictionary) -> float:
+	var S: Array = _scene(ctx, 0, {}, 1.0, Vector2.ZERO)[0]   # row 0: yaw 0, so world x is the model's x, drawn metres
+	var lo := 0.0
+	for p in S:
+		for fc in p.f:
+			for v: Vector3 in fc.w:
+				lo = minf(lo, v.x)
+	var hl := maxf(0.8, -lo)
+	var rk := float((ctx.u as Dictionary).get("rock", 1.0))   # a model whose pivot is the far track end needs less
+	return clampf((ROCK_PX / 9.8 - ROCK_BOUNCE) / hl * rk, 0.01, 0.12)
 
 
 ## The ANIM12 / MOTION12 frames: {set: [[name, pose], ...]} (mirrors tools/art/g12_roster.gd _plan).
@@ -635,6 +674,14 @@ static func plan(ctx: Dictionary, nb: Array, cyc: float, turns: bool) -> Diction
 			a["wake"] = 1.0
 			a["pitch"] = 0.02 * sin(TAU * t)
 			a["roll"] = 0.015 * sin(TAU * t + 1.3)
+		elif kind == "track":
+			# the hull rocks on its suspension (see rock_amp): nose up, then down, with a bounce in step and a little
+			# roll; the tracks stay on the ground
+			var ra := float(ctx.get("rock", 0.0))
+			a["bump"] = 0.05
+			a["hp"] = ra * sin(TAU * t)
+			a["hb"] = ROCK_BOUNCE / float(ctx.scale) * sin(TAU * t)
+			a["hr"] = ROCK_ROLL * sin(TAU * t + 1.3)
 		else:
 			a["bump"] = 0.05
 			a["pitch"] = 0.01 * sin(TAU * t)
@@ -790,6 +837,8 @@ static func _mesh(res: Dictionary, id: String, b: Dictionary, lb: Dictionary) ->
 	var mo := motion(ctx, int(nb[1]))
 	var cyc: float = mo[0]
 	var m12: Dictionary = mo[1]
+	if String(ctx.kind) == "track":
+		ctx["rock"] = rock_amp(ctx)
 	var pl := plan(ctx, nb, cyc, not air)
 	var fit := _fit(ctx, b, old_pose(ctx, "idle", cyc))
 	ctx.off = fit.off
@@ -810,7 +859,7 @@ static func _mesh(res: Dictionary, id: String, b: Dictionary, lb: Dictionary) ->
 				poses.append(fr[1])
 		a61[k] = nl[0] if String(k).begins_with("turn_") else nl
 	if not bool(ctx.fly):
-		a61["move12_tile"] = snappedf(4.0 / cyc, 0.0001)
+		a61["move12_tile"] = snappedf(4.0 / (cyc * float(ctx.scale)), 0.0001)   # cycle as drawn (see motion)
 	a61["motion12"] = m12
 	var was: Array = [fw, fh, int(ctx.piv.x), int(ctx.piv.y)]
 	if u.has("cell"):
@@ -1134,7 +1183,7 @@ static func _figure(res: Dictionary, id: String, b: Dictionary, lb: Dictionary) 
 		for a in alive:
 			sheets.append(["_a%s" % String(a), int(String(a))])
 	for sh in sheets:
-		for hk: float in ([1.0, 2.0] if String(sh[0]) == "" else [1.0]):
+		for hk: float in [1.0, 2.0]:   # crew12 (need seq 835): every alive-count sheet gets its own @2x render too
 			var cw := int(fw * hk)
 			var ch := int(fh * hk)
 			var img := Image.create(cw * names.size(), ch * ROWS, false, Image.FORMAT_RGBA8)
@@ -1157,7 +1206,11 @@ static func _figure(res: Dictionary, id: String, b: Dictionary, lb: Dictionary) 
 			res.images[stem + "_mask.png"] = msk
 			if String(sh[0]) != "":
 				var ak := String(sh[0]).substr(2)
-				e.alive_sheets[ak] = {"file": stem + ".png", "mask": stem + "_mask.png"}
+				if hk == 1.0:
+					e.alive_sheets[ak] = {"file": stem + ".png", "mask": stem + "_mask.png"}
+				else:
+					e.alive_sheets[ak]["hd"] = {"k": 2, "file": stem + ".png", "mask": stem + "_mask.png",
+						"how": "the figure drawn again at twice the scale (opt.hk 2), lit (tools/art/g12_rb.gd)"}
 	# G10 camouflage state sheets (Ghost Wing: rest, walk, sprint, fire, hit, battery, shield): one frame, the state's
 	# pose, drawn again by the lane with opt.state = the state name; 8 rows, 1x and 2x, the other keys kept.
 	var sts = bs.get("states")

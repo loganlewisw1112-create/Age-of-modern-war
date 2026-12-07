@@ -3,20 +3,20 @@
   "files": {
     "icons/a_g71_maint_drone.png": "3d6a38c1a13dccba5491bf21c9d22efa",
     "icons/x_captured_tank.png": "6b22356ce58515c9b6df7f24a2719f96",
-    "icons/x_exo_mule.png": "c42451959a639b0cc3d6b191e731d0e2",
+    "icons/x_exo_mule.png": "5b56914e75e030e027915a33facaa6b8",
     "icons/x_ghost_drone_carrier.png": "17893a713dc45cfbd52beaf76effd59e",
     "icons/x_ghost_runner.png": "2e284fe5c014eb5306a77cd0977323f6",
-    "icons/x_mini_sub.png": "6c4bfee42cdb336f8d2816828566cf6d",
-    "icons/x_patrol_boat.png": "fd012ed6724d9fdfc8d719a13e6ffd72",
+    "icons/x_mini_sub.png": "286d6ab5b046c01fdb5fa5824a7725dc",
+    "icons/x_patrol_boat.png": "1551461e45e788c35ee3c1f3ee0a7d34",
     "icons/x_patron_cas.png": "5fcac589efd8086ac58f60a56175ce64",
     "icons/x_recon_drone.png": "6b9151fecfe252449b4a1e684e6754b3",
     "icons/x_recovery_truck.png": "ef2a30c2beef6ce1ca88bfa591298786",
     "icons/x_refit_ifv.png": "bec911c1fb56b476bf25b9b5ca4bb74b",
-    "icons/x_river_ghost.png": "52edba1f986d11685abc1f6d101aadc2",
+    "icons/x_river_ghost.png": "5573035451f7d399ee25c46da3ff4802",
     "icons/x_shock_drone.png": "ab3eff26614124c260745abad024ba67",
     "icons/x_shock_truck.png": "a046d82d1adcfdece0531cd96558e9d1",
-    "icons/x_silent_rotor.png": "d85d93eaf4d085fc7fbfacce8d0e9375",
-    "icons/x_smuggler_boat.png": "2521f6654d4725ade27e61b795d7ae18",
+    "icons/x_silent_rotor.png": "e13739c5caee87b57dbb5a08151ebee5",
+    "icons/x_smuggler_boat.png": "5b8251e11a5b525f2a3425779a9ea73a",
     "icons/x_stealth_apc.png": "0dbcca458684512874633bbd709bf123",
     "icons/x_stealth_drone.png": "80894f9935c43d2c1a8a7837a36e8f95",
     "icons/x_stealth_transport.png": "0a2d78b78c9e62885e5fae9a85f067fc",
@@ -31,12 +31,12 @@
     "units/a_g71_maint_drone_mask.png": "c4259c9ac17e234f65dc7434400fd56b",
     "units/a_g71_maint_drone_spin.png": "43a8fff201adc8c10ca722c0b155ab8d",
     "units/a_g71_maint_drone_spin@2x.png": "52271febf04b53c66d0d6d63da22d4e4",
-    "units/x_captured_tank.png": "2f62ec2655e56ee6e837bf54eb198502",
-    "units/x_captured_tank@2x.png": "5013f0bfc1c27a10b017d70ffdacd19e",
-    "units/x_captured_tank@2x_mask.png": "8186a3535cc85feda2bbdb4ad92f6ba2",
-    "units/x_captured_tank_mask.png": "5ef244d219796875a77c8f47b4d6b79d",
-    "units/x_exo_mule.png": "e49b5a4c6bf7efc49d523c3b652e99dc",
-    "units/x_exo_mule@2x.png": "0f58296a1e688b72103c9a807b67bbbd",
+    "units/x_captured_tank.png": "d959e150755085ecd260dfcdfbd0b3d0",
+    "units/x_captured_tank@2x.png": "d747c7f9c574f9439278410bf35032a2",
+    "units/x_captured_tank@2x_mask.png": "0ea484dbe94b8524b8f8e3ceba304379",
+    "units/x_captured_tank_mask.png": "0085ba1eeb2623c650a51e428de5d3ff",
+    "units/x_exo_mule.png": "7e4b291d1d9b5f09ba5ac245b10c935b",
+    "units/x_exo_mule@2x.png": "c451989a93311a0143dc9abf0e517d8a",
     "units/x_exo_mule@2x_mask.png": "b0685b0db6bd81819eef744a0cf7f019",
     "units/x_exo_mule_mask.png": "08638c7bc184537c9abdfd9bee584800",
     "units/x_ghost_drone_carrier.png": "7361470de9497be71ac2dbb83d2496a5",
@@ -47,14 +47,14 @@
     "units/x_ghost_runner@2x.png": "2ddcd3e9337093e010b3b6137976daf0",
     "units/x_ghost_runner@2x_mask.png": "63b7612014a61e469b9c5b9256892357",
     "units/x_ghost_runner_mask.png": "a6624d7ab17a947c42262f4c6656df6d",
-    "units/x_mini_sub.png": "bd8b9e959bd904a1020b9cd3478177c0",
-    "units/x_mini_sub@2x.png": "ba94311d04c39334efb583289f4e7c6e",
-    "units/x_mini_sub@2x_mask.png": "9d65fb1b6db758acea4f8f354388d50a",
-    "units/x_mini_sub_mask.png": "64ef1f879effe9bace6111e0f903e6a3",
-    "units/x_patrol_boat.png": "c0349c5f732f77f8f4b52fc28f6a2ac6",
-    "units/x_patrol_boat@2x.png": "5c708cff36371117f084744a5deae213",
-    "units/x_patrol_boat@2x_mask.png": "c27838a1a48bdd4c2a66a400816c8c9d",
-    "units/x_patrol_boat_mask.png": "1f914217232f343080a9a9a16151a0d5",
+    "units/x_mini_sub.png": "a88e5c3bb150e8f1c3ccaa8638fa101f",
+    "units/x_mini_sub@2x.png": "9f1e0595a6e1a97f3f77419fe99276f8",
+    "units/x_mini_sub@2x_mask.png": "0ef4bcc1019607b6eb3b9585a831dcfd",
+    "units/x_mini_sub_mask.png": "f664993fead8f04eee6cd8fc885ff8e6",
+    "units/x_patrol_boat.png": "ed0c503c912053f4a6122678e9ed52c3",
+    "units/x_patrol_boat@2x.png": "79d6a2babe2a0d5704881f412e7475b5",
+    "units/x_patrol_boat@2x_mask.png": "1f055bf58ce19b51428c1b676a2bddc5",
+    "units/x_patrol_boat_mask.png": "4af582f2887001d9f3a5616e2f4a5620",
     "units/x_patron_cas.png": "16ebf6f712a59bf8260388348ec95552",
     "units/x_patron_cas@2x.png": "ce5a1784db3f433dec5485e002dedcf4",
     "units/x_patron_cas@2x_mask.png": "e231d97482e824b9f07aeb49cf771ea3",
@@ -73,14 +73,14 @@
     "units/x_recovery_truck@2x.png": "709be5524741e7f125d95063c52565aa",
     "units/x_recovery_truck@2x_mask.png": "45da3b0c5b567ed767107a0c45418cdb",
     "units/x_recovery_truck_mask.png": "cf8b981e746ca5e92dd188d02044f230",
-    "units/x_refit_ifv.png": "a3f1e5e88c1cccde81541198add5f7b0",
-    "units/x_refit_ifv@2x.png": "489b62e3366fdaaec639606ab1a367e4",
-    "units/x_refit_ifv@2x_mask.png": "654c9a8db1215a88e12b80eb3efd99e6",
-    "units/x_refit_ifv_mask.png": "40d4e7d23f455bbd4ba6ec56fa48e356",
-    "units/x_river_ghost.png": "1dc19c14fdddbc87bde9511789624b92",
-    "units/x_river_ghost@2x.png": "a416305bce3648f669a3d5497c576798",
-    "units/x_river_ghost@2x_mask.png": "bcf56500f4305bdc2413c7704b994dd9",
-    "units/x_river_ghost_mask.png": "40093e397fccd2ed48eb2dfb3ad454e4",
+    "units/x_refit_ifv.png": "6153d6ef01755a8d3fcc0e3f993fe108",
+    "units/x_refit_ifv@2x.png": "69821aeea4c9f5c606e6e5b825867997",
+    "units/x_refit_ifv@2x_mask.png": "53239ada9b198a3d95db1ffb6b06b525",
+    "units/x_refit_ifv_mask.png": "2d75aac11de8181bb95eeab3f0563bae",
+    "units/x_river_ghost.png": "b0afd0191d29126c84f9015eed0d97e5",
+    "units/x_river_ghost@2x.png": "a5fbbdffd96610ccb129eb52a682106b",
+    "units/x_river_ghost@2x_mask.png": "622920ee978c9eb245405c76292d2f9c",
+    "units/x_river_ghost_mask.png": "7a910dc6a8f1e60a31aa4abb58fe1239",
     "units/x_shock_drone.png": "ea31804f2993127f6580c0f822eceb0c",
     "units/x_shock_drone@2x.png": "79b7415969a7746498cfa670bab72b5d",
     "units/x_shock_drone@2x_mask.png": "ae8ec1853fa1a16e8beab36f06524b2a",
@@ -93,18 +93,18 @@
     "units/x_shock_truck@2x.png": "61325fa5cd0c64581157cad0f1b31bb1",
     "units/x_shock_truck@2x_mask.png": "efc9d5fb67884fc8d3610cb423413669",
     "units/x_shock_truck_mask.png": "429f0baf49a44435911dd06d5db1581d",
-    "units/x_silent_rotor.png": "384bfd84cdbaaff04ebaa81b0d7d20d0",
-    "units/x_silent_rotor@2x.png": "b6db5e96ae5d5e3bff51d022663ff67a",
+    "units/x_silent_rotor.png": "1ab958d91c34a6aa7c58db46e541cdf4",
+    "units/x_silent_rotor@2x.png": "7c70efa5346e4c3811179616ce93c677",
     "units/x_silent_rotor@2x_mask.png": "fb78ee2f173301ec6ad74b7e2ce62a5e",
     "units/x_silent_rotor_mask.png": "a562ff389517824032f927aee98de739",
     "units/x_silent_rotor_shadow.png": "029b74018933ead12f483695b368cb9f",
     "units/x_silent_rotor_shadow8.png": "9397a9683801fc8ca83eb0ea9701a5a8",
     "units/x_silent_rotor_spin.png": "dee610001987d174b8cf81c522893729",
     "units/x_silent_rotor_spin@2x.png": "878aa8b593fadc8dc7607045894a64ea",
-    "units/x_smuggler_boat.png": "8abcb6e4dae65fa245747d9d23c288b0",
-    "units/x_smuggler_boat@2x.png": "25d98dfd679d1f668871ed86158081c3",
-    "units/x_smuggler_boat@2x_mask.png": "e5b642c586c5bbe9e77efe0a2a0e4422",
-    "units/x_smuggler_boat_mask.png": "384e50680b8fca8f4a2f7c533d100d6c",
+    "units/x_smuggler_boat.png": "a0211f649529fc1aff167fdcf17b6d6e",
+    "units/x_smuggler_boat@2x.png": "ae8882a259e6d3cd9ad7394814166b49",
+    "units/x_smuggler_boat@2x_mask.png": "e999d151d751d680c39ebd435b02edcc",
+    "units/x_smuggler_boat_mask.png": "6536fe17bfe1087a32ab867def9a368a",
     "units/x_stealth_apc.png": "d3ef574a5afc06cee4a6011c61c9d271",
     "units/x_stealth_apc@2x.png": "4451b13491d56dbb1f1905e20e75bc1b",
     "units/x_stealth_apc@2x_mask.png": "1c69d02cd0a2e24e0a535ac5505eff68",
@@ -424,13 +424,14 @@
         ],
         "kick12": 0.25,
         "motion12": {
+          "drawn_scale": 1.3,
           "from": "model: g12_rb_armor_models.gd::captured_tank (tools/art/g12_rb.gd)",
           "kinds": [
             "tracked"
           ],
           "track": {
             "links_per_cycle": 3,
-            "pitch_m": 0.224
+            "pitch_m": 0.2912
           }
         },
         "move12": [
@@ -441,7 +442,7 @@
           "move12_4",
           "move12_5"
         ],
-        "move12_tile": 5.9524,
+        "move12_tile": 4.5788,
         "muzzle": [
           [
             21.0,
@@ -906,7 +907,8 @@
       "rebuilt12": {
         "model": "res://tools/art/g12_rb_walk_models.gd::exo_mule",
         "refs": [
-          "Boston Dynamics / DARPA LS3 legged squad support system (hydraulic legs, rubber feet, 400 lb payload): https://en.wikipedia.org/wiki/Legged_Squad_Support_System",
+          "LS3 photo, 2012 prototype (opened 2026-12-06): front knees point forward, hind knees point back, hydraulic lines down each leg, rubber hoof pads, sensor head at the front - https://commons.wikimedia.org/wiki/File:Legged_Squad_Support_System_robot_prototype.jpg",
+          "LS3 article (opened 2026-12-06): horse-sized, 2.30 m long, 0.76 m wide, 1.52 m high, 362 kg, carries 180 kg of squad kit - https://en.wikipedia.org/wiki/Legged_Squad_Support_System",
           "DARPA LS3 program page: https://www.darpa.mil/program/legged-squad-support-system",
           "LS3 hydraulics (servo-valve cylinders, engine-driven pump): https://www.machinedesign.com/archive/pet-projects-go-robotic"
         ],
@@ -936,6 +938,7 @@
         ],
         "kick12": 0.02,
         "motion12": {
+          "drawn_scale": 0.82,
           "from": "model: g12_rb_xwheel_models.gd::drone_carrier (tools/art/g12_rb.gd)",
           "kinds": [
             "wheeled"
@@ -943,7 +946,7 @@
           "roll": {
             "deg_per_frame": 20.0,
             "sym": 3,
-            "wheel_r_m": 0.6
+            "wheel_r_m": 0.492
           }
         },
         "move12": [
@@ -954,7 +957,7 @@
           "move12_4",
           "move12_5"
         ],
-        "move12_tile": 3.1831,
+        "move12_tile": 3.8818,
         "muzzle": [
           [
             -13.0,
@@ -1330,6 +1333,7 @@
         ],
         "kick12": 0.06,
         "motion12": {
+          "drawn_scale": 1.42,
           "from": "model: g12_rb_walk_models.gd::mini_sub (tools/art/g12_rb.gd)",
           "kinds": [
             "static"
@@ -1343,39 +1347,39 @@
           "move12_4",
           "move12_5"
         ],
-        "move12_tile": 1.0,
+        "move12_tile": 0.7042,
         "muzzle": [
           [
-            13.0,
+            18.0,
             -8.0
           ],
           [
-            -5.0,
-            -6.0
+            -7.0,
+            -5.0
           ],
           [
-            -11.0,
+            -16.0,
             -8.0
           ],
           [
-            -15.0,
-            -14.0
+            -22.0,
+            -16.0
           ],
           [
-            -11.0,
-            -19.0
+            -16.0,
+            -24.0
           ],
           [
-            7.0,
-            -21.0
+            9.0,
+            -27.0
           ],
           [
-            13.0,
-            -19.0
+            18.0,
+            -24.0
           ],
           [
-            17.0,
-            -14.0
+            24.0,
+            -16.0
           ]
         ],
         "recoil": "recoil",
@@ -1423,7 +1427,7 @@
         "v": 1.0
       },
       "facings": 8,
-      "fh": 64,
+      "fh": 72,
       "file": "units/x_mini_sub.png",
       "frames": [
         "idle",
@@ -1452,7 +1456,7 @@
         "turn_l12",
         "turn_r12"
       ],
-      "fw": 80,
+      "fw": 100,
       "g10": {
         "family": "sub",
         "owner_look_approved": true,
@@ -1475,17 +1479,26 @@
       },
       "mask": "units/x_mini_sub_mask.png",
       "pivot": [
-        40,
+        49,
         54
       ],
       "rebuilt12": {
+        "cell": {
+          "by": "owner decision 2026-12-05: \"Yes, larger cells\" (docs/g12/REBUILD12_CONTRACT.md)",
+          "was": [
+            80,
+            64,
+            40,
+            54
+          ]
+        },
         "model": "res://tools/art/g12_rb_walk_models.gd::mini_sub",
         "refs": [
           "Ghadir-class midget submarine (29 m, 2.75 m beam, small sail with periscope): https://en.wikipedia.org/wiki/Ghadir-class_submarine",
           "Iranian submarine forces (Ghadir, Nahang): https://www.hisutton.com/Iran_Submarine_forces.html",
           "Yono / Ghadir midget submarine: https://www.globalsecurity.org/military/world/iran/ghadir.htm"
         ],
-        "scale_note": "Ghadir is 29 m; drawn awash at 5.0 m to keep the old picture's size."
+        "scale_note": "Ghadir is 29 m; drawn awash at 8.2 m (scale 1.42 on the 5.0 m model, measured on the whole picture; 1.64 measured 15% long, rbfix12c), 4.0 x L^0.21 m as for x_patrol_boat. Larger cell (owner decision 2026-12-05), rbfix12."
       }
     },
     "x_patrol_boat": {
@@ -1514,6 +1527,7 @@
         ],
         "kick12": 0.08,
         "motion12": {
+          "drawn_scale": 1.28,
           "from": "model: g12_rb_walk_models.gd::patrol_boat (tools/art/g12_rb.gd)",
           "kinds": [
             "static"
@@ -1527,39 +1541,39 @@
           "move12_4",
           "move12_5"
         ],
-        "move12_tile": 1.0,
+        "move12_tile": 0.7813,
         "muzzle": [
           [
-            21.0,
+            27.0,
             -9.0
           ],
           [
-            -9.0,
-            -6.0
+            -12.0,
+            -5.0
           ],
           [
-            -19.0,
+            -25.0,
             -9.0
           ],
           [
-            -27.0,
-            -19.0
+            -35.0,
+            -22.0
           ],
           [
-            -19.0,
-            -29.0
+            -25.0,
+            -35.0
           ],
           [
-            11.0,
-            -32.0
+            14.0,
+            -39.0
           ],
           [
-            21.0,
-            -29.0
+            27.0,
+            -35.0
           ],
           [
-            29.0,
-            -19.0
+            37.0,
+            -22.0
           ]
         ],
         "recoil": "recoil",
@@ -1607,7 +1621,7 @@
         "v": 1.0
       },
       "facings": 8,
-      "fh": 64,
+      "fh": 72,
       "file": "units/x_patrol_boat.png",
       "frames": [
         "idle",
@@ -1637,7 +1651,7 @@
         "turn_l12",
         "turn_r12"
       ],
-      "fw": 80,
+      "fw": 98,
       "g10": {
         "family": "boat",
         "owner_look_approved": true,
@@ -1660,17 +1674,26 @@
       },
       "mask": "units/x_patrol_boat_mask.png",
       "pivot": [
-        40,
+        48,
         54
       ],
       "rebuilt12": {
+        "cell": {
+          "by": "owner decision 2026-12-05: \"Yes, larger cells\" (docs/g12/REBUILD12_CONTRACT.md)",
+          "was": [
+            80,
+            64,
+            40,
+            54
+          ]
+        },
         "model": "res://tools/art/g12_rb_walk_models.gd::patrol_boat",
         "refs": [
           "US Navy Mark VI patrol boat (bow Mk 38 25 mm, pilothouse, stern platform, waterjets): https://en.wikipedia.org/wiki/Mark_VI_patrol_boat",
           "US Navy fact file, Mark VI: https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2173363/mark-vi-patrol-boat",
           "Mk 38 25 mm machine gun system (remote mount, FLIR ball): https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2167836/mk-38-25-mm-machine-gun-system/"
         ],
-        "scale_note": "Mark VI is 26 m; drawn at 5.6 m to keep the old picture's size in the 80x64 cell."
+        "scale_note": "Mark VI is 26 m; drawn at 8.0 m (scale 1.28 on the 5.6 m model): the length the other factions boats give a 26 m craft (their drawn length is about 4.0 x L^0.21 m: LCM-8 landing craft 22 m drawn 7.8 m, destroyer drawn 11.8 m). Measured on the whole picture, outline and stern gear included, as the other boats were; 1.43 measured 9% long (rbfix12c, 2026-12-06). Larger cell (owner decision 2026-12-05), rbfix12."
       }
     },
     "x_patron_cas": {
@@ -1699,6 +1722,7 @@
         ],
         "kick12": 0.04,
         "motion12": {
+          "drawn_scale": 0.56,
           "from": "model: g12_rb_xair_models.gd::patron_cas (tools/art/g12_rb.gd)",
           "kinds": [
             "jet"
@@ -2139,6 +2163,7 @@
           "idle12_2"
         ],
         "motion12": {
+          "drawn_scale": 0.82,
           "from": "model: g12_rb_xwheel_models.gd::recovery_truck (tools/art/g12_rb.gd)",
           "kinds": [
             "wheeled"
@@ -2146,7 +2171,7 @@
           "roll": {
             "deg_per_frame": 20.0,
             "sym": 3,
-            "wheel_r_m": 0.6
+            "wheel_r_m": 0.492
           }
         },
         "move12": [
@@ -2157,7 +2182,7 @@
           "move12_4",
           "move12_5"
         ],
-        "move12_tile": 3.1831,
+        "move12_tile": 3.8818,
         "muzzle": [
           [
             -35.0,
@@ -2327,13 +2352,14 @@
         ],
         "kick12": 0.08,
         "motion12": {
+          "drawn_scale": 1.09,
           "from": "model: g12_rb_armor_models.gd::refit_ifv (tools/art/g12_rb.gd)",
           "kinds": [
             "tracked"
           ],
           "track": {
             "links_per_cycle": 3,
-            "pitch_m": 0.255
+            "pitch_m": 0.278
           }
         },
         "move12": [
@@ -2344,7 +2370,7 @@
           "move12_4",
           "move12_5"
         ],
-        "move12_tile": 5.2288,
+        "move12_tile": 4.797,
         "muzzle": [
           [
             15.0,
@@ -2529,6 +2555,7 @@
         ],
         "kick12": 0.03,
         "motion12": {
+          "drawn_scale": 1.17,
           "from": "model: g12_rb_walk_models.gd::river_ghost (tools/art/g12_rb.gd)",
           "kinds": [
             "static"
@@ -2542,39 +2569,39 @@
           "move12_4",
           "move12_5"
         ],
-        "move12_tile": 1.0,
+        "move12_tile": 0.8547,
         "muzzle": [
           [
-            18.0,
+            22.0,
             -7.0
           ],
           [
-            -9.0,
-            -4.0
+            -11.0,
+            -3.0
           ],
           [
-            -18.0,
+            -22.0,
             -7.0
           ],
           [
-            -26.0,
-            -16.0
+            -30.0,
+            -17.0
           ],
           [
-            -18.0,
-            -25.0
-          ],
-          [
-            9.0,
+            -22.0,
             -28.0
           ],
           [
-            18.0,
-            -25.0
+            11.0,
+            -32.0
           ],
           [
-            26.0,
-            -16.0
+            22.0,
+            -28.0
+          ],
+          [
+            30.0,
+            -17.0
           ]
         ],
         "recoil": "recoil",
@@ -2622,7 +2649,7 @@
         "v": 1.0
       },
       "facings": 8,
-      "fh": 64,
+      "fh": 70,
       "file": "units/x_river_ghost.png",
       "frames": [
         "idle",
@@ -2652,7 +2679,7 @@
         "turn_l12",
         "turn_r12"
       ],
-      "fw": 80,
+      "fw": 86,
       "g10": {
         "family": "boat",
         "owner_look_approved": true,
@@ -2675,16 +2702,25 @@
       },
       "mask": "units/x_river_ghost_mask.png",
       "pivot": [
-        40,
+        43,
         54
       ],
       "rebuilt12": {
+        "cell": {
+          "by": "owner decision 2026-12-05: \"Yes, larger cells\" (docs/g12/REBUILD12_CONTRACT.md)",
+          "was": [
+            80,
+            64,
+            40,
+            54
+          ]
+        },
         "model": "res://tools/art/g12_rb_walk_models.gd::river_ghost",
         "refs": [
           "Iranian fast attack craft: low flush hulls to cut radar cross-section (Tir II / IPS-18), faceted Peykaap III: https://www.naval-technology.com/features/featureiran-fast-attack-craft-fleet-behind-hyperbole/",
           "IRGC fast boats (hull forms, mounts): https://www.hisutton.com/Iran-IRGC-Air-Defense-Fast-Boat.html"
         ],
-        "scale_note": "Riverine stealth craft drawn at 5.4 m to keep the old picture's size."
+        "scale_note": "Riverine stealth craft taken as a 15 m fast attack craft (an assumption, no source): drawn at 7.1 m (scale 1.17 on the 5.4 m model, measured on the whole picture; 1.32 measured 13% long, rbfix12c), 4.0 x L^0.21 m as for x_patrol_boat. Larger cell (owner decision 2026-12-05), rbfix12."
       }
     },
     "x_shock_drone": {
@@ -2938,6 +2974,7 @@
         ],
         "kick12": 0.03,
         "motion12": {
+          "drawn_scale": 0.82,
           "from": "model: g12_rb_xwheel_models.gd::shock_truck (tools/art/g12_rb.gd)",
           "kinds": [
             "wheeled"
@@ -2945,7 +2982,7 @@
           "roll": {
             "deg_per_frame": 20.0,
             "sym": 3,
-            "wheel_r_m": 0.6
+            "wheel_r_m": 0.492
           }
         },
         "move12": [
@@ -2956,7 +2993,7 @@
           "move12_4",
           "move12_5"
         ],
-        "move12_tile": 3.1831,
+        "move12_tile": 3.8818,
         "muzzle": [
           [
             -1.0,
@@ -3142,6 +3179,7 @@
         ],
         "kick12": 0.03,
         "motion12": {
+          "drawn_scale": 0.56,
           "from": "model: g12_rb_xair_models.gd::silent_rotor (tools/art/g12_rb.gd)",
           "kinds": [
             "spin"
@@ -3378,6 +3416,7 @@
         ],
         "kick12": 0.03,
         "motion12": {
+          "drawn_scale": 1.09,
           "from": "model: g12_rb_walk_models.gd::smuggler_boat (tools/art/g12_rb.gd)",
           "kinds": [
             "static"
@@ -3391,39 +3430,39 @@
           "move12_4",
           "move12_5"
         ],
-        "move12_tile": 1.0,
+        "move12_tile": 0.9174,
         "muzzle": [
           [
-            16.0,
-            -14.0
+            17.0,
+            -15.0
           ],
           [
-            -9.0,
+            -10.0,
             -12.0
           ],
           [
-            -18.0,
-            -14.0
+            -19.0,
+            -15.0
           ],
           [
-            -24.0,
-            -23.0
+            -26.0,
+            -24.0
           ],
           [
-            -18.0,
-            -31.0
+            -19.0,
+            -33.0
           ],
           [
-            7.0,
-            -34.0
+            8.0,
+            -36.0
           ],
           [
-            16.0,
-            -31.0
+            17.0,
+            -33.0
           ],
           [
-            22.0,
-            -23.0
+            24.0,
+            -24.0
           ]
         ],
         "recoil": "recoil",
@@ -3471,7 +3510,7 @@
         "v": 1.0
       },
       "facings": 8,
-      "fh": 64,
+      "fh": 68,
       "file": "units/x_smuggler_boat.png",
       "frames": [
         "idle",
@@ -3501,7 +3540,7 @@
         "turn_l12",
         "turn_r12"
       ],
-      "fw": 80,
+      "fw": 88,
       "g10": {
         "family": "boat",
         "owner_look_approved": true,
@@ -3524,17 +3563,26 @@
       },
       "mask": "units/x_smuggler_boat_mask.png",
       "pivot": [
-        40,
+        44,
         54
       ],
       "rebuilt12": {
+        "cell": {
+          "by": "owner decision 2026-12-05: \"Yes, larger cells\" (docs/g12/REBUILD12_CONTRACT.md)",
+          "was": [
+            80,
+            64,
+            40,
+            54
+          ]
+        },
         "model": "res://tools/art/g12_rb_walk_models.gd::smuggler_boat",
         "refs": [
           "Bladerunner 51 go-fast hull copied as the Seraj-1 (deep-V, open cockpit): https://en.wikipedia.com/wiki/Seraj",
           "Iranian speedboats from Bladerunner hulls: https://nationalinterest.org/node/91036",
-          "Go-fast smuggling boats (open fibreglass hull, triple outboards, wrapped bales, fuel drums): general reference, no page fetched"
+          "Open fibreglass hull, triple outboards, wrapped bales, fuel drums: from the old picture and the two pages above; no go-fast page was opened (web budget spent, rbfix12)"
         ],
-        "scale_note": "Real go-fasts are 10 to 15 m; drawn at 5.8 m to keep the old picture's size."
+        "scale_note": "Real go-fasts are 10 to 15 m (taken as 12.5 m); drawn at 6.9 m (scale 1.09 on the 5.8 m model, measured on the whole picture; 1.19 measured 7% long, rbfix12c), 4.0 x L^0.21 m as for x_patrol_boat. Larger cell (owner decision 2026-12-05), rbfix12."
       }
     },
     "x_stealth_apc": {
@@ -3976,6 +4024,7 @@
         ],
         "kick12": 0.03,
         "motion12": {
+          "drawn_scale": 0.4,
           "from": "model: g12_rb_xair_models.gd::stealth_transport (tools/art/g12_rb.gd)",
           "kinds": [
             "spin"

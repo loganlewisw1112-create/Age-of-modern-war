@@ -1,0 +1,64 @@
+{
+  "agent": "ai12",
+  "when": "2026-12-06, after the guard nudge at about 570k projected",
+  "state_of_files": "every file I touched parses (check-only run after the last edit of each). No git writes.",
+  "files_touched": [
+    "sim/ai/tactical12.gd (rewritten: state when tactical_ai, or depth/ops with a computer side; dispatch; holds(w,e); drives_wave(w,fid). Original kept at .plan/s12/tmp/ai12/tactical12.orig.gd)",
+    "sim/ai/ai12_lib.gd (new: bump, order = preview then submit, own_list, wave_set, cover_cells, in_cover, walkable)",
+    "sim/ai/depth_ai12.gd (new: task 1)",
+    "sim/ai/ops_ai12.gd (new: task 2)",
+    "sim/ai/strike12.gd (new: task 3)",
+    "tests/test_ai12_depth.gd, tests/test_ai12_ops.gd, tests/test_ai12_strike.gd (new)"
+  ],
+  "scratch": {
+    "harness": ".plan/s12/tmp/ai12/runs.gd  run: \"$G\" --headless --path . -s res://.plan/s12/tmp/ai12/runs.gd -- --cfgs=base,tac,depth,ops,all --seeds=1,2,3 --ticks=24000 [--det] [--fa=human_b --fb=machine] [--map=proc_city_m]",
+    "harness_metrics": "coh = share of a wave within 14 tiles of the first member that comes within 9 tiles of an enemy armed unit or building; surv60 = share of the wave alive at that contact still alive 60 s later; cover = share of idle infantry within 8 tiles of the rally standing in cover (in_cover flag, woods or hill), sampled each second; rej = all CommandRejected of the side; rej12 = those whose reason matches a G12-layer order (the rejection event loses the order type because emit overwrites 'type', so reasons are matched by text); quiet = seconds since the side's last applied command",
+    "needs_posted": ".plan/s12/tmp/ai12/need_a.json (board seq 767, ai_controller.held) and need_b.json (seq 768, ai_army.wave); fact ai12.api posted seq 863",
+    "drafts": ".plan/s12/tmp/ai12/draft/ (older copies, not needed)"
+  },
+  "tasks": {
+    "1_depth": {
+      "done": "depth_ai12.gd, run from tactical12.on_tick when w.sys_state has depth12, computer sides only, all orders through preview_command then submit: courses (walk to the barracks, train12, hold there, stop when done; two breachers first, then marksmanship, fieldcraft, cqb; max 4 at once), kits (signaller from 5 soldiers, marksman for team shooters, breacher while fewer than 2 can breach), upgrades (optics, armour, radios from 5 soldiers), teams (one per 6 soldiers, max 3, two soldiers within 2.6 tiles), breach (breacher within reach of a visible occupied enemy building: Houses12.DEF, armed, or garrison slots; walks up when within 9), harden (only a building hit in the last 10 s, or at red with the enemy inside the inner line; one per 3 s), rest (tired soldier at home walks to a bunk beside the rally). RESERVE 400 credits kept back (raised from 250 after the probe), HARDEN_RESERVE 100. The threat state itself is raised by depth12 (no order exists for it); the AI reacts to it.",
+      "left": "confirm in the measured runs that the army still launches waves with depth on (probe before the reserve change: side 0 launched 0 waves in 700 s with all options on vs 2 in base). Tune RESERVE in depth_ai12.gd if it still starves the army.",
+      "tests": "test_ai12_depth 6/6 pass (courses, kits, upgrade, team, marks, harden, breach, save + determinism). Hardening test passed before the hardening rule change; rerun."
+    },
+    "2_ops": {
+      "done": "ops_ai12.gd, when w.sys_state has ops12: at most 2 missions running, 45 s apart, turn-taking sabotage -> raid -> recon (KINDS built from Ops12.KINDS to pass test_g3_no_hardcoded_defs), cooldowns 150/150/90 s, recon not before 90 s, party from idle healthy soldiers at home not in the wave/scout/course/mission, one soldier always kept home, nothing sent while the army module defends. Targets from w.memory[fid] only: sabotage = seen production building; raid = seen gun near the attack target, else HQ, else dearest. Party ids held (st.hold[uid] = [fid, 'mission']) until the mission ends.",
+      "left": "check raids actually happen in matches (probe all/seed1 700 s: s0 recon 3 + sabotage 1, s1 recon 2 + sabotage 1, no raid: credits rarely >= 150 + 150 reserve when raid's turn comes).",
+      "tests": "test_ai12_ops 3/3 pass (all three kinds run with the right targets, parties held, none cancelled, no party while defending); test_tactical12 7/7 pass (old sabotage test still holds)."
+    },
+    "3_tactical": {
+      "done": "strike12.gd, only with cfg.tactical_ai: on a new launch (ai_state.launches grows, objective attack) it plans a form-up point 24 tiles short of the target (or the army module's via/crossing point), reachable and in cover when possible; front of the target = mean direction of seen enemy guns (memory) and armed units within 22 tiles, else the wave's approach; flank point 13 tiles from the target at +-90/+-120 deg off the front (fewest known guns, most cover, reachable), with a wide leg first when the straight walk passes within 9 of the target. Phases form -> flank -> strike (set_formation pace on, attack_move all at once) -> pace off at contact / 45 s / near target. Cover: idle infantry within 6 of the rally move to free cover cells within 5 (woods, beside own building, hill) every 6 s; arrivals at the form-up point likewise. _contact was changed last to need >= 2 armed enemy units within 9 or >= 2 members hit in 3 s (a lone scout no longer aborts the form-up).",
+      "left": "needs ai_army.wave (seq 768) applied for the army module to stop re-issuing its own attack-move while drives_wave is true, and ai_controller.held (seq 767) so mission parties and trainees are not called back (probe showed 6 courses lost on side 1). Neither was applied at handoff (grep Tac12 in sim/ai/ai_controller.gd and sim/ai/ai_army.gd). Probe all/seed1: s1 planned 3 waves, all 3 struck on contact before forming (form_contact=3), no flank yet; that was before the _contact change. Check flanks/strikes counts in the new runs.",
+      "tests": "test_ai12_strike 4/4 pass (form-up ~24 short, flank >= 60 deg off the front, strike with cohesion >= 0.7 and pace, front follows a seen tower, rally soldiers in cover) - run BEFORE the _contact change: rerun."
+    },
+    "4_measured_runs": {
+      "baseline_before_change_option_off": {
+        "cmd": "--cfgs=base --ticks=14000 (river_crossing_s, human_a vs human_b, seeds 1-3; seeds 4-5 with --fa=human_b --fb=machine)",
+        "hashes": {"seed1": "6ee9c0407535", "seed2": "9e73727e09b4", "seed3": "6520b431c8fe", "seed4_hb_vs_machine": "9dfd6f4aef29", "seed5_hb_vs_machine": "08f5ed47fe37"},
+        "short": {"ticks6000_seed1": "7c1660e850fd", "ticks6000_seed2": "1a34b556e4af"},
+        "base_numbers_14000": "seed1 s0 kill32 lost21 waves2 | s1 kill32 lost48 waves3; seed2 s0 38/26 w3 | s1 18/41 w5; seed3 s0 25/25 w1 | s1 25/30 w3; no winner by 700 s in any"
+      },
+      "probe_all_seed1_14000_before_reserve_and_contact_changes": "s0 human_a kill19 lost16 waves0 cover84% rej3 rej12=0 | courses18 done16 kits9 upgrades3 teams5 hardened15 missions4 TargetMarked16 ThreatState21; s1 human_b kill10 lost23 waves4 coh0.79 surv60 0.56 cover66% rej3 rej12=0 | courses18 done12 lost6 kits7 upgrades3 teams3 hardened7 missions3 waves3 form_contact3 strikes3 cover_home109 focus653; hash f4057d646ffb",
+      "running_at_handoff": "set 1 (pre-hook, after the reserve/harden/contact changes): 5 Godot processes started by me, outputs .plan/s12/tmp/ai12/set1_{base,tac,depth,ops,all}.txt (seeds 1-3, 24000 ticks). They end on their own (about 10-15 min from 09:10 UTC). My background status loop (task blyuci85g) was stopped at handoff; no more ai12 statuses come from me. The set 1 Godot runs were left going so their outputs exist for the successor."
+    }
+  },
+  "tests_run": [
+    "bash tests/run.sh --only=test_ai,test_ai12_depth,test_ai12_ops,test_ai12_strike,test_tactical12 -> RESULT pass=38 fail=0 files=5, TESTS OK (before the _contact and harden changes)",
+    "bash tests/run.sh --only=test_depth12,test_ops12,test_doctrine12,test_ai,test_supply12,test_land12,test_det7 -> pass=59 fail=1 (only test_ai::test_g3_no_hardcoded_defs; fixed since and test_ai passed in the run above)"
+  ],
+  "exact_next_step": [
+    "1. bash tests/run.sh --only=test_ai12_strike,test_ai12_depth,test_ai12_ops,test_tactical12 (the last two edits, strike12._contact and depth_ai12._harden, have not been tested)",
+    "2. read .plan/s12/tmp/ai12/set1_*.txt (pre-hook numbers)",
+    "3. check needs: grep -n Tac12 sim/ai/ai_controller.gd sim/ai/ai_army.gd; if absent, re-ask the orchestrator for seq 767 and 768",
+    "4. once applied: rerun base hashes (--cfgs=base --seeds=1,2,3 --ticks=14000 and --seeds=4,5 --fa=human_b --fb=machine) and compare with baseline_before_change_option_off; run set 2 (all five configs, seeds 1-3, 24000 ticks) plus --det for seed 1 of each config; optionally --map=proc_city_m for breaching and cover",
+    "5. bash tests/run.sh --only=test_tactical12,test_depth12,test_ops12,test_doctrine12,test_ai,test_supply12,test_land12,test_det7,test_ai12_depth,test_ai12_ops,test_ai12_strike",
+    "6. write docs/g12/close12/ai12.md (what the computer player now does, run table, how checked, not done), post done ai12"
+  ],
+  "not_done_known": [
+    "docs/g12/close12/ai12.md not written",
+    "final run table with the hooks applied",
+    "cover is used at halts (rally, form-up, flank point), not while moving",
+    "with tactical_ai on, officer-led approach marches are replaced by the layer's form-up (need B calls Tac.release)"
+  ]
+}

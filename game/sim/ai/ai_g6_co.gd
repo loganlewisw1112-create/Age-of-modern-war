@@ -68,7 +68,7 @@ static func _company_hq(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, 
 		return
 	# AI7-USE-4: ai_stage banks this price (credits never piled up to 750 while units were bought:
 	# d4 soaks, hq_req=0 / co_why=no_hq on every Stage 8+ side); the build itself is bank-exempt
-	var hc: Dictionary = Content.building(hq).get("cost", {})
+	var hc: Dictionary = w.cost_of(fid, hq)
 	g.hq_want = {"credits": int(hc.get("credits", 0)) + L.MIN_CREDITS, "salvage": int(hc.get("salvage", 0)), "ore": int(hc.get("ore", 0))}
 	if L.build_at(w, fid, st, ctx, hq, Vector2(-1, -1), "g6:build:hq"):
 		L.bump(g, "hq_req")

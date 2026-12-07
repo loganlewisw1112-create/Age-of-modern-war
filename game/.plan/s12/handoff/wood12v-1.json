@@ -1,0 +1,45 @@
+{
+  "lane": "wood12v",
+  "handoff": 1,
+  "ts": "2026-12-06T17:05Z",
+  "reason": "guard budget.handoff_now (seq 1743): projected 590k of 800k at 56 calls",
+  "brief": ".plan/s12/close12_briefs.md from '## Owner answer 2026-12-06 ~16:00Z' to the end: 'Shared facts' plus '### wood12v'. Rules: .plan/s12/AGENT_RULES.md close-out section.",
+  "done": [
+    "tools/art/g12_wood_units_models.gd (new): game-art models for a_timber_harwarder (harwarder), b_feller_skidder (feller), x_log_truck (truck). Built on the read-only tools/art/g12_wood_models.gd (colours, crane, harv_head, fell_head, grapple_saw, wood_log, log_pile, worker). Adds animated wheels (16 lugs + 8 nuts, repeat every 45 deg), animated feller tracks (pitch 0.2094 m, 12-tooth sprocket r 0.4, road wheels r 0.3 with 9 bolts), articulation/steer, suspension ride, driver decals on the cab glass when driver >= 0, beacon, exhaust puff, sawdust, slash, log loads. Truck grapple now hangs plumb and a held 'h' log is drawn across its jaws. Passes --check-only.",
+    "tools/art/g12_wood_units.gd (new): the generator for group g12_wood_units (out res://assets/art/g12_wood_units/). Args --out=<abs dir>, --base=<abs dir> (writes the pre-ANIM12 sheets as an ANIM12 baseline), --contact=<abs dir> (writes vehicles.png), --only=hw,fs,lt. Log truck drawn at 0.82. Base frames: idle, w12_off, w12_haul_0..5, w12_cuta_0..5, w12_cutb_0..5, w12_unla_0..3, w12_unlb_0..3 (feller: w12_unl_0..3); kit derives recoil/damaged; ANIM12 columns idle12_1, idle12_2, move12_0..5, turn_l12, turn_r12; motion12 records (wheeled roll 15 deg/frame sym 8; feller track pitch_m); manifest table sp['w12'] (off, idle, haul, cut [[a],[b]], unload [[a],[b]], haul_tile, cut_s 0.5, unload_s 0.55, levels, driver); HD @2x sheet; contact sheet with 8 facings, every frame at facing 1, wreck, 1.8 m soldier. Passes --check-only (fixed a 'const V3 := Vector3' parse error by spelling Vector3 out). It has NEVER BEEN RUN."
+  ],
+  "files_touched": [
+    "tools/art/g12_wood_units_models.gd (new, mine)",
+    "tools/art/g12_wood_units.gd (new, mine)",
+    ".plan/s12/handoff/wood12v-1.json (this file)"
+  ],
+  "not_touched": "No edits yet to batch_art.gd, entity_layer.gd, render_snap.gd, art_catalog.gd, tests, or assets/. No lock taken. Nothing written under assets/art/. Scratch dir .plan/s12/tmp/wood12v/ holds nothing needed.",
+  "exact_next_step": "Post a status, then start the scratch build in the background: cd to the game dir; W=\"$(pwd -W)\"; G=\"/c/Users/logan/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\"; \"$G\" --headless --path . -s tools/art/g12_wood_units.gd -- \"--out=$W/.plan/s12/tmp/wood12v/b1/g12_wood_units\" \"--base=$W/.plan/s12/tmp/wood12v/base/g12_wood_units\" \"--contact=$W/.plan/s12/tmp/wood12v/c1\" (run_in_background; post a status every 4 minutes while it runs). Expect runtime errors on first run (pose tables, part names); fix them in the two new files only. Then look at c1/vehicles.png once and fix poses.",
+  "left": [
+    "1. Scratch build (above), fix runtime errors, look at the contact sheet, fix poses (cut/load/unload must read clearly; feller drags its hitch in haul; cab empty in w12_off).",
+    "2. Checks on the scratch output: \"$G\" --headless --path . -s tools/art/anim12_check.gd -- --group=g12_wood_units \"--dir=<scratch out>\" in default mode, --hd and --motion. Default mode needs a baseline at .plan/s12/base/g12_wood_units/: my need seq 1710 to orch proposed the generator writes it with --base to .plan/s12/tmp/wood12v/base/g12_wood_units/ and orch copies it in (or lets the lane write it). Orch has not answered on the board; the coordinator's handoff note calls it 'own baseline', so read the board for the answer and, if allowed, run with --base pointing at .plan/s12/base/g12_wood_units directly.",
+    "3. New presentation/view/wood12_anim.gd: pick(sp_w12, gv_w12, moving, fi_from_VehAnim61, t, dist) -> column. Table: park with driver>=0 -> normal pick (idle12 loop); park with driver<0, or st 'saw' -> w12_off; drive -> normal pick (move12/turn/idle12); haul -> haul cycle by distance using haul_tile; cut -> cut cycle by time cut_s, level a if load/max < 0.5 else b; unload -> unload cycle by time unload_s, level a if load/max >= 0.5 else b; moving while st is park or saw -> move12. Driver shows when driver >= 0 and st != 'saw'; the log truck's driver sits on the crane seat while cutting and unloading.",
+    "4. presentation/view/batch_art.gd: in _unit_spec (about line 654, dict s with 'v61' and 'spin12') add 'w12' column lists read from the manifest's 'w12' table, plus a public accessor. veh_cols must stay ints/floats/column lists only (tests/test_anim61 walks them), so keep w12 under its own key.",
+    "5. Getting w12 to the view: wood12b's need (seq 1727) shows they use RenderSnap.register_g71(key, provider) from a new view file to push timber state into the snapshot. Prefer the same provider pattern for vehicle w12 (key 'wood12v', copy [st, load, max, driver] into the g7u entry) instead of editing sim/render_snap.gd; read sim/render_snap.gd register_g71 for its signature. Display only, never hashed.",
+    "6. presentation/view/entity_layer.gd: after the VehAnim61.pick call (about lines 1735-1745, gv = g7u.get(id) near line 1580) call Wood12Anim.pick when gv has 'w12' and the def has w12 columns.",
+    "7. Owed to wood12b (seq 1690 and 1727, also 1691 to orch): (a) presentation/art/art_catalog.gd line 66 G5_GROUPS: add \"g12_wood_units\" and \"g12_wood_bld\" after \"g12_land\" once both asset dirs exist. (b) entity_layer.gd, verbatim from board seq 1727: add 'const Wood12BldView = preload(\"res://presentation/view/wood12_bld_view.gd\")   # G12 timber (wood12b): wood building deck / sawing pictures' after line 24 (const ApcGun7 = ...); and right after line 2064 (var appearance := String(g10_building_art.get(id, {}).get(pf, \"\")) if g10_building_art.has(id) else \"\") add two lines: 'if appearance == \"\" and kind == \"building\" and Wood12BldView.DEFS.has(String(e.get(\"def\", \"\"))):   # G12 timber (wood12b)' and, indented one more, 'appearance = Wood12BldView.appearance(int(id), e, sn)'. Check wood12_bld_view.gd exists first. Line numbers may have moved.",
+    "8. --check-only after every .gd edit.",
+    "9. Real regen under the lock: post fact lock.assets_regen (wait if another lane holds it), run the generator with no --out (writes assets/art/g12_wood_units/) and --contact=<abs path of docs/g12/contact/wood/game>, then post unlock.assets_regen. Final contact sheet: docs/g12/contact/wood/game/vehicles.png (current art only, no old-versus-new).",
+    "10. New tests/test_wood12v.gd (picker table and manifest w12 table). Run only named tests: bash tests/run.sh --only=test_wood12v,test_anim61,test_anim12,test_art (and test_catalog12 / test_art_unique12 once wood12s's defs in content/g12/defs_g12_wood.json exist).",
+    "11. Five hashes should be unchanged (display only), worth one run: runs_c.gd --cfgs=base --seeds=1,2,3 --ticks=14000 -> 6ee9c0407535 9e73727e09b4 6520b431c8fe; --seeds=4,5 --fa=human_b --fb=machine --ticks=14000 -> 9dfd6f4aef29 08f5ed47fe37.",
+    "12. Write-up docs/g12/close12/wood12v.md. Note the edge case: a driver unassigned while logs are aboard shows an empty bunk in w12_off.",
+    "13. Post done, then the final report."
+  ],
+  "orch_answers_owed": [
+    "Own baseline: answer to need seq 1710 (where the g12_wood_units ANIM12 baseline comes from). Unanswered on the board as of seq 1743.",
+    "art_catalog.gd: add g12_wood_bld (wood12b seq 1690/1691) together with g12_wood_units. Not done yet.",
+    "entity_layer.gd: wood12b's two edits from need seq 1727. Not done yet."
+  ],
+  "risks": [
+    "The generator has never run; pose tables (_HW_CUT, _HW_UNL, _LT_CUT, _LT_UNL, _FS_CUT, _FS_UNL) are untested and may clip or read poorly.",
+    "Frame budget: about 40 columns per vehicle, in line with the borer HD sheets (13208x3040 largest).",
+    "ANIM12/MOTION12 thresholds (move12 >= max(8, per/120) px, turn >= max(10, per/60) px, idle12 >= 3 px, consecutive move12 >= 4 px on row 1) not yet measured for these models."
+  ],
+  "calls_used": 60,
+  "tokens_used_est": 600000
+}

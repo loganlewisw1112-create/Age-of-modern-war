@@ -52,49 +52,50 @@ const K_MINI := Vector3(0.9, 1.15, 1.15)
 
 
 const UNITS := {
-	"m_colossus": {"fn": "colossus", "kind": "walker4", "weapon": "gun", "gait": G_COL, "stride_m": 1.44, "muzzle": Vector3(3.78, 0.0, 3.015),
+	"m_colossus": {"cell": "auto", "fn": "colossus", "kind": "walker4", "weapon": "gun", "gait": G_COL, "stride_m": 1.44, "muzzle": Vector3(3.78, 0.0, 3.015),
 		"rec_m": 0.36, "own_fx": true, "kick12": 0.12,
 		"refs": [
 			"General Electric Walking Truck (CAM), hydraulic quadruped, 1960s: https://en.wikipedia.org/wiki/Walking_Truck",
 			"GE Walking Truck history (leg layout, hydraulic power unit): https://www.ge.com/news/reports/at-at-boy-ges-walking-truck-from-the-1960s-mixed-star-wars-with-jules-verne",
 			"Boston Dynamics LS3: four hydraulic actuators per leg, crawl-to-trot gaits: https://en.wikipedia.org/wiki/Legged_Squad_Support_System",
 			"Old m_colossus picture (dark hull, cyan lights, dorsal spike array, banded heavy gun): .plan/s12/base/g12_fit/units/m_colossus.png"],
-		"scale_note": "Fictional superheavy walker drawn 0.9 times its model (COL_K) so the spike row and the gun stay inside the cell; still 1.1 to 1.3 times the old picture (about 5.5 m to the spike tips, feet 4.1 m apart).",
+		"scale_note": "Fictional superheavy walker drawn 0.9 times its model (COL_K) so the spike row and the gun stay inside the cell; still 1.1 to 1.3 times the old picture (about 5.5 m to the spike tips, feet 4.1 m apart). Cell grown (owner decision 2026-12-05, Yes, larger cells) only to hold the muzzle flash, now sized to the gun like the tanks flashes (rbfix12); the walker is the same size.",
 		"frames": {"pulse": {"fire": 0.5, "flash": 1.0, "pulse": 1.0, "rec": 0.6, "smoke": 0.2}, "scale": {}}},
 	"x_exo_mule": {"fn": "exo_mule", "kind": "walker4", "weapon": "mg", "gait": G_MULE, "stride_m": 1.46, "muzzle": Vector3(1.546, 0.0, 2.576),
 		"rec_m": 0.1, "own_fx": true,
 		"refs": [
-			"Boston Dynamics / DARPA LS3 legged squad support system (hydraulic legs, rubber feet, 400 lb payload): https://en.wikipedia.org/wiki/Legged_Squad_Support_System",
+			"LS3 photo, 2012 prototype (opened 2026-12-06): front knees point forward, hind knees point back, hydraulic lines down each leg, rubber hoof pads, sensor head at the front - https://commons.wikimedia.org/wiki/File:Legged_Squad_Support_System_robot_prototype.jpg",
+			"LS3 article (opened 2026-12-06): horse-sized, 2.30 m long, 0.76 m wide, 1.52 m high, 362 kg, carries 180 kg of squad kit - https://en.wikipedia.org/wiki/Legged_Squad_Support_System",
 			"DARPA LS3 program page: https://www.darpa.mil/program/legged-squad-support-system",
 			"LS3 hydraulics (servo-valve cylinders, engine-driven pump): https://www.machinedesign.com/archive/pet-projects-go-robotic"],
 		"scale_note": "LS3 is about 1.7 m long; the Exo Mule is drawn as an LS3 layout 1.12 times up (3.6 m body, 2.6 m to the gun; MULE_K) to keep the old unit's footprint.",
 		"off": [-2, -5], "frames": {}},
-	"x_patrol_boat": {"fn": "patrol_boat", "kind": "boat", "weapon": "ac", "muzzle": Vector3(2.502, 0.0, 1.02), "rec_m": 0.15, "own_fx": true,
+	"x_patrol_boat": {"cell": "auto", "scale": 1.28, "fn": "patrol_boat", "kind": "boat", "weapon": "ac", "muzzle": Vector3(2.502, 0.0, 1.02), "rec_m": 0.15, "own_fx": true,
 		"refs": [
 			"US Navy Mark VI patrol boat (bow Mk 38 25 mm, pilothouse, stern platform, waterjets): https://en.wikipedia.org/wiki/Mark_VI_patrol_boat",
 			"US Navy fact file, Mark VI: https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2173363/mark-vi-patrol-boat",
 			"Mk 38 25 mm machine gun system (remote mount, FLIR ball): https://www.navy.mil/Resources/Fact-Files/Display-FactFiles/Article/2167836/mk-38-25-mm-machine-gun-system/"],
-		"scale_note": "Mark VI is 26 m; drawn at 5.6 m to keep the old picture's size in the 80x64 cell.",
+		"scale_note": "Mark VI is 26 m; drawn at 8.0 m (scale 1.28 on the 5.6 m model): the length the other factions boats give a 26 m craft (their drawn length is about 4.0 x L^0.21 m: LCM-8 landing craft 22 m drawn 7.8 m, destroyer drawn 11.8 m). Measured on the whole picture, outline and stern gear included, as the other boats were; 1.43 measured 9% long (rbfix12c, 2026-12-06). Larger cell (owner decision 2026-12-05), rbfix12.",
 		"off": [1, -9], "frames": {}},
-	"x_river_ghost": {"fn": "river_ghost", "kind": "boat", "weapon": "mg", "muzzle": Vector3(2.3, 0.0, 0.736), "rec_m": 0.08, "own_fx": true,
+	"x_river_ghost": {"cell": "auto", "scale": 1.17, "fn": "river_ghost", "kind": "boat", "weapon": "mg", "muzzle": Vector3(2.3, 0.0, 0.736), "rec_m": 0.08, "own_fx": true,
 		"refs": [
 			"Iranian fast attack craft: low flush hulls to cut radar cross-section (Tir II / IPS-18), faceted Peykaap III: https://www.naval-technology.com/features/featureiran-fast-attack-craft-fleet-behind-hyperbole/",
 			"IRGC fast boats (hull forms, mounts): https://www.hisutton.com/Iran-IRGC-Air-Defense-Fast-Boat.html"],
-		"scale_note": "Riverine stealth craft drawn at 5.4 m to keep the old picture's size.",
+		"scale_note": "Riverine stealth craft taken as a 15 m fast attack craft (an assumption, no source): drawn at 7.1 m (scale 1.17 on the 5.4 m model, measured on the whole picture; 1.32 measured 13% long, rbfix12c), 4.0 x L^0.21 m as for x_patrol_boat. Larger cell (owner decision 2026-12-05), rbfix12.",
 		"off": [0, -9], "frames": {}},
-	"x_smuggler_boat": {"fn": "smuggler_boat", "kind": "boat", "weapon": "mg", "muzzle": Vector3(2.064, 0.0, 1.288), "rec_m": 0.08, "own_fx": true,
+	"x_smuggler_boat": {"cell": "auto", "scale": 1.09, "fn": "smuggler_boat", "kind": "boat", "weapon": "mg", "muzzle": Vector3(2.064, 0.0, 1.288), "rec_m": 0.08, "own_fx": true,
 		"refs": [
 			"Bladerunner 51 go-fast hull copied as the Seraj-1 (deep-V, open cockpit): https://en.wikipedia.com/wiki/Seraj",
 			"Iranian speedboats from Bladerunner hulls: https://nationalinterest.org/node/91036",
-			"Go-fast smuggling boats (open fibreglass hull, triple outboards, wrapped bales, fuel drums): general reference, no page fetched"],
-		"scale_note": "Real go-fasts are 10 to 15 m; drawn at 5.8 m to keep the old picture's size.",
+			"Open fibreglass hull, triple outboards, wrapped bales, fuel drums: from the old picture and the two pages above; no go-fast page was opened (web budget spent, rbfix12)"],
+		"scale_note": "Real go-fasts are 10 to 15 m (taken as 12.5 m); drawn at 6.9 m (scale 1.09 on the 5.8 m model, measured on the whole picture; 1.19 measured 7% long, rbfix12c), 4.0 x L^0.21 m as for x_patrol_boat. Larger cell (owner decision 2026-12-05), rbfix12.",
 		"off": [-1, -10], "frames": {}},
-	"x_mini_sub": {"fn": "mini_sub", "kind": "sub", "weapon": "rocket", "muzzle": Vector3(1.458, 0.0, 0.575), "own_fx": true,
+	"x_mini_sub": {"cell": "auto", "scale": 1.42, "fn": "mini_sub", "kind": "sub", "weapon": "rocket", "muzzle": Vector3(1.458, 0.0, 0.575), "own_fx": true,
 		"refs": [
 			"Ghadir-class midget submarine (29 m, 2.75 m beam, small sail with periscope): https://en.wikipedia.org/wiki/Ghadir-class_submarine",
 			"Iranian submarine forces (Ghadir, Nahang): https://www.hisutton.com/Iran_Submarine_forces.html",
 			"Yono / Ghadir midget submarine: https://www.globalsecurity.org/military/world/iran/ghadir.htm"],
-		"scale_note": "Ghadir is 29 m; drawn awash at 5.0 m to keep the old picture's size.",
+		"scale_note": "Ghadir is 29 m; drawn awash at 8.2 m (scale 1.42 on the 5.0 m model, measured on the whole picture; 1.64 measured 15% long, rbfix12c), 4.0 x L^0.21 m as for x_patrol_boat. Larger cell (owner decision 2026-12-05), rbfix12.",
 		"off": [1, -8], "frames": {}},
 }
 
@@ -467,7 +468,7 @@ static func _colossus_m(S: Array, T: Dictionary, a := {}) -> void:
 		L.rod(tu, Tc, Vector3(1.85, s * 0.34, 3.55), Vector3(2.6 - k, s * 0.34, 3.55), 0.06, L.rp(CHROME), 5)
 		L.rod(tu, Tc, Vector3(1.85, s * 0.34, 3.55), Vector3(2.25, s * 0.34, 3.55), 0.1, L.rp(STEEL), 5)
 	if not a.is_empty():
-		_eflash(tu, Tc, Vector3(4.22 - k, 0.0, 3.35), Vector3(1, 0, 0), minf(_f(a, "flash"), 1.2) * 0.75)
+		_eflash(M.part(S, 3), Tc, Vector3(4.22 - k, 0.0, 3.35), Vector3(1, 0, 0), minf(_f(a, "flash"), 2.0) * 0.95)
 		_smoke(S, Tc, Vector3(4.0, 0.0, 3.35), _f(a, "smoke"), 1.0)
 		var ld := _f(a, "ld")
 		if ld > 0.0:                                                                            # cell hatch up, the core vents
@@ -504,7 +505,7 @@ static func _colossus_m(S: Array, T: Dictionary, a := {}) -> void:
 
 # ------------------------------------------------------------------ EXO MULE
 ## Exo Mule: a load-carrying walker after the LS3 (a hydraulic quadruped with a long cargo body, front knees bent
-## back and hind knees bent forward, rubber feet, a stereo sensor head) grown to carry a squad's kit: cargo pods
+## forward and hind knees bent back as the 2012 LS3 photo shows (rbfix12; drawn the other way round before), rubber feet, a stereo sensor head) grown to carry a squad's kit: cargo pods
 ## slung on both flanks, a load rack, the engine and hydraulic pump under a finned cover at the rear and a light
 ## remote heavy machine gun on top.
 const MULE_K := 1.12   # the LS3-type layout below is drawn 1.12 times up to the unit size
@@ -556,9 +557,9 @@ static func _exo_mule_m(S: Array, T: Dictionary, a := {}) -> void:
 		for sy: float in [-1.0, 1.0]:
 			var l := (0 if sy > 0.0 else 2) + (1 if sf > 0.0 else 0)
 			_leg(S, Tg, Th, a, {"gk": "mule", "l": l, "k": MULE_K,
-				"hip0": Vector3(sf * 1.25, sy * 0.66, 1.32), "knee0": Vector3(sf * 1.25 - sf * 0.34, sy * 0.74, 0.74),
+				"hip0": Vector3(sf * 1.25, sy * 0.66, 1.32), "knee0": Vector3(sf * 1.25 + sf * 0.34, sy * 0.74, 0.74),
 				"ank0": Vector3(sf * 1.3, sy * 0.74, 0.15), "fw": 0.2, "tw": 0.13, "pad": 0.15, "act": 0.055,
-				"hc": TAN_D, "tc": DARK.lightened(0.15), "light": null, "knee_hint": Vector3(-sf, 0, 0)})
+				"hc": TAN_D, "tc": DARK.lightened(0.15), "light": null, "knee_hint": Vector3(sf, 0, 0)})
 	var pt := M.part(S, 2)
 	L.bx(pt, Th, -1.2, 1.25, -0.44, 0.44, 1.05, 1.18, L.rp(DARK))                               # skid plate
 	L.bx(pt, Th, -1.6, 1.6, -0.56, 0.56, 1.18, 1.72, L.rp(TAN), Vector3(0.22, 0.18, 0.08))       # body

@@ -1,0 +1,62 @@
+{
+  "lane": "view12",
+  "agent": "view12c",
+  "reason": "guard budget.handoff_now (projected 570k, 94 calls)",
+  "brief": "same view12 close-out brief (stall, large armies + LOD, look at shadow / APC recoil / settings, 13 named tests, write-up docs/g12/close12/view12.md, post done view12)",
+  "machine_load_warning": "From 10:00Z other lanes ran 7+ Godot jobs (art generators, ai12 runs, tests); CPU 35-99 %. Wall-clock frame times are not comparable run to run. Use the probe's --ab mode (army LOD off / on alternating in 2 s windows inside one run) for before/after; absolute targets (16.7 ms at 400, 33 ms at 1500) can only be judged on a quiet machine: check CPU first (powershell \"(Get-Counter '\\Processor(_Total)\\% Processor Time').CounterSamples.CookedValue\").",
+  "done": {
+    "1_shadow": "fixed by view12 agent 1 (entity_layer air_shadowed + g3_view.shadow_idx / _spec). Screenshot taken, NOT yet looked at: .plan/s12/tmp/view12c/shadow.png (probe: --units=6 --defs=a_attack_heli,a_strike_jet,a_transport_gunship --no-fight --zoom=2 --shot-frame=260).",
+    "2_apc_recoil": "fixed by agent 1 (apc_gun7 recoil_px, GUN_KICK_M 0.12). Screenshot taken, NOT yet looked at: .plan/s12/tmp/view12c/recoil.png (log: VIEW12 recoil shot frame=212 last_recoil=[51, 0, (-0.123547, 1.193622)]).",
+    "3_gutters": "done by agent 1 (batch_art gutter_sheet, HD_GAP 8 / SPIN_GAP 2); covered by test_view12_close.",
+    "4_setting": "done by agent 1 (settings.gd OptHdArt 'Hi-def unit art (from the next match)'). Screenshot taken, NOT yet looked at: .plan/s12/tmp/view12c/settings.png.",
+    "5_stall": {
+      "probe": "tools/perf/view12_tint_probe.gd, headless, one process per mode, def a_mb_leviathan (hi-def sheet 18.65 M px per colour after packing), 3 team colours. Command: \"$G\" --headless --path . -s tools/perf/view12_tint_probe.gd -- --mode=px|bytes|line|async. Logs .plan/s12/tmp/view12c/tint_<mode>.log. Run 09:56Z, before the other lanes loaded the machine.",
+      "px_old_per_pixel_inline_ms": "colour 0: 2107.8 (decode 641.2, layout 155.4, pack+tint 1258.2, atlas+mipmaps 53.0); colour 1: 1307.2 (pack+tint 1259.7, atlas 47.5); colour 2: 1641.7 (pack+tint 1579.4, atlas 62.3)",
+      "bytes_table_tint_inline_ms": "colour 0: 2149.8 (decode 720.1, layout 168.9, pack+tint 1215.7, atlas 45.0); colour 1: 1483.8 (pack+tint 1424.6); colour 2: 1388.6 (pack+tint 1339.7). The byte table gave no measurable gain; the pack+tint step was not split further (blits / tint / fix_alpha_edges).",
+      "line_current_code_hd_async_off_ms": "2893.1 / 1562.0 / 1841.2 per colour on the main thread (cache_unit + hd_flush)",
+      "async_current_windowed_ms": "main thread per colour cache_unit 682.7 / 276.9 / 226.0 (the normal sheet is built and tinted at once, as with hi-def off; first colour includes decoding it); longest later main-thread step 86.8 ms (finished sheet into the atlas + mipmaps), sum of those steps 276.8 ms; all 3 hi-def sheets in after 7242 ms wall (848 probe frames), built=3 hd_cached=3",
+      "summary": "per new team colour of a large hi-def unit the one-frame stall goes from 1.3-2.9 s to 0.23-0.68 s (the normal-sheet build, which a hi-def-off game pays too) plus at most 87 ms in a later frame"
+    },
+    "6_large_armies": {
+      "lod_code": "presentation/view/entity_layer.gd: ARMY_LOD1 120, ARMY_LOD2 500, army_lod / army_lod_on / army_reused / _army_key, static army_lod_default() (ARMY_LOD env wins, else on in a window, off headless), static army_level(drawn, cur) (up above the line, down below 80 %), static army_reuse(level, frame, same_view). In _refresh: army_lod from last frame's _units_drawn; level >= 1 bumps lod 0 -> 1 (match_view copies entity_layer.lod to fx_layer / fx12, cn71 reads it: their mid level) and motion_on also needs army_lod == 0; level 2: odd frames return early (canvas keeps last list) while canvas scale + viewport size match the last rebuild. presentation/view/fx12.gd _scan: at lod >= 1 non-firing units are skipped and no emitter entries are made (every continuous emitter was lod 0 only anyway; firing units still reach the flag fallback).",
+      "level2_status": "WRITTEN AND PARSING BUT NOT YET MEASURED OR TESTED (added in the last step). Its test lines are in test_view12_close (army_level level-2 cases, army_reuse).",
+      "probe": "tools/perf/view12_army_probe.gd gained --lod=0|1 (sets ARMY_LOD) and --ab=T (alternate LOD off/on every T sim ticks inside one run; prints VIEW12_AB ... off_mean_ms off_p95_ms on_mean_ms on_p95_ms *_drawn *_level and with --vprof VIEW12_ABPROF per side). Grid script: .plan/s12/tmp/view12c/ab_grid.sh <tag> \"200 400 800 1500\" \"0 1\" -> grid_<tag>.txt (runs --vprof --ab=40 --ticks=240 at 1600x900, zoom 1.0, hd mix, units with 1000x hp).",
+      "before_batch_wall_clock_no_ab": ".plan/s12/tmp/view12c/army_base.txt (09:58-10:18Z; from 10:00Z contaminated by other lanes): 10 units hd0 5.34 ms / hd1 3.45 ms (floor); 200 hd0 25.03 (132 drawn, unit loop 9.21 ms); 200 hd1 20.95; 400 hd0 30.35; 400 hd1 34.75; 800 hd0 61.95 (loaded); 1500 hd1 89.78 (loaded, mid-edit). view12b's earlier batch (.plan/s12/tmp/view12b/army_base.txt, quieter machine): 200 hd0 38.76, 200 hd1 40.17, 400 hd0 29.19, 400 hd1 31.19, 800 hd0 38.17, 800 hd1 37.42, 1500 hd0 34.64, 1500 hd1 35.87.",
+      "ab_grid_level1_only_g1": ".plan/s12/tmp/view12c/grid_g1.txt (10:10-10:18Z, CPU 35-88 % from other lanes; level 2 did not exist yet). mean ms off -> on (drawn off/on): 200 hd0 32.90 -> 23.20 (113/109); 200 hd1 23.26 -> 19.84 (104/108); 400 hd0 36.38 -> 23.27 (228/203); 400 hd1 44.95 -> 27.31 (227/207); 800 hd0 50.18 -> 34.36 (441/408); 800 hd1 44.43 -> 29.85 (449/419); 1500 hd0 56.24 -> 49.32 (863/792); 1500 hd1 70.88 -> 61.10 (867/807). Profile 400 hd1 (ab400.log): unit loop 22.79 -> 10.23 ms, fx12 (p_fx12 + scan + d build) 7.61 -> 1.90 ms, p_e3_sort 1.68 -> 0.16.",
+      "targets": "not reached on the loaded machine (400: 23-27 ms with level 1; 1500: 49-61 ms). Not yet measured on a quiet machine, and level 2 not yet measured."
+    },
+    "7_crew12": "applied by agent 1 (seq 770, 836; fact need.applied posted)."
+  },
+  "tests": {
+    "named_13": "bash tests/run.sh --only=test_view12_close,test_anim12_runtime,test_hd12,test_view5,test_view6,test_g10_content,test_vis7,test_motion12,test_lpperf7,test_look7,test_fx12,test_anim61,test_anim8 -> RESULT pass=110 fail=0 files=13 time_ms=94213, TESTS OK (10:15Z, with army level 1 and the first 3 LOD tests; BEFORE level 2 and its extra test lines). Log .plan/s12/tmp/view12c/tests1.log.",
+    "rerun_needed": "yes: after the level-2 edit, rerun the 13 named tests."
+  },
+  "left_to_do": [
+    "Screenshot job finished (exit 0) before handoff; settings.png written if listed in done.4. No view12 probe Godot process was running at handoff (checked).",
+    "Rerun the 13 named tests (command above) and record the RESULT line.",
+    "Measure level 2: ab_grid.sh g2 \"400 800 1500\" \"0 1\" (check CPU load first; if other lanes are still busy, say so in the write-up). Check army_reused > 0 / on_level=2 at 1500. If level 2 looks wrong on screen (crowd judder) or does not help, set ARMY_LOD2 very high or remove the early return.",
+    "Look once at .plan/s12/tmp/view12c/shadow.png (one clean shadow under each aircraft, no dark oval), recoil.png (APC roof gun pushed back along its barrel), settings.png (Graphics tab shows 'Hi-def unit art (from the next match)'); fix what looks wrong. Settings shot command: \"$G\" --path . --resolution 1600x900 -s tools/perf/view12_army_probe.gd -- \"--settings-shot=$W/.plan/s12/tmp/view12c/settings.png\" with W=$(pwd -W).",
+    "Write docs/g12/close12/view12.md (all seven tasks, stall numbers above, frame table off/on per size and hi-def, how each was checked, what is not done incl. the machine-load caveat and unmet targets) in the style of docs/g12/close12/crew12.md.",
+    "Post done view12 {summary, check: the RESULT line, files}."
+  ],
+  "exact_next_step": "rerun the 13 named tests with the level-2 code (command in tests.named_13).",
+  "files_touched_by_view12c": [
+    "presentation/view/entity_layer.gd (army LOD levels 1 and 2)",
+    "presentation/view/fx12.gd (_scan at lod >= 1)",
+    "tools/perf/view12_army_probe.gd (--lod, --ab, VIEW12_AB / VIEW12_ABPROF)",
+    "tests/test_view12_close.gd (3 new tests: army_level steps incl. level 2 and army_reuse, army_lod_default env/headless, fx12 mid level keeps shots and drops dust)"
+  ],
+  "files_touched_by_earlier_view12_agents": [
+    "presentation/view/entity_layer.gd",
+    "presentation/view/g3_view.gd",
+    "presentation/view/batch_art.gd",
+    "presentation/view/apc_gun7.gd",
+    "presentation/art/art_catalog.gd",
+    "presentation/menu/settings.gd",
+    "tests/test_view12_close.gd",
+    "tools/perf/view12_army_probe.gd",
+    "tools/perf/view12_tint_probe.gd"
+  ],
+  "parse_state": "entity_layer.gd, fx12.gd, view12_army_probe.gd, test_view12_close.gd all passed --check-only after their last edit.",
+  "notes": "TaskStop does not kill the bash loop of a background job on this machine (view12b saw the same); a stopped run_army.sh kept going until DONE. A targeted Stop-Process of my own probe PIDs was denied by the permission classifier once; I let the loop finish instead. Scratch: .plan/s12/tmp/view12c/."
+}

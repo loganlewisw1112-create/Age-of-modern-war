@@ -44,6 +44,8 @@ static func cost_text(cost: Dictionary) -> String:
 		parts.append("%dsv" % int(cost.salvage))
 	if int(cost.get("ore", 0)) > 0:
 		parts.append("%dor" % int(cost.ore))
+	if int(cost.get("timber", 0)) > 0:
+		parts.append("%dtb" % int(cost.timber))   # G12 timber (land use on)
 	return " ".join(parts) if not parts.is_empty() else "free"
 
 
@@ -55,7 +57,24 @@ static func cost_text_long(cost: Dictionary) -> String:
 		parts.append("%d salvage" % int(cost.salvage))
 	if int(cost.get("ore", 0)) > 0:
 		parts.append("%d ore" % int(cost.ore))
+	if int(cost.get("timber", 0)) > 0:
+		parts.append("%d timber" % int(cost.timber))   # G12 timber (land use on)
 	return ", ".join(parts) if not parts.is_empty() else "free"
+
+
+## G12 close: the sim's air production codes (airfield.gd can_produce) as plain sentences for a button tooltip.
+const REASON_WORDS := {
+	"no_free_pad": "every helipad already has its helicopter. Build another helipad",
+	"no_free_hangar": "every hangar is full. Build another hangar",
+	"no_air_tower": "jets need a control tower near their airfield. Build one first",
+}
+
+
+static func reason_text(reason: String) -> String:
+	var out := reason
+	for code in REASON_WORDS:
+		out = out.replace(String(code), String(REASON_WORDS[code]))
+	return out
 
 
 static func clock_text(tick: int) -> String:
