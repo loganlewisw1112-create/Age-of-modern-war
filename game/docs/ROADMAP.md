@@ -9,9 +9,10 @@
 | G11 | Playable baseline delivered and Windows-tested | 1,856 passing checks. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). |
 | G11.1 | **Closed 2026-12-02; owner playtest approved** | Merged into `g11` from [`g11.1-understrike-fullscreen`](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g11.1-understrike-fullscreen). 1,871 of 1,873 regression checks passed on `56c9a127` (2026-12-02), with no script errors. The two failures are a music-stem check that predates G11.1 and appears to need this checkout's audio assets imported, and a wall-clock timing probe (`test_perf_g6`) that missed its budget while another job was loading the machine and passed when rerun alone. The run was assembled from one sequential pass over the first 197 test files and five parallel groups for the remaining 47, all on that commit. A scripted click test drives the bunker screen in a real window. [Plan and status](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md). |
 | G12–G18 | Planned | Remaining base-game development, with XENOGENESIS and Myrieme Forge acceptance by G17. |
+| G13.1 | **Plan approved 2026-12-06; starts after G13 closes** | Between G13 and G14 (owner, 2026-12-06): the 99 approved one-pager ideas, plus 9 water ideas (W13 with real physics). [Scope and build order](G13_1_SCOPE.md). |
 | G19–G22 | Planned | Four DLCs after G18. |
 
-**Execution order:** G10.1 → G11 → **G11.1** → G12 → G13 → G14 → G15 → G16 → G17 → G18 → G19 → G20 → G21 → G22. The historical scope records below retain their original design requirements.
+**Execution order:** G10.1 → G11 → **G11.1** → G12 → G13 → G13.1 → G14 → G15 → G16 → G17 → G18 → G19 → G20 → G21 → G22. The historical scope records below retain their original design requirements.
 
 ## Sources (the authority for each item stays in its own file)
 | Source | What it holds | Status |
@@ -218,6 +219,10 @@ structures and unknown materials; four material origins: extraterrestrial, lost 
 unresolved); custom vehicle design (save / produce / retrofit variants; all twelve MB borer classes are
 built in G12, owner 2026-12-02); enemy
 attacks on logistics and research. Tests LIFE-01, LOG-01..02.
+
+## G13.1 "Living Front" — the approved one-pager ideas [PLAN APPROVED 2026-12-06]
+
+The owner placed this slice between G13 and G14 on 2026-12-06. It holds the 99 one-pager ideas the owner approved on 2026-12-06, out of 107 drawn from two research batches. Topics: measuring speed first, breaches and battlefield cover, unit and vehicle animation, combat effects, unit AI tactics, weather and the living battlefield, and command tools. It runs as ten slices: ground truth and the speed baseline first, then display-only work, then simulation changes in grouped replay refreshes, art lanes alongside, and deep and blue-sky work last. W13's dam flood carries the owner's note to add real water physics. Its research produced 31 water one-pagers. On the owner's instruction, a judge panel ticked 9 of them: WA1 to WA7, WA12 and WA14. They are the integer water layer, depth-weighted flow, depth bands that change paths, soldiers in water, real dam breaches, the tests, and the water-state texture. The panel also answered the water decisions, with a 4 m tile. The owner approved the plan, water items included, on 2026-12-06. Nothing is built; work starts after G13 closes. [Scope, build order, checks and owner decisions](G13_1_SCOPE.md) · [the one-pagers](../.plan/reels13/onepagers/00_START_HERE.md).
 
 ## G14 "All Thirteen" — Stages 1–6 and 11–13 for every faction (original backlog F-025; campaign needs it)
 
