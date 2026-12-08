@@ -24,11 +24,13 @@ extends RefCounted
 ##   unassign12 {issuer, building_id, slot}             slot index; -1 or absent: the last filled (or walking) slot
 ## State: w.sys_state.farm12 = {farms: {bid: {wt: [int per bed], u: [units harvested this cycle per bed],
 ##   mvt: [ticks of the carry, -1 none], jk: [ticks of the Lab pallet jack, -1 none], rk: [speed x 1000 per bed],
-##   fert: int x 1000, why}}, go: [{u, b, s}] ascending u, ai: {fid: next tick}}.
+##   fert: int x 1000, why, ws: [worker id per slot, -1 none: a copy of f12.w kept so a destroyed farm can still say
+##   who was inside]}}, go: [{u, b, s}] ascending u, ai: {fid: next tick}}.
 ## Entity field the art reads (board fact farm12.contract): b.f12 = {w, ph, job, on, sp, why, made, bd: [{on, stage, gp,
 ##   fill, max, mv, store, smax, m: {st, p}}]}.
 ## Events: FarmReady {id, owner}, FarmWorkerIn {unit, building, slot}, FarmWorkerOut {unit, building, slot, cause},
-##   FarmItem {building, owner, food, item}.
+##   FarmItem {building, owner, food, item}. A farm that is destroyed sends FarmWorkerOut cause "destroyed" for every
+##   worker inside or on the way (sim12f).
 ## Public: is_farm_building, uses, gate_build, gate_place, ground_share, fertility, farms_of, farm, free_slots,
 ##   worker_of, is_worker_def, food_rate (food per 10 s at full crew on the given speed), info, ai_step.
 
@@ -45,6 +47,7 @@ const K := 1000                     # work units per tick at full speed
 const AI_EVERY := 100               # ticks between the computer player's farm decisions
 const AI_KEEP := 1                  # Work Crews the computer player keeps out for building
 const AI_MAX_FARMS := 4
+const AI_PLAN_CREW := 2             # crews the computer player counts on for a farm still going up (sim12f)
 
 
 static func rules() -> Dictionary:
@@ -403,17 +406,43 @@ static func on_tick(w: SimWorld) -> void:
 	for bid in ids:
 		var b = w.entities.get(int(bid))
 		if b == null or String(b.kind) != "building":
-			if second:
-				(st.farms as Dictionary).erase(bid)
-				var keep: Array = []
-				for g in st.go:
-					if int(g.b) != int(bid):
-						keep.append(g)
-				st.go = keep
+			_lost(w, st, int(bid))
 			continue
 		if second:
 			_decide(w, b, st.farms[bid])
 		_flow(w, b, st.farms[bid])
+
+
+## Farm bid is gone (destroyed). Garrison has already put its workers out and made them idle; this sends the
+## FarmWorkerOut event for each of them (cause "destroyed", from the copy rec.ws) and for each worker still walking
+## there, then forgets the farm. sim12f: before, the farm was dropped without the event.
+static func _lost(w: SimWorld, st: Dictionary, bid: int) -> void:
+	var rec: Dictionary = st.farms[bid]
+	var ws: Array = rec.get("ws", [])
+	for i in ws.size():
+		if int(ws[i]) < 0:
+			continue
+		# rec.ws is refreshed once a second: skip a worker who died since, and a worker the garrison did not put out (it
+		# walked out on its own order since: "left")
+		var we = w.entities.get(int(ws[i]))
+		if not (we is Dictionary):
+			continue
+		var cause := "destroyed" if String(((we as Dictionary).get("order", {}) as Dictionary).get("type", "idle")) == "idle" else "left"
+		w.emit("FarmWorkerOut", {"unit": int(ws[i]), "building": bid, "slot": i, "cause": cause})
+	(st.farms as Dictionary).erase(bid)
+	var keep: Array = []
+	for g in st.go:
+		if int(g.b) != bid:
+			keep.append(g)
+		else:
+			w.emit("FarmWorkerOut", {"unit": int(g.u), "building": bid, "slot": int(g.s), "cause": "destroyed"})
+			# a worker still walking to the farm stops where he is instead of walking on to the rubble
+			var e = w.entities.get(int(g.u))
+			if e is Dictionary and String(((e as Dictionary).get("order", {}) as Dictionary).get("type", "")) == "move":
+				Movement.stop_path(e)
+				e.order = {"type": "idle"}
+				e.target = -1
+	st.go = keep
 
 
 static func _find_new(w: SimWorld, st: Dictionary) -> void:
@@ -433,7 +462,7 @@ static func _find_new(w: SimWorld, st: Dictionary) -> void:
 			ph.append(-1.0)
 			job.append("")
 		var bd: Array = []
-		var rec := {"wt": [], "u": [], "mvt": [], "jk": [], "rk": [], "why": "crew", "fert": K}
+		var rec := {"wt": [], "u": [], "mvt": [], "jk": [], "rk": [], "why": "crew", "fert": K, "ws": ws.duplicate()}
 		for i in beds:
 			bd.append({"on": 0, "stage": 0, "gp": 0.0, "fill": 0, "max": int(br.get("max", 1)), "mv": -1.0, "store": 0,
 				"smax": int(br.get("smax", 1)), "m": {"st": String(br.get("idle", "")), "p": 0.0}})
@@ -456,7 +485,10 @@ static func _walkers(w: SimWorld, st: Dictionary) -> void:
 	for g in st.go:
 		var e = w.entities.get(int(g.u))
 		var b = w.entities.get(int(g.b))
-		if e == null or b == null or not (st.farms as Dictionary).has(int(g.b)):
+		if e == null or not (st.farms as Dictionary).has(int(g.b)):
+			continue
+		if b == null or String(b.kind) != "building":
+			keep.append(g)      # the farm is gone: _lost sends the event for this walker below
 			continue
 		var f: Dictionary = b.f12
 		if int(f.w[int(g.s)]) >= 0:
@@ -541,6 +573,7 @@ static func _decide(w: SimWorld, b: Dictionary, rec: Dictionary) -> void:
 	rec.why = why
 	f.why = why
 	f.sp = snappedf(sum / float(beds), 0.001)
+	rec.ws = (f.w as Array).duplicate()   # who is inside, for _lost
 
 
 ## One tick at farm b: the crop, the bins or crates, the carry to the store, the machines and each slot's job and phase.
@@ -733,6 +766,7 @@ static func ai_step(w: SimWorld, fid: int) -> void:
 			crews.push_front(gathering[gathering.size() - 1 - i])
 	# work crews into farms with free places, keeping AI_KEEP out for building. The orders apply next tick, so count
 	# each farm's free places once (rev12b: re-reading them sent every crew to the first farm).
+	var sent := {}
 	for bid in farms_of(w, fid):
 		var room: int = mini(free_slots(w, int(bid)).size(), crews.size() - AI_KEEP)
 		if room <= 0:
@@ -743,8 +777,10 @@ static func ai_step(w: SimWorld, fid: int) -> void:
 		var cmd := {"type": "assign12", "issuer": fid, "unit_ids": ids, "building_id": int(bid)}
 		if w.preview_command(cmd) == "":
 			w.submit(cmd)
-	# a new farm when food is short and none is going up
-	if crews.is_empty() or not short:
+			sent[int(bid)] = ids.size()
+	# a new farm when food is short and none is going up. sim12f: short here counts the food the side's farms will make
+	# (built and crewed, or going up), so a new farm no longer counts as short until its first harvest
+	if crews.is_empty() or not short or not _short_counted(w, fid, sent):
 		return
 	var have := 0
 	for b in w.buildings_of(fid):
@@ -755,6 +791,8 @@ static func ai_step(w: SimWorld, fid: int) -> void:
 	if have >= AI_MAX_FARMS:
 		return
 	for def_id in ["a_field_farm", "a_greenhouse"]:
+		if _season(w, brule(def_id)) <= 0.0:
+			continue   # review: a farm that makes nothing this season (the Field Farm in winter) is not built
 		if w.can_afford(fid, w.cost_of(fid, def_id)) != "":
 			continue
 		var o := _ai_site(w, fid, def_id, int(crews[0].id))
@@ -768,6 +806,62 @@ static func _short(w: SimWorld, fid: int) -> bool:
 		return false
 	var r: Dictionary = Food12.rates(w, fid)
 	return Food12.stock(w, fid) < 150 or int(r.get("made", 0)) < int(r.get("eaten", 0))
+
+
+## Food per minute the side's farm buildings will make: a built farm at the speed of its crew (inside, on the way, or
+## sent: {bid: crews ordered there this step}) times its ground; a farm going up, or finished but not yet taken in (up
+## to a second), at the speed of AI_PLAN_CREW crews times the ground under it, times the season (fixed for the match;
+## a Field Farm in winter plans nothing). Power and enemies are left out: they come and go. Own buildings only.
+static func planned_rate(w: SimWorld, fid: int, sent: Dictionary = {}) -> float:
+	if not uses(w, fid):
+		return 0.0
+	var walking := {}
+	for g in _st(w).go:
+		walking[int(g.b)] = int(walking.get(int(g.b), 0)) + 1
+	var sum := 0.0
+	for b in w.buildings_of(fid):
+		var def_id := String(b.def)
+		if not is_farm_building(def_id):
+			continue
+		var br := brule(def_id)
+		var speed: Array = br.get("speed", [1.0])
+		var slots := int(br.get("slots", 1))
+		var beds := int(br.get("beds", 1))
+		var fert := 1.0
+		if bool(br.get("fertile", false)):
+			fert = fertility(w, Vector2i(b.cell), int(b.size))
+		var n := AI_PLAN_CREW
+		if bool(b.get("built", false)):
+			var rec = (_st(w).farms as Dictionary).get(int(b.id))
+			if rec != null:
+				fert = float(rec.fert) / float(K)
+				n = _count(b.f12.w) + int(walking.get(int(b.id), 0)) + int(sent.get(int(b.id), 0))
+		n = mini(n, slots)
+		if n <= 0:
+			continue
+		# crew spread over the beds the way the slots fill (the Lab: two per container, in order)
+		var per: int = maxi(1, slots / beds)
+		var crew := 0.0
+		var left := n
+		for k in beds:
+			var m := mini(left, per)
+			left -= m
+			if m > 0:
+				crew += float(speed[mini(m, speed.size()) - 1])
+		crew /= float(beds)
+		sum += food_rate(def_id) * 6.0 * crew * fert * _season(w, br)
+	return sum
+
+
+## Short even with the food the farms will make counted: less made or planned than eaten a minute, or the stock under
+## 150 with no farm making or planned to make anything.
+static func _short_counted(w: SimWorld, fid: int, sent: Dictionary = {}) -> bool:
+	var r: Dictionary = Food12.rates(w, fid)
+	var plan := planned_rate(w, fid, sent)
+	var made := maxf(float(r.get("made", 0)), plan)
+	if made < float(r.get("eaten", 0)):
+		return true
+	return Food12.stock(w, fid) < 150 and plan <= 0.0
 
 
 ## A place near the side's first building where the build order is accepted (the Field Farm only on fertile ground).

@@ -724,7 +724,10 @@ static func _rebuild(w: SimWorld, st: Dictionary, F: Dictionary) -> void:
 		laid = true
 		w.emit("ConstructionStarted", {"building_id": nb, "def": def_id, "owner": owner, "auto": true})
 		w.emit("WallTurretRebuild", {"id": nb, "fac": int(F.id), "cell": cell, "owner": owner})
-		_job_post(w, F, e)
+		if SimWorld.Construction.instant(w):
+			SimWorld.Construction.finish_now(w, e)   # G12 editor "Instant build": the rebuilt turret is up at once
+		else:
+			_job_post(w, F, e)
 
 
 ## The build job of site b on facility F's job board (SENT7 Sentinels7.post_job; a Facility Engineer takes it).

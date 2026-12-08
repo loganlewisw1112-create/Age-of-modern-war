@@ -291,8 +291,19 @@ func live_ok() -> bool:
 func tool_begin(c: Vector2i) -> void:
 	if ed.has_method("live_on") and ed.live_on():
 		if mode == "place" and ed.view.in_map(c) and pick_def != "":
-			var why := M.place_reason(ed.doc.map, pick_kind, pick_def, c)
-			if why == "" and ed.live_place(M.make_entity(pick_kind, pick_def, current_slot(), c, facing, built)) >= 0:
+			var why := "" if free_place else M.place_reason(ed.doc.map, pick_kind, pick_def, c)
+			if why == "" and not free_place and pick_kind == "building":
+				why = M.live_ground_reason(ed.doc.map, pick_def, c)   # the doc checks this when the map is checked; Live has no such step
+				if why == "":
+					var sz := int(Content.building(pick_def).get("size", 1))
+					for dy in sz:
+						for dx in sz:
+							if why == "" and SimWorld.Construction.building_at_cell(ed.live_world, c + Vector2i(dx, dy)):
+								why = "Overlaps a building."
+			var le := M.make_entity(pick_kind, pick_def, current_slot(), c, facing, built)
+			if free_place:
+				le["free"] = true   # G12: Free placement also in Live (any ground; the Live unit is not pushed out of it)
+			if why == "" and ed.live_place(le) >= 0:
 				ed.status("Live: %s placed for P%d (gone when Live stops)." % [pick_def, current_slot() + 1], HT.GREEN)
 			else:
 				ed.status("Live: cannot place %s here. %s" % [pick_def, why], HT.YELLOW)

@@ -311,6 +311,38 @@ from there on were rerun and passed.
   sells its surplus and builds farms when short. Machine has no food and never eats. The numbers are first values.
   [food12.md](g12/close12/food12.md)
 
+**Fix round before the push (2026-12-07)**
+The owner asked for everything that looked off or missing to be fixed before G12 goes to main.
+- Farms (sim12f): a destroyed farm tells every worker inside, and every worker walking there, that it is gone; a
+  worker still walking stops and goes idle. The computer counts the food its farms will make before it orders
+  another: one farm per match where it had built four. [farm12s.md](g12/close12/farm12s.md)
+- Bridge repair costs timber: 75 timber for each 300 salvage, paid in 10 parts as the work goes. The computer waits
+  for the timber before it starts. (`repair.gd`, `ai_tactics.gd`)
+- Timber lane (pass12): only the side's own vehicles drive on it; everything else goes round. Timber per 10 minutes
+  is unchanged (Human A 741, Human B 702, Shadow 563). [wood12s.md](g12/close12/wood12s.md)
+- Log fall (fall12): a log the vehicle lets go drops under real gravity, bounces a little and rolls into its slot;
+  pile logs are now the same size as the logs on the vehicle. The yard crane never grips a log that is still
+  rolling. [wood12b.md](g12/close12/wood12b.md)
+- Crane colours (tint12): checked; the Harwarder and Log Truck cranes are not team painted (0 untinted team pixels).
+- Computer player (ai12x): builds what its barracks or factory needs first; Shadow sells salvage while it saves.
+  [ai12x.md](g12/close12/ai12x.md)
+- Map Editor (ed12y): Instant build now covers every building step (fortification lines, rail, minefields, the
+  bridge layer, hangars, understrike works, facility upgrades and the facility's own wall turret rebuild). Free
+  placement works while Live runs, for units and buildings; with it off, a Live building needs buildable ground.
+  The two Test Play boxes are remembered. [ed12x.md](g12/close12/ed12x.md)
+- Independent review of this round (four read-only reviewers, each finding proven), then fixed: in winter the
+  computer built Field Farms that make nothing and starved; it now plans with the season and builds a Greenhouse.
+  A lost farm no longer reports a worker who had already walked off or died. The yard crane's log cut now waits
+  until the grapple reaches the pile (2 of 36 falls lose their last 3 frames). A timber lane opens the tick its
+  building is gone. While Live runs, a building with Free placement off needs open buildable ground. A borer
+  that bores an exit under Instant build waits out only its cooldown. Missing tests added (bridge crew timber
+  wait, walking worker stop, season, the untested Instant build paths, Live overlap).
+
+Full regression after the fix round and the review fixes: all 294 test files, 2,224 tests, 0 failures (2026-12-08,
+run `.plan/s12/tmp/orch/full/fin2*`). One test group's Godot process ran out of memory in the art tests with five
+groups running at once; the rest of that group was rerun alone and passed. Options-off state hashes on five seeds:
+6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37, the same as before the round.
+
 **Still not done**
 - Computer player: 53% of planned waves strike (the goal was two thirds); with every option on it launches 28 waves
   against 36; while it saves for the next stage it builds no units unless attacked. Mission parties mostly die on
@@ -324,6 +356,11 @@ from there on were rerun and passed.
 - Languages and ecology: barks do not follow a moving unit; animals change nothing in play.
 - The computer never builds the catalog units.
 - A helicopter that landed beside its pad stays there until its next flight.
+- Timber lane: an own vehicle can clip the lane's mouth cell for a moment (the lane is open to its own side).
+- Log fall: a log's last roll can overlap the crane's next lift; a log the crane takes early skips its last 3 frames.
+- Computer player: on one probe seed (seed 2, land use on) a side that is losing has no factory by 600 s.
+- Shadow computer selling salvage while it saves holds the shared salvage price at its floor for every side
+  (owner to judge; [ai12x.md](g12/close12/ai12x.md)).
 
 ## Owed from the first slice
 

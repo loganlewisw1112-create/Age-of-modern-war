@@ -406,7 +406,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if cmd.type == "understrike_build_stairway":
 		var floor := U._floor(entrance, int(cmd.floor_id))
 		if w.spend(int(cmd.issuer), STAIR_COST, "understrike_stairway"):
-			floor.rear_stair = {"remaining_ticks": STAIR_TICKS}
+			floor.rear_stair = {"remaining_ticks": 1 if SimWorld.Construction.instant(w) else STAIR_TICKS}   # G12 editor "Instant build": opens on the next pass
 			U._track(w, entrance)
 			w.emit("UnderstrikeStairwayStarted", {"building_id": entrance.id, "floor_id": floor.id})
 		return

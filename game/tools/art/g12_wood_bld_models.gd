@@ -47,12 +47,16 @@ static var _LRL := {}
 ## Need 2036 (orch): each pile is centred under the parked vehicle's fixed log release spot (building frame A
 ## (-1.0, 0.75, 0.9), X (-1.368, 0.89, 0.697): the log truck is drawn at 0.82, seq 2095; the X pile sits 0.23 m nearer the camp so its outer log and the open tongs keep clear of the parked truck), the log along f, and fills each row centre-out (_rule), so the next log
 ## goes to the free slot nearest under the release spot.
-const PILE := {"a_timber_yard": [Vector3(-1.0, 0.75, 0.32), Vector3(1, 0, 0), 4.6, 2.5, 6, 0.2, 37, 20],
-	"x_cutters_camp": [Vector3(-1.368, 0.66, 0.35), Vector3(1, 0, 0), 4.2, 2.5, 5, 0.21, 21, 15]}
+## fall12 (2026-12-07): every pile log is the vehicle's drawn log (A 4.4 m x r 0.20; X the log truck's 3.28 m x r 0.156
+## as drawn at 0.82), so a log keeps one size from the vehicle's grapple to its slot; both piles sit centred under
+## the release point (fact wood12.release seq 2554), the X pile narrower to suit its thinner logs.
+const PILE := {"a_timber_yard": [Vector3(-1.0, 0.75, 0.32), Vector3(1, 0, 0), 4.4, 2.5, 6, 0.2, 37, 20],
+	"x_cutters_camp": [Vector3(-1.417, 0.915, 0.35), Vector3(1, 0, 0), 3.28, 1.65, 5, 0.156, 21, 15]}
 ## Sawn bundles: centre (f, r), board length (along f), boards a layer, board width, thickness, layers, bearer top z.
-const BUNDLE := {"a_timber_yard": [Vector2(-3.75, -3.98), 4.6, 3, 0.2, 0.07, 5, 0.22],
+## Boards are no longer than the yard's log (fall12: A 4.4 m, X 3.28 m).
+const BUNDLE := {"a_timber_yard": [Vector2(-3.75, -3.98), 4.4, 3, 0.2, 0.07, 5, 0.22],
 	"b_sawmill": [Vector2(2.8, -3.5), 1.8, 3, 0.15, 0.06, 4, 0.2],
-	"x_cutters_camp": [Vector2(-3.25, -4.0), 3.4, 3, 0.22, 0.08, 4, 0.2]}
+	"x_cutters_camp": [Vector2(-3.25, -4.0), 3.2, 3, 0.2, 0.055, 4, 0.2]}
 ## Saw table: [log centre (no log on it: radius 0), along f, bed length]; the log rests on the table at z0 + its radius
 ## and is drawn with the building's one log size (log_rl).
 const TABLE := {"a_timber_yard": [Vector2(-3.75, -5.5), 0.62, 4.6], "b_sawmill": [Vector2(-4.5, -4.41), 0.75, 5.4],
@@ -136,6 +140,8 @@ static func _rule(p: Array, count: int) -> Array:
 	var seed: int = p[6]
 	var across := Vector3(-along.y, along.x, 0.0)
 	var sp := float(p[3]) / float(n0)
+	# fall12: every log one size (the vehicle's drawn log), each row resting 4 mm clear of the two logs under it
+	var dz := sqrt(maxf(0.0, pow(2.0 * r + 0.004, 2.0) - pow(sp * 0.5, 2.0)))
 	var out: Array = []
 	var k := 0
 	var row := 0
@@ -149,9 +155,9 @@ static func _rule(p: Array, count: int) -> Array:
 			if nk % 2 == 0:
 				i = nk / 2 + (q / 2 if q % 2 == 0 else -(q / 2) - 1)
 			var x := (-(nk - 1) * 0.5 + i) * sp
-			var rr := r * (0.86 + 0.26 * WM._h(seed * 31 + k))
-			var st := (WM._h(seed * 17 + k) - 0.5) * 0.4
-			var m := c + across * x + Vector3(0, 0, r + row * r * 1.72)
+			var rr := r
+			var st := (WM._h(seed * 17 + k) - 0.5) * 0.2
+			var m := c + across * x + Vector3(0, 0, r + 0.004 + row * dz)
 			out.append([m - along * (length * 0.5 + st), m + along * (length * 0.5 - st), rr])
 			k += 1
 		row += 1
@@ -219,17 +225,25 @@ static func pile(S: Array, T: Dictionary, id: String, n: int) -> void:
 
 # ------------------------------------------------------------------ the released log falling onto the pile
 ## Human A harwarder and Shadow log truck (wood12b7, rev12c): the vehicle's own crane lets go of each log at one
-## release point above the full pile (wood12pv7, fact wood12.release seq 2554: the drawn log's centre, length and
-## radius at the release frame, building frame, log along f). The log then falls into its slot n: frames 0-4 a drop
-## under gravity (height falls with the square of time) drifting sideways to a landing point beside the slot on the
-## release side, as low as the logs below allow; frames 5-6 it rolls the rest of the way in with a small bounce; after
-## frame 6 the pile shows it settled (pile n + 1). Its size goes from the vehicle's drawn log to the slot's over the
-## drop. Human B's feller-skidder drops its hitch on the ground and has no fall.
-const NFALL := 7
+## release point above the pile (wood12pv7, fact wood12.release seq 2554: the drawn log's centre, length and
+## radius at the release frame, building frame, log along f). fall12 (2026-12-07): the log drops straight down under
+## real gravity (height falls by g t^2 / 2, no sideways motion in the air) onto whatever is under the release point
+## (the pile top or the skids), bounces a little (wood on wood keeps FALL_E of its landing speed), then rolls over
+## the pile into its slot: it leaves the landing with FALL_KICK of its landing speed sideways, gains speed going down (a rolling log:
+## v^2 = v0^2 + 4/3 g drop) and loses some to friction. One frame every two sim ticks (FALL_DT 0.1 s), each at its
+## real moment (frame j shows t = (j + 0.5) FALL_DT after the release); slot k takes fall_n(id, k) frames, then the pile
+## shows it settled (pile k + 1). The longest fall (A 1.53 s, X 1.07 s) runs on into the vehicle's next unload cycle,
+## which lets its next log go 1.65 s (A) or 1.55 s (X) after this one (presentation/view/wood12_bld_view.gd). The pile logs are the vehicle's log size, so the log is one size from grapple to slot.
+## Human B's feller-skidder drops its hitch on the ground and has no fall.
 const REL := {"a_timber_yard": [Vector3(-1.0, 0.75, 2.45), 4.4, 0.20], "x_cutters_camp": [Vector3(-1.417, 0.915, 2.554), 3.28, 0.156]}
-const FALL_ROLL := [0.0, 0.55, 0.88]       # frames 4-6: share of the roll from the landing point into the slot
-const FALL_BOUNCE := [0.0, 0.045, 0.012]   # frames 4-6: bounce height (m)
-const FALL_SIDE := 0.15                    # the landing point sits at most this far from the slot, toward the release
+const FALL_G := 9.81          # m/s^2
+const FALL_DT := 0.1          # s per fall frame: two sim ticks (20 a second)
+const FALL_E := 0.15          # share of its landing speed the log bounces back up with (wood on wood)
+const FALL_KICK := 0.3        # share of its landing speed the log keeps sideways toward its slot (landing on round logs)
+const FALL_MU := 0.08         # rolling loss (share of g along the path)
+const FALL_VMIN := 0.5        # m/s: the log never creeps slower than this on its way into the slot
+const FALL_PAD := 0.004       # m: room the landing and the roll path keep over the 1 cm clearance limit
+static var _FP := {}          # "id/k" -> fall path (_fall_path)
 
 
 ## A log [a, b, r] (along f) as a clearance capsule.
@@ -254,13 +268,14 @@ static func _fall_below(id: String, sl: Array, k: int) -> Array:
 
 ## True when a log centred at c (half axis h, radius r) keeps off everything below it: never closer than 1 cm, or
 ## than the settled slot lies when that is less, and never into it (some pile slots overlap a neighbour or a skid by
-## a few cm by design; the falling log does not).
-static func _fall_ok(c: Vector3, h: Vector3, r: float, below: Array, base: Array) -> bool:
+## a few cm by design; the falling log does not). pad: extra room asked for (the fall path keeps 4 mm more, so the
+## straight steps between its points stay clear too).
+static func _fall_ok(c: Vector3, h: Vector3, r: float, below: Array, base: Array, pad := 0.0) -> bool:
 	var cp := _log_cap(c - h, c + h, r, "log")
 	for i in below.size():
 		if not _near(cp, below[i], 0.05):
 			continue
-		if _gap(cp, below[i]) < minf(0.01, maxf(0.0, float(base[i]))) - 0.0005:
+		if _gap(cp, below[i]) < minf(0.01, maxf(0.0, float(base[i]))) - 0.0005 + pad:
 			return false
 	return true
 
@@ -275,33 +290,101 @@ static func _settle_z(c: Vector3, h: Vector3, r: float, below: Array, base: Arra
 	return q
 
 
-## The falling log [a, b, r] at frame fr (0..NFALL-1) of its fall onto pile slot k (slots 0..k-1 already there).
-static func fall_log(id: String, k: int, fr: int) -> Array:
+## The lowest clear height straight down from c (whatever is under it: pile logs, skids, the ground); c must be clear.
+static func _drop_z(c: Vector3, h: Vector3, r: float, below: Array, base: Array, pad := 0.0) -> Vector3:
+	var q := c
+	for step: float in [0.05, 0.01, 0.002]:
+		while q.z - step >= r and _fall_ok(q - Vector3(0, 0, step), h, r, below, base, pad):
+			q.z -= step
+	return q
+
+
+## Slot k's fall: {R release centre, L landing centre, tf fall time, vb bounce speed, tb bounce time, P roll path
+## [[t, centre]...] from the landing to the slot, T time until it rests in its slot}.
+static func _fall_path(id: String, k: int) -> Dictionary:
+	var key := "%s/%d" % [id, k]
+	if _FP.has(key):
+		return _FP[key]
 	var sl := pile_slots(id)
 	var s: Array = sl[clampi(k, 0, sl.size() - 1)]
 	var r := float(s[2])
 	var S := ((s[0] as Vector3) + (s[1] as Vector3)) * 0.5
 	var h := ((s[1] as Vector3) - (s[0] as Vector3)) * 0.5
-	var rel: Array = REL[id]
-	var R: Vector3 = rel[0]
+	var R: Vector3 = (REL[id] as Array)[0]
 	var below := _fall_below(id, sl, k)
 	var cs := _log_cap(s[0], s[1], r, "slot")
 	var base: Array = []
 	for o: Dictionary in below:
 		base.append(_gap(cs, o))
-	var Lp := _settle_z(S + Vector3(0.0, clampf(R.y - S.y, -FALL_SIDE, FALL_SIDE), 0.0), h, r, below, base)
+	var Lc := _drop_z(R, h, r, below, base, FALL_PAD)
+	var tf := sqrt(2.0 * maxf(0.0, R.z - Lc.z) / FALL_G)
+	var vb := FALL_E * FALL_G * tf
+	var v0 := FALL_KICK * FALL_G * tf
+	var d := Vector2(S.x - Lc.x, S.y - Lc.y).length()
+	var n := maxi(1, int(ceil(d / 0.02)))
+	var P: Array = [[0.0, Lc]]
+	var t := 0.0
+	var s_len := 0.0
+	var v_prev := maxf(FALL_VMIN, v0)
+	var prev := Lc
+	for i in range(1, n + 1):
+		var u := float(i) / float(n)
+		var q := S
+		if i < n:
+			q = Vector3(lerpf(Lc.x, S.x, u), lerpf(Lc.y, S.y, u), maxf(Lc.z, S.z) + 2.0 * r + 0.3)
+			q = _drop_z(q, h, r, below, base, FALL_PAD)
+		var ds := prev.distance_to(q)
+		s_len += ds
+		var v2 := v0 * v0 + 4.0 / 3.0 * FALL_G * (Lc.z - q.z) - 2.0 * FALL_MU * FALL_G * s_len
+		var v := maxf(FALL_VMIN, sqrt(maxf(0.0, v2)))
+		t += ds / (0.5 * (v + v_prev))
+		P.append([t, q])
+		v_prev = v
+		prev = q
+	if d < 0.001:
+		P = [[0.0, S]]
+		t = 0.0
+	var out := {"R": R, "L": Lc, "tf": tf, "vb": vb, "tb": 2.0 * vb / FALL_G, "P": P, "T": tf + maxf(t, 2.0 * vb / FALL_G), "h": h, "r": r}
+	_FP[key] = out
+	return out
+
+
+## Frames slot k's fall takes (frame j at t = (j + 0.5) FALL_DT; from frame fall_n on the log rests in its slot).
+static func fall_n(id: String, k: int) -> int:
+	return maxi(1, int(ceil(float(_fall_path(id, k)["T"]) / FALL_DT - 0.5)))
+
+
+## Seconds from the release until slot k's log rests in its slot.
+static func fall_time(id: String, k: int) -> float:
+	return float(_fall_path(id, k)["T"])
+
+
+## The falling log [a, b, r] at frame fr of its fall onto pile slot k (slots 0..k-1 already there).
+static func fall_log(id: String, k: int, fr: int) -> Array:
+	return fall_at(id, k, (float(maxi(fr, 0)) + 0.5) * FALL_DT)
+
+
+## The falling log [a, b, r] t seconds after the release onto pile slot k.
+static func fall_at(id: String, k: int, t: float) -> Array:
+	var p := _fall_path(id, k)
+	var tf := float(p["tf"])
+	var h: Vector3 = p["h"]
 	var c: Vector3
-	var fr2 := clampi(fr, 0, NFALL - 1)
-	var u := clampf(float(fr2) / 4.0, 0.0, 1.0)
-	var rr := lerpf(float(rel[2]), r, u)
-	var hh := h.normalized() * lerpf(float(rel[1]) * 0.5, h.length(), u)
-	if fr2 <= 4:
-		var t := float(fr2 + 1) / 5.0
-		c = Vector3(lerpf(R.x, Lp.x, t), lerpf(R.y, Lp.y, t), R.z - (R.z - Lp.z) * t * t)
-		c = _settle_z(c, hh, rr, below, base)
+	if t < tf:
+		c = (p["R"] as Vector3) - Vector3(0, 0, 0.5 * FALL_G * t * t)
+		c.z = maxf(c.z, (p["L"] as Vector3).z)
 	else:
-		c = _settle_z(Lp.lerp(S, float(FALL_ROLL[fr2 - 4])), h, r, below, base) + Vector3(0, 0, float(FALL_BOUNCE[fr2 - 4]))
-	return [c - hh, c + hh, rr]
+		var tau := t - tf
+		var P: Array = p["P"]
+		c = (P[P.size() - 1] as Array)[1]
+		for i in range(1, P.size()):
+			if tau < float(P[i][0]):
+				var t0 := float(P[i - 1][0])
+				c = (P[i - 1][1] as Vector3).lerp(P[i][1], (tau - t0) / maxf(float(P[i][0]) - t0, 0.000001))
+				break
+		var vb := float(p["vb"])
+		c.z += maxf(0.0, vb * tau - 0.5 * FALL_G * tau * tau)
+	return [c - h, c + h, float(p["r"])]
 
 
 ## Pile slot k's log mid-fall at frame fr, over the k logs already on the pile (one part, so the falling log and the
@@ -313,7 +396,8 @@ static func fall(S: Array, T: Dictionary, id: String, k: int, fr: int) -> void:
 	WM.wood_log(pt, T, e[0], e[1], float(e[2]), float(e[2]) * 0.88)
 
 
-## Clearance of every fall frame of every slot: against the logs already on the pile and the skids (never closer than
+## Clearance of every slot's fall, sampled every 0.025 s from the release until it rests (so the check sees between
+## the drawn frames too): against the logs already on the pile and the skids (never closer than
 ## 1 cm, or than the settled slot lies when that is less, never into them) and against the building, the parked
 ## vehicle with its load and the yard device at rest (never under 2 cm, same rule). Also the pile's own worst settled
 ## gap (self, negative: slots that overlap by design). Returns {pile, pile_at, bld, bld_at, self, self_at, lines, fail}.
@@ -336,8 +420,9 @@ static func fall_clear(id: String) -> Dictionary:
 			if g0 < float(out["self"]):
 				out["self"] = g0
 				out["self_at"] = "slot %d v %s %d" % [k, o["n"], below.find(o)]
-		for fr in NFALL:
-			var e := fall_log(id, k, fr)
+		var nt := int(ceil(fall_time(id, k) / 0.025))
+		for it in nt + 1:
+			var e := fall_at(id, k, float(it) * 0.025)
 			var cp := _log_cap(e[0], e[1], float(e[2]), "falling log")
 			for grp: int in 2:
 				var L2: Array = below if grp == 0 else obs
@@ -347,7 +432,7 @@ static func fall_clear(id: String) -> Dictionary:
 					var gp := _gap(cp, o)
 					var lim := minf(0.01 if grp == 0 else 0.02, maxf(0.0, _gap(cs, o)))
 					var key := "pile" if grp == 0 else "bld"
-					var at := "slot %d frame %d v %s" % [k, fr, o["n"]] + (" %d" % below.find(o) if grp == 0 else "")
+					var at := "slot %d t %.3f s v %s" % [k, float(it) * 0.025, o["n"]] + (" %d" % below.find(o) if grp == 0 else "")
 					if gp < float(out[key]):
 						out[key] = gp
 						out[key + "_at"] = at

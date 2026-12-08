@@ -5,6 +5,9 @@ extends RefCounted
 const HT = preload("res://presentation/hud/hud_theme.gd")
 const W = preload("res://presentation/editor/editor_widgets.gd")
 const Symmetry = preload("res://presentation/editor/symmetry.gd")
+const Settings = preload("res://presentation/menu/settings.gd")
+const TP_SECTION := "editor"           # G12 ed12y: the Test Play boxes in the user settings
+const TP_STORE_META := "ed12y_tp_store"   # tests set this Engine meta to use the store in a headless run
 const LEFT_W := 334.0   # widest tab (Players) needs ~331 px: a fixed width stops the map edge jumping
 const RIGHT_W := 262.0
 const TOP_H := 46.0
@@ -27,6 +30,22 @@ var live_btn: Button             # G6 (ED6): Live toggle (L)
 var sym_opt: OptionButton
 var dialog: FileDialog
 var _dialog_save := false
+
+
+## G12 ed12y: the Test Play boxes are kept in the user settings file. A headless run (tests, tools) starts them off
+## and saves nothing, so it never changes the player's file; a test sets Engine meta TP_STORE_META to use the store.
+static func tp_store_on() -> bool:
+	return DisplayServer.get_name() != "headless" or bool(Engine.get_meta(TP_STORE_META, false))
+
+
+static func tp_get(key: String) -> bool:
+	return tp_store_on() and bool(Settings.get_value(TP_SECTION, key))
+
+
+static func tp_set(key: String, on: bool) -> void:
+	if tp_store_on():
+		Settings.set_value(TP_SECTION, key, on)
+		Settings.save()
 
 
 func _panel(root: Control, preset: int) -> PanelContainer:
@@ -65,10 +84,19 @@ func build(editor) -> void:
 	tp_btn.pressed.connect(func():
 		var p := tp_btn.get_screen_position() + Vector2(0.0, tp_btn.size.y * tp_btn.get_global_transform_with_canvas().get_scale().y)
 		tp_pop.popup(Rect2i(Vector2i(p), Vector2i(0, 0))))
-	var ib := W.check(tp_box, "Instant build", false, func(on: bool): ed.set_meta("tp_instant_build", on))
+	# G12 ed12y: both boxes are remembered between editor sessions (user settings, section "editor").
+	var ib_on := tp_get("test_instant_build")
+	var rm_on := tp_get("test_reveal_map")
+	ed.set_meta("tp_instant_build", ib_on)
+	ed.set_meta("tp_reveal_map", rm_on)
+	var ib := W.check(tp_box, "Instant build", ib_on, func(on: bool):
+		ed.set_meta("tp_instant_build", on)
+		tp_set("test_instant_build", on))
 	ib.name = "EdTestInstantBuild"
 	ib.tooltip_text = "Test Play: every building finishes the moment it is placed, for every player."
-	var rm := W.check(tp_box, "Reveal map", false, func(on: bool): ed.set_meta("tp_reveal_map", on))
+	var rm := W.check(tp_box, "Reveal map", rm_on, func(on: bool):
+		ed.set_meta("tp_reveal_map", on)
+		tp_set("test_reveal_map", on))
 	rm.name = "EdTestRevealMap"
 	rm.tooltip_text = "Test Play: you see the whole map all match (no fog)."
 	live_btn = W.button(tb, "Live", ed.toggle_live, "Live (L): placed units fight right here; L again rewinds")

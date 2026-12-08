@@ -164,6 +164,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		e.order = {"type": "idle"}
 		HotState.touch(w, id)
 		var ready := w.tick + maxi(roundi(float(bl.get("deploy_s", 8.0)) * SimWorld.TICK_RATE), 1)
+		if SimWorld.Construction.instant(w):   # G12 editor "Instant build": the span is down on the next bridge pass
+			ready = w.tick
 		st.bridges[id] = {"owner": int(e.owner), "cells": cells, "state": "deploying", "ready": ready}
 		w.emit("BridgeDeploying", {"id": id, "owner": int(e.owner), "len": cells.size(), "ready": ready})
 	elif typ == "pack_bridge":

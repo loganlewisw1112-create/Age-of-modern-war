@@ -12,6 +12,9 @@ extends RefCounted
 ## The bridge costs buildings.json bridge_span.repair_salvage in 10 equal chunks; progress
 ## e.repair_progress 0..1 over repair_time seconds for ONE engineer (several stack). At 1.0 it
 ## calls Bridges.on_repaired(w, e).
+## G12 close-out (sim12f): with land use on, a side that uses timber also pays timber for the bridge, the same share
+## as a building (g12_land timber building_frac of the salvage: 300 salvage -> 75 timber), split over the same 10
+## chunks. With land use off, or for Machine, the bridge costs exactly the salvage as before (bridge_cost).
 ## G3a (S3-sim): repairers are units with `can_build` OR `can_repair`. A `can_repair` unit without
 ## `can_build` (b_recovery_truck) repairs vehicles only (units with components); builders such as
 ## the Machine m_repair_bot repair everything, like an engineer.
@@ -253,9 +256,32 @@ static func _work_unit(w: SimWorld, e: Dictionary, t: Dictionary) -> void:
 		t.comp[job.key] = float(job.to) if done else minf(float(job.to), float(t.comp[job.key]) + float(take) / 1000.0)
 
 
+## What repairing the ruined bridge costs side fid in all: {salvage}, plus {timber} with land use on for a side that
+## uses timber (the building share rule, Timber12 building_frac, applied to the salvage).
+static func bridge_cost(w: SimWorld, fid: int) -> Dictionary:
+	var total := int(Content.building("bridge_span").get("repair_salvage", 0))
+	var out := {"salvage": total}
+	var tim := _bridge_timber(w, fid, total)
+	if tim > 0:
+		out["timber"] = tim
+	return out
+
+
+static func _bridge_timber(w: SimWorld, fid: int, salvage: int) -> int:
+	if not SimWorld.Timber12.uses_timber(w, fid):
+		return 0
+	return int(round(float(salvage) * float(SimWorld.Timber12.rules().get("building_frac", 0.25))))
+
+
+## Chunk i (0..BRIDGE_CHUNKS-1) of an amount split in BRIDGE_CHUNKS near-equal parts (the remainder goes first).
+static func _chunk(total: int, i: int) -> int:
+	return total / BRIDGE_CHUNKS + (1 if i < total % BRIDGE_CHUNKS else 0)
+
+
 static func _work_bridge(w: SimWorld, e: Dictionary, t: Dictionary) -> void:
 	var bd := Content.building("bridge_span")
 	var total := int(bd.get("repair_salvage", 0))
+	var tim_total := _bridge_timber(w, int(e.owner), total)
 	var secs := maxf(float(bd.get("repair_time", 1)), 0.001)
 	var inc := SimWorld.DT / secs
 	var progress := float(t.get("repair_progress", 0.0))
@@ -265,11 +291,18 @@ static func _work_bridge(w: SimWorld, e: Dictionary, t: Dictionary) -> void:
 		if progress >= cap - 1.0e-9:
 			if paid >= BRIDGE_CHUNKS:
 				break
-			var cost := total / BRIDGE_CHUNKS + (1 if paid < total % BRIDGE_CHUNKS else 0)
-			if cost > 0 and not w.spend(int(e.owner), {"salvage": cost}, "repair"):
+			var cost := _chunk(total, paid)
+			var tim := _chunk(tim_total, paid) if tim_total > 0 else 0
+			var bill := {"salvage": cost}
+			if tim > 0:
+				bill["timber"] = tim
+			if (cost > 0 or tim > 0) and not w.spend(int(e.owner), bill, "repair"):
 				t.repair_progress = progress
 				t.repair_paid = paid
-				_block(w, e, int(t.id), "Not enough salvage to continue repairs.")
+				var short := "salvage"
+				if tim > 0 and int(w.factions[int(e.owner)].stock.get("salvage", 0)) >= cost:
+					short = "timber"
+				_block(w, e, int(t.id), "Not enough %s to continue repairs." % short)
 				return
 			paid += 1
 			cap = float(paid) / float(BRIDGE_CHUNKS)

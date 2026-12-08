@@ -22,8 +22,15 @@ finished it.
 - Wood buildings: Timber Yard (Human A, 4 x 4, 300 credits), Sawmill (Human B, 4 x 4, 300), Cutters Camp
   (Shadow, 3 x 3, 250). When one is finished its vehicle appears free, parked in its lane inside the building,
   where the building art draws the lane (wood12b checked all four facings against its art: at most 0.003 tiles
-  apart, same heading; the wood buildings are passable for vehicles so it can stand there). A
+  apart, same heading; its lane is open to its own side's vehicles so it can stand there). A
   lost vehicle can be rebuilt at its building for credits, only while it has none.
+- No driving through (pass12): a wood building blocks every unit like any other building. Only its lane is open:
+  the cells from the vehicle's park spot out to the building's open edge, a dead end. The lane is open to the
+  owner's own ground vehicles only; enemy units and all soldiers go around. Another own vehicle may clip the lane's
+  mouth cell when that is just as short, but it can never drive through the building. Timber in 10 minutes did not
+  change (Human A 741, Human B 702, Shadow 563). The Shadow 563 is from a run with no computer player; against
+  the Machine computer the camp is lost at 542 s before and after, and both give 265 by 300 s. A lane whose
+  building is gone opens on that tick (review fix). Test: `tests/test_pass12.gd`.
 - Workers (`engineer`, `b_crew`, `x_cell_sapper` only): `assign12` sends them in, driver first, then the yard
   worker, two at most; they walk there and go inside, hidden. `unassign12` brings one out; the vehicle stays
   parked. Any other order also ends the job.
@@ -95,8 +102,10 @@ that a cancelled segment gives its 7 timber back.
 - The computer player and the HUD for timber (wood12u). Until then the computer player does not build a wood
   building and can run short of timber with land use on, and the HUD's forage button still sends `forage12`,
   which is now refused (presentation/hud/g2_commands.gd and presentation/main.gd).
-- Bridge repair still costs salvage only: it is not a building (`sim/systems/repair.gd`), so the cost function
-  does not reach it.
+- Bridge repair: done in sim12f (2026-12-07). With land use on, a side that uses timber pays timber too, the same
+  share as a building: a quarter of the salvage (300 salvage, 75 timber), paid in the same 10 steps as the salvage
+  (`Repair.bridge_cost`, `sim/systems/repair.gd`). Without the timber the repair stops with "Not enough timber to
+  continue repairs." and nothing of that step is paid. Machine, and every side with land use off, pay salvage only,
+  as before.
 - The unused cutting-site def `s_cut_site12` stays in `content/g12/defs_g12_houses.json` (not this lane's file).
-- Any vehicle, not only the yard's own, can drive through a wood building (whole-footprint `passable_for`).
 - All numbers are first values, not balanced in play.

@@ -243,3 +243,69 @@ func test_wood12b_picker_through_building_state() -> void:
 	check(RenderSnap.g71_keys().has(View.KEY), "provider registered on first use")
 	RenderSnap.unregister_g71(View.KEY)   # leave the snapshot hook as the other tests expect it
 	View._registered = false
+
+
+## fall12 (owner 2026-12-07 "fix everything that looks off"): the log the vehicle lets go drops straight down under
+## real gravity from the release point (no sideways drift in the air), keeps the vehicle's log size from the grapple
+## to its slot, and has settled before the vehicle lets the next log go.
+func test_fall12_drop_straight_real_gravity() -> void:
+	var R: Dictionary = T12.rules()
+	for id: String in ["a_timber_yard", "x_cutters_camp"]:
+		var rel: Array = WB.REL[id]
+		var rp: Vector3 = rel[0]
+		var nom := WB._nominal(WB.pile_slots(id))
+		check(absf(nom.x - float(rel[2])) < 0.001 and absf(nom.y - float(rel[1])) < 0.01, "%s: pile logs %.3f x %.2f m are the vehicle's log %.3f x %.2f m" % [id, nom.x, nom.y, float(rel[2]), float(rel[1])])
+		var veh := String((R.buildings[id] as Dictionary).vehicle)
+		var step := snappedf(1.0 / (float((R.vehicles[veh] as Dictionary).unload) * 20.0), 0.001)
+		var gap := ceilf(1.0 / step) / 20.0   # seconds between two releases while the vehicle unloads
+		var drift := 0.0
+		var grow := 0.0
+		var bad_t := 0.0
+		var late := -99.0
+		for k in WB.size_of(id):
+			var p := WB._fall_path(id, k)
+			var tf := float(p["tf"])
+			bad_t = maxf(bad_t, absf(tf - sqrt(2.0 * (rp.z - (p["L"] as Vector3).z) / 9.81)))
+			var t := 0.0
+			while t < WB.fall_time(id, k) + 0.05:
+				var e := WB.fall_at(id, k, t)
+				var c: Vector3 = ((e[0] as Vector3) + (e[1] as Vector3)) * 0.5
+				if t < tf:
+					drift = maxf(drift, Vector2(c.x - rp.x, c.y - rp.y).length())
+				grow = maxf(grow, absf(float(e[2]) - float(rel[2])) + absf((e[1] as Vector3).distance_to(e[0]) - float(rel[1])))
+				t += 0.025
+			late = maxf(late, WB.fall_time(id, k) - gap)
+			check_eq(WB.fall_n(id, k), int((View.FALL_N[id] as Array)[k]), "%s slot %d: the picker's frame count" % [id, k])
+		check(bad_t < 0.0001, "%s: free fall takes sqrt(2h/g) (worst off %.5f s)" % [id, bad_t])
+		check(drift < 0.0001, "%s: no sideways motion in free fall (worst %.4f m)" % [id, drift])
+		check(grow < 0.002, "%s: one log size from the grapple to the slot (worst %.4f)" % [id, grow])
+		check(late < 0.0, "%s: every log rests before the next is let go (%.2f s between releases, longest fall ends %.2f s before the next release)" % [id, gap, -late])
+
+
+## fall12: every fall frame the picker can name exists, also while the yard device works (its slot and the fall frame
+## share snapshot field 10: slot + 1000 x (1 + fall frame)).
+func test_fall12_fall_states_exist() -> void:
+	var man := _man()
+	if not check(not man.is_empty(), "manifest exists"):
+		return
+	for id: String in ["a_timber_yard", "x_cutters_camp"]:
+		var st: Dictionary = (man.buildings[id] as Dictionary).states
+		var miss: Array = []
+		var n: Array = View.FALL_N[id]
+		for k in n.size():
+			for j in int(n[k]):
+				if not st.has("rot_0_fl%d_%d" % [k, j]):
+					miss.append("fl%d_%d" % [k, j])
+		check(miss.is_empty(), "%s: every fall frame exists (missing %s)" % [id, str(miss.slice(0, 6))])
+		var e := {"id": 7, "def": id, "built": true, "hp": 1.0, "facing_i": 0}
+		var last := int(n[2]) - 1
+		var rest := View.parts(7, e, {"g71": {View.KEY: {7: PackedInt32Array([3, 15, 0, 0, -1000, 0, 0, 0, 0, -1, 1 + last])}}})
+		var busy := View.parts(7, e, {"g71": {View.KEY: {7: PackedInt32Array([3, 15, 0, 0, 200, 1, 6, 0, 0, 12, 2 + 1000 * 3])}}})
+		var names: Array = []
+		for ps: Array in [rest, busy]:
+			for pr: Array in ps:
+				names.append(String(pr[0]))
+				if not st.has("rot_0_%s" % pr[0]):
+					miss.append(pr[0])
+		check(names.has("fl2_%d" % last) and names.has("fl2_2") and names.has(View.dev_name("pile", 2, 12)) and miss.is_empty(),
+			"%s: fall frames with the device at rest and at work (%s, missing %s)" % [id, str(names), str(miss)])

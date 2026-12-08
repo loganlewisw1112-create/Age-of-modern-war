@@ -862,6 +862,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			var h: Dictionary = w.entities[hid]
 			h["class"] = "bay" if hdef == "m_drone_bay" else cls
 			h.air_build = float((R().get("hangar_build_s", {}) as Dictionary).get(String(h["class"]), 20.0))
+			if SimWorld.Construction.instant(w):   # G12 editor "Instant build": the hangar is ready on the next airfield pass
+				h.air_build = 0.0
 			_attach_hangar(w, int(b.id), h, slot)
 			w.cache["af_next"] = maxi(int(w.cache.get("af_next", 1)), w.next_id)
 			w.emit("HangarStarted", {"building_id": int(b.id), "hangar_id": hid, "class": String(h["class"]), "owner": fid})
@@ -869,11 +871,11 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			var kind := String(cmd.get("kind", "level"))
 			var u := _upg("hangar_level" if kind == "level" else "to_heavy")
 			if w.spend(fid, u.get("cost", {}), "upgrade_hangar"):
-				b.air_upg = {"kind": kind, "t": float(u.get("time_s", 20.0))}
+				b.air_upg = {"kind": kind, "t": 0.0 if SimWorld.Construction.instant(w) else float(u.get("time_s", 20.0))}
 		"upgrade_airfield":
 			var u2 := _upg("extra_strip")
 			if w.spend(fid, u2.get("cost", {}), "upgrade_airfield"):
-				b.air_upg = {"kind": "extra_strip", "t": float(u2.get("time_s", 30.0))}
+				b.air_upg = {"kind": "extra_strip", "t": 0.0 if SimWorld.Construction.instant(w) else float(u2.get("time_s", 30.0))}
 		"assign_engineers":
 			var fb := field_of(w, int(b.id))
 			var ids := []

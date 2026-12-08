@@ -117,8 +117,13 @@ failed the geometry check, so 54 was used.
 
 ## Not done, and known limits
 
-- The harwarder's and the log truck's layers carry no team colour (`mask_px=0`): crane parts drawn as layers are
-  not team tinted. The body frame under them is. The feller-skidder's layers do carry it.
+- Team colour on layers (checked 2026-12-07, no art change). The harwarder's and the log truck's layers have no team
+  mask (`mask_px=0`), and they need none: their cranes and loads are not team painted. A full render of every
+  picture shows 0 team pixels on the crane or load of either vehicle. Then each game picture (body plus layers, as
+  the game draws it) was compared with a full render of the same pose. Harwarder: 2592 pictures, 553836 team
+  pixels, 0 left untinted, 2 tinted that should not be (on the crane, at most 1 per picture). Log truck: 1888
+  pictures, 26918 team pixels, 0 left untinted, 0 tinted that should not be. The feller-skidder's layers carry a
+  mask because its cab house is team painted and is drawn as a layer.
 - A timber vehicle whose wood building is gone is no longer in the timber yard list, so it draws its normal driving
   pictures only.
 - The picker is checked by tests with the sim's field layout and a made-up snapshot, and the art by the generator's

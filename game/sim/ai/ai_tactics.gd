@@ -357,6 +357,11 @@ static func manage_bridge(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary
 		var need := int(Content.building("bridge_span").get("repair_salvage", 300)) + 100
 		if int(w.factions[fid].stock.salvage) < need or ctx.engineers.size() < 5 or String(st.objective) == "defend":
 			return
+		# G12 (sim12f need ai_bridge_timber): with land use on a timber side also pays timber for the repair;
+		# without it the crew would stop at the first chunk. Land use off: no timber key, nothing changes.
+		var tim_need := int(SimWorld.Repair.bridge_cost(w, fid).get("timber", 0))
+		if tim_need > 0 and int(w.factions[fid].stock.get("timber", 0)) < tim_need:
+			return
 		var cands := []
 		for e in ctx.builders:
 			var ot := String(e.order.type)

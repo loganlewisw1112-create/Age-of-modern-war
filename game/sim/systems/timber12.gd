@@ -11,9 +11,13 @@ extends RefCounted
 ##   fewer credits. The three wood buildings cost credits only. Units never cost timber.
 ## Wood buildings: a_timber_yard (Human A, 4 x 4), b_sawmill (Human B, 4 x 4), x_cutters_camp (Shadow, 3 x 3). Built by
 ##   the side's builder; refused while land use is off. A finished one gets its gatherer vehicle free (a_timber_harwarder,
-##   b_feller_skidder, x_log_truck), parked in its lane inside the building (dock(); the wood buildings are passable for
-##   vehicles, def passable_for). A lost vehicle can be rebuilt at its building for credits (production), only while it
-##   has none.
+##   b_feller_skidder, x_log_truck), parked in its lane inside the building (dock()). A lost vehicle can be rebuilt at
+##   its building for credits (production), only while it has none.
+## The lane (pass12): the wood building blocks every unit like any building. Only its lane cells (lane_cells(): from
+##   the cell the vehicle parks on to the building's open edge, a dead end) are a vehicle-only gate of the owner's team
+##   (Movement.set_gate vonly): that side's ground vehicles may drive in, every other unit goes around. Set once a
+##   second for every wood building on the map (also while it is being built), removed when it is gone or changes
+##   side; remembered in state lanes.
 ## Workers: only engineer, b_crew and x_cell_sapper. assign12 sends them to a wood building: the first is the driver,
 ##   the second the yard worker, never more than two. They walk there and go inside (garrison quarters: hidden, they never
 ##   fire out; any other order brings them out and ends the job). unassign12 brings one out beside the building.
@@ -42,7 +46,8 @@ extends RefCounted
 ## Commands (world.gd COMMANDS):
 ##   assign12   {issuer, unit_ids, building_id}           workers for that wood building (driver first, then yard)
 ##   unassign12 {issuer, building_id, role: "driver"|"yard"}
-## State: w.sys_state.timber12 = {yards: {bid: {v, cut, tries, bed, drv, carry, goal}}, go: [{u, b, role}] ascending u}
+## State: w.sys_state.timber12 = {yards: {bid: {v, cut, tries, bed, drv, carry, goal}}, go: [{u, b, role}] ascending u,
+##   lanes: [[bid, team, x0, y0, x1, y1, ...]] ascending bid (the lane gates now set; absent until the first one)}
 ##   v vehicle id or -1, cut the cell the vehicle cuts from or (-1, -1), tries failed drives, bed 1 while a log lies on
 ##   the saw table, drv 1 when the one worker sawing is the driver, carry 1 while the vehicle's own crane holds a log,
 ##   goal 1 home / 2 the lane mouth while hauling. Saved and hashed like every sys_state.
@@ -425,8 +430,8 @@ static func _release(w: SimWorld, bid: int, role: String, cause: String) -> void
 
 # ---------------------------------------------------------------- places
 ## Where the vehicle of wood building b parks: its lane inside the building (rules lane, tiles from the footprint
-## centre at facing 0, turned with the building's facing_i a quarter turn at a time). The wood buildings are passable
-## for vehicles (def passable_for), so the vehicle can stand there.
+## centre at facing 0, turned with the building's facing_i a quarter turn at a time). The lane cells are open to the
+## owner's vehicles (lane_cells, _lanes), so the vehicle can stand there.
 static func dock(_w: SimWorld, b: Dictionary) -> Vector2:
 	var lane: Array = ((rules().get("buildings", {}) as Dictionary).get(String(b.def), {}) as Dictionary).get("lane", [0.0, 0.0])
 	var o := Vector2(float(lane[0]), float(lane[1]))
@@ -443,6 +448,66 @@ static func dock(_w: SimWorld, b: Dictionary) -> Vector2:
 ## The way a vehicle parked in its lane faces: nose to the building's open edge (+x at facing 0).
 static func dock_facing(b: Dictionary) -> float:
 	return snappedf(PI * 0.5 * float(posmod(int(b.get("facing_i", 0)), 4)), 1.0 / 1024.0)
+
+
+## pass12: the lane cells of wood building b: the cell its vehicle parks on (dock), then each cell toward the open
+## edge (+x at facing 0, turned like the lane) up to the footprint's edge. A dead end: it never crosses the building.
+static func lane_cells(w: SimWorld, b: Dictionary) -> Array:
+	var d := dock(w, b)
+	var dirs := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+	var dir: Vector2i = dirs[posmod(int(b.get("facing_i", 0)), 4)]
+	var r := Rect2i(Vector2i(b.cell), Vector2i(int(b.size), int(b.size)))
+	var c := Vector2i(floori(d.x), floori(d.y))
+	var out := []
+	while r.has_point(c):
+		out.append(c)
+		c += dir
+	return out
+
+
+static func _team(w: SimWorld, b: Dictionary) -> int:
+	var f = w.factions.get(int(b.owner))
+	return int(b.owner) if f == null else int(f.get("team", int(b.owner)))
+
+
+## pass12: keeps the lane gates in step with the wood buildings on the map (placed, built, gone, changed side).
+## Gone first, then new, both in ascending building id, so the result is deterministic.
+static func _lanes(w: SimWorld, st: Dictionary) -> void:
+	var want := {}
+	for b in SimIndex.of(w, "building"):
+		if is_wood_building(String(b.def)) and SimIndex.alive(w, b):
+			want[int(b.id)] = b
+	if want.is_empty() and not st.has("lanes"):
+		return
+	var keep: Array = []
+	var have := {}
+	for ln in st.get("lanes", []):
+		var bid := int(ln[0])
+		var b = want.get(bid)
+		if b != null and _team(w, b) == int(ln[1]):
+			keep.append(ln)
+			have[bid] = true
+			continue
+		var cells := []
+		for k in range(2, (ln as Array).size() - 1, 2):
+			cells.append(Vector2i(int(ln[k]), int(ln[k + 1])))
+		Movement.set_gate(w, cells, -1, false)
+	var ids: Array = want.keys()
+	ids.sort()
+	for bid in ids:
+		if have.has(bid):
+			continue
+		var b: Dictionary = want[bid]
+		var tm := _team(w, b)
+		var cells := lane_cells(w, b)
+		Movement.set_gate(w, cells, tm, false, true)
+		var ln := [int(bid), tm]
+		for c in cells:
+			ln.append(int(c.x))
+			ln.append(int(c.y))
+		keep.append(ln)
+	keep.sort_custom(func(a, c): return int(a[0]) < int(c[0]))
+	st["lanes"] = keep
 
 
 ## The passable cell beside building b nearest `from`.
@@ -495,7 +560,8 @@ static func _region_of(land: Dictionary, c: Vector2i) -> int:
 ## woodland that the vehicle can reach from its dock. (-1, -1) when there is none.
 static func _cut_cell(w: SimWorld, b: Dictionary, from: Vector2) -> Vector2i:
 	var land: Dictionary = w.sys_state[LAND]
-	var comp: PackedInt32Array = Movement._comp(w, "vehicle")
+	# pass12: as the owner's vehicles see the map, so the dock (a lane gate cell) has its own component
+	var comp: PackedInt32Array = Movement._comp(w, "vehicle", _team(w, b) if not (w.nav.gates as Dictionary).is_empty() else -1)
 	var mw := int(w.map.w)
 	var mh := int(w.map.h)
 	var fc := Vector2i(int(from.x), int(from.y))
@@ -548,8 +614,16 @@ static func on_tick(w: SimWorld) -> void:
 	var st := _st(w)
 	var second := w.tick % SimWorld.TICK_RATE == 3
 	if second:
+		_lanes(w, st)   # pass12: lane gates first, so a new vehicle spawns on an open lane cell
 		_find_new_yards(w, st)
 		_walkers(w, st)
+	else:
+		# review: a lane whose building is gone opens on that tick, not up to a second later
+		for ln in st.get("lanes", []):
+			var lb = w.entities.get(int(ln[0]))
+			if not (lb is Dictionary) or not SimIndex.alive(w, lb):
+				_lanes(w, st)
+				break
 	var ids: Array = (st.yards as Dictionary).keys()
 	ids.sort()
 	for bid in ids:

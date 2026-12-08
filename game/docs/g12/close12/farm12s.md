@@ -41,6 +41,13 @@ and they make food, not credits. The food stock itself (eating, hunger, selling)
   - It sends idle Work Crews into farms with free places and keeps one out for building.
   - When food is short (stock under 150, or less made than eaten per minute), it orders a Field Farm on fertile ground
     near its base, or else a Greenhouse. It orders one farm at a time and stops at 4.
+  - Before it orders a new farm it also counts the food its farms will make (`Farm12.planned_rate`, food a minute):
+    a finished farm at the speed of the crews inside, walking there or just sent; a farm still going up as if 2
+    crews worked it. Each is times its ground (Field Farm). It orders a new farm only if that sum is still below
+    what the side eats a minute, or the stock is under 150 and no farm is planned at all. The sum counts the season
+    (fixed for the match), and a farm that makes nothing this season is not ordered: in winter the computer builds
+    a Greenhouse, never a Field Farm (review fix, 2026-12-07; before, it starved all winter on Field Farms). Power
+    and enemies are left out of the sum.
 
   It reads only its own units, buildings and food, and the map ground.
 
@@ -96,6 +103,36 @@ Values change only on sim ticks. The progress counters are integers, so save, lo
 
 - **Power numbers** for the Lab (10) and Tower (15) are my picks. The brief says only "needed".
 - A farm destroyed with workers inside sends no FarmWorkerOut event for the seated workers (they are put out and
-  idle, as they should be; only the event is missing).
+  idle, as they should be; only the event is missing). Fixed in sim12f, see below.
 - The Human A computer player builds its farms one after another until it has four, because a new farm counts as
-  short until its first harvest. It never went hungry in testing and sold its surplus.
+  short until its first harvest. Fixed in sim12f, see below.
+
+## Fixed in the close-out (sim12f, 2026-12-07)
+
+- **Destroyed farm:** each farm keeps a copy of who sits in which place (`ws` in its state, refreshed each time the
+  farm decides). When the farm is gone, the sim sends `FarmWorkerOut {unit, building, slot, cause: "destroyed"}` for
+  every worker that was inside and for every worker still walking there. Same fields as the normal event, sent once.
+  The workers inside are put out and idle by the garrison code, as before. A worker still walking there stops where
+  it is and goes idle (`_lost`), instead of walking on to the ruin.
+- **Computer player farms:** it counts the food its farms will make before it orders another (see "Computer player"
+  above).
+- **Match probe** (Human A computer v Machine computer, land use on, `river_crossing_s`, 930 s, seeds 1-3;
+  `.plan/s12/tmp/sim12f/probe.gd`, logs `before.log` and `.plan/s12/tmp/sim12fb/probe_final.log`):
+
+  | | farms built | lowest food stock | hungry seconds | food sold |
+  |---|---|---|---|---|
+  | before | 4, 4, 4 (at 15, 35, 55 s, then one more) | 36, 26, 26 | 0 | 5952, 7209, 6198 |
+  | after | 1, 1, 1 (Field Farm at 15 s) | 21, 19, 19 | 0 | 2313, 2332, 1967 |
+
+  One crewed Field Farm makes more food than the side eats, so it stops at one. The side never went hungry and still
+  sold its surplus.
+- **Checks:** `tests/test_sim12f.gd` (6 tests: the destroyed farm with 3 inside and 1 walking, the planned food of a
+  farm going up and a crewed one, the computer player waiting for its crewed Greenhouse and building a second farm
+  when it still eats more).
+  - `bash tests/run.sh --only=test_farm12,test_food12,test_wood12,test_land12,test_eco_match12,test_sim12f`:
+    `RESULT pass=56 fail=0 files=6`.
+  - The 11 test files that mention repair (`grep -l repair tests/*.gd`): `RESULT pass=116 fail=0 files=11`.
+  - Options-off hashes on the final code: 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37, all
+    equal to before (`.plan/s12/tmp/sim12fb/h123.log`, `h45.log`).
+- **Done by the orchestrator:** the computer player's bridge crew (`sim/ai/ai_tactics.gd` manage_bridge) now waits
+  until the side has the full timber share (75) before it goes, so its crew no longer stops at the first step.

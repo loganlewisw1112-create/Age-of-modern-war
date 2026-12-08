@@ -143,6 +143,26 @@ static func place_reason(map: Dictionary, kind: String, def: String, origin: Vec
 	return ""
 
 
+## "" when building def fits at origin on buildable ground (the map check's ground rule, MapIO._validate_entities), else
+## why not. Used for placing while Live runs, where no map check follows.
+static func live_ground_reason(map: Dictionary, def: String, origin: Vector2i) -> String:
+	var w := int(map.get("w", 0))
+	var h := int(map.get("h", 0))
+	var t = map.get("terrain", PackedByteArray())
+	var bd := Content.building(def)
+	if bd.is_empty() or typeof(t) != TYPE_PACKED_BYTE_ARRAY or (t as PackedByteArray).size() != w * h:
+		return ""
+	var size := int(bd.get("size", 1))
+	for dy in size:
+		for dx in size:
+			var fc := origin + Vector2i(dx, dy)
+			if fc.x < 0 or fc.y < 0 or fc.x >= w or fc.y >= h:
+				return "Off the map."
+			if not bool(bd.get("shore", false)) and not Terrain.buildable(t[fc.y * w + fc.x]):
+				return "%s needs buildable ground." % String(bd.get("name", def))
+	return ""
+
+
 static func make_entity(kind: String, def: String, slot: int, cell: Vector2i, facing: float = 0.0, built: bool = true) -> Dictionary:
 	var e := {"kind": kind, "def": def, "owner_slot": slot, "cell": cell, "facing": facing}
 	if kind == "building":

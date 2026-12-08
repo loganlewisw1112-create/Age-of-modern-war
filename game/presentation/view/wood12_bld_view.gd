@@ -6,10 +6,14 @@ extends RefCounted
 ## transfer device dr / d<t|p>_<fr> / d<t|p><slot>_<fr> / dc_<fr> (names: tools/art/g12_wood_buildings.gd).
 ## Snapshot (sim thread, land on): per building [logs, max, saw, sp*1000, xf*1000, src (0 none, 1 pile, 2 truck), bd,
 ## log on the table 0/1, boards sawn in all, device frame (-1 rest), device slot; while the device rests: 1 + the fall
-## frame of the log the parked vehicle has just let go onto the pile, 0 none].
-## The fall (wood12b7, Human A and Shadow): the vehicle's own crane lets go of the log at DROP_PH (rules drop 0.75 of
-## its unload cycle, up), when the sim puts it on the pile; over the rest of the cycle the pile shows logs - 1 and the
-## log falling into slot logs - 1 (state fl<slot>_<frame>, NFALL frames), then the full pile.
+## frame of the log the parked vehicle has just let go onto the pile, 0 none; while it works: its slot + 1000 x (1 +
+## that fall frame, 0 none)].
+## The fall (wood12b7, Human A and Shadow; real time fall12 2026-12-07): the vehicle's own crane lets go of the log at
+## rules drop (0.75 of its unload cycle, up), when the sim puts it on the pile. From that tick the pile shows logs - 1
+## and the log falling into slot logs - 1 (state fl<slot>_<frame>): frame j from j * FALL_DT to (j + 1) * FALL_DT
+## seconds after the release, FALL_N[def][slot] frames, then the full pile. The fall keeps this pace while the vehicle
+## starts its next cycle, waits or drives off, and while the yard device works, except at the Human A Timber Yard
+## when the device's grapple reaches the pile slots first: the rolling log settles at once (see snap).
 const RenderSnap = preload("res://sim/render_snap.gd")
 const T12 = preload("res://sim/systems/timber12.gd")
 
@@ -21,10 +25,15 @@ const SEG := [16, 14, 5, 12]      # device frames in [0, pick), [pick, hold), [h
 const SLOT0 := 10                 # frames SLOT0..SLOT1 depend on the log's slot
 const SLOT1 := 17
 const BCAP := {"a_timber_yard": 15, "b_sawmill": 12, "x_cutters_camp": 12}
-const NFALL := 7                  # frames of a released log falling into its pile slot
 const FALL := {"a_timber_yard": true, "x_cutters_camp": true}   # Human B drops its hitch on the ground: no fall
+const FALL_DT := 0.1              # seconds per fall frame (two sim ticks)
+## Fall frames per pile slot: the log drops under real gravity, bounces a little and rolls into its slot
+## (tools/art/g12_wood_bld_models.gd fall_n; the generator's WOOD12B_FALL check fails if these differ).
+const FALL_N := {"a_timber_yard": [8, 8, 11, 11, 15, 15, 7, 9, 9, 12, 12, 6, 7, 13, 13, 6, 8, 8, 5, 6],
+	"x_cutters_camp": [8, 8, 9, 11, 11, 8, 7, 10, 10, 7, 8, 8, 6, 6, 6]}
 static var _registered := false
 static var _bsum := {}            # building id -> [logs sawn, boards they gave] (sim thread only)
+static var _fl := {}              # building id -> [logs after the last release, its tick] (sim thread only)
 
 
 static func register() -> void:
@@ -99,6 +108,14 @@ static func snap(w, sn: Dictionary) -> Dictionary:
 		var bed := 1 if sp > 0.0 or (bd > 0 and (xf < 0.0 or xf >= drop)) else 0
 		var total := _boards_total(int(id), int(t.get("sawn", 0))) + (int(floor(sp * float(bd) + 0.0005)) if bed == 1 else 0)
 		var fr := dev_frame(xf, pick, hold, drop)
+		var def := String((st[id] as Dictionary).get("def", ""))
+		var fall := _fall_frame(w, int(id), def, logs, drop) if logs > 0 and FALL.has(def) and not (w is Dictionary) else 0
+		if fall > 0 and src == 1 and fr >= SLOT0 and def == "a_timber_yard":
+			# the Human A yard device's grapple has reached the pile slots (the frames that depend on the slot) while the
+			# top log, the one it will grip, is still rolling: the log settles into its slot now, so the grapple never
+			# closes on a moving log. Shadow's device is never this early (its longest fall ends first).
+			fall = 0
+			_fl.erase(int(id))
 		var slot := 0
 		if src > 0 and fr >= SLOT0 and fr <= SLOT1:
 			var count := logs
@@ -106,15 +123,38 @@ static func snap(w, sn: Dictionary) -> Dictionary:
 				var v = T12._vehicle(w, int(id))
 				count = int((v.w12 as Dictionary).get("load", 0)) if v != null and v.get("w12") is Dictionary else 0
 			slot = maxi(0, count - 1) if xf < pick else count
-		elif fr < 0 and logs > 0 and FALL.has(String((st[id] as Dictionary).get("def", ""))) and not (w is Dictionary):
-			var fv = T12._vehicle(w, int(id))
-			if fv != null and fv.get("w12") is Dictionary:
-				var up := float((fv.w12 as Dictionary).get("up", 0.0))
-				if up >= drop and up < 1.0:
-					slot = 1 + mini(int((up - drop) / maxf(1.0 - drop, 0.0001) * float(NFALL)), NFALL - 1)
+		slot = fall if fr < 0 else slot + 1000 * fall
 		out[id] = PackedInt32Array([logs, int(t.get("max", 0)), clampi(int(t.get("saw", 0)), 0, 2), int(sp * 1000.0), int(xf * 1000.0),
 			src, bd, bed, total, fr, slot])
 	return out
+
+
+## 1 + the fall frame of the log the parked vehicle let go into pile slot logs - 1, 0 when none is falling. The release
+## tick is noted when the vehicle's unload phase is past drop (the tick the sim put the log on the pile, worked back
+## from the phase); the frame then follows the sim's ticks, so the fall keeps its real pace after that cycle ends.
+static func _fall_frame(w, bid: int, def: String, logs: int, drop: float) -> int:
+	var tick := int(w.tick)
+	var tr := float(SimWorld.TICK_RATE)
+	var c: Array = _fl.get(bid, [])
+	var v = T12._vehicle(w, bid)
+	if v != null and v.get("w12") is Dictionary:
+		var vw: Dictionary = v.w12
+		var up := float(vw.get("up", 0.0))
+		if String(vw.get("st", "")) == "unload" and up >= drop and up < 1.0:
+			var sec := float(T12._vrule(String(v.def)).get("unload", 1.6))
+			var rel := tick - int(floor((up - drop) * sec * tr + 0.000001))
+			if c.size() != 2 or int(c[0]) != logs or absi(int(c[1]) - rel) > 2:
+				c = [logs, rel]
+				_fl[bid] = c
+	if c.size() != 2 or int(c[0]) != logs or int(c[1]) > tick:
+		_fl.erase(bid)
+		return 0
+	var j := int(floor(float(tick - int(c[1])) / (FALL_DT * tr) + 0.000001))
+	var n: Array = FALL_N.get(def, [])
+	if logs - 1 >= n.size() or j >= int(n[logs - 1]):
+		_fl.erase(bid)
+		return 0
+	return 1 + j
 
 
 static func _snap_of(id: int, e: Dictionary, sn: Dictionary):
@@ -144,9 +184,11 @@ static func parts(id: int, e: Dictionary, sn: Dictionary) -> Array:
 	var def := String(e.get("def", ""))
 	var out: Array = [["fr", true]]
 	var logs := clampi(int(v[0]), 0, int(v[1]) if int(v[1]) > 0 else 99)
-	var fl := int(v[10]) - 1 if int(v[9]) < 0 and int(v[10]) > 0 and FALL.has(def) else -1
-	if logs > 0 and fl >= 0:   # the log the vehicle let go is still falling into slot logs - 1
-		out.append(["fl%d_%d" % [logs - 1, mini(fl, NFALL - 1)], false])
+	var v10 := int(v[10])
+	var fl := (v10 if int(v[9]) < 0 else v10 / 1000) - 1 if FALL.has(def) else -1
+	var nfl: Array = FALL_N.get(def, [])
+	if logs > 0 and fl >= 0 and logs - 1 < nfl.size():   # the log the vehicle let go is still falling into slot logs - 1
+		out.append(["fl%d_%d" % [logs - 1, mini(fl, int(nfl[logs - 1]) - 1)], false])
 	elif logs > 0:
 		out.append(["p%d" % logs, false])
 	var bd := int(v[6])
@@ -168,5 +210,5 @@ static func parts(id: int, e: Dictionary, sn: Dictionary) -> Array:
 	out.append(["n%d_%d" % [B % C, (B / C) % 2], false])
 	var src := int(v[5])
 	var fr := int(v[9])
-	out.append([dev_name("truck" if src == 2 else "pile", int(v[10]), fr if src > 0 else -1), src == 2 and fr >= 0 and fr < 30])
+	out.append([dev_name("truck" if src == 2 else "pile", v10 % 1000, fr if src > 0 else -1), src == 2 and fr >= 0 and fr < 30])
 	return out

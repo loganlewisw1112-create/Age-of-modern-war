@@ -1,5 +1,5 @@
 {
-  "_meta": "G12 close-out timber (docs/g12/WOOD_DESIGNS.md, approved 2026-12-06): the three wood buildings, their gatherer vehicles and the vehicle rebuild entries. passable_for vehicle: the yard is open ground with a lane, so its vehicle can park and unload inside it. Used only with the Land use option (land: true); sim/systems/timber12.gd refuses the buildings otherwise. Numbers are provisional.",
+  "_meta": "G12 close-out timber (docs/g12/WOOD_DESIGNS.md, approved 2026-12-06): the three wood buildings, their gatherer vehicles and the vehicle rebuild entries. No passable_for: the building blocks every unit; only its lane (the cells from the park spot to the open edge) is open, to its own side's vehicles (sim/systems/timber12.gd lane_cells, pass12). Used only with the Land use option (land: true); sim/systems/timber12.gd refuses the buildings otherwise. Numbers are provisional.",
   "buildings": {
     "a_timber_yard": {
       "name": "Timber Yard",
@@ -14,7 +14,6 @@
       "cost": {"credits": 300, "salvage": 0, "ore": 0},
       "build_time": 20,
       "wood12": true,
-      "passable_for": ["vehicle"],
       "produces": []
     },
     "b_sawmill": {
@@ -30,7 +29,6 @@
       "cost": {"credits": 300, "salvage": 0, "ore": 0},
       "build_time": 20,
       "wood12": true,
-      "passable_for": ["vehicle"],
       "produces": []
     },
     "x_cutters_camp": {
@@ -47,7 +45,6 @@
       "cost": {"credits": 250, "salvage": 0, "ore": 0},
       "build_time": 18,
       "wood12": true,
-      "passable_for": ["vehicle"],
       "produces": []
     }
   },

@@ -72,11 +72,9 @@ Review rev12c found three faults. All three are fixed and the art was regenerate
   - The vehicle lane raised the release point above a full pile (board fact `wood12.release`, seq 2554).
   - In the building frame the release points are now Timber Yard (-1.0, 0.75, 2.45) and Cutters Camp
     (-1.417, 0.915, 2.554).
-  - The yard now draws the released log falling into its slot in 7 frames (states `fl<slot>_<frame>`): frames 0-4
-    drop it under gravity, and frames 5-6 roll it into the slot with a small bounce. After that the full pile shows.
+  - The yard now draws the released log falling into its slot (states `fl<slot>_<frame>`). After that the full pile
+    shows. The fall was redone in real time in fall12 (next section).
   - The falling log and the pile under it are one picture, so they never draw in the wrong order.
-  - The game picks the fall frame from the vehicle's unload progress between 0.75 and 1
-    (`presentation/view/wood12_bld_view.gd`).
   - Human B has no fall: its skidder drops the whole hitch on the ground.
 - **Pile logs overlapped.** The random log sizes made neighbouring pile logs overlap by up to 3.1 cm (Human A) and
   2.4 cm (Shadow). Each slot's radius is now cut so it stands 3 mm clear of the logs and skids under it. The largest
@@ -103,6 +101,56 @@ Checks after the final regen (2026-12-07):
 - Options-off hashes are unchanged.
 - The `buildings_sawing.png` fall rows were checked once by eye. The log drops from the grapple onto the pile and
   settles into its slot, and nothing passes through the pile.
+
+## The log falls in real time (fall12, 2026-12-07)
+
+The owner's review found three things wrong with the fall: it was about 3 times faster than gravity, the log drifted
+sideways in the air, and the Shadow log grew as it fell. All three are fixed.
+
+- **Straight down under real gravity.** The log drops from the release point straight down onto whatever is under
+  it: the pile top or the skids. The fall takes sqrt(2h / 9.81) seconds. From 2.0 m that is 0.65 s, not 0.4 s. It
+  does not move sideways in the air.
+- **Then it rolls into its slot.** On landing it bounces a little: it keeps 15 % of its landing speed, so up to
+  5 cm. Then it rolls over the pile to its slot, as logs do on a log deck. It leaves the landing with 30 % of its
+  landing speed sideways, speeds up going down (a rolling log), loses a little to friction, and never creeps slower
+  than 0.5 m/s. The roll is at most 1.04 m (Human A) and 0.67 m (Shadow).
+- **Frames at their real moment.** One frame every 0.1 s (two sim ticks). Each slot has as many frames as its fall
+  needs: Human A 5-15 frames (0.54-1.54 s), Shadow 6-11 frames (0.58-1.07 s). The game counts the frame from the
+  sim tick the log was let go. So the fall keeps its pace when the vehicle starts its next cycle, waits or drives
+  off, and while the yard device works (`presentation/view/wood12_bld_view.gd`, `FALL_N` and `_fall_frame`).
+- **Unload pace unchanged.** While unloading, the harwarder lets a log go every 1.65 s and the log truck every
+  1.55 s. The longest fall (1.54 s and 1.07 s) ends before the next log is let go, so no rule number changed. On the
+  outer slots the roll runs on while the crane lifts its next log.
+- **One log size.** Every pile log is now the vehicle's drawn log: Human A 4.4 m x 0.20 m radius, Shadow 3.28 m x
+  0.156 m (the log truck's log as drawn at 0.82). The log keeps one size from the grapple to its slot. The Shadow
+  pile is narrower to suit (1.65 m across) and sits centred under the release point (-1.417, 0.915). Each row rests
+  4 mm clear of the two logs under it. Sawn bundle boards are no longer than the log (Human A 4.4 m, Shadow 3.2 m).
+- **Checks.** The clearance check now samples every 0.025 s of each fall, not only the drawn frames. The landing
+  and the roll path keep 4 mm more than the 1 cm limit, so the straight steps between path points stay clear. The
+  generator fails if the picker's frame counts differ from the models'.
+
+Checks after the fall12 regen (2026-12-08, `.plan/s12/tmp/fall12/regen.log`, generator exit 0, 17 min):
+
+- WOOD12B_FALL (every 0.025 s of every fall): Timber Yard 20 slots, 189 frames, longest 1.54 s, closest to the pile
+  0.004 m (the settled slot's own gap), building 0.193 m; Cutters Camp 15 slots, 123 frames, longest 1.07 s, pile
+  0.004 m, building 0.284 m; fail=0.
+- WOOD12B_CLEAR: Timber Yard 0.030 m, Sawmill 0.027 m, Cutters Camp 0.030 m; fail=0.
+- WOOD12B_MOTION: Timber Yard grip 1.16 m, slew 13.2 deg, boom 14.0 deg; Sawmill 1.25 m; Cutters Camp 0.93 m;
+  fail=0.
+- WOOD12B_ORDER: Timber Yard 0.20 %, Sawmill 0.09 %, Cutters Camp 0.21 % (limit 0.5 %); fail=0.
+- WOOD12B_CHECK: `buildings=3 states=6556 fail=0`, 9439 files.
+- Picker in a real land match (`.plan/s12/tmp/fall12e/view_probe.gd`, 300 s after the yard is up): every fall
+  frame came at its tick (one frame per two ticks from the release), the fall ran on through the next unload cycle
+  and through the yard device's cycle, and each log settled after its slot's frame count. Human A 48 falls, Shadow 48 falls, 0 frames off
+  their tick.
+- Tests: `bash tests/run.sh --only=test_wood12,test_wood12b_art,test_art_unique12,test_land12` ->
+  `RESULT pass=35 fail=0 files=4` (two new tests: `test_fall12_drop_straight_real_gravity`,
+  `test_fall12_fall_states_exist`).
+- Options-off hashes unchanged: 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37. No rule number
+  changed, so timber in 10 minutes was not re-measured.
+- The fall rows of `buildings_sawing.png` (Human A slot 4, 16 pictures; Shadow slot 4, 12) were looked at once.
+  Human A: the log comes down straight under the grapple, lands on the pile, and lies in its slot one size all the
+  way. Shadow: the same, but the log is small at sheet size and the roll is only a few pixels.
 
 ## Timber in 10 minutes (one side, two workers, against the Machine)
 
@@ -175,12 +223,14 @@ the camp at 542 s (265 timber at 300 s). The Shadow figure above is the same run
   carried log passes over nearer pile logs (the WOOD12B_ORDER figures above).
 - The Human B cab in the clearance check is still a box (the vehicle tool lists no shape for it).
 - Clearance and motion are checked at every frame, not between frames.
-- **Fall speed.** The fall takes the last quarter of the unload cycle (Human A 0.4 s, Shadow 0.375 s), so a 2 m drop
-  is about 3 times faster than real gravity.
-- **Sideways drift.** There is one release point per yard, and the outer slots sit up to 1.25 m to the side of it, so
-  the log drifts sideways as it falls. It looks swung off the grapple.
-- **Shadow log size.** The log truck's drawn log (3.28 m) is smaller than the Camp's pile logs (4.2 m), so the log
-  grows a little while it falls.
+- Human A: when the harwarder lets go its last log, the yard device may start lifting that log off the pile while
+  it is still rolling. Fixed (2026-12-07, narrowed after review): when the Human A device's grapple reaches the
+  pile slots (device frames 10 to 17, the ones that depend on the slot) and the top log is still rolling, that log
+  settles into its slot at once (`wood12_bld_view.gd` `snap`), so the grapple never closes on a moving log. Probe
+  (Human A against the Machine computer, land use on): 36 releases, 34 full falls, 2 cut, each at frame 9 of 12 on
+  slot 10, so only the last 3 frames of the roll are skipped. The rule is for the Timber Yard only; the Shadow
+  device lifts a pile log 1.3 s after a release at the earliest and its longest fall is 1.07 s (same probe, Cutters
+  Camp: 38 releases, 38 full falls, 0 cut).
 - Overlays have no selection outline. Their shadows show only on open ground.
 - The Human B and Shadow 10-minute figures were measured at their final paces; only Human A was re-measured
   after the harwarder went to 0.8 (741). The draw order in the running game is checked only through the generator's

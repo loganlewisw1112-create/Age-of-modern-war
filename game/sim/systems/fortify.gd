@@ -457,6 +457,9 @@ static func _next_job(w: SimWorld, ln: Dictionary, e: Dictionary, busy: Dictiona
 		if int(cost.get("timber", 0)) > 0:
 			b.paid.timber = int(cost.timber)   # G12 timber
 		w.emit("ConstructionStarted", {"building_id": bid, "def": def_id, "owner": fid, "line": int(ln.id)})
+		if Construction.instant(w):   # G12 editor "Instant build": the segment stands at once; go on to the next cell
+			Construction.finish_now(w, b)
+			continue
 		ln.started.append(bid)
 		_assign(w, e, b)
 		busy[bid] = true

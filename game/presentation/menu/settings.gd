@@ -19,6 +19,7 @@ const DEFAULTS := {
 	"game": {"speed": 1.0, "edge_pan": true, "edge_pan_speed": 1.0, "health_bars": "damaged"},
 	"protocol": {"advisor": "on"},  # G7 OPSUI7 CR 1403: PROTOCOL advisor on | muted | off
 	"last_protocol": {"skip_intro": false},  # G7 CINE7 CR 1544: skip the Last Protocol opening cinematic
+	"editor": {"test_instant_build": false, "test_reveal_map": false},  # G12 ed12y: the map editor's Test Play boxes
 }
 const WINDOW_MODES := ["windowed", "borderless", "fullscreen"]
 const FPS_CAPS := [0, 30, 60, 120, 144]

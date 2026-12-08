@@ -213,6 +213,9 @@ static func _job_step(w: SimWorld, st: Dictionary, job: Dictionary) -> bool:
 	job.builders = live
 	for uid in live:
 		HotState.touch(w, int(uid))
+	if Construction.instant(w) and not live.is_empty():   # G12 editor "Instant build": every tile laid now, paid per tile
+		while int(job.next) < cells.size() and w.spend(int(job.owner), tile_cost(w, int(job.owner)), "build:rail"):
+			job.next = int(job.next) + 1
 	if working > 0 and int(job.next) < cells.size():
 		job.t = int(job.t) + working
 		if int(job.t) >= int(R().get("ticks_per_tile", 8)):

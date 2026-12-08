@@ -303,6 +303,8 @@ static func _live_in_field(w: SimWorld, fid_: int) -> int:
 ## Advance one minefield's layers; marks it done when finished (or no layer is left).
 static func _field_step(w: SimWorld, f: Dictionary) -> void:
 	var cells: Array = f.cells
+	if Construction.instant(w):   # G12 editor "Instant build": every mine of the field laid now, paid per mine
+		_lay_all_now(w, f)
 	var live := []
 	for uid in f.layers:
 		var e = w.entities.get(int(uid))
@@ -343,6 +345,30 @@ static func _field_step(w: SimWorld, f: Dictionary) -> void:
 		f.done = true
 		f.layers = []
 		w.emit("MinefieldDone", {"field": int(f.id), "owner": int(f.owner), "laid": int(f.next)})
+
+
+## Instant build: the first layer still on field f lays every remaining cell at once (same checks and cost per mine
+## as the walk; stops at the first mine the owner cannot pay for, the layers then go on as usual).
+static func _lay_all_now(w: SimWorld, f: Dictionary) -> void:
+	var by := -1
+	for uid in f.layers:
+		var e = w.entities.get(int(uid))
+		if e != null and e.order.type == "lay_field" and int(e.order.get("field", -1)) == int(f.id):
+			by = int(uid)
+			break
+	if by < 0:
+		return
+	var cells: Array = f.cells
+	var cost: Dictionary = R().get("cost_per_mine", {}) if field_cost().is_empty() else {}
+	while int(f.next) < cells.size() and w.can_afford(int(f.owner), cost) == "":
+		var s: Array = cells[int(f.next)]
+		var c := Vector2i(int(s[0]), int(s[1]))
+		f.next = int(f.next) + 1
+		if G4bMech.mine_error(w, int(f.owner), c) != "":
+			continue
+		if not cost.is_empty():
+			w.spend(int(f.owner), cost, "build:s_minefield")
+		spawn_mine(w, int(f.owner), c, String(s[2]), "land", int(f.id), by)
 
 
 static func _sweep_step(w: SimWorld, e: Dictionary, o: Dictionary) -> void:

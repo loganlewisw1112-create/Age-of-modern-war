@@ -100,6 +100,11 @@ Crusader. Everything here is behind the Land use option. A match without it has 
 - The options-off hashes, after the needs were applied, are 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29
   08f5ed47fe37. All five are equal to the previous values. Files: `.plan/s12/tmp/food12/h_123.txt` and `h_45.txt`.
 
+## Close-out (sim12f, 2026-12-07)
+- The Human A computer player no longer builds four farms in a row. Before it orders a farm it now counts the food
+  its farms will make (`Farm12.planned_rate`), not only what they made so far. In a 930 s probe it built 1 farm per
+  seed (was 4), never went hungry and sold 1967-2332 food. Details in `farm12s.md`. `food12.gd` did not change.
+
 ## Not done
 - There is no way to buy food. The orchestrator ruled (board 2255) that the owner asked only for selling, so the
   refusal text is "No food: build or work farms".

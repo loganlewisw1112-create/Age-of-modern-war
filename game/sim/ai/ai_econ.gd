@@ -44,7 +44,11 @@ static func next_build(w: SimWorld, fid: int, ctx: Dictionary) -> String:
 	if wood != "":
 		return wood
 	if barracks != "" and int(have.get(barracks, 0)) == 0:
-		return barracks
+		# ai12x: a barracks with a prerequisite (Shadow: the Tunnel Entrance) builds that first; while it goes up
+		# the rest of the order carries on (before, Shadow asked for its barracks forever and never got a site)
+		var bm := _first_missing(w, fid, barracks, have, built)
+		if bm != "":
+			return bm
 	var cap_max := Economy.cap_max_for(w, fid)
 	# planned cap counts unfinished buildings too (f.pop_cap lags a tick behind completion)
 	var cap := mini(int(ctx.cap_planned), cap_max)
@@ -58,10 +62,12 @@ static func next_build(w: SimWorld, fid: int, ctx: Dictionary) -> String:
 		if spare < _draw(defense):
 			return "" if gen_pending else power
 		return defense
-	if factory != "" and int(have.get(factory, 0)) == 0 and _reqs_built(factory, built):
-		if spare < _draw(factory):
+	# ai12x: a factory with a prerequisite (Shadow: the Weld Shop, its refinery) builds that first
+	var fm := _first_missing(w, fid, factory, have, built) if factory != "" and int(have.get(factory, 0)) == 0 else ""
+	if fm != "":
+		if spare < _draw(fm):
 			return "" if gen_pending else power
-		return factory
+		return fm
 	var fac_built := factory != "" and int(built.get(factory, 0)) > 0
 	# G2: a refinery right after the factory keeps fuel/ammo stock up (ore -> fuel + ammo)
 	if refinery != "" and int(have.get(refinery, 0)) == 0 and fac_built and _reqs_built(refinery, built):
@@ -104,6 +110,46 @@ static func _draw(def_id: String) -> int:
 	return maxi(0, -int(Content.building(def_id).get("power", 0)))
 
 
+## ai12x: def_id when every building it requires is finished; else the first required building not yet
+## started (its own prerequisites first), or "" while one is still going up. Defs without `requires` (every
+## human and Machine barracks) return def_id, so their build order is unchanged.
+static func _first_missing(w: SimWorld, fid: int, def_id: String, have: Dictionary, built: Dictionary, depth: int = 0) -> String:
+	for r in Content.building(def_id).get("requires", []):
+		var rid := String(r)
+		if int(built.get(rid, 0)) > 0:
+			continue
+		if int(have.get(rid, 0)) > 0 or depth >= 3 or not U.available(w, fid, rid):
+			return ""
+		return _first_missing(w, fid, rid, have, built, depth + 1)
+	return def_id
+
+
+## ai12x: a side whose computer player has no G6 market module (Shadow: no G6 defs, so ai_g6_sea._market never
+## runs for it) sells salvage it does not need for credits while it saves for a building it cannot pay for.
+## river_crossing_s land on: Shadow sat on 1700 salvage with < 520 credits and never built its factory.
+## Sides with a G6 def (both humans, the Machine) trade through ai_g6_sea as before: nothing changes for them.
+const SELL_GAP := 20 * SimWorld.TICK_RATE
+const SELL_BATCH := 100
+const SAL_KEEP := 300  # salvage kept on top of what the saved-for building costs (units need it too)
+static var _g6lib = null
+
+
+static func _sell_salvage(w: SimWorld, fid: int, st: Dictionary, want: String, cost: Dictionary) -> void:
+	var f: Dictionary = w.factions[fid]
+	if int(f.credits) >= int(cost.get("credits", 0)) or U.blocked(st, w, "econ:sell"):
+		return
+	var n := mini(SELL_BATCH, int(f.stock.get("salvage", 0)) - int(cost.get("salvage", 0)) - SAL_KEEP)
+	if n < 10:
+		return
+	if _g6lib == null:
+		_g6lib = load("res://sim/ai/ai_g6_lib.gd")   # looked up once, not on every call
+	if _g6lib.any_def(w, fid):
+		return
+	if U.submit(w, fid, st, {"type": "market_trade", "resource": "salvage", "amount": -n}, "econ:sell"):
+		U.log_line(st, w, "sold %d salvage on the market for %s" % [n, want])
+	U.set_backoff(st, w, "econ:sell", SELL_GAP)  # after the submit: submit skips a key that is in backoff
+
+
 static func _reqs_built(def_id: String, built: Dictionary) -> bool:
 	for r in Content.building(def_id).get("requires", []):
 		if int(built.get(String(r), 0)) == 0:
@@ -138,6 +184,7 @@ static func manage_construction(w: SimWorld, fid: int, st: Dictionary, ctx: Dict
 	if w.can_afford(fid, cost) != "":
 		if not TimberAI.timber_only(w, fid, cost):
 			st.saving_for = want  # short of timber only: no credits held back, units keep coming while the yard saws
+			_sell_salvage(w, fid, st, want, cost)
 		return
 	var key := "build:" + want
 	if U.blocked(st, w, key):

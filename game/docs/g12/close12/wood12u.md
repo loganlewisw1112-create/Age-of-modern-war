@@ -77,7 +77,9 @@ the lowest stock seen in the match (every side starts with 400).
   building is finished.
 - Shadow builds almost nothing in either run. Its computer player never finds a place for its underground
   barracks on this map, Land use on or off (its log says "no legal site found for x_underground_barracks" 13
-  times in each run). That problem is older than timber; see "Not done".
+  times in each run). That problem is older than timber. Fixed in ai12x (2026-12-07): the barracks now goes up at
+  70 s with Land use off and 99 s with it on, and the factory follows. See `docs/g12/close12/ai12x.md`. The
+  table above is from before that fix.
 - Earlier runs by wood12u (before the wood building moved ahead of the barracks, `m_*.txt` in the same folder)
   had the Human A yard at 23 s and the Human B yard at 43 s.
 
@@ -109,10 +111,12 @@ driver, yard worker, logs 2/36, the vehicle cutting, the greyed vehicle rebuild 
     tested).
   - `presentation/main.gd`: the town12 debug block still sends the removed forage order; the replacement builds
     a wood building and assigns two workers.
-- The Shadow computer player never finds a site for its underground barracks on river_crossing_s, with Land use
-  on or off. It predates timber and is not in this lane.
+- The Shadow computer player never found a site for its underground barracks on river_crossing_s. Fixed in ai12x
+  (2026-12-07, `docs/g12/close12/ai12x.md`).
 - `presentation/ui6/realism_info.gd` line 48 still has the comment "foraging" next to the land info call. Not this
   lane's file; the code is right, only the comment is old.
-- Bridge repair still costs salvage only, no timber: repair is not a building, so the cost function does not
-  reach it (`sim/systems/repair.gd`).
+- Bridge repair: fixed in sim12f (2026-12-07). With land use on it also costs timber, a quarter of the salvage
+  (75 for 300), for a side that uses timber; land use off is unchanged (`sim/systems/repair.gd`). The computer
+  player waits until it has the full 75 timber before it sends a bridge crew (`sim/ai/ai_tactics.gd`
+  manage_bridge, 2026-12-07).
 - Match numbers are with 3 timber per log, from before wood12pb's pacing and yield change (see above).

@@ -18,7 +18,8 @@ The owner asked for the map editor to get "slightly more capabilities", like the
   placed with "Built" off finishes as soon as a work crew touches it). Match cfg key `instant_build`.
 - **Reveal map**: you (every human side) see the whole map all match, no fog. Match cfg key `reveal_map`.
   This reuses the existing scenario trigger "reveal" (a whole-map reveal that is re-applied after each fog pass).
-- These two are Test Play settings for this editor session; they are not saved in the map.
+- These two are not saved in the map. The editor remembers them between sessions in the game's own user
+  settings file (section `editor`, keys `test_instant_build` and `test_reveal_map`; see ed12y below).
 
 ### Units & buildings tab
 - **Free placement** box. When it is ticked, units and buildings go down on any ground (water, rock,
@@ -76,12 +77,58 @@ Unlimited boxes and timber, top bar with Instant build and Reveal map). The Unit
 
 ## Not done
 - No tester-mode lock or passcode (dropped by the owner).
-- Instant build covers buildings made through the normal build order and foundations; walls, fieldworks and
-  other systems with their own build steps keep their own speed.
-- Reveal map shows the map to human sides only; computer players keep their fog.
-- Free placement is not applied to Live mode placing (Live keeps its rules).
-- The Test Play boxes are not remembered between editor sessions.
+- Reveal map shows the map to human sides only. Computer players keep their fog, so they still play fair.
+  This is on purpose and stays.
 
 Changed in the final regression (2026-12-07): with the two boxes in the top bar, the bar ran off the screen at UI scale
 150% (`test_ui_fit`: 1432 px wide on a 1280 px screen). The boxes moved into a pop-up under one **Play options** button.
 They work as before, and the fit tool reports no issues on the editor at 75, 100 and 150%.
+
+## ed12y: the gaps closed (2026-12-07)
+
+### Instant build now covers everything a player builds
+With the match cfg key `instant_build` (Test Play box **Instant build**), for every player, human or computer:
+- buildings and foundations (as before), and the understrike entrance;
+- fortification lines (walls, gates, towers laid with a line order): every segment stands on the next fortify tick
+  after the line is ordered, when a builder on the line takes its next job (`fortify.gd`);
+- fieldworks: they are built through the normal build step, so a crew finishes one on the first touch;
+- rail: the whole line is laid at once once an engineer is on the job, each tile still paid for (`rail.gd`);
+- minefields: every mine is laid at once, each still paid for; if the money runs out the engineers go on as
+  usual (`mines.gd`);
+- bridge layer: the span is down on the next tick (`mobility.gd`);
+- hangars, hangar upgrades and the extra airstrip: ready on the next airfield pass (`airfield.gd`);
+- understrike: a new floor is dug at once, rooms are ready at once, a bored exit and a rear stairway open on the
+  next pass (each still needs bunker power and a working shaft, as always; a borer that bores an exit waits out
+  only its cooldown, not the bore time it skipped), dig plans on a floor are dug and fitted in one pass
+  (`understrike11.gd`, `understrike_floor11.gd`, `understrike_works11.gd`);
+- command-network facility upgrades: done at once (`cn_facility.gd`).
+Every one of these asks `Construction.instant(w)`. The key is absent in a normal match, so nothing changes there.
+- a wall turret the facility rebuilds by itself after it is lost: the site is up at once, paid as usual, with no
+  job for an engineer (`wallturret7.gd`; fix round 2026-12-07).
+Not covered: the farm, food, repair and timber systems (other lanes own them).
+
+### Free placement in Live
+With **Free placement** ticked, placing while Live runs skips the ground and overlap rules too. The Live unit is
+marked like a freely placed map unit, so it is not pushed out of water or rock. The map itself is not changed.
+With the box off, a building placed while Live runs now needs buildable ground under its whole footprint (the
+same ground rule the map check uses). Before the fix round it went down anywhere, water included.
+
+### The Test Play boxes are remembered
+Ticking or unticking a box saves it at once in the user settings file. The next editor session starts with the
+same ticks. A headless run (tests, tools) starts with both off and never writes the player's file.
+
+### Checks
+- New test file `tests/test_ed12y.gd` (18 tests): instant build for a wall line, rail (15 tiles, all paid), a
+  minefield (every mine laid), the bridge layer, a hangar, understrike (entrance, new floor, room) and a facility
+  upgrade, each against the same order with the option off; Live free placement (off: refused in water; on: the
+  soldier stands in the pond after 30 Live ticks, the map is unchanged); the same for a building (Company HQ);
+  the boxes come back ticked in a new session, feed the Test Play cfg, and an unticked box stays off.
+  Fix round and review (2026-12-07): the hangar upgrade, the extra airstrip, a bored exit, the borer's lock-out,
+  the rear stairway and a dig plan, each on and off; the facility's own wall turret rebuild under Instant build;
+  a Live building refused on water and on another building with the box off, placed with it on.
+- RESULT test_ed12y pass=18 fail=0
+- RESULT test_editor12x, test_ed12y, the four older editor test files, test_fort, test_fieldworks, test_rail,
+  test_mines, test_mobility, test_airfield, test_airfield_g6, test_understrike11, test_understrike_works11,
+  test_facility71 and the seven tests that use the settings store (22 files): pass=184 fail=0, TESTS OK
+- RESULT options-off hashes: 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37 (all five equal)
+- RESULT editor fit (1280x720 to 3440x1440, UI scale 75, 100, 150 %): FIT RESULT screens=12 controls=1164 issues=0

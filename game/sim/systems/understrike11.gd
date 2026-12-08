@@ -380,7 +380,8 @@ static func available_module_floors(entrance: Dictionary) -> Array:
 
 
 static func _install_room(w: SimWorld, floor: Dictionary, type: String) -> void:
-	floor.room = {"id": w._new_id(), "type": type, "remaining_ticks": ROOM_BUILD_TICKS}
+	var ticks := 0 if SimWorld.Construction.instant(w) else ROOM_BUILD_TICKS   # G12 editor "Instant build": the room is ready at once
+	floor.room = {"id": w._new_id(), "type": type, "remaining_ticks": ticks}
 
 
 static func excavation_status(w: SimWorld, id: int) -> String:
@@ -427,6 +428,10 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 				floor.boring = {"cell": site, "ticks": duration, "total": duration, "borer": int(borer.id)}
 				if bdef.has("understrike_bore_cooldown"):
 					borer.bore_ready_at = w.tick + duration + int(bdef.understrike_bore_cooldown)
+			if SimWorld.Construction.instant(w):   # G12 editor "Instant build": the exit opens on the next pass
+				floor.boring.ticks = 1
+				if not borer.is_empty() and Content.unit(String(borer.def)).has("understrike_bore_cooldown"):
+					borer.bore_ready_at = w.tick + 1 + int(Content.unit(String(borer.def)).understrike_bore_cooldown)   # only its cooldown
 			_track(w, entrance)
 			w.emit("UnderstrikeBreakthroughStarted", {"building_id": id, "floor_id": floor.id,
 				"cell": floor.boring.cell})
@@ -523,7 +528,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		"depth": depth,
 		"owner": int(cmd.issuer),
 		"rock": rock,
-		"remaining_ticks": ticks_per_level * depth,
+		"remaining_ticks": 0 if SimWorld.Construction.instant(w) else ticks_per_level * depth,   # G12 editor "Instant build": dug on the next pass
 		"total_ticks": ticks_per_level * depth,   # G12: so the floor map can show how far the new floor is dug
 	}
 

@@ -547,6 +547,9 @@ static func tick_floor(w: SimWorld, entrance: Dictionary, floor: Dictionary, pow
 	if w.tick % 2 == 1 and U.wing_online(floor, "utility"):
 		rate += 1
 	rate += U._borer_support(floor, "dig_work")   # G12: a works borer on the floor digs its plans faster
+	var instant := SimWorld.Construction.instant(w)   # G12 editor "Instant build": every tile dug and fitted in this pass
+	if instant:
+		rate = 1 << 20
 	var state := {}
 	for work in works:
 		match String(work.state):
@@ -554,6 +557,14 @@ static func tick_floor(w: SimWorld, entrance: Dictionary, floor: Dictionary, pow
 				if state.is_empty():
 					state = cells_state(floor)
 				_dig(w, entrance, floor, work, state, rate)
+				var dug := -1
+				while instant and String(work.state) == "digging" and int(work.done) > dug:
+					dug = int(work.done)
+					_dig(w, entrance, floor, work, state, rate)
+				if instant and String(work.state) == "fitting":
+					work.erase("fit_ticks")
+					work.state = "done"
+					_finished(w, entrance, floor, work)
 			"fitting":
 				work.fit_ticks = maxi(0, int(work.fit_ticks) - rate)
 				if int(work.fit_ticks) == 0:

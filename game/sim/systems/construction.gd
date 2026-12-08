@@ -309,9 +309,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 				b.facing_i = int(cmd.facing_i)  # read by Airfield.layout / strip layout; absent = facing 0 (G5)
 			w.emit("ConstructionStarted", {"building_id": bid, "def": def_id, "owner": fid})
 			_order_builders(w, cmd, bid)
-			if bool(w.cfg.get("instant_build", false)):   # G12 map editor Test Play "Instant build": done at once
-				b.hp = float(b.max_hp)
-				_finish(w, b)
+			if instant(w):   # G12 map editor Test Play "Instant build": done at once
+				finish_now(w, b)
 		"assist_build":
 			_order_builders(w, cmd, int(cmd.target_id))
 		"cancel_building":
@@ -365,13 +364,25 @@ static func build_step(w: SimWorld, e: Dictionary) -> void:
 		var bp := float(Content.unit(e.def).get("build_power", 1.0))
 		var bt := maxf(float(Content.building(b.def).get("build_time", 1)) * w.econ("build_time_mult"), 0.001)  # G3a profile
 		var before := float(b.progress)
-		var after := 1.0 if w.cfg.has("instant_build") and bool(w.cfg.instant_build) else minf(1.0, before + bp * SimWorld.DT / bt)   # G12 editor "Instant build": a placed foundation finishes on the first touch
+		var after := 1.0 if instant(w) else minf(1.0, before + bp * SimWorld.DT / bt)   # G12 editor "Instant build": a placed foundation finishes on the first touch
 		b.progress = after
 		b.hp = minf(float(b.max_hp), float(b.hp) + (after - before) * float(b.max_hp) * 0.9)
 		if after >= 1.0 - 0.000001:
 			_finish(w, b)
 	else:
 		approach(w, e, b)
+
+
+## G12 map editor Test Play "Instant build" (match cfg instant_build). Every system with its own build steps asks this;
+## the key is absent in ordinary matches, so they run exactly as before.
+static func instant(w: SimWorld) -> bool:
+	return w.cfg.has("instant_build") and bool(w.cfg.instant_build)
+
+
+## Instant build: building b is complete now, at full health.
+static func finish_now(w: SimWorld, b: Dictionary) -> void:
+	b.hp = float(b.max_hp)
+	_finish(w, b)
 
 
 ## Completes building b (the last build step; G12 "Instant build" calls it as soon as the foundation is placed).

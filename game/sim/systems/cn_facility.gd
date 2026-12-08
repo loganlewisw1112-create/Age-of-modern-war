@@ -1561,7 +1561,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			var kind := String(cmd.get("kind", ""))
 			var tier: Dictionary = {} if upgrade_reason(w, F, kind, fid) != "" else _ups()[kind][up_tier(F, kind)]
 			if not tier.is_empty() and w.spend(fid, tier.get("cost", {}), "fac_upgrade"):
-				if float(tier.get("build_s", 0.0)) > 0.0:
+				if float(tier.get("build_s", 0.0)) > 0.0 and not SimWorld.Construction.instant(w):   # G12 editor "Instant build": upgrade at once
 					F["g71upq"] = {"kind": kind, "left": float(secs(tier.build_s))}   # built over build_s (x training mult)
 					w.emit("CnFacUpgradeStarted", {"fac": int(F.id), "owner": int(F.owner), "kind": kind, "tier": up_tier(F, kind) + 1})
 				else:

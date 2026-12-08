@@ -118,8 +118,16 @@ func _dev_checks(id: String) -> void:
 		var fc := WB.fall_clear(id)
 		for l in fc.lines:
 			print(l)
-		print("WOOD12B_FALL %s slots=%d frames=%d pile_worst=%.3f at %s bld_worst=%.3f at %s fail=%d (limits: pile and skids 0.01 m, building 0.02 m, or the settled slot's gap if less, never below 0); pile's own settled worst %.3f at %s" % [id, WB.pile_slots(id).size(), WB.NFALL, fc.pile, fc.pile_at, fc.bld, fc.bld_at, fc.fail, fc.self, fc.self_at])
-		fails += int(fc.fail)
+		var fn: Array = []
+		var tmax := 0.0
+		for k in WB.size_of(id):
+			fn.append(WB.fall_n(id, k))
+			tmax = maxf(tmax, WB.fall_time(id, k))
+		var vf := 0 if (WV.FALL_N.get(id, []) as Array) == fn else 1   # the picker's frame counts (fall12)
+		if vf > 0:
+			print("WOOD12B_FALL_VIEW %s presentation/view/wood12_bld_view.gd FALL_N must be %s" % [id, str(fn)])
+		print("WOOD12B_FALL %s slots=%d frames=%d longest=%.2f s pile_worst=%.3f at %s bld_worst=%.3f at %s fail=%d (limits: pile and skids 0.01 m, building 0.02 m, or the settled slot's gap if less, never below 0); pile's own settled worst %.3f at %s" % [id, WB.pile_slots(id).size(), fn.reduce(func(a, b): return a + b, 0), tmax, fc.pile, fc.pile_at, fc.bld, fc.bld_at, int(fc.fail) + vf, fc.self, fc.self_at])
+		fails += int(fc.fail) + vf
 
 
 ## The scene of building id seen from side f into S (static part plus the given part tagged OBJ); veh: the parked
@@ -157,7 +165,7 @@ static func parts(id: String) -> Array:
 		out.append(["p%d" % n, {"part": "pile", "n": n}, false, pc])
 	if WB.REL.has(id):   # fl<k>_<fr>: the k logs on the pile and log k falling into its slot (wood12b7)
 		for k in WB.size_of(id):
-			for fr in WB.NFALL:
+			for fr in WB.fall_n(id, k):
 				out.append(["fl%d_%d" % [k, fr], {"part": "fall", "k": k, "f": fr}, false, pc])
 	var tb: Vector2 = WB.TABLE[id][0]
 	var tc := Vector3(tb.x, tb.y, 0.0)
@@ -242,7 +250,7 @@ func _building(out: Dictionary, id: String, size: int, side: String, rots: Array
 	var entry := {"size": size, "pivot": [int(po.x), int(po.y)], "fw": w, "fh": h, "states": {},
 		"g6": {"variants": "rot", "faction": side},
 		"w12": {"nf": WB.NF, "seg": WB.SEG, "slot0": WB.SLOT0, "slot1": WB.SLOT1, "ks": WB.KS, "bundle_cap": WB.bundle_cap(id),
-			"pile": WB.size_of(id), "truck_slots": WB.truck_slots(id).size(), "lane_dy": {}, "nfall": WB.NFALL if WB.REL.has(id) else 0,
+			"pile": WB.size_of(id), "truck_slots": WB.truck_slots(id).size(), "lane_dy": {}, "nfall": WV.FALL_N.get(id, []), "fall_dt": WV.FALL_DT,
 			"picker": "presentation/view/wood12_bld_view.gd"}}
 	var bytes := 0
 	var n_states := 0
@@ -686,9 +694,9 @@ func _contact(out: Dictionary, dir: String) -> void:
 		if WB.REL.has(id):   # wood12b7: the released log falling into bottom-row slot 4 and into the last slot, then settled
 			for ks: int in [4, mx - 1]:
 				var fall: Array = []
-				for fr in WB.NFALL:
+				for fr in WB.fall_n(id, ks):
 					fall.append(_compose(out, id, 0, ["fl%d_%d" % [ks, fr], "s0", dr], false))
 				fall.append(_compose(out, id, 0, ["p%d" % (ks + 1), "s0", dr], false))
 				rows2.append(fall)
 	_sheet(rows, dir.path_join("buildings.png"), "empty, filling, full, vehicle parked, holding by a busy saw, lowering")
-	_sheet(rows2, dir.path_join("buildings_sawing.png"), "per building: device cycle from the pile, one board pass; A and X: a log falling into slot 4 and into the last slot (7 frames, then settled)")
+	_sheet(rows2, dir.path_join("buildings_sawing.png"), "per building: device cycle from the pile, one board pass; A and X: a log falling into slot 4 and into the last slot (one frame each 0.1 s, then settled)")
