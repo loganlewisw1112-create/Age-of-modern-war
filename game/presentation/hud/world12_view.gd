@@ -2,6 +2,7 @@ extends Node2D
 ## G12 close-out: what the player sees of the Forge languages and the ecology in a match. No new sprite art.
 ##   Barks (option languages): a ForgeBark from one of the player's units, or from a unit the player can see, shows
 ##     over it for a few seconds: the unit's name and its line in its language, the English subtitle under it.
+##     The bark follows the unit while it moves, and stays where the unit died (draw12z, follow_barks).
 ##     At most MAX_BARKS at once (the sim already limits how often a side speaks).
 ##   Intercepts: a ForgeIntercept heard by the player's side goes to the alerts feed (the message log) with what the
 ##     side makes out of it and the word it learned.
@@ -143,6 +144,7 @@ func _process(dt: float) -> void:
 			if float(b.until) > _clock:
 				keep.append(b)
 		barks = keep
+		follow_barks()
 		queue_redraw()
 	if not (_eco and eco_shown):
 		return
@@ -166,7 +168,8 @@ func _on_events(evs: Array) -> void:
 				if int(ev.get("owner", -1)) != pf and not mv.cell_visible(Vector2i(floori(p.x), floori(p.y))):
 					continue
 				var nm := String(ev.get("name", ""))
-				barks.append({"pos": p, "head": ("%s: %s" % [nm, String(ev.native)]) if nm != "" else String(ev.native),
+				barks.append({"pos": p, "id": int(ev.get("id", -1)), "owner": int(ev.get("owner", -1)),
+					"head": ("%s: %s" % [nm, String(ev.native)]) if nm != "" else String(ev.native),
 					"sub": "\"%s\"" % String(ev.subtitle), "until": _clock + BARK_S})
 				while barks.size() > MAX_BARKS:
 					barks.pop_front()
@@ -175,6 +178,54 @@ func _on_events(evs: Array) -> void:
 				if int(ev.get("listener", -1)) == pf and hud != null and hud.has_method("notify"):
 					for ln in intercept_lines(ev):
 						hud.notify(ln, Color(0.72, 0.84, 1.0))
+
+
+## G12 close-out (draw12z): a bark follows its unit for its BARK_S seconds. Each frame it takes the point where the
+## entity layer drew the unit this frame (smooth, between sim steps); when the unit was not drawn, its sim position.
+## An enemy unit is followed only while the player can see it (else the bark stays where it was last seen, so it
+## gives nothing away). When the unit dies (it leaves the world) the bark stays where the unit was last drawn.
+## The world is read only between steps (mv.world_readable()); in a step the last known point is kept.
+func follow_barks() -> void:
+	var w = _world()
+	var readable: bool = w != null and mv.has_method("world_readable") and mv.world_readable()
+	var pf := int(mv.get("player_fid")) if mv.get("player_fid") != null else -1
+	var want: Dictionary = {}   # unit id -> barks that follow it
+	for b in barks:
+		var id := int(b.get("id", -1))
+		if id < 0:
+			continue
+		if readable:
+			var e = w.entities.get(id)
+			if e == null or String(e.get("kind", "unit")) != "unit" or float(e.get("hp", 1.0)) <= 0.0:
+				b["id"] = -1   # dead: stays put (its last drawn point, else its last position)
+				continue
+			var p: Vector2 = e.pos
+			b["seen"] = int(b.get("owner", -1)) == pf or not mv.has_method("cell_visible") \
+				or mv.cell_visible(Vector2i(floori(p.x), floori(p.y)))
+			if bool(b.seen):
+				b["pos"] = p
+		b.erase("sp")
+		if bool(b.get("seen", true)):
+			if not want.has(id):
+				want[id] = []
+			(want[id] as Array).append(b)
+	if want.is_empty():
+		return
+	var el = mv.get("entity_layer")
+	if el == null or not (el.get("vis_units") is Array):
+		return
+	var vu: Array = el.vis_units
+	var vs: PackedVector2Array = el.vis_sp
+	for i in mini(vu.size(), vs.size()):
+		var bs = want.get(int((vu[i] as Dictionary).get("id", -1)))
+		if bs != null:
+			for b in bs:
+				b["sp"] = vs[i]
+
+
+## The canvas point a bark is drawn over: the unit's drawn point when follow_barks found one, else its position.
+func bark_point(b: Dictionary) -> Vector2:
+	return (b.sp as Vector2) if b.has("sp") else mv.world_to_screen(b.pos)
 
 
 ## The message-log lines for an intercept: the line as heard, then what the side makes of it and the word it
@@ -207,7 +258,7 @@ func _draw() -> void:
 		return
 	var font: Font = ThemeDB.fallback_font
 	for b in barks:
-		var at: Vector2 = mv.world_to_screen(b.pos) + Vector2(0, -52)
+		var at: Vector2 = bark_point(b) + Vector2(0, -52)
 		var hw := font.get_string_size(String(b.head), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		var sw := font.get_string_size(String(b.sub), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		var wd := maxf(hw, sw) + 12.0

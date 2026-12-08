@@ -1259,6 +1259,11 @@ static func _figure(res: Dictionary, id: String, b: Dictionary, lb: Dictionary) 
 			"note": "rebuilt figure: the ANIM12 soldier frames follow the old columns; <name>_nvg_down follows them"}
 	e["rebuilt12"] = {"model": "%s::draw" % String(lb.file), "refs": (u.get("refs", []) as Array).duplicate(),
 		"scale_note": String(u.get("scale_note", "")), "base": String(b.group)}
+	# The label says what is drawn now, not what the old picture carried (crews lost their fieldworks).
+	if e.get("g12_fit") is Dictionary:
+		for le in fitting_lib().get("LIST"):
+			if String(le[0]) == id:
+				e["g12_fit"]["fitting"] = String(le[1])
 	res.entry = e
 	res.ok = true
 	res.log.append("RB %s figure %s cell=%dx%d frames=%d (old %d) sheets=%d states=%d off=%s base=%s" % [id, String(lb.file).get_file(), fw, fh,

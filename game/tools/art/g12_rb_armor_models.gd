@@ -164,7 +164,10 @@ static func _scaled(fn: Callable, S: Array, T: Dictionary, a: Dictionary, k: flo
 # ------------------------------------------------------------------ running gear
 ## Belt centre line round the running gear, in (x, z): bottom run (front to rear), up round the rear wheel, top run
 ## (rear to front) over the return rollers, down round the front wheel. Links travel along it in this order.
-static func _tpath(g: Dictionary) -> PackedVector2Array:
+## art12z: sag = true (move and turn frames): the top run hangs between its supports (rear wheel, each return
+## roller, front wheel) in a shallow curve, deepest mid-span, as on the roster crawlers (g12_roster_models_veh._sag12:
+## 5 % of the span, 0.04 to 0.1 m). Idle and the other frames keep the straight run.
+static func _tpath(g: Dictionary, sag := false) -> PackedVector2Array:
 	var th: float = g.th
 	var wx: Array = g.wheels
 	var p := PackedVector2Array()
@@ -175,6 +178,29 @@ static func _tpath(g: Dictionary) -> PackedVector2Array:
 	for i in 8:
 		var t := deg_to_rad(lerpf(235.0, 90.0, float(i) / 7.0))
 		p.append(Vector2(rr.x + cos(t) * (rr.z + th * 0.5), rr.y + sin(t) * (rr.z + th * 0.5)))
+	if sag:
+		var x0 := rr.x
+		var x1 := fr.x
+		var z0 := rr.y + rr.z + th * 0.5
+		var z1 := fr.y + fr.z + th * 0.5
+		var sup: Array = [x0]
+		var ret: Array = (g.get("ret", []) as Array).duplicate()
+		ret.sort()
+		for x in ret:
+			if float(x) > x0 + 0.2 and float(x) < x1 - 0.2:
+				sup.append(float(x))
+		sup.append(x1)
+		for j in sup.size() - 1:
+			var a: float = sup[j]
+			var b: float = sup[j + 1]
+			var dip := clampf(0.05 * (b - a), 0.04, 0.1)
+			for q in 4:
+				var u := float(q + 1) / 5.0
+				var x := lerpf(a, b, u)
+				var zt := lerpf(z0, z1, (x - x0) / maxf(0.001, x1 - x0))
+				p.append(Vector2(x, zt - dip * 4.0 * u * (1.0 - u)))
+			if j < sup.size() - 2:
+				p.append(Vector2(b, lerpf(z0, z1, (b - x0) / maxf(0.001, x1 - x0))))
 	for i in 8:
 		var t := deg_to_rad(lerpf(90.0, -55.0, float(i) / 7.0))
 		p.append(Vector2(fr.x + cos(t) * (fr.z + th * 0.5), fr.y + sin(t) * (fr.z + th * 0.5)))
@@ -190,7 +216,7 @@ static func _track(S: Array, T: Dictionary, a: Dictionary, g: Dictionary, s: flo
 	var th: float = g.th
 	var D := _dist(a)
 	var mv := _moving(a)
-	var path := _tpath(g)
+	var path := _tpath(g, mv)
 	var n := path.size()
 	var bt := M.part(S, 0)
 	var tcol: Color = g.get("col", TRK)

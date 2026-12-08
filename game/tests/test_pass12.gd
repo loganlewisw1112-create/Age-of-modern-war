@@ -83,6 +83,15 @@ func test_lane_cells_are_a_dead_end_inside_the_building() -> void:
 		check_eq(int(lanes[0][1]), _team(w, 0), "%s: owned by side 0's team" % fac)
 		var own := _team(w, 0)
 		var foe := _team(w, 1)
+		# Owner 2026-12-08: the lane is shut while its vehicle is parked. Only the park cell stays a gate; the cells
+		# out to the edge are building cells until the timber vehicle drives through.
+		check(not T12.lane_open(w, bid), "%s: the lane is shut while the vehicle is parked" % fac)
+		check_eq(Movement.gate_at(w, cells[0]).get("team", -9), own, "%s: the park cell stays a gate of the own team" % fac)
+		for k in range(1, cells.size()):
+			check(not Movement.is_passable(w, cells[k], "vehicle", own), "%s: shut lane cell %s blocks own vehicles" % [fac, str(cells[k])])
+			check(not Movement.is_passable(w, cells[k], "vehicle", foe), "%s: shut lane cell %s blocks enemy vehicles" % [fac, str(cells[k])])
+		T12._lane_set(w, b, true)
+		check(T12.lane_open(w, bid), "%s: the lane opens for its vehicle" % fac)
 		for c in cells:
 			check_eq(Movement.gate_at(w, c).get("team", -9), own, "%s: gate of the own team on %s" % [fac, str(c)])
 			check(Movement.is_passable(w, c, "vehicle", own), "%s: own vehicles may use lane cell %s" % [fac, str(c)])

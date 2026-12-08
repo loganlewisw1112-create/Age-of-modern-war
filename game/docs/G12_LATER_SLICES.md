@@ -343,24 +343,63 @@ run `.plan/s12/tmp/orch/full/fin2*`). One test group's Godot process ran out of 
 groups running at once; the rest of that group was rerun alone and passed. Options-off state hashes on five seeds:
 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37, the same as before the round.
 
+**Last items round (2026-12-08)**
+The owner asked for every item under "Still not done" to be fixed. Seven lanes, then six read-only reviewers
+(each finding proven), then six fix lanes.
+- Weapon crews (owner): no sandbags, crates or other fieldworks travel with a mobile team, and nothing moves by
+  itself. Every item (gun, tripod, spare barrel, ammunition can, rocket tube, rocket carrier) is in a man's hands
+  or on a man's back in every moving frame, drag and carry frames included; set down only when the team stops.
+  A generator check counts the kit in all 842 crew frames: none lost, none made. [art12z.md](g12/close12/art12z.md)
+- Art: ace numbers whole on their plate in every frame; the upper track run sags on every tracked vehicle with a
+  visible run (borers, Machine, the Feller-Skidder); muzzle points come from each model's barrel tip (447 rows).
+  Forward Repair and Patron Office are redrawn at 3 tiles. [small12z.md](g12/close12/small12z.md)
+- Computer player, waves (wave12): mission parties check the guns the side knows about along the path they will
+  walk, keep a minimum distance for reconnaissance, and an escort lets go of every soldier when its job starts or
+  ends. [wave12.md](g12/close12/wave12.md)
+- Computer player, economy (econ12; owner choice "Tactical AI only"): with tactical_ai on it keeps building units
+  while it saves and builds catalog units; ordinary matches are unchanged. A losing side now gets its first
+  factory (330 s on the seed that had none). With land use on, Shadow sells salvage only while the shared price is
+  at least 80% of base. [econ12.md](g12/close12/econ12.md)
+- Drawing (draw12z): unit, turret, wreck, building, effect, shadow, spin, timber-layer and airfield-tile sheets
+  are built off the main thread; barks follow their unit. [draw12z.md](g12/close12/draw12z.md)
+- Scenario writer (world12z): a Map Editor map can bring its own units, buildings, triggers and win rule (switch
+  on the Map page). The scenario's objectives decide the result; if the map's win rule is met first the scenario
+  ends won or lost with that reason shown. [world12z.md](g12/close12/world12z.md)
+- Hunting (hunt12; owner's option A): with ecology and land use on, idle foot units take food from grazers and
+  browsers at each ecology step (a quarter of the herd, at most 2 animals), and the herd shrinks.
+  [hunt12.md](g12/close12/hunt12.md)
+- Timber lane: shut unless the timber vehicle is moving through it, with or without a driver; another own vehicle
+  ordered into the building goes to the open ground beside it. Timber per 10 minutes before and after: Human A
+  705 and 685, Human B 597 and 597, Shadow 492 and 557. [small12z.md](g12/close12/small12z.md)
+- Helicopters: one that lands beside its busy pad is refuelled there and hops onto the pad when it frees; a player
+  order to land elsewhere, move or attack ends that wait.
+
+- Owner decisions 2026-12-08: the timber lane stays shut while its vehicle is parked (`test_pass12` now expects
+  that, and still checks the open lane), and the Badger's thicker roof gun is on (its idle picture changed, cell
+  92x74 to 92x76, muzzle point now on the gun).
+
+Full regression after this round: all 302 test files (301 with tests), 2,309 tests, 0 failures (2026-12-08, run
+`.plan/s12/tmp/orch/full/fin3*`; two groups crashed on memory and were rerun alone; `test_thread`'s speed check
+failed once under load and passed alone). The lane test, the Badger tests and the art tests were run again after
+the two owner decisions (77 tests, 0 failures). Options-off hashes unchanged: `6ee9c0407535 9e73727e09b4
+6520b431c8fe 9dfd6f4aef29 08f5ed47fe37`.
+
 **Still not done**
-- Computer player: 53% of planned waves strike (the goal was two thirds); with every option on it launches 28 waves
-  against 36; while it saves for the next stage it builds no units unless attacked. Mission parties mostly die on
-  the way in; a larger-party try made it worse and was undone.
-- Art: ace numbers half hidden by the rifle in the front rows; track sag only on the Seismic Crawler; muzzle points
-  set by rule, not per gun; Forward Repair and Patron Office still small beside their vehicles; a few crew frames
-  still touch a crate (HMG 10, and the MG gunner's hand at the feed can).
-- Drawing: turret, wreck and building sheets are still built on the main thread; a unit can show its stand-in icon
-  for up to about 1 s.
-- Scenario writer: a Map Editor map brings only its land and player starts.
-- Languages and ecology: barks do not follow a moving unit; animals change nothing in play.
-- The computer never builds the catalog units.
-- A helicopter that landed beside its pad stays there until its next flight.
-- Timber lane: an own vehicle can clip the lane's mouth cell for a moment (the lane is open to its own side).
-- Log fall: a log's last roll can overlap the crane's next lift; a log the crane takes early skips its last 3 frames.
-- Computer player: on one probe seed (seed 2, land use on) a side that is losing has no factory by 600 s.
-- Shadow computer selling salvage while it saves holds the shared salvage price at its floor for every side
-  (owner to judge; [ai12x.md](g12/close12/ai12x.md)).
+- Computer player: 59% of planned waves strike with tactical_ai on (the goal was two thirds). Missions are few (3
+  in 12 side-matches), so the "reach the target alive" numbers are small samples.
+- Computer player: with tactical_ai on, building units while saving costs research (Human A v Machine, six seeds:
+  18 projects before, 12 after). Catalog units come late, often after 15 minutes, and Human B and Shadow have
+  none. In ordinary matches the computer still builds no units while it saves and no catalog units (owner choice).
+- Drawing: map decor, POIs and the stand-in icons are still read on the main thread when first needed; a unit can
+  still show its stand-in icon for about 0.4 to 1.1 s when many unit types appear at once.
+- Art: the QRF VTOL muzzle tip is 3 to 5 px off in two facings. Older units without a 3D model keep rule-set
+  muzzle points.
+- Scenario writer: Hard and Easy scale only the scenario's own forces, not the map's units; a map trigger or the
+  headquarters rule can still end the match before the scenario decides (the report says so).
+- Hunting numbers, the food numbers and the redrawn Forward Repair and Patron Office are first versions the owner
+  has not looked at in game.
+- Timber: Human A is down 20 in 10 minutes after the lane change (cause not traced). The park cell on the
+  building's edge stays open, and only move orders are sent round a shut lane.
 
 ## Owed from the first slice
 

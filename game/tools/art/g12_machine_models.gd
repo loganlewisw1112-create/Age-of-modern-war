@@ -309,7 +309,10 @@ static func _blades12(pt: Dictionary, T: Dictionary, c: Vector3, r: float, blade
 static func _track(S: Array, T: Dictionary, f0: float, f1: float, rc: float, w: float, h: float, col := Color8(46, 46, 42)) -> void:
 	var pt := M.part(S, 0)
 	var tr: Array = L.rp(col)
-	L.bx(pt, T, f0, f1, rc - w * 0.5, rc + w * 0.5, 0.0, h, tr, Vector3(h * 0.7, h * 0.7, 0.0), {"edge": false})
+	if _mov():   # art12z: on the move and turn frames the belt's upper run hangs between its supports (V._sag12)
+		V._belt12(S, T, f0, f1, rc, w, h)
+	else:
+		L.bx(pt, T, f0, f1, rc - w * 0.5, rc + w * 0.5, 0.0, h, tr, Vector3(h * 0.7, h * 0.7, 0.0), {"edge": false})
 	var s := signf(rc) if rc != 0.0 else 1.0
 	var n := maxi(2, int(round((f1 - f0 - h * 1.4) / 0.6)))
 	# MOTION12: one move cycle runs the belt one link pitch; the road wheels roll on the belt, so with a rolling
@@ -335,9 +338,9 @@ static func _track(S: Array, T: Dictionary, f0: float, f1: float, rc: float, w: 
 				var a1 := ph + TAU * (j + 1) / 6.0
 				M.dline(pt, T, Vector3(f + cos(a0) * rw, rc + s * (w * 0.5 + 0.02), h * 0.45 + sin(a0) * rw),
 					Vector3(f + cos(a1) * rw, rc + s * (w * 0.5 + 0.02), h * 0.45 + sin(a1) * rw), tr[1] if j % 2 == 0 else tr[0], Vector3(0, s, 0))
-	M.dline(pt, T, Vector3(f0 + h * 0.7, rc + s * (w * 0.5 + 0.02), h - 0.02), Vector3(f1 - h * 0.7, rc + s * (w * 0.5 + 0.02), h - 0.02),
-		tr[3], Vector3(0, s, 0))
 	if not _mov():
+		M.dline(pt, T, Vector3(f0 + h * 0.7, rc + s * (w * 0.5 + 0.02), h - 0.02), Vector3(f1 - h * 0.7, rc + s * (w * 0.5 + 0.02), h - 0.02),
+			tr[3], Vector3(0, s, 0))
 		return
 	var sp := 0.35 if _turn() != 0.0 and signf(rc) == -_turn() else 1.0
 	var pitch := clampf(h * 1.1, 0.3, 0.6)
@@ -350,7 +353,7 @@ static func _track(S: Array, T: Dictionary, f0: float, f1: float, rc: float, w: 
 		var x1 := minf(x + pitch * 0.45, b)
 		if x1 > x0:   # MOTION12: the slack upper run sags between the end wheels and a ripple runs along it
 			var xm := (x0 + x1) * 0.5
-			var zt := h + 0.01 - 0.05 * h * sin(PI * clampf((xm - a) / (b - a), 0.0, 1.0)) + 0.03 * h * sin(TAU * ((xm - a) / (2.0 * pitch) - _ph() * sp))
+			var zt := V._sag12(xm, f0, f1, h) + 0.01   # art12z: on the sagging belt
 			M.dpoly(pt, T, [Vector3(x0, rc - w * 0.46, zt), Vector3(x1, rc - w * 0.46, zt), Vector3(x1, rc + w * 0.46, zt),
 				Vector3(x0, rc + w * 0.46, zt)], LINK, Vector3(0, 0, 1))
 		x += pitch

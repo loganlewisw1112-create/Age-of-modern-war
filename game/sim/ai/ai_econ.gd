@@ -128,9 +128,16 @@ static func _first_missing(w: SimWorld, fid: int, def_id: String, have: Dictiona
 ## runs for it) sells salvage it does not need for credits while it saves for a building it cannot pay for.
 ## river_crossing_s land on: Shadow sat on 1700 salvage with < 520 credits and never built its factory.
 ## Sides with a G6 def (both humans, the Machine) trade through ai_g6_sea as before: nothing changes for them.
+## econ12: the salvage price is shared by every side, each unit sold lowers it 1% (floor 40%) and it takes 180 s to
+## drift back. Selling 100 at a time every 20 s held it at the floor for everyone while Shadow saved. Now Shadow sells
+## only while the price is at least SELL_MIN_PCT of its base, and stops each sale before it would go under
+## SELL_LOW_PCT, so the price stays in that band and comes back between sales.
 const SELL_GAP := 20 * SimWorld.TICK_RATE
 const SELL_BATCH := 100
 const SAL_KEEP := 300  # salvage kept on top of what the saved-for building costs (units need it too)
+const SELL_MIN_PCT := 80
+const SELL_LOW_PCT := 60
+const Market = preload("res://sim/systems/market.gd")
 static var _g6lib = null
 
 
@@ -139,6 +146,14 @@ static func _sell_salvage(w: SimWorld, fid: int, st: Dictionary, want: String, c
 	if int(f.credits) >= int(cost.get("credits", 0)) or U.blocked(st, w, "econ:sell"):
 		return
 	var n := mini(SELL_BATCH, int(f.stock.get("salvage", 0)) - int(cost.get("salvage", 0)) - SAL_KEEP)
+	# econ12: the public price now, as a step offset (1000 = one unit sold); sell only down to SELL_LOW_PCT.
+	# Land use on only (where ai12x found the pinned price): with it off Shadow sells exactly as before.
+	if TimberAI.on(w, fid):
+		var step := maxi(1, int(Market.R().get("step_pct", 1)))
+		var off := Market.offset_milli(w, "salvage")
+		if off < (SELL_MIN_PCT - 100) * 1000 / step:
+			return  # the price is still low from earlier sales: let it come back first
+		n = mini(n, (off - (SELL_LOW_PCT - 100) * 1000 / step) / 1000)
 	if n < 10:
 		return
 	if _g6lib == null:
@@ -148,6 +163,42 @@ static func _sell_salvage(w: SimWorld, fid: int, st: Dictionary, want: String, c
 	if U.submit(w, fid, st, {"type": "market_trade", "resource": "salvage", "amount": -n}, "econ:sell"):
 		U.log_line(st, w, "sold %d salvage on the market for %s" % [n, want])
 	U.set_backoff(st, w, "econ:sell", SELL_GAP)  # after the submit: submit skips a key that is in backoff
+
+
+## econ12: want is the side's factory and it has none finished yet.
+static func first_factory(w: SimWorld, fid: int, want: String, ctx: Dictionary) -> bool:
+	return want != "" and want == U.role(w, fid, "factory") and int(ctx.built.get(want, 0)) == 0
+
+
+## The side keeps saving for want (credits held back) when it cannot pay cost. Short of timber only it does not
+## (units keep coming while the yard saws). econ12: except for the first factory. River seed 2 (land use on):
+## Shadow had the credits several times while its timber came in, spent them on units each time, and had no
+## factory by 600 s.
+static func keeps_saving(w: SimWorld, fid: int, want: String, cost: Dictionary, ctx: Dictionary) -> bool:
+	return not TimberAI.timber_only(w, fid, cost) or first_factory(w, fid, want, ctx)
+
+
+## Fewest crews the side always rebuilds, whatever it saves for: 4, because below that the economy is at risk.
+## econ12, land use on: 3 (U.WORKER_FLOOR) while it saves for its first factory. River seed 2: enemy drones killed
+## Shadow's sappers one after another and every replacement (13 of them, 1950 credits from 150 s to 600 s) came
+## out of the factory's credits.
+static func crew_floor(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary) -> int:
+	if TimberAI.on(w, fid) and first_factory(w, fid, String(st.get("saving_for", "")), ctx):
+		return U.WORKER_FLOOR
+	return 4
+
+
+## econ12: the first factory's credits are in the stage bank (ai_stage._factory_bank). Take them out of it just
+## before the factory's own build order, so the build can pay.
+static func release_fac_bank(w: SimWorld, fid: int, st: Dictionary, want: String) -> void:
+	var g4: Dictionary = st.get("g4", {})
+	var fb := int(g4.get("fac_bank", 0))
+	if fb <= 0 or want != U.role(w, fid, "factory"):
+		return
+	var r0: Dictionary = (g4.get("reserve", {}) as Dictionary).duplicate()
+	r0.credits = maxi(0, int(r0.get("credits", 0)) - fb)
+	g4.reserve = r0
+	g4.erase("fac_bank")
 
 
 static func _reqs_built(def_id: String, built: Dictionary) -> bool:
@@ -182,8 +233,8 @@ static func manage_construction(w: SimWorld, fid: int, st: Dictionary, ctx: Dict
 		return
 	var cost: Dictionary = w.cost_of(fid, want)  # G12 timber: the side's cost (the def cost with land use off)
 	if w.can_afford(fid, cost) != "":
-		if not TimberAI.timber_only(w, fid, cost):
-			st.saving_for = want  # short of timber only: no credits held back, units keep coming while the yard saws
+		if keeps_saving(w, fid, want, cost, ctx):  # short of timber only: not, except the first factory (econ12)
+			st.saving_for = want
 			_sell_salvage(w, fid, st, want, cost)
 		return
 	var key := "build:" + want
@@ -199,6 +250,7 @@ static func manage_construction(w: SimWorld, fid: int, st: Dictionary, ctx: Dict
 	var picks := _pick_engineers(ctx, centre, CREWS_PER_SITE)
 	if picks.is_empty():
 		return
+	release_fac_bank(w, fid, st, want)  # econ12: the first factory's credits come out of the bank for its build
 	if U.submit(w, fid, st, {"type": "build", "unit_ids": picks, "def": want, "origin": origin}, key, {"origin": origin}):
 		U.log_line(st, w, "build %s at %s" % [want, str(origin)])
 		for id in picks:
@@ -488,8 +540,8 @@ static func manage_engineers(w: SimWorld, fid: int, st: Dictionary, ctx: Diction
 		reserve = int(w.cost_of(fid, String(st.saving_for)).get("credits", 0))  # G12 timber: the side's cost
 	var p := Content.production(item)
 	var cost := int(p.cost.credits)
-	# below 4 crews the economy itself is at risk: always rebuild
-	if crews >= 4 and credits - cost < reserve:
+	# below crew_floor crews (4; econ12: 3 while saving for the first factory, land use on) always rebuild
+	if crews >= crew_floor(w, fid, st, ctx) and credits - cost < reserve:
 		return
 	if w.can_afford(fid, p.cost) != "":
 		return

@@ -68,7 +68,7 @@ sappers too. Probe: `.plan/s12/tmp/ai12xc/match_p.gd`; outputs in `.plan/s12/tmp
 
 ## Not done
 
-- River_crossing_s, seed 2, Land use on: still no factory by 600 s. The Machine wipes out its army around 360 s
+- (Fixed by econ12, see [econ12.md](econ12.md): factory done at 330 s.) River_crossing_s, seed 2, Land use on: still no factory by 600 s. The Machine wipes out its army around 360 s
   (2 units left) and the credits go to rebuilding sappers. That is a side losing, not a stuck build order.
 - Officer training (`sim/ai/ai_tactics.gd`) does not hold back for a building the side is saving for. A test patch
   of that alone did not get the factory built, so it was left as it is.

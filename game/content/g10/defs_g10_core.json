@@ -1431,7 +1431,7 @@
       ],
       "_note": "PROVISIONAL G10 Task4 deepen",
       "power": -15,
-      "size": 2,
+      "size": 3,
       "hp": 1200,
       "requires": [
         "x_broker_exchange"
@@ -1623,7 +1623,7 @@
       ],
       "_note": "PROVISIONAL G10 Task4 deepen",
       "power": -15,
-      "size": 2,
+      "size": 3,
       "hp": 1100,
       "requires": [
         "x_weld_shop"

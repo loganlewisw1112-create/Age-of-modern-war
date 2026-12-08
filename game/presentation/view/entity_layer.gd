@@ -2499,14 +2499,20 @@ func _push_strips(sn: Dictionary, vr: Rect2, pf: int, mem: Dictionary, statics: 
 			tiles.append_array(G5Art.strip_tiles(int(bid), af))
 			# CR 822: runway / apron tiles sit on the drawn (raised) ground
 			var hmS: Dictionary = mv.terrain_layer.height_map() if mv.terrain_layer != null and mv.terrain_layer.has_method("height_map") else {}
+			var pend := false   # drawfix12: a tile picture still decoding on a worker thread (windowed game)
 			for tl in tiles:
 				var f: String = tl[1]
 				var pv: Vector2 = tl[2]
-				art._whole("strip|" + f, ArtCatalog._image(f), [pv.x, pv.y])
+				var simg: Image = art._img(f, "", Color.WHITE)
+				if art.sh_wait:
+					pend = true
+					continue
+				art._whole("strip|" + f, simg, [pv.x, pv.y])
 				if art.out_page >= 0:
 					lst.append([ViewUtil.world_to_screen_h(hmS, tl[0]), art.out_page, art.out_src, art.out_off])
 			c = [sig, lst]
-			_strip_cache[bid] = c
+			if not pend:   # the tiles still decoding are drawn once they land: the list is built again next frame
+				_strip_cache[bid] = c
 		for it in c[1]:
 			var p: Vector2 = it[0]
 			if not vr.has_point(p):

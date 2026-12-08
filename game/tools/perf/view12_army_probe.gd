@@ -131,6 +131,7 @@ func _process(_delta: float) -> bool:
 		return false
 	if _t_spawn == 0 and _f >= 30:
 		_t_spawn = _f
+		_ac0 = [ArtCatalog.main_decodes, ArtCatalog.main_tints, ArtCatalog.main_us]   # draw12z: main-thread art work from here on
 		_spawn(mv)
 	if _t_spawn > 0 and _f == _t_spawn + 10:
 		mv.camera.set_zoom_level(_zoom)
@@ -204,6 +205,20 @@ func _process(_delta: float) -> bool:
 			int(st.get("hd_up", 0)), int(st.get("hd_up_us", 0)) / 1000.0, int(el.art.get("norm_built") if el.art.get("norm_built") != null else 0),
 			int(el.art.get("standins") if el.art.get("standins") != null else 0), int(el.get("standins_drawn") if el.get("standins_drawn") != null else 0),
 			float(el.art.get("wait_ms_max") if el.art.get("wait_ms_max") != null else 0.0)])
+		# draw12z: the small sheets (turret, building, wreck, rubble, resource, wall, effect, spin, shadow) over the run:
+		# built in line on the main thread, built on worker threads and landed, how long something on screen waited
+		var ar = el.art
+		print("VIEW12_SMALL static_async=%s sh_inline=%d (%.0f ms) sh_built=%d sh_land=%d (%.1f ms) sh_waits=%d static_waits=%d static_standins=%d sh_wait_ms_max=%.0f sh_wait_frames_max=%d unit_inline=%d" % [
+			str(ar.get("static_async")), int(st.get("sh_inline", 0)), int(st.get("sh_inline_us", 0)) / 1000.0, int(ar.get("sh_built") if ar.get("sh_built") != null else 0),
+			int(st.get("sh_land", 0)), int(st.get("sh_land_us", 0)) / 1000.0, int(ar.get("sh_waits") if ar.get("sh_waits") != null else 0),
+			int(ar.get("static_waits") if ar.get("static_waits") != null else 0), int(ar.get("static_standins") if ar.get("static_standins") != null else 0),
+			float(ar.get("sh_wait_ms_max") if ar.get("sh_wait_ms_max") != null else 0.0), int(ar.get("sh_wait_frames_max") if ar.get("sh_wait_frames_max") != null else 0),
+			int(st.get("inline", 0))])
+		print("VIEW12_MAIN since_spawn: decodes=%d tints=%d ms=%.0f" % [ArtCatalog.main_decodes - int(_ac0[0]), ArtCatalog.main_tints - int(_ac0[1]),
+			(ArtCatalog.main_us - int(_ac0[2])) / 1000.0])
+		var nf: int = mini(ArtCatalog.main_files.size(), ArtCatalog.main_decodes - int(_ac0[0]))
+		print("VIEW12_MAIN_FILES ", ArtCatalog.main_files.slice(ArtCatalog.main_files.size() - nf))
+		print("VIEW12_QUIT unix=%.1f" % Time.get_unix_time_from_system())   # draw12z: time from quit to process exit
 		if ViewUtil.prof_on:
 			var parts: Array = []
 			var keys: Array = ViewUtil.prof.keys()
@@ -305,6 +320,7 @@ func _maybe_shot(mv) -> void:
 
 
 var _side := Vector2.ZERO
+var _ac0: Array = [0, 0, 0]
 var _dirv := Vector2.ZERO
 
 

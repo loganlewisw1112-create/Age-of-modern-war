@@ -30,6 +30,8 @@ const H6 = preload("res://tools/art/g6_lib.gd")
 ## Close-out (2026-12-06): Human B airfields drawn whole from their model instead of fitted: id -> footprint size.
 ## Pads get the 4 rotations (the pad's set heading turns its markings); the light hangar keeps its 4 upgrade looks.
 const MODEL12 := {"b_helipad": 3, "b_forward_helipad": 3, "b_hangar_light": 2}
+## small12z (2026-12-08): the Shadow Forward Repair and Patron Office, drawn whole from tools/art/g12_shadow12z.gd.
+const SX = preload("res://tools/art/g12_shadow12z.gd")
 
 const OUT := "res://assets/art/g12_fit/"
 const SELF := ["g12_fit"]
@@ -63,7 +65,9 @@ func _init() -> void:
 		if src.is_empty():
 			push_error("G12_FIT no source sprite for %s" % id)
 			continue
-		if MODEL12.has(id):
+		if SX.SIZES.has(id):
+			_shadow12z(out, id, src, cells, String(e[1]))
+		elif MODEL12.has(id):
 			_model12(out, id, src, cells, String(e[1]))
 		elif String(src.sec) == "buildings":
 			_building(out, id, src, cells, String(e[1]))
@@ -98,7 +102,7 @@ func _init() -> void:
 					d.remove(fn)
 				elif sub == "buildings":
 					for id in only:
-						if MODEL12.has(id) and fn.begins_with(String(id) + "_"):
+						if (MODEL12.has(id) or SX.SIZES.has(id)) and fn.begins_with(String(id) + "_"):
 							d.remove(fn)
 							gone.append("buildings/" + fn)
 	var old_man = null
@@ -418,6 +422,18 @@ func _model12(out: Dictionary, id: String, src: Dictionary, cells: Array, what: 
 	if before != null:
 		_pair(cells, id, what, before, Vector2(float(spec.pivot[0]), float(spec.pivot[1])), after, Vector2(float(e.pivot[0]), float(e.pivot[1])))
 	print("G12_FIT %s model size=%d cell=%dx%d states=%d" % [id, size, int(e.fw), int(e.fh), (e.states as Dictionary).size()])
+
+
+## small12z: a Shadow building drawn whole from its model (g12_shadow12z.gd put: rotations, hidden, damaged, stages).
+func _shadow12z(out: Dictionary, id: String, src: Dictionary, cells: Array, what: String) -> void:
+	var spec: Dictionary = src.spec
+	SX.put(out, id, spec.get("g10", {}))
+	var e: Dictionary = out.manifest.buildings[id]
+	e["g12_fit"] = {"fitting": what, "model": "small12z 2026-12-08: drawn whole from tools/art/g12_shadow12z.gd"}
+	var before := _img(String(spec.states.built.file))
+	var after: Image = out.images[String(e.states.rot_0.file)]
+	if before != null:
+		_pair(cells, id, what, before, Vector2(float(spec.pivot[0]), float(spec.pivot[1])), after, Vector2(float(e.pivot[0]), float(e.pivot[1])))
 
 
 static func _lvl_draw(cv, o: Vector2, id: String, lvl: int) -> void:

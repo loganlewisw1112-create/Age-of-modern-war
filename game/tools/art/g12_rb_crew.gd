@@ -40,8 +40,8 @@ const UNITS := {
 	"b_at_rocket_team": {"figure": true, "fitting": false, "own_fit": true, "cell": [68, 48, 33, 33], "squad": 3, "scale_note": "",
 		"refs": [R_CG, R_BB, R_RCL],
 		"what": "AT rocket team: gunner with an 84 mm recoilless tube on the shoulder, loader with a two-round carrier, rifleman; backblast cone behind the tube"},
-	"b_commander": {"figure": true, "fitting": false, "own_fit": true, "cell": [52, 51, 26, 41], "squad": 1, "scale_note": "",
-		"refs": ["Field officer kit drawn as on the old picture (peaked cap, rifle, binoculars, map case; planted standard and map table of the g12_fit equipment); team colour on the cap band and collar tabs where the old picture has it. No radio is drawn (rb_crew3 removed it), so the manpack-radio references were dropped"],
+	"b_commander": {"figure": true, "fitting": false, "own_fit": true, "cell": [52, 51, 26, 41], "squad": 1, "scale_note": "art12z (owner 2026-12-08): the man is drawn at the same scale as before; the old picture's width came from the planted standard and the map table, fixed fieldwork a mobile commander does not carry (FIELDWORK false), so the idle picture is now one man wide.",
+		"refs": ["Field officer kit drawn as on the old picture (peaked cap, rifle, binoculars, map case; the old picture's planted standard and map table are fixed fieldwork and are no longer drawn); team colour on the cap band and collar tabs where the old picture has it. No radio is drawn (rb_crew3 removed it), so the manpack-radio references were dropped"],
 		"what": "commander with rifle, binoculars and map case; points out targets (command)"},
 	"b_grenadiers": {"figure": true, "fitting": false, "own_fit": true, "cell": [66, 44, 34, 30], "off": [1.0, 2.0], "squad": 4, "scale_note": "",
 		"refs": [R_M203, R_M320, R_FM31],
@@ -162,6 +162,12 @@ static func scene(id: String, frame: String, alive: int, yaw: float, k := -1) ->
 	for m in sc.men:
 		(sc.items as Array).append_array(m.get("gear", []))
 	(sc.items as Array).append_array(fit)
+	var loose := loose_items(sc, frame)
+	if not loose.is_empty():
+		push_error("CREW_CARRY_FAIL %s %s alive=%d row=%d: %s with no man carrying it while the team moves" % [id, frame, alive, k, str(loose)])
+	var kd := kit_diff(id, frame, alive, sc)
+	if kd != "":
+		push_error("CREW_KIT_FAIL %s %s alive=%d row=%d: %s (kit not the same as on the march)" % [id, frame, alive, k, kd])
 	return sc
 
 
@@ -192,6 +198,8 @@ static func _scene0(id: String, frame: String, alive: int) -> Dictionary:
 		var men: Array = sc.men
 		var i0 := 2 if frame.begins_with("drag") or frame.begins_with("carry") else 1
 		if id == "a_hmg_team" and frame in PGROUP[0]:   # lying / crawling, the HMG gunner may also slide clear of the emplacement's crates
+			i0 = 0
+		if frame in PGROUP[1] or frame in PGROUP[2]:   # art12z: a falling gunner (MG and HMG) may also slide clear of a crate
 			i0 = 0
 		for i in range(i0, men.size()):
 			if i == 0 and not (men[0] as Dictionary).has("cands"):
@@ -383,6 +391,7 @@ static func _blocked(fit: Array, f: float, r: float) -> bool:
 const EQ_K := ["box", "tb", "can", "bag"]
 const W_EQ := 300000.0       # a man's body through a piece of equipment
 const W_EQP := 20000.0       # per body sample inside it
+const EQ_MIN := 1            # art12z: W_EQ from the first body point inside (was 3: the HMG third man lay 1 point and 17 px through the crate)
 const W_UP := 250000.0       # a tall thin item drawn across a man (it stands in front of him)
 
 
@@ -516,7 +525,7 @@ static func _eq_cost(m: Dictionary, im: Image, bx: Rect2i, items: Array, fit: Ar
 	for it in eq:
 		var h := _eq_hits(pts, it)
 		if h > 0:
-			s += W_EQP * h + (W_EQ if h >= 3 else 0.0)
+			s += W_EQP * h + (W_EQ if h >= EQ_MIN else 0.0)
 	var gear: Array = m.get("gear", [])
 	if not gear.is_empty() and not placed.is_empty():
 		_shift_items(gear, gv)
@@ -525,7 +534,7 @@ static func _eq_cost(m: Dictionary, im: Image, bx: Rect2i, items: Array, fit: Ar
 				if String(g.k) in EQ_K:
 					var h := _eq_hits(pm[3], g)
 					if h > 0:
-						s += W_EQP * h + (W_EQ if h >= 3 else 0.0)
+						s += W_EQP * h + (W_EQ if h >= EQ_MIN else 0.0)
 		_shift_items(gear, -gv)
 	var dm := C.depth(a, float(m.f), float(m.r))
 	for u in ups:
@@ -1245,6 +1254,7 @@ static func _load(m: Dictionary, load: String, upright: bool) -> void:
 				its.append({"k": "barrel", "a": a, "b": b, "at": a.lerp(b, 0.5)})
 				J.rh = Vector3(L2 + 0.4 + float(J.rh.x - L2) * 0.25, 3.1, hz - 0.6)
 				its.append({"k": "can", "c": (J.rh as Vector3) + Vector3(0, 0.2, -2.2), "ax": Vector3(1.5, 0, 0), "ay": Vector3(0, 0.55, 0), "h": 1.9, "at": (J.rh as Vector3)})
+				its.append({"k": "slung", "lean": L2, "hz": hz, "at": Vector3(L2 * 0.5 - 3.0, 0, hz + 4.0)})   # artfix12: hands full, rifle slung
 		"cans":
 			if upright:
 				var sw := float(J.rh.x - L2) * 0.25
@@ -1277,6 +1287,116 @@ static func _upv(d: Vector3) -> Vector3:
 	return up.normalized() if up.length() > 0.01 else Vector3(1, 0, 0)
 
 
+## art12z: modes in which the team moves (walk, run, ... crawl, and a casualty dragged or carried). In these frames
+## every item is on a man (his m.items): nothing lies on the ground and nothing moves by itself.
+const CARRY_MOVE := ["crawl", "drag", "carry"]
+
+
+static func moving_frame(fr: String) -> bool:
+	var mo := String(_mode(fr)[0])
+	return mo in MOVE or mo in CARRY_MOVE
+
+
+## art12z: a lying man moving (crawling, or dragged as a casualty) keeps his load strapped along his back (body frame:
+## z runs along his spine, so it lies along him whatever his tilt).
+static func _on_back(m: Dictionary, load: String) -> void:
+	var J: Dictionary = m.J
+	var L2: float = J.lean
+	var hz: float = J.hz
+	var bx := L2 * 0.5 - 3.0
+	var its: Array = m.items
+	match load:
+		"receiver":
+			its.append({"k": "hmg", "p": Vector3(bx, 0.0, hz - 0.5), "d": Vector3(0, 0, 1), "up": Vector3(-1, 0, 0), "recv": true, "at": Vector3(bx, 0, hz + 2.0)})
+		"barrel_can":
+			its.append({"k": "barrel", "a": Vector3(bx, 1.2, hz - 1.0), "b": Vector3(bx, 1.2, hz + 6.5), "at": Vector3(bx, 1.2, hz + 2.5)})
+			its.append({"k": "can", "c": Vector3(bx - 0.4, -1.0, hz + 1.0), "ax": Vector3(0.0, 0.9, 0), "ay": Vector3(0.55, 0, 0), "h": 1.9, "at": Vector3(bx, -1.0, hz + 2.0)})
+		"cans":
+			for z: float in [0.6, 3.0]:
+				its.append({"k": "can", "c": Vector3(bx - 0.4, 0.0, hz + z), "ax": Vector3(0.0, 1.5, 0), "ay": Vector3(0.55, 0, 0), "h": 1.9, "at": Vector3(bx, 0, hz + z + 1.0)})
+			if String((m.kit as Dictionary).get("weapon", "none")) == "none":   # artfix12: his rifle stays slung
+				its.append({"k": "slung", "lean": L2, "hz": hz, "at": Vector3(bx, 0, hz + 4.0)})
+		"mg":
+			its.append({"k": "mg", "p": Vector3(bx, 1.0, hz - 1.5), "d": Vector3(0, 0, 1), "up": Vector3(-1, 0, 0), "at": Vector3(bx, 1.0, hz + 1.5)})
+		"tripod", "tripod3", "rpack":
+			_load(m, load, false)
+		"cg":   # artfix12: the tube on its sling along his back, muzzle up
+			its.append({"k": "cg", "p": Vector3(bx - 0.4, 1.2, hz - 2.4), "d": Vector3(0, 0, 1), "at": Vector3(bx, 1.2, hz + 2.0)})
+		"m79":  # artfix12: the launcher on its sling along his back
+			its.append({"k": "m79", "p": Vector3(bx - 0.3, -1.0, hz + 0.4), "d": Vector3(0.05, 0.2, 1).normalized(), "brk": 0.0,
+				"flash": false, "rnd": false, "at": Vector3(bx, -1.0, hz + 3.0)})
+		_:
+			pass
+
+
+## art12z generator check: the items of `frame` that lie loose (on the ground, with no man carrying them) while the
+## team moves. [] = every item is in a man's hands or on his back. Checked by the build (CREW_CARRY_FAIL) and
+## tests/test_art12z.gd over every frame, facing and crew size.
+static func loose_items(sc: Dictionary, frame: String) -> Array:
+	if not moving_frame(frame):
+		return []
+	var out: Array = []
+	for it in sc.get("items", []):
+		out.append(String((it as Dictionary).get("k", "?")))
+	return out
+
+
+## artfix12: the crew's kit as kinds (the gun on its mount or on a man's shoulder is one "gun"; a slung, held or
+## laid-down rifle is one "rifle"). Rounds and grenades in a man's hands are ammunition used up, not kit, and are
+## not counted. Returns {kind: count}, every man's items, gear and the scene's ground items together.
+const KIT_KIND := {"hmg": "gun", "mg": "gun", "tri": "tripod", "tri_pack": "tripod", "barrel": "barrel", "can": "can",
+	"cg": "tube", "rpack": "rpack", "m79": "m79", "slung": "rifle", "rifle_g": "rifle", "bag": "bag",
+	"binos": "binos", "binos_chest": "binos", "mapcase": "mapcase"}
+
+
+static func kit_census(sc: Dictionary) -> Dictionary:
+	var out := {}
+	var its: Array = (sc.get("items", []) as Array).duplicate()
+	for m in sc.get("men", []):
+		its.append_array(m.get("items", []))
+		if (m.J as Dictionary).has("wb") and String((m.kit as Dictionary).get("weapon", "rifle")) != "none":   # drawn by GR.weapon
+			out["rifle"] = int(out.get("rifle", 0)) + 1
+	for it in its:
+		var k := String(KIT_KIND.get(String((it as Dictionary).get("k", "")), ""))
+		if k != "":
+			out[k] = int(out.get(k, 0)) + 1
+	return out
+
+
+## The kit the crew of `alive` men carries on the march (walk_0): every other frame must hold the same kit.
+static var _kwalk := {}
+
+
+static func kit_walk(id: String, alive: int) -> Dictionary:
+	var key := "%s|%d" % [id, alive]
+	if _kwalk.has(key):
+		return _kwalk[key]
+	_kwalk[key] = _kit_walk0(id, alive)
+	return _kwalk[key]
+
+
+static func _kit_walk0(id: String, alive: int) -> Dictionary:
+	var sc := _scene0(id, "walk_0", alive)
+	var its: Array = (sc.items as Array).duplicate()
+	for m in sc.men:
+		its.append_array(m.get("gear", []))
+	return kit_census({"men": sc.men, "items": its})
+
+
+## artfix12 generator check: "" when `frame` holds the same kit as the walk frame, else what was lost or made.
+static func kit_diff(id: String, frame: String, alive: int, sc: Dictionary) -> String:
+	var want := kit_walk(id, alive)
+	var got := kit_census(sc)
+	var bad: Array = []
+	for k in want:
+		if int(got.get(k, 0)) != int(want[k]):
+			bad.append("%s %d of %d" % [k, int(got.get(k, 0)), int(want[k])])
+	for k in got:
+		if not want.has(k):
+			bad.append("%s %d of 0" % [k, int(got[k])])
+	return ", ".join(bad)
+
+
 ## A load that the man let go of, lying on the ground beside him (crew frame).
 static func _dropped(m: Dictionary, load: String, items: Array) -> void:
 	var f: float = m.f
@@ -1292,8 +1412,17 @@ static func _dropped(m: Dictionary, load: String, items: Array) -> void:
 			items.append({"k": "cg", "p": b + Vector3(0, 0, 0.8) - fw * 4.0, "d": fw, "at": b})
 		"receiver":
 			items.append({"k": "hmg", "p": b + Vector3(0, 0, 1.2) - fw * 2.4, "d": fw, "up": Vector3(0, 0, 1), "recv": true, "at": b})
-		"barrel_can", "cans":
+		"barrel_can":   # artfix12: the spare barrel lies beside the can
 			items.append({"k": "can", "c": b, "ax": fw * 1.5, "ay": side * 0.55, "h": 1.9, "at": b})
+			var ba := b + side * 1.6 - fw * 3.2 + Vector3(0, 0, 0.5)
+			items.append({"k": "barrel", "a": ba, "b": ba + fw * 7.5, "at": ba + fw * 3.7})
+		"cans":         # artfix12: both cans, and his rifle stays slung on his back
+			for s: float in [0.0, 1.5]:
+				var c2 := b + side * s
+				items.append({"k": "can", "c": c2, "ax": fw * 1.5, "ay": side * 0.55, "h": 1.9, "at": c2})
+			if String((m.kit as Dictionary).get("weapon", "none")) == "none":
+				var J: Dictionary = m.J
+				(m.items as Array).append({"k": "slung", "lean": float(J.lean), "hz": float(J.hz), "at": Vector3(float(J.lean) * 0.5 - 3.0, 0, float(J.hz) + 4.0)})
 
 
 # ================================================================== MG crew and HMG team
@@ -1349,13 +1478,18 @@ static func _mg_scene(fr: String, alive: int, hmg: bool) -> Dictionary:
 		var gun := {"k": "hmg" if hmg else "mg", "p": gp, "d": gd, "up": _upv(gd), "rec": rec, "cover": cover,
 			"at": p + d * 3.0, "dd": 0.0, "belt": "can" if alive > 1 or mo != "reload" else "can"}
 		var tri := {"k": "tri", "big": hmg, "p": p, "d": d, "at": p + d * 1.0, "dd": -0.05, "fold": mo == "deploy",
-			"fz": 3.0 if hmg else 0.2}   # HMG front leg rests on the bottom sandbag of the embrasure
+			"fz": 0.2}   # art12z: both tripods stand on the ground (the HMG front leg rested on a sandbag before)
 		items.append(tri)
 		items.append(gun)
-		var canp := p + Vector3(1.2, -2.8, 0) if not hmg else p + Vector3(1.6, -3.0, 0)
+		# art12z: the MG feed can stands 1.4 further out (r -2.8 -> -4.2) so the prone gunner's head beside the feed
+		# tray no longer reaches into it (equipment probe: 126 frame-rows with 2 head points inside the can)
+		var canp := p + Vector3(1.2, -4.2, 0) if not hmg else p + Vector3(1.6, -3.0, 0)
 		canp.z = 0.0
-		items.append({"k": "can", "c": canp, "ax": Vector3(0.0, 1.5, 0), "ay": Vector3(0.55, 0, 0), "h": 1.9, "at": canp, "open": true})
-		gun["can"] = canp + Vector3(0, 0, 1.9)
+		if alive >= 2:
+			items.append({"k": "can", "c": canp, "ax": Vector3(0.0, 1.5, 0), "ay": Vector3(0.55, 0, 0), "h": 1.9, "at": canp, "open": true})
+			gun["can"] = canp + Vector3(0, 0, 1.9)
+		else:   # artfix12: a lone gunner has no ammunition man and no can: the belt in the gun hangs free
+			gun["belt"] = "hang"
 		# gunner
 		var g: Dictionary
 		if hmg:   # kneeling on both knees at the spade grips, thumbs on the butterfly trigger
@@ -1472,11 +1606,8 @@ static func _mg_scene(fr: String, alive: int, hmg: bool) -> Dictionary:
 			if bool(a.get("ht_move", false)) or mo == "wounded" or mo == "aid":
 				a.erase("touch")   # feeding from his own can / lying wounded: no hand on the gun
 			if mo != "wounded" and mo != "aid":
+				# artfix12: only his rifle; the HMG second can and the MG barrel bag were kit nobody carried on the march
 				var gear: Array = [{"k": "rifle_g", "p": Vector3(a.f - 1.4, a.r - 2.6, 0.5), "d": Vector3(0.95, 0.3, 0).normalized(), "at": Vector3(a.f - 1.0, a.r - 2.4, 0)}]
-				if hmg:
-					gear.append({"k": "can", "c": Vector3(a.f - 3.0, a.r - 0.4, 0), "ax": Vector3(1.5, 0, 0), "ay": Vector3(0, 0.55, 0), "h": 1.9, "at": Vector3(a.f - 3.0, a.r - 0.4, 0)})
-				else:
-					gear.append({"k": "bag", "a": Vector3(a.f - 3.6, a.r + 0.2, 0.7), "b": Vector3(a.f - 3.2, a.r + 4.0, 0.7), "at": Vector3(a.f - 3.4, a.r + 2, 0)})
 				a["gear"] = (a.get("gear", []) as Array) + gear
 			men.append(a)
 		# third man: right rear, rifle / binoculars (HMG spotter); throws in throw, gives aid in wounded / aid
@@ -1488,12 +1619,10 @@ static func _mg_scene(fr: String, alive: int, hmg: bool) -> Dictionary:
 				m3 = _man(-3.0, 5.0, 0.0, J3, kit2 if hmg else kit1)
 			elif mo == "wounded" or mo == "aid":
 				J3 = _solo("none", 6.5, "aid_%d" % (ph if mo == "aid" else 0))
-				m3 = _man(p.x - (5.4 if hmg else 1.4), -9.8, 1.57, J3, kit2)
+				m3 = _man(p.x - (5.4 if hmg else 1.4), -9.8, 1.57, J3, kit2 if hmg else kit1)   # artfix12: MG aid man keeps his rifle (slung)
 				if men.size() >= 2:
 					m3["touch"] = men[men.size() - 1]   # hands on the casualty
 					men[men.size() - 1]["partner_i"] = men.size()   # the casualty is placed with room for him
-				if not hmg:
-					items.append({"k": "can", "c": Vector3(-4.0, 4.4, 0), "ax": Vector3(1.5, 0, 0), "ay": Vector3(0, 0.55, 0), "h": 1.9, "at": Vector3(-4.0, 4.4, 0)})
 			else:
 				J3 = INF.pose12(_kt("carbine", 6.5), "idle_1", "fire_c")
 				J3.flash = false
@@ -1508,12 +1637,6 @@ static func _mg_scene(fr: String, alive: int, hmg: bool) -> Dictionary:
 					J3.erase("wt")
 					m3.items.append({"k": "binos", "a": Vector3(3.0, 0, float(J3.hz) + 7.6), "at": Vector3(3.0, 0, float(J3.hz) + 7.6)})
 					m3["gear"] = [{"k": "rifle_g", "p": Vector3(m3.f + 0.4, m3.r - 2.1, 0.5), "d": Vector3(1, 0.2, 0).normalized(), "at": Vector3(m3.f + 1.0, m3.r - 2.1, 0)}]
-				if not hmg:
-					var gear3: Array = []
-					for i in 2:
-						var cc := Vector3(m3.f - 1.2 + i * 1.7, m3.r - 1.9, 0)
-						gear3.append({"k": "can", "c": cc, "ax": Vector3(0.0, 1.5, 0), "ay": Vector3(0.55, 0, 0), "h": 1.9, "at": cc})
-					m3["gear"] = gear3
 			if mo == "reload" and ph == 1:
 				m3.J = _solo("carbine", 6.5, "crouch")
 				m3.items = []
@@ -1527,7 +1650,29 @@ static func _mg_scene(fr: String, alive: int, hmg: bool) -> Dictionary:
 			men.append(m3)
 		if mo == "peek":
 			for m in men:
-				m.J.sway = float(m.J.sway) + 0.6 * ph
+				# art12z: the prone MG gunner leans less to his left (0.25, not 0.6), so his head stays off the feed can
+				var lean_k := 0.25 if (not hmg and m == men[0] and ph < 0) else 0.6
+				m.J.sway = float(m.J.sway) + lean_k * ph
+		# artfix12: what the last man carried on the march and the gun does not use, set down beside him: the MG's second
+		# can, the HMG's spare barrel (with the wounded drill, beside the gun position)
+		if alive >= 2:
+			var ow: Dictionary = men[men.size() - 1]
+			var wnd := mo == "wounded" or mo == "aid"
+			var at0 := Vector3(float(ow.f) - 3.0, float(ow.r) - 0.4, 0)   # the assistant: behind him, clear of his rifle
+			if men.size() >= 3:   # the third man: MG beside him; HMG on his other side (his rifle lies at r - 2.1)
+				at0 = Vector3(float(ow.f) - 1.2, float(ow.r) - 1.9, 0) if not hmg else Vector3(float(ow.f) - 0.5, float(ow.r) + 2.2, 0)
+			if wnd:
+				at0 = Vector3(-4.0, 4.4, 0)
+			var sp: Dictionary
+			if hmg:
+				sp = {"k": "barrel", "a": at0 + Vector3(-3.4, 0, 0.5), "b": at0 + Vector3(4.1, 0.3, 0.5), "at": at0}
+			else:
+				sp = {"k": "can", "c": at0, "ax": Vector3(0.0, 1.5, 0), "ay": Vector3(0.55, 0, 0), "h": 1.9, "at": at0}
+			if wnd:
+				items.append(sp)
+			else:
+				ow["gear"] = (ow.get("gear", []) as Array) + [sp]
+		_kit_pass(men, hmg)
 		if flash > 0.0:
 			var mz := gp + gd * (10.9 if not hmg else 14.6)
 			fx.append({"k": "flash", "m": mz, "d": gd, "s": flash, "ph": ph})
@@ -1543,42 +1688,89 @@ static func _mg_scene(fr: String, alive: int, hmg: bool) -> Dictionary:
 		for i in 3:
 			pos[i] = (pos[i] as Vector3) + Vector3(-7.0, 0, 0)
 	var offs: Array = [0, 2, 4]
+	var ml := _crew_loads(loads, alive)
 	for i in alive:
 		var kind: String = kinds[i]
 		var fname := _fname(md, offs[i]) if mo in MOVE else fr
 		if mo in ["drag", "carry"]:
 			fname = fr
-		var J := _solo(kind if not (loads[i] in ["mg"]) else "carbine", 6.5, fname)
+		var mine: Array = ml[i]
+		var J := _solo(kind if not ("mg" in mine) else "carbine", 6.5, fname)
 		var m := _man(pos[i].x, pos[i].y, 0.0, J, kits[i])
 		var upright: bool = mo in MOVE or mo in ["idle", "crouch"]
 		if mo in ["drag", "carry"] and i > 0:
 			upright = true
-			J = _solo(kind if loads[i] != "mg" else "carbine", 6.5, "walk_%d" % ((offs[i] + ph * 3) % 6))
+			J = _solo(kind if not ("mg" in mine) else "carbine", 6.5, "walk_%d" % ((offs[i] + ph * 3) % 6))
 			m.J = J
 		if mo in ["drag", "carry"] and i == 0:
 			upright = false
-		if loads[i] == "mg" and (mo == "prone" or mo == "crawl"):   # the gun on its bipod / dragged along the right side
-			if J.has("wb"):
-				var wb: Vector3 = J.wb
-				var d := ((J.wt as Vector3) - wb).normalized()
-				m.items.append({"k": "mg", "p": wb + d * 0.4, "d": d, "up": _upv(d), "at": wb + d * 3.0, "bip": mo == "prone", "belt": "hang"})
-				J.rh = wb + d * 1.3 + Vector3(0, 0, -0.3)
-				J.erase("wb")
-				J.erase("wt")
-		elif not upright and mo != "throw":
-			_dropped(m, loads[i], items)
-		elif mo == "throw" and i == 0:
-			_dropped(m, loads[i], items)
-		if upright or loads[i] in ["tripod", "tripod3", "rpack"]:
-			_load(m, loads[i], upright)
+		for ld: String in mine:
+			if ld == "mg" and (mo == "prone" or mo == "crawl"):   # the gun on its bipod / dragged along the right side
+				if J.has("wb"):
+					var wb: Vector3 = J.wb
+					var d := ((J.wt as Vector3) - wb).normalized()
+					m.items.append({"k": "mg", "p": wb + d * 0.4, "d": d, "up": _upv(d), "at": wb + d * 3.0, "bip": mo == "prone", "belt": "hang"})
+					J.rh = wb + d * 1.3 + Vector3(0, 0, -0.3)
+					J.erase("wb")
+					J.erase("wt")
+			elif not upright and mo in CARRY_MOVE:   # art12z: crawling / dragged: the load stays on his back
+				_on_back(m, ld)   # (tripod loads: _on_back puts the pack on once; artfix12: no second _load below)
+			elif not upright and mo != "throw":
+				_dropped(m, ld, items)
+			elif mo == "throw" and i == 0:
+				_dropped(m, ld, items)
+			if upright or (ld in ["tripod", "tripod3", "rpack"] and not (mo in CARRY_MOVE)):
+				_load(m, ld, upright)
 		men.append(m)
 	if mo in ["drag", "carry"] and alive >= 2:
-		_casualty(men, mo, ph, kits)
+		_casualty(men, mo, ph, kits, ml)
+	_kit_pass(men, hmg)
 	return {"men": men, "items": items, "fx": fx}
 
 
+## artfix12: each man's loads for a crew of `alive` men. A man short, the others take his load as a real crew does:
+## with two men left the second man also takes the third man's load; a lone gunner also takes the tripod.
+static func _crew_loads(loads: Array, alive: int) -> Array:
+	var ml: Array = []
+	for l in loads:
+		ml.append([l] if String(l) != "none" else [])
+	if alive == 2 and loads.size() >= 3 and String(loads[0]) in ["mg", "receiver"]:
+		(ml[1] as Array).append(loads[2])
+	if alive == 1 and loads.size() >= 3 and String(loads[0]) in ["mg", "receiver"]:
+		(ml[0] as Array).append(loads[1])
+	return ml
+
+
+## artfix12: last pass over a crew scene. A man with a rifle in his kit has it once: in his hands, slung on his
+## back, or (stopped) laid beside him; a rifle he set down or slung is no longer also drawn in his hands. The HMG
+## spotter keeps his binoculars on his chest when they are not at his eyes.
+static func _kit_pass(men: Array, hmg := false) -> void:
+	for m in men:
+		var J: Dictionary = m.J
+		if String((m.kit as Dictionary).get("weapon", "none")) == "none":
+			continue
+		var n := 0
+		for it in (m.items as Array) + (m.get("gear", []) as Array):
+			if String(it.get("k", "")) in ["slung", "rifle_g"]:
+				n += 1
+		if n > 0 and J.has("wb"):
+			J.erase("wb")
+			J.erase("wt")
+		elif n == 0 and not J.has("wb"):
+			m.items.append({"k": "slung", "lean": float(J.lean), "hz": float(J.hz), "at": Vector3(float(J.lean) * 0.5 - 3.0, 0, float(J.hz) + 4.0)})
+	if hmg and men.size() >= 3:
+		var s: Dictionary = men[2]
+		var has := false
+		for it in s.items:
+			if String(it.get("k", "")) in ["binos", "binos_chest"]:
+				has = true
+		if not has:
+			var Js: Dictionary = s.J
+			s.items.append({"k": "binos_chest", "lean": float(Js.lean), "hz": float(Js.hz), "tilt": float(Js.tilt), "at": Vector3(float(Js.lean) + 2.6, 0, float(Js.hz) + 3.4)})
+
+
 ## drag / carry: man 0 is the casualty, man 1 drags him backwards or carries him across his shoulders.
-static func _casualty(men: Array, mo: String, ph: int, kits: Array) -> void:
+static func _casualty(men: Array, mo: String, ph: int, kits: Array, ml: Array = []) -> void:
 	var w: Dictionary = men[0]
 	var h: Dictionary = men[1]
 	var Jh := _solo("none", 6.5, ("drag_%d" if mo == "drag" else "carry_%d") % ph)
@@ -1608,6 +1800,13 @@ static func _casualty(men: Array, mo: String, ph: int, kits: Array) -> void:
 		Jw["bob"] = float(Jh.hz) + 2.2
 		Jw.rh = Vector3(0.2, 2.6, 15.0)
 		Jw.lh = Vector3(0.2, -2.6, 15.0)
+	# artfix12: nothing is left behind. The casualty keeps his load strapped on his back; the man dragging or carrying
+	# him has his own load on his back (his hands are on the casualty).
+	if ml.size() >= 2:
+		for ld: String in ml[0]:
+			_on_back(w, ld)
+		for ld: String in ml[1]:
+			_on_back(h, ld)
 	w["dd_on"] = h
 	w["touch"] = h   # dragged by the strap / carried on the shoulders: in contact by design
 
@@ -1771,11 +1970,14 @@ static func _at_scene(fr: String, alive: int) -> Dictionary:
 					J.erase("wt")
 			elif mo != "drag" and mo != "carry":
 				_dropped(m, "cg", items)
+			elif alive == 1:   # artfix12: alone, nobody to drag: he keeps the tube on his back
+				_on_back(m, "cg")
 		elif i == 1:
 			_load(m, "rpack", upright)
 		men.append(m)
 	if mo in ["drag", "carry"] and alive >= 2:
-		_casualty(men, mo, ph, kits)
+		_casualty(men, mo, ph, kits, _crew_loads(loads, alive))
+	_kit_pass(men)
 	return {"men": men, "items": items, "fx": fx}
 
 
@@ -1795,9 +1997,12 @@ static func _cmd_scene(fr: String) -> Dictionary:
 		J.erase("wt")
 		m.items.append({"k": "binos", "a": Vector3(3.0, 0, float(J.hz) + 7.7), "at": Vector3(3.0, 0, float(J.hz) + 7.7)})
 		m.items.append({"k": "slung", "lean": float(J.lean), "hz": float(J.hz), "at": Vector3(-3, 0, float(J.hz) + 4)})
-	elif mo != "die" and mo != "knock" and mo != "prone" and mo != "crawl" and mo != "drop":
-		m.items.append({"k": "mapcase", "lean": float(J.lean), "hz": float(J.hz), "at": Vector3(float(J.lean), -2.4, float(J.hz))})
-	m.items.append({"k": "binos_chest", "lean": float(J.lean), "hz": float(J.hz), "tilt": float(J.tilt), "at": Vector3(float(J.lean) + 2.6, 0, float(J.hz) + 3.4)})
+	# artfix12: the map case stays on his belt in every frame (lying too), the binoculars hang on his chest unless
+	# they are at his eyes (idle_1 drew both: two pairs)
+	m.items.append({"k": "mapcase", "lean": float(J.lean), "hz": float(J.hz), "at": Vector3(float(J.lean), -2.4, float(J.hz))})
+	if fr != "idle_1":
+		m.items.append({"k": "binos_chest", "lean": float(J.lean), "hz": float(J.hz), "tilt": float(J.tilt), "at": Vector3(float(J.lean) + 2.6, 0, float(J.hz) + 3.4)})
+	_kit_pass([m])
 	return {"men": [m], "items": items, "fx": []}
 
 
@@ -1879,6 +2084,8 @@ static func _gren_scene(fr: String, alive: int) -> Dictionary:
 		if i > 0 and mo in ["fire", "reload", "peek", "throw", "wounded", "aid"]:   # weapon modes: launchers out, men kept clear
 			m["cands"] = _sgrid([0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0], [0.0, -2.0, 2.0, -4.0])
 		_load(m, "m79", true)
+		if (m.items as Array).is_empty():   # artfix12: hands busy (aid): the launcher hangs on his back
+			_on_back(m, "m79")
 		if firing:
 			var it: Dictionary = m.items[m.items.size() - 1]
 			fx.append({"k": "thump", "man": m, "p": it.p, "d": it.d})
@@ -1886,7 +2093,10 @@ static func _gren_scene(fr: String, alive: int) -> Dictionary:
 			m.items.append({"k": "round40", "c": J.fx_r, "at": J.fx_r, "dd": 0.1})
 		men.append(m)
 	if mo in ["drag", "carry"] and alive >= 2:
-		_casualty(men, mo, ph, [])
+		var gl: Array = []
+		for i in alive:
+			gl.append("m79")
+		_casualty(men, mo, ph, [], _crew_loads(gl, alive))
 	return {"men": men, "items": items, "fx": fx}
 
 
@@ -1949,8 +2159,19 @@ static func _cmd_pole(cp: Array) -> Dictionary:
 	return pole
 
 
+## art12z (owner 2026-12-08: "hmg team shouldnt have an entire sandbag set up ... moving around the map"; "someone
+## needs to carry the ammo can not just a random ammo can moving around the battlefield"): a weapon team is mobile, so
+## it brings no fixed fieldwork. FIELDWORK false: no sandbag arc, air-sight mast, crate stack, spare-barrel case,
+## grenade crate, range stake, rocket crate, planted standard or map table in any frame. What a team has is what its
+## men carry (_load) and, while stopped, what they have set down beside them (the gun on its tripod, the open can,
+## the set-down rifles and cans).
+const FIELDWORK := false
+
+
 static func _fit_items(id: String) -> Array:
 	var its: Array = []
+	if not FIELDWORK:
+		return its
 	match id:
 		"a_g71_mg_crew":   # ammunition crates and spare barrel case
 			its.append(_fbox(-0.9, -0.34, 1.6, 2.2, 0.0, 0.4, F_OLIVE))
@@ -2350,6 +2571,9 @@ static func _hmg(cv, R: Dictionary, it: Dictionary) -> void:
 		_belt(cv, R, p + d * 1.6 - rt * 1.1 + up * 0.5, (it.can_it.c as Vector3) + Vector3(0, 0, 1.9), 0.8)
 	elif not recv and it.has("can"):
 		_belt(cv, R, p + d * 1.6 - rt * 1.1 + up * 0.5, it.can, 0.8)
+	elif not recv and String(it.get("belt", "")) == "hang":   # artfix12: lone gunner, no can: a short belt hangs from the feed
+		var fd := p + d * 1.6 - rt * 1.1 + up * 0.5
+		_belt(cv, R, fd, fd - rt * 0.8 - up * 2.6 + d * 0.6, 0.3)
 	for s: float in [-0.6, 0.6]:   # spade grips
 		_tb(cv, R, p - d * 0.2 + rt * s, p - d * 0.8 + rt * s + up * 0.5, 0.3, GUNM)
 	var rp: Array = C.ramp(GUNM)

@@ -3,6 +3,7 @@ extends RefCounted
 ## 10 Modern Human). The catalog gives each entry a role and a type; every shape here is our own, worked up from
 ## real hardware, and none copies a catalog picture. Metre-scale models on the project kit (tools/art/g12_lib.gd);
 ## +f is the nose. Design proposals for the owner's review: nothing here is wired into the game.
+const MZ12 = preload("res://tools/art/muzzle12.gd")
 const P = preload("res://tools/art/pix.gd")
 const M = preload("res://tools/art/g7_cn_mesh.gd")
 const L = preload("res://tools/art/g12_lib.gd")
@@ -259,6 +260,7 @@ static func _keys(k: Array, t: float) -> float:
 ## Muzzle flash at m along dir, size r (m), drawn in the fire set: frame one the flash (white-hot core, orange
 ## petals), after it the smoke ring growing and drifting off the muzzle while the glow dies.
 static func _flash(pt: Dictionary, T: Dictionary, m: Vector3, dir: Vector3, r: float) -> void:
+	MZ12.tip(T, m)   # art12z: the muzzle point is this barrel tip (tools/art/muzzle12.gd)
 	if not _on("fire"):
 		return
 	r *= _fx()
@@ -348,6 +350,7 @@ static func _hull(T: Dictionary, pv: Vector3, k := 1.0) -> Dictionary:
 ## smoke trail (the eject-then-ignite launch of bay-carried missiles). Reload: bay door open, the next round
 ## run out on its trapeze into the launch position.
 static func _jet(pt: Dictionary, T: Dictionary, nz: Array, mp: Vector3, ml: float, side := 0.0) -> void:
+	MZ12.tip(T, mp)   # art12z: the shot leaves from the round's nose on its launch rail (tools/art/muzzle12.gd)
 	if A.is_empty():
 		return
 	var i := 0
@@ -558,6 +561,8 @@ static func hornet(S: Array, T: Dictionary) -> void:
 		M.prism(pt, Tv, [Vector3(-2.4, s * 0.15, 0.3), Vector3(-3.4, s * 0.15, 0.3), Vector3(-4.3, s * 1.5, 1.25), Vector3(-3.6, s * 1.5, 1.25)], Vector3(0, 0, -0.08), h)
 		for k: float in [1.1, 1.8]:
 			var fired := s > 0.0 and k > 1.5
+			if fired:   # art12z: the shot leaves from the outer missile's nose on its rail (tools/art/muzzle12.gd)
+				MZ12.tip(T, Vector3(0.9, s * k, 0.18))
 			if fired and _on("fire"):
 				if _tt() < 0.2:   # dropped clear and lit
 					var Tm := _pv(T, Vector3.ZERO, Vector3(1.4, 0.0, -0.3) * am)

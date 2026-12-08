@@ -12,8 +12,9 @@ extends RefCounted
 ## rules drop (0.75 of its unload cycle, up), when the sim puts it on the pile. From that tick the pile shows logs - 1
 ## and the log falling into slot logs - 1 (state fl<slot>_<frame>): frame j from j * FALL_DT to (j + 1) * FALL_DT
 ## seconds after the release, FALL_N[def][slot] frames, then the full pile. The fall keeps this pace while the vehicle
-## starts its next cycle, waits or drives off, and while the yard device works, except at the Human A Timber Yard
-## when the device's grapple reaches the pile slots first: the rolling log settles at once (see snap).
+## starts its next cycle, waits or drives off, and while the yard device works. The device never lifts from the pile
+## while that log is still falling or rolling: the sim holds its start until the log has settled (small12z,
+## Timber12._settled), so no log moves under the grapple and no fall is cut short.
 const RenderSnap = preload("res://sim/render_snap.gd")
 const T12 = preload("res://sim/systems/timber12.gd")
 
@@ -28,9 +29,9 @@ const BCAP := {"a_timber_yard": 15, "b_sawmill": 12, "x_cutters_camp": 12}
 const FALL := {"a_timber_yard": true, "x_cutters_camp": true}   # Human B drops its hitch on the ground: no fall
 const FALL_DT := 0.1              # seconds per fall frame (two sim ticks)
 ## Fall frames per pile slot: the log drops under real gravity, bounces a little and rolls into its slot
-## (tools/art/g12_wood_bld_models.gd fall_n; the generator's WOOD12B_FALL check fails if these differ).
-const FALL_N := {"a_timber_yard": [8, 8, 11, 11, 15, 15, 7, 9, 9, 12, 12, 6, 7, 13, 13, 6, 8, 8, 5, 6],
-	"x_cutters_camp": [8, 8, 9, 11, 11, 8, 7, 10, 10, 7, 8, 8, 6, 6, 6]}
+## (tools/art/g12_wood_bld_models.gd fall_n; the generator's WOOD12B_FALL check fails if these differ). One table,
+## kept in the sim (Timber12.FALL_N) because the sim times the yard device by it.
+const FALL_N = T12.FALL_N
 static var _registered := false
 static var _bsum := {}            # building id -> [logs sawn, boards they gave] (sim thread only)
 static var _fl := {}              # building id -> [logs after the last release, its tick] (sim thread only)
@@ -110,12 +111,6 @@ static func snap(w, sn: Dictionary) -> Dictionary:
 		var fr := dev_frame(xf, pick, hold, drop)
 		var def := String((st[id] as Dictionary).get("def", ""))
 		var fall := _fall_frame(w, int(id), def, logs, drop) if logs > 0 and FALL.has(def) and not (w is Dictionary) else 0
-		if fall > 0 and src == 1 and fr >= SLOT0 and def == "a_timber_yard":
-			# the Human A yard device's grapple has reached the pile slots (the frames that depend on the slot) while the
-			# top log, the one it will grip, is still rolling: the log settles into its slot now, so the grapple never
-			# closes on a moving log. Shadow's device is never this early (its longest fall ends first).
-			fall = 0
-			_fl.erase(int(id))
 		var slot := 0
 		if src > 0 and fr >= SLOT0 and fr <= SLOT1:
 			var count := logs

@@ -77,6 +77,8 @@ var _preview: TextureRect  # Forces page: the map, with every force marked; clic
 var _pick_lbl: Label
 var _pick := -1            # the force a click on the map places (-1 = none)
 var _maps := {}            # map key -> the map dictionary (built-in maps generated with the scenario's seed)
+var _rules_chk: CheckButton   # world12z: use a Map Editor map's own units, triggers and win rules
+var _rules_lbl: Label
 
 
 func _ready() -> void:
@@ -181,7 +183,7 @@ func build() -> void:
 
 func _build_map_page() -> void:
 	var p := _page(PAGES[0])
-	p.add_child(_lbl("MAP: a built-in map (the seed shapes the ground of the generated ones), or a map made in the Map Editor (its land and player starts are used, not its own units or triggers).", HT.DIM, 12))
+	p.add_child(_lbl("MAP: a built-in map (the seed shapes the ground of the generated ones), or a map made in the Map Editor (its land, resources and player starts, and its own units, triggers and win rules if you switch them on below).", HT.DIM, 12))
 	_browser = MapBrowser.new()
 	_browser.name = "WriterMapBrowser"
 	if maps_dir != "":
@@ -190,6 +192,15 @@ func _build_map_page() -> void:
 	_browser.build()
 	_browser.rules_opt.visible = false
 	_browser.picked.connect(_on_map_picked)
+	# world12z: use a Map Editor map's own units, buildings, triggers and win rules, or not
+	_rules_chk = _check("Use the map's own units, buildings, triggers and win rules", false, func(on): set_map_rules(on))
+	_rules_chk.name = "WriterMapRules"
+	_rules_chk.tooltip_text = "Side 1 takes the map's first player start, side 2 the second, and so on, with that player's units and buildings. Your forces and objectives are added on top."
+	p.add_child(_rules_chk)
+	_rules_lbl = _lbl("", HT.DIM, 12)
+	_rules_lbl.name = "WriterMapRulesText"
+	_rules_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	p.add_child(_rules_lbl)
 	p.add_child(HSeparator.new())
 	p.add_child(_lbl("SIDES: the first side is you. The others are played by the computer, or stand still if nobody plays them.", HT.DIM, 12))
 	_sides_box = VBoxContainer.new()
@@ -416,13 +427,96 @@ func set_time_limit(secs: int) -> void:
 func set_map(id: String) -> void:
 	doc["map"] = id
 	doc.erase("map_file")
+	doc.erase("map_rules")
 	if _browser != null:
 		_browser.select_key(id, false)
 	_changed()
 
 
-## A map made in the Map Editor (a .rtsmap file): its land and player starts are used, not its own units or
-## triggers. "" or the reason it cannot be used (the map stays as it was).
+## world12z: with a Map Editor map, use its own units, buildings, triggers and win rules too (on), or only its land,
+## resources and player starts (off, as before). The scenario's own forces and objectives come on top either way.
+## "" or the reason it cannot be switched on.
+func set_map_rules(on: bool) -> String:
+	if on and String(doc.get("map_file", "")) == "":
+		doc.erase("map_rules")
+		_changed()
+		return "Only a map made in the Map Editor has its own units and rules."
+	if on:
+		doc["map_rules"] = true
+	else:
+		doc.erase("map_rules")
+	_changed()
+	return ""
+
+
+## What a Map Editor map brings when its rules are used, in plain words ("" for a built-in map).
+func map_rules_text() -> String:
+	var mf := String(doc.get("map_file", ""))
+	if mf == "":
+		return "Only a map made in the Map Editor has its own units and rules."
+	var r: Dictionary = MapIO.read(mf)
+	if r.has("error"):
+		return ""
+	var sc: Dictionary = r.scenario
+	var players: Array = sc.get("players", [])
+	var n := mini(players.size(), (doc.get("sides", []) as Array).size())
+	var slots := {}
+	for i in n:
+		slots[int(players[i].slot)] = i
+	var units := 0
+	var builds := 0
+	var other := 0
+	var mines := 0
+	for e in sc.get("entities", []):
+		if not slots.has(int(e.get("owner_slot", 0))):
+			other += 1
+		elif String(e.get("kind", "unit")) == "building":
+			builds += 1
+		elif String(e.get("kind", "unit")) == "minefield":   # worldfix12: a minefield is not a unit
+			mines += 1
+		else:
+			units += 1
+	var vc := MapIO.victory_cfg(sc)
+	var win := "the usual one (destroy the enemy headquarters)"
+	if vc.has("victory") and (Content.rules().get("victory_types", []) as Array).has(String(vc.victory)):
+		win = "your objectives decide; the map's own (%s) also ends the scenario if it is met first, won if you meet it, lost if the enemy does" % S.map_rule_text(vc)   # worldfix12
+	var t := "This map has %s and %s for the sides in this scenario, %s, %s and %s. Win rule: %s." % [
+		_count(units, "unit"), _count(builds, "building"), _count((sc.get("regions", []) as Array).size(), "region"),
+		_count((sc.get("triggers", []) as Array).size(), "trigger"), _count((r.map.get("resources", []) as Array).size(), "resource field"), win]
+	if mines > 0:
+		t += " It also has %s." % _count(mines, "minefield")
+	if other > 0:
+		t += " %d more units or buildings belong to player starts this scenario does not use." % other
+	for i in n:
+		var pf := String(players[i].get("faction", ""))
+		var sf := String((doc.sides[i] as Dictionary).get("faction", ""))
+		if pf != "" and sf != "" and pf != sf:
+			t += " Side %d is %s here but %s on the map: its map units stay %s." % [i + 1,
+				String(Content.faction(sf).get("name", sf)), String(Content.faction(pf).get("name", pf)),
+				String(Content.faction(pf).get("name", pf))]
+	return t
+
+
+static func _count(n: int, word: String) -> String:
+	return "%d %s" % [n, word if n == 1 else word + "s"]
+
+
+## Shows the map-rules switch as the document has it (off and greyed out for a built-in map).
+func _show_map_rules() -> void:
+	if _rules_chk == null:
+		return
+	var was := _quiet
+	_quiet = true
+	_rules_chk.disabled = String(doc.get("map_file", "")) == ""
+	_rules_chk.button_pressed = bool(doc.get("map_rules", false))
+	_quiet = was
+	_rules_lbl.text = map_rules_text() if bool(doc.get("map_rules", false)) or _rules_chk.disabled else \
+		"Off: only the map's land, resources and player starts are used."
+
+
+## A map made in the Map Editor (a .rtsmap file): its land, resources and player starts are used, and its own units,
+## buildings, triggers and win rules too when set_map_rules is on. "" or the reason it cannot be used (the map stays
+## as it was).
 func set_map_file(p: String) -> String:
 	var r: Dictionary = MapIO.read(p)
 	if r.has("error"):
@@ -446,6 +540,7 @@ func _on_map_picked(e: Dictionary) -> void:
 		return
 	doc["map"] = String(e.id)
 	doc.erase("map_file")
+	doc.erase("map_rules")
 	_changed()
 
 
@@ -649,6 +744,9 @@ func tags() -> Array:
 		var t := String(a.get("tag", ""))
 		if t != "" and not out.has(t):
 			out.append(t)
+	for t in S.map_tags(doc):   # world12z: tagged units and buildings of a Map Editor map whose rules are used
+		if not out.has(String(t)):
+			out.append(String(t))
 	return out
 
 
@@ -992,6 +1090,7 @@ func _changed() -> void:
 		_problems.text = t
 		_problems.add_theme_color_override("font_color", HT.RED)
 	_play.disabled = not p.is_empty()
+	_show_map_rules()
 	_update_preview()
 
 

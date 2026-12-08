@@ -2,6 +2,7 @@ extends RefCounted
 ## G12 ART-02: design models for the 10 vehicles and 7 aircraft of assets/art/shared_roster.json that borrow another
 ## definition's sprite today, plus one new unit proposal (the drone bomber, two load-outs). Metre-scale models on the project kit (tools/art/g12_lib.gd); one builder per definition,
 ## each with its own hull and outline. Design proposals for the owner's review: nothing here is wired into the game.
+const MZ12 = preload("res://tools/art/muzzle12.gd")
 const P = preload("res://tools/art/pix.gd")
 const M = preload("res://tools/art/g7_cn_mesh.gd")
 const L = preload("res://tools/art/g12_lib.gd")
@@ -1174,6 +1175,7 @@ static func _ik(h: Vector3, f: Vector3, l1: float, l2: float, hint: Vector3) -> 
 
 ## Muzzle flash at m along unit direction d: two crossed diamonds (white core, hot and amber petals).
 static func _flash(pt: Dictionary, T: Dictionary, m: Vector3, d: Vector3, sz: float) -> void:
+	MZ12.tip(T, m)   # art12z: the muzzle point is this barrel tip (tools/art/muzzle12.gd)
 	if sz <= 0.0:
 		return
 	d = d.normalized()

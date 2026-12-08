@@ -287,8 +287,8 @@ it.
 
 ## Not done
 
-- **Front-row ace digits.** On rows 0 to 2 the digit is still about half hidden by the rifle. Moving it up the chest
-  was tested and dropped (item 2). On rear rows it shows whole.
+- **Front-row ace digits.** Fixed later by art12z (2026-12-08): the number now stands on a small plate above the
+  helmet and shows whole in every frame and facing, 1x and hi-def ([art12z.md](art12z.md)).
 - **1x digit strokes.** At 1x the digit strokes are 1 px.
 - **Colossus flash.** It has no measured number of its own; the length is read off the picture (item 3).
 - **Icon clearing.** `_clear_icons` in `g12_anim.gd` has not run yet (item 6).

@@ -1,0 +1,15 @@
+{
+  "_meta": "G12 close-out (econ12): the catalog units in the computer player's build list, by stage (roles cat_*). Read only by ai_stage.gd catalog_roles(), with tactical_ai on. The key starts with _ so Content does not merge it into the factions' stage_roles (the research panel lists stage_roles[10] as Stage 10 unlocks). A role at a stage the faction has not reached is not used; the unit's own stage_min and research are checked too.",
+  "_ai_catalog_roles": {
+    "machine": {
+      "8": {"cat_raider": "m_jackal", "cat_air": "m_stinger"},
+      "9": {"cat_raider": "m_jackal", "cat_air": "m_eclipse", "cat_light": "m_rover", "cat_line": "m_enforcer", "cat_melee": "m_mauler"},
+      "10": {"cat_raider": "m_jackal", "cat_air": "m_eclipse", "cat_light": "m_rover", "cat_line": "m_enforcer", "cat_melee": "m_mauler", "cat_heavy": "m_juggernaut"}
+    },
+    "human_a": {
+      "8": {"cat_air": "a_outrider"},
+      "9": {"cat_air": "a_outrider", "cat_light": "a_rampart", "cat_melee": "a_panthera"},
+      "10": {"cat_air": "a_outrider", "cat_light": "a_rampart", "cat_melee": "a_panthera", "cat_line": "a_vanguard"}
+    }
+  }
+}

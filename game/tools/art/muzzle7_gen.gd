@@ -15,15 +15,17 @@ func _init() -> void:
 	f.close()
 	var nf := 0
 	var ne := 0
+	var nm := 0
 	for k in tb.u:
 		for p in (tb.u[k].s as Dictionary):
 			nf += String(tb.u[k].s[p]).count("f")
 			ne += String(tb.u[k].s[p]).count("e")
+			nm += String(tb.u[k].s[p]).count("m")
 	var bf := 0
 	var be := 0
 	for k in tb.b:
 		bf += String(tb.b[k].s).count("f")
 		be += String(tb.b[k].s).count("e")
-	print("MUZZLE7 GEN units=%d buildings=%d unit_rows flash=%d edge=%d bld_states flash=%d edge=%d ms=%d" % [
-		(tb.u as Dictionary).size(), (tb.b as Dictionary).size(), nf, ne, bf, be, Time.get_ticks_msec() - t0])
+	print("MUZZLE7 GEN units=%d buildings=%d unit_rows flash=%d edge=%d model=%d bld_states flash=%d edge=%d ms=%d" % [
+		(tb.u as Dictionary).size(), (tb.b as Dictionary).size(), nf, ne, nm, bf, be, Time.get_ticks_msec() - t0])
 	quit()

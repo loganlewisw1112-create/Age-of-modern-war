@@ -1,0 +1,23 @@
+{
+  "agent": "small12za", "lane": "small12z", "calls_used": 105,
+  "done": [
+    "Item 2 heli: sim/systems/air.gd. f.pad12 = home pad key set when a rotorcraft sets down beside its own home pad (_beside71 pad-mate, low-fuel give-up in _tick_ret71, _land_beside, _tick_rotor_return no-room, _land_here no-room). New _hop12 (after _beside71): every HOLD_RECHECK ticks while landed+idle within 21 tiles, when _free71(home) and fuel enough for hop + hold_reserve_s, calls rtb71 and emits AirPadHop. _lift erases pad12. Called from _tick_one landed branch.",
+    "Item 3 lane: sim/systems/timber12.gd section 'small12z: the lane is the timber vehicle's own' (lane_open, porch, _lane_set, _at_lane, _lane_rule, _lane_touch, _go_dock, LANE_NEAR 2.5, state st.shut). New lanes start shut (gate only on park cell). _lane_rule after the vehicle step in _yard: open when no driver and vehicle in lane/near porch, or with driver while it drives in/out; else shut. Haul home goes to porch first (y.goal 3) while shut. _drive opens the lane first when leaving from it. _cut_cell takes reach from the porch cell.",
+    "Item 4 crane: timber12.gd FALL_N table moved here (view uses const FALL_N = T12.FALL_N), FALL_TICKS, FALL_MARGIN; y.rel/y.rs recorded at each crane release; _settled gate on device start from the pile. View snap rule (skip last frames) removed in presentation/view/wood12_bld_view.gd.",
+    "tests/test_small12z.gd (new, 3 tests): RESULT pass=3 fail=0 files=1 (.plan/s12/tmp/small12za/t_s1.txt).",
+    "bash tests/run.sh --only=test_pass12,test_wood12,test_wood12b_art,test_land12: RESULT pass=35 fail=0 files=4 (before air.gd edits; air.gd not covered by it).",
+    "Hashes after items 2-4 code: 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37 (all equal; .plan/s12/tmp/small12za/h_123.txt, h_45.txt).",
+    "Item 1 started: tools/art/g12_shadow12z.gd (new, parses): models forward_repair / patron_office at size 3 with hidden look, put() renders rot_0..3, rot_N_hidden, damaged, build stages, icon; carries the source spec g10 dict and adds g10.redrawn12 note. tools/art/g12_fit.gd hooked (preload SX, _shadow12z, partial-run file removal); parses. NOT regenerated, NOT previewed."
+  ],
+  "left_to_do": [
+    "Look at the two models once (scratch preview beside Recovery Truck g12_rb_xwheel_models.recovery_truck at 0.82 and Silent Rotor g12_rb_xair_models.silent_rotor at 0.56 on the roof deck z 5.86, plus a 1.8 m soldier); adjust if wrong.",
+    "Content: content/g10/defs_g10_core.json x_forward_repair size 2->3 and x_patron_office size 2->3 (test_g10_content checks art footprint == content size). Check sim/AI siting (coalition10, lp_profile_coalition) still places them.",
+    "Regen in background: godot --headless --path . -s tools/art/g12_fit.gd -- --only=x_forward_repair,x_patron_office ; post status every 4 min.",
+    "Tests: test_small12z (add a size test for the two buildings), test_g10_content, test_g10_buildings, test_catalog12, test_art_unique12, test_art_g3b, plus air tests: test_heli12,test_air12_close,test_airfix71,test_airops71,test_vtol8,test_airfield (air.gd change not yet run against them).",
+    "Rerun the five hashes after the content size change.",
+    "Doc docs/g12/close12/small12z.md (what changed, numbers, checks, references: US Army Forward Repair System on flat rack 5.5 t crane 14 ft reach https://man.fas.org/dod-101/sys/land/wsh2010/232.pdf ; army.mil forward repair activity https://www.army.mil/article/256950 ; vehicle maintenance tent TM 10-8340-208-13 ; FAA AC 150/5390-2B https://www.faa.gov/documentLibrary/media/advisory_circular/150-5390-2B/150_5390_2b_part1.pdf ; rooftop heliport two egress rule (justia 780 CMR 412.7). Correct doc lines made wrong: docs/G12_LATER_SLICES.md Still not done items, docs/g12/BUILDING_SIZES.md Not done, docs/g12/close12/fix12.md Not done heli line, wood12s.md lane clip line, wood12b.md log-fall gap. Note g10.owner_look_approved carried over (existing test requires it); the owner has not seen the new pictures.",
+    "Post done small12z."
+  ],
+  "exact_next_step": "Write a scratch preview script in .plan/s12/tmp/small12za/ that renders SX.build for both ids (rot_0, normal and hidden) with the units beside/on them and Read the PNG once.",
+  "files_touched": ["sim/systems/air.gd", "sim/systems/timber12.gd", "presentation/view/wood12_bld_view.gd", "tests/test_small12z.gd", "tools/art/g12_shadow12z.gd", "tools/art/g12_fit.gd"]
+}

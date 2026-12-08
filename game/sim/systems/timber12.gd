@@ -97,6 +97,14 @@ const REGION := 8                     # land12 region size (cells)
 const TAKEOVER := ["move", "attack_move", "attack", "stop", "patrol", "guard", "hold", "load", "garrison", "ops12_start",
 	"build", "assist_build", "gather", "repair", "occupy12"]
 const MAX_TRIES := 6
+## Fall frames per pile slot (one frame every 0.1 s, two sim ticks): the log the vehicle's own crane lets go drops under
+## real gravity, bounces a little and rolls into its slot (tools/art/g12_wood_bld_models.gd fall_n; the art generator's
+## WOOD12B_FALL check fails if these differ). The view draws the fall from this table (wood12_bld_view.gd FALL_N).
+## small12z: the yard device does not start a lift from the pile until the last log let go has settled (_settled).
+const FALL_N := {"a_timber_yard": [8, 8, 11, 11, 15, 15, 7, 9, 9, 12, 12, 6, 7, 13, 13, 6, 8, 8, 5, 6],
+	"x_cutters_camp": [8, 8, 9, 11, 11, 8, 7, 10, 10, 7, 8, 8, 6, 6, 6]}
+const FALL_TICKS := 2                 # sim ticks per fall frame (0.1 s)
+const FALL_MARGIN := 2                # ticks: the view may date the release up to this late (it works it back from the phase)
 
 
 static func rules() -> Dictionary:
@@ -361,6 +369,7 @@ static func on_applied(w: SimWorld, cmd: Dictionary) -> void:
 	var ids: Array = cmd.get("unit_ids", [])
 	if ids.is_empty():
 		return
+	_lane_orders(w, ids)
 	var keep: Array = []
 	for g in _st(w).go:
 		if ids.has(int(g.u)):
@@ -368,6 +377,54 @@ static func on_applied(w: SimWorld, cmd: Dictionary) -> void:
 		else:
 			keep.append(g)
 	_st(w).go = keep
+
+
+## smallfix12: a player order to a timber vehicle standing in or beside its shut lane opens the lane and plans the move
+## again, so the vehicle is not walled in on its park cell. Ascending ids, so the result is deterministic.
+static func _lane_orders(w: SimWorld, ids: Array) -> void:
+	var s := ids.duplicate()
+	s.sort()
+	for raw in s:
+		var v = w.entities.get(int(raw))
+		if not (v is Dictionary) or not v.has("w12"):
+			continue
+		var b = w.entities.get(int((v.w12 as Dictionary).get("home", -1)))
+		if not (b is Dictionary) or String(b.get("kind", "")) != "building" or lane_open(w, int(b.id)) or not _at_lane(w, b, v):
+			continue
+		_lane_set(w, b, true)
+		_repath(w, v)
+	_keep_out(w, s)
+
+
+## smallfix12: the park cell of a lane can lie on the footprint's edge, and it stays open while the lane is shut (the
+## parked vehicle stands on it). So an own vehicle ordered onto a wood building whose lane is shut (its target cell
+## inside the footprint) would stop on that cell beside the parked vehicle. It is sent to the open cell beside the
+## building nearest to it instead. Moves only; the building's own timber vehicle is not touched.
+static func _keep_out(w: SimWorld, ids: Array) -> void:
+	var lanes: Array = _st(w).get("lanes", [])
+	if lanes.is_empty():
+		return
+	for raw in ids:
+		var e = w.entities.get(int(raw))
+		if not (e is Dictionary) or String(e.get("kind", "")) != "unit" or e.has("w12"):
+			continue
+		var o: Dictionary = e.order
+		var mc := Movement.move_class(e)
+		if String(o.get("type", "")) != "move" or not (o.get("target") is Vector2) or mc == "foot" or Movement.is_air(mc):
+			continue
+		var tc := w.cell_of(o.target)
+		var tm := _team(w, e)
+		for ln in lanes:
+			var b = w.entities.get(int(ln[0]))
+			if not (b is Dictionary) or int(ln[1]) != tm or lane_open(w, int(b.id)):
+				continue
+			if not Rect2i(Vector2i(b.cell), Vector2i(int(b.size), int(b.size))).has_point(tc):
+				continue
+			var g := _door(w, b, e.pos, mc)
+			e.order = {"type": "move", "target": g}
+			e.nav_for = -1
+			Movement.order_path(w, e, g)
+			break
 
 
 static func _walking(w: SimWorld, bid: int, role: String) -> int:
@@ -492,6 +549,7 @@ static func _lanes(w: SimWorld, st: Dictionary) -> void:
 		for k in range(2, (ln as Array).size() - 1, 2):
 			cells.append(Vector2i(int(ln[k]), int(ln[k + 1])))
 		Movement.set_gate(w, cells, -1, false)
+		(st.get("shut", []) as Array).erase(bid)
 	var ids: Array = want.keys()
 	ids.sort()
 	for bid in ids:
@@ -500,7 +558,10 @@ static func _lanes(w: SimWorld, st: Dictionary) -> void:
 		var b: Dictionary = want[bid]
 		var tm := _team(w, b)
 		var cells := lane_cells(w, b)
-		Movement.set_gate(w, cells, tm, false, true)
+		# small12z: a new lane starts shut: only its park cell is a gate (the vehicle appears there); the cells out to the
+		# edge open while the timber vehicle drives in or out (_lane_rule)
+		Movement.set_gate(w, cells.slice(0, 1), tm, false, true)
+		_shut_add(st, int(bid))
 		var ln := [int(bid), tm]
 		for c in cells:
 			ln.append(int(c.x))
@@ -508,6 +569,112 @@ static func _lanes(w: SimWorld, st: Dictionary) -> void:
 		keep.append(ln)
 	keep.sort_custom(func(a, c): return int(a[0]) < int(c[0]))
 	st["lanes"] = keep
+
+
+# ---------------------------------------------------------------- small12z: the lane is the timber vehicle's own
+## The lane gate is per team (Movement gates), so while the whole lane is open any own vehicle may clip its mouth cell.
+## So the lane is open only while the building's own timber vehicle uses it: it drives in or out, or stands on a lane
+## cell short of its park cell (smallfix12: with or without a driver; a player order to a parked vehicle opens the lane
+## first, _lane_orders). Otherwise it is shut: only the park cell stays a gate (the parked vehicle stands on an open
+## cell; the unit push moves a vehicle off a building cell), the cells out to the edge are building again. A vehicle hauling home drives to the porch (the cell in front of the lane's
+## mouth) while the lane is shut; within LANE_NEAR of it the lane opens and it drives in. State: st.shut = ascending ids of the wood buildings whose lane is shut now (saved and hashed).
+const LANE_NEAR := 2.5
+
+
+static func _shut_add(st: Dictionary, bid: int) -> void:
+	var s: Array = st.get("shut", [])
+	if not s.has(bid):
+		s.append(bid)
+		s.sort()
+	st["shut"] = s
+
+
+static func lane_open(w: SimWorld, bid: int) -> bool:
+	return not (_st(w).get("shut", []) as Array).has(bid)
+
+
+## Centre of the cell in front of the mouth of building b's lane (outside the footprint).
+static func porch(w: SimWorld, b: Dictionary) -> Vector2:
+	var cells := lane_cells(w, b)
+	var dirs := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+	var last: Vector2i = cells[cells.size() - 1] if not cells.is_empty() else Vector2i(b.cell)
+	return Vector2(last + (dirs[posmod(int(b.get("facing_i", 0)), 4)] as Vector2i)) + Vector2(0.5, 0.5)
+
+
+## Opens (all lane cells a gate of the owner's team) or shuts (the park cell only) building b's lane.
+static func _lane_set(w: SimWorld, b: Dictionary, open: bool) -> void:
+	var st := _st(w)
+	var bid := int(b.id)
+	var ln = null
+	for l in st.get("lanes", []):
+		if int(l[0]) == bid:
+			ln = l
+			break
+	if ln == null or lane_open(w, bid) == open:
+		return
+	var cells := []
+	for k in range(4, (ln as Array).size() - 1, 2):   # every lane cell after the park cell
+		cells.append(Vector2i(int(ln[k]), int(ln[k + 1])))
+	if open:
+		Movement.set_gate(w, cells, int(ln[1]), false, true)
+		(st.shut as Array).erase(bid)
+	else:
+		Movement.set_gate(w, cells, -1, false)
+		_shut_add(st, bid)
+
+
+## True when vehicle v stands on a lane cell of b or within LANE_NEAR of its porch.
+static func _at_lane(w: SimWorld, b: Dictionary, v: Dictionary) -> bool:
+	return lane_cells(w, b).has(w.cell_of(v.pos)) or (v.pos as Vector2).distance_to(porch(w, b)) <= LANE_NEAR
+
+
+## Once a second, after the vehicle's step: open while the timber vehicle uses the lane, else shut (see above).
+static func _lane_rule(w: SimWorld, b: Dictionary, v) -> void:
+	var want := false
+	if v != null:
+		var cells := lane_cells(w, b)
+		var vc := w.cell_of(v.pos)
+		var in_lane := cells.has(vc)
+		var near := (v.pos as Vector2).distance_to(porch(w, b)) <= LANE_NEAR
+		var going := bool(v.get("moving", false)) or String((v.order as Dictionary).get("type", "idle")) == "move"
+		# smallfix12: the same with or without a driver. A vehicle standing parked with no driver used to keep the lane
+		# open, so own tanks clipped its mouth cell. Now the lane opens only while the vehicle moves in or out (a player
+		# order opens it first: on_applied), or stands on a lane cell short of its park cell.
+		want = (in_lane and (going or vc != cells[0])) or (near and going)
+		var was := lane_open(w, int(b.id))
+		_lane_set(w, b, want)
+		if want and not was and int((v.w12 as Dictionary).get("driver", -1)) < 0:
+			_repath(w, v)   # no driver: a player order into the lane was planned while it was shut
+	else:
+		_lane_set(w, b, want)
+
+
+## smallfix12: re-plans vehicle v's move toward its order target (a Vector2), now that its lane is open.
+static func _repath(w: SimWorld, v: Dictionary) -> void:
+	var o: Dictionary = v.order
+	if String(o.get("type", "idle")) == "move" and o.get("target") is Vector2:
+		v.nav_for = -1
+		Movement.order_path(w, v, o.target)
+
+
+## Before the vehicle of a wood building is sent somewhere from in or beside its lane: open the lane, so its path can
+## use it (a shut lane leaves the park cell walled in).
+static func _lane_touch(w: SimWorld, v: Dictionary) -> void:
+	var b = w.entities.get(int((v.get("w12", {}) as Dictionary).get("home", -1)))
+	if b is Dictionary and String(b.get("kind", "")) == "building" and _at_lane(w, b, v):
+		_lane_set(w, b, true)
+
+
+## Loaded and heading home to the park spot: straight in while the lane is open or the vehicle is at it; else first to
+## the porch (y.goal 3), and in from there.
+static func _go_dock(w: SimWorld, b: Dictionary, y: Dictionary, v: Dictionary, home: Vector2) -> void:
+	if lane_open(w, int(b.id)) or _at_lane(w, b, v):
+		_lane_set(w, b, true)
+		y.goal = 1
+		_drive(w, v, home)
+	else:
+		y.goal = 3
+		_drive(w, v, porch(w, b))
 
 
 ## The passable cell beside building b nearest `from`.
@@ -544,6 +711,7 @@ static func _stop(v: Dictionary) -> void:
 
 
 static func _drive(w: SimWorld, v: Dictionary, goal: Vector2) -> void:
+	_lane_touch(w, v)   # small12z: leaving from in or beside its lane: open it first
 	v.order = {"type": "move", "target": goal}
 	v.nav_for = -1
 	v.target = -1
@@ -565,6 +733,10 @@ static func _cut_cell(w: SimWorld, b: Dictionary, from: Vector2) -> Vector2i:
 	var mw := int(w.map.w)
 	var mh := int(w.map.h)
 	var fc := Vector2i(int(from.x), int(from.y))
+	# small12z: reach as from the porch (the park cell is walled in while the lane is shut; open, they are one component)
+	var pc := w.cell_of(porch(w, b))
+	if w.in_bounds(pc) and Movement.is_passable(w, pc, "vehicle", _team(w, b)):
+		fc = pc
 	var home_comp := comp[fc.y * mw + fc.x] if fc.x >= 0 and fc.y >= 0 and fc.x < mw and fc.y < mh and comp.size() == mw * mh else -1
 	var order: Array = []
 	for i in (land.wood as Array).size():
@@ -767,6 +939,7 @@ static func _yard(w: SimWorld, st: Dictionary, b: Dictionary, y: Dictionary) -> 
 			driver_saws = _drive_step(w, b, y, v, R, deck)
 	elif driver >= 0:
 		driver_saws = true   # no vehicle: the driver waits inside and helps with what is on the pile
+	_lane_rule(w, b, v)   # small12z: the lane is open only while its own timber vehicle uses it
 	# who saws: the yard worker whenever there is wood at the yard, the driver when parked and helping
 	var wood := int(y.get("bed", 0)) > 0 or int(bw.get("logs", 0)) > 0 or float(bw.get("xf", -1.0)) >= 0.0 or _truck_load(w, b, y) > 0
 	var yard_saws := int(bw.get("yard", -1)) >= 0 and wood
@@ -783,6 +956,18 @@ static func _truck_load(w: SimWorld, b: Dictionary, y: Dictionary) -> int:
 	if not ["park", "unload", "saw"].has(String(v.w12.st)) or (v.pos as Vector2).distance_to(dock(w, b)) > 1.5:
 		return 0
 	return int(v.w12.load)
+
+
+## small12z: true when no log let go onto building b's pile is still falling or rolling into its slot. The last release
+## (y.rel, the tick; y.rs, the slot) has settled FALL_N[def][slot] frames later, plus FALL_MARGIN ticks.
+static func _settled(w: SimWorld, b: Dictionary, y: Dictionary) -> bool:
+	if not y.has("rel"):
+		return true
+	var n: Array = FALL_N.get(String(b.def), [])
+	var s := int(y.get("rs", -1))
+	if s < 0 or s >= n.size():
+		return true
+	return w.tick - int(y.rel) >= int(n[s]) * FALL_TICKS + FALL_MARGIN
 
 
 ## Saw rate in boards a second for the workers sawing now.
@@ -837,6 +1022,8 @@ static func _flow(w: SimWorld, b: Dictionary, y: Dictionary) -> void:
 		# the vehicle's own crane gets its turns, and the device goes once the table is empty
 		var unloading := v != null and String(vw.st) == "unload" and int(vw.load) > 0 and tload > 0
 		var due := bed == 0 or (not unloading and rate > 0.0 and (1.0 - float(bw.sp)) * float(bw.bd) / rate <= lead)
+		if src == "pile" and not _settled(w, b, y):
+			due = false   # small12z: the top log is still falling or rolling into its slot: the grapple waits for it
 		if src != "" and due:
 			xf = 0.0
 			bw.src = src
@@ -883,6 +1070,8 @@ static func _flow(w: SimWorld, b: Dictionary, y: Dictionary) -> void:
 					vw.load = 0
 				elif int(y.get("carry", 0)) > 0:
 					bw.logs = mini(int(bw.max), int(bw.logs) + 1)
+					y.rel = w.tick                        # small12z: let go now; it falls into slot logs - 1
+					y.rs = int(bw.logs) - 1
 				y.carry = 0
 			vw.up = 0.0 if nu >= 1.0 else nu
 	# --- the saw: the log on the table, board by board
@@ -1011,6 +1200,11 @@ static func _drive_step(w: SimWorld, b: Dictionary, y: Dictionary, v: Dictionary
 				_stop(v)                 # no free cell near the lane mouth: hold here until the drop lane is clear (rev12c)
 				return false
 			var goal := spot if spot.x >= 0.0 and logs > 0 else home
+			if goal == home and (int(y.get("goal", 1)) == 3 or not lane_open(w, int(b.id))):
+				# small12z: the lane is shut: to its porch first, then in (_go_dock opens it once the vehicle is there)
+				if _at_lane(w, b, v) or int(y.get("goal", 1)) != 3 or _lost_path(v):
+					_go_dock(w, b, y, v, home)
+				return false
 			var gk := 1 if goal == home else 2
 			if (v.pos as Vector2).distance_to(goal) <= 1.5 or (_lost_path(v) and (v.pos as Vector2).distance_to(goal) <= 3.0):
 				_stop(v)
@@ -1024,7 +1218,7 @@ static func _drive_step(w: SimWorld, b: Dictionary, y: Dictionary, v: Dictionary
 	if spot.x >= 0.0 and (v.pos as Vector2).distance_to(spot) <= 1.5 and load > 0:
 		if logs <= 0:
 			vw.st = "haul"
-			_drive(w, v, home)
+			_go_dock(w, b, y, v, home)   # small12z: (was _drive home)
 			return false
 		vw.st = "saw"
 		return true
@@ -1066,7 +1260,10 @@ static func _drive_step(w: SimWorld, b: Dictionary, y: Dictionary, v: Dictionary
 static func _head_home(w: SimWorld, b: Dictionary, y: Dictionary, v: Dictionary, home: Vector2, spot: Vector2, logs: int) -> void:
 	v.w12.st = "haul"
 	var goal := spot if spot.x >= 0.0 and logs > 0 else home
-	y.goal = 1 if goal == home else 2
+	if goal == home:
+		_go_dock(w, b, y, v, home)   # small12z: through the porch while the lane is shut
+		return
+	y.goal = 2
 	_drive(w, v, goal)
 
 
@@ -1086,7 +1283,7 @@ static func _go_out(w: SimWorld, b: Dictionary, y: Dictionary, v: Dictionary, ho
 		var at_home := (v.pos as Vector2).distance_to(home) <= 1.5
 		if not at_home:
 			vw.st = "haul"
-			_drive(w, v, home)
+			_go_dock(w, b, y, v, home)   # small12z: (was _drive home)
 		else:
 			_stop(v)
 			vw.st = "saw" if int((b.w12 as Dictionary).get("logs", 0)) > 0 else "park"

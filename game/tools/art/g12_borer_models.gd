@@ -4,9 +4,11 @@ extends RefCounted
 ## model kit, so one model renders in every facing. Used by tools/art/g12_borer_designs.gd for the design contact
 ## sheet (BOR-01); the full sheets of BOR-02 will be drawn from the same builders once the designs are approved.
 ## Family marks shared by all twelve: hazard collar behind the cutter, worn-steel cutting gear, team band on the hull.
+const MZ12 = preload("res://tools/art/muzzle12.gd")
 const P = preload("res://tools/art/pix.gd")
 const M = preload("res://tools/art/g7_cn_mesh.gd")
 const L = preload("res://tools/art/g12_lib.gd")
+const RV = preload("res://tools/art/g12_roster_models_veh.gd")   # art12z: the sagging belt (_belt12, _sag12)
 
 const HULL := Color8(106, 112, 90)
 const HULL_D := Color8(84, 90, 74)
@@ -255,7 +257,8 @@ static func _hd_trk(S: Array, T: Dictionary, f0: float, f1: float, half_gauge: f
 		for i in nw:
 			var f := lerpf(f0 + h * 0.8, f1 - h * 0.8, float(i) / float(maxi(1, nw - 1)))
 			_fpx(pt, T, Vector3(f - 0.05, side, h * 0.45 + 0.05), Color8(150, 150, 140), nl)
-		M.dline(pt, T, Vector3(f0 + h * 0.7, rc - w * 0.45, h + 0.015), Vector3(f1 - h * 0.7, rc - w * 0.45, h + 0.015), GLINT, Vector3(0, 0, 1))
+		if not POSE.has("trk_l"):   # art12z: the lit top line only on the straight (idle) run
+			M.dline(pt, T, Vector3(f0 + h * 0.7, rc - w * 0.45, h + 0.015), Vector3(f1 - h * 0.7, rc - w * 0.45, h + 0.015), GLINT, Vector3(0, 0, 1))
 
 
 ## Ramp plate (a beam from a to b, w wide, h thick, as L.beam draws it): anti-slip ribs across its top face and
@@ -281,7 +284,11 @@ static func _lens() -> Color:
 
 ## Crawler pair. Posed with trk_l / trk_r, it also draws the moving parts of each belt (see _links).
 static func _trk(S: Array, T: Dictionary, f0: float, f1: float, half_gauge: float, w: float, h: float) -> void:
-	L.tracks(S, T, f0, f1, half_gauge, w, h)
+	if POSE.has("trk_l"):   # art12z: moving, the belt's upper run hangs between its supports
+		for rc: float in [-half_gauge, half_gauge]:
+			RV._belt12(S, T, f0, f1, rc, w, h)
+	else:
+		L.tracks(S, T, f0, f1, half_gauge, w, h)
 	_hd_trk(S, T, f0, f1, half_gauge, w, h)
 	if POSE.has("trk_l"):
 		var pitch := float(POSE.get("link", 0.6))
@@ -306,11 +313,11 @@ static func _links(S: Array, T: Dictionary, f0: float, f1: float, rc: float, w: 
 		var bw := maxf(0.07, 0.36 * h)   # depth of the shoe-end band at the top and bottom of the belt side
 		if f >= a0 and f <= a1:
 			# MOTION12: the upper run sags between the carrier rollers and the ripple runs along with the links
-			var sv := (f - a0) / maxf(0.1, a1 - a0)
-			var zt := h + 0.01 - 0.05 * sin(PI * sv) * (0.6 + 0.4 * sin(TAU * (2.0 * sv - ph)))
+			var zt := RV._sag12(f, f0, f1, h) + 0.01   # art12z: on the sagging belt
 			M.dline(pt, T, Vector3(f, rc - w * 0.5, zt), Vector3(f, rc + w * 0.5, zt), lt, Vector3(0, 0, 1))
 			var fe := minf(f + pitch * 0.45, a1)   # shoe ends of the top run: light plates moving forward
-			M.dpoly(pt, T, [Vector3(f, side, h - 0.02), Vector3(fe, side, h - 0.02), Vector3(fe, side, h - bw), Vector3(f, side, h - bw)], lt, Vector3(0, s, 0))
+			var zs := RV._sag12(f, f0, f1, h)
+			M.dpoly(pt, T, [Vector3(f, side, zs - 0.02), Vector3(fe, side, RV._sag12(fe, f0, f1, h) - 0.02), Vector3(fe, side, RV._sag12(fe, f0, f1, h) - bw), Vector3(f, side, zs - bw)], lt, Vector3(0, s, 0))
 		var g := f0 + h * 0.3 + (float(i) - ph) * pitch
 		if g >= f0 + h * 0.3 and g <= f1 - h * 0.3:
 			var ge := minf(g + pitch * 0.45, f1 - h * 0.3)   # shoe ends of the ground run: plates sliding aft past the hull
@@ -371,6 +378,7 @@ static func _puffs(S: Array, T: Dictionary, at: Vector3, rise := 0.28) -> void:
 
 ## Muzzle flash (flash = 1) or the smoke left after it (flash = 0.5) at the muzzle point m, barrel direction d.
 static func _flash(S: Array, T: Dictionary, m: Vector3, d: Vector3, size: float) -> void:
+	MZ12.tip(T, m)   # art12z: the muzzle point is this barrel tip (tools/art/muzzle12.gd)
 	var fl := _p("flash")
 	if fl <= 0.0:
 		return
@@ -715,11 +723,14 @@ static func mb05(S: Array, T: Dictionary) -> void:
 	if not POSE.is_empty():
 		_badger_rws(S, T)
 		return
-	L.cylz(g, T, 0.3, 0.0, 3.1, 3.3, 0.36, L.rp(STEEL_D), 8)                               # remote weapon station
-	L.bx(g, T, 0.05, 0.7, -0.18, 0.18, 3.3, 3.62, L.rp(HULL_D))
-	L.rod(g, T, Vector3(0.7, 0.0, 3.48), Vector3(1.9, 0.0, 3.5), 0.05, L.rp(DARK), 4)
-	L.bx(g, T, 0.2, 0.5, 0.18, 0.42, 3.3, 3.52, L.rp(DARK))
-	_hd_box(g, T, 0.05, 0.7, -0.18, 0.18, 3.3, 3.62, 9)
+	L.cylz(g, T, 0.3, 0.0, 3.1, _rws_z() - 0.16, 0.36, L.rp(STEEL_D), 8)                      # remote weapon station
+	L.bx(g, T, 0.05, 0.7, -0.18, 0.18, _rws_z() - 0.16, _rws_z() + 0.16, L.rp(HULL_D))
+	if RWS_THICK:
+		_rws_barrel(g, M.sub(T, Vector3(0.05, 0.0, _rws_z()), 0.0), 0.0)
+	else:
+		L.rod(g, T, Vector3(0.7, 0.0, 3.48), Vector3(1.9, 0.0, 3.5), 0.05, L.rp(DARK), 4)
+	L.bx(g, T, 0.2, 0.5, 0.18, 0.42, _rws_z() - 0.16, _rws_z() + 0.06, L.rp(DARK))
+	_hd_box(g, T, 0.05, 0.7, -0.18, 0.18, _rws_z() - 0.16, _rws_z() + 0.16, 9)
 
 
 ## Badger's roof weapon station with its moving parts (ANIM12): it traverses on its ring (yaw), the cradle elevates
@@ -729,12 +740,15 @@ static func mb05(S: Array, T: Dictionary) -> void:
 static func _badger_rws(S: Array, T: Dictionary) -> void:
 	var g := M.part(S, 2)
 	var Ty := M.sub(T, Vector3(0.3, 0.0, 0.0), _p("yaw"))
-	L.cylz(g, Ty, 0.0, 0.0, 3.1, 3.3, 0.36, L.rp(STEEL_D), 8)
-	var Te := M.sub(Ty, Vector3(-0.25, 0.0, 3.46), 0.0, _p("elev"))
+	L.cylz(g, Ty, 0.0, 0.0, 3.1, _rws_z() - 0.16, 0.36, L.rp(STEEL_D), 8)
+	var Te := M.sub(Ty, Vector3(-0.25, 0.0, _rws_z()), 0.0, _p("elev"))
 	L.bx(g, Te, 0.0, 0.65, -0.18, 0.18, -0.16, 0.16, L.rp(HULL_D))
 	_hd_box(g, Te, 0.0, 0.65, -0.18, 0.18, -0.16, 0.16, 9)
 	var rb := _p("recoil")
-	L.rod(g, Te, Vector3(0.65 - rb, 0.0, 0.02), Vector3(1.85 - rb, 0.0, 0.04), 0.05, L.rp(DARK), 4)
+	if RWS_THICK:
+		_rws_barrel(g, Te, rb)
+	else:
+		L.rod(g, Te, Vector3(0.65 - rb, 0.0, 0.02), Vector3(1.85 - rb, 0.0, 0.04), 0.05, L.rp(DARK), 4)
 	var mg := _p("mag")
 	L.bx(g, Te, 0.15, 0.45, 0.18 + mg, 0.42 + mg, -0.16, 0.06, L.rp(DARK))              # ammo box
 	if _p("lid") > 0.0:
@@ -745,8 +759,30 @@ static func _badger_rws(S: Array, T: Dictionary) -> void:
 		M.dline(g, Te, Vector3(0.3, 0.2, 0.08), Vector3(0.38, 0.02, 0.12), BRASS)              # belt end in the feed tray
 	if POSE.has("cock"):
 		L.rod(g, Te, Vector3(0.45, -0.2, 0.04), Vector3(0.45 - 0.35 * _p("cock"), -0.3, 0.04), 0.03, L.rp(STEEL), 3)
-	_flash(S, Te, Vector3(1.88 - rb, 0.0, 0.04), Vector3(1, 0, 0), 0.26)
+	_flash(S, Te, Vector3((RWS_TIP + 0.03 if RWS_THICK else 1.88) - rb, 0.0, 0.04), Vector3(1, 0, 0), 0.26)
 	_case(S, Te, Vector3(0.45, 0.2, 0.06), 1.0)
+
+
+## artfix12: the roof gun's barrel, thick enough to show at 1x in all 8 facings (the 0.05 m rod drew no pixel of its
+## own, so the muzzle point sat on the hull). A .50 cal on a remote weapon station (Kongsberg Protector, M151 on
+## Stryker / M1117): a ribbed barrel jacket at the receiver, the barrel, a flash hider at the tip. Drawn about twice
+## its real thickness so it reads at game scale; light steel grey and raised on its cradle so it shows against the
+## olive hull and its dark outline.
+## ON by owner decision 2026-12-08 (board fact owner.authority seq 3220): the Badger idle picture changes and its
+## cell grows from 92x74 to 92x76. With RWS_THICK false the old 0.05 m dark rod at 3.46 m is drawn.
+const RWS_THICK := true
+const RWS_TIP := 2.0
+const RWS_Z := 3.6   # cradle trunnion height: the gun about 0.47 m over the 3.13 m roof, as on a Protector RWS (was 3.46)
+
+
+static func _rws_z() -> float:
+	return RWS_Z if RWS_THICK else 3.46
+
+
+static func _rws_barrel(g, Te: Dictionary, rb: float) -> void:
+	L.rod(g, Te, Vector3(0.6 - rb, 0.0, 0.02), Vector3(1.15 - rb, 0.0, 0.03), 0.1, L.rp(STEEL), 6)          # jacket
+	L.rod(g, Te, Vector3(1.15 - rb, 0.0, 0.03), Vector3(RWS_TIP - 0.14 - rb, 0.0, 0.04), 0.075, L.rp(STEEL), 6)
+	L.rod(g, Te, Vector3(RWS_TIP - 0.14 - rb, 0.0, 0.04), Vector3(RWS_TIP - rb, 0.0, 0.04), 0.1, L.rp(DARK), 6)   # flash hider
 
 
 ## MB-06 Striker: hard-rock dome with a thermal spallation torch ring. Faceted hull, cooling-fin comb and stacks aft.

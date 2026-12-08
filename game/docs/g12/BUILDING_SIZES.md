@@ -175,8 +175,8 @@ two sides do not fight; the art is the Human B art.
 
 ## Not done
 
-- Forward Repair and Patron Office (Shadow Coalition) are still small beside the Recovery Truck and Patron CAS. Both are
-  built on the owner-approved G10 building pictures with G12 fittings added, so fixing them means redrawing G10 art.
+- Forward Repair and Patron Office (Shadow Coalition): done 2026-12-08, 2 -> 3 (8 m -> 12 m), redrawn whole as models
+  (`docs/g12/close12/small12z.md`). Recovery Truck 76% -> 51% of the plot, Silent Rotor 101% -> 68%.
 - The placement check did not cover the three Last Protocol maps (lp_test512, last_protocol, lp_test768): they refuse a
   skirmish match.
 

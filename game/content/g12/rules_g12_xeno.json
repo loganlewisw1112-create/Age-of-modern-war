@@ -7,7 +7,8 @@
     "water": {"base": 0.4, "water_cell": 0.6, "forest_cell": 0.25},
     "start": {"plants": 0.7, "grazer": 6.0, "browser": 3.0, "stalker": 0.4},
     "harm": {"shell": 2.0, "strike": 6.0, "hit": 0.2, "wreck": 4.0, "building": 8.0},
-    "plant_half": 30.0, "plant_max": 0.9, "animal_half": 10.0, "animal_max": 0.95, "bare_below": 0.1},
+    "plant_half": 30.0, "plant_max": 0.9, "animal_half": 10.0, "animal_max": 0.95, "bare_below": 0.1,
+    "hunt": {"_note": "hunt12 first values for the owner: with land use on, each ecology step a region with an idle foot unit of a side that eats gives share of its grazers and browsers, at most max animals; food per animal. A full Field Farm makes 90 food a step. share is above the herds' net breeding (grazer 0.19, browser 0.13 a step), so a small herd that is hunted every step dies out.", "share": 0.25, "max": 2.0, "food": {"grazer": 6, "browser": 9}}},
    "fixtures": {
     "temperate_valley": {
      "species": {

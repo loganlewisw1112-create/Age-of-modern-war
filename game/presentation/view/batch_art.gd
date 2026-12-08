@@ -85,7 +85,8 @@ var hd_built := 0               # finished background builds now drawable (tests
 ## lands in an atlas per frame (normal ones first); a hi-def page gets its mipmaps on a worker thread and is uploaded in
 ## a frame where no normal sheet landed, one page per frame; a hi-def sheet is drawn only once its pages are uploaded.
 const PENDING := -1             # cache entry field 16 (squad size) of a stand-in entry
-const JOBS := 4                 # sheet builds running at once, normal and hi-def together (normal ones start first)
+const JOBS := 4                 # normal sheet builds running at once (draw12z: hi-def ones have their own HD_JOBS and start
+								# only when no normal sheet waits for a slot)
 var norm_async := false
 var _nm_jobs: Dictionary = {}   # atlas key -> {id (as _hd_jobs), out, spec, lut, file, mask, split, col, s, t0}
 var _nm_failed: Dictionary = {} # keys whose background build failed: they take the in-line path (with its fallbacks)
@@ -125,7 +126,9 @@ static func _k8_of(rel: String):
 	return ArtCatalog._k8.get(rel) if rel != "" and not ArtCatalog.anim8_off else null
 
 
-## Starts queued builds up to JOBS at once (normal ones first, at most HD_JOBS hi-def ones).
+## Starts queued builds: small sheets (SH_JOBS at once), normal unit sheets (JOBS), hi-def ones (HD_JOBS, only while
+## no normal sheet waits for a slot). draw12z: normal and small sheets run as high-priority tasks; on the low-priority
+## threads (about a third of the pool) they queued behind the hi-def builds, so a unit waited longer for its picture.
 func _start_jobs() -> void:
 	var running := 0
 	var hd_running := 0
@@ -134,18 +137,34 @@ func _start_jobs() -> void:
 			running += 1
 	for key in _hd_jobs:
 		if int(_hd_jobs[key].id) >= 0:
-			running += 1
 			hd_running += 1
+	var sh_running := 0
+	for key in _sh_jobs:
+		if int(_sh_jobs[key].id) >= 0:
+			sh_running += 1
+	var nm_waiting := false
 	for pass_vis in [true, false]:   # sheets a unit on screen waits for first, then the prefetched ones
-		for key in _nm_jobs:
-			if running >= JOBS:
-				return
-			var j: Dictionary = _nm_jobs[key]
+		for key in _sh_jobs:   # draw12z: turret, building, wreck and other small sheets in SH_JOBS slots of their own, so
+			# they never wait behind a large unit sheet (they take a few ms each)
+			if sh_running >= SH_JOBS:
+				break
+			var j: Dictionary = _sh_jobs[key]
 			if int(j.id) == -1 and bool(j.vis) == pass_vis:
-				j.id = WorkerThreadPool.add_task(_nm_build.bind(j.spec, j.lut, j.out), false, "view12e sheet")
-				running += 1
+				j.id = WorkerThreadPool.add_task(_sh_build.bind(j.spec, j.lut, j.out), true, "draw12z sheet")
+				sh_running += 1
+		for key in _nm_jobs:
+			var j: Dictionary = _nm_jobs[key]
+			if int(j.id) != -1 or bool(j.vis) != pass_vis:
+				continue
+			if running >= JOBS:
+				nm_waiting = true
+				break
+			j.id = WorkerThreadPool.add_task(_nm_build.bind(j.spec, j.lut, j.out), true, "view12e sheet")
+			running += 1
+	if nm_waiting:
+		return
 	for key in _hd_jobs:
-		if running >= JOBS or hd_running >= HD_JOBS:
+		if hd_running >= HD_JOBS:
 			return
 		var j: Dictionary = _hd_jobs[key]
 		if int(j.id) == -1:
@@ -289,6 +308,7 @@ func prefetch(def: String, owner: int, alive: int, team: Color, ck: String) -> v
 	var s := _unit_spec(def)
 	if s.is_empty():
 		return
+	_sh_prefetch_unit(s, def, team)   # draw12z: its turret and wreck sheets too
 	var sh: Dictionary = G5Art.squad_sheet(s.spec, alive)
 	if hd and hd_async:
 		var hs := hd_spec(s) if String(sh.file) == String(s.file) else hd_alive_spec(s, sh)
@@ -391,7 +411,10 @@ func _nm_land(key: String, j: Dictionary) -> void:
 ## view12e: once per frame before drawing (the entity layer): a finished build lands (at most one sheet), the dirty
 ## normal pages upload, then the hi-def step (hd_flush).
 func flush_frame() -> void:
+	_frame += 1
 	_pump_jobs()
+	if not _sh_jobs.is_empty():
+		_sh_pump()
 	var t := Time.get_ticks_usec()
 	var n0: int = atlas.uploads
 	atlas.flush()
@@ -403,7 +426,214 @@ func flush_frame() -> void:
 
 ## view12e: true while a background build, a landing or a hi-def page upload is still to come.
 func busy() -> bool:
-	return not (_nm_jobs.is_empty() and _hd_jobs.is_empty() and _hd_land.is_empty() and _mip.is_empty())
+	return not (_nm_jobs.is_empty() and _hd_jobs.is_empty() and _hd_land.is_empty() and _mip.is_empty() and _sh_jobs.is_empty())
+
+
+# ---------------------------------------------------------------- draw12z: the other sheets off the main thread too
+## view12e moved the unit sheets to worker threads; turret, building, wreck, rubble, resource, wall and pad, effect,
+## spin, timber layer and shadow sheets were still decoded and tinted on the main thread the first time they were drawn
+## (a large building in a new team colour: tens of ms). With norm_async on (a windowed game; STATIC_ASYNC=0 in the
+## environment keeps these in line) _img hands such a sheet to a worker thread and returns null with sh_wait set. The
+## caller then draws its stand-in (a building or wreck its previous picture, or the fallback sprite when it has none; a
+## turret, effect, spin or shadow layer nothing) and asks again next frame. A finished build only fills the shared
+## ArtCatalog caches (the same entries the in-line path fills), at most SH_LAND per frame; the caller's next request
+## finds it there and puts it into the atlas as before. Units on the map start their turret and wreck sheets early
+## (prefetch), and a building seen for the first time starts the other states of its own family.
+var static_async := OS.get_environment("STATIC_ASYNC") != "0"
+var sh_wait := false            # the last _img call handed its sheet to a worker thread (null returned)
+const SH_LAND := 4              # finished small-sheet builds landed per frame at most
+const SH_JOBS := 2              # small-sheet builds running at once (on top of JOBS)
+var _sh_jobs: Dictionary = {}   # cache key -> {id (as _nm_jobs), out, spec, lut, file, mask, vis, t0, f0}
+var sh_built := 0               # small sheets built on a worker thread and landed (tests / probe)
+var sh_waits := 0               # requests answered with "not yet" (tests / probe)
+var sh_wait_ms_max := 0.0       # longest time from a request by something on screen to its landing
+var sh_wait_frames_max := 0     # the same in frames (flush_frame calls)
+var _frame := 0
+var _gut: Dictionary = {}       # spin gutter sheets built on a worker thread: "file|hd" -> Image
+var _st_pf: Dictionary = {}     # building def | colour key already prefetched; "" = rubble and resources done
+
+
+## The image of sheet `file` (tinted through `mask` in team colour `team` when mask is not ""), from the shared caches.
+## Not cached yet: in a windowed game a worker thread builds it (null, sh_wait true; vis false = a prefetch, started and
+## landed after the ones something on screen waits for); else built here, counted in steps.sh_inline.
+func _img(file: String, mask: String, team: Color, vis := true) -> Image:
+	sh_wait = false
+	if file == "":
+		return null
+	var key := "%s|%s" % [file, team.to_html()] if mask != "" else file
+	if mask != "" and ArtCatalog._sheets.has(key):
+		return ArtCatalog._sheets[key]
+	if mask == "" and ArtCatalog._imgs.has(file):
+		return ArtCatalog._imgs[file]
+	if norm_async and static_async:
+		_sh_job(key, file, mask, team, vis)
+		if vis:
+			sh_wait = true
+			sh_waits += 1
+		return null
+	var t := Time.get_ticks_usec()
+	var img: Image = ArtCatalog._sheet(file, mask, team) if mask != "" else ArtCatalog._image(file)
+	steps.sh_inline = int(steps.get("sh_inline", 0)) + 1
+	steps.sh_inline_us = int(steps.get("sh_inline_us", 0)) + Time.get_ticks_usec() - t
+	return img
+
+
+## Starts the background build of cache key `key` once (gut: spin gutter [cw, ch, rows, g, fix, out key]).
+func _sh_job(key: String, file: String, mask: String, team: Color, vis: bool, gut: Array = []) -> void:
+	if _sh_jobs.has(key):
+		var j: Dictionary = _sh_jobs[key]
+		if vis and not bool(j.vis):
+			j.vis = true
+			j.t0 = Time.get_ticks_usec()
+			j.f0 = _frame
+		return
+	var spec := {"file": file, "mask": mask, "img": ArtCatalog._imgs.get(file), "img_m": ArtCatalog._imgs.get(mask) if mask != "" else null,
+		"dec": not ArtCatalog._imgs.has(file), "dec_m": mask != "" and not ArtCatalog._imgs.has(mask), "k8": _k8_of(file),
+		"k8_m": _k8_of(mask), "gut": gut}
+	_sh_jobs[key] = {"id": -1, "out": {}, "spec": spec, "lut": ArtCatalog.tint_lut(team) if mask != "" else PackedByteArray(),
+		"file": file, "mask": mask, "vis": vis, "t0": Time.get_ticks_usec(), "f0": _frame}
+	_start_jobs()
+
+
+## Worker thread: decode (unless the main thread had it), tint as ArtCatalog._sheet does, or re-lay a spin sheet with its
+## gutter, into out {img, raw, raw_m}. Touches nothing shared.
+static func _sh_build(spec: Dictionary, lut: PackedByteArray, out: Dictionary) -> void:
+	var raw = spec.img
+	if bool(spec.dec):
+		raw = ArtCatalog.decode(String(spec.file), spec.k8)
+		out["raw"] = raw
+	var gut: Array = spec.gut
+	if not gut.is_empty():
+		if raw is Image and int(gut[0]) > 0 and (raw as Image).get_width() >= int(gut[0]) and (raw as Image).get_height() >= int(gut[1]) * int(gut[2]):
+			out["img"] = gutter_sheet(raw, int(gut[0]), int(gut[1]), (raw as Image).get_width() / int(gut[0]), int(gut[2]), int(gut[3]), bool(gut[4]))
+		return
+	if String(spec.mask) == "":
+		out["img"] = raw
+		return
+	var m = spec.img_m
+	if bool(spec.dec_m):
+		m = ArtCatalog.decode(String(spec.mask), spec.k8_m)
+		out["raw_m"] = m
+	var img = raw
+	if raw is Image and m is Image and (m as Image).get_size() == (raw as Image).get_size():
+		img = (raw as Image).duplicate()
+		ArtCatalog.tint_bytes(img, m, lut)
+	out["img"] = img
+
+
+## A finished small-sheet build into the shared caches (main thread), as the in-line path would have filled them.
+func _sh_land(key: String, j: Dictionary) -> void:
+	var out: Dictionary = j.out
+	var file := String(j.file)
+	var mask := String(j.mask)
+	if out.has("raw") and not ArtCatalog._imgs.has(file):
+		ArtCatalog._imgs[file] = out.raw
+	if out.has("raw_m") and not ArtCatalog._imgs.has(mask):
+		ArtCatalog._imgs[mask] = out.raw_m
+	var gut: Array = j.spec.gut
+	if not gut.is_empty():
+		_gut[String(gut[5])] = out.get("img")
+	elif mask != "" and not ArtCatalog._sheets.has(key):
+		ArtCatalog._sheets[key] = out.get("img")
+	if bool(j.vis):
+		sh_wait_ms_max = maxf(sh_wait_ms_max, (Time.get_ticks_usec() - int(j.t0)) / 1000.0)
+		sh_wait_frames_max = maxi(sh_wait_frames_max, _frame - int(j.f0))
+	sh_built += 1
+
+
+## Lands up to SH_LAND finished small-sheet builds (the ones something on screen waits for first).
+func _sh_pump() -> void:
+	var n := 0
+	for pass_vis in [true, false]:
+		for key in _sh_jobs.keys():
+			if n >= SH_LAND:
+				return
+			var j: Dictionary = _sh_jobs[key]
+			if bool(j.vis) != pass_vis:
+				continue
+			if int(j.id) >= 0 and WorkerThreadPool.is_task_completed(int(j.id)):
+				WorkerThreadPool.wait_for_task_completion(int(j.id))
+				j.id = -2
+			if int(j.id) == -2:
+				var t := Time.get_ticks_usec()
+				_sh_land(key, j)
+				_sh_jobs.erase(key)
+				n += 1
+				steps.sh_land = int(steps.get("sh_land", 0)) + 1
+				steps.sh_land_us = int(steps.get("sh_land_us", 0)) + Time.get_ticks_usec() - t
+
+
+## Prefetch of the small sheets that belong to unit def (its turret, its wreck), as `prefetch` does for its body.
+func _sh_prefetch_unit(s: Dictionary, def: String, team: Color) -> void:
+	if not (norm_async and static_async):
+		return
+	var v61 = s.get("v61", {})
+	if v61 is Dictionary and (v61 as Dictionary).get("turret") is Dictionary:
+		var tt: Dictionary = v61.turret
+		_img(String(tt.get("file", "")), String(tt.get("mask", "")), team, false)
+	var vw: Dictionary = ArtCatalog.manifest().get("vehicle_wrecks", {}).get(def, {})
+	if not vw.is_empty():
+		_img(String(vw.file), "", Color.WHITE, false)
+
+
+## A building of def in colour ck seen for the first time: start the states of the family of its current state st (its
+## build stages, damaged and firing pictures, at most 8), and once the rubble and resource pictures.
+func _sh_prefetch_bld(b: Dictionary, def: String, st: String, team: Color, ck: String) -> void:
+	if not (norm_async and static_async):
+		return
+	if not _st_pf.has(""):
+		_st_pf[""] = true
+		var man: Dictionary = ArtCatalog.manifest()
+		for k in man.get("rubble", {}):
+			_img(String(man.rubble[k].get("file", "")), "", Color.WHITE, false)
+		for k in man.get("resources", {}):
+			_img(String(man.resources[k].get("file", "")), "", Color.WHITE, false)
+	var pk := def + "|" + ck
+	if _st_pf.has(pk):
+		return
+	_st_pf[pk] = true
+	var base := bld_family(st)
+	var fam: Array = []
+	for name in b.get("states", {}):
+		var n := String(name)
+		if n == base or n.begins_with(base + "_") or (base == "built" and (n == "damaged" or n.begins_with("build_"))):
+			fam.append(n)
+	fam.sort_custom(func(a, c):
+		var ra := _fam_rank(String(a), base)
+		var rc := _fam_rank(String(c), base)
+		return ra < rc or (ra == rc and String(a) < String(c)))
+	for n in fam.slice(0, 8):
+		var s: Dictionary = b.states[n]
+		_img(String(s.get("file", "")), String(s.get("mask", "")), team, false)
+
+
+## drawfix12: the family name of building state st: its pose without the damaged, firing, open or build-stage ending.
+## "rot_1_build_0" -> "rot_1", "rot_1_damaged" -> "rot_1", "build_2" -> "built", "damaged" -> "built".
+static func bld_family(st: String) -> String:
+	var base := st
+	for suf in ["_damaged", "_fire", "_open"]:
+		if base.ends_with(suf):
+			base = base.substr(0, base.length() - suf.length())
+	var i := base.rfind("build_")
+	if i >= 0 and (i == 0 or base[i - 1] == "_") and base.substr(i + 6).is_valid_int():
+		base = base.substr(0, maxi(0, i - 1))
+	elif base.ends_with("_build"):
+		base = base.substr(0, base.length() - 6)
+	if base == "" or base == "damaged":
+		base = "built"
+	return base
+
+
+## drawfix12: the order a family's states are prefetched in (at most 8 are): the pose, its build stages, damaged, the
+## rest (firing, aim heads...).
+static func _fam_rank(n: String, base: String) -> int:
+	if n == base:
+		return 0
+	if n.contains("build_"):
+		return 1
+	if n.ends_with("damaged"):
+		return 2
+	return 3
 
 
 ## Worker thread: the hi-def sheet of spec (a private copy of the hi-def spec) packed and tinted into out
@@ -1267,7 +1497,9 @@ func resolve_w12(def: String, lid: int, row: int, use_hd: bool, team: Color = Co
 		c = []
 		var file := String((ly.hd_pages if use_hd else ly.pages)[pg])
 		var mask := String((ly.hd_masks if use_hd else ly.masks)[pg]) if pg < (ly.hd_masks if use_hd else ly.masks).size() else ""
-		var img: Image = ArtCatalog._sheet(file, mask, team)
+		var img: Image = _img(file, mask, team)
+		if sh_wait:   # draw12z: building on a worker thread; this layer is not drawn until it lands
+			return false
 		if img != null:
 			var at = hd_atlas if use_hd else atlas
 			var ak := "w12|" + key
@@ -1351,15 +1583,34 @@ func resolve_spin(sp12: Dictionary, col: int, row: int, use_hd: bool) -> bool:
 		var fw := int(sp12.get("fw", 0))
 		var fh := int(sp12.get("fh", 0))
 		var nrows := 4 if int(sp12.get("facings", 8)) == 4 else 8
-		var img: Image = ArtCatalog._image(file) if file != "" else null
+		var gp := HD_GAP if use_hd else SPIN_GAP
+		var gimg = null   # draw12z: the gutter sheet, built on a worker thread in a windowed game
+		var img: Image = null
+		if file != "" and norm_async and static_async and fw > 0 and not _gut.has(key):
+			_sh_job("gut|" + key, file, "", Color.WHITE, true, [fw * k, fh * k, nrows, gp, use_hd, key])
+			sh_waits += 1
+			out_page = -1
+			return false
+		if _gut.has(key):
+			gimg = _gut[key]
+			img = ArtCatalog._imgs.get(file)
+		elif file != "":
+			var t := Time.get_ticks_usec()
+			var had := ArtCatalog._imgs.has(file)
+			img = ArtCatalog._image(file)
+			if not had:
+				steps.sh_inline = int(steps.get("sh_inline", 0)) + 1
+				steps.sh_inline_us = int(steps.get("sh_inline_us", 0)) + Time.get_ticks_usec() - t
 		if img != null and fw > 0 and fh > 0 and img.get_width() >= fw * k and img.get_height() >= fh * k * nrows:
 			var ak := "spin|" + file
 			var at = hd_atlas if use_hd else atlas
 			# view12: cells re-laid with a clear gutter (hi-def: HD_GAP, edge colour spread; normal: SPIN_GAP), so
 			# filtered, mipmapped sampling at far zoom never pulls in the next cell's colour
 			var cols := img.get_width() / (fw * k)
-			var gp := HD_GAP if use_hd else SPIN_GAP
-			var pg: int = at.add(ak, gutter_sheet(img, fw * k, fh * k, cols, nrows, gp, use_hd))
+			if not (gimg is Image):
+				gimg = gutter_sheet(img, fw * k, fh * k, cols, nrows, gp, use_hd)
+			var pg: int = at.add(ak, gimg)
+			_gut.erase(key)
 			if pg >= 0:
 				var org: Vector2 = (at.rect_of(ak) as Rect2).position / float(k)
 				c = [(HD_BASE + pg) if use_hd else pg, org, fw, fh, -(sp12.get("pivot", Vector2.ZERO) as Vector2),
@@ -1388,7 +1639,9 @@ func turret_src(tt: Dictionary, team: Color, ck: String) -> Array:
 	r = []
 	var pg := atlas.page_of(key)
 	if pg < 0 and String(tt.get("file", "")) != "":
-		var img: Image = ArtCatalog._sheet(String(tt.file), String(tt.get("mask", "")), team)
+		var img: Image = _img(String(tt.file), String(tt.get("mask", "")), team)
+		if sh_wait:   # draw12z: building on a worker thread; no turret drawn for these frames, asked again next frame
+			return []
 		if img != null and img.get_width() >= int(tt.fw) and img.get_height() >= int(tt.fh) * int(tt.get("facings", 8)):
 			pg = atlas.add(key, img)
 	if pg >= 0:
@@ -1618,7 +1871,10 @@ func resolve_sheet(spec: Dictionary, col: int, row: int) -> bool:
 	var c = _shc.get(file)
 	if c == null:
 		c = []
-		var img: Image = ArtCatalog._image(file) if file != "" else null
+		var img: Image = _img(file, "", Color.WHITE)
+		if sh_wait:   # draw12z: building on a worker thread; asked again next frame
+			out_page = -1
+			return false
 		var fw := int(spec.get("fw", 0))
 		var fh := int(spec.get("fh", 0))
 		if img != null and fw > 0 and fh > 0 and img.get_width() >= fw and img.get_height() >= fh:
@@ -1644,11 +1900,22 @@ func resolve_static(e: Dictionary, team: Color, ck: String, appearance := "") ->
 	var stamp := "%s|%s|%d|%s" % [String(e.get("def", "")), ck, _state_code(e, kind), appearance]
 	var c = _ec.get(int(e.id))
 	if c == null or c[0] != stamp:
-		c = [stamp, -2, Rect2(), Vector2.ZERO]
+		var nc := [stamp, -2, Rect2(), Vector2.ZERO]
 		_static_art(e, kind, team, ck, appearance)
-		if out_page >= 0:
-			c = [stamp, out_page, out_src, out_off]
-		_ec[int(e.id)] = c
+		if _st_wait:
+			# draw12z: its sheet builds on a worker thread: the previous picture of the same thing (a state change: damaged,
+			# next build stage, turned head), else the fallback sprite; nothing is kept, so it asks again next frame
+			static_waits += 1
+			if c == null or int(c[1]) < 0 or String(c[0]).get_slice("|", 0) != String(e.get("def", "")) \
+					or String(c[0]).get_slice("|", 1) != ck:   # never another side's colour
+				static_standins += 1
+				_fallback(e, team)
+				return
+		else:
+			if out_page >= 0:
+				nc = [stamp, out_page, out_src, out_off]
+			c = nc
+			_ec[int(e.id)] = c
 	if int(c[1]) == -2:
 		_fallback(e, team)
 		return
@@ -1678,8 +1945,14 @@ func _state_code(e: Dictionary, kind: String) -> int:
 	return 0
 
 
+var _st_wait := false        # draw12z: the last _static_art handed its sheet to a worker thread
+var static_waits := 0        # draw12z: static requests answered "not yet" (probe / tests)
+var static_standins := 0     # draw12z: of those, drawn as the fallback sprite (no earlier picture of the same thing)
+
+
 func _static_art(e: Dictionary, kind: String, team: Color, ck: String, appearance: String) -> void:
 	out_page = -1
+	_st_wait = false
 	var man: Dictionary = ArtCatalog.manifest()
 	var def := String(e.get("def", ""))
 	match kind:
@@ -1696,17 +1969,30 @@ func _static_art(e: Dictionary, kind: String, team: Color, ck: String, appearanc
 			elif e.has("conn"):
 				st = _fort_state(b.states, e)  # G4 (FORT/ART-F): N1 E2 S4 W8 neighbour mask
 			var s: Dictionary = b.states.get(st, b.states.built)
-			var img: Image = ArtCatalog._sheet(String(s.file), String(s.mask), team)
-			_whole(String(s.file) + "|" + ck, img, s.get("pivot", b.pivot))   # G7 CIWS7-5: cropped states carry their own pivot
+			var akey := String(s.file) + "|" + ck
+			if atlas.page_of(akey) >= 0:   # in the atlas already: no image needed
+				_whole(akey, Image.new(), s.get("pivot", b.pivot))
+				return
+			var img: Image = _img(String(s.file), String(s.mask), team)
+			_st_wait = sh_wait
+			_sh_prefetch_bld(b, def, st if b.states.has(st) else "built", team, ck)
+			if not _st_wait:
+				_whole(akey, img, s.get("pivot", b.pivot))   # G7 CIWS7-5: cropped states carry their own pivot
 		"resource":
 			var rs: Dictionary = man.get("resources", {})
 			var r: Dictionary = rs.get(String(e.get("res", def)), rs.get(def, {}))
 			if not r.is_empty():
-				_whole(String(r.file), ArtCatalog._image(String(r.file)), r.pivot)
+				var img: Image = _img(String(r.file), "", Color.WHITE)
+				_st_wait = sh_wait
+				if not _st_wait:
+					_whole(String(r.file), img, r.pivot)
 		"wreck":
 			var vw: Dictionary = man.get("vehicle_wrecks", {}).get(def, {})
 			if not vw.is_empty():
-				var img: Image = ArtCatalog._image(String(vw.file))
+				var img: Image = _img(String(vw.file), "", Color.WHITE)
+				if sh_wait:
+					_st_wait = true
+					return
 				var fw := int(vw.fw)
 				var fh := int(vw.fh)
 				var row := posmod(int(round(float(e.get("facing", 0.0)) / ArtCatalog.FACING_STEP)), 8)
@@ -1719,7 +2005,10 @@ func _static_art(e: Dictionary, kind: String, team: Color, ck: String, appearanc
 				return
 			var rb: Dictionary = man.get("rubble", {}).get(str(clampi(int(e.get("size", 1)), 1, 3)), {})
 			if not rb.is_empty():
-				_whole(String(rb.file), ArtCatalog._image(String(rb.file)), rb.pivot)
+				var img: Image = _img(String(rb.file), "", Color.WHITE)
+				_st_wait = sh_wait
+				if not _st_wait:
+					_whole(String(rb.file), img, rb.pivot)
 
 
 func _whole(key: String, img: Image, pivot: Array) -> void:
@@ -1766,7 +2055,10 @@ func resolve_fx(name: String, team: Color, ck: String, frame: int) -> bool:
 		if not spec.is_empty():
 			var file := String(spec.file)
 			var mask := String(spec.get("mask", ""))
-			var img: Image = ArtCatalog._sheet(file, mask, team) if mask != "" else ArtCatalog._image(file)
+			var img: Image = _img(file, mask, team)
+			if sh_wait:   # draw12z: building on a worker thread; this effect is not drawn until it lands
+				out_page = -1
+				return false
 			var fw := int(spec.fw)
 			var n := int(spec.get("frames", 1))
 			if img != null and img.get_width() >= fw * n:
@@ -1806,13 +2098,23 @@ func resolve_shadow(def: String, row: int = 0) -> bool:
 		c = []
 		var spec := G5Art.unit_spec(def)
 		var sh = spec.get("shadow_sheet")  # ART-AIR: 8-facing shadow sheet (one column, row = facing)
-		if not (sh is Dictionary and sh.has("file") and ArtCatalog._image(String(sh.file)) != null):
+		if sh is Dictionary and sh.has("file"):
+			var si: Image = _img(String(sh.file), "", Color.WHITE)
+			if sh_wait:   # draw12z: building on a worker thread; no shadow until it lands
+				out_page = -1
+				return false
+			if si == null:
+				sh = spec.get("shadow")
+		else:
 			sh = spec.get("shadow")
 		var img: Image = null
 		var piv := Vector2.ZERO
 		var key := ""
 		if sh is Dictionary and sh.has("file"):
-			img = ArtCatalog._image(String(sh.file))
+			img = _img(String(sh.file), "", Color.WHITE)
+			if sh_wait:
+				out_page = -1
+				return false
 			var pv: Array = sh.get("pivot", [0, 0])
 			piv = Vector2(float(pv[0]), float(pv[1]))
 			key = String(sh.file)

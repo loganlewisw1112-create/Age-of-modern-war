@@ -26,11 +26,15 @@ finished it.
   lost vehicle can be rebuilt at its building for credits, only while it has none.
 - No driving through (pass12): a wood building blocks every unit like any other building. Only its lane is open:
   the cells from the vehicle's park spot out to the building's open edge, a dead end. The lane is open to the
-  owner's own ground vehicles only; enemy units and all soldiers go around. Another own vehicle may clip the lane's
-  mouth cell when that is just as short, but it can never drive through the building. Timber in 10 minutes did not
-  change (Human A 741, Human B 702, Shadow 563). The Shadow 563 is from a run with no computer player; against
-  the Machine computer the camp is lost at 542 s before and after, and both give 265 by 300 s. A lane whose
-  building is gone opens on that tick (review fix). Test: `tests/test_pass12.gd`.
+  owner's own ground vehicles only; enemy units and all soldiers go around. Since 2026-12-08 (`small12z.md`) the lane
+  opens only while the building's own timber vehicle drives in or out, so no other vehicle clips its mouth cell.
+  Since smallfix12 this is the same with or without a driver: a parked vehicle keeps the lane shut, and a move
+  order of another own vehicle into the building is sent to the open ground beside it. The earlier line here
+  ("timber did not change, 741/702/563") was not a measured before and after. Measured by smallfix12 (probe
+  `.plan/s12/tmp/smallfix12a/p_rate.gd`: the test setup, two workers, 600 s, no computer player; "before" loads
+  the git HEAD copy of `timber12.gd`): timber in 10 minutes before / after: Human A Timber Yard 705 / 685,
+  Human B Sawmill 597 / 597, Shadow Cutters Camp 492 / 557 (at 5 minutes: 322 / 313, 267 / 267, 236 / 249).
+  A lane whose building is gone opens on that tick (review fix). Test: `tests/test_pass12.gd`.
 - Workers (`engineer`, `b_crew`, `x_cell_sapper` only): `assign12` sends them in, driver first, then the yard
   worker, two at most; they walk there and go inside, hidden. `unassign12` brings one out; the vehicle stays
   parked. Any other order also ends the job.

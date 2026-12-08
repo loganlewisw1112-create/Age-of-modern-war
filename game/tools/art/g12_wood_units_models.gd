@@ -504,8 +504,8 @@ static func feller(S: Array, T: Dictionary, a := {}) -> void:
 	var D := _f(a, "D")
 	var g := {"hg": 1.38, "w": 0.62, "th": 0.12, "wheels": [-1.6, -0.95, -0.3, 0.35, 1.0, 1.65], "rw": FS_ROAD_R,
 		"rear": Vector3(-2.05, 0.52, FS_SPROCKET_R), "front": Vector3(2.08, 0.5, 0.36), "ret": [-0.75, 0.85], "rr": 0.09}
-	track(S, T, g, _f(a, "Dl", D), -1.0)
-	track(S, T, g, _f(a, "Dr", D), 1.0)
+	track(S, T, g, _f(a, "Dl", D), -1.0, a.has("D"))   # art12z: on the move and turn frames the top run sags
+	track(S, T, g, _f(a, "Dr", D), 1.0, a.has("D"))
 	var Tb := _hull(T, a, Vector3(0.0, 0.0, 0.9))
 	var kh: Array = L.rp(W.B_HULL)
 	var kd: Array = L.rp(W.B_DARK)
@@ -621,11 +621,11 @@ static func _fs_upper(S: Array, Tb: Dictionary, a: Dictionary, hd: bool, kh: Arr
 ## One crawler track side s (-1 left, +1 right): belt round the sprocket, idler and road wheels, a grouser bar and a pin
 ## on each link running round the belt by D, road wheels (nine hub bolts) and the 12-tooth sprocket turning with it.
 ## The running gear is a copy of tools/art/g12_rb_armor_models.gd _track (read-only) with forestry dimensions.
-static func track(S: Array, T: Dictionary, g: Dictionary, D: float, s: float) -> void:
+static func track(S: Array, T: Dictionary, g: Dictionary, D: float, s: float, sag := false) -> void:
 	var y: float = s * float(g.hg)
 	var w: float = g.w
 	var th: float = g.th
-	var path := _tpath(g)
+	var path := _tpath(g, sag)
 	var n := path.size()
 	var bt := M.part(S, 0)
 	var cen := Vector2.ZERO
@@ -675,7 +675,10 @@ static func track(S: Array, T: Dictionary, g: Dictionary, D: float, s: float) ->
 		L.cylr(pt, T, float(x), zt, y - s * w * 0.3, y + s * w * 0.35, float(g.rr), L.rp(W.STEEL_D), 8)
 
 
-static func _tpath(g: Dictionary) -> PackedVector2Array:
+## art12z: sag = true (move and turn frames): the top run hangs between its supports (sprocket, each return roller,
+## idler) in a shallow curve, deepest mid-span, 5 % of the span (0.04 to 0.1 m), the same rule as
+## tools/art/g12_rb_armor_models.gd _tpath. Idle and the work frames keep the straight run.
+static func _tpath(g: Dictionary, sag := false) -> PackedVector2Array:
 	var th: float = g.th
 	var wx: Array = g.wheels
 	var p := PackedVector2Array()
@@ -686,6 +689,28 @@ static func _tpath(g: Dictionary) -> PackedVector2Array:
 	for i in 8:
 		var t := deg_to_rad(lerpf(235.0, 90.0, float(i) / 7.0))
 		p.append(Vector2(rr.x + cos(t) * (rr.z + th * 0.5), rr.y + sin(t) * (rr.z + th * 0.5)))
+	if sag:
+		var x0 := rr.x
+		var x1 := fr.x
+		var z0 := rr.y + rr.z + th * 0.5
+		var z1 := fr.y + fr.z + th * 0.5
+		var sup: Array = [x0]
+		var ret: Array = (g.get("ret", []) as Array).duplicate()
+		ret.sort()
+		for x in ret:
+			if float(x) > x0 + 0.2 and float(x) < x1 - 0.2:
+				sup.append(float(x))
+		sup.append(x1)
+		for j in sup.size() - 1:
+			var a0: float = sup[j]
+			var b0: float = sup[j + 1]
+			var dip := clampf(0.05 * (b0 - a0), 0.04, 0.1)
+			for q in 4:
+				var u := float(q + 1) / 5.0
+				var x := lerpf(a0, b0, u)
+				p.append(Vector2(x, lerpf(z0, z1, (x - x0) / maxf(0.001, x1 - x0)) - dip * 4.0 * u * (1.0 - u)))
+			if j < sup.size() - 2:
+				p.append(Vector2(b0, lerpf(z0, z1, (b0 - x0) / maxf(0.001, x1 - x0))))
 	for i in 8:
 		var t := deg_to_rad(lerpf(90.0, -55.0, float(i) / 7.0))
 		p.append(Vector2(fr.x + cos(t) * (fr.z + th * 0.5), fr.y + sin(t) * (fr.z + th * 0.5)))

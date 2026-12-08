@@ -8,6 +8,7 @@ extends RefCounted
 const U = preload("res://sim/ai/ai_util.gd")
 const Progression = preload("res://sim/systems/progression.gd")
 const PData = preload("res://sim/systems/progression_data.gd")
+const TimberAI = preload("res://sim/ai/timber_ai12.gd")  # econ12: land use on (the first factory's bank)
 
 ## Research building goes up once the factory stands, or by this tick anyway (early-mid game).
 const RESEARCH_BY_TICK := 7200
@@ -99,6 +100,12 @@ static func _reqs_built(def_id: String, built: Dictionary) -> bool:
 static func manage(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, army_pop: int) -> void:
 	var g4: Dictionary = st.g4
 	g4.reserve = {}
+	if g4.has("fac_bank"):
+		g4.erase("fac_bank")
+	if g4.has("next_buy"):
+		g4.erase("next_buy")
+	if g4.has("adv_keep"):
+		g4.erase("adv_keep")
 	if g4.has("pre_co"):
 		g4.erase("pre_co")
 	if g4.has("pre"):
@@ -114,6 +121,8 @@ static func manage(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, army_
 			_note_pre_co(st)
 			g4.plan += " pre:" + PData.cost_label(g6w)
 		_scarce_hold(w, fid, g4)
+		_factory_bank(w, fid, st, ctx)
+		_econ12(w, fid, st, ctx)
 		_probe(w, fid, st, gates)
 		return
 	var defending := String(st.objective) == "defend"
@@ -158,10 +167,14 @@ static func manage(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, army_
 			var pid := String(missing[0])
 			var cost: Dictionary = PData.project(pid).get("cost", {})
 			var floor_cr := 0 if core_ok else DEFENCE_FLOOR
+			var bought := false
 			if w.can_afford(fid, cost) == "" and int(f.credits) - int(cost.get("credits", 0)) >= floor_cr and not defending:
 				if U.submit(w, fid, st, {"type": "research", "project": pid}, "research"):
 					g4.researched = int(g4.researched) + 1
+					bought = true
 					U.log_line(st, w, "research %s" % PData.project_name(pid, U.fac(w, fid)))
+			if not bought and econ12_on(w):
+				g4.next_buy = _add(cost, {"credits": floor_cr})  # econ12: the flow never opens this part
 		for pid in missing:
 			if String(pid) != String(r.active):
 				want = _add(want, PData.project(String(pid)).get("cost", {}))
@@ -182,6 +195,8 @@ static func manage(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, army_
 				U.log_line(st, w, "advancing to stage %d" % (int(f.stage) + 1))
 	if not cost_e.is_empty() and not bool(cost_e.ok):
 		want = _add(want, cost_e.cost)
+		if econ12_on(w) and not unmet.has("research"):
+			g4.adv_keep = (cost_e.cost as Dictionary).duplicate()  # econ12: research done, the flow never opens this
 	# bank only after the first wave went out (G1/G2 openings and the first officer wave stay intact)
 	if core_ok and lab != null and not want.is_empty() and int(st.launches) >= 1:
 		# AI4-3: never bank for a jump the side cannot finish: no ore left that we know of while the
@@ -204,7 +219,221 @@ static func manage(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, army_
 		_note_pre_co(st)
 		g4.plan += " pre:" + PData.cost_label(pre)
 	_scarce_hold(w, fid, g4)
+	_factory_bank(w, fid, st, ctx)
+	_econ12(w, fid, st, ctx)
 	_probe(w, fid, st, gates)
+
+
+# ================================================================ econ12 (G12 close-out, tactical_ai only)
+## Two computer-player rules that belong to the G12 computer player (match option `tactical_ai`). With the option
+## off neither runs and nothing new is written to the state, so a normal match plays exactly as before.
+##  1. Units while it saves. The stage bank above holds every credit until the next stage is paid for, and while it
+##     does the army builds nothing unless the base is attacked: a side sat for minutes with a half army at home.
+##     Now, while the bank saves and the army at home is short of its launch size, the bank opens for one think at
+##     a time, by at most FLOW_ALLOW. What is spent then sets the wait before the next opening, so units get about
+##     FLOW_SHARE of the HQ income and the bank still gets the rest.
+##  2. Catalog units. The G12 catalog units are named in the build list by stage (content/g12/roles_g12_catalog.json,
+##     roles cat_*: the same stage lookup and research rules as every other unit, through U.role). One is queued at
+##     a time, at its own production building, while catalog units are under CAT_SHARE of the army; the bank and
+##     every other purchase rule apply as for any unit.
+const FLOW_SHARE := 0.5
+const FLOW_MIN_GAP := 100  # ticks between two openings when nothing was bought
+const FLOW_ALLOW := {"credits": 700, "salvage": 260, "ore": 200}
+const CAT_ROLES := ["cat_raider", "cat_light", "cat_air", "cat_line", "cat_melee", "cat_heavy"]
+const CAT_SHARE := 0.3
+const CAT_MIN := 2  # catalog pop wanted on top of the share (a small army still gets one)
+
+
+## econ12, land use on: while the side saves for its first factory (ai_econ sets saving_for), the factory's credits
+## go into this bank too, so every purchase through U.submit (officers, a new scout, support units) leaves them
+## alone; ai_econ takes them out again for the factory's own build. River seed 2: officers, soldiers and a scout
+## took the credits each time they came in, and the losing side had no factory by 600 s.
+static func _factory_bank(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary) -> void:
+	if not TimberAI.on(w, fid) or not ctx.has("built"):
+		return
+	var fac := U.role(w, fid, "factory")
+	if fac == "" or String(st.get("saving_for", "")) != fac or int(ctx.have.get(fac, 0)) > 0:
+		return
+	var c := int(w.cost_of(fid, fac).get("credits", 0))
+	if c <= 0:
+		return
+	st.g4.reserve = _add(st.g4.reserve, {"credits": c})
+	st.g4.fac_bank = c
+	st.g4.plan = String(st.g4.plan) + " factory"
+
+
+static func econ12_on(w: SimWorld) -> bool:
+	return bool(w.cfg.get("tactical_ai", false))
+
+
+static func _econ12(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary) -> void:
+	if not econ12_on(w):
+		return
+	_flow(w, fid, st, ctx)
+	_catalog(w, fid, st, ctx)
+
+
+## Army pop at home: army units not out with the attack wave.
+static func home_pop(st: Dictionary, ctx: Dictionary) -> int:
+	var out_ids := {}
+	for id in st.get("attack_group", []):
+		out_ids[int(id)] = true
+	var n := 0
+	for e in ctx.get("army", []):
+		if not out_ids.has(int(e.id)):
+			n += U.pop_of(String(e.def))
+	return n
+
+
+static func launch_pop(st: Dictionary) -> int:
+	return maxi(int(st.get("attack_pop", 0)), int(st.get("thr_eff", 0)))
+
+
+static func _flow(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary) -> void:
+	var g4: Dictionary = st.g4
+	var res: Dictionary = g4.reserve
+	var f: Dictionary = w.factions[fid]
+	var held := false
+	for k in res:
+		if int(res[k]) > 0:
+			held = true
+	if not g4.has("flow"):
+		g4.flow = {"next": w.tick, "open": 0, "c": 0, "t": 0, "n": 0}
+	var fl: Dictionary = g4.flow
+	var rate := FLOW_SHARE * float(Content.rules().get("hq_stipend_credits_per_second", 6)) / float(SimWorld.TICK_RATE)
+	if int(fl.open) == 1:
+		# what the last opening bought: credits then, plus the stipend since, minus credits now
+		var dt := w.tick - int(fl.t)
+		var spent := maxi(0, int(fl.c) + int(float(dt) * rate / FLOW_SHARE) - int(f.credits))
+		fl.next = int(fl.t) + maxi(FLOW_MIN_GAP, int(float(spent) / maxf(0.01, rate)))
+		fl.open = 0
+	# Nothing saved, or the army at home is ready: the bank keeps everything. The wait set by the last spend stays
+	# (fl.next), so a wave leaving home does not open a fresh window at once.
+	if not held or home_pop(st, ctx) >= launch_pop(st):
+		return
+	if w.tick < int(fl.next):
+		return
+	# Kept shut: the plan's buildings (lab, comms, Company HQ: g4.pre), the first factory's bank, and the next
+	# research project the side can start now (with its defence floor) once its credits are within FLOW_ALLOW of
+	# it. In econ12a's first version the flow opened all of it and research fell from 1-3 projects to 0 in 1200 s;
+	# keeping the project shut all the time closed the flow for good on human_a v machine (no more units than before).
+	# Once the research is done, the stage-advance cost stays shut too (g4.adv_keep): the flow takes nothing from the
+	# jump itself.
+	var keep := _add(g4.get("pre", {}), {"credits": int(g4.get("fac_bank", 0))})
+	keep = _add(keep, g4.get("adv_keep", {}))
+	var nb: Dictionary = g4.get("next_buy", {})
+	if not nb.is_empty() and int(f.credits) + int(FLOW_ALLOW.credits) >= int(nb.get("credits", 0)):
+		keep = _add(keep, nb)
+	var r2 := res.duplicate()
+	var opened := false
+	for k in r2:
+		var have := int(f.credits) if String(k) == "credits" else int(f.stock.get(String(k), 0))
+		var lo := mini(int(r2[k]), int(keep.get(String(k), 0)))
+		var v := maxi(lo, mini(int(r2[k]), have) - int(FLOW_ALLOW.get(String(k), 0)))
+		if v < int(r2[k]):
+			opened = true
+		r2[k] = v
+	if not opened:
+		return
+	g4.reserve = r2
+	fl.open = 1
+	fl.c = int(f.credits)
+	fl.t = w.tick
+	fl.n = int(fl.n) + 1
+	g4.plan = String(g4.plan) + " flow"
+
+
+## The computer player's catalog build list (content/g12/roles_g12_catalog.json, key _ai_catalog_roles:
+## {faction: {stage: {role: item}}}). Its own key, not faction_stage_roles: the research panel lists every unit in
+## stage_roles["10"] as a "Stage 10 unlock", and catalog units unlock at stage 8 or 9. Content skips "_" keys when
+## it merges the fragment, so only this lookup reads it.
+const CAT_FILE := "res://content/g12/roles_g12_catalog.json"
+static var _cat_roles = null
+
+
+static func catalog_roles() -> Dictionary:
+	if _cat_roles == null:
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(CAT_FILE))
+		_cat_roles = {}
+		if typeof(parsed) == TYPE_DICTIONARY and typeof(parsed.get("_ai_catalog_roles")) == TYPE_DICTIONARY:
+			_cat_roles = parsed._ai_catalog_roles
+		else:
+			push_error("ai_stage: %s has no _ai_catalog_roles" % CAT_FILE)
+	return _cat_roles
+
+
+## The catalog item for role r of this faction at this stage ("" = none).
+static func catalog_role(faction_id: String, r: String, stage: int) -> String:
+	return String(catalog_roles().get(faction_id, {}).get(str(stage), {}).get(r, ""))
+
+
+## Catalog items this side may build now, from the cat_* roles (stage window and research: U.available, as U.role).
+static func catalog_items(w: SimWorld, fid: int) -> Array:
+	var out := []
+	for r in CAT_ROLES:
+		var it := catalog_role(U.fac(w, fid), String(r), U.stage(w, fid))
+		if it != "" and U.available(w, fid, it) and not out.has(it):
+			out.append(it)
+	return out
+
+
+static func _catalog(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary) -> void:
+	# Before the first wave only once the launch army stands: human_a v machine seed 1, Outriders bought from 106 s
+	# on took the credits of the first wave's units and it went out at 916 s instead of 420 s (econ12b probe
+	# .plan/s12/tmp/econ12b/lg.gd). Waiting for the first launch itself left some sides with none at all.
+	if int(st.get("launches", 0)) < 1 and int(st.get("army_pop_eff", 0)) < maxi(1, int(st.get("thr_eff", 0))):
+		return
+	# Never ahead of the plan's own buildings: the lab, comms and Company HQ (g4.pre), a building ai_econ saves for,
+	# or the research building itself. Same probe: with Outriders bought after the first wave the research station
+	# went up at 1160 s instead of 553 s.
+	if not (st.g4.get("pre", {}) as Dictionary).is_empty() or String(st.get("saving_for", "")) != "":
+		return
+	if _research_building(w, fid, ctx) == null and not gates_of(w, fid, st).is_empty():
+		return
+	var items := catalog_items(w, fid)
+	if items.is_empty():
+		return
+	var spawn_defs := {}
+	for it in items:
+		for u in Content.production(String(it)).get("spawns", []):
+			spawn_defs[String(u)] = true
+	for b in ctx.buildings:
+		for q in b.queue:
+			if items.has(String(q.item)):
+				return  # one catalog unit in the queues at a time
+	var cat_pop := 0
+	for e in ctx.units:
+		if spawn_defs.has(String(e.def)):
+			cat_pop += U.pop_of(String(e.def))
+	if cat_pop >= CAT_MIN + int(CAT_SHARE * float(int(ctx.get("army_pop", 0)))):
+		return
+	var f: Dictionary = w.factions[fid]
+	var g4: Dictionary = st.g4
+	var n := items.size()
+	for j in n:
+		var i := (int(g4.get("cat_i", 0)) + j) % n
+		var item := String(items[i])
+		var p := Content.production(item)
+		var pop := 0
+		for u in p.get("spawns", []):
+			pop += U.pop_of(String(u))
+		if int(f.pop) + int(ctx.queued_pop) + pop > int(f.pop_cap):
+			continue
+		if w.can_afford(fid, p.cost) != "":
+			continue
+		var best = null
+		for b in ctx.buildings:
+			if String(b.def) != String(p.get("facility", "")) or not b.built or b.queue.size() >= 2:
+				continue
+			if best == null or b.queue.size() < best.queue.size():
+				best = b
+		if best == null:
+			continue
+		if U.submit(w, fid, st, {"type": "queue_unit", "building_id": int(best.id), "item": item}, "cat12"):
+			g4.cat_i = i + 1
+			g4.cat_n = int(g4.get("cat_n", 0)) + 1
+			U.log_line(st, w, "catalog: queued %s" % item)
+		return
 
 
 static func _add(a: Dictionary, b: Dictionary) -> Dictionary:

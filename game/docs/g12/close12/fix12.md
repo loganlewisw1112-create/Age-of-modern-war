@@ -114,6 +114,6 @@ wait. On the orchestrator's decision (need seq 1641) `tools/airfix71_probe.gd` n
 ## Not done
 - The VTOL Dropship's numbers before the fix were not measured (the probe ran only on the fixed code).
 - A helicopter that landed beside its pad stays there until its next flight; it does not move onto the pad when the
-  pad frees.
+  pad frees. Fixed 2026-12-08 (`small12z.md`): it now hops onto its pad once the pad is free.
 - Machine Harrier and Hornet `AirNoPad` counts rose in the catalog (40 to 49, 25 to 38). The catalog counts events
   by type only, so how many of these are the new `pad_mate` landing and how many are other reasons was not measured.

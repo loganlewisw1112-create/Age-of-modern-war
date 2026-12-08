@@ -1,0 +1,39 @@
+{
+  "agent": "econ12a",
+  "lane": "econ12",
+  "status": "handed off on budget.handoff_now at 80 calls",
+  "done": [
+    "Item 1 (units while saving): sim/ai/ai_stage.gd _flow, tactical_ai only (econ12_on). While g4.reserve holds something and the home army (army not in attack_group) is under launch_pop, the bank opens for one think by FLOW_ALLOW (700 cr / 260 sal / 200 ore); the spent credits set the wait before the next opening at FLOW_SHARE (0.5) of the HQ stipend. State g4.flow {next, open, c, t, n}.",
+    "Item 2 (catalog units): new content/g12/roles_g12_catalog.json (faction_stage_roles, new cat_* role keys for machine and human_a at stages 8, 9, 10; stage 10 keeps every stage 9 key for test_stage10). ai_stage.gd _catalog (tactical_ai only): one catalog unit in the queues at a time, while catalog pop < CAT_MIN + CAT_SHARE x army pop, round robin over U.role(cat_*), facility queue < 2, pop cap and can_afford checked, U.submit key cat12 (bank applies). Counters g4.cat_i, g4.cat_n.",
+    "Item 3 (Shadow, land use on, river seed 2, no factory by 600 s): cause measured with .plan/s12/tmp/econ12a/p3.gd: from 150 s to 600 s Shadow earned 2706 stipend + 795 market and spent 1950 on 13 sappers (enemy m_drone killed 24 of its units, mostly sappers; below 4 crews ai_econ always rebuilds), 640 on officers (ai_tactics), 980 on soldiers and scout; and whenever it was short of timber only (factory costs 520 cr, 180 sal, 130 timber) saving_for was cleared so the credits went to units. Fixes (land use on only, via TimberAI.on / timber_only): ai_econ.manage_construction keeps saving_for for the first factory even when short of timber only (first_factory); manage_engineers crew floor 3 (U.WORKER_FLOOR) instead of 4 while saving for the first factory; ai_stage._factory_bank adds the factory's credits to g4.reserve (g4.fac_bank) so every U.submit purchase leaves them, and ai_econ removes them just before the factory build. Probe result seed 2 land on: factory done 330 s (before: none by 600 s).",
+    "Item 4 (salvage price): ai_econ._sell_salvage sells only while the shared salvage sell price is >= SELL_MIN_PCT (80) of base and stops each sale at SELL_LOW_PCT (60) (Market.offset_milli). Not yet measured in a match (credits gained and price).",
+    "New test file tests/test_econ12.gd (7 tests) written, NOT RUN yet.",
+    "Harness .plan/s12/tmp/econ12a/m.gd (one match, prints bank seconds, units built while banking, catalog units built/fired/damage, salvage price mean/floor/under-70 seconds, hash; --old reloads the original ai_stage/ai_econ from .plan/s12/tmp/econ12a/orig/*.gd.txt = git HEAD copies; --log=<fid> prints a line every 30 s). Set 1 runs script .plan/s12/tmp/econ12a/run1.sh, outputs in out1/ (some finished, see below; the batch was killed at handoff)."
+  ],
+  "measured_so_far": {
+    "hh = human_a v human_b river tac 1200 s; hm = human_a v machine": "",
+    "hh seed1 old": "built s0 52 / s1 70, bank_units 19/25, launches 5/5, research 0/1, catalog none, salvage price mean 78%",
+    "hh seed1 new": "built 55/91, bank_units 26/22, launches 3/7, research 0/0, a_outrider 5 built, 5 fired, 7308 dmg",
+    "hm seed1 old": "built 32/18, launches 1/1, research 2/3, catalog none",
+    "hm seed1 new": "built 67/37, launches 1/2, research 0/0, outrider 7, stinger 8, jackal 3 built, all fired",
+    "concern": "research dropped to 0 with the flow in these runs (old 1-3). No side advanced a stage in any 1200 s run, old or new. Needs a look: the flow windows may take the credits the next research project needs; consider not opening the flow while credits are within reach of the next research project cost (or exempting the plan_buildings_cost part of the reserve), then measure in 2400 s runs."
+  },
+  "left_to_do": [
+    "1. Run: bash tests/run.sh --only=test_econ12,test_ai12x,test_stage10,test_ai,test_tactical12,test_ai12_strike,test_ai12_ops,test_ai12_depth,test_wood12,test_wood12u,test_land12,test_g10_content (fix test_econ12 if a test itself is wrong; never edit other tests). test_ai12x::test_shadow_land_on_factory needs the factory placed by 450 s on seed 1 land on with the new sell rule: check.",
+    "2. Five options-off hashes: \"$G\" --headless --path . -s res://.plan/s12/tmp/ai12d/runs_c.gd -- --cfgs=base --seeds=1,2,3 --ticks=14000 and --cfgs=base --seeds=4,5 --fa=human_b --fb=machine --ticks=14000; must be 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37.",
+    "3. Research starved by the flow (see concern); fix in ai_stage._flow, then rerun run1.sh (old and new, seeds 1-3) plus a 2400 s pair for the stage advance time.",
+    "4. Measure item 4: Shadow v Machine land on and off, seeds 1-2, old vs new: sale credits and the salvage price (m.gd prints mean price, seconds at floor, seconds under 70%). Also p3.gd seed 1 and 2 new for the factory times (and coastal_front_m, industrial_heartland_m, valley_conquest_l like ai12x.md's table if time).",
+    "5. Check that ops/all options runs still work (runs_c.gd --cfgs=tac,all seeds 1-3) and compare launches with ai12.md (tac 32, all 28).",
+    "6. Write docs/g12/close12/econ12.md (what changed, why, numbers before/after, check lines, what is still not right) and correct doc lines made wrong: docs/G12_LATER_SLICES.md 'Still not done' lines (catalog units, stage bank stall, Shadow seed 2 factory, salvage price) and docs/g12/close12/ai12x.md 'Not done' and bal12.md 'Catalog units' first lines, ai12.md 'stage bank stall' (G12_LATER_SLICES and other lanes' docs may be orchestrator-owned: post need if unsure).",
+    "7. Post 'need' owner.base_change note if wanted: catalog units and the flow are behind tactical_ai because a normal match would change its hash (sides start at stage 8, where Jackal, Stinger and Outrider are allowed).",
+    "8. Post done econ12."
+  ],
+  "exact_next_step": "cd game folder; bash tests/run.sh --only=test_econ12,test_ai12x,test_stage10,test_g10_content",
+  "files_touched": [
+    "sim/ai/ai_stage.gd",
+    "sim/ai/ai_econ.gd",
+    "content/g12/roles_g12_catalog.json (new)",
+    "tests/test_econ12.gd (new)",
+    ".plan/s12/tmp/econ12a/* (scratch)"
+  ]
+}

@@ -156,8 +156,8 @@ Tests:
   and 5, which changed only the decoy flare sheets and the four aircraft muzzle rows.
 
 ## Not done
-- Track sag shows only on the Seismic Crawler. The APC's hull and side skirts hide the upper track run, so it shows
-  no sag. Catalog m_juggernaut and the machine tracked units were not part of this item.
+- Track sag: fixed later by art12z (2026-12-08) on every tracked vehicle whose upper run shows; the APC and the
+  catalog m_juggernaut hide it under skirts or armour ([art12z.md](art12z.md) section 4).
 - `g12_cnb` (the CNB APC wheels in `g12_anim.gd`) and the muzzle table (`assets/art/muzzle7.json`) are regenerated
   by the orchestrator. Until the table is re-measured, `test_muzzle7` fails on a_cg_decoy_flare, a_cg_qrf_vtol,
   a_cg_watch_rotor and a_cg_medevac_hook (their old table points lie on still blade tips the body no longer draws);

@@ -374,6 +374,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 					m.target_id = -1
 					m.pos = Vector2(float(a[0]), float(a[1]))
 				f.mission = m
+				_drop12(f)   # smallfix12: a new order ends the wait for its pad
 				_depart(w, e, f)
 			"rebase":
 				var bid := int(cmd.building_id)
@@ -403,6 +404,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 				if pad >= 0:
 					if GROUND.has(String(f.phase)):
 						_lift(w, e, f)
+					_drop12(f)   # smallfix12: the player's landing order ends the wait for its home pad
 					f.erase("land_cell")
 					f.dest = pad
 					f.phase = "ret"
@@ -414,6 +416,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 					continue
 				f.land_cell = cell
 				f.erase("dest")
+				_drop12(f)   # smallfix12: the player's landing order ends the wait for its home pad
 				if bool(e.get("air_landed", false)):
 					_lift(w, e, f)
 				var goal := Vector2(cell) + Vector2(0.5, 0.5)
@@ -421,6 +424,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 				Movement.order_path(w, e, goal)
 			"take_off":
 				f.erase("land_cell")
+				_drop12(f)
 				_depart(w, e, f)
 		HotState.touch(w, id)
 
@@ -459,8 +463,32 @@ static func _depart(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 				Movement.stop_path(e)
 
 
+## smallfix12: craft e, on its way to open ground beside its home pad, found its landing cell taken (two craft that
+## gave up on one pad pick the same nearest cell). It flies to the next open cell beside the pad instead of hovering
+## there with no order. False when there is none.
+static func _reland12(w: SimWorld, e: Dictionary, f: Dictionary, d: Dictionary) -> bool:
+	var key := String(f.pad12)
+	if not Pads71.alive(w, key):
+		return false
+	var c := _ground71(w, e, Pads71.pos_of(w, key))
+	if c == Vector2i(f.land_cell) or not landing_ok(w, c, d, int(e.id)):
+		return false
+	f.land_cell = c
+	var g := Vector2(c) + Vector2(0.5, 0.5)
+	e.order = {"type": "move", "target": g}
+	Movement.order_path(w, e, g)
+	return true
+
+
+## smallfix12: craft e no longer waits for its home pad (a new order): no hop back, no service from beside the pad.
+static func _drop12(f: Dictionary) -> void:
+	f.erase("pad12")
+	f.erase("beside71")
+
+
 static func _lift(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 	f.erase("beside71")   # fix12: no longer standing beside its pad
+	f.erase("pad12")   # small12z: nor waiting there for its pad
 	f.erase("spot12")   # HELI12: off its landing spot
 	e.air_landed = false
 	e.air_at = -1
@@ -601,6 +629,9 @@ static func _land_here(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 		if pad_room(w, sp, e):
 			_park(w, e, f, sp)
 			return
+		if sp == int(e.get("air_home", -1)):
+			f.pad12 = home71(w, e)   # small12z: its own pad: moves onto it once there is room (_hop12)
+			f.beside71 = sp   # smallfix12: and is serviced from it meanwhile (_service)
 		sp = -1   # AIR12: no room on that pad beside the craft already there: it stays on the open ground it landed on
 	e.air_landed = true
 	e.air_at = sp
@@ -730,6 +761,9 @@ static func _land_beside(w: SimWorld, e: Dictionary, f: Dictionary, at: int) -> 
 	f.erase("pad_slot")
 	f.erase("spot12")
 	f.pin = Vector2(e.pos)
+	if at == int(e.get("air_home", -1)):
+		f.pad12 = home71(w, e)   # small12z: beside its own pad: moves onto it once there is room (_hop12)
+		f.beside71 = at   # smallfix12: and is serviced from it meanwhile (_service)
 	w.emit("AircraftLanded", {"id": int(e.id), "at": -1, "owner": int(e.owner), "beside": at})
 
 
@@ -848,6 +882,8 @@ static func _tick_one(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 				f.mission = {"target_id": int(t.id), "pos": Vector2(t.pos)}
 				_depart(w, e, f)
 				return
+		if f.has("pad12") and ph == "landed" and (w.tick + int(e.id)) % HOLD_RECHECK == 0 and _hop12(w, e, f):
+			return   # small12z: its home pad is free again: it lifts and lands on it
 		_pin_ground(w, e, f)
 		var at = w.entities.get(int(e.get("air_at", -1)))
 		if at != null and Airfield.kind_of(String(at.def)) == "hangar":
@@ -1006,6 +1042,13 @@ static func _tick_air(w: SimWorld, e: Dictionary, f: Dictionary, d: Dictionary) 
 			e.facing = (lp - Vector2(e.pos)).angle()
 			e.pos = lp
 		return
+	if f.has("pad12"):
+		# smallfix12: on its way to open ground beside its home pad; a fresh player / AI order (attack, or a move
+		# anywhere but that landing cell) ends the wait, so it does not hop back to the pad later on its own
+		var ot12 := String(e.order.get("type", "idle"))
+		var lc12 := Vector2(f.get("land_cell", Vector2i(-99, -99))) + Vector2(0.5, 0.5)
+		if not f.has("land_cell") or ot12 == "attack" or (ot12 == "move" and Vector2(e.order.get("target", lc12)).distance_to(lc12) > 0.01):
+			_drop12(f)
 	if craft71(d) == "vanta":
 		dry = false   # the Vanta fires from its own mags (Vanta7); its ammo field stays 0
 	if f.has("pat71") and float(e.get("fuel", 1.0)) > 0.5 * rf("low_fuel_frac", 0.25) * float(d.get("fuel_max", 1.0)):
@@ -1027,6 +1070,8 @@ static func _tick_air(w: SimWorld, e: Dictionary, f: Dictionary, d: Dictionary) 
 			e.pos = lc
 			if landing_ok(w, f.land_cell, d):
 				_land_here(w, e, f)
+			elif f.has("pad12") and _reland12(w, e, f, d):
+				pass   # smallfix12: another craft set down on that cell first: the next open cell beside its pad
 			else:
 				f.erase("land_cell")
 
@@ -1051,6 +1096,9 @@ static func _tick_rotor_return(w: SimWorld, e: Dictionary, f: Dictionary) -> voi
 			f.erase("dest")
 			f.phase = "air"
 			f.land_cell = cell
+			if dest == int(e.get("air_home", -1)):
+				f.pad12 = home71(w, e)   # small12z: its own pad: moves onto it once there is room (_hop12)
+				f.beside71 = dest   # smallfix12: and is serviced from it meanwhile (_service)
 			var g := Vector2(cell) + Vector2(0.5, 0.5)
 			e.order = {"type": "move", "target": g}
 			Movement.order_path(w, e, g)
@@ -1619,6 +1667,9 @@ static func _tick_ret71(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 			f.erase("hold71")
 			f.phase = "air"
 			f.land_cell = cell
+			if key == home71(w, e):
+				f.pad12 = key   # small12z: moves onto its pad once the pad is free (_hop12)
+				f.beside71 = int(Pads71.pad(w, key).get("ref", -1))   # smallfix12: refuelled beside it meanwhile (_service)
 			var g := Vector2(cell) + Vector2(0.5, 0.5)
 			e.order = {"type": "move", "target": g}
 			Movement.order_path(w, e, g)
@@ -1683,10 +1734,39 @@ static func _beside71(w: SimWorld, e: Dictionary, f: Dictionary, key: String) ->
 	f.phase = "air"
 	f.land_cell = cell
 	f.beside71 = int(Pads71.pad(w, key).get("ref", -1))
+	f.pad12 = key   # small12z: moves onto its pad once the pad-mate has flown (_hop12)
 	var g := Vector2(cell) + Vector2(0.5, 0.5)
 	e.order = {"type": "move", "target": g}
 	Movement.order_path(w, e, g)
 	w.emit("AirNoPad", {"id": int(e.id), "owner": int(e.owner), "pad": key, "reason": "pad_mate"})
+
+
+## small12z (G12 last fixes): a rotorcraft that set down on open ground beside its own home pad because the pad was taken
+## or had no room for it (f.pad12 = the pad's key: fix12 pad-mate, AIRFIX71 low-fuel give-up, AIR12 no room) moves onto
+## the pad once the pad is free and has room for it. Checked every HOLD_RECHECK ticks (staggered by id) while it stands
+## idle within 21 tiles of the pad (the open-ground search reaches 20). It waits while it has too little fuel for the hop
+## and a few seconds' reserve (it is refuelled beside its pad meanwhile). The hop is the normal return (rtb71 to its home
+## pad: lift, fly, land71). Any order of the player's or a flight ends the wait (_lift clears pad12).
+static func _hop12(w: SimWorld, e: Dictionary, f: Dictionary) -> bool:
+	var key := String(f.pad12)
+	if is_jet(e) or key == "" or not Pads71.alive(w, key) or home71(w, e) != key:
+		f.erase("pad12")   # no longer its home pad (lost, rebased)
+		return false
+	var pp := Pads71.pos_of(w, key)
+	var dist := Vector2(e.pos).distance_to(pp)
+	if dist > 21.0:
+		f.erase("pad12")   # moved off by an order: no longer beside it
+		return false
+	if String(e.order.get("type", "idle")) != "idle" or bool(e.moving) or not _free71(w, key, _sorted(flights(w)), e):
+		return false
+	var d := adef(e)
+	if e.has("fuel"):
+		var rate := float(d.get("fuel_burn", 1.0)) * g71("burn_mult", 0.34)
+		if float(e.fuel) < rate * (dist / maxf(float(d.get("speed", 1.0)), 0.1) + g71("hold_reserve_s", 6.0)):
+			return false
+	rtb71(w, e, f)
+	w.emit("AirPadHop", {"id": int(e.id), "owner": int(e.owner), "pad": key})
+	return true
 
 
 # ================================================================ AIRFIX71 (G7.1 A2): air ops (endurance, hot-pit, patrols)

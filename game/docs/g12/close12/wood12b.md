@@ -230,7 +230,9 @@ the camp at 542 s (265 timber at 300 s). The Shadow figure above is the same run
   (Human A against the Machine computer, land use on): 36 releases, 34 full falls, 2 cut, each at frame 9 of 12 on
   slot 10, so only the last 3 frames of the roll are skipped. The rule is for the Timber Yard only; the Shadow
   device lifts a pile log 1.3 s after a release at the earliest and its longest fall is 1.07 s (same probe, Cutters
-  Camp: 38 releases, 38 full falls, 0 cut).
+  Camp: 38 releases, 38 full falls, 0 cut). Replaced 2026-12-08 (`small12z.md`): the sim now holds the device's
+  lift from the pile until the released log has settled, for every yard, and the view's early-settle rule is gone, so
+  no fall is cut.
 - Overlays have no selection outline. Their shadows show only on open ground.
 - The Human B and Shadow 10-minute figures were measured at their final paces; only Human A was re-measured
   after the harwarder went to 0.8 (741). The draw order in the running game is checked only through the generator's

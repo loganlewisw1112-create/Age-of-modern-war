@@ -8,9 +8,20 @@ extends SceneTree
 
 const OPAQUE := 0.5
 const ROWS_STRIP := [1, 3]
+## art12z (owner 2026-12-08, board fact owner.authority seq 2991, answer seq 3009): the owner had the HMG sandbag
+## arc, the MG crate stack and the AT rocket crate removed from these weapon crews, so their idle picture box differs
+## from the old picture's. The rebuilt12 place rule ("stands where the old one stood") skips exactly these three and
+## prints one INFO line per unit; every other rebuilt12 rule still applies to them, and the baseline is unchanged.
+const OWNER_PROP_REMOVED := ["a_g71_mg_crew", "a_hmg_team", "b_at_rocket_team"]
+
+
+## artfix12 test hook: tests/test_art12z.gd sets this before .new() to call _rebuilt without running the check.
+static var TEST := false
 
 
 func _init() -> void:
+	if TEST:
+		return
 	var group := ""
 	var strip := ""
 	var only := ""
@@ -350,7 +361,7 @@ func _larger_cell(sp: Dictionary, bs: Dictionary) -> String:
 ## carries `rebuilt12` is an owner-approved rebuild of an older picture as a model, so its pictures may change. In
 ## place of "the idle frame is unchanged" it must: name its model and its sources, have a real hi-def sheet, be a new
 ## picture, be drawn on every old frame and facing, and stand where the old one stood at about the old size.
-func _rebuilt(sp: Dictionary, bs: Dictionary, img: Image, bimg: Image, ic: int, fw: int, fh: int, rows: int, air: bool) -> Array:
+func _rebuilt(sp: Dictionary, bs: Dictionary, img: Image, bimg: Image, ic: int, fw: int, fh: int, rows: int, air: bool, id := "") -> Array:
 	var errs: Array = []
 	var rb: Dictionary = sp.rebuilt12
 	if String(rb.get("model", "")) == "":
@@ -375,6 +386,9 @@ func _rebuilt(sp: Dictionary, bs: Dictionary, img: Image, bimg: Image, ic: int, 
 	if orows == rows and bfw == fw and bfh == fh and _diff(img, bimg, ic * fw, 0, ic * fw, 0, fw, fh * rows) == 0:
 		errs.append("rebuilt12 is set but the idle frame is still the old picture")
 	var noted := String(rb.get("scale_note", "")) != ""
+	var place := not OWNER_PROP_REMOVED.has(id)
+	if not place:
+		print("  INFO %s: place rule skipped, owner removed its fieldwork (OWNER_PROP_REMOVED, owner 2026-12-08)" % id)
 	for r in rows:
 		var q := r if orows == rows else ((r + 1) >> 1) & 3
 		var nb := img.get_region(Rect2i(ic * fw, r * fh, fw, fh)).get_used_rect()
@@ -390,7 +404,7 @@ func _rebuilt(sp: Dictionary, bs: Dictionary, img: Image, bimg: Image, ic: int, 
 			break
 		var cx := absf((nb.position.x + nb.size.x * 0.5) - (ob.position.x + ob.size.x * 0.5))
 		var by := absi(nb.end.y - ob.end.y)
-		if cx > maxf(6.0, fw * 0.15) or (not air and by > maxi(6, int(fh * 0.15))):
+		if place and (cx > maxf(6.0, fw * 0.15) or (not air and by > maxi(6, int(fh * 0.15)))):
 			errs.append("row %d: the rebuilt unit does not stand where the old one stood (centre off by %.0f px, bottom by %d px)" % [r, cx, by])
 			break
 	var bf: Array = bs.frames
@@ -458,7 +472,7 @@ func _infantry(group: String, inf: Dictionary, binf: Dictionary, gdir: String, b
 					break
 			var bimg := Image.load_from_file(bdir + String(bs.file))
 			if bimg != null and errs.is_empty() and sp.get("rebuilt12") is Dictionary:
-				errs.append_array(_rebuilt(sp, bs, img, bimg, 0, fw, fh, rows, false))
+				errs.append_array(_rebuilt(sp, bs, img, bimg, 0, fw, fh, rows, false, String(id)))
 			elif bimg != null and errs.is_empty() and _diff(img, bimg, 0, 0, 0, 0, fw, fh * rows) > 0:
 				errs.append("the idle frame changed; the look of the soldier at rest is approved art")
 		# REBUILD12: a rebuilt soldier's extra state sheets (Ghost Wing camouflage) are drawn from the model too:

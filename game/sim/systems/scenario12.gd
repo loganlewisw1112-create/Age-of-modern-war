@@ -6,6 +6,7 @@ extends RefCounted
 ## Academy lessons. A definition is plain data:
 ##   {schema: 1, id, name, family, brief, map, seed, sides: [...]  (same shape as the match config sides),
 ##    services: {ops, depth, careers, land, tactical_ai, languages, ecology, env},   match options the scenario needs
+##    map_file: a Map Editor map (optional); map_rules: true = its own units, buildings, triggers and win rules too
 ##    assets: [{side, unit | building, n, at, tag}],  extra forces placed at the start
 ##    objectives: [{id, text, type, ...params, needs: [ids], optional, hint}],
 ##    fail: [{id, text, type, ...params}],            conditions that lose the scenario
@@ -27,11 +28,13 @@ extends RefCounted
 ## (Victory.force_win); a fail condition met, or the time limit passed, = it is lost. Optional objectives only score.
 ##
 ## State (w.sys_state.scn12): {obj: {id: {s: locked|active|done|failed, p: progress}}, fail: id | "", tags: {tag: [ids]},
-##   k0: kills at the start, result: "" | won | lost, score, end_tick}.
+##   k0: kills at the start, result: "" | won | lost, score, end_tick}. fail is "map_rule" when the map's own win rule
+##   (cfg.map_win12, worldfix12) ended it.
 
 const Victory = preload("res://sim/systems/victory.gd")
 const Ops12 = preload("res://sim/systems/ops12.gd")
 const Soldiers12 = preload("res://sim/systems/soldiers12.gd")
+const MapIO = preload("res://sim/map_io.gd")   # world12z: a Map Editor map's own units, triggers and win rules
 
 const KEY := "scn12"
 const SCHEMA := 1
@@ -85,6 +88,11 @@ static func validate(d) -> Array:
 			out.append("Asset '%s': %s" % [what, why])
 		if String(a.get("tag", "")) != "":
 			tags[String(a.tag)] = true
+	var mtags := map_tags(d)
+	for t in mtags:   # worldfix12: one tag on both would merge two groups into one objective list without a word
+		if tags.has(t):
+			out.append("The tag '%s' is on the map's own units or buildings and on your forces too. Give your forces another tag." % String(t))
+	tags.merge(mtags)   # world12z: objectives may name the tags on the map's own units and buildings
 	for o in objs:
 		if not (o is Dictionary) or String(o.get("id", "")) == "":
 			out.append("An objective has no id.")
@@ -220,11 +228,109 @@ static func config(d: Dictionary) -> Dictionary:
 		c.supply = String(sv.supply)
 	if d.has("doctrine"):
 		c.doctrine = (d.doctrine as Dictionary).duplicate(true)
-	if String(d.get("map_file", "")) != "":   # G12 close-out: a Map Editor map; only its land and player starts are used
+	if String(d.get("map_file", "")) != "":   # G12 close-out: a Map Editor map
 		c.map_file = String(d.map_file)
-		c.scenario_rules = false
+		if bool(d.get("map_rules", false)):
+			_map_rules(c, String(d.map_file))   # world12z: the map's own units, buildings, triggers and win rules too
+		else:
+			c.scenario_rules = false   # only its land, resources and player starts
 	c.scenario = d.duplicate(true)
 	return c
+
+
+## world12z: a Map Editor map with its own rules. Side i takes the map's i-th player start (slot order), that
+## player's units, buildings and stock; the map's triggers run. The scenario's own forces and objectives are added on
+## top (setup runs after the map's entities).
+## worldfix12: the map's win rule (when this build knows it) is kept apart in c.map_win12 and the match keeps the
+## scenario's normal win rule, so the scenario's own objectives decide the result. The scenario checks the map's rule
+## itself once a second (on_tick): if it is met before the objectives are all done, the scenario ends there, won or
+## lost by whoever met it, with the reason "map_rule" in its result.
+static func _map_rules(c: Dictionary, path: String) -> void:
+	c.scenario_rules = true
+	var r := MapIO.read(path)
+	if r.has("error"):
+		return   # SimWorld.validate_config reports the file
+	var players: Array = r.scenario.get("players", [])
+	for i in (c.sides as Array).size():
+		if i >= players.size():
+			break
+		var s: Dictionary = c.sides[i]
+		s["slot"] = int(players[i].slot)
+		var stk = players[i].get("stock")
+		if not s.has("stock") and stk is Dictionary and not (stk as Dictionary).is_empty():
+			s["stock"] = (stk as Dictionary).duplicate()
+	var vc := MapIO.victory_cfg(r.scenario)
+	if vc.has("victory") and (Content.rules().get("victory_types", []) as Array).has(String(vc.victory)):
+		c["map_win12"] = vc.duplicate(true)
+
+
+## worldfix12: the map's win rule as {op, terms} (Victory's own form), or {} when the scenario has none.
+static func map_rule(w: SimWorld) -> Dictionary:
+	var vc = w.cfg.get("map_win12", {})
+	if not (vc is Dictionary) or (vc as Dictionary).is_empty():
+		return {}
+	var r := Victory.rules_of(vc)
+	return r if not (r.terms as Array).is_empty() else {}
+
+
+## worldfix12: the team that meets the map's win rule now, as Victory would pick it (most terms met, lowest team
+## first), or -1.
+static func _map_rule_team(w: SimWorld, rules: Dictionary) -> int:
+	var best := -1
+	var best_n := -1
+	for team in Victory.alive_teams(w):
+		var n := 0
+		var ok := String(rules.op) == "and"
+		for t in rules.terms:
+			var yes := Victory.term_satisfied(w, int(team), t)
+			if yes:
+				n += 1
+			ok = (ok and yes) if String(rules.op) == "and" else (ok or yes)
+		if ok and n > best_n:
+			best = int(team)
+			best_n = n
+	return best
+
+
+## worldfix12: the map's win rule in plain words ("" when there is none), for the board, the report and the writer.
+static func map_rule_text(vc: Dictionary) -> String:
+	if vc.is_empty():
+		return ""
+	var r := Victory.rules_of(vc)
+	var parts: Array = []
+	for t in r.terms:
+		var s := String(t.type).replace("_", " ")
+		match String(t.type):
+			"survive": s = "survive %d s" % int(t.seconds)
+			"hold_point": s = "hold %s for %d s" % [String(t.region), int(t.seconds)]
+			"hold_bridge": s = "hold the bridge for %d s" % int(t.seconds)
+			"destroy_target": s = "destroy everything tagged %s" % String(t.tag)
+			"reach_stage": s = "reach stage %d" % int(t.stage)
+			"territory": s = "hold %d%% of the ground" % int(t.percent)
+			"repel_waves": s = "beat %d waves" % int(t.count)
+			"hq_elimination": s = "destroy every enemy HQ"
+		if t.has("slot"):
+			s += " (player start %d only)" % (int(t.slot) + 1)
+		parts.append(s)
+	return (" and " if String(r.op) == "and" else " or ").join(parts)
+
+
+## world12z: the tags on a Map Editor map's own units and buildings (only when the scenario uses the map's rules).
+static func map_tags(d: Dictionary) -> Dictionary:
+	var out := {}
+	if String(d.get("map_file", "")) == "" or not bool(d.get("map_rules", false)):
+		return out
+	var r := MapIO.read(String(d.map_file))
+	if r.has("error"):
+		return out
+	var slots := {}   # only the player starts the scenario's sides take; units of the others are not placed
+	var players: Array = r.scenario.get("players", [])
+	for i in mini(players.size(), (d.get("sides", []) as Array).size()):
+		slots[int(players[i].slot)] = true
+	for e in r.scenario.get("entities", []):
+		if slots.has(int(e.get("owner_slot", 0))) and String(e.get("tag", "")) != "" and String(e.get("kind", "unit")) != "minefield":
+			out[String(e.tag)] = true
+	return out
 
 
 # ================================================================ setup
@@ -234,6 +340,16 @@ static func setup(w: SimWorld) -> void:
 	var d: Dictionary = w.cfg.scenario
 	var st := {"obj": {}, "fail": "", "tags": {}, "k0": {}, "result": "", "score": 0, "end_tick": -1}
 	w.sys_state[KEY] = st
+	if bool(d.get("map_rules", false)) and w.cfg.has("map_file") and bool(w.cfg.get("scenario_rules", true)):
+		# world12z: the map's tagged units and buildings (placed by MapIO.place_entities) count for objectives too
+		for id in w.entities:
+			var e: Dictionary = w.entities[id]
+			var t := String(e.get("tag", ""))
+			if t != "":
+				e["tag12"] = t
+				if not st.tags.has(t):
+					st.tags[t] = []
+				st.tags[t].append(int(id))
 	for a in d.get("assets", []):
 		_place(w, st, a)
 	for o in d.objectives:
@@ -372,7 +488,14 @@ static func on_tick(w: SimWorld) -> void:
 		lost = "time"
 	if open == 0:
 		_end(w, st, d, side, true, "")
-	elif lost != "":
+		return
+	var mr := map_rule(w)   # worldfix12: the map's own win rule, met before the objectives are done
+	if not mr.is_empty():
+		var team := _map_rule_team(w, mr)
+		if team >= 0:
+			_end(w, st, d, side, team == Victory.team_of(w, side), "map_rule")
+			return
+	if lost != "":
 		_end(w, st, d, side, false, lost)
 
 
@@ -477,6 +600,12 @@ static func board(w: SimWorld) -> Array:
 		var rec: Dictionary = st.obj[String(o.id)]
 		out.append({"id": String(o.id), "text": String(o.text), "state": String(rec.s), "progress": float(rec.p),
 			"optional": bool(o.get("optional", false)), "hint": String(o.get("hint", ""))})
+	var mt := map_rule_text(w.cfg.get("map_win12", {}))
+	if mt != "":   # worldfix12: the map's own win rule, last; met first, it ends the scenario
+		var ended := String(st.fail) == "map_rule"
+		out.append({"id": "map_rule", "text": "The map's win rule: %s. Met first, it ends the scenario" % mt,
+			"state": ("done" if String(st.result) == "won" else "failed") if ended else "active", "progress": 0.0,
+			"optional": false, "hint": "Whoever meets it first wins: you if it is you, the enemy if it is the enemy."})
 	return out
 
 
@@ -525,6 +654,10 @@ static func report_lines(w: SimWorld, side: int) -> Array:
 	var d: Dictionary = w.cfg.scenario
 	var res := String(st.result)
 	out.append("%s: %s" % [String(d.name), "won" if res == "won" else ("lost" if res == "lost" else "not finished")])
+	if String(st.fail) == "map_rule":   # worldfix12: say what ended it
+		out.append("Ended by the map's win rule (%s): %s" % [map_rule_text(w.cfg.get("map_win12", {})), "you met it first" if res == "won" else "the enemy met it first"])
+	elif res == "" and bool(w.match_state.get("ended", false)):
+		out.append("The match ended (%s) before the scenario's objectives decided it" % String(w.match_state.get("reason", "")))
 	for b in board(w):
 		out.append("%s %s%s" % ["[done]" if String(b.state) == "done" else "[open]", String(b.text), " (optional)" if bool(b.optional) else ""])
 	var sc := score(w, side)

@@ -102,7 +102,8 @@ share. Small, the right way, nothing else worse, so kept. Most parties are lost 
 fix (below).
 
 ## Catalog units
-The computer never builds a catalog unit: in all 243 matches every side stays at stage 8 and the computer's build lists
+(econ12 later put the catalog units in the computer's build list, tactical_ai on only: see [econ12.md](econ12.md).)
+At the time of this lane the computer never built a catalog unit: in all 243 matches every side stays at stage 8 and the computer's build lists
 do not name catalog units. So the catalog was checked without matches, in two ways.
 
 **Cost per unit of firepower and toughness** (`.plan/s12/tmp/bal12/cat.mjs`, data `units.json`): value =

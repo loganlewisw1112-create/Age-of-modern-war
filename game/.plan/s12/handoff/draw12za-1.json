@@ -1,0 +1,39 @@
+{
+  "agent": "draw12za",
+  "lane": "draw12z",
+  "reason": "budget.handoff_now (guard seq 2911, projected 560000 of 800000, 88 calls)",
+  "done": [
+    "Item 1 code: presentation/view/batch_art.gd: new section 'draw12z: the other sheets off the main thread too' (_img, _sh_job, _sh_build, _sh_land, _sh_pump, _sh_prefetch_unit, _sh_prefetch_bld; vars static_async (STATIC_ASYNC=0 env keeps in line), sh_wait, SH_LAND 4, SH_JOBS 2, sh_built, sh_waits, sh_wait_ms_max, sh_wait_frames_max, _gut, _st_pf). turret_src, resolve_static/_static_art (building, resource, wreck, rubble), resolve_sheet (walls, pads, wake, sink), resolve_fx, resolve_shadow, resolve_w12, resolve_spin (gutter sheet built on the worker) go through it. While waiting: turret -> [] (entity_layer then draws the whole vehicle from its own sheet), building/wreck -> its previous picture of the same def and colour, else the fallback sprite (static_standins counts these), effects/spin/shadow/timber layer -> not drawn. prefetch() also starts the unit's turret and wreck sheets; a building seen first starts up to 8 states of its family, plus rubble and resources once. flush_frame lands up to SH_LAND small sheets per frame (fills ArtCatalog caches only).",
+    "_start_jobs rewritten: small sheets and normal unit sheets are high-priority WorkerThreadPool tasks (were low priority: about a third of the 12 threads, queued behind hi-def builds); JOBS 4 now counts normal sheets only; hi-def ones keep HD_JOBS 2 (low priority) and start only when no normal sheet waits for a slot. busy() includes _sh_jobs.",
+    "presentation/art/art_catalog.gd: probe counters only: main_decodes, main_tints, main_us, main_files (last 40 files decoded on the main thread through _image / _sheet). No behaviour change.",
+    "tools/perf/view12_army_probe.gd: prints VIEW12_SMALL (small sheets in line / built / waits / stand-ins / longest wait ms and frames), VIEW12_MAIN (main-thread decodes and tints since the spawn) and VIEW12_MAIN_FILES.",
+    "Item 2: presentation/hud/world12_view.gd: barks store unit id and owner; follow_barks() each frame (drawn point from entity_layer.vis_units / vis_sp, else sim pos while own or visible; dead (gone from world or hp <= 0) -> stays at last drawn point, id -1); bark_point() used in _draw.",
+    "tests/test_draw12z.gd: 5 tests, all passed (RESULT pass=5 fail=0 files=1) BEFORE the _start_jobs priority rewrite; not rerun after it.",
+    "Runner .plan/s12/tmp/draw12za/run_probe.sh (ENVX env var for STATIC_ASYNC=0), grids grid1.sh / grid2.sh, results .plan/s12/tmp/draw12za/probe_*.txt and logs probe_*_400_{0,1}.log."
+  ],
+  "measured": {
+    "grid1 08:18-08:27Z (small jobs low priority in the first pair)": "before hd1: sh_inline 6 (83 ms), worst 144.0, unit wait_ms_max 1133, zoom 1.0; after hd1: sh_inline 0, worst 75.0, small wait 176 ms / 16 frames, unit wait 775, zoom 2.01 (camera moved, not comparable); before hd0: sh_inline 6 (107 ms), worst 79.0, unit wait 849; after hd0: 0 in line, worst 181.1 (CPU 86 %, 16 other Godot), small wait 64 ms / 4 frames, unit wait 504; mortal before hd1: 7 in line (107 ms; files apc pod + mask, m_jackal_wreck, a_vanguard_wreck), worst 217.9 (CPU 100 %, 32 Godot); mortal after hd1: 0 in line, worst 50.9, small wait 118 ms / 3 frames, unit wait 421.",
+    "grid2 08:27-08:38Z (final code)": "after hd1: 0 in line, worst 50.1, load_worst 42.1, small wait 59 ms / 3 frames, static_standins 6 (match-start buildings/resources); before hd1: 7 in line (97 ms main thread), worst 75.5; after hd0: 0 in line, worst 90.2, small wait 233 ms / 3 frames; before hd0: 6 in line (89 ms), worst see probe_g2_before.txt; after hd1 mortal and hd0 mortal: see probe_g2_after.txt. In every after run the only main-thread decode since the spawn was lod_vehicle.png (the stand-in icon itself, presentation/view/lod_icons.gd, not a lane file, ~1 ms).",
+    "open question": "grid2 run 3 (after hd0, 08:29:43) printed all its results but the process only ended at the runner's 300 s timeout; the 6 other after-runs exited in ~50 s. Not known if the high-priority change can stall quit or it was machine load (CPU 95-100 %, 16-38 Godot processes)."
+  },
+  "left_to_do": [
+    "Rerun tests: bash tests/run.sh --only=test_draw12z,test_view12_close,test_anim12_runtime,test_hd12,test_view5,test_view6,test_vis7,test_motion12,test_fx12,test_forge_match12 (view12's named list plus forge). test_view12_close has test_stand_in_rules_and_one_landing_per_frame: must still pass with the priority rewrite.",
+    "Check the slow-exit question: run 'ENVX= bash .plan/s12/tmp/draw12za/run_probe.sh exitchk 400 0' two or three times and compare '# start' / '# end' times; if a run hangs again, try SHEET_ASYNC normal jobs back to low priority (add_task(..., false) for _nm_build in _start_jobs) and recheck.",
+    "Unit stand-in time is still 0.4-1.1 s in this probe (all 400 units appear in one frame, 33-34 sheets queued; one normal landing per frame is fixed by test_view12_close). Report honestly; do not change that test.",
+    "State hashes (presentation-only change, should be unchanged): the two runs_c.gd commands in the brief, grep hash=, expect 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37.",
+    "Doc docs/g12/close12/draw12z.md (what changed, why, numbers before/after from probe_*.txt, check lines, still not right: unit stand-in up to ~1 s when many types appear at once, match-start static stand-ins (6, up to 3 frames), lod_vehicle.png icon decode, slow-exit question, barks not watched in a real windowed match).",
+    "Correct doc lines: docs/G12_LATER_SLICES.md lines 353-354 (Drawing) and the 'barks do not follow a moving unit; ' part of line 356 (world12z may edit the same line: change only the bark words); docs/g12/FORGE_AND_XENOGENESIS.md line 180; docs/g12/close12/view12.md 'Not done' first bullet; header comment of presentation/hud/world12_view.gd lines 3-5 (say it follows the unit).",
+    "Post done draw12z on the board."
+  ],
+  "exact_next_step": "bash tests/run.sh --only=test_draw12z,test_view12_close,test_hd12,test_anim12_runtime,test_forge_match12",
+  "files_touched": [
+    "presentation/view/batch_art.gd",
+    "presentation/art/art_catalog.gd",
+    "presentation/hud/world12_view.gd",
+    "tools/perf/view12_army_probe.gd",
+    "tests/test_draw12z.gd (new)",
+    ".plan/s12/tmp/draw12za/* (scratch)",
+    ".plan/s12/handoff/draw12za-1.json"
+  ],
+  "needs_posted": "none (entity_layer.gd not needed: its prefetch loop already calls BatchArt.prefetch, which now also starts turret and wreck sheets)"
+}

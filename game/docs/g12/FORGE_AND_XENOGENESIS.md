@@ -118,6 +118,13 @@ of each step and when an order is applied. What the player sees: `presentation/h
   the ledger audit runs on every step.
 - **Effect on play.** Plant health (plants now / plants at the start, at most 1) multiplies wood regrowth and
   farm yields under the land rules. With the option off it is exactly 1.0.
+- **Hunting** (owner's choice, 2026-12-08; only with land use on too). At each step, a region where a side that
+  eats (not Machine) has an idle foot unit gives a quarter of its grazers and browsers, at most 2 animals, as food
+  (6 a grazer, 9 a browser) into that side's food stock. One hunt per region per step; two sides there split it
+  equally. The animals are booked in the ledger as eaten, so the herd shrinks, and a small herd hunted every step
+  dies out. Shelling that kills animals means less food later. The ground line (unit card and the F8 map key)
+  says "hunted for food" where it happened, and the ECOLOGY report lists the animals hunted and each side's food.
+  Details and numbers: `docs/g12/close12/hunt12.md`.
 - **What the player sees.** F8 or the "Ecology map (F8)" button (bottom right, beside the Idle button) colours
   each region by plant health (green full, yellow half, brown bare), drawn under units and buildings so team
   colours stay true. A key on a dark box at the bottom left names the region under the mouse. The unit card has a
@@ -177,11 +184,13 @@ fixture is tuned for a valley over seasons, not for a battlefield over minutes.
 
 ## Not done
 
-- Barks appear where the unit was when it spoke; they do not follow a moving unit.
+- Barks now follow the unit for their 4.5 s and stay where it died ([draw12z.md](close12/draw12z.md)); nobody has
+  watched this in a real windowed match yet.
 - Human sides have no language and no barks (they speak English; the existing radio lines cover them).
 - Company names do not come from a language package (`companies.gd` is unchanged).
-- The ecology feeds only plant health into play (wood regrowth, farm yields). Animals change nothing in play: no
-  hunting, no food from them.
+- The ecology feeds plant health into play (wood regrowth, farm yields) and, with land use on, animals feed the
+  army through hunting (`docs/g12/close12/hunt12.md`). Animals do nothing else in play: they do not fight, block
+  or warn. The hunting numbers are first values for the owner.
 - No evolution, no genetics, no disease, no climate change over time. Those are later XENOGENESIS stages. The
   season does not change during a match.
 - The fixture numbers are tuned only so the valley stays stable; they are not balanced against a battlefield.

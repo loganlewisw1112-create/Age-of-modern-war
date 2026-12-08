@@ -668,6 +668,43 @@ static func _figure(cv, kt: Dictionary, J: Dictionary, R: Dictionary, R0: Dictio
 			"hand":
 				_carried(cv, kt, J, R, Z)
 	_fx(cv, kt, J, R, Z)
+	if "numeral" in kt.get("marks", []):
+		_ace_badge(cv, kt, J, R, Z)
+
+
+## art12z: the ace number on a small banner plate carried on a mast from the pack, above the head. Reference: the
+## sashimono, the small identification banner a Japanese soldier wore on a pole fixed to the back of his armour
+## (socket at the waist, ring at the shoulder); famed elite fighters sometimes carried a personal design on it
+## (en.wikipedia.org/wiki/Sashimono, opened 2026-12-08). The rifle held across the chest hid half of a chest digit,
+## so the number now stands where no arm or weapon reaches. The plate is drawn turned to the viewer in every facing
+## (a real banner is edge-on from the side) so the digit reads in all 8 rows and every frame: a dark plate with a
+## gold 3 x 5 digit, 5 x 7 px at 1x (1 px strokes), 10 x 14 px on the hi-def sheet (2 px strokes). The mast is drawn
+## only where nothing of the man is drawn already, so it passes behind him.
+static func _ace_badge(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float) -> void:
+	var hz: float = J.hz
+	var lean: float = J.lean
+	var hd: Vector3 = J.hd
+	var s := int(maxf(1.0, roundf(Z)))
+	var base := _p(R, Vector3(lean * 0.5 - 2.3, 0.0, hz + 4.8))   # pack top, between the shoulder blades
+	var top := _p(R, Vector3(lean + 0.3 + hd.x, hd.y, hz + 9.6 + hd.z + 2.4))   # over the helmet (and a raised NVG)
+	var pw := 5 * s
+	var ph := 7 * s
+	var x0 := int(roundf(base.x)) - pw / 2
+	var y1 := int(floorf(minf(top.y, base.y))) - s   # plate bottom, a gap above the head
+	var y0 := y1 - ph
+	cv.team = false
+	var img: Image = cv.img
+	var mc := Color8(52, 52, 50)
+	var bx := int(roundf(base.x))
+	for y in range(y1, int(roundf(base.y)) + 1):   # the mast, behind the man
+		for q in s:
+			var x := bx - s / 2 + q
+			if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height() and img.get_pixel(x, y).a < 0.5:
+				cv.px(x, y, mc)
+	cv.rect(x0, y0, pw, ph, Color8(26, 26, 28))
+	if s > 1:   # hi-def: a lit top edge on the plate
+		cv.rect(x0 + 1, y0, pw - 2, 1, Color8(70, 70, 72))
+	_digit(cv, Vector2(x0 + pw / 2, y0 + ph / 2), int(kt.get("ace", 1)), Z)
 
 
 ## Fine detail (seams, snaps, laces, glints): drawn only at detail level dl > 1 (the hi-def sheet at true scale), so
@@ -869,8 +906,7 @@ static func _marks(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float, h
 		cv.line_v(s0, s1, SCAR)
 		if hk > 1.0:
 			cv.line_v(s0 + Vector2(1, 0), s1 + Vector2(1, 0), Color8(150, 50, 36))
-	if "numeral" in mk and C.depth(float(R.a), 1.0, 0.0) > 0.3:   # patron-gold ace number on the chest plate (rbfix12: a real digit)
-		_digit(cv, _p(R, Vector3(lean * 0.85 + 2.5, 0.3, hz + 2.9)), int(kt.get("ace", 1)), Z)
+	# art12z: the ace number is no longer painted on the chest (the rifle hid half of it); see _ace_badge
 	if "rivets" in mk:
 		for i in 5:
 			var rp := _p(R, Vector3(lean * 0.8 + 2.5, -1.4 + i * 0.7, hz + 3.0))
@@ -1382,8 +1418,6 @@ static func _back(cv, kt: Dictionary, J: Dictionary, R: Dictionary, Z: float) ->
 			_fl(cv, Z / C.FIG_S, _p(R, Vector3(bx - 0.2, 1.2, hz + 4.2)), _p(R, Vector3(lean, 2.0, hz + 4.8)), Color8(30, 30, 30))
 		"none":
 			pass
-	if "numeral" in kt.get("marks", []) and C.depth(float(R.a), 1.0, 0.0) < -0.3:   # ace number on the back of the pack
-		_digit(cv, _p(R, Vector3(bx - 1.0, 0, hz + 3.0)), int(kt.get("ace", 1)), Z)
 
 
 ## Ace number (rbfix12): a gold 3 x 5 digit, drawn the right way round (the old picture's table was mirrored).

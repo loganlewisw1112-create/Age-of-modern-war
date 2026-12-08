@@ -246,7 +246,8 @@ Probe fix: one army probe run crashed (`sim/systems/vehicle_wear9.gd:48`, index 
 for the step the same way; the scenario spawns in `main.gd` were not checked.
 
 ## Not done
-- Turret, wreck, building and effect sheets are still built on the main thread.
+- Turret, wreck, building and effect sheets were still built on the main thread. Fixed by draw12z
+  ([draw12z.md](draw12z.md)).
 - When many unit types appear in the same frame, a unit can show its stand-in icon for up to about 1 s, and longer
   under heavy CPU load.
 - When a hi-def sheet becomes drawable, every cached unit of that type is re-cached in the same frame (about 10 ms

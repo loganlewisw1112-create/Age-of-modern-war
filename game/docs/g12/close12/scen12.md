@@ -117,6 +117,8 @@ The first four items of "Not done" above are done (lanes polish12, polish12b, po
   built-in ones. Picking one stores its file in the scenario (`map_file`); the match then uses that map's land and
   player starts, not its own units, triggers or win rules (`Scenario12.config` sets `scenario_rules` off). A file
   that cannot be read gives a plain message and the old map stays. Picking a built-in map again drops the file.
+  (Later, lane world12z: a switch on the Map page now brings the map's own units, buildings, triggers and win rules
+  too; see `docs/g12/close12/world12z.md`.)
 - **Place by clicking the map.** The Forces page shows the map (256 px picture in a 260 x 260 box) with the player
   starts and a small square per force: green yours, red the other side's, yellow the one being placed. "Place on
   map" beside a force, then a click on the picture, puts that force at the clicked cell. It is stored as the centre
@@ -158,7 +160,8 @@ Tank)." and force 4's yellow square 30% of the way from the opposition's base. T
 after it and were not photographed again; the tests were run again after them.
 
 ### Not done
-- A Map Editor map brings only its land and player starts; its own units, triggers and win rules are not used.
+- ~~A Map Editor map brings only its land and player starts; its own units, triggers and win rules are not used.~~
+  Done in lane world12z: "Use the map's own units, buildings, triggers and win rules" on the Map page.
 - A click does not check the land: the match puts each man on the nearest free cell within 12 cells. On a
   built-in map the land under a cell changes with the seed; the cell stays the same.
 - Delete cannot be undone (the question says so).

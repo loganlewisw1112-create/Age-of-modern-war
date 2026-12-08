@@ -190,11 +190,26 @@ static func _raw_image(p: String) -> Image:
 	return img if err == OK else null
 
 
+## draw12z (probe evidence): files decoded and sheets tinted through _image / _sheet, i.e. on the main thread (worker
+## threads call decode / tint_bytes directly), with their time in microseconds.
+static var main_decodes := 0
+static var main_tints := 0
+static var main_us := 0
+static var main_files: Array = []   # the last 40 files decoded on the main thread (probe evidence)
+
+
 static func _image(rel: String) -> Image:
 	if _imgs.has(rel):
 		return _imgs[rel]
+	var t := Time.get_ticks_usec()
 	var img := decode(rel, _k8.get(rel) if not anim8_off else null)
 	_imgs[rel] = img
+	if rel != "":
+		main_decodes += 1
+		main_us += Time.get_ticks_usec() - t
+		main_files.append(rel.get_file())
+		if main_files.size() > 40:
+			main_files.pop_front()
 	return img
 
 
@@ -313,8 +328,11 @@ static func _sheet(rel: String, mask: String, col: Color) -> Image:
 	var img := _image(rel)
 	var m := _image(mask) if mask != "" else null
 	if img != null and m != null and m.get_size() == img.get_size():
+		var t := Time.get_ticks_usec()
 		img = img.duplicate()
 		tint_bytes(img, m, tint_lut(col))   # G12 close-out (view12): same pixels as the per-pixel loop, about 10x faster
+		main_tints += 1
+		main_us += Time.get_ticks_usec() - t
 	_sheets[key] = img
 	return img
 

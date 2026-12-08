@@ -500,6 +500,7 @@ static func build_table() -> Dictionary:
 			if not (s.get("frames", []) as Array).has("fire") and String(Content.unit(k).get("weapon", "")) == "":
 				continue
 			var m := measure_unit(s)
+			model_tips(String(k), s, m)   # art12z: the model's barrel tip first, where the generator records it
 			if not (m.p as Dictionary).is_empty():
 				u[k] = m
 	var b := {}
@@ -519,3 +520,114 @@ static func build_table() -> Dictionary:
 			continue
 		b[k] = measure_building(s)
 	return {"v": 1, "u": u, "b": b}
+
+
+# ------------------------------------------------------------------ art12z: muzzle points from the model
+## art12z (G12 last fixes, 2026-12-08): the image rules above find a flash blob or, with no flash, the pixel furthest
+## along the facing (often a hull corner, a dozer blade or a rotor tip, not the gun). Where the unit's generator knows
+## its gun, the model's barrel tip is used instead:
+##   - assets/art/muzzle12_model.json (tools/art/muzzle12_gen.gd): G12 roster, catalog and borer models, the point each
+##     model's muzzle-flash function leaves from, projected at the sheet's fire pose for each facing row;
+##   - rebuilt12 units (tools/art/g12_rb.gd): anim61.muzzle, the projection of the unit's model muzzle point.
+## Each model point is snapped to the nearest fire-frame pixel within SNAP px that is opaque and at the sprite edge or
+## the flash base (code "m"); a barrel seen end-on over the body (no such pixel, but an opaque one within SNAP) is
+## kept on the body (code "n", as the camera-axis rows). Rows with neither keep the image rule's point. Only the
+## standing pose of a sheet without a separate turret sheet is changed.
+const MODEL12 := "res://assets/art/muzzle12_model.json"
+const SNAP := 2
+static var _m12 = null
+
+
+static func _model12_data() -> Dictionary:
+	if _m12 == null:
+		_m12 = {}
+		if FileAccess.file_exists(MODEL12):
+			var p = JSON.parse_string(FileAccess.get_file_as_string(MODEL12))
+			if p is Dictionary:
+				_m12 = (p as Dictionary).get("u", {})
+	return _m12
+
+
+## The model's barrel tips of `def` (8 rows of [[x, y], ...] px from the pivot), [] when its generator records none.
+static func model_rows(def: String, spec: Dictionary) -> Array:
+	var r = _model12_data().get(def)
+	if r is Array and (r as Array).size() == 8:
+		return r
+	var a61 = spec.get("anim61")
+	if spec.has("rebuilt12") and a61 is Dictionary and (a61.get("muzzle") is Array) and (a61.muzzle as Array).size() == 8:
+		var o: Array = []
+		for p in a61.muzzle:
+			o.append([p] if p is Array and (p as Array).size() >= 2 else [])
+		return o
+	return []
+
+
+static func _px_ok(d: PackedByteArray, w: int, x0: int, y0: int, cw: int, ch: int, p: Vector2i) -> Array:
+	if p.x < 0 or p.y < 0 or p.x >= cw or p.y >= ch:
+		return [false, false]
+	var i := ((y0 + p.y) * w + x0 + p.x) * 4
+	var edge := false
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var x := p.x + dx
+			var y := p.y + dy
+			if x < 0 or y < 0 or x >= cw or y >= ch:
+				edge = true
+				continue
+			var j := ((y0 + y) * w + x0 + x) * 4
+			if d[j + 3] <= OPAQUE or is_flash_px(d[j], d[j + 1], d[j + 2]):
+				edge = true
+	return [d[i + 3] > OPAQUE and not is_flash_px(d[i], d[i + 1], d[i + 2]), edge]
+
+
+## Replaces the standing rows of measure_unit's result m with the model's barrel tips (see above).
+static func model_tips(def: String, spec: Dictionary, m: Dictionary) -> void:
+	var rows := model_rows(def, spec)
+	if rows.is_empty() or not (m.p as Dictionary).has("stand") or m.has("t"):
+		return
+	var img := _rgba(ArtCatalog._image(String(spec.get("file", ""))))
+	if img == null:
+		return
+	var d := img.get_data()
+	var w := img.get_width()
+	var fw := int(spec.fw)
+	var fh := int(spec.fh)
+	var frames: Array = spec.get("frames", [])
+	var cf := frames.find("fire")
+	if cf < 0:
+		cf = frames.find("idle")
+	var pv: Array = spec.get("pivot", [fw / 2, fh / 2])
+	var st: Array = (m.p.stand as Array).duplicate(true)
+	var code := String(m.s.stand)
+	for r in 8:
+		var y0 := ArtCatalog.unit_sheet_row(r, int(spec.get("facings", 8))) * fh
+		var tips: Array = []
+		var inside := false
+		for b in rows[r]:
+			var c := Vector2i(int(b[0]) + int(pv[0]), int(b[1]) + int(pv[1]))
+			var best := Vector2i(-1, -1)
+			var bd := 1e9
+			var body := Vector2i(-1, -1)
+			var bb := 1e9
+			for dy in range(-SNAP, SNAP + 1):
+				for dx in range(-SNAP, SNAP + 1):
+					var q := c + Vector2i(dx, dy)
+					var ok := _px_ok(d, w, cf * fw, y0, fw, fh, q)
+					var dd := float(dx * dx + dy * dy)
+					if ok[0] and ok[1] and dd < bd:
+						bd = dd
+						best = q
+					elif ok[0] and dd < bb:
+						bb = dd
+						body = q
+			if best.x >= 0:
+				tips.append([best.x - int(pv[0]), best.y - int(pv[1])])
+			elif body.x >= 0:
+				tips.append([body.x - int(pv[0]), body.y - int(pv[1])])
+				inside = true
+		if tips.is_empty():
+			continue
+		st[r] = tips
+		code = code.substr(0, r) + ("n" if inside else "m") + code.substr(r + 1)
+	m.p["stand"] = st
+	m.s["stand"] = code

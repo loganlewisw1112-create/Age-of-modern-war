@@ -266,7 +266,8 @@ it (`.plan/s12/tmp/fin12/g12_rb_crew.before.gd`; logs in `.plan/s12/tmp/polish12
   edge (HMG every frame of r0 to r2, grenadiers r6 and r7).
 
 ### Not done
-- Men's bodies through equipment, left as before and outside this list: MG 135 (the gunner's hand beside the feed
+- Fixed later by art12z (2026-12-08): the probe now gives `THRU_TOTAL thru=0`, and the crews no longer carry
+  sandbags or crate stacks ([art12z.md](art12z.md)). As it was here: men's bodies through equipment, MG 135 (the gunner's hand beside the feed
   can or the crate, and the peek frame with one man left) and HMG 10 (r2: the gunner lying by the emplacement crate
   in the fall, knock-down and unconscious frames, 2 body points and 4 px, every crew size; r6: the third man in the
   full crew's fall, 1 point and 17 px).
