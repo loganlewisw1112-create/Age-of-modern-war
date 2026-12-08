@@ -140,6 +140,66 @@ Checks (smallfix12):
 - State hashes with options off, unchanged: 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37
   (`.plan/s12/tmp/smallfix12b/h_123.txt`, `h_45.txt`).
 
+## timberfix12: Human A timber back up (2026-12-08)
+
+What was wrong. After the lane change the Human A Timber Yard sawed 685 timber in 10 minutes, not 705. The probe
+`.plan/s12/tmp/timberfix12a/p_cycle.gd` logs the harwarder's state every tick (drive out, cut, haul home, unload,
+wait at home) and adds up the time in each. "Before" loads the copy of `timber12.gd` from commit `2a844179` (the
+commit before the lane change) into the probe; nothing in the tree was reset. Both runs make 11 trips, drive out in
+160 ticks and cut for the same time. The 20 timber went in two places:
+
+1. The trip home. With the lane shut, the vehicle drives to the cell in front of the lane (the porch). It turned in
+   only at the next once-a-second decision, drove the last two tiles, and stopped at the decision after that. Trip
+   home: 160 ticks before, 180 after, so one second lost per trip. Worth about 9 timber.
+2. The yard device waiting for the falling log (item 4 above). The crane put the last log of each load on the pile.
+   The device then had to wait up to 1.6 s for that log to stop rolling before it could lift it, the saw waited, the
+   pile went down later, and the vehicle (it leaves only when the pile has room for a full load) left later. The
+   device was held this way for 146 ticks in 10 minutes. Worth about 11 timber: with the wait taken out in the probe,
+   Human A made 696.
+
+What changed (`sim/systems/timber12.gd`):
+- A loaded vehicle heading for the porch turns into its lane on the tick it comes within 2.5 tiles of the porch
+  (`_flow`), not at the next decision.
+- It stops to unload on the tick it reaches its park cell, within half a tile of its park spot (`_parked`). The
+  once-a-second check waits for that too. Without this, the earlier turn-in made it stop one cell short of its park
+  cell, and the lane then stayed open for its whole unload (442 ticks).
+- Where the yard device takes logs straight off the vehicle (rules `"truck": true`, only the Human A Timber Yard),
+  the vehicle's crane leaves its last log on board for the device, while someone saws or the table is empty. That log
+  never falls onto the pile, so the device has nothing to wait for. While the log waits on board the driver helps at
+  the saw, as he did before while the vehicle waited for room on the pile. A first try without the driver helping
+  made 701: he had stopped sawing during that wait.
+
+The lane rule is the owner's and is not changed: shut while the vehicle is parked or away, open only while it
+drives in or out. Human A, 600 s: the lane was shut 11,580 ticks of 12,000 before this fix, 11,433 after. No log
+moves under the grapple: the existing settle test still passes.
+
+Timber per 10 minutes, two workers, test setup (`p_cycle.gd`; the smallfix12 probe `p_rate.gd` gives the same):
+
+| | before the lane change (`2a844179`) | after the lane change (`02b2ffc2`) | now |
+|---|---|---|---|
+| Human A Timber Yard | 705 | 685 | 718 |
+| Human B Sawmill | 597 | 597 | 603 |
+| Shadow Cutters Camp | 492 | 557 | 557 |
+
+At 5 minutes: 322 / 313 / 331, 267 / 267 / 273, 236 / 249 / 250. Human A at 20 minutes: 1,457 before the lane
+change, 1,491 now. Human A and Human B are now a little above their old numbers, because the vehicle now stops to
+unload on the tick it arrives; the old code waited for the next one-second decision there too.
+
+Checks (timberfix12):
+- New test `test_small12z::test_timberfix12_trip_home_costs_no_time` (all three factions): timber in 10 minutes at
+  least 705 / 597 / 557; the lane shuts within a second of the vehicle stopping to unload; no trip home takes more
+  than 4 ticks longer than the longest trip out (Human A and Shadow; Human B may stop at its wait spot); every last
+  log of a Human A load goes to the saw by the yard device.
+- Each part taken out in turn (`.plan/s12/tmp/timberfix12a/p_revert.gd`, source reloaded in memory, the file on disk
+  untouched) makes that test fail: turn-in at the porch taken out: trips home 167 ticks against 160 out; stop on the
+  park cell taken out: lane open 442 ticks while unloading; last log left on board taken out: 694 timber, and 1 of 10
+  last logs by the device. All in: `failures=0`.
+- `tests/run.sh --only=test_pass12,test_small12z,test_wood12,test_wood12b_art,test_wood12u,test_wood12v,test_land12`:
+  `RESULT pass=60 fail=0 files=7` (`.plan/s12/tmp/timberfix12a/t_all.txt`). `p_rate.gd` now: 718 / 603 / 557
+  (`rate_now.txt`).
+- State hashes with options off, unchanged: 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37
+  (`.plan/s12/tmp/timberfix12a/h_123.txt`, `h_45.txt`).
+
 ## Still not right
 
 - The owner has not looked at the two new building pictures.
@@ -149,7 +209,7 @@ Checks (smallfix12):
   open, since the parked vehicle stands on it. A unit pushed, or pathing right next to it, can still stand on that
   one cell. Only `move` orders whose target is inside the building are redirected; `attack_move` and other order
   types are not.
-- Human A timber in 10 minutes is 20 lower than before (705 to 685, about 3%). The cause was not traced.
+- (Fixed by timberfix12, see its section above: Human A timber in 10 minutes was 20 lower after the lane change, 705 to 685.)
 - `test_pass12` fails one old expectation (see Checks) until the owner decides: keep the review fix and change that
   test, or put back the open lane for a parked vehicle with no driver.
 

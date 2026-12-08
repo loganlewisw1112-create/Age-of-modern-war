@@ -45,6 +45,10 @@ var army_reused := 0          # view12: level-2 frames that kept the last unit l
 var standins_drawn := 0       # view12e: unit draws that showed the stand-in icon while the sheet built (diagnostics)
 const PREFETCH_EVERY := 15    # view12e: frames between two passes that start sheet builds for units anywhere on the map
 var _pf_seen: Dictionary = {} # view12e: def index * 4096 + owner * 64 + squad size already passed to BatchArt.prefetch
+var _pq_seen: Dictionary = {} # drawmain12: "production item|owner" already prefetched (_prefetch_queued)
+var queued_prefetches := 0    # drawmain12: unit sheets started from a production queue (tests / probe)
+var _decor_files: Dictionary = {}   # drawmain12: the pictures _build_decor reads (file -> true)
+var _decor_wait := false      # drawmain12: decor waits for its pictures to be read on worker threads
 var _army_key: Array = []     # view12: canvas scale + viewport size of the last full rebuild at level 2
 const RUN_SPEED := 2.3       # G6.1: drawn speed (tiles/s) above which infantry use the run cycle
 
@@ -126,6 +130,7 @@ var skipped := 0                           # far-LOD frames that reused the last
 const FAR_PAN_PAD := 0.3                   # G7.1 PERFDRAW71: far list built this much wider per side while panning
 var _far_rect := Rect2()                   # G7.1 PERFDRAW71: canvas rect the far list was built for
 var _far_origin := Vector2(INF, INF)       # G7.1 PERFDRAW71: canvas origin at that build (moved = panning)
+var _far_pend := false                     # drawmain12b: the last far list waited on decor or icon pictures (no reuse)
 # G4b (UI4B-3): burnt-out forest cells (TerrainChanged cause "fire"): cell index -> true. Their
 # tree decor is skipped and a burnt_ground variant (cell hash) is drawn flat. Presentation-only:
 # the sim keeps no burnt set, so a loaded save shows plain dirt there (KNOWN GAP).
@@ -378,6 +383,8 @@ func setup(view) -> void:
 	var na := OS.get_environment("SHEET_ASYNC")
 	art.norm_async = (na != "0") if na != "" else DisplayServer.get_name() != "headless"
 	army_lod_on = army_lod_default()   # view12: army level of detail (see ARMY_LOD1)
+	icons.art = art   # drawmain12: stand-in icon pictures are read on worker threads too
+	icons.prefetch()
 	_build_decor()
 
 
@@ -419,6 +426,7 @@ func on_view_facing_changed() -> void:
 
 
 func _build_decor() -> void:
+	_decor_files.clear()   # drawmain12b: listed again from the current map (a map editor edit, a new map in this view)
 	_decor.clear()
 	_decor_rect.clear()
 	_flat.clear()
@@ -429,6 +437,9 @@ func _build_decor() -> void:
 	var ww = mv.get("_world")
 	if ww == null:
 		return
+	_decor_wait = not _decor_files_ready(ww)
+	if _decor_wait:
+		return   # drawmain12: built again (_refresh) once its pictures are read; no decor for those few frames
 	var w := int(ww.map.w)
 	var h := int(ww.map.h)
 	var terrain: PackedByteArray = ww.map.terrain
@@ -456,6 +467,103 @@ func _build_decor() -> void:
 			_decor_rect[ck] = (_decor_rect[ck] as Rect2).merge(Rect2(p + off, src.size))
 			decor_count += 1
 	_build_poi_decor()
+
+
+## drawmain12b: whether a far-zoom frame draws the last far list again as it is (same key, view inside its rect). Never
+## while the last list waited on decor or stand-in icon pictures (_far_pend): those frames are built in full, so the
+## decor is built and the icons asked again once their pictures land, also in a paused match or the editor, where the
+## key never changes. A reused frame still lands finished worker reads; when one lands, the next frame is built in full.
+func _far_reuse(key: Array, vr: Rect2) -> bool:
+	if _far_pend or key != _far_key or not _far_rect.encloses(vr):
+		return false
+	var b0: int = art.sh_built + art.norm_built
+	art.flush_frame()
+	if art.sh_built + art.norm_built != b0:
+		_far_key = []
+	return true
+
+
+## drawmain12: whether every picture _build_decor reads (tree and rock decor, the map's POIs and coast pieces) is
+## already read. With the worker path on (a windowed game) the missing ones are read on worker threads and this is
+## false until they land; without it (headless, STATIC_ASYNC=0) always true and _build_decor reads them in line.
+func _decor_files_ready(ww) -> bool:
+	if not (art.norm_async and art.static_async):
+		return true
+	if _decor_files.is_empty():
+		var man: Dictionary = ArtCatalog.manifest()
+		var lists: Dictionary = man.get("decor", {})
+		for k in ["tree", "rock"]:
+			for d in lists.get(k, []):
+				_decor_files[String(d.get("file", ""))] = true
+		var pois: Dictionary = man.get("poi_decor", {})
+		for d in ww.map.get("decor", []):
+			var id := String(d.get("id", ""))
+			if pois.has(id):
+				_decor_files[String(pois[id].get("file", ""))] = true
+			elif id.begins_with("coast_") and lists.get(id) is Array:
+				for v in lists[id]:
+					_decor_files[String(v.get("file", ""))] = true
+		_decor_files.erase("")
+	var ready := true
+	for f in _decor_files:   # as prefetches: buildings and units on screen are read first
+		art._img(String(f), "", Color.WHITE, false)
+		ready = ready and ArtCatalog._imgs.has(String(f))
+	return ready
+
+
+## view12e: every PREFETCH_EVERY frames the sheet builds of units anywhere on the map start (off screen and in the fog
+## too: a picture is made, nothing is shown), so a unit that walks into view usually finds its sheet built. drawmain12:
+## with the live world readable, also the units production queues will make. (drawmain12b: moved out of _refresh as is.)
+func _prefetch_pass(pframe: int, n_u: int, ids: PackedInt32Array, squad: Dictionary, def_a: PackedInt32Array,
+		own_a: PackedInt32Array, defs: PackedStringArray, live: bool, ents: Dictionary, statics: Dictionary, neutral: Color) -> void:
+	if not (art.norm_async and pframe % PREFETCH_EVERY == 0):
+		return
+	var has_sq := not squad.is_empty()
+	for i in n_u:
+		var psq: int = int(squad.get(ids[i], 0)) if has_sq else 0
+		var pk: int = def_a[i] * 4096 + (own_a[i] & 63) * 64 + (psq & 63)
+		if not _pf_seen.has(pk):
+			_pf_seen[pk] = true
+			var pow: int = own_a[i]
+			art.prefetch(defs[def_a[i]], pow, psq, _team.get(pow, neutral), String(_ck.get(pow, "x")))
+	if live:
+		_prefetch_queued(ents, statics, neutral)
+
+
+## drawmain12b: a refresh builds the decor again while it waits for its pictures (built once they have landed).
+func _decor_step() -> void:
+	if _decor_wait:
+		_build_decor()
+
+
+## drawmain12b: after a far-zoom refresh: when it waited on decor or icon pictures (dot_waits grew from dw0), the next
+## far frame is built in full instead of reused (see _far_reuse).
+func _far_done(far: bool, dw0: int) -> void:
+	_far_pend = far and (_decor_wait or icons.dot_waits != dw0)
+
+
+## drawmain12: units a production queue will make start their sheet builds as soon as they are queued (each production
+## item once per side), so a unit that leaves its factory already has its sheet. Only queued items: prefetching both
+## sides' whole rosters at match start would read about 300 to 370 MB of sheets per side (60 Human A unit types at
+## stage 8), most never used. Reads the live world (no sim step in flight) every PREFETCH_EVERY frames.
+func _prefetch_queued(ents: Dictionary, statics: Dictionary, neutral: Color) -> void:
+	for id in statics:
+		var b = ents.get(id)
+		if not (b is Dictionary):
+			continue
+		var q = (b as Dictionary).get("queue")
+		if not (q is Array) or (q as Array).is_empty():
+			continue
+		var ow := int(b.get("owner", -1))
+		for o in q:
+			var pid := String((o as Dictionary).get("item", "")) if o is Dictionary else ""
+			var k := "%s|%d" % [pid, ow]
+			if pid == "" or _pq_seen.has(k):
+				continue
+			_pq_seen[k] = true
+			for u in Content.production(pid).get("spawns", []):
+				queued_prefetches += 1
+				art.prefetch(String(u), ow, 0, _team.get(ow, neutral), String(_ck.get(ow, "x")))
 
 
 ## G4 (ED1 / ART4 gap): map.decor POI footprints (factory blocks, refinery, dam, hangar, houses,
@@ -1126,11 +1234,12 @@ func _refresh(rc: bool, rs: bool) -> void:
 	# holds the zoom (canvas scale), not the whole transform, and the list is reused while the view stays inside the
 	# rect it was built for. While the camera moves, the list is built for the view grown by FAR_PAN_PAD per side
 	# (everything in the view is drawn exactly as before; the extra ring is off screen until the pan reaches it).
+	var dw0: int = icons.dot_waits
 	if far:
 		var ct: Transform2D = get_viewport().get_canvas_transform()
 		var key := [int(sn.tick), ct.get_scale(), get_viewport_rect().size,
 			mv.fog_layer.rebuilds if mv.fog_layer != null else 0, int(sn.entity_count), mem.size(), live]
-		if key == _far_key and _far_rect.encloses(vr):
+		if _far_reuse(key, vr):
 			skipped += 1
 			return
 		if ct.origin != _far_origin:
@@ -1153,6 +1262,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 		_ck[fid] = c.to_html()
 		_fac[fid] = String(facs[fid].get("faction_def", ""))
 	var neutral: Color = mv.team_color(-1)
+	_decor_step()   # drawmain12: once its pictures have landed (no-op wait until then)
 	var my_team := int((facs.get(pf, {}) as Dictionary).get("team", pf))
 	var hid_spot: Dictionary = sn.get("hid_spot", {})
 	var s7v: Dictionary = sn.get("s7v", {})   # G7 PERF7D: Senses7 spot sets of this tick (FLAG_S7 soldiers)
@@ -1326,16 +1436,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 			has_ww, squad, g7u, g5air, sling)
 	var sw_next := 0
 	var sw_stop := -1
-	# view12e: every PREFETCH_EVERY frames the sheet builds of units anywhere on the map start (off screen and in the fog
-	# too: a picture is made, nothing is shown), so a unit that walks into view usually finds its sheet built
-	if art.norm_async and pframe % PREFETCH_EVERY == 0:
-		for i in n_u:
-			var psq: int = int(squad.get(ids[i], 0)) if has_sq else 0
-			var pk: int = def_a[i] * 4096 + (own_a[i] & 63) * 64 + (psq & 63)
-			if not _pf_seen.has(pk):
-				_pf_seen[pk] = true
-				var pow: int = own_a[i]
-				art.prefetch(defs[def_a[i]], pow, psq, _team.get(pow, neutral), String(_ck.get(pow, "x")))
+	_prefetch_pass(pframe, n_u, ids, squad, def_a, own_a, defs, live, ents, statics, neutral)
 	var t_u := Time.get_ticks_usec()
 	for i in n_u:
 		if _hc >= 0:   # SWARMNAT71-4: close the hidden soldier's item range before the kernel pushes (else it swallowed them)
@@ -2101,6 +2202,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 	_push_fire(sn, vr, mw, vis, ally_vis, t, neutral)
 	_push_ghosts(statics, mem, vr, neutral)
 	art.flush_frame()   # view12e: background sheet builds land (one per frame), then the normal and hi-def pages upload
+	_far_done(far, dw0)   # drawmain12b: waited on decor or icon pictures: the next far frame is built, not reused
 	_sorted = _keys.slice(0, _n)
 	_sorted.sort()
 	ViewUtil.prof_add("p_e3_sort", t_sub)

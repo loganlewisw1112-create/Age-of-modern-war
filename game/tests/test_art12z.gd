@@ -409,3 +409,90 @@ func test_ace_digit_whole_on_its_plate() -> void:
 						miss.append("%s %dx %s r%d" % [id, kk, sp.frames[c], r])
 	print("ART12Z ace_plate cells=%d miss=%d" % [cells, miss.size()])
 	check(cells > 0 and miss.is_empty(), "every ace digit whole on its plate: %s" % str(miss.slice(0, 10)))
+
+
+## vtolfix12 (2026-12-08): the QRF VTOL's muzzle point. Its body frames drew no door gun (only fire12 and reload12
+## did), so the table (snapped on the "fire" frame) kept points 12.6 and 24 px off the gun in rows 1 and 5 and 2 px off
+## in rows 2 and 4. The owner approved drawing the gun in every frame (RV.DOOR_GUN12, "Yes, draw it").
+const VTOL := "a_cg_qrf_vtol"
+
+
+## Worst distance (px) per facing from point p (px from the pivot) to the gun's end as each fire12 column of the live
+## sheet draws it: the opaque, non-flash pixel nearest the model muzzle tip. Those columns (then reload12) are what the
+## game shows when the VTOL shoots (veh_anim61.pick12).
+func _vtol_fire12_gaps(st: Array) -> Array:
+	var M7 = load("res://tools/art/muzzle7.gd")
+	var spec: Dictionary = ArtCatalog.manifest().get("vehicles", {}).get(VTOL, {})
+	var mu: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/muzzle12_model.json")) as Dictionary).get("u", {})
+	var img: Image = M7._rgba(ArtCatalog._image(String(spec.file)))
+	var fw := int(spec.fw)
+	var fh := int(spec.fh)
+	var pv := Vector2i(int(spec.pivot[0]), int(spec.pivot[1]))
+	var frames: Array = spec.frames
+	var gaps: Array = []
+	for r in 8:
+		var tip: Array = mu[VTOL][r][0]
+		var c := Vector2i(int(tip[0]), int(tip[1])) + pv
+		var pt: Array = st[r][0]
+		var p := Vector2(float(pt[0]), float(pt[1])) + Vector2(pv)
+		var y0 := ArtCatalog.unit_sheet_row(r, 8) * fh
+		var worst := 0.0
+		var cols := 0
+		for i in frames.size():
+			if not String(frames[i]).begins_with("fire12"):
+				continue
+			cols += 1
+			var best := 1e9
+			var g := Vector2(-999, -999)
+			for dy in range(-14, 15):
+				for dx in range(-14, 15):
+					var q := c + Vector2i(dx, dy)
+					if q.x < 0 or q.y < 0 or q.x >= fw or q.y >= fh:
+						continue
+					var px := img.get_pixel(i * fw + q.x, y0 + q.y)
+					if px.a8 > M7.OPAQUE and not M7.is_flash_px(px.r8, px.g8, px.b8) and dx * dx + dy * dy < best:
+						best = dx * dx + dy * dy
+						g = Vector2(q)
+			worst = maxf(worst, p.distance_to(g))
+		gaps.append(snappedf(worst, 0.1) if cols > 0 else 999.0)
+	return gaps
+
+
+## The shipped table (assets/art/muzzle7.json) against the shipped sheet: in all 8 facings, rows 2 and 4 included,
+## the VTOL's shot starts within 1 px of the gun's end as every fire12 column draws it.
+func test_vtol_shipped_point_within_1px_of_the_drawn_gun() -> void:
+	var spec: Dictionary = ArtCatalog.manifest().get("vehicles", {}).get(VTOL, {})
+	var t7: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/muzzle7.json")) as Dictionary).get("u", {})
+	if not check(not spec.is_empty() and t7.has(VTOL) and (spec.frames as Array).has("fire12_0"), "VTOL sheet with fire12 columns and table row present"):
+		return
+	var gaps := _vtol_fire12_gaps(t7[VTOL].p.stand)
+	print("ART12Z vtol shipped point to fire12 gun end (px) %s" % str(gaps))
+	check(gaps.max() <= 1.0, "VTOL shipped muzzle point within 1 px of the drawn gun in all 8 facings: %s" % str(gaps))
+
+
+## The measuring code itself (muzzle7.gd measure_unit + model_tips) on the shipped sheet: it must give the shipped
+## rows, and those rows must sit within 1 px of the drawn gun. A change to muzzle7.gd that moves the VTOL's point fails
+## here even when muzzle7.json is not regenerated.
+func test_vtol_measuring_code_gives_the_shipped_point() -> void:
+	var M7 = load("res://tools/art/muzzle7.gd")
+	var spec: Dictionary = ArtCatalog.manifest().get("vehicles", {}).get(VTOL, {})
+	var t7: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/muzzle7.json")) as Dictionary).get("u", {})
+	if not check(not spec.is_empty() and t7.has(VTOL), "VTOL sheet and table row present"):
+		return
+	var m: Dictionary = M7.measure_unit(spec)
+	M7.model_tips(VTOL, spec, m)
+	var st: Array = m.p.get("stand", [])
+	if not check(st.size() == 8, "measure_unit gives 8 standing rows for the VTOL"):
+		return
+	var gaps := _vtol_fire12_gaps(st)
+	print("ART12Z vtol measured point to fire12 gun end (px) %s codes=%s" % [str(gaps), str(m.s.get("stand", ""))])
+	var same := true
+	for r in 8:
+		var a: Array = st[r]
+		var b: Array = t7[VTOL].p.stand[r]
+		same = same and a.size() == b.size()
+		for j in mini(a.size(), b.size()):
+			same = same and int(a[j][0]) == int(b[j][0]) and int(a[j][1]) == int(b[j][1])
+	check(same, "measured VTOL rows equal the shipped table: %s vs %s" % [str(st), str(t7[VTOL].p.stand)])
+	check(String(m.s.stand).count("m") + String(m.s.stand).count("n") == 8, "every VTOL row comes from the model tip: %s" % String(m.s.stand))
+	check(gaps.max() <= 1.0, "measured VTOL point within 1 px of the drawn gun in all 8 facings: %s" % str(gaps))

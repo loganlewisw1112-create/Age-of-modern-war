@@ -993,6 +993,17 @@ static func _flow(w: SimWorld, b: Dictionary, y: Dictionary) -> void:
 	var br := _brule(String(b.def))
 	var v = _vehicle(w, int(b.id))
 	var vw: Dictionary = v.w12 if v != null else {}
+	# timberfix12: a loaded vehicle driving to the porch of its shut lane turns in on the tick it comes near, not at
+	# the next one-second decision (that wait cost Human A about a second a trip)
+	if v != null and String(vw.st) == "haul" and int(y.get("goal", 1)) == 3 and int(vw.driver) >= 0 \
+			and (v.pos as Vector2).distance_to(porch(w, b)) <= LANE_NEAR:
+		_go_dock(w, b, y, v, dock(w, b))
+	# timberfix12: and it stops to unload on the tick it reaches its park cell (it never stops on a lane cell short of
+	# it, which would keep the lane open while it unloads)
+	elif v != null and String(vw.st) == "haul" and int(y.get("goal", 0)) == 1 and int(vw.driver) >= 0 and _parked(w, b, v):
+		_stop(v)
+		v.facing = dock_facing(b)
+		vw.st = "unload"
 	# --- cutting: one log at a time; the log is laid on the load when cp reaches 1
 	if v != null and String(vw.st) == "cut" and int(vw.driver) >= 0:
 		var cut := Vector2i(y.cut)
@@ -1059,7 +1070,11 @@ static func _flow(w: SimWorld, b: Dictionary, y: Dictionary) -> void:
 		var whole := bool(vr.get("drop", false))
 		var need := int(vw.load) if whole else 1
 		var room := int(bw.max) - int(bw.logs)
-		if up > 0.0 or (int(vw.driver) >= 0 and int(vw.load) > 0 and room >= need and need > 0 and tload > 0):
+		# timberfix12: where the yard device takes logs straight off the vehicle (rules "truck"), the vehicle's own crane
+		# leaves its last log on board for the device while someone saws or the table is empty. Craned onto the pile, that
+		# log would hold the device until it has settled (_settled), and the saw would wait for it.
+		var leave := not whole and bool(br.get("truck", false)) and int(vw.load) == 1 and (bed == 0 or rate > 0.0)
+		if up > 0.0 or (int(vw.driver) >= 0 and int(vw.load) > 0 and room >= need and need > 0 and tload > 0 and not leave):
 			var nu := snappedf(up + 1.0 / (float(vr.get("unload", 1.6)) * tr), 0.001)
 			if up < pick and nu >= pick and not whole:
 				vw.load = maxi(0, int(vw.load) - 1)            # the log is in the crane
@@ -1206,7 +1221,8 @@ static func _drive_step(w: SimWorld, b: Dictionary, y: Dictionary, v: Dictionary
 					_go_dock(w, b, y, v, home)
 				return false
 			var gk := 1 if goal == home else 2
-			if (v.pos as Vector2).distance_to(goal) <= 1.5 or (_lost_path(v) and (v.pos as Vector2).distance_to(goal) <= 3.0):
+			var near := (v.pos as Vector2).distance_to(goal) <= 1.5 and (goal != home or _parked(w, b, v))   # timberfix12
+			if near or (_lost_path(v) and (v.pos as Vector2).distance_to(goal) <= 3.0):
 				_stop(v)
 				v.facing = dock_facing(b)   # in its lane (or at the lane mouth), nose to the open edge (the building art)
 				vw.st = "unload" if goal == home else "saw"
@@ -1244,6 +1260,9 @@ static func _drive_step(w: SimWorld, b: Dictionary, y: Dictionary, v: Dictionary
 			if st != "saw" or room >= need + (0 if whole else 1):
 				vw.st = "saw" if room < need else "unload"
 			return String(vw.st) == "saw"
+		if load == 1 and not whole and bool(_brule(String(b.def)).get("truck", false)):
+			vw.st = "saw"            # timberfix12: the last log stays on board for the yard device (_flow); the driver helps saw
+			return true
 		vw.st = "unload"
 		return false
 	if xf >= 0.0 and String(bw.get("src", "")) == "truck" and xf < float(R.get("pick", 0.35)):
@@ -1290,6 +1309,12 @@ static func _go_out(w: SimWorld, b: Dictionary, y: Dictionary, v: Dictionary, ho
 		return
 	vw.st = "drive"
 	_drive(w, v, Vector2(cut) + Vector2(0.5, 0.5))
+
+
+## timberfix12: vehicle v stands on building b's park cell (the first lane cell), within half a tile of its dock spot.
+static func _parked(w: SimWorld, b: Dictionary, v: Dictionary) -> bool:
+	var cells := lane_cells(w, b)
+	return (cells.is_empty() or w.cell_of(v.pos) == cells[0]) and (v.pos as Vector2).distance_to(dock(w, b)) <= 0.5
 
 
 ## The vehicle is no longer on its way (arrived short of the goal, or the path failed).

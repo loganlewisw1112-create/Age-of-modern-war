@@ -384,22 +384,45 @@ failed once under load and passed alone). The lane test, the Badger tests and th
 the two owner decisions (77 tests, 0 failures). Options-off hashes unchanged: `6ee9c0407535 9e73727e09b4
 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37`.
 
+**Last three (2026-12-08, after the round above)**
+- Drawing (drawmain12): map decor, POIs and stand-in icons are read off the main thread. Units in a building
+  production queue get their sheet before they leave the factory (stand-in draws 2,593 to 2,743 before, 123 to 183
+  after; longest wait about 0.5 s before, 231 to 286 ms after). A paused match at far zoom still builds its decor.
+  [draw12z.md](g12/close12/draw12z.md)
+- QRF VTOL (vtolfix12): the door gun is drawn in every frame (owner decision). The shot starts within 1 px of the
+  gun in all 8 facings; it was 12.6 and 24 px off in two. Only the VTOL's five picture files changed.
+  [art12z.md](g12/close12/art12z.md)
+- Timber (timberfix12): Human A is back up, 685 to 718 per 10 minutes (705 before the lane change); Human B 603,
+  Shadow 557. The vehicle turned into its shut lane up to a second late and the yard device waited for the last
+  craned log to settle; both fixed. The lane is still shut while the vehicle is parked or away.
+  [small12z.md](g12/close12/small12z.md)
+- Each of the three was checked by an independent reviewer; the proven findings were fixed.
+
+Full regression after the last three: all 302 test files (301 with tests), 2,322 tests, 0 failures (2026-12-08, run
+`.plan/s12/tmp/orch/full/fin4*`). One group crashed on memory and was rerun alone; `test_thread`'s speed check and
+`test_art_machine` (a picture that could not be loaded when memory ran out) failed once with five groups running
+and passed alone. Options-off hashes unchanged: `6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29
+08f5ed47fe37`.
+
 **Still not done**
 - Computer player: 59% of planned waves strike with tactical_ai on (the goal was two thirds). Missions are few (3
   in 12 side-matches), so the "reach the target alive" numbers are small samples.
 - Computer player: with tactical_ai on, building units while saving costs research (Human A v Machine, six seeds:
   18 projects before, 12 after). Catalog units come late, often after 15 minutes, and Human B and Shadow have
   none. In ordinary matches the computer still builds no units while it saves and no catalog units (owner choice).
-- Drawing: map decor, POIs and the stand-in icons are still read on the main thread when first needed; a unit can
-  still show its stand-in icon for about 0.4 to 1.1 s when many unit types appear at once.
-- Art: the QRF VTOL muzzle tip is 3 to 5 px off in two facings. Older units without a 3D model keep rule-set
-  muzzle points.
+- Drawing: units that do not come from a building production queue (CN facility units, drone bays, the Machine,
+  Hive and Patron systems, reinforcements) and units spawned straight onto the map can still show their stand-in
+  icon for about 0.5 s when many unit types appear at once. About 143 facility-sign and effect pictures are still
+  read on the main thread when the view is set up (75 to 93 ms, before play starts). The paused far-zoom fix was
+  checked headless, not in a real window.
+- Art: older units without a 3D model keep rule-set muzzle points. Four rebuilt units (g71_robot_mule,
+  g7_a_strike_drone, g8_b_cargo_carrier, x_patron_cas) have model tips 3.6 to 6 px off the drawn sprite in some
+  rows, so those rows keep the rule-set point too.
 - Scenario writer: Hard and Easy scale only the scenario's own forces, not the map's units; a map trigger or the
   headquarters rule can still end the match before the scenario decides (the report says so).
 - Hunting numbers, the food numbers and the redrawn Forward Repair and Patron Office are first versions the owner
   has not looked at in game.
-- Timber: Human A is down 20 in 10 minutes after the lane change (cause not traced). The park cell on the
-  building's edge stays open, and only move orders are sent round a shut lane.
+- Timber: the park cell on the building's edge stays open, and only move orders are sent round a shut lane.
 
 ## Owed from the first slice
 

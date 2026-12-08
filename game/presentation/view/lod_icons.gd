@@ -9,6 +9,35 @@ const DOT_R := 6
 
 var _cls: Dictionary = {}    # def -> class string
 var _keys: Dictionary = {}   # "faction|class" -> [atlas key, Vector2 size, Vector2 offset]
+## drawmain12: the entity layer's BatchArt. When set and its worker path is on (a windowed game), icon pictures are
+## read on a worker thread (BatchArt._img); until one lands, its class draws the procedural dot. null (tests, tools):
+## read in line as before.
+var art = null
+var dot_waits := 0           # drawmain12: icons answered with the dot while their picture was read (tests / probe)
+
+
+## drawmain12: every icon picture in the manifest, so they are read on worker threads when the view is set up.
+static func files() -> Array:
+	var out: Array = []
+	var man = ArtCatalog.manifest().get("lod_icons", {})
+	if not (man is Dictionary):
+		return out
+	for fac in man:
+		if not (man[fac] is Dictionary):
+			continue
+		for cls in man[fac]:
+			var sp = man[fac][cls]
+			if sp is Dictionary and String(sp.get("file", "")) != "" and not out.has(String(sp.file)):
+				out.append(String(sp.file))
+	return out
+
+
+## drawmain12: starts the worker reads of all icon pictures (no-op without a worker path).
+func prefetch() -> void:
+	if art == null or not (art.norm_async and art.static_async):
+		return
+	for f in files():
+		art._img(f, "", Color.WHITE, false)
 
 
 static func unit_class(def_id: String) -> String:
@@ -53,7 +82,13 @@ func icon(atlas, faction_id: String, cls: String) -> Array:
 	var img: Image = null
 	var piv := Vector2.ZERO
 	if not spec.is_empty():
-		img = ArtCatalog._image(String(spec.get("file", "")))
+		if art != null and art.norm_async and art.static_async:
+			img = art._img(String(spec.get("file", "")), "", Color.WHITE)
+			if img == null and art.sh_wait:   # still being read: the dot for now, asked again next frame
+				dot_waits += 1
+				return _dot_entry(atlas, cls)
+		else:
+			img = ArtCatalog._image(String(spec.get("file", "")))
 		var pv: Array = spec.get("pivot", [])
 		if img != null:
 			piv = Vector2(float(pv[0]), float(pv[1])) if pv.size() >= 2 else Vector2(img.get_size()) * 0.5
@@ -65,6 +100,20 @@ func icon(atlas, faction_id: String, cls: String) -> Array:
 	atlas.add(key, img)
 	r = [key, Vector2(img.get_size()), -piv]
 	_keys[k] = r
+	return r
+
+
+var _dots: Dictionary = {}   # drawmain12: class -> [atlas key, size, offset] of its procedural dot
+
+
+## drawmain12: the procedural dot of class cls as an icon entry (added to the atlas once; not kept as the class icon).
+func _dot_entry(atlas, cls: String) -> Array:
+	var r = _dots.get(cls)
+	if r == null:
+		var img := _dot(cls)
+		atlas.add("lod:dot:" + cls, img)
+		r = ["lod:dot:" + cls, Vector2(img.get_size()), -Vector2(img.get_size()) * 0.5]
+		_dots[cls] = r
 	return r
 
 

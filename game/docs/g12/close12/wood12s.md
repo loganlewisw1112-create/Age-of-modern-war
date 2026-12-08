@@ -34,6 +34,9 @@ finished it.
   `.plan/s12/tmp/smallfix12a/p_rate.gd`: the test setup, two workers, 600 s, no computer player; "before" loads
   the git HEAD copy of `timber12.gd`): timber in 10 minutes before / after: Human A Timber Yard 705 / 685,
   Human B Sawmill 597 / 597, Shadow Cutters Camp 492 / 557 (at 5 minutes: 322 / 313, 267 / 267, 236 / 249).
+  timberfix12 found the Human A loss (the vehicle waited a second at the porch of its shut lane, and the yard device
+  waited for the last craned log of each load to settle) and fixed it with the lane still shut while the vehicle is
+  parked or away: now Human A 718, Human B 603, Shadow 557 (`small12z.md`, "timberfix12").
   A lane whose building is gone opens on that tick (review fix). Test: `tests/test_pass12.gd`.
 - Workers (`engineer`, `b_crew`, `x_cell_sapper` only): `assign12` sends them in, driver first, then the yard
   worker, two at most; they walk there and go inside, hidden. `unassign12` brings one out; the vehicle stays

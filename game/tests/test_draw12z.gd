@@ -483,3 +483,343 @@ func test_airfield_tiles_go_through_the_worker_path() -> void:
 	check(not blk.contains("ArtCatalog._image(f)"), "tile pictures are not decoded on the main thread")
 	check(blk.contains("art._img(f,") and blk.contains("art.sh_wait"), "they go through BatchArt._img (worker thread in a window)")
 	check(blk.contains("if not pend"), "a field with a tile still decoding is built again next frame")
+
+
+# ------------------------------------------------------------------ drawmain12: icons, decor, production prefetch
+const LodIcons = preload("res://presentation/view/lod_icons.gd")
+const EntityLayer = preload("res://presentation/view/entity_layer.gd")
+
+
+func test_stand_in_icon_read_on_worker_thread() -> void:
+	AC.load_all()
+	var li := LodIcons.new()
+	var cls := "vehicle"
+	var spec: Dictionary = (AC.manifest().get("lod_icons", {}) as Dictionary).get("*", {}).get(cls, {})
+	if not check(not spec.is_empty(), "the manifest has a vehicle stand-in icon"):
+		return
+	var f := String(spec.file)
+	check(LodIcons.files().has(f), "the icon list has it")
+	_forget([f])
+	var ba = _async_ba()
+	li.art = ba
+	var d0: int = AC.main_decodes
+	var r: Array = li.icon(ba.atlas, "nobody", cls)
+	check_eq(String(r[0]), "lod:dot:" + cls, "the dot while its picture is read")
+	check_eq(AC.main_decodes, d0, "nothing read on the main thread")
+	check(ba._sh_jobs.has(f), "its picture is read on a worker thread")
+	check_eq(li.dot_waits, 1, "one dot answer counted")
+	check(_drain(ba), "read and landed")
+	r = li.icon(ba.atlas, "nobody", cls)
+	check_eq(String(r[0]), "lod:nobody|" + cls, "then its own picture")
+	check(ba.atlas.page_of(String(r[0])) >= 0, "in the atlas")
+	check_eq(AC.main_decodes, d0, "still nothing read on the main thread")
+	var li2 := LodIcons.new()   # no art (tests, tools): read in line as before
+	_forget([f])
+	r = li2.icon(ba.atlas, "nobody2", cls)
+	check_eq(String(r[0]), "lod:nobody2|" + cls, "without a worker path: its picture at once")
+	check_eq(AC.main_decodes, d0 + 1, "read in line")
+
+
+func test_icon_prefetch_starts_every_icon() -> void:
+	AC.load_all()
+	var li := LodIcons.new()
+	var fs := LodIcons.files()
+	_forget(fs)
+	var ba = _async_ba()
+	li.art = ba
+	li.prefetch()
+	for f in fs:
+		check(ba._sh_jobs.has(f), "%s is read on a worker thread" % f)
+	check_eq(ba.sh_waits, 0, "a prefetch makes nothing wait")
+	_drain(ba)
+
+
+func test_decor_pictures_wait_for_worker_reads() -> void:
+	AC.load_all()
+	var man: Dictionary = AC.manifest()
+	var poi_id := ""
+	for k in man.get("poi_decor", {}):
+		poi_id = String(k)
+		break
+	var trees: Array = []
+	for d in man.get("decor", {}).get("tree", []):
+		trees.append(String(d.file))
+	if not check(poi_id != "" and not trees.is_empty(), "the manifest has POIs and trees"):
+		return
+	var pf := String(man.poi_decor[poi_id].file)
+	_forget(trees + [pf])
+	var el = EntityLayer.new()
+	el.art = _async_ba()
+	var ww := {"map": {"decor": [{"id": poi_id, "cell": Vector2i(2, 2)}]}}
+	var d0: int = AC.main_decodes
+	check(not el._decor_files_ready(ww), "not ready while the pictures are read")
+	check(el._decor_files.has(pf) and el._decor_files.has(trees[0]), "the POI and the tree pictures are listed")
+	check(el.art._sh_jobs.has(pf) and el.art._sh_jobs.has(trees[0]), "read on worker threads")
+	check_eq(AC.main_decodes, d0, "nothing read on the main thread")
+	check(_drain(el.art), "landed")
+	check(el._decor_files_ready(ww), "ready once landed")
+	check_eq(AC.main_decodes, d0, "still nothing read on the main thread")
+	el.art = BatchArt.new()   # no worker path (headless): ready at once, _build_decor reads in line as before
+	el._decor_files.clear()
+	check(el._decor_files_ready(ww), "in line without a worker path")
+	el.free()
+
+
+# drawmain12b: a small map world and match view, enough for EntityLayer._build_decor.
+class MapWorld:
+	extends RefCounted
+	var entities: Dictionary = {}
+	var sys_state: Dictionary = {}
+	var map: Dictionary = {}
+
+
+class MapMV:
+	extends RefCounted
+	var _world = MapWorld.new()
+	func world_to_screen(p: Vector2) -> Vector2:
+		return Vector2(p.x * 10.0, p.y * 5.0)
+
+
+static func _first_poi(skip := "") -> String:
+	for k in AC.manifest().get("poi_decor", {}):
+		if String(k) != skip and FileAccess.file_exists(AC.BASE + String(AC.manifest().poi_decor[k].file)):
+			return String(k)
+	return ""
+
+
+static func _decor_pics() -> Array:
+	var out: Array = []
+	var lists: Dictionary = AC.manifest().get("decor", {})
+	for k in ["tree", "rock"]:
+		for d in lists.get(k, []):
+			if not out.has(String(d.file)):
+				out.append(String(d.file))
+	return out
+
+
+## An entity layer on a 4 x 4 map with one POI, its worker path on, the POI and decor pictures not read yet.
+func _decor_el(poi_id: String):
+	var el = EntityLayer.new()
+	el.art = _async_ba()
+	el.icons.art = el.art
+	var mv := MapMV.new()
+	var t := PackedByteArray()
+	t.resize(16)
+	mv._world.map = {"w": 4, "h": 4, "terrain": t, "decor": [{"id": poi_id, "cell": Vector2i(1, 1)}]}
+	el.mv = mv
+	_forget(_decor_pics() + [String(AC.manifest().poi_decor[poi_id].file)])
+	return el
+
+
+func test_build_decor_waits_then_builds_once_read() -> void:
+	AC.load_all()
+	var poi_id := _first_poi()
+	if not check(poi_id != "", "the manifest has a POI"):
+		return
+	var el = _decor_el(poi_id)
+	var d0: int = AC.main_decodes
+	el._build_decor()
+	check(el._decor_wait, "the decor waits for its pictures")
+	check_eq(int(el.poi_count), 0, "nothing built yet")
+	check_eq(AC.main_decodes, d0, "nothing read on the main thread")
+	el._decor_step()
+	check(el._decor_wait and int(el.poi_count) == 0, "still waiting while they are read")
+	check(_drain(el.art), "read and landed")
+	el._decor_step()
+	check(not el._decor_wait, "no longer waiting")
+	check(int(el.poi_count) >= 1, "the POI is built once its picture landed")
+	check_eq(AC.main_decodes, d0, "still nothing read on the main thread")
+	el.free()
+
+
+## The reviewer's case: a paused match (or the editor) at far zoom, where the far-list key never changes. Each frame is
+## a _refresh in short: reuse the last list (_far_reuse), or build it (decor step, icons, flush_frame, _far_done).
+func test_far_zoom_paused_still_lands_reads_and_builds_decor() -> void:
+	AC.load_all()
+	var poi_id := _first_poi()
+	var cls := "vehicle"
+	var ispec: Dictionary = (AC.manifest().get("lod_icons", {}) as Dictionary).get("*", {}).get(cls, {})
+	if not check(poi_id != "" and not ispec.is_empty(), "the manifest has a POI and a vehicle stand-in icon"):
+		return
+	var el = _decor_el(poi_id)
+	_forget([String(ispec.file)])
+	var d0: int = AC.main_decodes
+	var key := [100, Vector2(0.4, 0.4), Vector2(1600, 900), 0, 50, 0, true]   # the same every frame: paused
+	var vr := Rect2(0, 0, 4000, 2000)
+	el._build_decor()   # setup
+	check(el._decor_wait, "the decor waits for its pictures")
+	var ic: Array = []
+	var full := 0
+	var reused := 0
+	var reused_waiting := 0
+	for f in 3000:
+		var waiting: bool = el._decor_wait
+		if el._far_reuse(key, vr):
+			reused += 1
+			if waiting:
+				reused_waiting += 1
+		else:
+			full += 1
+			var dw0: int = el.icons.dot_waits
+			el._decor_step()
+			ic = el.icons.icon(el.art.atlas, "nobody", cls)
+			el.art.flush_frame()
+			el._far_key = key
+			el._far_rect = vr
+			el._far_done(true, dw0)
+		if not el._decor_wait and not ic.is_empty() and String(ic[0]) == "lod:nobody|" + cls and not el._far_pend:
+			break
+		OS.delay_msec(2)
+	check(not el._decor_wait and int(el.poi_count) >= 1, "the decor is built in the paused far view (%d full frames)" % full)
+	check(not ic.is_empty() and String(ic[0]) == "lod:nobody|" + cls, "the stand-in icon gets its own picture, not the dot")
+	check_eq(reused_waiting, 0, "no frame reuses the last list while the decor waits")
+	check(el._far_reuse(key, vr), "then the far list is reused again")
+	check_eq(AC.main_decodes, d0, "nothing read on the main thread")
+	el.free()
+
+
+func test_far_reuse_lands_reads_and_rebuilds_after() -> void:
+	AC.load_all()
+	var f := String(LodIcons.files()[0]) if not LodIcons.files().is_empty() else ""
+	if not check(f != "", "an icon picture"):
+		return
+	var el = EntityLayer.new()
+	el.art = _async_ba()
+	_forget([f])
+	var key := [7, Vector2.ONE]
+	var vr := Rect2(0, 0, 100, 100)
+	el._far_key = key
+	el._far_rect = vr
+	el.art._img(f, "", Color.WHITE, false)   # a read started earlier, nothing on screen waits for it
+	var t0 := Time.get_ticks_msec()
+	var landed := false
+	while Time.get_ticks_msec() - t0 < 20000:
+		el._far_key = key
+		check(el._far_reuse(key, vr), "nothing pending: the list is reused")
+		if AC._imgs.has(f):
+			landed = true
+			break
+		OS.delay_msec(5)
+	check(landed, "a reused frame still lands the read")
+	check(el._far_key.is_empty(), "and the next frame is built in full, so what landed is drawn")
+	el._far_pend = true
+	el._far_key = key
+	check(not el._far_reuse(key, vr), "never reused while the last list waited on pictures")
+	el.free()
+
+
+func test_decor_reads_come_after_what_is_on_screen() -> void:
+	AC.load_all()
+	var poi_id := _first_poi()
+	var ispec: Dictionary = (AC.manifest().get("lod_icons", {}) as Dictionary).get("*", {}).get("vehicle", {})
+	var pics := _decor_pics()
+	if not check(poi_id != "" and not ispec.is_empty() and pics.size() >= BatchArt.SH_JOBS + 2, "enough decor pictures"):
+		return
+	var el = _decor_el(poi_id)
+	var ba = el.art
+	var vf := String(ispec.file)
+	_forget([vf])
+	check(not el._decor_files_ready(el.mv._world), "decor reads started")
+	for p in pics:
+		check(ba._sh_jobs.has(p) and not bool(ba._sh_jobs[p].vis), "%s is read as a prefetch (vis false)" % p)
+	ba._img(vf, "", Color.WHITE)   # something on screen asks for a picture after them
+	check(ba._sh_jobs.has(vf) and bool(ba._sh_jobs[vf].vis), "the on-screen read is a visible job")
+	var t0 := Time.get_ticks_msec()
+	var queued := -1
+	while Time.get_ticks_msec() - t0 < 20000:
+		ba.flush_frame()
+		if not ba._sh_jobs.has(vf) or int(ba._sh_jobs[vf].id) != -1:
+			queued = 0
+			for p in pics:
+				if ba._sh_jobs.has(p) and int(ba._sh_jobs[p].id) == -1:
+					queued += 1
+			break
+		OS.delay_msec(2)
+	check(queued > 0, "the on-screen read starts before decor reads queued ahead of it (%d still queued)" % queued)
+	_drain(ba)
+	el.free()
+
+
+func test_decor_list_follows_the_map() -> void:
+	AC.load_all()
+	var a := _first_poi()
+	var b := _first_poi(a)
+	if not check(a != "" and b != "", "two POIs"):
+		return
+	var fb := String(AC.manifest().poi_decor[b].file)
+	if fb == String(AC.manifest().poi_decor[a].file):
+		return
+	var el = _decor_el(a)
+	el._build_decor()
+	check(_drain(el.art), "landed")
+	el._decor_step()
+	check(not el._decor_wait and el._decor_files.has(String(AC.manifest().poi_decor[a].file)), "built with POI a")
+	_forget([fb])
+	el.mv._world.map.decor = [{"id": b, "cell": Vector2i(1, 1)}]   # the map changes (an editor edit, a new map)
+	var d0: int = AC.main_decodes
+	el._build_decor()
+	check(el._decor_files.has(fb), "the new POI's picture is listed")
+	check(el._decor_wait and el.art._sh_jobs.has(fb), "and read on a worker thread")
+	check_eq(AC.main_decodes, d0, "not read on the main thread")
+	_drain(el.art)
+	el.free()
+
+
+func test_prefetch_pass_starts_queued_units() -> void:
+	AC.load_all()
+	var el = EntityLayer.new()
+	el.art = _async_ba()
+	var pid := ""
+	for p in Content.table("production"):
+		var sp: Array = (Content.table("production")[p] as Dictionary).get("spawns", [])
+		if sp.size() == 1 and not el.art._unit_spec(String(sp[0])).is_empty():
+			pid = String(p)
+			break
+	if not check(pid != "", "a production item with unit art"):
+		el.free()
+		return
+	el._team[1] = TEAM
+	el._ck[1] = "t1"
+	var ents := {40: {"owner": 1, "queue": [{"item": pid, "progress": 0.0}]}}
+	var statics := {40: {}}
+	var e := PackedInt32Array()
+	el._prefetch_pass(1, 0, e, {}, e, e, PackedStringArray(), true, ents, statics, Color.WHITE)
+	check_eq(el.queued_prefetches, 0, "not a pass frame")
+	el._prefetch_pass(EntityLayer.PREFETCH_EVERY, 0, e, {}, e, e, PackedStringArray(), false, ents, statics, Color.WHITE)
+	check_eq(el.queued_prefetches, 0, "no live world: queues are not read")
+	el._prefetch_pass(EntityLayer.PREFETCH_EVERY, 0, e, {}, e, e, PackedStringArray(), true, ents, statics, Color.WHITE)
+	check_eq(el.queued_prefetches, 1, "a pass frame with the live world starts the queued unit's sheet")
+	_drain(el.art)
+	el.free()
+
+
+func test_production_queue_prefetches_unit_sheets() -> void:
+	AC.load_all()
+	var pid := ""
+	var unit := ""
+	var el = EntityLayer.new()
+	el.art = _async_ba()
+	for p in Content.table("production"):
+		var sp: Array = (Content.table("production")[p] as Dictionary).get("spawns", [])
+		if sp.size() == 1 and not el.art._unit_spec(String(sp[0])).is_empty():
+			pid = String(p)
+			unit = String(sp[0])
+			break
+	if not check(pid != "", "a production item with unit art"):
+		el.free()
+		return
+	var s: Dictionary = el.art._unit_spec(unit)
+	var key := String(G5Art.squad_sheet(s.spec, 0).file) + "|t1"
+	el._team[1] = TEAM
+	el._ck[1] = "t1"
+	var ents := {40: {"owner": 1, "queue": [{"item": pid, "progress": 0.0}]}, 41: {"owner": 1, "queue": []}, 42: {"kind": "resource"}}
+	var statics := {40: {}, 41: {}, 42: {}}
+	el._prefetch_queued(ents, statics, Color.WHITE)
+	check_eq(el.queued_prefetches, 1, "the queued unit's sheet starts")
+	check(el.art._nm_jobs.has(key) or el.art.atlas.page_of(key) >= 0, "its sheet builds on a worker thread")
+	check(not bool(el.art._nm_jobs.get(key, {"vis": false}).vis), "as a prefetch (after what is on screen)")
+	el._prefetch_queued(ents, statics, Color.WHITE)
+	check_eq(el.queued_prefetches, 1, "once per item and side")
+	_drain(el.art)
+	check(el.art.atlas.page_of(key) >= 0, "landed before the unit leaves its factory")
+	el.free()

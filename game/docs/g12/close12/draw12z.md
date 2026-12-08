@@ -13,8 +13,7 @@ single frame.
 **What changed** (`presentation/view/batch_art.gd`, section "draw12z: the other sheets off the main thread too"):
 - Each of those sheets (turret, wreck, building, rubble, resource, wall and pad, wake and sink, effect, spin,
   shadow, timber layer) is now built on a worker thread, the same way view12 builds unit sheets. drawfix12 added the
-  airfield runway and apron tiles. Map decor, map POIs and the stand-in icons are still read on the main thread (see
-  "Still not right"). A finished
+  airfield runway and apron tiles. drawmain12 moved map decor, map POIs and the stand-in icons too (section 4). A finished
   sheet is handed to the art caches on the main thread, at most 4 per frame (this is only storing it; it takes
   about 0.02 ms each).
 - While a sheet is being built, the game draws:
@@ -81,6 +80,7 @@ right.
      for the decor chunks; that is more change than the gain (a load-time cost, not a stall in play). Listed under
      "Still not right".
    - The stand-in icons are in `lod_icons.gd`, which this lane does not own. Listed under "Still not right".
+   - drawmain12 later moved decor, POIs and the stand-in icons with a rebuild-when-landed path (section 4).
    - The wording above is narrowed to the sheets that were moved. `docs/G12_LATER_SLICES.md` has the same claim;
      the corrected line was posted to the orchestrator as a `need`.
 2. **Stand-in wording.** `static_standins` counts frames, not buildings (one per frame per waiting building). The
@@ -102,8 +102,109 @@ Tested by reverting: putting the old family rule back fails `test_rotated_build_
 The 400-unit probe was not rerun (presentation only, and the change only moves when airfield tiles are read and
 which build stages start early).
 
+## 4. Map decor, POIs and stand-in icons off the main thread; units from a factory have their sheet (drawmain12)
+
+**Before.** Map decor (trees, rocks), map POIs, coast pieces and the stand-in icons were read on the main thread
+the first time they were needed. In the 400-unit probe the stand-in icon `lod_vehicle.png` was still read on the
+main thread after the spawn. A unit whose sheet was not built yet showed its stand-in icon; with 33 sheets queued
+at once the longest wait was about 0.46 to 0.49 s.
+
+**Cause, checked in the code.** `entity_layer.gd` `_build_decor` called `ArtCatalog.decor` (which reads the tree and
+rock files) and `ArtCatalog._image` for POIs and coast pieces. `lod_icons.gd` `icon` called `ArtCatalog._image`.
+Unit sheets were only started when a unit was already on the map (`BatchArt.prefetch`, every 15 frames), so a unit
+leaving a factory had nothing built for it.
+
+**What changed.**
+- `lod_icons.gd`: the icon pictures go through `BatchArt._img` (a worker thread in a window). All icon pictures
+  start when the view is set up. Until one has landed, its class draws the plain dot for that frame and asks again.
+  Headless and with `STATIC_ASYNC=0` they are read in line as before.
+- `entity_layer.gd` `_build_decor`: first checks that every picture it will read (tree and rock decor, the map's
+  POIs and coast pieces) is already read. If not, those pictures start on worker threads (after the sheets of
+  buildings and units on screen), no decor is drawn, and the decor is built again in the first frame after they
+  all landed. Rebuilding the decor takes 8 to 18 ms once (six runs after the change: 8.2, 8.4, 9.1, 9.7, 11.5 and
+  18.3 ms, measured by calling it again in the probe).
+- `entity_layer.gd` `_prefetch_queued`: every 15 frames, each item in a building's production queue
+  (`production.gd`, the `{item}` entries) starts the sheets of the units it will make (once per item and side), as a
+  prefetch. A unit then leaves its factory with its sheet built. Only those queues are read; the other ways units
+  appear are not covered (see "Still not right").
+- Not done: prefetching both sides' whole rosters at match start. Measured: Human A has 60 unit types at stage 8
+  (373 MB of sheets once read), Human B 52 (314 MB), Shadow 32 (317 MB), Machine 20 (41 MB). Most are never built in
+  a match, so this would cost far more memory than it saves. Units from production queues are covered; units from
+  the other spawn paths are not.
+
+**Numbers** (400-unit probe, hi-def on, zoom 1.0, 1600x900; probe copy `.plan/s12/tmp/drawmain12a/probe.gd`, which adds
+counters from match start and `--queue_s=4`: the units' production items are queued 4 s before the spawn, a short
+stand-in for a factory's train time). Each cell is the range over two runs: one by drawmain12a
+(`.plan/s12/tmp/drawmain12a/probe_before.txt`, `probe_before_q.txt`, `probe_after2.txt`, `probe_after2_q.txt`) and one
+by the reviewer (`.plan/s12/tmp/review/rv3d/p_head.txt`, `p_head_q.txt`, `p_after.txt`, `p_after_q.txt`). The machine
+had 2 to 16 other Godot processes running, so single runs move a lot; two runs per row is few.
+
+| Run | Main-thread reads after spawn | Main-thread reads from match start | Longest stand-in wait | Stand-in draws | Load wait |
+|---|---|---|---|---|---|
+| before | 1 (`lod_vehicle.png`) | 153, 90 to 143 ms | 462 to 495 ms | 2427 to 2963 | 4.8 to 5.0 s |
+| after | 0 | 143, 80 to 88 ms | 497 to 521 ms | 2793 to 2877 | 5.0 to 5.4 s |
+| before, queued 4 s earlier | 1 | 153, 93 to 100 ms | 493 to 498 ms | 2593 to 2743 | 4.9 to 5.0 s |
+| after, queued 4 s earlier | 0 | 143, 85 to 93 ms | 231 to 286 ms | 123 to 183 | 1.4 to 1.5 s |
+
+- Building and wreck stand-ins after the change: 6 stand-in frames, longest small-sheet wait 55 to 57 ms (4 frames),
+  the same as before. A first try read the decor pictures ahead of the buildings on screen; that made it 15 to 18
+  frames and up to 463 ms, so they now go after them.
+- Measured one by one (headless): the 8 tree and rock pictures take 4.9 ms to read, all 29 POI pictures 26.5 ms
+  (longest `poi_hangar.png`, 4.1 ms), the 9 coast pieces 5.0 ms, the 9 stand-in icons 4.2 ms.
+- Units spawned straight onto the map (the first two rows) still wait as before: about 0.5 s, because only one unit
+  sheet lands per frame. Units from production (the last two rows) wait 231 to 286 ms at most; the remaining wait is
+  the one type in the mix that no production item makes (`g7_b_cn_strike_apc`, a CN facility unit) and squads not
+  at full strength.
+- drawmain12b did not rerun this probe: it runs in a window, and the lane rules allow only headless Godot runs. Its
+  changes (section 5) touch the far zoom and when the decor list is made, not the zoom-1.0 path this probe times.
+
+## 5. Review fixes (drawmain12b)
+
+**1. Paused match at far zoom never built the decor (a bug drawmain12 added).** At far zoom `_refresh` reuses the last
+list of icons while its key (sim tick, zoom, window size, fog, entity count) does not change, and returned before
+the decor rebuild and before `art.flush_frame()`, which lands the worker reads. In a paused match or the editor the
+key never changes, so the decor waited and the icons stayed dots until the player unpaused or zoomed. The reviewer
+saw it in a window (`.plan/s12/tmp/review/rv3d/pausefar.gd`: no decor and dot icons for all 400 frames).
+
+What changed (`entity_layer.gd`):
+- `_far_reuse`: a far frame is not reused while the last one waited on decor or icon pictures (`_far_pend`, set by
+  `_far_done` after each built far frame). Those frames are built in full, so the decor is built and the icons asked
+  again as soon as their pictures land.
+- A reused far frame still calls `art.flush_frame()`; when a read lands there, the next frame is built in full. This
+  also lands building and other sheets in a paused far view.
+- The decor rebuild and the prefetch pass moved into small functions (`_decor_step`, `_prefetch_pass`) with the same
+  code, so tests can run them.
+
+Measured (headless with `SHEET_ASYNC=1`, so the worker path is on; `.plan/s12/tmp/drawmain12b/pausefar.gd`, paused at
+frame 5, zoom 0.4): before (one run), the decor was built between frame 60 and 90 (only because some headless frames changed the key);
+after, at frame 17 in 3 of 3 runs, and then the far list is reused again (352 or 353 of the next 383 frames). The HEAD
+copies build the decor at once (they read it on the main thread). Files: `pf_before.txt`, `pf_after1.txt` to
+`pf_after3.txt`, `pf_head1.txt`, `pf_head2.txt`.
+
+**2. Source-text tests replaced.** `test_build_decor_waits_and_rebuilds` only looked for strings. It is replaced by
+behaviour tests (below). The airfield-tile test from drawfix12 is an older test and was left as it is.
+
+**3. Decor after buildings.** The decor reads start as prefetches (after anything on screen). A test now pins that.
+
+**4. Decor list follows the map.** `_build_decor` lists the decor pictures again from the current map each time, so a
+POI added later (map editor, a new map in the same view) is read on a worker thread, not on the main thread.
+
+**5. Units from other spawn paths.** Not prefetched; listed under "Still not right". Each of those systems keeps its
+next unit in its own form (the CN facility keeps `{kind}` and builds crews through another system, drone bays,
+Machine, Hive and Patron systems, reinforcements). There is no one place that says which unit comes next, so covering
+them cleanly means reading each system's state; not done here.
+
 ## Check lines
 
+- drawmain12b: see the end of this list.
+- drawmain12: `bash tests/run.sh --only=test_draw12z` `RESULT pass=18 fail=0 files=1` (13 earlier tests, 5 new). Neighbours
+  `--only=test_draw12z,test_view12_close,test_hd12,test_anim12_runtime,test_forge_match12,test_view5,test_view6,test_vis7,test_motion12,test_fx12,test_look7,test_wood12v`
+  `RESULT pass=101 fail=0 files=12`; `--only=test_art_g3b,test_art_g4_units,test_art_g5_naval` `RESULT pass=12 fail=0 files=3`.
+  New tests: a stand-in icon is read on a worker thread (dot until it lands, nothing read on the main thread);
+  the icon prefetch starts every icon; decor pictures wait for worker reads; `_build_decor` checks before it reads
+  and `_refresh` rebuilds it; a queued production item starts its unit's sheet once. Tested by reverting: reading
+  the icon in line and making `_decor_files_ready` always true fails 2 tests (9 checks).
+  Presentation only; nothing under `sim/` changed, so the state hashes were not run.
 - drawfix12: `bash tests/run.sh --only=test_draw12z` `RESULT pass=13 fail=0 files=1`. Neighbours
   `--only=test_view12_close,test_view5,test_view6,test_hd12,test_wood12v,test_motion12,test_anim12_runtime,test_look7,test_draw12z`
   `RESULT pass=75 fail=2 files=9`: both failures are in `test_wood12v` (`a_timber_harwarder` and `x_log_truck`
@@ -120,18 +221,35 @@ which build stages start early).
 - State hashes (normal match unchanged, this is drawing only): `6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37`
   (the two `runs_c.gd` commands from the brief, draw12zb, 11:03-11:07Z 2026-12-08; all five as expected).
 - Probe: `ENVX= bash .plan/s12/tmp/draw12za/run_probe.sh <tag> 400 <0|1>` (add `ENVX=STATIC_ASYNC=0` for before).
+- drawmain12b: `bash tests/run.sh --only=test_draw12z` `RESULT pass=23 fail=0 files=1` (18 earlier tests less the
+  source-text one, 6 new). Neighbours `--only=test_draw12z,test_view12_close,test_hd12,test_anim12_runtime,test_forge_match12,test_view5,test_view6,test_vis7,test_motion12,test_fx12,test_look7,test_wood12v,test_perfdraw71`
+  `RESULT pass=113 fail=0 files=13` (the run prints "1 resources still in use at exit"; it comes from the neighbour
+  files, not `test_draw12z`, which prints nothing alone).
+  New tests: the decor waits and is built once its reads land; a paused far view (same key every frame) lands the
+  reads, builds the decor, gives the icon its picture and never reuses a list while the decor waits; a reused far
+  frame still lands a read and the next frame is built; decor reads start after what is on screen; the decor list
+  follows the map; the prefetch pass starts queued units only on a pass frame with the live world.
+  Tested by reverting, on copies of `entity_layer.gd` (`.plan/s12/tmp/drawmain12b/m_*.gd`, run with `mrun.gd`), each
+  of these fails at least one test: reuse ignoring the wait flag, no landing in a reused frame, no decor rebuild, the
+  decor list not cleared, decor reads as visible jobs, no queued-unit prefetch, the wait flag never set.
+  Presentation only; nothing under `sim/` changed, so the state hashes were not run.
 
 ## Still not right
 
-- A unit can still show its stand-in icon for about 0.4 to 0.7 s when many unit types appear in the same frame
-  (400 units, 33 sheets queued). Only one unit sheet lands per frame, and a test fixes that rule. Turret, wreck and
-  building sheets now wait 3 or 4 frames at most.
+- Units from building production queues now find their sheet built (section 4). Turret, wreck and building sheets
+  wait 3 or 4 frames at most.
+- Units that appear any other way get no sheet before they appear and can show the stand-in for about 0.5 s, the
+  same as before: CN facility units (the strike APC and its crews, the helipad craft), drone bays, the Machine,
+  Hive and Patron systems, cores, reserves, strikes, fleets and reinforcements. How often many such types appear at
+  once was not measured.
 - At match start there are about 6 stand-in frames in total (each building or resource shows the stand-in for 3
   or 4 frames at most).
-- Still read on the main thread the first time they are needed (drawfix12 left them; see section 3): map decor and
-  map POIs (`entity_layer.gd` `_build_decor`, `_build_poi_decor`, `_build_coast_decor`) and the stand-in icons
-  (`lod_icons.gd`).
-- The stand-in icon `lod_vehicle.png` is still read on the main thread once (about 1 ms).
+- Map decor, POIs and the stand-in icons are now read on worker threads (section 4). Still read on the main
+  thread when the view is set up: about 143 other pictures (75 to 93 ms, in one frame before play starts), mostly
+  facility signs and floor marks (`fac_atmo7.gd`: `st_*`, `w_*`, `vent`, `windsock`) and effect sprites (`oil*`,
+  `puff*`, `scorch`, `glow`). They are not in this lane's files.
+- A unit spawned straight onto the map (not from production) can still show its stand-in icon for about 0.5 s
+  when many unit types appear in the same frame: only one unit sheet lands per frame.
 - Exit time: draw12za saw one probe run end minutes late. That was the runner, not the game: its CPU sample
   (PowerShell) and process count (`tasklist`) took minutes on a machine at 100 % CPU, and Godot itself always
   exited with code 0. Measured with `.plan/s12/tmp/draw12zb/exitchk.sh` (the probe now prints `VIEW12_QUIT`): from

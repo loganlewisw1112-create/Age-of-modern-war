@@ -509,3 +509,70 @@ func test_smallfix12_two_craft_waiting_for_one_pad() -> void:
 	check_eq(hops, 2, "each craft hops once (no repeated take-off and landing)")
 	for h in hs:
 		check_eq(int(w.entities[h].get("air_at", -1)), pad, "craft %d is on its pad" % h)
+
+
+# ---------------------------------------------------------------- timberfix12: the timber vehicle's trip home
+## timberfix12 (docs/g12/close12/small12z.md): after the lane change Human A sawed 685 timber in 10 minutes, 705 before.
+## The vehicle waited up to a second at the porch of its shut lane (the turn-in came at the next one-second decision),
+## and the yard device waited for the last craned log to settle before it could lift from the pile. Now the vehicle
+## turns in on the tick it comes near and stops on its park cell (so the lane shuts while it unloads), and Human A's
+## crane leaves its last log on board for the device. Each part fails here when it is taken out.
+func test_timberfix12_trip_home_costs_no_time() -> void:
+	var want := {"human_a": 705, "human_b": 597, "shadow_coalition": 557}
+	for fac in FACS:
+		var w := _match(fac)
+		var bid := _yard(w)
+		var b: Dictionary = w.entities[bid]
+		var bw: Dictionary = b.w12
+		var crews := _crews(w)
+		_do(w, {"type": "assign12", "unit_ids": [crews[0], crews[1]], "building_id": bid})
+		var t0 := int((w.factions[0].stock as Dictionary).get("timber", 0))
+		var last := ""
+		var since := 0
+		var drives := []
+		var hauls := []
+		var open_unload := 0
+		var worst_open := 0
+		var lasts := 0
+		var by_device := 0
+		var load0 := 0
+		for i in 600 * T:
+			w.step()
+			var vid := int(T12.yard(w, bid).vehicle)
+			if not w.entities.has(vid):
+				continue
+			var v: Dictionary = w.entities[vid]
+			var vw: Dictionary = v.w12
+			var st := String(vw.st)
+			if st != last:
+				if last == "drive" and st == "cut":
+					drives.append(w.tick - since)
+				if last == "haul" and (st == "unload" or st == "saw"):
+					hauls.append(w.tick - since)
+				if last == "unload":
+					worst_open = maxi(worst_open, open_unload)
+				open_unload = 0
+				last = st
+				since = w.tick
+			if st == "unload" and T12.lane_open(w, bid):
+				open_unload += 1
+			if load0 == 1 and int(vw.load) == 0 and (st == "unload" or st == "saw"):
+				lasts += 1
+				if String(bw.get("src", "")) == "truck" and float(bw.get("xf", -1.0)) >= 0.0:
+					by_device += 1
+			load0 = int(vw.load)
+		var got := int((w.factions[0].stock as Dictionary).get("timber", 0)) - t0
+		check(got >= int(want[fac]), "%s: timber in 10 minutes %d, at least %d" % [fac, got, int(want[fac])])
+		check(drives.size() >= 8 and hauls.size() >= 8, "%s: trips seen (%d out, %d home)" % [fac, drives.size(), hauls.size()])
+		check(worst_open <= T, "%s: the lane shuts within a second of the vehicle stopping to unload (open %d ticks)" % [fac, worst_open])
+		if fac != "human_b":   # Human B may stop at its wait spot on the way home
+			var d := 0
+			for x in drives:
+				d = maxi(d, int(x))
+			var slow := 0
+			for x in hauls:
+				if int(x) > d + 4:
+					slow += 1
+			check_eq(slow, 0, "%s: no trip home takes longer than the longest trip out (%d ticks) + 4: %s" % [fac, d, str(hauls)])
+		if fac == "human_a":
+			check(lasts >= 8 and by_device == lasts, "human_a: the last log of each load goes from the vehicle to the saw by the yard device (%d of %d)" % [by_device, lasts])

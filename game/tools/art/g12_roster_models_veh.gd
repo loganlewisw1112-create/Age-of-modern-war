@@ -96,6 +96,12 @@ static func _ell(rw: float, zc: float, rh: float, n := 8) -> PackedVector2Array:
 ## out (the faint disc stays), so only the turning blades of the layer show. False everywhere else: every other
 ## caller draws exactly as before.
 static var NOBLADE := false
+## vtolfix12 (2026-12-08): the QRF VTOL's door gun stays on its pintle in every frame. Before, the body frames
+## (idle, move, fire, landed, parked, idle12, move12) drew no gun; it appeared only in the fire12 and reload12
+## frames. The muzzle table snaps each model tip to the drawn "fire" frame, so with no gun there the shot left a
+## point on the hull (rows 1 and 5: 12.6 and 24 px from the gun tip). Owner approved 2026-12-08 ("Yes, draw it"):
+## on, so every VTOL frame draws the gun. Tests may set it false to draw the old body frames.
+static var DOOR_GUN12 := true
 
 
 static func _rotor(pt: Dictionary, T: Dictionary, c: Vector3, r: float, ph := 0.4) -> void:
@@ -802,7 +808,7 @@ static func vtol(S: Array, T: Dictionary, a := {}) -> void:
 	L.rod(pt, T, Vector3(0.2, 0.85, 2.25), Vector3(0.2, 1.55, 2.3), 0.05, L.rp(DARK), 3)    # rope bar
 	M.dline(pt, T, Vector3(0.2, 1.5, 2.28), Vector3(0.2, 1.5, -2.6) + Vector3(-0.5 * _f(a, "move") + 0.25 * _f(a, "sway"), 0.15 * _f(a, "sway"), 0.0),
 		Color8(40, 40, 36))                                                              # fast-rope trails in the downwash
-	if a.has("rec") or a.has("ld"):                                                         # door gun on its pintle
+	if a.has("rec") or a.has("ld") or DOOR_GUN12:                                           # door gun on its pintle
 		_gun(pt, T, Vector3(0.35, 0.9, 1.55), Vector3(0.4, 2.0, 1.45), 0.05, L.rp(DARK), 4, a, 0.12)
 		if _f(a, "ld") > 0.0:
 			_can(pt, T, Vector3(-0.8, 0.7, 1.15).lerp(Vector3(0.3, 1.15, 1.42), clampf(_f(a, "ld") * 1.3, 0.0, 1.0)))

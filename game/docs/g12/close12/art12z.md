@@ -218,9 +218,8 @@ weapon station on the Stryker (M151), for the roof gun's height and look.
 - Sashimono, the back-banner a soldier carried on a pole (en.wikipedia.org/wiki/Sashimono), for the ace badge.
 
 ## Still not right
-- QRF VTOL (a_cg_qrf_vtol): in facing rows 1 and 5 the model tip lies 5.0 and 3.0 px from the nearest drawn pixel of
-  the fire frame (the missile nose stands a little past what the sheet draws). The table snaps to the drawn pixel
-  within 2 px, so in those two rows the shot starts up to 3 px off the drawn nose.
+- QRF VTOL (a_cg_qrf_vtol): corrected by vtolfix12, see the section below. The line that stood here was wrong: the
+  tip is a door gun, not a missile nose, and the shot started 12.6 and 24 px off the gun, not 3 px.
 - Older unit groups (g5, g6, g7) have no model, so their muzzle points still come from the image rule, and their
   tracks still have no sag (no posed running gear to bend).
 - The three crews in OWNER_PROP_REMOVED skip the place rule until someone redraws their old baseline pictures
@@ -237,3 +236,69 @@ weapon station on the Stryker (M151), for the roof gun's height and look.
   Lanes may not write it; the orchestrator was asked to re-run `tools/art/muzzle7_gen.gd` (board need).
 
 **Owner decision 2026-12-08:** the Badger's thicker roof gun is on (`RWS_THICK := true`). Borer art and `muzzle7.json` regenerated; only the Badger's muzzle row changed. The notes above that call it off are history.
+
+## vtolfix12: the QRF VTOL's muzzle point (2026-12-08)
+
+**What was wrong.** The QRF VTOL fires a door gun on a pintle. Its body frames (idle, move, fire, landed, parked and
+the idle12 and move12 frames) drew no gun at all; the gun showed up only in the fire12 and reload12 frames. When the
+VTOL shoots, the game shows the fire12 and reload12 frames. The model tips (`muzzle12_model.json`) are right: they
+sit on the gun as the fire12 frames draw it (0 to 1 px). But `muzzle7.gd` snaps each model tip on the plain "fire"
+frame, which had no gun. In rows 1 and 5 nothing was drawn within 2 px of the tip there, so those rows fell back to
+the old image rule, a point on the hull 12.6 px (row 1) and 24 px (row 5) from the gun. Rows 2 and 4 snapped to a
+hull pixel 2 px off. It is not the projection, not a mirrored frame and not a hand-set row.
+
+**What changed.**
+- Owner decision 2026-12-08 ("Yes, draw it"): the door gun is drawn in every frame. `tools/art/g12_roster_models_veh.gd`
+  `DOOR_GUN12 := true`.
+- Only the VTOL was redrawn: `g12_roster.gd -- --only=a_cg_qrf_vtol --hd_only=a_cg_qrf_vtol`. Checked by file hash
+  over all 366 sheet files: only the five VTOL pictures changed (`a_cg_qrf_vtol.png`, `@2x`, `_spin`, `_spin@2x`,
+  `wrecks/a_cg_qrf_vtol_wreck.png`); in `manifest.json` only those five file hashes changed. Cell size, pivot and
+  frame list are the same.
+- `assets/art/muzzle7.json` regenerated (`MUZZLE7 GEN units=454 buildings=44 unit_rows flash=5085 edge=864
+  model=449`). Against the committed table only the VTOL's row changed. `muzzle12_model.json` is unchanged (the
+  VTOL's tips did not move). Backups: `.plan/s12/tmp/vtolfix12/backup2/`.
+- `tools/art/muzzle7.gd` is back to the committed code. The first pass had added a fallback (nearest hull pixel
+  within 6 px); with the gun drawn in the "fire" frame it never runs, so it was removed.
+- Tried and not kept: snapping the model tips on the first fire12 column instead of "fire". It moved the points of
+  55 units, and for the VTOL row 4 it was 1.4 px off the gun in the recoil frames. The "fire" frame, now with the gun,
+  gives 1 px or less in every row.
+
+**Numbers (distance from the shipped shot point to the gun's end as each fire12 frame of the live sheet draws it,
+worst frame, rows 0 to 7, px).**
+- Committed (02b2ffc2): 1.0, 12.6, 2.0, 0.0, 2.0, 24.0, 0.0, 0.0.
+- After the first pass (gun not drawn): 1.0, 5.1, 2.0, 0.0, 2.2, 3.0, 0.0, 0.0.
+- Now: 1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0. Every row within 1 px. Table row now
+  [-14,-6] [-23,-16] [-19,-21] [-4,-26] [14,-24] [23,-13] [19,-8] [4,-3], codes `mmmnmmmn`.
+
+**Other units on the same path.** The Cap Knife's wing-root cannon is drawn only when firing, the same way, but its
+tip sits over the body, so every row is within 1 px; nothing to fix. Four rebuilt units have model tips 3.6 to 6 px
+from anything drawn in every frame, including fire12 (g71_robot_mule row 6, g7_a_strike_drone rows 0 and 2,
+g8_b_cargo_carrier rows 2, 4, 5, x_patron_cas rows 0 and 4). That is a different cause (the model point itself is off
+the picture), so they keep the image rule and are listed below.
+
+**Tests** (`tests/test_art12z.gd`; the first pass's two tests were replaced):
+- `test_vtol_shipped_point_within_1px_of_the_drawn_gun`: the shipped `muzzle7.json` point against the shipped sheet's
+  fire12 frames, all 8 rows, 1 px or less. With the first pass's table it fails: [1.0, 5.1, 2.0, 0.0, 2.2, 3.0, 0.0, 0.0].
+- `test_vtol_measuring_code_gives_the_shipped_point`: runs `measure_unit` and `model_tips` on the shipped sheet; the
+  rows must equal the shipped table, all come from the model tip, and be 1 px or less from the gun. With the
+  fire12-snap trial code in `muzzle7.gd` (JSON not regenerated) it fails: rows differ, row 4 at 1.4 px.
+- `bash tests/run.sh --only=test_art12z`: `RESULT pass=18 fail=0 files=1`, TESTS OK.
+- Lane set `bash tests/run.sh --only=test_art12z,test_muzzle7,test_art,test_anim12,test_anim12_runtime,test_art_unique12,test_crew71`:
+  `RESULT pass=55 fail=0 files=7`, TESTS OK. No picture-hash list needed a change.
+
+**Picture.** `.plan/s12/tmp/vtolfix12/vtol_shipped.png`: the 8 facings as shipped, one row, 4x, the fire12_0 frame
+(what shows when it shoots) with the shipped point in magenta inside a cyan ring.
+
+**References.** Door guns stay on their pintles in flight: CH-47 window pintle M240 (DVIDS, Nebraska Guard door
+gunner practice), HH-60 door and pintle gunner stations (twz.com, twin M240 door guns for HH-60), door gunner
+overview (Wikipedia, "Door gunner"). The gun model itself is the one already drawn in the fire12 frames; it is not
+changed, only shown in every frame.
+
+**Still not right.**
+- g71_robot_mule, g7_a_strike_drone, g8_b_cargo_carrier, x_patron_cas: some model tips lie 3.6 to 6 px off the
+  drawn sprite, so those rows still use the image rule. Not traced.
+- `muzzle12_model.json` is out of date for the Badger (a_mb_badger): re-running `muzzle12_gen.gd` moves its tips by
+  1 to 2 px (its roof gun changed after the table was made). Not this lane's unit, so the table was left as
+  committed and `muzzle12_gen.gd` output was not shipped.
+
+**Orchestrator notes, 2026-12-08:** in facings 3 and 7 the VTOL's body hides the door gun, so the shot point there sits on the hull at the model tip. After the Badger roof gun was switched on, `muzzle12_model.json` and `muzzle7.json` were regenerated; only the Badger's rows changed. Idle frames, 8 facings: `.plan/s12/tmp/vtolfix12/vtol_idle_8.png`.
