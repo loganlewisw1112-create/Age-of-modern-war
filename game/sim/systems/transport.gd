@@ -490,6 +490,166 @@ static func _beach_ok(w: SimWorld, c: Dictionary, at: Vector2) -> bool:
 	return false
 
 
+# ================================================================ vtolsim12: fast-rope from the hover (owner 2026-12-08)
+## A def with `fast_rope: true` (only a_cg_qrf_vtol) never lands to unload. Ordered to unload while airborne it flies to
+## the drop point, holds still in the air, rigs the rope (rig_s), then puts its men down one at a time (gap_s apart),
+## each at the rope foot, and each walks `clear` tiles out on the door side so the next has room; after the last a short
+## stow (stow_s) and the craft is free. vtoljoin12: two ropes, one from each side door (as a UH-60 fast-ropes from both
+## doors at once); the men alternate: the 1st (n = 0) goes down the left rope (model +y), the 2nd the right, and so on,
+## each walking clear on his own side. A move (any path) during rig / drop / stow ends it: whoever is still aboard stays
+## aboard. Landed, it unloads at once as every other carrier. Saved state on the carrier (plain data):
+##   c.rope12 = {ph "rig"|"drop"|"stow", t0 (tick the phase began), t1 (tick of the next event: rig end, next man,
+##               stow end), at Vector2 (hover point, held), f (facing, snapped to the 8 drawn rows), q [ids still to go
+##               down, ascending], n (men put down so far; man n uses side n % 2), ro (only after an unload ordered
+##               during the stow: the tick the drop re-opened; the next man goes down one gap later, no second rig)}
+## Rope foot: model point (-0.7 m, +/-2.5 m) = the rope bar end in tools/art/g12_roster_models_veh.gd (BAR12_X,
+## BAR12_Y), 4 m a tile, turned with the facing (ramp_pt u / v); side 0 = model +y (left door), 1 = -y (right door).
+## slide_s is not a sim rule: it is how long the view draws a man on the rope, ending on the tick he is put down.
+const ROPE12 := {"rig_s": 2.0, "gap_s": 0.6, "stow_s": 1.0, "foot_u": -0.175, "foot_v": 0.625, "clear": 2.0, "slide_s": 1.2}
+const ROPE12_NO_GROUND := "The troops cannot fast-rope there: the ground under the rope is not walkable."
+
+
+static func fast_rope(c) -> bool:
+	return c != null and is_air_carrier(c) and bool(Content.unit(String(c.def)).get("fast_rope", false))
+
+
+static func _rope_ticks(k: String) -> int:
+	return maxi(1, int(round(float(ROPE12[k]) * SimWorld.TICK_RATE)))
+
+
+## World point of the rope foot of a craft hovering at p with facing f; side 0 left door (model +y), 1 right door.
+static func rope_foot(p: Vector2, f: float, side := 0) -> Vector2:
+	return ramp_pt(p, f, float(ROPE12.foot_u), float(ROPE12.foot_v) * (-1.0 if side == 1 else 1.0))
+
+
+static func _rope_cell_ok(w: SimWorld, q: Vector2) -> bool:
+	var cell := w.cell_of(q)
+	return w.in_bounds(cell) and Movement.is_passable(w, cell, "foot")
+
+
+## The drawn facing (nearest the craft's own first) whose two rope feet over p land on walkable ground; NAN when none.
+static func rope_facing(w: SimWorld, c: Dictionary, p: Vector2) -> float:
+	var step := PI / 4.0
+	var f0 := snap_facing(c)
+	for k in [0, 1, -1, 2, -2, 3, -3, 4]:
+		var f := wrapf(f0 + float(k) * step, -PI, PI)
+		if _rope_cell_ok(w, rope_foot(p, f, 0)) and _rope_cell_ok(w, rope_foot(p, f, 1)):
+			return f
+	return NAN
+
+
+## Starts (or extends) a fast-rope drop of ids from a hovering craft at its current point.
+static func _rope_start(w: SimWorld, c: Dictionary, ids: Array) -> void:
+	var want := []
+	for x in c.get("cargo", []):
+		if ids.is_empty() or ids.has(int(x.id)) or ids.has(float(x.id)):
+			want.append(int(x.id))
+	if want.is_empty():
+		return
+	if c.has("rope12"):
+		var s0: Dictionary = c.rope12
+		var q0: Array = s0.q
+		for id in want:
+			if not q0.has(id):
+				q0.append(id)
+		q0.sort()
+		if String(s0.ph) == "stow":   # vtoljoin12c: ropes still rigged, so no second rig: the next man goes one gap later
+			s0.ph = "drop"
+			s0.t0 = w.tick
+			s0.t1 = w.tick + _rope_ticks("gap_s")
+			s0["ro"] = w.tick   # re-opened on this tick: the view starts his slide here, not before
+			HotState.touch(w, int(c.id))
+		return
+	var f := rope_facing(w, c, c.pos)
+	if is_nan(f):
+		w.emit("UnloadFailed", {"carrier": int(c.id), "owner": int(c.owner), "reason": ROPE12_NO_GROUND})
+		return
+	Movement.stop_path(c)
+	c.order = {"type": "idle"}
+	c.facing = f
+	c.rope12 = {"ph": "rig", "t0": w.tick, "t1": w.tick + _rope_ticks("rig_s"), "at": Vector2(c.pos), "f": f, "q": want, "n": 0}
+	_cache(w).carriers[int(c.id)] = c
+	HotState.touch(w, int(c.id))
+	w.emit("FastRope", {"id": int(c.id), "owner": int(c.owner), "ph": "rig"})
+
+
+## One tick of a fast-rope drop (Transport.tick, after Movement and Air).
+static func _tick_rope(w: SimWorld, tc: Dictionary, c: Dictionary) -> void:
+	var s: Dictionary = c.rope12
+	var path: Array = c.get("path", [])
+	if bool(c.get("moving", false)) or not path.is_empty() or bool(c.get("air_landed", false)):
+		c.erase("rope12")   # ordered away (or set down): the men still aboard stay aboard
+		HotState.touch(w, int(c.id))
+		w.emit("FastRope", {"id": int(c.id), "owner": int(c.owner), "ph": "stopped", "aboard": (c.get("cargo", []) as Array).size()})
+		return
+	if Vector2(c.pos) != (s.at as Vector2) or float(c.facing) != float(s.f):
+		c.pos = s.at
+		c.facing = float(s.f)
+		HotState.touch(w, int(c.id))
+	if w.tick < int(s.t1):
+		return
+	match String(s.ph):
+		"rig", "drop":
+			if String(s.ph) == "rig":
+				s.ph = "drop"
+				s.t0 = w.tick
+			var q: Array = s.q
+			while not q.is_empty():
+				var u = _cargo_unit(c, int(q[0]))
+				q.remove_at(0)
+				if u != null and _rope_put(w, tc, c, u, s):
+					s.n = int(s.n) + 1
+					break
+			s.t1 = w.tick + _rope_ticks("gap_s")
+			if q.is_empty():
+				s.ph = "stow"
+				s.t0 = w.tick
+				s.t1 = w.tick + _rope_ticks("stow_s")
+			HotState.touch(w, int(c.id))
+		"stow":
+			c.erase("rope12")
+			HotState.touch(w, int(c.id))
+			w.emit("FastRope", {"id": int(c.id), "owner": int(c.owner), "ph": "done", "aboard": (c.get("cargo", []) as Array).size()})
+
+
+## Puts one man of carrier c down at the rope foot and walks him clear on the door side. False when no ground.
+static func _rope_put(w: SimWorld, tc: Dictionary, c: Dictionary, u: Dictionary, s: Dictionary) -> bool:
+	var f := float(s.f)
+	var sd := int(s.n) % 2   # vtoljoin12: the men alternate ropes, left first
+	var foot := rope_foot(s.at, f, sd)
+	var cell := w.cell_of(foot)
+	var at := foot
+	if not w.in_bounds(cell) or not Movement.is_passable_e(w, u, cell):
+		cell = _drop_cell(w, u, cell, {}, c)
+		if cell.x < 0:
+			return false
+		at = Vector2(cell) + Movement.CENTER
+	var cargo: Array = c.cargo
+	cargo.erase(u)
+	Movement.stop_path(u)
+	u.pos = at
+	u.order = {"type": "idle"}
+	u.target = -1
+	tc.cargo_of.erase(int(u.id))
+	_reinsert(w, [u])
+	HotState.touch(w, int(u.id))
+	w.emit("UnitUnloaded", {"id": int(u.id), "carrier": int(c.id), "owner": int(u.owner), "pos": at, "cause": "fast_rope", "rope": sd})
+	var side := ramp_pt(Vector2.ZERO, f, 0.0, -1.0 if sd == 1 else 1.0)   # out on his own side
+	var nose := Vector2(cos(f), sin(f))
+	var k := int(s.n) / 2
+	var goal: Vector2 = at + side * float(ROPE12.clear) + nose * float([0, 1, -1][k % 3]) + side * float(k / 3)
+	var gc := w.cell_of(goal)
+	if not w.in_bounds(gc) or not Movement.is_passable_e(w, u, gc):
+		gc = _drop_cell(w, u, gc, {w.cell_of(at): true}, c)
+		if gc.x < 0:
+			return true
+		goal = Vector2(gc) + Movement.CENTER
+	u.order = {"type": "move", "target": goal}
+	if not Movement.order_path(w, u, goal):
+		u.order = {"type": "idle"}
+	return true
+
+
 ## Air carriers must be on the ground to unload: lands here when the spot is valid.
 static func _all_airdrop(c: Dictionary, want: Array) -> bool:
 	var any := false
@@ -535,7 +695,7 @@ static func _cache(w: SimWorld) -> Dictionary:
 				c.cargo_of[int(u.id)] = id
 				for x in u.get("cargo", []):
 					c.cargo_of[int(x.id)] = int(u.id)  # G7 bay: occupants riding inside a carried vehicle
-		if e.has("unload_order") or e.has("pickup"):
+		if e.has("unload_order") or e.has("pickup") or e.has("rope12"):
 			c.carriers[id] = e
 		if String(e.order.get("type", "")) == "board":
 			c.boarding[id] = int(e.order.get("carrier", -1))
@@ -604,8 +764,13 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				var t = _pt(cmd.target)
 				if t == null or not w.in_bounds(w.cell_of(t)):
 					return "The unload point is outside the map."
-				if is_air_carrier(c) and not Air.landing_ok(w, w.cell_of(t), Content.unit(String(c.def)), int(c.id)) and not _all_airdrop(c, cmd.get("cargo_ids", [])):
+				if fast_rope(c):   # vtolsim12: it ropes from the hover over the point (unless already landed on it)
+					if not (bool(c.get("air_landed", false)) and Vector2(c.pos).distance_to(t) <= 0.6) and is_nan(rope_facing(w, c, t)):
+						return ROPE12_NO_GROUND
+				elif is_air_carrier(c) and not Air.landing_ok(w, w.cell_of(t), Content.unit(String(c.def)), int(c.id)) and not _all_airdrop(c, cmd.get("cargo_ids", [])):
 					return Air.LZ_REASON
+			elif fast_rope(c) and not bool(c.get("air_landed", false)) and is_nan(rope_facing(w, c, c.pos)):
+				return ROPE12_NO_GROUND
 			if cmd.has("cargo_ids"):
 				var ids := cargo_ids(c)
 				for raw in cmd.cargo_ids:
@@ -616,6 +781,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		"unload_all":
 			if (c.get("cargo", []) as Array).is_empty():
 				return "The transport is empty."
+			if fast_rope(c) and not bool(c.get("air_landed", false)) and is_nan(rope_facing(w, c, c.pos)):
+				return ROPE12_NO_GROUND
 			return Naval.unload_error(w, c, c.pos)
 	return "Unknown transport command."
 
@@ -655,7 +822,9 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		"unload_all":
 			c.erase("unload_order")
 			c.erase("pickup")
-			if _air_ready(w, c, cargo_ids(c)):
+			if fast_rope(c) and not bool(c.get("air_landed", false)):
+				_rope_start(w, c, cargo_ids(c))   # vtolsim12: down the rope from where it hovers
+			elif _air_ready(w, c, cargo_ids(c)):
 				unload(w, c, cargo_ids(c), c.pos, "unload")
 
 
@@ -722,6 +891,8 @@ static func tick(w: SimWorld) -> void:
 			_tick_seq(w, tc, c)  # G7 (CNFAC7-2): ramp sequence
 		if c.has("pickup"):
 			_tick_pickup(w, tc, c)
+		if c.has("rope12"):
+			_tick_rope(w, tc, c)   # vtolsim12: fast-rope drop in progress
 		if c.has("unload_order"):
 			var uo: Dictionary = c.unload_order
 			var t: Vector2 = uo.target
@@ -729,7 +900,9 @@ static func tick(w: SimWorld) -> void:
 			if is_air_carrier(c):
 				if p.distance_to(t) <= 0.6 or not c.moving:
 					c.erase("unload_order")
-					if _air_ready(w, c, uo.ids):
+					if fast_rope(c) and not bool(c.get("air_landed", false)):
+						_rope_start(w, c, uo.ids)   # vtolsim12: hold in the air and rope down, never land
+					elif _air_ready(w, c, uo.ids):
 						unload(w, c, uo.ids, c.pos, "unload")
 			elif p.distance_to(t) <= UNLOAD_RANGE:
 				c.erase("unload_order")
@@ -739,7 +912,8 @@ static func tick(w: SimWorld) -> void:
 				c.erase("unload_order")
 				if _beach_ok(w, c, p):
 					unload(w, c, uo.ids, p, "unload")
-		if (c.get("cargo", []) as Array).is_empty() and not c.has("pickup") and not c.has("unload_order") and not c.has("bay_seq"):
+		if (c.get("cargo", []) as Array).is_empty() and not c.has("pickup") and not c.has("unload_order") and not c.has("bay_seq") \
+				and not c.has("rope12"):
 			carriers.erase(cid)
 
 

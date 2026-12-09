@@ -292,6 +292,14 @@ static func _aircraft(out: Dictionary, id: String, kind: String, alt: int, bob: 
 	var fn := _hfn(id, _air_fn(id))
 	var draw := func(cv, k, f, o):
 		var opt := {"seed": 500 + absi(id.hash()) % 97, "shadow": false}
+		if String(f).begins_with("_rope12_"):   # vtolrope12: cell fit only, so the deployment frames (rope to the ground) fit the cell
+			var ps: Dictionary = RV.vtol_deploy12()[int(String(f).substr(8))]
+			_model(cv, _hfn(id, func(S, T): RV.vtol(S, T, ps)), k, o, opt)
+			return
+		if String(f).begins_with("_hoist12_"):   # hookhoist12: cell fit only, so the hoist frames (litter on the ground) fit the cell
+			var hp: Dictionary = RV.hook_hoist12()[int(String(f).substr(9))]
+			_model(cv, _hfn(id, func(S, T): RV.hook(S, T, hp)), k, o, opt)
+			return
 		match String(f):
 			"move", "move_b": opt["pitch"] = 0.07 if rotor else 0.0     # nose down under way
 			"fire": opt["pitch"] = 0.03
@@ -304,7 +312,14 @@ static func _aircraft(out: Dictionary, id: String, kind: String, alt: int, bob: 
 		_model(cv, fn, k, o, {"roll": 0.22, "pitch": 0.1, "seed": 78})
 		_burn(cv, 950 + k)
 	BLADED12 = true   # CLOSE12: the cell is fitted to the bladed drawing, so cell size and pivot do not move
-	var fit := _fit(frames, draw)
+	var fitf: Array = frames.duplicate()
+	if DEPLOY12.has(id):   # vtolrope12: the base frames carry no rope; the cell must still hold the deployment frames
+		for i in RV.vtol_deploy12().size():
+			fitf.append("_rope12_%d" % i)
+	if HOIST12.has(id):   # hookhoist12: the base frames carry no hoist cable; the cell must still hold the hoist frames
+		for i in RV.hook_hoist12().size():
+			fitf.append("_hoist12_%d" % i)
+	var fit := _fit(fitf, draw)
 	BLADED12 = false
 	var fw := int(fit[0])
 	var fh := int(fit[1])
@@ -373,6 +388,12 @@ static func _aircraft(out: Dictionary, id: String, kind: String, alt: int, bob: 
 
 ## Smallest cell side in px (tests/test_art_g3b: frames are 24 to 256 px each way); see _aircraft.
 const MINCELL := 24
+## vtolrope12 (owner 2026-12-08): units whose deployment is drawn as its own frame set (deploy12, from the model's
+## pose list RV.vtol_deploy12) instead of being baked into every frame.
+const DEPLOY12 := {"a_cg_qrf_vtol": true}
+## hookhoist12 (owner 2026-12-09): units whose rescue hoist is drawn as its own frame set (hoist12, from the model's
+## pose list RV.hook_hoist12) instead of being baked into every frame.
+const HOIST12 := {"a_cg_medevac_hook": true}
 
 
 ## CLOSE12 (owner 2026-12-06, "still rotor blades under the spin layer"): true when the unit's spin layer is drawn
@@ -592,6 +613,22 @@ static func _plan(rig: Array, nb: Array, id := "") -> Dictionary:
 			for i in 4:
 				ts.append(["%s_%d" % [e[0], i], {"tstep": (float(i) + 0.5) / 4.0, "turn_s": e[1], "D": D}])
 			p[e[0]] = ts
+	if DEPLOY12.has(id):   # vtolrope12: the troop deployment set (fast-rope in the air, out of the door when landed)
+		var dp: Array = []
+		var ps: Array = RV.vtol_deploy12()
+		for i in ps.size():
+			var a: Dictionary = (ps[i] as Dictionary).duplicate(true)
+			a["rot"] = 0.13 * i
+			dp.append(["deploy12_%d" % i, a])
+		p["deploy12"] = dp
+	if HOIST12.has(id):   # hookhoist12: the rescue hoist set (door, boom, litter down and up, stow)
+		var hs: Array = []
+		var hps: Array = RV.hook_hoist12()
+		for i in hps.size():
+			var a: Dictionary = (hps[i] as Dictionary).duplicate(true)
+			a["rot"] = 0.13 * i
+			hs.append(["hoist12_%d" % i, a])
+		p["hoist12"] = hs
 	return p
 
 

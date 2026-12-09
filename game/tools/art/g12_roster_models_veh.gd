@@ -718,10 +718,20 @@ static func decoy(S: Array, T: Dictionary, a := {}) -> void:
 			M.dline(pt, T, Vector3(cos(an) * 0.14, sin(an) * 0.14, 0.04), Vector3(cos(an) * 0.14 - 0.12 * fk, sin(an) * 0.14, 0.02), AMBER)
 
 
-## Medevac Hook: medium rescue helicopter after the HH-60M medevac Black Hawk. Long cabin with the sliding door open,
-## twin engines in a roof doghouse, four-blade rotor, thin tail boom with a canted tail rotor and a stabilator, wheels,
-## a nose sensor turret, and the rescue hoist over the door with a litter on the cable.
+## Medevac Hook: medium rescue helicopter after the HH-60M medevac Black Hawk. Long cabin, twin engines in a roof
+## doghouse, four-blade rotor, thin tail boom with a canted tail rotor and a stabilator, wheels, a nose sensor turret,
+## and the external rescue hoist on a boom over the right cabin door.
+## hookhoist12 (owner 2026-12-09: "fix the medevac hook the same way"): in every base frame both cabin doors are shut,
+## the hoist boom is folded aft along the roof edge and there is no cable and no litter. The hoist is drawn only in
+## the hoist12 frames (pose keys below, see hook_hoist12):
+##   dr   right door open 0..1 (the leaf slides 1.8 m aft along the outside)
+##   arm  hoist boom 0 folded aft .. 1 straight out over the hoist foot (HOOK12_FOOT)
+##   lit  litter on the cable 0 just under the hoist head .. 1 on the ground (GZ12 under the hover)
+##   csw  rotor-wash sway of the cable and litter -1..1;  spn  litter turn (radians) as it is winched up
+##   cas  1 = the casualty lies strapped in the litter;  inn  0..1 the litter is pulled in through the door
 static func hook(S: Array, T: Dictionary, a := {}) -> void:
+	if _f(a, "hz") != 0.0:   # hookhoist12: the hoist frames hover HOOK12_HZ higher; the litter still reaches the ground (GZ12)
+		T = M.sub(T, Vector3(0, 0, _f(a, "hz")))
 	var pt := M.part(S, 1)
 	var sk: Array = L.rp(CGH)
 	M.loft(pt, T, [[-3.4, _ell(0.42, 2.05, 0.5)], [-2.0, _ell(1.0, 1.6, 0.95)], [1.9, _ell(1.0, 1.6, 0.95)], [3.0, _ell(0.85, 1.4, 0.72)],
@@ -749,7 +759,12 @@ static func hook(S: Array, T: Dictionary, a := {}) -> void:
 	M.dpoly(pt, T, [Vector3(3.55, -0.45, 1.5), Vector3(3.55, 0.45, 1.5), Vector3(2.75, 0.62, 2.12), Vector3(2.75, -0.62, 2.12)], GLASS, Vector3(1, 0, 0.9))
 	M.dline(pt, T, Vector3(3.15, 0.0, 1.5), Vector3(3.15, 0.0, 2.12), CGD, Vector3(1, 0, 0.9))
 	M.dpoly(pt, T, [Vector3(1.9, 0.98, 1.6), Vector3(2.8, 0.86, 1.5), Vector3(2.7, 0.7, 2.15), Vector3(1.9, 0.78, 2.3)], GLASS, Vector3(0, 1, 0.4))   # cockpit door glass
-	M.dpoly(pt, T, [Vector3(-0.9, 1.0, 0.95), Vector3(0.9, 1.0, 0.95), Vector3(0.9, 0.82, 2.3), Vector3(-0.9, 0.82, 2.3)], Color8(26, 28, 28), Vector3(0, 1, 0.2))   # open door
+	var lf := Color8(92, 100, 90)                                                           # hookhoist12: left cabin door shut
+	M.dpoly(pt, T, [Vector3(-0.9, 1.02, 0.95), Vector3(0.9, 1.02, 0.95), Vector3(0.9, 0.84, 2.3), Vector3(-0.9, 0.84, 2.3)], lf, Vector3(0, 1, 0.2))
+	M.dline(pt, T, Vector3(-0.9, 1.03, 0.95), Vector3(-0.9, 0.85, 2.3), CGD, Vector3(0, 1, 0.2))
+	M.dline(pt, T, Vector3(0.9, 1.03, 0.95), Vector3(0.9, 0.85, 2.3), CGD, Vector3(0, 1, 0.2))
+	M.dpoly(pt, T, [Vector3(-0.5, 0.95, 1.7), Vector3(0.3, 0.95, 1.7), Vector3(0.3, 0.88, 2.05), Vector3(-0.5, 0.88, 2.05)], GLASS, Vector3(0, 1.01, 0.2))
+	_hook_door(pt, T, a)                                                                    # right cabin door (the hoist door)
 	M.dpoly(pt, T, [Vector3(-2.3, 0.86, 1.2), Vector3(-1.1, 1.02, 1.2), Vector3(-1.1, 0.86, 2.2), Vector3(-2.3, 0.72, 2.2)], WHITE, Vector3(0, 1, 0.2))   # red cross panel
 	M.dpoly(pt, T, [Vector3(-1.85, 0.94, 1.3), Vector3(-1.55, 0.98, 1.3), Vector3(-1.55, 0.84, 2.1), Vector3(-1.85, 0.8, 2.1)], RED, Vector3(0, 1, 0.2))
 	M.dpoly(pt, T, [Vector3(-2.15, 0.87, 1.55), Vector3(-1.25, 0.98, 1.55), Vector3(-1.25, 0.93, 1.85), Vector3(-2.15, 0.82, 1.85)], RED, Vector3(0, 1, 0.2))
@@ -769,20 +784,7 @@ static func hook(S: Array, T: Dictionary, a := {}) -> void:
 	L.rod(dh, T, Vector3(-1.9, 0.78, 2.8), Vector3(-2.7, 0.9, 2.8), 0.12, L.rp(DARK), 5)    # exhaust
 	_team(dh, T, -1.5, -0.4, 0.45, 3.12)
 	L.rod(dh, T, Vector3(0.0, 0.0, 3.1), Vector3(0.0, 0.0, 3.75), 0.12, L.rp(DARK), 5)      # mast
-	L.bx(dh, T, 0.7, 1.2, 0.8, 1.55, 2.5, 2.72, L.rp(STEEL_D))                              # hoist arm over the door
-	L.cylr(dh, T, 0.95, 2.48, 1.3, 1.6, 0.14, L.rp(OCHRE), 6)
-	var cab := M.part(S, 2)
-	var sw := 0.0                                                                           # the litter swings on the hoist cable
-	if a.has("move"):
-		sw = -0.16 - 0.05 * sin(TAU * _f(a, "t"))
-	elif not a.is_empty():
-		sw = 0.09 * _f(a, "sway")
-	var lo := Vector3(sin(sw) * 2.95, 0.0, (1.0 - cos(sw)) * 2.95)
-	M.dline(cab, T, Vector3(0.95, 1.45, 2.4), Vector3(0.95, 1.45, -0.55) + lo, Color8(34, 34, 32))
-	L.bx(cab, T, 0.1 + lo.x, 1.9 + lo.x, 1.2, 1.7, -0.95 + lo.z, -0.6 + lo.z, L.rp(Color8(214, 120, 50)))   # litter basket
-	L.bx(cab, T, 0.25 + lo.x, 1.75 + lo.x, 1.28, 1.62, -0.6 + lo.z, -0.5 + lo.z, L.rp(WHITE))
-	M.dline(cab, T, Vector3(0.95, 1.45, -0.55) + lo, Vector3(0.2, 1.45, -0.6) + lo, Color8(34, 34, 32))
-	M.dline(cab, T, Vector3(0.95, 1.45, -0.55) + lo, Vector3(1.8, 1.45, -0.6) + lo, Color8(34, 34, 32))
+	_hook_hoist(dh, M.part(S, 2), T, a)                                                     # hookhoist12: hoist boom, cable, litter
 	var rt := M.part(S, 3)
 	if a.has("spin"):                                                                       # MOTION12 spin layer: four blades, a quarter turn per loop
 		_spin12(rt, T, Vector3(0.0, 0.0, 3.8), Vector3(1, 0, 0), Vector3(0, 1, 0), 4.3, 0.35 + _f(a, "spin") * PI * 0.5, 4)
@@ -790,24 +792,173 @@ static func hook(S: Array, T: Dictionary, a := {}) -> void:
 		_rotor(rt, T, Vector3(0.0, 0.0, 3.8), 4.3, 0.35 + _f(a, "rot") * PI * 0.5)
 
 
+## hookhoist12: the hoist foot in model metres (x along the nose, y to the left): under the end of the boom swung out
+## over the right cabin door. The sim hovers the Hook so this point is on the casualty (sim/systems/hospital71.gd
+## HOIST12 foot_u / foot_v = these / 4 m a tile).
+const HOOK12_FOOT := Vector2(0.95, -1.9)
+const HOOK12_PIV := Vector3(0.95, -0.82, 2.52)    # boom pivot on the roof edge over the door
+const LITTER12 := Color8(214, 120, 50)
+const HOOK12_WIRE := Color8(66, 69, 66)     # hookpic12 (P3): the hoist cable, a thin steel wire
+## hookpic12 (P3): cable alpha. Two runs of the cable share their end pixel and blend there twice; 1 - (1 - 0.36)^2 =
+## 0.59 stays under the outline pass's 0.6 (C.selout), so no joint turns solid and gets dark edges (that was the bead
+## chain, and with an opaque wire the 3 px black rod).
+const HOOK12_WIRE_A := 0.36
+## The hoist frames draw the craft this much higher (metres) than the base frames, so the litter on the ground shows
+## below the hull in the facings where the hoist door is the far side (at the base hover, 2 m, it is hidden under the
+## hull in sheet rows 5, 6 and 7). The view climbs into it while the door opens and sinks back while it shuts
+## (presentation/view/veh_anim61.gd hoist12_climb), as the VTOL's deploy frames do (HZ12).
+const HOOK12_HZ := 1.5
+
+
+## The hoist frames, in play order (g12_roster.gd draws them as the hoist12 set; presentation/view/veh_anim61.gd
+## HOIST12_* picks them from the sim's phase ticks, snap.g7u[id].hoist12):
+##   0 door sliding open   1 boom swung out, empty litter at the head   2-5 litter going down (lower)
+##   6-7 litter on the ground, casualty strapped in (strap)   8-11 winched up, turning (up)
+##   12 litter pulled in at the door   13 boom folded, door sliding shut (stow)
+static func hook_hoist12() -> Array:
+	var o: Array = []
+	o.append({"dr": 0.5})
+	o.append({"dr": 1.0, "arm": 1.0, "lit": 0.0, "csw": 0.1})
+	for e: Array in [[0.22, 0.4], [0.46, -0.5], [0.7, 0.45], [0.9, -0.35]]:
+		o.append({"dr": 1.0, "arm": 1.0, "lit": e[0], "csw": e[1]})
+	o.append({"dr": 1.0, "arm": 1.0, "lit": 1.0, "csw": 0.6, "cas": 1.0})
+	o.append({"dr": 1.0, "arm": 1.0, "lit": 1.0, "csw": -0.5, "cas": 1.0})
+	for e: Array in [[0.8, 0.35, 0.5], [0.56, -0.45, 1.2], [0.32, 0.4, 1.9], [0.08, -0.2, 2.6]]:
+		o.append({"dr": 1.0, "arm": 1.0, "lit": e[0], "csw": e[1], "spn": e[2], "cas": 1.0})
+	o.append({"dr": 1.0, "arm": 1.0, "lit": 0.0, "inn": 0.7, "cas": 1.0, "spn": PI})
+	o.append({"dr": 0.4})
+	for p in o:
+		p["hz"] = HOOK12_HZ
+	return o
+
+
+## hookhoist12: model (x, y) of the hoist foot under pose T: HOOK12_FOOT with the drawn row twist taken back out
+## (rows 1 and 5 are drawn HEAD_TWIST past their facing, see foot12), so the litter lands where the sim puts it.
+static func hook_foot12(T: Dictionary) -> Vector2:
+	var d: Vector3 = M.wm(T, Vector3(1, 0, 0)) - M.wm(T, Vector3.ZERO)
+	var yaw := atan2(d.y, d.x)
+	var tw: float = yaw - roundf(yaw / (PI / 4.0)) * (PI / 4.0)
+	return HOOK12_FOOT.rotated(-tw)
+
+
+## The right cabin door (model -y): shut in the base frames; dr slides the leaf aft and shows the dark cabin.
+static func _hook_door(pt: Dictionary, T: Dictionary, a: Dictionary) -> void:
+	var dr := clampf(_f(a, "dr"), 0.0, 1.0)
+	var nd := Vector3(0, -1, 0.2)
+	var sh := 1.8 * dr
+	if dr > 0.0:
+		M.dpoly(pt, T, [Vector3(0.9 - sh, -1.0, 0.95), Vector3(0.9, -1.0, 0.95), Vector3(0.9, -0.82, 2.3), Vector3(0.9 - sh, -0.82, 2.3)], Color8(26, 28, 28), nd)
+	var lf := Color8(92, 100, 90)
+	M.dpoly(pt, T, [Vector3(-0.9 - sh, -1.03, 0.95), Vector3(0.9 - sh, -1.03, 0.95), Vector3(0.9 - sh, -0.85, 2.3), Vector3(-0.9 - sh, -0.85, 2.3)], lf, nd)
+	M.dline(pt, T, Vector3(-0.9 - sh, -1.04, 0.95), Vector3(-0.9 - sh, -0.86, 2.3), CGD, nd)
+	M.dline(pt, T, Vector3(0.9 - sh, -1.04, 0.95), Vector3(0.9 - sh, -0.86, 2.3), CGD, nd)
+	M.dpoly(pt, T, [Vector3(-0.5 - sh, -0.96, 1.7), Vector3(0.3 - sh, -0.96, 1.7), Vector3(0.3 - sh, -0.89, 2.05), Vector3(-0.5 - sh, -0.89, 2.05)], GLASS,
+		nd + Vector3(0, -0.01, 0))
+
+
+## Hoist boom (always: folded aft in the base frames), and in the hoist frames the cable and litter (and casualty).
+static func _hook_hoist(dh: Dictionary, cab: Dictionary, T: Dictionary, a: Dictionary) -> void:
+	var arm := clampf(_f(a, "arm"), 0.0, 1.0) * (1.0 - 0.6 * clampf(_f(a, "inn"), 0.0, 1.0))
+	var fm := hook_foot12(T)
+	var bo := fm - Vector2(HOOK12_PIV.x, HOOK12_PIV.y)
+	var th := lerp_angle(PI, bo.angle(), arm)
+	var ln := lerpf(0.95, bo.length(), arm)
+	var be := HOOK12_PIV + Vector3(cos(th) * ln, sin(th) * ln, 0.0)
+	L.rod(dh, T, HOOK12_PIV, be, 0.07, L.rp(STEEL_D), 4)                                  # boom
+	L.bx(dh, T, HOOK12_PIV.x - 0.18, HOOK12_PIV.x + 0.18, HOOK12_PIV.y - 0.12, HOOK12_PIV.y + 0.12, 2.35, 2.62, L.rp(DARK))   # hoist base
+	L.cylr(dh, T, be.x, be.z - 0.02, be.y - 0.16, be.y + 0.16, 0.13, L.rp(OCHRE), 6)        # hoist drum at the boom end
+	if not a.has("lit") and not a.has("inn"):
+		return
+	var cc := Color8(34, 34, 32)
+	var head := be + Vector3(0, 0, -0.2)
+	var inn := clampf(_f(a, "inn"), 0.0, 1.0)
+	if inn > 0.0:   # pulled in: the litter hangs just under the head, swung in to the door sill
+		var lc := head.lerp(Vector3(0.1, -1.05, 1.1), inn) + Vector3(0, 0, -0.35 * (1.0 - inn))
+		M.dline(cab, T, head, lc + Vector3(0, 0, 0.45), cc)
+		_litter(cab, T, lc, _f(a, "spn"), _f(a, "cas") > 0.0)
+		return
+	var lit := clampf(_f(a, "lit"), 0.0, 1.0)
+	var top_z := head.z - 0.6
+	var gz := GZ12 - _f(a, "hz") + 0.12                                                     # the ground (T is lifted by hz)
+	var sw := _f(a, "csw")
+	var gp := Vector3(fm.x, fm.y, gz)
+	var hang := Vector3(head.x, head.y, top_z)
+	var lc := hang.lerp(gp, lit)
+	if lit < 1.0:   # off the ground the wash swings the litter out sideways, most at mid-cable
+		lc += Vector3(0.25 * sw, -0.35 * absf(sw), 0.0) * (4.0 * lit * (1.0 - lit) + 0.25 * lit)
+	var hk := lc + Vector3(0, 0, 0.55)                                                     # the bridle ring above the litter
+	var pts: Array = []
+	var n := clampi(int(head.distance_to(hk) * 1.6), 1, 10)   # runs at least ~6 px long, so only two ever share a pixel
+	for i in n + 1:
+		var u := float(i) / float(n)
+		var p := head.lerp(hk, u)
+		# hookpic12 (P3): the cable bows in the wash with a slight S (a thin wire that sways, not a rod)
+		var bw := (0.3 if lit >= 1.0 else 0.5) * sw * sin(PI * u) + 0.12 * sw * sin(TAU * u)
+		pts.append(p + Vector3(bw, -0.5 * absf(bw), 0.0))
+	# hookpic12 (P3): a thin wire, one pixel wide: the cable is drawn see-through (HOOK12_WIRE_A, so even where two
+	# runs meet it stays under the outline's 0.6 threshold) and the sheet's outline pass does not wrap it in dark edges
+	# (that made the 3 px black rod); one even steel grey, dark only at the hook
+	for i in n:
+		var wc: Color = cc if i == n - 1 else HOOK12_WIRE
+		M.dline(cab, T, pts[i], pts[i + 1], Color(wc, HOOK12_WIRE_A))
+	_litter(cab, T, lc, _f(a, "spn"), _f(a, "cas") > 0.0, hk)
+
+
+## A Stokes-style litter centred at c (bottom), turned by yaw sp, bridle to ring rg; the casualty strapped in if cas.
+static func _litter(pt: Dictionary, T: Dictionary, c: Vector3, sp: float, cas: bool, rg = null) -> void:
+	var ax := Vector2(1, 0).rotated(sp + PI * 0.5)    # long axis across the craft's x by default (fore-aft = turned)
+	var ay := ax.orthogonal()
+	var poly: Array = []
+	for e: Vector2 in [Vector2(-0.95, -0.3), Vector2(0.95, -0.3), Vector2(0.95, 0.3), Vector2(-0.95, 0.3)]:
+		var v := ax * e.x + ay * e.y
+		poly.append(c + Vector3(v.x, v.y, 0.0))
+	M.prism(pt, T, poly, Vector3(0, 0, 0.2), L.rp(LITTER12))
+	if cas:   # the casualty: body under the straps, head at one end
+		var body: Array = []
+		for e: Vector2 in [Vector2(-0.55, -0.17), Vector2(0.65, -0.17), Vector2(0.65, 0.17), Vector2(-0.55, 0.17)]:
+			var v := ax * e.x + ay * e.y
+			body.append(c + Vector3(v.x, v.y, 0.2))
+		M.prism(pt, T, body, Vector3(0, 0, 0.12), L.rp(TROOP12))
+		var hv := ax * 0.78
+		L.cylz(pt, T, c.x + hv.x, c.y + hv.y, c.z + 0.2, c.z + 0.36, 0.13, L.rp(HELM12), 6)
+		for s in [-0.2, 0.25]:   # straps
+			var p0: Vector2 = ax * float(s) + ay * -0.3
+			var p1: Vector2 = ax * float(s) + ay * 0.3
+			M.dline(pt, T, c + Vector3(p0.x, p0.y, 0.33), c + Vector3(p1.x, p1.y, 0.33), WHITE)
+	if rg is Vector3:
+		for e: Vector2 in [Vector2(-0.9, 0.0), Vector2(0.9, 0.0)]:
+			var v := ax * e.x
+			M.dline(pt, T, c + Vector3(v.x, v.y, 0.2), rg, Color8(34, 34, 32))
+
+
 ## QRF Insert VTOL: assault tiltrotor after the Bell V-280 Valor. A high straight wing with a proprotor on each tip,
-## shown tilted up for the hover; the engines themselves stay level so the big side doors are clear, a V tail, and a
-## fast-rope hanging from the open door.
+## shown tilted up for the hover; the engines themselves stay level so the big side doors are clear, and a V tail.
+## vtolrope12 (owner 2026-12-08: "make sure thats not baked into the base art"): in transit the side door is shut and
+## nobody stands in it; the door gun looks out of a window in the fixed forward door panel. The fast-rope is drawn
+## only in the deployment frames (pose keys below, see VTOL_DEPLOY12), never in a base frame.
+##   dr   door open 0..1 (the aft leaf slides 1.6 m aft along the outside)
+##   bar  rope bar swing 0..1 (folded inside along the cabin -> straight out of the door)
+##   rope rope paid out 0..1 (1 = lying on the ground; GZ12 under the hover)
+##   rsw  rotor-wash sway of the rope -1..1;  rel  rope let go 0..1 (its top falls, it piles on the ground)
+##   men  troops on the left rope, 0 at the bar .. 1 hands low, feet on the ground (only men ON the rope are drawn:
+##        a man on the ground is the real unit);  menr the same on the right rope
+##   rswr / rbwr  sway and bow of the right rope (default: mirrored from rsw / rbw)
+##   lout landed: troops stepping out of the open door, 0 on the sill .. 1 a metre and a half out on the ground
+## vtoljoin12: a door, bar and rope on EACH side, as a UH-60 fast-ropes from both cabin doors at once (US Army FRIES:
+## the bar slides out past both doors; DVIDS 5th SFG photo 6016789, two soldiers on ropes from opposite doors). Base
+## frames show both doors shut. Each rope foot is BAR12_Y (2.5 m) out from the centre line: the same point the sim
+## puts each man down at (sim/systems/transport.gd ROPE12 foot_v = 2.5 m / 4 m a tile).
 static func vtol(S: Array, T: Dictionary, a := {}) -> void:
+	if _f(a, "hz") != 0.0:   # vtoljoin12c: the deployment frames hover HZ12 higher; the ropes still reach the ground (GZ12)
+		T = M.sub(T, Vector3(0, 0, _f(a, "hz")))
 	var pt := M.part(S, 1)
 	var sk: Array = L.rp(CGH)
 	M.loft(pt, T, [[-5.6, _ell(0.28, 2.0, 0.3)], [-2.4, _ell(1.0, 1.45, 0.95)], [2.2, _ell(1.0, 1.45, 0.95)], [3.3, _ell(0.82, 1.3, 0.7)],
 		[4.2, _ell(0.3, 1.1, 0.28)]], sk)
 	M.dpoly(pt, T, [Vector3(3.85, -0.4, 1.38), Vector3(3.85, 0.4, 1.38), Vector3(3.0, 0.62, 2.0), Vector3(3.0, -0.62, 2.0)], GLASS, Vector3(1, 0, 0.9))
 	M.dpoly(pt, T, [Vector3(2.2, 0.98, 1.5), Vector3(3.1, 0.84, 1.4), Vector3(3.0, 0.66, 2.02), Vector3(2.2, 0.76, 2.2)], GLASS, Vector3(0, 1, 0.4))
-	M.dpoly(pt, T, [Vector3(-1.5, 1.0, 0.8), Vector3(1.3, 1.0, 0.8), Vector3(1.3, 0.8, 2.2), Vector3(-1.5, 0.8, 2.2)], Color8(26, 28, 28), Vector3(0, 1, 0.2))   # 1.8 m side door
-	M.dpoly(pt, T, [Vector3(-2.9, 0.86, 0.9), Vector3(-1.6, 1.0, 0.9), Vector3(-1.6, 0.82, 2.15), Vector3(-2.9, 0.7, 2.15)], CGD, Vector3(0, 1, 0.2))             # slid-back door leaf
-	for i in 3:                                                                             # troops in the doorway
-		L.bx(pt, T, -1.0 + i * 0.8, -0.7 + i * 0.8, 0.82, 1.08, 1.0, 1.6, L.rp(Color8(104, 112, 84)))
-		L.bx(pt, T, -0.97 + i * 0.8, -0.73 + i * 0.8, 0.85, 1.07, 1.6, 1.84, L.rp(Color8(60, 66, 60)))
-	L.rod(pt, T, Vector3(0.2, 0.85, 2.25), Vector3(0.2, 1.55, 2.3), 0.05, L.rp(DARK), 3)    # rope bar
-	M.dline(pt, T, Vector3(0.2, 1.5, 2.28), Vector3(0.2, 1.5, -2.6) + Vector3(-0.5 * _f(a, "move") + 0.25 * _f(a, "sway"), 0.15 * _f(a, "sway"), 0.0),
-		Color8(40, 40, 36))                                                              # fast-rope trails in the downwash
+	_vtol_door(pt, T, a, 1.0)
+	_vtol_door(pt, T, a, -1.0)
 	if a.has("rec") or a.has("ld") or DOOR_GUN12:                                           # door gun on its pintle
 		_gun(pt, T, Vector3(0.35, 0.9, 1.55), Vector3(0.4, 2.0, 1.45), 0.05, L.rp(DARK), 4, a, 0.12)
 		if _f(a, "ld") > 0.0:
@@ -839,6 +990,191 @@ static func vtol(S: Array, T: Dictionary, a := {}) -> void:
 	elif not a.has("spin_off"):
 		_rotor3(rt, _piv(T, Vector3(0.5, 5.35, 2.6), 0.0, -0.3 * _f(a, "move")), Vector3(0.5, 5.35, 3.9), 3.3, 0.3 + rr)
 		_rotor3(rt, _piv(T, Vector3(0.5, -5.35, 2.6), 0.0, -0.3 * _f(a, "move")), Vector3(0.5, -5.35, 3.9), 3.3, 1.2 - rr)
+
+
+## vtolrope12: model height of the ground under a hovering VTOL frame. The view lifts an airborne sheet by the
+## manifest altitude (20 px) and the kit draws 9.8 px per metre of height, so the ground is 20 / 9.8 m below z 0.
+const GZ12 := -2.04
+const ROPE12 := Color8(40, 40, 36)
+const TROOP12 := Color8(104, 112, 84)
+const HELM12 := Color8(60, 66, 60)
+const BAR12_X := -0.7     # the rope bar sits in the middle of the aft door opening
+const BAR12_Y := 2.5      # vtoljoin12: rope foot 2.5 m out from the centre line (the bar reaches 1.65 m out of the door)
+## vtoljoin12c: the deployment frames draw the craft this much higher (metres) than the base frames, so the ground
+## under both ropes shows below the hull in all 8 facings (at the base hover, 2 m, the far rope's foot is hidden by
+## the hull in sheet rows 0, 2, 3 and 7, and moving the foot further out only hides it more). The view climbs into
+## it while the doors open and the bars swing out, and sinks back while the doors shut (VehAnim61.deploy12_climb, dy12).
+const HZ12 := 1.5
+## The deployment frames, in play order (g12_roster.gd draws them as the deploy12 set; presentation/view/veh_anim61.gd
+## picks them). Fast-rope from the hover: doors opening, bars out with the ropes falling, two hold frames (the ropes
+## swing in the rotor wash), ten slide frames (one man at most on each rope), the ropes let go. vtoljoin12c: the landed
+## step-out frames are gone (the sim puts landed men on the ground in one tick; the view only opens and shuts the doors).
+static func vtol_deploy12() -> Array:
+	var o: Array = []
+	o.append({"dr": 0.5})                                                                         # 0 doors sliding open (and shut)
+	o.append({"dr": 1.0, "bar": 1.0, "rope": 0.5, "rsw": 0.3})                                    # 1 bars out, ropes thrown, falling
+	o.append({"dr": 1.0, "bar": 1.0, "rope": 1.0, "rsw": 0.8, "rbw": 0.55})                       # 2 hold: ropes on the ground, bowed in the wash
+	o.append({"dr": 1.0, "bar": 1.0, "rope": 1.0, "rsw": -0.6, "rbw": -0.45})                     # 3 hold, swung back, bowed the other way
+	# 4-13 slide (presentation/view/veh_anim61.gd DEPLOY12_MEN): [left step, right step], -1 = that rope empty
+	var men: Array = [[0, -1], [1, -1], [2, -1], [3, -1], [-1, 2], [-1, 3], [0, 2], [1, 3], [2, 0], [3, 1]]
+	var sw: Array = [0.5, -0.4, 0.3, -0.5, 0.45, -0.3, 0.6, -0.35, 0.25, -0.55]
+	for i in men.size():
+		var p: Dictionary = {"dr": 1.0, "bar": 1.0, "rope": 1.0, "rsw": sw[i], "rbw": 0.6 * float(sw[i]),
+			"rswr": -0.8 * float(sw[(i + 3) % sw.size()]), "rbwr": 0.5 * float(sw[(i + 5) % sw.size()])}
+		if int(men[i][0]) >= 0:
+			p["men"] = [man12_step(int(men[i][0]))]
+		if int(men[i][1]) >= 0:
+			p["menr"] = [man12_step(int(men[i][1]))]
+		o.append(p)
+	o.append({"dr": 1.0, "bar": 1.0, "rope": 1.0, "rsw": 0.2, "rel": 0.55})                      # 14 ropes let go: they fall away
+	for p in o:
+		p["hz"] = HZ12
+	return o
+
+
+## vtoljoin12c: model (x, y) of the rope foot on side sd (+1 left, -1 right) under pose T. It is the sim's point
+## (BAR12_X, sd * BAR12_Y) at the sim's facing: rows 1 and 5 are drawn turned HEAD_TWIST past their 45 degree facing
+## (g7_cn_vehicles.gd row_yaw), so that turn is taken back out here and the foot lands where the sim puts the man.
+static func foot12(T: Dictionary, sd: float) -> Vector2:
+	var d: Vector3 = M.wm(T, Vector3(1, 0, 0)) - M.wm(T, Vector3.ZERO)
+	var yaw := atan2(d.y, d.x)
+	var tw: float = yaw - roundf(yaw / (PI / 4.0)) * (PI / 4.0)
+	return Vector2(BAR12_X, BAR12_Y * sd).rotated(-tw)
+
+
+## Rope position (0 at the bar .. 1 feet on the ground) of a man at slide step k of 4.
+static func man12_step(k: int) -> float:
+	return (float(k) + 0.5) / 4.0
+
+
+## One side door (sd +1 left, model +y; -1 right), its rope bar and rope. The door gun window is on the left only.
+static func _vtol_door(pt0: Dictionary, T: Dictionary, a: Dictionary, sd := 1.0) -> void:
+	var pt := pt0   # the right door (sd -1) is the left one mirrored across the centre line (_sy)
+	var dr := clampf(_f(a, "dr"), 0.0, 1.0)
+	var nd := Vector3(0, 1, 0.2)
+	var dk := Color8(26, 28, 28)
+	var sh := 1.6 * dr
+	if dr > 0.0:                                                                                   # the dark cabin behind the opening
+		_dpoly_s(sd, pt, T, [Vector3(0.1 - sh, 1.0, 0.8), Vector3(0.1, 1.0, 0.8), Vector3(0.1, 0.8, 2.2), Vector3(0.1 - sh, 0.8, 2.2)], dk, nd)
+	var lf := Color8(92, 100, 90)                                                                  # aft leaf (slides aft along the outside)
+	_dpoly_s(sd, pt, T, [Vector3(-1.5 - sh, 1.03, 0.8), Vector3(0.1 - sh, 1.03, 0.8), Vector3(0.1 - sh, 0.83, 2.2), Vector3(-1.5 - sh, 0.83, 2.2)], lf, nd)
+	_dline_s(sd, pt, T, Vector3(0.1 - sh, 1.04, 0.8), Vector3(0.1 - sh, 0.84, 2.2), CGD, nd)
+	_dline_s(sd, pt, T, Vector3(-1.5 - sh, 1.04, 0.8), Vector3(-1.5 - sh, 0.84, 2.2), CGD, nd)
+	_dpoly_s(sd, pt, T, [Vector3(-1.1 - sh, 0.92, 1.65), Vector3(-0.4 - sh, 0.92, 1.65), Vector3(-0.4 - sh, 0.86, 1.95), Vector3(-1.1 - sh, 0.86, 1.95)], GLASS,
+		nd + Vector3(0, 0.01, 0))                                                                  # leaf window
+	_dpoly_s(sd, pt, T, [Vector3(0.1, 1.02, 0.8), Vector3(1.3, 1.02, 0.8), Vector3(1.3, 0.82, 2.2), Vector3(0.1, 0.82, 2.2)], lf, nd)   # fixed forward panel
+	if sd > 0.0:
+		_dpoly_s(sd, pt, T, [Vector3(0.12, 0.94, 1.25), Vector3(0.78, 0.94, 1.25), Vector3(0.78, 0.86, 1.88), Vector3(0.12, 0.86, 1.88)], dk,
+			nd + Vector3(0, 0.01, 0))                                                              # gunner's window, the door gun looks out of it
+	else:
+		_dpoly_s(sd, pt, T, [Vector3(0.3, 0.92, 1.6), Vector3(0.9, 0.92, 1.6), Vector3(0.9, 0.86, 1.9), Vector3(0.3, 0.86, 1.9)], GLASS,
+			nd + Vector3(0, 0.01, 0))                                                              # right forward panel: a plain window
+	_dline_s(sd, pt, T, Vector3(1.3, 1.03, 0.8), Vector3(1.3, 0.83, 2.2), CGD, nd)
+	var bar := clampf(_f(a, "bar"), 0.0, 1.0)
+	if bar <= 0.0 or (a.has("only12") and float(a["only12"]) != sd):   # only12: tests draw one side's rope alone
+		return
+	var fm := foot12(T, sd)
+	var fl := Vector2(fm.x, fm.y * sd)                                                             # the foot, in this door's (left) frame
+	var bp := Vector3(BAR12_X, 0.85, 2.25)                                                         # rope bar: swings out of the door
+	var bo := fl - Vector2(bp.x, bp.y)                                                              # folded aft along the cabin -> out over the foot
+	var th := lerp_angle(PI, bo.angle(), bar)
+	var be := bp + Vector3(cos(th) * bo.length(), sin(th) * bo.length(), 0.04)
+	_rod_s(sd, pt, T, bp, be, 0.05, L.rp(DARK), 3)
+	var gz := GZ12 - _f(a, "hz")                                                                    # the ground (T is lifted by hz)
+	var rope := clampf(_f(a, "rope"), 0.0, 1.0)
+	if rope <= 0.0:
+		return
+	var top := be + Vector3(0, 0, -0.04)
+	var rel := clampf(_f(a, "rel"), 0.0, 1.0)
+	var sw := _f(a, "rsw") if sd > 0.0 else (float(a["rswr"]) if a.has("rswr") else -0.8 * _f(a, "rsw"))
+	var rbw := _f(a, "rbw") if sd > 0.0 else (float(a["rbwr"]) if a.has("rbwr") else -0.7 * _f(a, "rbw"))
+	var span := top.z - gz
+	var t0 := top + Vector3(0, 0, -rel * span)                                                     # let go: the top falls
+	var rl := span * rope * (1.0 - rel)
+	var pts: Array = []
+	var n := 10
+	var gnd := rope >= 1.0 and rel <= 0.0                                                           # the foot is on the ground: it stays there
+	for i in n + 1:
+		var u := float(i) / float(n)
+		var p := t0 + Vector3(0, 0, -rl * u)
+		# the wash swings the rope; vtoljoin12c: a grounded rope's foot holds still on the sim's foot point (u = 1)
+		var w := 2.2 * u * (1.0 - u) if gnd else u * sqrt(u)
+		var ke := 1.0 - u if gnd else 1.0
+		var bw := rbw * sin(PI * u)                                                                # mid-rope bow (differs frame to frame)
+		p += Vector3(0.55 * sw * w + 0.1 * sin(u * 5.0 + sw * 2.0) * u * ke + 0.45 * bw,
+			0.3 * sw * w + 0.06 * sin(u * 4.0 - sw) * u * ke - 0.3 * bw, 0.0)
+		if rope < 1.0 and u > 0.75:                                                                # thrown rope: the end still coiling
+			var k := (u - 0.75) * 4.0
+			p += Vector3(0.35 * sin(k * 4.0), 0.3 * (1.0 - cos(k * 4.0)), 0.25 * k)
+		p.z = maxf(p.z, gz)
+		pts.append(p)
+	if rope >= 1.0 or rel > 0.0:                                                                   # the tail lies on the ground
+		var e: Vector3 = pts[pts.size() - 1]
+		pts.append(Vector3(e.x + 0.5 + 0.4 * rel, e.y + 0.45 + 0.6 * rel, gz))
+		pts.append(Vector3(e.x + 0.75 + 0.4 * rel, e.y + 1.0 + 0.6 * rel, gz))                    # the slack foot lies along the ground
+		if rel > 0.0:
+			pts.append(Vector3(e.x - 0.3, e.y + 1.0 + 0.8 * rel, gz))
+	for i in pts.size() - 1:
+		_dline_s(sd, pt, T, pts[i], pts[i + 1], ROPE12)
+	for s in (a.get("men" if sd > 0.0 else "menr", []) as Array):                                  # troops on this rope (only men on it)
+		var sv := clampf(float(s), 0.0, 1.0)
+		var ue := clampf(1.0 - MAN12_ROPE / maxf(span, 0.1), 0.05, 1.0)                           # hands here: feet on the ground
+		var u := clampf(0.02 + sv * 0.86, 0.0, ue)
+		var hi := clampi(int(floor(u * n)), 0, n - 1)
+		var hp: Vector3 = (pts[hi] as Vector3).lerp(pts[hi + 1], u * n - float(hi))                # hands on the rope
+		if gnd and u >= ue:   # vtoljoin12c: last slide step: his feet are on the sim's foot point (he stands there next tick)
+			hp = Vector3(fl.x, fl.y, hp.z)
+		_rope_man12(pt, T, _sy(hp, sd), sd)
+
+
+## vtoljoin12: the right door is drawn as the left one mirrored across the centre line (model y -> sd * y).
+static func _sy(v: Vector3, sd: float) -> Vector3:
+	return Vector3(v.x, v.y * sd, v.z)
+
+
+static func _dpoly_s(sd: float, pt: Dictionary, T: Dictionary, pts: Array, col: Color, nl := Vector3.ZERO) -> void:
+	var q: Array = []
+	for v in pts:
+		if sd < 0.0:
+			q.push_front(_sy(v, sd))
+		else:
+			q.append(v)
+	M.dpoly(pt, T, q, col, _sy(nl, sd))
+
+
+static func _dline_s(sd: float, pt: Dictionary, T: Dictionary, a: Vector3, b: Vector3, col: Color, nl := Vector3.ZERO) -> void:
+	M.dline(pt, T, _sy(a, sd), _sy(b, sd), col, _sy(nl, sd))
+
+
+static func _rod_s(sd: float, pt: Dictionary, T: Dictionary, a: Vector3, b: Vector3, r: float, ramp: Array, n := 5) -> void:
+	L.rod(pt, T, _sy(a, sd), _sy(b, sd), r, ramp, n)
+
+
+## Hands-to-feet length of a man on the rope (knees drawn up, feet locked on it).
+const MAN12_ROPE := 1.55
+const PACK12 := Color8(72, 78, 60)
+
+
+## A man fast-roping, hands at h on the rope: both arms up on it (one hand above the other), helmeted head between
+## them, body leaning back out from the rope with the pack on his back, knees drawn up and both feet locked on the rope
+## MAN12_ROPE below the hands.
+static func _rope_man12(pt: Dictionary, T: Dictionary, h: Vector3, side := 1.0) -> void:
+	var tr := L.rp(TROOP12)
+	var o := Vector3(0.08, 0.3 * side, 0.0)                                                        # lean out, away from the rope (side +1 left, -1 right)
+	var sh := h + Vector3(0.0, 0.0, -0.42) + o * 0.55                                              # shoulders
+	var hip := h + Vector3(0.0, 0.0, -1.0) + o                                                     # hips
+	var ft := h + Vector3(0.0, 0.0, -MAN12_ROPE) + o * 0.15                                        # feet locked on the rope
+	L.rod(pt, T, sh + Vector3(-0.17, 0, 0), h + Vector3(-0.03, 0, 0.05), 0.06, tr, 3)               # arms up on the rope
+	L.rod(pt, T, sh + Vector3(0.17, 0, 0), h + Vector3(0.03, 0, -0.22), 0.06, tr, 3)
+	L.rod(pt, T, sh, hip, 0.18, tr, 5)                                                             # torso
+	var pk := (sh + hip) * 0.5 + o.normalized() * 0.2                                               # pack on the back
+	L.bx(pt, T, pk.x - 0.15, pk.x + 0.15, pk.y - 0.1, pk.y + 0.1, pk.z - 0.24, pk.z + 0.22, L.rp(PACK12))
+	var hd := sh + Vector3(0.0, 0.03, 0.2)                                                         # helmeted head
+	L.bx(pt, T, hd.x - 0.14, hd.x + 0.14, hd.y - 0.13, hd.y + 0.13, hd.z - 0.1, hd.z + 0.17, L.rp(HELM12))
+	for sd: float in [-0.13, 0.13]:                                                                # thighs up, shins back to the rope
+		var kn := hip + Vector3(sd, -0.25 * signf(o.y), -0.2)
+		L.rod(pt, T, hip + Vector3(sd * 0.6, 0, 0), kn, 0.085, tr, 4)
+		L.rod(pt, T, kn, ft + Vector3(sd * 0.3, 0, 0), 0.075, tr, 4)
 
 
 ## CG Sensor Drone: ducted-fan tail-sitter after the Shield AI V-BAT, drawn in level cruise (it stands on its tail

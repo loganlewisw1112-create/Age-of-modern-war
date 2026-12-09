@@ -217,8 +217,13 @@ static func build(w) -> void:
 				var ot = od_u.get("type") if od_u is Dictionary else null
 				if (ot == "lay_mine" or ot == "plant_charge") and int(od_u.get("t", 0)) > 0:
 					fl |= FLAG_WORK
+			if dfl2 & DEF_AIRCRAFT and "hk12" in e:   # hookhoist12: Medevac Hook hoist pickup (Hospital71.hk12), for the hoist view
+				_g7_entry(g7u, id)["hoist12"] = _hoist12_entry(e)
 			if dfl2 & DEF_CARRIER:
 				fl |= _carrier_flags(e, id, int(w.tick), old, unl)
+				if "rope12" in e:   # vtolsim12: fast-rope drop from the hover (Transport.rope12), for the VTOL view
+					fl |= FLAG_UNLOAD
+					_g7_entry(g7u, id)["rope12"] = _rope12_entry(e)
 			if dfl2 & DEF_G6 or (g6_any and ("art_def" in e or "garrisoned_in" in e or "camo_net" in e)):
 				fl |= _g6_unit(w, e, id, dfl2, g6, hid_spot)
 			# G7 PERF7D (orch.ruling CR 2047): Senses7 target soldiers get FLAG_S7; who sees them is decided by the drawer
@@ -479,6 +484,43 @@ static func request(w, ids: Array) -> void:
 		w.cache["snap_request"] = ids
 
 
+## vtolsim12: snap.g7u[id].rope12 of a craft in a fast-rope drop (fresh dict, read only):
+##   ph "rig" | "drop" | "stow", t0 tick the phase began, t1 tick of its next event (rig end = first man down, next man
+##   down, stow end), n men put down so far, aboard men still aboard (also the cargo bits), q men still to go down,
+##   foot Vector2 left rope foot (tiles), feet [left, right] rope feet, at Vector2 hover point, f facing (snapped to the 8
+##   rows), gap ticks between men, slide ticks a man is drawn on the rope (his slide ends on his drop tick), sides
+##   [rope of each man still to go down, in order: 0 left, 1 right] (vtoljoin12: the men alternate ropes, left first).
+##   Schedule: the j-th man still to go (j = 0 ..) is put down on tick t1 + j * gap (phase rig or drop).
+##   ro: -1, or the tick an unload ordered during the stow re-opened the drop (vtoljoin12c: no slide starts before it).
+static func _rope12_entry(e: Dictionary) -> Dictionary:
+	var s: Dictionary = e.rope12
+	var f := float(s.get("f", 0.0))
+	var at: Vector2 = s.get("at", e.pos)
+	var tr = SimWorld.Transport
+	var n := int(s.get("n", 0))
+	var nq := (s.get("q", []) as Array).size()
+	var sides: Array = []
+	for j in nq:
+		sides.append((n + j) % 2)
+	return {"ph": String(s.get("ph", "")), "t0": int(s.get("t0", 0)), "t1": int(s.get("t1", 0)), "n": n,
+		"aboard": (e.get("cargo", []) as Array).size(), "q": nq, "foot": tr.rope_foot(at, f, 0),
+		"feet": [tr.rope_foot(at, f, 0), tr.rope_foot(at, f, 1)], "at": at, "f": f, "gap": tr._rope_ticks("gap_s"),
+		"slide": tr._rope_ticks("slide_s"), "sides": sides, "ro": int(s.get("ro", -1))}
+
+
+## hookhoist12: snap.g7u[id].hoist12 of a Medevac Hook picking a casualty up by hoist from the hover (fresh dict):
+##   ph "lower" | "strap" | "up" | "stow", t0 tick the hoist began (the Hook held still over him), t1 tick the
+##   current phase ends, ts {lower, strap, up, stow: tick each phase begins}, end tick the stow ends, at Vector2 hover
+##   point, f facing (snapped to the 8 drawn rows), foot Vector2 hoist foot on the ground (tiles), cas casualty id.
+##   The casualty is on the ground until ts.strap; from ts.strap he is in the litter (evac_by = the Hook, hidden).
+static func _hoist12_entry(e: Dictionary) -> Dictionary:
+	var s: Dictionary = e.hk12
+	var ts: Dictionary = (s.get("ts", {}) as Dictionary).duplicate()
+	return {"ph": String(s.get("ph", "")), "t0": int(s.get("t0", 0)), "t1": int(s.get("t1", 0)), "ts": ts,
+		"end": int(ts.get("end", 0)), "at": Vector2(s.get("at", e.pos)), "f": float(s.get("f", 0.0)),
+		"foot": Vector2(s.get("foot", e.pos)), "cas": int(s.get("cas", -1))}
+
+
 ## Cargo count bits + FLAG_UNLOAD for a carrier (only carriers pay for this).
 static func _carrier_flags(e: Dictionary, id: int, tick: int, old: Dictionary, unl: Dictionary) -> int:
 	var fl := 0
@@ -671,6 +713,8 @@ static func _g5_inputs(w) -> Dictionary:
 			needy = s.needy
 		trucks = s.get("trucks") is Dictionary and not (s.trucks as Dictionary).is_empty()
 	var med: bool = ss.get("medical") is Dictionary
+	if not med and ss.get("hosp71") is Dictionary and not ((ss.hosp71 as Dictionary).get("hk", []) as Array).is_empty():
+		med = true   # hookhoist12: a Medevac Hook's casualty in the litter (evac_by) is hidden like any evac rider
 	return {"any": med or trucks or not needy.is_empty(), "med": med, "trucks": trucks, "needy": needy,
 		"flights": flights, "drones": drones, "air": {}, "aboard": {}, "evac": {}, "squad": {}, "sling": {}}
 

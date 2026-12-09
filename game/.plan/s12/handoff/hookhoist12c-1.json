@@ -1,0 +1,3 @@
+{"agent":"hookhoist12c","done":["point1 (by 12a): Hook medevac flag was read by nothing; hosp_medevac lifts only use hosp71_fleet heli","sim hoist written by 12a in sim/systems/hospital71.gd (HOIST12, _hoist_tick) and render_snap hoist12 entry; parse OK; untested"],
+"left":["tests/test_hooksim12.gd","five hashes","art hook() base clean + hoist12 frames","g12_roster.gd hoist frames","view veh_anim61/entity_layer pick","tests/test_hookhoist12.gd","regen Hook only","pictures","docs + need"],
+"next":"write tests/test_hooksim12.gd from test_hospital71.gd setup","files":["sim/systems/hospital71.gd","sim/render_snap.gd",".plan/s12/tmp/hookhoist12/head_hospital71.gd (HEAD copy)"]}

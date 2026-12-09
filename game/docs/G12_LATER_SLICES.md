@@ -404,6 +404,49 @@ Full regression after the last three: all 302 test files (301 with tests), 2,322
 and passed alone. Options-off hashes unchanged: `6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29
 08f5ed47fe37`.
 
+**QRF VTOL fast-rope (2026-12-09)**
+- The owner saw a black line hanging from the QRF Insert VTOL: a fast-rope, drawn in every frame with three
+  troops standing in an open door. All of that is out of the base art; both side doors are shut in flight.
+- Owner decisions: the VTOL is a real 6-seat carrier (its data said `capacity: 6`, but the game reads
+  `cargo_slots`, so it had never carried anyone), and it always fast-ropes from a hover.
+- Ordered to unload in the air it holds still and never lands. It climbs 1.5 m while the doors open, a bar and
+  rope swing out of each side door (2 s), then one man goes down every 0.6 s, alternating left and right, each
+  landing at his rope foot 2.5 m out beside the craft; then the ropes are let go and the doors shut (1 s). A move
+  order during the drop keeps the rest aboard. Unwalkable ground under the ropes is refused with a plain reason.
+  Landed, the men are out at once.
+- The picture reads the sim's rope state, so it follows the drop tick for tick and no soldier is drawn twice.
+  No rope shows while the craft flies in, lands or leaves.
+- Every other air carrier behaves as before (six carriers compared tick for tick with the old code).
+  [vtolrope12.md](g12/close12/vtolrope12.md), [vtolsim12.md](g12/close12/vtolsim12.md)
+
+**Medevac Hook hoist (2026-12-09)**
+- The owner asked for the Medevac Hook to be fixed the same way. Its open door, hoist cable and orange litter
+  were drawn in every frame. They are out of the base art: doors shut and hoist arm folded in all 8 facings, the
+  wreck and the icon.
+- Nothing in the game read the Hook's `medevac` flag, so it had never carried anyone. Now, in a match with the
+  Last Protocol hospital, a side with a Hook gets real lifts from the hospital card: the Hook flies out, holds a
+  hover beside the casualty and never lands, lowers the litter (3 s), he is strapped in (2 s), winched up (3 s)
+  and pulled in (1 s), then it flies him to the roof pad and he is admitted.
+- A move order during the hoist ends the pickup and leaves him on the ground with his booking cancelled. If the
+  Hook is shot down he waits for the next helicopter. If he walks off while the litter is coming down the Hook
+  hovers over him again. A downed soldier, the only kind the card books, stays on the litter point all the way.
+  The old fleet helicopter lifts are tick for tick as before.
+- The hoist is its own 14-frame set that plays only during a real pickup and follows the sim tick for tick:
+  door opens, arm swings out, litter down on a thin swaying cable, casualty in the litter, up, in, door shut.
+  A hoist cut short sinks back over 8 ticks; it does not jump.
+- Found by the picture review and fixed for the VTOL too: the rotor disc was drawn twice, 15 px apart, in the
+  hoist and rope-drop frames. Now one disc, on the hub.
+- The muzzle table was regenerated; only the Hook's entry changed (its old points sat on the baked-in litter).
+- Two independent reviews (game rules, picture); the proven findings were fixed, each with a test that fails
+  when the fix is taken out. [hookhoist12.md](g12/close12/hookhoist12.md)
+
+Full regression after the VTOL and Hook work: all 306 test files (305 with tests), 2,378 tests, 0 failures
+(2026-12-09, run `.plan/s12/tmp/orch/full/fin6*`). Two groups crashed on memory and their remaining files were
+rerun. Three tests failed once with several groups running and passed alone: `test_art` (sheets that could not
+be loaded when memory ran out) and two speed checks, `test_flow71` and `test_perf_g6`, neither of which
+measures code this work changed. Options-off hashes unchanged: `6ee9c0407535 9e73727e09b4 6520b431c8fe
+9dfd6f4aef29 08f5ed47fe37`.
+
 **Still not done**
 - Computer player: 59% of planned waves strike with tactical_ai on (the goal was two thirds). Missions are few (3
   in 12 side-matches), so the "reach the target alive" numbers are small samples.
@@ -418,6 +461,21 @@ and passed alone. Options-off hashes unchanged: `6ee9c0407535 9e73727e09b4 6520b
 - Art: older units without a 3D model keep rule-set muzzle points. Four rebuilt units (g71_robot_mule,
   g7_a_strike_drone, g8_b_cargo_carrier, x_patron_cas) have model tips 3.6 to 6 px off the drawn sprite in some
   rows, so those rows keep the rule-set point too.
+- QRF VTOL: in the two side-on facings the far rope hangs straight behind the near one, so the two read as one
+  line. The selection ring and health bar stay at the normal height during the higher drop hover. The door gun is
+  hidden under the wing in two facings, so shots there start from the wing. The computer player does not use the
+  VTOL as a carrier. Not watched in a real game window.
+- Medevac Hook: it flies lifts only where the Last Protocol hospital takes bookings; elsewhere it has no
+  medical job. On the way out a player's move order is overridden until the hoist starts (as for the fleet
+  helicopter), and after a lift it waits at the roof pad. In the four facings where the hoist door is turned
+  away, the door, the arm and the litter near the cabin are hidden behind the hull. The cable is a faint 1 px
+  line that almost disappears over dark ground. The computer player does not book lifts. Not watched in a real
+  game window.
+- Fleet helicopter (older than this work): if its casualty is admitted another way during the lift, the booking
+  lives on until the pad; nobody is lost or doubled.
+- Save and load (older than this work, found by the Hook review): on Last Protocol, a save taken about 500 ticks
+  after a medevac booking and loaded again ends with a different creep and fissure state than the uninterrupted
+  match. The committed code does the same with no Hook in play. Cause not traced.
 - Scenario writer: Hard and Easy scale only the scenario's own forces, not the map's units; a map trigger or the
   headquarters rule can still end the match before the scenario decides (the report says so).
 - Hunting numbers, the food numbers and the redrawn Forward Repair and Patron Office are first versions the owner

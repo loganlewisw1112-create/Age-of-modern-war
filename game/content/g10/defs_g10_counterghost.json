@@ -452,6 +452,10 @@
       "air_field": "vtol_pad",
       "cg_home": "a_cg_insert_vtol_pad",
       "capacity": 6,
+      "cargo_slots": 6,
+      "cargo_caps": {"foot": 6},
+      "cargo_accepts": ["foot"],
+      "fast_rope": true,
       "cost": {"credits": 900, "salvage": 220, "ore": 80}
     },
     "a_cg_cap_knife": {

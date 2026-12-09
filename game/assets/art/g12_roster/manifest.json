@@ -3424,11 +3424,11 @@
     "icons/a_cg_kennel_annex.png": "b488df964e00648be3e26c93c3005c1a",
     "icons/a_cg_killswitch_tech.png": "2f96123877cd4dc79abbe889d46c0b1f",
     "icons/a_cg_medevac_helipad.png": "00d1a39add5824b87f4d17278612c262",
-    "icons/a_cg_medevac_hook.png": "afee427c9a314719249e266c9460363d",
+    "icons/a_cg_medevac_hook.png": "714573ce1912d1ae1216d907ebbd41ec",
     "icons/a_cg_mule_stall.png": "ee696e8e548a9d69dd72182dce46d048",
     "icons/a_cg_net_ugv.png": "4df167f6a4881269375ce7d1122f822f",
     "icons/a_cg_night_watch.png": "fdf072bc118734cf8634933c30cdf7a2",
-    "icons/a_cg_qrf_vtol.png": "952e3467d44152cf21b81920e36c8a53",
+    "icons/a_cg_qrf_vtol.png": "be2eb7d15fec2e2c0419b778dac7c592",
     "icons/a_cg_recon.png": "2268a378695139af26a6c10edd80d02a",
     "icons/a_cg_recovery.png": "de38751cbd8892dfbf6d375454cea774",
     "icons/a_cg_seismic_bay.png": "ad0cab25c3888ad99f53976f6236e962",
@@ -3499,14 +3499,14 @@
     "units/a_cg_killswitch_tech@2x.png": "b40ff042b7e9aa007bef5828777e02aa",
     "units/a_cg_killswitch_tech@2x_mask.png": "487afcd02db80574818a2b9f693dd335",
     "units/a_cg_killswitch_tech_mask.png": "7c15f1b2f8777d3e59702d9489300d23",
-    "units/a_cg_medevac_hook.png": "e44a1a5d478a412b6f655b4a8e367524",
-    "units/a_cg_medevac_hook@2x.png": "378a8cd7178754130f2366626edad4ed",
-    "units/a_cg_medevac_hook@2x_mask.png": "4a991ad680d0b96c68a0f9b670932823",
-    "units/a_cg_medevac_hook_mask.png": "a8f338b184cc1464d255966d3c23edf9",
-    "units/a_cg_medevac_hook_shadow.png": "e81203871913d789f43b2cec1a9b689f",
-    "units/a_cg_medevac_hook_shadow8.png": "ae0d8e9865e85a80ec06654a15e62969",
-    "units/a_cg_medevac_hook_spin.png": "01858617edae364325e70d9d2e3135d7",
-    "units/a_cg_medevac_hook_spin@2x.png": "c19c088fd5ee7096e494418b0f7f39fb",
+    "units/a_cg_medevac_hook.png": "113305cdfd947c80b92121db31c60c1a",
+    "units/a_cg_medevac_hook@2x.png": "bbb5b4091b8ab240a9aea06520e7268c",
+    "units/a_cg_medevac_hook@2x_mask.png": "dbcb80a806b1fc6f5cd1d1a56f2e47a2",
+    "units/a_cg_medevac_hook_mask.png": "36af4cd250537032cf6fc9880dc32f45",
+    "units/a_cg_medevac_hook_shadow.png": "acea849ef139239007406f1dfb7ae298",
+    "units/a_cg_medevac_hook_shadow8.png": "1303f82b8550838620ba01d8cba28414",
+    "units/a_cg_medevac_hook_spin.png": "f3646164aad16e701cd137e061076f7c",
+    "units/a_cg_medevac_hook_spin@2x.png": "aeebf591d6d9f0f6d418fc9187459e89",
     "units/a_cg_net_ugv.png": "bc4e67822c0a4b48a6a8fbb72285884e",
     "units/a_cg_net_ugv@2x.png": "f605c6b3af05181ad9c402e3d581e5a7",
     "units/a_cg_net_ugv@2x_mask.png": "6aa7613d938596ede42cdd78795e5029",
@@ -3515,14 +3515,14 @@
     "units/a_cg_night_watch@2x.png": "0cf5ebfbdb7ef6fd72068a5b9e81290d",
     "units/a_cg_night_watch@2x_mask.png": "4b43b5ea9bcd1d7c877481e6c0a21f88",
     "units/a_cg_night_watch_mask.png": "ff8307be56aa6e96ef5bdf59228d4308",
-    "units/a_cg_qrf_vtol.png": "81a98e3850a388a3d7afce239b3f98ec",
-    "units/a_cg_qrf_vtol@2x.png": "aa2e94a8e7088cdaea723d901a96493e",
-    "units/a_cg_qrf_vtol@2x_mask.png": "1e2542c3dbb7eeb3fa27310b66a48ca3",
-    "units/a_cg_qrf_vtol_mask.png": "0e9ce2864730b3e1ba882f3e8a607f70",
-    "units/a_cg_qrf_vtol_shadow.png": "9e77d6e85af6ddeb351e64420d7f582d",
-    "units/a_cg_qrf_vtol_shadow8.png": "05626a86878abaa1cb2b4d2444990e2a",
-    "units/a_cg_qrf_vtol_spin.png": "58aed8b956fbbbf9126ace2fa3d24aae",
-    "units/a_cg_qrf_vtol_spin@2x.png": "d4ac7ca236b1a7e80c6f6854853d16c2",
+    "units/a_cg_qrf_vtol.png": "b995d9e74479f83aa7ff3eabecfb072a",
+    "units/a_cg_qrf_vtol@2x.png": "d4d820ed4a6ee56230e70ab9fa696554",
+    "units/a_cg_qrf_vtol@2x_mask.png": "b872bbb131e075878b1bb79bc17a40e9",
+    "units/a_cg_qrf_vtol_mask.png": "e297a02235b6e23bce294ca5a7e723cb",
+    "units/a_cg_qrf_vtol_shadow.png": "f289acd92af894d41d56cd93cd1c20ba",
+    "units/a_cg_qrf_vtol_shadow8.png": "34ac4465f88b004fd8c0483be4598ef6",
+    "units/a_cg_qrf_vtol_spin.png": "363948d28fa7282d0b3202dc781f5807",
+    "units/a_cg_qrf_vtol_spin@2x.png": "b7879bfb69351720b1ce4a575300efc5",
     "units/a_cg_recon.png": "ab19496ac1ffb26f70788aa5561933b9",
     "units/a_cg_recon@2x.png": "277a5dac6dda7cb0d16346508562bb31",
     "units/a_cg_recon@2x_mask.png": "a08708a3f251766f197a88f7fe31836d",
@@ -3612,9 +3612,9 @@
     "wrecks/a_cg_decoy_flare_wreck.png": "14fff3a5f423698256a3a830af65c8da",
     "wrecks/a_cg_exo_mule_wreck.png": "777c543c949d67f913b08a1f11e88c1e",
     "wrecks/a_cg_ghost_runner_wreck.png": "adc847a5a802364454e4711b511e740d",
-    "wrecks/a_cg_medevac_hook_wreck.png": "a5e296f09d96f9057274865cb8acef44",
+    "wrecks/a_cg_medevac_hook_wreck.png": "42dfec0b8a14856ca6edec6386e82297",
     "wrecks/a_cg_net_ugv_wreck.png": "39749075dc6f0c9238b7375f8e6702a9",
-    "wrecks/a_cg_qrf_vtol_wreck.png": "f491df2f1c33809384956f36476c7e8a",
+    "wrecks/a_cg_qrf_vtol_wreck.png": "4323a757f312a13e7e8081f34e2a882a",
     "wrecks/a_cg_seismic_crawler_wreck.png": "3dfbf55d58f3f30ded81cf1064ce9550",
     "wrecks/a_cg_sensor_drone_wreck.png": "7fb5c0d0f60648ed2ceed01deaf4640d",
     "wrecks/a_cg_shade_dart_wreck.png": "8a2b74f5c22790b2f5c20e5a17d3977e",
@@ -4796,7 +4796,7 @@
     },
     "a_cg_medevac_hook": {
       "facings": 8,
-      "fh": 116,
+      "fh": 140,
       "file": "wrecks/a_cg_medevac_hook_wreck.png",
       "frames": [
         "wreck"
@@ -4804,7 +4804,7 @@
       "fw": 200,
       "pivot": [
         103,
-        88
+        102
       ]
     },
     "a_cg_net_ugv": {
@@ -4822,7 +4822,7 @@
     },
     "a_cg_qrf_vtol": {
       "facings": 8,
-      "fh": 128,
+      "fh": 152,
       "file": "wrecks/a_cg_qrf_vtol_wreck.png",
       "frames": [
         "wreck"
@@ -4830,7 +4830,7 @@
       "fw": 198,
       "pivot": [
         99,
-        91
+        105
       ]
     },
     "a_cg_seismic_crawler": {
@@ -6025,6 +6025,22 @@
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "hoist12": [
+          "hoist12_0",
+          "hoist12_1",
+          "hoist12_2",
+          "hoist12_3",
+          "hoist12_4",
+          "hoist12_5",
+          "hoist12_6",
+          "hoist12_7",
+          "hoist12_8",
+          "hoist12_9",
+          "hoist12_10",
+          "hoist12_11",
+          "hoist12_12",
+          "hoist12_13"
+        ],
         "idle12": [
           "idle",
           "idle12_1",
@@ -6043,36 +6059,36 @@
         ],
         "muzzle": [
           [
-            -4,
-            16
+            37,
+            9
           ],
           [
-            -20,
-            11
+            -23,
+            14
           ],
           [
-            -29,
-            8
+            -42,
+            6
           ],
           [
-            -15,
-            -4
+            -55,
+            -14
           ],
           [
             -37,
             -32
           ],
           [
-            19,
-            3
+            7,
+            -39
           ],
           [
             42,
             -30
           ],
           [
-            12,
-            14
+            55,
+            -10
           ]
         ],
         "smoke": [
@@ -6114,7 +6130,7 @@
       "anim_fps": 10,
       "bob": 2,
       "facings": 8,
-      "fh": 116,
+      "fh": 140,
       "file": "units/a_cg_medevac_hook.png",
       "frames": [
         "idle",
@@ -6132,13 +6148,27 @@
         "move12_0",
         "move12_1",
         "move12_2",
-        "move12_3"
+        "move12_3",
+        "hoist12_0",
+        "hoist12_1",
+        "hoist12_2",
+        "hoist12_3",
+        "hoist12_4",
+        "hoist12_5",
+        "hoist12_6",
+        "hoist12_7",
+        "hoist12_8",
+        "hoist12_9",
+        "hoist12_10",
+        "hoist12_11",
+        "hoist12_12",
+        "hoist12_13"
       ],
       "fw": 200,
       "g7": {
         "art": "G12 ART-03",
         "budget": 3145728,
-        "bytes": 3199028,
+        "bytes": 6102196,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -6151,7 +6181,7 @@
           "parked"
         ],
         "mirror": -1,
-        "raw_bytes": 11878400,
+        "raw_bytes": 26880000,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "ground_frames": [
@@ -6166,7 +6196,7 @@
       "mask": "units/a_cg_medevac_hook_mask.png",
       "pivot": [
         103,
-        88
+        102
       ],
       "shadow": {
         "fh": 56,
@@ -6179,12 +6209,12 @@
       },
       "shadow_sheet": {
         "facings": 8,
-        "fh": 116,
+        "fh": 140,
         "file": "units/a_cg_medevac_hook_shadow8.png",
         "fw": 200,
         "pivot": [
           103,
-          88
+          102
         ]
       },
       "spin12": {
@@ -6406,6 +6436,23 @@
         "bank_l": "bank_l",
         "bank_r": "bank_r",
         "damaged": "damaged",
+        "deploy12": [
+          "deploy12_0",
+          "deploy12_1",
+          "deploy12_2",
+          "deploy12_3",
+          "deploy12_4",
+          "deploy12_5",
+          "deploy12_6",
+          "deploy12_7",
+          "deploy12_8",
+          "deploy12_9",
+          "deploy12_10",
+          "deploy12_11",
+          "deploy12_12",
+          "deploy12_13",
+          "deploy12_14"
+        ],
         "fire12": [
           "fire12_0",
           "fire12_1",
@@ -6436,8 +6483,8 @@
             4
           ],
           [
-            -17,
-            24
+            -18,
+            13
           ],
           [
             -37,
@@ -6507,7 +6554,7 @@
       "anim_fps": 10,
       "bob": 2,
       "facings": 8,
-      "fh": 128,
+      "fh": 152,
       "file": "units/a_cg_qrf_vtol.png",
       "frames": [
         "idle",
@@ -6532,13 +6579,28 @@
         "fire12_3",
         "fire12_4",
         "reload12_0",
-        "reload12_1"
+        "reload12_1",
+        "deploy12_0",
+        "deploy12_1",
+        "deploy12_2",
+        "deploy12_3",
+        "deploy12_4",
+        "deploy12_5",
+        "deploy12_6",
+        "deploy12_7",
+        "deploy12_8",
+        "deploy12_9",
+        "deploy12_10",
+        "deploy12_11",
+        "deploy12_12",
+        "deploy12_13",
+        "deploy12_14"
       ],
       "fw": 198,
       "g7": {
         "art": "G12 ART-03",
         "budget": 3145728,
-        "bytes": 7711660,
+        "bytes": 12768252,
         "class": "air",
         "detail_level": "DL7-3",
         "key_frames": [
@@ -6551,7 +6613,7 @@
           "parked"
         ],
         "mirror": -1,
-        "raw_bytes": 18653184,
+        "raw_bytes": 36596736,
         "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
       },
       "ground_frames": [
@@ -6566,7 +6628,7 @@
       "mask": "units/a_cg_qrf_vtol_mask.png",
       "pivot": [
         99,
-        91
+        105
       ],
       "shadow": {
         "fh": 60,
@@ -6579,12 +6641,12 @@
       },
       "shadow_sheet": {
         "facings": 8,
-        "fh": 128,
+        "fh": 152,
         "file": "units/a_cg_qrf_vtol_shadow8.png",
         "fw": 198,
         "pivot": [
           99,
-          91
+          105
         ]
       },
       "spin12": {

@@ -60,6 +60,293 @@ static func has12(v: Dictionary) -> bool:
 static func forget(id: int) -> void:
 	_shot.erase(id)
 	_spin.erase(id)
+	_rope.erase(id)
+	_cnt12.erase(id)
+	_hk12.erase(id)
+
+
+# ================================================================ vtolrope12 / vtoljoin12 (owner 2026-12-08): troop deployment
+## The QRF VTOL's deploy12 set (tools/art/g12_roster_models_veh.gd vtol_deploy12), DEPLOY12_N frames:
+##   0 both side doors half open (also used while they shut), 1 bars out and both ropes thrown, 2-3 hold (the ropes
+##   swing in the rotor wash), 4-7 a man on the left rope at slide step 0-3 (right rope empty), 8-9 a man on the right
+##   rope at step 2-3 (left rope empty), 10-13 a man on the left rope at step i and one on the right at step (i + 2) % 4,
+##   14 ropes let go. DEPLOY12_MEN lists who each frame draws.
+## In the air the picture follows the sim's drop tick for tick (snap.g7u[id].rope12 = Transport.rope12, see
+## sim/render_snap.gd _rope12_entry): rig, each man's slide and the stow come from its ticks, never from a view clock,
+## so a one-tick moving blip cannot cancel anything. A man is drawn on the rope for `slide` ticks that END on the tick
+## the sim puts him on the ground; from that tick he is the real unit standing at the rope foot, so no man is drawn
+## twice. The men alternate ropes, left first (rope12.sides).
+## vtoljoin12c: the deploy frames draw the craft HZ12 (1.5 m) higher than the base frames, so both rope feet show below
+## the hull in every facing. The craft climbs into that hover while the doors open and the bars swing out (rig ticks
+## 0-13) and sinks back while the doors shut (the end of the stow): deploy12_col leaves the vertical offset of the
+## picked frame in `dy12` (px, + = draw lower), which the layer adds to the craft's lift.
+## Landed (no rope12: the sim puts the men on the ground in one tick) the doors open and shut once when the cargo count
+## falls; no man is drawn in the door, because every man is already a real unit on the ground. A drop cut short by a
+## move order shows the base frame (doors shut) at once while the craft sinks back to its normal height and flies off.
+const DEPLOY12_N := 15
+## [left rope step, right rope step] drawn in each deploy12 frame (-1: nobody on that rope).
+const DEPLOY12_MEN := [[-1, -1], [-1, -1], [-1, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [3, -1], [-1, 2], [-1, 3],
+	[0, 2], [1, 3], [2, 0], [3, 1], [-1, -1]]
+const DEPLOY12_STEPS := 4       # a man's slide is drawn in 4 steps (6 ticks each at the sim's 24-tick slide)
+const DEPLOY12_OPEN_T := 6      # rig ticks: doors sliding open (frame 0)
+const DEPLOY12_BAR_T := 8       # rig ticks: bars swung out, ropes thrown (frame 1); then the hold frames
+const DEPLOY12_HOLD_T := 4      # ticks per hold frame (2 / 3 alternate: the ropes swing)
+const DEPLOY12_REL_T := 12      # stow ticks with the ropes let go (frame 14); the rest of the stow the doors shut (0)
+const DEPLOY12_CLOSE_S := 0.3   # cut short: the craft sinks back to its normal height (base frame)
+const DEPLOY12_LAND_S := 0.6    # landed: the doors open and shut once (frame 0) when the cargo count falls
+const DEPLOY12_GAP := 2.0       # s without a call: the unit's deploy state starts again
+const DEPLOY12_HZ_PX := 14.7    # = g12_roster_models_veh.gd HZ12 (1.5 m) x 9.8 px a metre: the deploy frames' extra height
+static var _rope: Dictionary = {}    # id -> view state (cut short, landed doors)
+static var _cnt12: Dictionary = {}   # id -> [cargo count, landed] at the last call (landed doors start when it falls)
+static var _dcols: Dictionary = {}   # def -> deploy12 columns ([] = the sheet has none)
+static var dy12 := 0.0               # vertical offset (px, + = lower) of the last deploy12_col pick; 0 when none
+
+
+## deploy12 columns of def (art = BatchArt, duck-typed frame_col); [] unless every frame is in the sheet.
+static func deploy12_cols(art, def: String) -> Array:
+	if _dcols.has(def):
+		return _dcols[def]
+	var cols: Array = []
+	if art != null and art.has_method("frame_col"):
+		for i in DEPLOY12_N:
+			var c := int(art.frame_col(def, "deploy12_%d" % i))
+			if c < 0:
+				cols = []
+				break
+			cols.append(c)
+	_dcols[def] = cols
+	return cols
+
+
+## Men on the ropes at snapshot tick `tick` of the drop r (snap.g7u[id].rope12): [[k, side, step], ...], k the man's
+## number in this drop (0 = first down), side 0 left / 1 right, step 0..DEPLOY12_STEPS-1 down the rope. The j-th man
+## still to go is put down on tick t1 + j * gap; he is on the rope from `slide` ticks before that until the tick before
+## (vtoljoin12c: never from before r.ro, the tick an unload ordered during the stow re-opened the drop).
+static func deploy12_men(r: Dictionary, tick: int) -> Array:
+	var o: Array = []
+	var ph := String(r.get("ph", ""))
+	if ph != "rig" and ph != "drop":
+		return o
+	var t1 := int(r.get("t1", 0))
+	var gap := maxi(1, int(r.get("gap", 12)))
+	var sl := maxi(1, int(r.get("slide", 24)))
+	var ro := int(r.get("ro", -1))
+	var n := int(r.get("n", 0))
+	var sides: Array = r.get("sides", [])
+	if ph == "rig" and tick - int(r.get("t0", 0)) < DEPLOY12_OPEN_T + DEPLOY12_BAR_T:
+		return o   # the ropes are not down yet
+	for j in sides.size():
+		var land := t1 + j * gap
+		var st := maxi(land - sl, ro) if ro >= 0 else land - sl
+		if tick < st:
+			break
+		if tick >= land:
+			continue
+		o.append([n + j, int(sides[j]), clampi((tick - st) * DEPLOY12_STEPS / maxi(1, land - st), 0, DEPLOY12_STEPS - 1)])
+	return o
+
+
+## deploy12 frame index (0..DEPLOY12_N-1) for the drop r at snapshot tick `tick`; -1 when r is no air drop.
+static func deploy12_frame(r: Dictionary, tick: int) -> int:
+	var ph := String(r.get("ph", ""))
+	var a := tick - int(r.get("t0", 0))
+	match ph:
+		"rig":
+			if a < DEPLOY12_OPEN_T:
+				return 0
+			if a < DEPLOY12_OPEN_T + DEPLOY12_BAR_T:
+				return 1
+		"stow":
+			return 14 if a < DEPLOY12_REL_T else 0
+		"drop":
+			pass
+		_:
+			return -1
+	var ls := -1
+	var rs := -1
+	for m in deploy12_men(r, tick):   # earliest first: one man a rope (gap x 2 = slide)
+		if int(m[1]) == 0 and ls < 0:
+			ls = int(m[2])
+		elif int(m[1]) == 1 and rs < 0:
+			rs = int(m[2])
+	if ls >= 0 or rs >= 0:
+		var k := DEPLOY12_MEN.find([ls, rs])
+		if k >= 0:
+			return k
+		if ls >= 0:
+			return 4 + ls
+	return 2 + posmod(tick / DEPLOY12_HOLD_T, 2)
+
+
+## How far (0..1) the craft has climbed into the deploy hover at snapshot tick `tick` of the drop r: 0 at the rig's
+## start, 1 once the bars are out (rig tick 14) through the drop and while the ropes are let go, back to 0 while the
+## doors shut at the end of the stow.
+static func deploy12_climb(r: Dictionary, tick: int) -> float:
+	var a := float(tick - int(r.get("t0", 0)))
+	match String(r.get("ph", "")):
+		"rig":
+			return clampf(a / float(DEPLOY12_OPEN_T + DEPLOY12_BAR_T), 0.0, 1.0)
+		"stow":
+			var sh := float(maxi(1, int(r.get("t1", 0)) - int(r.get("t0", 0)) - DEPLOY12_REL_T))
+			return clampf(1.0 - (a - float(DEPLOY12_REL_T)) / sh, 0.0, 1.0)
+	return 1.0
+
+
+## Deploy column for unit id, or -1 (keep the normal pick); sets dy12 (the vertical offset of what is drawn, px).
+## r12 = snap.g7u[id].rope12 (null when no air drop), tick = the snapshot tick; unload = FLAG_UNLOAD, cnt = cargo count
+## bits, landed = FLAG_LANDED, moving = FLAG_MOVING, t = view time (s). While the sim's drop runs the moving flag is not
+## read (the sim ends rope12 the tick the craft moves off).
+static func deploy12_col(cols: Array, _unload: bool, cnt: int, landed: bool, _moving: bool, id: int, t: float, r12 = null, tick := -1) -> int:
+	dy12 = 0.0
+	if cols.size() < DEPLOY12_N:
+		return -1
+	var was = _cnt12.get(id)
+	_cnt12[id] = [cnt, landed]
+	var s = _rope.get(id)
+	if s != null and (t < float(s.last) or t - float(s.last) > DEPLOY12_GAP):
+		_rope.erase(id)
+		s = null
+	if r12 is Dictionary and not landed:   # the air drop: the sim's ticks decide every frame
+		var fr := deploy12_frame(r12, tick)
+		var c := deploy12_climb(r12, tick)
+		_rope[id] = {"ph": "sim", "sph": String(r12.get("ph", "")), "end": int(r12.get("t1", 0)), "c": c, "last": t, "t0": t}
+		if fr < 0:
+			return -1
+		dy12 = DEPLOY12_HZ_PX * (1.0 - c)
+		return int(cols[fr])
+	if s == null and landed and was is Array and bool(was[1]) and cnt < int(was[0]):
+		s = {"ph": "land", "t0": t, "last": t}   # landed: the cargo left the craft (all at once): doors open and shut
+		_rope[id] = s
+	if s == null:
+		return -1
+	s.last = t
+	if String(s.ph) == "sim":   # the sim's drop is over
+		if String(s.sph) == "stow" and (tick < 0 or tick >= int(s.end)):
+			_rope.erase(id)   # stowed: the doors are shut and the craft is back at its normal height
+			return -1
+		s.ph = "close"   # cut short (moved off or set down): ropes and doors gone at once, the craft sinks back
+		s.t0 = t
+		s["c0"] = float(s.get("c", 1.0))
+	match String(s.ph):
+		"close":
+			var c := float(s.c0) * (1.0 - (t - float(s.t0)) / DEPLOY12_CLOSE_S)
+			if c <= 0.0 or landed:
+				_rope.erase(id)
+				return -1
+			dy12 = -DEPLOY12_HZ_PX * c   # the base frame (doors shut), drawn still a little high
+			return -1
+		"land":
+			if not landed or t - float(s.t0) >= DEPLOY12_LAND_S:
+				_rope.erase(id)
+				return -1
+			dy12 = DEPLOY12_HZ_PX   # frame 0 is drawn at the deploy hover: on the ground it goes down by all of it
+			return int(cols[0])
+	_rope.erase(id)
+	_cnt12.erase(id)
+	return -1
+
+
+# ================================================================ hookhoist12 (owner 2026-12-09): the Medevac Hook's hoist
+## The Hook's hoist12 set (tools/art/g12_roster_models_veh.gd hook_hoist12), HOIST12_N frames: 0 door sliding open,
+## 1 boom out with the empty litter at the head, 2-5 litter going down, 6-7 on the ground with the casualty strapped in,
+## 8-11 winched up turning, 12 pulled in at the door, 13 boom folded and door sliding shut.
+## The picture reads snap.g7u[id].hoist12 (sim/render_snap.gd _hoist12_entry = Hospital71 hk12): every frame comes from
+## the sim's phase ticks (ts.lower / strap / up / stow / end), never from a view clock, so it follows the sim tick for
+## tick; the casualty is in the litter exactly from ts.strap, the tick the sim hides his unit (evac_by). No entry =
+## no hoist (moving, landed, parked, cancelled): base frames. The moving flag is not read, so a one-tick blip cannot
+## flicker. The frames draw the craft HOOK12_HZ (1.5 m) higher: hoist12_col leaves in hy12 the offset that climbs into
+## it while the door opens and sinks back while it shuts, so the first and last hoist frames do not jump.
+const HOIST12_N := 14
+const HOIST12_OPEN_T := 6       # lower ticks: door sliding open (frame 0)
+const HOIST12_ARM_T := 8        # lower ticks: boom out, litter at the head (frame 1); then frames 2-5 down to the ground
+const HOIST12_STRAP_T := 10     # strap ticks per frame (6 / 7 alternate: the cable sways)
+const HOIST12_IN_T := 10        # stow ticks with the litter pulled in (frame 12); the rest frame 13, door shutting
+const HOIST12_HZ_PX := 14.7     # = g12_roster_models_veh.gd HOOK12_HZ (1.5 m) x 9.8 px a metre
+static var _hcols: Dictionary = {}
+static var hy12 := 0.0          # vertical offset (px, + = lower) of the last hoist12_col pick; 0 when none
+
+
+## hoist12 columns of def (art = BatchArt, duck-typed frame_col); [] unless every frame is in the sheet.
+static func hoist12_cols(art, def: String) -> Array:
+	if _hcols.has(def):
+		return _hcols[def]
+	var cols: Array = []
+	if art != null and art.has_method("frame_col"):
+		for i in HOIST12_N:
+			var c := int(art.frame_col(def, "hoist12_%d" % i))
+			if c < 0:
+				cols = []
+				break
+			cols.append(c)
+	_hcols[def] = cols
+	return cols
+
+
+## hoist12 frame (0..HOIST12_N-1) at snapshot tick `tick` of hoist r (snap.g7u[id].hoist12); -1 outside the hoist.
+static func hoist12_frame(r: Dictionary, tick: int) -> int:
+	var ts: Dictionary = r.get("ts", {})
+	if ts.is_empty() or tick < int(ts.get("lower", 0)) or tick >= int(ts.get("end", 0)):
+		return -1
+	if tick < int(ts.strap):
+		var a := tick - int(ts.lower)
+		if a < HOIST12_OPEN_T:
+			return 0
+		if a < HOIST12_OPEN_T + HOIST12_ARM_T:
+			return 1
+		var dn := maxi(1, int(ts.strap) - int(ts.lower) - HOIST12_OPEN_T - HOIST12_ARM_T)
+		return 2 + clampi((a - HOIST12_OPEN_T - HOIST12_ARM_T) * 4 / dn, 0, 3)
+	if tick < int(ts.up):
+		return 6 + posmod((tick - int(ts.strap)) / HOIST12_STRAP_T, 2)
+	if tick < int(ts.stow):
+		return 8 + clampi((tick - int(ts.up)) * 4 / maxi(1, int(ts.stow) - int(ts.up)), 0, 3)
+	return 12 if tick - int(ts.stow) < HOIST12_IN_T else 13
+
+
+## True when frame f of the hoist set draws the casualty in the litter (6-12).
+static func hoist12_cas(f: int) -> bool:
+	return f >= 6 and f <= 12
+
+
+## 0..1: how far the picture has climbed into the hoist frames' extra height at tick `tick` (1 = fully up).
+static func hoist12_climb(r: Dictionary, tick: int) -> float:
+	var ts: Dictionary = r.get("ts", {})
+	if ts.is_empty() or tick < int(ts.get("lower", 0)) or tick >= int(ts.get("end", 0)):
+		return 0.0
+	if tick < int(ts.strap):
+		return clampf(float(tick - int(ts.lower)) / float(HOIST12_OPEN_T + HOIST12_ARM_T), 0.0, 1.0)
+	if tick < int(ts.stow) + HOIST12_IN_T:
+		return 1.0
+	return clampf(1.0 - float(tick - int(ts.stow) - HOIST12_IN_T) / float(maxi(1, int(ts.end) - int(ts.stow) - HOIST12_IN_T)), 0.0, 1.0)
+
+
+## The column to draw for a Hook with hoist entry r (null = none) at snapshot tick `tick`; -1 = keep the base frame.
+## Sets hy12. Landed never hoists (the sim's hoist is from the hover only).
+## hookpic12 (P2): with the unit's id, a hoist that ends early (lift cancelled in lower, strap, up or stow; entry gone)
+## does not jump: the base frame (door shut) is drawn still high and sinks back to the base height by one
+## HOIST12_SINK_T-th of the hoist height a snapshot tick, as the normal end does. Without an id (tests of the bare
+## picker) nothing is remembered.
+const HOIST12_SINK_T := 8       # snapshot ticks to sink from the full hoist height back to the base height
+static var _hk12: Dictionary = {}   # id -> [last hoist tick, climb (0..1) at that tick]
+static func hoist12_col(cols: Array, r, tick: int, landed: bool, id := -1) -> int:
+	hy12 = 0.0
+	if cols.size() < HOIST12_N or tick < 0:
+		return -1
+	var f := hoist12_frame(r, tick) if r is Dictionary and not landed else -1
+	if f >= 0:
+		var c := hoist12_climb(r, tick)
+		if id >= 0:
+			_hk12[id] = [tick, c]
+		hy12 = HOIST12_HZ_PX * (1.0 - c)
+		return int(cols[f])
+	if id >= 0 and _hk12.has(id):   # ended (early or not): sink from the last hoist height, tick by tick
+		var s: Array = _hk12[id]
+		var dt := tick - int(s[0])
+		var c := float(s[1]) - float(dt) / float(HOIST12_SINK_T)
+		if landed or dt < 0 or c <= 0.0:
+			_hk12.erase(id)
+		else:
+			hy12 = -HOIST12_HZ_PX * c   # the base frame, drawn still this much high
+	return -1
 
 
 # ================================================================ G12 slice 12, third wave (MOTION12, section 5)

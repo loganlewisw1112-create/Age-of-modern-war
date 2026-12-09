@@ -1,0 +1,4 @@
+{"agent":"hookhoist12e","done":["all 10 points done by hookhoist12d (see hookhoist12d.json)","started full test list + five hashes in background: .plan/s12/tmp/hookhoist12/final_e.sh -> tests_e.log, hashes_e.txt"],
+"left":["wait for tests_e.log (TESTS_RC line) and hashes_e.txt (ALLDONE)","post done hookhoist12"],
+"next":"if final_e.sh was killed: bash .plan/s12/tmp/hookhoist12/final_e.sh (background), then read tests_e.log and hashes_e.txt, post done hookhoist12",
+"files":["none edited by hookhoist12e; lane files as in hookhoist12d.json"]}

@@ -1837,6 +1837,9 @@ func _refresh(rc: bool, rs: bool) -> void:
 		# G6.1 (ANIMC61): vehicle anim61 frames (track cycle, recoil, bank, burner, pulse, damaged) and the separate
 		# mbt / ifv turret aimed at the last shot target. Only while the motion layer runs (<= MOTION_CAP drawn).
 		var tur: Array = []
+		var dep_rope := false   # vtoljoin12c: a deploy12 frame is drawn (VTOL troop drop)
+		var dep_dy := 0.0
+		var spin_dy := 0.0      # hookpic12 (P1): spin layer offset (px) so the rotor disc sits on a deploy / hoist frame's hub
 		var v61: Dictionary = c[32]
 		var a12: bool = VehAnim61.has12(v61)   # G12 slice 12 (ANIM12): idle12 / move12 / fire12 / reload12 / turn sets
 		if (mcls >= 0 or a12) and not v61.is_empty():
@@ -1850,6 +1853,25 @@ func _refresh(rc: bool, rs: bool) -> void:
 			fi = VehAnim61.pick(v61, fi, vid, vmv, motion if mcls >= 0 else null, id, hpf, t, vfire and a12)
 			if Wood12Anim.DEFS.has(dname):   # G12 timber (wood12v): cut / haul / unload / cab empty from the vehicle's w12 state
 				fi = Wood12Anim.col(art.w12_of(dname), sn, id, fi, (fl & RenderSnap.FLAG_MOVING) != 0, motion if mcls >= 0 else null, t)
+			if ad != null:   # vtolrope12 / vtoljoin12: troop deployment frames while unloading; in the air they follow the sim's drop (g7u rope12)
+				var r12 = (g7u.get(id) as Dictionary).get("rope12") if has_g7 and g7u.has(id) else null
+				var dc: int = VehAnim61.deploy12_col(VehAnim61.deploy12_cols(art, dname), (fl & RenderSnap.FLAG_UNLOAD) != 0, (fl >> 8) & 0xFF,
+					(fl & RenderSnap.FLAG_LANDED) != 0, (fl & RenderSnap.FLAG_MOVING) != 0, id, t, r12, int(sn.get("tick", -1)))
+				if dc >= 0:
+					fi = dc
+					dep_rope = true
+					spin_dy = -VehAnim61.DEPLOY12_HZ_PX   # hookpic12 (P1): the rotor hubs of a deploy frame are drawn that much higher
+				dep_dy = VehAnim61.dy12   # vtoljoin12c: the deploy frames hover higher; climb / sink offset (px)
+				var hcs: Array = VehAnim61.hoist12_cols(art, dname)
+				if not hcs.is_empty():   # hookhoist12: the Medevac Hook's rescue hoist, frame by frame from the sim's ticks (g7u hoist12)
+					var h12 = (g7u.get(id) as Dictionary).get("hoist12") if has_g7 and g7u.has(id) else null
+					# hookpic12 (P2): called every draw (also with no entry) so a hoist that ends early sinks back, no jump
+					var hc: int = VehAnim61.hoist12_col(hcs, h12, int(sn.get("tick", -1)), (fl & RenderSnap.FLAG_LANDED) != 0, id)
+					if hc >= 0:
+						fi = hc
+						dep_rope = true   # no hover bob: the litter on the ground stays on the sim's foot point
+						spin_dy = -VehAnim61.HOIST12_HZ_PX   # hookpic12 (P1): the hoist frame's hub is drawn that much higher
+					dep_dy = VehAnim61.hy12
 			gc61.veh += 1
 			if fi != fb:
 				if fi == int(v61.get("bank_l", -2)) or fi == int(v61.get("bank_r", -2)):
@@ -1880,6 +1902,9 @@ func _refresh(rc: bool, rs: bool) -> void:
 		var lift_now := 0.0
 		if ad != null:
 			layer = _g5_lift(dname, id, ad, fl, fac_a[i], t, gc5, sp)  # G5: altitude by flight phase + shadow
+			if dep_rope and _lift > 0.0:   # vtoljoin12c: no hover bob while the ropes are out (their feet stay on the sim's points)
+				_lift = float(G5Art.alt_spec(dname)[0]) * float(ad.get("alt", 1.0))
+			_lift -= dep_dy
 			sp.y -= _lift
 			lift_now = _lift
 		elif c[12]:
@@ -1976,7 +2001,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 				_push(layer, float(ky), gs[0], gs[1], sp + (gs[2] as Vector2), gs[3], mod6)
 		if c.size() > 45 and not (c[45] as Dictionary).is_empty():   # MOTION12: spinning part over the body (and turret), same depth key
 			_push_spin12(id, c, c[45], fi, row, fl, (ad != null and not (fl & RenderSnap.FLAG_LANDED)) or (ad == null and bool(c[12])),
-				layer, float(ky), sp, t, mod6)
+				layer, float(ky), sp + Vector2(0.0, spin_dy), t, mod6)
 		if Wood12Anim.DEFS.has(dname):   # G12 timber (wood12pv): logs on board, then the crane in front of them, same depth key
 			for lc in Wood12Anim.layers(art.w12_of(dname), sn, id, fi, t):
 				if art.resolve_w12(dname, int(lc), row, c.size() > 44 and int(c[44]) > 1, _team.get(ow, neutral), String(_ck.get(ow, "x"))):

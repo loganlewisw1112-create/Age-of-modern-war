@@ -1,0 +1,20 @@
+{
+  "agent": "vtoljoin12a",
+  "lane": "vtoljoin12",
+  "done": [
+    "1 view reads sim: VehAnim61.deploy12_col(cols, unload, cnt, landed, moving, id, t, r12, tick) + deploy12_men/deploy12_frame; entity_layer hook passes g7u[id].rope12 and sn.tick; no view clock in the air (moving blip nit fixed); landed fallback kept; cut-short drop shuts doors",
+    "2 nobody drawn twice: man on rope for 24 ticks ending tick before his drop; sim puts him at the foot on the drop tick (proved per tick in tests/test_vtolsim12.gd test_end_to_end_picture_follows_the_drop, 2 facings)",
+    "3 two ropes: model has door/bar/rope both sides (mirror helpers _sy/_dpoly_s/_dline_s/_rod_s), base frames both doors shut; sim alternates sides (n % 2), Transport.rope_foot(p, f, side), UnitUnloaded.rope, snapshot feet/sides/slide",
+    "4 rope foot 2.5 m (BAR12_Y, ROPE12.foot_v 0.625); craft NOT lifted higher (said so in doc)",
+    "5 VTOL regenerated: cell 198x138, pivot (99,91), 40 frames, @2x 15840 px; hash check: only VTOL files + its manifest rows changed; muzzle7_gen re-run, muzzle7.json and muzzle12_model.json byte-identical",
+    "6 tests: test_vtolrope12 rewritten (10 tests pass), test_vtolsim12 updated + e2e (10 pass); revert probes each fail (slide-after-drop, one rope, old foot, hook without rope12, snapshot sides)",
+    "7 pictures: .plan/s12/tmp/vtolrope12/vtol_base_8.png, vtol_deploy_strip.png (rows 1,3,5,7, 3x); looked at",
+    "8 docs: vtolrope12.md, vtolsim12.md, roster.md line 64, ROSTER_DESIGN_REFERENCES.md line 46 corrected; need docs.g12_later_slices posted (seq 3395)"
+  ],
+  "left_to_do": [
+    "read results of the background run: .plan/s12/tmp/vtoljoin12/tests.log (full 24-file lane test list) and .plan/s12/tmp/vtoljoin12/hashes.txt (five options-off hashes, ends with DONE); if not there, re-run them",
+    "if all pass and hashes are 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37: add the RESULT line and hashes to the Checks sections of docs/g12/close12/vtolrope12.md and vtolsim12.md, then post done vtoljoin12"
+  ],
+  "exact_next_step": "grep -E 'FAIL|RESULT|TESTS' .plan/s12/tmp/vtoljoin12/tests.log; cat .plan/s12/tmp/vtoljoin12/hashes.txt",
+  "files_touched": ["sim/systems/transport.gd", "sim/render_snap.gd", "presentation/view/veh_anim61.gd", "presentation/view/entity_layer.gd", "tools/art/g12_roster_models_veh.gd", "assets/art/g12_roster/ (VTOL files, manifest)", "tests/test_vtolrope12.gd", "tests/test_vtolsim12.gd", "docs/g12/close12/vtolrope12.md", "docs/g12/close12/vtolsim12.md", "docs/g12/anim12/roster.md", "docs/g12/ROSTER_DESIGN_REFERENCES.md", ".plan/s12/tmp/vtolrope12/vtol_base_8.png", ".plan/s12/tmp/vtolrope12/vtol_deploy_strip.png"]
+}
