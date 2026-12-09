@@ -60,7 +60,7 @@ static func register(w: SimWorld, bid: int) -> int:
 	(s.list as Array).append({"ix": ix, "id": bid, "alive": true, "plate": 0, "hp_last": float(e.hp), "walk": -1,
 		"tgt": null, "t0": w.tick})
 	Creep.enable(w)
-	w.cache.erase("creep_src")
+	Creep.drop_sources(w)
 	return ix
 
 

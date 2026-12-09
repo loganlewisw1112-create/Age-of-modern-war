@@ -440,6 +440,13 @@ and passed alone. Options-off hashes unchanged: `6ee9c0407535 9e73727e09b4 6520b
 - Two independent reviews (game rules, picture); the proven findings were fixed, each with a test that fails
   when the fix is taken out. [hookhoist12.md](g12/close12/hookhoist12.md)
 
+Save and load fix (2026-12-09): on Last Protocol a save taken partway through a creep cycle used to load into a
+different creep and fissure state than the uninterrupted match. The creep source table is now saved with the
+match (`sim/systems/creep.gd`, `sim/systems/cores.gd`, 4 tests in `tests/test_creep_save12.gd`). Full regression
+after it: all 307 test files (306 with tests), 2,382 tests, 0 failures (run `.plan/s12/tmp/orch/full/fin7*`; three
+groups crashed on memory and their remaining files were rerun; `test_art` and `test_perf_g6` each failed once
+under load and passed alone). Options-off hashes unchanged.
+
 Full regression after the VTOL and Hook work: all 306 test files (305 with tests), 2,378 tests, 0 failures
 (2026-12-09, run `.plan/s12/tmp/orch/full/fin6*`). Two groups crashed on memory and their remaining files were
 rerun. Three tests failed once with several groups running and passed alone: `test_art` (sheets that could not
@@ -473,9 +480,6 @@ measures code this work changed. Options-off hashes unchanged: `6ee9c0407535 9e7
   game window.
 - Fleet helicopter (older than this work): if its casualty is admitted another way during the lift, the booking
   lives on until the pad; nobody is lost or doubled.
-- Save and load (older than this work, found by the Hook review): on Last Protocol, a save taken about 500 ticks
-  after a medevac booking and loaded again ends with a different creep and fissure state than the uninterrupted
-  match. The committed code does the same with no Hook in play. Cause not traced.
 - Scenario writer: Hard and Easy scale only the scenario's own forces, not the map's units; a map trigger or the
   headquarters rule can still end the match before the scenario decides (the report says so).
 - Hunting numbers, the food numbers and the redrawn Forward Repair and Patron Office are first versions the owner

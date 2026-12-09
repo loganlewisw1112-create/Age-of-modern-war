@@ -13,6 +13,8 @@ extends RefCounted
 ## State: w.sys_state.creep, created only by enable() (cfg.creep, cfg.mode "last_protocol", a seed, a purge or a core),
 ##   so a match without creep keeps its pre-G7 hash. Saved and hashed (PackedByteArrays inside sys_state).
 ##   Packed arrays are copy-on-write: every writer takes the array out of the state dict, edits it, puts it back.
+##   s.src is the saved copy of the source table in use ({k, v, b, j, tick}: cells, values, building ids, jammed
+##   cells): the table is only rebuilt at the start of a stripe cycle, so a save taken mid-cycle must carry it.
 ## Events: CreepPurged {kind, pos, radius, cells, lost, seeds, by}, SeedRevealed {id, pos, side},
 ##   SeedRegrown {id, pos, def, building}, SeedKilled {id, pos, kind}.
 ## Determinism: no rng; fixed row/column order; seeds in ascending id; integer values.
@@ -276,7 +278,7 @@ static func add_seed(w: SimWorld, pos: Vector2, kind: String = "seed", owner: in
 	var id := int(s.next_seed)
 	s.next_seed = id + 1
 	(s.seeds as Array).append({"id": id, "pos": pos, "kind": kind, "owner": owner, "rev": [], "t": 0})
-	w.cache.erase("creep_src")
+	drop_sources(w)
 	return id
 
 
@@ -319,7 +321,7 @@ static func _kill_seeds(w: SimWorld, s: Dictionary, center: Vector2, r: float, c
 			keep.append(sd)
 	s.seeds = keep
 	if n > 0:
-		w.cache.erase("creep_src")
+		drop_sources(w)
 	return n
 
 
@@ -376,7 +378,51 @@ static func _sources(w: SimWorld, s: Dictionary) -> Dictionary:
 		s.jams = keep
 	var out := {"src": src, "rows": rows, "blds": blds, "tick": w.tick, "jam": jam}
 	w.cache["creep_src"] = out
+	# Saved copy (G12 close-out): the table stays in use until the next stripe cycle, so a building that rises or dies
+	# mid-cycle is not in it yet. A save must carry the table itself, or the loaded match would build a newer one.
+	var ids := PackedInt32Array()
+	for e in blds:
+		ids.append(int(e.id))
+	s["src"] = {"k": PackedInt32Array(src.keys()), "v": PackedInt32Array(src.values()), "b": ids,
+		"j": PackedInt32Array(jam.keys()), "tick": w.tick}
 	return out
+
+
+## The source table as it was last built, from its saved copy (after a load the runtime cache is empty). null when the
+## state has no copy (an older save, or the table was dropped): the caller builds a new one.
+static func _sources_saved(w: SimWorld, s: Dictionary):
+	var d = s.get("src")
+	if not (d is Dictionary) or not d.has("k") or not d.has("v") or not d.has("b"):
+		return null
+	var ks: PackedInt32Array = d.k
+	var vs: PackedInt32Array = d.v
+	if ks.size() != vs.size():
+		return null
+	var cw := int(s.cw)
+	var src := {}
+	var rows := {}
+	for i in ks.size():
+		src[ks[i]] = vs[i]
+		rows[ks[i] / cw] = true
+	var blds := []
+	for id in d.b:
+		var e = w.entities.get(int(id))
+		if e != null:
+			blds.append(e)
+	var jam := {}
+	for k in d.get("j", PackedInt32Array()):
+		jam[k] = true
+	var out := {"src": src, "rows": rows, "blds": blds, "tick": int(d.get("tick", w.tick)), "jam": jam}
+	w.cache["creep_src"] = out
+	return out
+
+
+## Forgets the source table (runtime cache and saved copy): the next creep tick builds a new one.
+static func drop_sources(w: SimWorld) -> void:
+	w.cache.erase("creep_src")
+	var s = w.sys_state.get("creep")
+	if s != null:
+		s.erase("src")
 
 
 static func tick(w: SimWorld) -> void:
@@ -389,6 +435,8 @@ static func tick(w: SimWorld) -> void:
 	var S := maxi(int(rc.get("stripe_ticks", 20)), 1)
 	var ph := w.tick % S
 	var sc = w.cache.get("creep_src")
+	if sc == null and ph != 0:
+		sc = _sources_saved(w, s)   # after a load: carry on with the table the save was using
 	if sc == null or ph == 0:
 		sc = _sources(w, s)
 	_spread(w, s, sc, ph, S)
@@ -535,7 +583,7 @@ static func _seed_step(w: SimWorld, s: Dictionary, sc: Dictionary, S: int) -> vo
 				cst["pending"] = []
 			(cst.pending as Array).append(bid)
 		w.emit("SeedRegrown", {"id": sd.id, "pos": sd.pos, "kind": sd.kind, "def": def, "building": bid})
-		w.cache.erase("creep_src")
+		drop_sources(w)
 
 
 ## Machine units and buildings on creep, out of combat, regain hp.
@@ -592,7 +640,7 @@ static func jam_link(w: SimWorld, pos: Vector2, radius: float, until_tick: int, 
 	if not s.has("jams"):
 		s["jams"] = []
 	(s.jams as Array).append({"pos": pos, "r": radius, "until": until_tick, "fid": fid})
-	w.cache.erase("creep_src")
+	drop_sources(w)
 	w.emit("HiveLinkJammed", {"pos": pos, "radius": radius, "until": until_tick, "fid": fid})
 
 
