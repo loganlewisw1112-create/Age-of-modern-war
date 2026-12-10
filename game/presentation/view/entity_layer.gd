@@ -1286,6 +1286,12 @@ func _rs_put(j: int, id, e: Dictionary, kind: String, ow: int, pf: int, gs: Vect
 		return -1
 	if kind == "wreck" and (sn.get("sinking", {}) as Dictionary).get(id) != null:
 		return -1
+	# G12: timber and farm buildings draw a working scene plus parts (several pushes). The record keeps one push only,
+	# so a replayed frame drew just the last part and the building blinked out. They always take the full path.
+	if kind == "building":
+		var d12 := String(e.get("def", ""))
+		if Wood12BldView.DEFS.has(d12) or Farm12ViewA.DEFS.has(d12) or Farm12ViewB.DEFS.has(d12):
+			return -1
 	if kind != "building" and kind != "wreck" and kind != "resource":
 		return -1
 	var ii := _n - 1
