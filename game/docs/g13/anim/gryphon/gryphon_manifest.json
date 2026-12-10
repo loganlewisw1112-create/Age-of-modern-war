@@ -1,0 +1,556 @@
+{
+  "unit": "UA-02 Gryphon",
+  "facings": 16,
+  "row_yaw_deg": 22.5,
+  "scale": "true scale (10 px per metre)",
+  "note": "Row r faces yaw r * 22.5 deg; rows 0/4/8/12 match the G12 8-facing rows 0/2/4/6. The craft is drawn alt m above the pivot (per-frame alt below); its ground shadow is the matching _shadow sheet, drawn at the pivot. No team colours (owner), so no mask. Spinning fans are drawn turning inside each frame (blade phase per frame), so there is no separate spin layer.",
+  "sheets": {
+    "hover": {
+      "file": "gryphon_hover.png",
+      "hd": {
+        "k": 2,
+        "file": "gryphon_hover@2x.png"
+      },
+      "shadow": "gryphon_hover_shadow.png",
+      "shadow_hd": "gryphon_hover_shadow@2x.png",
+      "fw": 320,
+      "fh": 257,
+      "pivot": [
+        160,
+        176
+      ],
+      "rows": 16,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3",
+        "idle_4",
+        "idle_5",
+        "slide_l_0",
+        "slide_l_1",
+        "slide_r_0",
+        "slide_r_1",
+        "bank_l",
+        "bank_r"
+      ],
+      "alt_m": {
+        "idle_0": 3.4,
+        "idle_1": 3.5,
+        "idle_2": 3.5,
+        "idle_3": 3.4,
+        "idle_4": 3.3,
+        "idle_5": 3.3,
+        "slide_l_0": 3.4,
+        "slide_l_1": 3.4,
+        "slide_r_0": 3.4,
+        "slide_r_1": 3.4,
+        "bank_l": 3.4,
+        "bank_r": 3.4
+      }
+    },
+    "cruise": {
+      "file": "gryphon_cruise.png",
+      "hd": {
+        "k": 2,
+        "file": "gryphon_cruise@2x.png"
+      },
+      "shadow": "gryphon_cruise_shadow.png",
+      "shadow_hd": "gryphon_cruise_shadow@2x.png",
+      "fw": 306,
+      "fh": 243,
+      "pivot": [
+        153,
+        166
+      ],
+      "rows": 16,
+      "frames": [
+        "move_0",
+        "move_1",
+        "move_2",
+        "move_3",
+        "tocruise_0",
+        "tocruise_1",
+        "tocruise_2",
+        "tocruise_3",
+        "tocruise_4",
+        "tocruise_5",
+        "dash_0",
+        "dash_1",
+        "dash_2",
+        "dash_3",
+        "dash_4"
+      ],
+      "alt_m": {
+        "move_0": 3.4,
+        "move_1": 3.45,
+        "move_2": 3.4,
+        "move_3": 3.35,
+        "tocruise_0": 3.4,
+        "tocruise_1": 3.4,
+        "tocruise_2": 3.4,
+        "tocruise_3": 3.4,
+        "tocruise_4": 3.4,
+        "tocruise_5": 3.4,
+        "dash_0": 3.4,
+        "dash_1": 3.4,
+        "dash_2": 3.4,
+        "dash_3": 3.4,
+        "dash_4": 3.4
+      }
+    },
+    "tube": {
+      "file": "gryphon_tube.png",
+      "hd": {
+        "k": 2,
+        "file": "gryphon_tube@2x.png"
+      },
+      "shadow": "gryphon_tube_shadow.png",
+      "shadow_hd": "gryphon_tube_shadow@2x.png",
+      "fw": 306,
+      "fh": 240,
+      "pivot": [
+        153,
+        163
+      ],
+      "rows": 16,
+      "frames": [
+        "deck",
+        "spool_0",
+        "spool_1",
+        "lift_0",
+        "lift_1",
+        "lift_2",
+        "climb",
+        "unfold_0",
+        "unfold_1",
+        "unfold_2",
+        "unfold_3",
+        "unfold_4",
+        "unfold_5"
+      ],
+      "alt_m": {
+        "deck": 0.0,
+        "spool_0": 0.0,
+        "spool_1": 0.0,
+        "lift_0": 0.6,
+        "lift_1": 1.5,
+        "lift_2": 2.5,
+        "climb": 3.4,
+        "unfold_0": 3.4,
+        "unfold_1": 3.4,
+        "unfold_2": 3.4,
+        "unfold_3": 3.4,
+        "unfold_4": 3.4,
+        "unfold_5": 3.4
+      }
+    },
+    "salvo": {
+      "file": "gryphon_salvo.png",
+      "hd": {
+        "k": 2,
+        "file": "gryphon_salvo@2x.png"
+      },
+      "shadow": "gryphon_salvo_shadow.png",
+      "shadow_hd": "gryphon_salvo_shadow@2x.png",
+      "fw": 378,
+      "fh": 331,
+      "pivot": [
+        189,
+        236
+      ],
+      "rows": 16,
+      "frames": [
+        "salvo_0",
+        "salvo_1",
+        "salvo_2",
+        "salvo_3",
+        "salvo_4",
+        "salvo_5",
+        "salvo_6",
+        "salvo_7",
+        "salvo_8",
+        "salvo_9"
+      ],
+      "alt_m": {
+        "salvo_0": 3.4,
+        "salvo_1": 3.4,
+        "salvo_2": 3.4,
+        "salvo_3": 3.4,
+        "salvo_4": 3.4,
+        "salvo_5": 3.4,
+        "salvo_6": 3.4,
+        "salvo_7": 3.4,
+        "salvo_8": 3.4,
+        "salvo_9": 3.4
+      }
+    },
+    "guns": {
+      "file": "gryphon_guns.png",
+      "hd": {
+        "k": 2,
+        "file": "gryphon_guns@2x.png"
+      },
+      "shadow": "gryphon_guns_shadow.png",
+      "shadow_hd": "gryphon_guns_shadow@2x.png",
+      "fw": 546,
+      "fh": 296,
+      "pivot": [
+        273,
+        219
+      ],
+      "rows": 16,
+      "frames": [
+        "gun_0",
+        "gun_1",
+        "gun_2",
+        "gun_3",
+        "chaff_0",
+        "chaff_1",
+        "chaff_2",
+        "chaff_3"
+      ],
+      "alt_m": {
+        "gun_0": 3.4,
+        "gun_1": 3.4,
+        "gun_2": 3.4,
+        "gun_3": 3.4,
+        "chaff_0": 3.4,
+        "chaff_1": 3.4,
+        "chaff_2": 3.4,
+        "chaff_3": 3.4
+      }
+    },
+    "land": {
+      "file": "gryphon_land.png",
+      "hd": {
+        "k": 2,
+        "file": "gryphon_land@2x.png"
+      },
+      "shadow": "gryphon_land_shadow.png",
+      "shadow_hd": "gryphon_land_shadow@2x.png",
+      "fw": 306,
+      "fh": 231,
+      "pivot": [
+        153,
+        154
+      ],
+      "rows": 16,
+      "frames": [
+        "descend_0",
+        "descend_1",
+        "descend_2",
+        "descend_3",
+        "touch",
+        "ramp_0",
+        "ramp_1",
+        "ramp_2",
+        "ramp_3",
+        "unload_0",
+        "unload_1",
+        "unload_2",
+        "unload_3",
+        "unload_4",
+        "unload_5"
+      ],
+      "alt_m": {
+        "descend_0": 2.6,
+        "descend_1": 1.8,
+        "descend_2": 1.1,
+        "descend_3": 0.5,
+        "touch": 0.0,
+        "ramp_0": 0.0,
+        "ramp_1": 0.0,
+        "ramp_2": 0.0,
+        "ramp_3": 0.0,
+        "unload_0": 0.0,
+        "unload_1": 0.0,
+        "unload_2": 0.0,
+        "unload_3": 0.0,
+        "unload_4": 0.0,
+        "unload_5": 0.0
+      }
+    },
+    "drop": {
+      "file": "gryphon_drop.png",
+      "hd": {
+        "k": 2,
+        "file": "gryphon_drop@2x.png"
+      },
+      "shadow": "gryphon_drop_shadow.png",
+      "shadow_hd": "gryphon_drop_shadow@2x.png",
+      "fw": 306,
+      "fh": 216,
+      "pivot": [
+        153,
+        139
+      ],
+      "rows": 16,
+      "frames": [
+        "drop_0",
+        "drop_1",
+        "drop_2",
+        "drop_3",
+        "drop_4",
+        "drop_5"
+      ],
+      "alt_m": {
+        "drop_0": 1.0,
+        "drop_1": 1.0,
+        "drop_2": 1.0,
+        "drop_3": 1.0,
+        "drop_4": 1.0,
+        "drop_5": 1.0
+      }
+    },
+    "damage": {
+      "file": "gryphon_damage.png",
+      "hd": {
+        "k": 2,
+        "file": "gryphon_damage@2x.png"
+      },
+      "shadow": "gryphon_damage_shadow.png",
+      "shadow_hd": "gryphon_damage_shadow@2x.png",
+      "fw": 354,
+      "fh": 286,
+      "pivot": [
+        177,
+        199
+      ],
+      "rows": 16,
+      "frames": [
+        "dmg1_0",
+        "dmg1_1",
+        "dmg2_0",
+        "dmg2_1",
+        "dmg3_0",
+        "dmg3_1",
+        "crash_0",
+        "crash_1",
+        "crash_2",
+        "crash_3",
+        "crash_4",
+        "crash_5",
+        "crash_6",
+        "crash_7"
+      ],
+      "alt_m": {
+        "dmg1_0": 3.4,
+        "dmg1_1": 3.4,
+        "dmg2_0": 3.4,
+        "dmg2_1": 3.4,
+        "dmg3_0": 3.4,
+        "dmg3_1": 3.4,
+        "crash_0": 3.4,
+        "crash_1": 2.9,
+        "crash_2": 2.0,
+        "crash_3": 1.0,
+        "crash_4": -0.2,
+        "crash_5": -0.35,
+        "crash_6": -0.35,
+        "crash_7": -0.35
+      }
+    }
+  },
+  "sequences": {
+    "idle": {
+      "sheet": "hover",
+      "first": "idle_0",
+      "n": 6,
+      "fps": 8,
+      "loop": true,
+      "note": "hover idle: bob, pod trim, air"
+    },
+    "slide_l": {
+      "sheet": "hover",
+      "first": "slide_l_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "side-slide to the left (5A): pods tilt, air pushed right"
+    },
+    "slide_r": {
+      "sheet": "hover",
+      "first": "slide_r_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "side-slide to the right"
+    },
+    "bank_l": {
+      "sheet": "hover",
+      "first": "bank_l",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "banked turn left (cruise)"
+    },
+    "bank_r": {
+      "sheet": "hover",
+      "first": "bank_r",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "banked turn right (cruise)"
+    },
+    "move": {
+      "sheet": "cruise",
+      "first": "move_0",
+      "n": 4,
+      "fps": 8,
+      "loop": true,
+      "note": "wing-borne cruise, wings out, pods along f pushing air back"
+    },
+    "to_cruise": {
+      "sheet": "cruise",
+      "first": "tocruise_0",
+      "n": 6,
+      "fps": 8,
+      "loop": false,
+      "note": "hover to cruise: front pods swivel first, rear pods follow; play reversed for cruise to hover"
+    },
+    "dash": {
+      "sheet": "cruise",
+      "first": "dash_0",
+      "n": 5,
+      "fps": 8,
+      "loop": false,
+      "note": "half sweep for the high-speed dash; reversed to swing back out"
+    },
+    "launch": {
+      "sheet": "tube",
+      "first": "deck",
+      "n": 13,
+      "fps": 8,
+      "loop": false,
+      "note": "on the slide-out deck wings stowed, spool, lift off (gear up), climb, swing wings out; recovery = reversed"
+    },
+    "salvo": {
+      "sheet": "salvo",
+      "first": "salvo_0",
+      "n": 10,
+      "fps": 10,
+      "loop": false,
+      "note": "launchers out and up 34 deg, 4 pairs fired, fold away"
+    },
+    "gun": {
+      "sheet": "guns",
+      "first": "gun_0",
+      "n": 4,
+      "fps": 12,
+      "loop": false,
+      "note": "chin minigun burst (loop frames 0-2 while firing)"
+    },
+    "chaff": {
+      "sheet": "guns",
+      "first": "chaff_0",
+      "n": 4,
+      "fps": 8,
+      "loop": false,
+      "note": "flares and chaff from both wing-tip strips"
+    },
+    "land": {
+      "sheet": "land",
+      "first": "descend_0",
+      "n": 9,
+      "fps": 8,
+      "loop": false,
+      "note": "descend, gear down, touch down, ramp down; take-off = reversed"
+    },
+    "unload": {
+      "sheet": "land",
+      "first": "unload_0",
+      "n": 6,
+      "fps": 8,
+      "loop": true,
+      "note": "landed, ramp down, troops run off (loop while unloading)"
+    },
+    "drop": {
+      "sheet": "drop",
+      "first": "drop_0",
+      "n": 6,
+      "fps": 8,
+      "loop": true,
+      "note": "low hover 1 m, ramp level, troops jump off (default troop drop)"
+    },
+    "dmg1": {
+      "sheet": "damage",
+      "first": "dmg1_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "light damage: grey smoke"
+    },
+    "dmg2": {
+      "sheet": "damage",
+      "first": "dmg2_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "heavy damage: black smoke, sparks, soot"
+    },
+    "dmg3": {
+      "sheet": "damage",
+      "first": "dmg3_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "critical: wing-root fire"
+    },
+    "crash": {
+      "sheet": "damage",
+      "first": "crash_0",
+      "n": 8,
+      "fps": 8,
+      "loop": false,
+      "note": "pod blows, rolls in, impact fireball, burnt wreck"
+    }
+  },
+  "fx": {
+    "impact": {
+      "file": "gryphon_fx_impact.png",
+      "hd": "gryphon_fx_impact@2x.png",
+      "fw": 300,
+      "fh": 240,
+      "n": 10,
+      "pivot": [
+        150,
+        170
+      ],
+      "fps": 14,
+      "note": "missile impact on the ground (play once)"
+    },
+    "hits": {
+      "file": "gryphon_fx_hits.png",
+      "hd": "gryphon_fx_hits@2x.png",
+      "fw": 300,
+      "fh": 240,
+      "n": 4,
+      "pivot": [
+        150,
+        170
+      ],
+      "fps": 12,
+      "note": "minigun rounds striking the ground (loop while the gun fires)"
+    },
+    "wash": {
+      "file": "gryphon_fx_wash.png",
+      "hd": "gryphon_fx_wash@2x.png",
+      "fw": 440,
+      "fh": 250,
+      "n": 8,
+      "rows": [
+        "dust",
+        "water",
+        "snow",
+        "leaves"
+      ],
+      "pivot": [
+        220,
+        125
+      ],
+      "fps": 10,
+      "note": "ground ring under the craft when low: drawn at the craft's ground point, alpha fading to 0 by 10 m of height; row by terrain"
+    }
+  }
+}
