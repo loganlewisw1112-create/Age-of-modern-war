@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "note": "Per-project model. projected = max(tokens_used_est + estOverhead, base + perCall * calls_used). Fitted by guard.mjs --fit: fewest replayed nudges while every audited agent stays cap-safe (projection >= safety x real) and projection >= real for >= cover of them.",
+  "estOverhead": 50000,
+  "base": 210000,
+  "perCall": 2750,
+  "nudgePct": 0.7,
+  "stopPct": 0.85,
+  "statusEveryCalls": 5,
+  "staleMinutes": 6,
+  "abandonMinutes": 60,
+  "minCapTokens": 200000,
+  "history": [],
+  "fit": {
+    "date": "2026-11-08T16:41:15.762Z",
+    "agents": 413,
+    "boards": [
+      "C:/CODING/PROJECTS - CURRENTLY WORKING ON/RTS Age of Modern Warfare/game/.plan/board.jsonl",
+      "C:/CODING/PROJECTS - CURRENTLY WORKING ON/RTS Age of Modern Warfare/game/.plan/board_g5.jsonl",
+      "C:/CODING/PROJECTS - CURRENTLY WORKING ON/RTS Age of Modern Warfare/game/.plan/board_g61.jsonl",
+      "C:/CODING/PROJECTS - CURRENTLY WORKING ON/RTS Age of Modern Warfare/game/.plan/board_g7.jsonl",
+      "C:/CODING/PROJECTS - CURRENTLY WORKING ON/RTS Age of Modern Warfare/game/.plan/board_g71.jsonl"
+    ],
+    "safety": 0.85,
+    "cover": 0.9,
+    "before": {
+      "base": 312000,
+      "perCall": 2300,
+      "estOverhead": 90000,
+      "nudged": 0.6312997347480106,
+      "stopped": 0.05305039787798409,
+      "cover": 0.9975786924939467,
+      "median": 1.8234174972390707,
+      "worst": 0.9252336448598131,
+      "unsafe": 0
+    },
+    "after": {
+      "nudged": 0.18037135278514588,
+      "stopped": 0.007957559681697613,
+      "cover": 0.9515738498789347,
+      "median": 1.602187107224713,
+      "worst": 0.8504672897196262,
+      "unsafe": 0
+    },
+    "holdout": {
+      "nudged": 0.23387096774193547,
+      "stopped": 0,
+      "cover": 0.8225806451612904,
+      "median": 1.5281531531531531,
+      "worst": 0.7663551401869159,
+      "unsafe": 2
+    }
+  }
+}

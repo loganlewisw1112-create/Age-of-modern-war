@@ -1,0 +1,520 @@
+{
+  "unit": "UA-03 Basilisk",
+  "facings": 16,
+  "row_yaw_deg": 22.5,
+  "scale": "true scale (10 px per metre)",
+  "note": "Row r faces yaw r * 22.5 deg; rows 0/4/8/12 match the G12 8-facing rows 0/2/4/6. The craft is drawn alt m above the pivot (per-frame alt below); its ground shadow is the matching _shadow sheet, drawn at the pivot. Team patches: the _mask sheet marks team-colour pixels (as G12). Spinning fans are drawn turning inside each frame (blade phase per frame), so there is no separate spin layer.",
+  "sheets": {
+    "hover": {
+      "file": "basilisk_hover.png",
+      "mask": "basilisk_hover_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "basilisk_hover@2x.png",
+        "mask": "basilisk_hover@2x_mask.png"
+      },
+      "shadow": "basilisk_hover_shadow.png",
+      "shadow_hd": "basilisk_hover_shadow@2x.png",
+      "fw": 122,
+      "fh": 120,
+      "pivot": [
+        61,
+        89
+      ],
+      "rows": 16,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3",
+        "idle_4",
+        "idle_5",
+        "slide_l_0",
+        "slide_l_1",
+        "slide_r_0",
+        "slide_r_1",
+        "pivot_l_0",
+        "pivot_l_1",
+        "pivot_r_0",
+        "pivot_r_1"
+      ],
+      "alt_m": {
+        "idle_0": 3.4,
+        "idle_1": 3.49,
+        "idle_2": 3.49,
+        "idle_3": 3.4,
+        "idle_4": 3.31,
+        "idle_5": 3.31,
+        "slide_l_0": 3.4,
+        "slide_l_1": 3.4,
+        "slide_r_0": 3.4,
+        "slide_r_1": 3.4,
+        "pivot_l_0": 3.4,
+        "pivot_l_1": 3.4,
+        "pivot_r_0": 3.4,
+        "pivot_r_1": 3.4
+      }
+    },
+    "cruise": {
+      "file": "basilisk_cruise.png",
+      "mask": "basilisk_cruise_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "basilisk_cruise@2x.png",
+        "mask": "basilisk_cruise@2x_mask.png"
+      },
+      "shadow": "basilisk_cruise_shadow.png",
+      "shadow_hd": "basilisk_cruise_shadow@2x.png",
+      "fw": 198,
+      "fh": 134,
+      "pivot": [
+        99,
+        98
+      ],
+      "rows": 16,
+      "frames": [
+        "move_0",
+        "move_1",
+        "move_2",
+        "move_3",
+        "tocruise_0",
+        "tocruise_1",
+        "tocruise_2",
+        "tocruise_3",
+        "tocruise_4",
+        "tocruise_5",
+        "dash_0",
+        "dash_1",
+        "bank_l",
+        "bank_r",
+        "break_l",
+        "break_r",
+        "dive",
+        "climb"
+      ],
+      "alt_m": {
+        "move_0": 3.4,
+        "move_1": 3.44,
+        "move_2": 3.4,
+        "move_3": 3.36,
+        "tocruise_0": 3.4,
+        "tocruise_1": 3.4,
+        "tocruise_2": 3.4,
+        "tocruise_3": 3.4,
+        "tocruise_4": 3.4,
+        "tocruise_5": 3.4,
+        "dash_0": 3.4,
+        "dash_1": 3.4,
+        "bank_l": 3.4,
+        "bank_r": 3.4,
+        "break_l": 3.4,
+        "break_r": 3.4,
+        "dive": 3.4,
+        "climb": 3.4
+      }
+    },
+    "ramp": {
+      "file": "basilisk_ramp.png",
+      "mask": "basilisk_ramp_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "basilisk_ramp@2x.png",
+        "mask": "basilisk_ramp@2x_mask.png"
+      },
+      "shadow": "basilisk_ramp_shadow.png",
+      "shadow_hd": "basilisk_ramp_shadow@2x.png",
+      "fw": 196,
+      "fh": 146,
+      "pivot": [
+        98,
+        93
+      ],
+      "rows": 16,
+      "frames": [
+        "exit_0",
+        "exit_1",
+        "exit_2",
+        "pitch_0",
+        "pitch_1",
+        "pitch_2",
+        "extend_0",
+        "extend_1",
+        "extend_2",
+        "extend_3",
+        "away_0",
+        "away_1",
+        "retract_0",
+        "retract_1",
+        "retract_2",
+        "sink_0",
+        "sink_1",
+        "sink_2",
+        "sink_3"
+      ],
+      "alt_m": {
+        "exit_0": 3.8,
+        "exit_1": 3.8,
+        "exit_2": 3.8,
+        "pitch_0": 3.75,
+        "pitch_1": 3.65,
+        "pitch_2": 3.55,
+        "extend_0": 3.5,
+        "extend_1": 3.45,
+        "extend_2": 3.4,
+        "extend_3": 3.4,
+        "away_0": 3.4,
+        "away_1": 3.4,
+        "retract_0": 3.4,
+        "retract_1": 3.4,
+        "retract_2": 3.4,
+        "sink_0": 2.9,
+        "sink_1": 2.2,
+        "sink_2": 1.5,
+        "sink_3": 0.8
+      }
+    },
+    "shot": {
+      "file": "basilisk_shot.png",
+      "mask": "basilisk_shot_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "basilisk_shot@2x.png",
+        "mask": "basilisk_shot@2x_mask.png"
+      },
+      "shadow": "basilisk_shot_shadow.png",
+      "shadow_hd": "basilisk_shot_shadow@2x.png",
+      "fw": 354,
+      "fh": 220,
+      "pivot": [
+        177,
+        131
+      ],
+      "rows": 16,
+      "frames": [
+        "shot_0",
+        "shot_1",
+        "shot_2",
+        "shot_3",
+        "shot_4",
+        "shot_5",
+        "shot_6",
+        "shot_7"
+      ],
+      "alt_m": {
+        "shot_0": 3.4,
+        "shot_1": 3.4,
+        "shot_2": 3.4,
+        "shot_3": 3.4,
+        "shot_4": 3.4,
+        "shot_5": 3.4,
+        "shot_6": 3.4,
+        "shot_7": 3.4
+      }
+    },
+    "gun": {
+      "file": "basilisk_gun.png",
+      "mask": "basilisk_gun_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "basilisk_gun@2x.png",
+        "mask": "basilisk_gun@2x_mask.png"
+      },
+      "shadow": "basilisk_gun_shadow.png",
+      "shadow_hd": "basilisk_gun_shadow@2x.png",
+      "fw": 516,
+      "fh": 262,
+      "pivot": [
+        258,
+        175
+      ],
+      "rows": 16,
+      "frames": [
+        "gun_0",
+        "gun_1",
+        "gun_2",
+        "gun_3"
+      ],
+      "alt_m": {
+        "gun_0": 3.4,
+        "gun_1": 3.4,
+        "gun_2": 3.4,
+        "gun_3": 3.4
+      }
+    },
+    "damage": {
+      "file": "basilisk_damage.png",
+      "mask": "basilisk_damage_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "basilisk_damage@2x.png",
+        "mask": "basilisk_damage@2x_mask.png"
+      },
+      "shadow": "basilisk_damage_shadow.png",
+      "shadow_hd": "basilisk_damage_shadow@2x.png",
+      "fw": 244,
+      "fh": 182,
+      "pivot": [
+        122,
+        140
+      ],
+      "rows": 16,
+      "frames": [
+        "dmg1_0",
+        "dmg1_1",
+        "dmg2_0",
+        "dmg2_1",
+        "dmg3_0",
+        "dmg3_1",
+        "crash_0",
+        "crash_1",
+        "crash_2",
+        "crash_3",
+        "crash_4",
+        "crash_5",
+        "crash_6",
+        "crash_7"
+      ],
+      "alt_m": {
+        "dmg1_0": 3.4,
+        "dmg1_1": 3.4,
+        "dmg2_0": 3.4,
+        "dmg2_1": 3.4,
+        "dmg3_0": 3.4,
+        "dmg3_1": 3.4,
+        "crash_0": 3.4,
+        "crash_1": 3.3,
+        "crash_2": 3.0,
+        "crash_3": 2.3,
+        "crash_4": 1.3,
+        "crash_5": -0.1,
+        "crash_6": -0.2,
+        "crash_7": -0.2
+      }
+    }
+  },
+  "sequences": {
+    "idle": {
+      "sheet": "hover",
+      "first": "idle_0",
+      "n": 6,
+      "fps": 8,
+      "loop": true,
+      "note": "hover on the two drop-down lift turbines (hot jets straight down), main engine idling; slight bob"
+    },
+    "slide_l": {
+      "sheet": "hover",
+      "first": "slide_l_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "side-slide left: both turbines tilt to blow right, body leans 5 deg into it"
+    },
+    "slide_r": {
+      "sheet": "hover",
+      "first": "slide_r_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "side-slide right"
+    },
+    "pivot_l": {
+      "sheet": "hover",
+      "first": "pivot_l_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "pivot left on the spot: front turbine tilted one way, rear the other (step the facing while it plays)"
+    },
+    "pivot_r": {
+      "sheet": "hover",
+      "first": "pivot_r_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "pivot right on the spot"
+    },
+    "move": {
+      "sheet": "cruise",
+      "first": "move_0",
+      "n": 4,
+      "fps": 8,
+      "loop": true,
+      "note": "jet-borne cruise: turbines folded in, belly doors shut"
+    },
+    "to_cruise": {
+      "sheet": "cruise",
+      "first": "tocruise_0",
+      "n": 6,
+      "fps": 8,
+      "loop": false,
+      "note": "hover to cruise: main engine runs up, the turbines fold up into the belly and the doors shut; reversed = cruise to hover"
+    },
+    "dash": {
+      "sheet": "cruise",
+      "first": "dash_0",
+      "n": 2,
+      "fps": 10,
+      "loop": true,
+      "note": "full-power dash to an intercept"
+    },
+    "bank_l": {
+      "sheet": "cruise",
+      "first": "bank_l",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "wide fast-jet bank left, 35 deg"
+    },
+    "bank_r": {
+      "sheet": "cruise",
+      "first": "bank_r",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "wide fast-jet bank right"
+    },
+    "break_l": {
+      "sheet": "cruise",
+      "first": "break_l",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "hard break left, 70 deg, after a head-on shot"
+    },
+    "break_r": {
+      "sheet": "cruise",
+      "first": "break_r",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "hard break right"
+    },
+    "dive": {
+      "sheet": "cruise",
+      "first": "dive",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "diving onto a target below"
+    },
+    "climb": {
+      "sheet": "cruise",
+      "first": "climb",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "climbing away after the pass"
+    },
+    "launch": {
+      "sheet": "ramp",
+      "first": "exit_0",
+      "n": 12,
+      "fps": 8,
+      "loop": false,
+      "note": "thrown out of its 60 deg ramp tube by the sled catapult, wings in, engine at full power; pitches over, slides its wings out, flies away (the runtime moves it along the launch line)"
+    },
+    "home": {
+      "sheet": "ramp",
+      "first": "retract_0",
+      "n": 7,
+      "fps": 6,
+      "loop": false,
+      "note": "over its portal on the lift turbines: slides the wings in, then glides nose-down into the ramp tube (the runtime moves it down the tube line)"
+    },
+    "shot": {
+      "sheet": "shot",
+      "first": "shot_0",
+      "n": 8,
+      "fps": 10,
+      "loop": false,
+      "note": "head-on missile shot: side bay doors open, the trapezes swing the missiles out, motors light, they leave forward off the rails, the trapezes and doors close"
+    },
+    "gun": {
+      "sheet": "gun",
+      "first": "gun_0",
+      "n": 4,
+      "fps": 12,
+      "loop": false,
+      "note": "chin gun burst (loop frames 0-2 while firing)"
+    },
+    "dmg1": {
+      "sheet": "damage",
+      "first": "dmg1_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "light damage: grey smoke from the engine bay"
+    },
+    "dmg2": {
+      "sheet": "damage",
+      "first": "dmg2_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "heavy damage: black smoke, sparks, soot"
+    },
+    "dmg3": {
+      "sheet": "damage",
+      "first": "dmg3_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "critical: fire at the right wing root"
+    },
+    "crash": {
+      "sheet": "damage",
+      "first": "crash_0",
+      "n": 8,
+      "fps": 8,
+      "loop": false,
+      "note": "a hit shears the right outer wing panel; it rolls into a spiral and hits; burnt wreck with the panel lying behind it"
+    }
+  },
+  "fx": {
+    "aam": {
+      "file": "basilisk_fx_aam.png",
+      "hd": "basilisk_fx_aam@2x.png",
+      "fw": 300,
+      "fh": 300,
+      "n": 12,
+      "pivot": [
+        150,
+        170
+      ],
+      "fps": 14,
+      "note": "air-to-air missile bursting beside its target; pivot = the target's point in the air (play once)"
+    },
+    "guns": {
+      "file": "basilisk_fx_guns.png",
+      "hd": "basilisk_fx_guns@2x.png",
+      "fw": 180,
+      "fh": 160,
+      "n": 4,
+      "pivot": [
+        90,
+        90
+      ],
+      "fps": 12,
+      "note": "20 mm rounds striking an air target; pivot = the target's point in the air (loop while the gun fires)"
+    },
+    "wash": {
+      "file": "basilisk_fx_wash.png",
+      "hd": "basilisk_fx_wash@2x.png",
+      "fw": 330,
+      "fh": 200,
+      "n": 8,
+      "rows": [
+        "dust",
+        "water",
+        "snow",
+        "leaves"
+      ],
+      "pivot": [
+        165,
+        100
+      ],
+      "fps": 10,
+      "note": "ground ring under the craft when low: drawn at the craft's ground point, alpha fading to 0 by 8 m of height; row by terrain"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+ "done": "fl-seraph-8 overlap round 3. All fixes below are in the three Seraph scripts (backups of the pre-edit scripts in .plan/g13/vtol/floors/tmp/fl-seraph-8/). Detail list: .plan/g13/vtol/floors/tmp/fl-seraph-8/overlaps.md.",
+ "overlaps": [
+  {"id": "O1", "what": "services room jammed into module and tunnel (no walls)", "fix": "room x 3.4..7.0 y -3.9..0 inside own cut-low walls 0.25; rock to x 3.0 / 7.6 and y -4.6; module south edge -5.0; shaft 4.85..6.85 x -3.8..-1.85; lanes x 5.2 / 6.72", "state": "fixed and rendered (module all frames; rooms in progress)"},
+  {"id": "O2", "what": "out lane and dock crossing hidden behind roll door west post and head", "fix": "north wall x 3..11.65 cut low 0.7 m incl. roll door (parent roll_door_cut, ROLL_OPEN; room tube gap [3,12] in module and rooms specs); rooms view: locked low stub, bars, red lamp", "state": "fixed and rendered (module); rooms in progress"},
+  {"id": "O3", "what": "module and Seraph painted over wall strips x 7.25..7.75 and 11..11.65", "fix": "wall tiles removed by the gap; low stubs and low posts drawn in the hall layer", "state": "fixed and rendered (module)"},
+  {"id": "O4", "what": "rooms: portal pocket column at (7,-0.75) in front of the services shaft and rack", "fix": "column removed; shallow cantilever girder x 7.0..10.6 at 15.55..16 m", "state": "fixed in code; rooms frames being rendered now"},
+  {"id": "O5", "what": "rooms badges 1 and 3 nearly on top", "fix": "moved with room layout (1 at 5.85,-2.85,6.6; 3 at 3.8,-1.85,2.3; 4 at 3.77,-3.0,2.7)", "state": "fixed in code; not yet checked on the new rooms sheet"},
+  {"id": "O6", "what": "module gantry south end truck at y -4.6 outside the module, against a parts rack", "fix": "gantry y -13.2..-5.45; rack to x 0..1.4", "state": "fixed and rendered"},
+  {"id": "O7", "what": "pod scissor tables through the cradle edge", "fix": "tables at build line +-1.75 with saddle arms", "state": "fixed and rendered"},
+  {"id": "O8", "what": "tunnel east wall and module east rock inside the cradle tube x 11..19 y -9..-1", "fix": "nothing drawn east of x 11.12 north of the rock rim; one low wall face 11.0..11.12 as the shared tube lining", "state": "partly fixed and rendered; NOT fully removable: fixed roll door x 8..11 (12 m clear) and fixed tube x 11..19 touch; door-lane Seraph pods to x 10.85 sit over the tube lining 10.7..11 in plan"},
+  {"id": "O9", "what": "lock bars in front of the dock and tube gate post (module view)", "fix": "removed in module view", "state": "fixed and rendered"},
+  {"id": "O10", "what": "black gap west of the room where wall tile 3 was", "fix": "cut-rock top triangle x 0.5..3", "state": "fixed and rendered"},
+  {"id": "O11", "what": "module MEDICAL SERVICES LIFT ROOM close-up frames the parts rack, not the room", "fix": "none yet", "state": "not fixed"}
+ ],
+ "footprints": "lift room interior x 3.4..7.0 y -3.9..0; tunnel x 8..11 clear, y -5.0..0, walls 7.6..8.0 and 11.0..11.4 (rock rim only) plus shared face 11.0..11.12; module x -3.5..10.95 y -13.5..-5.0 (56 x 34 m). Gaps: room-tunnel interiors 1.0 tile, room-module 1.1 tile.",
+ "rendered_with_current_scripts": {
+  "seraph_module": "frames 0-47 current except frame 26 (current except the label-1 legend text, re-render queued); sheet and loop GIF (1047 KB, gif_small) written but sheet predates label fix",
+  "seraph_rooms": "frames 0-35 current at 10:26Z, 36-47 rendering now; sheet and GIF old",
+  "seraph (main)": "no change: edits only in SVC_CUT / MODE 1-2 paths; old frames, sheet, GIF (8.8 MB) stand"
+ },
+ "background_queue": "bash job started about 10:20Z: rooms frames 0-47 in 4-frame runs, rooms --sheet, module --frame=26, module --sheet, then writes ALLDONE. Log: .plan/g13/vtol/floors/tmp/fl-seraph-8/render_all.log. Do not edit any Seraph script until ALLDONE.",
+ "left_to_do": [
+  "wait for ALLDONE in render_all.log",
+  "fix O11: in tools/art/g13_floor_seraph_module.gd spec closeups, change the MEDICAL SERVICES close-up at [4.9, -2.5, 1.5] to about [5.2, -1.6, 0.5]",
+  "re-run module sheet: timeout 900 /c/Users/logan/tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -s tools/art/g13_air_floors.gd -- --floor=seraph_module --sheet --out=\"C:/Users/logan/Downloads/Age of Modern War/G11.1_Dev/g11_baseline/game/.plan/g13/vtol/floors/out/seraph_module\" < /dev/null",
+  "GIFs (lossless changed-pixels): python .plan/g13/vtol/floors/tmp/fl-seraph-8/gif_small.py .plan/g13/vtol/floors/out/seraph_rooms floor_seraph_rooms ; and re-run for seraph_module if any module frame changes",
+  "review the new rooms sheet: badges 1-4, the services close-up, girder clear of the lift frame top, loop seam f47 vs f00 (montage: python .plan/g13/vtol/floors/tmp/fl-seraph-8/montage.py <frames dir> <stem> x0 y0 x1 y1 <out.png> 4 0.7)",
+  "run the seven checks per view and report"
+ ],
+ "next_step": "When render_all.log ends with ALLDONE: apply O11, run the module --sheet, then gif_small for seraph_rooms, then review the rooms sheet.",
+ "output_file": "tools/art/g13_floor_seraph.gd, tools/art/g13_floor_seraph_module.gd, tools/art/g13_floor_seraph_rooms.gd"
+}

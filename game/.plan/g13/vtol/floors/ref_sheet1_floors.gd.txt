@@ -1,0 +1,1372 @@
+extends SceneTree
+## G13 slice 5, facility contact sheet 1 (docs/g13/AIR_WING_DESIGNS.md "Art to make" item 2): the five air-wing
+## factory floors. Each is a whole purpose-dug floor (G13_SCOPE FLR-01) in the fixed 20 x 14 hall, drawn the way the
+## bunker view draws a floor (presentation/view/under_floor_view.gd): the game's own g11_bunker tiles, back walls,
+## lips, lift and stairs, with the new machinery modelled in real metres on the G7 mesh kit (the same 64x32 iso
+## projection: 4 m per tile, 9.8 px per metre of height) and the approved aircraft models at true size.
+##
+## Layout proposal, for the owner's check: every air tube stands in the rock right behind a back wall, never inside
+## the hall, so no floor a tube passes loses hall space. The central tube (50 x 50 m) stands behind the west
+## (upper-left) wall, centred on the gap between the lift and the stairs; a factory reaches it through a 4-tile
+## armoured gate. The interceptor ramp tube and the medevac cradle tube stand behind the north (upper-right) wall.
+## The camera sees into a tube over the back wall (the rock is cut at wall height, as the view already draws it) and
+## through the open gate, so the tube layer is rendered on its own and clipped to those two openings.
+##   godot --headless --path . -s tools/art/g13_air_floors.gd -- --floor=<0..4> [--out=<abs dir>]
+##   godot --headless --path . -s tools/art/g13_air_floors.gd -- --sheet [--out=<abs dir>]
+const P = preload("res://tools/art/pix.gd")
+const M = preload("res://tools/art/g7_cn_mesh.gd")
+const L = preload("res://tools/art/g12_lib.gd")
+const C = preload("res://tools/art/g7_cn_lib.gd")
+const FIG = preload("res://tools/art/g7_cn_fig.gd")
+const WY = preload("res://tools/art/g13_wyvern_anim.gd")
+const GR = preload("res://tools/art/g13_gryphon_anim.gd")
+const BA = preload("res://tools/art/g13_basilisk_anim.gd")
+const SE = preload("res://tools/art/g13_seraph_anim.gd")
+const FU = preload("res://tools/art/g13_furies_anim.gd")
+const O2 = preload("res://tools/art/g13_air_option_models.gd")
+
+const ART := "res://assets/art/g11_bunker/"
+const OUT := "res://docs/g13/contact/floors"
+const W := 20
+const D := 14
+const WH := 72.0                 # back wall height, px (as the bunker view)
+const WHM := 72.0 / 9.8          # the same in metres (7.35 m)
+const CW := 1800
+const CH := 960
+const ORG := Vector2(900, 330)   # screen pixel of hall tile (0, 0) at floor level
+const BG := Color("0b0f12")
+const VOID := Color8(9, 11, 13)
+
+const STEEL := Color8(96, 102, 106)
+const STEEL_D := Color8(58, 62, 66)
+const STEEL_L := Color8(146, 152, 152)
+const GUN := Color8(66, 72, 72)
+const YEL := Color8(222, 178, 52)        # work platforms, jigs, cranes (assembly-line yellow)
+const HAZ_K := Color8(36, 36, 34)
+const ORANGE := Color8(212, 112, 40)     # industrial robots
+const LINING := Color8(118, 120, 114)    # tube lining concrete
+const OLIVE := Color8(92, 104, 70)
+const OLIVE_D := Color8(66, 76, 52)
+const RED := Color8(176, 52, 40)
+const WHITE := Color8(214, 216, 208)
+const GLASS := Color8(70, 120, 140)
+const LAMP := Color8(255, 236, 190)
+const DECK := Color8(64, 68, 72)
+const PADC := Color8(196, 92, 52)        # cradle pads
+const MINT := Color8(150, 186, 160)
+const SCREEN := Color8(120, 214, 176)
+const BLUE := Color8(70, 120, 200)
+const GLOW := Color(1.0, 0.86, 0.55, 0.22)
+const PAINT := Color(0.86, 0.68, 0.24, 0.85)
+const PAINT_DIM := Color(0.86, 0.68, 0.24, 0.45)
+const GREENP := Color(0.42, 0.72, 0.5, 0.7)
+
+const WORKER := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(70, 84, 104),
+	"plate": Color8(196, 160, 60), "helm": Color8(214, 178, 60), "visor": Color8(60, 66, 60), "boot": Color8(50, 46, 40),
+	"head": "open", "bulk": 2.0, "web": Color8(196, 160, 60)}
+const MEDIC := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(120, 160, 140),
+	"plate": Color8(200, 204, 198), "helm": Color8(200, 204, 198), "visor": Color8(60, 66, 60), "boot": Color8(60, 60, 58),
+	"head": "open", "bulk": 2.0, "web": Color8(200, 60, 50)}
+const TROOP := GR.KIT
+
+const NAMES := ["UA-01 WYVERN STRIKE FACTORY FLOOR", "UA-02 GRYPHON TRANSPORT FACTORY FLOOR",
+	"UA-05 FURIES DRONE FACTORY FLOOR", "UA-03 BASILISK INTERCEPTOR FACTORY FLOOR", "UA-04 SERAPH MED-BAY FLOOR"]
+const FILES := ["floor_wyvern", "floor_gryphon", "floor_furies", "floor_basilisk", "floor_seraph"]
+
+static var _T: Dictionary = {}
+static var _art: Dictionary = {}
+static var _labels: Array = []
+
+
+func _init() -> void:
+	var out := OUT
+	var which := -1
+	var sheet := false
+	for a in OS.get_cmdline_user_args():
+		var s := String(a)
+		if s.begins_with("--out="):
+			out = s.substr(6)
+		elif s.begins_with("--floor="):
+			which = int(s.substr(8))
+		elif s == "--sheet":
+			sheet = true
+	var dir := ProjectSettings.globalize_path(out) if out.begins_with("res://") else out
+	DirAccess.make_dir_recursive_absolute(dir)
+	_load_art()
+	if which >= 0:
+		var r := build(which)
+		(r.img as Image).save_png(dir.path_join(FILES[which] + ".png"))
+		var f := FileAccess.open(dir.path_join(FILES[which] + ".json"), FileAccess.WRITE)
+		f.store_string(JSON.stringify({"labels": r.labels}))
+		print("G13_AIR_FLOOR %d %s" % [which, FILES[which]])
+	if sheet:
+		_sheet(dir)
+	quit()
+
+
+# ================================================================== art from the game
+static func _load_art() -> void:
+	var man = JSON.parse_string(FileAccess.get_file_as_string(ART + "manifest.json"))
+	_art = {"props": {}, "tiles": {}}
+	for name in man.props:
+		var rec: Dictionary = man.props[name]
+		var im := Image.load_from_file(ProjectSettings.globalize_path(ART + String(rec.file)))
+		im.convert(Image.FORMAT_RGBA8)
+		_art.props[name] = {"img": im, "piv": Vector2(float(rec.pivot[0]), float(rec.pivot[1]))}
+	for kind in man.tiles:
+		var arr: Array = []
+		for v in int(man.tiles[kind]):
+			var im2 := Image.load_from_file(ProjectSettings.globalize_path(ART + "tiles/%s_%d.png" % [kind, v]))
+			im2.convert(Image.FORMAT_RGBA8)
+			arr.append(im2)
+		_art.tiles[kind] = arr
+
+
+static func iso(x: float, y: float, z := 0.0) -> Vector2:
+	return ORG + Vector2((x - y) * 32.0, (x + y) * 16.0 - z)
+
+
+static func _tile(kind: String, x: int, y: int) -> Image:
+	var arr: Array = _art.tiles[kind]
+	var h := posmod(x * 73 + y * 151 + posmod(x * y, 7), 23)
+	return arr[0] if h > arr.size() * 3 else arr[h % arr.size()]
+
+
+static func _wall_deco(i: int) -> String:
+	if i % 5 == 2:
+		return "light"
+	if i % 7 == 4:
+		return "panel"
+	if i % 9 == 6:
+		return "vent"
+	if i % 11 == 8:
+		return "sign"
+	return "pipes" if i % 2 == 0 else "plain"
+
+
+static func _blit(dst: Image, src: Image, at: Vector2, mod := Color.WHITE) -> void:
+	var p := Vector2i(int(round(at.x)), int(round(at.y)))
+	if mod == Color.WHITE:
+		dst.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), p)
+		return
+	var tmp := src.duplicate() as Image
+	for y in tmp.get_height():
+		for x in tmp.get_width():
+			var c := tmp.get_pixel(x, y)
+			if c.a > 0.0:
+				tmp.set_pixel(x, y, Color(c.r * mod.r, c.g * mod.g, c.b * mod.b, c.a * mod.a))
+	dst.blend_rect(tmp, Rect2i(Vector2i.ZERO, tmp.get_size()), p)
+
+
+static func _sprite(dst: Image, name: String, cell: Vector2, z := 0.0) -> void:
+	var rec: Dictionary = _art.props[name]
+	_blit(dst, rec.img, iso(cell.x, cell.y, z) - (rec.piv as Vector2))
+
+
+# ================================================================== world helpers (x, y in tiles; z in metres)
+static func w(v: Vector3) -> Vector3:
+	return Vector3(v.x * 4.0, v.y * 4.0, v.z)
+
+
+static func bx(pt: Dictionary, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, col: Color,
+		ti := Vector3.ZERO, opt := {}) -> void:
+	L.bx(pt, _T, x0 * 4.0, x1 * 4.0, y0 * 4.0, y1 * 4.0, z0, z1, L.rp(col), ti, opt)
+
+
+static func cz(pt: Dictionary, x: float, y: float, z0: float, z1: float, r: float, col: Color, n := 10, r1 := -1.0) -> void:
+	L.cylz(pt, _T, x * 4.0, y * 4.0, z0, z1, r, L.rp(col), n, {}, r1)
+
+
+static func rod(pt: Dictionary, a: Vector3, b: Vector3, r: float, col: Color) -> void:
+	L.rod(pt, _T, w(a), w(b), r, L.rp(col))
+
+
+static func beam(pt: Dictionary, a: Vector3, b: Vector3, bw: float, bh: float, col: Color) -> void:
+	L.beam(pt, _T, w(a), w(b), bw, bh, L.rp(col))
+
+
+static func ln(pt: Dictionary, a: Vector3, b: Vector3, col: Color, nl := Vector3.ZERO) -> void:
+	M.dline(pt, _T, w(a), w(b), col, nl)
+
+
+static func pg(pt: Dictionary, pts: Array, col: Color, nl := Vector3(0, 0, 1)) -> void:
+	var q: Array = []
+	for p in pts:
+		q.append(w(p))
+	M.dpoly(pt, _T, q, col, nl)
+
+
+static func haz(pt: Dictionary, a: Vector3, b: Vector3, n: int, nl: Vector3) -> void:
+	for i in n:
+		ln(pt, a.lerp(b, float(i) / n), a.lerp(b, float(i + 1) / n), YEL if i % 2 == 0 else HAZ_K, nl)
+
+
+static func glow(pt: Dictionary, c: Vector3, r: float, col := GLOW) -> void:
+	var pts: Array = []
+	for i in 10:
+		var t := TAU * i / 10.0
+		pts.append(c + Vector3(cos(t) * r / 4.0, sin(t) * r / 4.0, 0.0))
+	pg(pt, pts, col, Vector3.ZERO)
+
+
+## A standing figure (2D sprite) at tile (x, y), z metres up; k = facing 0..7; fr = FIG frame.
+static func fig(S: Array, kit: Dictionary, x: float, y: float, k: int, fr := "idle", z := 0.0) -> void:
+	var p := w(Vector3(x, y, z))
+	var o: Vector2 = _T.o
+	M.sprite(S, p, func(cv): FIG.draw(cv, kit, k, fr, M.scr_w(o, p).floor()), 1.0, 0.0)
+
+
+static func mark(n: int, x: float, y: float, z: float, text: String) -> void:
+	_labels.append({"n": n, "at": [x, y, z], "text": text})
+
+
+# ================================================================== generic machinery
+## Yellow work platform: grated deck h m up on legs, hand rail, a stair at the low-x end.
+static func platform(pt: Dictionary, x0: float, x1: float, y0: float, y1: float, h: float, stair := true) -> void:
+	bx(pt, x0, x1, y0, y1, h - 0.18, h, STEEL_D)
+	for p in [Vector2(x0 + 0.05, y0 + 0.05), Vector2(x1 - 0.1, y0 + 0.05), Vector2(x0 + 0.05, y1 - 0.1), Vector2(x1 - 0.1, y1 - 0.1),
+			Vector2((x0 + x1) * 0.5, y0 + 0.05), Vector2((x0 + x1) * 0.5, y1 - 0.1)]:
+		bx(pt, p.x, p.x + 0.05, p.y, p.y + 0.05, 0.0, h - 0.18, YEL)
+	var r := h + 1.0
+	for e in [[Vector3(x0, y0, r), Vector3(x1, y0, r)], [Vector3(x1, y0, r), Vector3(x1, y1, r)], [Vector3(x0, y1, r), Vector3(x1, y1, r)]]:
+		ln(pt, e[0], e[1], YEL)
+		ln(pt, (e[0] as Vector3) - Vector3(0, 0, 0.5), (e[1] as Vector3) - Vector3(0, 0, 0.5), YEL)
+	var n := int((x1 - x0) / 0.5)
+	for i in n + 1:
+		var x := lerpf(x0, x1, float(i) / maxf(1.0, n))
+		ln(pt, Vector3(x, y1, h), Vector3(x, y1, r), YEL)
+		ln(pt, Vector3(x, y0, h), Vector3(x, y0, r), YEL)
+	if stair:
+		var sx := x0 - 0.55
+		bx(pt, sx, x0, y0 + 0.05, y0 + 0.3, 0.0, h * 0.5, YEL, Vector3(0.0, 0.0, 0.0))
+		for i in 6:
+			var t := float(i) / 6.0
+			bx(pt, sx + 0.55 * t, sx + 0.55 * t + 0.1, y0 + 0.05, y0 + 0.3, 0.0, h * (t + 0.16), STEEL)
+
+
+## Goliath gantry crane: A-frame legs at the two y ends, a box girder across at x = xc, a hoist trolley at yt with
+## its hook block hanging to zh.
+static func gantry(pt: Dictionary, xc: float, y0: float, y1: float, h: float, yt: float, zh: float) -> void:
+	for y in [y0, y1]:
+		rod(pt, Vector3(xc - 0.5, y, 0.0), Vector3(xc - 0.05, y, h), 0.18, YEL)
+		rod(pt, Vector3(xc + 0.5, y, 0.0), Vector3(xc + 0.05, y, h), 0.18, YEL)
+		bx(pt, xc - 0.6, xc + 0.6, y - 0.1, y + 0.1, 0.0, 0.5, STEEL_D)   # end truck on its floor rail
+	bx(pt, xc - 0.15, xc + 0.15, y0 - 0.15, y1 + 0.15, h, h + 0.7, YEL)
+	haz(pt, Vector3(xc + 0.15, y0, h + 0.35), Vector3(xc + 0.15, y1, h + 0.35), 16, Vector3(1, 0, 0))
+	bx(pt, xc - 0.22, xc + 0.22, yt - 0.25, yt + 0.25, h - 0.6, h, STEEL)
+	ln(pt, Vector3(xc - 0.05, yt, h - 0.6), Vector3(xc - 0.05, yt, zh + 0.3), HAZ_K)
+	ln(pt, Vector3(xc + 0.05, yt, h - 0.6), Vector3(xc + 0.05, yt, zh + 0.3), HAZ_K)
+	bx(pt, xc - 0.08, xc + 0.08, yt - 0.08, yt + 0.08, zh, zh + 0.35, YEL)
+
+
+## Six-axis industrial robot at tile (x, y): base, turret turned to yaw, shoulder, upper arm, forearm, wrist.
+static func robot(pt: Dictionary, x: float, y: float, yaw: float, reach := 1.0) -> void:
+	cz(pt, x, y, 0.0, 0.45, 0.42, STEEL_D, 10)
+	cz(pt, x, y, 0.45, 1.0, 0.34, ORANGE, 10)
+	var sh := Vector3(x, y, 1.15)
+	var d := Vector3(cos(yaw), sin(yaw), 0.0)
+	var el := sh + Vector3(d.x * 0.15 * reach, d.y * 0.15 * reach, 1.1)
+	var wr := el + Vector3(d.x * 0.32 * reach, d.y * 0.32 * reach, -0.55)
+	beam(pt, sh, el, 0.32, 0.34, ORANGE)
+	beam(pt, el, wr, 0.24, 0.26, ORANGE)
+	rod(pt, wr, wr - Vector3(0, 0, 0.35), 0.08, STEEL_L)
+
+
+## Belt conveyor along x from x0 to x1 at y (w metres wide), deck at h.
+static func conveyor(pt: Dictionary, x0: float, x1: float, y: float, wd: float, h := 0.85) -> void:
+	var hw := wd / 8.0
+	bx(pt, x0, x1, y - hw, y + hw, h - 0.25, h, GUN)
+	pg(pt, [Vector3(x0, y - hw * 0.8, h + 0.01), Vector3(x1, y - hw * 0.8, h + 0.01), Vector3(x1, y + hw * 0.8, h + 0.01),
+		Vector3(x0, y + hw * 0.8, h + 0.01)], HAZ_K)
+	var n := int((x1 - x0) / 1.2)
+	for i in n + 1:
+		var x := lerpf(x0 + 0.05, x1 - 0.1, float(i) / maxf(1.0, n))
+		bx(pt, x, x + 0.06, y - hw, y - hw + 0.06, 0.0, h - 0.25, STEEL_D)
+		bx(pt, x, x + 0.06, y + hw - 0.06, y + hw, 0.0, h - 0.25, STEEL_D)
+
+
+## Shelving rack along x: uprights, shelves at 1.2 m steps up to h, boxes.
+static func rack(pt: Dictionary, x0: float, x1: float, y0: float, y1: float, h: float, cols: Array, seed := 1) -> void:
+	var lv := int(h / 1.2)
+	for i in int((x1 - x0) / 0.6) + 1:
+		var x := minf(x0 + i * 0.6, x1 - 0.04)
+		bx(pt, x, x + 0.04, y0, y0 + 0.04, 0.0, h, BLUE)
+		bx(pt, x, x + 0.04, y1 - 0.04, y1, 0.0, h, BLUE)
+	for l in lv:
+		var z := 0.15 + l * 1.2
+		bx(pt, x0, x1, y0, y1, z, z + 0.08, STEEL)
+		var bxn := int((x1 - x0) / 0.32)
+		for j in bxn:
+			var hsh := posmod(seed * 31 + l * 17 + j * 7, 11)
+			if hsh < 3:
+				continue
+			var bx0 := x0 + j * 0.32 + 0.03
+			bx(pt, bx0, bx0 + 0.26, y0 + 0.05, y1 - 0.05, z + 0.08, z + 0.08 + 0.45 + 0.1 * (hsh % 4),
+				cols[hsh % cols.size()])
+
+
+## Glass control booth: steel base, window band, roof, consoles inside.
+static func booth(pt: Dictionary, x0: float, x1: float, y0: float, y1: float, face: Vector3) -> void:
+	bx(pt, x0, x1, y0, y1, 0.0, 1.1, STEEL_D)
+	bx(pt, x0, x1, y0, y1, 2.6, 2.9, STEEL)
+	for p in [Vector2(x0, y0), Vector2(x1 - 0.06, y0), Vector2(x0, y1 - 0.06), Vector2(x1 - 0.06, y1 - 0.06)]:
+		bx(pt, p.x, p.x + 0.06, p.y, p.y + 0.06, 1.1, 2.6, STEEL)
+	# window panes as see-through glass on the two faces toward the camera
+	pg(pt, [Vector3(x1, y0, 1.15), Vector3(x1, y1, 1.15), Vector3(x1, y1, 2.55), Vector3(x1, y0, 2.55)], Color(0.45, 0.7, 0.8, 0.35), Vector3(1, 0, 0))
+	pg(pt, [Vector3(x0, y1, 1.15), Vector3(x1, y1, 1.15), Vector3(x1, y1, 2.55), Vector3(x0, y1, 2.55)], Color(0.45, 0.7, 0.8, 0.35), Vector3(0, 1, 0))
+	bx(pt, x0 + 0.1, x1 - 0.1, (y0 + y1) * 0.5 - 0.12, (y0 + y1) * 0.5 + 0.12, 1.1, 1.9, GUN)
+	pg(pt, [Vector3(x0 + 0.15, (y0 + y1) * 0.5 + 0.13, 1.6), Vector3(x1 - 0.15, (y0 + y1) * 0.5 + 0.13, 1.6),
+		Vector3(x1 - 0.15, (y0 + y1) * 0.5 + 0.13, 1.85), Vector3(x0 + 0.15, (y0 + y1) * 0.5 + 0.13, 1.85)], SCREEN, Vector3(0, 1, 0))
+
+
+## Missile on a ground cradle, along x, length ln m.
+static func missile(pt: Dictionary, x: float, y: float, z: float, lnm: float, r: float, band: Color) -> void:
+	var T2 := M.sub(_T, w(Vector3(x, y, z)), 0.0)
+	L.cylf(pt, T2, -lnm * 0.5, lnm * 0.5 - r * 2.0, r, 0.0, L.rp(WHITE), 10)
+	L.cylf(pt, T2, lnm * 0.5 - r * 2.0, lnm * 0.5, r, 0.0, L.rp(WHITE), 10, {}, 0.02)
+	L.cylf(pt, T2, lnm * 0.12, lnm * 0.2, r + 0.01, 0.0, L.rp(band), 10)
+	L.bx(pt, T2, -lnm * 0.5, -lnm * 0.5 + 0.35, -0.02, 0.02, -r * 1.8, r * 1.8, L.rp(WHITE))
+	L.bx(pt, T2, -lnm * 0.5, -lnm * 0.5 + 0.35, -r * 1.8, r * 1.8, -0.02, 0.02, L.rp(WHITE))
+
+
+## Tow tractor (carrier "mule"): low yellow body, cab, four wheels. Facing yaw.
+static func tug(S: Array, x: float, y: float, yaw: float) -> void:
+	var pt := M.part(S, 1)
+	var T2 := M.sub(_T, w(Vector3(x, y, 0.0)), yaw)
+	L.bx(pt, T2, -1.6, 1.6, -0.9, 0.9, 0.3, 1.0, L.rp(YEL), Vector3(0.15, 0.15, 0.0))
+	L.bx(pt, T2, -1.4, -0.4, -0.7, 0.7, 1.0, 1.9, L.rp(STEEL_D))
+	M.dpoly(pt, T2, [Vector3(-0.38, -0.6, 1.15), Vector3(-0.38, 0.6, 1.15), Vector3(-0.38, 0.6, 1.8), Vector3(-0.38, -0.6, 1.8)], GLASS, Vector3(1, 0, 0))
+	for p in [Vector2(-1.0, -0.95), Vector2(1.0, -0.95), Vector2(-1.0, 0.95), Vector2(1.0, 0.95)]:
+		L.wheel(S, T2, p.x, p.y, 0.35, 0.3)
+
+
+## Light 4x4 (troop transport's vehicle load): low body, roll cage, four wheels. Facing yaw.
+static func ltv(S: Array, x: float, y: float, yaw: float) -> void:
+	var pt := M.part(S, 1)
+	var T2 := M.sub(_T, w(Vector3(x, y, 0.0)), yaw)
+	L.bx(pt, T2, -2.2, 2.2, -1.0, 1.0, 0.45, 1.15, L.rp(OLIVE), Vector3(0.4, 0.1, 0.0))
+	L.bx(pt, T2, 1.0, 2.2, -0.9, 0.9, 1.15, 1.35, L.rp(OLIVE_D), Vector3(0.4, 0.0, 0.0))
+	for s in [-1.0, 1.0]:
+		L.rod(pt, T2, Vector3(-1.6, s * 0.85, 1.15), Vector3(-1.4, s * 0.8, 2.0), 0.05, L.rp(OLIVE_D))
+		L.rod(pt, T2, Vector3(0.4, s * 0.85, 1.15), Vector3(0.2, s * 0.8, 2.0), 0.05, L.rp(OLIVE_D))
+	L.bx(pt, T2, -1.55, 0.3, -0.85, 0.85, 1.95, 2.05, L.rp(OLIVE_D))
+	for p in [Vector2(-1.4, -1.0), Vector2(1.4, -1.0), Vector2(-1.4, 1.0), Vector2(1.4, 1.0)]:
+		L.wheel(S, T2, p.x, p.y, 0.45, 0.35)
+
+
+## Stretcher trolley (gurney) along yaw at tile (x, y); `occ` puts a patient on it.
+static func gurney(S: Array, x: float, y: float, yaw: float, occ: bool) -> void:
+	var pt := M.part(S, 1)
+	var T2 := M.sub(_T, w(Vector3(x, y, 0.0)), yaw)
+	L.bx(pt, T2, -1.0, 1.0, -0.33, 0.33, 0.78, 0.9, L.rp(STEEL_L))
+	L.bx(pt, T2, -0.95, 0.95, -0.3, 0.3, 0.9, 0.98, L.rp(WHITE))
+	for p in [Vector2(-0.85, -0.25), Vector2(0.85, -0.25), Vector2(-0.85, 0.25), Vector2(0.85, 0.25)]:
+		L.bx(pt, T2, p.x - 0.03, p.x + 0.03, p.y - 0.03, p.y + 0.03, 0.1, 0.78, L.rp(STEEL))
+	if occ:
+		L.bx(pt, T2, -0.75, 0.55, -0.2, 0.2, 0.98, 1.18, L.rp(Color8(120, 140, 160)))   # blanket
+		L.cylz(pt, T2, 0.72, 0.0, 0.98, 1.2, 0.13, L.rp(Color8(196, 160, 130)), 8)   # head
+
+
+# ================================================================== shell: rock, tubes, hall floor, walls, lips
+## Tube description: {axis "w"|"n", rect [x0, x1, y0, y1] (tiles, behind the wall), gate [g0, g1] (or []), deep}.
+static func _opening(t: Dictionary) -> PackedVector2Array:
+	var r: Array = t.rect
+	var top: float = WH if not t.has("top") else float(t.top)
+	return PackedVector2Array([iso(r[0], r[2], top), iso(r[1], r[2], top), iso(r[1], r[3], top), iso(r[0], r[3], top)])
+
+
+static func _gate_quad(t: Dictionary) -> PackedVector2Array:
+	var g: Array = t.gate
+	if g.is_empty():
+		return PackedVector2Array()
+	if String(t.axis) == "w":
+		return PackedVector2Array([iso(0, g[0], 0), iso(0, g[1], 0), iso(0, g[1], WH), iso(0, g[0], WH)])
+	return PackedVector2Array([iso(g[0], 0, 0), iso(g[1], 0, 0), iso(g[1], 0, WH), iso(g[0], 0, WH)])
+
+
+static func _in_rect(t: Dictionary, x: int, y: int) -> bool:
+	var r: Array = t.rect
+	return x >= float(r[0]) - 0.01 and x + 1 <= float(r[1]) + 0.01 and y >= float(r[2]) - 0.01 and y + 1 <= float(r[3]) + 0.01
+
+
+static func _rock(img: Image, tubes: Array) -> void:
+	for y in range(-14, D + 1):
+		for x in range(-15, W + 1):
+			if x >= 0 and y >= 0:
+				continue
+			var skip := false
+			for t in tubes:
+				if _in_rect(t, x, y):
+					skip = true
+			if skip:
+				continue
+			var d := maxi(-x, -y)
+			if 1.05 - float(d) * 0.15 <= 0.0:
+				continue
+			var a := clampf(1.05 - float(d) * 0.15, 0.0, 1.0)   # the bunker view's own fade
+			_blit(img, _tile("rock", x, y), iso(x, y, WH) - Vector2(32, 0), Color(0.78, 0.78, 0.78, a))
+
+
+## The tube's lining: the two far walls (the only ones facing the camera), darker with depth, ring ledges at the
+## floor levels, guide rails and lamps; the passage through the 1-tile rock rim to the gate.
+static func _shaft(S: Array, t: Dictionary) -> void:
+	var r: Array = t.rect
+	var x0: float = r[0]
+	var x1: float = r[1]
+	var y0: float = r[2]
+	var y1: float = r[3]
+	var pt := M.part(S, 0)
+	if String(t.get("kind", "shaft")) == "ramp":
+		_passage(pt, t)
+		return
+	var bands := [[WHM, 0.0, 1.0], [0.0, -6.0, 0.78], [-6.0, -12.0, 0.55], [-12.0, -20.0, 0.36], [-20.0, -30.0, 0.2], [-30.0, -40.0, 0.1]]
+	var bottom := -40.0 if bool(t.get("deep", true)) else -1.0
+	for b in bands:
+		if float(b[1]) < bottom - 0.01:
+			continue
+		var col: Color = LINING.darkened(1.0 - float(b[2]))
+		bx(pt, x0 - 0.5, x0, y0 - 0.5, y1, b[1], b[0], col, Vector3.ZERO, {"edge": false})
+		bx(pt, x0, x1, y0 - 0.5, y0, b[1], b[0], col, Vector3.ZERO, {"edge": false})
+	# ring ledges at this floor and the floors below (12 m apart), each a grated catwalk with a rail
+	for lv in [0.0, -12.0, -24.0, -36.0]:
+		if lv < bottom:
+			continue
+		var k := 1.0 if lv == 0.0 else clampf(0.8 + lv / 40.0, 0.15, 1.0)
+		bx(pt, x0, x0 + 0.35, y0, y1, lv - 0.3, lv, STEEL_D.darkened(1.0 - k))
+		bx(pt, x0 + 0.35, x1, y0, y0 + 0.35, lv - 0.3, lv, STEEL_D.darkened(1.0 - k))
+		ln(pt, Vector3(x0 + 0.35, y0 + 0.35, lv + 1.0), Vector3(x0 + 0.35, y1, lv + 1.0), YEL.darkened(1.0 - k))
+		ln(pt, Vector3(x0 + 0.35, y0 + 0.35, lv + 1.0), Vector3(x1, y0 + 0.35, lv + 1.0), YEL.darkened(1.0 - k))
+		haz(pt, Vector3(x0, y0, lv + 0.05), Vector3(x0, y1, lv + 0.05), int((y1 - y0) * 2.0), Vector3(1, 0, 0))
+		haz(pt, Vector3(x0, y0, lv + 0.05), Vector3(x1, y0, lv + 0.05), int((x1 - x0) * 2.0), Vector3(0, 1, 0))
+	# guide rails (vertical) and lamps on the two far walls
+	var n := int(y1 - y0)
+	for i in n + 1:
+		var y := lerpf(y0 + 0.3, y1 - 0.3, float(i) / maxf(1.0, n))
+		ln(pt, Vector3(x0 + 0.01, y, bottom), Vector3(x0 + 0.01, y, WHM), STEEL_D, Vector3(1, 0, 0))
+		if i % 3 == 1:
+			for lz in [5.0, -7.0, -19.0]:
+				if lz < bottom:
+					continue
+				pg(pt, [Vector3(x0 + 0.02, y - 0.1, lz), Vector3(x0 + 0.02, y + 0.1, lz), Vector3(x0 + 0.02, y + 0.1, lz + 0.35),
+					Vector3(x0 + 0.02, y - 0.1, lz + 0.35)], LAMP.darkened(clampf(-lz / 30.0, 0.0, 0.7)), Vector3(1, 0, 0))
+	n = int(x1 - x0)
+	for i in n + 1:
+		var x := lerpf(x0 + 0.3, x1 - 0.3, float(i) / maxf(1.0, n))
+		ln(pt, Vector3(x, y0 + 0.01, bottom), Vector3(x, y0 + 0.01, WHM), STEEL_D, Vector3(0, 1, 0))
+		if i % 3 == 1:
+			for lz in [5.0, -7.0, -19.0]:
+				if lz < bottom:
+					continue
+				pg(pt, [Vector3(x - 0.1, y0 + 0.02, lz), Vector3(x + 0.1, y0 + 0.02, lz), Vector3(x + 0.1, y0 + 0.02, lz + 0.35),
+					Vector3(x - 0.1, y0 + 0.02, lz + 0.35)], LAMP.darkened(clampf(-lz / 30.0, 0.0, 0.7)), Vector3(0, 1, 0))
+	_passage(pt, t)
+
+
+## The passage through the 1-tile rock rim to the gate: its far side wall and floor.
+static func _passage(pt: Dictionary, t: Dictionary) -> void:
+	var g: Array = t.gate
+	if not g.is_empty():
+		if String(t.axis) == "w":
+			bx(pt, -1.0, 0.0, g[0] - 0.4, g[0], 0.0, WHM, LINING)
+			bx(pt, -1.05, 0.0, g[0], g[1], -0.6, 0.0, CONC_FLOOR)
+			haz(pt, Vector3(-1.0, g[0], 0.02), Vector3(-1.0, g[1], 0.02), 8, Vector3(0, 0, 1))
+		else:
+			bx(pt, g[0] - 0.4, g[0], -1.0, 0.0, 0.0, WHM, LINING)
+			bx(pt, g[0], g[1], -1.05, 0.0, -0.6, 0.0, CONC_FLOOR)
+			haz(pt, Vector3(g[0], -1.0, 0.02), Vector3(g[1], -1.0, 0.02), 8, Vector3(0, 0, 1))
+
+const CONC_FLOOR := Color8(104, 108, 104)
+
+
+## Render a scene onto a full-size transparent canvas (optional ground shadow + sel-out outline).
+static func _render(S: Array, shadow: bool, seed: int) -> Image:
+	var cv = P.Canvas.new(CW, CH)
+	if shadow:
+		M.shadow(cv, S, ORG)
+	M.render_z(cv, S, ORG, seed)
+	C.selout(cv)
+	return cv.img
+
+
+## Composite the tube layer into img, clipped to what the camera sees: the opening in the cut rock and the gate.
+static func _clip_blend(img: Image, layer: Image, polys: Array) -> void:
+	var mk = P.Canvas.new(CW, CH)
+	for q in polys:
+		if (q as PackedVector2Array).size() >= 3:
+			mk.poly(q, Color.WHITE)
+	var u: Rect2i = mk.img.get_used_rect()
+	for y in range(u.position.y, u.end.y):
+		for x in range(u.position.x, u.end.x):
+			if mk.img.get_pixel(x, y).a < 0.5:
+				continue
+			var c := layer.get_pixel(x, y)
+			var base := VOID if c.a <= 0.0 else VOID.blend(c)
+			img.set_pixel(x, y, base)
+
+
+static func _hall(img: Image, gates: Dictionary) -> void:
+	_sprite(img, "lift_pit", Vector2(1, 1))
+	_sprite(img, "stairs", Vector2(1, 9))
+	for y in D:
+		for x in W:
+			if Rect2i(1, 1, 4, 4).has_point(Vector2i(x, y)) or Rect2i(1, 9, 2, 3).has_point(Vector2i(x, y)):
+				continue
+			_blit(img, _tile("conc", x, y), iso(x, y) - Vector2(32, 0))
+
+
+static func _lips(img: Image) -> void:
+	for x in W:
+		_sprite(img, "lip_y", Vector2(x, D - 1))
+	for y in D:
+		_sprite(img, "lip_x", Vector2(W - 1, y))
+
+
+## Back walls with gate gaps (gates: {"w": [y0, y1], "n": [x0, x1]} in whole tiles), corner, stair rail, lift.
+static func _walls(img: Image, gates: Dictionary) -> void:
+	_sprite(img, "wall_corner", Vector2.ZERO)
+	var gn: Array = gates.get("n", [])
+	var gw: Array = gates.get("w", [])
+	for x in W:
+		if not gn.is_empty() and x >= int(gn[0]) and x < int(gn[1]):
+			continue
+		_sprite(img, "wall_x_" + _wall_deco(x), Vector2(x, 0))
+	for y in D:
+		if not gw.is_empty() and y >= int(gw[0]) and y < int(gw[1]):
+			continue
+		_sprite(img, "wall_y_" + _wall_deco(y + 3), Vector2(0, y))
+	_sprite(img, "stairs_rail", Vector2(1, 9))
+	_sprite(img, "lift_cabin", Vector2(1, 1))
+	_sprite(img, "lift_rim", Vector2(1, 1))
+
+
+## Painted floor markings onto img (lines in tile coords at z = 0).
+static func _paint(img: Image, segs: Array) -> void:
+	var cv = P.Canvas.new(CW, CH)
+	for s in segs:
+		var col: Color = s[2]
+		var a: Vector2 = iso(s[0].x, s[0].y)
+		var b: Vector2 = iso(s[1].x, s[1].y)
+		cv.line(int(a.x), int(a.y), int(b.x), int(b.y), col)
+		cv.line(int(a.x), int(a.y) + 1, int(b.x), int(b.y) + 1, col)
+	var u: Rect2i = cv.img.get_used_rect()
+	img.blend_rect(cv.img, u, u.position)
+
+
+static func rect_segs(x0: float, y0: float, x1: float, y1: float, col: Color, dash := 0.0) -> Array:
+	var out: Array = []
+	var pts := [Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)]
+	for i in 4:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[(i + 1) % 4]
+		if dash <= 0.0:
+			out.append([a, b, col])
+			continue
+		var n := int(a.distance_to(b) / dash)
+		for k in n:
+			if k % 2 == 0:
+				out.append([a.lerp(b, float(k) / n), a.lerp(b, float(k + 1) / n), col])
+	return out
+
+
+static func hatch_segs(x0: float, y0: float, x1: float, y1: float, col: Color, step := 0.35) -> Array:
+	var out := rect_segs(x0, y0, x1, y1, col)
+	var t := 0.0
+	while t < (x1 - x0) + (y1 - y0):
+		var a := Vector2(x0 + t, y0)
+		var b := Vector2(x0, y0 + t)
+		if a.x > x1:
+			a = Vector2(x1, y0 + (a.x - x1))
+		if b.y > y1:
+			b = Vector2(x0 + (b.y - y1), y1)
+		out.append([a, b, col])
+		t += step
+	return out
+
+
+# ================================================================== a floor
+## Builds floor i. Returns {img, labels}.
+static func build(i: int) -> Dictionary:
+	_labels = []
+	_T = M.pose(ORG, 0.0)
+	O2.air = false
+	var spec: Dictionary = [_wyvern, _gryphon, _furies, _basilisk, _seraph][i].call()
+	var img := Image.create(CW, CH, false, Image.FORMAT_RGBA8)
+	img.fill(BG)
+	var tubes: Array = spec.tubes
+	_rock(img, tubes)
+	for t in tubes:
+		var St: Array = []
+		_shaft(St, t)
+		(spec.tube_build as Callable).call(St, t)
+		var layer := _render(St, false, 7 + i)
+		_clip_blend(img, layer, [_opening(t), _gate_quad(t)])
+		# the cut rim of the opening: a light far edge, a dark near edge
+		var q := _opening(t)
+		var cv = P.Canvas.new(CW, CH)
+		cv.line(int(q[0].x), int(q[0].y), int(q[1].x), int(q[1].y), Color8(150, 146, 132))
+		cv.line(int(q[0].x), int(q[0].y), int(q[3].x), int(q[3].y), Color8(150, 146, 132))
+		cv.line(int(q[1].x), int(q[1].y), int(q[2].x), int(q[2].y), Color8(30, 28, 26))
+		cv.line(int(q[3].x), int(q[3].y), int(q[2].x), int(q[2].y), Color8(30, 28, 26))
+		img.blend_rect(cv.img, Rect2i(0, 0, CW, CH), Vector2i.ZERO)
+	_hall(img, spec.gates)
+	_paint(img, spec.paint)
+	_lips(img)
+	_walls(img, spec.gates)
+	var Sh: Array = []
+	(spec.hall_build as Callable).call(Sh)
+	_blit(img, _render(Sh, true, 3 + i), Vector2.ZERO)
+	return {"img": img, "labels": _labels.duplicate(true)}
+
+
+# ---------------------------------------------------------------- the slide-out deck (strike + transport)
+## Rails from the gate across the hall, the base carriage at the gate, its middle stage run out through the gate
+## and the top deck at the tube centre. Split at the wall plane: hall parts to ptH, tube parts to ptT.
+static func _deck_hall(S: Array, yc: float, hw: float, rail_x1: float, base_x1: float) -> void:
+	var gm := M.part(S, -1)
+	for ry in [yc - hw * 0.62, yc + hw * 0.62]:
+		pg(gm, [Vector3(0.0, ry - 0.09, 0.0), Vector3(rail_x1, ry - 0.09, 0.0), Vector3(rail_x1, ry + 0.09, 0.0), Vector3(0.0, ry + 0.09, 0.0)], HAZ_K)
+		ln(gm, Vector3(0.0, ry, 0.02), Vector3(rail_x1, ry, 0.02), STEEL_L, Vector3(0, 0, 1))
+	pg(gm, [Vector3(0.0, yc - 0.06, 0.0), Vector3(rail_x1, yc - 0.06, 0.0), Vector3(rail_x1, yc + 0.06, 0.0), Vector3(0.0, yc + 0.06, 0.0)], STEEL_D)
+	var x := 0.3
+	while x < rail_x1:
+		ln(gm, Vector3(x, yc - 0.03, 0.01), Vector3(x, yc + 0.03, 0.01), STEEL_L, Vector3(0, 0, 1))   # drive rack teeth
+		x += 0.25
+	var pt := M.part(S, 1)
+	# sill rollers in the gate
+	for i in 7:
+		var y := lerpf(yc - hw + 0.2, yc + hw - 0.2, i / 6.0)
+		bx(pt, 0.0, 0.45, y - 0.12, y + 0.12, 0.0, 0.5, STEEL)
+	# base carriage: drive bogies, frame, counterweight
+	bx(pt, 0.5, base_x1, yc - hw, yc + hw, 0.15, 1.05, STEEL_D)
+	for p in [0.9, base_x1 - 0.5]:
+		for s in [-1.0, 1.0]:
+			bx(pt, p - 0.3, p + 0.3, yc + s * hw * 0.62 - 0.15, yc + s * hw * 0.62 + 0.15, 0.0, 0.5, GUN)
+	bx(pt, base_x1 - 1.4, base_x1 - 0.2, yc - hw + 0.15, yc + hw - 0.15, 1.05, 2.6, GUN)
+	haz(pt, Vector3(base_x1 - 0.2, yc - hw + 0.15, 2.0), Vector3(base_x1 - 0.2, yc + hw - 0.15, 2.0), 10, Vector3(1, 0, 0))
+	haz(pt, Vector3(base_x1 - 0.2, yc - hw + 0.15, 1.6), Vector3(base_x1 - 0.2, yc + hw - 0.15, 1.6), 10, Vector3(1, 0, 0))
+	pg(pt, [Vector3(base_x1 - 1.4, yc + hw - 0.15, 1.3), Vector3(base_x1 - 0.2, yc + hw - 0.15, 1.3), Vector3(base_x1 - 0.2, yc + hw - 0.15, 2.4),
+		Vector3(base_x1 - 1.4, yc + hw - 0.15, 2.4)], YEL, Vector3(0, 1, 0))
+	# middle stage: two box girders out of the base, through the gate
+	for s in [-1.0, 1.0]:
+		bx(pt, 0.0, base_x1 - 1.5, yc + s * hw * 0.55 - 0.18, yc + s * hw * 0.55 + 0.18, 1.05, 1.75, YEL)
+	haz(pt, Vector3(0.0, yc + hw * 0.55 + 0.18, 1.4), Vector3(base_x1 - 1.5, yc + hw * 0.55 + 0.18, 1.4), 16, Vector3(0, 1, 0))
+
+
+static func _deck_tube(S: Array, yc: float, hw: float, xc: float, half: float) -> void:
+	var pt := M.part(S, 1)
+	for s in [-1.0, 1.0]:
+		bx(pt, xc + half - 1.0, 0.0, yc + s * hw * 0.55 - 0.18, yc + s * hw * 0.55 + 0.18, 1.05, 1.75, YEL)
+	bx(pt, xc - half, xc + half, yc - hw, yc + hw, 1.75, 2.0, DECK)
+	bx(pt, xc - half, xc - half + 0.2, yc - hw, yc + hw, 2.0, 2.5, YEL)   # end stop
+	haz(pt, Vector3(xc - half, yc + hw, 1.9), Vector3(xc + half, yc + hw, 1.9), int(half * 6.0), Vector3(0, 1, 0))
+	# jet-blast panels under the lift points, tie-down grid
+	pg(pt, [Vector3(xc - 1.2, yc - 0.9, 2.01), Vector3(xc + 1.2, yc - 0.9, 2.01), Vector3(xc + 1.2, yc + 0.9, 2.01), Vector3(xc - 1.2, yc + 0.9, 2.01)], Color8(92, 98, 100))
+	var gx := xc - half + 0.4
+	while gx < xc + half - 0.2:
+		var gy := yc - hw + 0.3
+		while gy < yc + hw - 0.2:
+			pg(pt, [Vector3(gx - 0.04, gy - 0.04, 2.02), Vector3(gx + 0.04, gy - 0.04, 2.02), Vector3(gx + 0.04, gy + 0.04, 2.02),
+				Vector3(gx - 0.04, gy + 0.04, 2.02)], STEEL_L)
+			gy += 0.5
+		gx += 0.5
+
+
+static func _gate_frame(S: Array, axis: String, g0: float, g1: float, lamp := true) -> void:
+	var pt := M.part(S, 1)
+	if axis == "w":
+		bx(pt, -0.5, 0.25, g0 - 0.35, g0, 0.0, WHM + 0.15, STEEL_D)
+		bx(pt, -0.5, 0.25, g1, g1 + 0.35, 0.0, WHM + 0.15, STEEL_D)
+		bx(pt, -0.5, 0.25, g0 - 0.35, g1 + 0.35, WHM - 0.5, WHM + 0.15, STEEL_D)
+		haz(pt, Vector3(0.25, g1 + 0.02, 0.0), Vector3(0.25, g1 + 0.02, WHM - 0.8), 14, Vector3(1, 0, 0))
+		haz(pt, Vector3(0.25, g0 - 0.35, WHM - 0.4), Vector3(0.25, g1 + 0.35, WHM - 0.4), 20, Vector3(1, 0, 0))
+		# blast-door leaves, slid into the wall pockets: their edges show in the jambs
+		bx(pt, -0.35, 0.05, g1 + 0.35, g1 + 0.55, 0.0, WHM - 0.8, GUN)
+		if lamp:
+			bx(pt, 0.25, 0.45, (g0 + g1) * 0.5 - 0.15, (g0 + g1) * 0.5 + 0.15, WHM - 0.75, WHM - 0.45, RED)
+			glow(pt, Vector3(0.5, (g0 + g1) * 0.5, WHM - 0.6), 1.4, Color(1.0, 0.3, 0.2, 0.25))
+	else:
+		bx(pt, g0 - 0.35, g0, -0.5, 0.25, 0.0, WHM + 0.15, STEEL_D)
+		bx(pt, g1, g1 + 0.35, -0.5, 0.25, 0.0, WHM + 0.15, STEEL_D)
+		bx(pt, g0 - 0.35, g1 + 0.35, -0.5, 0.25, WHM - 0.5, WHM + 0.15, STEEL_D)
+		haz(pt, Vector3(g0 - 0.02, 0.25, 0.0), Vector3(g0 - 0.02, 0.25, WHM - 0.8), 14, Vector3(0, 1, 0))
+		haz(pt, Vector3(g0 - 0.35, 0.25, WHM - 0.4), Vector3(g1 + 0.35, 0.25, WHM - 0.4), 20, Vector3(0, 1, 0))
+		bx(pt, g1 + 0.35, g1 + 0.55, -0.35, 0.05, 0.0, WHM - 0.8, GUN)
+		if lamp:
+			bx(pt, (g0 + g1) * 0.5 - 0.15, (g0 + g1) * 0.5 + 0.15, 0.25, 0.45, WHM - 0.75, WHM - 0.45, RED)
+			glow(pt, Vector3((g0 + g1) * 0.5, 0.5, WHM - 0.6), 1.4, Color(1.0, 0.3, 0.2, 0.25))
+
+
+## A shut hangar door in a back wall (axis "n": along x at y = 0; "w": along y at x = 0), g0..g1 tiles.
+static func _hangar_door(S: Array, axis: String, g0: float, g1: float) -> void:
+	var pt := M.part(S, 1)
+	var hd := 6.0
+	if axis == "n":
+		bx(pt, g0 - 0.3, g0, -0.3, 0.2, 0.0, hd + 0.5, STEEL_D)
+		bx(pt, g1, g1 + 0.3, -0.3, 0.2, 0.0, hd + 0.5, STEEL_D)
+		bx(pt, g0 - 0.3, g1 + 0.3, -0.3, 0.2, hd, hd + 0.5, STEEL_D)
+		bx(pt, g0, g1, -0.15, 0.08, 0.0, hd, Color8(82, 90, 84))
+		var n := int((g1 - g0) * 2.0)
+		for i in n:
+			var x := lerpf(g0, g1, float(i) / n)
+			ln(pt, Vector3(x, 0.09, 0.1), Vector3(x, 0.09, hd - 0.1), Color8(60, 66, 62), Vector3(0, 1, 0))
+		haz(pt, Vector3(g0, 0.09, 0.4), Vector3(g1, 0.09, 0.4), n * 2, Vector3(0, 1, 0))
+		ln(pt, Vector3((g0 + g1) * 0.5, 0.09, 0.1), Vector3((g0 + g1) * 0.5, 0.09, hd - 0.1), HAZ_K, Vector3(0, 1, 0))
+	else:
+		bx(pt, -0.3, 0.2, g0 - 0.3, g0, 0.0, hd + 0.5, STEEL_D)
+		bx(pt, -0.3, 0.2, g1, g1 + 0.3, 0.0, hd + 0.5, STEEL_D)
+		bx(pt, -0.3, 0.2, g0 - 0.3, g1 + 0.3, hd, hd + 0.5, STEEL_D)
+		bx(pt, -0.15, 0.08, g0, g1, 0.0, hd, Color8(82, 90, 84))
+		var n2 := int((g1 - g0) * 2.0)
+		for i in n2:
+			var y := lerpf(g0, g1, float(i) / n2)
+			ln(pt, Vector3(0.09, y, 0.1), Vector3(0.09, y, hd - 0.1), Color8(60, 66, 62), Vector3(1, 0, 0))
+		haz(pt, Vector3(0.09, g0, 0.4), Vector3(0.09, g1, 0.4), n2 * 2, Vector3(1, 0, 0))
+
+
+## An aircraft model from its anim builder at tile (x, y), standing on z metres, facing yaw.
+static func plane(S: Array, mod, a: Dictionary, x: float, y: float, z: float, yaw: float) -> void:
+	var S2: Array = []
+	var T2 := M.sub(_T, w(Vector3(x, y, z)), yaw)
+	mod.build(S2, T2, a)
+	M.merge(S, S2, 1.0)
+
+
+# ================================================================== floor 0: UA-01 Wyvern strike factory
+static func _wyvern() -> Dictionary:
+	var tube := {"axis": "w", "rect": [-13.5, -1.0, 0.75, 13.25], "gate": [5.0, 9.0], "deep": true}
+	var paint: Array = []
+	paint += hatch_segs(0.2, 5.0, 1.6, 9.0, PAINT)                  # keep-clear at the gate
+	paint += rect_segs(11.6, 0.9, 18.6, 5.5, PAINT)                 # assembly bay A
+	paint += rect_segs(11.6, 8.3, 18.6, 13.1, PAINT)                # fit-out bay B
+	paint += rect_segs(5.6, 0.2, 10.4, 4.6, PAINT_DIM, 0.5)         # hangar apron
+	paint += rect_segs(1.4, 5.3, 13.2, 8.7, PAINT_DIM, 0.5)         # deck lane
+	return {"tubes": [tube], "gates": {"w": [5, 9]}, "paint": paint,
+		"tube_build": _wyvern_tube,
+		"hall_build": _wyvern_hall,
+	}
+
+
+static func _wyvern_tube(S: Array, t: Dictionary) -> void:
+	_deck_tube(S, 7.0, 1.25, -7.25, 2.9)
+	var a := WY.hover()
+	a.alt = 0.0
+	a.fold = 0.25
+	a.gear = 1.0
+	a.thr = 0.0
+	plane(S, WY, a, -7.25, 7.0, 2.0, PI)
+	mark(1, -7.25, 7.0, 4.0, "SLIDE-OUT DECK RUN OUT INTO THE CENTRAL TUBE - THE WYVERN SWINGS ITS WINGS OUT AND LIFTS OFF")
+	mark(2, -12.0, 2.0, 0.0, "CENTRAL TUBE 50 X 50 M - BEHIND THE WEST WALL - LEDGE AND LAMPS AT EVERY FLOOR")
+
+
+static func _wyvern_hall(S: Array) -> void:
+	_deck_hall(S, 7.0, 1.25, 13.0, 5.6)
+	_gate_frame(S, "w", 5.0, 9.0)
+	_hangar_door(S, "n", 6.0, 10.0)
+	var pt := M.part(S, 1)
+	# assembly bay A: airframe on its jig towers inside yellow work platforms, gantry crane over it
+	for jx in [13.6, 15.0, 16.4]:
+		bx(pt, jx - 0.2, jx + 0.2, 3.0, 3.4, 0.0, 1.7, YEL)
+	var a := WY.hover()
+	a.alt = 1.9
+	a.fold = 1.0
+	a.gear = 0.0
+	a.thr = 0.0
+	a.nac = [0.0, 0.0]
+	a.noz = 0.0
+	a.door = 0.0
+	a.fan = 0.0
+	a.bay = 1.0
+	plane(S, WY, a, 15.0, 3.2, 0.0, 0.0)
+	platform(pt, 12.4, 17.8, 1.1, 1.8, 2.0)
+	platform(pt, 12.4, 17.8, 4.6, 5.3, 2.0)
+	gantry(pt, 14.4, 0.7, 5.7, 6.4, 1.5, 3.4)
+	bx(pt, 13.5, 15.3, 1.25, 1.7, 3.0, 3.25, Color8(150, 186, 150))   # a wing skin on the hook
+	rack(pt, 11.2, 19.8, 0.15, 0.6, 4.6, [OLIVE, STEEL_L, Color8(150, 186, 150), GUN], 3)
+	robot(pt, 18.2, 3.2, PI, 1.4)
+	# fit-out bay B: finished airframe on its gear, bay doors open, a weapons loader at the bay
+	var b := WY.hover()
+	b.alt = 0.0
+	b.fold = 1.0
+	b.gear = 1.0
+	b.thr = 0.0
+	b.bay = 1.0
+	b.nac = [0.0, 0.0]
+	b.noz = 0.0
+	b.door = 0.0
+	b.fan = 0.0
+	plane(S, WY, b, 15.4, 10.7, 0.0, 0.0)
+	bx(pt, 14.2, 15.4, 8.5, 9.1, 0.25, 0.75, YEL)
+	for p in [Vector2(14.4, 8.5), Vector2(15.2, 8.5), Vector2(14.4, 9.1), Vector2(15.2, 9.1)]:
+		L.wheel(S, _T, p.x * 4.0, p.y * 4.0, 0.25, 0.2)
+	rod(pt, Vector3(14.6, 8.8, 0.75), Vector3(15.0, 9.4, 1.4), 0.08, YEL)
+	missile(pt, 15.0, 9.45, 1.45, 3.6, 0.17, RED)
+	# weapons store and missile rack, wing jig, engine stand
+	for i in 3:
+		bx(pt, 7.0, 10.4, 12.1 + i * 0.45, 12.2 + i * 0.45, 0.0, 0.6 + i * 0.0, YEL)
+		missile(pt, 8.7, 12.15 + i * 0.45, 0.85, 3.6, 0.17, RED if i != 1 else OLIVE)
+	bx(pt, 7.6, 11.0, 9.6, 9.75, 0.0, 1.3, YEL)
+	bx(pt, 7.6, 11.0, 10.9, 11.05, 0.0, 1.3, YEL)
+	pg(pt, [Vector3(7.8, 9.75, 1.5), Vector3(10.8, 9.95, 1.55), Vector3(10.6, 10.9, 1.55), Vector3(8.1, 10.9, 1.5)], Color8(150, 186, 150))
+	bx(pt, 7.8, 10.8, 9.75, 10.9, 1.3, 1.5, Color8(124, 156, 124), Vector3(0.0, 0.0, 0.0))
+	bx(pt, 18.3, 19.7, 6.1, 7.7, 0.0, 0.9, YEL)
+	var Te := M.sub(_T, w(Vector3(19.0, 6.9, 1.55)), 0.0)
+	L.cylf(pt, Te, -2.4, 2.4, 0.62, 0.0, L.rp(GUN), 14)
+	L.cylf(pt, Te, 2.4, 2.8, 0.66, 0.0, L.rp(STEEL_L), 14)
+	booth(pt, 3.6, 6.0, 11.2, 13.4, Vector3(1, 0, 0))
+	tug(S, 11.2, 6.9, PI)
+	# crew
+	fig(S, WORKER, 13.0, 1.4, 2, "act_0", 2.0)
+	fig(S, WORKER, 16.6, 1.5, 2, "act_1", 2.0)
+	fig(S, WORKER, 14.0, 5.0, 6, "act_0", 2.0)
+	fig(S, WORKER, 17.4, 5.0, 6, "idle", 2.0)
+	fig(S, WORKER, 14.8, 8.2, 4, "act_0")
+	fig(S, WORKER, 13.6, 9.4, 3, "idle")
+	fig(S, WORKER, 9.2, 10.2, 1, "act_1")
+	fig(S, WORKER, 4.8, 12.2, 4, "idle")
+	fig(S, WORKER, 6.6, 6.0, 4, "walk_1")
+	fig(S, WORKER, 1.4, 8.6, 2, "idle")
+	fig(S, WORKER, 18.6, 6.4, 5, "act_0")
+	mark(3, 2.5, 7.0, 2.6, "DECK BASE CARRIAGE ON FLOOR RAILS - RACK DRIVE - COUNTERWEIGHT - TELESCOPING BOX GIRDERS")
+	mark(4, 0.0, 5.0, 6.5, "ARMOURED GATE 16 M WIDE - BLAST LEAVES SLIDE INTO THE WALL - RED LAMP WHILE THE DECK IS OUT")
+	mark(5, 15.0, 3.2, 5.0, "ASSEMBLY BAY - JIG TOWERS - WORK PLATFORMS - GANTRY CRANE - DRILLING ROBOT")
+	mark(6, 15.4, 10.7, 3.5, "FIT-OUT BAY - WEAPONS LOADER AT THE OPEN MISSILE BAY")
+	mark(7, 8.0, 0.0, 6.0, "HANGAR DOOR - THE ATTACHED HANGAR (HOLDS 2) IS DUG BEHIND THE NORTH WALL")
+	mark(8, 4.8, 12.3, 3.0, "LAUNCH CONTROL BOOTH - BOOKS THE TUBE SLOTS")
+	mark(9, 8.7, 12.6, 1.2, "MISSILE STORE - WING JIG - ENGINE STAND")
+
+
+# ================================================================== floor 1: UA-02 Gryphon transport factory
+static func _gryphon() -> Dictionary:
+	var tube := {"axis": "w", "rect": [-13.5, -1.0, 0.75, 13.25], "gate": [5.0, 9.0], "deep": true}
+	var paint: Array = []
+	paint += hatch_segs(0.2, 5.0, 1.6, 9.0, PAINT)
+	paint += rect_segs(10.6, 0.6, 19.4, 6.4, PAINT)
+	paint += rect_segs(1.4, 5.1, 14.2, 8.9, PAINT_DIM, 0.5)
+	paint += rect_segs(5.2, 0.2, 10.8, 4.6, PAINT_DIM, 0.5)
+	for r in 2:
+		for c in 4:
+			paint += rect_segs(4.9 + c * 0.6, 10.2 + r * 0.75, 5.35 + c * 0.6, 10.65 + r * 0.75, PAINT)
+			paint += rect_segs(4.9 + c * 0.6, 12.0 + r * 0.75, 5.35 + c * 0.6, 12.45 + r * 0.75, PAINT)
+	paint += rect_segs(7.9, 10.1, 9.6, 11.4, GREENP)
+	return {"tubes": [tube], "gates": {"w": [5, 9]}, "paint": paint,
+		"tube_build": _gryphon_tube,
+		"hall_build": _gryphon_hall,
+	}
+
+
+static func _gryphon_tube(S: Array, t: Dictionary) -> void:
+	_deck_tube(S, 7.0, 1.6, -7.25, 3.4)
+	var a := GR.hover()
+	a.alt = 0.0
+	a.sweep = 0.0
+	a.gear = 1.0
+	a.thr = 0.0
+	plane(S, GR, a, -7.25, 7.0, 2.0, PI)
+	mark(1, -7.25, 7.0, 5.0, "HEAVY SLIDE-OUT DECK IN THE CENTRAL TUBE - WINGS SWING OUT TO 25.2 M HERE THEN IT HOVER-CLIMBS")
+	mark(2, -12.0, 2.0, 0.0, "CENTRAL TUBE - 12 M OR MORE OF CLEARANCE EACH SIDE WITH THE WINGS OUT")
+
+
+static func _gryphon_hall(S: Array) -> void:
+	_deck_hall(S, 7.0, 1.6, 14.0, 6.2)
+	_gate_frame(S, "w", 5.0, 9.0)
+	_hangar_door(S, "n", 5.5, 10.5)
+	var pt := M.part(S, 1)
+	# assembly bay: one Gryphon, wings swept, on jig towers, platforms both sides, gantry
+	for jx in [12.6, 14.6, 16.6]:
+		bx(pt, jx - 0.2, jx + 0.2, 3.3, 3.7, 0.0, 1.6, YEL)
+	var b := GR.hover()
+	b.alt = 1.8
+	b.sweep = 1.0
+	b.gear = 0.0
+	b.thr = 0.0
+	b.ramp = 1.0
+	plane(S, GR, b, 15.0, 3.5, 0.0, 0.0)
+	platform(pt, 11.2, 18.8, 1.0, 1.9, 2.4)
+	platform(pt, 11.2, 18.8, 5.1, 6.0, 2.4)
+	gantry(pt, 13.2, 0.6, 6.4, 7.0, 3.5, 4.6)
+	rack(pt, 11.0, 19.8, 0.15, 0.55, 4.6, [GUN, STEEL_L, OLIVE, Color8(64, 70, 68)], 5)
+	# maglev pod build stands: four pods, deep red coil bands
+	for p in [Vector2(9.2, 1.4), Vector2(10.3, 1.4), Vector2(9.2, 2.6), Vector2(10.3, 2.6)]:
+		bx(pt, p.x - 0.35, p.x + 0.35, p.y - 0.35, p.y + 0.35, 0.0, 0.8, YEL)
+		cz(pt, p.x, p.y, 0.8, 2.0, 1.05, Color8(64, 70, 68), 16)
+		cz(pt, p.x, p.y, 1.25, 1.5, 1.08, Color8(150, 30, 30), 16)
+		cz(pt, p.x, p.y, 2.0, 2.05, 0.7, STEEL_D, 16)
+	robot(pt, 9.75, 3.5, -PI * 0.5, 1.2)
+	# swing-wing jig: one 12 m wing half on a long fixture
+	bx(pt, 12.0, 12.2, 7.9, 8.6, 0.0, 1.4, YEL)
+	bx(pt, 14.8, 15.0, 7.9, 8.6, 0.0, 1.4, YEL)
+	L.bx(pt, _T, 11.6 * 4.0, 15.4 * 4.0, 7.95 * 4.0, 8.55 * 4.0, 1.4, 1.75, L.rp(Color8(64, 70, 68)), Vector3(0.0, 0.6, 0.0))
+	# troop marshalling: two eight-man squads in their boxes, the light vehicle on its lane
+	for r in 2:
+		for c in 4:
+			fig(S, TROOP, 5.12 + c * 0.6, 10.42 + r * 0.75, 4, "idle")
+			fig(S, TROOP, 5.12 + c * 0.6, 12.22 + r * 0.75, 4, "idle")
+	ltv(S, 8.75, 10.75, PI)
+	booth(pt, 2.9, 4.4, 12.3, 13.6, Vector3(1, 0, 0))
+	for i in 4:
+		bx(pt, 10.4 + i * 0.5, 10.85 + i * 0.5, 12.6, 13.5, 0.0, 0.9, OLIVE)
+		haz(pt, Vector3(10.4 + i * 0.5, 13.5, 0.7), Vector3(10.85 + i * 0.5, 13.5, 0.7), 3, Vector3(0, 1, 0))
+	tug(S, 12.0, 10.4, PI)
+	fig(S, WORKER, 12.0, 1.3, 2, "act_0", 2.4)
+	fig(S, WORKER, 17.2, 1.4, 2, "act_1", 2.4)
+	fig(S, WORKER, 14.0, 5.6, 6, "act_0", 2.4)
+	fig(S, WORKER, 9.75, 2.0, 0, "act_0")
+	fig(S, WORKER, 13.4, 8.0, 4, "act_1")
+	fig(S, WORKER, 3.7, 11.9, 3, "idle")
+	fig(S, TROOP, 7.4, 9.6, 2, "walk_1")
+	fig(S, WORKER, 1.4, 8.6, 2, "idle")
+	mark(3, 3.0, 7.0, 2.8, "HEAVY DECK - SIX-TILE BASE CARRIAGE - DECK 12.8 M WIDE")
+	mark(4, 15.0, 3.5, 6.5, "ASSEMBLY BAY - GRYPHON WINGS SWEPT TO 7.9 M - JIGS - PLATFORMS - GANTRY")
+	mark(5, 9.75, 2.0, 2.4, "MAGLEV POD STANDS - FOUR CORNER PODS WITH DEEP RED COILS")
+	mark(6, 13.5, 8.2, 1.8, "SWING-WING JIG - ONE 12 M WING HALF")
+	mark(7, 6.0, 11.5, 2.2, "TROOP MARSHALLING - 16 TROOPS (TWO 8-MAN SQUADS) OR 8 TROOPS + 1 LIGHT VEHICLE")
+	mark(8, 8.0, 0.0, 6.0, "HANGAR DOOR - ATTACHED HANGAR HOLDS 1")
+	mark(9, 11.4, 13.0, 1.0, "LAUNCHER RELOADS AND FLARE STORE")
+
+
+# ================================================================== floor 2: UA-05 Furies drone factory
+static func _furies() -> Dictionary:
+	var tube := {"axis": "w", "rect": [-13.5, -1.0, 0.75, 13.25], "gate": [5.0, 9.0], "deep": true}
+	var paint: Array = []
+	paint += hatch_segs(0.2, 5.0, 1.2, 9.0, PAINT)
+	for yy in [3.0, 6.6, 10.2]:
+		paint += rect_segs(6.6, yy - 0.7, 19.6, yy + 0.7, PAINT_DIM, 0.5)
+	paint += rect_segs(0.3, 5.6, 4.6, 9.4, PAINT)
+	return {"tubes": [tube], "gates": {"w": [5, 9]}, "paint": paint,
+		"tube_build": _furies_tube,
+		"hall_build": _furies_hall,
+	}
+
+
+static func _furies_tube(S: Array, t: Dictionary) -> void:
+	var pt := M.part(S, 1)
+	# catch funnel for returning drones in the passage, feeding the chute to the reload conveyor
+	var Tf := M.sub(_T, w(Vector3(-0.5, 8.4, 4.2)), 0.0)
+	L.cylz(pt, Tf, 0.0, 0.0, 0.0, 1.4, 0.4, L.rp(STEEL), 12, {}, 1.4)
+	rod(pt, Vector3(-0.5, 8.4, 0.0), Vector3(-0.5, 8.4, 4.2), 0.25, STEEL_D)
+	# two Harpies just out of the muzzle, arms snapping open, and a Strix further up
+	var h1 := FU.base("harpy", 0)
+	h1.alt = 0.0
+	h1.arms = 0.6
+	h1.thr = 0.0
+	plane(S, FU, h1, -2.4, 6.9, 6.6, PI)
+	var h2 := FU.base("harpy", 0)
+	h2.alt = 0.0
+	h2.arms = 1.0
+	h2.thr = 0.0
+	plane(S, FU, h2, -5.0, 6.2, 6.9, PI * 0.8)
+	var s1 := FU.base("strix", 0)
+	s1.alt = 0.0
+	s1.wing = 1.0
+	s1.thr = 0.0
+	s1.pitch = 0.9
+	plane(S, FU, s1, -7.6, 8.2, 6.5, PI)
+	mark(1, -4.0, 6.5, 7.0, "COLD-GAS SALVO INTO THE CENTRAL TUBE - ONE DRONE A SECOND - WINGS AND ARMS SNAP OPEN")
+
+
+static func _furies_hall(S: Array) -> void:
+	_gate_frame(S, "w", 5.0, 9.0)
+	_hangar_door(S, "n", 6.0, 9.5)
+	var pt := M.part(S, 1)
+	# the revolver magazine: turntable, cradle cheeks, six-canister drum on a spine, inclined 20 deg toward the
+	# tube so a fired drone clears the gate lintel; the top chamber lines up with the fixed guide tube
+	cz(pt, 2.4, 7.0, 0.0, 0.5, 1.6, STEEL_D, 18)
+	haz(pt, Vector3(2.4, 7.4, 0.5), Vector3(2.8, 7.0, 0.5), 6, Vector3(0, 0, 1))
+	for cy in [6.62, 7.3]:
+		bx(pt, 2.0, 3.0, cy, cy + 0.08, 0.5, 2.3, GUN)
+	var Tm := M.sub(_T, w(Vector3(2.4, 7.0, 1.8)), PI, deg_to_rad(20.0))
+	L.cylf(pt, Tm, -2.0, 2.0, 0.2, 0.0, L.rp(STEEL_L), 10)
+	L.cylf(pt, Tm, -2.05, -1.85, 0.95, 0.0, L.rp(GUN), 18)
+	L.cylf(pt, Tm, 1.85, 2.05, 0.95, 0.0, L.rp(GUN), 18)
+	var caps := [RED, OLIVE, WHITE, RED, STEEL_L, OLIVE]
+	for k in 6:
+		var th := TAU * k / 6.0 + PI * 0.5
+		L.cylf(pt, Tm, -1.85, 1.85, 0.27, sin(th) * 0.62, L.rp(OLIVE), 10, {}, -1.0, cos(th) * 0.62)
+		A_disc(pt, Tm, Vector3(-2.06, cos(th) * 0.62, sin(th) * 0.62), caps[k])
+	L.cylf(pt, Tm, 2.05, 5.4, 0.3, 0.62, L.rp(STEEL), 12)
+	L.cylf(pt, Tm, 5.0, 5.4, 0.36, 0.62, L.rp(YEL), 12)
+	# breech loader robot with a canister, cold-gas bank, compressor, feed conveyor
+	robot(pt, 3.6, 5.6, PI * 0.75, 1.3)
+	for i in 8:
+		cz(pt, 3.55 + (i % 4) * 0.28, 8.45 + (i / 4) * 0.3, 0.0, 2.3, 0.12, Color8(70, 110, 72), 8)
+	bx(pt, 3.4, 4.7, 8.2, 8.3, 0.0, 2.6, STEEL_D)
+	bx(pt, 4.8, 5.8, 8.0, 9.0, 0.0, 1.5, GUN)
+	conveyor(pt, 0.3, 3.4, 8.9, 1.2, 0.9)
+	for i in 3:
+		var hc := FU.base("harpy", 0)
+		hc.alt = 0.0
+		hc.arms = 0.0
+		hc.thr = 0.0
+		plane(S, FU, hc, 0.9 + i * 0.9, 8.9, 0.92, PI * 0.5)
+	# three production lines with robots, drones on the belts, test cages at the ends
+	var kinds := [["strix", 3.0, 0], ["harpy", 6.6, 0], ["halo", 10.2, 0]]
+	for li in 3:
+		var kd: Array = kinds[li]
+		var yy: float = kd[1]
+		conveyor(pt, 7.0, 16.6, yy, 1.4)
+		for j in 3:
+			robot(pt, 8.4 + j * 2.8, yy - 0.55, PI * 0.5, 0.9)
+			robot(pt, 9.8 + j * 2.8, yy + 0.55, -PI * 0.5, 0.9)
+		for j in 5:
+			var d := FU.base(String(kd[0]), j % 3 if String(kd[0]) != "harpy" else 0)
+			d.alt = 0.0
+			d.thr = 0.0
+			d.wing = 0.0
+			d.arms = 0.0
+			plane(S, FU, d, 7.6 + j * 2.0, yy, 0.9, 0.0 if String(kd[0]) != "harpy" else PI * 0.25)
+		# test cage
+		bx(pt, 16.9, 19.4, yy - 0.6, yy + 0.6, 0.0, 0.15, STEEL_D)
+		for p in [Vector2(16.9, yy - 0.6), Vector2(19.35, yy - 0.6), Vector2(16.9, yy + 0.55), Vector2(19.35, yy + 0.55)]:
+			bx(pt, p.x, p.x + 0.05, p.y, p.y + 0.05, 0.15, 3.0, STEEL)
+		for e in [[Vector3(16.9, yy - 0.6, 3.0), Vector3(19.4, yy - 0.6, 3.0)], [Vector3(19.4, yy - 0.6, 3.0), Vector3(19.4, yy + 0.6, 3.0)],
+				[Vector3(16.9, yy + 0.6, 3.0), Vector3(19.4, yy + 0.6, 3.0)], [Vector3(16.9, yy - 0.6, 3.0), Vector3(16.9, yy + 0.6, 3.0)]]:
+			ln(pt, e[0], e[1], STEEL_L)
+		var dt := FU.base(String(kd[0]), 0)
+		dt.alt = 1.6
+		dt.thr = 0.0
+		plane(S, FU, dt, 18.15, yy, 0.15, PI * 0.3)
+	# Strix nose fitting: warhead, bomblet and jammer noses in bins
+	for i in 3:
+		bx(pt, 13.0 + i * 0.5, 13.4 + i * 0.5, 1.6, 2.0, 0.0, 0.8, [RED, OLIVE, WHITE][i])
+	# Harpy batch rack of six, warhead locker, grenade crates, battery chargers
+	bx(pt, 17.4, 19.6, 7.6, 7.7, 0.0, 2.2, STEEL)
+	for i in 6:
+		var hb := FU.base("harpy", 0)
+		hb.alt = 0.0
+		hb.arms = 0.0
+		hb.thr = 0.0
+		plane(S, FU, hb, 17.75 + (i % 3) * 0.7, 7.95, 0.2 + (i / 3) * 1.1, 0.0)
+	bx(pt, 5.6, 7.2, 12.6, 13.6, 0.0, 2.2, Color8(90, 84, 70))
+	bx(pt, 5.6, 7.2, 13.55, 13.6, 1.6, 1.9, RED)
+	for i in 6:
+		bx(pt, 7.6 + (i % 3) * 0.6, 8.1 + (i % 3) * 0.6, 12.8 + (i / 3) * 0.45, 13.2 + (i / 3) * 0.45, 0.0, 0.5, OLIVE)
+	for i in 4:
+		bx(pt, 10.0 + i * 0.7, 10.6 + i * 0.7, 13.0, 13.6, 0.0, 1.8, GUN)
+		pg(pt, [Vector3(10.1 + i * 0.7, 13.61, 1.2), Vector3(10.3 + i * 0.7, 13.61, 1.2), Vector3(10.3 + i * 0.7, 13.61, 1.4),
+			Vector3(10.1 + i * 0.7, 13.61, 1.4)], SCREEN, Vector3(0, 1, 0))
+	booth(pt, 3.6, 5.2, 11.8, 13.4, Vector3(1, 0, 0))
+	for li in 3:
+		var yy2: float = [3.0, 6.6, 10.2][li]
+		fig(S, WORKER, 12.0 + li * 1.3, yy2 + 0.95, 5, "act_0")
+	fig(S, WORKER, 4.1, 6.3, 3, "act_1")
+	fig(S, WORKER, 6.0, 8.6, 4, "idle")
+	fig(S, WORKER, 18.2, 8.4, 6, "act_0")
+	fig(S, WORKER, 4.4, 11.4, 3, "idle")
+	fig(S, WORKER, 14.0, 2.2, 1, "act_1")
+	mark(2, 2.2, 7.0, 3.8, "REVOLVER MAGAZINE - SIX CANISTERS TURN ON A SPINE - THE TOP ONE FIRES UP THE GUIDE TUBE AT 20 DEG")
+	mark(3, 3.6, 5.6, 2.4, "BREECH LOADER ROBOT - REFILLS EMPTY CANISTERS DURING THE COOLDOWN")
+	mark(4, 3.9, 8.6, 2.6, "COLD-GAS BOTTLE BANK AND COMPRESSOR - THE SALVO CHARGE")
+	mark(5, 1.8, 8.9, 1.4, "RELOAD FEED - RETURNING GRENADE AND JAMMER DRONES DROP INTO THE CATCH FUNNEL AND RIDE IN")
+	mark(6, 11.0, 3.0, 2.2, "STRIX LINE - NOSE BINS FOR WARHEAD - BOMBLET - JAMMER")
+	mark(7, 11.0, 6.6, 2.2, "HARPY LINE - THE MASS-PRODUCED SWARM - BATCH RACK OF SIX")
+	mark(8, 11.0, 10.2, 2.2, "HALO LINE - RING WING - NO FOLD")
+	mark(9, 18.2, 6.6, 3.2, "TEST CAGES - EACH DRONE RUNS UP BEFORE IT IS CANISTERED")
+	mark(10, 7.7, 0.0, 6.0, "DOOR TO THE ATTACHED HANGAR - 2 RELOAD RACKS OF 6")
+	mark(11, 6.4, 13.1, 2.4, "WARHEAD LOCKER - GRENADE CRATES - BATTERY CHARGERS")
+
+
+static func A_disc(pt: Dictionary, T: Dictionary, c: Vector3, col: Color) -> void:
+	var pts: Array = []
+	for i in 8:
+		var t := TAU * i / 8.0
+		pts.append(c + Vector3(0.0, cos(t) * 0.2, sin(t) * 0.2))
+	M.dpoly(pt, T, pts, col, Vector3(-1, 0, 0))
+
+
+# ================================================================== floor 3: UA-03 Basilisk interceptor factory
+const RAMP := 60.0   # ramp tube angle, degrees
+
+## Tiles behind the rim where the ramp floor reaches the cut at wall height.
+static func _rise() -> float:
+	return WHM / (4.0 * tan(deg_to_rad(RAMP)))
+
+
+static func _basilisk() -> Dictionary:
+	var tube := {"axis": "n", "kind": "ramp", "rect": [6.0, 9.0, -1.0 - _rise(), -1.0], "gate": [6.0, 9.0], "deep": false}
+	var paint: Array = []
+	paint += hatch_segs(6.0, 0.2, 9.0, 1.4, PAINT)
+	paint += rect_segs(6.4, 1.4, 8.6, 9.8, PAINT_DIM, 0.5)
+	paint += rect_segs(9.9, 4.9, 13.3, 7.7, PAINT)
+	paint += rect_segs(14.4, 1.6, 18.6, 5.4, PAINT)
+	paint += rect_segs(14.4, 8.4, 18.6, 12.2, PAINT)
+	paint += rect_segs(10.0, 0.2, 13.0, 4.8, PAINT_DIM, 0.5)
+	return {"tubes": [tube], "gates": {"n": [6, 9]}, "paint": paint, "tube_build": _basilisk_tube, "hall_build": _basilisk_hall}
+
+
+static func _rz(y: float) -> float:   # ramp floor height (m) at tile y behind the rim
+	return maxf(0.0, (-1.0 - y) * 4.0 * tan(deg_to_rad(RAMP)))
+
+
+static func _basilisk_tube(S: Array, t: Dictionary) -> void:
+	var pt := M.part(S, 1)
+	var y_top := -1.0 - _rise() - 0.4
+	var nl := Vector3(0, sin(deg_to_rad(RAMP)), cos(deg_to_rad(RAMP)))
+	# the ramp floor rising at 60 deg from the rim (a real face), the near side wall, trough, rails, stator segments
+	M.face(pt, _T, [w(Vector3(6.0, -1.0, 0.0)), w(Vector3(9.0, -1.0, 0.0)), w(Vector3(9.0, y_top, _rz(y_top))), w(Vector3(6.0, y_top, _rz(y_top)))],
+		w(Vector3(7.5, -1.2, -3.0)), L.rp(Color8(104, 106, 100)))
+	bx(pt, 5.6, 6.0, y_top - 0.5, -1.0, -0.5, WHM + 3.0, LINING)
+	for rx in [6.9, 8.1]:
+		ln(pt, Vector3(rx, -1.0, 0.05), Vector3(rx, y_top, _rz(y_top) + 0.05), STEEL_L, nl)
+	pg(pt, [Vector3(7.35, -1.0, 0.02), Vector3(7.65, -1.0, 0.02), Vector3(7.65, y_top, _rz(y_top) + 0.02), Vector3(7.35, y_top, _rz(y_top) + 0.02)], HAZ_K, nl)
+	for k in 10:
+		var yy := lerpf(-1.0, y_top, (k + 0.5) / 10.0)
+		ln(pt, Vector3(7.35, yy, _rz(yy) + 0.04), Vector3(7.65, yy, _rz(yy) + 0.04), Color8(90, 140, 200), nl)
+	for k in 3:
+		pg(pt, [Vector3(6.02, -1.2 - k * 0.35, 4.4), Vector3(6.02, -1.35 - k * 0.35, 4.4), Vector3(6.02, -1.35 - k * 0.35, 4.75),
+			Vector3(6.02, -1.2 - k * 0.35, 4.75)], LAMP, Vector3(1, 0, 0))
+	# the passage: rails and trough run flat to the foot of the ramp
+	for rx in [6.9, 8.1]:
+		ln(pt, Vector3(rx, 0.0, 0.05), Vector3(rx, -1.0, 0.05), STEEL_L, Vector3(0, 0, 1))
+	pg(pt, [Vector3(7.35, 0.0, 0.02), Vector3(7.65, 0.0, 0.02), Vector3(7.65, -1.0, 0.02), Vector3(7.35, -1.0, 0.02)], HAZ_K)
+	mark(1, 7.5, -1.5, 3.5, "60 DEG RAMP TUBE - THE SLED RIDES THE LINEAR-MOTOR TROUGH UP TO ITS OWN IRIS PORTAL")
+
+
+static func _basilisk_hall(S: Array) -> void:
+	_gate_frame(S, "n", 6.0, 9.0)
+	_hangar_door(S, "n", 10.0, 13.0)
+	var gm := M.part(S, -1)
+	for rx in [6.9, 8.1]:
+		pg(gm, [Vector3(rx - 0.09, 0.0, 0.0), Vector3(rx + 0.09, 0.0, 0.0), Vector3(rx + 0.09, 9.6, 0.0), Vector3(rx - 0.09, 9.6, 0.0)], HAZ_K)
+		ln(gm, Vector3(rx, 0.0, 0.02), Vector3(rx, 9.6, 0.02), STEEL_L, Vector3(0, 0, 1))
+	pg(gm, [Vector3(7.35, 0.0, 0.0), Vector3(7.65, 0.0, 0.0), Vector3(7.65, 9.6, 0.0), Vector3(7.35, 9.6, 0.0)], HAZ_K)
+	var yy := 0.2
+	while yy < 9.6:
+		ln(gm, Vector3(7.35, yy, 0.01), Vector3(7.65, yy, 0.01), Color8(90, 140, 200), Vector3(0, 0, 1))   # stator segments
+		yy += 0.4
+	var pt := M.part(S, 1)
+	# the sled: low carriage on the rails, holdback behind it, lug socket; an interceptor on it, nose to the ramp
+	bx(pt, 6.6, 8.4, 4.9, 7.7, 0.15, 0.7, YEL)
+	haz(pt, Vector3(8.4, 4.9, 0.45), Vector3(8.4, 7.7, 0.45), 10, Vector3(1, 0, 0))
+	bx(pt, 7.35, 7.65, 7.7, 8.3, 0.0, 0.5, STEEL_D)
+	for p in [Vector2(6.9, 5.2), Vector2(8.1, 5.2), Vector2(6.9, 7.4), Vector2(8.1, 7.4)]:
+		bx(pt, p.x - 0.12, p.x + 0.12, p.y - 0.2, p.y + 0.2, 0.0, 0.35, GUN)
+	var a := BA.hover()
+	a.alt = 0.55
+	a.tele = 0.0
+	a.lift = 0.0
+	a.lt = 0.0
+	a.thr = 0.0
+	plane(S, BA, a, 7.5, 6.3, 0.15, -PI * 0.5)
+	# sled loader: transfer gantry across the track and the ready line, strongback holding the next interceptor
+	for x in [6.0, 13.6]:
+		for y in [4.9, 7.7]:
+			rod(pt, Vector3(x, y, 0.0), Vector3(x, y, 6.2), 0.16, YEL)
+		bx(pt, x - 0.25, x + 0.25, 4.8, 7.8, 0.0, 0.35, STEEL_D)
+	for y in [4.9, 7.7]:
+		bx(pt, 5.85, 13.75, y - 0.15, y + 0.15, 6.2, 6.8, YEL)
+	haz(pt, Vector3(5.85, 7.85, 6.5), Vector3(13.75, 7.85, 6.5), 24, Vector3(0, 1, 0))
+	bx(pt, 10.0, 11.1, 4.7, 7.9, 6.0, 6.3, STEEL)
+	for y in [5.4, 7.2]:
+		ln(pt, Vector3(10.55, y, 6.0), Vector3(10.55, y, 3.9), HAZ_K)
+	bx(pt, 10.35, 10.75, 5.0, 7.6, 3.6, 3.9, YEL)
+	var b := BA.hover()
+	b.alt = 0.0
+	b.tele = 0.0
+	b.lift = 0.0
+	b.lt = 0.0
+	b.thr = 0.0
+	plane(S, BA, b, 10.55, 6.3, 1.6, -PI * 0.5)
+	var c := BA.hover()
+	c.alt = 0.6
+	c.tele = 0.0
+	c.lift = 0.0
+	c.lt = 0.0
+	c.thr = 0.0
+	bx(pt, 12.1, 13.1, 5.3, 7.3, 0.0, 0.6, GUN)
+	plane(S, BA, c, 12.6, 6.3, 0.0, -PI * 0.5)
+	# energy store for the linear motor, control booth, assembly jigs, missile store
+	for i in 5:
+		bx(pt, 13.6 + i * 0.8, 14.3 + i * 0.8, 0.2, 1.2, 0.0, 2.6, Color8(80, 88, 96))
+		pg(pt, [Vector3(13.75 + i * 0.8, 1.21, 1.8), Vector3(14.15 + i * 0.8, 1.21, 1.8), Vector3(14.15 + i * 0.8, 1.21, 2.2),
+			Vector3(13.75 + i * 0.8, 1.21, 2.2)], Color8(90, 150, 220), Vector3(0, 1, 0))
+	booth(pt, 1.3, 3.0, 5.6, 7.8, Vector3(1, 0, 0))
+	for jy in [3.6, 10.4]:
+		bx(pt, 15.3, 15.7, jy - 0.2, jy + 0.2, 0.0, 1.4, YEL)
+		bx(pt, 17.3, 17.7, jy - 0.2, jy + 0.2, 0.0, 1.4, YEL)
+		var j := BA.hover()
+		j.alt = 1.6
+		j.tele = 1.0
+		j.lift = 1.0 if jy > 5.0 else 0.0
+		j.lt = 0.0
+		j.thr = 0.0
+		j.bay = [1.0, 1.0] if jy > 5.0 else [0.0, 0.0]
+		j.trap = [1.0, 1.0] if jy > 5.0 else [0.0, 0.0]
+		plane(S, BA, j, 16.5, jy, 0.0, 0.0)
+		platform(pt, 14.8, 18.3, jy - 1.75, jy - 1.25, 1.9)
+	for i in 3:
+		bx(pt, 18.6, 19.8, 6.0 + i * 0.5, 6.1 + i * 0.5, 0.0, 0.5, YEL)
+		missile(pt, 19.2, 6.05 + i * 0.5, 0.7, 2.8, 0.13, Color8(214, 168, 58))
+	fig(S, WORKER, 9.0, 4.6, 4, "act_0")
+	fig(S, WORKER, 2.2, 7.9, 2, "idle")
+	fig(S, WORKER, 15.2, 2.0, 2, "act_1", 1.9)
+	fig(S, WORKER, 17.6, 11.6, 6, "act_0")
+	fig(S, WORKER, 14.0, 6.2, 4, "idle")
+	fig(S, WORKER, 18.2, 7.9, 5, "act_1")
+	mark(2, 7.5, 6.3, 2.2, "CATAPULT SLED ON THE FLAT RUN - HOLDBACK - LUG SOCKET - EVERY INTERCEPTOR 4 S APART")
+	mark(3, 9.8, 6.3, 6.9, "SLED LOADER - TRANSFER GANTRY DROPS THE NEXT INTERCEPTOR ON THE RETURNED SLED")
+	mark(4, 12.6, 6.3, 2.2, "READY LINE - WINGS IN - TURBINES STOWED")
+	mark(5, 15.6, 0.7, 2.8, "LINEAR-MOTOR ENERGY STORE (FLYWHEEL CABINETS)")
+	mark(6, 16.5, 10.4, 3.4, "ASSEMBLY JIGS - MISSILE BAYS AND TRAPEZES BEING LOADED")
+	mark(7, 11.5, 0.0, 6.0, "HANGAR DOOR - ATTACHED HANGAR HOLDS 3")
+	mark(8, 2.1, 6.7, 3.0, "SCRAMBLE CONTROL BOOTH")
+
+
+# ================================================================== floor 4: UA-04 Seraph med-bay floor
+static func _seraph() -> Dictionary:
+	var tube := {"axis": "n", "rect": [10.0, 18.0, -9.0, -1.0], "gate": [11.0, 17.0], "deep": false}
+	var paint: Array = []
+	paint += hatch_segs(11.0, 0.2, 17.0, 0.9, PAINT)
+	for r in 4:
+		for c in 4:
+			paint += rect_segs(4.3 + c * 1.55, 9.0 + r * 1.15, 5.55 + c * 1.55, 9.9 + r * 1.15, GREENP)
+	paint += rect_segs(11.6, 0.4, 16.4, 7.6, PAINT)
+	paint += rect_segs(9.6, 7.8, 13.0, 8.8, GREENP, 0.4)
+	return {"tubes": [tube], "gates": {"n": [11, 17]}, "paint": paint,
+		"tube_build": _seraph_tube,
+		"hall_build": _seraph_hall,
+	}
+
+
+static func _seraph_tube(S: Array, t: Dictionary) -> void:
+	var pt := M.part(S, 1)
+	# the lift platform at this floor, transfer rails lined up with the hall's, hoist ropes to the winches
+	bx(pt, 10.25, 17.75, -8.75, -1.15, -0.9, 0.0, STEEL_D)
+	haz(pt, Vector3(10.25, -1.15, -0.1), Vector3(17.75, -1.15, -0.1), 30, Vector3(0, 1, 0))
+	for rx in [12.6, 15.4]:
+		pg(pt, [Vector3(rx - 0.09, -8.6, 0.01), Vector3(rx + 0.09, -8.6, 0.01), Vector3(rx + 0.09, -1.15, 0.01), Vector3(rx - 0.09, -1.15, 0.01)], HAZ_K)
+		ln(pt, Vector3(rx, -8.6, 0.03), Vector3(rx, -1.15, 0.03), STEEL_L, Vector3(0, 0, 1))
+	for k in 6:
+		var yy := lerpf(-8.4, -1.6, k / 5.0)
+		ln(pt, Vector3(10.3, yy, 0.0), Vector3(10.3, yy, WHM + 3.0), HAZ_K)
+		bx(pt, 10.02, 10.3, yy - 0.15, yy + 0.15, -0.2, 0.25, YEL)
+	for k in 5:
+		var xx := lerpf(10.8, 17.2, k / 4.0)
+		ln(pt, Vector3(xx, -8.7, 0.0), Vector3(xx, -8.7, WHM + 3.0), HAZ_K)
+		bx(pt, xx - 0.15, xx + 0.15, -9.0, -8.72, -0.2, 0.25, YEL)
+	mark(1, 14.0, -5.0, 0.5, "CRADLE TUBE - LIFT PLATFORM ON HOIST ROPES (SHIPLIFT STYLE) - TAKES THE CRADLE TO ITS OWN IRIS PORTAL")
+
+
+static func _seraph_hall(S: Array) -> void:
+	_gate_frame(S, "n", 11.0, 17.0)
+	var gm := M.part(S, -1)
+	for rx in [12.6, 15.4]:
+		pg(gm, [Vector3(rx - 0.09, 0.0, 0.0), Vector3(rx + 0.09, 0.0, 0.0), Vector3(rx + 0.09, 7.6, 0.0), Vector3(rx - 0.09, 7.6, 0.0)], HAZ_K)
+		ln(gm, Vector3(rx, 0.0, 0.02), Vector3(rx, 7.6, 0.02), STEEL_L, Vector3(0, 0, 1))
+	var pt := M.part(S, 1)
+	# the transfer cradle: long frame on the rails, four padded saddles holding the Seraph
+	for rx in [12.6, 15.4]:
+		bx(pt, rx - 0.3, rx + 0.3, 0.6, 7.2, 0.0, 0.9, STEEL_D)
+		for yy in [1.0, 6.8]:
+			bx(pt, rx - 0.25, rx + 0.25, yy - 0.25, yy + 0.25, 0.0, 0.4, GUN)
+	for yy in [1.4, 3.0, 4.6, 6.2]:
+		bx(pt, 12.3, 15.7, yy - 0.2, yy + 0.2, 0.6, 1.0, STEEL_D)
+		bx(pt, 13.3, 13.7, yy - 0.18, yy + 0.18, 1.0, 1.7, PADC, Vector3(0.0, 0.0, 0.1))
+		bx(pt, 14.3, 14.7, yy - 0.18, yy + 0.18, 1.0, 1.7, PADC, Vector3(0.0, 0.0, 0.1))
+	haz(pt, Vector3(15.7, 0.6, 0.6), Vector3(15.7, 7.2, 0.6), 20, Vector3(1, 0, 0))
+	var a := SE.hover()
+	a.alt = 0.0
+	a.thr = 0.0
+	a.ramp = 1.0
+	a.door = 1.0
+	plane(S, SE, a, 14.0, 3.9, 1.7, -PI * 0.5)
+	# casualty receiving: sixteen stretcher bays with monitor poles; two operating theatres
+	for r in 4:
+		for c in 4:
+			var gx := 4.92 + c * 1.55
+			var gy := 9.45 + r * 1.15
+			gurney(S, gx, gy, 0.0, (r * 4 + c) % 3 != 2)
+			rod(pt, Vector3(gx - 0.45, gy - 0.35, 0.0), Vector3(gx - 0.45, gy - 0.35, 2.0), 0.03, STEEL_L)
+			bx(pt, gx - 0.55, gx - 0.35, gy - 0.42, gy - 0.28, 1.6, 1.95, GUN)
+			pg(pt, [Vector3(gx - 0.34, gy - 0.4, 1.65), Vector3(gx - 0.34, gy - 0.3, 1.65), Vector3(gx - 0.34, gy - 0.3, 1.9),
+				Vector3(gx - 0.34, gy - 0.4, 1.9)], SCREEN, Vector3(1, 0, 0))
+	for ox in [11.0, 15.4]:
+		bx(pt, ox, ox + 4.0, 9.0, 9.1, 0.0, 1.0, MINT)
+		bx(pt, ox, ox + 0.1, 9.0, 13.6, 0.0, 1.0, MINT)
+		pg(pt, [Vector3(ox + 0.1, 9.0, 1.0), Vector3(ox + 4.0, 9.0, 1.0), Vector3(ox + 4.0, 9.0, 2.6), Vector3(ox + 0.1, 9.0, 2.6)],
+			Color(0.6, 0.8, 0.8, 0.3), Vector3(0, -1, 0))
+		bx(pt, ox + 1.6, ox + 2.4, 10.8, 11.4, 0.0, 0.9, GUN)
+		bx(pt, ox + 1.55, ox + 2.45, 10.75, 11.45, 0.9, 1.0, Color8(90, 140, 130))
+		rod(pt, Vector3(ox + 3.2, 10.0, 0.0), Vector3(ox + 3.2, 10.0, 3.0), 0.06, STEEL_L)
+		rod(pt, Vector3(ox + 3.2, 10.0, 3.0), Vector3(ox + 2.0, 11.1, 2.6), 0.05, STEEL_L)
+		cz(pt, ox + 2.0, 11.1, 2.3, 2.6, 0.6, WHITE, 12)
+		glow(pt, Vector3(ox + 2.0, 11.1, 1.0), 2.2, Color(0.9, 1.0, 1.0, 0.2))
+		bx(pt, ox + 0.4, ox + 1.0, 12.4, 13.2, 0.0, 1.3, Color8(170, 180, 176))
+	# receiving desk, supply racks and oxygen bank on the west wall, decon arch at the cradle lane
+	bx(pt, 6.0, 8.6, 6.6, 7.4, 0.0, 1.1, Color8(170, 180, 176))
+	pg(pt, [Vector3(6.2, 7.41, 0.8), Vector3(8.4, 7.41, 0.8), Vector3(8.4, 7.41, 1.0), Vector3(6.2, 7.41, 1.0)], SCREEN, Vector3(0, 1, 0))
+	rack(pt, 0.2, 0.75, 5.2, 8.8, 3.6, [WHITE, MINT, Color8(200, 80, 70), STEEL_L], 9)
+	for i in 10:
+		cz(pt, 1.0 + (i % 5) * 0.28, 5.3 + (i / 5) * 0.3, 0.0, 1.8, 0.11, Color8(80, 150, 90), 8)
+	for x in [9.8, 12.6]:
+		bx(pt, x, x + 0.2, 7.9, 8.7, 0.0, 3.0, MINT)
+	bx(pt, 9.8, 12.8, 7.9, 8.7, 3.0, 3.3, MINT)
+	# casualties coming off the Seraph's ramp to triage
+	gurney(S, 13.0, 7.9, PI * 0.5, true)
+	gurney(S, 11.2, 8.25, 0.0, true)
+	fig(S, MEDIC, 12.6, 8.4, 4, "walk_1")
+	fig(S, MEDIC, 13.4, 7.3, 4, "walk_2")
+	fig(S, MEDIC, 10.6, 8.6, 3, "walk_1")
+	fig(S, MEDIC, 11.8, 7.9, 3, "walk_2")
+	fig(S, MEDIC, 6.0, 10.3, 2, "act_0")
+	fig(S, MEDIC, 9.0, 11.5, 2, "act_1")
+	fig(S, MEDIC, 13.0, 11.6, 6, "act_0")
+	fig(S, MEDIC, 17.4, 11.0, 6, "act_0")
+	fig(S, MEDIC, 7.2, 7.6, 3, "idle")
+	fig(S, TROOP, 10.6, 6.2, 4, "idle")
+	fig(S, TROOP, 17.2, 7.2, 4, "idle")
+	mark(2, 14.0, 3.9, 6.0, "SERAPH ON ITS TRANSFER CRADLE - FOUR PADDED SADDLES - RAMP DOWN FOR LOADING")
+	mark(3, 14.0, 1.0, 1.2, "CRADLE RAILS - THE CRADLE ROLLS THROUGH THE 24 M GATE ONTO THE LIFT PLATFORM")
+	mark(4, 7.2, 10.6, 2.2, "CASUALTY RECEIVING - 16 STRETCHER BAYS (THE SERAPH CARRIES 16)")
+	mark(5, 13.0, 11.1, 3.2, "TWO OPERATING THEATRES - THE BUNKER HOSPITAL")
+	mark(6, 11.3, 8.3, 3.4, "DECON ARCH AND TRIAGE LANE FROM THE RAMP")
+	mark(7, 0.5, 7.0, 3.8, "MEDICAL STORES AND OXYGEN BANK")
+
+
+# ================================================================== contact sheet
+static func _sheet(dir: String) -> void:
+	var panels: Array = []
+	for i in 5:
+		var im := Image.load_from_file(dir.path_join(FILES[i] + ".png"))
+		var js = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(FILES[i] + ".json")))
+		panels.append({"img": im, "labels": js.labels, "name": NAMES[i]})
+	var crop := Rect2i(20, 30, CW - 40, CH - 40)
+	var leg_h := 150
+	var head := 56
+	var ph := crop.size.y + 34 + leg_h
+	var out := Image.create(crop.size.x + 24, head + ph * 5 + 12, false, Image.FORMAT_RGBA8)
+	out.fill(Color8(22, 24, 24))
+	L.text(out, "G13 AIR WING - FACILITY CONTACT SHEET 1 - THE FIVE FACTORY FLOORS (FIXED 20 X 14 HALL - 4 M TILE - 1.8 M SOLDIER IS 18 PX)", 14, 12, L.TEXT, 2)
+	L.text(out, "LAYOUT PROPOSAL - EVERY TUBE STANDS IN THE ROCK BEHIND A BACK WALL - CENTRAL TUBE BEHIND THE WEST WALL - RAMP AND CRADLE TUBES BEHIND THE NORTH WALL", 14, 34, L.TEXT_DIM, 2)
+	for i in 5:
+		var p: Dictionary = panels[i]
+		var y0 := head + i * ph
+		var im: Image = p.img
+		L.text(out, String(p.name), 14, y0 + 8, Color8(227, 168, 58), 2)
+		var sub := im.get_region(crop)
+		# numbered badges
+		for lb in p.labels:
+			var at: Array = lb.at
+			var s := iso(float(at[0]), float(at[1]), float(at[2]) * 9.8) - Vector2(crop.position)
+			_badge(sub, int(lb.n), Vector2i(int(s.x), int(s.y)))
+		out.blit_rect(sub, Rect2i(Vector2i.ZERO, sub.get_size()), Vector2i(12, y0 + 30))
+		var ly := y0 + 34 + crop.size.y
+		var col := 0
+		var row := 0
+		for lb in p.labels:
+			var txt := "%d  %s" % [int(lb.n), String(lb.text)]
+			L.text(out, txt, 20 + col * 880, ly + row * 16, L.TEXT, 1 if L.text_w(txt, 2) > 860 else 2)
+			row += 1
+			if row >= 7:
+				row = 0
+				col += 1
+	out.save_png(dir.path_join("air_factory_floors.png"))
+	print("G13_AIR_FLOORS sheet %dx%d" % [out.get_width(), out.get_height()])
+
+
+static func _badge(img: Image, n: int, c: Vector2i) -> void:
+	var s := str(n)
+	var wdt := 7 + 4 * s.length()
+	var r := Rect2i(c.x - wdt / 2, c.y - 6, wdt, 13)
+	img.fill_rect(r.grow(1), Color8(20, 20, 18))
+	img.fill_rect(r, Color8(227, 168, 58))
+	L.text(img, s, r.position.x + 4, r.position.y + 4, Color8(20, 20, 18), 1)
