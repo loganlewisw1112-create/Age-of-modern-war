@@ -160,6 +160,8 @@ func _apply_autostart_g3(cfg: Dictionary) -> void:
 	if _args.has("autostart-options"):   # G12 close-out: switch match options on for a dev start, e.g. languages,ecology,land
 		for k in String(_args["autostart-options"]).split(",", false):
 			cfg[k] = true
+	if _args.has("autostart-unlimited"):   # G12 owner test start: side 0 never runs short (the map editor's "Unlimited" player)
+		cfg.sides[0].unlimited = true
 
 
 func _parse_args() -> void:
@@ -589,6 +591,18 @@ func _setup_tunnel_fleet(w: SimWorld) -> void:
 	for id in Content.ids("units"):
 		if String(id).begins_with("a_cg_") or bool(Content.unit(id).get("g12", false)):   # + the 26 G12 catalog units
 			show_u.append(String(id))
+	if _args.has("show-own"):   # G12 owner test start: only the player's own faction, plus its G12 timber and farm kit
+		var pfac := String(w.factions[pf].faction_def)
+		show_u = show_u.filter(func(u): return String(Content.unit(u).get("faction", "")) == pfac)
+		for id in Content.ids("buildings"):
+			var bd: Dictionary = Content.building(id)
+			var k := String(id)
+			if String(bd.get("faction", "")) == pfac and not show_b.has(k) and (k.contains("timber") or k.contains("sawmill") or k.contains("cutters") or k.contains("farm") or k.contains("greenhouse") or k.contains("container_lab") or k.contains("grow_tower")):
+				show_b.append(k)
+		for id in Content.ids("units"):
+			var k := String(id)
+			if String(Content.unit(id).get("faction", "")) == pfac and not show_u.has(k) and (k.contains("timber") or k.contains("skidder") or k.contains("log_truck")):
+				show_u.append(k)
 	show_b.sort()
 	show_u.sort()
 	var placed: Dictionary = Practice12.setup(w, pf, bunkers[0], show_b, show_u, G3.role_def(w, pf, "power"))
@@ -629,6 +643,11 @@ func _debug_select(what: String) -> void:
 	var ids: Array = []
 	# G3a: role-based (no def names): builders = can_build units, barracks/hq = faction roles
 	var hq_def := G3.role_def(w, pf, "hq")
+	if what.begins_with("look:"):   # G12 owner test start: --debug-select=look:<building def> puts the camera on the player's first one
+		for b in w.buildings_of(pf, what.substr(5)):
+			match_view.center_camera_on(Vector2(b.pos))
+			break
+		return
 	if what == "engineers":
 		for u in w.units_of(pf):
 			if bool(Content.unit(String(u.def)).get("can_build", false)):
