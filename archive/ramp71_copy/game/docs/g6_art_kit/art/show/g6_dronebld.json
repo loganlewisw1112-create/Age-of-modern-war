@@ -1,0 +1,98 @@
+{
+	"a_aerostat": {
+		"fh": 104,
+		"fw": 76,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"a_drone_cc": {
+		"fh": 134,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"a_loiter_truck": {
+		"fh": 58,
+		"fw": 68,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"b_armored_train": {
+		"fh": 68,
+		"fw": 112,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"b_fpv_workshop": {
+		"fh": 126,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"b_jammer_team": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"b_propaganda_tower": {
+		"fh": 124,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"b_rail_yard": {
+		"fh": 166,
+		"fw": 204,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"b_scrap_aa": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"b_scrapyard": {
+		"fh": 172,
+		"fw": 204,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"m_hive_node": {
+		"fh": 134,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"m_mimic_drone": {
+		"fh": 34,
+		"fw": 40,
+		"kind": "vehicles",
+		"zoom": 3
+	},
+	"m_nanite_forge": {
+		"fh": 142,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"m_overmind": {
+		"fh": 178,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"m_relay_lattice": {
+		"fh": 82,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"m_swarm_queen": {
+		"fh": 56,
+		"fw": 76,
+		"kind": "vehicles",
+		"zoom": 2
+	}
+}

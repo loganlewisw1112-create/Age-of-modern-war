@@ -1,0 +1,257 @@
+{
+	"buildings": {
+		"a_cruise_battery": {
+			"fh": 140,
+			"fw": 140,
+			"pivot": [
+				70,
+				102
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/a_cruise_battery_f0.png",
+					"mask": "buildings/a_cruise_battery_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/a_cruise_battery_f1.png",
+					"mask": "buildings/a_cruise_battery_f1_mask.png"
+				}
+			},
+			"size": 2
+		},
+		"a_fob": {
+			"fh": 142,
+			"fw": 204,
+			"pivot": [
+				102,
+				88
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/a_fob_f0.png",
+					"mask": "buildings/a_fob_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/a_fob_f1.png",
+					"mask": "buildings/a_fob_f1_mask.png"
+				}
+			},
+			"size": 3
+		},
+		"a_radar_station": {
+			"fh": 134,
+			"fw": 140,
+			"pivot": [
+				70,
+				96
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/a_radar_station_f0.png",
+					"mask": "buildings/a_radar_station_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/a_radar_station_f1.png",
+					"mask": "buildings/a_radar_station_f1_mask.png"
+				}
+			},
+			"size": 2
+		},
+		"a_repair_bay": {
+			"fh": 154,
+			"fw": 204,
+			"pivot": [
+				102,
+				100
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/a_repair_bay_f0.png",
+					"mask": "buildings/a_repair_bay_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/a_repair_bay_f1.png",
+					"mask": "buildings/a_repair_bay_f1_mask.png"
+				}
+			},
+			"size": 3
+		},
+		"m_nanite_wall": {
+			"fh": 68,
+			"fw": 76,
+			"pivot": [
+				38,
+				46
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/m_nanite_wall_f0.png",
+					"mask": "buildings/m_nanite_wall_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/m_nanite_wall_f1.png",
+					"mask": "buildings/m_nanite_wall_f1_mask.png"
+				}
+			},
+			"size": 1
+		},
+		"m_phase_gate": {
+			"fh": 82,
+			"fw": 76,
+			"pivot": [
+				38,
+				60
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/m_phase_gate_f0.png",
+					"mask": "buildings/m_phase_gate_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/m_phase_gate_f1.png",
+					"mask": "buildings/m_phase_gate_f1_mask.png"
+				}
+			},
+			"size": 1
+		},
+		"s_barbed_wire": {
+			"fh": 54,
+			"fw": 76,
+			"pivot": [
+				38,
+				32
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/s_barbed_wire_f0.png",
+					"mask": "buildings/s_barbed_wire_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/s_barbed_wire_f1.png",
+					"mask": "buildings/s_barbed_wire_f1_mask.png"
+				}
+			},
+			"size": 1
+		},
+		"s_camo_decoy": {
+			"fh": 92,
+			"fw": 140,
+			"pivot": [
+				70,
+				54
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/s_camo_decoy_f0.png",
+					"mask": "buildings/s_camo_decoy_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/s_camo_decoy_f1.png",
+					"mask": "buildings/s_camo_decoy_f1_mask.png"
+				}
+			},
+			"size": 2
+		},
+		"s_garrison_bld": {
+			"fh": 118,
+			"fw": 140,
+			"pivot": [
+				70,
+				80
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/s_garrison_bld_f0.png",
+					"mask": "buildings/s_garrison_bld_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/s_garrison_bld_f1.png",
+					"mask": "buildings/s_garrison_bld_f1_mask.png"
+				}
+			},
+			"size": 2
+		},
+		"s_minefield": {
+			"fh": 84,
+			"fw": 140,
+			"pivot": [
+				70,
+				46
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/s_minefield_f0.png",
+					"mask": "buildings/s_minefield_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/s_minefield_f1.png",
+					"mask": "buildings/s_minefield_f1_mask.png"
+				}
+			},
+			"size": 2
+		},
+		"s_sandbags": {
+			"fh": 52,
+			"fw": 76,
+			"pivot": [
+				38,
+				30
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/s_sandbags_f0.png",
+					"mask": "buildings/s_sandbags_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/s_sandbags_f1.png",
+					"mask": "buildings/s_sandbags_f1_mask.png"
+				}
+			},
+			"size": 1
+		},
+		"s_tank_traps": {
+			"fh": 58,
+			"fw": 76,
+			"pivot": [
+				38,
+				36
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/s_tank_traps_f0.png",
+					"mask": "buildings/s_tank_traps_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/s_tank_traps_f1.png",
+					"mask": "buildings/s_tank_traps_f1_mask.png"
+				}
+			},
+			"size": 1
+		},
+		"s_trench": {
+			"fh": 80,
+			"fw": 140,
+			"pivot": [
+				70,
+				42
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/s_trench_f0.png",
+					"mask": "buildings/s_trench_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/s_trench_f1.png",
+					"mask": "buildings/s_trench_f1_mask.png"
+				}
+			},
+			"size": 2
+		}
+	},
+	"group": "g6_g6_forts",
+	"tile": [
+		64,
+		32
+	],
+	"version": 1
+}

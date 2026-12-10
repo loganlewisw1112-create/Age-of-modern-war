@@ -1,0 +1,86 @@
+{
+	"a_airlift": {
+		"fh": 101,
+		"fw": 146,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"a_awacs": {
+		"fh": 95,
+		"fw": 112,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"a_carrier": {
+		"fh": 93,
+		"fw": 140,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"a_hovercraft": {
+		"fh": 67,
+		"fw": 103,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"a_minesweeper": {
+		"fh": 60,
+		"fw": 100,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"a_submarine": {
+		"fh": 76,
+		"fw": 115,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"a_supply_ship_a": {
+		"fh": 77,
+		"fw": 109,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"b_aa_barge": {
+		"fh": 78,
+		"fw": 105,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"b_mine_barge": {
+		"fh": 74,
+		"fw": 103,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"b_recon_plane": {
+		"fh": 76,
+		"fw": 80,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"b_supply_ship_b": {
+		"fh": 93,
+		"fw": 107,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"m_charge_tender": {
+		"fh": 67,
+		"fw": 96,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"m_lance_cruiser": {
+		"fh": 98,
+		"fw": 144,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"m_stealth_drone": {
+		"fh": 61,
+		"fw": 84,
+		"kind": "vehicles",
+		"zoom": 1
+	}
+}

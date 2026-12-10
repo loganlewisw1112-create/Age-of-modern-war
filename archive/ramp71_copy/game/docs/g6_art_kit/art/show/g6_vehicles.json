@@ -1,0 +1,92 @@
+{
+	"a_bridge_layer": {
+		"fh": 94,
+		"fw": 166,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"a_command_vehicle": {
+		"fh": 69,
+		"fw": 78,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"a_mine_clearer": {
+		"fh": 66,
+		"fw": 96,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"a_mlrs": {
+		"fh": 64,
+		"fw": 84,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"a_sp_howitzer": {
+		"fh": 68,
+		"fw": 100,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"a_ugv": {
+		"fh": 38,
+		"fw": 48,
+		"kind": "vehicles",
+		"zoom": 3
+	},
+	"b_armored_dozer": {
+		"fh": 60,
+		"fw": 84,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"b_flak_halftrack": {
+		"fh": 60,
+		"fw": 70,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"b_landship": {
+		"fh": 69,
+		"fw": 112,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"b_moto_scouts": {
+		"fh": 50,
+		"fw": 64,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"b_salvage_crane": {
+		"fh": 68,
+		"fw": 84,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"m_assimilator": {
+		"fh": 60,
+		"fw": 84,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"m_colossus": {
+		"fh": 92,
+		"fw": 108,
+		"kind": "vehicles",
+		"zoom": 1
+	},
+	"m_hover_tank": {
+		"fh": 60,
+		"fw": 80,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"m_spider_layer": {
+		"fh": 52,
+		"fw": 64,
+		"kind": "vehicles",
+		"zoom": 2
+	}
+}

@@ -1,0 +1,26 @@
+{
+	"a_laser_tank": {
+		"fh": 60,
+		"fw": 96,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"b_rhomboid": {
+		"fh": 64,
+		"fw": 84,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"x_captured_tank": {
+		"fh": 50,
+		"fw": 70,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"x_technical": {
+		"fh": 54,
+		"fw": 62,
+		"kind": "vehicles",
+		"zoom": 2
+	}
+}

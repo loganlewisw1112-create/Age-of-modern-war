@@ -1,0 +1,92 @@
+{
+	"a_atgm_bunker": {
+		"fh": 100,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"a_howitzer_pit": {
+		"fh": 96,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"a_laser_ciws": {
+		"fh": 69,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"a_popup_turret": {
+		"fh": 60,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"a_sam_site": {
+		"fh": 116,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"b_flak_battery": {
+		"fh": 114,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"b_mortar_pit": {
+		"fh": 60,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"b_net_post": {
+		"fh": 69,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"b_pak_nest": {
+		"fh": 60,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"b_pillbox": {
+		"fh": 60,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"m_arc_pylon": {
+		"fh": 69,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"m_jammer_obelisk": {
+		"fh": 69,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"m_mass_driver": {
+		"fh": 110,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"m_pulse_spire2": {
+		"fh": 102,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"m_sentry_mine": {
+		"fh": 56,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	}
+}

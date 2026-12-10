@@ -1,0 +1,128 @@
+{
+	"group": "g6_g6_horizon",
+	"tile": [
+		64,
+		32
+	],
+	"vehicle_wrecks": {
+		"a_laser_tank": {
+			"facings": 8,
+			"fh": 60,
+			"file": "wrecks/a_laser_tank_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 96,
+			"pivot": [
+				44,
+				36
+			]
+		},
+		"b_rhomboid": {
+			"facings": 8,
+			"fh": 64,
+			"file": "wrecks/b_rhomboid_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 84,
+			"pivot": [
+				42,
+				42
+			]
+		},
+		"x_captured_tank": {
+			"facings": 8,
+			"fh": 50,
+			"file": "wrecks/x_captured_tank_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 70,
+			"pivot": [
+				35,
+				32
+			]
+		},
+		"x_technical": {
+			"facings": 8,
+			"fh": 54,
+			"file": "wrecks/x_technical_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 62,
+			"pivot": [
+				31,
+				36
+			]
+		}
+	},
+	"vehicles": {
+		"a_laser_tank": {
+			"facings": 8,
+			"fh": 60,
+			"file": "units/a_laser_tank.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 96,
+			"mask": "units/a_laser_tank_mask.png",
+			"pivot": [
+				44,
+				36
+			]
+		},
+		"b_rhomboid": {
+			"facings": 8,
+			"fh": 64,
+			"file": "units/b_rhomboid.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 84,
+			"mask": "units/b_rhomboid_mask.png",
+			"pivot": [
+				42,
+				42
+			]
+		},
+		"x_captured_tank": {
+			"facings": 8,
+			"fh": 50,
+			"file": "units/x_captured_tank.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 70,
+			"mask": "units/x_captured_tank_mask.png",
+			"pivot": [
+				35,
+				32
+			]
+		},
+		"x_technical": {
+			"facings": 8,
+			"fh": 54,
+			"file": "units/x_technical.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 62,
+			"mask": "units/x_technical_mask.png",
+			"pivot": [
+				31,
+				36
+			]
+		}
+	},
+	"version": 1
+}

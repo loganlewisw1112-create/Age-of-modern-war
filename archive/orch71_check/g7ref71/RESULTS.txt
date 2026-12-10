@@ -1,0 +1,14 @@
+test_cnsuits7 | RESULT pass=9 fail=0 files=1 time_ms=34760 | errs=0
+test_cnsim7 | RESULT pass=27 fail=0 files=1 time_ms=75618 | errs=0
+test_path7 | RESULT pass=6 fail=0 files=1 time_ms=41109 | errs=0
+test_content_g6 | RESULT pass=7 fail=0 files=1 time_ms=7297 | errs=0
+test_naval_g6 | RESULT pass=10 fail=0 files=1 time_ms=11646 | errs=0
+test_drone_team | RESULT pass=8 fail=0 files=1 time_ms=9527 | errs=0
+test_cards8c | RESULT pass=7 fail=0 files=1 time_ms=97189 | errs=0
+test_real61 | RESULT pass=8 fail=0 files=1 time_ms=9934 | errs=0
+test_cnrole7 | RESULT pass=10 fail=0 files=1 time_ms=74070 | errs=0
+test_gen61 | RESULT pass=15 fail=0 files=1 time_ms=33393 | errs=0
+G7REF_DONE 15:30 test_cnsuits7 test_cnsim7 test_cards8c test_path7 test_content_g6 test_cnrole7 test_naval_g6 test_drone_team test_gen61 test_real61
+test_wound7 | RESULT pass=17 fail=0 files=1 time_ms=12715 | errs=0
+test_sent7 | RESULT pass=13 fail=0 files=1 time_ms=228095 | errs=0
+G7REF_DONE 16:03 test_sent7 test_wound7

@@ -1,0 +1,414 @@
+{
+	"buildings": {
+		"a_drone_cc": {
+			"fh": 134,
+			"fw": 140,
+			"pivot": [
+				70,
+				96
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/a_drone_cc_f0.png",
+					"mask": "buildings/a_drone_cc_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/a_drone_cc_f1.png",
+					"mask": "buildings/a_drone_cc_f1_mask.png"
+				}
+			},
+			"size": 2
+		},
+		"b_fpv_workshop": {
+			"fh": 126,
+			"fw": 140,
+			"pivot": [
+				70,
+				88
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/b_fpv_workshop_f0.png",
+					"mask": "buildings/b_fpv_workshop_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/b_fpv_workshop_f1.png",
+					"mask": "buildings/b_fpv_workshop_f1_mask.png"
+				}
+			},
+			"size": 2
+		},
+		"b_propaganda_tower": {
+			"fh": 124,
+			"fw": 76,
+			"pivot": [
+				38,
+				102
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/b_propaganda_tower_f0.png",
+					"mask": "buildings/b_propaganda_tower_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/b_propaganda_tower_f1.png",
+					"mask": "buildings/b_propaganda_tower_f1_mask.png"
+				}
+			},
+			"size": 1
+		},
+		"b_rail_yard": {
+			"fh": 166,
+			"fw": 204,
+			"pivot": [
+				102,
+				112
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/b_rail_yard_f0.png",
+					"mask": "buildings/b_rail_yard_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/b_rail_yard_f1.png",
+					"mask": "buildings/b_rail_yard_f1_mask.png"
+				}
+			},
+			"size": 3
+		},
+		"b_scrapyard": {
+			"fh": 172,
+			"fw": 204,
+			"pivot": [
+				102,
+				118
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/b_scrapyard_f0.png",
+					"mask": "buildings/b_scrapyard_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/b_scrapyard_f1.png",
+					"mask": "buildings/b_scrapyard_f1_mask.png"
+				}
+			},
+			"size": 3
+		},
+		"m_hive_node": {
+			"fh": 134,
+			"fw": 140,
+			"pivot": [
+				70,
+				96
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/m_hive_node_f0.png",
+					"mask": "buildings/m_hive_node_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/m_hive_node_f1.png",
+					"mask": "buildings/m_hive_node_f1_mask.png"
+				}
+			},
+			"size": 2
+		},
+		"m_nanite_forge": {
+			"fh": 142,
+			"fw": 140,
+			"pivot": [
+				70,
+				104
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/m_nanite_forge_f0.png",
+					"mask": "buildings/m_nanite_forge_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/m_nanite_forge_f1.png",
+					"mask": "buildings/m_nanite_forge_f1_mask.png"
+				}
+			},
+			"size": 2
+		},
+		"m_overmind": {
+			"fh": 178,
+			"fw": 140,
+			"pivot": [
+				70,
+				140
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/m_overmind_f0.png",
+					"mask": "buildings/m_overmind_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/m_overmind_f1.png",
+					"mask": "buildings/m_overmind_f1_mask.png"
+				}
+			},
+			"size": 2
+		},
+		"m_relay_lattice": {
+			"fh": 82,
+			"fw": 76,
+			"pivot": [
+				38,
+				60
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/m_relay_lattice_f0.png",
+					"mask": "buildings/m_relay_lattice_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/m_relay_lattice_f1.png",
+					"mask": "buildings/m_relay_lattice_f1_mask.png"
+				}
+			},
+			"size": 1
+		}
+	},
+	"group": "g6_g6_dronebld",
+	"infantry": {
+		"b_jammer_team": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/b_jammer_team_a1.png",
+					"mask": "units/b_jammer_team_a1_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/b_jammer_team.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"jam",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/b_jammer_team_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 2
+		},
+		"b_scrap_aa": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/b_scrap_aa_a1.png",
+					"mask": "units/b_scrap_aa_a1_mask.png"
+				},
+				"2": {
+					"file": "units/b_scrap_aa_a2.png",
+					"mask": "units/b_scrap_aa_a2_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/b_scrap_aa.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/b_scrap_aa_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 3
+		}
+	},
+	"tile": [
+		64,
+		32
+	],
+	"vehicle_wrecks": {
+		"a_aerostat": {
+			"facings": 8,
+			"fh": 104,
+			"file": "wrecks/a_aerostat_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 76,
+			"pivot": [
+				38,
+				84
+			]
+		},
+		"a_loiter_truck": {
+			"facings": 8,
+			"fh": 58,
+			"file": "wrecks/a_loiter_truck_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 68,
+			"pivot": [
+				34,
+				40
+			]
+		},
+		"b_armored_train": {
+			"facings": 8,
+			"fh": 68,
+			"file": "wrecks/b_armored_train_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 112,
+			"pivot": [
+				56,
+				46
+			]
+		},
+		"m_mimic_drone": {
+			"facings": 8,
+			"fh": 34,
+			"file": "wrecks/m_mimic_drone_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 40,
+			"pivot": [
+				20,
+				22
+			]
+		},
+		"m_swarm_queen": {
+			"facings": 8,
+			"fh": 56,
+			"file": "wrecks/m_swarm_queen_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 76,
+			"pivot": [
+				38,
+				36
+			]
+		}
+	},
+	"vehicles": {
+		"a_aerostat": {
+			"facings": 8,
+			"fh": 104,
+			"file": "units/a_aerostat.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"deployed"
+			],
+			"fw": 76,
+			"mask": "units/a_aerostat_mask.png",
+			"pivot": [
+				38,
+				84
+			]
+		},
+		"a_loiter_truck": {
+			"facings": 8,
+			"fh": 58,
+			"file": "units/a_loiter_truck.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"deployed"
+			],
+			"fw": 68,
+			"mask": "units/a_loiter_truck_mask.png",
+			"pivot": [
+				34,
+				40
+			]
+		},
+		"b_armored_train": {
+			"facings": 8,
+			"fh": 68,
+			"file": "units/b_armored_train.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 112,
+			"mask": "units/b_armored_train_mask.png",
+			"pivot": [
+				56,
+				46
+			]
+		},
+		"m_mimic_drone": {
+			"air": true,
+			"altitude": 16,
+			"bob": 1,
+			"facings": 8,
+			"fh": 34,
+			"file": "units/m_mimic_drone.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"dive"
+			],
+			"fw": 40,
+			"mask": "units/m_mimic_drone_mask.png",
+			"pivot": [
+				20,
+				22
+			],
+			"shadow": {
+				"fh": 8,
+				"file": "units/g6_mimic_shadow.png",
+				"fw": 14,
+				"pivot": [
+					7,
+					4
+				]
+			}
+		},
+		"m_swarm_queen": {
+			"air": true,
+			"altitude": 22,
+			"bob": 1,
+			"facings": 8,
+			"fh": 56,
+			"file": "units/m_swarm_queen.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 76,
+			"mask": "units/m_swarm_queen_mask.png",
+			"pivot": [
+				38,
+				36
+			],
+			"shadow": {
+				"fh": 18,
+				"file": "units/g6_queen_shadow.png",
+				"fw": 38,
+				"pivot": [
+					19,
+					9
+				]
+			}
+		}
+	},
+	"version": 1
+}

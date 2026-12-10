@@ -1,0 +1,80 @@
+{
+	"a_cruise_battery": {
+		"fh": 140,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"a_fob": {
+		"fh": 142,
+		"fw": 204,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"a_radar_station": {
+		"fh": 134,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"a_repair_bay": {
+		"fh": 154,
+		"fw": 204,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"m_nanite_wall": {
+		"fh": 68,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"m_phase_gate": {
+		"fh": 82,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"s_barbed_wire": {
+		"fh": 54,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"s_camo_decoy": {
+		"fh": 92,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"s_garrison_bld": {
+		"fh": 118,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"s_minefield": {
+		"fh": 84,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	},
+	"s_sandbags": {
+		"fh": 52,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"s_tank_traps": {
+		"fh": 58,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	},
+	"s_trench": {
+		"fh": 80,
+		"fw": 140,
+		"kind": "buildings",
+		"zoom": 1
+	}
+}

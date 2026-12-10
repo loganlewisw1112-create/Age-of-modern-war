@@ -1,0 +1,514 @@
+{
+	"buildings": {
+		"x_tunnel": {
+			"fh": 60,
+			"fw": 76,
+			"pivot": [
+				38,
+				38
+			],
+			"rots": {
+				"0": {
+					"file": "buildings/x_tunnel_f0.png",
+					"mask": "buildings/x_tunnel_f0_mask.png"
+				},
+				"1": {
+					"file": "buildings/x_tunnel_f1.png",
+					"mask": "buildings/x_tunnel_f1_mask.png"
+				}
+			},
+			"size": 1
+		}
+	},
+	"group": "g6_g6_infantry",
+	"infantry": {
+		"a_eod": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/a_eod_a1.png",
+					"mask": "units/a_eod_a1_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/a_eod.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"sweep",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/a_eod_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 2
+		},
+		"a_jtac": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/a_jtac_a1.png",
+					"mask": "units/a_jtac_a1_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/a_jtac.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"lase",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/a_jtac_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 2
+		},
+		"a_manpads": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/a_manpads_a1.png",
+					"mask": "units/a_manpads_a1_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/a_manpads.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"aim",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/a_manpads_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 2
+		},
+		"a_marines": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/a_marines_a1.png",
+					"mask": "units/a_marines_a1_mask.png"
+				},
+				"2": {
+					"file": "units/a_marines_a2.png",
+					"mask": "units/a_marines_a2_mask.png"
+				},
+				"3": {
+					"file": "units/a_marines_a3.png",
+					"mask": "units/a_marines_a3_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/a_marines.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"wade",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/a_marines_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 4
+		},
+		"a_paratroopers": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/a_paratroopers_a1.png",
+					"mask": "units/a_paratroopers_a1_mask.png"
+				},
+				"2": {
+					"file": "units/a_paratroopers_a2.png",
+					"mask": "units/a_paratroopers_a2_mask.png"
+				},
+				"3": {
+					"file": "units/a_paratroopers_a3.png",
+					"mask": "units/a_paratroopers_a3_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/a_paratroopers.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"land",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/a_paratroopers_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 4
+		},
+		"b_conscripts": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/b_conscripts_a1.png",
+					"mask": "units/b_conscripts_a1_mask.png"
+				},
+				"2": {
+					"file": "units/b_conscripts_a2.png",
+					"mask": "units/b_conscripts_a2_mask.png"
+				},
+				"3": {
+					"file": "units/b_conscripts_a3.png",
+					"mask": "units/b_conscripts_a3_mask.png"
+				},
+				"4": {
+					"file": "units/b_conscripts_a4.png",
+					"mask": "units/b_conscripts_a4_mask.png"
+				},
+				"5": {
+					"file": "units/b_conscripts_a5.png",
+					"mask": "units/b_conscripts_a5_mask.png"
+				},
+				"6": {
+					"file": "units/b_conscripts_a6.png",
+					"mask": "units/b_conscripts_a6_mask.png"
+				},
+				"7": {
+					"file": "units/b_conscripts_a7.png",
+					"mask": "units/b_conscripts_a7_mask.png"
+				},
+				"8": {
+					"file": "units/b_conscripts_a8.png",
+					"mask": "units/b_conscripts_a8_mask.png"
+				},
+				"9": {
+					"file": "units/b_conscripts_a9.png",
+					"mask": "units/b_conscripts_a9_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 44,
+			"file": "units/b_conscripts.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"charge",
+				"wounded"
+			],
+			"fw": 64,
+			"mask": "units/b_conscripts_mask.png",
+			"pivot": [
+				32,
+				35
+			],
+			"squad_size": 10
+		},
+		"b_marksman": {
+			"alive_sheets": {},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/b_marksman.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"prone",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/b_marksman_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 1
+		},
+		"b_propaganda_team": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/b_propaganda_team_a1.png",
+					"mask": "units/b_propaganda_team_a1_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/b_propaganda_team.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"broadcast",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/b_propaganda_team_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 2
+		},
+		"b_satchel_sappers": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/b_satchel_sappers_a1.png",
+					"mask": "units/b_satchel_sappers_a1_mask.png"
+				},
+				"2": {
+					"file": "units/b_satchel_sappers_a2.png",
+					"mask": "units/b_satchel_sappers_a2_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/b_satchel_sappers.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"plant",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/b_satchel_sappers_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 3
+		},
+		"x_ambush_cell": {
+			"alive_sheets": {
+				"1": {
+					"file": "units/x_ambush_cell_a1.png",
+					"mask": "units/x_ambush_cell_a1_mask.png"
+				},
+				"2": {
+					"file": "units/x_ambush_cell_a2.png",
+					"mask": "units/x_ambush_cell_a2_mask.png"
+				},
+				"3": {
+					"file": "units/x_ambush_cell_a3.png",
+					"mask": "units/x_ambush_cell_a3_mask.png"
+				}
+			},
+			"facings": 8,
+			"fh": 36,
+			"file": "units/x_ambush_cell.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"hidden",
+				"ambush",
+				"wounded"
+			],
+			"fw": 48,
+			"mask": "units/x_ambush_cell_mask.png",
+			"pivot": [
+				24,
+				28
+			],
+			"squad_size": 4
+		}
+	},
+	"tile": [
+		64,
+		32
+	],
+	"vehicle_wrecks": {
+		"a_exo_trooper": {
+			"facings": 8,
+			"fh": 44,
+			"file": "wrecks/a_exo_trooper_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 40,
+			"pivot": [
+				20,
+				35
+			]
+		},
+		"m_breacher_crawler": {
+			"facings": 8,
+			"fh": 40,
+			"file": "wrecks/m_breacher_crawler_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 44,
+			"pivot": [
+				22,
+				26
+			]
+		},
+		"m_repair_swarm2": {
+			"facings": 8,
+			"fh": 52,
+			"file": "wrecks/m_repair_swarm2_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 64,
+			"pivot": [
+				32,
+				34
+			]
+		},
+		"m_shield_drone": {
+			"facings": 8,
+			"fh": 60,
+			"file": "wrecks/m_shield_drone_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 64,
+			"pivot": [
+				32,
+				28
+			]
+		},
+		"m_stalker_synth": {
+			"facings": 8,
+			"fh": 44,
+			"file": "wrecks/m_stalker_synth_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 36,
+			"pivot": [
+				18,
+				36
+			]
+		}
+	},
+	"vehicles": {
+		"a_exo_trooper": {
+			"facings": 8,
+			"fh": 44,
+			"file": "units/a_exo_trooper.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire"
+			],
+			"fw": 40,
+			"mask": "units/a_exo_trooper_mask.png",
+			"pivot": [
+				20,
+				35
+			]
+		},
+		"m_breacher_crawler": {
+			"facings": 8,
+			"fh": 40,
+			"file": "units/m_breacher_crawler.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"detonate"
+			],
+			"fw": 44,
+			"mask": "units/m_breacher_crawler_mask.png",
+			"pivot": [
+				22,
+				26
+			]
+		},
+		"m_repair_swarm2": {
+			"facings": 8,
+			"fh": 52,
+			"file": "units/m_repair_swarm2.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"work"
+			],
+			"fw": 64,
+			"mask": "units/m_repair_swarm2_mask.png",
+			"pivot": [
+				32,
+				34
+			]
+		},
+		"m_shield_drone": {
+			"air": true,
+			"altitude": 16,
+			"bob": 1,
+			"facings": 8,
+			"fh": 60,
+			"file": "units/m_shield_drone.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"shield"
+			],
+			"fw": 64,
+			"mask": "units/m_shield_drone_mask.png",
+			"pivot": [
+				32,
+				28
+			],
+			"shadow": {
+				"fh": 8,
+				"file": "units/m_shield_drone_shadow.png",
+				"fw": 16,
+				"pivot": [
+					8,
+					4
+				]
+			}
+		},
+		"m_stalker_synth": {
+			"facings": 8,
+			"fh": 44,
+			"file": "units/m_stalker_synth.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"cloak"
+			],
+			"fw": 36,
+			"mask": "units/m_stalker_synth_mask.png",
+			"pivot": [
+				18,
+				36
+			]
+		}
+	},
+	"version": 1
+}

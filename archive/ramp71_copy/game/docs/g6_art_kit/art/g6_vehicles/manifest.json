@@ -1,0 +1,451 @@
+{
+	"group": "g6_g6_vehicles",
+	"tile": [
+		64,
+		32
+	],
+	"vehicle_wrecks": {
+		"a_bridge_layer": {
+			"facings": 8,
+			"fh": 94,
+			"file": "wrecks/a_bridge_layer_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 166,
+			"pivot": [
+				83,
+				48
+			]
+		},
+		"a_command_vehicle": {
+			"facings": 8,
+			"fh": 69,
+			"file": "wrecks/a_command_vehicle_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 78,
+			"pivot": [
+				39,
+				51
+			]
+		},
+		"a_mine_clearer": {
+			"facings": 8,
+			"fh": 66,
+			"file": "wrecks/a_mine_clearer_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 96,
+			"pivot": [
+				48,
+				46
+			]
+		},
+		"a_mlrs": {
+			"facings": 8,
+			"fh": 64,
+			"file": "wrecks/a_mlrs_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 84,
+			"pivot": [
+				42,
+				43
+			]
+		},
+		"a_sp_howitzer": {
+			"facings": 8,
+			"fh": 68,
+			"file": "wrecks/a_sp_howitzer_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 100,
+			"pivot": [
+				50,
+				52
+			]
+		},
+		"a_ugv": {
+			"facings": 8,
+			"fh": 38,
+			"file": "wrecks/a_ugv_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 48,
+			"pivot": [
+				24,
+				25
+			]
+		},
+		"b_armored_dozer": {
+			"facings": 8,
+			"fh": 60,
+			"file": "wrecks/b_armored_dozer_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 84,
+			"pivot": [
+				42,
+				38
+			]
+		},
+		"b_flak_halftrack": {
+			"facings": 8,
+			"fh": 60,
+			"file": "wrecks/b_flak_halftrack_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 70,
+			"pivot": [
+				35,
+				41
+			]
+		},
+		"b_landship": {
+			"facings": 8,
+			"fh": 69,
+			"file": "wrecks/b_landship_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 112,
+			"pivot": [
+				56,
+				46
+			]
+		},
+		"b_moto_scouts": {
+			"facings": 8,
+			"fh": 50,
+			"file": "wrecks/b_moto_scouts_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 64,
+			"pivot": [
+				32,
+				31
+			]
+		},
+		"b_salvage_crane": {
+			"facings": 8,
+			"fh": 68,
+			"file": "wrecks/b_salvage_crane_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 84,
+			"pivot": [
+				42,
+				48
+			]
+		},
+		"m_assimilator": {
+			"facings": 8,
+			"fh": 60,
+			"file": "wrecks/m_assimilator_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 84,
+			"pivot": [
+				42,
+				38
+			]
+		},
+		"m_colossus": {
+			"facings": 8,
+			"fh": 92,
+			"file": "wrecks/m_colossus_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 108,
+			"pivot": [
+				54,
+				66
+			]
+		},
+		"m_hover_tank": {
+			"facings": 8,
+			"fh": 60,
+			"file": "wrecks/m_hover_tank_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 80,
+			"pivot": [
+				40,
+				38
+			]
+		},
+		"m_spider_layer": {
+			"facings": 8,
+			"fh": 52,
+			"file": "wrecks/m_spider_layer_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 64,
+			"pivot": [
+				32,
+				33
+			]
+		}
+	},
+	"vehicles": {
+		"a_bridge_layer": {
+			"facings": 8,
+			"fh": 94,
+			"file": "units/a_bridge_layer.png",
+			"frames": [
+				"idle",
+				"move",
+				"deployed"
+			],
+			"fw": 166,
+			"mask": "units/a_bridge_layer_mask.png",
+			"pivot": [
+				83,
+				48
+			]
+		},
+		"a_command_vehicle": {
+			"facings": 8,
+			"fh": 69,
+			"file": "units/a_command_vehicle.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"deployed"
+			],
+			"fw": 78,
+			"mask": "units/a_command_vehicle_mask.png",
+			"pivot": [
+				39,
+				51
+			]
+		},
+		"a_mine_clearer": {
+			"facings": 8,
+			"fh": 66,
+			"file": "units/a_mine_clearer.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 96,
+			"mask": "units/a_mine_clearer_mask.png",
+			"pivot": [
+				48,
+				46
+			]
+		},
+		"a_mlrs": {
+			"facings": 8,
+			"fh": 64,
+			"file": "units/a_mlrs.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 84,
+			"mask": "units/a_mlrs_mask.png",
+			"pivot": [
+				42,
+				43
+			]
+		},
+		"a_sp_howitzer": {
+			"facings": 8,
+			"fh": 68,
+			"file": "units/a_sp_howitzer.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 100,
+			"mask": "units/a_sp_howitzer_mask.png",
+			"pivot": [
+				50,
+				52
+			]
+		},
+		"a_ugv": {
+			"facings": 8,
+			"fh": 38,
+			"file": "units/a_ugv.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 48,
+			"mask": "units/a_ugv_mask.png",
+			"pivot": [
+				24,
+				25
+			]
+		},
+		"b_armored_dozer": {
+			"facings": 8,
+			"fh": 60,
+			"file": "units/b_armored_dozer.png",
+			"frames": [
+				"idle",
+				"move",
+				"work"
+			],
+			"fw": 84,
+			"mask": "units/b_armored_dozer_mask.png",
+			"pivot": [
+				42,
+				38
+			]
+		},
+		"b_flak_halftrack": {
+			"facings": 8,
+			"fh": 60,
+			"file": "units/b_flak_halftrack.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 70,
+			"mask": "units/b_flak_halftrack_mask.png",
+			"pivot": [
+				35,
+				41
+			]
+		},
+		"b_landship": {
+			"facings": 8,
+			"fh": 69,
+			"file": "units/b_landship.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 112,
+			"mask": "units/b_landship_mask.png",
+			"pivot": [
+				56,
+				46
+			]
+		},
+		"b_moto_scouts": {
+			"facings": 8,
+			"fh": 50,
+			"file": "units/b_moto_scouts.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 64,
+			"mask": "units/b_moto_scouts_mask.png",
+			"pivot": [
+				32,
+				31
+			]
+		},
+		"b_salvage_crane": {
+			"facings": 8,
+			"fh": 68,
+			"file": "units/b_salvage_crane.png",
+			"frames": [
+				"idle",
+				"move",
+				"work"
+			],
+			"fw": 84,
+			"mask": "units/b_salvage_crane_mask.png",
+			"pivot": [
+				42,
+				48
+			]
+		},
+		"m_assimilator": {
+			"facings": 8,
+			"fh": 60,
+			"file": "units/m_assimilator.png",
+			"frames": [
+				"idle",
+				"move",
+				"work"
+			],
+			"fw": 84,
+			"mask": "units/m_assimilator_mask.png",
+			"pivot": [
+				42,
+				38
+			]
+		},
+		"m_colossus": {
+			"facings": 8,
+			"fh": 92,
+			"file": "units/m_colossus.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"fire",
+				"scale"
+			],
+			"fw": 108,
+			"mask": "units/m_colossus_mask.png",
+			"pivot": [
+				54,
+				66
+			]
+		},
+		"m_hover_tank": {
+			"facings": 8,
+			"fh": 60,
+			"file": "units/m_hover_tank.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 80,
+			"mask": "units/m_hover_tank_mask.png",
+			"pivot": [
+				40,
+				38
+			]
+		},
+		"m_spider_layer": {
+			"facings": 8,
+			"fh": 52,
+			"file": "units/m_spider_layer.png",
+			"frames": [
+				"idle",
+				"walk_a",
+				"walk_b",
+				"lay"
+			],
+			"fw": 64,
+			"mask": "units/m_spider_layer_mask.png",
+			"pivot": [
+				32,
+				33
+			]
+		}
+	},
+	"version": 1
+}

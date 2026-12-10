@@ -1,0 +1,16 @@
+PROF7 total_ms_per_tick=18.44 hash=88b32c757147bdf7
+PROF7 combat.gd                    11.559
+PROF7 movement.gd                  2.325
+PROF7 morale.gd                    1.268
+PROF7 supply.gd                    0.879
+PROF7 fog.gd                       0.477
+PROF7 intel.gd                     0.473
+PROF7 squad_ai.gd                  0.455
+PROF7 economy.gd                   0.258
+PROF7 command_net.gd               0.121
+PROF7 victory.gd                   0.114
+PROF7 _cmds                        0.102
+PROF7 _ai+post                     0.081
+PROF7 g4b_mech.gd                  0.060
+PROF7 naval.gd                     0.034
+PROF7 g5_mech.gd                   0.017

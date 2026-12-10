@@ -1,0 +1,574 @@
+{
+	"group": "g6_g6_seaair",
+	"tile": [
+		64,
+		32
+	],
+	"vehicle_wrecks": {
+		"a_airlift": {
+			"facings": 8,
+			"fh": 101,
+			"file": "wrecks/a_airlift_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 146,
+			"pivot": [
+				70,
+				56
+			]
+		},
+		"a_awacs": {
+			"facings": 8,
+			"fh": 95,
+			"file": "wrecks/a_awacs_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 112,
+			"pivot": [
+				51,
+				52
+			]
+		},
+		"a_carrier": {
+			"facings": 8,
+			"fh": 93,
+			"file": "wrecks/a_carrier_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 140,
+			"pivot": [
+				70,
+				56
+			]
+		},
+		"a_hovercraft": {
+			"facings": 8,
+			"fh": 67,
+			"file": "wrecks/a_hovercraft_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 103,
+			"pivot": [
+				51,
+				40
+			]
+		},
+		"a_minesweeper": {
+			"facings": 8,
+			"fh": 60,
+			"file": "wrecks/a_minesweeper_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 100,
+			"pivot": [
+				50,
+				35
+			]
+		},
+		"a_submarine": {
+			"facings": 8,
+			"fh": 76,
+			"file": "wrecks/a_submarine_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 115,
+			"pivot": [
+				57,
+				38
+			]
+		},
+		"a_supply_ship_a": {
+			"facings": 8,
+			"fh": 77,
+			"file": "wrecks/a_supply_ship_a_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 109,
+			"pivot": [
+				54,
+				49
+			]
+		},
+		"b_aa_barge": {
+			"facings": 8,
+			"fh": 78,
+			"file": "wrecks/b_aa_barge_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 105,
+			"pivot": [
+				52,
+				51
+			]
+		},
+		"b_mine_barge": {
+			"facings": 8,
+			"fh": 74,
+			"file": "wrecks/b_mine_barge_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 103,
+			"pivot": [
+				51,
+				47
+			]
+		},
+		"b_recon_plane": {
+			"facings": 8,
+			"fh": 76,
+			"file": "wrecks/b_recon_plane_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 80,
+			"pivot": [
+				37,
+				45
+			]
+		},
+		"b_supply_ship_b": {
+			"facings": 8,
+			"fh": 93,
+			"file": "wrecks/b_supply_ship_b_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 107,
+			"pivot": [
+				53,
+				65
+			]
+		},
+		"m_charge_tender": {
+			"facings": 8,
+			"fh": 67,
+			"file": "wrecks/m_charge_tender_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 96,
+			"pivot": [
+				48,
+				41
+			]
+		},
+		"m_lance_cruiser": {
+			"facings": 8,
+			"fh": 98,
+			"file": "wrecks/m_lance_cruiser_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 144,
+			"pivot": [
+				72,
+				64
+			]
+		},
+		"m_stealth_drone": {
+			"facings": 8,
+			"fh": 61,
+			"file": "wrecks/m_stealth_drone_wreck.png",
+			"frames": [
+				"wreck"
+			],
+			"fw": 84,
+			"pivot": [
+				40,
+				34
+			]
+		}
+	},
+	"vehicles": {
+		"a_airlift": {
+			"air": true,
+			"aircraft": "jet",
+			"alt_scale": {
+				"landing": 0.35
+			},
+			"altitude": 34,
+			"anim": {
+				"air": [
+					"idle",
+					"idle_b"
+				],
+				"move": [
+					"move",
+					"move_b"
+				]
+			},
+			"anim_fps": 10,
+			"bob": 1,
+			"facings": 8,
+			"fh": 101,
+			"file": "units/a_airlift.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"idle_b",
+				"move_b",
+				"landing",
+				"parked",
+				"drop"
+			],
+			"fw": 146,
+			"ground_frames": [
+				"parked"
+			],
+			"mask": "units/a_airlift_mask.png",
+			"pivot": [
+				70,
+				56
+			],
+			"shadow": {
+				"fh": 25,
+				"file": "units/a_airlift_shadow.png",
+				"fw": 47,
+				"pivot": [
+					23,
+					12
+				]
+			}
+		},
+		"a_awacs": {
+			"air": true,
+			"aircraft": "jet",
+			"alt_scale": {
+				"landing": 0.35
+			},
+			"altitude": 34,
+			"anim": {
+				"air": [
+					"idle",
+					"idle_b"
+				],
+				"move": [
+					"move",
+					"move_b"
+				]
+			},
+			"anim_fps": 10,
+			"bob": 1,
+			"facings": 8,
+			"fh": 95,
+			"file": "units/a_awacs.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"idle_b",
+				"move_b",
+				"landing",
+				"parked"
+			],
+			"fw": 112,
+			"ground_frames": [
+				"parked"
+			],
+			"mask": "units/a_awacs_mask.png",
+			"pivot": [
+				51,
+				52
+			],
+			"shadow": {
+				"fh": 25,
+				"file": "units/a_awacs_shadow.png",
+				"fw": 47,
+				"pivot": [
+					23,
+					12
+				]
+			}
+		},
+		"a_carrier": {
+			"facings": 8,
+			"fh": 93,
+			"file": "units/a_carrier.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"launch"
+			],
+			"fw": 140,
+			"mask": "units/a_carrier_mask.png",
+			"naval": true,
+			"pivot": [
+				70,
+				56
+			]
+		},
+		"a_hovercraft": {
+			"facings": 8,
+			"fh": 67,
+			"file": "units/a_hovercraft.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"loaded",
+				"unload"
+			],
+			"fw": 103,
+			"mask": "units/a_hovercraft_mask.png",
+			"naval": true,
+			"pivot": [
+				51,
+				40
+			]
+		},
+		"a_minesweeper": {
+			"facings": 8,
+			"fh": 60,
+			"file": "units/a_minesweeper.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"sweep"
+			],
+			"fw": 100,
+			"mask": "units/a_minesweeper_mask.png",
+			"naval": true,
+			"pivot": [
+				50,
+				35
+			]
+		},
+		"a_submarine": {
+			"facings": 8,
+			"fh": 76,
+			"file": "units/a_submarine.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"dive"
+			],
+			"fw": 115,
+			"mask": "units/a_submarine_mask.png",
+			"naval": true,
+			"pivot": [
+				57,
+				38
+			]
+		},
+		"a_supply_ship_a": {
+			"facings": 8,
+			"fh": 77,
+			"file": "units/a_supply_ship_a.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"work"
+			],
+			"fw": 109,
+			"mask": "units/a_supply_ship_a_mask.png",
+			"naval": true,
+			"pivot": [
+				54,
+				49
+			]
+		},
+		"b_aa_barge": {
+			"facings": 8,
+			"fh": 78,
+			"file": "units/b_aa_barge.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 105,
+			"mask": "units/b_aa_barge_mask.png",
+			"naval": true,
+			"pivot": [
+				52,
+				51
+			]
+		},
+		"b_mine_barge": {
+			"facings": 8,
+			"fh": 74,
+			"file": "units/b_mine_barge.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"lay"
+			],
+			"fw": 103,
+			"mask": "units/b_mine_barge_mask.png",
+			"naval": true,
+			"pivot": [
+				51,
+				47
+			]
+		},
+		"b_recon_plane": {
+			"air": true,
+			"aircraft": "jet",
+			"alt_scale": {
+				"landing": 0.35
+			},
+			"altitude": 34,
+			"anim": {
+				"air": [
+					"idle",
+					"idle_b"
+				],
+				"move": [
+					"move",
+					"move_b"
+				]
+			},
+			"anim_fps": 10,
+			"bob": 1,
+			"facings": 8,
+			"fh": 76,
+			"file": "units/b_recon_plane.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"idle_b",
+				"move_b",
+				"landing",
+				"parked"
+			],
+			"fw": 80,
+			"ground_frames": [
+				"parked"
+			],
+			"mask": "units/b_recon_plane_mask.png",
+			"pivot": [
+				37,
+				45
+			],
+			"shadow": {
+				"fh": 16,
+				"file": "units/b_recon_plane_shadow.png",
+				"fw": 30,
+				"pivot": [
+					15,
+					8
+				]
+			}
+		},
+		"b_supply_ship_b": {
+			"facings": 8,
+			"fh": 93,
+			"file": "units/b_supply_ship_b.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"work"
+			],
+			"fw": 107,
+			"mask": "units/b_supply_ship_b_mask.png",
+			"naval": true,
+			"pivot": [
+				53,
+				65
+			]
+		},
+		"m_charge_tender": {
+			"facings": 8,
+			"fh": 67,
+			"file": "units/m_charge_tender.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"work"
+			],
+			"fw": 96,
+			"mask": "units/m_charge_tender_mask.png",
+			"naval": true,
+			"pivot": [
+				48,
+				41
+			]
+		},
+		"m_lance_cruiser": {
+			"facings": 8,
+			"fh": 98,
+			"file": "units/m_lance_cruiser.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire"
+			],
+			"fw": 144,
+			"mask": "units/m_lance_cruiser_mask.png",
+			"naval": true,
+			"pivot": [
+				72,
+				64
+			]
+		},
+		"m_stealth_drone": {
+			"air": true,
+			"aircraft": "jet",
+			"alt_scale": {
+				"landing": 0.35
+			},
+			"altitude": 34,
+			"anim": {
+				"air": [
+					"idle",
+					"idle_b"
+				],
+				"move": [
+					"move",
+					"move_b"
+				]
+			},
+			"anim_fps": 10,
+			"bob": 1,
+			"facings": 8,
+			"fh": 61,
+			"file": "units/m_stealth_drone.png",
+			"frames": [
+				"idle",
+				"move",
+				"fire",
+				"idle_b",
+				"move_b",
+				"landing",
+				"parked"
+			],
+			"fw": 84,
+			"ground_frames": [
+				"parked"
+			],
+			"mask": "units/m_stealth_drone_mask.png",
+			"pivot": [
+				40,
+				34
+			],
+			"shadow": {
+				"fh": 18,
+				"file": "units/m_stealth_drone_shadow.png",
+				"fw": 33,
+				"pivot": [
+					16,
+					9
+				]
+			}
+		}
+	},
+	"version": 1
+}

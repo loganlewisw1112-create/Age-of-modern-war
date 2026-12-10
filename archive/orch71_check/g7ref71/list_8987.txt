@@ -1,0 +1,10 @@
+test_cnsuits7
+test_cnsim7
+test_cards8c
+test_path7
+test_content_g6
+test_cnrole7
+test_naval_g6
+test_drone_team
+test_gen61
+test_real61

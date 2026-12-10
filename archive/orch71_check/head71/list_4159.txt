@@ -1,0 +1,9 @@
+test_art
+test_cnsuits7
+test_cnsim7
+test_art_g5_bld
+test_cards8c
+test_icons7
+test_cnrole7
+test_content_g6
+test_path7

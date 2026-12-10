@@ -1,0 +1,98 @@
+{
+	"a_eod": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"a_exo_trooper": {
+		"fh": 44,
+		"fw": 40,
+		"kind": "vehicles",
+		"zoom": 3
+	},
+	"a_jtac": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"a_manpads": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"a_marines": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"a_paratroopers": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"b_conscripts": {
+		"fh": 44,
+		"fw": 64,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"b_marksman": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"b_propaganda_team": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"b_satchel_sappers": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"m_breacher_crawler": {
+		"fh": 40,
+		"fw": 44,
+		"kind": "vehicles",
+		"zoom": 3
+	},
+	"m_repair_swarm2": {
+		"fh": 52,
+		"fw": 64,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"m_shield_drone": {
+		"fh": 60,
+		"fw": 64,
+		"kind": "vehicles",
+		"zoom": 2
+	},
+	"m_stalker_synth": {
+		"fh": 44,
+		"fw": 36,
+		"kind": "vehicles",
+		"zoom": 3
+	},
+	"x_ambush_cell": {
+		"fh": 36,
+		"fw": 48,
+		"kind": "infantry",
+		"zoom": 3
+	},
+	"x_tunnel": {
+		"fh": 60,
+		"fw": 76,
+		"kind": "buildings",
+		"zoom": 2
+	}
+}

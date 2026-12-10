@@ -1,0 +1,2 @@
+DRONE_REPLAY recorded=d3fa87bfa1eb2038a8413667 replayed=d3fa87bfa1eb2038a8413667 commands=6 flight=true same=true
+DRONE_REPLAY recorded=d3fa87bfa1eb2038a8413667 replayed=d3fa87bfa1eb2038a8413667 commands=6 flight=true same=true
