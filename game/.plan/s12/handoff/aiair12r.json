@@ -1,0 +1,22 @@
+{
+ "agent": "aiair12r",
+ "lane": "aiair12",
+ "done": [
+  "probe_sq.gd: cause = Transport._reinsert touches SquadAI only when sys_state.squad_ai exists; need posted seq 4481",
+  "ai_util._bank_ok: air12 hold skips bank_exempt",
+  "air12_ai: _save(w,...) HOLD_SECS 60 / REST_SECS 60 cycle (st.air12_hs); j.ab boarded ids, attack_move only those",
+  "tests/test_aiair12.gd +5 tests, 13/13 pass, all 5 fail on revert",
+  "lane test set RESULT pass=94 fail=0 files=9; five hashes match",
+  "doc corrected",
+  "need G12_LATER_SLICES wording posted"
+ ],
+ "left": [],
+ "next": "none: lane done",
+ "files": [
+  "sim/ai/air12_ai.gd",
+  "sim/ai/ai_util.gd",
+  "tests/test_aiair12.gd",
+  ".plan/s12/tmp/aiair12r/probe_sq.gd",
+  "docs/g12/close12/aiair12.md"
+ ]
+}

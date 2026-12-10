@@ -469,6 +469,8 @@ func _draw_rings() -> void:
 			var ww = el._ww_cells.get(Vector2i(floori(rp.x), floori(rp.y)))
 			if ww != null:
 				c += _MotionW.wall_top_offset(ww, rp)
+		# vtol12br: an aircraft's ring is a ground ring at its ground point (with its shadow); it does not take the
+		# flight lift, so it does not take the drop / hoist hover's extra height either (only the bar does, _bar_pos12)
 		var r := 0.5
 		if e.kind == "unit":
 			r = float(Content.unit(e.def).get("radius", 0.3)) + 0.25
@@ -534,7 +536,7 @@ func _draw_bars() -> void:
 			continue
 		var frac := hp / maxf(1.0, mhp)
 		var r := _radius(String(e.def))
-		_bar(sp + Vector2(0, -26 - r * 18.0), 22.0 + r * 12.0, frac, _hp_color(frac))
+		_bar(_bar_pos12(el, int(e.id), sp, r), 22.0 + r * 12.0, frac, _hp_color(frac))
 	for b in el.vis_bld:
 		var e: Dictionary = b
 		var gp: Vector2 = e.pos
@@ -560,6 +562,16 @@ func _draw_bars() -> void:
 
 
 var _rad: Dictionary = {}
+
+
+## vtol12br: a unit's health-bar centre from its ground screen point `sp`. A craft drawn above its normal flight
+## height (EntityLayer.air_dy12: the drop / hoist hover, px, minus is up) has its bar moved up by the same amount, so
+## the bar keeps its place over the craft and the higher hull does not cover it.
+static func _bar_pos12(el, id: int, sp: Vector2, r: float) -> Vector2:
+	var dy := 0.0
+	if el != null and el.get("air_dy12") is Dictionary:
+		dy = float((el.air_dy12 as Dictionary).get(id, 0.0))
+	return sp + Vector2(0.0, -26.0 - r * 18.0 + dy)
 
 
 func _radius(def_id: String) -> float:

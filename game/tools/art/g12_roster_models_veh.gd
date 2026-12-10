@@ -803,6 +803,8 @@ const HOOK12_WIRE := Color8(66, 69, 66)     # hookpic12 (P3): the hoist cable, a
 ## 0.59 stays under the outline pass's 0.6 (C.selout), so no joint turns solid and gets dark edges (that was the bead
 ## chain, and with an opaque wire the 3 px black rod).
 const HOOK12_WIRE_A := 0.36
+## hook12b (point 5): the hoist cable's light steel core (opaque; the outline pass adds the dark edges).
+const HOOK12_CORE := Color8(206, 210, 200)
 ## The hoist frames draw the craft this much higher (metres) than the base frames, so the litter on the ground shows
 ## below the hull in the facings where the hoist door is the far side (at the base hover, 2 m, it is hidden under the
 ## hull in sheet rows 5, 6 and 7). The view climbs into it while the door opens and sinks back while it shuts
@@ -898,9 +900,14 @@ static func _hook_hoist(dh: Dictionary, cab: Dictionary, T: Dictionary, a: Dicti
 	# hookpic12 (P3): a thin wire, one pixel wide: the cable is drawn see-through (HOOK12_WIRE_A, so even where two
 	# runs meet it stays under the outline's 0.6 threshold) and the sheet's outline pass does not wrap it in dark edges
 	# (that made the 3 px black rod); one even steel grey, dark only at the hook
+	# hook12b (point 5): the see-through wire vanished over dark ground. Now the cable is one opaque pixel of light steel
+	# (HOOK12_CORE); the sheet's outline pass gives it a dark edge on each side, so it reads over dark ground (the light
+	# core) and over light ground (the dark edge). Still one pixel of cable, still bowing in the wash; the last run,
+	# at the hook, stays dark.
 	for i in n:
-		var wc: Color = cc if i == n - 1 else HOOK12_WIRE
-		M.dline(cab, T, pts[i], pts[i + 1], Color(wc, HOOK12_WIRE_A))
+		# a short cable (litter just leaving the head, one or two runs) is all core, so it reads over dark ground too
+		var wc: Color = cc if (i == n - 1 and n > 2) else HOOK12_CORE
+		M.dline(cab, T, pts[i], pts[i + 1], wc)
 	_litter(cab, T, lc, _f(a, "spn"), _f(a, "cas") > 0.0, hk)
 
 
@@ -948,6 +955,23 @@ static func _litter(pt: Dictionary, T: Dictionary, c: Vector3, sp: float, cas: b
 ## the bar slides out past both doors; DVIDS 5th SFG photo 6016789, two soldiers on ropes from opposite doors). Base
 ## frames show both doors shut. Each rope foot is BAR12_Y (2.5 m) out from the centre line: the same point the sim
 ## puts each man down at (sim/systems/transport.gd ROPE12 foot_v = 2.5 m / 4 m a tile).
+## Door gun on its pintle: breech and muzzle (model metres). vtol12b: one in each side door, low at the forward edge of
+## the door, ahead of the wing's leading edge (0.85 m) and angled a little down at the landing zone. Under the wing
+## (x 0.35, where it was) the wing hid it from the camera in the two side-on rows 3 and 7. Static so a probe can try
+## other mounts (.plan/s12/tmp/vtol12ba/gunvis3.gd).
+static var VGUN12_B := Vector3(1.0, 0.9, 1.3)
+static var VGUN12_T := Vector3(1.1, 2.0, 1.0)
+## Probes and tests only: 1 draws the left door gun alone, -1 the right alone, 2 neither, 0 both (the shipped picture).
+static var VGUN12_ONLY := 0
+
+
+## vtol12b: true when the right door gun is the one that fires (flash, recoil, muzzle point) in the pose T: the gun on
+## the side turned toward the camera (its door is lower on screen). That is the gun in view: measured, the camera-side
+## gun's muzzle is drawn in all 8 rows, the far one's is hidden by the hull in rows 3, 4, 6 and 7.
+static func vgun12_fire_right(T: Dictionary) -> bool:
+	return M.scr(T, Vector3(VGUN12_B.x, -1.0, VGUN12_B.z)).y > M.scr(T, Vector3(VGUN12_B.x, 1.0, VGUN12_B.z)).y
+
+
 static func vtol(S: Array, T: Dictionary, a := {}) -> void:
 	if _f(a, "hz") != 0.0:   # vtoljoin12c: the deployment frames hover HZ12 higher; the ropes still reach the ground (GZ12)
 		T = M.sub(T, Vector3(0, 0, _f(a, "hz")))
@@ -960,9 +984,15 @@ static func vtol(S: Array, T: Dictionary, a := {}) -> void:
 	_vtol_door(pt, T, a, 1.0)
 	_vtol_door(pt, T, a, -1.0)
 	if a.has("rec") or a.has("ld") or DOOR_GUN12:                                           # door gun on its pintle
-		_gun(pt, T, Vector3(0.35, 0.9, 1.55), Vector3(0.4, 2.0, 1.45), 0.05, L.rp(DARK), 4, a, 0.12)
+		# vtol12b: a door gun in each side door, as on a UH-60 (a gun at each side; V-280 Valor: "door gunners" with
+		# wide fields of fire from both 6 ft side doors). The one that fires is the camera-side gun (vgun12_fire_right).
+		var fr := vgun12_fire_right(T)
+		if VGUN12_ONLY == 0 or VGUN12_ONLY == 1:
+			_gun(pt, T, VGUN12_B, VGUN12_T, 0.05, L.rp(DARK), 4, {} if fr else a, 0.06)   # 6 cm: a pintle gun's barrel barely moves; keeps the shot within 1 px of the drawn end
+		if VGUN12_ONLY == 0 or VGUN12_ONLY == -1:
+			_gun(pt, T, _sy(VGUN12_B, -1.0), _sy(VGUN12_T, -1.0), 0.05, L.rp(DARK), 4, a if fr else {}, 0.06)
 		if _f(a, "ld") > 0.0:
-			_can(pt, T, Vector3(-0.8, 0.7, 1.15).lerp(Vector3(0.3, 1.15, 1.42), clampf(_f(a, "ld") * 1.3, 0.0, 1.0)))
+			_can(pt, T, _sy(Vector3(-0.8, 0.7, 1.15).lerp(Vector3(0.85, 0.75, 1.2), clampf(_f(a, "ld") * 1.3, 0.0, 1.0)), -1.0 if fr else 1.0))   # to the firing gun's breech
 	for s: float in [-1.0, 1.0]:
 		M.prism(pt, T, [Vector3(-4.3, s * 0.2, 2.1), Vector3(-5.4, s * 0.2, 2.15), Vector3(-6.3, s * 1.9, 3.7), Vector3(-5.6, s * 1.9, 3.7)],
 			Vector3(0, 0, 0.12), sk)                                                         # V tail
@@ -1042,6 +1072,25 @@ static func foot12(T: Dictionary, sd: float) -> Vector2:
 	return Vector2(BAR12_X, BAR12_Y * sd).rotated(-tw)
 
 
+## vtol12b: the far rope in a side-on facing: its fore / aft swing (m, mid-rope) and its opacity.
+const FAR12_BOW := 0.8
+const FAR12_A := 0.62
+## vtol12b: the two rope feet are this close across the screen (px) or closer: the facing is side-on.
+const SIDE12_PX := 4.0
+
+
+## vtol12b: true when the rope on side sd (+1 left, -1 right) is the far one in a side-on facing (both feet within
+## SIDE12_PX across the screen; the far foot is the higher one on screen).
+static func rope12_far(T: Dictionary, sd: float) -> bool:
+	var a := foot12(T, 1.0)
+	var b := foot12(T, -1.0)
+	var pa := M.scr(T, Vector3(a.x, a.y, 0.0))
+	var pb := M.scr(T, Vector3(b.x, b.y, 0.0))
+	if absf(pa.x - pb.x) > SIDE12_PX:
+		return false
+	return (pa.y < pb.y) if sd > 0.0 else (pb.y < pa.y)
+
+
 ## Rope position (0 at the bar .. 1 feet on the ground) of a man at slide step k of 4.
 static func man12_step(k: int) -> float:
 	return (float(k) + 0.5) / 4.0
@@ -1063,9 +1112,9 @@ static func _vtol_door(pt0: Dictionary, T: Dictionary, a: Dictionary, sd := 1.0)
 	_dpoly_s(sd, pt, T, [Vector3(-1.1 - sh, 0.92, 1.65), Vector3(-0.4 - sh, 0.92, 1.65), Vector3(-0.4 - sh, 0.86, 1.95), Vector3(-1.1 - sh, 0.86, 1.95)], GLASS,
 		nd + Vector3(0, 0.01, 0))                                                                  # leaf window
 	_dpoly_s(sd, pt, T, [Vector3(0.1, 1.02, 0.8), Vector3(1.3, 1.02, 0.8), Vector3(1.3, 0.82, 2.2), Vector3(0.1, 0.82, 2.2)], lf, nd)   # fixed forward panel
-	if sd > 0.0:
-		_dpoly_s(sd, pt, T, [Vector3(0.12, 0.94, 1.25), Vector3(0.78, 0.94, 1.25), Vector3(0.78, 0.86, 1.88), Vector3(0.12, 0.86, 1.88)], dk,
-			nd + Vector3(0, 0.01, 0))                                                              # gunner's window, the door gun looks out of it
+	if sd > 0.0 or DOOR_GUN12:   # vtol12b: a door gun on each side, each looking out of its gunner's window
+		_dpoly_s(sd, pt, T, [Vector3(0.68, 0.98, 1.0), Vector3(1.28, 0.98, 1.0), Vector3(1.28, 0.88, 1.72), Vector3(0.68, 0.88, 1.72)], dk,
+			nd + Vector3(0, 0.01, 0))                                                              # gunner's window at the forward edge, the door gun looks out of it
 	else:
 		_dpoly_s(sd, pt, T, [Vector3(0.3, 0.92, 1.6), Vector3(0.9, 0.92, 1.6), Vector3(0.9, 0.86, 1.9), Vector3(0.3, 0.86, 1.9)], GLASS,
 			nd + Vector3(0, 0.01, 0))                                                              # right forward panel: a plain window
@@ -1094,6 +1143,16 @@ static func _vtol_door(pt0: Dictionary, T: Dictionary, a: Dictionary, sd := 1.0)
 	var pts: Array = []
 	var n := 10
 	var gnd := rope >= 1.0 and rel <= 0.0                                                           # the foot is on the ground: it stays there
+	# vtol12b: side-on (sheet rows 3 and 7) the two ropes hang at the same station, one behind the other, so on screen
+	# the far one only sits higher (its door and foot are further back). Each rope swings on its own in the rotor wash:
+	# the far one is drawn swinging fore / aft the other way from the near one, so the two lines part, and a little
+	# fainter (FAR12_A), as the further of two ropes reads through the dust.
+	var far := rope12_far(T, sd)
+	var nsg := 1.0
+	if far:
+		var nsw := _f(a, "rsw") if sd < 0.0 else (float(a["rswr"]) if a.has("rswr") else -0.8 * _f(a, "rsw"))
+		var nbw := _f(a, "rbw") if sd < 0.0 else (float(a["rbwr"]) if a.has("rbwr") else -0.7 * _f(a, "rbw"))
+		nsg = -1.0 if 0.3 * nsw + 0.45 * nbw < 0.0 else 1.0                                         # the near rope's fore / aft bow
 	for i in n + 1:
 		var u := float(i) / float(n)
 		var p := t0 + Vector3(0, 0, -rl * u)
@@ -1103,6 +1162,8 @@ static func _vtol_door(pt0: Dictionary, T: Dictionary, a: Dictionary, sd := 1.0)
 		var bw := rbw * sin(PI * u)                                                                # mid-rope bow (differs frame to frame)
 		p += Vector3(0.55 * sw * w + 0.1 * sin(u * 5.0 + sw * 2.0) * u * ke + 0.45 * bw,
 			0.3 * sw * w + 0.06 * sin(u * 4.0 - sw) * u * ke - 0.3 * bw, 0.0)
+		if far:   # vtol12b: swung the other way from the near rope (fore / aft only; the top and the grounded foot stay put)
+			p.x = t0.x + 0.1 * sin(u * 5.0 + sw * 2.0) * u * ke - nsg * FAR12_BOW * (sin(PI * u) if gnd else u * sqrt(u))
 		if rope < 1.0 and u > 0.75:                                                                # thrown rope: the end still coiling
 			var k := (u - 0.75) * 4.0
 			p += Vector3(0.35 * sin(k * 4.0), 0.3 * (1.0 - cos(k * 4.0)), 0.25 * k)
@@ -1114,8 +1175,9 @@ static func _vtol_door(pt0: Dictionary, T: Dictionary, a: Dictionary, sd := 1.0)
 		pts.append(Vector3(e.x + 0.75 + 0.4 * rel, e.y + 1.0 + 0.6 * rel, gz))                    # the slack foot lies along the ground
 		if rel > 0.0:
 			pts.append(Vector3(e.x - 0.3, e.y + 1.0 + 0.8 * rel, gz))
+	var rc := Color(ROPE12, FAR12_A) if far else ROPE12
 	for i in pts.size() - 1:
-		_dline_s(sd, pt, T, pts[i], pts[i + 1], ROPE12)
+		_dline_s(sd, pt, T, pts[i], pts[i + 1], rc)
 	for s in (a.get("men" if sd > 0.0 else "menr", []) as Array):                                  # troops on this rope (only men on it)
 		var sv := clampf(float(s), 0.0, 1.0)
 		var ue := clampf(1.0 - MAN12_ROPE / maxf(span, 0.1), 0.05, 1.0)                           # hands here: feet on the ground

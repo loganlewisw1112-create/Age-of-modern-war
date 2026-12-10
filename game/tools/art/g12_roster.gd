@@ -303,6 +303,14 @@ static func _aircraft(out: Dictionary, id: String, kind: String, alt: int, bob: 
 		match String(f):
 			"move", "move_b": opt["pitch"] = 0.07 if rotor else 0.0     # nose down under way
 			"fire": opt["pitch"] = 0.03
+		if String(f) == "fire" and DEPLOY12.has(id):
+			# vtol12b: the VTOL's fire frame shows its door gun's burst (flash 1, no recoil), as the fire12 columns do.
+			# muzzle7 takes the muzzle point from this frame and snaps it to a gun pixel beside the flash; with no flash
+			# drawn it snapped to the outline, 1.4 px off the gun end in rows 2 and 5. Now 0 to 1 px in every row.
+			RV.NOBLADE = (not BLADED12) and _noblade(id, "fire", {})
+			_model(cv, _hfn(id, func(S, T): RV.vtol(S, T, {"flash": 1.0, "rec": 0.0, "fire": 0.0})), k, o, {"seed": opt.seed, "shadow": false, "pitch": 0.03})
+			RV.NOBLADE = false
+			return
 		if String(f) == "idle_b" or String(f) == "move_b":
 			opt["lift"] = 0.04                                          # second rotor / hover phase
 		RV.NOBLADE = (not BLADED12) and _noblade(id, String(f), {})

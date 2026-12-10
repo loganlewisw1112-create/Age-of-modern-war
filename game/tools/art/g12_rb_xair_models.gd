@@ -34,7 +34,10 @@ const RIVET := Color8(96, 100, 106)
 const SEAM := Color8(28, 30, 33)
 
 const UNITS := {
-	"x_patron_cas": {"shadow_sheet": true, "off": [0, 0], "cell": "auto", "fn": "patron_cas", "kind": "jet", "weapon": "rocket", "muzzle": Vector3(1.2, -3.0, 1.3), "own_fx": true, "kick12": 0.04,
+	# muzzle12b: the muzzle is the firing missile's nose on its inner left pylon (z 1.3) plus ALT.cas (3.5 m): _fly lifts
+	# the model by ALT inside the model function, but g12_rb projects the muzzle on the pose without that lift, so the
+	# shot point sat 19 px below the jet (rows 1 to 3 in empty air, rows 0 and 4 3.6 px off the wing).
+	"x_patron_cas": {"shadow_sheet": true, "off": [0, 0], "cell": "auto", "fn": "patron_cas", "kind": "jet", "weapon": "rocket", "muzzle": Vector3(1.2, -3.0, 1.3 + 3.5), "own_fx": true, "kick12": 0.04,
 		"scale": 0.56,
 		"refs": [
 			"Sukhoi Su-25 Frogfoot class of close air support jet (low-mounted swept wing with many pylons, single fin, armoured cockpit) - role and layout of the old picture's swept-delta CAS jet",
@@ -42,7 +45,11 @@ const UNITS := {
 			"Game definition (content/g10/defs_g10_core.json): Patron CAS, fixed-wing, weapon uav_missile; old identity: swept-delta attack CAS, chin EO + wing guns, no rotors"],
 		"scale_note": "Drawn at 0.56 of true size (a 15 m CAS jet with a 12.4 m span), the size the other factions' helicopters are drawn at. Owner decision 2026-12-05 (\"Yes, larger cells\"): the old 80x64 cell cut the old picture and held the rebuild to 0.36; the cell is now sized to the aircraft.",
 		"frames": {}},
-	"x_stealth_transport": {"shadow_sheet": true, "off": [0, 0], "cell": "auto", "fn": "stealth_transport", "kind": "tilt", "weapon": "mg", "muzzle": Vector3(7.7, 0.0, 1.25), "rec_m": 0.12, "kick12": 0.03,
+	# muzzle12c: the five flying units below carry their flying height in the muzzle z too (gun height + ALT.tr 6.5,
+	# sr 3.0, sd 0.85, sh 1.4, rc 0.3), as the Patron does: _fly lifts the model by ALT inside the model function, but
+	# g12_rb projects the muzzle point AND draws the fire-frame flash (_fx) on the unlifted pose, so both sat under the gun
+	# (transport 25 px). Keep each muzzle z = gun height + ALT[key] if either changes.
+	"x_stealth_transport": {"shadow_sheet": true, "off": [0, 0], "cell": "auto", "fn": "stealth_transport", "kind": "tilt", "weapon": "mg", "muzzle": Vector3(7.7, 0.0, 1.25 + 6.5), "rec_m": 0.12, "kick12": 0.03,
 		"scale": 0.4,
 		"spin": {"part": "rotor", "blades": 3, "n": 8, "hz": {"idle": 16.0, "move": 18.0, "work": 16.0}, "ramp_s": 2.5, "skip": ["landed", "parked"]},
 		"refs": [
@@ -50,7 +57,7 @@ const UNITS := {
 			"Game definition (content/g10/defs_g10_core.json): Stealth Transport, 8 foot soldiers, hmg; old identity: faceted stealth tilt-rotor insert craft, box cargo fuselage, twin tip nacelles, H-tail, rear ramp"],
 		"scale_note": "Drawn at 0.4 of true size (a 15.4 m tiltrotor, 25 m across its turning rotors), the largest that keeps the cell within 128 px. Owner decision 2026-12-05 (\"Yes, larger cells\"): the old 80x64 cell cut the old picture and held the rebuild to 0.24; the cell is now sized to the aircraft.",
 		"frames": {"unload": {"bay": 1.0, "rope": 1.0, "rot": 0.5}}},
-	"x_silent_rotor": {"shadow_sheet": true, "off": [0, 0], "cell": "auto", "fn": "silent_rotor", "kind": "heli", "weapon": "mg", "muzzle": Vector3(6.15, 0.0, 0.92), "rec_m": 0.12, "kick12": 0.03,
+	"x_silent_rotor": {"shadow_sheet": true, "off": [0, 0], "cell": "auto", "fn": "silent_rotor", "kind": "heli", "weapon": "mg", "muzzle": Vector3(6.15, 0.0, 0.92 + 3.0), "rec_m": 0.12, "kick12": 0.03,
 		"scale": 0.56,
 		"spin": {"part": "rotor", "blades": 5, "n": 8, "hz": {"idle": 18.0, "move": 20.0, "work": 18.0}, "ramp_s": 2.5, "skip": ["landed", "parked"]},
 		"refs": [
@@ -58,20 +65,20 @@ const UNITS := {
 			"Game definition (content/g10/defs_g10_core.json): Silent Rotor, quiet_insert, hmg; old identity: slender quiet-insert helo, main rotor disc + fenestron, stub gun pods (shown in the gunship frame)"],
 		"scale_note": "Drawn at 0.56 of true size (a 14 m helicopter with an 11.9 m rotor), the size the other factions' helicopters are drawn at. Owner decision 2026-12-05 (\"Yes, larger cells\"): the old 80x64 cell held the rebuild to 0.37; the cell is now sized to the aircraft.",
 		"frames": {"gunship": {"bay": 1.0, "gunship": 1.0, "rot": 0.5}}},
-	"x_stealth_drone": {"shadow_sheet": true, "off": [0, 0], "fn": "stealth_drone", "kind": "jet", "weapon": "mg", "muzzle": Vector3(1.2, 0.0, 0.28), "rec_m": 0.04, "kick12": 0.02,
+	"x_stealth_drone": {"shadow_sheet": true, "off": [0, 0], "fn": "stealth_drone", "kind": "jet", "weapon": "mg", "muzzle": Vector3(1.2, 0.0, 0.28 + 0.85), "rec_m": 0.04, "kick12": 0.02,
 		"refs": [
 			"Northrop Grumman X-47B: tailless blended kite-planform flying wing, single buried turbofan with a dorsal intake and flat shielded exhaust, internal bays, tricycle gear - https://en.wikipedia.com/wiki/X-47B , https://www.naval-technology.com/projects/x-47b-unmanned-combat-air-system-carrier-ucas/ , https://www.globalsecurity.org/military/systems/aircraft/x-47b.htm",
 			"Game definition (content/g10/defs_g10_core.json): Stealth Drone, radius 0.35, micro_drone_gun; old identity: flat diamond flying-wing UCAV, serrated edges, no rotors. Modelled as a 2.8 m tactical-size flying wing with the X-47B shaping."],
 		"scale_note": "Drawn at the size it is modelled at (no scaling). The old picture carried its ground shadow inside the cell, so it measures taller than the aircraft alone; the shadow is now a ground shadow sheet the game draws under the aircraft.",
 		"frames": {}},
-	"x_shock_drone": {"shadow_sheet": true, "off": [0, 0], "fn": "shock_drone", "kind": "quad", "weapon": "mg", "muzzle": Vector3(1.12, 0.0, 0.3), "rec_m": 0.06, "kick12": 0.03,
+	"x_shock_drone": {"shadow_sheet": true, "off": [0, 0], "fn": "shock_drone", "kind": "quad", "weapon": "mg", "muzzle": Vector3(1.12, 0.0, 0.3 + 1.4), "rec_m": 0.06, "kick12": 0.03,
 		"spin": {"part": "rotor", "blades": 2, "n": 8, "hz": {"idle": 22.0, "move": 24.0, "work": 22.0}, "ramp_s": 0.5, "skip": []},
 		"refs": [
 			"Duke Robotics TIKAD: armed multirotor (eight rotors) carrying a rifle or grenade launcher on a stabilised robotic gimbal that absorbs the recoil, remotely aimed - https://newatlas.com/tikad-gun-toting-drone-military/50946/?amp=true , https://techcrunch.com/2017/08/17/a-defense-company-put-a-machine-gun-on-a-drone/ , https://www.suasnews.com/2020/07/tikad-drone-machine-gun",
 			"Game definition (content/g10/defs_g10_core.json): Shock Drone, micro_drone_gun; old identity: compact X-frame multi-rotor striker, chin gun blister + rotor arms. Modelled as an X8: four arms with coaxial counter-rotating rotor pairs."],
 		"scale_note": "Drawn at the size it is modelled at (no scaling). The old picture carried its ground shadow inside the cell, so it measures taller than the aircraft alone; the shadow is now a ground shadow sheet the game draws under the aircraft.",
 		"frames": {}},
-	"x_recon_drone": {"shadow_sheet": true, "off": [0, 0], "fn": "recon_drone", "kind": "prop", "weapon": "mg", "muzzle": Vector3(0.62, 0.0, 0.17), "rec_m": 0.03, "kick12": 0.02,
+	"x_recon_drone": {"shadow_sheet": true, "off": [0, 0], "fn": "recon_drone", "kind": "prop", "weapon": "mg", "muzzle": Vector3(0.62, 0.0, 0.17 + 0.3), "rec_m": 0.03, "kick12": 0.02,
 		"spin": {"part": "prop", "blades": 2, "n": 8, "hz": {"idle": 20.0, "move": 26.0, "work": 20.0}, "ramp_s": 0.4, "skip": ["landed", "parked"]},
 		"refs": [
 			"AeroVironment RQ-20 Puma AE: 2.8 m span, 1.4 m long, high wing, single nose tractor propeller, gimballed EO/IR payload under the fuselage, hand launched, deep-stall belly landing - https://en.wikipedia.org/wiki/AeroVironment_RQ-20_Puma , https://www.avinc.com/images/uploads/product_docs/PumaAE_Datasheet_Web_v1.2.pdf",

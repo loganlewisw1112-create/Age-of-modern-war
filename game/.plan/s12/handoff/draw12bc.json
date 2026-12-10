@@ -1,0 +1,5 @@
+{"agent":"draw12bc","lane":"draw12b","pred":"draw12bb",
+"done":["points 1 and 2 code + doc + tests (draw12ba/bb), kept","lane test list RESULT pass=85 fail=0 files=8 (.plan/s12/tmp/draw12bc/full.txt); draw12bb segfault was not reproduced (low RAM)"],
+"left":[],
+"next":"none: done posted",
+"files":["presentation/view/batch_art.gd","presentation/view/entity_layer.gd","presentation/view/fac_atmo7.gd","presentation/view/fx_layer.gd","tests/test_draw12b.gd","docs/g12/close12/draw12b.md"]}

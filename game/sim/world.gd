@@ -776,6 +776,8 @@ func _apply_due_commands() -> void:
 		CnMission8.on_applied(self, c)  # G7 CNMISSION8: a fresh player order to a team on a purge mission takes over
 		Ops12.on_applied(self, c)  # G12: another order takes a soldier off a special operations mission
 		Land12.on_applied(self, c)  # G12: another order ends a soldier's foraging
+		if sys_state.has("hosp71"):
+			Hospital71.on_applied(self, c)  # G12 hook12b: a player's direct order to a lift helicopter cancels its medevac booking
 		if sys_state.has("forge12m"):
 			MatchWorld12.on_applied(self, c)  # G12 close-out: an order to a speaking side's units gets a spoken acknowledgement
 		if sys_state.has("houses12"):

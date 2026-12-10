@@ -1,0 +1,30 @@
+{
+ "agent": "muzzle12bb",
+ "lane": "muzzle12b",
+ "done": [
+  "causes found: x_patron_cas anim61.muzzle projected without the model's flight lift (g12_rb_xair_models _fly lifts by ALT.cas=3.5 m; g12_rb _mesh/_fx project u.muzzle on the unlifted pose) -> rows 0-4 off; lifted point is 0 px from drawn pixels in all 8 rows",
+  "g71_robot_mule, g7_a_strike_drone, g8_b_cargo_carrier are unarmed (weapon none); their anim61.muzzle rows are the OLD picture's points carried over by g12_rb (_mesh copies bs.anim61, reprojects only when armed); none of them ever fires",
+  "shared cause found: x_stealth_transport, x_silent_rotor, x_stealth_drone, x_shock_drone draw their fire-frame muzzle flash below the aircraft (same missing lift in g12_rb _fx); not this lane's units -> post need",
+  "probes: .plan/s12/tmp/muzzle12b/probe_tips.gd, probe_lift.gd, pic_rows.gd; HEAD json backups in .plan/s12/tmp/muzzle12b/*_head.json",
+  "patron fixed: g12_rb_xair_models.gd muzzle z 1.3+3.5; assets/art/g12_anim/manifest.json patron anim61.muzzle only (images hash-equal to a scratch rebuild)",
+  "muzzle7.gd model_rows skips anim61.muzzle of unarmed rebuilt units (need posted)",
+  "muzzle7.json regenerated: only g71_robot_mule, g7_a_strike_drone, g8_b_cargo_carrier, x_patron_cas, x_recovery_truck changed vs before",
+  "old units measured: .plan/s12/tmp/muzzle12b/old_after_fix.log (flash-tip rule, armed only): 245 units 4292 rows median 0 p95 0; 75 rows in 17 units flagged, 4 checked by eye = cyan lamps/glows not muzzles, points on the barrel ends; none corrected",
+  "tests/test_muzzle12b.gd 3 tests pass; fails with fixes reverted",
+  "lane tests RESULT pass=45 fail=0 files=6 TESTS OK",
+  "doc docs/g12/close12/muzzle12b.md written",
+  "need art.fly_flash_below posted",
+  "hashes unchanged",
+  "needs posted, done muzzle12b posted"
+ ],
+ "left": [],
+ "next": "none: lane done",
+ "files": [
+  "tools/art/g12_rb_xair_models.gd",
+  "tools/art/muzzle7.gd",
+  "assets/art/g12_anim/manifest.json",
+  "assets/art/muzzle7.json",
+  "tests/test_muzzle12b.gd",
+  "docs/g12/close12/muzzle12b.md"
+ ]
+}

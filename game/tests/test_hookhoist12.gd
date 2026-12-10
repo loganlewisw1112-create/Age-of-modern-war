@@ -590,13 +590,14 @@ func test_entity_layer_hoist_cut_short_does_not_jump() -> void:
 		check(absf(float(ys[ys.size() - 1]) - float(rb[0])) <= 2.5, "and ends at the base height (%.1f vs %.1f)" % [float(ys[ys.size() - 1]), float(rb[0])])
 
 
-## 11. P3: the hoist cable is a thin steel wire that sways (not a black rod). The wire is drawn see-through (alpha
-## RV.HOOK12_WIRE_A, under the outline pass's 0.6), so the outline pass leaves it one pixel wide: in the frames with a
-## long cable (3-5, 8-9) it shows as see-through pixels of the wire colour under the hoist head (the old opaque black rod had
-## none, and was wrapped in outline), and it is not one straight vertical run.
+## 11. P3: the hoist cable is a thin steel wire that sways (not a black rod). hook12b (owner granted need 3834,
+## board directive 4028): the wire is now one opaque pixel of light steel (RV.HOOK12_CORE) with the outline pass's dark
+## edge on each side, so it reads over dark and light ground: in the frames with a long cable (3-5, 8-9) it shows as
+## core-colour pixels under the hoist head, never more than 2 across in a pixel row, and it is not one straight
+## vertical run.
 func _wire_px(c: Color) -> bool:
-	var w := RV.HOOK12_WIRE
-	return c.a8 >= 40 and c.a8 < 153 and absi(c.r8 - w.r8) <= 1 and absi(c.g8 - w.g8) <= 1 and absi(c.b8 - w.b8) <= 1
+	var w := RV.HOOK12_CORE
+	return c.a8 == 255 and c.r8 == w.r8 and c.g8 == w.g8 and c.b8 == w.b8
 
 
 func test_cable_is_a_thin_swaying_wire() -> void:
@@ -607,8 +608,8 @@ func test_cable_is_a_thin_swaying_wire() -> void:
 	var img: Image = sh[1]
 	var fw := int(spec.fw)
 	var fh := int(spec.fh)
-	check(RV.HOOK12_WIRE_A < 0.6 and 1.0 - pow(1.0 - RV.HOOK12_WIRE_A, 2.0) < 0.6, "even where two runs meet the wire stays under the outline threshold (alpha %.2f)" % RV.HOOK12_WIRE_A)
 	var bad: Array = []
+	var widest := 0
 	var xs_spread: Array = []
 	var tot := 0
 	for f in [3, 4, 5, 8, 9]:
@@ -618,17 +619,23 @@ func test_cable_is_a_thin_swaying_wire() -> void:
 			var nw := 0
 			var xs := {}
 			for y in fh:
+				var run := 0
 				for x in fw:
 					var c := img.get_pixel(j * fw + x, y0 + y)
 					if _wire_px(c):
 						nw += 1
 						xs[x] = true
+						run += 1
+						widest = maxi(widest, run)
+					else:
+						run = 0
 			if nw < 6:
 				bad.append("f%d r%d wire=%d" % [f, k, nw])
 			xs_spread.append(xs.size())
 			tot += nw
 	print("HOOKPIC12 cable: bad=%s wire px total=%d x-spread per cell=%s" % [str(bad), tot, str(xs_spread)])
-	check(bad.is_empty(), "the cable is drawn as the thin see-through wire in every long-cable cell: %s" % str(bad.slice(0, 6)))
+	check(bad.is_empty(), "the cable is drawn as the thin light-core wire in every long-cable cell: %s" % str(bad.slice(0, 6)))
+	check(widest <= 2, "the wire stays thin: at most 2 core px side by side in a pixel row (widest %d)" % widest)
 	check(tot >= 8 * xs_spread.size(), "8 wire px a cell on average (%d px in %d cells)" % [tot, xs_spread.size()])
 	check(xs_spread.filter(func(v): return int(v) >= 2).size() >= xs_spread.size() * 3 / 4, "the wire bows (spans 2+ columns) in most cells: %s" % str(xs_spread))
 

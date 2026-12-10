@@ -1,0 +1,28 @@
+{
+ "agent": "muzzle12ca",
+ "lane": "muzzle12c",
+ "done": [
+  "backups in .plan/s12/tmp/muzzle12c (muzzle7_before.json, muzzle12_model_before.json, g12_anim_manifest_before.json, art_md5_before.txt)",
+  "put5.gd + splice.py: pre-fix build of the five reproduces assets byte for byte (images and manifest text)",
+  "1. muzzle z + ALT for the five units in tools/art/g12_rb_xair_models.gd",
+  "2. rebuilt five units: 10 sheets (1x/2x) + 5 anim61.muzzle arrays + 10 file hashes in assets/art/g12_anim (only those)",
+  "3. muzzle7.json regenerated: only the five units changed; muzzle12_model.json unchanged",
+  "4. pixel check + looked at each unit: point 0-1.4 px from drawn gun (was up to 26), flash at point",
+  "5. tests/test_muzzle12c.gd 3/3 pass; test 1 fails with code reverted",
+  "6. 13 older units looked at (look13/*.png) + gaps (gap13.log)"
+ ],
+ "left": [
+  "lane tests + hashes running (tests.log, hash1.log, hash2.log in tmp/muzzle12c)",
+  "doc docs/g12/close12/muzzle12c.md",
+  "need with wording, done post"
+ ],
+ "next": "read .plan/s12/tmp/muzzle12c/tests.log and hash logs; finish doc",
+ "files": [
+  "tools/art/g12_rb_xair_models.gd",
+  "assets/art/g12_anim/manifest.json",
+  "assets/art/g12_anim/units/{x_stealth_transport,x_silent_rotor,x_stealth_drone,x_shock_drone,x_recon_drone}{,@2x}.png",
+  "assets/art/muzzle7.json",
+  "tests/test_muzzle12c.gd",
+  "docs/g12/close12/muzzle12c.md"
+ ]
+}

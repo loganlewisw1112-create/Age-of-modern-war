@@ -47,6 +47,15 @@ const HOLD_R := 5.0             # cover within this of the rally point (the army
 const COVER_PASS_SECS := 6
 const SPEED := 0.9              # tiles a second used to allow time for a march (slowest foot soldier, rounded down)
 const FLANK_ANGLES := [90.0, -90.0, 120.0, -120.0]
+## (aiwave12) Do not walk into a bigger enemy army. In the measured matches (river_crossing_s, human_a v human_b,
+## seeds 1-3) Human A's first wave (13-18 units) and Human B's (27-34) both left at 421 s, met mid-map on the way
+## to the form-up point and Human A's was cut down every time. A side that has lately seen an enemy army much
+## bigger than its own ready wave keeps it at home (where its towers fight too) until that army has come to its
+## base, or for at most HOLD_MAX_SECS.
+const SEEN_SECS := 150          # an enemy army seen this long ago still counts
+const SEEN_MULT := 1.5          # ...when it has this many times the units of the wave ready to go
+const SEEN_MIN := 8             # ...and at least this many armed units
+const HOLD_MAX_SECS := 180      # the longest a ready wave waits at home for it
 
 
 static func _wv(st: Dictionary, fid: int, launches: int) -> Dictionary:
@@ -76,6 +85,7 @@ static func tick(w: SimWorld, st: Dictionary, fid: int, units: Array) -> void:
 			L.bump(st, fid, "defer_dropped")
 		else:
 			_plan(w, st, fid, ai, wv)
+	_note_seen(w, fid, wv, obj)
 	var ph := String(wv.phase)
 	if (ph == "form" or ph == "flank") and obj != "attack":
 		_end(w, st, fid, wv, "recalled")
@@ -91,6 +101,46 @@ static func tick(w: SimWorld, st: Dictionary, fid: int, units: Array) -> void:
 		for uid in (st.cov as Dictionary).keys():
 			if w.tick - int(st.cov[uid]) > 30 * SimWorld.TICK_RATE:
 				st.cov.erase(uid)
+
+
+# ---------------------------------------------------------------- holding a launch (aiwave12)
+## The biggest body of armed enemy units this side sees at once (its own sight only), kept SEEN_SECS. When the side
+## is defending its base, the army it saw has come: what it remembers is spent.
+static func _note_seen(w: SimWorld, fid: int, wv: Dictionary, obj: String) -> void:
+	if obj == "defend":
+		wv.erase("seen_n")
+		wv.erase("seen_t")
+		return
+	var n := 0
+	for t in w.visible_enemies(fid):
+		if String(t.kind) == "unit" and String(Content.unit(String(t.def)).get("weapon", "")) != "":
+			n += 1
+	if n >= int(wv.get("seen_n", 0)) or w.tick - int(wv.get("seen_t", -1000000)) > SEEN_SECS * SimWorld.TICK_RATE:
+		wv.seen_n = n
+		wv.seen_t = w.tick
+
+
+## True while the army module should keep a ready wave of `ready` units at home: an enemy army of SEEN_MULT times
+## its size was seen in the last SEEN_SECS, and the wave has waited less than HOLD_MAX_SECS for it.
+static func hold_launch(w: SimWorld, st: Dictionary, fid: int, ready: int) -> bool:
+	var wv := _wv(st, fid, int(w.ai_state[fid].get("launches", 0)))
+	var n := int(wv.get("seen_n", 0))
+	var recent := w.tick - int(wv.get("seen_t", -1000000)) <= SEEN_SECS * SimWorld.TICK_RATE
+	if not recent or n < SEEN_MIN or float(n) < SEEN_MULT * float(ready):
+		wv.erase("hold_t")
+		return false
+	if not wv.has("hold_t"):
+		wv.hold_t = w.tick
+		L.bump(st, fid, "launch_held")
+	if w.tick - int(wv.hold_t) >= HOLD_MAX_SECS * SimWorld.TICK_RATE:
+		return false
+	return true
+
+
+## The army module launched: the next ready wave gets its own full wait.
+static func launched(st: Dictionary, fid: int) -> void:
+	if st.has("wave") and st.wave.has(fid):
+		st.wave[fid].erase("hold_t")
 
 
 # ---------------------------------------------------------------- planning

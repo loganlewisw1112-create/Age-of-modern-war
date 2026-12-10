@@ -78,6 +78,8 @@ var _pick_lbl: Label
 var _pick := -1            # the force a click on the map places (-1 = none)
 var _maps := {}            # map key -> the map dictionary (built-in maps generated with the scenario's seed)
 var _rules_chk: CheckButton   # world12z: use a Map Editor map's own units, triggers and win rules
+var _ends: OptionButton   # scen12b: who decides the end (the scenario alone, or the map's rules too)
+var _ends_lbl: Label
 var _rules_lbl: Label
 
 
@@ -133,7 +135,7 @@ func build() -> void:
 		items.append([d, "%s (opposition x%s, your credits x%s)" % [String(dd.get("name", d)), str(dd.get("military", 1.0)), str(dd.get("economic", 1.0))]])
 	_diff = _opt(items, "normal", func(x): set_difficulty(String(x)), 380)
 	_diff.name = "WriterDifficulty"
-	_diff.tooltip_text = "Easy and Hard scale the computer's placed forces (not the ones an objective counts) and your starting credits."
+	_diff.tooltip_text = "Easy and Hard scale the computer's placed forces (not the ones an objective counts) and your starting credits. With the map's own units switched on, the map's untagged computer units and buildings are scaled the same way."
 	head.add_child(_diff)
 	_pages = TabContainer.new()
 	_pages.name = "WriterPages"
@@ -201,6 +203,21 @@ func _build_map_page() -> void:
 	_rules_lbl.name = "WriterMapRulesText"
 	_rules_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p.add_child(_rules_lbl)
+	# scen12b: who decides the end of the match
+	var er := HBoxContainer.new()
+	er.add_theme_constant_override("separation", 8)
+	p.add_child(er)
+	er.add_child(_lbl("Who decides the end"))
+	_ends = _opt([["scenario", "The scenario alone (its objectives, ways to lose and time limit)"],
+		["map", "The map's rules too (a map trigger or the headquarters rule can end it first)"]], "scenario",
+		func(x): set_ends_by(String(x)), 520)
+	_ends.name = "WriterEndsBy"
+	_ends.tooltip_text = "The scenario alone: no map trigger and no headquarters rule ends the match, so it always ends with the scenario won or lost. The map's rules too: the match can end before the scenario decides, and then the scenario has no result."
+	er.add_child(_ends)
+	_ends_lbl = _lbl("", HT.DIM, 12)
+	_ends_lbl.name = "WriterEndsText"
+	_ends_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	p.add_child(_ends_lbl)
 	p.add_child(HSeparator.new())
 	p.add_child(_lbl("SIDES: the first side is you. The others are played by the computer, or stand still if nobody plays them.", HT.DIM, 12))
 	_sides_box = VBoxContainer.new()
@@ -319,7 +336,8 @@ func new_scenario() -> void:
 	var cr := int(Content.rules().get("defaults", {}).get("starting_credits", 2500))
 	doc = {"schema": S.SCHEMA, "id": "", "name": "New scenario", "family": "mine", "brief": "",
 		"map": "river_crossing_s", "seed": 1, "sides": [_side_default(0, cr), _side_default(1, cr)],
-		"services": {}, "assets": [], "objectives": [], "fail": [], "time_limit": 0, "difficulty": {"preset": "normal"}}
+		"services": {}, "assets": [], "objectives": [], "fail": [], "time_limit": 0, "difficulty": {"preset": "normal"},
+		"ends_by": "scenario"}   # scen12b: a written scenario always reaches its own end
 	_fill()
 	_say("New scenario. Nothing is saved until you press Save.", HT.DIM)
 
@@ -419,6 +437,13 @@ func set_difficulty(preset: String) -> void:
 	_changed()
 
 
+## scen12b: who decides the end. "scenario": the scenario alone (no map trigger and no headquarters rule ends the
+## match); "map": the map's rules too, as scenarios written before this choice ran.
+func set_ends_by(v: String) -> void:
+	doc["ends_by"] = v if S.ENDS.has(v) else "scenario"
+	_changed()
+
+
 func set_time_limit(secs: int) -> void:
 	doc["time_limit"] = maxi(0, secs)
 	_changed()
@@ -485,6 +510,8 @@ func map_rules_text() -> String:
 		_count((sc.get("triggers", []) as Array).size(), "trigger"), _count((r.map.get("resources", []) as Array).size(), "resource field"), win]
 	if mines > 0:
 		t += " It also has %s." % _count(mines, "minefield")
+	var mil := float(Gen.rules().get("difficulty", {}).get(String((doc.get("difficulty", {}) as Dictionary).get("preset", "normal")), {}).get("military", 1.0))
+	t += " Easy and Hard scale the map's untagged units and buildings of the computer's sides like your own placed forces (x%s on this difficulty); tagged ones, headquarters, companies and garrisons stay as the map has them." % str(mil)   # scen12b
 	if other > 0:
 		t += " %d more units or buildings belong to player starts this scenario does not use." % other
 	for i in n:
@@ -495,6 +522,18 @@ func map_rules_text() -> String:
 				String(Content.faction(sf).get("name", sf)), String(Content.faction(pf).get("name", pf)),
 				String(Content.faction(pf).get("name", pf))]
 	return t
+
+
+## scen12b: the picked Map Editor map has a win rule this build knows.
+func _map_has_win_rule() -> bool:
+	var mf := String(doc.get("map_file", ""))
+	if mf == "":
+		return false
+	var r: Dictionary = MapIO.read(mf)
+	if r.has("error"):
+		return false
+	var vc := MapIO.victory_cfg(r.scenario)
+	return vc.has("victory") and (Content.rules().get("victory_types", []) as Array).has(String(vc.victory))
 
 
 static func _count(n: int, word: String) -> String:
@@ -512,6 +551,11 @@ func _show_map_rules() -> void:
 	_quiet = was
 	_rules_lbl.text = map_rules_text() if bool(doc.get("map_rules", false)) or _rules_chk.disabled else \
 		"Off: only the map's land, resources and player starts are used."
+	if _ends != null:   # scen12b
+		_quiet = true
+		_ends.select(maxi(0, S.ENDS.find(S.ends_by(doc))))
+		_quiet = was
+		_ends_lbl.text = S.ends_text(doc, bool(doc.get("map_rules", false)) and _map_has_win_rule())
 
 
 ## A map made in the Map Editor (a .rtsmap file): its land, resources and player starts are used, and its own units,

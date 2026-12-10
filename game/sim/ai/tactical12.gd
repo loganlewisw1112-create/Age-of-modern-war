@@ -87,6 +87,19 @@ static func drives_wave(w: SimWorld, fid: int) -> bool:
 	return wv != null and (String(wv.phase) == "form" or String(wv.phase) == "flank")
 
 
+## (aiwave12) The army module keeps a ready wave of `ready` units at home: the side has lately seen a much bigger
+## enemy army (strike12.hold_launch). False without tactical_ai.
+static func holds_launch(w: SimWorld, fid: int, ready: int) -> bool:
+	if not w.sys_state.has(KEY) or not enabled(w):
+		return false
+	return Strike.hold_launch(w, w.sys_state[KEY], fid, ready)
+
+
+static func launched(w: SimWorld, fid: int) -> void:
+	if w.sys_state.has(KEY) and enabled(w):
+		Strike.launched(w.sys_state[KEY], fid)
+
+
 static func _bump(st: Dictionary, fid: int, what: String, n := 1) -> void:
 	L.bump(st, fid, what, n)
 

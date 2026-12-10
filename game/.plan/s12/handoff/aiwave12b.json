@@ -1,0 +1,37 @@
+{
+ "agent": "aiwave12b",
+ "from": "aiwave12a",
+ "done": [
+  "read predecessor handoff, diff, probes: tac strike a1 12/17=71% (b0 12/20=60%); missions a1 ops+all seeds1-3: 18 sent 17 reached alive; research HA v M seeds 1-6: old code 18, e1 9, e2 (RESEARCH_FIRST) 12, flow off 15; catalog first 586-1155 s, seeds 4/6 none",
+  "ai_stage: CAT_FIRST_TICK 540 s first catalog unit, bank-exempt key cat12:first (ai_util.bank_exempt); RESEARCH_BANK tried (e3: 11 projects) and removed",
+  "tests/test_aiwave12.gd: 8 pass (fixture fixed: facility+lab spawned, pending orders counted); new tests first catalog 9 min, recon road, flow far project",
+  "need posted: test_econ12 line 235 (RESEARCH_FIRST); orch says test_econ12::test_catalog_roles_by_stage is expected failure",
+  "traces: rt5.txt research limited by lab late + armies lost; ct.gd Shadow short of credits, pop cap 20",
+  "final probes: a2 strike 15/21 71%, launches tac 27 all 26; missions 16 sent 15 alive; e4 research 11; catalog first 575-840 s 21 of 24 sides; doc written"
+ ],
+ "left": [
+  "background job (hashes then lane test list) dies with this agent: rerun: runs_c.gd base seeds 1,2,3 and seeds 4,5 human_b v machine (grep hash=) into .plan/s12/tmp/<id>/hash.log; then bash tests/run.sh --only=test_ai,test_ai12_depth,test_ai12_ops,test_ai12_strike,test_ai12x,test_ai9,test_ai_air_naval,test_ai_commanders,test_ai_g5,test_ai_g6,test_aiwave12,test_ally_cmds,test_audio7,test_chain61,test_cnrole7,test_creep7,test_doctrine,test_econ12,test_food12,test_g10_ai,test_gen61,test_officers61,test_sim12f,test_tactical12,test_wave12,test_wave_ai,test_wood12u",
+  "GRANTED (orch seq 3764): change tests/test_econ12.gd lines 42-44 exactly as aiwave12a's need seq 3572 says (human_b/shadow roles at stage 9: check each names a production item of that faction allowed at that stage, instead of expecting none); nothing else in that file; name it in doc + final report; test must pass",
+  "line 235 need (seq 3774, RESEARCH_FIRST 400->1900) still pending",
+  "fill Checks lines in docs/g12/close12/aiwave12.md (RESULT line, hashes), post need wording for docs/G12_LATER_SLICES.md bullets 1-2 (use doc 'Still not right'), post done aiwave12"
+ ],
+ "next": "apply granted test_econ12 42-44 change, then rerun hashes + test list",
+ "files_touched": [
+  "sim/ai/strike12.gd",
+  "sim/ai/tactical12.gd",
+  "sim/ai/ai_army.gd",
+  "sim/ai/ai_stage.gd",
+  "sim/ai/ops_ai12.gd",
+  "content/g12/roles_g12_catalog.json",
+  "tests/test_aiwave12.gd",
+  "sim/ai/ai_util.gd",
+  "docs/g12/close12/aiwave12.md"
+ ],
+ "numbers": {
+  "strike_tac": "15/21=71% (b0 12/20=60%)",
+  "launches": "tac 27 (b0 34), all 26 (wave12 goal >=29)",
+  "missions": "16 sent, 15 reached alive (ops 6/7, all 9/9), all early 2-soldier recon",
+  "research_HAvM_1to6": "11 (old 18, before 9, RESEARCH_FIRST alone 12)",
+  "catalog_first": "575-840 s on 21 of 24 sides; Shadow 1 of 3"
+ }
+}

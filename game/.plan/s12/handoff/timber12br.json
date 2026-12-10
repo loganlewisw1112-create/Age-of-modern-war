@@ -1,0 +1,14 @@
+{
+  "agent": "timber12br",
+  "lane": "timber12b",
+  "done": [
+    "finding 1 (test does not prove guard/attack/move): checked, true; doc corrected (Checks section note)",
+    "finding 2 (inner lane cells close on a unit): checked, real but nit and not a one-line fix; skipped per owner.hurry directive seq 4312; listed under Still not right in the doc",
+    "tests RESULT pass=57 fail=0 files=7; hashes unchanged; need + done posted"
+  ],
+  "left": [],
+  "next_step": "none: lane done",
+  "files": [
+    "docs/g12/close12/timber12b.md"
+  ]
+}

@@ -208,7 +208,7 @@ Checks (timberfix12):
 - The park cell lies on the building's edge for some facings (Human A: park (6,7) in the rect (4,4,4,4)) and stays
   open, since the parked vehicle stands on it. A unit pushed, or pathing right next to it, can still stand on that
   one cell. Only `move` orders whose target is inside the building are redirected; `attack_move` and other order
-  types are not.
+  types are not. (Fixed by timber12b, 2026-12-09: see [timber12b.md](timber12b.md).)
 - (Fixed by timberfix12, see its section above: Human A timber in 10 minutes was 20 lower after the lane change, 705 to 685.)
 - `test_pass12` fails one old expectation (see Checks) until the owner decides: keep the review fix and change that
   test, or put back the open lane for a parked vehicle with no driver.

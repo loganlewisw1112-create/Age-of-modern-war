@@ -279,6 +279,21 @@ func _load_art() -> void:
 	if not (man is Dictionary):
 		return
 	var a: Dictionary = (man as Dictionary).get("atmo7", {})
+	if art_async:   # draw12b: read and pack on a worker thread; nothing drawn from a picture until it lands (_art_poll)
+		var list: Array = []
+		var cached := true
+		for k in a:
+			var rel := ART_DIR + String(a[k].file)
+			cached = cached and ArtCat._imgs.has(rel)
+			list.append([String(k), rel, ArtCat._k8.get(rel) if not ArtCat.anim8_off else null])
+		if not cached:
+			_art_man = a
+			_art_list = list
+			_art_out = {}
+			_art_task = WorkerThreadPool.add_task(_art_build.bind(list, _art_out), true, "draw12b atmo7")
+			if is_inside_tree():
+				get_tree().process_frame.connect(_art_poll)
+			return
 	for k in a:
 		var e: Dictionary = a[k]
 		var tx := ArtCat._texture(ART_DIR + String(e.file))
@@ -311,6 +326,14 @@ func _build_atlas() -> void:
 		im = im.duplicate()
 		im.convert(Image.FORMAT_RGBA8)
 		imgs[k] = im
+	_use_atlas(_pack_atlas(imgs))
+
+
+## draw12b: the atlas packing of _build_atlas as a function of the sprite images alone (RGBA8 copies), so a worker
+## thread can run it: {at: atlas image, place: sprite id -> position, wr: white texel rect}, or {} when it does not fit.
+static func _pack_atlas(imgs: Dictionary) -> Dictionary:
+	var keys: Array = imgs.keys()
+	keys.sort()
 	keys.sort_custom(func(a, b): return (imgs[a] as Image).get_height() > (imgs[b] as Image).get_height() or ((imgs[a] as Image).get_height() == (imgs[b] as Image).get_height() and String(a) < String(b)))
 	const AW := 1024
 	const PAD := 2
@@ -329,19 +352,111 @@ func _build_atlas() -> void:
 		row_h = maxi(row_h, im.get_height())
 	var ah := y + row_h + PAD
 	if ah > 4096:
-		return
+		return {}
 	var at := Image.create(AW, ah, false, Image.FORMAT_RGBA8)
 	at.fill(Color(0, 0, 0, 0))
 	at.fill_rect(Rect2i(PAD, PAD, 4, 4), Color.WHITE)
-	_atlas_wr = Rect2(PAD + 1, PAD + 1, 1, 1)   # the middle of the white block (nearest: any stretch samples that texel)
 	for k in keys:
 		var im: Image = imgs[k]
 		at.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), place[k])
-	_atlas = ImageTexture.create_from_image(at)
+	var tsz := {}
 	for k in keys:
+		tsz[k] = Vector2((imgs[k] as Image).get_size())
+	return {"at": at, "place": place, "tsz": tsz, "wr": Rect2(PAD + 1, PAD + 1, 1, 1)}   # wr: the middle of the white block
+
+
+## The packed atlas (_pack_atlas) into its texture and the sprite entries (main thread).
+func _use_atlas(pk: Dictionary) -> void:
+	if pk.is_empty():
+		return
+	_atlas_wr = pk.wr   # nearest filtering: any stretch samples that texel
+	_atlas = ImageTexture.create_from_image(pk.at)
+	for k in pk.place:
+		if not _spr.has(k):
+			continue
 		_spr[k]["atex"] = _atlas
-		_spr[k]["ofs"] = Vector2(place[k])
-		_spr[k]["tsz"] = Vector2((imgs[k] as Image).get_size())
+		_spr[k]["ofs"] = Vector2(pk.place[k])
+		_spr[k]["tsz"] = pk.tsz[k]
+
+
+# ---------------------------------------------------------------- draw12b: the atmo7 pictures off the main thread
+## At view setup this layer read its 93 pictures (facility signs and floor marks st_*, w_*, vent, windsock, effect sprites
+## oil*, puff*, scorch, glow, spot...) on the main thread, about 50 to 60 ms in the frame the match starts. In a window
+## (the worker path of the unit sheets: SHEET_ASYNC / STATIC_ASYNC, see BatchArt) they are now read and packed into the
+## atlas on a worker thread. Until they land the layer has no sprites, so it draws none of them (signs, marks, smoke and
+## light sprites) for those few frames; then every canvas is drawn again. Headless (tests, tools) reads in line as before.
+var art_async := atmo_async()
+var art_landed_frames := -1     # frames from setup to the landing (tests / probe)
+var art_land_us := 0            # main-thread time of the landing (probe)
+var _art_task := -1
+var _art_out: Dictionary = {}
+var _art_list: Array = []
+var _art_man: Dictionary = {}
+var _art_f := 0
+
+
+static func atmo_async() -> bool:
+	if OS.get_environment("STATIC_ASYNC") == "0":
+		return false
+	var na := OS.get_environment("SHEET_ASYNC")
+	return (na != "0") if na != "" else DisplayServer.get_name() != "headless"
+
+
+## Worker thread: decode every file of list ([id, file, k8]) and pack the atlas, into out {imgs: id -> Image, pk}.
+static func _art_build(list: Array, out: Dictionary) -> void:
+	var imgs := {}
+	var rgba := {}
+	for r in list:
+		var im: Image = ArtCat.decode(String(r[1]), r[2])
+		imgs[String(r[0])] = im
+		if im != null and not im.is_compressed():
+			var c := im.duplicate()
+			c.convert(Image.FORMAT_RGBA8)
+			rgba[String(r[0])] = c
+	out["imgs"] = imgs
+	out["pk"] = _pack_atlas(rgba) if rgba.size() == list.size() else {}
+
+
+## Every frame while the worker read runs: once it is done, the pictures go into the shared caches (as the in-line read
+## fills them), the sprites and the atlas are made, and every canvas is drawn again.
+func _art_poll() -> void:
+	_art_f += 1
+	if _art_task < 0 or not WorkerThreadPool.is_task_completed(_art_task):
+		return
+	WorkerThreadPool.wait_for_task_completion(_art_task)
+	var t0 := Time.get_ticks_usec()
+	_art_task = -1
+	if is_inside_tree() and get_tree().process_frame.is_connected(_art_poll):
+		get_tree().process_frame.disconnect(_art_poll)
+	var imgs: Dictionary = _art_out.get("imgs", {})
+	for r in _art_list:
+		var k := String(r[0])
+		var rel := String(r[1])
+		var im = imgs.get(k)
+		if not ArtCat._imgs.has(rel):
+			ArtCat._imgs[rel] = im
+		if not ArtCat._texs.has(rel):
+			ArtCat._texs[rel] = ImageTexture.create_from_image(im) if im is Image else ArtCat._ph()
+		var e: Dictionary = _art_man[k]
+		var fw := int(e.get("fw", e.get("w", 1)))
+		var fh := int(e.get("fh", e.get("h", 1)))
+		_spr[k] = {"tex": ArtCat._texs[rel], "pivot": Vector2(float(e.pivot[0]), float(e.pivot[1])), "fw": fw, "fh": fh, "frames": int(e.get("frames", 1))}
+	_use_atlas(_art_out.get("pk", {}))
+	if _atlas == null and not _spr.is_empty():
+		_build_atlas()   # a picture the worker could not pack (compressed or missing): as the in-line path
+	_art_out = {}
+	_art_list = []
+	art_landed_frames = _art_f
+	art_land_us = Time.get_ticks_usec() - t0
+	_lsig = -1
+	_gsig = -1
+	_wsig = -1
+	_fac_key = ""
+	_fac_frame = -999
+	_stat_tick = -1
+	for c in [self, props, over, fixo, dark, win, winf, glow, glow_s]:
+		if c != null:
+			(c as CanvasItem).queue_redraw()
 
 
 ## G7 LPPERF7B: the light polygons of the two ADDITIVE layers (glow, glow_s) go out as one triangle array on the atlas
@@ -552,6 +667,8 @@ func on_events(evs: Array, from_snap := false) -> void:
 func refresh(snap: Dictionary) -> void:
 	if mv == null or off:
 		return
+	if _art_task >= 0 and not (is_inside_tree() and get_tree().process_frame.is_connected(_art_poll)):
+		_art_poll()   # draw12b: set up outside the tree, so no per-frame poll: land the worker read here
 	var t0 := Time.get_ticks_usec()
 	_refresh(snap)
 	prof["refresh"] = float(prof.get("refresh", 0.0)) * 0.9 + float(Time.get_ticks_usec() - t0) * 0.1

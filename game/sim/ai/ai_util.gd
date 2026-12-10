@@ -102,6 +102,13 @@ static func _bank_ok(w: SimWorld, fid: int, st: Dictionary, cmd: Dictionary, key
 	var ty := String(cmd.type)
 	if ty != "queue_unit" and ty != "build":
 		return true
+	# G12 aiair12 (tactical_ai only; sim/ai/air12_ai.gd sets it): saving up for its next VTOL / Hook step holds back
+	# other purchases, except any gatherer and what the normal bank lets through (bank_exempt). Never set without tactical_ai.
+	var a12: Dictionary = st.get("air12_hold", {})
+	if not a12.is_empty() and not key.begins_with("air12:") and not (ty == "queue_unit" and String(cmd.item) == role(w, fid, "gatherer")) \
+			and not bank_exempt(w, fid, cmd, key):
+		if not _keeps(w, fid, cmd, ty, a12):
+			return false
 	if ty == "queue_unit" and bool(st.get("trim", false)) and _support_item(w, fid, st, String(cmd.item)):
 		return false  # AI7-USE-3 support trim (ai_controller._support_trim)
 	var hold: Dictionary = st.get("g4", {}).get("reserve", {})
@@ -144,6 +151,20 @@ static func _bank_ok(w: SimWorld, fid: int, st: Dictionary, cmd: Dictionary, key
 	return true
 
 
+## G12 aiair12: true when buying cmd still leaves `hold` of each resource it spends.
+static func _keeps(w: SimWorld, fid: int, cmd: Dictionary, ty: String, hold: Dictionary) -> bool:
+	var cost: Dictionary = Content.production(String(cmd.item)).get("cost", {}) if ty == "queue_unit" else Content.building(String(cmd.def)).get("cost", {})
+	var f: Dictionary = w.factions[fid]
+	for k in ["credits", "salvage", "ore"]:
+		var c := int(cost.get(k, 0))
+		if c <= 0 or not hold.has(k):
+			continue
+		var have := int(f.credits) if k == "credits" else int(f.stock.get(k, 0))
+		if have - c < int(hold[k]):
+			return false
+	return true
+
+
 ## AI7-USE-3: an unarmed ground support unit (crew / engineer / medic / ambulance / truck ...).
 ## Crews (gatherer / builder role) count only past st.trim_crews_ok.
 static func _support_item(w: SimWorld, fid: int, st: Dictionary, item: String) -> bool:
@@ -161,6 +182,8 @@ static func _support_item(w: SimWorld, fid: int, st: Dictionary, item: String) -
 ## Exempt from the bank: the stage plan's own buildings, power, and gate units (keys "stage:*").
 static func bank_exempt(w: SimWorld, fid: int, cmd: Dictionary, key: String) -> bool:
 	if key.begins_with("stage:") or key == "g6:build:hq":  # AI7-USE-4: the Company HQ is banked for (ai_stage)
+		return true
+	if key == "cat12:first":  # (aiwave12, tactical_ai only) a side's first catalog unit, once (ai_stage._catalog)
 		return true
 	if String(cmd.type) == "build":
 		var d := String(cmd.get("def", ""))

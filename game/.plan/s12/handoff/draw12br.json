@@ -1,0 +1,5 @@
+{"agent":"draw12br","lane":"draw12b","pred":"draw12bc",
+"done":["1 stage bug: spawn_defs ignores stage (cache key fac|src); test_frame_prefetch_pass_hands_spawn_types_for_a_stage8_machine fails on revert (5)","2 SPAWN_SRC + lp, hive9, patron10 (T: any faction, ignores made), fleet71, supply8 (u: ids); test_more_spawn_systems_name_their_types fails on revert (7)","4 wiring test fails with _prefetch_spawns line -> pass (2)"],
+"left":["measure sprobe original T0/T1 list after fix","fix lane doc (draw12b.md) per findings 2,3,5","run lane test list + five hashes","post need with LATER_SLICES wording, done draw12b"],
+"next":"run sprobe original list stage 10 --allsrc and stage 8 machine list; then edit doc",
+"files":["presentation/view/entity_layer.gd","tests/test_draw12b.gd","docs/g12/close12/draw12b.md"]}

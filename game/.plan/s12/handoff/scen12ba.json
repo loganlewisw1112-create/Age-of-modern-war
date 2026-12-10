@@ -1,0 +1,7 @@
+{"agent":"scen12ba","lane":"scen12b",
+"done":["item1: Scenario12._scale_map_forces (setup) scales the map's untagged opposition units/buildings by difficulty.military; report line; writer Map page text + difficulty tooltip",
+"item2: definition key ends_by (scenario|map, missing=map); writer new_scenario and copy_of default scenario; WriterEndsBy option + WriterEndsText on Map page; setup _scenario_alone: cfg.victory endless, map trigger win/lose actions cut; on_tick wiped_out loss; report line who decides",
+"tests/test_scen12b.gd 5 tests pass; each fix fails when reverted (checked); scenario12 test group 35/35 pass"],
+"left":["hashes + extra tests running in background (.plan/s12/tmp/scen12ba/hash_a.log, hash_b.log, extra_tests.log)","docs/g12/close12/scen12b.md","fix scen12.md/world12z.md lines made wrong","post need g12.later_slices wording, done scen12b"],
+"next_step":"wait for .plan/s12/tmp/scen12ba/done.flag, grep hash= in logs",
+"files_touched":["sim/systems/scenario12.gd","presentation/menu/scenario_writer12.gd","tests/test_scen12b.gd"]}

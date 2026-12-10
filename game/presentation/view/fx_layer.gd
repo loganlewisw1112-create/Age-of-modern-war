@@ -333,13 +333,75 @@ func setup(view) -> void:
 	_rng.seed = 12345
 	if mv != null and mv.has_signal("world_events") and not mv.world_events.is_connected(_on_world_events):
 		mv.world_events.connect(_on_world_events)  # G5 (VIEW5-2): AirStrike is not dispatched by MatchView
-	for n in ["muzzle", "explosion_small", "explosion_large", "smoke", "flame_jet"] + AIR_FX:
-		var arr: Array = ArtCatalog.effect_frames(n)
-		var ok: Array = []
-		for t in arr:
-			if t != null and not ViewUtil.is_placeholder(t):
-				ok.append(t)
-		_frames[n] = ok
+	var names: Array = ["muzzle", "explosion_small", "explosion_large", "smoke", "flame_jet"] + AIR_FX
+	if fx_async_on:   # draw12b: in a window the effect pictures are read on a worker thread (_fx_poll lands them)
+		ArtCatalog.load_all()
+		var list: Array = []
+		for n in names:
+			var f := String(ArtCatalog._man.get("effects", {}).get(n, {}).get("file", ""))
+			if f != "" and not ArtCatalog._fx.has(n) and not ArtCatalog._imgs.has(f):
+				list.append([n, f, ArtCatalog._k8.get(f) if not ArtCatalog.anim8_off else null])
+		if not list.is_empty():
+			_fx_list = list
+			_fx_out = {}
+			_fx_task = WorkerThreadPool.add_task(_fx_read.bind(list, _fx_out), true, "draw12b effects")
+			if is_inside_tree():
+				get_tree().process_frame.connect(_fx_poll)
+			for r in list:
+				names.erase(r[0])   # these draw their plain fallback until the pictures land
+	for n in names:
+		_fx_frames(n)
+
+
+## draw12b: the frames of effect n from ArtCatalog.effect_frames, without placeholders.
+func _fx_frames(n: String) -> void:
+	var arr: Array = ArtCatalog.effect_frames(n)
+	var ok: Array = []
+	for t in arr:
+		if t != null and not ViewUtil.is_placeholder(t):
+			ok.append(t)
+	_frames[n] = ok
+
+
+# ---------------------------------------------------------------- draw12b: effect pictures off the main thread
+## At view setup the 12 effect sprite sheets (muzzle, explosions, smoke, flame jet, the air strike effects) were read on
+## the main thread. In a window (SHEET_ASYNC / STATIC_ASYNC as the unit sheets) a worker thread reads them; until they land
+## an effect draws its plain fallback (as for a missing picture), for a few frames at match start. Headless reads in line.
+var _fx_task := -1
+var _fx_out: Dictionary = {}
+var _fx_list: Array = []
+var fx_landed := false   # tests / probe
+var fx_async_on := fx_async()   # tests set it; off headless
+
+
+static func fx_async() -> bool:
+	if OS.get_environment("STATIC_ASYNC") == "0":
+		return false
+	var na := OS.get_environment("SHEET_ASYNC")
+	return (na != "0") if na != "" else DisplayServer.get_name() != "headless"
+
+
+## Worker thread: decode each [name, file, k8] of list into out (file -> Image).
+static func _fx_read(list: Array, out: Dictionary) -> void:
+	for r in list:
+		out[String(r[1])] = ArtCatalog.decode(String(r[1]), r[2])
+
+
+## Every frame until the worker read is done: the pictures go into the shared cache, then the frames are cut as before.
+func _fx_poll() -> void:
+	if _fx_task < 0 or not WorkerThreadPool.is_task_completed(_fx_task):
+		return
+	WorkerThreadPool.wait_for_task_completion(_fx_task)
+	_fx_task = -1
+	if is_inside_tree() and get_tree().process_frame.is_connected(_fx_poll):
+		get_tree().process_frame.disconnect(_fx_poll)
+	for r in _fx_list:
+		if not ArtCatalog._imgs.has(String(r[1])):
+			ArtCatalog._imgs[String(r[1])] = _fx_out.get(String(r[1]))
+		_fx_frames(String(r[0]))
+	_fx_list = []
+	_fx_out = {}
+	fx_landed = true
 
 
 func _height_for(eid: int) -> float:
@@ -479,6 +541,8 @@ func add_marker(world_pos: Vector2, col: Color) -> void:
 
 
 func tick(delta: float) -> void:
+	if _fx_task >= 0:
+		_fx_poll()   # draw12b: also lands the worker read when set up outside the tree (no per-frame poll)
 	var tg := Time.get_ticks_usec()
 	_g5_refresh()
 	ViewUtil.prof_add("p_fx_g5", tg)

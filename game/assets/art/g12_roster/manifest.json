@@ -3428,7 +3428,7 @@
     "icons/a_cg_mule_stall.png": "ee696e8e548a9d69dd72182dce46d048",
     "icons/a_cg_net_ugv.png": "4df167f6a4881269375ce7d1122f822f",
     "icons/a_cg_night_watch.png": "fdf072bc118734cf8634933c30cdf7a2",
-    "icons/a_cg_qrf_vtol.png": "be2eb7d15fec2e2c0419b778dac7c592",
+    "icons/a_cg_qrf_vtol.png": "056708ab9a13f909424f263e9e04de48",
     "icons/a_cg_recon.png": "2268a378695139af26a6c10edd80d02a",
     "icons/a_cg_recovery.png": "de38751cbd8892dfbf6d375454cea774",
     "icons/a_cg_seismic_bay.png": "ad0cab25c3888ad99f53976f6236e962",
@@ -3499,8 +3499,8 @@
     "units/a_cg_killswitch_tech@2x.png": "b40ff042b7e9aa007bef5828777e02aa",
     "units/a_cg_killswitch_tech@2x_mask.png": "487afcd02db80574818a2b9f693dd335",
     "units/a_cg_killswitch_tech_mask.png": "7c15f1b2f8777d3e59702d9489300d23",
-    "units/a_cg_medevac_hook.png": "113305cdfd947c80b92121db31c60c1a",
-    "units/a_cg_medevac_hook@2x.png": "bbb5b4091b8ab240a9aea06520e7268c",
+    "units/a_cg_medevac_hook.png": "12adecb7be6902fd513b716b68267dd1",
+    "units/a_cg_medevac_hook@2x.png": "6845d9fee5cfe1e61f5759a7935ef877",
     "units/a_cg_medevac_hook@2x_mask.png": "dbcb80a806b1fc6f5cd1d1a56f2e47a2",
     "units/a_cg_medevac_hook_mask.png": "36af4cd250537032cf6fc9880dc32f45",
     "units/a_cg_medevac_hook_shadow.png": "acea849ef139239007406f1dfb7ae298",
@@ -3515,14 +3515,14 @@
     "units/a_cg_night_watch@2x.png": "0cf5ebfbdb7ef6fd72068a5b9e81290d",
     "units/a_cg_night_watch@2x_mask.png": "4b43b5ea9bcd1d7c877481e6c0a21f88",
     "units/a_cg_night_watch_mask.png": "ff8307be56aa6e96ef5bdf59228d4308",
-    "units/a_cg_qrf_vtol.png": "b995d9e74479f83aa7ff3eabecfb072a",
-    "units/a_cg_qrf_vtol@2x.png": "d4d820ed4a6ee56230e70ab9fa696554",
+    "units/a_cg_qrf_vtol.png": "9215141de7dce2fc33f4f1ccc0da475a",
+    "units/a_cg_qrf_vtol@2x.png": "f715b4a1328ef5b82be7407926ba0cbd",
     "units/a_cg_qrf_vtol@2x_mask.png": "b872bbb131e075878b1bb79bc17a40e9",
     "units/a_cg_qrf_vtol_mask.png": "e297a02235b6e23bce294ca5a7e723cb",
-    "units/a_cg_qrf_vtol_shadow.png": "f289acd92af894d41d56cd93cd1c20ba",
-    "units/a_cg_qrf_vtol_shadow8.png": "34ac4465f88b004fd8c0483be4598ef6",
-    "units/a_cg_qrf_vtol_spin.png": "363948d28fa7282d0b3202dc781f5807",
-    "units/a_cg_qrf_vtol_spin@2x.png": "b7879bfb69351720b1ce4a575300efc5",
+    "units/a_cg_qrf_vtol_shadow.png": "dbb633cb3b44bd0396e6edefe245a1e4",
+    "units/a_cg_qrf_vtol_shadow8.png": "9633703745974b63ec17292881788dcd",
+    "units/a_cg_qrf_vtol_spin.png": "9ed8984393e010e788c3d592079d4a51",
+    "units/a_cg_qrf_vtol_spin@2x.png": "2b322ff27b5539226eb67a70ad1101b8",
     "units/a_cg_recon.png": "ab19496ac1ffb26f70788aa5561933b9",
     "units/a_cg_recon@2x.png": "277a5dac6dda7cb0d16346508562bb31",
     "units/a_cg_recon@2x_mask.png": "a08708a3f251766f197a88f7fe31836d",
@@ -3614,7 +3614,7 @@
     "wrecks/a_cg_ghost_runner_wreck.png": "adc847a5a802364454e4711b511e740d",
     "wrecks/a_cg_medevac_hook_wreck.png": "42dfec0b8a14856ca6edec6386e82297",
     "wrecks/a_cg_net_ugv_wreck.png": "39749075dc6f0c9238b7375f8e6702a9",
-    "wrecks/a_cg_qrf_vtol_wreck.png": "4323a757f312a13e7e8081f34e2a882a",
+    "wrecks/a_cg_qrf_vtol_wreck.png": "ce2de0360203dc9949e6e3332197a80d",
     "wrecks/a_cg_seismic_crawler_wreck.png": "3dfbf55d58f3f30ded81cf1064ce9550",
     "wrecks/a_cg_sensor_drone_wreck.png": "7fb5c0d0f60648ed2ceed01deaf4640d",
     "wrecks/a_cg_shade_dart_wreck.png": "8a2b74f5c22790b2f5c20e5a17d3977e",
@@ -6479,15 +6479,15 @@
         ],
         "muzzle": [
           [
-            36,
+            -11,
             4
           ],
           [
-            -18,
-            13
+            20,
+            1
           ],
           [
-            -37,
+            10,
             4
           ],
           [
@@ -6495,16 +6495,16 @@
             -25
           ],
           [
-            13,
-            -19
+            -20,
+            -7
           ],
           [
-            -7,
-            -17
+            23,
+            -12
           ],
           [
-            -14,
-            -19
+            20,
+            -7
           ],
           [
             -19,

@@ -32,6 +32,7 @@ extends RefCounted
 ##   (cfg.map_win12, worldfix12) ended it.
 
 const Victory = preload("res://sim/systems/victory.gd")
+const Movement = preload("res://sim/systems/movement.gd")   # scen12b: a map building taken away frees its ground
 const Ops12 = preload("res://sim/systems/ops12.gd")
 const Soldiers12 = preload("res://sim/systems/soldiers12.gd")
 const MapIO = preload("res://sim/map_io.gd")   # world12z: a Map Editor map's own units, triggers and win rules
@@ -129,6 +130,8 @@ static func validate(d) -> Array:
 			out.append("Fail condition '%s': %s" % [String(f.get("id", "")), why])
 	if int(d.get("time_limit", 0)) < 0:
 		out.append("The time limit cannot be negative.")
+	if d.has("ends_by") and not ENDS.has(String(d.ends_by)):   # scen12b
+		out.append("Who decides the end must be 'scenario' or 'map'.")
 	var sv = d.get("services", {})
 	if not (sv is Dictionary):
 		out.append("services must be a dictionary.")
@@ -350,12 +353,176 @@ static func setup(w: SimWorld) -> void:
 				if not st.tags.has(t):
 					st.tags[t] = []
 				st.tags[t].append(int(id))
+		_scale_map_forces(w, st, d)   # scen12b: Easy and Hard scale the map's own computer forces too
+	if ends_by(d) == "scenario":
+		_scenario_alone(w, st)   # scen12b: no map trigger and no headquarters rule ends the match
 	for a in d.get("assets", []):
 		_place(w, st, a)
 	for o in d.objectives:
 		st.obj[String(o.id)] = {"s": "locked" if not (o.get("needs", []) as Array).is_empty() else "active", "p": 0.0}
 	for fid in w.factions:
 		st.k0[int(fid)] = int((w.factions[fid].get("stats", {}) as Dictionary).get("killed", 0))
+
+
+## scen12b: who decides the end of a scenario. "scenario": only the scenario (its objectives, ways to lose, time limit,
+## and the map's win rule when the map's rules are used, which the scenario checks and records itself); no map
+## trigger and no headquarters rule ends the match. "map": the map's triggers and the headquarters rule can end the
+## match first, as before. A definition without the key (the templates, files written before) keeps "map".
+const ENDS := ["scenario", "map"]
+
+
+static func ends_by(d: Dictionary) -> String:
+	var v := String(d.get("ends_by", "map"))
+	return v if ENDS.has(v) else "map"
+
+
+## scen12b: who decides the end, in plain words (the report and the writer). map_rule: the map's win rule is in use.
+static func ends_text(d: Dictionary, map_rule := false) -> String:
+	if ends_by(d) == "scenario":
+		return "Who decides the end: the scenario alone (its objectives, ways to lose and time limit%s). No map trigger and no headquarters rule ends the match; your side loses if it has no units and no buildings left." % (", and the map's win rule" if map_rule else "")
+	return "Who decides the end: the scenario and the map's rules. A map trigger or the headquarters rule can end the match before the scenario decides; then the scenario has no result."
+
+
+## scen12b: "scenario alone". The match runs with no win rule of its own (endless), so the headquarters rule cannot
+## end it, and the map's triggers lose their win and lose actions (their other actions still run). The scenario ends
+## the match itself (_end, Victory.force_win). st.cut = how many trigger actions were taken out.
+static func _scenario_alone(w: SimWorld, st: Dictionary) -> void:
+	w.cfg["victory"] = "endless"
+	w.cfg.erase("victory_params")
+	w.cfg.erase("victory_rules")
+	# scen12br: the headquarters rule also marks a side out (Victory._eliminate) even when nothing ends the match: the
+	# player then could give no orders and a computer side stopped thinking. Here every side is out only when it has no
+	# unit and no building left (the hqless rule MapIO uses for sides placed without a headquarters).
+	var every: Array = []
+	for fid in w.factions:
+		every.append(int(fid))
+	every.sort()
+	Victory._vstate(w)["hqless"] = every
+	var cut := 0
+	var defs = w.map.get("triggers", [])
+	if defs is Array and not (defs as Array).is_empty():
+		var keep: Array = []
+		for t in defs:
+			if not (t is Dictionary):
+				keep.append(t)
+				continue
+			var t2: Dictionary = (t as Dictionary).duplicate(true)
+			var acts = t2.get("then", [])
+			if acts is Dictionary:
+				acts = [acts]
+			if acts is Array:
+				var left: Array = []
+				for a in acts:
+					if a is Dictionary and ["win", "lose"].has(String((a as Dictionary).get("type", ""))):
+						cut += 1
+					else:
+						left.append(a)
+				t2["then"] = left
+			keep.append(t2)
+		w.map["triggers"] = keep
+	st["cut"] = cut
+
+
+## scen12b: with the map's rules on, Easy and Hard scale the map's own forces by the same rule and the same number as
+## the scenario's own (ScenarioGen12._handicap): every side but the first is the opposition, and a group of n of one
+## unit or building type becomes max(1, round(n x military)). Left as they are: anything with a tag (an objective, a
+## way to lose or a map trigger may count it), units in a company or carrying cargo, buildings that are a
+## headquarters or hold a garrison or an air field. Fewer: the last placed of the group are taken away before the
+## match starts. More: copies stand on the nearest free ground next to the group. st.map_scaled = {mil, before, after}.
+static func _scale_map_forces(w: SimWorld, st: Dictionary, d: Dictionary) -> void:
+	var mil := float((d.get("difficulty", {}) as Dictionary).get("military", 1.0))
+	if is_equal_approx(mil, 1.0):
+		return
+	var r := MapIO.read(String(w.cfg.map_file))
+	if r.has("error"):
+		return
+	var sm := MapIO.slot_map(w.cfg)
+	var free := {}   # "kind|fid|def|where" -> placed ids not yet matched
+	for id in w.entities:
+		var e: Dictionary = w.entities[id]
+		var k := String(e.kind)
+		if k == "unit" or k == "building":
+			var key := "%s|%d|%s|%s" % [k, int(e.owner), String(e.def), str(e.cell) if k == "building" else str(e.pos)]
+			if not free.has(key):
+				free[key] = []
+			free[key].append(int(id))
+	var groups := {}
+	var order: Array = []
+	var unmatched := 0
+	for me in r.scenario.get("entities", []):
+		var slot := int(me.get("owner_slot", 0))
+		if not sm.has(slot) or int(sm[slot]) == 0:
+			continue
+		var fid := int(sm[slot])
+		var k := String(me.get("kind", "unit"))
+		var def := String(me.get("def", ""))
+		if not (k == "unit" or k == "building") or String(me.get("tag", "")) != "" or String(me.get("company_block", "")) != "":
+			continue
+		if k == "unit" and not (me.get("cargo", []) is Array and (me.get("cargo", []) as Array).is_empty()):
+			continue
+		if k == "building" and (bool(Content.building(def).get("is_hq", false)) or me.has("garrison") or me.has("hangars") or me.has("parked") or me.has("extra_strips")):
+			continue
+		var where := ""
+		if k == "building":
+			where = str(MapIO._v2i(me.get("cell", me.get("pos", [-1, -1]))))
+		else:
+			where = str(MapIO._v2(me.pos) if me.has("pos") else Vector2(MapIO._v2i(me.get("cell"))) + Vector2(0.5, 0.5))
+		var ids: Array = free.get("%s|%d|%s|%s" % [k, fid, def, where], [])
+		if ids.is_empty():
+			unmatched += 1   # scen12br: not on the map at its point (MapIO could not place it); said in the report
+			continue
+		var id := int(ids.pop_front())
+		if not w.entities.has(id) or String(w.entities[id].get("tag", "")) != "":
+			continue
+		var gk := "%s|%d|%s" % [k, fid, def]
+		if not groups.has(gk):
+			groups[gk] = []
+			order.append(gk)
+		groups[gk].append(id)
+	var before := 0
+	var after := 0
+	for gk in order:
+		var ids: Array = groups[gk]
+		var n := ids.size()
+		var want := maxi(1, int(round(float(n) * mil)))
+		before += n
+		after += n
+		if want < n:
+			after -= n - want
+			for i in range(n - 1, want - 1, -1):
+				_take_away(w, int(ids[i]))
+		elif want > n:
+			var taken := {}
+			for i in want - n:
+				var src: Dictionary = w.entities[int(ids[i % n])]
+				if String(src.kind) == "unit":
+					var mc := String(Content.unit(String(src.def)).get("move_class", "foot"))
+					var c := _free_cell(w, w.cell_of(src.pos), mc, taken)
+					if c.x < 0:
+						continue
+					taken[c] = true
+					var nid := w.spawn_unit(String(src.def), int(src.owner), Vector2(c) + Vector2(0.5, 0.5))
+					w.entities[nid].facing = float(src.get("facing", 0.0))
+					after += 1
+				else:
+					var o := _free_lot(w, src.cell, int(src.size))
+					if o.x < 0:
+						continue
+					var nid := w.spawn_building(String(src.def), int(src.owner), o, bool(src.get("built", true)))
+					if nid >= 0:
+						after += 1
+						if src.has("facing_i"):
+							w.entities[nid].facing_i = int(src.facing_i)
+	if before > 0 or unmatched > 0:
+		st["map_scaled"] = {"mil": mil, "before": before, "after": after, "unmatched": unmatched}
+
+
+## A unit or building of the map taken away before the match starts (Easy): no wreck, no loss counted.
+static func _take_away(w: SimWorld, id: int) -> void:
+	var e: Dictionary = w.entities[id]
+	w.entities.erase(id)
+	if String(e.kind) == "building":
+		Movement.on_footprint_changed(w, e.cell, int(e.size), false)
 
 
 ## The map point an `at` names, for one side.
@@ -486,6 +653,10 @@ static func on_tick(w: SimWorld) -> void:
 			break
 	if lost == "" and int(d.get("time_limit", 0)) > 0 and open > 0 and w.tick >= int(d.time_limit) * SimWorld.TICK_RATE:
 		lost = "time"
+	if lost == "" and open > 0 and ends_by(d) == "scenario" and _wiped_out(w, side):
+		lost = "wiped_out"   # scen12b: no headquarters rule here, so a side with nothing left loses by the scenario
+	if lost == "" and open > 0 and ends_by(d) == "scenario" and w.factions.has(side) and not bool(w.factions[side].get("alive", true)):
+		lost = "side_out"   # scen12br: the player's side was put out some other way; the scenario records the loss
 	if open == 0:
 		_end(w, st, d, side, true, "")
 		return
@@ -538,6 +709,15 @@ static func _met(w: SimWorld, st: Dictionary, o: Dictionary, rec: Dictionary, si
 			rec.p = snappedf(minf(1.0, float(have) / float(int(o.n))), 0.01)
 			return have >= int(o.n)
 	return false
+
+
+## scen12b: the side has no unit and no building left.
+static func _wiped_out(w: SimWorld, side: int) -> bool:
+	for id in w.entities:
+		var e: Dictionary = w.entities[id]
+		if int(e.owner) == side and (String(e.kind) == "unit" or String(e.kind) == "building"):
+			return false
+	return true
 
 
 static func _failed(w: SimWorld, st: Dictionary, f: Dictionary, side: int) -> bool:
@@ -656,8 +836,18 @@ static func report_lines(w: SimWorld, side: int) -> Array:
 	out.append("%s: %s" % [String(d.name), "won" if res == "won" else ("lost" if res == "lost" else "not finished")])
 	if String(st.fail) == "map_rule":   # worldfix12: say what ended it
 		out.append("Ended by the map's win rule (%s): %s" % [map_rule_text(w.cfg.get("map_win12", {})), "you met it first" if res == "won" else "the enemy met it first"])
+	elif String(st.fail) == "wiped_out":   # scen12b
+		out.append("Lost: your side had no units and no buildings left")
+	elif String(st.fail) == "side_out":   # scen12br
+		out.append("Lost: your side was put out of the match")
 	elif res == "" and bool(w.match_state.get("ended", false)):
 		out.append("The match ended (%s) before the scenario's objectives decided it" % String(w.match_state.get("reason", "")))
+	out.append(ends_text(d, w.cfg.has("map_win12")))   # scen12b: who decides the end
+	var ms: Dictionary = st.get("map_scaled", {})
+	if not ms.is_empty():   # scen12b: the difficulty scaled the map's own forces too
+		out.append("Difficulty: the map's own computer forces x%s, %d before, %d now (tagged ones are never scaled)" % [str(snappedf(float(ms.mil), 0.01)), int(ms.before), int(ms.after)])
+		if int(ms.get("unmatched", 0)) > 0:   # scen12br: never skipped without a word
+			out.append("Difficulty: %d of the map's computer units or buildings could not be placed where the map puts them, so they were not scaled" % int(ms.unmatched))
 	for b in board(w):
 		out.append("%s %s%s" % ["[done]" if String(b.state) == "done" else "[open]", String(b.text), " (optional)" if bool(b.optional) else ""])
 	var sc := score(w, side)
@@ -765,6 +955,8 @@ static func copy_of(d: Dictionary, new_name: String, dir := USER_DIR) -> Diction
 	c["family"] = "mine"
 	c["difficulty"] = {"preset": String((d.get("difficulty", {}) as Dictionary).get("preset", "normal"))}
 	c.erase("generator")
+	if not c.has("ends_by"):
+		c["ends_by"] = "scenario"   # scen12b: a new written scenario always reaches its own end (a copy keeps its own choice)
 	return normalize(c)
 
 

@@ -373,6 +373,9 @@ static func manage_army(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary) 
 				U.log_line(st, w, "holding the wave at the rally: no ammo in stock, most of the army dry")
 			return
 		st.dry_hold = false
+		if Tac12.holds_launch(w, fid, army.size()):
+			return  # G12 (aiwave12, tactical_ai only): a much bigger enemy army was seen lately; meet it at home
+		Tac12.launched(w, fid)
 		if exploit and army_pop < thr:
 			U.log_line(st, w, "momentum %.1f: counter-attacking early" % float(st.momentum))
 		_launch(w, fid, st, ctx, army)

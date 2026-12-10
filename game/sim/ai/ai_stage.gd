@@ -239,6 +239,8 @@ static func manage(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary, army_
 const FLOW_SHARE := 0.5
 const FLOW_MIN_GAP := 100  # ticks between two openings when nothing was bought
 const FLOW_ALLOW := {"credits": 700, "salvage": 260, "ore": 200}
+const RESEARCH_FIRST := true  # (aiwave12) the flow never opens a waiting research project
+const CAT_FIRST_TICK := 540 * 20  # (aiwave12) the first catalog unit may go from 9 minutes even before the first wave
 const CAT_ROLES := ["cat_raider", "cat_light", "cat_air", "cat_line", "cat_melee", "cat_heavy"]
 const CAT_SHARE := 0.3
 const CAT_MIN := 2  # catalog pop wanted on top of the share (a small army still gets one)
@@ -322,7 +324,9 @@ static func _flow(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary) -> voi
 	var keep := _add(g4.get("pre", {}), {"credits": int(g4.get("fac_bank", 0))})
 	keep = _add(keep, g4.get("adv_keep", {}))
 	var nb: Dictionary = g4.get("next_buy", {})
-	if not nb.is_empty() and int(f.credits) + int(FLOW_ALLOW.credits) >= int(nb.get("credits", 0)):
+	# (aiwave12) Always, not only once the credits are within FLOW_ALLOW of it: with the 700 rule research fell from
+	# 18 projects to 9-12 (Human A v Machine, seeds 1-6, 1200 s); see docs/g12/close12/aiwave12.md.
+	if not nb.is_empty() and (RESEARCH_FIRST or int(f.credits) + int(FLOW_ALLOW.credits) >= int(nb.get("credits", 0))):
 		keep = _add(keep, nb)
 	var r2 := res.duplicate()
 	var opened := false
@@ -381,14 +385,25 @@ static func _catalog(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary) -> 
 	# Before the first wave only once the launch army stands: human_a v machine seed 1, Outriders bought from 106 s
 	# on took the credits of the first wave's units and it went out at 916 s instead of 420 s (econ12b probe
 	# .plan/s12/tmp/econ12b/lg.gd). Waiting for the first launch itself left some sides with none at all.
-	if int(st.get("launches", 0)) < 1 and int(st.get("army_pop_eff", 0)) < maxi(1, int(st.get("thr_eff", 0))):
+	if int(st.get("launches", 0)) < 1 and int(st.get("army_pop_eff", 0)) < maxi(1, int(st.get("thr_eff", 0))) 			and (int(st.g4.get("cat_n", 0)) > 0 or w.tick < CAT_FIRST_TICK):
 		return
 	# Never ahead of the plan's own buildings: the lab, comms and Company HQ (g4.pre), a building ai_econ saves for,
 	# or the research building itself. Same probe: with Outriders bought after the first wave the research station
 	# went up at 1160 s instead of 553 s.
-	if not (st.g4.get("pre", {}) as Dictionary).is_empty() or String(st.get("saving_for", "")) != "":
+	# (aiwave12) ...except the side's first catalog unit, once its first wave has gone: with these two waits the first
+	# one came after 15 minutes or never (econ12: Human A v Human B, none in 1200 s).
+	# From CAT_FIRST_TICK it may go before the first wave too, and it is paid from the bank (key cat12:first,
+	# U.bank_exempt): on river_crossing_s the first wave leaves at 7-10 minutes and the bank then holds every credit,
+	# so the first one still came at 10-19 minutes or not at all (Human A v Machine seeds 4 and 6).
+	var first := int(st.g4.get("cat_n", 0)) == 0 and (int(st.get("launches", 0)) >= 1 or w.tick >= CAT_FIRST_TICK)
+	if not first and (not (st.g4.get("pre", {}) as Dictionary).is_empty() or String(st.get("saving_for", "")) != ""):
 		return
-	if _research_building(w, fid, ctx) == null and not gates_of(w, fid, st).is_empty():
+	if not first and _research_building(w, fid, ctx) == null and not gates_of(w, fid, st).is_empty():
+		return
+	# (aiwave12) Research first: no catalog unit while a research project waits for its credits (g4.next_buy). A
+	# catalog unit costs 280-360 credits, about a quarter of a project; econ12 measured research falling from 18 to 12
+	# projects (Human A v Machine, six seeds) and units while saving falling with the catalog rule on.
+	if not first and not (st.g4.get("next_buy", {}) as Dictionary).is_empty():
 		return
 	var items := catalog_items(w, fid)
 	if items.is_empty():
@@ -429,7 +444,7 @@ static func _catalog(w: SimWorld, fid: int, st: Dictionary, ctx: Dictionary) -> 
 				best = b
 		if best == null:
 			continue
-		if U.submit(w, fid, st, {"type": "queue_unit", "building_id": int(best.id), "item": item}, "cat12"):
+		if U.submit(w, fid, st, {"type": "queue_unit", "building_id": int(best.id), "item": item}, "cat12:first" if first else "cat12"):
 			g4.cat_i = i + 1
 			g4.cat_n = int(g4.get("cat_n", 0)) + 1
 			U.log_line(st, w, "catalog: queued %s" % item)

@@ -1,0 +1,22 @@
+{
+ "agent": "aiair12b",
+ "lane": "aiair12",
+ "done": [
+  "aiair12a left nothing (no posts, no files); read brief, transport fast_rope (unload with target on a fast_rope carrier), hospital71 hosp_medevac (LP only, needs side hospital), ai_controller think loop, ai_air build_near",
+  "wrote sim/ai/air12_ai.gd (build garage->vtol pad->VTOL, LP: helipad->Hook; carry job; medevac booking), wired 3 lines into ai_controller.gd, ai_util._bank_ok honours st.air12_hold (+_keeps helper); skirm stage10 seed1: garage t5841, pad t8381, VTOL not afforded by 14000",
+  "build loop saves for next purchase while one goes up; FROM_TICK 600; tests/test_aiair12.gd RESULT pass=7 fail=0; LP run1 (old build loop): 179 medevac bookings in 8000 ticks, garage built, pad not afforded",
+  "hashes OK (6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37); SAVE_ARMY 8->4 so stage-10 skirmish builds the VTOL (queued t=9681-11781, 3/3 seeds) but 0 lifts: riders excluded wave men; now _riders takes wave men still near home",
+  "LP seed5 11000t: garage t601, pad t1551, VTOL queued t1851, Hook built; 1 lift 3 men roped at (344,340) t7921; 244 bookings (1 by Hook). Skirm seed1: VTOL built t~12600, killed at home t~16800 in base defence before any wave; 0 lifts. Doc draft docs/g12/close12/aiair12.md with placeholders",
+  "defs from content flags (test_ai hard-coded scan); test_aiair12,test_ai pass=26 fail=0; final hashes match; doc written; need g12_later_slices posted (seq 3943); lane done"
+ ],
+ "plan": "new sim/ai/air12_ai.gd called from ai_controller mil/econ turns, returns at once unless cfg.tactical_ai; Human A builds a_cg_garage -> a_cg_insert_vtol_pad -> a_cg_qrf_vtol (stage 10 needed) and in LP a_cg_medevac_helipad -> hook; VTOL job load squad -> unload target near wave/mission target (fast-rope) -> move home; medevac: wounded own foot soldiers -> hosp_medevac when H.home>=0. Test tests/test_aiair12.gd; doc docs/g12/close12/aiair12.md",
+ "left": [],
+ "next": "none: lane done",
+ "files": [
+  "sim/ai/air12_ai.gd (new)",
+  "sim/ai/ai_controller.gd (+3 lines)",
+  "sim/ai/ai_util.gd (_bank_ok air12_hold + _keeps)",
+  "tests/test_aiair12.gd (new)",
+  ".plan/s12/tmp/aiair12b/meas.gd"
+ ]
+}

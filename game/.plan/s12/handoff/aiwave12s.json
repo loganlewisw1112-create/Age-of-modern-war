@@ -1,0 +1,22 @@
+{
+ "agent": "aiwave12s",
+ "from": "aiwave12r",
+ "done": [
+  "F1/F2/F3 code+tests on disk (by aiwave12r)",
+  "test_aiwave12 pass=9 fail=0",
+  "revert check: all three reverted -> 3 named tests fail (pass=6 fail=3), files restored byte-equal",
+  "doc: F2 test note under section 4, not-re-measured note under Still not right",
+  "lane RESULT pass=266 fail=0 files=29",
+  "five hashes match",
+  "Checks filled",
+  "need doc.wording seq 4467",
+  "done aiwave12 posted"
+ ],
+ "left": [],
+ "next": "none",
+ "files": [
+  "sim/ai/ops_ai12.gd",
+  "tests/test_aiwave12.gd",
+  "docs/g12/close12/aiwave12.md"
+ ]
+}

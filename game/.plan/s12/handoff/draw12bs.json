@@ -1,0 +1,27 @@
+{
+ "agent": "draw12bs",
+ "lane": "draw12b",
+ "pred": "draw12br",
+ "done": [
+  "test_draw12b 7/7 pass with draw12br busy-frame fix in _prefetch_pass (test_frame_prefetch_pass... covers it)",
+  "tk probe stage8 Machine: spawn_prefetches=10 (was 0)",
+  "sprobe m8 after 0,0 frames; head 16,17 frames 286,294 ms (sp_m8*.txt)",
+  "stage10 T0/T1 allsrc 16,14 frames 277,262 ms; covered 24 types 0; uncovered 6 (LP base army 3, Hive roster 3) 18 frames 300 ms (sp_all10, cov24, unc6)",
+  "doc draw12b.md updated (numbers tables, busy-frame note, check lines)",
+  "busy-frame gate reworked to _live_due (pass frame or first readable frame after a missed one) because draw12br's version broke test_draw12z::test_prefetch_pass_starts_queued_units; test_draw12b stage8 test now uses frames 15 (unreadable) then 16; draw12b+draw12z 30/30; revert check fails 2",
+  "test_art alone pass 7 (crashes in full list were failed allocations; test_art peaks 19.7 GB commit)",
+  "tk sp=10 and stage8 sprobe 0,0 with _live_due",
+  "7 lane files pass=79 fail=1 (test_thread timing under load; alone passes x2)",
+  "five hashes match",
+  "need docs.later_slices posted (seq 4544)"
+ ],
+ "left": [
+  "post done draw12b, final report"
+ ],
+ "next": "post done draw12b",
+ "files": [
+  "presentation/view/entity_layer.gd",
+  "tests/test_draw12b.gd",
+  "docs/g12/close12/draw12b.md"
+ ]
+}

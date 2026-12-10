@@ -1,0 +1,21 @@
+{
+ "agent": "muzzle12br",
+ "lane": "muzzle12b",
+ "done": [
+  "findings 2+3 (+ rv9muzzle12c spider gap): tools/art/muzzle7.gd HAND_ROWS + hand_rows() for m_amphib_crawler r0,1,2,5,6, m_artillery_node all, g7_b_op_tactical_apc all, x_recovery_truck all (cab window, pistol), a_cg_spider_killer r0,r2",
+  "assets/art/muzzle7.json regenerated via scratch gen; only those 5 units differ from the start table (.plan/s12/tmp/muzzle12br/muzzle7_start.json)",
+  "tests/test_muzzle12b.gd: docstring fixed (truck not unarmed), new test_hand_rows_on_the_drawn_gun; 4/4 pass; fails with the start table",
+  "doc corrected",
+  "lane tests RESULT pass=46 fail=0 files=6",
+  "hashes unchanged",
+  "need docs.g12_later_slices posted seq 4523"
+ ],
+ "left": [],
+ "next": "none: lane done",
+ "files": [
+  "tools/art/muzzle7.gd",
+  "assets/art/muzzle7.json",
+  "tests/test_muzzle12b.gd",
+  "docs/g12/close12/muzzle12b.md"
+ ]
+}

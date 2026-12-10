@@ -1,0 +1,5 @@
+{"agent":"hook12bb","lane":"hook12b","status":"working",
+"done":["read hook12ba handoff; world.gd line (need 3803) NOT applied yet at calls 5","rerun test_hook12b started (log .plan/s12/tmp/hook12bb/t1.log)"],
+"left":["after need 3803 applied: rerun test_hook12b","write docs/g12/close12/hook12b.md; correct hookhoist12.md facings/cable/Still not right lines","end test list + every test reading hospital71.gd","five hashes","post need with G12_LATER_SLICES wording; done hook12b"],
+"next":"read t1.log; check need.applied for 3803",
+"files_touched":["sim/systems/hospital71.gd","tools/art/g12_roster_models_veh.gd","tests/test_hook12b.gd","assets/art/g12_roster/units/a_cg_medevac_hook.png","assets/art/g12_roster/units/a_cg_medevac_hook@2x.png","assets/art/g12_roster/manifest.json"]}

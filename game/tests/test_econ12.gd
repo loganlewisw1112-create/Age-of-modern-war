@@ -41,7 +41,11 @@ func test_catalog_roles_by_stage() -> void:
 	check_eq(Stage.catalog_role("machine", "cat_air", 7), "", "no catalog unit at stage 7")
 	for fac in ["human_b", "shadow_coalition"]:
 		for r in Stage.CAT_ROLES:
-			check_eq(Stage.catalog_role(fac, String(r), 9), "", "%s has no catalog role %s" % [fac, r])
+			var it9 := Stage.catalog_role(fac, String(r), 9)
+			if it9 == "":
+				continue
+			var p9 := Content.production(it9)
+			check(not p9.is_empty() and String(p9.get("faction", "")) == fac and int(p9.get("stage_min", 7)) <= 9, "%s %s@9 -> %s is a production item of that faction allowed at that stage" % [fac, r, it9])
 	for fac in ["machine", "human_a"]:
 		for stg in [8, 9, 10]:
 			for r in Stage.CAT_ROLES:
@@ -232,7 +236,7 @@ func test_flow_keeps_research_and_buildings() -> void:
 	f.credits = 500
 	st.g4.reserve = {"credits": 9000}
 	Stage._flow(w, 0, st, ctx)
-	check_eq(int(st.g4.reserve.credits), 400, "far from the project: only the buildings' 400 kept")
+	check_eq(int(st.g4.reserve.credits), 1900, "far from the project: research 1500 + buildings 400 still kept (aiwave12, owner 2026-12-09)")
 
 
 ## econfix12 (review rw12e): the catalog list is not in the factions' stage_roles. The research panel lists every

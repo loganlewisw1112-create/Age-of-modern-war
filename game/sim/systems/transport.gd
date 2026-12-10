@@ -1329,6 +1329,10 @@ static func _reinsert(w: SimWorld, units: Array) -> void:
 	# rebuilds; a loaded save rebuilds it, so without this bump a live match and its save could diverge.
 	if w.sys_state.has("squad_ai"):
 		SimWorld.SquadAI.touch(w)
+	else:
+		# G12 (aiair12 review): with no squad_ai state there is no version to bump, so drop the runtime index and let
+		# it rebuild from state, as a loaded save does. Without this a save taken while men ride a carrier diverges.
+		w.cache.erase("sq61")
 
 
 # ================================================================ carrier destroyed

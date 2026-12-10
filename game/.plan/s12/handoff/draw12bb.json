@@ -1,0 +1,8 @@
+{"agent":"draw12bb","lane":"draw12b","pred":"draw12ba",
+"done":["point 1 code (draw12ba): batch_art.gd prefetch_spawn/_lo_start/_nm_new; entity_layer.gd SPAWN_SRC/_prefetch_spawns/spawn_defs/_named_units",
+"point 2 code (draw12ba): fac_atmo7.gd worker read+pack (_art_build/_art_poll/_pack_atlas/_use_atlas); fx_layer.gd worker read (_fx_read/_fx_poll). main reads 143->52 (fx 93->2)",
+"tests/test_draw12b.gd written (draw12bb), 5 tests"],
+"left":["wait tests .plan/s12/tmp/draw12bb/tests.txt","mainreads recheck","5 hashes","post need wording","done draw12b"],
+"next":"read .plan/s12/tmp/draw12bb/tests.txt; doc docs/g12/close12/draw12b.md written",
+"measures":".plan/s12/tmp/draw12ba/sp_allhead.txt (before 17 frames 292-296 ms) sp_all.txt (after 0 frames); mainreads_before/after2.txt",
+"files":["presentation/view/batch_art.gd","presentation/view/entity_layer.gd","presentation/view/fac_atmo7.gd","presentation/view/fx_layer.gd","tests/test_draw12b.gd"]}

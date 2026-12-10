@@ -1,0 +1,23 @@
+{
+ "agent": "hook12bg",
+ "lane": "hook12b",
+ "status": "done",
+ "done": [
+  "read brief, hook12bf handoff and board posts; hook12bf end.log was cut off (rc=127, no RESULT) after test_hooksim12: all shown PASS",
+  "end list rerun started in background -> .plan/s12/tmp/hook12bg/end.log (adds test_aiair12, test_hospital71, test_infect71 which read hospital71.gd)",
+  "lane doc: 'computer does not book lifts' corrected to tactical_ai-only via aiair12",
+  "end list run 1 crashed out of memory in test_art (rc=139, alloc null; machine-wide fork failures) -> end_oom1.log",
+  "end list run 2: RESULT pass=150 fail=0 files=15 (.plan/s12/tmp/hook12bg/end.log)",
+  "hashes started (bg) -> .plan/s12/tmp/hook12bg/hash.log",
+  "hashes match all five",
+  "check lines filled",
+  "need 4092 wording posted",
+  "done hook12b posted"
+ ],
+ "left": [],
+ "next": "none",
+ "files_touched": [
+  "(earlier agents) see .plan/s12/handoff/hook12bf.json",
+  "(hook12bg) docs/g12/close12/hook12b.md Still not right line"
+ ]
+}

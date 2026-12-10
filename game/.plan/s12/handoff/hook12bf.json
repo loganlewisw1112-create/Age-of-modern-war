@@ -1,0 +1,36 @@
+{
+"agent": "hook12bf",
+"lane": "hook12b",
+"status": "working",
+"done": [
+"read hook12ba handoff (points 1-8 done on disk by hook12ba); need 3803 world.gd line applied (fact seq 3990, world.gd line 780)",
+"test_hook12b run 1: pass=11 fail=1 (f2 rows 1,4: short cable drawn dark, drum behind litter)",
+"art: tools/art/g12_roster_models_veh.gd _hook_hoist: cable of 1-2 runs is all HOOK12_CORE (was: last run dark when n>1); regen Hook only: only units/a_cg_medevac_hook.png, @2x.png, manifest.json changed (sha .plan/s12/tmp/hook12bf/art_before.sha/art_after.sha). frame 2 core px rows1-4: 10,12,11,9 (was 0,0,0,0)",
+"pictures refreshed: hookhoist12/hook_base_8.png, hook_hoist_strip.png, tmp/hook12bf/strip_dark.png, look_f1_4.png (looked: cable reads on dark and light)",
+"test_hook12b run 2: RESULT pass=12 fail=0",
+"docs: wrote docs/g12/close12/hook12b.md (check lines to fill); corrected hookhoist12.md (player order, fleet heli admitted, P3 cable note, facings, Still not right)",
+"tests/test_hook12b.gd: 4c doc comment matches the metric",
+"end list started in background -> .plan/s12/tmp/hook12bf/end.log",
+"directive 4028: need 3834 granted -> tests/test_hookhoist12.gd test_cable_is_a_thin_swaying_wire: _wire_px = opaque HOOK12_CORE, alpha line replaced by widest<=2 check, bowing kept (python precheck: widest 1, all cells>=13); need 3833 declined -> docs say Hook stays LP only"
+],
+"left": [
+"read end.log (started before the test_hookhoist12 edit: rerun test_hookhoist12 after it)",
+"five hashes",
+"fill check lines in hook12b.md",
+"post need with G12_LATER_SLICES wording; done hook12b"
+],
+"next": "wait end.log; then hashes",
+"files_touched": [
+"(hook12ba) sim/systems/hospital71.gd",
+"tools/art/g12_roster_models_veh.gd",
+"tests/test_hook12b.gd",
+"assets/art/g12_roster/units/a_cg_medevac_hook.png",
+"assets/art/g12_roster/units/a_cg_medevac_hook@2x.png",
+"assets/art/g12_roster/manifest.json",
+"(hook12bf) tools/art/g12_roster_models_veh.gd line ~908; Hook art files regenerated",
+"docs/g12/close12/hook12b.md",
+"docs/g12/close12/hookhoist12.md",
+"tests/test_hook12b.gd (comment)",
+"tests/test_hookhoist12.gd (_wire_px + test_cable_is_a_thin_swaying_wire only)"
+]
+}

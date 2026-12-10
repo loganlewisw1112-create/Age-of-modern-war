@@ -1,0 +1,15 @@
+{
+ "agent": "muzzle12cb",
+ "lane": "muzzle12c",
+ "done": [
+  "predecessor points 1-6 checked on disk: only five units changed in g12_anim manifest and muzzle7.json; muzzle12_model.json same as before lane",
+  "end tests: 6 lane files RESULT pass=41 fail=0 (tests3a.log); test_art 6/7 with test_faction_coverage failing on out-of-memory (tests3b.log), then alone pass=1 fail=0 (tests3c.log)",
+  "hashes rerun: 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37 (hash1b.log, hash2b.log)",
+  "doc docs/g12/close12/muzzle12c.md finished",
+  "need docs.later_slices posted with wording",
+  "done muzzle12c posted"
+ ],
+ "left": [],
+ "next": "none",
+ "files": ["tools/art/g12_rb_xair_models.gd","assets/art/g12_anim/manifest.json","assets/art/g12_anim/units/{x_stealth_transport,x_silent_rotor,x_stealth_drone,x_shock_drone,x_recon_drone}{,@2x}.png","assets/art/muzzle7.json","tests/test_muzzle12c.gd","docs/g12/close12/muzzle12c.md"]
+}

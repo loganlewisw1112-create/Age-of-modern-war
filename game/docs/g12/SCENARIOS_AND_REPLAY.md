@@ -124,7 +124,14 @@ scenario with problems can still be saved and finished later; My scenarios marks
 My scenarios lists every file in the folder, shows the briefing, the objectives and the best local score, takes the
 scenario's own seed and difficulty (both can be changed before Start) and starts it the same way as a challenge.
 Difficulty works as it does for the challenges: Easy and Hard scale the computer's placed forces that no objective
-counts on, and your starting credits; the saved file keeps your own numbers.
+counts on, and your starting credits; the saved file keeps your own numbers. With the map's own units switched on,
+the map's untagged computer units and buildings are scaled the same way (scen12b).
+Who decides the end (scen12b, Map page): "the scenario alone" (the default for a new scenario) means no map trigger
+and no headquarters rule ends the match, losing a headquarters puts no side out (a side is out only when it has no
+units and no buildings left), and your side loses if it has nothing left; "the map's
+rules too" lets them end it first, as scenarios written before this choice did.
+My scenarios shows both for a written scenario (what Easy and Hard scale, and who decides the end) next to Difficulty
+and Start.
 
 ## Replay recording (`sim/replay12.gd`)
 

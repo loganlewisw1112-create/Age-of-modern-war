@@ -501,6 +501,7 @@ static func build_table() -> Dictionary:
 				continue
 			var m := measure_unit(s)
 			model_tips(String(k), s, m)   # art12z: the model's barrel tip first, where the generator records it
+			hand_rows(String(k), s, m)    # muzzle12br: hand-set rows where the image rule misses the gun
 			if not (m.p as Dictionary).is_empty():
 				u[k] = m
 	var b := {}
@@ -554,7 +555,10 @@ static func model_rows(def: String, spec: Dictionary) -> Array:
 	if r is Array and (r as Array).size() == 8:
 		return r
 	var a61 = spec.get("anim61")
-	if spec.has("rebuilt12") and a61 is Dictionary and (a61.get("muzzle") is Array) and (a61.muzzle as Array).size() == 8:
+	# muzzle12b: an unarmed rebuilt unit (anim12.weapon "none": robot mule, strike drone, cargo carrier) keeps the OLD
+	# picture's anim61.muzzle, which g12_rb copies but never reprojects; it is no point of the new model, so skip it.
+	var unarmed := String((spec.get("anim12", {}) as Dictionary).get("weapon", "")) == "none"
+	if spec.has("rebuilt12") and not unarmed and a61 is Dictionary and (a61.get("muzzle") is Array) and (a61.muzzle as Array).size() == 8:
 		var o: Array = []
 		for p in a61.muzzle:
 			o.append([p] if p is Array and (p as Array).size() >= 2 else [])
@@ -629,5 +633,67 @@ static func model_tips(def: String, spec: Dictionary, m: Dictionary) -> void:
 			continue
 		st[r] = tips
 		code = code.substr(0, r) + ("n" if inside else "m") + code.substr(r + 1)
+	m.p["stand"] = st
+	m.s["stand"] = code
+
+
+# ------------------------------------------------------------------ muzzle12br: hand-set rule rows
+## G12 "Still not done" bullet 4 (2026-12-10). Older units with no 3D model take their points from the image rules
+## above. For these units the rule lands on a hull end, a lamp or a leg tip in the rows listed, not on the gun, and
+## no barrel end is drawn for the rule to find. Each point was read by eye from the standing fire frame on a pixel
+## grid (pictures in .plan/s12/tmp/muzzle12br/look/): the point on the drawn gun, px from the pivot, per facing row.
+##   m_amphib_crawler: the laser disc on the cab (rows 3, 4, 7 already on it).
+##   m_artillery_node: the mouths at the top of the mortar tube block.
+##   g7_b_op_tactical_apc: the roof weapon domes of the twin .50 (no barrel is drawn).
+##   x_recovery_truck: the cab window (weapon pistol, fired by the crew; the truck has no gun).
+##   a_cg_spider_killer: the front of the flechette pod (rows 0 and 2 were on a leg tip).
+## Each point is snapped to the nearest opaque, non-flash pixel of the fire frame within SNAP px. Code "h" when that
+## pixel is at the sprite edge, "n" when it sits on the body (as the camera-axis rows).
+const HAND_ROWS := {
+	"m_amphib_crawler": {0: [-11, -23], 1: [-4, -27], 2: [5, -25], 5: [4, -14], 6: [-6, -14]},
+	"m_artillery_node": {0: [1, -29], 1: [-1, -30], 2: [-2, -30], 3: [-1, -30], 4: [2, -29], 5: [0, -29], 6: [-1, -29], 7: [0, -30]},
+	"g7_b_op_tactical_apc": {0: [-9, -32], 1: [8, -31], 2: [16, -29], 3: [23, -24], 4: [16, -17], 5: [-9, -13], 6: [-21, -17], 7: [-24, -23]},
+	"x_recovery_truck": {0: [6, -21], 1: [-7, -21], 2: [-11, -22], 3: [-11, -22], 4: [-16, -26], 5: [11, -27], 6: [13, -26], 7: [9, -22]},
+	"a_cg_spider_killer": {0: [10, -8], 2: [-8, -8]},
+}
+
+
+## Replaces the listed standing rows of m with HAND_ROWS (see above).
+static func hand_rows(def: String, spec: Dictionary, m: Dictionary) -> void:
+	if not HAND_ROWS.has(def) or not (m.p as Dictionary).has("stand") or m.has("t"):
+		return
+	var img := _rgba(ArtCatalog._image(String(spec.get("file", ""))))
+	if img == null:
+		return
+	var d := img.get_data()
+	var w := img.get_width()
+	var fw := int(spec.fw)
+	var fh := int(spec.fh)
+	var frames: Array = spec.get("frames", [])
+	var cf := frames.find("fire")
+	if cf < 0:
+		cf = frames.find("idle")
+	var pv: Array = spec.get("pivot", [fw / 2, fh / 2])
+	var st: Array = (m.p.stand as Array).duplicate(true)
+	var code := String(m.s.stand)
+	for r in HAND_ROWS[def]:
+		var y0 := ArtCatalog.unit_sheet_row(int(r), int(spec.get("facings", 8))) * fh
+		var c := Vector2i(int(HAND_ROWS[def][r][0]) + int(pv[0]), int(HAND_ROWS[def][r][1]) + int(pv[1]))
+		var best := Vector2i(-1, -1)
+		var bd := 1e9
+		var edge := false
+		for dy in range(-SNAP, SNAP + 1):
+			for dx in range(-SNAP, SNAP + 1):
+				var q := c + Vector2i(dx, dy)
+				var ok := _px_ok(d, w, cf * fw, y0, fw, fh, q)
+				var dd := float(dx * dx + dy * dy)
+				if ok[0] and dd < bd:
+					bd = dd
+					best = q
+					edge = ok[1]
+		if best.x < 0:
+			continue
+		st[int(r)] = [[best.x - int(pv[0]), best.y - int(pv[1])]]
+		code = code.substr(0, int(r)) + ("h" if edge else "n") + code.substr(int(r) + 1)
 	m.p["stand"] = st
 	m.s["stand"] = code

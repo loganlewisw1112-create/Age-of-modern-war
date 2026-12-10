@@ -38,14 +38,15 @@ the VTOL work and this lane's work on top.
   about half a tile from the litter, for the whole strap and up.)
 - A move order from the player during lower, strap or up cancels the pickup: the casualty is on the ground (in lower
   where he lies; in strap or up at the hoist foot, a downed soldier pinned there), his booking is cancelled, the Hook
-  is free and flies the order. During the stow he is already in the cabin, so the lift goes on.
+  is free and flies the order. During the stow he is already in the cabin, so the lift goes on. (hook12b: a player's
+  order now also cancels on the way out, for the Hook and the fleet heli; see `hook12b.md`.)
 - If the casualty himself moves during lower (more than half a tile from the foot, or walking), the hoist stops at
   once and the Hook flies to a new hover point over him; his booking stays. He is never pulled back to the old spot.
   At the strap he is put on the foot from at most half a tile away (measured 0.31 tile). Only a soldier who can still
   walk can do this; the hospital card books downed soldiers, who cannot.
 - If he is admitted another way while the Hook is on its way or hoisting (for example a G5 medical delivery into the
-  hospital), the Hook's booking ends and the Hook is free. A fleet heli's booking is left as on HEAD (see "Still not
-  right").
+  hospital), the Hook's booking ends and the Hook is free. (hook12b: a fleet heli's booking now ends the same way and
+  the heli goes home.)
 - A Hook shot down mid-hoist follows the existing lost-lift rule: the casualty waits on the ground for the next
   helicopter. In lower he never left his spot; in strap or up he falls at the hoist foot (off the litter); in the stow
   he is in the cabin and is where the Hook fell.
@@ -177,6 +178,10 @@ The picture review (`.plan/s12/tmp/review/findings_rv6p.json`, P1 to P4) found f
   Test: `test_cable_is_a_thin_swaying_wire` (counts see-through wire pixels in the long-cable frames 3-5 and 8-9 on the
   door side, at least 6 a cell, bowing over 2+ columns; the old opaque rod has none). The cable count in
   `_stats` (test 2) now counts the wire too; its limits did not change.
+  (hook12b: the see-through wire vanished over dark ground. The cable is now one opaque pixel of light steel with the
+  outline pass's dark edge on each side, still 1 px of cable and still bowing. With the owner's yes (board need
+  3834), `test_cable_is_a_thin_swaying_wire` now counts the light core pixels instead of the see-through ones, keeps
+  the bowing check, and checks the wire is never more than 2 px across.)
 - Art: regenerated the Hook only. By sha256 of every file under `assets/art/g12_roster` and `muzzle7.json`, before
   (`.plan/s12/tmp/hookpic12a/hash_before.txt`) and after (`.plan/s12/tmp/hookpic12b/h6.txt`, same after the last run):
   only `units/a_cg_medevac_hook.png`, `units/a_cg_medevac_hook@2x.png` and `manifest.json` changed. `muzzle7.json` was
@@ -199,6 +204,9 @@ What a player sees in each facing (sheet row; the hoist door is on the Hook's ri
   the casualty vanish into it, and the litter rise out of sight.
 - In every facing the cable is faint: a 1 px see-through grey line. Over light ground it shows; over dark ground or
   the Hook's own hull it is hard to see.
+- (hook12b) The Hook no longer hoists in rows 0, 5, 6 and 7: as it settles into the hover it turns, one row every 3
+  ticks, to the nearest of rows 1-4, so the door side faces the camera. The cable is now a light core with a dark edge
+  and reads over dark and light ground. See `hook12b.md`.
 
 Check lines for this round:
 
@@ -243,21 +251,14 @@ Hook is unarmed, so nothing fires from these points. `bash tests/run.sh --only=t
 ## Still not right
 
 - The Hook only does lifts where `hosp_medevac` exists: Last Protocol matches with the hospital. Elsewhere it still has
-  no medical job.
-- On the way out to the casualty the lift re-orders the Hook every 2 s (as it always did for the fleet heli), so a
-  player's move order before the hoist starts is overridden; only during the hoist does a move order cancel the lift.
-- After a lift the Hook stays where it dropped the casualty (at the roof pad). The fleet heli goes back on auto evac;
-  the Hook cannot (it has no medical carry capacity), so it waits for the next order.
-- In sheet rows 0, 5, 6 and 7 the hoist door faces away: while the litter is close under the cabin (frames 1-3 and
-  9-12) it is hidden behind the hull; low on the cable and on the ground it shows.
+  no medical job. The owner decided (board need 3833) that the Hook stays Last Protocol only.
+- (hook12b fixed: a player's order on the way out now cancels the lift; after a lift the Hook goes back to where it
+  stood or takes the next waiting lift; the Hook turns to show the door side for the hoist; the cable reads over dark
+  ground; a fleet heli's booking ends when its casualty is admitted another way. See `hook12b.md`.)
 - The casualty in the litter is small at game scale (an olive body, a helmet and two white straps).
-- The computer player does not book lifts and has no new behaviour.
-- The hoist cable is now thin and see-through; over dark ground or the hull it almost disappears.
-- A fleet heli's booking (not the Hook's) still survives the casualty being admitted another way during the lift: the
-  heli flies him and, at the pad, his ward flag is cleared and the admit fails until the hospital tick puts it back.
-  Nobody is lost or doubled. This was so on HEAD and is left as it is, because every unit other than the Hook must
-  behave as on HEAD.
+- The computer player books lifts only with the `tactical_ai` option on, in Last Protocol (lane aiair12).
 - Save and load after the casualty is admitted (about 500 ticks after the booking) gives a different final hash in
   `sys_state.creep` and `fissures7.age`. The HEAD hospital file with a plain fleet heli does the same, so it is not
   from this lane; it belongs to whoever owns creep / fissures7 save and load.
-- From rows 0, 5, 6 and 7 the rescue is only half seen (door, boom and the top of the cable are behind the hull).
+- From rows 0, 5, 6 and 7 the rescue would be only half seen (door, boom and the top of the cable behind the hull);
+  since hook12b the Hook turns to rows 1-4 before it hoists, so a hoist is no longer drawn in those rows.

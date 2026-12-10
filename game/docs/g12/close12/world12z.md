@@ -103,11 +103,14 @@ unchanged: `6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37` (`
 `g12.later_slices`).
 
 ### Still not right
-- Hard and Easy scale only the scenario's own forces, not the map's units.
+- Hard and Easy scale only the scenario's own forces, not the map's units. (Fixed by scen12b: they scale the map's
+  untagged computer units and buildings too. See `scen12b.md`.)
 - The map's win rule is checked once a second by the scenario, so it can end the scenario up to one second later
   than the same rule would end a plain Map Editor match.
 - A map trigger that wins or loses a side, or the usual headquarters rule, can still end the match before the
   scenario decides. The report says so, but the scenario result stays empty and the records file does not keep it.
+  (scen12b: the writer now has "Who decides the end"; with "the scenario alone", the default for a new scenario, no
+  map trigger and no headquarters rule ends the match. See `scen12b.md`.)
 - A map whose win rule this build does not know (an old "hq" file) keeps the usual win rule; the line on the Map
   page says "the usual one".
 - If the map has fewer player starts than the scenario has sides, the problem list says so (the match check), but

@@ -47,6 +47,9 @@ const PREFETCH_EVERY := 15    # view12e: frames between two passes that start sh
 var _pf_seen: Dictionary = {} # view12e: def index * 4096 + owner * 64 + squad size already passed to BatchArt.prefetch
 var _pq_seen: Dictionary = {} # drawmain12: "production item|owner" already prefetched (_prefetch_queued)
 var queued_prefetches := 0    # drawmain12: unit sheets started from a production queue (tests / probe)
+var _sp_seen: Dictionary = {} # draw12b: sides whose spawn-only unit types were handed to the prefetch (_prefetch_spawns)
+var spawn_prefetches := 0     # draw12b: unit types handed to BatchArt.prefetch_spawn (tests / probe)
+var _live_due := false        # draw12br: a pass frame came and the live-world prefetch has not run since (_prefetch_pass)
 var _decor_files: Dictionary = {}   # drawmain12: the pictures _build_decor reads (file -> true)
 var _decor_wait := false      # drawmain12: decor waits for its pictures to be read on worker threads
 var _army_key: Array = []     # view12: canvas scale + viewport size of the last full rebuild at level 2
@@ -123,6 +126,9 @@ var vis_units: Array = []                  # unit entity dicts
 var vis_sp := PackedVector2Array()         # ground screen pos (interpolated; not air-lifted)
 var vis_air := PackedInt32Array()          # indices into vis_units of air units
 var air_shadowed: Dictionary = {}          # G12 close-out (view12): ids whose ground shadow this layer drew (G5 air path); g3_view skips them
+## vtol12b: id -> extra screen offset (px, - = up) of a craft drawn in its higher troop-drop (VTOL) or hoist (Hook)
+## hover, beyond its normal flight height; the selection ring and health bar (overlay_layer) add it so they follow it.
+var air_dy12: Dictionary = {}
 var vis_bld: Array = []                    # visible (non-ghost) building dicts
 var _air_def: Dictionary = {}              # def -> bool (G3.is_air cache)
 var _far_key: Array = []                   # far LOD: last rebuild key (tick, view, fog, n)
@@ -516,7 +522,18 @@ func _decor_files_ready(ww) -> bool:
 ## with the live world readable, also the units production queues will make. (drawmain12b: moved out of _refresh as is.)
 func _prefetch_pass(pframe: int, n_u: int, ids: PackedInt32Array, squad: Dictionary, def_a: PackedInt32Array,
 		own_a: PackedInt32Array, defs: PackedStringArray, live: bool, ents: Dictionary, statics: Dictionary, neutral: Color) -> void:
-	if not (art.norm_async and pframe % PREFETCH_EVERY == 0):
+	if not art.norm_async:
+		return
+	# draw12br: the live-world part runs on a pass frame, or on the first frame the world is readable after a pass
+	# frame where it was not: with a busy sim thread the pass frames were often not readable, and the queue and spawn
+	# prefetches then never ran (seen with several Godots running at once).
+	if pframe % PREFETCH_EVERY == 0:
+		_live_due = true
+	if live and _live_due:
+		_live_due = false
+		_prefetch_queued(ents, statics, neutral)
+		_prefetch_spawns(neutral)
+	if pframe % PREFETCH_EVERY != 0:
 		return
 	var has_sq := not squad.is_empty()
 	for i in n_u:
@@ -526,8 +543,117 @@ func _prefetch_pass(pframe: int, n_u: int, ids: PackedInt32Array, squad: Diction
 			_pf_seen[pk] = true
 			var pow: int = own_a[i]
 			art.prefetch(defs[def_a[i]], pow, psq, _team.get(pow, neutral), String(_ck.get(pow, "x")))
-	if live:
-		_prefetch_queued(ents, statics, neutral)
+
+
+## draw12b: the systems that put units on the map without a production queue, by the key their state has in
+## world.sys_state (a key appears once the system runs in this match), and where their unit types are named: "t:<rules
+## table>" (every unit type named in that table of the rules), "p:<prefix>" (unit types whose id starts with it), "u:<id>"
+## (that unit type, for systems that name their types in code), and "T:<rules table>" (as t:, but of any faction: a
+## system that hands another faction's units to the side). draw12br: also the LP director, Hive replication, the
+## Patron mercs, the robot fleet and the supply carriers.
+const SPAWN_SRC := {
+	"lp": ["t:g71_director"],            # LP sieges and bosses (Lazarus, Reclaimer, siege rosters)
+	"hive9": ["t:g71_hive9"],            # Hive replication (micro drones)
+	"patron10": ["T:g10_patron"],        # Patron contract mercs (another faction's units)
+	"fleet71": ["u:g71_wall_sentinel", "u:g71_robot_dog", "u:g71_ugv_mg", "u:g71_robot_mule", "u:g71_hunter_tank",
+		"u:g71_ucav", "u:g71_ew_drone", "u:g71_purge_bot"],   # robot fleet seed (sim/systems/fleet71.gd packs)
+	"supply8": ["u:g8_cargo_carrier", "u:g8_b_cargo_carrier", "u:g8_supply_pod"],   # supply carriers and drop pods
+	"skirm9": ["t:g71_skirm9"],          # Machine skirmish waves (brutes, siege walkers, turret eaters, sappers)
+	"threats7": ["t:g7_threats"],        # threat spawns (burrowers, spitters, packhunters, leeches, mimics)
+	"companies": ["t:g6_companies"],     # captains and lieutenants from a company HQ
+	"strikes": ["t:g7_drones"],          # strike, frag, recon and EMP drones from drone bays and strikes
+	"exo": ["t:g10_exo_armory"],         # exo armory suits and pilots
+	"count9": ["t:g71_hive9"],           # Hive nodes (micro drones)
+	"air": ["t:g5_air"],                 # carrier drones and wingmen
+	"cn_facility": ["p:g7_cn_", "p:g7_op_", "p:g7_b_cn_", "p:g7_b_op_", "p:g7_cns_", "p:g7_b_cns_"],   # CN crews and APCs
+	"cn7": ["p:g7_cn_", "p:g7_op_", "p:g7_b_cn_", "p:g7_b_op_", "p:g7_cns_", "p:g7_b_cns_"],
+}
+
+
+## draw12b: every PREFETCH_EVERY frames with the live world: for each side with a colour and each spawn system of
+## SPAWN_SRC now running, once, the unit types that system may give the side start their sheet builds behind everything
+## else (BatchArt.prefetch_spawn). Only running systems: prefetching every spawn-only type of a stage-10 side at match
+## start put about 240 MB more into the atlas, most of it for units that never come.
+func _prefetch_spawns(neutral: Color) -> void:
+	var ww = mv.get("_world") if mv != null else null
+	if ww == null:
+		return
+	var ss: Dictionary = ww.sys_state
+	for src in SPAWN_SRC:
+		if not ss.has(src):
+			continue
+		for fid in ww.factions:
+			var k := "%s|%d" % [src, int(fid)]
+			if _sp_seen.has(k) or not _team.has(fid):
+				continue
+			_sp_seen[k] = true
+			var f: Dictionary = ww.factions[fid]
+			for d in spawn_defs(String(f.get("faction_def", "")), int(f.get("stage", 8)), String(src)):
+				spawn_prefetches += 1
+				art.prefetch_spawn(String(d), _team.get(fid, neutral), String(_ck.get(fid, "x")))
+
+
+## draw12b: unit types of faction `fac` (or shared) that no production item makes and that spawn system `src` (a
+## SPAWN_SRC key) names. draw12br: `stage` no longer filters: the spawn systems do not check a type's stage_min (a
+## stage-8 Machine's skirmish waves send brutes and siege walkers, stage_min 10), so filtering by it left them out.
+## Cached.
+static var _sp_defs: Dictionary = {}
+static func spawn_defs(fac: String, _stage: int, src: String) -> Array:
+	var ck := "%s|%s" % [fac, src]
+	if _sp_defs.has(ck):
+		return _sp_defs[ck]
+	var made := {}
+	for pid in Content.table("production"):
+		for u in (Content.table("production")[pid] as Dictionary).get("spawns", []):
+			made[String(u)] = true
+	var units: Dictionary = Content.table("units")
+	var named := {}
+	var any_fac := {}
+	var pre: Array = []
+	for w in SPAWN_SRC.get(src, []):
+		var ws := String(w)
+		if ws.begins_with("t:"):
+			_named_units(Content.rules().get(ws.substr(2)), units, named)
+		elif ws.begins_with("T:"):
+			_named_units(Content.rules().get(ws.substr(2)), units, any_fac)
+		elif ws.begins_with("u:"):
+			if units.has(ws.substr(2)):
+				named[ws.substr(2)] = true
+		else:
+			pre.append(ws.substr(2))
+	var out: Array = []
+	for d in units:
+		var u: Dictionary = units[d]
+		var uf := String(u.get("faction", ""))
+		if any_fac.has(String(d)):   # another faction's unit: its own production queue is not on this side
+			out.append(String(d))
+			continue
+		if made.has(String(d)):
+			continue
+		if uf != fac and uf != "shared":
+			continue
+		var hit := named.has(String(d))
+		for p in pre:
+			hit = hit or String(d).begins_with(String(p))
+		if hit:
+			out.append(String(d))
+	out.sort()
+	_sp_defs[ck] = out
+	return out
+
+
+## Unit ids named anywhere in v (keys or string values) into out.
+static func _named_units(v, units: Dictionary, out: Dictionary) -> void:
+	if v is Dictionary:
+		for k in v:
+			if units.has(String(k)):
+				out[String(k)] = true
+			_named_units(v[k], units, out)
+	elif v is Array:
+		for x in v:
+			_named_units(x, units, out)
+	elif v is String and units.has(String(v)):
+		out[String(v)] = true
 
 
 ## drawmain12b: a refresh builds the decor again while it waits for its pictures (built once they have landed).
@@ -1254,6 +1380,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 		vis_sp.resize(0)
 		vis_air.resize(0)
 		air_shadowed.clear()
+		air_dy12.clear()
 		vis_bld.clear()
 	var facs: Dictionary = sn.factions
 	for fid in facs:
@@ -1906,6 +2033,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 				_lift = float(G5Art.alt_spec(dname)[0]) * float(ad.get("alt", 1.0))
 			_lift -= dep_dy
 			sp.y -= _lift
+			if spin_dy + dep_dy != 0.0:   # vtol12b: drawn higher than its normal flight height (drop / hoist hover)
+				air_dy12[id] = spin_dy + dep_dy
 			lift_now = _lift
 		elif c[12]:
 			lift_now = G3View.air_lift({"def": dname, "id": id}, t)

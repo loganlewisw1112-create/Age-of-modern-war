@@ -51,7 +51,8 @@ const ESC_AT := 12.0          # (wave12b) sabotage and raid start only once the 
 const FRESH_SECS := 10        # (wave12b) a look at a place is fresh this long: an enemy barracks seen empty at 30-39 s
                               # had 4 troops by it at 48 s, 8 at 69 s and 10 at 93 s (river_crossing_s seed 1)
 const BASE_R := 24.0          # (wave12b) a reconnaissance point this close to an enemy base needs a fresh clear look too
-const ESC_NEAR := 16.0        # (wave12b) ...and go for a building this close to the wave: the fight it is in covers them
+const ROAD_FRAC := 0.6         # (aiwave12) a look at the road: this share of the way from home to the wave's target
+const ESC_NEAR := 16.0       # (wave12b) ...and go for a building this close to the wave: the fight it is in covers them
 
 
 static func _side(st: Dictionary, fid: int) -> Dictionary:
@@ -520,9 +521,19 @@ static func _plan(w: SimWorld, fid: int, kind: String, pool: Array) -> Dictionar
 				return {}
 			return {"type": "ops12_start", "unit_ids": party, "kind": kind, "target_id": t}
 		"recon":
-			var p := _safe_point(w, fid, U.base_pos(w, fid), _recon_point(w, fid), _foot(pool))
-			if p.x < 0.0:
-				return {}
+			# (aiwave12) the look at the enemy base needs a fresh clear look first (wave12b), so it was rarely sent: 3
+			# missions in 12 side-matches. When it cannot go, the party looks at the road the next wave takes instead,
+			# ROAD_FRAC of the way there, where the enemy wave and its outposts meet ours.
+			var home := U.base_pos(w, fid)
+			var aim := _recon_point(w, fid)
+			var p := _safe_point(w, fid, home, aim, _foot(pool))
+			if p.x < 0.0 or (_by_base(w, fid, p) and not _fresh(w, fid, p)):
+				# (aiwave12r) the road look is tactical_ai only: special operations alone keep the old rule (no mission)
+				if not bool(w.cfg.get("tactical_ai", false)):
+					return {}
+				p = _safe_point(w, fid, home, L.clamp_map(w, home + (aim - home) * ROAD_FRAC), _foot(pool))
+				if p.x < 0.0 or _by_base(w, fid, p):
+					return {}
 			var c := L.cell(w, p)
 			return {"type": "ops12_start", "unit_ids": party, "kind": kind, "target": [c.x, c.y]}
 	return {}

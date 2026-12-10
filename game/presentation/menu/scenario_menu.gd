@@ -286,6 +286,8 @@ func _refresh() -> void:
 		_objs.remove_child(c)
 		c.queue_free()
 	_problems.text = ""
+	_diff.tooltip_text = ""
+	_start.tooltip_text = ""
 	var id := selected_id()
 	_start.disabled = id == ""
 	if family == MINE:
@@ -316,6 +318,7 @@ func _refresh_mine() -> void:
 		_edit_btn.disabled = true
 		return
 	_show(d, String(d.get("id", "")))
+	_show_rules(d)   # scen12br: what Easy/Hard scale and who decides the end, beside Difficulty and Start
 	var probs: Array = []
 	for x in Scenario12.problems(d):
 		probs.append(Writer.plain(String(x)))
@@ -337,6 +340,31 @@ func _show(d: Dictionary, id: String) -> void:
 		_objs.add_child(HT.make_label("Time limit: %d minutes" % int(int(d.time_limit) / 60), HT.RED, 13))
 	var rec := best(records_path, id, difficulty())
 	_record.text = "No record yet on this difficulty." if rec.is_empty() else "Best on this difficulty: %d points (%s, seed %d)." % [int(rec.score), "won" if bool(rec.won) else "lost", int(rec.seed)]
+
+
+## scen12br: the lines My scenarios shows for a written scenario: what the difficulty scales (the map's own computer
+## forces too when the map's units are used) and who decides the end (Scenario12.ends_text).
+static func rules_lines(d: Dictionary) -> Array:
+	var out: Array = []
+	if String(d.get("map_file", "")) != "" and bool(d.get("map_rules", false)):
+		out.append("Easy and Hard scale the map's own computer units and buildings too (untagged ones), by the same number as the scenario's forces.")
+	else:
+		out.append("Easy and Hard scale the scenario's own computer forces.")
+	out.append(Scenario12.ends_text(d))
+	return out
+
+
+func _show_rules(d: Dictionary) -> void:
+	var lines := rules_lines(d)
+	for t in lines:
+		var l := HT.make_label(String(t), HT.DIM, 13)
+		l.name = "ScenarioRules"
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(470, 0)
+		_objs.add_child(l)
+	_diff.tooltip_text = String(lines[0])
+	_start.tooltip_text = "
+".join(PackedStringArray(lines))
 
 
 func _on_start() -> void:

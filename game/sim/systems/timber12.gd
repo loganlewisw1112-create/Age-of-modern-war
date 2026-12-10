@@ -47,7 +47,8 @@ extends RefCounted
 ##   assign12   {issuer, unit_ids, building_id}           workers for that wood building (driver first, then yard)
 ##   unassign12 {issuer, building_id, role: "driver"|"yard"}
 ## State: w.sys_state.timber12 = {yards: {bid: {v, cut, tries, bed, drv, carry, goal}}, go: [{u, b, role}] ascending u,
-##   lanes: [[bid, team, x0, y0, x1, y1, ...]] ascending bid (the lane gates now set; absent until the first one)}
+##   lanes: [[bid, team, x0, y0, x1, y1, ...]] ascending bid (the lane gates now set; absent until the first one),
+##   shut: ascending bids whose lane is shut, pshut: ascending bids whose park cell is closed too (timber12b)}
 ##   v vehicle id or -1, cut the cell the vehicle cuts from or (-1, -1), tries failed drives, bed 1 while a log lies on
 ##   the saw table, drv 1 when the one worker sawing is the driver, carry 1 while the vehicle's own crane holds a log,
 ##   goal 1 home / 2 the lane mouth while hauling. Saved and hashed like every sys_state.
@@ -364,12 +365,17 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 ## Another order to a worker on its way ends the walk (the garrison rules bring a worker inside out on any order).
 static func on_applied(w: SimWorld, cmd: Dictionary) -> void:
 	Farm12.on_applied(w, cmd)   # G12 farms: walks to a farm end the same way
-	if not on(w) or not TAKEOVER.has(String(cmd.get("type", ""))):
+	if not on(w):
 		return
 	var ids: Array = cmd.get("unit_ids", [])
+	if not TAKEOVER.has(String(cmd.get("type", ""))):
+		if typeof(ids) == TYPE_ARRAY and not ids.is_empty():
+			_guard(w, ids)   # timber12b: every order type is kept off a wood building, not only these
+		return
 	if ids.is_empty():
 		return
 	_lane_orders(w, ids)
+	_guard(w, ids)   # timber12b: after the move-only _keep_out, every other order type the same way
 	var keep: Array = []
 	for g in _st(w).go:
 		if ids.has(int(g.u)):
@@ -389,7 +395,15 @@ static func _lane_orders(w: SimWorld, ids: Array) -> void:
 		if not (v is Dictionary) or not v.has("w12"):
 			continue
 		var b = w.entities.get(int((v.w12 as Dictionary).get("home", -1)))
-		if not (b is Dictionary) or String(b.get("kind", "")) != "building" or lane_open(w, int(b.id)) or not _at_lane(w, b, v):
+		if not (b is Dictionary) or String(b.get("kind", "")) != "building" or lane_open(w, int(b.id)):
+			continue
+		if not _at_lane(w, b, v):
+			# timber12b: sent home into its shut lane from afar: its park cell is closed now, so it drives to the porch
+			# first (the order keeps its target); _lane_in opens the lane and plans the last part from there
+			var o: Dictionary = v.order
+			if String(o.get("type", "")) == "move" and o.get("target") is Vector2 and lane_cells(w, b).has(w.cell_of(o.target)):
+				v.nav_for = -1
+				Movement.order_path(w, v, porch(w, b))
 			continue
 		_lane_set(w, b, true)
 		_repath(w, v)
@@ -550,6 +564,7 @@ static func _lanes(w: SimWorld, st: Dictionary) -> void:
 			cells.append(Vector2i(int(ln[k]), int(ln[k + 1])))
 		Movement.set_gate(w, cells, -1, false)
 		(st.get("shut", []) as Array).erase(bid)
+		(st.get("pshut", []) as Array).erase(bid)
 	var ids: Array = want.keys()
 	ids.sort()
 	for bid in ids:
@@ -558,10 +573,11 @@ static func _lanes(w: SimWorld, st: Dictionary) -> void:
 		var b: Dictionary = want[bid]
 		var tm := _team(w, b)
 		var cells := lane_cells(w, b)
-		# small12z: a new lane starts shut: only its park cell is a gate (the vehicle appears there); the cells out to the
-		# edge open while the timber vehicle drives in or out (_lane_rule)
-		Movement.set_gate(w, cells.slice(0, 1), tm, false, true)
+		# small12z: a new lane starts shut; the cells out to the edge open while the timber vehicle drives in or out
+		# (_lane_rule). timber12b: its park cell starts closed too; it opens just before the vehicle appears there
+		# (_find_new_yards) and whenever the lane opens.
 		_shut_add(st, int(bid))
+		_shut_add(st, int(bid), "pshut")
 		var ln := [int(bid), tm]
 		for c in cells:
 			ln.append(int(c.x))
@@ -581,16 +597,121 @@ static func _lanes(w: SimWorld, st: Dictionary) -> void:
 const LANE_NEAR := 2.5
 
 
-static func _shut_add(st: Dictionary, bid: int) -> void:
-	var s: Array = st.get("shut", [])
+static func _shut_add(st: Dictionary, bid: int, key := "shut") -> void:
+	var s: Array = st.get(key, [])
 	if not s.has(bid):
 		s.append(bid)
 		s.sort()
-	st["shut"] = s
+	st[key] = s
 
 
 static func lane_open(w: SimWorld, bid: int) -> bool:
 	return not (_st(w).get("shut", []) as Array).has(bid)
+
+
+# ---------------------------------------------------------------- timber12b: the park cell is the vehicle's own too
+## The park cell lies on the footprint's edge for some facings. While it was a gate of the owner's team, any own vehicle
+## could stand on it (pushed there, or sent there by an order). Now it is closed (no gate: a building cell for every
+## unit) while the lane is shut and the timber vehicle is not on it. It opens again just before the vehicle appears
+## there, whenever the lane opens (the vehicle drives in or out), and while the vehicle stands on it. It never closes
+## while another unit stands on it: that unit is sent out first (_guard), so nobody is walled in.
+static func park_closed(w: SimWorld, bid: int) -> bool:
+	return (_st(w).get("pshut", []) as Array).has(bid)
+
+
+static func _park_set(w: SimWorld, b: Dictionary, open: bool) -> void:
+	var st := _st(w)
+	var bid := int(b.id)
+	var ln = null
+	for l in st.get("lanes", []):
+		if int(l[0]) == bid:
+			ln = l
+			break
+	if ln == null or park_closed(w, bid) != open:
+		return
+	var c := Vector2i(int(ln[2]), int(ln[3]))
+	if open:
+		Movement.set_gate(w, [c], int(ln[1]), false, true)
+		(st.pshut as Array).erase(bid)
+	else:
+		Movement.set_gate(w, [c], -1, false)
+		_shut_add(st, bid, "pshut")
+
+
+## True when a ground unit other than vehicle v stands on cell c.
+static func _other_on(w: SimWorld, c: Vector2i, v) -> bool:
+	var vid := int(v.id) if v != null else -1
+	for e in SimIndex.of(w, "unit"):
+		if int(e.id) != vid and SimIndex.alive(w, e) and not e.has("garrisoned_in") and w.cell_of(e.pos) == c \
+				and not Movement.is_air(Movement.move_class(e)):
+			return true
+	return false
+
+
+## timber12b: every ground unit of a lane's team other than that building's own timber vehicle is kept off the
+## building: one standing on a lane cell, ordered to a point inside the footprint, or whose path ends inside it is sent
+## to the open cell beside the building (an order with a target point keeps its type and gets the new point; any other
+## order keeps its target and only the path changes). This covers every order that paths a ground unit, whoever gave
+## it (player command, the computer player, patrol legs, guard, attack, the morale retreat) and a unit pushed onto
+## the park cell. `ids` = the units of a command just applied (checked at once), or [] for every unit (once a second).
+static func _guard(w: SimWorld, ids: Array) -> void:
+	var st := _st(w)
+	var lanes: Array = st.get("lanes", [])
+	if lanes.is_empty():
+		return
+	var L := []
+	for ln in lanes:
+		var b = w.entities.get(int(ln[0]))
+		if not (b is Dictionary) or String(b.get("kind", "")) != "building":
+			continue
+		var y = (st.yards as Dictionary).get(int(ln[0]))
+		var cells := []
+		for k in range(2, (ln as Array).size() - 1, 2):
+			cells.append(Vector2i(int(ln[k]), int(ln[k + 1])))
+		L.append([b, int(ln[1]), cells, Rect2i(Vector2i(b.cell), Vector2i(int(b.size), int(b.size))), int(y.v) if y != null else -1])
+	if L.is_empty():
+		return
+	var units: Array = []
+	if ids.is_empty():
+		units = SimIndex.of(w, "unit")
+	else:
+		var s := ids.duplicate()
+		s.sort()
+		for raw in s:
+			var e = w.entities.get(int(raw))
+			if e is Dictionary and String(e.get("kind", "")) == "unit":
+				units.append(e)
+	for e in units:
+		if e.has("garrisoned_in") or not SimIndex.alive(w, e):
+			continue
+		var mc := Movement.move_class(e)
+		if mc == "foot" or Movement.is_air(mc):
+			continue   # soldiers never pass a lane gate (vehicle only); aircraft are not on the ground grid
+		var tm := Movement.team_of(w, e)
+		for l in L:
+			if int(l[1]) != tm or int(e.id) == int(l[4]):
+				continue
+			var r: Rect2i = l[3]
+			var o: Dictionary = e.order
+			var tgt_in: bool = o.get("target") is Vector2 and r.has_point(w.cell_of(o.target))
+			var on: bool = (l[2] as Array).has(w.cell_of(e.pos))
+			var end_in := false
+			var path: Array = e.get("path", [])
+			if bool(e.get("moving", false)) and not path.is_empty() and int(e.get("path_i", 0)) < path.size():
+				end_in = r.has_point(w.cell_of(path[path.size() - 1]))
+			if not (tgt_in or on or end_in):
+				continue
+			var b: Dictionary = l[0]
+			var g := _door(w, b, o.target if tgt_in else e.pos, mc)
+			if tgt_in:
+				var no := o.duplicate()
+				no["target"] = g
+				e.order = no
+			elif String(o.get("type", "idle")) == "idle":
+				e.order = {"type": "move", "target": g}
+			e.nav_for = -1
+			Movement.order_path(w, e, g)
+			break
 
 
 ## Centre of the cell in front of the mouth of building b's lane (outside the footprint).
@@ -616,6 +737,7 @@ static func _lane_set(w: SimWorld, b: Dictionary, open: bool) -> void:
 	for k in range(4, (ln as Array).size() - 1, 2):   # every lane cell after the park cell
 		cells.append(Vector2i(int(ln[k]), int(ln[k + 1])))
 	if open:
+		_park_set(w, b, true)   # timber12b: an open lane is open from its park cell out
 		Movement.set_gate(w, cells, int(ln[1]), false, true)
 		(st.shut as Array).erase(bid)
 	else:
@@ -645,8 +767,38 @@ static func _lane_rule(w: SimWorld, b: Dictionary, v) -> void:
 		_lane_set(w, b, want)
 		if want and not was and int((v.w12 as Dictionary).get("driver", -1)) < 0:
 			_repath(w, v)   # no driver: a player order into the lane was planned while it was shut
+		# timber12b: shut lane: the park cell stays open only while the vehicle stands on it
+		if not want:
+			_park_rule(w, b, vc == cells[0], v)
 	else:
 		_lane_set(w, b, want)
+		_park_rule(w, b, false, null)
+
+
+## timber12b: with the lane shut, the park cell is open while the vehicle stands on it, else closed, but never closed
+## on top of another unit (_guard sends that unit out; the cell closes on a later second, once it has gone).
+static func _park_rule(w: SimWorld, b: Dictionary, held: bool, v) -> void:
+	if held:
+		_park_set(w, b, true)
+	elif not park_closed(w, int(b.id)):
+		var ln := lane_cells(w, b)
+		if ln.is_empty() or not _other_on(w, ln[0], v):
+			_park_set(w, b, false)
+
+
+## timber12b: once a tick: the vehicle under a move order into its own lane while the lane is shut (a player order;
+## the haul cycle goes to the porch instead) opens it on the tick it comes within LANE_NEAR of the porch and is re-planned
+## onto its park cell, before a path planned while the cell was closed ends short of it.
+static func _lane_in(w: SimWorld, b: Dictionary, v) -> void:
+	if v == null or lane_open(w, int(b.id)) or not bool(v.get("moving", false)):
+		return
+	var o: Dictionary = v.order
+	if String(o.get("type", "")) != "move" or not (o.get("target") is Vector2) or not lane_cells(w, b).has(w.cell_of(o.target)):
+		return
+	if (v.pos as Vector2).distance_to(porch(w, b)) > LANE_NEAR:
+		return
+	_lane_set(w, b, true)
+	_repath(w, v)
 
 
 ## smallfix12: re-plans vehicle v's move toward its order target (a Vector2), now that its lane is open.
@@ -789,6 +941,7 @@ static func on_tick(w: SimWorld) -> void:
 		_lanes(w, st)   # pass12: lane gates first, so a new vehicle spawns on an open lane cell
 		_find_new_yards(w, st)
 		_walkers(w, st)
+		_guard(w, [])   # timber12b: no other unit on, or heading into, a wood building
 	else:
 		# review: a lane whose building is gone opens on that tick, not up to a second later
 		for ln in st.get("lanes", []):
@@ -807,6 +960,7 @@ static func on_tick(w: SimWorld) -> void:
 		if second:
 			_yard(w, st, b, st.yards[bid])
 		_flow(w, b, st.yards[bid])
+		_lane_in(w, b, _vehicle(w, int(bid)))   # timber12b
 
 
 ## Finished wood buildings not yet in the state: register them and park their free vehicle.
@@ -821,6 +975,7 @@ static func _find_new_yards(w: SimWorld, st: Dictionary) -> void:
 		b.w12 = {"logs": 0, "max": deck, "driver": -1, "yard": -1, "saw": 0, "sp": 0.0, "xf": -1.0, "src": "", "sawn": 0, "bd": 0}
 		st.yards[bid] = {"v": -1, "cut": Vector2i(-1, -1), "tries": 0, "bed": 0, "drv": 0, "carry": 0, "goal": 0}
 		var vdef := vehicle_for(String(b.def))
+		_park_set(w, b, true)   # timber12b: the park cell opens for the vehicle that appears on it
 		var vid := w.spawn_unit(vdef, int(b.owner), dock(w, b))
 		_bind(w, st.yards[bid], b, w.entities[vid])
 		w.emit("TimberYardReady", {"id": bid, "owner": int(b.owner), "vehicle": vid})

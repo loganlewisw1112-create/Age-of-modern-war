@@ -1,0 +1,13 @@
+{
+  "agent": "timber12ba",
+  "lane": "timber12b",
+  "note": "restarted run (computer slept); earlier run's code and tests kept as they are",
+  "done": [
+    "before copy of timber12.gd: .plan/s12/tmp/timber12ba/t12_before.gd; timber before (p_cycle.gd, 600 s): Human A 718, Human B 603, Shadow 557 (rate_before.txt); after the same (rate_after.txt)",
+    "1+2 coded in sim/systems/timber12.gd: park cell closed (st.pshut, _park_set, _park_rule, _other_on), _guard (every order type, on_applied + once a second), _lane_in (per tick), _lane_orders path to porch, _find_new_yards opens park before spawn",
+    "tests/test_timber12b.gd: 4 tests pass; revert probe: each part cut fails its test (revert.txt, revert2.txt)"
+  ],
+  "left": [],
+  "next_step": "none: lane done (board done seq 3619, need seq 3618)",
+  "files": ["sim/systems/timber12.gd", "tests/test_timber12b.gd", "docs/g12/close12/timber12b.md"]
+}

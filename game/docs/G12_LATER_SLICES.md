@@ -454,37 +454,87 @@ be loaded when memory ran out) and two speed checks, `test_flow71` and `test_per
 measures code this work changed. Options-off hashes unchanged: `6ee9c0407535 9e73727e09b4 6520b431c8fe
 9dfd6f4aef29 08f5ed47fe37`.
 
+**Still-not-done round (2026-12-10)**
+The owner asked for every item under "Still not done" to be fixed. Nine lanes, one read-only review per lane (each
+finding proven by running it), a fix pass, then a look in a real game window. Lane docs are in `docs/g12/close12/`.
+- Computer player numbers ([aiwave12.md](g12/close12/aiwave12.md); tactical_ai only): a ready wave stays home while
+  a much bigger enemy army is about, so 71% of planned waves strike (15 of 21, was 60%). Reconnaissance parties look
+  at the road the next wave takes when the enemy base cannot be watched: 9 missions in three matches, all 9 reached
+  their target alive. The first catalog unit comes at about 10 to 14 minutes, and Human B and Shadow now have
+  catalog roles.
+- Computer use of the VTOL and the Hook ([aiair12.md](g12/close12/aiair12.md); tactical_ai only): a computer Human A
+  side at stage 10 builds a Counter-Ghost Garage, an Insert VTOL Pad and one QRF VTOL (in Last Protocol also a
+  Medevac Helipad and a Hook). While its wave is on its way the VTOL loads soldiers, flies them to the wave's flank
+  and fast-ropes them down; only the men who were aboard then attack. In Last Protocol it books medevac lifts.
+- Save and load with men inside a carrier (found by the aiair12 review; `sim/systems/transport.gd`,
+  `tests/test_carrier_save12.gd`): a save taken while soldiers ride any carrier, a player's APC included, used to
+  load into a match that played out differently once they got out. Fixed; a save in the middle of a computer VTOL
+  lift now ends on the same hash as the unbroken match.
+- Drawing ([draw12b.md](g12/close12/draw12b.md)): units from a spawn system (CN facility units, drone bays, Machine
+  skirmish waves, threat spawns, the LP director, Hive replication, Patron mercs, the robot fleet and others) get
+  their picture built ahead once that system runs in the match: 30 such types spawned at once showed the stand-in
+  icon for 17 frames before, 0 after. Facility-sign and effect pictures are read on a worker thread: main-thread
+  reads at view setup 143 before, 52 after.
+- Muzzle points ([muzzle12b.md](g12/close12/muzzle12b.md), [muzzle12c.md](g12/close12/muzzle12c.md)): the Patron
+  CAS shot point is on the drawn jet in all 8 facings. Five Shadow aircraft (Stealth Transport, Silent Rotor,
+  Stealth Drone, Shock Drone, Recon Drone) drew their flash up to 26 px under the aircraft; now 1.4 px or less from
+  the gun. The robot mule, strike drone and cargo carrier never fire and carry no shot points. The Amphib Crawler,
+  Artillery Node, OP Tactical APC, Recovery Truck and two Spider Killer facings were set by hand onto the drawn gun.
+- QRF VTOL ([vtol12b.md](g12/close12/vtol12b.md)): rope, health bar and door-gun fixes; the art rebuilds
+  byte-identical from the current code.
+- Medevac Hook and fleet helicopter ([hook12b.md](g12/close12/hook12b.md)): a player's order to a helicopter on a
+  lift cancels the lift cleanly before the casualty is aboard, and a waiting lift no longer takes that helicopter
+  back until the order is done. After a lift the Hook takes the next waiting lift or flies home. It turns to a
+  facing that shows its hoist door to the camera. A fleet helicopter whose casualty is admitted another way is
+  released at once.
+- Scenario writer ([scen12b.md](g12/close12/scen12b.md)): Easy and Hard scale the map's own computer units and
+  buildings too. A written scenario chooses who decides the end; with "the scenario alone" no map trigger and no
+  headquarters rule ends the match.
+- Timber ([timber12b.md](g12/close12/timber12b.md)): with the lane shut, the park cell on the building edge is
+  closed to every unit except the building's own timber vehicle, and every kind of order is sent round a shut lane.
+- Real window ([window12.md](g12/close12/window12.md)): the paused far-zoom view looks right. The VTOL drop and the
+  Hook hoist both play from start to end. What looked wrong is listed below.
+
+Full regression after the round: all 317 test files, 2,460 tests, 0 failures (2026-12-10, run
+`.plan/s12/tmp/orch/full/fin8*`). One test group ran out of memory with five groups running at once; the rest of
+that group was rerun alone and passed. Two art tests failed to load six sheets in the crowded run and passed when
+run alone. Options-off state hashes on five seeds: 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29
+08f5ed47fe37, the same as before the round.
+
 **Still not done**
-- Computer player: 59% of planned waves strike with tactical_ai on (the goal was two thirds). Missions are few (3
-  in 12 side-matches), so the "reach the target alive" numbers are small samples.
-- Computer player: with tactical_ai on, building units while saving costs research (Human A v Machine, six seeds:
-  18 projects before, 12 after). Catalog units come late, often after 15 minutes, and Human B and Shadow have
-  none. In ordinary matches the computer still builds no units while it saves and no catalog units (owner choice).
-- Drawing: units that do not come from a building production queue (CN facility units, drone bays, the Machine,
-  Hive and Patron systems, reinforcements) and units spawned straight onto the map can still show their stand-in
-  icon for about 0.5 s when many unit types appear at once. About 143 facility-sign and effect pictures are still
-  read on the main thread when the view is set up (75 to 93 ms, before play starts). The paused far-zoom fix was
-  checked headless, not in a real window.
-- Art: older units without a 3D model keep rule-set muzzle points. Four rebuilt units (g71_robot_mule,
-  g7_a_strike_drone, g8_b_cargo_carrier, x_patron_cas) have model tips 3.6 to 6 px off the drawn sprite in some
-  rows, so those rows keep the rule-set point too.
-- QRF VTOL: in the two side-on facings the far rope hangs straight behind the near one, so the two read as one
-  line. The selection ring and health bar stay at the normal height during the higher drop hover. The door gun is
-  hidden under the wing in two facings, so shots there start from the wing. The computer player does not use the
-  VTOL as a carrier. Not watched in a real game window.
-- Medevac Hook: it flies lifts only where the Last Protocol hospital takes bookings; elsewhere it has no
-  medical job. On the way out a player's move order is overridden until the hoist starts (as for the fleet
-  helicopter), and after a lift it waits at the roof pad. In the four facings where the hoist door is turned
-  away, the door, the arm and the litter near the cabin are hidden behind the hull. The cable is a faint 1 px
-  line that almost disappears over dark ground. The computer player does not book lifts. Not watched in a real
-  game window.
-- Fleet helicopter (older than this work): if its casualty is admitted another way during the lift, the booking
-  lives on until the pad; nobody is lost or doubled.
-- Scenario writer: Hard and Easy scale only the scenario's own forces, not the map's units; a map trigger or the
-  headquarters rule can still end the match before the scenario decides (the report says so).
-- Hunting numbers, the food numbers and the redrawn Forward Repair and Patron Office are first versions the owner
-  has not looked at in game.
-- Timber: the park cell on the building's edge stays open, and only move orders are sent round a shut lane.
+- Owner has not looked in game at: the hunting numbers, the food numbers, the redrawn Forward Repair and Patron
+  Office.
+- Owner choices that stand: in ordinary matches the computer builds no units while it saves and no catalog units;
+  the Hook has a medical job only in Last Protocol.
+- Computer player (tactical_ai): research while building units is 11 projects against a goal of 18 (Human A v
+  Machine, six seeds); closing it needs a change to how the computer pays for its research building. Fewer waves
+  leave (34 to 27). Missions are early two-soldier road reconnaissance; sabotage and raids are still rare. Shadow
+  builds a catalog unit in one match of three.
+- Computer VTOL and Hook (tactical_ai): lifts are rare. In three 30,000-tick skirmishes measured after the last
+  change, one match had 2 lifts and two had none; in one of those the VTOL was never queued. A rest period in the
+  saving rule was tried and removed: with it the garage was never built (6 of 6 matches). Saving for the VTOL still
+  costs the side waves; the count after the last change is not measured. Only about 3 of up to 6 picked men board.
+  The VTOL does not protect itself. The Hook flew 1 of 244 bookings in the Last Protocol match (fleet helicopters
+  are nearer).
+- Hook in a real window, night Last Protocol map: the hull is grey on dark ground under the pale rotor disc and
+  looks washed out; the hoist cable is hard to see or not seen at all; the litter is drawn on top of a wall when
+  the casualty lies against it.
+- VTOL in a real window: the first man down a rope showed the stand-in figure for a moment when no rifleman had
+  been on screen before. Side-on, the two ropes still read as one line. The selection ring stays on the ground in
+  the hover (only the bar moves up); the owner has not confirmed that. Side-on, the door gun can hardly be seen.
+  Not watched: the ring and bar with the VTOL selected, the side-on facings, the door gun firing.
+- Drawing: a unit type whose spawn system has not started yet in the match, the LP base army at match start, the
+  Hive roster units and units from systems with no entry are not built ahead and can show the stand-in icon for
+  about 0.3 s. Building ahead uses more picture memory (33.6 to 67 MB against 16.8 MB). The ground and 2 overlay
+  pictures are still read on the main thread at setup.
+- Muzzle points: the other older units' points are only shown to agree with their own flash rule, not checked by
+  eye. The Mauler, the Spider Layer, three Spider Killer facings and a few gun-end-on facings shoot from the body.
+  The Recon Drone's point is about 1 px under its barrel tip.
+- Scenario writer: if an objective can no longer be met, the match runs on until the time limit or until the
+  player quits. Scenarios saved earlier and the built-in templates keep "the map's rules too". Not seen in a game
+  window.
+- Timber: checked in test layouts, not across many full matches with land use on. A unit standing on an inner lane
+  cell when the lane shuts is pushed out in one jump of about 1 tile.
 
 ## Owed from the first slice
 

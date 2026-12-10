@@ -161,6 +161,8 @@ func _start_jobs() -> void:
 				break
 			j.id = WorkerThreadPool.add_task(_nm_build.bind(j.spec, j.lut, j.out), true, "view12e sheet")
 			running += 1
+	if not nm_waiting and not _lo.is_empty():
+		_lo_start(running)
 	if nm_waiting:
 		return
 	for key in _hd_jobs:
@@ -328,6 +330,12 @@ func _nm_job(key: String, sh: Dictionary, s: Dictionary, team: Color, vis := tru
 			_nm_jobs[key].vis = true
 			_nm_jobs[key].t0 = Time.get_ticks_usec()   # a unit on screen waits from now (wait_ms_max)
 		return
+	_nm_jobs[key] = _nm_new(sh, s, team, vis)
+	_start_jobs()
+
+
+## The job record of a normal sheet build (not started: id -1). draw12b: split out of _nm_job for the spawn prefetch.
+func _nm_new(sh: Dictionary, s: Dictionary, team: Color, vis: bool) -> Dictionary:
 	var file := String(sh.file)
 	var mask := String(sh.get("mask", ""))
 	var split := not (s.get("blk", {}) as Dictionary).is_empty()
@@ -336,9 +344,8 @@ func _nm_job(key: String, sh: Dictionary, s: Dictionary, team: Color, vis := tru
 		"lay": (s.get("lay", {}) as Dictionary).get(file, {}),   # the packing depends on the untinted art only: reuse
 		"img": ArtCatalog._imgs.get(file), "img_m": ArtCatalog._imgs.get(mask) if mask != "" else null,
 		"dec": not ArtCatalog._imgs.has(file), "dec_m": mask != "" and not ArtCatalog._imgs.has(mask), "k8": _k8_of(file), "k8_m": _k8_of(mask)}
-	_nm_jobs[key] = {"id": -1, "out": {}, "spec": spec, "lut": ArtCatalog.tint_lut(team), "file": file, "mask": mask, "split": split,
+	return {"id": -1, "out": {}, "spec": spec, "lut": ArtCatalog.tint_lut(team), "file": file, "mask": mask, "split": split,
 		"col": team, "s": s, "t0": Time.get_ticks_usec(), "vis": vis}
-	_start_jobs()
 
 
 ## Worker thread: the normal sheet of spec (a private copy of the unit spec) decoded (unless the main thread had it),
@@ -382,10 +389,13 @@ func _nm_land(key: String, j: Dictionary) -> void:
 	var out: Dictionary = j.out
 	var file := String(j.file)
 	var mask := String(j.mask)
-	if out.has("raw") and not ArtCatalog._imgs.has(file):
+	var keep := not bool(j.get("lo", false))   # draw12b: a spawn prefetch keeps only its atlas copy (memory)
+	if keep and out.has("raw") and not ArtCatalog._imgs.has(file):
 		ArtCatalog._imgs[file] = out.raw
-	if out.has("raw_m") and not ArtCatalog._imgs.has(mask):
+	if keep and out.has("raw_m") and not ArtCatalog._imgs.has(mask):
 		ArtCatalog._imgs[mask] = out.raw_m
+	if not keep:
+		lo_built += 1
 	if bool(j.vis):
 		wait_ms_max = maxf(wait_ms_max, (Time.get_ticks_usec() - int(j.t0)) / 1000.0)
 	var imgs: Array = out.get("imgs", [])
@@ -400,12 +410,63 @@ func _nm_land(key: String, j: Dictionary) -> void:
 			s.lay[file] = out.lay
 	else:
 		var sk := "%s|%s" % [file, (j.col as Color).to_html()]
-		if not ArtCatalog._sheets.has(sk):
+		if keep and not ArtCatalog._sheets.has(sk):
 			ArtCatalog._sheets[sk] = imgs[0]
 	atlas.add(key, imgs[0])
 	for si in range(1, imgs.size()):
 		atlas.add(key + "|s%d" % si, imgs[si])
 	norm_built += 1
+
+
+# ---------------------------------------------------------------- draw12b: sheets of units a side gets from its systems
+## A unit that no production queue makes (CN facility crews and APCs, drone bay drones, Machine, Hive and Patron units,
+## captains and other reinforcements, strikes, fleets) used to get its sheet only when it was already on the map, so it
+## showed its stand-in icon until the sheet was built (about 0.3 to 0.5 s when 30 such types appeared at once). The entity
+## layer now hands every unit type a side may get that way to prefetch_spawn at match start. Those builds wait in _lo and
+## start only when no other normal sheet waits for a slot, at most LO_JOBS at once, on low-priority threads, so a unit on
+## screen or a production prefetch never waits behind them. They land like any prefetch (one sheet per frame, after the
+## ones something on screen waits for). Memory: they keep only their atlas copy (not the decoded file or the tinted sheet).
+const LO_JOBS := 2
+var _lo: Array = []             # [atlas key, sheet, unit spec, team colour] not started yet, in order
+var _lo_keys: Dictionary = {}   # atlas keys in _lo
+var lo_built := 0               # spawn prefetches landed (tests / probe)
+
+
+## Queues the normal sheet (full squad) of unit def in team colour (key ck) behind every other normal build. No-op when
+## the worker path is off, the unit has no sheet art, or the sheet is built, queued or building.
+func prefetch_spawn(def: String, team: Color, ck: String) -> void:
+	if not norm_async:
+		return
+	var s := _unit_spec(def)
+	if s.is_empty():
+		return
+	var sh: Dictionary = G5Art.squad_sheet(s.spec, 0)
+	var key: String = String(sh.file) + "|" + ck
+	if atlas.page_of(key) >= 0 or _nm_failed.has(key) or _nm_jobs.has(key) or _lo_keys.has(key):
+		return
+	_lo_keys[key] = true
+	_lo.append([key, sh, s, team])
+	_start_jobs()
+
+
+## Starts queued spawn prefetches while fewer than JOBS normal builds run (`running`) and fewer than LO_JOBS of them.
+func _lo_start(running: int) -> void:
+	var lo_run := 0
+	for key in _nm_jobs:
+		if bool(_nm_jobs[key].get("lo", false)) and int(_nm_jobs[key].id) >= 0:
+			lo_run += 1
+	while not _lo.is_empty() and running < JOBS and lo_run < LO_JOBS:
+		var r: Array = _lo.pop_front()
+		var key := String(r[0])
+		_lo_keys.erase(key)
+		if _nm_jobs.has(key) or atlas.page_of(key) >= 0 or _nm_failed.has(key):
+			continue
+		var j := _nm_new(r[1], r[2], r[3], false)
+		j["lo"] = true
+		j.id = WorkerThreadPool.add_task(_nm_build.bind(j.spec, j.lut, j.out), false, "draw12b spawn sheet")
+		_nm_jobs[key] = j
+		running += 1
+		lo_run += 1
 
 
 ## view12e: once per frame before drawing (the entity layer): a finished build lands (at most one sheet), the dirty

@@ -1,0 +1,19 @@
+{
+ "agent": "muzzle12cr",
+ "lane": "muzzle12c",
+ "done": [
+  "finding 1 (spider) checked: real; muzzle12br already set spider rows 0 and 2 by hand in muzzle7.gd HAND_ROWS and regenerated muzzle7.json; rows 3 and 7 still on hull",
+  "nit 2 fixed: tests/test_muzzle12c.gd 'follow the model' check now absolute (q - o <= 1.0 px; measured <=0.5); with the five model muzzle z put back the check fails for all five (revert.log RESULT pass=1 fail=2); model file restored (cmp ok)",
+  "nit 1 (recon 0.17 vs 0.27) skipped per owner.hurry directive 4307: needs a rebuild of recon sheets + muzzle7 regen; list in doc",
+  "doc muzzle12c.md corrected (spider row, correction note, test lines, still not right incl. spider rows 1/3/7 and recon 1 px)",
+  "tests RESULT pass=49 fail=0 files=7",
+  "hashes all five hold",
+  "need + done posted"
+ ],
+ "left": [],
+ "next": "none",
+ "files": [
+  "tests/test_muzzle12c.gd",
+  "docs/g12/close12/muzzle12c.md"
+ ]
+}

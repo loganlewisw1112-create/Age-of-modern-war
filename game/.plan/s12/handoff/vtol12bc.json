@@ -1,0 +1,9 @@
+{"agent":"vtol12bc","lane":"vtol12b",
+"done":["1-3 code/art by vtol12ba, 4-5 by vtol12bb (see their handoffs); vtol12bb tests run 2 crashed (memory allocation failed in test_hookhoist12) and had test_art12z x2 at 1.4 px rows 2,5",
+"cause: the sheet 'fire' column drew no flash, so muzzle7 snapped the point to the outline 1 px diagonal off the gun end in rows 2,5",
+"fix: g12_roster.gd _aircraft: VTOL 'fire' column = door gun burst (flash 1, rec 0, usual pitch 0.03). Tried pitch 0 (row 3 broke), bigger flash / camera-facing star (no effect, reverted)",
+"regen run 6: changed vs vtol12bb state = units/a_cg_qrf_vtol.png, @2x, manifest, muzzle7.json (VTOL key only); muzzle12_model unchanged. gaps per row [1,0,0,1,0,0,0,1] px",
+"test test_fire_column_shows_the_door_gun_burst added to tests/test_vtol12b.gd"],
+"left":["lane test list (.plan/s12/tmp/vtol12bc/tests.log)","five hashes (hash.log)","strips refresh + look","doc placeholders, need doc wording, done, unlock"],
+"next":"run lane tests in background",
+"files":["tools/art/g12_roster.gd","tools/art/g12_roster_models_veh.gd","presentation/view/entity_layer.gd","presentation/view/overlay_layer.gd","tests/test_vtol12b.gd","assets/art/g12_roster/*qrf_vtol*","assets/art/g12_roster/manifest.json","assets/art/muzzle7.json","assets/art/muzzle12_model.json","docs/g12/close12/vtol12b.md"]}

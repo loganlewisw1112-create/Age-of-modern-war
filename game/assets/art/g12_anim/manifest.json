@@ -61,8 +61,8 @@
     "units/x_patron_cas_mask.png": "16e6d38ae063f3dfc129c32fe3d6e083",
     "units/x_patron_cas_shadow.png": "38aacf2ce31be23f33c4eee94ceddb70",
     "units/x_patron_cas_shadow8.png": "6271d6bf1b455ee3430ec39ab2bc517e",
-    "units/x_recon_drone.png": "993980f4b275b90ddd60d3a5f19aa814",
-    "units/x_recon_drone@2x.png": "f5fb9127ae50f4e8b1b09b0391a327b4",
+    "units/x_recon_drone.png": "7f28a68c18577ba90295a539bcb974c7",
+    "units/x_recon_drone@2x.png": "7e6d109f02d1f3df97d2ee852d3ebff9",
     "units/x_recon_drone@2x_mask.png": "e5359b65a9dd5ef38388e420508462db",
     "units/x_recon_drone_mask.png": "3c56f6cd08d43a09873a182e6c5dcade",
     "units/x_recon_drone_shadow.png": "6279da0decf194200492e4a3d1c8d9ac",
@@ -81,8 +81,8 @@
     "units/x_river_ghost@2x.png": "a5fbbdffd96610ccb129eb52a682106b",
     "units/x_river_ghost@2x_mask.png": "622920ee978c9eb245405c76292d2f9c",
     "units/x_river_ghost_mask.png": "7a910dc6a8f1e60a31aa4abb58fe1239",
-    "units/x_shock_drone.png": "ea31804f2993127f6580c0f822eceb0c",
-    "units/x_shock_drone@2x.png": "79b7415969a7746498cfa670bab72b5d",
+    "units/x_shock_drone.png": "cdba88c342fdecc6b65c36ffc8bccf51",
+    "units/x_shock_drone@2x.png": "7156ebbd428d1408e87679168dec8771",
     "units/x_shock_drone@2x_mask.png": "ae8ec1853fa1a16e8beab36f06524b2a",
     "units/x_shock_drone_mask.png": "e60a45bfff13574287ea383f7ffc8a4b",
     "units/x_shock_drone_shadow.png": "e05e260dc7b123b3a9dcda14283c08b0",
@@ -93,8 +93,8 @@
     "units/x_shock_truck@2x.png": "61325fa5cd0c64581157cad0f1b31bb1",
     "units/x_shock_truck@2x_mask.png": "efc9d5fb67884fc8d3610cb423413669",
     "units/x_shock_truck_mask.png": "429f0baf49a44435911dd06d5db1581d",
-    "units/x_silent_rotor.png": "1ab958d91c34a6aa7c58db46e541cdf4",
-    "units/x_silent_rotor@2x.png": "7c70efa5346e4c3811179616ce93c677",
+    "units/x_silent_rotor.png": "32eb0f83f26cdf6dca04c901cc7c2501",
+    "units/x_silent_rotor@2x.png": "e425558d6de98ccd72ddf17a8b3a3c56",
     "units/x_silent_rotor@2x_mask.png": "fb78ee2f173301ec6ad74b7e2ce62a5e",
     "units/x_silent_rotor_mask.png": "a562ff389517824032f927aee98de739",
     "units/x_silent_rotor_shadow.png": "029b74018933ead12f483695b368cb9f",
@@ -109,14 +109,14 @@
     "units/x_stealth_apc@2x.png": "4451b13491d56dbb1f1905e20e75bc1b",
     "units/x_stealth_apc@2x_mask.png": "1c69d02cd0a2e24e0a535ac5505eff68",
     "units/x_stealth_apc_mask.png": "3e7fbb8c193b4d91faf53a839dd67e12",
-    "units/x_stealth_drone.png": "0aca2765aee2f9e3d68c3cb2ee681097",
-    "units/x_stealth_drone@2x.png": "485dc0394f98289af86e16d50f6d919d",
+    "units/x_stealth_drone.png": "29bdcc1b4730b1d1e04c7f4ae1a4bed8",
+    "units/x_stealth_drone@2x.png": "fde9eafa9c3c223401ab3cf208d15f79",
     "units/x_stealth_drone@2x_mask.png": "717c9fc13e8c6ce59c852f905cf741d7",
     "units/x_stealth_drone_mask.png": "f195cea0f4e030ecef4f3a8893a368f7",
     "units/x_stealth_drone_shadow.png": "5462a333f86a92dc853767b3d3d10932",
     "units/x_stealth_drone_shadow8.png": "dfd5b635b111cded31b374ee24e9dd6f",
-    "units/x_stealth_transport.png": "367b192cb19356fccc39fdb5923de68b",
-    "units/x_stealth_transport@2x.png": "79af18bfa94062deed49751c7a8b5b44",
+    "units/x_stealth_transport.png": "685b974c073bc2878e3eda41a6cfeab4",
+    "units/x_stealth_transport@2x.png": "faf0a72651797554fe295d4613055e61",
     "units/x_stealth_transport@2x_mask.png": "0db2ec386b0f60cf868a342e67c1bfa0",
     "units/x_stealth_transport_mask.png": "6b674e1373826c8cfd30640fa910b737",
     "units/x_stealth_transport_shadow.png": "aaa1ecaa5fedb4589f47154d8a999f87",
@@ -1739,35 +1739,35 @@
         "muzzle": [
           [
             19.0,
-            -11.0
+            -30.0
           ],
           [
             15.0,
-            0.0
+            -19.0
           ],
           [
             8.0,
-            2.0
+            -17.0
           ],
           [
             -8.0,
-            2.0
+            -17.0
           ],
           [
             -19.0,
-            -3.0
+            -22.0
           ],
           [
             -15.0,
-            -14.0
+            -33.0
           ],
           [
             -8.0,
-            -17.0
+            -36.0
           ],
           [
             8.0,
-            -17.0
+            -36.0
           ]
         ],
         "reload12": [
@@ -1962,35 +1962,35 @@
         "muzzle": [
           [
             5.0,
-            1.0
+            -2.0
           ],
           [
             -2.0,
-            2.0
+            -1.0
           ],
           [
             -5.0,
-            1.0
+            -2.0
           ],
           [
             -7.0,
-            -2.0
-          ],
-          [
-            -5.0,
-            -4.0
-          ],
-          [
-            2.0,
             -5.0
           ],
           [
+            -5.0,
+            -7.0
+          ],
+          [
+            2.0,
+            -8.0
+          ],
+          [
             5.0,
-            -4.0
+            -7.0
           ],
           [
             7.0,
-            -2.0
+            -5.0
           ]
         ],
         "reload12": [
@@ -2766,35 +2766,35 @@
         "muzzle": [
           [
             9.0,
-            2.0
+            -12.0
           ],
           [
             -4.0,
-            3.0
+            -11.0
           ],
           [
             -9.0,
-            2.0
+            -12.0
           ],
           [
             -13.0,
-            -3.0
+            -17.0
           ],
           [
             -9.0,
-            -7.0
+            -21.0
           ],
           [
             4.0,
-            -9.0
+            -23.0
           ],
           [
             9.0,
-            -7.0
+            -21.0
           ],
           [
             13.0,
-            -3.0
+            -17.0
           ]
         ],
         "reload12": [
@@ -3196,35 +3196,35 @@
         "muzzle": [
           [
             28.0,
-            9.0
+            -8.0
           ],
           [
             -14.0,
-            13.0
+            -3.0
           ],
           [
             -28.0,
-            9.0
+            -8.0
           ],
           [
             -39.0,
-            -5.0
+            -22.0
           ],
           [
             -28.0,
-            -19.0
+            -35.0
           ],
           [
             14.0,
-            -23.0
+            -40.0
           ],
           [
             28.0,
-            -19.0
+            -35.0
           ],
           [
             39.0,
-            -5.0
+            -22.0
           ]
         ],
         "reload12": [
@@ -3828,35 +3828,35 @@
         "muzzle": [
           [
             10.0,
-            2.0
+            -6.0
           ],
           [
             -5.0,
-            4.0
+            -5.0
           ],
           [
             -10.0,
-            2.0
+            -6.0
           ],
           [
             -14.0,
-            -3.0
+            -11.0
           ],
           [
             -10.0,
-            -8.0
+            -16.0
           ],
           [
             5.0,
-            -9.0
+            -17.0
           ],
           [
             10.0,
-            -8.0
+            -16.0
           ],
           [
             14.0,
-            -3.0
+            -11.0
           ]
         ],
         "reload12": [
@@ -4041,35 +4041,35 @@
         "muzzle": [
           [
             25.0,
-            7.0
+            -18.0
           ],
           [
             -12.0,
-            11.0
+            -14.0
           ],
           [
             -25.0,
-            7.0
+            -18.0
           ],
           [
             -35.0,
-            -5.0
+            -30.0
           ],
           [
             -25.0,
-            -17.0
+            -43.0
           ],
           [
             12.0,
-            -21.0
+            -47.0
           ],
           [
             25.0,
-            -17.0
+            -43.0
           ],
           [
             35.0,
-            -5.0
+            -30.0
           ]
         ],
         "reload12": [

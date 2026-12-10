@@ -1,0 +1,5 @@
+{"agent":"vtol12br","lane":"vtol12b",
+"done":["finding 1 rope: wording only (no code); finding 2: overlay_layer.gd ring no longer reads air_dy12 (ground ring), bar via static _bar_pos12; tests test_overlay_bar_follows_the_hover + test_overlay_ring_stays_on_the_ground replace the source-text test; test_vtol12b RESULT pass=10 fail=0","finding 3: kept as still not right","finding 5: no change (air_dy12 is cleared with vis_units/vis_sp, which are also rebuilt only when live; the ring needs a live world)"],
+"left":["lane test list + 5 hashes running: .plan/s12/tmp/vtol12br/run.sh -> tests.log, hash.log","update docs/g12/close12/vtol12b.md sections 1,2, checks, still not right","post need doc wording, done vtol12b"],
+"next":"wait for hash.log ALLDONE, then fill RESULT and hashes into doc",
+"files":["presentation/view/overlay_layer.gd","tests/test_vtol12b.gd","docs/g12/close12/vtol12b.md"]}

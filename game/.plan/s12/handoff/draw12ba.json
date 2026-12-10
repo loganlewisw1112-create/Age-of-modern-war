@@ -1,0 +1,7 @@
+{"agent":"draw12ba","lane":"draw12b",
+"done":["point 1 code: batch_art.gd prefetch_spawn/_lo_start/_nm_new (low-tier spawn prefetch, keeps only atlas copy); entity_layer.gd SPAWN_SRC, _prefetch_spawns, spawn_defs, _named_units, called from _prefetch_pass when live",
+"probe .plan/s12/tmp/draw12ba/sprobe.gd + run_sp.sh; results sp_*.txt (before 16-18 frames / 266-306 ms; after with sources known 0 frames)"],
+"left":["fac_atmo7.gd: read atmo7 pictures + build atlas on a worker thread (93 files), land via process_frame poll",
+"tests/test_draw12b.gd","doc docs/g12/close12/draw12b.md","run tests list + hashes","post need with wording for G12_LATER_SLICES"],
+"next":"edit presentation/view/fac_atmo7.gd _load_art/_build_atlas for worker path",
+"files":["presentation/view/batch_art.gd","presentation/view/entity_layer.gd"]}

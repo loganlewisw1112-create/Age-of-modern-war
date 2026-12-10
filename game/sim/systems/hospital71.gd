@@ -196,7 +196,34 @@ static func admit(w: SimWorld, e: Dictionary) -> bool:
 	if hb >= 0 and SimWorld.Garrison.place_inside(w, hb, int(e.id), int(R().quarters)) == "":
 		P["gin"] = hb   # quartered: inert (order rest, never fires, never moves) until discharge
 	w.emit("HospitalAdmit", {"id": int(e.id), "tag": P.tag, "ward": P.ward})
+	_admitted_booking(w, s, e)
 	return true
+
+
+## hook12b (point 6): casualty e was just admitted another way (for example a G5 medical delivery) while a helicopter
+## lift is booked for him: the booking ends at once and the helicopter is sent home (a fleet heli back on auto evac over
+## its roof pad, a Hook back to where it stood when booked). Our own lifts erase their booking before they admit, so
+## this only acts on a lift that was overtaken. Abstract lifts (no heli) are left as they were.
+static func _admitted_booking(w: SimWorld, s: Dictionary, e: Dictionary) -> void:
+	var mq: Dictionary = s.get("mq", {})
+	var k := str(int(e.id))
+	if not mq.has(k) or not (mq[k] as Dictionary).has("heli"):
+		return
+	var q: Dictionary = mq[k]
+	mq.erase(k)
+	var hid := int(q.heli)
+	var h = w.entities.get(hid) if hid >= 0 else null
+	if int(e.get("evac_by", -1)) == hid and hid >= 0:
+		e.erase("evac_by")
+	if h != null:
+		if h.has("hk12"):
+			h.erase("hk12")
+			(s.get("hk", []) as Array).erase(hid)
+		_release(w, hid)
+		if hoist12(h):
+			_hook_home(w, h, q)
+		preload("res://sim/hot_state.gd").touch(w, hid)
+	w.emit("HospitalMedevacCancelled", {"id": int(e.id), "heli": hid, "ph": String(q.get("ph", "")), "why": "admitted"})
 
 
 ## The ward a patient is in ("" = not a patient). One of WARDS.
@@ -271,6 +298,8 @@ static func tick(w: SimWorld) -> void:
 			_find(w, -1)   # LP start: register the base hospital (+ roof pad); creates state only when one stands
 		return
 	var mq: Dictionary = s.get("mq", {})
+	if not (s.get("po", []) as Array).is_empty() and w.tick % int(R().every) == 0:
+		_po_tick(w, s)   # hook12br: frees helicopters the player ordered off a lift once that order is done
 	if (s.pats as Dictionary).is_empty() and mq.is_empty():
 		return
 	if not (s.get("hk", []) as Array).is_empty():
@@ -442,8 +471,8 @@ static func _assign(w: SimWorld, q: Dictionary, e: Dictionary) -> bool:
 	var bd := INF
 	for hid in _helis(w, int(e.owner)):
 		var h: Dictionary = w.entities[hid]
-		if h.has("h71mv") or not M.carrying(h).is_empty():
-			continue
+		if h.has("h71mv") or h.has("h71po") or not M.carrying(h).is_empty():
+			continue   # hook12br: h71po = the player ordered it off a lift and that order is not done yet
 		var d := Vector2(h.pos).distance_squared_to(Vector2(e.pos))
 		if d < bd:
 			bd = d
@@ -459,6 +488,7 @@ static func _assign(w: SimWorld, q: Dictionary, e: Dictionary) -> bool:
 	q.ph = "out"
 	if hoist12(h2):   # hookhoist12: the facing it will hover with is fixed now, so the hover point does not drift
 		q["gf"] = _goal_f(h2, e)
+		q["ret"] = [Vector2(h2.pos).x, Vector2(h2.pos).y]   # hook12b: where it stood when booked (it goes back there)
 	preload("res://sim/systems/movement.gd").order_move(w, h2, _goal(h2, e, q))
 	q["tp"] = w.tick
 	return true
@@ -547,10 +577,33 @@ static func _goal(h: Dictionary, e: Dictionary, q: Dictionary) -> Vector2:
 
 
 ## The facing (snapped to the 8 drawn rows) a Hook hovers with over casualty e: the way it flies in from where it is.
+## hook12b (point 4): real crews put the hoist side toward the casualty; here the Hook turns to the nearest drawn row
+## that shows its hoist side (the right cabin door) to the camera: sheet rows HOIST12_SEEN at the default camera.
 static func _goal_f(h: Dictionary, e: Dictionary) -> float:
 	var d: Vector2 = Vector2(e.pos) - Vector2(h.pos)
 	var f := float(h.get("facing", 0.0)) if d.length() < 0.01 else d.angle()
-	return float(roundi(f / (PI / 4.0))) * (PI / 4.0)
+	var r := roundi(f / (PI / 4.0))
+	var k := posmod(r, 8)
+	if HOIST12_SEEN.has(k):
+		return float(r) * (PI / 4.0)
+	return float(seen_row(k)) * (PI / 4.0)
+
+
+## hook12b: the sheet rows (default camera, row k = facing k x 45 degrees) where the Hook's hoist door, boom and litter
+## face the viewer (measured by pixel count in tests/test_hook12b.gd); in rows 0, 5, 6 and 7 the hull hides them.
+const HOIST12_SEEN := [1, 2, 3, 4]
+
+
+## The nearest row of HOIST12_SEEN to row k (fewest 45-degree steps either way; a tie goes to the lower row).
+static func seen_row(k: int) -> int:
+	var best := -1
+	var bd := 99
+	for r in HOIST12_SEEN:
+		var dd := absi(posmod(int(r) - k + 4, 8) - 4)
+		if dd < bd:
+			bd = dd
+			best = int(r)
+	return best
 
 
 ## Starts the hoist of Hook h over casualty e (booking q): it holds still where it is, facing snapped.
@@ -559,7 +612,8 @@ static func _hoist_start(w: SimWorld, s: Dictionary, q: Dictionary, h: Dictionar
 	Mv.stop_path(h)
 	h.order = {"type": "idle"}
 	var f := float(q.get("gf", SimWorld.Transport.snap_facing(h)))
-	h.facing = f
+	var f0 := float(roundi(float(h.get("facing", f)) / (PI / 4.0))) * (PI / 4.0)   # hook12b: it turns from here to f
+	h.facing = f0 if absf(wrapf(f - f0, -PI, PI)) > 0.001 else f
 	var at := Vector2(h.pos)
 	var ts := {}
 	var t := w.tick
@@ -568,6 +622,8 @@ static func _hoist_start(w: SimWorld, s: Dictionary, q: Dictionary, h: Dictionar
 		t += _hk_ticks(ph)
 	ts["end"] = t
 	h["hk12"] = {"ph": "lower", "t0": w.tick, "t1": int(ts.strap), "ts": ts, "at": at, "f": f, "foot": hoist_foot(at, f), "cas": int(e.id)}
+	if absf(wrapf(f - f0, -PI, PI)) > 0.001:
+		h.hk12["f0"] = f0
 	q.ph = "hoist"
 	if not s.has("hk"):
 		s["hk"] = []
@@ -608,28 +664,28 @@ static func _hoist_tick(w: SimWorld, s: Dictionary, mq: Dictionary) -> void:
 			if int(e.get("evac_by", -1)) == int(hid):
 				e.erase("evac_by")
 			_release(w, int(hid))
+			_hook_home(w, h, q)   # hook12b (point 3)
 			HS.touch(w, int(e.id))
 			HS.touch(w, int(hid))
 			w.emit("HospitalMedevacCancelled", {"id": int(e.id), "heli": int(hid), "ph": String(st.ph), "why": "admitted"})
 			continue
 		var path: Array = h.get("path", [])
-		if bool(h.get("moving", false)) or not path.is_empty() or bool(h.get("air_landed", false)):
+		var away := bool(h.get("moving", false)) or not path.is_empty() or bool(h.get("air_landed", false))
+		if away and String(st.ph) != "stow" and (_ai_side(w, int(h.owner)) or h.has("h71ac")):
+			Mv.stop_path(h)   # hook12b: the computer's own orders never cancel a lift: it holds the hover
+			h.erase("h71ac")   # hook12br: also an AI commander's order (ai_cmd) to a player-side Hook
+			h.order = {"type": "idle"}
+			h["moving"] = false
+			path = []
+			away = false
+		var fw := _hk_face(st, w.tick)
+		if away:
 			if String(st.ph) != "stow":   # ordered away: he is (put back) on the ground at the foot, the booking ends
-				h.erase("hk12")
-				hk.erase(hid)
-				h.erase("h71mv")
-				mq.erase(k)
-				e.erase("evac_by")
-				e.erase("h71w")
-				if String(st.ph) != "lower":   # in lower he never left the spot he lies on
-					_put_on_foot(w, e, st.foot)
-				HS.touch(w, int(e.id))
-				HS.touch(w, int(hid))
-				w.emit("HospitalMedevacCancelled", {"id": int(e.id), "heli": int(hid), "ph": String(st.ph)})
+				_hk_cancel(w, s, mq, k, h, e)
 				continue
-		elif Vector2(h.pos) != (st.at as Vector2) or float(h.facing) != float(st.f):
+		elif Vector2(h.pos) != (st.at as Vector2) or float(h.facing) != fw:
 			HS.set_pos(w, int(hid), st.at)
-			h.facing = float(st.f)
+			h.facing = fw
 			HS.touch(w, int(hid))
 		if String(st.ph) == "lower" and (bool(e.get("moving", false)) or not (e.get("path", []) as Array).is_empty() \
 				or Vector2(e.pos).distance_to(Vector2(st.foot)) > float(HOIST12.walk_r)):
@@ -699,6 +755,163 @@ static func _release(w: SimWorld, hid: int) -> void:
 		M.apply_command(w, cmd)
 
 
+## hook12b: true when side fid is played by the computer.
+static func _ai_side(w: SimWorld, fid: int) -> bool:
+	var f = w.factions.get(fid)
+	return f is Dictionary and bool((f as Dictionary).get("is_ai", false))
+
+
+## hook12b (point 4): the Hook's facing at tick t of hoist st: it turns from f0 (its snapped facing when it settled into
+## the hover) to f, one drawn row (45 degrees) every HOIST12_TURN_T ticks, while the door slides open.
+const HOIST12_TURN_T := 3
+static func _hk_face(st: Dictionary, t: int) -> float:
+	var f := float(st.f)
+	if not st.has("f0"):
+		return f
+	var f0 := float(st.f0)
+	var d := wrapf(f - f0, -PI, PI)
+	var n := roundi(absf(d) / (PI / 4.0))
+	var k := mini(n, maxi(0, t - int(st.t0)) / HOIST12_TURN_T)
+	if k >= n:
+		return f
+	return f0 + signf(d) * float(k) * (PI / 4.0)
+
+
+## Ends Hook h's hoist and the booking k of casualty e (lower / strap / up): he is (put back) on the ground at the foot
+## (in lower he never left the spot he lies on), his booking is cancelled, the Hook is free and keeps its new order.
+static func _hk_cancel(w: SimWorld, s: Dictionary, mq: Dictionary, k: String, h: Dictionary, e: Dictionary) -> void:
+	var HS = preload("res://sim/hot_state.gd")
+	var st: Dictionary = h.hk12
+	var hid := int(h.id)
+	h.erase("hk12")
+	(s.get("hk", []) as Array).erase(hid)
+	h.erase("h71mv")
+	_shield(w, s, h)   # hook12br: no waiting lift takes it back until the player's order is done
+	mq.erase(k)
+	e.erase("evac_by")
+	e.erase("h71w")
+	if String(st.ph) != "lower":
+		_put_on_foot(w, e, st.foot)
+	HS.touch(w, int(e.id))
+	HS.touch(w, hid)
+	w.emit("HospitalMedevacCancelled", {"id": int(e.id), "heli": hid, "ph": String(st.ph)})
+
+
+## hook12b (point 2): a player's direct order (World.DIRECT_ORDERS: move, attack, stop, hold, ...) to a helicopter on
+## a lift ends the lift cleanly before the casualty is aboard, for the Hook and for the fleet heli: on the way out (or
+## hovering) the booking is cancelled and the casualty is untouched; in the hoist (lower, strap, up) he is put back on
+## the ground at the foot. Once he is aboard (the stow, the flight back) the lift is not dropped mid-air: the order is
+## flown and then the lift goes on to the roof pad. Nobody is lost or doubled. Orders from a computer side (or from a
+## side's AI commanders, ai_cmd) never cancel a lift. World._apply_due_commands calls this for every applied command
+## while hospital state exists.
+static func on_applied(w: SimWorld, c: Dictionary) -> void:
+	var s = st(w)
+	if s == null or (s.get("mq", {}) as Dictionary).is_empty():
+		return
+	if not SimWorld.DIRECT_ORDERS.has(String(c.get("type", ""))):
+		return
+	var fid := int(c.get("issuer", -1))
+	if _ai_side(w, fid):
+		return
+	var ids: Array = []
+	for raw in c.get("unit_ids", []):
+		ids.append(int(raw))
+	if c.has("unit_id"):
+		ids.append(int(c.unit_id))
+	var mq: Dictionary = s.mq
+	if c.has("ai_cmd"):   # hook12br: an AI commander's order never cancels a lift; a Hook in the hoist holds its hover
+		for raw in ids:
+			var ha = w.entities.get(int(raw))
+			if ha != null and ha.has("hk12"):
+				ha["h71ac"] = w.tick
+		return
+	var ks: Array = mq.keys()
+	ks.sort_custom(func(a, b): return int(a) < int(b))
+	for k in ks:
+		var q: Dictionary = mq[k]
+		var hid := int(q.get("heli", -1))
+		if hid < 0 or not ids.has(hid):
+			continue
+		var h = w.entities.get(hid)
+		var e = w.entities.get(int(q.id))
+		if h == null or e == null or int(h.owner) != fid:
+			continue
+		if h.has("hk12"):
+			if String(h.hk12.ph) != "stow":
+				_hk_cancel(w, s, mq, String(k), h, e)
+			continue
+		if String(q.ph) != "out":
+			continue   # aboard (flying back): the order is flown, then the lift goes on
+		mq.erase(k)
+		h.erase("h71mv")
+		_shield(w, s, h)   # hook12br: no waiting lift takes it back until the player's order is done
+		e.erase("h71w")
+		preload("res://sim/hot_state.gd").touch(w, hid)
+		w.emit("HospitalMedevacCancelled", {"id": int(q.id), "heli": hid, "ph": "out", "why": "order"})
+
+
+## hook12br: helicopter h was ordered off a lift by the player. It is marked (h71po = tick) and listed (s.po), and
+## _assign skips it, so a lift still waiting for a helicopter cannot take it back while it flies that order.
+const HOIST12_PO_MIN := 100   # ticks (5 s): a stop order is "done" at once; this keeps a stopped heli stopped a moment
+static func _shield(w: SimWorld, s: Dictionary, h: Dictionary) -> void:
+	h["h71po"] = w.tick
+	if not s.has("po"):
+		s["po"] = []
+	if not (s.po as Array).has(int(h.id)):
+		(s.po as Array).append(int(h.id))
+		(s.po as Array).sort()
+
+
+## hook12br: ends the mark once the player's order is done (not moving, no path, not holding, at least
+## HOIST12_PO_MIN ticks on). A fleet heli then goes back on Medical auto evac centred where the player put it (it was
+## taken off auto evac when it was booked; centred there, it is not flown away), so it is never left off auto evac and
+## yet assignable; a Hook simply becomes free again.
+static func _po_tick(w: SimWorld, s: Dictionary) -> void:
+	var po: Array = s.po
+	for hid in po.duplicate():
+		var h = w.entities.get(int(hid))
+		if h == null or float(h.get("hp", 0.0)) <= 0.0 or not h.has("h71po"):
+			po.erase(hid)
+			continue
+		var ot := String((h.get("order", {}) as Dictionary).get("type", "idle"))
+		if bool(h.get("moving", false)) or not (h.get("path", []) as Array).is_empty() or ot == "hold" or w.tick - int(h.h71po) < HOIST12_PO_MIN:
+			continue
+		h.erase("h71po")
+		po.erase(hid)
+		if h.has("h71fl") and not h.has("h71mv"):
+			var M = preload("res://sim/systems/medical.gd")
+			var c := Vector2(h.pos)
+			var cmd := {"type": "set_auto_evac", "issuer": int(h.owner), "unit_id": int(hid), "center": [c.x, c.y], "radius": float(R().fleet_radius)}
+			if M.validate_command(w, cmd) == "":
+				M.apply_command(w, cmd)
+
+
+## hook12b (point 3): after a lift (or when its booking ends) a Hook flies on to the next waiting lift of its side, or
+## back to its home pad (Pads71) if it has one, else to where it stood when it was booked (q.ret).
+static func _hook_home(w: SimWorld, h: Dictionary, q: Dictionary) -> void:
+	var s = st(w)
+	var mq: Dictionary = s.get("mq", {}) if s != null else {}
+	var ks: Array = mq.keys()
+	ks.sort_custom(func(a, b): return int(a) < int(b))
+	for k in ks:
+		var q2: Dictionary = mq[k]
+		var e2 = w.entities.get(int(q2.id))
+		if q2.has("heli") and int(q2.heli) < 0 and e2 != null and int(e2.owner) == int(h.owner) and float(e2.get("hp", 0.0)) > 0.0:
+			if _assign(w, q2, e2) and int(q2.heli) == int(h.id):
+				return
+	if h.has("h71mv"):
+		return
+	var P71 = preload("res://sim/systems/pads71.gd")
+	var hk: String = P71.home(w, int(h.id))
+	var to := Vector2(h.pos)
+	if hk != "" and P71.has_pad(w, hk):
+		to = P71.pos_of(w, hk)
+	elif q.has("ret"):
+		to = Vector2(float(q.ret[0]), float(q.ret[1]))
+	if to.distance_to(Vector2(h.pos)) > 0.5:
+		preload("res://sim/systems/movement.gd").order_move(w, h, to)
+
+
 ## Moves every booked lift on (see medevac): abstract lifts land at eta; real ones fly out, load, fly back, admit.
 static func _medevac_tick(w: SimWorld, mq: Dictionary) -> void:
 	var Mv = preload("res://sim/systems/movement.gd")
@@ -744,6 +957,7 @@ static func _medevac_tick(w: SimWorld, mq: Dictionary) -> void:
 				e.erase("evac_by")
 			h.erase("hk12")
 			_release(w, int(h.id))
+			_hook_home(w, h, q)   # hook12b (point 3)
 			w.emit("HospitalMedevacCancelled", {"id": int(q.id), "heli": int(h.id), "ph": String(q.ph), "why": "admitted"})
 			continue
 		var hp: Vector2 = Vector2(h.pos)
@@ -794,6 +1008,8 @@ static func _medevac_tick(w: SimWorld, mq: Dictionary) -> void:
 			_release(w, int(h.id))
 			if not admit(w, e):
 				w.emit("HospitalMedevacFailed", {"id": int(q.id)})
+			if hoist12(h):
+				_hook_home(w, h, q)   # hook12b (point 3): next waiting lift, else home
 		elif not bool(h.moving) and w.tick - int(q.get("tp", -100000)) >= 40:
 			Mv.order_move(w, h, padv)
 			q.tp = w.tick

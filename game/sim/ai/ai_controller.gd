@@ -34,6 +34,7 @@ const Coalition10 = preload("res://sim/systems/coalition10.gd")  # G10 AI doctri
 const CoalitionAi10 = preload("res://sim/ai/coalition_ai10.gd")
 const TimberAI = preload("res://sim/ai/timber_ai12.gd")  # G12 close-out (wood12u): timber with land use on (human sides only)
 const Tac12 = preload("res://sim/ai/tactical12.gd")  # G12 close-out (ai12): units the tactical layer drives itself are held
+const Air12 = preload("res://sim/ai/air12_ai.gd")  # G12 aiair12: tactical_ai only: QRF VTOL lifts, medevac bookings
 
 
 static func new_state(w: SimWorld, fid: int) -> Dictionary:
@@ -214,6 +215,7 @@ static func think_with(w: SimWorld, fid: int, prof) -> void:
 		G5.manage_production(w, fid, st, ctx)
 		G5.manage_hospital(w, fid, st, ctx)
 		Mil.manage_production(w, fid, st, ctx)
+		Air12.build(w, fid, st, ctx)       # G12 aiair12 (no-op without tactical_ai)
 		if prof != null:
 			prof.mark(fid, "production")
 	if mil_turn:
@@ -224,6 +226,7 @@ static func think_with(w: SimWorld, fid: int, prof) -> void:
 		G4B.manage_units(w, fid, st, ctx)
 		G4B.manage_breach(w, fid, st, ctx)
 		G4B.manage_gates(w, fid, st, ctx)
+		Air12.manage(w, fid, st, ctx)      # G12 aiair12 (no-op without tactical_ai): VTOL and Hook leave ctx.air first
 		AiAir.manage(w, fid, st, ctx)    # G5 scaffold (owner AI6-AN)
 		AiNaval.manage(w, fid, st, ctx)  # G5 scaffold (owner AI6-AN)
 		G5.manage_drones(w, fid, st, ctx)
