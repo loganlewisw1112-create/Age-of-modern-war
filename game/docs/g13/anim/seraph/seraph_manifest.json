@@ -1,0 +1,468 @@
+{
+  "unit": "UA-04 Seraph",
+  "facings": 16,
+  "row_yaw_deg": 22.5,
+  "scale": "true scale (10 px per metre)",
+  "note": "Row r faces yaw r * 22.5 deg; rows 0/4/8/12 match the G12 8-facing rows 0/2/4/6. The craft is drawn alt m above the pivot (per-frame alt below); its ground shadow is the matching _shadow sheet, drawn at the pivot. No team colours (owner), so no mask. Spinning fans are drawn turning inside each frame (blade phase per frame), so there is no separate spin layer.",
+  "sheets": {
+    "hover": {
+      "file": "seraph_hover.png",
+      "hd": {
+        "k": 2,
+        "file": "seraph_hover@2x.png"
+      },
+      "shadow": "seraph_hover_shadow.png",
+      "shadow_hd": "seraph_hover_shadow@2x.png",
+      "fw": 296,
+      "fh": 254,
+      "pivot": [
+        148,
+        179
+      ],
+      "rows": 16,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3",
+        "idle_4",
+        "idle_5",
+        "slide_l_0",
+        "slide_l_1",
+        "slide_r_0",
+        "slide_r_1",
+        "pivot_l_0",
+        "pivot_l_1",
+        "pivot_r_0",
+        "pivot_r_1",
+        "bank_l",
+        "bank_r"
+      ],
+      "alt_m": {
+        "idle_0": 3.4,
+        "idle_1": 3.5,
+        "idle_2": 3.5,
+        "idle_3": 3.4,
+        "idle_4": 3.3,
+        "idle_5": 3.3,
+        "slide_l_0": 3.4,
+        "slide_l_1": 3.4,
+        "slide_r_0": 3.4,
+        "slide_r_1": 3.4,
+        "pivot_l_0": 3.4,
+        "pivot_l_1": 3.4,
+        "pivot_r_0": 3.4,
+        "pivot_r_1": 3.4,
+        "bank_l": 3.4,
+        "bank_r": 3.4
+      }
+    },
+    "cruise": {
+      "file": "seraph_cruise.png",
+      "hd": {
+        "k": 2,
+        "file": "seraph_cruise@2x.png"
+      },
+      "shadow": "seraph_cruise_shadow.png",
+      "shadow_hd": "seraph_cruise_shadow@2x.png",
+      "fw": 290,
+      "fh": 257,
+      "pivot": [
+        145,
+        184
+      ],
+      "rows": 16,
+      "frames": [
+        "move_0",
+        "move_1",
+        "move_2",
+        "move_3",
+        "tocruise_0",
+        "tocruise_1",
+        "tocruise_2",
+        "tocruise_3",
+        "tocruise_4",
+        "tocruise_5",
+        "spiral_0",
+        "spiral_1"
+      ],
+      "alt_m": {
+        "move_0": 3.4,
+        "move_1": 3.45,
+        "move_2": 3.4,
+        "move_3": 3.35,
+        "tocruise_0": 3.4,
+        "tocruise_1": 3.4,
+        "tocruise_2": 3.4,
+        "tocruise_3": 3.4,
+        "tocruise_4": 3.4,
+        "tocruise_5": 3.4,
+        "spiral_0": 3.4,
+        "spiral_1": 3.4
+      }
+    },
+    "cradle": {
+      "file": "seraph_cradle.png",
+      "hd": {
+        "k": 2,
+        "file": "seraph_cradle@2x.png"
+      },
+      "shadow": "seraph_cradle_shadow.png",
+      "shadow_hd": "seraph_cradle_shadow@2x.png",
+      "fw": 288,
+      "fh": 250,
+      "pivot": [
+        144,
+        177
+      ],
+      "rows": 16,
+      "frames": [
+        "cradle",
+        "spool_0",
+        "spool_1",
+        "lift_0",
+        "lift_1",
+        "lift_2",
+        "climb"
+      ],
+      "alt_m": {
+        "cradle": 0.0,
+        "spool_0": 0.0,
+        "spool_1": 0.0,
+        "lift_0": 0.5,
+        "lift_1": 1.4,
+        "lift_2": 2.4,
+        "climb": 3.4
+      }
+    },
+    "land": {
+      "file": "seraph_land.png",
+      "hd": {
+        "k": 2,
+        "file": "seraph_land@2x.png"
+      },
+      "shadow": "seraph_land_shadow.png",
+      "shadow_hd": "seraph_land_shadow@2x.png",
+      "fw": 298,
+      "fh": 289,
+      "pivot": [
+        149,
+        214
+      ],
+      "rows": 16,
+      "frames": [
+        "glide_0",
+        "glide_1",
+        "glide_2",
+        "glide_3",
+        "descend_0",
+        "descend_1",
+        "descend_2",
+        "touch",
+        "open_0",
+        "open_1",
+        "open_2"
+      ],
+      "alt_m": {
+        "glide_0": 7.0,
+        "glide_1": 6.07,
+        "glide_2": 5.13,
+        "glide_3": 4.2,
+        "descend_0": 3.0,
+        "descend_1": 1.8,
+        "descend_2": 0.8,
+        "touch": 0.0,
+        "open_0": 0.0,
+        "open_1": 0.0,
+        "open_2": 0.0
+      }
+    },
+    "load": {
+      "file": "seraph_load.png",
+      "hd": {
+        "k": 2,
+        "file": "seraph_load@2x.png"
+      },
+      "shadow": "seraph_load_shadow.png",
+      "shadow_hd": "seraph_load_shadow@2x.png",
+      "fw": 369,
+      "fh": 235,
+      "pivot": [
+        185,
+        144
+      ],
+      "rows": 16,
+      "frames": [
+        "load_0",
+        "load_1",
+        "load_2",
+        "load_3",
+        "load_4",
+        "load_5"
+      ],
+      "alt_m": {
+        "load_0": 0.0,
+        "load_1": 0.0,
+        "load_2": 0.0,
+        "load_3": 0.0,
+        "load_4": 0.0,
+        "load_5": 0.0
+      }
+    },
+    "hoist": {
+      "file": "seraph_hoist.png",
+      "hd": {
+        "k": 2,
+        "file": "seraph_hoist@2x.png"
+      },
+      "shadow": "seraph_hoist_shadow.png",
+      "shadow_hd": "seraph_hoist_shadow@2x.png",
+      "fw": 288,
+      "fh": 276,
+      "pivot": [
+        144,
+        203
+      ],
+      "rows": 16,
+      "frames": [
+        "hoist_0",
+        "hoist_1",
+        "hoist_2",
+        "hoist_3",
+        "hoist_4",
+        "hoist_5",
+        "hoist_6",
+        "hoist_7",
+        "hoist_8",
+        "hoist_9"
+      ],
+      "alt_m": {
+        "hoist_0": 6.0,
+        "hoist_1": 6.04,
+        "hoist_2": 6.06,
+        "hoist_3": 6.06,
+        "hoist_4": 6.04,
+        "hoist_5": 6.0,
+        "hoist_6": 5.96,
+        "hoist_7": 5.94,
+        "hoist_8": 5.94,
+        "hoist_9": 5.96
+      }
+    },
+    "damage": {
+      "file": "seraph_damage.png",
+      "hd": {
+        "k": 2,
+        "file": "seraph_damage@2x.png"
+      },
+      "shadow": "seraph_damage_shadow.png",
+      "shadow_hd": "seraph_damage_shadow@2x.png",
+      "fw": 410,
+      "fh": 303,
+      "pivot": [
+        205,
+        229
+      ],
+      "rows": 16,
+      "frames": [
+        "dmg1_0",
+        "dmg1_1",
+        "dmg2_0",
+        "dmg2_1",
+        "dmg3_0",
+        "dmg3_1",
+        "crash_0",
+        "crash_1",
+        "crash_2",
+        "crash_3",
+        "crash_4",
+        "crash_5",
+        "crash_6",
+        "crash_7"
+      ],
+      "alt_m": {
+        "dmg1_0": 3.4,
+        "dmg1_1": 3.4,
+        "dmg2_0": 3.4,
+        "dmg2_1": 3.4,
+        "dmg3_0": 3.4,
+        "dmg3_1": 3.4,
+        "crash_0": 3.4,
+        "crash_1": 3.0,
+        "crash_2": 2.2,
+        "crash_3": 1.1,
+        "crash_4": -0.25,
+        "crash_5": -0.4,
+        "crash_6": -0.4,
+        "crash_7": -0.4
+      }
+    }
+  },
+  "sequences": {
+    "idle": {
+      "sheet": "hover",
+      "first": "idle_0",
+      "n": 6,
+      "fps": 8,
+      "loop": true,
+      "note": "hover idle: bob, pod trim, air, beacon flashing"
+    },
+    "slide_l": {
+      "sheet": "hover",
+      "first": "slide_l_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "side-slide to the left: all four pods tilt, air pushed right"
+    },
+    "slide_r": {
+      "sheet": "hover",
+      "first": "slide_r_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "side-slide to the right"
+    },
+    "pivot_l": {
+      "sheet": "hover",
+      "first": "pivot_l_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "pivot left on the spot: front pods push one way, rear pods the other (step the facing while it plays)"
+    },
+    "pivot_r": {
+      "sheet": "hover",
+      "first": "pivot_r_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "pivot right on the spot"
+    },
+    "bank_l": {
+      "sheet": "hover",
+      "first": "bank_l",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "banked turn left (cruise)"
+    },
+    "bank_r": {
+      "sheet": "hover",
+      "first": "bank_r",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "banked turn right (cruise)"
+    },
+    "move": {
+      "sheet": "cruise",
+      "first": "move_0",
+      "n": 4,
+      "fps": 8,
+      "loop": true,
+      "note": "cruise, pods along f pushing air back"
+    },
+    "to_cruise": {
+      "sheet": "cruise",
+      "first": "tocruise_0",
+      "n": 6,
+      "fps": 8,
+      "loop": false,
+      "note": "hover to cruise: front pods swivel first, rear pods follow; reversed = cruise to hover"
+    },
+    "spiral": {
+      "sheet": "cruise",
+      "first": "spiral_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "corkscrew descent (4C) when anti-air is near: banked, pods half down (step the facing and lower alt)"
+    },
+    "launch": {
+      "sheet": "cradle",
+      "first": "cradle",
+      "n": 7,
+      "fps": 8,
+      "loop": false,
+      "note": "on the cradle at the top of its tube, spool, lift off, climb to hover; recovery = reversed"
+    },
+    "land": {
+      "sheet": "land",
+      "first": "glide_0",
+      "n": 11,
+      "fps": 8,
+      "loop": false,
+      "note": "glide and flare (4B), gear down, touch down, pods swivel level, side doors split and ramp drops; take-off = reversed"
+    },
+    "load": {
+      "sheet": "load",
+      "first": "load_0",
+      "n": 6,
+      "fps": 8,
+      "loop": true,
+      "note": "landed: two litter teams carry casualties up the side-door ramp, security on guard (loop while loading)"
+    },
+    "hoist": {
+      "sheet": "hoist",
+      "first": "hoist_0",
+      "n": 10,
+      "fps": 6,
+      "loop": false,
+      "note": "hover 6 m up, right top door up, litter and medic lowered, casualty strapped in, winched up and swung in"
+    },
+    "dmg1": {
+      "sheet": "damage",
+      "first": "dmg1_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "light damage: grey smoke"
+    },
+    "dmg2": {
+      "sheet": "damage",
+      "first": "dmg2_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "heavy damage: black smoke, sparks, soot"
+    },
+    "dmg3": {
+      "sheet": "damage",
+      "first": "dmg3_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "critical: fire at the rear right stub wing"
+    },
+    "crash": {
+      "sheet": "damage",
+      "first": "crash_0",
+      "n": 8,
+      "fps": 8,
+      "loop": false,
+      "note": "rear right pod blows, it rolls in, impact fireball, burnt wreck with the pod torn off"
+    }
+  },
+  "fx": {
+    "wash": {
+      "file": "seraph_fx_wash.png",
+      "hd": "seraph_fx_wash@2x.png",
+      "fw": 520,
+      "fh": 290,
+      "n": 8,
+      "rows": [
+        "dust",
+        "water",
+        "snow",
+        "leaves"
+      ],
+      "pivot": [
+        260,
+        145
+      ],
+      "fps": 10,
+      "note": "ground ring under the craft when low: drawn at the craft's ground point, alpha fading to 0 by 10 m of height; row by terrain"
+    }
+  }
+}
