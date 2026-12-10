@@ -1,0 +1,519 @@
+{
+  "unit": "UA-01 Wyvern",
+  "facings": 16,
+  "row_yaw_deg": 22.5,
+  "scale": "true scale (10 px per metre)",
+  "note": "Row r faces yaw r * 22.5 deg; rows 0/4/8/12 match the G12 8-facing rows 0/2/4/6. The craft is drawn alt m above the pivot (per-frame alt below); its ground shadow is the matching _shadow sheet, drawn at the pivot. Team patches: the _mask sheet marks team-colour pixels (as G12). Spinning fans are drawn turning inside each frame (blade phase per frame), so there is no separate spin layer.",
+  "sheets": {
+    "hover": {
+      "file": "wyvern_hover.png",
+      "mask": "wyvern_hover_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "wyvern_hover@2x.png",
+        "mask": "wyvern_hover@2x_mask.png"
+      },
+      "shadow": "wyvern_hover_shadow.png",
+      "shadow_hd": "wyvern_hover_shadow@2x.png",
+      "fw": 194,
+      "fh": 165,
+      "pivot": [
+        97,
+        116
+      ],
+      "rows": 16,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3",
+        "idle_4",
+        "idle_5",
+        "slide_l_0",
+        "slide_l_1",
+        "slide_r_0",
+        "slide_r_1",
+        "pivot_l_0",
+        "pivot_l_1",
+        "pivot_r_0",
+        "pivot_r_1"
+      ],
+      "alt_m": {
+        "idle_0": 3.4,
+        "idle_1": 3.49,
+        "idle_2": 3.49,
+        "idle_3": 3.4,
+        "idle_4": 3.31,
+        "idle_5": 3.31,
+        "slide_l_0": 3.4,
+        "slide_l_1": 3.4,
+        "slide_r_0": 3.4,
+        "slide_r_1": 3.4,
+        "pivot_l_0": 3.4,
+        "pivot_l_1": 3.4,
+        "pivot_r_0": 3.4,
+        "pivot_r_1": 3.4
+      }
+    },
+    "cruise": {
+      "file": "wyvern_cruise.png",
+      "mask": "wyvern_cruise_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "wyvern_cruise@2x.png",
+        "mask": "wyvern_cruise@2x_mask.png"
+      },
+      "shadow": "wyvern_cruise_shadow.png",
+      "shadow_hd": "wyvern_cruise_shadow@2x.png",
+      "fw": 302,
+      "fh": 201,
+      "pivot": [
+        151,
+        132
+      ],
+      "rows": 16,
+      "frames": [
+        "move_0",
+        "move_1",
+        "move_2",
+        "move_3",
+        "tocruise_0",
+        "tocruise_1",
+        "tocruise_2",
+        "tocruise_3",
+        "tocruise_4",
+        "tocruise_5",
+        "ab_0",
+        "ab_1",
+        "bank_l",
+        "bank_r",
+        "dive",
+        "pullup"
+      ],
+      "alt_m": {
+        "move_0": 3.4,
+        "move_1": 3.44,
+        "move_2": 3.4,
+        "move_3": 3.36,
+        "tocruise_0": 3.4,
+        "tocruise_1": 3.4,
+        "tocruise_2": 3.4,
+        "tocruise_3": 3.4,
+        "tocruise_4": 3.4,
+        "tocruise_5": 3.4,
+        "ab_0": 3.4,
+        "ab_1": 3.4,
+        "bank_l": 3.4,
+        "bank_r": 3.4,
+        "dive": 3.4,
+        "pullup": 3.4
+      }
+    },
+    "deck": {
+      "file": "wyvern_deck.png",
+      "mask": "wyvern_deck_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "wyvern_deck@2x.png",
+        "mask": "wyvern_deck@2x_mask.png"
+      },
+      "shadow": "wyvern_deck_shadow.png",
+      "shadow_hd": "wyvern_deck_shadow@2x.png",
+      "fw": 200,
+      "fh": 176,
+      "pivot": [
+        100,
+        115
+      ],
+      "rows": 16,
+      "frames": [
+        "deck",
+        "unfold_0",
+        "unfold_1",
+        "unfold_2",
+        "unfold_3",
+        "convert_0",
+        "convert_1",
+        "convert_2",
+        "spool_0",
+        "spool_1",
+        "lift_0",
+        "lift_1",
+        "lift_2",
+        "climb"
+      ],
+      "alt_m": {
+        "deck": 0.0,
+        "unfold_0": 0.0,
+        "unfold_1": 0.0,
+        "unfold_2": 0.0,
+        "unfold_3": 0.0,
+        "convert_0": 0.0,
+        "convert_1": 0.0,
+        "convert_2": 0.0,
+        "spool_0": 0.0,
+        "spool_1": 0.0,
+        "lift_0": 0.6,
+        "lift_1": 1.5,
+        "lift_2": 2.5,
+        "climb": 3.4
+      }
+    },
+    "strike": {
+      "file": "wyvern_strike.png",
+      "mask": "wyvern_strike_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "wyvern_strike@2x.png",
+        "mask": "wyvern_strike@2x_mask.png"
+      },
+      "shadow": "wyvern_strike_shadow.png",
+      "shadow_hd": "wyvern_strike_shadow@2x.png",
+      "fw": 356,
+      "fh": 218,
+      "pivot": [
+        178,
+        128
+      ],
+      "rows": 16,
+      "frames": [
+        "run_0",
+        "run_1",
+        "run_2",
+        "run_3",
+        "run_4",
+        "run_5",
+        "run_6",
+        "run_7",
+        "station_0",
+        "station_1",
+        "station_2",
+        "station_3",
+        "station_4",
+        "station_5",
+        "station_6",
+        "station_7"
+      ],
+      "alt_m": {
+        "run_0": 3.4,
+        "run_1": 3.4,
+        "run_2": 3.4,
+        "run_3": 3.4,
+        "run_4": 3.4,
+        "run_5": 3.4,
+        "run_6": 3.4,
+        "run_7": 3.4,
+        "station_0": 3.4,
+        "station_1": 3.4,
+        "station_2": 3.4,
+        "station_3": 3.4,
+        "station_4": 3.4,
+        "station_5": 3.4,
+        "station_6": 3.4,
+        "station_7": 3.4
+      }
+    },
+    "gun": {
+      "file": "wyvern_gun.png",
+      "mask": "wyvern_gun_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "wyvern_gun@2x.png",
+        "mask": "wyvern_gun@2x_mask.png"
+      },
+      "shadow": "wyvern_gun_shadow.png",
+      "shadow_hd": "wyvern_gun_shadow@2x.png",
+      "fw": 642,
+      "fh": 325,
+      "pivot": [
+        321,
+        210
+      ],
+      "rows": 16,
+      "frames": [
+        "gun_0",
+        "gun_1",
+        "gun_2",
+        "gun_3"
+      ],
+      "alt_m": {
+        "gun_0": 3.4,
+        "gun_1": 3.4,
+        "gun_2": 3.4,
+        "gun_3": 3.4
+      }
+    },
+    "damage": {
+      "file": "wyvern_damage.png",
+      "mask": "wyvern_damage_mask.png",
+      "hd": {
+        "k": 2,
+        "file": "wyvern_damage@2x.png",
+        "mask": "wyvern_damage@2x_mask.png"
+      },
+      "shadow": "wyvern_damage_shadow.png",
+      "shadow_hd": "wyvern_damage_shadow@2x.png",
+      "fw": 375,
+      "fh": 257,
+      "pivot": [
+        187,
+        179
+      ],
+      "rows": 16,
+      "frames": [
+        "dmg1_0",
+        "dmg1_1",
+        "dmg2_0",
+        "dmg2_1",
+        "dmg3_0",
+        "dmg3_1",
+        "crash_0",
+        "crash_1",
+        "crash_2",
+        "crash_3",
+        "crash_4",
+        "crash_5",
+        "crash_6",
+        "crash_7"
+      ],
+      "alt_m": {
+        "dmg1_0": 3.4,
+        "dmg1_1": 3.4,
+        "dmg2_0": 3.4,
+        "dmg2_1": 3.4,
+        "dmg3_0": 3.4,
+        "dmg3_1": 3.4,
+        "crash_0": 3.4,
+        "crash_1": 3.3,
+        "crash_2": 3.0,
+        "crash_3": 2.4,
+        "crash_4": 1.3,
+        "crash_5": -0.2,
+        "crash_6": -0.3,
+        "crash_7": -0.3
+      }
+    }
+  },
+  "sequences": {
+    "idle": {
+      "sheet": "hover",
+      "first": "idle_0",
+      "n": 6,
+      "fps": 8,
+      "loop": true,
+      "note": "hover on four-point lift: lift fan (cold air), tail nozzle down and both tip nacelles down (hot jets); slight bob"
+    },
+    "slide_l": {
+      "sheet": "hover",
+      "first": "slide_l_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "side-slide left: rolls 6 deg into it so the lift tilts"
+    },
+    "slide_r": {
+      "sheet": "hover",
+      "first": "slide_r_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "side-slide right"
+    },
+    "pivot_l": {
+      "sheet": "hover",
+      "first": "pivot_l_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "pivot left on the spot: left nacelle tipped back, right tipped forward (step the facing while it plays)"
+    },
+    "pivot_r": {
+      "sheet": "hover",
+      "first": "pivot_r_0",
+      "n": 2,
+      "fps": 8,
+      "loop": true,
+      "note": "pivot right on the spot"
+    },
+    "move": {
+      "sheet": "cruise",
+      "first": "move_0",
+      "n": 4,
+      "fps": 8,
+      "loop": true,
+      "note": "jet-borne cruise: fan door shut, nozzle aft, nacelles forward"
+    },
+    "to_cruise": {
+      "sheet": "cruise",
+      "first": "tocruise_0",
+      "n": 6,
+      "fps": 8,
+      "loop": false,
+      "note": "hover to cruise: nacelles swivel forward, nozzle swings aft, fan door closes last; reversed = cruise to hover"
+    },
+    "ab": {
+      "sheet": "cruise",
+      "first": "ab_0",
+      "n": 2,
+      "fps": 10,
+      "loop": true,
+      "note": "afterburner for the strafing run and the overshoot"
+    },
+    "bank_l": {
+      "sheet": "cruise",
+      "first": "bank_l",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "wide fast-jet bank left, 35 deg"
+    },
+    "bank_r": {
+      "sheet": "cruise",
+      "first": "bank_r",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "wide fast-jet bank right"
+    },
+    "dive": {
+      "sheet": "cruise",
+      "first": "dive",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "diving from the high band into an attack"
+    },
+    "pullup": {
+      "sheet": "cruise",
+      "first": "pullup",
+      "n": 1,
+      "fps": 1,
+      "loop": true,
+      "note": "pulling up and away after the pass (afterburner)"
+    },
+    "launch": {
+      "sheet": "deck",
+      "first": "deck",
+      "n": 14,
+      "fps": 8,
+      "loop": false,
+      "note": "on the slide-out deck wings folded; wings swing out, converts to lift, spools, lifts off (gear up), climbs; recovery = reversed"
+    },
+    "run": {
+      "sheet": "strike",
+      "first": "run_0",
+      "n": 8,
+      "fps": 10,
+      "loop": false,
+      "note": "missile run in cruise: bay doors open, a pair drop on their ejectors, motors light, they fly on, doors close"
+    },
+    "station": {
+      "sheet": "strike",
+      "first": "station_0",
+      "n": 8,
+      "fps": 10,
+      "loop": false,
+      "note": "missile shot from a hover station at standoff range"
+    },
+    "gun": {
+      "sheet": "gun",
+      "first": "gun_0",
+      "n": 4,
+      "fps": 12,
+      "loop": false,
+      "note": "nose cannon burst on a strafing run (loop frames 0-2 while firing)"
+    },
+    "dmg1": {
+      "sheet": "damage",
+      "first": "dmg1_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "light damage: grey smoke from the right nacelle"
+    },
+    "dmg2": {
+      "sheet": "damage",
+      "first": "dmg2_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "heavy damage: black smoke, sparks, soot"
+    },
+    "dmg3": {
+      "sheet": "damage",
+      "first": "dmg3_0",
+      "n": 2,
+      "fps": 6,
+      "loop": true,
+      "note": "critical: fire at the right wing root"
+    },
+    "crash": {
+      "sheet": "damage",
+      "first": "crash_0",
+      "n": 8,
+      "fps": 8,
+      "loop": false,
+      "note": "right nacelle blows off, canopy goes, the pilot ejects, it rolls in and hits; burnt wreck (the pilot's parachute is fx_eject)"
+    }
+  },
+  "fx": {
+    "cannon": {
+      "file": "wyvern_fx_cannon.png",
+      "hd": "wyvern_fx_cannon@2x.png",
+      "fw": 330,
+      "fh": 270,
+      "n": 4,
+      "pivot": [
+        165,
+        190
+      ],
+      "fps": 12,
+      "note": "25 mm cannon rounds bursting along the ground (loop while the gun fires)"
+    },
+    "missile": {
+      "file": "wyvern_fx_missile.png",
+      "hd": "wyvern_fx_missile@2x.png",
+      "fw": 330,
+      "fh": 270,
+      "n": 12,
+      "pivot": [
+        165,
+        190
+      ],
+      "fps": 14,
+      "note": "bay missile hitting the ground (play once)"
+    },
+    "eject": {
+      "file": "wyvern_fx_eject.png",
+      "hd": "wyvern_fx_eject@2x.png",
+      "fw": 200,
+      "fh": 300,
+      "n": 8,
+      "pivot": [
+        100,
+        280
+      ],
+      "fps": 4,
+      "note": "the ejected pilot under the parachute coming down and landing; pivot = landing point (play once from the crash point)"
+    },
+    "wash": {
+      "file": "wyvern_fx_wash.png",
+      "hd": "wyvern_fx_wash@2x.png",
+      "fw": 400,
+      "fh": 230,
+      "n": 8,
+      "rows": [
+        "dust",
+        "water",
+        "snow",
+        "leaves"
+      ],
+      "pivot": [
+        200,
+        115
+      ],
+      "fps": 10,
+      "note": "ground ring under the craft when low: drawn at the craft's ground point, alpha fading to 0 by 10 m of height; row by terrain"
+    }
+  }
+}
