@@ -1,16 +1,18 @@
-# G14 "All Thirteen": scope, started with the Machine units
+# G14 "All Thirteen": scope, started with the Machine units and the Human A air wing
 
-**Status:** STARTED 2026-12-10. This is not a full G14 scope. It holds two things: what the existing documents already assign to G14, and a complete plan for the 14 new Machine units the owner approved on 2026-12-10. The rest of G14 (Stages 1-6 and 11-13 for every faction, the mod SDK, the Forge and XENOGENESIS work) is listed from its sources below and is not yet planned in slices. Nothing is built.
+**Status:** STARTED 2026-12-10. This is not a full G14 scope. It holds three things: what the existing documents already assign to G14, a complete plan for the 14 new Machine units the owner approved on 2026-12-10, and a complete plan for the Human A air wing (20 aircraft and the Skyforge Aerospace Complex) folded in on 2026-12-11. The rest of G14 (Stages 1-6 and 11-13 for every faction, the mod SDK, the Forge and XENOGENESIS work) is listed from its sources below and is not yet planned in slices. Nothing is built.
 - **Order:** G12 → G13 → G13.1 → G14 (`ROADMAP.md:15`). G14 starts after G13.1 closes.
 - **Machine units:** the owner asked for the Machine unit handoff to be folded into the G14 plan on 2026-12-10 ("fold the g14 machin units (all plans) into g14 scope/plan seamlessly"). Their art is finished and approved ("they are all approved", 2026-12-10 12:01 PT, `g14/machine/RUN_STATUS.md:43-44`). No unit definitions, stats, costs or game code exist.
-- **What is in the repo:** only the written plans, under `g14/machine/`. The package itself (sheets, masks, GIFs, generators, checkers) is in the owner's `Downloads\NEW handoffs\G14_Machine_Units_Handoff\` folder until MCH-00 imports it.
-- **What is mine:** the item breakdown, sizes, the grouping into four slices and the defaults in the open decisions. None of it has been reviewed.
+- **Human A air wing:** folded in on 2026-12-11. The owner asked whether it belonged in G13; I recommended G14, and the owner said "Yes, fold into G14". The owner approved a concept for all 20 aircraft and the Skyforge before any sprites were made, the last being Zenith v3 (`g14/airwing/HANDOFF.md`, final checks row 2). Every sprite set passed its own checker (32 sprite keys, 0 failures). A draft data file with paper-balance numbers exists in the package; no game code exists.
+- **What is in the repo:** only the written plans, under `g14/machine/` and `g14/airwing/`. The packages themselves (sheets, masks, GIFs, generators, checkers, and the air wing's draft data file) are in the owner's `Downloads\NEW handoffs\` folder (`G14_Machine_Units_Handoff\`, `AoMW_AirWing_M5_final\`) until MCH-00 and AWG-00 import them.
+- **What is mine:** the item breakdown, sizes, the grouping into slices and the defaults in the open decisions. None of it has been reviewed.
 
 ## Sources
 
 - [Roadmap G14 section](ROADMAP.md) ("All Thirteen").
 - [G13 scope](G13_SCOPE.md): its "Moved out of G13" and "Left for later" lists name what G13 hands to G14.
 - Machine units: [package index](g14/machine/HANDOFF.md), [roster and required animation sets](g14/machine/shotlists.json), one design doc per unit (`g14/machine/<id>.md`), [designs for the nine queued units](g14/machine/DESIGNS_QUEUED_UNITS.md), [fix list](g14/machine/FIXES.md), [second reviewer's check of the fixes](g14/machine/FIXPASS_REVIEW.md), [cross-roster review](g14/machine/ROSTER_REVIEW.md), [run status and what was not checked](g14/machine/RUN_STATUS.md).
+- Human A air wing: [package index and owner items](g14/airwing/HANDOFF.md), [design spec, one section per unit and the Skyforge](g14/airwing/AIRWING_SPEC.md), [paper balance](g14/airwing/BALANCE.md), [the run's goal and frozen checks](g14/airwing/GOAL.md), [decision ledger](g14/airwing/LEDGER.md), [reference research](g14/airwing/RESEARCH.md), [sprite contract](g14/airwing/AW_SPRITE_CONTRACT.md), [measured sizes](g14/airwing/SIZE_TABLE.md), [roster audit output](g14/airwing/roster_audit.log), [final independent review](g14/airwing/FINAL_REVIEW_M5.md). These are copies from the package; paths inside them (`out/`, `/home/claude/airwing/`, `content/g12/`) are the package's own and point outside this repo.
 
 ## What the sources already assign to G14
 
@@ -23,6 +25,7 @@
 | Maglev gate | G13 builds maglev and sophisticated power gated on Stage 10; "G14 moves the gate to its late stage band once Stages 11-13 exist" | `G13_SCOPE.md`, LOG-05 and decision 6 |
 | Modular tech and retrofit | G13 ships Human A save, produce and retrofit; "G14 extends it to modular tech and other factions' eligibility" | `G13_SCOPE.md`, "Moved out of G13" and decision 8 |
 | 14 Machine units (owner, 2026-12-10) | Two top-tier ground units, four underground units, a mobile signal node, an area hacker, two swarms, a gunship, a fly-and-land sniper and two shield escorts | `g14/machine/HANDOFF.md`; this document |
+| Human A air wing (owner, 2026-12-11) | 20 aircraft in five jobs (air superiority, ground strike, hunt the hidden, support, a capstone) plus three DLC aircraft, all built at one new surface complex, the Skyforge | `g14/airwing/HANDOFF.md`; this document |
 
 ## The 14 Machine units
 
@@ -52,6 +55,43 @@ Sizes are body lengths at true scale, 10 px per metre. The roles are the owner-a
 - The Jammer is a mobile source of the enemy EW that drops the **UGV control link** (G13 slice 8, UGV-03).
 - The per-part damage the Harrower and Grinder need can build on G13's per-component borer damage (G13 DEF-05), which G13.1 puts on screen.
 
+## The Human A air wing
+
+Twenty aircraft for Human A and the complex that builds them, all owner-approved as concepts and drawn as full animated sets: 16 facings, `@2x`, team masks, shadows and effect sheets, on the manifest format of G13's Wyvern (`g14/airwing/AW_SPRITE_CONTRACT.md`). Sizes are the measured models (`g14/airwing/SIZE_TABLE.md`). Stages are the run's defaults (near-future 8-9, sci-fi and DLC 10), not owner answers. Type F flies only; type H also lands and fights on the ground. Every ability below is new: no code for any of them exists (`g14/airwing/AIRWING_SPEC.md`, "NOT in the design").
+
+| Unit | Job | Type | Stage | Size | Built at | Its new ability |
+|---|---|---|---|---|---|---|
+| **Flail** | Air superiority | F | 8 | 12.7 m | Flight Line | Air-burst flak, extra damage against small swarm units |
+| **Mantaray** | Air superiority | F | 10 | 13.0 m | Flight Line | Microwave cone against drones; missiles, rocket pods and a gun besides |
+| **Swiftlance** | Air superiority | F | 10 | 12.5 m | Flight Line | Switches between dash and hover modes |
+| **Kestrel** | Air superiority | H | 8 | 6.3 m | Flight Line | Perches on a ridge or roof as an anti-air sentry, with better sight, accuracy and range |
+| **Ravager** | Ground strike | F | 9 | 8.9 m | Flight Line | Tank buster: 30 mm gun runs, anti-tank missiles and rocket salvos from a dorsal tube fan |
+| **Hammerhead** | Ground strike | F | 9 | 15.8 m | Heavy Works | High-altitude bunker buster; ground anti-air reaches it less |
+| **Chimera** | Ground strike | F | 10 | 12.5 m | Heavy Works | Swaps loadout at the Skyforge or a Pathmaker |
+| **Stonefall** | Ground strike | H | 9 | 12.0 m | Heavy Works | Drops armoured rocket pods that fight for 40 s |
+| **Glare** | Hunt the hidden | F | 10 | 12.5 m | Recon Lab | Rotating 90° detector cone that reveals stealth units out to 16 tiles |
+| **Nightjar** | Hunt the hidden | F | 9 | 10.3 m | Recon Lab | Drops sonar buoys that keep detecting for 4 minutes |
+| **Spindle** | Hunt the hidden | H | 10 | 14.3 m | Recon Lab | Lands and plants a ground-penetrating radar that reveals underground units within 12 tiles |
+| **Faraday** | Hunt the hidden | F | 10 | 11.6 m | Recon Lab | A bubble that makes friendly units immune to hacking and traces the jammer |
+| **Pinpoint** | Hunt the hidden | F | 9 | 8.2 m | Recon Lab | Triangulates enemies that fire within 18 tiles and reveals them for 8 s |
+| **Veil** | Support | F | 8 | 10.6 m | Logistics Dock | Lays a smoke and chaff corridor that halves enemy anti-air accuracy and blocks sight |
+| **Pathmaker** | Support | H | 9 | 17.6 m | Logistics Dock | Folds out a 24.4 m forward pad that rearms aircraft and is a loadout-swap site; written as able to take an Anvil |
+| **Canopy** | Support | H | 10 | 16.0 m | Logistics Dock | Shields its flight; landed, it raises a dome that blocks artillery and EMP |
+| **Overlord** | Capstone, one per player | F | 10 | 29.3 m | Capstone Pad | Command fortress: many weapons, a 14-tile aura for friendly aircraft and a deck-launched wing of up to 6 drones. Replaces the G12 Overlord (`a_overlord`). |
+| **Meteor** | DLC | F | 10 | 22.2 m | Orbital Gantry | Launches drop pods carrying infantry or a vehicle anywhere on the map |
+| **Lodestar** | DLC | F | 10 | 11.1 m | Orbital Gantry | Dive strike with extra first-hit damage against heavy armour |
+| **Zenith** | DLC | F | 10 | 31.8 m | Orbital Gantry | A 12-tile aura that slows enemy high-altitude aircraft; turrets, 64 missile cells and lasers |
+
+**The Skyforge Aerospace Complex** (`a_aw_skyforge`, stage 8, needs an existing airfield) is a 24 m core with 2 runways and 4 pads. It builds nothing itself. Each of its seven modules builds one group: Flight Line, Heavy Works, Recon Lab and Logistics Dock (stage 8); a Development Lab that builds nothing and opens the last two; the Capstone Pad (32 m, the Overlord) and the Orbital Gantry (the DLC aircraft), both stage 10. The core has three levels. Level 2 and level 3 each add slots, faster repair and faster training, and each unlocks one of every unit's two upgrades. Level 3 also opens the Capstone Pad and the Gantry. The art covers construction, idle, producing per module, every level, damaged, destroyed and the launch from the runway (`g14/airwing/AIRWING_SPEC.md`, "Skyforge Aerospace Complex").
+
+**How the air wing fits G13 and the Machine units:**
+- **Enemies named in its brief.** The run's brief named seven enemies with no id in the game: Wasp, Skitter, Shrike, Harrower, Warbeast, Drillfang and Borer (`g14/airwing/AIRWING_SPEC.md:15`). All seven are G14 Machine units above. The draft data had to fall back to existing ids for its counters, so AWG-02 points the counters at the real units once MCH-03 gives them ids.
+- **Spindle and the burrowers.** Spindle's radar reveals underground units: in G14 that means the Drillfang, Grinder, Borer and Rift while burrowed (MCH-09). Its counters list today only name the Burrower (`g7_m_burrower`).
+- **Faraday and the signal units.** Faraday's hack-proof bubble answers the Jammer and the Relay (MCH-13, MCH-14). The Shrike, which "hunts the Anvil and support", is the kind of raider the Veil's corridor and Canopy's shield are for.
+- **Pathmaker and the Anvil.** The Pathmaker's pad is written as able to take an Anvil (`anvil_capable`), which G13 slice 8 adds (ANV).
+- **Shared with G13 slice 5.** The air wing's sheets use the same manifest format and 16 facings as G13's Wyvern, Gryphon, Seraph and Basilisk. The game loads only 4 or 8 facings today (`presentation/view/batch_art.gd:740`, `:864`). G13 slice 5 has to add 16 facings and a shadow per frame before its own aircraft can be shown (`g13/anim/basilisk.md:33-35`). AWG-01 reuses that work.
+- **Not in G13:** the airfield change. The game sizes a landing spot from `rules.g5_air.size_m` or `lz_size` × 4 m. It never reads a unit's own `size_m`. The G13 aircraft launch from tubes, not airfields, so this change is the air wing's alone (AWG-03).
+
 ## Rules carried into this work
 
 These are the owner's standing rules as G13 records them (`G13_SCOPE.md`, "Rules that apply to every item"). They apply here unchanged.
@@ -63,10 +103,11 @@ These are the owner's standing rules as G13 records them (`G13_SCOPE.md`, "Rules
 5. **Art.** Unique outlines, true size, every unit and moving part animated to `docs/g12/MOTION12_CONTRACT.md` and checked by `tools/art/anim12_check.gd --motion`. That check has not been run on these 14 units. Reviews show only the current design.
 6. **Controls fit the unit** (owner, 2026-12-10). The Machine is also a playable faction, so each of the 14 gets its own command card and right-click orders for its real job. A unit is not done while it shows no order for the thing it exists to do.
 7. **Measure before any speed claim.** Per-system tick time before and after, on the shared bench G13 builds (PERF-01).
+8. **Only Human A flies the air wing.** No other side can build, capture or run the Skyforge, its modules or the 20 aircraft. Rule 5 applies to the air wing too, with its own checker (`aw_sprite_verify.gd`) run beside `anim12_check.gd --motion`. Rule 6 covers every one of its abilities and modes.
 
 ## Build items
 
-Four slices. The first makes the art loadable and playable as plain units; the next three add the systems the designs need. No slice starts until the owner says so.
+Eight slices: four for the Machine units (M1-M4) and four for the air wing (A1-A4). In each set the first slice makes the art loadable and playable as plain units; the rest add the systems the designs need. No slice starts until the owner says so.
 
 ### Slice M1: the roster in the game
 
@@ -110,6 +151,44 @@ Four slices. The first makes the art loadable and playable as plain units; the n
 
 **Size:** about 15.75 one-slice units by G13's counting (Small a quarter, "one slice to multi-slice" 1.5, MCH-04 taken as a half). M1 about 5, M2 about 3, M3 about 4, M4 about 3.75. This is my estimate, not reviewed, and it covers the Machine units only, not the rest of G14.
 
+### Slice A1: the air wing in the game
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| AWG-00 | **Bring the package in.** Unzip every `sprites_*.zip` and `art_scripts.zip` from `Downloads\NEW handoffs\AoMW_AirWing_M5_final\` at the repo root: they add `game/docs/aw/anim/<key>/` (32 sprite keys) and `game/tools/art/aw_*.gd` (56 scripts) and nothing else. Check every file against the SHA-256 index in `g14/airwing/HANDOFF.md`. The data file goes to `content/g14/defs_g14_airwing.json`, not the package's `content/g12/` path; `content/g14` is added to `FRAGMENT_DIRS` (`sim/content.gd:52`) so it loads only when G14 is on (rule 1). Run `aw_sprite_verify.gd` on all 32 keys, the roster audit (`g14/airwing/roster_audit.log` is the package's run) and `anim12_check.gd --motion` on every unit and moving part; name each failure for the owner. Rebuild at least two keys on this machine to prove the scripts run here. `git status` must show only new files. | Small | — |
+| AWG-01 | **Sheets the game can load.** Give the sheets an art group under `assets/art/` and register it. Load 16 facings, the shadow sheet per frame, the team masks and the effect sheets from each manifest, reusing the 16-facing loader G13 slice 5 adds for its own aircraft. Each Skyforge module is placed by `offset_m` from `skyforge_core_manifest.json`. The Pathmaker's land, deploy and pad-lit sheets pivot on the pad centre, about 23 m from the aircraft, so the game moves the anchor when it switches (owner item). First in-game load is the proof. | One slice | AWG-00; G13 slice 5's 16-facing loader |
+| AWG-02 | **Unit definitions.** The draft file has every stat, cost, weapon and stage, all paper balance against an existing unit (`g14/airwing/BALANCE.md`) and marked as the designer's or the run's default. It goes to the owner as the first-pass proposal before it loads (decision 9). Point the counters at the Machine units' new ids from MCH-03. Bring the `_note` strings in line with the measured `size_m`. | About half a slice | AWG-00, MCH-03, owner answer 9 |
+| AWG-03 | **The Skyforge.** Core, seven modules and the three-level tree (`aw_levels`). Each module builds its group through `production.facility` (`sim/content.gd:100-117` links it). The Capstone Pad is an airfield with no slots, which the airfield code may not accept (unverified). `sim/systems/airfield.gd` (`size_m_of`, `pad_fits`, `:593-621` as the package read it) learns to read a unit's own `size_m` before falling back to `lz_size` × 4 m. Until it does, 13 of the 20 aircraft land on spots smaller than they are drawn (decision 12). | One slice to multi-slice | AWG-01, AWG-02 |
+| AWG-04 | **The 20 as plain aircraft.** Every aircraft flies, lands, takes off from the Skyforge and fights with its main weapon only; no abilities, modes or upgrades yet. Human A AI uses each. | One slice | AWG-03 |
+| AWG-P1 | **Practice match.** Human A fields the plain air wing against the Machine. | Small | AWG-04 |
+
+### Slice A2: modes, upgrades and extra weapons
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| AWG-05 | **Mode switching** (`aw_modes`). Swiftlance dash and hover, Kestrel flight and perch, Ravager gun run, AT salvo and saturation, Chimera, Stonefall, Spindle, Pathmaker and Canopy, each playing the transition sequence its manifest names. Veil's belly turret, Glare's dome pan and Meteor's pod launch use the same switch. Speed and other multipliers change with the mode. | One slice | AWG-04 |
+| AWG-06 | **Per-unit upgrades** (`aw_upgrades`). Two upgrades per aircraft, bought at the Skyforge, the first needing level 2 and the second level 3. Nothing in the game reads per-unit upgrades today. | About half a slice | AWG-03 |
+| AWG-07 | **Several weapons on one aircraft.** Mantaray, Ravager, Kestrel, Chimera, Stonefall, Lodestar, Zenith and the Overlord carry more than one weapon. Each weapon fires at its own targets, with its own ammunition and cooldown. | One slice | AWG-04 |
+
+### Slice A3: what each job does
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| AWG-08 | **Air superiority and strike.** Flail air-burst flak; Mantaray microwave cone; Ravager tube salvos; Hammerhead high-altitude bunker buster; Chimera loadout swap at the Skyforge or a Pathmaker; Stonefall drop pods as temporary units with their own health and ammunition. | One slice to multi-slice | AWG-05, AWG-07 |
+| AWG-09 | **Hunt the hidden.** Glare reveals stealth units in its rotating cone. Nightjar's buoys detect. Spindle's radar reveals underground units, including the Machine burrowers (MCH-09) and following G13's borer-signature rules (DEF-06). Faraday's bubble blocks hacking and traces the jammer, including the Jammer and the Relay (MCH-13, MCH-14). Pinpoint triangulates shooters. A revealed unit becomes targetable and nothing else changes (rule 4 still holds for bunkers). | One slice to multi-slice | AWG-04, MCH-09, MCH-13 |
+| AWG-10 | **Support.** Veil's smoke and chaff corridor and escort shield; Pathmaker's forward pad, which rearms and swaps loadouts and takes an Anvil (G13 ANV); Canopy's flight shield and landed dome, which blocks artillery and EMP. The EMP part follows decision 7. | One slice to multi-slice | AWG-05, AWG-08 |
+
+### Slice A4: the Overlord, the DLC aircraft and close-out
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| AWG-11 | **Overlord.** One per player, built only at the Capstone Pad. It replaces `a_overlord` (`content/g12/defs_g12_catalog.json:33`) for new matches, and old saves keep the old one (rule 2, decision 11). Every weapon station; the 14-tile aura for friendly aircraft; a deck-launched wing of up to 6 `g71_ucav` drones, one every 6 s, which it can recall. | One slice | AWG-07, AWG-03 |
+| AWG-12 | **Meteor, Lodestar and Zenith.** Meteor's drop pods land infantry or a vehicle anywhere on the map. Lodestar's dive strike. Zenith's aura that slows enemy high-altitude aircraft. All three are built at the Orbital Gantry, which stays shut until the space expansion it is gated on exists (decision 13). The package designs them as atmosphere aircraft; no orbit layer. | One slice to multi-slice | AWG-07, AWG-03 |
+| AWG-13 | **Checks and close-out.** Faction check (rule 8). Saves made mid mode switch, mid drop-pod, mid drone launch and mid loadout swap resume with an identical hash. The G14-off hash is unchanged. Tick time is measured before and after. | Small | all |
+| AWG-P2 | **Practice match.** The full air wing against the Machine with its 14 new units, including burrowed Drillfangs and Borers for Spindle to find and a Jammer for Faraday. | Small | all, MCH-P2 |
+
+**Size:** about 14.5 one-slice units by the same counting: A1 about 4.5, A2 about 2.5, A3 about 4.5, A4 about 3. This is my estimate, not reviewed. With the Machine units, the planned part of G14 is about 30.25.
+
 ## Loose ends from the package's own reviews (MCH-04)
 
 All 14 passed both checkers in the final run. The independent reviewer's first pass gave 13 "accept with notes" and one reject (Mantlet, for blank team masks, since fixed). After the fix pass the second reviewer found 26 fixed, 3 partly fixed, 1 not fixed and no regressions. A second round of fixes on four units was then checked by the orchestrating agent only, not by a separate reviewer (`g14/machine/RUN_STATUS.md`).
@@ -127,6 +206,26 @@ Cross-roster notes from the first review (`g14/machine/ROSTER_REVIEW.md`); the f
 - The Jammer's violet is a colour no other Machine unit uses. The Wasps are mostly amber and the Mantis is the palest unit.
 - Not every set was opened on every facing by the reviewers; each review file lists what was not opened.
 
+## Owner items left open by the air wing package
+
+The final independent review (`g14/airwing/FINAL_REVIEW_M5.md`) passed every art and design item. Its one blocking gap was the package's README file index. The package says the index was rebuilt from the delivered files and hashed on the owner's PC. Its last ledger line records an image check of the Downloads copy that found every image byte-identical (`g14/airwing/LEDGER.md`). AWG-00 checks the hashes again. The package lists these items as the owner's, and none blocks the import (`g14/airwing/HANDOFF.md`, "Owner decisions still open"):
+- **Landing spots.** Only the Overlord got a bigger pad (32 m). The Zenith is 31.8 m but keeps a 12 m spot, and 13 of the 20 have a spot smaller than their measured size (decision 12).
+- **Art as drawn on the approved pages:**
+  - The Skyforge runway ends in a blunt cut about 20 m past the touchdown zone.
+  - The Overlord's fans do not turn.
+  - The Veil lays smoke on every move frame.
+  - The Stonefall pod's back-blast fan shows in every cell.
+  - The Zenith's re-entry sheath is a bold orange plate fan, its three main nozzles burn only in attack cells, and its wing-bay doors open only in the animation.
+  - The Meteor's point defence fires forward only, and its belly doors are hard to see from the camera.
+  - The Canopy's hover shows one small pale shimmer spike.
+- **Team colour.** The reviewers accepted extra team panels on the Ravager wing roots, the Swiftlance, the Pinpoint and the Stonefall and Meteor pods.
+- **The run's defaults the owner can overrule:**
+  - `size_m` is the measured model.
+  - The capstone landing spot grew from 28 to 32 m.
+  - The Skyforge's non-upgrade states use the level-1 look, so `upgrade_N` plays as the level-N idle.
+  - The airfield art is fixed at level 3.
+- **Text clean-up.** Unit `_note` strings and the spec's size lines still quote sizes from before the measurement; `size_m` is the one to trust (AWG-02).
+
 ## Open owner decisions (not answered)
 
 | # | Item | Question | Default until the owner answers |
@@ -138,10 +237,16 @@ Cross-roster notes from the first review (`g14/machine/ROSTER_REVIEW.md`); the f
 | 5 | MCH-04 | The four round-2 fixes and the cross-roster notes: accept as built, or redraw? | Accept as built; the owner approved all 14 after they were recorded. |
 | 6 | MCH-13 | Does "hacks and swarms need a Relay nearby" apply to the Machine's existing swarm and hacking units, or only to the new ones? | Only the new ones, so nothing that works today stops working. |
 | 7 | MCH-15 | What gives Human A an EMP? | Whatever EMP source the game has when G14 starts; if there is none, one is proposed with the numbers. Not checked for this plan. |
-| 8 | Order | Do the Machine units come first in G14, or after the stage bands? | First, since their art is done and they answer G13's Human A additions. |
+| 8 | Order | Do the Machine units come first in G14, or after the stage bands? | First, since their art is done and they answer G13's Human A additions. The air wing follows: M1, then A1, then the rest. AWG-02 needs MCH-03's ids and AWG-09 needs the burrowers and signal units. |
+| 9 | AWG-02 | Every air wing number is paper balance, set by the run's designer against an existing unit, and no owner number exists. Load them as the first pass, or review them first? | Load as the first pass behind the G14 switch; the owner judges them in AWG-P1. |
+| 10 | AWG-02 | The air wing's stages (near-future 8-9, sci-fi and DLC 10) are the run's defaults. G14 adds Stages 11-13: move the sci-fi, capstone or DLC aircraft up? | Keep 8-10 until the stage bands are scoped. |
+| 11 | AWG-11 | The new Overlord replaces the G12 Overlord (`a_overlord`). Replace it, or keep both? | Replace for new matches; old saves keep the old one (rule 2). |
+| 12 | AWG-03 | Landing spots: should every aircraft's spot match its measured size, including the Zenith at 31.8 m? | Yes, once `airfield.gd` reads `size_m`; the measured size wins. |
+| 13 | AWG-12 | The DLC aircraft are gated on a space expansion and have no orbit layer. Does G14 open the Orbital Gantry? | No. The Gantry stays shut until a space expansion exists. The designs and art are kept. |
+| 14 | Owner items | The art items, team-colour workarounds and run defaults listed above: accept as built, or redraw? | Accept as built; the owner approved every concept and the reviewers accepted the sprites. |
 
 ## Not in this document yet
 
 Stages 1-6 and 11-13 for each faction, the UNDERSTRIKE stage bands, the maglev gate move, modular tech and retrofit for the other factions, the mod SDK and content pipeline, the remaining Forge engines and the XENOGENESIS capabilities. They are G14 by the sources above and need their own scoping pass before G14 starts.
 
-[Development roadmap](ROADMAP.md) · [G13 scope](G13_SCOPE.md) · [G13.1 scope](G13_1_SCOPE.md) · [Machine units package index](g14/machine/HANDOFF.md)
+[Development roadmap](ROADMAP.md) · [G13 scope](G13_SCOPE.md) · [G13.1 scope](G13_1_SCOPE.md) · [Machine units package index](g14/machine/HANDOFF.md) · [Air wing package index](g14/airwing/HANDOFF.md)
