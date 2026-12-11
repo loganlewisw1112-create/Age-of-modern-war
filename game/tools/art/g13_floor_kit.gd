@@ -48,13 +48,13 @@ const O2 = preload("res://tools/art/g13_air_option_models.gd")
 
 const ART := "res://assets/art/g11_bunker/"
 const OUT := "res://docs/g13/contact/floors"
-const W := 20
-const D := 14
+static var W := 20               # hall tiles; the maglev terminal floor (owner 2026-12-10) is 48 x 29
+static var D := 14
 const WH := 72.0                 # back wall height, px (as the bunker view)
 const WHM := 72.0 / 9.8          # the same in metres (7.35 m)
 static var CW := 1800            # the fixed floor screen; a panning floor (owner 2026-12-10: maglev, Seraph) widens it
-const CH := 960
-const ORG := Vector2(900, 330)   # screen pixel of hall tile (0, 0) at floor level
+static var CH := 960
+static var ORG := Vector2(900, 330)   # screen pixel of hall tile (0, 0) at floor level
 const BG := Color("0b0f12")
 const VOID := Color8(9, 11, 13)
 
@@ -98,6 +98,12 @@ static var CROP := Rect2i(20, 30, 1760, 920)   # the part of a frame the sheet a
 ## A floor that pans (spec key canvas_w, px) is rendered on a wider canvas; every other floor keeps 1800 x 960.
 static func set_canvas(spec: Dictionary) -> void:
 	CW = int(spec.get("canvas_w", 1800))
+	CH = int(spec.get("canvas_h", 960))
+	var o: Array = spec.get("org", [900, 330])
+	ORG = Vector2(float(o[0]), float(o[1]))
+	var h: Array = spec.get("hall_tiles", [20, 14])
+	W = int(h[0])
+	D = int(h[1])
 	CROP = Rect2i(20, 30, CW - 40, CH - 40)
 
 static var _T: Dictionary = {}
@@ -654,7 +660,7 @@ static func _in_rect(t: Dictionary, x: int, y: int) -> bool:
 
 ## The cut rock around the hall with the tube openings left out. Cached per tube set (it never moves).
 static func _rock_base(tubes: Array) -> Image:
-	var key := str(CW)
+	var key := str(CW) + str(CH) + str(ORG) + str(W) + str(D)
 	for t in tubes:
 		if _kind(t) == "shaft" or _kind(t) == "ramp":
 			key += str(t.rect)
