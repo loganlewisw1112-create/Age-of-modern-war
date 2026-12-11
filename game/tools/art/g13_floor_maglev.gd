@@ -518,19 +518,13 @@ static func _terminal_lift(S: Array) -> void:
 
 
 static func _weapons_room(S: Array, _t: Dictionary) -> void:
-	var pt = M.part(S, 0.0)
-	var r = tiles(item("weapons lift room"))
-	bx(pt, r[0], r[1], r[2], 0.0, -0.05, 0.0, Color8(84, 86, 84))
-	lift_platform(S, 5.1, 6.9, -2.35, -0.15, 0.0)
-	mark(11, 6.0, -1.2, 4.5, "WEAPONS LIFT ROOM 22 X 18 M - THE AIR WING'S SHARED WEAPONS LIFT RUNS DOWN TO HERE - ROBOT CARTS BRING MUNITIONS FROM B2")
+	weapons_full(S)
+	mark(11, 6.0, -1.2, 4.5, "WEAPONS LIFT ROOM 22 X 18 M - THE AIR WING'S SHARED WEAPONS LIFT (BOTH WAYS), STORE, SERVICE STACKER")
 
 
 static func _stacker(S: Array, _t: Dictionary) -> void:
-	var pt = M.part(S, 0.0)
-	bx(pt, 11.0, 16.25, -9.0, 0.0, -0.05, 0.0, Color8(84, 86, 84))
-	for k in 3:
-		rack(pt, 11.4, 16.0, -8.6 + k * 2.4, -7.2 + k * 2.4, 5.5, [Color8(92, 104, 70), Color8(120, 120, 110)], 3 + k)
-	mark(12, 13.6, -2.0, 4.0, "STORAGE - VEHICLE STACKER - VEHICLES COME OUT HERE AND RUN TO THE UNDERPASS")
+	stacker_full(S)
+	mark(12, 13.6, -2.0, 4.0, "VEHICLE STACKER - 35 CELLS, STACKER CRANE, RETURNS LIFT - VEHICLES COME OUT HERE AND RUN TO THE UNDERPASS")
 
 
 static func _highbay(S: Array, _t: Dictionary) -> void:
@@ -698,6 +692,7 @@ static func _hall_build(S: Array) -> void:
 	var T0 = _T
 	signals(S)
 	features(S)
+	details(S)
 	crossing_gates(S)
 	# A1-B1: trays in, two vehicles aboard (this loop shows the swap on A2-B1)
 	staged(S, 0, A1, [[0.0, "a_cg_seismic_crawler"], [0.0, "a_cg_ward_coach"]])
@@ -761,3 +756,500 @@ static func _hall_build(S: Array) -> void:
 	mark(19, 30.0, 8.6, 4.5, "SIGNALS AT BOTH ENDS OF EVERY PLATFORM")
 	mark(20, (B0 - G.PITCH * 0.5) / 4.0, 6.6, 1.2, "B0 VEHICLE LOADERS (NEW) - TWO MORE TRAYS EACH SIDE OF BOTH TRACKS, ONE CAR SLOT WEST OF B1")
 	_T = T0
+
+
+# ================================================================== side rooms, full machinery (pass 3b, owner 2026-12-11)
+## Drawn in world metres on _T, so the main view (through the room gates) and the rooms view share one drawing.
+## Figures go through wfig (figure sprites ignore _T; a view that shifts _T sets FIG_OFF).
+static func wfig(S: Array, f: float, r: float, k: int, fr := "idle", z := 0.0) -> void:
+	fig(S, WORKER, f / 4.0 + FIG_OFF.x, r / 4.0 + FIG_OFF.y, k, fr, z)
+
+
+## A pose along keyframes [[t, f, r, yaw, z], ...] (linear, t may run past 1: PH below the first key reads as PH + 1).
+static func keyed(keys: Array) -> Array:
+	var u = PH
+	if u < float(keys[0][0]):
+		u += 1.0
+	for i in keys.size() - 1:
+		var a: Array = keys[i]
+		var b: Array = keys[i + 1]
+		if u <= float(b[0]):
+			var t = clampf((u - float(a[0])) / maxf(0.00001, float(b[0]) - float(a[0])), 0.0, 1.0)
+			t = t * t * (3.0 - 2.0 * t)
+			var yaw = lerp_angle(float(a[3]), float(b[3]), t)
+			return [lerpf(float(a[1]), float(b[1]), t), lerpf(float(a[2]), float(b[2]), t), yaw, lerpf(float(a[4]), float(b[4]), t)]
+	var l: Array = keys[keys.size() - 1]
+	return [float(l[1]), float(l[2]), float(l[3]), float(l[4])]
+
+
+# ------------------------------------------------------------------ vehicle stacker (storage module W, f 44-65)
+## Automated vehicle store, 35 cells: two rack rows (north r -34..-25, south r -19..-10), five columns 4 m wide
+## (centres f 46-62), four tiers 4.2 m apart, a rail-guided stacker crane in the aisle between them (r -25..-19).
+## North column 1 is the RETURNS LIFT (vehicles back from the underpass, 6.5 m below); south column 3 tier 0 is the
+## I/O station, whose roller conveyor runs south through the door bay. Each half loop the crane takes the vehicle
+## that leaves at the end of the half out of its cell onto the I/O station (the conveyor runs it to the door bay,
+## where the main floor's stacker path picks it up), then takes the returned vehicle of the same type off the returns
+## lift and puts it away in the cell just emptied. So the store never runs down, and the loop is seamless.
+const STK_COLS := [46.0, 50.0, 54.0, 58.0, 62.0]
+const STK_N := -29.5
+const STK_S := -14.5
+const STK_AISLE := -22.0
+const STK_TIER := 4.2
+
+
+static func stk_half() -> Array:   # [half 0/1, h 0..1 within it, the moving cell [f, tier], the vehicle type]
+	var half = 0 if PH < 0.5 else 1
+	var h = fmod(PH, 0.5) / 0.5
+	var cell = [58.0, 2] if half == 0 else [62.0, 1]
+	var id = "a_cg_seismic_crawler" if half == 0 else "a_cg_ward_coach"
+	return [half, h, cell, id]
+
+
+static func stk_crane() -> Dictionary:   # mast f, carriage z, fork reach r (STK_AISLE = in), load on the forks
+	var hs = stk_half()
+	var h: float = hs[1]
+	var cf: float = (hs[2] as Array)[0]
+	var cz = 0.25 + float((hs[2] as Array)[1]) * STK_TIER
+	var f = float(trk([[0.0, 54.0], [0.1, cf], [0.18, cf], [0.3, 54.0], [0.38, 54.0], [0.48, 46.0], [0.56, 46.0], [0.7, cf], [0.82, cf], [1.0, 54.0]], false, h))
+	var z = float(trk([[0.0, 0.25], [0.1, cz], [0.18, cz], [0.3, 0.0], [0.38, 0.0], [0.48, 0.0], [0.56, 0.0], [0.7, cz], [0.82, cz], [1.0, 0.25]], false, h))
+	var rr = float(trk([[0.0, STK_AISLE], [0.1, STK_AISLE], [0.13, STK_N], [0.15, STK_N], [0.18, STK_AISLE], [0.3, STK_AISLE], [0.33, STK_S],
+		[0.35, STK_S], [0.38, STK_AISLE], [0.5, STK_AISLE], [0.53, STK_N], [0.54, STK_N], [0.56, STK_AISLE], [0.7, STK_AISLE], [0.74, STK_N],
+		[0.77, STK_N], [0.8, STK_AISLE], [1.0, STK_AISLE]], true, h))
+	var load = (h >= 0.14 and h < 0.34) or (h >= 0.535 and h < 0.76)
+	return {"f": f, "z": z, "r": rr, "load": load, "id": hs[3]}
+
+
+static func stk_lift_z() -> float:   # returns lift deck: up with a vehicle .0-.15 of each half, down empty .6-.78
+	return float(trk([[0.0, -6.5], [0.15, 0.0], [0.6, 0.0], [0.78, -6.5], [1.0, -6.5]], false, stk_half()[1]))
+
+
+static func stacker_full(S: Array) -> void:
+	var T = _T
+	var pt = M.part(S, 0.0)
+	var fl = Color8(82, 84, 84)
+	# floor (open round the returns lift pit), the pit
+	LIB.bx(pt, T, 48.0, 65.0, -36.0, 0.0, -0.03, 0.0, LIB.rp(fl))
+	LIB.bx(pt, T, 44.0, 48.0, -25.0, 0.0, -0.03, 0.0, LIB.rp(fl))
+	LIB.bx(pt, T, 44.0, 48.0, -36.0, -34.0, -0.03, 0.0, LIB.rp(fl))
+	LIB.bx(pt, T, 44.0, 44.4, -34.0, -25.0, -6.6, 0.0, LIB.rp(Color8(118, 120, 114)))
+	LIB.bx(pt, T, 44.4, 48.0, -34.0, -33.6, -6.6, 0.0, LIB.rp(Color8(118, 120, 114)))
+	LIB.bx(pt, T, 44.4, 47.6, -33.6, -25.4, -6.7, -6.6, LIB.rp(Color8(40, 42, 44)))
+	G._haz(pt, T, Vector3(44.4, -25.4, 0.01), Vector3(47.6, -25.4, 0.01), 8, Vector3(0, 0, 1))
+	G._haz(pt, T, Vector3(47.6, -33.6, 0.01), Vector3(47.6, -25.4, 0.01), 18, Vector3(0, 0, 1))
+	var hs = stk_half()
+	var half: int = hs[0]
+	var h: float = hs[1]
+	var mc: Array = hs[2]
+	# rack frames: uprights at the column boundaries, a deck per tier
+	var up = LIB.rp(Color8(70, 90, 110))
+	for row in [[-34.0, -25.0], [-19.0, -10.0]]:
+		for e in [44.0, 48.0, 52.0, 56.0, 60.0, 64.0]:
+			for rr in [row[0], row[1]]:
+				if row[0] < -30.0 and e < 47.0 and rr < -30.0:
+					continue
+				LIB.bx(pt, T, e - 0.15, e + 0.15, rr - 0.15, rr + 0.15, 0.0, 17.2, up)
+		for e2 in [row[0], row[1]]:
+			LIB.bx(pt, T, 44.0 if row[0] > -30.0 else 48.0, 64.0, e2 - 0.12, e2 + 0.12, 16.8, 17.2, LIB.rp(ORANGE))
+	var ids = ["a_cg_ward_coach", "a_cg_seismic_crawler", "a_cg_ghost_runner", "a_cg_seismic_crawler", "a_cg_ward_coach", "a_cg_ghost_runner", "a_cg_ward_coach"]
+	var k = 0
+	for row2 in [[STK_N, 1], [STK_S, 0]]:
+		var rc: float = row2[0]
+		for ci in range(int(row2[1]), 5):
+			var cfc: float = STK_COLS[ci]
+			for tier in 4:
+				var z = tier * STK_TIER
+				var io = rc == STK_S and ci == 2 and tier == 0
+				if not io:
+					LIB.bx(pt, T, cfc - 1.9, cfc + 1.9, rc - 4.4, rc + 4.4, z, z + 0.25, LIB.rp(STEEL_D))
+					G._haz(pt, T, Vector3(cfc - 1.9, rc + (4.41 if rc > -20.0 else 4.41), z + 0.12), Vector3(cfc + 1.9, rc + 4.41, z + 0.12), 8, Vector3(0, 1, 0))
+				var moving = rc == STK_N and absf(cfc - float(mc[0])) < 0.1 and tier == int(mc[1])
+				var other_moving = rc == STK_N and absf(cfc - (62.0 if half == 0 else 58.0)) < 0.1 and tier == (1 if half == 0 else 2)
+				if io:
+					k += 1
+					continue
+				var full = (k * 5 + tier * 3) % 7 != 0
+				var id = ids[k % ids.size()]
+				if moving:
+					full = h < 0.14 or h >= 0.76
+					id = String(hs[3])
+				elif other_moving:
+					full = true
+					id = "a_cg_ward_coach" if half == 0 else "a_cg_seismic_crawler"
+				if full:
+					_veh(S, {"id": id, "f": cfc, "r": rc, "z": z + 0.25, "yaw": PI * 0.5, "pitch": 0.0})
+				k += 1
+	# the stacker crane: floor rail and top rail along the aisle, mast, carriage, telescopic fork deck
+	LIB.bx(pt, T, 44.2, 64.8, STK_AISLE - 0.25, STK_AISLE + 0.25, 0.0, 0.18, LIB.rp(STEEL_L))
+	LIB.bx(pt, T, 44.2, 64.8, STK_AISLE - 0.2, STK_AISLE + 0.2, 17.6, 17.9, LIB.rp(STEEL_L))
+	var c = stk_crane()
+	var cp = M.part(S, 1.5)
+	var mf: float = c.f
+	LIB.bx(cp, T, mf - 2.4, mf + 2.4, STK_AISLE - 1.0, STK_AISLE + 1.0, 0.18, 0.9, LIB.rp(YEL))
+	for e in [mf - 2.0, mf + 2.0]:
+		LIB.bx(cp, T, e - 0.3, e + 0.3, STK_AISLE - 0.35, STK_AISLE + 0.35, 0.9, 17.6, LIB.rp(YEL))
+	LIB.bx(cp, T, mf - 2.4, mf + 2.4, STK_AISLE - 0.5, STK_AISLE + 0.5, 17.0, 17.6, LIB.rp(YEL))
+	var cz: float = c.z
+	LIB.bx(cp, T, mf - 2.0, mf + 2.0, STK_AISLE - 1.4, STK_AISLE + 1.4, cz - 0.1, cz + 0.25, LIB.rp(Color8(60, 66, 66)))
+	LIB.bx(cp, T, mf + 1.4, mf + 2.0, STK_AISLE + 0.6, STK_AISLE + 1.4, cz + 0.25, cz + 2.2, LIB.rp(Color8(60, 66, 66)))   # cab
+	var fr: float = c.r
+	var r0 = minf(fr - 4.2, STK_AISLE - 1.4)
+	var r1 = maxf(fr + 4.2, STK_AISLE + 1.4)
+	if absf(fr - STK_AISLE) > 0.2 or bool(c.load):
+		LIB.bx(cp, T, mf - 1.6, mf + 1.6, maxf(r0, fr - 4.2), minf(r1, fr + 4.2), cz + 0.25, cz + 0.4, LIB.rp(STEEL_L))
+	if bool(c.load):
+		_veh(S, {"id": String(c.id), "f": mf, "r": fr, "z": cz + 0.4, "yaw": PI * 0.5, "pitch": 0.0})
+	# the returns lift and its vehicle (below the floor while it comes up)
+	var lz = stk_lift_z()
+	LIB.bx(cp, T, 44.5, 47.5, -33.5, -25.5, lz - 0.3, lz, LIB.rp(Color8(96, 100, 104)))
+	if h < 0.535:
+		_veh(S, {"id": String(hs[3]), "f": 46.0, "r": STK_N, "z": lz, "yaw": PI * 0.5, "pitch": 0.0})
+	# I/O station and roller conveyor (flush) south through the door bay
+	LIB.bx(pt, T, 52.2, 55.8, -19.0, -1.0, -0.02, 0.01, LIB.rp(Color8(60, 64, 66)))
+	var rq = -18.6
+	while rq < -1.2:
+		M.dline(pt, T, Vector3(52.3, rq, 0.02), Vector3(55.7, rq, 0.02), Color8(150, 152, 150), Vector3(0, 0, 1))
+		rq += 0.6
+	if h >= 0.34:   # on the conveyor: station .34-.40, runs to the door bay .40-.60, waits to drive out
+		var vr = lerpf(STK_S, BAY_R0, ss2(0.4, 0.6, h))
+		_veh(S, {"id": String(hs[3]), "f": 54.0, "r": vr, "z": 0.0, "yaw": PI * 0.5, "pitch": 0.0})
+	# the vehicle that left at the start of this half (main floor stacker path), while still in the room
+	for v in vehicles():
+		if float(v.r) < 0.6 and float(v.r) > -12.0 and absf(float(v.f) - 54.0) < 3.0:
+			_veh(S, v)
+	LIB.bx(pt, T, 46.2, 47.6, -8.6, -7.6, 0.0, 1.2, LIB.rp(Color8(80, 88, 96)))   # stacker control console
+	wfig(S, 47.0, -6.4, 2, "act_0" if h > 0.3 and h < 0.4 else "idle")
+	_T = T
+
+
+const BAY_R0 := -5.0
+
+
+# ------------------------------------------------------------------ weapons lift room (f 16-38, r -18..0)
+## Shelving on three walls, a pick station (two slots) by the robot cart's pick spot, the shared weapons lift.
+## The lift runs both ways: it takes up what the cart loaded and brings back what the air floors return (unspent
+## loads). The small SERVICE STACKER (a mast robot) unloads the returns into storage cells A and B, later moves those
+## cells' loads to the pick slots as the cart empties them, and goes back to its charging dock in the west wall
+## between jobs. Cells A and B are empty at PH 0, so the loop closes.
+const WPN_A := Vector3(21.8, -16.7, 1.55)
+const WPN_B := Vector3(24.0, -16.7, 2.75)
+const WPN_SLOT_W := Vector2(31.0, -16.2)
+const WPN_SLOT_P := Vector2(33.8, -16.2)
+const WPN_DOCK := Vector2(17.4, -6.5)
+
+
+static func wpn_lift_z() -> float:   # up .58-.74, at the floor above .74-.8 (loads swapped for returns), down .8-.96
+	return float(trk([[0.0, 0.0], [0.58, 0.0], [0.74, 16.6], [0.8, 16.6], [0.96, 0.0], [1.0, 0.0]], false, PH))
+
+
+static func wpn_cart() -> Array:   # [f, r, yaw, load] the robot cart: wrack run .22-.38, pod run .4-.56, home .56-.18
+	var home = Vector2(31.0, -11.5)
+	var pick = Vector2(31.0, -13.5)
+	var k = keyed([[0.0, home.x, home.y, -PI * 0.5, 0.0], [0.16, home.x, home.y, -PI * 0.5, 0.0], [0.18, pick.x, pick.y, -PI * 0.5, 0.0],
+		[0.22, pick.x, pick.y, -PI * 0.5, 0.0], [0.25, 29.0, -5.0, 1.8, 0.0], [0.3, 23.2, -4.0, 2.97, 0.0], [0.34, 29.0, -5.0, -0.17, 0.0],
+		[0.38, pick.x, pick.y, -1.34, 0.0], [0.4, pick.x, pick.y, -1.34, 0.0], [0.44, 29.0, -6.5, 1.85, 0.0], [0.48, 25.6, -7.0, 3.0, 0.0],
+		[0.52, 29.0, -6.5, -0.15, 0.0], [0.56, home.x, home.y, -1.13, 0.0], [1.0, home.x, home.y, -PI * 0.5, 0.0]])
+	var load = ""
+	if PH >= 0.22 and PH < 0.3:
+		load = "wrack"
+	elif PH >= 0.4 and PH < 0.48:
+		load = "pod"
+	return [k[0], k[1], k[2], load]
+
+
+static func wpn_robot() -> Array:   # [f, r, yaw, fork z, load] the service stacker
+	var d = WPN_DOCK
+	var kk = keyed([[0.0, d.x, d.y, PI, 0.3], [0.01, d.x, d.y, PI, 0.3], [0.03, 21.0, -4.0, 0.0, 0.3], [0.05, 21.0, -4.0, 0.0, 0.3],
+		[0.07, 21.8, -6.0, -PI * 0.5, 0.3], [0.09, 21.8, -14.3, -PI * 0.5, WPN_A.z], [0.1, 21.8, -14.3, -PI * 0.5, WPN_A.z],
+		[0.12, 23.4, -7.0, 0.0, 0.3], [0.15, 23.4, -7.0, 0.0, 0.3], [0.18, 24.0, -14.3, -PI * 0.5, WPN_B.z], [0.2, 24.0, -14.3, -PI * 0.5, WPN_B.z],
+		[0.215, 19.3, -12.5, PI * 0.5, 0.3], [0.235, 19.3, -8.0, PI * 0.5, 0.3], [0.26, d.x, d.y, PI, 0.3], [0.44, d.x, d.y, PI, 0.3],
+		[0.445, 19.3, -8.0, -PI * 0.5, 0.3], [0.452, 19.3, -12.5, -PI * 0.5, 0.3], [0.46, 21.8, -14.3, -PI * 0.5, WPN_A.z], [0.47, 21.8, -14.3, -PI * 0.5, WPN_A.z], [0.5, 31.0, -13.9, -PI * 0.5, 0.35], [0.52, 31.0, -13.9, -PI * 0.5, 0.35],
+		[0.56, 24.0, -14.3, -PI * 0.5, WPN_B.z], [0.58, 24.0, -14.3, -PI * 0.5, WPN_B.z], [0.64, 33.8, -13.9, -PI * 0.5, 0.35], [0.66, 33.8, -13.9, -PI * 0.5, 0.35],
+		[0.68, 19.3, -12.5, PI * 0.5, 0.3], [0.71, 19.3, -8.0, PI * 0.5, 0.3], [0.74, d.x, d.y, PI, 0.3], [1.0, d.x, d.y, PI, 0.3]])
+	var load = ""
+	if PH >= 0.05 and PH < 0.1:
+		load = "wrack"
+	elif PH >= 0.15 and PH < 0.2:
+		load = "pod"
+	elif PH >= 0.47 and PH < 0.52:
+		load = "wrack"
+	elif PH >= 0.58 and PH < 0.66:
+		load = "pod"
+	return [kk[0], kk[1], kk[2], kk[3], load]
+
+
+static func weapons_full(S: Array) -> void:
+	var pt = M.part(S, 0.0)
+	var T = _T
+	LIB.bx(pt, T, 16.0, 38.0, -18.0, 0.0, -0.03, 0.0, LIB.rp(Color8(84, 86, 84)))
+	# the shared shaft: guide columns full height, shaft head (the floor above), the deck
+	for c in [Vector2(20.4, -9.4), Vector2(27.6, -9.4), Vector2(20.4, -0.6), Vector2(27.6, -0.6)]:
+		LIB.bx(pt, T, c.x - 0.3, c.x + 0.3, c.y - 0.3, c.y + 0.3, 0.0, 16.0, LIB.rp(Color8(40, 40, 38)))
+		LIB.bx(pt, T, c.x - 0.31, c.x + 0.31, c.y - 0.31, c.y + 0.31, 6.0, 6.5, LIB.rp(YEL))
+	LIB.bx(pt, T, 20.0, 28.0, -9.8, -0.2, 16.0, 17.4, LIB.rp(Color8(60, 58, 54)))
+	var lz = wpn_lift_z()
+	var dk = M.part(S, 1.0)
+	LIB.bx(dk, T, 20.8, 27.2, -9.0, -1.0, lz - 0.35, lz, LIB.rp(STEEL_D))
+	G._haz(dk, T, Vector3(20.8, -1.0, lz - 0.15), Vector3(27.2, -1.0, lz - 0.15), 18, Vector3(0, 1, 0))
+	G._haz(dk, T, Vector3(27.2, -9.0, lz - 0.15), Vector3(27.2, -1.0, lz - 0.15), 22, Vector3(1, 0, 0))
+	var Sl: Array = []
+	var TL = M.sub(T, Vector3(0, 0, lz))
+	if PH >= 0.3 and PH < 0.8:
+		G.munition(Sl, TL, 23.2, -4.0, 0.0, "wrack")
+	if PH >= 0.48 and PH < 0.8:
+		G.munition(Sl, TL, 25.6, -7.0, 0.0, "pod")
+	if PH >= 0.8 or PH < 0.04:   # returns riding down / waiting on the deck
+		G.munition(Sl, TL, 23.2, -4.0, 0.0, "brack")
+	if PH >= 0.8 or PH < 0.14:
+		G.munition(Sl, TL, 25.6, -7.0, 0.0, "pod")
+	for p in Sl:
+		if p.has("draw"):
+			continue
+		var nf: Array = []
+		for fc in p.f:
+			var ok := true
+			for q: Vector3 in fc.w:
+				if q.z > 16.0:
+					ok = false
+					break
+			if ok:
+				nf.append(fc)
+		p.f = nf
+	M.merge(S, Sl, 1.0)
+	# shelving: west wall (f 16.2-18.4, r -17..-9), north wall (f 18.4-28.6), east wall (f 35.6-37.8, r -14..-2):
+	# three levels of munitions, uprights and orange beams
+	var kinds = ["wrack", "brack", "pod", "belt", "nose_s", "cm", "nose_b", "nose_j"]
+	var shelves = [[16.2, 18.4, -17.0, -9.0, true], [18.4, 28.6, -17.8, -15.6, false], [35.6, 37.8, -14.0, -2.0, true]]
+	var n = 0
+	for sh in shelves:
+		var f0: float = sh[0]
+		var f1: float = sh[1]
+		var r0: float = sh[2]
+		var r1: float = sh[3]
+		var along_r: bool = sh[4]
+		for lv in 3:
+			var z = 0.25 + lv * 1.2
+			LIB.bx(pt, T, f0, f1, r0, r1, z - 0.08, z, LIB.rp(ORANGE))
+		for e in (range(int(r0), int(r1) + 1, 2) if along_r else range(int(f0), int(f1) + 1, 2)):
+			for side in ([f0, f1] if along_r else [r0, r1]):
+				if along_r:
+					LIB.bx(pt, T, side - 0.06, side + 0.06, float(e) - 0.06, float(e) + 0.06, 0.0, 3.9, LIB.rp(Color8(70, 90, 110)))
+				else:
+					LIB.bx(pt, T, float(e) - 0.06, float(e) + 0.06, side - 0.06, side + 0.06, 0.0, 3.9, LIB.rp(Color8(70, 90, 110)))
+		var cnt = int(((r1 - r0) if along_r else (f1 - f0)) / 1.9)
+		for lv2 in 3:
+			for i in cnt:
+				var c2 = (r0 + 0.95 + i * 1.9) if along_r else (f0 + 0.95 + i * 1.9)
+				var pos = Vector2((f0 + f1) * 0.5, c2) if along_r else Vector2(c2, (r0 + r1) * 0.5)
+				var zz = 0.25 + lv2 * 1.2
+				# cells A and B (north row) are the robot's working cells
+				var is_a = not along_r and absf(pos.x - WPN_A.x) < 0.96 and absf(zz - WPN_A.z) < 0.4
+				var is_b = not along_r and absf(pos.x - WPN_B.x) < 0.96 and absf(zz - WPN_B.z) < 0.4
+				if is_a or is_b:
+					continue
+				if (n * 7) % 9 != 4:
+					G.munition(S, M.sub(T, Vector3(0, 0, 0), 0.0), pos.x, pos.y, zz, kinds[n % kinds.size()])
+				n += 1
+	if PH >= 0.1 and PH < 0.47:
+		G.munition(S, T, WPN_A.x, WPN_A.y, WPN_A.z, "brack")
+	if PH >= 0.2 and PH < 0.58:
+		G.munition(S, T, WPN_B.x, WPN_B.y, WPN_B.z, "pod")
+	# pick station: two slots; the cart takes from them, the service stacker refills them
+	LIB.bx(pt, T, 29.4, 35.2, -17.4, -15.0, 0.0, 0.35, LIB.rp(Color8(90, 100, 110)))
+	if PH < 0.18 or PH >= 0.52:
+		G.munition(S, T, WPN_SLOT_W.x, WPN_SLOT_W.y, 0.35, "brack" if PH >= 0.52 else "wrack")
+	if PH < 0.36 or PH >= 0.66:
+		G.munition(S, T, WPN_SLOT_P.x, WPN_SLOT_P.y, 0.35, "pod")
+	if PH >= 0.18 and PH < 0.22:
+		var q1 = WPN_SLOT_W.lerp(Vector2(31.0, -13.5), (PH - 0.18) / 0.04)
+		G.munition(S, T, q1.x, q1.y, 0.5, "wrack")
+	if PH >= 0.36 and PH < 0.4:
+		var q2 = WPN_SLOT_P.lerp(Vector2(31.0, -13.5), (PH - 0.36) / 0.04)
+		G.munition(S, T, q2.x, q2.y, 0.5, "pod")
+	# the robot cart
+	var cw = wpn_cart()
+	V6.amr(S, T, float(cw[0]), float(cw[1]), float(cw[2]), String(cw[3]))
+	_T = T
+	# the service stacker: 1.6 x 1.0 m base, 4 m mast, forks; in-wall charging dock (west wall, r -7.8..-5.2)
+	LIB.bx(pt, T, 15.3, 16.1, -7.9, -5.1, 0.0, 2.6, LIB.rp(Color8(60, 66, 70)))
+	var charging = PH < 0.01 or (PH >= 0.26 and PH < 0.44) or PH >= 0.74
+	LIB.bx(pt, T, 16.1, 16.2, -7.0, -6.0, 0.3, 0.8, LIB.rp(Color8(70, 230, 110) if charging else Color8(60, 80, 70)))
+	LIB.bx(pt, T, 16.1, 16.2, -7.6, -5.4, 2.1, 2.4, LIB.rp(Color8(40, 120, 160)))
+	var rb = wpn_robot()
+	var Tr = M.sub(T, Vector3(float(rb[0]), float(rb[1]), 0.0), float(rb[2]))
+	var rp = M.part(S, 1.2)
+	LIB.bx(rp, Tr, -0.8, 0.8, -0.5, 0.5, 0.1, 0.55, LIB.rp(Color8(214, 178, 60)))
+	LIB.bx(rp, Tr, -0.75, -0.45, -0.4, 0.4, 0.55, 4.0, LIB.rp(Color8(60, 64, 66)))
+	LIB.bx(rp, Tr, 0.0, 1.3, -0.35, -0.25, float(rb[3]) - 0.05, float(rb[3]) + 0.05, LIB.rp(STEEL_L))
+	LIB.bx(rp, Tr, 0.0, 1.3, 0.25, 0.35, float(rb[3]) - 0.05, float(rb[3]) + 0.05, LIB.rp(STEEL_L))
+	LIB.bx(rp, Tr, -0.3, 0.05, -0.45, 0.45, float(rb[3]) - 0.1, float(rb[3]) + 0.9, LIB.rp(Color8(60, 64, 66)))
+	LIB.cylz(rp, Tr, -0.6, 0.0, 4.0, 4.2, 0.1, LIB.rp(Color8(246, 178, 60) if not charging else Color8(70, 230, 110)), 6)
+	if String(rb[4]) != "":
+		G.munition(S, Tr, 0.75, 0.0, float(rb[3]) + 0.05, String(rb[4]))
+	wfig(S, 29.0, -3.0, 1, "act_0" if PH > 0.56 and PH < 0.6 else "idle")
+	LIB.bx(pt, T, 28.6, 29.4, -2.0, -1.4, 0.0, 1.2, LIB.rp(Color8(80, 88, 96)))
+	_T = T
+
+
+# ------------------------------------------------------------------ hall details in open spaces (pass 3b)
+static func details(S: Array) -> void:
+	var pt = M.part(S, 1.0)
+	var T = _T
+	var fence = func(r: Array, gate_f: float) -> void:
+		var f = r[0]
+		while f <= r[1] + 0.01:
+			for rr in [r[2], r[3]]:
+				LIB.bx(pt, T, f - 0.05, f + 0.05, rr - 0.05, rr + 0.05, 0.0, 2.2, LIB.rp(Color8(150, 152, 150)))
+			f += 2.0
+		for rr2 in [r[2], r[3]]:
+			LIB.bx(pt, T, r[0], r[1], rr2 - 0.03, rr2 + 0.03, 2.1, 2.2, LIB.rp(Color8(150, 152, 150)))
+			M.dpoly(pt, T, [Vector3(r[0], rr2, 0.1), Vector3(r[1], rr2, 0.1), Vector3(r[1], rr2, 2.1), Vector3(r[0], rr2, 2.1)], Color(0.6, 0.62, 0.6, 0.25), Vector3(0, 1 if rr2 > r[2] else -1, 0))
+		for ff in [r[0], r[1]]:
+			LIB.bx(pt, T, ff - 0.05, ff + 0.05, r[2], r[3], 2.1, 2.2, LIB.rp(Color8(150, 152, 150)))
+		LIB.bx(pt, T, gate_f - 1.0, gate_f + 1.0, r[3] - 0.08, r[3] + 0.08, 0.0, 2.2, LIB.rp(YEL))
+	# power substation (N ramp line, f 172-190): transformers, switchgear, cable trays up to the wall
+	var ps = item("power substation")
+	fence.call(ps, 181.0)
+	for k in 3:
+		var f0 = 173.5 + k * 5.5
+		LIB.bx(pt, T, f0, f0 + 3.6, 13.0, 16.6, 0.0, 2.6, LIB.rp(Color8(96, 104, 92)))
+		for g in 5:
+			LIB.bx(pt, T, f0 + 0.3 + g * 0.65, f0 + 0.5 + g * 0.65, 16.6, 16.9, 0.3, 2.3, LIB.rp(Color8(70, 76, 70)))   # cooling fins
+		for b in 3:
+			LIB.cylz(pt, T, f0 + 0.8 + b * 1.0, 14.8, 2.6, 3.4, 0.14, LIB.rp(Color8(200, 190, 170)), 8)   # bushings
+		G._haz(pt, T, Vector3(f0, 16.61, 1.3), Vector3(f0 + 3.6, 16.61, 1.3), 8, Vector3(0, 1, 0))
+	LIB.bx(pt, T, 173.0, 189.0, 17.2, 18.2, 0.0, 2.0, LIB.rp(Color8(110, 116, 120)))   # switchgear line-up
+	for g2 in 8:
+		LIB.bx(pt, T, 173.6 + g2 * 1.95, 174.6 + g2 * 1.95, 18.21, 18.25, 1.2, 1.6, LIB.rp(Color8(70, 200, 120) if g2 % 3 else Color8(230, 170, 60)))
+	LIB.bx(pt, T, 180.0, 181.0, 12.2, 12.8, 0.0, 6.5, LIB.rp(Color8(80, 84, 86)))   # cable riser to the wall tray
+	mark(24, 181.0 / 4.0, 15.0 / 4.0, 3.5, "POWER SUBSTATION - COIL AND LIFT SUPPLY - FENCED")
+	service_point(S)
+	_T = T
+
+
+## The vehicle service point (island ramp line, f 142-165, r 53.5-60): two working bays, modelled on real heavy
+## vehicle shops and e-bus depots (owner 2026-12-11: "more functional detail, better designed").
+## LIFT BAY (f 143-152.6): four wireless MOBILE COLUMN LIFTS (yellow columns with wheel forks, synchronised, one
+## touch-screen master console) raise a ward coach 1.7 m (.06-.16) and lower it (.84-.94); while it is up a WHEEL
+## DOLLY rolls to the front-left wheel and a technician works under the vehicle with a work light; an overhead SERVICE
+## BOOM carries four HOSE REEL drops (air, oil, coolant, grease) - one hose is pulled down to the vehicle; an oil drain
+## caddy sits under the sump; a heavy TYRE CHANGER and WHEEL BALANCER (wheel spinning) stand at the bay's west end.
+## CHARGE + INSPECTION BAY (f 154.6-164.6): a ghost runner with roof contact rails under an INVERTED PANTOGRAPH
+## (top-down, as Schunk SLS 201 / ABB panto-down: a cantilever mast, the scissor head comes down onto the roof rails,
+## .08-.16, lifts .82-.9), charger power cabinet with status screen; a rail-mounted INSPECTION ARCH (camera heads
+## round the arch, light bars, tyre scanners low each side - a moving version of a drive-through underbody/tyre/body
+## scanner) runs over the parked vehicle and back while the pantograph is up (.9-1.08), over an in-floor underbody
+## camera strip. Between the bays: a FLUID ISLAND (dispensers, waste-oil tank, spill kit). Bay outlines, wheel stops,
+## drains, bollards at both bay mouths.
+static func service_point(S: Array) -> void:
+	var pt = M.part(S, 1.0)
+	var T = _T
+	var sv = item("vehicle service point")
+	var yel = Color8(222, 178, 52)
+	LIB.bx(pt, T, sv[0], sv[1], sv[2], sv[3], -0.02, 0.012, LIB.rp(Color8(118, 124, 126)))   # epoxy bay floor
+	for e in [sv[2] + 0.12, sv[3] - 0.12]:
+		M.dline(pt, T, Vector3(sv[0], e, 0.02), Vector3(sv[1], e, 0.02), yel, Vector3(0, 0, 1))
+	for bf in [143.0, 152.6, 154.4, 164.8]:
+		M.dline(pt, T, Vector3(bf, sv[2] + 0.12, 0.02), Vector3(bf, sv[3] - 0.12, 0.02), yel, Vector3(0, 0, 1))
+	for bl in [Vector2(142.5, 54.0), Vector2(142.5, 59.5), Vector2(164.9, 54.0), Vector2(164.9, 59.5)]:   # bollards
+		LIB.cylz(pt, T, bl.x, bl.y, 0.0, 1.1, 0.14, LIB.rp(yel), 8)
+		LIB.cylz(pt, T, bl.x, bl.y, 0.7, 0.85, 0.145, LIB.rp(Color8(36, 36, 34)), 8)
+	# ---------------- LIFT BAY
+	var lz = float(trk([[0.0, 0.0], [0.06, 0.0], [0.16, 1.7], [0.84, 1.7], [0.94, 0.0], [1.0, 0.0]], false, PH))
+	var vf = 148.0
+	var vr = 56.75
+	_veh(S, {"id": "a_cg_ward_coach", "f": vf, "r": vr, "z": lz, "yaw": 0.0, "pitch": 0.0})
+	_T = T
+	var cp = M.part(S, 1.3)
+	for c in [Vector2(vf - 2.6, vr - 2.05), Vector2(vf + 2.6, vr - 2.05), Vector2(vf - 2.6, vr + 2.05), Vector2(vf + 2.6, vr + 2.05)]:
+		var sg = 1.0 if c.y > vr else -1.0
+		LIB.bx(cp, T, c.x - 0.45, c.x + 0.45, c.y - 0.35, c.y + 0.35, 0.0, 0.12, LIB.rp(Color8(60, 64, 66)))   # base + castors
+		LIB.bx(cp, T, c.x - 0.3, c.x + 0.3, c.y + sg * 0.05 - 0.22, c.y + sg * 0.05 + 0.22, 0.12, 3.6, LIB.rp(yel))   # column
+		LIB.bx(cp, T, c.x - 0.32, c.x + 0.32, c.y - 0.24, c.y + 0.24, 3.6, 3.75, LIB.rp(Color8(36, 36, 34)))
+		LIB.bx(cp, T, c.x - 0.35, c.x + 0.35, c.y - sg * 0.55 - 0.25, c.y + 0.25, lz + 0.25, lz + 0.55, LIB.rp(Color8(60, 64, 66)))   # carriage + forks
+		LIB.bx(cp, T, c.x - 0.12, c.x + 0.12, c.y + sg * 0.23, c.y + sg * 0.27, 2.6, 2.9, LIB.rp(Color8(70, 230, 110) if lz > 1.6 else Color8(240, 160, 50)))   # lock lamp
+	LIB.bx(pt, T, 151.7, 152.4, 54.0, 54.9, 0.0, 1.4, LIB.rp(Color8(60, 64, 66)))   # master console
+	LIB.bx(pt, T, 151.68, 151.7, 54.1, 54.8, 0.9, 1.3, LIB.rp(SCREEN))
+	# overhead service boom with four hose reels; the air hose dropped to the vehicle while it is up
+	LIB.bx(pt, T, 143.3, 143.7, 59.3, 59.7, 0.0, 5.0, LIB.rp(Color8(70, 76, 84)))
+	LIB.bx(pt, T, 143.3, 152.0, 59.3, 59.7, 4.7, 5.0, LIB.rp(Color8(70, 76, 84)))
+	var hc = [Color8(60, 120, 200), Color8(200, 160, 40), Color8(60, 170, 90), Color8(200, 70, 50)]
+	for i in 4:
+		var hf = 145.0 + i * 1.8
+		LIB.cylf(pt, T, hf - 0.25, hf + 0.25, 0.4, 4.45, LIB.rp(hc[i]), 10, {}, -1.0, 59.5)
+		var drop = 4.0 if i > 0 else lerpf(4.0, lz + 2.6, ss2(0.18, 0.24, PH) - ss2(0.76, 0.82, PH))
+		M.dline(pt, T, Vector3(hf, 59.4, 4.25), Vector3(hf, 59.4, drop), hc[i])
+		LIB.bx(pt, T, hf - 0.08, hf + 0.08, 59.32, 59.48, drop - 0.2, drop, LIB.rp(Color8(36, 36, 34)))
+	# oil drain caddy under the sump, wheel dolly at the front-left wheel, technician with a work light underneath
+	LIB.bx(pt, T, vf + 0.4, vf + 1.4, vr - 0.5, vr + 0.5, 0.0, 0.9, LIB.rp(Color8(176, 52, 40)))
+	LIB.cylz(pt, T, vf + 0.9, vr, 0.9, 1.0, 0.45, LIB.rp(Color8(60, 64, 66)), 10)
+	var dol = lerpf(152.3, vf + 2.6, ss2(0.2, 0.28, PH) - ss2(0.72, 0.8, PH))
+	LIB.bx(pt, T, dol - 0.6, dol + 0.6, 53.65, 54.45, 0.0, 0.35, LIB.rp(Color8(200, 70, 50)))
+	LIB.bx(pt, T, dol - 0.1, dol + 0.1, 53.7, 53.85, 0.35, 1.3, LIB.rp(Color8(60, 64, 66)))
+	if lz > 1.0:
+		wfig(S, vf - 1.2, vr + 0.4, 2, "act_0" if int(PH * 48.0) % 6 < 3 else "idle")
+		LIB.bx(pt, T, vf - 0.4, vf - 0.2, vr - 0.1, vr + 0.1, 0.0, 1.0, LIB.rp(Color8(60, 64, 66)))
+		LIB.cylz(pt, T, vf - 0.3, vr, 1.0, 1.15, 0.12, LIB.rp(Color8(255, 236, 190)), 6)
+	wfig(S, 151.2, 55.6, 1, "act_0" if PH > 0.05 and PH < 0.16 else "idle")
+	# tyre changer + wheel balancer at the west end (between the tool wall and the lift columns)
+	LIB.bx(pt, T, 143.2, 144.2, 54.0, 55.0, 0.0, 0.9, LIB.rp(Color8(176, 52, 40)))
+	LIB.cylf(pt, T, 143.4, 143.9, 0.55, 1.4, LIB.rp(Color8(36, 36, 34)), 12, {}, -1.0, 54.5)
+	LIB.bx(pt, T, 143.2, 144.2, 57.9, 58.8, 0.0, 1.0, LIB.rp(Color8(60, 120, 200)))
+	var spin = int(PH * 192.0) % 4
+	LIB.cylf(pt, T, 143.35, 143.85, 0.5, 1.45, LIB.rp(Color8(36, 36, 34) if spin % 2 == 0 else Color8(48, 48, 46)), 12, {}, -1.0, 58.35)
+	# tool wall
+	LIB.bx(pt, T, 142.2, 142.9, 54.0, 59.8, 0.0, 2.2, LIB.rp(Color8(176, 52, 40)))
+	for d in 5:
+		M.dline(pt, T, Vector3(142.91, 54.2 + d * 1.1, 0.2), Vector3(142.91, 54.2 + d * 1.1, 2.1), Color8(110, 30, 26), Vector3(1, 0, 0))
+	LIB.bx(pt, T, 142.2, 142.9, 54.0, 59.8, 2.2, 3.2, LIB.rp(Color8(120, 124, 120)))
+	# ---------------- FLUID ISLAND (between the bays)
+	LIB.bx(pt, T, 152.8, 154.2, 54.0, 59.6, 0.0, 0.2, LIB.rp(Color8(60, 64, 66)))
+	for i2 in 3:
+		LIB.bx(pt, T, 153.0, 154.0, 54.3 + i2 * 1.3, 55.3 + i2 * 1.3, 0.2, 1.7, LIB.rp(hc[i2 + 1]))
+		LIB.bx(pt, T, 152.98, 153.0, 54.5 + i2 * 1.3, 55.1 + i2 * 1.3, 1.1, 1.5, LIB.rp(SCREEN))
+	LIB.cylz(pt, T, 153.5, 58.9, 0.2, 1.5, 0.5, LIB.rp(Color8(90, 96, 100)), 10)   # waste-oil tank
+	LIB.bx(pt, T, 152.9, 153.4, 59.6, 59.9, 0.0, 0.9, LIB.rp(Color8(240, 200, 40)))   # spill kit
+	# ---------------- CHARGE + INSPECTION BAY
+	var gf = 159.6
+	_veh(S, {"id": "a_cg_ghost_runner", "f": gf, "r": vr, "z": 0.0, "yaw": 0.0, "pitch": 0.0})
+	_T = T
+	var rp2 = M.part(S, 1.4)
+	for rs in [-0.5, 0.5]:   # roof contact rails on the vehicle
+		LIB.bx(rp2, T, gf - 1.4, gf + 1.4, vr + rs - 0.05, vr + rs + 0.05, 2.75, 2.85, LIB.rp(Color8(200, 170, 110)))
+	# in-floor underbody camera strip and the arch rails
+	LIB.bx(pt, T, 155.0, 164.2, vr - 0.25, vr + 0.25, 0.0, 0.03, LIB.rp(Color8(30, 34, 38)))
+	var k = 0.0
+	while k < 9.0:
+		LIB.bx(pt, T, 155.2 + k, 155.4 + k, vr - 0.1, vr + 0.1, 0.03, 0.05, LIB.rp(Color8(80, 200, 255)))
+		k += 1.0
+	for rr in [54.1, 59.4]:
+		LIB.bx(pt, T, 154.8, 164.4, rr - 0.1, rr + 0.1, 0.0, 0.08, LIB.rp(STEEL_L))
+	# the inspection arch: parked at the bay's west end; runs over the vehicle and back while the pantograph is up
+	var af = float(trk([[0.08, 155.4], [0.9, 155.4], [0.99, 164.0], [1.08, 155.4]], false, PH))
+	var ap = M.part(S, 2.1)
+	for rr2 in [54.1, 59.4]:
+		LIB.bx(ap, T, af - 0.5, af + 0.5, rr2 - 0.25, rr2 + 0.25, 0.08, 0.5, LIB.rp(Color8(60, 64, 66)))   # rail truck
+		LIB.bx(ap, T, af - 0.18, af + 0.18, rr2 - 0.18, rr2 + 0.18, 0.5, 4.0, LIB.rp(Color8(214, 216, 208)))
+		for z in [0.4, 1.4, 2.4, 3.4]:   # camera heads and light bars
+			LIB.bx(ap, T, af - 0.12, af + 0.12, rr2 - signf(rr2 - vr) * 0.3 - 0.08, rr2 - signf(rr2 - vr) * 0.3 + 0.08, z, z + 0.2, LIB.rp(Color8(36, 40, 44)))
+			LIB.bx(ap, T, af + 0.19, af + 0.21, rr2 - 0.14, rr2 + 0.14, z - 0.3, z + 0.3, LIB.rp(Color8(230, 240, 255)))
+		LIB.bx(ap, T, af - 0.3, af + 0.3, rr2 - signf(rr2 - vr) * 0.6 - 0.2, rr2 - signf(rr2 - vr) * 0.6 + 0.2, 0.1, 0.6, LIB.rp(Color8(36, 40, 44)))   # tyre scanner
+	LIB.bx(ap, T, af - 0.2, af + 0.2, 53.9, 59.6, 4.0, 4.4, LIB.rp(Color8(214, 216, 208)))
+	for q in 5:
+		LIB.bx(ap, T, af - 0.1, af + 0.1, 55.0 + q * 0.9, 55.2 + q * 0.9, 3.8, 4.0, LIB.rp(Color8(36, 40, 44)))
+	M.dline(ap, T, Vector3(af - 0.21, 54.2, 3.95), Vector3(af - 0.21, 59.3, 3.95), Color8(80, 200, 255), Vector3(-1, 0, 0))
+	# inverted pantograph: cantilever mast at the bay mouth, the scissor head down onto the roof rails
+	var mp = M.part(S, 2.2)
+	LIB.bx(mp, T, gf - 0.3, gf + 0.3, 59.7, 60.0, 0.0, 6.3, LIB.rp(Color8(80, 84, 86)))   # mast at the bay edge
+	LIB.bx(mp, T, gf - 0.25, gf + 0.25, vr - 0.3, 60.0, 6.0, 6.3, LIB.rp(Color8(80, 84, 86)))   # cantilever
+	LIB.bx(mp, T, gf - 0.7, gf + 0.7, vr - 0.5, vr + 0.5, 5.6, 6.0, LIB.rp(Color8(60, 64, 66)))
+	var hz = float(trk([[0.0, 4.6], [0.08, 4.6], [0.16, 2.9], [0.82, 2.9], [0.9, 4.6], [1.0, 4.6]], false, PH))
+	for sx in [-1.0, 1.0]:
+		LIB.rod(mp, T, Vector3(gf + sx * 0.5, vr, 5.6), Vector3(gf - sx * 0.5, vr, hz + 0.15), 0.05, LIB.rp(Color8(60, 64, 66)), 4)
+	LIB.bx(mp, T, gf - 1.0, gf + 1.0, vr - 0.65, vr + 0.65, hz, hz + 0.15, LIB.rp(Color8(200, 170, 110)))   # contact head
+	var charging = PH >= 0.16 and PH < 0.82
+	LIB.bx(mp, T, gf - 0.15, gf + 0.15, vr - 0.68, vr - 0.66, hz + 0.02, hz + 0.13, LIB.rp(Color8(70, 230, 110) if charging and int(PH * 48.0) % 4 < 2 else Color8(240, 160, 50)))
+	# charger power cabinet (beside the mast), cable trench to the mast
+	LIB.bx(pt, T, 163.4, 164.2, 59.0, 59.9, 0.0, 2.1, LIB.rp(Color8(96, 104, 110)))
+	LIB.bx(pt, T, 163.38, 163.4, 59.1, 59.8, 1.2, 1.8, LIB.rp(Color8(70, 200, 230) if charging else Color8(40, 60, 70)))
+	wfig(S, 157.0, 59.3, 3, "act_0" if int(PH * 48.0) % 10 < 5 else "idle")
+	mark(26, 153.4 / 4.0, 57.0 / 4.0, 6.5, "VEHICLE SERVICE POINT - LIFT BAY (4 MOBILE COLUMN LIFTS, HOSE REELS, WHEEL DOLLY, TYRE CHANGER, BALANCER) | FLUID ISLAND | CHARGE + INSPECTION BAY (INVERTED PANTOGRAPH, ROLLING SCAN ARCH)")

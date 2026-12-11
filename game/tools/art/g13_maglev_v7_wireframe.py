@@ -92,7 +92,12 @@ ITEMS = [
     ("inspection arch S bay lane", 76, 78, 85.4, 93.6, "overhead", "arch", "scanner arch: every vehicle off A2's swap bays"),
     ("storage module", 44, 86, -36, 0, "behind", "module", "unlockable: vehicle stacker (W) + pallet high-bay (E), shared shuttle aisle"),
     ("weapons lift room", 16, 38, -18, 0, "behind", "module", "compact 22 x 18 m; its shaft is the air wing's shared weapons lift (x 20.4-27.6, y -9.4 to -0.6), extended down one floor"),
-    ("air transfer hangar", 90, 152, -48, 0, "behind", "module", "unlockable: stalls, re-wing station, small launch tube"),
+    ("air transfer hangar", 90, 152, -64, 0, "behind", "module", "unlockable: stalls, re-wing station, small launch tube, parts store (made 16 m deeper, owner 2026-12-11)"),
+    ("hangar parts store", 90, 152, -64, -48, "behind-in", "room", "two rack rows (wing panels, engines, pods) with an aisle for the mobile stacker robot; its charging dock is in the north wall"),
+    ("stacker returns lift", 44, 48, -34, -25, "behind-in", "lift", "vehicles come back up into the stacker from the underpass (spur below); the stacker crane puts them away"),
+    ("stacker returns spur", 24, 48, -36, 6, "below", "road", "6.5 m down: from the W underpass's north end to the returns lift"),
+    ("vehicle service point", 142, 165, 53.5, 60, "surface", "detail", "two working bays in the island ramp line east of the E crossover: lift bay (scissor lift, wheel-service robot on a floor rail, underbody lights) and charge + diagnostics bay (overhead charge gantry with a roof connector, scan bar); tool wall, tyre rack, consoles"),
+    ("power substation", 172, 190, 12, 18.5, "surface", "detail", "fenced: transformers and switchgear for the coils and lifts"),
     ("small launch tube", 96, 114, -44, -26, "behind-in", "tube", "jets + helicopters; auto or player-selected launches; moved west 2026-12-11 so the vestibule's inner door opens onto the re-wing bay"),
     ("re-wing bay", 122, 152, -48, -26, "behind-in", "room", "the cart arrives through the vestibule's inner door; the re-wing gantry puts the wings back on"),
     ("hangar stalls", 90, 120, -24, 0, "behind-in", "room", "two stalls for ready airframes, wings on; they taxi north-west to the small launch tube"),
@@ -289,7 +294,7 @@ for i in range(-1, 5):
     label((a + b) / 2, 65.6, BAYS_A2[i + 1], f10, (255, 225, 140))
 label(66, 24.0, "platform: 6 car slots x 18.6 m = 111.6 m (f 11.4-123)", f10, (255, 225, 140))
 
-KC = {"post": ((90, 90, 90, 255), (200, 200, 200, 255)), "booth": ((60, 110, 140, 220), (140, 210, 255, 255)), "arch": ((0, 0, 0, 0), (255, 200, 90, 255)), "bridge": ((200, 120, 60, 90), (255, 170, 90, 255)), "room": ((44, 52, 62, 255), (160, 170, 180, 255)), "crossing": ((0, 0, 0, 0), (90, 230, 250, 255)), "lift": ((60, 140, 90, 200), (120, 240, 160, 255)), "tunnel": ((90, 90, 90, 40), (200, 200, 200, 255)),
+KC = {"detail": ((120, 100, 60, 200), (240, 200, 120, 255)), "post": ((90, 90, 90, 255), (200, 200, 200, 255)), "booth": ((60, 110, 140, 220), (140, 210, 255, 255)), "arch": ((0, 0, 0, 0), (255, 200, 90, 255)), "bridge": ((200, 120, 60, 90), (255, 170, 90, 255)), "room": ((44, 52, 62, 255), (160, 170, 180, 255)), "crossing": ((0, 0, 0, 0), (90, 230, 250, 255)), "lift": ((60, 140, 90, 200), (120, 240, 160, 255)), "tunnel": ((90, 90, 90, 40), (200, 200, 200, 255)),
       "ramp": ((60, 120, 170, 230), (130, 200, 255, 255)), "table": ((120, 70, 130, 200), (230, 150, 255, 255)),
       "track": ((28, 30, 36, 255), (225, 230, 240, 255)), "crane": ((200, 80, 60, 90), (255, 130, 100, 255)),
       "pad": ((40, 160, 180, 70), (90, 230, 250, 255)), "module": ((44, 52, 62, 255), (210, 220, 230, 255)),

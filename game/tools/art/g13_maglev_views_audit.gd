@@ -28,7 +28,7 @@ func test(view: String, k: int, movers: Array, fixed: Array) -> void:
 		for s in fixed:
 			pairs += 1
 			if A.overlap(m[1], s[1]) and not (m[2] as Array).has(String(s[0])):
-				bad.append("%s f%d: %s over %s" % [view, k, m[0], s[0]])
+				bad.append("%s s%d: %s over %s" % [view, k, m[0], s[0]])
 		for j in range(i + 1, movers.size()):
 			var o: Array = movers[j]
 			pairs += 1
@@ -37,8 +37,8 @@ func test(view: String, k: int, movers: Array, fixed: Array) -> void:
 
 
 func _init() -> void:
-	for k in 48:
-		F.PH = float(k) / 48.0
+	for k in 192:   # four samples per frame: the robots' paths between frames are checked too
+		F.PH = float(k) / 192.0
 		rooms(k)
 		heavy(k)
 		throat(k)
@@ -80,10 +80,30 @@ func rooms(k: int) -> void:
 		var rw = RM._rewing()
 		var hl = 8.15
 		movers.append(["re-wing airframe", ob(RM.RW, hl, 2.6, float(rw.yaw)), ["hall cart + airframe", "tube cradle"]])
-	var h = fmod(F.PH, 0.5) / 0.5
-	var sr = lerpf(RM.BAY_R, -27.0, F.ss2(0.06, 0.16, h))
-	sr = lerpf(sr, RM.BAY_R, F.ss2(0.3, 0.44, h))
-	movers.append(["stacker shuttle", rp(51.4, 56.6, sr - 4.6, sr + 4.6), []])
+	# hangar parts store: racks, dock, port bed; the mobile stacker robot
+	for q2 in [[92.0, 98.0, -63.5, -61.0], [102.0, 148.0, -63.5, -61.0], [96.0, 146.0, -57.2, -54.8], [90.2, 91.7, -34.0, -32.0], [98.6, 101.4, -64.6, -63.8]]:
+		fixed.append(["parts store %s" % str(q2), rp(q2[0], q2[1], q2[2], q2[3])])
+	var hr = RM.hr_robot()
+	movers.append(["hangar stacker robot", ob(Vector2(hr[0], hr[1]), 1.0, 0.7, float(hr[2])), []])
+	# weapons room: shaft columns, shelving, pick station, console, dock; the robot cart and the service stacker
+	var wfix = [[20.1, 20.7, -9.7, -9.1], [27.3, 27.9, -9.7, -9.1], [20.1, 20.7, -0.9, -0.3], [27.3, 27.9, -0.9, -0.3],
+		[16.2, 18.4, -17.0, -9.0], [18.4, 28.6, -17.8, -15.6], [35.6, 37.8, -14.0, -2.0], [29.4, 35.2, -17.4, -15.0], [28.6, 29.4, -2.0, -1.4], [15.3, 16.1, -7.9, -5.1]]
+	for q3 in wfix:
+		fixed.append(["weapons room %s" % str(q3), rp(q3[0], q3[1], q3[2], q3[3])])
+	var cw = F.wpn_cart()
+	movers.append(["weapons robot cart", ob(Vector2(cw[0], cw[1]), 0.9, 0.6, float(cw[2])), []])
+	var ms = F.wpn_robot()
+	movers.append(["service stacker", ob(Vector2(ms[0], ms[1]), 0.8, 0.5, float(ms[2])), []])
+	# vehicle stacker: rack uprights, returns lift pit edge, console; the vehicle on the I/O conveyor
+	for e in [44.0, 48.0, 52.0, 56.0, 60.0, 64.0]:
+		for rr2 in [-34.0, -25.0, -19.0, -10.0]:
+			if not (e < 47.0 and rr2 < -30.0):
+				fixed.append(["stacker upright", rp(e - 0.15, e + 0.15, rr2 - 0.15, rr2 + 0.15)])
+	fixed.append(["stacker console", rp(46.2, 47.6, -8.6, -7.6)])
+	var hs = F.stk_half()
+	if float(hs[1]) >= 0.34:
+		var vr = lerpf(F.STK_S, F.BAY_R0, F.ss2(0.4, 0.6, float(hs[1])))
+		movers.append(["vehicle on the I/O conveyor", ob(Vector2(54.0, vr), 3.85, 1.5, PI * 0.5), ["stacker upright"] if vr < -9.0 else []])
 	test("rooms", k, movers, fixed)
 
 

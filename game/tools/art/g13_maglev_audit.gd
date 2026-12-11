@@ -72,7 +72,8 @@ func statics() -> Array:   # [name, poly, kind]
 		out.append([q[0], rect_poly([152.0, 190.0, float(q[1]) - G.TW, float(q[1]) + G.TW]), "trough"])
 	for n in ["T1 transfer table", "T2 transfer table", "terminal lift", "main lift", "main stairs", "station control booth",
 			"bridge support N", "bridge support island N", "bridge support island S", "bridge support S",
-			"W ramp N", "W ramp island", "W ramp S", "E ramp N", "E ramp island", "E ramp S"]:
+			"W ramp N", "W ramp island", "W ramp S", "E ramp N", "E ramp island", "E ramp S",
+			"vehicle service point", "power substation"]:
 		out.append([n, rect_poly(it.call(n)), "ramp" if n.contains("ramp") else ("lift" if n == "terminal lift" else "fixed")])
 	for n in ["inspection arch module lane", "inspection arch S bay lane"]:
 		var a: Array = it.call(n)

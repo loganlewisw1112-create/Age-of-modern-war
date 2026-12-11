@@ -707,12 +707,82 @@
     152
    ],
    "r": [
-    -48,
+    -64,
     0
    ],
    "level": "behind",
    "kind": "module",
-   "note": "unlockable: stalls, re-wing station, small launch tube"
+   "note": "unlockable: stalls, re-wing station, small launch tube, parts store (made 16 m deeper, owner 2026-12-11)"
+  },
+  {
+   "id": "hangar parts store",
+   "f": [
+    90,
+    152
+   ],
+   "r": [
+    -64,
+    -48
+   ],
+   "level": "behind-in",
+   "kind": "room",
+   "note": "two rack rows (wing panels, engines, pods) with an aisle for the mobile stacker robot; its charging dock is in the north wall"
+  },
+  {
+   "id": "stacker returns lift",
+   "f": [
+    44,
+    48
+   ],
+   "r": [
+    -34,
+    -25
+   ],
+   "level": "behind-in",
+   "kind": "lift",
+   "note": "vehicles come back up into the stacker from the underpass (spur below); the stacker crane puts them away"
+  },
+  {
+   "id": "stacker returns spur",
+   "f": [
+    24,
+    48
+   ],
+   "r": [
+    -36,
+    6
+   ],
+   "level": "below",
+   "kind": "road",
+   "note": "6.5 m down: from the W underpass's north end to the returns lift"
+  },
+  {
+   "id": "vehicle service point",
+   "f": [
+    142,
+    165
+   ],
+   "r": [
+    53.5,
+    60
+   ],
+   "level": "surface",
+   "kind": "detail",
+   "note": "two working bays in the island ramp line east of the E crossover: lift bay (scissor lift, wheel-service robot on a floor rail, underbody lights) and charge + diagnostics bay (overhead charge gantry with a roof connector, scan bar); tool wall, tyre rack, consoles"
+  },
+  {
+   "id": "power substation",
+   "f": [
+    172,
+    190
+   ],
+   "r": [
+    12,
+    18.5
+   ],
+   "level": "surface",
+   "kind": "detail",
+   "note": "fenced: transformers and switchgear for the coils and lifts"
   },
   {
    "id": "small launch tube",
@@ -920,7 +990,7 @@
   {
    "check": "no two surface items overlap",
    "pass": true,
-   "evidence": "0 overlaps among 20 surface items"
+   "evidence": "0 overlaps among 22 surface items"
   },
   {
    "check": "every bay opens straight onto a road (no ramp in between)",
