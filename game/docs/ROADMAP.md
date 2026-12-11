@@ -222,7 +222,7 @@ with storage and backups; specialized research; geological discoveries (natural 
 structures and unknown materials; four material origins: extraterrestrial, lost advanced human, ancient nonhuman,
 unresolved); custom vehicle design (save / produce / retrofit variants; all twelve MB borer classes are
 built in G12, owner 2026-12-02); enemy
-attacks on logistics and research. Tests LIFE-01, LOG-01..02.
+attacks on logistics and research. Tests LIFE-01, LOG-01..02. Owner additions: the underground air wing (2026-12-08, slice 5) and the surface strike group (2026-12-10, slice 8: Anvil Dropship family, Juggernaut and its R&D Hangar, UGV fleet with UGV Works and UGV Bay; art approved, nothing built). [Scope, nine slices](G13_SCOPE.md).
 
 ## G13.1 "Living Front" — the approved one-pager ideas [PLAN APPROVED 2026-12-06]
 
@@ -237,7 +237,7 @@ The owner placed this slice between G13 and G14 on 2026-12-06. It holds the 99 o
 Distinct playable mechanics for every stage and every faction, with full skirmish parity: Stages 1–6 (Scattered
 Survivors → Industrial Revival), Stages 11–13 (Synthetic → Distributed → Apex). **Shadow Coalition** early/late stage
 bands **moved to G10** (owner 2026-11-23); G14 covers **other factions'** 1–6 and 11–13 only. UNDERSTRIKE's 13-stage
-unlock bands (early shelters, mechanized bunkers, advanced boring later).
+unlock bands (early shelters, mechanized bunkers, advanced boring later). Owner addition, 2026-12-10: 14 new Machine units (Harrower, Warbeast, Drillfang, Grinder, Borer, Rift, Relay, Jammer, Skitters, Wasps, Shrike, Mantis, Pavise, Mantlet); art approved, no data or code. [Scope, started with the Machine units](G14_SCOPE.md).
 
 ## G15 "Inheritance" — the 13-chapter campaign (`CAMPAIGN_VISION.md` Part 1)
 
