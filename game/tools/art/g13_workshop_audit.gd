@@ -140,7 +140,7 @@ func veh_box(name: String, c: Vector2, yaw: float, f0: float, f1: float, half_w:
 
 
 func amr_box() -> Array:
-	var a = W.amr_pose()
+	var a = W.amr_pose() if W.running() else {"p": W.COUNTER, "yaw": PI * 0.5, "load": false}
 	var p: Vector2 = a.p
 	var c = absf(cos(float(a.yaw)))
 	var s = absf(sin(float(a.yaw)))
@@ -154,7 +154,7 @@ func hall(k: int) -> Array:
 	var S: Array = []
 	for part in [["wash", W.wash_bay], ["bay1", W.bay1], ["bay2", W.bay2], ["bays34", W.bays34], ["crane", W.crane],
 			["powerpack", W.powerpack_shop], ["cell", W.test_cell], ["parts", W.parts_store], ["track", W.track_shop],
-			["office", W.office], ["amr", W.amr_run]]:
+			["office", W.office], ["amr", W.amr_run], ["emergency", W.emergency_ws], ["shutdown", W.shutdown_ws]]:
 		K.REC_SRC = part[0]
 		(part[1] as Callable).call(S)
 	K.REC_SRC = "walls"
@@ -174,7 +174,9 @@ func rooms(k: int) -> Array:
 	var items = hall(k)
 	K.REC = []
 	var S: Array = []
-	var t: Array = WR.spec().tubes
+	var st = W.STATE
+	var t: Array = WR.spec().tubes   # spec() resets the state to run: put it back
+	W.STATE = st
 	K.REC_SRC = "north"
 	WR._north(S, t[5])
 	K.REC_SRC = "west"
@@ -190,20 +192,22 @@ func _init() -> void:
 	var selftest = OS.get_cmdline_user_args().has("--selftest")
 	K.REC_ON = true
 	K.REC_ONLY = true
-	for view in ["workshop", "workshop_rooms"]:
+	for vs in [["workshop", "run"], ["workshop_rooms", "run"], ["workshop", "emergency"], ["workshop_rooms", "emergency"], ["workshop", "shutdown"], ["workshop_rooms", "shutdown"]]:
+		var view: String = vs[0] + "/" + vs[1]
+		W.STATE = vs[1]
 		var samples: Array = []
 		var count = {}
 		for k in N:
 			var ph = float(k) / float(N)
 			K.PH = ph
 			K._T = K.M.pose(K.ORG, 0.0)
-			var it = hall(k) if view == "workshop" else rooms(k)
-			if selftest and view == "workshop":   # deliberate faults: a crate left in the AMR's lane (all loop), a person inside the Badger (one sample)
+			var it = hall(k) if vs[0] == "workshop" else rooms(k)
+			if selftest and view == "workshop/run":   # deliberate faults: a crate left in the AMR's lane (all loop), a person inside the Badger (one sample)
 				it.append([11.9, 12.1, 8.5, 8.7, 0.0, 0.8, "selftest:crate"])
 				if k == 50:
 					it.append([13.05, 13.15, 3.0, 3.1, 0.0, 1.8, "selftest:person"])
-			if selftest and view == "workshop_rooms" and k == 60:   # a person inside the POL store's bulk tank
-				it.append([9.95, 10.05, -6.05, -5.95, 0.0, 1.8, "selftest:person in tank"])
+			if selftest and view == "workshop_rooms/run" and k == 60:   # a person inside the POL store's bulk tank
+				it.append([9.95, 10.05, -6.05, -5.95, 0.0, 1.8, "selftest_in_tank:person"])
 			samples.append(it)
 			var seen = {}
 			for bb in it:
@@ -218,6 +222,7 @@ func _init() -> void:
 			scan(view, k, samples[k])
 	K.REC_ON = false
 	K.REC_ONLY = false
+	W.STATE = "run"
 	var tally = {"MOVING": 0, "CROSS": 0, "DEEP": 0}
 	for pk in found:
 		tally[String(found[pk]).split(" ")[0]] += 1

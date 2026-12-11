@@ -139,15 +139,16 @@ static func _wash_plant(S: Array, pt: Dictionary) -> void:
 	cz(pt, 6.5, -4.2, 0.0, 2.2, 0.9, Color8(120, 150, 170), 12)   # sand filter
 	for px in [6.35, 6.8]:   # recycle pumps (alternate) and the sludge skip
 		bx(pt, px - 0.15, px + 0.15, -3.55, -3.3, 0.0, 0.6, Color8(60, 120, 200))
-		lamp(pt, px, -3.29, 0.65, (px < 6.5) == (PH < 0.5))
+		lamp(pt, px, -3.29, 0.65, running() and (px < 6.5) == (PH < 0.5))
 	bx(pt, 7.15, 7.55, -3.75, -3.35, 0.0, 0.9, Color8(120, 90, 60))
 	rod(pt, Vector3(6.5, -4.2, 2.2), Vector3(6.5, -4.2, 2.6), 0.06, Color8(70, 130, 210))
 	ln(pt, Vector3(6.5, -4.2, 2.6), Vector3(7.5, -2.0, 2.6), Color8(70, 130, 210))
-	for k in 4:   # clean water heading back to the gantry
+	for k in (4 if running() else 0):   # clean water heading back to the gantry
 		var u = fposmod(PH * 4.0 + k * 0.25, 1.0)
 		var p = Vector3(6.5, -4.2, 2.62).lerp(Vector3(7.5, -2.0, 2.62), u)
 		ln(pt, p, p + Vector3(0.1, 0.2, 0.0), Color8(200, 230, 255))
-	fig(S, WORKER, 6.9, -4.7, 4, "act_0" if int(PH * 32.0) % 6 < 3 else "idle")
+	if running():
+		fig(S, WORKER, 6.9, -4.7, 4, "act_0" if int(PH * 32.0) % 6 < 3 else "idle")
 
 
 static func _pol(S: Array, pt: Dictionary) -> void:
@@ -170,13 +171,19 @@ static func _pol(S: Array, pt: Dictionary) -> void:
 		bx(pt, sx - 0.05, sx + 0.05, -5.0, -4.6, 0.0, 0.3, STEEL_D)
 	bx(pt, 10.6, 11.3, -4.9, -4.5, 0.0, 0.7, Color8(60, 100, 160))   # pump skid
 	for k in 3:
-		var on = (k + int(PH * 6.0)) % 3 != 0
+		var on = running() and (k + int(PH * 6.0)) % 3 != 0
 		lamp(pt, 10.75 + k * 0.22, -4.49, 0.75, on)
 	rod(pt, Vector3(10.9, -4.7, 0.7), Vector3(10.9, -4.7, 4.0), 0.06, STEEL_L)
 	ln(pt, Vector3(10.9, -4.7, 4.0), Vector3(10.9, -1.0, 4.0), STEEL_L)   # to the bay reels
 	for d in 6:   # drum racks by the door
 		cz(pt, 9.3 + (d % 3) * 0.2, -3.6 - (d / 3) * 0.25, 0.0, 0.9, 0.3, Color8(60, 90, 150), 10)
-	fig(S, WORKER, 10.6, -4.2, 4, "act_0" if int(PH * 32.0 + 3.0) % 8 < 3 else "idle")
+	if running():
+		fig(S, WORKER, 10.6, -4.2, 4, "act_0" if int(PH * 32.0 + 3.0) % 8 < 3 else "idle")
+	if STATE == "emergency":   # foam deluge over the bulk tanks
+		for k in 10:
+			glow(pt, Vector3(9.3 + 1.9 * fposmod(k * 0.37 + PH, 1.0), -6.6 + 1.3 * (0.5 + 0.5 * sin(TAU * (k * 0.61 + PH))), 0.6 + 0.25 * (k % 5)), 1.0, Color(0.95, 0.95, 0.9, 0.35))
+	if STATE == "shutdown":
+		bx(pt, 10.6, 10.75, -4.47, -4.44, 0.3, 0.6, RED)   # pump skid locked out
 
 
 static func _weld(S: Array, pt: Dictionary) -> void:
@@ -186,31 +193,36 @@ static func _weld(S: Array, pt: Dictionary) -> void:
 	# plasma table, its gantry travelling the plate, the torch spark
 	bx(pt, 12.3, 14.0, -6.8, -5.8, 0.0, 0.85, Color8(70, 70, 70))
 	bx(pt, 12.35, 13.95, -6.75, -5.85, 0.85, 0.88, Color8(150, 150, 146))   # plate
-	var gx = 12.45 + 1.4 * (0.5 - 0.5 * cos(TAU * PH))
+	var gx = 12.45 + 1.4 * (0.5 - 0.5 * cos(TAU * PH)) if running() else 12.45
 	for gy in [-6.85, -5.75]:
 		bx(pt, gx - 0.05, gx + 0.05, gy - 0.03, gy + 0.03, 0.85, 1.6, Color8(220, 170, 40))
 	bx(pt, gx - 0.06, gx + 0.06, -6.85, -5.75, 1.6, 1.7, Color8(220, 170, 40))
 	var ty = -6.3 + 0.35 * sin(TAU * PH * 2.0)
 	rod(pt, Vector3(gx, ty, 1.0), Vector3(gx, ty, 1.6), 0.03, STEEL_D)
-	glow(pt, Vector3(gx, ty, 0.92), 0.4, Color(0.7, 0.85, 1.0, 0.6 if int(PH * 64.0) % 2 == 0 else 0.35))
+	if running():
+		glow(pt, Vector3(gx, ty, 0.92), 0.4, Color(0.7, 0.85, 1.0, 0.6 if int(PH * 64.0) % 2 == 0 else 0.35))
 	# two welding bays behind red screens, fume arms, arc flashes
 	for by in [-6.8, -5.4]:
 		bx(pt, 14.15, 14.2, by, by + 1.2, 0.0, 1.9, Color8(180, 50, 40))
 		bx(pt, 14.2, 15.45, by + 1.17, by + 1.2, 0.0, 1.9, Color8(180, 50, 40))
 		bx(pt, 14.6, 15.2, by + 0.2, by + 0.6, 0.0, 0.85, Color8(80, 80, 80))   # weld table
 		ln(pt, Vector3(15.4, by + 0.1, 2.6), Vector3(15.0, by + 0.4, 1.4), Color8(220, 170, 40))
-		var arc = int(PH * 64.0 + by * 3.0) % 3 != 0
-		fig(S, MECH, 14.9, by + 0.85, 0, "act_0" if arc else "idle")
+		var arc = running() and int(PH * 64.0 + by * 3.0) % 3 != 0
+		if running():
+			fig(S, MECH, 14.9, by + 0.85, 0, "act_0" if arc else "idle")
 		if arc:
 			glow(pt, Vector3(14.9, by + 0.45, 1.0), 0.5, Color(0.75, 0.85, 1.0, 0.6))
 	# press brake (ram strokes) and the plate rack by the door
 	bx(pt, 12.3, 13.6, -4.6, -4.2, 0.0, 1.0, STEEL_D)
 	bx(pt, 12.3, 12.4, -4.6, -4.2, 1.0, 2.4, STEEL_D)
 	bx(pt, 13.5, 13.6, -4.6, -4.2, 1.0, 2.4, STEEL_D)
-	var ram = 1.9 - 0.6 * maxf(0.0, sin(TAU * PH * 3.0))
+	var ram = 1.9 - 0.6 * maxf(0.0, sin(TAU * PH * 3.0)) if running() else 1.9
 	bx(pt, 12.45, 13.45, -4.45, -4.35, ram, 2.3, Color8(200, 200, 196))
 	bx(pt, 14.6, 15.4, -3.9, -3.25, 0.0, 1.6, Color8(120, 90, 60))
-	fig(S, MECH, 12.95, -3.85, 4, "act_0" if sin(TAU * PH * 3.0) > 0.3 else "idle")
+	if running():
+		fig(S, MECH, 12.95, -3.85, 4, "act_0" if sin(TAU * PH * 3.0) > 0.3 else "idle")
+	if STATE == "shutdown":
+		bx(pt, 15.3, 15.45, -6.0, -5.95, 1.0, 1.3, RED)   # gas manifold closed and tagged
 
 
 static func _battery(S: Array, pt: Dictionary) -> void:
@@ -233,12 +245,13 @@ static func _battery(S: Array, pt: Dictionary) -> void:
 	rod(pt, Vector3(16.15, -3.5, 0.0), Vector3(16.15, -3.5, 1.1), 0.05, Color8(60, 170, 80))
 	cz(pt, 16.15, -3.5, 1.1, 1.15, 0.15, YEL, 8)
 	bx(pt, 18.5, 18.85, -3.6, -3.25, 0.0, 0.9, YEL)
-	var u = float(trk([[0.0, 0.0], [0.1, 0.0], [0.4, 1.0], [0.6, 1.0], [0.9, 0.0], [1.0, 0.0]]))
+	var u = float(trk([[0.0, 0.0], [0.1, 0.0], [0.4, 1.0], [0.6, 1.0], [0.9, 0.0], [1.0, 0.0]])) if running() else 0.0
 	var cp = Vector2(17.0, -4.95).lerp(Vector2(17.5, -3.6), u)
 	bx(pt, cp.x - 0.2, cp.x + 0.2, cp.y - 0.12, cp.y + 0.12, 0.1, 0.6, Color8(200, 60, 50))
 	bx(pt, cp.x - 0.15, cp.x + 0.15, cp.y - 0.1, cp.y + 0.1, 0.6, 0.95, Color8(40, 40, 40))
-	var moving = (PH >= 0.1 and PH < 0.4) or (PH >= 0.6 and PH < 0.9)
-	fig(S, MECH, cp.x + 0.3, cp.y + 0.05, 5 if u < 0.5 else 1, ("walk_%d" % (int(PH * 64.0) % 6)) if moving else "idle")
+	var moving = running() and ((PH >= 0.1 and PH < 0.4) or (PH >= 0.6 and PH < 0.9))
+	if running():
+		fig(S, MECH, cp.x + 0.3, cp.y + 0.05, 5 if u < 0.5 else 1, ("walk_%d" % (int(PH * 64.0) % 6)) if moving else "idle")
 
 
 # ================================================================== west cut
@@ -260,16 +273,19 @@ static func _compressors(S: Array, pt: Dictionary) -> void:
 	room_walls(pt, r, "e", 1.0, 3.0)
 	for c in [[0.8, 1.6, true], [2.2, 3.0, false]]:   # duty + standby screw compressors (fan on top)
 		bx(pt, -6.6, -5.4, c[0], c[1], 0.0, 1.8, Color8(60, 110, 170))
-		var fa = TAU * PH * 10.0 if c[2] else 0.0
+		var fa = TAU * PH * 10.0 if c[2] and STATE != "shutdown" else 0.0
 		for bl in 3:
 			ln(pt, Vector3(-6.0, (c[0] + c[1]) * 0.5, 1.81), Vector3(-6.0 + 0.2 * cos(fa + TAU * bl / 3.0), (c[0] + c[1]) * 0.5 + 0.2 * sin(fa + TAU * bl / 3.0), 1.81), Color8(30, 30, 30))
-		lamp(pt, -5.35, (c[0] + c[1]) * 0.5, 1.5, c[2])
+		lamp(pt, -5.35, (c[0] + c[1]) * 0.5, 1.5, c[2] and STATE != "shutdown")
 	bx(pt, -4.9, -4.3, 0.8, 1.6, 0.0, 2.0, Color8(200, 204, 206))   # refrigerated dryer
 	cz(pt, -4.6, 2.9, 0.0, 3.0, 0.8, Color8(190, 70, 60), 12)        # receiver
 	bx(pt, -4.0, -3.6, 0.7, 1.0, 0.0, 1.6, Color8(150, 156, 160))   # filter set
 	rod(pt, Vector3(-3.8, 0.85, 1.6), Vector3(-3.8, 0.85, 3.6), 0.07, STEEL_L)
 	ln(pt, Vector3(-3.8, 0.85, 3.6), Vector3(-1.0, 2.0, 3.6), STEEL_L)   # air main to the hall
-	fig(S, WORKER, -4.4, 2.0, 2, "act_0" if int(PH * 32.0) % 6 < 2 else "idle")
+	if STATE != "emergency":   # shutdown: the tech locks the compressors out
+		fig(S, WORKER, -4.4, 2.0, 2, "act_0" if STATE == "shutdown" or int(PH * 32.0) % 6 < 2 else "idle")
+	if STATE == "shutdown":
+		bx(pt, -5.38, -5.34, 1.0, 1.3, 0.8, 1.2, RED)
 
 
 static func _paint_booth(S: Array, pt: Dictionary) -> void:
@@ -284,6 +300,8 @@ static func _paint_booth(S: Array, pt: Dictionary) -> void:
 	var a = TAU * PH
 	var p1 = Vector2(-6.6 + 1.6 * (0.5 - 0.5 * cos(a)), 7.05)
 	var p2 = Vector2(-4.9 - 1.6 * (0.5 - 0.5 * cos(a)), 5.95)
+	if not running():
+		return
 	fig(S, WORKER, p1.x, p1.y, 0, "act_0")
 	fig(S, WORKER, p2.x, p2.y, 4, "act_0")
 	for p in [[p1, -0.35], [p2, 0.35]]:
@@ -309,10 +327,14 @@ static func _electronics(S: Array, pt: Dictionary) -> void:
 		cz(pt, -6.49, 10.7 + k * 0.28, 1.6, 1.65, 0.04, Color8(110, 220, 120) if (k + int(PH * 8.0)) % 5 != 0 else Color8(240, 170, 40), 6)
 	# sensor turret on its test stand, slewing through its calibration arc
 	cz(pt, -5.0, 11.6, 0.0, 0.9, 0.5, STEEL_D, 10)
-	var yaw = 0.8 * sin(TAU * PH)
+	var yaw = 0.8 * sin(TAU * PH) if running() else 0.0
 	var tip = Vector3(-5.0 + 0.3 * cos(yaw), 11.6 + 0.3 * sin(yaw), 1.2)
 	bx(pt, -5.12, -4.88, 11.48, 11.72, 0.9, 1.25, Color8(90, 100, 80))
 	ln(pt, Vector3(-5.0, 11.6, 1.15), tip, Color8(40, 44, 48))
-	fig(S, TECH, -5.5, 10.25, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
-	fig(S, TECH, -4.2, 10.25, 4, "act_0" if int(PH * 32.0 + 2.0) % 6 < 2 else "idle")
-	fig(S, TECH, -4.3, 11.5, 2, "act_0" if int(PH * 32.0 + 1.0) % 4 < 2 else "idle")   # at the turret stand
+	if running():
+		fig(S, TECH, -5.5, 10.25, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
+		fig(S, TECH, -4.2, 10.25, 4, "act_0" if int(PH * 32.0 + 2.0) % 6 < 2 else "idle")
+		fig(S, TECH, -4.3, 11.5, 2, "act_0" if int(PH * 32.0 + 1.0) % 4 < 2 else "idle")   # at the turret stand
+	if STATE == "emergency":   # strobes in every back shop; the fire doors are shut
+		for sp in [[7.25, -5.9, 3.0], [10.25, -6.9, 3.0], [13.75, -6.9, 3.0], [17.5, -5.9, 3.0], [-6.9, 2.0, 3.0], [-8.4, 6.5, 3.0], [-6.9, 11.0, 3.0]]:
+			strobe(pt, sp[0], sp[1], sp[2])

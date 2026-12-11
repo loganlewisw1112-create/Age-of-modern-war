@@ -44,12 +44,28 @@ const YELLOW_LINE := Color(0.95, 0.78, 0.2, 0.75)
 const MECH := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(60, 84, 120),
 	"plate": Color8(240, 200, 40), "helm": Color8(240, 200, 40), "visor": Color8(60, 66, 60), "boot": Color8(50, 50, 48),
 	"head": "open", "bulk": 2.0, "web": Color8(240, 200, 40)}     # mechanic: navy coverall, hi-vis, hard hat
+const WARDEN_WS := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(220, 70, 50),
+	"plate": Color8(240, 200, 40), "helm": Color8(240, 200, 40), "visor": Color8(60, 66, 60), "boot": Color8(58, 58, 56),
+	"head": "open", "bulk": 2.0, "web": Color8(240, 200, 40)}     # fire warden / fire team: red, hi-vis
 const WASHER := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(230, 200, 40),
 	"plate": Color8(230, 200, 40), "helm": Color8(60, 66, 70), "visor": Color8(60, 66, 60), "boot": Color8(40, 40, 40),
 	"head": "open", "bulk": 2.0, "web": Color8(60, 66, 70)}       # wash operator: yellow waterproofs
 
 
+## Floor state: "run", "emergency" (fire alarm: hall evacuated to the muster point in the drive aisle, everything
+## stopped where it stands, CO2 flood in the test cell, fire team, back-shop fire doors shut, strobes) or "shutdown"
+## (end of shift: crane bridges parked at the runway ends and locked out, machines tagged, AMR on charge, a floor
+## scrubber does the aisle, the crew lead's checklist round). Set by the variant views' spec().
+static var STATE = "run"
+const MUSTER_WS := [5.5, 8.4, 5.9, 8.4]
+
+
+static func running() -> bool:
+	return STATE == "run"
+
+
 static func spec() -> Dictionary:
+	STATE = "run"
 	var paint: Array = []
 	for b in [BAY1, BAY2, BAY34, WB]:
 		paint += rect_segs(b[0] + 0.1, b[2] + 0.1, b[1] - 0.1, b[3] - 0.05, Color(0.95, 0.78, 0.2, 0.6), 0.25)
@@ -128,6 +144,8 @@ static func _hall_build(S: Array) -> void:
 	track_shop(S)
 	office(S)
 	amr_run(S)
+	emergency_ws(S)
+	shutdown_ws(S)
 	wall_services(S, [[7, 8], [10, 11], [13, 14], [17, 18]], [[1, 3], [6, 8], [10, 12]], false)
 	_labels_ws()
 
@@ -169,11 +187,16 @@ static func wash_bay(S: Array) -> void:
 	bx(pt, WB[0], WB[1], WB[3] - 0.03, WB[3] + 0.03, 3.0, 3.15, STEEL_D)
 	veh(S, "mb03", VIPER, -PI * 0.5)
 	# travelling wash gantry on floor rails: posts each side, top beam, spray bars; walks the length and back
-	var gy = 1.6 + 2.8 * (0.5 - 0.5 * cos(TAU * PH))
+	var gy = 1.6 + 2.8 * (0.5 - 0.5 * cos(TAU * PH)) if running() else 1.6   # parked at the far end unless running
 	for sx in [6.25, 8.0]:
 		bx(pt, sx - 0.05, sx + 0.05, gy - 0.05, gy + 0.05, 0.08, 3.6, STEEL_L)   # rides on its rail
 		bx(pt, sx - 0.06, sx + 0.06, 1.2, 4.8, 0.0, 0.08, STEEL_D)   # rail
 	bx(pt, 6.2, 8.05, gy - 0.06, gy + 0.06, 3.6, 3.8, STEEL_L)
+	if not running():
+		cabinet(pt, 8.32, 8.5, 4.2, 4.7, 1.6, Color8(80, 88, 96))
+		if STATE == "shutdown":
+			bx(pt, 8.31, 8.33, 4.35, 4.5, 0.9, 1.2, RED)   # control box tagged out
+		return
 	for k in 9:   # spray: from the top bar and both posts
 		var sx2 = 6.45 + k * 0.17
 		var ph = fposmod(PH * 16.0 + k * 0.3, 1.0)
@@ -212,6 +235,8 @@ static func bay1(S: Array) -> void:
 	# diagnostics cart and the mechanic reading it; the pit mechanic's light moves under the hull
 	bx(pt, 11.2, 11.5, 3.3, 3.6, 0.0, 1.0, Color8(200, 60, 50))
 	bx(pt, 11.22, 11.48, 3.32, 3.35, 1.0, 1.35, Color8(40, 44, 48))
+	if not running():
+		return
 	fig(S, MECH, 11.45, 3.0, 6, "act_0" if int(PH * 32.0) % 6 < 3 else "idle")
 	var lyp = 1.8 + 2.6 * (0.5 - 0.5 * cos(TAU * PH * 2.0))
 	glow(pt, Vector3(10.37, lyp, 0.05), 0.6, Color(1.0, 0.95, 0.7, 0.5))
@@ -226,6 +251,8 @@ static func _reels(pt: Dictionary, x: float, y0: float) -> void:
 
 # ------------------------------------------------------------------ bay 2: Badger, powerpack out and back on bridge A
 static func pack_pos() -> Vector3:
+	if not running():
+		return PACK_IN
 	var hz = 4.6
 	var u = PH
 	var p = PACK_IN
@@ -260,14 +287,18 @@ static func bay2(S: Array) -> void:
 	bx(pt, p.x - 0.17, p.x - 0.05, p.y - 0.15, p.y + 0.15, p.z + 0.1, p.z + 0.8, Color8(110, 110, 100))
 	bx(pt, p.x - 0.15, p.x + 0.15, p.y - 0.13, p.y + 0.13, p.z + 1.0, p.z + 1.08, Color8(230, 190, 40))
 	_reels(pt, 14.5, 2.0)
+	bx(pt, 12.2, 12.5, 3.7, 4.1, 0.0, 0.9, Color8(200, 60, 50))   # roll cab of tools
+	if not running():
+		return
 	var checking = PH >= 0.36 and PH < 0.55
 	fig(S, MECH, 13.6, 4.65, 6, "act_0" if checking and int(PH * 64.0) % 4 < 2 else "idle")
 	fig(S, MECH, 12.45, 2.6, 2, "act_0" if PH >= 0.85 or PH < 0.05 else "idle")   # guides the pack in and out
-	bx(pt, 12.2, 12.5, 3.7, 4.1, 0.0, 0.9, Color8(200, 60, 50))   # roll cab of tools
 
 
 # ------------------------------------------------------------------ bays 3 + 4: Leviathan cutter change, bridge B
 static func cutter_pos() -> Vector3:
+	if not running():
+		return Vector3(RACK.x, RACK.y, 1.2)
 	var hz = 9.6
 	var rack = Vector3(RACK.x, RACK.y, 1.2)
 	var deck = Vector3(DECK_DROP.x, DECK_DROP.y, 7.3)
@@ -317,6 +348,9 @@ static func bays34(S: Array) -> void:
 	bx(pt, c.x - 0.15, c.x + 0.15, c.y - 0.15, c.y + 0.15, c.z, c.z + 0.12, Color8(150, 110, 70))
 	for k in 4:
 		cz(pt, c.x - 0.07 + (k % 2) * 0.14, c.y - 0.07 + (k / 2) * 0.14, c.z + 0.12, c.z + 0.42, 0.22, Color8(140, 90, 60) if worn else Color8(200, 200, 196), 10)
+	bx(pt, 14.75, 15.05, 4.5, 4.8, 0.0, 1.1, Color8(80, 88, 96))   # job-card stand
+	if not running():
+		return
 	# the cutter crew: one per deck; they work the discs .42-.70
 	var work = PH >= 0.42 and PH < 0.70
 	fig(S, MECH, 19.0, 2.3, 4, "act_0" if work and int(PH * 64.0) % 4 < 2 else "idle", 2.4)
@@ -325,7 +359,6 @@ static func bays34(S: Array) -> void:
 	if work and int(PH * 32.0) % 3 == 0:   # impact wrench sparks at the cutter face
 		glow(pt, Vector3(18.65, 2.9, 5.0), 0.5, Color(1.0, 0.8, 0.4, 0.45))
 	fig(S, MECH, 15.2, 4.7, 7, "idle")   # the borer's crew chief with the job card
-	bx(pt, 14.75, 15.05, 4.5, 4.8, 0.0, 1.1, Color8(80, 88, 96))   # job-card stand
 
 
 # ------------------------------------------------------------------ the bridge crane (two bridges on one runway)
@@ -336,6 +369,11 @@ static func crane(S: Array) -> void:
 			bx(pt, cx - 0.05, cx + 0.05, cy - 0.05, cy + 0.05, 0.0, CRANE_Z - 0.5, Color8(220, 170, 40))   # the beam sits on it
 	for cy in [1.0, 5.0]:
 		bx(pt, COLS[0], COLS[COLS.size() - 1], cy - 0.06, cy + 0.06, CRANE_Z - 0.5, CRANE_Z, Color8(200, 150, 30))
+	if STATE == "shutdown":   # parked at the runway ends, hooks up, locked out
+		_bridge(pt, 9.35, 3.0, CRANE_Z - 1.2)
+		_bridge(pt, 19.5, 3.0, CRANE_Z - 1.2)
+		bx(pt, 9.0, 9.05, 4.85, 4.95, 1.2, 1.5, RED)
+		return
 	# bridge A stays over bay 2 (x 13.1): trolley and hook follow the powerpack
 	var p = pack_pos()
 	_bridge(pt, PACK_IN.x, p.y, p.z + 1.08)
@@ -367,15 +405,16 @@ static func powerpack_shop(S: Array) -> void:
 	bx(pt, 6.85, 7.05, 12.42, 12.78, 0.6, 1.3, Color8(110, 110, 100))   # transmission, apart
 	# jib crane: pillar, arm swings between the stands (.2-.35 to B, .7-.85 back to A)
 	cz(pt, 5.85, 11.4, 0.0, 3.6, 0.2, Color8(220, 170, 40), 10)
-	var ang = lerpf(PI * 0.35, PI * 0.65, float(trk([[0.0, 0.0], [0.2, 0.0], [0.35, 1.0], [0.7, 1.0], [0.85, 0.0], [1.0, 0.0]])))
+	var ang = lerpf(PI * 0.35, PI * 0.65, float(trk([[0.0, 0.0], [0.2, 0.0], [0.35, 1.0], [0.7, 1.0], [0.85, 0.0], [1.0, 0.0]]))) if running() else PI * 0.35
 	var tip = Vector3(5.85 + 1.2 * cos(ang), 11.4 + 1.2 * sin(ang), 3.4)
 	ln(pt, Vector3(5.85, 11.4, 3.4), tip, Color8(220, 170, 40))
 	ln(pt, tip, tip - Vector3(0.0, 0.0, 1.4), Color8(40, 40, 40))
 	# parts bins and the bench with a vice
 	bx(pt, 4.1, 4.4, 10.3, 11.8, 0.0, 1.8, Color8(60, 100, 160))
 	bx(pt, 6.6, 7.4, 10.15, 10.4, 0.0, 0.9, Color8(150, 120, 80))
-	fig(S, MECH, 6.0, 12.1, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
-	fig(S, MECH, 4.65, 11.9, 3, "act_0" if int(PH * 32.0 + 2.0) % 6 < 2 else "idle")
+	if running():
+		fig(S, MECH, 6.0, 12.1, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
+		fig(S, MECH, 4.65, 11.9, 3, "act_0" if int(PH * 32.0 + 2.0) % 6 < 2 else "idle")
 
 
 # ------------------------------------------------------------------ engine test cell (enclosed, window to the aisle)
@@ -387,7 +426,7 @@ static func test_cell(S: Array) -> void:
 	bx(pt, CELL[0], CELL[1], CELL[2] - 0.06, CELL[2] + 0.06, 0.0, 1.0, Color8(150, 154, 150))   # window sill
 	pg(pt, [Vector3(CELL[0], CELL[2], 1.0), Vector3(CELL[1], CELL[2], 1.0), Vector3(CELL[1], CELL[2], 2.6), Vector3(CELL[0], CELL[2], 2.6)], Color(0.6, 0.8, 0.9, 0.2), Vector3(0, -1, 0))
 	bx(pt, CELL[0], CELL[1], CELL[2] - 0.06, CELL[2] + 0.06, 2.6, 3.2, Color8(150, 154, 150))
-	var run = PH >= 0.1 and PH < 0.9
+	var run = running() and PH >= 0.1 and PH < 0.9
 	var jit = 0.008 * sin(TAU * PH * 40.0) if run else 0.0
 	# test bed: powerpack on its stand, cardan shaft to the brake, exhaust to the stack, cooling unit
 	bx(pt, 8.7, 9.6, 11.3, 12.0, 0.0, 0.5, STEEL_D)
@@ -404,9 +443,17 @@ static func test_cell(S: Array) -> void:
 	if run:
 		glow(pt, Vector3(9.0, 13.2, 7.2), 0.8, Color(0.9, 0.85, 0.8, 0.25 + 0.1 * sin(TAU * PH * 6.0)))
 	bx(pt, 8.4, 8.8, 12.9, 13.4, 0.0, 1.6, Color8(170, 176, 180))   # cooling unit
-	lamp(pt, 10.3, 9.93, 2.8, true, not run)
+	lamp(pt, 10.3, 9.93, 2.8, true, not run and STATE != "emergency")
 	cabinet(pt, 8.6, 9.6, 9.6, 9.85, 1.0, Color8(60, 66, 72))   # control desk at the window
-	fig(S, MECH, 9.1, 9.45, 4, "act_0" if run and int(PH * 32.0) % 4 < 2 else "idle")
+	if running():
+		fig(S, MECH, 9.1, 9.45, 4, "act_0" if run and int(PH * 32.0) % 4 < 2 else "idle")
+	if STATE == "emergency":   # CO2 flood in the sealed cell
+		for k in 10:
+			var fx = 8.45 + 1.9 * fposmod(k * 0.37 + PH, 1.0)
+			var fy = 10.3 + 3.0 * (0.5 + 0.5 * sin(TAU * (k * 0.61 + PH)))
+			glow(pt, Vector3(fx, fy, 0.5 + 0.2 * (k % 6)), 1.0, Color(0.9, 0.92, 0.95, 0.35))
+	if STATE == "shutdown":
+		bx(pt, 10.25, 10.3, 10.6, 10.8, 1.2, 1.5, RED)   # test bed locked out
 
 
 # ------------------------------------------------------------------ parts store + tool crib
@@ -415,14 +462,15 @@ static func parts_store(S: Array) -> void:
 	bx(pt, PARTS[0], PARTS[1], PARTS[2], PARTS[3], 0.0, 0.02, Color8(128, 130, 136))
 	# issue counter on the aisle side, the clerk behind it, mesh cage walls of the crib
 	bx(pt, 11.5, 13.5, 10.1, 10.4, 0.0, 1.05, Color8(150, 120, 80))
-	fig(S, WORKER, 12.4, 10.75, 0, "act_0" if (PH >= 0.05 and PH < 0.1) or (PH >= 0.5 and PH < 0.55) else "idle")
+	if running():
+		fig(S, WORKER, 12.4, 10.75, 0, "act_0" if (PH >= 0.05 and PH < 0.1) or (PH >= 0.5 and PH < 0.55) else "idle")
 	for e in [[PARTS[0], 10.0, PARTS[0], 13.5]]:
 		bx(pt, e[0] - 0.03, e[0] + 0.03, e[1], e[3], 0.0, 2.6, Color8(120, 126, 130))
 	# three vertical lift modules: tall cabinets, the access window shows a tray moving up and down
 	for i in 3:
 		var vx = 11.75 + i * 0.85
 		bx(pt, vx - 0.3, vx + 0.3, 11.8, 12.8, 0.0, 6.0, Color8(210, 214, 216))
-		var tz = 1.0 + 3.5 * (0.5 - 0.5 * cos(TAU * (PH * 2.0 + i * 0.33)))
+		var tz = 1.0 + 3.5 * (0.5 - 0.5 * cos(TAU * (PH * 2.0 + i * 0.33))) if running() else 1.0
 		pg(pt, [Vector3(vx - 0.2, 11.799, 0.9), Vector3(vx + 0.2, 11.799, 0.9), Vector3(vx + 0.2, 11.799, 1.4), Vector3(vx - 0.2, 11.799, 1.4)], Color8(40, 44, 48), Vector3(0, -1, 0))
 		ln(pt, Vector3(vx - 0.2, 11.798, tz), Vector3(vx + 0.2, 11.798, tz), Color8(240, 200, 60), Vector3(0, -1, 0))
 	# pallet racking on the east side, two levels of crates
@@ -441,7 +489,7 @@ static func track_shop(S: Array) -> void:
 	bx(pt, TRACK[0], TRACK[1], TRACK[2], TRACK[3], 0.0, 0.02, Color8(126, 128, 122))
 	# tyre changer (a wheel turning on its clamp table)
 	bx(pt, 16.1, 16.7, 10.0, 10.6, 0.0, 0.9, Color8(200, 60, 50))
-	var a = TAU * PH * 3.0
+	var a = TAU * PH * 3.0 if running() else 0.0
 	cz(pt, 16.4, 10.3, 0.9, 1.25, 1.1, Color8(40, 40, 40), 16)
 	ln(pt, Vector3(16.4, 10.3, 1.26), Vector3(16.4 + 0.25 * cos(a), 10.3 + 0.25 * sin(a), 1.26), STEEL_L)
 	# inflation cage (tyre inside while it is inflated .20-.60, lamp red), the inflation line from outside
@@ -452,20 +500,22 @@ static func track_shop(S: Array) -> void:
 	for k in 6:
 		ln(pt, Vector3(cage[0], cage[2] + k * 0.16, 0.0), Vector3(cage[0], cage[2] + k * 0.16, 2.0), Color8(200, 160, 40), Vector3(-1, 0, 0))
 		ln(pt, Vector3(cage[0] + k * 0.16, cage[3], 0.0), Vector3(cage[0] + k * 0.16, cage[3], 2.0), Color8(200, 160, 40), Vector3(0, 1, 0))
-	var infl = PH >= 0.2 and PH < 0.6
+	var infl = running() and PH >= 0.2 and PH < 0.6
 	bx(pt, 17.45, 17.75, 10.05, 10.35, 0.0, 1.3, Color8(40, 40, 40))   # tyre standing in the cage
 	lamp(pt, 18.05, 9.78, 2.1, true, not infl)
-	fig(S, MECH, 17.6, 11.0, 4, "act_0" if infl else "idle")
+	if running():
+		fig(S, MECH, 17.6, 11.0, 4, "act_0" if infl else "idle")
 	# track link press: frame, ram strokes, a track run on its pallet
 	bx(pt, 18.6, 19.2, 10.3, 10.9, 0.0, 0.8, STEEL_D)
 	bx(pt, 18.6, 18.7, 10.3, 10.9, 0.8, 2.4, STEEL_D)
 	bx(pt, 19.1, 19.2, 10.3, 10.9, 0.8, 2.4, STEEL_D)
 	bx(pt, 18.6, 19.2, 10.3, 10.9, 2.4, 2.6, STEEL_D)
-	var ram = 1.5 - 0.5 * maxf(0.0, sin(TAU * PH * 4.0))
+	var ram = 1.5 - 0.5 * maxf(0.0, sin(TAU * PH * 4.0)) if running() else 1.5
 	bx(pt, 18.8, 19.0, 10.5, 10.7, ram, 2.4, Color8(200, 200, 196))
 	for k in 6:
 		bx(pt, 16.0 + k * 0.32, 16.28 + k * 0.32, 11.4, 11.8, 0.0, 0.25, Color8(60, 60, 58))
-	fig(S, MECH, 18.9, 11.2, 4, "act_0" if int(PH * 64.0) % 8 < 3 else "idle")
+	if running():
+		fig(S, MECH, 18.9, 11.2, 4, "act_0" if int(PH * 64.0) % 8 < 3 else "idle")
 
 
 # ------------------------------------------------------------------ office
@@ -478,8 +528,10 @@ static func office(S: Array) -> void:
 		bx(pt, dx - 0.15, dx + 0.15, 13.55, 13.6, 0.78, 1.15, Color8(40, 44, 48))
 	bx(pt, 15.8, 15.9, 12.9, 13.6, 0.8, 2.2, Color8(30, 34, 38))   # job board
 	pg(pt, [Vector3(15.91, 12.95, 0.9), Vector3(15.91, 13.55, 0.9), Vector3(15.91, 13.55, 2.1), Vector3(15.91, 12.95, 2.1)], Color8(60, 110, 170), Vector3(1, 0, 0))
-	fig(S, WORKER, 16.3, 13.05, 4, "idle")
-	fig(S, WORKER, 18.9, 13.05, 4, "act_0" if int(PH * 32.0) % 8 < 4 else "idle")
+	if running():
+		fig(S, WORKER, 16.3, 13.05, 4, "idle")
+	if STATE != "emergency":
+		fig(S, WORKER, 18.9, 13.05, 4, "act_0" if int(PH * 32.0) % 8 < 4 else "idle")
 
 
 static func wallx(pt: Dictionary, y: float, x0: float, x1: float, gaps := [], gh := 0.0) -> void:
@@ -532,7 +584,7 @@ static func amr_pose() -> Dictionary:
 
 
 static func amr_run(S: Array) -> void:
-	var a = amr_pose()
+	var a = amr_pose() if running() else {"p": COUNTER, "yaw": PI * 0.5, "load": false}   # parked on charge at the counter
 	var T2 = amr(S, (a.p as Vector2).x, (a.p as Vector2).y, float(a.yaw))
 	if bool(a.load):
 		var pa = M.part(S, 1)
@@ -593,3 +645,60 @@ static func _peek_elec(S: Array, _t: Dictionary) -> void:
 	bx(pt, -2.8, -2.4, 10.3, 11.7, 0.72, 0.8, Color8(170, 160, 140))
 	cabinet(pt, -2.9, -2.6, 10.4, 11.0, 1.9, Color8(60, 66, 72))
 	fig(S, WORKER, -1.9, 11.0, 6, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
+
+
+
+# ------------------------------------------------------------------ EMERGENCY (fire alarm)
+static func strobe(pt: Dictionary, x: float, y: float, z: float) -> void:
+	cz(pt, x, y, z, z + 0.15, 0.1, Color8(200, 30, 20), 8)
+	var on = 0.5 + 0.5 * cos(TAU * (PH * 8.0 + x * 0.13 + y * 0.07))
+	glow(pt, Vector3(x, y, z + 0.1), 1.4, Color(1.0, 0.15, 0.1, 0.12 + 0.3 * on))
+
+
+static func emergency_ws(S: Array) -> void:
+	if STATE != "emergency":
+		return
+	var pt = M.part(S, 1)
+	for sp in [[3.0, 0.15, 5.6], [10.0, 0.15, 5.6], [17.0, 0.15, 5.6], [0.15, 6.0, 5.6], [0.15, 11.0, 5.6], [19.85, 8.0, 5.6], [9.4, 9.9, 3.3]]:
+		strobe(pt, sp[0], sp[1], sp[2])
+	# everyone from the hall at the muster point in the drive aisle; the warden counts along the rows
+	var kits = [MECH, MECH, MECH, MECH, MECH, MECH, MECH, MECH, MECH, MECH, WASHER, WORKER, WORKER, WORKER]
+	var i = 0
+	for ry in [6.2, 6.7, 7.2, 7.7]:
+		for rx in [5.8, 6.35, 6.9, 7.45]:
+			if i < kits.size():
+				fig(S, kits[i], rx, ry, 2, "idle" if (i + int(PH * 16.0)) % 7 != 0 else "act_0")
+			i += 1
+	var wy = 6.0 + 1.9 * (0.5 - 0.5 * cos(TAU * PH))
+	fig(S, WARDEN_WS, 8.15, wy, 4 if sin(TAU * PH) > 0.0 else 0, "walk_%d" % (int(PH * 64.0) % 6))
+	# fire team at the test cell (CO2 flooding inside), extinguisher trolley
+	fig(S, WARDEN_WS, 10.75, 9.6, 6, "act_0")
+	fig(S, WARDEN_WS, 10.75, 10.1, 6, "idle")
+	bx(pt, 11.0, 11.25, 9.75, 9.95, 0.0, 1.0, RED)
+	mark(18, 6.7, 7.0, 2.6, "FIRE ALARM - MUSTER POINT - WARDEN HEAD COUNT")
+	mark(19, 9.4, 11.8, 4.2, "TEST CELL CO2 FLOOD - FIRE TEAM STANDING BY")
+
+
+# ------------------------------------------------------------------ SHUTDOWN (end of shift)
+static func shutdown_ws(S: Array) -> void:
+	if STATE != "shutdown":
+		return
+	var pt = M.part(S, 1)
+	for sp in [[3.0, 0.15, 5.6], [17.0, 0.15, 5.6], [0.15, 11.0, 5.6]]:
+		cz(pt, sp[0], sp[1], sp[2], sp[2] + 0.15, 0.1, Color8(220, 150, 30), 8)
+		glow(pt, Vector3(sp[0], sp[1], sp[2] + 0.1), 1.2, Color(1.0, 0.65, 0.15, 0.1 + 0.15 * (0.5 + 0.5 * cos(TAU * PH * 2.0))))
+	# ride-on floor scrubber working the drive aisle west -> east and back
+	var sx = 4.0 + 14.5 * (0.5 - 0.5 * cos(TAU * PH))
+	var east = sin(TAU * PH) > 0.0
+	bx(pt, sx - 0.25, sx + 0.25, 7.95, 8.25, 0.15, 1.0, Color8(60, 120, 200))   # body on its squeegee skirt
+	bx(pt, sx - 0.3, sx + 0.3, 7.9, 8.3, 0.0, 0.15, Color8(40, 40, 40))
+	pg(pt, [Vector3(sx - (0.3 if east else -0.3) - 0.9 * (1 if east else -1), 7.95, 0.012), Vector3(sx - (0.3 if east else -0.3), 7.95, 0.012),
+		Vector3(sx - (0.3 if east else -0.3), 8.25, 0.012), Vector3(sx - (0.3 if east else -0.3) - 0.9 * (1 if east else -1), 8.25, 0.012)], Color(0.6, 0.7, 0.8, 0.35))
+	# the crew lead's round with the checklist: office -> bays -> test cell -> back (along the aisle's south side)
+	var pts = [Vector2(17.6, 13.2), Vector2(17.6, 12.4), Vector2(15.4, 12.4), Vector2(15.4, 8.9), Vector2(4.6, 8.9), Vector2(4.6, 6.0),
+		Vector2(4.6, 8.9), Vector2(15.4, 8.9), Vector2(15.4, 12.4), Vector2(17.6, 12.4), Vector2(17.6, 13.2)]   # round the track shop
+	var q = along(pts, PH)
+	var cp: Vector2 = q.p
+	fig(S, WORKER, cp.x, cp.y, face_k(float(q.yaw)), "walk_%d" % (int(PH * 64.0) % 6))
+	mark(18, 14.5, 1.0, CRANE_Z + 0.6, "CRANE BRIDGES PARKED AT THE RUNWAY ENDS - LOCKED OUT")
+	mark(19, 11.0, 8.1, 1.6, "FLOOR SCRUBBER - CREW LEAD'S CHECKLIST ROUND")
