@@ -155,7 +155,7 @@
    "id": "autoclave clean corridor",
    "x": [
     52,
-    58
+    64
    ],
    "y": [
     -12,
@@ -163,7 +163,21 @@
    ],
    "level": "behind",
    "kind": "passage",
-   "note": "from the autoclave's clean door through the rim to the hall"
+   "note": "from the autoclave's clean door through the rim to the hall; door to the breathing-air plant"
+  },
+  {
+   "id": "breathing-air plant",
+   "x": [
+    58,
+    64
+   ],
+   "y": [
+    -20,
+    -12
+   ],
+   "level": "behind",
+   "kind": "plant",
+   "note": "duty + standby compressors, twin purifier towers, air receiver, backup cylinder bank, CO monitor; feeds the hot lab hose rail"
   },
   {
    "id": "change corridor",
@@ -292,6 +306,20 @@
    "note": "interlocked pass-through for raw stock into the clean room"
   },
   {
+   "id": "reagent + utility bay",
+   "x": [
+    4,
+    12
+   ],
+   "y": [
+    24.8,
+    32.8
+   ],
+   "level": "hall",
+   "kind": "store",
+   "note": "bunded IBC/drum store, dosing pumps, process-water skid, nitrogen generator, chiller; overhead pipe rack to the reactors"
+  },
+  {
    "id": "package dispatch",
    "x": [
     60,
@@ -376,7 +404,7 @@
   {
    "check": "no two items overlap",
    "pass": true,
-   "evidence": "23 items"
+   "evidence": "25 items"
   },
   {
    "check": "clear of the maglev floor's lifts and tubes rising through this floor",
@@ -394,7 +422,7 @@
    "evidence": "entry lobby -> gowning room -> air shower"
   },
   {
-   "check": "rooms 12 m behind the walls (out of the rim and the band the 7 m walls hide); corridors reach the hall; autoclave between hot lab and clean corridor",
+   "check": "rooms 12 m behind the walls (out of the rim and the band the 7 m walls hide); corridors reach the hall; autoclave between hot lab and clean corridor; breathing-air plant on the corridor and the hot lab",
    "pass": true,
    "evidence": "rooms clear, corridors join"
   },

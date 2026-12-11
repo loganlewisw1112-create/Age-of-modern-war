@@ -43,7 +43,8 @@ ITEMS = [
     ("chemical shower", 48, 52, -20, -12, "behind", "airlock", "suit decon spray on the way out; airtight doors"),
     ("hot lab", 32, 64, -40, -20, "behind", "lab", "suit lab: class III glovebox lines, sample analysers, breathing air hose drops, nanite culture racks"),
     ("double-door autoclave", 52, 58, -20, -12, "behind", "pass", "loads out of the hot lab sterilised into the clean corridor"),
-    ("autoclave clean corridor", 52, 58, -12, 0, "behind", "passage", "from the autoclave's clean door through the rim to the hall"),
+    ("autoclave clean corridor", 52, 64, -12, 0, "behind", "passage", "from the autoclave's clean door through the rim to the hall; door to the breathing-air plant"),
+    ("breathing-air plant", 58, 64, -20, -12, "behind", "plant", "duty + standby compressors, twin purifier towers, air receiver, backup cylinder bank, CO monitor; feeds the hot lab hose rail"),
     ("change corridor", 32, 38, -12, 0, "behind", "passage", "hall door to the outer change"),
     ("effluent decon plant", 64, 76, -28, -12, "behind", "plant", "heat-treatment tanks for all liquid waste from the hot lab"),
     ("HEPA exhaust plant", 64, 76, -40, -28, "behind", "plant", "double HEPA banks, redundant fans; keeps the hot lab negative"),
@@ -55,6 +56,7 @@ ITEMS = [
     ("package clean room", 40, 76, 8, 30, "hall", "clean", "ISO 7 module, fan filter units on the roof: reactor skids, fill-and-seal line, QC"),
     ("clean room gowning", 34, 40, 23, 30, "hall", "airlock", "second gowning airlock from the hall into the clean room"),
     ("material pass box", 38, 40, 10, 14, "hall", "pass", "interlocked pass-through for raw stock into the clean room"),
+    ("reagent + utility bay", 4, 12, 24.8, 32.8, "hall", "store", "bunded IBC/drum store, dosing pumps, process-water skid, nitrogen generator, chiller; overhead pipe rack to the reactors"),
     ("package dispatch", 60, 76, 34, 42, "hall", "dock", "finished packages to cart racks; to the main lift for the surface or the maglev"),
     ("sample cold store", 20, 36, 36, 52, "hall", "store", "-80 C freezers, LN2 dewars, sample inventory robot"),
     ("compute room", 40, 56, 36, 52, "hall", "room", "modelling racks with in-row cooling, glass wall"),
@@ -98,8 +100,9 @@ for nm, ch in CHAINS.items():
 # 6 the air shower and the outer change open onto the hall side; the autoclave spans hot lab and hall
 rim = [i[0] for i in ITEMS if i[5] == "behind" and i[6] != "passage" and not (i[4] <= -12 or i[2] <= -12)]
 ok6 = not rim and touch(R["double-door autoclave"], R["hot lab"]) and touch(R["double-door autoclave"], R["autoclave clean corridor"]) \
-    and touch(R["change corridor"], R["outer change"]) and R["change corridor"][3] == 0 and R["autoclave clean corridor"][3] == 0
-checks.append(("rooms 12 m behind the walls (out of the rim and the band the 7 m walls hide); corridors reach the hall; autoclave between hot lab and clean corridor",
+    and touch(R["change corridor"], R["outer change"]) and R["change corridor"][3] == 0 and R["autoclave clean corridor"][3] == 0 \
+    and touch(R["breathing-air plant"], R["autoclave clean corridor"]) and touch(R["breathing-air plant"], R["hot lab"])
+checks.append(("rooms 12 m behind the walls (out of the rim and the band the 7 m walls hide); corridors reach the hall; autoclave between hot lab and clean corridor; breathing-air plant on the corridor and the hot lab",
                ok6, ", ".join(rim) if rim else "rooms clear, corridors join"))
 # 7 aisles: at least 3 m between hall items (except chained airlocks and the clean room's own gowning / pass box)
 allowed = {frozenset(p) for p in [("entry lobby", "main lift"), ("entry lobby", "gowning room"), ("gowning room", "air shower"), ("entry lobby", "air shower"),
@@ -141,7 +144,7 @@ KC = {"passage": ((56, 60, 64), (130, 130, 130)), "room": ((70, 80, 96), (170, 1
 SHORT = {"outer change": "1", "personal shower": "2", "inner change": "3", "chemical shower": "4", "double-door autoclave": "5",
          "material pass box": "6", "change corridor": "", "autoclave clean corridor": "", "cell corridor": "", "air shower": "AIR\nSHOWER", "entry lobby": "ENTRY\nLOBBY", "gowning room": "GOWNING",
          "clean room gowning": "CLEAN ROOM\nGOWNING", "test control room": "TEST\nCONTROL", "effluent decon plant": "EFFLUENT\nDECON PLANT",
-         "HEPA exhaust plant": "HEPA\nEXHAUST PLANT"}
+         "HEPA exhaust plant": "HEPA\nEXHAUST PLANT", "breathing-air plant": "AIR\nPLANT", "reagent + utility bay": "REAGENT +\nUTILITY BAY"}
 for i in ITEMS:
     f, o = KC[i[6]]
     rect(R[i[0]], f, o)

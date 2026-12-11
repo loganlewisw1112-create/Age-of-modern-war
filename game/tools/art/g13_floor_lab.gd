@@ -59,6 +59,14 @@ const LIFT_LAND := Vector2(3.0, 5.4)        # main lift south landing
 const STATION := Vector2(12.5, 4.6)         # reactor operator station
 const AUTOC := [13.0, 14.5]                 # autoclave hall door (x)
 const BIN := Vector2(16.4, 0.9)             # decon waste bin
+const AMR_LAND := Vector2(4.0, 5.9)         # where the AMR hands a case into the main lift (east of the reagent bay)
+const BAY := [1.0, 3.0, 6.2, 8.2]           # reagent and utility bay (layout v1.1: x 4-12, y 24.8-32.8 m)
+const BAY_FACE := Vector2(3.35, 7.0)        # the stores tech's post at the bay
+const PB_FACE := Vector2(9.3, 3.0)          # hall side of the material pass box
+const PIPE_Y := 5.5                         # overhead pipe rack from the bay to the clean room
+const C_REAG := Color8(210, 130, 60)
+const C_WATER := Color8(70, 130, 210)
+const C_N2 := Color8(110, 180, 110)
 
 
 static func spec() -> Dictionary:
@@ -68,7 +76,9 @@ static func spec() -> Dictionary:
 	paint += hatch_segs(BIN.x - 0.6, 0.25, BIN.x + 0.6, 1.55, Color(0.86, 0.3, 0.24, 0.6), 0.3)
 	# AMR route (dashed blue) and the walkway lines
 	var blue = Color(0.35, 0.6, 0.95, 0.7)
-	paint += _pl([Vector2(18.4, 8.1), Vector2(6.0, 8.1), Vector2(3.6, 6.1)], blue)
+	paint += _pl([Vector2(18.4, 8.1), Vector2(4.0, 8.1), AMR_LAND], blue)
+	paint += hatch_segs(BAY[0], BAY[2], BAY[1], BAY[3], Color(0.9, 0.7, 0.2, 0.5), 0.35)   # bund
+	paint += hatch_segs(0.05, 5.35, 0.75, 6.05, Color(0.3, 0.8, 0.4, 0.6), 0.2)           # keep the safety shower clear
 	paint += _pl([Vector2(8.9, 0.5), Vector2(8.9, 5.3)], Color(0.42, 0.72, 0.5, 0.7))
 	return {
 		"name": "LAB FLOOR - COUNTER-NANITE RESEARCH AND PACKAGE PRODUCTION", "file": "floor_lab", "frames": 32, "key": 11,
@@ -84,7 +94,9 @@ static func spec() -> Dictionary:
 			{"at": [16.0, 9.0, 0.8], "size": [430, 260], "frame": 6, "title": "DISPATCH - THE AMR PUTS A CASE OF PACKAGES IN THE RACK"},
 			{"at": [14.6, 0.8, 1.2], "size": [430, 260], "frame": 21, "title": "DOUBLE-DOOR AUTOCLAVE - STERILISED RACK OUT TO THE DECON WASTE BIN"},
 			{"at": [7.0, 11.0, 1.0], "size": [430, 260], "frame": 11, "title": "SAMPLE COLD STORE - -80 C FREEZERS - LN2 DEWARS - INVENTORY ROBOT"},
-			{"at": [12.0, 11.0, 1.2], "size": [430, 260], "frame": 4, "title": "COMPUTE ROOM - MODELLING RACKS - IN-ROW COOLING"},
+			{"at": [12.0, 11.0, 1.2], "size": [430, 260], "frame": 4, "title": "COMPUTE ROOM - MODELLING RACKS - IN-ROW COOLING - UPS"},
+			{"at": [2.6, 6.6, 1.6], "size": [430, 260], "frame": 15, "title": "REAGENT + UTILITY BAY - DOSING PUMPS FEED THE REACTORS OVERHEAD"},
+			{"at": [9.6, 3.6, 1.2], "size": [430, 260], "frame": 6, "title": "MATERIAL PASS BOX - STOCK IN, INTERLOCKED DOORS, CLEAN SIDE TAKES IT"},
 		],
 		"strip_at": [10.0, 7.0, 1.0], "strip_size": [434, 280],
 		"strip": [
@@ -96,6 +108,9 @@ static func spec() -> Dictionary:
 			{"frame": 4, "text": "A FULL CASE DROPS THROUGH THE HATCH - THE AMR RACKS IT FOR DISPATCH", "at": [17.0, 8.6, 0.8]},
 			{"frame": 21, "text": "THE AMR TAKES THE OLDEST CASE TO THE MAIN LIFT - SURFACE OR MAGLEV", "at": [4.0, 6.0, 0.8]},
 			{"frame": 19, "text": "THE AUTOCLAVE OPENS - THE STERILISED RACK GOES TO THE DECON WASTE BIN", "at": [14.5, 0.8, 1.0]},
+			{"frame": 3, "text": "THE STORES TECH TAKES A TOTE OF RAW STOCK TO THE PASS BOX", "at": [6.0, 5.5, 1.0]},
+			{"frame": 9, "text": "INTERLOCK: HALL DOOR SHUT - THE CLEAN SIDE TAKES THE TOTE IN", "at": [9.8, 3.0, 1.2]},
+			{"frame": 15, "text": "DOSING PUMPS SEND REAGENT, WATER AND NITROGEN OVERHEAD TO THE REACTORS", "at": [6.0, 5.5, 5.0]},
 		],
 	}
 
@@ -169,6 +184,9 @@ static func _hall_build(S: Array) -> void:
 	cold_store(S)
 	compute(S)
 	office(S)
+	utilities(S)
+	pass_box_run(S)
+	safety(S)
 	shift_change(S)
 	wall_services(S, [[8, 10]], [[7, 10]], false)
 	_lab_labels()
@@ -185,6 +203,9 @@ static func _lab_labels() -> void:
 	mark(8, 13.75, 0.3, 3.0, "DOUBLE-DOOR AUTOCLAVE (FROM THE HOT LAB)")
 	mark(9, 9.0, -0.4, 4.4, "OUTER CHANGE - TO THE SUIT LAB")
 	mark(10, -0.6, 8.5, 4.4, "EXPOSURE TEST CELL")
+	mark(11, 2.0, 7.2, 3.2, "REAGENT + UTILITY BAY - DOSING PUMPS - PROCESS WATER - NITROGEN - CHILLER")
+	mark(12, 0.4, 5.7, 3.0, "SAFETY SHOWER + EYEWASH - SPILL KIT")
+	mark(13, 9.75, 3.0, 2.2, "MATERIAL PASS BOX (INTERLOCKED)")
 
 
 # ------------------------------------------------------------------ entry: lobby, gowning, air shower
@@ -304,7 +325,7 @@ static func clean_room(S: Array) -> void:
 # ------------------------------------------------------------------ dispatch rack and AMR
 static func amr_pose() -> Dictionary:
 	var pts_out = [Vector2(18.4, 8.1), Vector2(16.0, 8.1)]
-	var pts_lift = [Vector2(16.0, 8.1), Vector2(6.0, 8.1), Vector2(3.6, 6.1), LIFT_LAND + Vector2(0.0, 0.6)]
+	var pts_lift = [Vector2(16.0, 8.1), Vector2(4.0, 8.1), AMR_LAND]
 	var u = PH
 	if u < 0.02:
 		return {"p": Vector2(18.4, 8.1), "yaw": -PI * 0.5, "load": false}
@@ -323,8 +344,8 @@ static func amr_pose() -> Dictionary:
 		var q2 = along(pts_lift, ss(0.56, 0.72, u))
 		return {"p": q2.p, "yaw": q2.yaw, "load": true}
 	if u < 0.76:
-		return {"p": LIFT_LAND + Vector2(0.0, 0.6), "yaw": -PI * 0.5, "load": u < 0.74}
-	var back = [LIFT_LAND + Vector2(0.0, 0.6), Vector2(3.6, 6.1), Vector2(6.0, 8.1), Vector2(18.4, 8.1)]
+		return {"p": AMR_LAND, "yaw": -PI * 0.5, "load": u < 0.74}
+	var back = [AMR_LAND, Vector2(4.0, 8.1), Vector2(18.4, 8.1)]
 	var q3 = along(back, ss(0.76, 1.0, u))
 	return {"p": q3.p, "yaw": q3.yaw, "load": false}
 
@@ -353,7 +374,7 @@ static func dispatch(S: Array) -> void:
 		L.bx(pa, T2, -0.6, 0.6, -0.4, 0.4, 0.5, 1.1, L.rp(CASE))
 		L.bx(pa, T2, -0.6, 0.6, -0.4, 0.4, 1.1, 1.14, L.rp(PKG))
 	if PH >= 0.74 and PH < 0.8:
-		pcase(pt, LIFT_LAND.x, LIFT_LAND.y - 0.2 * ss(0.74, 0.8, PH), 0.0)
+		pcase(pt, AMR_LAND.x, AMR_LAND.y - 0.5 - 0.3 * ss(0.74, 0.8, PH), 0.0)
 	# the case packer drops one full case a loop through the hatch (.90); it waits there for the AMR (.05)
 	if PH >= 0.9 or PH < 0.05:
 		pcase(pt, HATCH.x, HATCH.y + 0.25, 0.0)
@@ -522,3 +543,140 @@ static func _cell_peek(S: Array, _t: Dictionary) -> void:
 	bx(pt, -3.0, -1.0, 7.4, 9.6, -0.02, 0.0, Color8(150, 156, 160))
 	bx(pt, -3.05, -2.95, 7.6, 9.4, 0.0, 2.6, Color8(110, 116, 120))
 	bx(pt, -2.94, -2.9, 8.3, 8.7, 2.65, 2.75, Color8(230, 80, 60))
+
+
+
+# ------------------------------------------------------------------ reagent + utility bay, overhead pipe rack, dosing
+static func dosing() -> bool:
+	return PH >= 0.40 and PH < 0.56
+
+
+static func utilities(S: Array) -> void:
+	var pt = M.part(S, 1)
+	# bunded floor (spill containment kerb)
+	bx(pt, BAY[0], BAY[1], BAY[2], BAY[3], 0.0, 0.03, Color8(120, 116, 100))
+	for e in [[BAY[0], BAY[2], BAY[1], BAY[2]], [BAY[0], BAY[3], BAY[1], BAY[3]], [BAY[1], BAY[2], BAY[1], BAY[3]]]:
+		bx(pt, minf(e[0], e[2]) - 0.03, maxf(e[0], e[2]) + 0.03, minf(e[1], e[3]) - 0.03, maxf(e[1], e[3]) + 0.03, 0.0, 0.25, YEL)
+	# two IBC totes (white tank in a steel cage on a pallet) and a drum pallet
+	for ib in [[1.25, 7.65], [1.85, 7.65]]:
+		bx(pt, ib[0] - 0.25, ib[0] + 0.25, ib[1] - 0.25, ib[1] + 0.25, 0.03, 0.18, Color8(150, 120, 80))
+		bx(pt, ib[0] - 0.22, ib[0] + 0.22, ib[1] - 0.22, ib[1] + 0.22, 0.18, 1.2, Color8(232, 230, 220))
+		for c in [-0.22, 0.0, 0.22]:
+			ln(pt, Vector3(ib[0] + c, ib[1] + 0.225, 0.2), Vector3(ib[0] + c, ib[1] + 0.225, 1.2), STEEL_L, Vector3(0, 1, 0))
+			ln(pt, Vector3(ib[0] + 0.225, ib[1] + c, 0.2), Vector3(ib[0] + 0.225, ib[1] + c, 1.2), STEEL_L, Vector3(1, 0, 0))
+		var lvl = 0.25 + 0.75 * (1.0 - 0.15 * ss(0.4, 0.56, PH))   # level drops a little while dosing
+		ln(pt, Vector3(ib[0] - 0.1, ib[1] + 0.226, lvl), Vector3(ib[0] + 0.1, ib[1] + 0.226, lvl), C_REAG, Vector3(0, 1, 0))
+	for dr in 4:
+		cz(pt, 2.45 + (dr % 2) * 0.24, 7.55 + (dr / 2) * 0.24, 0.03, 0.9, 0.42, Color8(40, 90, 160), 10)
+	# dosing pump skid: two pumps, pulsation dampers, flow meter, panel; the pump lamp and stroke while dosing
+	bx(pt, 1.15, 2.2, 6.45, 6.95, 0.03, 0.2, STEEL_D)
+	for pp in [1.4, 1.9]:
+		cz(pt, pp, 6.7, 0.2, 0.55, 0.2, Color8(60, 120, 190), 8)
+		var stroke = 0.08 * sin(TAU * PH * 24.0 + pp) if dosing() else 0.0
+		bx(pt, pp - 0.06, pp + 0.06, 6.62, 6.78, 0.55, 0.75 + stroke, STEEL_L)
+		cz(pt, pp + 0.15, 6.55, 0.55, 0.95, 0.1, STEEL_L, 8)
+	lamp(pt, 2.15, 6.44, 1.3, true, dosing())
+	cabinet(pt, 2.3, 2.9, 6.3, 6.5, 1.7, Color8(80, 88, 96))
+	# process-water skid (RO + storage tank), nitrogen generator (twin towers), chiller (fan on top)
+	cz(pt, 2.65, 6.95, 0.03, 2.1, 0.55, Color8(214, 218, 220), 14)
+	bx(pt, 2.3, 2.95, 7.25, 7.35, 0.03, 1.5, Color8(60, 120, 200))
+	for tw in [1.15, 1.4]:
+		cz(pt, tw, 7.1, 0.03, 1.9, 0.22, C_N2.darkened(0.2), 10)
+	bx(pt, 2.15, 2.95, 7.95, 8.15, 0.03, 1.2, Color8(170, 176, 180))   # chiller
+	var fa = TAU * PH * 8.0
+	for bl in 3:
+		ln(pt, Vector3(2.55, 8.05, 1.21), Vector3(2.55 + 0.15 * cos(fa + TAU * bl / 3.0), 8.05 + 0.08 * sin(fa + TAU * bl / 3.0), 1.21), Color8(30, 30, 30))
+	# risers to the overhead rack, the rack along y = PIPE_Y to the clean room, drops to the reactors
+	var cols = [C_REAG, C_WATER, C_N2]
+	for k in 3:
+		var zk = 5.2 + k * 0.25
+		var xk = 1.6 + k * 0.35
+		rod(pt, Vector3(xk, 6.5, 1.0), Vector3(xk, 6.5, zk), 0.05, cols[k])
+		rod(pt, Vector3(xk, 6.5, zk), Vector3(xk, PIPE_Y, zk), 0.05, cols[k])
+		rod(pt, Vector3(xk, PIPE_Y, zk), Vector3(10.2, PIPE_Y, zk), 0.05, cols[k])
+		rod(pt, Vector3(10.2, PIPE_Y, zk), Vector3(10.2 + k * 0.2, 3.5, zk), 0.05, cols[k])
+		rod(pt, Vector3(10.2 + k * 0.2, 3.5, zk), Vector3(11.6 + (k - 1) * 0.15, 3.5, 3.05), 0.04, cols[k])
+	var hx = 2.5
+	while hx < 10.1:   # hangers to the roof steel
+		rod(pt, Vector3(hx, PIPE_Y, 5.1), Vector3(hx, PIPE_Y, 7.2), 0.02, STEEL_D)
+		bx(pt, hx - 0.03, hx + 0.03, PIPE_Y - 0.12, PIPE_Y + 0.12, 5.05, 5.12, STEEL_D)
+		hx += 1.5
+	if dosing():   # flow: bright dashes travel along the reagent line
+		for d in 6:
+			var u = fposmod(PH * 20.0 + d / 6.0, 1.0)
+			var x = lerpf(1.6, 10.2, u)
+			ln(pt, Vector3(x, PIPE_Y + 0.07, 5.2), Vector3(minf(x + 0.3, 10.2), PIPE_Y + 0.07, 5.2), Color8(255, 210, 140), Vector3(0, 1, 0))
+		glow(pt, Vector3(11.6, 3.5, 3.0), 0.5, Color(1.0, 0.7, 0.4, 0.3))
+	# the stores tech at the bay (walks the tote to the pass box .04-.30, see pass_box_run)
+
+
+# ------------------------------------------------------------------ the material pass box run
+static func tech_pose() -> Dictionary:
+	var out_pts = [BAY_FACE, Vector2(4.6, 5.65), Vector2(8.75, 5.45), Vector2(8.85, 3.0), PB_FACE]
+	if PH >= 0.04 and PH < 0.14:
+		var q = along(out_pts, ss(0.04, 0.14, PH))
+		return {"p": q.p, "k": 1, "walk": true, "tote": true}
+	if PH >= 0.14 and PH < 0.2:
+		return {"p": PB_FACE, "k": 2, "walk": false, "tote": PH < 0.17}
+	if PH >= 0.2 and PH < 0.3:
+		var back = out_pts.duplicate()
+		back.reverse()
+		var q2 = along(back, ss(0.2, 0.3, PH))
+		return {"p": q2.p, "k": 5, "walk": true, "tote": false}
+	return {"p": BAY_FACE, "k": 3, "walk": false, "tote": false}
+
+
+static func pass_box_run(S: Array) -> void:
+	var pt = M.part(S, 1)
+	var tp = tech_pose()
+	var p: Vector2 = tp.p
+	fig(S, WORKER, p.x, p.y, int(tp.k), ("walk_%d" % (int(PH * 64.0) % 6)) if bool(tp.walk) else ("act_0" if PH >= 0.14 and PH < 0.2 else "idle"))
+	if bool(tp.tote):
+		bx(pt, p.x + 0.05, p.x + 0.35, p.y - 0.12, p.y + 0.12, 0.7, 0.95, C_REAG)
+	# the pass box doors: hall door open .15-.18, clean door open .27-.31; the interlock lamp red while either is open
+	var hall_open = PH >= 0.15 and PH < 0.18
+	var clean_open = PH >= 0.27 and PH < 0.31
+	var hd = 0.6 * (1.0 if hall_open else 0.0)
+	bx(pt, PASSB[0] - 0.04, PASSB[0] - 0.01, PASSB[2] + 0.05, PASSB[3] - 0.05 - hd, 0.85, 1.55, Color8(200, 206, 210))
+	var cd = 0.6 * (1.0 if clean_open else 0.0)
+	bx(pt, PASSB[1] + 0.05, PASSB[1] + 0.08, PASSB[2] + 0.05 + cd, PASSB[3] - 0.05, 0.85, 1.55, Color8(200, 206, 210))
+	lamp(pt, PASSB[0] - 0.02, 2.55, 1.75, true, not (hall_open or clean_open))
+	if PH >= 0.17 and PH < 0.3:   # tote inside the box
+		bx(pt, 9.6, 9.9, 2.85, 3.15, 0.85, 1.1, C_REAG)
+	# clean side: the reactor charger takes it to the shelf (.30-.88), then empties it into reactor 1 (.86-.9)
+	var act_c = (PH >= 0.27 and PH < 0.32) or (PH >= 0.84 and PH < 0.9)
+	fig(S, CLEAN, 10.45, 3.15, 6 if PH < 0.6 else 2, "act_0" if act_c else "idle")
+	bx(pt, 10.15, 10.75, 2.15, 2.45, 0.0, 0.8, STEEL_L)   # clean-side shelf
+	if PH >= 0.31 and PH < 0.88:
+		bx(pt, 10.3, 10.6, 2.18, 2.42, 0.8, 1.05, C_REAG)
+	# differential pressure gauges at the clean doors (needle steady: room positive)
+	for g in [[PASSB[0] - 0.02, 3.6, 1.8], [CRG[0] - 0.02, 6.1, 1.8], [ASH[1] + 0.02, 3.6, 1.8]]:
+		bx(pt, g[0] - 0.02, g[0] + 0.02, g[1] - 0.09, g[1] + 0.09, g[2] - 0.09, g[2] + 0.09, Color8(236, 236, 230))
+		var a = 0.6 + 0.04 * sin(TAU * PH * 3.0 + g[1])
+		ln(pt, Vector3(g[0] - 0.025, g[1], g[2]), Vector3(g[0] - 0.025, g[1] + 0.07 * cos(a), g[2] + 0.07 * sin(a)), RED, Vector3(-1, 0, 0))
+
+
+# ------------------------------------------------------------------ safety: emergency shower + eyewash, spill kit, UPS, O2 monitor
+static func safety(S: Array) -> void:
+	var pt = M.part(S, 1)
+	# safety shower + eyewash on the west wall south of the lift (green pole, head, pull rod, bowl, sign)
+	rod(pt, Vector3(0.35, 5.7, 0.0), Vector3(0.35, 5.7, 2.4), 0.05, Color8(60, 170, 80))
+	rod(pt, Vector3(0.35, 5.7, 2.4), Vector3(0.55, 5.7, 2.4), 0.04, Color8(60, 170, 80))
+	cz(pt, 0.6, 5.7, 2.25, 2.35, 0.18, YEL, 10)
+	rod(pt, Vector3(0.6, 5.7, 2.3), Vector3(0.6, 5.7, 1.6), 0.01, YEL)
+	cz(pt, 0.45, 5.7, 1.0, 1.05, 0.15, YEL, 10)
+	bx(pt, 0.02, 0.05, 5.5, 5.9, 2.6, 2.9, Color8(60, 170, 80))
+	pg(pt, [Vector3(0.051, 5.58, 2.68), Vector3(0.051, 5.82, 2.68), Vector3(0.051, 5.82, 2.82), Vector3(0.051, 5.58, 2.82)], WHITE, Vector3(1, 0, 0))
+	# spill kit (yellow wheelie bin) at the bay
+	bx(pt, 0.2, 0.55, 8.35, 8.7, 0.0, 0.9, YEL)
+	bx(pt, 0.18, 0.57, 8.33, 8.72, 0.9, 0.96, Color8(60, 60, 60))
+	# compute room UPS + battery cabinets, O2 depletion monitor in the cold store (green beacon; amber while the
+	# inventory robot opens a freezer and the LN2 vents)
+	for u in 3:
+		bx(pt, 13.2 + u * 0.22, 13.4 + u * 0.22, 9.15, 9.55, 0.0, 2.0, Color8(52, 58, 64))
+		lamp(pt, 13.3 + u * 0.22, 9.56, 1.8, true)
+	var vent = (PH >= 0.3 and PH < 0.4) or (PH >= 0.7 and PH < 0.8)
+	bx(pt, 8.85, 8.98, 12.3, 12.6, 1.4, 1.75, Color8(236, 236, 230))
+	cz(pt, 8.9, 12.45, 2.4, 2.55, 0.08, Color8(240, 170, 40) if vent else Color8(80, 220, 120), 8)
+	if vent:
+		glow(pt, Vector3(8.9, 12.45, 2.5), 0.5, Color(1.0, 0.7, 0.2, 0.35))

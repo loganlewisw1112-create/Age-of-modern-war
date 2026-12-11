@@ -25,6 +25,8 @@ const WROOM := [-8.0, -1.0, 6.0, 15.0]   # rock rim (drawn at wall-top height) f
 const ROCKF := Color8(58, 54, 50)
 const G2 := Vector2(12.0, -8.2)      # glovebox station the rotation hands over
 const HOSE := Color8(220, 190, 50)
+const ARM := Vector2(-2.7, 9.4)      # test cell robot arm (between the turntable and the sample hatch)
+const HATCH_C := Vector2(-2.4, 10.95)
 
 
 static func spec() -> Dictionary:
@@ -118,7 +120,7 @@ static func rotation_room(S: Array) -> void:
 static func _north_build(S: Array, _t: Dictionary) -> void:
 	var pt = M.part(S, 1)
 	# corridors through the rim (y -3..-1): to the outer change (x 8-9.5) and from the autoclave's clean door (x 13-14.5)
-	for c in [[8.0, 9.5], [13.0, 14.5]]:
+	for c in [[8.0, 9.5], [13.0, 16.0]]:   # change corridor; autoclave clean corridor (also the breathing-air plant's door)
 		bx(pt, c[0], c[1], -3.0, -1.0, -0.02, 0.0, Color8(150, 156, 160))
 		wally(pt, c[1], -3.0, -1.0, [], 0.0)
 	bx(pt, 19.0, 21.0, -10.0, -1.0, -0.02, 0.0, ROCKF)   # cut rock beside the suite
@@ -202,11 +204,14 @@ static func _north_build(S: Array, _t: Dictionary) -> void:
 	fig(S, SUIT, 10.0, -8.2, 6, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
 	fig(S, SUIT, 14.5, -6.8, 2, "act_0" if int(PH * 32.0 + 2.0) % 4 < 2 else "idle")
 	# the tech with the waste rack to the autoclave .10-.20 and back .20-.28
-	var tq = Vector2(10.5, -6.5)
+	var tpath = [Vector2(10.5, -6.5), Vector2(13.0, -6.7), Vector2(13.75, -5.4)]
+	var tq = tpath[0]
 	if PH >= 0.1 and PH < 0.2:
-		tq = Vector2(10.5, -6.5).lerp(Vector2(13.75, -5.4), ss(0.1, 0.2, PH))
+		tq = along(tpath, ss(0.1, 0.2, PH)).p
 	elif PH >= 0.2 and PH < 0.28:
-		tq = Vector2(13.75, -5.4).lerp(Vector2(10.5, -6.5), ss(0.2, 0.28, PH))
+		var tb = tpath.duplicate()
+		tb.reverse()
+		tq = along(tb, ss(0.2, 0.28, PH)).p
 	fig(S, SUIT, tq.x, tq.y, 1 if PH < 0.2 else 5, "walk_%d" % (int(PH * 64.0) % 6) if PH >= 0.1 and PH < 0.28 else "idle")
 	if PH < 0.2:
 		bx(pt, tq.x + 0.15, tq.x + 0.45, tq.y + 1.85, tq.y + 2.15, 0.6, 1.2, Color8(200, 204, 206))
@@ -225,19 +230,23 @@ static func _north_build(S: Array, _t: Dictionary) -> void:
 			ln(pt, Vector3(bnk[0] + 0.1 + fl * 0.22, -6.399, 0.3), Vector3(bnk[0] + 0.1 + fl * 0.22, -6.399, 2.2), STEEL_D, Vector3(0, 1, 0))
 	for fn in [16.8, 18.2]:
 		cz(pt, fn, -5.7, 0.0, 1.6, 0.6 * 4.0 / 4.0, Color8(90, 96, 100), 14)
-		var a = TAU * PH * 6.0
+		var a = TAU * PH * 6.0 if fn < 17.0 else 0.4
 		for bl in 3:
 			var aa = a + TAU * bl / 3.0
 			ln(pt, Vector3(fn, -5.7, 1.61), Vector3(fn + 0.12 * cos(aa), -5.7 + 0.12 * sin(aa), 1.61), Color8(30, 30, 30))
 		cz(pt, fn, -5.7, 1.6, 7.0, 0.3, Color8(150, 156, 160), 10)
 	cabinet(pt, 16.2, 16.6, -5.0, -4.7, 1.8, Color8(80, 88, 96))
+	_plant_details(pt)
+	_hot_lab_details(S, pt)
 	mark(21, 12.0, -8.6, 3.6, "HOT LAB (SUIT LAB) - CLASS III GLOVEBOX LINES - BREATHING AIR")
 	mark(22, 9.0, -4.5, 3.0, "OUTER CHANGE")
 	mark(23, 10.0, -4.0, 3.3, "PERSONAL SHOWER")
 	mark(24, 11.25, -4.5, 3.0, "INNER CHANGE - SUITS")
 	mark(25, 12.5, -4.0, 3.4, "CHEMICAL SHOWER")
 	mark(26, 17.5, -5.0, 3.8, "EFFLUENT DECON PLANT")
-	mark(27, 17.5, -9.0, 3.2, "DOUBLE-HEPA EXHAUST")
+	mark(27, 17.5, -9.0, 3.2, "DOUBLE-HEPA EXHAUST - BAG-IN/BAG-OUT HOUSINGS")
+	mark(28, 15.25, -4.0, 3.6, "BREATHING-AIR PLANT - COMPRESSORS - PURIFIERS - BACKUP CYLINDERS")
+	mark(29, 14.8, -5.8, 3.0, "IMAGING BAY - ELECTRON MICROSCOPE")
 	_T = T0
 
 
@@ -255,18 +264,60 @@ static func _west_build(S: Array, _t: Dictionary) -> void:
 	wallx(pt, 11.0, -6.0, -1.0, [], 2.4, Color8(150, 154, 150))
 	wally(pt, -1.0, 6.0, 11.0, [[7.4, 9.6]], 0.0, Color8(150, 154, 150))
 	bx(pt, -1.4, -1.0, 7.4, 9.6, 0.0, 2.6, Color8(110, 116, 120))   # airlock door (shut)
-	lamp(pt, -1.0, 7.3, 2.7, true, false)
+	var test_on = PH >= 0.28 and PH < 0.92
+	lamp(pt, -1.0, 7.3, 2.7, true, not test_on)   # door interlock: red through test, extraction and fogging
 	# turntable with an armour panel and a suit-fabric frame
 	cz(pt, -3.5, 8.5, 0.0, 0.25, 2.0, STEEL_D, 18)
 	var a = TAU * PH
 	var Tt = M.sub(_T, w(Vector3(-3.5, 8.5, 0.25)), a)
 	var tp = M.part(S, 1)
-	L.bx(tp, Tt, -0.9, 0.9, -0.1, 0.1, 0.0, 1.8, L.rp(Color8(92, 104, 70)))
-	L.bx(tp, Tt, -0.6, 0.6, 0.6, 0.7, 0.2, 1.6, L.rp(SUIT.suit))
+	var on_tt = PH < 0.10 or PH >= 0.28
+	var stain = 1.0 if PH < 0.10 else ss(0.3, 0.6, PH)
+	var panel_c = Color8(92, 104, 70).lerp(Color8(96, 70, 120), stain)
+	if on_tt:
+		L.bx(tp, Tt, -0.9, 0.9, -0.1, 0.1, 0.0, 1.8, L.rp(panel_c))
+	L.bx(tp, Tt, -0.6, 0.6, 0.6, 0.7, 0.2, 1.6, L.rp(SUIT.suit.lerp(NANO, 0.5 * stain)))
 	L.bx(tp, Tt, -0.65, 0.65, 0.58, 0.72, 1.6, 1.7, L.rp(STEEL_L))
 	# robot arm with the aerosol nozzle; the test aerosol and extraction
 	var spr = PH >= 0.3 and PH < 0.6
-	var tip = robot2(pt, -2.0, 7.0, PI * 0.75, 1.0, 0.3 * sin(TAU * PH * 2.0) if spr else -0.4, NANO if spr else STEEL_L)
+	# the arm swaps the test panel through the sample hatch (.04-.28): turntable -> hatch (old out, new in) -> turntable
+	var y_tt = atan2(8.5 - ARM.y, -3.5 - ARM.x)
+	var y_h = atan2(HATCH_C.y - ARM.y, HATCH_C.x - ARM.x)
+	var yaw = y_tt
+	if PH >= 0.10 and PH < 0.16:
+		yaw = lerp_angle(y_tt, y_h, ss(0.10, 0.16, PH))
+	elif PH >= 0.16 and PH < 0.24:
+		yaw = y_h
+	elif PH >= 0.24 and PH < 0.28:
+		yaw = lerp_angle(y_h, y_tt, ss(0.24, 0.28, PH))
+	var reach = 2.45 if (PH >= 0.04 and PH < 0.28) else 2.2
+	var bend = -0.3 if (PH >= 0.04 and PH < 0.28) else (0.3 * sin(TAU * PH * 2.0) if spr else -0.1)
+	var tip = robot2(pt, ARM.x, ARM.y, yaw, reach, bend, NANO if spr else STEEL_L)
+	var carry = (PH >= 0.10 and PH < 0.18) or (PH >= 0.20 and PH < 0.28)
+	if carry:
+		var pc = Color8(96, 70, 120) if PH < 0.18 else Color8(92, 104, 70)
+		bx(pt, tip.x - 0.2, tip.x + 0.2, tip.y - 0.04, tip.y + 0.04, tip.z - 0.9, tip.z, pc)
+	# sample hatch in the window wall (double door, the control-room side loads the fresh panel)
+	bx(pt, HATCH_C.x - 0.35, HATCH_C.x + 0.35, 10.75, 11.25, 0.6, 1.4, Color8(214, 216, 208))
+	lamp(pt, HATCH_C.x + 0.3, 10.74, 1.5, true, not (PH >= 0.16 and PH < 0.24))
+	# sensor mast (particle counters, blinking while there is aerosol) and a camera on the wall
+	rod(pt, Vector3(-4.7, 7.0, 0.0), Vector3(-4.7, 7.0, 2.2), 0.04, STEEL_L)
+	for sz in [0.8, 1.4, 2.0]:
+		bx(pt, -4.8, -4.6, 6.92, 7.08, sz - 0.1, sz + 0.1, Color8(230, 232, 228))
+		if spr or (PH >= 0.6 and PH < 0.8):
+			if int(PH * 64.0 + sz * 10.0) % 3 == 0:
+				glow(pt, Vector3(-4.7, 7.09, sz), 0.2, Color(0.7, 0.4, 1.0, 0.6))
+	bx(pt, -5.95, -5.85, 9.4, 9.6, 2.4, 2.6, Color8(40, 44, 48))
+	rod(pt, Vector3(-5.9, 9.5, 2.5), Vector3(-5.6, 9.2, 2.4), 0.03, Color8(40, 44, 48))
+	# decontamination after each test: hydrogen-peroxide vapour fogging .80-.92, the beacon amber
+	var fog = ss(0.80, 0.84, PH) - ss(0.88, 0.92, PH)
+	cz(pt, -1.6, 6.4, 2.6, 2.75, 0.1, Color8(240, 170, 40) if PH >= 0.8 and PH < 0.92 else Color8(70, 70, 70), 8)
+	bx(pt, -1.9, -1.4, 6.2, 6.5, 0.0, 0.7, Color8(230, 232, 228))   # VHP generator
+	if fog > 0.02:
+		for k in 12:
+			var fx = -5.5 + 4.2 * fposmod(k * 0.37 + PH * 0.6, 1.0)
+			var fy = 6.4 + 4.2 * fposmod(k * 0.61 + PH * 0.4, 1.0)
+			glow(pt, Vector3(fx, fy, 0.5 + 0.15 * (k % 6)), 0.6, Color(0.95, 0.97, 1.0, 0.3 * fog))
 	var dens = ss(0.3, 0.4, PH) - ss(0.6, 0.8, PH)
 	if dens > 0.02:
 		for k in 14:
@@ -276,13 +327,89 @@ static func _west_build(S: Array, _t: Dictionary) -> void:
 	bx(pt, -5.9, -5.5, 6.3, 7.3, 1.0, 3.4, Color8(90, 96, 100))   # extraction duct
 	for fz in [1.4, 2.0, 2.6]:
 		ln(pt, Vector3(-5.49, 6.4, fz), Vector3(-5.49, 7.2, fz), STEEL_D if dens < 0.5 else NANO, Vector3(1, 0, 0))
-	bx(pt, -5.9, -5.2, 10.2, 10.8, 0.0, 1.2, Color8(214, 216, 208))   # sample hatch
 	# control room: consoles at the window, two operators
 	for cx in [-5.0, -3.5, -2.0]:
 		bx(pt, cx - 0.5, cx + 0.5, 11.3, 11.7, 0.0, 0.8, Color8(60, 66, 72))
 		pg(pt, [Vector3(cx - 0.4, 11.3, 0.82), Vector3(cx + 0.4, 11.3, 0.82), Vector3(cx + 0.4, 11.3, 1.2), Vector3(cx - 0.4, 11.3, 1.2)], SCREEN, Vector3(0, -1, 0))
+		# live trace: aerosol concentration (purple) and panel coating response (green)
+		for sg in 6:
+			var u0 = sg / 6.0
+			var u1 = (sg + 1) / 6.0
+			var z0 = 0.86 + 0.28 * dens * (0.5 + 0.5 * sin(u0 * 6.0 + cx))
+			var z1 = 0.86 + 0.28 * dens * (0.5 + 0.5 * sin(u1 * 6.0 + cx))
+			ln(pt, Vector3(cx - 0.38 + 0.76 * u0, 11.299, z0), Vector3(cx - 0.38 + 0.76 * u1, 11.299, z1), Color8(190, 140, 255), Vector3(0, -1, 0))
 	fig(S, SCI, -6.2, 12.1, 0, "act_0" if spr else "idle")
+	fig(S, SCI, HATCH_C.x, 11.9, 0, "act_0" if PH >= 0.18 and PH < 0.24 else "idle")   # loads the fresh panel
 	fig(S, SCI, -4.6, 12.1, 0, "idle")
 	mark(31, -5.5, 8.5, 2.6, "EXPOSURE TEST CELL - TURNTABLE - ROBOT ARM - TEST AEROSOL")
-	mark(32, -5.5, 12.0, 2.0, "TEST CONTROL ROOM")
+	mark(32, -5.5, 12.0, 2.0, "TEST CONTROL ROOM - SAMPLE HATCH")
+	mark(33, -1.6, 6.4, 3.0, "VHP DECON FOGGER - CELL INTERLOCK")
 	_T = T0
+
+
+
+# ================================================================== breathing-air plant, HEPA and effluent details
+static func _plant_details(pt: Dictionary) -> void:
+	# breathing-air plant (x 14.5-16, y -3..-1; door from the autoclave clean corridor)
+	bx(pt, 14.5, 16.0, -3.0, -1.0, -0.01, 0.0, Color8(118, 122, 120))
+	wally(pt, 14.5, -3.0, -1.0, [], 0.0)
+	for c in [[14.6, 15.15, true], [15.35, 15.9, false]]:   # duty + standby compressors
+		bx(pt, c[0], c[1], -2.05, -1.55, 0.0, 1.1, Color8(60, 110, 170))
+		var fa = TAU * PH * 10.0 if c[2] else 0.0
+		for bl in 3:
+			var aa = fa + TAU * bl / 3.0
+			ln(pt, Vector3((c[0] + c[1]) * 0.5, -1.8, 1.11), Vector3((c[0] + c[1]) * 0.5 + 0.1 * cos(aa), -1.8 + 0.1 * sin(aa), 1.11), Color8(30, 30, 30))
+		lamp(pt, c[1] - 0.05, -1.54, 0.9, c[2])
+	var a_online = PH < 0.5   # twin purifier towers swap every half loop (one adsorbs, one regenerates)
+	for tw in [[14.8, a_online], [15.15, not a_online]]:
+		cz(pt, tw[0], -2.65, 0.0, 2.1, 0.5, Color8(200, 204, 206), 10)
+		lamp(pt, tw[0], -2.52, 1.9, true, tw[1])
+	cz(pt, 15.65, -2.6, 0.0, 2.3, 0.85, Color8(190, 70, 60), 12)   # air receiver
+	for cy in 7:   # backup breathing-air cylinders, chained to the wall
+		cz(pt, 14.65 + cy * 0.2, -1.2, 0.0, 1.6, 0.11, Color8(230, 230, 230), 8)
+		cz(pt, 14.65 + cy * 0.2, -1.2, 1.6, 1.75, 0.05, STEEL_D, 6)
+	ln(pt, Vector3(14.55, -1.32, 1.2), Vector3(15.95, -1.32, 1.2), STEEL_L)
+	bx(pt, 14.51, 14.55, -2.4, -2.1, 1.3, 1.7, Color8(236, 236, 230))   # CO / dew point monitor
+	cz(pt, 14.56, -2.25, 1.75, 1.8, 0.04, Color8(80, 220, 120), 6)
+	# main breathing-air line up into the hot lab's hose rail
+	rod(pt, Vector3(15.65, -2.6, 2.3), Vector3(15.65, -2.6, 3.25), 0.06, HOSE)
+	rod(pt, Vector3(15.65, -2.6, 3.25), Vector3(15.65, -6.25, 3.25), 0.06, HOSE)
+	rod(pt, Vector3(15.65, -6.25, 3.25), Vector3(15.4, -6.25, 3.25), 0.06, HOSE)
+	# HEPA bag-in/bag-out ports and differential gauges on each bank
+	for bnk in [[16.3, 17.3], [17.7, 18.7]]:
+		for bz in [0.7, 1.7]:
+			bx(pt, bnk[0] + 0.25, bnk[1] - 0.25, -6.4, -6.35, bz - 0.3, bz + 0.3, Color8(60, 64, 66))
+			cz(pt, (bnk[0] + bnk[1]) * 0.5, -6.33, bz - 0.15, bz + 0.15, 0.12, Color8(220, 200, 60), 8)
+		bx(pt, bnk[1] - 0.15, bnk[1] - 0.05, -6.36, -6.34, 2.0, 2.2, Color8(236, 236, 230))
+	# effluent tanks: sight-glass levels (A fills while B holds at temperature, then they swap)
+	for tk in [[16.8, 0.0], [18.2, 0.5]]:
+		var u = fposmod(PH - float(tk[1]), 1.0)
+		var lvl = lerpf(0.4, 2.6, ss(0.0, 0.45, u)) - lerpf(0.0, 2.2, ss(0.55, 0.95, u))
+		ln(pt, Vector3(tk[0] + 0.35, -2.5, 0.3), Vector3(tk[0] + 0.35, -2.5, 2.8), Color8(40, 44, 48), Vector3(0, 1, 0))
+		ln(pt, Vector3(tk[0] + 0.37, -2.49, 0.3), Vector3(tk[0] + 0.37, -2.49, lvl), Color8(120, 200, 240), Vector3(0, 1, 0))
+	bx(pt, 17.3, 17.7, -1.9, -1.6, 0.0, 0.5, Color8(60, 120, 200))   # sump pump
+	cabinet(pt, 18.4, 18.8, -4.9, -4.6, 1.7, Color8(80, 88, 96))   # effluent control (cycle log)
+
+
+static func _hot_lab_details(S: Array, pt: Dictionary) -> void:
+	# sample canisters ride the transfer conveyor inside each glovebox line (seen through the glass)
+	for row in [-7.1, -5.4]:
+		bx(pt, 9.0, 15.0, row - 0.05, row + 0.05, 0.9, 0.93, STEEL_D)
+		for k in 2:
+			var cxp = 9.2 + 5.6 * fposmod(PH * 2.0 + k * 0.5 + (0.25 if row > -6.0 else 0.0), 1.0)
+			cz(pt, cxp, row, 0.93, 1.12, 0.12, Color8(230, 230, 230), 8)
+		# rapid transfer port at the line's east end: a sealed container docks .50-.60 (lamp amber while docked)
+		cz(pt, 15.05, row, 1.1, 1.5, 0.3, Color8(220, 200, 60), 10)
+	var docked = PH >= 0.5 and PH < 0.6
+	lamp(pt, 15.02, -6.7, 1.9, true, not docked)
+	# imaging bay: glass box, electron microscope column, its operator console
+	wallx(pt, -4.5, 14.45, 15.15, [], 2.6)
+	wally(pt, 14.45, -4.5, -3.1, [[-4.2, -3.8]], 2.6)
+	cz(pt, 14.85, -3.6, 0.0, 0.6, 0.35, Color8(200, 204, 206), 12)
+	cz(pt, 14.85, -3.6, 0.6, 2.1, 0.18, Color8(220, 222, 224), 12)
+	cz(pt, 14.85, -3.6, 2.1, 2.4, 0.25, Color8(60, 120, 200), 10)
+	bx(pt, 14.55, 15.1, -4.45, -4.25, 0.72, 0.78, Color8(170, 160, 140))
+	pg(pt, [Vector3(14.6, -4.4, 0.8), Vector3(15.0, -4.4, 0.8), Vector3(15.0, -4.4, 1.15), Vector3(14.6, -4.4, 1.15)], Color8(40, 60, 90) if int(PH * 16.0) % 2 == 0 else Color8(60, 90, 130), Vector3(0, -1, 0))
+	# liquid pass-through dunk tank at the west end of the lab (samples out in disinfectant)
+	bx(pt, 8.55, 8.95, -4.6, -4.0, 0.0, 1.0, STEEL_L)
+	bx(pt, 8.6, 8.9, -4.55, -4.05, 1.0, 1.02, Color8(120, 200, 160))
