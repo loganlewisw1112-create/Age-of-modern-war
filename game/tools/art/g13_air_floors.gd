@@ -44,6 +44,7 @@ func _init() -> void:
 		quit(1)
 		return
 	var spec: Dictionary = scr.spec()
+	K.set_canvas(spec)
 	var n := int(spec.get("frames", 24))
 	var stem := String(spec.file)
 	if a >= 0:

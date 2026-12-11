@@ -52,7 +52,7 @@ const W := 20
 const D := 14
 const WH := 72.0                 # back wall height, px (as the bunker view)
 const WHM := 72.0 / 9.8          # the same in metres (7.35 m)
-const CW := 1800
+static var CW := 1800            # the fixed floor screen; a panning floor (owner 2026-12-10: maglev, Seraph) widens it
 const CH := 960
 const ORG := Vector2(900, 330)   # screen pixel of hall tile (0, 0) at floor level
 const BG := Color("0b0f12")
@@ -92,7 +92,13 @@ const TROOP := GR.KIT
 const CONC_FLOOR := Color8(104, 108, 104)
 const FUELC := Color8(186, 150, 70)       # fuel pipes and hydrants
 const FOAMC := Color8(190, 60, 48)        # foam mains and generators
-const CROP := Rect2i(20, 30, CW - 40, CH - 40)   # the part of a frame the sheet and the preview show
+static var CROP := Rect2i(20, 30, 1760, 920)   # the part of a frame the sheet and the preview show
+
+
+## A floor that pans (spec key canvas_w, px) is rendered on a wider canvas; every other floor keeps 1800 x 960.
+static func set_canvas(spec: Dictionary) -> void:
+	CW = int(spec.get("canvas_w", 1800))
+	CROP = Rect2i(20, 30, CW - 40, CH - 40)
 
 static var _T: Dictionary = {}
 static var _art: Dictionary = {}
@@ -215,8 +221,21 @@ static func fig(S: Array, kit: Dictionary, x: float, y: float, k: int, fr := "id
 	M.sprite(S, p, func(cv): FIG.draw(cv, kit, k, fr, M.scr_w(o, p).floor()), 1.0, 0.0)
 
 
+static var MX := 0.0   # label x offset while shifted() runs
+
 static func mark(n: int, x: float, y: float, z: float, text: String) -> void:
-	_labels.append({"n": n, "at": [x, y, z], "text": text})
+	_labels.append({"n": n, "at": [x + MX, y, z], "text": text})
+
+
+## Draw f's geometry and labels moved dx tiles east (used to move a whole drawn machine, e.g. the Seraph tube).
+static func shifted(dx: float, f: Callable) -> void:
+	var t0 := _T
+	var m0 := MX
+	_T = M.sub(t0, w(Vector3(dx, 0.0, 0.0)), 0.0)
+	MX = m0 + dx
+	f.call()
+	_T = t0
+	MX = m0
 
 
 
@@ -635,7 +654,7 @@ static func _in_rect(t: Dictionary, x: int, y: int) -> bool:
 
 ## The cut rock around the hall with the tube openings left out. Cached per tube set (it never moves).
 static func _rock_base(tubes: Array) -> Image:
-	var key := ""
+	var key := str(CW)
 	for t in tubes:
 		if _kind(t) == "shaft" or _kind(t) == "ramp":
 			key += str(t.rect)
@@ -643,8 +662,11 @@ static func _rock_base(tubes: Array) -> Image:
 		return (_rock_cache[key] as Image).duplicate()
 	var img := Image.create(CW, CH, false, Image.FORMAT_RGBA8)
 	img.fill(BG)
+	var xmax := W
+	for t in tubes:   # rock reaches as far east as the furthest tube (the Seraph tube sits east of the hall)
+		xmax = maxi(xmax, int(ceil(float(t.rect[1]))) + 1)
 	for y in range(-14, D + 1):
-		for x in range(-15, W + 1):
+		for x in range(-15, xmax + 1):
 			if x >= 0 and y >= 0:
 				continue
 			var skip := false

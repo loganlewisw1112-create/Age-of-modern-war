@@ -490,10 +490,13 @@ walls) and testing all 40,320 orders of the seven air floors and the maglev term
   shaft to the deep stores. The shared lift runs Gryphon, Wyvern, Furies, Deep stores, and on down to the maglev
   terminal floor's weapons lift room.
 - **The Seraph cradle tube moves out of the Basilisk hangar** (owner, 2026-12-10), because Basilisk sits above Seraph
-  and the tube used to rise through the Basilisk hangar. The owner approved a spot east of the hall (x 82-112 m,
-  y -36 to -4 m). Open: about two thirds of that spot is off the fixed floor screen (screen x = 900 + 32 (x - y)
-  <= 1800). A spot in the north-west corner behind both walls (x -50 to -20 m, y -32 to 0 m) is fully on screen and
-  also gives 0 conflicts. The Seraph floor is redrawn once the owner picks.
+  and the tube used to rise through the Basilisk hangar. It moves 9 tiles east, to x 82-112 m, y -36 to -4 m
+  (`TUBE` in `tools/art/g13_floor_seraph.gd`). The hall, its launch rails, the 24 m gate and every room are unchanged
+  (owner's option C). Behind the gate, a transfer bay (x 46-82 m) takes the cradle nose-first. Its bogies swivel 90
+  degrees, as at the refit traverser, and it rolls 36 m sideways onto the tube platform. The return is the same in
+  reverse. The tube sits off the fixed floor screen, so **the Seraph floor pans east to it**, like the maglev
+  terminal floor: full detail, every loop runs on the floor's clock on or off screen. All three Seraph views were
+  redrawn (flight floor, module bought, attached rooms).
 - **Floor-to-floor depth: 24 m (6 tiles)** (owner asked to set one, 2026-12-10). The deepest need between two
   neighbours in this order is 24.0 m: the hospital's medical services lift (platform up from 14 m below) over the
   Gryphon garage, with a 1.5 m slab and 2 m of rock (Inferred values), `tools/art/g13_bunker_floor_pitch.py`.
