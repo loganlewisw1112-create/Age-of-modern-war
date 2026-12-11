@@ -181,28 +181,57 @@ static func w(v: Vector3) -> Vector3:
 	return Vector3(v.x * 4.0, v.y * 4.0, v.z)
 
 
+## Overlap audits (e.g. tools/art/g13_lab_audit.gd) switch REC_ON to record every solid box, cylinder, upright rod and
+## figure a floor draws: [x0, x1, y0, y1, z0, z1, source] in tiles (z metres). REC_OFF = the tile shift a view draws
+## under (rooms laid open further back), REC_SRC = which part of the floor is drawing. Off: no effect on rendering.
+static var REC_ON := false
+static var REC: Array = []
+static var REC_OFF := Vector2.ZERO
+static var REC_SRC := ""
+static var REC_ONLY := false   # audits: record without building any geometry (fast)
+
+
 static func bx(pt: Dictionary, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, col: Color,
 		ti := Vector3.ZERO, opt := {}) -> void:
+	if REC_ON:
+		REC.append([minf(x0, x1) + REC_OFF.x, maxf(x0, x1) + REC_OFF.x, minf(y0, y1) + REC_OFF.y, maxf(y0, y1) + REC_OFF.y, minf(z0, z1), maxf(z0, z1), REC_SRC + ":box"])
+	if REC_ONLY:
+		return
 	L.bx(pt, _T, x0 * 4.0, x1 * 4.0, y0 * 4.0, y1 * 4.0, z0, z1, L.rp(col), ti, opt)
 
 
 static func cz(pt: Dictionary, x: float, y: float, z0: float, z1: float, r: float, col: Color, n := 10, r1 := -1.0) -> void:
+	if REC_ON:
+		var rt := maxf(r, r1) / 4.0
+		REC.append([x - rt + REC_OFF.x, x + rt + REC_OFF.x, y - rt + REC_OFF.y, y + rt + REC_OFF.y, minf(z0, z1), maxf(z0, z1), REC_SRC + ":cyl"])
+	if REC_ONLY:
+		return
 	L.cylz(pt, _T, x * 4.0, y * 4.0, z0, z1, r, L.rp(col), n, {}, r1)
 
 
 static func rod(pt: Dictionary, a: Vector3, b: Vector3, r: float, col: Color) -> void:
+	if REC_ON and absf(a.x - b.x) < 0.01 and absf(a.y - b.y) < 0.01:   # upright rods only (posts, risers)
+		REC.append([a.x - r / 4.0 + REC_OFF.x, a.x + r / 4.0 + REC_OFF.x, a.y - r / 4.0 + REC_OFF.y, a.y + r / 4.0 + REC_OFF.y, minf(a.z, b.z), maxf(a.z, b.z), REC_SRC + ":rod"])
+	if REC_ONLY:
+		return
 	L.rod(pt, _T, w(a), w(b), r, L.rp(col))
 
 
 static func beam(pt: Dictionary, a: Vector3, b: Vector3, bw: float, bh: float, col: Color) -> void:
+	if REC_ONLY:
+		return
 	L.beam(pt, _T, w(a), w(b), bw, bh, L.rp(col))
 
 
 static func ln(pt: Dictionary, a: Vector3, b: Vector3, col: Color, nl := Vector3.ZERO) -> void:
+	if REC_ONLY:
+		return
 	M.dline(pt, _T, w(a), w(b), col, nl)
 
 
 static func pg(pt: Dictionary, pts: Array, col: Color, nl := Vector3(0, 0, 1)) -> void:
+	if REC_ONLY:
+		return
 	var q: Array = []
 	for p in pts:
 		q.append(w(p))
@@ -224,6 +253,10 @@ static func glow(pt: Dictionary, c: Vector3, r: float, col := GLOW) -> void:
 
 ## A standing figure (2D sprite) at tile (x, y), z metres up; k = facing 0..7; fr = FIG frame.
 static func fig(S: Array, kit: Dictionary, x: float, y: float, k: int, fr := "idle", z := 0.0) -> void:
+	if REC_ON:   # a person: 0.4 m square, 1.8 m tall (figures are drawn unshifted)
+		REC.append([x - 0.05, x + 0.05, y - 0.05, y + 0.05, z, z + 1.8, REC_SRC + ":person"])
+	if REC_ONLY:
+		return
 	var p := w(Vector3(x, y, z))
 	var o: Vector2 = _T.o
 	M.sprite(S, p, func(cv): FIG.draw(cv, kit, k, fr, M.scr_w(o, p).floor()), 1.0, 0.0)

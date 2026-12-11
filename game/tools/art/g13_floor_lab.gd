@@ -32,6 +32,9 @@ const SCI := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none",
 const SUIT := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(70, 120, 200),
 	"plate": Color8(90, 140, 220), "helm": Color8(90, 140, 220), "visor": Color8(180, 210, 230), "boot": Color8(220, 200, 60),
 	"head": "open", "bulk": 2.4, "web": Color8(220, 200, 60)}
+const WARDEN := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(220, 70, 50),
+	"plate": Color8(240, 200, 40), "helm": Color8(240, 200, 40), "visor": Color8(60, 66, 60), "boot": Color8(60, 60, 58),
+	"head": "open", "bulk": 2.0, "web": Color8(240, 200, 40)}   # fire warden: red coverall, yellow hi-vis
 const WALLC := Color8(206, 210, 206)
 const WALLT := Color8(150, 170, 186)
 const CLEANF := Color8(196, 204, 206)
@@ -59,17 +62,31 @@ const LIFT_LAND := Vector2(3.0, 5.4)        # main lift south landing
 const STATION := Vector2(12.5, 4.6)         # reactor operator station
 const AUTOC := [13.0, 14.5]                 # autoclave hall door (x)
 const BIN := Vector2(16.4, 0.9)             # decon waste bin
+const AMR_DOCK := Vector2(15.6, 10.05)       # AMR charger (parked there in emergency and shutdown)
 const AMR_LAND := Vector2(4.0, 5.9)         # where the AMR hands a case into the main lift (east of the reagent bay)
 const BAY := [1.0, 3.0, 6.2, 8.2]           # reagent and utility bay (layout v1.1: x 4-12, y 24.8-32.8 m)
 const BAY_FACE := Vector2(3.35, 7.0)        # the stores tech's post at the bay
-const PB_FACE := Vector2(9.3, 3.0)          # hall side of the material pass box
+const PB_FACE := Vector2(9.1, 3.0)          # hall side of the material pass box
 const PIPE_Y := 5.5                         # overhead pipe rack from the bay to the clean room
 const C_REAG := Color8(210, 130, 60)
 const C_WATER := Color8(70, 130, 210)
 const C_N2 := Color8(110, 180, 110)
 
 
+## Floor state (2026-12-11): "run" normal operation, "emergency" containment alarm (evacuate the hall to the muster
+## point, suit-lab staff out through the chemical shower, lines stopped, doors locked, strobes), "shutdown" planned
+## end of operations (lines locked out, hot lab fumigated, a shutdown crew doing its round). The variant views
+## (g13_floor_lab_emergency.gd, g13_floor_lab_shutdown.gd, ..._rooms_...) set it in their spec().
+static var STATE := "run"
+const MUSTER := [5.2, 7.9, 5.6, 8.0]       # emergency muster point (hall, between the lift landing and the cold store)
+
+
+static func running() -> bool:
+	return STATE == "run"
+
+
 static func spec() -> Dictionary:
+	STATE = "run"
 	var paint: Array = []
 	paint += rect_segs(LOBBY[0] + 0.1, LOBBY[2] + 0.1, LOBBY[1] - 0.1, LOBBY[3] - 0.1, PAINT_DIM, 0.3)
 	paint += rect_segs(DISP[0], DISP[2], DISP[1], DISP[3], PAINT)
@@ -188,6 +205,9 @@ static func _hall_build(S: Array) -> void:
 	pass_box_run(S)
 	safety(S)
 	shift_change(S)
+	staff(S)
+	emergency_hall(S)
+	shutdown_hall(S)
 	wall_services(S, [[8, 10]], [[7, 10]], false)
 	_lab_labels()
 
@@ -293,11 +313,11 @@ static func clean_room(S: Array) -> void:
 	rod(pt, Vector3(13.0, LINE_Y - 0.4, 2.6), Vector3(13.0, LINE_Y, 2.2), 0.05, STEEL_L)
 	# fill-and-seal line: conveyor x 10.6-18.6, packages east; filler (x 13), sealer (15), QC camera (17), case packer (18.2)
 	conveyor(pt, 10.6, 18.6, LINE_Y, 0.25, 0.85)
-	var spd = 8.0
+	var spd = 8.0 if running() else 0.0   # the line stands still in emergency and shutdown
 	var n = 16
 	for i in n:
 		var px = 10.7 + fposmod(float(i) * 0.5 + PH * spd, 7.4)
-		if px > 18.0:
+		if px > 17.88:   # into the case packer
 			continue
 		var filled = px > 13.0
 		var sealed = px > 15.0
@@ -311,26 +331,42 @@ static func clean_room(S: Array) -> void:
 	bx(pt, 14.7, 15.3, LINE_Y - 0.35, LINE_Y + 0.35, 1.9, 2.1, STEEL_D)
 	bx(pt, 16.9, 17.1, LINE_Y + 0.25, LINE_Y + 0.35, 0.0, 1.7, STEEL_D)
 	bx(pt, 16.85, 17.15, LINE_Y - 0.05, LINE_Y + 0.3, 1.6, 1.75, Color8(40, 44, 48))
-	if int(PH * 64.0) % 4 == 0:
+	if running() and int(PH * 64.0) % 4 == 0:
 		glow(pt, Vector3(17.0, LINE_Y, 1.2), 0.5, Color(0.8, 0.9, 1.0, 0.35))
 	# case packer at the line end, the full case drops through the hatch (.0 and .5)
 	bx(pt, 18.0, 18.8, LINE_Y - 0.4, LINE_Y + 0.4, 0.0, 1.5, STEEL_L)
 	bx(pt, HATCH.x - 0.3, HATCH.x + 0.3, HATCH.y - 0.05, HATCH.y + 0.25, 0.0, 0.3, STEEL_D)   # outlet hatch chute
 	# QC reject bin, gowned operators: reactor station (shift change hands it over), QC
 	bx(pt, 17.2, 17.6, LINE_Y + 0.45, LINE_Y + 0.75, 0.0, 0.7, RED)
-	fig(S, CLEAN, 16.6, 5.9, 3, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
-	fig(S, CLEAN, 14.0, 5.6, 2, "idle")
+	if running():
+		fig(S, CLEAN, 16.6, 5.9, 3, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
+		fig(S, CLEAN, 14.0, 5.6, 2, "idle")
+		# QC tech walking the line between the sealer and the camera (checks samples off the line)
+		var qx = 15.2 + 1.5 * (0.5 - 0.5 * cos(TAU * PH))
+		fig(S, CLEAN, qx, 7.2, 2 if sin(TAU * PH) > 0.0 else 6, "walk_%d" % (int(PH * 64.0) % 6))
+	elif STATE == "shutdown":
+		# lockout / tagout: a gowned operator hangs padlocks and tags on both reactor HMIs (.0-.5 reactor 1, .5-1 reactor 2)
+		var rx = 11.6 if PH < 0.5 else 13.6
+		var u = fposmod(PH * 2.0, 1.0)
+		var p = Vector2(rx - 0.4, 4.45)
+		if u < 0.2 and PH >= 0.5:
+			p = Vector2(11.2, 4.45).lerp(Vector2(13.2, 4.45), ss(0.0, 0.2, u))
+		elif u < 0.2:
+			p = Vector2(13.2, 4.45).lerp(Vector2(11.2, 4.45), ss(0.0, 0.2, u))
+		fig(S, CLEAN, p.x, p.y, 2 if u >= 0.2 else (6 if PH < 0.5 else 2), "act_0" if u >= 0.3 and u < 0.7 else ("walk_%d" % (int(PH * 64.0) % 6) if u < 0.2 else "idle"))
+		for lx in [11.6, 13.6]:   # both HMIs carry padlock + danger tag; the operator re-checks each in turn
+			bx(pt, lx - 0.42, lx - 0.38, 4.16, 4.2, 1.05, 1.2, RED)
 
 
 # ------------------------------------------------------------------ dispatch rack and AMR
 static func amr_pose() -> Dictionary:
-	var pts_out = [Vector2(18.4, 8.1), Vector2(16.0, 8.1)]
+	var pts_out = [Vector2(18.4, 8.2), Vector2(18.4, 8.1), Vector2(16.0, 8.1)]
 	var pts_lift = [Vector2(16.0, 8.1), Vector2(4.0, 8.1), AMR_LAND]
 	var u = PH
 	if u < 0.02:
-		return {"p": Vector2(18.4, 8.1), "yaw": -PI * 0.5, "load": false}
-	if u < 0.08:
-		return {"p": Vector2(18.4, 8.1), "yaw": -PI * 0.5, "load": u >= 0.05}
+		return {"p": Vector2(18.4, 8.2), "yaw": -PI * 0.5, "load": false}
+	if u < 0.08:   # pick pose: nose up to the case at the chute
+		return {"p": Vector2(18.4, 8.2), "yaw": -PI * 0.5, "load": u >= 0.05}
 	if u < 0.16:
 		var q = along(pts_out, ss(0.08, 0.16, u))
 		return {"p": q.p, "yaw": q.yaw, "load": true}
@@ -345,7 +381,7 @@ static func amr_pose() -> Dictionary:
 		return {"p": q2.p, "yaw": q2.yaw, "load": true}
 	if u < 0.76:
 		return {"p": AMR_LAND, "yaw": -PI * 0.5, "load": u < 0.74}
-	var back = [AMR_LAND, Vector2(4.0, 8.1), Vector2(18.4, 8.1)]
+	var back = [AMR_LAND, Vector2(4.0, 8.1), Vector2(17.6, 8.1), Vector2(17.9, 8.2), Vector2(18.4, 8.2)]   # lines up beside the case, not into it
 	var q3 = along(back, ss(0.76, 1.0, u))
 	return {"p": q3.p, "yaw": q3.yaw, "load": false}
 
@@ -365,21 +401,25 @@ static func dispatch(S: Array) -> void:
 			if lv2 == 0 and absf(cx - SLOT.x) < 0.2:
 				continue
 			pcase(pt, cx, 9.1, 0.25 + lv2 * 0.9)
-	if PH >= 0.19 and PH < 0.54:
+	if (PH >= 0.19 and PH < 0.54) or not running():
 		pcase(pt, SLOT.x, SLOT.y, 0.25)
-	var a = amr_pose()
+	var a = amr_pose() if running() else {"p": AMR_DOCK, "yaw": 0.0, "load": false}
+	if not running():   # parked on its charger
+		bx(pt, AMR_DOCK.x - 0.05, AMR_DOCK.x + 0.05, AMR_DOCK.y + 0.18, AMR_DOCK.y + 0.24, 0.0, 0.6, Color8(60, 66, 72))
+		lamp(pt, AMR_DOCK.x, AMR_DOCK.y + 0.17, 0.65, true)
 	var T2 = amr(S, (a.p as Vector2).x, (a.p as Vector2).y, float(a.yaw))
 	if bool(a.load):
 		var pa = M.part(S, 1)
 		L.bx(pa, T2, -0.6, 0.6, -0.4, 0.4, 0.5, 1.1, L.rp(CASE))
 		L.bx(pa, T2, -0.6, 0.6, -0.4, 0.4, 1.1, 1.14, L.rp(PKG))
-	if PH >= 0.74 and PH < 0.8:
+	if running() and PH >= 0.74 and PH < 0.8:
 		pcase(pt, AMR_LAND.x, AMR_LAND.y - 0.5 - 0.3 * ss(0.74, 0.8, PH), 0.0)
 	# the case packer drops one full case a loop through the hatch (.90); it waits there for the AMR (.05)
-	if PH >= 0.9 or PH < 0.05:
-		pcase(pt, HATCH.x, HATCH.y + 0.25, 0.0)
+	if (PH >= 0.9 or PH < 0.05) and running():
+		pcase(pt, HATCH.x, HATCH.y + 0.36, 0.0)   # on the floor in front of the chute
 	cabinet(pt, 18.85, 19.0, 9.6, 10.2, 1.6, Color8(80, 88, 96))   # dispatch terminal
-	fig(S, WORKER, 18.3, 10.0, 5, "act_0" if PH > 0.14 and PH < 0.22 else "idle")
+	if STATE != "emergency":
+		fig(S, WORKER, 18.3, 10.0, 5, "act_0" if running() and PH > 0.14 and PH < 0.22 else "idle")
 
 
 # ------------------------------------------------------------------ autoclave (hall door of the double-door unit)
@@ -389,17 +429,22 @@ static func autoclave(S: Array) -> void:
 	var x1 = AUTOC[1]
 	bx(pt, x0, x1, 0.0, 0.35, 0.0, 2.6, STEEL_L)
 	bx(pt, x0 + 0.1, x1 - 0.1, 0.0, 0.36, 2.6, 2.9, Color8(150, 156, 160))
-	var open = float(trk([[0.52, 0.0], [0.56, 1.0], [0.9, 1.0], [0.94, 0.0]]))
+	var open = float(trk([[0.52, 0.0], [0.56, 1.0], [0.9, 1.0], [0.94, 0.0]])) if running() else 0.0
 	var dz = 1.6 * open   # the door rises into its housing
 	bx(pt, x0 + 0.15, x1 - 0.15, 0.36, 0.42, 0.4 + dz, 2.2 + dz * 0.2, Color8(180, 186, 190))
 	if open > 0.3:
 		pg(pt, [Vector3(x0 + 0.2, 0.365, 0.45), Vector3(x1 - 0.2, 0.365, 0.45), Vector3(x1 - 0.2, 0.365, 1.9), Vector3(x0 + 0.2, 0.365, 1.9)], Color8(40, 44, 48), Vector3(0, 1, 0))
-	var cyc = PH < 0.48
-	lamp(pt, x1 - 0.2, 0.37, 2.4, true, not cyc)
+	var cyc = PH < 0.48 if running() else true   # emergency: locked shut; shutdown: the last cycle runs
+	lamp(pt, x1 + 0.2, 0.18, 2.0, true, not cyc)   # on the cabinet, clear of the rising door
 	cabinet(pt, x1 + 0.05, x1 + 0.35, 0.05, 0.3, 1.7, Color8(80, 88, 96))
 	# technician and waste cart: rack out .56-.62, to the bin .62-.72, tip .72-.78, back .78-.90
 	var dock = Vector2((x0 + x1) * 0.5, 0.9)
 	var cart_p = dock
+	if not running():
+		bx(pt, dock.x - 0.25, dock.x + 0.25, dock.y - 0.15, dock.y + 0.15, 0.2, 0.75, STEEL_L)
+		bx(pt, BIN.x - 0.45, BIN.x + 0.45, BIN.y - 0.4, BIN.y + 0.4, 0.0, 1.0, Color8(200, 60, 50))
+		bx(pt, BIN.x - 0.47, BIN.x + 0.47, BIN.y - 0.42, BIN.y + 0.42, 1.0, 1.06, Color8(160, 40, 34))
+		return
 	if PH >= 0.62 and PH < 0.72:
 		cart_p = dock.lerp(BIN + Vector2(-0.9, 0.1), ss(0.62, 0.72, PH))
 	elif PH >= 0.72 and PH < 0.78:
@@ -443,16 +488,19 @@ static func cold_store(S: Array) -> void:
 		if (d + int(PH * 16.0)) % 5 == 0:
 			glow(pt, Vector3(dx, 12.4, 1.55), 0.4, Color(0.9, 0.95, 1.0, 0.3))
 	bx(pt, 5.2, 8.8, 10.15, 10.25, 0.0, 0.08, STEEL_L)   # robot floor rail
-	var rx = 5.35 + 0.52 * float(trk([[0.0, 0.0], [0.25, 3.0], [0.4, 3.0], [0.6, 6.0], [0.8, 6.0], [1.0, 0.0]]))
+	var rx = 5.35 + 0.52 * float(trk([[0.0, 0.0], [0.25, 3.0], [0.4, 3.0], [0.6, 6.0], [0.8, 6.0], [1.0, 0.0]])) if running() else 5.35
 	bx(pt, rx - 0.2, rx + 0.2, 10.05, 10.35, 0.08, 0.5, ORANGE)
-	var arm_up = (PH >= 0.3 and PH < 0.4) or (PH >= 0.7 and PH < 0.8)
+	var arm_up = running() and ((PH >= 0.3 and PH < 0.4) or (PH >= 0.7 and PH < 0.8))
 	rod(pt, Vector3(rx, 10.2, 0.5), Vector3(rx, 9.8 if arm_up else 10.1, 1.4), 0.05, ORANGE)
 	for fz in [[0.3, 0.4, 3], [0.7, 0.8, 6]]:
-		if PH >= float(fz[0]) and PH < float(fz[1]):
+		if running() and PH >= float(fz[0]) and PH < float(fz[1]):
 			var fx2 = 5.35 + int(fz[2]) * 0.52
 			pg(pt, [Vector3(fx2 - 0.22, 9.6, 0.1), Vector3(fx2 - 0.22, 10.0, 0.1), Vector3(fx2 - 0.22, 10.0, 1.95), Vector3(fx2 - 0.22, 9.6, 1.95)], Color8(200, 204, 206), Vector3(-1, 0, 0))
 			glow(pt, Vector3(fx2, 9.8, 1.0), 0.6, Color(0.9, 0.95, 1.0, 0.35))
-	fig(S, SCI, 8.4, 11.4, 4, "act_0" if int(PH * 32.0) % 6 < 3 else "idle")
+	if STATE != "emergency":
+		fig(S, SCI, 8.4, 11.4, 4, "act_0" if int(PH * 32.0) % 6 < 3 else "idle")   # inventory check (also the last one at shutdown)
+	if running():   # a second tech logs a sample rack in
+		fig(S, SCI, 6.0, 10.8, 0, "act_0" if int(PH * 32.0 + 3.0) % 8 < 4 else "idle")
 
 
 # ------------------------------------------------------------------ compute room
@@ -472,7 +520,10 @@ static func compute(S: Array) -> void:
 					ln(pt, Vector3(x - 0.12, row + 0.301, 0.4 + led * 0.35), Vector3(x - 0.02, row + 0.301, 0.4 + led * 0.35),
 						Color8(80, 220, 120) if on else Color8(30, 60, 40), Vector3(0, 1, 0))
 	bx(pt, 10.1, 13.9, 12.6, 12.9, 0.0, 0.9, Color8(60, 64, 66))   # cooling distribution unit
-	fig(S, SCI, 12.8, 12.2, 3, "idle")
+	if STATE != "emergency":
+		fig(S, SCI, 12.8, 12.2, 3, "idle")
+	if running():
+		fig(S, SCI, 10.6, 12.35, 1, "act_0" if int(PH * 32.0) % 6 < 2 else "idle")
 
 
 # ------------------------------------------------------------------ research office
@@ -486,8 +537,11 @@ static func office(S: Array) -> void:
 		pg(pt, [Vector3(dx - 0.13, 12.549, 0.82), Vector3(dx + 0.13, 12.549, 0.82), Vector3(dx + 0.13, 12.549, 1.12), Vector3(dx - 0.13, 12.549, 1.12)], SCREEN, Vector3(0, -1, 0))
 	bx(pt, 18.9, 19.0, 11.6, 12.9, 0.8, 2.4, Color8(30, 34, 38))   # review wall
 	pg(pt, [Vector3(18.89, 11.7, 0.9), Vector3(18.89, 12.8, 0.9), Vector3(18.89, 12.8, 2.3), Vector3(18.89, 11.7, 2.3)], Color8(60, 110, 170), Vector3(-1, 0, 0))
-	fig(S, SCI, 15.6, 12.0, 4, "idle")
-	fig(S, SCI, 18.0, 12.0, 4, "act_0" if int(PH * 32.0) % 8 < 4 else "idle")
+	if running():
+		fig(S, SCI, 15.6, 12.0, 4, "idle")
+		fig(S, SCI, 16.6, 12.0, 4, "act_0" if int(PH * 32.0 + 5.0) % 10 < 3 else "idle")
+	if STATE != "emergency":
+		fig(S, SCI, 18.0, 12.0, 4, "act_0" if int(PH * 32.0) % 8 < 4 else "idle")   # shutdown: the coordinator's checklist
 
 
 # ------------------------------------------------------------------ shift change (IN and OUT walkers)
@@ -512,19 +566,26 @@ static func legs(S: Array, plan: Array, kit_of: Callable) -> void:
 
 
 static func shift_change(S: Array) -> void:
-	if PH < 0.7:
+	if not running():
+		return
+	# IN: off the lift, badge gate, round the gowning bench, air shower, through the clean-room airlock (its door at
+	# x 8.5, y 6.3-6.9), waits beside the station (.69-.72) while the last shift's operator leaves, then takes over
+	var wait = STATION + Vector2(0.35, 0.15)
+	if PH < 0.74:
 		legs(S, [[0.0, 0.12, [Vector2(4.6, 2.8), Vector2(6.0, 2.8), Vector2(7.0, 1.9), Vector2(7.6, 2.0)]],
-			[0.24, 0.26, [Vector2(7.6, 2.0), Vector2(7.75, 3.3), Vector2(7.75, 4.2)]],
-			[0.34, 0.44, [Vector2(7.75, 4.2), Vector2(8.9, 4.0), Vector2(8.9, 6.6), Vector2(9.25, 6.6)]],
-			[0.54, 0.7, [Vector2(9.25, 6.6), Vector2(10.6, 6.6), Vector2(11.0, 4.8), STATION]]],
+			[0.22, 0.26, [Vector2(7.6, 2.0), Vector2(8.1, 2.0), Vector2(8.1, 2.45), Vector2(7.75, 2.6), Vector2(7.75, 3.3), Vector2(7.75, 4.2)]],
+			[0.34, 0.44, [Vector2(7.75, 4.2), Vector2(8.9, 4.0), Vector2(8.9, 5.45), Vector2(8.25, 5.6), Vector2(8.25, 6.6), Vector2(9.25, 6.6)]],
+			[0.54, 0.69, [Vector2(9.25, 6.6), Vector2(10.6, 6.6), Vector2(11.0, 4.8), wait]],
+			[0.72, 0.74, [wait, STATION]]],
 			func(u): return WORKER if u < 0.18 else CLEAN)
-	else:
+	if PH >= 0.7:
 		legs(S, [[0.7, 0.76, [STATION, Vector2(11.0, 4.8), Vector2(10.6, 6.6), Vector2(9.25, 6.6)]],
-			[0.78, 0.84, [Vector2(9.25, 6.6), Vector2(8.9, 6.6), Vector2(8.9, 0.6), Vector2(8.15, 0.6), Vector2(8.15, 1.7)]],
+			[0.78, 0.84, [Vector2(9.25, 6.6), Vector2(8.25, 6.6), Vector2(8.25, 5.6), Vector2(8.9, 5.45), Vector2(8.9, 0.6), Vector2(8.15, 0.6), Vector2(8.15, 1.7)]],
 			[0.9, 1.0, [Vector2(8.15, 1.7), Vector2(7.2, 1.9), Vector2(6.0, 2.8), Vector2(4.6, 2.8)]]],
 			func(u): return CLEAN if u < 0.87 else WORKER)
-	# the station operator (always there; the IN walker becomes them at .70, the OUT walker leaves from them)
-	fig(S, CLEAN, STATION.x, STATION.y, 2, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
+	# the station operator (the last shift's until .70, the new one from .74)
+	if PH < 0.7 or PH >= 0.74:
+		fig(S, CLEAN, STATION.x, STATION.y, 2, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
 
 
 # ------------------------------------------------------------------ rooms seen through their doors
@@ -548,7 +609,7 @@ static func _cell_peek(S: Array, _t: Dictionary) -> void:
 
 # ------------------------------------------------------------------ reagent + utility bay, overhead pipe rack, dosing
 static func dosing() -> bool:
-	return PH >= 0.40 and PH < 0.56
+	return running() and PH >= 0.40 and PH < 0.56
 
 
 static func utilities(S: Array) -> void:
@@ -576,6 +637,8 @@ static func utilities(S: Array) -> void:
 		bx(pt, pp - 0.06, pp + 0.06, 6.62, 6.78, 0.55, 0.75 + stroke, STEEL_L)
 		cz(pt, pp + 0.15, 6.55, 0.55, 0.95, 0.1, STEEL_L, 8)
 	lamp(pt, 2.15, 6.44, 1.3, true, dosing())
+	if STATE == "shutdown":   # pump skid locked out: hasp with padlocks and tags
+		bx(pt, 1.55, 1.75, 6.42, 6.45, 0.5, 0.75, RED)
 	cabinet(pt, 2.3, 2.9, 6.3, 6.5, 1.7, Color8(80, 88, 96))
 	# process-water skid (RO + storage tank), nitrogen generator (twin towers), chiller (fan on top)
 	cz(pt, 2.65, 6.95, 0.03, 2.1, 0.55, Color8(214, 218, 220), 14)
@@ -583,7 +646,7 @@ static func utilities(S: Array) -> void:
 	for tw in [1.15, 1.4]:
 		cz(pt, tw, 7.1, 0.03, 1.9, 0.22, C_N2.darkened(0.2), 10)
 	bx(pt, 2.15, 2.95, 7.95, 8.15, 0.03, 1.2, Color8(170, 176, 180))   # chiller
-	var fa = TAU * PH * 8.0
+	var fa = TAU * PH * 8.0 if STATE != "shutdown" else 0.3
 	for bl in 3:
 		ln(pt, Vector3(2.55, 8.05, 1.21), Vector3(2.55 + 0.15 * cos(fa + TAU * bl / 3.0), 8.05 + 0.08 * sin(fa + TAU * bl / 3.0), 1.21), Color8(30, 30, 30))
 	# risers to the overhead rack, the rack along y = PIPE_Y to the clean room, drops to the reactors
@@ -628,6 +691,15 @@ static func tech_pose() -> Dictionary:
 
 static func pass_box_run(S: Array) -> void:
 	var pt = M.part(S, 1)
+	if not running():
+		bx(pt, PASSB[0] - 0.04, PASSB[0] - 0.01, PASSB[2] + 0.05, PASSB[3] - 0.05, 0.85, 1.55, Color8(200, 206, 210))
+		bx(pt, PASSB[1] + 0.05, PASSB[1] + 0.08, PASSB[2] + 0.05, PASSB[3] - 0.05, 0.85, 1.55, Color8(200, 206, 210))
+		lamp(pt, PASSB[0] - 0.02, 2.55, 1.75, true, false)   # locked
+		bx(pt, 10.15, 10.75, 2.15, 2.45, 0.0, 0.8, STEEL_L)
+		if STATE == "shutdown":   # UV lamp decontaminates the empty box
+			glow(pt, Vector3(9.75, 3.0, 1.2), 0.5, Color(0.6, 0.4, 1.0, 0.45 + 0.1 * sin(TAU * PH * 4.0)))
+		_gauges(pt)
+		return
 	var tp = tech_pose()
 	var p: Vector2 = tp.p
 	fig(S, WORKER, p.x, p.y, int(tp.k), ("walk_%d" % (int(PH * 64.0) % 6)) if bool(tp.walk) else ("act_0" if PH >= 0.14 and PH < 0.2 else "idle"))
@@ -649,10 +721,14 @@ static func pass_box_run(S: Array) -> void:
 	bx(pt, 10.15, 10.75, 2.15, 2.45, 0.0, 0.8, STEEL_L)   # clean-side shelf
 	if PH >= 0.31 and PH < 0.88:
 		bx(pt, 10.3, 10.6, 2.18, 2.42, 0.8, 1.05, C_REAG)
-	# differential pressure gauges at the clean doors (needle steady: room positive)
+	_gauges(pt)
+
+
+static func _gauges(pt: Dictionary) -> void:
+	# differential pressure gauges at the clean doors (needle steady: room positive; emergency: needle swings)
 	for g in [[PASSB[0] - 0.02, 3.6, 1.8], [CRG[0] - 0.02, 6.1, 1.8], [ASH[1] + 0.02, 3.6, 1.8]]:
 		bx(pt, g[0] - 0.02, g[0] + 0.02, g[1] - 0.09, g[1] + 0.09, g[2] - 0.09, g[2] + 0.09, Color8(236, 236, 230))
-		var a = 0.6 + 0.04 * sin(TAU * PH * 3.0 + g[1])
+		var a = 0.6 + (0.04 if STATE != "emergency" else 0.5) * sin(TAU * PH * 3.0 + g[1])
 		ln(pt, Vector3(g[0] - 0.025, g[1], g[2]), Vector3(g[0] - 0.025, g[1] + 0.07 * cos(a), g[2] + 0.07 * sin(a)), RED, Vector3(-1, 0, 0))
 
 
@@ -675,8 +751,80 @@ static func safety(S: Array) -> void:
 	for u in 3:
 		bx(pt, 13.2 + u * 0.22, 13.4 + u * 0.22, 9.15, 9.55, 0.0, 2.0, Color8(52, 58, 64))
 		lamp(pt, 13.3 + u * 0.22, 9.56, 1.8, true)
-	var vent = (PH >= 0.3 and PH < 0.4) or (PH >= 0.7 and PH < 0.8)
+	var vent = running() and ((PH >= 0.3 and PH < 0.4) or (PH >= 0.7 and PH < 0.8))
 	bx(pt, 8.85, 8.98, 12.3, 12.6, 1.4, 1.75, Color8(236, 236, 230))
 	cz(pt, 8.9, 12.45, 2.4, 2.55, 0.08, Color8(240, 170, 40) if vent else Color8(80, 220, 120), 8)
 	if vent:
 		glow(pt, Vector3(8.9, 12.45, 2.5), 0.5, Color(1.0, 0.7, 0.2, 0.35))
+
+
+
+# ------------------------------------------------------------------ more staff (run): lobby guard
+static func staff(S: Array) -> void:
+	if running():
+		fig(S, WORKER, 5.6, 3.6, 3, "act_0" if int(PH * 32.0) % 12 < 2 else "idle")   # lobby guard at the badge gates
+
+
+# ------------------------------------------------------------------ EMERGENCY (containment alarm)
+static func strobe(pt: Dictionary, x: float, y: float, z: float, col := Color(1.0, 0.15, 0.1)) -> void:
+	cz(pt, x, y, z, z + 0.15, 0.1, Color8(200, 30, 20), 8)
+	var on = 0.5 + 0.5 * cos(TAU * (PH * 8.0 + x * 0.13 + y * 0.07))
+	glow(pt, Vector3(x, y, z + 0.1), 1.4, Color(col.r, col.g, col.b, 0.12 + 0.3 * on))
+
+
+static func emergency_hall(S: Array) -> void:
+	if STATE != "emergency":
+		return
+	var pt = M.part(S, 1)
+	for sp in [[3.0, 0.15, 5.6], [10.0, 0.15, 5.6], [17.0, 0.15, 5.6], [0.15, 4.0, 5.6], [0.15, 11.0, 5.6], [11.0, 6.5, 3.3], [19.85, 6.0, 5.6]]:
+		strobe(pt, sp[0], sp[1], sp[2])
+	# muster point: everyone from the hall and the clean room, in rows; the warden counts heads along the rows
+	var slots = []
+	for ry in [6.0, 6.5, 7.0, 7.5]:
+		for rx in [5.6, 6.1, 6.6, 7.1]:
+			slots.append(Vector2(rx, ry))
+	var kits = [CLEAN, CLEAN, CLEAN, CLEAN, CLEAN, WORKER, WORKER, SCI, SCI, SCI, SCI, SCI, WORKER]
+	for i in kits.size():
+		var sl: Vector2 = slots[i]
+		fig(S, kits[i], sl.x, sl.y, 2, "idle" if (i + int(PH * 16.0)) % 7 != 0 else "act_0")
+	var wy = 5.8 + 2.0 * (0.5 - 0.5 * cos(TAU * PH))
+	fig(S, WARDEN, 7.65, wy, 4 if sin(TAU * PH) > 0.0 else 0, "walk_%d" % (int(PH * 64.0) % 6))
+	cabinet(pt, 5.25, 5.45, 5.65, 5.85, 1.7, Color8(60, 170, 80))   # muster board
+	# an exposed worker under the safety shower, a colleague holding the pull rod and timing the 15 minutes
+	fig(S, SCI, 0.55, 5.7, 2, "idle")
+	fig(S, CLEAN, 0.85, 6.05, 6, "act_0")
+	for k in 6:
+		var dz = fposmod(PH * 12.0 + k / 6.0, 1.0)
+		ln(pt, Vector3(0.5 + 0.04 * k, 5.65, 2.25 - 2.0 * dz), Vector3(0.5 + 0.04 * k, 5.65, 2.05 - 2.0 * dz), Color8(150, 200, 255))
+	# every clean door and the north / west doors show the lock lamp red (pass box, autoclave, airlocks)
+	for lp in [[7.5, ASH[2] - 0.05, 2.3], [ASH[1] + 0.05, 4.0, 2.3], [CRG[0] - 0.05, 6.6, 2.6]]:
+		lamp(pt, lp[0], lp[1], lp[2], true, false)
+	mark(14, 6.4, 6.8, 2.6, "EMERGENCY MUSTER POINT - WARDEN HEAD COUNT")
+	mark(15, 0.7, 5.8, 3.2, "SAFETY SHOWER IN USE - EXPOSED WORKER")
+
+
+# ------------------------------------------------------------------ SHUTDOWN (planned end of operations)
+static func crew_pose() -> Dictionary:
+	# the shutdown crew lead's round: office door -> reagent bay (valves) -> pass box -> autoclave -> back; checklist
+	var pts = [Vector2(17.1, 11.0), Vector2(14.5, 11.0), Vector2(14.5, 8.35), Vector2(4.6, 8.35), Vector2(4.6, 7.2),
+		Vector2(4.6, 8.35), Vector2(8.25, 8.35), Vector2(8.25, 5.4), Vector2(8.9, 5.4), Vector2(8.9, 1.2), Vector2(12.8, 1.2),
+		Vector2(8.9, 1.2), Vector2(8.9, 5.4), Vector2(8.25, 5.4), Vector2(8.25, 8.35), Vector2(14.5, 8.35), Vector2(14.5, 11.0), Vector2(17.1, 11.0)]
+	var q = along(pts, PH)
+	return {"p": q.p, "yaw": q.yaw}
+
+
+static func shutdown_hall(S: Array) -> void:
+	if STATE != "shutdown":
+		return
+	var pt = M.part(S, 1)
+	for sp in [[3.0, 0.15, 5.6], [17.0, 0.15, 5.6], [0.15, 11.0, 5.6]]:   # amber status beacons, slow
+		cz(pt, sp[0], sp[1], sp[2], sp[2] + 0.15, 0.1, Color8(220, 150, 30), 8)
+		glow(pt, Vector3(sp[0], sp[1], sp[2] + 0.1), 1.2, Color(1.0, 0.65, 0.15, 0.1 + 0.15 * (0.5 + 0.5 * cos(TAU * PH * 2.0))))
+	var c = crew_pose()
+	var cp: Vector2 = c.p
+	var stop = absf(cp.x - 4.6) < 0.05 and cp.y < 7.4 or absf(cp.x - 12.8) < 0.05
+	fig(S, WORKER, cp.x, cp.y, face_k(float(c.yaw)), "act_0" if stop else "walk_%d" % (int(PH * 64.0) % 6))
+	bx(pt, 3.25, 3.3, 7.0, 7.4, 1.0, 1.4, RED)   # bay isolation valve: closed and tagged
+	mark(14, 12.0, 4.45, 2.8, "LOCKOUT / TAGOUT ON BOTH REACTORS")
+	mark(15, 9.75, 3.0, 2.6, "PASS BOX: UV DECONTAMINATION")
+	mark(16, 10.0, 8.35, 1.8, "SHUTDOWN CREW ROUND - CHECKLIST")
