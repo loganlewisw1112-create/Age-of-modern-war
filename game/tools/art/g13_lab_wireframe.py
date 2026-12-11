@@ -1,7 +1,8 @@
 """G13 UNDERSTRIKE - LAB FLOOR (floor 14 of the bunker section, directly above the maglev terminal): layout v1 wireframe.
 
 Plan grid as every bunker floor (tools/art/g13_bunker_stack_fit.py): hall tile (0,0) = (0 m, 0 m), x east, y south,
-4 m tiles, hall 80 x 56 m, rooms only behind the north (y < 0) and west (x < 0) walls; the main lift (x 4-20, y 4-20)
+4 m tiles, hall 80 x 56 m, rooms only behind the north (y < 0) and west (x < 0) walls; v1.1 (2026-12-11, for drawing): the back rooms sit 12 m behind
+the walls (out of the 4 m rock rim and the strip the 7 m walls hide from the camera), reached by corridors; the main lift (x 4-20, y 4-20)
 and main stairs (x 4-12, y 36-48) at the same spot on every floor.
 
 What the floor does (game: the PACKAGE LAB card - counter-nanite packages, lab tiers, airlock bays that wash and
@@ -13,7 +14,7 @@ Real-world models for the containment and clean parts (research 2026-12-11):
     double-door autoclave, liquid effluent decontamination (CDC BSL-4 inspection checklist; NIH/JoVE suit lab SOP);
   - clean production: gowning room with lockers, shoe cleaner, sticky mat, air shower, then the clean room under
     ceiling fan filter units, interlocked doors and pass-throughs (cleanroom gowning practice).
-Run:  python3 g13_lab_wireframe.py <out_dir>   -> layout_lab_v1.json, lab_wireframe_v1.png, checks printed.
+Run:  python3 g13_lab_wireframe.py <out_dir>   -> layout_lab_v1_1.json, lab_wireframe_v1_1.png, checks printed.
 """
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -36,17 +37,20 @@ ITEMS = [
     ("gowning room", 28, 34, 4, 14, "hall", "room", "bench, shoe cleaner, sticky mat, coverall racks"),
     ("air shower", 28, 34, 14, 20, "hall", "airlock", "HEPA air jets, interlocked doors both ends"),
     # containment suite behind the north wall (x 32-64): entry/exit chain, suit lab, autoclave to the hall
-    ("outer change", 32, 38, -8, 0, "behind", "room", "clean side: scrubs, suit check bench"),
-    ("personal shower", 38, 42, -8, 0, "behind", "airlock", "water shower on the way out"),
-    ("inner change", 42, 48, -8, 0, "behind", "room", "suit room: positive-pressure suits on racks, hose test panel"),
-    ("chemical shower", 48, 52, -8, 0, "behind", "airlock", "suit decon spray on the way out; airtight doors"),
-    ("hot lab", 32, 64, -28, -8, "behind", "lab", "suit lab: class III glovebox lines, sample analysers, breathing air hose drops, nanite culture racks"),
-    ("double-door autoclave", 52, 58, -8, 0, "behind", "pass", "loads out of the hot lab sterilised, opens into the hall"),
-    ("effluent decon plant", 64, 76, -16, 0, "behind", "plant", "heat-treatment tanks for all liquid waste from the hot lab"),
-    ("HEPA exhaust plant", 64, 76, -28, -16, "behind", "plant", "double HEPA banks, redundant fans; keeps the hot lab negative"),
+    ("outer change", 32, 38, -20, -12, "behind", "room", "clean side: scrubs, suit check bench"),
+    ("personal shower", 38, 42, -20, -12, "behind", "airlock", "water shower on the way out"),
+    ("inner change", 42, 48, -20, -12, "behind", "room", "suit room: positive-pressure suits on racks, hose test panel"),
+    ("chemical shower", 48, 52, -20, -12, "behind", "airlock", "suit decon spray on the way out; airtight doors"),
+    ("hot lab", 32, 64, -40, -20, "behind", "lab", "suit lab: class III glovebox lines, sample analysers, breathing air hose drops, nanite culture racks"),
+    ("double-door autoclave", 52, 58, -20, -12, "behind", "pass", "loads out of the hot lab sterilised into the clean corridor"),
+    ("autoclave clean corridor", 52, 58, -12, 0, "behind", "passage", "from the autoclave's clean door through the rim to the hall"),
+    ("change corridor", 32, 38, -12, 0, "behind", "passage", "hall door to the outer change"),
+    ("effluent decon plant", 64, 76, -28, -12, "behind", "plant", "heat-treatment tanks for all liquid waste from the hot lab"),
+    ("HEPA exhaust plant", 64, 76, -40, -28, "behind", "plant", "double HEPA banks, redundant fans; keeps the hot lab negative"),
     # exposure test cell behind the west wall
-    ("exposure test cell", -24, 0, 24, 44, "behind", "lab", "sealed chamber: sample turntable, robot arm, nanite exposure on test armour and suit fabric"),
-    ("test control room", -12, 0, 44, 52, "behind", "room", "viewing window into the cell, consoles"),
+    ("exposure test cell", -32, -12, 24, 44, "behind", "lab", "sealed chamber: sample turntable, robot arm, nanite exposure on test armour and suit fabric"),
+    ("cell corridor", -12, 0, 29.6, 38.4, "behind", "passage", "hall door through the rim to the cell airlock"),
+    ("test control room", -20, -12, 44, 52, "behind", "room", "viewing window into the cell, consoles"),
     # hall: package synthesis clean room, cold store, compute, dispatch
     ("package clean room", 40, 76, 8, 30, "hall", "clean", "ISO 7 module, fan filter units on the roof: reactor skids, fill-and-seal line, QC"),
     ("clean room gowning", 34, 40, 23, 30, "hall", "airlock", "second gowning airlock from the hall into the clean room"),
@@ -92,8 +96,11 @@ for nm, ch in CHAINS.items():
     gaps = [(a, b) for a, b in zip(ch, ch[1:]) if not touch(R[a], R[b])]
     checks.append(("%s: each step shares a wall for a door" % nm, not gaps, " -> ".join(ch) if not gaps else str(gaps)))
 # 6 the air shower and the outer change open onto the hall side; the autoclave spans hot lab and hall
-ok6 = R["air shower"][2] >= 0 and R["outer change"][3] == 0 and R["double-door autoclave"][3] == 0 and touch(R["double-door autoclave"], R["hot lab"])
-checks.append(("outer change and autoclave open to the hall; autoclave backs onto the hot lab", ok6, "north wall y 0"))
+rim = [i[0] for i in ITEMS if i[5] == "behind" and i[6] != "passage" and not (i[4] <= -12 or i[2] <= -12)]
+ok6 = not rim and touch(R["double-door autoclave"], R["hot lab"]) and touch(R["double-door autoclave"], R["autoclave clean corridor"]) \
+    and touch(R["change corridor"], R["outer change"]) and R["change corridor"][3] == 0 and R["autoclave clean corridor"][3] == 0
+checks.append(("rooms 12 m behind the walls (out of the rim and the band the 7 m walls hide); corridors reach the hall; autoclave between hot lab and clean corridor",
+               ok6, ", ".join(rim) if rim else "rooms clear, corridors join"))
 # 7 aisles: at least 3 m between hall items (except chained airlocks and the clean room's own gowning / pass box)
 allowed = {frozenset(p) for p in [("entry lobby", "main lift"), ("entry lobby", "gowning room"), ("gowning room", "air shower"), ("entry lobby", "air shower"),
                                   ("package clean room", "clean room gowning"), ("package clean room", "material pass box")]}
@@ -128,11 +135,11 @@ for gx in range(-40, 81, 4):
 for gy in range(-36, 57, 4):
     d.line([px(-40, gy), px(80, gy)], fill=(34, 36, 40))
 rect(HALL, (52, 56, 60), (200, 200, 200), 3)
-KC = {"room": ((70, 80, 96), (170, 190, 220)), "airlock": ((60, 96, 110), (120, 220, 240)), "lab": ((100, 60, 70), (240, 120, 130)),
+KC = {"passage": ((56, 60, 64), (130, 130, 130)), "room": ((70, 80, 96), (170, 190, 220)), "airlock": ((60, 96, 110), (120, 220, 240)), "lab": ((100, 60, 70), (240, 120, 130)),
       "plant": ((80, 76, 60), (220, 200, 120)), "pass": ((96, 90, 60), (250, 220, 90)), "clean": ((60, 90, 80), (120, 240, 200)),
       "dock": ((90, 80, 60), (240, 190, 110)), "store": ((60, 70, 100), (140, 170, 255))}
 SHORT = {"outer change": "1", "personal shower": "2", "inner change": "3", "chemical shower": "4", "double-door autoclave": "5",
-         "material pass box": "6", "air shower": "AIR\nSHOWER", "entry lobby": "ENTRY\nLOBBY", "gowning room": "GOWNING",
+         "material pass box": "6", "change corridor": "", "autoclave clean corridor": "", "cell corridor": "", "air shower": "AIR\nSHOWER", "entry lobby": "ENTRY\nLOBBY", "gowning room": "GOWNING",
          "clean room gowning": "CLEAN ROOM\nGOWNING", "test control room": "TEST\nCONTROL", "effluent decon plant": "EFFLUENT\nDECON PLANT",
          "HEPA exhaust plant": "HEPA\nEXHAUST PLANT"}
 for i in ITEMS:
@@ -147,19 +154,19 @@ rect(SHARED_WL, (120, 40, 40), (255, 60, 60)); d.text(px(24, -5), "SHARED WEAPON
 for nm, ch in CHAINS.items():
     pts = [px((R[n][0] + R[n][1]) / 2, (R[n][2] + R[n][3]) / 2) for n in ch]
     d.line(pts, fill=(255, 220, 80), width=3)
-d.text((20, 12), "LAB FLOOR (BUNKER FLOOR 14) - LAYOUT V1 - 80 x 56 M HALL + ROOMS BEHIND THE NORTH AND WEST WALLS", fill=(255, 255, 255), font=big)
+d.text((20, 12), "LAB FLOOR (BUNKER FLOOR 14) - LAYOUT V1.1 - 80 x 56 M HALL + ROOMS BEHIND THE NORTH AND WEST WALLS", fill=(255, 255, 255), font=big)
 d.text((20, 38), "yellow lines: personnel entry (lift > lobby > gowning > air shower > hall) and suit-lab exit (hot lab > chemical shower > inner change > personal shower > outer change)", fill=(220, 220, 180), font=font)
 d.text((20, OY + 58 * S), leg, fill=(250, 220, 90), font=font)
 y = OY + 58 * S + 26
 for nm, ok, ev in checks:
     d.text((20, y), ("PASS  " if ok else "FAIL  ") + nm + "  -  " + ev, fill=(120, 240, 140) if ok else (255, 110, 110), font=font)
     y += 20
-img.save(os.path.join(OUT, "lab_wireframe_v1.png"))
-json.dump({"_about": "Lab floor layout v1 (proposal, not approved). Generated by tools/art/g13_lab_wireframe.py.",
+img.save(os.path.join(OUT, "lab_wireframe_v1_1.png"))
+json.dump({"_about": "Lab floor layout v1.1: v1 approved by the owner 2026-12-11; rooms moved out of the 4 m rock rim for drawing. Generated by tools/art/g13_lab_wireframe.py.",
            "hall": HALL, "lift": LIFT, "stairs": STAIRS, "shared_weapons_lift": SHARED_WL,
            "items": [{"id": i[0], "x": [i[1], i[2]], "y": [i[3], i[4]], "level": i[5], "kind": i[6], "note": i[7]} for i in ITEMS],
            "chains": CHAINS, "checks": [{"check": c[0], "pass": c[1], "evidence": c[2]} for c in checks]},
-          open(os.path.join(OUT, "layout_lab_v1.json"), "w"), indent=1)
+          open(os.path.join(OUT, "layout_lab_v1_1.json"), "w"), indent=1)
 for c in checks:
     print(("PASS " if c[1] else "FAIL ") + c[0] + " - " + c[2])
 print("ALL PASS" if all(c[1] for c in checks) else "SOME FAIL")
