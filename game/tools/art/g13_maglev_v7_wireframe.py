@@ -79,7 +79,8 @@ ITEMS = [
     ("H2 holding siding", 152, 190, 87.6, 91.4, "surface", "track", "2 cars"),
     ("gantry N leg runway", 105, 124, 0.5, 4.5, "surface", "crane", "B5 crane north legs"),
     ("gantry S leg runway", 105, 124, 35.5, 39.5, "surface", "crane", "B5 crane south legs"),
-    ("aircraft pivot pad", 130.5, 149.5, 6, 25, "surface", "pad", "19 m circle: cart turns a stowed Wyvern (17.1 m diagonal) in place"),
+    ("aircraft turntable", 126, 146, -22, -2, "behind", "pad", "20 m turntable in the hangar vestibule: turns a stowed Wyvern (17.1 m diagonal) clear of every road and track"),
+    ("aircraft crossing", 126, 146, 0, 26, "crossing", "crossing", "gated: the cart crabs straight north from the bay lane to the hangar door; barriers stop lane traffic"),
     ("storage module", 44, 86, -36, 0, "behind", "module", "unlockable: vehicle stacker (W) + pallet high-bay (E), shared shuttle aisle"),
     ("weapons lift room", 16, 38, -18, 0, "behind", "module", "compact 22 x 18 m; its shaft is the air wing's shared weapons lift (x 20.4-27.6, y -9.4 to -0.6), extended down one floor"),
     ("air transfer hangar", 90, 152, -48, 0, "behind", "module", "unlockable: stalls, re-wing station, small launch tube"),
@@ -91,7 +92,7 @@ ITEMS = [
     ("big launch tube", 156, 188, 134, 152, "heavy", "tube", "Anvil (21.3 x 12.2 m) and smaller"),
 ]
 DOORS = [  # (id, f0, f1, wall r) on the north wall
-    ("blast door", 20, 28), ("stacker door", 50, 58), ("pallet door", 70, 78), ("hangar door", 130, 150)]
+    ("blast door", 20, 28), ("stacker door", 50, 58), ("pallet door", 70, 78), ("hangar door", 126, 146)]
 BRIDGES = []
 CROSSOVERS = [("W crossover (over tunnel)", 20, 34), ("mid crossover", 74, 86), ("E crossover (over tunnel)", 126, 140)]
 
@@ -118,12 +119,21 @@ hit = [(fr, rr) for fr in ramp_r for rr in bay_face_r if fr[1] > rr[0] and rr[1]
 checks.append(("every bay opens straight onto a road (no ramp in between)", not hit, hit or "ramps only in the 3 ramp lines"))
 
 door_bad = [d[0] for d in DOORS for c in ITEMS if c[0].startswith("gantry N") and d[2] > c[1] and c[2] > d[1]]
-checks.append(("module doors clear of crane legs", not door_bad, door_bad or "doors at f 20-28, 50-58, 70-78, 130-150; legs f 105-124"))
+checks.append(("module doors clear of crane legs", not door_bad, door_bad or "doors at f 20-28, 50-58, 70-78, 126-146; legs f 105-124"))
 
 wyv_diag = (16.3 ** 2 + 5.2 ** 2) ** 0.5   # Verified stowed Wyvern bbox 16.3 x 5.2
-pad = [i for i in ITEMS if i[0] == "aircraft pivot pad"][0]
-checks.append(("pivot pad fits a stowed Wyvern turning in place", pad[2] - pad[1] >= wyv_diag + 1.5,
-               "pad %.1f m vs Wyvern diagonal %.1f m + 1.5 m margin" % (pad[2] - pad[1], wyv_diag)))
+pad = [i for i in ITEMS if i[0] == "aircraft turntable"][0]
+checks.append(("turntable fits a stowed Wyvern turning in place", pad[2] - pad[1] >= wyv_diag + 1.5,
+               "turntable %.1f m vs Wyvern diagonal %.1f m + 1.5 m margin" % (pad[2] - pad[1], wyv_diag)))
+hang = [i for i in ITEMS if i[0] == "air transfer hangar"][0]
+tube = [i for i in ITEMS if i[0] == "small launch tube"][0]
+checks.append(("turntable is inside the hangar, off every road and track, clear of the small tube",
+               hang[1] <= pad[1] and pad[2] <= hang[2] and pad[4] <= 0 and not ov(pad[1:5], tube[1:5]),
+               "turntable f %g-%g r %g-%g inside the hangar (behind the north wall)" % pad[1:5]))
+cross = [i for i in ITEMS if i[0] == "aircraft crossing"][0]
+wy_half = 16.3 / 2
+ramps_hit = [i[0] for i in ITEMS if i[6] == "ramp" and ov((cross[1] + 10 - wy_half, cross[1] + 10 + wy_half, cross[3], cross[4]), i[1:5])]
+checks.append(("the cart's crossing (Wyvern 16.3 m along the lanes) misses every ramp trench", not ramps_hit, ramps_hit or "crossing f 126-146; E ramps end at f 126"))
 lane_min = min(s[2] - s[1] for s in STRIPS if s[3] == "road")
 checks.append(("every road fits two Stryker-width vehicles side by side", lane_min >= 2 * 2.72 + 1.0,
                "narrowest lane %.1f m; Stryker width 2.72 m (Unverified, not in my search results)" % lane_min))
@@ -258,7 +268,7 @@ for i in range(5):
     label((a + b) / 2, 65.6, BAYS_A2[i], f10, (255, 225, 140))
 label(98, 24.0, "platform: 5 car slots x 18.6 m = 93 m (f 30-123)", f10, (255, 225, 140))
 
-KC = {"lift": ((60, 140, 90, 200), (120, 240, 160, 255)), "tunnel": ((90, 90, 90, 40), (200, 200, 200, 255)),
+KC = {"crossing": ((0, 0, 0, 0), (90, 230, 250, 255)), "lift": ((60, 140, 90, 200), (120, 240, 160, 255)), "tunnel": ((90, 90, 90, 40), (200, 200, 200, 255)),
       "ramp": ((60, 120, 170, 230), (130, 200, 255, 255)), "table": ((120, 70, 130, 200), (230, 150, 255, 255)),
       "track": ((28, 30, 36, 255), (225, 230, 240, 255)), "crane": ((200, 80, 60, 90), (255, 130, 100, 255)),
       "pad": ((40, 160, 180, 70), (90, 230, 250, 255)), "module": ((44, 52, 62, 255), (210, 220, 230, 255)),
@@ -273,7 +283,11 @@ for it in ITEMS:
     if kind == "pad":
         x0, y0 = P(f0, r0); x1, y1 = P(f1, r1)
         d.ellipse([x0, y0, x1, y1], fill=fill, outline=line, width=2)
-        label((f0 + f1) / 2, (r0 + r1) / 2 + 4, "pivot pad\n19 m", f10, (180, 245, 255))
+        label((f0 + f1) / 2, (r0 + r1) / 2, "turntable\n20 m", f10, (180, 245, 255))
+        continue
+    if kind == "crossing":
+        box(f0, f1, r0, r1, line=(90, 230, 250, 255), w=2, dash=True)
+        label((f0 + f1) / 2, 13.0, "aircraft\ncrossing\n(gated)", f10, (180, 245, 255))
         continue
     box(f0, f1, r0, r1, fill=fill, line=line, w=2, dash=(lvl == "behind" and kind == "module" and nm != "weapons lift room"))
     if kind == "ramp":
@@ -322,8 +336,8 @@ arrow([(62, 8), (78, 8), (78, 15.2), (72, 15.2)], ORANGE, 4)                    
 arrow([(27, 40), (27, 54.5), (36, 54.5)], ORANGE, 3)                                  # tunnel -> island ramp up
 arrow([(170, 51.8), (150, 51.8), (50, 51.8)], ORANGE, 4)                                    # terminal lift -> island lane N
 arrow([(170, 62), (60, 62)], ORANGE, 4)
-arrow([(114, 22.5), (128, 22.5), (136, 19), (140, 11), (140, 2)], CYAN, 5)               # B5 crane -> pad -> hangar
-arrow([(140, -2), (140, -14), (127, -14), (125, -24)], CYAN, 4)                      # into hangar -> small tube
+arrow([(114, 22.5), (136, 22.5), (136, 2)], CYAN, 5)               # B5 crane -> pad -> hangar
+arrow([(136, -2), (136, -12), (136, -26)], CYAN, 4)                      # into hangar -> small tube
 arrow([(26, -2), (26, 21), (55, 21), (55, 27)], RED, 4)                                                   # weapons -> B2 over bridge
 arrow([(36, -9), (48, -9)], RED, 3)                                                   # weapons <-> storage
 arrow([(95, 43.5), (40, 43.5), (13, 43.5)], GREEN, 3)                             # troops -> personnel lift

@@ -505,18 +505,32 @@
    "note": "B5 crane south legs"
   },
   {
-   "id": "aircraft pivot pad",
+   "id": "aircraft turntable",
    "f": [
-    130.5,
-    149.5
+    126,
+    146
    ],
    "r": [
-    6,
-    25
+    -22,
+    -2
    ],
-   "level": "surface",
+   "level": "behind",
    "kind": "pad",
-   "note": "19 m circle: cart turns a stowed Wyvern (17.1 m diagonal) in place"
+   "note": "20 m turntable in the hangar vestibule: turns a stowed Wyvern (17.1 m diagonal) clear of every road and track"
+  },
+  {
+   "id": "aircraft crossing",
+   "f": [
+    126,
+    146
+   ],
+   "r": [
+    0,
+    26
+   ],
+   "level": "crossing",
+   "kind": "crossing",
+   "note": "gated: the cart crabs straight north from the bay lane to the hangar door; barriers stop lane traffic"
   },
   {
    "id": "storage module",
@@ -670,8 +684,8 @@
   {
    "id": "hangar door",
    "f": [
-    130,
-    150
+    126,
+    146
    ]
   }
  ],
@@ -738,7 +752,7 @@
   {
    "check": "no two surface items overlap",
    "pass": true,
-   "evidence": "0 overlaps among 16 surface items"
+   "evidence": "0 overlaps among 15 surface items"
   },
   {
    "check": "every bay opens straight onto a road (no ramp in between)",
@@ -748,12 +762,22 @@
   {
    "check": "module doors clear of crane legs",
    "pass": true,
-   "evidence": "doors at f 20-28, 50-58, 70-78, 130-150; legs f 105-124"
+   "evidence": "doors at f 20-28, 50-58, 70-78, 126-146; legs f 105-124"
   },
   {
-   "check": "pivot pad fits a stowed Wyvern turning in place",
+   "check": "turntable fits a stowed Wyvern turning in place",
    "pass": true,
-   "evidence": "pad 19.0 m vs Wyvern diagonal 17.1 m + 1.5 m margin"
+   "evidence": "turntable 20.0 m vs Wyvern diagonal 17.1 m + 1.5 m margin"
+  },
+  {
+   "check": "turntable is inside the hangar, off every road and track, clear of the small tube",
+   "pass": true,
+   "evidence": "turntable f 126-146 r -22--2 inside the hangar (behind the north wall)"
+  },
+  {
+   "check": "the cart's crossing (Wyvern 16.3 m along the lanes) misses every ramp trench",
+   "pass": true,
+   "evidence": "crossing f 126-146; E ramps end at f 126"
   },
   {
    "check": "every road fits two Stryker-width vehicles side by side",
