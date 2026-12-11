@@ -349,9 +349,118 @@ static func _heavy_hall(S: Array) -> void:
 	if PH >= 0.76 and PH < 0.98:
 		anvil_at(S, T, TUBE.x, TUBE.y, cz + 0.55, 0.0, 15.0)
 	fig(S, WORKER, 152.0 / 4.0, vy(147.0), 3, "idle")
+	_details(S)
+	_T = T
 	mk(1, 40.0, TC, 2.0, "SERPENT LINE HEAVY TROUGH - 12 M, TWO GUIDEWAY BEAMS (ANVIL GAUGE) - STRAIGHT THROUGH BOTH END WALLS")
 	mk(2, GF, 131.0, GH + 2.0, "HEAVY GANTRY (RTG) 28 M SPAN - LEGS ON R 117.5 AND 145.5 - LIFTS AN ANVIL OFF THE CAR ONTO THE SPMT")
 	mk(3, 120.0, LANE_R, 1.5, "SPMT LANE - SELF-PROPELLED MODULAR TRANSPORTER, 16 AXLE LINES")
 	mk(4, 16.0, 142.0, 7.0, "HEAVY LIFT 24 X 20 M - JUGGERNAUT-CLASS - TO THE SURFACE")
 	mk(5, TUBE.x, TUBE.y, 15.5, "BIG LAUNCH TUBE - ANVIL AND SMALLER - CRADLE TO THE SURFACE IRIS")
 	_T = T0
+
+
+
+# ------------------------------------------------------------------ working details in open space (owner 2026-12-11)
+## 1 HEAVY STRIP CONTROL CABIN: raised on legs south of the lane (f 100-110, r 148-154), glazed to the gantry and the
+##   tube, two operators; a status board flips LOAD / TRANSFER / LAUNCH with the loop.
+## 2 FOAM MONITORS: two foam cannon towers with hydrant cabinets covering the gantry and the tube mouth (f 60, 140).
+## 3 ANVIL CARGO-POD STAGING: a pod rack (f 34-62, r 147-151) and a rail-guided pod loader over it: each loop it lifts
+##   the pod from bay 1 onto the inspection stand (bay 3, scanner ring lights while it checks), then puts it back.
+## 4 LAUNCH WARNING: rotating beacons on the four tube corners flash from the SPMT's hand-over to the end of the launch
+##   (.7-.98); a launch status board on the tube's far wall.
+## 5 GANTRY ACCESS: a stair tower and gangway up to the gantry's north runway (f 101-104, north walkway).
+## 6 HEAVY LIFT GATE: barrier arm and traffic lights at the heavy lift's east mouth (f 28.6); the arm stays down
+##   while the Juggernaut waits on the deck.
+static func _details(S: Array) -> void:   # called inside _heavy_hall: _T is already the view's shifted frame
+	var T = _T
+	var pt = M.part(S, 1.0)
+	# 1 control cabin
+	for c in [Vector2(100.4, 148.4), Vector2(109.6, 148.4), Vector2(100.4, 153.6), Vector2(109.6, 153.6)]:
+		LIB.bx(pt, T, c.x - 0.25, c.x + 0.25, c.y - 0.25, c.y + 0.25, 0.0, 4.0, LIB.rp(Color8(70, 76, 84)))
+	LIB.bx(pt, T, 100.0, 110.0, 148.0, 154.0, 4.0, 4.4, LIB.rp(Color8(80, 84, 86)))
+	LIB.bx(pt, T, 100.2, 109.8, 148.2, 153.8, 4.4, 7.0, LIB.rp(Color8(96, 104, 110)))
+	LIB.bx(pt, T, 99.9, 110.1, 147.9, 154.1, 7.0, 7.3, LIB.rp(Color8(70, 76, 84)))
+	M.dpoly(pt, T, [Vector3(100.4, 148.19, 5.0), Vector3(109.6, 148.19, 5.0), Vector3(109.6, 148.19, 6.6), Vector3(100.4, 148.19, 6.6)], G.GLASS, Vector3(0, -1, 0))
+	M.dpoly(pt, T, [Vector3(109.81, 148.4, 5.0), Vector3(109.81, 153.6, 5.0), Vector3(109.81, 153.6, 6.6), Vector3(109.81, 148.4, 6.6)], G.GLASS, Vector3(1, 0, 0))
+	for st in 8:   # stair up the west side
+		LIB.bx(pt, T, 98.2 + st * 0.0, 99.8, 153.6 - st * 0.7, 154.3 - st * 0.7, st * 0.5, st * 0.5 + 0.12, LIB.rp(Color8(110, 114, 116)))
+	var phase = "LOAD" if PH < 0.42 else ("TRANSFER" if PH < 0.76 else "LAUNCH")
+	var bc = {"LOAD": Color8(240, 200, 60), "TRANSFER": Color8(80, 200, 255), "LAUNCH": Color8(240, 70, 50)}[phase]
+	LIB.bx(pt, T, 103.0, 107.0, 148.18, 148.2, 7.35, 8.2, LIB.rp(bc))
+	fig(S, WORKER, 103.0 / 4.0, vy(150.5), 1, "act_0" if int(PH * 48.0) % 8 < 4 else "idle", 4.4)
+	fig(S, WORKER, 107.0 / 4.0, vy(151.5), 3, "idle", 4.4)
+	# 2 foam monitors
+	for fm in [Vector2(60.0, 149.5), Vector2(140.0, 149.5)]:
+		LIB.bx(pt, T, fm.x - 0.35, fm.x + 0.35, fm.y - 0.35, fm.y + 0.35, 0.0, 6.0, LIB.rp(Color8(176, 52, 40)))
+		LIB.bx(pt, T, fm.x - 0.5, fm.x + 0.5, fm.y - 0.5, fm.y + 0.5, 6.0, 6.4, LIB.rp(Color8(176, 52, 40)))
+		var aim = Vector3(fm.x + (8.0 if fm.x < 100.0 else 10.0), fm.y - 6.0, 4.0)
+		LIB.rod(pt, T, Vector3(fm.x, fm.y, 6.6), Vector3(lerpf(fm.x, aim.x, 0.18), lerpf(fm.y, aim.y, 0.18), 6.9), 0.16, LIB.rp(Color8(200, 204, 206)), 8)
+		LIB.bx(pt, T, fm.x + 0.8, fm.x + 1.8, fm.y + 1.2, fm.y + 1.8, 0.0, 1.6, LIB.rp(Color8(176, 52, 40)))   # hydrant cabinet
+		LIB.bx(pt, T, fm.x + 0.9, fm.x + 1.7, fm.y + 1.19, fm.y + 1.2, 0.7, 1.4, LIB.rp(Color8(230, 230, 220)))
+	# 3 Anvil cargo-pod staging rack and its rail-guided loader
+	LIB.bx(pt, T, 33.6, 62.4, 151.4, 151.7, 0.0, 0.1, LIB.rp(STEEL_L))   # loader rail
+	LIB.bx(pt, T, 33.6, 62.4, 155.0, 155.3, 0.0, 0.1, LIB.rp(STEEL_L))
+	for b in 7:
+		var bf = 35.0 + b * 4.0
+		LIB.bx(pt, T, bf - 1.6, bf + 1.6, 147.0, 151.0, 0.0, 0.3, LIB.rp(ORANGE if b != 3 else Color8(60, 64, 66)))
+		if b != 1 and b != 3:
+			cargo_pod(pt, T, bf, 0.3)
+	# bay 3 is the pod inspection stand: a scanner ring the pod sits inside while it is checked (.3-.6)
+	for k in 12:
+		var a0 = TAU * k / 12.0
+		var a1 = TAU * (k + 1) / 12.0
+		M.dline(pt, T, Vector3(47.0 + cos(a0) * 2.0, 149.0, 1.6 + sin(a0) * 2.0), Vector3(47.0 + cos(a1) * 2.0, 149.0, 1.6 + sin(a1) * 2.0),
+			Color8(80, 200, 255) if PH >= 0.34 and PH < 0.58 else Color8(70, 76, 84), Vector3(0, -1, 0))
+	LIB.bx(pt, T, 44.6, 45.0, 148.8, 149.2, 0.0, 3.8, LIB.rp(Color8(60, 64, 66)))
+	LIB.bx(pt, T, 49.0, 49.4, 148.8, 149.2, 0.0, 3.8, LIB.rp(Color8(60, 64, 66)))
+	# the loader: bay 1 (f 39) -> inspection stand (f 47) .1-.3, waits, back to bay 1 .6-.82
+	var lf = float(trk([[0.0, 39.0], [0.14, 39.0], [0.28, 47.0], [0.64, 47.0], [0.78, 39.0], [1.0, 39.0]], false, PH))
+	var lift = ss2(0.1, 0.14, PH) - ss2(0.28, 0.3, PH) + ss2(0.6, 0.64, PH) - ss2(0.78, 0.82, PH)
+	var lp = M.part(S, 1.3)
+	for rr in [151.55, 155.15]:
+		LIB.bx(lp, T, lf - 1.9, lf - 1.5, rr - 0.3, rr + 0.3, 0.1, 4.2, LIB.rp(YEL))
+		LIB.bx(lp, T, lf + 1.5, lf + 1.9, rr - 0.3, rr + 0.3, 0.1, 4.2, LIB.rp(YEL))
+	LIB.bx(lp, T, lf - 1.9, lf + 1.9, 147.2, 155.4, 4.2, 4.6, LIB.rp(YEL))   # bridge reaches over the rack
+	var pz = 0.3 + 0.5 * lift
+	LIB.bx(lp, T, lf - 1.5, lf + 1.5, 147.6, 150.4, pz + 2.65, pz + 2.8, LIB.rp(Color8(60, 64, 66)))   # spreader
+	for hx in [lf - 1.2, lf + 1.2]:
+		M.dline(lp, T, Vector3(hx, 149.0, 4.2), Vector3(hx, 149.0, pz + 2.8), Color8(40, 40, 40))
+	var on_loader = (PH >= 0.1 and PH < 0.3) or (PH >= 0.6 and PH < 0.82)
+	if on_loader:
+		cargo_pod(pt, T, lf, pz)
+	elif PH >= 0.3 and PH < 0.6:
+		cargo_pod(pt, T, 47.0, 0.3)
+	else:
+		cargo_pod(pt, T, 39.0, 0.3)
+	# 4 launch warning beacons (tube corners) and the launch status board
+	var warn = PH >= 0.7 and PH < 0.98
+	for bk in [Vector2(156.0, 133.6), Vector2(188.4, 133.6), Vector2(156.0, 152.4), Vector2(188.4, 152.4)]:
+		var on = warn and int(PH * 96.0) % 2 == 0
+		LIB.cylz(pt, T, bk.x, bk.y, 15.0 if bk.y < 140.0 else 2.4, (15.0 if bk.y < 140.0 else 2.4) + 0.4, 0.22, LIB.rp(Color8(255, 150, 40) if on else Color8(120, 70, 30)), 8)
+	LIB.bx(pt, T, 166.0, 178.0, 134.02, 134.06, 9.0, 11.0, LIB.rp(Color8(30, 32, 34)))
+	LIB.bx(pt, T, 166.4, 177.6, 134.07, 134.1, 9.3, 10.7, LIB.rp(Color8(240, 70, 50) if warn else Color8(70, 200, 110)))
+	# 5 gantry access stair and gangway (north walkway)
+	for st2 in 10:
+		LIB.bx(pt, T, 101.0, 103.0, 116.3, 117.9, st2 * 1.5, st2 * 1.5 + 0.12, LIB.rp(Color8(110, 114, 116)))
+	for c2 in [Vector2(101.0, 116.3), Vector2(103.0, 116.3), Vector2(101.0, 117.9), Vector2(103.0, 117.9)]:
+		LIB.bx(pt, T, c2.x - 0.06, c2.x + 0.06, c2.y - 0.06, c2.y + 0.06, 0.0, 15.6, LIB.rp(YEL))
+	LIB.bx(pt, T, 90.0, 103.0, 116.3, 117.2, 15.0, 15.15, LIB.rp(Color8(110, 114, 116)))   # gangway to the runway girder
+	LIB.bx(pt, T, 90.0, 103.0, 116.3, 116.36, 15.15, 16.2, LIB.rp(YEL))
+	# 6 heavy lift gate at the lift's east mouth
+	for gp in [132.6, 143.4]:
+		LIB.bx(pt, T, 28.4, 28.9, gp - 0.25, gp + 0.25, 0.0, 1.3, LIB.rp(Color8(60, 64, 66)))
+	LIB.bx(pt, T, 28.55, 28.75, 132.6, 143.4, 1.05, 1.25, LIB.rp(Color8(240, 70, 50)))
+	for st3 in range(0, 10, 2):
+		LIB.bx(pt, T, 28.54, 28.76, 133.0 + st3 * 1.05, 133.5 + st3 * 1.05, 1.05, 1.25, LIB.rp(Color8(240, 240, 240)))
+	LIB.bx(pt, T, 29.0, 29.3, 131.6, 131.9, 0.0, 3.2, LIB.rp(Color8(50, 52, 54)))
+	LIB.bx(pt, T, 29.0, 29.4, 131.5, 132.0, 3.2, 4.0, LIB.rp(Color8(30, 30, 32)))
+	LIB.cylz(pt, T, 29.42, 131.75, 3.6, 3.85, 0.12, LIB.rp(Color8(240, 60, 50)), 8)
+	mk(6, 105.0, 151.0, 8.5, "HEAVY STRIP CONTROL CABIN - RAISED, GLAZED TO THE GANTRY AND THE TUBE - LOAD / TRANSFER / LAUNCH BOARD")
+	mk(7, 48.0, 151.0, 5.0, "ANVIL CARGO-POD STAGING - RACK, INSPECTION STAND, RAIL-GUIDED POD LOADER")
+	mk(8, 60.0, 149.5, 7.0, "FOAM MONITOR + HYDRANT")
+
+
+static func cargo_pod(pt: Dictionary, T: Dictionary, f: float, z: float) -> void:   # an Anvil cargo pod 2.8 x 3.4 x 2.6 m
+	LIB.bx(pt, T, f - 1.4, f + 1.4, 147.3, 150.7, z, z + 2.6, LIB.rp(Color8(92, 104, 86)))
+	G._haz(pt, T, Vector3(f - 1.4, 150.71, z + 1.9), Vector3(f + 1.4, 150.71, z + 1.9), 8, Vector3(0, 1, 0))
+	LIB.bx(pt, T, f - 0.3, f + 0.3, 150.7, 150.74, z + 0.4, z + 1.4, LIB.rp(Color8(200, 204, 206)))

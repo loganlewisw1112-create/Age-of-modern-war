@@ -119,6 +119,10 @@ func heavy(k: int) -> void:
 		fixed.append(["tube column", rp(c2.x - 0.4, c2.x + 0.4, c2.y - 0.4, c2.y + 0.4)])
 	fixed.append(["heavy lift + Juggernaut", rp(4.0, 28.0, 132.0, 152.0)])
 	fixed.append(["trough", rp(-8.0, 200.0, HV.TR0, HV.TR1)])
+	for q in [[100.0, 110.0, 148.0, 154.0], [98.2, 99.8, 148.7, 154.3], [59.65, 60.35, 149.15, 149.85], [139.65, 140.35, 149.15, 149.85],
+			[60.8, 61.8, 150.7, 151.3], [140.8, 141.8, 150.7, 151.3], [33.4, 62.6, 147.0, 155.4], [101.0, 103.0, 116.3, 117.9],
+			[28.4, 28.9, 132.35, 132.85], [28.4, 28.9, 143.15, 143.65], [29.0, 29.4, 131.5, 132.0]]:
+		fixed.append(["heavy detail %s" % str(q), rp(q[0], q[1], q[2], q[3])])
 	var movers: Array = []
 	var sp = HV.spmt()
 	movers.append(["SPMT", ob(Vector2(sp.f, sp.r), 11.0, 4.0), ["Anvil on SPMT", "cradle Anvil"]])
@@ -150,6 +154,45 @@ func throat(k: int) -> void:
 				pairs += 1
 				if absf(ro - mine) < 2.0 * G.TW + 0.2:
 					bad.append("throat f%d: route %s fouls fixed %s at f %d" % [k, rt, other, int(f)])
+	# the details stand clear of every trough envelope (and of the switch beams at full throw and their drives)
+	var pts: Array = []
+	for cp in TH.DET_CAB:
+		for dx in [-1.6, 0.0, 1.6]:
+			for dy in [-0.6, 0.6]:
+				pts.append(["switch cabinet", Vector2(cp.x + dx, cp.y + dy)])
+	for ip in TH.DET_IND:
+		for dy2 in [-1.2, 0.0, 1.2]:
+			pts.append(["route indicator", Vector2(ip.x, ip.y + dy2)])
+	for wb in [["A1", TH.S2[1]], ["BY", TH.S1[1]]]:
+		var g = float(wb[1])
+		while g < 0.0:
+			for dw in [-0.65, 0.65]:
+				pts.append(["walkway " + String(wb[0]), Vector2(g, TH.walk_r(String(wb[0]), g) + dw)])
+			g += 1.0
+	for pq in pts:
+		var fp: float = (pq[1] as Vector2).x
+		var rpv: float = (pq[1] as Vector2).y
+		var tracks: Array = []
+		if fp < TH.S1[0]:
+			tracks = [TH.L0]
+		elif fp < TH.S1[1]:
+			tracks = [TH.L0, TH.r_branch("BY", fp)]   # beam swept between them
+		else:
+			tracks = [TH.r_branch("BY", fp)]
+			if fp < TH.S2[0]:
+				tracks.append(TH.L0)
+			else:
+				tracks += [TH.r_branch("A1", fp), TH.r_branch("A2", fp)]
+		var lo = 1e9
+		var hi = -1e9
+		for tr in tracks:
+			pairs += 1
+			if absf(rpv - float(tr)) < G.TW + 0.3:
+				bad.append("throat: %s at f %.1f r %.1f fouls a trough" % [pq[0], fp, rpv])
+		if fp >= TH.S1[0] and fp < TH.S1[1] and rpv > TH.L0 and rpv < TH.r_branch("BY", fp):
+			bad.append("throat: %s inside the S1 beam's sweep" % pq[0])
+		if fp >= TH.S2[0] and fp < TH.S2[1] and rpv < TH.r_branch("A2", fp) and rpv > TH.r_branch("A1", fp):
+			bad.append("throat: %s inside the S2 beam's sweep" % pq[0])
 	# the fixed troughs themselves never touch after the switch ends
 	for fq2 in range(int(TH.S2[1]), 1, 5):
 		var f2 = float(fq2)

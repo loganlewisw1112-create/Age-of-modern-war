@@ -224,6 +224,8 @@ static func _throat_hall(S: Array) -> void:
 	for i in range(0, cuts.size(), 2):
 		LIB.bx(pt, T, -0.6, 0.0, float(cuts[i]), float(cuts[i + 1]), 0.0, 2.4, LIB.rp(LINING))
 		LIB.bx(pt, T, -0.58, -0.02, float(cuts[i]) + 0.02, float(cuts[i + 1]) - 0.02, 2.4, 2.42, LIB.rp(Color8(46, 42, 38)))
+	_throat_details(S)
+	_T = T
 	_trains(S, FV, 0.0)
 	fig(S, WORKER, vx(-146.0), vy(52.0), 2, "idle")
 	fig(S, WORKER, vx(-188.0), vy(L0 - 4.4), 1, "idle")
@@ -289,3 +291,94 @@ static func _rt(S: Array, T: Dictionary, route: String, cars: Array, s_head: flo
 				p.f = nf
 			M.merge(S, S2, 1.0 + k * 0.001, 0.0, 20 + k)
 		k += 1
+
+
+
+# ------------------------------------------------------------------ working details (owner 2026-12-11)
+## 1 ROUTE INDICATORS before each switch: a lamp board on a post (S1: MAIN / BY; S2: A2 / A1), lit for the route set.
+## 2 SWITCH CABINETS: point-machine control and beam-heater cabinets beside S1 and S2 (status lamps; the heater lamp
+##   glows while the beam is moving).
+## 3 JET FANS: four tunnel ventilation fans on brackets on the north wall, blades turning.
+## 4 CABLE TROUGH: a covered trough along the north side with junction boxes every 25 m, feeders to the cabinets.
+## 5 REFUGES: two emergency refuge niches in the west wall with lit signs and a phone.
+## 6 MAINTENANCE WALKWAYS with handrails along the outer side of the A1 and BY branches to the hall.
+const DET_CAB := [Vector2(-172.0, 62.5), Vector2(-124.0, 57.0)]
+const DET_IND := [Vector2(-204.0 + 6.0, 64.6), Vector2(-146.0, 64.0)]
+
+
+static func walk_r(name: String, f: float) -> float:   # the walkway's centre line
+	return r_branch(name, f) - 3.6 if name == "A1" else r_branch(name, f) + 3.6
+
+
+static func _throat_details(S: Array) -> void:
+	var T = _T
+	var pt = M.part(S, 0.0)
+	var q1 = p1()
+	var q2 = p2()
+	# 1 route indicators
+	for i in 2:
+		var ip: Vector2 = DET_IND[i]
+		var q = q1 if i == 0 else q2
+		LIB.bx(pt, T, ip.x - 0.12, ip.x + 0.12, ip.y - 0.12, ip.y + 0.12, 0.0, 4.6, LIB.rp(Color8(50, 52, 54)))
+		LIB.bx(pt, T, ip.x - 0.2, ip.x + 0.2, ip.y - 1.2, ip.y + 1.2, 4.6, 5.6, LIB.rp(Color8(30, 30, 32)))
+		for j in 2:
+			var lit = (q < 0.02 and j == 0) or (q > 0.98 and j == 1)
+			var moving = q > 0.02 and q < 0.98
+			var col = Color8(255, 236, 190) if lit else (Color8(240, 160, 50) if moving and int(PH * 96.0) % 2 == 0 else Color8(60, 58, 50))
+			LIB.bx(pt, T, ip.x + 0.21, ip.x + 0.23, ip.y - 1.0 + j * 1.1, ip.y - 0.1 + j * 1.1, 4.75, 5.45, LIB.rp(col))
+	# 2 switch cabinets
+	for i2 in 2:
+		var cp: Vector2 = DET_CAB[i2]
+		var q2v = q1 if i2 == 0 else q2
+		LIB.bx(pt, T, cp.x - 1.5, cp.x + 1.5, cp.y - 0.5, cp.y + 0.5, 0.0, 2.0, LIB.rp(Color8(110, 116, 120)))
+		LIB.bx(pt, T, cp.x - 1.6, cp.x + 1.6, cp.y - 0.6, cp.y + 0.6, 2.0, 2.15, LIB.rp(Color8(80, 84, 86)))
+		var heating = q2v > 0.02 and q2v < 0.98
+		for l in 4:
+			var lc = Color8(70, 200, 110)
+			if l == 3:
+				lc = Color8(255, 140, 40) if heating else Color8(70, 50, 30)
+			LIB.bx(pt, T, cp.x - 1.2 + l * 0.7, cp.x - 0.8 + l * 0.7, cp.y + 0.51, cp.y + 0.53, 1.4, 1.65, LIB.rp(lc))
+		G._haz(pt, T, Vector3(cp.x - 1.5, cp.y + 0.51, 0.3), Vector3(cp.x + 1.5, cp.y + 0.51, 0.3), 8, Vector3(0, 1, 0))
+	# 3 jet fans on the north wall
+	for jf in [-180.0, -130.0, -80.0, -30.0]:
+		LIB.bx(pt, T, jf - 0.3, jf + 0.3, RV, RV + 1.6, 7.2, 7.5, LIB.rp(Color8(60, 64, 66)))
+		LIB.cylf(pt, T, jf - 2.2, jf + 2.2, 0.75, 6.4, LIB.rp(Color8(130, 134, 132)), 14, {}, -1.0, RV + 1.4)
+		var bl = int(PH * 192.0) % 3
+		for k in 3:
+			var a = TAU * (k / 3.0 + bl / 9.0)
+			M.dline(pt, T, Vector3(jf + 2.21, RV + 1.4, 6.4), Vector3(jf + 2.21, RV + 1.4 + cos(a) * 0.6, 6.4 + sin(a) * 0.6), Color8(40, 40, 40), Vector3(1, 0, 0))
+	# 4 cable trough and junction boxes
+	LIB.bx(pt, T, FV, 0.0, RV + 3.0, RV + 4.0, 0.0, 0.35, LIB.rp(Color8(118, 120, 116)))
+	var f = FV + 12.0
+	while f < 0.0:
+		LIB.bx(pt, T, f - 0.5, f + 0.5, RV + 2.9, RV + 4.1, 0.35, 1.3, LIB.rp(Color8(90, 96, 100)))
+		f += 25.0
+	for cp2 in DET_CAB:
+		LIB.bx(pt, T, cp2.x - 0.3, cp2.x + 0.3, RV + 4.0, cp2.y - 0.5, 0.0, 0.25, LIB.rp(Color8(118, 120, 116)))
+	# 5 refuge niches in the west wall
+	for rr in [40.0, 104.0]:
+		LIB.bx(pt, T, FV, FV + 0.6, rr - 1.6, rr + 1.6, 0.0, 2.6, LIB.rp(Color8(40, 44, 48)))
+		LIB.bx(pt, T, FV + 0.61, FV + 0.63, rr - 1.0, rr + 1.0, 2.7, 3.2, LIB.rp(Color8(60, 220, 120)))
+		LIB.bx(pt, T, FV + 0.61, FV + 0.65, rr + 1.0, rr + 1.4, 1.2, 1.7, LIB.rp(Color8(240, 200, 40)))
+	# 6 maintenance walkways along A1 (north side) and BY (south side)
+	for wb in [["A1", S2[1]], ["BY", S1[1]]]:
+		var name: String = wb[0]
+		var w0: float = wb[1]
+		var g = w0
+		while g < -0.5:
+			var gb = minf(g + 2.0, 0.0)
+			var a2 = Vector2(g, walk_r(name, g))
+			var b2 = Vector2(gb, walk_r(name, gb))
+			var m = (a2 + b2) * 0.5
+			var Tw = M.sub(T, Vector3(m.x, m.y, 0.0), atan2(b2.y - a2.y, b2.x - a2.x))
+			var l2 = a2.distance_to(b2) * 0.5 + 0.03
+			LIB.bx(pt, Tw, -l2, l2, -0.6, 0.6, 0.0, 0.3, LIB.rp(Color8(110, 114, 116)))
+			var side = -0.6 if name == "A1" else 0.6
+			LIB.bx(pt, Tw, -0.04, 0.04, side - 0.04, side + 0.04, 0.3, 1.3, LIB.rp(YEL))
+			LIB.bx(pt, Tw, -l2, l2, side - 0.03, side + 0.03, 1.25, 1.32, LIB.rp(YEL))
+			g = gb
+	mk(8, -172.0, 62.5, 2.5, "S1 SWITCH CABINET - POINT MACHINE + BEAM HEATER")
+	mk(9, -124.0, 57.0, 2.5, "S2 SWITCH CABINET")
+	mk(10, -130.0, RV + 1.4, 7.5, "TUNNEL JET FANS")
+	mk(11, FV, 40.0, 3.4, "EMERGENCY REFUGE")
+	_T = T
