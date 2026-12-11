@@ -12,6 +12,13 @@ extends "res://tools/art/g13_floor_kit.gd"
 ## vestibule (clear of every road and track), reached over a gated crossing; tracks easier to read (platform edges,
 ## lit guideway, signals).
 ##
+## PASS 3 (owner 2026-12-11): ramps drawn depth-sorted (the slab was in the flat ground layer, under the pit floor: the
+## "grey holes"); B0 loader slot (two more loaders each side of A1 and A2, west of B1); lane-width vehicle types only
+## (the 6 m hover APC is off the 7 m lanes); turns made in the crossovers; the cargo robots moved off the floor onto the
+## pallet conveyor bridge; transfer tables drawn as full-length decks; the cart runs on through the vestibule's inner
+## door to the re-wing bay (rooms view). Overlap audit: tools/art/g13_maglev_audit.gd (0 problems). Extra views:
+## g13_floor_maglev_rooms.gd, _heavy.gd, _throat.gd.
+##
 ## TIME: every actor has its own timeline t = PH + k (k whole). Vehicle k at PH = 1 stands where vehicle k + 1 stood
 ## at PH = 0, so every loop is seamless. One loop = 48 frames.
 ##   godot --headless --path . -s tools/art/g13_air_floors.gd -- --floor=maglev --frames=0-47 --out=<abs dir>
@@ -38,6 +45,7 @@ const CART_R := 22.5              # where the gantry sets airframes down (bay la
 const SLOT := 30.0 + 9.3 - 4.45   # the A2 B1 swap slot used by the loop
 const RAMP_D := 6.5
 static var LAY: Dictionary = {}
+static var FIG_OFF := Vector2.ZERO   # figure sprites ignore _T: a view that shifts _T shifts them by this (tiles)
 static var _paths: Dictionary = {}
 
 
@@ -85,7 +93,7 @@ static func spec() -> Dictionary:
 	for nm in ["T1 transfer table", "T2 transfer table"]:
 		tubes.append({"kind": "pit", "rect": tiles(item(nm)), "depth": DZ, "cross": _table.bind(nm)})
 	for nm in ["W ramp N", "W ramp island", "W ramp S", "E ramp N", "E ramp island", "E ramp S"]:
-		tubes.append({"kind": "pit", "rect": tiles(item(nm)), "depth": 6.6, "build": _ramp.bind(nm), "cross": _ramp_cross.bind(nm)})
+		tubes.append({"kind": "pit", "rect": tiles(item(nm)), "depth": 6.6, "wall": Color8(150, 152, 146), "build": _ramp.bind(nm), "cross": _ramp_cross.bind(nm)})
 	tubes.append({"kind": "pit", "rect": tiles(item("terminal lift")), "depth": 6.0, "cross": _terminal_lift})
 	var wr = tiles(item("weapons lift room"))
 	tubes.append({"kind": "room", "axis": "n", "rect": wr, "gate": [5, 7], "hd": 4.5, "build": _weapons_room})
@@ -93,14 +101,15 @@ static func spec() -> Dictionary:
 	tubes.append({"kind": "room", "axis": "n", "rect": [sm[0], (sm[0] + sm[1]) * 0.5, sm[2], 0.0], "gate": [12, 15], "hd": 6.0, "build": _stacker})
 	tubes.append({"kind": "room", "axis": "n", "rect": [(sm[0] + sm[1]) * 0.5, sm[1], sm[2], 0.0], "gate": [17, 20], "hd": 6.0, "build": _highbay})
 	# hangar door bay: the wall is cut low here and the vestibule is drawn laid open in the hall layer (turntable)
-	tubes.append({"kind": "room", "axis": "n", "rect": [31.5, 36.5, -6.0, 0.0], "gate": [31, 37], "hd": 0.05})
+	var vb = tiles(item("hangar vestibule"))
+	tubes.append({"kind": "room", "axis": "n", "rect": vb, "gate": [31, 37], "hd": 9.0, "build": _vestibule_room, "cross": _cart_cross})
 	for q in [[A1, [7, 10]], [A2, [19, 21]], [BY, [27, 29]]]:
 		tubes.append({"kind": "room", "axis": "w", "rect": [-6.0, 0.0, float(q[1][0]), float(q[1][1])], "gate": q[1], "hd": 7.0,
 			"build": _link.bind(float(q[0]))})
 	return {
 		"name": "LOG-05 MAGLEV TERMINAL FLOOR", "file": "floor_maglev", "frames": 48, "key": 14,
 		"hall_tiles": [48, 29], "canvas_w": 3160, "canvas_h": 1760, "org": [1180, 420],
-		"sub": "48 X 29 TILES (192 X 116 M) - THIS FLOOR PANS - 4 M TILE - SOLDIER 18 PX - WIREFRAME V7.1 - PASS 2",
+		"sub": "48 X 29 TILES (192 X 116 M) - THIS FLOOR PANS - 4 M TILE - SOLDIER 18 PX - WIREFRAME V7.1 - PASS 3",
 		"paint": paint_segs(), "hall": _hall_build, "tubes": tubes,
 		"closeups": [
 			{"at": [10.0, 19.0, 1.0], "size": [720, 430], "frame": 10, "title": "A2 B1 DOUBLE-SIDED SWAP - IN FROM THE ISLAND, OUT TO THE BAY LANE - ONE VEHICLE A CYCLE"},
@@ -222,24 +231,18 @@ static func paths() -> Dictionary:
 	_paths = {
 		# A2 B1 swap, inbound: up the east island ramp from the underpass, west on the island S lane (westbound half),
 		# across the S island walk at the bay's west end, east along the A2 inner zone onto the inner tray at SLOT
-		"swap_in": make_path([Vector3(rn[1] + 2.0, eI, -RAMP_D), Vector3(ri[1], eI, -RAMP_D), Vector3(ri[0], eI, 0.0), Vector3(80.0, eI, 0.0),
-			Vector3(74.0, 62.25, 0.0), Vector3(31.5, 62.25, 0.0), Vector3(31.5, 74.4, 0.0), Vector3(SLOT, 74.4, 0.0)], 4.5),
+		"swap_in": make_path([Vector3(rn[1] + 2.0, eI, -RAMP_D), Vector3(ri[1], eI, -RAMP_D), Vector3(ri[0], eI, 0.0),
+			Vector3(81.0, 62.25, 0.0), Vector3(20.5, 62.25, 0.0), Vector3(20.5, 74.4, 0.0), Vector3(SLOT, 74.4, 0.0)], 7.0),
 		# A2 B1 swap, outbound: off the outer tray, east, onto the S bay lane (eastbound half), into the S ramp line at
 		# the mid crossover and down the east S ramp to the underpass
-		"swap_out": make_path([Vector3(SLOT, 83.4, 0.0), Vector3(SLOT + 3.0, 83.4, 0.0), Vector3(SLOT + 8.0, 91.25, 0.0), Vector3(76.0, 91.25, 0.0),
-			Vector3(84.0, eS, 0.0), Vector3(rs[0], eS, 0.0), Vector3(rs[1], eS, -RAMP_D), Vector3(rs[1] + 3.0, eS, -RAMP_D)], 4.5),
+		"swap_out": make_path([Vector3(SLOT, 83.4, 0.0), Vector3(SLOT + 5.0, 83.4, 0.0), Vector3(SLOT + 17.0, 89.5, 0.0), Vector3(82.0, 89.5, 0.0),
+			Vector3(85.5, eS, 0.0), Vector3(rs[0], eS, 0.0), Vector3(rs[1], eS, -RAMP_D), Vector3(rs[1] + 3.0, eS, -RAMP_D)], 4.5),
 		# storage stacker door -> module lane east (eastbound half) -> N ramp line at the mid crossover -> east N ramp down
-		"stacker": make_path([Vector3(54.0, -5.0, 0.0), Vector3(54.0, 9.75, 0.0), Vector3(76.0, 9.75, 0.0), Vector3(84.0, eN, 0.0),
+		"stacker": make_path([Vector3(54.0, -5.0, 0.0), Vector3(54.0, 7.0, 0.0), Vector3(80.0, 7.0, 0.0), Vector3(85.5, eN, 0.0),
 			Vector3(rn[0], eN, 0.0), Vector3(rn[1], eN, -RAMP_D), Vector3(rn[1] + 3.0, eN, -RAMP_D)], 4.5),
 		# terminal lift -> island N lane west (westbound half) -> island ramp line at the mid crossover -> west island ramp down
 		"lift_out": make_path([Vector3(tlc.x, tlc.y, 0.0), Vector3(tl[0] - 2.0, 47.75, 0.0), Vector3(88.0, 47.75, 0.0), Vector3(80.0, wI, 0.0),
 			Vector3(wi[1], wI, 0.0), Vector3(wi[0], wI, -RAMP_D), Vector3(wi[0] - 3.0, wI, -RAMP_D)], 4.5),
-		# robot carts: weapons room door -> over the west crossover -> bay lane -> A1 B2 outer dock (and back)
-		"amr_w": make_path([Vector3(24.0, -3.0, 0.0), Vector3(24.0, 9.0, 0.0), Vector3(27.0, 15.0, 0.0), Vector3(29.0, 24.0, 0.0),
-			Vector3(bay(1).x + 4.0, 24.0, 0.0), Vector3(bay(1).x + 6.0, 26.4, 0.0)], 2.5),
-		# robot carts: pallet high-bay door -> over the mid crossover -> bay lane -> A1 B2 outer dock (and back)
-		"amr_p": make_path([Vector3(74.0, -3.0, 0.0), Vector3(74.0, 9.0, 0.0), Vector3(79.0, 15.0, 0.0), Vector3(79.0, 21.0, 0.0),
-			Vector3(bay(1).y - 4.0, 21.0, 0.0), Vector3(bay(1).y - 6.0, 26.4, 0.0)], 2.5),
 	}
 	return _paths
 
@@ -262,14 +265,17 @@ static func vehicles() -> Array:
 		elif t >= 0.6 and t < 2.6:
 			pose = at_path(P.swap_out, (t - 0.6) / 2.0 * float(P.swap_out.L))
 		if not pose.is_empty():
-			pose["id"] = "a_cg_apc"
+			pose["id"] = "a_cg_ward_coach"
+			pose["allow"] = ["E ramp island", "E ramp S"] + (["A2 trough"] if t >= 0.1 and t < 0.6 else [])
 			out.append(pose)
-	# storage stacker -> east N ramp (two a loop: ward coach and seismic crawler), 2 loops along the path
+	# storage stacker -> east N ramp: two a loop (ward coach at PH 0, seismic crawler at PH .5), 1.5 loops along the
+	# path. Departures every half loop, so PH + 1 maps actor k to k + 2 (same type): the loop is seamless.
 	for k in range(-6, 6):
-		var t2 = (PH + k) * 0.5
-		if t2 >= 0.0 and t2 < 2.0:
-			var pose2 = at_path(P.stacker, t2 / 2.0 * float(P.stacker.L))
+		var t2 = PH + k * 0.5
+		if t2 >= 0.0 and t2 < 1.5:
+			var pose2 = at_path(P.stacker, t2 / 1.5 * float(P.stacker.L))
 			pose2["id"] = "a_cg_ward_coach" if posmod(k, 2) == 0 else "a_cg_seismic_crawler"
+			pose2["allow"] = ["E ramp N"]
 			out.append(pose2)
 	# terminal lift -> west island ramp (two a loop off the lift: runner then apc), lift cycle in lift_z()
 	for k in range(-6, 6):
@@ -286,7 +292,8 @@ static func vehicles() -> Array:
 					continue
 			else:
 				pose3 = at_path(P.lift_out, d0 / 2.0 * float(P.lift_out.L))
-			pose3["id"] = "a_cg_ghost_runner" if posmod(k, 2) == 0 else "a_cg_apc"
+			pose3["id"] = "a_cg_ghost_runner" if posmod(k, 2) == 0 else "a_cg_seismic_crawler"
+			pose3["allow"] = ["terminal lift", "W ramp island"]
 			out.append(pose3)
 	return out
 
@@ -295,33 +302,6 @@ static func vehicles() -> Array:
 ## up out of view .8-1.0 (so at PH 0 it is above, coming down).
 static func lift_z() -> float:
 	return float(trk([[0.0, 9.0], [0.2, 0.0], [0.55, 0.0], [0.8, 9.0], [1.0, 9.0]], false, PH))
-
-
-## Robot carts: [{f, r, yaw, load}] - out empty from the door to the dock, back loaded (two a loop each circuit).
-static func amrs() -> Array:
-	var P = paths()
-	var out: Array = []
-	for key in ["amr_w", "amr_p"]:
-		var path: Dictionary = P[key]
-		for k in range(-6, 6):
-			var t = (PH + k) * 0.5
-			if t < 0.0 or t >= 2.0:
-				continue
-			var a: Dictionary
-			if t < 0.85:
-				a = at_path(path, t / 0.85 * float(path.L))
-				a["load"] = ""
-				a["r"] = float(a.r) - 1.0   # outbound on the left half
-			elif t < 1.15:
-				a = at_path(path, float(path.L))
-				a["load"] = "ammo" if key == "amr_w" else "belt"
-			else:
-				a = at_path(path, (2.0 - t) / 0.85 * float(path.L))
-				a["yaw"] = float(a.yaw) + PI
-				a["load"] = "ammo" if key == "amr_w" else "belt"
-				a["r"] = float(a.r) + 1.0
-			out.append(a)
-	return out
 
 
 ## The aircraft delivery cycle (one airframe a loop). Gantry: holds a wings-off Wyvern high over the cart spot at
@@ -344,11 +324,11 @@ static func cart() -> Dictionary:
 	r = lerpf(r, CART_R, ss2(0.82, 0.9, PH))
 	var yaw = lerpf(0.0, -PI * 0.5, ss2(0.48, 0.56, PH))
 	yaw = lerpf(yaw, 0.0, ss2(0.76, 0.82, PH))
-	var into = ss2(0.56, 0.62, PH) - ss2(0.7, 0.76, PH)   # north off the turntable into the hangar and back
-	r -= 12.0 * into
+	var into = ss2(0.56, 0.62, PH) - ss2(0.7, 0.76, PH)   # north off the turntable through the inner door to the re-wing bay and back
+	r -= 23.0 * into
 	var loaded = PH >= 0.12 and PH < 0.62
 	var tt = yaw   # the turntable deck turns with it while the cart is on it
-	return {"f": f, "r": r, "yaw": yaw, "loaded": loaded, "tt": tt, "hidden": into > 0.95}
+	return {"f": f, "r": r, "yaw": yaw, "loaded": loaded, "tt": tt, "hidden": r < -24.0}
 
 
 static func crossing_closed() -> bool:
@@ -366,10 +346,10 @@ static func _siding(S: Array, _t: Dictionary, r: float) -> void:
 
 static func trains() -> Dictionary:
 	return {
-		"A1": {"cars": V6.SERVICE, "head": HEAD, "a": {"lift": 0.0},
+		"A1": {"cars": V6.SERVICE + ["vehc"], "head": HEAD, "a": {"lift": 0.0},
 			"per": {"troop": {"doors": 1.0, "door_side": 1.0}, "supply": {"shutters": 1.0, "shutter_side": -1.0},
 				"tank": {"dome": 1.0}, "vehc": {"plates": 1.0, "both": true, "no_trays": true}, "air_w": {"craft": false}}},
-		"A2": {"cars": ["vehc", "supply", "tank", "troop", "vehc"], "head": HEAD, "a": {"lift": 0.0},
+		"A2": {"cars": ["vehc", "supply", "tank", "troop", "vehc", "vehc"], "head": HEAD, "a": {"lift": 0.0},
 			"per": {"supply": {"shutters": 1.0, "shutter_side": 1.0}, "troop": {"doors": 0.0, "door_side": -1.0},
 				"vehc": {"plates": 1.0, "both": true, "no_trays": true}}},
 		"BY": {"cars": ["supply", "mag", "supply", "mag"], "head": lerpf(-20.0, 280.0, PH), "a": {"lift": 1.0, "run": 1.0}},
@@ -392,15 +372,28 @@ static func _table(S: Array, nm: String) -> void:
 	var T0 = _T
 	var lo: float = r[2] + 0.8
 	var hi: float = r[3] - 0.8
-	for e in [r[0] + 2.0, r[1] - 2.0]:
-		LIB.bx(pt, T0, e - 0.15, e + 0.15, lo, hi, -DZ, -DZ + 0.15, LIB.rp(STEEL_L))
+	# pit: light concrete floor, four running rails across it (the table rolls sideways on them), end buffers
+	LIB.bx(pt, T0, r[0], r[1], lo - 0.8, hi + 0.8, -DZ - 0.02, -DZ + 0.0, LIB.rp(Color8(118, 120, 116)))
+	for e in [r[0] + 1.6, r[0] + 6.5, r[1] - 6.5, r[1] - 1.6]:
+		LIB.bx(pt, T0, e - 0.18, e + 0.18, lo, hi, -DZ, -DZ + 0.18, LIB.rp(STEEL_L))
+		for q in [lo, hi]:
+			LIB.bx(pt, T0, e - 0.35, e + 0.35, q - 0.3 if q == lo else q, q if q == lo else q + 0.3, -DZ, -DZ + 0.7, LIB.rp(YEL))
 	var tk = 0.5 - 0.5 * cos(TAU * PH)
 	var at: float = lerpf(A1, H1, tk) if nm.begins_with("T1") else A2
-	LIB.bx(pt, T0, r[0] + 0.3, r[1] - 0.3, at - 2.4, at + 2.4, -DZ + 0.15, -0.1, LIB.rp(Color8(70, 74, 76)))
-	G._haz(pt, T0, Vector3(r[0] + 0.3, at + 2.41, -0.15), Vector3(r[1] - 0.3, at + 2.41, -0.15), 24, Vector3(0, 1, 0))
+	# the table: a steel bridge deck the full length of the pit, 6 m wide, on wheel trucks over each rail; its own
+	# guideway section on top lines up with the platform track or the siding at either end of its travel
+	var dk = Color8(104, 110, 114)
+	LIB.bx(pt, T0, r[0] + 0.3, r[1] - 0.3, at - 3.0, at + 3.0, -DZ + 0.18, -DZ + 0.55, LIB.rp(dk))
+	for e in [r[0] + 1.6, r[0] + 6.5, r[1] - 6.5, r[1] - 1.6]:
+		LIB.bx(pt, T0, e - 0.45, e + 0.45, at - 2.6, at + 2.6, -DZ + 0.05, -DZ + 0.3, LIB.rp(Color8(50, 54, 56)))
+	for sg in [-1.0, 1.0]:
+		G._haz(pt, T0, Vector3(r[0] + 0.3, at + sg * 3.01, -DZ + 0.45), Vector3(r[1] - 0.3, at + sg * 3.01, -DZ + 0.45), 30, Vector3(0, sg, 0))
+	for fe in [r[0] + 0.3, r[1] - 0.3]:
+		LIB.bx(pt, T0, fe - 0.12, fe + 0.12, at - 3.0, at + 3.0, -DZ + 0.55, -DZ + 1.6, LIB.rp(YEL))   # end stops
+	G.guideway(S, M.sub(Td(), Vector3(0, at, 0.55)), r[0] + 0.4, r[1] - 0.4, {"beam": true, "glow": 0.5})   # a track section rides the table
 	if nm.begins_with("T1"):
 		var S2: Array = []
-		G.build("mag", S2, M.sub(Td(), Vector3((r[0] + r[1]) * 0.5, at, 0.0)), {"lift": 0.0})
+		G.build("mag", S2, M.sub(Td(), Vector3((r[0] + r[1]) * 0.5, at, 0.55)), {"lift": 0.0})
 		M.merge(S, S2, 1.0)
 	mark(9 if nm.begins_with("T1") else 10, (r[0] + r[1]) / 8.0, at / 4.0, 1.0,
 		"TRANSFER TABLE - MOVES ONE CAR SIDEWAYS BETWEEN THE PLATFORM TRACK AND ITS HOLDING SIDING - TRAINS ARE RE-ORDERED HERE")
@@ -412,7 +405,7 @@ static func signals(S: Array) -> void:
 	var T0 = _T
 	for q in [[A1, true], [A2, true], [BY, false]]:
 		var r: float = q[0]
-		for f in [B0 - 3.0, 126.0]:
+		for f in [B0 - G.PITCH - 3.0, 126.0]:
 			var e = r - G.TW - 1.3
 			LIB.bx(pt, T0, f - 0.12, f + 0.12, e - 0.12, e + 0.12, 0.0, 3.4, LIB.rp(Color8(50, 52, 54)))
 			LIB.bx(pt, T0, f - 0.3, f + 0.3, e - 0.25, e + 0.25, 3.4, 4.4, LIB.rp(Color8(30, 30, 32)))
@@ -437,45 +430,46 @@ static func _ramp(S: Array, _t: Dictionary, nm: String) -> void:
 	var e = ramp_ends(nm)
 	var top: float = e[0]
 	var low: float = e[1]
-	var pt = M.part(S, -0.2)
+	var pt = M.part(S, 0.0)   # z-buffered (a negative layer is drawn as flat ground marks, under the pit's own floor)
 	var T0 = _T
-	var slab = Color8(118, 120, 116)
-	M.dpoly(pt, T0, [Vector3(top, r[2], 0.0), Vector3(top, r[3], 0.0), Vector3(low, r[3], -RAMP_D), Vector3(low, r[2], -RAMP_D)], slab, Vector3(0, 0, 1))
+	var slab = Color8(132, 134, 128)
 	var n = 40
-	for k in n:   # anti-skid grooves across the slab
-		var u = (k + 0.5) / n
-		var f = lerpf(top, low, u)
-		M.dline(pt, T0, Vector3(f, r[2] + 0.6, -RAMP_D * u + 0.01), Vector3(f, r[3] - 0.6, -RAMP_D * u + 0.01), slab.darkened(0.12), Vector3(0, 0, 1))
-	for ee in [r[2] + 0.45, r[3] - 0.45]:   # edge lines
-		M.dline(pt, T0, Vector3(top, ee, 0.02), Vector3(low, ee, -RAMP_D + 0.02), Color8(235, 235, 225), Vector3(0, 0, 1))
-	var mid = (r[2] + r[3]) * 0.5
-	for k in 7:   # lane arrows down the slope
-		var u2 = (k + 0.5) / 7.0
-		var f2 = lerpf(top, low, u2)
-		var dirn = signf(low - top)
-		M.dpoly(pt, T0, [Vector3(f2, mid - 0.5, -RAMP_D * u2 + 0.02), Vector3(f2 + dirn * 1.4, mid, -RAMP_D * (u2 + 0.035) + 0.02), Vector3(f2, mid + 0.5, -RAMP_D * u2 + 0.02)],
-			Color8(235, 205, 80), Vector3(0, 0, 1))
-	# the far retaining wall (north side, faces +r): from the floor edge down to the slab, coping on top
-	var wc = Color8(132, 136, 130)
-	M.dpoly(pt, T0, [Vector3(top, r[2], 0.0), Vector3(low, r[2], 0.0), Vector3(low, r[2], -RAMP_D), Vector3(top, r[2], 0.0)], wc, Vector3(0, 1, 0))
-	for k in 8:   # wall panel joints and lamps
-		var f3 = lerpf(top, low, (k + 0.5) / 8.0)
-		var zb = -RAMP_D * (k + 0.5) / 8.0
-		M.dline(pt, T0, Vector3(f3, r[2] + 0.01, 0.0), Vector3(f3, r[2] + 0.01, zb), wc.darkened(0.2), Vector3(0, 1, 0))
-		if k % 2 == 1 and zb < -1.5:
-			LIB.bx(pt, T0, f3 - 0.4, f3 + 0.4, r[2] + 0.01, r[2] + 0.12, zb + 1.0, zb + 1.3, LIB.rp(Color8(255, 236, 190)))
-	if low < top:   # west ramps: the end wall at the low end faces the camera -> the portal shows
-		M.dpoly(pt, T0, [Vector3(low, r[2], 0.0), Vector3(low, r[3], 0.0), Vector3(low, r[3], -RAMP_D), Vector3(low, r[2], -RAMP_D)], wc, Vector3(1, 0, 0))
-		M.dpoly(pt, T0, [Vector3(low + 0.02, r[2] + 0.6, -RAMP_D), Vector3(low + 0.02, r[3] - 0.6, -RAMP_D), Vector3(low + 0.02, r[3] - 0.6, -RAMP_D + 4.6),
-			Vector3(low + 0.02, r[2] + 0.6, -RAMP_D + 4.6)], Color8(16, 18, 22), Vector3(1, 0, 0))
-		LIB.bx(pt, T0, low, low + 0.35, r[2] + 0.3, r[3] - 0.3, -RAMP_D + 4.6, -RAMP_D + 5.4, LIB.rp(YEL))   # portal head, 4.6 m clearance
-		G._haz(pt, T0, Vector3(low + 0.36, r[2] + 0.3, -RAMP_D + 5.0), Vector3(low + 0.36, r[3] - 0.3, -RAMP_D + 5.0), 10, Vector3(1, 0, 0))
-		for ee in [r[2] + 0.9, r[3] - 0.9]:
-			LIB.cylz(pt, T0, low + 0.4, ee, -RAMP_D + 4.0, -RAMP_D + 4.3, 0.14, LIB.rp(Color8(255, 236, 190)), 8)
-		for k in 3:   # tunnel lights fading in
-			LIB.bx(pt, T0, low + 0.03, low + 0.05, mid - 0.4 - k * 0.0, mid + 0.4, -RAMP_D + 3.6 - k * 0.6, -RAMP_D + 3.75 - k * 0.6, LIB.rp(Color8(255, 220, 150).darkened(k * 0.25)))
+	var dirn = signf(low - top)
+	for k in n:   # the slab as 1 m steps (each a thin box), grooved; light concrete so it reads in the dark trench
+		var fa = top + dirn * k
+		var fb = top + dirn * (k + 1)
+		var z = -RAMP_D * (k + 0.5) / n
+		LIB.bx(pt, T0, minf(fa, fb), maxf(fa, fb), r[2], r[3], z - 0.35, z, LIB.rp(slab if k % 2 == 0 else slab.darkened(0.04)))
+		M.dline(pt, T0, Vector3(fa, r[2] + 0.5, z + 0.005), Vector3(fa, r[3] - 0.5, z + 0.005), slab.darkened(0.18), Vector3(0, 0, 1))
+		# far retaining wall face (north side, faces +r) from the slab up to the floor, panel joint every 4 m
+		if k % 4 == 0:
+			M.dline(pt, T0, Vector3(fa, r[2] + 0.005, z), Vector3(fa, r[2] + 0.005, 0.0), Color8(110, 112, 108), Vector3(0, 1, 0))
+		if k % 6 == 3 and z < -1.4:   # wall lamps
+			LIB.bx(pt, T0, minf(fa, fb), maxf(fa, fb), r[2], r[2] + 0.12, z + 1.6, z + 1.85, LIB.rp(Color8(255, 236, 190)))
+		for ee in [r[2] + 0.45, r[3] - 0.45]:   # edge lines
+			M.dline(pt, T0, Vector3(fa, ee, z + 0.006), Vector3(fb, ee, z + 0.006), Color8(240, 240, 230), Vector3(0, 0, 1))
+		if k % 6 == 2:   # lane arrow pointing down the slope
+			var mid = (r[2] + r[3]) * 0.5
+			M.dpoly(pt, T0, [Vector3(fa, mid - 0.7, z + 0.007), Vector3(fa + dirn * 1.6, mid, z + 0.007), Vector3(fa, mid + 0.7, z + 0.007)], Color8(240, 205, 70), Vector3(0, 0, 1))
+	# chevron band at the top of the ramp (on the floor) and the depth gauge board on the far wall
+	for k in 6:
+		var rr = lerpf(r[2] + 0.6, r[3] - 0.6, k / 5.0)
+		M.dline(pt, T0, Vector3(top - dirn * 0.2, rr, 0.01), Vector3(top - dirn * 1.0, rr + 0.5, 0.01), YEL, Vector3(0, 0, 1))
+	if low < top:   # west ramps: the box-culvert portal at the low end faces the camera
+		var wc = Color8(150, 152, 146)
+		LIB.bx(pt, T0, low - 0.4, low, r[2] - 0.35, r[3], -RAMP_D, 0.0, LIB.rp(wc))
+		M.dpoly(pt, T0, [Vector3(low + 0.01, r[2] + 0.5, -RAMP_D), Vector3(low + 0.01, r[3] - 0.5, -RAMP_D), Vector3(low + 0.01, r[3] - 0.5, -RAMP_D + 4.6),
+			Vector3(low + 0.01, r[2] + 0.5, -RAMP_D + 4.6)], Color8(14, 16, 20), Vector3(1, 0, 0))
+		for k in 4:   # tunnel lights inside, fading
+			M.dpoly(pt, T0, [Vector3(low + 0.02, r[2] + 1.2 + k * 1.3, -RAMP_D + 4.1), Vector3(low + 0.02, r[2] + 1.9 + k * 1.3, -RAMP_D + 4.1),
+				Vector3(low + 0.02, r[2] + 1.9 + k * 1.3, -RAMP_D + 4.3), Vector3(low + 0.02, r[2] + 1.2 + k * 1.3, -RAMP_D + 4.3)], Color8(255, 226, 160), Vector3(1, 0, 0))
+		LIB.bx(pt, T0, low, low + 0.4, r[2] + 0.2, r[3] - 0.2, -RAMP_D + 4.6, -RAMP_D + 5.5, LIB.rp(YEL))   # portal head, 4.6 m clear
+		G._haz(pt, T0, Vector3(low + 0.41, r[2] + 0.2, -RAMP_D + 5.05), Vector3(low + 0.41, r[3] - 0.2, -RAMP_D + 5.05), 12, Vector3(1, 0, 0))
+		for ee in [r[2] + 0.8, r[3] - 0.8]:   # traffic lights either side of the portal
+			LIB.bx(pt, T0, low + 0.3, low + 0.6, ee - 0.15, ee + 0.15, -RAMP_D, -RAMP_D + 3.0, LIB.rp(Color8(50, 52, 54)))
+			LIB.cylz(pt, T0, low + 0.62, ee, -RAMP_D + 2.6, -RAMP_D + 2.85, 0.14, LIB.rp(Color8(70, 230, 110)), 8)
 	if nm == "W ramp N":
-		mark(5, (r[0] + r[1]) / 8.0, (r[2] + r[3]) / 8.0, 0.5, "UNDERPASS RAMP 1:6, 40 M - SLAB, RETAINING WALLS, RAILINGS - TUNNEL PORTAL 4.6 M CLEAR - UNDER EVERY TRACK")
+		mark(5, (r[0] + r[1]) / 8.0, (r[2] + r[3]) / 8.0, 0.5, "UNDERPASS RAMP 1:6, 40 M - CONCRETE SLAB, RETAINING WALLS, RAILINGS, LIT 4.6 M TUNNEL PORTAL - UNDER EVERY TRACK")
 
 
 ## Railings along both long edges at floor level and the vehicles on this ramp (drawn whole in the pit, clipped at
@@ -551,70 +545,166 @@ static func _link(S: Array, _t: Dictionary, r: float) -> void:
 	G.guideway(S, M.sub(Td(), Vector3(0, r, 0)), -26.0, 0.0, {"beam": true, "glow": 0.6})
 
 
-## The hangar door bay laid open (the north wall cut to a 0.7 m footing): vestibule floor, side walls cut low, the 20 m
-## turntable, the inner door to the stalls, the roll door rolled up in its head box.
-static func vestibule(S: Array) -> void:
+## The hangar door bay (room behind the north wall, seen through the 20 m door): vestibule floor, the 20 m
+## turntable (its deck rails turn with the cart), the inner door north to the hangar stalls, the roll door rolled up.
+## Where it goes: the stalls of the Air Transfer Hangar module (re-wing station, small launch tube, side tunnel to
+## the air floors) - shown laid open on the rooms sheet.
+static func _vestibule_room(S: Array, _t: Dictionary) -> void:
 	var pt = M.part(S, 0.0)
 	var T0 = _T
-	var f0 = 126.0
-	var f1 = 146.0
-	LIB.bx(pt, T0, f0, f1, -24.0, 0.0, -0.3, 0.0, LIB.rp(Color8(92, 96, 98)))
-	for q in [[f0 - 0.4, f0, -24.0, 0.0], [f1, f1 + 0.4, -24.0, 0.0], [f0, f1, -24.4, -24.0]]:   # walls cut low
-		LIB.bx(pt, T0, q[0], q[1], q[2], q[3], 0.0, 0.7, LIB.rp(Color8(150, 152, 146)))
-		G._haz(pt, T0, Vector3(q[0], (q[2] + q[3]) * 0.5, 0.72), Vector3(q[1], (q[2] + q[3]) * 0.5, 0.72), 6, Vector3(0, 0, 1))
-	for x in [f0 - 0.6, f1 + 0.2]:   # door jambs, cut with the wall
-		LIB.bx(pt, T0, x, x + 0.4, -0.6, 0.6, 0.0, 0.7, LIB.rp(STEEL_D))
-	# inner door to the stalls (open) at the back
-	LIB.bx(pt, T0, 130.0, 142.0, -24.5, -23.9, 0.0, 0.08, LIB.rp(YEL))
-	# turntable: ring, deck, rails across, rotating with the cart
+	var vb = item("hangar vestibule")
+	LIB.bx(pt, T0, vb[0], vb[1], vb[2], vb[3], -0.02, 0.0, LIB.rp(Color8(92, 96, 98)))
 	var tt: float = cart().tt
 	var R = 10.0
 	var ring: Array = []
 	for k in 48:
 		var a = TAU * k / 48.0
 		ring.append(Vector3(TTC.x + cos(a) * R, TTC.y + sin(a) * R, 0.01))
-	M.dpoly(pt, T0, ring, Color8(70, 74, 78), Vector3(0, 0, 1))
+	M.dpoly(pt, T0, ring, Color8(66, 70, 74), Vector3(0, 0, 1))
 	for k in 48:
 		var a0 = TAU * k / 48.0
 		var a1 = TAU * (k + 1) / 48.0
 		M.dline(pt, T0, Vector3(TTC.x + cos(a0) * R, TTC.y + sin(a0) * R, 0.02), Vector3(TTC.x + cos(a1) * R, TTC.y + sin(a1) * R, 0.02),
 			HAZ_K if k % 2 == 0 else YEL, Vector3(0, 0, 1))
-	for s in [-1.0, 1.0]:   # deck guide rails, turning with the deck
-		var o = Vector2(-sin(tt), cos(tt)) * 1.1 * s
+	for sg in [-1.0, 1.0]:   # deck rails, turning with the deck
+		var o = Vector2(-sin(tt), cos(tt)) * 1.1 * sg
 		var d = Vector2(cos(tt), sin(tt)) * 9.0
 		M.dline(pt, T0, Vector3(TTC.x + o.x - d.x, TTC.y + o.y - d.y, 0.03), Vector3(TTC.x + o.x + d.x, TTC.y + o.y + d.y, 0.03), STEEL_L, Vector3(0, 0, 1))
 	LIB.cylz(pt, T0, TTC.x, TTC.y, 0.0, 0.08, 0.8, LIB.rp(YEL), 12)
-	# roll door rolled up in its head box above the opening, beacons
-	LIB.bx(pt, T0, f0 - 0.6, f1 + 0.6, -0.5, 0.3, 7.6, 8.4, LIB.rp(STEEL_D))
-	var on = (PH > 0.29 and PH < 0.62) or (PH > 0.7 and PH < 0.93)
-	for x2 in [f0 - 0.4, f1 + 0.4]:
-		LIB.cylz(pt, T0, x2, 0.5, 0.7, 1.0, 0.18, LIB.rp(Color8(255, 170, 40) if on and int(PH * 48.0) % 2 == 0 else Color8(110, 80, 40)), 8)
-	mark(7, TTC.x / 4.0, TTC.y / 4.0, 3.0, "HANGAR VESTIBULE TURNTABLE 20 M - TURNS A STOWED WYVERN (17.1 M CORNER TO CORNER) CLEAR OF EVERY ROAD AND TRACK")
+	# the inner door to the stalls (open, lit) in the north wall of the vestibule, and a sign over it
+	M.dpoly(pt, T0, [Vector3(130.0, vb[2] + 0.02, 0.0), Vector3(142.0, vb[2] + 0.02, 0.0), Vector3(142.0, vb[2] + 0.02, 6.0), Vector3(130.0, vb[2] + 0.02, 6.0)],
+		Color8(22, 26, 30), Vector3(0, 1, 0))
+	LIB.bx(pt, T0, 129.6, 142.4, vb[2], vb[2] + 0.4, 6.0, 6.6, LIB.rp(YEL))
+	LIB.bx(pt, T0, 133.0, 139.0, vb[2] + 0.02, vb[2] + 0.1, 6.8, 7.4, LIB.rp(Color8(40, 120, 160)))
+	# crew: a marshaller at the turntable console
+	LIB.bx(pt, T0, 124.0, 125.4, -4.0, -2.6, 0.0, 1.2, LIB.rp(Color8(80, 88, 96)))
+	fig(S, WORKER, 124.6 / 4.0 + FIG_OFF.x, -2.0 / 4.0 + FIG_OFF.y, 2, "act_0" if (PH > 0.48 and PH < 0.56) or (PH > 0.76 and PH < 0.82) else "idle")
+	mark(7, TTC.x / 4.0, TTC.y / 4.0, 3.0, "HANGAR VESTIBULE TURNTABLE 20 M (28 X 28 M ROOM) - TURNS A STOWED WYVERN CLEAR OF EVERY WALL - INNER DOOR NORTH TO THE HANGAR STALLS")
 
 
-## Barrier arms and lamps at the gated aircraft crossing (down while the cart crosses).
+## The cart and its airframe (drawn in the vestibule and, clipped at the wall, in the hall).
+static func _cart_cross(S: Array) -> void:
+	var c = cart()
+	if bool(c.hidden) or float(c.r) < -24.0:
+		return
+	var T0 = _T
+	V6.airframe_cart(S, T0, float(c.f), float(c.r), 0.0, float(c.yaw), bool(c.loaded), 1.0)
+	_T = T0
+
+
+## Barrier arms and lamps at the gated aircraft crossing (down while the cart crosses). Posts stand on the lanes'
+## outer kerbs, west and east of the crossing box, clear of the ramp trenches.
 static func crossing_gates(S: Array) -> void:
 	var pt = M.part(S, 1.0)
 	var T0 = _T
 	var down = crossing_closed()
-	for q in [[124.5, 8.0, 1.0], [147.5, 8.0, -1.0], [124.5, 22.5, 1.0], [147.5, 22.5, -1.0], [124.5, 15.25, 1.0], [147.5, 15.25, -1.0]]:
+	for q in [[124.6, 4.9, 1.0], [147.4, 4.9, 1.0], [124.6, 25.6, -1.0], [147.4, 25.6, -1.0]]:
 		var f: float = q[0]
 		var rr: float = q[1]
-		LIB.bx(pt, T0, f - 0.25, f + 0.25, rr - 3.6, rr - 3.1, 0.0, 1.2, LIB.rp(Color8(60, 62, 60)))
-		var tip = Vector3(f, rr + 3.2, 1.1) if down else Vector3(f, rr - 3.2, 4.8)
-		LIB.rod(pt, T0, Vector3(f, rr - 3.35, 1.1), tip, 0.07, LIB.rp(Color8(230, 230, 220)), 3)
-		LIB.cylz(pt, T0, f, rr - 3.35, 1.2, 1.45, 0.16, LIB.rp(Color8(240, 60, 50) if down and int(PH * 48.0) % 2 == 0 else Color8(80, 60, 50)), 8)
-	mark(18, 34.0, 6.0, 1.5, "GATED AIRCRAFT CROSSING - BARRIERS STOP THE LANES WHILE THE CART CRABS ACROSS TO THE HANGAR DOOR")
+		var sg: float = q[2]
+		LIB.bx(pt, T0, f - 0.25, f + 0.25, rr - 0.25, rr + 0.25, 0.0, 1.2, LIB.rp(Color8(60, 62, 60)))
+		var tip = Vector3(f, rr + sg * 6.4, 1.1) if down else Vector3(f, rr + sg * 0.3, 6.5)
+		LIB.rod(pt, T0, Vector3(f, rr, 1.1), tip, 0.07, LIB.rp(Color8(230, 230, 220)), 3)
+		LIB.cylz(pt, T0, f, rr, 1.2, 1.45, 0.16, LIB.rp(Color8(240, 60, 50) if down and int(PH * 48.0) % 2 == 0 else Color8(80, 60, 50)), 8)
+	mark(18, 34.0, 5.0, 1.5, "GATED AIRCRAFT CROSSING - BARRIERS STOP BOTH LANES WHILE THE CART CRABS ACROSS TO THE HANGAR DOOR")
+
+
+## The pallet conveyor bridge (deck +7.0 m, underside 6.4 m: every vehicle and car passes under). Pallet lift towers
+## stand on all four B2 docks; pallets ride north to the high-bay port in the north wall and south from it.
+static func pallet_bridge(S: Array) -> void:
+	var pt = M.part(S, 2.4)
+	var T0 = _T
+	var br = item("pallet conveyor bridge")
+	var f0: float = br[0]
+	var f1: float = br[1]
+	var fm = (f0 + f1) * 0.5
+	var zt = 7.0
+	LIB.bx(pt, T0, f0, f1, 0.0, br[3], zt - 0.6, zt, LIB.rp(G.STEEL_D))
+	for e in [f0, f1]:   # side lattice girders
+		LIB.bx(pt, T0, e - 0.06, e + 0.06, 0.0, br[3], zt, zt + 1.2, LIB.rp(YEL))
+		var k = 0
+		while k * 1.5 < br[3]:
+			M.dline(pt, T0, Vector3(e, k * 1.5, zt), Vector3(e, k * 1.5 + 1.5, zt + 1.2), YEL, Vector3(1, 0, 0))
+			k += 1
+	for nm in ["bridge support N", "bridge support island N", "bridge support island S", "bridge support S"]:
+		var q = item(nm)
+		LIB.bx(pt, T0, q[0], q[1], q[2], q[3], 0.0, zt - 0.6, LIB.rp(G.STEEL_D))
+		G._haz(pt, T0, Vector3(q[1] + 0.01, q[2], 1.0), Vector3(q[1] + 0.01, q[3], 1.0), 3, Vector3(1, 0, 0))
+	# the port in the north wall (into the high-bay)
+	LIB.bx(pt, T0, f0 - 0.3, f1 + 0.3, -0.4, 0.2, zt - 0.9, zt + 1.5, LIB.rp(Color8(50, 54, 58)))
+	M.dpoly(pt, T0, [Vector3(f0, 0.21, zt - 0.6), Vector3(f1, 0.21, zt - 0.6), Vector3(f1, 0.21, zt + 1.2), Vector3(f0, 0.21, zt + 1.2)], Color8(18, 20, 24), Vector3(0, 1, 0))
+	# pallet lift towers on the four docks (car-floor height to the deck): each lifts one pallet a loop
+	var docks = [A1 - G.TW - 1.2, A1 + G.TW + 1.2, A2 - G.TW - 1.2, A2 + G.TW + 1.2]
+	for i in docks.size():
+		var rr: float = docks[i]
+		LIB.bx(pt, T0, f1 + 0.1, f1 + 0.5, rr - 1.0, rr + 1.0, 0.1, zt, LIB.rp(YEL))
+		LIB.bx(pt, T0, f0 - 0.5, f0 - 0.1, rr - 1.0, rr + 1.0, 0.1, zt, LIB.rp(YEL))
+		var u = fposmod(PH + i * 0.25, 1.0)
+		var zc = 0.12 + (zt - 0.12) * (0.5 - 0.5 * cos(TAU * u))
+		LIB.bx(pt, T0, f0 - 0.1, f1 + 0.1, rr - 0.9, rr + 0.9, zc - 0.12, zc, LIB.rp(G.STEEL_D))
+		if u < 0.5:
+			G.munition(S, T0, fm, rr, zc, "ammo" if i % 2 == 0 else "belt")
+	# pallets on the deck: northbound (to the high-bay) on the west half, southbound on the east half
+	for k in 12:
+		var rn = fposmod((k + PH) * 7.0, br[3])
+		G.munition(S, T0, fm - 0.6, rn, zt, "ammo" if k % 3 else "cm")
+		var rs = br[3] - fposmod((k + PH) * 7.0 + 3.5, br[3])
+		G.munition(S, T0, fm + 0.6, rs, zt, "belt")
+	mark(21, fm / 4.0, 14.0, 8.0, "PALLET CONVEYOR BRIDGE +7 M - LIFT TOWERS ON ALL FOUR B2 DOCKS - TO AND FROM THE HIGH-BAY PORT - NOTHING ON THE FLOOR CROSSES THE LANES")
+
+
+## Station control booth, scanner arches, wall services, muster markings.
+static func features(S: Array) -> void:
+	var pt = M.part(S, 1.0)
+	var T0 = _T
+	var b = item("station control booth")
+	LIB.bx(pt, T0, b[0], b[1], b[2], b[3], 0.0, 1.2, LIB.rp(Color8(96, 100, 104)))
+	LIB.bx(pt, T0, b[0], b[1], b[2], b[3], 1.2, 3.0, LIB.rp(Color8(70, 120, 140)), Vector3(0.1, 0.1, 0.0))   # glazing band
+	for k in 6:
+		var f = lerpf(b[0] + 0.5, b[1] - 0.5, k / 5.0)
+		LIB.bx(pt, T0, f - 0.08, f + 0.08, b[3], b[3] + 0.02, 1.2, 3.0, LIB.rp(Color8(60, 64, 66)))
+	LIB.bx(pt, T0, b[0] - 0.2, b[1] + 0.2, b[2] - 0.2, b[3] + 0.2, 3.0, 3.4, LIB.rp(Color8(80, 84, 86)))
+	LIB.cylz(pt, T0, b[1] - 1.0, b[2] + 1.0, 3.4, 5.2, 0.06, LIB.rp(STEEL_L), 6)
+	for k in 3:   # operators at the consoles behind the glass
+		fig(S, WORKER, (b[0] + 2.5 + k * 3.5) / 4.0, (b[3] - 1.0) / 4.0, 4, "act_0" if int(PH * 48.0 + k * 5) % 12 < 6 else "idle")
+	mark(22, (b[0] + b[1]) / 8.0, (b[2] + b[3]) / 8.0, 3.5, "STATION CONTROL - SIGNALS, SWAP BAYS, TRANSFER TABLES, THE AIRCRAFT CROSSING")
+	for nm in ["inspection arch module lane", "inspection arch S bay lane"]:
+		var a = item(nm)
+		for rr in [a[2] + 0.25, a[3] - 0.25]:
+			LIB.bx(pt, T0, a[0], a[1], rr - 0.25, rr + 0.25, 0.0, 5.6, LIB.rp(Color8(70, 74, 78)))
+		LIB.bx(pt, T0, a[0], a[1], a[2], a[3], 5.6, 6.2, LIB.rp(YEL))
+		for k in 5:   # scanner heads
+			var rr2 = lerpf(a[2] + 1.0, a[3] - 1.0, k / 4.0)
+			LIB.cylz(pt, T0, (a[0] + a[1]) * 0.5, rr2, 5.3, 5.6, 0.2, LIB.rp(Color8(80, 200, 255) if int(PH * 48.0 + k) % 6 < 3 else Color8(40, 80, 110)), 8)
+	mark(23, 77.0 / 4.0, 89.5 / 4.0, 6.5, "SCANNER ARCHES - EVERY VEHICLE OFF A2'S SWAP BAYS AND OUT OF THE STACKER IS CHECKED")
+	wall_services(S, [[5, 7], [12, 15], [16, 17], [17, 20], [31, 37]], [[7, 10], [19, 21], [27, 29]], true, 6.0)
+
+
+## A car slot's loaders (rails both sides, a tray per slot) with vehicles: veh [[dy, id], [dy, id]] per tray slot
+## (dy 0 = aboard the car, +-4.4 = set out on that side's tray).
+static func staged(S: Array, bay_i: int, r: float, veh: Array) -> void:
+	var fc = bay(bay_i).x + G.PITCH * 0.5
+	for k in 2:
+		var slot = fc + float(G.TRAY_F[k])
+		V6.swap_rails(S, Td(), slot, r, 1.0)
+		V6.swap_rails(S, Td(), slot, r, -1.0)
+		var dy: float = veh[k][0]
+		G.tray(S, Td(), slot, r + dy, DZ)
+		_veh(S, {"id": String(veh[k][1]), "f": slot, "r": r + dy, "z": 0.16, "yaw": PI, "pitch": 0.0})
 
 
 # ================================================================== the hall
 static func _hall_build(S: Array) -> void:
 	var T0 = _T
 	signals(S)
-	vestibule(S)
+	features(S)
 	crossing_gates(S)
-	# A1 B1: staged, trays in, two vehicles aboard (this loop shows the swap on A2)
-	V6.swap_bay(S, M.sub(Td(), Vector3(BSH, 0, 0)), A1, 1.0, {"out": [], "in": [[0.0, true], [0.0, true]]})
+	# A1-B1: trays in, two vehicles aboard (this loop shows the swap on A2-B1)
+	staged(S, 0, A1, [[0.0, "a_cg_seismic_crawler"], [0.0, "a_cg_ward_coach"]])
+	# B0 (owner 2026-12-11): two more loaders per side on both tracks, one car slot west of B1. A1-B0: two vehicles
+	# set out on the outer trays waiting to go; A2-B0: two aboard, trays in
+	staged(S, -1, A1, [[-4.4, "a_cg_ward_coach"], [-4.4, "a_cg_seismic_crawler"]])
+	staged(S, -1, A2, [[0.0, "a_cg_ward_coach"], [0.0, "a_cg_ghost_runner"]])
 	# A2 B1 swap: the west slot runs the cycle (trays drawn here), the east slot stands loaded
 	var fc = bay(0).x + 9.3
 	for k in 2:
@@ -627,15 +717,13 @@ static func _hall_build(S: Array) -> void:
 	tout = lerpf(tout, A2, ss2(0.7, 0.85, PH))
 	G.tray(S, Td(), SLOT, tin, DZ)
 	G.tray(S, Td(), SLOT, tout, DZ)
-	V6.swap_tray(S, Td(), A2, fc + float(G.TRAY_F[1]), 0.0, true, 0.0, true)
+	_veh(S, {"id": "a_cg_seismic_crawler", "f": fc + float(G.TRAY_F[1]), "r": A2, "z": 0.16, "yaw": PI, "pitch": 0.0})
 	# B2 supply cross-dock lines (pallets roll), robot carts on their circuits
 	var b2 = bay(1)
 	for q in [[A1, -1.0, [[b2.x + 3.0, "ammo"], [b2.x + 9.0, "belt"], [b2.x + 14.0, "ammo"]]], [A1, 1.0, [[b2.x + 4.0, "ammo"], [b2.x + 8.0, "cm"]]],
 			[A2, 1.0, [[b2.x + 5.0, "ammo"], [b2.x + 12.0, "belt"]]], [A2, -1.0, [[b2.x + 3.0, "cm"]]]]:
 		V6.dock_line(S, Td(), q[0], q[1], b2.x + 0.3, b2.y - 0.3, q[2], fposmod(PH * 2.0, 1.0))
-	for a in amrs():
-		V6.amr(S, T0, float(a.f), float(a.r), float(a.yaw), String(a.load))
-		_T = T0
+	pallet_bridge(S)
 	# B3 fuel: the A1 tank car takes fuel through the rack arm
 	SV.fuel_rack(S, M.sub(Td(), Vector3(0, A1, 0)), bay(2).x + G.PITCH * 0.5, 1.0, 1.0, 1.0, 1.0, true, fposmod(PH * 2.0, 1.0))
 	SV.fuel_rack(S, M.sub(Td(), Vector3(0, A2, 0)), bay(2).x + G.PITCH * 0.5, -1.0, 0.0, 0.0, 0.0, false, -1.0, true)
@@ -654,10 +742,6 @@ static func _hall_build(S: Array) -> void:
 	if bool(cr.held):
 		lift_load = func(S2, Tl): G._wings_off(S2, M.sub(Tl, Vector3(0, 0, 0.0), PI), "ua01", 1.98, 2.0, 22)
 	V6.rtg(S, _T, C5, 2.5, 37.5, 9.0, float(cr.tr), float(cr.zh), lift_load)
-	var c = cart()
-	if not bool(c.hidden) and float(c.r) > -22.5:
-		V6.airframe_cart(S, T0, float(c.f), float(c.r), 0.0, float(c.yaw), bool(c.loaded), 1.0)
-		_T = T0
 	mark(6, C5 / 4.0, 1.0, 11.0, "B5 AIRCRAFT GANTRY - RAIL-MOUNTED, 34 M SPAN - LIFTS A WINGS-OFF AIRFRAME OUT OF THE AIR CAR ONTO AN AIR-FLOOR CART")
 	# every vehicle at floor level (the ones on ramps are drawn in the ramp, the lift deck in the lift)
 	var tl = item("terminal lift")
@@ -675,4 +759,5 @@ static func _hall_build(S: Array) -> void:
 	mark(16, bay(1).x / 4.0 + 2.0, 6.0, 1.2, "B2 SUPPLY CROSS-DOCK - ROBOT CARTS TAKE PALLETS TO THE WEAPONS LIFT AND THE HIGH-BAY AND BACK")
 	mark(17, bay(3).x / 4.0 + 2.0, 10.7, 1.2, "B4 TROOPS - SCREEN DOORS - A SQUAD WALKS THE ISLAND TO THE MAIN STAIRS")
 	mark(19, 30.0, 8.6, 4.5, "SIGNALS AT BOTH ENDS OF EVERY PLATFORM")
+	mark(20, (B0 - G.PITCH * 0.5) / 4.0, 6.6, 1.2, "B0 VEHICLE LOADERS (NEW) - TWO MORE TRAYS EACH SIDE OF BOTH TRACKS, ONE CAR SLOT WEST OF B1")
 	_T = T0

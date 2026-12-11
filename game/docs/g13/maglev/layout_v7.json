@@ -230,6 +230,10 @@
  "bays": {
   "f": [
    [
+    11.399999999999999,
+    30.0
+   ],
+   [
     30.0,
     48.6
    ],
@@ -250,7 +254,16 @@
     123.0
    ]
   ],
+  "ids": [
+   "B0",
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
   "A1": [
+   "B0 vehicles 2\nswap (new)",
    "B1 vehicles\ndouble-sided swap",
    "B2 supply\ncross-dock",
    "B3 fuel + bulk",
@@ -258,6 +271,7 @@
    "B5 aircraft\ngantry crane"
   ],
   "A2": [
+   "B0 vehicles 2\nswap (new)",
    "B1 vehicles\ndouble-sided swap",
    "B2 supply\ncross-dock",
    "B3 fuel + bulk",
@@ -505,6 +519,20 @@
    "note": "B5 crane south legs"
   },
   {
+   "id": "hangar vestibule",
+   "f": [
+    122,
+    150
+   ],
+   "r": [
+    -25,
+    0
+   ],
+   "level": "behind",
+   "kind": "room",
+   "note": "door bay of the air transfer hangar: 28 x 25 m, turntable in the middle, inner door (f 130-142) north to the re-wing bay"
+  },
+  {
    "id": "aircraft turntable",
    "f": [
     126,
@@ -531,6 +559,118 @@
    "level": "crossing",
    "kind": "crossing",
    "note": "gated: the cart crabs straight north from the bay lane to the hangar door; barriers stop lane traffic"
+  },
+  {
+   "id": "pallet conveyor bridge",
+   "f": [
+    64,
+    67
+   ],
+   "r": [
+    1,
+    85
+   ],
+   "level": "overhead",
+   "kind": "bridge",
+   "note": "+7.6 m deck, supports at r 1, 44.8, 69.5, 85: pallets between all four B2 docks and the high-bay port; traffic and trains pass under"
+  },
+  {
+   "id": "bridge support N",
+   "f": [
+    64.9,
+    66.1
+   ],
+   "r": [
+    0.4,
+    1.6
+   ],
+   "level": "surface",
+   "kind": "post",
+   "note": ""
+  },
+  {
+   "id": "bridge support island N",
+   "f": [
+    64.9,
+    66.1
+   ],
+   "r": [
+    44.2,
+    45.4
+   ],
+   "level": "surface",
+   "kind": "post",
+   "note": ""
+  },
+  {
+   "id": "bridge support island S",
+   "f": [
+    64.9,
+    66.1
+   ],
+   "r": [
+    68.9,
+    70.1
+   ],
+   "level": "surface",
+   "kind": "post",
+   "note": ""
+  },
+  {
+   "id": "bridge support S",
+   "f": [
+    64.9,
+    66.1
+   ],
+   "r": [
+    84.4,
+    85.6
+   ],
+   "level": "surface",
+   "kind": "post",
+   "note": ""
+  },
+  {
+   "id": "station control booth",
+   "f": [
+    4,
+    16
+   ],
+   "r": [
+    54,
+    60
+   ],
+   "level": "surface",
+   "kind": "booth",
+   "note": "glazed control booth at the island's west head: signals, swap bays, crossing"
+  },
+  {
+   "id": "inspection arch module lane",
+   "f": [
+    75,
+    77
+   ],
+   "r": [
+    4.0,
+    12.0
+   ],
+   "level": "overhead",
+   "kind": "arch",
+   "note": "scanner arch: every vehicle out of the stacker"
+  },
+  {
+   "id": "inspection arch S bay lane",
+   "f": [
+    76,
+    78
+   ],
+   "r": [
+    85.4,
+    93.6
+   ],
+   "level": "overhead",
+   "kind": "arch",
+   "note": "scanner arch: every vehicle off A2's swap bays"
   },
   {
    "id": "storage module",
@@ -577,8 +717,8 @@
   {
    "id": "small launch tube",
    "f": [
-    116,
-    134
+    96,
+    114
    ],
    "r": [
     -44,
@@ -586,7 +726,35 @@
    ],
    "level": "behind-in",
    "kind": "tube",
-   "note": "jets + helicopters; auto or player-selected launches"
+   "note": "jets + helicopters; auto or player-selected launches; moved west 2026-12-11 so the vestibule's inner door opens onto the re-wing bay"
+  },
+  {
+   "id": "re-wing bay",
+   "f": [
+    122,
+    152
+   ],
+   "r": [
+    -48,
+    -26
+   ],
+   "level": "behind-in",
+   "kind": "room",
+   "note": "the cart arrives through the vestibule's inner door; the re-wing gantry puts the wings back on"
+  },
+  {
+   "id": "hangar stalls",
+   "f": [
+    90,
+    120
+   ],
+   "r": [
+    -24,
+    0
+   ],
+   "level": "behind-in",
+   "kind": "room",
+   "note": "two stalls for ready airframes, wings on; they taxi north-west to the small launch tube"
   },
   {
    "id": "heavy troughs",
@@ -610,11 +778,11 @@
    ],
    "r": [
     117,
-    144
+    146
    ],
    "level": "heavy",
    "kind": "crane",
-   "note": "26 m span RTG over troughs + lane"
+   "note": "28 m span RTG over troughs + lane (legs r 117.5 and 145.5: an Anvil on the SPMT clears the south legs)"
   },
   {
    "id": "SPMT lane",
@@ -714,8 +882,8 @@
   }
  ],
  "links": {
-  "west": "single link track fans to A1/A2/BY in a 60 m throat inside the west link tunnel",
-  "east": "same at the east end",
+  "west": "single link track (r 72) fans to A1/A2/BY in a 200 m throat cavern west of the hall (f -200..0): bending-beam switch S1 (BY) at f -195..-145, S2 (A1 / A2) at f -140..-90; 60 m was too short for maglev curves (pass 3, 2026-12-11)",
+  "east": "the same at the east end, mirrored",
   "heavy": "Serpent Line troughs run straight through both walls"
  },
  "view": {
@@ -752,7 +920,7 @@
   {
    "check": "no two surface items overlap",
    "pass": true,
-   "evidence": "0 overlaps among 15 surface items"
+   "evidence": "0 overlaps among 20 surface items"
   },
   {
    "check": "every bay opens straight onto a road (no ramp in between)",
@@ -763,6 +931,16 @@
    "check": "module doors clear of crane legs",
    "pass": true,
    "evidence": "doors at f 20-28, 50-58, 70-78, 126-146; legs f 105-124"
+  },
+  {
+   "check": "vestibule, re-wing bay, stalls and small tube do not overlap",
+   "pass": true,
+   "evidence": "vestibule r -25..0, re-wing bay r -48..-26, tube f 96-114"
+  },
+  {
+   "check": "cart path north (f 136 +- 2.6) through the inner door misses the tube",
+   "pass": true,
+   "evidence": "inner door f 130-142, cart 133.4-138.6"
   },
   {
    "check": "turntable fits a stowed Wyvern turning in place",
@@ -785,9 +963,14 @@
    "evidence": "narrowest lane 7.0 m; Stryker width 2.72 m (Unverified, not in my search results)"
   },
   {
-   "check": "5 cars fit the platform",
+   "check": "6 cars fit the platform (B0-B5)",
    "pass": true,
-   "evidence": "B1-B5 span f 30.0-123.0"
+   "evidence": "B0-B5 span f 11.4-123.0"
+  },
+  {
+   "check": "B0 tray rails clear of the main stairs",
+   "pass": true,
+   "evidence": "rails from f 13.53, stairs end f 12"
   },
   {
    "check": "crossover W crossover (over tunnel) wide enough for one turning APC",

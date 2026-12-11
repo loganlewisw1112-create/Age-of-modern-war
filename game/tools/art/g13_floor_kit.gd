@@ -52,6 +52,7 @@ static var W := 20               # hall tiles; the maglev terminal floor (owner 
 static var D := 14
 const WH := 72.0                 # back wall height, px (as the bunker view)
 const WHM := 72.0 / 9.8          # the same in metres (7.35 m)
+static var FIXTURES := true      # the bunker's lift (tiles 1,1 4x4) and stairs (1,9): off for views that are not a floor
 static var CW := 1800            # the fixed floor screen; a panning floor (owner 2026-12-10: maglev, Seraph) widens it
 static var CH := 960
 static var ORG := Vector2(900, 330)   # screen pixel of hall tile (0, 0) at floor level
@@ -97,6 +98,7 @@ static var CROP := Rect2i(20, 30, 1760, 920)   # the part of a frame the sheet a
 
 ## A floor that pans (spec key canvas_w, px) is rendered on a wider canvas; every other floor keeps 1800 x 960.
 static func set_canvas(spec: Dictionary) -> void:
+	FIXTURES = bool(spec.get("bunker_fixtures", true))
 	CW = int(spec.get("canvas_w", 1800))
 	CH = int(spec.get("canvas_h", 960))
 	var o: Array = spec.get("org", [900, 330])
@@ -896,11 +898,12 @@ static func clip_scene(S: Array, ax: int) -> Array:
 
 
 static func _hall(img: Image, pits: Array) -> void:
-	_sprite(img, "lift_pit", Vector2(1, 1))
-	_sprite(img, "stairs", Vector2(1, 9))
+	if FIXTURES:
+		_sprite(img, "lift_pit", Vector2(1, 1))
+		_sprite(img, "stairs", Vector2(1, 9))
 	for y in D:
 		for x in W:
-			if Rect2i(1, 1, 4, 4).has_point(Vector2i(x, y)) or Rect2i(1, 9, 2, 3).has_point(Vector2i(x, y)):
+			if FIXTURES and (Rect2i(1, 1, 4, 4).has_point(Vector2i(x, y)) or Rect2i(1, 9, 2, 3).has_point(Vector2i(x, y))):
 				continue
 			var inpit := false
 			for t in pits:
@@ -934,9 +937,10 @@ static func _walls(img: Image, gaps: Dictionary) -> void:
 				open2 = true
 		if not open2:
 			_sprite(img, "wall_y_" + _wall_deco(y + 3), Vector2(0, y))
-	_sprite(img, "stairs_rail", Vector2(1, 9))
-	_sprite(img, "lift_cabin", Vector2(1, 1))
-	_sprite(img, "lift_rim", Vector2(1, 1))
+	if FIXTURES:
+		_sprite(img, "stairs_rail", Vector2(1, 9))
+		_sprite(img, "lift_cabin", Vector2(1, 1))
+		_sprite(img, "lift_rim", Vector2(1, 1))
 
 
 ## Painted floor markings onto img (lines in tile coords at z = 0).

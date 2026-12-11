@@ -21,6 +21,14 @@ Each building agent ran seven checks per view: renders without script errors; fr
 - **Furies.** A rack slot does not visibly empty when a stacker picks from it. The final Harpy sheet was not opened by its agent.
 - **Hospital.** The north wall hides the cart for about one frame each way.
 
+## Maglev terminal floor (LOG-05), pass 3 (2026-12-11)
+Views: `floor_maglev` (the 192 x 116 m platform hall, pans), `floor_maglev_rooms` (the module band behind the north wall, walls cut at 2.4 m), `floor_maglev_heavy` (the unlockable heavy strip south of the hall), `floor_maglev_throat` (the 200 m west link throat). All four run on the same 48-frame clock.
+- **Checked by machine.** `tools/art/g13_maglev_audit.gd` (main floor: every vehicle, the cart and its Wyvern, troops against every fixed item and each other, 48 frames) and `tools/art/g13_maglev_views_audit.gd` (the three views) report 0 problems. `tools/art/g13_maglev_v7_wireframe.py` layout checks all pass; `tools/art/g13_bunker_stack_fit.py` still finds 0 conflicts with the small launch tube moved west (f 96-114).
+- **Ramps.** The ramp slab was drawn in a ground-mark layer (negative layer), which the pit's own floor painted over: that is why pass 2 still showed grey holes. It is now drawn depth-sorted.
+- **Small launch tube moved** from f 116-134 to f 96-114 (layout v7.1 + pass 3) because it overlapped the hangar vestibule's north wall; the vestibule is now 28 x 25 m and its inner door opens onto a new re-wing bay.
+- **Kit change.** `bunker_fixtures: false` in a spec turns off the bunker lift and stairs sprites (used by the three extra views). Default unchanged; the Furies key frame re-renders pixel-identical.
+- **Known limits.** The rooms view cuts loads off where they rise into the floor above (a shaft head, the stacker's upper store, the tube top) instead of fading them. The throat's troughs are laid on the cavern floor and drawn in the flat ground layer, so a train always draws over them. The heavy strip uses the owner's local Anvil and Juggernaut proposal models when present (not in the repo); without them it draws same-size blocks. The high-bay's cross-dock pallet does not match the pallets on the main view's conveyor bridge one for one. Bending-beam switch throw is about 5 m (real low-speed Transrapid switch: 3.65 m).
+
 ## Tooling notes
 - Run the driver with `--out=<folder>`; without it, output goes to `docs/g13/contact/floors` and a sheet build there fails for lack of frames.
 - A parse error makes the driver hang until its timeout; run with `< /dev/null` to see the error. Not fixed.

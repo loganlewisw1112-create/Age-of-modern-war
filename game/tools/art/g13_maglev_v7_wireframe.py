@@ -50,9 +50,9 @@ STRIPS = [
 ]
 TRACK_R = {"A1": 33.1, "A2": 78.9, "BY": 110.4, "H1": 22.5, "H2": 89.5}
 
-BAYS_A1 = ["B1 vehicles\ndouble-sided swap", "B2 supply\ncross-dock", "B3 fuel + bulk",
+BAYS_A1 = ["B0 vehicles 2\nswap (new)", "B1 vehicles\ndouble-sided swap", "B2 supply\ncross-dock", "B3 fuel + bulk",
            "B4 troops", "B5 aircraft\ngantry crane"]
-BAYS_A2 = ["B1 vehicles\ndouble-sided swap", "B2 supply\ncross-dock", "B3 fuel + bulk",
+BAYS_A2 = ["B0 vehicles 2\nswap (new)", "B1 vehicles\ndouble-sided swap", "B2 supply\ncross-dock", "B3 fuel + bulk",
            "B4 troops", "B5 vehicles 2\n(swap)"]
 
 def bay(i):
@@ -79,14 +79,25 @@ ITEMS = [
     ("H2 holding siding", 152, 190, 87.6, 91.4, "surface", "track", "2 cars"),
     ("gantry N leg runway", 105, 124, 0.5, 4.5, "surface", "crane", "B5 crane north legs"),
     ("gantry S leg runway", 105, 124, 35.5, 39.5, "surface", "crane", "B5 crane south legs"),
+    ("hangar vestibule", 122, 150, -25, 0, "behind", "room", "door bay of the air transfer hangar: 28 x 25 m, turntable in the middle, inner door (f 130-142) north to the re-wing bay"),
     ("aircraft turntable", 126, 146, -22, -2, "behind", "pad", "20 m turntable in the hangar vestibule: turns a stowed Wyvern (17.1 m diagonal) clear of every road and track"),
     ("aircraft crossing", 126, 146, 0, 26, "crossing", "crossing", "gated: the cart crabs straight north from the bay lane to the hangar door; barriers stop lane traffic"),
+    ("pallet conveyor bridge", 64, 67, 1, 85, "overhead", "bridge", "+7.6 m deck, supports at r 1, 44.8, 69.5, 85: pallets between all four B2 docks and the high-bay port; traffic and trains pass under"),
+    ("bridge support N", 64.9, 66.1, 0.4, 1.6, "surface", "post", ""),
+    ("bridge support island N", 64.9, 66.1, 44.2, 45.4, "surface", "post", ""),
+    ("bridge support island S", 64.9, 66.1, 68.9, 70.1, "surface", "post", ""),
+    ("bridge support S", 64.9, 66.1, 84.4, 85.6, "surface", "post", ""),
+    ("station control booth", 4, 16, 54, 60, "surface", "booth", "glazed control booth at the island's west head: signals, swap bays, crossing"),
+    ("inspection arch module lane", 75, 77, 4.0, 12.0, "overhead", "arch", "scanner arch: every vehicle out of the stacker"),
+    ("inspection arch S bay lane", 76, 78, 85.4, 93.6, "overhead", "arch", "scanner arch: every vehicle off A2's swap bays"),
     ("storage module", 44, 86, -36, 0, "behind", "module", "unlockable: vehicle stacker (W) + pallet high-bay (E), shared shuttle aisle"),
     ("weapons lift room", 16, 38, -18, 0, "behind", "module", "compact 22 x 18 m; its shaft is the air wing's shared weapons lift (x 20.4-27.6, y -9.4 to -0.6), extended down one floor"),
     ("air transfer hangar", 90, 152, -48, 0, "behind", "module", "unlockable: stalls, re-wing station, small launch tube"),
-    ("small launch tube", 116, 134, -44, -26, "behind-in", "tube", "jets + helicopters; auto or player-selected launches"),
+    ("small launch tube", 96, 114, -44, -26, "behind-in", "tube", "jets + helicopters; auto or player-selected launches; moved west 2026-12-11 so the vestibule's inner door opens onto the re-wing bay"),
+    ("re-wing bay", 122, 152, -48, -26, "behind-in", "room", "the cart arrives through the vestibule's inner door; the re-wing gantry puts the wings back on"),
+    ("hangar stalls", 90, 120, -24, 0, "behind-in", "room", "two stalls for ready airframes, wings on; they taxi north-west to the small launch tube"),
     ("heavy troughs", -8, 200, 119, 131, "heavy", "track", "Serpent Line twin trough (Anvil gauge)"),
-    ("heavy gantry", 70, 100, 117, 144, "heavy", "crane", "26 m span RTG over troughs + lane"),
+    ("heavy gantry", 70, 100, 117, 146, "heavy", "crane", "28 m span RTG over troughs + lane (legs r 117.5 and 145.5: an Anvil on the SPMT clears the south legs)"),
     ("SPMT lane", 28, 156, 133, 143, "heavy", "road", "self-propelled modular transporter lane"),
     ("heavy lift", 4, 28, 132, 152, "heavy", "lift", "24 x 20 m, Juggernaut-class"),
     ("big launch tube", 156, 188, 134, 152, "heavy", "tube", "Anvil (21.3 x 12.2 m) and smaller"),
@@ -110,7 +121,7 @@ for i, a in enumerate(surf):
             bad.append((a[0], b[0]))
 checks.append(("no two surface items overlap", not bad, bad or "0 overlaps among %d surface items" % len(surf)))
 
-bays = [bay(i) for i in range(5)]
+bays = [bay(i) for i in range(-1, 5)]
 ramp_f = [(34, 74), (86, 126)]
 # bays sit in zones/bay lanes; ramps sit only in ramp lines -> a bay face never touches a ramp
 ramp_r = [(11.5, 19), (53, 60.5), (93, 100.5)]
@@ -123,6 +134,14 @@ checks.append(("module doors clear of crane legs", not door_bad, door_bad or "do
 
 wyv_diag = (16.3 ** 2 + 5.2 ** 2) ** 0.5   # Verified stowed Wyvern bbox 16.3 x 5.2
 pad = [i for i in ITEMS if i[0] == "aircraft turntable"][0]
+_vb = [i for i in ITEMS if i[0] == "hangar vestibule"][0]
+_rw = [i for i in ITEMS if i[0] == "re-wing bay"][0]
+_tb = [i for i in ITEMS if i[0] == "small launch tube"][0]
+checks.append(("vestibule, re-wing bay, stalls and small tube do not overlap",
+               not ov(_vb[1:5], _tb[1:5]) and not ov(_rw[1:5], _tb[1:5]) and not ov(_vb[1:5], _rw[1:5]),
+               "vestibule r %g..%g, re-wing bay r %g..%g, tube f %g-%g" % (_vb[3], _vb[4], _rw[3], _rw[4], _tb[1], _tb[2])))
+checks.append(("cart path north (f 136 +- 2.6) through the inner door misses the tube", not ov((133.4, 138.6, -48, -25), _tb[1:5]) and 130 <= 133.4 and 138.6 <= 142,
+               "inner door f 130-142, cart 133.4-138.6"))
 checks.append(("turntable fits a stowed Wyvern turning in place", pad[2] - pad[1] >= wyv_diag + 1.5,
                "turntable %.1f m vs Wyvern diagonal %.1f m + 1.5 m margin" % (pad[2] - pad[1], wyv_diag)))
 hang = [i for i in ITEMS if i[0] == "air transfer hangar"][0]
@@ -137,7 +156,9 @@ checks.append(("the cart's crossing (Wyvern 16.3 m along the lanes) misses every
 lane_min = min(s[2] - s[1] for s in STRIPS if s[3] == "road")
 checks.append(("every road fits two Stryker-width vehicles side by side", lane_min >= 2 * 2.72 + 1.0,
                "narrowest lane %.1f m; Stryker width 2.72 m (Unverified, not in my search results)" % lane_min))
-checks.append(("5 cars fit the platform", bay(4)[1] <= 126, "B1-B5 span f %.1f-%.1f" % (bay(0)[0], bay(4)[1])))
+checks.append(("6 cars fit the platform (B0-B5)", bay(-1)[0] >= 4.0 and bay(4)[1] <= 126, "B0-B5 span f %.1f-%.1f" % (bay(-1)[0], bay(4)[1])))
+st_ = [i for i in ITEMS if i[0] == "main stairs"][0]
+checks.append(("B0 tray rails clear of the main stairs", (bay(-1)[0] + bay(-1)[1]) / 2 - 4.45 - 2.6 - 0.12 >= st_[2], "rails from f %.2f, stairs end f %g" % ((bay(-1)[0] + bay(-1)[1]) / 2 - 4.45 - 2.6 - 0.12, st_[2])))
 for name, f0, f1 in CROSSOVERS:
     checks.append(("crossover %s wide enough for one turning APC" % name, f1 - f0 >= 12, "%.0f m" % (f1 - f0)))
 for nm, a, b in [("A1", 31.2, 35), ("A2", 77, 80.8), ("BY", 108.5, 112.3)]:
@@ -155,12 +176,12 @@ layout = {
     "floor": {"f": [0, FL], "r": [0, FW], "tiles": [FL / 4, FW / 4], "with_heavy_r": [0, HEAVY_R[1]]},
     "car_pitch": PITCH, "trough_w": TROUGH, "tracks_r": TRACK_R,
     "strips": [{"id": s[0], "r": [s[1], s[2]], "kind": s[3], "note": s[4]} for s in STRIPS],
-    "bays": {"f": [list(bay(i)) for i in range(5)], "A1": BAYS_A1, "A2": BAYS_A2},
+    "bays": {"f": [list(bay(i)) for i in range(-1, 5)], "ids": ["B0", "B1", "B2", "B3", "B4", "B5"], "A1": BAYS_A1, "A2": BAYS_A2},
     "items": [{"id": i[0], "f": [i[1], i[2]], "r": [i[3], i[4]], "level": i[5], "kind": i[6], "note": i[7]} for i in ITEMS],
     "doors_north_wall": [{"id": d[0], "f": [d[1], d[2]]} for d in DOORS],
     "bridges": [{"id": b[0], "f": [b[1], b[2]], "r": [b[3], b[4]], "note": b[5]} for b in BRIDGES],
     "crossovers": [{"id": c[0], "f": [c[1], c[2]]} for c in CROSSOVERS],
-    "links": {"west": "single link track fans to A1/A2/BY in a 60 m throat inside the west link tunnel", "east": "same at the east end", "heavy": "Serpent Line troughs run straight through both walls"},
+    "links": {"west": "single link track (r 72) fans to A1/A2/BY in a 200 m throat cavern west of the hall (f -200..0): bending-beam switch S1 (BY) at f -195..-145, S2 (A1 / A2) at f -140..-90; 60 m was too short for maglev curves (pass 3, 2026-12-11)", "east": "the same at the east end, mirrored", "heavy": "Serpent Line troughs run straight through both walls"},
     "view": {"decision": "B (owner, 2026-12-10)", "scale": "full game scale, the same as every other floor (64 x 32 iso tile = 4 m, 18 px soldier)",
              "pan": "this floor only pans; every other floor keeps the fixed full-screen view",
              "owner_condition": "lose no depth, detail or seamless animation when scrolling",
@@ -258,17 +279,17 @@ for nm in ("A1", "A2", "BY"):
 box(0, FL, 0, FW, line=(240, 244, 250, 255), w=4)
 
 # bays
-for i in range(5):
+for i in range(-1, 5):
     a, b = bay(i)
-    for z0, z1, txt in [(26, 31.2, None), (35, 40.2, BAYS_A1[i]), (71.8, 77, BAYS_A2[i]), (80.8, 86, None)]:
+    for z0, z1, txt in [(26, 31.2, None), (35, 40.2, BAYS_A1[i + 1]), (71.8, 77, BAYS_A2[i + 1]), (80.8, 86, None)]:
         box(a + 0.2, b - 0.2, z0, z1, fill=(150, 120, 40, 120), line=(255, 205, 80, 255), w=2)
     label((a + b) / 2, 28.6, "A1-B%d" % (i + 1), f10, (255, 225, 140))
     label((a + b) / 2, 83.4, "A2-B%d" % (i + 1), f10, (255, 225, 140))
-    label((a + b) / 2, 48.6, BAYS_A1[i], f10, (255, 225, 140))
-    label((a + b) / 2, 65.6, BAYS_A2[i], f10, (255, 225, 140))
-label(98, 24.0, "platform: 5 car slots x 18.6 m = 93 m (f 30-123)", f10, (255, 225, 140))
+    label((a + b) / 2, 48.6, BAYS_A1[i + 1], f10, (255, 225, 140))
+    label((a + b) / 2, 65.6, BAYS_A2[i + 1], f10, (255, 225, 140))
+label(66, 24.0, "platform: 6 car slots x 18.6 m = 111.6 m (f 11.4-123)", f10, (255, 225, 140))
 
-KC = {"crossing": ((0, 0, 0, 0), (90, 230, 250, 255)), "lift": ((60, 140, 90, 200), (120, 240, 160, 255)), "tunnel": ((90, 90, 90, 40), (200, 200, 200, 255)),
+KC = {"post": ((90, 90, 90, 255), (200, 200, 200, 255)), "booth": ((60, 110, 140, 220), (140, 210, 255, 255)), "arch": ((0, 0, 0, 0), (255, 200, 90, 255)), "bridge": ((200, 120, 60, 90), (255, 170, 90, 255)), "room": ((44, 52, 62, 255), (160, 170, 180, 255)), "crossing": ((0, 0, 0, 0), (90, 230, 250, 255)), "lift": ((60, 140, 90, 200), (120, 240, 160, 255)), "tunnel": ((90, 90, 90, 40), (200, 200, 200, 255)),
       "ramp": ((60, 120, 170, 230), (130, 200, 255, 255)), "table": ((120, 70, 130, 200), (230, 150, 255, 255)),
       "track": ((28, 30, 36, 255), (225, 230, 240, 255)), "crane": ((200, 80, 60, 90), (255, 130, 100, 255)),
       "pad": ((40, 160, 180, 70), (90, 230, 250, 255)), "module": ((44, 52, 62, 255), (210, 220, 230, 255)),
