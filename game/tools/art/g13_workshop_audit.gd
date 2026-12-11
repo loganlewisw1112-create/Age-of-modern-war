@@ -1,11 +1,12 @@
 extends SceneTree
-## G13 vehicle workshop overlap audit: floor_workshop, 192 samples per loop. Same method as tools/art/g13_lab_audit.gd:
+## G13 vehicle workshop overlap audit: floor_workshop and floor_workshop_rooms, 192 samples per loop each. Same method as tools/art/g13_lab_audit.gd:
 ## records what the script draws (kit REC_ON) and reports solids that intersect in 3D (MOVING / CROSS / DEEP).
 ## The borer models and the AMR are drawn outside the recorder, so their footprints are added here from their
 ## model dimensions (tools/art/g12_borer_models.gd: f range x width x height, metres -> tiles).
 ##   godot --headless --path . -s tools/art/g13_workshop_audit.gd [-- --selftest]
 const K = preload("res://tools/art/g13_floor_kit.gd")
 const W = preload("res://tools/art/g13_floor_workshop.gd")
+const WR = preload("res://tools/art/g13_floor_workshop_rooms.gd")
 
 const EPS := 0.02
 const EPSZ := 0.04
@@ -169,33 +170,52 @@ func hall(k: int) -> Array:
 	return items
 
 
+func rooms(k: int) -> Array:
+	var items = hall(k)
+	K.REC = []
+	var S: Array = []
+	var t: Array = WR.spec().tubes
+	K.REC_SRC = "north"
+	WR._north(S, t[5])
+	K.REC_SRC = "west"
+	WR._west(S, t[6])
+	items.append_array(solids(K.REC))
+	items.append(veh_box("wraith", WR.WRAITH, PI, -4.15, 3.42, 1.05, 2.1))
+	for r in [[5.0, 5.5, -8.0, -1.0], [5.5, 21.0, -8.5, -8.0], [-9.5, -9.0, 0.0, 14.5], [-9.0, -1.0, -0.5, 0.0]]:
+		items.append([r[0], r[1], r[2], r[3], 0.0, 7.0, "fixture:rock face"])
+	return items
+
+
 func _init() -> void:
 	var selftest = OS.get_cmdline_user_args().has("--selftest")
 	K.REC_ON = true
 	K.REC_ONLY = true
-	var samples: Array = []
-	var count = {}
-	for k in N:
-		var ph = float(k) / float(N)
-		K.PH = ph
-		K._T = K.M.pose(K.ORG, 0.0)
-		var it = hall(k)
-		if selftest:   # deliberate faults: a crate left in the AMR's lane (all loop), a person inside the Badger (one sample)
-			it.append([11.9, 12.1, 8.5, 8.7, 0.0, 0.8, "selftest:crate"])
-			if k == 50:
-				it.append([13.05, 13.15, 3.0, 3.1, 0.0, 1.8, "selftest:person"])
-		samples.append(it)
-		var seen = {}
-		for bb in it:
-			seen[key(bb)] = true
-		for kk in seen:
-			count[kk] = int(count.get(kk, 0)) + 1
-	statics = {}
-	for kk in count:
-		if int(count[kk]) == N:
-			statics[kk] = true
-	for k in N:
-		scan("workshop", k, samples[k])
+	for view in ["workshop", "workshop_rooms"]:
+		var samples: Array = []
+		var count = {}
+		for k in N:
+			var ph = float(k) / float(N)
+			K.PH = ph
+			K._T = K.M.pose(K.ORG, 0.0)
+			var it = hall(k) if view == "workshop" else rooms(k)
+			if selftest and view == "workshop":   # deliberate faults: a crate left in the AMR's lane (all loop), a person inside the Badger (one sample)
+				it.append([11.9, 12.1, 8.5, 8.7, 0.0, 0.8, "selftest:crate"])
+				if k == 50:
+					it.append([13.05, 13.15, 3.0, 3.1, 0.0, 1.8, "selftest:person"])
+			if selftest and view == "workshop_rooms" and k == 60:   # a person inside the POL store's bulk tank
+				it.append([9.95, 10.05, -6.05, -5.95, 0.0, 1.8, "selftest:person in tank"])
+			samples.append(it)
+			var seen = {}
+			for bb in it:
+				seen[key(bb)] = true
+			for kk in seen:
+				count[kk] = int(count.get(kk, 0)) + 1
+		statics = {}
+		for kk in count:
+			if int(count[kk]) == N:
+				statics[kk] = true
+		for k in N:
+			scan(view, k, samples[k])
 	K.REC_ON = false
 	K.REC_ONLY = false
 	var tally = {"MOVING": 0, "CROSS": 0, "DEEP": 0}
