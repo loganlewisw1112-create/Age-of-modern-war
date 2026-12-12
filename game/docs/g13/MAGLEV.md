@@ -18,7 +18,7 @@ Tags: **Verified** = read from the repo or the checks were run; **Inferred** = c
 | Floor art, passes 1, 2, 3, 3b, 3c (four views, 48-frame loop) | Done, committed (`15513e78`, `e015b99f`, `43c40db4`, `2e5be8bd`) | `docs/g13/FLOORS_QA.md` "Maglev terminal floor (LOG-05)" (Verified) |
 | Owner sign-off of passes 3-3c | Inferred: the owner said "yes do it then move on to next floor" before work moved to the lab floor; no separate written approval found | chat record |
 | Machine checks | 0 problems in both overlap audits; all 20 layout checks pass; bunker stack 0 conflicts | `g13_maglev_audit.gd`, `g13_maglev_views_audit.gd`, `layout_v7.json` checks, `docs/g13/maglev/stack_fit.json` (Verified as recorded; not re-run 2026-12-12) |
-| Car and train design contact sheets (LOG-05-R) | Drawn by script, **not committed** (`maglev_cars.png` and the v4-v6 floor sheets are not in the repo) | `find` found no `maglev_*.png` (Verified) |
+| Car and train design contact sheets, clips, full floor loops (LOG-05-R) | **Committed 2026-12-12** as the binding art reference, `docs/g13/maglev/art/` (section 10) | `docs/g13/maglev/art/MANIFEST.json` |
 | Written design brief ("UNDERSTRIKE maglev design brief (G13 LOG-05)") | **Not in the repo**; only its name survives in script headers | Verified |
 | Game code (sim, data, orders, sprites) | **None.** Nothing under `sim/`, `content/` or `assets/` mentions maglev; every art script says "nothing is written under assets/" | `grep` of `sim` and `content` (Verified) |
 | "Sophisticated power" | **No design anywhere**; only the floor's power substation art | `grep` (Verified) |
@@ -274,7 +274,7 @@ models when present (not in the repo), otherwise same-size blocks; the high-bay'
 the bridge pallets one for one; the hangar robot's crate and the high-bay pallet are separate loops; vehicles in the
 service point stay parked; the switch throw is about 5 m (a real low-speed Transrapid switch: 3.65 m).
 
-**Open for the owner** (the same items are decisions 34-40 in the scope's "Open owner decisions" table):
+**Open for the owner** (the same items are decisions 34-42 in the scope's "Open owner decisions" table):
 1. **Switch S2's extent** (decision 34): the layout says f -140..-90, the throat art f -140..-105. One should be changed.
 2. **"Sophisticated power"** (decision 35): LOG-05 includes it, but nothing defines it. It needs a research item and a design, or
    the owner moves it to its own row.
@@ -284,8 +284,12 @@ service point stay parked; the switch throw is about 5 m (a real low-speed Trans
    enlarged". The maglev floor is a written owner exception (v5, then view decision B). FLR-01 has to support a
    larger floor that pans (LOG-05a).
 5. **Lane width check** (decision 40): one layout check rests on "Stryker width 2.72 m", marked Unverified in the JSON itself.
-6. **Commit the contact sheets** (decision 39) (cars, train, v4-v6 floors) so LOG-05-R has its evidence in the repo.
+6. **Commit the contact sheets** (decision 39): done 2026-12-12 (section 10).
 7. **Formal sign-off** of art passes 3-3c (decision 38; Inferred only, section 1).
+8. **The heavy strip's Anvil and Juggernaut models** (decision 41): the heavy view was drawn with the owner's local
+   model files (`tools/art/g13_anvil_dropship_model.gd`, `tools/art/g13_juggernaut_model.gd`), which are not in the repo;
+   without them the view re-renders with stand-in blocks. The committed loop is the reference either way.
+9. **Which clips are final** (decision 42): section 10 marks four clips superseded by the v7.1 floor (Inferred).
 
 ## 9. Build plan for the game (Proposed)
 
@@ -315,7 +319,34 @@ resuming with an identical hash; PLAY-09 includes one maglev terminal with at le
 - U3-33 maglev routing: the three routing rules hold on five seeds; the same seed gives the same routes.
 - U3-34 maglev cut: a link cut mid-trip reroutes or holds the train with a stated cause; nothing duplicated or lost.
 
-## 10. Files
+## 10. Final art: the binding reference for the game
+
+Owner, 2026-12-12: "make sure every final art piece/animation/etc for maglev system is provided in full in addition
+to g13 - so when we build g13 - it uses our art as exactly what i want to see in game".
+
+**Rule.** Every in-game maglev sprite, animation and floor is built to match the items marked **final** in
+`docs/g13/maglev/art/MANIFEST.json`. A difference is allowed only with the owner's approval. Items marked
+**superseded** are the design record, not a reference. The labelled sheets and close-ups
+(`docs/g13/contact/floors/floor_maglev*_sheet.png`) and the layout (`docs/g13/maglev/layout_v7.json`) are binding too.
+
+**What is in `docs/g13/maglev/art/`** (written by `tools/art/g13_maglev_art_package.py`):
+- `sheets/`: the car and train design sheets as drawn (`maglev_cars.png`, `maglev_cars_outlines.png`, `maglev_train.png`,
+  `maglev_air_cars.png`).
+- `clips/`: 14 animation clips, each twice: a captioned GIF preview (12 fps) and a **lossless** WebP with every frame
+  at full size. Final: lift-off (the signature), switch, transfer table, link gallery, and the six bay-loading clips
+  (troops, supply, bulk, fuel, vehicles, airframe). Superseded (v4 / v5 floors, Inferred): move-up at the 80 m
+  platform, the v5 terminal, the v4/v5 lift core, the v5 weapons lift room.
+- `floors/`: the four floor views (platform hall, rooms, heavy strip, throat), all 48 frames each at full size,
+  **lossless** WebP.
+- `MANIFEST.json`: for every file its status, source script, exact command, size, frame count, file sha256 and the
+  sha256 of every frame's RGBA pixels.
+
+**How the build proves a match.** Decode the reference WebP, render the game's version of the same frame, compare.
+The packer itself decodes every WebP it writes and checks each frame against its source PNG pixel for pixel, so the
+reference is exact. A re-render of the art scripts can be checked against `frame_rgba_sha256` (the heavy view only
+with the two local model files present).
+
+## 11. Files
 
 Layout: `docs/g13/maglev/layout_v7.json`, `tools/art/g13_maglev_v7_wireframe.py`; stack: `docs/g13/maglev/stack_fit.json`,
 `docs/g13/maglev/floor_pitch.json`, `tools/art/g13_bunker_stack_fit.py`. Floor art: `tools/art/g13_floor_maglev.gd`,

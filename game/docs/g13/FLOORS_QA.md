@@ -98,3 +98,18 @@ Views: `floor_maglev` (the 192 x 116 m platform hall, pans), `floor_maglev_rooms
 - v1 errors found: the lift door is east (game `LIFT_LANDING`), not south; raiders come off that landing; the stairs
   open east; v1's two west back rooms sat in the central launch tube's rock. The approved v1 main view
   (`floor_security`) is therefore superseded once v2 is approved; it stays committed as the record.
+
+## Maglev: every final art piece packaged as the binding reference (2026-12-12)
+- Owner: "make sure every final art piece/animation/etc for maglev system is provided in full in addition to g13 - so
+  when we build g13 - it uses our art as exactly what i want to see in game".
+- `docs/g13/maglev/art/` (59 MB, 36 files) via `tools/art/g13_maglev_art_package.py`: 4 car / train sheets; 14 clips as
+  captioned GIF + lossless WebP of every frame (10 final, 4 superseded by v7.1, Inferred); the four floor views, all 48
+  frames each at full size, lossless WebP; `MANIFEST.json` with source, command, size, frame count, file sha256 and a
+  per-frame pixel sha256. The packer decodes every WebP and checks each frame against its source PNG.
+- Renders are the approved art: the only drawing-code change since the last maglev render commit (06d94204) is the
+  overlap recorder in the floor kit; a throat frame drawn with the 06d94204 kit is pixel-identical to today's.
+- Lossless WebP notes: the colour under fully transparent pixels is not kept (invisible), and a run of identical frames
+  is stored as one longer frame; the checks and hashes allow for both.
+- The heavy view was drawn with the owner's local Anvil and Juggernaut model files (not in the repo; scope decision 41).
+- Rule (G13_SCOPE LOG-05, MAGLEV.md section 10): the game's maglev art must match the final items; a difference needs
+  the owner's approval.
