@@ -46,12 +46,36 @@ const MECH_ST := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "no
 const SUPER_ST := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(230, 130, 40),
 	"plate": Color8(240, 200, 40), "helm": Color8(60, 120, 210), "visor": Color8(60, 66, 60), "boot": Color8(50, 50, 48),
 	"head": "open", "bulk": 2.0, "web": Color8(240, 200, 40)}   # line supervisor: blue hard hat
+## Floor state: "run", "emergency" (belt fire in the picking cabin: the pull-cord has stopped the whole line where it
+## stood, deluge on the picking belt, the hall mustered in the drive aisle, the supervisor counts heads, a two-man fire
+## team at the cabin, the vault guard holds his post, strobes) or "shutdown" (end of shift: belts run empty, stacker
+## cranes home, skip handler and forklift parked in the aisle, crushers, baler and cranes locked out and tagged, a
+## floor scrubber does the aisle, the supervisor's checklist round, amber beacons). Set by the variant views' spec().
+static var STATE = "run"
+const MUSTER_ST := [10.3, 12.95, 5.1, 7.0]   # muster point in the drive aisle (tiles)
+const PH_STOP := 0.92                        # where the hall's machines stand when the line is not running
+const SKIP_PARK := Vector2(10.9, 5.8)        # shutdown parking in the drive aisle (yaw 0)
+const FORK_PARK := Vector2(12.6, 5.8)
+const WARDEN_ST := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(230, 130, 40),
+	"plate": Color8(220, 60, 50), "helm": Color8(60, 120, 210), "visor": Color8(60, 66, 60), "boot": Color8(50, 50, 48),
+	"head": "open", "bulk": 2.0, "web": Color8(220, 60, 50)}   # the supervisor in the red warden's vest
 const GUARD := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(50, 56, 70),
 	"plate": Color8(40, 44, 52), "helm": Color8(40, 44, 52), "visor": Color8(60, 66, 60), "boot": Color8(30, 30, 30),
 	"head": "open", "bulk": 2.0, "web": Color8(40, 44, 52)}
 
 
+static func running() -> bool:
+	return STATE == "run"
+
+
+static func crew(S: Array, kit: Dictionary, x: float, y: float, k: int, mode: String, z := 0.0) -> void:
+	# the hall's working crew: only at their posts while the line runs (the state overlays place them otherwise)
+	if running():
+		fig(S, kit, x, y, k, mode, z)
+
+
 static func spec() -> Dictionary:
+	STATE = "run"
 	var paint: Array = []
 	paint += hatch_segs(5.75, 3.5, 20.0, 5.0, Color(0.95, 0.78, 0.2, 0.18), 0.6)    # line service lane
 	paint += _pl([Vector2(1.5, 6.0), Vector2(19.8, 6.0)], Color(0.92, 0.92, 0.88, 0.5))
@@ -115,7 +139,9 @@ static func lamp(pt: Dictionary, x: float, y: float, z: float, on: bool, ok := t
 
 
 static func rocks(pt: Dictionary, x0: float, x1: float, y: float, z: float, n: int, speed: int, col: Color, seed := 0) -> void:
-	# lumps travelling along a belt from x0 to x1 (whole cycles per loop: seamless)
+	# lumps travelling along a belt from x0 to x1 (whole cycles per loop: seamless); the belts are run empty at shutdown
+	if STATE == "shutdown":
+		return
 	for k in n:
 		var u = fposmod(PH * float(speed) + (k + seed * 0.37) / float(n), 1.0)
 		var x = lerpf(x0, x1, u)
@@ -131,6 +157,18 @@ static func belt(pt: Dictionary, x0: float, x1: float, y: float, z := 0.9) -> vo
 
 # ================================================================== the hall
 static func _hall_build(S: Array) -> void:
+	var ph0 = PH
+	if not running():
+		PH = PH_STOP
+	_machines(S)
+	PH = ph0
+	emergency_st(S)
+	shutdown_st(S)
+	wall_services(S, [[10, 11], [14, 15]], [[2, 3], [8, 9]], false)
+	_labels_st()
+
+
+static func _machines(S: Array) -> void:
 	hopper(S)
 	crushing(S)
 	metal(S)
@@ -150,8 +188,6 @@ static func _hall_build(S: Array) -> void:
 	loader(S)
 	floor_safety(S)
 	dispatch_extras(S)
-	wall_services(S, [[10, 11], [14, 15]], [[2, 3], [8, 9]], false)
-	_labels_st()
 
 
 static func _labels_st() -> void:
@@ -189,7 +225,7 @@ static func hopper(S: Array) -> void:
 	rocks(pt, 8.1, 9.05, LINE_Y, 0.92, 3, 6, C_ROCK, 1)
 	bx(pt, 5.8, 6.2, 1.05, 1.5, 0.0, 2.4, Color8(80, 88, 96))   # operator booth (window to the hopper)
 	pg(pt, [Vector3(6.201, 1.1, 1.2), Vector3(6.201, 1.45, 1.2), Vector3(6.201, 1.45, 2.0), Vector3(6.201, 1.1, 2.0)], Color(0.6, 0.8, 0.9, 0.5), Vector3(1, 0, 0))
-	fig(S, OPER, 5.95, 1.6, 2, "act_0" if PH >= 0.26 and PH < 0.4 else "idle")
+	crew(S, OPER, 5.95, 1.6, 2, "act_0" if PH >= 0.26 and PH < 0.4 else "idle")
 	lamp(pt, 8.1, 3.25, 2.7, true, not (PH >= 0.2 and PH < 0.44))   # red while a skip is tipping
 
 
@@ -225,7 +261,7 @@ static func crushing(S: Array) -> void:
 	belt(pt, 13.25, 14.0, LINE_Y, 0.9)
 	rocks(pt, 13.25, 14.0, LINE_Y, 0.92, 3, 6, C_MID, 5)
 	bx(pt, 9.05, 9.6, 1.05, 1.45, 0.0, 2.4, Color8(80, 88, 96))   # crusher operator's booth
-	fig(S, OPER, 9.8, 1.25, 2, "act_0" if int(PH * 32.0) % 6 < 2 else "idle")
+	crew(S, OPER, 9.8, 1.25, 2, "act_0" if int(PH * 32.0) % 6 < 2 else "idle")
 
 
 # ------------------------------------------------------------------ metal recovery + picking cabin
@@ -238,7 +274,7 @@ static func metal(S: Array) -> void:
 	rocks(pt, 16.2, 19.55, LINE_Y, 0.92, 8, 4, C_MID, 7)
 	# overband magnet: its own belt carries the steel off sideways into the FE bin
 	bx(pt, 14.4, 15.2, 1.85, 2.75, 1.7, 2.2, Color8(60, 100, 170))
-	for k in 4:
+	for k in (4 if STATE != "shutdown" else 0):
 		var u = fposmod(PH * 8.0 + k * 0.25, 1.0)
 		var py = lerpf(2.3, 1.95, u)   # carried under the magnet's belt to its discharge end
 		bx(pt, 14.75, 14.85, py - 0.04, py + 0.04, 1.55, 1.65, C_FE)
@@ -247,7 +283,7 @@ static func metal(S: Array) -> void:
 	bx(pt, 14.5, 15.1, 1.1, 1.5, 0.0, 0.9, Color8(170, 70, 50))   # FE bin
 	# eddy-current separator: the drum throws the non-ferrous metal forward into the NF bin
 	bx(pt, 15.6, 16.2, 1.95, 2.65, 0.55, 1.15, Color8(200, 160, 40))
-	for k in 3:
+	for k in (3 if running() else 0):   # (stopped: nothing in flight)
 		var u2 = fposmod(PH * 8.0 + k / 3.0, 1.0)
 		var px = 15.9 + 0.3 * u2
 		var pz = 1.2 + 0.5 * sin(PI * u2)
@@ -262,9 +298,9 @@ static func metal(S: Array) -> void:
 		ln(pt, Vector3(e[0], e[1], 3.0), Vector3(e[2], e[3], 3.0), STEEL_L)
 	for i in 3:
 		var px2 = 16.9 + i * 0.6
-		fig(S, OPER, px2, 1.92, 4, "act_0" if int(PH * 32.0 + i * 2.0) % 4 < 2 else "idle")
+		crew(S, OPER, px2, 1.92, 4, "act_0" if int(PH * 32.0 + i * 2.0) % 4 < 2 else "idle")
 	bx(pt, 18.75, 19.1, 3.0, 3.35, 0.0, 0.9, Color8(200, 160, 40))   # valuables bin (south side: the runner takes it to the cage)
-	fig(S, OPER, 15.5, 3.2, 0, "act_0" if int(PH * 32.0) % 8 < 2 else "idle")   # separator tech
+	crew(S, OPER, 15.5, 3.2, 0, "act_0" if int(PH * 32.0) % 8 < 2 else "idle")   # separator tech
 	# transfer tower at the head of the line: splits to the two overhead conveyors
 	bx(pt, 19.55, 19.95, 1.9, 2.7, 0.0, 2.2, Color8(120, 124, 126))
 
@@ -286,7 +322,7 @@ static func overhead(S: Array) -> void:
 			ln(pt, Vector3(x + 0.12, yy, 4.8), Vector3(x + 0.12, yy + 0.15, 4.3), STEEL_D)
 		ln(pt, Vector3(x - 0.12, y0 + 0.4, 4.3), Vector3(x - 0.12, y1, 4.3), STEEL_D)
 		ln(pt, Vector3(x + 0.12, y0 + 0.4, 4.3), Vector3(x + 0.12, y1, 4.3), STEEL_D)
-		for k in 8:
+		for k in (8 if STATE != "shutdown" else 0):
 			var u = fposmod(PH * 4.0 + k / 8.0, 1.0)
 			var yy2 = lerpf(y0 + 0.4, y1, u)
 			ln(pt, Vector3(x, yy2, 5.02), Vector3(x, yy2 + 0.08, 5.02), C_MID if x > 17.0 else C_FE)
@@ -311,7 +347,7 @@ static func bunkers(S: Array) -> void:
 	var bay = int(PH * 3.0) % 3
 	var hx = 18.1 + bay * 0.75
 	bx(pt, hx - 0.15, hx + 0.15, 7.7, 8.0, 4.2, 4.5, Color8(220, 170, 40))
-	for k in 5:
+	for k in (5 if running() else 0):
 		var dz = fposmod(PH * 24.0 + k / 5.0, 1.0)
 		bx(pt, hx - 0.04, hx + 0.04, 8.3 - 0.03, 8.3 + 0.03, 4.1 - 2.4 * dz, 4.2 - 2.4 * dz, cols[bay])
 	bx(pt, 17.76, 17.88, 7.75, 7.95, 0.0, 4.5, STEEL_D)
@@ -334,7 +370,7 @@ static func baler(S: Array) -> void:
 		bx(pt, 15.1 + b2 * 0.32, 15.38 + b2 * 0.32, 9.25, 9.6, 0.65, 1.3, C_NF)
 	for sb in [[15.0, 15.45], [16.2, 16.75]]:   # salvage bins either side of the conveyor drop
 		bx(pt, sb[0], sb[1], 7.2, 7.75, 0.0, 0.9, Color8(80, 120, 80))
-	fig(S, OPER, 16.5, 8.15, 4, "act_0" if sin(TAU * PH * 2.0) > 0.5 else "idle")
+	crew(S, OPER, 16.5, 8.15, 4, "act_0" if sin(TAU * PH * 2.0) > 0.5 else "idle")
 
 
 # ------------------------------------------------------------------ secure salvage cage
@@ -364,7 +400,7 @@ static func cage(S: Array) -> void:
 
 # ------------------------------------------------------------------ high-bay store, stacker cranes
 static func crane_pose(aisle: int) -> Dictionary:
-	var u = fposmod(PH + aisle * 0.5, 1.0)
+	var u = fposmod(PH + aisle * 0.5, 1.0) if STATE != "shutdown" else 0.8   # shutdown: both cranes home at the front
 	var front = RACK_Y[0] + 0.1
 	var slot_y = 12.4 - aisle * 2.0
 	var slot_z = 4.2 + aisle * 2.0
@@ -431,7 +467,7 @@ static func store(S: Array) -> void:
 	bx(pt, 9.1, 9.5, 7.05, 7.25, 0.0, 0.6, STEEL_D)
 	if PH >= 0.9 or PH < 0.05:
 		bx(pt, 9.1, 9.5, 7.25, 7.65, 0.6, 1.6, Color8(150, 120, 80))
-	fig(S, WORKER, 8.6, 8.0, 0, "act_0" if int(PH * 32.0) % 6 < 2 else "idle")   # store controller at the P&D
+	crew(S, WORKER, 8.6, 8.0, 0, "act_0" if int(PH * 32.0) % 6 < 2 else "idle")   # store controller at the P&D
 
 
 # ------------------------------------------------------------------ shipment staging, stretch wrapper
@@ -454,7 +490,7 @@ static func staging(S: Array) -> void:
 		var wrapped = ss(0.26, 0.38, PH)
 		bx(pt, WRAP.x - 0.25, WRAP.x + 0.25, WRAP.y - 0.2, WRAP.y + 0.2, 0.15, 0.3, Color8(150, 120, 80))
 		bx(pt, WRAP.x - 0.23, WRAP.x + 0.23, WRAP.y - 0.18, WRAP.y + 0.18, 0.3, 1.5, Color8(150, 120, 80).lerp(Color8(200, 205, 215), wrapped))
-	fig(S, WORKER, 13.3, 8.6, 6, "act_0" if wrapping else "idle")
+	crew(S, WORKER, 13.3, 8.6, 6, "act_0" if wrapping else "idle")
 	cabinet(pt, 13.6, 13.9, 7.2, 7.5, 1.4, Color8(80, 88, 96))   # label printer / dispatch terminal
 
 
@@ -470,12 +506,14 @@ static func weigh(S: Array) -> void:
 		bx(pt, bxx - 0.3, bxx + 0.3, 12.8, 13.2, 0.85, 0.92, Color8(170, 160, 140))
 		bx(pt, bxx - 0.3, bxx + 0.3, 12.8, 13.2, 0.0, 0.85, Color8(120, 110, 96))
 	bx(pt, 11.0, 11.9, 12.9, 13.4, 0.0, 2.4, Color8(170, 176, 180))   # manifest office
-	fig(S, WORKER, 12.6, 12.45, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
-	fig(S, WORKER, 12.2, 11.6, 6, "act_0" if int(PH * 32.0 + 3.0) % 8 < 3 else "idle")
+	crew(S, WORKER, 12.6, 12.45, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
+	crew(S, WORKER, 12.2, 11.6, 6, "act_0" if int(PH * 32.0 + 3.0) % 8 < 3 else "idle")
 
 
 # ------------------------------------------------------------------ skip handler
 static func skip_pose() -> Dictionary:
+	if STATE == "shutdown":
+		return {"p": SKIP_PARK, "yaw": 0.0, "full": false, "lift": 0.0, "tip": 0.0}
 	var out = [LIFT_SKIP, Vector2(LIFT_SKIP.x, 5.6), Vector2(HOP_FACE.x, 5.6), HOP_FACE]
 	var u = PH
 	if u < 0.06:
@@ -507,7 +545,7 @@ static func skip_handler(S: Array) -> void:
 	L.bx(pt, T2, 0.0, 1.9, -0.75, 0.75, lz, lz + 1.0 + 0.4 * tip, L.rp(Color8(110, 110, 100)))   # the skip
 	if bool(a.full):
 		L.bx(pt, T2, 0.1, 1.8, -0.65, 0.65, lz + 1.0, lz + 1.15, L.rp(C_ROCK))
-	if tip > 0.3:
+	if tip > 0.3 and running():
 		var pf = M.part(S, 1)
 		for k in 5:
 			var dz = fposmod(PH * 20.0 + k / 5.0, 1.0)
@@ -516,6 +554,8 @@ static func skip_handler(S: Array) -> void:
 
 # ------------------------------------------------------------------ forklift
 static func fork_pose() -> Dictionary:
+	if STATE == "shutdown":
+		return {"p": FORK_PARK, "yaw": 0.0, "load": false}
 	var u = PH
 	var to_wrap = [Vector2(OUTFEED.x, 6.5), Vector2(WRAP.x, 6.5), Vector2(WRAP.x, 7.45)]
 	var to_lift = [Vector2(WRAP.x, 7.45), Vector2(WRAP.x, 6.5), Vector2(LIFT_FORK.x, 6.5), LIFT_FORK]
@@ -566,7 +606,7 @@ static func _peek_assay(S: Array, _t: Dictionary) -> void:
 	var pt = M.part(S, 0)
 	bx(pt, 14.0, 15.0, -3.0, -1.0, -0.02, 0.0, Color8(176, 186, 196))
 	bx(pt, 14.2, 14.8, -2.6, -2.2, 0.0, 0.9, Color8(214, 216, 208))
-	fig(S, WORKER, 14.5, -1.8, 0, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
+	crew(S, WORKER, 14.5, -1.8, 0, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
 
 
 static func _peek_spares(S: Array, _t: Dictionary) -> void:
@@ -580,7 +620,7 @@ static func _peek_control(S: Array, _t: Dictionary) -> void:
 	var pt = M.part(S, 0)
 	bx(pt, -3.0, -1.0, 8.0, 9.0, -0.02, 0.0, Color8(120, 110, 96))
 	cabinet(pt, -2.8, -2.4, 8.1, 8.9, 1.2, Color8(60, 66, 72))
-	fig(S, WORKER, -2.0, 8.5, 6, "idle")
+	fig(S, WORKER, -2.0, 8.5, 6, "idle")   # the control room is manned in every state
 
 
 
@@ -640,7 +680,7 @@ static func line_kit(S: Array) -> void:
 	ln(pt, Vector3(13.3, 3.05, 2.6), Vector3(13.3, 3.35, 2.6), YEL)
 	for st in 6:
 		ln(pt, Vector3(12.45 - 0.08 * st, 3.25, 1.5 - 0.25 * st), Vector3(12.45 - 0.08 * st, 3.35, 1.5 - 0.25 * st), STEEL_L)
-	fig(S, MECH_ST, 12.95, 3.2, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle", 1.58)
+	crew(S, MECH_ST, 12.95, 3.2, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle", 1.58)
 	# picking cabin: chutes to sorted bins on its north side, air conditioning unit on the roof
 	var bc = [Color8(70, 130, 200), Color8(200, 160, 40), Color8(90, 170, 90)]
 	for i in 3:
@@ -653,7 +693,7 @@ static func line_kit(S: Array) -> void:
 		ln(pt, Vector3(18.32, 2.05, 3.46), Vector3(18.32 + 0.1 * cos(fa + TAU * bl / 3.0), 2.05 + 0.1 * sin(fa + TAU * bl / 3.0), 3.46), Color8(30, 30, 30))
 	# the line supervisor walks the crusher frontage with a tablet
 	var sx = 9.2 + 4.2 * (0.5 - 0.5 * cos(TAU * PH))
-	fig(S, SUPER_ST, sx, 3.78, 2 if sin(TAU * PH) > 0.0 else 6, "walk_%d" % (int(PH * 64.0) % 6))
+	crew(S, SUPER_ST, sx, 3.78, 2 if sin(TAU * PH) > 0.0 else 6, "walk_%d" % (int(PH * 64.0) % 6))
 
 
 static func sampler_run(S: Array) -> void:
@@ -692,7 +732,7 @@ static func sampler_run(S: Array) -> void:
 		mode = "walk_%d" % (int(PH * 64.0) % 6)
 	elif (PH >= 0.05 and PH < 0.10) or (PH >= 0.40 and PH < 0.45):
 		mode = "act_0"
-	fig(S, WORKER, p.x, p.y, k, mode)
+	crew(S, WORKER, p.x, p.y, k, mode)
 	if not home:
 		cz(pt, p.x - 0.1, p.y, 0.5, 0.9, 0.2, Color8(230, 230, 230), 8)   # carried on the west side, clear of the bins
 
@@ -727,7 +767,7 @@ static func valuables_run(S: Array) -> void:
 		p = q2.p
 		k = face_k(float(q2.yaw))
 		mode = "walk_%d" % (int(PH * 64.0) % 6)
-	fig(S, WORKER, p.x, p.y, k, mode)
+	crew(S, WORKER, p.x, p.y, k, mode)
 	if carry:
 		bx(pt, p.x + 0.06, p.x + 0.16, p.y - 0.05, p.y + 0.05, 0.8, 1.05, Color8(200, 160, 40))
 	lamp(pt, CAGE[0] - 0.02, 11.6, 2.5, true, PH >= 0.70 and PH < 0.76)   # vault door: green while open for the hand-in
@@ -737,7 +777,7 @@ static func loader_pose() -> Dictionary:
 	var dig = Vector2(18.875, 8.5)
 	var turn = Vector2(18.875, 6.8)
 	var dump = Vector2(18.875, 6.15)
-	var u = PH
+	var u = PH if STATE != "shutdown" else 0.0   # shutdown: parked at the bunker face, bucket down
 	if u < 0.15 or u >= 0.85:
 		return {"p": dig, "yaw": PI * 0.5, "bucket": 0.0}
 	if u < 0.30:
@@ -810,4 +850,75 @@ static func dispatch_extras(S: Array) -> void:
 	bx(pt, 13.31, 13.69, 11.36, 11.64, 0.55, 1.4, Color8(200, 205, 215))
 	if int(PH * 8.0) % 4 == 0:
 		ln(pt, Vector3(13.25, 11.5, 1.45), Vector3(13.75, 11.5, 1.45), Color8(240, 200, 60))
-	fig(S, WORKER, 13.4, 12.45, 4, "act_0" if int(PH * 32.0 + 5.0) % 6 < 3 else "idle")   # second packer
+	crew(S, WORKER, 13.4, 12.45, 4, "act_0" if int(PH * 32.0 + 5.0) % 6 < 3 else "idle")   # second packer
+
+
+# ================================================================== EMERGENCY (belt fire in the picking cabin)
+static func strobe(pt: Dictionary, x: float, y: float, z: float) -> void:
+	cz(pt, x, y, z, z + 0.15, 0.1, Color8(200, 30, 20), 8)
+	var on = 0.5 + 0.5 * cos(TAU * (PH * 8.0 + x * 0.13 + y * 0.07))
+	glow(pt, Vector3(x, y, z + 0.1), 1.4, Color(1.0, 0.15, 0.1, 0.12 + 0.3 * on))
+
+
+static func emergency_st(S: Array) -> void:
+	if STATE != "emergency":
+		return
+	var pt = M.part(S, 1)
+	for sp in [[3.0, 0.15, 5.6], [10.0, 0.15, 5.6], [17.0, 0.15, 5.6], [0.15, 6.0, 5.6], [0.15, 11.0, 5.6], [19.85, 6.5, 5.6], [12.4, 13.85, 3.0]]:
+		strobe(pt, sp[0], sp[1], sp[2])
+	# the hall's crew at the muster point (operators, pickers, store, dispatch, courier, runner): 13 in four rows
+	var kits = [OPER, OPER, OPER, OPER, OPER, OPER, WORKER, WORKER, WORKER, WORKER, WORKER, WORKER, WORKER]
+	var i = 0
+	for ry in [5.35, 5.85, 6.35, 6.85]:
+		for rx in [10.5, 11.05, 11.6, 12.15]:
+			if i < kits.size():
+				fig(S, kits[i], rx, ry, 6, "idle" if (i + int(PH * 16.0)) % 7 != 0 else "act_0")
+			i += 1
+	var wy = 5.25 + 1.6 * (0.5 - 0.5 * cos(TAU * PH))   # the supervisor walks the rows and counts
+	fig(S, WARDEN_ST, 12.7, wy, 4 if sin(TAU * PH) > 0.0 else 0, "walk_%d" % (int(PH * 64.0) % 6))
+	# fire team at the picking cabin with the extinguisher trolley; deluge on the belt; smoke under the glass roof
+	fig(S, WARDEN_ST, 16.95, 3.45, 0, "act_0")
+	fig(S, MECH_ST, 17.55, 3.45, 0, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
+	bx(pt, 16.3, 16.55, 3.35, 3.55, 0.0, 1.0, RED)
+	for k in 12:
+		var u = fposmod(PH * 4.0 + k / 12.0, 1.0)
+		var gx = 16.75 + 1.7 * fposmod(k * 0.381, 1.0)
+		glow(pt, Vector3(gx, 2.3 + 0.25 * sin(k * 1.7), 2.8 - 1.6 * u), 0.6, Color(0.8, 0.9, 1.0, 0.35 * (1.0 - u)))
+	for k in 6:
+		var u2 = fposmod(PH * 2.0 + k / 6.0, 1.0)
+		glow(pt, Vector3(17.9 + 0.3 * sin(TAU * (u2 + k * 0.2)), 2.3, 1.2 + 1.7 * u2), 0.9 + 0.6 * u2, Color(0.25, 0.24, 0.23, 0.35 * (1.0 - u2)))
+	for ex in [[16.6, 1.7], [18.6, 1.7], [16.6, 2.9], [18.6, 2.9]]:   # deluge heads under the roof
+		cz(pt, ex[0] + (0.08 if ex[0] < 17.0 else -0.08), ex[1] + (0.08 if ex[1] < 2.0 else -0.08), 2.85, 2.95, 0.06, Color8(200, 40, 30), 6)
+	mark(21, 11.6, 6.0, 2.6, "BELT FIRE - LINE STOPPED BY PULL-CORD - MUSTER POINT, HEAD COUNT")
+	mark(22, 17.6, 2.3, 4.2, "DELUGE ON THE PICKING BELT - FIRE TEAM AT THE CABIN")
+	mark(23, 15.9, 12.1, 3.4, "THE GUARD HOLDS THE VAULT")
+
+
+# ================================================================== SHUTDOWN (end of shift)
+static func shutdown_st(S: Array) -> void:
+	if STATE != "shutdown":
+		return
+	var pt = M.part(S, 1)
+	for sp in [[3.0, 0.15, 5.6], [17.0, 0.15, 5.6], [0.15, 11.0, 5.6]]:
+		cz(pt, sp[0], sp[1], sp[2], sp[2] + 0.15, 0.1, Color8(220, 150, 30), 8)
+		glow(pt, Vector3(sp[0], sp[1], sp[2] + 0.1), 1.2, Color(1.0, 0.65, 0.15, 0.1 + 0.15 * (0.5 + 0.5 * cos(TAU * PH * 2.0))))
+	# lockout tags: apron feeder, jaw and cone crushers, baler, both stacker cranes (each just proud of its face)
+	for t in [[8.105, 8.14, 2.6, 2.75, 1.0, 1.3], [10.4, 10.55, 2.805, 2.84, 1.0, 1.3], [11.9, 12.0, 2.86, 2.89, 0.8, 1.1],
+			[15.2, 15.35, 8.905, 8.94, 0.8, 1.1], [AISLES[0] - 0.05, AISLES[0] + 0.05, 7.81, 7.845, 0.2, 0.45],
+			[AISLES[1] - 0.05, AISLES[1] + 0.05, 7.81, 7.845, 0.2, 0.45]]:
+		bx(pt, t[0], t[1], t[2], t[3], t[4], t[5], RED)
+	# the fitter hangs the last lock on the jaw crusher's isolator
+	fig(S, MECH_ST, 10.5, 1.5, 4, "act_0")
+	# ride-on floor scrubber works the drive aisle west -> east and back (south of the parked machines)
+	var sx = 1.8 + 17.4 * (0.5 - 0.5 * cos(TAU * PH))
+	var east = sin(TAU * PH) > 0.0
+	bx(pt, sx - 0.25, sx + 0.25, 6.35, 6.65, 0.15, 1.0, Color8(60, 120, 200))
+	bx(pt, sx - 0.3, sx + 0.3, 6.3, 6.7, 0.0, 0.15, Color8(40, 40, 40))
+	var tail = sx - (0.3 if east else -0.3)
+	pg(pt, [Vector3(tail - 0.9 * (1 if east else -1), 6.35, 0.012), Vector3(tail, 6.35, 0.012), Vector3(tail, 6.65, 0.012),
+		Vector3(tail - 0.9 * (1 if east else -1), 6.65, 0.012)], Color(0.6, 0.7, 0.8, 0.35))
+	# the supervisor's checklist round along the line frontage and back
+	var cx = 6.2 + 12.4 * (0.5 - 0.5 * cos(TAU * PH))
+	fig(S, SUPER_ST, cx, 3.8, 2 if sin(TAU * PH) > 0.0 else 6, "walk_%d" % (int(PH * 64.0) % 6))
+	mark(21, 11.0, 2.3, 4.2, "LINE RUN EMPTY - CRUSHERS, FEEDER, BALER AND CRANES LOCKED OUT")
+	mark(22, 11.8, 6.0, 2.6, "SKIP HANDLER AND FORKLIFT PARKED - FLOOR SCRUBBER - CHECKLIST ROUND")

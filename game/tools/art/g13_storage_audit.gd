@@ -1,10 +1,13 @@
 extends SceneTree
-## G13 storage floor overlap audit: floor_storage, 192 samples per loop (method: tools/art/g13_lab_audit.gd).
+## G13 storage floor overlap audit: floor_storage and floor_storage_rooms in all three states (run, emergency,
+## shutdown), 192 samples per loop each (method: tools/art/g13_lab_audit.gd). When the line is not running the
+## machines stand at ST.PH_STOP, exactly as the views draw them; the state overlays move with the loop.
 ## The skip handler and the forklift are drawn outside the recorder, so their footprints are added here from
 ## their dimensions (forward f, metres, oriented by their yaw).
 ##   godot --headless --path . -s tools/art/g13_storage_audit.gd [-- --selftest]
 const K = preload("res://tools/art/g13_floor_kit.gd")
 const ST = preload("res://tools/art/g13_floor_storage.gd")
+const SR = preload("res://tools/art/g13_floor_storage_rooms.gd")
 
 const EPS := 0.02
 const EPSZ := 0.04
@@ -140,6 +143,9 @@ func veh_box(name: String, c: Vector2, yaw: float, f0: float, f1: float, half_w:
 func hall(k: int) -> Array:
 	K.REC = []
 	var S: Array = []
+	var ph = K.PH
+	if not ST.running():
+		K.PH = ST.PH_STOP
 	for part in [["hopper", ST.hopper], ["crushing", ST.crushing], ["metal", ST.metal], ["overhead", ST.overhead],
 			["bunkers", ST.bunkers], ["baler", ST.baler], ["cage", ST.cage], ["store", ST.store], ["staging", ST.staging],
 			["weigh", ST.weigh], ["skip", ST.skip_handler], ["fork", ST.forklift], ["breaker", ST.rock_breaker],
@@ -147,17 +153,39 @@ func hall(k: int) -> Array:
 			["safety", ST.floor_safety], ["dispatch", ST.dispatch_extras]]:
 		K.REC_SRC = part[0]
 		(part[1] as Callable).call(S)
+	var sp = ST.skip_pose()
+	var fp = ST.fork_pose()
+	var lp = ST.loader_pose()
+	K.PH = ph
+	K.REC_SRC = "emergency"
+	ST.emergency_st(S)
+	K.REC_SRC = "shutdown"
+	ST.shutdown_st(S)
 	K.REC_SRC = "walls"
 	ST.wall_services(S, [[10, 11], [14, 15]], [[2, 3], [8, 9]], false)
 	var items = solids(K.REC)
-	var sp = ST.skip_pose()
 	items.append(veh_box("skip handler", sp.p, float(sp.yaw), -1.4, 1.9, 0.8, 2.3 + 1.8 * float(sp.lift)))
-	var fp = ST.fork_pose()
 	items.append(veh_box("forklift", fp.p, float(fp.yaw), -1.3, 1.7 if bool(fp.load) else 0.55, 0.55, 2.4))
-	var lp = ST.loader_pose()
 	items.append(veh_box("skid-steer", lp.p, float(lp.yaw), -1.3, 1.8, 0.8, 2.1))
 	items.append([1.0, 5.0, 1.0, 5.0, 0.0, 3.0, "fixture:main lift"])
 	items.append([1.0, 3.0, 9.0, 12.0, 0.0, 1.2, "fixture:main stairs"])
+	return items
+
+
+func rooms(k: int) -> Array:
+	var items = hall(k)
+	K.REC = []
+	var S: Array = []
+	var st = ST.STATE
+	var t: Array = SR.spec().tubes   # spec() resets the state to run: put it back
+	ST.STATE = st
+	K.REC_SRC = "north"
+	SR._north(S, t[2])
+	K.REC_SRC = "west"
+	SR._west(S, t[3])
+	items.append_array(solids(K.REC))
+	for r in [[8.0, 8.5, -7.0, -1.0], [8.5, 18.5, -7.5, -7.0], [-9.0, -8.5, 0.0, 12.5], [-8.5, -1.0, -0.5, 0.0]]:
+		items.append([r[0], r[1], r[2], r[3], 0.0, 7.0, "fixture:rock face"])
 	return items
 
 
@@ -165,29 +193,37 @@ func _init() -> void:
 	var selftest = OS.get_cmdline_user_args().has("--selftest")
 	K.REC_ON = true
 	K.REC_ONLY = true
-	var samples: Array = []
-	var count = {}
-	for k in N:
-		var ph = float(k) / float(N)
-		K.PH = ph
-		K._T = K.M.pose(K.ORG, 0.0)
-		var it = hall(k)
-		if selftest:   # deliberate faults: a pallet left in the main aisle (all loop), a person in the jaw crusher (one sample)
-			it.append([6.0, 6.4, 5.3, 5.7, 0.0, 1.2, "selftest:pallet in the aisle"])
-			if k == 30:
-				it.append([10.5, 10.6, 2.2, 2.3, 0.0, 1.8, "selftest_in_crusher:person"])
-		samples.append(it)
-		var seen = {}
-		for bb in it:
-			seen[key(bb)] = true
-		for kk in seen:
-			count[kk] = int(count.get(kk, 0)) + 1
-	statics = {}
-	for kk in count:
-		if int(count[kk]) == N:
-			statics[kk] = true
-	for k in N:
-		scan("storage", k, samples[k])
+	for vs in [["storage", "run"], ["storage_rooms", "run"], ["storage", "emergency"], ["storage_rooms", "emergency"], ["storage", "shutdown"], ["storage_rooms", "shutdown"]]:
+		var view: String = vs[0] + "/" + vs[1]
+		ST.STATE = vs[1]
+		var samples: Array = []
+		var count = {}
+		for k in N:
+			var ph = float(k) / float(N)
+			K.PH = ph
+			K._T = K.M.pose(K.ORG, 0.0)
+			var it = hall(k) if vs[0] == "storage" else rooms(k)
+			if selftest and view == "storage/run":   # deliberate faults: a pallet left in the main aisle (all loop), a person in the jaw crusher (one sample)
+				it.append([6.0, 6.4, 5.3, 5.7, 0.0, 1.2, "selftest:pallet in the aisle"])
+				if k == 30:
+					it.append([10.5, 10.6, 2.2, 2.3, 0.0, 1.8, "selftest_in_crusher:person"])
+			if selftest and view == "storage_rooms/run" and k == 60:   # a person inside the baghouse
+				it.append([9.85, 9.95, -5.15, -5.05, 1.5, 3.3, "selftest_in_baghouse:person"])
+			if selftest and view == "storage/shutdown":   # a crate left in the scrubber's lane
+				it.append([8.0, 8.3, 6.35, 6.65, 0.0, 0.8, "selftest:crate in the scrubber lane"])
+			samples.append(it)
+			var seen = {}
+			for bb in it:
+				seen[key(bb)] = true
+			for kk in seen:
+				count[kk] = int(count.get(kk, 0)) + 1
+		statics = {}
+		for kk in count:
+			if int(count[kk]) == N:
+				statics[kk] = true
+		for k in N:
+			scan(view, k, samples[k])
+	ST.STATE = "run"
 	K.REC_ON = false
 	K.REC_ONLY = false
 	var tally = {"MOVING": 0, "CROSS": 0, "DEEP": 0}
