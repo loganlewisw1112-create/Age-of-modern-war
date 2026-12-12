@@ -66,3 +66,26 @@ Views: `floor_maglev` (the 192 x 116 m platform hall, pans), `floor_maglev_rooms
   crate in the shutdown scrubber lane).
 - Loop seams (seam / median / max changed pixels): storage 1356/3303/6227, emergency 2395/2293/2509, shutdown
   209/1019/1918, rooms 1556/3413/6344, rooms emergency 3490/3563/3698, rooms shutdown 238/1019/1939 - all seam <= max.
+
+## Security + command (bunker floor 1) - main view (2026-12-12)
+- Layout v1 approved by the owner 2026-12-11 (`docs/g13/security/layout_security_v1.json`,
+  `tools/art/g13_security_wireframe.py`: 10 checks pass; 3 planted faults caught). Corridor gates snapped to whole
+  tiles: CBRN [14, 15], cable vault [18, 19] (layout 70-74 m), guard rest [2, 3], aid post [10, 11].
+- `tools/art/g13_floor_security.gd`, 32-frame loop: entrance court (kill zone paint, walkways, stop line), guard
+  posts 1 and 2 (sangars: walls with a firing slit, corner posts, camouflage net; each guard sweeps his arc), guard
+  post 3 (overwatch tower, searchlight pool sweeping the court), guard post 4 (gatehouse: console, pass window,
+  blast-door lamps, duress button), scan line (x-ray, metal-detector arch, full-height exit turnstile, screener and
+  search guard), the two-door blast lock (interlocked: never both open; lamps per door, interlock panel), security
+  wall, command post (operating-picture wall with tracks, three tiers of consoles, watch officer's dais, glass
+  briefing room, duty officer's walk), comms + servers, security control (CCTV wall, interlock repeaters), armory,
+  ready room (QRF), door peeks to the four back rooms.
+- The loop: one person comes in from the lift while one goes out; they pass inside the lock; at the end each stands
+  where the other began (same kit and facing), so the loop is seamless. Door timing: inner .20-.38, outer .38-.58,
+  inner .58-.78.
+- Readability: no roof slabs on the sangars, tower or gatehouse (roof-off view); the lock's south wall and door
+  pockets cut at 1.1 m with hazard hatch; the security wall 3 m.
+- Overlap audit `tools/art/g13_security_audit.gd`: 0 problems (1.7M pairs, 192 samples). Fixed: two console risers
+  overlapping, the dais steps stacked inside each other. Self-test catches a crate on the inbound walkway and a person
+  inside a server rack.
+- Seam 995 vs step median 2880, max 5988.
+- Not yet: the back rooms laid open, emergency (raid / lockdown) and shutdown states.
