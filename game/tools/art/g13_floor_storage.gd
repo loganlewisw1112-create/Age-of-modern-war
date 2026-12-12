@@ -40,6 +40,12 @@ const C_NF := Color8(200, 200, 205)
 const OPER := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(230, 130, 40),
 	"plate": Color8(240, 200, 40), "helm": Color8(240, 240, 235), "visor": Color8(60, 66, 60), "boot": Color8(50, 50, 48),
 	"head": "open", "bulk": 2.0, "web": Color8(240, 200, 40)}   # plant operator: orange overall, hi-vis, white hard hat
+const MECH_ST := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(60, 84, 120),
+	"plate": Color8(240, 200, 40), "helm": Color8(240, 200, 40), "visor": Color8(60, 66, 60), "boot": Color8(50, 50, 48),
+	"head": "open", "bulk": 2.0, "web": Color8(240, 200, 40)}   # fitter
+const SUPER_ST := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(230, 130, 40),
+	"plate": Color8(240, 200, 40), "helm": Color8(60, 120, 210), "visor": Color8(60, 66, 60), "boot": Color8(50, 50, 48),
+	"head": "open", "bulk": 2.0, "web": Color8(240, 200, 40)}   # line supervisor: blue hard hat
 const GUARD := {"role": "scale", "weapon": "carbine", "wlen": 0.4, "pack": "none", "suit": Color8(50, 56, 70),
 	"plate": Color8(40, 44, 52), "helm": Color8(40, 44, 52), "visor": Color8(60, 66, 60), "boot": Color8(30, 30, 30),
 	"head": "open", "bulk": 2.0, "web": Color8(40, 44, 52)}
@@ -64,6 +70,9 @@ static func spec() -> Dictionary:
 		],
 		"closeups": [
 			{"at": [7.0, 2.8, 2.0], "size": [430, 260], "frame": 10, "title": "SKIP HANDLER TIPS MUCK INTO THE GRIZZLY HOPPER"},
+			{"at": [7.5, 2.0, 2.8], "size": [430, 260], "frame": 15, "title": "ROCK BREAKER BREAKS THE OVERSIZE ON THE GRIZZLY"},
+			{"at": [15.6, 1.8, 1.2], "size": [430, 260], "frame": 5, "title": "CROSS-BELT SAMPLER - COURIER TAKES THE BUCKET TO THE ASSAY LAB"},
+			{"at": [18.9, 7.2, 1.4], "size": [430, 260], "frame": 15, "title": "SKID-STEER DUMPS AGGREGATE INTO THE OUTBOUND SKIP"},
 			{"at": [11.2, 2.3, 1.4], "size": [430, 260], "frame": 4, "title": "SCALPING SCREEN - JAW CRUSHER - CONE CRUSHER - SIZING SCREEN"},
 			{"at": [16.3, 2.3, 1.4], "size": [430, 260], "frame": 6, "title": "OVERBAND MAGNET - EDDY-CURRENT SEPARATOR - PICKING CABIN"},
 			{"at": [18.8, 9.0, 2.6], "size": [430, 260], "frame": 14, "title": "AGGREGATE BUNKERS - SHUTTLE HEAD FILLS THREE SIZES"},
@@ -78,6 +87,9 @@ static func spec() -> Dictionary:
 			{"frame": 10, "text": "THE SKIP HANDLER TIPS IT INTO THE GRIZZLY HOPPER", "at": [7.0, 3.4, 2.6]},
 			{"frame": 5, "text": "CRUSHED, SCREENED - THE MAGNET LIFTS THE STEEL OUT", "at": [14.8, 2.3, 1.8]},
 			{"frame": 12, "text": "PICKERS PULL THE VALUABLE SALVAGE BY HAND", "at": [17.6, 2.3, 1.4]},
+			{"frame": 14, "text": "THE BREAKER HAMMERS THE OVERSIZE THROUGH THE GRIZZLY", "at": [7.2, 2.2, 3.2]},
+			{"frame": 6, "text": "THE SAMPLER CUTS THE BELT; THE COURIER TAKES THE BUCKET TO ASSAY", "at": [15.2, 1.7, 1.0]},
+			{"frame": 19, "text": "THE VALUABLES BOX GOES ACROSS THE FLOOR TO THE VAULT", "at": [14.4, 8.0, 1.0]},
 			{"frame": 16, "text": "AGGREGATE TO THE BUNKERS, METAL TO THE BALER", "at": [17.0, 5.5, 5.0]},
 			{"frame": 18, "text": "STACKER CRANE BRINGS A PALLET OUT OF THE HIGH BAY", "at": [5.5, 9.0, 3.0]},
 			{"frame": 9, "text": "THE FORKLIFT PUTS IT ON THE STRETCH WRAPPER", "at": [12.4, 7.8, 1.0]},
@@ -131,6 +143,13 @@ static func _hall_build(S: Array) -> void:
 	weigh(S)
 	skip_handler(S)
 	forklift(S)
+	rock_breaker(S)
+	line_kit(S)
+	sampler_run(S)
+	valuables_run(S)
+	loader(S)
+	floor_safety(S)
+	dispatch_extras(S)
 	wall_services(S, [[10, 11], [14, 15]], [[2, 3], [8, 9]], false)
 	_labels_st()
 
@@ -150,6 +169,12 @@ static func _labels_st() -> void:
 	mark(12, 14.5, -0.5, 4.2, "ASSAY LAB")
 	mark(13, -0.5, 2.5, 4.2, "BELT + SPARES STORE")
 	mark(14, -0.5, 8.5, 4.2, "LINE CONTROL + WELFARE")
+	mark(15, 7.6, 1.6, 4.6, "HYDRAULIC ROCK BREAKER ON THE GRIZZLY - DUST SPRAYS")
+	mark(16, 8.5, 2.3, 1.8, "TRAMP METAL DETECTOR")
+	mark(17, 13.6, 2.8, 2.0, "BELT SCALE - PULL-CORD E-STOPS")
+	mark(18, 16.35, 2.3, 1.8, "CROSS-BELT SAMPLER -> ASSAY LAB")
+	mark(19, 18.9, 6.2, 3.0, "SKID-STEER LOADS AGGREGATE INTO A SKIP")
+	mark(20, 14.4, 8.0, 2.2, "VALUABLES RUN TO THE VAULT")
 
 
 # ------------------------------------------------------------------ hopper, apron feeder
@@ -215,8 +240,10 @@ static func metal(S: Array) -> void:
 	bx(pt, 14.4, 15.2, 1.85, 2.75, 1.7, 2.2, Color8(60, 100, 170))
 	for k in 4:
 		var u = fposmod(PH * 8.0 + k * 0.25, 1.0)
-		var py = lerpf(2.3, 1.4, u)
-		bx(pt, 14.75, 14.85, py - 0.04, py + 0.04, 1.55 - 0.6 * maxf(0.0, (u - 0.7) / 0.3), 1.65 - 0.6 * maxf(0.0, (u - 0.7) / 0.3), C_FE)
+		var py = lerpf(2.3, 1.95, u)   # carried under the magnet's belt to its discharge end
+		bx(pt, 14.75, 14.85, py - 0.04, py + 0.04, 1.55, 1.65, C_FE)
+	for d in [-0.06, 0.06]:   # discharge chute down into the FE bin
+		ln(pt, Vector3(14.8 + d, 1.9, 1.6), Vector3(14.8 + d, 1.45, 0.95), STEEL_L)
 	bx(pt, 14.5, 15.1, 1.1, 1.5, 0.0, 0.9, Color8(170, 70, 50))   # FE bin
 	# eddy-current separator: the drum throws the non-ferrous metal forward into the NF bin
 	bx(pt, 15.6, 16.2, 1.95, 2.65, 0.55, 1.15, Color8(200, 160, 40))
@@ -236,7 +263,7 @@ static func metal(S: Array) -> void:
 	for i in 3:
 		var px2 = 16.9 + i * 0.6
 		fig(S, OPER, px2, 1.92, 4, "act_0" if int(PH * 32.0 + i * 2.0) % 4 < 2 else "idle")
-	bx(pt, 18.75, 19.1, 1.15, 1.5, 0.0, 0.9, Color8(200, 160, 40))   # valuables bin (to the cage)
+	bx(pt, 18.75, 19.1, 3.0, 3.35, 0.0, 0.9, Color8(200, 160, 40))   # valuables bin (south side: the runner takes it to the cage)
 	fig(S, OPER, 15.5, 3.2, 0, "act_0" if int(PH * 32.0) % 8 < 2 else "idle")   # separator tech
 	# transfer tower at the head of the line: splits to the two overhead conveyors
 	bx(pt, 19.55, 19.95, 1.9, 2.7, 0.0, 2.2, Color8(120, 124, 126))
@@ -554,3 +581,233 @@ static func _peek_control(S: Array, _t: Dictionary) -> void:
 	bx(pt, -3.0, -1.0, 8.0, 9.0, -0.02, 0.0, Color8(120, 110, 96))
 	cabinet(pt, -2.8, -2.4, 8.1, 8.9, 1.2, Color8(60, 66, 72))
 	fig(S, WORKER, -2.0, 8.5, 6, "idle")
+
+
+
+# ================================================================== detail pass (2026-12-11)
+static func rock_breaker(S: Array) -> void:
+	# pedestal-mounted hydraulic breaker at the grizzly: folded until the skip has tipped, then breaks the oversize
+	# block (.40-.56); dust-suppression sprays mist along the tipping edge while a skip tips (.26-.42)
+	var pt = M.part(S, 1)
+	cz(pt, 8.2, 1.15, 0.0, 1.8, 0.35, Color8(220, 170, 40), 10)
+	var work = PH >= 0.40 and PH < 0.56
+	var tip = Vector3(7.95, 1.45, 3.5)   # parked over the hopper corner
+	if work:
+		tip = Vector3(7.2 + 0.08 * sin(TAU * PH * 6.0), 2.2, 3.02 + 0.2 * maxf(0.0, sin(TAU * PH * 24.0)))
+	elif PH >= 0.36 and PH < 0.40:
+		tip = Vector3(7.95, 1.45, 3.5).lerp(Vector3(7.2, 2.2, 3.1), ss(0.36, 0.40, PH))
+	elif PH >= 0.56 and PH < 0.60:
+		tip = Vector3(7.2, 2.2, 3.1).lerp(Vector3(7.95, 1.45, 3.5), ss(0.56, 0.60, PH))
+	var elbow = Vector3(7.9, 1.5, 4.6)
+	for d in [-0.03, 0.03]:
+		ln(pt, Vector3(8.2 + d, 1.15, 1.8), elbow + Vector3(d, 0.0, 0.0), Color8(220, 170, 40))
+		ln(pt, elbow + Vector3(d, 0.0, 0.0), tip + Vector3(d, 0.0, 0.45), Color8(220, 170, 40))
+	bx(pt, tip.x - 0.06, tip.x + 0.06, tip.y - 0.06, tip.y + 0.06, tip.z, tip.z + 0.45, Color8(60, 64, 66))
+	if PH >= 0.38 and PH < 0.56:   # the oversize block, broken down through the bars
+		var top = 2.95 - 0.33 * ss(0.42, 0.56, PH)
+		bx(pt, 7.05, 7.35, 2.05, 2.35, 2.6, top, C_COARSE)
+		if work and int(PH * 64.0) % 2 == 0:
+			glow(pt, Vector3(7.2, 2.2, 2.9), 0.6, Color(0.85, 0.8, 0.7, 0.45))
+	ln(pt, Vector3(6.4, 3.22, 2.7), Vector3(8.0, 3.22, 2.7), STEEL_L)   # spray bar
+	if PH >= 0.26 and PH < 0.42:
+		for k in 5:
+			glow(pt, Vector3(6.6 + k * 0.35, 3.1, 2.4), 0.7, Color(0.85, 0.92, 1.0, 0.3))
+
+
+static func line_kit(S: Array) -> void:
+	var pt = M.part(S, 1)
+	# tramp metal detector on the apron feeder (protects the jaw); flags tramp steel once a loop
+	bx(pt, 8.45, 8.6, 2.04, 2.09, 0.6, 1.3, Color8(200, 60, 50))
+	bx(pt, 8.45, 8.6, 2.51, 2.56, 0.6, 1.3, Color8(200, 60, 50))
+	bx(pt, 8.45, 8.6, 2.04, 2.56, 1.3, 1.38, Color8(200, 60, 50))
+	lamp(pt, 8.52, 2.3, 1.38, true, not (PH >= 0.6 and PH < 0.64))
+	# pull-cord emergency stops along every belt run (posts at the ends, the cord at hip height)
+	for seg in [[8.1, 9.05], [10.9, 11.4], [13.25, 14.0], [14.1, 15.6], [16.2, 19.55]]:
+		for px in [seg[0] + 0.05, seg[1] - 0.05]:
+			rod(pt, Vector3(px, 2.62, 0.0), Vector3(px, 2.62, 1.15), 0.03, YEL)
+		ln(pt, Vector3(seg[0] + 0.05, 2.62, 1.1), Vector3(seg[1] - 0.05, 2.62, 1.1), Color8(230, 60, 40))
+		bx(pt, seg[0] + 0.03, seg[0] + 0.07, 2.6, 2.64, 1.15, 1.3, Color8(230, 60, 40))   # e-stop switch box
+	# belt scale on the product belt, its display post reading the tonnage (digits tick)
+	bx(pt, 13.55, 13.65, 2.75, 2.85, 0.0, 1.6, Color8(60, 66, 72))
+	pg(pt, [Vector3(13.56, 2.749, 1.3), Vector3(13.64, 2.749, 1.3), Vector3(13.64, 2.749, 1.55), Vector3(13.56, 2.749, 1.55)],
+		Color8(120, 240, 160) if int(PH * 16.0) % 2 == 0 else Color8(90, 200, 130), Vector3(0, -1, 0))
+	# inspection platform at the sizing screen: deck, posts, rail, stair; a fitter greases the bearings
+	bx(pt, 12.45, 13.3, 3.05, 3.35, 1.5, 1.58, Color8(150, 150, 146))
+	for px in [12.47, 13.28]:
+		rod(pt, Vector3(px, 3.33, 0.0), Vector3(px, 3.33, 1.5), 0.04, STEEL_D)
+		rod(pt, Vector3(px, 3.07, 0.0), Vector3(px, 3.07, 1.5), 0.04, STEEL_D)
+	ln(pt, Vector3(12.45, 3.35, 2.6), Vector3(13.3, 3.35, 2.6), YEL)
+	ln(pt, Vector3(13.3, 3.05, 2.6), Vector3(13.3, 3.35, 2.6), YEL)
+	for st in 6:
+		ln(pt, Vector3(12.45 - 0.08 * st, 3.25, 1.5 - 0.25 * st), Vector3(12.45 - 0.08 * st, 3.35, 1.5 - 0.25 * st), STEEL_L)
+	fig(S, MECH_ST, 12.95, 3.2, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle", 1.58)
+	# picking cabin: chutes to sorted bins on its north side, air conditioning unit on the roof
+	var bc = [Color8(70, 130, 200), Color8(200, 160, 40), Color8(90, 170, 90)]
+	for i in 3:
+		var bxc = 16.9 + i * 0.6
+		bx(pt, bxc - 0.15, bxc + 0.15, 1.25, 1.6, 0.0, 0.75, bc[i])
+		ln(pt, Vector3(bxc, 1.72, 1.0), Vector3(bxc, 1.5, 0.78), STEEL_L)
+	bx(pt, 18.15, 18.5, 1.85, 2.25, 3.0, 3.45, Color8(200, 204, 206))
+	var fa = TAU * PH * 10.0
+	for bl in 3:
+		ln(pt, Vector3(18.32, 2.05, 3.46), Vector3(18.32 + 0.1 * cos(fa + TAU * bl / 3.0), 2.05 + 0.1 * sin(fa + TAU * bl / 3.0), 3.46), Color8(30, 30, 30))
+	# the line supervisor walks the crusher frontage with a tablet
+	var sx = 9.2 + 4.2 * (0.5 - 0.5 * cos(TAU * PH))
+	fig(S, SUPER_ST, sx, 3.78, 2 if sin(TAU * PH) > 0.0 else 6, "walk_%d" % (int(PH * 64.0) % 6))
+
+
+static func sampler_run(S: Array) -> void:
+	# cross-belt sampler cuts the stream four times a loop; the courier takes the sample bucket to the assay lab
+	# hatch (.10-.22 out, .22-.28 hands it in, .28-.40 back, .40-.45 sets an empty bucket under the chute)
+	var pt = M.part(S, 1)
+	bx(pt, 16.28, 16.42, 2.04, 2.09, 0.6, 1.4, STEEL_D)
+	bx(pt, 16.28, 16.42, 2.51, 2.56, 0.6, 1.4, STEEL_D)
+	bx(pt, 16.28, 16.42, 2.04, 2.56, 1.4, 1.48, STEEL_D)
+	var cut = fposmod(PH * 4.0, 1.0)
+	var ya = 2.12 if cut > 0.12 else lerpf(2.12, 2.48, sin(PI * cut / 0.12))
+	bx(pt, 16.3, 16.4, ya - 0.03, ya + 0.03, 1.05, 1.2, Color8(220, 170, 40))
+	ln(pt, Vector3(16.35, 2.05, 1.0), Vector3(16.35, 1.5, 0.5), STEEL_L)   # sample chute
+	var home = PH < 0.10 or PH >= 0.45
+	if home:
+		cz(pt, 16.35, 1.45, 0.0, 0.45, 0.2, Color8(230, 230, 230), 8)
+	var pts = [Vector2(16.5, 1.75), Vector2(14.4, 1.75), Vector2(14.4, 0.55)]   # north of the separator's throw
+	var p = pts[0]
+	var k = 2
+	var mode = "idle"
+	if PH >= 0.10 and PH < 0.22:
+		var q = along(pts, ss(0.10, 0.22, PH))
+		p = q.p
+		k = face_k(float(q.yaw))
+		mode = "walk_%d" % (int(PH * 64.0) % 6)
+	elif PH >= 0.22 and PH < 0.28:
+		p = pts[2]
+		k = 4
+		mode = "act_0"
+	elif PH >= 0.28 and PH < 0.40:
+		var rb = pts.duplicate()
+		rb.reverse()
+		var q2 = along(rb, ss(0.28, 0.40, PH))
+		p = q2.p
+		k = face_k(float(q2.yaw))
+		mode = "walk_%d" % (int(PH * 64.0) % 6)
+	elif (PH >= 0.05 and PH < 0.10) or (PH >= 0.40 and PH < 0.45):
+		mode = "act_0"
+	fig(S, WORKER, p.x, p.y, k, mode)
+	if not home:
+		cz(pt, p.x - 0.1, p.y, 0.5, 0.9, 0.2, Color8(230, 230, 230), 8)   # carried on the west side, clear of the bins
+
+
+static func valuables_run(S: Array) -> void:
+	# the runner takes the valuables box from the picking line to the vault: picks .50-.53, walks .53-.70, hands it in
+	# at the vault door .70-.76 (its lamp green while open), walks back .76-.93
+	var pt = M.part(S, 1)
+	var pts = [Vector2(18.9, 3.65), Vector2(14.4, 3.72), Vector2(14.4, 12.15)]
+	var p = pts[0]
+	var k = 4
+	var mode = "idle"
+	var carry = false
+	if PH >= 0.50 and PH < 0.53:
+		mode = "act_0"
+		carry = PH >= 0.52
+	elif PH >= 0.53 and PH < 0.70:
+		var q = along(pts, ss(0.53, 0.70, PH))
+		p = q.p
+		k = face_k(float(q.yaw))
+		mode = "walk_%d" % (int(PH * 64.0) % 6)
+		carry = true
+	elif PH >= 0.70 and PH < 0.76:
+		p = pts[2]
+		k = 2
+		mode = "act_0"
+		carry = PH < 0.73
+	elif PH >= 0.76 and PH < 0.93:
+		var rb = pts.duplicate()
+		rb.reverse()
+		var q2 = along(rb, ss(0.76, 0.93, PH))
+		p = q2.p
+		k = face_k(float(q2.yaw))
+		mode = "walk_%d" % (int(PH * 64.0) % 6)
+	fig(S, WORKER, p.x, p.y, k, mode)
+	if carry:
+		bx(pt, p.x + 0.06, p.x + 0.16, p.y - 0.05, p.y + 0.05, 0.8, 1.05, Color8(200, 160, 40))
+	lamp(pt, CAGE[0] - 0.02, 11.6, 2.5, true, PH >= 0.70 and PH < 0.76)   # vault door: green while open for the hand-in
+
+
+static func loader_pose() -> Dictionary:
+	var dig = Vector2(18.875, 8.5)
+	var turn = Vector2(18.875, 6.8)
+	var dump = Vector2(18.875, 6.15)
+	var u = PH
+	if u < 0.15 or u >= 0.85:
+		return {"p": dig, "yaw": PI * 0.5, "bucket": 0.0}
+	if u < 0.30:
+		return {"p": dig.lerp(turn, ss(0.15, 0.30, u)), "yaw": PI * 0.5, "bucket": 0.3}
+	if u < 0.36:
+		return {"p": turn, "yaw": lerp_angle(PI * 0.5, -PI * 0.5, ss(0.30, 0.36, u)), "bucket": 0.3}
+	if u < 0.42:
+		return {"p": turn.lerp(dump, ss(0.36, 0.42, u)), "yaw": -PI * 0.5, "bucket": ss(0.36, 0.42, u)}
+	if u < 0.52:
+		return {"p": dump, "yaw": -PI * 0.5, "bucket": 1.0}
+	if u < 0.60:
+		return {"p": dump.lerp(turn, ss(0.52, 0.60, u)), "yaw": -PI * 0.5, "bucket": 1.0 - ss(0.52, 0.60, u)}
+	if u < 0.66:
+		return {"p": turn, "yaw": lerp_angle(-PI * 0.5, PI * 0.5, ss(0.60, 0.66, u)), "bucket": 0.0}
+	return {"p": turn.lerp(dig, ss(0.66, 0.85, u)), "yaw": PI * 0.5, "bucket": 0.0}
+
+
+static func loader(S: Array) -> void:
+	# skid-steer loader digs aggregate from bunker bay 2 and dumps it into the outbound skip in the aisle
+	var pt = M.part(S, 1)
+	bx(pt, 18.65, 19.1, 5.2, 5.6, 0.0, 1.1, Color8(110, 110, 100))   # outbound skip
+	bx(pt, 18.7, 19.05, 5.25, 5.55, 1.1, 1.2, C_MID)
+	var a = loader_pose()
+	var p: Vector2 = a.p
+	var T2 = M.sub(_T, w(Vector3(p.x, p.y, 0.0)), float(a.yaw))
+	var pl = M.part(S, 1)
+	L.bx(pl, T2, -1.3, 0.9, -0.8, 0.8, 0.2, 1.2, L.rp(Color8(230, 170, 40)))
+	L.bx(pl, T2, -1.1, 0.3, -0.7, 0.7, 1.2, 2.1, L.rp(Color8(60, 66, 72)))
+	var bz = 0.1 + 1.8 * float(a.bucket)
+	L.bx(pl, T2, 1.1, 1.8, -0.8, 0.8, bz, bz + 0.6, L.rp(Color8(200, 160, 40)))
+	if float(a.bucket) > 0.95 and PH >= 0.44 and PH < 0.52:
+		for k in 4:
+			var dz = fposmod(PH * 24.0 + k / 4.0, 1.0)
+			bx(pt, 18.83, 18.92, 5.38, 5.46, 1.9 - 0.7 * dz, 2.0 - 0.7 * dz, C_MID)
+
+
+static func floor_safety(S: Array) -> void:
+	var pt = M.part(S, 1)
+	# pedestrian barrier rails along the line frontage (open where the skip handler, the runner and the loader cross)
+	for seg in [[9.3, 13.8], [15.0, 18.2]]:
+		var x = seg[0]
+		while x <= seg[1] + 0.01:
+			rod(pt, Vector3(x, 4.95, 0.0), Vector3(x, 4.95, 1.1), 0.05, YEL)
+			x += 0.9
+		bx(pt, seg[0], seg[1], 4.93, 4.97, 1.05, 1.1, YEL)
+		bx(pt, seg[0], seg[1], 4.93, 4.97, 0.5, 0.55, YEL)
+	# crossing pole at the south lane: convex mirror and a traffic light (red while a vehicle crosses)
+	rod(pt, Vector3(14.92, 4.9, 0.0), Vector3(14.92, 4.9, 3.0), 0.06, STEEL_D)
+	cz(pt, 14.88, 4.9, 2.6, 2.9, 0.25, Color8(200, 210, 220), 10)
+	var veh = (PH >= 0.06 and PH < 0.2) or (PH >= 0.46 and PH < 0.62)
+	bx(pt, 14.95, 15.03, 4.86, 4.94, 2.0, 2.4, Color8(30, 30, 30))
+	cz(pt, 15.04, 4.9, 2.25 if veh else 2.05, 2.33 if veh else 2.13, 0.06, Color8(230, 60, 40) if veh else Color8(80, 220, 120), 6)
+	# fire extinguishers on stands
+	for ex in [[8.75, 3.3], [16.0, 3.35], [10.4, 6.9], [17.3, 13.3]]:
+		cz(pt, ex[0], ex[1], 0.0, 0.7, 0.15, Color8(210, 40, 30), 8)
+		bx(pt, ex[0] - 0.05, ex[0] + 0.05, ex[1] + 0.05, ex[1] + 0.07, 0.0, 1.4, Color8(210, 40, 30))
+
+
+static func dispatch_extras(S: Array) -> void:
+	var pt = M.part(S, 1)
+	bx(pt, 13.4, 13.9, 9.3, 9.8, 0.0, 1.2, Color8(150, 120, 80))   # empty pallet stack
+	for k in 8:
+		ln(pt, Vector3(13.4, 9.8, 0.15 * k), Vector3(13.9, 9.8, 0.15 * k), Color8(110, 86, 56), Vector3(0, 1, 0))
+	# strapping machine at weigh + pack: table, arch, a strap running round the pallet now and then
+	bx(pt, 13.2, 13.8, 11.3, 11.7, 0.0, 0.4, STEEL_D)
+	for ax in [13.22, 13.73]:
+		bx(pt, ax, ax + 0.05, 11.3, 11.7, 0.4, 1.7, Color8(60, 110, 170))
+	bx(pt, 13.22, 13.78, 11.3, 11.7, 1.7, 1.78, Color8(60, 110, 170))
+	bx(pt, 13.3, 13.7, 11.35, 11.65, 0.4, 0.55, Color8(150, 120, 80))
+	bx(pt, 13.31, 13.69, 11.36, 11.64, 0.55, 1.4, Color8(200, 205, 215))
+	if int(PH * 8.0) % 4 == 0:
+		ln(pt, Vector3(13.25, 11.5, 1.45), Vector3(13.75, 11.5, 1.45), Color8(240, 200, 60))
+	fig(S, WORKER, 13.4, 12.45, 4, "act_0" if int(PH * 32.0 + 5.0) % 6 < 3 else "idle")   # second packer

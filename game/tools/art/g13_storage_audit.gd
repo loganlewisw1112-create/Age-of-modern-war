@@ -142,7 +142,9 @@ func hall(k: int) -> Array:
 	var S: Array = []
 	for part in [["hopper", ST.hopper], ["crushing", ST.crushing], ["metal", ST.metal], ["overhead", ST.overhead],
 			["bunkers", ST.bunkers], ["baler", ST.baler], ["cage", ST.cage], ["store", ST.store], ["staging", ST.staging],
-			["weigh", ST.weigh], ["skip", ST.skip_handler], ["fork", ST.forklift]]:
+			["weigh", ST.weigh], ["skip", ST.skip_handler], ["fork", ST.forklift], ["breaker", ST.rock_breaker],
+			["linekit", ST.line_kit], ["sampler", ST.sampler_run], ["valuables", ST.valuables_run], ["loader", ST.loader],
+			["safety", ST.floor_safety], ["dispatch", ST.dispatch_extras]]:
 		K.REC_SRC = part[0]
 		(part[1] as Callable).call(S)
 	K.REC_SRC = "walls"
@@ -152,6 +154,8 @@ func hall(k: int) -> Array:
 	items.append(veh_box("skip handler", sp.p, float(sp.yaw), -1.4, 1.9, 0.8, 2.3 + 1.8 * float(sp.lift)))
 	var fp = ST.fork_pose()
 	items.append(veh_box("forklift", fp.p, float(fp.yaw), -1.3, 1.7 if bool(fp.load) else 0.55, 0.55, 2.4))
+	var lp = ST.loader_pose()
+	items.append(veh_box("skid-steer", lp.p, float(lp.yaw), -1.3, 1.8, 0.8, 2.1))
 	items.append([1.0, 5.0, 1.0, 5.0, 0.0, 3.0, "fixture:main lift"])
 	items.append([1.0, 3.0, 9.0, 12.0, 0.0, 1.2, "fixture:main stairs"])
 	return items
