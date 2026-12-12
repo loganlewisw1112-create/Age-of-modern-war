@@ -89,3 +89,12 @@ Views: `floor_maglev` (the 192 x 116 m platform hall, pans), `floor_maglev_rooms
   inside a server rack.
 - Seam 995 vs step median 2880, max 5988.
 - Not yet: the back rooms laid open, emergency (raid / lockdown) and shutdown states.
+
+## Security + command - layout v2 proposal (2026-12-12)
+- Owner: "research -- security floor needs much more detail and realism and functionality and more cohesive layout".
+  Research and sources: `docs/g13/security/RESEARCH_v2.md`. Layout: `tools/art/g13_security_wireframe_v2.py` ->
+  `docs/g13/security/layout_security_v2.json`, `security_wireframe_v2.png`; 13 checks pass; planted faults (a room in the
+  central-tube rock, a missing lock wall, a crate on the raid entry) are caught.
+- v1 errors found: the lift door is east (game `LIFT_LANDING`), not south; raiders come off that landing; the stairs
+  open east; v1's two west back rooms sat in the central launch tube's rock. The approved v1 main view
+  (`floor_security`) is therefore superseded once v2 is approved; it stays committed as the record.
