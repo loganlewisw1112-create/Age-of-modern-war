@@ -113,3 +113,22 @@ Views: `floor_maglev` (the 192 x 116 m platform hall, pans), `floor_maglev_rooms
 - The heavy view was drawn with the owner's local Anvil and Juggernaut model files (not in the repo; scope decision 41).
 - Rule (G13_SCOPE LOG-05, MAGLEV.md section 10): the game's maglev art must match the final items; a difference needs
   the owner's approval.
+
+## Security + command - main view redrawn to layout v2 (2026-12-12)
+- Owner approved layout v2 ("yes"). `tools/art/g13_floor_security.gd` rewritten to `layout_security_v2.json`: all 24
+  drawn rooms and the court match the JSON rectangles exactly (metres / 4, checked by script). Back rooms (CBRN plant,
+  escape shaft) are shown only as peeks through their approved tile gates [13, 14] and [16, 17].
+- Loop (32 frames): a new APC rolls off the lift over the apron's drive-over under-vehicle scanner and arch, into the
+  sally port; outer gate shut, two inspectors with mirrors; inner gate: the old APC reverses out of bay A1, the new one
+  parks; the old one reverses into the lift. Gates never both open. Crew in and out through screening (badge gates,
+  x-ray, arch, search booth, exit turnstile), the dog-leg blast tunnel, the two-door lock (one door always shut; they
+  pass inside) and the vestibule. Four manned posts, searchlight sweep, guard mount inspection, armory issue window,
+  CSC, decon attendant, aid post, comms, command post with operating picture and duty officer.
+- Figure facing corrected: k 0 = east, 2 = south, 4 = west, 6 = north (v1 assumed k 0 = north for standing figures).
+- Overlap audit `tools/art/g13_security_audit.gd` (now with vehicle boxes; a vehicle in the main lift is allowed):
+  0 problems (2.95M pairs, 192 samples). Fixed on the way: wall ends crossing at corners (segments now stop half a wall
+  short), duplicate shared walls, lock door slabs against their own lower jambs (doors now run in slots), the outbound
+  APC's turn clipping the scan arch. Self-test catches a crate in the vehicle lane and a person in a server rack.
+- Seam 7000 vs step median 8261, max 11269.
+- v1 render files renamed `floor_security_v1_*` (kept as the record). New GIFs: loop, entrance, sallyport, inner, command.
+- Not yet: back rooms laid open; emergency (raid / lockdown) and shutdown states.

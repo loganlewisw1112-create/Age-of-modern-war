@@ -109,6 +109,9 @@ func allowed(a: Array, b: Array) -> bool:
 	# a person stepping through the main lift's door (they ride it)
 	if (pa and sb.begins_with("fixture:main lift")) or (pb and sa.begins_with("fixture:main lift")):
 		return true
+	# a vehicle riding the main lift (the lift carries vehicles; its slot is inside the lift)
+	if (sa.begins_with("veh:") and sb.begins_with("fixture:main lift")) or (sb.begins_with("veh:") and sa.begins_with("fixture:main lift")):
+		return true
 	# a thing held inside another (canisters inside a glovebox, the tote inside the pass box): no surface crosses
 	if not pa and not pb and (inside(a, b) or inside(b, a)):
 		return true
@@ -136,16 +139,23 @@ func veh_box(name: String, c: Vector2, yaw: float, f0: float, f1: float, half_w:
 func hall(k: int) -> Array:
 	K.REC = []
 	var S: Array = []
-	for part in [["wall", SC.security_wall], ["lock", SC.lock], ["scan", SC.scan_line],
-			["gp1", func(S2): SC.sangar(S2, SC.GP1, "s", 6.5)], ["gp2", func(S2): SC.sangar(S2, SC.GP2, "n", 4.5)],
-			["gp3", SC.overwatch], ["gatehouse", SC.gatehouse], ["traffic", SC.traffic], ["cp", SC.command_post],
-			["comms", SC.comms], ["seccon", SC.security_control], ["armory", SC.armory], ["ready", SC.ready_room],
-			["qrf", SC.qrf_run], ["court", SC.court_kit]]:
+	for part in [["court", SC.court], ["p1", func(S2): SC.sangar(S2, SC.P1, "n", Vector2(5.05, 3.0))],
+			["p2", func(S2): SC.sangar(S2, SC.P2, "n", Vector2(3.5, 10.5))], ["p3", SC.overwatch], ["gatehouse", SC.gatehouse],
+			["sally", SC.sally_port], ["screening", SC.screening], ["tunnel", SC.tunnel], ["lock", SC.lock],
+			["traffic", SC.traffic], ["bays", SC.bays], ["ready", SC.ready_room], ["armory", SC.armory], ["qrf", SC.qrf_run],
+			["vestibule", SC.vestibule], ["holding", SC.holding], ["decon", SC.decon], ["mount", SC.guard_mount],
+			["csc", SC.security_control], ["rest", SC.guard_rest], ["aid", SC.aid_post], ["comms", SC.comms],
+			["cp", SC.command_post], ["corridors", SC.corridors]]:
 		K.REC_SRC = part[0]
 		(part[1] as Callable).call(S)
 	K.REC_SRC = "walls"
-	SC.wall_services(S, [[14, 15], [18, 19]], [[2, 3], [10, 11]], false)
+	SC.wall_services(S, [[13, 14], [16, 17]], [], false)
 	var items = solids(K.REC)
+	var vi = SC.vin_pose()
+	var vo = SC.vout_pose()
+	items.append(veh_box("apc in", vi.p, float(vi.yaw), -3.8, 3.5, 1.72, 3.0))
+	items.append(veh_box("apc out", vo.p, float(vo.yaw), -3.8, 3.5, 1.72, 3.0))
+	items.append(veh_box("apc parked A2", SC.VBAY_A2, 0.0, -3.8, 3.5, 1.72, 3.0))
 	items.append([1.0, 5.0, 1.0, 5.0, 0.0, 3.0, "fixture:main lift"])
 	items.append([1.0, 3.0, 9.0, 12.0, 0.0, 1.2, "fixture:main stairs"])
 	return items
@@ -164,10 +174,10 @@ func _init() -> void:
 		K.PH = ph
 		K._T = K.M.pose(K.ORG, 0.0)
 		var it = hall(k)
-		if selftest:   # deliberate faults: a crate on the inbound walkway (all loop), a person inside the server rack (one sample)
-			it.append([5.0, 5.3, 6.0, 6.3, 0.0, 0.8, "selftest:crate on the walkway"])
+		if selftest:   # deliberate faults: a crate in the sally port's in lane (the APC drives into it), a person inside a server rack (one sample)
+			it.append([8.0, 8.3, 2.5, 2.8, 0.0, 0.8, "selftest:crate in the vehicle lane"])
 			if k == 40:
-				it.append([14.0, 14.1, 7.1, 7.2, 0.0, 1.8, "selftest_in_rack:person"])
+				it.append([12.0, 12.1, 11.95, 12.05, 0.0, 1.8, "selftest_in_rack:person"])
 		samples.append(it)
 		var seen = {}
 		for bb in it:
