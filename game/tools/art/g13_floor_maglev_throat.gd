@@ -3,7 +3,7 @@ extends "res://tools/art/g13_floor_maglev.gd"
 ## The single link track comes in through the cavern's west portal (r 72) and fans out to the three hall tracks - A1
 ## (r 33.1), A2 (r 78.9) and the bypass BY (r 110.4) - over a 200 m throat cavern west of the hall (f -200..0 m).
 ## Two bending-beam switches (Transrapid-style: a 50 m steel trough section flexes sideways on hydraulic drives):
-##   S1 at f -195..-145 sends a train to BY or on along the main; S2 at f -140..-105 sends it to A1 or A2. Each
+##   S1 at f -195..-145 sends a train to BY or on along the main; S2 at f -140..-90 sends it to A1 or A2. Each
 ##   throws about 5 m at its free end (Transrapid's low-speed switch: 78 m, 3.65 m), then fixed curves fan out.
 ## The trough is laid on the cavern floor here (its walls stand 1.1 m); the hall's west wall (f 0, near edge) is cut
 ## low with its three track portals.
@@ -17,7 +17,7 @@ const FV := -200.0    # world f at view tile x 0 (the cavern's west portal wall)
 const RV := 24.0      # world r at view tile y 0
 const L0 := 72.0      # the single link's r
 const S1 := [-195.0, -145.0]
-const S2 := [-140.0, -105.0]   # throws about 5 m at its end, as S1: just enough to clear the next trough
+const S2 := [-140.0, -90.0]   # throws about 5 m at its end, as S1: just enough to clear the next trough
 const CE := -10.0     # every branch is on its hall track by here
 
 
