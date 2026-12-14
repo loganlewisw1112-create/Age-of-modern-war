@@ -1,0 +1,12 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://bin/rts_core.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://bin/rts_core.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://bin/rts_core.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+{"building_ids":["a_aw_skyforge","a_aw_sf_flightline","a_aw_sf_heavy_works","a_aw_sf_recon_lab","a_aw_sf_logistics_dock","a_aw_sf_dev_lab","a_aw_sf_capstone_pad","a_aw_sf_orbital_gantry"],"buildings":8,"core_gameplay_defs":28,"orphan_art":["a_aw_flail","a_aw_mantaray","a_aw_swiftlance","a_aw_ravager","a_aw_kestrel","a_aw_hammerhead","a_aw_chimera","a_aw_stonefall","a_aw_glare","a_aw_nightjar","a_aw_spindle","a_aw_faraday","a_aw_pinpoint","a_aw_veil","a_aw_pathmaker","a_aw_canopy","a_aw_meteor","a_aw_lodestar","a_aw_zenith","a_aw_overlord","a_aw_skyforge","a_aw_sf_flightline","a_aw_sf_heavy_works","a_aw_sf_recon_lab","a_aw_sf_logistics_dock","a_aw_sf_dev_lab","a_aw_sf_capstone_pad","a_aw_sf_orbital_gantry"],"orphan_defs":[],"production":20,"role_gaps":["infantry@7:missing_def:rifle_squad","antitank@7:missing_def:at_team","infantry@8:missing_def:rifle_squad","antitank@8:missing_def:at_team","infantry@9:missing_def:rifle_squad","antitank@9:missing_def:at_team","infantry@10:missing_def:rifle_squad","antitank@10:missing_def:at_team"],"unit_ids":["a_aw_flail","a_aw_mantaray","a_aw_swiftlance","a_aw_ravager","a_aw_kestrel","a_aw_hammerhead","a_aw_chimera","a_aw_stonefall","a_aw_glare","a_aw_nightjar","a_aw_spindle","a_aw_faraday","a_aw_pinpoint","a_aw_veil","a_aw_pathmaker","a_aw_canopy","a_aw_meteor","a_aw_lodestar","a_aw_zenith","a_aw_overlord"],"units":20}
+CORE_GAMEPLAY_DEFS 28
+ORPHANS 0
+ROLE_GAPS 8
