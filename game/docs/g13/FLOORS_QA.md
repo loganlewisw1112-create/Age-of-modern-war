@@ -132,3 +132,31 @@ Views: `floor_maglev` (the 192 x 116 m platform hall, pans), `floor_maglev_rooms
 - Seam 7000 vs step median 8261, max 11269.
 - v1 render files renamed `floor_security_v1_*` (kept as the record). New GIFs: loop, entrance, sallyport, inner, command.
 - Not yet: back rooms laid open; emergency (raid / lockdown) and shutdown states.
+
+## Security + command - back rooms, emergency (raid lockdown) and shutdown (2026-12-14)
+- Six views now: floor_security, floor_security_rooms, and each in emergency and shutdown
+  (`tools/art/g13_floor_security{,_rooms}{,_emergency,_shutdown}.gd`). The run view is pixel-identical to commit dff9ee8c.
+- Back rooms (`g13_floor_security_rooms.gd`) at the layout v2 rectangles exactly (script check): CBRN filter plant
+  (intake blast valve, pre-filter, 3 gas filter units, bypass damper, duty + standby fans, overpressure panel) and escape
+  shaft + cable vault (caged-ladder shaft behind an armoured door, gland plate, 3 cable tray tiers, switchboard, gas
+  bottles). Corridors drawn at the whole-tile gates [13, 14] / [16, 17] (layout: 12.5-13.5 / 16.5-17.5 tiles) because the
+  renderer's wall gates are whole tiles. The cut runs x 44-82 m: clear of the Basilisk ramp (to 44 m) and the Seraph tube
+  (from 82 m). The rock east of the cut stands at wall height and hides the escape room's east end, so the shaft sits at
+  the room's west end by its door and the vault's contents stay west of x 18.6 tiles.
+- Emergency (raid lockdown): gates and lock doors shut (gatehouse LOCKDOWN lamp, lock interlock both red), strobes,
+  sirens flash; every post aims on the lift door / raid entry, searchlight held on the landing; screening closed, its two
+  guards cover the doors; QRF stacked at its APC, an ammunition runner from the armory window; inner line (2 guards) in
+  spine A on the vestibule door; 2 crew masked in the vestibule; relief on guard mount faces the door; decon made ready;
+  CSC lift/court feeds flagged red; command post full and busy, the raid flagged on the picture. Back rooms: CBRN plant
+  in filtered mode (bypass shut, both fans), the escape door unlocked and held by a guard.
+- Shutdown (night watch / maintenance): APCs parked, gates locked out and tagged, lock doors shut; P1, tower and one
+  gatehouse guard only (P2 and screening empty); outer lock door's ram isolated and tagged with a fitter and service
+  cart; amber beacons; the night sergeant's round (spine A - link - spine B and back); CSC 1 operator, command post 2
+  consoles + the watch officer. Back rooms: duty fan runs, standby fan locked out, filter unit 3's cartridge out on a
+  trolley; switchboard isolated and tagged, a jointer splicing on the tray.
+- New figure poses `aim` and `aim_c` in g7_cn_fig.gd (added names only; no existing art changes).
+- Audit (`g13_security_audit.gd`, 6 views x 192 samples): 0 problems (14.7M pairs); state rules (lockdown + shutdown:
+  no gate or lock door opens, no vehicle moves): 0 breaks. Self-test catches all 5 planted faults across 4 views.
+  Fixed on the way: shutdown tag in the tunnel wall, filter trolley on the duty fan, escape room hidden by the rock.
+- Seams (seam / median / max): rooms 7083/8423/11458, emergency 4018/3707/4209, rooms emergency 4746/4104/4937,
+  shutdown 2265/3169/4209, rooms shutdown 2835/3704/4779 - all OK.

@@ -55,6 +55,11 @@ static func pose(fname: String) -> Dictionary:
 				p.nade = 1
 			"crouch":
 				p.crouch = 0.45
+			"aim":   # G13: weapon up and aimed, no shot (a guard covering a door)
+				p.arms = "aim"
+			"aim_c":   # G13: crouched and aimed, no shot
+				p.arms = "aim"
+				p.crouch = 0.45
 			"prone":
 				p.tilt = 1.5
 				p.arms = "paim"

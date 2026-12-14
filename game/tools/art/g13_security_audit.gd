@@ -1,10 +1,13 @@
 extends SceneTree
-## G13 security + command floor overlap audit: floor_security, 192 samples per loop (method: tools/art/g13_lab_audit.gd).
+## G13 security + command floor overlap audit: floor_security and floor_security_rooms in all three states (run,
+## emergency = raid lockdown, shutdown), 192 samples per loop (method: tools/art/g13_lab_audit.gd). Also checks the
+## state rules: in lockdown and shutdown neither sally-port gate nor either lock door ever opens and no vehicle moves.
 ## Every solid box, cylinder, upright rod and figure the floor draws, checked pairwise in 3D; the two people through the
 ## blast lock, the QRF runner, the duty officer and both blast doors move.
 ##   godot --headless --path . -s tools/art/g13_security_audit.gd [-- --selftest]
 const K = preload("res://tools/art/g13_floor_kit.gd")
 const SC = preload("res://tools/art/g13_floor_security.gd")
+const SR = preload("res://tools/art/g13_floor_security_rooms.gd")
 
 const EPS := 0.02
 const EPSZ := 0.04
@@ -140,7 +143,7 @@ func hall(k: int) -> Array:
 	K.REC = []
 	var S: Array = []
 	for part in [["court", SC.court], ["p1", func(S2): SC.sangar(S2, SC.P1, "n", Vector2(5.05, 3.0))],
-			["p2", func(S2): SC.sangar(S2, SC.P2, "n", Vector2(3.5, 10.5))], ["p3", SC.overwatch], ["gatehouse", SC.gatehouse],
+			["p2", func(S2): SC.sangar(S2, SC.P2, "n", Vector2(3.5, 10.5), Vector2(6.2, 4.2), false)], ["p3", SC.overwatch], ["gatehouse", SC.gatehouse],
 			["sally", SC.sally_port], ["screening", SC.screening], ["tunnel", SC.tunnel], ["lock", SC.lock],
 			["traffic", SC.traffic], ["bays", SC.bays], ["ready", SC.ready_room], ["armory", SC.armory], ["qrf", SC.qrf_run],
 			["vestibule", SC.vestibule], ["holding", SC.holding], ["decon", SC.decon], ["mount", SC.guard_mount],
@@ -154,10 +157,26 @@ func hall(k: int) -> Array:
 	var vi = SC.vin_pose()
 	var vo = SC.vout_pose()
 	items.append(veh_box("apc in", vi.p, float(vi.yaw), -3.8, 3.5, 1.72, 3.0))
-	items.append(veh_box("apc out", vo.p, float(vo.yaw), -3.8, 3.5, 1.72, 3.0))
+	if SC.running():
+		items.append(veh_box("apc out", vo.p, float(vo.yaw), -3.8, 3.5, 1.72, 3.0))
 	items.append(veh_box("apc parked A2", SC.VBAY_A2, 0.0, -3.8, 3.5, 1.72, 3.0))
 	items.append([1.0, 5.0, 1.0, 5.0, 0.0, 3.0, "fixture:main lift"])
 	items.append([1.0, 3.0, 9.0, 12.0, 0.0, 1.2, "fixture:main stairs"])
+	return items
+
+
+func rooms(k: int) -> Array:
+	var items = hall(k)
+	K.REC = []
+	var S: Array = []
+	var st = SC.STATE
+	var t: Array = SR.spec().tubes   # spec() resets the state to run: put it back
+	SC.STATE = st
+	K.REC_SRC = "north"
+	SR._north(S, t[1])
+	items.append_array(solids(K.REC))
+	for r in [[10.5, 11.0, -7.0, -1.0], [11.0, 20.5, -7.5, -7.0], [20.5, 21.0, -7.0, -1.0]]:
+		items.append([r[0], r[1], r[2], r[3], 0.0, 7.0, "fixture:rock face"])
 	return items
 
 
@@ -165,37 +184,59 @@ func _init() -> void:
 	var selftest = OS.get_cmdline_user_args().has("--selftest")
 	K.REC_ON = true
 	K.REC_ONLY = true
+	var rule_breaks: Array = []
+	for vs in [["security", "run"], ["security_rooms", "run"], ["security", "emergency"], ["security_rooms", "emergency"], ["security", "shutdown"], ["security_rooms", "shutdown"]]:
+		var view: String = vs[0] + "/" + vs[1]
+		SC.STATE = vs[1]
+		var samples: Array = []
+		var count = {}
+		var v0 = null
+		for k in N:
+			var ph = float(k) / float(N)
+			K.PH = ph
+			K._T = K.M.pose(K.ORG, 0.0)
+			var it = hall(k) if vs[0] == "security" else rooms(k)
+			if vs[1] != "run":   # state rules
+				var op = SC.gate_open("outer") + SC.gate_open("inner") + SC.door_open("outer") + SC.door_open("inner")
+				if op > 0.0:
+					rule_breaks.append("%s s%d: a gate or lock door opens (%.3f)" % [view, k, op])
+				var vp = SC.vin_pose()
+				if v0 == null:
+					v0 = vp
+				elif vp.p != v0.p or float(vp.yaw) != float(v0.yaw):
+					rule_breaks.append("%s s%d: a vehicle moves" % [view, k])
+			if selftest and view == "security/run":   # deliberate faults: a crate in the sally port's in lane (the APC drives into it), a person inside a server rack (one sample)
+				it.append([8.0, 8.3, 2.5, 2.8, 0.0, 0.8, "selftest:crate in the vehicle lane"])
+				if k == 40:
+					it.append([12.0, 12.1, 11.95, 12.05, 0.0, 1.8, "selftest_in_rack:person"])
+			if selftest and view == "security_rooms/run" and k == 60:   # a person inside a filter unit
+				it.append([13.65, 13.75, -5.67, -5.57, 0.5, 2.3, "selftest_in_filter:person"])
+			if selftest and view == "security/emergency":   # a crate on the ammunition runner's lane
+				it.append([15.0, 15.3, 3.65, 3.95, 0.0, 0.8, "selftest:crate in the runner lane"])
+			if selftest and view == "security/shutdown":   # a crate on the night sergeant's round
+				it.append([15.0, 15.3, 10.35, 10.65, 0.0, 0.8, "selftest:crate on the round"])
+			samples.append(it)
+			var seen = {}
+			for bb in it:
+				seen[key(bb)] = true
+			for kk in seen:
+				count[kk] = int(count.get(kk, 0)) + 1
+		statics = {}
+		for kk in count:
+			if int(count[kk]) == N:
+				statics[kk] = true
+		for k in N:
+			scan(view, k, samples[k])
 	SC.STATE = "run"
-	var view = "security"
-	var samples: Array = []
-	var count = {}
-	for k in N:
-		var ph = float(k) / float(N)
-		K.PH = ph
-		K._T = K.M.pose(K.ORG, 0.0)
-		var it = hall(k)
-		if selftest:   # deliberate faults: a crate in the sally port's in lane (the APC drives into it), a person inside a server rack (one sample)
-			it.append([8.0, 8.3, 2.5, 2.8, 0.0, 0.8, "selftest:crate in the vehicle lane"])
-			if k == 40:
-				it.append([12.0, 12.1, 11.95, 12.05, 0.0, 1.8, "selftest_in_rack:person"])
-		samples.append(it)
-		var seen = {}
-		for bb in it:
-			seen[key(bb)] = true
-		for kk in seen:
-			count[kk] = int(count.get(kk, 0)) + 1
-	statics = {}
-	for kk in count:
-		if int(count[kk]) == N:
-			statics[kk] = true
-	for k in N:
-		scan(view, k, samples[k])
 	K.REC_ON = false
 	K.REC_ONLY = false
 	var tally = {"MOVING": 0, "CROSS": 0, "DEEP": 0}
 	for pk in found:
 		tally[String(found[pk]).split(" ")[0]] += 1
-	print("SECURITY AUDIT samples %d, pairs checked %d, problems %d (moving %d, cross %d, deep %d)" % [N, checked, found.size(), tally.MOVING, tally.CROSS, tally.DEEP])
+	print("SECURITY AUDIT 6 views, samples %d, pairs checked %d, problems %d (moving %d, cross %d, deep %d)" % [N, checked, found.size(), tally.MOVING, tally.CROSS, tally.DEEP])
+	print("STATE RULES (lockdown + shutdown: gates and lock doors shut, no vehicle moves): %d breaks" % rule_breaks.size())
+	for rb in rule_breaks.slice(0, 20):
+		print("  " + String(rb))
 	var vals = found.values()
 	vals.sort()
 	for v in vals.slice(0, 300):

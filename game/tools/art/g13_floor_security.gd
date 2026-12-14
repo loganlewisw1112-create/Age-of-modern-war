@@ -88,6 +88,10 @@ const DECONP := {"role": "scale", "weapon": "none", "wlen": 0.4, "pack": "none",
 	"plate": Color8(70, 90, 64), "helm": Color8(60, 64, 60), "visor": Color8(40, 44, 44), "boot": Color8(30, 30, 30),
 	"head": "full", "bulk": 2.4, "web": Color8(70, 90, 64)}   # decon attendant in protective suit and mask
 
+const CREWM := {"role": "scale", "weapon": "none", "wlen": 0.4, "pack": "none", "suit": Color8(110, 104, 92),
+	"plate": Color8(90, 84, 72), "helm": Color8(60, 64, 60), "visor": Color8(40, 44, 44), "boot": Color8(40, 40, 40),
+	"head": "full", "bulk": 2.0, "web": Color8(90, 84, 72)}   # crew in a respirator (lockdown)
+
 const VEH = preload("res://tools/art/g12_roster_models_veh.gd")
 
 ## Floor state ("run" only in this pass; emergency / shutdown views come next).
@@ -96,6 +100,26 @@ static var STATE = "run"
 
 static func running() -> bool:
 	return STATE == "run"
+
+
+static func em() -> bool:   # EMERGENCY: raid alarm, the floor in lockdown
+	return STATE == "emergency"
+
+
+static func sd() -> bool:   # SHUTDOWN: stand-down / maintenance night, skeleton watch
+	return STATE == "shutdown"
+
+
+static func strobe(pt: Dictionary, x: float, y: float, z: float) -> void:
+	cz(pt, x, y, z, z + 0.15, 0.1, Color8(200, 30, 20), 8)
+	var on = 0.5 + 0.5 * cos(TAU * (PH * 8.0 + x * 0.13 + y * 0.07))
+	glow(pt, Vector3(x, y, z + 0.1), 1.4, Color(1.0, 0.15, 0.1, 0.12 + 0.3 * on))
+
+
+static func tag(pt: Dictionary, x: float, y: float, z: float, nrm := Vector3(0, 1, 0)) -> void:
+	# a lockout padlock and red tag on an isolator
+	bx(pt, x - 0.05, x + 0.05, y - 0.02, y + 0.02, z, z + 0.16, RED)
+	cz(pt, x, y, z + 0.16, z + 0.22, 0.03, Color8(220, 200, 60), 6)
 
 
 static func face(x: float, y: float, tx: float, ty: float) -> int:
@@ -201,7 +225,7 @@ static func floor_of(pt: Dictionary, r: Array, col: Color) -> void:
 static func _hall_build(S: Array) -> void:
 	court(S)
 	sangar(S, P1, "n", Vector2(5.05, 3.0))
-	sangar(S, P2, "n", Vector2(3.5, 10.5))
+	sangar(S, P2, "n", Vector2(3.5, 10.5), Vector2(6.2, 4.2), false)
 	overwatch(S)
 	gatehouse(S)
 	sally_port(S)
@@ -256,12 +280,16 @@ static func _labels_sec() -> void:
 
 # ------------------------------------------------------------------ door / gate timing (0 shut .. 1 open)
 static func door_open(which: String) -> float:
+	if not running():   # lockdown (emergency) and shutdown: both lock doors stay shut
+		return 0.0
 	if which == "outer":
 		return ss(0.38, 0.44, PH) - ss(0.52, 0.58, PH)
 	return ss(0.20, 0.26, PH) - ss(0.32, 0.38, PH) + ss(0.58, 0.64, PH) - ss(0.72, 0.78, PH)
 
 
 static func gate_open(which: String) -> float:
+	if not running():   # lockdown and shutdown: both sally-port gates stay shut
+		return 0.0
 	if which == "outer":
 		return ss(0.02, 0.08, PH) - ss(0.20, 0.26, PH) + ss(0.78, 0.82, PH) - ss(0.95, 1.0, PH)
 	return ss(0.48, 0.52, PH) - ss(0.70, 0.76, PH)
@@ -277,9 +305,18 @@ static func court(S: Array) -> void:
 	cz(pt, 3.08, 10.5, 2.6, 2.8, 0.15, Color8(200, 60, 40), 8)  # and over the stair door
 	for cam in [[0.1, 5.2], [6.9, 11.9], [9.45, 4.2]]:            # cameras
 		bx(pt, cam[0] - 0.06, cam[0] + 0.06, cam[1] - 0.06, cam[1] + 0.06, 3.3, 3.45, Color8(40, 44, 48))
+	if em():   # raid alarm: the sirens flash, strobes across the floor
+		for sp in [[5.08, 3.6, 3.55], [3.08, 10.5, 2.85]]:
+			glow(pt, Vector3(sp[0], sp[1], sp[2]), 1.8, Color(1.0, 0.15, 0.1, 0.25 + 0.3 * (0.5 + 0.5 * cos(TAU * PH * 8.0))))
+		for sp in [[6.0, 0.12, 4.4], [9.5, 0.12, 7.2], [15.5, 0.12, 4.4], [0.12, 9.0, 4.4], [12.0, 4.45, 4.2], [12.5, 7.95, 3.0],
+				[16.0, 10.95, 3.4], [19.9, 6.0, 2.6]]:
+			strobe(pt, sp[0], sp[1], sp[2])
+	if sd():   # stand-down: amber beacons where work is isolated
+		for sp in [[9.5, 0.12, 7.2], [12.0, 4.45, 4.2]]:
+			beacon(pt, sp[0], sp[1], sp[2])
 
 
-static func sangar(S: Array, r: Array, front: String, look: Vector2) -> void:
+static func sangar(S: Array, r: Array, front: String, look: Vector2, raid := Vector2(5.6, 3.0), manned_sd := true) -> void:
 	# a covered fighting position: concrete walls with a firing slit all round, corner posts, camouflage net (no roof
 	# slab: roof-off view), the entry gap in the back wall; one guard behind the front wall sweeping his arc
 	var pt = M.part(S, 1)
@@ -305,6 +342,11 @@ static func sangar(S: Array, r: Array, front: String, look: Vector2) -> void:
 	pg(pt, [Vector3(x0, y0, 2.1), Vector3(x1, y0, 2.1), Vector3(x1, y1, 2.1), Vector3(x0, y1, 2.1)], Color(0.35, 0.4, 0.3, 0.3))
 	var gx = mx
 	var gy = fy + 0.3 if front == "n" else fy - 0.3
+	if em():   # lockdown: weapon up on the raid's way in
+		fig(S, GUARD_SEC, gx, gy, face(gx, gy, raid.x, raid.y), "aim")
+		return
+	if sd() and not manned_sd:   # skeleton watch: this post stands empty
+		return
 	var k0 = face(gx, gy, look.x, look.y)
 	var q = int(PH * 4.0) % 4
 	fig(S, GUARD_SEC, gx, gy, k0 if q % 2 == 0 else posmod(k0 + (1 if q == 1 else -1), 8), "idle")
@@ -329,9 +371,11 @@ static func overwatch(S: Array) -> void:
 	cz(pt, 1.35, 6.4, 3.6, 3.85, 0.25, Color8(220, 220, 210), 10)
 	var a = 0.5 - 0.5 * cos(TAU * PH)
 	var spot = Vector2(5.8, 3.4).lerp(Vector2(4.5, 11.0), a)   # landing -> court -> stair foot and back
-	glow(pt, Vector3(spot.x, spot.y, 0.05), 3.0, Color(1.0, 0.95, 0.75, 0.22))
+	if em():   # lockdown: the light is held on the lift door
+		spot = Vector2(5.6, 3.0)
+	glow(pt, Vector3(spot.x, spot.y, 0.05), 3.0, Color(1.0, 0.95, 0.75, 0.4 if em() else 0.22))
 	ln(pt, Vector3(1.35, 6.4, 3.75), Vector3(spot.x, spot.y, 0.05), Color(1.0, 0.95, 0.75, 0.25))
-	fig(S, GUARD_SEC, 1.1, 6.75, face(1.1, 6.75, spot.x, spot.y), "idle", 2.55)
+	fig(S, GUARD_SEC, 1.1, 6.75, face(1.1, 6.75, spot.x, spot.y), "aim" if em() else "idle", 2.55)
 
 
 static func gatehouse(S: Array) -> void:
@@ -356,13 +400,23 @@ static func gatehouse(S: Array) -> void:
 	lamp(pt, 8.9, 5.57, 0.86, true, door_open("inner") > 0.02)
 	cz(pt, 9.15, 5.65, 0.86, 0.9, 0.04, Color8(230, 60, 40), 6)   # duress button
 	var busy = gate_open("outer") > 0.01 and gate_open("outer") < 0.99 or gate_open("inner") > 0.01 and gate_open("inner") < 0.99
+	if em():   # lockdown: gates and lock doors locked from here, the radio net to security control
+		fig(S, GUARD_SEC, 8.8, 4.65, 6, "act_0" if int(PH * 16.0) % 2 == 0 else "idle")
+		fig(S, GUARD_SEC, 8.8, 5.35, 2, "act_0")
+		lamp(pt, 9.2, 4.43, 0.86, int(PH * 8.0) % 2 == 0, false)   # LOCKDOWN lamp
+		return
+	if sd():   # one on the booth overnight
+		fig(S, GUARD_SEC, 8.8, 4.65, 6, "idle")
+		return
 	fig(S, GUARD_SEC, 8.8, 4.65, 6, "act_0" if busy else "idle")   # facing the gate panel (north)
 	fig(S, GUARD_SEC, 8.8, 5.35, 2, "act_0" if door_open("outer") + door_open("inner") > 0.02 else "idle")
 
 
 # ------------------------------------------------------------------ vehicle sally port
 static func vin_pose() -> Dictionary:
-	# the new APC: lift slot -> trap (inspected) -> bay A1
+	# the new APC: lift slot -> trap (inspected) -> bay A1 (lockdown and shutdown: parked in A1)
+	if not running():
+		return {"p": VBAY_A1, "yaw": 0.0}
 	var u = PH
 	if u < 0.08:
 		return {"p": VSLOT, "yaw": 0.0}
@@ -418,7 +472,7 @@ static func sally_port(S: Array) -> void:
 	# on the lift apron (layout v2): a drive-over under-vehicle scanner plate in the in lane and an overhead scan arch;
 	# the APC is scanned as it rolls off the lift, and the images come up on the inspection console in the trap
 	var a = vin_pose()
-	var drive = PH >= 0.08 and PH < 0.20 and a.p.x > 4.6 and a.p.x < 8.0
+	var drive = running() and PH >= 0.08 and PH < 0.20 and a.p.x > 4.6 and a.p.x < 8.0
 	bx(pt, 5.6, 7.2, 2.25, 2.95, 0.0, 0.03, Color8(60, 64, 70))
 	if drive:
 		var sxp = clampf(a.p.x, 5.6, 7.2)
@@ -428,13 +482,23 @@ static func sally_port(S: Array) -> void:
 	bx(pt, 6.55, 6.65, 2.05, 3.2, 3.4, 3.55, Color8(200, 204, 206))
 	if drive:
 		glow(pt, Vector3(6.6, 2.6, 3.4), 0.5, Color(0.3, 1.0, 0.4, 0.5))
-	var scan = PH >= 0.28 and PH < 0.48   # the mirror inspection in the trap, both gates shut
+	var scan = running() and PH >= 0.28 and PH < 0.48   # the mirror inspection in the trap, both gates shut
 	bx(pt, 10.9, 11.3, 3.55, 3.8, 0.0, 1.1, C_DESK)
 	pg(pt, [Vector3(10.95, 3.549, 0.9), Vector3(11.25, 3.549, 0.9), Vector3(11.25, 3.549, 1.08), Vector3(10.95, 3.549, 1.08)], C_SCRN if scan else Color8(40, 50, 60), Vector3(0, -1, 0))
 	# the two APCs
-	var b = vout_pose()
 	apc_at(S, a.p, float(a.yaw))
-	apc_at(S, b.p, float(b.yaw))
+	if running():   # the outbound APC is only on this floor while the swap runs
+		var b = vout_pose()
+		apc_at(S, b.p, float(b.yaw))
+	if sd():   # both gates locked out for the night
+		for gx in [7.5, 11.5]:
+			tag(pt, gx + 0.1, 3.7, 1.2, Vector3(1, 0, 0))
+	if em():   # the trap is empty and sealed; the inspectors cover the outer gate from the console end
+		fig(S, INSPECT, 10.78, 3.7, 4, "act_0" if int(PH * 16.0) % 4 == 0 else "idle")
+		fig(S, INSPECT, 10.6, 3.2, 4, "idle")
+		return
+	if sd():
+		return
 	# inspectors: one walks round the stopped APC with a mirror, one at the console
 	if scan:
 		var loop = [Vector2(8.3, 1.9), Vector2(10.85, 1.9), Vector2(10.85, 3.35), Vector2(8.3, 3.35), Vector2(8.3, 1.9)]
@@ -459,26 +523,32 @@ static func screening(S: Array) -> void:
 			rod(pt, Vector3(qx, qy, 0.0), Vector3(qx, qy, 0.95), 0.03, STEEL_D)
 	for ty in [7.05, 7.95]:   # badge turnstiles (waist-high gates either side of the lane)
 		bx(pt, 7.85, 8.0, ty - 0.08, ty + 0.08, 0.0, 1.0, Color8(60, 66, 72))
-	var badge = PH >= 0.15 and PH < 0.17
+	var badge = running() and PH >= 0.15 and PH < 0.17
 	lamp(pt, 7.92, 7.13, 1.0, true, badge)
 	bx(pt, 8.1, 8.7, 6.58, 6.85, 0.0, 1.1, Color8(200, 204, 206))   # bag x-ray, the screener's screen
-	for k in 3:
-		var u = fposmod(PH * 4.0 + k / 3.0, 1.0)
+	for k in 3:   # bags on the belt (the belt stops in lockdown and shutdown)
+		var u = fposmod((PH if running() else 0.0) * 4.0 + k / 3.0, 1.0)
 		ln(pt, Vector3(8.11 + 0.58 * u, 6.71, 0.7), Vector3(8.13 + 0.58 * u, 6.71, 0.7), Color8(40, 40, 40))
 	bx(pt, 8.1, 8.14, 6.6, 6.82, 1.1, 1.4, Color8(40, 44, 48))
 	for py in [7.05, 7.95]:   # walk-through metal detector arch
 		rod(pt, Vector3(8.95, py, 0.0), Vector3(8.95, py, 2.1), 0.06, Color8(200, 204, 206))
 	bx(pt, 8.92, 8.98, 7.05, 7.95, 2.1, 2.25, Color8(200, 204, 206))
-	if PH >= 0.18 and PH < 0.21:
+	if running() and PH >= 0.18 and PH < 0.21:
 		glow(pt, Vector3(8.95, 7.5, 2.2), 0.6, Color(0.3, 1.0, 0.4, 0.6))
 	bx(pt, 9.05, 9.45, 6.55, 6.95, 0.0, 2.0, Color8(90, 110, 130))   # search booth (curtained)
 	rod(pt, Vector3(8.4, 8.9, 0.0), Vector3(8.4, 8.9, 2.2), 0.05, STEEL_D)   # full-height exit turnstile on the out lane
 	bx(pt, 8.25, 8.55, 8.32, 9.95, 2.2, 2.3, STEEL_D)
-	var ra = TAU * 0.25 * ss(0.62, 0.65, PH)
+	var ra = TAU * 0.25 * ss(0.62, 0.65, PH) if running() else 0.0
 	for arm in 3:
 		for az in [0.5, 1.0, 1.5]:
 			var aa = ra + TAU * arm / 3.0
 			ln(pt, Vector3(8.4, 8.9, az), Vector3(8.4 + 0.2 * cos(aa), 8.9 + 0.2 * sin(aa), az), STEEL_L)
+	if em():   # lockdown: screening closed, both guards cover the two doors from the court
+		fig(S, GUARD_SEC, 8.4, 6.95, face(8.4, 6.95, 7.0, 7.5), "aim")
+		fig(S, GUARD_SEC, 9.25, 7.2, face(9.25, 7.2, 7.0, 9.0), "aim_c")
+		return
+	if sd():   # closed for the night: nobody in the hall
+		return
 	fig(S, GUARD_SEC, 8.4, 6.95, 6, "act_0" if PH >= 0.14 and PH < 0.19 else "idle")   # screener at the x-ray
 	fig(S, GUARD_SEC, 9.25, 7.2, face(9.25, 7.2, 8.95, 7.5), "idle")                    # search guard by the arch
 
@@ -521,8 +591,12 @@ static func lock(S: Array) -> void:
 		ln(pt, Vector3(x0 + 0.1, 7.95, 1.0), Vector3(x0 + 0.1, y0 + 1.5, 1.0), Color8(60, 110, 170))   # hydraulic ram
 		lamp(pt, x0 + 0.1, 4.45, 4.0, true, o > 0.98)
 	bx(pt, 11.75, 12.25, 4.5, 4.54, 1.4, 1.9, Color8(60, 66, 72))   # interlock panel: never both green
-	lamp(pt, 11.85, 4.55, 1.6, true, door_open("outer") < 0.02)
-	lamp(pt, 12.15, 4.55, 1.6, true, door_open("inner") < 0.02)
+	lamp(pt, 11.85, 4.55, 1.6, true, door_open("outer") < 0.02 and not em())   # lockdown: both red - sealed
+	lamp(pt, 12.15, 4.55, 1.6, true, door_open("inner") < 0.02 and not em())
+	if sd():   # the outer door's hydraulics are serviced overnight: ram isolated and tagged, a fitter at the slab
+		tag(pt, 11.2, 4.77, 1.4)   # on the ram's isolation valve, the lock side of the jamb
+		bx(pt, 11.15, 11.45, 6.05, 6.35, 0.0, 0.35, Color8(60, 110, 170))   # hydraulic service cart
+		fig(S, CREWP, 11.35, 5.4, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
 
 
 # ------------------------------------------------------------------ the two people through the lock
@@ -574,6 +648,12 @@ static func out_pose() -> Dictionary:
 
 
 static func traffic(S: Array) -> void:
+	if em():   # lockdown: nobody moves through the lock; the two caught inside mask up in the vestibule
+		fig(S, CREWM, 13.4, 5.3, 0, "act_0" if int(PH * 16.0) % 4 < 2 else "idle")
+		fig(S, CREWM, 13.4, 6.2, 0, "idle")
+		return
+	if sd():
+		return
 	var a = in_pose()
 	var b = out_pose()
 	fig(S, CREWP, a.p.x, a.p.y, int(a.k), a.mode)
@@ -609,6 +689,8 @@ static func ready_room(S: Array) -> void:
 	bx(pt, 15.55, 15.62, 2.3, 3.3, 0.9, 2.0, Color8(200, 204, 206))   # briefing board
 	pg(pt, [Vector3(15.621, 2.4, 1.0), Vector3(15.621, 3.2, 1.0), Vector3(15.621, 3.2, 1.9), Vector3(15.621, 2.4, 1.9)], Color8(120, 150, 120), Vector3(1, 0, 0))
 	bx(pt, 16.0, 16.4, 2.3, 3.2, 0.0, 0.45, Color8(120, 110, 96))     # bench
+	if em():   # lockdown: the QRF has gone to its vehicle
+		return
 	fig(S, QRF, 16.6, 2.5, face(16.6, 2.5, 15.6, 2.8), "idle")
 	fig(S, QRF, 16.6, 3.05, face(16.6, 3.05, 15.6, 2.8), "act_0" if int(PH * 32.0) % 8 < 2 else "idle")
 
@@ -630,7 +712,7 @@ static func armory(S: Array) -> void:
 	bx(pt, 19.55, 19.92, 0.6, 2.2, 0.0, 1.6, Color8(90, 100, 80))   # ammunition lockers
 	bx(pt, 17.9, 18.25, 1.4, 2.6, 0.0, 0.85, Color8(120, 110, 96))  # armorer's cleaning / repair bench
 	lamp(pt, 19.9, 2.9, 2.2, true, true)                            # vault alarm (set when empty)
-	var at_window = PH >= 0.38 and PH < 0.58
+	var at_window = em() or (running() and PH >= 0.38 and PH < 0.58)
 	fig(S, OFFICER, 18.8, 3.1, 2 if at_window else face(18.8, 3.1, 18.1, 2.0), "act_0" if at_window else "idle")   # armorer
 
 
@@ -650,7 +732,32 @@ static func qrf_pose() -> Dictionary:
 	return {"p": pts[0], "k": 6, "mode": "idle"}
 
 
+static func ammo_pose() -> Dictionary:
+	# lockdown: an ammunition runner between the armory issue window and the QRF's APC (there and back each loop)
+	var pts = [Vector2(18.8, 3.8), Vector2(13.9, 3.8), Vector2(13.9, 2.6)]
+	var u = PH
+	if u < 0.10:
+		return {"p": pts[0], "k": 6, "mode": "act_0"}
+	if u < 0.40:
+		return _walk(pts, 0.10, 0.40)
+	if u < 0.60:
+		return {"p": pts[2], "k": 4, "mode": "act_0" if u < 0.5 else "idle"}
+	if u < 0.90:
+		var rb = pts.duplicate()
+		rb.reverse()
+		return _walk(rb, 0.60, 0.90)
+	return {"p": pts[0], "k": 6, "mode": "act_0"}
+
+
 static func qrf_run(S: Array) -> void:
+	if em():   # the QRF squad stacked at its APC's side, weapons drawn, waiting for the order; the runner brings ammo
+		for i in 4:
+			fig(S, QRF, 11.95 + i * 0.4, 2.4, 6, "act_0" if (i + int(PH * 16.0)) % 5 == 0 else "idle")
+		var r = ammo_pose()
+		fig(S, QRF, r.p.x, r.p.y, int(r.k), r.mode)
+		return
+	if sd():
+		return
 	var a = qrf_pose()
 	fig(S, QRF, a.p.x, a.p.y, int(a.k), a.mode)
 
@@ -703,7 +810,11 @@ static func decon(S: Array) -> void:
 	# 4 redress: clean clothing shelves and a bench
 	bx(pt, 17.05, 17.4, 6.2, 7.4, 0.0, 1.9, Color8(150, 156, 160))
 	bx(pt, 16.75, 16.95, 6.9, 7.4, 0.0, 0.45, Color8(120, 110, 96))
-	fig(S, DECONP, 14.5, 6.9, face(14.5, 6.9, 14.0, 6.1), "idle" if int(PH * 32.0) % 8 < 5 else "act_0")   # attendant on standby
+	if em():   # lockdown: the line made ready for anyone coming in contaminated
+		fig(S, DECONP, 14.5, 6.9, face(14.5, 6.9, 14.0, 6.1), "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
+		fig(S, DECONP, 15.4, 6.9, face(15.4, 6.9, 15.4, 6.1), "idle")
+	elif running():
+		fig(S, DECONP, 14.5, 6.9, face(14.5, 6.9, 14.0, 6.1), "idle" if int(PH * 32.0) % 8 < 5 else "act_0")   # attendant on standby
 
 
 # ------------------------------------------------------------------ guard mount, security control, rest, aid
@@ -716,6 +827,13 @@ static func guard_mount(S: Array) -> void:
 	cz(pt, 18.75, 4.85, 0.0, 0.9, 0.25, Color8(150, 130, 90), 10)   # weapon clearing barrel by the door
 	bx(pt, 19.92, 19.97, 5.0, 7.0, 0.9, 2.0, Color8(200, 204, 206))  # duty board
 	pg(pt, [Vector3(19.919, 5.1, 1.0), Vector3(19.919, 6.9, 1.0), Vector3(19.919, 6.9, 1.9), Vector3(19.919, 5.1, 1.9)], Color8(120, 150, 120), Vector3(-1, 0, 0))
+	if sd():   # nobody on mount overnight
+		return
+	if em():   # the relief, briefed and armed, faces the door for dispatch; the sergeant on the radio at the door
+		for gy in [5.4, 6.0, 6.6]:
+			fig(S, GUARD_SEC, 19.3, gy, 4, "idle")
+		fig(S, SERGEANT, 18.85, 6.0, 0, "act_0" if int(PH * 16.0) % 4 < 2 else "idle")
+		return
 	for gy in [5.4, 6.0, 6.6]:   # three guards stood in line facing the board
 		fig(S, GUARD_SEC, 19.1, gy, 0, "idle")
 	var sy = 5.2 + 1.6 * (0.5 - 0.5 * cos(TAU * PH))   # the sergeant walks the line and inspects
@@ -734,6 +852,8 @@ static func security_control(S: Array) -> void:
 		for gz in 3:
 			var c = int(PH * 4.0 + gx * 1.3 + gz * 2.1) % 3
 			var col = [Color8(80, 100, 96), Color8(96, 110, 120), Color8(110, 104, 90)][c]
+			if em() and gz == 2 and gx < 2:   # the lift and court cameras flagged red
+				col = Color8(200, 50, 40) if int(PH * 8.0) % 2 == 0 else Color8(110, 40, 36)
 			pg(pt, [Vector3(11.35 + gx * 0.35, 8.121, 0.9 + gz * 0.62), Vector3(11.65 + gx * 0.35, 8.121, 0.9 + gz * 0.62),
 				Vector3(11.65 + gx * 0.35, 8.121, 1.45 + gz * 0.62), Vector3(11.35 + gx * 0.35, 8.121, 1.45 + gz * 0.62)], col, Vector3(0, 1, 0))
 	var sp = 0.5 - 0.5 * cos(TAU * PH)
@@ -743,8 +863,10 @@ static func security_control(S: Array) -> void:
 	lamp(pt, 11.8, 8.6, 0.81, true, door_open("inner") < 0.02)
 	lamp(pt, 12.0, 8.6, 0.81, true, gate_open("outer") < 0.02)
 	lamp(pt, 12.2, 8.6, 0.81, true, gate_open("inner") < 0.02)
-	for ox in [11.9, 12.6, 13.3]:
-		fig(S, STAFF, ox, 9.1, 6, "act_0" if int(PH * 32.0 + ox * 3.0) % 6 < 2 else "idle")
+	for ox in ([12.6] if sd() else [11.9, 12.6, 13.3]):
+		fig(S, STAFF, ox, 9.1, 6, "act_0" if em() and int(PH * 16.0 + ox * 3.0) % 3 < 2 or int(PH * 32.0 + ox * 3.0) % 6 < 2 else "idle")
+	if sd():
+		return
 	bx(pt, 13.45, 13.9, 9.4, 9.85, 0.0, 0.8, C_DESK)   # supervisor's desk
 	fig(S, SERGEANT, 13.3, 9.6, 0, "idle")
 
@@ -760,8 +882,11 @@ static func guard_rest(S: Array) -> void:
 		bx(pt, 16.4, 17.4, 7.65 + k * 0.7, 8.15 + k * 0.7, 0.0, 0.45, Color8(90, 100, 80))
 	bx(pt, 14.4, 15.2, 8.6, 9.1, 0.0, 0.75, Color8(150, 130, 100))    # table
 	bx(pt, 14.1, 14.35, 9.3, 9.9, 0.0, 0.9, Color8(200, 204, 206))    # kitchenette
+	if em():   # lockdown: the rest guards have gone to hold spine A
+		return
 	fig(S, GUARD_SEC, 14.8, 9.35, 6, "act_0" if int(PH * 32.0) % 8 < 3 else "idle")
-	fig(S, GUARD_SEC, 15.45, 8.85, 4, "idle")
+	if running():
+		fig(S, GUARD_SEC, 15.45, 8.85, 4, "idle")
 
 
 static func aid_post(S: Array) -> void:
@@ -774,7 +899,7 @@ static func aid_post(S: Array) -> void:
 	cz(pt, 19.85, 8.25, 0.0, 1.7, 0.1, STEEL_L, 6)                   # drip stand
 	bx(pt, 19.55, 19.92, 9.0, 9.9, 0.0, 1.9, Color8(200, 204, 206))  # medical cabinet
 	cz(pt, 18.65, 7.7, 1.6, 1.65, 0.15, Color8(200, 40, 40), 8)
-	fig(S, MEDIC_SC, 19.3, 8.8, face(19.3, 8.8, 19.4, 8.25), "act_0" if int(PH * 32.0) % 6 < 2 else "idle")
+	fig(S, MEDIC_SC, 19.3, 8.8, face(19.3, 8.8, 19.4, 8.25), "act_0" if (em() and int(PH * 32.0) % 4 < 3) or int(PH * 32.0) % 6 < 2 else "idle")
 
 
 # ------------------------------------------------------------------ comms + command post
@@ -803,7 +928,13 @@ static func command_post(S: Array) -> void:
 	wallxh(pt, r[2], r[0], r[1], [[13.8, 14.6]])
 	# the common operating picture: a video wall along the north side, tracks crossing it, a sweep turning
 	bx(pt, 15.0, 19.6, 11.08, 11.2, 0.6, 3.4, Color8(30, 34, 38))
-	pg(pt, [Vector3(15.05, 11.201, 0.7), Vector3(19.55, 11.201, 0.7), Vector3(19.55, 11.201, 3.3), Vector3(15.05, 11.201, 3.3)], Color8(26, 52, 62), Vector3(0, 1, 0))
+	pg(pt, [Vector3(15.05, 11.201, 0.7), Vector3(19.55, 11.201, 0.7), Vector3(19.55, 11.201, 3.3), Vector3(15.05, 11.201, 3.3)],
+		Color8(62, 30, 30) if em() else (Color8(20, 34, 40) if sd() else Color8(26, 52, 62)), Vector3(0, 1, 0))
+	if em():   # the raid flagged on the picture: the entrance level outlined in red, flashing
+		var fl = 0.5 + 0.5 * cos(TAU * PH * 8.0)
+		glow(pt, Vector3(15.6, 11.21, 2.6), 0.6, Color(1.0, 0.2, 0.15, 0.4 + 0.5 * fl))
+		ln(pt, Vector3(15.2, 11.205, 2.2), Vector3(16.2, 11.205, 2.2), Color8(240, 60, 40), Vector3(0, 1, 0))
+		ln(pt, Vector3(15.2, 11.205, 3.0), Vector3(16.2, 11.205, 3.0), Color8(240, 60, 40), Vector3(0, 1, 0))
 	for gx in 5:
 		ln(pt, Vector3(15.1 + gx * 1.0, 11.202, 0.75), Vector3(15.1 + gx * 1.0, 11.202, 3.25), Color8(50, 90, 100), Vector3(0, 1, 0))
 	for k in 6:
@@ -822,20 +953,29 @@ static func command_post(S: Array) -> void:
 		var seat = 0
 		for ox in [15.6, 16.5, 17.4, 18.3, 19.1]:
 			bx(pt, ox - 0.18, ox + 0.18, dy + 0.02, dy + 0.07, rz + 0.8, rz + 1.12, Color8(40, 44, 48))
-			if not (rz > 0.0 and ox > 19.0):
-				fig(S, STAFF, ox, float(row[2]), 6, "act_0" if (seat + int(PH * 32.0 + dy * 5.0)) % 6 < 2 else "idle", rz)
+			var manned = not (rz > 0.0 and ox > 19.0)
+			if sd():   # overnight: two consoles on the front row
+				manned = rz == 0.0 and (ox == 15.6 or ox == 17.4)
+			if manned:
+				var busy_n = 3 if em() else 6
+				fig(S, STAFF, ox, float(row[2]), 6, "act_0" if (seat + int(PH * 32.0 + dy * 5.0)) % busy_n < 2 else "idle", rz)
 			seat += 1
 	# watch officer's dais behind the rows; glass briefing room at the west end
 	bx(pt, 16.6, 18.0, 13.45, 13.95, 0.0, 0.6, Color8(80, 84, 90))
 	bx(pt, 16.7, 17.9, 13.45, 13.62, 0.6, 1.4, Color8(70, 78, 88))
-	fig(S, OFFICER, 17.3, 13.8, 6, "act_0" if int(PH * 32.0) % 8 < 3 else "idle", 0.6)
+	fig(S, OFFICER, 17.3, 13.8, 6, "act_0" if int(PH * 32.0) % (4 if em() else 8) < 3 else "idle", 0.6)
 	for c in [[13.6, 12.6], [14.7, 12.6], [13.6, 13.95], [14.7, 13.95]]:
 		rod(pt, Vector3(c[0], c[1], 0.0), Vector3(c[0], c[1], 2.6), 0.05, STEEL_L)
 	pg(pt, [Vector3(14.7, 12.6, 0.0), Vector3(14.7, 13.95, 0.0), Vector3(14.7, 13.95, 2.6), Vector3(14.7, 12.6, 2.6)], Color(0.6, 0.8, 0.9, 0.25), Vector3(1, 0, 0))
 	pg(pt, [Vector3(13.6, 12.6, 0.0), Vector3(14.7, 12.6, 0.0), Vector3(14.7, 12.6, 2.6), Vector3(13.6, 12.6, 2.6)], Color(0.6, 0.8, 0.9, 0.25), Vector3(0, -1, 0))
 	bx(pt, 13.8, 14.5, 13.05, 13.5, 0.0, 0.75, Color8(150, 130, 100))
+	if sd():   # overnight: the briefing room is dark and nobody walks the picture
+		return
 	fig(S, OFFICER, 14.15, 12.85, 2, "act_0" if int(PH * 32.0) % 6 < 3 else "idle")
-	fig(S, STAFF, 14.15, 13.7, 6, "idle")
+	fig(S, STAFF, 14.15, 13.7, 6, "act_0" if em() and int(PH * 16.0) % 2 == 0 else "idle")
+	if em():   # the duty officer at the picture, on the entrance level
+		fig(S, OFFICER, 15.8, 11.55, 6, "act_0" if int(PH * 16.0) % 4 < 3 else "idle")
+		return
 	var wx = 15.2 + 4.2 * (0.5 - 0.5 * cos(TAU * PH))   # the duty officer walks along the picture
 	fig(S, OFFICER, wx, 11.55, 0 if sin(TAU * PH) > 0.0 else 4, "walk_%d" % (int(PH * 64.0) % 6))
 
@@ -847,6 +987,27 @@ static func corridors(S: Array) -> void:
 	for ly in [4.0, 10.5]:
 		for lx in [12.5, 15.0, 17.5, 19.5]:
 			cz(pt, lx, ly, 3.0, 3.05, 0.1, Color8(240, 230, 180), 6)
+	if em():   # lockdown: the inner line - two guards from the rest room hold spine A on the vestibule door
+		for gx in [12.55, 14.45]:
+			fig(S, GUARD_SEC, gx, 4.25, face(gx, 4.25, 13.5, 4.6), "aim_c")
+	if sd():   # the night sergeant walks the round: spine A, the link corridor, spine B, and back
+		var q = round_pose()
+		fig(S, SERGEANT, q.p.x, q.p.y, int(q.k), q.mode)
+
+
+static func round_pose() -> Dictionary:
+	var pts = [Vector2(12.0, 4.0), Vector2(18.0, 4.0), Vector2(18.0, 10.5), Vector2(12.0, 10.5)]
+	if PH < 0.02:
+		return {"p": pts[0], "k": 0, "mode": "idle"}
+	if PH < 0.48:
+		return _walk(pts, 0.02, 0.48)
+	if PH < 0.52:
+		return {"p": pts[3], "k": 4, "mode": "act_0"}   # checks the comms room door
+	if PH < 0.98:
+		var rb = pts.duplicate()
+		rb.reverse()
+		return _walk(rb, 0.52, 0.98)
+	return {"p": pts[0], "k": 0, "mode": "idle"}
 
 
 # ------------------------------------------------------------------ back rooms through their doors
