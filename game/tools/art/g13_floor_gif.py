@@ -33,7 +33,7 @@ def main() -> int:
         return 1
     frames = []
     for p in paths:
-        im = Image.open(p).convert("RGB").crop((20, 30, 20 + 1760, 30 + 920))
+        im = Image.open(p).convert("RGB").crop((20, 30, Image.open(p).width - 20, 30 + 920))
         if scale != 1.0:
             im = im.resize((int(im.width * scale), int(im.height * scale)), Image.NEAREST)
         frames.append(im)
@@ -45,7 +45,7 @@ def main() -> int:
     pal = strip.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     q = [im.quantize(palette=pal, dither=Image.Dither.NONE) for im in frames]
     dst = os.path.join(out_dir, f"{stem}_loop.gif")
-    q[0].save(dst, save_all=True, append_images=q[1:], duration=ms, loop=0, optimize=False, disposal=1)
+    q[0].save(dst, save_all=True, append_images=q[1:], duration=ms, loop=0, optimize=True, disposal=1)   # optimize: only changed pixels per frame (Pillow 13 no longer does it with optimize=False)
     print(f"G13_FLOOR gif {dst} frames={len(q)} {os.path.getsize(dst) // 1024} KB")
     return 0
 

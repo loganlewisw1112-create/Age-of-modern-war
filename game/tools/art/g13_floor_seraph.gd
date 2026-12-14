@@ -30,12 +30,18 @@ extends "res://tools/art/g13_floor_kit.gd"
 ##   services lift   platform up .18-.26 | door .26-.31 | AMR with a supplies pallet to triage .31-.48 | unload
 ##                   .48-.66 | AMR back .66-.82 | door shut .82-.87 | platform down .88-.96 (pallet refilled below)
 
-const TUBE := [11.5, 19.0, -9.0, -1.0]   # fl-seraph-10: west lining 0.5 tile east (x 11.0..11.5), clear of the taxi tunnel
+const TUBE0 := [11.5, 19.0, -9.0, -1.0]  # the tube as approved 2026-12-09 (fl-seraph-10); its machinery is drawn here, then shifted
+const TSHIFT := 9.0               # owner 2026-12-10 (bunker stack, option C): the tube moves 9 tiles east, out from under the
+                                  # Basilisk hangar on the floor above; behind the gate a transfer bay side-shifts the cradle
+const TUBE := [20.5, 28.0, -9.0, -1.0]   # the cradle tube now (x 82..112 m)
+const OPEN := [11.5, 28.0, -9.0, -1.0]   # one opening behind the north wall: transfer bay (x 11.5..20.5) + tube
+const BAYY := [-7.9, -5.6, -3.3]  # side-transfer rails under the cradle's three bogie stations at cradle y -5
 const LIFT_A := [3.0, 5.0, 10.0, 12.0]
 const LIFT_B := [5.0, 7.0, 10.0, 12.0]
 const GAUGE := 1.0                # cradle rails at centre +- 1.0 tile (8 m gauge, cradle 10.4 m wide: fits the 12 m roll door)
 const RX := [14.0, 16.0]          # launch rails (x tiles)
 const CX := 15.0                  # launch line centre
+const TX := CX + TSHIFT           # the cradle centre on the tube platform
 const RFX := 8.5                  # refit line centre (in front of the roll door [7, 10]; fl-seraph-10 moved both 1 tile west)
 const YREC := 5.1                 # Seraph origin at the receiving spot (ramp toe at about y 7.9)
 const YH := 3.6                   # traverser line / HOLD spot / refit spot (cradle origin y)
@@ -78,7 +84,7 @@ static func paint_segs() -> Array:
 
 static func base_tubes() -> Array:
 	return [
-		{"kind": "shaft", "axis": "n", "rect": TUBE, "gate": [12, 18], "deep": false, "build": _tube_build, "cross": _tube_cross},
+		{"kind": "shaft", "axis": "n", "rect": OPEN, "gate": [12, 18], "deep": false, "build": _tube_build, "cross": _tube_cross},
 		{"kind": "pit", "rect": LIFT_A, "depth": 5.0, "cross": _lift_a},
 		{"kind": "pit", "rect": LIFT_B, "depth": 5.0, "cross": _lift_b},
 	]
@@ -90,8 +96,8 @@ static func spec() -> Dictionary:
 	tubes.append({"kind": "room", "axis": "n", "rect": [7.0, 10.0, -3.0, 0.0], "gate": [7, 10], "hd": 6.9})
 	tubes.append({"kind": "room", "axis": "n", "rect": [4.0, 6.0, -2.5, 0.0], "gate": [4, 6], "hd": 4.5, "cross": _svc_cross})
 	return {
-		"name": "UA-04 SERAPH FLIGHT FLOOR", "file": "floor_seraph", "frames": 48, "key": 6, "paint": paint_segs(), "hall": _hall_build,
-		"sub": "20 X 14 HALL - 4 M TILE - SOLDIER 18 PX - TWO SERAPHS COME WITH THE FLOOR - REFIT ONLY - UNARMED",
+		"name": "UA-04 SERAPH FLIGHT FLOOR", "file": "floor_seraph", "frames": 48, "canvas_w": 2180, "key": 6, "paint": paint_segs(), "hall": _hall_build,
+		"sub": "20 X 14 HALL - THIS FLOOR PANS EAST TO ITS TUBE - 4 M TILE - SOLDIER 18 PX - TWO SERAPHS COME WITH THE FLOOR - REFIT ONLY - UNARMED",
 		"tubes": tubes,
 		"closeups": [
 			{"at": [8.4, 4.2, 2.0], "size": [430, 260], "frame": 6, "title": "REFIT STATION - POD SWAP TABLE - LITTER RACK CART - RAMP DOWN FOR THE DEEP-CLEAN - LOCKED ROLL DOOR"},
@@ -104,8 +110,8 @@ static func spec() -> Dictionary:
 			{"frame": 6, "text": "THE SECOND SERAPH IN REFIT - POD SWAP - LITTER RACKS CHANGED - DEEP-CLEAN", "at": [9.0, 4.0, 2.0]},
 			{"frame": 12, "text": "REFIT DONE - THE TRAVERSER SHIFTS ITS CRADLE ONTO THE LAUNCH RAILS", "at": [12.2, 3.6, 2.0]},
 			{"frame": 17, "text": "HOLD AT THE GATE - PILOTS ABOARD - POWER ARM ON - THE BOARD SHOWS NEXT", "at": [14.6, 3.2, 2.5]},
-			{"frame": 23, "text": "THE PLATFORM IS BACK EMPTY - THE CRADLE ROLLS ON AND GOES UP THE TUBE", "at": [15.0, -2.0, 4.0]},
-			{"frame": 31, "text": "THE OTHER SERAPH COMES BACK DOWN WITH CASUALTIES - GATE OPENS", "at": [15.0, -5.0, 6.0]},
+			{"frame": 23, "text": "INTO THE TRANSFER BAY - IT ROLLS 36 M SIDEWAYS ONTO THE TUBE PLATFORM AND GOES UP", "at": [19.5, -3.0, 4.0]},
+			{"frame": 31, "text": "THE OTHER SERAPH COMES BACK DOWN THE TUBE WITH CASUALTIES - SIDEWAYS TO THE GATE", "at": [21.0, -5.0, 6.0]},
 			{"frame": 39, "text": "RAMP DOWN AT RECEIVING - STRETCHERS OFF TO DECON AND TRIAGE", "at": [15.0, 7.4, 1.5]},
 			{"frame": 42, "text": "SPRAY-DOWN AND POWER TOP-UP - CASUALTIES GO THROUGH THE DECON ARCHES", "at": [15.6, 7.6, 2.5]},
 			{"frame": 46, "text": "IT ROLLS BACK AND THE TRAVERSER TAKES IT INTO REFIT - THE TWO HAVE SWAPPED", "at": [12.2, 3.6, 2.0]},
@@ -151,28 +157,28 @@ static func life(t: float) -> Dictionary:
 		return {}
 	var L := {"x": RFX, "y": YH, "z": 0.0, "ramp": 0.0, "door": 0.0, "eng": 0.0, "prog": 0.0, "alert": false, "move": false, "xfer": false, "hold": false}
 	if MODE != 1:
-		L.x = float(kf([[0.95, CX], [1.03, RFX], [1.22, RFX], [1.30, CX]], t))
-		L.y = float(kf([[0.67, -5.0], [0.77, YREC], [0.92, YREC], [0.95, YH], [1.44, YH], [1.53, -5.0]], t))
+		L.x = float(kf([[0.66, TX], [0.70, CX], [0.95, CX], [1.03, RFX], [1.22, RFX], [1.30, CX], [1.50, CX], [1.54, TX]], t))
+		L.y = float(kf([[0.70, -5.0], [0.77, YREC], [0.92, YREC], [0.95, YH], [1.44, YH], [1.50, -5.0]], t))
 		L.ramp = float(kf([[0.77, 0.0], [0.79, 1.0], [0.90, 1.0], [0.92, 0.0], [1.04, 0.0], [1.06, 1.0], [1.18, 1.0], [1.20, 0.0]], t))
 		L.eng = float(kf([[1.03, 0.0], [1.05, 1.0], [1.20, 1.0], [1.22, 0.0]], t))
 		L.prog = float(kf([[1.03, 0.0], [1.20, 1.0]], t))
 		L.move = (t < 0.77) or (t > 0.92 and t < 1.03)
-		L.xfer = t > 0.95 and t < 1.03
+		L.xfer = (t > 0.95 and t < 1.03) or (t > 0.66 and t < 0.70)
 	else:
-		L.x = float(kf([[0.30, 6.2], [0.36, RFX], [1.22, RFX], [1.30, CX]], t))
-		L.y = float(kf([[0.30, -9.2], [0.38, -9.2], [0.54, YH], [1.44, YH], [1.53, -5.0]], t))
+		L.x = float(kf([[0.30, 6.2], [0.36, RFX], [1.22, RFX], [1.30, CX], [1.50, CX], [1.54, TX]], t))
+		L.y = float(kf([[0.30, -9.2], [0.38, -9.2], [0.54, YH], [1.44, YH], [1.50, -5.0]], t))
 		L.ramp = float(kf([[0.57, 0.0], [0.59, 1.0], [1.18, 1.0], [1.20, 0.0]], t))
 		L.eng = float(kf([[0.56, 0.0], [0.58, 1.0], [1.20, 1.0], [1.22, 0.0]], t))
 		L.prog = float(kf([[0.56, 0.0], [1.20, 1.0]], t))
 		L.move = t < 0.54
 		L.xfer = t < 0.36
 	L.door = maxf(float(kf([[1.30, 0.0], [1.32, 1.0], [1.35, 1.0], [1.37, 0.0]], t)), L.eng * float(kf([[1.06, 0.0], [1.08, 1.0], [1.16, 1.0], [1.18, 0.0]], t)))
-	L.xfer = L.xfer or (t > 1.22 and t < 1.30)
+	L.xfer = L.xfer or (t > 1.22 and t < 1.30) or (t > 1.50 and t < 1.54)
 	L["t"] = t
 	L.hold = t >= 1.30 and t < 1.44
 	L.alert = t >= 1.30
 	L.move = L.move or t > 1.22
-	if float(L.y) <= -4.95 and float(L.x) > 12.0:
+	if float(L.y) <= -4.95 and float(L.x) >= TX - 0.05:
 		L.z = plat_at(fposmod(t, 1.0))
 	L["alt"] = 0.0
 	if MODE == 2:   # at the portal: A lifts off its cradle and climbs away west, B flies in from the north and sets
@@ -197,7 +203,33 @@ static func lives() -> Array:
 
 
 ## Things wholly in the tube: hoist ropes from the platform's edge winches up out of view, guide shoes on the lining.
-static func _tube_build(S: Array, _t: Dictionary) -> void:
+static func _tube_build(S: Array, t: Dictionary) -> void:
+	bay_build(S)
+	shifted(TSHIFT, func(): _tube_build0(S, t))
+
+
+## The transfer bay behind the gate (x 11.5..20.5): a level deck, the launch rails running in from the gate to the
+## side-transfer spot, and three side-transfer rails east onto the tube platform. The cradle rolls in nose-north, its
+## bogies swivel 90 degrees (as at the refit traverser) and it rolls sideways 9 tiles (36 m) into the tube.
+static func bay_build(S: Array) -> void:
+	var pt := M.part(S, 0)
+	pg(pt, [Vector3(11.5, -9.0, 0.0), Vector3(20.5, -9.0, 0.0), Vector3(20.5, -1.0, 0.0), Vector3(11.5, -1.0, 0.0)], Color8(86, 90, 88))
+	for i in 9:
+		ln(pt, Vector3(11.5 + i, -9.0, 0.01), Vector3(11.5 + i, -1.0, 0.01), Color8(70, 72, 70), Vector3(0, 0, 1))
+	var pr := M.part(S, 1)
+	for rx in RX:   # launch rails from the gate in to the transfer spot
+		bx(pr, rx - 0.09, rx + 0.09, -8.2, -1.0, 0.0, 0.05, HAZ_K)
+	for yy in BAYY:  # side-transfer rails east to the tube platform edge
+		bx(pr, 12.8, 20.6, yy - 0.2, yy - 0.12, 0.0, 0.05, STEEL_L)
+		bx(pr, 12.8, 20.6, yy + 0.12, yy + 0.2, 0.0, 0.05, STEEL_L)
+	haz(pr, Vector3(20.45, -9.0, 0.02), Vector3(20.45, -1.0, 0.02), 16, Vector3(0, 0, 1))   # bay | tube edge
+	bx(pr, 20.35, 20.55, -9.0, -1.0, 8.6, 9.2, STEEL_D)   # header beam: the tube rises east of it
+	for yy in [-8.6, -1.4]:
+		bx(pr, 20.35, 20.55, yy - 0.1, yy + 0.1, 0.0, 8.6, STEEL_D)
+	mark(25, 16.0, -6.6, 0.4, "TRANSFER BAY - THE CRADLE ROLLS IN NOSE FIRST - BOGIES SWIVEL - IT ROLLS 36 M SIDEWAYS ONTO THE TUBE PLATFORM")
+
+
+static func _tube_build0(S: Array, _t: Dictionary) -> void:
 	tube_floor(S)
 	var pt := M.part(S, 1)
 	var z := plat_z()
@@ -236,16 +268,23 @@ static func tube_floor(S: Array) -> void:
 
 ## The lift platform and every airframe on the launch side (x > 11.5): they straddle the gate when a cradle rolls.
 static func _tube_cross(S: Array) -> void:
+	shifted(TSHIFT, func(): _platform0(S))
+	for L in lives():
+		if float(L.x) > 11.5:
+			air_draw(S, L)
+
+
+## The tube platform at the approved spot (drawn shifted): deck, edge hazard band, side-transfer rails flush with
+## the bay's so the cradle rolls straight on from the west.
+static func _platform0(S: Array) -> void:
 	var z := plat_z()
 	var pt := M.part(S, 1)
 	if z < HIDE_Z:   # higher up it has gone on up the tube, out of view
 		bx(pt, 11.75, 18.75, -8.75, -1.15, z - 0.9, z, STEEL_D)
 		haz(pt, Vector3(11.75, -1.15, z - 0.1), Vector3(18.75, -1.15, z - 0.1), 30, Vector3(0, 1, 0))
-		for rx in RX:
-			bx(pt, rx - 0.09, rx + 0.09, -8.6, -1.15, z, z + 0.05, HAZ_K)
-	for L in lives():
-		if float(L.x) > 11.5:
-			air_draw(S, L)
+		for yy in BAYY:
+			bx(pt, 11.75, 18.6, yy - 0.2, yy - 0.12, z, z + 0.05, STEEL_L)
+			bx(pt, 11.75, 18.6, yy + 0.12, yy + 0.2, z, z + 0.05, STEEL_L)
 
 
 ## One airframe on its own transfer cradle, posed from life().

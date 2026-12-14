@@ -22,7 +22,7 @@ static func spec() -> Dictionary:
 	SVC_PATH = [Vector2(5.0, SM.SVC_Y), Vector2(5.0, 0.25), Vector2(5.4, 0.6), Vector2(5.4, 8.7), Vector2(6.3, 9.2)]
 	SM.SVC_LN = 1
 	var tubes: Array = [
-		{"kind": "shaft", "axis": "n", "rect": TUBE, "gate": [12, 18], "deep": false, "build": _tube_build_r, "cross": _tube_cross_r},
+		{"kind": "shaft", "axis": "n", "rect": OPEN, "gate": [12, 18], "deep": false, "build": _tube_build_r, "cross": _tube_cross_r},
 		{"kind": "pit", "rect": LIFT_A, "depth": 5.0, "cross": _lift_a},
 		{"kind": "pit", "rect": LIFT_B, "depth": 5.0, "cross": _lift_b},
 		# fl-seraph-8: one wall gap x 3..12 (a room tube 0.05 m tall, nothing of it shows); the hall layer draws the wall
@@ -31,24 +31,24 @@ static func spec() -> Dictionary:
 		SM.svc_pit(),   # fl-seraph-9: services shaft clipped to its opening (its deep lining painted over the hall)
 	]
 	return {
-		"name": "UA-04 SERAPH FLIGHT FLOOR - ATTACHED ROOMS", "file": "floor_seraph_rooms", "frames": 48, "key": 20, "paint": paint_segs(),
+		"name": "UA-04 SERAPH FLIGHT FLOOR - ATTACHED ROOMS", "file": "floor_seraph_rooms", "frames": 48, "canvas_w": 2180, "key": 20, "paint": paint_segs(),
 		"hall": _hall_r,
 		"sub": "THE LIVE FLIGHT FLOOR - SERVICES LIFT ROOM AND CRADLE TUBE LAID OPEN AT THEIR REAL PLACES - 4 M TILE",
 		"tubes": tubes,
 		"closeups": [
 			{"at": [4.1, -1.8, 0.8], "size": [430, 260], "frame": 15, "title": "MEDICAL SERVICES LIFT ROOM - SHAFT - GATE - ROLLER LANES - CART DOCK - COLD CHAIN"},
-			{"at": [14.2, -7.0, 3.0], "size": [430, 260], "frame": 20, "title": "ROPE TENSION GALLERY - FOUR WINCHES - HOIST ROPES - RIM SHEAVES"},
-			{"at": [13.2, -4.6, 0.5], "size": [430, 260], "frame": 20, "title": "PLATFORM LOCKS - PINS OUT OVER THE PLATFORM EDGE WHILE A SERAPH ROLLS ON"},
+			{"at": [23.2, -7.0, 3.0], "size": [430, 260], "frame": 20, "title": "ROPE TENSION GALLERY - FOUR WINCHES - HOIST ROPES - RIM SHEAVES"},
+			{"at": [22.2, -4.6, 0.5], "size": [430, 260], "frame": 20, "title": "PLATFORM LOCKS - PINS OUT OVER THE PLATFORM EDGE WHILE A SERAPH ROLLS ON"},
 		],
 		"strip_size": [434, 280], "strip_at": [10.0, -3.0, 3.0],
 		"strip": [
 			{"frame": 12, "text": "THE SERVICES LIFT PLATFORM ARRIVES ON ITS LINEAR MOTOR WITH THE AMR AND A TOTE", "at": [4.6, -2.0, 1.0]},
 			{"frame": 16, "text": "GATE AND DOOR UP - THE AMR TAKES THE PALLET OUT - THE TOTE ROLLS TO THE CART DOCK", "at": [4.6, -1.4, 1.0]},
 			{"frame": 44, "text": "THE AMR AND THE EMPTY TOTE ARE BACK - THE PLATFORM GOES DOWN TO THE MEDICINE PLANT", "at": [4.6, -2.2, 0.5]},
-			{"frame": 14, "text": "THE TUBE PLATFORM COMES DOWN EMPTY - THE DRUMS PAY OUT THE HOIST ROPES", "at": [15.0, -5.0, 6.0]},
-			{"frame": 20, "text": "AT THE FLOOR THE LOCK PINS SHOOT OUT - THE QUEUED SERAPH ROLLS ON", "at": [15.0, -3.0, 2.0]},
-			{"frame": 28, "text": "PINS IN - THE DRUMS WIND IN AND THE PLATFORM RISES UP THE TUBE", "at": [15.0, -5.0, 6.0]},
-			{"frame": 32, "text": "IT COMES BACK DOWN WITH THE RETURNING SERAPH", "at": [15.0, -5.0, 6.0]},
+			{"frame": 14, "text": "THE TUBE PLATFORM COMES DOWN EMPTY - THE DRUMS PAY OUT THE HOIST ROPES", "at": [24.0, -5.0, 6.0]},
+			{"frame": 20, "text": "AT THE FLOOR THE LOCK PINS SHOOT OUT - THE QUEUED SERAPH ROLLS ON", "at": [20.0, -3.0, 2.0]},
+			{"frame": 28, "text": "PINS IN - THE DRUMS WIND IN AND THE PLATFORM RISES UP THE TUBE", "at": [24.0, -5.0, 6.0]},
+			{"frame": 32, "text": "IT COMES BACK DOWN WITH THE RETURNING SERAPH", "at": [24.0, -5.0, 6.0]},
 			{"frame": 40, "text": "THE FLIGHT FLOOR RUNS ON - CASUALTIES OFF - THE QUEUE TURNS OVER", "at": [14.0, 4.0, 2.0]},
 		],
 	}
@@ -59,7 +59,7 @@ static func rmk(n: int, x: float, y: float, z: float, text: String) -> void:
 
 
 static func _hall_r(S: Array) -> void:
-	portal_top(S)
+	shifted(TSHIFT, func(): portal_top(S))
 	SM.svc_room(S)
 	mouth(S)
 	rmk(9, 14.0, 4.0, 7.6, "THE LIVE FLIGHT FLOOR - THE QUEUE RUNS AS ON THE MAIN VIEW - ROLL DOOR LOCKED UNTIL BOUGHT")
@@ -80,7 +80,12 @@ const PORTAL_Z := 4.6      # winch gallery deck under the tube rim (the portal i
 
 ## Ropes from the platform's guide shoes up to the winch gallery under the portal; the portal frame with its blast
 ## leaves open in their pockets; guide rails on the lining.
-static func _tube_build_r(S: Array, _t: Dictionary) -> void:
+static func _tube_build_r(S: Array, t: Dictionary) -> void:
+	bay_build(S)
+	shifted(TSHIFT, func(): _tube_build_r0(S, t))
+
+
+static func _tube_build_r0(S: Array, _t: Dictionary) -> void:
 	tube_floor(S)
 	var pt := M.part(S, 1)
 	var z := plat_z()
@@ -114,6 +119,10 @@ static func _tube_build_r(S: Array, _t: Dictionary) -> void:
 ## platform while it stands at the floor and pull back before it moves. Spring buffers on the tube floor.
 static func _tube_cross_r(S: Array) -> void:
 	_tube_cross(S)
+	shifted(TSHIFT, func(): _locks0(S))
+
+
+static func _locks0(S: Array) -> void:
 	var pt := M.part(S, 1)
 	var z := plat_z()
 	var out := 1.0 - ss(0.0, 0.3, z)

@@ -1,0 +1,59 @@
+{
+ "order": [
+  "Basilisk",
+  "Seraph",
+  "Hospital",
+  "Gryphon",
+  "Wyvern",
+  "Furies",
+  "Deep stores",
+  "Maglev terminal"
+ ],
+ "slab_m": 1.5,
+ "min_rock_m": 2.0,
+ "pairs": [
+  [
+   "Basilisk",
+   "Seraph",
+   10.85,
+   "hall over hall"
+  ],
+  [
+   "Seraph",
+   "Hospital",
+   15.85,
+   "Seraph lift pits over Hospital hall"
+  ],
+  [
+   "Hospital",
+   "Gryphon",
+   24.0,
+   "Hospital medical services lift (platform comes up from -14 m) over Gryphon garage"
+  ],
+  [
+   "Gryphon",
+   "Wyvern",
+   15.85,
+   "Gryphon vehicle lift pit over Wyvern hall"
+  ],
+  [
+   "Wyvern",
+   "Furies",
+   21.5,
+   "Wyvern lower store (sinking stackers, 13 m) over Furies canister store"
+  ],
+  [
+   "Furies",
+   "Deep stores",
+   10.85,
+   "hall over hall"
+  ],
+  [
+   "Deep stores",
+   "Maglev terminal",
+   21.5,
+   "Deep stores fuel tank pits over Maglev terminal hall and modules (gantry cranes)"
+  ]
+ ],
+ "largest_need_m": 24.0
+}

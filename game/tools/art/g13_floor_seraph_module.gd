@@ -41,7 +41,7 @@ static func spec() -> Dictionary:
 	tubes.append(svc_pit())
 	var paint := paint_segs()
 	return {
-		"name": "UA-04 SERAPH FLIGHT FLOOR - BUILD AND STORAGE MODULE BOUGHT", "file": "floor_seraph_module", "frames": 48, "key": 26,
+		"name": "UA-04 SERAPH FLIGHT FLOOR - BUILD AND STORAGE MODULE BOUGHT", "file": "floor_seraph_module", "frames": 48, "canvas_w": 2180, "key": 26,
 		"paint": paint, "hall": _hall_m,
 		"sub": "MODULE AND TAXI TUNNEL LAID OPEN BEHIND THE NORTH WALL - SERVICES LIFT ROOM AT DOOR 4-6 - 4 M TILE",
 		"tubes": tubes,

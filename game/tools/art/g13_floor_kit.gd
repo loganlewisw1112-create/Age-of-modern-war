@@ -48,13 +48,14 @@ const O2 = preload("res://tools/art/g13_air_option_models.gd")
 
 const ART := "res://assets/art/g11_bunker/"
 const OUT := "res://docs/g13/contact/floors"
-const W := 20
-const D := 14
+static var W := 20               # hall tiles; the maglev terminal floor (owner 2026-12-10) is 48 x 29
+static var D := 14
 const WH := 72.0                 # back wall height, px (as the bunker view)
 const WHM := 72.0 / 9.8          # the same in metres (7.35 m)
-const CW := 1800
-const CH := 960
-const ORG := Vector2(900, 330)   # screen pixel of hall tile (0, 0) at floor level
+static var FIXTURES := true      # the bunker's lift (tiles 1,1 4x4) and stairs (1,9): off for views that are not a floor
+static var CW := 1800            # the fixed floor screen; a panning floor (owner 2026-12-10: maglev, Seraph) widens it
+static var CH := 960
+static var ORG := Vector2(900, 330)   # screen pixel of hall tile (0, 0) at floor level
 const BG := Color("0b0f12")
 const VOID := Color8(9, 11, 13)
 
@@ -92,7 +93,20 @@ const TROOP := GR.KIT
 const CONC_FLOOR := Color8(104, 108, 104)
 const FUELC := Color8(186, 150, 70)       # fuel pipes and hydrants
 const FOAMC := Color8(190, 60, 48)        # foam mains and generators
-const CROP := Rect2i(20, 30, CW - 40, CH - 40)   # the part of a frame the sheet and the preview show
+static var CROP := Rect2i(20, 30, 1760, 920)   # the part of a frame the sheet and the preview show
+
+
+## A floor that pans (spec key canvas_w, px) is rendered on a wider canvas; every other floor keeps 1800 x 960.
+static func set_canvas(spec: Dictionary) -> void:
+	FIXTURES = bool(spec.get("bunker_fixtures", true))
+	CW = int(spec.get("canvas_w", 1800))
+	CH = int(spec.get("canvas_h", 960))
+	var o: Array = spec.get("org", [900, 330])
+	ORG = Vector2(float(o[0]), float(o[1]))
+	var h: Array = spec.get("hall_tiles", [20, 14])
+	W = int(h[0])
+	D = int(h[1])
+	CROP = Rect2i(20, 30, CW - 40, CH - 40)
 
 static var _T: Dictionary = {}
 static var _art: Dictionary = {}
@@ -167,28 +181,57 @@ static func w(v: Vector3) -> Vector3:
 	return Vector3(v.x * 4.0, v.y * 4.0, v.z)
 
 
+## Overlap audits (e.g. tools/art/g13_lab_audit.gd) switch REC_ON to record every solid box, cylinder, upright rod and
+## figure a floor draws: [x0, x1, y0, y1, z0, z1, source] in tiles (z metres). REC_OFF = the tile shift a view draws
+## under (rooms laid open further back), REC_SRC = which part of the floor is drawing. Off: no effect on rendering.
+static var REC_ON := false
+static var REC: Array = []
+static var REC_OFF := Vector2.ZERO
+static var REC_SRC := ""
+static var REC_ONLY := false   # audits: record without building any geometry (fast)
+
+
 static func bx(pt: Dictionary, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, col: Color,
 		ti := Vector3.ZERO, opt := {}) -> void:
+	if REC_ON:
+		REC.append([minf(x0, x1) + REC_OFF.x, maxf(x0, x1) + REC_OFF.x, minf(y0, y1) + REC_OFF.y, maxf(y0, y1) + REC_OFF.y, minf(z0, z1), maxf(z0, z1), REC_SRC + ":box"])
+	if REC_ONLY:
+		return
 	L.bx(pt, _T, x0 * 4.0, x1 * 4.0, y0 * 4.0, y1 * 4.0, z0, z1, L.rp(col), ti, opt)
 
 
 static func cz(pt: Dictionary, x: float, y: float, z0: float, z1: float, r: float, col: Color, n := 10, r1 := -1.0) -> void:
+	if REC_ON:
+		var rt := maxf(r, r1) / 4.0
+		REC.append([x - rt + REC_OFF.x, x + rt + REC_OFF.x, y - rt + REC_OFF.y, y + rt + REC_OFF.y, minf(z0, z1), maxf(z0, z1), REC_SRC + ":cyl"])
+	if REC_ONLY:
+		return
 	L.cylz(pt, _T, x * 4.0, y * 4.0, z0, z1, r, L.rp(col), n, {}, r1)
 
 
 static func rod(pt: Dictionary, a: Vector3, b: Vector3, r: float, col: Color) -> void:
+	if REC_ON and absf(a.x - b.x) < 0.01 and absf(a.y - b.y) < 0.01:   # upright rods only (posts, risers)
+		REC.append([a.x - r / 4.0 + REC_OFF.x, a.x + r / 4.0 + REC_OFF.x, a.y - r / 4.0 + REC_OFF.y, a.y + r / 4.0 + REC_OFF.y, minf(a.z, b.z), maxf(a.z, b.z), REC_SRC + ":rod"])
+	if REC_ONLY:
+		return
 	L.rod(pt, _T, w(a), w(b), r, L.rp(col))
 
 
 static func beam(pt: Dictionary, a: Vector3, b: Vector3, bw: float, bh: float, col: Color) -> void:
+	if REC_ONLY:
+		return
 	L.beam(pt, _T, w(a), w(b), bw, bh, L.rp(col))
 
 
 static func ln(pt: Dictionary, a: Vector3, b: Vector3, col: Color, nl := Vector3.ZERO) -> void:
+	if REC_ONLY:
+		return
 	M.dline(pt, _T, w(a), w(b), col, nl)
 
 
 static func pg(pt: Dictionary, pts: Array, col: Color, nl := Vector3(0, 0, 1)) -> void:
+	if REC_ONLY:
+		return
 	var q: Array = []
 	for p in pts:
 		q.append(w(p))
@@ -210,13 +253,30 @@ static func glow(pt: Dictionary, c: Vector3, r: float, col := GLOW) -> void:
 
 ## A standing figure (2D sprite) at tile (x, y), z metres up; k = facing 0..7; fr = FIG frame.
 static func fig(S: Array, kit: Dictionary, x: float, y: float, k: int, fr := "idle", z := 0.0) -> void:
+	if REC_ON:   # a person: 0.4 m square, 1.8 m tall (figures are drawn unshifted)
+		REC.append([x - 0.05, x + 0.05, y - 0.05, y + 0.05, z, z + 1.8, REC_SRC + ":person"])
+	if REC_ONLY:
+		return
 	var p := w(Vector3(x, y, z))
 	var o: Vector2 = _T.o
 	M.sprite(S, p, func(cv): FIG.draw(cv, kit, k, fr, M.scr_w(o, p).floor()), 1.0, 0.0)
 
 
+static var MX := 0.0   # label x offset while shifted() runs
+
 static func mark(n: int, x: float, y: float, z: float, text: String) -> void:
-	_labels.append({"n": n, "at": [x, y, z], "text": text})
+	_labels.append({"n": n, "at": [x + MX, y, z], "text": text})
+
+
+## Draw f's geometry and labels moved dx tiles east (used to move a whole drawn machine, e.g. the Seraph tube).
+static func shifted(dx: float, f: Callable) -> void:
+	var t0 := _T
+	var m0 := MX
+	_T = M.sub(t0, w(Vector3(dx, 0.0, 0.0)), 0.0)
+	MX = m0 + dx
+	f.call()
+	_T = t0
+	MX = m0
 
 
 
@@ -635,7 +695,7 @@ static func _in_rect(t: Dictionary, x: int, y: int) -> bool:
 
 ## The cut rock around the hall with the tube openings left out. Cached per tube set (it never moves).
 static func _rock_base(tubes: Array) -> Image:
-	var key := ""
+	var key := str(CW) + str(CH) + str(ORG) + str(W) + str(D)
 	for t in tubes:
 		if _kind(t) == "shaft" or _kind(t) == "ramp":
 			key += str(t.rect)
@@ -643,8 +703,11 @@ static func _rock_base(tubes: Array) -> Image:
 		return (_rock_cache[key] as Image).duplicate()
 	var img := Image.create(CW, CH, false, Image.FORMAT_RGBA8)
 	img.fill(BG)
+	var xmax := W
+	for t in tubes:   # rock reaches as far east as the furthest tube (the Seraph tube sits east of the hall)
+		xmax = maxi(xmax, int(ceil(float(t.rect[1]))) + 1)
 	for y in range(-14, D + 1):
-		for x in range(-15, W + 1):
+		for x in range(-15, xmax + 1):
 			if x >= 0 and y >= 0:
 				continue
 			var skip := false
@@ -868,11 +931,12 @@ static func clip_scene(S: Array, ax: int) -> Array:
 
 
 static func _hall(img: Image, pits: Array) -> void:
-	_sprite(img, "lift_pit", Vector2(1, 1))
-	_sprite(img, "stairs", Vector2(1, 9))
+	if FIXTURES:
+		_sprite(img, "lift_pit", Vector2(1, 1))
+		_sprite(img, "stairs", Vector2(1, 9))
 	for y in D:
 		for x in W:
-			if Rect2i(1, 1, 4, 4).has_point(Vector2i(x, y)) or Rect2i(1, 9, 2, 3).has_point(Vector2i(x, y)):
+			if FIXTURES and (Rect2i(1, 1, 4, 4).has_point(Vector2i(x, y)) or Rect2i(1, 9, 2, 3).has_point(Vector2i(x, y))):
 				continue
 			var inpit := false
 			for t in pits:
@@ -906,9 +970,10 @@ static func _walls(img: Image, gaps: Dictionary) -> void:
 				open2 = true
 		if not open2:
 			_sprite(img, "wall_y_" + _wall_deco(y + 3), Vector2(0, y))
-	_sprite(img, "stairs_rail", Vector2(1, 9))
-	_sprite(img, "lift_cabin", Vector2(1, 1))
-	_sprite(img, "lift_rim", Vector2(1, 1))
+	if FIXTURES:
+		_sprite(img, "stairs_rail", Vector2(1, 9))
+		_sprite(img, "lift_cabin", Vector2(1, 1))
+		_sprite(img, "lift_rim", Vector2(1, 1))
 
 
 ## Painted floor markings onto img (lines in tile coords at z = 0).
