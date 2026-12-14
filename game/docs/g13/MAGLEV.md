@@ -176,8 +176,8 @@ hangar door f 126-146.
 
 A single link track (r 72) comes through a portal and fans out to A1, A2 and BY in a 200 m throat cavern (f -200..0 at
 the west end; the east end is the same, mirrored). Two Transrapid-style bending-beam switches: S1 sends a train to BY
-or on along the main; S2 sends it to A1 or A2. 60 m was too short for maglev curves (pass 3). **Open:** the layout
-puts S2 at f -140..-90 and the throat art script at f -140..-105 (section 8).
+or on along the main; S2 sends it to A1 or A2. 60 m was too short for maglev curves (pass 3). S2 runs f -140..-90 in the
+layout and the art (the throat art was redrawn to the layout on 2026-12-14, decision 34).
 
 ## 4. The trains and what each bay does
 
@@ -274,8 +274,8 @@ models when present (not in the repo), otherwise same-size blocks; the high-bay'
 the bridge pallets one for one; the hangar robot's crate and the high-bay pallet are separate loops; vehicles in the
 service point stay parked; the switch throw is about 5 m (a real low-speed Transrapid switch: 3.65 m).
 
-**Open for the owner** (the same items are decisions 34-42 in the scope's "Open owner decisions" table):
-1. **Switch S2's extent** (decision 34): the layout says f -140..-90, the throat art f -140..-105. One should be changed.
+**Answered by the owner, 2026-12-14: every recommendation below accepted** (decisions 34-42 in the scope's table):
+1. **Switch S2's extent** (decision 34): the layout said f -140..-90, the throat art f -140..-105. Done: the art was redrawn to f -140..-90 (2026-12-14).
 2. **"Sophisticated power"** (decision 35): LOG-05 includes it, but nothing defines it. It needs a research item and a design, or
    the owner moves it to its own row.
 3. **The Serpent Line** (decision 36): the heavy strip's troughs are "Serpent Line, Anvil gauge", linked "later". No plan item
