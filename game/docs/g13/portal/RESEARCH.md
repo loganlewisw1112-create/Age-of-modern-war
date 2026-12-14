@@ -1,7 +1,7 @@
 # LOG-01a-R: tunnel portal - research and contact sheet
 
-**Status:** proposal for the owner's review (2026-12-14). Nothing here is approved. LOG-01a (the full sheet, sprites and
-the wing template in the game) waits for the owner to approve this contact sheet. No game code was changed.
+**Status:** APPROVED by the owner, 2026-12-14, with the default answer to each open question in section 3. LOG-01a (the
+full sheet, sprites and the wing template in the game) can start with slice 1. No game code was changed.
 
 **What the plan asks** (`G13_SCOPE.md`, slice 1): "Web references, working mechanism, sized to the MB-10 Leviathan and
 the vehicles it serves. Owner approves the contact sheet." The portal is a dig-zone wing template where a link meets a
@@ -59,7 +59,7 @@ The footprint is 5 x 6 tiles, inside the 6-tile reach and the north zone's x lim
 **What a raid or a collapse would show** (not drawn yet; proposal for LOG-01a): the booms drop, both lane signals go
 red, the blast doors close in a few seconds of game time, and the portal works as a sealed wall until they open.
 
-## 3. Open questions for the owner
+## 3. Questions for the owner (answered 2026-12-14: every default accepted)
 
 1. **The Leviathan does not fit the bore it cuts** (found while sizing the eye). The approved model's cutter is
    r 4.1 m with its centre 4.6 m above the crawlers' ground (`g12_borer_models.gd`, `mb10`), and the machine is 8.7 m
@@ -68,12 +68,12 @@ red, the blast doors close in a few seconds of game time, and the portal works a
    r 4.5 m with a flat road laid 2 m below its centre, so only 6.5 m of headroom (`tools/art/g13_maglev_anim.gd`,
    `gallery`). Options: (a) leave it - nobody sees inside the bore at game scale, and the portal is sized to the model as
    drawn (what this sheet does); (b) redraw the Leviathan's crawlers to tuck inside its cutter circle; (c) make the
-   cutter about 11 m across so the whole machine fits. **Default if you say nothing: (a).**
+   cutter about 11 m across so the whole machine fits. **Answered: (a).**
 2. **Door width.** The portal needs a 3-tile door; every existing wing has a 2-tile one. Accept a 3-tile door for this
-   template? **Default: yes.**
+   template? **Answered: yes.**
 3. **Maglev trough.** The maglev link (LOG-05b) shares the Leviathan gallery with a trough lane on the far side. This
    sheet shows road lanes only; the trough would enter through the same eye. Draw it in LOG-01a or leave it to LOG-05b?
-   **Default: LOG-05b.**
+   **Answered: LOG-05b.**
 4. **Numbers.** Cost (and its timber quarter), build time, hit points and blast-door closing time are not set. They
    are PROVISIONAL until LOG-01a.
 
