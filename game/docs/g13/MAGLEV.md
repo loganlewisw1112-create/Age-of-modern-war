@@ -1,6 +1,6 @@
 # G13 maglev (LOG-05): design record and build plan
 
-Status 2026-12-12. This is the full record behind the LOG-05 rows of the [G13 scope](../G13_SCOPE.md) (slice 9).
+Status 2026-12-12, revised 2026-12-15: the owner's first interview added (section 2, item 0), "sophisticated power" designed, stale rows corrected. This is the full record behind the LOG-05 rows of the [G13 scope](../G13_SCOPE.md) (slice 9).
 Every size and position below is read from `docs/g13/maglev/layout_v7.json` (written by
 `tools/art/g13_maglev_v7_wireframe.py`), from the art scripts named in each section, or from the QA notes in
 `docs/g13/FLOORS_QA.md`. Coordinates are metres: **f** runs along the tracks from the west wall (east is +), **r** runs
@@ -16,18 +16,36 @@ Tags: **Verified** = read from the repo or the checks were run; **Inferred** = c
 | Owner design rounds (train, cars, terminal floor v4 → v7.1) | Done, owner decisions recorded below | script headers in `tools/art/g13_maglev_*.gd` (Verified) |
 | Terminal floor layout v7.1 | Approved by the owner 2026-12-10 | `tools/art/g13_floor_maglev.gd` line 2; `layout_v7.json` (Verified) |
 | Floor art, passes 1, 2, 3, 3b, 3c (four views, 48-frame loop) | Done, committed (`15513e78`, `e015b99f`, `43c40db4`, `2e5be8bd`) | `docs/g13/FLOORS_QA.md` "Maglev terminal floor (LOG-05)" (Verified) |
-| Owner sign-off of passes 3-3c | Inferred: the owner said "yes do it then move on to next floor" before work moved to the lab floor; no separate written approval found | chat record |
+| Owner sign-off of passes 3-3c | Treated as approved (decision 38, 2026-12-14); written sign-off at the owner's next review | `G13_SCOPE.md`, decision 38 |
 | Machine checks | 0 problems in both overlap audits; all 20 layout checks pass; bunker stack 0 conflicts | `g13_maglev_audit.gd`, `g13_maglev_views_audit.gd`, `layout_v7.json` checks, `docs/g13/maglev/stack_fit.json` (Verified as recorded; not re-run 2026-12-12) |
 | Car and train design contact sheets, clips, full floor loops (LOG-05-R) | **Committed 2026-12-12** as the binding art reference, `docs/g13/maglev/art/` (section 10) | `docs/g13/maglev/art/MANIFEST.json` |
-| Written design brief ("UNDERSTRIKE maglev design brief (G13 LOG-05)") | **Not in the repo**; only its name survives in script headers | Verified |
+| Written design brief ("UNDERSTRIKE maglev design brief (G13 LOG-05)") | The owner's answers are now in section 2, item 0. The brief itself is the owner's Claude Doc, not a repo file. Where it differs from this file, this file is newer | read 2026-12-15 (Verified) |
 | Game code (sim, data, orders, sprites) | **None.** Nothing under `sim/`, `content/` or `assets/` mentions maglev; every art script says "nothing is written under assets/" | `grep` of `sim` and `content` (Verified) |
-| "Sophisticated power" | **No design anywhere**; only the floor's power substation art | `grep` (Verified) |
-| Pushed to GitHub | No: branch `g13-air-wing-stack` is local only | `git branch -a` (Verified) |
+| "Sophisticated power" | **Designed 2026-12-15:** [POWER_GRID.md](POWER_GRID.md). Not built | Verified |
+| Pushed to GitHub | Yes: merged into `MAIN-g12-current` | `git log` (Verified 2026-12-15) |
 
 **So:** the maglev is designed and drawn; none of it is in the game. The build work is section 9.
 
 ## 2. Owner decisions, in order
 
+0. **The interview that set the direction** (owner, 2026-12-10; ten questions, answered one at a time; recorded here
+   2026-12-15 because it had only been in the design brief):
+
+   | Question | Decision |
+   |---|---|
+   | Main job | A fast, **unarmed logistics backbone** between bunkers, faster than LOG-03 rail |
+   | How it floats | **One hybrid train**, no wheels. On a power cut it coasts on the side-wall coils, then settles on its skids |
+   | Where it runs | **Shares the existing link.** "Lay maglev" puts the trough down one side of the Leviathan gallery; vehicles and carriers keep the other lane |
+   | Lining | **Atlas lining required.** Maglev can only be laid on a lined link, so a maglev line can never be caved in |
+   | Cargo | Goods, vehicles and people, including evacuations |
+   | Trains | **Assembled per order** by the logistics system. The player can save layouts but never has to |
+   | Loading | Its own terminal floor |
+   | "Sophisticated power" | **A superconducting grid between bunkers.** Every maglev link also carries a power line ([POWER_GRID.md](POWER_GRID.md)) |
+   | Speed | **Real speed-up:** hard acceleration to about four times rail speed on long, straight trunk lines; short links and switches stay near rail speed |
+   | Look | **Faceted military armour**, deep red coils, the whole train visibly lifting off its skids |
+
+   Changed since by the rounds below: the brief's "container car" (the game has no containers; UM-2 carries pallets), its
+   four car types (now nine cars and a nose), and its fixed 20 x 14 terminal floor (now 48 x 29 tiles, panning).
 1. **The train** (owner interview 2026-12-10; `g13_maglev_models.gd` header): one hybrid train. It runs in a U-shaped
    concrete trough, cruises on superconducting side-wall coils (SCMaglev-style EDS) and hovers at stations on
    wraparound beam magnets round a centre steel rail (Transrapid-style EMS). No wheels; steel skids. Unarmed
@@ -276,10 +294,10 @@ service point stay parked; the switch throw is about 5 m (a real low-speed Trans
 
 **Answered by the owner, 2026-12-14: every recommendation below accepted** (decisions 34-42 in the scope's table):
 1. **Switch S2's extent** (decision 34): the layout said f -140..-90, the throat art f -140..-105. Done: the art was redrawn to f -140..-90 (2026-12-14).
-2. **"Sophisticated power"** (decision 35): LOG-05 includes it, but nothing defines it. It needs a research item and a design, or
-   the owner moves it to its own row.
+2. **"Sophisticated power"** (decision 35): its own research item and design in slice 9. Design written 2026-12-15:
+   [POWER_GRID.md](POWER_GRID.md).
 3. **The Serpent Line** (decision 36): the heavy strip's troughs are "Serpent Line, Anvil gauge", linked "later". No plan item
-   builds or routes the Serpent Line. Decide: a LOG-05 part, a separate item, or G14.
+   builds or routes the Serpent Line. Answered: the heavy strip stays inside one bunker in G13; the network is the owner's later call.
 4. **Floor size against the fixed frame** (decision 37): decision 4 of the scope keeps "fixed floor and frame; the dig zone is not
    enlarged". The maglev floor is a written owner exception (v5, then view decision B). FLR-01 has to support a
    larger floor that pans (LOG-05a).
@@ -298,15 +316,16 @@ on LOG-03 (rail) and the slice 1-2 network (LOG-01a-e). Sizes are my estimates, 
 
 | ID | Build item | Done when | Size | Depends on |
 |---|---|---|---|---|
-| LOG-05a | **Maglev terminal floor type.** A floor of 48 x 29 tiles (+9 tiles of heavy strip once unlocked) that pans, built only as a bunker's deepest floor; the main lift at its fixed tiles, the terminal lift at f 170-186, r 45-69; layout read from `layout_v7.json`. View: decision B (full scale, pans) and navigation C (overview map, five jumps, alerts move the view, eased moves, edge-scroll / drag / arrows). | A bunker builds it as its deepest floor and no other; the player reaches every jump; every loop keeps running off screen (a loop's frame after scrolling away and back matches its clock) | One slice | FLR-01, LOG-04 |
-| LOG-05b | **Maglev link and throats.** A link type with the 3.8 m trough; a 200 m throat at each end of the floor with switches S1 and S2; tracks A1, A2, BY, H1, H2; the three routing rules in 3.3. | A sim test sends a stopping train to A1 and A2 and a non-stopping train on BY; an air car always lands at A1 B5; routes are deterministic on five seeds | One slice | LOG-05a, LOG-01b |
-| LOG-05c | **Trains and cars.** Definitions for UM-1 to UM-8 (ten cars) with their loads; a train is a nose car plus up to six cars, assembled per order; unarmed; hover lifts at stations, settles on its skids when powered off. In-game sprites from the approved designs, moving parts to MOTION12. | Each car loads and unloads its load kind in a sim test; goods are counted once before, in transit and after; MOTION12 check passes | One slice | LOG-05b, LOG-05-R |
+| LOG-05a | **Maglev terminal floor type.** A floor of 48 x 29 tiles (+9 tiles of heavy strip once unlocked) that pans, built only as a bunker's deepest floor; the main lift at its fixed tiles, the terminal lift at f 170-186, r 45-69; layout read from `layout_v7.json`. Includes the power substation. View: decision B (full scale, pans) and navigation C (overview map, five jumps, alerts move the view, eased moves, edge-scroll / drag / arrows). | A bunker builds it as its deepest floor and no other; the player reaches every jump; every loop keeps running off screen (a loop's frame after scrolling away and back matches its clock) | One slice | FLR-01, LOG-04 |
+| LOG-05b | **Maglev link and throats.** "Lay maglev" on an Atlas-lined link only: the 3.8 m trough and its power line go down one side of the gallery and the other lane stays a road. Then a 200 m throat at each end of the floor with switches S1 and S2; tracks A1, A2, BY, H1, H2; the three routing rules in 3.3. | A sim test sends a stopping train to A1 and A2 and a non-stopping train on BY; an air car always lands at A1 B5; routes are deterministic on five seeds | One slice | LOG-05a, LOG-01b |
+| LOG-05c | **Trains and cars.** Definitions for UM-1 to UM-8 (ten cars) with their loads; a train is a nose car plus up to six cars, assembled per order; unarmed; hover lifts at stations, settles on its skids when powered off. Speed-up as in section 2, item 0. In-game sprites from the approved designs, moving parts to MOTION12. | Each car loads and unloads its load kind in a sim test; goods are counted once before, in transit and after; MOTION12 check passes | One slice | LOG-05b, LOG-05-R |
 | LOG-05d | **Bay services.** The six bays of 3.2 with their machinery (trays and swap, cross-dock and bridge, fuel rack and bulk pit, troop doors, aircraft gantry), the transfer tables T1 / T2 and sidings H1 / H2, the two underpasses and six ramps, inspection arches, the control booth. | A full train is served at all six bays at once with no unit crossing a track except through an underpass (sim test); a car is moved A1 -> H1 and back by T1 | One slice | LOG-05c |
-| LOG-05e | **Modules (unlockable).** Weapons lift room on the shared shaft (AIR-11); storage module (35-cell vehicle stacker with returns lift, pallet high-bay); air transfer hangar (vestibule turntable, re-wing bay, stalls, small launch tube, parts store); vehicle service point; power substation. | Each module unlocks, builds and runs its job; an airframe goes car -> gantry -> cart -> turntable -> re-wing -> small tube -> surface iris in one order; the stacker store never runs down in a 10-loop test | One slice | LOG-05d, AIR-11, AIR-01 |
-| LOG-05f | **Heavy strip (unlockable).** Heavy troughs, 28 m gantry, SPMT lane, heavy lift (Juggernaut-class), big launch tube (Anvil). Serpent Line routing waits on decision 36. | An Anvil arrives by heavy train, goes gantry -> SPMT -> big tube -> surface iris; the Juggernaut uses the heavy lift; counted once throughout | One slice | LOG-05e, ANV-02, JUG-01 |
+| LOG-05e | **Modules (unlockable).** Weapons lift room on the shared shaft (AIR-11); storage module (35-cell vehicle stacker with returns lift, pallet high-bay); air transfer hangar (vestibule turntable, re-wing bay, stalls, small launch tube, parts store); vehicle service point. (The power substation moved to LOG-05a: no train runs without it.) | Each module unlocks, builds and runs its job; an airframe goes car -> gantry -> cart -> turntable -> re-wing -> small tube -> surface iris in one order; the stacker store never runs down in a 10-loop test | One slice | LOG-05d, AIR-11, AIR-01 |
+| LOG-05f | **Heavy strip (unlockable).** Heavy troughs, 28 m gantry, SPMT lane, heavy lift (Juggernaut-class), big launch tube (Anvil). Inside one bunker only in G13 (decision 36). | An Anvil arrives by heavy train, goes gantry -> SPMT -> big tube -> surface iris; the Juggernaut uses the heavy lift; counted once throughout | One slice | LOG-05e, ANV-02, JUG-01 |
 | LOG-05g | **Gate, orders and shipments.** Everything maglev unlocks at Stage 10 (decision 6; G14 moves the gate). Maglev joins LOG-01e's standing shipments and "send this vehicle" as a route type. | Below Stage 10 every maglev order is refused with a plain reason; at Stage 10 a standing order "keep X at bunker B" chooses maglev when it is the connected route | Small | LOG-05b, LOG-01e |
 | LOG-05h | **Attacks and cuts.** DEF-02 and DEF-04 extended to maglev links, throats and terminals; a cut link mid-trip reroutes or holds the train with a plain reason (LOG-02b's rule). | Sim test: a link cut mid-trip; no duplicate or vanished cargo; an undiscovered maglev link cannot be targeted | Small | LOG-05b, DEF-02, DEF-04 |
-| LOG-05i | **Sophisticated power.** Waits on decision 35. | Owner approves a design | - | decision 35 |
+| LOG-05i-R | **Art for the grid:** the substation tripped and wrecked, the vapour vent, the line's cut and cooling states, Network page icons. | Owner approves the contact sheet | Small | - |
+| LOG-05i | **Sophisticated power:** the superconducting grid of [POWER_GRID.md](POWER_GRID.md). | U3-41 and U3-42 in the scope pass | One slice | PWR-01, LOG-05a, LOG-05b, LOG-05i-R (drawing) |
 
 FCT-S9 (faction lock), SAFE-S9 (saves and hashes) and PLAY-09 (the close-out match) already name maglev. Proposed
 additions to them: FCT-S9 refuses every LOG-05a-h order to non-Human-A sides, by capture, editor, old saves and
