@@ -206,9 +206,10 @@ These are the ticked water one-pagers, in dependency order. Every sim item is in
 ## Size of the whole slice
 
 This is far larger than any G12 slice.
-- **Rough total:** about 80 one-slice units of work. Summed from the page sizes, counting "small" as a quarter slice and multi-slice items at 2 to 3 slices.
-- **By slice:** slice 0 about 2, slice 1 about 6, slice 2 about 9, slice 3 about 6, slice 4 about 8, slice 5 about 3, slice 6 about 8, slice 7 about 15, slice 8 about 3, slice 9 about 28 or more.
-- **Water:** the 9 water items are about 5 slices. W13 alone was counted at 2 to 3, so water adds about 3. The rough total is about 83.
+- **Rough total:** about 80 one-slice units of work, water included (79.5; 75.5 to 83.5 depending on how multi-slice items turn out). Re-added by script from the item rows on 2026-12-15, counting "small" as a quarter slice, "small to one slice" as 0.625 and multi-slice items at 2 to 3 slices.
+- **By slice:** slice 0 about 1.5, slice 1 about 6, slice 2 about 8, slice 3 about 6, slice 4 about 8, slice 5 about 3, slice 6 about 8.5, slice 7 about 10.5, slice 8 about 3, slice 9 about 25.5.
+- **Water:** the 9 water items are about 5 of those slices. They replace W13's own count of 2 to 3.
+- **Correction, 2026-12-15:** the earlier by-slice list added up to 88 while the total said 80 to 83. The items did not change; slices 7 and 9 had been rounded up.
 - **Uncertainty:** W13 with real water physics is the largest single unknown.
 - **What this is not:** an estimate of calendar time.
 

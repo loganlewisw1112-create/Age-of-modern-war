@@ -222,7 +222,7 @@ with storage and backups; specialized research; geological discoveries (natural 
 structures and unknown materials; four material origins: extraterrestrial, lost advanced human, ancient nonhuman,
 unresolved); custom vehicle design (save / produce / retrofit variants; all twelve MB borer classes are
 built in G12, owner 2026-12-02); enemy
-attacks on logistics and research. Tests LIFE-01, LOG-01..02. Owner additions: the underground air wing (2026-12-08, slice 5) and the surface strike group (2026-12-10, slice 8: Anvil Dropship family, Juggernaut and its R&D Hangar, UGV fleet with UGV Works and UGV Bay; art approved, nothing built). [Scope, nine slices](G13_SCOPE.md).
+attacks on logistics and research. Tests LIFE-01, LOG-01..02. Owner additions: the underground air wing (2026-12-08, slice 5) and the surface strike group (2026-12-10, slice 8: Anvil Dropship family, Juggernaut and its R&D Hangar, UGV fleet with UGV Works and UGV Bay; art approved, nothing built); four full bunker floors, Security + command, Storage, Vehicle workshop and Lab ([what they do](g13/FULL_FLOORS.md), 2026-12-15); and a superconducting power grid between bunkers along the maglev links ([design](g13/POWER_GRID.md)). Scope approved by the owner 2026-12-15. [Scope, nine slices](G13_SCOPE.md).
 
 ## G13.1 "Living Front" — the approved one-pager ideas [PLAN APPROVED 2026-12-06]
 
