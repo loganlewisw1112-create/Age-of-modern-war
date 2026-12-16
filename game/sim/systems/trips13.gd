@@ -1,34 +1,868 @@
 extends RefCounted
-## G13 "send this vehicle to bunker B" trips (CONTRACTS C4, C7). WP1 created the stub with the frozen signatures;
-## WP2b owns the file from `fact wp1.done` and writes the phases, reservations, reroute and cancel.
-## Calls back into G13 through SimWorld.Network13 (no cyclic preload): SimWorld.Network13.Links13.usable(w, link) etc.
+## G13 "send this vehicle to bunker B" trips (LOG-01v, LOG-02a; CONTRACTS C4, C5, C7, C8, A6, A7, A9, A10, A15, A16, R11).
+## One order: the vehicle drives on its floor (lift included) to the portal's eye, rides the link inside `trip.unit`,
+## leaves at the far eye and drives to a bay reserved for it at send. Cuts, captures and lost bunkers stop it, turn it
+## back, reroute it or park it with a plain reason; it is counted once in every phase (Network13.count_check).
+## Phases: to_portal (unit in a floor's `vehicles`), in_link / held / returning / at_portal (unit in `trip.unit`),
+## to_bay (unit in the destination's `vehicles`). `trip.portal` is the portal the current leg starts from: a trip whose
+## `dir` points away from it is heading out (in_link), toward it coming back (returning).
+## Work per tick grows only with active trips; routing runs on events, retries every 20 ticks (tick % 20 == id % 20).
+## Calls back into G13 through SimWorld.Network13 (no cyclic preload).
+
+const U = preload("res://sim/systems/understrike11.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+const Content13 = preload("res://sim/systems/content13.gd")
+const Transport = preload("res://sim/systems/transport.gd")
 
 const KEY := "network13"
+const RECHECK_TICKS := 20
+const EYE_REACH := 0.75
+const LINK_PHASES := ["in_link", "held", "returning"]   # the unit is inside a link (counts against LINK_CAPACITY)
+const CAUSE_WORDS := {"cave_in": "cave-in", "damage": "collapse"}
 
 
-static func validate(_w: SimWorld, _cmd: Dictionary, _entrance: Dictionary) -> String:
-	return "Not built yet."
+static func _net(w: SimWorld) -> Dictionary:
+	return w.sys_state[KEY]
 
 
-static func apply(_w: SimWorld, _cmd: Dictionary, _entrance: Dictionary) -> void:
-	pass
+static func _sorted(d: Dictionary) -> Array:
+	var ids := d.keys()
+	ids.sort()
+	return ids
 
 
-## Every trip, in ascending id order (WP2b).
-static func tick(_w: SimWorld) -> void:
-	pass
+static func _rule(k: String) -> int:
+	return int(Content13.rule(k))
 
 
-## A link was cut at tile `at`: trips ahead of the cut stop and wait (WP2b).
-static func on_cut(_w: SimWorld, _link: Dictionary, _at: int) -> void:
-	pass
+static func _usable(w: SimWorld, link: Dictionary) -> bool:
+	return SimWorld.Network13.Links13.usable(w, link)
 
 
-## A link is gone for good (WP2b).
-static func on_link_lost(_w: SimWorld, _link_id: int) -> void:
-	pass
+static func _name(w: SimWorld, entrance_id: int) -> String:
+	return SimWorld.Network13.bunker_name(w, entrance_id)
 
 
-## Called by Network13.on_entrance_destroyed after the bunker record, its portals and its reservations are gone (WP2b).
-static func on_entrance_destroyed(_w: SimWorld, _entrance: Dictionary, _killer: int) -> void:
-	pass
+# ---------------------------------------------------------------- geometry
+static func _portal_entrance(w: SimWorld, portal_id: int) -> Dictionary:
+	var portal: Dictionary = _net(w).portals.get(portal_id, {})
+	return {} if portal.is_empty() else w.entities.get(int(portal.bunker), {})
+
+
+static func _portal_floor(w: SimWorld, portal_id: int) -> Dictionary:
+	var entrance := _portal_entrance(w, portal_id)
+	return {} if entrance.is_empty() else U._floor(entrance, int(_net(w).portals[portal_id].floor_id))
+
+
+## "B3": the floor's place in its bunker.
+static func _b(entrance: Dictionary, floor_id: int) -> String:
+	return "B%d" % (Floor11.floor_index(entrance, floor_id) + 1)
+
+
+## The end of `link` that stands in bunker `bunker_id`, or -1.
+static func _end_at(w: SimWorld, link: Dictionary, bunker_id: int) -> int:
+	for end in [int(link.a), int(link.b)]:
+		if int(_net(w).portals.get(end, {}).get("bunker", -1)) == bunker_id:
+			return end
+	return -1
+
+
+static func _other_end(link: Dictionary, portal_id: int) -> int:
+	return int(link.b) if portal_id == int(link.a) else int(link.a)
+
+
+## The portal the trip is driving toward inside its link.
+static func _far_end(trip: Dictionary, link: Dictionary) -> int:
+	return int(link.b) if int(trip.dir) > 0 else int(link.a)
+
+
+static func _heading_out(trip: Dictionary, link: Dictionary) -> bool:
+	return (int(trip.portal) == int(link.a)) == (int(trip.dir) > 0)
+
+
+## A cut at tile `at` lies ahead of the trip (C7); a unit inside the cut cell is ahead too.
+static func _ahead(trip: Dictionary, at: int) -> bool:
+	return (int(trip.dir) > 0 and int(trip.pos) < (at + 1) * 1000) or (int(trip.dir) < 0 and int(trip.pos) > at * 1000)
+
+
+static func _cut_ahead(trip: Dictionary, link: Dictionary) -> bool:
+	return link.has("cut") and String(link.state) in ["blocked", "collapsed"] and _ahead(trip, int(link.cut.at))
+
+
+static func _cut_reason(link: Dictionary) -> String:
+	var cause := String(link.get("cut", {}).get("cause", ""))
+	return "Stopped: the link is blocked ahead (%s). Waiting." % String(CAUSE_WORDS.get(cause, cause.replace("_", " ")))
+
+
+## Trips inside the link (LINK_CAPACITY).
+static func _link_load(w: SimWorld, link_id: int) -> int:
+	var n := 0
+	var trips: Dictionary = _net(w).trips
+	for id in _sorted(trips):
+		var trip: Dictionary = trips[id]
+		if String(trip.phase) in LINK_PHASES and _leg_link(trip) == link_id:
+			n += 1
+	return n
+
+
+static func _leg_link(trip: Dictionary) -> int:
+	var route: Array = trip.get("route", [])
+	var leg := int(trip.get("leg", 0))
+	return int(route[leg]) if leg >= 0 and leg < route.size() else -1
+
+
+## The link is open to side fid: usable (A9) and its bunkers are fid's.
+static func _open_for(w: SimWorld, link: Dictionary, fid: int) -> bool:
+	if not _usable(w, link):
+		return false
+	return int(_portal_entrance(w, int(link.a)).get("owner", -1)) == fid
+
+
+## The trip's bunker for events: where its current leg starts, else where it was sent from.
+static func _where(w: SimWorld, trip: Dictionary) -> int:
+	if String(trip.phase) == "to_bay":
+		return int(trip.to)
+	var portal: Dictionary = _net(w).portals.get(int(trip.get("portal", -1)), {})
+	return int(portal.bunker) if not portal.is_empty() else int(trip.from)
+
+
+static func _def(unit: Dictionary) -> Dictionary:
+	return Content.unit(String(unit.def))
+
+
+static func _bays(unit: Dictionary) -> int:
+	return int(_def(unit).get("understrike_bays", 1))
+
+
+static func _lift_ok(unit: Dictionary) -> bool:
+	return not bool(_def(unit).get("understrike_no_lift", false))
+
+
+static func _unit_name(unit: Dictionary) -> String:
+	return String(_def(unit).get("name", unit.get("def", "vehicle")))
+
+
+# ---------------------------------------------------------------- routing (C7)
+## Cheapest route over usable links from bunker `from` to bunker `to`: [link_id, ...]; [] when there is none.
+## Dijkstra on bunkers, cost = sum of lengths, ties broken by the sorted list of link ids.
+static func find_route(w: SimWorld, from: int, to: int) -> Array:
+	if from == to:
+		return []
+	var net := _net(w)
+	var edges := {}
+	for lid in _sorted(net.links):
+		var link: Dictionary = net.links[lid]
+		if not _usable(w, link):
+			continue
+		var ba := int(net.portals[int(link.a)].bunker)
+		var bb := int(net.portals[int(link.b)].bunker)
+		for pair in [[ba, bb], [bb, ba]]:
+			if not edges.has(pair[0]):
+				edges[pair[0]] = []
+			edges[pair[0]].append([int(lid), int(pair[1]), int(link.length)])
+	var best := {from: {"cost": 0, "path": []}}
+	var done := {}
+	while true:
+		var node := -1
+		for b in _sorted(best):
+			if not done.has(b) and (node < 0 or _better(best[b], best[node])):
+				node = int(b)
+		if node < 0:
+			return []
+		if node == to:
+			return best[to].path
+		done[node] = true
+		for e in edges.get(node, []):
+			if done.has(e[1]):
+				continue
+			var cand := {"cost": int(best[node].cost) + int(e[2]), "path": (best[node].path as Array) + [e[0]]}
+			if not best.has(e[1]) or _better(cand, best[e[1]]):
+				best[e[1]] = cand
+	return []
+
+
+static func _better(x: Dictionary, y: Dictionary) -> bool:
+	if int(x.cost) != int(y.cost):
+		return int(x.cost) < int(y.cost)
+	var px: Array = (x.path as Array).duplicate()
+	var py: Array = (y.path as Array).duplicate()
+	px.sort()
+	py.sort()
+	for i in mini(px.size(), py.size()):
+		if int(px[i]) != int(py[i]):
+			return int(px[i]) < int(py[i])
+	return px.size() < py.size()
+
+
+## The portal where `route`, started in bunker `from`, comes out at its end.
+static func _last_portal(w: SimWorld, from: int, route: Array) -> int:
+	var net := _net(w)
+	var here := from
+	var out := -1
+	for lid in route:
+		var link: Dictionary = net.links[int(lid)]
+		out = _other_end(link, _end_at(w, link, here))
+		here = int(net.portals[out].bunker)
+	return out
+
+
+# ---------------------------------------------------------------- bays (R11, A6, A15)
+## The floor of `entrance` a vehicle of `bays` parks on: the arrival portal floor first, then the other floors by depth
+## (a machine that cannot use the lift: the portal floor only). {} when none has room.
+static func _pick_bay(entrance: Dictionary, portal_floor_id: int, bays: int, lift_ok: bool) -> Dictionary:
+	var order: Array = []
+	var first := U._floor(entrance, portal_floor_id)
+	if not first.is_empty():
+		order.append(first)
+	if lift_ok:
+		for floor in entrance.get("understrike_floors", []):
+			if int(floor.id) != portal_floor_id:
+				order.append(floor)
+	for floor in order:
+		if not U.sector_operational(floor) or floor.has("raid"):
+			continue
+		if U.bays_used(floor) + Floor11.reserved_bays(floor) + bays <= Floor11.arrival_bays(floor):
+			return floor
+	return {}
+
+
+## Hold `bays` on `floor` for this trip. Refuses (false) unless the bays are really free (A6).
+static func _reserve(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: Dictionary, bays: int) -> bool:
+	if U.bays_used(floor) + Floor11.reserved_bays(floor) + bays > Floor11.arrival_bays(floor):
+		return false
+	if not floor.has("net13_reserved"):
+		floor.net13_reserved = {}
+	floor.net13_reserved[int(trip.id)] = bays
+	trip.reserve = {"entrance": int(entrance.id), "floor_id": int(floor.id), "bays": bays}
+	U._track(w, entrance)
+	return true
+
+
+static func _release(w: SimWorld, trip: Dictionary, entrance: Dictionary = {}) -> void:
+	var r: Dictionary = trip.get("reserve", {})
+	if r.is_empty():
+		return
+	var owner_entrance: Dictionary = entrance if not entrance.is_empty() and int(entrance.id) == int(r.entrance) \
+		else w.entities.get(int(r.entrance), {})
+	var floor := U._floor(owner_entrance, int(r.floor_id)) if not owner_entrance.is_empty() else {}
+	if floor.has("net13_reserved"):
+		floor.net13_reserved.erase(int(trip.id))
+		if (floor.net13_reserved as Dictionary).is_empty():
+			floor.erase("net13_reserved")
+	trip.reserve = {}
+
+
+## The trip holds a bay at its destination that fits a route from `here` (a no-lift machine only on the arrival
+## portal floor); else it takes one. False (no reservation left) when none is free.
+static func _ensure_bay(w: SimWorld, trip: Dictionary, unit: Dictionary, here: int, route: Array) -> bool:
+	var dest: Dictionary = w.entities.get(int(trip.to), {})
+	if dest.is_empty():
+		_release(w, trip)
+		return false
+	var arrive_floor := int(_net(w).portals[_last_portal(w, here, route)].floor_id)
+	var r: Dictionary = trip.get("reserve", {})
+	if not r.is_empty() and int(r.entrance) == int(trip.to) and (_lift_ok(unit) or int(r.floor_id) == arrive_floor):
+		return true
+	_release(w, trip)
+	var floor := _pick_bay(dest, arrive_floor, _bays(unit), _lift_ok(unit))
+	return not floor.is_empty() and _reserve(w, trip, dest, floor, _bays(unit))
+
+
+# ---------------------------------------------------------------- commands (C5, A10, R11)
+static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
+	if String(cmd.type) == "network13_cancel_trip":
+		return _cancel_error(w, cmd, entrance)
+	return _send_error(w, cmd, entrance)
+
+
+static func _send_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
+	var net := _net(w)
+	var vid := int(cmd.get("vehicle_id", -1))
+	var unit := Floor11.find_unit(entrance, vid)
+	var floor := Floor11.floor_of(entrance, unit) if not unit.is_empty() else {}
+	if unit.is_empty() or floor.is_empty() or not Floor11.is_vehicle(entrance, unit) or _in_lift(entrance, vid):
+		return "Choose a parked vehicle."
+	if not SimWorld.Network13.trip_of(w, vid).is_empty():
+		return "This vehicle is already on its way."
+	if SimWorld.Network13.busy(w, vid):
+		return "This borer is busy with another job."
+	if not _sorted(net.portals).any(func(p): return int(net.portals[p].bunker) == int(entrance.id)):
+		return "This bunker has no finished portal."
+	var to := int(cmd.get("to_bunker", -1))
+	if to == int(entrance.id) or not net.bunkers.has(to) or int(w.entities.get(to, {}).get("owner", -1)) != int(cmd.issuer):
+		return "Choose another of your bunkers."
+	var route := find_route(w, int(entrance.id), to)
+	if route.is_empty():
+		return "There is no open link to %s." % _name(w, to)
+	if _bays(unit) > _rule("LINK_CLEARANCE"):
+		return "This machine is too big for the link."
+	var portal_floor := int(net.portals[_end_at(w, net.links[int(route[0])], int(entrance.id))].floor_id)
+	var rides := int(floor.id) != portal_floor
+	if rides and not _lift_ok(unit):
+		return "This machine cannot use the lift: park it on %s, the portal's floor." % _b(entrance, portal_floor)
+	if rides and _lane_count(w, entrance, portal_floor) >= _rule("LANE_LIMIT"):
+		return "The portal floor is busy: wait for the vehicle ahead."
+	var dest: Dictionary = w.entities[to]
+	var arrive_floor := int(net.portals[_last_portal(w, int(entrance.id), route)].floor_id)
+	if _pick_bay(dest, arrive_floor, _bays(unit), _lift_ok(unit)).is_empty():
+		if not _lift_ok(unit):
+			return "%s has no free vehicle bay on %s, its portal floor." % [_name(w, to), _b(dest, arrive_floor)]
+		return "%s has no free vehicle bay." % _name(w, to)
+	return ""
+
+
+static func _in_lift(entrance: Dictionary, id: int) -> bool:
+	if Floor11.waiting_for_lift(entrance, id):
+		return true
+	return (entrance.get("understrike_transfer", {}).get("unit_ids", []) as Array).any(func(u): return int(u) == id)
+
+
+## Trips of this bunker in to_portal that still have to ride the lift to portal floor `floor_id` (lane rule, C7).
+static func _lane_count(w: SimWorld, entrance: Dictionary, floor_id: int) -> int:
+	var net := _net(w)
+	var n := 0
+	for id in _sorted(net.trips):
+		var trip: Dictionary = net.trips[id]
+		var portal: Dictionary = net.portals.get(int(trip.portal), {})
+		if String(trip.phase) != "to_portal" or portal.is_empty() or int(portal.bunker) != int(entrance.id) \
+				or int(portal.floor_id) != floor_id:
+			continue
+		var unit := Floor11.find_unit(entrance, int(trip.unit_id))
+		if not unit.is_empty() and int(Floor11.floor_of(entrance, unit).get("id", -1)) != floor_id:
+			n += 1
+	return n
+
+
+static func _cancel_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
+	var trip: Dictionary = _net(w).trips.get(int(cmd.get("trip_id", -1)), {})
+	if trip.is_empty() or int(trip.owner) != int(cmd.issuer) or String(trip.phase) == "to_bay":
+		return "That trip has already arrived."
+	if String(trip.phase) in LINK_PHASES:
+		return "That trip is in the link: it cannot be stopped now."
+	if _where(w, trip) != int(entrance.id):
+		return "That trip has already left the bunker."
+	return ""
+
+
+static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
+	if validate(w, cmd, entrance) != "":
+		return
+	if String(cmd.type) == "network13_cancel_trip":
+		_apply_cancel(w, _net(w).trips[int(cmd.trip_id)], entrance)
+		return
+	var net := _net(w)
+	var vid := int(cmd.vehicle_id)
+	var unit := Floor11.find_unit(entrance, vid)
+	var to := int(cmd.to_bunker)
+	var route := find_route(w, int(entrance.id), to)
+	var id := w._new_id()
+	var speed := float(_def(unit).get("speed", 2.0))
+	var trip := {"id": id, "owner": int(entrance.owner), "unit_id": vid, "from": int(entrance.id), "to": to,
+		"route": route, "leg": 0, "portal": _end_at(w, net.links[int(route[0])], int(entrance.id)), "phase": "to_portal",
+		"pos": 0, "dir": 1, "step": maxi(_rule("MIN_STEP"), int(round(speed * 1000.0)) / SimWorld.TICK_RATE),
+		"wait_until": 0, "reserve": {}, "reason": "", "unit": {}}
+	net.trips[id] = trip
+	_ensure_bay(w, trip, unit, int(entrance.id), route)
+	Floor11._dequeue(entrance, vid)
+	_order_to_eye(w, trip, unit)
+	U._track(w, entrance)
+	w.emit("Network13TripStarted", {"building_id": int(entrance.id), "trip_id": id, "to": to})
+
+
+static func _apply_cancel(w: SimWorld, trip: Dictionary, entrance: Dictionary) -> void:
+	if String(trip.phase) == "at_portal":   # A10: back on its portal floor at the eye, even over the bay count
+		_exit(w, trip, entrance, _portal_floor(w, int(trip.portal)), int(trip.portal))
+	else:
+		var unit := Floor11.find_unit(entrance, int(trip.unit_id))
+		if not unit.is_empty():
+			Floor11._dequeue(entrance, int(unit.id))
+			unit.erase("uorder")
+	_end(w, trip, "cancelled", "Trip cancelled.")
+
+
+## Drive to the eye of the portal the current leg starts from.
+static func _order_to_eye(w: SimWorld, trip: Dictionary, unit: Dictionary) -> void:
+	unit.uorder = {"type": "move", "floor_id": int(_net(w).portals[int(trip.portal)].floor_id),
+		"target": SimWorld.Network13.Links13.eye(w, int(trip.portal)), "path": [], "phase": "plan", "net13_trip": int(trip.id)}
+
+
+# ---------------------------------------------------------------- events and endings
+## Waiting / Returning are emitted once per change of reason (C11).
+static func _say(w: SimWorld, trip: Dictionary, reason: String, event := "Network13TripWaiting") -> void:
+	if String(trip.get("reason", "")) == reason:
+		return
+	trip.reason = reason
+	if reason != "":
+		w.emit(event, {"building_id": _where(w, trip), "trip_id": int(trip.id), "reason": reason})
+
+
+## Clears a "Waiting" reason once the wait is over; keeps a "Turned back" one.
+static func _clear_wait(w: SimWorld, trip: Dictionary) -> void:
+	if String(trip.get("reason", "")).begins_with("Waiting") or String(trip.get("reason", "")).begins_with("Stopped"):
+		_say(w, trip, "")
+
+
+static func _end(w: SimWorld, trip: Dictionary, result: String, reason: String) -> void:
+	var where := _where(w, trip)
+	_release(w, trip)
+	_net(w).trips.erase(int(trip.id))
+	w.emit("Network13TripEnded", {"building_id": where, "trip_id": int(trip.id), "result": result, "reason": reason})
+
+
+## The unit left the bunker floors without the trip: up the surface lift (A16) or killed.
+static func _unit_gone(w: SimWorld, trip: Dictionary, entrance: Dictionary) -> void:
+	var uid := int(trip.unit_id)
+	var surface: Dictionary = w.entities.get(uid, {})
+	if surface.is_empty() and not entrance.is_empty():
+		for u in entrance.get("understrike_lift", {}).get("units", []):
+			if int(u.id) == uid:
+				surface = u
+	if surface.is_empty():
+		_end(w, trip, "lost", "The vehicle was lost.")
+		return
+	var order: Dictionary = surface.get("uorder", {})
+	order.erase("net13_trip")   # no G13 key ever reaches a surface entity
+	if order.is_empty():
+		surface.erase("uorder")
+	_end(w, trip, "cancelled", "Sent to the surface.")
+
+
+# ---------------------------------------------------------------- tick (C7)
+## Every trip, in ascending id order.
+static func tick(w: SimWorld) -> void:
+	var trips: Dictionary = _net(w).trips
+	for id in _sorted(trips):
+		var trip: Dictionary = trips.get(id, {})
+		if trip.is_empty():
+			continue
+		match String(trip.phase):
+			"to_portal": _tick_to_portal(w, trip)
+			"in_link", "returning": _tick_move(w, trip)
+			"held": _tick_held(w, trip)
+			"at_portal":
+				if w.tick % RECHECK_TICKS == int(trip.id) % RECHECK_TICKS:
+					_settle(w, trip)
+			"to_bay": _tick_to_bay(w, trip)
+
+
+static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
+	var entrance := _portal_entrance(w, int(trip.portal))
+	var unit := Floor11.find_unit(entrance, int(trip.unit_id)) if not entrance.is_empty() else {}
+	if unit.is_empty():
+		_unit_gone(w, trip, entrance)
+		return
+	var pfloor := _portal_floor(w, int(trip.portal))
+	var eye := SimWorld.Network13.Links13.eye(w, int(trip.portal))
+	var at_eye := int(Floor11.floor_of(entrance, unit).get("id", -1)) == int(pfloor.id) \
+		and (unit.get("ufp", Vector2(-99, -99)) as Vector2).distance_to(eye) <= EYE_REACH
+	var order: Dictionary = unit.get("uorder", {})
+	if int(order.get("net13_trip", -1)) != int(trip.id):
+		if not at_eye or not order.is_empty():   # floor11 erases uorder at the target: away from the eye it was re-ordered
+			_end(w, trip, "cancelled", "New orders given.")
+			return
+	if not at_eye:
+		if String(order.get("phase", "")) == "blocked":
+			_say(w, trip, "Waiting: the way to the portal is blocked.")
+		elif Floor11.waiting_for_lift(entrance, int(unit.id)) and not U.bunker_has_power(w, entrance):
+			_say(w, trip, "Waiting: no power for the lift in %s." % _name(w, int(entrance.id)))
+		elif not U.sector_operational(pfloor) or pfloor.has("raid"):
+			_say(w, trip, "Waiting: %s is held by the enemy." % _b(entrance, int(pfloor.id)))
+		else:
+			_clear_wait(w, trip)
+		return
+	unit.erase("uorder")   # it stops at the eye
+	var net := _net(w)
+	var link: Dictionary = net.links.get(_leg_link(trip), {})
+	if not _open_for(w, link, int(trip.owner)):
+		var route := find_route(w, int(entrance.id), int(trip.to))
+		if route.is_empty() or not _ensure_bay(w, trip, unit, int(entrance.id), route):
+			var far := -1 if link.is_empty() else _other_end(link, int(trip.portal))
+			_end(w, trip, "cancelled", "The link to %s is %s." % [_name(w, int(net.portals.get(far, {}).get("bunker", trip.to))), _state_words(w, link)])
+			return
+		trip.route = route
+		trip.leg = 0
+		var first := _end_at(w, net.links[int(route[0])], int(entrance.id))
+		if first != int(trip.portal):   # another portal of this bunker: drive there
+			trip.portal = first
+			_order_to_eye(w, trip, unit)
+			_clear_wait(w, trip)
+			return
+		link = net.links[int(route[0])]
+	if _link_load(w, int(link.id)) >= _rule("LINK_CAPACITY"):
+		_say(w, trip, "The link is full: waiting at the portal.")
+		return
+	_enter(w, trip, entrance, pfloor, unit, link)
+
+
+static func _state_words(w: SimWorld, link: Dictionary) -> String:
+	if link.is_empty():
+		return "gone"
+	if String(link.state) != "open":
+		return String(link.state)
+	return "held by the enemy"
+
+
+## to_portal -> in_link (C4): out of the floor's vehicles and into trip.unit in the same tick.
+static func _enter(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: Dictionary, unit: Dictionary, link: Dictionary) -> void:
+	Floor11._dequeue(entrance, int(unit.id))
+	(floor.vehicles as Array).erase(unit)
+	unit.erase("uorder")
+	trip.unit = unit
+	trip.phase = "in_link"
+	var from_a := int(trip.portal) == int(link.a)
+	trip.pos = 0 if from_a else int(link.length) * 1000
+	trip.dir = 1 if from_a else -1
+	_say(w, trip, "")
+	U._track(w, entrance)
+
+
+static func _tick_move(w: SimWorld, trip: Dictionary) -> void:
+	var link: Dictionary = _net(w).links.get(_leg_link(trip), {})
+	if link.is_empty():
+		_link_gone(w, trip)
+		return
+	if _cut_ahead(trip, link):
+		_hold(w, trip, _cut_reason(link))
+		return
+	if w.tick % RECHECK_TICKS == int(trip.id) % RECHECK_TICKS:   # a capture of the end it drives to (C7)
+		var far := _portal_entrance(w, _far_end(trip, link))
+		if not far.is_empty() and int(far.owner) != int(trip.owner):
+			_hold(w, trip, "Waiting: %s is in enemy hands." % _name(w, int(far.id)))
+			return
+	var span := int(link.length) * 1000
+	trip.pos = clampi(int(trip.pos) + int(trip.step) * int(trip.dir), 0, span)
+	if (int(trip.dir) > 0 and int(trip.pos) == span) or (int(trip.dir) < 0 and int(trip.pos) == 0):
+		_at_end(w, trip, link)
+
+
+static func _hold(w: SimWorld, trip: Dictionary, reason: String) -> void:
+	trip.phase = "held"
+	trip.wait_until = w.tick + _rule("CUT_WAIT_TICKS")
+	_say(w, trip, reason)
+
+
+static func _tick_held(w: SimWorld, trip: Dictionary) -> void:
+	var net := _net(w)
+	var link: Dictionary = net.links.get(_leg_link(trip), {})
+	if link.is_empty():
+		_link_gone(w, trip)
+		return
+	if _open_for(w, link, int(trip.owner)):   # reopened or recaptured: go on at once
+		trip.phase = "in_link" if _heading_out(trip, link) else "returning"
+		_say(w, trip, "")
+		return
+	if w.tick < int(trip.wait_until):
+		return
+	trip.dir = -int(trip.dir)
+	trip.phase = "in_link" if _heading_out(trip, link) else "returning"
+	var why := "the link is blocked" if String(link.state) in ["blocked", "collapsed"] else "the way ahead is held by the enemy"
+	if String(trip.phase) == "returning":
+		_release(w, trip)   # the bay at the destination goes back to its bunker
+		_say(w, trip, "Turned back: %s." % why, "Network13TripReturning")
+	else:
+		_say(w, trip, "Turned back again: %s." % why, "Network13TripReturning")
+
+
+## The trip reached the end of its link (pos at 0 or length * 1000).
+static func _at_end(w: SimWorld, trip: Dictionary, link: Dictionary) -> void:
+	var net := _net(w)
+	var end := _far_end(trip, link)
+	var portal: Dictionary = net.portals.get(end, {})
+	if portal.is_empty():   # that bunker is gone: back toward the other end
+		_turn_from_dead(w, trip, link, end, "Turned back: the bunker at the far end is gone.")
+		return
+	var entrance: Dictionary = w.entities.get(int(portal.bunker), {})
+	if entrance.is_empty():
+		_turn_from_dead(w, trip, link, end, "Turned back: the bunker at the far end is gone.")
+		return
+	var floor := U._floor(entrance, int(portal.floor_id))
+	if int(entrance.owner) != int(trip.owner):
+		_hold(w, trip, "Waiting: %s is in enemy hands." % _name(w, int(entrance.id)))
+		return
+	if not U.sector_operational(floor) or floor.has("raid"):   # A9
+		var how := "is being restored" if not floor.has("occupied_by") and not floor.has("raid") else "is held by the enemy"
+		_hold(w, trip, "Waiting: %s of %s %s." % [_b(entrance, int(floor.id)), _name(w, int(entrance.id)), how])
+		return
+	if String(trip.phase) == "in_link" and int(portal.bunker) == int(trip.to):
+		_arrive(w, trip, entrance, floor, end)
+		return
+	if String(trip.phase) == "in_link" and int(trip.leg) + 1 < (trip.route as Array).size():
+		trip.leg = int(trip.leg) + 1   # an intermediate bunker: out at this eye, on to the next leg's portal
+		_exit(w, trip, entrance, floor, end)
+		trip.portal = _end_at(w, net.links[_leg_link(trip)], int(entrance.id))
+		trip.phase = "to_portal"
+		_order_to_eye(w, trip, Floor11.find_unit(entrance, int(trip.unit_id)))
+		_clear_wait(w, trip)
+		return
+	trip.portal = end
+	trip.phase = "at_portal"
+	_settle(w, trip)
+
+
+## A7: the end it drove to is destroyed; back toward the live end, or stranded when that is gone too.
+static func _turn_from_dead(w: SimWorld, trip: Dictionary, link: Dictionary, dead: int, reason: String) -> void:
+	var live := _other_end(link, dead)
+	if not _net(w).portals.has(live):
+		_strand(w, trip, (trip.unit.get("pos", Vector2.ZERO) as Vector2), -1, int(trip.from))
+		return
+	trip.portal = live
+	trip.dir = 1 if live == int(link.b) else -1
+	trip.phase = "returning"
+	_release(w, trip)
+	_say(w, trip, reason, "Network13TripReturning")
+
+
+## At the trip's own portal with the unit still in trip.unit (returning, or at_portal retried every 20 ticks, C7, A10):
+## a usable route to `to` (with a bay there) goes on; else a free bay in this bunker; else wait at the portal.
+static func _settle(w: SimWorld, trip: Dictionary) -> void:
+	var net := _net(w)
+	var here_portal := int(trip.portal)
+	var portal: Dictionary = net.portals.get(here_portal, {})
+	if portal.is_empty():
+		return   # on_entrance_destroyed deals with it
+	var entrance: Dictionary = w.entities.get(int(portal.bunker), {})
+	var floor := U._floor(entrance, int(portal.floor_id))
+	var here := int(entrance.id)
+	var unit: Dictionary = trip.unit
+	var link: Dictionary = net.links.get(_leg_link(trip), {})
+	if int(entrance.owner) != int(trip.owner):   # this end was captured: back into the link toward our own end
+		if not link.is_empty() and int(_portal_entrance(w, _other_end(link, here_portal)).get("owner", -1)) == int(trip.owner) \
+				and String(link.state) == "open" and _link_load(w, int(link.id)) < _rule("LINK_CAPACITY"):
+			trip.pos = 0 if here_portal == int(link.a) else int(link.length) * 1000
+			trip.dir = 1 if here_portal == int(link.a) else -1
+			trip.phase = "in_link"
+			trip.route = [int(link.id)]
+			trip.leg = 0
+			_say(w, trip, "Turned back: %s is in enemy hands." % _name(w, here), "Network13TripReturning")
+		return
+	var route := find_route(w, here, int(trip.to))
+	if not route.is_empty() and _ensure_bay(w, trip, unit, here, route):
+		trip.route = route
+		trip.leg = 0
+		var first := _end_at(w, net.links[int(route[0])], here)
+		if first == here_portal:
+			var next: Dictionary = net.links[int(route[0])]
+			if _link_load(w, int(next.id)) < _rule("LINK_CAPACITY"):
+				trip.pos = 0 if first == int(next.a) else int(next.length) * 1000
+				trip.dir = 1 if first == int(next.a) else -1
+				trip.phase = "in_link"
+				_say(w, trip, "")
+				return
+			trip.phase = "at_portal"
+			_say(w, trip, "The link is full: waiting at the portal.")
+			return
+		_exit(w, trip, entrance, floor, here_portal)   # another portal of this bunker: drive across the floors to it
+		trip.portal = first
+		trip.phase = "to_portal"
+		_order_to_eye(w, trip, unit)
+		_say(w, trip, "")
+		return
+	var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit))
+	if bay.is_empty() or not _reserve(w, trip, entrance, bay, _bays(unit)):
+		trip.phase = "at_portal"
+		_say(w, trip, "Waiting at the portal: no free bay on %s." % _b(entrance, int(floor.id)))
+		return
+	trip.to = here
+	trip.returned = true
+	if not String(trip.reason).begins_with("Turned back"):
+		_say(w, trip, "Turned back: no open way to go on.", "Network13TripReturning")
+	_to_bay(w, trip, entrance, floor, here_portal)
+
+
+## in_link reached the destination (C4, R11): out at the far eye, on to the reserved bay.
+static func _arrive(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: Dictionary, end: int) -> void:
+	var unit: Dictionary = trip.unit
+	var r: Dictionary = trip.get("reserve", {})
+	var ok := not r.is_empty() and int(r.entrance) == int(entrance.id)
+	if ok:
+		var held := U._floor(entrance, int(r.floor_id))
+		ok = not held.is_empty() and U.sector_operational(held) and not held.has("raid") \
+			and (_lift_ok(unit) or int(held.id) == int(floor.id))
+	if not ok:
+		_release(w, trip)
+		var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit))
+		if bay.is_empty() or not _reserve(w, trip, entrance, bay, _bays(unit)):
+			trip.portal = end
+			trip.phase = "at_portal"
+			_say(w, trip, "Waiting at the portal: no free bay on %s." % _b(entrance, int(floor.id)))
+			return
+	_clear_wait(w, trip)
+	_to_bay(w, trip, entrance, floor, end)
+
+
+## Out of the link at `end` onto `floor`, then to the reserved bay (A15: the reservation ends when it reaches that floor).
+static func _to_bay(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: Dictionary, end: int) -> void:
+	var unit: Dictionary = trip.unit
+	trip.portal = end
+	_exit(w, trip, entrance, floor, end)
+	var bay_floor := U._floor(entrance, int(trip.reserve.floor_id))
+	var target: Vector2
+	if int(bay_floor.id) == int(floor.id):
+		target = Floor11._home(entrance, floor, unit, (floor.vehicles as Array).size() - 1)
+	else:
+		var i := (bay_floor.get("vehicles", []) as Array).size()
+		target = Floor11.BAYS[i % Floor11.BAYS.size()] + Vector2(0, float(i / Floor11.BAYS.size()) * 1.2)
+	unit.uorder = {"type": "move", "floor_id": int(bay_floor.id), "target": target, "path": [], "phase": "plan",
+		"net13_trip": int(trip.id)}
+	trip.phase = "to_bay"
+	if int(bay_floor.id) == int(floor.id):
+		_release(w, trip, entrance)
+
+
+## trip.unit back onto `floor` at the eye of portal `end` (to_bay, an intermediate bunker, A10 cancel).
+static func _exit(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: Dictionary, end: int) -> void:
+	var unit: Dictionary = trip.unit
+	trip.unit = {}
+	if not floor.has("vehicles"):
+		floor.vehicles = []
+	floor.vehicles.append(unit)
+	unit.ufp = SimWorld.Network13.Links13.eye(w, end)
+	unit.ufloor = int(floor.id)
+	unit.erase("uorder")
+	U._track(w, entrance)
+
+
+static func _tick_to_bay(w: SimWorld, trip: Dictionary) -> void:
+	var entrance: Dictionary = w.entities.get(int(trip.to), {})
+	var unit := Floor11.find_unit(entrance, int(trip.unit_id)) if not entrance.is_empty() else {}
+	if unit.is_empty():
+		_unit_gone(w, trip, entrance)
+		return
+	var floor := Floor11.floor_of(entrance, unit)
+	var r: Dictionary = trip.get("reserve", {})
+	if not r.is_empty() and int(floor.id) == int(r.floor_id):
+		_release(w, trip, entrance)
+		r = {}
+	var order: Dictionary = unit.get("uorder", {})
+	if int(order.get("net13_trip", -1)) != int(trip.id):   # at its bay, or the player gave it a new order
+		_release(w, trip, entrance)
+		_net(w).trips.erase(int(trip.id))
+		if bool(trip.get("returned", false)):
+			w.emit("Network13TripEnded", {"building_id": int(entrance.id), "trip_id": int(trip.id), "result": "returned",
+				"reason": String(trip.reason)})
+		else:
+			w.emit("Network13TripArrived", {"building_id": int(entrance.id), "trip_id": int(trip.id), "floor_id": int(floor.id)})
+		return
+	if r.is_empty():
+		_clear_wait(w, trip)
+		return
+	var held := U._floor(entrance, int(r.floor_id))
+	if not U.sector_operational(held) or held.has("raid"):   # A15: next free floor, tried every 20 ticks
+		_say(w, trip, "Waiting: %s is held by the enemy." % _b(entrance, int(held.id)))
+		if w.tick % RECHECK_TICKS == int(trip.id) % RECHECK_TICKS:
+			_release(w, trip, entrance)
+			var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit))
+			if bay.is_empty() or not _reserve(w, trip, entrance, bay, _bays(unit)):
+				_reserve(w, trip, entrance, held, _bays(unit))   # keep the old hold until a floor frees up
+			else:
+				order.floor_id = int(bay.id)
+				var i := (bay.get("vehicles", []) as Array).size()
+				order.target = Floor11.BAYS[i % Floor11.BAYS.size()] + Vector2(0, float(i / Floor11.BAYS.size()) * 1.2)
+				order.path = []
+				order.phase = "plan"
+	elif Floor11.waiting_for_lift(entrance, int(unit.id)) and not U.bunker_has_power(w, entrance):
+		_say(w, trip, "Waiting: no power for the lift in %s." % _name(w, int(entrance.id)))
+	else:
+		_clear_wait(w, trip)
+
+
+# ---------------------------------------------------------------- cuts, lost links, lost bunkers
+## A link was cut at tile `at`: trips ahead of the cut stop and wait; trips past it go on (C7).
+static func on_cut(w: SimWorld, link: Dictionary, at: int) -> void:
+	var trips: Dictionary = _net(w).trips
+	for id in _sorted(trips):
+		var trip: Dictionary = trips[id]
+		if String(trip.phase) in ["in_link", "returning"] and _leg_link(trip) == int(link.id) and _ahead(trip, at):
+			_hold(w, trip, _cut_reason(link))
+
+
+## A link is gone for good (WP2a erases it only when no trip is inside; kept safe if one is).
+static func on_link_lost(w: SimWorld, link_id: int) -> void:
+	var trips: Dictionary = _net(w).trips
+	for id in _sorted(trips):
+		var trip: Dictionary = trips[id]
+		if String(trip.phase) in LINK_PHASES and _leg_link(trip) == link_id:
+			_link_gone(w, trip)
+
+
+## The link under a trip vanished: back out at the portal its leg started from, else stranded.
+static func _link_gone(w: SimWorld, trip: Dictionary) -> void:
+	if not _net(w).portals.has(int(trip.portal)):
+		_strand(w, trip, (trip.unit.get("pos", Vector2.ZERO) as Vector2), -1, int(trip.from))
+		return
+	trip.phase = "at_portal"
+	_settle(w, trip)
+
+
+## C7 stranded rule: the unit comes back to the world at `pos` and is destroyed; one Network13UnitsLost.
+static func _strand(w: SimWorld, trip: Dictionary, pos: Vector2, killer: int, building_id: int) -> void:
+	var unit: Dictionary = trip.unit
+	var name := _unit_name(unit)
+	trip.unit = {}
+	_release(w, trip)
+	_net(w).trips.erase(int(trip.id))
+	unit.erase("uorder")
+	unit.pos = pos
+	w.entities[int(unit.id)] = unit
+	w.cache.erase("sim_index")
+	w.destroy(int(unit.id), "network13_stranded", killer)
+	Transport._invalidate(w)
+	w.emit("Network13UnitsLost", {"building_id": building_id, "trip_id": int(trip.id), "count": 1 + _cargo_count(unit),
+		"cause": "network13_stranded"})
+	w.emit("Network13TripEnded", {"building_id": building_id, "trip_id": int(trip.id), "result": "lost",
+		"reason": "Lost in the link: %s. Both ends were destroyed." % name})
+
+
+static func _cargo_count(unit: Dictionary) -> int:
+	var n := 0
+	for inner in unit.get("cargo", []):
+		if inner is Dictionary:
+			n += 1 + _cargo_count(inner)
+	return n
+
+
+## Network13.on_entrance_destroyed, before G12 destroys what is on the floors (C7, A7).
+static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int) -> void:
+	var net := _net(w)
+	var id := int(entrance.id)
+	var name := _name(w, id)
+	var gone := ("%s was destroyed." % name) if name != "" else "The bunker was destroyed."
+	for tid in _sorted(net.trips):
+		var trip: Dictionary = net.trips.get(tid, {})
+		if trip.is_empty():
+			continue
+		if int(trip.get("reserve", {}).get("entrance", -1)) == id:
+			_release(w, trip, entrance)
+		var phase := String(trip.phase)
+		if phase in ["to_portal", "to_bay"]:
+			if not Floor11.find_unit(entrance, int(trip.unit_id)).is_empty():
+				_end(w, trip, "lost", gone)   # G12 destroys the unit with the bunker (the Lost alert shows)
+			continue
+		if phase == "at_portal":
+			if _dead_end(net, int(trip.portal), id):
+				var unit: Dictionary = trip.unit
+				trip.unit = {}
+				_end(w, trip, "lost", gone)
+				unit.erase("uorder")
+				unit.pos = entrance.pos
+				w.entities[int(unit.id)] = unit
+				w.cache.erase("sim_index")
+				w.destroy(int(unit.id), "bunker_entrance_destroyed", killer)
+				Transport._invalidate(w)
+			continue
+		var link: Dictionary = net.links.get(_leg_link(trip), {})
+		if link.is_empty():
+			continue
+		var dead_a := _dead_end(net, int(link.a), id)
+		var dead_b := _dead_end(net, int(link.b), id)
+		if dead_a and dead_b:
+			_strand(w, trip, entrance.pos, killer, id)
+			continue
+		if dead_a or dead_b:
+			var dead := int(link.a) if dead_a else int(link.b)
+			if _far_end(trip, link) == dead:
+				_turn_from_dead(w, trip, link, dead, gone)
+
+
+static func _dead_end(net: Dictionary, portal_id: int, entrance_id: int) -> bool:
+	return not net.portals.has(portal_id) or int(net.portals[portal_id].bunker) == entrance_id
