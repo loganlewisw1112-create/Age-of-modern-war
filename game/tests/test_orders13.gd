@@ -1,0 +1,512 @@
+extends "res://tests/test_base.gd"
+## G13 WP3b: every slice 1 order has a button, hotkey, tooltip and disabled reason on the bunker card (C14, R9); grouped alerts.
+## The card is the real Hud built over a stub match view and a stub floor view (no scene, no frames).
+
+const Understrike = preload("res://sim/systems/understrike11.gd")
+const Construction = preload("res://sim/systems/construction.gd")
+const Network13 = preload("res://sim/systems/network13.gd")
+const Links13 = preload("res://sim/systems/links13.gd")
+const Page13 = preload("res://presentation/hud/network_page13.gd")
+const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
+const HudTheme = preload("res://presentation/hud/hud_theme.gd")
+const HudScript = preload("res://presentation/hud/hud.gd")
+const LEVIATHAN := "a_mb_leviathan"
+const ATLAS := "a_mb_atlas"
+const IFV := "a_mb_delver"   # a one-bay vehicle
+
+
+class StubFloorView extends RefCounted:
+	var e: Dictionary = {}
+	var floor_index := 0
+	var plan_mode: Dictionary = {}
+	var picked: Array = []
+	var w: SimWorld = null
+	func world() -> SimWorld:
+		return w
+	func hover_text() -> String:
+		return ""
+	func entrance() -> Dictionary:
+		return e
+	func current_floor() -> Dictionary:
+		return e.understrike_floors[floor_index]
+	func selected_units() -> Array:
+		return picked
+	func cancel_plan() -> void:
+		plan_mode = {}
+	func begin_plan(kind: String, template: String) -> void:
+		plan_mode = {"kind": kind, "template": template}
+
+
+class StubSwitch extends RefCounted:
+	var floor_view = null
+	var entered: Array = []
+	func enter(id: int, _f := 0) -> void:
+		entered.append(id)
+	func leave() -> void:
+		pass
+
+
+class StubMV extends Node:
+	signal world_events(events)
+	var _world: SimWorld = null
+	var player_fid := 0
+	var paused := false
+	var speed := 1.0
+	var under_switch = null
+	var issued: Array = []
+	func issue(cmd: Dictionary) -> void:
+		issued.append(cmd)
+
+
+## Two bunkers of side 0 with a portal on B1 each (the test_links13 scene).
+func _scene(extra := 0) -> Dictionary:
+	var w := make_world({"network13": true})
+	for i in int(w.map.w) * int(w.map.h):
+		w.map.terrain[i] = Terrain.GRASS
+	w.factions[0].stage = 10
+	w.factions[0].stock["ore"] = 5000
+	w.factions[0].stock["credits"] = 99999
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var bunkers: Array = []
+	for ring in [4, 6, 8, 10, 12, 14, 16, 18]:
+		for cell in Construction.ring_cells(hq.cell, int(hq.size), ring):
+			if bunkers.size() < 2 + extra and Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty() \
+					and bunkers.all(func(b): return absi(cell.x - b.cell.x) + absi(cell.y - b.cell.y) >= 9):
+				bunkers.append(w.entities[w.spawn_building(Understrike.ENTRANCE, 0, cell, true)])
+	var out := {"w": w, "bunkers": bunkers, "portals": []}
+	for b in bunkers:
+		out.portals.append(Links13.build_portal_now(w, b, b.understrike_floors[0], 7))
+	return out
+
+
+func _park(w: SimWorld, entrance: Dictionary, def: String, floor := 0) -> Dictionary:
+	return Understrike.park_practice_vehicle(w, entrance, entrance.understrike_floors[floor], def)
+
+
+## The real Hud, its bunker mode on `e`'s floor `floor`, card built.
+func _hud(w: SimWorld, e: Dictionary, page := "floor", picked: Array = []) -> Object:
+	var mv := StubMV.new()
+	mv._world = w
+	var fv := StubFloorView.new()
+	fv.e = e
+	fv.w = w
+	fv.picked = picked
+	var sw := StubSwitch.new()
+	sw.floor_view = fv
+	mv.under_switch = sw
+	var hud = HudScript.new()
+	hud.set_meta("stub_mv", mv)
+	hud.mv = mv   # Hud.setup minus the drone camera, which needs a live viewport
+	hud.layer = ScaledLayer.new()
+	hud.add_child(hud.layer)
+	hud.layer.root.theme = HudTheme.make_theme()
+	hud._build_ui()
+	mv.world_events.connect(hud._on_events)
+	hud.bunker.switch = sw
+	hud.bunker.active = true
+	hud.bunker.page = page
+	hud._clear_card()
+	hud._build_bunker_card(e)
+	hud._update_card_state("bunker", [e], w)
+	return hud
+
+
+func _free(hud: Object) -> void:
+	var mv: Node = hud.get_meta("stub_mv")
+	hud.free()
+	mv.free()
+
+
+## The card buttons whose first line starts with `title`.
+func _find(hud: Object, title: String) -> Dictionary:
+	for rec in hud._card_buttons:
+		var btn: Button = rec.btn
+		if is_instance_valid(btn) and btn.text.split("\n")[0] == title:
+			return rec
+	return {}
+
+
+func _titles(hud: Object) -> Array:
+	var out: Array = []
+	for rec in hud._card_buttons:
+		out.append(String(rec.btn.text.split("\n")[0]))
+	return out
+
+
+func test_card_builds_with_the_real_hud() -> void:
+	var s := _scene()
+	if not check(not s.bunkers.is_empty() and s.bunkers.size() == 2, "scene has two bunkers"):
+		return
+	var hud := _hud(s.w, s.bunkers[0])
+	var t := _titles(hud)
+	check(t.has("Network"), "Network button: %s" % str(t))
+	_free(hud)
+
+
+## The keys of every card button that has a hotkey badge.
+func _keys(hud: Object) -> Dictionary:
+	var out := {}
+	for rec in hud._card_buttons:
+		var hk := String(rec.get("hk", ""))
+		if hk == "":
+			var badge: Node = rec.btn.get_node_or_null("HotkeyBadge")
+			hk = String(badge.text) if badge != null else ""
+		if hk != "":
+			out[hk] = rec
+	return out
+
+
+## Prove one button: shown with its text, hotkey badge and tooltip; its disabled state equals the validator's reason.
+func _prove(hud: Object, w: SimWorld, title: String, key: String, tip_part: String) -> Dictionary:
+	var rec := _find(hud, title)
+	if not check(not rec.is_empty(), "button '%s' shown (have %s)" % [title, str(_titles(hud))]):
+		return {}
+	var btn: Button = rec.btn
+	if key != "":
+		check_eq(hud._hotkeys.get(key, null), btn, "'%s' answers hotkey %s" % [title, key])
+	check(tip_part == "" or btn.tooltip_text.contains(tip_part), "'%s' tooltip has '%s': %s" % [title, tip_part, btn.tooltip_text])
+	if rec.has("cmd"):
+		var why := w.preview_command(rec.cmd)
+		check_eq(btn.disabled, why != "", "'%s' disabled iff the validator refuses" % title)
+		if why != "":
+			check(btn.tooltip_text.contains(why), "'%s' tooltip carries the validator text '%s'" % [title, why])
+			check_eq(String(rec.get("reason", "")), why, "'%s' reason = preview_command" % title)
+	return rec
+
+
+func test_g13_off_shows_no_g13_button_and_g12_keys_stay() -> void:
+	var w := make_world()
+	w.factions[0].stage = 8
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var e := {}
+	for cell in Construction.ring_cells(hq.cell, int(hq.size), 4):
+		if e.is_empty() and Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty():
+			e = w.entities[w.spawn_building(Understrike.ENTRANCE, 0, cell, true)]
+	if not check(not e.is_empty(), "G12 bunker"):
+		return
+	var hud := _hud(w, e)
+	var titles := _titles(hud)
+	for t in titles:
+		check(not (String(t) in ["Network", "Resume Bore", "Line Link", "Reopen Link", "Cancel Trip"]) and not String(t).begins_with("Connect to") and not String(t).begins_with("Send to"), "no G13 button with G13 off: %s" % t)
+	_free(hud)
+	var dig := _hud(w, e, "dig")
+	check(not _titles(dig).has("Link Portal"), "no Link Portal tool with G13 off")
+	_free(dig)
+
+
+func test_floor_card_network_and_keys_do_not_collide() -> void:
+	var s := _scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var hud := _hud(w, s.bunkers[0])
+	_prove(hud, w, "Network", "J", "Bunkers, links and trips.")
+	var g13 := ["J", "C", "U", "I", "O", "Z", "X", "M", "F"]
+	var g12 := make_world()
+	var Hotkeys = preload("res://presentation/ui5/panels/hotkeys.gd")
+	for k in g13:
+		check(not Hotkeys.GLOBAL.has(k), "%s is not a global key" % k)
+	check(Hotkeys.GLOBAL.has("P") and not (g13.has("P")), "P stays the pause key and no G13 button uses it")
+	for rec in hud._card_buttons:   # every G12 card key this card already uses is untouched by a G13 button
+		var hk := String(rec.get("hk", ""))
+		if hk in g13 and not String(rec.btn.text).begins_with("Network") and not String(rec.btn.text).begins_with("Connect") and not String(rec.btn.text).begins_with("Send") and not String(rec.btn.text).begins_with("More") and not String(rec.btn.text).begins_with("Cancel Trip"):
+			check(false, "G13 key %s also used by %s" % [hk, rec.btn.text])
+	hud._hotkeys.get("J").pressed.emit()
+	check_eq(hud.bunker.page, "network", "J opens the Network page")
+	_free(hud)
+
+
+func test_dig_page_link_portal_tool() -> void:
+	var s := _scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var e: Dictionary = s.bunkers[0]
+	var hud := _hud(w, e, "dig")
+	var rec := _find(hud, "Link Portal")
+	if not check(not rec.is_empty(), "Link Portal tool: %s" % str(_titles(hud))):
+		return
+	var keys := _keys(hud)
+	var key := ""
+	for k in keys:
+		if keys[k] == rec:
+			key = k
+	check(key in ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"], "its key is one of Q..P: %s" % key)
+	check_eq(rec.btn.tooltip_text.split("\n")[0].split("   [")[0], Page13.PORTAL_TIP, "tooltip text")
+	check_eq(hud._hotkeys.get(key), rec.btn, "hotkey answers")
+	# this floor already has a portal (built by the fixture): the tool is greyed with the validator's words
+	check(rec.btn.disabled and rec.btn.tooltip_text.contains("This floor already has a portal."), "second portal refused: %s" % rec.btn.tooltip_text)
+	rec.btn.disabled = false
+	hud._hotkeys[key].pressed.emit()
+	check_eq(String(hud.bunker.floor_view().plan_mode.get("template", "")), "portal", "pressing arms the portal plan")
+	_free(hud)
+	# a floor with no portal: enabled
+	var floor2: Dictionary = e.understrike_floors[0]
+	check(Page13.floor_has_portal_work(floor2), "fixture floor has a portal work")
+
+
+func test_connect_resume_line_reopen_buttons() -> void:
+	var s := _scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var hud := _hud(w, a)
+	var rec := _prove(hud, w, "Connect to Bunker 2", "C", "bores a link to Bunker 2")
+	check(rec.is_empty() or rec.btn.disabled, "no Leviathan: Connect is greyed")
+	check(rec.is_empty() or rec.btn.tooltip_text.contains("Park a Leviathan-class borer on B1"), "the reason names what to park: %s" % (rec.btn.tooltip_text if not rec.is_empty() else ""))
+	_free(hud)
+	var lev := _park(w, a, LEVIATHAN)
+	hud = _hud(w, a)
+	rec = _prove(hud, w, "Connect to Bunker 2", "C", "8 ore a tile, about")
+	check(not rec.is_empty() and not rec.btn.disabled, "Leviathan parked: Connect enabled")
+	check_eq(int(rec.cmd.vehicle_id), int(lev.id), "Connect carries the Leviathan's id")
+	hud._hotkeys["C"].pressed.emit()
+	var mv: Node = hud.get_meta("stub_mv")
+	check(mv.issued.size() == 1 and String(mv.issued[0].type) == "network13_connect" and int(mv.issued[0].to_portal_id) == int(s.portals[1]), "pressing C issues network13_connect to the far portal")
+	_free(hud)
+	# issue it for real, then pause the bore: Resume Bore on the starting floor
+	do_cmd(w, 0, {"type": "network13_connect", "building_id": a.id, "portal_id": s.portals[0], "to_portal_id": s.portals[1], "vehicle_id": lev.id})
+	var net: Dictionary = w.sys_state.network13
+	var link: Dictionary = net.links[int(net.portals[int(s.portals[0])].link)]
+	link.bore.pause = "Paused: the Leviathan is not at the portal."
+	link.bore.borer = -1
+	hud = _hud(w, a)
+	rec = _prove(hud, w, "Resume Bore", "C", "Paused: the Leviathan is not at the portal.")
+	check(not _titles(hud).has("Connect to Bunker 2"), "a linked portal offers no new Connect")
+	_free(hud)
+	# open, unlined: Line Link (no key); Atlas needed
+	link.state = "open"
+	link.bore = {}
+	link.erase("bore")
+	hud = _hud(w, a)
+	rec = _prove(hud, w, "Line Link", "", "6 ore a tile. A lined link cannot collapse.")
+	check(rec.is_empty() or rec.btn.disabled, "no Atlas: Line Link greyed")
+	_free(hud)
+	a.understrike_floors[0].vehicles.clear()   # the Leviathan has left; room for the Atlas
+	_park(w, a, ATLAS)
+	hud = _hud(w, a)
+	rec = _prove(hud, w, "Line Link", "", "")
+	check(not rec.is_empty() and not rec.btn.disabled, "Atlas parked: Line Link enabled")
+	_free(hud)
+	# blocked, then collapsed: Reopen Link with each tooltip
+	link.state = "blocked"
+	link.cut = {"at": 5, "cause": "cave-in", "tick": w.tick}
+	hud = _hud(w, a)
+	rec = _prove(hud, w, "Reopen Link", "", "Crews clear the cave-in: 70 ore, about 20 s.")
+	check(not rec.is_empty() and not rec.btn.disabled, "blocked: Reopen Link enabled without a borer")
+	_free(hud)
+	link.state = "collapsed"
+	hud = _hud(w, a)
+	rec = _prove(hud, w, "Reopen Link", "", "The Leviathan re-bores the collapsed tiles: 8 ore a tile.")
+	_free(hud)
+
+
+func test_send_buttons_cancel_trip_and_more() -> void:
+	var s := _scene(4)
+	if not check(s.bunkers.size() >= 6, "six bunkers fit (%d)" % s.bunkers.size()):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var unit := _park(w, a, IFV)
+	var hud := _hud(w, a, "floor", [unit])
+	var names: Array = []
+	for t in _titles(hud):
+		if String(t).begins_with("Send to"):
+			names.append(String(t))
+	check_eq(names.size(), 4, "four Send buttons on the first card page: %s" % str(names))
+	var rec := _prove(hud, w, "Send to Bunker 2", "U", "parks in a free bay at Bunker 2")
+	check(not rec.is_empty() and rec.btn.disabled and rec.btn.tooltip_text.contains("This bunker has no finished portal.") or rec.is_empty() or rec.btn.tooltip_text.contains("Unavailable"), "refused while no link: reason shown")
+	_prove(hud, w, "Send to Bunker 3", "I", "")
+	_prove(hud, w, "Send to Bunker 4", "O", "")
+	_prove(hud, w, "Send to Bunker 5", "Z", "")
+	var more_send: Button = hud._hotkeys.get("M")
+	check(more_send != null and more_send.text.begins_with("More"), "More button on M reaches the fifth bunker (R9)")
+	var more_connect: Button = hud._hotkeys.get("F")   # five other portals: Connect pages too (3 a page)
+	check(more_connect != null and more_connect.text.begins_with("More"), "More button on F reaches the fourth Connect target")
+	more_connect.pressed.emit()
+	check_eq(int(hud.get_meta("net13_conn_page", 0)), 1, "More (Connect) moves to its page 2")
+	more_send.pressed.emit()
+	check_eq(int(hud.get_meta("net13_send_page", 0)), 1, "More moves to page 2")
+	hud._clear_card()
+	hud._build_bunker_card(a)
+	check(_titles(hud).has("Send to Bunker 6") or s.bunkers.size() < 6, "page 2 shows Bunker 6")
+	_free(hud)
+	# no vehicle selected: no Send button
+	hud = _hud(w, a, "floor", [])
+	check(not _titles(hud).any(func(t): return String(t).begins_with("Send to")), "no vehicle selected: no Send")
+	_free(hud)
+
+
+func test_cancel_trip_button_for_a_vehicle_on_its_way() -> void:
+	var s := _scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var net: Dictionary = w.sys_state.network13
+	var unit := _park(w, a, IFV)
+	net.trips[900] = {"id": 900, "owner": 0, "unit_id": int(unit.id), "from": int(a.id), "to": int(s.bunkers[1].id), "route": [], "leg": 0,
+		"portal": int(s.portals[0]), "phase": "to_portal", "pos": 0, "dir": 1, "step": 20, "wait_until": 0, "reserve": {}, "reason": "", "unit": {}}
+	var hud := _hud(w, a, "floor", [unit])
+	var rec := _prove(hud, w, "Cancel Trip", "X", "Stop the trip; the vehicle stays in this bunker.")
+	check(not rec.is_empty() and int(rec.cmd.trip_id) == 900, "cancel names the trip")
+	check(not Page13.trip_line(w, unit).is_empty() and Page13.trip_line(w, unit).begins_with("On its way to Bunker 2"), "inspector line: %s" % Page13.trip_line(w, unit))
+	_free(hud)
+
+
+func test_network_page_buttons_open_act_and_page() -> void:
+	var s := _scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var net: Dictionary = w.sys_state.network13
+	var lev := _park(w, a, LEVIATHAN)
+	do_cmd(w, 0, {"type": "network13_connect", "building_id": a.id, "portal_id": s.portals[0], "to_portal_id": s.portals[1], "vehicle_id": lev.id})
+	var link: Dictionary = net.links[int(net.portals[int(s.portals[0])].link)]
+	link.state = "open"
+	link.erase("bore")
+	var atlas := _park(w, s.bunkers[1], ATLAS)   # the Atlas waits at the FAR end: Line Link must use that end
+	var hud := _hud(w, a, "network")
+	var rows := Page13.rows(w, 0)
+	var line_row := {}
+	for r in rows:
+		if r.kind == "link":
+			line_row = r
+	check_eq(String(line_row.get("label", "")), "Line Link", "link row offers Line Link")
+	check_eq(int(line_row.cmd.building_id), int(s.bunkers[1].id), "Line Link is issued from the end that has the Atlas")
+	check_eq(int(line_row.cmd.vehicle_id), int(atlas.id), "with that Atlas")
+	var asked: Dictionary = line_row.cmd.duplicate()
+	asked.issuer = 0
+	check_eq(w.preview_command(asked), "", "and the validator accepts it")
+	var back := _find(hud, "Back")
+	check(not back.is_empty() and hud._hotkeys.get("J") == back.btn, "Back on J")
+	var act := _find(hud, "Line Link")
+	check(not act.is_empty(), "link action button")
+	var mv: Node = hud.get_meta("stub_mv")
+	act.btn.pressed.emit()
+	check(mv.issued.size() == 1 and String(mv.issued[0].type) == "network13_line_link", "link action issues network13_line_link")
+	_free(hud)
+	hud = _hud(w, a, "network")
+	var entered: Array = hud.bunker.switch.entered
+	var open2 := _find(hud, "Bunker 2")
+	check(not open2.is_empty(), "bunker row button: %s" % str(_titles(hud)))
+	if not open2.is_empty():
+		open2.btn.pressed.emit()
+		check_eq(entered, [int(s.bunkers[1].id)], "the bunker button enters Bunker 2")
+	_free(hud)
+	# a held vehicle reads as stopped in the link
+	check_eq(String(Page13.PHASES.held), "stopped in the link", "held words")
+	# more than 8 rows: < and >
+	for i in 10:
+		net.trips[1000 + i] = {"id": 1000 + i, "owner": 0, "unit_id": 5000 + i, "from": int(a.id), "to": int(s.bunkers[1].id), "route": [], "leg": 0,
+			"portal": int(s.portals[0]), "phase": "at_portal", "pos": 0, "dir": 1, "step": 20, "wait_until": 0, "reserve": {}, "reason": "", "unit": {}}
+	hud = _hud(w, a, "network")
+	var next := _find(hud, ">")
+	check(not next.is_empty() and hud._hotkeys.get(".") == next.btn, "'>' on '.'")
+	next.btn.pressed.emit()
+	check_eq(int(hud.get_meta("net13_page", 0)), 1, "'>' goes to page 2")
+	var prev := _find(hud, "<")
+	check(not prev.is_empty() and hud._hotkeys.get(",") == prev.btn, "'<' on ','")
+	_free(hud)
+
+
+# ---------------------------------------------------------------- alerts
+func _trip(net: Dictionary, id: int, unit_id: int, from: Dictionary, to: Dictionary, portal: int, link: int, phase: String) -> void:
+	net.trips[id] = {"id": id, "owner": 0, "unit_id": unit_id, "from": int(from.id), "to": int(to.id), "route": [link], "leg": 0, "portal": portal,
+		"phase": phase, "pos": 5000, "dir": 1, "step": 20, "wait_until": 0, "reserve": {}, "reason": "",
+		"unit": {"id": unit_id, "def": ATLAS, "owner": 0, "hp": 100, "max_hp": 100}}
+
+
+func _open_link(s: Dictionary) -> int:
+	var net: Dictionary = s.w.sys_state.network13
+	var lid := 700
+	net.links[lid] = {"id": lid, "a": int(s.portals[0]), "b": int(s.portals[1]), "route": [], "length": 31, "state": "open", "hp": 400, "max_hp": 400, "lined": false}
+	net.portals[int(s.portals[0])].link = lid
+	net.portals[int(s.portals[1])].link = lid
+	return lid
+
+
+func test_alert_same_waiting_reason_is_one_line() -> void:
+	var s := _scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var net: Dictionary = w.sys_state.network13
+	var lid := _open_link(s)
+	_trip(net, 50, 7001, s.bunkers[0], s.bunkers[1], int(s.portals[0]), lid, "to_portal")
+	var hud := _hud(w, s.bunkers[0])
+	var ev := {"type": "Network13TripWaiting", "building_id": int(s.bunkers[0].id), "trip_id": 50, "reason": "Waiting at the portal: no free bay on B3."}
+	hud._on_events([ev])
+	hud._on_events([ev])
+	hud._on_events([ev.duplicate()])
+	check_eq(hud._alerts.size(), 1, "one line for the same trip and reason")
+	check(String(hud._alerts[0].text).begins_with("Bunker 1 · ") and String(hud._alerts[0].text).contains("Waiting at the portal: no free bay on B3. Next: free a bay on B3."), "text: %s" % hud._alerts[0].text)
+	check_eq(String(hud._alerts[0].key), "trip:50", "key trip:<id>")
+	ev.reason = "Waiting: no power for the lift in Bunker 1."
+	hud._on_events([ev])
+	check_eq(hud._alerts.size(), 1, "a new reason replaces the line in place")
+	check(String(hud._alerts[0].text).contains("Next: restore power."), "next step: %s" % hud._alerts[0].text)
+	hud._on_events([{"type": "Network13BorePaused", "building_id": int(s.bunkers[0].id), "link_id": lid, "reason": "Paused: not enough ore (8 a tile)."}])
+	check(String(hud._alerts[1].text).contains("Next: gather ore.") and String(hud._alerts[1].key) == "bore:%d" % lid, "bore paused: %s" % hud._alerts[1].text)
+	hud._on_events([{"type": "Network13LinkOpened", "link_id": lid, "a": 1, "b": 2}, {"type": "Network13LinkLined", "link_id": lid}])
+	check_eq(hud._alerts.size(), 4, "opened and lined: one line each")
+	_free(hud)
+
+
+func test_alert_link_cut_names_the_held_vehicles_once() -> void:
+	var s := _scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var net: Dictionary = w.sys_state.network13
+	var lid := _open_link(s)
+	_trip(net, 61, 7101, s.bunkers[0], s.bunkers[1], int(s.portals[0]), lid, "in_link")
+	_trip(net, 62, 7102, s.bunkers[0], s.bunkers[1], int(s.portals[0]), lid, "held")
+	net.links[lid].state = "blocked"
+	net.links[lid].cut = {"at": 18, "cause": "cave-in", "tick": w.tick}
+	var hud := _hud(w, s.bunkers[0])
+	hud._on_events([{"type": "Network13LinkCut", "link_id": lid, "cause": "cave-in", "state": "blocked", "at": 18}])
+	check_eq(hud._alerts.size(), 1, "one line for the cut")
+	var text := String(hud._alerts[0].text)
+	check(text.contains("Link Bunker 1 - Bunker 2 blocked by a cave-in at tile 18.") and text.contains("2 vehicles stopped.") and text.contains("Next: Reopen Link (J)."), "cut text: %s" % text)
+	hud._on_events([{"type": "Network13TripWaiting", "building_id": int(s.bunkers[0].id), "trip_id": 62, "reason": "Stopped: the link is blocked ahead (cave-in). Waiting."},
+		{"type": "Network13TripReturning", "building_id": int(s.bunkers[0].id), "trip_id": 61, "reason": "Turned back: the link is blocked."}])
+	check_eq(hud._alerts.size(), 1, "trips on a cut link only refresh its line")
+	check_eq(String(hud._alerts[0].key), "cut:%d" % lid, "key cut:<link>")
+	net.trips.erase(62)
+	hud._on_events([{"type": "Network13TripReturning", "building_id": int(s.bunkers[0].id), "trip_id": 61, "reason": "Turned back: the link is blocked."}])
+	check(String(hud._alerts[0].text).contains("1 vehicle stopped."), "count follows the trips: %s" % hud._alerts[0].text)
+	_free(hud)
+
+
+func test_alert_arrival_and_units_lost_and_g12_text() -> void:
+	var s := _scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var b: Dictionary = s.bunkers[1]
+	var unit := _park(w, b, ATLAS)
+	var hud := _hud(w, s.bunkers[0])
+	hud._on_events([{"type": "Network13TripArrived", "building_id": int(b.id), "trip_id": 1, "floor_id": int(b.understrike_floors[0].id)}])
+	check(String(hud._alerts[0].text) == "Bunker 2 · B1: MB-12 Atlas arrived." and String(hud._alerts[0].key) == "arr:%d" % int(b.id), "arrival: %s" % hud._alerts[0].text)
+	hud._on_events([{"type": "Network13UnitsLost", "building_id": int(b.id), "trip_id": 2, "count": 2, "cause": "network13_stranded"}])
+	check(String(hud._alerts[1].text).contains("2 vehicles lost"), "units lost: %s" % hud._alerts[1].text)
+	hud._on_events([{"type": "UnderstrikeRaidDetected", "building_id": int(b.id), "floor_id": int(b.understrike_floors[0].id)}])
+	check_eq(String(hud._alerts[2].text), "Raid detected on Bunker 2 · B1  (Space: view)", "bunker alerts name their bunker with G13 on")
+	_free(hud)
+	# G13 off: G12's text, no key
+	var w12 := make_world()
+	w12.factions[0].stage = 8
+	var e := {}
+	for cell in Construction.ring_cells(w12.buildings_of(0, "hq")[0].cell, int(w12.buildings_of(0, "hq")[0].size), 4):
+		if e.is_empty() and Construction.placement_error(w12, 0, Understrike.ENTRANCE, cell).is_empty():
+			e = w12.entities[w12.spawn_building(Understrike.ENTRANCE, 0, cell, true)]
+	var hud12 := _hud(w12, e)
+	hud12._on_events([{"type": "UnderstrikeRaidDetected", "building_id": int(e.id), "floor_id": int(e.understrike_floors[0].id)},
+		{"type": "Network13TripWaiting", "building_id": int(e.id), "trip_id": 1, "reason": "x"}])
+	check_eq(hud12._alerts.size(), 1, "no G13 alert with G13 off")
+	check_eq(String(hud12._alerts[0].text), "Raid detected on B1  (Space: view)", "G12 alert text unchanged")
+	check_eq(String(hud12._alerts[0].key), "", "G12 alerts carry no key")
+	_free(hud12)

@@ -224,7 +224,7 @@ func hover_text() -> String:
 				return "%s  ·  %d%% health" % [String(d.get("name", u.def)), hp]
 	var floor := current_floor()
 	if hover_area.begins_with("wing:"):
-		var def: Dictionary = Works.TEMPLATES[hover_area.trim_prefix("wing:")]
+		var def: Dictionary = Works.template_def(hover_area.trim_prefix("wing:"))
 		return "%s  ·  %s" % [def.name, def.function]
 	match hover_area:
 		"lift": return "Main lift  ·  select vehicles, then right-click here to send them to the surface"
@@ -487,8 +487,8 @@ func _plan_cmd(m: Vector2) -> Dictionary:
 	if kind in ["corridor", "gallery"]:
 		var c := _corridor(_plan_from if _plan_from != null else cell, cell)
 		return base.merged(c) if not (c.cells as Array).is_empty() else {}
-	var size: Vector2i = Works.STAIR_SIZE if kind == "stair" else Works.TEMPLATES[plan_mode.template].size
-	var o := _snap(cell, size, kind == "wing" and bool(Works.TEMPLATES[plan_mode.template].vehicles))
+	var size: Vector2i = Works.STAIR_SIZE if kind == "stair" else Works.template_def(plan_mode.template).size
+	var o := _snap(cell, size, kind == "wing" and bool(Works.template_def(plan_mode.template).vehicles))
 	return base.merged({"template": String(plan_mode.get("template", "")), "x": o.x, "y": o.y})
 
 
@@ -577,7 +577,7 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 				var last := Vector2(cells[int(work.done) - 1])
 				items.append([last.x + last.y + 0.5, _sprite.bind("cn_lamp", last, 0.0, dark)])
 		if kind == "wing":
-			var def: Dictionary = Works.TEMPLATES[work.template]
+			var def: Dictionary = Works.template_def(work.template)
 			if state == "done":
 				for p in def.props:
 					var fp := Vector2(maxi(1, int(p[3])), maxi(1, int(p[4])))
@@ -606,9 +606,9 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 func _draw_dig_marks(floor: Dictionary) -> void:
 	var paint := Color(0.86, 0.68, 0.24, 0.85)
 	for work in floor.get("works", []):
-		if String(work.kind) != "wing" or String(work.state) != "done" or not bool(Works.TEMPLATES[work.template].vehicles):
+		if String(work.kind) != "wing" or String(work.state) != "done" or not bool(Works.template_def(work.template).vehicles):
 			continue
-		var c: Vector2 = Vector2(work.origin) + (Works.TEMPLATES[work.template].bay as Vector2)
+		var c: Vector2 = Vector2(work.origin) + (Works.template_def(work.template).bay as Vector2)
 		var corners := [Vector2(-1.3, -1.1), Vector2(1.3, -1.1), Vector2(1.3, 1.1), Vector2(-1.3, 1.1)]
 		for k in 4:
 			var a: Vector2 = c + corners[k]
@@ -1278,7 +1278,7 @@ func _draw_work_labels(floor: Dictionary) -> void:
 		var title := ""
 		var col := AMBER
 		match kind:
-			"wing": title = String(Works.TEMPLATES[work.template].name).to_upper()
+			"wing": title = String(Works.template_def(work.template).name).to_upper()
 			"stair": title = "STAIRWAY  down B%d" % (floor_index + 2)
 			"foot": title = "STAIRWAY  up B%d" % floor_index
 		match state:
@@ -1303,7 +1303,7 @@ func _draw_work_labels(floor: Dictionary) -> void:
 	if plan_mode.is_empty():
 		return
 	var kind2 := String(plan_mode.kind)
-	var tool := "Vehicle Gallery" if kind2 == "gallery" else "Corridor" if kind2 == "corridor" else ("Stairway Down" if kind2 == "stair" else String(Works.TEMPLATES[plan_mode.template].name))
+	var tool := "Vehicle Gallery" if kind2 == "gallery" else "Corridor" if kind2 == "corridor" else ("Stairway Down" if kind2 == "stair" else String(Works.template_def(plan_mode.template).name))
 	var how := "press and drag through the rock behind a back wall" if kind2 in ["corridor", "gallery"] else "click the rock behind a back wall to place it"
 	_label(Vector2(content_rect.get_center().x, content_rect.position.y + 28), "DIG PLAN  ·  %s  ·  %s  ·  right-click or Esc to finish" % [tool, how], AMBER, 14, true, true)
 	if _plan.is_empty():

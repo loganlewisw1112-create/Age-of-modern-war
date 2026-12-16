@@ -11,6 +11,7 @@ const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
+const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
 
 var active := false
 var switch = null           # UnderViewSwitch
@@ -65,9 +66,18 @@ func sig() -> String:
 	var tool: Dictionary = fv.plan_mode if fv != null else {}
 	var b: Dictionary = floor.get("blockage", {})
 	var above: bool = floor_index() > 0 and (entrance().get("understrike_floors", [])[floor_index() - 1] as Dictionary).has("blockage")
-	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
+	var g13 := ""   # G13: the Network page rows, or the floor card's link and trip buttons (empty with G13 off)
+	var gw: SimWorld = hud_world()
+	if gw != null:
+		g13 = NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else NetworkPage13.floor_sig(gw, entrance(), floor)
+	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
 		str(int(room.get("remaining_ticks", 0)) > 0), page, String(tool.get("kind", "")) + String(tool.get("template", "")),
-		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above)]
+		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above), g13]
+
+
+func hud_world() -> SimWorld:
+	var fv = floor_view()
+	return fv.world() if fv != null else null
 
 
 ## Switch the command card page. Leaving the dig page puts the armed tool away.
@@ -247,7 +257,7 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 		if String(work.state) != "done" or (String(work.kind) in ["stair", "foot"] and not bool(work.get("linked", false))):
 			lines.append(work_line(index, work))   # anything still in hand gets its own line
 		elif String(work.kind) == "wing":
-			built.append(String(Works.TEMPLATES[work.template].name))
+			built.append(String(Works.template_def(work.template).name))
 		elif String(work.kind) == "gallery":
 			built.append("Vehicle Gallery")
 		elif String(work.kind) != "corridor":
@@ -260,6 +270,9 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 			lines.append("Clearing the main stairs to B%d  ·  %ds" % [index + 2, ceili(int(bl.clearing) * SimWorld.DT)])
 		else:
 			lines.append("Main stairs to B%d collapsed: reopen them or dig a bypass" % (index + 2))
+	var portal_text := NetworkPage13.portal_line(w, e, floor)   # G13: the link portal's state and its link
+	if portal_text != "":
+		lines.append(portal_text)
 	lines.append("Geology: %s" % String(floor.get("rock", "rock")).capitalize())
 	if floor.has("next_stratum"):
 		lines.append("Below: %s (surveyed)" % String(floor.next_stratum).capitalize())
@@ -274,6 +287,9 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 
 ## What a bunker unit is doing, for the inspector.
 static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
+	var trip := NetworkPage13.trip_line(w, u)   # G13: a vehicle on a trip
+	if trip != "":
+		return trip
 	var o: Dictionary = u.get("uorder", {})
 	var dest := Floor11.floor_index(e, int(o.get("floor_id", -1))) + 1
 	if w != null and w.tick - int(u.get("ufire", -100)) < 30:
@@ -306,7 +322,7 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 static func work_line(index: int, work: Dictionary) -> String:
 	var name := "Corridor"
 	match String(work.kind):
-		"wing": name = String(Works.TEMPLATES[work.template].name)
+		"wing": name = String(Works.template_def(work.template).name)
 		"stair": name = "Stairway to B%d" % (index + 2)
 		"foot": name = "Stairway to B%d" % index
 	var cells: Array = work.cells
@@ -315,7 +331,7 @@ static func work_line(index: int, work: Dictionary) -> String:
 		"fitting": return "%s  ·  fitting out" % name
 		"fault": return "%s  ·  stopped at a fault: approve shoring or cancel the plan" % name
 	if String(work.kind) == "wing":
-		return "%s  ·  %s" % [name, String(Works.TEMPLATES[work.template].function)]
+		return "%s  ·  %s" % [name, String(Works.template_def(work.template).function)]
 	if String(work.kind) in ["stair", "foot"] and not bool(work.get("linked", false)):
 		return "%s  ·  the other end is still being dug" % name
 	return "%s  ·  open" % name
