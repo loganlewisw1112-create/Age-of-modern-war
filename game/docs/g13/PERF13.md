@@ -1,0 +1,94 @@
+# PERF13: the one shared bench (PERF-01)
+
+Built once (decision 18). G13.1's M1 adopts the same files. Nothing here is a result: every number table below is
+**NOT MEASURED** until ORCH runs it on an idle machine.
+
+## What was found about the old bench (PERF-01 step 1)
+- `.plan/perfsim71/` is not in git history on any ref. `git log --all` shows it only as paths named inside handoff notes and
+  `docs/NATIVE_COMBAT71.md` (`n6p_pairs.txt`, `base4_pairs.txt`, `na_probe.gd`, `perf71_prof.gd`); the scripts themselves are gone.
+  The surviving pieces are `tools/scale_bench.gd` (scene builders, AB hash scenes), `tools/bench.gd --fps`,
+  `tools/perf71_draw_lp.gd`, `tools/perf71_prof.gd`, `tests/test_perfsim71.gd`.
+- How the standing gates were measured (`docs/NATIVE_COMBAT71.md`, `DECISIONS.md:16`, `DECISIONS.md:28`, `perf/FPS_G6_2026-10-28.md`):
+  - Sim gate: the **2k fight** (`river_crossing_s`, 2000 units, 600 ticks, native on), unprofiled ms/tick, **median of alternating pairs**
+    (G6 worktree 979a6d8 against the build under test, same PC, same hour). Recorded G6 reference: **15.95 ms/tick** (runs 15.95 / 15.98 /
+    15.73, `NATIVE_COMBAT71.md:238`). That was a quiet-PC figure; a loaded PC gave 34.0 ms for the same tree (`:10`), so the absolute
+    figure is not portable. The owner's bar is a **ratio**: final build <= 1.7x G6 on the 2k (`DECISIONS.md:16`); G7.1 stood at 1.67x.
+  - Frame gate: `godot --headless -s tools/bench.gd -- --fps --fps-secs=30`, windowed children, vsync off, p10 fps >= 60 for 2k
+    (G6: avg 101.5, p10 74.3; G7.1 remeasure p10 69.9, `.plan/fps_2k_gate_note.txt`).
+- **The G6 number cannot be reproduced here.** No G6 tree is on disk (only `../../base/game` = G12 and this tree). The G6 commit
+  exists in git but building it is a git write and a second install, which this run does not do.
+- **No recorded G12 2k tick time was found** (grepped `docs/`, `perf/`, `docs/g12/close12/`, `DECISIONS.md`). The G12 figure is therefore
+  measured now, by this bench, on tree A = `../../base/game`.
+- **What the gate can honestly be.** Measured here: G12 (A) and G13 (B), same machine, alternating, median. Inherited, not measured:
+  "G12 was inside the 1.7x G6 bar at its close-out" (the owner moved on from that gate on 2026-11-09 and nothing since recorded a breach).
+  So the bench can prove **B/A** on this machine; it cannot turn B/A into "x G6" without a G6 run here. The pass rule used is
+  stricter than the inherited one: **G13-on 10 bunkers (2k scene + 10 bunkers) must be inside the A-vs-A noise band of G12's 2k**, or the
+  slowdown is named and goes to the owner (U3-09). If B/A exceeds the band, to claim the 1.7x gate someone must also run the same
+  `2k` scene on a G6 tree on this machine (`git worktree add` of 979a6d8, an ORCH job).
+
+## Files
+| File | What |
+|---|---|
+| `tools/perf/bench13.gd` | Headless sim bench. Same script on every tree (copied to `<tree>/.plan/g13tmp/bench13.gd`; nothing tracked is edited). |
+| `tools/perf/bench13.sh` | A/B driver: N alternating runs, median and spread per scene and per system, PASS/FAIL against a noise band. |
+| `tools/perf/fps13.gd` | Windowed frame rate for `2k` (gate p10 >= 60) and `lp_peak` (recorded only). |
+| `.plan/g13/run/tools/hash5.sh` | G13-off five-seed hash check with `hash_g12.gd`. |
+
+## Scenes (`--scenes=`; fixed seeds, fixed ticks, no AI, endless victory)
+| Scene | Build | Ticks |
+|---|---|---|
+| `2k` | `river_crossing_s`, Human A v Human B, 2000 units, "fight". Identical to `scale_bench.gd` AB `2k_fight`: the 20-tick state hash from bench13 equals `ab_hash("2k_fight", true, false, 20)` (`cb44ce879a2f7e97...`, checked). | 600 |
+| `10k` | `valley_conquest_l`, 10000 units, "fight" (AB `10k_fight`). | 160 |
+| `lp_peak` | Last Protocol match, seed 7, 1000 Machine units + 150 robot stand-ins round the player base (`build_lp_peak`). | 600 |
+| `bunkers<N>` (`bunkers2`, `bunkers5`, `bunkers10`) | The `2k` scene plus N ordinary G12 Understrike entrances round the player HQ (built straight in the sim), each with 5 floors (rooms: barracks, workshop x2, storage, power), 4 vehicles parked on the workshop floors, 8 riflemen stationed, and one deepen order. `--floors=15` for a tall bunker, `--vehicles=`, `--infantry=` to change. Comparing `bunkers10` with `2k` isolates the bunker cost; both include the same fight. | 600 |
+
+`--ticks=N` overrides every scene (for smoke runs). `--native=off` uses the GDScript path.
+
+## Passes per scene (each on a fresh world; the three hashes must agree)
+1. **timed**: real `w.step()` per tick: mean, p50, p95, max ms, final state hash. These are the numbers to quote.
+2. **persys** (default on, `--persys=0` off): a bench-local copy of `SimWorld.step()` timing every system in `SYSTEM_ORDER` plus
+   `cmd.apply`, the two Understrike ticks, AI, commanders. `world.gd` does not call `SimIndex.pt`, so this copy is the only way to
+   get whole-system time. It is only trusted when its end hash equals pass 1 (`persys_ok`); otherwise the bench prints
+   `PERSYS_DIVERGED`. **A G13 tree whose `step()` gained calls will diverge until `_step_timed` is updated** (or ARCH wraps the systems in
+   `SimIndex.pt` in `world.gd` behind `SimIndex.profiling`; then use `--sub=1`).
+3. **sub** (`--sub=1`): `SimIndex.pt` sub-phase labels (`cmb.*`, `fog.*`, `eco.*` ...) with profiling on; adds overhead, hash checked too.
+
+Output per scene: `BENCH13_JSON {...}` (scene, ticks, seed, mean, p50, p95, max, hash, units, bunkers, parked_vehicles, persys, sub,
+cpu), then a table and `BENCH13_DONE`. Two runs did the same work if `hash` matches.
+
+## Hook for the G13 network (off by default)
+`--g13-key=<cfg key>` sets that key true in the match config before `new_match` (surface and bunker scenes, and LP). The JSON then carries
+`g13_hook` (`cfg_has_key`, `sys_state_keys`) so a key the tree ignores shows up as `cfg_has_key=true` with no new state. The key name
+is whatever `.plan/g13/run/CONTRACTS.md` names; at the time of writing CONTRACTS.md held no key, so none is hard-coded. Pass it to B only:
+`bench13.sh ... --b-args "--g13-key=NAME"`. G12 trees simply never see it. In G13 trees the `bunkersN` scenes should switch to bunkers
+joined by bored links when the network exists; that is a later edit to `_add_bunkers`, marked there.
+
+## Commands for ORCH (idle machine, nothing else running)
+G="...Godot_v4.7.2-stable_win64_console.exe" is read from `$GODOT` or the default WinGet path. Run from the G13 tree root.
+1. Noise first (A versus A, about the same cost as one A/B):
+   `bash tools/perf/bench13.sh --a ../../base/game --aa --runs 5 --out .plan/g13/run/evidence/<slice>/perf-aa`
+   Must print `OVERALL PASS`; the printed spreads are the noise.
+2. G12 against the G13 tree, G13 off (same hash expected, same speed within the band):
+   `bash tools/perf/bench13.sh --a ../../base/game --b . --runs 5 --same-hash --out .plan/g13/run/evidence/<slice>/perf-ab`
+3. G13 on (after NET lands): add `--b-args "--g13-key=<key>"` and read `bunkers2`, `bunkers10`.
+4. Frame rate, idle machine, a real window (about 40 s per case plus start-up):
+   `"$G" --headless --path . -s res://tools/perf/fps13.gd -- --cases=2k,lp_peak --secs=30 --label=<tree>`
+   Run it once on `../../base/game` (`--path ../../base/game`, script copied to `.plan/g13tmp/` and loaded by `res://.plan/g13tmp/fps13.gd`).
+5. Hash check, G13 off: `bash .plan/g13/run/tools/hash5.sh . .plan/g13/run/evidence/<slice>/hash5.log` (five 14000-tick matches, about 5 to 6 minutes).
+
+`bench13.sh` refuses to start while any Godot process is alive (exit 3) unless `--busy-ok`. Exit 0 = PASS, 1 = FAIL. Default band =
+max(2, spread of A's own runs) percent per scene; `--band PCT` overrides. A hash difference between repeats of one tree always fails;
+between trees it fails only with `--same-hash`.
+
+## Results (G12 close-out numbers before NET-01 lands)
+NOT MEASURED. Fill from `report.txt` / `summary.json` of the ORCH runs.
+
+| Scene | G12 mean ms/tick | p50 | p95 | max | G13 mean | B/A | band | hash |
+|---|---|---|---|---|---|---|---|---|
+| 2k | NOT MEASURED | | | | | | | |
+| 10k | NOT MEASURED | | | | | | | |
+| lp_peak | NOT MEASURED | | | | | | | |
+| bunkers2 | NOT MEASURED | | | | | | | |
+| bunkers10 | NOT MEASURED | | | | | | | |
+| fps 2k p10 | NOT MEASURED | | | | | | | |
+| fps lp_peak p10 | NOT MEASURED | | | | | | | |
