@@ -134,6 +134,20 @@ func test_common_refusals_for_every_network_order() -> void:
 
 
 # ---------------------------------------------------------------- vehicle spaces (C8)
+func test_a_side_of_another_faction_that_captured_a_bunker_sees_no_network() -> void:   # B-008
+	var w := _on_world()
+	var e := _entrance(w, 0)
+	check_eq(Network13.bunker_list(w, 0).size(), 1, "the Modern Human side lists its bunker")
+	check(Network13.plays(w, 0), "and plays the network")
+	e.owner = 1
+	w.factions[1].faction_def = "machine"
+	w.run_ticks(60)
+	check(not Network13.plays(w, 1), "a Machine side does not play it")
+	check_eq(Network13.bunker_list(w, 1), [], "its list stays empty after the capture")
+	check_eq(Network13.page_data(w, 1), {"bunkers": [], "links": [], "trips": []}, "and so does its Network page")
+	check_eq(Network13.bunker_list(w, 0), [], "the side that lost the bunker no longer lists it")
+
+
 func test_vehicle_space_functions() -> void:
 	var w := _on_world()
 	var floor := {"id": 1}

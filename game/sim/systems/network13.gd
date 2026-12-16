@@ -63,10 +63,15 @@ static func bunker_name(w: SimWorld, entrance_id: int) -> String:
 	return String(w.sys_state[KEY].bunkers.get(entrance_id, {}).get("name", ""))
 
 
-## Side fid's bunkers, by id: [{id, name, floors}].
+## Only a Modern Human side has the network: one that captured such a bunker sees none of its pages or buttons (B-008).
+static func plays(w: SimWorld, fid: int) -> bool:
+	return on(w) and String(w.factions.get(fid, {}).get("faction_def", "")) == HUMAN_A
+
+
+## Side fid's bunkers, by id: [{id, name, floors}]; none for a side that does not play the network.
 static func bunker_list(w: SimWorld, fid: int) -> Array:
 	var out: Array = []
-	if not on(w):
+	if not plays(w, fid):
 		return out
 	var bunkers: Dictionary = w.sys_state[KEY].bunkers
 	for id in _sorted(bunkers):
@@ -80,7 +85,7 @@ static func bunker_list(w: SimWorld, fid: int) -> Array:
 ## The Network page (C13): bunkers, links and trips of side fid.
 static func page_data(w: SimWorld, fid: int) -> Dictionary:
 	var out := {"bunkers": bunker_list(w, fid), "links": [], "trips": []}
-	if not on(w):
+	if not plays(w, fid):
 		return out
 	var net: Dictionary = w.sys_state[KEY]
 	for id in _sorted(net.links):
