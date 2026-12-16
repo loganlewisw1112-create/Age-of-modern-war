@@ -17,6 +17,7 @@ const Construction = preload("res://sim/systems/construction.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const UnderstrikeFloor11 = preload("res://sim/systems/understrike_floor11.gd")   # G11.1 floor map
 const UnderstrikeWorks11 = preload("res://sim/systems/understrike_works11.gd")   # G11.1 corridors, wings, stairways
+const Network13 = preload("res://sim/systems/network13.gd")   # G13 bunker network (off unless cfg.network13)
 const Production = preload("res://sim/systems/production.gd")
 const Gather = preload("res://sim/systems/gather.gd")
 const Movement = preload("res://sim/systems/movement.gd")
@@ -226,6 +227,8 @@ const COMMANDS := {
 	"understrike_plan": UnderstrikeWorks11,            # G11.1: dig a corridor, wing or stairway
 	"understrike_work_decision": UnderstrikeWorks11,   # approve shoring for a fault, or withdraw a plan
 	"understrike_blockage": UnderstrikeWorks11,        # reopen collapsed stairs, or dig a bypass
+	"network13_connect": Network13, "network13_line_link": Network13, "network13_reopen_link": Network13,   # G13 links
+	"network13_send_vehicle": Network13, "network13_cancel_trip": Network13,   # G13 trips between bunkers
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -522,6 +525,11 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
+	for k13 in ["network13", "practice13"]:   # G13: bunker network, its practice setup
+		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
+			return "%s must be true or false." % k13
+	if bool(c.get("practice13", false)) and not bool(c.get("network13", false)):
+		return "practice13 needs network13."
 	if MatchWorld12.validate(c) != "":   # G12 close-out: languages, ecology
 		return MatchWorld12.validate(c)
 	if c.has("doctrine") and Doctrine12.validate(c.doctrine) != "":   # G12: doctrine per side
@@ -623,6 +631,7 @@ static func new_match(c: Dictionary) -> SimWorld:
 	Tactical12.setup(w)   # G12 tactical AI: state only when cfg.tactical_ai
 	Depth12.setup(w)   # G12 soldier depth: state only when cfg.depth, so other matches hash as before
 	MatchWorld12.setup(w)   # G12 close-out: state only when cfg.languages / cfg.ecology
+	Network13.setup(w)   # G13 bunker network: state only when cfg.network13
 	for r in w.map.resources:
 		w.spawn_resource(String(r.res), int(r.amount), Vector2(r.cell) + Vector2(0.5, 0.5))
 	for fid in w.factions:
@@ -634,6 +643,8 @@ static func new_match(c: Dictionary) -> SimWorld:
 		if w.factions[fid].has("unlimited"):
 			w._unlimited_fill(fid)   # G12 editor option: start full, after the file's own stock
 	Scenario12.setup(w)   # G12 scenario: its extra forces and objective state, only when cfg.scenario
+	if w.sys_state.has("network13") and bool(w.cfg.get("practice13", false)):
+		Network13.setup_practice(w)   # G13 practice bunkers, in the match config so a recorded match replays
 	w._spawn_bridge()
 	Movement.rebuild_nav(w)
 	Fog.init_faction_fog(w)
@@ -675,6 +686,8 @@ func step() -> void:
 	_apply_due_commands()
 	Understrike11.tick(self)
 	UnderstrikeFloor11.tick(self)   # G11.1: positions, orders, raiders, rear stairways, lift transfers
+	if sys_state.has("network13"):
+		Network13.tick(self)   # G13: bunker owners, links, trips
 	var live := bool(cfg.get("live_mode", false))
 	for sys in SYSTEM_ORDER:
 		if live and LIVE_SKIPS.has(sys):
@@ -1199,6 +1212,7 @@ static func from_dict(d: Dictionary) -> SimWorld:
 	w.ai_state = d.ai_state
 	w.sys_state = d.sys_state
 	Understrike11.restore_parked_tracking(w)
+	Network13.restore(w)   # G13: re-track bunkers with a trip or a reservation (no-op when off)
 	Movement.rebuild_nav(w)
 	return w
 

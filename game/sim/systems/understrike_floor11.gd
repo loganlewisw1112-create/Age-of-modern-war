@@ -168,7 +168,7 @@ static func _grid(floor: Dictionary) -> Dictionary:
 	for work in floor.get("works", []):
 		var cells: Array = work.cells
 		var rect := Works.rect_of(work)
-		var wide: bool = String(work.kind) == "wing" and bool(Works.TEMPLATES[work.template].vehicles)
+		var wide: bool = String(work.kind) == "wing" and bool(Works.template_def(String(work.template)).vehicles)
 		var gallery: bool = String(work.kind) == "gallery"   # G12: a vehicle-width corridor
 		for i in mini(int(work.done), cells.size()):
 			g.open[cells[i]] = true
@@ -181,7 +181,7 @@ static func _grid(floor: Dictionary) -> Dictionary:
 			for x in range(well.position.x, well.end.x):
 				g.blocked[Vector2i(x, y)] = true
 		if String(work.kind) == "wing" and String(work.state) == "done":
-			for prop in Works.TEMPLATES[work.template].props:
+			for prop in Works.template_def(String(work.template)).props:
 				for y in int(prop[4]):
 					for x in int(prop[3]):
 						g.blocked[rect.position + Vector2i(int(prop[1]) + x, int(prop[2]) + y)] = true
@@ -296,6 +296,26 @@ static func vehicle_capacity(floor: Dictionary) -> int:
 	return BAYS.size() + (1 if U.wing_online(floor, "workshop") else 0)
 
 
+## G13 (C8): the bays a new or arriving vehicle may take (the two hall bays; the service bay is not one).
+static func arrival_bays(_floor: Dictionary) -> int:
+	return BAYS.size()
+
+
+## G13: bays held on this floor for vehicles on their way from another bunker (floor.net13_reserved); 0 when G13 is off.
+static func reserved_bays(floor: Dictionary) -> int:
+	if not floor.has("net13_reserved"):
+		return 0
+	var n := 0
+	for id in floor.net13_reserved:
+		n += int(floor.net13_reserved[id])
+	return n
+
+
+## G13: arrival bays still free, never below 0 (validators and display; hard-coded sites use the unclamped sum).
+static func arrival_free(floor: Dictionary) -> int:
+	return maxi(0, arrival_bays(floor) - U.bays_used(floor) - reserved_bays(floor))
+
+
 ## Lift weight of a vehicle: heavy armour takes half the deck (3), anything lighter a third (2).
 static func _weight(unit: Dictionary) -> int:
 	var def := Content.unit(String(unit.def))
@@ -389,7 +409,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			var mover := find_unit(entrance, int(id))
 			if is_vehicle(entrance, mover) and floor_of(entrance, mover) != dest and bool(Content.unit(String(mover.def)).get("understrike_no_lift", false)):
 				return "This machine is too big for the lift. It stays on the floor it was assembled on."
-		var free := vehicle_capacity(dest) - U.bays_used(dest)
+		var free := vehicle_capacity(dest) - U.bays_used(dest) - reserved_bays(dest)
 		if incoming > free:
 			return "B%d has %d free vehicle bay%s." % [floor_index(entrance, int(dest.id)) + 1, maxi(0, free), "" if free == 1 else "s"]
 	return ""
@@ -825,7 +845,8 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			return
 		if not U.sector_operational(dest):
 			return   # the destination sector is lost: hold until it is restored
-		var free := vehicle_capacity(dest) - U.bays_used(dest)
+		var free := vehicle_capacity(dest) - U.bays_used(dest) - reserved_bays(dest)
+		var net13 := w.sys_state.has("network13")   # G13 lane rule: a vehicle passing through to its portal or reserved bay
 		var vehicles := 0
 		var weight := 0
 		var infantry := 0
@@ -838,9 +859,11 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 				queue.erase(q)
 				continue
 			if is_vehicle(entrance, unit):
-				if vehicles >= free or weight + _weight(unit) > LIFT_LOAD:
+				var passing := net13 and SimWorld.Network13.passing_to(w, unit, dest)
+				if (vehicles >= free and not passing) or weight + _weight(unit) > LIFT_LOAD:
 					continue
-				vehicles += 1
+				if not passing:
+					vehicles += 1
 				weight += _weight(unit)
 			else:
 				if infantry >= LIFT_INFANTRY:
@@ -920,7 +943,7 @@ static func _engage_reserve(entrance: Dictionary, t: Dictionary) -> bool:
 		var level: Dictionary = floors[i]
 		if not U.sector_operational(level):
 			continue
-		if i != fi and vehicle_capacity(level) - U.bays_used(level) < vehicles:
+		if i != fi and vehicle_capacity(level) - U.bays_used(level) - reserved_bays(level) < vehicles:
 			continue
 		if absf(float(i) - pos) < best_gap:
 			best = i

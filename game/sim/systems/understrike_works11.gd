@@ -13,6 +13,7 @@ extends RefCounted
 ## Cells open one at a time in dig order, so a passage is usable as far as it has been dug.
 
 const U = preload("res://sim/systems/understrike11.gd")
+const Content13 = preload("res://sim/systems/content13.gd")   # G13 wing templates (template_def)
 
 const W := 20
 const D := 14
@@ -54,6 +55,11 @@ const TEMPLATES := {
 		"props": [["pw_batt", 0.0, 0.0, 2, 1], ["air_filter", 2.0, 0.0, 2, 1], ["st_barrels", 0.3, 1.5, 0, 0],
 			["gen_crates", 3.2, 2.1, 0, 0]]},
 }
+
+
+## G13 (A1): a wing template by id, G12's own table first, then G13's (Content13). Every template read goes through it.
+static func template_def(id: String) -> Dictionary:
+	return TEMPLATES.get(id, Content13.template(id))
 
 
 # ---------------------------------------------------------------- geometry
