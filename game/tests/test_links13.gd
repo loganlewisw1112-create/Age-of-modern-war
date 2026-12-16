@@ -1,0 +1,392 @@
+extends "res://tests/test_base.gd"
+## G13 LOG-01b: Connect Bunkers (a Leviathan bores a link tile by tile, paid in ore at each tile's start), the Atlas
+## lining, cut, damage, reopen (blocked and collapsed), the geology refusals and saves mid-bore and mid-lining.
+
+const Understrike = preload("res://sim/systems/understrike11.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+const Construction = preload("res://sim/systems/construction.gd")
+const SaveSystem = preload("res://sim/save_system.gd")
+const Network13 = preload("res://sim/systems/network13.gd")
+const Links13 = preload("res://sim/systems/links13.gd")
+
+const LEVIATHAN := "a_mb_leviathan"
+const ATLAS := "a_mb_atlas"
+
+
+## A G13 match on an all-grass map with two of side 0's bunkers 10-16 tiles apart, each with a portal on B1:
+## {w, a, b, pa, pb} or {} when no site fits.
+func _scene() -> Dictionary:
+	var w := make_world({"network13": true})
+	for i in int(w.map.w) * int(w.map.h):
+		w.map.terrain[i] = Terrain.GRASS
+	w.factions[0].stage = 10
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var a := {}
+	for ring in [4, 6, 8]:
+		for cell in Construction.ring_cells(hq.cell, int(hq.size), ring):
+			if a.is_empty() and Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty():
+				a = w.entities[w.spawn_building(Understrike.ENTRANCE, 0, cell, true)]
+	if a.is_empty():
+		return {}
+	var b := {}
+	for ring in [10, 12, 14, 16]:
+		for cell in Construction.ring_cells(hq.cell, int(hq.size), ring):
+			var d: int = absi(cell.x - a.cell.x) + absi(cell.y - a.cell.y)
+			if b.is_empty() and d >= 10 and d <= 16 and Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty():
+				b = w.entities[w.spawn_building(Understrike.ENTRANCE, 0, cell, true)]
+	if b.is_empty():
+		return {}
+	w.factions[0].stock["ore"] = 5000
+	var pa := Links13.build_portal_now(w, a, a.understrike_floors[0], 7)
+	var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], 7)
+	return {"w": w, "a": a, "b": b, "pa": pa, "pb": pb}
+
+
+func _park(w: SimWorld, entrance: Dictionary, def: String) -> int:
+	var unit := Understrike.park_practice_vehicle(w, entrance, entrance.understrike_floors[0], def)
+	return int(unit.get("id", -1))
+
+
+func _cmd(type: String, entrance: Dictionary, fields: Dictionary) -> Dictionary:
+	var cmd := {"type": type, "issuer": 0, "building_id": int(entrance.id), "portal_id": -1, "to_portal_id": -1,
+		"link_id": -1, "vehicle_id": -1}
+	cmd.merge(fields, true)
+	return cmd
+
+
+## Step n ticks and return every event emitted on the way.
+func _run(w: SimWorld, n: int) -> Array:
+	var evs: Array = []
+	for i in n:
+		w.step()
+		evs.append_array(w.events)
+	return evs
+
+
+func _count(evs: Array, type: String) -> int:
+	return evs.filter(func(ev): return String(ev.type) == type).size()
+
+
+## Side 0's ledger moves whose cause starts with `prefix`, summed by key.
+func _paid(w: SimWorld, prefix: String) -> Dictionary:
+	var out := {}
+	for entry in w.factions[0].journal:
+		if String(entry.cause).begins_with(prefix):
+			for k in entry:
+				if k != "tick" and k != "cause":
+					out[k] = int(out.get(k, 0)) + int(entry[k])
+	return out
+
+
+func _ore(w: SimWorld) -> int:
+	return int(w.factions[0].stock.get("ore", 0))
+
+
+## Connect a -> b with a Leviathan parked on a's portal floor. Returns {lid, vid} ({} on failure).
+func _connect(s: Dictionary) -> Dictionary:
+	var w: SimWorld = s.w
+	var vid := _park(w, s.a, LEVIATHAN)
+	var cmd := _cmd("network13_connect", s.a, {"portal_id": s.pa, "to_portal_id": s.pb, "vehicle_id": vid})
+	if not check_eq(w.preview_command(cmd), "", "connect is accepted"):
+		return {}
+	do_cmd(w, 0, cmd)
+	return {"lid": int(w.sys_state.network13.portals[s.pa].link), "vid": vid}
+
+
+# ---------------------------------------------------------------- route and geology
+func test_route_same_both_ways_and_geology_refusals() -> void:
+	var w := make_world({"network13": true})
+	for i in int(w.map.w) * int(w.map.h):
+		w.map.terrain[i] = Terrain.GRASS
+	var ab := Links13.route(w, Vector2i(4, 30), Vector2i(31, 17))
+	var ba := Links13.route(w, Vector2i(31, 17), Vector2i(4, 30))
+	var rev: Array = (ba.cells as Array).duplicate()
+	rev.reverse()
+	check_eq(ab.cells, rev, "route identical both ways")
+	var ok := true
+	for i in range(1, (ab.cells as Array).size()):
+		var d: Vector2i = ab.cells[i] - ab.cells[i - 1]
+		ok = ok and absi(d.x) + absi(d.y) == 1
+	check(ok, "4-connected")
+	check_eq(String(Links13.route(w, Vector2i(-1, 5), Vector2i(12, 5)).error), "The link would leave the map.", "off the map")
+	check_eq(String(Links13.route(w, Vector2i(5, 5), Vector2i(8, 8)).error), "Too close: build the portals further apart.", "too close")
+	if int(w.map.w) > 125:
+		check_eq(String(Links13.route(w, Vector2i(0, 5), Vector2i(125, 5)).error), "Too far: a link can be 120 tiles at most.", "too far")
+	w.map.terrain[9 * int(w.map.w) + 14] = Terrain.WATER
+	check_eq(String(Links13.route(w, Vector2i(5, 9), Vector2i(25, 9)).error), "The link would cross water at 14, 9.", "water")
+
+
+# ---------------------------------------------------------------- connect
+func test_connect_refusals() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0 and int(s.pb) >= 0, "two bunkers with portals"):
+		return
+	var w: SimWorld = s.w
+	var cmd := _cmd("network13_connect", s.a, {"portal_id": s.pa, "to_portal_id": s.pb, "vehicle_id": -1})
+	check_eq(w.preview_command(cmd), "Park a Leviathan-class borer on B1, the portal's floor.", "no Leviathan-class borer")
+	var ifv := _park(w, s.a, "ifv")
+	cmd.vehicle_id = ifv
+	check_eq(w.preview_command(cmd), "Park a Leviathan-class borer on B1, the portal's floor.", "an IFV is not a Leviathan")
+	check_eq(w.preview_command(_cmd("network13_connect", s.a, {"portal_id": s.pb, "to_portal_id": s.pa})),
+		"Choose a finished portal in this bunker.", "the portal must be in this bunker")
+	check_eq(w.preview_command(_cmd("network13_connect", s.a, {"portal_id": s.pa, "to_portal_id": s.pa})),
+		"The two portals are in the same bunker.", "same bunker")
+	check_eq(w.preview_command(_cmd("network13_connect", s.a, {"portal_id": s.pa, "to_portal_id": 987654})),
+		"Choose a finished portal in another bunker.", "no far portal")
+	check_eq(w.preview_command(_cmd("network13_line_link", s.a, {"link_id": 987654})), "Only an open, unlined link can be lined.", "line: no link")
+	check_eq(w.preview_command(_cmd("network13_reopen_link", s.a, {"link_id": 987654})), "This link is not blocked.", "reopen: no link")
+
+
+func test_bore_pays_ore_per_tile_and_opens_by_itself() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	w.factions[0].stock["timber"] = 300
+	var ore0 := _ore(w)
+	var job := _connect(s)
+	if job.is_empty():
+		return
+	var link: Dictionary = w.sys_state.network13.links[job.lid]
+	var length := int(link.length)
+	check(length >= 8 and length <= 120, "a link of %d tiles" % length)
+	check_eq([String(link.state), int(link.hp), int(link.max_hp), bool(link.lined)], ["boring", 400 + 20 * length, 400 + 20 * length, false], "new link record")
+	check_eq(int(w.sys_state.network13.portals[s.pb].link), int(job.lid), "both portals name the link")
+	check_eq(_ore(w), ore0, "nothing is paid up front")
+	check(Network13.busy(w, job.vid), "the Leviathan is busy")
+	var evs: Array = []
+	var bad := ""
+	for i in 3000:
+		w.step()
+		evs.append_array(w.events)
+		if not w.sys_state.network13.links[job.lid].has("bore"):
+			break
+		var bore: Dictionary = link.bore
+		var started := int(bore.done) + (1 if int(bore.ticks) < 40 else 0)
+		if bad == "" and ore0 - _ore(w) != 8 * started:
+			bad = "tick %d: %d ore spent for %d tiles started" % [w.tick, ore0 - _ore(w), started]
+	check_eq(bad, "", "ore is paid 8 a tile at each tile's start")
+	check_eq(String(link.state), "open", "the link opens by itself")
+	check_eq(ore0 - _ore(w), 8 * length, "8 ore for every tile")
+	check_eq(_paid(w, "network13"), {"ore": -8 * length}, "the bore paid ore only: no credits, no timber")
+	check_eq(_count(evs, "Network13LinkOpened"), 1, "exactly one Network13LinkOpened")
+	check_eq(_count(evs, "Network13BoreProgress"), length, "one progress event per tile")
+	var lev := Floor11.find_unit(s.a, job.vid)
+	var order: Dictionary = lev.get("uorder", {})
+	var home := Floor11._home(s.a, s.a.understrike_floors[0], lev, 0)
+	check(not order.is_empty() and order.target == home and not order.has("net13_bore"), "the Leviathan is sent back to its bay")
+	check(not Network13.busy(w, job.vid), "and is no longer busy")
+	check_eq(Network13.count_check(w), [], "network consistent")
+	check(Links13.usable(w, link), "the open link is usable")
+	check_eq(w.preview_command(_cmd("network13_connect", s.a, {"portal_id": s.pa, "to_portal_id": s.pb, "vehicle_id": job.vid})),
+		"That portal already has a link.", "one link a portal")
+
+
+func test_borer_moved_away_pauses_then_connect_resumes() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	var job := _connect(s)
+	if job.is_empty():
+		return
+	var link: Dictionary = w.sys_state.network13.links[job.lid]
+	for i in 2000:
+		w.step()
+		if int(link.bore.done) >= 2:
+			break
+	var lev := Floor11.find_unit(s.a, job.vid)
+	lev.uorder = {"type": "move", "floor_id": int(s.a.understrike_floors[0].id), "target": Vector2(4.0, 10.0), "path": [], "phase": "plan"}
+	var evs := _run(w, 60)
+	var done := int(link.bore.done)
+	var ore := _ore(w)
+	evs.append_array(_run(w, 200))
+	check_eq(String(link.bore.pause), "Paused: the Leviathan was lost. Park another on B1 and order Connect again.", "pause text")
+	check_eq(int(link.bore.borer), -1, "the borer is released")
+	check_eq([int(link.bore.done), _ore(w)], [done, ore], "no progress and no ore while paused")
+	check_eq(_count(evs, "Network13BorePaused"), 1, "one pause event")
+	var cmd := _cmd("network13_connect", s.a, {"portal_id": s.pa, "to_portal_id": -1, "vehicle_id": job.vid})
+	check_eq(w.preview_command(cmd), "", "the same connect order resumes it")
+	do_cmd(w, 0, cmd)
+	check_eq(int(link.bore.done), done, "it resumes from done")
+	_run(w, 3000 if link.has("bore") else 0)
+	check_eq(String(link.state), "open", "and finishes")
+	check_eq(Network13.count_check(w), [], "network consistent")
+
+
+func test_borer_destroyed_mid_bore_keeps_what_was_paid() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	var ore0 := _ore(w)
+	var job := _connect(s)
+	if job.is_empty():
+		return
+	var link: Dictionary = w.sys_state.network13.links[job.lid]
+	for i in 2000:
+		w.step()
+		if int(link.bore.done) >= 1 and int(link.bore.ticks) < 40:
+			break
+	var paid := ore0 - _ore(w)
+	var floor: Dictionary = s.a.understrike_floors[0]
+	(floor.vehicles as Array).erase(Floor11.find_unit(s.a, job.vid))
+	_run(w, 50)
+	check_eq(int(link.bore.borer), -1, "borer -1")
+	check(String(link.bore.pause).begins_with("Paused: the Leviathan was lost."), "lost pause text")
+	check_eq(ore0 - _ore(w), paid, "no refund and nothing more spent")
+	check(paid > 0, "tiles were paid")
+
+
+func test_far_bunker_destroyed_mid_bore() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	var job := _connect(s)
+	if job.is_empty():
+		return
+	_run(w, 200)
+	var ore := _ore(w)
+	var name := Network13.bunker_name(w, int(s.b.id))
+	w.destroy(int(s.b.id), "test", 1)
+	var evs: Array = w.events.duplicate()
+	evs.append_array(_run(w, 5))
+	check(not w.sys_state.network13.links.has(job.lid), "link erased")
+	check_eq(int(w.sys_state.network13.portals[s.pa].link), -1, "the live portal is free again")
+	check_eq(_count(evs, "Network13BoreFailed"), 1, "one Network13BoreFailed")
+	var failed := evs.filter(func(ev): return String(ev.type) == "Network13BoreFailed")
+	if failed.size() == 1:
+		check_eq([int(failed[0].building_id), String(failed[0].reason)], [int(s.a.id), "%s was destroyed." % name], "on the live bunker, naming the dead one")
+	check(_ore(w) <= ore, "no refund")
+	check(not Network13.busy(w, job.vid), "the Leviathan is free")
+	check_eq(Network13.count_check(w), [], "network consistent")
+
+
+# ---------------------------------------------------------------- lining, cut, damage, reopen
+## An open link a <-> b written straight into state (as Connect leaves it).
+func _open_link(s: Dictionary) -> Dictionary:
+	var w: SimWorld = s.w
+	var net: Dictionary = w.sys_state.network13
+	var cells: Array = Links13.route(w, Vector2i(s.a.cell), Vector2i(s.b.cell)).cells
+	var lid := w._new_id()
+	var length := cells.size() - 1
+	var link := {"id": lid, "a": mini(s.pa, s.pb), "b": maxi(s.pa, s.pb), "route": cells, "length": length,
+		"state": "open", "hp": 400 + 20 * length, "max_hp": 400 + 20 * length, "lined": false}
+	net.links[lid] = link
+	net.portals[s.pa].link = lid
+	net.portals[s.pb].link = lid
+	return link
+
+
+func test_atlas_lines_a_link_for_ore_and_it_cannot_collapse() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	var link := _open_link(s)
+	var cmd := _cmd("network13_line_link", s.b, {"link_id": int(link.id), "vehicle_id": -1})
+	check_eq(w.preview_command(cmd), "Park an Atlas-class borer on B1, the floor of this link's portal.", "no Atlas")
+	var atlas := _park(w, s.b, ATLAS)
+	cmd.vehicle_id = atlas
+	check_eq(w.preview_command(cmd), "", "line accepted")
+	w.factions[0].stock["timber"] = 50
+	var ore0 := _ore(w)
+	do_cmd(w, 0, cmd)
+	check_eq(w.preview_command(cmd), "This link is already being lined.", "already being lined")
+	var evs := _run(w, 3000)
+	check(bool(link.lined), "lined")
+	check(not link.has("lining"), "lining record gone")
+	check_eq(ore0 - _ore(w), 6 * int(link.length), "6 ore a tile")
+	check_eq(_paid(w, "network13_line"), {"ore": -6 * int(link.length)}, "the lining paid ore only: no credits, no timber")
+	check_eq(_count(evs, "Network13LinkLined"), 1, "one Network13LinkLined")
+	check(Links13.usable(w, link), "traffic kept running")
+	check_eq(Links13.cut(w, int(link.id), "cave_in"), "This link is lined and cannot collapse.", "a lined link cannot collapse")
+	Links13.damage(w, int(link.id), 100000, "test")
+	check_eq([int(link.hp), String(link.state)], [1, "open"], "a lined link holds at 1 hp")
+	check_eq(w.preview_command(cmd), "Only an open, unlined link can be lined.", "only unlined links")
+	check_eq(Network13.count_check(w), [], "network consistent")
+
+
+func test_reopen_a_blocked_link() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	var link := _open_link(s)
+	var cmd := _cmd("network13_reopen_link", s.a, {"link_id": int(link.id)})
+	check_eq(w.preview_command(cmd), "This link is not blocked.", "an open link needs no reopening")
+	check_eq(Links13.cut(w, int(link.id), "cave_in"), "", "cave-in")
+	var ore0 := _ore(w)
+	check_eq(w.preview_command(cmd), "", "reopen accepted")
+	do_cmd(w, 0, cmd)
+	check_eq([ore0 - _ore(w), _paid(w, "network13_reopen")], [70, {"ore": -70}], "70 ore, no credits, no timber")
+	check_eq(w.preview_command(cmd), "Crews are already clearing this link.", "already clearing")
+	var evs := _run(w, 398)
+	check_eq(String(link.state), "blocked", "still blocked before 400 powered ticks")
+	evs.append_array(_run(w, 2))
+	check_eq(String(link.state), "open", "open after 400 powered ticks")
+	check(not link.has("cut") and not link.has("clear"), "cut and clear erased")
+	check_eq(_count(evs, "Network13LinkReopened"), 1, "one Network13LinkReopened")
+
+
+func test_damage_collapses_and_rebore_reopens() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	var link := _open_link(s)
+	Links13.damage(w, int(link.id), int(link.hp) - 1, "test")
+	check_eq(String(link.state), "open", "still open at 1 hp")
+	Links13.damage(w, int(link.id), 5, "test")
+	check_eq([String(link.state), int(link.hp)], ["collapsed", 0], "damage to 0 collapses an unlined link")
+	var cmd := _cmd("network13_reopen_link", s.a, {"link_id": int(link.id), "vehicle_id": -1})
+	check_eq(w.preview_command(cmd), "A collapsed link must be re-bored: park a Leviathan-class borer on B1.", "needs a Leviathan")
+	cmd.vehicle_id = _park(w, s.a, LEVIATHAN)
+	check_eq(w.preview_command(cmd), "", "re-bore accepted")
+	var ore0 := _ore(w)
+	do_cmd(w, 0, cmd)
+	check_eq(String(link.state), "boring", "the span is being re-bored")
+	check_eq((link.bore.span as Array).size(), 2, "with a span")
+	check_eq(int(link.bore.span[1]) - int(link.bore.span[0]) + 1, 3, "of 3 tiles")
+	var evs := _run(w, 2500)
+	check_eq(String(link.state), "open", "open again")
+	check_eq(ore0 - _ore(w), 24, "3 tiles at 8 ore")
+	check_eq(int(link.hp), int(link.max_hp), "whole again")
+	check_eq(_count(evs, "Network13LinkReopened"), 1, "one Network13LinkReopened")
+	check_eq(Network13.count_check(w), [], "network consistent")
+
+
+# ---------------------------------------------------------------- save and load
+func _save_check(w: SimWorld, what: String) -> void:
+	var path := "user://links13-%s.sav" % what
+	check_eq(SaveSystem.save(w, path), "", "save %s" % what)
+	var loaded: SimWorld = SaveSystem.load(path)
+	DirAccess.remove_absolute(path)
+	if not check(loaded != null, "the save loads (%s)" % what):
+		return
+	check_eq(loaded.state_hash(), w.state_hash(), "equal hash after load (%s)" % what)
+	w.run_ticks(300)
+	loaded.run_ticks(300)
+	check_eq(loaded.state_hash(), w.state_hash(), "equal hash 300 ticks on (%s)" % what)
+
+
+func test_save_mid_bore_and_mid_lining() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	var job := _connect(s)
+	if job.is_empty():
+		return
+	_run(w, 400)
+	check(w.sys_state.network13.links[job.lid].has("bore"), "mid-bore")
+	_save_check(w, "bore")
+	var s2 := _scene()
+	var w2: SimWorld = s2.w
+	var link := _open_link(s2)
+	var atlas := _park(w2, s2.b, ATLAS)
+	do_cmd(w2, 0, _cmd("network13_line_link", s2.b, {"link_id": int(link.id), "vehicle_id": atlas}))
+	_run(w2, 300)
+	check(link.has("lining"), "mid-lining")
+	_save_check(w2, "lining")
