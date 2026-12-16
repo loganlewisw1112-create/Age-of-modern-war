@@ -258,6 +258,7 @@ func test_far_bunker_destroyed_mid_bore() -> void:
 	var failed := evs.filter(func(ev): return String(ev.type) == "Network13BoreFailed")
 	if failed.size() == 1:
 		check_eq([int(failed[0].building_id), String(failed[0].reason)], [int(s.a.id), "%s was destroyed." % name], "on the live bunker, naming the dead one")
+		check_eq(failed[0].get("owners", []), [0], "for the side whose bore it was (B-015)")
 	check(_ore(w) <= ore, "no refund")
 	check(not Network13.busy(w, job.vid), "the Leviathan is free")
 	check_eq(Network13.count_check(w), [], "network consistent")
@@ -476,6 +477,7 @@ func test_b005_capture_during_a_bore_or_a_lining() -> void:
 		check_eq(failed.size(), 1, "%s captured: the first bore fails" % captured)
 		if failed.size() == 1:
 			check_eq(String(failed[0].reason), "%s was captured." % name, "%s captured: names the captured bunker" % captured)
+			check_eq(failed[0].get("owners", []), [0], "%s captured: the captor is not told of a bore that was never theirs" % captured)
 		_run(w, 100)
 		check_eq(int(w.factions[1].stock.ore), 500, "%s captured: the captor pays nothing" % captured)
 	# a lining whose bunker is captured is dropped
@@ -491,6 +493,21 @@ func test_b005_capture_during_a_bore_or_a_lining() -> void:
 	_run(w2, 400)
 	check(not link2.has("lining"), "a captured lining is dropped")
 	check_eq(int(w2.factions[1].stock.ore), 500, "and the captor pays nothing")
+
+
+func test_b015_a_lost_link_names_its_side() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	_open_link(s)
+	w.destroy(int(s.b.id), "test", 1)
+	var evs: Array = w.events.duplicate()
+	evs.append_array(_run(w, 5))
+	var lost := evs.filter(func(ev): return String(ev.type) == "Network13LinkLost")
+	check_eq(lost.size(), 1, "one Network13LinkLost")
+	if lost.size() == 1:
+		check_eq(lost[0].get("owners", []), [0], "for the owner only, not the side that destroyed the bunker")
 
 
 func test_b006_damage_to_a_blocked_link_collapses_it() -> void:

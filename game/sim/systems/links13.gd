@@ -212,7 +212,7 @@ static func _new_link(w: SimWorld, entrance: Dictionary, pid: int, to_pid: int) 
 	var cells: Array = route(w, cell_a, cell_b).cells
 	var length := cells.size() - 1
 	var hp := int(Content13.rule("LINK_HP")) + int(Content13.rule("LINK_HP_PER_TILE")) * length
-	var link := {"id": w._new_id(), "a": a, "b": b, "route": cells, "length": length, "state": "boring",
+	var link := {"id": w._new_id(), "owner": int(entrance.owner), "a": a, "b": b, "route": cells, "length": length, "state": "boring",
 		"hp": hp, "max_hp": hp, "lined": false,
 		"bore": {"from": pid, "borer": -1, "done": 0, "ticks": int(Content13.rule("BORE_TICKS")), "pause": ""}}
 	net.links[int(link.id)] = link
@@ -362,7 +362,7 @@ static func _fail_bore(w: SimWorld, link: Dictionary, live_pid: int, reason: Str
 			net.portals[end].link = -1
 	net.links.erase(int(link.id))
 	w.emit("Network13BoreFailed", {"building_id": int(net.portals.get(live_pid, {}).get("bunker", -1)), "link_id": int(link.id),
-		"reason": reason})
+		"reason": reason, "owners": _link_owner(link)})
 	if not bore.is_empty() and net.portals.has(int(bore.from)):
 		_send_home(w, int(bore.from), int(bore.borer))
 
@@ -419,13 +419,21 @@ static func _tick_severed(w: SimWorld, link: Dictionary) -> void:
 	_lose(w, link)
 
 
+static func _link_owner(link: Dictionary) -> Array:
+	return [int(link.owner)] if link.has("owner") else []
+
+
 static func _lose(w: SimWorld, link: Dictionary) -> void:
 	var net := _net(w)
+	var owners := _link_owner(link)   # who is told: the side that bored it, and whoever holds a surviving end (B-015)
 	for end in [int(link.a), int(link.b)]:
+		var holder: Dictionary = w.entities.get(int(net.portals.get(end, {}).get("bunker", -1)), {})
+		if not holder.is_empty() and not owners.has(int(holder.owner)):
+			owners.append(int(holder.owner))
 		if net.portals.has(end) and int(net.portals[end].link) == int(link.id):
 			net.portals[end].link = -1
 	net.links.erase(int(link.id))
-	w.emit("Network13LinkLost", {"link_id": int(link.id)})
+	w.emit("Network13LinkLost", {"link_id": int(link.id), "owners": owners})
 	SimWorld.Network13.Trips13.on_link_lost(w, int(link.id))
 
 
