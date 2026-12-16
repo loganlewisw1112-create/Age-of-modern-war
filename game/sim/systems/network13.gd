@@ -219,7 +219,13 @@ static func common_error(w: SimWorld, cmd: Dictionary) -> String:
 	return ""
 
 
+const ID_FIELDS := ["issuer", "building_id", "portal_id", "to_portal_id", "link_id", "vehicle_id", "to_bunker", "trip_id"]
+
+
 static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
+	for field in ID_FIELDS:   # int() on anything but a number aborts the check, and the order would then be half applied
+		if cmd.has(field) and not typeof(cmd[field]) in [TYPE_INT, TYPE_FLOAT]:
+			return "This order is not valid."
 	var err := common_error(w, cmd)
 	if err != "":
 		return err

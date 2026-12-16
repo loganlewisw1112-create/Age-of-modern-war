@@ -637,6 +637,9 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 			trip.route = [int(link.id)]
 			trip.leg = 0
 			_say(w, trip, "Turned back: %s is in enemy hands." % _name(w, here), "Network13TripReturning")
+		else:
+			_release(w, trip)   # shut in: no bay is kept at the destination meanwhile
+			_say(w, trip, "Waiting at the portal: %s is in enemy hands." % _name(w, here))
 		return
 	var route := find_route(w, here, int(trip.to))
 	if not route.is_empty() and _ensure_bay(w, trip, unit, here, route):

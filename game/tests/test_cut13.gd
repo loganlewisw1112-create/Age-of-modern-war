@@ -394,3 +394,63 @@ func test_save_in_every_phase() -> void:
 	check(_run_until(w, tid, "to_bay", events, errors), "to_bay")
 	_save_check(w, "to_bay")
 	check_eq(errors, [], "count_check == [] on every tick")
+
+
+# ---------------------------------------------------------------- slice review B
+## A vehicle past the cut that is turned back toward it (its destination is captured) never drives through the rock.
+func test_turned_back_toward_a_cut_never_passes_it() -> void:
+	var w := _world()
+	var s := _pair(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var events: Array = []
+	var errors: Array = []
+	var tid := _started(w, s, events, errors)
+	var trip := _run_to(w, tid, 600, events, errors)
+	if not check(not trip.is_empty(), "60 % into the link"):
+		return
+	var dir := int(trip.dir)
+	check_eq(Links13.cut(w, int(s.lid), "cave_in", 5 if dir > 0 else LENGTH - 5), "", "a cave-in behind it")
+	var at := int(w.sys_state.network13.links[int(s.lid)].cut.at) * 1000
+	w.factions[1].faction_def = "machine"
+	s.b.owner = 1
+	var turned := false
+	var passed := false
+	for i in 1500:
+		_step(w, events, errors)
+		turned = turned or int(trip.dir) == -dir
+		passed = passed or (int(trip.pos) < at if dir > 0 else int(trip.pos) > at)
+	check(turned, "it turned back toward the cut")
+	check(not passed, "and never passed it")
+	check(w.sys_state.network13.trips.has(tid), "the trip still holds the IFV")
+	check_eq(errors, [], "count_check == [] on every tick")
+
+
+## Waiting at the portal when that bunker is captured and the link is shut: the bay kept at the destination is given back.
+func test_captured_while_waiting_gives_the_bay_back() -> void:
+	var w := _world()
+	var s := _pair(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var events: Array = []
+	var errors: Array = []
+	var tid := _started(w, s, events, errors)
+	var trip := _run_to(w, tid, 300, events, errors)
+	_fill(w, s.a)
+	Links13.cut(w, int(s.lid), "cave_in")
+	if not check(_run_until(w, tid, "at_portal", events, errors), "waiting at Bunker 1's portal"):
+		return
+	check(Trips13._ensure_bay(w, trip, trip.unit, int(s.a.id), [int(s.lid)]), "with a bay kept at Bunker 2 (it waited for a full link)")
+	check(s.b.understrike_floors[0].has("net13_reserved"), "the bay is reserved")
+	w.factions[1].faction_def = "machine"
+	s.a.owner = 1
+	for i in 25:
+		_step(w, events, errors)
+	check(not s.b.understrike_floors[0].has("net13_reserved"), "the bay at Bunker 2 is free again")
+	check_eq(String(trip.reason), "Waiting at the portal: Bunker 1 is in enemy hands.", "and the player is told why")
+	var link: Dictionary = w.sys_state.network13.links[int(s.lid)]
+	link.state = "open"
+	link.erase("cut")
+	_run_out(w, events, errors)
+	check(_in_vehicles(s.b, int(s.ifv.id)), "once the link is open it drives to Bunker 2 and parks")
+	check_eq(errors, [], "count_check == [] on every tick")

@@ -126,11 +126,47 @@ func test_common_refusals_for_every_network_order() -> void:
 	var cmd := _cmd("network13_send_vehicle", int(theirs.id))
 	cmd.issuer = 1
 	check_eq(Network13.validate_command(w, cmd), "Only Modern Human bunkers can do this.", "a machine side's bunker")
+	cmd.building_id = int(mine.id)   # refusal 3 speaks before 4: the issuer's own faction, whoever owns the bunker
+	check_eq(Network13.validate_command(w, cmd), "Only Modern Human bunkers can do this.", "a machine issuer naming a Modern Human's bunker")
 	w.factions[1].faction_def = "human_a"
 	var no_floors := mine.duplicate()
 	mine.understrike_floors = []
 	check_eq(w.preview_command(_cmd("network13_connect", int(mine.id))), "Select a bunker entrance you control.", "an entrance without floors")
 	mine.understrike_floors = no_floors.understrike_floors
+
+
+## Slice review B, F1: an id that is not a number is refused and leaves nothing half-made.
+func test_an_id_that_is_not_a_number_is_refused_and_changes_nothing() -> void:
+	var w := _on_world()
+	var mine := _entrance(w, 0)
+	if not check(not mine.is_empty(), "bunker site"):
+		return
+	var before := w.state_hash()
+	for type in TYPES:
+		for field in ["portal_id", "to_portal_id", "link_id", "vehicle_id", "to_bunker", "trip_id", "building_id"]:
+			for bad in [null, [], {}, Vector2.ONE, "7", true]:
+				var cmd := _cmd(type, int(mine.id))
+				cmd[field] = bad
+				check_eq(Network13.validate_command(w, cmd), "This order is not valid.", "%s with %s = %s" % [type, field, str(bad)])
+	check_eq(w.state_hash(), before, "nothing changed")
+
+
+## NET-02: there is no bunker limit. Twelve stand, each in the network under its own name, and a thirteenth may still be placed.
+func test_there_is_no_bunker_cap() -> void:
+	var w := _on_world()
+	w.credit(0, {"credits": 100000, "ore": 10000, "timber": 10000}, "test")
+	for i in 12:
+		if not check(not _entrance(w, 0).is_empty(), "bunker %d is placed by the normal rules" % (i + 1)):
+			return
+	w.run_ticks(45)
+	var list := Network13.bunker_list(w, 0)
+	check_eq(list.size(), 12, "all twelve are in the network")
+	var names := {}
+	for b in list:
+		names[String(b.name)] = true
+	check_eq(names.size(), 12, "each with its own name")
+	check_eq(Network13.count_check(w), [], "the books balance")
+	check(not _entrance(w, 0).is_empty(), "and a thirteenth is placed by the same rules")
 
 
 # ---------------------------------------------------------------- vehicle spaces (C8)
