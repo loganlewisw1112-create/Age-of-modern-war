@@ -10,6 +10,7 @@ signal view_changed(view: String)   # "surface" | "bunker"
 
 const UnderFloorView = preload("res://presentation/view/under_floor_view.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
+const Network13 = preload("res://sim/systems/network13.gd")
 
 var match_view = null
 var player_fid := 0
@@ -17,6 +18,7 @@ var current_view := "surface"
 var floor_view: Node2D
 var _layer: CanvasLayer
 var _last_floor: Dictionary = {}   # entrance id -> last viewed floor index
+var _last_bunker := -1             # G13 (C13): the entrance id of the bunker screen used last; B opens it again
 
 
 func _ready() -> void:
@@ -61,6 +63,23 @@ func find_entrance() -> Dictionary:
 	return {}
 
 
+## G13: the last bunker used, when it is still the player's and has floors; else {}. Always {} with G13 off.
+func last_bunker_entrance() -> Dictionary:
+	var w: SimWorld = match_view.get("_world") if match_view != null else null
+	if w == null or not Network13.on(w) or _last_bunker < 0:
+		return {}
+	var e: Dictionary = w.entities.get(_last_bunker, {})
+	if e.is_empty() or int(e.get("owner", -1)) != player_fid or e.get("understrike_floors", []).is_empty():
+		return {}
+	return e
+
+
+## The bunker B opens: the last one used (G13), else the first (G12).
+func target_entrance() -> Dictionary:
+	var last := last_bunker_entrance()
+	return last if not last.is_empty() else find_entrance()
+
+
 func has_bunker() -> bool:
 	return not find_entrance().is_empty()
 
@@ -70,7 +89,7 @@ func toggle() -> bool:
 	if active():
 		leave()
 		return true
-	var e := find_entrance()
+	var e := target_entrance()
 	if e.is_empty():
 		return false
 	enter(int(e.id))
@@ -85,6 +104,7 @@ func enter(bunker_id: int, index: int = -1) -> void:
 	if index < 0:
 		index = int(_last_floor.get(bunker_id, 0))
 	current_view = "bunker"
+	_last_bunker = bunker_id
 	match_view.set("bunker_active", true)
 	match_view.visible = false
 	if match_view.has_method("select_ids"):
