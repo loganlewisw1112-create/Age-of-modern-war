@@ -183,6 +183,7 @@ func test_a_captured_bunker_gets_the_same_refusals_and_its_links_stop_working() 
 		b.owner = 1
 		check(not Links13.usable(w, link), "%s: ends held by two sides: unusable" % id)
 		_expect_refused(w, 1, b, MODERN_ONLY, "%s holding a captured entrance" % id)
+		check_eq(Network13.bunker_list(w, 1), [], "%s: a captured Human A bunker is not on its Network page" % id)
 		# the owner of Bunker 1 cannot send through the captured end either
 		var send := _cmd("network13_send_vehicle", 0, int(a.id))
 		send.vehicle_id = int(a.understrike_floors[0].vehicles[0].id) if not (a.understrike_floors[0].get("vehicles", []) as Array).is_empty() else -1
