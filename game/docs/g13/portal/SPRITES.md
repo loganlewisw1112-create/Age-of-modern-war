@@ -1,0 +1,94 @@
+# LOG-01a tunnel portal: in-game sprites
+
+Output: `assets/art/g13_portal/` (`manifest.json`, `props/*.png`, `icons/*.png`). Generator: `tools/art/g13_portal_sprites.gd`.
+It runs the APPROVED drawing (`g13_floor_portal.gd`, `g13_floor_portal_service.gd` via `g13_floor_kit.gd`), drops what the game owns
+(the Leviathan, APCs, every standing figure, hall wall services), sorts the remaining faces into layers by where they stand, and renders each
+layer with the kit's renderer and seeds. Things the approved art lacks (door closing frames, boom raise frames, lane lamps as overlays, collapse
+rubble, dig and fit-out stages, command icons) are built with the same kit helpers. No approved script was edited.
+
+## Regenerate
+```
+G=<godot 4.7.2 console>
+$G --headless --path . -s tools/art/g13_portal_sprites.gd -- --gen          # all props, ~5 min, one process
+$G --headless --path . -s tools/art/g13_portal_sprites.gd -- --icons        # the four 32 x 32 icons into the manifest
+$G --headless --path . -s tools/art/g13_portal_sprites.gd -- --gen --part=rubble,stages   # rubble + build stages only (--part keeps the rest of the manifest)
+$G --headless --path . -s tools/art/g13_portal_sprites.gd -- --proof=<abs dir>   # composite + diffs (~100 s)
+```
+
+## Anchor, sizes, names
+- Every prop is placed like the g11 props: draw at `iso(origin) - pivot`, where `origin` is the footprint's origin tile (north wing: the
+  tile at its west end of the far row; footprint 5 x 6, door cells local (1..3, 5). West wing: footprint 6 x 5, door cells local (5, 1..3)).
+  `iso(x, y) = ((x - y) * 32, (x + y) * 16)`.
+- Names end `_n` (north zone) or `_w` (west zone). The west wing is the same wing built on the west wall (scene transposed x <-> y in world
+  space, rendered with the kit's single light), so light falls on the same screen side; the booth stays on the far wall.
+- `class: ground`: draw before every unit (apron, chamber back, build stages). `class: sorted`: sort with the units by key
+  `origin.x + origin.y + key` (manifest `key`). Long walls and the gantry are cut into 1-tile column strips (`front_east_0..4`,
+  `gantry_0..4`), each with its own key, so a vehicle passes between them.
+- Sheets (`frames` > 1) are horizontal strips of `frames` cells of `w` x `h`, one shared pivot. `hz` = phases per second.
+- Footprint and door cells are in `manifest.footprints`. The per-state draw lists below are also in `manifest.states` (names without the side
+  suffix, `*` = strips 0..4, frame -1 = play the sheet at its `hz`).
+
+## Draw order per state (north names; `_w` for the west)
+| State | ground | sorted |
+|---|---|---|
+| build: dig / shell / fit | `build_dig`, `build_shell`, `build_fit` (chamber stages) | none (the game's scaffold and pallet go on top) |
+| launch | `apron_launch`, `back_launch` | `wall_far`, `wall_near`, `sign`, `leaf_w`/`leaf_e` frame 0, `boom_a/b` frame 0 (down), `cab_ok`, `booth_launch`, `front_east_*`, `gantry_*`, `sig_out_red`, `sig_inn_red`, `wall_pipes_*`, `fan_stand`, `fan_blades`, `skip`, `duct`, `belt`, `beacon` |
+| service | `apron_service`, `back_service` | as launch without the launch gear; `boom_a/b` frame 7 (up); `booth_service`; lamps `sig_<lane>_green/red` from the sim |
+| blocked (raid) | `apron_blocked`, `back_service` | booms frame 0, `sig_*_red`, `leaf_w/leaf_e` frame 8 (shut), `cab_alarm`, `booth_service` |
+| collapsed link | `apron_blocked`, `back_service` (as blocked) | as blocked plus `rubble` (heap in the eye): **class sorted, key 3.2** like every sorted prop, never ground; it sorts in front of the booth glass (key 1.3) |
+Closing: play `leaf_w`/`leaf_e` frames 0 -> 8 and `boom_a/b` frames 7 -> 0 (raise is the reverse). The Leviathan and APCs are the game's own unit
+sprites (their cutter spin is the g12 spin layer). The launch rails, reaction frame and lining segments are baked in `back_launch`.
+
+## Animated sheets
+`belt` 16 phases (one lump spacing, 12/s), `fan_blades` 8 (a quarter turn, 4 blades, 48/s), `beacon` 8 (one turn, 8/s), `booth_launch`
+and `booth_service` 32 (the approved loop, operators idle/working, 7/s), `cab_*` 3 (lamp blink, 4/s), `leaf_*` 9 (3/s: a 3 s close),
+`boom_*` 8 (4/s: a 2 s lower or raise). The leaf and boom rates are PROVISIONAL: the sim has no gate time yet.
+
+## Icons (32 x 32, the catalog's frame ring): `icons/connect_bunkers.png`, `line_link.png`, `send_vehicle.png`, `portal.png`, ids `us_<name>` in `manifest.icons`.
+Drawn pixel by pixel at 1x (`_icon_draw`), one subject per icon, 1 px dark outline, muted concrete / olive / earth, one accent:
+`connect_bunkers` a section through the ground, two bunker blocks with yellow hatches, a shaft under each, ONE bore joining them, green two-way arrow;
+`line_link` looking down a bored tunnel: concrete lining rings going into the dark, segment joints, the nearest ring's top-right segment still open, roadbed and rails;
+`send_vehicle` an 8-wheeled APC in side view driving nose-first into the eye (the part inside is in shadow), green arrow;
+`portal` the eye with its yellow / black seal ring in the wall, the gantry upright: two yellow posts and a beam. 1x check: `evidence/s1/portal/icons_strip_1x_4x_art4.png`.
+
+## Parts the approved sheet does not have (passes 2-4, 2026-12-15; none of these has been seen or approved by the owner)
+- `wall_pipes_0..4_{n,w}`: the green and red mains over the five wall columns (sorted, key = plane + strip mid - 1). The game's bunker floor does not
+  draw these mains (its wall tiles carry grey / rust pipes only), so each main ends in an elbow into the wall with a flange collar and a wall plate.
+  Pass 4: the elbows sit at x 7.3 and x 11.75 and the mains are cut at the elbows (`_clip_mains`), so the whole elbow, collar and plate lie inside
+  `wall_pipes_0` and `wall_pipes_4` and no stub runs past them (the mains sit 0.14 tile off the wall, 4.5 px left of the strip columns; at x 7.06
+  the strip edge cut the elbow in half). `sign` changed with it: pixels the old main and elbow hid are the sign's again.
+- `leaf_w` / `leaf_e` (9 frames): vertical hinge barrel, ribs, rails, ram on a floor pedestal, locking bar, lugs and a rubber seal. West leaf 10 m,
+  east leaf 10 m in frames 1-8. **Orchestrator decision (2026-12-15):** frame 0 stays the approved low cutaway east leaf (1.1 m); from frame 1 the
+  east leaf is full height like the west one (a blast door), so the height changes once, 0 -> 1. Evidence: `evidence/s1/portal/leaf_choice/`.
+- `cab_alarm`: red screen, blinking, red lamp; `beacon`: 8 distinct frames (rotating lens). `boom_a/b` and `cab_ok` are pass 1 (rendered alone, uncut).
+- `rubble` (sorted, key 3.2): the collapse heap of an unlined link. Rendered for its form (a fines cone at the angle of repose, about 125 angular
+  blocks, 34 big slabs at the toe and flanks, chips), then every rock pixel is painted as broken rock at 1x (see below). Three short rock bolts lie in
+  the heap with their plates on the rock; the torn mesh hangs off the crown. No sel-out outline: the heap meets the floor without a dark line. The toe
+  is ragged, with a few stones rolled out onto the floor. Pass 5: a soft semi-transparent contact shadow (iso ellipse, alpha at most 0.42) under the toe.
+- **One chamber through the stages (pass 5).** `build_dig`, `build_shell` and `build_fit` cover the finished chamber exactly: the same corners, wall
+  lines and wall-top height (the shaft cut `PO.NCUT` lined to `K.WHM` by `K._shaft`; constants `CX0 CX1 CY0 CY1 CTOP` in `g13_portal_sprites.gd`).
+  Screen boxes from the pivot, n: dig (-209,-121)-(241,177), shell (-209,-121)-(242,178), fit (-209,-121)-(241,178), back_service
+  (-209,-121)-(241,177); w mirrored. The rock stands at or just behind the finished wall lines; the camera-side rock is left standing where the bulkhead
+  and the east wall will be, cut at 1.1 m, so the 12 m door opening is there from the dig on; the booth's corner is dug out with the rest.
+- `build_dig`: the blasted cavern. Rock walls of tilted blocks about as tall as wide, painted as fractured rock in the approved drawing's grey-brown;
+  half-barrels as short shaded grooves (0.5-1.6 m, staggered heights, uneven spacing, darker on the shaded side, ending where their block ends) on the
+  west wall and the face; the next round drilled in the face where the eye will be (cut holes and three rings); two spoil heaps lying on the floor at
+  the face; gravel floor at low contrast.
+- `build_shell`: shotcrete on the dug rock with its inner face on the finished wall line: the west wall, the face from the west corner to x 10.2 and
+  the camera-side rock (one continuous lumpy texture, rebound at the foot); the rest of the face still raw rock with mesh pinned to it; the rock rim
+  shows on the wall tops; the rebar cage on spacer ties against the sprayed face; the formwork stacked flat on two bearers; the hose on the floor.
+- `build_fit`: unchanged since pass 1.
+
+## Pixel pass at 1x (pass 4)
+The kit renderer fills each face with one flat tone (speckle 0.03) and sel-outs every silhouette, so a cone of boxes reads as a faceted cone, a wall of
+boxes as cards and small boxes as dots, however many are added. That is why passes 1-3 kept failing on the rubble, the dig and the shell. Pass 4 keeps
+the render for the form (silhouette, depth order, light and shade) and paints the material into the 1x image (`_paint_mat`, `_mat`): each layer is
+rendered alone, and every pixel where the full render still shows that layer is repainted from its own canvas position and rendered colour:
+`rock` (Voronoi stones of mixed size with a lit and a shaded facet, dark gaps), `face` (big fracture planes along a joint set, few open joints),
+`gravel`, `crete` (lumpy sprayed relief lit from the upper left, cloudy nozzle passes, air voids) and `slab`. Same idea as the carrier's
+`smoke_layer`. The functions are pure, so the proof's one-piece reference paints the same pixels on the heap.
+
+## Deliberate differences from the approved sheet
+Wall mains outside the five strips (the game's floor has no red / green mains: they end in elbows into the wall, see above), the white-and-red crate beside them, the Leviathan, APCs and all figures except the booth operators are not baked.
+The sheet's rock hole clip is not in the sprites (the game cuts its own rock). The belt and duct hall-side parts are drawn only in the proof. Proof: `.plan/g13/run/evidence/s1/portal/proof5/` (pass 4; `proof4/` is pass 3, the files at the folder top are pass 2).
+Measured remainder of the cutaway proof (sprites against the one-piece render): not 0. See `fixcheck.md` for the numbers and groups.

@@ -1,0 +1,1951 @@
+{
+  "footprints": {
+    "n": {
+      "door_cells": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "door_tiles": 3,
+      "size": [
+        5,
+        6
+      ],
+      "wall_row": 5,
+      "zone": "north"
+    },
+    "w": {
+      "door_cells": [
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "door_tiles": 3,
+      "size": [
+        6,
+        5
+      ],
+      "wall_col": 5,
+      "zone": "west"
+    }
+  },
+  "group": "g13_portal",
+  "icons": {
+    "us_connect_bunkers": "icons/connect_bunkers.png",
+    "us_line_link": "icons/line_link.png",
+    "us_portal": "icons/portal.png",
+    "us_send_vehicle": "icons/send_vehicle.png"
+  },
+  "props": {
+    "apron_blocked_n": {
+      "class": "ground",
+      "file": "props/apron_blocked_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 126.0,
+      "order": 0.0,
+      "pivot": [
+        276.0,
+        -106.0
+      ],
+      "state": "blocked",
+      "w": 224.0
+    },
+    "apron_blocked_w": {
+      "class": "ground",
+      "file": "props/apron_blocked_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 126.0,
+      "order": 0.0,
+      "pivot": [
+        -52.0,
+        -106.0
+      ],
+      "state": "blocked",
+      "w": 267.0
+    },
+    "apron_launch_n": {
+      "class": "ground",
+      "file": "props/apron_launch_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 138.0,
+      "order": 0.0,
+      "pivot": [
+        317.0,
+        -106.0
+      ],
+      "state": "launch",
+      "w": 265.0
+    },
+    "apron_launch_w": {
+      "class": "ground",
+      "file": "props/apron_launch_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 138.0,
+      "order": 0.0,
+      "pivot": [
+        -52.0,
+        -106.0
+      ],
+      "state": "launch",
+      "w": 271.0
+    },
+    "apron_service_n": {
+      "class": "ground",
+      "file": "props/apron_service_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 126.0,
+      "order": 0.0,
+      "pivot": [
+        276.0,
+        -106.0
+      ],
+      "state": "service",
+      "w": 224.0
+    },
+    "apron_service_w": {
+      "class": "ground",
+      "file": "props/apron_service_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 126.0,
+      "order": 0.0,
+      "pivot": [
+        -52.0,
+        -106.0
+      ],
+      "state": "service",
+      "w": 267.0
+    },
+    "back_launch_n": {
+      "class": "ground",
+      "file": "props/back_launch_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
+      "pivot": [
+        209.0,
+        121.0
+      ],
+      "state": "launch",
+      "w": 450.0
+    },
+    "back_launch_w": {
+      "class": "ground",
+      "file": "props/back_launch_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
+      "pivot": [
+        241.0,
+        121.0
+      ],
+      "state": "launch",
+      "w": 450.0
+    },
+    "back_service_n": {
+      "class": "ground",
+      "file": "props/back_service_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
+      "pivot": [
+        209.0,
+        121.0
+      ],
+      "state": "service",
+      "w": 450.0
+    },
+    "back_service_w": {
+      "class": "ground",
+      "file": "props/back_service_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
+      "pivot": [
+        241.0,
+        121.0
+      ],
+      "state": "service",
+      "w": 450.0
+    },
+    "beacon_n": {
+      "class": "sorted",
+      "file": "props/beacon_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 8.0,
+      "frames_note": "8 phases = one turn",
+      "h": 37.0,
+      "hz": 8.0,
+      "key": 13.6,
+      "pivot": [
+        179.0,
+        -99.0
+      ],
+      "state": "launch",
+      "w": 74.0
+    },
+    "beacon_w": {
+      "class": "sorted",
+      "file": "props/beacon_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 8.0,
+      "frames_note": "8 phases = one turn",
+      "h": 37.0,
+      "hz": 8.0,
+      "key": 13.6,
+      "pivot": [
+        -105.0,
+        -99.0
+      ],
+      "state": "launch",
+      "w": 74.0
+    },
+    "belt_n": {
+      "class": "sorted",
+      "file": "props/belt_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 16.0,
+      "frames_note": "16 phases = one lump spacing",
+      "h": 107.0,
+      "hz": 12.0,
+      "key": 10.6,
+      "pivot": [
+        190.0,
+        -95.0
+      ],
+      "state": "launch",
+      "w": 206.0
+    },
+    "belt_w": {
+      "class": "sorted",
+      "file": "props/belt_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 16.0,
+      "frames_note": "16 phases = one lump spacing",
+      "h": 107.0,
+      "hz": 12.0,
+      "key": 10.6,
+      "pivot": [
+        16.0,
+        -95.0
+      ],
+      "state": "launch",
+      "w": 206.0
+    },
+    "boom_a_n": {
+      "class": "sorted",
+      "file": "props/boom_a_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 8.0,
+      "frames_note": "0 down .. 7 up",
+      "h": 105.0,
+      "hz": 4.0,
+      "key": 8.95,
+      "pivot": [
+        261.0,
+        -59.0
+      ],
+      "w": 71.0
+    },
+    "boom_a_w": {
+      "class": "sorted",
+      "file": "props/boom_a_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 8.0,
+      "frames_note": "0 down .. 7 up",
+      "h": 106.0,
+      "hz": 4.0,
+      "key": 8.95,
+      "pivot": [
+        -190.0,
+        -59.0
+      ],
+      "w": 71.0
+    },
+    "boom_b_n": {
+      "class": "sorted",
+      "file": "props/boom_b_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 8.0,
+      "frames_note": "0 down .. 7 up",
+      "h": 96.0,
+      "hz": 4.0,
+      "key": 12.85,
+      "pivot": [
+        188.0,
+        -115.0
+      ],
+      "w": 72.0
+    },
+    "boom_b_w": {
+      "class": "sorted",
+      "file": "props/boom_b_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 8.0,
+      "frames_note": "0 down .. 7 up",
+      "h": 96.0,
+      "hz": 4.0,
+      "key": 12.85,
+      "pivot": [
+        -116.0,
+        -115.0
+      ],
+      "w": 72.0
+    },
+    "booth_launch_n": {
+      "class": "sorted",
+      "file": "props/booth_launch_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 32.0,
+      "h": 38.0,
+      "hz": 7.0,
+      "key": 1.3,
+      "pivot": [
+        41.0,
+        1.0
+      ],
+      "state": "launch",
+      "w": 62.0
+    },
+    "booth_launch_w": {
+      "class": "sorted",
+      "file": "props/booth_launch_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 32.0,
+      "h": 38.0,
+      "hz": 7.0,
+      "key": 1.3,
+      "pivot": [
+        21.0,
+        1.0
+      ],
+      "state": "launch",
+      "w": 62.0
+    },
+    "booth_service_n": {
+      "class": "sorted",
+      "file": "props/booth_service_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 32.0,
+      "h": 38.0,
+      "hz": 7.0,
+      "key": 1.3,
+      "pivot": [
+        45.0,
+        1.0
+      ],
+      "state": "service",
+      "w": 66.0
+    },
+    "booth_service_w": {
+      "class": "sorted",
+      "file": "props/booth_service_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 32.0,
+      "h": 38.0,
+      "hz": 7.0,
+      "key": 1.3,
+      "pivot": [
+        21.0,
+        1.0
+      ],
+      "state": "service",
+      "w": 66.0
+    },
+    "build_dig_n": {
+      "class": "ground",
+      "file": "props/build_dig_n.png",
+      "fp": [
+        5,
+        6
+      ],
+      "frames": 1,
+      "h": 298,
+      "order": 1,
+      "pivot": [
+        209,
+        121
+      ],
+      "state": "dig",
+      "w": 450
+    },
+    "build_dig_w": {
+      "class": "ground",
+      "file": "props/build_dig_w.png",
+      "fp": [
+        6,
+        5
+      ],
+      "frames": 1,
+      "h": 298,
+      "order": 1,
+      "pivot": [
+        241,
+        121
+      ],
+      "state": "dig",
+      "w": 450
+    },
+    "build_fit_n": {
+      "class": "ground",
+      "file": "props/build_fit_n.png",
+      "fp": [
+        5,
+        6
+      ],
+      "frames": 1,
+      "h": 299,
+      "order": 1,
+      "pivot": [
+        209,
+        121
+      ],
+      "state": "fit",
+      "w": 450
+    },
+    "build_fit_w": {
+      "class": "ground",
+      "file": "props/build_fit_w.png",
+      "fp": [
+        6,
+        5
+      ],
+      "frames": 1,
+      "h": 299,
+      "order": 1,
+      "pivot": [
+        241,
+        121
+      ],
+      "state": "fit",
+      "w": 450
+    },
+    "build_shell_n": {
+      "class": "ground",
+      "file": "props/build_shell_n.png",
+      "fp": [
+        5,
+        6
+      ],
+      "frames": 1,
+      "h": 299,
+      "order": 1,
+      "pivot": [
+        209,
+        121
+      ],
+      "state": "shell",
+      "w": 451
+    },
+    "build_shell_w": {
+      "class": "ground",
+      "file": "props/build_shell_w.png",
+      "fp": [
+        6,
+        5
+      ],
+      "frames": 1,
+      "h": 298,
+      "order": 1,
+      "pivot": [
+        241,
+        121
+      ],
+      "state": "shell",
+      "w": 450
+    },
+    "cab_alarm_n": {
+      "class": "sorted",
+      "file": "props/cab_alarm_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 3.0,
+      "h": 15.0,
+      "hz": 4.0,
+      "key": 4.6,
+      "pivot": [
+        128.0,
+        -54.0
+      ],
+      "w": 8.0
+    },
+    "cab_alarm_w": {
+      "class": "sorted",
+      "file": "props/cab_alarm_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 3.0,
+      "h": 15.0,
+      "hz": 4.0,
+      "key": 4.6,
+      "pivot": [
+        -120.0,
+        -54.0
+      ],
+      "w": 8.0
+    },
+    "cab_ok_n": {
+      "class": "sorted",
+      "file": "props/cab_ok_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 3.0,
+      "h": 30.0,
+      "hz": 4.0,
+      "key": 4.6,
+      "pivot": [
+        139.0,
+        -49.0
+      ],
+      "w": 21.0
+    },
+    "cab_ok_w": {
+      "class": "sorted",
+      "file": "props/cab_ok_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 3.0,
+      "h": 30.0,
+      "hz": 4.0,
+      "key": 4.6,
+      "pivot": [
+        -119.0,
+        -49.0
+      ],
+      "w": 20.0
+    },
+    "duct_n": {
+      "class": "sorted",
+      "file": "props/duct_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 138.0,
+      "key": 7.6,
+      "pivot": [
+        273.0,
+        -15.0
+      ],
+      "state": "launch",
+      "w": 189.0
+    },
+    "duct_w": {
+      "class": "sorted",
+      "file": "props/duct_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 138.0,
+      "key": 7.6,
+      "pivot": [
+        -84.0,
+        -15.0
+      ],
+      "state": "launch",
+      "w": 190.0
+    },
+    "fan_blades_n": {
+      "class": "sorted",
+      "file": "props/fan_blades_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 8.0,
+      "frames_note": "8 phases = a quarter turn (4 blades)",
+      "h": 11.0,
+      "hz": 48.0,
+      "key": 11.5,
+      "pivot": [
+        314.0,
+        -171.0
+      ],
+      "state": "launch",
+      "w": 19.0
+    },
+    "fan_blades_w": {
+      "class": "sorted",
+      "file": "props/fan_blades_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 8.0,
+      "frames_note": "8 phases = a quarter turn (4 blades)",
+      "h": 11.0,
+      "hz": 48.0,
+      "key": 11.5,
+      "pivot": [
+        -295.0,
+        -171.0
+      ],
+      "state": "launch",
+      "w": 19.0
+    },
+    "fan_stand_n": {
+      "class": "sorted",
+      "file": "props/fan_stand_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 48.0,
+      "key": 11.0,
+      "pivot": [
+        318.0,
+        -144.0
+      ],
+      "state": "launch",
+      "w": 60.0
+    },
+    "fan_stand_w": {
+      "class": "sorted",
+      "file": "props/fan_stand_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 48.0,
+      "key": 11.0,
+      "pivot": [
+        -258.0,
+        -144.0
+      ],
+      "state": "launch",
+      "w": 60.0
+    },
+    "front_east_0_n": {
+      "class": "sorted",
+      "file": "props/front_east_0_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 62.0,
+      "key": 5.5,
+      "pivot": [
+        -127.0,
+        -69.0
+      ],
+      "strip": 0.0,
+      "w": 33.0
+    },
+    "front_east_0_w": {
+      "class": "sorted",
+      "file": "props/front_east_0_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 60.0,
+      "key": 5.5,
+      "pivot": [
+        161.0,
+        -69.0
+      ],
+      "strip": 0.0,
+      "w": 33.0
+    },
+    "front_east_1_n": {
+      "class": "sorted",
+      "file": "props/front_east_1_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 61.0,
+      "key": 6.5,
+      "pivot": [
+        -96.0,
+        -85.0
+      ],
+      "strip": 1.0,
+      "w": 32.0
+    },
+    "front_east_1_w": {
+      "class": "sorted",
+      "file": "props/front_east_1_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 60.0,
+      "key": 6.5,
+      "pivot": [
+        128.0,
+        -85.0
+      ],
+      "strip": 1.0,
+      "w": 32.0
+    },
+    "front_east_2_n": {
+      "class": "sorted",
+      "file": "props/front_east_2_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 61.0,
+      "key": 7.5,
+      "pivot": [
+        -64.0,
+        -101.0
+      ],
+      "strip": 2.0,
+      "w": 32.0
+    },
+    "front_east_2_w": {
+      "class": "sorted",
+      "file": "props/front_east_2_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 60.0,
+      "key": 7.5,
+      "pivot": [
+        96.0,
+        -101.0
+      ],
+      "strip": 2.0,
+      "w": 32.0
+    },
+    "front_east_3_n": {
+      "class": "sorted",
+      "file": "props/front_east_3_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 61.0,
+      "key": 8.5,
+      "pivot": [
+        -32.0,
+        -117.0
+      ],
+      "strip": 3.0,
+      "w": 32.0
+    },
+    "front_east_3_w": {
+      "class": "sorted",
+      "file": "props/front_east_3_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 60.0,
+      "key": 8.5,
+      "pivot": [
+        64.0,
+        -117.0
+      ],
+      "strip": 3.0,
+      "w": 32.0
+    },
+    "front_east_4_n": {
+      "class": "sorted",
+      "file": "props/front_east_4_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 44.0,
+      "key": 9.2,
+      "pivot": [
+        -20.0,
+        -133.0
+      ],
+      "strip": 4.0,
+      "w": 13.0
+    },
+    "front_east_4_w": {
+      "class": "sorted",
+      "file": "props/front_east_4_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 44.0,
+      "key": 9.2,
+      "pivot": [
+        32.0,
+        -133.0
+      ],
+      "strip": 4.0,
+      "w": 12.0
+    },
+    "gantry_0_n": {
+      "class": "sorted",
+      "file": "props/gantry_0_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 103.0,
+      "key": 9.5,
+      "pivot": [
+        281.0,
+        -49.0
+      ],
+      "strip": 0.0,
+      "w": 25.0
+    },
+    "gantry_0_w": {
+      "class": "sorted",
+      "file": "props/gantry_0_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 103.0,
+      "key": 9.5,
+      "pivot": [
+        -255.0,
+        -49.0
+      ],
+      "strip": 0.0,
+      "w": 26.0
+    },
+    "gantry_1_n": {
+      "class": "sorted",
+      "file": "props/gantry_1_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 35.0,
+      "key": 10.5,
+      "pivot": [
+        256.0,
+        -59.0
+      ],
+      "strip": 1.0,
+      "w": 32.0
+    },
+    "gantry_1_w": {
+      "class": "sorted",
+      "file": "props/gantry_1_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 35.0,
+      "key": 10.5,
+      "pivot": [
+        -224.0,
+        -59.0
+      ],
+      "strip": 1.0,
+      "w": 32.0
+    },
+    "gantry_2_n": {
+      "class": "sorted",
+      "file": "props/gantry_2_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 35.0,
+      "key": 11.5,
+      "pivot": [
+        224.0,
+        -75.0
+      ],
+      "strip": 2.0,
+      "w": 32.0
+    },
+    "gantry_2_w": {
+      "class": "sorted",
+      "file": "props/gantry_2_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 35.0,
+      "key": 11.5,
+      "pivot": [
+        -192.0,
+        -75.0
+      ],
+      "strip": 2.0,
+      "w": 32.0
+    },
+    "gantry_3_n": {
+      "class": "sorted",
+      "file": "props/gantry_3_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 28.0,
+      "key": 12.5,
+      "pivot": [
+        192.0,
+        -91.0
+      ],
+      "strip": 3.0,
+      "w": 32.0
+    },
+    "gantry_3_w": {
+      "class": "sorted",
+      "file": "props/gantry_3_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 28.0,
+      "key": 12.5,
+      "pivot": [
+        -160.0,
+        -91.0
+      ],
+      "strip": 3.0,
+      "w": 32.0
+    },
+    "gantry_4_n": {
+      "class": "sorted",
+      "file": "props/gantry_4_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 112.0,
+      "key": 13.5,
+      "pivot": [
+        160.0,
+        -107.0
+      ],
+      "strip": 4.0,
+      "w": 25.0
+    },
+    "gantry_4_w": {
+      "class": "sorted",
+      "file": "props/gantry_4_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 112.0,
+      "key": 13.5,
+      "pivot": [
+        -135.0,
+        -107.0
+      ],
+      "strip": 4.0,
+      "w": 26.0
+    },
+    "leaf_e_n": {
+      "class": "sorted",
+      "file": "props/leaf_e_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 9.0,
+      "frames_note": "0 open .. 8 shut",
+      "h": 133.0,
+      "hz": 3.0,
+      "key": 7.7,
+      "pivot": [
+        65.0,
+        0.0
+      ],
+      "w": 110.0
+    },
+    "leaf_e_w": {
+      "class": "sorted",
+      "file": "props/leaf_e_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 9.0,
+      "frames_note": "0 open .. 8 shut",
+      "h": 133.0,
+      "hz": 3.0,
+      "key": 7.7,
+      "pivot": [
+        45.0,
+        0.0
+      ],
+      "w": 110.0
+    },
+    "leaf_w_n": {
+      "class": "sorted",
+      "file": "props/leaf_w_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 9.0,
+      "frames_note": "0 open .. 8 shut",
+      "h": 151.0,
+      "hz": 3.0,
+      "key": 6.0,
+      "pivot": [
+        114.0,
+        40.0
+      ],
+      "w": 82.0
+    },
+    "leaf_w_w": {
+      "class": "sorted",
+      "file": "props/leaf_w_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 9.0,
+      "frames_note": "0 open .. 8 shut",
+      "h": 151.0,
+      "hz": 3.0,
+      "key": 6.0,
+      "pivot": [
+        -32.0,
+        40.0
+      ],
+      "w": 82.0
+    },
+    "rubble_n": {
+      "class": "sorted",
+      "file": "props/rubble_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 144.0,
+      "key": 3.2,
+      "pivot": [
+        34.0,
+        46.0
+      ],
+      "state": "collapsed",
+      "w": 174.0
+    },
+    "rubble_w": {
+      "class": "sorted",
+      "file": "props/rubble_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 144.0,
+      "key": 3.2,
+      "pivot": [
+        140.0,
+        46.0
+      ],
+      "state": "collapsed",
+      "w": 174.0
+    },
+    "sig_inn_green_n": {
+      "class": "sorted",
+      "file": "props/sig_inn_green_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 6.0,
+      "key": 12.15,
+      "lane": "inn",
+      "pivot": [
+        201.0,
+        -101.0
+      ],
+      "w": 9.0
+    },
+    "sig_inn_green_w": {
+      "class": "sorted",
+      "file": "props/sig_inn_green_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 6.0,
+      "key": 12.15,
+      "lane": "inn",
+      "pivot": [
+        -192.0,
+        -101.0
+      ],
+      "w": 9.0
+    },
+    "sig_inn_red_n": {
+      "class": "sorted",
+      "file": "props/sig_inn_red_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 6.0,
+      "key": 12.15,
+      "lane": "inn",
+      "pivot": [
+        201.0,
+        -101.0
+      ],
+      "w": 9.0
+    },
+    "sig_inn_red_w": {
+      "class": "sorted",
+      "file": "props/sig_inn_red_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 6.0,
+      "key": 12.15,
+      "lane": "inn",
+      "pivot": [
+        -192.0,
+        -101.0
+      ],
+      "w": 9.0
+    },
+    "sig_out_green_n": {
+      "class": "sorted",
+      "file": "props/sig_out_green_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 6.0,
+      "key": 11.15,
+      "lane": "out",
+      "pivot": [
+        233.0,
+        -85.0
+      ],
+      "w": 9.0
+    },
+    "sig_out_green_w": {
+      "class": "sorted",
+      "file": "props/sig_out_green_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 6.0,
+      "key": 11.15,
+      "lane": "out",
+      "pivot": [
+        -224.0,
+        -85.0
+      ],
+      "w": 9.0
+    },
+    "sig_out_red_n": {
+      "class": "sorted",
+      "file": "props/sig_out_red_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 6.0,
+      "key": 11.15,
+      "lane": "out",
+      "pivot": [
+        233.0,
+        -85.0
+      ],
+      "w": 9.0
+    },
+    "sig_out_red_w": {
+      "class": "sorted",
+      "file": "props/sig_out_red_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 6.0,
+      "key": 11.15,
+      "lane": "out",
+      "pivot": [
+        -224.0,
+        -85.0
+      ],
+      "w": 9.0
+    },
+    "sign_n": {
+      "class": "sorted",
+      "file": "props/sign_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 31.0,
+      "key": 10.8,
+      "pivot": [
+        61.0,
+        -91.0
+      ],
+      "w": 43.0
+    },
+    "sign_w": {
+      "class": "sorted",
+      "file": "props/sign_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 31.0,
+      "key": 10.8,
+      "pivot": [
+        -18.0,
+        -91.0
+      ],
+      "w": 43.0
+    },
+    "skip_n": {
+      "class": "sorted",
+      "file": "props/skip_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 56.0,
+      "key": 14.0,
+      "pivot": [
+        230.0,
+        -188.0
+      ],
+      "state": "launch",
+      "w": 76.0
+    },
+    "skip_w": {
+      "class": "sorted",
+      "file": "props/skip_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 56.0,
+      "key": 14.0,
+      "pivot": [
+        -154.0,
+        -188.0
+      ],
+      "state": "launch",
+      "w": 76.0
+    },
+    "wall_far_n": {
+      "class": "sorted",
+      "file": "props/wall_far_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 132.0,
+      "key": 5.5,
+      "pivot": [
+        174.0,
+        20.0
+      ],
+      "w": 68.0
+    },
+    "wall_far_w": {
+      "class": "sorted",
+      "file": "props/wall_far_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 132.0,
+      "key": 5.5,
+      "pivot": [
+        -106.0,
+        20.0
+      ],
+      "w": 68.0
+    },
+    "wall_near_n": {
+      "class": "sorted",
+      "file": "props/wall_near_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 146.0,
+      "key": 9.2,
+      "pivot": [
+        193.0,
+        -31.0
+      ],
+      "w": 225.0
+    },
+    "wall_near_w": {
+      "class": "sorted",
+      "file": "props/wall_near_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 146.0,
+      "key": 9.2,
+      "pivot": [
+        32.0,
+        -31.0
+      ],
+      "w": 225.0
+    },
+    "wall_pipes_0_n": {
+      "class": "sorted",
+      "file": "props/wall_pipes_0_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 25.0,
+      "key": 6.5,
+      "pivot": [
+        189.0,
+        -29.0
+      ],
+      "strip": 0.0,
+      "w": 29.0
+    },
+    "wall_pipes_0_w": {
+      "class": "sorted",
+      "file": "props/wall_pipes_0_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 25.0,
+      "key": 6.5,
+      "pivot": [
+        -159.0,
+        -29.0
+      ],
+      "strip": 0.0,
+      "w": 30.0
+    },
+    "wall_pipes_1_n": {
+      "class": "sorted",
+      "file": "props/wall_pipes_1_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 24.0,
+      "key": 7.5,
+      "pivot": [
+        160.0,
+        -46.0
+      ],
+      "strip": 1.0,
+      "w": 32.0
+    },
+    "wall_pipes_1_w": {
+      "class": "sorted",
+      "file": "props/wall_pipes_1_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 24.0,
+      "key": 7.5,
+      "pivot": [
+        -128.0,
+        -46.0
+      ],
+      "strip": 1.0,
+      "w": 32.0
+    },
+    "wall_pipes_2_n": {
+      "class": "sorted",
+      "file": "props/wall_pipes_2_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 24.0,
+      "key": 8.5,
+      "pivot": [
+        128.0,
+        -62.0
+      ],
+      "strip": 2.0,
+      "w": 32.0
+    },
+    "wall_pipes_2_w": {
+      "class": "sorted",
+      "file": "props/wall_pipes_2_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 24.0,
+      "key": 8.5,
+      "pivot": [
+        -96.0,
+        -62.0
+      ],
+      "strip": 2.0,
+      "w": 32.0
+    },
+    "wall_pipes_3_n": {
+      "class": "sorted",
+      "file": "props/wall_pipes_3_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 24.0,
+      "key": 9.5,
+      "pivot": [
+        96.0,
+        -78.0
+      ],
+      "strip": 3.0,
+      "w": 32.0
+    },
+    "wall_pipes_3_w": {
+      "class": "sorted",
+      "file": "props/wall_pipes_3_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 24.0,
+      "key": 9.5,
+      "pivot": [
+        -64.0,
+        -78.0
+      ],
+      "strip": 3.0,
+      "w": 32.0
+    },
+    "wall_pipes_4_n": {
+      "class": "sorted",
+      "file": "props/wall_pipes_4_n.png",
+      "fp": [
+        5.0,
+        6.0
+      ],
+      "frames": 1.0,
+      "h": 18.0,
+      "key": 10.5,
+      "pivot": [
+        64.0,
+        -94.0
+      ],
+      "strip": 4.0,
+      "w": 23.0
+    },
+    "wall_pipes_4_w": {
+      "class": "sorted",
+      "file": "props/wall_pipes_4_w.png",
+      "fp": [
+        6.0,
+        5.0
+      ],
+      "frames": 1.0,
+      "h": 18.0,
+      "key": 10.5,
+      "pivot": [
+        -41.0,
+        -94.0
+      ],
+      "strip": 4.0,
+      "w": 24.0
+    }
+  },
+  "states": {
+    "_frame": "-1 = play the sheet at its hz; a number = hold that frame. Closing: leaf 0 -> 8, boom 7 -> 0 (raise is the reverse).",
+    "blocked": {
+      "ground": [
+        [
+          "apron_blocked",
+          0
+        ],
+        [
+          "back_service",
+          0
+        ]
+      ],
+      "sorted": [
+        [
+          "wall_far",
+          0
+        ],
+        [
+          "wall_near",
+          0
+        ],
+        [
+          "sign",
+          0
+        ],
+        [
+          "leaf_w",
+          8
+        ],
+        [
+          "leaf_e",
+          8
+        ],
+        [
+          "boom_a",
+          0
+        ],
+        [
+          "boom_b",
+          0
+        ],
+        [
+          "cab_alarm",
+          -1
+        ],
+        [
+          "booth_service",
+          -1
+        ],
+        [
+          "front_east_*",
+          0
+        ],
+        [
+          "gantry_*",
+          0
+        ],
+        [
+          "wall_pipes_*",
+          0
+        ],
+        [
+          "sig_out_red",
+          0
+        ],
+        [
+          "sig_inn_red",
+          0
+        ]
+      ]
+    },
+    "collapsed": {
+      "ground": [
+        [
+          "apron_blocked",
+          0
+        ],
+        [
+          "back_service",
+          0
+        ]
+      ],
+      "sorted": [
+        [
+          "wall_far",
+          0
+        ],
+        [
+          "wall_near",
+          0
+        ],
+        [
+          "sign",
+          0
+        ],
+        [
+          "leaf_w",
+          8
+        ],
+        [
+          "leaf_e",
+          8
+        ],
+        [
+          "boom_a",
+          0
+        ],
+        [
+          "boom_b",
+          0
+        ],
+        [
+          "cab_alarm",
+          -1
+        ],
+        [
+          "booth_service",
+          -1
+        ],
+        [
+          "front_east_*",
+          0
+        ],
+        [
+          "gantry_*",
+          0
+        ],
+        [
+          "wall_pipes_*",
+          0
+        ],
+        [
+          "sig_out_red",
+          0
+        ],
+        [
+          "sig_inn_red",
+          0
+        ],
+        [
+          "rubble",
+          0
+        ]
+      ]
+    },
+    "dig": {
+      "ground": [
+        [
+          "build_dig",
+          0
+        ]
+      ],
+      "sorted": []
+    },
+    "fit": {
+      "ground": [
+        [
+          "build_fit",
+          0
+        ]
+      ],
+      "sorted": []
+    },
+    "launch": {
+      "ground": [
+        [
+          "apron_launch",
+          0
+        ],
+        [
+          "back_launch",
+          0
+        ]
+      ],
+      "sorted": [
+        [
+          "wall_far",
+          0
+        ],
+        [
+          "wall_near",
+          0
+        ],
+        [
+          "sign",
+          0
+        ],
+        [
+          "leaf_w",
+          0
+        ],
+        [
+          "leaf_e",
+          0
+        ],
+        [
+          "boom_a",
+          0
+        ],
+        [
+          "boom_b",
+          0
+        ],
+        [
+          "cab_ok",
+          -1
+        ],
+        [
+          "booth_launch",
+          -1
+        ],
+        [
+          "front_east_*",
+          0
+        ],
+        [
+          "gantry_*",
+          0
+        ],
+        [
+          "wall_pipes_*",
+          0
+        ],
+        [
+          "sig_out_red",
+          0
+        ],
+        [
+          "sig_inn_red",
+          0
+        ],
+        [
+          "fan_stand",
+          0
+        ],
+        [
+          "fan_blades",
+          -1
+        ],
+        [
+          "skip",
+          0
+        ],
+        [
+          "duct",
+          0
+        ],
+        [
+          "belt",
+          -1
+        ],
+        [
+          "beacon",
+          -1
+        ]
+      ]
+    },
+    "service": {
+      "ground": [
+        [
+          "apron_service",
+          0
+        ],
+        [
+          "back_service",
+          0
+        ]
+      ],
+      "sorted": [
+        [
+          "wall_far",
+          0
+        ],
+        [
+          "wall_near",
+          0
+        ],
+        [
+          "sign",
+          0
+        ],
+        [
+          "leaf_w",
+          0
+        ],
+        [
+          "leaf_e",
+          0
+        ],
+        [
+          "boom_a",
+          7
+        ],
+        [
+          "boom_b",
+          7
+        ],
+        [
+          "cab_ok",
+          -1
+        ],
+        [
+          "booth_service",
+          -1
+        ],
+        [
+          "front_east_*",
+          0
+        ],
+        [
+          "gantry_*",
+          0
+        ],
+        [
+          "wall_pipes_*",
+          0
+        ],
+        [
+          "sig_out_<sim>",
+          0
+        ],
+        [
+          "sig_inn_<sim>",
+          0
+        ]
+      ]
+    },
+    "shell": {
+      "ground": [
+        [
+          "build_shell",
+          0
+        ]
+      ],
+      "sorted": []
+    }
+  },
+  "tile": [
+    64.0,
+    32.0
+  ],
+  "version": 1.0,
+  "wall_height": 72.0
+}

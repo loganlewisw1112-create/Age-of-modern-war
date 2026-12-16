@@ -102,3 +102,42 @@ drawn beyond the eye: vehicles are cut where they pass the eye's face.
 | Entrance lighting zones | PIARC Road Tunnels Manual: https://tunnelsmanual.piarc.org/print/book/export/html/2209 |
 | Jet fan longitudinal ventilation | NYSDOT Kensington Expressway: https://kensingtonexpressway.dot.ny.gov/Content/files/PublicHearing/26 Tunnel Ventilation with Jet Fans.pdf |
 | Lane signals, closure devices, height limits at portals | PIARC: https://tunnelsmanual.piarc.org/en/print/book/export/html/2210 ; SA DIT closure systems: https://dit.sa.gov.au/__data/assets/pdf_file/0008/1423187/TUN-ITS-DC2-TUNNEL-CLOSURE-SYSTEMS.pdf ; over-height detection: https://dit.sa.gov.au/__data/assets/pdf_file/0009/1423188/TUN-ITS-DC3-OVER-HEIGHT-VEHICLE-DETECTION-AND-ENFORCEMENT-SYSTEM.pdf |
+
+
+## Sprites: collapse and dig stages
+Photos opened by the artists (reference files stay in RUN/tmp/art2/ref and RUN/tmp/ad2/ref; nothing is copied into docs or assets):
+- https://commons.wikimedia.org/wiki/File:2023_Uttarakhand_tunnel_collapse.jpg : spoil heap and broken lining at a tunnel mouth; gave the mixed block sizes and the grey-brown fines tone.
+- https://commons.wikimedia.org/wiki/File:Minor_rockfall_on_Angeles_Crest_Highway_2014-11-05.jpg : angular rock at the angle of repose with a fines skirt; gave the cone plus loose blocks and chips.
+- https://commons.wikimedia.org/wiki/File:Visitors_scramble_up_a_rubble_pile_left_by_a_collapsed_portion_of_the_ceiling_--_or_%22skylight%22_--_in_Indian_Tunnel._(f2ee1b30-155d-4519-3ede-2d7cb1d5ce53).jpg : ceiling-fall pile, large slabs at the toe; gave the big blocks at the toe.
+- https://commons.wikimedia.org/wiki/File:Queensbury_tunnel_air_shaft_collapse_-_geograph.org.uk_-_1050898.jpg : fall under a shaft; gave the heap shape.
+- https://commons.wikimedia.org/wiki/File:Tunnel_entrance_excavation_(51554363793).jpg : raw rock face, spoil floor, mesh, shotcrete arch, bolt plates; gave `build_dig` and the mesh and bolts.
+- https://commons.wikimedia.org/wiki/File:Shotcrete_gun.jpg and https://commons.wikimedia.org/wiki/File:Fibre_reinforced_shotcrete.jpg : sprayed concrete texture, hose, gravel floor; gave `build_shell`.
+Rubble has no lining pieces because only unlined links collapse (owner ruling). art3 did not open new photos in this pass (0 of 4 web downloads used).
+
+### Pass 3 (art4, 2026-12-15): dig face
+- https://commons.wikimedia.org/wiki/File:Tunnel_entrance_excavation_(51554363793).jpg (opened again, local copy RUN/tmp/art2/ref/tunnel_entrance_excav.jpg):
+  the freshly blasted face breaks into tall irregular plates and slabs along joints, tilted a little each, orange-brown stained and grey,
+  dark recesses between them, no courses; the shotcrete around it is grainy grey with bolt plates. Gave the new `build_dig` face and the
+  `build_shell` shotcrete texture.
+- A second dig-face photo was NOT obtained: three Commons search calls returned nothing (one with the error "too busy"), two category listings were
+  empty and a last search returned only scanned PDFs (6 web requests, the brief's limit; no image downloaded). RUN/tmp/ad2/ref/angeles_rockfall.jpg was
+  opened and is not a tunnel face (unused).
+
+
+### Pass 4 (art5, 2026-12-15): what the photos show at the pixel level
+Opened as images (montage RUN/tmp/art5/ref_montage.jpg; files stay in RUN/tmp):
+- https://commons.wikimedia.org/wiki/File:Talus_from_bluff_of_Baraboo_Quartzite_(upper_Paleoproterozoic,_~1.7_Ga;_Tumbled_Rocks_Trail,_Devil%27s_Lake_State_Park,_Wisconsin,_USA)_2_(18629324149).jpg
+  (new, RUN/tmp/art5/ref/talus.jpg): angular blocks of every size packed together; each block shows a lit top facet and a darker side facet split by a
+  sharp ridge, and the gaps between blocks are near black. No smooth surface anywhere. Gave the `rock` material: Voronoi stones with a lit and a
+  shaded facet and dark gaps, boulder patches among smaller stones, and the lumpy outline (big slabs at the toe).
+- Indian Tunnel rubble pile (URL above, RUN/tmp/art2/ref/indian_tunnel.jpg, opened again): the whole pile, near slope included, is broken blocks lit
+  on their tops with black gaps, not a smooth cone with debris on it. Gave "the near half is rock too".
+- Tunnel entrance excavation (URL above, RUN/tmp/art2/ref/tunnel_entrance_excav.jpg, opened again): the cut rock wall left of the portal is big flat
+  fracture planes sheared along one joint direction with straight vertical streaks down it (the drilled perimeter), only a few open joints; the
+  shotcrete round the arch is one continuous grainy grey with bolt plates; the floor is brown gravel and spoil. Gave the `face` material (big sheared
+  planes, few open joints), the half-barrel grooves and the gravel floor.
+- Fibre reinforced shotcrete (URL above, RUN/tmp/art2/ref/shotcrete_fibre.jpg, opened again): a drilled hole in sprayed concrete, a dark round mouth
+  with a lighter worn lip, the concrete round it mottled light and dark with no separate spots. Gave the `crete` material (continuous lumpy relief,
+  cloudy passes, rare air voids) and the drill-hole mark (dark 2 px mouth, lit lip).
+- A photo of half-barrel casts close up was NOT obtained: the Commons search API returned errors or only scanned PDFs (6 web calls; no image).
+  The groove spacing (0.8-1.1 m) is from general drill-and-blast practice for perimeter holes and is NOT VERIFIED against a source.
