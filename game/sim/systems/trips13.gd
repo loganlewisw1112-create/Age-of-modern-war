@@ -13,11 +13,20 @@ const U = preload("res://sim/systems/understrike11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
 const Transport = preload("res://sim/systems/transport.gd")
+const Works = preload("res://sim/systems/understrike_works11.gd")
 
 const KEY := "network13"
 const RECHECK_TICKS := 20
 const EYE_REACH := 0.75
 const LINK_PHASES := ["in_link", "held", "returning"]   # the unit is inside a link (counts against LINK_CAPACITY)
+const EMERGE_CLEAR := 0.8   # tiles from the eye to the ring's plane (Content13 portal bay.y)
+const TURN_DEG := 130.0     # degrees a second for a one-bay vehicle; bigger machines turn slower (turn_rate)
+const LEAD_TICKS := 4       # ticks of drive kept as slack at each end of the ring drive: a view that draws every 3rd tick still sees the vehicle whole behind the wall
+## Tiles from a vehicle's centre to its outer end as drawn (the widest picture extent beside its anchor over the four facings; measured from
+## the sprites with RUN/tmp/fx5/size.gd). It includes the half width, so the run it gives is a little long, never short.
+const HALF_LEN := {"a_mb_atlas": 2.35, "a_mb_leviathan": 3.7, "ifv": 0.95, "a_mb_delver": 2.2, "a_mb_badger": 1.25, "a_mb_striker": 1.55,
+	"a_mb_watchdog": 1.55, "a_mb_ironclad": 2.2, "a_mb_titan": 2.0, "a_mb_wraith": 1.3, "a_mb_needle": 1.15, "a_mb_viper": 1.15, "a_mb_phantom": 1.8,
+	"mbt": 1.1, "logistics_truck": 0.95, "a_old_tank": 1.0, "a_apc": 0.95, "a_cg_apc": 2.1}
 const CAUSE_WORDS := {"cave_in": "cave-in", "damage": "collapse"}
 
 
@@ -335,8 +344,10 @@ static func _lane_count(w: SimWorld, entrance: Dictionary, floor_id: int) -> int
 
 static func _cancel_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
 	var trip: Dictionary = _net(w).trips.get(int(cmd.get("trip_id", -1)), {})
-	if trip.is_empty() or int(trip.owner) != int(cmd.issuer) or String(trip.phase) == "to_bay":
+	if trip.is_empty() or int(trip.owner) != int(cmd.issuer):
 		return "That trip has already arrived."
+	if String(trip.phase) == "to_bay":   # still on its way: out of the link, driving to its bay
+		return "That vehicle is out of the link and driving to its bay: give it a new order to stop it."
 	if String(trip.phase) in LINK_PHASES:
 		return "That trip is in the link: it cannot be stopped now."
 	if _where(w, trip) != int(entrance.id):
@@ -380,10 +391,50 @@ static func _apply_cancel(w: SimWorld, trip: Dictionary, entrance: Dictionary) -
 	_end(w, trip, "cancelled", "Trip cancelled.")
 
 
-## Drive to the eye of the portal the current leg starts from.
+## Drive to the eye of the portal the current leg starts from, in two parts (B-026): first to a staging point on the tunnel axis
+## in front of the mouth (`approach_point`), where it turns on the spot to face the mouth, then straight in along the axis.
 static func _order_to_eye(w: SimWorld, trip: Dictionary, unit: Dictionary) -> void:
-	unit.uorder = {"type": "move", "floor_id": int(_net(w).portals[int(trip.portal)].floor_id),
-		"target": SimWorld.Network13.Links13.eye(w, int(trip.portal)), "path": [], "phase": "plan", "net13_trip": int(trip.id)}
+	var pid := int(trip.portal)
+	var eye := SimWorld.Network13.Links13.eye(w, pid)
+	var home := (unit.get("ufp", Vector2(-99, -99)) as Vector2).distance_to(eye) <= EYE_REACH \
+		and int(Floor11.floor_of(_portal_entrance(w, pid), unit).get("id", -1)) == int(_net(w).portals[pid].floor_id)
+	trip.stage = "final" if home else "approach"   # already at the eye: nothing to turn for
+	trip.erase("turn_until")
+	unit.uorder = {"type": "move", "floor_id": int(_net(w).portals[pid].floor_id), "target": eye if home else approach_point(w, pid, unit),
+		"path": [], "phase": "plan", "net13_trip": int(trip.id)}
+
+
+## Where a vehicle stops to turn toward the mouth: on the axis through the eye, a full body length plus the ring's clearance out, so
+## its nose is never within half a length of the ring while it turns.
+static func approach_point(w: SimWorld, portal_id: int, unit: Dictionary) -> Vector2:
+	var out := Vector2(1, 0) if portal_zone(w, portal_id) == "w" else Vector2(0, 1)
+	return SimWorld.Network13.Links13.eye(w, portal_id) + out * (2.0 * half_len(unit) + 0.5 + EMERGE_CLEAR)
+
+
+## At the staging point: turn on the spot toward the mouth (the view turns the drawn facing at turn_rate), then order the straight
+## run to the eye. True while this tick was spent on it.
+static func _approach_step(w: SimWorld, trip: Dictionary, unit: Dictionary, pfloor: Dictionary) -> bool:
+	var stage := String(trip.get("stage", ""))
+	if stage == "" or stage == "final" or not unit.get("uorder", {}).is_empty():
+		return false
+	var pid := int(trip.portal)
+	var at := approach_point(w, pid, unit)
+	if int(Floor11.floor_of(_portal_entrance(w, pid), unit).get("id", -1)) != int(pfloor.id) \
+			or (unit.get("ufp", Vector2(-99, -99)) as Vector2).distance_to(at) > 1.0:
+		return false
+	var face := wrapf(exit_angle(w, pid) + PI, -PI, PI)
+	if stage == "approach":
+		var turn := absf(angle_difference(float(unit.get("ufacing", face)), face))
+		unit.ufacing = face
+		trip.stage = "turn"
+		trip.turn_until = w.tick + ceili(turn / (turn_rate(unit) * SimWorld.DT)) + 2
+	if w.tick < int(trip.turn_until):
+		return true
+	trip.stage = "final"
+	trip.erase("turn_until")
+	unit.uorder = {"type": "move", "floor_id": int(pfloor.id), "target": SimWorld.Network13.Links13.eye(w, pid), "path": [],
+		"phase": "plan", "net13_trip": int(trip.id)}
+	return true
 
 
 # ---------------------------------------------------------------- events and endings
@@ -427,6 +478,63 @@ static func _unit_gone(w: SimWorld, trip: Dictionary, entrance: Dictionary) -> v
 	_end(w, trip, "cancelled", "Sent to the surface.")
 
 
+# ---------------------------------------------------------------- the mouth (B-026): the way a vehicle drives through the ring
+## Zone of a portal wing: "n" behind the north wall (the tunnel runs along +y, out of the mouth), "w" behind the west wall (+x).
+static func portal_zone(w: SimWorld, portal_id: int) -> String:
+	var floor := _portal_floor(w, portal_id)
+	var work := Works.find_work(floor, portal_id) if not floor.is_empty() else {}
+	return "w" if not work.is_empty() and Vector2i(work.origin).y >= 0 else "n"
+
+
+## Direction a vehicle faces coming out of the mouth, radians (cell space).
+static func exit_angle(w: SimWorld, portal_id: int) -> float:
+	return 0.0 if portal_zone(w, portal_id) == "w" else PI * 0.5
+
+
+## Tiles from the centre of a vehicle to its outer end as drawn (HALF_LEN; the body-length guess for a def with no measurement).
+static func half_len(unit: Dictionary) -> float:
+	return float(HALF_LEN.get(String(unit.def), 0.5 * (1.2 + float(_bays(unit)))))
+
+
+## Tiles the centre of a vehicle travels from the eye until it is wholly behind the ring (or, coming out, from there to the eye).
+static func run_tiles(unit: Dictionary) -> float:
+	return EMERGE_CLEAR + half_len(unit) + LEAD_TICKS * maxf(0.001, float(_def(unit).get("speed", 2.0)) * SimWorld.DT)
+
+
+## Ticks that run takes at the vehicle's own speed.
+static func drive_ticks(unit: Dictionary) -> int:
+	var step := maxf(0.001, float(_def(unit).get("speed", 2.0)) * SimWorld.DT)
+	return maxi(1, ceili(run_tiles(unit) / step))
+
+
+## Radians a second a vehicle turns on a floor: heavier machines slowly (the view limits the drawn facing to this).
+static func turn_rate(unit: Dictionary) -> float:
+	return deg_to_rad(TURN_DEG) / float(maxi(1, _bays(unit)))
+
+
+## Keeps the order the caller just gave `unit` back until it has driven out of the ring (the view draws that drive).
+static func _hold_emerge(w: SimWorld, trip: Dictionary, unit: Dictionary, end: int) -> void:
+	if unit.is_empty() or not unit.has("uorder"):
+		return
+	trip.pend = unit.uorder
+	trip.emerge = {"at": w.tick, "portal": end}
+	unit.erase("uorder")
+
+
+static func _tick_emerge(w: SimWorld, trip: Dictionary) -> void:
+	var entrance := _portal_entrance(w, int(trip.emerge.portal))
+	var unit := Floor11.find_unit(entrance, int(trip.unit_id)) if not entrance.is_empty() else {}
+	var gone := unit.is_empty()
+	if gone or unit.has("uorder") or w.tick - int(trip.emerge.at) >= drive_ticks(unit):
+		var order: Dictionary = trip.pend   # an order given meanwhile (new orders) is left for the normal checks to end the trip
+		trip.erase("pend")
+		trip.erase("emerge")
+		if gone:
+			_unit_gone(w, trip, entrance)
+		elif not unit.has("uorder"):
+			unit.uorder = order
+
+
 # ---------------------------------------------------------------- tick (C7)
 ## Every trip, in ascending id order.
 static func tick(w: SimWorld) -> void:
@@ -434,6 +542,11 @@ static func tick(w: SimWorld) -> void:
 	for id in _sorted(trips):
 		var trip: Dictionary = trips.get(id, {})
 		if trip.is_empty():
+			continue
+		if trip.has("entered") and ((trip.unit as Dictionary).is_empty() or w.tick >= int(trip.entered.at) + int(trip.entered.turn) + drive_ticks(trip.unit)):
+			trip.erase("entered")   # the view has finished drawing it drive into the mouth
+		if trip.has("pend"):   # driving out of the ring: no orders yet
+			_tick_emerge(w, trip)
 			continue
 		match String(trip.phase):
 			"to_portal": _tick_to_portal(w, trip)
@@ -455,6 +568,8 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 	var eye := SimWorld.Network13.Links13.eye(w, int(trip.portal))
 	var at_eye := int(Floor11.floor_of(entrance, unit).get("id", -1)) == int(pfloor.id) \
 		and (unit.get("ufp", Vector2(-99, -99)) as Vector2).distance_to(eye) <= EYE_REACH
+	if not at_eye and _approach_step(w, trip, unit, pfloor):
+		return
 	var order: Dictionary = unit.get("uorder", {})
 	if int(order.get("net13_trip", -1)) != int(trip.id):
 		if not at_eye or not order.is_empty():   # floor11 erases uorder at the target: away from the eye it was re-ordered
@@ -470,7 +585,8 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 		else:
 			_clear_wait(w, trip)
 		return
-	unit.erase("uorder")   # it stops at the eye
+	if not order.is_empty():   # within reach, still driving: it goes into the mouth from the eye itself, not from short of it
+		return
 	var net := _net(w)
 	var link: Dictionary = net.links.get(_leg_link(trip), {})
 	if not _open_for(w, link, int(trip.owner)):
@@ -510,6 +626,10 @@ static func _enter(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: D
 	Floor11._dequeue(entrance, int(unit.id))
 	(floor.vehicles as Array).erase(unit)
 	unit.erase("uorder")
+	var face := exit_angle(w, int(trip.portal)) + PI   # nose to the mouth: the view turns it, then drives it into the dark
+	var turn := PI   # the view's drawn facing may lag the sim's by up to a half turn: the record outlives the longest turn
+	trip.entered = {"at": w.tick, "portal": int(trip.portal), "turn": ceili(turn / (turn_rate(unit) * SimWorld.DT))}
+	unit.ufacing = wrapf(face, -PI, PI)
 	trip.unit = unit
 	trip.phase = "in_link"
 	var from_a := int(trip.portal) == int(link.a)
@@ -595,6 +715,7 @@ static func _at_end(w: SimWorld, trip: Dictionary, link: Dictionary) -> void:
 		trip.portal = _end_at(w, net.links[_leg_link(trip)], int(entrance.id))
 		trip.phase = "to_portal"
 		_order_to_eye(w, trip, Floor11.find_unit(entrance, int(trip.unit_id)))
+		_hold_emerge(w, trip, Floor11.find_unit(entrance, int(trip.unit_id)), end)
 		_clear_wait(w, trip)
 		return
 	trip.portal = end
@@ -661,6 +782,7 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 		trip.portal = first
 		trip.phase = "to_portal"
 		_order_to_eye(w, trip, unit)
+		_hold_emerge(w, trip, unit, here_portal)
 		_say(w, trip, "")
 		return
 	var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit))
@@ -710,6 +832,7 @@ static func _to_bay(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: 
 		target = Floor11.BAYS[i % Floor11.BAYS.size()] + Vector2(0, float(i / Floor11.BAYS.size()) * 1.2)
 	unit.uorder = {"type": "move", "floor_id": int(bay_floor.id), "target": target, "path": [], "phase": "plan",
 		"net13_trip": int(trip.id)}
+	_hold_emerge(w, trip, unit, end)
 	trip.phase = "to_bay"
 	if int(bay_floor.id) == int(floor.id):
 		_release(w, trip, entrance)
@@ -723,6 +846,7 @@ static func _exit(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: Di
 		floor.vehicles = []
 	floor.vehicles.append(unit)
 	unit.ufp = SimWorld.Network13.Links13.eye(w, end)
+	unit.ufacing = exit_angle(w, end)   # nose first, along the tunnel's axis
 	unit.ufloor = int(floor.id)
 	unit.erase("uorder")
 	U._track(w, entrance)

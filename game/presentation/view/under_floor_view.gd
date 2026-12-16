@@ -22,6 +22,7 @@ const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const HT = preload("res://presentation/hud/hud_theme.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
 const ART := "res://assets/art/g11_bunker/"
 
 const W := 20
@@ -112,6 +113,11 @@ var _portal13 := PortalView13.new()   # G13: the link portal drawn from its own 
 var _portals: Array = []              # PortalView13.info() of every portal wing on this floor (empty with G13 off)
 var _portal_anim: Dictionary = {}     # portal id -> {leaf, boom} frames in play
 var _portal_notes: Array = []         # [{cell, text}] a vehicle waiting at the portal and why
+var _ring: Dictionary = {}            # unit id -> PortalView13.ring_drive() for a vehicle driving out of or into a mouth
+var _entering: Array = []             # slots of vehicles that are in a link already but still drive into its mouth
+var _enter_go: Dictionary = {}         # unit id -> tick its drive into a mouth began (after its turn)
+var _faces: Dictionary = {}           # unit id -> the facing drawn (G13 only: vehicles turn at a rate, the sim sets it at once)
+var _face_tick := -1
 
 
 func _ready() -> void:
@@ -340,10 +346,102 @@ func _process(delta: float) -> void:
 func _update_portals(delta: float) -> void:
 	var w := world()
 	_portals = PortalView13.scan(w, current_floor())
-	PortalView13.step_anim(_portal_anim, _portals, delta)
+	var zone := String(_portals[0].zone) if not _portals.is_empty() else "n"
+	if w != null and PortalView13.on(w):
+		PortalView13.step_anim(_portal_anim, _portals, w.tick, Engine.get_process_frames(), _portal13.swing_rates(zone))
+		_update_ring(w)
+		_update_faces(w)
+	else:
+		_ring.clear()
+		_faces.clear()
 	_portal_notes = []
 	for t in PortalView13.waiting(w, entrance(), current_floor()):
 		_portal_notes.append({"cell": t.cell, "text": String(t.reason) if String(t.reason) != "" else "Waiting at the portal."})
+
+
+## Vehicles driving out of a mouth (trip.emerge, still on the floor) or into one (trip.entered: already the trip's unit, drawn here).
+func _update_ring(w) -> void:
+	_ring.clear()
+	_entering.clear()
+	for k in _enter_go.keys():
+		if not net_has_entered(w, int(k)):
+			_enter_go.erase(k)
+	var floor := current_floor()
+	var net: Dictionary = w.sys_state[PortalView13.KEY]
+	for id in net.trips:
+		var trip: Dictionary = net.trips[id]
+		var unit := {}
+		var rec := {}
+		if trip.has("emerge"):
+			var pid := int(trip.emerge.portal)
+			unit = _floor_unit(floor, int(trip.unit_id))
+			if not unit.is_empty():
+				rec = PortalView13.ring_drive("emerge", Trips13.portal_zone(w, pid), w.tick, int(trip.emerge.at), Trips13.drive_ticks(unit),
+					Trips13.run_tiles(unit), SimWorld.Network13.Links13.eye(w, pid))
+		if not rec.is_empty():
+			_ring[int(unit.id)] = rec
+		elif trip.has("entered") and not (trip.get("unit", {}) as Dictionary).is_empty():
+			var en: Dictionary = trip.entered
+			var pid2 := int(en.portal)
+			var drive := Trips13.drive_ticks(trip.unit)
+			if int(_portal_floor_id(w, pid2)) == int(floor.id):
+				var uid2 := int(trip.unit.id)
+				var aligned := absf(angle_difference(float(_faces.get(uid2, 0.0)), float(trip.unit.get("ufacing", 0.0)))) < 0.05
+				if aligned and not _enter_go.has(uid2):
+					_enter_go[uid2] = w.tick   # the turn is finished: only now does the nose go into the ring
+				var r2 := PortalView13.ring_drive("enter", Trips13.portal_zone(w, pid2), w.tick, int(_enter_go.get(uid2, w.tick + 100000)), drive,
+					Trips13.run_tiles(trip.unit), SimWorld.Network13.Links13.eye(w, pid2))
+				_entering.append({"unit": trip.unit, "cell": r2.cell, "key_cell": r2.key_cell, "ring": r2, "side": fid, "static": true,
+					"facing": float(_faces.get(int(trip.unit.id), (trip.unit as Dictionary).get("ufacing", 0.0)))})
+
+
+## The ring record plus the vehicle's box (length, half width, height) for the cut at the wall.
+func _ring_box(rd: Dictionary, unit: Dictionary) -> Dictionary:
+	var bays := float(maxi(1, int(Content.unit(String(unit.def)).get("understrike_bays", 1))))
+	var r := rd.duplicate()
+	r.half_len = Trips13.half_len(unit)
+	r.hw = 0.4 + 0.3 * bays
+	r.h = 22.0 + 16.0 * bays
+	return r
+
+
+func _portal_floor_id(w, pid: int) -> int:
+	return int((w.sys_state[PortalView13.KEY].portals.get(pid, {}) as Dictionary).get("floor_id", -1))
+
+
+func net_has_entered(w, uid: int) -> bool:
+	for t in (w.sys_state[PortalView13.KEY].trips as Dictionary).values():
+		if int(t.unit_id) == uid and t.has("entered"):
+			return true
+	return false
+
+
+func _floor_unit(floor: Dictionary, id: int) -> Dictionary:
+	for u in floor.get("vehicles", []):
+		if int(u.id) == id:
+			return u
+	return {}
+
+
+## G13: a vehicle's drawn facing turns toward the sim's at the rate of its size (Trips13.turn_rate), by game time.
+## First sight shows the sim's facing at once. G12 floors keep the sim's facing as it is.
+func _update_faces(w) -> void:
+	var dt := 0.0 if _face_tick < 0 or w.tick < _face_tick else float(w.tick - _face_tick) * SimWorld.DT
+	_face_tick = w.tick
+	var seen := {}
+	for u in current_floor().get("vehicles", []):
+		var id := int(u.id)
+		var target := float(u.get("ufacing", PI * 0.25))
+		seen[id] = true
+		_faces[id] = PortalView13.turn_toward(float(_faces.get(id, target)), target, Trips13.turn_rate(u) * dt)
+	for slot in _entering:
+		var id2 := int(slot.unit.id)
+		seen[id2] = true
+		_faces[id2] = PortalView13.turn_toward(float(_faces.get(id2, slot.facing)), float(slot.unit.get("ufacing", 0.0)), Trips13.turn_rate(slot.unit) * dt)
+		slot.facing = _faces[id2]
+	for id in _faces.keys():
+		if not seen.has(id):
+			_faces.erase(id)
 
 
 func _portal_of(work: Dictionary) -> Dictionary:
@@ -959,7 +1057,7 @@ func _draw_objects(floor: Dictionary) -> void:
 	# units
 	_units.clear()
 	for u in _unit_slots(floor):
-		var cell: Vector2 = u.cell
+		var cell: Vector2 = u.get("key_cell", u.cell)
 		items.append([cell.x + cell.y, _draw_unit.bind(u)])
 	items.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
 	for it in items:
@@ -994,7 +1092,16 @@ func _unit_slots(floor: Dictionary) -> Array:
 			var post: Dictionary = posts[int(unit.id)]
 			out.append({"unit": unit, "cell": post.cell, "facing": float(post.facing), "side": fid, "boring": String(post.boring)})
 			continue
-		out.append({"unit": unit, "cell": unit.get("ufp", BAYS[0]), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
+		var slot := {"unit": unit, "cell": unit.get("ufp", BAYS[0]), "facing": float(_faces.get(int(unit.id), unit.get("ufacing", PI * 0.25))), "side": fid}
+		if _ring.has(int(unit.id)):   # driving through a mouth: drawn behind its ring's plane, sorted at the eye
+			var rd: Dictionary = _ring[int(unit.id)]
+			slot.cell = rd.cell
+			slot.key_cell = rd.key_cell
+			slot.ring = _ring_box(rd, unit)
+		out.append(slot)
+	for en in _entering:
+		en.ring = _ring_box(en.ring, en.unit)
+	out.append_array(_entering)   # G13: just into a link, still driving into its mouth
 	for t in PortalView13.waiting(w, e, floor):   # G13: back from a link with no bay free, standing at the eye
 		out.append({"unit": t.unit, "cell": t.cell, "facing": PI * 0.5, "side": fid, "static": true})
 	if bool(_cabin.visible):
@@ -1145,6 +1252,19 @@ func _hostile_def(owner: int) -> String:
 ## G12 MOTION12: the spin layer ArtCatalog.entity_sprite attached (cutter head / rotor), over the body at the same
 ## anchor and modulate. A borer posted with "boring" spins at its work speed (the proxy carries it), spooling up over
 ## its ramp_s. Draw-only.
+## A vehicle's picture cut at the ring's plane: only the part in front of the mouth shows (whole pixels, no scaling).
+func _draw_in_ring(tex: Texture2D, at: Vector2, flip: bool, mod: Color, ring: Dictionary) -> void:
+	var size := tex.get_size()
+	var pts := PortalView13.clip_hull(Rect2(at, size), String(ring.zone), float(ring.plane), ring.cell, float(ring.half_len), float(ring.hw), maxf(float(ring.h), size.y), (ring.key_cell as Vector2).x if String(ring.zone) != "w" else (ring.key_cell as Vector2).y)
+	if pts.size() < 3:
+		return
+	var uvs := PackedVector2Array()
+	for p in pts:
+		var u := (p.x - at.x) / size.x
+		uvs.append(Vector2(1.0 - u if flip else u, (p.y - at.y) / size.y))
+	draw_colored_polygon(pts, mod, uvs, tex)
+
+
 func _draw_spin12(spr: Dictionary, anchor: Vector2, mod: Color) -> void:
 	var s12 = spr.get("spin")
 	if not (s12 is Dictionary):
@@ -1168,8 +1288,9 @@ func _draw_unit(slot: Dictionary) -> void:
 	if tex == null:
 		return
 	var anchor := iso(cell.x, cell.y, z)
+	var rdrive: Dictionary = slot.get("ring", {})
 	var sel := selection.has(int(u.id))
-	if sel or hover_id == int(u.id):
+	if (sel or hover_id == int(u.id)) and rdrive.is_empty():
 		var big := not Understrike11.bunked_infantry(entrance()).has(u)
 		var ring := ArtCatalog.selection_ring(1.5 if big else 0.6)
 		draw_texture(ring, anchor - ring.get_size() * 0.5, Color(1, 1, 1, 1.0 if sel else 0.55))
@@ -1177,6 +1298,13 @@ func _draw_unit(slot: Dictionary) -> void:
 	var mod := Color(1, 0.86, 0.86) if hostile else Color.WHITE
 	if bool(slot.get("ghost", false)):
 		mod = Color(1, 0.8, 0.8, 0.4)   # last known position, not a live contact
+	if not rdrive.is_empty():
+		var flipped := bool(spr.get("flip_h", false))
+		_draw_in_ring(tex, anchor + (Vector2(-off.x - tex.get_size().x, off.y) if flipped else off), flipped, mod, rdrive)
+		var s12 = spr.get("spin")
+		if s12 is Dictionary and (s12 as Dictionary).get("texture") != null:
+			_draw_in_ring(s12.texture, anchor + (s12.get("offset", Vector2.ZERO) as Vector2), false, mod, rdrive)
+		return
 	if bool(spr.get("flip_h", false)):
 		draw_texture_rect(tex, Rect2(anchor + Vector2(-off.x, off.y), Vector2(-tex.get_size().x, tex.get_size().y)), false, mod)
 	else:
@@ -1363,7 +1491,7 @@ func _draw_work_labels(floor: Dictionary) -> void:
 			"digging":
 				title = ("%s  ·  " % title if title != "" else "") + "DIGGING %d%%" % int(100.0 * float(work.done) / cells.size())
 			"fitting":
-				title += "  ·  FITTING OUT"
+				title += "  ·  " + (PortalView13.stage_words(String(_portal_of(work).get("look", ""))) if kind == "wing" and String(work.template) == "portal" and not _portal_of(work).is_empty() else "FITTING OUT")
 			"fault":
 				title = "FAULT  ·  shore it or cancel the plan"
 				col = RED

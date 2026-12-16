@@ -185,9 +185,12 @@ func test_b018_cut_alert_uses_words_not_ids_and_is_raised_once() -> void:
 	var hud = HudScript.new()
 	hud._push_alert(String(a.text), Color.RED, null, String(a.key))
 	hud._alerts[0].born = 1.0
-	hud._push_alert(String(a.text), Color.RED, null, String(a.key))
+	hud.callv("_push_alert", [String(a.text), Color.RED, null, String(a.key), true])   # fx2: only a quiet refresh (a turn-back while the line shows) keeps its life
 	check_eq(hud._alerts.size(), 1, "one line")
-	check_eq(float(hud._alerts[0].born), 1.0, "the same words again do not restart or re-raise it")
+	check_eq(float(hud._alerts[0].born), 1.0, "a quiet refresh with the same words does not restart it")
+	hud._push_alert(String(a.text), Color.RED, null, String(a.key))   # a real second cave-in has the same words and must be seen again
+	check_eq(hud._alerts.size(), 1, "still one line")
+	check(float(hud._alerts[0].born) > 1.0, "the same words from a new event restart the line")
 	hud.free()
 
 
@@ -231,3 +234,63 @@ func test_b022_a_bunker_number_stays_on_its_name() -> void:
 	check(t.contains("Bunker 2") and not t.contains("Bunker 2"), "no break between Bunker and 2")
 	check_eq(Page13.hud_title("Resume Bore"), "Resume Bore", "other titles unchanged")
 	check_eq(Page13.hud_title("Line Link"), "Line Link", "no number: unchanged")
+
+
+# ---------------------------------------------------------------- fx2 B-029: the surface line shows lining growing
+const Surface13 = preload("res://presentation/view/network_surface13.gd")
+
+
+func _lining_segment(done: int, from_b: bool, lined: bool) -> Dictionary:
+	var s := _scene()
+	if not check(not s.is_empty(), "scene"):
+		return {}
+	var w: SimWorld = s.w
+	var net: Dictionary = w.sys_state.network13
+	var cells: Array = []
+	for i in 11:
+		cells.append(Vector2i(i, 0))
+	var lid := w._new_id()
+	var link := {"id": lid, "a": mini(int(s.pa), int(s.pb)), "b": maxi(int(s.pa), int(s.pb)), "route": cells, "length": 10, "state": "open",
+		"hp": 800, "max_hp": 800, "lined": lined}
+	if not lined:
+		link["lining"] = {"atlas": -1, "from": int(link.b) if from_b else int(link.a), "done": done, "ticks": 20, "pause": ""}
+	net.links[lid] = link
+	return {"w": w, "rec": Surface13.segments(w, 0)[0]}
+
+
+func _lined(rec: Dictionary) -> Variant:
+	var sf = Surface13.new()
+	var out = sf.call("lined_indexes", rec)
+	sf.free()
+	return out
+
+
+func _lined_polygons(rec: Dictionary) -> int:
+	var sf = Surface13.new()
+	sf.mv = Node.new()
+	var n := 0
+	for poly in sf.build([rec]):
+		if (poly[1] as Color).is_equal_approx(Color(0.72, 0.77, 0.80)):   # the lined lip colour
+			n += 1
+	sf.mv.free()
+	sf.free()
+	return n
+
+
+func test_b029_surface_line_shows_lining_grow_tile_by_tile() -> void:
+	var counts: Array = []
+	for done in [0, 3, 7]:
+		var j := _lining_segment(done, false, false)
+		if j.is_empty():
+			return
+		check_eq(int(j.rec.get("lined_n", -1)), done, "%d tiles lined from the start end" % done)
+		check_eq(_lined(j.rec), range(done), "the first %d tiles" % done)
+		counts.append(_lined_polygons(j.rec))
+	check(counts[0] == 0 and counts[1] > counts[0] and counts[2] > counts[1], "more lined look as the lining grows: %s" % str(counts))
+	var jb := _lining_segment(4, true, false)
+	check_eq(_lined(jb.rec), [10, 9, 8, 7], "from the far end when the Atlas started there")
+	var full := _lining_segment(0, false, true)
+	check_eq((_lined(full.rec) as Array).size(), 11, "a finished lining covers every tile")
+	check(_lined_polygons(full.rec) > counts[2], "and looks lined all along")
+	var open := _lining_segment(0, false, false)
+	check_eq(_lined(open.rec), [], "an open link without lining is not drawn lined")

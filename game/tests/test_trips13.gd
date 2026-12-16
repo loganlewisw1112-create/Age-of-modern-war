@@ -9,6 +9,7 @@ const Construction = preload("res://sim/systems/construction.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const SaveSystem = preload("res://sim/save_system.gd")
 
 const LENGTH := 20
 
@@ -435,3 +436,148 @@ func test_full_link_waits_and_far_floor_held() -> void:
 
 func _only_trip_of(w: SimWorld, unit_id: int) -> Dictionary:
 	return Network13.trip_of(w, unit_id)
+
+
+# ---------------------------------------------------------------- fx6: staging point, two at the portal, saves mid-approach
+## One machine sent from the portal floor: where it stops to turn, and whether that is free floor and the trip gets through it.
+func _stage_probe(def: String) -> Dictionary:
+	var w := _world()
+	var a := _bunker(w, false)
+	var b := _bunker(w, false)
+	var fa: Dictionary = a.understrike_floors[0]
+	var pa := Links13.build_portal_now(w, a, fa, 3)
+	var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], 3)
+	_link(w, pa, pb)
+	var u := Understrike.park_practice_vehicle(w, a, fa, def)
+	if u.is_empty():
+		return {"err": "no bay"}
+	var at := Trips13.approach_point(w, pa, u)
+	var eye := Links13.eye(w, pa)
+	var out := {"at": at, "eye": eye, "walk": Floor11.walkable(fa, Vector2i(floori(at.x), floori(at.y))), "refusal": w.preview_command(_send(w, a, u, b))}
+	if out.refusal != "":
+		return out
+	w.submit(_send(w, a, u, b))
+	var stages := {}
+	var reached := false
+	for i in 2400:
+		w.step()
+		var trip := _only_trip(w)
+		if trip.is_empty():
+			break
+		stages[String(trip.get("stage", ""))] = true
+		if String(trip.phase) == "in_link":
+			reached = true
+			break
+	out.reached = reached
+	out.stages = stages.keys()
+	out.cancel = w.events.filter(func(ev): return String(ev.type) == "Network13TripCancelled").size()
+	out.final_pos = (u.get("ufp", Vector2.ZERO) as Vector2)
+	return out
+
+
+func test_staging_point_of_each_machine_is_free_floor_and_the_trip_reaches_the_mouth() -> void:
+	for def in ["ifv", "a_mb_atlas", "a_mb_leviathan"]:
+		var r := _stage_probe(def)
+		if String(r.get("refusal", "")) != "":
+			continue
+		check(bool(r.get("walk", false)), "%s: the staging point %s is on walkable floor" % [def, str(r.get("at"))])
+		check(bool(r.get("reached", false)), "%s: the trip reaches the link (stages %s)" % [def, str(r.get("stages"))])
+
+
+
+## Where a vehicle of the trip is standing on a floor of its bunker, or null.
+func _floor_pos(e: Dictionary, id: int) -> Variant:
+	for f in e.understrike_floors:
+		for u in f.get("vehicles", []):
+			if int(u.id) == id:
+				return [int(f.id), u.get("ufp", Vector2.ZERO)]
+	return null
+
+
+## Two leave the same portal one behind the other while a third comes out of it: all three get through, none waits forever at
+## its staging point, and the count check holds on every tick. Returns the closest two machines got on the portal floor.
+func _crowd(w: SimWorld, s: Dictionary, atlas: Dictionary, ifv_b: Dictionary, ticks: int) -> Dictionary:
+	var a: Dictionary = s.a
+	var b: Dictionary = s.b
+	w.submit(_send(w, a, s.ifv, b))
+	w.submit(_send(w, a, atlas, b))
+	w.submit(_send(w, b, ifv_b, a))
+	var errors: Array = []
+	var closest := 99.0
+	var stage_ticks := {}
+	var worst := 0
+	for i in ticks:
+		w.step()
+		for e in Network13.count_check(w):
+			errors.append("tick %d: %s" % [w.tick, e])
+		for tid in w.sys_state.network13.trips:
+			var trip: Dictionary = w.sys_state.network13.trips[tid]
+			if String(trip.phase) == "to_portal" and String(trip.get("stage", "")) in ["approach", "turn"]:
+				stage_ticks[tid] = int(stage_ticks.get(tid, 0)) + 1
+				worst = maxi(worst, int(stage_ticks[tid]))
+		var pa: Variant = _floor_pos(a, int(s.ifv.id))
+		var pb: Variant = _floor_pos(a, int(atlas.id))
+		if pa != null and pb != null and pa[0] == pb[0]:
+			closest = minf(closest, (pa[1] as Vector2).distance_to(pb[1]))
+		if w.sys_state.network13.trips.is_empty():
+			break
+	return {"errors": errors, "closest": closest, "worst_stage_ticks": worst, "ticks": w.tick}
+
+
+func test_two_leave_one_portal_while_a_third_arrives_and_all_finish() -> void:
+	var w := _world()
+	var s := _pair(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var atlas := Understrike.park_practice_vehicle(w, s.a, s.a.understrike_floors[0], "a_mb_atlas")
+	var ifv_b := Understrike.park_practice_vehicle(w, s.b, s.b.understrike_floors[0], "ifv")
+	if not check(not atlas.is_empty() and not ifv_b.is_empty(), "an Atlas in A and an IFV in B"):
+		return
+	var r := _crowd(w, s, atlas, ifv_b, 6000)
+	check_eq(r.errors, [], "count_check == [] on every tick")
+	check(w.sys_state.network13.trips.is_empty(), "every trip finished (ended at tick %d)" % int(r.ticks))
+	check(_in_vehicles(s.b, int(s.ifv.id)) and _in_vehicles(s.b, int(atlas.id)), "both from A parked in B")
+	check(_in_vehicles(s.a, int(ifv_b.id)), "the one from B parked in A")
+	check(int(r.worst_stage_ticks) < 1500, "no one waits at its staging point for ever (worst %d ticks)" % int(r.worst_stage_ticks))
+
+
+## A save made while a vehicle stands at its staging point (stage turn), and one made while it is drawn in at the mouth, loads to
+## the same hash and stays equal to the run that never saved.
+func _save_at(what: String, wanted: Callable) -> void:
+	var w := _world()
+	var s := _pair(w)
+	if not check(not s.is_empty(), "fixture (%s)" % what):
+		return
+	var atlas := Understrike.park_practice_vehicle(w, s.a, s.a.understrike_floors[0], "a_mb_atlas")
+	s.a.understrike_floors[0].vehicles.erase(s.ifv)
+	w.submit(_send(w, s.a, atlas, s.b))
+	var hit := false
+	for i in 3000:
+		w.step()
+		var trip := _only_trip(w)
+		if trip.is_empty():
+			break
+		if bool(wanted.call(trip)):
+			hit = true
+			break
+	if not check(hit, "reached the moment: %s" % what):
+		return
+	var path := "user://trips13-fx6-%s.sav" % what.replace(" ", "_")
+	check_eq(SaveSystem.save(w, path), "", "save (%s)" % what)
+	var loaded: SimWorld = SaveSystem.load(path)
+	DirAccess.remove_absolute(path)
+	if not check(loaded != null, "the save loads (%s)" % what):
+		return
+	check_eq(loaded.state_hash(), w.state_hash(), "equal hash after load (%s)" % what)
+	for step in [1, 40, 400, 800]:
+		w.run_ticks(step)
+		loaded.run_ticks(step)
+		check_eq(loaded.state_hash(), w.state_hash(), "equal hash %d ticks on (%s)" % [step, what])
+
+
+func test_save_while_standing_at_the_staging_point_turning() -> void:
+	_save_at("turning at the staging point", func(t): return String(t.get("stage", "")) == "turn")
+
+
+func test_save_while_drawn_into_the_mouth() -> void:
+	_save_at("drawn into the mouth", func(t): return String(t.phase) == "in_link" and t.has("entered"))

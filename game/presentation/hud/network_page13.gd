@@ -6,6 +6,7 @@ extends RefCounted
 const Network13 = preload("res://sim/systems/network13.gd")
 const Switcher13 = preload("res://presentation/hud/bunker_switcher13.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
 
 const PER_PAGE := 8
 const KEYS := ["Q", "W", "E", "R", "T", "Y", "U", "I"]
@@ -73,7 +74,7 @@ static func idle_words(state: String) -> String:
 		"boring":
 			return "This link is still being bored: nothing to do until it opens."
 		"severed":
-			return "This link is cut off: it closes when the last vehicle inside has left it."
+			return "This link is severed: it closes when the last vehicle inside has left it."
 	return "This link is open and lined: nothing to do."
 
 
@@ -86,7 +87,7 @@ static func short_state(l: Dictionary) -> String:
 	if state == "boring":
 		return "Boring %d/%d%s" % [int(l.done), int(l.length), ", paused" if String(l.pause) != "" else ""]
 	if state == "severed":
-		return "Cut"
+		return "Severed"
 	if state == "open":
 		return "Open, lined" if bool(l.lined) else "Open"
 	return state.capitalize()
@@ -478,8 +479,13 @@ static func add_floor_buttons(hud, e: Dictionary) -> void:
 	var link: Dictionary = net.links.get(int(portal.get("link", -1)), {})
 	if not portal.is_empty():
 		_portal_buttons(hud, w, e, floor, portal, link, picked)
-	_send_buttons(hud, w, e, fid, picked)
-	_cancel_buttons(hud, w, e, floor, portal, picked)
+	var group: Array = selected_vehicles(w, hud.bunker.selected_ids() if hud.bunker.active else [], fid)
+	if group.size() >= 2:   # B-025: several selected: one button sends or cancels them all, and says what it left behind
+		_send_group_buttons(hud, w, e, fid, group)
+		_cancel_group_button(hud, w, e, group)
+	else:
+		_send_buttons(hud, w, e, fid, picked)
+		_cancel_buttons(hud, w, e, floor, portal, picked)
 
 
 static func _portal_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary, portal: Dictionary, link: Dictionary, picked: int) -> void:
@@ -538,6 +544,170 @@ static func _send_buttons(hud, w: SimWorld, e: Dictionary, fid: int, picked: int
 		_cmd_button(hud, "Send to %s" % b.name, "", SEND_KEYS[i], "us_send_vehicle", cmd, tip)
 	if pages > 1:
 		_more(hud, "net13_send_page", "M", pages)
+
+
+## The parked vehicles among the selected unit ids, in any bunker of side `fid`, by id: [{id, bunker, name, unit}] (B-025).
+static func selected_vehicles(w: SimWorld, ids: Array, fid: int) -> Array:
+	var out: Array = []
+	var sorted: Array = ids.duplicate()
+	sorted.sort()
+	for id in sorted:
+		for b in Network13.bunker_list(w, fid):
+			var ent: Dictionary = w.entities.get(int(b.id), {})
+			var unit: Dictionary = SimWorld.UnderstrikeFloor11.find_unit(ent, int(id))
+			if not unit.is_empty() and SimWorld.UnderstrikeFloor11.is_vehicle(ent, unit):
+				var nm := short_unit(String(Content.unit(String(unit.def)).get("name", unit.def)))
+				out.append({"id": int(id), "bunker": int(b.id), "name": "%s #%d" % [nm, int(id)], "unit": unit})
+				break
+	return out
+
+
+## Plans one Send for every vehicle of `group` to bunker `to`: {orders: [cmd], names: [str], left: {reason: [names]}}.
+## Each order is checked as it will be applied, with the bays and lift lanes the earlier orders of the same press already take.
+static func plan_send_group(w: SimWorld, group: Array, to: int, issuer: int) -> Dictionary:
+	var plan := {"orders": [], "names": [], "left": {}}
+	var taken: Dictionary = {}   # floor id -> bays the orders above hold at the destination
+	var lanes: Dictionary = {}   # "bunker:floor" -> riders the orders above add to a portal floor's lift lane
+	var net: Dictionary = w.sys_state[Network13.KEY]
+	for g in group:
+		var cmd := {"type": "network13_send_vehicle", "building_id": int(g.bunker), "vehicle_id": int(g.id), "to_bunker": to, "issuer": issuer}
+		var reason := "Already in %s." % Network13.bunker_name(w, to) if int(g.bunker) == to else w.preview_command(cmd)
+		var rides_key := ""
+		var held_floor := -1
+		var held_bays := 0
+		if reason == "":
+			var ent: Dictionary = w.entities[int(g.bunker)]
+			var unit: Dictionary = g.unit
+			var route: Array = Trips13.find_route(w, int(g.bunker), to)
+			var portal_floor := int(net.portals[Trips13._end_at(w, net.links[int(route[0])], int(g.bunker))].floor_id)
+			if int(SimWorld.UnderstrikeFloor11.floor_of(ent, unit).id) != portal_floor:
+				rides_key = "%d:%d" % [int(g.bunker), portal_floor]
+				if Trips13._lane_count(w, ent, portal_floor) + int(lanes.get(rides_key, 0)) >= int(Content13.rule("LANE_LIMIT")):
+					reason = "The portal floor is busy: wait for the vehicle ahead."
+			if reason == "":
+				held_bays = Trips13._bays(unit)
+				held_floor = _free_bay_floor(w.entities[to], int(net.portals[Trips13._last_portal(w, int(g.bunker), route)].floor_id), held_bays, Trips13._lift_ok(unit), taken)
+				if held_floor < 0:
+					reason = "%s has no free vehicle bay." % Network13.bunker_name(w, to)
+		if reason == "":
+			plan.orders.append(cmd)
+			plan.names.append(String(g.name))
+			taken[held_floor] = int(taken.get(held_floor, 0)) + held_bays
+			if rides_key != "":
+				lanes[rides_key] = int(lanes.get(rides_key, 0)) + 1
+		else:
+			if not plan.left.has(reason):
+				plan.left[reason] = []
+			plan.left[reason].append(String(g.name))
+	return plan
+
+
+## The floor Trips13._pick_bay would choose for `bays`, counting bays `taken` by earlier orders; -1 when none is free.
+static func _free_bay_floor(dest: Dictionary, portal_floor_id: int, bays: int, lift_ok: bool, taken: Dictionary) -> int:
+	var order: Array = []
+	var first := SimWorld.Understrike11._floor(dest, portal_floor_id)
+	if not first.is_empty():
+		order.append(first)
+	if lift_ok:
+		for f in dest.get("understrike_floors", []):
+			if int(f.id) != portal_floor_id:
+				order.append(f)
+	for f in order:
+		if not SimWorld.Understrike11.sector_operational(f) or f.has("raid"):
+			continue
+		if SimWorld.UnderstrikeFloor11.arrival_free(f) - int(taken.get(int(f.id), 0)) >= bays:
+			return int(f.id)
+	return -1
+
+
+## One line for a group press: what was sent, then each reason once with the vehicles it stopped.
+static func group_message(verb: String, done: Array, left: Dictionary, to_name := "") -> String:
+	var parts: Array = []
+	if done.is_empty():
+		parts.append("Nothing %s." % verb)
+	else:
+		parts.append("%s %d%s: %s." % [verb.capitalize(), done.size(), " to " + to_name if to_name != "" else "", ", ".join(done)])
+	for reason in left:
+		parts.append("Not %s: %s. %s" % [verb, ", ".join(left[reason]), String(reason) if String(reason).ends_with(".") else String(reason) + "."])
+	return " ".join(parts)
+
+
+## The answer to a group press. The card line under the buttons is rewritten on the next refresh (a frame later), so the
+## answer also goes to the alert feed, where it stays for the usual few seconds (B-025 on screen).
+static func _say_group(hud, text: String, all_done: bool) -> void:
+	hud._hint.text = text
+	hud._hint.show()
+	hud._push_alert(text, hud.HT.GREEN if all_done else hud.HT.YELLOW, null, "net13_group")
+
+
+static func _send_group_buttons(hud, w: SimWorld, e: Dictionary, fid: int, group: Array) -> void:
+	var targets: Array = []
+	for b in Network13.bunker_list(w, fid):
+		if not group.all(func(g): return int(g.bunker) == int(b.id)):   # a bunker they are all in is no destination
+			targets.append(b)
+	var pages := maxi(1, ceili(float(targets.size()) / SEND_PER_PAGE))
+	var page := clampi(int(hud.get_meta("net13_send_page", 0)), 0, pages - 1)
+	for i in targets.slice(page * SEND_PER_PAGE, (page + 1) * SEND_PER_PAGE).size():
+		var b: Dictionary = targets[page * SEND_PER_PAGE + i]
+		var plan := plan_send_group(w, group, int(b.id), fid)
+		var tip := "Sends all %d selected vehicles to %s, one order each, lowest id first; each leaves from its own bunker. Any that cannot go are named with the reason." % [group.size(), b.name]
+		tip += "\n" + group_message("sent", plan.names, plan.left, String(b.name))
+		var btn: Button = hud._card_button(hud_title("Send %d to %s" % [group.size(), b.name]), "", SEND_KEYS[i], "")
+		keep_clear_of_badge(btn)
+		var tex := icon("us_send_vehicle")
+		if tex != null:
+			btn.icon = tex
+			btn.expand_icon = true
+			btn.add_theme_constant_override("icon_max_width", 30)
+		var to := int(b.id)
+		btn.pressed.connect(func():
+			var now: SimWorld = hud._world()
+			if now == null:
+				return
+			var go := plan_send_group(now, group, to, fid)
+			for cmd in go.orders:
+				hud._issue(cmd)
+			_say_group(hud, group_message("sent", go.names, go.left, String(b.name)), go.left.is_empty()))
+		hud._register_hotkey(SEND_KEYS[i], btn)
+		hud._card_buttons.append({"btn": btn, "kind": "ui6a", "tip": tip, "hk": SEND_KEYS[i]})
+	if pages > 1:
+		_more(hud, "net13_send_page", "M", pages)
+
+
+## Cancel Trips (X) for a selection of several vehicles, when some of them are on a trip.
+static func _cancel_group_button(hud, w: SimWorld, e: Dictionary, group: Array) -> void:
+	var trips: Array = []
+	for g in group:
+		var t := Network13.trip_of(w, int(g.id))
+		if not t.is_empty():
+			trips.append({"trip": t, "name": String(g.name)})
+	if trips.is_empty():
+		return
+	var btn: Button = hud._card_button(hud_title("Cancel %d Trips" % trips.size()), "", "X", "")
+	var tex := icon("us_send_vehicle")
+	if tex != null:
+		btn.icon = tex
+		btn.expand_icon = true
+		btn.add_theme_constant_override("icon_max_width", 30)
+	btn.pressed.connect(func():
+		var now: SimWorld = hud._world()
+		if now == null:
+			return
+		var done: Array = []
+		var left: Dictionary = {}
+		for t in trips:
+			var cmd := {"type": "network13_cancel_trip", "building_id": int(t.trip.from), "trip_id": int(t.trip.id), "issuer": hud._pf()}
+			var reason := now.preview_command(cmd)
+			if reason == "":
+				hud._issue(cmd)
+				done.append(String(t.name))
+			else:
+				if not left.has(reason):
+					left[reason] = []
+				left[reason].append(String(t.name))
+		_say_group(hud, group_message("cancelled", done, left), left.is_empty()))
+	hud._register_hotkey("X", btn)
+	hud._card_buttons.append({"btn": btn, "kind": "ui6a", "tip": "Stops the trip of every selected vehicle that can still be stopped; the others are named with the reason.", "hk": "X"})
 
 
 static func _floor_number(e: Dictionary, floor_id: int) -> int:
@@ -601,7 +771,7 @@ static func portal_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String
 ## The alert for a G13 event, or {} for none: {key, text, color: "red" | "green" | "yellow", building_id, floor_id}.
 ## Only the side `fid`'s links and trips speak. TripWaiting / TripReturning on a cut link only refresh that link's line.
 ## LinkLost and BoreFailed name their `owners` (the link is already gone): they speak only to those sides (B-015).
-static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
+static func alert(w: SimWorld, ev: Dictionary, fid: int, showing: Array = []) -> Dictionary:
 	if w == null or not Network13.plays(w, fid):
 		return {}
 	var net: Dictionary = w.sys_state[Network13.KEY]
@@ -615,7 +785,13 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
 			var lid := _trip_link(trip)
 			var link: Dictionary = net.links.get(lid, {})
 			if lid >= 0 and String(link.get("state", "")) in ["blocked", "collapsed", "severed"]:
-				return _cut_alert(w, net, lid, fid, {})
+				var cut_line := _cut_alert(w, net, lid, fid, {})
+				if cut_line.is_empty():
+					return {}
+				if showing.has(String(cut_line.key)):
+					cut_line["quiet"] = true   # B-018: the cut line is still up: only its count is refreshed, in place
+					return cut_line
+				return _vehicle_cut_alert(w, net, link, trip, fid, String(ev.type) == "Network13TripReturning")
 			var name := _trip_unit_name(w, fid, int(trip.id))
 			var reason := String(ev.get("reason", ""))
 			return _out("trip:%d" % int(trip.id), "%s · %s: %s%s" % [Network13.bunker_name(w, int(trip.from)), name, reason, _next_step(reason)],
@@ -625,7 +801,7 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
 			if not _mine(w, net, l, fid):
 				return {}
 			var pause := String(ev.get("reason", ""))
-			return _out("bore:%d" % int(ev.link_id), "%s %s%s" % [_link_name(w, net, l), pause, _next_step(pause)], "yellow", int(ev.get("building_id", -1)), -1)
+			return _out("bore:%d" % int(ev.link_id), "%s %s%s" % [_link_name(w, net, l), _pause_words(pause), _next_step(pause, "bore" if l.has("bore") else "lining")], "yellow", int(ev.get("building_id", -1)), -1)
 		"Network13LinkOpened", "Network13LinkLined", "Network13LinkReopened":
 			var l2: Dictionary = net.links.get(int(ev.link_id), {})
 			if not _mine(w, net, l2, fid):
@@ -716,8 +892,7 @@ static func _cut_alert(w: SimWorld, net: Dictionary, link_id: int, fid: int, ev:
 		if int(t.owner) == fid and _trip_link(t) == link_id:
 			stopped += 1
 	var state := String(ev.get("state", link.state))
-	var how := "collapsed" if state == "collapsed" else ("cut off" if state == "severed" else "blocked by a %s" % cause_words(String(ev.get("cause", cut.get("cause", "cave_in")))))
-	var text := "%s %s at tile %d." % [_link_name(w, net, link), how, int(ev.get("at", cut.get("at", 0)))]
+	var text := "%s %s at tile %d." % [_link_name(w, net, link), _cut_words(link, ev), int(ev.get("at", cut.get("at", 0)))]
 	if stopped > 0:
 		text += " %d vehicle%s stopped." % [stopped, "" if stopped == 1 else "s"]
 	if state in ["blocked", "collapsed"]:
@@ -725,16 +900,44 @@ static func _cut_alert(w: SimWorld, net: Dictionary, link_id: int, fid: int, ev:
 	return _out("cut:%d" % link_id, text, "red", -1, -1)
 
 
-## "Next: ..." for the reasons a player can act on ("" otherwise).
-static func _next_step(reason: String) -> String:
+## How a cut link is: "blocked by a cave-in", "collapsed" or "severed" (one word for a severed link everywhere, B-027).
+static func _cut_words(link: Dictionary, ev: Dictionary) -> String:
+	var state := String(ev.get("state", link.get("state", "")))
+	if state == "collapsed" or state == "severed":
+		return state
+	return "blocked by a %s" % cause_words(String(ev.get("cause", link.get("cut", {}).get("cause", "cave_in"))))
+
+
+## B-018: a trip stopped or turned back by a cut link, said after the cut line has faded: which vehicle, what it does, where.
+static func _vehicle_cut_alert(w: SimWorld, net: Dictionary, link: Dictionary, trip: Dictionary, fid: int, turning: bool) -> Dictionary:
+	var state := String(link.state)
+	var at := int(link.get("cut", {}).get("at", 0))
+	var text := "%s · %s %s: %s %s at tile %d." % [Network13.bunker_name(w, int(trip.from)), _trip_unit_name(w, fid, int(trip.id)),
+		"is turning back" if turning else "is waiting", _link_name(w, net, link), _cut_words(link, {}), at]
+	if state in ["blocked", "collapsed"]:
+		text += " Next: Reopen Link (J)."
+	return _out("trip:%d" % int(trip.id), text, "yellow", int(trip.from), -1)
+
+
+## A pause reason in the words of the alert: the sim's own "Park another ... order X again." advice is replaced by the next step.
+static func _pause_words(reason: String) -> String:
+	return reason.get_slice(". ", 0).trim_suffix(".") + "." if reason.contains("was lost.") and reason.contains(". ") else reason
+
+
+## "Next: ..." for the reasons a player can act on ("" otherwise). `job` ("bore", "lining" or "") names what is paused (B-024).
+static func _next_step(reason: String, job := "") -> String:
 	if reason.contains("no free bay on B"):
 		return " Next: free a bay on B%s." % reason.get_slice("no free bay on B", 1).get_slice(".", 0)
 	if reason.contains("not enough ore") or reason.contains("Not enough ore"):
 		return " Next: gather ore."
 	if reason.contains("no power"):
 		return " Next: restore power."
-	if reason.contains("not at the portal") or reason.contains("was lost"):
-		return " Next: Resume Bore (C)."
+	if reason.contains("was lost") or reason.contains("not at the portal"):
+		var machine := "Atlas" if job == "lining" else "Leviathan"
+		var floor := "" if not reason.contains(" on B") else " on B%s" % reason.get_slice(" on B", 1).get_slice(" ", 0).trim_suffix(".")
+		return " Next: park another %s%s, then %s." % [machine, floor, "press Line Link" if job == "lining" else "press Resume Bore (C)"]
+	if reason.begins_with("Paused: the link is "):
+		return " Next: Reopen Link (J)." if reason.contains("blocked") or reason.contains("collapsed") else ""
 	if reason.contains("held by the enemy") or reason.contains("enemy hands"):
 		return " Next: retake the floor."
 	return ""

@@ -13,6 +13,8 @@ const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
 
+const ALERT_TOP := 104.0   # under the floor title and its subtitle
+
 var active := false
 var switch = null           # UnderViewSwitch
 var stack: Control = null
@@ -51,14 +53,23 @@ func selected_vehicle() -> int:
 	return int(picked[0].id) if picked.size() == 1 else -1
 
 
+## The ids of every selected unit, also those in another bunker (the floor view keeps the selection across bunkers).
+func selected_ids() -> Array:
+	var fv = floor_view()
+	var sel = fv.get("selection") if fv != null else null
+	if sel is Array:
+		return (sel as Array).duplicate()
+	return selected_units().map(func(u): return int(u.id))
+
+
 ## Card signature: rebuild the card when the floor, its module, the selection, the card page, the armed dig tool or
 ## the state of the floor's works and stairs changes.
 func sig() -> String:
 	var floor := current_floor()
 	var room: Dictionary = floor.get("room", {})
 	var ids: Array = []
-	for u in selected_units():
-		ids.append(str(int(u.id)))
+	for id in selected_ids():
+		ids.append(str(int(id)))
 	var works: Array = []
 	for work in floor.get("works", []):
 		works.append(String(work.state))
@@ -114,13 +125,14 @@ func set_mode(hud, on: bool, sw) -> void:
 	active = on
 	page = "floor"
 	var root: Control = hud.layer.root
-	var keep := ["TopBar", "BottomPanel"]
+	var keep := ["TopBar", "BottomPanel", "LeftScroll"]
 	if on:
 		_hidden.clear()
 		for c in root.get_children():
 			if c is CanvasItem and c.visible and not keep.has(String(c.name)) and c != hud._hover_lbl and c != hud._paused_banner:
 				c.visible = false
 				_hidden.append(c)
+		_keep_alert_feed(hud)
 		var frame: Control = hud._minimap.get_parent()
 		if stack == null or not is_instance_valid(stack):
 			stack = BunkerStack.new()
@@ -138,11 +150,23 @@ func set_mode(hud, on: bool, sw) -> void:
 			if is_instance_valid(c):
 				c.visible = true
 		_hidden.clear()
+		hud._left_scroll.position.y = hud.TOP_H + 8.0
 		if stack != null and is_instance_valid(stack):
 			stack.visible = false
 		hud._minimap.visible = true
 	hud._card_sig = "?"
 	hud._refresh()
+
+
+## The alert feed stays on the bunker screen (a refusal or a cave-in is said there too), below the floor's title; the stage
+## panel and the other things stacked beside it step aside with the rest of the surface panels.
+func _keep_alert_feed(hud) -> void:
+	var left: Control = hud._left_scroll.get_child(0)
+	for c in left.get_children():
+		if c != hud._alert_box and c is CanvasItem and c.visible:
+			c.visible = false
+			_hidden.append(c)
+	hud._left_scroll.position.y = ALERT_TOP
 
 
 ## Called from hud._refresh(): keep the surface panels hidden (their own updates may re-show them).

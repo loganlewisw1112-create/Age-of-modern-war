@@ -286,7 +286,7 @@ func _build_ui() -> void:
 	for i in ALERT_MAX:
 		var l := HT.make_label("", HT.TEXT, 15)
 		l.add_theme_constant_override("outline_size", 4)
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long line (a group answer names its vehicles) wraps; it was cut with "..."
 		l.custom_minimum_size = Vector2(ALERT_W, 0)
 		l.visible = false
 		_alert_box.add_child(l)
@@ -495,6 +495,7 @@ func _build_bottom(root: Control) -> void:
 	_hint.visible = false
 	cv.add_child(_hint)
 	cv.resized.connect(_fit_card)
+	root.resized.connect(_fit_card)
 
 
 ## G5 (UI5a): choose columns / button size so the whole card fits the bottom panel (replaces the
@@ -517,7 +518,11 @@ func _fit_card() -> void:
 	var n := pageable.size() + fixed.size()
 	if n == 0:
 		return
-	var w := maxf(_card_cv.size.x, CARD_MIN_W)
+	# B-030: on a canvas that just got narrower (window or UI scale) the card still has its old width, and buttons sized to
+	# that width kept the bottom panel wider than the screen. Never plan for more than the canvas leaves beside the rest.
+	var panel := _card_cv.get_parent().get_parent() as Control
+	var room: float = layer.canvas_size().x - (panel.get_combined_minimum_size().x - _card_cv.get_combined_minimum_size().x)
+	var w := maxf(minf(_card_cv.size.x, room), CARD_MIN_W)
 	var cols := clampi(int((w + 4.0) / (BTN_MIN_W + 4.0)), 3, 8)
 	var avail := BOTTOM_H - 18.0 - _card_title.get_combined_minimum_size().y - 4.0
 	if _queue_box.get_child_count() > 0:
@@ -1945,15 +1950,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # ------------------------------------------------------------------ alerts
-func _push_alert(text: String, color: Color, pos: Variant = null, key := "") -> void:
-	if key != "":   # G13: a keyed alert replaces the line with that key in place (and restarts its life)
-		for a in _alerts:
+func _push_alert(text: String, color: Color, pos: Variant = null, key := "", quiet := false) -> void:
+	if key != "":   # G13: a keyed alert replaces the line with that key in place and restarts its life,
+		for a in _alerts:   # so a real second cave-in with the same words is seen again (B-018); `quiet` only refreshes the words
 			if String(a.get("key", "")) == key:
-				if String(a.text) == text:
-					return   # B-018: the same words again are not a new alert
 				a.text = text
 				a.color = color
-				a.born = Time.get_ticks_msec() / 1000.0
+				if not quiet:
+					a.born = Time.get_ticks_msec() / 1000.0
+					_alerts.erase(a)   # the feed expires from the front: a restarted line goes to the back
+					_alerts.append(a)
 				return
 	_alerts.append({"text": text, "color": color, "born": Time.get_ticks_msec() / 1000.0, "key": key})
 	if _alerts.size() > 12:
@@ -2185,10 +2191,13 @@ func _bunker_switch():
 
 ## G11.1: bunker events in the alert feed. Space (or the BUNKER button) jumps to the floor of the last one.
 func _g13_alert(w: SimWorld, ev: Dictionary) -> void:
-	var a := NetworkPage13.alert(w, ev, _pf())
+	var showing: Array = []
+	for line in _alerts:
+		showing.append(String(line.get("key", "")))
+	var a := NetworkPage13.alert(w, ev, _pf(), showing)
 	if a.is_empty():
 		return
-	_push_alert(String(a.text), {"red": HT.RED, "green": HT.GREEN}.get(String(a.color), HT.YELLOW), null, String(a.key))
+	_push_alert(String(a.text), {"red": HT.RED, "green": HT.GREEN}.get(String(a.color), HT.YELLOW), null, String(a.key), bool(a.get("quiet", false)))
 	if int(a.building_id) >= 0 and int(a.floor_id) >= 0:
 		_bunker_jump = {"building_id": int(a.building_id), "floor_id": int(a.floor_id), "at": Time.get_ticks_msec()}
 

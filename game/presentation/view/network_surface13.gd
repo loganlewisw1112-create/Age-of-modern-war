@@ -76,7 +76,11 @@ static func segments(w, fid: int) -> Array:
 		var cells: Array = link.route
 		var n := cells.size()
 		var state := String(link.state)
-		var rec := {"cells": cells, "dug": n, "state": state, "lined": bool(link.get("lined", false)), "head": -1, "cut": -1, "from_b": false}
+		var rec := {"cells": cells, "dug": n, "state": state, "lined": bool(link.get("lined", false)), "head": -1, "cut": -1, "from_b": false,
+			"lined_n": n if bool(link.get("lined", false)) else 0, "lined_from_b": false}
+		if state == "open" and link.has("lining"):   # B-029: the lined part grows tile by tile from the end the Atlas started at
+			rec.lined_n = clampi(int(link.lining.get("done", 0)), 0, n)
+			rec.lined_from_b = int(link.lining.get("from", -1)) == int(link.b)
 		if state == "boring" and link.has("bore"):
 			var bore: Dictionary = link.bore
 			var from_b := int(bore.from) == int(link.b)
@@ -100,6 +104,15 @@ static func dug_indexes(rec: Dictionary) -> Array:
 	var out: Array = []
 	for i in mini(int(rec.dug), n):
 		out.append(n - 1 - i if bool(rec.from_b) else i)
+	return out
+
+
+## Indexes of the route cells drawn lined: the whole line once lined, else the first `lined_n` from the end the lining started at.
+static func lined_indexes(rec: Dictionary) -> Array:
+	var n: int = (rec.cells as Array).size()
+	var out: Array = []
+	for i in mini(int(rec.get("lined_n", n if bool(rec.get("lined", false)) else 0)), n):
+		out.append(n - 1 - i if bool(rec.get("lined_from_b", false)) else i)
 	return out
 
 
@@ -176,7 +189,7 @@ func build(segs: Array) -> Array:
 		if n == 0:
 			continue
 		var state := String(rec.state)
-		var lined := bool(rec.lined)
+		var lined_at: Array = lined_indexes(rec)
 		var dead := state in ["collapsed", "severed"]
 		var dug: Array = dug_indexes(rec)
 		var cut := int(rec.cut)
@@ -189,39 +202,50 @@ func build(segs: Array) -> Array:
 					shown.append(i)
 			elif i % 2 == 0:
 				planned.append(i)
-		var lip := Color(0.88, 0.80, 0.60)
-		var body := Color(0.05, 0.04, 0.04, 0.55)
-		var core := Color(0.95, 0.68, 0.2, 0.9)
-		if lined:
-			lip = Color(0.72, 0.77, 0.80)
-			body = Color(0.30, 0.34, 0.37, 0.62)
-			core = Color(0.14, 0.16, 0.19, 0.8)
-		if state == "boring":
-			lip = Color(0.80, 0.58, 0.30)
-			body = Color(0.30, 0.19, 0.10, 0.6)
-			core = Color(0.05, 0.04, 0.03, 0.8)
-		if dead:
-			core = Color(0.55, 0.15, 0.12, 0.9) if state == "severed" else Color(0.5, 0.36, 0.14, 0.7)
+		var open_idx: Array = shown.filter(func(i): return not lined_at.has(i))
+		var lined_idx: Array = shown.filter(func(i): return lined_at.has(i))
 		_band(out, hm, pts, planned, -0.04 * k, 0.04 * k, Color(0.1, 0.07, 0.04, 0.9))   # planned, not yet bored: dashes on the ground
-		_band(out, hm, pts, shown, -hw, hw, body)
-		_band(out, hm, pts, shown, hw - 0.05 * k, hw, lip)   # crisp edge lines
-		_band(out, hm, pts, shown, -hw, -hw + 0.05 * k, lip)
-		if lined:
-			_band(out, hm, pts, shown, -hw * 0.4, hw * 0.4, core)
-			for i in shown:   # lining joints: one rib across each tile
-				if int(i) % 2 == 0 and i < n - 1:
-					var p: Vector2 = pts[i]
-					var d := _dir(pts, i)
-					out.append([PackedVector2Array([_pt(hm, p - d * 0.04 + d.orthogonal() * hw), _pt(hm, p + d * 0.04 + d.orthogonal() * hw), _pt(hm, p + d * 0.04 - d.orthogonal() * hw), _pt(hm, p - d * 0.04 - d.orthogonal() * hw)]), lip])
-		elif state in ["open", "blocked"] or dead:
-			_band(out, hm, pts, shown, -hw * 0.14, hw * 0.14, core)
-		else:
-			_band(out, hm, pts, shown, -hw * 0.35, hw * 0.35, core)
+		_paint(out, hm, pts, open_idx, hw, k, false, state, dead)
+		_paint(out, hm, pts, lined_idx, hw, k, true, state, dead)
 		if gap > 0:
 			_rubble(out, hm, pts, cut, hw, gap, state == "collapsed")
 		if int(rec.head) >= 0:
 			_head(out, hm, pts, int(rec.head), hw, bool(rec.from_b))
 	return out
+
+
+## One run of tiles in its own look: lined (grey ribbed ribbon), boring (brown), or open (sand).
+func _paint(out: Array, hm: Dictionary, pts: Array, idx: Array, hw: float, k: float, lined: bool, state: String, dead: bool) -> void:
+	if idx.is_empty():
+		return
+	var n := pts.size()
+	var lip := Color(0.88, 0.80, 0.60)
+	var body := Color(0.05, 0.04, 0.04, 0.55)
+	var core := Color(0.95, 0.68, 0.2, 0.9)
+	if lined:
+		lip = Color(0.72, 0.77, 0.80)
+		body = Color(0.30, 0.34, 0.37, 0.62)
+		core = Color(0.14, 0.16, 0.19, 0.8)
+	if state == "boring":
+		lip = Color(0.80, 0.58, 0.30)
+		body = Color(0.30, 0.19, 0.10, 0.6)
+		core = Color(0.05, 0.04, 0.03, 0.8)
+	if dead:
+		core = Color(0.55, 0.15, 0.12, 0.9) if state == "severed" else Color(0.5, 0.36, 0.14, 0.7)
+	_band(out, hm, pts, idx, -hw, hw, body)
+	_band(out, hm, pts, idx, hw - 0.05 * k, hw, lip)   # crisp edge lines
+	_band(out, hm, pts, idx, -hw, -hw + 0.05 * k, lip)
+	if lined:
+		_band(out, hm, pts, idx, -hw * 0.4, hw * 0.4, core)
+		for i in idx:   # lining joints: one rib across each tile
+			if int(i) % 2 == 0 and i < n - 1:
+				var p: Vector2 = pts[i]
+				var d := _dir(pts, i)
+				out.append([PackedVector2Array([_pt(hm, p - d * 0.04 + d.orthogonal() * hw), _pt(hm, p + d * 0.04 + d.orthogonal() * hw), _pt(hm, p + d * 0.04 - d.orthogonal() * hw), _pt(hm, p - d * 0.04 - d.orthogonal() * hw)]), lip])
+	elif state in ["open", "blocked"] or dead:
+		_band(out, hm, pts, idx, -hw * 0.14, hw * 0.14, core)
+	else:
+		_band(out, hm, pts, idx, -hw * 0.35, hw * 0.35, core)
 
 
 ## A rock-fall across the cut: dark rim, brown heap, faceted boulders lit from the upper left, a cross on top.
