@@ -82,6 +82,16 @@ static func bunker_list(w: SimWorld, fid: int) -> Array:
 	return out
 
 
+## The bunker a trip's Cancel order is issued from: where it set off while its side still holds it, else the side's first bunker, so a
+## trip trapped in a link (A23) is refused with its own reason and not with "Not your building.".
+static func cancel_via(w: SimWorld, trip: Dictionary) -> int:
+	var from := int(trip.get("from", -1))
+	if int(w.entities.get(from, {}).get("owner", -1)) == int(trip.owner):
+		return from
+	var own := bunker_list(w, int(trip.owner))
+	return int(own[0].id) if not own.is_empty() else from
+
+
 ## The Network page (C13): bunkers, links and trips of side fid.
 static func page_data(w: SimWorld, fid: int) -> Dictionary:
 	var out := {"bunkers": bunker_list(w, fid), "links": [], "trips": []}

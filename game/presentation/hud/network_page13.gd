@@ -28,7 +28,7 @@ static func rows(w: SimWorld, fid: int) -> Array:
 	for l in data.links:
 		out.append(_link_row(w, net, fid, l))
 	for t in data.trips:
-		out.append(_trip_row(net, t))
+		out.append(_trip_row(w, net, t))
 	return out
 
 
@@ -111,7 +111,7 @@ static func short_phase(t: Dictionary) -> String:
 	return {"to_portal": "to portal", "held": "held", "returning": "returning", "at_portal": "at portal", "to_bay": "to bay"}.get(phase, phase)
 
 
-static func _trip_row(net: Dictionary, t: Dictionary) -> Dictionary:
+static func _trip_row(w: SimWorld, net: Dictionary, t: Dictionary) -> Dictionary:
 	var phase := String(t.phase)
 	var words: String = String(PHASES.get(phase, phase))
 	if phase == "in_link":
@@ -123,7 +123,7 @@ static func _trip_row(net: Dictionary, t: Dictionary) -> Dictionary:
 	return {"kind": "trip", "id": int(t.id), "text": " · ".join(parts), "title": "%s -> %s" % [t.unit_name, t.to_name],
 		"sub": " · ".join(parts.slice(1)), "tip": "Stop the trip.", "label": "Cancel Trip",
 		"short": "%s > %s, %s" % [short_unit(String(t.unit_name)), Switcher13.label_of(String(t.to_name)), short_phase(t)],
-		"cmd": {"type": "network13_cancel_trip", "building_id": int(trip.get("from", -1)), "trip_id": int(t.id)}}
+		"cmd": {"type": "network13_cancel_trip", "building_id": Network13.cancel_via(w, trip) if not trip.is_empty() else -1, "trip_id": int(t.id)}}
 
 
 ## The order for a link action issued from the own, live end of `link` whose portal floor has the needed borer; else the first
@@ -696,7 +696,7 @@ static func _cancel_group_button(hud, w: SimWorld, e: Dictionary, group: Array) 
 		var done: Array = []
 		var left: Dictionary = {}
 		for t in trips:
-			var cmd := {"type": "network13_cancel_trip", "building_id": int(t.trip.from), "trip_id": int(t.trip.id), "issuer": hud._pf()}
+			var cmd := {"type": "network13_cancel_trip", "building_id": Network13.cancel_via(now, t.trip), "trip_id": int(t.trip.id), "issuer": hud._pf()}
 			var reason := now.preview_command(cmd)
 			if reason == "":
 				hud._issue(cmd)

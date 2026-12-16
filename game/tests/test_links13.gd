@@ -628,3 +628,25 @@ func test_b002_emergency_lift_does_not_count_a_vehicles_own_reservation() -> voi
 	var t2 := {"from": int(floors[0].id), "to": int(floors[2].id), "unit_ids": [int(unit.id)], "ticks": 1, "total": 100}
 	Floor11._engage_reserve(e, t2)
 	check(int(t2.to) != int(floors[2].id), "another trip's reservation still counts")
+
+
+# ---------------------------------------------------------------- B-036, A23: a capture never hands over the link
+func test_a_link_is_usable_only_for_the_side_that_bored_it() -> void:
+	var sc := _scene()
+	if not check(not sc.is_empty() and int(sc.pa) >= 0 and int(sc.pb) >= 0, "scene"):
+		return
+	var w: SimWorld = sc.w
+	var net: Dictionary = w.sys_state.network13
+	var lid := w._new_id()
+	var link := {"id": lid, "owner": 0, "a": mini(int(sc.pa), int(sc.pb)), "b": maxi(int(sc.pa), int(sc.pb)), "route": [], "length": 20,
+		"state": "open", "hp": 800, "max_hp": 800, "lined": false}
+	net.links[lid] = link
+	net.portals[int(sc.pa)].link = lid
+	net.portals[int(sc.pb)].link = lid
+	check(Links13.usable(w, link), "the side that bored it uses it")
+	w.factions[1].faction_def = "human_a"
+	sc.a.owner = 1
+	sc.b.owner = 1
+	check(not Links13.usable(w, link), "another Human A side holding both ends does not")
+	link.owner = 1
+	check(Links13.usable(w, link), "a link that side bored itself works (control)")

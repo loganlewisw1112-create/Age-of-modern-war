@@ -501,8 +501,8 @@ static func build_portal_now(w: SimWorld, entrance: Dictionary, floor: Dictionar
 	return int(work.id)
 
 
-## A link is USABLE (A9) iff it is open, both end bunkers belong to the same Modern Human side, and both portal floors
-## are in working order with no raid on them.
+## A link is USABLE (A9) iff it is open, both end bunkers belong to the same Modern Human side, that side bored the link
+## (A23: a capture never hands over the network, scope rule 6), and both portal floors are in working order with no raid on them.
 static func usable(w: SimWorld, link: Dictionary) -> bool:
 	if link.is_empty() or String(link.get("state", "")) != "open":
 		return false
@@ -516,6 +516,8 @@ static func usable(w: SimWorld, link: Dictionary) -> bool:
 		if owner != -2 and fid != owner:
 			return false
 		owner = fid
+	if link.has("owner") and int(link.owner) != owner:
+		return false
 	return w.factions.has(owner) and String(w.factions[owner].faction_def) == "human_a"
 
 

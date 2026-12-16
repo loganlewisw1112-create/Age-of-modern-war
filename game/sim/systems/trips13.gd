@@ -28,6 +28,7 @@ const HALF_LEN := {"a_mb_atlas": 2.35, "a_mb_leviathan": 3.7, "ifv": 0.95, "a_mb
 	"a_mb_watchdog": 1.55, "a_mb_ironclad": 2.2, "a_mb_titan": 2.0, "a_mb_wraith": 1.3, "a_mb_needle": 1.15, "a_mb_viper": 1.15, "a_mb_phantom": 1.8,
 	"mbt": 1.1, "logistics_truck": 0.95, "a_old_tank": 1.0, "a_apc": 0.95, "a_cg_apc": 2.1}
 const CAUSE_WORDS := {"cave_in": "cave-in", "damage": "collapse"}
+const TRAPPED_WORDS := "Both ends of the tunnel are in enemy hands."   # A23
 
 
 static func _net(w: SimWorld) -> Dictionary:
@@ -125,6 +126,45 @@ static func _open_for(w: SimWorld, link: Dictionary, fid: int) -> bool:
 	if not _usable(w, link):
 		return false
 	return int(_portal_entrance(w, int(link.a)).get("owner", -1)) == fid
+
+
+## A23 (B-036): the trip's unit is in a link and neither end bunker is its side's any more. It stands still, holds no bay and counts once for
+## its own side, as a vehicle stored in a captured bunker does (population by unit owner, no effect on defeat, which looks at HQs only).
+static func trapped(w: SimWorld, trip: Dictionary, link: Dictionary) -> bool:
+	if link.is_empty():
+		return false
+	for end in [int(link.a), int(link.b)]:
+		var entrance := _portal_entrance(w, end)
+		if entrance.is_empty() or int(entrance.owner) == int(trip.owner):
+			return false
+	return true
+
+
+## TRAPPED_WORDS when trip `trip_id` of side `fid` is trapped, else "" (Network13.validate_command: a cancel is refused with the true reason).
+static func trapped_reason(w: SimWorld, trip_id: int, fid: int) -> String:
+	var trip: Dictionary = _net(w).trips.get(trip_id, {})
+	if trip.is_empty() or int(trip.owner) != fid or not (String(trip.phase) in LINK_PHASES or String(trip.phase) == "at_portal"):
+		return ""
+	return TRAPPED_WORDS if trapped(w, trip, _net(w).links.get(_leg_link(trip), {})) else ""
+
+
+## Stand still in the link, saying why once, with no bay kept at the destination.
+static func _stand_trapped(w: SimWorld, trip: Dictionary) -> void:
+	trip.trapped = true
+	trip.phase = "held"
+	trip.wait_until = w.tick + _rule("CUT_WAIT_TICKS")
+	_release(w, trip)
+	_say(w, trip, TRAPPED_WORDS)
+
+
+## An end is ours again: drive to it, the destination first when both are (the old rules then settle it).
+static func _leave_trapped(w: SimWorld, trip: Dictionary, link: Dictionary) -> void:
+	trip.erase("trapped")
+	var own := [int(link.a), int(link.b)].filter(func(end): return int(_portal_entrance(w, end).get("owner", -1)) == int(trip.owner))
+	var end: int = own[0] if own.size() == 1 else _far_end(trip, link)
+	trip.dir = 1 if end == int(link.b) else -1
+	trip.phase = "in_link" if _heading_out(trip, link) else "returning"
+	_say(w, trip, "")
 
 
 ## The trip's bunker for events: where its current leg starts, else where it was sent from.
@@ -302,6 +342,8 @@ static func _send_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 		return "Choose another of your bunkers."
 	var route := find_route(w, int(entrance.id), to)
 	if route.is_empty():
+		if _borne_by_another(w, int(entrance.id), to, int(cmd.issuer)):
+			return "That tunnel was bored by another side: a capture does not hand over its link."
 		return "There is no open link to %s." % _name(w, to)
 	if _bays(unit) > _rule("LINK_CLEARANCE"):
 		return "This machine is too big for the link."
@@ -316,6 +358,17 @@ static func _send_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 	if _pick_bay(dest, arrive_floor, _bays(unit), _lift_ok(unit)).is_empty():
 		return SimWorld.Network13.bay_refusal(w, to, arrive_floor, unit)   # B-039: says how many bays are free and how many it needs
 	return ""
+
+
+## An open link joins these two bunkers, both the issuer's, but another side bored it (A23).
+static func _borne_by_another(w: SimWorld, from: int, to: int, fid: int) -> bool:
+	var net := _net(w)
+	for lid in _sorted(net.links):
+		var link: Dictionary = net.links[lid]
+		var ends := [int(net.portals.get(int(link.a), {}).get("bunker", -1)), int(net.portals.get(int(link.b), {}).get("bunker", -1))]
+		if String(link.state) == "open" and link.has("owner") and int(link.owner) != fid and ends.has(from) and ends.has(to):
+			return true
+	return false
 
 
 static func _in_lift(entrance: Dictionary, id: int) -> bool:
@@ -344,6 +397,9 @@ static func _cancel_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) ->
 	var trip: Dictionary = _net(w).trips.get(int(cmd.get("trip_id", -1)), {})
 	if trip.is_empty() or int(trip.owner) != int(cmd.issuer):
 		return "That trip has already arrived."
+	var stuck := trapped_reason(w, int(trip.id), int(cmd.issuer))
+	if stuck != "":
+		return stuck
 	if String(trip.phase) == "to_bay":   # still on its way: out of the link, driving to its bay
 		return "That vehicle is out of the link and driving to its bay: give it a new order to stop it."
 	if String(trip.phase) in LINK_PHASES:
@@ -743,6 +799,9 @@ static func _tick_move(w: SimWorld, trip: Dictionary) -> void:
 	if link.is_empty():
 		_link_gone(w, trip)
 		return
+	if trapped(w, trip, link):
+		_stand_trapped(w, trip)
+		return
 	if _cut_ahead(trip, link):
 		_hold(w, trip, _cut_reason(link))
 		return
@@ -769,6 +828,12 @@ static func _tick_held(w: SimWorld, trip: Dictionary) -> void:
 	if link.is_empty():
 		_link_gone(w, trip)
 		return
+	if trapped(w, trip, link):
+		_stand_trapped(w, trip)
+		return
+	if trip.has("trapped"):
+		_leave_trapped(w, trip, link)
+		return
 	if _open_for(w, link, int(trip.owner)):   # reopened or recaptured: go on at once
 		trip.phase = "in_link" if _heading_out(trip, link) else "returning"
 		_say(w, trip, "")
@@ -785,7 +850,6 @@ static func _tick_held(w: SimWorld, trip: Dictionary) -> void:
 		_say(w, trip, "Turned back again: %s." % why, "Network13TripReturning")
 
 
-## The trip reached the end of its link (pos at 0 or length * 1000).
 ## A22: a vehicle coming out of the mouth must not drive through one that is turning or waiting in the portal's chamber or door. Returns the
 ## words for a Waiting reason, or "" when the lane from the eye to the hall wall is clear of every other vehicle on a trip to this portal.
 static func _lane_busy(w: SimWorld, floor: Dictionary, end: int, unit: Dictionary) -> String:
@@ -805,8 +869,12 @@ static func _lane_busy(w: SimWorld, floor: Dictionary, end: int, unit: Dictionar
 	return ""
 
 
+## The trip reached the end of its link (pos at 0 or length * 1000).
 static func _at_end(w: SimWorld, trip: Dictionary, link: Dictionary) -> void:
 	var net := _net(w)
+	if trapped(w, trip, link):
+		_stand_trapped(w, trip)
+		return
 	var end := _far_end(trip, link)
 	var portal: Dictionary = net.portals.get(end, {})
 	if portal.is_empty():   # that bunker is gone: back toward the other end
@@ -876,6 +944,12 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 	var arriving := bool(trip.get("arriving", false))
 	trip.erase("arriving")
 	var link: Dictionary = net.links.get(_leg_link(trip), {})
+	if trapped(w, trip, link):   # A23: no end of its own; it stays at the portal it reached
+		trip.trapped = true
+		_release(w, trip)
+		_say(w, trip, TRAPPED_WORDS)
+		return
+	trip.erase("trapped")
 	if int(entrance.owner) != int(trip.owner):   # this end was captured: back into the link toward our own end
 		if not link.is_empty() and int(_portal_entrance(w, _other_end(link, here_portal)).get("owner", -1)) == int(trip.owner) \
 				and String(link.state) == "open" and _link_load(w, int(link.id)) < _rule("LINK_CAPACITY"):
@@ -925,9 +999,10 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 		trip.phase = "at_portal"
 		_say(w, trip, "Waiting at the portal: no free bay on %s." % _b(entrance, int(floor.id)))
 		return
+	var turned_back := here != int(trip.to)   # false: held at its own destination's mouth while both ends were captured (A23)
 	trip.to = here
-	trip.returned = true
-	if not String(trip.reason).begins_with("Turned back") and not String(trip.reason).ends_with("was destroyed."):   # keep the lost bunker's name
+	trip.returned = turned_back
+	if turned_back and not String(trip.reason).begins_with("Turned back") and not String(trip.reason).ends_with("was destroyed."):   # keep the lost bunker's name
 		_say(w, trip, "Turned back: no open way to go on.", "Network13TripReturning")
 	_to_bay(w, trip, entrance, floor, here_portal)
 

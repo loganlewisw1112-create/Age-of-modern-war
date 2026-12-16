@@ -956,3 +956,190 @@ func test_a_stager_cancelled_while_an_arrival_waits_lets_it_in() -> void:
 		var r := _chamber_sweep("a_mb_leviathan", [-160, -200], false, int(at))
 		check(int(r.runs) >= 1, "cancel at %d: the sweep ran" % int(at))
 		check(int(r.cancelled) >= 1, "cancel at %d: the cancel was accepted in %d runs" % [int(at), int(r.cancelled)])
+
+
+# ---------------------------------------------------------------- B-036, A23: a vehicle in a link whose ends are both captured
+const TRAPPED := "Both ends of the tunnel are in enemy hands."
+
+
+## A match whose side 1 is of `kind` from the start (a faction changed mid-match would leave its per-faction state out of a save).
+func _trapped_fixture(kind: String, lined: bool) -> Dictionary:
+	var cfg := SimWorld.default_config()
+	cfg.network13 = true
+	cfg.sides[1].ai = false
+	cfg.sides[1].faction = kind
+	var w := SimWorld.new_match(cfg)
+	var s := _pair(w)
+	if s.is_empty():
+		return {}
+	var link: Dictionary = w.sys_state.network13.links[int(s.lid)]
+	link.owner = 0   # bored by side 0, as Links13 writes it
+	link.lined = lined
+	var third := _bunker(w, false)   # side 0 keeps one more bunker, where the Cancel order can be issued
+	var events: Array = []
+	var errors: Array = []
+	var tid := int(_start(w, s, events, errors))
+	return {"w": w, "s": s, "link": link, "third": third, "events": events, "errors": errors, "tid": tid}
+
+
+func _start(w: SimWorld, s: Dictionary, events: Array, errors: Array) -> int:
+	w.submit(_send(w, s.a, s.ifv, s.b))
+	_step(w, events, errors)
+	return int(_only_trip(w).get("id", -1))
+
+
+func _drain(w: SimWorld, events: Array, errors: Array, limit := 3000) -> void:
+	for i in limit:
+		if w.sys_state.network13.trips.is_empty():
+			return
+		_step(w, events, errors)
+
+
+func _in_link_at(f: Dictionary, permille: int) -> bool:
+	for i in 1200:
+		var trip: Dictionary = f.w.sys_state.network13.trips.get(f.tid, {})
+		if not trip.is_empty() and String(trip.phase) == "in_link" and int(trip.pos) * 1000 >= LENGTH * 1000 * permille:
+			return true
+		_step(f.w, f.events, f.errors)
+	return false
+
+
+## Both ends go to side 1 while the vehicle is inside.
+func _capture_both(f: Dictionary) -> void:
+	f.s.a.owner = 1
+	f.s.b.owner = 1
+
+
+func _waiting_with(events: Array, words: String) -> int:
+	return _events(events, "Network13TripWaiting").filter(func(ev): return String(ev.reason) == words).size()
+
+
+func _check_trapped(kind: String, lined: bool) -> Dictionary:
+	var tag := "%s captor, %s link" % [kind, "lined" if lined else "unlined"]
+	var f := _trapped_fixture(kind, lined)
+	if not check(not f.is_empty() and int(f.tid) >= 0, "%s: fixture" % tag):
+		return {}
+	if not check(_in_link_at(f, 300), "%s: in the link" % tag):
+		return {}
+	var w: SimWorld = f.w
+	var before := w.events.size()
+	_capture_both(f)
+	for i in 80:
+		_step(w, f.events, f.errors)
+	var trip: Dictionary = w.sys_state.network13.trips.get(int(f.tid), {})
+	if not check(not trip.is_empty(), "%s: the trip is still there" % tag):
+		return {}
+	check_eq(String(trip.phase), "held", "%s: it stands still" % tag)
+	var pos := int(trip.pos)
+	for i in 1500:
+		_step(w, f.events, f.errors)
+	trip = w.sys_state.network13.trips.get(int(f.tid), {})
+	check(not trip.is_empty(), "%s: still in the link 1500 ticks on" % tag)
+	check_eq(int(trip.get("pos", -1)), pos, "%s: it did not move" % tag)
+	check_eq(String(trip.get("phase", "")), "held", "%s: still held" % tag)
+	check_eq(String(trip.get("reason", "")), TRAPPED, "%s: its reason" % tag)
+	check_eq(_waiting_with(f.events, TRAPPED), 1, "%s: said once" % tag)
+	check_eq(f.errors, [], "%s: count_check is empty on every tick" % tag)
+	check_eq(Network13.count_check(w), [], "%s: count_check now" % tag)
+	var pop := {0: 0, 1: 0}
+	Network13.add_transit_population(w, pop)
+	check_eq(pop, {0: 3, 1: 0}, "%s: it still counts once, for its own side" % tag)
+	check(trip.get("reserve", {}).is_empty(), "%s: it holds no bay" % tag)
+	check(not f.third.is_empty(), "%s: side 0 has a third bunker" % tag)
+	check_eq(w.preview_command(_cancel(f.third, int(f.tid))), TRAPPED, "%s: cancel is refused with the true reason" % tag)
+	var via: int = Network13.cancel_via(w, trip)
+	check_eq(via, int(f.third.id), "%s: the Network page issues the cancel from a bunker the side still holds" % tag)
+	check_eq(w.preview_command(_cancel(w.entities[via], int(f.tid))), TRAPPED, "%s: and gets the same reason" % tag)
+	var link: Dictionary = f.link
+	check(not Links13.usable(w, link), "%s: the captured link is not usable" % tag)
+	check_eq(Trips13.find_route(w, int(f.s.b.id), int(f.s.a.id)), [], "%s: the captor has no route" % tag)
+	check_eq(Trips13.find_route(w, int(f.s.a.id), int(f.s.b.id)), [], "%s: nor the other way" % tag)
+	var v := Understrike.park_practice_vehicle(w, f.s.a, f.s.a.understrike_floors[1], "ifv")
+	var send := {"type": "network13_send_vehicle", "issuer": 1, "building_id": int(f.s.a.id), "vehicle_id": int(v.get("id", -1)), "to_bunker": int(f.s.b.id)}
+	var refused := w.preview_command(send)
+	check(refused != "", "%s: the captor's send is refused (%s)" % [tag, refused])
+	if kind == "human_a":
+		check_eq(refused, "That tunnel was bored by another side: a capture does not hand over its link.", "%s: with the true reason" % tag)
+	check_eq(_events(f.events, "Network13TripEnded").size(), 0, "%s: the trip did not end" % tag)
+	return f
+
+
+func test_both_ends_captured_by_another_human_a_side_unlined() -> void:
+	_check_trapped("human_a", false)
+
+
+func test_both_ends_captured_by_another_human_a_side_lined() -> void:
+	_check_trapped("human_a", true)
+
+
+func test_both_ends_captured_by_a_machine_side_unlined() -> void:
+	_check_trapped("machine", false)
+
+
+func test_both_ends_captured_by_a_machine_side_lined() -> void:
+	_check_trapped("machine", true)
+
+
+## One end retaken: the vehicle drives to it (the destination first) and settles by the old rules.
+func _retake(kind: String, lined: bool, end: String) -> void:
+	var tag := "%s, %s, retaken %s" % [kind, "lined" if lined else "unlined", end]
+	var f := _trapped_fixture(kind, lined)
+	if not check(not f.is_empty() and _in_link_at(f, 300), "%s: fixture" % tag):
+		return
+	var w: SimWorld = f.w
+	_capture_both(f)
+	for i in 200:
+		_step(w, f.events, f.errors)
+	check_eq(String(w.sys_state.network13.trips[int(f.tid)].phase), "held", "%s: trapped first" % tag)
+	f.s[end].owner = 0
+	_drain(w, f.events, f.errors)
+	check(w.sys_state.network13.trips.is_empty(), "%s: the trip ended" % tag)
+	var home: Dictionary = f.s[end]
+	check(_in_vehicles(home, int(f.s.ifv.id)), "%s: parked in the retaken bunker" % tag)
+	check_eq(f.errors, [], "%s: count_check is empty on every tick" % tag)
+	check_eq(Network13.count_check(w), [], "%s: count_check after" % tag)
+
+
+func test_retaking_the_destination_lets_the_vehicle_drive_out_and_park() -> void:
+	_retake("human_a", false, "b")
+	_retake("machine", true, "b")
+
+
+func test_retaking_the_origin_lets_the_vehicle_drive_back_and_park() -> void:
+	_retake("human_a", true, "a")
+	_retake("machine", false, "a")
+
+
+func _save_trapped(kind: String, lined: bool) -> void:
+	var tag := "%s, %s" % [kind, "lined" if lined else "unlined"]
+	var f := _trapped_fixture(kind, lined)
+	if not check(not f.is_empty() and _in_link_at(f, 300), "%s: fixture" % tag):
+		return
+	var w: SimWorld = f.w
+	_capture_both(f)
+	for i in 100:
+		_step(w, f.events, f.errors)
+	var path := "user://trips13-trapped-%s-%s.sav" % [kind, lined]
+	check_eq(SaveSystem.save(w, path), "", "%s: save" % tag)
+	var loaded: SimWorld = SaveSystem.load(path)
+	DirAccess.remove_absolute(path)
+	if not check(loaded != null, "%s: loads" % tag):
+		return
+	check_eq(loaded.state_hash(), w.state_hash(), "%s: equal hash after load" % tag)
+	for step in [1, 40, 400, 800]:
+		w.run_ticks(step)
+		loaded.run_ticks(step)
+		check_eq(loaded.state_hash(), w.state_hash(), "%s: equal hash %d ticks on" % [tag, step])
+	check_eq(String(loaded.sys_state.network13.trips[int(f.tid)].phase), "held", "%s: still trapped after load" % tag)
+	check_eq(Network13.count_check(loaded), [], "%s: consistent" % tag)
+	loaded.entities[int(f.s.b.id)].owner = 0   # a loaded trapped vehicle must still be freed
+	var back: SimWorld = loaded
+	back.run_ticks(3000)
+	check(back.sys_state.network13.trips.is_empty(), "%s: a loaded trapped vehicle drives out once an end is retaken" % tag)
+	check_eq(Network13.count_check(back), [], "%s: consistent after it drove out" % tag)
+
+
+func test_save_and_load_while_trapped() -> void:
+	for kind in ["human_a", "machine"]:
+		for lined in [false, true]:
+			_save_trapped(kind, lined)
