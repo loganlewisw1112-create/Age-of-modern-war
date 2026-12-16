@@ -105,6 +105,8 @@ func begin_plan(hud, kind: String, template: String) -> void:
 
 func set_mode(hud, on: bool, sw) -> void:
 	switch = sw
+	if stack != null and is_instance_valid(stack):
+		stack.switch = sw   # B-017: the stack reads this match's switch, never one found by name (a stale one may linger)
 	if on == active:
 		hud._card_sig = "?"
 		hud._refresh()
@@ -125,6 +127,7 @@ func set_mode(hud, on: bool, sw) -> void:
 			stack.name = "BunkerStack"
 			stack.custom_minimum_size = hud._minimap.custom_minimum_size
 			stack.size = hud._minimap.size
+			stack.switch = sw
 			stack.floor_picked.connect(func(i): switch.set_floor(i))
 			stack.surface_picked.connect(func(): switch.leave())
 			frame.add_child(stack)
@@ -290,6 +293,9 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 	var trip := NetworkPage13.trip_line(w, u)   # G13: a vehicle on a trip
 	if trip != "":
 		return trip
+	var job := NetworkPage13.job_line(w, u)   # G13: boring or lining a link
+	if job != "":
+		return job
 	var o: Dictionary = u.get("uorder", {})
 	var dest := Floor11.floor_index(e, int(o.get("floor_id", -1))) + 1
 	if w != null and w.tick - int(u.get("ufire", -100)) < 30:

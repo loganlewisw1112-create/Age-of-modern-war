@@ -1949,6 +1949,8 @@ func _push_alert(text: String, color: Color, pos: Variant = null, key := "") -> 
 	if key != "":   # G13: a keyed alert replaces the line with that key in place (and restarts its life)
 		for a in _alerts:
 			if String(a.get("key", "")) == key:
+				if String(a.text) == text:
+					return   # B-018: the same words again are not a new alert
 				a.text = text
 				a.color = color
 				a.born = Time.get_ticks_msec() / 1000.0

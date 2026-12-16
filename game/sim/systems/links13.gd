@@ -12,6 +12,7 @@ const Content13 = preload("res://sim/systems/content13.gd")
 const KEY := "network13"
 const PORTAL := "portal"
 const PORTAL_Y := -6   # a portal stands in the north dig zone, its back face at y = -6 (C12)
+const MOVING := "~moving"   # _job_check: the borer is still driving to the portal: no work yet, and no pause
 const AT_EYE := 0.75   # a borer works the face while it stands within this many tiles of the portal's eye (C4, C6)
 
 
@@ -280,10 +281,28 @@ static func _job_check(w: SimWorld, job: Dictionary, who_key: String, job_key: S
 		if int(unit.get("uorder", {}).get(job_key, -1)) != link_id:
 			job[who_key] = -1   # the player gave it another order
 			return lost
-		return "Paused: the %s is not at the portal." % machine
+		return MOVING   # still on its way (B-016): not a pause
 	if not U.bunker_has_power(w, entrance):
 		return "Paused: no power in %s." % _name(w, int(entrance.id))
 	return ""
+
+
+## True while the borer of this link's job is still driving to the portal (B-016).
+static func arriving(w: SimWorld, link: Dictionary) -> bool:
+	var job: Dictionary = link.get("bore", link.get("lining", {}))
+	if job.is_empty():
+		return false
+	var who_key := "borer" if link.has("bore") else "atlas"
+	var job_key := "net13_bore" if link.has("bore") else "net13_line"
+	var pid := int(job.from)
+	var entrance: Dictionary = w.entities.get(int(_net(w).portals.get(pid, {}).get("bunker", -1)), {})
+	var floor := _portal_floor(w, pid)
+	if entrance.is_empty() or floor.is_empty() or int(job[who_key]) < 0:
+		return false
+	var unit := SimWorld.UnderstrikeFloor11.find_unit(entrance, int(job[who_key]))
+	if unit.is_empty() or not (floor.get("vehicles", []) as Array).has(unit):
+		return false
+	return (unit.ufp as Vector2).distance_to(eye(w, pid)) > AT_EYE and int(unit.get("uorder", {}).get(job_key, -1)) == int(link.id)
 
 
 ## One tile of work, paid in ore at the tile's start (nothing up front, nothing to refund). True when a tile finished.
@@ -327,7 +346,9 @@ static func _tick_bore(w: SimWorld, link: Dictionary) -> void:
 		link.state = "collapsed"
 		return
 	var why := _job_check(w, bore, "borer", "net13_bore", int(link.id), "Leviathan", "Connect")
-	if why == "":
+	if why == MOVING:
+		why = ""
+	elif why == "":
 		why = _work_tile(w, bore, int(Content13.rule("BORE_ORE")), int(Content13.rule("BORE_TICKS")), "network13_bore", int(near.owner))
 		if why == "tile":
 			why = ""
@@ -376,7 +397,9 @@ static func _tick_lining(w: SimWorld, link: Dictionary) -> void:
 	var why := "Paused: the link is %s." % String(link.state) if String(link.state) != "open" else ""
 	if why == "":
 		why = _job_check(w, lining, "atlas", "net13_line", int(link.id), "Atlas", "Line Link")
-	if why == "":
+	if why == MOVING:
+		why = ""
+	elif why == "":
 		var entrance: Dictionary = w.entities[int(_net(w).portals[int(lining.from)].bunker)]
 		why = _work_tile(w, lining, int(Content13.rule("LINE_ORE")), int(Content13.rule("LINE_TICKS")), "network13_line", int(entrance.owner))
 		if why == "tile":

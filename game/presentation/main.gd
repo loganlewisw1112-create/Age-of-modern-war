@@ -361,6 +361,10 @@ func _teardown_match() -> void:
 		hud.queue_free()
 		hud = null
 	if match_view != null:
+		var old_switch = match_view.get("under_switch")   # B-017: it is a sibling of the match view under Main, so it is freed here
+		if old_switch != null and is_instance_valid(old_switch):
+			old_switch.queue_free()
+			match_view.set("under_switch", null)
 		match_view.queue_free()
 		match_view = null
 

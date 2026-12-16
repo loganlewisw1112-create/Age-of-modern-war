@@ -384,7 +384,7 @@ static func floor_sig(w: SimWorld, e: Dictionary, floor: Dictionary) -> String:
 ## A card button with a command: the card previews it every refresh (kind ui6a), a refused order greys it with the plain reason.
 static func _cmd_button(hud, title: String, sub: String, key: String, icon_id: String, cmd: Dictionary, tip: String) -> Button:
 	cmd["issuer"] = hud._pf()
-	var btn: Button = hud._card_button(title, sub, key, "")
+	var btn: Button = hud._card_button(hud_title(title), sub, key, "")
 	if title.length() > 14:
 		keep_clear_of_badge(btn)
 	var tex := icon(icon_id)
@@ -406,6 +406,33 @@ static func _cmd_button(hud, title: String, sub: String, key: String, icon_id: S
 	hud._register_hotkey(key, btn)
 	hud._card_buttons.append({"btn": btn, "kind": "ui6a", "cmd": cmd, "tip": tip, "hk": key})
 	return btn
+
+
+## B-022: "Connect to Bunker 2": the number never wraps onto a line of its own (a no-break space joins it to the name).
+static func hud_title(title: String) -> String:
+	var i := title.rfind(" ")
+	if i > 0 and title.substr(i + 1).is_valid_int():
+		return title.left(i) + "\u00A0" + title.substr(i + 1)
+	return title
+
+
+## B-021: what a bunker vehicle is doing for a link job (boring, lining), or "".
+static func job_line(w: SimWorld, u: Dictionary) -> String:
+	if w == null or not Network13.plays(w, int(u.get("owner", -1))):
+		return ""
+	var net: Dictionary = w.sys_state[Network13.KEY]
+	for lid in net.links.keys():
+		var link: Dictionary = net.links[lid]
+		for kind in ["bore", "lining"]:
+			var job: Dictionary = link.get(kind, {})
+			if job.is_empty() or int(job.get("borer" if kind == "bore" else "atlas", -1)) != int(u.id):
+				continue
+			if String(job.get("pause", "")) != "":
+				return String(job.pause)
+			if Links13.arriving(w, link):
+				return "Moving to the portal"
+			return "%s %d/%d tiles" % ["Boring" if kind == "bore" else "Lining", int(job.done), int(link.length)]
+	return ""
 
 
 ## A long title wraps before the hotkey badge in the top right corner instead of running under it.
@@ -617,7 +644,7 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
 			var b: Dictionary = w.entities.get(int(ev.get("building_id", -1)), {})
 			if not b.is_empty() and int(b.owner) != fid:
 				return {}
-			return _out("units:%d" % int(ev.trip_id), "%s: %d vehicle%s lost (%s)." % [Network13.bunker_name(w, int(ev.get("building_id", -1))), n, "" if n == 1 else "s", String(ev.get("cause", ""))], "red", int(ev.get("building_id", -1)), -1)
+			return _out("units:%d" % int(ev.trip_id), "%s: %d vehicle%s lost (%s)." % [Network13.bunker_name(w, int(ev.get("building_id", -1))), n, "" if n == 1 else "s", cause_words(String(ev.get("cause", "")))], "red", int(ev.get("building_id", -1)), -1)
 		"Network13TripArrived":
 			var bid := int(ev.get("building_id", -1))
 			var e: Dictionary = w.entities.get(bid, {})
@@ -629,6 +656,12 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
 				who = String(Content.unit(String(floor.vehicles.back().def)).get("name", "A vehicle"))
 			return _out("arr:%d" % bid, "%s · B%d: %s arrived." % [Network13.bunker_name(w, bid), maxi(1, _floor_number(e, int(ev.floor_id))), who], "green", bid, int(ev.floor_id))
 	return {}
+
+
+## A cut cause or loss cause in a player's words (B-018): never the raw id.
+static func cause_words(cause: String) -> String:
+	var words := {"cave_in": "cave-in", "damage": "collapse", "network13_stranded": "stranded in a cut link"}
+	return String(words.get(cause, cause.replace("_", " ")))
 
 
 static func _owned_gone(ev: Dictionary, fid: int) -> bool:
@@ -683,7 +716,7 @@ static func _cut_alert(w: SimWorld, net: Dictionary, link_id: int, fid: int, ev:
 		if int(t.owner) == fid and _trip_link(t) == link_id:
 			stopped += 1
 	var state := String(ev.get("state", link.state))
-	var how := "collapsed" if state == "collapsed" else ("cut off" if state == "severed" else "blocked by a %s" % String(ev.get("cause", cut.get("cause", "cave-in"))))
+	var how := "collapsed" if state == "collapsed" else ("cut off" if state == "severed" else "blocked by a %s" % cause_words(String(ev.get("cause", cut.get("cause", "cave_in")))))
 	var text := "%s %s at tile %d." % [_link_name(w, net, link), how, int(ev.get("at", cut.get("at", 0)))]
 	if stopped > 0:
 		text += " %d vehicle%s stopped." % [stopped, "" if stopped == 1 else "s"]

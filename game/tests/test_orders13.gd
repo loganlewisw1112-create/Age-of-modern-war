@@ -121,7 +121,7 @@ func _free(hud: Object) -> void:
 func _find(hud: Object, title: String) -> Dictionary:
 	for rec in hud._card_buttons:
 		var btn: Button = rec.btn
-		if is_instance_valid(btn) and btn.text.split("\n")[0] == title:
+		if is_instance_valid(btn) and btn.text.split("\n")[0].replace("\u00A0", " ") == title:
 			return rec
 	return {}
 
@@ -129,7 +129,7 @@ func _find(hud: Object, title: String) -> Dictionary:
 func _titles(hud: Object) -> Array:
 	var out: Array = []
 	for rec in hud._card_buttons:
-		out.append(String(rec.btn.text.split("\n")[0]))
+		out.append(String(rec.btn.text.split("\n")[0]).replace("\u00A0", " "))
 	return out
 
 

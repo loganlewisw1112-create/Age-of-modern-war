@@ -99,7 +99,7 @@ func _find_bunkers() -> void:
 		sw = get_tree().root.find_child("UnderViewSwitch", true, false)
 		switch = sw
 	var mv = sw.get("match_view") if sw != null and is_instance_valid(sw) else null
-	var w: SimWorld = mv.get("_world") if mv != null else null
+	var w: SimWorld = mv.get("_world") if mv != null and is_instance_valid(mv) else null
 	if w != null:
 		bunkers = Switcher13.rows(w, int(sw.get("player_fid")))
 

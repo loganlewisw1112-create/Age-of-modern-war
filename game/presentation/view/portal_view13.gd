@@ -95,6 +95,8 @@ static func info(w, floor: Dictionary, work: Dictionary) -> Dictionary:
 		if String(bore.get("pause", "")) != "":
 			out.label += "  ·  " + String(bore.pause)
 			out.color = RED
+		elif Links13.arriving(w, link):
+			out.label += "  ·  the Leviathan is moving into place"
 	elif not lining.is_empty() and int(lining.get("from", -1)) == pid and state == "open" and not bool(link.get("lined", false)):
 		out.look = "launch"
 		out.boring = true
@@ -102,6 +104,8 @@ static func info(w, floor: Dictionary, work: Dictionary) -> Dictionary:
 		if String(lining.get("pause", "")) != "":
 			out.label += "  ·  " + String(lining.pause)
 			out.color = RED
+		elif Links13.arriving(w, link):
+			out.label += "  ·  the Atlas is moving into place"
 	elif state == "boring":
 		out.label = "Boring from the far end"
 	out.green = not link.is_empty() and Links13.usable(w, link)
