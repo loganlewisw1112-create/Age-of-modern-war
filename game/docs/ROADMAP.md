@@ -8,7 +8,10 @@
 | G10.1 | Complete | Closed stabilization gate, 1,842 passing checks and verified Windows ZIP. [Lock](../../.superpowers/sdd/g10.1.lock). |
 | G11 | Playable baseline delivered and Windows-tested | 1,856 passing checks. [Published source](https://github.com/loganlewisw1112-create/Age-of-modern-war/commit/9aa77215aa5d4317ff9bcb849eac2e85b9fe32f9). |
 | G11.1 | **Closed 2026-12-02; owner playtest approved** | Merged into `g11` from [`g11.1-understrike-fullscreen`](https://github.com/loganlewisw1112-create/Age-of-modern-war/tree/g11.1-understrike-fullscreen). 1,871 of 1,873 regression checks passed on `56c9a127` (2026-12-02), with no script errors. The two failures are a music-stem check that predates G11.1 and appears to need this checkout's audio assets imported, and a wall-clock timing probe (`test_perf_g6`) that missed its budget while another job was loading the machine and passed when rerun alone. The run was assembled from one sequential pass over the first 197 test files and five parallel groups for the remaining 47, all on that commit. A scripted click test drives the bunker screen in a real window. [Plan and status](understrike/G11_1_FULL_SCREEN_FIRST_PLAYABLE.md). |
-| G12–G18 | Planned | Remaining base-game development, with XENOGENESIS and Myrieme Forge acceptance by G17. |
+| G12 | **Built; owner approved 2026-12-03** | Close-out done 2026-12-06; the owner's later decisions (timber, farms, food, map editor options) applied 2026-12-06 and 2026-12-07. [What each slice built and what is open](G12_LATER_SLICES.md). |
+| G13 | **Scope approved 2026-12-15; build started** | UNDERSTRIKE III, nine slices. [Scope](G13_SCOPE.md). |
+| G13 slice 1 | **In review, not merged** | The bunker network: link portals, bored links, vehicles sent between bunkers, and the scripted practice match (`PLAY_G13_S1.bat`). Owner steps: [play list](g13/SLICE1_PLAY.md). Not yet played by the owner. |
+| G14–G18 | Planned | Remaining base-game development, with XENOGENESIS and Myrieme Forge acceptance by G17. |
 | G13.1 | **Plan approved 2026-12-06; starts after G13 closes** | Between G13 and G14 (owner, 2026-12-06): the 99 approved one-pager ideas, plus 9 water ideas (W13 with real physics). [Scope and build order](G13_1_SCOPE.md). |
 | G19–G22 | Planned | Four DLCs after G18. |
 
