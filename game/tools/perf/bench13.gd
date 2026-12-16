@@ -446,6 +446,9 @@ func _step_timed(w: SimWorld, C: Dictionary, labels: Array, acc: Dictionary) -> 
 		if C.has(nm):
 			C[nm].tick(w)
 			t = _lap(acc, "sys." + nm.to_lower(), t)
+	if w.sys_state.has("network13") and C.has("Network13"):
+		C.Network13.tick(w)   # G13 slice 1
+		t = _lap(acc, "sys.network13", t)
 	var systems: Array = SimWorld.SYSTEM_ORDER
 	for i in systems.size():
 		systems[i].tick(w)
