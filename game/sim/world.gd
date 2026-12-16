@@ -1212,7 +1212,6 @@ static func from_dict(d: Dictionary) -> SimWorld:
 	w.ai_state = d.ai_state
 	w.sys_state = d.sys_state
 	Understrike11.restore_parked_tracking(w)
-	Network13.restore(w)   # G13: re-track bunkers with a trip or a reservation (no-op when off)
 	Movement.rebuild_nav(w)
 	return w
 

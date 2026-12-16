@@ -279,20 +279,6 @@ static func add_transit_population(w: SimWorld, pop: Dictionary) -> void:
 			U._count_vehicle_population([unit], pop)
 
 
-## world.gd from_dict, after Understrike11.restore_parked_tracking: re-track every bunker a trip or reservation uses.
-static func restore(w: SimWorld) -> void:
-	if not on(w):
-		return
-	var net: Dictionary = w.sys_state[KEY]
-	for id in _sorted(net.trips):
-		var trip: Dictionary = net.trips[id]
-		for entrance_id in [int(trip.get("from", -1)), int(trip.get("reserve", {}).get("entrance", -1)),
-				int(net.portals.get(int(trip.get("portal", -1)), {}).get("bunker", -1))]:
-			var entrance: Dictionary = w.entities.get(entrance_id, {})
-			if not entrance.is_empty():
-				U._track(w, entrance)
-
-
 # ---------------------------------------------------------------- count-once checker (C4, A6, A8, A18)
 ## Every broken invariant in plain words; [] when the network is consistent. For tests: callable every tick.
 static func count_check(w: SimWorld) -> Array[String]:
