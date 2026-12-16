@@ -80,15 +80,25 @@ G="...Godot_v4.7.2-stable_win64_console.exe" is read from `$GODOT` or the defaul
 max(2, spread of A's own runs) percent per scene; `--band PCT` overrides. A hash difference between repeats of one tree always fails;
 between trees it fails only with `--same-hash`.
 
-## Results (G12 close-out numbers before NET-01 lands)
-NOT MEASURED. Fill from `report.txt` / `summary.json` of the ORCH runs.
+## Results: G12 baseline (2026-12-15, commit 979f0fbd, before any G13 game code)
+Ryzen 5 8640HS, on charger, no agents running; Zoom and MuseHub were open. Evidence: `.plan/g13/run/evidence/s1/speed_g12/` and `perf-aa/`.
 
-| Scene | G12 mean ms/tick | p50 | p95 | max | G13 mean | B/A | band | hash |
-|---|---|---|---|---|---|---|---|---|
-| 2k | NOT MEASURED | | | | | | | |
-| 10k | NOT MEASURED | | | | | | | |
-| lp_peak | NOT MEASURED | | | | | | | |
-| bunkers2 | NOT MEASURED | | | | | | | |
-| bunkers10 | NOT MEASURED | | | | | | | |
-| fps 2k p10 | NOT MEASURED | | | | | | | |
-| fps lp_peak p10 | NOT MEASURED | | | | | | | |
+**G12 against itself (A/A, 5 runs a side; ticks, mean ms A and B with run spread, ratio, band, p95, max, hash)**
+
+| scene | ticks | A mean (spread) | B mean (spread) | B/A | band | p95 A / B | max A / B | hash A / B | result |
+|---|---|---|---|---|---|---|---|---|---|
+| 2k | 600 | 32.16 (30.1%) | 34.16 (38.5%) | 1.062 | 30.1% | 58.59 / 59.27 | 273.75 / 279.57 | 7c1f48cd7949b196 / 7c1f48cd7949b196 | PASS |
+| 10k | 160 | 154.98 (29.4%) | 154.68 (17.2%) | 0.998 | 29.4% | 213.54 / 212.38 | 1302.23 / 1492.16 | 217c0a7f761cbe2c / 217c0a7f761cbe2c | PASS |
+| lp_peak | 600 | 95.34 (56.5%) | 93.59 (12.4%) | 0.982 | 56.5% | 156.85 / 154.07 | 1044.62 / 898.91 | a6aa94fa86f91437 / a6aa94fa86f91437 | PASS |
+| bunkers2 | 600 | 32.29 (33.6%) | 30.77 (33.1%) | 0.953 | 33.6% | 55.08 / 51.91 | 254.33 / 235.94 | 31f8591a5f86d16f / 31f8591a5f86d16f | PASS |
+| bunkers10 | 600 | 32.59 (38.4%) | 31.50 (32.0%) | 0.966 | 38.4% | 52.98 / 48.00 | 234.07 / 229.44 | 54d81df81b6866a2 / 54d81df81b6866a2 | PASS |
+
+**G6 (979a6d82) against G12 on the 2k fight, 5 alternating pairs, `scale_bench.gd`, native on, ms/tick**
+G6: 19.02 20.18 18.35 18.98 15.74 (median 18.98). G12: 31.54 39.04 31.23 36.43 30.31 (median 31.54). **G12 / G6 = 1.66x; the gate is 1.7x.**
+
+**Frame rate, G12, 30 s:** 2k avg 93.2, p10 75.7 (gate 60, PASS). lp_peak avg 34.1, p10 22.7 (recorded only).
+
+**How to read later runs.** Single runs on this laptop spread by 30-56%, so the tool's default band (A's own spread) is far too wide to
+prove "no slowdown": a PASS inside that band proves little. The A/A medians still differed by up to 6.2% (2k) with identical code, so slices are judged on: (1) median B/A,
+with anything above 1.06 treated as a suspected slowdown and rerun with more pairs or explained, (2) the G13 systems' own ms per tick from the
+per-system table, (3) the 1.7x G6 gate, (4) equal hashes with G13 off.
