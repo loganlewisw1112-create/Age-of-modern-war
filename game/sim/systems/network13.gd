@@ -25,9 +25,9 @@ static func setup(w: SimWorld) -> void:
 	w.sys_state[KEY] = {"ver": 1, "named": 0, "bunkers": {}, "portals": {}, "links": {}, "trips": {}}
 
 
-## NET-04 practice builder (cfg.practice13): WP1b fills it.
-static func setup_practice(_w: SimWorld) -> void:
-	pass
+## NET-04 practice builder (cfg.practice13): see practice13.gd.
+static func setup_practice(w: SimWorld) -> void:
+	preload("res://sim/systems/practice13.gd").setup(w)
 
 
 static func on(w: SimWorld) -> bool:
@@ -247,6 +247,8 @@ static func tick(w: SimWorld) -> void:
 		Links13.tick(w)
 	if not net.trips.is_empty():
 		Trips13.tick(w)
+	if net.has("practice"):
+		preload("res://sim/systems/practice13.gd").tick(w)   # NET-04: the scripted cave-in on the second trip
 
 
 ## First line of Understrike11.on_entrance_destroyed, before G12 destroys what is on the floors (C7).
