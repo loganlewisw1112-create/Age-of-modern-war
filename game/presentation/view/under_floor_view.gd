@@ -21,6 +21,7 @@ const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const HT = preload("res://presentation/hud/hud_theme.gd")
+const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 const ART := "res://assets/art/g11_bunker/"
 
 const W := 20
@@ -106,6 +107,10 @@ var _plan_from = null      # corridor drag: the tile the press started on
 var _dig := {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "blueprint": false}
 var _intel := {}           # floor id -> last raider positions seen with sensor coverage
 var _intel_live := true
+var _portal13 := PortalView13.new()   # G13: the link portal drawn from its own manifest
+var _portals: Array = []              # PortalView13.info() of every portal wing on this floor (empty with G13 off)
+var _portal_anim: Dictionary = {}     # portal id -> {leaf, boom} frames in play
+var _portal_notes: Array = []         # [{cell, text}] a vehicle waiting at the portal and why
 
 
 func _ready() -> void:
@@ -253,6 +258,7 @@ func _load_art() -> void:
 	if _loaded:
 		return
 	_loaded = true
+	_portal13.load_art()
 	var p := ART + "manifest.json"
 	if not FileAccess.file_exists(p):
 		push_warning("UnderFloorView: %s missing (run tools/art/g11_bunker.gd)" % p)
@@ -321,11 +327,44 @@ func _process(delta: float) -> void:
 	_fit()
 	_update_plan()
 	_update_dig()
+	_update_portals(delta)
 	_update_cabin()
 	_update_hover()
 	queue_redraw()
 	_glows.queue_redraw()
 	_labels.queue_redraw()
+
+
+# ---------------------------------------------------------------- G13 link portal
+func _update_portals(delta: float) -> void:
+	var w := world()
+	_portals = PortalView13.scan(w, current_floor())
+	PortalView13.step_anim(_portal_anim, _portals, delta)
+	_portal_notes = []
+	for t in PortalView13.waiting(w, entrance(), current_floor()):
+		_portal_notes.append({"cell": t.cell, "text": String(t.reason) if String(t.reason) != "" else "Waiting at the portal."})
+
+
+func _portal_of(work: Dictionary) -> Dictionary:
+	for i in _portals:
+		if int(i.pid) == int(work.id):
+			return i
+	return {}
+
+
+## The portal's sorted parts join the floor's item list; its ground pictures were drawn first (_draw_portals).
+func _portal_items(items: Array, dark: Color) -> void:
+	for i in _portals:
+		var anim: Dictionary = _portal_anim.get(int(i.pid), {})
+		for part in PortalView13.parts(i).sorted:
+			if _portal13.tex.has(part.name):
+				items.append([_portal13.key_of(i, String(part.name)), _portal13.draw_part.bind(self, i, String(part.name), String(part.mode), _t, anim, dark)])
+
+
+func _draw_portals(floor: Dictionary) -> void:
+	var dark := _dim(floor)
+	for i in _portals:
+		_portal13.draw_ground(self, i, dark)
 
 
 # ---------------------------------------------------------------- dug works (corridors, wings, stairways)
@@ -559,6 +598,8 @@ func _plan_input(mb: InputEventMouseButton) -> void:
 func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 	var open: Dictionary = _dig.open
 	for c in open:
+		if String(open[c].get("template", "")) == "portal":
+			continue   # the portal's own chamber pictures stand there
 		var back := Vector2i(c.x, c.y - 1)
 		if not _seen(back) and not _dig.cut.has(back) and not Works.is_hall(back):
 			items.append([float(c.x + c.y) - 0.6, _sprite.bind("wall_x_plain", Vector2(c), 0.0, dark)])
@@ -576,7 +617,12 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 			if int(work.done) > 0:
 				var last := Vector2(cells[int(work.done) - 1])
 				items.append([last.x + last.y + 0.5, _sprite.bind("cn_lamp", last, 0.0, dark)])
-		if kind == "wing":
+		if kind == "wing" and String(work.template) == "portal":
+			if state == "fitting":   # the scaffold and pallet stand on the chamber stages
+				var po := o + Vector2(float(Works.template_def("portal").size.x) * 0.5 - 1.0, 4.0)
+				items.append([po.x + po.y + 2.0, _sprite.bind("cn_scaffold", po, 0.0, dark)])
+				items.append([o.x + o.y + 1.0, _sprite.bind("cn_pallet", o + Vector2(0.0, 3.0), 0.0, dark)])
+		elif kind == "wing":
 			var def: Dictionary = Works.template_def(work.template)
 			if state == "done":
 				for p in def.props:
@@ -594,6 +640,7 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 				items.append([o.x + o.y + 2.5, _sprite.bind("stairs_up", o, 0.0, dark)])
 			if state == "fitting":
 				items.append([o.x + o.y + 3.0, _sprite.bind("cn_scaffold", o, 0.0, dark)])
+	_portal_items(items, dark)
 	# a collapsed main flight: rubble over the stairwell on both of its floors
 	if floor.has("blockage") or (floor_index > 0 and floors()[floor_index - 1].has("blockage")):
 		var s := Vector2(STAIRS.position)
@@ -606,7 +653,8 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 func _draw_dig_marks(floor: Dictionary) -> void:
 	var paint := Color(0.86, 0.68, 0.24, 0.85)
 	for work in floor.get("works", []):
-		if String(work.kind) != "wing" or String(work.state) != "done" or not bool(Works.template_def(work.template).vehicles):
+		if String(work.kind) != "wing" or String(work.state) != "done" or not bool(Works.template_def(work.template).vehicles) \
+				or String(work.template) == "portal":   # the portal paints its own apron
 			continue
 		var c: Vector2 = Vector2(work.origin) + (Works.template_def(work.template).bay as Vector2)
 		var corners := [Vector2(-1.3, -1.1), Vector2(1.3, -1.1), Vector2(1.3, 1.1), Vector2(-1.3, 1.1)]
@@ -658,6 +706,7 @@ func _draw() -> void:
 	_draw_floor(floor)
 	_draw_markings(floor)
 	_draw_dig_marks(floor)
+	_draw_portals(floor)
 	_draw_deepening(floor)
 	_draw_lips()
 	_draw_orders(floor)
@@ -935,6 +984,8 @@ func _unit_slots(floor: Dictionary) -> Array:
 			out.append({"unit": unit, "cell": post.cell, "facing": float(post.facing), "side": fid, "boring": String(post.boring)})
 			continue
 		out.append({"unit": unit, "cell": unit.get("ufp", BAYS[0]), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
+	for t in PortalView13.waiting(w, e, floor):   # G13: back from a link with no bay free, standing at the eye
+		out.append({"unit": t.unit, "cell": t.cell, "facing": PI * 0.5, "side": fid, "static": true})
 	if bool(_cabin.visible):
 		var cargo: Array = e.get("understrike_lift", {}).get("units", [])
 		var spots := [Vector2(2.4, 3.6), Vector2(3.6, 2.4), Vector2(2.4, 2.4)]
@@ -1034,6 +1085,20 @@ func borer_posts(floor: Dictionary) -> Dictionary:
 	if job.has("borer"):
 		var done := 1.0 - float(job.ticks) / maxf(1.0, float(job.get("total", job.ticks)))
 		posts[int(job.borer)] = {"cell": Vector2(TUNNEL_X + 1.5, 1.9 - 1.5 * done), "facing": -PI * 0.5, "boring": "up"}
+	var w13 := world()
+	if PortalView13.on(w13):   # G13: the Leviathan or Atlas working a link stands at the portal's eye, nose to the face
+		for i in _portals:
+			var jobs: Dictionary = {}
+			var bore: Dictionary = (i.link as Dictionary).get("bore", {})
+			var lining: Dictionary = (i.link as Dictionary).get("lining", {})
+			if bool(i.boring) and not bore.is_empty() and String(bore.get("pause", "")) == "":
+				jobs[int(bore.get("borer", -1))] = true
+			elif bool(i.boring) and not lining.is_empty() and String(lining.get("pause", "")) == "":
+				jobs[int(lining.get("atlas", -1))] = true
+			for id in jobs:
+				for unit in floor.get("vehicles", []):
+					if int(unit.id) == int(id) and Vector2(unit.get("ufp", Vector2(-9, -9))).distance_to(i.eye) < 0.8:
+						posts[int(id)] = {"cell": i.eye, "facing": -PI * 0.5, "boring": "up"}
 	var diggers: Array = []
 	for unit in floor.get("vehicles", []):
 		var support: Dictionary = Content.unit(String(unit.def)).get("understrike_support", {})
@@ -1115,6 +1180,8 @@ func _draw_unit(slot: Dictionary) -> void:
 		draw_rect(Rect2(bp, Vector2(bw, 3)), Color(0, 0, 0, 0.7))
 		draw_rect(Rect2(bp, Vector2(bw * hp, 3)), GREEN if hp > 0.5 else (AMBER if hp > 0.25 else RED))
 	var rect := Rect2(anchor + off, tex.get_size())
+	if bool(slot.get("static", false)):
+		return   # not one of this floor's units: nothing to select
 	_units.append({"id": int(u.id), "rect": Rect2(position + rect.position * _scale, rect.size * _scale), "unit": u})
 
 
@@ -1300,6 +1367,11 @@ func _draw_work_labels(floor: Dictionary) -> void:
 		if not kind in ["corridor", "gallery"]:
 			at = Vector2(work.origin) + Vector2(Vector2(work.size).x * 0.5, 0.2)
 		_label(to_screen(at, 16.0 if kind in ["corridor", "gallery"] else 34.0), title, col, 12, true, true)
+	for i in _portals:   # G13: bore progress, or why the link is shut
+		if String(i.label) != "":
+			_label(to_screen((i.origin as Vector2) + Vector2(2.5, 0.2), 52.0), String(i.label), i.color, 13, true, true)
+	for n in _portal_notes:
+		_label(to_screen(n.cell as Vector2, 62.0), String(n.text), RED, 12, true, true)
 	if plan_mode.is_empty():
 		return
 	var kind2 := String(plan_mode.kind)

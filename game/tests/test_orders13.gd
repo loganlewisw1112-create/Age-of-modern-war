@@ -510,3 +510,32 @@ func test_alert_arrival_and_units_lost_and_g12_text() -> void:
 	check_eq(String(hud12._alerts[0].text), "Raid detected on B1  (Space: view)", "G12 alert text unchanged")
 	check_eq(String(hud12._alerts[0].key), "", "G12 alerts carry no key")
 	_free(hud12)
+
+
+## B-008: a side that is not Human A (it captured a bunker) gets no G13 buttons, page or alert lines; the portal is still drawn.
+func test_captured_bunker_shows_a_g12_card_to_a_side_without_the_network() -> void:
+	var s := _scene()
+	var w: SimWorld = s.w
+	var e: Dictionary = s.bunkers[0]
+	e.owner = 1
+	w.factions[1].faction_def = "human_b"
+	check(not SimWorld.Network13.plays(w, 1), "side 1 does not play the network")
+	var hud := _hud(w, e)
+	var mv: Node = hud.get_meta("stub_mv")
+	mv.player_fid = 1
+	hud._clear_card()
+	hud._build_bunker_card(e)
+	for t in _titles(hud):
+		check(not (String(t) in ["Network", "Resume Bore", "Line Link", "Reopen Link", "Cancel Trip"]) and not String(t).begins_with("Connect to") and not String(t).begins_with("Send to"), "no G13 button for the capturing side: %s" % t)
+	_free(hud)
+	var dig := _hud(w, e, "dig")
+	(dig.get_meta("stub_mv") as Node).player_fid = 1
+	dig._clear_card()
+	dig._build_bunker_card(e)
+	check(not _titles(dig).has("Link Portal"), "no Link Portal tool for the capturing side")
+	_free(dig)
+	check_eq(preload("res://presentation/hud/network_page13.gd").rows(w, 1).size(), 0, "no Network page rows for it")
+	check_eq(preload("res://presentation/hud/network_page13.gd").alert(w, {"type": "Network13TripWaiting", "building_id": int(e.id), "trip_id": 1, "reason": "x"}, 1).size(), 0, "no G13 alert for it")
+	var floor: Dictionary = e.understrike_floors[0]
+	var drawn: Array = preload("res://presentation/view/portal_view13.gd").scan(w, floor)
+	check_eq(drawn.size(), 1, "the portal on the captured floor is still drawn")

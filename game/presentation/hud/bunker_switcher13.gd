@@ -15,7 +15,7 @@ const CHAR_W := 6.0
 ## The side's bunkers for the switcher, sorted by id: [{id, name, floors, label}]. [] when G13 is off.
 static func rows(w: SimWorld, fid: int) -> Array:
 	var out: Array = []
-	if w == null or not Network13.on(w):
+	if w == null or not Network13.plays(w, fid):
 		return out
 	for b in Network13.bunker_list(w, fid):
 		var row: Dictionary = (b as Dictionary).duplicate()

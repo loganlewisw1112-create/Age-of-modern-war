@@ -66,7 +66,7 @@ func find_entrance() -> Dictionary:
 ## G13: the last bunker used, when it is still the player's and has floors; else {}. Always {} with G13 off.
 func last_bunker_entrance() -> Dictionary:
 	var w: SimWorld = match_view.get("_world") if match_view != null else null
-	if w == null or not Network13.on(w) or _last_bunker < 0:
+	if w == null or not Network13.plays(w, player_fid) or _last_bunker < 0:
 		return {}
 	var e: Dictionary = w.entities.get(_last_bunker, {})
 	if e.is_empty() or int(e.get("owner", -1)) != player_fid or e.get("understrike_floors", []).is_empty():

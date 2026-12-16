@@ -1114,7 +1114,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == "borers":
 		_build_borers_card(e)
 		return
-	if bunker.page == "network" and SimWorld.Network13.on(_world()):   # G13 NET-03
+	if bunker.page == "network" and SimWorld.Network13.plays(_world(), _pf()):   # G13 NET-03
 		NetworkPage13.build(self, e)
 		return
 	var floors: Array = e.get("understrike_floors", [])
@@ -1140,7 +1140,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 	var site := _card_button("Bore Exit: Pick Site", "choose where it opens", "", "us_exit")
 	site.pressed.connect(_pick_exit_site.bind(bid))
 	_card_buttons.append({"btn": site, "kind": "understrike_pick_site"})
-	if SimWorld.Network13.on(_world()):   # G13: Network, Connect, Resume, Line, Reopen, Send, Cancel Trip (C14)
+	if SimWorld.Network13.plays(_world(), _pf()):   # G13: Network, Connect, Resume, Line, Reopen, Send, Cancel Trip (C14)
 		NetworkPage13.add_floor_buttons(self, e)
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
@@ -1241,7 +1241,7 @@ func _build_dig_card(e: Dictionary) -> void:
 		tools.append(["gallery", "", "Vehicle Gallery", HT.cost_text(W11.GALLERY_COST) + " a tile", "us_dig"])   # G12: Leviathan on the floor
 	for id in W11.TEMPLATES:
 		tools.append(["wing", String(id), String(W11.template_def(id).name), HT.cost_text(W11.template_def(id).cost), String(W11.template_def(id).icon)])
-	if SimWorld.Network13.on(_world()):   # G13 LOG-01a: the link portal is a wing tool
+	if SimWorld.Network13.plays(_world(), _pf()):   # G13 LOG-01a: the link portal is a wing tool
 		var pt: Dictionary = W11.template_def("portal")
 		tools.append(["wing", "portal", String(pt.name), HT.cost_text(pt.cost), String(pt.icon)])
 	tools.append(["stair", "", "Stairway Down", HT.cost_text(W11.STAIR_COST), "us_stairs"])
@@ -2194,7 +2194,7 @@ func _bunker_alert(w: SimWorld, ev: Dictionary, text: String, color: Color) -> v
 		if int(floors[i].id) == int(ev.get("floor_id", -1)):
 			depth = i + 1
 	var where := "B%d" % depth if depth > 0 else "the bunker"
-	if SimWorld.Network13.on(w):   # G13: with several bunkers an alert names its bunker ("Bunker 2 · B3")
+	if SimWorld.Network13.plays(w, _pf()):   # G13: with several bunkers an alert names its bunker ("Bunker 2 · B3")
 		var bname := SimWorld.Network13.bunker_name(w, int(e.id))
 		where = "%s · %s" % [bname, where] if depth > 0 else bname
 	_push_alert(text % where, color)

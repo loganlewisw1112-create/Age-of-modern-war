@@ -16,7 +16,7 @@ const PHASES := {"to_portal": "driving to the portal", "in_link": "in the link",
 ## kind bunker: id = entrance id, no cmd (the button opens it). link / trip: label = the action ("" = none), cmd = its order.
 static func rows(w: SimWorld, fid: int) -> Array:
 	var out: Array = []
-	if w == null or not Network13.on(w):
+	if w == null or not Network13.plays(w, fid):
 		return out
 	var data := Network13.page_data(w, fid)
 	var net: Dictionary = w.sys_state[Network13.KEY]
@@ -283,7 +283,7 @@ static func borer_on(w: SimWorld, floor: Dictionary, need: String, picked: int) 
 
 ## The card signature part for the floor: changes when what the G13 buttons say changes (not per bored tile).
 static func floor_sig(w: SimWorld, e: Dictionary, floor: Dictionary) -> String:
-	if w == null or not Network13.on(w):
+	if w == null or not Network13.plays(w, int(e.get("owner", -1))):
 		return ""
 	var net: Dictionary = w.sys_state[Network13.KEY]
 	var parts: Array = [str(net.bunkers.size()), str(net.trips.size())]
@@ -347,7 +347,7 @@ static func _more(hud, meta: String, key: String, pages: int) -> void:
 static func add_floor_buttons(hud, e: Dictionary) -> void:
 	var w: SimWorld = hud._world()
 	var floors: Array = e.get("understrike_floors", [])
-	if w == null or not Network13.on(w) or floors.is_empty():
+	if w == null or not Network13.plays(w, hud._pf()) or floors.is_empty():
 		return
 	var fid: int = hud._pf()
 	var bid := int(e.id)
@@ -448,7 +448,7 @@ static func _cancel_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary, 
 
 ## Inspector words for a vehicle on a trip ("" when it is on none, or G13 is off).
 static func trip_line(w: SimWorld, u: Dictionary) -> String:
-	if w == null or not Network13.on(w):
+	if w == null or not Network13.plays(w, int(u.get("owner", -1))):
 		return ""
 	var trip := Network13.trip_of(w, int(u.id))
 	if trip.is_empty():
@@ -463,7 +463,7 @@ static func trip_line(w: SimWorld, u: Dictionary) -> String:
 
 ## Inspector line for the link portal on a floor: what the gate is doing and the state of its link.
 static func portal_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String:
-	if w == null or not Network13.on(w):
+	if w == null or not Network13.plays(w, int(e.get("owner", -1))):
 		return ""
 	var portal := Network13.portal_on(w, e, int(floor.get("id", -1)))
 	if portal.is_empty():
@@ -484,7 +484,7 @@ static func portal_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String
 ## The alert for a G13 event, or {} for none: {key, text, color: "red" | "green" | "yellow", building_id, floor_id}.
 ## Only the side `fid`'s links and trips speak. TripWaiting / TripReturning on a cut link only refresh that link's line.
 static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
-	if w == null or not Network13.on(w):
+	if w == null or not Network13.plays(w, fid):
 		return {}
 	var net: Dictionary = w.sys_state[Network13.KEY]
 	match String(ev.get("type", "")):
