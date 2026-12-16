@@ -86,7 +86,7 @@ static func _ahead(trip: Dictionary, at: int) -> bool:
 
 
 static func _cut_ahead(trip: Dictionary, link: Dictionary) -> bool:
-	return link.has("cut") and String(link.state) in ["blocked", "collapsed"] and _ahead(trip, int(link.cut.at))
+	return link.has("cut") and _ahead(trip, int(link.cut.at))   # R16: link.cut is the truth, whatever the state says (severed, re-bored)
 
 
 static func _cut_reason(link: Dictionary) -> String:
@@ -556,14 +556,9 @@ static func _tick_held(w: SimWorld, trip: Dictionary) -> void:
 		return
 	if w.tick < int(trip.wait_until):
 		return
-	var back_end := int(link.a) if -int(trip.dir) < 0 else int(link.b)
-	if not net.portals.has(back_end):   # the end it would turn back to was destroyed: stay stopped, never bounce between a dead end and the cut
-		trip.wait_until = w.tick + _rule("CUT_WAIT_TICKS")
-		_say(w, trip, _dead_reason(trip))
-		return
 	trip.dir = -int(trip.dir)
 	trip.phase = "in_link" if _heading_out(trip, link) else "returning"
-	var why := "the link is blocked" if String(link.state) in ["blocked", "collapsed"] else "the way ahead is held by the enemy"
+	var why := "the link is blocked" if link.has("cut") else "the way ahead is held by the enemy"
 	if String(trip.phase) == "returning":
 		_release(w, trip)   # the bay at the destination goes back to its bunker
 		_say(w, trip, "Turned back: %s." % why, "Network13TripReturning")
@@ -803,7 +798,7 @@ static func _link_gone(w: SimWorld, trip: Dictionary) -> void:
 
 
 ## C7 stranded rule: the unit comes back to the world at `pos` and is destroyed; one Network13UnitsLost.
-static func _strand(w: SimWorld, trip: Dictionary, pos: Vector2, killer: int, building_id: int) -> void:
+static func _strand(w: SimWorld, trip: Dictionary, pos: Vector2, killer: int, building_id: int, why := "") -> void:
 	var unit: Dictionary = trip.unit
 	var name := _unit_name(unit)
 	trip.unit = {}
@@ -818,7 +813,7 @@ static func _strand(w: SimWorld, trip: Dictionary, pos: Vector2, killer: int, bu
 	w.emit("Network13UnitsLost", {"building_id": building_id, "trip_id": int(trip.id), "count": 1 + _cargo_count(unit),
 		"cause": "network13_stranded"})
 	w.emit("Network13TripEnded", {"building_id": building_id, "trip_id": int(trip.id), "result": "lost",
-		"reason": "Lost in the link: %s. Both ends were destroyed." % name})
+		"reason": ("Lost in the link: %s. Both ends were destroyed." % name) if why == "" else ("Lost in the link: %s. %s" % [name, why])})
 
 
 static func _cargo_count(unit: Dictionary) -> int:
@@ -871,8 +866,17 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 		if dead_a or dead_b:
 			trip.dead_name = name   # the bunker's record is gone later: reasons keep its name
 			var dead := int(link.a) if dead_a else int(link.b)
+			# the way to the surviving end: a is at 0, b at the far end
+			if link.has("cut") and _ahead({"dir": 1 if dead == int(link.a) else -1, "pos": trip.pos}, int(link.cut.at)):
+				# R16: the only surviving end lies beyond the cut: no way out, the stranded rule at once
+				var words := String(CAUSE_WORDS.get(String(link.cut.cause), String(link.cut.cause).replace("_", " ")))
+				_strand(w, trip, entrance.pos, killer, id, "%s was destroyed and the %s blocks the way out." % [name, words])
+				continue
 			if _far_end(trip, link) == dead:
 				_turn_from_dead(w, trip, link, dead, gone)
+			elif String(trip.phase) == "held":   # heading for the live end with nothing ahead: go on
+				trip.phase = "in_link" if _heading_out(trip, link) else "returning"
+				_say(w, trip, "")
 
 
 static func _dead_reason(trip: Dictionary) -> String:

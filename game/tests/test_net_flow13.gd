@@ -306,9 +306,118 @@ func test_destination_destroyed_in_the_link_names_the_bunker() -> void:
 	check_eq(first_error, "", "count_check clean on every tick")
 
 
-## Held behind a cut, then the bunker it started from is destroyed: it stays stopped (no bounce between the dead end and the cut)
-## and the reason names the lost bunker.
-func test_held_then_its_start_bunker_is_destroyed_stays_stopped_and_named() -> void:
+## R16: a link with a cut keeps it when an end is destroyed. A vehicle whose only surviving end lies beyond the cut is lost at once
+## (naming the bunker and the cut); one with an uncut way turns back or goes on and parks in the live bunker.
+## `dead` 0 = a (the start) is destroyed, 1 = b; `side` -1 = the vehicle is before the cut (nearer a), 1 = past it; `dirn` +1 = heading to b.
+func _cut_then_destroy(dead: int, side: int, dirn: int) -> void:
+	var tag := "dead %s, %s the cut, heading %s" % ["a" if dead == 0 else "b", "before" if side < 0 else "past", "b" if dirn > 0 else "a"]
+	var s := _world(3)
+	if not check_eq((s.bunkers as Array).size(), 3, "three bunkers (%s)" % tag):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var b: Dictionary = s.bunkers[1]
+	var lid := _connect_open(w, a, b)
+	if lid < 0:
+		return
+	var job := _send(w, a, 1, b)
+	if job.is_empty():
+		return
+	_run(w, 3000, func(): return _phase(w, job.tid) == "in_link")
+	var link: Dictionary = w.sys_state.network13.links[lid]
+	var at := int(link.length) / 2
+	var trip: Dictionary = w.sys_state.network13.trips[job.tid]
+	trip.pos = (at - 3 if side < 0 else at + 3) * 1000
+	trip.dir = dirn
+	trip.phase = "in_link" if dirn > 0 else "returning"
+	check_eq(Links13.cut(w, lid, "cave_in", at), "", "a cave-in at %d (%s)" % [at, tag])
+	_run(w, 3)
+	var victim := b if dead == 1 else a
+	var survivor := a if dead == 1 else b
+	var victim_name := Network13.bunker_name(w, int(victim.id))
+	w.destroy(int(victim.id), "test", 1)
+	var evs: Array = w.events.duplicate()
+	evs.append_array(_run(w, 1500, func(): return not w.sys_state.network13.trips.has(job.tid) and not w.sys_state.network13.links.has(lid)))
+	# live end is b when a died: the vehicle must pass the cut iff it lies before it (and the other way round)
+	var stranded := (dead == 0 and side < 0) or (dead == 1 and side > 0)
+	check(not w.sys_state.network13.trips.has(job.tid), "the trip is over (%s)" % tag)
+	check(not w.sys_state.network13.links.has(lid), "the severed link is lost (%s)" % tag)
+	var live_portal := int(survivor.portal)
+	check_eq(int(w.sys_state.network13.portals[live_portal].link), -1, "the live portal is free (%s)" % tag)
+	if stranded:
+		check_eq(_count(evs, "Network13UnitsLost"), 1, "one Network13UnitsLost (%s)" % tag)
+		check(not w.entities.has(job.vid), "the vehicle is gone (%s)" % tag)
+		var ended: Array = evs.filter(func(ev): return String(ev.type) == "Network13TripEnded" and int(ev.trip_id) == job.tid)
+		check_eq(ended.size(), 1, "one TripEnded (%s)" % tag)
+		if not ended.is_empty():
+			check_eq(String(ended[0].result), "lost", "result lost (%s)" % tag)
+			check(victim_name in String(ended[0].reason) and "cave-in" in String(ended[0].reason),
+				"the reason names the bunker and the cut (got '%s', %s)" % [ended[0].reason, tag])
+	else:
+		check_eq(_count(evs, "Network13UnitsLost"), 0, "nobody is lost (%s)" % tag)
+		check(not Floor11.find_unit(survivor, job.vid).is_empty(), "the vehicle is parked in the live bunker (%s)" % tag)
+	check_eq(first_error, "", "count_check clean on every tick (%s)" % tag)
+
+
+func test_r16_cut_and_destroyed_end_every_side_and_heading() -> void:
+	for dead in [0, 1]:
+		for side in [-1, 1]:
+			for dirn in [1, -1]:
+				_cut_then_destroy(dead, side, dirn)
+
+
+## Two vehicles on opposite sides of one cut, the end behind the first destroyed: the near one gets out, the far one is lost.
+## A save in the middle loads to the same hashes.
+func test_r16_two_vehicles_on_opposite_sides_of_one_cut_with_a_save() -> void:
+	var s := _world(3)
+	if not check_eq((s.bunkers as Array).size(), 3, "three bunkers"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var b: Dictionary = s.bunkers[1]
+	var lid := _connect_open(w, a, b)
+	if lid < 0:
+		return
+	var near := _send(w, a, 1, b)
+	var far := _send(w, a, 1, b)
+	if near.is_empty() or far.is_empty():
+		return
+	_run(w, 4000, func(): return _phase(w, near.tid) == "in_link" and _phase(w, far.tid) == "in_link")
+	check(_phase(w, near.tid) == "in_link" and _phase(w, far.tid) == "in_link", "both IFVs are in the link")
+	var link: Dictionary = w.sys_state.network13.links[lid]
+	var at := int(link.length) / 2
+	w.sys_state.network13.trips[near.tid].pos = (at - 3) * 1000
+	w.sys_state.network13.trips[far.tid].pos = (at + 3) * 1000
+	check_eq(Links13.cut(w, lid, "cave_in", at), "", "a cave-in between them")
+	_run(w, 3)
+	var b_name := Network13.bunker_name(w, int(b.id))
+	w.destroy(int(b.id), "test", 1)
+	var evs: Array = w.events.duplicate()
+	_run(w, 5)
+	check(w.entities.has(far.vid) or not w.sys_state.network13.trips.has(far.tid), "the far vehicle is dealt with at once")
+	var path := "user://net_flow13_r16.sav"
+	check_eq(SaveSystem.save(w, path), "", "save")
+	var loaded: SimWorld = SaveSystem.load(path)
+	DirAccess.remove_absolute(path)
+	if check(loaded != null, "the save loads"):
+		check_eq(loaded.state_hash(), w.state_hash(), "equal hash after load")
+		loaded.run_ticks(900)
+		evs.append_array(_run(w, 900))
+		check_eq(loaded.state_hash(), w.state_hash(), "equal hash 900 ticks on")
+	check_eq(_count(evs, "Network13UnitsLost"), 1, "exactly one vehicle is lost")
+	check(not w.entities.has(far.vid), "the vehicle past the cut is gone")
+	var ended: Array = evs.filter(func(ev): return String(ev.type) == "Network13TripEnded" and int(ev.trip_id) == far.tid)
+	if check_eq(ended.size(), 1, "its trip ended once"):
+		check(b_name in String(ended[0].reason), "the reason names the destroyed bunker (got '%s')" % ended[0].reason)
+	check(not Floor11.find_unit(a, near.vid).is_empty(), "the near vehicle is parked at home")
+	check(not w.sys_state.network13.trips.has(near.tid), "its trip is over")
+	check(not w.sys_state.network13.links.has(lid), "the link is lost")
+	check_eq(int(w.sys_state.network13.portals[int(a.portal)].link), -1, "the live portal accepts a new Connect")
+	check_eq(first_error, "", "count_check clean on every tick")
+
+
+## The order reversed: the bunker is destroyed first, then a cave-in on the severed link is refused.
+func test_r16_a_cave_in_on_a_severed_link_is_refused() -> void:
 	var s := _world(2)
 	if not check_eq((s.bunkers as Array).size(), 2, "two bunkers"):
 		return
@@ -322,13 +431,12 @@ func test_held_then_its_start_bunker_is_destroyed_stays_stopped_and_named() -> v
 	if job.is_empty():
 		return
 	_run(w, 3000, func(): return _phase(w, job.tid) == "in_link")
-	var link: Dictionary = w.sys_state.network13.links[lid]
-	check_eq(Links13.cut(w, lid, "cave_in", int(link.length) - 1), "", "a cave-in ahead of the IFV")
-	_run(w, 5)
-	var a_name := Network13.bunker_name(w, int(a.id))
-	w.destroy(int(a.id), "test", 1)
-	_run(w, 700)   # more than two CUT_WAIT_TICKS
-	var trip: Dictionary = w.sys_state.network13.trips.get(job.tid, {})
-	check_eq(String(trip.get("phase", "")), "held", "it stays stopped in the link")
-	check(a_name in String(trip.get("reason", "")), "the reason names the destroyed bunker (got '%s')" % trip.get("reason", ""))
+	w.destroy(int(b.id), "test", 1)
+	var link: Dictionary = w.sys_state.network13.links.get(lid, {})
+	check_eq(String(link.get("state", "")), "severed", "the link is severed while the vehicle is inside")
+	check(Links13.cut(w, lid, "cave_in") != "", "a cave-in on a severed link is refused")
+	check(not link.has("cut"), "no cut was recorded")
+	_run(w, 3000, func(): return not w.sys_state.network13.trips.has(job.tid))
+	check(not Floor11.find_unit(a, job.vid).is_empty(), "the vehicle came home")
+	check(not w.sys_state.network13.links.has(lid), "the link is lost")
 	check_eq(first_error, "", "count_check clean on every tick")
