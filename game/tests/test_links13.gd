@@ -390,3 +390,139 @@ func test_save_mid_bore_and_mid_lining() -> void:
 	_run(w2, 300)
 	check(link.has("lining"), "mid-lining")
 	_save_check(w2, "lining")
+
+
+# ---------------------------------------------------------------- fix round (BUGS B-002..B-006, CONTRACTS R14)
+## A borer put straight on a bunker's B1 (over the bay count; only to test refusals).
+func _extra_borer(w: SimWorld, entrance: Dictionary, def: String) -> int:
+	var id := w.spawn_unit(def, int(entrance.owner), entrance.pos)
+	var unit: Dictionary = w.entities[id]
+	w.entities.erase(id)
+	var floor: Dictionary = entrance.understrike_floors[0]
+	unit.ufp = Vector2(4.0, 10.0)
+	unit.ufloor = int(floor.id)
+	if not floor.has("vehicles"):
+		floor.vehicles = []
+	floor.vehicles.append(unit)
+	return id
+
+
+func _bore_until(w: SimWorld, link: Dictionary, tiles: int) -> void:
+	for i in 3000:
+		w.step()
+		if not link.has("bore") or (int(link.bore.done) >= tiles and String(link.bore.pause) == ""):
+			return
+
+
+func test_b003_a_trip_waiting_at_the_portal_does_not_keep_a_severed_link() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	var link := _open_link(s)
+	var uid := w.spawn_unit("ifv", 0, s.a.pos)
+	var unit: Dictionary = w.entities[uid]
+	w.entities.erase(uid)
+	var tid := w._new_id()
+	w.sys_state.network13.trips[tid] = {"id": tid, "owner": 0, "unit_id": uid, "from": int(s.b.id), "to": int(s.a.id),
+		"route": [int(link.id)], "leg": 0, "portal": s.pa, "phase": "at_portal", "pos": 0, "dir": -1, "step": 20,
+		"wait_until": 0, "reserve": {}, "reason": "Waiting at the portal: no free bay on B1.", "unit": unit}
+	w.destroy(int(s.b.id), "test", 1)
+	_run(w, 3)
+	check(not w.sys_state.network13.links.has(int(link.id)), "the severed link is erased: nobody is inside it")
+	check_eq(int(w.sys_state.network13.portals[s.pa].link), -1, "the live portal can be linked again")
+
+
+func test_b004_connect_again_never_steals_a_working_bore() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	var job := _connect(s)
+	if job.is_empty():
+		return
+	var link: Dictionary = w.sys_state.network13.links[job.lid]
+	_bore_until(w, link, 1)
+	var other := _extra_borer(w, s.a, LEVIATHAN)
+	check_eq(w.preview_command(_cmd("network13_connect", s.a, {"portal_id": s.pa, "vehicle_id": other})),
+		"The Leviathan is already boring this link.", "a second borer cannot take a working bore")
+	check_eq(w.preview_command(_cmd("network13_connect", s.a, {"portal_id": s.pa, "vehicle_id": job.vid})),
+		"The Leviathan is already boring this link.", "nor can the same order restart it")
+	var far := _extra_borer(w, s.b, LEVIATHAN)
+	check_eq(w.preview_command(_cmd("network13_connect", s.b, {"portal_id": s.pb, "vehicle_id": far})),
+		"This link is being bored from %s." % Network13.bunker_name(w, int(s.a.id)), "the other bunker cannot take it over")
+	check_eq(int(link.bore.from), int(s.pa), "the bore still runs from where it started")
+
+
+func test_b005_capture_during_a_bore_or_a_lining() -> void:
+	for captured in ["near", "far", "both"]:
+		var s := _scene()
+		if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+			return
+		var w: SimWorld = s.w
+		var job := _connect(s)
+		if job.is_empty():
+			return
+		var link: Dictionary = w.sys_state.network13.links[job.lid]
+		_bore_until(w, link, 1)
+		var name := Network13.bunker_name(w, int((s.b if captured == "far" else s.a).id))
+		w.factions[1].stock["ore"] = 500
+		if captured != "far":
+			s.a.owner = 1
+		if captured != "near":
+			s.b.owner = 1
+		var evs := _run(w, 3)
+		var failed := evs.filter(func(ev): return String(ev.type) == "Network13BoreFailed")
+		check_eq(failed.size(), 1, "%s captured: the first bore fails" % captured)
+		if failed.size() == 1:
+			check_eq(String(failed[0].reason), "%s was captured." % name, "%s captured: names the captured bunker" % captured)
+		_run(w, 100)
+		check_eq(int(w.factions[1].stock.ore), 500, "%s captured: the captor pays nothing" % captured)
+	# a lining whose bunker is captured is dropped
+	var s2 := _scene()
+	var w2: SimWorld = s2.w
+	var link2 := _open_link(s2)
+	var atlas := _park(w2, s2.b, ATLAS)
+	do_cmd(w2, 0, _cmd("network13_line_link", s2.b, {"link_id": int(link2.id), "vehicle_id": atlas}))
+	_run(w2, 200)
+	w2.factions[1].stock["ore"] = 500
+	s2.a.owner = 1
+	s2.b.owner = 1
+	_run(w2, 400)
+	check(not link2.has("lining"), "a captured lining is dropped")
+	check_eq(int(w2.factions[1].stock.ore), 500, "and the captor pays nothing")
+
+
+func test_b006_damage_to_a_blocked_link_collapses_it() -> void:
+	var s := _scene()
+	if not check(not s.is_empty() and int(s.pa) >= 0, "scene"):
+		return
+	var w: SimWorld = s.w
+	var link := _open_link(s)
+	check_eq(Links13.cut(w, int(link.id), "cave_in", 4), "", "cave-in")
+	do_cmd(w, 0, _cmd("network13_reopen_link", s.a, {"link_id": int(link.id)}))
+	check(link.has("clear"), "crews clearing")
+	Links13.damage(w, int(link.id), int(link.hp) + 10, "test")
+	check_eq([String(link.state), int(link.hp), int(link.cut.at), link.has("clear")], ["collapsed", 0, 4, false],
+		"collapsed, clearing stopped, the cut where it was")
+
+
+func test_b002_emergency_lift_does_not_count_a_vehicles_own_reservation() -> void:
+	var w := make_world({"network13": true})
+	var s := _scene()
+	var e: Dictionary = s.a
+	w = s.w
+	Understrike.setup_practice(w, e)
+	var floors: Array = e.understrike_floors
+	floors[0].vehicles = []
+	var unit := Understrike.park_practice_vehicle(w, e, floors[0], "ifv")
+	var tid := 424242
+	floors[2].net13_reserved = {tid: 2}   # B3: both arrival bays held for this very vehicle
+	unit.uorder = {"type": "move", "floor_id": int(floors[2].id), "target": Vector2(8.5, 2.6), "path": [], "phase": "lift", "net13_trip": tid}
+	var t := {"from": int(floors[0].id), "to": int(floors[2].id), "unit_ids": [int(unit.id)], "ticks": 1, "total": 100}
+	check(Floor11._engage_reserve(e, t), "the reserve engages")
+	check_eq(int(t.to), int(floors[2].id), "it unloads at the floor reserved for it")
+	floors[2].net13_reserved = {tid + 1: 2}   # held for another vehicle: this one may not unload there
+	var t2 := {"from": int(floors[0].id), "to": int(floors[2].id), "unit_ids": [int(unit.id)], "ticks": 1, "total": 100}
+	Floor11._engage_reserve(e, t2)
+	check(int(t2.to) != int(floors[2].id), "another trip's reservation still counts")

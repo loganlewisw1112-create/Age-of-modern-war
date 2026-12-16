@@ -933,17 +933,23 @@ static func _engage_reserve(entrance: Dictionary, t: Dictionary) -> bool:
 		return false
 	var pos := lerpf(float(fi), float(ti), 1.0 - float(t.ticks) / maxf(1.0, float(t.total)))
 	var vehicles := 0
+	var trips: Array = []   # G13 (B-002): trips of the vehicles on board; their own reservations do not count against them
 	for id in t.unit_ids:
 		var unit := find_unit(entrance, int(id))
 		if not unit.is_empty() and is_vehicle(entrance, unit):
 			vehicles += 1
+			if unit.get("uorder", {}).has("net13_trip"):
+				trips.append(int(unit.uorder.net13_trip))
 	var best := -1
 	var best_gap := INF
 	for i in range(mini(fi, ti), maxi(fi, ti) + 1):
 		var level: Dictionary = floors[i]
 		if not U.sector_operational(level):
 			continue
-		if i != fi and vehicle_capacity(level) - U.bays_used(level) - reserved_bays(level) < vehicles:
+		var own := 0
+		for tid in trips:
+			own += int(level.get("net13_reserved", {}).get(tid, 0))
+		if i != fi and vehicle_capacity(level) - U.bays_used(level) - (reserved_bays(level) - own) < vehicles:
 			continue
 		if absf(float(i) - pos) < best_gap:
 			best = i

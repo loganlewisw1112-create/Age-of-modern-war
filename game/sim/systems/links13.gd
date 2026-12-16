@@ -85,7 +85,15 @@ static func _validate_connect(w: SimWorld, cmd: Dictionary, entrance: Dictionary
 		return "Choose a finished portal in this bunker."
 	var link: Dictionary = net.links.get(int(portal.link), {})
 	var resume := not link.is_empty() and String(link.state) == "boring"
-	if not resume:
+	var vid := int(cmd.get("vehicle_id", -1))
+	if resume:   # R14: only from the bunker it started in, and only when paused or its borer is lost
+		var from_bunker := int(net.portals.get(int(link.bore.from), {}).get("bunker", -1))
+		if from_bunker != int(entrance.id):
+			return "This link is being bored from %s." % _name(w, from_bunker)
+		var borer := int(link.bore.borer)
+		if borer >= 0 and (borer != vid or String(link.bore.pause) == ""):
+			return "The Leviathan is already boring this link."
+	else:
 		var to: Dictionary = net.portals.get(int(cmd.get("to_portal_id", -1)), {})
 		var far: Dictionary = w.entities.get(int(to.get("bunker", -1)), {})
 		if to.is_empty() or far.is_empty() or int(far.owner) != int(entrance.owner):
@@ -94,7 +102,6 @@ static func _validate_connect(w: SimWorld, cmd: Dictionary, entrance: Dictionary
 			return "The two portals are in the same bunker."
 		if int(portal.link) >= 0 or int(to.link) >= 0:
 			return "That portal already has a link."
-	var vid := int(cmd.get("vehicle_id", -1))
 	if _borer_on(w, entrance, pid, vid, "gallery").is_empty():
 		return "Park a Leviathan-class borer on B%d, the portal's floor." % _b(w, pid)
 	if _busy(w, vid, link):
@@ -164,8 +171,8 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 			if link.is_empty():
 				link = _new_link(w, entrance, pid, int(cmd.to_portal_id))
 				w.emit("Network13BoreStarted", {"building_id": int(entrance.id), "link_id": int(link.id), "length": int(link.length)})
-			link.bore.borer = int(cmd.vehicle_id)   # a new bore, or a paused one resumed from `done`
-			link.bore.from = pid
+			link.bore.borer = int(cmd.vehicle_id)   # a new bore, or a paused one resumed from `done` (same bunker, R14)
+			link.bore.owner = int(entrance.owner)
 			_send_to_eye(w, entrance, pid, int(cmd.vehicle_id), "net13_bore", int(link.id))
 		"network13_line_link":
 			var link: Dictionary = net.links[int(cmd.link_id)]
@@ -174,6 +181,7 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 				link.lining = {"atlas": -1, "from": here, "done": 0, "ticks": int(Content13.rule("LINE_TICKS")), "pause": ""}
 			link.lining.atlas = int(cmd.vehicle_id)
 			link.lining.from = here
+			link.lining.owner = int(entrance.owner)
 			_send_to_eye(w, entrance, here, int(cmd.vehicle_id), "net13_line", int(link.id))
 		"network13_reopen_link":
 			var link: Dictionary = net.links[int(cmd.link_id)]
@@ -187,7 +195,7 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 			var at := int(link.get("cut", {}).get("at", int(link.length) / 2))
 			var span := [clampi(at - half, 0, last), clampi(at + half, 0, last)]
 			link.state = "boring"
-			link.bore = {"from": here, "borer": int(cmd.vehicle_id), "done": int(span[0]),
+			link.bore = {"from": here, "borer": int(cmd.vehicle_id), "owner": int(entrance.owner), "done": int(span[0]),
 				"ticks": int(Content13.rule("BORE_TICKS")), "pause": "", "span": span}
 			w.emit("Network13BoreStarted", {"building_id": int(entrance.id), "link_id": int(link.id),
 				"length": int(span[1]) - int(span[0]) + 1})
@@ -306,12 +314,18 @@ static func _tick_bore(w: SimWorld, link: Dictionary) -> void:
 	var near: Dictionary = w.entities.get(int(net.portals.get(int(bore.from), {}).get("bunker", -1)), {})
 	if near.is_empty():
 		return
-	if not bore.has("span"):   # a first bore fails when the far bunker changes hands (C6)
+	var owner := int(bore.get("owner", near.owner))
+	if not bore.has("span"):   # R14: a first bore fails when either end changes hands, naming the captured bunker
 		var far_pid := int(link.b) if int(link.a) == int(bore.from) else int(link.a)
 		var far: Dictionary = w.entities.get(int(net.portals.get(far_pid, {}).get("bunker", -1)), {})
-		if not far.is_empty() and int(far.owner) != int(near.owner):
-			_fail_bore(w, link, int(bore.from), "%s was captured." % _name(w, int(far.id)))
-			return
+		for end in [near, far]:
+			if not end.is_empty() and int(end.owner) != owner:
+				_fail_bore(w, link, int(bore.from), "%s was captured." % _name(w, int(end.id)))
+				return
+	elif int(near.owner) != owner:   # R14: a re-bore whose bunker changed hands is dropped; the link stays collapsed
+		link.erase("bore")
+		link.state = "collapsed"
+		return
 	var why := _job_check(w, bore, "borer", "net13_bore", int(link.id), "Leviathan", "Connect")
 	if why == "":
 		why = _work_tile(w, bore, int(Content13.rule("BORE_ORE")), int(Content13.rule("BORE_TICKS")), "network13_bore", int(near.owner))
@@ -355,6 +369,10 @@ static func _fail_bore(w: SimWorld, link: Dictionary, live_pid: int, reason: Str
 
 static func _tick_lining(w: SimWorld, link: Dictionary) -> void:
 	var lining: Dictionary = link.lining
+	var near: Dictionary = w.entities.get(int(_net(w).portals.get(int(lining.from), {}).get("bunker", -1)), {})
+	if near.is_empty() or int(near.owner) != int(lining.get("owner", near.get("owner", -1))):
+		link.erase("lining")   # R14: a lining whose bunker changed hands is dropped
+		return
 	var why := "Paused: the link is %s." % String(link.state) if String(link.state) != "open" else ""
 	if why == "":
 		why = _job_check(w, lining, "atlas", "net13_line", int(link.id), "Atlas", "Line Link")
@@ -389,11 +407,14 @@ static func _tick_clear(w: SimWorld, link: Dictionary) -> void:
 	w.emit("Network13LinkReopened", {"link_id": int(link.id)})
 
 
-## A severed link is erased once no trip names it; its live portal is free again (C6).
+## A severed link is erased once no trip is inside it; its live portal is free again (C6, R14).
 static func _tick_severed(w: SimWorld, link: Dictionary) -> void:
 	var trips: Dictionary = _net(w).trips
-	for tid in _sorted(trips):
-		if (trips[tid].get("route", []) as Array).has(int(link.id)):
+	for tid in _sorted(trips):   # R14: only trips INSIDE the link keep it (in_link, held, returning on this leg)
+		var trip: Dictionary = trips[tid]
+		var route: Array = trip.get("route", [])
+		var leg := int(trip.get("leg", 0))
+		if String(trip.phase) in ["in_link", "held", "returning"] and leg >= 0 and leg < route.size() and int(route[leg]) == int(link.id):
 			return
 	_lose(w, link)
 
@@ -564,7 +585,12 @@ static func damage(w: SimWorld, link_id: int, amount: int, _cause: String) -> vo
 		link.hp = maxi(1, int(link.hp))
 	elif int(link.hp) <= 0:
 		link.hp = 0
-		cut(w, link_id, "damage")
+		if String(link.state) == "blocked":   # R14: clearing stops, the cut stays where it is
+			link.erase("clear")
+			link.state = "collapsed"
+			w.emit("Network13LinkCut", {"link_id": link_id, "cause": "damage", "state": "collapsed", "at": int(link.cut.at)})
+		else:
+			cut(w, link_id, "damage")
 
 
 ## The bunker record's portals are already erased (Network13.on_entrance_destroyed) and Trips13 has run. A link that

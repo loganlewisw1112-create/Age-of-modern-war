@@ -477,7 +477,10 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 		var route := find_route(w, int(entrance.id), int(trip.to))
 		if route.is_empty() or not _ensure_bay(w, trip, unit, int(entrance.id), route):
 			var far := -1 if link.is_empty() else _other_end(link, int(trip.portal))
-			_end(w, trip, "cancelled", "The link to %s is %s." % [_name(w, int(net.portals.get(far, {}).get("bunker", trip.to))), _state_words(w, link)])
+			var far_name := _name(w, int(net.portals.get(far, {}).get("bunker", trip.to)))
+			if String(trip.get("dead_name", "")) != "":
+				far_name = String(trip.dead_name)   # the record of a destroyed bunker is gone
+			_end(w, trip, "cancelled", "The link to %s is %s." % [far_name if far_name != "" else "the other bunker", _state_words(w, link)])
 			return
 		trip.route = route
 		trip.leg = 0
@@ -553,6 +556,11 @@ static func _tick_held(w: SimWorld, trip: Dictionary) -> void:
 		return
 	if w.tick < int(trip.wait_until):
 		return
+	var back_end := int(link.a) if -int(trip.dir) < 0 else int(link.b)
+	if not net.portals.has(back_end):   # the end it would turn back to was destroyed: stay stopped, never bounce between a dead end and the cut
+		trip.wait_until = w.tick + _rule("CUT_WAIT_TICKS")
+		_say(w, trip, _dead_reason(trip))
+		return
 	trip.dir = -int(trip.dir)
 	trip.phase = "in_link" if _heading_out(trip, link) else "returning"
 	var why := "the link is blocked" if String(link.state) in ["blocked", "collapsed"] else "the way ahead is held by the enemy"
@@ -569,11 +577,11 @@ static func _at_end(w: SimWorld, trip: Dictionary, link: Dictionary) -> void:
 	var end := _far_end(trip, link)
 	var portal: Dictionary = net.portals.get(end, {})
 	if portal.is_empty():   # that bunker is gone: back toward the other end
-		_turn_from_dead(w, trip, link, end, "Turned back: the bunker at the far end is gone.")
+		_turn_from_dead(w, trip, link, end, _dead_reason(trip))
 		return
 	var entrance: Dictionary = w.entities.get(int(portal.bunker), {})
 	if entrance.is_empty():
-		_turn_from_dead(w, trip, link, end, "Turned back: the bunker at the far end is gone.")
+		_turn_from_dead(w, trip, link, end, _dead_reason(trip))
 		return
 	var floor := U._floor(entrance, int(portal.floor_id))
 	if int(entrance.owner) != int(trip.owner):
@@ -664,7 +672,7 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 		return
 	trip.to = here
 	trip.returned = true
-	if not String(trip.reason).begins_with("Turned back"):
+	if not String(trip.reason).begins_with("Turned back") and not String(trip.reason).ends_with("was destroyed."):   # keep the lost bunker's name
 		_say(w, trip, "Turned back: no open way to go on.", "Network13TripReturning")
 	_to_bay(w, trip, entrance, floor, here_portal)
 
@@ -837,6 +845,8 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 		if phase in ["to_portal", "to_bay"]:
 			if not Floor11.find_unit(entrance, int(trip.unit_id)).is_empty():
 				_end(w, trip, "lost", gone)   # G12 destroys the unit with the bunker (the Lost alert shows)
+			else:
+				_mark_dead_far_end(w, net, trip, id, name, gone)
 			continue
 		if phase == "at_portal":
 			if _dead_end(net, int(trip.portal), id):
@@ -859,9 +869,26 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 			_strand(w, trip, entrance.pos, killer, id)
 			continue
 		if dead_a or dead_b:
+			trip.dead_name = name   # the bunker's record is gone later: reasons keep its name
 			var dead := int(link.a) if dead_a else int(link.b)
 			if _far_end(trip, link) == dead:
 				_turn_from_dead(w, trip, link, dead, gone)
+
+
+static func _dead_reason(trip: Dictionary) -> String:
+	var dead := String(trip.get("dead_name", ""))
+	return ("%s was destroyed." % dead) if dead != "" else "The bunker was destroyed."
+
+
+## A trip still on its live floors whose destination or next link end just died keeps the dead bunker's name:
+## its record is gone by the time the trip reaches the portal (C7: it learns at the eye that the link is unusable).
+static func _mark_dead_far_end(w: SimWorld, net: Dictionary, trip: Dictionary, id: int, name: String, gone: String) -> void:
+	var link: Dictionary = net.links.get(_leg_link(trip), {})
+	var far_dead := not link.is_empty() and _dead_end(net, _other_end(link, int(trip.portal)), id)
+	if int(trip.to) != id and not far_dead:
+		return
+	trip.dead_name = name
+	_say(w, trip, gone)
 
 
 static func _dead_end(net: Dictionary, portal_id: int, entrance_id: int) -> bool:
