@@ -942,6 +942,34 @@ func test_b025_the_ones_that_cannot_go_are_named_in_one_message() -> void:
 	_free(hud)
 
 
+func test_b039_a_bay_refusal_says_how_many_bays_are_free_and_how_many_the_vehicle_needs() -> void:
+	var s := _link_scene()
+	if s.is_empty():
+		return
+	var w: SimWorld = s.w
+	var b: Dictionary = s.bunkers[1]
+	var floor: Dictionary = b.understrike_floors[0]
+	while SimWorld.UnderstrikeFloor11.arrival_free(floor) > 1:
+		_park(w, b, IFV)   # B1 of Bunker 2: one bay left
+	check_eq(SimWorld.UnderstrikeFloor11.arrival_free(floor), 1, "one bay is free on B1")
+	var lev := {"def": LEVIATHAN}
+	var ifv := {"def": IFV}
+	var to := int(b.id)
+	var pf := int(floor.id)
+	check_eq(Network13.bay_refusal(w, to, pf, lev), "Bunker 2 has 1 free vehicle bay on B1, its portal floor. The MB-10 Leviathan needs 2.",
+		"a two-bay machine with one bay free says so, and that it cannot use the other floors")
+	check_eq(Network13.bay_refusal(w, to, pf, ifv), "", "an IFV fits")
+	check_eq(Network13.bay_refusal(w, to, pf, lev, {pf: 1}), "Bunker 2 has no free vehicle bay on B1, its portal floor.", "the bay an earlier order of the press holds is not free")
+	# the Leviathan is judged on the portal floor only; a lift rider may use any floor of the bunker
+	var second: Dictionary = b.understrike_floors[1] if b.understrike_floors.size() > 1 else {}
+	if not second.is_empty():
+		var free2 := SimWorld.UnderstrikeFloor11.arrival_free(second)
+		var big := {"def": "a_mb_leviathan"}
+		var text := Network13.bay_refusal(w, to, pf, big)
+		check(text.contains("on B1, its portal floor") and text.contains("needs 2"), "never counts B2's %d free bays for a no-lift machine: %s" % [free2, text])
+	check(not Network13.bay_refusal(w, to, pf, lev).contains("no free"), "and never says none is free while one is")
+
+
 func test_b025_selection_over_two_bunkers_each_sends_from_its_own_bunker() -> void:
 	var s := _link_scene()
 	if s.is_empty():

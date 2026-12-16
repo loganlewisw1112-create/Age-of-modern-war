@@ -462,7 +462,7 @@ static func _lose(w: SimWorld, link: Dictionary) -> void:
 
 ## A finished portal wing: its record in sys_state.network13.portals (C3) and Network13PortalBuilt.
 static func on_portal_built(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dictionary) -> void:
-	if not w.sys_state.has(KEY):
+	if not w.sys_state.has(KEY) or not SimWorld.Network13.plays(w, int(entrance.owner)):   # B-037: no portal for a side that is not Modern Human
 		return
 	var portals: Dictionary = w.sys_state[KEY].portals
 	if portals.has(int(work.id)):

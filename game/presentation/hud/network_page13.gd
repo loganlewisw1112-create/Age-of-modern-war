@@ -588,7 +588,7 @@ static func plan_send_group(w: SimWorld, group: Array, to: int, issuer: int) -> 
 				held_bays = Trips13._bays(unit)
 				held_floor = _free_bay_floor(w.entities[to], int(net.portals[Trips13._last_portal(w, int(g.bunker), route)].floor_id), held_bays, Trips13._lift_ok(unit), taken)
 				if held_floor < 0:
-					reason = "%s has no free vehicle bay." % Network13.bunker_name(w, to)
+					reason = Network13.bay_refusal(w, to, int(net.portals[Trips13._last_portal(w, int(g.bunker), route)].floor_id), unit, taken)
 		if reason == "":
 			plan.orders.append(cmd)
 			plan.names.append(String(g.name))

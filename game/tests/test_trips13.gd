@@ -10,6 +10,7 @@ const Network13 = preload("res://sim/systems/network13.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const SaveSystem = preload("res://sim/save_system.gd")
+const Works = preload("res://sim/systems/understrike_works11.gd")
 
 const LENGTH := 20
 
@@ -181,8 +182,8 @@ func test_two_trips_never_claim_one_bay() -> void:
 	# a Leviathan (2 bays, no lift) on the portal floor: only B1 may take it, and B1 has one bay
 	a.understrike_floors[0].vehicles = []
 	var lev := Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "a_mb_leviathan")
-	check_eq(w.preview_command(_send(w, a, lev, b)), "Bunker 2 has no free vehicle bay on B1, its portal floor.",
-		"a 2-bay no-lift send to a 1-free portal floor")
+	check_eq(w.preview_command(_send(w, a, lev, b)), "Bunker 2 has 1 free vehicle bay on B1, its portal floor. The MB-10 Leviathan needs 2.",
+		"a 2-bay no-lift send to a 1-free portal floor says what is free and what it needs (B-039)")
 	a.understrike_floors[0].vehicles = [s.ifv]
 	var second := Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "ifv")
 	for f in [1, 2]:   # Bunker 2's other floors full
@@ -581,3 +582,377 @@ func test_save_while_standing_at_the_staging_point_turning() -> void:
 
 func test_save_while_drawn_into_the_mouth() -> void:
 	_save_at("drawn into the mouth", func(t): return String(t.phase) == "in_link" and t.has("entered"))
+
+
+# ---------------------------------------------------------------- fx8: B-032, the staging body clear of the lift at every portal position
+## Every machine that can ride a link, from the drawn-extent table.
+func _link_vehicles() -> Array:
+	var out: Array = []
+	for def in Trips13.HALF_LEN:
+		out.append(def)
+	return out
+
+
+## The staging body of `def` at every legal portal column 3..9: {x: {def: {at, clear}}}.
+func _stage_table() -> Dictionary:
+	var table := {}
+	for x in range(3, 10):
+		var w := _world()
+		var a := _bunker(w, false)
+		var pid := Links13.build_portal_now(w, a, a.understrike_floors[0], x)
+		table[x] = {"ok": pid >= 0}
+		if pid < 0:
+			continue
+		for def in _link_vehicles():
+			var u := {"id": 1, "def": def}
+			var at := Trips13.approach_point(w, pid, u)
+			table[x][def] = {"at": at, "clear": Trips13.stage_clear(w, pid, u, at)}
+	return table
+
+
+func test_staging_body_clear_of_lift_landing_stairs_and_walls_at_every_portal_position() -> void:
+	var table := _stage_table()
+	var lines: Array = []
+	for x in table:
+		check(bool(table[x].ok), "a portal can stand at column %d" % x)
+		for def in _link_vehicles():
+			if table[x].has(def) and not bool(table[x][def].clear):
+				lines.append("x=%d %s at %s" % [x, def, str(table[x][def].at)])
+	check_eq(lines, [], "no machine stages on the lift, its landing, the stairs or a wall at any portal column")
+
+
+func test_the_machine_that_waits_for_the_lift_is_never_bigger_than_the_clearance_assumes() -> void:
+	for def in Trips13.HALF_LEN:
+		var u := {"id": 1, "def": def}
+		if bool(Trips13._def(u).get("understrike_no_lift", false)):
+			continue
+		check(Trips13.body_radius(u) <= Trips13.WAIT_BODY, "%s can wait for the lift and its body (%.2f) fits WAIT_BODY" % [def, Trips13.body_radius(u)])
+	var lev := {"id": 1, "def": "a_mb_leviathan"}
+	check(Trips13.body_radius(lev) >= 2.08, "the Leviathan's turning circle (%.2f tiles) covers its 14.6 x 7.8 m model" % Trips13.body_radius(lev))
+
+
+## At every portal column no staging point is within reach of a vehicle waiting at the lift landing (any of the six places Floor11 stacks them).
+func test_staging_body_is_clear_of_every_place_a_vehicle_waits_for_the_lift() -> void:
+	var table := _stage_table()
+	for x in table:
+		for def in _link_vehicles():
+			if not table[x].has(def):
+				continue
+			var need := Trips13.body_radius({"id": 1, "def": def}) + Trips13.WAIT_BODY
+			for k in 6:
+				var wait: Vector2 = Floor11.LIFT_LANDING + Vector2((k % 3) * 0.4, (k % 2) * 0.5)
+				check((table[x][def].at as Vector2).distance_to(wait) >= need, "x=%d %s: stage %s is %.1f tiles from a waiter at %s" % [x, def, str(table[x][def].at), need, str(wait)])
+
+
+## West zone: no portal can stand there (north wall only), so the west axis is never used.
+func test_a_portal_cannot_be_planned_behind_the_west_wall() -> void:
+	var w := _world()
+	var a := _bunker(w, false)
+	var cmd := {"type": "understrike_works", "issuer": 0, "building_id": int(a.id), "floor_id": int(a.understrike_floors[0].id), "kind": "wing",
+		"template": "portal", "x": -6, "y": 3}
+	var plan := Works.plan(w, a, a.understrike_floors[0], cmd)
+	check(String(plan.error) != "", "a portal at x -6, y 3 (west zone) is refused: %s" % String(plan.error))
+
+
+## One machine sent from every legal portal column: through approach, turn and final into the link without a cancel, on walkable
+## floor all the way, and standing clear at its turning point.
+func _drive_probe(def: String, x: int) -> Dictionary:
+	var w := _world()
+	var a := _bunker(w, false)
+	var b := _bunker(w, false)
+	var fa: Dictionary = a.understrike_floors[0]
+	var pa := Links13.build_portal_now(w, a, fa, x)
+	var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], 3)
+	_link(w, pa, pb)
+	var u := Understrike.park_practice_vehicle(w, a, fa, def)
+	if u.is_empty() or w.preview_command(_send(w, a, u, b)) != "":
+		return {"skip": true}
+	w.submit(_send(w, a, u, b))
+	var out := {"stages": {}, "off_floor": 0, "turn_unclear": 0, "reached": false, "cancel": 0}
+	for i in 3000:
+		w.step()
+		out.cancel += w.events.filter(func(ev): return String(ev.type) == "Network13TripEnded" and String(ev.result) in ["cancelled", "lost"]).size()
+		var trip := _only_trip(w)
+		if trip.is_empty():
+			break
+		out.stages[String(trip.get("stage", ""))] = true
+		if String(trip.phase) == "in_link":
+			out.reached = true
+			break
+		var p: Vector2 = u.get("ufp", Vector2.ZERO)
+		if String(trip.phase) == "to_portal" and int(Floor11.floor_of(a, u).get("id", -1)) == int(fa.id) \
+				and not Floor11.walkable(fa, Vector2i(floori(p.x), floori(p.y))):
+			out.off_floor += 1
+		if String(trip.get("stage", "")) == "turn" and not Trips13.stage_clear(w, pa, u, p):
+			out.turn_unclear += 1
+	return out
+
+
+func test_every_machine_gets_through_every_portal_column_on_walkable_floor_and_turns_clear() -> void:
+	for x in range(3, 10):
+		for def in ["ifv", "a_mb_atlas", "a_mb_leviathan"]:
+			var r := _drive_probe(def, x)
+			if r.has("skip"):
+				continue
+			var tag := "%s at column %d" % [def, x]
+			check(bool(r.reached), "%s: reaches the link (stages %s, %d cancelled)" % [tag, str(r.stages.keys()), int(r.cancel)])
+			check_eq(int(r.off_floor), 0, "%s: never off walkable floor on the way" % tag)
+			check_eq(int(r.turn_unclear), 0, "%s: clear of lift, landing, stairs and walls on every tick of the turn" % tag)
+
+
+# ---------------------------------------------------------------- fx8: B-033, a closed way to the turning point has its own reason
+## A (practice Atlas on B1) with a portal at column 3; the Atlas is ordered into the module room, the blast doors are sealed with it
+## inside, and then it is sent. Every step is a command the player can give. {w, a, b, atlas, events}
+func _sealed_in_room_trip() -> Dictionary:
+	var w := _world()
+	var a := _bunker(w, false)
+	var b := _bunker(w, false)
+	var fa: Dictionary = a.understrike_floors[0]
+	var pa := Links13.build_portal_now(w, a, fa, 3)
+	var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], 3)
+	_link(w, pa, pb)
+	var atlas := Understrike.park_practice_vehicle(w, a, fa, "a_mb_atlas")
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(atlas.id)], "floor_id": int(fa.id),
+		"order": "move", "target_x": 12.5, "target_y": 10.5})
+	w.run_ticks(400)
+	w.submit({"type": "understrike_lockdown", "issuer": 0, "building_id": int(a.id), "floor_id": int(fa.id)})
+	w.run_ticks(2)
+	return {"w": w, "a": a, "b": b, "atlas": atlas, "fa": fa}
+
+
+func test_a_trip_sealed_in_the_module_room_ends_with_the_reason_not_new_orders() -> void:
+	var s := _sealed_in_room_trip()
+	var w: SimWorld = s.w
+	var atlas: Dictionary = s.atlas
+	if not check(Floor11.in_room(atlas.get("ufp", Vector2.ZERO)) and Floor11.locked(s.fa), "the Atlas stands in the sealed module room at %s" % str(atlas.get("ufp"))):
+		return
+	var refusal := w.preview_command(_send(w, s.a, atlas, s.b))
+	if refusal != "":
+		check(false, "the send is refused (%s): the case is not reachable by commands, test by state instead" % refusal)
+		return
+	w.submit(_send(w, s.a, atlas, s.b))
+	var events: Array = []
+	for i in 600:
+		w.step()
+		events.append_array(w.events)
+	var ended := _events(events, "Network13TripEnded")
+	check_eq(ended.size(), 1, "the trip ended once")
+	if not ended.is_empty():
+		check_eq(String(ended[0].result), "cancelled", "it was cancelled")
+		check(String(ended[0].reason).find("turning point") >= 0 and String(ended[0].reason).find("sealed") >= 0, "the reason says what blocks it: %s" % String(ended[0].reason))
+		check(String(ended[0].reason) != "New orders given.", "not the words for new orders")
+
+
+func test_save_while_driving_to_the_staging_point() -> void:
+	_save_at("driving to the staging point", func(t): return String(t.get("stage", "")) == "approach")
+
+
+func test_save_while_driving_the_last_run_to_the_eye() -> void:
+	_save_at("driving the last run to the eye", func(t): return String(t.get("stage", "")) == "final")
+
+
+## A save made by the old code sent the vehicle to the old staging point; the new point is elsewhere. It must arrive there, be
+## sent on to the new point and finish, not be cancelled for "new orders".
+func test_a_save_heading_for_the_old_staging_point_is_sent_on_to_the_new_one() -> void:
+	var w := _world()
+	var s := _pair(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var atlas := Understrike.park_practice_vehicle(w, s.a, s.a.understrike_floors[0], "a_mb_atlas")
+	s.a.understrike_floors[0].vehicles.erase(s.ifv)
+	w.submit(_send(w, s.a, atlas, s.b))
+	w.run_ticks(2)
+	var old := Links13.eye(w, s.pa) + Vector2(0, 2.0 * Trips13.half_len(atlas) + 0.5 + Trips13.EMERGE_CLEAR)
+	check(old.distance_to(Trips13.approach_point(w, s.pa, atlas)) > 1.0, "the new staging point %s is not the old one %s" % [str(Trips13.approach_point(w, s.pa, atlas)), str(old)])
+	atlas.uorder.target = old
+	atlas.uorder.path = []
+	atlas.uorder.phase = "plan"
+	var events: Array = []
+	var reached := false
+	for i in 3000:
+		w.step()
+		events.append_array(w.events)
+		var trip := _only_trip(w)
+		if not trip.is_empty() and String(trip.phase) == "in_link":
+			reached = true
+			break
+	check(reached, "the trip reaches the link")
+	check_eq(_events(events, "Network13TripEnded").size(), 0, "no trip ended on the way")
+
+
+# ---------------------------------------------------------------- fx8: B-007 root, a re-bored link still has its cut (R16)
+## A collapsed link being re-bored has state "boring" while link.cut is still there (links13.gd, the re-bore command and _bore_done):
+## a trip inside it must still stop before the cut and say why, not drive through the span that is not bored yet.
+func test_a_trip_stops_at_the_cut_of_a_link_that_is_being_re_bored() -> void:
+	var w := _world()
+	var s := _pair(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	w.submit(_send(w, s.a, s.ifv, s.b))
+	var trip := {}
+	for i in 3000:
+		w.step()
+		trip = _only_trip(w)
+		if trip.is_empty() or String(trip.phase) == "in_link":
+			break
+	if not check(not trip.is_empty() and String(trip.phase) == "in_link", "the trip is inside the link"):
+		return
+	var link: Dictionary = w.sys_state.network13.links[int(s.lid)]
+	trip.pos = 8000
+	link.cut = {"at": 10, "cause": "collapse"}
+	link.state = "boring"
+	link.bore = {"from": int(link.a), "borer": -1, "owner": 0, "done": 9, "ticks": 100000, "pause": "", "span": [9, 11]}
+	w.step()
+	check_eq(String(trip.phase), "held", "it holds before the cut while the link is re-bored")
+	check(String(trip.reason).find("blocked ahead") >= 0, "and says why: %s" % String(trip.reason))
+	check(int(trip.pos) <= 10000, "it is still short of the cut (pos %d)" % int(trip.pos))
+
+
+# ---------------------------------------------------------------- A22: nothing drives through a machine waiting or turning in the chamber
+## A big machine on A's B1 (it fills both bays, so an arriving IFV takes a bay on B2) and an IFV on B's B2. `gap` ticks separate the two
+## sends: gap >= 0 sends the big machine first and the IFV `gap` ticks later (the IFV comes out of A's mouth while the big one waits or turns);
+## gap < 0 sends the IFV first (the big one sets off while the IFV is on the lane). `third`: a second IFV leaves A behind the big one.
+## `cancel_at`: the big one's trip is cancelled that many ticks after its send, when it can still be (-1: never).
+## Returns {worst: deepest overlap of two moving bodies on A's floors, both trips done, count errors, stage_with_arrival: ticks the big one was
+## in the chamber (y < 0) with the IFV already on A's floor, setoff_on_lane: the big one started while the IFV was still on its way in,
+## passed_parked: closest the IFV came to the big one while that was still in its bay, ticks, refusals}.
+func _chamber_run(def: String, gap: int, third := false, cancel_at := -1) -> Dictionary:
+	var w := _world()
+	var s := _pair(w)
+	if s.is_empty():
+		return {"skip": true}
+	var fa: Dictionary = s.a.understrike_floors[0]
+	fa.vehicles.erase(s.ifv)
+	var big := Understrike.park_practice_vehicle(w, s.a, fa, def)
+	var ifv_b := Understrike.park_practice_vehicle(w, s.b, s.b.understrike_floors[1], "ifv")
+	var ifv_a: Dictionary = {}
+	if third:
+		ifv_a = Understrike.park_practice_vehicle(w, s.a, s.a.understrike_floors[1], "ifv")
+	if big.is_empty() or ifv_b.is_empty() or (third and ifv_a.is_empty()):
+		return {"skip": true}
+	var t_big := maxi(0, -gap)
+	var t_ifv := maxi(0, gap)
+	var bay_start: Vector2 = big.get("ufp", Vector2.ZERO)
+	var refusals: Array = []
+	var worst := 0.0
+	var hall_worst := 0.0
+	var stage_with_arrival := 0
+	var setoff_on_lane := false
+	var passed := 99.0
+	var big_trip := -1
+	var cancel_refusal := "-"
+	var cancelled := false
+	var errors: Array = []
+	var ticks := 0
+	var done := false
+	for i in 6000:
+		if i == t_big:
+			refusals.append(w.preview_command(_send(w, s.a, big, s.b)))
+			w.submit(_send(w, s.a, big, s.b))
+		if i == t_ifv:
+			refusals.append(w.preview_command(_send(w, s.b, ifv_b, s.a)))
+			w.submit(_send(w, s.b, ifv_b, s.a))
+		if third and i == t_big + 40:
+			refusals.append(w.preview_command(_send(w, s.a, ifv_a, s.b)))
+			w.submit(_send(w, s.a, ifv_a, s.b))
+		if cancel_at >= 0 and i == t_big + cancel_at and big_trip >= 0:
+			cancel_refusal = w.preview_command(_cancel(s.a, big_trip))
+			cancelled = cancel_refusal == ""
+			w.submit(_cancel(s.a, big_trip))
+		w.step()
+		ticks = i
+		for e in Network13.count_check(w):
+			errors.append(e)
+		var trips: Dictionary = w.sys_state.network13.trips
+		var phase_of := {}
+		for k in trips:
+			phase_of[int(trips[k].unit_id)] = String(trips[k].phase)
+			if int(trips[k].unit_id) == int(big.id):
+				big_trip = int(k)
+		var moving: Array = []
+		for u in [big, ifv_b, ifv_a]:
+			if u.is_empty():
+				continue
+			var p: Variant = _floor_pos(s.a, int(u.id))
+			if p == null or not phase_of.has(int(u.id)):
+				continue
+			if int(u.id) == int(big.id) and (p[1] as Vector2).distance_to(bay_start) < 0.05:
+				continue   # still in its bay: parked vehicles are G12's business, only measured below
+			moving.append([u, p])
+		for x in moving.size():
+			for y in range(x + 1, moving.size()):
+				var in_zone: bool = (moving[x][1][1] as Vector2).y < 0.5 and (moving[y][1][1] as Vector2).y < 0.5
+				if moving[x][1][0] == moving[y][1][0]:
+					var need := Trips13.body_radius(moving[x][0]) + Trips13.body_radius(moving[y][0])
+					var over: float = need - (moving[x][1][1] as Vector2).distance_to(moving[y][1][1])
+					if in_zone:
+						worst = maxf(worst, over)
+					else:
+						hall_worst = maxf(hall_worst, over)
+		var pb: Variant = _floor_pos(s.a, int(big.id))
+		var pi: Variant = _floor_pos(s.a, int(ifv_b.id))
+		if pb != null and pi != null:
+			if pb[0] == pi[0] and (pb[1] as Vector2).distance_to(bay_start) < 0.05:
+				passed = minf(passed, (pi[1] as Vector2).distance_to(bay_start))
+		var ti: Dictionary = {}
+		for k in trips:
+			if int(trips[k].unit_id) == int(ifv_b.id):
+				ti = trips[k]
+		var arriving: bool = not ti.is_empty() and (String(ti.phase) in ["at_portal", "to_bay"] or (String(ti.phase) == "in_link" and int(ti.pos) < 3000))
+		if pb != null and (pb[1] as Vector2).y < 0.0 and phase_of.has(int(big.id)) and arriving:
+			stage_with_arrival += 1
+		if i == t_big + 1 and arriving:
+			setoff_on_lane = true
+		if i > maxi(t_big, t_ifv) + 2 and trips.is_empty():
+			done = true
+			break
+	return {"worst": worst, "hall_worst": hall_worst, "done": done, "ticks": ticks, "errors": errors, "stage_with_arrival": stage_with_arrival,
+		"setoff_on_lane": setoff_on_lane, "passed_parked": passed, "cancelled": cancelled, "cancel_refusal": cancel_refusal, "refusals": refusals.filter(func(r): return r != "")}
+
+
+## Sweeps `gaps` and checks every run that was accepted. Returns {runs, staged: runs where the IFV was at the mouth or on the lane while the big
+## one was in the chamber, setoff: runs where the big one started with the IFV on its way in}.
+func _chamber_sweep(def: String, gaps: Array, third := false, cancel_at := -1) -> Dictionary:
+	var out := {"runs": 0, "staged": 0, "setoff": 0, "hall": 0.0, "cancelled": 0}
+	for gap in gaps:
+		var r := _chamber_run(def, int(gap), third, cancel_at)
+		if r.has("skip"):
+			continue
+		var tag := "%s, gap %d, third %s, cancel %d" % [def, int(gap), str(third), cancel_at]
+		for reason in r.refusals:
+			check(String(reason).begins_with("Bunker 2 has no free vehicle bay"), "%s: only a full bay may refuse a send (%s)" % [tag, String(reason)])
+		if not r.refusals.is_empty():
+			continue
+		out.runs += 1
+		out.staged += 1 if int(r.stage_with_arrival) > 0 else 0
+		out.setoff += 1 if bool(r.setoff_on_lane) else 0
+		out.cancelled += 1 if bool(r.cancelled) else 0
+		out.hall = maxf(float(out.hall), float(r.hall_worst))
+		check(float(r.worst) <= 0.0, "%s: no two bodies overlap in the chamber or on the lane (worst %.2f tiles)" % [tag, float(r.worst)])
+		check(bool(r.done), "%s: both trips finished, no deadlock (tick %d)" % [tag, int(r.ticks)])
+		check_eq(r.errors, [], "%s: count check clean" % tag)
+	return out
+
+
+const CHAMBER_GAPS := [-300, -260, -220, -200, -160, -140, -60, 0, 100, 300, 340, 400]
+
+
+func test_nothing_drives_through_a_machine_turning_in_the_chamber_and_both_trips_finish() -> void:
+	var r := _chamber_sweep("a_mb_leviathan", CHAMBER_GAPS)
+	check(int(r.runs) >= 9, "the sweep ran (%d runs)" % int(r.runs))
+	check(int(r.staged) >= 3, "an arrival was at the mouth or on the lane while the Leviathan staged in the chamber (%d runs)" % int(r.staged))
+	check(int(r.setoff) >= 3, "the Leviathan set off while an arrival was on its way in (%d runs)" % int(r.setoff))
+	var atlas := _chamber_sweep("a_mb_atlas", [-200, -160, 0, 300])
+	check(int(atlas.runs) >= 3, "the Atlas sweep ran (%d runs)" % int(atlas.runs))
+
+
+func test_three_vehicles_through_one_portal_all_finish() -> void:
+	var r := _chamber_sweep("a_mb_leviathan", [-200, -160, 0, 300], true)
+	check(int(r.runs) >= 3, "three-vehicle sweep ran (%d runs)" % int(r.runs))
+
+
+func test_a_stager_cancelled_while_an_arrival_waits_lets_it_in() -> void:
+	for at in [10, 40, 80, 120]:
+		var r := _chamber_sweep("a_mb_leviathan", [-160, -200], false, int(at))
+		check(int(r.runs) >= 1, "cancel at %d: the sweep ran" % int(at))
+		check(int(r.cancelled) >= 1, "cancel at %d: the cancel was accepted in %d runs" % [int(at), int(r.cancelled)])

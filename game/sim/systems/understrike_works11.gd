@@ -541,7 +541,7 @@ static func _start(w: SimWorld, entrance: Dictionary, floor: Dictionary, p: Dict
 
 
 ## Withdraw an unfinished work: what has been dug stays as a plain passage, the undug tiles are refunded.
-static func _cancel(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dictionary, fid: int) -> void:
+static func _cancel(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dictionary, fid: int, refund := true) -> void:
 	var pairs: Array = [[floor, work]]
 	if work.has("link"):
 		for other in entrance.understrike_floors:
@@ -552,7 +552,7 @@ static func _cancel(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: 
 		var f: Dictionary = pair[0]
 		var item: Dictionary = pair[1]
 		var undug := (item.cells as Array).size() - int(item.done)
-		if undug > 0:
+		if undug > 0 and refund:
 			w.credit(fid, _sum({}, CELL_COST, undug), "understrike_works_refund")
 		item.cells = (item.cells as Array).slice(0, int(item.done))
 		item.doors = (item.doors as Array).filter(func(c): return (item.cells as Array).has(c))
@@ -569,8 +569,19 @@ static func _cancel(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: 
 	w.emit("UnderstrikeWorkCancelled", {"building_id": entrance.id, "floor_id": floor.id})
 
 
+## G13 (B-037): a side that is not Modern Human cannot finish a G13 asset another side began, nor cancel it for a refund.
+## The unfinished work is withdrawn as a plain passage (what was dug stays), nothing is registered and nothing is paid back.
+static func _forfeit_g13_works(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	if not w.sys_state.has("network13") or SimWorld.Network13.plays(w, int(entrance.owner)):
+		return
+	for work in (floor.get("works", []) as Array).duplicate():
+		if Content13.is_g13_template(String(work.template)) and String(work.state) != "done":
+			_cancel(w, entrance, floor, work, int(entrance.owner), false)
+
+
 # ---------------------------------------------------------------- tick
 static func tick_floor(w: SimWorld, entrance: Dictionary, floor: Dictionary, powered: bool) -> void:
+	_forfeit_g13_works(w, entrance, floor)
 	if not powered or not U.sector_operational(floor) or floor.has("raid"):
 		return
 	var b: Dictionary = floor.get("blockage", {})

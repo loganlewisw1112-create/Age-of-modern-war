@@ -169,6 +169,75 @@ func test_there_is_no_bunker_cap() -> void:
 	check(not _entrance(w, 0).is_empty(), "and a thirteenth is placed by the same rules")
 
 
+## B-040 / NET-02: with a bunker already standing, the real Build order for another is refused only for geology (ground),
+## cost, technology (stage) or territory (build range), each in its own words, and accepted when none applies.
+func test_a_second_bunker_is_refused_only_for_geology_cost_technology_or_territory() -> void:
+	var w := _on_world()
+	var first := _entrance(w, 0)
+	if not check(not first.is_empty(), "the first bunker stands"):
+		return
+	var engineer := -1
+	for id in _sorted_ids(w):
+		var e: Dictionary = w.entities[id]
+		if String(e.get("kind", "")) == "unit" and int(e.owner) == 0 and bool(Content.unit(String(e.def)).get("can_build", false)):
+			engineer = int(id)
+			break
+	if not check(engineer >= 0, "an engineer"):
+		return
+	w.credit(0, {"credits": 100000, "ore": 10000, "timber": 10000}, "test")
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var site := Vector2i(-1, -1)
+	for ring in [4, 6, 8, 10]:
+		for cell in Construction.ring_cells(hq.cell, int(hq.size), ring):
+			if site.x < 0 and Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty():
+				site = cell
+	if not check(site.x >= 0, "a legal site for the second"):
+		return
+	var build := func(origin: Vector2i) -> String:
+		return w.preview_command({"type": "build", "issuer": 0, "unit_ids": [engineer], "def": Understrike.ENTRANCE, "origin": origin})
+	check_eq(build.call(site), "", "a second bunker is accepted when nothing in the four classes applies")
+	var banned := ["already", "only one", "one bunker", "limit", "maximum", "cap"]
+	var cases := {}   # class -> [reason]
+	# technology: a low stage
+	w.factions[0].stage = 1
+	cases["technology"] = build.call(site)
+	w.factions[0].stage = 8
+	# geology: water under the footprint
+	var idx := site.y * int(w.map.w) + site.x
+	var kept: int = w.map.terrain[idx]
+	w.map.terrain[idx] = Terrain.WATER
+	cases["geology"] = build.call(site)
+	w.map.terrain[idx] = kept
+	# cost: no credits
+	var stock := (w.factions[0].stock as Dictionary).duplicate()
+	for k in stock:
+		w.factions[0].stock[k] = 0
+	cases["cost"] = build.call(site)
+	w.factions[0].stock = stock
+	# territory: far from every building of the side
+	var far := Vector2i(int(w.map.w) - 8, int(w.map.h) - 8)
+	for dy in 3:
+		for dx in 3:
+			w.map.terrain[(far.y + dy) * int(w.map.w) + far.x + dx] = Terrain.GRASS
+			w.fog[0].explored[(far.y + dy) * int(w.map.w) + far.x + dx] = 1   # seen, so only the range is in question
+	cases["territory"] = build.call(far)
+	var wanted := {"technology": "Requires Stage", "geology": "Cannot build on water", "cost": "", "territory": "Too far from your base"}
+	for cls in cases:
+		var reason := String(cases[cls])
+		check(reason != "", "%s: refused" % cls)
+		if wanted[cls] != "":
+			check(reason.contains(String(wanted[cls])), "%s: in its own words (%s)" % [cls, reason])
+		for word in banned:
+			check(not reason.to_lower().contains(word) or cls == "cost", "%s: no count rule in '%s' (%s)" % [cls, reason, word])
+	check(not String(cases.cost).contains("Stage") and not String(cases.cost).contains("Too far"), "cost: the reason is about what is missing (%s)" % cases.cost)
+
+
+func _sorted_ids(w: SimWorld) -> Array:
+	var ids: Array = w.entities.keys()
+	ids.sort()
+	return ids
+
+
 # ---------------------------------------------------------------- vehicle spaces (C8)
 func test_a_side_of_another_faction_that_captured_a_bunker_sees_no_network() -> void:   # B-008
 	var w := _on_world()

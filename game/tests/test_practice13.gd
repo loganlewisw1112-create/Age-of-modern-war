@@ -147,6 +147,32 @@ func test_g13_off_adds_nothing() -> void:
 
 
 
+func test_b038_bunker_b_goes_through_the_placement_check_of_a_real_build() -> void:
+	var Construction = load("res://sim/systems/construction.gd")
+	var w := make_world({"network13": true})
+	w.fog.clear()   # the practice is built before the fog is first drawn
+	w.factions[0].stage = Practice13.STAGE
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var a: Dictionary = w.entities[w.spawn_building(Understrike.ENTRANCE, 0, hq.cell + Vector2i(9, 3), true)]
+	# the plain search's first spot here is (hq + (-7, -11)); take it out with one water tile, so the next one is far
+	# from every building of the side, where a real build is refused: "Too far from your base"
+	var first: Vector2i = hq.cell + Vector2i(-7, -11)
+	w.map.terrain[(first.y + 1) * int(w.map.w) + first.x + 1] = Terrain.WATER
+	var far: Vector2i = first + Vector2i(32, 0)
+	check_eq(Construction.placement_error(w, 0, Understrike.ENTRANCE, far).substr(0, 17), "Too far from your", "a real build is refused at %s, which is a free, clean spot" % str(far))
+	var b: Dictionary = Practice13._bunker_b(w, 0, a)
+	if not check(not b.is_empty(), "Bunker B is built"):
+		return
+	check(b.cell != far, "not at the spot a real build is refused (it is at %s)" % str(b.cell))
+	var apart := absi(a.cell.x - b.cell.x) + absi(a.cell.y - b.cell.y)
+	check(apart >= Practice13.MIN_APART and apart <= Practice13.MAX_APART, "%d tiles from A" % apart)
+	var near := false
+	for other in w.buildings_of(0):
+		if int(other.id) != int(b.id) and (Vector2(b.cell) + Vector2(1.5, 1.5)).distance_to(Vector2(other.pos)) <= Construction.MAX_BUILD_RANGE:
+			near = true
+	check(near, "it is within build range of a building of the side, as a real build must be")
+
+
 # ---------------------------------------------------------------- the cave-in rule
 func test_cave_in_fires_on_the_second_trip_only() -> void:
 	var w := _world()

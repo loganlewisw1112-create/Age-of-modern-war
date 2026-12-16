@@ -314,9 +314,7 @@ static func _send_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 	var dest: Dictionary = w.entities[to]
 	var arrive_floor := int(net.portals[_last_portal(w, int(entrance.id), route)].floor_id)
 	if _pick_bay(dest, arrive_floor, _bays(unit), _lift_ok(unit)).is_empty():
-		if not _lift_ok(unit):
-			return "%s has no free vehicle bay on %s, its portal floor." % [_name(w, to), _b(dest, arrive_floor)]
-		return "%s has no free vehicle bay." % _name(w, to)
+		return SimWorld.Network13.bay_refusal(w, to, arrive_floor, unit)   # B-039: says how many bays are free and how many it needs
 	return ""
 
 
@@ -404,11 +402,88 @@ static func _order_to_eye(w: SimWorld, trip: Dictionary, unit: Dictionary) -> vo
 		"path": [], "phase": "plan", "net13_trip": int(trip.id)}
 
 
-## Where a vehicle stops to turn toward the mouth: on the axis through the eye, a full body length plus the ring's clearance out, so
-## its nose is never within half a length of the ring while it turns.
+## Free floor kept all round a turning body, tiles; how far the staging point moves out along the axis in one try; the largest
+## machine that can wait for the lift (a one-bay machine: the Leviathan cannot use it).
+const STAGE_CLEAR := 0.15
+const STAGE_STEP := 0.25
+const STAGE_MAX := 16.0
+const WAIT_BODY := 1.6
+const WAIT_ZONE := Vector2(0.8, 0.5)   # waiting vehicles stand at LIFT_LANDING + up to this (Floor11._landing)
+
+
+## Radius of the circle a vehicle sweeps when it turns on the spot, tiles from the centre of its body. Physical, not the drawn reach
+## HALF_LEN: a hull of (1.2 + bays) x bays tiles (the Leviathan's model is 14.6 x 7.8 m = 3.65 x 1.95 tiles), plus a margin; never
+## less than 0.55 of the drawn reach. An estimate for every machine but the Leviathan, which was checked against its model.
+static func body_radius(unit: Dictionary) -> float:
+	var bays := float(_bays(unit))
+	return maxf(0.5 * Vector2(1.2 + bays, bays).length() + 0.3, 0.55 * half_len(unit))
+
+
+## Where a vehicle stops to turn toward the mouth: on the axis through the eye, a full body length plus the ring's clearance out
+## (the nose is never within half a length of the ring), or the nearest point of the axis to that where the whole turning body is on walkable
+## floor clear of the lift, the vehicles waiting for it, the stairs and the module room's walls (B-032). If no point of the axis is
+## clear (`stage_clear` says so) it stays at the first one.
 static func approach_point(w: SimWorld, portal_id: int, unit: Dictionary) -> Vector2:
 	var out := Vector2(1, 0) if portal_zone(w, portal_id) == "w" else Vector2(0, 1)
-	return SimWorld.Network13.Links13.eye(w, portal_id) + out * (2.0 * half_len(unit) + 0.5 + EMERGE_CLEAR)
+	var eye := SimWorld.Network13.Links13.eye(w, portal_id)
+	var base := 2.0 * half_len(unit) + 0.5 + EMERGE_CLEAR
+	var floor := _portal_floor(w, portal_id)
+	if floor.is_empty():
+		return eye + out * base
+	var grid := Floor11._grid(floor)
+	var door := _door_span(floor, portal_id, out)
+	var radius := body_radius(unit)
+	var nearest := EMERGE_CLEAR + radius + STAGE_CLEAR   # closer than this the turning body crosses the ring's plane
+	var k := 0
+	while base + k * STAGE_STEP <= STAGE_MAX or base - k * STAGE_STEP >= nearest:
+		for d in [base + k * STAGE_STEP, base - k * STAGE_STEP]:
+			if d <= STAGE_MAX and d >= nearest and _stage_clear(grid, eye + out * d, radius, out, door):
+				return eye + out * d
+		k += 1
+	return eye + out * base
+
+
+## True when a vehicle of this size can stand and turn at `at` on the portal's floor.
+static func stage_clear(w: SimWorld, portal_id: int, unit: Dictionary, at: Vector2) -> bool:
+	var floor := _portal_floor(w, portal_id)
+	if floor.is_empty():
+		return false
+	var out := Vector2(1, 0) if portal_zone(w, portal_id) == "w" else Vector2(0, 1)
+	return _stage_clear(Floor11._grid(floor), at, body_radius(unit), out, _door_span(floor, portal_id, out))
+
+
+## The door of the portal wing across the axis: [low, high] along the wall, tiles.
+static func _door_span(floor: Dictionary, portal_id: int, out: Vector2) -> Vector2:
+	var work := Works.find_work(floor, portal_id)
+	var low := 99999.0
+	var high := -99999.0
+	for c in work.get("doors", []):
+		var across := float((c as Vector2i).x if out.y > 0.5 else (c as Vector2i).y)
+		low = minf(low, across)
+		high = maxf(high, across + 1.0)
+	return Vector2(low, high)
+
+
+static func _stage_clear(grid: Dictionary, at: Vector2, radius: float, out: Vector2, door: Vector2) -> bool:
+	var r := radius + STAGE_CLEAR
+	var along := at.dot(out)
+	var across := at.y if out.x > 0.5 else at.x
+	if along - r < 0.0 and along + r > 0.0:   # straddles the hall wall: only through the door, and its chord must fit in it
+		var half := sqrt(maxf(0.0, r * r - along * along))
+		if across - half < door.x or across + half > door.y:
+			return false
+	for cy in range(floori(at.y - r), floori(at.y + r) + 1):
+		for cx in range(floori(at.x - r), floori(at.x + r) + 1):
+			var near := Vector2(clampf(at.x, cx, cx + 1.0), clampf(at.y, cy, cy + 1.0))
+			if near.distance_to(at) < r and not Floor11._enter(grid, Vector2i(cx, cy), true):
+				return false
+	var room := Floor11.ROOM
+	for seg in [[Vector2(room.position), Vector2(Floor11.W, room.position.y)], [Vector2(room.position), Vector2(room.position.x, Floor11.D)]]:
+		if Geometry2D.get_closest_point_to_segment(at, seg[0], seg[1]).distance_to(at) < r:
+			return false
+	var wait := Vector2(clampf(at.x, Floor11.LIFT_LANDING.x, Floor11.LIFT_LANDING.x + WAIT_ZONE.x),
+		clampf(at.y, Floor11.LIFT_LANDING.y, Floor11.LIFT_LANDING.y + WAIT_ZONE.y))
+	return wait.distance_to(at) >= r + WAIT_BODY and Floor11.STAIR_LANDING.distance_to(at) >= r
 
 
 ## At the staging point: turn on the spot toward the mouth (the view turns the drawn facing at turn_rate), then order the straight
@@ -434,6 +509,28 @@ static func _approach_step(w: SimWorld, trip: Dictionary, unit: Dictionary, pflo
 	trip.erase("turn_until")
 	unit.uorder = {"type": "move", "floor_id": int(pfloor.id), "target": SimWorld.Network13.Links13.eye(w, pid), "path": [],
 		"phase": "plan", "net13_trip": int(trip.id)}
+	return true
+
+
+## The floor ended the vehicle's order away from where this trip wants it (B-033): its way to the staging point, or from there to
+## the eye, is closed or ends short of the point, or it came from a save made for a staging point that has since moved. Open way:
+## the order is given again. Closed: the trip ends and says what blocks it, not that someone gave new orders. True when it acted.
+static func _stopped_short(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit: Dictionary, pfloor: Dictionary) -> bool:
+	var stage := String(trip.get("stage", ""))
+	if (stage != "approach" and stage != "final") or int(Floor11.floor_of(entrance, unit).get("id", -1)) != int(pfloor.id):
+		return false
+	var pid := int(trip.portal)
+	var target := approach_point(w, pid, unit) if stage == "approach" else SimWorld.Network13.Links13.eye(w, pid)
+	var path := Floor11.find_path(pfloor, unit.ufp, target, true)
+	var why := ""
+	if path.is_empty():
+		why = "the blast doors are sealed" if Floor11.locked(pfloor) else "the way there is blocked"
+	elif (path.back() as Vector2).distance_to(target) > 1.0:
+		why = "there is no clear floor to stop on"
+	if why != "":
+		_end(w, trip, "cancelled", "The vehicle cannot reach its %s on %s: %s." % ["turning point in front of the portal" if stage == "approach" else "portal", _b(entrance, int(pfloor.id)), why])
+		return true
+	unit.uorder = {"type": "move", "floor_id": int(pfloor.id), "target": target, "path": [], "phase": "plan", "net13_trip": int(trip.id)}
 	return true
 
 
@@ -571,6 +668,8 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 	if not at_eye and _approach_step(w, trip, unit, pfloor):
 		return
 	var order: Dictionary = unit.get("uorder", {})
+	if not at_eye and order.is_empty() and _stopped_short(w, trip, entrance, unit, pfloor):
+		return
 	if int(order.get("net13_trip", -1)) != int(trip.id):
 		if not at_eye or not order.is_empty():   # floor11 erases uorder at the target: away from the eye it was re-ordered
 			_end(w, trip, "cancelled", "New orders given.")
@@ -687,6 +786,25 @@ static func _tick_held(w: SimWorld, trip: Dictionary) -> void:
 
 
 ## The trip reached the end of its link (pos at 0 or length * 1000).
+## A22: a vehicle coming out of the mouth must not drive through one that is turning or waiting in the portal's chamber or door. Returns the
+## words for a Waiting reason, or "" when the lane from the eye to the hall wall is clear of every other vehicle on a trip to this portal.
+static func _lane_busy(w: SimWorld, floor: Dictionary, end: int, unit: Dictionary) -> String:
+	var eye := SimWorld.Network13.Links13.eye(w, end)
+	var out := Vector2(1, 0) if portal_zone(w, end) == "w" else Vector2(0, 1)
+	var far := eye + out * (EMERGE_CLEAR + 4.4)   # to the hall wall: the chamber is 6 tiles deep, the eye 0.8 from its back face
+	var trips: Dictionary = _net(w).trips
+	for id in _sorted(trips):
+		var other: Dictionary = trips[id]
+		if String(other.phase) != "to_portal" or int(other.unit_id) == int(unit.id):
+			continue
+		for v in floor.get("vehicles", []):
+			if int(v.id) == int(other.unit_id) and int(other.portal) == end:
+				var gap := Geometry2D.get_closest_point_to_segment(v.get("ufp", Vector2(-99, -99)), eye, far).distance_to(v.get("ufp", Vector2(-99, -99)))
+				if gap < body_radius(v) + body_radius(unit):
+					return "Waiting at the portal: a vehicle is turning in front of it."
+	return ""
+
+
 static func _at_end(w: SimWorld, trip: Dictionary, link: Dictionary) -> void:
 	var net := _net(w)
 	var end := _far_end(trip, link)
@@ -705,6 +823,13 @@ static func _at_end(w: SimWorld, trip: Dictionary, link: Dictionary) -> void:
 	if not U.sector_operational(floor) or floor.has("raid"):   # A9
 		var how := "is being restored" if not floor.has("occupied_by") and not floor.has("raid") else "is held by the enemy"
 		_hold(w, trip, "Waiting: %s of %s %s." % [_b(entrance, int(floor.id)), _name(w, int(entrance.id)), how])
+		return
+	var busy := _lane_busy(w, floor, end, trip.unit) if String(trip.phase) == "in_link" else ""
+	if busy != "":
+		trip.portal = end
+		trip.phase = "at_portal"
+		trip.arriving = int(portal.bunker) == int(trip.to)   # _settle comes out at the eye once the lane is clear
+		_say(w, trip, busy)
 		return
 	if String(trip.phase) == "in_link" and int(portal.bunker) == int(trip.to):
 		_arrive(w, trip, entrance, floor, end)
@@ -748,6 +873,8 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 	var floor := U._floor(entrance, int(portal.floor_id))
 	var here := int(entrance.id)
 	var unit: Dictionary = trip.unit
+	var arriving := bool(trip.get("arriving", false))
+	trip.erase("arriving")
 	var link: Dictionary = net.links.get(_leg_link(trip), {})
 	if int(entrance.owner) != int(trip.owner):   # this end was captured: back into the link toward our own end
 		if not link.is_empty() and int(_portal_entrance(w, _other_end(link, here_portal)).get("owner", -1)) == int(trip.owner) \
@@ -761,6 +888,14 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 		else:
 			_release(w, trip)   # shut in: no bay is kept at the destination meanwhile
 			_say(w, trip, "Waiting at the portal: %s is in enemy hands." % _name(w, here))
+		return
+	var busy := _lane_busy(w, floor, here_portal, unit)
+	if busy != "":
+		trip.arriving = arriving
+		_say(w, trip, busy)
+		return
+	if arriving:   # it was held at the mouth of its own destination: its bay is still reserved
+		_arrive(w, trip, entrance, floor, here_portal)
 		return
 	var route := find_route(w, here, int(trip.to))
 	if not route.is_empty() and _ensure_bay(w, trip, unit, here, route):

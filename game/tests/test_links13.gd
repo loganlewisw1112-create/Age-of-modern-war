@@ -524,6 +524,91 @@ func test_b006_damage_to_a_blocked_link_collapses_it() -> void:
 		"collapsed, clearing stopped, the cut where it was")
 
 
+## B-037: a portal dig that a Modern Human side began is withdrawn, not finished or registered, once the bunker belongs to a
+## side that is not Modern Human. What was dug stays as a plain passage, and nobody is paid back for the rest.
+func _portal_site() -> Dictionary:
+	var F = load("res://tests/test_fct13.gd").new()
+	var w := make_world({"network13": true})
+	var e: Dictionary = F._entrance(w, 0)
+	if e.is_empty():
+		return {}
+	e.understrike_floors[0].room = {"id": w._new_id(), "type": "power", "remaining_ticks": 0}
+	w.factions[0].stock["ore"] = 5000
+	var r := w.submit(F._plan(0, e))
+	w.step()
+	return {"w": w, "e": e, "ok": bool(r.ok)}
+
+
+func _portal_works(e: Dictionary) -> Array:
+	return (e.understrike_floors[0].get("works", []) as Array).filter(func(x): return String(x.template) == "portal")
+
+
+func _refunds(w: SimWorld) -> int:
+	var n := 0
+	for fid in w.factions:
+		for entry in w.factions[fid].journal:
+			if String(entry.cause) == "understrike_works_refund":
+				n += 1
+	return n
+
+
+## Steps until the portal work is in `state` (digging that reaches a fault waits for a decision).
+func _dig_to(w: SimWorld, e: Dictionary, state: String) -> Dictionary:
+	for i in 3000:
+		var ws := _portal_works(e)
+		if not ws.is_empty() and String(ws[0].state) == state:
+			return ws[0]
+		w.step()
+	return {}
+
+
+func test_b037_a_portal_dig_does_not_finish_for_a_side_that_is_not_modern_human() -> void:
+	for at_state in ["digging", "fault"]:
+		var s := _portal_site()
+		if not check(not s.is_empty() and bool(s.ok), "%s: a portal dig was planned" % at_state):
+			return
+		var w: SimWorld = s.w
+		var e: Dictionary = s.e
+		check_eq(_portal_works(e).size(), 1, "%s: one portal work is under way" % at_state)
+		for i in (200 if at_state == "digging" else 0):
+			w.step()
+		var work := _dig_to(w, e, at_state)
+		if not check(not work.is_empty(), "%s: the dig reached that state" % at_state):
+			return
+		var dug := int(work.done)
+		check(dug > 0 and dug < (work.cells as Array).size(), "%s: some tiles are dug and not all (%d of %d)" % [at_state, dug, (work.cells as Array).size()])
+		var refunds_before := _refunds(w)
+		w.factions[1].faction_def = "machine"   # the bunker is taken by a Machine side
+		e.owner = 1
+		var evs := _run(w, 3000)
+		check_eq(_count(evs, "Network13PortalBuilt"), 0, "%s: no portal is built for it" % at_state)
+		check_eq(_count(evs, "UnderstrikeWorkDone"), 0, "%s: no work is reported finished" % at_state)
+		check_eq(_count(evs, "UnderstrikeWorkCancelled"), 1, "%s: the dig is withdrawn once" % at_state)
+		check_eq((w.sys_state.network13.portals as Dictionary).size(), 0, "%s: no half-registered portal" % at_state)
+		check(_portal_works(e).is_empty(), "%s: no portal work is left to stick" % at_state)
+		var left: Array = (e.understrike_floors[0].works as Array).filter(func(x): return int(x.id) == int(work.id))
+		check(left.size() == 1 and String(left[0].state) == "done" and String(left[0].kind) == "corridor", "%s: only a plain passage remains (%s)" % [at_state, str(left.map(func(x): return [x.state, x.kind]))])
+		if left.size() == 1:
+			check_eq((left[0].cells as Array).size(), dug, "%s: of exactly the tiles already dug" % at_state)
+		check_eq(_refunds(w), refunds_before, "%s: nobody is paid back for the undug tiles" % at_state)
+		check_eq(Network13.count_check(w), [], "%s: the books balance" % at_state)
+
+
+func test_b037_control_the_same_dig_finishes_for_a_modern_human_side() -> void:
+	var s := _portal_site()
+	if not check(not s.is_empty() and bool(s.ok), "a portal dig was planned"):
+		return
+	var w: SimWorld = s.w
+	var e: Dictionary = s.e
+	var work := _dig_to(w, e, "fault")
+	if work.is_empty():
+		return
+	do_cmd(w, 0, {"type": "understrike_work_decision", "issuer": 0, "building_id": int(e.id), "floor_id": int(e.understrike_floors[0].id),
+		"work_id": int(work.id), "choice": "approve"})
+	var evs := _run(w, 6000)
+	check_eq(_count(evs, "Network13PortalBuilt"), 1, "left with its side it builds the portal")
+	check_eq((w.sys_state.network13.portals as Dictionary).size(), 1, "and registers it")
+
 func test_b002_emergency_lift_does_not_count_a_vehicles_own_reservation() -> void:
 	var w := make_world({"network13": true})
 	var s := _scene()

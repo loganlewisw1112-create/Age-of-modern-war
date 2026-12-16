@@ -285,6 +285,27 @@ static func add_transit_population(w: SimWorld, pop: Dictionary) -> void:
 			U._count_vehicle_population([unit], pop)
 
 
+## B-039: why `unit` cannot be parked at bunker `to`, in words that are true. Nothing free anywhere: "Bunker 2 has no free
+## vehicle bay."; some free but fewer than the vehicle needs: "Bunker 2 has 1 free vehicle bay. The Leviathan needs 2.".
+## A machine that cannot ride the lift is judged on the portal floor alone, and the text says so. `taken` (floor id -> bays)
+## is what earlier orders of the same press already hold. "" when a bay fits (the same test as Trips13._pick_bay).
+static func bay_refusal(w: SimWorld, to: int, portal_floor_id: int, unit: Dictionary, taken := {}) -> String:
+	var dest: Dictionary = w.entities.get(to, {})
+	var bays := Trips13._bays(unit)
+	var lift_ok := Trips13._lift_ok(unit)
+	var best := 0
+	for floor in dest.get("understrike_floors", []):
+		if (int(floor.id) != portal_floor_id and not lift_ok) or not U.sector_operational(floor) or floor.has("raid"):
+			continue
+		best = maxi(best, Floor11.arrival_free(floor) - int(taken.get(int(floor.id), 0)))
+	if best >= bays:
+		return ""
+	var free := "no free vehicle bay" if best <= 0 else "%d free vehicle bay%s" % [best, "" if best == 1 else "s"]
+	var where := "" if lift_ok else " on %s, its portal floor" % Trips13._b(dest, portal_floor_id)
+	var need := "" if best <= 0 else " The %s needs %d." % [Content.unit(String(unit.def)).get("name", unit.def), bays]
+	return "%s has %s%s.%s" % [bunker_name(w, to), free, where, need]
+
+
 # ---------------------------------------------------------------- count-once checker (C4, A6, A8, A18)
 ## Every broken invariant in plain words; [] when the network is consistent. For tests: callable every tick.
 static func count_check(w: SimWorld) -> Array[String]:

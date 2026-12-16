@@ -231,6 +231,57 @@ func test_mid_bore_and_every_trip_phase_resume_identically() -> void:
 	_roundtrip(w, "end")
 	check_eq(Network13.count_check(w), [], "the books balance at the end")
 
+## B-035: the destination bunker has no lift and nothing parked, so the live game does not track it for its operations.
+## A load must not track it either (the removed Network13.restore did), or the hashes part while a trip is under way.
+func test_load_does_not_track_a_bare_destination_bunker() -> void:
+	var T = load("res://tests/test_cut13.gd").new()
+	var w := _world_plain()
+	var s := _bare_pair(T, w)
+	if not check(not s.is_empty(), "fixture: two bunkers and an open link"):
+		return
+	check(not (w.sys_state.get(Understrike.OPERATIONS, {}) as Dictionary).has(int(s.b.id)), "the live game does not track Bunker B")
+	check(not s.b.has("understrike_lift") and (s.b.understrike_floors[0].get("vehicles", []) as Array).is_empty(), "Bunker B has no lift and nothing parked")
+	var ev: Array = []
+	var er: Array = []
+	T._started(w, s, ev, er)
+	var checked := 0
+	var phases := {}
+	for i in 1500:
+		if w.sys_state.network13.trips.is_empty():
+			break
+		if i % 20 == 0:
+			var trip: Dictionary = w.sys_state.network13.trips.values()[0]
+			phases[String(trip.phase)] = true
+			var loaded := SimWorld.from_dict(w.to_dict().duplicate(true))
+			checked += 1
+			check_eq(loaded.state_hash(), w.state_hash(), "tick %d (%s): the loaded hash equals the live one (first difference: %s)" % [w.tick, String(trip.phase), _first_diff(w.to_dict(), loaded.to_dict(), "")])
+			var twin := SimWorld.from_dict(w.to_dict().duplicate(true))
+			loaded.run_ticks(60)
+			twin.run_ticks(60)
+			check_eq(loaded.state_hash(), twin.state_hash(), "tick %d: and 60 ticks on" % w.tick)
+		T._step(w, ev, er)
+	check(checked >= 8, "the trip was checked at %d points" % checked)
+	check(phases.has("to_portal") and phases.has("in_link"), "including to_portal and in_link (%s)" % str(phases.keys()))
+	check_eq(er, [], "the books balance throughout")
+
+
+func _world_plain() -> SimWorld:
+	return make_world({"network13": true})
+
+
+## Bunker A is the practice bunker (a lift, an IFV parked: always tracked); Bunker B is a bare first floor (no lift, nothing
+## parked) with a portal each and an open link between them.
+func _bare_pair(T, w: SimWorld) -> Dictionary:
+	var a: Dictionary = T._bunker(w, true)
+	var b: Dictionary = T._entrance(w, 0)
+	if a.is_empty() or b.is_empty() or (b.get("understrike_floors", []) as Array).is_empty():
+		return {}
+	var pa := Network13.Links13.build_portal_now(w, a, a.understrike_floors[0], 3)
+	var pb := Network13.Links13.build_portal_now(w, b, b.understrike_floors[0], 3)
+	if pa < 0 or pb < 0:
+		return {}
+	return {"a": a, "b": b, "pa": pa, "pb": pb, "lid": T._link(w, pa, pb), "ifv": a.understrike_floors[0].vehicles[0]}
+
 
 # ---------------------------------------------------------------- replays
 func test_a_new_replay_carries_units_hash_and_reruns() -> void:

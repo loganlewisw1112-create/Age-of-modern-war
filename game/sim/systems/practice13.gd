@@ -90,7 +90,7 @@ static func _power(w: SimWorld, fid: int, a: Dictionary) -> void:
 
 
 ## Bunker B: the first candidate (distance, then y, then x) at least MIN_APART from A on clear ground, away from other
-## sides, whose surface line to A is clean. Three floors, no rooms, a portal on B1. Not linked.
+## sides, legal for a real build (Construction.placement_error), whose surface line to A is clean. Three floors, no rooms, a portal on B1. Not linked.
 static func _bunker_b(w: SimWorld, fid: int, a: Dictionary) -> Dictionary:
 	var taken := Practice12._taken(w)
 	var size := int(Content.building(U.ENTRANCE).get("size", 3))
@@ -105,6 +105,8 @@ static func _bunker_b(w: SimWorld, fid: int, a: Dictionary) -> Dictionary:
 			if not Practice12._area_free(w, taken, c, size, Practice12.BUILDING_GAP):
 				continue
 			if others.any(func(o): return absi(o.x - c.x) + absi(o.y - c.y) < ENEMY_GAP):
+				continue
+			if not Construction.placement_error(w, fid, U.ENTRANCE, c).is_empty():   # B-038: the check a real build faces
 				continue
 			if not String(SimWorld.Network13.Links13.route(w, a.cell, c).error).is_empty():
 				continue
