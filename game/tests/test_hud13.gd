@@ -277,3 +277,27 @@ func test_network_page_paging_reaches_every_row() -> void:
 	check_eq(seen, 19, "every row is on some page")
 	check_eq(Page13.page_rows(all, 99).page, 2, "page clamps")
 	check_eq(Page13.page_rows([], 0).pages, 1, "no rows is one empty page")
+
+
+func test_surface_link_centre_line_is_smooth_and_pinned() -> void:
+	var Surface = preload("res://presentation/view/network_surface13.gd")
+	var cells: Array = []
+	for i in 30:   # a 4-connected staircase, as Links13.route draws between diagonal entrances
+		cells.append(Vector2i(10 + (i + 1) / 2, 4 + i / 2))
+	var pts: Array = Surface.smooth(cells)
+	check_eq(pts.size(), cells.size(), "one centre point per route cell")
+	check_eq(pts[0], Vector2(cells[0]) + Vector2(0.5, 0.5), "the line starts on the first entrance cell")
+	check_eq(pts[29], Vector2(cells[29]) + Vector2(0.5, 0.5), "the line ends on the last entrance cell")
+	var worst := 0.0
+	for i in range(1, 29):
+		var turn: float = absf(((pts[i + 1] as Vector2) - (pts[i] as Vector2)).angle_to((pts[i] as Vector2) - (pts[i - 1] as Vector2)))
+		worst = maxf(worst, turn)
+	check(worst < 0.35, "no kink: the largest turn between neighbouring points is %.2f rad" % worst)
+
+
+func test_surface_link_segments_dug_part_grows_from_the_start_end() -> void:
+	var Surface = preload("res://presentation/view/network_surface13.gd")
+	var rec := {"cells": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)], "dug": 2, "from_b": false}
+	check_eq(Surface.dug_indexes(rec), [0, 1], "dug from the start end")
+	rec.from_b = true
+	check_eq(Surface.dug_indexes(rec), [3, 2], "dug from the far end")

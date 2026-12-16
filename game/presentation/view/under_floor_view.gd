@@ -107,6 +107,7 @@ var _plan_from = null      # corridor drag: the tile the press started on
 var _dig := {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "blueprint": false}
 var _intel := {}           # floor id -> last raider positions seen with sensor coverage
 var _intel_live := true
+const PORTAL_LABEL_Y := 128.0   # px above the floor: over the chamber's wall top (sprite pivot y -121)
 var _portal13 := PortalView13.new()   # G13: the link portal drawn from its own manifest
 var _portals: Array = []              # PortalView13.info() of every portal wing on this floor (empty with G13 off)
 var _portal_anim: Dictionary = {}     # portal id -> {leaf, boom} frames in play
@@ -352,13 +353,23 @@ func _portal_of(work: Dictionary) -> Dictionary:
 	return {}
 
 
+func _unit_at_eye(i: Dictionary) -> bool:
+	for unit in current_floor().get("vehicles", []):
+		if Vector2(unit.get("ufp", Vector2(-9, -9))).distance_to(i.eye) < 1.6:
+			return true
+	return false
+
+
 ## The portal's sorted parts join the floor's item list; its ground pictures were drawn first (_draw_portals).
 func _portal_items(items: Array, dark: Color) -> void:
 	for i in _portals:
 		var anim: Dictionary = _portal_anim.get(int(i.pid), {})
 		for part in PortalView13.parts(i).sorted:
 			if _portal13.tex.has(part.name):
-				items.append([_portal13.key_of(i, String(part.name)), _portal13.draw_part.bind(self, i, String(part.name), String(part.mode), _t, anim, dark)])
+				var key := _portal13.key_of(i, String(part.name))
+				if String(part.name).begins_with("rubble") and _unit_at_eye(i):
+					key = (i.origin as Vector2).x + (i.origin as Vector2).y + 2.0   # a machine standing at the mouth is drawn over the heap, not under it
+				items.append([key, _portal13.draw_part.bind(self, i, String(part.name), String(part.mode), _t, anim, dark)])
 
 
 func _draw_portals(floor: Dictionary) -> void:
@@ -1199,7 +1210,7 @@ func _draw_lights() -> void:
 		var lit := powered and not room.is_empty()
 		_glow("glow_warm" if lit else "glow_amber", c, 0.45 if lit else 0.25)
 	for work in floor.get("works", []):
-		if String(work.kind) == "wing" and String(work.state) == "done":
+		if String(work.kind) == "wing" and String(work.state) == "done" and String(work.template) != "portal":   # the portal chamber has its own lamps; a glow over it washes the parked machine pale
 			_glow("glow_warm" if powered else "glow_amber", Vector2(work.origin) + Vector2(work.size) * 0.5, 0.4)
 		elif String(work.state) in ["digging", "fitting"] and int(work.done) > 0:
 			_glow("glow_amber", Vector2(work.cells[int(work.done) - 1]) + Vector2(0.5, 0.5), 0.35)
@@ -1366,12 +1377,15 @@ func _draw_work_labels(floor: Dictionary) -> void:
 		var at: Vector2 = Vector2(cells[mini(int(work.done), cells.size() - 1)]) + Vector2(0.5, 0.5)
 		if not kind in ["corridor", "gallery"]:
 			at = Vector2(work.origin) + Vector2(Vector2(work.size).x * 0.5, 0.2)
-		_label(to_screen(at, 16.0 if kind in ["corridor", "gallery"] else 34.0), title, col, 12, true, true)
+		var lift := 16.0 if kind in ["corridor", "gallery"] else 34.0
+		if kind == "wing" and String(work.template) == "portal":
+			lift = PORTAL_LABEL_Y + (16.0 if String(_portal_of(work).get("label", "")) != "" else 0.0)   # above the chamber's wall top, clear of the machine, the ring and the rubble
+		_label(to_screen(at, lift), title, col, 12, true, true)
 	for i in _portals:   # G13: bore progress, or why the link is shut
 		if String(i.label) != "":
-			_label(to_screen((i.origin as Vector2) + Vector2(2.5, 0.2), 52.0), String(i.label), i.color, 13, true, true)
+			_label(to_screen((i.origin as Vector2) + Vector2(2.5, 0.2), PORTAL_LABEL_Y), String(i.label), i.color, 13, true, true)
 	for n in _portal_notes:
-		_label(to_screen(n.cell as Vector2, 62.0), String(n.text), RED, 12, true, true)
+		_label(to_screen(n.cell as Vector2, PORTAL_LABEL_Y + 34.0), String(n.text), RED, 12, true, true)
 	if plan_mode.is_empty():
 		return
 	var kind2 := String(plan_mode.kind)
