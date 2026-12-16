@@ -232,7 +232,7 @@ func test_dig_page_link_portal_tool() -> void:
 		if keys[k] == rec:
 			key = k
 	check(key in ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"], "its key is one of Q..P: %s" % key)
-	check_eq(rec.btn.tooltip_text.split("\n")[0].split("   [")[0], Page13.PORTAL_TIP, "tooltip text")
+	check_eq(rec.btn.tooltip_text.split("\n")[0].split("   [")[0], Page13.portal_tip(), "tooltip text")
 	check_eq(hud._hotkeys.get(key), rec.btn, "hotkey answers")
 	# this floor already has a portal (built by the fixture): the tool is greyed with the validator's words
 	check(rec.btn.disabled and rec.btn.tooltip_text.contains("This floor already has a portal."), "second portal refused: %s" % rec.btn.tooltip_text)
@@ -410,6 +410,156 @@ func test_network_page_buttons_open_act_and_page() -> void:
 	var prev := _find(hud, "<")
 	check(not prev.is_empty() and hud._hotkeys.get(",") == prev.btn, "'<' on ','")
 	_free(hud)
+
+
+## Every link and trip button keeps the normal button height: a short label and state, the long reason in the tooltip.
+func test_network_link_and_trip_buttons_keep_the_normal_height() -> void:
+	var s := _scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var net: Dictionary = w.sys_state.network13
+	var lev := _park(w, a, LEVIATHAN)
+	do_cmd(w, 0, {"type": "network13_connect", "building_id": a.id, "portal_id": s.portals[0], "to_portal_id": s.portals[1], "vehicle_id": lev.id})
+	var link: Dictionary = net.links[int(net.portals[int(s.portals[0])].link)]
+	var long_reason := "Paused: the Leviathan is not at the portal, and the crew cannot reach the far wall of the cave-in."
+	var states: Array = [
+		{"state": "boring", "pause": long_reason, "lined": false},
+		{"state": "boring", "pause": "", "lined": false},
+		{"state": "blocked", "cause": "cave-in at tile 18, rock fall across the whole gallery", "lined": false},
+		{"state": "collapsed", "cause": "the roof came down at tile 18 under the weight of the road", "lined": false},
+		{"state": "open", "lined": true},
+		{"state": "open", "lined": false},
+		{"state": "severed", "cause": "a trip is still inside the link", "lined": false}]
+	var phases: Array = ["held", "returning", "in_link", "at_portal", "to_portal", "to_bay"]
+	for st in states:
+		for phase in phases:
+			link.state = st.state
+			link.lined = st.lined
+			link.max_hp = 1000
+			link.hp = 1000
+			link.erase("cut")
+			if st.has("cause"):
+				link.cut = {"at": 18, "cause": st.cause, "tick": 1}
+			if st.state == "boring":
+				link["bore"] = {"from": int(s.portals[0]), "borer": -1, "done": 7, "ticks": 0, "pause": st.pause}
+			else:
+				link.erase("bore")
+			net.trips[900] = {"id": 900, "owner": 0, "unit_id": 77, "from": int(a.id), "to": int(s.bunkers[1].id), "route": [int(link.id)], "leg": 0,
+				"portal": int(s.portals[0]), "phase": phase, "pos": 12400, "dir": 1, "step": 40, "wait_until": 0, "reserve": {},
+				"reason": long_reason, "unit": {"id": 77, "def": LEVIATHAN}}
+			var hud := _hud(w, a, "network")
+			var seen := 0
+			for rec in hud._card_buttons:
+				var btn: Button = rec.btn
+				var first := String(btn.text.split("\n")[0])
+				if first.begins_with("Bunker ") or first in ["Back", "<", ">"]:
+					continue
+				seen += 1
+				var lines := btn.text.split("\n")
+				var label := "%s/%s: %s" % [st.state, phase, btn.text.replace("\n", " | ")]
+				check(lines.size() <= 3 and btn.text.length() <= 44, "short button text (%s)" % label)
+				check(String(rec.tip).length() > 30, "tooltip carries the full row (%s)" % label)
+				var need := btn.get_combined_minimum_size().y
+				check(need <= 74.0, "button height %s fits the card (%s)" % [str(need), label])
+			check(seen >= 2, "a link button and a trip button (%s/%s: %d)" % [st.state, phase, seen])
+			if st.state == "boring" and st.pause != "" and phase == "held":
+				var found := false
+				for rec in hud._card_buttons:
+					if String(rec.btn.text).begins_with("Resume Bore"):
+						found = String(rec.tip).contains("Leviathan") and String(rec.tip).contains("hp 1000/1000")
+				check(found, "the Resume Bore tooltip keeps the full row (length, hp)")
+			if st.state == "blocked" and phase == "held":
+				var tip_ok := false
+				for rec in hud._card_buttons:
+					if String(rec.btn.text).begins_with("Reopen Link"):
+						tip_ok = String(rec.tip).contains("rock fall across the whole gallery")
+				check(tip_ok, "the cut reason is in the Reopen Link tooltip")
+			_free(hud)
+
+
+## B-012 (A14): the surface Lift picks a floor with a free ARRIVAL bay, so a bay held for a trip does not count as free; G13 off is G12.
+func test_surface_lift_skips_a_floor_whose_bays_are_held_for_a_trip() -> void:
+	var s := _scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var e: Dictionary = s.bunkers[1]
+	while e.understrike_floors.size() < 2:
+		e.understrike_floors.append(Understrike._new_floor(w, e, e.understrike_floors.size() + 1, Understrike.rock_at(w, e.cell, 2)))
+	var hud := _hud(w, e)
+	hud.bunker.active = false   # on the surface
+	var floors: Array = e.understrike_floors
+	check_eq(hud._us_index(floors, "understrike_lift"), 0, "no reservation: the first floor")
+	floors[0]["net13_reserved"] = {5: SimWorld.UnderstrikeFloor11.arrival_bays(floors[0])}
+	check_eq(hud._us_index(floors, "understrike_lift"), 1, "B1 held for a trip: the lift picks the next floor with room")
+	var g12 := w.sys_state.duplicate()
+	w.sys_state.erase("network13")
+	check_eq(hud._us_index(floors, "understrike_lift"), 0, "G13 off: the G12 rule (vehicle count) ignores the hold")
+	w.sys_state = g12
+	_free(hud)
+
+
+## B-013: a link row with nothing to do says the right thing for its state.
+func test_idle_link_rows_use_the_words_of_their_state() -> void:
+	check(Page13.idle_words("boring").contains("bored"), "boring: %s" % Page13.idle_words("boring"))
+	check(Page13.idle_words("severed").contains("cut off"), "severed: %s" % Page13.idle_words("severed"))
+	check(Page13.idle_words("open").contains("open and lined"), "open and lined: %s" % Page13.idle_words("open"))
+	for st in ["boring", "severed"]:
+		check(not Page13.idle_words(st).contains("lined"), "%s is not called lined" % st)
+	var s := _scene()
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var net: Dictionary = w.sys_state.network13
+	var lev := _park(w, a, LEVIATHAN)
+	do_cmd(w, 0, {"type": "network13_connect", "building_id": a.id, "portal_id": s.portals[0], "to_portal_id": s.portals[1], "vehicle_id": lev.id})
+	var link: Dictionary = net.links[int(net.portals[int(s.portals[0])].link)]
+	link["bore"]["pause"] = ""
+	for st in ["boring", "severed"]:
+		link.state = st
+		var hud := _hud(w, a, "network")
+		var tip := ""
+		for rec in hud._card_buttons:
+			if String(rec.btn.text).begins_with("Link "):
+				tip = String(rec.tip)
+				rec.btn.pressed.emit()
+		check(tip.begins_with(Page13.idle_words(st)), "%s row tooltip: %s" % [st, tip])
+		check_eq(hud._hint.text, Page13.idle_words(st), "%s row hint" % st)
+		_free(hud)
+
+
+## B-014: tooltip numbers come from Content13.
+func test_tooltip_numbers_come_from_content13() -> void:
+	var C13 = preload("res://sim/systems/content13.gd")
+	check(Page13.rebore_tip().contains("%d ore a tile" % int(C13.rule("BORE_ORE"))), Page13.rebore_tip())
+	check(Page13.line_tip().contains("%d ore a tile" % int(C13.rule("LINE_ORE"))), Page13.line_tip())
+	check(Page13.clear_tip().contains("%d ore" % int(C13.rule("REOPEN_COST").ore)), Page13.clear_tip())
+	check(Page13.portal_tip().contains("%d credits" % int(C13.template("portal").cost.credits)), Page13.portal_tip())
+	var src := FileAccess.get_file_as_string("res://presentation/hud/network_page13.gd")
+	var digits := RegEx.create_from_string("\"[^\"\n]*\\b\\d+ (ore|credits|timber)\\b[^\"\n]*\"")
+	var hit := digits.search(src)
+	check(hit == null, "no number-and-cost hard-coded in a string: %s" % (hit.get_string() if hit != null else ""))
+
+
+## B-015: another Human A side must not see this side's LinkLost or BoreFailed lines.
+func test_link_lost_and_bore_failed_alerts_name_only_the_owner() -> void:
+	var s := _scene()
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var net: Dictionary = w.sys_state.network13
+	w.factions[1].faction_def = "human_a"
+	var lev := _park(w, a, LEVIATHAN)
+	do_cmd(w, 0, {"type": "network13_connect", "building_id": a.id, "portal_id": s.portals[0], "to_portal_id": s.portals[1], "vehicle_id": lev.id})
+	var link_id := int(net.portals[int(s.portals[0])].link)
+	net.links.erase(link_id)   # the sim erases the link before the event reaches the card
+	var lost := {"type": "Network13LinkLost", "link_id": link_id, "owners": [0]}
+	var failed := {"type": "Network13BoreFailed", "building_id": -1, "link_id": link_id, "reason": "x", "owners": [0]}
+	var lost_text := String(Page13.alert(w, lost, 0).get("text", ""))
+	check(lost_text == "A link was lost: a bunker at its end was destroyed.", "the owner sees LinkLost: %s" % lost_text)
+	check_eq(Page13.alert(w, lost, 1).size(), 0, "another Human A side does not see LinkLost")
+	check(not Page13.alert(w, failed, 0).is_empty(), "the owner sees BoreFailed with the entrance gone")
+	check_eq(Page13.alert(w, failed, 1).size(), 0, "another side does not see BoreFailed when the entrance is gone")
 
 
 # ---------------------------------------------------------------- alerts

@@ -5,6 +5,7 @@ extends RefCounted
 
 const Network13 = preload("res://sim/systems/network13.gd")
 const Switcher13 = preload("res://presentation/hud/bunker_switcher13.gd")
+const Content13 = preload("res://sim/systems/content13.gd")
 
 const PER_PAGE := 8
 const KEYS := ["Q", "W", "E", "R", "T", "Y", "U", "I"]
@@ -45,23 +46,68 @@ static func _link_row(w: SimWorld, net: Dictionary, fid: int, l: Dictionary) -> 
 	if int(l.max_hp) > 0:
 		parts.append("hp %d/%d" % [int(l.hp), int(l.max_hp)])
 	var row := {"kind": "link", "id": int(l.id), "text": " · ".join(parts), "title": "Link %s - %s" % [Switcher13.label_of(String(l.a_name)), Switcher13.label_of(String(l.b_name))],
-		"sub": " · ".join(parts.slice(1)), "tip": "", "label": "", "cmd": {}}
+		"sub": " · ".join(parts.slice(1)), "tip": "", "label": "", "cmd": {},
+		"short": "%s: %s" % [link_tag(l), short_state(l)], "state": state}
 	var link: Dictionary = net.links.get(int(l.id), {})
 	var job: Dictionary = link.get("bore", {})
 	if state == "boring" and String(l.pause) != "":
 		row.label = "Resume Bore"
-		row.tip = "The Leviathan on this floor bores a link to the other bunker: %d tiles, 8 ore a tile." % int(l.length)
+		row.tip = "The Leviathan on this floor bores a link to the other bunker: %d tiles, %d ore a tile." % [int(l.length), bore_ore()]
 		row.cmd = _cmd(w, net, fid, "network13_connect", int(job.get("from", link.get("a", -1))), {"portal_id": int(job.get("from", -1)),
 			"to_portal_id": -1, "link_id": int(l.id)}, "gallery")
 	elif state == "open" and not bool(l.lined):
 		row.label = "Line Link"
-		row.tip = "The Atlas on this floor lines the link: 6 ore a tile. A lined link cannot collapse."
+		row.tip = line_tip()
 		row.cmd = _end_cmd(w, net, fid, link, "network13_line_link", "lining")
 	elif state == "blocked" or state == "collapsed":
 		row.label = "Reopen Link"
-		row.tip = "Crews clear the cave-in: 70 ore, about 20 s." if state == "blocked" else "The Leviathan re-bores the collapsed tiles: 8 ore a tile."
+		row.tip = clear_tip() if state == "blocked" else rebore_tip()
 		row.cmd = _end_cmd(w, net, fid, link, "network13_reopen_link", "gallery" if state == "collapsed" else "")
 	return row
+
+
+## The words a link button carries so it keeps the normal button height; the whole row text goes to the tooltip.
+## What a link row with no order says, by state (B-013).
+static func idle_words(state: String) -> String:
+	match state:
+		"boring":
+			return "This link is still being bored: nothing to do until it opens."
+		"severed":
+			return "This link is cut off: it closes when the last vehicle inside has left it."
+	return "This link is open and lined: nothing to do."
+
+
+static func link_tag(l: Dictionary) -> String:
+	return "L%s-%s" % [Switcher13.label_of(String(l.a_name)), Switcher13.label_of(String(l.b_name))]
+
+
+static func short_state(l: Dictionary) -> String:
+	var state := String(l.state)
+	if state == "boring":
+		return "Boring %d/%d%s" % [int(l.done), int(l.length), ", paused" if String(l.pause) != "" else ""]
+	if state == "severed":
+		return "Cut"
+	if state == "open":
+		return "Open, lined" if bool(l.lined) else "Open"
+	return state.capitalize()
+
+
+## "MB-10 Leviathan" -> "Leviathan"; any other name over 10 characters -> its first word.
+static func short_unit(name: String) -> String:
+	var words := name.split(" ", false)
+	if words.size() > 1 and words[0].begins_with("MB-"):
+		words.remove_at(0)
+	var out: String = " ".join(words)
+	if out.length() > 10:
+		out = String(words[0]).left(10)
+	return out
+
+
+static func short_phase(t: Dictionary) -> String:
+	var phase := String(t.phase)
+	if phase == "in_link":
+		return "in link %d%%" % int(t.percent)
+	return {"to_portal": "to portal", "held": "held", "returning": "returning", "at_portal": "at portal", "to_bay": "to bay"}.get(phase, phase)
 
 
 static func _trip_row(net: Dictionary, t: Dictionary) -> Dictionary:
@@ -75,6 +121,7 @@ static func _trip_row(net: Dictionary, t: Dictionary) -> Dictionary:
 	var trip: Dictionary = net.trips.get(int(t.id), {})
 	return {"kind": "trip", "id": int(t.id), "text": " · ".join(parts), "title": "%s -> %s" % [t.unit_name, t.to_name],
 		"sub": " · ".join(parts.slice(1)), "tip": "Stop the trip.", "label": "Cancel Trip",
+		"short": "%s > %s, %s" % [short_unit(String(t.unit_name)), Switcher13.label_of(String(t.to_name)), short_phase(t)],
 		"cmd": {"type": "network13_cancel_trip", "building_id": int(trip.get("from", -1)), "trip_id": int(t.id)}}
 
 
@@ -162,11 +209,15 @@ static func build(hud, e: Dictionary) -> void:
 static func _row_button(hud, e: Dictionary, r: Dictionary, key: String) -> void:
 	var title := String(r.title)
 	var sub := String(r.sub)
-	if r.kind != "bunker" and String(r.label) != "":
-		title = String(r.label)
-		sub = String(r.title) + "\n" + sub
+	var tip := String(r.tip)
+	if r.kind != "bunker":
+		title = String(r.label) if String(r.label) != "" else String(r.title)
+		sub = String(r.short)
+		if String(r.label) == "" and r.kind == "link":
+			sub = sub.get_slice(": ", 1)
+		tip = (tip + "\n" if tip != "" else "") + String(r.text)
 	var btn = hud._card_button(title, sub, key, "us_stairs" if r.kind == "bunker" else "")
-	var rec := {"btn": btn, "kind": "ui6a", "tip": String(r.tip), "hk": key}
+	var rec := {"btn": btn, "kind": "ui6a", "tip": tip, "hk": key}
 	var cmd: Dictionary = r.cmd
 	if r.kind == "bunker":
 		var id := int(r.id)
@@ -191,9 +242,10 @@ static func _row_button(hud, e: Dictionary, r: Dictionary, key: String) -> void:
 				hud._hint.show()
 		)
 	else:
-		rec["tip"] = "Nothing to do here: the link is open and lined."
+		var idle := idle_words(String(r.get("state", "")))
+		rec["tip"] = idle + "\n" + String(r.text)
 		btn.pressed.connect(func():
-			hud._hint.text = "This link is open and lined: nothing to do."
+			hud._hint.text = idle
 			hud._hint.show()
 		)
 	hud._register_hotkey(key, btn)
@@ -214,12 +266,38 @@ static func _page_button(hud, title: String, key: String, to_page: int) -> void:
 # ------------------------------------------------------------------ the floor card (C14, R9)
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
-const PORTAL_TIP := "Link portal: where a bored link meets this floor. 3-tile door, north wall. 400 credits, 90 ore, 100 timber."
 const CONNECT_PER_PAGE := 3
 const SEND_PER_PAGE := 4
 const SEND_KEYS := ["U", "I", "O", "Z"]   # P is the pause key (hud.gd), so the fourth Send is Z
 const ICON_FILES := {"us_connect_bunkers": "connect_bunkers", "us_line_link": "line_link", "us_send_vehicle": "send_vehicle", "us_portal": "portal"}
 static var _icons: Dictionary = {}
+
+
+## Numbers in tooltips come from Content13 so they cannot go out of date (B-014).
+static func bore_ore() -> int:
+	return int(Content13.rule("BORE_ORE"))
+
+
+static func line_ore() -> int:
+	return int(Content13.rule("LINE_ORE"))
+
+
+static func line_tip() -> String:
+	return "The Atlas on this floor lines the link: %d ore a tile. A lined link cannot collapse." % line_ore()
+
+
+static func clear_tip() -> String:
+	return "Crews clear the cave-in: %d ore, about %d s." % [int(Content13.rule("REOPEN_COST").ore), ceili(int(Content13.rule("REOPEN_TICKS")) * SimWorld.DT)]
+
+
+static func rebore_tip() -> String:
+	return "The Leviathan re-bores the collapsed tiles: %d ore a tile." % bore_ore()
+
+
+static func portal_tip() -> String:
+	var d := Content13.template("portal")
+	var cost: Dictionary = d.cost
+	return "Link portal: where a bored link meets this floor. %d-tile door, north wall. %d credits, %d ore, %d timber." % [int(d.door), int(cost.credits), int(cost.ore), int(cost.timber)]
 
 
 ## The four G13 command icons (assets/art/g13_portal/icons), loaded from the manifest's own files.
@@ -307,6 +385,8 @@ static func floor_sig(w: SimWorld, e: Dictionary, floor: Dictionary) -> String:
 static func _cmd_button(hud, title: String, sub: String, key: String, icon_id: String, cmd: Dictionary, tip: String) -> Button:
 	cmd["issuer"] = hud._pf()
 	var btn: Button = hud._card_button(title, sub, key, "")
+	if title.length() > 14:
+		keep_clear_of_badge(btn)
 	var tex := icon(icon_id)
 	if tex != null:
 		btn.icon = tex
@@ -326,6 +406,16 @@ static func _cmd_button(hud, title: String, sub: String, key: String, icon_id: S
 	hud._register_hotkey(key, btn)
 	hud._card_buttons.append({"btn": btn, "kind": "ui6a", "cmd": cmd, "tip": tip, "hk": key})
 	return btn
+
+
+## A long title wraps before the hotkey badge in the top right corner instead of running under it.
+static func keep_clear_of_badge(btn: Button) -> void:
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var box := btn.get_theme_stylebox(state)
+		if box is StyleBoxFlat:
+			var own: StyleBoxFlat = (box as StyleBoxFlat).duplicate()
+			own.content_margin_right = maxf(own.content_margin_right, 24.0)
+			btn.add_theme_stylebox_override(state, own)
 
 
 static func _plain_button(hud, title: String, sub: String, key: String, tip: String, action: Callable) -> Button:
@@ -380,7 +470,7 @@ static func _portal_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary, 
 			var route := Links13.route(w, Vector2i(e.cell), Vector2i(far.cell))
 			var tiles: int = maxi(0, route.cells.size() - 1)
 			var secs := ceili(tiles * int(Network13.Content13.rule("BORE_TICKS")) * SimWorld.DT)
-			var tip := "The Leviathan on this floor bores a link to %s: %d tiles, 8 ore a tile, about %d s." % [name, tiles, secs]
+			var tip := "The Leviathan on this floor bores a link to %s: %d tiles, %d ore a tile, about %d s." % [name, tiles, bore_ore(), secs]
 			var cmd := {"type": "network13_connect", "building_id": bid, "portal_id": pid, "to_portal_id": int(t.portal.id), "vehicle_id": veh}
 			var key := "C" if t == targets[page * CONNECT_PER_PAGE] else ""
 			_cmd_button(hud, "Connect to %s" % name, "%d tiles" % tiles if tiles > 0 else "", key, "us_connect_bunkers", cmd, tip)
@@ -393,12 +483,12 @@ static func _portal_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary, 
 			_cmd_button(hud, "Resume Bore", "%d/%d tiles" % [int(job.done), int(link.length)], "C", "us_connect_bunkers", cmd2, String(job.pause) if String(job.pause) != "" else "Resume the bore.")
 	elif state == "open" and not bool(link.get("lined", false)):
 		var cmd3 := {"type": "network13_line_link", "building_id": bid, "link_id": int(link.id), "vehicle_id": borer_on(w, floor, "lining", picked)}
-		_cmd_button(hud, "Line Link", "6 ore a tile", "", "us_line_link", cmd3, "The Atlas on this floor lines the link: 6 ore a tile. A lined link cannot collapse.")
+		_cmd_button(hud, "Line Link", "%d ore a tile" % line_ore(), "", "us_line_link", cmd3, line_tip())
 	elif state == "blocked" or state == "collapsed":
 		var collapsed := state == "collapsed"
 		var cmd4 := {"type": "network13_reopen_link", "building_id": bid, "link_id": int(link.id), "vehicle_id": borer_on(w, floor, "gallery", picked) if collapsed else -1}
 		_cmd_button(hud, "Reopen Link", "", "", "us_connect_bunkers", cmd4,
-			"The Leviathan re-bores the collapsed tiles: 8 ore a tile." if collapsed else "Crews clear the cave-in: 70 ore, about 20 s.")
+			rebore_tip() if collapsed else clear_tip())
 
 
 static func _send_buttons(hud, w: SimWorld, e: Dictionary, fid: int, picked: int) -> void:
@@ -483,6 +573,7 @@ static func portal_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String
 # ------------------------------------------------------------------ alerts (C14): one line per key, replaced in place
 ## The alert for a G13 event, or {} for none: {key, text, color: "red" | "green" | "yellow", building_id, floor_id}.
 ## Only the side `fid`'s links and trips speak. TripWaiting / TripReturning on a cut link only refresh that link's line.
+## LinkLost and BoreFailed name their `owners` (the link is already gone): they speak only to those sides (B-015).
 static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
 	if w == null or not Network13.plays(w, fid):
 		return {}
@@ -515,10 +606,12 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
 			var what: String = {"Network13LinkOpened": "is open.", "Network13LinkLined": "is lined: it cannot collapse.", "Network13LinkReopened": "is open again."}[String(ev.type)]
 			return _out("link:%d:%s" % [int(ev.link_id), String(ev.type)], "%s %s" % [_link_name(w, net, l2), what], "green", -1, -1)
 		"Network13BoreFailed":
-			var owner_ok := int(w.entities.get(int(ev.get("building_id", -1)), {}).get("owner", fid)) == fid
+			var owner_ok := _owned_gone(ev, fid)
 			return _out("fail:%d" % int(ev.link_id), "Bore failed: %s" % String(ev.get("reason", "")), "red", int(ev.get("building_id", -1)), -1) if owner_ok else {}
 		"Network13LinkLost":
-			return _out("lost:%d" % int(ev.link_id), "A link was lost: both of its bunkers are gone.", "red", -1, -1)
+			if not _owned_gone(ev, fid):
+				return {}
+			return _out("lost:%d" % int(ev.link_id), "A link was lost: a bunker at its end was destroyed.", "red", -1, -1)
 		"Network13UnitsLost":
 			var n := int(ev.get("count", 1))
 			var b: Dictionary = w.entities.get(int(ev.get("building_id", -1)), {})
@@ -536,6 +629,10 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
 				who = String(Content.unit(String(floor.vehicles.back().def)).get("name", "A vehicle"))
 			return _out("arr:%d" % bid, "%s · B%d: %s arrived." % [Network13.bunker_name(w, bid), maxi(1, _floor_number(e, int(ev.floor_id))), who], "green", bid, int(ev.floor_id))
 	return {}
+
+
+static func _owned_gone(ev: Dictionary, fid: int) -> bool:
+	return (ev.get("owners", []) as Array).has(fid)
 
 
 static func _out(key: String, text: String, color: String, building_id: int, floor_id: int) -> Dictionary:

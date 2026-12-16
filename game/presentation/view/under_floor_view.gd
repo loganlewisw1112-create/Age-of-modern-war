@@ -1379,13 +1379,13 @@ func _draw_work_labels(floor: Dictionary) -> void:
 			at = Vector2(work.origin) + Vector2(Vector2(work.size).x * 0.5, 0.2)
 		var lift := 16.0 if kind in ["corridor", "gallery"] else 34.0
 		if kind == "wing" and String(work.template) == "portal":
-			lift = PORTAL_LABEL_Y + (16.0 if String(_portal_of(work).get("label", "")) != "" else 0.0)   # above the chamber's wall top, clear of the machine, the ring and the rubble
+			lift = PORTAL_LABEL_Y + (24.0 if String(_portal_of(work).get("label", "")) != "" else 0.0)   # above the chamber's wall top, clear of the machine, the ring and the rubble
 		_label(to_screen(at, lift), title, col, 12, true, true)
 	for i in _portals:   # G13: bore progress, or why the link is shut
 		if String(i.label) != "":
 			_label(to_screen((i.origin as Vector2) + Vector2(2.5, 0.2), PORTAL_LABEL_Y), String(i.label), i.color, 13, true, true)
 	for n in _portal_notes:
-		_label(to_screen(n.cell as Vector2, PORTAL_LABEL_Y + 34.0), String(n.text), RED, 12, true, true)
+		_label(to_screen(n.cell as Vector2, PORTAL_LABEL_Y + 48.0), String(n.text), RED, 12, true, true)
 	if plan_mode.is_empty():
 		return
 	var kind2 := String(plan_mode.kind)

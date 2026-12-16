@@ -1248,7 +1248,12 @@ func _build_dig_card(e: Dictionary) -> void:
 	var keys := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"]
 	for i in tools.size():
 		var t: Array = tools[i]
-		var btn := _card_button(String(t[2]), String(t[3]), keys[i], String(t[4]))
+		var is_g13_icon: bool = NetworkPage13.ICON_FILES.has(String(t[4]))   # the G13 icons are not in the art manifest: ArtCatalog would draw the placeholder
+		var btn := _card_button(String(t[2]), String(t[3]), keys[i], "" if is_g13_icon else String(t[4]))
+		if is_g13_icon and NetworkPage13.icon(String(t[4])) != null:
+			btn.icon = NetworkPage13.icon(String(t[4]))
+			btn.expand_icon = true
+			btn.add_theme_constant_override("icon_max_width", 30)
 		btn.pressed.connect(bunker.begin_plan.bind(self, String(t[0]), String(t[1])))
 		_register_hotkey(keys[i], btn)
 		_card_buttons.append({"btn": btn, "kind": "bunker_plan", "plan": String(t[0]), "template": String(t[1]), "title": String(t[2]), "cost": String(t[3])})
@@ -1268,8 +1273,10 @@ func _us_index(floors: Array, type: String = "") -> int:
 	if bunker.active:
 		return clampi(bunker.floor_index(), 0, floors.size() - 1)
 	if type == "understrike_lift":
+		var g13: bool = SimWorld.Network13.on(_world())   # A14: with the network on, a bay held for an arriving trip is not free
 		for i in floors.size():
-			if floors[i].get("vehicles", []).size() < 2 and SimWorld.Understrike11.sector_operational(floors[i]):
+			var has_room: bool = SimWorld.UnderstrikeFloor11.arrival_free(floors[i]) > 0 if g13 else floors[i].get("vehicles", []).size() < 2
+			if has_room and SimWorld.Understrike11.sector_operational(floors[i]):
 				return i
 	return floors.size() - 1
 
@@ -1761,7 +1768,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 				"gallery": tip = "Vehicle Gallery\nA corridor wide enough for vehicles. Press on a back wall or a passage and drag through the rock.\nCost: %s a tile" % HT.cost_text_long(W11.GALLERY_COST)
 				"corridor": tip = "Corridor\nPress on a back wall or a passage and drag through the rock. Infantry only.\nCost: %s a tile" % HT.cost_text_long(W11.CELL_COST)
 				"stair": tip = "Stairway Down\nA second stairway to the floor below, with its own access corridor on both floors.\nCost: %s" % HT.cost_text_long(W11.STAIR_COST)
-				_ when String(rec.template) == "portal": tip = NetworkPage13.PORTAL_TIP
+				_ when String(rec.template) == "portal": tip = NetworkPage13.portal_tip()
 				_: tip = "%s\n%s\nCost: %s" % [W11.template_def(rec.template).name, W11.template_def(rec.template).function, HT.cost_text_long(W11.template_def(rec.template).cost)]
 			var fv = bunker.floor_view()
 			var armed: bool = fv != null and String(fv.plan_mode.get("kind", "")) == String(rec.plan) and String(fv.plan_mode.get("template", "")) == String(rec.template)
