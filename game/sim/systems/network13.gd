@@ -253,7 +253,6 @@ static func tick(w: SimWorld) -> void:
 static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int) -> void:
 	var net: Dictionary = w.sys_state[KEY]
 	var id := int(entrance.id)
-	net.bunkers.erase(id)
 	for pid in _sorted(net.portals):
 		if int(net.portals[pid].bunker) == id:
 			net.portals.erase(pid)
@@ -261,6 +260,7 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 		floor.erase("net13_reserved")
 	Trips13.on_entrance_destroyed(w, entrance, killer)
 	Links13.on_entrance_destroyed(w, entrance, killer)
+	net.bunkers.erase(id)   # last: trips and links still name the dead bunker in their reasons
 
 
 ## economy.gd, next to Understrike11.add_parked_population: units inside a link count once, for their owner.
