@@ -14,6 +14,7 @@ extends SceneTree
 ## Docs: docs/g13/portal/SPRITES.md
 const K = preload("res://tools/art/g13_floor_kit.gd")
 const PO = preload("res://tools/art/g13_floor_portal.gd")
+const BORE = preload("res://tools/art/g13_floor_portal_bore.gd")
 const M = K.M
 const L = K.L
 const C = K.C
@@ -42,6 +43,9 @@ func _init() -> void:
 			mode = "gen"
 		elif s == "--icons":
 			mode = "icons"
+		elif s.begins_with("--boxes="):
+			mode = "boxes"
+			proof = s.substr(8)
 		elif s.begins_with("--leafchoice="):
 			mode = "leafchoice"
 			proof = s.substr(13)
@@ -61,6 +65,8 @@ func _init() -> void:
 			_gen()
 		"icons":
 			_icons()
+		"boxes":
+			_boxes(proof)
 		"proof":
 			_proof(proof)
 		"leafchoice":
@@ -68,6 +74,45 @@ func _init() -> void:
 		_:
 			push_error("usage: -- --gen | --icons | --proof=<abs dir>")
 	quit()
+
+
+## Ground boxes of every group of the scenes, north frame, tiles relative to the footprint origin: {state: {group: [x0, y0, x1, y1]}}.
+## Printed to the file `path` for the view's FOOT table (portal_view13.gd); the sprites are not touched.
+func _boxes(path: String) -> void:
+	var out := {}
+	for st in ["launch", "service"]:
+		var sc := _scene(st, 0.0)
+		var d := {}
+		for g in sc:
+			if g == "_orig":
+				continue
+			var b := Rect2()
+			var first := true
+			for p in sc[g]:
+				var pts: Array = []
+				for fc in p.f:
+					for v in fc.w:
+						pts.append(Vector2(v.x, v.y) / 4.0)
+				for dc in p.dec:
+					match String(dc.k):
+						"line":
+							pts.append(Vector2(dc.a.x, dc.a.y) / 4.0)
+							pts.append(Vector2(dc.b.x, dc.b.y) / 4.0)
+						"px":
+							pts.append(Vector2(dc.a.x, dc.a.y) / 4.0)
+						"poly":
+							for v in dc.w:
+								pts.append(Vector2(v.x, v.y) / 4.0)
+				for q in pts:
+					var r := Rect2(q - ORI.n.org, Vector2.ZERO)
+					b = r if first else b.expand(q - ORI.n.org)
+					first = false
+			d[g] = [snappedf(b.position.x, 0.01), snappedf(b.position.y, 0.01), snappedf(b.end.x, 0.01), snappedf(b.end.y, 0.01)]
+		out[st] = d
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(out, "  "))
+	f.close()
+	print("G13_PORTAL boxes written")
 
 
 # ================================================================== scene: build, drop units, sort into groups
@@ -350,6 +395,9 @@ func _heap_z(dx: float, dy: float, base_m: float, top_m: float, hgt: float) -> f
 
 ## Collapsed link (an unlined link: no lining pieces). A fines cone at the angle of repose in dust-grey to brown, angular broken
 ## rock of many sizes and rotations on and around it, big blocks at the toe, rock bolts and torn mesh sticking out.
+const RUBBLE_SCALE := 1.25   # the heap grows with the enlarged opening (ring 5.6 m instead of 4.2 m, 2026-12-16)
+
+
 ## Photos: Indian Tunnel rubble pile, Queensbury tunnel fall, Uttarakhand spoil, Angeles Crest rockfall (RESEARCH.md).
 func _rubble(scale: float, steel := true) -> Array:
 	var S := _mk(SEED_TUBE)
@@ -405,20 +453,59 @@ func _rubble(scale: float, steel := true) -> Array:
 			var ang := (P.hn(k, 10, 52) - 0.5) * 1.6
 			K.rod(pt, Vector3(bx0, by0, bz0 - 0.1), Vector3(bx0 + sin(ang) * 0.12, by0 + 0.06, bz0 + 0.45), 0.06, K.STEEL_L)
 			K.bx(pt, bx0 - 0.03, bx0 + 0.03, by0 - 0.02, by0 + 0.02, bz0 - 0.05, bz0 + 0.12, K.STEEL_D)
-		var mesh := Color8(158, 156, 146)
-		var top := Vector3(cx - 1.3, cy - 0.7, hgt + 2.6)
-		for gi in 7:
-			var u := float(gi) / 6.0
-			var p0 := top + Vector3(2.4 * u, 0.1 * sin(u * 5.0), 0.0)
-			var p1 := Vector3(cx - 1.0 + 2.0 * u + 0.25 * P.hn(gi, 11, 53), cy - 0.2 + 0.2 * P.hn(gi, 12, 53), hgt + 0.5 + 0.9 * P.hn(gi, 13, 53))
-			K.ln(pt, p0, p1, mesh, Vector3.ZERO)
-		for gj in 4:
-			var v := float(gj) / 3.0
-			K.ln(pt, top.lerp(Vector3(cx - 1.0, cy - 0.2, hgt + 0.9), v), top.lerp(Vector3(cx + 1.0, cy - 0.2, hgt + 0.9), v), mesh, Vector3.ZERO)
+		_crown_mesh(pt, cx, cy, hgt)
 	# the heap lies against the face (y = -6): faces behind that plane are in the rock. Without this cut the cone's back edge
 	# drew a dark rim arc past the eye ring (review ad5).
 	pt.f = (pt.f as Array).filter(func(fc): return (fc.c as Vector3).y / 4.0 >= -6.0)
 	return S
+
+
+## What hangs from the collapsed crown (ad11 C3): the mesh pinned to the crown arc, torn, its wires bowed out and sagging between the pins, loose
+## ends curling, stones caught in it, two rock bolts hanging with their plates and a slab of shotcrete still held by its wires.
+func _crown_mesh(pt: Dictionary, cx: float, cy: float, hgt: float) -> void:
+	var mesh := Color8(158, 156, 146)
+	var n := 9
+	var ends: Array = []
+	for gi in n:   # vertical wires from the pins on the arc down: some reach the heap, some are torn short
+		var ang := deg_to_rad(52.0 + 76.0 * float(gi) / float(n - 1))
+		var rp := PO.EYE_R - 0.15
+		var top := Vector3(PO.EYE_X + rp / 4.0 * cos(ang), -6.04, PO.EYE_Z + rp * sin(ang))
+		var low_z: float = hgt + 0.6 + 2.6 * P.hn(gi, 21, 61)
+		var bot := Vector3(top.x + (0.1 + 0.25 * P.hn(gi, 22, 61)) * (1.0 if gi % 2 == 0 else -1.0), cy - 0.5 + 0.3 * P.hn(gi, 23, 61), low_z)
+		var prev := top
+		var pts: Array = [top]
+		for k in range(1, 9):
+			var t := float(k) / 8.0
+			var q := top.lerp(bot, t)
+			q.y += 0.55 * sin(t * PI) * (0.6 + 0.6 * P.hn(gi, 24, 61))      # bows out toward the camera under its own weight
+			q.x += 0.12 * sin(t * 6.0 + float(gi))                          # and wanders
+			pts.append(q)
+			K.ln(pt, prev, q, mesh, Vector3.ZERO)
+			prev = q
+		ends.append(pts)
+	for gj in [2, 4, 6]:   # cross wires between neighbours, sagging
+		for gi in n - 1:
+			if P.hn(gi, gj, 62) < 0.25:
+				continue   # torn out
+			var a: Vector3 = (ends[gi] as Array)[gj]
+			var b: Vector3 = (ends[gi + 1] as Array)[gj]
+			var prev2 := a
+			for k in range(1, 5):
+				var t2 := float(k) / 4.0
+				var q2 := a.lerp(b, t2)
+				q2.z -= 0.22 * sin(t2 * PI)
+				K.ln(pt, prev2, q2, mesh, Vector3.ZERO)
+				prev2 = q2
+	for ci in 5:   # stones and a slab caught in the mesh
+		var w2: Array = ends[1 + ci]
+		var at: Vector3 = w2[3 + ci % 3]
+		_block(pt, at.x, at.y, at.z, Vector3(0.28 + 0.3 * P.hn(ci, 25, 61), 0.22 + 0.2 * P.hn(ci, 26, 61), 0.2 + 0.2 * P.hn(ci, 27, 61)), 3100 + ci, [Color8(92, 86, 78), Color8(122, 108, 92), Color8(104, 98, 92)][ci % 3], 0.7)
+	var slab: Vector3 = (ends[6] as Array)[2]
+	K.bx(pt, slab.x - 0.5, slab.x + 0.5, slab.y - 0.06, slab.y + 0.12, slab.z - 0.35, slab.z + 0.35, Color8(128, 126, 120))   # a piece of the lining still hanging from its wires
+	for bk in [3, 7]:   # rock bolts hanging with their plates
+		var pin: Vector3 = (ends[bk] as Array)[0]
+		K.rod(pt, pin + Vector3(0, 0.02, -0.1), pin + Vector3(0.05, 0.35, -1.5), 0.05, K.STEEL_L)
+		K.bx(pt, pin.x - 0.01, pin.x + 0.17, pin.y + 0.3, pin.y + 0.4, pin.z - 1.75, pin.z - 1.45, K.STEEL_D)
 
 
 # ================================================================== orientation, filtering, rendering
@@ -780,6 +867,8 @@ func _gen_orient(o: String) -> void:
 	if _do("static"):
 		var rs := _layers(_rp(sv, o, dynall, ends), gs, TUBE_BASE + HALL_BASE)
 		var rl := _layers(_rp(sl, o, dynall), gl, ["back", "duct", "fan_stand", "skip"])
+		BORE.paint(rs.back, o, "service")
+		BORE.paint(rl.back, o, "launch")
 		_plain("back_launch_" + o, [rl.back], o, {"class": "ground", "order": 1, "state": "launch"})
 		_plain("back_service_" + o, [rs.back], o, {"class": "ground", "order": 1, "state": "service"})
 		_plain("wall_far_" + o, [rs.wall_far], o, {"class": "sorted", "key": 6.5 - 1.0})
@@ -861,7 +950,7 @@ func _gen_orient(o: String) -> void:
 			var bg: Dictionary = _grab(scc, ["beacon"], o)
 			bg["beacon"] = bg.get("beacon", []) + lens
 			bc.append(_one(_rp(scc, o, dynall.filter(func(n): return n != "beacon"), lens), bg, "beacon"))
-		_plain("fan_blades_" + o, fb, o, {"class": "sorted", "key": 12.5 - 1.0, "hz": 48, "state": "launch", "frames_note": "8 phases = a quarter turn (4 blades)"})
+		_plain("fan_blades_" + o, fb, o, {"class": "sorted", "key": 12.5 - 1.0, "hz": 48, "state": "launch", "frames_note": "8 phases = one blade pitch, 45 degrees (8 blades)"})
 		_plain("beacon_" + o, bc, o, {"class": "sorted", "key": 14.6 - 1.0, "hz": 8, "state": "launch", "frames_note": "8 phases = one turn"})
 	if _do("rubble"):
 		_gen_rubble(o)
@@ -1041,6 +1130,45 @@ func _dig_parts(want: Array = ["floor", "walls", "muck"]) -> Array:
 	return _no_edges(S)
 
 
+
+## The headwall ring going in at the opening's own place and size (ad11 M5): hoops and stirrups of rebar on the ring plane, the left of the ring already
+## shuttered with plywood, raking timber props to the floor. Same 14 m across, same feet on the floor as the finished collar.
+func _ring_pt(a: float, f: float, y: float) -> Vector3:
+	var r: float = PO.EYE_R + f * PO.collar_t(a)
+	return Vector3(PO.EYE_X + r / 4.0 * cos(a), y, maxf(PO.EYE_Z + r * sin(a), 0.0))
+
+
+func _ring_in_shell(pt: Dictionary) -> void:
+	var rust := Color8(150, 96, 60)
+	var ry: float = PO.EYE_Y + 0.02
+	var a0 := deg_to_rad(-30.0)
+	var a1 := deg_to_rad(210.0)
+	var n := 48
+	for f in [0.1, 0.4, 0.7, 1.0]:   # hoops
+		var prev := _ring_pt(a0, f, ry)
+		for i in range(1, n + 1):
+			var cur := _ring_pt(lerpf(a0, a1, float(i) / float(n)), f, ry)
+			if cur.z > 0.05 or prev.z > 0.05:
+				K.rod(pt, prev, cur, 0.045, rust)
+			prev = cur
+	for k in 25:   # stirrups across the collar, every 10 degrees
+		var a := deg_to_rad(-30.0 + 10.0 * float(k))
+		if PO.EYE_Z + (PO.EYE_R + 0.1) * sin(a) < 0.2:
+			continue
+		K.rod(pt, _ring_pt(a, 0.0, ry), _ring_pt(a, 1.0, ry), 0.04, rust)
+	var ply_a := Color8(196, 160, 104)
+	var ply_b := Color8(182, 146, 92)
+	var yf: float = ry + 0.06
+	for k in 9:   # the shuttering already on: plywood sheets over the left and the crown's left half
+		var sa := deg_to_rad(100.0 + 12.5 * float(k))
+		var sb := deg_to_rad(100.0 + 12.5 * float(k + 1))
+		K.pg(pt, [_ring_pt(sa, -0.1, yf), _ring_pt(sb, -0.1, yf), _ring_pt(sb, 1.1, yf), _ring_pt(sa, 1.1, yf)], ply_a if k % 2 == 0 else ply_b, Vector3(0, 1, 0))
+		K.ln(pt, _ring_pt(sa, -0.1, yf + 0.01), _ring_pt(sa, 1.1, yf + 0.01), Color8(120, 90, 56), Vector3(0, 1, 0))
+	for ang in [20.0, 160.0]:   # raking props back to the floor
+		var top := _ring_pt(deg_to_rad(ang), 1.0, ry)
+		K.rod(pt, top, Vector3(top.x, ry - 0.62, 0.05), 0.07, Color8(130, 98, 64))
+
+
 ## The rock the chamber is cut from, at the finished chamber's own lines: behind the west and back walls (the lining's place, up to the
 ## lining's top) and, on the camera side, the rock left standing where the bulkhead and the east wall will be, cut at 1.1 m like those
 ## walls, so the 12 m door opening and the east edge are there from the dig on. `sill`: false leaves the camera-side rock out;
@@ -1089,14 +1217,7 @@ func _shell_parts(want: Array = ["floor", "crete", "rock", "props"]) -> Array:
 		while gx < CX1 - 0.1:
 			K.ln(pt, Vector3(gx, my, 0.3), Vector3(gx, my, CTOP - 0.5), Color8(170, 168, 158), Vector3(0, 1, 0))
 			gx += 0.5
-		var cy := CY0 + 0.22
-		for rx in range(0, 10):   # rebar cage for the lining, standing against the shotcreted face on spacers
-			var xx := PO.EYE_X - 1.9 + 0.2 * rx
-			K.rod(pt, Vector3(xx, cy, 0.0), Vector3(xx, cy, 3.6), 0.05, Color8(150, 96, 60))
-		for rz in [0.5, 1.2, 1.9, 2.6, 3.3]:
-			K.rod(pt, Vector3(PO.EYE_X - 1.9, cy, rz), Vector3(PO.EYE_X - 0.1, cy, rz), 0.045, Color8(150, 96, 60))
-			for sx in [PO.EYE_X - 1.8, PO.EYE_X - 1.0, PO.EYE_X - 0.2]:   # spacers / ties back to the wall
-				K.rod(pt, Vector3(sx, cy, rz), Vector3(sx, CY0 + 0.05, rz), 0.03, K.STEEL_D)
+		_ring_in_shell(pt)
 		# formwork for the cast lining, stacked flat on two timber bearers until the cage is done (pass 4: not standing loose)
 		for by in [-3.0, -2.55]:
 			K.bx(pt, 10.25, 11.55, by - 0.03, by + 0.03, 0.0, 0.12, Color8(116, 84, 52))
@@ -1117,8 +1238,11 @@ func _gen_stages(o: String, sl: Dictionary) -> void:
 	_plain("build_dig_" + o, [_stage_img("dig", o)], o, {"class": "ground", "order": 1, "state": "dig"})
 	_plain("build_shell_" + o, [_stage_img("shell", o)], o, {"class": "ground", "order": 1, "state": "shell"})
 	var fit: Array = []
+	PO.FIT = true   # the soft-eye panel closes the opening: nothing has been bored yet (ad11 C2)
+	var sf := _scene("launch", 0.0)
+	PO.FIT = false
 	for g in ["back", "wall_far", "wall_near", "front_east", "leaf_w", "leaf_e", "booth", "cab"]:
-		fit.append_array(sl[g])
+		fit.append_array(sf[g])
 	_plain("build_fit_" + o, [_render_parts(_orient(fit, o))], o, {"class": "ground", "order": 1, "state": "fit"})
 
 
@@ -1292,11 +1416,12 @@ func _drill(img: Image, base: Image, walls: Image, o: String) -> void:
 		wy += 0.25 + 0.5 * P.hn(i, 3, 81)
 		i += 1
 	var x := CX0 + 0.3
-	while x < CX1 - 0.3:   # the face, either side of the new round
-		if absf(x - PO.EYE_X) > 1.3:
-			_grooves(lines, Vector3(x, CY0 - 0.06, 0.0), i + 500)
+	while x < CX1 - 0.3:   # the face, either side of the new round (the eye as the finished ring will stand: skip what its screen outline covers)
+		_grooves(lines, Vector3(x, CY0 - 0.06, 0.0), i + 500)
 		x += 0.3 + 0.55 * P.hn(i, 4, 81)
 		i += 1
+	var eye_poly := _eye_poly(o, PO.EYE_R + 1.3)
+	lines = lines.filter(func(l): return not _hits_poly(l, eye_poly, o))
 	for li in lines.size():
 		var ln: Array = lines[li]
 		var a := _scr(ln[0], o)
@@ -1317,12 +1442,14 @@ func _drill(img: Image, base: Image, walls: Image, o: String) -> void:
 			if not tip and _wall_px(img, base, walls, q2) and P.hn(li, s, 83) < 0.5:
 				img.set_pixel(q2.x, q2.y, img.get_pixel(q2.x, q2.y).lightened(0.09))
 	var holes: Array = [Vector2(0, 0), Vector2(0.18, 0.05), Vector2(-0.16, 0.1), Vector2(0.02, -0.2)]   # the cut
-	for ring in [[0.9, 7], [1.8, 11], [2.7, 15]]:
+	for ring in [[0.9, 7], [1.8, 11], [2.7, 15], [3.6, 19], [4.5, 23], [5.4, 30]]:   # the round fills the opening; the outer ring is the contour (perimeter holes)
 		for h in int(ring[1]):
 			var ang := TAU * float(h) / float(ring[1]) + 0.3
 			holes.append(Vector2(cos(ang), sin(ang)) * float(ring[0]))
 	for hv in holes:
-		var c0 := _scr(Vector3(PO.EYE_X + hv.x / 4.0, CY0 - 0.03, PO.EYE_Z + hv.y), o)
+		if PO.EYE_Z + hv.y < 0.3:   # below the floor: the round is cut off by it
+			continue
+		var c0 := _scr(Vector3(PO.EYE_X + hv.x / 4.0, PO.EYE_Y, PO.EYE_Z + hv.y), o)
 		var q0 := Vector2i(c0.round())
 		for dl in [Vector2i(-1, 0), Vector2i(2, 0), Vector2i(0, -1), Vector2i(1, -1)]:
 			if _wall_px(img, base, walls, q0 + dl):
@@ -1335,6 +1462,46 @@ func _drill(img: Image, base: Image, walls: Image, o: String) -> void:
 			if _wall_px(img, base, walls, q0 + dq2):
 				var p2: Vector2i = q0 + dq2
 				img.set_pixel(p2.x, p2.y, img.get_pixel(p2.x, p2.y).lightened(0.3))
+
+
+	_break_out_line(img, base, walls, o)
+
+
+## The break-out line sprayed on the face before drilling: a dashed survey-orange line on the profile of the opening, centred on the eye, 11.2 m across.
+func _break_out_line(img: Image, base: Image, walls: Image, o: String) -> void:
+	var pts := _eye_poly(o, PO.EYE_R + 0.15)
+	var n := 0
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var steps := int(ceil(a.distance_to(b)))
+		for k in steps:
+			var q := Vector2i(a.lerp(b, float(k) / float(maxi(1, steps))).round())
+			n += 1
+			if n % 6 >= 4:   # dash 4 px, gap 2 px
+				continue
+			if _wall_px(img, base, walls, q):
+				img.set_pixel(q.x, q.y, Color8(226, 120, 44))
+
+
+## The opening's outline in screen space for side o, at radius r (m): from the right foot over the crown to the left foot, closed by the floor chord.
+func _eye_poly(o: String, r: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var lo := asin(clampf(-PO.EYE_Z / r, -1.0, 1.0))
+	var n := 96
+	for i in n + 1:
+		var a := lo + (PI - 2.0 * lo) * float(i) / float(n)
+		out.append(_scr(Vector3(PO.EYE_X + r / 4.0 * cos(a), PO.EYE_Y, maxf(PO.EYE_Z + r * sin(a), 0.0)), o))
+	return out
+
+
+func _hits_poly(l: Array, poly: PackedVector2Array, o: String) -> bool:
+	var a: Vector3 = l[0]
+	var b: Vector3 = l[1]
+	for k in 6:
+		if Geometry2D.is_point_in_polygon(_scr(a.lerp(b, float(k) / 5.0), o), poly):
+			return true
+	return false
 
 
 ## The half-barrels left in one column of wall (p: a point on the wall line, z ignored): short pieces at staggered heights with gaps.
@@ -1432,7 +1599,7 @@ func _reference(state: String, o: String, no_pipes := false, rub := true) -> Ima
 		extra.append_array(_leaf(false, 1.0))
 		extra.append_array(_alarm_parts(STAGE_PH))
 	if st == "collapsed" and rub:
-		extra.append_array(_rubble(1.0))
+		extra.append_array(_rubble(RUBBLE_SCALE))
 	var up := st == "service"
 	extra.append_array(_boom(7.55, 0.0, 7 if up else 0))
 	extra.append_array(_boom(11.45, PI, 7 if up else 0))
@@ -1463,8 +1630,8 @@ func _reference(state: String, o: String, no_pipes := false, rub := true) -> Ima
 					img.set_pixel(xx, yy, np.get_pixel(xx, yy))
 	if st == "collapsed" and rub and not no_pipes:   # the same 1x rock pass on the heap pixels the camera sees (pass 4)
 		var r0 := _reference(state, o, false, false)
-		var rf := _zr(_orient(_rubble(1.0), o))
-		var rr := _zr(_orient(_rubble(1.0, false), o))
+		var rf := _zr(_orient(_rubble(RUBBLE_SCALE), o))
+		var rr := _zr(_orient(_rubble(RUBBLE_SCALE, false), o))
 		var ur := rf.get_used_rect()
 		for yy in range(ur.position.y, ur.end.y):
 			for xx in range(ur.position.x, ur.end.x):
@@ -1968,9 +2135,23 @@ func _alarm_parts(ph: float) -> Array:
 	var m := int(ph * 8.0)
 	var S := _mk(SEED_TUBE)
 	PO.lamp(S[0], 7.27, -1.76, 1.6, _alarm_lit(m), false)
-	K.cz(S[0], 7.27, -1.7, 1.9, 2.05, 0.1, Color8(240, 60, 50) if _alarm_lit(m) else Color8(90, 36, 34), 8)
-	if _alarm_lit(m):
-		K.glow(S[0], Vector3(7.27, -1.7, 2.0), 0.3, Color(1.0, 0.25, 0.2, 0.5))
+	# the alarm beacon on the cabinet's top (B-028): a black base, a red dome lens. It flashes: lit in frame 0 only (one flash in three at 4 frames/s),
+	# dark and dull maroon in the other two, so the change from lamp to nothing is the whole picture.
+	var on := m == 0
+	K.cz(S[0], 7.27, -1.7, 1.9, 2.0, 0.2, Color8(36, 36, 38), 8)
+	K.cz(S[0], 7.27, -1.7, 2.0, 2.4, 0.26, Color8(255, 84, 64) if on else Color8(70, 28, 28), 10, 0.16)
+	if on:
+		var c := Vector3(7.27, -1.7, 2.25)
+		for pl in [0, 1]:   # a round halo in both vertical planes, so it reads round from either camera side
+			for rr in [[1.5, 0.28], [0.95, 0.45], [0.55, 0.7]]:
+				var pts: Array = []
+				for i in 14:
+					var t := TAU * float(i) / 14.0
+					var rx: float = float(rr[0]) * cos(t)
+					var rz: float = float(rr[0]) * sin(t)
+					pts.append(c + (Vector3(rx / 4.0, 0, rz) if pl == 0 else Vector3(0, rx / 4.0, rz)))
+				K.pg(S[0], pts, Color(1.0, 0.3, 0.22, float(rr[1]) * 0.6), Vector3.ZERO)
+		K.glow(S[0], c + Vector3(0, 0, 0.05), 0.22, Color(1.0, 0.9, 0.85, 0.95))
 	return S
 
 
@@ -1981,9 +2162,9 @@ func _gen_rubble(o: String) -> void:
 ## The heap rendered for its form, every pixel of rock painted as broken rock (pass 4), the toe left ragged with a few stones
 ## rolled out onto the floor. No sel-out: the monolithic reference has no outline where the heap meets the floor (review ad7).
 func _rubble_img(o: String) -> Image:
-	var full := _zr(_orient(_rubble(1.0), o))
+	var full := _zr(_orient(_rubble(RUBBLE_SCALE), o))
 	var base := full.duplicate()
-	_paint_mat(full, base, _zr(_orient(_rubble(1.0, false), o)), "rock", 97)
+	_paint_mat(full, base, _zr(_orient(_rubble(RUBBLE_SCALE, false), o)), "rock", 97)
 	var r: Rect2i = base.get_used_rect().grow(3).intersection(Rect2i(0, 0, K.CW, K.CH))
 	var ys: int = r.position.y + int(r.size.y * 0.45)
 	for y in range(maxi(ys, 1), r.end.y - 1):
