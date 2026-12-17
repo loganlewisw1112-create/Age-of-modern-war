@@ -850,6 +850,24 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int, showing: Array = []) ->
 	return {}
 
 
+## B-114: the keys among `keys` ("trip:<id>") whose wait is over, so the line must go: the sim says a wait once, when it starts, and nothing
+## when it ends (trips13 _say), so the live trip is read. Over = the trip is gone (arrived, cancelled, lost) or its reason is empty again.
+## Other keys are never named. A turned-back or cut-link reason stays a reason, so its line stays.
+static func ended_trip_keys(w: SimWorld, fid: int, keys: Array) -> Array:
+	var out: Array = []
+	if w == null or not w.sys_state.has(Network13.KEY):
+		return out
+	var trips: Dictionary = w.sys_state[Network13.KEY].trips
+	for key in keys:
+		var k := String(key)
+		if not k.begins_with("trip:") or not k.substr(5).is_valid_int():
+			continue
+		var trip: Dictionary = trips.get(k.substr(5).to_int(), {})
+		if trip.is_empty() or int(trip.owner) != fid or String(trip.get("reason", "")) == "":
+			out.append(k)
+	return out
+
+
 ## A cut cause or loss cause in a player's words (B-018): never the raw id.
 static func cause_words(cause: String) -> String:
 	var words := {"cave_in": "cave-in", "damage": "collapse", "network13_stranded": "stranded in a cut link"}

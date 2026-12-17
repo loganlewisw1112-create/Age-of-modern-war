@@ -666,6 +666,7 @@ func _process(delta: float) -> void:
 	if not _connected and w.tick != _last_poll_tick:
 		_last_poll_tick = w.tick
 		_on_events(w.events)
+	drop_ended_trip_alerts(w, _pf())
 	_update_alerts()
 	_acc += delta
 	if _acc >= REFRESH_SECS:
@@ -1975,6 +1976,21 @@ func _throttled(key: String, ticks: int, w: SimWorld) -> bool:
 		return true
 	_alert_throttle[key] = w.tick
 	return false
+
+
+## B-114: a trip's "Waiting" line goes as soon as the wait is over (only `trip:<id>` keys; every other alert keeps its life).
+func drop_ended_trip_alerts(w: SimWorld, fid: int) -> void:
+	var keys: Array = []
+	for a in _alerts:
+		var k := String(a.get("key", ""))
+		if k.begins_with("trip:"):
+			keys.append(k)
+	if keys.is_empty():
+		return
+	var gone := NetworkPage13.ended_trip_keys(w, fid, keys)
+	if gone.is_empty():
+		return
+	_alerts = _alerts.filter(func(a): return not gone.has(String(a.get("key", ""))))
 
 
 func _update_alerts() -> void:
