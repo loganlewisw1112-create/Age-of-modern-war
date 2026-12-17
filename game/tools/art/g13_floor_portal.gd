@@ -29,6 +29,10 @@ const EYE_R := 5.6     # m: seal ring radius. The MB-10 passes whole: cutter r 4
 #                        the circle is cut by the floor, a chord 8.74 m wide, and the floor runs level into it (flat invert)
 const LEVI := Vector2(9.5, -4.43)   # model origin; yaw -PI/2 puts the cutter nose on the eye
 const PARK := Vector2(14.0, 2.6)    # the hall parking spot (service loop)
+const GATE_X0 := 8.0   # the door passage through the hall wall (gate tiles; the wall is 1 tile deep)
+const GATE_X1 := 11.0
+const DEPART_PATH := [PARK, Vector2(10.4, 2.6), Vector2(9.0, 1.4), Vector2(9.0, -6.5), Vector2(9.0, -10.0)]
+const ARRIVE_PATH := [Vector2(10.0, -10.0), Vector2(10.0, 1.6), Vector2(11.4, 4.0), Vector2(15.4, 4.0), Vector2(15.8, 3.0), Vector2(15.0, 2.6), PARK]
 const C_CONC := Color8(150, 146, 136)
 const C_WALL := Color8(206, 210, 206)
 const C_DESK := Color8(80, 88, 96)
@@ -622,13 +626,26 @@ static func signals() -> Dictionary:
 	return {"out": PH >= 0.04 and PH < 0.46, "inn": PH >= 0.50 and PH < 0.92}
 
 
+## Pose on a path of tiles at t 0..1: the position is exactly on the polyline (the straight runs stay in the door passage); the heading is the
+## chord from 1.5 tiles behind to 1.5 tiles ahead, snapped to the sprite's 8 facings, so a corner turns over several frames, never 90 deg in one (B-075).
+static func path_pose(pts: Array, t: float) -> Dictionary:
+	var total := 0.0
+	for i in pts.size() - 1:
+		total += (pts[i] as Vector2).distance_to(pts[i + 1])
+	var d := 1.5 / maxf(total, 0.001)
+	var q = along(pts, t)
+	var a: Vector2 = along(pts, t - d).p
+	var b: Vector2 = along(pts, t + d).p
+	var yaw := snappedf((b - a).angle(), PI / 4.0)
+	return {"p": q.p, "yaw": yaw}
+
+
 static func depart_pose() -> Dictionary:
 	# from the parking spot (facing west) round onto the west lane, north through the door into the link
 	if PH < 0.05:
 		return {"p": PARK, "yaw": PI}
 	if PH < 0.45:
-		var q = along([PARK, Vector2(10.4, 2.6), Vector2(9.0, 1.4), Vector2(9.0, -6.5), Vector2(9.0, -10.0)], ss(0.05, 0.45, PH))
-		return {"p": q.p, "yaw": float(q.yaw)}
+		return path_pose(DEPART_PATH, ss(0.05, 0.45, PH))
 	return {"p": Vector2(9.0, -10.0), "yaw": -PI / 2.0}
 
 
@@ -637,6 +654,6 @@ static func arrive_pose() -> Dictionary:
 	if PH < 0.50:
 		return {"p": Vector2(10.0, -10.0), "yaw": PI / 2.0}
 	if PH < 0.95:
-		var q = along([Vector2(10.0, -10.0), Vector2(10.0, 1.6), Vector2(11.4, 4.0), Vector2(15.4, 4.0), Vector2(15.8, 3.0), Vector2(15.0, 2.6), PARK], ss(0.50, 0.95, PH))
-		return {"p": q.p, "yaw": float(q.yaw)}
+		var u := 1.0 - (1.0 - (PH - 0.50) / 0.45) * (1.0 - (PH - 0.50) / 0.45)   # eases out: the hairpin into the spot is slow, so it turns through every facing
+		return path_pose(ARRIVE_PATH, u)
 	return {"p": PARK, "yaw": PI}

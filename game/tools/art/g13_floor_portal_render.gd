@@ -78,4 +78,27 @@ func _frame(spec: Dictionary, ph: float, k: int, stem: String, out: String) -> I
 			var c := bare.get_pixel(px, py)
 			var v := veh.get_pixel(px, py)
 			img.set_pixel(px, py, c.blend(v) if v.a > 0.0 else c)
+	_passage(img)
 	return img
+
+
+## B-075: the door is a 4 m deep passage through the hall wall (gate x 8..11, y -1..0). The kit shows what stands in it only through the gate
+## quad and the wall's top band cuts it, so a vehicle in the passage vanished behind the jamb panels or was halved by the band. Here the
+## in-front part of both APCs is drawn once more over the passage's whole screen shape (the gate's jambs are its sides), whole and in the hall's light.
+func _passage(img: Image) -> void:
+	var pts := PackedVector2Array()
+	for x in [PO.GATE_X0, PO.GATE_X1]:
+		for y in [0.0, -1.0]:
+			for z in [0.0, K.WH]:
+				pts.append(K.iso(x, y, z))
+	var hull := Geometry2D.convex_hull(pts)
+	var S: Array = []
+	for q in [PO.depart_pose(), PO.arrive_pose()]:
+		PO.apc_at(S, q.p, float(q.yaw), true)
+	var veh: Image = K._render(S, true, SEED_HALL)
+	var box := BORE._bounds(hull)
+	for py in range(maxi(box.position.y, 0), mini(box.end.y, img.get_height())):
+		for px in range(maxi(box.position.x, 0), mini(box.end.x, img.get_width())):
+			var v := veh.get_pixel(px, py)
+			if v.a > 0.0 and Geometry2D.is_point_in_polygon(Vector2(px + 0.5, py + 0.5), hull):
+				img.set_pixel(px, py, img.get_pixel(px, py).blend(v))
