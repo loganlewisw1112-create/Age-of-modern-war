@@ -2359,6 +2359,59 @@ func test_b085_a_departure_at_the_eye_waits_for_an_arrival_coming_out() -> void:
 		check_eq(r.errors, [], "%s: count_check empty every tick" % tag)
 
 
+## B-092 (reva7 A-code-7 F1): an idle vehicle standing in the chamber beside the eye must not hold a departure at the eye for ever. The sim's
+## own tick sends it home (A27); the departure goes, and "coming out" is never shown while no vehicle is coming out. Player orders only.
+func _b092_run(west: bool, gap: float) -> Dictionary:
+	var w := _world()
+	var s: Dictionary = _west_pair(w) if west else _pair(w)
+	if s.is_empty():
+		return {}
+	var fa: Dictionary = s.a.understrike_floors[0]
+	var eye: Vector2 = Links13.eye(w, int(s.pa))
+	var out := Vector2(1, 0) if Trips13.portal_zone(w, int(s.pa)) == "w" else Vector2(0, 1)
+	var v2 := Understrike.park_practice_vehicle(w, s.a, fa, "ifv")
+	for pair in [[s.ifv, eye], [v2, eye + out * gap]]:
+		w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(s.a.id), "bunker_unit_ids": [int(pair[0].id)], "floor_id": int(fa.id),
+			"order": "move", "target_x": (pair[1] as Vector2).x, "target_y": (pair[1] as Vector2).y})
+		w.run_ticks(600)
+	var go: Dictionary = s.ifv if (s.ifv.ufp as Vector2).distance_to(eye) <= (v2.ufp as Vector2).distance_to(eye) else v2
+	var idle: Dictionary = v2 if go == s.ifv else s.ifv
+	var idle_from: Vector2 = idle.ufp
+	w.submit(_send(w, s.a, go, s.b))
+	var r := {"w": w, "done_at": -1, "moved": false, "wrong": 0, "standing": 0, "at_eye": (go.ufp as Vector2).distance_to(eye) <= Trips13.EYE_REACH}
+	for i in 1500:
+		w.step()
+		var net: Dictionary = w.sys_state.network13
+		var coming := false
+		for id in net.trips:
+			if (net.trips[id] as Dictionary).has("emerge"):
+				coming = true
+		for id in net.trips:
+			var why := String(net.trips[id].get("reason", ""))
+			if why == Trips13.MOUTH_WAIT_OUT and not coming:
+				r.wrong += 1
+			elif why == Trips13.MOUTH_WAIT_EYE:
+				r.standing += 1
+		if (idle.ufp as Vector2).distance_to(idle_from) > 0.5:
+			r.moved = true
+		if net.trips.is_empty():
+			r.done_at = w.tick
+			break
+	return r
+
+
+func test_b092_an_idle_vehicle_beside_the_eye_does_not_hold_a_departure() -> void:
+	for west in [false, true]:
+		for gap in [1.2, 1.6]:
+			var tag := "%s gap %.1f" % ["west" if west else "north", gap]
+			var r := _b092_run(west, gap)
+			if not check(not r.is_empty(), "%s: the bunkers were built" % tag):
+				continue
+			check(int(r.done_at) > 0, "%s: the trip finished (done at t%d)" % [tag, int(r.done_at)])
+			check(bool(r.moved), "%s: the idle vehicle was sent out of the lane" % tag)
+			check_eq(int(r.wrong), 0, "%s: 'coming out of the portal' is never shown while none comes out" % tag)
+
+
 func _waits_at_mouth(w: SimWorld) -> int:
 	var n := 0
 	for id in w.sys_state.network13.trips:

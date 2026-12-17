@@ -120,7 +120,7 @@ The sheets paint the tunnel with the same painter as the game sprites (`tools/ar
 godot --headless --path . -s tools/art/g13_floor_portal_render.gd -- --floor=portal --out=<out> --frames=0-31 --sheet
 godot --headless --path . -s tools/art/g13_floor_portal_render.gd -- --floor=portal_service --out=<out> --frames=0-31 --sheet
 python tools/art/g13_floor_gif.py <out> floor_portal
-python tools/art/g13_floor_gif_crops.py <out> floor_portal wing:800,150,760,520 --full-scale 0
+python tools/art/g13_floor_gif_crops.py <out> floor_portal wing:800,150,760,570 --full-scale 0
 ```
 
 The last two lines also run with `floor_portal_service`.

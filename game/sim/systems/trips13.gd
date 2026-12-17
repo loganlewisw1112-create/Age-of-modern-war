@@ -725,6 +725,7 @@ const BORER_WAIT := "Waiting at the portal: a borer is working at the mouth."
 const BORER_WAIT_OUT := "Waiting: a borer is working at the mouth."
 const MOUTH_WAIT := "Waiting at the portal: another vehicle is in the mouth."   # A28: still in the link
 const MOUTH_WAIT_OUT := "Waiting: a vehicle is coming out of the portal."      # A28: at its staging point
+const MOUTH_WAIT_EYE := "Waiting: a vehicle is standing at the portal eye."       # A28 (B-092): one that is not coming out, but stands there
 ## The reasons of a vehicle that waits in a link only for the traffic at the eye: it stands in the one queue of the hall (A30).
 const TRAFFIC := [LANE_WAIT, BORER_WAIT, HALL_WAIT_PORTAL, MOUTH_WAIT]
 ## A27: the Trips13 functions that write nothing. Presentation calls no other (test_trips13 checks every call in presentation/).
@@ -1064,6 +1065,8 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 				_clear_wait(w, trip)
 			return
 		link = net.links[int(route[0])]
+	for v in _lane_scan(w, pfloor, int(trip.portal), unit).idle:   # A27 (B-092): the same idle send as _approach_step, before the gate looks
+		_send_clear(w, entrance, pfloor, v, int(trip.portal))
 	var held := _mouth_out_busy(w, trip, unit, pfloor)   # A28 (B-085): one more gate for a vehicle that was at the eye already and never staged
 	if held != "":
 		_say(w, trip, held)
@@ -1272,7 +1275,7 @@ static func _mouth_out_busy(w: SimWorld, trip: Dictionary, unit: Dictionary, flo
 	for v in floor.get("vehicles", []):
 		var at: Vector2 = v.get("ufp", Vector2(-99, -99))
 		if int(v.id) != int(unit.id) and at.x > -50.0 and at.dot(out) < LANE_ZONE and at.distance_to(eye) < body_radius(v) + body_radius(unit):
-			return BORER_WAIT_OUT if SimWorld.Network13.busy(w, int(v.id)) and SimWorld.Network13.trip_of(w, int(v.id)).is_empty() else MOUTH_WAIT_OUT
+			return BORER_WAIT_OUT if SimWorld.Network13.busy(w, int(v.id)) and SimWorld.Network13.trip_of(w, int(v.id)).is_empty() else MOUTH_WAIT_EYE
 	return ""
 
 
