@@ -10,6 +10,8 @@ const Construction = preload("res://sim/systems/construction.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const Works = preload("res://sim/systems/understrike_works11.gd")
+const Content13 = preload("res://sim/systems/content13.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 
 const LENGTH := 20
@@ -235,9 +237,9 @@ func test_the_cut_is_the_walls_cross_section_not_the_floor_line() -> void:
 	check(cut.size() >= 3, "half through: a polygon (%d points)" % cut.size())
 	check(_kept(cut, _scr_n(0.5, 0.0, 35.0)), "the roof stays visible right up to the wall")
 	check(Geometry2D.is_point_in_polygon(Vector2((0.5 - 0.0) * 32.0 - 10.0, (0.5 + 0.0) * 16.0 - 30.0), cut), "and so does the upper part near the wall, which a floor-line cut would remove")
-	# a point of the roof 0.6 tiles inside the tunnel that lands on the ring's rim (1.25 tiles across, 45 px up on the plane): hidden
-	var behind_on_rim := _scr_n(0.65, -0.6, 25.8)
-	check(behind_on_rim.distance_to(_scr_n(1.25, 0.0, 45.0)) < 0.5, "(the test point does land on the rim)")
+	# a point of the roof 0.6 tiles inside the tunnel that lands on the ring's rim (1.4 tiles across, 34.3 px up on the plane): hidden
+	var behind_on_rim := _scr_n(0.8, -0.6, 15.1)
+	check(behind_on_rim.distance_to(_scr_n(1.4, 0.0, 34.3)) < 0.5, "(the test point does land on the rim)")
 	check(not _kept(cut, behind_on_rim), "the part inside the tunnel is cut away where it would show over the ring")
 	check(not _kept(cut, _scr_n(3.0, -0.6, 30.0)), "and over the wall beside it")
 	var west := PortalView13.clip_hull(rect, "w", plane, Vector2(0.6, 0), 1.2, 0.5, 36.0)
@@ -251,35 +253,264 @@ func test_the_cut_is_the_walls_cross_section_not_the_floor_line() -> void:
 func test_nothing_in_front_of_the_wall_is_cut_and_the_cut_follows_the_round_opening() -> void:
 	var rect := Rect2(Vector2(-400, -400), Vector2(800, 600))
 	var cut = PortalView13.clip_hull(rect, "n", 0.0, Vector2(0, 0.3), 1.1, 0.8, 36.0)   # 0.8 tiles half width, 0.4 of the body in front
-	# the body is inside the 1.05 opening but taller than the estimate: up to 70 px high, and out beyond the estimated end
+	# the body is inside the opening but taller than the estimate: up to 60 px high, and out beyond the estimated end
 	for c in [-0.8, -0.4, 0.0, 0.4, 0.8]:
 		for a in [0.0, 0.2, 0.9, 1.4, 3.0]:
 			for z in [0.0, 1.0, 35.0, 60.0]:
 				check(_kept(cut, _scr_n(c, a, z)), "kept: across %.2f, %.1f out, %.0f px up" % [c, a, z])
-	# the floor corners of the vehicle: a round cut would hide them (the circle is tangent to the floor)
-	check(_kept(cut, _scr_n(0.8, 0.1, 1.0)), "the floor corner beside the mouth is kept (a vehicle stands on the floor, not on the circle's foot)")
+	# the floor corners of the vehicle: the opening has a flat floor now, so they lie inside it
+	check(_kept(cut, _scr_n(0.8, 0.1, 1.0)), "the floor corner beside the mouth is kept (a vehicle stands on the opening's flat floor)")
 	check(_kept(cut, _scr_n(-0.8, 0.1, 1.0)), "on both sides")
 	# the shadow on the floor in front of the wall
 	check(_kept(cut, _scr_n(0.9, 2.0, 0.0)), "the shadow on the room's floor is kept")
-	# the cut follows the circle: a point on the plane just outside the opening's lower right, between the arc and the floor corner, is not kept
-	check(not _kept(cut, _scr_n(1.0, 0.0, 6.0)), "the wall's rim below the arc, beyond the floor corner, is not covered")
+	# the cut follows the opening: a point on the plane just outside its lower right, beyond the floor chord (1.09 tiles), is not kept
+	check(not _kept(cut, _scr_n(1.25, 0.0, 2.0)), "the wall's rim below the arc, beyond the floor corner, is not covered")
 	# behind the plane: hidden wherever it would land on the ring or wall, not only below the floor line
-	for p in [_scr_n(1.4, 0.0, 45.0), _scr_n(0.0, 0.0, 45.0 + 41.16 + 12.0), _scr_n(2.2, 0.0, 20.0), _scr_n(1.3, 0.0, 70.0)]:
+	for p in [_scr_n(1.45, 0.0, 34.3), _scr_n(0.0, 0.0, 34.3 + 54.88 + 12.0), _scr_n(2.2, 0.0, 20.0), _scr_n(1.3, 0.0, 70.0)]:
 		check(not _kept(cut, p), "ring and wall pixels are not covered (%s)" % str(p))
-	# a vehicle wider and taller than the opening (Leviathan): fx6 film showed its cutter head floating over the wall beside the ring when the
-	# cut was a plain box. It now shows only through the round opening (and whole once wholly in front), never over the ring or the wall.
-	var big = PortalView13.clip_hull(rect, "n", 0.0, Vector2(0, 0.2), 3.6, 1.6, 150.0)
-	check(_kept(big, _scr_n(0.0, 0.5, 40.0)), "wide vehicle: the middle of the opening in front of the wall is kept")
-	for p in [_scr_n(1.4, 0.0, 45.0), _scr_n(1.0, 0.0, 100.0), _scr_n(0.0, 0.0, 45.0 + 41.16 + 12.0), _scr_n(1.6, 0.0, 80.0), _scr_n(-1.6, 0.0, 120.0)]:
-		check(not _kept(big, p), "wide vehicle: ring and wall pixels beside the opening are not covered (%s)" % str(p))
-	check(PortalView13.clip_hull(rect, "n", 0.0, Vector2(0, 4.0), 3.6, 1.6, 150.0).size() == 4, "wide vehicle wholly in front: the whole picture")
-	check(PortalView13.clip_hull(rect, "n", 0.0, Vector2(0, -4.0), 3.6, 1.6, 150.0).is_empty(), "wide vehicle wholly behind: nothing")
+	# the Leviathan (measured body, B-031): everything of it in front of the wall's plane is kept whole (tracks, sides, cutter head, shadow), and nothing behind
+	# the plane is drawn outside the opening (never a head floating over the wall beside the ring). Both halves hold for every usable vehicle in
+	# test_every_usable_vehicle_including_the_leviathan_is_whole_in_front_and_cut_only_by_the_opening.
+	var lb := PortalView13.body("a_mb_leviathan")
+	var big = PortalView13.clip_hull(rect, "n", 0.0, Vector2(0, 0.2), 3.7, float(lb.hw), float(lb.h))
+	for c in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		for z in [0.0, 1.0, 30.0, 60.0, 84.0 if c == 0.0 else 60.0]:
+			check(_kept(big, _scr_n(c, 0.0, z)), "Leviathan: in front of the wall kept: across %.1f, %.0f px up" % [c, z])
+	check(_kept(big, _scr_n(1.1, 2.0, 0.0)), "Leviathan: its shadow in front of the wall is kept")
+	for p in [_scr_n(1.45, 0.0, 34.3), _scr_n(1.0, 0.0, 100.0), _scr_n(0.0, 0.0, 34.3 + 54.88 + 12.0), _scr_n(1.6, 0.0, 80.0), _scr_n(-1.6, 0.0, 120.0)]:
+		check(not _kept(big, p), "Leviathan: ring and wall pixels beside the opening are not covered (%s)" % str(p))
+	check(PortalView13.clip_hull(rect, "n", 0.0, Vector2(0, 4.0), 3.6, 1.6, 150.0).size() == 4, "an oversize box wholly in front: the whole picture")
+	check(PortalView13.clip_hull(rect, "n", 0.0, Vector2(0, -4.0), 3.6, 1.6, 150.0).is_empty(), "an oversize box wholly behind: nothing")
 	# the cut is on the plane's own line: pixels the opening sweeps in front of the wall, far out, are kept
 	check(_kept(cut, _scr_n(0.0, 8.0, 10.0)), "far out in the room")
 	# a west wing: same behaviour along x
 	var wcut = PortalView13.clip_hull(rect, "w", 0.0, Vector2(0.3, 0), 1.1, 0.5, 36.0)
 	for c in [-0.9, 0.0, 0.9]:
 		check(_kept(wcut, Vector2((1.0 - c) * 32.0, (1.0 + c) * 16.0 - 60.0)), "west wing: kept in front of its wall (across %.1f)" % c)
+
+
+## B-031 (owner decision 2026-12-16): the ring is bigger so the whole Leviathan passes. The view's opening is the art's opening (5.6 m round, centre 3.5 m
+## up, cut by the floor), and the measured model bounds of the Leviathan lie inside it with room to spare.
+func test_the_view_opening_is_the_art_ring_and_the_leviathan_fits_it() -> void:
+	var po = load("res://tools/art/g13_floor_portal.gd")
+	check_eq(PortalView13.OPEN_R * 4.0, float(po.EYE_R), "the view's radius is the art's ring radius (m)")
+	check(absf(PortalView13.OPEN_RZ - float(po.EYE_R) * 9.8) < 0.01, "the same radius upright, 9.8 px a metre")
+	check(absf(PortalView13.OPEN_ZC - float(po.EYE_Z) * 9.8) < 0.01, "the centre's height")
+	var chord := sqrt(float(po.EYE_R) * float(po.EYE_R) - float(po.EYE_Z) * float(po.EYE_Z)) / 4.0
+	check(absf(PortalView13.OPEN_CHORD - chord) < 0.001, "half the floor chord: %.4f tiles" % chord)
+	# measured MB-10: crawler outer corner 4.06 m across at the floor, cutter r 4.1 m centred 4.6 m up (tools/art/g12_borer_models.gd mb10)
+	var ez := float(po.EYE_Z)
+	var er := float(po.EYE_R)
+	check(er - sqrt(4.06 * 4.06 + ez * ez) >= 0.2, "the crawler corner is at least 0.2 m inside the ring (%.2f m)" % (er - sqrt(4.06 * 4.06 + ez * ez)))
+	check(er - (absf(4.6 - ez) + 4.1) >= 0.3, "the cutter head is at least 0.3 m inside the ring (%.2f m)" % (er - (absf(4.6 - ez) + 4.1)))
+	check(4.06 * 2.0 < 2.0 * PortalView13.OPEN_CHORD * 4.0, "its width is less than the opening's width at the floor")
+	var lev := PortalView13.body("a_mb_leviathan")
+	check(float(lev.hw) <= PortalView13.OPEN_CHORD and float(lev.h) <= PortalView13.OPEN_ZC + PortalView13.OPEN_RZ, "the Leviathan fits the opening by the measured table")
+	check(float(lev.hw) < 1.2 and float(lev.hw) > 0.9, "and its measured half width is about one tile, not the bay guess of 2.2 (%.3f)" % float(lev.hw))
+
+
+## B-031: every vehicle that can use a link is measured (not guessed from its bay count), fits the opening, is whole in front of the wall and is cut only by
+## the opening behind it; the Leviathan too. A def with no measurement falls back to a size the opening takes, so it is never shaved by a guess.
+func test_every_usable_vehicle_including_the_leviathan_is_whole_in_front_and_cut_only_by_the_opening() -> void:
+	for def in Trips13.HALF_LEN.keys():
+		check(PortalView13.BODY.has(def), "%s has a measured body" % def)
+	var rect := Rect2(Vector2(-500, -500), Vector2(1000, 800))
+	var defs: Array = Trips13.HALF_LEN.keys() + ["a_def_with_no_measurement"]
+	for def in defs:
+		var b := PortalView13.body(def)
+		var hw := float(b.hw)
+		var h := float(b.h)
+		check(hw <= PortalView13.OPEN_CHORD and h <= PortalView13.OPEN_ZC + PortalView13.OPEN_RZ, "%s fits the opening (hw %.3f, h %.1f)" % [def, hw, h])
+		var half := 1.0 + hw   # a half length; the cut must not depend on the guess
+		var cut := PortalView13.clip_hull(rect, "n", 0.0, Vector2(0.0, 0.2), half, hw, h)   # straddling the wall: nose behind it
+		# every point of the vehicle in front of the plane is kept (sides, roof, floor corners, shadow)
+		for c in [-hw, -hw * 0.5, 0.0, hw * 0.5, hw]:
+			for a in [0.0, 0.5, 2.0]:
+				for z in [0.0, h * 0.5, h if absf(c) < 0.01 else h * 0.5]:   # the top is on the centre line (a round cutter head has no top corner)
+					check(_kept(cut, _scr_n(c, a, z)), "%s: in front kept: across %.2f, %.1f out, %.0f px up" % [def, c, a, z])
+		check(_kept(cut, _scr_n(hw + 0.1, 3.0, 0.0)), "%s: its shadow beside it is kept" % def)
+		# nothing over the ring or the wall: points just outside the opening on the plane, and well above and beside it
+		for p in [_scr_n(1.45, 0.0, 34.3), _scr_n(0.0, 0.0, 34.3 + 54.88 + 8.0), _scr_n(2.0, 0.0, 30.0), _scr_n(1.25, 0.0, 2.0)]:   # (the left side is the sweep of the opening toward the room, where the picture is kept)
+			check(not _kept(cut, p), "%s: wall and ring pixels are not covered (%s)" % [def, str(p)])
+		check(PortalView13.clip_hull(rect, "n", 0.0, Vector2(0.0, 2.0 * half + 0.1), half, hw, h).size() == 4, "%s: wholly in front: the whole picture" % def)
+		check(PortalView13.clip_hull(rect, "n", 0.0, Vector2(0.0, -2.0 * half), half, hw, h).is_empty(), "%s: wholly behind: nothing" % def)
+	# the Leviathan's own corners: the lower outer corner of a crawler stands in the opening at the plane, never outside it
+	var lev := PortalView13.body("a_mb_leviathan")
+	var lcut := PortalView13.clip_hull(rect, "n", 0.0, Vector2(0.0, 0.2), 3.7, float(lev.hw), float(lev.h))
+	check(_kept(lcut, _scr_n(float(lev.hw), 0.0, 1.0)), "Leviathan: the crawler's lower outer corner on the plane is kept")
+	check(_kept(lcut, _scr_n(-float(lev.hw), 0.0, 1.0)), "and the other one")
+	check(_kept(lcut, _scr_n(0.0, 0.0, 84.0)), "and the top of the cutter head")
+	check(_kept(lcut, _scr_n(0.7, 0.0, 70.0)), "and the shoulder of the head")
+
+
+## B-034: the last sliver does not pop. A vehicle driving into the ring (the game's own drive) is drawn through the opening after its body is inside; the
+## picture used to be dropped whole at the end, a bright sliver gone in one step. What is drawn (area of the cut picture x how lit) now falls in small
+## steps, and the last step that draws anything is nearly black.
+func test_the_last_sliver_of_a_vehicle_entering_the_ring_does_not_pop() -> void:
+	var eye := Vector2(9.5, -6.0)
+	for def in Trips13.HALF_LEN.keys():
+		var b := PortalView13.body(def)
+		var half := float(Trips13.HALF_LEN[def])
+		var u := {"def": def}
+		var run := Trips13.run_tiles(u)
+		var drive := Trips13.drive_ticks(u)
+		var plane := eye.y - 0.8
+		var masses: Array = []
+		for t in drive + 1:
+			var r := PortalView13.ring_drive("enter", "n", t, 0, drive, run, eye)
+			var cell: Vector2 = r.cell
+			var at := Vector2((cell.x - cell.y) * 32.0 - half * 32.0, (cell.x + cell.y) * 16.0 - 130.0)
+			var mass := 0.0
+			for pc in PortalView13.ring_pieces(Rect2(at, Vector2(half * 64.0, 150.0)), "n", plane, cell, half, float(b.hw), float(b.h), eye.x, run - Trips13.EMERGE_CLEAR - half):
+				var lit := 0.0
+				for cc in pc.cols:
+					lit += (cc as Color).r * (cc as Color).a
+				mass += _area(pc.pts) * lit / float(pc.cols.size())
+			masses.append(mass)
+		var peak := 0.0
+		for m in masses:
+			peak = maxf(peak, m)
+		var peak_at := masses.find(peak)
+		var rising := 0
+		var last := 0.0
+		for k in masses.size():
+			if k > peak_at + 1 and masses[k] > masses[k - 1] + 0.5:
+				rising += 1
+			if masses[k] > 0.0:
+				last = masses[k]
+		check(peak > 0.0, "%s: something is drawn while it enters" % def)
+		check(last <= 0.02 * peak, "%s: the last thing drawn is nearly dark: %.0f of a peak %.0f" % [def, last, peak])
+		check(rising == 0, "%s: once it is going in, what is drawn only falls (no step back up)" % def)
+
+
+## The light of one drawn pixel: the piece that holds the screen point `p`, its vertex colours interpolated; null when nothing is drawn there.
+func _colour_at(pieces: Array, p: Vector2):
+	for pc in pieces:
+		var pts: PackedVector2Array = pc.pts
+		for k in range(1, pts.size() - 1):
+			var a := pts[0]
+			var b := pts[k]
+			var c := pts[k + 1]
+			var d := (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
+			if absf(d) < 0.000001:
+				continue
+			var u := ((b.y - c.y) * (p.x - c.x) + (c.x - b.x) * (p.y - c.y)) / d
+			var v := ((c.y - a.y) * (p.x - c.x) + (a.x - c.x) * (p.y - c.y)) / d
+			if u >= -0.0001 and v >= -0.0001 and u + v <= 1.0001:
+				var cols: PackedColorArray = pc.cols
+				return cols[0] * u + cols[k] * v + cols[k + 1] * (1.0 - u - v)
+	return null
+
+
+## The owner's rule for the fade into a link: what is in front of the wall plane keeps full light and full opacity at every drive position; only what has gone
+## behind the plane darkens, the deeper the darker. Every vehicle in the table, both tunnel directions, in and out. A point of the body is a (across, along, up)
+## triple projected to the screen; "in front" is its true along-the-tunnel position, nothing estimated.
+func test_the_part_in_front_of_the_plane_is_drawn_at_full_light_and_alpha_at_every_drive_position() -> void:
+	var zones := {"n": Vector2(9.5, -6.0), "w": Vector2(-5.2, 6.5)}
+	var rect := Rect2(Vector2(-1500, -1500), Vector2(3000, 3000))
+	var tested := 0
+	for zone in zones:
+		var eye: Vector2 = zones[zone]
+		var west: bool = zone == "w"
+		var plane := (eye.x if west else eye.y) - 0.8
+		for def in Trips13.HALF_LEN.keys():
+			var b := PortalView13.body(def)
+			var hw := float(b.hw)
+			var h := float(b.h)
+			var half := float(Trips13.HALF_LEN[def])
+			var body_half := maxf(half - hw, 0.3)   # the body is shorter than its picture
+			var u := {"def": def}
+			var run := Trips13.run_tiles(u)
+			var drive := Trips13.drive_ticks(u)
+			var lead := run - Trips13.EMERGE_CLEAR - half
+			for kind in ["enter", "emerge"]:
+				for t in range(0, drive + 1, maxi(1, drive / 40)):
+					var r := PortalView13.ring_drive(kind, zone, t, 0, drive, run, eye)
+					var cell: Vector2 = r.cell
+					var across_c := cell.y if west else cell.x
+					var pieces := PortalView13.ring_pieces(rect, zone, plane, cell, half, hw, h, across_c, lead)
+					for da in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+						var along: float = (cell.x if west else cell.y) + da * body_half
+						if along < plane:
+							continue
+						for c in [-hw, 0.0, hw]:
+							for z in [0.0, h * 0.5, h if absf(c) < 0.01 else h * 0.5]:
+								var wx: float = along if west else across_c + c
+								var wy: float = across_c + c if west else along
+								var p := Vector2((wx - wy) * 32.0, (wx + wy) * 16.0 - z)
+								var col = _colour_at(pieces, p)
+								tested += 1
+								if col == null:
+									check(false, "%s %s %s t%d: a point in front of the plane is not drawn (along %.2f, plane %.2f)" % [zone, kind, def, t, along, plane])
+								else:
+									var cc: Color = col
+									check(cc.r > 0.999 and cc.g > 0.999 and cc.b > 0.999 and cc.a > 0.999, "%s %s %s t%d: a point in front of the plane is at full light and alpha, not %s (along %.2f, plane %.2f)" % [zone, kind, def, t, str(cc), along, plane])
+	check(tested > 5000, "enough points were tested: %d" % tested)
+
+
+## Behind the plane it darkens with depth: on the widest side of the body (where the depth is known exactly) the light is 1 at the plane and falls strictly
+## to black and clear; the lane's centre line, which a sideways offset of up to hw could put in front, keeps its light that much longer; far inside nothing is left.
+func test_behind_the_plane_the_light_falls_with_depth_to_nothing() -> void:
+	var plane := 0.0
+	for def in ["a_mb_leviathan", "a_mb_atlas", "ifv"]:
+		var b := PortalView13.body(def)
+		var hw := float(b.hw)
+		var half := float(Trips13.HALF_LEN[def])
+		var cell := Vector2(0.0, -half * 0.6)   # more than half is behind the plane
+		var rect := Rect2(Vector2((cell.x - cell.y) * 32.0 - half * 32.0, (cell.x + cell.y) * 16.0 - 130.0), Vector2(half * 64.0, 190.0))
+		var pieces := PortalView13.ring_pieces(rect, "n", plane, cell, half, hw, float(b.h), 0.0)
+		var last := 2.0
+		var seen := 0
+		for d in [0.0, 0.2, 0.5, 0.9, 1.4, 1.9]:
+			var col = _colour_at(pieces, _scr_n(hw, -d, float(b.h) * 0.3))   # x = hw: the widest side, so its along-the-tunnel place is exactly -d
+			if col == null:
+				continue
+			seen += 1
+			var cc: Color = col
+			check(cc.r <= last + 0.0001, "%s: %.1f tiles behind is no lighter than before (%.3f after %.3f)" % [def, d, cc.r, last])
+			check(d == 0.0 or absf(cc.r - PortalView13.fade_at(d).r) < 0.08, "%s: %.1f tiles behind has the fade's light (%.3f, wanted %.3f)" % [def, d, cc.r, PortalView13.fade_at(d).r])
+			if d >= 0.5:
+				check(cc.r < 0.4, "%s: %.1f tiles behind is clearly darker (%.3f)" % [def, d, cc.r])
+			if d >= PortalView13.FADE_DEPTH:
+				check(cc.a < 0.01, "%s: and clear at the end" % def)
+			last = cc.r
+		check(seen >= 2, "%s: the part behind the plane is drawn through the opening (%d points)" % [def, seen])
+		var deep := Vector2(0.0, -8.0)
+		var rect2 := Rect2(Vector2((deep.x - deep.y) * 32.0 - half * 32.0, (deep.x + deep.y) * 16.0 - 130.0), Vector2(half * 64.0, 150.0))
+		check(PortalView13.ring_pieces(rect2, "n", plane, deep, half, hw, float(b.h), 0.0).is_empty(), "%s: far inside, nothing is drawn" % def)
+
+
+## A machine working a link (the Leviathan boring, the Atlas lining) stands at the mouth's eye with its cutter past the wall plane. Nothing of it may be drawn over
+## the ring or the wall beside the opening: it is cut by the same region, and what is behind the plane darkens with depth.
+func test_a_machine_working_at_the_mouth_is_cut_by_the_ring_and_not_painted_over_the_wall() -> void:
+	var eye := Vector2(9.5, -6.0)
+	var plane := eye.y - 0.8
+	for def in ["a_mb_leviathan", "a_mb_atlas"]:
+		var b := PortalView13.body(def)
+		var half := float(Trips13.HALF_LEN[def])
+		var ring := PortalView13.cut_for("n", eye, eye, half)
+		check(not ring.is_empty(), "%s at the eye is cut by the ring" % def)
+		if ring.is_empty():
+			continue
+		var cell := eye
+		var rect := Rect2(Vector2((cell.x - cell.y) * 32.0 - half * 32.0, (cell.x + cell.y) * 16.0 - 130.0), Vector2(half * 64.0, 190.0))
+		var pieces := PortalView13.ring_pieces(rect, "n", float(ring.plane), cell, half, float(b.hw), float(b.h), (ring.key_cell as Vector2).x, float(ring.lead))
+		check(not pieces.is_empty(), "%s: something is drawn" % def)
+		for q in [[1.45, 0.0, 34.3], [0.0, 0.0, 34.3 + 54.88 + 8.0], [2.0, 0.0, 30.0], [1.25, 0.0, 2.0]]:   # (the left side is the sweep of the opening toward the room, where the picture is kept)
+			var p := Vector2((eye.x + q[0] - plane - q[1]) * 32.0, (eye.x + q[0] + plane + q[1]) * 16.0 - q[2])
+			check(_colour_at(pieces, p) == null, "%s: the wall or ring at %s is not painted over" % [def, str(q)])
+		# its cutter is past the plane: that part is dark, the part in front is lit
+		var front = _colour_at(pieces, Vector2((eye.x - plane - 0.5) * 32.0, (eye.x + plane + 0.5) * 16.0 - float(b.h) * 0.3))
+		check(front != null and (front as Color).r > 0.999, "%s: the part in front of the wall is fully lit" % def)
+
+
+func _area(poly: PackedVector2Array) -> float:
+	var a := 0.0
+	for i in poly.size():
+		var p: Vector2 = poly[i]
+		var q: Vector2 = poly[(i + 1) % poly.size()]
+		a += p.x * q.y - q.x * p.y
+	return absf(a) * 0.5
 
 
 ## B-026 fault 2: a vehicle goes to the mouth along the tunnel's axis, finishes its turn before its nose is within half a length of the
@@ -529,3 +760,587 @@ func test_a_lined_link_says_so_at_its_portal() -> void:
 	w.sys_state.network13.links[int(p.lid)].lined = true
 	var lined := PortalView13.info(w, floor, work)
 	check(bool(lined.lined) and String(lined.label) == "LINED LINK", "a lined link is labelled (%s)" % String(lined.label))
+
+
+# ---------------------------------------------------------------- B-042: draw order of the portal's parts against a machine
+## The oracle does not use the code under test: every solid (a part's box, a machine's oriented box) is sampled in 3D, projected with the floor's own
+## projection ((x - y) * 32, (x + y) * 16 - 9.8 z), and per screen bucket the point nearest the camera (largest x + y along the view ray) is kept. Where two
+## solids share buckets and one is nearer in all of them, that one must be drawn second.
+func _solid(corner_pts: Array, z_m: float) -> Dictionary:
+	var b := {}
+	var zs: Array = []
+	var zn := maxi(1, int(ceil(z_m / 0.5)))
+	for k in zn + 1:
+		zs.append(z_m * float(k) / float(zn))
+	for p in corner_pts:
+		for z in zs:
+			var key := Vector2i(floori((p.x - p.y) * 32.0 / 8.0), floori(((p.x + p.y) * 16.0 - 9.8 * float(z)) / 8.0))
+			var d: float = p.x + p.y
+			if not b.has(key) or float(b[key]) < d:
+				b[key] = d
+	return b
+
+
+func _box_points(r: Rect2) -> Array:
+	var pts: Array = []
+	var nx := maxi(1, int(ceil(r.size.x / 0.2)))
+	var ny := maxi(1, int(ceil(r.size.y / 0.2)))
+	for a in nx + 1:
+		for c in ny + 1:
+			pts.append(r.position + Vector2(r.size.x * float(a) / float(nx), r.size.y * float(c) / float(ny)))
+	return pts
+
+
+func _oriented_points(cell: Vector2, facing: float, half_len: float, hw: float) -> Array:
+	var pts: Array = []
+	var dir := Vector2.from_angle(facing)
+	var side := Vector2(-dir.y, dir.x)
+	var nl := maxi(1, int(ceil(half_len * 2.0 / 0.2)))
+	var nw := maxi(1, int(ceil(hw * 2.0 / 0.2)))
+	for a in nl + 1:
+		for c in nw + 1:
+			pts.append(cell + dir * (-half_len + 2.0 * half_len * float(a) / float(nl)) + side * (-hw + 2.0 * hw * float(c) / float(nw)))
+	return pts
+
+
+## +1: `u` must be drawn after `p`; -1: before; 0: no requirement (no shared pixels, or each is nearer somewhere).
+func _must(u: Dictionary, p: Dictionary) -> int:
+	var shared := 0
+	var u_front := 0
+	var p_front := 0
+	for k in u:
+		if p.has(k):
+			shared += 1
+			if float(u[k]) > float(p[k]) + 0.02:
+				u_front += 1
+			elif float(p[k]) > float(u[k]) + 0.02:
+				p_front += 1
+	if shared < 12 or (u_front > 0 and p_front > 0):
+		return 0
+	return 1 if u_front > 0 else (-1 if p_front > 0 else 0)
+
+
+## Screen area (px squared) the outlines of a unit's box and a part's boxes share: boxes that only touch share none, however many 8 px buckets their common edge crosses.
+func _share_area(ubox: Dictionary, boxes: Array) -> float:
+	var total := 0.0
+	var us := PortalView13._screen_of(ubox.rect, float(ubox.h))
+	for bx in boxes:
+		for poly in Geometry2D.intersect_polygons(us, PortalView13._screen_of(bx.rect, float(bx.h))):
+			var area := 0.0
+			for k in poly.size():
+				area += (poly[k] as Vector2).x * (poly[(k + 1) % poly.size()] as Vector2).y - (poly[(k + 1) % poly.size()] as Vector2).x * (poly[k] as Vector2).y
+			total += absf(area) * 0.5
+	return total
+
+
+func _order_case(v, info: Dictionary, anim: Dictionary, def: String, cell: Vector2, facing: float, key_cell: Vector2, use_boxes: bool, stats: Dictionary) -> void:
+	var items: Array = []
+	var solids: Array = []
+	var areas: Array = []
+	for part in PortalView13.parts(info).sorted:
+		if not v.man.has(part.name):
+			continue
+		var boxes := PortalView13.part_boxes(info, String(part.name), anim)
+		areas.append(boxes)
+		items.append([v.key_of(info, String(part.name)), part.name, boxes, "p"])
+		var pb := {}
+		for bx in boxes:
+			var sol := _solid(_box_points(bx.rect), float(bx.h))
+			for k in sol:
+				pb[k] = maxf(float(pb.get(k, -1.0e9)), float(sol[k]))
+		solids.append(pb)
+	var slot := {"unit": {"def": def, "id": 1, "bays": 2}, "cell": cell, "facing": facing}
+	var ubox := PortalView13.slot_box(slot)
+	var body := PortalView13.body(def)
+	var inside: Dictionary = {}   # parts whose ground box the machine's box overlaps: no box order exists, the keys decide, and the oracle is not asked
+	var bi := 0
+	for part in PortalView13.parts(info).sorted:
+		if v.man.has(part.name):
+			for bx in PortalView13.part_boxes(info, String(part.name), anim):
+				if (bx.rect as Rect2).intersects(ubox.rect):
+					inside[bi] = true
+			bi += 1
+	var usolid := _solid(_oriented_points(cell, facing, Trips13.half_len(slot.unit), float(body.hw)), float(body.h) / 9.8)
+	items.append([key_cell.x + key_cell.y, "UNIT", ubox, "u"])
+	items.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	var out: Array = PortalView13.order_items(items) if use_boxes else items
+	var at := {}
+	for k in out.size():
+		at[String(out[k][1])] = k
+	# the solids are listed in the order the parts were appended: rebuild the pairing by name
+	var names: Array = []
+	for part in PortalView13.parts(info).sorted:
+		if v.man.has(part.name):
+			names.append(String(part.name))
+	for n in names.size():
+		var need := _must(usolid, solids[n])
+		if need == 0 or _share_area(ubox, areas[n]) < 40.0:
+			continue
+		if inside.has(n):
+			stats.overlap += 1
+			continue
+		stats.pairs += 1
+		var ok := (int(at["UNIT"]) > int(at[names[n]])) == (need > 0)
+		if not ok:
+			stats.bad += 1
+			var tag := "%s/%s/%s" % [names[n], def, info.look]
+			stats.by[tag] = int(stats.by.get(tag, 0)) + 1
+			if stats.first.is_empty():
+				stats.first = "%s %s at %s facing %.2f key %s: %s must be drawn %s the unit" % [def, info.zone, str(cell), facing, str(key_cell), names[n], "before" if need > 0 else "after"]
+
+
+func _order_run(use_boxes: bool) -> Dictionary:
+	var v := PortalView13.new()
+	v.load_art()
+	var stats := {"pairs": 0, "bad": 0, "first": "", "cases": 0, "overlap": 0, "by": {}}
+	for zone in ["n", "w"]:
+		var o := Vector2(20, 30)
+		var west: bool = zone == "w"
+		for look in ["launch", "service", "blocked"]:
+			var info := {"zone": zone, "origin": o, "look": look, "green": look == "service", "rubble": false, "pid": 1}
+			var anim := {"leaf": PortalView13.LEAF_SHUT if look == "blocked" else 0.0, "boom": PortalView13.BOOM_UP if look == "service" else 0.0}
+			var eye := o + (Vector2(0.8, 2.5) if west else Vector2(2.5, 0.8))
+			for def in (["a_mb_leviathan", "ifv"] if west or look != "launch" else ["a_mb_leviathan", "a_mb_atlas", "ifv", "a_cg_apc", "a_mb_delver"]):
+				for dir_s in [-1.0, 1.0]:
+					for t in 33:
+						var along := -3.0 + 0.5 * float(t)
+						var cell := o + (Vector2(along, 2.5) if west else Vector2(2.5, along))
+						var facing: float = (0.0 if dir_s > 0.0 else PI) if west else PI * 0.5 * dir_s
+						for kc in [cell, eye]:
+							stats.cases += 1
+							_order_case(v, info, anim, def, cell, facing, kc, use_boxes, stats)
+	return stats
+
+
+func test_a_machine_is_drawn_over_every_part_that_is_behind_it_and_under_every_part_in_front_at_all_drive_positions() -> void:
+	var by_key := _order_run(false)
+	check(int(by_key.pairs) > 1000, "the oracle finds many ordered pairs (%d over %d cases, %d more skipped where the boxes overlap)" % [by_key.pairs, by_key.cases, by_key.overlap])
+	check(int(by_key.bad) > 0, "the one-key order is wrong somewhere (it is the bug): %d bad pairs, first: %s" % [by_key.bad, by_key.first])
+	var fixed := _order_run(true)
+	check(int(fixed.bad) == 0, "with the boxes: %d of %d ordered pairs wrong, first: %s; by part %s" % [fixed.bad, fixed.pairs, fixed.first, str(fixed.by)])
+
+
+## ---------------------------------------------------------------- B-045 / B-046: solid darkening by the true depth of every part
+## A body point `(c across, a along, z up)` of a vehicle whose centre is `cell`, as a screen point (the view's projection, 9.8 px a metre already in `z`).
+func _body_pt(zone: String, cell: Vector2, c: float, a: float, z: float) -> Vector2:
+	var west := zone == "w"
+	var wx: float = cell.x + (a if west else c)
+	var wy: float = cell.y + (c if west else a)
+	return Vector2((wx - wy) * 32.0, (wx + wy) * 16.0 - z)
+
+
+## The body box as the view sees it: half length of the box (the picture's half length less the half width), the sample points of its faces.
+func _box_samples(zone: String, cell: Vector2, half: float, hw: float, h: float) -> Array:
+	var bl := maxf(half - hw, 0.3)
+	var out: Array = []
+	for fa in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		for c in [-hw, 0.0, hw]:
+			for z in [0.0, h * 0.5, h]:
+				if not (z == h or c == hw or fa == 1.0):
+					continue   # only the faces the camera sees: the top, the side toward it, the end toward it (the others are hidden behind them)
+				# a hair inside the face: a point exactly on an edge belongs to two faces whose depths agree there only up to rounding
+				var cc: float = c if c == hw else c * 0.97
+				var ff: float = fa if fa == 1.0 else fa * 0.97
+				var zz: float = lerpf(z, h * 0.5, 0.04)
+				if z == h and c != hw and fa != 1.0:
+					zz = h
+				var ex := cc / (PortalView13.OPEN_R - 0.06)
+				var ez := (zz - PortalView13.OPEN_ZC) / (PortalView13.OPEN_RZ - 2.0)
+				if ex * ex + ez * ez > 1.0:
+					continue   # a corner of the box outside the round opening (the Leviathan's top corner): its picture is round there and the wall's sweep cuts it, in front too
+				out.append({"along": ff * bl, "p": _body_pt(zone, cell, cc, ff * bl, zz), "z": zz, "c": cc})
+	return out
+
+
+## Every vehicle in the table, both tunnel directions: the light of the sampled body points of the drive, `kind` in or out, tick by tick as the game drives it
+## (the same call the floor view makes: ring_pieces with the drive's own slack).
+func _drive_samples(def: String, zone: String, kind: String, t: int) -> Dictionary:
+	var eye: Vector2 = Vector2(-5.2, 6.5) if zone == "w" else Vector2(9.5, -6.0)
+	var plane := (eye.x if zone == "w" else eye.y) - 0.8
+	var b := PortalView13.body(def)
+	var half := float(Trips13.HALF_LEN[def])
+	var u := {"def": def}
+	var run := Trips13.run_tiles(u)
+	var drive := Trips13.drive_ticks(u)
+	var r := PortalView13.ring_drive(kind, zone, t, 0, drive, run, eye)
+	var cell: Vector2 = r.cell
+	var rect := Rect2(Vector2(-3000, -3000), Vector2(6000, 6000))
+	var across_c := cell.y if zone == "w" else cell.x
+	var pieces := PortalView13.ring_pieces(rect, zone, plane, cell, half, float(b.hw), float(b.h), across_c, run - Trips13.EMERGE_CLEAR - half)
+	return {"pieces": pieces, "cell": cell, "plane": plane, "half": half, "hw": float(b.hw), "h": float(b.h), "drive": drive, "run": run}
+
+
+func test_the_vehicle_stays_opaque_while_it_darkens() -> void:
+	var seen := 0
+	var bad := 0
+	var first := ""
+	for zone in ["n", "w"]:
+		for def in Trips13.HALF_LEN.keys():
+			var drive := Trips13.drive_ticks({"def": def})
+			for kind in ["enter", "emerge"]:
+				for t in range(0, drive + 1, maxi(1, drive / 60)):
+					var d := _drive_samples(def, zone, kind, t)
+					for pc in d.pieces:
+						for cc in pc.cols:
+							seen += 1
+							if (cc as Color).a < 0.999:
+								bad += 1
+								if first == "":
+									first = "%s %s %s t%d alpha %.3f" % [zone, kind, def, t, (cc as Color).a]
+	check(seen > 5000, "enough vertices looked at: %d" % seen)
+	check(bad == 0, "every vertex of every drawn piece is opaque (the tunnel behind never shows through): %d of %d are not, first: %s" % [bad, seen, first])
+
+
+## A point of the body that is truly deeper than 0.4 tiles behind the plane is visibly darker than one at the plane, for every vehicle, every drive position,
+## including the Leviathan's rear (its depth was read from the screen x with a lateral bound, so its rear stayed lit while inside the hole). Not drawn is allowed
+## only where the light is nearly gone anyway.
+## Whether a body point `depth` tiles behind the wall plane is seen through the opening: its line of sight toward the camera (+x and +y alike, 32 px up for every tile)
+## meets the wall's plane inside the round opening (with a margin of a few pixels). A point outside it is hidden by the wall and must not be drawn.
+func _seen_through_hole(cell: Vector2, zone: String, s: Dictionary, depth: float) -> bool:
+	var across_c: float = cell.y if zone == "w" else cell.x
+	var hit_x: float = across_c + float(s.c) + depth - across_c
+	var hit_z: float = float(s.z) + 32.0 * depth
+	var ex := hit_x / (PortalView13.OPEN_R - 0.06)
+	var ez := (hit_z - PortalView13.OPEN_ZC) / (PortalView13.OPEN_RZ - 2.0)
+	return ex * ex + ez * ez <= 1.0 and hit_z >= 2.0
+
+
+func test_every_part_deeper_than_a_third_of_a_tile_is_visibly_darker_by_its_own_depth() -> void:
+	var tested := 0
+	var bad := 0
+	var first := ""
+	for zone in ["n", "w"]:
+		for def in Trips13.HALF_LEN.keys():
+			var drive := Trips13.drive_ticks({"def": def})
+			for kind in ["enter", "emerge"]:
+				for t in range(0, drive + 1, maxi(1, drive / 50)):
+					var d := _drive_samples(def, zone, kind, t)
+					var west: bool = zone == "w"
+					for s in _box_samples(zone, d.cell, d.half, d.hw, d.h):
+						var along_w: float = (d.cell.x if west else d.cell.y) + float(s.along)
+						var depth: float = d.plane - along_w
+						if depth <= 0.4:
+							continue
+						tested += 1
+						var col = _colour_at(d.pieces, s.p)
+						var want := PortalView13.fade_at(depth).r
+						if col != null and (col as Color).r > want + 0.05:
+							bad += 1
+							if first == "":
+								first = "%s %s %s t%d: a point (across %.2f, along %.2f, up %.0f) %.2f tiles behind the plane has light %.2f (the fade says %.2f)" % [zone, kind, def, t, s.c, s.along, s.z, depth, (col as Color).r, want]
+						if col == null and depth < 0.5 and _seen_through_hole(d.cell, zone, s, depth):
+							bad += 1
+							if first == "":
+								first = "%s %s %s t%d: a point %.2f tiles behind is not drawn" % [zone, kind, def, t, depth]
+	check(tested > 3000, "enough points tested: %d" % tested)
+	check(bad == 0, "no deep point is lit: %d of %d are, first: %s" % [bad, tested, first])
+
+
+## Entering and emerging are mirror images: at the same place along the tunnel the same body point has the same light.
+func test_enter_and_emerge_are_lit_the_same_at_the_same_place() -> void:
+	var tested := 0
+	var bad := 0
+	var first := ""
+	for zone in ["n", "w"]:
+		for def in Trips13.HALF_LEN.keys():
+			var drive := Trips13.drive_ticks({"def": def})
+			for t in range(0, drive + 1, maxi(1, drive / 30)):
+				var a := _drive_samples(def, zone, "enter", t)
+				var e := _drive_samples(def, zone, "emerge", drive - t)
+				for s in _box_samples(zone, a.cell, a.half, a.hw, a.h):
+					var p2: Vector2 = s.p + (_body_pt(zone, e.cell, 0.0, 0.0, 0.0) - _body_pt(zone, a.cell, 0.0, 0.0, 0.0))
+					var ca = _colour_at(a.pieces, s.p)
+					var ce = _colour_at(e.pieces, p2)
+					tested += 1
+					var la: float = -1.0 if ca == null else (ca as Color).r
+					var le: float = -1.0 if ce == null else (ce as Color).r
+					if absf(la - le) > 0.02:
+						bad += 1
+						if first == "":
+							first = "%s %s t%d: enter %.3f, emerge %.3f" % [zone, def, t, la, le]
+	check(tested > 3000, "enough points tested: %d" % tested)
+	check(bad == 0, "enter and emerge are lit alike at the same place: %d of %d differ, first: %s" % [bad, tested, first])
+
+
+## Between two neighbouring ticks of the drive no part of the vehicle changes its light by more than a small step, and none appears or vanishes while still lit.
+func test_no_part_jumps_in_light_between_neighbouring_ticks() -> void:
+	var tested := 0
+	var bad := 0
+	var first := ""
+	var worst := 0.0
+	for zone in ["n", "w"]:
+		for def in Trips13.HALF_LEN.keys():
+			var drive := Trips13.drive_ticks({"def": def})
+			for kind in ["enter", "emerge"]:
+				var last := {}
+				var last_cell := Vector2.ZERO
+				for t in drive + 1:
+					var d := _drive_samples(def, zone, kind, t)
+					var now := {}
+					var k := 0
+					for s in _box_samples(zone, d.cell, d.half, d.hw, d.h):
+						var col = _colour_at(d.pieces, s.p)
+						now[k] = -1.0 if col == null else (col as Color).r
+						if last.has(k):
+							var a: float = last[k]
+							var b: float = now[k]
+							tested += 1
+							var step := absf(maxf(a, 0.0) - maxf(b, 0.0))
+							# the fall's own slope: a cubic to black over at least 0.9 tiles (the drive's shortest slack) moves 3.3 / 0.9 of the light a tile
+							var allowed := 3.7 * float(d.run) / float(d.drive) + 0.02
+							worst = maxf(worst, step / allowed)
+							var depth: float = d.plane - ((d.cell.x if zone == "w" else d.cell.y) + float(s.along))
+							var depth0: float = d.plane - ((last_cell.x if zone == "w" else last_cell.y) + float(s.along))
+							var hidden_by_wall: bool = (depth > 0.0 and not _seen_through_hole(d.cell, zone, s, depth)) or (depth0 > 0.0 and not _seen_through_hole(last_cell, zone, s, depth0))   # the wall's own edge takes a point away: not a pop of light
+							if not hidden_by_wall and (step > allowed or (minf(a, b) < 0.0 and maxf(a, b) > 0.08)):
+								bad += 1
+								if first == "":
+									first = "%s %s %s t%d (c %.2f al %.2f z %.0f dep %.2f): %.2f to %.2f" % [zone, kind, def, t, s.c, s.along, s.z, depth, a, b]
+						k += 1
+					last = now
+					last_cell = d.cell
+	check(tested > 20000, "enough point steps looked at: %d" % tested)
+	check(bad == 0, "first %s; %d of %d; worst %.2f; no light step beyond the fall's own slope, nothing appears or vanishes lit" % [first, bad, tested, worst])
+
+
+## B-052: the picture of a vehicle's drive goes on past the sim's own end (the sim's run leaves it a few hundredths of a tile behind the plane) until it is as
+## dark as the tunnel floor there, and comes out of the dark by the same path, so the vehicle is never darker than the floor under it.
+func _carried(def: String) -> Dictionary:
+	var u := {"def": def}
+	var b := PortalView13.body(def)
+	var run := Trips13.run_tiles(u)
+	var run_v := maxf(run, PortalView13.carry_run(float(Trips13.HALF_LEN[def]), float(b.h)))
+	var base := Trips13.drive_ticks(u)
+	return {"run": run_v, "ticks": ceili(float(base) * run_v / run), "base": base, "b": b, "half": float(Trips13.HALF_LEN[def])}
+
+
+func test_the_carried_drive_ends_in_the_dark_and_enter_and_emerge_are_the_same_path() -> void:
+	var rect := Rect2(Vector2(-1500, -1500), Vector2(3000, 3000))
+	var ended := 0
+	for zone in ["n", "w"]:
+		var eye := Vector2(9.5, -6.0) if zone == "n" else Vector2(-5.2, 6.5)
+		var plane := (eye.x if zone == "w" else eye.y) - 0.8
+		for def in Trips13.HALF_LEN.keys():
+			var c := _carried(def)
+			check(int(c.ticks) >= int(c.base), "%s: the picture's drive is never shorter than the sim's" % def)
+			var end := PortalView13.ring_drive("enter", zone, int(c.ticks), 0, int(c.ticks), float(c.run), eye)
+			var cell: Vector2 = end.cell
+			var across := cell.y if zone == "w" else cell.x
+			check(PortalView13.ring_pieces(rect, zone, plane, cell, float(c.half), float(c.b.hw), float(c.b.h), across, 0.0).is_empty(), "%s %s: nothing of it is left at the end of the carried drive" % [def, zone])
+			var last := PortalView13.ring_drive("enter", zone, int(c.ticks) - 1, 0, int(c.ticks), float(c.run), eye)
+			var lc: Vector2 = last.cell
+			var lit := 0.0
+			var bl := maxf(float(c.half) - float(c.b.hw), 0.3)
+			var lane := lc.y if zone == "w" else lc.x
+			var pieces := PortalView13.ring_pieces(rect, zone, plane, lc, float(c.half), float(c.b.hw), float(c.b.h), lane, 0.0)
+			for da in [-1.0, 0.0, 1.0]:   # the body's roof, centre line, at both ends and the middle
+				var along: float = (lc.x if zone == "w" else lc.y) + da * bl
+				var wx: float = along if zone == "w" else lane
+				var wy: float = lane if zone == "w" else along
+				var col = _colour_at(pieces, Vector2((wx - wy) * 32.0, (wx + wy) * 16.0 - float(c.b.h)))
+				if col != null:
+					lit = maxf(lit, (col as Color).r)
+			check(lit < 0.03, "%s %s: one tick before the end the last of it is nearly black (%.3f)" % [def, zone, lit])
+			for t in range(0, int(c.ticks) + 1, maxi(1, int(c.ticks) / 23)):
+				var en := PortalView13.ring_drive("enter", zone, t, 0, int(c.ticks), float(c.run), eye)
+				var em := PortalView13.ring_drive("emerge", zone, int(c.ticks) - t, 0, int(c.ticks), float(c.run), eye)
+				ended += 1
+				check((en.cell as Vector2).distance_to(em.cell) < 0.0001, "%s %s: tick %d of enter and of emerge are one place" % [def, zone, t])
+	check(ended > 100, "the paths were compared (%d)" % ended)
+
+
+func test_a_vehicle_is_never_darker_than_the_tunnel_floor_at_its_own_depth() -> void:
+	var rect := Rect2(Vector2(-1500, -1500), Vector2(3000, 3000))
+	var tested := 0
+	var worst := 0.0
+	for zone in ["n", "w"]:
+		var west: bool = zone == "w"
+		var eye := Vector2(9.5, -6.0) if not west else Vector2(-5.2, 6.5)
+		var plane := (eye.x if west else eye.y) - 0.8
+		for def in Trips13.HALF_LEN.keys():
+			var c := _carried(def)
+			var bl := maxf(float(c.half) - float(c.b.hw), 0.3)
+			for t in range(0, int(c.ticks) + 1, maxi(1, int(c.ticks) / 30)):
+				var r := PortalView13.ring_drive("enter", zone, t, 0, int(c.ticks), float(c.run), eye)
+				var cell: Vector2 = r.cell
+				var lane := cell.y if west else cell.x
+				var pieces := PortalView13.ring_pieces(rect, zone, plane, cell, float(c.half), float(c.b.hw), float(c.b.h), lane, 0.0)
+				for da in [-0.9, 0.0, 0.9]:
+					var along: float = (cell.x if west else cell.y) + da * bl
+					var depth := plane - along
+					var wx: float = along if west else lane
+					var wy: float = lane if west else along
+					var col = _colour_at(pieces, Vector2((wx - wy) * 32.0, (wx + wy) * 16.0 - float(c.b.h)))   # the top of the body
+					if col == null:
+						continue
+					var floor_lit := PortalView13.fade_at(depth).r   # the tunnel floor's light at that depth (FADE_DEPTH)
+					tested += 1
+					worst = maxf(worst, floor_lit - (col as Color).r)
+					check((col as Color).r >= floor_lit - 0.02, "%s %s tick %d: the roof at depth %.2f is %.3f, the floor there %.3f" % [def, zone, t, depth, (col as Color).r, floor_lit])
+	check(tested > 200, "points compared (%d)" % tested)
+
+
+# ---------------------------------------------------------------- B-052 (fx20): a vehicle the sim holds in its last second
+const UnderFloorView = preload("res://presentation/view/under_floor_view.gd")
+
+
+## A bare view on `w` showing floor 0 of `e`: enough for _update_ring, which only reads the world.
+func _view_on(w: SimWorld, e: Dictionary) -> Node2D:
+	var v: Node2D = UnderFloorView.new()
+	v.mv = {"_world": w}
+	v.entrance_id = int(e.id)
+	v.floor_index = 0
+	return v
+
+
+func _picture_of(v: Node2D, id: int) -> bool:
+	for s in v._entering:
+		if int(s.unit.id) == id:
+			return true
+	return false
+
+
+## Puts a hold on the far floor (kind "raid": the floor is raided; "hall": another trip vehicle's drive crosses the one to the bay) and lifts it again.
+func _hold_on(w: SimWorld, p: Dictionary, kind: String, on: bool) -> void:
+	var fb: Dictionary = p.b.understrike_floors[0]
+	if kind == "raid":
+		if on:
+			fb.raid = {"owner": 1, "strength": 2, "pressure": 0}
+		else:
+			fb.erase("raid")
+		return
+	var blockers: Array = (fb.vehicles as Array).filter(func(v): return int(v.get("id", 0)) == HALL_BLOCKER_ID)
+	if not on:
+		for v in blockers:
+			(fb.vehicles as Array).erase(v)
+		return
+	Floor11._ensure_positions(p.b)
+	var target: Vector2 = Floor11.BAYS[(fb.vehicles as Array).size() % Floor11.BAYS.size()]
+	var other: Dictionary = (p.ifv as Dictionary).duplicate(true)
+	other.id = HALL_BLOCKER_ID
+	other.ufp = target
+	other.uorder = {"type": "hold", "net13_clear": -2, "target": target + Vector2(0.5, 0), "floor_id": int(fb.id), "path": []}   # a lane-clearing order: its drive is a claim on the hall (A25); "hold" keeps it standing
+	(fb.vehicles as Array).append(other)
+
+
+const HALL_BLOCKER_ID := 987654
+
+
+## Runs the trip to the second before it would come out of B, with the far floor held by `kind` for `hold_ticks` (-1: no hold), and returns
+## {pictures_total, pictures_while_held: ticks at which the emerge picture was drawn, held_by_sim: the sim kept the vehicle in the link or at the portal
+## while the hold was on, emerged, released_at}.
+func _held_run(w: SimWorld, p: Dictionary, v: Node2D, hold_ticks: int, kind := "raid") -> Dictionary:
+	var ifv: Dictionary = p.ifv
+	var out := {"pictures_while_held": 0, "pictures_total": 0, "emerged": false, "released_at": -1, "held_by_sim": false, "ring_ticks": 0}
+	var held := false
+	var after := 0
+	do_cmd(w, 0, _send(w, p.a, ifv, p.b))
+	var window := 0
+	for i in 6000:
+		var trip := _trip(w)
+		if trip.is_empty():
+			break
+		var near := String(trip.phase) in ["in_link", "at_portal", "held"] and int(trip.dir) > 0
+		if hold_ticks >= 0 and near and window == 0:
+			var left := ceili(float(int(w.sys_state.network13.links[int(p.lid)].length) * 1000 - int(trip.pos)) / float(maxi(1, int(trip.step))))
+			if left <= v._carry(trip.unit).ext + 20:
+				_hold_on(w, p, kind, true)   # the far floor is held just before the last second
+				held = true
+				window = w.tick
+		if window > 0 and held and w.tick - window >= hold_ticks:
+			_hold_on(w, p, kind, false)
+			held = false
+			out.released_at = w.tick
+		w.step()
+		v._update_ring(w)
+		var t2 := _trip(w)
+		if held and not t2.is_empty() and (String(t2.phase) in ["at_portal", "held"] or t2.has("arriving")) and not t2.has("emerge"):
+			out.held_by_sim = true
+		if v._ring.has(int(ifv.id)):
+			out.ring_ticks += 1   # the sim's own emerge (trip.emerge) is drawn through the ring record
+		if _picture_of(v, int(ifv.id)):
+			out.pictures_total += 1
+			if held:
+				out.pictures_while_held += 1
+		if _trip(w).is_empty() or _trip(w).has("emerge"):
+			out.emerged = true
+		if out.emerged and (out.released_at >= 0 or hold_ticks < 0):
+			after += 1
+			if after >= 6:
+				break   # a few ticks of the sim's own drive out of the ring are drawn too
+	return out
+
+
+func test_without_a_hold_the_emerge_picture_is_drawn_before_the_sim_brings_the_vehicle_out() -> void:
+	var w := _world()
+	var p := _pair(w)
+	if not check(not p.is_empty(), "a linked pair"):
+		return
+	var v := _view_on(w, p.b)
+	var r := _held_run(w, p, v, -1)
+	check(int(r.pictures_total) >= 3, "the picture is drawn for the ticks before it comes out (%s)" % str(r))
+	check(bool(r.emerged), "and the sim does bring it out (%s)" % str(r))
+	v.free()
+
+
+func test_no_emerge_picture_starts_while_the_sim_holds_the_vehicle_at_a_raided_floor() -> void:
+	var w := _world()
+	var p := _pair(w)
+	if not check(not p.is_empty(), "a linked pair"):
+		return
+	var v := _view_on(w, p.b)
+	var r := _held_run(w, p, v, 120, "raid")
+	check(r.released_at >= 0, "the hold was made in the last second and then lifted (%s)" % str(r))
+	check(bool(r.held_by_sim), "the sim really kept the vehicle back while the floor was raided (else this test proves nothing) (%s)" % str(r))
+	check_eq(int(r.pictures_while_held), 0, "no picture of it driving out while the far floor is raided (the sim keeps it in the link)")
+	check(bool(r.emerged) and int(r.ring_ticks) >= 3, "and once the raid is over the sim brings it out and the drive is drawn (%s)" % str(r))
+	v.free()
+
+
+func test_no_emerge_picture_starts_while_the_sim_holds_the_vehicle_for_another_vehicles_drive_in_the_hall() -> void:
+	var w := _world()
+	var p := _pair(w)
+	if not check(not p.is_empty(), "a linked pair"):
+		return
+	var v := _view_on(w, p.b)
+	var r := _held_run(w, p, v, 120, "hall")
+	check(r.released_at >= 0, "the hold was made in the last second and then lifted (%s)" % str(r))
+	check(bool(r.held_by_sim), "the sim really kept the vehicle back for the other vehicle's drive (A25) (%s)" % str(r))
+	check_eq(int(r.pictures_while_held), 0, "no picture of it driving out while the sim holds it (A25 hall gate)")
+	check(bool(r.emerged) and int(r.ring_ticks) >= 3, "and once the way is clear the sim brings it out and the drive is drawn (%s)" % str(r))
+	v.free()
+
+
+func test_the_view_names_every_sim_gate_it_mirrors_and_they_exist() -> void:
+	check(UnderFloorView.SIM_GATES.size() >= 3, "the view lists its sim gates")
+	for name in UnderFloorView.SIM_GATES:
+		var sim: GDScript = Trips13
+		check(sim.has_method(name), "Trips13 still has the gate %s the emerge picture asks (a rename there would silently turn the view's check off)" % name)
+
+
+# ---------------------------------------------------------------- A26 (fx22): the eye of a west portal
+func _west_work(w: SimWorld, e: Dictionary) -> Dictionary:
+	var floor: Dictionary = e.understrike_floors[0]
+	var work := {"id": w._new_id(), "kind": "wing", "template": Links13.PORTAL, "origin": Vector2i(-6, 4), "size": Vector2i(5, 6),
+		"cells": [], "doors": [], "done": 0, "state": "done", "shored": []}
+	if not floor.has("works"):
+		floor.works = []
+	floor.works.append(work)
+	Links13.on_portal_built(w, e, floor, work)
+	return work
+
+
+func test_a_west_portals_eye_in_the_view_is_the_swapped_bay_and_is_the_sims_eye() -> void:
+	var w := _world()
+	var e := _bunker(w, false)
+	if not check(not e.is_empty(), "a bunker"):
+		return
+	var work := _west_work(w, e)
+	var info := PortalView13.info(w, e.understrike_floors[0], work)
+	check_eq(String(info.zone), "w", "a wing with its origin below the wall line is a west wing")
+	var bay: Vector2 = Content13.template(Links13.PORTAL).bay
+	check_eq(info.eye as Vector2, Vector2(work.origin) + Vector2(bay.y, bay.x), "the view's eye is origin + (bay.y, bay.x) (A26)")
+	check_eq(info.eye as Vector2, Links13.eye(w, int(work.id)), "and it is the sim's own eye (Links13.eye), so the picture meets the art's mouth")
+	var n := Links13.build_portal_now(w, e, e.understrike_floors[0], 3)
+	var ni := PortalView13.info(w, e.understrike_floors[0], Works.find_work(e.understrike_floors[0], n))
+	check_eq(ni.eye as Vector2, Links13.eye(w, n), "a north portal's eye is unchanged")

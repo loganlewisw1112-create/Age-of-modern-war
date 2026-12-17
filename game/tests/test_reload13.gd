@@ -18,11 +18,21 @@ func _run(mode: String) -> void:
 			print(line.strip_edges())
 	check(text.contains("RELOAD13 DONE fails=0"), "%s: the driver finished with no failed check (exit %d)" % [mode, code])
 	check(not text.contains("RELOAD13 FAIL"), "%s: no failed line: %s" % [mode, text.get_slice("RELOAD13 FAIL", 1).get_slice("\n", 0)])
-	check(not text.contains("SCRIPT ERROR"), "%s: no script error (a freed switch answering a key shows here)" % mode)
+	check(not text.contains("SCRIPT ERROR"), "%s: no script error (a freed switch answering a key shows here): %s" % [mode, _errors(text)])
 	check(text.count("RELOAD13 ok") >= 10, "%s: at least ten checks ran (%d)" % [mode, text.count("RELOAD13 ok")])
 	if FileAccess.file_exists(tmp):
 		DirAccess.remove_absolute(tmp)
 	check(not FileAccess.file_exists(tmp), "%s: the temporary save is removed" % mode)
+
+
+## The child's own error text: every SCRIPT ERROR line with the lines after it (the "at:" file and line), so a failure names its cause (B-044).
+func _errors(text: String) -> String:
+	var lines := text.split("\n")
+	var out: Array = []
+	for k in lines.size():
+		if lines[k].contains("SCRIPT ERROR"):
+			out.append(" | ".join(lines.slice(k, mini(k + 3, lines.size()))).strip_edges())
+	return " ## ".join(out)
 
 
 func test_teardown_and_load_twice_g13_on() -> void:

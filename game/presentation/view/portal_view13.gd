@@ -8,6 +8,7 @@ extends RefCounted
 
 const Content13 = preload("res://sim/systems/content13.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
 const DIR := "res://assets/art/g13_portal/"
 const KEY := "network13"
 const PORTAL := "portal"
@@ -64,7 +65,10 @@ static func info(w, floor: Dictionary, work: Dictionary) -> Dictionary:
 	var def := Content13.template(PORTAL)
 	var out := {"pid": int(work.id), "look": "dig", "rubble": false, "green": false, "label": "", "color": AMBER,
 		"zone": zone(work), "origin": Vector2(work.origin), "link": {}, "boring": false, "lined": false}
-	out.eye = (out.origin as Vector2) + (def.get("bay", Vector2(2.5, 0.8)) as Vector2)
+	var bay: Vector2 = def.get("bay", Vector2(2.5, 0.8))
+	if String(out.zone) == "w":
+		bay = Vector2(bay.y, bay.x)   # A26: a west wing is the north wing with x and y swapped, and so is its eye
+	out.eye = (out.origin as Vector2) + bay
 	match String(work.state):
 		"digging", "fault":
 			return out
@@ -294,22 +298,82 @@ static func hull(pts: Array) -> PackedVector2Array:
 	return PackedVector2Array(h)
 
 
-## The ring's opening, from the portal art (tools/art/g13_floor_portal.gd EYE_R, EYE_Z; 4 m a tile, 9.8 px a metre of height):
-## a circle of 4.2 m radius on the wall's plane, its centre 4.6 m up, so its lowest point is at the floor.
-const OPEN_R := 1.05          # tiles: the opening's radius across the tunnel
-const OPEN_RZ := 41.16        # px: the same radius upright
-const OPEN_ZC := 45.08        # px: height of its centre
+## The ring's opening, from the portal art (tools/art/g13_floor_portal.gd EYE_R, EYE_Z; 4 m a tile, 9.8 px a metre of height; ring enlarged 2026-12-16, B-031):
+## a circle of 5.6 m radius on the wall's plane, its centre 3.5 m up, cut off by the floor (the floor runs level into it): an arch whose floor chord is
+## 8.74 m wide. The MB-10 Leviathan (cutter r 4.1 m centred 4.6 m up, crawler corners at 4.06 m across) passes it whole, 0.24 m clear at the crawler corner.
+const OPEN_R := 1.4           # tiles: the opening's radius across the tunnel
+const OPEN_RZ := 54.88        # px: the same radius upright
+const OPEN_ZC := 34.3         # px: height of its centre
+const OPEN_CHORD := 1.0928    # tiles: half the width of the opening at the floor (sqrt(1.4^2 - 0.875^2))
 const OPEN_REACH := 12.0      # tiles the visible region runs out of the wall, far past any vehicle
 const SHADOW := 0.15          # tiles of floor shadow kept beside the vehicle
+
+## Half width across the tunnel (tiles) and height (px) of every vehicle that can use a link, all measured. Borers and the Bulwark APC: the bounds of the
+## model's own faces (tools/art/g12_borer_models.gd, g12_roster_models_veh.gd, built at yaw 0, RUN/tmp/fx7/probe.gd and RUN/tmp/fx10/probe2.gd: widest |r|, highest z;
+## metres, 4 m a tile, 9.8 px a metre). The other six are boxes in their sprite sources, taken from the box constants (tiles across, px up; the width is the
+## widest of hull, tracks or wheels and the ground shadow; the height is the highest box, barrel or antenna):
+##   ifv  tools/art/vehicles.gd: hull hy .27, wheels at .27, shadow .30; turret 12 + 4 = 16 px
+##   mbt  vehicles.gd: tracks .245 + .095 = .34, hull .34; turret 11 + 5 = 16 px
+##   logistics_truck  tools/art/truck.gd: cab .22, bed .23, wheels .21; cab 4.5 + 9.5 = 14, antenna 4.5 + 12 = 16.5 px
+##   a_old_tank  tools/art/g3b_human_a.gd: tracks .235 + .09 = .325, hull .30, shadow .30; antenna 15 + 10 = 25 px
+##   a_apc  tools/art/g4_units_a.gd: hull .19, wheels .20, shadow .21; sight 18 px
+const BODY := {
+	"a_mb_wraith": [0.235, 28.4], "a_mb_needle": [0.2, 33.6], "a_mb_viper": [0.185, 19.4], "a_mb_delver": [0.69, 26.5], "a_mb_badger": [0.375, 36.8],
+	"a_mb_striker": [0.32, 40.2], "a_mb_watchdog": [0.8, 43.1], "a_mb_ironclad": [0.39, 29.7], "a_mb_titan": [0.53, 50.2], "a_mb_leviathan": [1.015, 84.9],
+	"a_mb_phantom": [0.32, 42.7], "a_mb_atlas": [0.49, 48.8],
+	"ifv": [0.30, 16.0], "mbt": [0.34, 16.0], "logistics_truck": [0.23, 16.5], "a_old_tank": [0.33, 25.0], "a_apc": [0.21, 18.0], "a_cg_apc": [0.75, 39.2]}
+const BODY_FALLBACK := [0.9, 88.0]   # a def with no measurement: as wide and tall as the opening takes (it is never shaved by a guess)
+
+
+## {hw, h}: half width in tiles and height in px of a vehicle def.
+static func body(def: String) -> Dictionary:
+	var b: Array = BODY.get(def, BODY_FALLBACK)
+	return {"hw": float(b[0]), "h": float(b[1])}
+
+
+## How the light falls behind the wall plane (owner's rule 2026-12-16): what is in front of the plane keeps full light and full opacity; only what has gone
+## behind it darkens, the deeper the darker. FADE_DEPTH tiles in, a part is black and clear (the lined bore has no lamp that far in), so the last of a
+## vehicle fades out without a step and is never a dark opaque patch over the bore (B-034). FADE_STRIPS pieces carry the fall as vertex colours.
+const FADE_DEPTH := 1.6
+const FADE_STRIPS := 6
+const FADE_SEEN := 0.85   # share of FADE_DEPTH after which what is left of a part is under 1/255 of its light: not drawn, so the picture ends there
+const PLANE_GAP := 0.8    # tiles from the eye to the ring's plane (Trips13.EMERGE_CLEAR)
+
+
+## Tiles the CENTRE of a vehicle of half length `half_len` tiles and height `h` px must be carried from the eye until the last of it (its top at the rear end)
+## is as dark as the tunnel floor is at that depth: the picture's own run (the sim's run, Trips13.run_tiles, ends with the vehicle only a few
+## hundredths of a tile behind the plane, long before the floor is black, so a vehicle would look darker than the floor under it; B-052). A sim run
+## shorter than this is carried on by the view, at the vehicle's own speed, after it has gone into the link and before it comes out.
+static func carry_run(half_len: float, h: float) -> float:
+	return PLANE_GAP + half_len + FADE_SEEN * FADE_DEPTH + h / 32.0 + 0.15
+
+
+## Light of a point `depth` tiles behind the plane (<= 0: in front, full), reaching black `dmax` tiles in. Always opaque (alpha 1): a vehicle going in is a picture
+## blended toward the eye's black by vertex colour, never faded by alpha, so the tunnel behind cannot show through it (B-045).
+static func fade_at(depth: float, dmax := FADE_DEPTH) -> Color:
+	var t := clampf(depth / maxf(dmax, 0.01), 0.0, 1.0)
+	var lit := (1.0 - t) * (1.0 - t) * (1.0 - t)   # cubed: the last strip a step can leave is already nearly black
+	return Color(lit, lit, lit, 1.0)
+
+
+## The opening's section across the tunnel, (across tiles, px up): the round from the floor on one side over the top to the floor on the other.
+static func open_section(n := 48) -> Array:
+	var out: Array = []
+	var lo := asin(-OPEN_ZC / OPEN_RZ)
+	for k in n + 1:
+		var a := lo + (PI - 2.0 * lo) * float(k) / float(n)
+		out.append(Vector2(OPEN_R * cos(a), maxf(OPEN_ZC + OPEN_RZ * sin(a), 0.0)))
+	return out
 
 
 ## What shows of a vehicle driving through a ring (B-026): the area the opening sweeps from the wall's plane out along the tunnel's
 ## axis into the room, far past the vehicle. A point in front of the wall is only ever hidden by the wall, so the nose, sides, roof and
 ## shadow in front of the plane are all kept; what is inside the tunnel shows only through the hole and never over the ring or the wall.
-## The section is the round opening joined to the vehicle's floor corners (so the cut follows the circle, with a bevel at the floor); a vehicle bigger than the opening (Leviathan) gets the circle alone (it
-## shows only through the opening, shaved to it, and is whole once it is wholly in front). `centre` is the vehicle's centre cell, `half_len` its half length along the tunnel;
-## `open_across` is the opening's centre across the tunnel (default: the vehicle's own line). `rect` (the picture, view pixels) is cut
-## to the region. Empty when the vehicle is wholly behind the plane; the whole picture when it is wholly in front.
+## The section is the real opening, the round with its flat floor (open_section): every vehicle that can use a link fits it (BODY), so none is shaved while
+## it straddles the wall except by the opening itself. A vehicle that fits keeps its floor shadow either side; one bigger than the opening gets the opening alone.
+## `centre` is the vehicle's centre cell, `half_len` its half length along the tunnel; `open_across` is the opening's centre across the tunnel
+## (default: the vehicle's own line). `rect` (the picture, view pixels) is cut to the region. Empty when the vehicle is wholly behind the plane; the whole
+## picture when it is wholly in front.
 static func clip_hull(rect: Rect2, zone: String, plane: float, centre: Vector2, half_len: float, hw: float, h: float, open_across := INF) -> PackedVector2Array:
 	var west := zone == "w"
 	var along := centre.x if west else centre.y
@@ -319,13 +383,17 @@ static func clip_hull(rect: Rect2, zone: String, plane: float, centre: Vector2, 
 		return full
 	if along + half_len <= plane:
 		return PackedVector2Array()
-	var wide := hw + SHADOW
-	var section: Array = []
-	if hw <= OPEN_R and h <= OPEN_ZC + OPEN_RZ:   # the vehicle stands on the floor, the circle only touches it: keep its floor corners
+	return _region(rect, zone, plane, centre, hw, h, open_across)
+
+
+## The picture's rect cut to the region the opening sweeps from the plane out into the room (no test of where the vehicle is).
+static func _region(rect: Rect2, zone: String, plane: float, centre: Vector2, hw: float, h: float, open_across := INF) -> PackedVector2Array:
+	var west := zone == "w"
+	var across := (centre.y if west else centre.x) if open_across == INF else open_across
+	var section: Array = open_section()
+	if hw <= OPEN_CHORD and h <= OPEN_ZC + OPEN_RZ:   # it fits: keep its floor shadow beside it
+		var wide := minf(hw + SHADOW, OPEN_CHORD + SHADOW)
 		section.append_array([Vector2(-wide, 0.0), Vector2(wide, 0.0)])
-	for k in 48:   # a vehicle bigger than the opening (Leviathan) shows only through it: the round cut, never a box over the wall (fx6)
-		var a := TAU * float(k) / 48.0
-		section.append(Vector2(OPEN_R * cos(a), OPEN_ZC + OPEN_RZ * sin(a)))
 	var pts: Array = []
 	for t in [0.0, OPEN_REACH]:
 		for q in section:
@@ -339,6 +407,181 @@ static func clip_hull(rect: Rect2, zone: String, plane: float, centre: Vector2, 
 			break
 		poly = cut_half(poly, e[0], e[1], e[2])
 	return poly
+
+
+## A convex polygon kept between two screen x values.
+static func _between_x(poly: PackedVector2Array, lo: float, hi: float) -> PackedVector2Array:
+	var out := cut_half(poly, 1.0, 0.0, -lo)
+	if out.size() >= 3:
+		out = cut_half(out, -1.0, 0.0, hi)
+	return out
+
+
+## Screen point of a world point (x, y tiles, z px up): the floor view's projection.
+static func _proj(x: float, y: float, z: float) -> Vector2:
+	return Vector2((x - y) * 32.0, (x + y) * 16.0 - z)
+
+
+static func _signed_area(poly: PackedVector2Array) -> float:
+	var a := 0.0
+	for k in poly.size():
+		var p: Vector2 = poly[k]
+		var q: Vector2 = poly[(k + 1) % poly.size()]
+		a += p.x * q.y - q.x * p.y
+	return a * 0.5
+
+
+## The half-plane (a, b, c: a*x + b*y + c >= 0) on the inner side of the edge p -> q of a polygon whose signed area has the sign `sg`.
+static func _inner(p: Vector2, q: Vector2, sg: float) -> Array:
+	var e := q - p
+	return [-e.y * sg, e.x * sg, (e.y * p.x - e.x * p.y) * sg]
+
+
+## `subject` cut to the convex polygon `clip`.
+static func _clip_convex(subject: PackedVector2Array, clip: PackedVector2Array) -> PackedVector2Array:
+	var sg := 1.0 if _signed_area(clip) >= 0.0 else -1.0
+	var out := subject
+	for k in clip.size():
+		var h := _inner(clip[k], clip[(k + 1) % clip.size()], sg)
+		out = cut_half(out, h[0], h[1], h[2])
+		if out.size() < 3:
+			return PackedVector2Array()
+	return out
+
+
+## Depth (tiles behind the wall plane) is the point's true place along the tunnel, `plane - along`. On a face of the body box it is an affine function of the
+## screen point, d = a*x + b*y + c, so every face gets exact depth at every vertex (B-046). {a, b, c} of the horizontal plane at `z` px up (top, or the ground a
+## shadow lies on):
+static func _depth_flat(zone: String, plane: float, z: float) -> Array:
+	return [-1.0 / 64.0 if zone == "w" else 1.0 / 64.0, -1.0 / 32.0, plane - z / 32.0]
+
+
+## What shows of a vehicle driving through a ring, as convex pieces {pts, cols} with a colour at each vertex, always opaque. The body is its measured box (half
+## width `hw`, height `h` px, half length from `half_len`: the picture's half length less the half width, BODY and Trips13.HALF_LEN). Its three faces that the
+## camera sees (the top, the side toward the camera, the end toward the camera) tile the silhouette, and on each the depth behind the wall plane is exact at
+## every vertex: a part in front of the plane is one piece at full light, a part behind darkens with its own depth, cubed to black `dmax` tiles in (the
+## drive's own slack lets the last of the vehicle be dark when the drive ends: FADE_DEPTH at most), and what is deeper than that is not drawn. Picture outside
+## the box (the shadow, a cutter past the hull) takes the depth of the plane it is nearest to (the top above the box, the ground below). Everything is cut to the
+## opening's region (_region), so nothing is drawn over the ring or the wall. `lead` is the drive's slack in tiles (Trips13.run_tiles less the eye-to-plane
+## distance and the half length); 0 = a vehicle that does not drive out of sight (the full FADE_DEPTH).
+static func ring_pieces(rect: Rect2, zone: String, plane: float, centre: Vector2, half_len: float, hw: float, h: float, open_across := INF, lead := 0.0) -> Array:
+	var west := zone == "w"
+	var along := centre.x if west else centre.y
+	var lane := centre.y if west else centre.x
+	var white := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+	if along - half_len >= plane:
+		return [{"pts": PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0), rect.end, rect.position + Vector2(0, rect.size.y)]), "cols": white}]
+	var bl := maxf(half_len - hw, 0.3)
+	var dmax := FADE_DEPTH if lead <= 0.0 else clampf(lead + half_len - bl, 0.5, FADE_DEPTH)
+	if along + half_len + h / 32.0 + 0.1 <= plane - dmax * FADE_SEEN:
+		return []
+	var region := _region(rect, zone, plane, centre, hw, h, open_across)
+	if region.size() < 3:
+		return []
+	var out: Array = []
+	var front := along + bl   # the box's end toward the camera
+	var side := lane + hw
+	var cs := PackedVector2Array()   # the eight corners
+	var top := PackedVector2Array()
+	var sd := PackedVector2Array()
+	var en := PackedVector2Array()
+	for ao in [-bl, bl]:
+		for lo in [-hw, hw]:
+			for z in [0.0, h]:
+				var wx: float = along + ao if west else lane + lo
+				var wy: float = lane + lo if west else along + ao
+				var pt := _proj(wx, wy, z)
+				cs.append(pt)
+				if z == h:
+					top.append(pt)
+				if lo == hw:
+					sd.append(pt)
+				if ao == bl:
+					en.append(pt)
+	var faces := [
+		{"pts": hull(Array(top)), "dep": _depth_flat(zone, plane, h)},
+		{"pts": hull(Array(sd)), "dep": [-1.0 / 32.0 if west else 1.0 / 32.0, 0.0, plane - side]},
+		{"pts": hull(Array(en)), "dep": [0.0, 0.0, plane - front]}]
+	for f in faces:
+		_shade(_clip_convex(f.pts, region), f.dep, dmax, out)
+	# What the picture holds outside the box: the region less the silhouette, in convex pieces (each hexagon edge's outer side, inside the edges before it).
+	var hex := hull(Array(cs))
+	var sg := 1.0 if _signed_area(hex) >= 0.0 else -1.0
+	var mid := Vector2.ZERO
+	for p in hex:
+		mid += p / float(hex.size())
+	var keep := region
+	for k in hex.size():
+		var hf := _inner(hex[k], hex[(k + 1) % hex.size()], sg)
+		var beyond := cut_half(keep, -hf[0], -hf[1], -hf[2])
+		if beyond.size() >= 3:
+			var c := Vector2.ZERO
+			for p in beyond:
+				c += p / float(beyond.size())
+			_shade(beyond, _depth_flat(zone, plane, h if c.y < mid.y else 0.0), dmax, out)
+		keep = cut_half(keep, hf[0], hf[1], hf[2])
+		if keep.size() < 3:
+			break
+	return out
+
+
+## `poly` (convex) split by its depth d = a*x + b*y + c (`dep`): the part in front of the plane (d <= 0) as one white piece, the part behind in FADE_STRIPS bands of
+## depth to `dmax` with the light of fade_at at each vertex; deeper than `dmax` is dropped. Pieces are appended to `out`.
+static func _shade(poly: PackedVector2Array, dep: Array, dmax: float, out: Array) -> void:
+	if poly.size() < 3:
+		return
+	var a: float = dep[0]
+	var b: float = dep[1]
+	var c: float = dep[2]
+	var lo := INF
+	var hi := -INF
+	for p in poly:
+		var d: float = a * p.x + b * p.y + c
+		lo = minf(lo, d)
+		hi = maxf(hi, d)
+	if lo >= dmax - 0.0005:
+		return
+	if hi <= 0.0:
+		out.append({"pts": poly, "cols": PackedColorArray(_fill(poly.size(), Color.WHITE))})
+		return
+	if lo < 0.0:
+		var near := cut_half(poly, -a, -b, -c)
+		if near.size() >= 3:
+			out.append({"pts": near, "cols": PackedColorArray(_fill(near.size(), Color.WHITE))})
+	var step := dmax / float(FADE_STRIPS)
+	for k in FADE_STRIPS:
+		var d0 := step * float(k)
+		var d1 := d0 + step
+		if d1 <= lo or d0 >= hi:
+			continue
+		var piece := cut_half(poly, a, b, c - d0)
+		if piece.size() >= 3:
+			piece = cut_half(piece, -a, -b, d1 - c)
+		if piece.size() < 3:
+			continue
+		var cols := PackedColorArray()
+		for q in piece:
+			cols.append(fade_at(a * q.x + b * q.y + c, dmax))
+		out.append({"pts": piece, "cols": cols})
+
+
+static func _fill(n: int, col: Color) -> Array:
+	var out: Array = []
+	out.resize(n)
+	out.fill(col)
+	return out
+
+
+## The cut record for a vehicle that stands near a mouth rather than driving through it (a borer or liner working the link, one waiting at the eye): {} when
+## it is clear of the wall, else what ring_pieces needs (zone, plane, cell, key_cell, lead). Only a vehicle on the mouth's own line is cut.
+static func cut_for(zone: String, eye: Vector2, cell: Vector2, half_len: float) -> Dictionary:
+	var west := zone == "w"
+	var plane := (eye.x if west else eye.y) - 0.8
+	var along := cell.x if west else cell.y
+	var lane := cell.y if west else cell.x
+	if absf(lane - (eye.y if west else eye.x)) > 0.5 or along - half_len >= plane or along + half_len <= plane:
+		return {}
+	return {"zone": zone, "plane": plane, "cell": cell, "key_cell": eye, "lead": 0.0}
 
 
 ## `from` turned toward `to` by at most `step` radians (the shorter way round).
@@ -364,6 +607,205 @@ func draw_part(canvas: CanvasItem, i: Dictionary, name: String, mode: String, cl
 		canvas.draw_texture(t, at, mod)
 	else:
 		canvas.draw_texture_rect_region(t, Rect2(at, Vector2(cw, float(rec.h))), Rect2(cw * frame, 0.0, cw, float(rec.h)), mod)
+
+
+## ---------------------------------------------------------------- draw order of the parts against the units (B-042)
+## A unit sorts by one key, the sum of its centre cell. A 14 m machine is 3.5 tiles long, so that one key is wrong for the parts beside it: the open west
+## door leaf stands on the west side (x 0.75-0.97 from the origin) and is behind the machine at every y, but its key (6.0) is larger than the key of a machine
+## whose centre has driven in to y 3. Parts that stand beside the lane or across it are therefore ordered by where their ground boxes are:
+## the one with the larger x (or y) than the other's whole box is nearer the camera. FOOT holds each sorted part's boxes in tiles from the footprint origin
+## in the north frame (the west frame swaps x and y): {x0, y0, x1, y1, height in m}. Measured with `g13_portal_sprites.gd -- --boxes=<file>` (the faces of each
+## group); strips are the group's box cut at the strip's edges; the leaves and booms keep a second table for their swung positions.
+const FOOT := {
+	"wall_far": [[-1.0, 4.3, 1.0, 6.0, 6.0]],
+	"wall_near": [[-1.0, 4.3, 1.0, 5.0, 1.1], [4.0, 4.3, 6.0, 5.0, 1.1]],
+	"sign": [[4.2, 6.0, 5.4, 6.05, 7.2]],
+	"leaf_w": [[0.75, 2.85, 0.97, 4.28, 10.0]], "leaf_e": [[4.03, 2.85, 4.25, 4.28, 1.1]],
+	"cab_ok": [[0.05, 4.22, 0.5, 4.36, 2.0]], "cab_alarm": [[0.05, 4.22, 0.5, 4.36, 2.0]],
+	"booth_launch": [[0.05, 0.25, 0.9, 1.45, 2.4]], "booth_service": [[0.05, 0.25, 0.9, 1.45, 2.4]],
+	"front_east_0": [[5.0, 0.0, 6.0, 1.0, 1.1]], "front_east_1": [[5.0, 1.0, 6.0, 2.0, 1.1]], "front_east_2": [[5.0, 2.0, 6.0, 3.0, 1.1]],
+	"front_east_3": [[5.0, 3.0, 6.0, 4.0, 1.1]], "front_east_4": [[5.0, 4.0, 6.0, 4.4, 1.1]],
+	"gantry_0": [[0.35, 8.9, 1.0, 9.14, 10.4]], "gantry_1": [[1.0, 8.9, 2.0, 9.14, 10.4]], "gantry_2": [[2.0, 8.9, 3.0, 9.14, 10.4]],
+	"gantry_3": [[3.0, 8.9, 4.0, 9.14, 10.4]], "gantry_4": [[4.0, 8.9, 4.65, 9.14, 10.4]],
+	"wall_pipes_0": [[0.0, 6.0, 1.0, 6.3, 3.0]], "wall_pipes_1": [[1.0, 6.0, 2.0, 6.3, 3.0]], "wall_pipes_2": [[2.0, 6.0, 3.0, 6.3, 3.0]],
+	"wall_pipes_3": [[3.0, 6.0, 4.0, 6.3, 3.0]], "wall_pipes_4": [[4.0, 6.0, 5.0, 6.3, 3.0]],
+	"sig_out_green": [[1.8, 9.06, 2.2, 9.15, 9.55]], "sig_out_red": [[1.8, 9.06, 2.2, 9.15, 9.55]],
+	"sig_inn_green": [[2.8, 9.06, 3.2, 9.15, 9.55]], "sig_inn_red": [[2.8, 9.06, 3.2, 9.15, 9.55]],
+	"boom_a": [[0.43, 8.25, 2.4, 8.55, 1.1]], "boom_b": [[2.6, 8.25, 4.57, 8.55, 1.1]],
+	"fan_stand": [[0.91, 9.33, 1.59, 10.5, 1.6]], "fan_blades": [[0.91, 9.33, 1.59, 10.5, 1.6]],
+	"skip": [[3.45, 9.4, 4.55, 10.6, 1.6]], "duct": [[1.02, 3.73, 1.48, 9.73, 6.1]], "belt": [[3.8, 3.6, 4.1, 9.7, 2.55]],
+	"beacon": [[4.35, 8.69, 5.45, 9.31, 10.1]]}
+const FOOT_LEAF_SWEPT := {"leaf_w": [[0.75, 2.85, 2.5, 4.75, 10.0]], "leaf_e": [[2.5, 2.85, 4.25, 4.75, 10.0]]}   # a leaf not standing open sweeps across the door
+const FOOT_BOOM_UP := {"boom_a": [[0.43, 8.25, 0.67, 8.55, 8.5]], "boom_b": [[4.33, 8.25, 4.57, 8.55, 8.5]]}   # raised: the post alone
+const SMALL_BODY := [0.3, 0.3]   # half length and half width of a unit with no vehicle measurement (a soldier)
+
+
+## The ground boxes of one sorted part `name` (with its _n / _w suffix) of portal wing `i`, in floor tiles: [{rect, h}]. `a` is the wing's leaf and boom frames in play.
+static func part_boxes(i: Dictionary, name: String, a: Dictionary) -> Array:
+	var base := name.substr(0, name.length() - 2)
+	var rows: Array = FOOT.get(base, [])
+	if FOOT_LEAF_SWEPT.has(base) and int(roundf(float(a.get("leaf", 0.0)))) > 0:
+		rows = FOOT_LEAF_SWEPT[base]
+	elif FOOT_BOOM_UP.has(base) and int(roundf(float(a.get("boom", 0.0)))) >= int(BOOM_UP):
+		rows = FOOT_BOOM_UP[base]
+	var west := String(i.zone) == "w"
+	var o: Vector2 = i.origin
+	var out: Array = []
+	for r in rows:
+		var p0 := Vector2(r[0], r[1])
+		var p1 := Vector2(r[2], r[3])
+		if west:
+			p0 = Vector2(p0.y, p0.x)
+			p1 = Vector2(p1.y, p1.x)
+		out.append({"rect": Rect2(o + p0, p1 - p0), "h": float(r[4])})
+	return out
+
+
+## The ground box of a unit that stands at `cell` facing `facing`: the bounds of its oriented rectangle, half length `half_len` along the facing and `hw` across;
+## {rect, h} with the height in metres.
+static func unit_box(cell: Vector2, facing: float, half_len: float, hw: float, h_px: float) -> Dictionary:
+	var c := absf(cos(facing))
+	var s := absf(sin(facing))
+	var ext := Vector2(c * half_len + s * hw, s * half_len + c * hw)
+	return {"rect": Rect2(cell - ext, ext * 2.0), "h": h_px / 9.8}
+
+
+## The box of a view slot ({unit, cell, facing}): a vehicle takes its measured width and height (BODY) and length (Trips13.half_len), anything else is a soldier's.
+static func slot_box(slot: Dictionary) -> Dictionary:
+	var unit: Dictionary = slot.unit
+	var def := String(unit.get("def", ""))
+	var cell := Vector2(slot.cell)
+	if not BODY.has(def):
+		return unit_box(cell, 0.0, SMALL_BODY[0], SMALL_BODY[1], 18.0)
+	return unit_box(cell, float(slot.get("facing", PI * 0.5)), Trips13.half_len(unit), float(BODY[def][0]), float(BODY[def][1]))
+
+
+## The screen outline of a ground box `r` standing `h` metres high (the floor's projection: (x - y) * 32, (x + y) * 16 - 9.8 z): the hull of its eight corners.
+static func _screen_of(r: Rect2, h: float) -> PackedVector2Array:
+	var pts: Array = []
+	for c in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+		for z in [0.0, h]:
+			pts.append(Vector2((c.x - c.y) * 32.0, (c.x + c.y) * 16.0 - z * 9.8))
+	return hull(pts)
+
+
+## The bounds of _screen_of(r, h), straight from the box (no hull): the cheap test that lets most unit/part pairs go without the polygon work.
+static func _screen_rect(r: Rect2, h: float) -> Rect2:
+	var x0 := (r.position.x - r.end.y) * 32.0
+	var x1 := (r.end.x - r.position.y) * 32.0
+	var y0 := (r.position.x + r.position.y) * 16.0 - h * 9.8
+	var y1 := (r.end.x + r.end.y) * 16.0
+	return Rect2(x0, y0, x1 - x0, y1 - y0)
+
+
+## Whether two screen outlines share more than a few pixels.
+static func _share_pixels(a: PackedVector2Array, b: PackedVector2Array) -> bool:
+	for poly in Geometry2D.intersect_polygons(a, b):
+		var area := 0.0
+		for k in poly.size():
+			var p: Vector2 = poly[k]
+			var q: Vector2 = poly[(k + 1) % poly.size()]
+			area += p.x * q.y - q.x * p.y
+		if absf(area) * 0.5 >= 1.0:
+			return true
+	return false
+
+
+## -1: the unit is behind the part (draw it first), 1: in front (draw it second), 0: no answer from the boxes (they overlap on the ground, or the pieces of
+## the part disagree): the keys decide. x and y both grow toward the camera, so a box that lies wholly past the other's x or y edge is nearer it. A piece of
+## the part whose outline shares no pixels with the unit's has no say. Two boxes separated on both axes the opposite ways lie side by side on screen and need no order.
+static func unit_vs_part(unit: Dictionary, part_boxes_: Array) -> int:
+	var u: Rect2 = unit.rect
+	var ub := _screen_rect(u, float(unit.h))
+	var us := PackedVector2Array()
+	var verdict := 2
+	for pb in part_boxes_:
+		var r: Rect2 = pb.rect
+		if not ub.grow(1.0).intersects(_screen_rect(r, float(pb.h))):
+			continue   # their bounds are apart on screen: no shared pixels
+		if us.is_empty():
+			us = _screen_of(u, float(unit.h))
+		if not _share_pixels(us, _screen_of(r, float(pb.h))):
+			continue
+		var behind := u.end.x <= r.position.x or u.end.y <= r.position.y
+		var front := r.end.x <= u.position.x or r.end.y <= u.position.y
+		var v := 0
+		if behind and not front:
+			v = -1
+		elif front and not behind:
+			v = 1
+		if verdict == 2:
+			verdict = v
+		elif verdict != v:
+			return 0
+	return 0 if verdict == 2 else verdict
+
+
+## `items` ([key, callable, ...]) sorted by key, with the units that stand near a portal as [key, callable, unit box, "u"] and the portal's parts as
+## [key, callable, boxes, "p"]: the same list with every unit moved only as far as the boxes need (unit_vs_part), the rest still in key order.
+static func order_items(items: Array) -> Array:
+	var units: Array = []
+	var parts: Array = []
+	for k in items.size():
+		var it: Array = items[k]
+		if it.size() > 3:
+			(units if String(it[3]) == "u" else parts).append(k)
+	if units.is_empty() or parts.is_empty():
+		return items
+	var after := {}    # index -> [indices that must be drawn after it]
+	var wait := {}     # index -> number of indices that must come first
+	var broken := false
+	var part_bounds := {}   # the cheap broad phase: a unit whose screen bounds miss a part's has no say about it
+	for p in parts:
+		var pr := Rect2()
+		var first_box := true
+		for pb in items[p][2]:
+			var br := _screen_rect(pb.rect, float(pb.h))
+			pr = br if first_box else pr.merge(br)
+			first_box = false
+		part_bounds[p] = pr.grow(1.0)
+	for u in units:
+		var ub := _screen_rect((items[u][2] as Dictionary).rect, float((items[u][2] as Dictionary).h))
+		for p in parts:
+			if not ub.intersects(part_bounds[p]):
+				continue
+			var v := unit_vs_part(items[u][2], items[p][2])
+			if v == 0:
+				continue
+			var first: int = u if v < 0 else p
+			var second: int = p if v < 0 else u
+			if not after.has(first):
+				after[first] = []
+			after[first].append(second)
+			wait[second] = int(wait.get(second, 0)) + 1
+			broken = broken or first > second
+	if not broken:
+		return items
+	var ready: Array = []
+	for k in items.size():
+		if not wait.has(k):
+			ready.append(k)
+	var done := PackedByteArray()
+	done.resize(items.size())
+	var out: Array = []
+	var scan := 0
+	while out.size() < items.size():
+		var k := -1
+		if not ready.is_empty():
+			k = ready.pop_front()
+		else:   # a cycle of constraints (three boxes round each other): the lowest key left goes
+			while done[scan] == 1:
+				scan += 1
+			k = scan
+		if done[k] == 1:
+			continue
+		done[k] = 1
+		out.append(items[k])
+		for b in after.get(k, []):
+			wait[b] = int(wait[b]) - 1
+			if int(wait[b]) <= 0 and done[b] == 0:
+				ready.insert(ready.bsearch(b), b)
+	return out
 
 
 ## Sort key of a part in the floor view's item list: origin.x + origin.y + the manifest key.
