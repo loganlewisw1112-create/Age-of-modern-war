@@ -811,6 +811,7 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int, showing: Array = []) ->
 				return _vehicle_cut_alert(w, net, link, trip, fid, String(ev.type) == "Network13TripReturning")
 			var name := _trip_unit_name(w, fid, int(trip.id))
 			var reason := String(ev.get("reason", ""))
+			_sync_names(w)
 			_trip_names[int(trip.id)] = name
 			return _out("trip:%d" % int(trip.id), "%s · %s: %s%s" % [_trip_place(w, net, trip), name, reason, _next_step(reason)],
 				"yellow", _trip_bunker(net, trip), -1)
@@ -842,6 +843,8 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int, showing: Array = []) ->
 		"Network13TripEnded":
 			return _ended_alert(w, ev, fid)
 		"Network13TripArrived":
+			_sync_names(w)
+			_trip_names.erase(int(ev.get("trip_id", -1)))   # B-120: an arrived trip is never cancelled: drop its name
 			var bid := int(ev.get("building_id", -1))
 			var e: Dictionary = w.entities.get(bid, {})
 			if e.is_empty() or int(e.owner) != fid:
@@ -870,23 +873,37 @@ static func _trip_bunker(net: Dictionary, trip: Dictionary) -> int:
 
 
 ## B-116: the vehicle names of the live trips, kept because the sim erases a trip before it says it ended.
+## B-120: the memory belongs to one world. Trip ids repeat in a new match or an earlier save, so it is dropped when the world
+## changes or its tick goes backwards (a load); a live trip overwrites its id; an arrived or ended trip is erased.
 static var _trip_names := {}
+static var _names_world: WeakRef = null
+static var _names_tick := 0
+
+
+static func _sync_names(w: SimWorld) -> void:
+	if _names_world == null or _names_world.get_ref() != w or int(w.tick) < _names_tick:
+		_trip_names = {}
+		_names_world = weakref(w)
+	_names_tick = int(w.tick)
 
 
 static func remember_trip_names(w: SimWorld) -> void:
-	if w == null or not w.sys_state.has(Network13.KEY):
+	if w == null:
+		return
+	_sync_names(w)
+	if not w.sys_state.has(Network13.KEY):
 		return
 	var trips: Dictionary = w.sys_state[Network13.KEY].trips
 	for id in trips:
-		if not _trip_names.has(int(id)):
-			var name := String(Network13._unit_name(w, trips[id]))
-			if name != "":
-				_trip_names[int(id)] = name
+		var name := String(Network13._unit_name(w, trips[id]))
+		if name != "":
+			_trip_names[int(id)] = name
 
 
 ## B-116: a trip the sim ended: one line for a system cancel or a loss nobody else reports; the player's own orders say nothing.
 ## Own key `end:<id>`: the trip is gone, so `ended_trip_keys` would drop a `trip:` line at once. "returned" and arrival have their own lines.
 static func _ended_alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
+	_sync_names(w)
 	var name := String(_trip_names.get(int(ev.trip_id), "A vehicle"))
 	_trip_names.erase(int(ev.trip_id))
 	var reason := String(ev.get("reason", ""))
