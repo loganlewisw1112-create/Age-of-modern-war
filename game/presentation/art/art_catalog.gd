@@ -731,32 +731,231 @@ static func hd_sprite(spec: Dictionary, col: Color, frame: int, row: int) -> Dic
 	var t = _hdf.get(key)
 	if t == null:
 		t = false
-		var img := _image(String(h.file))
-		var nrows := int(spec.get("facings", 8))
-		if img != null and img.get_height() >= fh * k * nrows and img.get_width() >= (frame + 1) * fw * k:
-			var r := Rect2i(frame * fw * k, row * fh * k, fw * k, fh * k)
-			var fr := img.get_region(r)
-			var m := _image(String(h.get("mask", ""))) if String(h.get("mask", "")) != "" else null
-			if m != null and m.get_size() == img.get_size():
-				var mr := m.get_region(r)
-				for y in fr.get_height():
-					for x in fr.get_width():
-						if mr.get_pixel(x, y).a > 0.0:
-							var b := fr.get_pixel(x, y)
-							var kk := 0.45 + b.r * 0.9
-							fr.set_pixel(x, y, Color(col.r * kk, col.g * kk, col.b * kk, b.a).clamp())
-			fr.fix_alpha_edges()
-			fr.generate_mipmaps()
-			var it := ImageTexture.create_from_image(fr)
-			it.set_size_override(Vector2i(fw, fh))
-			var ct := CanvasTexture.new()
-			ct.diffuse_texture = it
-			ct.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			t = ct
+		var t0 := Time.get_ticks_usec()
+		var fr := hd_frame(spec, col, frame, row)
+		if fr != null:
+			t = hd_texture(fr, fw, fh)
 		_hdf[key] = t
+		hd_sync_builds += 1
+		hd_sync_us += Time.get_ticks_usec() - t0
+	if hd_ahead_on:
+		_hd_ahead(key, spec, col, frame, row)
 	if not (t is Texture2D):
 		return {}
 	return {"texture": t, "offset": Vector2(-float(spec.pivot[0]), -float(spec.pivot[1])), "flip_h": false, "hd": k}
+
+
+## B-082: hi-def frames a unit is about to turn to, built ahead on worker threads (B-083 rule: a worker writes only into its pre-filled
+## result, task ids stay on the main thread). The first draw of (frame, row) queues the same frame at the two sheet rows each side; hd_sprite
+## pumps once a frame: finished builds become the texture the synchronous build makes (same image function), new ones start, within
+## HD_BUDGET_USEC. A frame drawn before its build lands is built synchronously as before: a draw never waits and never shows anything else.
+const HD_BUDGET_USEC := 1000
+const HD_RUNNING := 4     # builds on the worker pool at once
+const HD_QUEUE := 64      # queued builds; the oldest is dropped past this
+static var hd_ahead_on := true
+static var hd_ahead_built := 0    # builds landed from a worker (probe evidence)
+static var hd_sync_builds := 0   # builds made on first draw, on the main thread (sheet loads included)
+static var hd_sync_us := 0
+static var _hd_drawn: Dictionary = {}    # keys drawn once (their neighbours were queued)
+static var _hd_queue: Array = []         # [key, spec, col, frame, row], oldest first
+static var _hd_queued: Dictionary = {}   # key -> true while in _hd_queue
+static var _hd_jobs: Dictionary = {}     # key -> {id, out, img, file, fw, fh}, running (main thread only)
+static var _hd_pumped := -1
+
+
+static func _hd_ahead(key: String, spec: Dictionary, col: Color, frame: int, row: int) -> void:
+	hd_pump()
+	if _hd_drawn.has(key):
+		return
+	_hd_drawn[key] = true
+	for d in [1, -1, 2, -2]:
+		var r := posmod(row + d, 8)
+		var k2 := "%s|%s|%d|%d" % [String(spec.hd.file), col.to_html(), frame, r]
+		if _hdf.has(k2) or _hd_jobs.has(k2) or _hd_queued.has(k2):
+			continue
+		_hd_queue.append([k2, spec, col, frame, r])
+		_hd_queued[k2] = true
+		if _hd_queue.size() > HD_QUEUE:
+			_hd_queued.erase(_hd_queue.pop_front()[0])
+
+
+## Once a process frame (main thread): lands finished builds, then starts queued ones, while the frame's HD_BUDGET_USEC lasts.
+static func hd_pump() -> void:
+	var f := Engine.get_process_frames()
+	if f == _hd_pumped:
+		return
+	_hd_pumped = f
+	var t0 := Time.get_ticks_usec()
+	for key in _hd_jobs.keys():
+		if Time.get_ticks_usec() - t0 >= HD_BUDGET_USEC:
+			break
+		if WorkerThreadPool.is_task_completed(int(_hd_jobs[key].id)):
+			_hd_land(key)
+	while not _hd_queue.is_empty() and _hd_jobs.size() < HD_RUNNING and Time.get_ticks_usec() - t0 < HD_BUDGET_USEC:
+		var q: Array = _hd_queue.pop_front()
+		_hd_queued.erase(q[0])
+		_hd_start(q[0], q[1], q[2], q[3], q[4])
+
+
+## Waits for every running build and lands it (tests; a level change may call it too).
+static func hd_flush() -> void:
+	for key in _hd_jobs.keys():
+		_hd_land(key)
+
+
+static func _hd_land(key: String) -> void:
+	var j: Dictionary = _hd_jobs[key]
+	WorkerThreadPool.wait_for_task_completion(int(j.id))
+	_hd_jobs.erase(key)
+	var img = j.out.img
+	if img is Image and not _hdf.has(key) and _imgs.get(String(j.file)) == j.img:   # not drawn meanwhile, sheet not replaced
+		_hdf[key] = hd_texture(img, int(j.fw), int(j.fh))
+		hd_ahead_built += 1
+
+
+## Starts the build of a queued frame when its sheet (and mask) are already loaded; the draw path loads sheets, never this one.
+static func _hd_start(key: String, spec: Dictionary, col: Color, frame: int, row: int) -> void:
+	var h: Dictionary = spec.hd
+	var file := String(h.file)
+	var mf := String(h.get("mask", ""))
+	if _hdf.has(key) or not _imgs.has(file) or (mf != "" and not _imgs.has(mf)):
+		return
+	var k := 2
+	var fw := int(spec.fw)
+	var fh := int(spec.fh)
+	var img: Image = _imgs[file]
+	if img == null or img.get_height() < fh * k * 8 or img.get_width() < (frame + 1) * fw * k:
+		return
+	var m: Image = _imgs[mf] if mf != "" else null
+	if m != null and m.get_size() != img.get_size():
+		m = null
+	var out := {"img": null}
+	var r := Rect2i(frame * fw * k, row * fh * k, fw * k, fh * k)
+	var id := WorkerThreadPool.add_task(_hd_work.bind(img, m, r, col, hd_tint_lut(col), out), false, "hd frame")
+	_hd_jobs[key] = {"id": id, "out": out, "img": img, "file": file, "fw": fw, "fh": fh}
+
+
+## Worker thread: writes only the pre-filled out["img"].
+static func _hd_work(img: Image, m: Image, r: Rect2i, col: Color, lut: PackedByteArray, out: Dictionary) -> void:
+	out["img"] = hd_frame_image(img, m, r, col, lut)
+
+
+## B-082: the image hd_sprite makes frame (frame, row) from (team-tinted, alpha edges fixed, mipmapped), or null when the sheet is missing or
+## too small. Main thread (it fills the sheet and table caches).
+static func hd_frame(spec: Dictionary, col: Color, frame: int, row: int) -> Image:
+	var h: Dictionary = spec.hd
+	var k := 2
+	var fw := int(spec.fw)
+	var fh := int(spec.fh)
+	var img := _image(String(h.file))
+	var nrows := int(spec.get("facings", 8))
+	if img == null or img.get_height() < fh * k * nrows or img.get_width() < (frame + 1) * fw * k:
+		return null
+	var m := _image(String(h.get("mask", ""))) if String(h.get("mask", "")) != "" else null
+	if m != null and m.get_size() != img.get_size():
+		m = null
+	return hd_frame_image(img, m, Rect2i(frame * fw * k, row * fh * k, fw * k, fh * k), col, hd_tint_lut(col))
+
+
+## B-082: the texture hd_sprite keeps for a hi-def frame image (k times the cell, reports the cell size, linear filtering with mipmaps).
+static func hd_texture(fr: Image, fw: int, fh: int) -> Texture2D:
+	var it := ImageTexture.create_from_image(fr)
+	it.set_size_override(Vector2i(fw, fh))
+	var ct := CanvasTexture.new()
+	ct.diffuse_texture = it
+	ct.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return ct
+
+
+## B-082: region r of the hi-def sheet img, tinted where the mask m (same size, or null) is not clear, alpha edges fixed and mipmapped. The
+## tint works on the byte arrays inside the mask's used rect, from lut = hd_tint_lut(col): the same bytes as G12's get_pixel / set_pixel loop
+## (tests/test_hd_build13 compares them), many times faster. Touches nothing shared: a worker thread may call it for images no thread writes.
+static func hd_frame_image(img: Image, m: Image, r: Rect2i, col: Color, lut: PackedByteArray) -> Image:
+	var fr := img.get_region(r)
+	if m != null:
+		var mr := m.get_region(r)
+		var u := mr.get_used_rect()   # the texels with alpha > 0, the old loop's test
+		if u.has_area():
+			if fr.get_format() == Image.FORMAT_RGBA8 and mr.get_format() == Image.FORMAT_RGBA8 and lut.size() == 1024:
+				_hd_tint(fr, mr, u, lut)
+			else:
+				_hd_tint_px(fr, mr, col)
+	_fix_alpha_edges(fr)
+	fr.generate_mipmaps()
+	return fr
+
+
+## B-082: Image.fix_alpha_edges on the part that can change: a texel takes the colour of the nearest texel with alpha >= 20 within 4 texels,
+## and every such texel lies in the used rect (alpha > 0), so texels more than 4 from it keep their bytes. The crop sees the same candidates in
+## the same order (same ties), so the bytes are the whole-frame call's; on a vehicle frame it is about half the texels.
+static func _fix_alpha_edges(fr: Image) -> void:
+	var u := fr.get_used_rect()
+	var c := u.grow(4).intersection(Rect2i(Vector2i.ZERO, fr.get_size()))
+	if not u.has_area() or c.size == fr.get_size() or fr.get_format() != Image.FORMAT_RGBA8:
+		fr.fix_alpha_edges()
+		return
+	var part := fr.get_region(c)
+	part.fix_alpha_edges()
+	fr.blit_rect(part, Rect2i(Vector2i.ZERO, c.size), c.position)
+
+
+static func _hd_tint(fr: Image, mr: Image, u: Rect2i, lut: PackedByteArray) -> void:
+	var w := fr.get_width()
+	var md := mr.get_data()
+	var d := fr.get_data()
+	for y in range(u.position.y, u.end.y):
+		var i := (y * w + u.position.x) * 4 + 3
+		var e := i + u.size.x * 4
+		while i < e:
+			if md[i] != 0:
+				var j := d[i - 3] * 3
+				d[i - 3] = lut[j]
+				d[i - 2] = lut[j + 1]
+				d[i - 1] = lut[j + 2]
+				d[i] = lut[768 + d[i]]
+			i += 4
+	fr.set_data(w, fr.get_height(), false, Image.FORMAT_RGBA8, d)
+
+
+## Any other format (the sheets _image gives are RGBA8): G12's per-texel loop.
+static func _hd_tint_px(fr: Image, mr: Image, col: Color) -> void:
+	for y in fr.get_height():
+		for x in fr.get_width():
+			if mr.get_pixel(x, y).a > 0.0:
+				var b := fr.get_pixel(x, y)
+				var kk := 0.45 + b.r * 0.9
+				fr.set_pixel(x, y, Color(col.r * kk, col.g * kk, col.b * kk, b.a).clamp())
+
+
+## B-082: hi-def tint table for col, 1024 bytes: r, g, b per base red byte (768), then the alpha per base alpha byte (256). Each entry is made
+## by the very calls of G12's per-texel loop (get_pixel / Color / clamp / set_pixel) on exact source bytes; the tinted colour depends only on
+## the red byte and the alpha only on the alpha byte, so the table gives every byte the loop gave. Main thread (cached).
+static var _hd_luts: Dictionary = {}
+static func hd_tint_lut(col: Color) -> PackedByteArray:
+	var key := col.to_html()
+	if _hd_luts.has(key):
+		return _hd_luts[key]
+	var sb := PackedByteArray()
+	sb.resize(512 * 4)
+	for v in 256:
+		sb[v * 4] = v          # red ramp, opaque
+		sb[v * 4 + 3] = 255
+		sb[(256 + v) * 4 + 3] = v   # alpha ramp
+	var src := Image.create_from_data(512, 1, false, Image.FORMAT_RGBA8, sb)
+	for x in 512:
+		var b := src.get_pixel(x, 0)
+		var kk := 0.45 + b.r * 0.9
+		src.set_pixel(x, 0, Color(col.r * kk, col.g * kk, col.b * kk, b.a).clamp())
+	var d := src.get_data()
+	var lut := PackedByteArray()
+	lut.resize(1024)
+	for v in 256:
+		lut[v * 3] = d[v * 4]
+		lut[v * 3 + 1] = d[v * 4 + 1]
+		lut[v * 3 + 2] = d[v * 4 + 2]
+		lut[768 + v] = d[(256 + v) * 4 + 3]
+	_hd_luts[key] = lut
+	return lut
 
 
 static func _sheet_sprite(spec: Dictionary, col: Color, frame: int, row: int, tinted := true) -> Dictionary:
