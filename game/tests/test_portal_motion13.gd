@@ -721,6 +721,64 @@ func test_every_moving_part_is_listed_for_its_states_and_plays() -> void:
 	check_eq(PortalView13.frame_of({"frames": 9}, "leaf", 0.0, {"leaf": 3.4}), 3, "a leaf shows the whole frame nearest")
 
 
+# ---------------------------------------------------------------- B-061: the alarm beacon on the door header
+func test_the_blocked_alarm_beacon_sits_on_the_header_and_shows_only_when_blocked() -> void:
+	for look in ["dig", "shell", "fit", "launch", "service"]:
+		var names := []
+		for p in PortalView13.parts(_info(look)).sorted:
+			names.append(String(p.name))
+		check(not ("beacon_red_n" in names), "%s: no red alarm beacon" % look)
+	var modes := {}
+	for p in PortalView13.parts(_info("blocked")).sorted:
+		modes[String(p.name)] = String(p.mode)
+	check_eq(modes.get("beacon_red_n", ""), "flash", "blocked: the red beacon flashes between its two drawn frames")
+	for zone in ["n", "w"]:
+		var info := _info("blocked")
+		info.zone = zone
+		var boxes: Array = PortalView13.part_boxes(info, "beacon_red_" + zone, {})
+		var gantry: Array = PortalView13.part_boxes(info, "gantry_2_" + zone, {})
+		check_eq(boxes.size(), 1, "%s: one ground box for the beacon" % zone)
+		if boxes.size() != 1 or gantry.size() != 1:
+			continue
+		var bx: Rect2 = boxes[0].rect
+		var gx: Rect2 = Rect2(Vector2(0.35, 8.9), Vector2(4.3, 0.24))   # the whole header, north frame, tiles from the origin
+		if zone == "w":
+			gx = Rect2(Vector2(gx.position.y, gx.position.x), Vector2(gx.size.y, gx.size.x))
+		gx.position += (info.origin as Vector2)
+		check(gx.encloses(bx), "%s: the beacon's box %s sits on the header %s" % [zone, bx, gx])
+		check(float(boxes[0].h) > float(gantry[0].h), "%s: and stands above the header (%.1f m over %.1f m)" % [zone, float(boxes[0].h), float(gantry[0].h)])
+
+
+func test_the_red_beacon_sprite_has_a_lit_and_an_unlit_frame_with_the_housing_in_both() -> void:
+	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/g13_portal/manifest.json"))
+	for o in ["n", "w"]:
+		var rec: Dictionary = man.props["beacon_red_" + o]
+		check_eq(int(rec.frames), 2, "%s: the sheet holds two frames" % o)
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/g13_portal/" + String(rec.file)))
+		var w := int(rec.w)
+		var stat := []
+		for f in 2:
+			var solid := 0
+			var soft := 0
+			var red := 0
+			for y in img.get_height():
+				for x in range(f * w, f * w + w):
+					var c := img.get_pixel(x, y)
+					if c.a > 0.99:
+						solid += 1
+						if c.r > 0.75 and c.g < 0.3 and c.b < 0.3:
+							red += 1
+					elif c.a > 0.0 and c.r > c.g + 0.15:   # a red see-through pixel is glow (a grey one is a steel edge)
+						soft += 1
+			stat.append([solid, soft, red])
+		check(int(stat[0][0]) > 60 and int(stat[1][0]) > 60, "%s: the housing is drawn in both frames (%s)" % [o, stat])
+		check(int(stat[0][1]) > 40 and int(stat[0][2]) > 8, "%s: lit: a red lens and a glow (%s)" % [o, stat[0]])
+		check(int(stat[1][1]) == 0 and int(stat[1][2]) == 0, "%s: unlit: a dark lens and no glow (%s)" % [o, stat[1]])
+	var seen := {}
+	for k in 60:
+		seen[PortalView13.frame_of({"frames": 2}, "flash", float(k) / 30.0, {})] = true
+	check(seen.has(0) and seen.has(1) and not seen.has(-1), "the flash shows frame 0 and frame 1 and never draws nothing (%s)" % [seen.keys()])
+
 # ---------------------------------------------------------------- B-027: words
 func test_shell_and_fit_say_different_things() -> void:
 	check(PortalView13.stage_words("shell") != PortalView13.stage_words("fit"), "two stages, two labels")
@@ -1184,7 +1242,7 @@ func test_a_vehicle_is_never_darker_than_the_tunnel_floor_at_its_own_depth() -> 
 const UnderFloorView = preload("res://presentation/view/under_floor_view.gd")
 
 
-## A bare view on `w` showing floor 0 of `e`: enough for _update_ring, which only reads the world.
+## A bare view on `w` showing floor 0 of `e`: enough for _update_ring, which only reads the world (A27: it asks Trips13.emerge_block, a pure query, and nothing else from the sim's gates).
 func _view_on(w: SimWorld, e: Dictionary) -> Node2D:
 	var v: Node2D = UnderFloorView.new()
 	v.mv = {"_world": w}
@@ -1311,11 +1369,12 @@ func test_no_emerge_picture_starts_while_the_sim_holds_the_vehicle_for_another_v
 	v.free()
 
 
-func test_the_view_names_every_sim_gate_it_mirrors_and_they_exist() -> void:
-	check(UnderFloorView.SIM_GATES.size() >= 3, "the view lists its sim gates")
-	for name in UnderFloorView.SIM_GATES:
-		var sim: GDScript = Trips13
-		check(sim.has_method(name), "Trips13 still has the gate %s the emerge picture asks (a rename there would silently turn the view's check off)" % name)
+## A27: the by-name mirror of the sim's gates (SIM_GATES, sim.call) is gone; _pre_emerge asks Trips13.emerge_block, which is a plain call, so a rename fails to parse.
+func test_the_view_asks_emerge_block_and_mirrors_no_sim_gate_by_name() -> void:
+	var src := FileAccess.get_file_as_string("res://presentation/view/under_floor_view.gd")
+	check(src.contains("Trips13.emerge_block(w, trip)"), "_pre_emerge asks Trips13.emerge_block")
+	for gate in ["_lane_busy", "_hall_busy", "_floor_closed", "SIM_GATES", "sim.call("]:
+		check(not src.contains(gate), "the view no longer mentions %s" % gate)
 
 
 # ---------------------------------------------------------------- A26 (fx22): the eye of a west portal
@@ -1344,3 +1403,84 @@ func test_a_west_portals_eye_in_the_view_is_the_swapped_bay_and_is_the_sims_eye(
 	var n := Links13.build_portal_now(w, e, e.understrike_floors[0], 3)
 	var ni := PortalView13.info(w, e.understrike_floors[0], Works.find_work(e.understrike_floors[0], n))
 	check_eq(ni.eye as Vector2, Links13.eye(w, n), "a north portal's eye is unchanged")
+
+
+# ---------------------------------------------------------------- A27 (B-066): the view only reads the sim
+## Every Trips13, Links13 and Network13 function the bunker view, the portal view and the Network page call. Each was read in full (with what it
+## calls) by fx27 on 2026-12-17: none writes the world, an entity, a floor, a trip, a link or an order. Not on this list = the view must not call it.
+const PURE_SIM_CALLS := {
+	"Trips13": ["emerge_block", "half_len", "run_tiles", "drive_ticks", "turn_rate", "exit_angle", "portal_zone", "find_route", "_bays", "_end_at",
+		"_lane_count", "_last_portal", "_lift_ok"],
+	"Links13": ["arriving", "eye", "route", "usable"],
+	"Network13": ["bay_refusal", "bunker_list", "bunker_name", "busy", "cancel_via", "page_data", "plays", "portal_on", "trip_of"],
+}
+const VIEW_SOURCES := ["res://presentation/view/portal_view13.gd", "res://presentation/view/under_floor_view.gd", "res://presentation/hud/network_page13.gd"]
+
+
+func test_the_views_call_only_pure_sim_functions() -> void:
+	var calls := {}
+	var rx := RegEx.new()
+	rx.compile("\\b(Trips13|Links13|Network13)\\.([A-Za-z_0-9]+)\\s*\\(")
+	var by_name := RegEx.new()
+	by_name.compile("\\.(call|callv|call_deferred)\\(\\s*\"(_?[a-z_0-9]+)\"")
+	for path in VIEW_SOURCES:
+		var f := FileAccess.open(path, FileAccess.READ)
+		if not check(f != null, "can read %s" % path):
+			continue
+		var src := f.get_as_text()
+		for line in src.split("\n"):
+			var code := String(line).split("#")[0]   # comments mention functions by name
+			for m in rx.search_all(code):
+				calls["%s.%s" % [m.get_string(1), m.get_string(2)]] = path
+			for m in by_name.search_all(code):
+				calls["call:" + m.get_string(2)] = path   # a function called by its name: the audit cannot see what it is
+	check(calls.size() >= 20, "the scan found the calls (%d)" % calls.size())
+	for key in calls:
+		var parts: PackedStringArray = String(key).split(".")
+		check(parts.size() == 2 and (PURE_SIM_CALLS.get(parts[0], []) as Array).has(parts[1]),
+			"%s (%s) is not on the list of pure functions: a view must not call it (read it, and if it writes nothing add it to PURE_SIM_CALLS)" % [key, str(calls[key]).get_file()])
+	var scripts := {"Trips13": load("res://sim/systems/trips13.gd"), "Links13": load("res://sim/systems/links13.gd"), "Network13": load("res://sim/systems/network13.gd")}
+	for cls in PURE_SIM_CALLS:
+		var have: Array = (scripts[cls] as GDScript).get_script_method_list().map(func(m): return String(m.name))
+		for fn in PURE_SIM_CALLS[cls]:
+			check(have.has(fn), "%s.%s is on the pure list and exists" % [cls, fn])
+
+
+## A27 (B-066): the open bunker view changes nothing in the sim. The same match, with an idle vehicle standing in the arrival lane, once with the view
+## updating every step and once without: equal hashes at every step (before the fix the view's lane check sent the idle vehicle away early).
+func _lane_run(with_view: bool) -> Array:
+	var w := _world()
+	var p := _pair(w)
+	if p.is_empty():
+		return []
+	var fb: Dictionary = p.b.understrike_floors[0]
+	var eye: Vector2 = Links13.eye(w, int(p.pb))
+	var idle: Dictionary = (p.ifv as Dictionary).duplicate(true)   # the probe of reva5 (B-066): an idle vehicle two tiles inside the chamber
+	idle.id = w._new_id()
+	idle.erase("uorder")
+	idle.ufp = Vector2(eye.x, minf(eye.y + 2.0, 0.0))
+	idle.ufloor = int(fb.id)
+	(fb.vehicles as Array).append(idle)
+	var v := _view_on(w, p.b)
+	do_cmd(w, 0, _send(w, p.a, p.ifv, p.b))
+	var hashes: Array = []
+	for i in 2500:
+		w.step()
+		if with_view:
+			v._update_ring(w)
+		hashes.append(w.state_hash())
+	v.free()
+	return hashes
+
+
+func test_the_open_view_does_not_change_the_sim_with_an_idle_vehicle_in_the_lane() -> void:
+	var off := _lane_run(false)
+	var on := _lane_run(true)
+	if not check(off.size() == 2500 and on.size() == 2500, "both runs happened"):
+		return
+	var first := -1
+	for i in 2500:
+		if off[i] != on[i]:
+			first = i
+			break
+	check_eq(first, -1, "equal hashes with and without the view (first difference at step %d)" % first)

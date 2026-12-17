@@ -165,11 +165,20 @@ static func _bored(floor_hit: bool, u: float, zz: float, d: float, px: int, py: 
 	var h := P.hn(px, py, 217)
 	var n1 := _vn(u * 6.0, d * 6.0 + zz * 3.0, 4.0, 219)
 	if floor_hit:
-		var f := Color8(98, 90, 78).lerp(Color8(70, 64, 56), n1)
-		if h < 0.12:
-			f = Color8(126, 118, 104)                      # a lump of muck
+		# muck surface: warm, lighter than the rock, with the crawlers' two compacted tracks and a dark rubble kerb where it meets the wall (B-065)
+		var f := Color8(132, 114, 88).lerp(Color8(100, 86, 66), n1)
+		if absf(u) > 3.85:
+			f = Color8(58, 52, 44).lerp(Color8(80, 70, 58), n1)   # kerb of fines and broken rock along the foot of the wall
+		elif absf(u) > 2.6 and absf(u) < 3.7:
+			f = f.darkened(0.22)                           # compacted track of a crawler
+		elif absf(u) < 0.5:
+			f = f.lightened(0.06)
+		if h < 0.12 and absf(u) <= 3.85:
+			f = Color8(164, 146, 118)                      # a lump of muck
+		elif h > 0.9:
+			f = f.darkened(0.3)
 		return [f, 3]
-	var rock := Color8(96, 90, 82).lerp(Color8(70, 66, 62), n1)
+	var rock := Color8(82, 80, 78).lerp(Color8(58, 56, 56), n1)   # cool grey, darker than the muck floor
 	var sc := fposmod(d, 0.4)
 	if sc < 0.07:
 		rock = rock.darkened(0.3)                          # scoring left by the cutter head

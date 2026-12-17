@@ -48,182 +48,177 @@
     }
   },
   "group": "g13_portal",
-  "icons": {
-    "us_connect_bunkers": "icons/connect_bunkers.png",
-    "us_line_link": "icons/line_link.png",
-    "us_portal": "icons/portal.png",
-    "us_send_vehicle": "icons/send_vehicle.png"
-  },
+  "icons": {},
   "props": {
     "apron_blocked_n": {
       "class": "ground",
       "file": "props/apron_blocked_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 126,
-      "order": 0,
+      "frames": 1.0,
+      "h": 126.0,
+      "order": 0.0,
       "pivot": [
-        276,
-        -106
+        276.0,
+        -106.0
       ],
       "state": "blocked",
-      "w": 224
+      "w": 224.0
     },
     "apron_blocked_w": {
       "class": "ground",
       "file": "props/apron_blocked_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 126,
-      "order": 0,
+      "frames": 1.0,
+      "h": 126.0,
+      "order": 0.0,
       "pivot": [
-        -52,
-        -106
+        -52.0,
+        -106.0
       ],
       "state": "blocked",
-      "w": 267
+      "w": 267.0
     },
     "apron_launch_n": {
       "class": "ground",
       "file": "props/apron_launch_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 138,
-      "order": 0,
+      "frames": 1.0,
+      "h": 138.0,
+      "order": 0.0,
       "pivot": [
-        307,
-        -106
+        307.0,
+        -106.0
       ],
       "state": "launch",
-      "w": 255
+      "w": 255.0
     },
     "apron_launch_w": {
       "class": "ground",
       "file": "props/apron_launch_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 138,
-      "order": 0,
+      "frames": 1.0,
+      "h": 138.0,
+      "order": 0.0,
       "pivot": [
-        -52,
-        -106
+        -52.0,
+        -106.0
       ],
       "state": "launch",
-      "w": 267
+      "w": 267.0
     },
     "apron_service_n": {
       "class": "ground",
       "file": "props/apron_service_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 126,
-      "order": 0,
+      "frames": 1.0,
+      "h": 126.0,
+      "order": 0.0,
       "pivot": [
-        276,
-        -106
+        276.0,
+        -106.0
       ],
       "state": "service",
-      "w": 224
+      "w": 224.0
     },
     "apron_service_w": {
       "class": "ground",
       "file": "props/apron_service_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 126,
-      "order": 0,
+      "frames": 1.0,
+      "h": 126.0,
+      "order": 0.0,
       "pivot": [
-        -52,
-        -106
+        -52.0,
+        -106.0
       ],
       "state": "service",
-      "w": 267
+      "w": 267.0
     },
     "back_launch_n": {
       "class": "ground",
       "file": "props/back_launch_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 298,
-      "order": 1,
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
       "pivot": [
-        209,
-        121
+        209.0,
+        121.0
       ],
       "state": "launch",
-      "w": 450
+      "w": 450.0
     },
     "back_launch_w": {
       "class": "ground",
       "file": "props/back_launch_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 298,
-      "order": 1,
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
       "pivot": [
-        241,
-        121
+        241.0,
+        121.0
       ],
       "state": "launch",
-      "w": 450
+      "w": 450.0
     },
     "back_service_n": {
       "class": "ground",
       "file": "props/back_service_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 298,
-      "order": 1,
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
       "pivot": [
-        209,
-        121
+        209.0,
+        121.0
       ],
       "state": "service",
-      "w": 450
+      "w": 450.0
     },
     "back_service_w": {
       "class": "ground",
       "file": "props/back_service_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 298,
-      "order": 1,
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
       "pivot": [
-        241,
-        121
+        241.0,
+        121.0
       ],
       "state": "service",
-      "w": 450
+      "w": 450.0
     },
     "beacon_n": {
       "class": "sorted",
@@ -243,6 +238,42 @@
       ],
       "state": "launch",
       "w": 74
+    },
+    "beacon_red_n": {
+      "class": "sorted",
+      "file": "props/beacon_red_n.png",
+      "fp": [
+        5,
+        6
+      ],
+      "frames": 2,
+      "frames_note": "2 frames: lit (red lens and glow), unlit (dark lens, no glow); the view flashes them (B-061)",
+      "h": 31,
+      "key": 13.6,
+      "pivot": [
+        224,
+        -63
+      ],
+      "state": "blocked",
+      "w": 34
+    },
+    "beacon_red_w": {
+      "class": "sorted",
+      "file": "props/beacon_red_w.png",
+      "fp": [
+        6,
+        5
+      ],
+      "frames": 2,
+      "frames_note": "2 frames: lit (red lens and glow), unlit (dark lens, no glow); the view flashes them (B-061)",
+      "h": 31,
+      "key": 13.6,
+      "pivot": [
+        -190,
+        -63
+      ],
+      "state": "blocked",
+      "w": 34
     },
     "beacon_w": {
       "class": "sorted",
@@ -267,387 +298,387 @@
       "class": "sorted",
       "file": "props/belt_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 16,
+      "frames": 16.0,
       "frames_note": "16 phases = one lump spacing",
-      "h": 107,
-      "hz": 12,
+      "h": 107.0,
+      "hz": 12.0,
       "key": 10.6,
       "pivot": [
-        190,
-        -95
+        190.0,
+        -95.0
       ],
       "state": "launch",
-      "w": 206
+      "w": 206.0
     },
     "belt_w": {
       "class": "sorted",
       "file": "props/belt_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 16,
+      "frames": 16.0,
       "frames_note": "16 phases = one lump spacing",
-      "h": 107,
-      "hz": 12,
+      "h": 107.0,
+      "hz": 12.0,
       "key": 10.6,
       "pivot": [
-        16,
-        -95
+        16.0,
+        -95.0
       ],
       "state": "launch",
-      "w": 206
+      "w": 206.0
     },
     "boom_a_n": {
       "class": "sorted",
       "file": "props/boom_a_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 8,
+      "frames": 8.0,
       "frames_note": "0 down .. 7 up",
-      "h": 105,
+      "h": 105.0,
       "hz": 4.0,
       "key": 8.95,
       "pivot": [
-        261,
-        -59
+        261.0,
+        -59.0
       ],
-      "w": 71
+      "w": 71.0
     },
     "boom_a_w": {
       "class": "sorted",
       "file": "props/boom_a_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 8,
+      "frames": 8.0,
       "frames_note": "0 down .. 7 up",
-      "h": 106,
+      "h": 106.0,
       "hz": 4.0,
       "key": 8.95,
       "pivot": [
-        -190,
-        -59
+        -190.0,
+        -59.0
       ],
-      "w": 71
+      "w": 71.0
     },
     "boom_b_n": {
       "class": "sorted",
       "file": "props/boom_b_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 8,
+      "frames": 8.0,
       "frames_note": "0 down .. 7 up",
-      "h": 96,
+      "h": 96.0,
       "hz": 4.0,
       "key": 12.85,
       "pivot": [
-        188,
-        -115
+        188.0,
+        -115.0
       ],
-      "w": 72
+      "w": 72.0
     },
     "boom_b_w": {
       "class": "sorted",
       "file": "props/boom_b_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 8,
+      "frames": 8.0,
       "frames_note": "0 down .. 7 up",
-      "h": 96,
+      "h": 96.0,
       "hz": 4.0,
       "key": 12.85,
       "pivot": [
-        -116,
-        -115
+        -116.0,
+        -115.0
       ],
-      "w": 72
+      "w": 72.0
     },
     "booth_launch_n": {
       "class": "sorted",
       "file": "props/booth_launch_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 32,
-      "h": 38,
-      "hz": 7,
+      "frames": 32.0,
+      "h": 38.0,
+      "hz": 7.0,
       "key": 1.3,
       "pivot": [
-        41,
-        1
+        41.0,
+        1.0
       ],
       "state": "launch",
-      "w": 62
+      "w": 62.0
     },
     "booth_launch_w": {
       "class": "sorted",
       "file": "props/booth_launch_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 32,
-      "h": 38,
-      "hz": 7,
+      "frames": 32.0,
+      "h": 38.0,
+      "hz": 7.0,
       "key": 1.3,
       "pivot": [
-        21,
-        1
+        21.0,
+        1.0
       ],
       "state": "launch",
-      "w": 62
+      "w": 62.0
     },
     "booth_service_n": {
       "class": "sorted",
       "file": "props/booth_service_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 32,
-      "h": 38,
-      "hz": 7,
+      "frames": 32.0,
+      "h": 38.0,
+      "hz": 7.0,
       "key": 1.3,
       "pivot": [
-        45,
-        1
+        45.0,
+        1.0
       ],
       "state": "service",
-      "w": 66
+      "w": 66.0
     },
     "booth_service_w": {
       "class": "sorted",
       "file": "props/booth_service_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 32,
-      "h": 38,
-      "hz": 7,
+      "frames": 32.0,
+      "h": 38.0,
+      "hz": 7.0,
       "key": 1.3,
       "pivot": [
-        21,
-        1
+        21.0,
+        1.0
       ],
       "state": "service",
-      "w": 66
+      "w": 66.0
     },
     "build_dig_n": {
       "class": "ground",
       "file": "props/build_dig_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 298,
-      "order": 1,
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
       "pivot": [
-        209,
-        121
+        209.0,
+        121.0
       ],
       "state": "dig",
-      "w": 450
+      "w": 450.0
     },
     "build_dig_w": {
       "class": "ground",
       "file": "props/build_dig_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 298,
-      "order": 1,
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
       "pivot": [
-        241,
-        121
+        241.0,
+        121.0
       ],
       "state": "dig",
-      "w": 450
+      "w": 450.0
     },
     "build_fit_n": {
       "class": "ground",
       "file": "props/build_fit_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 299,
-      "order": 1,
+      "frames": 1.0,
+      "h": 299.0,
+      "order": 1.0,
       "pivot": [
-        209,
-        121
+        209.0,
+        121.0
       ],
       "state": "fit",
-      "w": 450
+      "w": 450.0
     },
     "build_fit_w": {
       "class": "ground",
       "file": "props/build_fit_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 299,
-      "order": 1,
+      "frames": 1.0,
+      "h": 299.0,
+      "order": 1.0,
       "pivot": [
-        241,
-        121
+        241.0,
+        121.0
       ],
       "state": "fit",
-      "w": 450
+      "w": 450.0
     },
     "build_shell_n": {
       "class": "ground",
       "file": "props/build_shell_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 299,
-      "order": 1,
+      "frames": 1.0,
+      "h": 299.0,
+      "order": 1.0,
       "pivot": [
-        209,
-        121
+        209.0,
+        121.0
       ],
       "state": "shell",
-      "w": 451
+      "w": 451.0
     },
     "build_shell_w": {
       "class": "ground",
       "file": "props/build_shell_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 298,
-      "order": 1,
+      "frames": 1.0,
+      "h": 298.0,
+      "order": 1.0,
       "pivot": [
-        241,
-        121
+        241.0,
+        121.0
       ],
       "state": "shell",
-      "w": 450
+      "w": 450.0
     },
     "cab_alarm_n": {
       "class": "sorted",
       "file": "props/cab_alarm_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 3,
-      "h": 20,
-      "hz": 4,
+      "frames": 3.0,
+      "h": 20.0,
+      "hz": 4.0,
       "key": 4.6,
       "pivot": [
-        128,
-        -49
+        128.0,
+        -49.0
       ],
-      "w": 8
+      "w": 8.0
     },
     "cab_alarm_w": {
       "class": "sorted",
       "file": "props/cab_alarm_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 3,
-      "h": 20,
-      "hz": 4,
+      "frames": 3.0,
+      "h": 20.0,
+      "hz": 4.0,
       "key": 4.6,
       "pivot": [
-        -120,
-        -49
+        -120.0,
+        -49.0
       ],
-      "w": 8
+      "w": 8.0
     },
     "cab_ok_n": {
       "class": "sorted",
       "file": "props/cab_ok_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 3,
-      "h": 30,
-      "hz": 4,
+      "frames": 3.0,
+      "h": 30.0,
+      "hz": 4.0,
       "key": 4.6,
       "pivot": [
-        139,
-        -49
+        139.0,
+        -49.0
       ],
-      "w": 21
+      "w": 21.0
     },
     "cab_ok_w": {
       "class": "sorted",
       "file": "props/cab_ok_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 3,
-      "h": 30,
-      "hz": 4,
+      "frames": 3.0,
+      "h": 30.0,
+      "hz": 4.0,
       "key": 4.6,
       "pivot": [
-        -119,
-        -49
+        -119.0,
+        -49.0
       ],
-      "w": 20
+      "w": 20.0
     },
     "duct_n": {
       "class": "sorted",
       "file": "props/duct_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 140,
+      "frames": 1.0,
+      "h": 124.0,
       "key": 7.6,
       "pivot": [
-        276,
-        -13
+        276.0,
+        -32.0
       ],
       "state": "launch",
-      "w": 202
+      "w": 245.0
     },
     "duct_w": {
       "class": "sorted",
       "file": "props/duct_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 140,
+      "frames": 1.0,
+      "h": 124.0,
       "key": 7.6,
       "pivot": [
-        -74,
-        -13
+        -31.0,
+        -32.0
       ],
       "state": "launch",
-      "w": 202
+      "w": 245.0
     },
     "fan_blades_n": {
       "class": "sorted",
@@ -691,917 +722,917 @@
       "class": "sorted",
       "file": "props/fan_stand_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 60,
+      "frames": 1.0,
+      "h": 60.0,
       "key": 11.0,
       "pivot": [
-        308,
-        -135
+        308.0,
+        -135.0
       ],
       "state": "launch",
-      "w": 61
+      "w": 61.0
     },
     "fan_stand_w": {
       "class": "sorted",
       "file": "props/fan_stand_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 60,
+      "frames": 1.0,
+      "h": 60.0,
       "key": 11.0,
       "pivot": [
-        -247,
-        -135
+        -247.0,
+        -135.0
       ],
       "state": "launch",
-      "w": 61
+      "w": 61.0
     },
     "front_east_0_n": {
       "class": "sorted",
       "file": "props/front_east_0_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 62,
+      "frames": 1.0,
+      "h": 62.0,
       "key": 5.5,
       "pivot": [
-        -127,
-        -69
+        -127.0,
+        -69.0
       ],
-      "strip": 0,
-      "w": 33
+      "strip": 0.0,
+      "w": 33.0
     },
     "front_east_0_w": {
       "class": "sorted",
       "file": "props/front_east_0_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 60,
+      "frames": 1.0,
+      "h": 60.0,
       "key": 5.5,
       "pivot": [
-        161,
-        -69
+        161.0,
+        -69.0
       ],
-      "strip": 0,
-      "w": 33
+      "strip": 0.0,
+      "w": 33.0
     },
     "front_east_1_n": {
       "class": "sorted",
       "file": "props/front_east_1_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 61,
+      "frames": 1.0,
+      "h": 61.0,
       "key": 6.5,
       "pivot": [
-        -96,
-        -85
+        -96.0,
+        -85.0
       ],
-      "strip": 1,
-      "w": 32
+      "strip": 1.0,
+      "w": 32.0
     },
     "front_east_1_w": {
       "class": "sorted",
       "file": "props/front_east_1_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 60,
+      "frames": 1.0,
+      "h": 60.0,
       "key": 6.5,
       "pivot": [
-        128,
-        -85
+        128.0,
+        -85.0
       ],
-      "strip": 1,
-      "w": 32
+      "strip": 1.0,
+      "w": 32.0
     },
     "front_east_2_n": {
       "class": "sorted",
       "file": "props/front_east_2_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 61,
+      "frames": 1.0,
+      "h": 61.0,
       "key": 7.5,
       "pivot": [
-        -64,
-        -101
+        -64.0,
+        -101.0
       ],
-      "strip": 2,
-      "w": 32
+      "strip": 2.0,
+      "w": 32.0
     },
     "front_east_2_w": {
       "class": "sorted",
       "file": "props/front_east_2_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 60,
+      "frames": 1.0,
+      "h": 60.0,
       "key": 7.5,
       "pivot": [
-        96,
-        -101
+        96.0,
+        -101.0
       ],
-      "strip": 2,
-      "w": 32
+      "strip": 2.0,
+      "w": 32.0
     },
     "front_east_3_n": {
       "class": "sorted",
       "file": "props/front_east_3_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 61,
+      "frames": 1.0,
+      "h": 61.0,
       "key": 8.5,
       "pivot": [
-        -32,
-        -117
+        -32.0,
+        -117.0
       ],
-      "strip": 3,
-      "w": 32
+      "strip": 3.0,
+      "w": 32.0
     },
     "front_east_3_w": {
       "class": "sorted",
       "file": "props/front_east_3_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 60,
+      "frames": 1.0,
+      "h": 60.0,
       "key": 8.5,
       "pivot": [
-        64,
-        -117
+        64.0,
+        -117.0
       ],
-      "strip": 3,
-      "w": 32
+      "strip": 3.0,
+      "w": 32.0
     },
     "front_east_4_n": {
       "class": "sorted",
       "file": "props/front_east_4_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 44,
+      "frames": 1.0,
+      "h": 44.0,
       "key": 9.2,
       "pivot": [
-        -20,
-        -133
+        -20.0,
+        -133.0
       ],
-      "strip": 4,
-      "w": 13
+      "strip": 4.0,
+      "w": 13.0
     },
     "front_east_4_w": {
       "class": "sorted",
       "file": "props/front_east_4_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 44,
+      "frames": 1.0,
+      "h": 44.0,
       "key": 9.2,
       "pivot": [
-        32,
-        -133
+        32.0,
+        -133.0
       ],
-      "strip": 4,
-      "w": 12
+      "strip": 4.0,
+      "w": 12.0
     },
     "gantry_0_n": {
       "class": "sorted",
       "file": "props/gantry_0_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 103,
+      "frames": 1.0,
+      "h": 103.0,
       "key": 9.5,
       "pivot": [
-        281,
-        -49
+        281.0,
+        -49.0
       ],
-      "strip": 0,
-      "w": 25
+      "strip": 0.0,
+      "w": 25.0
     },
     "gantry_0_w": {
       "class": "sorted",
       "file": "props/gantry_0_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 103,
+      "frames": 1.0,
+      "h": 103.0,
       "key": 9.5,
       "pivot": [
-        -255,
-        -49
+        -255.0,
+        -49.0
       ],
-      "strip": 0,
-      "w": 26
+      "strip": 0.0,
+      "w": 26.0
     },
     "gantry_1_n": {
       "class": "sorted",
       "file": "props/gantry_1_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 35,
+      "frames": 1.0,
+      "h": 35.0,
       "key": 10.5,
       "pivot": [
-        256,
-        -59
+        256.0,
+        -59.0
       ],
-      "strip": 1,
-      "w": 32
+      "strip": 1.0,
+      "w": 32.0
     },
     "gantry_1_w": {
       "class": "sorted",
       "file": "props/gantry_1_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 35,
+      "frames": 1.0,
+      "h": 35.0,
       "key": 10.5,
       "pivot": [
-        -224,
-        -59
+        -224.0,
+        -59.0
       ],
-      "strip": 1,
-      "w": 32
+      "strip": 1.0,
+      "w": 32.0
     },
     "gantry_2_n": {
       "class": "sorted",
       "file": "props/gantry_2_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 35,
+      "frames": 1.0,
+      "h": 35.0,
       "key": 11.5,
       "pivot": [
-        224,
-        -75
+        224.0,
+        -75.0
       ],
-      "strip": 2,
-      "w": 32
+      "strip": 2.0,
+      "w": 32.0
     },
     "gantry_2_w": {
       "class": "sorted",
       "file": "props/gantry_2_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 35,
+      "frames": 1.0,
+      "h": 35.0,
       "key": 11.5,
       "pivot": [
-        -192,
-        -75
+        -192.0,
+        -75.0
       ],
-      "strip": 2,
-      "w": 32
+      "strip": 2.0,
+      "w": 32.0
     },
     "gantry_3_n": {
       "class": "sorted",
       "file": "props/gantry_3_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 28,
+      "frames": 1.0,
+      "h": 28.0,
       "key": 12.5,
       "pivot": [
-        192,
-        -91
+        192.0,
+        -91.0
       ],
-      "strip": 3,
-      "w": 32
+      "strip": 3.0,
+      "w": 32.0
     },
     "gantry_3_w": {
       "class": "sorted",
       "file": "props/gantry_3_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 28,
+      "frames": 1.0,
+      "h": 28.0,
       "key": 12.5,
       "pivot": [
-        -160,
-        -91
+        -160.0,
+        -91.0
       ],
-      "strip": 3,
-      "w": 32
+      "strip": 3.0,
+      "w": 32.0
     },
     "gantry_4_n": {
       "class": "sorted",
       "file": "props/gantry_4_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 112,
+      "frames": 1.0,
+      "h": 112.0,
       "key": 13.5,
       "pivot": [
-        160,
-        -107
+        160.0,
+        -107.0
       ],
-      "strip": 4,
-      "w": 25
+      "strip": 4.0,
+      "w": 25.0
     },
     "gantry_4_w": {
       "class": "sorted",
       "file": "props/gantry_4_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 112,
+      "frames": 1.0,
+      "h": 112.0,
       "key": 13.5,
       "pivot": [
-        -135,
-        -107
+        -135.0,
+        -107.0
       ],
-      "strip": 4,
-      "w": 26
+      "strip": 4.0,
+      "w": 26.0
     },
     "leaf_e_n": {
       "class": "sorted",
       "file": "props/leaf_e_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 9,
+      "frames": 9.0,
       "frames_note": "0 open .. 8 shut",
-      "h": 133,
+      "h": 133.0,
       "hz": 3.0,
       "key": 7.7,
       "pivot": [
-        65,
-        0
+        65.0,
+        0.0
       ],
-      "w": 110
+      "w": 110.0
     },
     "leaf_e_w": {
       "class": "sorted",
       "file": "props/leaf_e_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 9,
+      "frames": 9.0,
       "frames_note": "0 open .. 8 shut",
-      "h": 133,
+      "h": 133.0,
       "hz": 3.0,
       "key": 7.7,
       "pivot": [
-        45,
-        0
+        45.0,
+        0.0
       ],
-      "w": 110
+      "w": 110.0
     },
     "leaf_w_n": {
       "class": "sorted",
       "file": "props/leaf_w_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 9,
+      "frames": 9.0,
       "frames_note": "0 open .. 8 shut",
-      "h": 151,
+      "h": 151.0,
       "hz": 3.0,
       "key": 6.0,
       "pivot": [
-        114,
-        40
+        114.0,
+        40.0
       ],
-      "w": 82
+      "w": 82.0
     },
     "leaf_w_w": {
       "class": "sorted",
       "file": "props/leaf_w_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 9,
+      "frames": 9.0,
       "frames_note": "0 open .. 8 shut",
-      "h": 151,
+      "h": 151.0,
       "hz": 3.0,
       "key": 6.0,
       "pivot": [
-        -32,
-        40
+        -32.0,
+        40.0
       ],
-      "w": 82
+      "w": 82.0
     },
     "rubble_n": {
       "class": "sorted",
       "file": "props/rubble_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 165,
+      "frames": 1.0,
+      "h": 165.0,
       "key": 3.2,
       "pivot": [
-        56,
-        53
+        56.0,
+        53.0
       ],
       "state": "collapsed",
-      "w": 216
+      "w": 216.0
     },
     "rubble_w": {
       "class": "sorted",
       "file": "props/rubble_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 165,
+      "frames": 1.0,
+      "h": 165.0,
       "key": 3.2,
       "pivot": [
-        160,
-        53
+        160.0,
+        53.0
       ],
       "state": "collapsed",
-      "w": 216
+      "w": 216.0
     },
     "sig_inn_green_n": {
       "class": "sorted",
       "file": "props/sig_inn_green_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 6,
+      "frames": 1.0,
+      "h": 6.0,
       "key": 12.15,
       "lane": "inn",
       "pivot": [
-        201,
-        -101
+        201.0,
+        -101.0
       ],
-      "w": 9
+      "w": 9.0
     },
     "sig_inn_green_w": {
       "class": "sorted",
       "file": "props/sig_inn_green_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 6,
+      "frames": 1.0,
+      "h": 6.0,
       "key": 12.15,
       "lane": "inn",
       "pivot": [
-        -192,
-        -101
+        -192.0,
+        -101.0
       ],
-      "w": 9
+      "w": 9.0
     },
     "sig_inn_red_n": {
       "class": "sorted",
       "file": "props/sig_inn_red_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 6,
+      "frames": 1.0,
+      "h": 6.0,
       "key": 12.15,
       "lane": "inn",
       "pivot": [
-        201,
-        -101
+        201.0,
+        -101.0
       ],
-      "w": 9
+      "w": 9.0
     },
     "sig_inn_red_w": {
       "class": "sorted",
       "file": "props/sig_inn_red_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 6,
+      "frames": 1.0,
+      "h": 6.0,
       "key": 12.15,
       "lane": "inn",
       "pivot": [
-        -192,
-        -101
+        -192.0,
+        -101.0
       ],
-      "w": 9
+      "w": 9.0
     },
     "sig_out_green_n": {
       "class": "sorted",
       "file": "props/sig_out_green_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 6,
+      "frames": 1.0,
+      "h": 6.0,
       "key": 11.15,
       "lane": "out",
       "pivot": [
-        233,
-        -85
+        233.0,
+        -85.0
       ],
-      "w": 9
+      "w": 9.0
     },
     "sig_out_green_w": {
       "class": "sorted",
       "file": "props/sig_out_green_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 6,
+      "frames": 1.0,
+      "h": 6.0,
       "key": 11.15,
       "lane": "out",
       "pivot": [
-        -224,
-        -85
+        -224.0,
+        -85.0
       ],
-      "w": 9
+      "w": 9.0
     },
     "sig_out_red_n": {
       "class": "sorted",
       "file": "props/sig_out_red_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 6,
+      "frames": 1.0,
+      "h": 6.0,
       "key": 11.15,
       "lane": "out",
       "pivot": [
-        233,
-        -85
+        233.0,
+        -85.0
       ],
-      "w": 9
+      "w": 9.0
     },
     "sig_out_red_w": {
       "class": "sorted",
       "file": "props/sig_out_red_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 6,
+      "frames": 1.0,
+      "h": 6.0,
       "key": 11.15,
       "lane": "out",
       "pivot": [
-        -224,
-        -85
+        -224.0,
+        -85.0
       ],
-      "w": 9
+      "w": 9.0
     },
     "sign_n": {
       "class": "sorted",
       "file": "props/sign_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 31,
+      "frames": 1.0,
+      "h": 31.0,
       "key": 10.8,
       "pivot": [
-        61,
-        -91
+        61.0,
+        -91.0
       ],
-      "w": 43
+      "w": 43.0
     },
     "sign_w": {
       "class": "sorted",
       "file": "props/sign_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 31,
+      "frames": 1.0,
+      "h": 31.0,
       "key": 10.8,
       "pivot": [
-        -18,
-        -91
+        -18.0,
+        -91.0
       ],
-      "w": 43
+      "w": 43.0
     },
     "skip_n": {
       "class": "sorted",
       "file": "props/skip_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 56,
+      "frames": 1.0,
+      "h": 56.0,
       "key": 14.0,
       "pivot": [
-        230,
-        -188
+        230.0,
+        -188.0
       ],
       "state": "launch",
-      "w": 76
+      "w": 76.0
     },
     "skip_w": {
       "class": "sorted",
       "file": "props/skip_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 56,
+      "frames": 1.0,
+      "h": 56.0,
       "key": 14.0,
       "pivot": [
-        -154,
-        -188
+        -154.0,
+        -188.0
       ],
       "state": "launch",
-      "w": 76
+      "w": 76.0
     },
     "wall_far_n": {
       "class": "sorted",
       "file": "props/wall_far_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 132,
+      "frames": 1.0,
+      "h": 132.0,
       "key": 5.5,
       "pivot": [
-        174,
-        20
+        174.0,
+        20.0
       ],
-      "w": 68
+      "w": 68.0
     },
     "wall_far_w": {
       "class": "sorted",
       "file": "props/wall_far_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 132,
+      "frames": 1.0,
+      "h": 132.0,
       "key": 5.5,
       "pivot": [
-        -106,
-        20
+        -106.0,
+        20.0
       ],
-      "w": 68
+      "w": 68.0
     },
     "wall_near_n": {
       "class": "sorted",
       "file": "props/wall_near_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 146,
+      "frames": 1.0,
+      "h": 146.0,
       "key": 9.2,
       "pivot": [
-        193,
-        -31
+        193.0,
+        -31.0
       ],
-      "w": 225
+      "w": 225.0
     },
     "wall_near_w": {
       "class": "sorted",
       "file": "props/wall_near_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 146,
+      "frames": 1.0,
+      "h": 146.0,
       "key": 9.2,
       "pivot": [
-        32,
-        -31
+        32.0,
+        -31.0
       ],
-      "w": 225
+      "w": 225.0
     },
     "wall_pipes_0_n": {
       "class": "sorted",
       "file": "props/wall_pipes_0_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 25,
+      "frames": 1.0,
+      "h": 25.0,
       "key": 6.5,
       "pivot": [
-        189,
-        -29
+        189.0,
+        -29.0
       ],
-      "strip": 0,
-      "w": 29
+      "strip": 0.0,
+      "w": 29.0
     },
     "wall_pipes_0_w": {
       "class": "sorted",
       "file": "props/wall_pipes_0_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 25,
+      "frames": 1.0,
+      "h": 25.0,
       "key": 6.5,
       "pivot": [
-        -159,
-        -29
+        -159.0,
+        -29.0
       ],
-      "strip": 0,
-      "w": 30
+      "strip": 0.0,
+      "w": 30.0
     },
     "wall_pipes_1_n": {
       "class": "sorted",
       "file": "props/wall_pipes_1_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 24,
+      "frames": 1.0,
+      "h": 24.0,
       "key": 7.5,
       "pivot": [
-        160,
-        -46
+        160.0,
+        -46.0
       ],
-      "strip": 1,
-      "w": 32
+      "strip": 1.0,
+      "w": 32.0
     },
     "wall_pipes_1_w": {
       "class": "sorted",
       "file": "props/wall_pipes_1_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 24,
+      "frames": 1.0,
+      "h": 24.0,
       "key": 7.5,
       "pivot": [
-        -128,
-        -46
+        -128.0,
+        -46.0
       ],
-      "strip": 1,
-      "w": 32
+      "strip": 1.0,
+      "w": 32.0
     },
     "wall_pipes_2_n": {
       "class": "sorted",
       "file": "props/wall_pipes_2_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 24,
+      "frames": 1.0,
+      "h": 24.0,
       "key": 8.5,
       "pivot": [
-        128,
-        -62
+        128.0,
+        -62.0
       ],
-      "strip": 2,
-      "w": 32
+      "strip": 2.0,
+      "w": 32.0
     },
     "wall_pipes_2_w": {
       "class": "sorted",
       "file": "props/wall_pipes_2_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 24,
+      "frames": 1.0,
+      "h": 24.0,
       "key": 8.5,
       "pivot": [
-        -96,
-        -62
+        -96.0,
+        -62.0
       ],
-      "strip": 2,
-      "w": 32
+      "strip": 2.0,
+      "w": 32.0
     },
     "wall_pipes_3_n": {
       "class": "sorted",
       "file": "props/wall_pipes_3_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 24,
+      "frames": 1.0,
+      "h": 24.0,
       "key": 9.5,
       "pivot": [
-        96,
-        -78
+        96.0,
+        -78.0
       ],
-      "strip": 3,
-      "w": 32
+      "strip": 3.0,
+      "w": 32.0
     },
     "wall_pipes_3_w": {
       "class": "sorted",
       "file": "props/wall_pipes_3_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 24,
+      "frames": 1.0,
+      "h": 24.0,
       "key": 9.5,
       "pivot": [
-        -64,
-        -78
+        -64.0,
+        -78.0
       ],
-      "strip": 3,
-      "w": 32
+      "strip": 3.0,
+      "w": 32.0
     },
     "wall_pipes_4_n": {
       "class": "sorted",
       "file": "props/wall_pipes_4_n.png",
       "fp": [
-        5,
-        6
+        5.0,
+        6.0
       ],
-      "frames": 1,
-      "h": 18,
+      "frames": 1.0,
+      "h": 18.0,
       "key": 10.5,
       "pivot": [
-        64,
-        -94
+        64.0,
+        -94.0
       ],
-      "strip": 4,
-      "w": 23
+      "strip": 4.0,
+      "w": 23.0
     },
     "wall_pipes_4_w": {
       "class": "sorted",
       "file": "props/wall_pipes_4_w.png",
       "fp": [
-        6,
-        5
+        6.0,
+        5.0
       ],
-      "frames": 1,
-      "h": 18,
+      "frames": 1.0,
+      "h": 18.0,
       "key": 10.5,
       "pivot": [
-        -41,
-        -94
+        -41.0,
+        -94.0
       ],
-      "strip": 4,
-      "w": 24
+      "strip": 4.0,
+      "w": 24.0
     }
   },
   "states": {
@@ -1673,6 +1704,10 @@
         [
           "sig_inn_red",
           0
+        ],
+        [
+          "beacon_red",
+          -1
         ]
       ]
     },
@@ -1743,6 +1778,10 @@
         [
           "sig_inn_red",
           0
+        ],
+        [
+          "beacon_red",
+          -1
         ],
         [
           "rubble",

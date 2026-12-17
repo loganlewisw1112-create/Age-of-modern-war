@@ -290,7 +290,7 @@ func _grp(src: String, state: String, p: Vector3, dec: bool) -> String:
 		"hall_svc":
 			return "wall_pipes"
 		"cross":
-			return "duct" if p.x < 9.5 else "belt"
+			return "duct" if p.x < 9.5 or p.z > 3.0 else "belt"
 	return ""
 
 
@@ -463,11 +463,11 @@ func _rubble(scale: float, steel := true) -> Array:
 ## What hangs from the collapsed crown (ad11 C3): the mesh pinned to the crown arc, torn, its wires bowed out and sagging between the pins, loose
 ## ends curling, stones caught in it, two rock bolts hanging with their plates and a slab of shotcrete still held by its wires.
 func _crown_mesh(pt: Dictionary, cx: float, cy: float, hgt: float) -> void:
-	var mesh := Color8(158, 156, 146)
-	var n := 9
+	var mesh := Color8(74, 72, 68)   # dark galvanised wire: sagging mesh, not light rays (ad12 5)
+	var n := 6
 	var ends: Array = []
 	for gi in n:   # vertical wires from the pins on the arc down: some reach the heap, some are torn short
-		var ang := deg_to_rad(52.0 + 76.0 * float(gi) / float(n - 1))
+		var ang := deg_to_rad(58.0 + 64.0 * float(gi) / float(n - 1))
 		var rp := PO.EYE_R - 0.15
 		var top := Vector3(PO.EYE_X + rp / 4.0 * cos(ang), -6.04, PO.EYE_Z + rp * sin(ang))
 		var low_z: float = hgt + 0.6 + 2.6 * P.hn(gi, 21, 61)
@@ -483,7 +483,7 @@ func _crown_mesh(pt: Dictionary, cx: float, cy: float, hgt: float) -> void:
 			K.ln(pt, prev, q, mesh, Vector3.ZERO)
 			prev = q
 		ends.append(pts)
-	for gj in [2, 4, 6]:   # cross wires between neighbours, sagging
+	for gj in [3, 6]:   # cross wires between neighbours, sagging
 		for gi in n - 1:
 			if P.hn(gi, gj, 62) < 0.25:
 				continue   # torn out
@@ -500,9 +500,9 @@ func _crown_mesh(pt: Dictionary, cx: float, cy: float, hgt: float) -> void:
 		var w2: Array = ends[1 + ci]
 		var at: Vector3 = w2[3 + ci % 3]
 		_block(pt, at.x, at.y, at.z, Vector3(0.28 + 0.3 * P.hn(ci, 25, 61), 0.22 + 0.2 * P.hn(ci, 26, 61), 0.2 + 0.2 * P.hn(ci, 27, 61)), 3100 + ci, [Color8(92, 86, 78), Color8(122, 108, 92), Color8(104, 98, 92)][ci % 3], 0.7)
-	var slab: Vector3 = (ends[6] as Array)[2]
+	var slab: Vector3 = (ends[4] as Array)[2]
 	K.bx(pt, slab.x - 0.5, slab.x + 0.5, slab.y - 0.06, slab.y + 0.12, slab.z - 0.35, slab.z + 0.35, Color8(128, 126, 120))   # a piece of the lining still hanging from its wires
-	for bk in [3, 7]:   # rock bolts hanging with their plates
+	for bk in [1, 3]:   # rock bolts hanging with their plates
 		var pin: Vector3 = (ends[bk] as Array)[0]
 		K.rod(pt, pin + Vector3(0, 0.02, -0.1), pin + Vector3(0.05, 0.35, -1.5), 0.05, K.STEEL_L)
 		K.bx(pt, pin.x - 0.01, pin.x + 0.17, pin.y + 0.3, pin.y + 0.4, pin.z - 1.75, pin.z - 1.45, K.STEEL_D)
@@ -820,10 +820,10 @@ const STATES := {
 		["wall_pipes_*", 0], ["sig_out_<sim>", 0], ["sig_inn_<sim>", 0]]},
 	"blocked": {"ground": [["apron_blocked", 0], ["back_service", 0]], "sorted": [["wall_far", 0], ["wall_near", 0], ["sign", 0],
 		["leaf_w", 8], ["leaf_e", 8], ["boom_a", 0], ["boom_b", 0], ["cab_alarm", -1], ["booth_service", -1], ["front_east_*", 0], ["gantry_*", 0],
-		["wall_pipes_*", 0], ["sig_out_red", 0], ["sig_inn_red", 0]]},
+		["wall_pipes_*", 0], ["sig_out_red", 0], ["sig_inn_red", 0], ["beacon_red", -1]]},
 	"collapsed": {"ground": [["apron_blocked", 0], ["back_service", 0]], "sorted": [["wall_far", 0], ["wall_near", 0], ["sign", 0],
 		["leaf_w", 8], ["leaf_e", 8], ["boom_a", 0], ["boom_b", 0], ["cab_alarm", -1], ["booth_service", -1], ["front_east_*", 0], ["gantry_*", 0],
-		["wall_pipes_*", 0], ["sig_out_red", 0], ["sig_inn_red", 0], ["rubble", 0]]},
+		["wall_pipes_*", 0], ["sig_out_red", 0], ["sig_inn_red", 0], ["beacon_red", -1], ["rubble", 0]]},
 	"_frame": "-1 = play the sheet at its hz; a number = hold that frame. Closing: leaf 0 -> 8, boom 7 -> 0 (raise is the reverse)."}
 
 
@@ -952,6 +952,16 @@ func _gen_orient(o: String) -> void:
 			bc.append(_one(_rp(scc, o, dynall.filter(func(n): return n != "beacon"), lens), bg, "beacon"))
 		_plain("fan_blades_" + o, fb, o, {"class": "sorted", "key": 12.5 - 1.0, "hz": 48, "state": "launch", "frames_note": "8 phases = one blade pitch, 45 degrees (8 blades)"})
 		_plain("beacon_" + o, bc, o, {"class": "sorted", "key": 14.6 - 1.0, "hz": 8, "state": "launch", "frames_note": "8 phases = one turn"})
+	if _do("fan"):   # the blocked state's alarm beacon, bolted to the door header: frame 0 lit, frame 1 unlit (B-061)
+		var scr := _scene("service", 0.0)
+		var rf: Array = []
+		for lit in [true, false]:
+			var hs: Array = _orient(_beacon_red(lit), o)
+			var rg: Dictionary = _grab(scr, ["beacon"], o)
+			rg["beacon"] = rg.get("beacon", []) + hs
+			rf.append(_one(_rp(scr, o, dynall.filter(func(n): return n != "beacon"), hs), rg, "beacon"))
+		_plain("beacon_red_" + o, rf, o,
+			{"class": "sorted", "key": 14.6 - 1.0, "state": "blocked", "frames_note": "2 frames: lit (red lens and glow), unlit (dark lens, no glow); the view flashes them (B-061)"})
 	if _do("rubble"):
 		_gen_rubble(o)
 	if _do("stages"):
@@ -981,6 +991,42 @@ func _beacon_lens(ph: float) -> Array:
 	var S := _mk(SEED_HALL)
 	var a := TAU * ph * 4.0
 	K.bx(S[0], 11.6 + 0.04 * cos(a) - 0.015, 11.6 + 0.04 * cos(a) + 0.015, 3.0 + 0.04 * sin(a) - 0.015, 3.0 + 0.04 * sin(a) + 0.015, 10.12, 10.4, Color8(255, 210, 100))
+	return S
+
+
+## The blocked alarm beacon (B-061): a rotating-beacon housing bolted to the top of the door header (the gantry beam, z 10.0, x 9.5 between the lanes):
+## a steel mounting plate with four bolts, a dark drum, a flange, a lens in a four-rod guard cage, a cap. Lit: red lens, a bright sliver where the
+## lamp turns, a halo in the three planes. Unlit: the same housing with a dark maroon lens and no glow.
+func _beacon_red(lit: bool) -> Array:
+	var S := _mk(SEED_HALL)
+	var pt: Dictionary = S[0]
+	var x := 9.5
+	var y := 3.0
+	K.bx(pt, x - 0.1, x + 0.1, y - 0.075, y + 0.075, 10.02, 10.1, K.STEEL_L)
+	for bp in [[-0.08, -0.06], [0.08, -0.06], [-0.08, 0.06], [0.08, 0.06]]:
+		K.bx(pt, x + bp[0] - 0.012, x + bp[0] + 0.012, y + bp[1] - 0.012, y + bp[1] + 0.012, 10.1, 10.15, K.STEEL_D)
+	K.cz(pt, x, y, 10.1, 10.42, 0.3, K.STEEL_D, 10)
+	K.cz(pt, x, y, 10.42, 10.5, 0.38, K.STEEL, 10)
+	K.cz(pt, x, y, 10.5, 11.0, 0.4, Color8(228, 44, 34) if lit else Color8(92, 24, 24), 12, 0.3)
+	if lit:
+		K.bx(pt, x - 0.045, x + 0.015, y - 0.03, y + 0.03, 10.6, 10.95, Color8(255, 190, 150))
+	else:
+		K.bx(pt, x - 0.045, x + 0.015, y - 0.03, y + 0.03, 10.6, 10.95, Color8(122, 38, 36))
+	for rp in [[0.1, 0.0], [-0.1, 0.0], [0.0, 0.1], [0.0, -0.1]]:
+		K.rod(pt, Vector3(x + rp[0], y + rp[1], 10.5), Vector3(x + rp[0], y + rp[1], 11.0), 0.03, K.STEEL_D)
+	K.cz(pt, x, y, 11.0, 11.1, 0.3, K.STEEL_D, 10, 0.22)
+	if lit:
+		var c := Vector3(x, y, 10.75)
+		for pl in [0, 1]:   # a round halo in both vertical planes and the flat one, so it reads round from either camera side
+			for rr in [[1.5, 0.28], [0.95, 0.45], [0.55, 0.7]]:
+				var pts: Array = []
+				for i in 14:
+					var t := TAU * float(i) / 14.0
+					var rx: float = float(rr[0]) * cos(t)
+					var rz: float = float(rr[0]) * sin(t)
+					pts.append(c + (Vector3(rx / 4.0, 0, rz) if pl == 0 else Vector3(0, rx / 4.0, rz)))
+				K.pg(pt, pts, Color(1.0, 0.3, 0.22, float(rr[1]) * 0.6), Vector3.ZERO)
+		K.glow(pt, c, 1.6, Color(1.0, 0.25, 0.2, 0.3))
 	return S
 
 
@@ -1451,18 +1497,22 @@ func _drill(img: Image, base: Image, walls: Image, o: String) -> void:
 			continue
 		var c0 := _scr(Vector3(PO.EYE_X + hv.x / 4.0, PO.EYE_Y, PO.EYE_Z + hv.y), o)
 		var q0 := Vector2i(c0.round())
-		for dl in [Vector2i(-1, 0), Vector2i(2, 0), Vector2i(0, -1), Vector2i(1, -1)]:
+		# B-065 (ad12 7): a hole mouth 3 x 2 px, black, with a lit lip above and below and a dark halo, so it still reads at 1x
+		for dh in [Vector2i(-2, -1), Vector2i(-2, 0), Vector2i(-2, 1), Vector2i(-2, 2), Vector2i(4, -1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2), Vector2i(-1, 2), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2)]:
+			if _wall_px(img, base, walls, q0 + dh):
+				var ph2: Vector2i = q0 + dh
+				img.set_pixel(ph2.x, ph2.y, img.get_pixel(ph2.x, ph2.y).darkened(0.3))
+		for dl in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(2, -1), Vector2i(3, -1)]:
 			if _wall_px(img, base, walls, q0 + dl):
 				var pl: Vector2i = q0 + dl
-				img.set_pixel(pl.x, pl.y, img.get_pixel(pl.x, pl.y).lightened(0.22))
-		for dq in [Vector2i(0, 0), Vector2i(1, 0)]:
+				img.set_pixel(pl.x, pl.y, img.get_pixel(pl.x, pl.y).lightened(0.4))
+		for dq in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)]:
 			if _wall_px(img, base, walls, q0 + dq):
-				img.set_pixel(q0.x + dq.x, q0.y + dq.y, Color8(16, 14, 12))
-		for dq2 in [Vector2i(0, 1), Vector2i(1, 1)]:
+				img.set_pixel(q0.x + dq.x, q0.y + dq.y, Color8(10, 8, 8))
+		for dq2 in [Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(3, 0), Vector2i(3, 1)]:
 			if _wall_px(img, base, walls, q0 + dq2):
 				var p2: Vector2i = q0 + dq2
-				img.set_pixel(p2.x, p2.y, img.get_pixel(p2.x, p2.y).lightened(0.3))
-
+				img.set_pixel(p2.x, p2.y, img.get_pixel(p2.x, p2.y).darkened(0.5))
 
 	_break_out_line(img, base, walls, o)
 

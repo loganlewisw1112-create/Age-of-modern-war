@@ -189,6 +189,8 @@ static func parts(i: Dictionary) -> Dictionary:
 	var lamp_mode := "blink" if look == "blocked" else "still"   # the lane lamps flash red while the link is shut
 	sorted.append({"name": "sig_out_" + lamp, "mode": lamp_mode})
 	sorted.append({"name": "sig_inn_" + lamp, "mode": lamp_mode})
+	if look == "blocked":   # the red alarm beacon on the door header, flashing, seen from the hall (B-061)
+		sorted.append({"name": "beacon_red", "mode": "flash"})
 	if look == "launch":
 		for n in ["fan_stand", "skip", "duct"]:
 			sorted.append({"name": n, "mode": "still"})
@@ -252,6 +254,8 @@ static func frame_of(rec: Dictionary, mode: String, clock: float, a: Dictionary)
 			return clampi(int(roundf(float(a.get(mode, 0.0)))), 0, frames - 1)
 		"blink":
 			return 0 if int(clock * BLINK_HZ * 2.0) % 2 == 0 else -1
+		"flash":   # a two-frame lamp: lit, then its own unlit frame (the housing stays drawn)
+			return 0 if int(clock * BLINK_HZ * 2.0) % 2 == 0 else mini(1, frames - 1)
 	return 0
 
 
@@ -634,7 +638,7 @@ const FOOT := {
 	"boom_a": [[0.43, 8.25, 2.4, 8.55, 1.1]], "boom_b": [[2.6, 8.25, 4.57, 8.55, 1.1]],
 	"fan_stand": [[0.91, 9.33, 1.59, 10.5, 1.6]], "fan_blades": [[0.91, 9.33, 1.59, 10.5, 1.6]],
 	"skip": [[3.45, 9.4, 4.55, 10.6, 1.6]], "duct": [[1.02, 3.73, 1.48, 9.73, 6.1]], "belt": [[3.8, 3.6, 4.1, 9.7, 2.55]],
-	"beacon": [[4.35, 8.69, 5.45, 9.31, 10.1]]}
+	"beacon": [[4.35, 8.69, 5.45, 9.31, 10.1]], "beacon_red": [[2.36, 8.92, 2.64, 9.08, 11.1]]}   # bolted to the door header (gantry y 8.9-9.14, beam top 10.0 m), mid-door
 const FOOT_LEAF_SWEPT := {"leaf_w": [[0.75, 2.85, 2.5, 4.75, 10.0]], "leaf_e": [[2.5, 2.85, 4.25, 4.75, 10.0]]}   # a leaf not standing open sweeps across the door
 const FOOT_BOOM_UP := {"boom_a": [[0.43, 8.25, 0.67, 8.55, 8.5]], "boom_b": [[4.33, 8.25, 4.57, 8.55, 8.5]]}   # raised: the post alone
 const SMALL_BODY := [0.3, 0.3]   # half length and half width of a unit with no vehicle measurement (a soldier)

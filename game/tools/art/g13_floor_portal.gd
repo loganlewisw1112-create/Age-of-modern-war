@@ -306,17 +306,17 @@ const FAN_BLADES := 8
 
 static func _vent_fan(pt: Dictionary) -> void:
 	var steel := Color8(58, 62, 66)
-	var blue := Color8(62, 104, 158)
+	var blue := Color8(78, 94, 112)
 	bx(pt, FAN_X - 0.34, FAN_X + 0.34, FAN_Y0 - 0.12, FAN_Y1 + 0.2, 0.0, 0.22, Color8(48, 52, 56))    # skid
 	for sy in [FAN_Y0 + 0.07, FAN_Y1 - 0.07]:   # saddles under the casing
 		bx(pt, FAN_X - 0.26, FAN_X + 0.26, sy - 0.03, sy + 0.03, 0.22, 0.62, steel)
 	horiz_rod(pt, Vector3(FAN_X, FAN_Y0, FAN_Z), Vector3(FAN_X, FAN_Y1, FAN_Z), FAN_R, blue, 16)                                   # casing
-	horiz_rod(pt, Vector3(FAN_X, FAN_Y0 - 0.04, FAN_Z), Vector3(FAN_X, FAN_Y0 + 0.02, FAN_Z), FAN_R + 0.1, Color8(120, 152, 192), 16)   # discharge flange
-	horiz_rod(pt, Vector3(FAN_X, FAN_Y1 - 0.02, FAN_Z), Vector3(FAN_X, FAN_Y1 + 0.03, FAN_Z), FAN_R + 0.1, Color8(120, 152, 192), 16)   # inlet flange
-	horiz_rod(pt, Vector3(FAN_X, FAN_Y1 + 0.03, FAN_Z), Vector3(FAN_X, FAN_FACE - 0.01, FAN_Z), FAN_R + 0.22, Color8(92, 128, 174), 16, FAN_R + 0.02)   # bellmouth
+	horiz_rod(pt, Vector3(FAN_X, FAN_Y0 - 0.04, FAN_Z), Vector3(FAN_X, FAN_Y0 + 0.02, FAN_Z), FAN_R + 0.1, Color8(122, 134, 148), 16)   # discharge flange
+	horiz_rod(pt, Vector3(FAN_X, FAN_Y1 - 0.02, FAN_Z), Vector3(FAN_X, FAN_Y1 + 0.03, FAN_Z), FAN_R + 0.1, Color8(122, 134, 148), 16)   # inlet flange
+	horiz_rod(pt, Vector3(FAN_X, FAN_Y1 + 0.03, FAN_Z), Vector3(FAN_X, FAN_FACE - 0.01, FAN_Z), FAN_R + 0.22, Color8(98, 114, 132), 16, FAN_R + 0.02)   # bellmouth
 	bx(pt, FAN_X - 0.08, FAN_X + 0.08, FAN_Y0 + 0.1, FAN_Y0 + 0.3, FAN_Z + FAN_R, FAN_Z + FAN_R + 0.3, Color8(44, 48, 52))        # terminal box on the casing
-	bx(pt, FAN_X - 0.27, FAN_X + 0.27, FAN_Y0 - 0.4, FAN_Y0 - 0.02, 0.62, 2.9, Color8(54, 92, 142))   # plenum behind the discharge, the duct riser stands on it
-	bx(pt, FAN_X - 0.3, FAN_X + 0.3, FAN_Y0 - 0.42, FAN_Y0 - 0.38, 2.86, 2.9, Color8(120, 152, 192))   # its flange
+	bx(pt, FAN_X - 0.27, FAN_X + 0.27, FAN_Y0 - 0.4, FAN_Y0 - 0.02, 0.62, 2.9, Color8(68, 82, 98))   # plenum behind the discharge, the duct riser stands on it
+	bx(pt, FAN_X - 0.3, FAN_X + 0.3, FAN_Y0 - 0.42, FAN_Y0 - 0.38, 2.86, 2.9, Color8(122, 134, 148))   # its flange
 	_fan_mouth(pt, TAU * PH * 4.0)
 
 
@@ -340,17 +340,29 @@ static func _fan_mouth(pt: Dictionary, fa: float) -> void:
 	for k in 3:   # spider struts holding the motor
 		var sa := deg_to_rad(90.0 + 120.0 * float(k) + 30.0)
 		ln(pt, Vector3(FAN_X, y + 0.002, FAN_Z), Vector3(FAN_X + rin / 4.0 * cos(sa), y + 0.002, FAN_Z + rin * sin(sa)), Color8(24, 28, 34), Vector3(0, 1, 0))
-	for b in FAN_BLADES:
+	for b in FAN_BLADES:   # swept blades: narrow at the root, wide at the tip, the tip trailing the root by more than a pitch; a lit and a shaded half
 		var a0 := fa + TAU * float(b) / float(FAN_BLADES)
 		var root := 0.5
 		var tip := rin - 0.05
-		var p0 := _fan_pt(a0, root)
-		var p1 := _fan_pt(a0 + 0.30, root)       # the root chord leans (blade pitch), the tip chord is wider
-		var p2 := _fan_pt(a0 + 0.62, tip)
-		var p3 := _fan_pt(a0 + 0.12, tip)
-		pg(pt, [p0, p1, p2, p3], Color8(200, 206, 210), Vector3(0, 1, 0))
-		var q2 := _fan_pt(a0 + 0.62, tip)
-		pg(pt, [_fan_pt(a0 + 0.30, root), _fan_pt(a0 + 0.40, root), _fan_pt(a0 + 0.74, tip), q2], Color8(92, 100, 108), Vector3(0, 1, 0))   # shaded trailing face
+		var lead: Array = []
+		var mid: Array = []
+		var trail: Array = []
+		for k in 7:
+			var t := float(k) / 6.0
+			var r := lerpf(root, tip, t)
+			var ang := a0 + 0.95 * pow(t, 1.25)
+			var hw := 0.10 + 0.17 * t
+			lead.append(_fan_pt(ang + hw, r))
+			mid.append(_fan_pt(ang, r))
+			trail.append(_fan_pt(ang - hw, r))
+		var mid_r: Array = mid.duplicate()
+		mid_r.reverse()
+		var trail_r: Array = trail.duplicate()
+		trail_r.reverse()
+		var lit_half: Array = lead + mid_r
+		var dark_half: Array = mid + trail_r
+		pg(pt, lit_half, Color8(184, 192, 198), Vector3(0, 1, 0))
+		pg(pt, dark_half, Color8(104, 112, 122), Vector3(0, 1, 0))
 	var hub: Array = []
 	for i in 14:
 		var a := TAU * float(i) / 14.0
@@ -367,7 +379,15 @@ static func _fan_pt(a: float, r: float) -> Vector3:
 	return Vector3(FAN_X + r / 4.0 * cos(a), FAN_FACE + 0.002, FAN_Z + r * sin(a))
 
 
+static var BEACON_RED := false   # the blocked state's alarm beacon on the door header (B-061): sprite beacon_red only
+
 static func _hall_service(S: Array, pt: Dictionary) -> void:
+	if BEACON_RED:
+		cz(pt, 11.6, 3.0, 10.1, 12.3, 0.1, Color8(40, 40, 42), 6)             # mast: stands clear above the header so the hall sees it
+		cz(pt, 11.6, 3.0, 12.3, 12.45, 0.3, Color8(40, 40, 42), 8)            # base
+		cz(pt, 11.6, 3.0, 12.45, 13.1, 0.38, Color8(220, 40, 32), 8, 0.26)    # red lens
+		cz(pt, 11.6, 3.0, 13.05, 13.15, 0.2, Color8(255, 170, 150), 6)        # hot core
+		glow(pt, Vector3(11.6, 3.0, 12.8), 1.8, Color(1.0, 0.2, 0.15, 0.3))
 	fig(S, GUARD, 12.0, 2.9, face_k(Vector2(9.5, 0.0 - 2.9).angle()), "idle")   # portal guard by the gantry
 
 
@@ -477,16 +497,16 @@ static func _eye(pt: Dictionary) -> void:
 static func _soft_eye(pt: Dictionary) -> void:
 	var pr := EYE_R - 0.3
 	pg(pt, arch_pts(EYE_X, EYE_Y + 0.035, EYE_Z, pr, 32), Color8(178, 172, 156), Vector3(0, 1, 0))
-	var z := 0.55
-	while z < EYE_Z + pr - 0.2:   # board lines
-		var dz := z - EYE_Z
-		if absf(dz) < pr - 0.3:
-			var hw := sqrt(pr * pr - dz * dz) / 4.0
-			ln(pt, Vector3(EYE_X - hw + 0.02, EYE_Y + 0.04, z), Vector3(EYE_X + hw - 0.02, EYE_Y + 0.04, z), Color8(146, 140, 124), Vector3(0, 1, 0))
-		z += 0.6
+	# board joints: VERTICAL, 0.5 m apart. A vertical stays vertical in both views, so the panel lies on the wall plane (B-064: no joints drawn flat to the screen)
+	var bxs := -pr + 0.5
+	while bxs < pr - 0.3:
+		var top := EYE_Z + sqrt(maxf(pr * pr - bxs * bxs, 0.0)) - 0.3
+		var low := maxf(EYE_Z - sqrt(maxf(pr * pr - bxs * bxs, 0.0)) + 0.3, 0.3)
+		ln(pt, Vector3(EYE_X + bxs / 4.0, EYE_Y + 0.04, low), Vector3(EYE_X + bxs / 4.0, EYE_Y + 0.04, top), Color8(146, 140, 124), Vector3(0, 1, 0))
+		bxs += 0.5
 	for sx in [-1.5, 1.5]:   # stiffening ribs, 1.5 m either side of the axis
 		var top := EYE_Z + sqrt(pr * pr - sx * sx) - 0.3
-		ln(pt, Vector3(EYE_X + sx / 4.0, EYE_Y + 0.042, 0.3), Vector3(EYE_X + sx / 4.0, EYE_Y + 0.042, top), Color8(152, 146, 130), Vector3(0, 1, 0))
+		ln(pt, Vector3(EYE_X + sx / 4.0, EYE_Y + 0.042, 0.3), Vector3(EYE_X + sx / 4.0, EYE_Y + 0.042, top), Color8(120, 114, 100), Vector3(0, 1, 0))
 	var lo := asin(-EYE_Z / pr)
 	for k in 36:   # the bolted flange ring
 		var a := lo + (PI - 2.0 * lo) * float(k) / 35.0
@@ -550,17 +570,20 @@ static func _cross(S: Array) -> void:
 		for k in 10:
 			var u = fposmod(PH * 2.0 + k / 10.0, 1.0)
 			bx(pt, 10.88, 11.02, -2.3 + u * 5.9, -2.18 + u * 5.9, 2.42, 2.55, Color8(110, 96, 78))
-		# ventilation duct from the fan's stub up a riser and along over the door's west edge into the chamber (round, flanged, hung)
-		var yel := Color8(230, 200, 40)
-		var yel_d := Color8(196, 164, 30)
-		cz(pt, FAN_X, FAN_Y0 - 0.21, 2.9, 6.0, 0.8, yel, 14)                         # riser off the plenum
-		horiz_rod(pt, Vector3(FAN_X, FAN_Y0 - 0.21, 6.0), Vector3(FAN_X, -2.25, 6.0), 0.8, yel, 14)   # duct run
-		for fy in [2.6, 1.2, -0.2, -1.6]:   # flanged joints
-			horiz_rod(pt, Vector3(FAN_X, fy - 0.03, 6.0), Vector3(FAN_X, fy + 0.03, 6.0), 0.9, yel_d, 14)
-		horiz_rod(pt, Vector3(FAN_X, -2.25, 6.0), Vector3(FAN_X, -2.27, 6.0), 0.5, Color8(34, 34, 34), 12)   # open end
-		for hy in [2.2, 0.7]:   # two posts with saddles carry the run across the hall
-			rod(pt, Vector3(FAN_X, hy, 0.0), Vector3(FAN_X, hy, 5.2), 0.09, STEEL_D)
-			bx(pt, FAN_X - 0.14, FAN_X + 0.14, hy - 0.03, hy + 0.03, 5.15, 5.3, STEEL_D)
+		# ventilation duct from the fan's stub up a riser and along over the door's west edge into the chamber (round, flanged, hung); it ends in a
+		# flexible vent bag that bends east and enters the open rear end of the Leviathan's own duct (colours and size of that duct, g12_borer_models.gd)
+		var yel := Color8(206, 176, 70)
+		var yel_d := Color8(150, 126, 50)
+		cz(pt, FAN_X, FAN_Y0 - 0.21, 2.9, DUCT_Z, 0.8, yel, 14)                         # riser off the plenum
+		horiz_rod(pt, Vector3(FAN_X, FAN_Y0 - 0.21, DUCT_Z), Vector3(FAN_X, DUCT_END, DUCT_Z), 0.8, yel, 14)   # duct run
+		for fy in [2.6, 1.2, -0.2, DUCT_END + 0.05]:   # flanged joints
+			horiz_rod(pt, Vector3(FAN_X, fy - 0.03, DUCT_Z), Vector3(FAN_X, fy + 0.03, DUCT_Z), 0.9, yel_d, 14)
+		_vent_bag(pt, yel, yel_d)
+		for hy in [2.2, 0.7]:   # two stout posts (0.4 m square, base plate, cross-head and a brace) carry the run across the hall
+			bx(pt, FAN_X - 0.05, FAN_X + 0.05, hy - 0.05, hy + 0.05, 0.0, 4.2, STEEL_D)
+			bx(pt, FAN_X - 0.11, FAN_X + 0.11, hy - 0.11, hy + 0.11, 0.0, 0.12, STEEL_D)
+			bx(pt, FAN_X - 0.14, FAN_X + 0.14, hy - 0.07, hy + 0.07, 4.15, 4.45, STEEL_D)
+			rod(pt, Vector3(FAN_X, hy, 0.5), Vector3(FAN_X, hy - 0.3, 0.0), 0.07, STEEL_D)   # brace
 		return
 	# service: one APC leaves into the link while another arrives and parks where it stood (swap: seamless)
 	if NO_VEH:
@@ -569,6 +592,28 @@ static func _cross(S: Array) -> void:
 	var a = arrive_pose()
 	apc_at(S, d.p, float(d.yaw), true)
 	apc_at(S, a.p, float(a.yaw), true)
+
+
+const DUCT_Z := 5.25         # axis height: the run passes under the wall mains (z 6.5 and up), not through them
+const DUCT_END := -1.2        # y where the rigid duct stops and the flexible bag starts
+const BAG_TO := Vector2(9.825, -2.03)   # the open rear end of the Leviathan's duct (local x -9.6, y -1.3, z 6.1, r 0.7)
+
+
+## The flexible vent bag: a corrugated sleeve from the rigid duct's end, bending east and sagging a little, into the machine's duct.
+static func _vent_bag(pt: Dictionary, col: Color, dark: Color) -> void:
+	var p0 := Vector2(FAN_X, DUCT_END)
+	var c1 := Vector2(FAN_X, DUCT_END - 1.3)
+	var c2 := Vector2(BAG_TO.x, BAG_TO.y + 1.3)
+	var n := 22
+	var prev := Vector3(p0.x, p0.y, DUCT_Z)
+	for i in range(1, n + 1):
+		var t := float(i) / float(n)
+		var u := 1.0 - t
+		var q := p0 * (u * u * u) + c1 * (3.0 * u * u * t) + c2 * (3.0 * u * t * t) + BAG_TO * (t * t * t)
+		var cur := Vector3(q.x, q.y, lerpf(DUCT_Z, 6.1, t) - 0.25 * sin(t * PI))
+		var rr := 0.78 - 0.08 * t
+		horiz_rod(pt, prev, cur, rr if i % 2 == 0 else rr - 0.07, col if i % 2 == 0 else dark, 12)
+		prev = cur
 
 
 static func signals() -> Dictionary:

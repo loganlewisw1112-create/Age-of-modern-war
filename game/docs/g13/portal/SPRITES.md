@@ -101,7 +101,7 @@ dark bore with lining rings scaled to the floor, lamps. The service jet fans sta
 In the view (`portal_view13.gd`): `OPEN_R` 1.4 tiles, the `BODY` table holds every vehicle's measured half width and height, `ring_pieces` draws a vehicle at the mouth
 in strips: in front of the wall plane full light and opacity, behind it darkening with depth (`FADE_DEPTH` 1.6 tiles, cubic) and clear at the end; the spin layer takes the same cut;
 a machine working or waiting at the eye is cut by the opening too (`cut_for`). Real-game shots refreshed 2026-12-16: `shots/launch.png`, `blocked.png`, `service.png`.
-`shots/dig.png`, `shell.png`, `fit.png`, `collapsed.png` are NOT refreshed and still show the earlier ring.
+`shots/dig.png`, `shell.png`, `fit.png`, `collapsed.png` were refreshed in the fx25/fx28 round below.
 
 ## Fix round fx15, 2026-12-16 (answers review ad11; none of this has been seen or approved by the owner)
 - **Crown (B-047).** The two views never differed: ad11 measured n at x 261 and w at x 175, columns of different distance from the crown. At the crown column both had 1-2 px of wall face between the coping's lower edge and the ring. The collar is now eccentric (`PO.collar_t`: 0.6 m radial depth over the crown, 1.4 m at the sides and feet, cast joints every 15 degrees, a darker shadow edge), the opening (EYE_R 5.6, EYE_Z 3.5, centre, flat chord) is unchanged. Measured (`tmp/fx15/m2.py`, min over all columns of the ring): wall face above the collar 10 px in n and 10 px in w, in back_launch and back_service (was 1 and 1).
@@ -124,3 +124,10 @@ python tools/art/g13_floor_gif_crops.py <out> floor_portal wing:800,150,760,520 
 ```
 
 The last two lines also run with `floor_portal_service`.
+
+## Fix round fx25/fx28, 2026-12-16 (answers review ad12, B-061, B-064, B-065; not yet seen or approved by the owner)
+- **Sprite `beacon_red` (n and w, 34 x 31 px, TWO frames: lit and unlit), re-made for B-061 (fx30; not yet seen or approved by the owner).** A rotating-beacon housing bolted to the top of the door header (the gantry beam, 10.0 m, mid-door at x 9.5 in wing space): steel mounting plate with four bolts, drum, flange, lens in a four-rod guard cage, cap. Frame 0 lit: red lens, bright sliver, halo. Frame 1 unlit: the same housing, dark maroon lens, no glow. Drawn by `_beacon_red(lit)` in `g13_portal_sprites.gd` (`--gen --part=fan`; no post). The view shows it only in the blocked state, mode `flash` (frame 0 / frame 1, never nothing); FOOT box `[2.36, 8.92, 2.64, 9.08, 11.1]` sits inside the header's footprint. Shots: `shots/blocked.png` (lit), `shots/blocked_unlit.png`.
+- **Fit plug (B-064).** `build_fit` n and w: plank joints now run on the wall plane (vertical boards), not as flat screen rows.
+- **Launch (B-065).** `back_launch` n and w: the bore has a muck floor plane. `duct` n and w: the 1.6 m duct ends in a flexible vent bag toward the Leviathan's vent; the supports are redrawn. The wall mains are hidden behind the duct in the sheet. `fan_blades` and `fan_stand`: swept blades, new stand. `rubble` n and w: fewer, darker mesh wires, bolts kept. `build_dig` n and w: drill holes darker so they show at 1x.
+- Changed files (git diff against HEAD): manifest, back_launch, build_dig, build_fit, duct, fan_blades, fan_stand, rubble (n and w), plus the new beacon_red_n/_w. Every other sprite is byte-identical to HEAD. Shots in `shots/` are all retaken with `--sim-thread=off`, full screen cropped at (370, 78, 860 x 542). Sheets and loops in `docs/g13/contact/floors/`: `floor_portal*` changed; `floor_portal_service*` rebuilt and byte-identical to before.
+- Evidence: `.plan/g13/run/evidence/s1/fx28-*.png` (before and after crops), `fx28-tests.log`.
