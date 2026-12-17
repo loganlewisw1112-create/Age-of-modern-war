@@ -2475,6 +2475,7 @@ func _b098_run(west: bool, kind: String, stop_at_way := false) -> Dictionary:
 		want += 1
 	var r := {"w": w, "done_at": -1, "sent": -1, "bad": [], "errors": [], "events": [], "start": w.tick, "idle_moved": false}
 	var idle_from: Vector2 = idle.get("ufp", Vector2.ZERO)
+	var named_at := {}   # B-105: trip id -> last tick the vehicle its wait names was seen driving
 	var drove := -100
 	for i in 1500:
 		_step(w, r.events, r.errors)
@@ -2492,10 +2493,15 @@ func _b098_run(west: bool, kind: String, stop_at_way := false) -> Dictionary:
 		for id in net.trips:
 			var t: Dictionary = net.trips[id]
 			var why := String(t.get("reason", ""))
+			var named := _named_blocker(w, t) if bool(t.get("queued", false)) else {"vid": -1, "kind": "", "drives": false}   # B-105
+			if bool(named.drives):
+				named_at[int(id)] = w.tick
 			if why == B098_STAND and not _stands_at_eye(fa, eye, Floor11.find_unit(s.a, int(t.unit_id))):
 				r.bad.append("t%d trip %d: '%s' while none stands at the eye" % [w.tick, int(id), why])
 			elif why in B098_DRIVE and w.tick - drove > Trips13.HALL_RECHECK:
 				r.bad.append("t%d trip %d: '%s' while nothing drives" % [w.tick, int(id), why])
+			elif why in B098_DRIVE and bool(t.get("queued", false)) and w.tick - int(named_at.get(int(id), -1000)) > Trips13.HALL_RECHECK:
+				r.bad.append("t%d trip %d: '%s' but the vehicle it names (%d, %s) did not drive in the last %d ticks" % [w.tick, int(id), why, int(named.vid), String(named.kind), Trips13.HALL_RECHECK])
 		if not idle.is_empty() and (idle.ufp as Vector2).distance_to(idle_from) > 0.5:
 			r.idle_moved = true
 		if stop_at_way and fa.vehicles.any(func(v): return (v.get("uorder", {}) as Dictionary).has("net13_way")):
@@ -2534,6 +2540,233 @@ func test_b098_save_and_load_while_a_queued_vehicle_makes_way() -> void:
 	var r := _b098_run(false, "two", true)
 	if check(not r.is_empty() and bool(r.get("way", false)), "north two: a queued vehicle was sent out of the way"):
 		_save_eq(r.w, "b098 way")
+
+
+## B-105: the vehicle the wait of queued trip `t` names now (Trips13._drive_blocker): {vid, kind, drives}; `drives` is true when that vehicle has an order
+## or is coming out of the ring (kind "drive"). {vid -1, kind "", drives false} when nothing blocks it.
+func _named_blocker(w: SimWorld, t: Dictionary) -> Dictionary:
+	var none := {"vid": -1, "kind": "", "drives": false}
+	var e := Trips13._portal_entrance(w, int(t.portal))
+	var unit := Floor11.find_unit(e, int(t.unit_id)) if not e.is_empty() else {}
+	if unit.is_empty():
+		return none
+	var blocker := Callable(Trips13, "_drive_blocker")
+	var found = blocker.call(w, t, e, unit) if blocker.is_valid() else null   # checked by test_b105 (a missing function is a failure there)
+	if found == null or (found as Dictionary).is_empty():
+		return none
+	var named := Floor11.find_unit(e, int(found.vid)) if int(found.vid) >= 0 else {}
+	var drives: bool = String(found.kind) == "drive" and not named.is_empty() \
+		and (not (named.get("uorder", {}) as Dictionary).is_empty() or SimWorld.Network13.trip_of(w, int(named.id)).has("pend"))
+	return {"vid": int(found.vid), "kind": String(found.kind), "drives": drives}
+
+
+## B-103: fences a floor vehicle in with four finished stair wells round the tile it stands on, so Floor11.find_path from there is []. Returns the works.
+func _wall_in(floor: Dictionary, at: Vector2) -> Array:
+	var c := Vector2i(floori(at.x), floori(at.y))
+	if not floor.has("works"):
+		floor.works = []
+	var out: Array = []
+	for o in [Vector2i(-2, -1), Vector2i(1, -1), Vector2i(-1, -3), Vector2i(-1, 1)]:
+		var work := {"kind": "stair", "state": "done", "template": "", "origin": c + o, "size": Vector2i(2, 3), "cells": [], "done": 0, "doors": [], "fx51": true}
+		floor.works.append(work)
+		out.append(work)
+	return out
+
+
+## B-103 (A36): "two" of _b098_run (the first vehicle at the eye is started, the other queued 1.2 tiles out, in the gate's circle), but the queued one
+## is fenced in, so its make-way drive has no path. The started one must still leave the floor (it drives through the stander, as the design's "As
+## built" says); then the fence comes down and the queued one must go too. {first_out: tick the first trip left the hall, stuck: ticks the first
+## trip said MOUTH_WAIT_MOVE, way_orders: make-way orders seen, left}.
+func _b103_run(west: bool) -> Dictionary:
+	var w := _world()
+	var s: Dictionary = _west_pair(w) if west else _pair(w)
+	if s.is_empty():
+		return {}
+	var fa: Dictionary = s.a.understrike_floors[0]
+	var eye: Vector2 = Links13.eye(w, int(s.pa))
+	var out := Vector2(1, 0) if Trips13.portal_zone(w, int(s.pa)) == "w" else Vector2(0, 1)
+	var units: Array = [s.ifv, Understrike.park_practice_vehicle(w, s.a, fa, "ifv")]
+	if (units[1] as Dictionary).is_empty():
+		return {}
+	var spots: Array = [eye, eye + out * 1.2]
+	for i in 2:
+		w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(s.a.id), "bunker_unit_ids": [int(units[i].id)], "floor_id": int(fa.id),
+			"order": "move", "target_x": (spots[i] as Vector2).x, "target_y": (spots[i] as Vector2).y})
+		w.run_ticks(600)
+	var walls := _wall_in(fa, units[1].ufp)
+	var r := {"w": w, "first_out": -1, "stuck": 0, "way_orders": 0, "errors": [], "events": [], "done_at": -1, "left": [], "no_path": Floor11.find_path(fa, units[1].ufp, Floor11.BAYS[1], true).is_empty()}
+	for u in units:
+		w.submit(_send(w, s.a, u, s.b))
+	var first_id := -1
+	for i in 2500:
+		_step(w, r.events, r.errors)
+		var net: Dictionary = w.sys_state.network13
+		for id in net.trips:
+			var t: Dictionary = net.trips[id]
+			if int(t.unit_id) == int(units[0].id):
+				first_id = int(id)
+				if String(t.get("reason", "")) == "Waiting: a vehicle is driving clear of the portal eye.":
+					r.stuck += 1
+				if r.first_out < 0 and not String(t.phase) in ["to_portal", "waiting"]:
+					r.first_out = w.tick
+		if first_id >= 0 and not net.trips.has(first_id) and r.first_out < 0:
+			r.first_out = w.tick
+		if fa.vehicles.any(func(v): return (v.get("uorder", {}) as Dictionary).has("net13_way")):
+			r.way_orders += 1
+		if r.first_out >= 0 and not walls.is_empty():
+			for work in walls:
+				fa.works.erase(work)
+			walls = []
+		if net.trips.is_empty():
+			r.done_at = w.tick
+			break
+	for id in w.sys_state.network13.trips:
+		var t: Dictionary = w.sys_state.network13.trips[id]
+		r.left.append("%d:%s/%s/%s/q=%s" % [int(id), t.phase, t.get("stage", ""), t.get("reason", ""), str(t.get("queued", false))])
+	return r
+
+
+func test_b103_a_queued_stander_that_cannot_make_way_does_not_hold_the_started_vehicle() -> void:
+	var r := _b103_run(false)
+	if not check(not r.is_empty(), "north: the fixture was built"):
+		return
+	check(bool(r.no_path), "north: the fenced-in stander has no path out (the fence works)")
+	check(int(r.first_out) > 0, "north: the started vehicle left the hall (first_out t%d, stuck %d ticks on 'driving clear', left %s)" % [int(r.first_out), int(r.stuck), str(r.left)])
+	check(int(r.done_at) > 0, "north: both trips finished once the fence was down (left %s)" % str(r.left))
+	check_eq(r.errors, [], "north: count_check empty every tick")
+	check(int(r.stuck) < 50, "north: 'driving clear of the portal eye' did not stand for ever (%d ticks)" % int(r.stuck))
+
+
+## B-103: a make-way order only counts for the gate while it moves (not planned yet, or a path left).
+func test_b103_a_make_way_order_counts_only_while_it_moves() -> void:
+	if not check(Callable(Trips13, "_drives").is_valid(), "the gate asks Trips13._drives whether a vehicle moves"):
+		return
+	var o := {"id": 1}
+	var planned := {"uorder": {"net13_way": 1, "net13_clear": 0, "phase": "plan", "path": []}}
+	var moving := {"uorder": {"net13_way": 1, "net13_clear": 0, "phase": "final", "path": [Vector2(1, 1)]}}
+	var dead := {"uorder": {"net13_way": 1, "net13_clear": 0, "phase": "final", "path": []}}
+	var player := {"uorder": {"type": "move", "phase": "final", "path": []}}
+	check(bool(Callable(Trips13, "_drives").call(planned, o)), "a make-way order not yet planned counts")
+	check(bool(Callable(Trips13, "_drives").call(moving, o)), "a make-way order with a path counts")
+	check(not bool(Callable(Trips13, "_drives").call(dead, o)), "a make-way order with no path does not count")
+	check(bool(Callable(Trips13, "_drives").call(player, o)), "any other order counts")
+	check(bool(Callable(Trips13, "_drives").call(dead, {"id": 1, "pend": {}})), "a vehicle coming out of the ring counts")
+
+
+## B-104/B-105: probe9 "full": a link of 160 with four arrivals B -> A while A's two departures stand in A's lane (one at the eye, one 1.2 out).
+## `mode` arr_first: the four arrivals are sent first and the departures when the link is full; same_tick: all six at once. Every tick the
+## "driving across the hall" words of a queued departure are checked against the vehicle the wait names (_drive_blocker): it must really drive.
+func _b105_full_run(west: bool, mode: String) -> Dictionary:
+	var w := _world()
+	var s: Dictionary = _west_pair(w) if west else _pair(w)
+	if s.is_empty():
+		return {}
+	var link: Dictionary = w.sys_state.network13.links[int(s.lid)]
+	var cells: Array = []
+	for i in 161:
+		cells.append(Vector2i(i, 0))
+	link.length = 160
+	link.route = cells
+	var fa: Dictionary = s.a.understrike_floors[0]
+	var eye: Vector2 = Links13.eye(w, int(s.pa))
+	var out := Vector2(1, 0) if Trips13.portal_zone(w, int(s.pa)) == "w" else Vector2(0, 1)
+	var dep: Array = [s.ifv, Understrike.park_practice_vehicle(w, s.a, fa, "ifv")]
+	var spots: Array = [eye, eye + out * 1.2]
+	for i in 2:
+		w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(s.a.id), "bunker_unit_ids": [int(dep[i].id)], "floor_id": int(fa.id),
+			"order": "move", "target_x": (spots[i] as Vector2).x, "target_y": (spots[i] as Vector2).y})
+		w.run_ticks(600)
+	var arr: Array = []
+	for fi in [0, 1]:
+		for k in 2:
+			arr.append(Understrike.park_practice_vehicle(w, s.b, s.b.understrike_floors[fi], "ifv"))
+	var r := {"refused": [], "errors": [], "events": [], "done_at": -1, "maxload": 0, "bad": [], "checked": 0, "left": []}
+	var sends: Array = []
+	if mode == "arr_first":
+		for v in arr:
+			sends.append([s.b, v, s.a])
+	for e in sends:
+		var cmd := _send(w, e[0], e[1], e[2])
+		if w.preview_command(cmd) != "":
+			r.refused.append(int(e[1].id))
+		w.submit(cmd)
+	if mode == "arr_first":
+		for i in 1500:
+			_step(w, r.events, r.errors)
+			if Trips13._link_load(w, int(s.lid)) >= 4:
+				break
+	sends = [[s.a, dep[0], s.b], [s.a, dep[1], s.b]]
+	if mode == "same_tick":
+		for v in arr:
+			sends.append([s.b, v, s.a])
+	for e in sends:
+		var cmd := _send(w, e[0], e[1], e[2])
+		if w.preview_command(cmd) != "":
+			r.refused.append(int(e[1].id))
+		w.submit(cmd)
+	var verified := {}   # trip id -> last tick the vehicle its wait names was seen driving
+	for i in 9000:
+		_step(w, r.events, r.errors)
+		var net: Dictionary = w.sys_state.network13
+		r.maxload = maxi(r.maxload, Trips13._link_load(w, int(s.lid)))
+		for id in net.trips:
+			var t: Dictionary = net.trips[id]
+			if not bool(t.get("queued", false)):
+				continue
+			var named := _named_blocker(w, t)
+			if bool(named.drives):
+				verified[int(id)] = w.tick
+			if String(t.get("reason", "")) in B098_DRIVE:
+				r.checked += 1
+				if w.tick - int(verified.get(int(id), -1000)) > Trips13.HALL_RECHECK:
+					r.bad.append("t%d trip %d: '%s' but the vehicle it names (%d, %s) did not drive in the last %d ticks" % [w.tick, int(id), t.reason, int(named.vid), str(named.kind), Trips13.HALL_RECHECK])
+		if net.trips.is_empty():
+			r.done_at = w.tick
+			break
+	for id in w.sys_state.network13.trips:
+		var t: Dictionary = w.sys_state.network13.trips[id]
+		r.left.append("%d:%s/%s/%s/q=%s" % [int(id), t.phase, t.get("stage", ""), t.get("reason", ""), str(t.get("queued", false))])
+	return r
+
+
+## B-105: the full link with departures standing in the far lane (dbg1-design "Not covered") finishes, in both wings and both send orders.
+func test_b105_full_link_with_departures_in_the_far_lane_all_trips_finish() -> void:
+	check(Callable(Trips13, "_drive_blocker").is_valid(), "the sim names the vehicle a queued wait is for (Trips13._drive_blocker)")
+	for west in [false, true]:
+		for mode in ["arr_first", "same_tick"]:
+			var tag := "%s %s" % ["west" if west else "north", mode]
+			var r := _b105_full_run(west, mode)
+			if not check(not r.is_empty(), "%s: the fixture was built" % tag):
+				continue
+			check_eq(r.refused, [], "%s: every send was taken" % tag)
+			check(int(r.done_at) > 0, "%s: all six trips finished (done at t%d, left %s)" % [tag, int(r.done_at), str(r.left)])
+			if mode == "arr_first":
+				check(int(r.maxload) >= 4, "%s: the link was full at some point (max load %d)" % [tag, int(r.maxload)])
+			check_eq(r.errors, [], "%s: count_check empty every tick" % tag)
+			check_eq((r.bad as Array).slice(0, 3), [], "%s: 'driving across the hall' only while the vehicle it names drives (%d checked, %d false)" % [tag, int(r.checked), (r.bad as Array).size()])
+
+
+## B-104: a queued vehicle's words do not flip between "driving across the hall" and "goes first across the hall" faster than WORDS_HOLD rechecks: after
+## "goes first", "driving" does not come back within 3 rechecks (the same full-link runs).
+func test_b104_queue_words_do_not_flicker() -> void:
+	for west in [false, true]:
+		for mode in ["arr_first", "same_tick"]:
+			var tag := "%s %s" % ["west" if west else "north", mode]
+			var r := _b105_full_run(west, mode)
+			if not check(not r.is_empty(), "%s: the fixture was built" % tag):
+				continue
+			var last_first := {}   # trip id -> tick of its last switch to "goes first"
+			var quick: Array = []
+			var tick_of := {}
+			for ev in _events(r.events, "Network13TripWaiting"):
+				var id := int(ev.trip_id)
+				var why := String(ev.reason)
+				var at := int(ev.get("tick", -1))
+				if why == A25_WAIT_FIRST:
+					last_first[id] = at
+				elif why == B098_DRIVE[0] and last_first.has(id) and at >= 0 and at - int(last_first[id]) < 3 * Trips13.HALL_RECHECK:
+					quick.append("trip %d: first t%d, driving t%d" % [id, int(last_first[id]), at])
+			check_eq(quick.slice(0, 3), [], "%s: 'driving' never returns within 3 rechecks of 'goes first' (%d quick flips)" % [tag, quick.size()])
 
 
 func _waits_at_mouth(w: SimWorld) -> int:

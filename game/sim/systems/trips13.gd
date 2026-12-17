@@ -720,6 +720,7 @@ static func _unit_gone(w: SimWorld, trip: Dictionary, entrance: Dictionary) -> v
 # ---------------------------------------------------------------- the hall (A25, B-056, B-057): trip vehicles do not drive through each other
 const HALL_WAIT := "Waiting: another vehicle is driving across the hall."
 const HALL_WAIT_PORTAL := "Waiting at the portal: another vehicle is driving across the hall."
+const WORDS_HOLD := 3     # B-104: rechecks a queued vehicle's blocker must be seen driving before "driving across the hall" shows again
 const HALL_RECHECK := 5   # ticks between two looks at a hall wait (tick % 5 == id % 5)
 const LANE_WAIT := "Waiting at the portal: a vehicle is turning in front of it."
 const BORER_WAIT := "Waiting at the portal: a borer is working at the mouth."
@@ -799,6 +800,11 @@ static func _hall_conflict(w: SimWorld, floor: Dictionary, unit: Dictionary, tri
 ## endless convoy and two waiting vehicles never wait for each other. A queued vehicle sent out of a started one's way (_make_way) is driving:
 ## its drive counts for everyone (B-098). A vehicle still in a link has no body in the hall. Pure.
 static func _hall_block(w: SimWorld, floor: Dictionary, unit: Dictionary, trip: Dictionary, pts: Array) -> String:
+	return String(_hall_find(w, floor, unit, trip, pts).get("kind", ""))
+
+
+## _hall_block with the vehicle it names: {} when clear, else {kind, vid} (vid: the vehicle in the way, -1 for one on another floor). Pure.
+static func _hall_find(w: SimWorld, floor: Dictionary, unit: Dictionary, trip: Dictionary, pts: Array) -> Dictionary:
 	var trips: Dictionary = _net(w).trips
 	var by_unit := {}
 	for id in _sorted(trips):
@@ -824,14 +830,14 @@ static func _hall_block(w: SimWorld, floor: Dictionary, unit: Dictionary, trip: 
 		else:
 			claim = _claim(w, floor, v, other)
 		if not claim.is_empty() and path_gap(pts, claim) < mine + body_radius(v):
-			return "drive" if not order.is_empty() or other.has("pend") else "first"
+			return {"kind": "drive" if not order.is_empty() or other.has("pend") else "first", "vid": int(v.id)}
 	for id in _sorted(trips):
 		if int(id) == int(trip.get("id", -1)):
 			continue
 		var c := _off_floor_claim(w, floor, trips[id], my_key)
 		if not c.is_empty() and path_gap(pts, c.pts) < mine + body_radius(c.unit):
-			return "first"
-	return ""
+			return {"kind": "first", "vid": -1}
+	return {}
 
 
 ## B-098 (A30, A25): the place of a waiting trip in the one queue of the hall, [rank, 0 or 1, trip id]; a smaller key goes first (_before). It
@@ -901,17 +907,23 @@ static func _in_lane(w: SimWorld, end: int, v: Dictionary, arriving: Dictionary)
 ## words (HALL_WAIT while the one in the way drives, HALL_WAIT_FIRST while it stands or waits and goes first). On another floor (A29) both parts
 ## must be clear, to the lift on its own floor and from the lift landing on the portal floor: it waits in its own bay till they are.
 static func _drive_block(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit: Dictionary) -> String:
+	var kind := String(_drive_blocker(w, trip, entrance, unit).get("kind", ""))
+	return "" if kind == "" else (HALL_WAIT if kind == "drive" else HALL_WAIT_FIRST)
+
+
+## _drive_block with the vehicle its words name: {} when clear, else {kind, vid} as _hall_find. Pure.
+static func _drive_blocker(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit: Dictionary) -> Dictionary:
 	var floor := Floor11.floor_of(entrance, unit)
 	var pid := int(trip.portal)
 	var pfid := int(_net(w).portals[pid].floor_id)
 	var at: Vector2 = unit.get("ufp", Vector2(-99, -99))
 	if floor.is_empty() or (int(floor.id) == pfid and at.distance_to(SimWorld.Network13.Links13.eye(w, pid)) <= EYE_REACH):
-		return ""
-	var kind := _hall_block(w, floor, unit, trip, _next_drive(w, floor, at, pid, unit))
+		return {}
+	var found := _hall_find(w, floor, unit, trip, _next_drive(w, floor, at, pid, unit))
 	var pfloor := U._floor(entrance, pfid)
-	if kind == "" and int(floor.id) != pfid and not pfloor.is_empty():
-		kind = _hall_block(w, pfloor, unit, trip, _portal_run(w, pfloor, Floor11.LIFT_LANDING, pid, unit))
-	return "" if kind == "" else (HALL_WAIT if kind == "drive" else HALL_WAIT_FIRST)
+	if found.is_empty() and int(floor.id) != pfid and not pfloor.is_empty():
+		found = _hall_find(w, pfloor, unit, trip, _portal_run(w, pfloor, Floor11.LIFT_LANDING, pid, unit))
+	return found
 
 
 ## What a vehicle standing at `at` on `floor` drives to reach portal `pid`: to its staging point, then the eye; or only to the lift when
@@ -962,10 +974,26 @@ static func _tick_queued(w: SimWorld, trip: Dictionary, entrance: Dictionary, un
 	var block := _drive_block(w, trip, entrance, unit)
 	if block == "":
 		trip.erase("queued")
+		trip.erase("wdrive")
 		_clear_wait(w, trip)
 		_order_to_eye(w, trip, unit)
 	else:
-		_say(w, trip, block)   # B-098: the words follow what it waits for now
+		_say(w, trip, _steady_words(trip, block))   # B-098: the words follow what it waits for now
+
+
+## B-104: the words of a queued vehicle follow its blocker, but "driving across the hall" returns only after the blocker has been seen driving at
+## WORDS_HOLD rechecks in a row, so a blocker that stops and starts does not make the text flip. "Goes first" is true whether the one in front
+## drives or stands, so it is shown at once. `wdrive` counts the rechecks; it is erased when the wait ends or the words change.
+static func _steady_words(trip: Dictionary, block: String) -> String:
+	if block != HALL_WAIT or String(trip.get("reason", "")) != HALL_WAIT_FIRST:
+		trip.erase("wdrive")
+		return block
+	var n := int(trip.get("wdrive", 0)) + 1
+	if n >= WORDS_HOLD:
+		trip.erase("wdrive")
+		return block
+	trip.wdrive = n
+	return HALL_WAIT_FIRST
 
 
 ## The words for a Waiting reason when the drive of an arriving vehicle (trip.unit, still in the link) from the eye to its bay would touch
@@ -1347,7 +1375,7 @@ static func _mouth_out_busy(w: SimWorld, trip: Dictionary, unit: Dictionary, flo
 			continue
 		var order: Dictionary = v.get("uorder", {})
 		var o := SimWorld.Network13.trip_of(w, int(v.id))
-		if not order.is_empty() or o.has("pend"):
+		if _drives(v, o):
 			return MOUTH_WAIT_MOVE if order.has("net13_clear") else MOUTH_WAIT_DRIVE
 		if o.is_empty():
 			return BORER_WAIT_OUT if SimWorld.Network13.busy(w, int(v.id)) else MOUTH_WAIT_EYE
@@ -1356,6 +1384,15 @@ static func _mouth_out_busy(w: SimWorld, trip: Dictionary, unit: Dictionary, flo
 		if (String(o.phase) == "to_portal" and int(o.portal) == pid and at.distance_to(eye) <= EYE_REACH) or int(o.id) < int(trip.id):
 			return MOUTH_WAIT_EYE
 	return ""
+
+
+## B-103: does the vehicle `v` (trip `o`, {} for none) drive now? An order counts, but a make-way order (`net13_way`) only while it moves: it has
+## not been planned yet, or its path is not empty. One whose path failed would be erased by the floor next tick and given again by _make_way.
+static func _drives(v: Dictionary, o: Dictionary) -> bool:
+	var order: Dictionary = v.get("uorder", {})
+	if order.has("net13_way") and String(order.get("phase", "")) != "plan" and (order.get("path", []) as Array).is_empty():
+		return o.has("pend")
+	return not order.is_empty() or o.has("pend")
 
 
 ## B-098 (A28): a started departure at its staging point owns its run to the eye. A queued trip vehicle standing where the gate looks
@@ -1378,8 +1415,10 @@ static func _make_way(w: SimWorld, trip: Dictionary, unit: Dictionary, floor: Di
 			continue
 		var at: Vector2 = v.get("ufp", Vector2(-99, -99))
 		if at.x > -50.0 and at.dot(out) < LANE_ZONE and at.distance_to(eye) < body_radius(v) + body_radius(unit):
-			v.uorder = {"type": "move", "floor_id": int(floor.id), "target": Floor11._home(entrance, floor, v, (floor.vehicles as Array).find(v)),
-				"path": [], "phase": "plan", "net13_clear": pid, "net13_way": int(o.id)}
+			var home: Vector2 = Floor11._home(entrance, floor, v, (floor.vehicles as Array).find(v))
+			if Floor11.find_path(floor, at, home, Floor11.is_vehicle(entrance, v)).is_empty():
+				continue   # B-103: it cannot get out; it stands and the gate does not count it (the floor would erase the order and it is given again)
+			v.uorder = {"type": "move", "floor_id": int(floor.id), "target": home, "path": [], "phase": "plan", "net13_clear": pid, "net13_way": int(o.id)}
 			U._track(w, entrance)
 
 
