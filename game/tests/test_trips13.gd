@@ -1569,6 +1569,9 @@ func test_save_and_load_during_a_lane_wait_and_while_an_idle_machine_drives_clea
 # ---------------------------------------------------------------- A25 (B-056, B-057): trip vehicles do not drive through each other
 const A25_WAIT := "Waiting: another vehicle is driving across the hall."
 const A25_WAIT_PORTAL := "Waiting at the portal: another vehicle is driving across the hall."
+## B-098 (dbg1): the same waits while the vehicle it yields to stands or waits and goes first (the words must be true).
+const A25_WAIT_FIRST := "Waiting: another vehicle goes first across the hall."
+const A25_WAIT_PORTAL_FIRST := "Waiting at the portal: another vehicle goes first across the hall."
 const A25_EPS := 0.001
 
 
@@ -1651,7 +1654,7 @@ func _hall_run(specs: Array, x0: int, stop_on_wait := false, limit := 6000, watc
 		if stop_on_wait:
 			for k in w.sys_state.network13.trips:
 				var r := String(w.sys_state.network13.trips[k].get("reason", ""))
-				waited = waited or r == A25_WAIT or r == A25_WAIT_PORTAL
+				waited = waited or r in [A25_WAIT, A25_WAIT_PORTAL, A25_WAIT_FIRST, A25_WAIT_PORTAL_FIRST]
 			if waited:
 				break
 		var all_sent := units.all(func(u): return u.sent or (u.unit.is_empty() and i > int(u.spec.get("s", u.spec.get("p", 0)))))
@@ -2143,7 +2146,8 @@ func test_a26_the_lane_gate_works_at_two_west_portals() -> void:
 # ---------------------------------------------------------------- fx26: A27 the view only reads, A28 one-lane mouth, A29 lift riders, A30 one queue, B-070
 ## The reasons of a vehicle that waits in a link only for the traffic at the eye (Trips13.TRAFFIC; written out so the file loads on old code).
 const A30_TRAFFIC := ["Waiting at the portal: a vehicle is turning in front of it.", "Waiting at the portal: a borer is working at the mouth.",
-	"Waiting at the portal: another vehicle is driving across the hall.", "Waiting at the portal: another vehicle is in the mouth."]
+	"Waiting at the portal: another vehicle is driving across the hall.", "Waiting at the portal: another vehicle is in the mouth.",
+	"Waiting at the portal: another vehicle goes first across the hall."]
 
 
 ## A27 (B-066): one match three times: alone, with the bunker view of B updating after every step (UnderFloorView._update_ring, as reva5's probe
@@ -2361,6 +2365,8 @@ func test_b085_a_departure_at_the_eye_waits_for_an_arrival_coming_out() -> void:
 
 ## B-092 (reva7 A-code-7 F1): an idle vehicle standing in the chamber beside the eye must not hold a departure at the eye for ever. The sim's
 ## own tick sends it home (A27); the departure goes, and "coming out" is never shown while no vehicle is coming out. Player orders only.
+## B-099 (reva8 F2): the departing vehicle really stands at the eye (within EYE_REACH) in both wings: in the north wing an order to the eye
+## itself ends 1.2 tiles off it, half a tile across the axis ends 0.7 off (dbg1 reach probe). "Standing at the portal eye" only while one does.
 func _b092_run(west: bool, gap: float) -> Dictionary:
 	var w := _world()
 	var s: Dictionary = _west_pair(w) if west else _pair(w)
@@ -2370,7 +2376,7 @@ func _b092_run(west: bool, gap: float) -> Dictionary:
 	var eye: Vector2 = Links13.eye(w, int(s.pa))
 	var out := Vector2(1, 0) if Trips13.portal_zone(w, int(s.pa)) == "w" else Vector2(0, 1)
 	var v2 := Understrike.park_practice_vehicle(w, s.a, fa, "ifv")
-	for pair in [[s.ifv, eye], [v2, eye + out * gap]]:
+	for pair in [[s.ifv, eye + Vector2(out.y, out.x) * 0.5], [v2, eye + out * gap]]:
 		w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(s.a.id), "bunker_unit_ids": [int(pair[0].id)], "floor_id": int(fa.id),
 			"order": "move", "target_x": (pair[1] as Vector2).x, "target_y": (pair[1] as Vector2).y})
 		w.run_ticks(600)
@@ -2378,7 +2384,7 @@ func _b092_run(west: bool, gap: float) -> Dictionary:
 	var idle: Dictionary = v2 if go == s.ifv else s.ifv
 	var idle_from: Vector2 = idle.ufp
 	w.submit(_send(w, s.a, go, s.b))
-	var r := {"w": w, "done_at": -1, "moved": false, "wrong": 0, "standing": 0, "at_eye": (go.ufp as Vector2).distance_to(eye) <= Trips13.EYE_REACH}
+	var r := {"w": w, "done_at": -1, "moved": false, "wrong": 0, "standing": 0, "standing_false": 0, "at_eye": (go.ufp as Vector2).distance_to(eye) <= Trips13.EYE_REACH}
 	for i in 1500:
 		w.step()
 		var net: Dictionary = w.sys_state.network13
@@ -2392,6 +2398,8 @@ func _b092_run(west: bool, gap: float) -> Dictionary:
 				r.wrong += 1
 			elif why == Trips13.MOUTH_WAIT_EYE:
 				r.standing += 1
+				if not _stands_at_eye(fa, eye, Floor11.find_unit(s.a, int(net.trips[id].unit_id))):
+					r.standing_false += 1
 		if (idle.ufp as Vector2).distance_to(idle_from) > 0.5:
 			r.moved = true
 		if net.trips.is_empty():
@@ -2410,6 +2418,122 @@ func test_b092_an_idle_vehicle_beside_the_eye_does_not_hold_a_departure() -> voi
 			check(int(r.done_at) > 0, "%s: the trip finished (done at t%d)" % [tag, int(r.done_at)])
 			check(bool(r.moved), "%s: the idle vehicle was sent out of the lane" % tag)
 			check_eq(int(r.wrong), 0, "%s: 'coming out of the portal' is never shown while none comes out" % tag)
+			check(bool(r.at_eye), "%s: the departing vehicle stood at the eye when it was sent (B-099)" % tag)
+			check_eq(int(r.standing_false), 0, "%s: 'standing at the portal eye' only while a vehicle stands there (%d ticks shown)" % [tag, int(r.standing)])
+
+
+## True when a vehicle other than `own` stands (no order) on `floor` within the two bodies' reach of the eye: what "a vehicle is standing at
+## the portal eye" says.
+func _stands_at_eye(floor: Dictionary, eye: Vector2, own: Dictionary) -> bool:
+	for v in floor.get("vehicles", []):
+		if int(v.id) != int(own.get("id", -1)) and (v.get("uorder", {}) as Dictionary).is_empty() \
+				and (v.ufp as Vector2).distance_to(eye) < Trips13.body_radius(v) + Trips13.body_radius(own) + 0.01:
+			return true
+	return false
+
+
+## B-098 (reva8 A-code-8 F1): departures parked in the eye area and sent in the same tick, player orders only. A28 gives the mouth to one at a
+## time by trip id; a vehicle in its way that does not own it is moved or does not count, so all finish. A floor holds two vehicles
+## (arrival_bays), so a third departure comes from B2 by the lift (A29). Cases: reva8's two (the near one at the eye in the west wing, staged
+## 1.2 off it in the north); two with the near one really at the eye; three (the two and a B2 rider); mixed (one at the eye, an idle IFV beside
+## it, a B2 rider and an arrival from B); mixed2 (reva8's two and an arrival from B). Words: "standing at the portal eye" only while one stands there; "driving across the hall" only while a
+## vehicle drives (an order, coming out of the ring or going into it) within the last HALL_RECHECK ticks (the queue looks every 5 ticks).
+const B098_DRIVE := ["Waiting: another vehicle is driving across the hall.", "Waiting at the portal: another vehicle is driving across the hall."]
+const B098_STAND := "Waiting: a vehicle is standing at the portal eye."
+
+
+func _b098_run(west: bool, kind: String, stop_at_way := false) -> Dictionary:
+	var w := _world()
+	var s: Dictionary = _west_pair(w) if west else _pair(w)
+	if s.is_empty():
+		return {}
+	var fa: Dictionary = s.a.understrike_floors[0]
+	var eye: Vector2 = Links13.eye(w, int(s.pa))
+	var out := Vector2(1, 0) if Trips13.portal_zone(w, int(s.pa)) == "w" else Vector2(0, 1)
+	var spots: Array = [eye + Vector2(out.y, out.x) * 0.5 if kind == "two_eye" else eye, eye + out * 1.2]
+	var units: Array = [s.ifv]
+	while units.size() < spots.size():
+		units.append(Understrike.park_practice_vehicle(w, s.a, fa, "ifv"))
+	for i in units.size():
+		if (units[i] as Dictionary).is_empty():
+			return {}
+		w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(s.a.id), "bunker_unit_ids": [int(units[i].id)], "floor_id": int(fa.id),
+			"order": "move", "target_x": (spots[i] as Vector2).x, "target_y": (spots[i] as Vector2).y})
+		w.run_ticks(600)
+	var idle: Dictionary = units.pop_back() if kind == "mixed" else {}
+	if kind == "three" or kind == "mixed":
+		var rider := Understrike.park_practice_vehicle(w, s.a, s.a.understrike_floors[1], "ifv")
+		if rider.is_empty():
+			return {}
+		units.append(rider)
+	var want := units.size()
+	for u in units:
+		w.submit(_send(w, s.a, u, s.b))
+	if kind == "mixed" or kind == "mixed2":
+		var ifv_b := Understrike.park_practice_vehicle(w, s.b, s.b.understrike_floors[0], "ifv")
+		w.submit(_send(w, s.b, ifv_b, s.a))
+		want += 1
+	var r := {"w": w, "done_at": -1, "sent": -1, "bad": [], "errors": [], "events": [], "start": w.tick, "idle_moved": false}
+	var idle_from: Vector2 = idle.get("ufp", Vector2.ZERO)
+	var drove := -100
+	for i in 1500:
+		_step(w, r.events, r.errors)
+		var net: Dictionary = w.sys_state.network13
+		if r.sent < 0:
+			r.sent = net.trips.size()
+		for e in [s.a, s.b]:
+			for f in e.understrike_floors:
+				for v in f.get("vehicles", []):
+					if not (v.get("uorder", {}) as Dictionary).is_empty():
+						drove = w.tick
+		for id in net.trips:
+			if net.trips[id].has("pend") or net.trips[id].has("entered"):
+				drove = w.tick
+		for id in net.trips:
+			var t: Dictionary = net.trips[id]
+			var why := String(t.get("reason", ""))
+			if why == B098_STAND and not _stands_at_eye(fa, eye, Floor11.find_unit(s.a, int(t.unit_id))):
+				r.bad.append("t%d trip %d: '%s' while none stands at the eye" % [w.tick, int(id), why])
+			elif why in B098_DRIVE and w.tick - drove > Trips13.HALL_RECHECK:
+				r.bad.append("t%d trip %d: '%s' while nothing drives" % [w.tick, int(id), why])
+		if not idle.is_empty() and (idle.ufp as Vector2).distance_to(idle_from) > 0.5:
+			r.idle_moved = true
+		if stop_at_way and fa.vehicles.any(func(v): return (v.get("uorder", {}) as Dictionary).has("net13_way")):
+			r.way = true
+			break
+		if net.trips.is_empty():
+			r.done_at = w.tick
+			break
+	r.want = want
+	var left := []
+	for id in w.sys_state.network13.trips:
+		var t: Dictionary = w.sys_state.network13.trips[id]
+		left.append("%d:%s/%s/%s" % [int(id), t.phase, t.get("stage", ""), t.get("reason", "")])
+	r.left = left
+	return r
+
+
+func test_b098_departures_parked_at_the_eye_and_sent_together_all_finish_with_true_words() -> void:
+	for west in [false, true]:
+		for kind in ["two", "two_eye", "three", "mixed", "mixed2"]:
+			var tag := "%s %s" % ["west" if west else "north", kind]
+			var r := _b098_run(west, kind)
+			if not check(not r.is_empty(), "%s: the vehicles were parked" % tag):
+				continue
+			check_eq(int(r.sent), int(r.want), "%s: every send was taken" % tag)
+			check(int(r.done_at) > 0, "%s: all trips finished within 1500 ticks (done at t%d, sent t%d, left %s)" % [tag, int(r.done_at), int(r.start), str(r.left)])
+			var bad: Array = r.bad
+			check_eq(bad.slice(0, 3), [], "%s: the waiting words are true (%d false ticks)" % [tag, bad.size()])
+			check_eq(r.errors, [], "%s: count_check empty every tick" % tag)
+			if kind == "mixed":
+				check(bool(r.idle_moved), "%s: the idle IFV beside the eye was sent out of the lane" % tag)
+
+
+## B-098: a queued vehicle driving out of a started one's way keeps that order and its trip through a save (the order is the only new state).
+func test_b098_save_and_load_while_a_queued_vehicle_makes_way() -> void:
+	var r := _b098_run(false, "two", true)
+	if check(not r.is_empty() and bool(r.get("way", false)), "north two: a queued vehicle was sent out of the way"):
+		_save_eq(r.w, "b098 way")
 
 
 func _waits_at_mouth(w: SimWorld) -> int:
