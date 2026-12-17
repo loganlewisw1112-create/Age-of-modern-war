@@ -28,11 +28,14 @@ const EYE_Z := 3.5     # m: the opening's centre above the floor (ring enlarged 
 const EYE_R := 5.6     # m: seal ring radius. The MB-10 passes whole: cutter r 4.1 centred 4.6 up (0.4 m clear), crawler corner (3.93, 0) 0.32 m clear;
 #                        the circle is cut by the floor, a chord 8.74 m wide, and the floor runs level into it (flat invert)
 const LEVI := Vector2(9.5, -4.43)   # model origin; yaw -PI/2 puts the cutter nose on the eye
-const PARK := Vector2(14.0, 2.6)    # the hall parking spot (service loop)
+const PARK := Vector2(14.0, 4.6)    # the hall parking spot (service loop), south of the gantry line: the way out clears its posts and the booms
 const GATE_X0 := 8.0   # the door passage through the hall wall (gate tiles; the wall is 1 tile deep)
 const GATE_X1 := 11.0
-const DEPART_PATH := [PARK, Vector2(10.4, 2.6), Vector2(9.0, 1.4), Vector2(9.0, -6.5), Vector2(9.0, -10.0)]
-const ARRIVE_PATH := [Vector2(10.0, -10.0), Vector2(10.0, 1.6), Vector2(11.4, 4.0), Vector2(15.4, 4.0), Vector2(15.8, 3.0), Vector2(15.0, 2.6), PARK]
+const DOOR_X := 9.5     # the door's axis (gate centre = the eye's axis): the APC (6 m wide) runs on it through the passage, the chamber and the bore
+# B-075: both service paths are one straight run on the door axis from the hall side of the gantry (y 3.2 / 5.4) to 12 / 10 tiles down the link,
+# so the APC is straight on the axis for the whole 4 m passage plus 1.5 tiles (6 m) either side before it turns (APC 8.5 m long).
+const DEPART_PATH := [PARK, Vector2(10.9, 4.6), Vector2(DOOR_X, 3.2), Vector2(DOOR_X, -12.0)]
+const ARRIVE_PATH := [Vector2(DOOR_X, -10.0), Vector2(DOOR_X, 5.4), Vector2(10.3, 6.2), Vector2(15.3, 6.2), Vector2(16.0, 5.5), Vector2(16.0, 5.3), Vector2(15.3, 4.6), PARK]
 const C_CONC := Color8(150, 146, 136)
 const C_WALL := Color8(206, 210, 206)
 const C_DESK := Color8(80, 88, 96)
@@ -641,18 +644,18 @@ static func path_pose(pts: Array, t: float) -> Dictionary:
 
 
 static func depart_pose() -> Dictionary:
-	# from the parking spot (facing west) round onto the west lane, north through the door into the link
+	# from the parking spot (facing west) round onto the door axis, north through the door into the link
 	if PH < 0.05:
 		return {"p": PARK, "yaw": PI}
 	if PH < 0.45:
-		return path_pose(DEPART_PATH, ss(0.05, 0.45, PH))
-	return {"p": Vector2(9.0, -10.0), "yaw": -PI / 2.0}
+		return path_pose(DEPART_PATH, ss(0.05, 0.41, PH))   # 0.41: frame 7 has it in the passage, frame 8 past the wall (never half over the rim)
+	return {"p": DEPART_PATH[-1], "yaw": -PI / 2.0}
 
 
 static func arrive_pose() -> Dictionary:
-	# out of the link on the east lane, a loop round the hall, into the parking spot facing west
+	# out of the link on the door axis, south past the gantry, a loop round the hall, into the parking spot facing west
 	if PH < 0.50:
-		return {"p": Vector2(10.0, -10.0), "yaw": PI / 2.0}
+		return {"p": ARRIVE_PATH[0], "yaw": PI / 2.0}
 	if PH < 0.95:
 		var u := 1.0 - (1.0 - (PH - 0.50) / 0.45) * (1.0 - (PH - 0.50) / 0.45)   # eases out: the hairpin into the spot is slow, so it turns through every facing
 		return path_pose(ARRIVE_PATH, u)

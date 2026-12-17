@@ -15,9 +15,9 @@ static func spec() -> Dictionary:
 		{"at": [9.5, 0.6, 0.2], "size": [430, 260], "frame": 8, "title": "LANE SIGNALS AND HEIGHT DETECTOR OVER THE APPROACH"},
 	]
 	s.strip = [
-		{"frame": 3, "text": "THE OUTBOUND LANE TURNS GREEN; THE APC PULLS OUT", "at": [11.0, 2.0, 0.2]},
-		{"frame": 10, "text": "THROUGH THE BLAST DOORS AND INTO THE LINK", "at": [9.0, -3.0, 0.2]},
-		{"frame": 19, "text": "THE INBOUND LANE TURNS GREEN; AN APC ARRIVES", "at": [10.0, -3.0, 0.2]},
-		{"frame": 27, "text": "IT LOOPS ROUND AND PARKS WHERE THE FIRST ONE STOOD", "at": [14.0, 3.0, 0.2]},
+		{"frame": 3, "text": "THE OUTBOUND LANE TURNS GREEN; THE APC PULLS OUT", "at": [11.0, 4.6, 0.2]},
+		{"frame": 10, "text": "THROUGH THE BLAST DOORS AND INTO THE LINK", "at": [9.5, -3.0, 0.2]},
+		{"frame": 19, "text": "THE INBOUND LANE TURNS GREEN; AN APC ARRIVES", "at": [9.5, -3.0, 0.2]},
+		{"frame": 27, "text": "IT LOOPS ROUND AND PARKS WHERE THE FIRST ONE STOOD", "at": [14.0, 4.6, 0.2]},
 	]
 	return s
