@@ -29,6 +29,9 @@ const HALF_LEN := {"a_mb_atlas": 2.35, "a_mb_leviathan": 3.7, "ifv": 0.95, "a_mb
 	"mbt": 1.1, "logistics_truck": 0.95, "a_old_tank": 1.0, "a_apc": 0.95, "a_cg_apc": 2.1}
 const CAUSE_WORDS := {"cave_in": "cave-in", "damage": "collapse"}
 const TRAPPED_WORDS := "Both ends of the tunnel are in enemy hands."   # A23
+const TRAPPED_ONE_DEAD_WORDS := "One end of the tunnel was destroyed and the other is in enemy hands."   # A24
+const LANE_ZONE := 0.5     # a vehicle with less than this along the portal's axis stands in the chamber or the door (the hall wall is at 0)
+const CLEAR_MARGIN := 3.0  # a cancelled vehicle within its own turning radius plus this of the lane drives itself home
 
 
 static func _net(w: SimWorld) -> Dictionary:
@@ -128,16 +131,30 @@ static func _open_for(w: SimWorld, link: Dictionary, fid: int) -> bool:
 	return int(_portal_entrance(w, int(link.a)).get("owner", -1)) == fid
 
 
-## A23 (B-036): the trip's unit is in a link and neither end bunker is its side's any more. It stands still, holds no bay and counts once for
-## its own side, as a vehicle stored in a captured bunker does (population by unit owner, no effect on defeat, which looks at HQs only).
+## A23, A24 (B-036, B-052): the trip's unit is in a link and no end bunker is its side's any more, an end being captured or destroyed. It stands
+## still, holds no bay and counts once for its own side, as a vehicle stored in a captured bunker does (population by unit owner, no effect on
+## defeat, which looks at HQs only). Both ends destroyed is not trapped: the link is gone and its own rules apply.
 static func trapped(w: SimWorld, trip: Dictionary, link: Dictionary) -> bool:
 	if link.is_empty():
 		return false
+	var captured := 0
 	for end in [int(link.a), int(link.b)]:
 		var entrance := _portal_entrance(w, end)
-		if entrance.is_empty() or int(entrance.owner) == int(trip.owner):
+		if entrance.is_empty():
+			continue
+		if int(entrance.owner) == int(trip.owner):
 			return false
-	return true
+		captured += 1
+	return captured > 0
+
+
+## The words for a trapped vehicle: both ends taken, or one destroyed and the other taken.
+static func _trapped_words(w: SimWorld, link: Dictionary) -> String:
+	var gone := 0
+	for end in [int(link.a), int(link.b)]:
+		if _portal_entrance(w, end).is_empty():
+			gone += 1
+	return TRAPPED_ONE_DEAD_WORDS if gone > 0 else TRAPPED_WORDS
 
 
 ## TRAPPED_WORDS when trip `trip_id` of side `fid` is trapped, else "" (Network13.validate_command: a cancel is refused with the true reason).
@@ -145,7 +162,8 @@ static func trapped_reason(w: SimWorld, trip_id: int, fid: int) -> String:
 	var trip: Dictionary = _net(w).trips.get(trip_id, {})
 	if trip.is_empty() or int(trip.owner) != fid or not (String(trip.phase) in LINK_PHASES or String(trip.phase) == "at_portal"):
 		return ""
-	return TRAPPED_WORDS if trapped(w, trip, _net(w).links.get(_leg_link(trip), {})) else ""
+	var link: Dictionary = _net(w).links.get(_leg_link(trip), {})
+	return _trapped_words(w, link) if trapped(w, trip, link) else ""
 
 
 ## Stand still in the link, saying why once, with no bay kept at the destination.
@@ -154,7 +172,7 @@ static func _stand_trapped(w: SimWorld, trip: Dictionary) -> void:
 	trip.phase = "held"
 	trip.wait_until = w.tick + _rule("CUT_WAIT_TICKS")
 	_release(w, trip)
-	_say(w, trip, TRAPPED_WORDS)
+	_say(w, trip, _trapped_words(w, _net(w).links.get(_leg_link(trip), {})))
 
 
 ## An end is ours again: drive to it, the destination first when both are (the old rules then settle it).
@@ -165,6 +183,17 @@ static func _leave_trapped(w: SimWorld, trip: Dictionary, link: Dictionary) -> v
 	trip.dir = 1 if end == int(link.b) else -1
 	trip.phase = "in_link" if _heading_out(trip, link) else "returning"
 	_say(w, trip, "")
+
+
+## A floor that cannot take a vehicle (A9): not in working order or raided. No vehicle comes out onto one by any path (A24).
+static func _floor_closed(floor: Dictionary) -> bool:
+	return not U.sector_operational(floor) or floor.has("raid")
+
+
+## Why a closed floor takes nothing: "B1 of Bunker 2 is held by the enemy" (a raid counts: B-055), or "is being restored".
+static func floor_closed_words(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> String:
+	var how := "is being restored" if not floor.has("occupied_by") and not floor.has("raid") else "is held by the enemy"
+	return "%s of %s %s" % [_b(entrance, int(floor.id)), _name(w, int(entrance.id)), how]
 
 
 ## The trip's bunker for events: where its current leg starts, else where it was sent from.
@@ -429,7 +458,7 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 	net.trips[id] = trip
 	_ensure_bay(w, trip, unit, int(entrance.id), route)
 	Floor11._dequeue(entrance, vid)
-	_order_to_eye(w, trip, unit)
+	_start_or_queue(w, trip, entrance, unit)
 	U._track(w, entrance)
 	w.emit("Network13TripStarted", {"building_id": int(entrance.id), "trip_id": id, "to": to})
 
@@ -442,7 +471,24 @@ static func _apply_cancel(w: SimWorld, trip: Dictionary, entrance: Dictionary) -
 		if not unit.is_empty():
 			Floor11._dequeue(entrance, int(unit.id))
 			unit.erase("uorder")
+			_clear_after_cancel(w, trip, entrance, unit)
 	_end(w, trip, "cancelled", "Trip cancelled.")
+
+
+## A24 (B-053): a vehicle cancelled while staging in front of its portal does not stay in the lane: it drives itself to its bay position.
+static func _clear_after_cancel(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit: Dictionary) -> void:
+	if String(trip.phase) != "to_portal" or not _net(w).portals.has(int(trip.portal)):
+		return
+	var pid := int(trip.portal)
+	var floor := Floor11.floor_of(entrance, unit)
+	if floor.is_empty() or int(floor.id) != int(_net(w).portals[pid].floor_id) or not unit.has("ufp"):
+		return
+	var eye := SimWorld.Network13.Links13.eye(w, pid)
+	var out := Vector2(1, 0) if portal_zone(w, pid) == "w" else Vector2(0, 1)
+	var at: Vector2 = unit.ufp
+	var gap := Geometry2D.get_closest_point_to_segment(at, eye, eye + out * (EMERGE_CLEAR + 4.4)).distance_to(at)
+	if gap < body_radius(unit) + CLEAR_MARGIN:
+		_send_clear(w, entrance, floor, unit, pid)
 
 
 ## Drive to the eye of the portal the current leg starts from, in two parts (B-026): first to a staging point on the tunnel axis
@@ -450,8 +496,14 @@ static func _apply_cancel(w: SimWorld, trip: Dictionary, entrance: Dictionary) -
 static func _order_to_eye(w: SimWorld, trip: Dictionary, unit: Dictionary) -> void:
 	var pid := int(trip.portal)
 	var eye := SimWorld.Network13.Links13.eye(w, pid)
-	var home := (unit.get("ufp", Vector2(-99, -99)) as Vector2).distance_to(eye) <= EYE_REACH \
-		and int(Floor11.floor_of(_portal_entrance(w, pid), unit).get("id", -1)) == int(_net(w).portals[pid].floor_id)
+	var on_floor := int(Floor11.floor_of(_portal_entrance(w, pid), unit).get("id", -1)) == int(_net(w).portals[pid].floor_id)
+	if not on_floor:   # A25: it rides the lift to the portal floor first and drives the hall only once that is clear (_start_or_queue)
+		trip.stage = "lift"
+		trip.erase("turn_until")
+		unit.uorder = {"type": "move", "floor_id": int(_net(w).portals[pid].floor_id), "target": Floor11.LIFT_LANDING, "path": [],
+			"phase": "plan", "net13_trip": int(trip.id)}
+		return
+	var home := (unit.get("ufp", Vector2(-99, -99)) as Vector2).distance_to(eye) <= EYE_REACH
 	trip.stage = "final" if home else "approach"   # already at the eye: nothing to turn for
 	trip.erase("turn_until")
 	unit.uorder = {"type": "move", "floor_id": int(_net(w).portals[pid].floor_id), "target": eye if home else approach_point(w, pid, unit),
@@ -631,6 +683,146 @@ static func _unit_gone(w: SimWorld, trip: Dictionary, entrance: Dictionary) -> v
 	_end(w, trip, "cancelled", "Sent to the surface.")
 
 
+# ---------------------------------------------------------------- the hall (A25, B-056, B-057): trip vehicles do not drive through each other
+const HALL_WAIT := "Waiting: another vehicle is driving across the hall."
+const HALL_WAIT_PORTAL := "Waiting at the portal: another vehicle is driving across the hall."
+const HALL_RECHECK := 5   # ticks between two looks at a hall wait (tick % 5 == id % 5)
+
+
+## Shortest distance between two paths (polylines; a single point is a path too). 0 when they cross.
+static func path_gap(a: Array, b: Array) -> float:
+	var best := INF
+	for i in maxi(1, a.size() - 1):
+		var p: Vector2 = a[i]
+		var q: Vector2 = a[mini(i + 1, a.size() - 1)]
+		for j in maxi(1, b.size() - 1):
+			var r: Vector2 = b[j]
+			var s: Vector2 = b[mini(j + 1, b.size() - 1)]
+			if Geometry2D.segment_intersects_segment(p, q, r, s) != null:
+				return 0.0
+			for pair in [[p, r, s], [q, r, s], [r, p, q], [s, p, q]]:
+				best = minf(best, Geometry2D.get_closest_point_to_segment(pair[0], pair[1], pair[2]).distance_to(pair[0]))
+	return best
+
+
+## `from`, then the waypoints of the floor's own path to `to` (the same search the vehicle will use).
+static func _drive_pts(floor: Dictionary, from: Vector2, to: Vector2) -> Array:
+	return [from] + Floor11.find_path(floor, from, to, true)
+
+
+## What a trip vehicle `v` still has to drive on `floor`, from where it stands: [] when it is not driving. A vehicle on its way to a portal
+## owns the run from its staging point to the eye too (it turns there and drives on); one driving out of the ring owns its pending order.
+static func _claim(w: SimWorld, floor: Dictionary, v: Dictionary, trip: Dictionary) -> Array:
+	var at: Vector2 = v.get("ufp", Vector2(-99, -99))
+	var order: Dictionary = v.get("uorder", {})
+	if not trip.is_empty() and String(trip.phase) == "to_portal":
+		var pid := int(trip.portal)
+		var eye := SimWorld.Network13.Links13.eye(w, pid)
+		var stage := String(trip.get("stage", ""))
+		if stage == "approach" or stage == "turn":
+			var stop := approach_point(w, pid, v)
+			return _drive_pts(floor, at, stop) + _drive_pts(floor, stop, eye).slice(1)
+		return _drive_pts(floor, at, eye)
+	if order.is_empty() and not trip.is_empty() and trip.has("pend"):
+		order = trip.pend
+	if order.is_empty() or not (order.has("net13_trip") or order.has("net13_clear")):
+		return []
+	var target: Vector2 = order.target if int(order.get("floor_id", floor.id)) == int(floor.id) else Floor11.LIFT_LANDING
+	return _drive_pts(floor, at, target)
+
+
+## True when the drive `pts` of `unit` (trip `trip`) would bring its body within reach of another trip vehicle on `floor`: one that is driving
+## (its whole remaining drive), or one waiting in its bay for its own turn. The lower trip id goes first among those waiting, so two
+## vehicles standing in each other's way never wait for each other; a vehicle still in a link has no body in the hall.
+static func _hall_conflict(w: SimWorld, floor: Dictionary, unit: Dictionary, trip: Dictionary, pts: Array) -> bool:
+	var trips: Dictionary = _net(w).trips
+	var by_unit := {}
+	for id in _sorted(trips):
+		by_unit[int(trips[id].unit_id)] = trips[id]
+	var mine := body_radius(unit)
+	for v in floor.get("vehicles", []):
+		var at: Vector2 = v.get("ufp", Vector2(-99, -99))
+		if int(v.id) == int(unit.id) or at.x < -50.0:
+			continue
+		var other: Dictionary = by_unit.get(int(v.id), {})
+		if other.is_empty() and not (v.get("uorder", {}) as Dictionary).has("net13_clear"):
+			continue
+		var claim: Array
+		if bool(other.get("queued", false)):
+			if bool(trip.get("queued", false)) and int(trip.id) < int(other.id):
+				continue
+			claim = [at]
+		else:
+			claim = _claim(w, floor, v, other)
+		if not claim.is_empty() and path_gap(pts, claim) < mine + body_radius(v):
+			return true
+	return false
+
+
+## True when the whole drive of a vehicle standing on the portal floor (to its staging point, then to the eye) is clear of the others.
+static func _drive_clear(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit: Dictionary) -> bool:
+	var floor := Floor11.floor_of(entrance, unit)
+	var pid := int(trip.portal)
+	var eye := SimWorld.Network13.Links13.eye(w, pid)
+	var at: Vector2 = unit.get("ufp", Vector2(-99, -99))
+	if floor.is_empty() or int(floor.id) != int(_net(w).portals[pid].floor_id) or at.distance_to(eye) <= EYE_REACH:
+		return true
+	return not _hall_conflict(w, floor, unit, trip, _next_drive(w, floor, at, pid, unit))
+
+
+## What a vehicle standing at `at` on `floor` drives to reach portal `pid`: to its staging point, then the eye; or only to the lift when
+## the portal is on another floor (the rest is gated once it is on the portal floor).
+static func _next_drive(w: SimWorld, floor: Dictionary, at: Vector2, pid: int, unit: Dictionary) -> Array:
+	if int(_net(w).portals[pid].floor_id) != int(floor.id):
+		return _drive_pts(floor, at, Floor11.LIFT_LANDING)
+	var eye := SimWorld.Network13.Links13.eye(w, pid)
+	var stop := approach_point(w, pid, unit)
+	return _drive_pts(floor, at, stop) + _drive_pts(floor, stop, eye).slice(1)
+
+
+## HALL_WAIT_PORTAL when the vehicle (still in the link, at the eye of portal `end`) would touch another trip vehicle driving from there to
+## portal `pid` of the same bunker; "" when it is clear.
+static func _next_busy(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: Dictionary, end: int, pid: int) -> String:
+	Floor11._ensure_positions(entrance)
+	var unit: Dictionary = trip.unit
+	return HALL_WAIT_PORTAL if _hall_conflict(w, floor, unit, trip, _next_drive(w, floor, SimWorld.Network13.Links13.eye(w, end), pid, unit)) else ""
+
+
+## Gives the order to drive to the eye now, or keeps the vehicle where it stands (queued) until the hall is clear of the drives it would touch.
+static func _start_or_queue(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit: Dictionary) -> void:
+	Floor11._ensure_positions(entrance)   # a vehicle parked this tick has no place yet
+	if _drive_clear(w, trip, entrance, unit):
+		trip.erase("queued")
+		_order_to_eye(w, trip, unit)
+		return
+	trip.queued = true
+	_say(w, trip, HALL_WAIT)
+
+
+static func _tick_queued(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit: Dictionary) -> void:
+	if not (unit.get("uorder", {}) as Dictionary).is_empty():   # the player gave it an order meanwhile
+		_end(w, trip, "cancelled", "New orders given.")
+		return
+	if w.tick % HALL_RECHECK == int(trip.id) % HALL_RECHECK and _drive_clear(w, trip, entrance, unit):
+		trip.erase("queued")
+		_clear_wait(w, trip)
+		_order_to_eye(w, trip, unit)
+
+
+## The words for a Waiting reason when the drive of an arriving vehicle (trip.unit, still in the link) from the eye to its bay would touch
+## another trip vehicle's drive or one waiting in its bay; "" when it is clear.
+static func _hall_busy(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: Dictionary, end: int) -> String:
+	var unit: Dictionary = trip.unit
+	Floor11._ensure_positions(entrance)
+	var eye := SimWorld.Network13.Links13.eye(w, end)
+	var r: Dictionary = trip.get("reserve", {})
+	var i := (floor.get("vehicles", []) as Array).size()
+	var target: Vector2 = Floor11.BAYS[i % Floor11.BAYS.size()] + Vector2(0, float(i / Floor11.BAYS.size()) * 1.2)
+	if not r.is_empty() and int(r.entrance) == int(entrance.id) and int(r.floor_id) != int(floor.id):
+		target = Floor11.LIFT_LANDING
+	return HALL_WAIT_PORTAL if _hall_conflict(w, floor, unit, trip, _drive_pts(floor, eye, target)) else ""
+
+
 # ---------------------------------------------------------------- the mouth (B-026): the way a vehicle drives through the ring
 ## Zone of a portal wing: "n" behind the north wall (the tunnel runs along +y, out of the mouth), "w" behind the west wall (+x).
 static func portal_zone(w: SimWorld, portal_id: int) -> String:
@@ -706,7 +898,8 @@ static func tick(w: SimWorld) -> void:
 			"in_link", "returning": _tick_move(w, trip)
 			"held": _tick_held(w, trip)
 			"at_portal":
-				if w.tick % RECHECK_TICKS == int(trip.id) % RECHECK_TICKS:
+				var every := HALL_RECHECK if String(trip.get("reason", "")) == HALL_WAIT_PORTAL else RECHECK_TICKS
+				if w.tick % every == int(trip.id) % every:
 					_settle(w, trip)
 			"to_bay": _tick_to_bay(w, trip)
 
@@ -721,6 +914,13 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 	var eye := SimWorld.Network13.Links13.eye(w, int(trip.portal))
 	var at_eye := int(Floor11.floor_of(entrance, unit).get("id", -1)) == int(pfloor.id) \
 		and (unit.get("ufp", Vector2(-99, -99)) as Vector2).distance_to(eye) <= EYE_REACH
+	if trip.get("queued", false):   # A25: waiting in its bay for the hall
+		_tick_queued(w, trip, entrance, unit)
+		return
+	if String(trip.get("stage", "")) == "lift" and (unit.get("uorder", {}) as Dictionary).is_empty() \
+			and int(Floor11.floor_of(entrance, unit).get("id", -1)) == int(pfloor.id):   # off the lift: now the hall
+		_start_or_queue(w, trip, entrance, unit)
+		return
 	if not at_eye and _approach_step(w, trip, unit, pfloor):
 		return
 	var order: Dictionary = unit.get("uorder", {})
@@ -751,21 +951,30 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 			var far_name := _name(w, int(net.portals.get(far, {}).get("bunker", trip.to)))
 			if String(trip.get("dead_name", "")) != "":
 				far_name = String(trip.dead_name)   # the record of a destroyed bunker is gone
-			_end(w, trip, "cancelled", "The link to %s is %s." % [far_name if far_name != "" else "the other bunker", _state_words(w, link)])
+			_end(w, trip, "cancelled", _no_link_words(w, trip, entrance, link, far_name))
 			return
 		trip.route = route
 		trip.leg = 0
 		var first := _end_at(w, net.links[int(route[0])], int(entrance.id))
 		if first != int(trip.portal):   # another portal of this bunker: drive there
 			trip.portal = first
-			_order_to_eye(w, trip, unit)
-			_clear_wait(w, trip)
+			_start_or_queue(w, trip, entrance, unit)
+			if not trip.get("queued", false):
+				_clear_wait(w, trip)
 			return
 		link = net.links[int(route[0])]
 	if _link_load(w, int(link.id)) >= _rule("LINK_CAPACITY"):
 		_say(w, trip, "The link is full: waiting at the portal.")
 		return
 	_enter(w, trip, entrance, pfloor, unit, link)
+
+
+## B-055: the ended trip names both bunkers when both were taken, else says what is wrong with the link.
+static func _no_link_words(w: SimWorld, trip: Dictionary, entrance: Dictionary, link: Dictionary, far_name: String) -> String:
+	var far := _portal_entrance(w, _other_end(link, int(trip.portal))) if not link.is_empty() else {}
+	if int(entrance.owner) != int(trip.owner) and not far.is_empty() and int(far.owner) != int(trip.owner):
+		return "Both bunkers were taken by the enemy: %s and %s." % [_name(w, int(entrance.id)), _name(w, int(far.id))]
+	return "The link to %s is %s." % [far_name if far_name != "" else "the other bunker", _state_words(w, link)]
 
 
 static func _state_words(w: SimWorld, link: Dictionary) -> String:
@@ -850,23 +1059,52 @@ static func _tick_held(w: SimWorld, trip: Dictionary) -> void:
 		_say(w, trip, "Turned back again: %s." % why, "Network13TripReturning")
 
 
-## A22: a vehicle coming out of the mouth must not drive through one that is turning or waiting in the portal's chamber or door. Returns the
-## words for a Waiting reason, or "" when the lane from the eye to the hall wall is clear of every other vehicle on a trip to this portal.
+## A22, A24 (B-053): a vehicle coming out of the mouth must not drive through any other vehicle standing in the portal's chamber or door
+## (whether it is on a trip or not), nor through one turning or waiting for this portal in the hall. Returns the words for a Waiting reason,
+## or "" when the lane from the eye to the hall wall is clear. A vehicle standing idle in the lane with no trip is sent home: it must never
+## block a portal for ever.
 static func _lane_busy(w: SimWorld, floor: Dictionary, end: int, unit: Dictionary) -> String:
 	var eye := SimWorld.Network13.Links13.eye(w, end)
 	var out := Vector2(1, 0) if portal_zone(w, end) == "w" else Vector2(0, 1)
 	var far := eye + out * (EMERGE_CLEAR + 4.4)   # to the hall wall: the chamber is 6 tiles deep, the eye 0.8 from its back face
 	var trips: Dictionary = _net(w).trips
+	var on_trip := {}    # unit id -> true: on some trip
+	var staging := {}    # unit id -> true: on its way to this portal
 	for id in _sorted(trips):
 		var other: Dictionary = trips[id]
-		if String(other.phase) != "to_portal" or int(other.unit_id) == int(unit.id):
+		on_trip[int(other.unit_id)] = true
+		if String(other.phase) == "to_portal" and int(other.portal) == end:
+			staging[int(other.unit_id)] = true
+	var busy := ""
+	var working := false
+	for v in (floor.get("vehicles", []) as Array).duplicate():
+		var at: Vector2 = v.get("ufp", Vector2(-99, -99))
+		if int(v.id) == int(unit.id) or int(v.get("ufloor", floor.id)) != int(floor.id) or at.x < -50.0:
 			continue
-		for v in floor.get("vehicles", []):
-			if int(v.id) == int(other.unit_id) and int(other.portal) == end:
-				var gap := Geometry2D.get_closest_point_to_segment(v.get("ufp", Vector2(-99, -99)), eye, far).distance_to(v.get("ufp", Vector2(-99, -99)))
-				if gap < body_radius(v) + body_radius(unit):
-					return "Waiting at the portal: a vehicle is turning in front of it."
-	return ""
+		var clearing := int(v.get("uorder", {}).get("net13_clear", -1)) == end
+		var idle := not on_trip.has(int(v.id)) and (v.get("uorder", {}) as Dictionary).is_empty()
+		var in_zone := at.dot(out) < LANE_ZONE
+		if not (staging.has(int(v.id)) or clearing or in_zone):
+			continue
+		var gap := Geometry2D.get_closest_point_to_segment(at, eye, far).distance_to(at)
+		if gap >= body_radius(v) + body_radius(unit):
+			continue
+		if SimWorld.Network13.busy(w, int(v.id)) and not on_trip.has(int(v.id)):   # a borer standing at the mouth on a link job: never moved off it
+			working = true
+		elif idle and in_zone:
+			_send_clear(w, _portal_entrance(w, end), floor, v, end)
+		busy = "Waiting at the portal: a vehicle is turning in front of it."
+	return "Waiting at the portal: a borer is working at the mouth." if working else busy
+
+
+## The vehicle drives home (its own bay position on this floor) out of the lane of portal `end`; the order says why, so the lane counts it
+## until it is clear.
+static func _send_clear(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, end: int) -> void:
+	if entrance.is_empty():
+		return
+	unit.uorder = {"type": "move", "floor_id": int(floor.id), "target": Floor11._home(entrance, floor, unit, (floor.vehicles as Array).find(unit)),
+		"path": [], "phase": "plan", "net13_clear": end}
+	U._track(w, entrance)
 
 
 ## The trip reached the end of its link (pos at 0 or length * 1000).
@@ -888,11 +1126,12 @@ static func _at_end(w: SimWorld, trip: Dictionary, link: Dictionary) -> void:
 	if int(entrance.owner) != int(trip.owner):
 		_hold(w, trip, "Waiting: %s is in enemy hands." % _name(w, int(entrance.id)))
 		return
-	if not U.sector_operational(floor) or floor.has("raid"):   # A9
-		var how := "is being restored" if not floor.has("occupied_by") and not floor.has("raid") else "is held by the enemy"
-		_hold(w, trip, "Waiting: %s of %s %s." % [_b(entrance, int(floor.id)), _name(w, int(entrance.id)), how])
+	if _floor_closed(floor):   # A9
+		_hold(w, trip, "Waiting: %s." % floor_closed_words(w, entrance, floor))
 		return
 	var busy := _lane_busy(w, floor, end, trip.unit) if String(trip.phase) == "in_link" else ""
+	if busy == "" and String(trip.phase) == "in_link" and int(portal.bunker) == int(trip.to):
+		busy = _hall_busy(w, trip, entrance, floor, end)   # A25: its drive to the bay must not touch another trip vehicle's
 	if busy != "":
 		trip.portal = end
 		trip.phase = "at_portal"
@@ -902,7 +1141,8 @@ static func _at_end(w: SimWorld, trip: Dictionary, link: Dictionary) -> void:
 	if String(trip.phase) == "in_link" and int(portal.bunker) == int(trip.to):
 		_arrive(w, trip, entrance, floor, end)
 		return
-	if String(trip.phase) == "in_link" and int(trip.leg) + 1 < (trip.route as Array).size():
+	if String(trip.phase) == "in_link" and int(trip.leg) + 1 < (trip.route as Array).size() \
+			and _next_busy(w, trip, entrance, floor, end, _end_at(w, net.links[int((trip.route as Array)[int(trip.leg) + 1])], int(entrance.id))) == "":
 		trip.leg = int(trip.leg) + 1   # an intermediate bunker: out at this eye, on to the next leg's portal
 		_exit(w, trip, entrance, floor, end)
 		trip.portal = _end_at(w, net.links[_leg_link(trip)], int(entrance.id))
@@ -947,7 +1187,7 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 	if trapped(w, trip, link):   # A23: no end of its own; it stays at the portal it reached
 		trip.trapped = true
 		_release(w, trip)
-		_say(w, trip, TRAPPED_WORDS)
+		_say(w, trip, _trapped_words(w, link))
 		return
 	trip.erase("trapped")
 	if int(entrance.owner) != int(trip.owner):   # this end was captured: back into the link toward our own end
@@ -963,12 +1203,21 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 			_release(w, trip)   # shut in: no bay is kept at the destination meanwhile
 			_say(w, trip, "Waiting at the portal: %s is in enemy hands." % _name(w, here))
 		return
+	if _floor_closed(floor):   # A24 (B-051): nothing comes out onto a raided floor; a closed portal floor has no usable link either
+		trip.arriving = arriving
+		_say(w, trip, "Waiting at the portal: %s." % floor_closed_words(w, entrance, floor))
+		return
 	var busy := _lane_busy(w, floor, here_portal, unit)
 	if busy != "":
 		trip.arriving = arriving
 		_say(w, trip, busy)
 		return
 	if arriving:   # it was held at the mouth of its own destination: its bay is still reserved
+		var hall := _hall_busy(w, trip, entrance, floor, here_portal)
+		if hall != "":
+			trip.arriving = true
+			_say(w, trip, hall)
+			return
 		_arrive(w, trip, entrance, floor, here_portal)
 		return
 	var route := find_route(w, here, int(trip.to))
@@ -987,12 +1236,22 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 			trip.phase = "at_portal"
 			_say(w, trip, "The link is full: waiting at the portal.")
 			return
+		var across := _next_busy(w, trip, entrance, floor, here_portal, first)   # A25: not through another trip vehicle on the way
+		if across != "":
+			trip.phase = "at_portal"
+			_say(w, trip, across)
+			return
 		_exit(w, trip, entrance, floor, here_portal)   # another portal of this bunker: drive across the floors to it
 		trip.portal = first
 		trip.phase = "to_portal"
 		_order_to_eye(w, trip, unit)
 		_hold_emerge(w, trip, unit, here_portal)
 		_say(w, trip, "")
+		return
+	var hall_words := _hall_busy(w, trip, entrance, floor, here_portal)
+	if hall_words != "":
+		trip.phase = "at_portal"
+		_say(w, trip, hall_words)
 		return
 	var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit))
 	if bay.is_empty() or not _reserve(w, trip, entrance, bay, _bays(unit)):
@@ -1015,7 +1274,8 @@ static func _arrive(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: 
 	if ok:
 		var held := U._floor(entrance, int(r.floor_id))
 		ok = not held.is_empty() and U.sector_operational(held) and not held.has("raid") \
-			and (_lift_ok(unit) or int(held.id) == int(floor.id))
+			and (_lift_ok(unit) or int(held.id) == int(floor.id)) \
+			and U.bays_used(held) + Floor11.reserved_bays(held) <= Floor11.arrival_bays(held)   # the hold was taken by something that ignores it
 	if not ok:
 		_release(w, trip)
 		var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit))

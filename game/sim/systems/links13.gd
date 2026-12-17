@@ -67,7 +67,22 @@ static func _busy(w: SimWorld, unit_id: int, link: Dictionary) -> bool:
 
 
 # ---------------------------------------------------------------- orders (C5)
+const NOT_BORED_BY_YOU := "That tunnel was bored by another side: a capture does not hand over its link."   # A23
+
+
+## A24 (B-052 follow-up): the link an order names belongs to another side (a captured end hands over nothing).
+static func _foreign(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> bool:
+	var net := _net(w)
+	var lid := int(cmd.get("link_id", -1))
+	if String(cmd.type) == "network13_connect":
+		lid = int(net.portals.get(int(cmd.get("portal_id", -1)), {}).get("link", -1))
+	var link: Dictionary = net.links.get(lid, {})
+	return not link.is_empty() and link.has("owner") and int(link.owner) != int(entrance.owner)
+
+
 static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
+	if _foreign(w, cmd, entrance):
+		return NOT_BORED_BY_YOU
 	match String(cmd.type):
 		"network13_connect":
 			return _validate_connect(w, cmd, entrance)
@@ -538,7 +553,10 @@ static func eye(w: SimWorld, portal_id: int) -> Vector2:
 	var work := Works.find_work(floor, portal_id) if not floor.is_empty() else {}
 	if work.is_empty():
 		return Vector2(-1, -1)
-	return Vector2(Works.rect_of(work).position) + (Content13.template(PORTAL).bay as Vector2)
+	var bay: Vector2 = Content13.template(PORTAL).bay
+	if Vector2i(work.origin).y >= 0:   # A26: a west wing is the north wing with x and y swapped (Trips13.portal_zone "w")
+		bay = Vector2(bay.y, bay.x)
+	return Vector2(Works.rect_of(work).position) + bay
 
 
 ## Surface route between two entrance cells (C6, A17): a 4-connected integer line drawn from the lesser cell (x, then y)

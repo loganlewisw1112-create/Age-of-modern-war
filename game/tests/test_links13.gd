@@ -8,6 +8,7 @@ const Construction = preload("res://sim/systems/construction.gd")
 const SaveSystem = preload("res://sim/save_system.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
 
 const LEVIATHAN := "a_mb_leviathan"
 const ATLAS := "a_mb_atlas"
@@ -650,3 +651,60 @@ func test_a_link_is_usable_only_for_the_side_that_bored_it() -> void:
 	check(not Links13.usable(w, link), "another Human A side holding both ends does not")
 	link.owner = 1
 	check(Links13.usable(w, link), "a link that side bored itself works (control)")
+
+
+# ---------------------------------------------------------------- A24: an arrival and a borer working at the same mouth
+## An Atlas lines an open link from B's portal while (when `arrival`) an IFV is sent from A to B. Returns {lined_at, waits, overlap, moved,
+## trip_done, errors, atlas_floor_pos_at_lined}.
+func _lining_run(arrival: bool) -> Dictionary:
+	var s := _scene()
+	if s.is_empty() or int(s.pa) < 0 or int(s.pb) < 0:
+		return {}
+	var w: SimWorld = s.w
+	var link := _open_link(s)
+	var atlas := Understrike.park_practice_vehicle(w, s.b, s.b.understrike_floors[0], ATLAS)
+	var ifv := Understrike.park_practice_vehicle(w, s.a, s.a.understrike_floors[0], "ifv")
+	w.factions[0].stock["timber"] = 50
+	do_cmd(w, 0, _cmd("network13_line_link", s.b, {"link_id": int(link.id), "vehicle_id": int(atlas.id)}))
+	if arrival:
+		do_cmd(w, 0, {"type": "network13_send_vehicle", "issuer": 0, "building_id": int(s.a.id), "vehicle_id": int(ifv.id), "to_bunker": int(s.b.id)})
+	var out := {"lined_at": -1, "waits": [], "overlap": 0.0, "trip_done": false, "errors": [], "atlas_moved": 0.0, "arrived_at": -1}
+	var eye := Links13.eye(w, int(s.pb))
+	var floor_b: Dictionary = s.b.understrike_floors[0]
+	var worked := false
+	for i in 4000:
+		w.step()
+		for ev in w.events:
+			if String(ev.type) == "Network13LinkLined" and int(out.lined_at) < 0:
+				out.lined_at = w.tick
+			if String(ev.type) == "Network13TripWaiting":
+				(out.waits as Array).append(String(ev.reason))
+			if String(ev.type) == "Network13TripArrived" and int(out.arrived_at) < 0:
+				out.arrived_at = w.tick
+		out.errors.append_array(Network13.count_check(w))
+		if int(out.lined_at) < 0 and (floor_b.vehicles as Array).has(atlas) and (atlas.get("ufp", Vector2(-99, -99)) as Vector2).distance_to(eye) < 1.0:
+			worked = true
+		elif worked and int(out.lined_at) < 0:
+			out.atlas_moved = maxf(float(out.atlas_moved), (atlas.get("ufp", Vector2.ZERO) as Vector2).distance_to(eye))
+		if arrival and (floor_b.vehicles as Array).has(atlas) and (floor_b.vehicles as Array).has(ifv):
+			var over := Trips13.body_radius(atlas) + Trips13.body_radius(ifv) - (atlas.ufp as Vector2).distance_to(ifv.ufp)
+			if int(out.lined_at) < 0:
+				out.overlap = maxf(float(out.overlap), over)
+		if int(out.lined_at) >= 0 and w.sys_state.network13.trips.is_empty():
+			out.trip_done = true
+			break
+	return out
+
+
+func test_an_arrival_waits_for_a_borer_lining_at_its_mouth_and_never_drives_through_it() -> void:
+	var with := _lining_run(true)
+	var without := _lining_run(false)
+	if not check(not with.is_empty() and not without.is_empty(), "scene"):
+		return
+	check(int(without.lined_at) > 0, "the lining finishes with no arrival (tick %d)" % int(without.lined_at))
+	check_eq(int(with.lined_at), int(without.lined_at), "the lining finishes on the same tick with an arrival")
+	check((with.waits as Array).has("Waiting at the portal: a borer is working at the mouth."), "the arrival says why it waits: %s" % str(with.waits))
+	check(float(with.overlap) <= 0.0, "the arrival never drives through the machine (overlap %.2f tiles)" % float(with.overlap))
+	check(float(with.atlas_moved) < 0.5, "the Atlas is never moved off its work (%.2f tiles)" % float(with.atlas_moved))
+	check(bool(with.trip_done) and int(with.arrived_at) >= int(with.lined_at), "the arrival comes out once the lining is done (arrived %d, lined %d)" % [int(with.arrived_at), int(with.lined_at)])
+	check_eq(with.errors, [], "count check clean with the arrival")

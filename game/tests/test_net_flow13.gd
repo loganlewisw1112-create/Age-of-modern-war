@@ -373,8 +373,8 @@ func test_r16_two_vehicles_on_opposite_sides_of_one_cut_with_a_save() -> void:
 	if not check_eq((s.bunkers as Array).size(), 3, "three bunkers"):
 		return
 	var w: SimWorld = s.w
-	var a: Dictionary = s.bunkers[0]
-	var b: Dictionary = s.bunkers[1]
+	var a: Dictionary = s.bunkers[1]
+	var b: Dictionary = s.bunkers[2]
 	var lid := _connect_open(w, a, b)
 	if lid < 0:
 		return

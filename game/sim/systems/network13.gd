@@ -304,16 +304,24 @@ static func bay_refusal(w: SimWorld, to: int, portal_floor_id: int, unit: Dictio
 	var bays := Trips13._bays(unit)
 	var lift_ok := Trips13._lift_ok(unit)
 	var best := 0
+	var closed: Array[String] = []   # B-055: floors it could use that are raided or being restored are named, not counted as full
 	for floor in dest.get("understrike_floors", []):
-		if (int(floor.id) != portal_floor_id and not lift_ok) or not U.sector_operational(floor) or floor.has("raid"):
+		if int(floor.id) != portal_floor_id and not lift_ok:
+			continue
+		if Trips13._floor_closed(floor):
+			closed.append(Trips13.floor_closed_words(w, dest, floor))
 			continue
 		best = maxi(best, Floor11.arrival_free(floor) - int(taken.get(int(floor.id), 0)))
 	if best >= bays:
 		return ""
-	var free := "no free vehicle bay" if best <= 0 else "%d free vehicle bay%s" % [best, "" if best == 1 else "s"]
+	var free := ("no usable vehicle bay" if not closed.is_empty() else "no free vehicle bay") if best <= 0 \
+		else "%d free vehicle bay%s" % [best, "" if best == 1 else "s"]
 	var where := "" if lift_ok else " on %s, its portal floor" % Trips13._b(dest, portal_floor_id)
 	var need := "" if best <= 0 else " The %s needs %d." % [Content.unit(String(unit.def)).get("name", unit.def), bays]
-	return "%s has %s%s.%s" % [bunker_name(w, to), free, where, need]
+	var why := ""
+	for words in closed:
+		why += " %s." % words
+	return "%s has %s%s.%s%s" % [bunker_name(w, to), free, where, need, why]
 
 
 # ---------------------------------------------------------------- count-once checker (C4, A6, A8, A18)
