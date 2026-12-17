@@ -95,8 +95,10 @@ var _tex: Dictionary = {}
 var _props: Dictionary = {}
 var _tiles: Dictionary = {}
 var _loaded := false
+var _floor_layer: Node2D   # B-086: the floor pass (floor, markings, ground decals), drawn behind the light pools
 var _glows: Node2D
 var _labels: Node2D
+var _ci: CanvasItem = self   # where the floor-pass helpers draw: _floor_layer inside its own draw, else this view
 var _drag_from = null
 var _drag_now := Vector2.ZERO
 var _units: Array = []   # last drawn: [{id, rect (screen), unit}]
@@ -124,7 +126,10 @@ const FF_BUDGET_USEC := 2000   # B-080: main-thread time a frame gives to starti
 const FF_RUNNING := 8          # rebuilds on the worker pool at once (a floor's vehicles turning together finish in about two frames)
 const FF_QUEUE := 96           # rebuilds waiting; a picture wanted now goes first, prefetch is dropped when full
 var _ff_queue: Array = []      # [[texture, view scale]] waiting
-var _ff_running: Array = []    # _ff_job dicts (+ task id) on the worker pool
+var _ff_running: Array = []    # _ff_job dicts on the worker pool (never changed once the task starts)
+var _ff_tasks: Dictionary = {}   # B-083: job id -> WorkerThreadPool task id; main thread only, the worker never sees it
+var _ff_seq := 0
+var _ff_waited: Array = []     # task ids waited on, in order (tests: each exactly once)
 var _ff_pending: Dictionary = {}   # cache key -> true: queued or running
 var _ff_units: Dictionary = {}     # unit id -> true: its built frames were queued since this floor was entered
 var ff_usec := 0               # floor-frame work on the main thread since the last _pump_floor_frames, that call included (tests, cost)
@@ -132,12 +137,20 @@ var ff_usec := 0               # floor-frame work on the main thread since the l
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# B-086: draw order is floor layer, light pools, then this view (lips, orders, units, walls, props), then labels.
+	# The additive pools light the floor and what is painted on it, never a unit, wall or prop standing over it.
+	_floor_layer = Node2D.new()
+	_floor_layer.name = "Floor"
+	_floor_layer.show_behind_parent = true
+	_floor_layer.draw.connect(_draw_floor_pass)
+	add_child(_floor_layer)
 	_glows = Node2D.new()
 	_glows.name = "Lights"
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_glows.material = mat
 	_glows.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_glows.show_behind_parent = true
 	_glows.draw.connect(_draw_lights)
 	add_child(_glows)
 	_labels = Node2D.new()
@@ -360,6 +373,7 @@ func _process(delta: float) -> void:
 	_update_hover()
 	_pump_floor_frames()
 	queue_redraw()
+	_floor_layer.queue_redraw()
 	_glows.queue_redraw()
 	_labels.queue_redraw()
 
@@ -572,7 +586,7 @@ func _portal_items(items: Array, dark: Color) -> void:
 func _draw_portals(floor: Dictionary) -> void:
 	var dark := _dim(floor)
 	for i in _portals:
-		_portal13.draw_ground(self, i, dark)
+		_portal13.draw_ground(_ci, i, dark)
 
 
 # ---------------------------------------------------------------- dug works (corridors, wings, stairways)
@@ -648,11 +662,11 @@ func _cell_points(c: Vector2i, inset: float = 0.06) -> PackedVector2Array:
 func _outline_cell(c: Vector2i, col: Color, width: float = 1.5) -> void:
 	var p := _cell_points(c)
 	p.append(p[0])
-	draw_polyline(p, col, width)
+	_ci.draw_polyline(p, col, width)
 
 
 func _fill_cell(c: Vector2i, col: Color) -> void:
-	draw_colored_polygon(_cell_points(c, 0.0), col)
+	_ci.draw_colored_polygon(_cell_points(c, 0.0), col)
 
 
 func _mouse_cell(m: Vector2) -> Vector2i:
@@ -870,8 +884,8 @@ func _draw_dig_marks(floor: Dictionary) -> void:
 			var a: Vector2 = c + corners[k]
 			var b: Vector2 = a.lerp(c + corners[(k + 1) % 4], 0.25)
 			var p: Vector2 = a.lerp(c + corners[(k + 3) % 4], 0.25)
-			draw_line(iso(a.x, a.y), iso(b.x, b.y), paint, 2.0)
-			draw_line(iso(a.x, a.y), iso(p.x, p.y), paint, 2.0)
+			_ci.draw_line(iso(a.x, a.y), iso(b.x, b.y), paint, 2.0)
+			_ci.draw_line(iso(a.x, a.y), iso(p.x, p.y), paint, 2.0)
 
 
 func _update_cabin() -> void:
@@ -904,18 +918,27 @@ func _update_cabin() -> void:
 
 
 # ---------------------------------------------------------------- drawing (floor space)
-func _draw() -> void:
+## B-086: the floor pass, on _floor_layer (behind the light pools and this view): background, rock, floor, markings,
+## dig marks, portal ground decals and the deepening pit.
+func _draw_floor_pass() -> void:
+	_ci = _floor_layer
 	var vp := get_viewport_rect().size
-	draw_rect(Rect2(-position / _scale, vp / _scale), BG)
+	_ci.draw_rect(Rect2(-position / _scale, vp / _scale), BG)
+	var floor := current_floor()
+	if not floor.is_empty() and not _tiles.is_empty():
+		_draw_rock()
+		_draw_floor(floor)
+		_draw_markings(floor)
+		_draw_dig_marks(floor)
+		_draw_portals(floor)
+		_draw_deepening(floor)
+	_ci = self
+
+
+func _draw() -> void:
 	var floor := current_floor()
 	if floor.is_empty() or _tiles.is_empty():
 		return
-	_draw_rock()
-	_draw_floor(floor)
-	_draw_markings(floor)
-	_draw_dig_marks(floor)
-	_draw_portals(floor)
-	_draw_deepening(floor)
 	_draw_lips()
 	_draw_orders(floor)
 	_draw_objects(floor)
@@ -944,9 +967,9 @@ func _draw_rock() -> void:
 			if t == null or a <= 0.0:
 				continue
 			if _seen(c) or _dig.cut.has(c):
-				draw_texture(t, iso(x, y) - Vector2(32, 0), Color(0.47, 0.48, 0.5, a))   # cut away to floor level
+				_ci.draw_texture(t, iso(x, y) - Vector2(32, 0), Color(0.47, 0.48, 0.5, a))   # cut away to floor level
 			else:
-				draw_texture(t, iso(x, y, WH) - Vector2(32, 0), Color(0.78, 0.78, 0.78, a))
+				_ci.draw_texture(t, iso(x, y, WH) - Vector2(32, 0), Color(0.78, 0.78, 0.78, a))
 
 
 func _draw_floor(floor: Dictionary) -> void:
@@ -968,7 +991,7 @@ func _draw_floor(floor: Dictionary) -> void:
 				continue
 			var t := _tile("conc", x, y)
 			if t != null:
-				draw_texture(t, iso(x, y) - Vector2(32, 0), dark)
+				_ci.draw_texture(t, iso(x, y) - Vector2(32, 0), dark)
 	# dug rock: passages a shade darker than rooms
 	var open: Dictionary = _dig.open
 	for c in open:
@@ -978,7 +1001,7 @@ func _draw_floor(floor: Dictionary) -> void:
 		var t2 := _tile("conc", c.x, c.y)
 		if t2 != null:
 			var room: bool = String(work.kind) == "wing" and Works.rect_of(work).has_point(c)
-			draw_texture(t2, iso(c.x, c.y) - Vector2(32, 0), dark if room else dark * Color(0.8, 0.83, 0.88))
+			_ci.draw_texture(t2, iso(c.x, c.y) - Vector2(32, 0), dark if room else dark * Color(0.8, 0.83, 0.88))
 	if bool(_dig.blueprint):   # a dig tool is armed: show how far the two dig zones reach
 		for y in range(-Works.REACH, D):
 			for x in range(-Works.REACH, W):
@@ -1010,16 +1033,16 @@ func _draw_markings(floor: Dictionary) -> void:
 			var a: Vector2 = c + corners[k]
 			var b: Vector2 = a.lerp(c + corners[(k + 1) % 4], 0.25)
 			var p: Vector2 = a.lerp(c + corners[(k + 3) % 4], 0.25)
-			draw_line(iso(a.x, a.y), iso(b.x, b.y), paint, 2.0)
-			draw_line(iso(a.x, a.y), iso(p.x, p.y), paint, 2.0)
+			_ci.draw_line(iso(a.x, a.y), iso(b.x, b.y), paint, 2.0)
+			_ci.draw_line(iso(a.x, a.y), iso(p.x, p.y), paint, 2.0)
 	var lane := Color(0.86, 0.68, 0.24, 0.45)
 	var x := 5.6
 	while x < W - 0.4:
-		draw_line(iso(x, 5.6), iso(minf(x + 0.5, W - 0.2), 5.6), lane, 2.0)
+		_ci.draw_line(iso(x, 5.6), iso(minf(x + 0.5, W - 0.2), 5.6), lane, 2.0)
 		x += 0.9
 	var y := 5.6
 	while y < D - 0.4:
-		draw_line(iso(5.6, y), iso(5.6, minf(y + 0.5, D - 0.2)), lane, 2.0)
+		_ci.draw_line(iso(5.6, y), iso(5.6, minf(y + 0.5, D - 0.2)), lane, 2.0)
 		y += 0.9
 	if floor.get("room", {}).is_empty():
 		var r := Rect2(ROOM.position.x + 0.6, ROOM.position.y + 0.6, ROOM.size.x - 1.2, ROOM.size.y - 1.2)
@@ -1032,7 +1055,7 @@ func _draw_markings(floor: Dictionary) -> void:
 				if s % 2 == 0:
 					var p0 := a2.lerp(b2, float(s) / n)
 					var p1 := a2.lerp(b2, float(s + 1) / n)
-					draw_line(iso(p0.x, p0.y), iso(p1.x, p1.y), Color(0.86, 0.68, 0.24, 0.7), 2.0)
+					_ci.draw_line(iso(p0.x, p0.y), iso(p1.x, p1.y), Color(0.86, 0.68, 0.24, 0.7), 2.0)
 
 
 ## Route lines of the selected units on this floor (green move, red attack-move, amber leaving the floor).
@@ -1071,7 +1094,7 @@ func _sprite(name: String, cell: Vector2, z: float = 0.0, mod: Color = Color.WHI
 	if t == null:
 		return
 	var piv: Vector2 = _props.get(name, Vector2.ZERO)
-	draw_texture(t, iso(cell.x, cell.y, z) - piv, mod)
+	_ci.draw_texture(t, iso(cell.x, cell.y, z) - piv, mod)
 
 
 func _dim(floor: Dictionary) -> Color:
@@ -1277,25 +1300,25 @@ func _draw_deepening(floor: Dictionary) -> void:
 	var done := float(job.done)
 	var r := SINK
 	var rim := PackedVector2Array([iso(r.position.x, r.position.y), iso(r.end.x, r.position.y), iso(r.end.x, r.end.y), iso(r.position.x, r.end.y)])
-	draw_colored_polygon(rim, Color(0.10, 0.09, 0.08))
+	_ci.draw_colored_polygon(rim, Color(0.10, 0.09, 0.08))
 	var drop := 6.0 + 26.0 * done   # the far walls of the pit show more as it gets deeper
 	var back := PackedVector2Array([rim[0], rim[1], rim[1] + Vector2(0, drop), rim[0] + Vector2(0, drop)])
 	var side := PackedVector2Array([rim[0], rim[3], rim[3] + Vector2(0, drop * 0.55), rim[0] + Vector2(0, drop)])
-	draw_colored_polygon(back, Color(0.26, 0.23, 0.20))
-	draw_colored_polygon(side, Color(0.20, 0.18, 0.16))
+	_ci.draw_colored_polygon(back, Color(0.26, 0.23, 0.20))
+	_ci.draw_colored_polygon(side, Color(0.20, 0.18, 0.16))
 	var ramp := PackedVector2Array([rim[1], rim[2], rim[2].lerp(rim[3], 0.45), rim[1].lerp(rim[0], 0.45) + Vector2(0, drop * 0.8)])
-	draw_colored_polygon(ramp, Color(0.33, 0.30, 0.26))   # the spoil ramp on the side the machine works from
+	_ci.draw_colored_polygon(ramp, Color(0.33, 0.30, 0.26))   # the spoil ramp on the side the machine works from
 	for i in 4:
 		var a: Vector2 = rim[i]
 		var b: Vector2 = rim[(i + 1) % 4]
 		for k in 6:   # hazard edge: amber and dark dashes
-			draw_line(a.lerp(b, k / 6.0), a.lerp(b, (k + 0.5) / 6.0), AMBER, 2.0)
+			_ci.draw_line(a.lerp(b, k / 6.0), a.lerp(b, (k + 0.5) / 6.0), AMBER, 2.0)
 	var t := float(Time.get_ticks_msec()) * 0.001
 	if _powered() and not floor.has("raid"):
 		for n in 5:   # dust rising off the cut while crews work
 			var ph := fposmod(t * 0.5 + n * 0.2, 1.0)
 			var at := iso(r.position.x + 0.5 + 0.4 * n, r.position.y + 1.0) + Vector2(sin(t + n) * 4.0, drop * 0.5 - ph * 30.0)
-			draw_circle(at, 3.0 + ph * 5.0, Color(0.62, 0.57, 0.50, 0.30 * (1.0 - ph)))
+			_ci.draw_circle(at, 3.0 + ph * 5.0, Color(0.62, 0.57, 0.50, 0.30 * (1.0 - ph)))
 
 
 func borer_posts(floor: Dictionary) -> Dictionary:
@@ -1414,8 +1437,9 @@ static func _ff_direct(tex: Texture2D, view_scale: float) -> Dictionary:
 ## B-080: the main thread's part of a rebuild: a copy of the source image (the only call to the renderer) and the frame's size.
 static func _ff_job(tex: Texture2D, view_scale: float) -> Dictionary:
 	var src: Image = (tex as CanvasTexture).diffuse_texture.get_image() if tex is CanvasTexture else tex.get_image()
+	# B-083: "res" is the worker's only output, pre-filled so the worker sets values and never adds a key (no resize across threads).
 	return {"key": [tex.get_instance_id(), view_scale], "tex": tex, "size": tex.get_size(), "scale": view_scale,
-		"src": src.duplicate() if src != null and not src.is_empty() else null}
+		"src": src.duplicate() if src != null and not src.is_empty() else null, "res": {"image": null, "out_size": Vector2.ZERO}}
 
 
 ## B-080: the pure part of a rebuild: job.src (its own copy) made RGBA8 without mipmaps and reduced to the screen's size, into job.image
@@ -1431,11 +1455,11 @@ static func _ff_work(job: Dictionary) -> void:
 	var vs := float(job.scale)
 	var px := Vector2i(maxi(1, roundi(size.x * vs)), maxi(1, roundi(size.y * vs)))
 	if px.x >= src.get_width() or px.y >= src.get_height():
-		job["image"] = src
-		job["out_size"] = size
+		job.res["image"] = src
+		job.res["out_size"] = size
 	else:
-		job["image"] = _reduce_solid(src, px)
-		job["out_size"] = Vector2(px) / vs
+		job.res["image"] = _reduce_solid(src, px)
+		job.res["out_size"] = Vector2(px) / vs
 
 
 ## B-080: a finished rebuild into the cache (main thread: the texture is made here). A frame already there stays (same bytes, same texture).
@@ -1443,8 +1467,8 @@ static func _ff_keep(job: Dictionary) -> void:
 	if _hd_floor.has(job.key):
 		return
 	var out := {"texture": job.tex, "size": job.size}
-	if job.get("image") != null:
-		out = {"texture": ImageTexture.create_from_image(job.image), "size": job.out_size}
+	if job.res.image != null:
+		out = {"texture": ImageTexture.create_from_image(job.res.image), "size": job.res.out_size}
 	while _hd_floor.size() >= FF_CACHE:
 		_hd_floor.erase(_hd_floor.keys()[0])
 	_hd_floor[job.key] = out
@@ -1570,8 +1594,8 @@ func _pump_floor_frames() -> void:
 	var i := 0
 	while i < _ff_running.size():
 		var job: Dictionary = _ff_running[i]
-		if WorkerThreadPool.is_task_completed(int(job.task)):
-			WorkerThreadPool.wait_for_task_completion(int(job.task))
+		if WorkerThreadPool.is_task_completed(int(_ff_tasks[job.id])):
+			_ff_wait(job)
 			_ff_keep(job)
 			_ff_pending.erase(job.key)
 			_ff_running.remove_at(i)
@@ -1580,15 +1604,25 @@ func _pump_floor_frames() -> void:
 	while not _ff_queue.is_empty() and _ff_running.size() < FF_RUNNING and Time.get_ticks_usec() - t0 < FF_BUDGET_USEC:
 		var q: Array = _ff_queue.pop_front()
 		var job := _ff_job(q[0], float(q[1]))
-		job["task"] = WorkerThreadPool.add_task(_ff_work.bind(job), false, "floor_frame")
+		_ff_seq += 1
+		job["id"] = _ff_seq   # before add_task: the job is not changed once the worker has it
+		_ff_tasks[_ff_seq] = WorkerThreadPool.add_task(_ff_work.bind(job), false, "floor_frame")
 		_ff_running.append(job)
 	ff_usec += Time.get_ticks_usec() - t0
+
+
+## B-083: the one place a task is waited on (Godot needs it for every task): once, then forgotten.
+func _ff_wait(job: Dictionary) -> void:
+	var id := int(_ff_tasks[job.id])
+	WorkerThreadPool.wait_for_task_completion(id)
+	_ff_waited.append(id)
+	_ff_tasks.erase(job.id)
 
 
 ## B-080: every rebuild on the worker pool waited for; installed when `install` (tests), else dropped (closing, freeing). The queue is emptied.
 func _ff_stop(install: bool) -> void:
 	for job in _ff_running:
-		WorkerThreadPool.wait_for_task_completion(int(job.task))
+		_ff_wait(job)
 		if install:
 			_ff_keep(job)
 	_ff_running.clear()

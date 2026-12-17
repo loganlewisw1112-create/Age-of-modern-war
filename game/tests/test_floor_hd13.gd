@@ -9,6 +9,8 @@ extends "res://tests/test_base.gd"
 const Understrike = preload("res://sim/systems/understrike11.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
+const Links13 = preload("res://sim/systems/links13.gd")
+const Works = preload("res://sim/systems/understrike_works11.gd")
 
 const VIEW := "res://presentation/view/under_floor_view.gd"
 const SCALES := [0.75, 1.25]   # the films' scale (1600x900) and a larger window's
@@ -378,6 +380,71 @@ func test_a_queued_floor_frame_is_the_synchronous_one_byte_for_byte() -> void:
 	ArtCatalog.hd_on = was
 
 
+## B-083: the worker's output holder is the only thing it writes; the job and the task ids are never changed under it.
+func test_floor_frame_jobs_share_nothing_the_worker_resizes_and_every_task_is_waited_once() -> void:
+	var was: bool = ArtCatalog.hd_on
+	ArtCatalog.hd_on = true
+	var v: Node2D = _view_script().new()
+	if check(v.has_method("_ff_wait"), "the view waits for tasks in one place (B-083)"):
+		var jobs: Array = []
+		var samples := _samples()
+		v._scale = SCALES[0]
+		var want := {}
+		for smp in samples:
+			var tex: Texture2D = smp[1]
+			if not v._ff_direct(tex, SCALES[0]).is_empty():
+				continue
+			var key := [tex.get_instance_id(), SCALES[0]]
+			v._hd_floor.erase(key)
+			var sync: Dictionary = v.floor_frame(tex, SCALES[0])
+			want[key] = (sync.texture as Texture2D).get_image().get_data()
+			v._hd_floor.erase(key)
+			v._ff_want(tex, SCALES[0], true)
+		check(want.size() >= 10, "%d rebuilds queued" % want.size())
+		var job_keys := {}
+		var res_keys := {}
+		var seen_running := {}
+		var ids := {}
+		var frames := 0
+		while frames < 2000 and not (v._ff_queue.is_empty() and v._ff_running.is_empty()):
+			v._pump_floor_frames()
+			for job in v._ff_running:
+				var jid := int(job.id)
+				if not job_keys.has(jid):
+					job_keys[jid] = (job.keys() as Array).duplicate()
+					res_keys[jid] = (job.res.keys() as Array).duplicate()
+				check(job.keys() == job_keys[jid] and job.res.keys() == res_keys[jid], "job %d: no key added to the job or its holder while running" % jid)
+				check(v._ff_tasks.has(jid) and not job.has("task"), "job %d: its task id is in the main thread's map only" % jid)
+				ids[jid] = int(v._ff_tasks[jid])
+				if not seen_running.has(jid):
+					seen_running[jid] = true
+					check(not v._hd_floor.has(job.key) or want.has(job.key), "job %d: nothing read yet" % jid)
+					check(not v._ff_waited.has(ids[jid]), "job %d: not waited before it is running" % jid)
+			frames += 1
+			OS.delay_msec(2)
+		check(frames < 2000, "the pump finished the queue (%d frames)" % frames)
+		check(seen_running.size() >= 10, "%d jobs went through the pool" % seen_running.size())
+		var waited: Array = v._ff_waited.duplicate()
+		waited.sort()
+		var task_ids: Array = ids.values()
+		task_ids.sort()
+		check(waited == task_ids, "every task id waited on, once each (%d waited, %d started)" % [waited.size(), task_ids.size()])
+		var dup := {}
+		for w in waited:
+			dup[w] = true
+		check(dup.size() == waited.size(), "no task id waited twice")
+		check(v._ff_tasks.is_empty(), "no task id left over")
+		for jid in job_keys:
+			check(job_keys[jid].has("res") and not job_keys[jid].has("image") and not job_keys[jid].has("out_size"), "job %d: results only in the holder" % jid)
+			check(res_keys[jid] == ["image", "out_size"], "job %d: the holder's key set is the same before and after the run" % jid)
+		for key in want:
+			var got: Dictionary = v._hd_floor.get(key, {})
+			if check(not got.is_empty(), "frame %s installed" % [key]):
+				check((got.texture as Texture2D).get_image().get_data() == want[key], "frame %s: byte-identical to the synchronous floor_frame" % [key])
+	v.free()
+	ArtCatalog.hd_on = was
+
+
 ## The hi-def frames ArtCatalog has built are found by the key _ff_prefetch reads (a changed key would silently stop the prefetch).
 func test_the_prefetch_finds_the_frames_art_catalog_built() -> void:
 	var was: bool = ArtCatalog.hd_on
@@ -491,3 +558,101 @@ func test_the_rebuild_queue_is_bounded_and_wanted_pictures_go_first() -> void:
 		check(v._ff_queue[0][0] == extra and v._ff_queue.size() == int(v.FF_QUEUE), "a new wanted picture goes first and the last prefetch is dropped")
 		v._ff_stop(false)
 	v.free()
+
+
+## B-086 (ad15 F2): the hall's light pools are additive (Lights, BLEND_MODE_ADD). A child draws after its parent, so the pools landed on every
+## unit, wall and prop the view draws: the IFV on the stair/lift lane (pool at 3.4, 7.6) came out washed pale, the floor's hatch seeming to
+## show through. Godot draws a node's show_behind_parent children first (in child order), then the node, then its other children. Headless
+## has no pixels, so the draw order is checked: nothing additive draws after the view, nothing in floor space draws after it at all (the
+## labels are screen space), and a floor layer is drawn before the pools, so they still light the floor, its markings and ground decals.
+const LANE := Vector2(2.0, 7.0)   # on the stair/lift lane, under the hall pool at (3.4, 7.6)
+
+
+func _order_faults(v: Node2D) -> Array:
+	var faults: Array = []
+	var floor_at := -1
+	var lights := 0
+	for i in v.get_child_count():
+		var c := v.get_child(i) as CanvasItem
+		if c == null or c.get_signal_connection_list("draw").is_empty():
+			continue
+		var mat := c.material as CanvasItemMaterial
+		var additive := mat != null and mat.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD
+		if c.top_level:
+			if additive:
+				faults.append("%s: an additive layer over the whole screen" % c.name)
+		elif not c.show_behind_parent:
+			faults.append("%s draws after the view, over its units, walls and props%s" % [c.name, " (additive)" if additive else ""])
+		elif additive:
+			lights += 1
+			if floor_at < 0:
+				faults.append("%s: no floor layer is drawn before these pools, so they light nothing" % c.name)
+		elif floor_at < 0:
+			floor_at = i
+	if lights == 0:
+		faults.append("no light-pool layer")
+	return faults
+
+
+## A bunker with the practice IFV on B1 and, for zone "n" or "w", a link portal on B1 (the west one swapped as test_trips13's _make_west does).
+func _lane_world(zone: String) -> Dictionary:
+	var w := make_world({"network13": true})
+	var e := _entrance(w, 0)
+	if e.is_empty():
+		return {}
+	Understrike.setup_practice(w, e)
+	if zone != "":
+		e.understrike_floors[2].room = {"id": w._new_id(), "type": "power", "remaining_ticks": 0}
+		var pid := Links13.build_portal_now(w, e, e.understrike_floors[0], 3)
+		if pid < 0:
+			return {}
+		if zone == "w":
+			var work := Works.find_work(e.understrike_floors[0], pid)
+			var swap := func(c): return Vector2i(c.y, c.x)
+			work.origin = swap.call(work.origin)
+			work.size = swap.call(work.size)
+			work.cells = (work.cells as Array).map(swap)
+			work.doors = (work.doors as Array).map(swap)
+	return {"w": w, "e": e}
+
+
+func test_b086_the_light_pools_light_the_floor_under_a_unit_and_never_the_unit() -> void:
+	for zone in ["", "n", "w"]:
+		var tag: String = "practice floor" if zone == "" else "portal floor, zone " + zone
+		var f := _lane_world(zone)
+		if not check(not f.is_empty(), "%s: fixture" % tag):
+			continue
+		var v: Node2D = _view_script().new()
+		v.mv = {"_world": f.w}
+		v.entrance_id = int(f.e.id)
+		v.floor_index = 0
+		v._scale = 0.75
+		v.scale = Vector2(0.75, 0.75)
+		v.position = Vector2(37, 21)
+		v._ready()
+		v._load_art()
+		if zone != "":
+			v._update_portals(0.0)
+			check(not v._portals.is_empty() and String(v._portals[0].zone) == zone, "%s: the view shows the portal" % tag)
+		var faults := _order_faults(v)
+		check(faults.is_empty(), "%s: draw order: %s" % [tag, "; ".join(faults)])
+		var slot := {}
+		for s in v._unit_slots(f.e.understrike_floors[0]):
+			if String(s.unit.def) == "ifv":
+				slot = s.duplicate()
+				slot.cell = LANE
+		if check(not slot.is_empty(), "%s: the IFV is on the floor" % tag):
+			var pics := _pictures(v, slot)
+			var pool := false
+			for c in v.LIGHTS_HALL:
+				var g: Texture2D = v._tex.get("glow_cool")
+				if g != null and Rect2(v.iso(c.x, c.y) - g.get_size() * 0.5, g.get_size()).intersects(Rect2(pics.at, pics.size)):
+					pool = true
+			check(pool, "%s: a hall light pool lies over the IFV's picture on the lane (the case B-086 washed pale)" % tag)
+			check(not bool(slot.get("ghost", false)), "%s: the IFV is drawn live (modulate alpha 1), not as a ghost" % tag)
+			var cov := _coverage(v, pics, pics.sprite.texture)
+			check(cov[0] > 200, "%s: the IFV's picture has solid texels (%d)" % [tag, cov[0]])
+			check_eq(cov[1], 0, "%s: source-opaque IFV texels on a pixel that is not opaque on screen (of %d)" % [tag, cov[0]])
+		if v.has_method("_ff_stop"):
+			v._ff_stop(false)
+		v.free()
