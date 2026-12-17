@@ -1,0 +1,5 @@
+{"done":["B-036 by A23: Links13.usable requires link.owner == end owner; Trips13.trapped/_stand_trapped/_leave_trapped; _settle, _tick_move, _tick_held, _at_end use them; cancel refused with the trapped reason; _send_error names a link bored by another side; Network13.cancel_via used by network_page13 so the Cancel order is issued from a bunker the side still holds; doc comment moved above _at_end"],
+"left":[],
+"files_touched":["sim/systems/trips13.gd","sim/systems/links13.gd","sim/systems/network13.gd","presentation/hud/network_page13.gd","tests/test_trips13.gd","tests/test_links13.gd"],
+"evidence":["evidence/s1/fx13-failfirst.log","evidence/s1/fx13-tests.log","evidence/s1/fx13-hash5.log","evidence/s1/fx13-related.log"],
+"next_step":""}

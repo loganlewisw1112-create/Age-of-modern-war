@@ -62,6 +62,8 @@ static func tick(w: SimWorld) -> void:
 		t0 = SimIndex.pt("eco.blds", t0)
 	_pop_counts(w, pop)
 	SimWorld.Understrike11.add_parked_population(w, pop)
+	if w.sys_state.has("network13"):
+		SimWorld.Network13.add_transit_population(w, pop)   # G13: vehicles inside a link
 	if SimIndex.profiling:
 		t0 = SimIndex.pt("eco.pop", t0)
 	var cap_max := _cap_max(false)

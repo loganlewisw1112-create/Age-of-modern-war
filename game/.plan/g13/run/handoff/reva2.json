@@ -1,0 +1,5 @@
+{"done":["slice tests 173/173 at 88421d1a","fail-first B-003 B-012 B-016 B-025","B-007 root line untested (finding 1)","B-009 revert inconclusive","test history diff judged incl. fx6 wide-vehicle","UI step 5 mostly"],
+ "left":["6th fail-first (B-009 or other)","remaining bugs root-cause/test check","item table at 88421d1a","faction step 4 incl. HA vs HA capture and G12 alert feed","G13-off no new UI","empty-title 'Unknown command type' floor-card button vs base"],
+ "files_touched":[".plan/g13/run/reviews/s1/A-code-2.md",".plan/g13/run/tmp/reva2/*",".plan/g13/run/evidence/s1/reva2-*"],
+ "evidence":["evidence/s1/reva2-slice-tests.log","evidence/s1/reva2-revert.log","evidence/s1/reva2-revert2.log","evidence/s1/reva2-revert3.log","evidence/s1/reva2-revert-b009.log","evidence/s1/reva2-ui.log"],
+ "next_step":"Run the empty-title button check on base 979f0fbd (same card dump), then the B-009 fail-first by running test_save13 against 4218dac6^ code with RUN/tmp/reva2/revert.gd, then finish 'Not checked yet' in A-code-2.md and set the verdict."}

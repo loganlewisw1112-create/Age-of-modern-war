@@ -1,0 +1,17 @@
+{
+ "done": [
+  "C-play-7 revc10 addendum: ACCEPT. Traffic two each way PASS (r10c: 4 trips live, all arrived, no STALL); waiting words true vs hall facts; B-115 PASS on screen; B-118 PASS (trip drives 0.00, starts <=0.24 tile at 1x); B-119 PASS; .bat launch PASS (bat/bat-shot.png, Godot 25548 stopped)",
+  "B-117 half: lowers to B2 PASS; no-free-floor card shows only B3's reason -> B-121 logged",
+  "B-122 logged: practice13 supply cap blocks a second Atlas (owner decision)"
+ ],
+ "left": [
+  "B-121 fix + re-check (card refresh should use lower_refusal for the surface lift); rerun: cd RUN/tmp/revc10 && bash run_play.sh low10 l10x",
+  "B-116 'trip cancelled' on screen: needs a system cancel (not met in traffic runs)",
+  "'driving clear of the portal eye' never appeared",
+  "Owner steps 1 and 6 not replayed at 9bda4cec",
+  "Owner playtest OWNER PENDING"
+ ],
+ "files_touched": [".plan/g13/run/tmp/revc10/", ".plan/g13/run/reviews/s1/C-play-7.md (revc10 addendum)", ".plan/g13/run/BUGS.md (B-121, B-122)", ".plan/g13/run/handoff/revc10.json"],
+ "evidence": [".plan/g13/run/tmp/revc10/r10c/play-rv8.log", ".plan/g13/run/tmp/revc10/r10b/play-rv8.log", ".plan/g13/run/tmp/revc10/r10b/words-strip.png", ".plan/g13/run/tmp/revc10/r10/play-rv8.log", ".plan/g13/run/tmp/revc10/l10/play-low10.log", ".plan/g13/run/tmp/revc10/l10/rv4-03-low10-b-card-hover.png", ".plan/g13/run/tmp/revc10/bat/bat-shot.png"],
+ "next_step": "orch: route B-121 to a fixer; decide B-122 with the owner"
+}

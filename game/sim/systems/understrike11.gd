@@ -35,6 +35,8 @@ static func open_first_floor(w: SimWorld, entrance: Dictionary) -> void:
 	if not w.sys_state.has(SECTORS):
 		w.sys_state[SECTORS] = {}
 	w.sys_state[SECTORS][int(entrance.id)] = true
+	if w.sys_state.has("network13"):
+		SimWorld.Network13.register_bunker(w, entrance)   # G13: every Modern Human bunker gets a name and a record
 
 
 static func _new_floor(w: SimWorld, entrance: Dictionary, depth: int, rock: String) -> Dictionary:
@@ -282,7 +284,7 @@ static func borer_workshop(entrance: Dictionary, bays: int = 1) -> Dictionary:
 		if not bool(lift.get("up", true)) and int(lift.floor_id) == int(floor.id):
 			continue
 		if room.get("type") == "workshop" and int(room.get("remaining_ticks", 1)) == 0 \
-				and sector_operational(floor) and bays_used(floor) + bays <= 2:
+				and sector_operational(floor) and bays_used(floor) + SimWorld.UnderstrikeFloor11.reserved_bays(floor) + bays <= SimWorld.UnderstrikeFloor11.arrival_bays(floor):
 			return floor
 	return {}
 
@@ -1076,6 +1078,8 @@ static func _lift_error(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> S
 			return "Clear the lift exit."
 	elif not floor.get("vehicles", []).is_empty():
 		return "Return the vehicles on this floor first."
+	elif SimWorld.UnderstrikeFloor11.reserved_bays(floor) > 0:
+		return "A vehicle from another bunker is coming to this floor: use another floor."
 	elif _nearby_vehicles(w, entrance, points).is_empty():
 		return "Move an idle friendly ground vehicle near the entrance."
 	else:
@@ -1142,7 +1146,10 @@ static func _tick_operations(w: SimWorld) -> void:
 	if not w.sys_state.has(OPERATIONS):
 		return
 	var active: Dictionary = w.sys_state[OPERATIONS]
-	for id in active.keys():
+	var ids := active.keys()
+	if w.sys_state.has("network13"):
+		ids.sort()   # G13: bunkers in ascending id order; G12's order stays when G13 is off
+	for id in ids:
 		var entrance: Dictionary = w.entities.get(id, {})
 		if entrance.is_empty():
 			active.erase(id)
@@ -1228,7 +1235,7 @@ static func _lift_reserve(w: SimWorld, entrance: Dictionary) -> bool:
 		best_gap = depth
 	for i in bound:
 		var level: Dictionary = floors[i]
-		if not sector_operational(level) or 2 - bays_used(level) < load:
+		if not sector_operational(level) or SimWorld.UnderstrikeFloor11.arrival_bays(level) - bays_used(level) - SimWorld.UnderstrikeFloor11.reserved_bays(level) < load:
 			continue
 		if absf(float(i + 1) - depth) < best_gap:
 			best = i + 1
@@ -1366,6 +1373,8 @@ static func _return_vehicles(w: SimWorld, units: Array, points: Array) -> void:
 
 
 static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int) -> void:
+	if w.sys_state.has("network13"):
+		SimWorld.Network13.on_entrance_destroyed(w, entrance, killer)   # G13: before the floors and their units go
 	if w.sys_state.has(SECTORS):
 		w.sys_state[SECTORS].erase(int(entrance.id))
 	var units: Array = entrance.get("understrike_lift", {}).get("units", []).duplicate()
@@ -1385,7 +1394,7 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 ## G12 (PLAY-01): parks a new vehicle of `def` in a bay on `floor`, as if the workshop had just built it. Practice
 ## setups only. Returns the parked unit, or {} when the floor has no free bay.
 static func park_practice_vehicle(w: SimWorld, entrance: Dictionary, floor: Dictionary, def: String) -> Dictionary:
-	if bays_used(floor) + int(Content.unit(def).get("understrike_bays", 1)) > SimWorld.UnderstrikeFloor11.BAYS.size():
+	if bays_used(floor) + SimWorld.UnderstrikeFloor11.reserved_bays(floor) + int(Content.unit(def).get("understrike_bays", 1)) > SimWorld.UnderstrikeFloor11.arrival_bays(floor):
 		return {}
 	var id := w.spawn_unit(def, int(entrance.owner), entrance.pos)
 	var unit: Dictionary = w.entities[id]

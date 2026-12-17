@@ -1,0 +1,1 @@
+{"done":["B-121 surface lift card uses lower_refusal; F7 lead reason","4 new tests"],"left":[],"files_touched":["presentation/hud/hud.gd","tests/test_lower_pick13.gd"],"evidence":["evidence/s1/fx59-failfirst.log","evidence/s1/fx59-tests.log","evidence/s1/fx59-hash5.log"],"next_step":"orch review"}

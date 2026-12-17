@@ -1,0 +1,5 @@
+{"done":["verdict ACCEPT written to reviews/s1/A-code-3.md","B-009 old vs fixed proved (reva3-b009.log)","HA vs HA capture probes (reva3-probe1.log)","real group send (reva3-group-send.log)","G13-off bunker screen with alerts vs base (reva3-g12-alerts-*.png)","item table anchors"],
+ "left":["fail-first reverts for remaining bugs","alert feed at 6 lines / small window","two-trip real group send","units_hash reason doc check"],
+ "files_touched":[".plan/g13/run/reviews/s1/A-code-3.md",".plan/g13/run/handoff/reva3.json",".plan/g13/run/tmp/reva3/*",".plan/g13/run/evidence/s1/reva3-*"],
+ "evidence":["evidence/s1/reva3-b009.log","evidence/s1/reva3-probe1.log","evidence/s1/reva3-group-send.log","evidence/s1/reva3-g12-alerts-verify.png","evidence/s1/reva3-g12-alerts-base.png"],
+ "next_step":"Only the Not-checked list in A-code-3.md remains; the verdict stands without it."}

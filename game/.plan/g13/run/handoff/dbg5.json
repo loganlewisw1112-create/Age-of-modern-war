@@ -1,0 +1,36 @@
+{
+ "done": [
+  "B-118 REAL (not a _face_track fault): under_floor_view.gd _update_faces exempted trip units from the B-102/B-110 hull rules; their drawn face turned at Trips13.turn_rate (0.113 rad/tick) while the sim drove at full speed. Per tick, not 3x-only (HEAD 1x dep-ifv 2.59 tile).",
+  "Fix (view only): _trip_drive(id,u,g) = g.driving and u.has('uorder') and not _ring.has(id) -> own hull rules; staging turn, ring out/in, pre_emerge keep the trip's facing.",
+  "Films (evidence/s1/dbg5-film-*.log): before3 dep-ifv 2.38 tile >45 (worst 122), dep-atlas 1.05; before1 dep-ifv 2.59; after3 dep-ifv 0.00, dep-atlas 0.00, arr 0.00/0.00; after3t (sim-thread on) all 0.00; after2 dep-ifv 0.00, arr 0.00/0.00; after1 dep-atlas 0.12 (worst 70), arr 0.00.",
+  "Sheets read at 2x: evidence/s1/dbg5-before3-dep-ifv.png, dbg5-before3-dep-a_mb_atlas.png (tail first out of the bay), dbg5-after3-dep-ifv.png, dbg5-after3-dep-a_mb_atlas.png (nose leads from the first frame).",
+  "tests/test_trip_face13.gd (4 tests, 1x/2x/3x): HEAD 2 FAIL / 2 PASS, wt 4/4 (evidence/s1/dbg5-failfirst.log).",
+  "Required list + test_trip_face13: RESULT pass=140 fail=1 (evidence/s1/dbg5-tests.log); the 1 fail is test_portal_motion13::test_the_views_call_only_pure_sim_functions, network_page13.gd:882 Network13._unit_name from 47124e6c (pre-existing, orch handles).",
+  "HASH5 PASS (5/5) (evidence/s1/dbg5-hash5.log).",
+  "dbg2-design.md: 'As built (dbg5)' section."
+ ],
+ "left": [
+  "Film segments missing (driver _trip_of lookup broke early, not read): after1 dep-ifv, after2 dep-a_mb_atlas, before1 Atlas. Rerun: cd \"/c/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/dbg5\" && bash run5.sh wt after1b 1 && bash run5.sh wt after2b 2 ; read FACE lines in after1b.out/after2b.out; sheet: python sheet5.py after1b dep-ifv 16 ../../evidence/s1/dbg5-after1b-dep-ifv.png",
+  "revc9's trip2 cave-in turn-back IFV is covered by the unit test only (to_bay drive), not filmed.",
+  "Re-review of B-118 by an ad/rev agent; BUGS.md B-118 row not edited by dbg5 (orch).",
+  "test_portal_motion13 pure-list failure (network_page13.gd:882): orch."
+ ],
+ "files_touched": [
+  "presentation/view/under_floor_view.gd (_update_faces own/base/plain lines, new _trip_drive, doc comment)",
+  "tests/test_trip_face13.gd (new)",
+  ".plan/g13/run/handoff/dbg2-design.md (As built (dbg5))",
+  ".plan/g13/run/tmp/dbg5/ (trip5.gd, run5.sh, sheet5.py, ufv_head.gd, films)",
+  ".plan/g13/run/evidence/s1/dbg5-*"
+ ],
+ "evidence": [
+  ".plan/g13/run/evidence/s1/dbg5-failfirst.log",
+  ".plan/g13/run/evidence/s1/dbg5-tests.log",
+  ".plan/g13/run/evidence/s1/dbg5-hash5.log",
+  ".plan/g13/run/evidence/s1/dbg5-film-before3.log",
+  ".plan/g13/run/evidence/s1/dbg5-film-after3.log",
+  ".plan/g13/run/evidence/s1/dbg5-film-after3t.log",
+  ".plan/g13/run/evidence/s1/dbg5-before3-dep-ifv.png",
+  ".plan/g13/run/evidence/s1/dbg5-after3-dep-ifv.png"
+ ],
+ "next_step": "re-review B-118 with evidence/s1/dbg5-*; optionally rerun the missing film segments (left[0])"
+}

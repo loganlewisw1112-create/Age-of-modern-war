@@ -1,0 +1,31 @@
+{
+ "done": [
+  "B-045 opaque solid fade: portal_view13.fade_at alpha always 1, vertex colour blend only (ring_pieces/_shade)",
+  "B-046 per-face true depth: ring_pieces builds the measured box (BODY hw,h; half length = HALF_LEN - hw), top/side/end faces exact affine depth, remainder pieces by plane; fade reaches black at the drive's own slack (0.9-1.5 tiles, FADE_DEPTH 1.6 max), so the vehicle is dark when the drive ends",
+  "4 new tests in tests/test_portal_motion13.gd (opaque, deeper-than-0.4 darker, enter=emerge, no jump); fail-first log evidence/s1/fx14-failfirst.log (3 FAIL, mirror test passed trivially); test_portal_motion13 pass=26 fail=0 (fx14-run8.log)",
+  "item 3: blocky frames are the Leviathan sheet's rows 3 and 7 (flat side-on art, HD frame drawn with CanvasTexture LINEAR_WITH_MIPMAPS which overrides the view's NEAREST); art_catalog.gd is byte-identical to G12 base and the non-ring draw path is the same, so G12 behaviour, nothing changed. Evidence tmp/fx14/rows.png, hd_rows.png, turn_b.png",
+  "FOOT remeasured with the --boxes probe (tmp/fx14/boxes.json): fan_stand, fan_blades, duct (launch, n frame; w by swap) edited in portal_view13.gd",
+  "under_floor_view._draw_in_ring now batches all pieces into ONE RenderingServer.canvas_item_add_triangle_array call",
+  "timing instrumentation removed again from under_floor_view.gd"
+ ],
+ "left": [
+  "Tests NOT rerun after the FOOT edit and the batched draw: run the 6-file check and log evidence/s1/fx14-tests.log",
+  "Draw time: ring_pieces CPU old 487 us/call, new 575 us/call; pieces per call 3.8 -> 20.8 (draw_polygon calls would be 20.8 per picture, now batched into 1). Real _draw timing job (tmp/fx14/timing.sh, evidence/s1/fx14-draw-time.log) was running/empty when I stopped: NOT VERIFIED",
+  "Films: only Leviathan enter (tmp/fx14/lev14, looked at 024-092, solid, darkens by depth, nothing over ring/wall) and turn (tmp/fx14/turn14). Atlas, IFV, emerge, boring NOT filmed; key strips fx14-*.png NOT written to evidence/s1",
+  "Regenerate docs/g13/portal/shots/*.png (seven): not started; fan blades turning / MODULE SLOT clear check not done",
+  "Zone w NOT verified live. Vehicle fade depth is per vehicle (0.9-1.5 tiles), not exactly fx15's 1.6; a sim fix (longer run_tiles) would allow 1.6 for all"
+ ],
+ "files_touched": [
+  "presentation/view/portal_view13.gd",
+  "presentation/view/under_floor_view.gd",
+  "tests/test_portal_motion13.gd"
+ ],
+ "evidence": [
+  "evidence/s1/fx14-failfirst.log",
+  "fx14-run8.log",
+  "fx14-bench-pieces.log",
+  "tmp/fx14/lev14",
+  "tmp/fx14/turn14"
+ ],
+ "next_step": "run bash tests/run.sh --only=test_portal13,test_portal_motion13,test_practice13,test_hud13,test_fixes_s1_13,test_reload13 and log fx14-tests.log; film Atlas/IFV/boring with tmp/fx14/film_t.sh; regenerate shots; measure _draw"
+}

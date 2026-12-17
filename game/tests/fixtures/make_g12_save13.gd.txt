@@ -1,0 +1,34 @@
+extends SceneTree
+## Makes the G12 save fixture for G13 tests/test_save13.gd. Run on the G12 tree (commit 979f0fbd):
+##   godot --headless --path . -s .plan/g13tmp/make_g12_save13.gd -- <abs out dir>
+## Writes g12_save13.sav (a G12 match with one practice bunker) and g12_save13.json (hashes G12 itself produced).
+const SaveSystem = preload("res://sim/save_system.gd")
+const Understrike = preload("res://sim/systems/understrike11.gd")
+const Construction = preload("res://sim/systems/construction.gd")
+
+
+func _init() -> void:
+	var out := String(OS.get_cmdline_user_args()[0])
+	var c := SimWorld.default_config()
+	c.sides[1].ai = false
+	var w := SimWorld.new_match(c)
+	w.factions[0].stage = 8
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var e := {}
+	for ring in [4, 6, 8]:
+		for cell in Construction.ring_cells(hq.cell, int(hq.size), ring):
+			if e.is_empty() and Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty():
+				e = w.entities[w.spawn_building(Understrike.ENTRANCE, 0, cell, true)]
+	Understrike.setup_practice(w, e)
+	w.run_ticks(120)
+	var saved := w.state_hash()
+	var tick := int(w.tick)
+	print("save: ", SaveSystem.save(w, out + "/g12_save13.sav"))
+	w.run_ticks(600)
+	var meta := {"made_on": "G12 tree, commit 979f0fbd", "tick": tick, "hash": saved, "hash_600": w.state_hash(), "entrance_id": int(e.id),
+		"floors": (e.understrike_floors as Array).size()}
+	var f := FileAccess.open(out + "/g12_save13.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(meta, "\t"))
+	f.close()
+	print("meta: ", meta)
+	quit()

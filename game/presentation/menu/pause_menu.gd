@@ -7,6 +7,7 @@ signal load_requested(path: String)
 signal menu_requested
 signal ui_scale_changed(s: float)
 
+const PENDING_TEXT := "Save system pending: save and load are disabled."
 const HT = preload("res://presentation/hud/hud_theme.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")   # G5 (UI5a)
 const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
@@ -98,7 +99,9 @@ func refresh() -> void:
 	_save_btn.disabled = not _save_ok
 	_load_btn.disabled = (not _save_ok) or (not FileAccess.file_exists("user://saves/slot_1.sav"))
 	if not _save_ok:
-		_status.text = "Save system pending: save and load are disabled."
+		_status.text = PENDING_TEXT
+	elif _status.text == PENDING_TEXT:
+		_status.text = ""   # B-020: saving is available now, so the "pending" line goes
 
 
 func set_status(msg: String, ok: bool = true) -> void:

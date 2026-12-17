@@ -6,6 +6,7 @@ extends Node
 signal menu_requested
 
 const HT = preload("res://presentation/hud/hud_theme.gd")
+const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")  # G13 NET-03 / LOG-01: Network page, link and trip orders
 const T12Hud = preload("res://presentation/hud/timber12_hud.gd")  # G12 close-out (wood12u): timber with land use on
 const F12Hud = preload("res://presentation/hud/food12_hud.gd")  # G12 close-out (food12): food with land use on
 const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
@@ -285,7 +286,7 @@ func _build_ui() -> void:
 	for i in ALERT_MAX:
 		var l := HT.make_label("", HT.TEXT, 15)
 		l.add_theme_constant_override("outline_size", 4)
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long line (a group answer names its vehicles) wraps; it was cut with "..."
 		l.custom_minimum_size = Vector2(ALERT_W, 0)
 		l.visible = false
 		_alert_box.add_child(l)
@@ -494,6 +495,7 @@ func _build_bottom(root: Control) -> void:
 	_hint.visible = false
 	cv.add_child(_hint)
 	cv.resized.connect(_fit_card)
+	root.resized.connect(_fit_card)
 
 
 ## G5 (UI5a): choose columns / button size so the whole card fits the bottom panel (replaces the
@@ -516,7 +518,11 @@ func _fit_card() -> void:
 	var n := pageable.size() + fixed.size()
 	if n == 0:
 		return
-	var w := maxf(_card_cv.size.x, CARD_MIN_W)
+	# B-030: on a canvas that just got narrower (window or UI scale) the card still has its old width, and buttons sized to
+	# that width kept the bottom panel wider than the screen. Never plan for more than the canvas leaves beside the rest.
+	var panel := _card_cv.get_parent().get_parent() as Control
+	var room: float = layer.canvas_size().x - (panel.get_combined_minimum_size().x - _card_cv.get_combined_minimum_size().x)
+	var w := maxf(minf(_card_cv.size.x, room), CARD_MIN_W)
 	var cols := clampi(int((w + 4.0) / (BTN_MIN_W + 4.0)), 3, 8)
 	var avail := BOTTOM_H - 18.0 - _card_title.get_combined_minimum_size().y - 4.0
 	if _queue_box.get_child_count() > 0:
@@ -660,6 +666,8 @@ func _process(delta: float) -> void:
 	if not _connected and w.tick != _last_poll_tick:
 		_last_poll_tick = w.tick
 		_on_events(w.events)
+	NetworkPage13.remember_trip_names(w)
+	drop_ended_trip_alerts(w, _pf())
 	_update_alerts()
 	_acc += delta
 	if _acc >= REFRESH_SECS:
@@ -1113,6 +1121,9 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == "borers":
 		_build_borers_card(e)
 		return
+	if bunker.page == "network" and SimWorld.Network13.plays(_world(), _pf()):   # G13 NET-03
+		NetworkPage13.build(self, e)
+		return
 	var floors: Array = e.get("understrike_floors", [])
 	var index := mini(bunker.floor_index(), floors.size() - 1)
 	var room: Dictionary = floors[index].get("room", {}) if index >= 0 else {}
@@ -1136,6 +1147,8 @@ func _build_bunker_card(e: Dictionary) -> void:
 	var site := _card_button("Bore Exit: Pick Site", "choose where it opens", "", "us_exit")
 	site.pressed.connect(_pick_exit_site.bind(bid))
 	_card_buttons.append({"btn": site, "kind": "understrike_pick_site"})
+	if SimWorld.Network13.plays(_world(), _pf()):   # G13: Network, Connect, Resume, Line, Reopen, Send, Cancel Trip (C14)
+		NetworkPage13.add_floor_buttons(self, e)
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
 	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
@@ -1234,12 +1247,20 @@ func _build_dig_card(e: Dictionary) -> void:
 	if not here.is_empty() and SimWorld.Understrike11._borer_support(here[mini(bunker.floor_index(), here.size() - 1)], "vehicle_gallery") > 0:
 		tools.append(["gallery", "", "Vehicle Gallery", HT.cost_text(W11.GALLERY_COST) + " a tile", "us_dig"])   # G12: Leviathan on the floor
 	for id in W11.TEMPLATES:
-		tools.append(["wing", String(id), String(W11.TEMPLATES[id].name), HT.cost_text(W11.TEMPLATES[id].cost), String(W11.TEMPLATES[id].icon)])
+		tools.append(["wing", String(id), String(W11.template_def(id).name), HT.cost_text(W11.template_def(id).cost), String(W11.template_def(id).icon)])
+	if SimWorld.Network13.plays(_world(), _pf()):   # G13 LOG-01a: the link portal is a wing tool
+		var pt: Dictionary = W11.template_def("portal")
+		tools.append(["wing", "portal", String(pt.name), HT.cost_text(pt.cost), String(pt.icon)])
 	tools.append(["stair", "", "Stairway Down", HT.cost_text(W11.STAIR_COST), "us_stairs"])
 	var keys := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"]
 	for i in tools.size():
 		var t: Array = tools[i]
-		var btn := _card_button(String(t[2]), String(t[3]), keys[i], String(t[4]))
+		var is_g13_icon: bool = NetworkPage13.ICON_FILES.has(String(t[4]))   # the G13 icons are not in the art manifest: ArtCatalog would draw the placeholder
+		var btn := _card_button(String(t[2]), String(t[3]), keys[i], "" if is_g13_icon else String(t[4]))
+		if is_g13_icon and NetworkPage13.icon(String(t[4])) != null:
+			btn.icon = NetworkPage13.icon(String(t[4]))
+			btn.expand_icon = true
+			btn.add_theme_constant_override("icon_max_width", 30)
 		btn.pressed.connect(bunker.begin_plan.bind(self, String(t[0]), String(t[1])))
 		_register_hotkey(keys[i], btn)
 		_card_buttons.append({"btn": btn, "kind": "bunker_plan", "plan": String(t[0]), "template": String(t[1]), "title": String(t[2]), "cost": String(t[3])})
@@ -1252,17 +1273,68 @@ func _build_dig_card(e: Dictionary) -> void:
 
 
 ## The floor a bunker action targets: the bunker screen's floor; on the surface the newest floor (or, for the lift,
-## the shallowest floor with a free vehicle bay).
-func _us_index(floors: Array, type: String = "") -> int:
+## the shallowest floor the sim will lower vehicles to).
+func _us_index(floors: Array, type: String = "", entrance: Dictionary = {}) -> int:
 	if floors.is_empty():
 		return -1
 	if bunker.active:
 		return clampi(bunker.floor_index(), 0, floors.size() - 1)
 	if type == "understrike_lift":
-		for i in floors.size():
-			if floors[i].get("vehicles", []).size() < 2 and SimWorld.Understrike11.sector_operational(floors[i]):
-				return i
+		return _lower_pick(floors, entrance)
 	return floors.size() - 1
+
+
+## B-117: the floor "Lower Nearby Vehicles" targets from the surface. The sim's own check (understrike11 _lift_error) decides: the first
+## floor it accepts. With none free, the first floor refused for a reason that is the same on every floor (power, no vehicle near), so that
+## reason shows; failing that the newest floor. Without the entrance (old callers) the G12/A14 bay count is the fallback.
+func _lower_pick(floors: Array, entrance: Dictionary) -> int:
+	var w := _world()
+	if w == null or entrance.is_empty():
+		var g13: bool = SimWorld.Network13.on(w) if w != null else false
+		for i in floors.size():
+			var has_room: bool = SimWorld.UnderstrikeFloor11.arrival_free(floors[i]) > 0 if g13 else floors[i].get("vehicles", []).size() < 2
+			if has_room and SimWorld.Understrike11.sector_operational(floors[i]):
+				return i
+		return floors.size() - 1
+	var errors := _lower_errors(w, entrance, floors)
+	for i in errors.size():
+		if errors[i] == "":
+			return i
+	return floors.size() - 1
+
+
+## The sim's refusal for lowering onto each floor ("" = accepted).
+func _lower_errors(w: SimWorld, entrance: Dictionary, floors: Array) -> Array:
+	var out: Array = []
+	for f in floors:
+		out.append(SimWorld.Understrike11._lift_error(w, entrance, {"type": "understrike_lift", "floor_id": int(f.id), "up": false}))
+	return out
+
+
+const NO_VEHICLE_NEAR := "Move an idle friendly ground vehicle near the entrance."   # the sim's own words (understrike11 _lift_error)
+
+
+## Why no floor takes the vehicles: just the no-vehicle-near reason when any floor is refused only for that (a vehicle would fix it), the one reason when it is the same on every floor and names no floor, else each floor's own. "" when some floor is free.
+func lower_refusal(entrance: Dictionary) -> String:
+	var w := _world()
+	var floors: Array = entrance.get("understrike_floors", [])
+	if w == null or floors.is_empty():
+		return ""
+	var errors := _lower_errors(w, entrance, floors)
+	var parts: Array = []
+	for i in errors.size():
+		if errors[i] == "":
+			return ""
+		if not parts.has(errors[i]):
+			parts.append(errors[i])
+	if parts.size() == 1 and not String(parts[0]).contains("floor"):   # a floor-less reason (power, no vehicle near) holds everywhere
+		return String(parts[0])
+	if parts.has(NO_VEHICLE_NEAR):   # F7/B-124: some floor would take them once a vehicle comes, so only the act-on-it reason is true: "no floor can take them" would be false
+		return NO_VEHICLE_NEAR
+	var lines: Array = []
+	for i in errors.size():
+		lines.append("B%d: %s" % [i + 1, errors[i]])
+	return "No floor can take them. " + "  ".join(lines)
 
 
 func _us_vehicle() -> int:
@@ -1274,7 +1346,7 @@ func _understrike_command(base: Dictionary, bunker_e: Dictionary) -> Dictionary:
 	if floors.is_empty():
 		return base
 	var cmd := base.duplicate()
-	var index := _us_index(floors, String(cmd.type))
+	var index := _us_index(floors, String(cmd.type), bunker_e)
 	cmd.floor_id = int(floors[index].id)
 	if cmd.type == "understrike_module_action":
 		var installed: Dictionary = floors[index].get("room", {})
@@ -1332,6 +1404,8 @@ func _add_understrike_action(bid: int, type: String, title: String, args: Dictio
 		var bunker_e: Dictionary = w.entities.get(bid, {})
 		var order := _understrike_command(cmd, bunker_e)
 		var reason := w.preview_command(order)
+		if reason != "" and order.type == "understrike_lift" and not bool(order.get("up", false)) and not bunker.active:
+			reason = lower_refusal(bunker_e) if lower_refusal(bunker_e) != "" else reason   # B-117: say why no floor takes them
 		if reason == "":
 			_issue(order)
 		else:
@@ -1545,7 +1619,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 			var floors: Array = ents[0].get("understrike_floors", [])
 			if floors.is_empty():
 				continue
-			var index := _us_index(floors, String(rec.cmd.type) if rec.has("cmd") else "")
+			var index := _us_index(floors, String(rec.cmd.type) if rec.has("cmd") else "", ents[0])
 			var floor: Dictionary = floors[index]
 			var lift: Dictionary = ents[0].get("understrike_lift", {})
 			match kind:
@@ -1722,6 +1796,10 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								btn.text = "Return Vehicle" if int(order.vehicle_id) >= 0 else "Return All Vehicles"
 							else:
 								btn.text = "Lower Nearby Vehicles"
+								var why := lower_refusal(ents[0]) if not bunker.active and reason != "" else ""
+								if why != "":   # B-121: from the surface "this floor" means nothing; say why no floor takes them
+									reason = why
+									tip = "Lower the idle vehicles near the entrance to the first free floor."
 						elif order.type == "understrike_service":
 							tip = "The powered workshop repairs parked vehicles automatically. Choose one to speed up its repair."
 							btn.visible = not floor.get("vehicles", []).is_empty()
@@ -1745,11 +1823,15 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 					reason = "Restore bunker power before digging."
 				elif String(rec.plan) == "stair" and index2 >= floors2.size() - 1:
 					reason = "Excavate the floor below first: the stairway leads down to it."
+			if String(rec.plan) == "wing" and String(rec.template) == "portal" and reason == "" and index2 >= 0 \
+					and NetworkPage13.floor_has_portal_work(floors2[index2]):
+				reason = "This floor already has a portal."
 			match String(rec.plan):
 				"gallery": tip = "Vehicle Gallery\nA corridor wide enough for vehicles. Press on a back wall or a passage and drag through the rock.\nCost: %s a tile" % HT.cost_text_long(W11.GALLERY_COST)
 				"corridor": tip = "Corridor\nPress on a back wall or a passage and drag through the rock. Infantry only.\nCost: %s a tile" % HT.cost_text_long(W11.CELL_COST)
 				"stair": tip = "Stairway Down\nA second stairway to the floor below, with its own access corridor on both floors.\nCost: %s" % HT.cost_text_long(W11.STAIR_COST)
-				_: tip = "%s\n%s\nCost: %s" % [W11.TEMPLATES[rec.template].name, W11.TEMPLATES[rec.template].function, HT.cost_text_long(W11.TEMPLATES[rec.template].cost)]
+				_ when String(rec.template) == "portal": tip = NetworkPage13.portal_tip()
+				_: tip = "%s\n%s\nCost: %s" % [W11.template_def(rec.template).name, W11.template_def(rec.template).function, HT.cost_text_long(W11.template_def(rec.template).cost)]
 			var fv = bunker.floor_view()
 			var armed: bool = fv != null and String(fv.plan_mode.get("kind", "")) == String(rec.plan) and String(fv.plan_mode.get("template", "")) == String(rec.template)
 			btn.modulate = Color(1.0, 0.86, 0.5) if armed else Color.WHITE
@@ -1925,8 +2007,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # ------------------------------------------------------------------ alerts
-func _push_alert(text: String, color: Color, pos: Variant = null) -> void:
-	_alerts.append({"text": text, "color": color, "born": Time.get_ticks_msec() / 1000.0})
+func _push_alert(text: String, color: Color, pos: Variant = null, key := "", quiet := false) -> void:
+	if key != "":   # G13: a keyed alert replaces the line with that key in place and restarts its life,
+		for a in _alerts:   # so a real second cave-in with the same words is seen again (B-018); `quiet` only refreshes the words
+			if String(a.get("key", "")) == key:
+				a.text = text
+				a.color = color
+				if not quiet:
+					a.born = Time.get_ticks_msec() / 1000.0
+					_alerts.erase(a)   # the feed expires from the front: a restarted line goes to the back
+					_alerts.append(a)
+				return
+	_alerts.append({"text": text, "color": color, "born": Time.get_ticks_msec() / 1000.0, "key": key})
 	if _alerts.size() > 12:
 		_alerts.pop_front()
 	if pos is Vector2:
@@ -1940,6 +2032,21 @@ func _throttled(key: String, ticks: int, w: SimWorld) -> bool:
 		return true
 	_alert_throttle[key] = w.tick
 	return false
+
+
+## B-114: a trip's "Waiting" line goes as soon as the wait is over (only `trip:<id>` keys; every other alert keeps its life).
+func drop_ended_trip_alerts(w: SimWorld, fid: int) -> void:
+	var keys: Array = []
+	for a in _alerts:
+		var k := String(a.get("key", ""))
+		if k.begins_with("trip:"):
+			keys.append(k)
+	if keys.is_empty():
+		return
+	var gone := NetworkPage13.ended_trip_keys(w, fid, keys)
+	if gone.is_empty():
+		return
+	_alerts = _alerts.filter(func(a): return not gone.has(String(a.get("key", ""))))
 
 
 func _update_alerts() -> void:
@@ -1998,6 +2105,9 @@ func _on_events(events: Array) -> void:
 	var pf := _pf()
 	objectives.update(w, pf, events)
 	for ev in events:
+		if String(ev.get("type", "")).begins_with("Network13"):   # G13: grouped bunker-network alerts (C14)
+			_g13_alert(w, ev)
+			continue
 		match String(ev.get("type", "")):
 			"UnderstrikeRaidDetected":   # G11.1: bunker alerts (Space jumps to the floor)
 				_bunker_alert(w, ev, "Raid detected on %s  (Space: view)", HT.RED)
@@ -2025,7 +2135,7 @@ func _on_events(events: Array) -> void:
 			"UnderstrikeWorkDone":
 				var what := "Corridor"
 				match String(ev.get("kind", "")):
-					"wing": what = String(SimWorld.UnderstrikeWorks11.TEMPLATES[String(ev.template)].name)
+					"wing": what = String(SimWorld.UnderstrikeWorks11.template_def(String(ev.template)).name)
 					"stair", "foot": what = "Stairway"
 				_bunker_alert(w, ev, what + " finished on %s", HT.GREEN)
 			"UnderstrikeStairsCollapsed":
@@ -2152,6 +2262,18 @@ func _bunker_switch():
 
 
 ## G11.1: bunker events in the alert feed. Space (or the BUNKER button) jumps to the floor of the last one.
+func _g13_alert(w: SimWorld, ev: Dictionary) -> void:
+	var showing: Array = []
+	for line in _alerts:
+		showing.append(String(line.get("key", "")))
+	var a := NetworkPage13.alert(w, ev, _pf(), showing)
+	if a.is_empty():
+		return
+	_push_alert(String(a.text), {"red": HT.RED, "green": HT.GREEN}.get(String(a.color), HT.YELLOW), null, String(a.key), bool(a.get("quiet", false)))
+	if int(a.building_id) >= 0 and int(a.floor_id) >= 0:
+		_bunker_jump = {"building_id": int(a.building_id), "floor_id": int(a.floor_id), "at": Time.get_ticks_msec()}
+
+
 func _bunker_alert(w: SimWorld, ev: Dictionary, text: String, color: Color) -> void:
 	var e: Dictionary = w.entities.get(int(ev.get("building_id", -1)), {})
 	if e.is_empty() or int(e.get("owner", -1)) != _pf():
@@ -2161,5 +2283,9 @@ func _bunker_alert(w: SimWorld, ev: Dictionary, text: String, color: Color) -> v
 	for i in floors.size():
 		if int(floors[i].id) == int(ev.get("floor_id", -1)):
 			depth = i + 1
-	_push_alert(text % ("B%d" % depth if depth > 0 else "the bunker"), color)
+	var where := "B%d" % depth if depth > 0 else "the bunker"
+	if SimWorld.Network13.plays(w, _pf()):   # G13: with several bunkers an alert names its bunker ("Bunker 2 · B3")
+		var bname := SimWorld.Network13.bunker_name(w, int(e.id))
+		where = "%s · %s" % [bname, where] if depth > 0 else bname
+	_push_alert(text % where, color)
 	_bunker_jump = {"building_id": int(e.id), "floor_id": int(ev.get("floor_id", -1)), "at": Time.get_ticks_msec()}

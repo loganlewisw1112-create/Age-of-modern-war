@@ -11,6 +11,9 @@ const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
+const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
+
+const ALERT_TOP := 104.0   # under the floor title and its subtitle
 
 var active := false
 var switch = null           # UnderViewSwitch
@@ -50,14 +53,23 @@ func selected_vehicle() -> int:
 	return int(picked[0].id) if picked.size() == 1 else -1
 
 
+## The ids of every selected unit, also those in another bunker (the floor view keeps the selection across bunkers).
+func selected_ids() -> Array:
+	var fv = floor_view()
+	var sel = fv.get("selection") if fv != null else null
+	if sel is Array:
+		return (sel as Array).duplicate()
+	return selected_units().map(func(u): return int(u.id))
+
+
 ## Card signature: rebuild the card when the floor, its module, the selection, the card page, the armed dig tool or
 ## the state of the floor's works and stairs changes.
 func sig() -> String:
 	var floor := current_floor()
 	var room: Dictionary = floor.get("room", {})
 	var ids: Array = []
-	for u in selected_units():
-		ids.append(str(int(u.id)))
+	for id in selected_ids():
+		ids.append(str(int(id)))
 	var works: Array = []
 	for work in floor.get("works", []):
 		works.append(String(work.state))
@@ -65,9 +77,18 @@ func sig() -> String:
 	var tool: Dictionary = fv.plan_mode if fv != null else {}
 	var b: Dictionary = floor.get("blockage", {})
 	var above: bool = floor_index() > 0 and (entrance().get("understrike_floors", [])[floor_index() - 1] as Dictionary).has("blockage")
-	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
+	var g13 := ""   # G13: the Network page rows, or the floor card's link and trip buttons (empty with G13 off)
+	var gw: SimWorld = hud_world()
+	if gw != null:
+		g13 = NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else NetworkPage13.floor_sig(gw, entrance(), floor)
+	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
 		str(int(room.get("remaining_ticks", 0)) > 0), page, String(tool.get("kind", "")) + String(tool.get("template", "")),
-		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above)]
+		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above), g13]
+
+
+func hud_world() -> SimWorld:
+	var fv = floor_view()
+	return fv.world() if fv != null else null
 
 
 ## Switch the command card page. Leaving the dig page puts the armed tool away.
@@ -95,6 +116,8 @@ func begin_plan(hud, kind: String, template: String) -> void:
 
 func set_mode(hud, on: bool, sw) -> void:
 	switch = sw
+	if stack != null and is_instance_valid(stack):
+		stack.switch = sw   # B-017: the stack reads this match's switch, never one found by name (a stale one may linger)
 	if on == active:
 		hud._card_sig = "?"
 		hud._refresh()
@@ -102,19 +125,21 @@ func set_mode(hud, on: bool, sw) -> void:
 	active = on
 	page = "floor"
 	var root: Control = hud.layer.root
-	var keep := ["TopBar", "BottomPanel"]
+	var keep := ["TopBar", "BottomPanel", "LeftScroll"]
 	if on:
 		_hidden.clear()
 		for c in root.get_children():
 			if c is CanvasItem and c.visible and not keep.has(String(c.name)) and c != hud._hover_lbl and c != hud._paused_banner:
 				c.visible = false
 				_hidden.append(c)
+		_keep_alert_feed(hud)
 		var frame: Control = hud._minimap.get_parent()
 		if stack == null or not is_instance_valid(stack):
 			stack = BunkerStack.new()
 			stack.name = "BunkerStack"
 			stack.custom_minimum_size = hud._minimap.custom_minimum_size
 			stack.size = hud._minimap.size
+			stack.switch = sw
 			stack.floor_picked.connect(func(i): switch.set_floor(i))
 			stack.surface_picked.connect(func(): switch.leave())
 			frame.add_child(stack)
@@ -125,11 +150,23 @@ func set_mode(hud, on: bool, sw) -> void:
 			if is_instance_valid(c):
 				c.visible = true
 		_hidden.clear()
+		hud._left_scroll.position.y = hud.TOP_H + 8.0
 		if stack != null and is_instance_valid(stack):
 			stack.visible = false
 		hud._minimap.visible = true
 	hud._card_sig = "?"
 	hud._refresh()
+
+
+## The alert feed stays on the bunker screen (a refusal or a cave-in is said there too), below the floor's title; the stage
+## panel and the other things stacked beside it step aside with the rest of the surface panels.
+func _keep_alert_feed(hud) -> void:
+	var left: Control = hud._left_scroll.get_child(0)
+	for c in left.get_children():
+		if c != hud._alert_box and c is CanvasItem and c.visible:
+			c.visible = false
+			_hidden.append(c)
+	hud._left_scroll.position.y = ALERT_TOP
 
 
 ## Called from hud._refresh(): keep the surface panels hidden (their own updates may re-show them).
@@ -247,7 +284,7 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 		if String(work.state) != "done" or (String(work.kind) in ["stair", "foot"] and not bool(work.get("linked", false))):
 			lines.append(work_line(index, work))   # anything still in hand gets its own line
 		elif String(work.kind) == "wing":
-			built.append(String(Works.TEMPLATES[work.template].name))
+			built.append(String(Works.template_def(work.template).name))
 		elif String(work.kind) == "gallery":
 			built.append("Vehicle Gallery")
 		elif String(work.kind) != "corridor":
@@ -260,6 +297,9 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 			lines.append("Clearing the main stairs to B%d  ·  %ds" % [index + 2, ceili(int(bl.clearing) * SimWorld.DT)])
 		else:
 			lines.append("Main stairs to B%d collapsed: reopen them or dig a bypass" % (index + 2))
+	var portal_text := NetworkPage13.portal_line(w, e, floor)   # G13: the link portal's state and its link
+	if portal_text != "":
+		lines.append(portal_text)
 	lines.append("Geology: %s" % String(floor.get("rock", "rock")).capitalize())
 	if floor.has("next_stratum"):
 		lines.append("Below: %s (surveyed)" % String(floor.next_stratum).capitalize())
@@ -274,6 +314,12 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 
 ## What a bunker unit is doing, for the inspector.
 static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
+	var trip := NetworkPage13.trip_line(w, u)   # G13: a vehicle on a trip
+	if trip != "":
+		return trip
+	var job := NetworkPage13.job_line(w, u)   # G13: boring or lining a link
+	if job != "":
+		return job
 	var o: Dictionary = u.get("uorder", {})
 	var dest := Floor11.floor_index(e, int(o.get("floor_id", -1))) + 1
 	if w != null and w.tick - int(u.get("ufire", -100)) < 30:
@@ -306,7 +352,7 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 static func work_line(index: int, work: Dictionary) -> String:
 	var name := "Corridor"
 	match String(work.kind):
-		"wing": name = String(Works.TEMPLATES[work.template].name)
+		"wing": name = String(Works.template_def(work.template).name)
 		"stair": name = "Stairway to B%d" % (index + 2)
 		"foot": name = "Stairway to B%d" % index
 	var cells: Array = work.cells
@@ -315,7 +361,7 @@ static func work_line(index: int, work: Dictionary) -> String:
 		"fitting": return "%s  ·  fitting out" % name
 		"fault": return "%s  ·  stopped at a fault: approve shoring or cancel the plan" % name
 	if String(work.kind) == "wing":
-		return "%s  ·  %s" % [name, String(Works.TEMPLATES[work.template].function)]
+		return "%s  ·  %s" % [name, String(Works.template_def(work.template).function)]
 	if String(work.kind) in ["stair", "foot"] and not bool(work.get("linked", false)):
 		return "%s  ·  the other end is still being dug" % name
 	return "%s  ·  open" % name

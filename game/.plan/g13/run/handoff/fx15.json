@@ -1,0 +1,63 @@
+{
+ "done": [
+  "M3 B-047: collar eccentric (0.6 m crown, 1.4 m sides); wall face above crown 10 px min in n and w (was 1); cause of 'difference' was ad11 sampling different columns",
+  "M4 B-048: bore painted by ray in game projection (floor strip up-right n / up-left w, lining rings shifted not shrunk, lane dashes, lamps, cubic fade to black at 6.4 m); service lined, launch raw rock",
+  "M5 B-049: dig contour holes + orange break-out line centred on eye (upper half; lower half behind spoil); shell rebar hoops + plywood + props 14 m ring; fit soft-eye panel",
+  "C1 lamps trimmed (4 px clear); C2 soft eye; C3 crown mesh sag + debris; C4 floor level to lining",
+  "B-043 axial fan with casing, bellmouth, hub, 8 blades, plenum and round yellow duct (3 real photos in RESEARCH.md)",
+  "B-028 cab alarm lamp: red dome, halo, lit frame 0 only",
+  "Contact sheets and loops floor_portal and floor_portal_service regenerated; SPRITES.md and RESEARCH.md updated",
+  "tests: test_portal13, test_portal_motion13, test_practice13 pass=35 fail=0"
+ ],
+ "left": [
+  "floor_portal_wing_loop.gif and floor_portal_service_wing_loop.gif NOT regenerated (no frame source script found); stale",
+  "real-game shots in docs/g13/portal/shots not regenerated (by design)",
+  "launch bore rock texture is speckly at 1x, unseen under a real Leviathan in game",
+  "fan turning not seen in the live view; fan sprite sizes/pivots changed (manifest updated)"
+ ],
+ "files_touched": [
+  "tools/art/g13_floor_portal.gd",
+  "tools/art/g13_portal_sprites.gd",
+  "assets/art/g13_portal/",
+  "docs/g13/portal/SPRITES.md",
+  "docs/g13/portal/RESEARCH.md",
+  "docs/g13/contact/floors/floor_portal*"
+ ],
+ "changed_assets": [
+  "manifest.json",
+  "props/apron_launch_n.png",
+  "props/apron_launch_w.png",
+  "props/back_launch_n.png",
+  "props/back_launch_w.png",
+  "props/back_service_n.png",
+  "props/back_service_w.png",
+  "props/build_dig_n.png",
+  "props/build_dig_w.png",
+  "props/build_fit_n.png",
+  "props/build_fit_w.png",
+  "props/build_shell_n.png",
+  "props/build_shell_w.png",
+  "props/cab_alarm_n.png",
+  "props/cab_alarm_w.png",
+  "props/duct_n.png",
+  "props/duct_w.png",
+  "props/fan_blades_n.png",
+  "props/fan_blades_w.png",
+  "props/fan_stand_n.png",
+  "props/fan_stand_w.png",
+  "props/rubble_n.png",
+  "props/rubble_w.png",
+  "props/wall_near_n.png"
+ ],
+ "identical_assets": 72,
+ "evidence": [
+  "evidence/s1/fx15-stages-n.png",
+  "fx15-stages-w.png",
+  "fx15-collapsed-n.png",
+  "fx15-cab-alarm.png",
+  "fx15-cab-fan.png",
+  "fx15-service-sheet.png",
+  "fx15-tests.log"
+ ],
+ "next_step": "view check of ring/bore with fx12/fx14 view code in game; regenerate portal shots; owner review"
+}

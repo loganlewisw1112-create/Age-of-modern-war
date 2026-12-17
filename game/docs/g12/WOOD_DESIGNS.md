@@ -3,8 +3,8 @@
 Six designs: one wood building and one timber gatherer vehicle each for Human A, Human B and the Shadow
 Coalition. Machine has no wood, so it gets none.
 
-The owner approved all six on 2026-12-06. These are still design sheets only: no sprite sets, game data or sim
-code exist yet.
+The owner approved all six on 2026-12-06. They are built in G12: the sprite sets are in `assets/art/g12_wood_bld`
+and `assets/art/g12_wood_units`, and the timber rules are in `sim/systems/timber12.gd`.
 
 ## The sheets
 

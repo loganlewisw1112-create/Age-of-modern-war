@@ -1,0 +1,5 @@
+{"done":["B-101: main.gd _exit_tree calls ArtCatalog.hd_flush (quit and scene change). ArtCatalog.hd_clear() waits and drops running builds, clears queue, _hd_drawn and _hdf. hd_sprite erases the drawn key when it builds a frame itself, so a redraw after a bare _hdf.clear queues build ahead again. _hd_drawn bounded by HD_DRAWN 4096. Tests e,f,g added; test d now requires real landings."],
+"left":["test_hd12/test_motion12 still clear _hdf by hand (not my files); running builds can land same-bytes frames into it, harmless"],
+"files_touched":["presentation/art/art_catalog.gd","presentation/main.gd","tests/test_hd_build13.gd"],
+"evidence":[".plan/g13/run/evidence/s1/fx48-failfirst.log",".plan/g13/run/evidence/s1/fx48-exit.log",".plan/g13/run/evidence/s1/fx48-hash5.log",".plan/g13/run/evidence/s1/fx48-tests.log"],
+"next_step":"ORCH: mark B-101 FIXED (uncommitted) after review"}

@@ -1,0 +1,9 @@
+{"done":["B-089: wing crop 760,150 w 520->570 high in SPRITES.md line 123; wing GIF regenerated from tmp/fx44/o2 and copied to docs; IFV whole in GIF frames for source frames 17-26 (read montage tmp/fx44/wing_17_26.png)",
+"B-090: s.strip in g13_floor_portal_service.gd now panel1 frame 6 at [9.5,2.4,1.0], panel2 frame 7 at [9.5,-1.5,0.2], panel3 unchanged, panel4 frame 31; subtitle TWO LANES -> ONE LANE THROUGH THE MOUTH; sheet re-rendered and copied. Panels 1,2,4 read at 2x: match captions (green outbound lamp in panel 1, APC in the door opening in panel 2, APC parked in panel 4)",
+"md5 unchanged: floor_portal_service.png 44cd465f..., floor_portal_service_loop.gif e49270a1...",
+"md5 new: sheet 3c766d69..., wing gif f0e435cf... (old sheet f05da7a0, old wing a3681a6a)",
+"evidence: RUN/evidence/s1/fx44-service.png (before/after HOW IT RUNS strip, wing frames 20-23 before/after)"],
+"left":["Optional: confirm the new subtitle text reads correctly on the sheet header (not viewed); add a B-089/B-090 fixed note to the B-075 section of SPRITES.md and mark BUGS.md rows (not done, I do not own BUGS.md)","Wing GIF frame dedup: PIL shows 28 GIF frames for 32 source frames (identical frames merged, timing kept); I did not check the IFV in the old GIF's own frames"],
+"files_touched":["tools/art/g13_floor_portal_service.gd","docs/g13/portal/SPRITES.md","docs/g13/contact/floors/floor_portal_service_sheet.png","docs/g13/contact/floors/floor_portal_service_wing_loop.gif"],
+"evidence":[".plan/g13/run/evidence/s1/fx44-service.png",".plan/g13/run/tmp/fx44/"],
+"next_step":"python -c \"from PIL import Image;Image.open('docs/g13/contact/floors/floor_portal_service_sheet.png').crop((0,0,1784,200)).save('.plan/g13/run/tmp/fx44/head.png')\" then read it to check the subtitle; add a one-line fx44 note to SPRITES.md B-075 section"}

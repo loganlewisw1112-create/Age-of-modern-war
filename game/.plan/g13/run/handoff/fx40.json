@@ -1,0 +1,1 @@
+{"done":["B-083 fix"],"left":[],"files_touched":["presentation/view/under_floor_view.gd","tests/test_floor_hd13.gd"],"evidence":["evidence/s1/fx40-tests.log"],"next_step":"mark B-083 fixed"}

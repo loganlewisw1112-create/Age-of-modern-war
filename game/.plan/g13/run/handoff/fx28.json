@@ -1,0 +1,5 @@
+{"done":["7 shots retaken/checked and copied to docs/g13/portal/shots (+blocked_unlit.png)","sheets and 4 loops copied to docs/g13/contact/floors","8 before/after crops in evidence/s1/fx28-*.png","tests 50 pass 0 fail","SPRITES.md updated"],
+"left":["owner has not seen the art","beacon sits on a post beside the door foot, not on the door header; moving it needs fx27 in portal_view13.gd"],
+"files_touched":["docs/g13/portal/shots/*","docs/g13/portal/SPRITES.md","docs/g13/contact/floors/floor_portal*"],
+"evidence":[".plan/g13/run/evidence/s1/fx28-tests.log",".plan/g13/run/evidence/s1/fx28-*.png"],
+"next_step":"review by owner or reviewer"}

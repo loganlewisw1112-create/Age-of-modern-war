@@ -1,0 +1,9 @@
+{"done":["B-071: no code bug; the play driver cut tooltips at 160 chars (play4.gd .left(160)) so 'Unavailable:' was cut off. test_every_greyed_network_button_says_why (test_hud13) scans every button, 7 link states x trip none/in_link/at_portal x Atlas parked or not, both pages: every greyed one has a reason; Line Link greyed during a trip was seen.",
+"B-072: network_page13 names are the card names (Delver, Atlas), count_names collapses repeats ('3 IFVs, Atlas'); tests in test_hud13.",
+"A27/B-066/B-068: under_floor_view._pre_emerge asks Trips13.emerge_block only; SIM_GATES and sim.call removed. test_the_views_call_only_pure_sim_functions (PURE_SIM_CALLS list, source scan), test_the_view_asks_emerge_block_and_mirrors_no_sim_gate_by_name (replaces the SIM_GATES test, whose point is now a parse-time guarantee), test_the_open_view_does_not_change_the_sim_with_an_idle_vehicle_in_the_lane (hash each of 2500 steps). Comment at _view_on updated."],
+"left":["B-061 beacon_red on the door header with a dark-lens unlit frame: NOT done. portal_view13.parts adds beacon_red mode blink; frame_of returns -1 for the dark half. The position is baked into the sprite (assets/art/g13_portal/props/beacon_red_n.png 40x37, manifest.json) and FOOT beacon_red box is [4.35,8.69,5.45,9.31] (east post); the header is the gantry at y 8.9-9.14, x 0.35-4.65, height 10.4. Needs fx28's sprite re-baked on the header plus an unlit frame (post need to ORCH), then FOOT edit and a test.",
+"test_orders13.gd lines 937/939 assert '#id' in the group message: need posted; fails until fx26 changes it.",
+"hash test does not fail on the old view in this tree (fx26's _lane_busy no longer writes), so only the purity tests are fail-first."],
+"files_touched":["presentation/view/under_floor_view.gd","presentation/hud/network_page13.gd","tests/test_hud13.gd","tests/test_portal_motion13.gd"],
+"evidence":["evidence/s1/fx27-tests.log"],
+"next_step":"B-061 with fx28's sprites."}

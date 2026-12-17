@@ -1,0 +1,10 @@
+{"done":["C-play-7.md written (INCOMPLETE, no blocking finding)","owner list steps 1-6, two trips, quick and menu save/load mid-trip read on screen: PASS (tmp/revc8/play, sheets tmp/revc8/sh/a-e.png)","bat read: %~dp0game, no hard-coded game folder","B-109 return facing PASS (r8 log FW lines)","facing OFF data and entry wall-clock times (tmp/revc8/r8/play-rv8.log)","revc7 left list: Atlas trip sheet read (drum leads both ways, old commit)","B-113 logged (cosmetic)"],
+ "left":[
+  "traffic two each way: cd RUN/tmp/revc8 && SCRIPT=play8b.gd bash run_play.sh rv8 r8b  (part rv8 bores, builds 2 Atlases, cave-in, then sends Atlas2+Leviathan from Bunker 1 and Atlas+IFV from Bunker 2; read r8b/play-rv8.log TRAFFIC/WORDS/STALL lines and r8b/rv4-*-r8-words-*.png; ~25 min). Note: part rv8 also runs the lower step first; in play8b it now passes floor_id",
+  "B-108 surface stutter: cd RUN/tmp/revc8 && SCRIPT=play8b.gd bash run_play.sh low8 l8 ; read FSTAT lower-*/surf-base-* lines (worst frame wall clock) and LOWER lines; run alone (no other Godot of yours)",
+  "read waiting-word truth against the WORDS hall facts; check 'driving clear of the portal eye' appears",
+  "launch PLAY_G13_S1.bat itself with APPDATA set to RUN/tmp/<id>/appdata and confirm the window opens (stop the Godot child by parent PID)",
+  "read rv4-50..52 dig page portal card shots"],
+ "files_touched":[".plan/g13/run/reviews/s1/C-play-7.md",".plan/g13/run/BUGS.md (append B-113)",".plan/g13/run/tmp/revc8/"],
+ "evidence":[".plan/g13/run/tmp/revc8/play/play-rv4.log",".plan/g13/run/tmp/revc8/play.out",".plan/g13/run/tmp/revc8/r8/play-rv8.log",".plan/g13/run/tmp/revc8/sh/"],
+ "next_step":"run play8b.gd part low8, then part rv8 (traffic), one at a time, and add the results to C-play-7.md"}

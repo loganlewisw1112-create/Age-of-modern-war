@@ -1,0 +1,5 @@
+{"done":["B-096 view-only facing hold+ease (under_floor_view.gd _update_faces/_held_facing)","B-093 _ci = self at start of _draw","B-094 _ff_waited bounded to 256","tests/test_face_ease13.gd (7 tests)"],
+"left":["B-079/B-088 owner taste items untouched","real-play (non-film) check of G12 bunker vehicles NOT VERIFIED"],
+"files_touched":["presentation/view/under_floor_view.gd","tests/test_face_ease13.gd"],
+"evidence":["evidence/s1/fx47-failfirst.log","evidence/s1/fx47-tests.log","evidence/s1/fx47-hash5.log","evidence/s1/fx47-boring.png","evidence/s1/fx47-boring-faces.log","tmp/fx47/fx47boring/"],
+"next_step":"re-review by art director of fx47-boring.png"}

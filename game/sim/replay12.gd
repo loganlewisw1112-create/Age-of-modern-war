@@ -16,6 +16,7 @@ const Scenario12 = preload("res://sim/systems/scenario12.gd")
 const SCHEMA := 1
 const MARK_EVERY := 600        # ticks between hash checkpoints (30 s)
 const MAGIC := "AOMW-REPLAY-12"
+const CONTENT13 := "res://sim/systems/content13.gd"   # loaded guarded: slice 1 lands it beside this file
 const MARK_MAX_ENTITIES := 3000   # above this a full state hash is too slow to take mid-match; the trailer hash still is
 
 
@@ -23,7 +24,7 @@ const MARK_MAX_ENTITIES := 3000   # above this a full state hash is too slow to 
 static func start(w: SimWorld, mark_every := MARK_EVERY) -> Dictionary:
 	var rec := {
 		"header": {"schema": SCHEMA, "cfg": w.cfg.duplicate(true), "seed": int(w.seed_value), "content_hash": content_hash(),
-			"scenario_hash": Scenario12.hash_of(w.cfg.scenario) if w.cfg.has("scenario") else "", "started": int(w.tick),
+			"units_hash": units_hash(), "scenario_hash": Scenario12.hash_of(w.cfg.scenario) if w.cfg.has("scenario") else "", "started": int(w.tick),
 			"mark_every": maxi(1, mark_every)},
 		"cmds": [], "marks": [], "trailer": {},
 	}
@@ -67,6 +68,34 @@ static func content_hash() -> String:
 	return JSON.stringify(Content.rules(), "", true).sha256_text()
 
 
+## G13 (C10): a hash of every unit definition (G12 table plus the G13 part), each def's "name" left out so a rename
+## does not break old replays. Recorded in the header; check() compares it only when the header has the key.
+static func units_hash() -> String:
+	Content.load_all()
+	var part := {}
+	if ResourceLoader.exists(CONTENT13):
+		var c13 = load(CONTENT13)
+		if c13 != null and c13.has_method("units_hash_part"):
+			part = c13.units_hash_part()
+	return units_hash_of(Content.table("units"), part)
+
+
+## Pure: the hash of a unit table and a G13 part (both are copied, never changed).
+static func units_hash_of(units: Dictionary, part := {}) -> String:
+	return JSON.stringify({"units": _without_names(units), "g13": _without_names(part)}, "", true).sha256_text()
+
+
+static func _without_names(table: Dictionary) -> Dictionary:
+	var out := {}
+	for k in table:
+		var d = table[k]
+		if d is Dictionary:
+			d = (d as Dictionary).duplicate(true)
+			d.erase("name")
+		out[k] = d
+	return out
+
+
 ## Why a replay cannot be played ("" = it can).
 static func check(rec) -> String:
 	if not (rec is Dictionary) or not rec.has("header") or not rec.has("cmds"):
@@ -75,6 +104,8 @@ static func check(rec) -> String:
 		return "This replay was made by another version of the recorder."
 	if String(rec.header.get("content_hash", "")) != content_hash():
 		return "This replay was made with different game data and cannot be rerun."
+	if rec.header.has("units_hash") and String(rec.header.units_hash) != units_hash():
+		return "This replay was made with different unit data and cannot be rerun."
 	var why := SimWorld.validate_config(rec.header.cfg)
 	if why != "":
 		return "The replay's match setup is not valid here: %s" % why

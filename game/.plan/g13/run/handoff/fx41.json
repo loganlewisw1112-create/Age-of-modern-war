@@ -1,0 +1,11 @@
+{"done":["B-075 root cause: fx33 _passage overlay painted both APCs over the convex hull of the whole gate box, which includes the near jamb's face and cap (frame 7 drawn over the jamb, frame 17 hard cut at the hull edge); inbound lane x 10 sat 0.25 tile from the near jamb; old parking run crossed the east boom and gantry post",
+"removed _passage from tools/art/g13_floor_portal_render.gd (kit sort is correct: mouth quad, chamber over the wall top, near jamb in front)",
+"tools/art/g13_floor_portal.gd: DOOR_X 9.5, both paths one straight run on the door axis from the hall side of the gantry to the link; PARK (14.0, 4.6); departure ss(0.05, 0.41) so door frames are either in the passage (f07, f19) or wholly past the wall (f08, f18)",
+"re-rendered floor_portal_service.png, _sheet.png, _loop.gif, _wing_loop.gif into docs/g13/contact/floors; launch files unchanged (git diff empty)",
+"read 2x door crops of every frame of both gifs plus hall-route crops",
+"tests: bash tests/run.sh --only=test_portal13,test_portal_motion13 -> RESULT pass=46 fail=0, TESTS OK",
+"SPRITES.md B-075 section rewritten"],
+"left":["owner review of the new loops","wing centre line at x 9.5 now under single-file APCs (owner call)","strip label anchors in g13_floor_portal_service.gd (not owned) still point at old park spot (14, 3.0)"],
+"files_touched":["tools/art/g13_floor_portal.gd","tools/art/g13_floor_portal_render.gd","docs/g13/contact/floors/floor_portal_service.png","docs/g13/contact/floors/floor_portal_service_sheet.png","docs/g13/contact/floors/floor_portal_service_loop.gif","docs/g13/contact/floors/floor_portal_service_wing_loop.gif","docs/g13/portal/SPRITES.md"],
+"evidence":[".plan/g13/run/evidence/s1/fx41-service.png",".plan/g13/run/evidence/s1/fx41-tests.log",".plan/g13/run/tmp/fx41/poses_after.txt",".plan/g13/run/tmp/fx41/after_loop_00-11.png",".plan/g13/run/tmp/fx41/after_loop_12-23.png",".plan/g13/run/tmp/fx41/after_wing_00-11.png",".plan/g13/run/tmp/fx41/after_wing_12-23.png",".plan/g13/run/tmp/fx41/after_hall_00.png",".plan/g13/run/tmp/fx41/after_hall_16.png"],
+"next_step":"art director review of docs/g13/contact/floors/floor_portal_service_loop.gif and _wing_loop.gif"}

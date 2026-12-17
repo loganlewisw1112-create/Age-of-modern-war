@@ -64,6 +64,10 @@ var boot_ready := false           # set with `booted`; playtests wait on it inst
 var tutorial_prompt: Node = null  # G5 (ED5): step prompts over a match whose map has tutorial steps
 
 
+func _exit_tree() -> void:   # B-101: quit or scene change waits for the hi-def builds running on the worker pool
+	preload("res://presentation/art/art_catalog.gd").hd_flush()
+
+
 func _ready() -> void:
 	_parse_args()
 	preload("res://presentation/menu/settings.gd").apply_graphics()   # G5 (UI5b): window / vsync / frame cap
@@ -336,7 +340,8 @@ func _begin_world(w: SimWorld) -> void:
 	hud.setup(match_view, _ui_scale)
 	hud.menu_requested.connect(open_pause)
 	preload("res://presentation/hud/world12_view.gd").attach(match_view, hud)   # G12 close-out: barks, intercepts, ecology map (only when those options are on)
-	if _args.has("understrike-practice") or _args.has("tunnel-fleet"):   # G11.1: PLAY_G11_1.bat practice skirmish (three-floor bunker)
+	preload("res://presentation/view/network_surface13.gd").attach(match_view, hud)   # G13: bored links on the surface map (only when the network is on)
+	if (_args.has("understrike-practice") or _args.has("tunnel-fleet")) and not bool(w.cfg.get("practice13", false)):   # G11.1: PLAY_G11_1.bat practice skirmish (three-floor bunker)
 		_setup_understrike_practice(w)
 	if _args.has("tunnel-fleet"):   # G12: PLAY_G12_1.bat (borers to build, two parked, the Counter-Ghost corps on show)
 		_setup_tunnel_fleet(w)
@@ -360,6 +365,10 @@ func _teardown_match() -> void:
 		hud.queue_free()
 		hud = null
 	if match_view != null:
+		var old_switch = match_view.get("under_switch")   # B-017: it is a sibling of the match view under Main, so it is freed here
+		if old_switch != null and is_instance_valid(old_switch):
+			old_switch.queue_free()
+			match_view.set("under_switch", null)
 		match_view.queue_free()
 		match_view = null
 
@@ -1030,13 +1039,17 @@ func _debug_select(what: String) -> void:
 			return
 	elif what.begins_with("bunker"):
 		# G11.1: bunker = select the player's bunker entrance (its card); bunker_view[N] = open the bunker screen on BN
+		var skip := 1 if what.begins_with("bunker2_view") else 0   # G13: bunker2_view[N] opens the second bunker (practice13)
 		for e in w.buildings_of(pf, Understrike11.ENTRANCE):
+			if skip > 0:
+				skip -= 1
+				continue
 			if what == "bunker":
 				ids.append(int(e.id))
 			else:
 				var sw = match_view.get("under_switch")
 				if sw != null:
-					var n := what.trim_prefix("bunker_view")
+					var n := what.trim_prefix("bunker2_view" if what.begins_with("bunker2_view") else "bunker_view")
 					sw.enter(int(e.id), maxi(0, int(n) - 1) if n.is_valid_int() else 0)
 				return
 			break

@@ -1,0 +1,39 @@
+{
+  "agent": "fx29",
+  "status": "HANDED_OFF on the guard's nudge at call 62 (orch message). Code fixes below are in the working tree; tests partly rerun.",
+  "done": [
+    "PARSE ERROR fixed: tests/test_trips13.gd:2181 `Trips13.call(...)` on a preloaded class is a parse error in Godot 4.7 (non-static call()); now `(Trips13 as GDScript).call(\"emerge_block\", ...)`. Before this the whole file did not load (RESULT pass=0 fail=0).",
+    "ROOT CAUSE 1 (new code, deadlock): a lift rider (stage 'lift') that got off the lift on the portal floor called _start_or_queue again and could queue ON THE LANDING (5.6,3.0), in the lane of an arrival with a lower id, which then waited for it ('a vehicle is turning in front of it') while it yielded to that arrival's claim (_off_floor_claim b). Probe RUN/tmp/fx29/p1.gd -- 3 0 (Leviathan, third IFV from B2): trip 78 stood at (5.6,3.0) with no order for ever. FIX sim/systems/trips13.gd:1018-1022 (_tick_to_portal): off the lift it calls _order_to_eye directly; it set off only with its run from the landing clear (_drive_clear checks both floors) and others yield to that run since (_off_floor_claim a), so it is already driving (A29/A30). After: p1 3 0 DONE t659, p1 3 340 DONE t698; test_a22_three_vehicles, test_a25_a_vehicle_riding_the_lift, test_nothing_drives_through..., test_three_vehicles_through_one_portal pass (RUN/tmp/fx29/t4.out: only five/two_leave/a29-nonvacuity left).",
+    "ROOT CAUSE 2 (new code, deadlock): A30 claim of a waiting arrival vs a departure queued in its bay IN THAT ARRIVAL'S LANE. Arrival (lower id) waits LANE_WAIT for the departure's body; the departure (higher id) yields to the arrival's eye->bay claim. Probe RUN/tmp/fx29/p3.gd -- 5 two: trip 77 at_portal 'turning in front of it' and trip 78 (Leviathan, bay (8.5,2.6), eye x 7.5) queued for ever. FIX sim/systems/trips13.gd:823-834 _off_floor_claim takes `me` (passed from _hall_conflict:813) and drops the arrival's claim against a vehicle standing in that eye's lane (new pure helper _in_lane :841, same reach as _lane_scan): the arrival cannot come out before it has gone, so it goes first (A25 'an arrival and a departure that need each other's space always resolve'). After: p3 5 two ticks 843, p3 8 two ticks 931, no FAIL lines (overlap checks of _a25_check included).",
+    "TEST BUG fixed (A30 start detection): tests/test_trips13.gd:2364-2376 _a30_watch counted the second leg of a departure's own drive (new order to the eye after its turn at the staging point) as a new start, and also flagged a departure started by the player's command in the same tick the arrival reached the eye (commands run before trips). Probe RUN/tmp/fx29/p2.gd -- 3 120: departure 78 had its order from t121, the arrival reached the eye at t143, 78 turned t147 and got its final leg at t155 (the flagged 'start'). Now: start = the first order of the trip; flagged when the arrival already waited the tick before, or the departure was let out of its queue that tick. Not weaker: a queue release or a start while the arrival waits is still flagged.",
+    "B-072 (orch request): tests/test_orders13.gd:937-944 test_b025 checks the player-facing names from Page13.selected_vehicles instead of '#id'."
+  ],
+  "changed_expectations": [
+    "test_a25_five_vehicles_mixed_size_full_bays_both_directions (_five, tests/test_trips13.gd:1696): badger park OLD exactly at t700 ('park a_mb_badger at 700' refused at x0 3/6/8/9) -> NEW at the first tick from t700 with a free bay, by t1500 (new spec key 'until', helper tests/test_trips13.gd:1602; send at the park tick). Rule A30: the Leviathan (sent t350) now has a higher trip id than the striker arrival and waits for its drive (probe p3 3 five: queued t351..t680), so its bay is not free at t700. Probes after: x0 6 ticks 1131, x0 8 ticks 1318, refused [] both. This also moves the five-vehicle measure (step 6).",
+    "test_a30 _a30_watch start detection (see done): old 'any new net13_trip order' -> new 'first order of the trip, while the arrival already waited or out of a queue'. Rule A30 'yields only to lower ids and to vehicles already driving'.",
+    "test_orders13 test_b025 :937-944: old m.contains('#<id>') for u1, u2, lev -> new 'Sent 1 to Bunker 2: <name>.', no '#', 'Not sent: <name>. ' for the Delver and the Leviathan. Rule: B-072 (fx27 fixed the message; orch message)."
+  ],
+  "test_results": {
+    "test_trips13 first run (before any fix, RUN/tmp/fx29/t2.out)": "RESULT pass=66 fail=8 files=1 time_ms=395894. B070 print: { 3: 0.26, 4: 0.26, 5: 0.91, 6: 0.67, 7: 0.12, 8: -0.18, 9: -0.18 }",
+    "7 failing tests after fix 1 (RUN/tmp/fx29/t4.out)": "RESULT pass=4 fail=3: five (park at 700, x0 6/8 never finish), two_leave x0 5/7/8 never finish, a29 'a rider did wait for the hall, in its own bay (0 ticks)'. Fix 2 and the five spec came after; only probes rerun.",
+    "test_trips13 full rerun after all fixes": "RUN/tmp/fx29/t5.out: RESULT pass=73 fail=1 files=1 time_ms=251362. Only failure: test_a29_a_lift_rider_waits_for_the_hall_in_its_own_bay \u2014 'a rider did wait for the hall, in its own bay (0 ticks)'. test_b070 PASSES only because B070_CLEAR = [8, 9] (tests/test_trips13.gd ~2414), the hand-picked list A31 rejects; print unchanged { 3: 0.26, 4: 0.26, 5: 0.91, 6: 0.67, 7: 0.12, 8: -0.18, 9: -0.18 }. Not a full log in evidence/ (scratch only).",
+    "test_links13, test_network13, test_orders13, test_net_flow13": "NOT RUN"
+  },
+  "open": [
+    "test_a29_a_lift_rider_waits_for_the_hall_in_its_own_bay non-vacuity 'a rider did wait for the hall, in its own bay (0 ticks)' (t4.out). Not analysed: with fix 1 riders no longer wait on the landing; check whether any case of the sweep (x0 3/8, t 200..380) still makes a rider wait in its bay; if none, the fixture timing needs a case where the hall is busy when the rider sets off (do not drop the check).",
+    "B-070 not done. Geometry by hand (NOT run; circle model, IFV body_radius 1.508, so 3.016 between centres; parked IFV in BAYS[0] (8.5,2.6), arrival to BAYS[1] (12.5,2.6); eye x = x0+2.5; door = cells x0+1..x0+3, span [x0+1, x0+4] at y 0; centre crossing kept 0.6 from the door ends). x0 6: crossings x 7.6..9.4 are all within 2.75 of (8.5,2.6): no positive way (short by 0.27 tile) -> post `need` to ORCH with these numbers (A31). x0 5: crossing x 6.6 gives 3.22 (west side, then round the south of the parked IFV at y ~5.9) -> feasible. x0 3/4: same west route. x0 7: cross at x >= 10.04 (door end 10.4) -> feasible. Plan: replace _clear_drive's via search (trips13.gd ~1605) with a Dijkstra over nodes {eye, target, door points, 16 ring points at body sum+0.3 around each still vehicle}, straight legs checked cell by cell with Floor11._grid/_enter(vehicle) and room>0 per leg; shortest positive way, else widest (max min room). Then test_b070 asserts every column; for x0 6, after ORCH's ruling, e.g. assert the overlap equals the geometric minimum.",
+    "Step 4 fail-first, step 5 final 17-file run + hash5, step 6 five-vehicle ticks: NOT DONE."
+  ],
+  "files_touched": [
+    "sim/systems/trips13.gd",
+    "tests/test_trips13.gd",
+    "tests/test_orders13.gd"
+  ],
+  "scratch": [
+    "RUN/tmp/fx29/p1.gd",
+    "RUN/tmp/fx29/p2.gd",
+    "RUN/tmp/fx29/p3.gd",
+    "RUN/tmp/fx29/t1.out .. t5.out"
+  ],
+  "next_step": "1) test_a29 non-vacuity: find a sweep case (x0 3/8, t 200..380) where the hall is busy when the B2 rider is due to set off, so it queues in its own bay (fix 1 removed the landing re-queue, so waits now happen only in the bay, or not at all); keep the check. 2) B-070 per 'open' (remove B070_CLEAR; post need for x0 6). 3) test_links13, test_network13, test_orders13, test_net_flow13. 4) fail-first, final 17-file run + hash5, five-vehicle measure (x0 3/6/8/9 vs fx21 1252/1190/1302/1312)."
+}

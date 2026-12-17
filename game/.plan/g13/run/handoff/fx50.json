@@ -1,0 +1,12 @@
+{"done":["G12 vs G13 measured (SCEN=ent, same driver): G12 979f0fbd 1451-1745 ms enter+frame 0, G13 f11420ec 705 ms; the freeze is G12's (hi-def on the bunker floor is G12 code), G13 had already cut it",
+"UnderFloorView: view-static art (bunker props, tiles, portal props) loaded once per session into static _art; warm_art() decodes the PNGs on the worker pool (B-083 rule, waited once: art_wait, also on PREDELETE), pump_art() makes textures in file order within ART_BUDGET_USEC 2 ms a frame; _load_art takes it, finishing the rest at once when there was no lead. Same files, same decode, same textures (test_floor_entry13 a-c compare every texture byte for byte with the old loader).",
+"UnderViewSwitch: bind_match_view starts warm_art and prefetch_bunkers (ArtCatalog.prefetch_units of every unit in the player's bunkers and on their lifts); again every PREFETCH_EVERY 30 frames on the surface; one queued warm-up a frame on the surface: ArtCatalog.entity_sprite of each parked unit's proxy (def+facing row+colour, max 512 keys) and ArtCatalog.icon of the bunker card's icons and unit defs (same functions, same caches)",
+"perf SCEN=perf (practice B3, 10 SCRIPTED vehicles): enter+frame 0 626-671 ms -> 108, 115 ms (enter 287/228 -> 23/25 ms); SCEN=ent 705 -> 82 ms",
+"tests/test_floor_entry13.gd 6 tests (fail-first 0/6 on HEAD copies), list 127 pass TESTS OK, hash5 PASS 5/5"],
+"left":["Goal <~50 ms NOT met: ~108-115 ms remain: HUD set_bunker_mode ~16 ms + ~27 ms of other canvas items (HUD) in frame 0, floor view _process ~11 ms, FloorView._draw ~22 ms (2 sync hi-def builds 6-8 ms: frames/time differ from the warm-up), labels ~6 ms, render 9-11 ms. The HUD part is outside fx50's files.",
+"Entry within ~1 s of match start (no lead) still 307 ms: hi-def sheets still decoding",
+"match_view.gd not changed: the switch's scan of bunkers and lifts covers units lowered into a bunker (within 30 frames)",
+"Not proven in a real browser-free play session: only the scripted driver; memory: bunker units' sheets now decode at match start rather than at first entry (same total)"],
+"files_touched":["presentation/view/under_floor_view.gd","presentation/view/under_view_switch.gd","tests/test_floor_entry13.gd"],
+"evidence":[".plan/g13/run/evidence/s1/fx50-perf.log",".plan/g13/run/evidence/s1/fx50-failfirst.log",".plan/g13/run/evidence/s1/fx50-tests.log",".plan/g13/run/evidence/s1/fx50-hash5.log"],
+"next_step":"ORCH: review; B-095 stays OPEN (PERF) at ~110 ms unless the HUD's bunker-mode first draw is worked on or the gate accepts it"}

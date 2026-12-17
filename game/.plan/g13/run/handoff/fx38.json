@@ -1,0 +1,5 @@
+{"done":["B-081: borer and liner drive to the eye via the portal axis (links13 _eye_path)","test_b081 in tests/test_links13.gd"],
+"left":["BUGS.md B-081 status not edited (not my file): ORCH to mark FIXED","Machines starting on another floor still use the plain plan (lift then find_path)"],
+"files_touched":["sim/systems/links13.gd","tests/test_links13.gd"],
+"evidence":["evidence/s1/fx38-failfirst.log","evidence/s1/fx38-tests.log","evidence/s1/fx38-hash5.log"],
+"next_step":"ORCH: close B-081; fx37 view snap-to-eye can be left as is."}

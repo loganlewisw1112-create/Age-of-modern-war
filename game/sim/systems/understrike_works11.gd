@@ -13,6 +13,7 @@ extends RefCounted
 ## Cells open one at a time in dig order, so a passage is usable as far as it has been dug.
 
 const U = preload("res://sim/systems/understrike11.gd")
+const Content13 = preload("res://sim/systems/content13.gd")   # G13 wing templates (template_def)
 
 const W := 20
 const D := 14
@@ -54,6 +55,11 @@ const TEMPLATES := {
 		"props": [["pw_batt", 0.0, 0.0, 2, 1], ["air_filter", 2.0, 0.0, 2, 1], ["st_barrels", 0.3, 1.5, 0, 0],
 			["gen_crates", 3.2, 2.1, 0, 0]]},
 }
+
+
+## G13 (A1): a wing template by id, G12's own table first, then G13's (Content13). Every template read goes through it.
+static func template_def(id: String) -> Dictionary:
+	return TEMPLATES.get(id, Content13.template(id))
 
 
 # ---------------------------------------------------------------- geometry
@@ -153,8 +159,14 @@ static func _sum(a: Dictionary, b: Dictionary, times: int = 1) -> Dictionary:
 ## How a footprint is reached: a door in the hall wall when it stands against it, a neighbouring passage, or a straight
 ## access corridor to the wall. `entries` are the footprint cells that may connect (a stairway: its landing strip).
 ## Returns {error, corridor (dig order, from the access side), doors, entry}.
-static func _access(state: Dictionary, rect: Rect2i, entries: Array, wide: bool) -> Dictionary:
+## `door`: tiles of a vehicle door (G12 wings 2; a G13 link portal 3, the middle three cells against the wall).
+static func _access(state: Dictionary, rect: Rect2i, entries: Array, wide: bool, door := 2) -> Dictionary:
 	var at_wall := entries.filter(func(c): return hall_adjacent(c))
+	if wide and door == 3:
+		if at_wall.size() < 3:
+			return {"error": "This wing needs a 3-tile vehicle door: place it against the hall wall."}
+		var mid := int(at_wall.size() / 2.0)
+		return {"error": "", "corridor": [], "doors": [at_wall[mid - 1], at_wall[mid], at_wall[mid + 1]], "entry": at_wall[mid]}
 	if wide and at_wall.size() < 2:
 		return {"error": "This wing needs a vehicle door: place it against the hall wall."}
 	if not at_wall.is_empty():
@@ -228,12 +240,12 @@ static func _footprint_error(state: Dictionary, rect: Rect2i) -> String:
 	return ""
 
 
-static func _site(floor: Dictionary, rect: Rect2i, entries: Array, wide: bool) -> Dictionary:
+static func _site(floor: Dictionary, rect: Rect2i, entries: Array, wide: bool, door := 2) -> Dictionary:
 	var state := cells_state(floor)
 	var err := _footprint_error(state, rect)
 	if err != "":
 		return {"error": err}
-	var acc := _access(state, rect, entries, wide)
+	var acc := _access(state, rect, entries, wide, door)
 	if String(acc.error) != "":
 		return acc
 	var cells: Array = (acc.corridor as Array).duplicate()
@@ -295,18 +307,22 @@ static func plan(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dict
 			out.cost = _sum({}, tile_cost, cells.size())
 		"wing":
 			var template := String(cmd.get("template", ""))
-			if not TEMPLATES.has(template):
+			var def := template_def(template)
+			if def.is_empty() or (Content13.is_g13_template(template) and not w.sys_state.has("network13")):
 				return out.merged({"error": "Choose a wing."}, true)
-			var def: Dictionary = TEMPLATES[template]
 			var rect := Rect2i(Vector2i(int(cmd.get("x", 0)), int(cmd.get("y", 0))), def.size)
 			var entries: Array = []
 			for y in range(rect.position.y, rect.end.y):
 				for x in range(rect.position.x, rect.end.x):
 					entries.append(Vector2i(x, y))
-			var site := _site(floor, rect, entries, bool(def.vehicles))
 			out.template = template
 			out.origin = rect.position
 			out.size = rect.size
+			if template == "portal":   # G13 link portal (LOG-01a): one a floor, against the north wall, 3-tile door
+				var portal_error := _portal_error(floor, rect)
+				if portal_error != "":
+					return out.merged({"error": portal_error}, true)
+			var site := _site(floor, rect, entries, bool(def.vehicles), int(def.get("door", 2)))
 			if String(site.error) != "":
 				return out.merged({"error": site.error}, true)
 			out.cells = site.cells
@@ -357,16 +373,39 @@ static func plan(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dict
 		out.cost = _sum(out.cost, {"ore": lining}, (out.cells as Array).size())
 	var ticks := (out.cells as Array).size() * 16
 	if kind == "wing":
-		ticks += int(TEMPLATES[out.template].fit_ticks)
+		ticks += int(template_def(out.template).fit_ticks)
 	elif kind == "stair":
 		ticks = maxi(ticks, (out.lower.cells as Array).size() * 16) + STAIR_FIT_TICKS
 	out.seconds = ceili(ticks * SimWorld.DT)
 	return out
 
 
+## G13 link portal placement (LOG-01a): against the north wall (origin y = -REACH), left of the surface exit, one a floor.
+static func _portal_error(floor: Dictionary, rect: Rect2i) -> String:
+	for work in floor.get("works", []):
+		if String(work.get("template", "")) == "portal":
+			return "This floor already has a portal."
+	if rect.position.y != -REACH or not diggable(rect.position) or rect.end.x - 1 > NORTH_MAX_X:   # x 3..9
+		return "Place the portal against the north wall, left of the surface exit."
+	return ""
+
+
+## G13 (C5 refusals 2-3, FCT): only a live Modern Human side builds G13 works.
+static func _g13_side_error(w: SimWorld, fid: int) -> String:
+	if not w.factions.has(fid) or not bool(w.factions[fid].alive):
+		return "Your side has been defeated."
+	if String(w.factions[fid].faction_def) != "human_a":
+		return "Only Modern Human bunkers can do this."
+	return ""
+
+
 # ---------------------------------------------------------------- commands
 static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var fid := int(cmd.issuer)
+	if w.sys_state.has("network13") and Content13.is_g13_template(String(cmd.get("template", ""))):
+		var side_error := _g13_side_error(w, fid)   # G13 (C5 refusals 2-3): G12 templates keep their checks unchanged
+		if side_error != "":
+			return side_error
 	var entrance: Dictionary = w.entities.get(int(cmd.get("building_id", -1)), {})
 	if entrance.get("def") != U.ENTRANCE or int(entrance.get("owner", -1)) != fid:
 		return "Select a bunker entrance you control."
@@ -502,7 +541,7 @@ static func _start(w: SimWorld, entrance: Dictionary, floor: Dictionary, p: Dict
 
 
 ## Withdraw an unfinished work: what has been dug stays as a plain passage, the undug tiles are refunded.
-static func _cancel(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dictionary, fid: int) -> void:
+static func _cancel(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dictionary, fid: int, refund := true) -> void:
 	var pairs: Array = [[floor, work]]
 	if work.has("link"):
 		for other in entrance.understrike_floors:
@@ -513,7 +552,7 @@ static func _cancel(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: 
 		var f: Dictionary = pair[0]
 		var item: Dictionary = pair[1]
 		var undug := (item.cells as Array).size() - int(item.done)
-		if undug > 0:
+		if undug > 0 and refund:
 			w.credit(fid, _sum({}, CELL_COST, undug), "understrike_works_refund")
 		item.cells = (item.cells as Array).slice(0, int(item.done))
 		item.doors = (item.doors as Array).filter(func(c): return (item.cells as Array).has(c))
@@ -530,8 +569,19 @@ static func _cancel(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: 
 	w.emit("UnderstrikeWorkCancelled", {"building_id": entrance.id, "floor_id": floor.id})
 
 
+## G13 (B-037): a side that is not Modern Human cannot finish a G13 asset another side began, nor cancel it for a refund.
+## The unfinished work is withdrawn as a plain passage (what was dug stays), nothing is registered and nothing is paid back.
+static func _forfeit_g13_works(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	if not w.sys_state.has("network13") or SimWorld.Network13.plays(w, int(entrance.owner)):
+		return
+	for work in (floor.get("works", []) as Array).duplicate():
+		if Content13.is_g13_template(String(work.template)) and String(work.state) != "done":
+			_cancel(w, entrance, floor, work, int(entrance.owner), false)
+
+
 # ---------------------------------------------------------------- tick
 static func tick_floor(w: SimWorld, entrance: Dictionary, floor: Dictionary, powered: bool) -> void:
+	_forfeit_g13_works(w, entrance, floor)
 	if not powered or not U.sector_operational(floor) or floor.has("raid"):
 		return
 	var b: Dictionary = floor.get("blockage", {})
@@ -611,7 +661,7 @@ static func _dig(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dic
 		_finished(w, entrance, floor, work)
 	else:
 		work.state = "fitting"
-		work.fit_ticks = int(TEMPLATES[work.template].fit_ticks) if String(work.kind) == "wing" else STAIR_FIT_TICKS
+		work.fit_ticks = int(template_def(work.template).fit_ticks) if String(work.kind) == "wing" else STAIR_FIT_TICKS
 
 
 static func _finished(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dictionary) -> void:
@@ -627,3 +677,5 @@ static func _finished(w: SimWorld, entrance: Dictionary, floor: Dictionary, work
 			return   # the other half of the stairway is still being dug: one report when both are open
 	w.emit("UnderstrikeWorkDone", {"building_id": entrance.id, "floor_id": floor.id, "work_id": work.id,
 		"kind": work.kind, "template": work.template})
+	if w.sys_state.has("network13") and String(work.template) == "portal":
+		SimWorld.Network13.Links13.on_portal_built(w, entrance, floor, work)   # G13 (C9): the link portal is ready

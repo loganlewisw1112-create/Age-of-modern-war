@@ -1,0 +1,209 @@
+# G13 run state (ORCH only)
+- Started 2026-12-15. Base commit 979f0fbd (= origin/MAIN-g12-current at start). Scope: docs/G13_SCOPE.md at that commit.
+- Worktrees: `G13_Dev/wt` (branch g13-s1, build), `G13_Dev/base` (detached 979f0fbd, frozen G12 reference; never edit). Object store: G11.1_Dev/g11_baseline.
+- The folder named in the start prompt (C:\CODING\...\RTS Age of Modern Warfare) is an old g71 checkout with uncommitted work: untouched.
+- Import cache (.godot, *.import) copied from g11_baseline because `--import` did not finish in 9 min.
+- G12 reference: 317 files, 2,460 tests, 0 failures (docs/G12_LATER_SLICES.md:498); options-off hashes 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37.
+
+## Slice status
+| Slice | Branch | PR | Merged | State |
+|---|---|---|---|---|
+| 1 | g13-s1 | - | - | FIX / RE-REVIEW, resumed 2026-12-16 08:42 |
+
+## Next step
+Resumed 2026-12-16 08:42 on the owner's go ("yes bigger ring- go ahead and finish up slice one in full"). Running: fx7 (ring + portal view), fx8 (trips + films), reva2 (code re-review on 88421d1a in verify).
+g13-s1 head = 88421d1a (a24e7043 slice 1 fixes B-018, B-024..B-030; 88421d1a Storage stage art, unreviewed).
+On resume, in order:
+1. Slice 1 leftovers: B-031 (owner: Leviathan is twice as wide as the portal ring; enlarge the ring for it or accept), B-032 (turning point overlaps the lift at x=3), B-033, B-034, B-028 rest (cab alarm, fan, beacon not seen moving).
+2. fx6 replaced one check in test_portal_motion13 ("wide vehicle sides kept"), saying it encoded the fault: the re-reviewer must confirm, and tell the owner.
+3. Move G13_Dev/verify to the new head; fresh opus re-review of reva1 + revc2 findings (B-010..B-034) plus fx4's NOT VERIFIED list, until ACCEPT.
+4. Full suite on the final commit, test_audio61 alone and idle, hash5, speed benches with all agents idle and charger in. Merge base, push, PR, merge, verify, record, slice report.
+5. Slice 2 art: fresh opus art director on docs/g13/stages, then OWNER_REVIEW row, then s2-art3c Workshop stages.
+
+## Log
+- 2026-12-15: laptop slept on critical battery 16:05-18:25 local; agents and suite resumed. Suite times for test_atmo7/atmo71/atmo_tide/audio61 include the sleep.
+- Speed benches: only with the charger connected, all agents idle.
+- arch1 (opus) handed off at guard nudge (self-estimate too high; real 272k). arch2 finishes CONTRACTS.md + plan/s1.md.
+- Running: perf1 (PERF-01), art1 (LOG-01a sprites), carr1 (LOG-01d-R), baseline suite on base.
+- carr1 done (real 302k/600k, audit OK): carrier sheet in docs/g13/carrier. No real photos studied; ad1 (opus art director) is judging it, verdict goes to reviews/s1/LOG-01d-R-art.md. Not approved by the owner.
+- perf1 done (audit OK). Battery 58% and discharging at 18:42 local.
+- ad1 (opus art director, 153k/400k, audit OK) REJECTED the carrier sheet: reviews/s1/LOG-01d-R-art.md, 9 fixes. carr2 (sonnet) redraws; then a FRESH art director judges. Rule added: artists must download and look at real photos.
+- art1 done (292k/600k, audit OK): assets/art/g13_portal, docs/g13/portal/SPRITES.md, generator tools/art/g13_portal_sprites.gd. Kit build = approved PNG, 0 px differ. NEW parts (rubble, build stages, door closing, booms, icons) judged by ad2 (opus): reviews/s1/LOG-01a-art.md.
+- ad2 (143k/400k, audit OK) REJECTED the portal sprites: reviews/s1/LOG-01a-art.md, 13 fixes. art2 (sonnet) does them; a FRESH art director re-judges, including service/blocked/collapsed west. ORCH correction: only UNLINED links collapse, so rubble shows rock (and mesh/bolts), no lining segments.
+- chk1 (opus, 259k/500k, audit OK): 16 findings on the contracts, all adopted as A1-A19 at the top of CONTRACTS.md.
+- carr2 handed off at nudge (294k/600k, audit OK). carr3 (sonnet) finishes. RULING: the Bulwark (a_cg_apc, 5.9 m blade) does not fit the carrier; the sheet shows the approved ordinary a_apc, model loaded read-only from art_upgrade_preview/source (never copied into the repo).
+- 19:18 battery 20%, still unplugged; if the machine sleeps, resume: check suite bnx38k2rg, art2, carr3, re-arm both monitors.
+- Baseline: test_perf_g6::test_elevation_cost_within_budget_probe FAILED on base (overhead 9.32 ms/tick > 5; 5 lanes + 2 artists, on battery; its own print says CPU load not controlled). MUST be rerun alone, idle, on charger before it is classed as baseline or load noise.
+- art2 handed off at nudge (303k/600k, audit OK); assets/art/g13_portal is STILL first pass; art3 (sonnet) finishes and installs. Open: leaf_e height, ORCH answers art3 on need leaf.choice. ad2 judged the first pass, so a FRESH art director judges the result.
+- carr3 done (277k/600k, audit OK): carrier sheet resubmitted with the approved a_apc; ad3 (opus, fresh) judges -> reviews/s1/LOG-01d-R-art2.md.
+- 19:27 battery 12%, third push sent. Running: suite bnx38k2rg, art3, ad3, monitors bstgc55fw + bp5p8no8m.
+- ad3 (176k/500k, audit OK): carrier REJECT, narrow: design passes, sheet needs A1-A6 (damage, winch, layout, bogie page, MSV refs, goods caption) -> reviews/s1/LOG-01d-R-art2.md. carr4 (sonnet) does them; then one more fresh art director.
+- Portal door: ORCH chose leaf_e full height while closing (version B); evidence/s1/portal/leaf_choice. carr4 mapped.
+- 12-15 19:44 charger connected at 5%.
+- G12 BASELINE SUITE DONE on 979f0fbd: 316 files, 2459 pass, 1 fail (test_perf_g6 elevation probe, timing). evidence/s1/baseline_g12. Total 2460 = the recorded G12 total. The recorded file count is 317, ours 316: to explain.
+- File count explained: 317 includes tests/test_base.gd (helper). 316 real files, 2460 tests = G12 reference. G6 tree given a class cache (.godot only).
+- carr4 done (247k/600k, audit OK). ad4 (opus, fresh) judges third carrier submission -> reviews/s1/LOG-01d-R-art3.md.
+- ad4 (157k/450k, audit OK): carrier REJECT #3, narrow: smoke opaque, tower head/hatch/ramp kink/list not visible, overlapping tags, caption overclaims -> reviews/s1/LOG-01d-R-art3.md (5 fixes). Damage has now failed in 3 rounds -> per the order a fresh OPUS agent (carr5) fixes it. QUEUED until the G12 speed baseline is done (slice 2 item, bench needs idle machine).
+- ORDER NOW: art3 finishes -> SPEED BASELINE with no agents -> then carr5 (opus), ad5 (portal verdict), WP1 (opus), WP4 (sonnet).
+- tools/speed0.sh written: runs the whole G12 speed baseline into evidence/s1/speed_g12 (steps.log = progress) + evidence/s1/perf-aa. Start it when art3 is done and no Godot runs.
+- art3 done (204k/600k, audit OK). 19:55 speed baseline started.
+- test_perf_g6 alone on idle machine + charger: 3 of 3 runs PASS -> the one baseline failure was machine load, not a G12 defect (evidence/s1/speed_g12/perf_g6_alone_*.log). First 2k pair: G6 19.0, G12 31.5 ms (1.66x).
+- G12 SPEED BASELINE DONE (PERF13.md Results; evidence/s1/speed_g12, perf-aa): 2k G12/G6 = 1.66x (gate 1.7x, about 2% headroom); 2k fps p10 75.7; A/A medians differ up to 6.2%; single-run spread 30-56%. SETUP COMPLETE. Game code may now change (R10 lifted).
+- Dispatching: wp1 (opus), wp4 (sonnet), carr5 (opus), ad5 (opus). Next after `fact wp1.done`: WP2a, WP2b (opus), WP1b, WP3a (sonnet).
+- 21:0x LIVE: wp1 wp4 carr5 ad5 (ids in meter-map.json), guard b2dobxsms.
+- ad5 (165k/500k, audit OK): portal sprites REJECT #2, narrow: icons connect/line/send/portal, rubble order text+proof; follow-ups cab blink, boom holes, dome seams, build_dig -> reviews/s1/LOG-01a-art2.md. Icons failed twice -> fresh OPUS art4.
+- wp4 DONE, committed (175k/600k, audit OK; ORCH reran: 18/18). B-001 logged for slice 5.
+- wp1 DONE, committed (226k/600k, audit OK; ORCH reran 62/62; hash5 5/5 in wp1's log, all MATCH). Dispatching wp2a (opus), wp2b (opus), wp3a (sonnet). wp1b queued until wp2a+wp2b land (its tests need both).
+- LIVE: wp2a wp2b wp3a carr5 art4 (ids in meter-map.json).
+- B-002 logged (own reservation in _engage_reserve), fix at integration.
+- carr5 DONE (283k/600k, audit OK). ORCH re-rendered bogie page (stale json had hidden the ring tag move). ad6 judging carrier round 4 -> reviews/s1/LOG-01d-R-art4.md. network13 destroy order fixed, commit 2e75dda6.
+- art4 DONE (244k/600k, audit OK). ad7 judging portal sprites pass 3 -> reviews/s1/LOG-01a-art3.md.
+- LOG-01d-R art4 = REJECT text only (3 RESEARCH.md lines). ORCH corrected them; ad6 asked to confirm (resumed, about 3 calls).
+- wp3a DONE, committed (225k/600k, audit OK, ORCH reran 16/16). Two Network page faults put in WP3b brief. LOG-01d-R PASS by ad6, committed, in OWNER_REVIEW.md. NEXT: wp2a+wp2b land -> wp1b + wp3b; ad7 verdict on portal sprites.
+- wp2a, wp2b DONE + committed (ORCH reran 73/73 and 39/39; hash5 5/5 each). ad7 REJECTED portal sprites (rubble cone, dig, shell, pipe elbows) -> fresh artist art5. B-003..B-006 found by ORCH -> wp2a resumed for a fix round (R14). Dispatching wp1b, wp3b, art5.
+- bench13 _step_timed updated for Network13.tick (persys hash match true, G13 off and on). Live: wp2a (fixes), wp1b, wp3b, art5; guard bz3ya5bih.
+- wp2a nudged at 57 calls, handed off (handoff/wp2a-2.json): B-002..B-006 fixed, test_net_flow13 2/5. Successor wp2c finishes it.
+- WATCH FIX 21:50: six leftover meter/guard pairs stopped (TaskStop/expiry does not kill the node children on Windows); watch.sh now stops this board's leftovers at start.
+- wp3b nudged at 62, handed off (handoff/wp3b-1.json): buttons, page, alerts done; successor wp3c draws portal/trips/surface link + real-event and pixel proofs.
+- wp1b, wp2c(round 1), art5 DONE; committed 8d9a3ce0 (NET-04), eb781cd0 (B-002..6). wp2c resumed for B-007/R16. ad8 judges portal art pass 4 (art uncommitted until PASS). wp5 + wp3c live.
+- ad8 REJECT (LOG-01a-art4): 4 old fixes met; new: dig/shell chamber smaller than fit/finished, grooves read as a fence -> art6. wp3c in-game pictures (service, collapsed) viewed by ORCH: portal sits right in the floor.
+- B-008 data side fixed by ORCH (Network13.plays), 23/23; HUD side asked of wp3c.
+- wp2c DONE (B-007, R16), wp3c handed off -> wp3d. B-008, B-009 fixed. Surface link drawing judged crude by ORCH -> wp3d redraws. Live: wp3d, wp5, art6.
+- art6 DONE (stages share one chamber; grooves). Its nudge was stale (self-estimate 370k vs real 199k). ad9 judges pass 5.
+- wp5 DONE, rechecked, committed. Left in slice 1 build: wp3d, ad9.
+- ad9 PASS on portal art pass 5; committed; OWNER_REVIEW row added. Drawing-code faults sent to wp3d (labels over art, shell label, see-through parked vehicle, rubble order).
+- REVIEW B (determinism) started early on the committed sim: revb1. A (code+plan) and C (play+look) wait for wp3d.
+- wp3d nudged (real), handed off, committed. wp3e: last pictures + network row text. reva1: review A started. C waits for wp3e.
+- REVIEW A: REJECT (B-012 blocking; B-013..15 to wp3e). REVIEW B: ACCEPT with minors (B-010, B-011 fixed by ORCH, rerun pending). Open from A: test that there is no bunker cap; practice bunker B placement check (reva1 7).
+- wp3e nudged (real, calls), handed off, rechecked 91/91, committed. Its leftovers (retakes, severed with a trip, real infantry at the portal, motion) are review C's: revc1. NEXT: fix round from C, re-review A+C by fresh agents, full suite, speed with agents idle, ship.
+- Full suite running on c460ec4b (evidence/s1/suite-c460ec4b, 2 lanes). revc1's cleanup killed test_airops71 and test_airfix71 (rc 127): harness collateral, RERUN both from rerun.txt when the suite ends.
+- SLICE 2 PLAN started early (arch2, plan files only; no slice 2 code before slice 1 is merged and verified).
+- Agent names: never reuse one. arch2 was reused for the slice 2 planner; the guard re-registered it live at seq 1096 and the meter follows the new agent, so it is guarded. Audit it with --agent arch2 and the harness numbers of the new agent only. From slice 2 on use s2-* names.
+- test_audio61 failed in the loaded suite (timing: 131 ms vs 40 ms for 2000 shots; audio code unchanged by G13). RERUN ALONE, IDLE, also on base if it fails again. Meter bug fixed: resumed agents and reused names were no longer metered (tools/meter.mjs). revc1 truly nudged at 56 calls: told to hand off with Verdict INCOMPLETE; successor revc2 finishes.
+- Review C round 1 (revc1) INCOMPLETE, nudged: 2 blocking (B-016, B-017) + minors B-018..B-023. Owner's slot_1.sav was overwritten by the driver and restored byte-identical; an identical slot_1.sav.bak was left by the test.
+- NEW worktree G13_Dev/verify (detached): full suites and reviews run there on a committed sha, so builders can keep editing wt. Move it with `git -C G13_Dev/verify checkout --detach <sha>` (ORCH only), then copy new *.import/.godot.
+- Slice 2 plan done: plan/s2.md + s2-contracts.md (arch2). ORCH to rule Q1-Q21 at slice 2 start. NOTE: plan says ART1 waits for owner approval of the carrier; the owner's order says do NOT wait (art director pass is enough).
+- IN FLIGHT: suite rest in evidence/s1/suite-c460ec4b-rest; fx1 (sonnet) fixes B-016..B-023 in wt; revc2 (opus) finishes review C in verify.
+- Slice 2 questions ruled: plan/s2.md section 10 (full Storage has no vehicle bays; carrier sprites do not wait for the owner).
+- B-017 root cause (fx1): UnderViewSwitch is a sibling under Main and survives teardown; the old one is found by name after a load. fx1 owns main.gd teardown + portal_view13.gd info() for this. airops71 + airfix71 now PASS in verify.
+- fx1 nudged (real 222k, 80 calls), handed off: handoff/fx1-1.json; its 125/125 test log + code read by ORCH, NOT committed yet. Open for fx2: cave-in alert raised twice must be fixed at the source (fx1 only muted same text), a teardown/load-twice suite test + G13-off leak check, pictures, SLICE1_PLAY step 5 wording (trip stops about a third along), plus whatever revc2 reports. Wait for revc2 before dispatching fx2.
+- Review C round 2 (revc2) REJECT: B-024..B-029 logged. fx2 (words/controls) + fx3 (portal motion) dispatched on ea7b7adb. After both: commit, verify tree to new sha, fresh re-review (A+C fixes), then full suite + perf idle + ship.
+- s2-art3a (sonnet) started early: dig + fit-out sheets for the Storage and Workshop full floors. Security + Lab stages follow in a second package.
+- OWNER DECISION 2026-12-16: "Widen Tunnel" (second tube, 2 lanes each way) = "Not now". Not in G13; do not add or re-ask. Tunnel path stays: 2-lane road -> lined -> freight -> rail OR maglev.
+- 00:33 fx2 HANDED_OFF (275k real, audit OK): B-018,B-024,B-025,B-027,B-029-surface coded+tested, uncommitted; ORCH rerun -> evidence/s1/orch-fx2-tests.log. fx4 continues (pictures, guide check). fx3 reopened by ORCH: mouth cut at wall plane + turn before ring; its 00:21 strips and 00:28 hash5 are STALE, rerun needed.
+- 00:37 ORCH rerun of fx2 work: first 11-file run 100 pass but test_orders13 did NOT load (portal_view13 mid-edit by fx3) = not a pass; test_orders13 alone then 26/26 OK (orch-fx2-orders13.log). fx3 asked to hand off; fx5 next: clip only by wall plane (sweep ring opening ellipse outward), no side-on drive at the eye.
+- 00:40 fx3 HANDED_OFF (335k real, audit OK). Its final code (31:51): 117/117 tests, HASH5 PASS 5/5 read by ORCH. Doors/booms filmed OK. fx5 dispatched for B-026 faults (mouth cut, side-on) + lamps film. B-029 portal: label LINED LINK only; approved art shows a lined bore for every open link, no new sprite (ORCH ruling: approved art stays; surface map carries the difference).
+- 00:43 s2-art3a dig1 first renders seen by ORCH (evidence/s2/art3a-r1/frames): geometry good, machines toy-like/boxes, dig activity missing in hall -> 7 notes sent; not passed.
+- 00:46 s2-art3a HANDED_OFF (334k real, audit OK): Storage 8 stage views rough, Workshop not started. s2-art3b = Storage to AD standard only; then AD (opus); then s2-art3c = Workshop with the passed kit.
+- s2-art3a went over its web-fetch cap on purpose (about 42 requests vs 25; Commons answered HTTP 429). Token/call caps OK. Tell the owner in the slice 2 report; later art briefs: stop at the fetch cap and on any 429.
+- 00:52 ORCH looked at: fx5-atlas-enter-strip (side-on fixed, tail pops at 033->034, sent back), fx4-surface-lined-10 (lined/unlined clearly different OK), fx4-grp2-after-press (message names sent and not sent OK), fx4-connect-smallest (Connect to Bunker 2, 30 tiles, key C, whole words OK). fx4 nudged at 78 calls.
+- 01:05 fx4 HANDED_OFF (233k, audit OK): pictures + guide done; ORCH rerun 71/71 in 7 files TESTS OK (orch-fx4-tests.log). Bunker screen now shows the alert feed in G12 mode too (old fault, kept; tell owner).
+- B-030 (old G12 bug, found by fx2/fx4, measured by ORCH): UI scale up with a bunker floor open = bottom panel 1434 wide on a 1067 canvas. ORCH fix in hud.gd _fit_card (cap to canvas room + root.resized). New tests/test_card_width13.gd + support/card_width13_driver.gd. Before/after logs evidence/s1/b030-*.log. If hud.gd lacks "minf(_card_cv.size.x, room)" restore it from tmp/orch/hud_fixed.gd (before-run swap).
+- fx5 HANDED_OFF: mouth cut follows ring, on-axis approach, half lengths measured; 92/92 tests; needs refilm of Atlas/Leviathan/IFV, lamps, hash5 -> fx6.
+- 01:14 ORCH viewed s2-art3b dig1/fit2: machines+crews good; 3 faults sent (brick-like rock walls, floating sprayer, skip half on lift). Approved Storage sheet unchanged: 0 px (art3b-unchanged.log).
+- 01:15 OWNER: "finish up what you're doing and pause there". No new agents or items. fx6 and s2-art3b told to wrap up and hand off. Then: ORCH tests, commits tested work by path, saves state, PAUSES until the owner says go. Nothing pushed.
+- 01:23 s2-art3b HANDED_OFF (304k, audit OK): Storage stages complete (docs/g13/stages/: sheet, 8 loops, STAGES.md, RESEARCH.md). NEXT on resume: fresh opus art director on the set (look at dig rooms loop seams 0.237 vs 0.167 and 0.304 vs 0.220; two RESEARCH photos mapped by name only), then OWNER_REVIEW row, then s2-art3c Workshop stages.
+
+- 01:30 fx6 done (245k, audit OK). Tests at pause: fx6-tests.log 96/96, fx6-hash5.log 5/5, b030-uifit.log 32/32, pause-final-tests.log 75/75. Suite on OLD commit c460ec4b: last 256 files 0 bad; test_audio61::test_voice_limits_2k_firefight failed under load in the first part, idle rerun still owed. No full suite yet on 88421d1a.
+- 08:42 OWNER: "yes bigger ring- go ahead and finish up slice one in full". B-031 DECIDED BY OWNER: a bigger portal ring for the MB-10 Leviathan. Run resumed for slice 1.
+- 08:59 reva2 HANDED_OFF (207k, audit OK), verdict pending; B-007 test gap -> fx8; 'kept in front' check -> fx7; blank button = hidden, not a bug. reva3 (opus) finishes. Ring: EYE_R 5.6, EYE_Z 3.5 (measured by fx7).
+- 09:01 ORCH viewed new ring sprites: good; jet fan hangs in the opening -> fx7. A22 ruling to fx8 (chamber turn, no overlap with arrivals).
+- 09:09 fx8 HANDED_OFF (B-032, B-033, B-007 test done; A22 test red) -> fx9. fx7 nudged -> fx10 takes contact sheets + rest.
+- 09:11 CODE REVIEW A: ACCEPT by reva3 at 88421d1a (reviews/s1/A-code-3.md), except portal view/trips (re-review later). Minors B-035..B-040 -> fx11.
+- 09:13 fx7 HANDED_OFF (282k, audit OK): ring in game, hash5 5/5, own tests pass. fx10 (sonnet): depth fade, body widths, films, contact sheets, docs. Then fresh opus art director, then play review C-play-3.
+- 09:35 fx9 done (A22 + lane gate, hash5 5/5), fx10 done (depth light, widths, boring cut, sheets). Running: fx11 (B-039, B-036), fx12 (B-042..B-044, fan, lamp), ad10 (ring verdict LOG-01a-art6). NEXT: commit, then revc3 play review.
+- 09:40 ad10 handed off without a verdict (budget), ad11 took over LOG-01a-art6.
+- 09:43 fx11 handed off; rules work committed e6cc2afa. fx13 takes B-036 by ruling A23.
+- 09:47 ad11: ring REJECTED (LOG-01a-art6.md, 5 must-fix = B-045..B-049). After fx12: fx14 (fade, B-045/046) and fx15 (sprites, B-047..049), then a fresh art director.
+- 10:07 fx12 done (drawing order, label, reload 5/5), fx13 done (B-036). Running: fx14 (fade), fx15 (sprites).
+- 10:12 B-036 committed 01185502, hash5 5/5. reva4 (opus) re-reviews the sim part in verify at 01185502.
+- 10:14 fx15 done: new ring, tunnel floor, stages, fan, lamp (awaiting a fresh art director after fx14's films). Wing-loop gifs are stale.
+- 10:15 fx16 started: sheets/loops match the game (B-050), alarm lamp.
+- 10:30 reva4: sim ACCEPT at 01185502 (A-code-4.md), 7 small findings = B-051..B-055 -> fx17 (A24).
+- 10:32 fx16 stopped by the guard at 64 calls; ORCH finished the sheets and loops (B-050). Lamp visible.
+- 10:40 fx17 cut off by a network error at call 20, resumed (same agent).
+- 11:39 network down about 10:55 to 11:38: fx14 and fx17 cut off. fx17 resumed; fx14 writes its handoff, fx18 takes over.
+- 11:40 fx14 handed off; fx18 takes tests, films, shots, draw time.
+- 11:58 fx17 handed off at the nudge; fx19 takes the red save test, fail-first, A25 (B-056/057), final checks.
+- 12:14 fx18 handed off (fade done, 66/66); fx20 takes shots, films, labels, west view. A26 ruled.
+- 14:09 third network outage (about 12:15 to 14:00) cut off fx19 (call 34) and fx20 (call 8); both resumed.
+- 14:24 fx19 handed off at the nudge (A25 gate in, 59/63 trips tests, 4 new tests red); fx21 continues.
+- 14:29 fx20 handed off (7 shots retaken, Atlas films, view gates); fx22 continues. Atlas drum-first: same front in and out, it is the Atlas sprite's front (G12 driving convention), not a reversal: note for play review.
+- 14:54 fourth network drop (about 14:47 to 14:54) cut off fx21 (call 55) and fx22 (call 27); both resumed.
+- 15:08-18:19 fifth network outage (about three hours) cut off fx21 (call 57) and fx22 (call 46); both resumed at 18:19.
+- 18:35 fx21 done (249/250, hash5 5/5), fx22 handed off (71/71); fx23 sim tail, fx24 view tail.
+- 18:56 B-062 ruled: G12 hall-lamp glow, not changed. Films (Atlas lining, west IFV, two IFVs) go to the play/look review; view draw cost covered by the idle fps bench.
+- 18:57 committed 49ea165f, 29cf85b6, ca33433b (local). verify at ca33433b. Launching ad12 (art), revc4 (play/look), reva5 (code+determinism).
+- 19:04 ad12 REJECT on one must-fix (B-064 fit plug planks) + cosmetics B-065, B-061; fx25 (art) launched.
+- 19:08 reva5 REJECT (B-066 view writes sim, B-067, B-068), revc4 REJECT (B-069 mouth overlap, B-070, B-071, B-072). Rulings A27-A30. fx26 (opus, sim), fx27 (sonnet, view+page).
+- 19:26 fx25 stopped by guard at 97 calls (real 242k, audit OK), drawing done; fx28 finishes shots, sheets, tests. fx25's beacon edit in portal_view13.gd stays; fx27 owns that file.
+- 19:30 fx26 handed off (code+tests written, none run). A31 written. fx29 (opus) continues. B-070 snap sent to fx27.
+- 19:33 fx28 done: shots, sheets, loops, crops; tests 50/50. Beacon position + unlit look sent to fx27. Art awaits a fresh art director after the code round.
+- 19:38 fx27 handed off: A27 view side, B-071 (harness fault), B-072 done, 89/89. fx30 launched for B-061 beacon. test_orders13 '#id' lines go to fx29.
+- 19:50 fx30 done: beacon on header, 52/52. Waiting for fx29's handoff.
+- 19:54 fx29 handed off (2 deadlocks fixed, test_trips13 73/74). A32 ruled (B-070 widest way). fx31 (opus) continues.
+- 20:46 fx31 done: 17 files 262/262, hash5 PASS, fail-first, five ticks. Committed 5d3fcbf5 (art) and efc31ccf (code). verify at efc31ccf. A33 + B-073 -> fx32. ad13 art director launched.
+- 20:53 ad13 REJECT: B-074 beacon not on header, B-075 service loop IFV through wall, B-076 Atlas lit rear pop, B-077 Leviathan ghosting (confirm). B-062 closed (acceptable). fx33 (loops), fx34 (opus, view) launched.
+- 21:34 fx34 done (B-074 fixed, B-076 not reproduced, B-077 cause = G12 HD mipmaps in bunker view). A34: keep HD; fx35 (opus) to fix crisp HD + west film + leaf sort.
+- 21:35 fx32 done: B-073 fixed, 145/145, hash5 PASS. fx35 (opus) on B-077 HD, leaf sort, west film. fx33 (loops) resumed.
+- 22:19 fx33 done: B-075 loops rebuilt; its test run hit fx35's in-progress removal of floor_sprite (expected).
+- 22:24 fx35 stopped at the guard (B-077 fix done; ORCH ran view set 81/81). New B-078 leaf sort, B-079 frame-008 block. fx36 (opus) for those + west film.
+- 23:02 fx36 handed off: B-078, B-079 fixed, west film read (ring frames), 84/84. B-080 hitch -> fx37 (opus), B-081 borer lane -> fx38 (sonnet).
+- 23:24 fx38 done: B-081 fixed in links13 (_eye_path), 154/154, hash5 PASS. Not run by fx38: test_portal_motion13 (its forced-step test relies on the old step; fx37 owns it, ORCH reruns the view set after fx37). fx37 still running (B-080).
+- 23:28 fx37 done: B-080 fixed (worker threads, byte-identical), 89/89. B-082 logged (G12 hd_sprite first build). Next: combined test set, then commit.
+- 23:44 Round committed: 774a93c3 (art B-075), b97270b9 (sim B-073, B-081), 74ee89da (view B-074, B-077..B-080). Combined set 235/235 TESTS OK (evidence/s1/orch-round-tests.log). verify moved to 74ee89da. Re-reviews launched: reva6 (code/determinism), revc5 (play), ad14 (art), all opus 500k/75.
+- 00:05 ad14 stopped on a second STALE at 45 calls (found: service loop frame 17 cut, blocking; beacon pass; Leviathan HD ok). ad15 continues: Atlas, west film, leaf/side frame.
+- 00:12 reva6 REJECT (B-084 weakened check, blocking; B-083 thread dict, B-085 mouth gap minor; F4 ruled A35). hash5 PASS, 235/235, save/load probe 336 saves equal. fx39 (sonnet) on B-084+B-085, fx40 (sonnet) on B-083.
+- 00:14 ad15 REJECT: B-075 reopened (service loop f7/f17 cross the jamb rock cap), B-086 west lift-lane see-through (blocking), B-087 shadow over gantry leg (cosmetic). PASS: boring film, Atlas, beacon, Leviathan HD (OWNER_REVIEW rows to add). fx41 (opus) on B-075 2nd attempt.
+- 00:15 revc5 ACCEPT for play (handoff at nudge). B-088 ruled not a bug (approved sheet row 7). Play leftovers (stutter timing, west emerge read, Atlas vs G12, portal card placement, shots one by one) go to revc6 after this fix round, with the B-086 recheck.
+- 00:16 fx40 done: B-083 fixed (81/81). fx42 (opus) on B-086 west lift-lane see-through + B-087 shadow over gantry.
+- 00:32 fx42 handed off at nudge: B-086 cause = additive hall light pools (Lights child) drawn after units; G12 has it. fx43 (opus) implements the floor-pass-behind plan + B-087. Look change to walls/props near pools goes to OWNER_REVIEW.
+- 00:36 fx41 done: B-075 2nd attempt (door-axis path, overlay removed), loops re-rendered, 46/46. Needs art director.
+- 00:46 ORCH moved the service strip label anchors (g13_floor_portal_service.gd) to the new path/park and re-rendered the sheet (still unchanged). Running: fx39 (B-084, B-085; strike 2), fx43 (B-086, B-087).
+- 00:51 fx39 done: B-084, B-085 fixed; 7 sim files TESTS OK, hash5 PASS, fail-first logged.
+- 00:59 fx43 done: B-086 fixed (183/183), B-087 deferred cosmetic. Committed 8b77bf55 (art B-075), 49846fb4 (sim B-084, B-085), view commit (B-083, B-086). Next: move verify, launch ad16/revc6/reva7.
+- 01:00 verify at f09a8a6a. Final-round reviews launched: ad16 (art), revc6 (play leftovers + stutter timing + B-085 on screen), reva7 (code/determinism).
+- 01:07 ad16 (handoff at nudge): service loop PASS (B-075 closed), west film PASS (B-086 closed), lights PASS; new B-089 wing crop, B-090 sheet captions (minor must-fix). fx44 (sonnet) fixes both. Boring recheck + B-087 left for the next art look.
+- 01:12 revc6 (handoff at nudge): ACCEPT so far; B-091 = B-082 hitch in play (first turn 100 ms worst). fx45 (opus) fixes B-082. Play leftovers go to revc7 after the fixes.
+- 01:16 fx44 handed off (core done): B-089, B-090 fixed, md5 of the passed still and loop unchanged. ORCH read the new subtitle. Running: fx45 (B-082), reva7 (handing off).
+- 01:16 reva7 (handoff at nudge): REJECT on B-092 (B-085 gate stalls forever with an idle vehicle beside the eye, west). B-083/B-084/B-086 hold; hash5 PASS; 255/255; save/load OK. B-093 minor, B-094 cosmetic (after fx45, same file). fx46 (sonnet) fixes B-092.
+- 01:35 committed b986fad2: B-092 (fx46: 213/213 TESTS OK, hash5 PASS, probes all trips done, save/load equal) + B-089/B-090 (fx44). fx45 (B-082) still running. Re-review queued after fx45.
+- 01:49 committed d87088bf (fx45 B-082/B-091: 92544 frames byte-identical, 171/171, hash5 PASS). B-095 (first sheet load) logged for PERF. verify -> d87088bf. Round 8 re-review: reva8, revc7, ad17.
+- 01:57 ad17: REJECT narrow on B-096 (Leviathan one-sample row-7 pop in the side step); B-089/B-090 PASS, B-077/B-078 PASS, B-087 cosmetic confirmed. ORCH traced B-096 to G12 _walk snapping ufacing; fx47 (sonnet) eases drawn facing in the view, plus B-093/B-094.
+- 02:12 reva8: REJECT on B-098 (two departures at the eye wait for each other for ever; west = B-085 regression, north older). B-092 holds; B-082 byte-identical (1453+1453+300, 0 differ); hash5 PASS; 192/192. B-099 test gap, B-100 words, B-101 hd_flush. Third eye-gate stall -> fresh Opus debugger dbg1; fx48 (sonnet) B-101.
+- 02:12 revc7 (handoff at nudge): ACCEPT so far. B-092 on screen PASS (true reason shown), stutter first turn worst 33-38 ms wall clock (was 100), pop check PASS, Link Portal card PASS on B1/B2, Atlas same as G12. B-097 cosmetic. B-095 floor entry 208-292 ms -> fix after fx48. Left: bat step screenshots read.
+- 02:23 committed 464a8466 (fx48 B-101: flush at exit + hd_clear; 65/65, hash5 PASS). Test c timing flaked once at 2.09 ms under load (note for full gate). B-095 fixer queued until fx47 releases under_floor_view.gd. Running: dbg1, fx47.
+- 02:26 committed c7a7f01b (fx47: B-096 facing hold, B-093, B-094; 203/203, hash5 PASS). Owner note added (late turn start). fx49 (sonnet) on B-095 floor-entry sheet loads. dbg1 still on B-098.
+- 02:48 committed 7cd30e7b (dbg1 B-098/099/100 wait classes; 214/214 + 78/78, hash5 PASS, probes all done, save equal). A36 added. verify -> 7cd30e7b. Round 9: reva9 (code), ad18 (art) now; revc8 (play) after fx49.
+- 02:50 committed f11420ec (fx49 B-095 part 1: prefetch API; 101/101, hash5 PASS; no gain at zero lead). fx50 (opus) on B-095 part 2: earlier hook, _load_art off entry, frame-1 profile, G12 compare. Running: reva9, ad18, fx50.
+- 02:56 ad18 (handoff at nudge): REJECT on B-102 (fx47 facing hold makes IFVs crab through 90-degree turns, G13 and G12 floors). B-096 film PASS; HD byte-identical to G12 (2 defs, all rows, 2 colours). Third facing attempt -> fresh Opus debugger dbg2, region lock in under_floor_view.gd shared with fx50.
+- 03:02 reva9 (handoff at nudge): B-098/099/100, B-093/094, B-101 ACCEPT; 239/239, hash5 PASS, probes full/mixed/save/ports all finish. REJECT only for B-102 (dbg2 on it). B-103 latent make-way 2-cycle, B-104 word flicker, B-105 test gap -> fx51 (sonnet).
+- 03:10 dbg2 handed off at nudge (design: hull = chord of its own path; IFV legs >45 deg off 0.22 tile, was ~3; fail-first 2 fail on HEAD). dbg3 (sonnet) finishes checks.
+- 03:16 dbg3 done: B-102 checks all PASS (legs read, boring row 6, hash5, 131/131). Commit waits for fx50 (same file).
+- 03:20 e8fe5b78 committed: B-102 (dbg2/dbg3) + B-095 (fx50: entry 626-671 -> 104-115 ms; G12 1451-1745). B-095 closed by ORCH call, remainder B-106 deferred. verify -> e8fe5b78.
+- 03:28 reva10 (handoff at nudge): B-102 facing ACCEPT; REJECT on B-108 (surface warm blocks main thread on decode: 319-722 ms freeze). B-109 stale facing on return. 148/148. hash5 still running on verify. fx52 (opus) fixes B-108/B-109 + bind cost + F6 test.
+- 03:32 ad19 (handoff at nudge): REJECT on B-110 (180-deg start / reversing redirect drives sideways 2.6-3.9 tiles: row dwell caps turn at 45 deg per 0.2 s) + B-111 (stopped row pop). B-102 legs 1-3 PASS, B-096 PASS, art pixel-identical. ORCH call: view-only fix (dbg4, opus); sim pivot is an OWNER CALL note. fx52 scope cut to B-108/bind/F3; dbg4 takes B-109/F6/F5/B-110/B-111.
+- 03:35 fx51 done -> b2437bf3: B-103/104/105, 219/219, hash5 PASS, fail-first 4 tests fail on HEAD.
+- 03:47 fx52 handed off at nudge: B-108 fix in art_catalog/under_view_switch (warm never waits; tint/spin on workers); surface lowering 221/80 -> 20/19 ms; bind 3 ms windowed. fx53 (sonnet) finishes checks.
+- 03:53 dbg4 handed off at nudge: B-110/B-111/B-109/F5/F6 fixed (uncommitted), face 17/17 (fail-first 6 fail on HEAD), 137/137, hash5 PASS, boring row 6 24/24. Final leg-4 frames to be read by the next art reviewer, not a successor.
+- 03:56 c11f6cab committed (dbg4 B-110/111/109 + fx52/fx53 B-108). verify -> c11f6cab. Final review round: ad20 art, reva12 code, revc8 play.
+- 04:00 B-112 test fixed by ORCH at 1683888a (test_trips13 82/82; new checks catch the west cancel). Reviewed in the final gate.
+- 04:08 ad20 (handoff at nudge): ACCEPT B-110/111/109, corners, B-108 pixel-identical; Lev whirl OWNER CALL. Left: boring 1.5x frames + trip alert words -> ad21.
+- 04:09 reva12 ACCEPT c11f6cab (B-083 holds for tint/spin jobs, pure refactors, far rule pure/finite, F6 honest); 195/195, hash5 PASS, real G13 save/load/re-enter OK. No new bugs.
+- 04:12 revc8 (handoff at nudge): owner list steps 1-6, two trips, quick+menu save/load mid-trip PASS; bat uses %~dp0; B-109 PASS; facing OFF only first tick (=G12). B-113 cosmetic deferred. Left -> revc9: traffic 2 each way, B-108 surface stutter, word truth, bat launch, dig page shots.
+- 04:14 ad21 done: boring 24/24 row 6 PASS, trip + hall words true and readable PASS, Lev corners PASS. B-114 (stale Waiting alert up to 9 s) -> fx54: A36 says waiting words must be true.
+- 04:20 B-114 fixed by fx54 -> b906bcf6 (view only; 32/32, hash5 PASS). Re-review in the pre-ship narrow check.
+- 04:28 reva13 ACCEPT B-114 (live) + B-112. B-115 (origin bunker named for a wait elsewhere) + new B-116 (system-cancelled trip ends silently) -> fx55.
+- 04:34 revc9 (handoff at nudge): B-108 PASS 21.2/25.4 ms; dig page PASS; traffic run failed for driver reasons (not a game bug). New: B-117 lower-nearby pick, B-118 trip vehicles drawn off travel 1.3-1.7 tiles (dbg5 opus), B-119 386 ms frame at Atlas trained (fx56).
+- 04:35 47124e6c committed (fx55 B-115/B-116). dbg5 (opus, B-118) and fx56 (sonnet, B-117/B-119) dispatched.
+- 04:48 fx56 STOPPED (third late-status strike; it had B-117 fixed+tested, B-119 Atlas 449 -> 31-38 ms, test_h added). fx57 (sonnet) finishes: fail-first, tests, hash5, evidence.
+- 04:58 747760f8 committed (B-117/B-119, fx56+fx57). f83a22c0 A37 pure-list (_unit_name). Waiting on dbg5 (B-118).
+- 04:59 9bda4cec committed (B-118 dbg5: real, 1x too; view-only fix; films 0.00). Next: ad22 film review of B-118 + revc10 traffic/waiting words/.bat.
+- 05:07 reva14: 47124e6c REJECT (B-120 stale name memory), f83a22c0 + 747760f8 ACCEPT. ad22 ACCEPT B-118 9bda4cec (films 0.00, turn-back filmed). fx58 -> B-120.
+- 05:14 6f27656f committed (B-120 fx58). Pending: reva15 code review of 9bda4cec + 6f27656f; revc10 play.
+- 05:19 revc10 C-play-7 ACCEPT (traffic two each way PASS, words true, .bat PASS, B-115/118/119 on screen). B-121 -> fx59. B-122 ORCH: not a game bug, play-list line.
+- 05:25 c0a2e3d0 committed (B-121 fx59 + play-list supply line).
+- 05:28 reva15 ACCEPT 9bda4cec/6f27656f/c0a2e3d0 (live save/load 0.00). New B-123 (stopped trip vehicle row pop) -> dbg6 opus; B-124 (false 'No floor can take them') -> fx60.
+- 05:39 0ab3ccee (B-124 fx60) + 4a9440b1 (B-123 dbg6) committed. reva16 reviews both, then full gates.
+- 05:47 reva16 ACCEPT 4a9440b1 + 0ab3ccee. All agents idle. FINAL GATES start on 4a9440b1: full suite.
+- 12:23 FINAL GATES 4a9440b1: suite 2812/0 (341 files) TESTS OK; hash5 PASS; speed off/on PASS (lp_peak 9-run 0.975); fps 2k p10 85.5; G6 bar: wt 1.95x, G12 2.03x same session -> flagged to owner, not a slice-1 gate.

@@ -1,0 +1,5 @@
+{"done":["B-123: _trip_drive drops g.driving (order and not in ring), so a stopped trip vehicle with its order keeps the own-hull rules (dwell, margin)","F4 checked: not real (floor walk before Network13.tick in SimWorld.step), test added","3 tests in tests/test_trip_face13.gd, fail-first on HEAD view","films cut1 1x, after3 3x, cut3 3x on wt","As built (dbg6) in handoff/dbg2-design.md"],
+ "left":["no-order trip vehicles outside the staging turn (A25 queued in bay, A28 wait at the eye) still use the trip's rule: pre-existing, not measured"],
+ "files_touched":["presentation/view/under_floor_view.gd (_trip_drive, its caller, one comment)","tests/test_trip_face13.gd (3 tests + helpers)","RUN/handoff/dbg2-design.md (As built dbg6)"],
+ "evidence":["evidence/s1/dbg6-failfirst.log","evidence/s1/dbg6-tests.log","evidence/s1/dbg6-hash5.log","evidence/s1/dbg6-probe-stop.log","evidence/s1/dbg6-film-cut1.log","evidence/s1/dbg6-film-after3.log","evidence/s1/dbg6-film-cut3.log"],
+ "next_step":"review (reva) and commit by orch"}

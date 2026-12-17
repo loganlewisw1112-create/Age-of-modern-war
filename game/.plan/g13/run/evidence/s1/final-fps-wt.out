@@ -1,0 +1,6 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FPS13_JSON {"avg":101.1,"case":"2k","gate_p10":60.0,"label":"wt-4a9440b1","load_procs":"23 / 2","max":132.5,"min":76.9,"p10":85.5,"rc":0,"result":"PASS","samples":27.0,"script_errors":0,"secs":30,"summary":"FPS_SUMMARY samples=27 avg=101.1 min=76.9 p10=85.5 max=132.5 zoom=1.00 lod=0 native=on","tool":"fps13","wall_ms":46632}
+FPS13_JSON {"avg":35.6,"case":"lp_peak","gate_p10":0.0,"label":"wt-4a9440b1","load_procs":"16 / 2","max":76.9,"min":18.7,"p10":24.5,"rc":0,"result":"n/a","samples":27.0,"script_errors":0,"secs":30,"summary":"FPS_SUMMARY samples=27 avg=35.6 min=18.7 p10=24.5 max=76.9 zoom=1.00 lod=1 native=on","tool":"fps13","wall_ms":51322}
+FPS13_DONE ok=true

@@ -6,10 +6,13 @@ extends Control
 
 signal floor_picked(index: int)
 signal surface_picked
+signal bunker_picked(bunker_id: int)   # G13: a button of the switcher in the header row
 
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+const Switcher13 = preload("res://presentation/hud/bunker_switcher13.gd")
 const INK := Color("0c1115")
 const CONCRETE := Color("454e54")
 const STEEL := Color("7a898b")
@@ -21,13 +24,19 @@ const GREEN := Color("86c85e")
 const ROW_H := 25.0
 const HEAD_H := 22.0
 const SHAFT_X := 10.0
+const COMPACT_H := 20.0   # G13: rows under this height draw on one line
 
 var entrance: Dictionary = {}
 var current := 0
+var switch = null               # G13: UnderViewSwitch (bunker_hud may set it; else found in the tree)
+var bunkers: Array = []         # G13: Switcher13.rows for the viewed side; [] = G13 off, the G12 stack
 var powered := true
 var t := 0.0
 var _first := 0
 var _hits: Array = []   # [{rect, index}] (-1 = surface)
+var _sw_page := -1              # G13: switcher page; -1 follows the viewed bunker
+var _sw_for := -1               # G13: the bunker the page was last set for
+var _sw_lay: Dictionary = {}
 
 
 func _ready() -> void:
@@ -39,6 +48,7 @@ func show_bunker(e: Dictionary, index: int, has_power: bool) -> void:
 	entrance = e
 	current = index
 	powered = has_power
+	_find_bunkers()
 	var rows := _rows_visible()
 	var n: int = entrance.get("understrike_floors", []).size()
 	if current < _first:
@@ -56,7 +66,42 @@ func _process(delta: float) -> void:
 
 
 func _rows_visible() -> int:
+	if g13():
+		var h := _row_h()
+		return maxi(3, int((size.y - HEAD_H - h) / h))
 	return maxi(3, int((size.y - HEAD_H - ROW_H - 4.0) / ROW_H))
+
+
+## G13 is in the match (the switcher has bunkers to list).
+func g13() -> bool:
+	return not bunkers.is_empty()
+
+
+## A19: the row height. G12: ROW_H. G13: the surface row, the floors and the next dig share the stack (16 rows at most:
+## the surface and 15 floors), so a full bunker needs no scrolling.
+func _row_h() -> float:
+	if not g13():
+		return ROW_H
+	var n: int = entrance.get("understrike_floors", []).size()
+	var rows := clampi(n + 2, 6, Understrike11.MAX_FLOORS + 1)
+	return minf(ROW_H, floorf((size.y - HEAD_H) / rows))
+
+
+func set_bunkers(list: Array) -> void:
+	bunkers = list
+	queue_redraw()
+
+
+## G13: the side's bunkers, read through the switch's world (the HUD may set `switch`; else it is found by name).
+func _find_bunkers() -> void:
+	var sw = switch
+	if (sw == null or not is_instance_valid(sw)) and is_inside_tree():
+		sw = get_tree().root.find_child("UnderViewSwitch", true, false)
+		switch = sw
+	var mv = sw.get("match_view") if sw != null and is_instance_valid(sw) else null
+	var w: SimWorld = mv.get("_world") if mv != null and is_instance_valid(mv) else null
+	if w != null:
+		bunkers = Switcher13.rows(w, int(sw.get("player_fid")))
 
 
 func _font(bold := false) -> Font:
@@ -69,39 +114,48 @@ func _text(p: Vector2, s: String, col: Color, sz: int, bold := false) -> void:
 
 func _draw() -> void:
 	_hits.clear()
+	_sw_lay = {}
 	draw_rect(Rect2(Vector2.ZERO, size), INK)
 	var floors: Array = entrance.get("understrike_floors", [])
 	if floors.is_empty():
 		return
+	var rh := _row_h()
+	var compact := rh < COMPACT_H
 	draw_rect(Rect2(0, 0, size.x, HEAD_H - 2.0), Color("121a20"))
 	draw_rect(Rect2(6, 6, 3, 10), AMBER)
-	_text(Vector2(14, 15), "BUNKER  ·  %d/%d" % [floors.size(), Understrike11.MAX_FLOORS], TEXT, 12, true)
+	if g13():
+		_draw_header13(floors.size())
+	else:
+		_text(Vector2(14, 15), "BUNKER  ·  %d/%d" % [floors.size(), Understrike11.MAX_FLOORS], TEXT, 12, true)
 	# surface row
 	var y := HEAD_H
-	var surf := Rect2(0, y, size.x, ROW_H - 2.0)
+	var surf := Rect2(0, y, size.x, rh - 2.0)
 	_hits.append({"rect": surf, "index": -1})
 	var hover_surf := surf.has_point(get_local_mouse_position())
 	draw_rect(surf, Color("1d2a24") if hover_surf else Color("141d1a"))
 	draw_line(Vector2(0, surf.end.y), Vector2(size.x, surf.end.y), Color("3c4a40"), 1.0)
-	_text(Vector2(SHAFT_X + 16, y + 16), "SURFACE  ·  V", GREEN if hover_surf else Color(GREEN, 0.75), 12, true)
-	y += ROW_H
+	_text(Vector2(SHAFT_X + 16, y + ((rh - 2.0) * 0.5 + 3.5 if compact else 16.0)), "SURFACE  ·  V", GREEN if hover_surf else Color(GREEN, 0.75), 9 if compact else 12, true)
+	y += rh
 	# shaft
 	var rows := _rows_visible()
 	var shaft_top := y
-	var shaft_bot := y + rows * ROW_H
-	draw_rect(Rect2(SHAFT_X - 4, shaft_top - ROW_H, 9, shaft_bot - shaft_top + ROW_H), Color("10171b"))
-	draw_line(Vector2(SHAFT_X - 4, shaft_top - ROW_H), Vector2(SHAFT_X - 4, shaft_bot), CONCRETE, 1.0)
-	draw_line(Vector2(SHAFT_X + 4, shaft_top - ROW_H), Vector2(SHAFT_X + 4, shaft_bot), CONCRETE, 1.0)
+	var shaft_bot := y + rows * rh
+	draw_rect(Rect2(SHAFT_X - 4, shaft_top - rh, 9, shaft_bot - shaft_top + rh), Color("10171b"))
+	draw_line(Vector2(SHAFT_X - 4, shaft_top - rh), Vector2(SHAFT_X - 4, shaft_bot), CONCRETE, 1.0)
+	draw_line(Vector2(SHAFT_X + 4, shaft_top - rh), Vector2(SHAFT_X + 4, shaft_bot), CONCRETE, 1.0)
 	var mouse := get_local_mouse_position()
 	for r in rows:
 		var index := _first + r
-		var ry := y + r * ROW_H
-		var row := Rect2(SHAFT_X + 8, ry, size.x - SHAFT_X - 10, ROW_H - 2.0)
+		var ry := y + r * rh
+		var row := Rect2(SHAFT_X + 8, ry, size.x - SHAFT_X - 10, rh - 2.0)
 		if index == floors.size():   # the next dig
 			if floors.size() < Understrike11.MAX_FLOORS:
-				_text(Vector2(row.position.x + 4, ry + 16), "B%d  ·  unexcavated" % (index + 1), Color(DIM, 0.6), 11)
-				for k in 3:
-					draw_line(Vector2(row.position.x + k * 50, ry + 20), Vector2(row.position.x + k * 50 + 30, ry + 20), Color(CONCRETE, 0.6), 1.0)
+				if compact:
+					_text(Vector2(row.position.x + 4, ry + 8), "B%d  ·  unexcavated" % (index + 1), Color(DIM, 0.6), 9)
+				else:
+					_text(Vector2(row.position.x + 4, ry + 16), "B%d  ·  unexcavated" % (index + 1), Color(DIM, 0.6), 11)
+					for k in 3:
+						draw_line(Vector2(row.position.x + k * 50, ry + 20), Vector2(row.position.x + k * 50 + 30, ry + 20), Color(CONCRETE, 0.6), 1.0)
 			break
 		if index > floors.size():
 			break
@@ -118,32 +172,38 @@ func _draw() -> void:
 		var room: Dictionary = floor.get("room", {})
 		var icon_id := "us_" + String(room.type) if not room.is_empty() else "us_dig"
 		var icon := ArtCatalog.icon(icon_id)
-		if icon != null:
-			draw_texture_rect(icon, Rect2(row.position + Vector2(30, 2), Vector2(20, 20)), false)
-		_text(Vector2(row.position.x + 4, ry + 16), "B%d" % (index + 1), AMBER if sel else TEXT, 12, true)
 		var name := "Unfitted" if room.is_empty() else String(Understrike11.ROOMS[room.type].name)
 		if not room.is_empty() and int(room.get("remaining_ticks", 0)) > 0:
 			name = "Building " + name
-		_text(Vector2(row.position.x + 54, ry + 11), name, TEXT if not hostile else Color("f0b0a8"), 10, true)
 		var vehicles: int = floor.get("vehicles", []).size()
 		var troops := Understrike11.infantry_on_floor(entrance, int(floor.id)).size()
-		var line := "%d/%d bays" % [vehicles, 3 if Understrike11.wing_online(floor, "workshop") else 2]
+		var line := "%d/%d bays" % [vehicles, Floor11.vehicle_capacity(floor)]
 		if troops > 0:
 			line += " · %d troops" % troops
 		if hostile:
 			line = "RAID" if floor.has("raid") else "OCCUPIED"
-		_text(Vector2(row.position.x + 54, ry + 21), line, RED if hostile else DIM, 9)
-		draw_circle(Vector2(row.end.x - 7, ry + 8), 3.0, _status_color(floor))
+		if compact:
+			_draw_row_compact(row, index, name, vehicles, troops, hostile, floor, icon, sel)
+		else:
+			if icon != null:
+				draw_texture_rect(icon, Rect2(row.position + Vector2(30, 2), Vector2(20, 20)), false)
+			_text(Vector2(row.position.x + 4, ry + 16), "B%d" % (index + 1), AMBER if sel else TEXT, 12, true)
+			_text(Vector2(row.position.x + 54, ry + 11), name, TEXT if not hostile else Color("f0b0a8"), 10, true)
+			_text(Vector2(row.position.x + 54, ry + 21), line, RED if hostile else DIM, 9)
+		draw_circle(Vector2(row.end.x - 7, ry + ((rh - 2.0) * 0.5 if compact else 8.0)), 2.0 if compact else 3.0, _status_color(floor))
 		# G11.1 works and stairs: an amber mark while crews dig, red for a fault; a red bar under the row when the main
 		# stairs below this floor have collapsed
 		var works: Array = floor.get("works", [])
+		var mark_y := ry + (rh - 2.0) * 0.5 - 3.0 if compact else ry + 5
+		var mark := 5.0 if compact else 6.0
 		if works.any(func(work): return String(work.state) == "fault"):
-			draw_rect(Rect2(row.end.x - 20, ry + 5, 6, 6), Color(RED, 0.6 + 0.4 * absf(sin(t * 4.0))))
+			draw_rect(Rect2(row.end.x - 20, mark_y, mark, mark), Color(RED, 0.6 + 0.4 * absf(sin(t * 4.0))))
 		elif works.any(func(work): return String(work.state) in ["digging", "fitting"]):
-			draw_rect(Rect2(row.end.x - 20, ry + 5, 6, 6), Color(AMBER, 0.6 + 0.4 * absf(sin(t * 2.0))))
+			draw_rect(Rect2(row.end.x - 20, mark_y, mark, mark), Color(AMBER, 0.6 + 0.4 * absf(sin(t * 2.0))))
 		if floor.has("blockage"):
 			draw_rect(Rect2(row.position.x, row.end.y - 2.0, row.size.x, 2.0), RED)
-			_text(Vector2(row.end.x - 74, ry + 21), "stairs down cut", RED, 9)
+			if not compact:
+				_text(Vector2(row.end.x - 74, ry + 21), "stairs down cut", RED, 9)
 	# lift cabin in the shaft
 	var lift: Dictionary = entrance.get("understrike_lift", {})
 	var depth := 0.0   # 0 = surface row, k = floor k (1-based)
@@ -160,19 +220,74 @@ func _draw() -> void:
 			f = (1.0 - p) if lift.phase == "travelling" else (1.0 if lift.phase == "closing" else 0.0)
 		depth = f * target
 	var k0 := int(floorf(depth))
-	var cy := lerpf(_row_y(k0), _row_y(k0 + 1), depth - k0) + ROW_H * 0.5 - 6.0
-	cy = clampf(cy, HEAD_H + 2.0, size.y - 14.0)
-	draw_rect(Rect2(SHAFT_X - 4, cy, 9, 12), Color("4f6160"))
-	draw_rect(Rect2(SHAFT_X - 4, cy, 9, 12), AMBER if not lift.is_empty() else STEEL, false, 1.0)
+	var ch := minf(12.0, rh - 1.0)
+	var cy := lerpf(_row_y(k0), _row_y(k0 + 1), depth - k0) + rh * 0.5 - ch * 0.5
+	cy = clampf(cy, HEAD_H + 2.0, size.y - 14.0 if not g13() else size.y - ch - 1.0)
+	draw_rect(Rect2(SHAFT_X - 4, cy, 9, ch), Color("4f6160"))
+	draw_rect(Rect2(SHAFT_X - 4, cy, 9, ch), AMBER if not lift.is_empty() else STEEL, false, 1.0)
 	if _first > 0:
-		_text(Vector2(size.x - 40, HEAD_H + ROW_H + 10), "▲ %d" % _first, DIM, 9)
+		_text(Vector2(size.x - 40, HEAD_H + rh + 10), "▲ %d" % _first, DIM, 9)
+
+
+## G13 header: the viewed bunker and its floors beside the switcher buttons (one per own bunker).
+func _draw_header13(floor_count: int) -> void:
+	var cur_id := int(entrance.get("id", -1))
+	var title := "%s · %d/%d" % [_bunker_name(cur_id).to_upper(), floor_count, Understrike11.MAX_FLOORS]
+	_text(Vector2(14, 15), title, TEXT, 10, true)
+	var tw := _font(true).get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var x0 := 14.0 + tw + 8.0
+	if cur_id != _sw_for:
+		_sw_for = cur_id
+		_sw_page = -1
+	var avail := Rect2(x0, 3.0, size.x - x0 - 4.0, Switcher13.BTN_H)
+	var page := _sw_page if _sw_page >= 0 else Switcher13.page_of(bunkers, cur_id, avail.size.x)
+	_sw_lay = Switcher13.layout(bunkers, cur_id, page, avail)
+	var mouse := get_local_mouse_position()
+	for b in _sw_lay.buttons:
+		var r: Rect2 = b.rect
+		var cur: bool = b.current
+		draw_rect(r, Color("3b362b") if cur else (Color("26363d") if r.has_point(mouse) else Color("1a252b")))
+		draw_rect(r, AMBER if cur else CONCRETE, false, 1.0)
+		var lw := _font(true).get_string_size(String(b.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		draw_string(_font(true), Vector2(r.position.x + (r.size.x - lw) * 0.5, r.position.y + 12.0), String(b.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, AMBER if cur else TEXT)
+	for k in ["prev", "next"]:
+		var r: Rect2 = _sw_lay[k]
+		if r.size.x <= 0.0:
+			continue
+		var live: bool = int(_sw_lay.page) > 0 if k == "prev" else int(_sw_lay.page) < int(_sw_lay.pages) - 1
+		draw_rect(r, Color("26363d") if r.has_point(mouse) and live else Color("1a252b"))
+		draw_rect(r, CONCRETE, false, 1.0)
+		draw_string(_font(true), Vector2(r.position.x + 4.0, r.position.y + 12.0), "<" if k == "prev" else ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, TEXT if live else Color(DIM, 0.5))
+
+
+func _bunker_name(id: int) -> String:
+	for b in bunkers:
+		if int(b.id) == id:
+			return String(b.name)
+	return "Bunker"
+
+
+## One-line row for a stack under COMPACT_H high: B-number, icon, module, vehicles / troops (the G13 15-floor stack).
+func _draw_row_compact(row: Rect2, index: int, name: String, vehicles: int, troops: int, hostile: bool, floor: Dictionary, icon: Texture2D, sel: bool) -> void:
+	var base := row.position.y + row.size.y * 0.5 + 3.5
+	_text(Vector2(row.position.x + 4, base), "B%d" % (index + 1), AMBER if sel else TEXT, 9, true)
+	var isz := minf(row.size.y - 1.0, 10.0)
+	if icon != null:
+		draw_texture_rect(icon, Rect2(row.position + Vector2(27, (row.size.y - isz) * 0.5), Vector2(isz, isz)), false)
+	var info := "%d/%d" % [vehicles, Floor11.vehicle_capacity(floor)] + (" %dt" % troops if troops > 0 else "")
+	if hostile:
+		info = "RAID" if floor.has("raid") else "OCCUPIED"
+	var iw := _font().get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+	var info_x := row.end.x - 24.0 - iw
+	draw_string(_font(), Vector2(info_x, base), info, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, RED if hostile else DIM)
+	draw_string(_font(true), Vector2(row.position.x + 40, base), name, HORIZONTAL_ALIGNMENT_LEFT, maxf(10.0, info_x - row.position.x - 44.0), 9, TEXT if not hostile else Color("f0b0a8"))
 
 
 ## Top of the row for depth k (0 = surface row, k = floor Bk).
 func _row_y(k: int) -> float:
 	if k <= 0:
 		return HEAD_H
-	return HEAD_H + ROW_H * (k - _first)
+	return HEAD_H + _row_h() * (k - _first)
 
 
 func _status_color(floor: Dictionary) -> Color:
@@ -193,6 +308,11 @@ func _gui_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		match mb.button_index:
 			MOUSE_BUTTON_LEFT:
+				var sw_hit := Switcher13.hit(_sw_lay, mb.position) if g13() else {}
+				if not sw_hit.is_empty():
+					_switcher_click(sw_hit)
+					accept_event()
+					return
 				for h in _hits:
 					if (h.rect as Rect2).has_point(mb.position):
 						if int(h.index) < 0:
@@ -208,3 +328,31 @@ func _gui_input(event: InputEvent) -> void:
 				var n: int = entrance.get("understrike_floors", []).size()
 				_first = clampi(_first + 1, 0, maxi(0, n + 1 - _rows_visible()))
 				accept_event()
+
+
+## G13: a switcher button. The HUD may connect bunker_picked; with nothing connected the stack asks the switch itself.
+func _switcher_click(hit: Dictionary) -> void:
+	if hit.has("page"):
+		var page: int = int(_sw_lay.get("page", 0)) + int(hit.page)
+		_sw_page = clampi(page, 0, int(_sw_lay.get("pages", 1)) - 1)
+		queue_redraw()
+		return
+	var id := int(hit.bunker)
+	if id == int(entrance.get("id", -1)):
+		return
+	if get_signal_connection_list("bunker_picked").is_empty():
+		if switch != null and is_instance_valid(switch):
+			switch.enter(id)
+	else:
+		bunker_picked.emit(id)
+
+
+func _get_tooltip(at_position: Vector2) -> String:
+	if not g13():
+		return ""
+	var h := Switcher13.hit(_sw_lay, at_position)
+	if h.has("bunker"):
+		return "Open %s." % String(h.name)
+	if h.has("page"):
+		return "More bunkers."
+	return ""

@@ -21,6 +21,8 @@ const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const HT = preload("res://presentation/hud/hud_theme.gd")
+const PortalView13 = preload("res://presentation/view/portal_view13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
 const ART := "res://assets/art/g11_bunker/"
 
 const W := 20
@@ -93,8 +95,10 @@ var _tex: Dictionary = {}
 var _props: Dictionary = {}
 var _tiles: Dictionary = {}
 var _loaded := false
+var _floor_layer: Node2D   # B-086: the floor pass (floor, markings, ground decals), drawn behind the light pools
 var _glows: Node2D
 var _labels: Node2D
+var _ci: CanvasItem = self   # where the floor-pass helpers draw: _floor_layer inside its own draw, else this view
 var _drag_from = null
 var _drag_now := Vector2.ZERO
 var _units: Array = []   # last drawn: [{id, rect (screen), unit}]
@@ -106,16 +110,58 @@ var _plan_from = null      # corridor drag: the tile the press started on
 var _dig := {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "blueprint": false}
 var _intel := {}           # floor id -> last raider positions seen with sensor coverage
 var _intel_live := true
+const PORTAL_LABEL_Y := 128.0   # px above the floor: over the chamber's wall top (sprite pivot y -121)
+var _portal13 := PortalView13.new()   # G13: the link portal drawn from its own manifest
+var _portals: Array = []              # PortalView13.info() of every portal wing on this floor (empty with G13 off)
+var _portal_anim: Dictionary = {}     # portal id -> {leaf, boom} frames in play
+var _portal_notes: Array = []         # [{cell, text}] a vehicle waiting at the portal and why
+var _ring: Dictionary = {}            # unit id -> PortalView13.ring_drive() for a vehicle driving out of or into a mouth
+var _entering: Array = []             # slots of vehicles that are in a link already but still drive into its mouth
+var _ring_pieces: Dictionary = {}      # key of a ring drawing -> its PortalView13.ring_pieces (see _draw_in_ring)
+var _enter_pid: Dictionary = {}        # unit id -> portal id it drives into (kept after the sim's `entered` is over, while the picture goes on)
+var _enter_go: Dictionary = {}         # unit id -> tick its drive into a mouth began (after its turn)
+var _faces: Dictionary = {}           # unit id -> the facing drawn (vehicles turn with their path or at a rate; the sim sets its facing at once)
+var _face_tick := -1
+var _face_goal: Dictionary = {}       # unit id -> {goal, ufp, trail, still, row_at, driving, travel, moved}: the hull's path chord and row state (B-102; view only, never saved)
+const FACE_REACH_MAX := 1.5   # tiles: the hull points from its path this far behind its centre to this far ahead (at most HALF_LEN, B-102)
+const FACE_ROW_TICKS := 4     # a sprite row once shown is kept this many ticks (no one-frame row, B-096)
+const FACE_ROW_MARGIN := 0.12 # radians: a hull enters a new row only when its goal is this far inside it (a grazing jog does not flick a row, a stop does not pop one)
+const FACE_STOP_TICKS := 4    # ticks without moving before a vehicle counts as stopped (then the sim's facing is the goal)
+const FACE_JUMP := 3.0        # tiles: a vehicle that moved further between two updates was placed, not driven: its facing shows at once
+const FACE_SLIDE := 0.2       # tiles: a hull more than 45 degrees off its travel turns fast enough to drive at most about this far so (B-110; an IFV, 0.216 a tick, turns to within 45 degrees in one update)
+const FACE_REVERSE := PI * 0.6   # radians: an update's travel turned further than this from the last one reversed or pivoted: its trail is not behind it
+const FACE_TRAIL_STEP := 0.05 # tiles between the trail's kept points (the newest is always the vehicle)
+const FACE_TRAIL_MAX := 64    # trail points at most (A-code-10 F5; the distance trim keeps about FACE_REACH_MAX / FACE_TRAIL_STEP)
+const FF_BUDGET_USEC := 2000   # B-080: main-thread time a frame gives to starting floor-frame rebuilds (finished ones are always installed)
+const FF_RUNNING := 8          # rebuilds on the worker pool at once (a floor's vehicles turning together finish in about two frames)
+const FF_QUEUE := 96           # rebuilds waiting; a picture wanted now goes first, prefetch is dropped when full
+var _ff_queue: Array = []      # [[texture, view scale]] waiting
+var _ff_running: Array = []    # _ff_job dicts on the worker pool (never changed once the task starts)
+var _ff_tasks: Dictionary = {}   # B-083: job id -> WorkerThreadPool task id; main thread only, the worker never sees it
+var _ff_seq := 0
+const FF_WAITED_KEEP := 256   # B-094
+var _ff_waited: Array = []     # task ids waited on, in order (tests: each exactly once)
+var _ff_pending: Dictionary = {}   # cache key -> true: queued or running
+var _ff_units: Dictionary = {}     # unit id -> true: its built frames were queued since this floor was entered
+var ff_usec := 0               # floor-frame work on the main thread since the last _pump_floor_frames, that call included (tests, cost)
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# B-086: draw order is floor layer, light pools, then this view (lips, orders, units, walls, props), then labels.
+	# The additive pools light the floor and what is painted on it, never a unit, wall or prop standing over it.
+	_floor_layer = Node2D.new()
+	_floor_layer.name = "Floor"
+	_floor_layer.show_behind_parent = true
+	_floor_layer.draw.connect(_draw_floor_pass)
+	add_child(_floor_layer)
 	_glows = Node2D.new()
 	_glows.name = "Lights"
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_glows.material = mat
 	_glows.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_glows.show_behind_parent = true
 	_glows.draw.connect(_draw_lights)
 	add_child(_glows)
 	_labels = Node2D.new()
@@ -131,7 +177,9 @@ func open(match_view, player_fid: int, bunker_id: int, index: int) -> void:
 	mv = match_view
 	fid = player_fid
 	entrance_id = bunker_id
+	ArtCatalog.prefetch_units(Floor11.bunker_units(entrance()))   # B-095: the hi-def sheets of every vehicle and unit here decode on the worker pool
 	_load_art()
+	_face_clear()
 	floor_index = -1
 	set_floor(index)
 	show()
@@ -144,7 +192,15 @@ func close() -> void:
 	plan_mode = {}
 	_plan = {}
 	_plan_from = null
+	_ff_stop(false)
+	_face_clear()
 	hide()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_ff_stop(false)   # B-080: no rebuild left running on the worker pool
+		art_wait()        # B-095: nor the art decode
 
 
 ## Arm a dig tool (command card): the dig zones drop to a floor-level plan and the cursor carries the footprint.
@@ -167,6 +223,11 @@ func cancel_plan() -> void:
 
 func set_floor(index: int) -> void:
 	floor_index = clampi(index, 0, maxi(0, floors().size() - 1))
+	_ff_units.clear()   # B-080: the vehicles on the floor entered queue their frames again
+	_ff_queue.clear()
+	_ff_pending.clear()
+	for job in _ff_running:
+		_ff_pending[job.key] = true
 	selection_changed.emit(selection.duplicate())
 
 
@@ -224,7 +285,7 @@ func hover_text() -> String:
 				return "%s  ·  %d%% health" % [String(d.get("name", u.def)), hp]
 	var floor := current_floor()
 	if hover_area.begins_with("wing:"):
-		var def: Dictionary = Works.TEMPLATES[hover_area.trim_prefix("wing:")]
+		var def: Dictionary = Works.template_def(hover_area.trim_prefix("wing:"))
 		return "%s  ·  %s" % [def.name, def.function]
 	match hover_area:
 		"lift": return "Main lift  ·  select vehicles, then right-click here to send them to the surface"
@@ -253,26 +314,184 @@ func _load_art() -> void:
 	if _loaded:
 		return
 	_loaded = true
+	var a := _art_now()
+	if not _portal13.loaded:   # as PortalView13.load_art fills it
+		_portal13.loaded = true
+		_portal13.man = a.portal_man
+		for name in a.portal_tex:
+			_portal13.tex[name] = a.portal_tex[name]
 	var p := ART + "manifest.json"
 	if not FileAccess.file_exists(p):
 		push_warning("UnderFloorView: %s missing (run tools/art/g11_bunker.gd)" % p)
 		return
-	var man = JSON.parse_string(FileAccess.get_file_as_string(p))
-	if not (man is Dictionary):
+	if not (a.man is Dictionary):
 		return
-	for name in man.get("props", {}):
-		var rec: Dictionary = man.props[name]
-		var t := _load_tex(ART + String(rec.file))
-		if t != null:
-			_tex[name] = t
-			_props[name] = Vector2(float(rec.pivot[0]), float(rec.pivot[1]))
-	for kind in man.get("tiles", {}):
-		var arr: Array = []
-		for v in int(man.tiles[kind]):
-			var t2 := _load_tex(ART + "tiles/%s_%d.png" % [kind, v])
-			if t2 != null:
-				arr.append(t2)
-		_tiles[kind] = arr
+	for name in a.tex:
+		_tex[name] = a.tex[name]
+		_props[name] = a.props[name]
+	for kind in a.tiles:
+		_tiles[kind] = (a.tiles[kind] as Array).duplicate()
+
+
+## B-095: the view's own art (the bunker manifest's props and floor tiles, the G13 portal's props) never changes, so it is loaded once per
+## session into _art and shared by every floor view. warm_art() (the bunker switch, at match start) decodes the PNGs on the worker pool
+## (B-083 rule: the worker writes only its pre-filled result, the task id stays on the main thread and is waited exactly once); pump_art()
+## then makes their textures a few per frame within ART_BUDGET_USEC. _art_now takes what is there and finishes the rest at once: same files,
+## same decode, textures made in the same order, so the view draws the same pixels with or without the lead.
+const ART_BUDGET_USEC := 2000
+static var _art: Dictionary = {}       # finished: {man, portal_man, portal_tex, tex, props, tiles}; {} until complete
+static var _art_plan: Dictionary = {}  # {man, portal_man, files: [[path, loader fallback]], decoded: [Image or null], made: [Texture2D or null]}
+static var _art_job: Dictionary = {}   # {id, out}: the decode on the worker pool (main thread only)
+static var art_waited := 0             # decode tasks waited (tests: each exactly once)
+
+
+## Starts the decode on the worker pool (once). Main thread.
+static func warm_art() -> void:
+	if not _art.is_empty() or not _art_job.is_empty():
+		return
+	_art_begin()
+	if not _art_plan.decoded.is_empty() or _art_plan.files.is_empty():
+		return
+	var out: Array = []
+	out.resize(_art_plan.files.size())
+	var id := WorkerThreadPool.add_task(_art_decode.bind((_art_plan.files as Array).duplicate(true), out), false, "floor art")
+	_art_job = {"id": id, "out": out}
+
+
+## Once a frame (the bunker switch): when the decode is done, makes textures in file order within ART_BUDGET_USEC.
+static func pump_art() -> void:
+	if not _art.is_empty() or _art_plan.is_empty():
+		return
+	if not _art_job.is_empty():
+		if not WorkerThreadPool.is_task_completed(int(_art_job.id)):
+			return
+		art_wait()
+	if _art_plan.decoded.is_empty() and not _art_plan.files.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	while _art_plan.made.size() < _art_plan.files.size() and Time.get_ticks_usec() - t0 < ART_BUDGET_USEC:
+		_art_make()
+	if _art_plan.made.size() == _art_plan.files.size():
+		_art_finish()
+
+
+## Waits for the running decode (once) and keeps its images. Main thread; nothing is left on the worker pool after it.
+static func art_wait() -> void:
+	if _art_job.is_empty():
+		return
+	WorkerThreadPool.wait_for_task_completion(int(_art_job.id))
+	art_waited += 1
+	_art_plan.decoded = _art_job.out
+	_art_job = {}
+
+
+## Tests: forget the art (a running decode is waited first).
+static func art_reset() -> void:
+	art_wait()
+	_art = {}
+	_art_plan = {}
+
+
+## The finished art, made at once from whatever the lead got done (the decode here when it never started).
+static func _art_now() -> Dictionary:
+	if _art.is_empty():
+		_art_begin()
+		art_wait()
+		if _art_plan.decoded.is_empty() and not _art_plan.files.is_empty():
+			var out: Array = []
+			out.resize(_art_plan.files.size())
+			_art_decode(_art_plan.files, out)
+			_art_plan.decoded = out
+		while _art_plan.made.size() < _art_plan.files.size():
+			_art_make()
+		_art_finish()
+	return _art
+
+
+## Both manifests and the files they name, in the order the old loader made them: portal props, bunker props, tiles. Main thread.
+static func _art_begin() -> void:
+	if not _art_plan.is_empty():
+		return
+	var pman = null
+	if FileAccess.file_exists(PortalView13.DIR + "manifest.json"):
+		pman = JSON.parse_string(FileAccess.get_file_as_string(PortalView13.DIR + "manifest.json"))
+	var man = null
+	if FileAccess.file_exists(ART + "manifest.json"):
+		man = JSON.parse_string(FileAccess.get_file_as_string(ART + "manifest.json"))
+	var files: Array = []
+	if pman is Dictionary:
+		for name in pman.get("props", {}):
+			files.append([PortalView13.DIR + String(pman.props[name].file), false])   # PortalView13._load_tex: raw PNG only
+	if man is Dictionary:
+		for name in man.get("props", {}):
+			files.append([ART + String(man.props[name].file), true])
+		for kind in man.get("tiles", {}):
+			for v in int(man.tiles[kind]):
+				files.append([ART + "tiles/%s_%d.png" % [kind, v], true])
+	_art_plan = {"man": man, "portal_man": pman, "files": files, "decoded": [], "made": []}
+
+
+## Worker thread (or main, with no lead): writes only out's pre-filled slots.
+static func _art_decode(files: Array, out: Array) -> void:
+	for i in files.size():
+		out[i] = _png(String(files[i][0]))
+
+
+## The decode of _load_tex and PortalView13._load_tex: the file's PNG as an Image, or null. Touches nothing shared.
+static func _png(path: String) -> Image:
+	if not FileAccess.file_exists(path):
+		return null
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var im := Image.new()
+	if not bytes.is_empty() and im.load_png_from_buffer(bytes) == OK:
+		return im
+	return null
+
+
+## The texture of the next file, as _load_tex makes it (an imported texture when there is no raw PNG and the loader may fall back). Main thread.
+static func _art_make() -> void:
+	var i: int = _art_plan.made.size()
+	var f: Array = _art_plan.files[i]
+	var im = _art_plan.decoded[i]
+	var t: Texture2D = null
+	if im is Image:
+		t = ImageTexture.create_from_image(im)
+	elif bool(f[1]) and ResourceLoader.exists(String(f[0])):
+		var r = load(String(f[0]))
+		if r is Texture2D:
+			t = r
+	_art_plan.decoded[i] = null
+	_art_plan.made.append(t)
+
+
+static func _art_finish() -> void:
+	var made: Array = _art_plan.made
+	var a := {"man": _art_plan.man, "portal_man": {}, "portal_tex": {}, "tex": {}, "props": {}, "tiles": {}}
+	var i := 0
+	var pman = _art_plan.portal_man
+	if pman is Dictionary:
+		a.portal_man = pman.get("props", {})
+		for name in a.portal_man:
+			if made[i] != null:
+				a.portal_tex[name] = made[i]
+			i += 1
+	var man = _art_plan.man
+	if man is Dictionary:
+		for name in man.get("props", {}):
+			var rec: Dictionary = man.props[name]
+			if made[i] != null:
+				a.tex[name] = made[i]
+				a.props[name] = Vector2(float(rec.pivot[0]), float(rec.pivot[1]))
+			i += 1
+		for kind in man.get("tiles", {}):
+			var arr: Array = []
+			for v in int(man.tiles[kind]):
+				if made[i] != null:
+					arr.append(made[i])
+				i += 1
+			a.tiles[kind] = arr
+	_art = a
+	_art_plan = {}
 
 
 static func _load_tex(path: String) -> Texture2D:
@@ -321,11 +540,413 @@ func _process(delta: float) -> void:
 	_fit()
 	_update_plan()
 	_update_dig()
+	_update_portals(delta)
 	_update_cabin()
 	_update_hover()
+	_pump_floor_frames()
 	queue_redraw()
+	_floor_layer.queue_redraw()
 	_glows.queue_redraw()
 	_labels.queue_redraw()
+
+
+# ---------------------------------------------------------------- G13 link portal
+func _update_portals(delta: float) -> void:
+	var w := world()
+	_portals = PortalView13.scan(w, current_floor())
+	var zone := String(_portals[0].zone) if not _portals.is_empty() else "n"
+	if w != null and PortalView13.on(w):
+		PortalView13.step_anim(_portal_anim, _portals, w.tick, Engine.get_process_frames(), _portal13.swing_rates(zone))
+		_update_ring(w)
+		_update_faces(w, true)
+	else:
+		_ring.clear()
+		_update_faces(w, false)
+	_portal_notes = []
+	for t in PortalView13.waiting(w, entrance(), current_floor()):
+		_portal_notes.append({"cell": t.cell, "text": String(t.reason) if String(t.reason) != "" else "Waiting at the portal."})
+
+
+## Vehicles driving out of a mouth (trip.emerge, still on the floor) or into one (trip.entered: already the trip's unit, drawn here). The picture's drive is
+## longer than the sim's (_carry): it goes on into the dark after the vehicle is in the link and starts before it comes out (B-052).
+func _update_ring(w) -> void:
+	_ring.clear()
+	_entering.clear()
+	for k in _enter_go.keys():
+		if not net_has_entered(w, int(k)) and not _tail_alive(w, int(k)):
+			_enter_go.erase(k)
+			_enter_pid.erase(k)
+	var floor := current_floor()
+	var net: Dictionary = w.sys_state[PortalView13.KEY]
+	for id in net.trips:
+		var trip: Dictionary = net.trips[id]
+		var unit := {}
+		var rec := {}
+		if trip.has("emerge"):
+			var pid := int(trip.emerge.portal)
+			unit = _floor_unit(floor, int(trip.unit_id))
+			if not unit.is_empty():
+				var c := _carry(unit)
+				rec = PortalView13.ring_drive("emerge", Trips13.portal_zone(w, pid), w.tick, int(trip.emerge.at) - int(c.ext), int(c.ticks),
+					float(c.run), SimWorld.Network13.Links13.eye(w, pid))
+		if not rec.is_empty():
+			_ring[int(unit.id)] = rec
+		elif not (trip.get("unit", {}) as Dictionary).is_empty():
+			var uid2 := int(trip.unit.id)
+			if trip.has("entered"):
+				_enter_pid[uid2] = int(trip.entered.portal)
+			var pid2 := int(_enter_pid.get(uid2, -1))
+			if pid2 >= 0 and int(_portal_floor_id(w, pid2)) == int(floor.id) and (trip.has("entered") or _tail_alive(w, uid2)):   # the drive into this floor's mouth; a vehicle that went in on another floor is not drawn here (its way out is _pre_emerge's)
+				var cc := _carry(trip.unit)
+				var aligned := absf(angle_difference(float(_faces.get(uid2, 0.0)), float(trip.unit.get("ufacing", 0.0)))) < 0.05
+				if aligned and not _enter_go.has(uid2):
+					_enter_go[uid2] = w.tick   # the turn is finished: only now does the nose go into the ring
+				var r2 := PortalView13.ring_drive("enter", Trips13.portal_zone(w, pid2), w.tick, int(_enter_go.get(uid2, w.tick + 100000)), int(cc.ticks),
+					float(cc.run), SimWorld.Network13.Links13.eye(w, pid2))
+				_entering.append({"unit": trip.unit, "cell": r2.cell, "key_cell": r2.key_cell, "ring": r2, "side": fid, "static": true,
+					"facing": float(_faces.get(uid2, (trip.unit as Dictionary).get("ufacing", 0.0)))})
+			else:
+				_pre_emerge(w, trip, floor, net)
+
+
+## The picture of a vehicle that is still in a link for `_carry.ext` more ticks before it comes out at an eye of this floor, driving out of the dark. Only what the
+## sim will do anyway at that eye: the last leg's bay is reserved or an intermediate bunker, the way is open and the lane is clear.
+func _pre_emerge(w, trip: Dictionary, floor: Dictionary, net: Dictionary) -> void:
+	var route: Array = trip.get("route", [])
+	var leg := int(trip.get("leg", 0))
+	if not (String(trip.phase) in ["in_link", "returning"]) or leg < 0 or leg >= route.size():
+		return
+	var link: Dictionary = net.links.get(int(route[leg]), {})
+	if link.is_empty():
+		return
+	var end := int(link.b) if int(trip.dir) > 0 else int(link.a)
+	var port: Dictionary = net.portals.get(end, {})
+	if port.is_empty() or int(port.bunker) != entrance_id or int(port.floor_id) != int(floor.id):
+		return
+	var unit: Dictionary = trip.unit
+	if Trips13.emerge_block(w, trip) != "":   # A27: the sim's one pure answer to every gate (owner, closed floor, lane, mouth, hall, next bunker, void hold)
+		return
+	var c := _carry(unit)
+	var rem := int(link.length) * 1000 - int(trip.pos) if int(trip.dir) > 0 else int(trip.pos)
+	var left := ceili(float(rem) / float(maxi(1, int(trip.step))))
+	if left > int(c.ext):
+		return
+	var seen := unit.duplicate()
+	seen.ufacing = Trips13.exit_angle(w, end)   # nose out, as _exit will leave it
+	var r := PortalView13.ring_drive("emerge", Trips13.portal_zone(w, end), w.tick, w.tick + left - int(c.ext), int(c.ticks), float(c.run),
+		SimWorld.Network13.Links13.eye(w, end))
+	_entering.append({"unit": seen, "cell": r.cell, "key_cell": r.key_cell, "ring": r, "side": fid, "static": true, "facing": float(seen.ufacing)})
+
+
+## The drive the picture of vehicle `unit` makes through a ring: {run: tiles of the centre from the eye, ticks: its length at the vehicle's own speed, ext:
+## ticks it runs longer than the sim's Trips13.drive_ticks}. At least the sim's own run, so a def with a short body is never shortened.
+func _carry(unit: Dictionary) -> Dictionary:
+	var run := Trips13.run_tiles(unit)
+	var run_v := maxf(run, PortalView13.carry_run(Trips13.half_len(unit), float(PortalView13.body(String(unit.def)).h)))
+	var base := Trips13.drive_ticks(unit)
+	var ticks := ceili(float(base) * run_v / run)
+	return {"run": run_v, "ticks": ticks, "ext": ticks - base}
+
+
+## The picture of a vehicle that went into a link is still driving into the dark (past the sim's own end of the drive).
+func _tail_alive(w, uid: int) -> bool:
+	for t in (w.sys_state[PortalView13.KEY].trips as Dictionary).values():
+		if int(t.unit_id) == uid and not (t.get("unit", {}) as Dictionary).is_empty() and not t.has("emerge"):
+			return w.tick < int(_enter_go.get(uid, w.tick + 100000)) + int(_carry(t.unit).ticks)
+	return false
+
+
+## The ring record plus the vehicle's box (length, half width, height) for the cut at the wall.
+func _ring_box(rd: Dictionary, unit: Dictionary) -> Dictionary:
+	var r := rd.duplicate()
+	var body := PortalView13.body(String(unit.def))   # measured widths, never guessed from the bay count (B-031)
+	r.half_len = Trips13.half_len(unit)
+	r.hw = body.hw
+	r.h = body.h
+	r.lead = 0.0   # the picture's drive (_carry) runs on until the vehicle is as dark as the tunnel floor: the full FADE_DEPTH
+	return r
+
+
+func _portal_floor_id(w, pid: int) -> int:
+	return int((w.sys_state[PortalView13.KEY].portals.get(pid, {}) as Dictionary).get("floor_id", -1))
+
+
+func net_has_entered(w, uid: int) -> bool:
+	for t in (w.sys_state[PortalView13.KEY].trips as Dictionary).values():
+		if int(t.unit_id) == uid and t.has("entered"):
+			return true
+	return false
+
+
+func _floor_unit(floor: Dictionary, id: int) -> Dictionary:
+	for u in floor.get("vehicles", []):
+		if int(u.id) == id:
+			return u
+	return {}
+
+
+## A vehicle's drawn facing (B-102). The sim sets its facing to each waypoint's heading at once (G12 `_walk`), so a driving hull follows its own path
+## instead: it points along the chord from its path `_reach` behind its centre (where it drove) to `_reach` ahead (its order's path), as a vehicle whose
+## ends ride on its path. A turn turns the hull with the path (from before the corner to after it, never more than 45 degrees off), and waypoint wobble
+## and a sub-tile jog average out over the chord, by distance, not time. Stopped (FACE_STOP_TICKS), on a trip without its floor order (its own facings, B-118/B-123), at a work post or
+## working the eye (B-079) it turns toward that facing at its size's rate (Trips13.turn_rate). Rows change one at a time and each is kept FACE_ROW_TICKS
+## (`_row_step`). B-110: the sim drives at full speed from its first tick, whatever the hull's facing, so a driving hull more than 45 degrees off its
+## travel (a start or a redirect with the path behind it, a corner sharper than 90 degrees) skips the dwell and the margin and turns as fast as it drives:
+## at least a row an update, enough to slide at most about FACE_SLIDE. B-111: on its last leg the hull may enter the sim facing's row (the row it stops
+## in) without the margin, and a stopped hull keeps its row for a sub-margin difference, so nothing pops after a stop. First sight, a placement, a load
+## and a return to the bunker (B-109) show the facing at once. `g13` false: a G12 match, same rules, its borers' post facing as it was.
+## Infantry are not drawn from here.
+const FACE_STEP_MAX := PI * 0.25 - 0.01   # radians an ordinary update turns at most (never two rows at once); also how far a driving goal may be off its travel
+func _update_faces(w, g13: bool) -> void:
+	if w == null:
+		_faces.clear()
+		_face_goal.clear()
+		return
+	if _face_tick >= 0 and w.tick < _face_tick:   # a load or a rewind: nothing drawn before it holds
+		_faces.clear()
+		_face_goal.clear()
+	var ticks: int = 0 if _face_tick < 0 or w.tick < _face_tick else int(w.tick) - _face_tick
+	var dt := float(ticks) * SimWorld.DT
+	_face_tick = w.tick
+	var seen := {}
+	var posts := borer_posts(current_floor())   # a machine at its work post turns to the post's facing, never snaps to it
+	var in_trip := _trip_units(w) if g13 else {}
+	for u in current_floor().get("vehicles", []):
+		var id := int(u.id)
+		if posts.has(id) and not g13:
+			continue
+		seen[id] = true
+		var g := _hull_goal(id, u, ticks, w.tick)
+		var own := not in_trip.has(id) or _trip_drive(id, u)   # B-118/B-123: a trip vehicle with its floor order has its own hull too, driving or stopped
+		var base := float(g.goal) if own else float(u.get("ufacing", PI * 0.25))
+		var target := float(posts[id].facing) if posts.has(id) else (_eye_facing(u, base) if g13 else base)
+		var plain := own and not posts.has(id) and target == base   # its own hull: not a trip's, a post's or the eye's facing
+		var drive := bool(g.driving) and plain
+		var cur := float(_faces.get(id, target))
+		var step := 0.0 if ticks == 0 else (FACE_STEP_MAX if drive else minf(Trips13.turn_rate(u) * dt, FACE_STEP_MAX))
+		var off := absf(angle_difference(cur, float(g.travel)))
+		var far := drive and ticks > 0 and float(g.moved) > 0.0 and off > FACE_STEP_MAX
+		if far:   # B-110: the rest of the way into its travel's own row (half a row off), spread over about FACE_SLIDE of driving, at least a row an update
+			step = maxf(FACE_STEP_MAX, (off - PI * 0.125) * float(g.moved) / FACE_SLIDE)
+		var free_row := _face_row(float(u.get("ufacing", 0.0))) if drive and _last_leg(u) else -1
+		_faces[id] = _row_step(g, cur, target, step, plain, free_row, far, w.tick)
+	for slot in _entering:
+		var id2 := int(slot.unit.id)
+		seen[id2] = true
+		_faces[id2] = PortalView13.turn_toward(float(_faces.get(id2, slot.facing)), float(slot.unit.get("ufacing", 0.0)), Trips13.turn_rate(slot.unit) * dt)
+		slot.facing = _faces[id2]
+	for id in _faces.keys():
+		if not seen.has(id):
+			_faces.erase(id)
+	for id in _face_goal.keys():
+		if not seen.has(id):
+			_face_goal.erase(id)
+
+
+## B-102: `u`'s hull state after `ticks` more ticks: {goal: the facing it turns toward, driving: true while it follows its path chord}. Driving, the goal is
+## the chord from its trail `_reach` behind to its order's path `_reach` ahead; stopped for FACE_STOP_TICKS, the sim's facing (and the trail starts again).
+## A one-tick pause keeps the chord. A vehicle first seen or found far from where it was is placed: its drawn facing is dropped, so the caller shows it at once.
+## B-110: `travel` is the heading of its last move and `moved` how far it went this update; the goal is never more than FACE_STEP_MAX off that travel (the
+## chord of a corner sharper than 90 degrees is), and a move that reverses or pivots (FACE_REVERSE) starts the trail again from where it turned.
+func _hull_goal(id: int, u: Dictionary, ticks: int, tick: int) -> Dictionary:
+	var raw := float(u.get("ufacing", PI * 0.25))
+	var at := Vector2(u.get("ufp", Vector2.ZERO))
+	var g: Dictionary = _face_goal.get(id, {})
+	if g.is_empty() or at.distance_to(Vector2(g.ufp)) > FACE_JUMP:
+		_faces.erase(id)
+		g = {"goal": raw, "ufp": at, "trail": [at], "still": FACE_STOP_TICKS, "row_at": tick, "driving": false, "travel": raw, "moved": 0.0}
+		_face_goal[id] = g
+		return g
+	if ticks <= 0:
+		return g
+	var prev := Vector2(g.ufp)
+	var moved := at.distance_to(prev) > 0.0001
+	g.ufp = at
+	g.moved = at.distance_to(prev) if moved else 0.0
+	g.still = 0 if moved else int(g.still) + ticks
+	if int(g.still) >= FACE_STOP_TICKS:
+		g.trail = [at]
+		g.goal = raw
+		g.driving = false
+		return g
+	if moved:
+		var travel := (at - prev).angle()
+		if absf(angle_difference(float(g.travel), travel)) > FACE_REVERSE:
+			g.trail = [prev]
+		g.travel = travel
+		var reach := _reach(u)
+		g.trail = _trail_add(g.trail, at, reach)
+		var chord := _path_ahead(u, at, reach) - _trail_back(g.trail, reach)
+		if chord.length() > 0.01:
+			g.goal = PortalView13.turn_toward(travel, chord.angle(), FACE_STEP_MAX)
+			g.driving = true
+	return g
+
+
+## B-109: nothing drawn before holds (a return to the bunker shows the sim's facings at once, as G12 did).
+func _face_clear() -> void:
+	_faces.clear()
+	_face_goal.clear()
+	_face_tick = -1
+
+
+## True while `u` drives its order's last leg (the sim's facing is then the one it stops with) or has no order.
+static func _last_leg(u: Dictionary) -> bool:
+	return ((u.get("uorder", {}) as Dictionary).get("path", []) as Array).size() <= 1
+
+
+## `trail` with the vehicle's new point `at`, trimmed to `reach` tiles and FACE_TRAIL_MAX points; a point closer than FACE_TRAIL_STEP to the kept
+## point before it replaces the newest instead of adding one (A-code-10 F5: a slow mover kept reach/speed points).
+static func _trail_add(trail: Array, at: Vector2, reach: float) -> Array:
+	var out := trail.duplicate()
+	if out.size() >= 2 and (out[out.size() - 2] as Vector2).distance_to(at) < FACE_TRAIL_STEP:
+		out[out.size() - 1] = at
+	else:
+		out.append(at)
+	out = _trail_trim(out, reach)
+	return out.slice(maxi(0, out.size() - FACE_TRAIL_MAX))
+
+
+## Tiles from a vehicle's centre to the path points its hull points between: its half length, at most FACE_REACH_MAX.
+func _reach(u: Dictionary) -> float:
+	return minf(Trips13.half_len(u), FACE_REACH_MAX)
+
+
+## The point `reach` tiles back along `trail` (oldest first, the newest is the vehicle); its oldest point when the trail is shorter.
+static func _trail_back(trail: Array, reach: float) -> Vector2:
+	var p: Vector2 = trail.back()
+	var left := reach
+	for i in range(trail.size() - 2, -1, -1):
+		var q: Vector2 = trail[i]
+		if p.distance_to(q) >= left:
+			return p.move_toward(q, left)
+		left -= p.distance_to(q)
+		p = q
+	return p
+
+
+## `trail` without the points older than the one `reach` tiles back.
+static func _trail_trim(trail: Array, reach: float) -> Array:
+	var left := reach
+	for i in range(trail.size() - 1, 0, -1):
+		left -= (trail[i] as Vector2).distance_to(trail[i - 1])
+		if left <= 0.0:
+			return trail.slice(i - 1)
+	return trail
+
+
+## The point `reach` tiles ahead of `at` along `u`'s order path (sim waypoints, read only); its last waypoint when the path is shorter, `at` with none.
+static func _path_ahead(u: Dictionary, at: Vector2, reach: float) -> Vector2:
+	var p := at
+	var left := reach
+	for q in (u.get("uorder", {}) as Dictionary).get("path", []):
+		if not (q is Vector2 or q is Vector2i):
+			break
+		var q2 := Vector2(q)
+		if p.distance_to(q2) >= left:
+			return p.move_toward(q2, left)
+		left -= p.distance_to(q2)
+		p = q2
+	return p
+
+
+## One update of a drawn facing from `cur` toward `target` by at most `step`. The sprite row (`_face_row`) changes only one at a time, not within
+## FACE_ROW_TICKS of the last change (B-096: no one-frame row), and for a vehicle's own hull (`sticky`, driving or stopped) only when the target is
+## FACE_ROW_MARGIN inside the new row, unless the new row is `free_row` (B-111: the row it will stop in); otherwise the facing stops at the edge of its
+## row. `far` (B-110: more than 45 degrees off its travel): no dwell and no margin, and `step` may pass more than one row.
+func _row_step(g: Dictionary, cur: float, target: float, step: float, sticky: bool, free_row: int, far: bool, tick: int) -> float:
+	var next := PortalView13.turn_toward(cur, target, step)
+	var row := _face_row(cur)
+	if _face_row(next) == row:
+		return next
+	if far:
+		g.row_at = tick
+		return next
+	var held := tick - int(g.get("row_at", tick - FACE_ROW_TICKS)) < FACE_ROW_TICKS
+	var grazes := sticky and _face_row(next) != free_row and _face_row(PortalView13.turn_toward(target, cur, FACE_ROW_MARGIN)) == row
+	if held or grazes:
+		var centre := roundf(cur / (PI * 0.25)) * PI * 0.25
+		return wrapf(centre + signf(angle_difference(cur, next)) * (PI * 0.125 - 0.001), -PI, PI)
+	g.row_at = tick
+	return next
+
+
+## The sprite row of world facing `f` before the camera's shift (ArtCatalog.facing_index rounds the same 45-degree steps).
+static func _face_row(f: float) -> int:
+	return posmod(int(roundf(f / (PI * 0.25))), 8)
+
+
+## Unit ids with a link trip going (their facings are the trip's own).
+func _trip_units(w) -> Dictionary:
+	var out := {}
+	var net: Dictionary = w.sys_state.get("network13", {})
+	for tid in net.get("trips", {}):
+		var t: Dictionary = net.trips[tid]
+		out[int(t.get("unit_id", (t.get("unit", {}) as Dictionary).get("id", -1)))] = true
+	return out
+
+
+## B-118: true while trip vehicle `u` has an order on this floor (from its bay to the staging point or the eye, from the eye to its bay or the lift):
+## the sim drives it at full speed from its first tick, so its hull follows its path as any vehicle's (B-102, B-110). B-123: also while it stands with
+## that order (way blocked, a lift or queue wait, a make-way stop), so a stopped hull keeps its row for a sub-margin difference (B-111) as any vehicle's.
+## Its trip's own facings stay the trip's: the turn on the spot at the staging point (no order), the drive out of the ring (_ring, its order held) and
+## into it (_entering).
+func _trip_drive(id: int, u: Dictionary) -> bool:
+	return u.has("uorder") and not _ring.has(id)
+
+
+## B-079: the facing a vehicle not at a work post turns toward. A Leviathan or Atlas that works a portal's link (its job, or an order to that eye) and is inside
+## the portal's chamber faces the eye, as it will at its post: the sim's path may end in a sideways step onto the eye, and following that step's heading
+## and then the post's showed the machine side-on for a frame. Anything else: `sim_facing`.
+const CHAMBER_DEPTH := 4.3   # the door's hinge line, tiles from the wing's origin across the lane (PortalView13.FOOT leaf_w)
+func _eye_facing(u: Dictionary, sim_facing: float) -> float:
+	var id := int(u.id)
+	var order: Dictionary = u.get("uorder", {})
+	for i in _portals:
+		var link: Dictionary = i.link
+		var works := int(link.get("bore", {}).get("borer", -2)) == id or int(link.get("lining", {}).get("atlas", -2)) == id
+		if not works and (order.has("net13_bore") or order.has("net13_line")):
+			works = Vector2(order.get("target", Vector2(-99, -99))).distance_to(i.eye) < 0.01
+		if not works:
+			continue
+		var rel: Vector2 = Vector2(u.get("ufp", Vector2(-99, -99))) - Vector2(i.origin)
+		if String(i.zone) == "w":
+			rel = Vector2(rel.y, rel.x)
+		if rel.x >= 0.0 and rel.x <= 5.0 and rel.y >= 0.0 and rel.y <= CHAMBER_DEPTH:
+			return PI if String(i.zone) == "w" else -PI * 0.5
+	return sim_facing
+
+
+func _portal_of(work: Dictionary) -> Dictionary:
+	for i in _portals:
+		if int(i.pid) == int(work.id):
+			return i
+	return {}
+
+
+func _unit_at_eye(i: Dictionary) -> bool:
+	for unit in current_floor().get("vehicles", []):
+		if Vector2(unit.get("ufp", Vector2(-9, -9))).distance_to(i.eye) < 1.6:
+			return true
+	return false
+
+
+## The portal's sorted parts join the floor's item list; its ground pictures were drawn first (_draw_portals).
+func _portal_items(items: Array, dark: Color) -> void:
+	for i in _portals:
+		var anim: Dictionary = _portal_anim.get(int(i.pid), {})
+		for part in PortalView13.parts(i).sorted:
+			if _portal13.tex.has(part.name):
+				var key := _portal13.key_of(i, String(part.name))
+				if String(part.name).begins_with("rubble") and _unit_at_eye(i):
+					key = (i.origin as Vector2).x + (i.origin as Vector2).y + 2.0   # a machine standing at the mouth is drawn over the heap, not under it
+				items.append([key, _portal13.draw_part.bind(self, i, String(part.name), String(part.mode), _t, anim, dark), PortalView13.part_boxes(i, String(part.name), anim), "p"])
+
+
+func _draw_portals(floor: Dictionary) -> void:
+	var dark := _dim(floor)
+	for i in _portals:
+		_portal13.draw_ground(_ci, i, dark)
 
 
 # ---------------------------------------------------------------- dug works (corridors, wings, stairways)
@@ -401,11 +1022,11 @@ func _cell_points(c: Vector2i, inset: float = 0.06) -> PackedVector2Array:
 func _outline_cell(c: Vector2i, col: Color, width: float = 1.5) -> void:
 	var p := _cell_points(c)
 	p.append(p[0])
-	draw_polyline(p, col, width)
+	_ci.draw_polyline(p, col, width)
 
 
 func _fill_cell(c: Vector2i, col: Color) -> void:
-	draw_colored_polygon(_cell_points(c, 0.0), col)
+	_ci.draw_colored_polygon(_cell_points(c, 0.0), col)
 
 
 func _mouse_cell(m: Vector2) -> Vector2i:
@@ -487,8 +1108,8 @@ func _plan_cmd(m: Vector2) -> Dictionary:
 	if kind in ["corridor", "gallery"]:
 		var c := _corridor(_plan_from if _plan_from != null else cell, cell)
 		return base.merged(c) if not (c.cells as Array).is_empty() else {}
-	var size: Vector2i = Works.STAIR_SIZE if kind == "stair" else Works.TEMPLATES[plan_mode.template].size
-	var o := _snap(cell, size, kind == "wing" and bool(Works.TEMPLATES[plan_mode.template].vehicles))
+	var size: Vector2i = Works.STAIR_SIZE if kind == "stair" else Works.template_def(plan_mode.template).size
+	var o := _snap(cell, size, kind == "wing" and bool(Works.template_def(plan_mode.template).vehicles))
 	return base.merged({"template": String(plan_mode.get("template", "")), "x": o.x, "y": o.y})
 
 
@@ -559,6 +1180,8 @@ func _plan_input(mb: InputEventMouseButton) -> void:
 func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 	var open: Dictionary = _dig.open
 	for c in open:
+		if String(open[c].get("template", "")) == "portal":
+			continue   # the portal's own chamber pictures stand there
 		var back := Vector2i(c.x, c.y - 1)
 		if not _seen(back) and not _dig.cut.has(back) and not Works.is_hall(back):
 			items.append([float(c.x + c.y) - 0.6, _sprite.bind("wall_x_plain", Vector2(c), 0.0, dark)])
@@ -576,8 +1199,13 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 			if int(work.done) > 0:
 				var last := Vector2(cells[int(work.done) - 1])
 				items.append([last.x + last.y + 0.5, _sprite.bind("cn_lamp", last, 0.0, dark)])
-		if kind == "wing":
-			var def: Dictionary = Works.TEMPLATES[work.template]
+		if kind == "wing" and String(work.template) == "portal":
+			if state == "fitting":   # the scaffold and pallet stand on the chamber stages
+				var po := o + Vector2(float(Works.template_def("portal").size.x) * 0.5 - 1.0, 4.0)
+				items.append([po.x + po.y + 2.0, _sprite.bind("cn_scaffold", po, 0.0, dark)])
+				items.append([o.x + o.y + 1.0, _sprite.bind("cn_pallet", o + Vector2(0.0, 3.0), 0.0, dark)])
+		elif kind == "wing":
+			var def: Dictionary = Works.template_def(work.template)
 			if state == "done":
 				for p in def.props:
 					var fp := Vector2(maxi(1, int(p[3])), maxi(1, int(p[4])))
@@ -594,6 +1222,7 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 				items.append([o.x + o.y + 2.5, _sprite.bind("stairs_up", o, 0.0, dark)])
 			if state == "fitting":
 				items.append([o.x + o.y + 3.0, _sprite.bind("cn_scaffold", o, 0.0, dark)])
+	_portal_items(items, dark)
 	# a collapsed main flight: rubble over the stairwell on both of its floors
 	if floor.has("blockage") or (floor_index > 0 and floors()[floor_index - 1].has("blockage")):
 		var s := Vector2(STAIRS.position)
@@ -606,16 +1235,17 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 func _draw_dig_marks(floor: Dictionary) -> void:
 	var paint := Color(0.86, 0.68, 0.24, 0.85)
 	for work in floor.get("works", []):
-		if String(work.kind) != "wing" or String(work.state) != "done" or not bool(Works.TEMPLATES[work.template].vehicles):
+		if String(work.kind) != "wing" or String(work.state) != "done" or not bool(Works.template_def(work.template).vehicles) \
+				or String(work.template) == "portal":   # the portal paints its own apron
 			continue
-		var c: Vector2 = Vector2(work.origin) + (Works.TEMPLATES[work.template].bay as Vector2)
+		var c: Vector2 = Vector2(work.origin) + (Works.template_def(work.template).bay as Vector2)
 		var corners := [Vector2(-1.3, -1.1), Vector2(1.3, -1.1), Vector2(1.3, 1.1), Vector2(-1.3, 1.1)]
 		for k in 4:
 			var a: Vector2 = c + corners[k]
 			var b: Vector2 = a.lerp(c + corners[(k + 1) % 4], 0.25)
 			var p: Vector2 = a.lerp(c + corners[(k + 3) % 4], 0.25)
-			draw_line(iso(a.x, a.y), iso(b.x, b.y), paint, 2.0)
-			draw_line(iso(a.x, a.y), iso(p.x, p.y), paint, 2.0)
+			_ci.draw_line(iso(a.x, a.y), iso(b.x, b.y), paint, 2.0)
+			_ci.draw_line(iso(a.x, a.y), iso(p.x, p.y), paint, 2.0)
 
 
 func _update_cabin() -> void:
@@ -648,17 +1278,28 @@ func _update_cabin() -> void:
 
 
 # ---------------------------------------------------------------- drawing (floor space)
-func _draw() -> void:
+## B-086: the floor pass, on _floor_layer (behind the light pools and this view): background, rock, floor, markings,
+## dig marks, portal ground decals and the deepening pit.
+func _draw_floor_pass() -> void:
+	_ci = _floor_layer
 	var vp := get_viewport_rect().size
-	draw_rect(Rect2(-position / _scale, vp / _scale), BG)
+	_ci.draw_rect(Rect2(-position / _scale, vp / _scale), BG)
+	var floor := current_floor()
+	if not floor.is_empty() and not _tiles.is_empty():
+		_draw_rock()
+		_draw_floor(floor)
+		_draw_markings(floor)
+		_draw_dig_marks(floor)
+		_draw_portals(floor)
+		_draw_deepening(floor)
+	_ci = self
+
+
+func _draw() -> void:
+	_ci = self   # B-093: an error inside a floor pass helper must not leave the layer as the canvas
 	var floor := current_floor()
 	if floor.is_empty() or _tiles.is_empty():
 		return
-	_draw_rock()
-	_draw_floor(floor)
-	_draw_markings(floor)
-	_draw_dig_marks(floor)
-	_draw_deepening(floor)
 	_draw_lips()
 	_draw_orders(floor)
 	_draw_objects(floor)
@@ -687,9 +1328,9 @@ func _draw_rock() -> void:
 			if t == null or a <= 0.0:
 				continue
 			if _seen(c) or _dig.cut.has(c):
-				draw_texture(t, iso(x, y) - Vector2(32, 0), Color(0.47, 0.48, 0.5, a))   # cut away to floor level
+				_ci.draw_texture(t, iso(x, y) - Vector2(32, 0), Color(0.47, 0.48, 0.5, a))   # cut away to floor level
 			else:
-				draw_texture(t, iso(x, y, WH) - Vector2(32, 0), Color(0.78, 0.78, 0.78, a))
+				_ci.draw_texture(t, iso(x, y, WH) - Vector2(32, 0), Color(0.78, 0.78, 0.78, a))
 
 
 func _draw_floor(floor: Dictionary) -> void:
@@ -711,7 +1352,7 @@ func _draw_floor(floor: Dictionary) -> void:
 				continue
 			var t := _tile("conc", x, y)
 			if t != null:
-				draw_texture(t, iso(x, y) - Vector2(32, 0), dark)
+				_ci.draw_texture(t, iso(x, y) - Vector2(32, 0), dark)
 	# dug rock: passages a shade darker than rooms
 	var open: Dictionary = _dig.open
 	for c in open:
@@ -721,7 +1362,7 @@ func _draw_floor(floor: Dictionary) -> void:
 		var t2 := _tile("conc", c.x, c.y)
 		if t2 != null:
 			var room: bool = String(work.kind) == "wing" and Works.rect_of(work).has_point(c)
-			draw_texture(t2, iso(c.x, c.y) - Vector2(32, 0), dark if room else dark * Color(0.8, 0.83, 0.88))
+			_ci.draw_texture(t2, iso(c.x, c.y) - Vector2(32, 0), dark if room else dark * Color(0.8, 0.83, 0.88))
 	if bool(_dig.blueprint):   # a dig tool is armed: show how far the two dig zones reach
 		for y in range(-Works.REACH, D):
 			for x in range(-Works.REACH, W):
@@ -753,16 +1394,16 @@ func _draw_markings(floor: Dictionary) -> void:
 			var a: Vector2 = c + corners[k]
 			var b: Vector2 = a.lerp(c + corners[(k + 1) % 4], 0.25)
 			var p: Vector2 = a.lerp(c + corners[(k + 3) % 4], 0.25)
-			draw_line(iso(a.x, a.y), iso(b.x, b.y), paint, 2.0)
-			draw_line(iso(a.x, a.y), iso(p.x, p.y), paint, 2.0)
+			_ci.draw_line(iso(a.x, a.y), iso(b.x, b.y), paint, 2.0)
+			_ci.draw_line(iso(a.x, a.y), iso(p.x, p.y), paint, 2.0)
 	var lane := Color(0.86, 0.68, 0.24, 0.45)
 	var x := 5.6
 	while x < W - 0.4:
-		draw_line(iso(x, 5.6), iso(minf(x + 0.5, W - 0.2), 5.6), lane, 2.0)
+		_ci.draw_line(iso(x, 5.6), iso(minf(x + 0.5, W - 0.2), 5.6), lane, 2.0)
 		x += 0.9
 	var y := 5.6
 	while y < D - 0.4:
-		draw_line(iso(5.6, y), iso(5.6, minf(y + 0.5, D - 0.2)), lane, 2.0)
+		_ci.draw_line(iso(5.6, y), iso(5.6, minf(y + 0.5, D - 0.2)), lane, 2.0)
 		y += 0.9
 	if floor.get("room", {}).is_empty():
 		var r := Rect2(ROOM.position.x + 0.6, ROOM.position.y + 0.6, ROOM.size.x - 1.2, ROOM.size.y - 1.2)
@@ -775,7 +1416,7 @@ func _draw_markings(floor: Dictionary) -> void:
 				if s % 2 == 0:
 					var p0 := a2.lerp(b2, float(s) / n)
 					var p1 := a2.lerp(b2, float(s + 1) / n)
-					draw_line(iso(p0.x, p0.y), iso(p1.x, p1.y), Color(0.86, 0.68, 0.24, 0.7), 2.0)
+					_ci.draw_line(iso(p0.x, p0.y), iso(p1.x, p1.y), Color(0.86, 0.68, 0.24, 0.7), 2.0)
 
 
 ## Route lines of the selected units on this floor (green move, red attack-move, amber leaving the floor).
@@ -814,7 +1455,7 @@ func _sprite(name: String, cell: Vector2, z: float = 0.0, mod: Color = Color.WHI
 	if t == null:
 		return
 	var piv: Vector2 = _props.get(name, Vector2.ZERO)
-	draw_texture(t, iso(cell.x, cell.y, z) - piv, mod)
+	_ci.draw_texture(t, iso(cell.x, cell.y, z) - piv, mod)
 
 
 func _dim(floor: Dictionary) -> Color:
@@ -899,9 +1540,14 @@ func _draw_objects(floor: Dictionary) -> void:
 	# units
 	_units.clear()
 	for u in _unit_slots(floor):
-		var cell: Vector2 = u.cell
-		items.append([cell.x + cell.y, _draw_unit.bind(u)])
+		var cell: Vector2 = u.get("key_cell", u.cell)
+		if _portals.is_empty():
+			items.append([cell.x + cell.y, _draw_unit.bind(u)])
+		else:
+			items.append([cell.x + cell.y, _draw_unit.bind(u), PortalView13.slot_box(u), "u"])   # B-042: boxes settle it against the portal's parts
 	items.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	if not _portals.is_empty():
+		items = PortalView13.order_items(items)
 	for it in items:
 		(it[1] as Callable).call()
 
@@ -932,9 +1578,20 @@ func _unit_slots(floor: Dictionary) -> Array:
 			continue   # riding the lift between floors
 		if posts.has(int(unit.id)):   # G12 BOR-06: a borer that is cutting stands at its rock face, not in its bay
 			var post: Dictionary = posts[int(unit.id)]
-			out.append({"unit": unit, "cell": post.cell, "facing": float(post.facing), "side": fid, "boring": String(post.boring)})
+			out.append({"unit": unit, "cell": post.cell, "facing": float(_faces.get(int(unit.id), post.facing)), "side": fid, "boring": String(post.boring)})
 			continue
-		out.append({"unit": unit, "cell": unit.get("ufp", BAYS[0]), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
+		var slot := {"unit": unit, "cell": unit.get("ufp", BAYS[0]), "facing": float(_faces.get(int(unit.id), unit.get("ufacing", PI * 0.25))), "side": fid}
+		if _ring.has(int(unit.id)):   # driving through a mouth: drawn behind its ring's plane, sorted at the eye
+			var rd: Dictionary = _ring[int(unit.id)]
+			slot.cell = rd.cell
+			slot.key_cell = rd.key_cell
+			slot.ring = _ring_box(rd, unit)
+		out.append(slot)
+	for en in _entering:
+		en.ring = _ring_box(en.ring, en.unit)
+	out.append_array(_entering)   # G13: just into a link, still driving into its mouth
+	for t in PortalView13.waiting(w, e, floor):   # G13: back from a link with no bay free, standing at the eye
+		out.append({"unit": t.unit, "cell": t.cell, "facing": PI * 0.5, "side": fid, "static": true})
 	if bool(_cabin.visible):
 		var cargo: Array = e.get("understrike_lift", {}).get("units", [])
 		var spots := [Vector2(2.4, 3.6), Vector2(3.6, 2.4), Vector2(2.4, 2.4)]
@@ -1004,25 +1661,25 @@ func _draw_deepening(floor: Dictionary) -> void:
 	var done := float(job.done)
 	var r := SINK
 	var rim := PackedVector2Array([iso(r.position.x, r.position.y), iso(r.end.x, r.position.y), iso(r.end.x, r.end.y), iso(r.position.x, r.end.y)])
-	draw_colored_polygon(rim, Color(0.10, 0.09, 0.08))
+	_ci.draw_colored_polygon(rim, Color(0.10, 0.09, 0.08))
 	var drop := 6.0 + 26.0 * done   # the far walls of the pit show more as it gets deeper
 	var back := PackedVector2Array([rim[0], rim[1], rim[1] + Vector2(0, drop), rim[0] + Vector2(0, drop)])
 	var side := PackedVector2Array([rim[0], rim[3], rim[3] + Vector2(0, drop * 0.55), rim[0] + Vector2(0, drop)])
-	draw_colored_polygon(back, Color(0.26, 0.23, 0.20))
-	draw_colored_polygon(side, Color(0.20, 0.18, 0.16))
+	_ci.draw_colored_polygon(back, Color(0.26, 0.23, 0.20))
+	_ci.draw_colored_polygon(side, Color(0.20, 0.18, 0.16))
 	var ramp := PackedVector2Array([rim[1], rim[2], rim[2].lerp(rim[3], 0.45), rim[1].lerp(rim[0], 0.45) + Vector2(0, drop * 0.8)])
-	draw_colored_polygon(ramp, Color(0.33, 0.30, 0.26))   # the spoil ramp on the side the machine works from
+	_ci.draw_colored_polygon(ramp, Color(0.33, 0.30, 0.26))   # the spoil ramp on the side the machine works from
 	for i in 4:
 		var a: Vector2 = rim[i]
 		var b: Vector2 = rim[(i + 1) % 4]
 		for k in 6:   # hazard edge: amber and dark dashes
-			draw_line(a.lerp(b, k / 6.0), a.lerp(b, (k + 0.5) / 6.0), AMBER, 2.0)
+			_ci.draw_line(a.lerp(b, k / 6.0), a.lerp(b, (k + 0.5) / 6.0), AMBER, 2.0)
 	var t := float(Time.get_ticks_msec()) * 0.001
 	if _powered() and not floor.has("raid"):
 		for n in 5:   # dust rising off the cut while crews work
 			var ph := fposmod(t * 0.5 + n * 0.2, 1.0)
 			var at := iso(r.position.x + 0.5 + 0.4 * n, r.position.y + 1.0) + Vector2(sin(t + n) * 4.0, drop * 0.5 - ph * 30.0)
-			draw_circle(at, 3.0 + ph * 5.0, Color(0.62, 0.57, 0.50, 0.30 * (1.0 - ph)))
+			_ci.draw_circle(at, 3.0 + ph * 5.0, Color(0.62, 0.57, 0.50, 0.30 * (1.0 - ph)))
 
 
 func borer_posts(floor: Dictionary) -> Dictionary:
@@ -1034,6 +1691,20 @@ func borer_posts(floor: Dictionary) -> Dictionary:
 	if job.has("borer"):
 		var done := 1.0 - float(job.ticks) / maxf(1.0, float(job.get("total", job.ticks)))
 		posts[int(job.borer)] = {"cell": Vector2(TUNNEL_X + 1.5, 1.9 - 1.5 * done), "facing": -PI * 0.5, "boring": "up"}
+	var w13 := world()
+	if PortalView13.on(w13):   # G13: the Leviathan or Atlas working a link stands at the portal's eye, nose to the face
+		for i in _portals:
+			var jobs: Dictionary = {}
+			var bore: Dictionary = (i.link as Dictionary).get("bore", {})
+			var lining: Dictionary = (i.link as Dictionary).get("lining", {})
+			if bool(i.boring) and not bore.is_empty() and String(bore.get("pause", "")) == "":
+				jobs[int(bore.get("borer", -1))] = true
+			elif bool(i.boring) and not lining.is_empty() and String(lining.get("pause", "")) == "":
+				jobs[int(lining.get("atlas", -1))] = true
+			for id in jobs:
+				for unit in floor.get("vehicles", []):
+					if int(unit.id) == int(id) and Vector2(unit.get("ufp", Vector2(-9, -9))).distance_to(i.eye) < 0.8:
+						posts[int(id)] = {"cell": i.eye, "facing": PI if String(i.zone) == "w" else -PI * 0.5, "boring": "up"}
 	var diggers: Array = []
 	for unit in floor.get("vehicles", []):
 		var support: Dictionary = Content.unit(String(unit.def)).get("understrike_support", {})
@@ -1066,34 +1737,378 @@ func _hostile_def(owner: int) -> String:
 	return String(spawns[0]) if not spawns.is_empty() else role
 
 
-## G12 MOTION12: the spin layer ArtCatalog.entity_sprite attached (cutter head / rotor), over the body at the same
-## anchor and modulate. A borer posted with "boring" spins at its work speed (the proxy carries it), spooling up over
-## its ramp_s. Draw-only.
-func _draw_spin12(spr: Dictionary, anchor: Vector2, mod: Color) -> void:
-	var s12 = spr.get("spin")
-	if not (s12 is Dictionary):
+## A vehicle's picture cut at the ring's plane: what is in front of the plane is drawn as it is, what has gone behind it darkens with depth and
+## thins out (PortalView13.ring_pieces, vertex colours; whole pixels, no scaling). The body, the spin layer and the shadow in the picture follow one rule.
+## `size_in`: the picture's local size when it is not the texture's own (a hi-def frame rebuilt at screen size, floor_frame).
+func _draw_in_ring(tex: Texture2D, at: Vector2, flip: bool, mod: Color, ring: Dictionary, size_in := Vector2.ZERO) -> void:
+	var size := size_in if size_in != Vector2.ZERO else tex.get_size()
+	var lane: float = (ring.key_cell as Vector2).x if String(ring.zone) != "w" else (ring.key_cell as Vector2).y
+	var points := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var key := [at, size, String(ring.zone), float(ring.plane), ring.cell, float(ring.half_len), float(ring.hw), float(ring.h), lane, float(ring.get("lead", 0.0))]
+	if not _ring_pieces.has(key):   # the pieces only change when the vehicle moves (a tick), not at every redraw
+		if _ring_pieces.size() > 24:
+			_ring_pieces.clear()
+		_ring_pieces[key] = PortalView13.ring_pieces(Rect2(at, size), String(ring.zone), float(ring.plane), ring.cell, float(ring.half_len), float(ring.hw), float(ring.h), lane, float(ring.get("lead", 0.0)))
+	for pc in _ring_pieces[key]:
+		var pts: PackedVector2Array = pc.pts
+		var base := points.size()
+		for k in pts.size():
+			var u := (pts[k].x - at.x) / size.x
+			points.append(pts[k])
+			uvs.append(Vector2(1.0 - u if flip else u, (pts[k].y - at.y) / size.y))
+			cols.append((pc.cols[k] as Color) * mod)
+		for k in range(1, pts.size() - 1):
+			idx.append_array([base, base + k, base + k + 1])
+	if not idx.is_empty():   # one draw call for every piece (they are many small convex pieces)
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, points, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+
+
+## B-077 (A34): a unit's hi-def frame (HD12: a CanvasTexture of 2x texels with mipmaps and linear filtering) as this view draws it, at
+## `view_scale`: {texture, size (local)}. Drawn as it is, the GPU blended two mip levels of the frame, each a plain average of straight alpha,
+## so at this view's scale (0.75 on a 1600x900 window: 2.7 texels a pixel) thin parts let the floor through and every edge got a soft second
+## outline. Rebuilt here once at the screen's own size: one texel per screen pixel, no mipmaps, drawn unfiltered like the hall; each pixel
+## takes the alpha-weighted colour of the source texels whose centres fall in it and the highest alpha among them, so what is solid in the
+## hi-def frame is solid on screen however thin. At 2x and up (a texel per pixel or more) the full frame itself, unfiltered. A pixel-art
+## frame is the same when the view is below 1x (unfiltered, it would drop every fourth texel at 0.75); at 1x and up it is drawn as it is.
+static var _hd_floor: Dictionary = {}
+const FF_CACHE := 400   # rebuilt frames kept; when full the oldest is dropped
+static func floor_frame(tex: Texture2D, view_scale: float) -> Dictionary:
+	var direct := _ff_direct(tex, view_scale)
+	if not direct.is_empty():
+		return direct
+	var key := [tex.get_instance_id(), view_scale]
+	if not _hd_floor.has(key):
+		var job := _ff_job(tex, view_scale)
+		_ff_work(job)
+		_ff_keep(job)
+	return _hd_floor[key]
+
+
+## floor_frame's answer when there is nothing to rebuild (not a hi-def frame, or a pixel-art frame at 1x and up): the texture as it is; else {}.
+static func _ff_direct(tex: Texture2D, view_scale: float) -> Dictionary:
+	var hd := tex is CanvasTexture and (tex as CanvasTexture).diffuse_texture != null
+	if tex == null or not (hd or (tex is ImageTexture and view_scale < 1.0)):
+		return {"texture": tex, "size": tex.get_size() if tex != null else Vector2.ZERO}
+	return {}
+
+
+## B-080: the main thread's part of a rebuild: a copy of the source image (the only call to the renderer) and the frame's size.
+static func _ff_job(tex: Texture2D, view_scale: float) -> Dictionary:
+	var src: Image = (tex as CanvasTexture).diffuse_texture.get_image() if tex is CanvasTexture else tex.get_image()
+	# B-083: "res" is the worker's only output, pre-filled so the worker sets values and never adds a key (no resize across threads).
+	return {"key": [tex.get_instance_id(), view_scale], "tex": tex, "size": tex.get_size(), "scale": view_scale,
+		"src": src.duplicate() if src != null and not src.is_empty() else null, "res": {"image": null, "out_size": Vector2.ZERO}}
+
+
+## B-080: the pure part of a rebuild: job.src (its own copy) made RGBA8 without mipmaps and reduced to the screen's size, into job.image
+## (none: the source texture is drawn as it is). Touches no texture, renderer, node or world, so it runs on WorkerThreadPool.
+static func _ff_work(job: Dictionary) -> void:
+	var src: Image = job.src
+	if src == null:
 		return
-	var st: Texture2D = s12.get("texture")
-	if st != null:
-		draw_texture(st, anchor + (s12.get("offset", Vector2.ZERO) as Vector2), mod)
+	src.clear_mipmaps()
+	if src.get_format() != Image.FORMAT_RGBA8:
+		src.convert(Image.FORMAT_RGBA8)
+	var size: Vector2 = job.size
+	var vs := float(job.scale)
+	var px := Vector2i(maxi(1, roundi(size.x * vs)), maxi(1, roundi(size.y * vs)))
+	if px.x >= src.get_width() or px.y >= src.get_height():
+		job.res["image"] = src
+		job.res["out_size"] = size
+	else:
+		job.res["image"] = _reduce_solid(src, px)
+		job.res["out_size"] = Vector2(px) / vs
+
+
+## B-080: a finished rebuild into the cache (main thread: the texture is made here). A frame already there stays (same bytes, same texture).
+static func _ff_keep(job: Dictionary) -> void:
+	if _hd_floor.has(job.key):
+		return
+	var out := {"texture": job.tex, "size": job.size}
+	if job.res.image != null:
+		out = {"texture": ImageTexture.create_from_image(job.res.image), "size": job.res.out_size}
+	while _hd_floor.size() >= FF_CACHE:
+		_hd_floor.erase(_hd_floor.keys()[0])
+	_hd_floor[job.key] = out
+
+
+## `src` (RGBA8) shrunk to `px`: every source texel goes to the pixel its centre falls in; a pixel's colour is the alpha-weighted mean of
+## its texels, its alpha their highest (see floor_frame). B-080: integer sums (the old float sums were exact: at most 16 texels of 255 x 255),
+## only the used rectangle, one int a texel and one write a run of texels that share a pixel. Pure: safe on a worker thread.
+@warning_ignore("integer_division")
+static func _reduce_solid(src: Image, px: Vector2i) -> Image:
+	var sw := src.get_width()
+	var sh := src.get_height()
+	var used := src.get_used_rect()
+	var p := src.get_data().to_int32_array()   # a texel: r | g << 8 | b << 16 | a << 24
+	var cx := PackedInt32Array()
+	cx.resize(sw)
+	for x in sw:
+		cx[x] = mini(int((x + 0.5) * px.x / sw), px.x - 1)
+	var n := px.x * px.y
+	var acc := PackedInt32Array()
+	acc.resize(n * 4)
+	var top := PackedInt32Array()
+	top.resize(n)
+	var x0 := used.position.x
+	var x1 := used.end.x
+	for y in range(used.position.y, used.end.y):
+		var row := mini(int((y + 0.5) * px.y / sh), px.y - 1) * px.x
+		var i := y * sw + x0
+		var o := -1
+		var r := 0
+		var g := 0
+		var b := 0
+		var s := 0
+		var t := 0
+		for x in range(x0, x1):
+			var v := p[i]
+			i += 1
+			var a := (v >> 24) & 255
+			if a == 0:
+				continue
+			var at := row + cx[x]
+			if at != o:
+				if o >= 0:
+					acc[o * 4] += r
+					acc[o * 4 + 1] += g
+					acc[o * 4 + 2] += b
+					acc[o * 4 + 3] += s
+					if t > top[o]:
+						top[o] = t
+				o = at
+				r = 0
+				g = 0
+				b = 0
+				s = 0
+				t = 0
+			r += (v & 255) * a
+			g += ((v >> 8) & 255) * a
+			b += ((v >> 16) & 255) * a
+			s += a
+			if a > t:
+				t = a
+		if o >= 0:
+			acc[o * 4] += r
+			acc[o * 4 + 1] += g
+			acc[o * 4 + 2] += b
+			acc[o * 4 + 3] += s
+			if t > top[o]:
+				top[o] = t
+	var res := PackedByteArray()
+	res.resize(n * 4)
+	for o in n:
+		var s := acc[o * 4 + 3]
+		if s > 0:   # round half up, as int(sum / s + 0.5) did
+			res[o * 4] = mini(255, (acc[o * 4] * 2 + s) / (s * 2))
+			res[o * 4 + 1] = mini(255, (acc[o * 4 + 1] * 2 + s) / (s * 2))
+			res[o * 4 + 2] = mini(255, (acc[o * 4 + 2] * 2 + s) / (s * 2))
+			res[o * 4 + 3] = top[o]
+	return Image.create_from_data(px.x, px.y, false, Image.FORMAT_RGBA8, res)
+
+
+## B-080: floor_frame for drawing, without waiting: the rebuilt frame when it is ready, else {} with its rebuild queued first.
+func _ff_live(tex: Texture2D, view_scale: float) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var out := _ff_direct(tex, view_scale)
+	if out.is_empty():
+		out = _hd_floor.get([tex.get_instance_id(), view_scale], {})
+		if out.is_empty():
+			_ff_want(tex, view_scale, true)
+	ff_usec += Time.get_ticks_usec() - t0
+	return out
+
+
+## B-080: queue the rebuild of `tex` at `view_scale` (once): first (a picture wanted now) or last (prefetch, dropped when the queue is full).
+func _ff_want(tex: Texture2D, view_scale: float, first: bool) -> void:
+	var key := [tex.get_instance_id(), view_scale]
+	if _hd_floor.has(key) or not _ff_direct(tex, view_scale).is_empty():
+		return
+	if _ff_pending.has(key):
+		if first:   # prefetched and still waiting: wanted now, so it goes first
+			for i in _ff_queue.size():
+				if (_ff_queue[i][0] as Texture2D).get_instance_id() == key[0] and float(_ff_queue[i][1]) == view_scale:
+					if i > 0:
+						_ff_queue.push_front(_ff_queue.pop_at(i))
+					break
+		return
+	if first:
+		_ff_queue.push_front([tex, view_scale])
+		if _ff_queue.size() > FF_QUEUE:
+			var drop: Array = _ff_queue.pop_back()
+			_ff_pending.erase([(drop[0] as Texture2D).get_instance_id(), drop[1]])
+	elif _ff_queue.size() < FF_QUEUE:
+		_ff_queue.push_back([tex, view_scale])
+	else:
+		return
+	_ff_pending[key] = true
+
+
+## B-080: once a frame (_process): installs the rebuilds the worker pool finished, then starts queued ones while the frame's budget lasts.
+## The frames are byte for byte floor_frame's (the same _ff_job, _ff_work, _ff_keep); only _ff_work leaves the main thread.
+func _pump_floor_frames() -> void:
+	var t0 := Time.get_ticks_usec()
+	ff_usec = 0
+	var i := 0
+	while i < _ff_running.size():
+		var job: Dictionary = _ff_running[i]
+		if WorkerThreadPool.is_task_completed(int(_ff_tasks[job.id])):
+			_ff_wait(job)
+			_ff_keep(job)
+			_ff_pending.erase(job.key)
+			_ff_running.remove_at(i)
+		else:
+			i += 1
+	while not _ff_queue.is_empty() and _ff_running.size() < FF_RUNNING and Time.get_ticks_usec() - t0 < FF_BUDGET_USEC:
+		var q: Array = _ff_queue.pop_front()
+		var job := _ff_job(q[0], float(q[1]))
+		_ff_seq += 1
+		job["id"] = _ff_seq   # before add_task: the job is not changed once the worker has it
+		_ff_tasks[_ff_seq] = WorkerThreadPool.add_task(_ff_work.bind(job), false, "floor_frame")
+		_ff_running.append(job)
+	ff_usec += Time.get_ticks_usec() - t0
+
+
+## B-083: the one place a task is waited on (Godot needs it for every task): once, then forgotten.
+func _ff_wait(job: Dictionary) -> void:
+	var id := int(_ff_tasks[job.id])
+	WorkerThreadPool.wait_for_task_completion(id)
+	_ff_waited.append(id)
+	if _ff_waited.size() > FF_WAITED_KEEP:
+		_ff_waited = _ff_waited.slice(_ff_waited.size() - FF_WAITED_KEEP)   # B-094: the tests read the recent ones; the list does not grow for the whole session
+	_ff_tasks.erase(job.id)
+
+
+## B-080: every rebuild on the worker pool waited for; installed when `install` (tests), else dropped (closing, freeing). The queue is emptied.
+func _ff_stop(install: bool) -> void:
+	for job in _ff_running:
+		_ff_wait(job)
+		if install:
+			_ff_keep(job)
+	_ff_running.clear()
+	_ff_queue.clear()
+	_ff_pending.clear()
+
+
+## B-080: a vehicle first drawn on this floor: the rest of its hi-def frames that ArtCatalog has already built are queued (its current sheet row
+## first, then the rows nearest it, the way it turns). Frames not built yet are not built here: that is ArtCatalog's cost, paid where drawn.
+func _ff_prefetch(slot: Dictionary, col: Color) -> void:
+	var u: Dictionary = slot.unit
+	if _ff_units.has(int(u.id)):
+		return
+	_ff_units[int(u.id)] = true
+	var spec: Dictionary = ArtCatalog._man.get("vehicles", {}).get(String(u.get("def", "")), {})
+	var h = spec.get("hd")
+	if not (h is Dictionary) or int(spec.get("facings", 8)) != 8:
+		return
+	var row := ArtCatalog.unit_sheet_row(ArtCatalog.facing_index(float(slot.facing)), 8)
+	for d in 5:
+		for r in ([row] if d == 0 or d == 4 else [posmod(row + d, 8), posmod(row - d, 8)]):
+			for fi in (spec.get("frames", []) as Array).size():
+				var t = ArtCatalog._hdf.get(_ff_art_key(h, col, fi, r))
+				if t is Texture2D:
+					_ff_want(t, _scale, false)
+
+
+## The key ArtCatalog.hd_sprite caches the hi-def frame (frame, row) under (test_floor_hd13 checks it still matches).
+static func _ff_art_key(h: Dictionary, col: Color, frame: int, row: int) -> String:
+	return "%s|%s|%d|%d" % [String(h.file), col.to_html(), frame, row]
+
+
+## B-077: what _draw_unit puts on the floor for the sprite `spr` anchored at `anchor`, without drawing it: {texture, at (local top-left, on the
+## screen's pixel grid), size (local), flip} for the body and, when it has one, the same for the spin layer under "spin". {} without a picture.
+## B-080 `live` (drawing): a frame still being rebuilt is not waited for; its stand-in (_ff_stand_in) is drawn and "pending" is set.
+func floor_pictures(spr: Dictionary, anchor: Vector2, live := false) -> Dictionary:
+	var tex: Texture2D = spr.get("texture")
+	if tex == null:
+		return {}
+	var off: Vector2 = spr.get("offset", Vector2.ZERO)
+	var flip := bool(spr.get("flip_h", false))
+	var ff := _ff_live(tex, _scale) if live else floor_frame(tex, _scale)
+	var pending := ff.is_empty()
+	if pending:
+		ff = _ff_stand_in(tex)
+	var sz: Vector2 = ff.size
+	var out := {"texture": ff.texture, "at": _on_grid(anchor + (Vector2(-off.x - sz.x, off.y) if flip else off)), "size": sz, "flip": flip}
+	var s12 = spr.get("spin")
+	if s12 is Dictionary and (s12 as Dictionary).get("texture") != null:
+		var fs := _ff_live(s12.texture, _scale) if live else floor_frame(s12.texture, _scale)
+		if fs.is_empty():
+			pending = true
+			fs = _ff_stand_in(s12.texture)
+		out["spin"] = {"texture": fs.texture, "at": _on_grid(anchor + (s12.get("offset", Vector2.ZERO) as Vector2)), "size": fs.size, "flip": false}
+	if pending:
+		out["pending"] = true
+	return out
+
+
+## B-080: what is drawn for the few frames a rebuild takes: the frame's own texels at their own size, unfiltered (the hi-def frame's level 0,
+## never its mipmaps or linear filter, so solid stays solid and nothing shows through). No build at all, and the same art as the rebuilt frame
+## (a synchronous rebuild of one frame takes up to 41 ms; the pixel-art frame is other art: .plan/g13/run/evidence/s1/fx37-cost.log).
+static func _ff_stand_in(tex: Texture2D) -> Dictionary:
+	var t: Texture2D = (tex as CanvasTexture).diffuse_texture if tex is CanvasTexture else tex
+	return {"texture": t, "size": tex.get_size()}
+
+
+## A local point moved onto the screen's pixel grid (the view's position is whole pixels: see _fit).
+func _on_grid(p: Vector2) -> Vector2:
+	return (p * _scale).round() / _scale
+
+
+func _blit(pic: Dictionary, mod: Color) -> void:
+	var sz: Vector2 = pic.size
+	if bool(pic.flip):
+		draw_texture_rect(pic.texture, Rect2(pic.at + Vector2(sz.x, 0.0), Vector2(-sz.x, sz.y)), false, mod)
+	else:
+		draw_texture_rect(pic.texture, Rect2(pic.at, sz), false, mod)
+
+
+## B-077: the picture of `slot` as _draw_unit draws it: floor_pictures of the unit's sprite at its anchor, plus "sprite" (ArtCatalog.entity_sprite's
+## dict), "anchor" and "hd" (the source is the hi-def frame). {} without a picture. Draws nothing.
+## B-080 `live`: as _draw_unit draws it this frame (floor_pictures `live`).
+func unit_pictures(slot: Dictionary, live := false) -> Dictionary:
+	var u: Dictionary = slot.unit
+	var cell: Vector2 = slot.cell
+	var col: Color = mv.team_color(int(slot.side)) if mv is Object and mv.has_method("team_color") else Color(0.5, 0.7, 0.9)
+	var proxy := {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": float(slot.facing),
+		"moving": bool(slot.get("moving", false)), "firing": 1 if bool(slot.get("firing", false)) else 0,
+		"boring": String(slot.get("boring", ""))}
+	var spr := ArtCatalog.entity_sprite(proxy, col, _t)
+	var anchor := iso(cell.x, cell.y, float(slot.get("z", 0.0)))
+	var pics := floor_pictures(spr, anchor, live)
+	if live and not bool(slot.get("hostile", false)):
+		_ff_prefetch(slot, col)
+	if not pics.is_empty():
+		pics["sprite"] = spr
+		pics["anchor"] = anchor
+		pics["hd"] = spr.has("hd")
+	return pics
 
 
 func _draw_unit(slot: Dictionary) -> void:
 	var u: Dictionary = slot.unit
 	var cell: Vector2 = slot.cell
-	var z := float(slot.get("z", 0.0))
-	var col: Color = mv.team_color(int(slot.side)) if mv != null and mv.has_method("team_color") else Color(0.5, 0.7, 0.9)
 	var hostile := bool(slot.get("hostile", false))
-	var proxy := {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": float(slot.facing),
-		"moving": bool(slot.get("moving", false)), "firing": 1 if bool(slot.get("firing", false)) else 0,
-		"boring": String(slot.get("boring", ""))}
-	var spr := ArtCatalog.entity_sprite(proxy, col, _t)
-	var tex: Texture2D = spr.get("texture")
-	if tex == null:
+	var pics := unit_pictures(slot, true)
+	if pics.is_empty():
 		return
-	var anchor := iso(cell.x, cell.y, z)
+	var spr: Dictionary = pics.sprite
+	var tex: Texture2D = spr.texture
+	var anchor: Vector2 = pics.anchor
+	var rdrive: Dictionary = slot.get("ring", {})
+	var cut_only := false
+	if rdrive.is_empty() and not _portals.is_empty():   # G13: a machine working or waiting at a mouth is cut by the ring like one driving through it
+		for pi in _portals:
+			var cut := PortalView13.cut_for(String(pi.zone), pi.eye, cell, Trips13.half_len(u))
+			if not cut.is_empty():
+				rdrive = _ring_box(cut, u)
+				cut_only = true
+				break
 	var sel := selection.has(int(u.id))
-	if sel or hover_id == int(u.id):
+	if (sel or hover_id == int(u.id)) and (rdrive.is_empty() or cut_only):
 		var big := not Understrike11.bunked_infantry(entrance()).has(u)
 		var ring := ArtCatalog.selection_ring(1.5 if big else 0.6)
 		draw_texture(ring, anchor - ring.get_size() * 0.5, Color(1, 1, 1, 1.0 if sel else 0.55))
@@ -1101,11 +2116,16 @@ func _draw_unit(slot: Dictionary) -> void:
 	var mod := Color(1, 0.86, 0.86) if hostile else Color.WHITE
 	if bool(slot.get("ghost", false)):
 		mod = Color(1, 0.8, 0.8, 0.4)   # last known position, not a live contact
-	if bool(spr.get("flip_h", false)):
-		draw_texture_rect(tex, Rect2(anchor + Vector2(-off.x, off.y), Vector2(-tex.get_size().x, tex.get_size().y)), false, mod)
-	else:
-		draw_texture(tex, anchor + off, mod)
-	_draw_spin12(spr, anchor, mod)
+	if not rdrive.is_empty():
+		_draw_in_ring(pics.texture, pics.at, bool(pics.flip), mod, rdrive, pics.size)
+		if pics.has("spin"):
+			_draw_in_ring(pics.spin.texture, pics.spin.at, false, mod, rdrive, pics.spin.size)
+		if not cut_only:
+			return
+	if rdrive.is_empty():
+		_blit(pics, mod)
+		if pics.has("spin"):
+			_blit(pics.spin, mod)
 	if hostile:
 		return
 	var hp := float(u.get("hp", 1)) / maxf(1.0, float(u.get("max_hp", 1)))
@@ -1115,6 +2135,8 @@ func _draw_unit(slot: Dictionary) -> void:
 		draw_rect(Rect2(bp, Vector2(bw, 3)), Color(0, 0, 0, 0.7))
 		draw_rect(Rect2(bp, Vector2(bw * hp, 3)), GREEN if hp > 0.5 else (AMBER if hp > 0.25 else RED))
 	var rect := Rect2(anchor + off, tex.get_size())
+	if bool(slot.get("static", false)):
+		return   # not one of this floor's units: nothing to select
 	_units.append({"id": int(u.id), "rect": Rect2(position + rect.position * _scale, rect.size * _scale), "unit": u})
 
 
@@ -1132,7 +2154,7 @@ func _draw_lights() -> void:
 		var lit := powered and not room.is_empty()
 		_glow("glow_warm" if lit else "glow_amber", c, 0.45 if lit else 0.25)
 	for work in floor.get("works", []):
-		if String(work.kind) == "wing" and String(work.state) == "done":
+		if String(work.kind) == "wing" and String(work.state) == "done" and String(work.template) != "portal":   # the portal chamber has its own lamps; a glow over it washes the parked machine pale
 			_glow("glow_warm" if powered else "glow_amber", Vector2(work.origin) + Vector2(work.size) * 0.5, 0.4)
 		elif String(work.state) in ["digging", "fitting"] and int(work.done) > 0:
 			_glow("glow_amber", Vector2(work.cells[int(work.done) - 1]) + Vector2(0.5, 0.5), 0.35)
@@ -1168,7 +2190,11 @@ func _draw_labels() -> void:
 	var name := "MODULE SLOT"
 	if not room.is_empty():
 		name = String(Understrike11.ROOMS[room.type].name).to_upper()
-	_label(to_screen(Vector2(ROOM.position.x + 0.6, ROOM.position.y + 0.3), 40.0), name, AMBER, 14)
+	var at := Vector2(ROOM.position.x + 0.6, ROOM.position.y + 0.3)
+	for i in _portals:
+		if String(i.look) == "launch":   # the launch fan's stand stands under the label's corner: the label moves down and left of it onto the open floor
+			at += Vector2(0.3, 1.1)
+	_label(to_screen(at, 40.0), name, AMBER, 14)
 	var lift: Dictionary = e.get("understrike_lift", {})
 	var lift_text := "LIFT  ·  at surface"
 	if bool(_cabin.get("here", false)):
@@ -1278,14 +2304,14 @@ func _draw_work_labels(floor: Dictionary) -> void:
 		var title := ""
 		var col := AMBER
 		match kind:
-			"wing": title = String(Works.TEMPLATES[work.template].name).to_upper()
+			"wing": title = String(Works.template_def(work.template).name).to_upper()
 			"stair": title = "STAIRWAY  down B%d" % (floor_index + 2)
 			"foot": title = "STAIRWAY  up B%d" % floor_index
 		match state:
 			"digging":
 				title = ("%s  ·  " % title if title != "" else "") + "DIGGING %d%%" % int(100.0 * float(work.done) / cells.size())
 			"fitting":
-				title += "  ·  FITTING OUT"
+				title += "  ·  " + (PortalView13.stage_words(String(_portal_of(work).get("look", ""))) if kind == "wing" and String(work.template) == "portal" and not _portal_of(work).is_empty() else "FITTING OUT")
 			"fault":
 				title = "FAULT  ·  shore it or cancel the plan"
 				col = RED
@@ -1299,11 +2325,19 @@ func _draw_work_labels(floor: Dictionary) -> void:
 		var at: Vector2 = Vector2(cells[mini(int(work.done), cells.size() - 1)]) + Vector2(0.5, 0.5)
 		if not kind in ["corridor", "gallery"]:
 			at = Vector2(work.origin) + Vector2(Vector2(work.size).x * 0.5, 0.2)
-		_label(to_screen(at, 16.0 if kind in ["corridor", "gallery"] else 34.0), title, col, 12, true, true)
+		var lift := 16.0 if kind in ["corridor", "gallery"] else 34.0
+		if kind == "wing" and String(work.template) == "portal":
+			lift = PORTAL_LABEL_Y + (24.0 if String(_portal_of(work).get("label", "")) != "" else 0.0)   # above the chamber's wall top, clear of the machine, the ring and the rubble
+		_label(to_screen(at, lift), title, col, 12, true, true)
+	for i in _portals:   # G13: bore progress, or why the link is shut
+		if String(i.label) != "":
+			_label(to_screen((i.origin as Vector2) + Vector2(2.5, 0.2), PORTAL_LABEL_Y), String(i.label), i.color, 13, true, true)
+	for n in _portal_notes:
+		_label(to_screen(n.cell as Vector2, PORTAL_LABEL_Y + 48.0), String(n.text), RED, 12, true, true)
 	if plan_mode.is_empty():
 		return
 	var kind2 := String(plan_mode.kind)
-	var tool := "Vehicle Gallery" if kind2 == "gallery" else "Corridor" if kind2 == "corridor" else ("Stairway Down" if kind2 == "stair" else String(Works.TEMPLATES[plan_mode.template].name))
+	var tool := "Vehicle Gallery" if kind2 == "gallery" else "Corridor" if kind2 == "corridor" else ("Stairway Down" if kind2 == "stair" else String(Works.template_def(plan_mode.template).name))
 	var how := "press and drag through the rock behind a back wall" if kind2 in ["corridor", "gallery"] else "click the rock behind a back wall to place it"
 	_label(Vector2(content_rect.get_center().x, content_rect.position.y + 28), "DIG PLAN  ·  %s  ·  %s  ·  right-click or Esc to finish" % [tool, how], AMBER, 14, true, true)
 	if _plan.is_empty():

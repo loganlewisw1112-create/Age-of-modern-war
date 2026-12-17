@@ -1,0 +1,5 @@
+{"done":["A-code-16 written: 4a9440b1 ACCEPT, 0ab3ccee ACCEPT","tests 98/98 (reva16-tests.log), hash5 PASS 5/5 (reva16-hash5.log)","B-125 logged (cosmetic, read only)"],
+ "left":["optional: B-124 fail-first with LOWER_PICK_HUD=res://.plan/g13/run/tmp/reva16/old_hud.gd bash tests/run.sh --only=test_lower_pick13"],
+ "files_touched":[".plan/g13/run/reviews/s1/A-code-16.md",".plan/g13/run/BUGS.md (B-125 row)",".plan/g13/run/evidence/s1/reva16-tests.log",".plan/g13/run/evidence/s1/reva16-hash5.log"],
+ "evidence":["evidence/s1/reva16-tests.log","evidence/s1/reva16-hash5.log"],
+ "next_step":"orch: read A-code-16, decide on B-125"}
