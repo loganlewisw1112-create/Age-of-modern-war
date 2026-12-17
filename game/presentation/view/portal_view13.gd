@@ -604,13 +604,31 @@ func draw_part(canvas: CanvasItem, i: Dictionary, name: String, mode: String, cl
 	var frame := frame_of(rec, mode, clock, a)
 	if frame < 0:
 		return
-	var o: Vector2 = i.origin
-	var at := Vector2((o.x - o.y) * 32.0, (o.x + o.y) * 16.0) - Vector2(float(rec.pivot[0]), float(rec.pivot[1]))
+	var at := part_at(i, name, rec)
 	var cw := float(rec.w)
 	if frames == 1:
 		canvas.draw_texture(t, at, mod)
 	else:
 		canvas.draw_texture_rect_region(t, Rect2(at, Vector2(cw, float(rec.h))), Rect2(cw * frame, 0.0, cw, float(rec.h)), mod)
+
+
+## Where part `name` (with its _n / _w suffix) of wing `i` is drawn: the footprint origin's screen point less the sprite's pivot, moved to its MOUNT.
+static func part_at(i: Dictionary, name: String, rec: Dictionary) -> Vector2:
+	var o: Vector2 = i.origin
+	return Vector2((o.x - o.y) * 32.0, (o.x + o.y) * 16.0) - Vector2(float(rec.pivot[0]), float(rec.pivot[1])) + mount_shift(String(i.zone), name)
+
+
+## Sprites baked at one spot but standing at another: [tiles along x, tiles along y, metres up] from the baked spot to where the part stands, north frame
+## (the west frame swaps x and y), 9.8 px a metre as in _screen_of. beacon_red was baked on the gantry beam over the lanes (y 9.0), which from the hall reads
+## as a rail at the wall foot (B-074); it stands on the door header instead: the top of the shut leaves (hinge line y 4.28, 10.0 m), mid-door, where FOOT has it.
+const MOUNT := {"beacon_red": [0.0, -4.72, 0.0]}
+static func mount_shift(zone: String, name: String) -> Vector2:
+	var m: Array = MOUNT.get(name.substr(0, name.length() - 2), [])
+	if m.is_empty():
+		return Vector2.ZERO
+	var dx: float = m[1] if zone == "w" else m[0]
+	var dy: float = m[0] if zone == "w" else m[1]
+	return Vector2((dx - dy) * 32.0, (dx + dy) * 16.0 - float(m[2]) * 9.8)
 
 
 ## ---------------------------------------------------------------- draw order of the parts against the units (B-042)
@@ -638,7 +656,7 @@ const FOOT := {
 	"boom_a": [[0.43, 8.25, 2.4, 8.55, 1.1]], "boom_b": [[2.6, 8.25, 4.57, 8.55, 1.1]],
 	"fan_stand": [[0.91, 9.33, 1.59, 10.5, 1.6]], "fan_blades": [[0.91, 9.33, 1.59, 10.5, 1.6]],
 	"skip": [[3.45, 9.4, 4.55, 10.6, 1.6]], "duct": [[1.02, 3.73, 1.48, 9.73, 6.1]], "belt": [[3.8, 3.6, 4.1, 9.7, 2.55]],
-	"beacon": [[4.35, 8.69, 5.45, 9.31, 10.1]], "beacon_red": [[2.36, 8.92, 2.64, 9.08, 11.1]]}   # bolted to the door header (gantry y 8.9-9.14, beam top 10.0 m), mid-door
+	"beacon": [[4.35, 8.69, 5.45, 9.31, 10.1]], "beacon_red": [[2.36, 4.2, 2.64, 4.36, 11.1]]}   # bolted to the door header: on the shut leaves' top (hinge line y 4.28, 10.0 m), mid-door (MOUNT)
 const FOOT_LEAF_SWEPT := {"leaf_w": [[0.75, 2.85, 2.5, 4.75, 10.0]], "leaf_e": [[2.5, 2.85, 4.25, 4.75, 10.0]]}   # a leaf not standing open sweeps across the door
 const FOOT_BOOM_UP := {"boom_a": [[0.43, 8.25, 0.67, 8.55, 8.5]], "boom_b": [[4.33, 8.25, 4.57, 8.55, 8.5]]}   # raised: the post alone
 const SMALL_BODY := [0.3, 0.3]   # half length and half width of a unit with no vehicle measurement (a soldier)
@@ -738,11 +756,30 @@ static func unit_vs_part(unit: Dictionary, part_boxes_: Array) -> int:
 			v = -1
 		elif front and not behind:
 			v = 1
+		elif not behind and not front:
+			v = _through(u, r)
 		if verdict == 2:
 			verdict = v
 		elif verdict != v:
 			return 0
 	return 0 if verdict == 2 else verdict
+
+
+## B-078: the order of a unit box `u` and a part box `r` that overlap on the ground: a thin part the unit's box reaches through (the open west leaf, 0.22
+## tiles thick, beside a machine whose sim lane is a tile off the eye) is a plane across the axis where the two overlap least, and the unit is on the side
+## of it where its centre is: -1 behind, 1 in front. 0 when the centre is within the part on that axis (the keys decide, as before).
+static func _through(u: Rect2, r: Rect2) -> int:
+	var ox := minf(u.end.x, r.end.x) - maxf(u.position.x, r.position.x)
+	var oy := minf(u.end.y, r.end.y) - maxf(u.position.y, r.position.y)
+	var c := u.get_center()
+	var lo := r.position.x if ox <= oy else r.position.y
+	var hi := r.end.x if ox <= oy else r.end.y
+	var at := c.x if ox <= oy else c.y
+	if at >= hi:
+		return 1
+	if at <= lo:
+		return -1
+	return 0
 
 
 ## `items` ([key, callable, ...]) sorted by key, with the units that stand near a portal as [key, callable, unit box, "u"] and the portal's parts as

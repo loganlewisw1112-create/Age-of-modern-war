@@ -13,6 +13,7 @@ const Trips13 = preload("res://sim/systems/trips13.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
+const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 
 const LENGTH := 20
 
@@ -736,17 +737,105 @@ func test_the_blocked_alarm_beacon_sits_on_the_header_and_shows_only_when_blocke
 		var info := _info("blocked")
 		info.zone = zone
 		var boxes: Array = PortalView13.part_boxes(info, "beacon_red_" + zone, {})
-		var gantry: Array = PortalView13.part_boxes(info, "gantry_2_" + zone, {})
+		var gantry: Array = PortalView13.part_boxes(info, "leaf_w_" + zone, {})   # the door leaves stand 10 m tall
 		check_eq(boxes.size(), 1, "%s: one ground box for the beacon" % zone)
 		if boxes.size() != 1 or gantry.size() != 1:
 			continue
 		var bx: Rect2 = boxes[0].rect
-		var gx: Rect2 = Rect2(Vector2(0.35, 8.9), Vector2(4.3, 0.24))   # the whole header, north frame, tiles from the origin
+		var gx: Rect2 = Rect2(Vector2(0.75, 4.17), Vector2(3.5, 0.22))   # the door header: the top of the shut leaves (hinge line y 4.28), north frame, tiles from the origin (B-074)
 		if zone == "w":
 			gx = Rect2(Vector2(gx.position.y, gx.position.x), Vector2(gx.size.y, gx.size.x))
 		gx.position += (info.origin as Vector2)
 		check(gx.encloses(bx), "%s: the beacon's box %s sits on the header %s" % [zone, bx, gx])
 		check(float(boxes[0].h) > float(gantry[0].h), "%s: and stands above the header (%.1f m over %.1f m)" % [zone, float(boxes[0].h), float(gantry[0].h)])
+
+
+## B-074: the drawn housing stands on the door header, 10 m up, mid-door, in both views: the foot of its opaque pixels (unlit frame) is on the screen point of
+## the header's top centre, and well clear of the gantry beam over the lanes, where it was baked and where it read as a lamp at the wall foot behind a rail.
+func test_the_blocked_beacon_is_drawn_on_the_door_header_in_both_views() -> void:
+	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/g13_portal/manifest.json"))
+	for zone in ["n", "w"]:
+		var info := _info("blocked")
+		info.zone = zone
+		var name: String = "beacon_red_" + zone
+		var rec: Dictionary = man.props[name]
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/g13_portal/" + String(rec.file)))
+		var w := int(rec.w)
+		var foot := -1
+		var xs := 0.0
+		var n := 0
+		for y in img.get_height():
+			for x in range(w, 2 * w):
+				if img.get_pixel(x, y).a > 0.99:
+					foot = maxi(foot, y)
+					xs += float(x - w)
+					n += 1
+		check(n > 30, "%s: the unlit housing has solid pixels (%d)" % [zone, n])
+		if n == 0:
+			continue
+		var at := PortalView13.part_at(info, name, rec)
+		var drawn := at + Vector2(xs / float(n), float(foot) + 1.0)
+		var o: Vector2 = info.origin
+		var hd := Vector2(2.5, 4.28) if zone == "n" else Vector2(4.28, 2.5)
+		var gd := Vector2(2.5, 9.0) if zone == "n" else Vector2(9.0, 2.5)
+		var header := Vector2((o.x + hd.x - o.y - hd.y) * 32.0, (o.x + hd.x + o.y + hd.y) * 16.0 - 10.0 * 9.8)
+		var beam := Vector2((o.x + gd.x - o.y - gd.y) * 32.0, (o.x + gd.x + o.y + gd.y) * 16.0 - 10.0 * 9.8)
+		check(absf(drawn.x - header.x) <= 4.0 and absf(drawn.y - header.y) <= 6.0, "%s: the housing's foot %s is on the door header's top %s" % [zone, drawn, header])
+		check(drawn.distance_to(beam) > 60.0, "%s: and not on the gantry beam over the lanes %s" % [zone, beam])
+	check_eq(PortalView13.mount_shift("n", "gantry_2_n"), Vector2.ZERO, "a part with no MOUNT is drawn where it was baked")
+
+
+## B-077: a vehicle on the floor is the hi-def frame, opaque on screen and drawn once: tests/test_floor_hd13.gd (A34).
+
+
+## B-076: every vehicle class the unit data has (move_class vehicle: any of them can be parked on a floor and sent through a link) darkens into the mouth
+## like the Leviathan and the IFV: the last drawn tick of its carried drive is nearly black, so nothing lit is left to pop, in both views.
+func _vehicle_defs() -> Array:
+	var out: Array = []
+	for id in Content.ids("units"):
+		if String(Content.unit(String(id)).get("move_class", "")) == "vehicle":
+			out.append(String(id))
+	out.sort()
+	return out
+
+
+func test_every_vehicle_class_darkens_into_the_mouth_and_never_pops_lit() -> void:
+	var rect := Rect2(Vector2(-1500, -1500), Vector2(3000, 3000))
+	var looked := 0
+	var bad: Array = []
+	for def in _vehicle_defs():
+		var u := {"def": def}
+		var b := PortalView13.body(def)
+		var half := Trips13.half_len(u)
+		var run := Trips13.run_tiles(u)
+		var run_v := maxf(run, PortalView13.carry_run(half, float(b.h)))
+		var ticks := ceili(float(Trips13.drive_ticks(u)) * run_v / run)
+		for zone in ["n", "w"]:
+			var eye := Vector2(9.5, -6.0) if zone == "n" else Vector2(-5.2, 6.5)
+			var plane := (eye.x if zone == "w" else eye.y) - 0.8
+			for t in range(ticks, -1, -1):   # back from the end to the last tick anything is drawn
+				var r := PortalView13.ring_drive("enter", zone, t, 0, ticks, run_v, eye)
+				var cell: Vector2 = r.cell
+				var pieces := PortalView13.ring_pieces(rect, zone, plane, cell, half, float(b.hw), float(b.h), cell.y if zone == "w" else cell.x, 0.0)
+				if pieces.is_empty():
+					continue
+				var lit := 0.0
+				var bl := maxf(half - float(b.hw), 0.3)
+				var lane: float = cell.y if zone == "w" else cell.x
+				for da in [-1.0, 0.0, 1.0]:   # the body's roof on its centre line at both ends and the middle, and the middle of its end toward the camera
+					for zz in [float(b.h), float(b.h) * 0.5]:
+						var along: float = (cell.x if zone == "w" else cell.y) + (da if zz == float(b.h) else 1.0) * bl
+						var wx: float = along if zone == "w" else lane
+						var wy: float = lane if zone == "w" else along
+						var col = _colour_at(pieces, Vector2((wx - wy) * 32.0, (wx + wy) * 16.0 - zz))
+						if col != null:
+							lit = maxf(lit, (col as Color).r)
+				looked += 1
+				if lit > 0.06 or t == ticks:
+					bad.append("%s %s t%d/%d light %.3f" % [def, zone, t, ticks, lit])
+				break
+	check(looked > 20, "vehicle classes looked at: %d" % (looked / 2))
+	check(bad.is_empty(), "the last drawn picture of every class is nearly black, never a lit body that then vanishes: %s" % [bad.slice(0, 8)])
 
 
 func test_the_red_beacon_sprite_has_a_lit_and_an_unlit_frame_with_the_housing_in_both() -> void:
@@ -1484,3 +1573,150 @@ func test_the_open_view_does_not_change_the_sim_with_an_idle_vehicle_in_the_lane
 			first = i
 			break
 	check_eq(first, -1, "equal hashes with and without the view (first difference at step %d)" % first)
+
+
+## ---------------------------------------------------------------- B-078: the open leaves and a vehicle passing them
+## The sim drives a borer to its eye along a door column a tile off the eye (1.5 or 3.5 tiles across from the wing's origin, not the eye's 2.5:
+## fx36 probe and fixture), so the Leviathan's box (1.0 tile half width) reaches over an open leaf (west 0.75-0.97, east 4.03-4.25 across): the
+## ground boxes overlap, the keys decided, and the west leaf (key 6.0) was drawn over the drum once the machine's centre had driven past y 3.
+## A leaf is a thin plane on its side of the door: a vehicle whose body reaches half a tile or more along it is in front of the west leaf (its centre is east of it;
+## in the west view south of it) and behind the east one, in both views, at every place the two share pixels.
+func test_the_open_leaves_sort_against_a_vehicle_passing_them_in_both_views() -> void:
+	var v := PortalView13.new()
+	v.load_art()
+	var o := Vector2(20, 30)
+	for zone in ["n", "w"]:
+		var west: bool = zone == "w"
+		var seen := {}
+		var bad := 0
+		var first := ""
+		for look in ["launch", "service"]:
+			var info := {"zone": zone, "origin": o, "look": look, "green": look == "service", "rubble": false, "pid": 1}
+			var anim := {"leaf": 0.0, "boom": PortalView13.BOOM_UP if look == "service" else 0.0}
+			var items: Array = []
+			for part in PortalView13.parts(info).sorted:
+				if v.man.has(part.name):
+					items.append([v.key_of(info, String(part.name)), String(part.name), PortalView13.part_boxes(info, String(part.name), anim), "p"])
+			for leaf_side in ["w", "e"]:
+				var leaf: String = "leaf_%s_%s" % [leaf_side, zone]
+				if not check(v.man.has(leaf), "%s: the leaf's sprite is in the manifest" % leaf):
+					continue
+				var leaf_boxes := PortalView13.part_boxes(info, leaf, anim)
+				var lr: Rect2 = leaf_boxes[0].rect
+				for def in ["a_mb_leviathan", "a_mb_atlas", "ifv"]:
+					for across in [1.5, 2.0, 2.5, 3.0, 3.5]:   # the sim's lanes, the eye's and between: every centre is between the leaves' faces (0.97, 4.03)
+						for t in 41:
+							var along := -1.0 + 0.25 * float(t)
+							var rel := Vector2(across, along)
+							var cell: Vector2 = o + (Vector2(rel.y, rel.x) if west else rel)
+							for facing in [PI * 0.5, -PI * 0.5, -0.611, -2.531]:   # in, out, the sim's sideways steps onto the eye (fx36 probe and fixture)
+								var dn := Vector2.from_angle(facing)
+								var f: float = Vector2(dn.y, dn.x).angle() if west else facing   # the west frame swaps x and y
+								var ubox := PortalView13.slot_box({"unit": {"def": def, "id": 1, "bays": 2}, "cell": cell, "facing": f})
+								if _share_area(ubox, leaf_boxes) < 40.0:
+									continue
+								var reach: float = (minf(ubox.rect.end.x, lr.end.x) - maxf(ubox.rect.position.x, lr.position.x)) if west \
+										else (minf(ubox.rect.end.y, lr.end.y) - maxf(ubox.rect.position.y, lr.position.y))
+								if reach < 0.5:
+									continue   # not alongside: past the leaf's end, or touching its end corner (each is nearer somewhere)
+								seen[leaf_side] = int(seen.get(leaf_side, 0)) + 1
+								var list: Array = items.duplicate()
+								list.append([cell.x + cell.y, "UNIT", ubox, "u"])
+								list.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
+								var out: Array = PortalView13.order_items(list)
+								var at := {}
+								for k in out.size():
+									at[String(out[k][1])] = k
+								var unit_after := int(at["UNIT"]) > int(at[leaf])
+								if unit_after != (leaf_side == "w"):
+									bad += 1
+									if first == "":
+										first = "%s %s lane %.1f along %.2f facing %.2f (%s): drawn %s the %s leaf" % [def, zone, across, along, f, look, "after" if unit_after else "before", leaf_side]
+		check(int(seen.get("w", 0)) > 100 and int(seen.get("e", 0)) > 100, "%s view: vehicles alongside the open leaves share pixels with them (%s)" % [zone, str(seen)])
+		check_eq(bad, 0, "%s view: vehicles alongside an open leaf drawn on the wrong side of it, first: %s" % [zone, first])
+
+
+## ---------------------------------------------------------------- B-079: a borer driving to its eye faces the eye through the last sideways step
+## The sim's path to the eye runs a tile off it and ends in a sideways step (heading -0.61 on the north wing). The view turned the drawn machine
+## toward that step's heading, then, once the post took the machine, back toward the post's: one film frame showed the Leviathan side-on (sheet
+## row 7, the flat elevation) at the eye. Inside the chamber a machine that works the portal now turns only toward the eye. `force_jog`: the sim's
+## heading is set to the side step every tick in the chamber, so the rule is checked even if the sim's path changes.
+func _drive_to_eye(def: String, force_jog: bool) -> Dictionary:
+	var w := _world()
+	var a := _bunker(w, false)
+	var b := _bunker(w, false)
+	var out := {"rows": {}, "ticks": 0, "worst": 0.0, "jog": false, "post": false, "err": ""}
+	if a.is_empty() or b.is_empty():
+		out.err = "no bunkers"
+		return out
+	var fl := {}
+	var unit := {}
+	for f in a.understrike_floors:
+		if unit.is_empty():
+			unit = Understrike.park_practice_vehicle(w, a, f, def)
+			fl = f if not unit.is_empty() else {}
+	if unit.is_empty():
+		out.err = "no floor takes the %s" % def
+		return out
+	var pa := Links13.build_portal_now(w, a, fl, 3)
+	var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], 3)
+	if pa < 0 or pb < 0:
+		out.err = "no portals"
+		return out
+	var link := Links13._new_link(w, a, pa, pb)   # what network13_connect does (the fixture's two bunkers are too close to pass its range check)
+	link.bore.borer = int(unit.id)
+	Links13._send_to_eye(w, a, pa, int(unit.id), "net13_bore", int(link.id))
+	var v := _view_on(w, a)
+	v.floor_index = (a.understrike_floors as Array).find(fl)
+	var eye := Links13.eye(w, pa)
+	var post_facing := -PI * 0.5
+	var origin := Vector2(-99, -99)
+	for k in fl.get("works", []):
+		if int(k.id) == pa:
+			origin = Vector2(k.origin)
+	var last := -1.0
+	var post_row := ArtCatalog.facing_index(post_facing)
+	for t in 900:
+		w.step()
+		var u := _unit_of(a, int(unit.id))
+		if u.is_empty():
+			break
+		var rel: Vector2 = Vector2(u.ufp) - origin
+		var inside := rel.x >= 0.0 and rel.x <= 5.0 and rel.y >= 0.0 and rel.y <= 4.3
+		if force_jog and inside and (u.ufp as Vector2).distance_to(eye) > 0.05:
+			u.ufacing = -0.611
+		v._update_portals(0.0)
+		if not inside:
+			continue
+		out.ticks += 1
+		if absf(angle_difference(float(u.get("ufacing", 0.0)), post_facing)) > 0.3:
+			out.jog = true
+		for s in v._unit_slots(fl):
+			if int(s.unit.id) == int(unit.id):
+				var row := ArtCatalog.facing_index(float(s.facing))
+				out.rows[row] = int(out.rows.get(row, 0)) + 1
+				var err := absf(angle_difference(float(s.facing), post_facing))
+				if last >= 0.0:
+					out.worst = maxf(float(out.worst), err - last)   # how far the drawn facing turned away from the eye in one tick
+				last = err
+				out.left = bool(out.get("left", false)) or (bool(out.get("on", false)) and row != post_row)
+				out.on = bool(out.get("on", false)) or row == post_row
+				out.post = out.post or String(s.get("boring", "")) != ""
+		if bool(out.post) and int(out.ticks) > 40:
+			break
+	v.free()
+	return out
+
+
+func test_a_machine_driving_to_its_eye_faces_the_eye_through_the_last_sideways_step() -> void:
+	for def in ["a_mb_leviathan"]:
+		for force in [false, true]:
+			var r := _drive_to_eye(def, force)
+			if not check(String(r.err) == "", "%s: fixture (%s)" % [def, r.err]):
+				continue
+			check(int(r.ticks) > 10 and bool(r.post), "%s%s: drove inside the chamber (%d ticks) and took its post at the eye" % [def, " (forced step)" if force else "", r.ticks])
+			if force:
+				check(bool(r.jog), "%s: the forced sideways heading is in the sim while the machine is in the chamber" % def)
+			var tag: String = def + (" (forced step)" if force else "")
+			check(float(r.worst) <= 0.0001, "%s: in the chamber the drawn facing never turns away from the eye (worst %.3f rad in a tick, rows %s)" % [tag, r.worst, str(r.rows)])
+			check(bool(r.get("on", false)) and not bool(r.get("left", false)), "%s: once drawn on the eye's sheet row it stays on it (rows %s)" % [tag, str(r.rows)])

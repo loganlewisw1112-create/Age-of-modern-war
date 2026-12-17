@@ -120,6 +120,14 @@ var _enter_pid: Dictionary = {}        # unit id -> portal id it drives into (ke
 var _enter_go: Dictionary = {}         # unit id -> tick its drive into a mouth began (after its turn)
 var _faces: Dictionary = {}           # unit id -> the facing drawn (G13 only: vehicles turn at a rate, the sim sets it at once)
 var _face_tick := -1
+const FF_BUDGET_USEC := 2000   # B-080: main-thread time a frame gives to starting floor-frame rebuilds (finished ones are always installed)
+const FF_RUNNING := 8          # rebuilds on the worker pool at once (a floor's vehicles turning together finish in about two frames)
+const FF_QUEUE := 96           # rebuilds waiting; a picture wanted now goes first, prefetch is dropped when full
+var _ff_queue: Array = []      # [[texture, view scale]] waiting
+var _ff_running: Array = []    # _ff_job dicts (+ task id) on the worker pool
+var _ff_pending: Dictionary = {}   # cache key -> true: queued or running
+var _ff_units: Dictionary = {}     # unit id -> true: its built frames were queued since this floor was entered
+var ff_usec := 0               # floor-frame work on the main thread since the last _pump_floor_frames, that call included (tests, cost)
 
 
 func _ready() -> void:
@@ -158,7 +166,13 @@ func close() -> void:
 	plan_mode = {}
 	_plan = {}
 	_plan_from = null
+	_ff_stop(false)
 	hide()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_ff_stop(false)   # B-080: no rebuild left running on the worker pool
 
 
 ## Arm a dig tool (command card): the dig zones drop to a floor-level plan and the cursor carries the footprint.
@@ -181,6 +195,11 @@ func cancel_plan() -> void:
 
 func set_floor(index: int) -> void:
 	floor_index = clampi(index, 0, maxi(0, floors().size() - 1))
+	_ff_units.clear()   # B-080: the vehicles on the floor entered queue their frames again
+	_ff_queue.clear()
+	_ff_pending.clear()
+	for job in _ff_running:
+		_ff_pending[job.key] = true
 	selection_changed.emit(selection.duplicate())
 
 
@@ -339,6 +358,7 @@ func _process(delta: float) -> void:
 	_update_portals(delta)
 	_update_cabin()
 	_update_hover()
+	_pump_floor_frames()
 	queue_redraw()
 	_glows.queue_redraw()
 	_labels.queue_redraw()
@@ -488,7 +508,7 @@ func _update_faces(w) -> void:
 	var posts := borer_posts(current_floor())   # a machine at its work post turns to the post's facing, never snaps to it
 	for u in current_floor().get("vehicles", []):
 		var id := int(u.id)
-		var target := float(posts[id].facing) if posts.has(id) else float(u.get("ufacing", PI * 0.25))
+		var target := float(posts[id].facing) if posts.has(id) else _eye_facing(u, float(u.get("ufacing", PI * 0.25)))
 		seen[id] = true
 		_faces[id] = PortalView13.turn_toward(float(_faces.get(id, target)), target, Trips13.turn_rate(u) * dt)
 	for slot in _entering:
@@ -499,6 +519,28 @@ func _update_faces(w) -> void:
 	for id in _faces.keys():
 		if not seen.has(id):
 			_faces.erase(id)
+
+
+## B-079: the facing a vehicle not at a work post turns toward. A Leviathan or Atlas that works a portal's link (its job, or an order to that eye) and is inside
+## the portal's chamber faces the eye, as it will at its post: the sim's path may end in a sideways step onto the eye, and following that step's heading
+## and then the post's showed the machine side-on for a frame. Anything else: `sim_facing`.
+const CHAMBER_DEPTH := 4.3   # the door's hinge line, tiles from the wing's origin across the lane (PortalView13.FOOT leaf_w)
+func _eye_facing(u: Dictionary, sim_facing: float) -> float:
+	var id := int(u.id)
+	var order: Dictionary = u.get("uorder", {})
+	for i in _portals:
+		var link: Dictionary = i.link
+		var works := int(link.get("bore", {}).get("borer", -2)) == id or int(link.get("lining", {}).get("atlas", -2)) == id
+		if not works and (order.has("net13_bore") or order.has("net13_line")):
+			works = Vector2(order.get("target", Vector2(-99, -99))).distance_to(i.eye) < 0.01
+		if not works:
+			continue
+		var rel: Vector2 = Vector2(u.get("ufp", Vector2(-99, -99))) - Vector2(i.origin)
+		if String(i.zone) == "w":
+			rel = Vector2(rel.y, rel.x)
+		if rel.x >= 0.0 and rel.x <= 5.0 and rel.y >= 0.0 and rel.y <= CHAMBER_DEPTH:
+			return PI if String(i.zone) == "w" else -PI * 0.5
+	return sim_facing
 
 
 func _portal_of(work: Dictionary) -> Dictionary:
@@ -1311,13 +1353,11 @@ func _hostile_def(owner: int) -> String:
 	return String(spawns[0]) if not spawns.is_empty() else role
 
 
-## G12 MOTION12: the spin layer ArtCatalog.entity_sprite attached (cutter head / rotor), over the body at the same
-## anchor and modulate. A borer posted with "boring" spins at its work speed (the proxy carries it), spooling up over
-## its ramp_s. Draw-only.
 ## A vehicle's picture cut at the ring's plane: what is in front of the plane is drawn as it is, what has gone behind it darkens with depth and
 ## thins out (PortalView13.ring_pieces, vertex colours; whole pixels, no scaling). The body, the spin layer and the shadow in the picture follow one rule.
-func _draw_in_ring(tex: Texture2D, at: Vector2, flip: bool, mod: Color, ring: Dictionary) -> void:
-	var size := tex.get_size()
+## `size_in`: the picture's local size when it is not the texture's own (a hi-def frame rebuilt at screen size, floor_frame).
+func _draw_in_ring(tex: Texture2D, at: Vector2, flip: bool, mod: Color, ring: Dictionary, size_in := Vector2.ZERO) -> void:
+	var size := size_in if size_in != Vector2.ZERO else tex.get_size()
 	var lane: float = (ring.key_cell as Vector2).x if String(ring.zone) != "w" else (ring.key_cell as Vector2).y
 	var points := PackedVector2Array()
 	var uvs := PackedVector2Array()
@@ -1342,29 +1382,325 @@ func _draw_in_ring(tex: Texture2D, at: Vector2, flip: bool, mod: Color, ring: Di
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, points, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
-func _draw_spin12(spr: Dictionary, anchor: Vector2, mod: Color) -> void:
-	var s12 = spr.get("spin")
-	if not (s12 is Dictionary):
+## B-077 (A34): a unit's hi-def frame (HD12: a CanvasTexture of 2x texels with mipmaps and linear filtering) as this view draws it, at
+## `view_scale`: {texture, size (local)}. Drawn as it is, the GPU blended two mip levels of the frame, each a plain average of straight alpha,
+## so at this view's scale (0.75 on a 1600x900 window: 2.7 texels a pixel) thin parts let the floor through and every edge got a soft second
+## outline. Rebuilt here once at the screen's own size: one texel per screen pixel, no mipmaps, drawn unfiltered like the hall; each pixel
+## takes the alpha-weighted colour of the source texels whose centres fall in it and the highest alpha among them, so what is solid in the
+## hi-def frame is solid on screen however thin. At 2x and up (a texel per pixel or more) the full frame itself, unfiltered. A pixel-art
+## frame is the same when the view is below 1x (unfiltered, it would drop every fourth texel at 0.75); at 1x and up it is drawn as it is.
+static var _hd_floor: Dictionary = {}
+const FF_CACHE := 400   # rebuilt frames kept; when full the oldest is dropped
+static func floor_frame(tex: Texture2D, view_scale: float) -> Dictionary:
+	var direct := _ff_direct(tex, view_scale)
+	if not direct.is_empty():
+		return direct
+	var key := [tex.get_instance_id(), view_scale]
+	if not _hd_floor.has(key):
+		var job := _ff_job(tex, view_scale)
+		_ff_work(job)
+		_ff_keep(job)
+	return _hd_floor[key]
+
+
+## floor_frame's answer when there is nothing to rebuild (not a hi-def frame, or a pixel-art frame at 1x and up): the texture as it is; else {}.
+static func _ff_direct(tex: Texture2D, view_scale: float) -> Dictionary:
+	var hd := tex is CanvasTexture and (tex as CanvasTexture).diffuse_texture != null
+	if tex == null or not (hd or (tex is ImageTexture and view_scale < 1.0)):
+		return {"texture": tex, "size": tex.get_size() if tex != null else Vector2.ZERO}
+	return {}
+
+
+## B-080: the main thread's part of a rebuild: a copy of the source image (the only call to the renderer) and the frame's size.
+static func _ff_job(tex: Texture2D, view_scale: float) -> Dictionary:
+	var src: Image = (tex as CanvasTexture).diffuse_texture.get_image() if tex is CanvasTexture else tex.get_image()
+	return {"key": [tex.get_instance_id(), view_scale], "tex": tex, "size": tex.get_size(), "scale": view_scale,
+		"src": src.duplicate() if src != null and not src.is_empty() else null}
+
+
+## B-080: the pure part of a rebuild: job.src (its own copy) made RGBA8 without mipmaps and reduced to the screen's size, into job.image
+## (none: the source texture is drawn as it is). Touches no texture, renderer, node or world, so it runs on WorkerThreadPool.
+static func _ff_work(job: Dictionary) -> void:
+	var src: Image = job.src
+	if src == null:
 		return
-	var st: Texture2D = s12.get("texture")
-	if st != null:
-		draw_texture(st, anchor + (s12.get("offset", Vector2.ZERO) as Vector2), mod)
+	src.clear_mipmaps()
+	if src.get_format() != Image.FORMAT_RGBA8:
+		src.convert(Image.FORMAT_RGBA8)
+	var size: Vector2 = job.size
+	var vs := float(job.scale)
+	var px := Vector2i(maxi(1, roundi(size.x * vs)), maxi(1, roundi(size.y * vs)))
+	if px.x >= src.get_width() or px.y >= src.get_height():
+		job["image"] = src
+		job["out_size"] = size
+	else:
+		job["image"] = _reduce_solid(src, px)
+		job["out_size"] = Vector2(px) / vs
+
+
+## B-080: a finished rebuild into the cache (main thread: the texture is made here). A frame already there stays (same bytes, same texture).
+static func _ff_keep(job: Dictionary) -> void:
+	if _hd_floor.has(job.key):
+		return
+	var out := {"texture": job.tex, "size": job.size}
+	if job.get("image") != null:
+		out = {"texture": ImageTexture.create_from_image(job.image), "size": job.out_size}
+	while _hd_floor.size() >= FF_CACHE:
+		_hd_floor.erase(_hd_floor.keys()[0])
+	_hd_floor[job.key] = out
+
+
+## `src` (RGBA8) shrunk to `px`: every source texel goes to the pixel its centre falls in; a pixel's colour is the alpha-weighted mean of
+## its texels, its alpha their highest (see floor_frame). B-080: integer sums (the old float sums were exact: at most 16 texels of 255 x 255),
+## only the used rectangle, one int a texel and one write a run of texels that share a pixel. Pure: safe on a worker thread.
+@warning_ignore("integer_division")
+static func _reduce_solid(src: Image, px: Vector2i) -> Image:
+	var sw := src.get_width()
+	var sh := src.get_height()
+	var used := src.get_used_rect()
+	var p := src.get_data().to_int32_array()   # a texel: r | g << 8 | b << 16 | a << 24
+	var cx := PackedInt32Array()
+	cx.resize(sw)
+	for x in sw:
+		cx[x] = mini(int((x + 0.5) * px.x / sw), px.x - 1)
+	var n := px.x * px.y
+	var acc := PackedInt32Array()
+	acc.resize(n * 4)
+	var top := PackedInt32Array()
+	top.resize(n)
+	var x0 := used.position.x
+	var x1 := used.end.x
+	for y in range(used.position.y, used.end.y):
+		var row := mini(int((y + 0.5) * px.y / sh), px.y - 1) * px.x
+		var i := y * sw + x0
+		var o := -1
+		var r := 0
+		var g := 0
+		var b := 0
+		var s := 0
+		var t := 0
+		for x in range(x0, x1):
+			var v := p[i]
+			i += 1
+			var a := (v >> 24) & 255
+			if a == 0:
+				continue
+			var at := row + cx[x]
+			if at != o:
+				if o >= 0:
+					acc[o * 4] += r
+					acc[o * 4 + 1] += g
+					acc[o * 4 + 2] += b
+					acc[o * 4 + 3] += s
+					if t > top[o]:
+						top[o] = t
+				o = at
+				r = 0
+				g = 0
+				b = 0
+				s = 0
+				t = 0
+			r += (v & 255) * a
+			g += ((v >> 8) & 255) * a
+			b += ((v >> 16) & 255) * a
+			s += a
+			if a > t:
+				t = a
+		if o >= 0:
+			acc[o * 4] += r
+			acc[o * 4 + 1] += g
+			acc[o * 4 + 2] += b
+			acc[o * 4 + 3] += s
+			if t > top[o]:
+				top[o] = t
+	var res := PackedByteArray()
+	res.resize(n * 4)
+	for o in n:
+		var s := acc[o * 4 + 3]
+		if s > 0:   # round half up, as int(sum / s + 0.5) did
+			res[o * 4] = mini(255, (acc[o * 4] * 2 + s) / (s * 2))
+			res[o * 4 + 1] = mini(255, (acc[o * 4 + 1] * 2 + s) / (s * 2))
+			res[o * 4 + 2] = mini(255, (acc[o * 4 + 2] * 2 + s) / (s * 2))
+			res[o * 4 + 3] = top[o]
+	return Image.create_from_data(px.x, px.y, false, Image.FORMAT_RGBA8, res)
+
+
+## B-080: floor_frame for drawing, without waiting: the rebuilt frame when it is ready, else {} with its rebuild queued first.
+func _ff_live(tex: Texture2D, view_scale: float) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var out := _ff_direct(tex, view_scale)
+	if out.is_empty():
+		out = _hd_floor.get([tex.get_instance_id(), view_scale], {})
+		if out.is_empty():
+			_ff_want(tex, view_scale, true)
+	ff_usec += Time.get_ticks_usec() - t0
+	return out
+
+
+## B-080: queue the rebuild of `tex` at `view_scale` (once): first (a picture wanted now) or last (prefetch, dropped when the queue is full).
+func _ff_want(tex: Texture2D, view_scale: float, first: bool) -> void:
+	var key := [tex.get_instance_id(), view_scale]
+	if _hd_floor.has(key) or not _ff_direct(tex, view_scale).is_empty():
+		return
+	if _ff_pending.has(key):
+		if first:   # prefetched and still waiting: wanted now, so it goes first
+			for i in _ff_queue.size():
+				if (_ff_queue[i][0] as Texture2D).get_instance_id() == key[0] and float(_ff_queue[i][1]) == view_scale:
+					if i > 0:
+						_ff_queue.push_front(_ff_queue.pop_at(i))
+					break
+		return
+	if first:
+		_ff_queue.push_front([tex, view_scale])
+		if _ff_queue.size() > FF_QUEUE:
+			var drop: Array = _ff_queue.pop_back()
+			_ff_pending.erase([(drop[0] as Texture2D).get_instance_id(), drop[1]])
+	elif _ff_queue.size() < FF_QUEUE:
+		_ff_queue.push_back([tex, view_scale])
+	else:
+		return
+	_ff_pending[key] = true
+
+
+## B-080: once a frame (_process): installs the rebuilds the worker pool finished, then starts queued ones while the frame's budget lasts.
+## The frames are byte for byte floor_frame's (the same _ff_job, _ff_work, _ff_keep); only _ff_work leaves the main thread.
+func _pump_floor_frames() -> void:
+	var t0 := Time.get_ticks_usec()
+	ff_usec = 0
+	var i := 0
+	while i < _ff_running.size():
+		var job: Dictionary = _ff_running[i]
+		if WorkerThreadPool.is_task_completed(int(job.task)):
+			WorkerThreadPool.wait_for_task_completion(int(job.task))
+			_ff_keep(job)
+			_ff_pending.erase(job.key)
+			_ff_running.remove_at(i)
+		else:
+			i += 1
+	while not _ff_queue.is_empty() and _ff_running.size() < FF_RUNNING and Time.get_ticks_usec() - t0 < FF_BUDGET_USEC:
+		var q: Array = _ff_queue.pop_front()
+		var job := _ff_job(q[0], float(q[1]))
+		job["task"] = WorkerThreadPool.add_task(_ff_work.bind(job), false, "floor_frame")
+		_ff_running.append(job)
+	ff_usec += Time.get_ticks_usec() - t0
+
+
+## B-080: every rebuild on the worker pool waited for; installed when `install` (tests), else dropped (closing, freeing). The queue is emptied.
+func _ff_stop(install: bool) -> void:
+	for job in _ff_running:
+		WorkerThreadPool.wait_for_task_completion(int(job.task))
+		if install:
+			_ff_keep(job)
+	_ff_running.clear()
+	_ff_queue.clear()
+	_ff_pending.clear()
+
+
+## B-080: a vehicle first drawn on this floor: the rest of its hi-def frames that ArtCatalog has already built are queued (its current sheet row
+## first, then the rows nearest it, the way it turns). Frames not built yet are not built here: that is ArtCatalog's cost, paid where drawn.
+func _ff_prefetch(slot: Dictionary, col: Color) -> void:
+	var u: Dictionary = slot.unit
+	if _ff_units.has(int(u.id)):
+		return
+	_ff_units[int(u.id)] = true
+	var spec: Dictionary = ArtCatalog._man.get("vehicles", {}).get(String(u.get("def", "")), {})
+	var h = spec.get("hd")
+	if not (h is Dictionary) or int(spec.get("facings", 8)) != 8:
+		return
+	var row := ArtCatalog.unit_sheet_row(ArtCatalog.facing_index(float(slot.facing)), 8)
+	for d in 5:
+		for r in ([row] if d == 0 or d == 4 else [posmod(row + d, 8), posmod(row - d, 8)]):
+			for fi in (spec.get("frames", []) as Array).size():
+				var t = ArtCatalog._hdf.get(_ff_art_key(h, col, fi, r))
+				if t is Texture2D:
+					_ff_want(t, _scale, false)
+
+
+## The key ArtCatalog.hd_sprite caches the hi-def frame (frame, row) under (test_floor_hd13 checks it still matches).
+static func _ff_art_key(h: Dictionary, col: Color, frame: int, row: int) -> String:
+	return "%s|%s|%d|%d" % [String(h.file), col.to_html(), frame, row]
+
+
+## B-077: what _draw_unit puts on the floor for the sprite `spr` anchored at `anchor`, without drawing it: {texture, at (local top-left, on the
+## screen's pixel grid), size (local), flip} for the body and, when it has one, the same for the spin layer under "spin". {} without a picture.
+## B-080 `live` (drawing): a frame still being rebuilt is not waited for; its stand-in (_ff_stand_in) is drawn and "pending" is set.
+func floor_pictures(spr: Dictionary, anchor: Vector2, live := false) -> Dictionary:
+	var tex: Texture2D = spr.get("texture")
+	if tex == null:
+		return {}
+	var off: Vector2 = spr.get("offset", Vector2.ZERO)
+	var flip := bool(spr.get("flip_h", false))
+	var ff := _ff_live(tex, _scale) if live else floor_frame(tex, _scale)
+	var pending := ff.is_empty()
+	if pending:
+		ff = _ff_stand_in(tex)
+	var sz: Vector2 = ff.size
+	var out := {"texture": ff.texture, "at": _on_grid(anchor + (Vector2(-off.x - sz.x, off.y) if flip else off)), "size": sz, "flip": flip}
+	var s12 = spr.get("spin")
+	if s12 is Dictionary and (s12 as Dictionary).get("texture") != null:
+		var fs := _ff_live(s12.texture, _scale) if live else floor_frame(s12.texture, _scale)
+		if fs.is_empty():
+			pending = true
+			fs = _ff_stand_in(s12.texture)
+		out["spin"] = {"texture": fs.texture, "at": _on_grid(anchor + (s12.get("offset", Vector2.ZERO) as Vector2)), "size": fs.size, "flip": false}
+	if pending:
+		out["pending"] = true
+	return out
+
+
+## B-080: what is drawn for the few frames a rebuild takes: the frame's own texels at their own size, unfiltered (the hi-def frame's level 0,
+## never its mipmaps or linear filter, so solid stays solid and nothing shows through). No build at all, and the same art as the rebuilt frame
+## (a synchronous rebuild of one frame takes up to 41 ms; the pixel-art frame is other art: .plan/g13/run/evidence/s1/fx37-cost.log).
+static func _ff_stand_in(tex: Texture2D) -> Dictionary:
+	var t: Texture2D = (tex as CanvasTexture).diffuse_texture if tex is CanvasTexture else tex
+	return {"texture": t, "size": tex.get_size()}
+
+
+## A local point moved onto the screen's pixel grid (the view's position is whole pixels: see _fit).
+func _on_grid(p: Vector2) -> Vector2:
+	return (p * _scale).round() / _scale
+
+
+func _blit(pic: Dictionary, mod: Color) -> void:
+	var sz: Vector2 = pic.size
+	if bool(pic.flip):
+		draw_texture_rect(pic.texture, Rect2(pic.at + Vector2(sz.x, 0.0), Vector2(-sz.x, sz.y)), false, mod)
+	else:
+		draw_texture_rect(pic.texture, Rect2(pic.at, sz), false, mod)
+
+
+## B-077: the picture of `slot` as _draw_unit draws it: floor_pictures of the unit's sprite at its anchor, plus "sprite" (ArtCatalog.entity_sprite's
+## dict), "anchor" and "hd" (the source is the hi-def frame). {} without a picture. Draws nothing.
+## B-080 `live`: as _draw_unit draws it this frame (floor_pictures `live`).
+func unit_pictures(slot: Dictionary, live := false) -> Dictionary:
+	var u: Dictionary = slot.unit
+	var cell: Vector2 = slot.cell
+	var col: Color = mv.team_color(int(slot.side)) if mv is Object and mv.has_method("team_color") else Color(0.5, 0.7, 0.9)
+	var proxy := {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": float(slot.facing),
+		"moving": bool(slot.get("moving", false)), "firing": 1 if bool(slot.get("firing", false)) else 0,
+		"boring": String(slot.get("boring", ""))}
+	var spr := ArtCatalog.entity_sprite(proxy, col, _t)
+	var anchor := iso(cell.x, cell.y, float(slot.get("z", 0.0)))
+	var pics := floor_pictures(spr, anchor, live)
+	if live and not bool(slot.get("hostile", false)):
+		_ff_prefetch(slot, col)
+	if not pics.is_empty():
+		pics["sprite"] = spr
+		pics["anchor"] = anchor
+		pics["hd"] = spr.has("hd")
+	return pics
 
 
 func _draw_unit(slot: Dictionary) -> void:
 	var u: Dictionary = slot.unit
 	var cell: Vector2 = slot.cell
-	var z := float(slot.get("z", 0.0))
-	var col: Color = mv.team_color(int(slot.side)) if mv != null and mv.has_method("team_color") else Color(0.5, 0.7, 0.9)
 	var hostile := bool(slot.get("hostile", false))
-	var proxy := {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": float(slot.facing),
-		"moving": bool(slot.get("moving", false)), "firing": 1 if bool(slot.get("firing", false)) else 0,
-		"boring": String(slot.get("boring", ""))}
-	var spr := ArtCatalog.entity_sprite(proxy, col, _t)
-	var tex: Texture2D = spr.get("texture")
-	if tex == null:
+	var pics := unit_pictures(slot, true)
+	if pics.is_empty():
 		return
-	var anchor := iso(cell.x, cell.y, z)
+	var spr: Dictionary = pics.sprite
+	var tex: Texture2D = spr.texture
+	var anchor: Vector2 = pics.anchor
 	var rdrive: Dictionary = slot.get("ring", {})
 	var cut_only := false
 	if rdrive.is_empty() and not _portals.is_empty():   # G13: a machine working or waiting at a mouth is cut by the ring like one driving through it
@@ -1384,19 +1720,15 @@ func _draw_unit(slot: Dictionary) -> void:
 	if bool(slot.get("ghost", false)):
 		mod = Color(1, 0.8, 0.8, 0.4)   # last known position, not a live contact
 	if not rdrive.is_empty():
-		var flipped := bool(spr.get("flip_h", false))
-		_draw_in_ring(tex, anchor + (Vector2(-off.x - tex.get_size().x, off.y) if flipped else off), flipped, mod, rdrive)
-		var s12 = spr.get("spin")
-		if s12 is Dictionary and (s12 as Dictionary).get("texture") != null:
-			_draw_in_ring(s12.texture, anchor + (s12.get("offset", Vector2.ZERO) as Vector2), false, mod, rdrive)
+		_draw_in_ring(pics.texture, pics.at, bool(pics.flip), mod, rdrive, pics.size)
+		if pics.has("spin"):
+			_draw_in_ring(pics.spin.texture, pics.spin.at, false, mod, rdrive, pics.spin.size)
 		if not cut_only:
 			return
 	if rdrive.is_empty():
-		if bool(spr.get("flip_h", false)):
-			draw_texture_rect(tex, Rect2(anchor + Vector2(-off.x, off.y), Vector2(-tex.get_size().x, tex.get_size().y)), false, mod)
-		else:
-			draw_texture(tex, anchor + off, mod)
-		_draw_spin12(spr, anchor, mod)
+		_blit(pics, mod)
+		if pics.has("spin"):
+			_blit(pics.spin, mod)
 	if hostile:
 		return
 	var hp := float(u.get("hp", 1)) / maxf(1.0, float(u.get("max_hp", 1)))
