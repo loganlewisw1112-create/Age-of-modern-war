@@ -120,11 +120,13 @@ var _entering: Array = []             # slots of vehicles that are in a link alr
 var _ring_pieces: Dictionary = {}      # key of a ring drawing -> its PortalView13.ring_pieces (see _draw_in_ring)
 var _enter_pid: Dictionary = {}        # unit id -> portal id it drives into (kept after the sim's `entered` is over, while the picture goes on)
 var _enter_go: Dictionary = {}         # unit id -> tick its drive into a mouth began (after its turn)
-var _faces: Dictionary = {}           # unit id -> the facing drawn (G13 only: vehicles turn at a rate, the sim sets it at once)
+var _faces: Dictionary = {}           # unit id -> the facing drawn (vehicles turn with their path or at a rate; the sim sets its facing at once)
 var _face_tick := -1
-var _face_goal: Dictionary = {}       # unit id -> {goal, cand, since, ufp}: the sim facing the drawn one turns toward (B-096: a short jog does not move it)
-const FACE_HOLD_ROWS := 1.25  # B-096: the sim must keep a new facing this many 45-degree-turn times (at the unit's rate) before the drawn facing follows
-const FACE_SAME := 0.1        # radians: a sim facing this close to the goal is the same heading
+var _face_goal: Dictionary = {}       # unit id -> {goal, ufp, trail, still, row, row_at}: the hull's path chord and row state (B-102; view only, never saved)
+const FACE_REACH_MAX := 1.5   # tiles: the hull points from its path this far behind its centre to this far ahead (at most HALF_LEN, B-102)
+const FACE_ROW_TICKS := 4     # a sprite row once shown is kept this many ticks (no one-frame row, B-096)
+const FACE_ROW_MARGIN := 0.12 # radians: a driving hull enters a new row only when its chord is this far inside it (a grazing jog does not flick a row)
+const FACE_STOP_TICKS := 4    # ticks without moving before a vehicle counts as stopped (then the sim's facing is the goal)
 const FACE_JUMP := 3.0        # tiles: a vehicle that moved further between two updates was placed, not driven: its facing shows at once
 const FF_BUDGET_USEC := 2000   # B-080: main-thread time a frame gives to starting floor-frame rebuilds (finished ones are always installed)
 const FF_RUNNING := 8          # rebuilds on the worker pool at once (a floor's vehicles turning together finish in about two frames)
@@ -192,6 +194,7 @@ func close() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_ff_stop(false)   # B-080: no rebuild left running on the worker pool
+		art_wait()        # B-095: nor the art decode
 
 
 ## Arm a dig tool (command card): the dig zones drop to a floor-level plan and the cursor carries the footprint.
@@ -305,27 +308,184 @@ func _load_art() -> void:
 	if _loaded:
 		return
 	_loaded = true
-	_portal13.load_art()
+	var a := _art_now()
+	if not _portal13.loaded:   # as PortalView13.load_art fills it
+		_portal13.loaded = true
+		_portal13.man = a.portal_man
+		for name in a.portal_tex:
+			_portal13.tex[name] = a.portal_tex[name]
 	var p := ART + "manifest.json"
 	if not FileAccess.file_exists(p):
 		push_warning("UnderFloorView: %s missing (run tools/art/g11_bunker.gd)" % p)
 		return
-	var man = JSON.parse_string(FileAccess.get_file_as_string(p))
-	if not (man is Dictionary):
+	if not (a.man is Dictionary):
 		return
-	for name in man.get("props", {}):
-		var rec: Dictionary = man.props[name]
-		var t := _load_tex(ART + String(rec.file))
-		if t != null:
-			_tex[name] = t
-			_props[name] = Vector2(float(rec.pivot[0]), float(rec.pivot[1]))
-	for kind in man.get("tiles", {}):
-		var arr: Array = []
-		for v in int(man.tiles[kind]):
-			var t2 := _load_tex(ART + "tiles/%s_%d.png" % [kind, v])
-			if t2 != null:
-				arr.append(t2)
-		_tiles[kind] = arr
+	for name in a.tex:
+		_tex[name] = a.tex[name]
+		_props[name] = a.props[name]
+	for kind in a.tiles:
+		_tiles[kind] = (a.tiles[kind] as Array).duplicate()
+
+
+## B-095: the view's own art (the bunker manifest's props and floor tiles, the G13 portal's props) never changes, so it is loaded once per
+## session into _art and shared by every floor view. warm_art() (the bunker switch, at match start) decodes the PNGs on the worker pool
+## (B-083 rule: the worker writes only its pre-filled result, the task id stays on the main thread and is waited exactly once); pump_art()
+## then makes their textures a few per frame within ART_BUDGET_USEC. _art_now takes what is there and finishes the rest at once: same files,
+## same decode, textures made in the same order, so the view draws the same pixels with or without the lead.
+const ART_BUDGET_USEC := 2000
+static var _art: Dictionary = {}       # finished: {man, portal_man, portal_tex, tex, props, tiles}; {} until complete
+static var _art_plan: Dictionary = {}  # {man, portal_man, files: [[path, loader fallback]], decoded: [Image or null], made: [Texture2D or null]}
+static var _art_job: Dictionary = {}   # {id, out}: the decode on the worker pool (main thread only)
+static var art_waited := 0             # decode tasks waited (tests: each exactly once)
+
+
+## Starts the decode on the worker pool (once). Main thread.
+static func warm_art() -> void:
+	if not _art.is_empty() or not _art_job.is_empty():
+		return
+	_art_begin()
+	if not _art_plan.decoded.is_empty() or _art_plan.files.is_empty():
+		return
+	var out: Array = []
+	out.resize(_art_plan.files.size())
+	var id := WorkerThreadPool.add_task(_art_decode.bind((_art_plan.files as Array).duplicate(true), out), false, "floor art")
+	_art_job = {"id": id, "out": out}
+
+
+## Once a frame (the bunker switch): when the decode is done, makes textures in file order within ART_BUDGET_USEC.
+static func pump_art() -> void:
+	if not _art.is_empty() or _art_plan.is_empty():
+		return
+	if not _art_job.is_empty():
+		if not WorkerThreadPool.is_task_completed(int(_art_job.id)):
+			return
+		art_wait()
+	if _art_plan.decoded.is_empty() and not _art_plan.files.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	while _art_plan.made.size() < _art_plan.files.size() and Time.get_ticks_usec() - t0 < ART_BUDGET_USEC:
+		_art_make()
+	if _art_plan.made.size() == _art_plan.files.size():
+		_art_finish()
+
+
+## Waits for the running decode (once) and keeps its images. Main thread; nothing is left on the worker pool after it.
+static func art_wait() -> void:
+	if _art_job.is_empty():
+		return
+	WorkerThreadPool.wait_for_task_completion(int(_art_job.id))
+	art_waited += 1
+	_art_plan.decoded = _art_job.out
+	_art_job = {}
+
+
+## Tests: forget the art (a running decode is waited first).
+static func art_reset() -> void:
+	art_wait()
+	_art = {}
+	_art_plan = {}
+
+
+## The finished art, made at once from whatever the lead got done (the decode here when it never started).
+static func _art_now() -> Dictionary:
+	if _art.is_empty():
+		_art_begin()
+		art_wait()
+		if _art_plan.decoded.is_empty() and not _art_plan.files.is_empty():
+			var out: Array = []
+			out.resize(_art_plan.files.size())
+			_art_decode(_art_plan.files, out)
+			_art_plan.decoded = out
+		while _art_plan.made.size() < _art_plan.files.size():
+			_art_make()
+		_art_finish()
+	return _art
+
+
+## Both manifests and the files they name, in the order the old loader made them: portal props, bunker props, tiles. Main thread.
+static func _art_begin() -> void:
+	if not _art_plan.is_empty():
+		return
+	var pman = null
+	if FileAccess.file_exists(PortalView13.DIR + "manifest.json"):
+		pman = JSON.parse_string(FileAccess.get_file_as_string(PortalView13.DIR + "manifest.json"))
+	var man = null
+	if FileAccess.file_exists(ART + "manifest.json"):
+		man = JSON.parse_string(FileAccess.get_file_as_string(ART + "manifest.json"))
+	var files: Array = []
+	if pman is Dictionary:
+		for name in pman.get("props", {}):
+			files.append([PortalView13.DIR + String(pman.props[name].file), false])   # PortalView13._load_tex: raw PNG only
+	if man is Dictionary:
+		for name in man.get("props", {}):
+			files.append([ART + String(man.props[name].file), true])
+		for kind in man.get("tiles", {}):
+			for v in int(man.tiles[kind]):
+				files.append([ART + "tiles/%s_%d.png" % [kind, v], true])
+	_art_plan = {"man": man, "portal_man": pman, "files": files, "decoded": [], "made": []}
+
+
+## Worker thread (or main, with no lead): writes only out's pre-filled slots.
+static func _art_decode(files: Array, out: Array) -> void:
+	for i in files.size():
+		out[i] = _png(String(files[i][0]))
+
+
+## The decode of _load_tex and PortalView13._load_tex: the file's PNG as an Image, or null. Touches nothing shared.
+static func _png(path: String) -> Image:
+	if not FileAccess.file_exists(path):
+		return null
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var im := Image.new()
+	if not bytes.is_empty() and im.load_png_from_buffer(bytes) == OK:
+		return im
+	return null
+
+
+## The texture of the next file, as _load_tex makes it (an imported texture when there is no raw PNG and the loader may fall back). Main thread.
+static func _art_make() -> void:
+	var i: int = _art_plan.made.size()
+	var f: Array = _art_plan.files[i]
+	var im = _art_plan.decoded[i]
+	var t: Texture2D = null
+	if im is Image:
+		t = ImageTexture.create_from_image(im)
+	elif bool(f[1]) and ResourceLoader.exists(String(f[0])):
+		var r = load(String(f[0]))
+		if r is Texture2D:
+			t = r
+	_art_plan.decoded[i] = null
+	_art_plan.made.append(t)
+
+
+static func _art_finish() -> void:
+	var made: Array = _art_plan.made
+	var a := {"man": _art_plan.man, "portal_man": {}, "portal_tex": {}, "tex": {}, "props": {}, "tiles": {}}
+	var i := 0
+	var pman = _art_plan.portal_man
+	if pman is Dictionary:
+		a.portal_man = pman.get("props", {})
+		for name in a.portal_man:
+			if made[i] != null:
+				a.portal_tex[name] = made[i]
+			i += 1
+	var man = _art_plan.man
+	if man is Dictionary:
+		for name in man.get("props", {}):
+			var rec: Dictionary = man.props[name]
+			if made[i] != null:
+				a.tex[name] = made[i]
+				a.props[name] = Vector2(float(rec.pivot[0]), float(rec.pivot[1]))
+			i += 1
+		for kind in man.get("tiles", {}):
+			var arr: Array = []
+			for v in int(man.tiles[kind]):
+				if made[i] != null:
+					arr.append(made[i])
+				i += 1
+			a.tiles[kind] = arr
+	_art = a
+	_art_plan = {}
 
 
 static func _load_tex(path: String) -> Texture2D:
@@ -519,10 +679,14 @@ func _floor_unit(floor: Dictionary, id: int) -> Dictionary:
 	return {}
 
 
-## A vehicle's drawn facing turns toward the sim's at the rate of its size (Trips13.turn_rate), by game time. The sim sets its facing to each waypoint's
-## heading at once (G12 `_walk`), so the facing it turns toward is `_held_facing`: a heading that lasts only a moment (a side step's diagonal) never turns it.
-## First sight, a placement and a load show the facing at once. `g13`: work posts, the eye (B-079) and trips (their own facings) apply; a G12 match eases
-## the vehicles on its floor the same way and keeps its borers' post facing as it was. Infantry are not drawn from here.
+## A vehicle's drawn facing (B-102). The sim sets its facing to each waypoint's heading at once (G12 `_walk`), so a driving hull follows its own path
+## instead: it points along the chord from its path `_reach` behind its centre (where it drove) to `_reach` ahead (its order's path), as a vehicle whose
+## ends ride on its path. A turn turns the hull with the path (from before the corner to after it, never more than 45 degrees off), and waypoint wobble
+## and a sub-tile jog average out over the chord, by distance, not time. Stopped (FACE_STOP_TICKS), on a trip (its own facings), at a work post or
+## working the eye (B-079) it turns toward that facing at its size's rate (Trips13.turn_rate). Rows change one at a time and each is kept FACE_ROW_TICKS
+## (`_row_step`). First sight, a placement and a load show the facing at once. `g13` false: a G12 match, same rules, its borers' post facing as it was.
+## Infantry are not drawn from here.
+const FACE_STEP_MAX := PI * 0.25 - 0.01   # radians an update may turn at most: never two rows at once
 func _update_faces(w, g13: bool) -> void:
 	if w == null:
 		_faces.clear()
@@ -531,7 +695,8 @@ func _update_faces(w, g13: bool) -> void:
 	if _face_tick >= 0 and w.tick < _face_tick:   # a load or a rewind: nothing drawn before it holds
 		_faces.clear()
 		_face_goal.clear()
-	var dt := 0.0 if _face_tick < 0 or w.tick < _face_tick else float(w.tick - _face_tick) * SimWorld.DT
+	var ticks: int = 0 if _face_tick < 0 or w.tick < _face_tick else int(w.tick) - _face_tick
+	var dt := float(ticks) * SimWorld.DT
 	_face_tick = w.tick
 	var seen := {}
 	var posts := borer_posts(current_floor())   # a machine at its work post turns to the post's facing, never snaps to it
@@ -540,12 +705,13 @@ func _update_faces(w, g13: bool) -> void:
 		var id := int(u.id)
 		if posts.has(id) and not g13:
 			continue
-		var sim := float(u.get("ufacing", PI * 0.25))
-		if not in_trip.has(id):
-			sim = _held_facing(id, u, w.tick)
-		var target := float(posts[id].facing) if posts.has(id) else (_eye_facing(u, sim) if g13 else sim)
 		seen[id] = true
-		_faces[id] = PortalView13.turn_toward(float(_faces.get(id, target)), target, Trips13.turn_rate(u) * dt)
+		var g := _hull_goal(id, u, ticks, w.tick)
+		var base := float(u.get("ufacing", PI * 0.25)) if in_trip.has(id) else float(g.goal)
+		var target := float(posts[id].facing) if posts.has(id) else (_eye_facing(u, base) if g13 else base)
+		var drive := bool(g.driving) and not in_trip.has(id) and not posts.has(id) and target == base
+		var step := 0.0 if ticks == 0 else (FACE_STEP_MAX if drive else minf(Trips13.turn_rate(u) * dt, FACE_STEP_MAX))
+		_faces[id] = _row_step(g, float(_faces.get(id, target)), target, step, drive, w.tick)
 	for slot in _entering:
 		var id2 := int(slot.unit.id)
 		seen[id2] = true
@@ -559,33 +725,101 @@ func _update_faces(w, g13: bool) -> void:
 			_face_goal.erase(id)
 
 
-## B-096: the sim facing `u`'s drawn facing turns toward. A new heading becomes the goal once it has lasted FACE_HOLD_ROWS of the time the vehicle needs to turn
-## one 45-degree row; a heading near the goal, or back at the one before the goal, follows at once. A vehicle first seen or found far from where it was is placed: its drawn facing is dropped,
-## so the caller shows the sim's at once.
-func _held_facing(id: int, u: Dictionary, tick: int) -> float:
+## B-102: `u`'s hull state after `ticks` more ticks: {goal: the facing it turns toward, driving: true while it follows its path chord}. Driving, the goal is
+## the chord from its trail `_reach` behind to its order's path `_reach` ahead; stopped for FACE_STOP_TICKS, the sim's facing (and the trail starts again).
+## A one-tick pause keeps the chord. A vehicle first seen or found far from where it was is placed: its drawn facing is dropped, so the caller shows it at once.
+func _hull_goal(id: int, u: Dictionary, ticks: int, tick: int) -> Dictionary:
 	var raw := float(u.get("ufacing", PI * 0.25))
 	var at := Vector2(u.get("ufp", Vector2.ZERO))
 	var g: Dictionary = _face_goal.get(id, {})
 	if g.is_empty() or at.distance_to(Vector2(g.ufp)) > FACE_JUMP:
 		_faces.erase(id)
-		_face_goal[id] = {"goal": raw, "prev": raw, "cand": raw, "since": tick, "ufp": at}
-		return raw
+		g = {"goal": raw, "ufp": at, "trail": [at], "still": FACE_STOP_TICKS, "row_at": tick, "driving": false}
+		_face_goal[id] = g
+		return g
+	if ticks <= 0:
+		return g
+	var moved := at.distance_to(Vector2(g.ufp)) > 0.0001
 	g.ufp = at
-	if absf(angle_difference(raw, float(g.goal))) <= FACE_SAME or absf(angle_difference(raw, float(g.prev))) <= FACE_SAME:
-		if absf(angle_difference(raw, float(g.goal))) > FACE_SAME:
-			g.prev = g.goal   # the jog is over: back to the heading before it at once, and the jog's heading is the one a new jog must outlast
+	g.still = 0 if moved else int(g.still) + ticks
+	if int(g.still) >= FACE_STOP_TICKS:
+		g.trail = [at]
 		g.goal = raw
-		g.cand = raw
-		g.since = tick
-	else:
-		if absf(angle_difference(raw, float(g.cand))) > FACE_SAME:
-			g.cand = raw
-			g.since = tick
-		var hold := FACE_HOLD_ROWS * (PI * 0.25) / Trips13.turn_rate(u)
-		if float(tick - int(g.since)) * SimWorld.DT >= hold:
-			g.prev = g.goal
-			g.goal = g.cand
-	return float(g.goal)
+		g.driving = false
+		return g
+	if moved:
+		var reach := _reach(u)
+		g.trail = _trail_trim((g.trail as Array) + [at], reach)
+		var chord := _path_ahead(u, at, reach) - _trail_back(g.trail, reach)
+		if chord.length() > 0.01:
+			g.goal = chord.angle()
+			g.driving = true
+	return g
+
+
+## Tiles from a vehicle's centre to the path points its hull points between: its half length, at most FACE_REACH_MAX.
+func _reach(u: Dictionary) -> float:
+	return minf(Trips13.half_len(u), FACE_REACH_MAX)
+
+
+## The point `reach` tiles back along `trail` (oldest first, the newest is the vehicle); its oldest point when the trail is shorter.
+static func _trail_back(trail: Array, reach: float) -> Vector2:
+	var p: Vector2 = trail.back()
+	var left := reach
+	for i in range(trail.size() - 2, -1, -1):
+		var q: Vector2 = trail[i]
+		if p.distance_to(q) >= left:
+			return p.move_toward(q, left)
+		left -= p.distance_to(q)
+		p = q
+	return p
+
+
+## `trail` without the points older than the one `reach` tiles back.
+static func _trail_trim(trail: Array, reach: float) -> Array:
+	var left := reach
+	for i in range(trail.size() - 1, 0, -1):
+		left -= (trail[i] as Vector2).distance_to(trail[i - 1])
+		if left <= 0.0:
+			return trail.slice(i - 1)
+	return trail
+
+
+## The point `reach` tiles ahead of `at` along `u`'s order path (sim waypoints, read only); its last waypoint when the path is shorter, `at` with none.
+static func _path_ahead(u: Dictionary, at: Vector2, reach: float) -> Vector2:
+	var p := at
+	var left := reach
+	for q in (u.get("uorder", {}) as Dictionary).get("path", []):
+		if not (q is Vector2 or q is Vector2i):
+			break
+		var q2 := Vector2(q)
+		if p.distance_to(q2) >= left:
+			return p.move_toward(q2, left)
+		left -= p.distance_to(q2)
+		p = q2
+	return p
+
+
+## One update of a drawn facing from `cur` toward `target` by at most `step`. The sprite row (`_face_row`) changes only one at a time, not within
+## FACE_ROW_TICKS of the last change (B-096: no one-frame row), and for a driving hull only when the target is FACE_ROW_MARGIN inside the new row;
+## otherwise the facing stops at the edge of its row.
+func _row_step(g: Dictionary, cur: float, target: float, step: float, drive: bool, tick: int) -> float:
+	var next := PortalView13.turn_toward(cur, target, step)
+	var row := _face_row(cur)
+	if _face_row(next) == row:
+		return next
+	var held := tick - int(g.get("row_at", tick - FACE_ROW_TICKS)) < FACE_ROW_TICKS
+	var grazes := drive and _face_row(PortalView13.turn_toward(target, cur, FACE_ROW_MARGIN)) == row
+	if held or grazes:
+		var centre := roundf(cur / (PI * 0.25)) * PI * 0.25
+		return wrapf(centre + signf(angle_difference(cur, next)) * (PI * 0.125 - 0.001), -PI, PI)
+	g.row_at = tick
+	return next
+
+
+## The sprite row of world facing `f` before the camera's shift (ArtCatalog.facing_index rounds the same 45-degree steps).
+static func _face_row(f: float) -> int:
+	return posmod(int(roundf(f / (PI * 0.25))), 8)
 
 
 ## Unit ids with a link trip going (their facings are the trip's own).

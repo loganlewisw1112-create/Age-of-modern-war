@@ -11,6 +11,9 @@ signal view_changed(view: String)   # "surface" | "bunker"
 const UnderFloorView = preload("res://presentation/view/under_floor_view.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
+const PREFETCH_EVERY := 30   # B-095: process frames between two looks for bunker units whose sheets are not loaded yet
 
 var match_view = null
 var player_fid := 0
@@ -19,6 +22,12 @@ var floor_view: Node2D
 var _layer: CanvasLayer
 var _last_floor: Dictionary = {}   # entrance id -> last viewed floor index
 var _last_bunker := -1             # G13 (C13): the entrance id of the bunker screen used last; B opens it again
+var _pf_frame := 0
+var prefetch_calls := 0            # B-095: prefetch_bunkers calls (tests)
+var _icons: Array = []             # B-095: icon ids the bunker screen shows, made one a frame on the surface
+var _icons_seen: Dictionary = {}
+var _warm: Array = []              # B-095: [proxy, team colour] of bunker units whose first floor picture is made ahead, one a frame
+var _warm_seen: Dictionary = {}    # def|facing row|colour -> true
 
 
 func _ready() -> void:
@@ -38,6 +47,57 @@ func _ready() -> void:
 func bind_match_view(mv, fid: int) -> void:
 	match_view = mv
 	player_fid = fid
+	UnderFloorView.warm_art()   # B-095: the bunker screen's own art decodes on the worker pool from match start
+	prefetch_bunkers()
+
+
+## B-095: the first entry to a floor decoded every sheet its units draw with (and the screen's art) on the main thread. From match start the
+## sheets of every unit in the player's bunkers and on their lifts (units being lowered) are requested ahead on the worker pool, again every
+## PREFETCH_EVERY frames while on the surface; ArtCatalog.prefetch_units skips files loaded or requested and keeps at most PF_MAX running.
+## A draw before a decode lands waits for it or loads the file itself: the same bytes either way. Returns the units looked at.
+func prefetch_bunkers() -> int:
+	var w: SimWorld = match_view.get("_world") if match_view != null else null
+	if w == null:
+		return 0
+	prefetch_calls += 1
+	var units: Array = []
+	for e in w.buildings_of(player_fid, Understrike11.ENTRANCE):
+		units.append_array(Floor11.bunker_units(e))
+		units.append_array(e.get("understrike_lift", {}).get("units", []))
+	ArtCatalog.prefetch_units(units)
+	if _icons_seen.is_empty():   # the bunker card's own icons (drawn from the bunker art)
+		var icons: Dictionary = ArtCatalog.manifest().get("icons", {})
+		for id in icons:
+			var rel = icons[id].get("file") if icons[id] is Dictionary else icons[id]
+			if rel is String and String(rel).begins_with(UnderFloorView.ART):
+				_queue_icon(String(id))
+	for u in units:
+		_queue_icon(String(u.get("def", "")))
+		_queue_warm(u)
+	return units.size()
+
+
+## B-095: a parked unit's picture as the floor view asks for it (UnderFloorView.unit_pictures' proxy, standing still): made ahead with
+## ArtCatalog.entity_sprite itself, so the team-tinted sheet, the hi-def frame and its build-ahead rows and the spin frame are the cached ones
+## the floor's first draw then takes. Surface only, one unit a frame.
+func _queue_warm(u: Dictionary) -> void:
+	if not (match_view is Object and match_view.has_method("team_color")) or not ArtCatalog.manifest().get("vehicles", {}).has(String(u.get("def", ""))) \
+			and not ArtCatalog.manifest().get("infantry", {}).has(String(u.get("def", ""))):
+		return
+	var col: Color = match_view.team_color(int(u.get("owner", player_fid)))
+	var face := float(u.get("ufacing", u.get("facing", 0.0)))
+	var key := "%s|%d|%s" % [String(u.def), ArtCatalog.facing_index(face), col.to_html()]
+	if _warm_seen.has(key) or _warm_seen.size() >= 512:
+		return
+	_warm_seen[key] = true
+	_warm.append([{"id": int(u.get("id", 0)), "def": String(u.def), "kind": "unit", "facing": face, "moving": false, "firing": 0, "boring": ""}, col])
+
+
+## B-095: the icons are made ahead with ArtCatalog.icon itself (the texture the HUD then takes from its cache), one a frame.
+func _queue_icon(id: String) -> void:
+	if id != "" and not _icons_seen.has(id):
+		_icons_seen[id] = true
+		_icons.append(id)
 
 
 func active() -> bool:
@@ -154,6 +214,17 @@ func debug_enter(bunker_id: int) -> void:   # main.gd --debug-select=bunker_view
 
 
 func _process(_delta: float) -> void:
+	UnderFloorView.pump_art()
+	if not active():
+		_pf_frame += 1
+		if _pf_frame >= PREFETCH_EVERY:
+			_pf_frame = 0
+			prefetch_bunkers()
+		elif not _warm.is_empty():
+			var q: Array = _warm.pop_front()
+			ArtCatalog.entity_sprite(q[0], q[1], 0.0)
+		elif not _icons.is_empty():
+			ArtCatalog.icon(String(_icons.pop_front()))
 	if active():
 		_sync_rect()
 		if floor_view.entrance().is_empty():   # the entrance was destroyed while we were underground
