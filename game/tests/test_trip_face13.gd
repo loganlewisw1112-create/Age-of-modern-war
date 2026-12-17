@@ -158,3 +158,85 @@ func test_b118_a_vehicle_in_the_ring_keeps_the_trips_facing() -> void:
 	check(absf(absf(angle_difference(PI * 0.5, float(film[0].drawn))) - rate) < 0.02, "in the ring: turns at the trip's rate, not with its path (%.3f, rate %.3f)"
 		% [film[0].drawn, rate])
 	fx.view.free()
+
+
+## B-123: the drive along `head` then a stop with the order kept (way blocked, a lift or queue wait, a make-way stop), once as a trip vehicle and once
+## as a plain one (parked facing 0), the view updated every `per` ticks; the path's second leg turns `turn` from the first `corner` tiles out. {trip, plain}.
+func _stop_films(head: float, corner: float, turn: float, per: int, drive: int, stand: int) -> Dictionary:
+	var out := {}
+	for trip in [true, false]:
+		var at := Vector2(4.0, 3.0)
+		var fx := _fixture("ifv", at, 0.0, "to_portal")   # parked facing 0: the drive along `head` starts from row 0
+		if fx.is_empty():
+			return {}
+		if not trip:
+			fx.w.sys_state.network13.trips.clear()
+		var p1 := at + Vector2.from_angle(head) * corner
+		fx.unit.uorder = {"type": "move", "path": [p1, p1 + Vector2.from_angle(head + turn) * 4.0], "net13_trip": TRIP_ID}
+		var film: Array = []
+		_run(fx, drive, per, IFV_SPEED, film)
+		var moving := film.size()
+		_run(fx, stand, per, 0.0, film)   # stopped, its order kept
+		out["trip" if trip else "plain"] = {"film": film, "moving": moving, "sim": float(fx.unit.ufacing), "order": fx.unit.has("uorder")}
+		fx.view.free()
+	return out
+
+
+static func _rows(film: Array) -> Array:
+	var out := []
+	for f in film:
+		out.append("%.3f/r%d" % [f.drawn, _face_row(float(f.drawn))])
+	return out
+
+
+static func _face_row(f: float) -> int:
+	return posmod(int(roundf(f / (PI * 0.25))), 8)
+
+
+## reva15's probe (A-code-15 F1): an IFV drives along 0.40 rad (0.0073 inside row 1, less than FACE_ROW_MARGIN), its hull held at the row 0/1 edge,
+## then stops mid-path with its order kept. As a trip vehicle it keeps its row, exactly as a plain vehicle does (B-111): no row pop after the stop.
+func test_b123_a_trip_vehicle_stopped_with_its_order_keeps_its_row() -> void:
+	for per in [1, 2, 3]:
+		var f := _stop_films(0.40, 2.5, 0.0, per, 6, 12)
+		if not check(not f.is_empty(), "fixture"):
+			return
+		check(bool(f.trip.order) and bool(f.plain.order), "at %dx: both keep their order while stopped" % per)
+		var trip_rows := _rows(f.trip.film)
+		var plain_rows := _rows(f.plain.film)
+		print("B123 stop at %dx: trip=%s plain=%s" % [per, str(trip_rows), str(plain_rows)])
+		check(trip_rows == plain_rows, "at %dx: the stopped trip vehicle is drawn as a plain one %s vs %s" % [per, str(trip_rows), str(plain_rows)])
+		var last_row := _face_row(float(f.trip.film[int(f.trip.moving) - 1].drawn))
+		for i in range(int(f.trip.moving), f.trip.film.size()):
+			check(_face_row(float(f.trip.film[i].drawn)) == last_row, "at %dx: no row change after the stop (update %d: %s)" % [per, i, trip_rows[i]])
+
+
+## Stopped just past a corner (0 then 1.0 rad, well inside row 1) with its order kept, the hull still on its chord: it eases to the sim's facing (the
+## stopped goal), with the dwell and the margin, as a plain vehicle does, and ends on it.
+func test_b123_a_trip_vehicle_stopped_past_a_corner_eases_to_the_sim_facing() -> void:
+	for per in [1, 2, 3]:
+		var f := _stop_films(0.0, 1.0, 1.0, per, 6, 30)
+		if not check(not f.is_empty(), "fixture"):
+			return
+		var trip_rows := _rows(f.trip.film)
+		var plain_rows := _rows(f.plain.film)
+		print("B123 corner at %dx: trip=%s plain=%s sim=%.3f" % [per, str(trip_rows), str(plain_rows), float(f.trip.sim)])
+		check(trip_rows == plain_rows, "at %dx: drawn as a plain vehicle %s vs %s" % [per, str(trip_rows), str(plain_rows)])
+		var end := float(f.trip.film.back().drawn)
+		check(absf(angle_difference(end, float(f.trip.sim))) < 0.01, "at %dx: ends on the sim's facing (%.3f vs %.3f)" % [per, end, float(f.trip.sim)])
+
+
+## A-code-15 F4: a to_bay vehicle reaching its bay. The floor walk (UnderstrikeFloor11.tick) runs before Network13.tick in SimWorld.step, so the step
+## that ends its order also ends its trip: no view update ever sees it on its trip without its order (which would be the trip's rule, not sticky).
+func test_b123_a_trip_ends_in_the_step_its_order_ends() -> void:
+	var fx := _fixture("ifv", Vector2(4.0, 3.0), 0.40, "to_bay")
+	if not check(not fx.is_empty(), "fixture"):
+		return
+	var e: Dictionary = fx.w.entities[int(fx.view.entrance_id)]
+	var trip: Dictionary = fx.w.sys_state.network13.trips[TRIP_ID]
+	trip.to = int(e.id)
+	var p := Vector2(4.1, 3.0)
+	fx.unit.uorder = {"type": "move", "floor_id": int(Floor11.floor_of(e, fx.unit).id), "target": p, "path": [p], "phase": "final", "net13_trip": TRIP_ID}
+	fx.w.step()
+	check(not fx.unit.has("uorder"), "the walk ended its order at its bay (%s)" % str(fx.unit.get("uorder", {})))
+	check(not (fx.w.sys_state.network13.trips as Dictionary).has(TRIP_ID), "and its trip ended in the same step")
+	fx.view.free()
