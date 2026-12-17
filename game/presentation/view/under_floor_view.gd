@@ -688,7 +688,7 @@ func _floor_unit(floor: Dictionary, id: int) -> Dictionary:
 ## A vehicle's drawn facing (B-102). The sim sets its facing to each waypoint's heading at once (G12 `_walk`), so a driving hull follows its own path
 ## instead: it points along the chord from its path `_reach` behind its centre (where it drove) to `_reach` ahead (its order's path), as a vehicle whose
 ## ends ride on its path. A turn turns the hull with the path (from before the corner to after it, never more than 45 degrees off), and waypoint wobble
-## and a sub-tile jog average out over the chord, by distance, not time. Stopped (FACE_STOP_TICKS), on a trip (its own facings), at a work post or
+## and a sub-tile jog average out over the chord, by distance, not time. Stopped (FACE_STOP_TICKS), on a trip and not driving its path (its own facings, B-118), at a work post or
 ## working the eye (B-079) it turns toward that facing at its size's rate (Trips13.turn_rate). Rows change one at a time and each is kept FACE_ROW_TICKS
 ## (`_row_step`). B-110: the sim drives at full speed from its first tick, whatever the hull's facing, so a driving hull more than 45 degrees off its
 ## travel (a start or a redirect with the path behind it, a corner sharper than 90 degrees) skips the dwell and the margin and turns as fast as it drives:
@@ -717,9 +717,10 @@ func _update_faces(w, g13: bool) -> void:
 			continue
 		seen[id] = true
 		var g := _hull_goal(id, u, ticks, w.tick)
-		var base := float(u.get("ufacing", PI * 0.25)) if in_trip.has(id) else float(g.goal)
+		var own := not in_trip.has(id) or _trip_drive(id, u, g)   # B-118: a trip vehicle driving its floor path has its own hull too
+		var base := float(g.goal) if own else float(u.get("ufacing", PI * 0.25))
 		var target := float(posts[id].facing) if posts.has(id) else (_eye_facing(u, base) if g13 else base)
-		var plain := not in_trip.has(id) and not posts.has(id) and target == base   # its own hull: not a trip's, a post's or the eye's facing
+		var plain := own and not posts.has(id) and target == base   # its own hull: not a trip's, a post's or the eye's facing
 		var drive := bool(g.driving) and plain
 		var cur := float(_faces.get(id, target))
 		var step := 0.0 if ticks == 0 else (FACE_STEP_MAX if drive else minf(Trips13.turn_rate(u) * dt, FACE_STEP_MAX))
@@ -883,6 +884,13 @@ func _trip_units(w) -> Dictionary:
 		var t: Dictionary = net.trips[tid]
 		out[int(t.get("unit_id", (t.get("unit", {}) as Dictionary).get("id", -1)))] = true
 	return out
+
+
+## B-118: true while trip vehicle `u` (hull state `g`) drives an order on this floor (from its bay to the staging point or the eye, from the eye to its bay
+## or the lift): the sim drives it at full speed from its first tick, so its hull follows its path as any vehicle's (B-102, B-110). Its trip's own
+## facings stay the trip's: the turn on the spot at the staging point (no order), the drive out of the ring (_ring, its order held) and into it (_entering).
+func _trip_drive(id: int, u: Dictionary, g: Dictionary) -> bool:
+	return bool(g.driving) and u.has("uorder") and not _ring.has(id)
 
 
 ## B-079: the facing a vehicle not at a work post turns toward. A Leviathan or Atlas that works a portal's link (its job, or an order to that eye) and is inside
