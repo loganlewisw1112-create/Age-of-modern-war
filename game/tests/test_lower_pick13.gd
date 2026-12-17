@@ -6,12 +6,20 @@ extends "res://tests/test_base.gd"
 const Understrike = preload("res://sim/systems/understrike11.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const HudDefault = preload("res://presentation/hud/hud.gd")
+const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
+const HudTheme = preload("res://presentation/hud/hud_theme.gd")
 const TANK := "a_mb_delver"   # a one-bay vehicle
 
 
 class StubMV extends Node:
+	signal world_events(events)
 	var _world: SimWorld = null
 	var player_fid := 0
+	var paused := false
+	var speed := 1.0
+	var under_switch = null
+	func issue(_cmd: Dictionary) -> void:
+		pass
 
 
 ## A bunker with two floors, an idle friendly vehicle next to its door, and `parked` vehicles on B1.
@@ -113,4 +121,80 @@ func test_a_shared_reason_is_stated_once() -> void:
 		_free(hud)
 		return
 	check_eq(hud.lower_refusal(s.e), "Move an idle friendly ground vehicle near the entrance.", "no vehicle near: one plain reason")
+	_free(hud)
+
+
+## B-121: the real surface card (entrance selected, bunker screen closed), built and refreshed as the game does. Returns the lift button's record.
+func _surface_lift(hud: Object, e: Dictionary, w: SimWorld) -> Dictionary:
+	hud.layer = ScaledLayer.new()
+	hud.add_child(hud.layer)
+	hud.layer.root.theme = HudTheme.make_theme()
+	hud._build_ui()
+	hud._clear_card()
+	hud._rebuild_card("building", [e])
+	hud._update_card_state("building", [e], w)
+	for rec in hud._card_buttons:
+		if rec.get("kind", "") == "understrike_action" and String(rec.cmd.get("type", "")) == "understrike_lift":
+			return rec
+	return {}
+
+
+func _far_vehicles(w: SimWorld, e: Dictionary) -> void:
+	for u in w.units_of(0):
+		if String(u.def) == TANK:
+			u.pos = Vector2(e.pos) + Vector2(80.0, 80.0)
+
+
+func test_surface_card_names_every_floor_when_none_is_free() -> void:
+	var s := _scene(true, 1)
+	var w: SimWorld = s.w
+	Understrike.park_practice_vehicle(w, s.e, s.e.understrike_floors[1], TANK)
+	var hud := _hud(w)
+	var rec := _surface_lift(hud, s.e, w)
+	if check(not rec.is_empty(), "the surface card has the lift button"):
+		var tip := String(rec.btn.tooltip_text)
+		check(rec.btn.disabled, "no free floor: the button is greyed")
+		check(tip.contains("No floor can take them.") and tip.contains("B1:") and tip.contains("B2:"), "the tooltip names every floor: %s" % tip)
+		check(not tip.contains("Floor B2 ·"), "no lone 'Floor Bn' line: %s" % tip)
+		check_eq(String(rec.reason), hud.lower_refusal(s.e), "the card's reason is lower_refusal's")
+		check_eq(hud._hint.text.contains("B2:") or hud._hint.text == "", true, "the hint line is never a one-floor reason")
+	_free(hud)
+
+
+func test_surface_card_gives_one_shared_reason() -> void:
+	var s := _scene(true, 0)
+	var w: SimWorld = s.w
+	_far_vehicles(w, s.e)
+	var hud := _hud(w)
+	var rec := _surface_lift(hud, s.e, w)
+	if check(not rec.is_empty(), "the surface card has the lift button"):
+		check(rec.btn.disabled, "no vehicle near: greyed")
+		check(String(rec.btn.tooltip_text).ends_with("Unavailable: Move an idle friendly ground vehicle near the entrance."), "one shared reason: %s" % rec.btn.tooltip_text)
+		check(not String(rec.btn.tooltip_text).contains("B1:"), "no floor list for a floor-less reason")
+	_free(hud)
+
+
+func test_surface_card_with_a_free_floor_keeps_its_line() -> void:
+	var s := _scene(true, 1)
+	var w: SimWorld = s.w
+	var hud := _hud(w)
+	var rec := _surface_lift(hud, s.e, w)
+	if check(not rec.is_empty(), "the surface card has the lift button"):
+		check(not rec.btn.disabled, "a free floor: enabled")
+		check(String(rec.btn.tooltip_text).begins_with("Floor B2 · 0 vehicles parked"), "the tooltip is unchanged: %s" % rec.btn.tooltip_text)
+	_free(hud)
+
+
+## F7: a floor holds vehicles AND none is near the entrance: the act-on-it reason leads, in the sim's own words.
+func test_no_vehicle_near_leads_when_a_floor_is_also_full() -> void:
+	var s := _scene(true, 1)
+	var w: SimWorld = s.w
+	_far_vehicles(w, s.e)
+	var hud := _hud(w)
+	var text: String = hud.lower_refusal(s.e)
+	check(text.begins_with("Move an idle friendly ground vehicle near the entrance."), "the vehicle reason leads: %s" % text)
+	check(text.contains("B1: Return the vehicles on this floor first."), "the full floor keeps the sim's words: %s" % text)
+	check(not text.contains("B2:"), "B2's reason is the lead, not repeated: %s" % text)
+	var rec := _surface_lift(hud, s.e, w)
+	check(String(rec.get("btn").tooltip_text).contains("Unavailable: Move an idle friendly ground vehicle near the entrance."), "the card leads with it too")
 	_free(hud)

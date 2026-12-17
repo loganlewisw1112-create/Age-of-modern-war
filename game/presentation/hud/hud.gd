@@ -1311,6 +1311,9 @@ func _lower_errors(w: SimWorld, entrance: Dictionary, floors: Array) -> Array:
 	return out
 
 
+const NO_VEHICLE_NEAR := "Move an idle friendly ground vehicle near the entrance."   # the sim's own words (understrike11 _lift_error)
+
+
 ## Why no floor takes the vehicles: the one reason when it is the same on every floor and names no floor, else each floor's own. "" when some floor is free.
 func lower_refusal(entrance: Dictionary) -> String:
 	var w := _world()
@@ -1326,10 +1329,14 @@ func lower_refusal(entrance: Dictionary) -> String:
 			parts.append(errors[i])
 	if parts.size() == 1 and not String(parts[0]).contains("floor"):   # a floor-less reason (power, no vehicle near) holds everywhere
 		return String(parts[0])
+	var lead := ""
+	if parts.has(NO_VEHICLE_NEAR):   # F7: the player's first move is to bring a vehicle, so that reason leads and covers the floors that give it
+		lead = NO_VEHICLE_NEAR + " "
 	var lines: Array = []
 	for i in errors.size():
-		lines.append("B%d: %s" % [i + 1, errors[i]])
-	return "No floor can take them. " + "  ".join(lines)
+		if lead == "" or errors[i] != NO_VEHICLE_NEAR:
+			lines.append("B%d: %s" % [i + 1, errors[i]])
+	return lead + "No floor can take them. " + "  ".join(lines)
 
 
 func _us_vehicle() -> int:
@@ -1791,6 +1798,10 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								btn.text = "Return Vehicle" if int(order.vehicle_id) >= 0 else "Return All Vehicles"
 							else:
 								btn.text = "Lower Nearby Vehicles"
+								var why := lower_refusal(ents[0]) if not bunker.active and reason != "" else ""
+								if why != "":   # B-121: from the surface "this floor" means nothing; say why no floor takes them
+									reason = why
+									tip = "Lower the idle vehicles near the entrance to the first free floor."
 						elif order.type == "understrike_service":
 							tip = "The powered workshop repairs parked vehicles automatically. Choose one to speed up its repair."
 							btn.visible = not floor.get("vehicles", []).is_empty()

@@ -21,6 +21,8 @@ Keys: **B** opens the bunker screen, **J** opens the Network page, **C** is Conn
 6. **Optional.** In Bunker 2, select the Atlas on B1 and press **Line Link**: it lines the link (6 ore a tile) and a lined link can
    no longer collapse. Do this after step 5, not before: a lined link would never cave in.
 
+Supply: the practice starts at 16 of 20 supply with no Logistics Depot, so it trains the one Atlas this list needs. To train more vehicles, build a Logistics Depot first (or start a skirmish with Supply cap = High); a refused order says so.
+
 What you should see throughout: every button has a tooltip; a refused order tells you why in plain words; each vehicle appears
 once on the Network page and never twice in two places.
 
