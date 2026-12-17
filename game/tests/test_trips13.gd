@@ -2393,7 +2393,7 @@ func _arrival_drive(w: SimWorld, t: Dictionary, e: Dictionary, floor: Dictionary
 
 ## B-070 (revc4 f_two_cave: 0.12 tile; A32): an arrival drives from the eye to the far bay past an IFV parked in the near bay. At every portal
 ## column it gets the best room the geometry allows (positive where any way has room), found here by a search of its own: the widest way over a
-## 0.1-tile lattice of the floor (_b070_best). No column is left out; a column with no positive way is printed for the owner's taste list (A32).
+## 0.1-tile lattice of the floor (_b070_best). No column is left out; the drive keeps min(ROOM_GAP, best) - tolerance (A33); a column with no positive way is printed for the owner's taste list.
 func test_b070_an_arrival_passes_a_parked_ifv_with_room() -> void:
 	var got := {}
 	var best := {}
@@ -2422,11 +2422,11 @@ func test_b070_an_arrival_passes_a_parked_ifv_with_room() -> void:
 	print("B070 least room to the parked IFV by portal column, drive: %s" % str(got))
 	print("B070 best room the geometry allows by portal column:       %s" % str(best))
 	for x0 in got:
-		if float(best[x0]) > 0.0:
-			check(float(got[x0]) > 0.0, "x0 %d: it passes the parked IFV with room (%.3f tiles, best %.3f)" % [x0, float(got[x0]), float(best[x0])])
-		else:
-			check(float(got[x0]) >= float(best[x0]) - B070_TOL, "x0 %d: no way has room; the drive takes the widest (%.3f, best %.3f)" % [x0,
-				float(got[x0]), float(best[x0])])
+		var want := minf(Trips13.ROOM_GAP, float(best[x0]))
+		print("B070 x0 %d: drive room %.3f, best %.3f, wanted at least %.3f" % [x0, float(got[x0]), float(best[x0]), want - B070_TOL])
+		check(float(got[x0]) >= want - B070_TOL, "x0 %d: a visible gap where the geometry allows one (%.3f tiles, best %.3f, gap %.2f)" % [x0,
+			float(got[x0]), float(best[x0]), Trips13.ROOM_GAP])
+		if float(best[x0]) <= 0.0:
 			print("B070 TASTE NOTE x0 %d: no way with room exists; the widest way touches the parked IFV by %.3f tiles" % [x0, -float(best[x0])])
 
 

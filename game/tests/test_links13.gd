@@ -3,6 +3,7 @@ extends "res://tests/test_base.gd"
 ## lining, cut, damage, reopen (blocked and collapsed), the geology refusals and saves mid-bore and mid-lining.
 
 const Understrike = preload("res://sim/systems/understrike11.gd")
+const Works = preload("res://sim/systems/understrike_works11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const SaveSystem = preload("res://sim/save_system.gd")
@@ -16,7 +17,7 @@ const ATLAS := "a_mb_atlas"
 
 ## A G13 match on an all-grass map with two of side 0's bunkers 10-16 tiles apart, each with a portal on B1:
 ## {w, a, b, pa, pb} or {} when no site fits.
-func _scene() -> Dictionary:
+func _scene(x0 := 7) -> Dictionary:
 	var w := make_world({"network13": true})
 	for i in int(w.map.w) * int(w.map.h):
 		w.map.terrain[i] = Terrain.GRASS
@@ -38,8 +39,8 @@ func _scene() -> Dictionary:
 	if b.is_empty():
 		return {}
 	w.factions[0].stock["ore"] = 5000
-	var pa := Links13.build_portal_now(w, a, a.understrike_floors[0], 7)
-	var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], 7)
+	var pa := Links13.build_portal_now(w, a, a.understrike_floors[0], x0)
+	var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], x0)
 	return {"w": w, "a": a, "b": b, "pa": pa, "pb": pb}
 
 
@@ -708,3 +709,65 @@ func test_an_arrival_waits_for_a_borer_lining_at_its_mouth_and_never_drives_thro
 	check(float(with.atlas_moved) < 0.5, "the Atlas is never moved off its work (%.2f tiles)" % float(with.atlas_moved))
 	check(bool(with.trip_done) and int(with.arrived_at) >= int(with.lined_at), "the arrival comes out once the lining is done (arrived %d, lined %d)" % [int(with.arrived_at), int(with.lined_at)])
 	check_eq(with.errors, [], "count check clean with the arrival")
+
+
+# ---------------------------------------------------------------- B-081: the last run onto the eye is along the eye's own axis
+## The north wing of portal `pid` turned into a west wing (x and y swapped), as test_trips13 `_make_west`.
+func _swap_wing(entrance: Dictionary, pid: int) -> void:
+	var work := Works.find_work(entrance.understrike_floors[0], pid)
+	var swap := func(c): return Vector2i(c.y, c.x)
+	work.origin = swap.call(work.origin)
+	work.size = swap.call(work.size)
+	work.cells = (work.cells as Array).map(swap)
+	work.doors = (work.doors as Array).map(swap)
+
+
+## Drives `def` to portal A's eye with the order the sim gives a borer or liner; the fixed-size notes of the last 1.5 tiles.
+func _eye_run(x0: int, west: bool, def: String, job: String) -> Dictionary:
+	var s := _scene(x0)
+	if s.is_empty() or int(s.pa) < 0:
+		return {"err": "no scene"}
+	var w: SimWorld = s.w
+	if west:
+		_swap_wing(s.a, int(s.pa))
+	var vid := _park(w, s.a, def)
+	var unit := Floor11.find_unit(s.a, vid)
+	if unit.is_empty():
+		return {"err": "no vehicle"}
+	var eye := Links13.eye(w, int(s.pa))
+	for i in 3:
+		w.step()   # the floor places a parked vehicle in its bay
+	if not unit.has("ufp"):
+		return {"err": "the vehicle was not placed"}
+	var perp := 1 if west else 0   # the coordinate that must stay on the eye's axis: x for a north wing, y for a west one
+	Links13._send_to_eye(w, s.a, int(s.pa), vid, job, 0)
+	var last := unit.ufp as Vector2
+	var worst_off := 0.0
+	var worst_side := 0.0
+	var near := 0
+	var ticks := 0
+	var order: Dictionary = unit.get("uorder", {})
+	while ticks < 900 and unit.has("uorder"):
+		w.step()
+		ticks += 1
+		var p := unit.ufp as Vector2
+		if p.distance_to(eye) <= 1.5:
+			near += 1
+			worst_off = maxf(worst_off, absf(p[perp] - eye[perp]))
+			worst_side = maxf(worst_side, absf(p[perp] - last[perp]))
+		last = p
+	return {"err": "", "ticks": ticks, "near": near, "off": worst_off, "side": worst_side, "end": last.distance_to(eye), "eye": eye,
+		"first": (order.get("path", []) as Array).size()}
+
+
+func test_b081_a_borer_and_a_liner_come_in_along_the_eyes_own_axis() -> void:
+	for west in [false, true]:
+		for x0 in [3, 4, 5, 6, 7, 8, 9]:
+			for pair in [[LEVIATHAN, "net13_bore"], [ATLAS, "net13_line"]]:
+				var r := _eye_run(x0, west, pair[0], pair[1])
+				var tag := "%s x0 %d %s" % ["w" if west else "n", x0, pair[0]]
+				if not check(String(r.err) == "", "%s: fixture (%s)" % [tag, r.err]):
+					continue
+				check(int(r.near) > 3 and float(r.end) <= 0.05, "%s: it reaches the eye (%d ticks, %d in the last 1.5 tiles, ends %.3f off)" % [tag, r.ticks, r.near, r.end])
+				check(float(r.off) <= 0.05, "%s: the last 1.5 tiles stay within 0.05 of the axis (worst %.3f)" % [tag, r.off])
+				check(float(r.side) <= 0.001, "%s: it never moves sideways at the eye (worst %.4f in a tick)" % [tag, r.side])

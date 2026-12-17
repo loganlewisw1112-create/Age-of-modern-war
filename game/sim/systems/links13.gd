@@ -241,8 +241,31 @@ static func _new_link(w: SimWorld, entrance: Dictionary, pid: int, to_pid: int) 
 static func _send_to_eye(w: SimWorld, entrance: Dictionary, portal_id: int, unit_id: int, job: String, link_id: int) -> void:
 	var unit := SimWorld.UnderstrikeFloor11.find_unit(entrance, unit_id)
 	var floor_id := int(_net(w).portals[portal_id].floor_id)
-	unit.uorder = {"type": "move", "floor_id": floor_id, "target": eye(w, portal_id), "path": [], "phase": "plan", job: link_id}
+	var goal := eye(w, portal_id)
+	unit.uorder = {"type": "move", "floor_id": floor_id, "target": goal, "path": [], "phase": "plan", job: link_id}
+	var path := _eye_path(w, entrance, portal_id, unit)
+	if not path.is_empty():
+		unit.uorder.path = path
+		unit.uorder.phase = "final"
 	U._track(w, entrance)
+
+
+## B-081: a machine already on the portal's floor comes in along the eye's own axis: the floor path to the staging point on
+## that axis (Trips13.approach_point, as a trip drives), then one straight run onto the eye. [] = plan it the plain way
+## (another floor, already at the eye, or no clean route to the staging point).
+static func _eye_path(w: SimWorld, entrance: Dictionary, portal_id: int, unit: Dictionary) -> Array:
+	var floor := _portal_floor(w, portal_id)
+	var goal := eye(w, portal_id)
+	if floor.is_empty() or not unit.has("ufp") or int(SimWorld.UnderstrikeFloor11.floor_of(entrance, unit).get("id", -1)) != int(floor.id):
+		return []
+	if (unit.ufp as Vector2).distance_to(goal) <= AT_EYE:
+		return []
+	var stage: Vector2 = SimWorld.Network13.Trips13.approach_point(w, portal_id, unit)
+	var path: Array = SimWorld.UnderstrikeFloor11.find_path(floor, unit.ufp, stage, true)
+	if path.is_empty() or not (path.back() as Vector2).is_equal_approx(stage):
+		return []
+	path.append(goal)
+	return path
 
 
 ## A borer whose job is over drives back to its bay (no net13 key).

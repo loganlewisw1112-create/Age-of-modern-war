@@ -1598,6 +1598,7 @@ static func _to_bay(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: 
 		_release(w, trip, entrance)
 
 
+## B-073 (A33): the shortest way whose least room is at least ROOM_GAP; else the widest way.
 ## B-070 (A32): the drive from the eye of `end` to `target` on `floor` past the vehicles standing still there, computed once when the vehicle
 ## comes out. [] when the floor's own path keeps clear of them (the order plans it as usual). Else a search over a graph of the eye, the target,
 ## points along the door (in the chamber, on the hall wall, just inside the hall) and two rings of points around each still vehicle, joined by the
@@ -1611,13 +1612,13 @@ static func _clear_drive(w: SimWorld, floor: Dictionary, unit: Dictionary, end: 
 			still.append(v)
 	var plain := Floor11.find_path(floor, eye, target, true)
 	var room := _room([eye] + plain, still, unit)
-	if room >= 0.0 or plain.is_empty():
+	if room >= ROOM_GAP or plain.is_empty():
 		return []
 	var g := Floor11._grid(floor)
 	var side := 0.5 * float(_bays(unit)) + 0.1   # the hull's half width and a margin: how far inside a door end its centre crosses the wall
 	var nodes := _drive_nodes(w, floor, g, unit, end, target, still, side)
 	var legs := {}
-	var way := _shortest_way(nodes, legs, g, Floor11.locked(floor), still, unit, side, 0.0)
+	var way := _shortest_way(nodes, legs, g, Floor11.locked(floor), still, unit, side, ROOM_GAP, true)
 	if way.is_empty():
 		var widest := _widest_room(nodes, legs, g, Floor11.locked(floor), still, unit, side)
 		if widest > room + 0.001:
@@ -1628,6 +1629,7 @@ static func _clear_drive(w: SimWorld, floor: Dictionary, unit: Dictionary, end: 
 	return pts
 
 
+const ROOM_GAP := 0.25   # tiles: the least room a drive to the bay aims for, a gap the player can see (A33)
 const RING_POINTS := 16
 const RING_EXTRA := [0.02, 0.3]   # tiles outside the touching circle (after the chords' sag) of the two rings around a still vehicle
 const DOOR_STEP := 0.2
