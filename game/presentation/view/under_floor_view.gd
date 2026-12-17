@@ -171,6 +171,7 @@ func open(match_view, player_fid: int, bunker_id: int, index: int) -> void:
 	mv = match_view
 	fid = player_fid
 	entrance_id = bunker_id
+	ArtCatalog.prefetch_units(Floor11.bunker_units(entrance()))   # B-095: the hi-def sheets of every vehicle and unit here decode on the worker pool
 	_load_art()
 	floor_index = -1
 	set_floor(index)

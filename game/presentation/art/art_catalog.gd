@@ -201,6 +201,10 @@ static var main_files: Array = []   # the last 40 files decoded on the main thre
 static func _image(rel: String) -> Image:
 	if _imgs.has(rel):
 		return _imgs[rel]
+	if _pf_jobs.has(rel):   # B-095: requested ahead: wait for that decode (same bytes) rather than start a second one
+		_pf_land(rel, true)
+		if _imgs.has(rel):
+			return _imgs[rel]
 	var t := Time.get_ticks_usec()
 	var img := decode(rel, _k8.get(rel) if not anim8_off else null)
 	_imgs[rel] = img
@@ -790,6 +794,7 @@ static func hd_pump() -> void:
 		return
 	_hd_pumped = f
 	var t0 := Time.get_ticks_usec()
+	_pf_pump(t0)
 	for key in _hd_jobs.keys():
 		if Time.get_ticks_usec() - t0 >= HD_BUDGET_USEC:
 			break
@@ -805,6 +810,8 @@ static func hd_pump() -> void:
 static func hd_flush() -> void:
 	for key in _hd_jobs.keys():
 		_hd_land(key)
+	for rel in _pf_jobs.keys():
+		_pf_land(rel, true)
 
 
 ## Empties the hi-def frame cache and the build ahead with it: running builds are waited and dropped (none lands), the queue and the drawn keys
@@ -812,10 +819,83 @@ static func hd_flush() -> void:
 static func hd_clear() -> void:
 	for key in _hd_jobs.keys():
 		_hd_land(key, false)
+	for rel in _pf_jobs.keys():
+		_pf_land(rel, false)
 	_hd_queue.clear()
 	_hd_queued.clear()
 	_hd_drawn.clear()
 	_hdf.clear()
+
+
+## B-095: the first draw of a def's hi-def frame loaded its sheet and mask (a PNG decode, mean ~190 ms each) on the main thread, 15 of them at
+## the first entry to a bunker floor. prefetch_units / prefetch_sheets start those decodes on the worker pool ahead (same B-083 rule: a worker
+## writes only its pre-filled result, task ids and the request list stay on the main thread, every task is waited exactly once: when _image needs
+## the file, when hd_pump sees it finished, in hd_flush / hd_clear). A sheet needed with no request, or with the request beyond PF_MAX, loads
+## synchronously as before; decode is the same function, so the pixels are the same.
+const PF_MAX := 64        # sheet decodes requested and not yet landed; further requests are ignored (they load on first draw)
+const PF_BUDGET_USEC := 1000
+static var pf_requested := 0    # decodes started on a worker (probe evidence)
+static var pf_landed := 0       # of those, landed into _imgs
+static var _pf_jobs: Dictionary = {}   # rel -> {id, out}, main thread only
+
+
+## Unit dicts (entities with "def"): every sheet a draw of the def reads is requested: its hi-def sheet and mask, the normal sheet and mask, and
+## the spin layer's files. Main thread.
+static func prefetch_units(units: Array) -> void:
+	load_all()
+	var seen := {}
+	for u in units:
+		var def := String(u.get("def", "")) if u is Dictionary else ""
+		if def == "" or seen.has(def):
+			continue
+		seen[def] = true
+		var spec: Dictionary = _man.get("infantry", {}).get(def, _man.get("vehicles", {}).get(def, {}))
+		if spec.is_empty():
+			continue
+		var rels: Array = [String(spec.get("file", "")), String(spec.get("mask", ""))]
+		var h = spec.get("hd")
+		if hd_on and h is Dictionary and int(h.get("k", 0)) == 2 and int(spec.get("facings", 8)) == 8:
+			rels.append_array([String(h.get("file", "")), String(h.get("mask", ""))])
+		var sp12 := spin12_cols(def, spec, spec.get("frames", []))
+		if not sp12.is_empty():
+			rels.append_array([String(sp12.get("file", "")), String(sp12.get("hd_file", "")) if hd_on else ""])
+		prefetch_sheets(rels)
+
+
+## Starts the decode of each file not loaded or requested yet, at most PF_MAX outstanding. Main thread.
+static func prefetch_sheets(rels: Array) -> void:
+	for rel in rels:
+		var r := String(rel)
+		if r == "" or _imgs.has(r) or _pf_jobs.has(r) or _pf_jobs.size() >= PF_MAX:
+			continue
+		var out := {"img": null}
+		var id := WorkerThreadPool.add_task(_pf_work.bind(r, _k8.get(r) if not anim8_off else null, out), false, "hd sheet")
+		_pf_jobs[r] = {"id": id, "out": out}
+		pf_requested += 1
+
+
+## Worker thread: writes only the pre-filled out["img"].
+static func _pf_work(rel: String, k8, out: Dictionary) -> void:
+	out["img"] = decode(rel, k8)
+
+
+## Waits for the request of rel (once) and, when keep and the file is still not loaded, stores it in _imgs.
+static func _pf_land(rel: String, keep: bool) -> void:
+	var j: Dictionary = _pf_jobs[rel]
+	WorkerThreadPool.wait_for_task_completion(int(j.id))
+	_pf_jobs.erase(rel)
+	if keep and not _imgs.has(rel):
+		_imgs[rel] = j.out.img
+		pf_landed += 1
+
+
+## Once a process frame: lands the finished requests within the budget.
+static func _pf_pump(t0: int) -> void:
+	for rel in _pf_jobs.keys():
+		if Time.get_ticks_usec() - t0 >= PF_BUDGET_USEC:
+			break
+		if WorkerThreadPool.is_task_completed(int(_pf_jobs[rel].id)):
+			_pf_land(rel, true)
 
 
 static func _hd_land(key: String, keep := true) -> void:

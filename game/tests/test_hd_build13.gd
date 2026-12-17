@@ -337,3 +337,124 @@ func test_g_drawn_keys_stay_bounded() -> void:
 	check(most <= cap, "drawn set at most %d (cap %d)" % [most, cap])
 	check(ac._hd_queue.size() <= ac.HD_QUEUE, "queue still bounded (%d)" % ac._hd_queue.size())
 	ac.hd_clear()
+
+
+# ---------------------------------------------------------------- B-095: sheet and mask loads off the frame
+## Files (sheet, mask) of the first few hi-def specs that no earlier test or the surface art loaded yet; they are dropped from the cache first.
+func _pf_files(ac, n: int) -> Array:
+	var out: Array = []
+	for e in _specs(ac):
+		var h: Dictionary = e[1].hd
+		for rel in [String(h.file), String(h.get("mask", ""))]:
+			if rel != "" and not out.has(rel):
+				out.append(rel)
+		if out.size() >= n:
+			break
+	return out.slice(0, n)
+
+
+func _pf_drop(ac, rels: Array) -> void:
+	for rel in rels:
+		ac._imgs.erase(rel)
+
+
+## B-095: a requested sheet lands in the cache with the bytes a synchronous load makes, and a later _image needs no synchronous decode.
+func test_h_prefetched_sheets_land_and_need_no_synchronous_load() -> void:
+	var ac = _ac()
+	if not check(_has(ac, "prefetch_sheets"), "the catalog can prefetch sheets (prefetch_sheets)"):
+		return
+	ac.hd_clear()
+	var rels := _pf_files(ac, 4)
+	_pf_drop(ac, rels)
+	var ref: Array = []
+	for rel in rels:
+		ref.append(ac.decode(rel, ac._k8.get(rel) if not ac.anim8_off else null))
+	ac.prefetch_sheets(rels)
+	check(ac._pf_jobs.size() == rels.size(), "every file is requested (%d of %d)" % [ac._pf_jobs.size(), rels.size()])
+	for rel in rels:
+		check(not ac._imgs.has(rel), "%s is not on the main thread's cache yet" % rel.get_file())
+	ac.hd_flush()
+	check(ac._pf_jobs.is_empty(), "nothing still running after the flush")
+	var decodes: int = ac.main_decodes
+	for i in rels.size():
+		var img: Image = ac._image(rels[i])
+		check(_same(img, ref[i]), "%s: the prefetched image is the synchronous decode, byte for byte" % rels[i].get_file())
+	check(ac.main_decodes == decodes, "no synchronous decode was needed (%d more)" % (ac.main_decodes - decodes))
+	_pf_drop(ac, rels)
+
+
+## B-095: a draw before the request lands still gets the right bytes: a frame drawn while the sheets are in flight equals the one drawn with the
+## sheets loaded the old way.
+func test_i_a_draw_before_the_land_draws_the_same_bytes() -> void:
+	var ac = _ac()
+	if not check(_has(ac, "prefetch_sheets"), "the catalog can prefetch sheets (prefetch_sheets)"):
+		return
+	ac.hd_clear()
+	var col := Color(0.31, 0.62, 0.2)
+	var sp: Dictionary = _specs(ac)[0][1]
+	var h: Dictionary = sp.hd
+	var rels := [String(h.file), String(h.get("mask", ""))]
+	_pf_drop(ac, rels)
+	var want: Image = _old_frame(ac, sp, col, 0, 3)
+	_pf_drop(ac, rels)
+	ac.prefetch_sheets(rels)
+	check(ac._pf_jobs.size() > 0, "the sheets are in flight")
+	var fr: Image = ac.hd_frame(sp, col, 0, 3)   # drawn straight away: needs the sheet before any pump
+	check(fr != null and _same(fr, want), "the frame drawn before the land is the old build's, byte for byte")
+	ac.hd_flush()
+	check(ac._pf_jobs.is_empty(), "no request left after the draw and the flush")
+	ac.hd_clear()
+	_pf_drop(ac, rels)
+
+
+## B-095: every request is waited exactly once, whoever gets there first (a draw, the pump, flush, clear); none stays on the pool.
+func test_j_every_request_is_waited_once_and_flush_and_clear_leave_nothing() -> void:
+	var ac = _ac()
+	if not check(_has(ac, "prefetch_sheets"), "the catalog can prefetch sheets (prefetch_sheets)"):
+		return
+	ac.hd_clear()
+	var rels := _pf_files(ac, 8)
+	_pf_drop(ac, rels)
+	var req0: int = ac.pf_requested
+	var land0: int = ac.pf_landed
+	ac.prefetch_sheets(rels)
+	check(ac.pf_requested - req0 == rels.size(), "each file is one request (%d)" % (ac.pf_requested - req0))
+	var ids: Array = []
+	for rel in ac._pf_jobs:
+		ids.append(int(ac._pf_jobs[rel].id))
+	ac._image(rels[0])                  # a draw takes the first
+	check(not ac._pf_jobs.has(rels[0]), "the draw waited its request")
+	ac.hd_pump()                        # the pump may take finished ones
+	ac.hd_flush()                       # flush takes the rest
+	check(ac._pf_jobs.is_empty(), "flush leaves nothing running")
+	check(ac.pf_landed - land0 == rels.size(), "each request landed exactly once (%d of %d)" % [ac.pf_landed - land0, rels.size()])
+	check(ac._pf_jobs.is_empty() and rels.all(func(r): return ac._imgs.has(r)), "all files are in the cache")
+	ac.hd_flush()
+	check(ac.pf_landed - land0 == rels.size(), "a second flush waits for nothing more")
+	# clear: the running requests are waited and dropped, none lands
+	_pf_drop(ac, rels)
+	land0 = ac.pf_landed
+	ac.prefetch_sheets(rels)
+	ac.hd_clear()
+	check(ac._pf_jobs.is_empty(), "clear leaves nothing running")
+	check(ac.pf_landed == land0, "no request landed after the clear")
+	_pf_drop(ac, rels)
+
+
+## B-095: the request list is bounded (PF_MAX); files past it are not requested and load synchronously when drawn.
+func test_k_the_request_list_is_bounded() -> void:
+	var ac = _ac()
+	if not check(_has(ac, "prefetch_sheets") and "PF_MAX" in ac.get_script_constant_map(), "the request list has a cap (PF_MAX)"):
+		return
+	ac.hd_clear()
+	var fake: Array = []
+	for i in int(ac.PF_MAX) + 40:
+		fake.append("t_hd13_missing_%d.png" % i)   # no such files: the decode returns null, the bookkeeping is what is under test
+	ac.prefetch_sheets(fake)
+	check(ac._pf_jobs.size() <= ac.PF_MAX, "at most %d outstanding (%d)" % [ac.PF_MAX, ac._pf_jobs.size()])
+	ac.prefetch_sheets(fake)
+	check(ac._pf_jobs.size() <= ac.PF_MAX, "asking again does not grow it (%d)" % ac._pf_jobs.size())
+	ac.hd_clear()
+	check(ac._pf_jobs.is_empty(), "clear empties it")
+	for rel in fake:
+		ac._imgs.erase(rel)
