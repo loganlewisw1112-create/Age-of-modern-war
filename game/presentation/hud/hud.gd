@@ -1314,7 +1314,7 @@ func _lower_errors(w: SimWorld, entrance: Dictionary, floors: Array) -> Array:
 const NO_VEHICLE_NEAR := "Move an idle friendly ground vehicle near the entrance."   # the sim's own words (understrike11 _lift_error)
 
 
-## Why no floor takes the vehicles: the one reason when it is the same on every floor and names no floor, else each floor's own. "" when some floor is free.
+## Why no floor takes the vehicles: just the no-vehicle-near reason when any floor is refused only for that (a vehicle would fix it), the one reason when it is the same on every floor and names no floor, else each floor's own. "" when some floor is free.
 func lower_refusal(entrance: Dictionary) -> String:
 	var w := _world()
 	var floors: Array = entrance.get("understrike_floors", [])
@@ -1329,14 +1329,12 @@ func lower_refusal(entrance: Dictionary) -> String:
 			parts.append(errors[i])
 	if parts.size() == 1 and not String(parts[0]).contains("floor"):   # a floor-less reason (power, no vehicle near) holds everywhere
 		return String(parts[0])
-	var lead := ""
-	if parts.has(NO_VEHICLE_NEAR):   # F7: the player's first move is to bring a vehicle, so that reason leads and covers the floors that give it
-		lead = NO_VEHICLE_NEAR + " "
+	if parts.has(NO_VEHICLE_NEAR):   # F7/B-124: some floor would take them once a vehicle comes, so only the act-on-it reason is true: "no floor can take them" would be false
+		return NO_VEHICLE_NEAR
 	var lines: Array = []
 	for i in errors.size():
-		if lead == "" or errors[i] != NO_VEHICLE_NEAR:
-			lines.append("B%d: %s" % [i + 1, errors[i]])
-	return lead + "No floor can take them. " + "  ".join(lines)
+		lines.append("B%d: %s" % [i + 1, errors[i]])
+	return "No floor can take them. " + "  ".join(lines)
 
 
 func _us_vehicle() -> int:

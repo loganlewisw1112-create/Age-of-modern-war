@@ -185,7 +185,7 @@ func test_surface_card_with_a_free_floor_keeps_its_line() -> void:
 	_free(hud)
 
 
-## F7: a floor holds vehicles AND none is near the entrance: the act-on-it reason leads, in the sim's own words.
+## F7/B-124: a floor holds vehicles AND none is near the entrance: only the act-on-it reason, in the sim's own words (B2 is free, so no "no floor").
 func test_no_vehicle_near_leads_when_a_floor_is_also_full() -> void:
 	var s := _scene(true, 1)
 	var w: SimWorld = s.w
@@ -193,8 +193,9 @@ func test_no_vehicle_near_leads_when_a_floor_is_also_full() -> void:
 	var hud := _hud(w)
 	var text: String = hud.lower_refusal(s.e)
 	check(text.begins_with("Move an idle friendly ground vehicle near the entrance."), "the vehicle reason leads: %s" % text)
-	check(text.contains("B1: Return the vehicles on this floor first."), "the full floor keeps the sim's words: %s" % text)
-	check(not text.contains("B2:"), "B2's reason is the lead, not repeated: %s" % text)
+	check_eq(text, "Move an idle friendly ground vehicle near the entrance.", "B-124: only the lead, since B2 would take them once a vehicle is near: %s" % text)
+	check(not text.contains("No floor can take them"), "B-124: 'No floor can take them' is false while B2 is free: %s" % text)
+	check(not text.contains("B1:") and not text.contains("B2:"), "no floor list: %s" % text)
 	var rec := _surface_lift(hud, s.e, w)
 	check(String(rec.get("btn").tooltip_text).contains("Unavailable: Move an idle friendly ground vehicle near the entrance."), "the card leads with it too")
 	_free(hud)
