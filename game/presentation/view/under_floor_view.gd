@@ -122,6 +122,10 @@ var _enter_pid: Dictionary = {}        # unit id -> portal id it drives into (ke
 var _enter_go: Dictionary = {}         # unit id -> tick its drive into a mouth began (after its turn)
 var _faces: Dictionary = {}           # unit id -> the facing drawn (G13 only: vehicles turn at a rate, the sim sets it at once)
 var _face_tick := -1
+var _face_goal: Dictionary = {}       # unit id -> {goal, cand, since, ufp}: the sim facing the drawn one turns toward (B-096: a short jog does not move it)
+const FACE_HOLD_ROWS := 1.25  # B-096: the sim must keep a new facing this many 45-degree-turn times (at the unit's rate) before the drawn facing follows
+const FACE_SAME := 0.1        # radians: a sim facing this close to the goal is the same heading
+const FACE_JUMP := 3.0        # tiles: a vehicle that moved further between two updates was placed, not driven: its facing shows at once
 const FF_BUDGET_USEC := 2000   # B-080: main-thread time a frame gives to starting floor-frame rebuilds (finished ones are always installed)
 const FF_RUNNING := 8          # rebuilds on the worker pool at once (a floor's vehicles turning together finish in about two frames)
 const FF_QUEUE := 96           # rebuilds waiting; a picture wanted now goes first, prefetch is dropped when full
@@ -129,6 +133,7 @@ var _ff_queue: Array = []      # [[texture, view scale]] waiting
 var _ff_running: Array = []    # _ff_job dicts on the worker pool (never changed once the task starts)
 var _ff_tasks: Dictionary = {}   # B-083: job id -> WorkerThreadPool task id; main thread only, the worker never sees it
 var _ff_seq := 0
+const FF_WAITED_KEEP := 256   # B-094
 var _ff_waited: Array = []     # task ids waited on, in order (tests: each exactly once)
 var _ff_pending: Dictionary = {}   # cache key -> true: queued or running
 var _ff_units: Dictionary = {}     # unit id -> true: its built frames were queued since this floor was entered
@@ -386,10 +391,10 @@ func _update_portals(delta: float) -> void:
 	if w != null and PortalView13.on(w):
 		PortalView13.step_anim(_portal_anim, _portals, w.tick, Engine.get_process_frames(), _portal13.swing_rates(zone))
 		_update_ring(w)
-		_update_faces(w)
+		_update_faces(w, true)
 	else:
 		_ring.clear()
-		_faces.clear()
+		_update_faces(w, false)
 	_portal_notes = []
 	for t in PortalView13.waiting(w, entrance(), current_floor()):
 		_portal_notes.append({"cell": t.cell, "text": String(t.reason) if String(t.reason) != "" else "Waiting at the portal."})
@@ -513,16 +518,31 @@ func _floor_unit(floor: Dictionary, id: int) -> Dictionary:
 	return {}
 
 
-## G13: a vehicle's drawn facing turns toward the sim's at the rate of its size (Trips13.turn_rate), by game time.
-## First sight shows the sim's facing at once. G12 floors keep the sim's facing as it is.
-func _update_faces(w) -> void:
+## A vehicle's drawn facing turns toward the sim's at the rate of its size (Trips13.turn_rate), by game time. The sim sets its facing to each waypoint's
+## heading at once (G12 `_walk`), so the facing it turns toward is `_held_facing`: a heading that lasts only a moment (a side step's diagonal) never turns it.
+## First sight, a placement and a load show the facing at once. `g13`: work posts, the eye (B-079) and trips (their own facings) apply; a G12 match eases
+## the vehicles on its floor the same way and keeps its borers' post facing as it was. Infantry are not drawn from here.
+func _update_faces(w, g13: bool) -> void:
+	if w == null:
+		_faces.clear()
+		_face_goal.clear()
+		return
+	if _face_tick >= 0 and w.tick < _face_tick:   # a load or a rewind: nothing drawn before it holds
+		_faces.clear()
+		_face_goal.clear()
 	var dt := 0.0 if _face_tick < 0 or w.tick < _face_tick else float(w.tick - _face_tick) * SimWorld.DT
 	_face_tick = w.tick
 	var seen := {}
 	var posts := borer_posts(current_floor())   # a machine at its work post turns to the post's facing, never snaps to it
+	var in_trip := _trip_units(w) if g13 else {}
 	for u in current_floor().get("vehicles", []):
 		var id := int(u.id)
-		var target := float(posts[id].facing) if posts.has(id) else _eye_facing(u, float(u.get("ufacing", PI * 0.25)))
+		if posts.has(id) and not g13:
+			continue
+		var sim := float(u.get("ufacing", PI * 0.25))
+		if not in_trip.has(id):
+			sim = _held_facing(id, u, w.tick)
+		var target := float(posts[id].facing) if posts.has(id) else (_eye_facing(u, sim) if g13 else sim)
 		seen[id] = true
 		_faces[id] = PortalView13.turn_toward(float(_faces.get(id, target)), target, Trips13.turn_rate(u) * dt)
 	for slot in _entering:
@@ -533,6 +553,48 @@ func _update_faces(w) -> void:
 	for id in _faces.keys():
 		if not seen.has(id):
 			_faces.erase(id)
+	for id in _face_goal.keys():
+		if not seen.has(id):
+			_face_goal.erase(id)
+
+
+## B-096: the sim facing `u`'s drawn facing turns toward. A new heading becomes the goal once it has lasted FACE_HOLD_ROWS of the time the vehicle needs to turn
+## one 45-degree row; a heading near the goal, or back at the one before the goal, follows at once. A vehicle first seen or found far from where it was is placed: its drawn facing is dropped,
+## so the caller shows the sim's at once.
+func _held_facing(id: int, u: Dictionary, tick: int) -> float:
+	var raw := float(u.get("ufacing", PI * 0.25))
+	var at := Vector2(u.get("ufp", Vector2.ZERO))
+	var g: Dictionary = _face_goal.get(id, {})
+	if g.is_empty() or at.distance_to(Vector2(g.ufp)) > FACE_JUMP:
+		_faces.erase(id)
+		_face_goal[id] = {"goal": raw, "prev": raw, "cand": raw, "since": tick, "ufp": at}
+		return raw
+	g.ufp = at
+	if absf(angle_difference(raw, float(g.goal))) <= FACE_SAME or absf(angle_difference(raw, float(g.prev))) <= FACE_SAME:
+		if absf(angle_difference(raw, float(g.goal))) > FACE_SAME:
+			g.prev = g.goal   # the jog is over: back to the heading before it at once, and the jog's heading is the one a new jog must outlast
+		g.goal = raw
+		g.cand = raw
+		g.since = tick
+	else:
+		if absf(angle_difference(raw, float(g.cand))) > FACE_SAME:
+			g.cand = raw
+			g.since = tick
+		var hold := FACE_HOLD_ROWS * (PI * 0.25) / Trips13.turn_rate(u)
+		if float(tick - int(g.since)) * SimWorld.DT >= hold:
+			g.prev = g.goal
+			g.goal = g.cand
+	return float(g.goal)
+
+
+## Unit ids with a link trip going (their facings are the trip's own).
+func _trip_units(w) -> Dictionary:
+	var out := {}
+	var net: Dictionary = w.sys_state.get("network13", {})
+	for tid in net.get("trips", {}):
+		var t: Dictionary = net.trips[tid]
+		out[int(t.get("unit_id", (t.get("unit", {}) as Dictionary).get("id", -1)))] = true
+	return out
 
 
 ## B-079: the facing a vehicle not at a work post turns toward. A Leviathan or Atlas that works a portal's link (its job, or an order to that eye) and is inside
@@ -936,6 +998,7 @@ func _draw_floor_pass() -> void:
 
 
 func _draw() -> void:
+	_ci = self   # B-093: an error inside a floor pass helper must not leave the layer as the canvas
 	var floor := current_floor()
 	if floor.is_empty() or _tiles.is_empty():
 		return
@@ -1616,6 +1679,8 @@ func _ff_wait(job: Dictionary) -> void:
 	var id := int(_ff_tasks[job.id])
 	WorkerThreadPool.wait_for_task_completion(id)
 	_ff_waited.append(id)
+	if _ff_waited.size() > FF_WAITED_KEEP:
+		_ff_waited = _ff_waited.slice(_ff_waited.size() - FF_WAITED_KEEP)   # B-094: the tests read the recent ones; the list does not grow for the whole session
 	_ff_tasks.erase(job.id)
 
 
