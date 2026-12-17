@@ -666,6 +666,7 @@ func _process(delta: float) -> void:
 	if not _connected and w.tick != _last_poll_tick:
 		_last_poll_tick = w.tick
 		_on_events(w.events)
+	NetworkPage13.remember_trip_names(w)
 	drop_ended_trip_alerts(w, _pf())
 	_update_alerts()
 	_acc += delta

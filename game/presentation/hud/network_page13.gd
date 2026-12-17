@@ -8,6 +8,7 @@ const Switcher13 = preload("res://presentation/hud/bunker_switcher13.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 
+const PLAYER_ENDS := ["New orders given.", "Sent to the surface.", "Trip cancelled."]   # the player's own orders: no alert (B-116)
 const PER_PAGE := 8
 const KEYS := ["Q", "W", "E", "R", "T", "Y", "U", "I"]
 const PHASES := {"to_portal": "driving to the portal", "in_link": "in the link", "held": "stopped in the link",
@@ -810,8 +811,9 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int, showing: Array = []) ->
 				return _vehicle_cut_alert(w, net, link, trip, fid, String(ev.type) == "Network13TripReturning")
 			var name := _trip_unit_name(w, fid, int(trip.id))
 			var reason := String(ev.get("reason", ""))
-			return _out("trip:%d" % int(trip.id), "%s · %s: %s%s" % [Network13.bunker_name(w, int(trip.from)), name, reason, _next_step(reason)],
-				"yellow", int(trip.from), -1)
+			_trip_names[int(trip.id)] = name
+			return _out("trip:%d" % int(trip.id), "%s · %s: %s%s" % [_trip_place(w, net, trip), name, reason, _next_step(reason)],
+				"yellow", _trip_bunker(net, trip), -1)
 		"Network13BorePaused":
 			var l: Dictionary = net.links.get(int(ev.link_id), {})
 			if not _mine(w, net, l, fid):
@@ -837,6 +839,8 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int, showing: Array = []) ->
 			if not b.is_empty() and int(b.owner) != fid:
 				return {}
 			return _out("units:%d" % int(ev.trip_id), "%s: %d vehicle%s lost (%s)." % [Network13.bunker_name(w, int(ev.get("building_id", -1))), n, "" if n == 1 else "s", cause_words(String(ev.get("cause", "")))], "red", int(ev.get("building_id", -1)), -1)
+		"Network13TripEnded":
+			return _ended_alert(w, ev, fid)
 		"Network13TripArrived":
 			var bid := int(ev.get("building_id", -1))
 			var e: Dictionary = w.entities.get(bid, {})
@@ -848,6 +852,53 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int, showing: Array = []) ->
 				who = String(Content.unit(String(floor.vehicles.back().def)).get("name", "A vehicle"))
 			return _out("arr:%d" % bid, "%s · B%d: %s arrived." % [Network13.bunker_name(w, bid), maxi(1, _floor_number(e, int(ev.floor_id))), who], "green", bid, int(ev.floor_id))
 	return {}
+
+
+## B-115: where a waiting trip is, in words that are true: the bunker whose portal or bay it is at, or "Bunker 1 → Bunker 2" in the link.
+static func _trip_place(w: SimWorld, net: Dictionary, trip: Dictionary) -> String:
+	if String(trip.get("phase", "")) in ["to_portal", "at_portal", "to_bay"]:
+		return Network13.bunker_name(w, _trip_bunker(net, trip))
+	return "%s → %s" % [Network13.bunker_name(w, int(trip.from)), Network13.bunker_name(w, int(trip.to))]
+
+
+## The bunker a trip's vehicle is at (the sim's own `_where`): its bay when driving to it, else its portal's bunker.
+static func _trip_bunker(net: Dictionary, trip: Dictionary) -> int:
+	if String(trip.get("phase", "")) == "to_bay":
+		return int(trip.to)
+	var portal: Dictionary = net.portals.get(int(trip.get("portal", -1)), {})
+	return int(portal.bunker) if not portal.is_empty() else int(trip.from)
+
+
+## B-116: the vehicle names of the live trips, kept because the sim erases a trip before it says it ended.
+static var _trip_names := {}
+
+
+static func remember_trip_names(w: SimWorld) -> void:
+	if w == null or not w.sys_state.has(Network13.KEY):
+		return
+	var trips: Dictionary = w.sys_state[Network13.KEY].trips
+	for id in trips:
+		if not _trip_names.has(int(id)):
+			var name := String(Network13._unit_name(w, trips[id]))
+			if name != "":
+				_trip_names[int(id)] = name
+
+
+## B-116: a trip the sim ended: one line for a system cancel or a loss nobody else reports; the player's own orders say nothing.
+## Own key `end:<id>`: the trip is gone, so `ended_trip_keys` would drop a `trip:` line at once. "returned" and arrival have their own lines.
+static func _ended_alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
+	var name := String(_trip_names.get(int(ev.trip_id), "A vehicle"))
+	_trip_names.erase(int(ev.trip_id))
+	var reason := String(ev.get("reason", ""))
+	var result := String(ev.get("result", ""))
+	if not ((result == "cancelled" and not reason in PLAYER_ENDS) or (result == "lost" and reason == "The vehicle was lost.")):
+		return {}
+	var bid := int(ev.get("building_id", -1))
+	var e: Dictionary = w.entities.get(bid, {})
+	if e.is_empty() or int(e.owner) != fid:
+		return {}
+	var what := "trip cancelled" if result == "cancelled" else "lost"
+	return _out("end:%d" % int(ev.trip_id), "%s · %s: %s. %s" % [Network13.bunker_name(w, bid), name, what, reason], "red" if result == "lost" else "yellow", bid, -1)
 
 
 ## B-114: the keys among `keys` ("trip:<id>") whose wait is over, so the line must go: the sim says a wait once, when it starts, and nothing
