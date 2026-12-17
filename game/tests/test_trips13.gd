@@ -2633,6 +2633,10 @@ func test_b103_a_queued_stander_that_cannot_make_way_does_not_hold_the_started_v
 	check(bool(r.no_path), "north: the fenced-in stander has no path out (the fence works)")
 	check(int(r.first_out) > 0, "north: the started vehicle left the hall (first_out t%d, stuck %d ticks on 'driving clear', left %s)" % [int(r.first_out), int(r.stuck), str(r.left)])
 	check(int(r.done_at) > 0, "north: both trips finished once the fence was down (left %s)" % str(r.left))
+	# B-112: "left" and "finished" above also count a trip that was cancelled; both trips must really arrive.
+	check_eq(_events(r.events, "Network13TripArrived").size(), 2, "north: both trips arrived (Network13TripArrived x2)")
+	var bad: Array = r.events.filter(func(ev): return String(ev.type) == "Network13TripEnded" and String(ev.get("result", "")) in ["cancelled", "lost"])
+	check_eq(bad.size(), 0, "north: no trip was cancelled or lost (%s)" % str(bad.map(func(ev): return String(ev.get("reason", "")))))
 	check_eq(r.errors, [], "north: count_check empty every tick")
 	check(int(r.stuck) < 50, "north: 'driving clear of the portal eye' did not stand for ever (%d ticks)" % int(r.stuck))
 
