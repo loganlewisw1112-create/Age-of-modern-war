@@ -122,12 +122,16 @@ var _enter_pid: Dictionary = {}        # unit id -> portal id it drives into (ke
 var _enter_go: Dictionary = {}         # unit id -> tick its drive into a mouth began (after its turn)
 var _faces: Dictionary = {}           # unit id -> the facing drawn (vehicles turn with their path or at a rate; the sim sets its facing at once)
 var _face_tick := -1
-var _face_goal: Dictionary = {}       # unit id -> {goal, ufp, trail, still, row, row_at}: the hull's path chord and row state (B-102; view only, never saved)
+var _face_goal: Dictionary = {}       # unit id -> {goal, ufp, trail, still, row_at, driving, travel, moved}: the hull's path chord and row state (B-102; view only, never saved)
 const FACE_REACH_MAX := 1.5   # tiles: the hull points from its path this far behind its centre to this far ahead (at most HALF_LEN, B-102)
 const FACE_ROW_TICKS := 4     # a sprite row once shown is kept this many ticks (no one-frame row, B-096)
-const FACE_ROW_MARGIN := 0.12 # radians: a driving hull enters a new row only when its chord is this far inside it (a grazing jog does not flick a row)
+const FACE_ROW_MARGIN := 0.12 # radians: a hull enters a new row only when its goal is this far inside it (a grazing jog does not flick a row, a stop does not pop one)
 const FACE_STOP_TICKS := 4    # ticks without moving before a vehicle counts as stopped (then the sim's facing is the goal)
 const FACE_JUMP := 3.0        # tiles: a vehicle that moved further between two updates was placed, not driven: its facing shows at once
+const FACE_SLIDE := 0.2       # tiles: a hull more than 45 degrees off its travel turns fast enough to drive at most about this far so (B-110; an IFV, 0.216 a tick, turns to within 45 degrees in one update)
+const FACE_REVERSE := PI * 0.6   # radians: an update's travel turned further than this from the last one reversed or pivoted: its trail is not behind it
+const FACE_TRAIL_STEP := 0.05 # tiles between the trail's kept points (the newest is always the vehicle)
+const FACE_TRAIL_MAX := 64    # trail points at most (A-code-10 F5; the distance trim keeps about FACE_REACH_MAX / FACE_TRAIL_STEP)
 const FF_BUDGET_USEC := 2000   # B-080: main-thread time a frame gives to starting floor-frame rebuilds (finished ones are always installed)
 const FF_RUNNING := 8          # rebuilds on the worker pool at once (a floor's vehicles turning together finish in about two frames)
 const FF_QUEUE := 96           # rebuilds waiting; a picture wanted now goes first, prefetch is dropped when full
@@ -175,6 +179,7 @@ func open(match_view, player_fid: int, bunker_id: int, index: int) -> void:
 	entrance_id = bunker_id
 	ArtCatalog.prefetch_units(Floor11.bunker_units(entrance()))   # B-095: the hi-def sheets of every vehicle and unit here decode on the worker pool
 	_load_art()
+	_face_clear()
 	floor_index = -1
 	set_floor(index)
 	show()
@@ -188,6 +193,7 @@ func close() -> void:
 	_plan = {}
 	_plan_from = null
 	_ff_stop(false)
+	_face_clear()
 	hide()
 
 
@@ -684,9 +690,13 @@ func _floor_unit(floor: Dictionary, id: int) -> Dictionary:
 ## ends ride on its path. A turn turns the hull with the path (from before the corner to after it, never more than 45 degrees off), and waypoint wobble
 ## and a sub-tile jog average out over the chord, by distance, not time. Stopped (FACE_STOP_TICKS), on a trip (its own facings), at a work post or
 ## working the eye (B-079) it turns toward that facing at its size's rate (Trips13.turn_rate). Rows change one at a time and each is kept FACE_ROW_TICKS
-## (`_row_step`). First sight, a placement and a load show the facing at once. `g13` false: a G12 match, same rules, its borers' post facing as it was.
+## (`_row_step`). B-110: the sim drives at full speed from its first tick, whatever the hull's facing, so a driving hull more than 45 degrees off its
+## travel (a start or a redirect with the path behind it, a corner sharper than 90 degrees) skips the dwell and the margin and turns as fast as it drives:
+## at least a row an update, enough to slide at most about FACE_SLIDE. B-111: on its last leg the hull may enter the sim facing's row (the row it stops
+## in) without the margin, and a stopped hull keeps its row for a sub-margin difference, so nothing pops after a stop. First sight, a placement, a load
+## and a return to the bunker (B-109) show the facing at once. `g13` false: a G12 match, same rules, its borers' post facing as it was.
 ## Infantry are not drawn from here.
-const FACE_STEP_MAX := PI * 0.25 - 0.01   # radians an update may turn at most: never two rows at once
+const FACE_STEP_MAX := PI * 0.25 - 0.01   # radians an ordinary update turns at most (never two rows at once); also how far a driving goal may be off its travel
 func _update_faces(w, g13: bool) -> void:
 	if w == null:
 		_faces.clear()
@@ -709,9 +719,16 @@ func _update_faces(w, g13: bool) -> void:
 		var g := _hull_goal(id, u, ticks, w.tick)
 		var base := float(u.get("ufacing", PI * 0.25)) if in_trip.has(id) else float(g.goal)
 		var target := float(posts[id].facing) if posts.has(id) else (_eye_facing(u, base) if g13 else base)
-		var drive := bool(g.driving) and not in_trip.has(id) and not posts.has(id) and target == base
+		var plain := not in_trip.has(id) and not posts.has(id) and target == base   # its own hull: not a trip's, a post's or the eye's facing
+		var drive := bool(g.driving) and plain
+		var cur := float(_faces.get(id, target))
 		var step := 0.0 if ticks == 0 else (FACE_STEP_MAX if drive else minf(Trips13.turn_rate(u) * dt, FACE_STEP_MAX))
-		_faces[id] = _row_step(g, float(_faces.get(id, target)), target, step, drive, w.tick)
+		var off := absf(angle_difference(cur, float(g.travel)))
+		var far := drive and ticks > 0 and float(g.moved) > 0.0 and off > FACE_STEP_MAX
+		if far:   # B-110: the rest of the way into its travel's own row (half a row off), spread over about FACE_SLIDE of driving, at least a row an update
+			step = maxf(FACE_STEP_MAX, (off - PI * 0.125) * float(g.moved) / FACE_SLIDE)
+		var free_row := _face_row(float(u.get("ufacing", 0.0))) if drive and _last_leg(u) else -1
+		_faces[id] = _row_step(g, cur, target, step, plain, free_row, far, w.tick)
 	for slot in _entering:
 		var id2 := int(slot.unit.id)
 		seen[id2] = true
@@ -728,19 +745,23 @@ func _update_faces(w, g13: bool) -> void:
 ## B-102: `u`'s hull state after `ticks` more ticks: {goal: the facing it turns toward, driving: true while it follows its path chord}. Driving, the goal is
 ## the chord from its trail `_reach` behind to its order's path `_reach` ahead; stopped for FACE_STOP_TICKS, the sim's facing (and the trail starts again).
 ## A one-tick pause keeps the chord. A vehicle first seen or found far from where it was is placed: its drawn facing is dropped, so the caller shows it at once.
+## B-110: `travel` is the heading of its last move and `moved` how far it went this update; the goal is never more than FACE_STEP_MAX off that travel (the
+## chord of a corner sharper than 90 degrees is), and a move that reverses or pivots (FACE_REVERSE) starts the trail again from where it turned.
 func _hull_goal(id: int, u: Dictionary, ticks: int, tick: int) -> Dictionary:
 	var raw := float(u.get("ufacing", PI * 0.25))
 	var at := Vector2(u.get("ufp", Vector2.ZERO))
 	var g: Dictionary = _face_goal.get(id, {})
 	if g.is_empty() or at.distance_to(Vector2(g.ufp)) > FACE_JUMP:
 		_faces.erase(id)
-		g = {"goal": raw, "ufp": at, "trail": [at], "still": FACE_STOP_TICKS, "row_at": tick, "driving": false}
+		g = {"goal": raw, "ufp": at, "trail": [at], "still": FACE_STOP_TICKS, "row_at": tick, "driving": false, "travel": raw, "moved": 0.0}
 		_face_goal[id] = g
 		return g
 	if ticks <= 0:
 		return g
-	var moved := at.distance_to(Vector2(g.ufp)) > 0.0001
+	var prev := Vector2(g.ufp)
+	var moved := at.distance_to(prev) > 0.0001
 	g.ufp = at
+	g.moved = at.distance_to(prev) if moved else 0.0
 	g.still = 0 if moved else int(g.still) + ticks
 	if int(g.still) >= FACE_STOP_TICKS:
 		g.trail = [at]
@@ -748,13 +769,41 @@ func _hull_goal(id: int, u: Dictionary, ticks: int, tick: int) -> Dictionary:
 		g.driving = false
 		return g
 	if moved:
+		var travel := (at - prev).angle()
+		if absf(angle_difference(float(g.travel), travel)) > FACE_REVERSE:
+			g.trail = [prev]
+		g.travel = travel
 		var reach := _reach(u)
-		g.trail = _trail_trim((g.trail as Array) + [at], reach)
+		g.trail = _trail_add(g.trail, at, reach)
 		var chord := _path_ahead(u, at, reach) - _trail_back(g.trail, reach)
 		if chord.length() > 0.01:
-			g.goal = chord.angle()
+			g.goal = PortalView13.turn_toward(travel, chord.angle(), FACE_STEP_MAX)
 			g.driving = true
 	return g
+
+
+## B-109: nothing drawn before holds (a return to the bunker shows the sim's facings at once, as G12 did).
+func _face_clear() -> void:
+	_faces.clear()
+	_face_goal.clear()
+	_face_tick = -1
+
+
+## True while `u` drives its order's last leg (the sim's facing is then the one it stops with) or has no order.
+static func _last_leg(u: Dictionary) -> bool:
+	return ((u.get("uorder", {}) as Dictionary).get("path", []) as Array).size() <= 1
+
+
+## `trail` with the vehicle's new point `at`, trimmed to `reach` tiles and FACE_TRAIL_MAX points; a point closer than FACE_TRAIL_STEP to the kept
+## point before it replaces the newest instead of adding one (A-code-10 F5: a slow mover kept reach/speed points).
+static func _trail_add(trail: Array, at: Vector2, reach: float) -> Array:
+	var out := trail.duplicate()
+	if out.size() >= 2 and (out[out.size() - 2] as Vector2).distance_to(at) < FACE_TRAIL_STEP:
+		out[out.size() - 1] = at
+	else:
+		out.append(at)
+	out = _trail_trim(out, reach)
+	return out.slice(maxi(0, out.size() - FACE_TRAIL_MAX))
 
 
 ## Tiles from a vehicle's centre to the path points its hull points between: its half length, at most FACE_REACH_MAX.
@@ -801,15 +850,19 @@ static func _path_ahead(u: Dictionary, at: Vector2, reach: float) -> Vector2:
 
 
 ## One update of a drawn facing from `cur` toward `target` by at most `step`. The sprite row (`_face_row`) changes only one at a time, not within
-## FACE_ROW_TICKS of the last change (B-096: no one-frame row), and for a driving hull only when the target is FACE_ROW_MARGIN inside the new row;
-## otherwise the facing stops at the edge of its row.
-func _row_step(g: Dictionary, cur: float, target: float, step: float, drive: bool, tick: int) -> float:
+## FACE_ROW_TICKS of the last change (B-096: no one-frame row), and for a vehicle's own hull (`sticky`, driving or stopped) only when the target is
+## FACE_ROW_MARGIN inside the new row, unless the new row is `free_row` (B-111: the row it will stop in); otherwise the facing stops at the edge of its
+## row. `far` (B-110: more than 45 degrees off its travel): no dwell and no margin, and `step` may pass more than one row.
+func _row_step(g: Dictionary, cur: float, target: float, step: float, sticky: bool, free_row: int, far: bool, tick: int) -> float:
 	var next := PortalView13.turn_toward(cur, target, step)
 	var row := _face_row(cur)
 	if _face_row(next) == row:
 		return next
+	if far:
+		g.row_at = tick
+		return next
 	var held := tick - int(g.get("row_at", tick - FACE_ROW_TICKS)) < FACE_ROW_TICKS
-	var grazes := drive and _face_row(PortalView13.turn_toward(target, cur, FACE_ROW_MARGIN)) == row
+	var grazes := sticky and _face_row(next) != free_row and _face_row(PortalView13.turn_toward(target, cur, FACE_ROW_MARGIN)) == row
 	if held or grazes:
 		var centre := roundf(cur / (PI * 0.25)) * PI * 0.25
 		return wrapf(centre + signf(angle_difference(cur, next)) * (PI * 0.125 - 0.001), -PI, PI)

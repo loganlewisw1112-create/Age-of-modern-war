@@ -329,6 +329,10 @@ static func _sheet(rel: String, mask: String, col: Color) -> Image:
 	var key := "%s|%s" % [rel, col.to_html()]
 	if _sheets.has(key):
 		return _sheets[key]
+	if _tint_jobs.has(key):   # B-108: tinted ahead on the worker pool: wait for it (same bytes) rather than tint a second time
+		_tint_land(key, true)
+		if _sheets.has(key):
+			return _sheets[key]
 	var img := _image(rel)
 	var m := _image(mask) if mask != "" else null
 	if img != null and m != null and m.get_size() == img.get_size():
@@ -475,32 +479,8 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 			var spec: Dictionary = _man.get("infantry", {}).get(def, _man.get("vehicles", {}).get(def, {}))
 			if not spec.is_empty():
 				var frames: Array = spec.frames
-				var fi := 0
 				var boring := String(e.get("boring", ""))
-				if boring != "" and frames.has("bore_0"):
-					fi = bore_frame(frames, boring, anim_time, int(e.get("id", 0)))
-				elif int(e.get("firing", 0)) > 0:
-					fi = frames.find("fire")
-				elif bool(e.get("deployed", false)) and frames.has("deployed"):
-					fi = frames.find("deployed")  # G4b: mortar set up (ART-U-3 CR seq 1935)
-				elif is_working(e) and frames.has("work"):
-					fi = frames.find("work")      # G4b: engineer laying a mine / planting a charge
-				elif is_unloading(e) and frames.has("unload"):
-					fi = frames.find("unload")    # G4b: APC / halftrack ramp down
-				elif bool(e.get("moving", false)):
-					var ph := int(floor(anim_time * 6.0 + int(e.get("id", 0)) * 0.37))
-					if frames.has("walk_a"):
-						fi = frames.find("walk_a") if ph % 2 == 0 else frames.find("walk_b")
-					elif frames.has("worm_0"):
-						fi = bore_frame(frames, "level", anim_time, int(e.get("id", 0)))   # G12: a worm borer snakes as it drives
-					elif frames.has("track_1"):
-						fi = frames.find(["move", "track_1", "track_2"][posmod(ph, 3)])
-					else:
-						fi = frames.find("move") if ph % 2 == 0 else 0
-				var v12 := anim12_cols(def, spec, frames)   # G12 slice 12 (ANIM12): same sets as the batch path
-				if not v12.is_empty() and boring == "" and not (bool(e.get("deployed", false)) and frames.has("deployed")) \
-						and not (is_working(e) and frames.has("work")) and not (is_unloading(e) and frames.has("unload")):
-					fi = anim12_frame(e, v12, maxi(0, fi), anim_time)
+				var fi := unit_frame(e, spec, anim_time)
 				var row := facing_index(float(e.get("facing", 0.0)))
 				var srow := unit_sheet_row(row, int(spec.get("facings", 8)))
 				var out := {}
@@ -549,6 +529,40 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 	return placeholder_for(e, team_color)  # G5 scaffold: team-tinted silhouette by class (was a magenta square)
 
 
+## B-108: the sheet column entity_sprite draws for unit e (its state, and its ANIM12 set at anim_time); -1 when the sheet has no such
+## frame (column 0 is drawn then). Same rules, moved out of entity_sprite so the bunker switch can name the frame it warms.
+static func unit_frame(e: Dictionary, spec: Dictionary, anim_time: float) -> int:
+	var def := String(e.get("def", ""))
+	var frames: Array = spec.frames
+	var fi := 0
+	var boring := String(e.get("boring", ""))
+	if boring != "" and frames.has("bore_0"):
+		fi = bore_frame(frames, boring, anim_time, int(e.get("id", 0)))
+	elif int(e.get("firing", 0)) > 0:
+		fi = frames.find("fire")
+	elif bool(e.get("deployed", false)) and frames.has("deployed"):
+		fi = frames.find("deployed")  # G4b: mortar set up (ART-U-3 CR seq 1935)
+	elif is_working(e) and frames.has("work"):
+		fi = frames.find("work")      # G4b: engineer laying a mine / planting a charge
+	elif is_unloading(e) and frames.has("unload"):
+		fi = frames.find("unload")    # G4b: APC / halftrack ramp down
+	elif bool(e.get("moving", false)):
+		var ph := int(floor(anim_time * 6.0 + int(e.get("id", 0)) * 0.37))
+		if frames.has("walk_a"):
+			fi = frames.find("walk_a") if ph % 2 == 0 else frames.find("walk_b")
+		elif frames.has("worm_0"):
+			fi = bore_frame(frames, "level", anim_time, int(e.get("id", 0)))   # G12: a worm borer snakes as it drives
+		elif frames.has("track_1"):
+			fi = frames.find(["move", "track_1", "track_2"][posmod(ph, 3)])
+		else:
+			fi = frames.find("move") if ph % 2 == 0 else 0
+	var v12 := anim12_cols(def, spec, frames)   # G12 slice 12 (ANIM12): same sets as the batch path
+	if not v12.is_empty() and boring == "" and not (bool(e.get("deployed", false)) and frames.has("deployed")) \
+			and not (is_working(e) and frames.has("work")) and not (is_unloading(e) and frames.has("unload")):
+		fi = anim12_frame(e, v12, maxi(0, fi), anim_time)
+	return fi
+
+
 ## G12 slice 12 (ANIM12): vehicle selector columns of def (BatchArt.veh_cols), {} unless the sheet has an ANIM12 set.
 static var _v12: Dictionary = {}
 static func anim12_cols(def: String, spec: Dictionary, frames: Array) -> Dictionary:
@@ -586,6 +600,10 @@ static func spin_texture(sp12: Dictionary, col: int, row: int, hd: bool):
 	var key := "%s|%d|%d" % [file, col, row]
 	if _spt.has(key):
 		return _spt[key]
+	if _spin_jobs.has(key):   # B-108: cut ahead on the worker pool: wait for it (same bytes) rather than cut it a second time
+		_spin_land(key, true)
+		if _spt.has(key):
+			return _spt[key]
 	var t = null
 	var k := 2 if hd else 1
 	var fw := int(sp12.get("fw", 0))
@@ -596,16 +614,63 @@ static func spin_texture(sp12: Dictionary, col: int, row: int, hd: bool):
 		if hd:
 			fr.fix_alpha_edges()
 			fr.generate_mipmaps()
-			var it := ImageTexture.create_from_image(fr)
-			it.set_size_override(Vector2i(fw, fh))
-			var ct := CanvasTexture.new()
-			ct.diffuse_texture = it
-			ct.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			t = ct
-		else:
-			t = ImageTexture.create_from_image(fr)
+		t = _spin_tex(fr, fw, fh, hd)
 	_spt[key] = t
 	return t
+
+
+## The texture spin_texture keeps for a cut spin cell fr (hd: alpha edges fixed and mipmapped already).
+static func _spin_tex(fr: Image, fw: int, fh: int, hd: bool) -> Texture2D:
+	if not hd:
+		return ImageTexture.create_from_image(fr)
+	var it := ImageTexture.create_from_image(fr)
+	it.set_size_override(Vector2i(fw, fh))
+	var ct := CanvasTexture.new()
+	ct.diffuse_texture = it
+	ct.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return ct
+
+
+## B-108: a spin cell cut on the worker pool for the surface warm-up (B-083 rule as the decodes: the worker writes only its pre-filled result,
+## task ids stay on the main thread, each waited once: hd_pump when finished, spin_texture when the draw needs it first, hd_flush, hd_clear).
+static var _spin_jobs: Dictionary = {}   # spin_texture key -> {id, out, fw, fh, hd}, main thread only
+
+
+## Starts the cut of spin cell (col, row) as spin_texture(sp12, col, row, hd) makes it, when its sheet is loaded and it is not made or running.
+static func _spin_start(sp12: Dictionary, col: int, row: int, hd: bool) -> void:
+	var file := String(sp12.get("hd_file", "")) if hd else String(sp12.get("file", ""))
+	if file == "":
+		hd = false
+		file = String(sp12.get("file", ""))
+	var key := "%s|%d|%d" % [file, col, row]
+	var k := 2 if hd else 1
+	var fw := int(sp12.get("fw", 0))
+	var fh := int(sp12.get("fh", 0))
+	var img = _imgs.get(file)
+	if _spt.has(key) or _spin_jobs.has(key) or not (img is Image) or fw <= 0 or fh <= 0 \
+			or img.get_width() < (col + 1) * fw * k or img.get_height() < (row + 1) * fh * k:
+		return
+	var out := {"img": null}
+	var id := WorkerThreadPool.add_task(_spin_work.bind(img, Rect2i(col * fw * k, row * fh * k, fw * k, fh * k), hd, out), false, "spin cell")
+	_spin_jobs[key] = {"id": id, "out": out, "fw": fw, "fh": fh, "hd": hd}
+
+
+## Worker thread: reads img (never written once loaded), writes only the pre-filled out["img"].
+static func _spin_work(img: Image, r: Rect2i, hd: bool, out: Dictionary) -> void:
+	var fr := img.get_region(r)
+	if hd:
+		fr.fix_alpha_edges()
+		fr.generate_mipmaps()
+	out["img"] = fr
+
+
+## Waits for the cut of key (once) and, when keep and the cell is still not made, keeps its texture in _spt.
+static func _spin_land(key: String, keep: bool) -> void:
+	var j: Dictionary = _spin_jobs[key]
+	WorkerThreadPool.wait_for_task_completion(int(j.id))
+	_spin_jobs.erase(key)
+	if keep and not _spt.has(key):
+		_spt[key] = _spin_tex(j.out.img, int(j.fw), int(j.fh), bool(j.hd))
 
 
 ## G12 slice 12 (ANIM12): the non-batch frame of an ANIM12 unit, by the same rules as VehAnim61.pick12. No motion
@@ -795,6 +860,16 @@ static func hd_pump() -> void:
 	_hd_pumped = f
 	var t0 := Time.get_ticks_usec()
 	_pf_pump(t0)
+	for key in _tint_jobs.keys():   # B-108
+		if Time.get_ticks_usec() - t0 >= HD_BUDGET_USEC:
+			break
+		if WorkerThreadPool.is_task_completed(int(_tint_jobs[key].id)):
+			_tint_land(key, true)
+	for key in _spin_jobs.keys():   # B-108
+		if Time.get_ticks_usec() - t0 >= HD_BUDGET_USEC:
+			break
+		if WorkerThreadPool.is_task_completed(int(_spin_jobs[key].id)):
+			_spin_land(key, true)
 	for key in _hd_jobs.keys():
 		if Time.get_ticks_usec() - t0 >= HD_BUDGET_USEC:
 			break
@@ -812,6 +887,10 @@ static func hd_flush() -> void:
 		_hd_land(key)
 	for rel in _pf_jobs.keys():
 		_pf_land(rel, true)
+	for key in _tint_jobs.keys():
+		_tint_land(key, true)
+	for key in _spin_jobs.keys():
+		_spin_land(key, true)
 
 
 ## Empties the hi-def frame cache and the build ahead with it: running builds are waited and dropped (none lands), the queue and the drawn keys
@@ -821,6 +900,10 @@ static func hd_clear() -> void:
 		_hd_land(key, false)
 	for rel in _pf_jobs.keys():
 		_pf_land(rel, false)
+	for key in _tint_jobs.keys():
+		_tint_land(key, false)
+	for key in _spin_jobs.keys():
+		_spin_land(key, false)
 	_hd_queue.clear()
 	_hd_queued.clear()
 	_hd_drawn.clear()
@@ -849,17 +932,117 @@ static func prefetch_units(units: Array) -> void:
 		if def == "" or seen.has(def):
 			continue
 		seen[def] = true
-		var spec: Dictionary = _man.get("infantry", {}).get(def, _man.get("vehicles", {}).get(def, {}))
-		if spec.is_empty():
-			continue
-		var rels: Array = [String(spec.get("file", "")), String(spec.get("mask", ""))]
-		var h = spec.get("hd")
-		if hd_on and h is Dictionary and int(h.get("k", 0)) == 2 and int(spec.get("facings", 8)) == 8:
-			rels.append_array([String(h.get("file", "")), String(h.get("mask", ""))])
-		var sp12 := spin12_cols(def, spec, spec.get("frames", []))
-		if not sp12.is_empty():
-			rels.append_array([String(sp12.get("file", "")), String(sp12.get("hd_file", "")) if hd_on else ""])
-		prefetch_sheets(rels)
+		prefetch_sheets(unit_files(def))
+
+
+## The files a draw of unit def reads: the normal sheet and mask, the hi-def sheet and mask, the spin layer's files ("" where there is none);
+## [] for a def without a unit sheet.
+static func unit_files(def: String) -> Array:
+	load_all()
+	var spec: Dictionary = _man.get("infantry", {}).get(def, _man.get("vehicles", {}).get(def, {}))
+	if spec.is_empty():
+		return []
+	var rels: Array = [String(spec.get("file", "")), String(spec.get("mask", ""))]
+	var h = spec.get("hd")
+	if hd_on and h is Dictionary and int(h.get("k", 0)) == 2 and int(spec.get("facings", 8)) == 8:
+		rels.append_array([String(h.get("file", "")), String(h.get("mask", ""))])
+	var sp12 := spin12_cols(def, spec, spec.get("frames", []))
+	if not sp12.is_empty():
+		rels.append_array([String(sp12.get("file", "")), String(sp12.get("hd_file", "")) if hd_on else ""])
+	return rels
+
+
+## B-108: true when every file of rels is in _imgs. The others are requested (prefetch_sheets); nothing here waits or decodes, so a caller can
+## look again on a later frame. Main thread.
+static func sheets_ready(rels: Array) -> bool:
+	prefetch_sheets(rels)
+	for rel in rels:
+		if String(rel) != "" and not _imgs.has(String(rel)):
+			return false
+	return true
+
+
+## B-108: true while a sheet decode requested ahead has not landed (a draw of that file now would wait for it).
+static func decoding() -> bool:
+	return not _pf_jobs.is_empty()
+
+
+## B-108: the picture entity_sprite will draw for unit e at anim_time, made ahead without ever waiting. False, with nothing done, while the def's
+## sheets are not all decoded (they are requested); the caller tries again later. Else true: its hi-def frame is queued to the build-ahead
+## workers (hd_frame_image; hd_pump lands it as the texture hd_sprite keeps), or a unit drawn from its normal sheet gets its team-tinted frame
+## here (_sheet_sprite, as the draw). Main thread.
+static func warm_unit(e: Dictionary, team_color: Color, anim_time: float) -> bool:
+	var def := String(e.get("def", ""))
+	var rels := unit_files(def)
+	if rels.is_empty():
+		return true
+	if not sheets_ready(rels):
+		return false
+	var spec: Dictionary = _man.get("infantry", {}).get(def, _man.get("vehicles", {}).get(def, {}))
+	var fi := maxi(0, unit_frame(e, spec, anim_time))
+	var srow := unit_sheet_row(facing_index(float(e.get("facing", 0.0))), int(spec.get("facings", 8)))
+	var h = spec.get("hd")
+	if hd_on and h is Dictionary and int(h.get("k", 0)) == 2 and String(h.get("file", "")) != "" and int(spec.get("facings", 8)) == 8:
+		var key := "%s|%s|%d|%d" % [String(h.file), team_color.to_html(), fi, srow]
+		if not (_hdf.has(key) or _hd_jobs.has(key) or _hd_queued.has(key)):
+			_hd_queue.append([key, spec, team_color, fi, srow])
+			_hd_queued[key] = true
+			if _hd_queue.size() > HD_QUEUE:
+				_hd_queued.erase(_hd_queue.pop_front()[0])
+		_warm_spin(e, def, spec, fi, srow, anim_time, true)
+		return true
+	var mask := String(spec.get("mask", ""))
+	var img = _imgs.get(String(spec.file))
+	var m = _imgs.get(mask) if mask != "" else null
+	if img is Image and m is Image and m.get_size() == (img as Image).get_size() and not _sheets.has("%s|%s" % [String(spec.file), team_color.to_html()]):
+		_tint_start(String(spec.file), mask, team_color)   # the team tint of the whole sheet (5-15 ms) runs on a worker; the frame comes after
+		return false
+	_sheet_sprite(spec, team_color, fi, srow)
+	_warm_spin(e, def, spec, fi, srow, anim_time, false)
+	return true
+
+
+## B-108: the spin cell entity_sprite draws over unit e (same state rules), cut ahead on the worker pool.
+static func _warm_spin(e: Dictionary, def: String, spec: Dictionary, fi: int, srow: int, anim_time: float, hd: bool) -> void:
+	var sp12 := spin12_cols(def, spec, spec.get("frames", []))
+	if sp12.is_empty():
+		return
+	var stt := "work" if String(e.get("boring", "")) != "" or is_working(e) else ("move" if bool(e.get("moving", false)) or bool(e.get("airborne", false)) else "idle")
+	var scol: int = load("res://presentation/view/veh_anim61.gd").spin_col(sp12, int(e.get("id", 0)), stt, anim_time, fi)
+	if scol >= 0:
+		_spin_start(sp12, scol, srow, hd)
+
+
+## B-108: the team tint of a normal sheet (_sheet) made on the worker pool for the surface warm-up. Same B-083 rule as the decodes: the worker
+## writes only its pre-filled result, task ids stay on the main thread and each is waited exactly once (hd_pump when finished, _sheet when the
+## draw needs it first, hd_flush, hd_clear). Same duplicate and tint_bytes as _sheet, so the same bytes.
+static var _tint_jobs: Dictionary = {}   # "rel|#colour" -> {id, out}, main thread only
+
+
+## Starts the tint of loaded sheet rel with loaded mask in team colour col, unless it is made or running. Main thread.
+static func _tint_start(rel: String, mask: String, col: Color) -> void:
+	var key := "%s|%s" % [rel, col.to_html()]
+	if _sheets.has(key) or _tint_jobs.has(key):
+		return
+	var out := {"img": null}
+	var id := WorkerThreadPool.add_task(_tint_work.bind(_imgs[rel], _imgs[mask], tint_lut(col), out), false, "sheet tint")
+	_tint_jobs[key] = {"id": id, "out": out}
+
+
+## Worker thread: reads img and m (never written once loaded), writes only the pre-filled out["img"].
+static func _tint_work(img: Image, m: Image, lut: PackedByteArray, out: Dictionary) -> void:
+	var t := img.duplicate()
+	tint_bytes(t, m, lut)
+	out["img"] = t
+
+
+## Waits for the tint of key (once) and, when keep and the sheet is still not made, keeps it in _sheets.
+static func _tint_land(key: String, keep: bool) -> void:
+	var j: Dictionary = _tint_jobs[key]
+	WorkerThreadPool.wait_for_task_completion(int(j.id))
+	_tint_jobs.erase(key)
+	if keep and not _sheets.has(key):
+		_sheets[key] = j.out.img
 
 
 ## Starts the decode of each file not loaded or requested yet, at most PF_MAX outstanding. Main thread.

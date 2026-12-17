@@ -277,6 +277,114 @@ func test_a_short_jog_stays_smooth() -> void:
 				fx.view.free()
 
 
+# ---------------------------------------------------------------- B-110, B-111, B-109 (ad19 LOG-01a-art13 F3/F4, A-code-10 F4/F5)
+const SLIDE_MAX := 0.3   # tiles a hull may drive more than 45 degrees off its travel in any start, redirect or corner (B-110; G12 0.21)
+
+
+func _slide_checks(label: String, shot: Dictionary) -> void:
+	var m := _off(shot.film)
+	check(float(m.over45) <= SLIDE_MAX, "%s: more than 45 degrees off its travel for at most %.1f tile (%.2f) %s" % [label, SLIDE_MAX, m.over45, m.log])
+	check(float(m.end) < 0.01, "%s: the turn is finished while it drives (%.3f)" % [label, m.end])
+
+
+## ad19 leg 4a: parked facing -157 degrees, ordered to a point behind it (east). The sim drives at full speed from its first tick.
+func test_b110_a_start_from_rest_with_the_path_behind_the_hull() -> void:
+	for g13 in [true, false]:
+		for def in ["ifv", "a_mb_leviathan"]:
+			var tag := "%s %s" % ["G13" if g13 else "G12", def]
+			var fx := _parked(def, g13, Vector2(5.3, 9.0), -157.0 * DEG)
+			if not check(not fx.is_empty(), "fixture"):
+				return
+			var speed := IFV_SPEED if def == "ifv" else 0.065   # ad19 lev_v.out: the Leviathan's 180-degree start covered 0.72 tile in 11 ticks
+			var shot := _shoot(fx, g13, [Vector2(13.5, 9.0)], 40, speed)
+			check(absf(angle_difference(float(shot.film[0].drawn), -157.0 * DEG)) > 0.1, "%s 180 from rest: the turn starts at once" % tag)
+			_slide_checks("%s 180 from rest" % tag, shot)
+			fx.view.free()
+
+
+## ad19 leg 4b: driving east, redirected to a point whose path first goes back west, then north.
+func test_b110_a_redirect_that_doubles_back() -> void:
+	for g13 in [true, false]:
+		var tag := "G13" if g13 else "G12"
+		var fx := _parked("ifv", g13, Vector2(5.3, 9.0), 0.0)
+		if not check(not fx.is_empty(), "fixture"):
+			return
+		_shoot(fx, g13, [Vector2(13.5, 9.0)], 16, IFV_SPEED)
+		var at: Vector2 = fx.unit.ufp
+		var shot := _shoot(fx, g13, [Vector2(at.x - 2.2, 9.0), Vector2(at.x - 2.2, 5.0)], 40, IFV_SPEED)
+		check(absf(float(shot.film[0].travel) - PI) < 0.01 or absf(float(shot.film[0].travel) + PI) < 0.01, "%s redirect: the sim drives back at once" % tag)
+		_slide_checks("%s redirect back" % tag, shot)
+		fx.view.free()
+
+
+## Corners in the middle of a path, no stop: 90 degrees turns smoothly with the chord (every row held); sharper corners turn fast but never slide.
+func test_b110_a_mid_path_corner_without_a_stop() -> void:
+	for g13 in [true, false]:
+		for turn in [90.0, 120.0, 135.0, 160.0]:
+			var tag := "%s corner %d" % ["G13" if g13 else "G12", int(turn)]
+			var fx := _parked("ifv", g13, Vector2(3.0, 10.0), 0.0)
+			if not check(not fx.is_empty(), "fixture"):
+				return
+			var corner := Vector2(7.0, 10.0)
+			var shot := _shoot(fx, g13, [corner, corner + Vector2.from_angle(turn * DEG) * 3.5], 40, IFV_SPEED)
+			_slide_checks(tag, shot)
+			if turn == 90.0:
+				check(_short_rows(shot.rows).is_empty(), "%s: every row holds %d ticks %s" % [tag, ROW_TICKS, _runs(shot.rows)])
+			fx.view.free()
+
+
+## B-111 (ad19 leg 3 end): a path whose last heading is just inside a row edge (-157.4 is 0.1 degree inside r5; -157.6 inside r4). The row the hull
+## stops in is the sim's facing's row, chosen while it still drives, and it never changes after the stop.
+func test_b111_a_stop_on_a_row_edge_does_not_pop() -> void:
+	for g13 in [true, false]:
+		for pair in [[-157.4, PI], [-157.6, -135.0 * DEG], [22.4, 45.0 * DEG], [22.6, 0.0]]:
+			var tag := "%s end %.1f" % ["G13" if g13 else "G12", pair[0]]
+			var fx := _parked("ifv", g13, Vector2(13.0, 9.0), float(pair[1]))
+			if not check(not fx.is_empty(), "fixture"):
+				return
+			var end: Vector2 = Vector2(13.0, 9.0) + Vector2.from_angle(float(pair[0]) * DEG) * 5.0
+			var shot := _shoot(fx, g13, [end], 50, IFV_SPEED)
+			var last := 0
+			for i in shot.film.size():
+				if shot.film[i].travel != null:
+					last = i
+			var after: Array = shot.rows.slice(last)
+			check(last < shot.film.size() - 20, "%s: it stopped inside the film" % tag)
+			check(after.all(func(r): return r == after[0]), "%s: no row change after the stop %s" % [tag, after])
+			check_eq(after[0], _row(float(fx.unit.ufacing)), "%s: it stops in the sim facing's row, as G12" % tag)
+			fx.view.free()
+
+
+## B-109: leaving the bunker and coming back shows the sim's facing at once (G12 drew it directly), even when it moved less than FACE_JUMP unseen.
+func test_b109_returning_to_the_bunker_shows_the_sim_facing() -> void:
+	var fx := _parked("ifv", true, Vector2(5.0, 9.0), 0.0)
+	if not check(not fx.is_empty(), "fixture"):
+		return
+	var v: Node2D = fx.view
+	var u: Dictionary = fx.unit
+	_shoot(fx, true, [Vector2(12.0, 9.0)], 6, IFV_SPEED)
+	v.close()
+	u.erase("uorder")
+	u.ufp = Vector2(u.ufp) + Vector2(0.4, 0.8)   # moved and turned while the floor was not drawn
+	u.ufacing = 1.2
+	fx.w.tick += 30
+	_step(v, fx.w, true)
+	check_near(_drawn(v, u), 1.2, 0.0001, "back in the bunker: the sim facing at once")
+	v.free()
+
+
+## A-code-10 F5: the trail is capped by count as well as by distance (a slow mover kept reach/speed points).
+func test_the_trail_has_a_point_cap() -> void:
+	var fx := _parked("a_mb_leviathan", true, Vector2(5.0, 9.0), 0.0)
+	if not check(not fx.is_empty(), "fixture"):
+		return
+	_shoot(fx, true, [Vector2(12.0, 9.0)], 600, 0.002)
+	var trail: Array = fx.view._face_goal.get(int(fx.unit.id), {}).get("trail", [])
+	check(trail.size() >= 2 and trail.size() <= 64, "a slow mover's trail is capped (%d points)" % trail.size())
+	check(absf(_drawn(fx.view, fx.unit)) < 0.001, "and it still faces its travel")
+	fx.view.free()
+
+
 func test_first_sight_and_a_placement_show_the_sim_facing_at_once() -> void:
 	var fx := _fixture("a_mb_leviathan", true)
 	if not check(not fx.is_empty(), "fixture"):
@@ -292,10 +400,16 @@ func test_first_sight_and_a_placement_show_the_sim_facing_at_once() -> void:
 	u.ufacing = -0.7
 	_step(v, w, true)
 	check_near(_drawn(v, u), -0.7, 0.0001, "after a placement")
-	u.ufacing = 0.9   # a driven turn does not snap
-	u.ufp = Vector2(14.0, 8.9)
+	# a driven turn does not snap (A-code-10 F6): ordered south, 130 degrees from its hull, it drives one tick along its path (the sim's own walk sets
+	# its facing to the travel at once); at 0.09 tile a tick the drawn hull turns toward the travel (B-110: fast enough to slide at most FACE_SLIDE),
+	# it does not jump to it
+	u.uorder = {"type": "move", "path": [Vector2(14.0, 12.0)]}
+	Floor11._walk(u, u.uorder, 0.09)
 	_step(v, w, true)
-	check(absf(angle_difference(_drawn(v, u), 0.9)) > 0.5, "a driven turn does not snap")
+	var turned := angle_difference(-0.7, _drawn(v, u))
+	check(turned > 0.1 and turned < angle_difference(-0.7, float(u.ufacing)) - 0.5, "a driven turn turns toward its travel, not all the way in a tick (%.3f)" % turned)
+	check(absf(angle_difference(_drawn(v, u), float(u.ufacing))) > 0.5, "a driven turn does not snap (drawn %.3f, sim %.3f)" % [_drawn(v, u), u.ufacing])
+	u.erase("uorder")
 	w.tick = 1   # a load
 	u.ufacing = 2.5
 	_step(v, w, true)

@@ -14,6 +14,7 @@ const Network13 = preload("res://sim/systems/network13.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const PREFETCH_EVERY := 30   # B-095: process frames between two looks for bunker units whose sheets are not loaded yet
+const WARM_BUDGET_USEC := 2000   # B-108: surface time a frame for the warm-ups and the icons
 
 var match_view = null
 var player_fid := 0
@@ -28,6 +29,8 @@ var _icons: Array = []             # B-095: icon ids the bunker screen shows, ma
 var _icons_seen: Dictionary = {}
 var _warm: Array = []              # B-095: [proxy, team colour] of bunker units whose first floor picture is made ahead, one a frame
 var _warm_seen: Dictionary = {}    # def|facing row|colour -> true
+var warm_waits := 0                # B-108: warm-ups put back because their sheets were still decoding (tests)
+var bind_us := 0                   # B-108: the last bind_match_view's wall time, us (probes)
 
 
 func _ready() -> void:
@@ -45,10 +48,12 @@ func _ready() -> void:
 
 
 func bind_match_view(mv, fid: int) -> void:
+	var t0 := Time.get_ticks_usec()
 	match_view = mv
 	player_fid = fid
 	UnderFloorView.warm_art()   # B-095: the bunker screen's own art decodes on the worker pool from match start
 	prefetch_bunkers()
+	bind_us = Time.get_ticks_usec() - t0
 
 
 ## B-095: the first entry to a floor decoded every sheet its units draw with (and the screen's art) on the main thread. From match start the
@@ -67,19 +72,22 @@ func prefetch_bunkers() -> int:
 	ArtCatalog.prefetch_units(units)
 	if _icons_seen.is_empty():   # the bunker card's own icons (drawn from the bunker art)
 		var icons: Dictionary = ArtCatalog.manifest().get("icons", {})
+		var rels: Array = []
 		for id in icons:
 			var rel = icons[id].get("file") if icons[id] is Dictionary else icons[id]
 			if rel is String and String(rel).begins_with(UnderFloorView.ART):
 				_queue_icon(String(id))
+				rels.append(String(rel))
+		ArtCatalog.prefetch_sheets(rels)   # B-108: their PNGs decode on the worker pool too; warm_step makes an icon once no decode is in flight
 	for u in units:
 		_queue_icon(String(u.get("def", "")))
 		_queue_warm(u)
 	return units.size()
 
 
-## B-095: a parked unit's picture as the floor view asks for it (UnderFloorView.unit_pictures' proxy, standing still): made ahead with
-## ArtCatalog.entity_sprite itself, so the team-tinted sheet, the hi-def frame and its build-ahead rows and the spin frame are the cached ones
-## the floor's first draw then takes. Surface only, one unit a frame.
+## B-095: a parked unit's picture as the floor view asks for it (UnderFloorView.unit_pictures' proxy, standing still), made ahead on the surface
+## by warm_step with ArtCatalog.warm_unit: the hi-def frame (on the build-ahead workers) or the team-tinted sheet frame the floor's first draw
+## then takes from the same caches.
 func _queue_warm(u: Dictionary) -> void:
 	if not (match_view is Object and match_view.has_method("team_color")) or not ArtCatalog.manifest().get("vehicles", {}).has(String(u.get("def", ""))) \
 			and not ArtCatalog.manifest().get("infantry", {}).has(String(u.get("def", ""))):
@@ -215,20 +223,40 @@ func debug_enter(bunker_id: int) -> void:   # main.gd --debug-select=bunker_view
 
 func _process(_delta: float) -> void:
 	UnderFloorView.pump_art()
+	ArtCatalog.hd_pump()   # B-108: lands finished sheet decodes and warm builds on the surface too (once a frame, within its budget, never waits)
 	if not active():
 		_pf_frame += 1
 		if _pf_frame >= PREFETCH_EVERY:
 			_pf_frame = 0
 			prefetch_bunkers()
-		elif not _warm.is_empty():
-			var q: Array = _warm.pop_front()
-			ArtCatalog.entity_sprite(q[0], q[1], 0.0)
-		elif not _icons.is_empty():
-			ArtCatalog.icon(String(_icons.pop_front()))
+		else:
+			warm_step()
 	if active():
 		_sync_rect()
 		if floor_view.entrance().is_empty():   # the entrance was destroyed while we were underground
 			leave()
+
+
+## B-108: the queued warm-ups and icons, within WARM_BUDGET_USEC a frame, never waiting for a decode (B-095's warm-up waited on the main thread
+## for the sheet decode the prefetch had asked for a frame earlier: a 200-700 ms surface freeze). A unit whose sheets are still decoding goes to
+## the back of the queue (warm_unit does nothing then); an icon is made only when no decode is in flight (its sheet may be one of them), one a
+## frame. Returns the warm-ups and icons done.
+func warm_step() -> int:
+	var t0 := Time.get_ticks_usec()
+	var done := 0
+	for i in _warm.size():
+		if Time.get_ticks_usec() - t0 >= WARM_BUDGET_USEC:
+			break
+		var q: Array = _warm.pop_front()
+		if ArtCatalog.warm_unit(q[0], q[1], 0.0):
+			done += 1
+		else:
+			_warm.append(q)
+			warm_waits += 1
+	if not _icons.is_empty() and not ArtCatalog.decoding() and Time.get_ticks_usec() - t0 < WARM_BUDGET_USEC:
+		ArtCatalog.icon(String(_icons.pop_front()))
+		done += 1
+	return done
 
 
 func _sync_rect() -> void:

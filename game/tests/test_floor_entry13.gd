@@ -11,6 +11,7 @@ const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const U = preload("res://sim/systems/understrike11.gd")
 const Construction = preload("res://sim/systems/construction.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 
 
 ## The view / switch scripts; FLOOR_ENTRY_SRC names a folder with other copies (the fail-first run on the f11420ec ones in a scratch folder).
@@ -305,3 +306,97 @@ func test_f_flush_clear_and_free_leave_nothing_running() -> void:
 	check(F._art_job.is_empty(), "art_wait leaves no art decode running")
 	sw.free()
 	F.art_reset()
+
+
+## B-108: a match view as the switch reads it, with the team colours (test_d's plain Dictionary has none, so the warm-up never ran there).
+class WarmMV:
+	var _world = null
+	func team_color(o: int) -> Color:
+		return Color(0.2, 0.4, 0.9) if o == 0 else Color(0.9, 0.2, 0.2)
+
+
+## B-108: the surface warm-up of the bunker units' pictures (B-095) waited on the main thread for the sheet decodes the prefetch had asked for one
+## frame earlier: a 200-700 ms surface freeze at match start and whenever a new unit type reached the bunker. It must never wait, keep a frame
+## within its budget, and still leave the same pictures in the caches the floor's first draw takes.
+func test_g_the_surface_warm_up_never_waits_for_a_decode() -> void:
+	var S = _uvs()
+	load("res://presentation/view/batch_art.gd")    # compiled at game start (entity_layer preloads both): a first compile here is not the warm-up's
+	load("res://presentation/view/veh_anim61.gd")
+	var b := _bunker_world(["a_mb_atlas", "ifv"], "rifleman")
+	var defs := ["a_mb_atlas", "ifv", "rifleman"]
+	var mv := WarmMV.new()
+	mv._world = b.w
+	ArtCatalog.hd_clear()
+	for d in defs:
+		for f in ArtCatalog.unit_files(d):
+			ArtCatalog._imgs.erase(f)
+		for k in ArtCatalog._sheets.keys():
+			if String(k).begins_with(String(ArtCatalog.unit_files(d)[0]) + "|"):
+				ArtCatalog._sheets.erase(k)
+	var sw = S.new()
+	sw.bind_match_view(mv, 0)
+	check(sw._warm.size() >= 3, "the warm-up path runs: %d units queued (Atlas, IFV, the rifleman on the lift)" % sw._warm.size())
+	var t0 := Time.get_ticks_usec()
+	sw._process(0.016)   # the surface frame after the bind: the warm-up's frame, the decodes asked for at the bind still running
+	var us := Time.get_ticks_usec() - t0
+	check(us < 50000, "the surface frame after the bind does not wait for the sheet decodes (%.1f ms; B-108 waited 200-700 ms)" % (us / 1000.0))
+	if not check(_has(S, "warm_step"), "the warm-up keeps a frame budget (warm_step)"):
+		ArtCatalog.hd_flush()
+		sw.free()
+		return
+	var worst := 0
+	var worst_at := -1
+	var steps := 0
+	while (not sw._warm.is_empty() or not sw._icons.is_empty()) and steps < 2000:
+		steps += 1
+		ArtCatalog._hd_pumped = -1   # one engine frame here: let hd_pump land what finished, as each new frame does
+		var t1 := Time.get_ticks_usec()
+		ArtCatalog.hd_pump()
+		sw.warm_step()
+		if Time.get_ticks_usec() - t1 > worst:
+			worst = Time.get_ticks_usec() - t1
+			worst_at = steps
+		OS.delay_usec(2000)
+	check(sw._warm.is_empty() and sw._icons.is_empty(), "every warm-up and icon is done in the end (%d frames)" % steps)
+	check(sw.warm_waits > 0, "warm-ups whose sheets were still decoding were put back, not waited for (%d)" % sw.warm_waits)
+	check(worst < sw.WARM_BUDGET_USEC + 8000, "a frame's pump and warm-up stay near the budget (worst %.1f ms, frame %d)" % [worst / 1000.0, worst_at])
+	ArtCatalog.hd_flush()
+	var col: Color = mv.team_color(0)
+	for u in Floor11.bunker_units(b.e) + b.e.understrike_lift.units:
+		var spec: Dictionary = ArtCatalog._man.get("infantry", {}).get(String(u.def), ArtCatalog._man.get("vehicles", {}).get(String(u.def), {}))
+		var face := float(u.get("ufacing", u.get("facing", 0.0)))
+		var proxy := {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": face, "moving": false, "firing": 0, "boring": ""}
+		var fi := maxi(0, ArtCatalog.unit_frame(proxy, spec, 0.0))
+		var srow := ArtCatalog.unit_sheet_row(ArtCatalog.facing_index(face), int(spec.get("facings", 8)))
+		var h = spec.get("hd")
+		if h is Dictionary and int(spec.get("facings", 8)) == 8:
+			var t = ArtCatalog._hdf.get("%s|%s|%d|%d" % [String(h.file), col.to_html(), fi, srow])
+			check(t is Texture2D, "%s: its hi-def frame was built ahead" % u.def)
+			var ref: Image = ArtCatalog.hd_frame(spec, col, fi, srow)
+			if t is CanvasTexture and ref != null:
+				var got: Image = (t.diffuse_texture as Texture2D).get_image()
+				check(got != null and got.get_data() == ref.get_data(), "%s: the hi-def frame built ahead is the draw's bytes" % u.def)
+			var sp12 := ArtCatalog.spin12_cols(String(u.def), spec, spec.frames)
+			var scol: int = -1 if sp12.is_empty() else load("res://presentation/view/veh_anim61.gd").spin_col(sp12, int(u.id), "idle", 0.0, fi)
+			if scol >= 0:
+				var sf := String(sp12.get("hd_file", "")) if String(sp12.get("hd_file", "")) != "" else String(sp12.file)
+				var k := 2 if String(sp12.get("hd_file", "")) != "" else 1
+				var st = ArtCatalog._spt.get("%s|%d|%d" % [sf, scol, srow])
+				check(st is Texture2D, "%s: its spin cell was cut ahead" % u.def)
+				var cut: Image = (ArtCatalog._imgs[sf] as Image).get_region(Rect2i(scol * int(sp12.fw) * k, srow * int(sp12.fh) * k, int(sp12.fw) * k, int(sp12.fh) * k))
+				if k == 2:
+					cut.fix_alpha_edges()
+					cut.generate_mipmaps()
+				var sg: Image = ((st as CanvasTexture).diffuse_texture if st is CanvasTexture else st).get_image() if st is Texture2D else null
+				check(sg != null and sg.get_data() == cut.get_data(), "%s: the spin cell cut ahead is spin_texture's bytes" % u.def)
+		else:
+			var key := "%s|%s" % [String(spec.file), col.to_html()]
+			check(ArtCatalog._sheets.has(key), "%s: its team-tinted sheet was made ahead" % u.def)
+			var m: Image = ArtCatalog._imgs.get(String(spec.get("mask", "")))
+			var ref2: Image = (ArtCatalog._imgs[String(spec.file)] as Image).duplicate()
+			if m != null:
+				ArtCatalog.tint_bytes(ref2, m, ArtCatalog.tint_lut(col))
+			check(ArtCatalog._sheets.get(key) is Image and (ArtCatalog._sheets[key] as Image).get_data() == ref2.get_data(), "%s: the sheet tinted ahead is _sheet's bytes" % u.def)
+			check(ArtCatalog._frames.has("%s|%s|%d|%d" % [String(spec.file), col.to_html(), fi, srow]), "%s: its frame texture was made ahead" % u.def)
+	check(ArtCatalog._pf_jobs.is_empty() and ArtCatalog._tint_jobs.is_empty() and ArtCatalog._spin_jobs.is_empty() and ArtCatalog._hd_jobs.is_empty(), "nothing is left running")
+	sw.free()
