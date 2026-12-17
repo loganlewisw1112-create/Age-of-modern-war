@@ -1064,6 +1064,10 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 				_clear_wait(w, trip)
 			return
 		link = net.links[int(route[0])]
+	var held := _mouth_out_busy(w, trip, unit, pfloor)   # A28 (B-085): one more gate for a vehicle that was at the eye already and never staged
+	if held != "":
+		_say(w, trip, held)
+		return
 	if _link_load(w, int(link.id)) >= _rule("LINK_CAPACITY"):
 		_say(w, trip, "The link is full: waiting at the portal.")
 		return

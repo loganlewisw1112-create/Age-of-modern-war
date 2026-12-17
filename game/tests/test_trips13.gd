@@ -1758,12 +1758,18 @@ func _after_destroy(destroyed: String) -> void:
 	w.destroy(int((s.a if destroyed == "a" else s.b).id), "test", 1)
 	events.append_array(w.events)
 	var hold_lost := false
-	for i in 3000:
+	# B-084: count_check keeps running for a fixed 1500 ticks after the trips are gone (late faults: holds left on floors, portal/link
+	# disagreement, stranded drives), in both branches; an empty trip list never cuts it short
+	var gone_at := -1
+	for i in 4500:
 		_step(w, events, errors)
 		if big_trip.has("unit") and not (big_trip.unit as Dictionary).is_empty() and (big_trip.get("reserve", {}) as Dictionary).is_empty():
 			hold_lost = true
-		if w.sys_state.network13.trips.is_empty():
+		if gone_at < 0 and w.sys_state.network13.trips.is_empty():
+			gone_at = w.tick
+		if gone_at >= 0 and w.tick - gone_at >= 1500:
 			break
+	check(gone_at >= 0 and w.tick - gone_at >= 1500, "%s destroyed: count_check ran 1500 ticks after the trips were gone" % destroyed)
 	check_eq(errors, [], "%s destroyed: count_check (with the A29 over-full check) empty every tick" % destroyed)
 	var ended := _events(events, "Network13TripEnded")
 	if destroyed == "b":   # the Leviathan waits at B's mouth and the IFV is on B's floors: both are lost with it, once each
@@ -2287,6 +2293,70 @@ func test_a28_the_mouth_is_one_lane() -> void:
 			if seen[0] > 0:
 				met += 1
 	check(met > 0, "the two met at the mouth and one waited, in %d runs" % met)
+
+
+## B-085 (reva6 F3; A28): a departure whose vehicle already stands at the eye gets no staging drive and goes straight to the mouth. It must
+## pass the same mouth check as one that drives in from its staging point: while an arrival is coming out of that portal it waits, and
+## goes once the mouth is clear. An IFV from B comes out of A's portal; an idle IFV is put at A's eye in the tick the emerge starts and sent to B.
+func _b085_run(west: bool) -> Dictionary:
+	var w := _world()
+	var s := _west_pair(w) if west else _pair(w)
+	if s.is_empty():
+		return {}
+	var fa: Dictionary = s.a.understrike_floors[0]
+	fa.vehicles.erase(s.ifv)   # A's practice IFV is out of the way: the idle one put at the eye is the only one there
+	var ifv_b := Understrike.park_practice_vehicle(w, s.b, s.b.understrike_floors[0], "ifv")
+	w.submit(_send(w, s.b, ifv_b, s.a))
+	var out := {"s": s, "bad": [], "waited": 0, "entered_at": -1, "emerge_end": -1, "errors": [], "events": [], "w": w}
+	var dep_id := -1
+	var started := -1
+	for i in 4000:
+		_step(w, out.events, out.errors)
+		var net: Dictionary = w.sys_state.network13
+		var emerging := false
+		for id in net.trips:
+			if net.trips[id].has("emerge") and int(net.trips[id].emerge.portal) == int(s.pa) and int(net.trips[id].id) != dep_id:
+				emerging = true
+		if dep_id < 0 and emerging:
+			var idle := Understrike.park_practice_vehicle(w, s.a, fa, "ifv")
+			idle.ufp = Links13.eye(w, int(s.pa))
+			idle.erase("uorder")
+			w.submit(_send(w, s.a, idle, s.b))
+			started = w.tick
+			dep_id = int(idle.id)
+			continue
+		if dep_id < 0:
+			continue
+		var dep: Dictionary = {}
+		for id in net.trips:
+			if int(net.trips[id].unit_id) == dep_id:
+				dep = net.trips[id]
+		if emerging and out.emerge_end < 0:
+			if not dep.is_empty() and (dep.has("entered") or String(dep.phase) == "in_link"):
+				out.bad.append("t%d: the departure went into the mouth while the arrival was coming out" % w.tick)
+			if not dep.is_empty() and String(dep.get("reason", "")).begins_with("Waiting"):
+				out.waited += 1
+		if not emerging and out.emerge_end < 0:
+			out.emerge_end = w.tick
+		if not dep.is_empty() and (dep.has("entered") or String(dep.phase) == "in_link") and out.entered_at < 0:
+			out.entered_at = w.tick
+		if net.trips.is_empty():
+			break
+	out.started = started
+	return out
+
+
+func test_b085_a_departure_at_the_eye_waits_for_an_arrival_coming_out() -> void:
+	for west in [false, true]:
+		var r := _b085_run(west)
+		var tag := "west" if west else "north"
+		if not check(not r.is_empty() and int(r.started) > 0, "%s: an arrival began to come out and the IFV was put at the eye" % tag):
+			continue
+		check_eq(r.bad, [], "%s: it never goes into the mouth while the other comes out" % tag)
+		check(int(r.waited) > 0, "%s: it waited at the eye (%d ticks)" % [tag, int(r.waited)])
+		check(int(r.entered_at) > 0 and int(r.emerge_end) > 0 and int(r.entered_at) >= int(r.emerge_end), "%s: it went in only once the mouth was clear (emerge over t%d, in at t%d)" % [tag, int(r.emerge_end), int(r.entered_at)])
+		check(r.w.sys_state.network13.trips.is_empty(), "%s: both trips finished" % tag)
+		check_eq(r.errors, [], "%s: count_check empty every tick" % tag)
 
 
 func _waits_at_mouth(w: SimWorld) -> int:
