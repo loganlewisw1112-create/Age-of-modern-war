@@ -1273,19 +1273,63 @@ func _build_dig_card(e: Dictionary) -> void:
 
 
 ## The floor a bunker action targets: the bunker screen's floor; on the surface the newest floor (or, for the lift,
-## the shallowest floor with a free vehicle bay).
-func _us_index(floors: Array, type: String = "") -> int:
+## the shallowest floor the sim will lower vehicles to).
+func _us_index(floors: Array, type: String = "", entrance: Dictionary = {}) -> int:
 	if floors.is_empty():
 		return -1
 	if bunker.active:
 		return clampi(bunker.floor_index(), 0, floors.size() - 1)
 	if type == "understrike_lift":
-		var g13: bool = SimWorld.Network13.on(_world())   # A14: with the network on, a bay held for an arriving trip is not free
+		return _lower_pick(floors, entrance)
+	return floors.size() - 1
+
+
+## B-117: the floor "Lower Nearby Vehicles" targets from the surface. The sim's own check (understrike11 _lift_error) decides: the first
+## floor it accepts. With none free, the first floor refused for a reason that is the same on every floor (power, no vehicle near), so that
+## reason shows; failing that the newest floor. Without the entrance (old callers) the G12/A14 bay count is the fallback.
+func _lower_pick(floors: Array, entrance: Dictionary) -> int:
+	var w := _world()
+	if w == null or entrance.is_empty():
+		var g13: bool = SimWorld.Network13.on(w) if w != null else false
 		for i in floors.size():
 			var has_room: bool = SimWorld.UnderstrikeFloor11.arrival_free(floors[i]) > 0 if g13 else floors[i].get("vehicles", []).size() < 2
 			if has_room and SimWorld.Understrike11.sector_operational(floors[i]):
 				return i
+		return floors.size() - 1
+	var errors := _lower_errors(w, entrance, floors)
+	for i in errors.size():
+		if errors[i] == "":
+			return i
 	return floors.size() - 1
+
+
+## The sim's refusal for lowering onto each floor ("" = accepted).
+func _lower_errors(w: SimWorld, entrance: Dictionary, floors: Array) -> Array:
+	var out: Array = []
+	for f in floors:
+		out.append(SimWorld.Understrike11._lift_error(w, entrance, {"type": "understrike_lift", "floor_id": int(f.id), "up": false}))
+	return out
+
+
+## Why no floor takes the vehicles: the one reason when it is the same on every floor and names no floor, else each floor's own. "" when some floor is free.
+func lower_refusal(entrance: Dictionary) -> String:
+	var w := _world()
+	var floors: Array = entrance.get("understrike_floors", [])
+	if w == null or floors.is_empty():
+		return ""
+	var errors := _lower_errors(w, entrance, floors)
+	var parts: Array = []
+	for i in errors.size():
+		if errors[i] == "":
+			return ""
+		if not parts.has(errors[i]):
+			parts.append(errors[i])
+	if parts.size() == 1 and not String(parts[0]).contains("floor"):   # a floor-less reason (power, no vehicle near) holds everywhere
+		return String(parts[0])
+	var lines: Array = []
+	for i in errors.size():
+		lines.append("B%d: %s" % [i + 1, errors[i]])
+	return "No floor can take them. " + "  ".join(lines)
 
 
 func _us_vehicle() -> int:
@@ -1297,7 +1341,7 @@ func _understrike_command(base: Dictionary, bunker_e: Dictionary) -> Dictionary:
 	if floors.is_empty():
 		return base
 	var cmd := base.duplicate()
-	var index := _us_index(floors, String(cmd.type))
+	var index := _us_index(floors, String(cmd.type), bunker_e)
 	cmd.floor_id = int(floors[index].id)
 	if cmd.type == "understrike_module_action":
 		var installed: Dictionary = floors[index].get("room", {})
@@ -1355,6 +1399,8 @@ func _add_understrike_action(bid: int, type: String, title: String, args: Dictio
 		var bunker_e: Dictionary = w.entities.get(bid, {})
 		var order := _understrike_command(cmd, bunker_e)
 		var reason := w.preview_command(order)
+		if reason != "" and order.type == "understrike_lift" and not bool(order.get("up", false)) and not bunker.active:
+			reason = lower_refusal(bunker_e) if lower_refusal(bunker_e) != "" else reason   # B-117: say why no floor takes them
 		if reason == "":
 			_issue(order)
 		else:
@@ -1568,7 +1614,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 			var floors: Array = ents[0].get("understrike_floors", [])
 			if floors.is_empty():
 				continue
-			var index := _us_index(floors, String(rec.cmd.type) if rec.has("cmd") else "")
+			var index := _us_index(floors, String(rec.cmd.type) if rec.has("cmd") else "", ents[0])
 			var floor: Dictionary = floors[index]
 			var lift: Dictionary = ents[0].get("understrike_lift", {})
 			match kind:

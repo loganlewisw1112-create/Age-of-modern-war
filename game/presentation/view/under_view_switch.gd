@@ -69,6 +69,9 @@ func prefetch_bunkers() -> int:
 	for e in w.buildings_of(player_fid, Understrike11.ENTRANCE):
 		units.append_array(Floor11.bunker_units(e))
 		units.append_array(e.get("understrike_lift", {}).get("units", []))
+	var count := units.size()
+	for e in w.buildings_of(player_fid, Understrike11.ENTRANCE):
+		units.append_array(_queued_proxies(e))   # B-119: what the bunker is training appears on the floor with no lead
 	ArtCatalog.prefetch_units(units)
 	if _icons_seen.is_empty():   # the bunker card's own icons (drawn from the bunker art)
 		var icons: Dictionary = ArtCatalog.manifest().get("icons", {})
@@ -82,7 +85,18 @@ func prefetch_bunkers() -> int:
 	for u in units:
 		_queue_icon(String(u.get("def", "")))
 		_queue_warm(u)
-	return units.size()
+	return count
+
+
+## B-119: a unit trained in the bunker appears on the viewed floor (386-450 ms freeze at "Trained: MB-12 Atlas": its sheets, never decoded
+## because no unit of the def stood in a bunker yet, loaded on the main thread). The items in the entrance's production queue are stood in
+## for by one proxy per unit def they spawn, so the sheets and the first hi-def frame are made ahead like those of a parked unit.
+func _queued_proxies(e: Dictionary) -> Array:
+	var out: Array = []
+	for entry in e.get("queue", []):
+		for def in Content.production(String(entry.get("item", ""))).get("spawns", []):
+			out.append({"id": 0, "def": String(def), "owner": int(e.get("owner", player_fid)), "facing": 0.0})
+	return out
 
 
 ## B-095: a parked unit's picture as the floor view asks for it (UnderFloorView.unit_pictures' proxy, standing still), made ahead on the surface
@@ -224,13 +238,12 @@ func debug_enter(bunker_id: int) -> void:   # main.gd --debug-select=bunker_view
 func _process(_delta: float) -> void:
 	UnderFloorView.pump_art()
 	ArtCatalog.hd_pump()   # B-108: lands finished sheet decodes and warm builds on the surface too (once a frame, within its budget, never waits)
-	if not active():
-		_pf_frame += 1
-		if _pf_frame >= PREFETCH_EVERY:
-			_pf_frame = 0
-			prefetch_bunkers()
-		else:
-			warm_step()
+	_pf_frame += 1   # B-119: also on the floor screen, where units are trained
+	if _pf_frame >= PREFETCH_EVERY:
+		_pf_frame = 0
+		prefetch_bunkers()
+	else:
+		warm_step()
 	if active():
 		_sync_rect()
 		if floor_view.entrance().is_empty():   # the entrance was destroyed while we were underground

@@ -400,3 +400,28 @@ func test_g_the_surface_warm_up_never_waits_for_a_decode() -> void:
 			check(ArtCatalog._frames.has("%s|%s|%d|%d" % [String(spec.file), col.to_html(), fi, srow]), "%s: its frame texture was made ahead" % u.def)
 	check(ArtCatalog._pf_jobs.is_empty() and ArtCatalog._tint_jobs.is_empty() and ArtCatalog._spin_jobs.is_empty() and ArtCatalog._hd_jobs.is_empty(), "nothing is left running")
 	sw.free()
+
+
+## B-119: a unit trained in the bunker appeared on the viewed floor with its sheets never decoded (386-450 ms freeze at "Trained: MB-12 Atlas").
+## The defs in the entrance's production queue are prefetched (the floor screen now looks again every PREFETCH_EVERY frames too: driver evidence fx56-perf.log).
+func test_h_the_defs_being_trained_are_prefetched() -> void:
+	var S = _uvs()
+	if not check(_has(S, "prefetch_bunkers"), "the bunker switch prefetches bunker sheets (prefetch_bunkers)"):
+		return
+	var b := _bunker_world(["ifv"], "")
+	var files := _hd_files(["a_mb_atlas"])
+	check(files.size() >= 1, "the Atlas has a hi-def sheet (%d)" % files.size())
+	ArtCatalog.hd_clear()
+	for f in files:
+		ArtCatalog._imgs.erase(f)
+	var sw = S.new()
+	sw.bind_match_view({"_world": b.w}, 0)
+	for f in files:
+		check(not ArtCatalog._pf_jobs.has(f), "%s: no Atlas anywhere, nothing queued: not requested" % f.get_file())
+	var e: Dictionary = b.w.buildings_of(0, U.ENTRANCE)[0]
+	e.queue = [{"item": "a_mb_atlas", "progress": 0.0, "paid": {}}]
+	sw.prefetch_bunkers()
+	for f in files:
+		check(ArtCatalog._pf_jobs.has(f) or ArtCatalog._imgs.has(f), "%s: requested once the Atlas is in the queue" % f.get_file())
+	ArtCatalog.hd_flush()
+	sw.free()
