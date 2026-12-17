@@ -1577,7 +1577,7 @@ const A25_EPS := 0.001
 ## count}. Every vehicle goes to the other bunker. Returns {worst: the deepest two vehicles that BOTH moved in one tick got into each other (tiles),
 ## worst_at, done, ticks, errors, refused, both_moving: ticks with two vehicles moving at once, ids}. `stop_on_wait`: stops the run, with the
 ## world, at the first A25 waiting reason (for the save tests).
-func _hall_run(specs: Array, x0: int, stop_on_wait := false, limit := 6000) -> Dictionary:
+func _hall_run(specs: Array, x0: int, stop_on_wait := false, limit := 6000, watch := Callable()) -> Dictionary:
 	var w := _world()
 	var s := _pair(w, x0)
 	if s.is_empty():
@@ -1599,15 +1599,18 @@ func _hall_run(specs: Array, x0: int, stop_on_wait := false, limit := 6000) -> D
 		for u in units:   # every park of this tick first, so a send sees the bays the others hold
 			var spec: Dictionary = u.spec
 			var side: Dictionary = s.a if String(spec.side) == "a" else s.b
-			if i == int(spec.get("p", 0)) and u.unit.is_empty():
+			var until := int(spec.get("until", spec.get("p", 0)))   # "until": it parks at the first tick from "p" with a free bay, by then
+			if i >= int(spec.get("p", 0)) and i <= until and u.unit.is_empty():
 				u.unit = Understrike.park_practice_vehicle(w, side, side.understrike_floors[int(spec.get("floor", 0))], String(spec.def))
-				if u.unit.is_empty():
+				if not u.unit.is_empty():
+					u.at = i
+				elif i == until:
 					refused.append("park %s at %d" % [spec.def, i])
 		for u in units:
 			var spec: Dictionary = u.spec
 			var side: Dictionary = s.a if String(spec.side) == "a" else s.b
 			var other: Dictionary = s.b if String(spec.side) == "a" else s.a
-			if i == int(spec.get("s", spec.get("p", 0))) and not u.unit.is_empty() and not u.sent:
+			if i == int(spec.get("s", u.get("at", spec.get("p", 0)))) and not u.unit.is_empty() and not u.sent:
 				u.sent = true
 				var why := w.preview_command(_send(w, side, u.unit, other))
 				if why != "":
@@ -1615,6 +1618,8 @@ func _hall_run(specs: Array, x0: int, stop_on_wait := false, limit := 6000) -> D
 				w.submit(_send(w, side, u.unit, other))
 		w.step()
 		ticks = i
+		if watch.is_valid():
+			watch.call(w, s)
 		for e in Network13.count_check(w):
 			errors.append("tick %d: %s" % [w.tick, e])
 		var moving: Array = []
@@ -1657,8 +1662,8 @@ func _hall_run(specs: Array, x0: int, stop_on_wait := false, limit := 6000) -> D
 		"both_moving": both_moving, "waited": waited, "units": units}
 
 
-func _a25_check(tag: String, specs: Array, x0: int) -> Dictionary:
-	var r := _hall_run(specs, x0)
+func _a25_check(tag: String, specs: Array, x0: int, watch := Callable()) -> Dictionary:
+	var r := _hall_run(specs, x0, false, 6000, watch)
 	if not check(not r.has("skip"), "%s: fixture" % tag):
 		return r
 	check_eq(r.refused, [], "%s: every park and send accepted" % tag)
@@ -1688,7 +1693,7 @@ func test_a25_three_vehicles_mixed_size_leaving_and_arriving_together() -> void:
 
 func _five(x0: int, tag: String) -> Dictionary:
 	return _a25_check("five %s x0 %d" % [tag, x0], [{"side": "a", "def": "a_mb_leviathan", "s": 350}, {"side": "b", "def": "ifv"}, {"side": "b", "def": "a_mb_atlas", "s": 5},
-		{"side": "a", "def": "a_mb_badger", "p": 700}, {"side": "b", "def": "a_mb_striker", "p": 130}], x0)
+		{"side": "a", "def": "a_mb_badger", "p": 700, "until": 1500}, {"side": "b", "def": "a_mb_striker", "p": 130}], x0)
 
 
 func test_a25_five_vehicles_mixed_size_full_bays_both_directions() -> void:
@@ -1746,11 +1751,20 @@ func _after_destroy(destroyed: String) -> void:
 	var s: Dictionary = f.s
 	var events: Array = []
 	var errors: Array = []
+	var big_trip: Dictionary = {}
+	for k in w.sys_state.network13.trips:
+		if int(w.sys_state.network13.trips[k].unit_id) == int(f.big.id):
+			big_trip = w.sys_state.network13.trips[k]
 	w.destroy(int((s.a if destroyed == "a" else s.b).id), "test", 1)
 	events.append_array(w.events)
-	for i in 1500:
+	var hold_lost := false
+	for i in 3000:
 		_step(w, events, errors)
-	check_eq(errors, [], "%s destroyed: count_check empty every tick" % destroyed)
+		if big_trip.has("unit") and not (big_trip.unit as Dictionary).is_empty() and (big_trip.get("reserve", {}) as Dictionary).is_empty():
+			hold_lost = true
+		if w.sys_state.network13.trips.is_empty():
+			break
+	check_eq(errors, [], "%s destroyed: count_check (with the A29 over-full check) empty every tick" % destroyed)
 	var ended := _events(events, "Network13TripEnded")
 	if destroyed == "b":   # the Leviathan waits at B's mouth and the IFV is on B's floors: both are lost with it, once each
 		check(w.sys_state.network13.trips.is_empty(), "b destroyed: no trip is left hanging")
@@ -1758,30 +1772,21 @@ func _after_destroy(destroyed: String) -> void:
 		check_eq(ended.map(func(ev): return String(ev.result)), ["lost", "lost"], "b destroyed: both are lost with the bunker")
 		check(not w.entities.has(int(f.big.id)), "b destroyed: the Leviathan at the mouth is destroyed with it")
 		return
-	# A is gone: the IFV's trip ends (its link is lost). The Leviathan reached B, the IFV is a vehicle of B1 and takes one of its two
-	# bays, so the machine that needs both has no room: it keeps waiting at the portal for the owner to clear it (A6), saying why.
-	# The IFV may take that floor although bays there were held for the arrival: a vehicle riding the lift to the portal floor is a passing
-	# vehicle and is not limited by the floor's free spaces (C7 lane rule, A15 `passing_to`); the hold is only checked when a bay is reserved (A6).
-	check_eq(w.sys_state.network13.trips.size(), 1, "a destroyed: the Leviathan's trip is the only one left")
-	var trip: Dictionary = w.sys_state.network13.trips.values()[0]
-	check_eq(ended.map(func(ev): return String(ev.result)), ["cancelled"], "a destroyed: the IFV's trip (not the Leviathan's) ends, cancelled")
-	check(int(ended[0].trip_id) != int(trip.id), "a destroyed: it is another trip than the one still waiting")
-	check_eq(String(trip.phase), "at_portal", "a destroyed: the Leviathan waits at the portal")
-	check(String(trip.reason).begins_with("Waiting at the portal: no free bay"), "a destroyed: it says there is no free bay (%s)" % trip.reason)
-	check(trip.get("reserve", {}).is_empty(), "a destroyed: it holds nothing while it waits")
-	for fl in s.b.understrike_floors:
-		check(not fl.has("net13_reserved"), "a destroyed: no hold is left on a floor of B")
-	var b1: Dictionary = s.b.understrike_floors[0]   # the owner moves the IFV to B2: the waiting Leviathan then arrives
-	var ifv: Dictionary = (b1.vehicles as Array).filter(func(u): return int(u.id) == int(f.ifv_b.id))[0]
-	(b1.vehicles as Array).erase(ifv)
-	s.b.understrike_floors[1].vehicles.append(ifv)
-	for i in 1500:
-		_step(w, events, errors)
-		if w.sys_state.network13.trips.is_empty():
-			break
-	check(w.sys_state.network13.trips.is_empty(), "a destroyed: once the room is made the Leviathan arrives")
+	# A is gone: the IFV's trip ends (its link is lost). It rode the lift onto B1 past the two bays held there for the Leviathan (the lane rule lets
+	# a vehicle on its way to the portal pass), or it waited for the hall in its own bay on B2 (A29). Either way it ends on B2: one that rode past a
+	# hold and whose trip ends on that floor drives on by lift to its home floor (A29). So the Leviathan arrives in the bays held for it: nobody
+	# moves anything by hand, the hold is never given up, it never waits for a free bay and no floor is ever over its arrival bays.
+	check_eq(ended.map(func(ev): return String(ev.result)), ["cancelled"], "a destroyed: one trip ends, cancelled")
+	check(ended.size() == 1 and int(ended[0].trip_id) != int(big_trip.get("id", -1)), "a destroyed: it is the IFV's, not the Leviathan's")
+	check(w.sys_state.network13.trips.is_empty(), "a destroyed: the Leviathan arrives with no help")
 	check_eq(_events(events, "Network13TripArrived").size(), 1, "a destroyed: it arrives once")
-	check_eq(errors, [], "a destroyed: count_check empty every tick, also after")
+	check(not hold_lost, "a destroyed: the Leviathan's hold on B1 is never given up")
+	check(_events(events, "Network13TripWaiting").all(func(ev): return not String(ev.reason).begins_with("Waiting at the portal: no free bay")),
+		"a destroyed: it never waits for a free bay")
+	var at_big: Variant = _floor_pos(s.b, int(f.big.id))
+	check(at_big != null and int(at_big[0]) == int(s.b.understrike_floors[0].id), "a destroyed: the Leviathan is parked on B1")
+	var at_ifv: Variant = _floor_pos(s.b, int(f.ifv_b.id))
+	check(at_ifv != null and int(at_ifv[0]) == int(s.b.understrike_floors[1].id), "a destroyed: the IFV is back on B2, its home floor")
 
 
 func test_the_portal_bunker_destroyed_during_a_lane_wait() -> void:
@@ -1818,7 +1823,10 @@ func test_a_reserved_bay_taken_meanwhile_sends_the_arrival_elsewhere() -> void:
 		if w.sys_state.network13.trips.is_empty():
 			break
 	check(w.sys_state.network13.trips.is_empty(), "the arrival finished")
-	check_eq(errors, [], "count_check empty every tick")
+	var overfull := errors.filter(func(e): return String(e).contains("bays of parked vehicles"))
+	check_eq(errors.filter(func(e): return not String(e).contains("bays of parked vehicles")), [], "count_check: nothing but the over-full floor the squatters made")
+	check(overfull.size() > 0, "A29: count_check flags the floor the squatters filled over the arrival's hold (%d ticks)" % overfull.size())
+	check(Network13.count_check(w).is_empty(), "nothing is flagged once the arrival has given up that hold")
 	for fl in s.a.understrike_floors:
 		check(Understrike.bays_used(fl) <= Floor11.arrival_bays(fl), "B%d is not over full by the arrival" % (Floor11.floor_index(s.a, int(fl.id)) + 1))
 	check_eq((held.vehicles as Array).size(), 2, "the taken floor holds only the two vehicles that took it")
@@ -2124,3 +2132,385 @@ func test_a26_the_lane_gate_works_at_two_west_portals() -> void:
 	check_eq(_events(events, "Network13TripArrived").size(), 2, "both arrived")
 	check_eq(errors, [], "count_check empty every tick")
 	check(f.s.a.understrike_floors[0].vehicles.any(func(u): return int(u.id) == int(f.ifv_b.id)) and _in_vehicles(f.s.b, int(f.big.id)), "the IFV is in A and the Leviathan in B")
+
+
+# ---------------------------------------------------------------- fx26: A27 the view only reads, A28 one-lane mouth, A29 lift riders, A30 one queue, B-070
+## The reasons of a vehicle that waits in a link only for the traffic at the eye (Trips13.TRAFFIC; written out so the file loads on old code).
+const A30_TRAFFIC := ["Waiting at the portal: a vehicle is turning in front of it.", "Waiting at the portal: a borer is working at the mouth.",
+	"Waiting at the portal: another vehicle is driving across the hall.", "Waiting at the portal: another vehicle is in the mouth."]
+
+
+## A27 (B-066): one match three times: alone, with the bunker view of B updating after every step (UnderFloorView._update_ring, as reva5's probe
+## p1.gd), and with Trips13.emerge_block asked for every trip after every step. An idle IFV stands in B's chamber lane while an IFV comes A -> B.
+## Equal hashes at every step, and the sim alone sends the idle IFV out of the lane, at the same tick in all three.
+func test_a27_the_view_and_the_query_change_nothing() -> void:
+	var view_script: GDScript = load("res://presentation/view/under_floor_view.gd")
+	if not check(view_script != null, "the bunker view loads"):
+		return
+	var runs := {}
+	for mode in ["alone", "view", "query"]:
+		var w := _world()
+		var s := _pair(w)
+		if not check(not s.is_empty(), "%s: fixture" % mode):
+			return
+		var fb: Dictionary = s.b.understrike_floors[0]
+		var eye := Links13.eye(w, int(s.pb))
+		var idle: Dictionary = (s.ifv as Dictionary).duplicate(true)
+		idle.id = w._new_id()
+		idle.erase("uorder")
+		idle.ufp = Vector2(eye.x, minf(eye.y + 2.0, 0.0))
+		idle.ufloor = int(fb.id)
+		(fb.vehicles as Array).append(idle)
+		var v: Node2D = null
+		if mode == "view":
+			v = view_script.new()
+			v.mv = {"_world": w}
+			v.entrance_id = int(s.b.id)
+			v.floor_index = 0
+		w.submit(_send(w, s.a, s.ifv, s.b))
+		var hashes: Array = []
+		var first_clear := -1
+		var done := -1
+		var waits := 0
+		for i in 1200:
+			w.step()
+			if v != null:
+				v._update_ring(w)
+			if mode == "query":
+				for id in w.sys_state.network13.trips:
+					(Trips13 as GDScript).call("emerge_block", w, w.sys_state.network13.trips[id])
+			for id in w.sys_state.network13.trips:
+				if String(w.sys_state.network13.trips[id].phase) == "at_portal":
+					waits += 1
+			if first_clear < 0 and (idle.get("uorder", {}) as Dictionary).has("net13_clear"):
+				first_clear = w.tick
+			if done < 0 and w.sys_state.network13.trips.is_empty():
+				done = w.tick
+			hashes.append(w.state_hash())
+		if v != null:
+			v.free()
+		runs[mode] = {"hashes": hashes, "first_clear": first_clear, "done": done, "waits": waits}
+	check(int(runs.alone.first_clear) > 0, "alone: the sim sends the idle IFV out of the lane itself (tick %d)" % int(runs.alone.first_clear))
+	check(int(runs.alone.waits) > 0, "alone: the arrival waited at the mouth for it (%d ticks)" % int(runs.alone.waits))
+	check(int(runs.alone.done) > 0, "alone: the arrival finished (tick %d)" % int(runs.alone.done))
+	for mode in ["view", "query"]:
+		check_eq(runs[mode].first_clear, runs.alone.first_clear, "%s: the idle IFV is sent out at the same tick" % mode)
+		var differs := -1
+		for i in (runs.alone.hashes as Array).size():
+			if runs[mode].hashes[i] != runs.alone.hashes[i]:
+				differs = i + 1
+				break
+		check_eq(differs, -1, "%s: equal hashes at every step (-1: no step differs)" % mode)
+
+
+## A27: every Trips13 or Links13 function presentation calls (by name, through `sim.call`, or listed in a SIM_GATES list) is on the list of
+## functions that write nothing (Trips13.PURE, Links13.PURE).
+func test_a27_presentation_calls_only_pure_sim_functions() -> void:
+	var found := {}
+	_scan_calls("res://presentation", found)
+	check(found.size() >= 5, "presentation calls sim functions (%d found)" % found.size())
+	var pure := {"Trips13": (Trips13 as GDScript).get_script_constant_map().get("PURE", []),
+		"Links13": (Links13 as GDScript).get_script_constant_map().get("PURE", [])}
+	var keys := found.keys()
+	keys.sort()
+	for k in keys:
+		var parts := String(k).split(".")
+		check((pure[parts[0]] as Array).has(parts[1]), "%s (in %s) is on the pure list" % [k, found[k]])
+
+
+func _scan_calls(dir: String, found: Dictionary) -> void:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return
+	var by_name := RegEx.create_from_string("(Trips13|Links13)\\.([A-Za-z_0-9]+)\\(")
+	var by_call := RegEx.create_from_string("sim\\.call\\(\"([A-Za-z_0-9]+)\"")
+	var gates := RegEx.create_from_string("SIM_GATES\\s*:?=\\s*\\[([^\\]]*)\\]")
+	var quoted := RegEx.create_from_string("\"([A-Za-z_0-9]+)\"")
+	for f in d.get_files():
+		if not f.ends_with(".gd"):
+			continue
+		var text := FileAccess.get_file_as_string(dir + "/" + f)
+		for m in by_name.search_all(text):
+			found["%s.%s" % [m.get_string(1), m.get_string(2)]] = f
+		for m in by_call.search_all(text):
+			found["Trips13.%s" % m.get_string(1)] = f
+		for g in gates.search_all(text):
+			for m in quoted.search_all(g.get_string(1)):
+				found["Trips13.%s" % m.get_string(1)] = f
+	for sub in d.get_directories():
+		_scan_calls(dir + "/" + sub, found)
+
+
+## A28: in this tick a vehicle starts to come out of an eye while another is in that mouth (driving into it, coming out of it, or still within its
+## own length inside the link from that end), or one starts into a mouth while another comes out of it. What it saw goes to `bad`.
+func _mouth_watch(w: SimWorld, bad: Array) -> void:
+	var net: Dictionary = w.sys_state.network13
+	for id in net.trips:
+		var t: Dictionary = net.trips[id]
+		var out_now: bool = t.has("emerge") and int(t.emerge.at) == w.tick
+		var in_now: bool = t.has("entered") and int(t.entered.at) == w.tick
+		if not (out_now or in_now):
+			continue
+		var e := int(t.emerge.portal) if out_now else int(t.entered.portal)
+		for id2 in net.trips:
+			var o: Dictionary = net.trips[id2]
+			if int(id2) == int(id):
+				continue
+			var coming: bool = o.has("emerge") and int(o.emerge.portal) == e
+			var going: bool = o.has("entered") and int(o.entered.portal) == e
+			var inside := false
+			if not (o.get("unit", {}) as Dictionary).is_empty() and String(o.phase) in Trips13.LINK_PHASES:
+				var link: Dictionary = net.links.get(int(o.route[int(o.leg)]), {})
+				if not link.is_empty() and (int(link.a) == e or int(link.b) == e):
+					var far := int(link.b) if int(o.dir) > 0 else int(link.a)
+					var from_end := int(o.pos) if e == int(link.a) else int(link.length) * 1000 - int(o.pos)
+					inside = far != e and from_end < ceili(Trips13.run_tiles(o.unit) * 1000.0)
+			if coming or (out_now and (going or inside)):
+				bad.append("t%d: trip %d %s portal %d while trip %d is %s" % [w.tick, int(id), "comes out of" if out_now else "goes into", e, int(id2),
+					"coming out" if coming else ("driving in" if going else "in the link within its length")])
+
+
+## A28 (B-069; revc4 f_twom: IFV #75 went into A's link at t265 and the arrival #76 was put at the same eye at t268). An IFV leaves A while another
+## arrives from B through the same portal, the departure sent `lead` ticks after the arrival, over the leads that make them meet at the mouth.
+func test_a28_the_mouth_is_one_lane() -> void:
+	var met := 0
+	for x0 in [3, 8]:
+		for lead in range(20, 120, 5):
+			var bad: Array = []
+			var seen := [0]
+			var r := _hall_run([{"side": "b", "def": "ifv"}, {"side": "a", "def": "ifv", "s": lead}], x0, false, 4000,
+				func(w, _s): _mouth_watch(w, bad); seen[0] += _waits_at_mouth(w))
+			check(r.done, "x0 %d lead %d: both trips finish (%d ticks)" % [x0, lead, r.ticks])
+			check_eq(r.errors, [], "x0 %d lead %d: count_check empty every tick" % [x0, lead])
+			check_eq(bad, [], "x0 %d lead %d: the mouth is one lane" % [x0, lead])
+			check(float(r.worst) <= A25_EPS, "x0 %d lead %d: no two moving vehicles touch (worst %.2f, %s)" % [x0, lead, float(r.worst), r.worst_at])
+			if seen[0] > 0:
+				met += 1
+	check(met > 0, "the two met at the mouth and one waited, in %d runs" % met)
+
+
+func _waits_at_mouth(w: SimWorld) -> int:
+	var n := 0
+	for id in w.sys_state.network13.trips:
+		var r := String(w.sys_state.network13.trips[id].get("reason", ""))
+		if r in A30_TRAFFIC or r == "Waiting: a vehicle is coming out of the portal.":
+			n += 1
+	return n
+
+
+## A29 (B-067; reva5 p2 LIFT rows: up to 103 ticks on the landing): a vehicle riding the lift to the portal floor waits for the hall in its own bay on
+## its own floor, never on the portal floor's lift landing. The Leviathan comes A -> B while the IFV from B's B2 is sent `t` ticks later. From
+## t 470 the Leviathan is out of the link and driving across B's hall when the rider is due to set off (fx31 probe: in B's hall t 455-648 at x0 3),
+## so at each column the rider must wait for the hall in its own bay at least once.
+func test_a29_a_lift_rider_waits_for_the_hall_in_its_own_bay() -> void:
+	for x0 in [3, 8]:
+		var in_bay := 0
+		for t in [200, 260, 290, 320, 380, 470, 530]:
+			var seen := {"landing": 0, "bay": 0}
+			_a25_check("lift rider x0 %d t %d" % [x0, t], [{"side": "a", "def": "a_mb_leviathan"}, {"side": "b", "floor": 1, "def": "ifv", "s": t}], x0,
+				func(w, s): _rider_watch(w, s, seen))
+			check_eq(seen.landing, 0, "x0 %d t %d: it never waits for the hall on the lift landing" % [x0, t])
+			in_bay += int(seen.bay)
+		check(in_bay > 0, "x0 %d: a rider did wait for the hall, in its own bay (%d ticks)" % [x0, in_bay])
+
+
+func _rider_watch(w: SimWorld, s: Dictionary, seen: Dictionary) -> void:
+	var net: Dictionary = w.sys_state.network13
+	for id in net.trips:
+		var t: Dictionary = net.trips[id]
+		if String(t.phase) != "to_portal" or not (bool(t.get("queued", false)) or String(t.get("reason", "")) == A25_WAIT):
+			continue
+		var e: Dictionary = s.a if not Floor11.find_unit(s.a, int(t.unit_id)).is_empty() else s.b
+		var unit := Floor11.find_unit(e, int(t.unit_id))
+		var fl := Floor11.floor_of(e, unit)
+		if unit.is_empty() or fl.is_empty():
+			continue
+		var pfid := int(net.portals[int(t.portal)].floor_id)
+		if int(fl.id) == pfid and (unit.get("ufp", Vector2(-99, -99)) as Vector2).distance_to(Floor11.LIFT_LANDING) < 1.5:
+			seen.landing += 1
+		elif int(fl.id) != pfid:
+			seen.bay += 1
+
+
+## A30 (reva5 note): arrivals waiting in a link and departures waiting in their bays are one queue by trip id. An IFV arrives from B (the lowest id)
+## while three IFVs leave A one after the other (higher ids, sent `t` ticks later): no departure on A's portal floor starts its drive while the
+## arrival waits at A's eye for the traffic and their drives touch; everyone finishes.
+func test_a30_a_departure_crossing_a_waiting_arrival_waits_its_turn_by_id() -> void:
+	var crossed := 0
+	for x0 in [3, 8]:
+		for t in range(120, 260, 20):
+			var st := {"had": {}, "bad": [], "crossed": 0}
+			_a25_check("a30 x0 %d t %d" % [x0, t], [{"side": "b", "def": "ifv"}, {"side": "a", "def": "ifv", "s": t}, {"side": "a", "def": "ifv", "s": t + 3},
+				{"side": "a", "floor": 1, "def": "ifv", "s": t + 6}], x0, func(w, s): _a30_watch(w, s, st))
+			check_eq(st.bad, [], "x0 %d t %d: no departure with a higher id goes ahead of the waiting arrival" % [x0, t])
+			crossed += int(st.crossed)
+	check(crossed > 0, "a departure waited while the arrival waited at the eye (%d ticks)" % crossed)
+
+
+func _a30_watch(w: SimWorld, s: Dictionary, st: Dictionary) -> void:
+	var net: Dictionary = w.sys_state.network13
+	var arr := {}
+	for id in net.trips:
+		if int(net.trips[id].from) == int(s.b.id):
+			arr = net.trips[id]
+	var fa: Dictionary = s.a.understrike_floors[0]
+	var waiting := not arr.is_empty() and String(arr.phase) == "at_portal" and int(arr.portal) == int(s.pa) and String(arr.get("reason", "")) in A30_TRAFFIC
+	var drive: Array = _arrival_drive(w, arr, s.a, fa) if waiting else []
+	for id in net.trips:
+		var d: Dictionary = net.trips[id]
+		if int(d.from) != int(s.a.id) or String(d.phase) != "to_portal":
+			continue
+		var unit := Floor11.find_unit(s.a, int(d.unit_id))
+		var on_fa := not unit.is_empty() and int(Floor11.floor_of(s.a, unit).get("id", -1)) == int(fa.id)
+		var has_order := not unit.is_empty() and (unit.get("uorder", {}) as Dictionary).has("net13_trip")
+		var started := has_order and not bool(st.had.get(int(d.id), false))   # its first order of the trip (later legs, after the turn at
+		st.had[int(d.id)] = bool(st.had.get(int(d.id), false)) or has_order   # its staging point, are the same drive going on)
+		var was_queued := bool(st.get("q", {}).get(int(d.id), false))
+		st.get_or_add("q", {})[int(d.id)] = bool(d.get("queued", false))
+		if waiting and on_fa and bool(d.get("queued", false)):
+			st.crossed += 1
+		# a departure given its order by the player's command in the tick the arrival got to the eye was driving first (commands run before the
+		# trips); one let out of its queue in that tick, or any start while the arrival already waited, went ahead of it
+		if waiting and on_fa and started and int(d.id) > int(arr.id) and (bool(st.get("was_waiting", false)) or was_queued):
+			var claim := Trips13._claim(w, fa, unit, d)
+			if Trips13.path_gap(claim, drive) < Trips13.body_radius(unit) + Trips13.body_radius(arr.unit):
+				st.bad.append("t%d: departure %d started across the drive of arrival %d waiting at the eye" % [w.tick, int(d.id), int(arr.id)])
+	st.was_waiting = waiting
+
+
+## The drive of an arrival standing in its link at the eye of trip.portal on `floor`: to the next bay there, or to the lift landing when its bay is
+## held on another floor.
+func _arrival_drive(w: SimWorld, t: Dictionary, e: Dictionary, floor: Dictionary) -> Array:
+	var r: Dictionary = t.get("reserve", {})
+	var target: Vector2
+	if not r.is_empty() and int(r.entrance) == int(e.id) and int(r.floor_id) != int(floor.id):
+		target = Floor11.LIFT_LANDING
+	else:
+		var i := (floor.get("vehicles", []) as Array).size()
+		target = Floor11.BAYS[i % Floor11.BAYS.size()] + Vector2(0, float(i / Floor11.BAYS.size()) * 1.2)
+	return Trips13._drive_pts(floor, Links13.eye(w, int(t.portal)), target)
+
+
+## B-070 (revc4 f_two_cave: 0.12 tile; A32): an arrival drives from the eye to the far bay past an IFV parked in the near bay. At every portal
+## column it gets the best room the geometry allows (positive where any way has room), found here by a search of its own: the widest way over a
+## 0.1-tile lattice of the floor (_b070_best). No column is left out; a column with no positive way is printed for the owner's taste list (A32).
+func test_b070_an_arrival_passes_a_parked_ifv_with_room() -> void:
+	var got := {}
+	var best := {}
+	for x0 in range(3, 10):
+		var w := _world()
+		var s := _pair(w, x0)
+		if not check(not s.is_empty(), "x0 %d: fixture" % x0):
+			return
+		var fb: Dictionary = s.b.understrike_floors[0]
+		var parked := Understrike.park_practice_vehicle(w, s.b, fb, "ifv")
+		w.submit(_send(w, s.a, s.ifv, s.b))
+		var room := INF
+		for i in 2500:
+			w.step()
+			var p: Variant = _floor_pos(s.b, int(s.ifv.id))
+			if p != null and int(p[0]) == int(fb.id) and parked.has("ufp"):
+				room = minf(room, (p[1] as Vector2).distance_to(parked.ufp) - Trips13.body_radius(s.ifv) - Trips13.body_radius(parked))
+			if w.sys_state.network13.trips.is_empty():
+				break
+		if not check(w.sys_state.network13.trips.is_empty(), "x0 %d: the arrival parks" % x0):
+			continue
+		var bay: Vector2 = _floor_pos(s.b, int(s.ifv.id))[1]
+		got[x0] = snappedf(room, 0.001)
+		best[x0] = snappedf(_b070_best(fb, Links13.eye(w, s.pb), bay, parked.ufp, Trips13.body_radius(s.ifv) + Trips13.body_radius(parked),
+			0.5 * float(Trips13._bays(s.ifv)) + 0.1), 0.001)
+	print("B070 least room to the parked IFV by portal column, drive: %s" % str(got))
+	print("B070 best room the geometry allows by portal column:       %s" % str(best))
+	for x0 in got:
+		if float(best[x0]) > 0.0:
+			check(float(got[x0]) > 0.0, "x0 %d: it passes the parked IFV with room (%.3f tiles, best %.3f)" % [x0, float(got[x0]), float(best[x0])])
+		else:
+			check(float(got[x0]) >= float(best[x0]) - B070_TOL, "x0 %d: no way has room; the drive takes the widest (%.3f, best %.3f)" % [x0,
+				float(got[x0]), float(best[x0])])
+			print("B070 TASTE NOTE x0 %d: no way with room exists; the widest way touches the parked IFV by %.3f tiles" % [x0, -float(best[x0])])
+
+
+const B070_TOL := 0.02   # tiles: the drive's graph and the lattice (0.1 apart) both sample the floor
+
+
+## The largest least room `room = |p - at| - need` over every way a vehicle centre can take on `floor` from `from` to `to`: points of a 0.1-tile
+## lattice (whole tenths, so it holds the cell edges and the door's ends exactly) on cells a vehicle may stand on, joined to their four neighbours where the floor lets it step (Floor11._cross), crossing a hall wall
+## only with `side` of door on both hands. Union-find over the points in order of falling room: the room at which the two ends join.
+func _b070_best(floor: Dictionary, from: Vector2, to: Vector2, at: Vector2, need: float, side: float) -> float:
+	var g := Floor11._grid(floor)
+	var lk := Floor11.locked(floor)
+	var nx := 280   # x -8.0 .. 19.9
+	var ny := 220   # y -8.0 .. 13.9
+	var pos: Array = []
+	var cell: Array = []
+	var room: Array = []
+	var ok: Array = []
+	for j in ny:
+		for i in nx:
+			var p := Vector2(float(i - 80) / 10.0, float(j - 80) / 10.0)
+			var c := Vector2i(floori(float(i - 80) / 10.0), floori(float(j - 80) / 10.0))
+			pos.append(p)
+			cell.append(c)
+			ok.append(Floor11._enter(g, c, true))
+			room.append(p.distance_to(at) - need)
+	var order: Array = []
+	for k in pos.size():
+		if ok[k]:
+			order.append(k)
+	order.sort_custom(func(a, b): return room[a] > room[b] or (room[a] == room[b] and a < b))
+	var a_k := _b070_nearest(pos, ok, from)
+	var b_k := _b070_nearest(pos, ok, to)
+	var parent: Array = []
+	parent.resize(pos.size())
+	var added: Array = []
+	added.resize(pos.size())
+	added.fill(false)
+	for k in order:
+		added[k] = true
+		parent[k] = k
+		var i: int = k % nx
+		var j: int = k / nx
+		for nb in [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]:
+			if nb[0] < 0 or nb[0] >= nx or nb[1] < 0 or nb[1] >= ny:
+				continue
+			var m: int = nb[1] * nx + nb[0]
+			if added[m] and _b070_step(g, lk, pos[k], cell[k], cell[m], side):
+				parent[_b070_root(parent, m)] = _b070_root(parent, k)
+		if added[a_k] and added[b_k] and _b070_root(parent, a_k) == _b070_root(parent, b_k):
+			return float(room[k])
+	return -INF
+
+
+func _b070_root(parent: Array, k: int) -> int:
+	while parent[k] != k:
+		parent[k] = parent[parent[k]]
+		k = parent[k]
+	return k
+
+
+func _b070_nearest(pos: Array, ok: Array, p: Vector2) -> int:
+	var best := -1
+	for k in pos.size():
+		if ok[k] and (best < 0 or (pos[k] as Vector2).distance_to(p) < (pos[best] as Vector2).distance_to(p)):
+			best = k
+	return best
+
+
+## One lattice step from p (in cell cp) to its neighbour in cell cq: the cells' own rule, and through a hall wall only where the door is open for
+## `side` on either side of the crossing.
+func _b070_step(g: Dictionary, lk: bool, p: Vector2, cp: Vector2i, cq: Vector2i, side: float) -> bool:
+	if cp == cq:
+		return true
+	if not Floor11._cross(g, cp, cq, lk):
+		return false
+	if Works.is_hall(cp) == Works.is_hall(cq):
+		return true
+	var outside := cq if Works.is_hall(cp) else cp
+	var across := p.x if cp.y != cq.y else p.y
+	var u := floorf(across - side + 0.000001)
+	while u < across + side - 0.000001:
+		if not g.doors.has(Vector2i(int(u), outside.y) if cp.y != cq.y else Vector2i(outside.x, int(u))):
+			return false
+		u += 1.0
+	return true
+

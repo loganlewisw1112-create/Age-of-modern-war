@@ -547,6 +547,10 @@ static func _portal_floor(w: SimWorld, portal_id: int) -> Dictionary:
 	return U._floor(entrance, int(portal.floor_id))
 
 
+## A27: the Links13 functions that write nothing. Presentation calls no other (test_trips13 checks every call in presentation/).
+const PURE := ["eye", "arriving", "route", "usable"]
+
+
 ## Floor-local point where vehicles enter and leave the link (the portal's `bay`, C12). Vector2(-1, -1) when gone.
 static func eye(w: SimWorld, portal_id: int) -> Vector2:
 	var floor := _portal_floor(w, portal_id)

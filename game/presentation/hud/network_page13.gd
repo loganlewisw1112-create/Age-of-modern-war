@@ -557,7 +557,7 @@ static func selected_vehicles(w: SimWorld, ids: Array, fid: int) -> Array:
 			var unit: Dictionary = SimWorld.UnderstrikeFloor11.find_unit(ent, int(id))
 			if not unit.is_empty() and SimWorld.UnderstrikeFloor11.is_vehicle(ent, unit):
 				var nm := short_unit(String(Content.unit(String(unit.def)).get("name", unit.def)))
-				out.append({"id": int(id), "bunker": int(b.id), "name": "%s #%d" % [nm, int(id)], "unit": unit})
+				out.append({"id": int(id), "bunker": int(b.id), "name": nm, "unit": unit})   # B-072: the name the player sees, never the internal id
 				break
 	return out
 
@@ -620,15 +620,31 @@ static func _free_bay_floor(dest: Dictionary, portal_floor_id: int, bays: int, l
 	return -1
 
 
+## B-072: "IFV, IFV, Atlas" -> "2 IFVs, Atlas": each name once, in first-seen order, with a count when it repeats.
+static func count_names(names: Array) -> String:
+	var order: Array = []
+	var counts: Dictionary = {}
+	for n in names:
+		if not counts.has(n):
+			order.append(n)
+		counts[n] = int(counts.get(n, 0)) + 1
+	var out: Array = []
+	for n in order:
+		var c := int(counts[n])
+		var plural := String(n) + ("es" if String(n).ends_with("s") or String(n).ends_with("x") else "s")
+		out.append(String(n) if c == 1 else "%d %s" % [c, plural])
+	return ", ".join(out)
+
+
 ## One line for a group press: what was sent, then each reason once with the vehicles it stopped.
 static func group_message(verb: String, done: Array, left: Dictionary, to_name := "") -> String:
 	var parts: Array = []
 	if done.is_empty():
 		parts.append("Nothing %s." % verb)
 	else:
-		parts.append("%s %d%s: %s." % [verb.capitalize(), done.size(), " to " + to_name if to_name != "" else "", ", ".join(done)])
+		parts.append("%s %d%s: %s." % [verb.capitalize(), done.size(), " to " + to_name if to_name != "" else "", count_names(done)])
 	for reason in left:
-		parts.append("Not %s: %s. %s" % [verb, ", ".join(left[reason]), String(reason) if String(reason).ends_with(".") else String(reason) + "."])
+		parts.append("Not %s: %s. %s" % [verb, count_names(left[reason]), String(reason) if String(reason).ends_with(".") else String(reason) + "."])
 	return " ".join(parts)
 
 

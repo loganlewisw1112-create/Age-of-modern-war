@@ -301,3 +301,194 @@ func test_surface_link_segments_dug_part_grows_from_the_start_end() -> void:
 	check_eq(Surface.dug_indexes(rec), [0, 1], "dug from the start end")
 	rec.from_b = true
 	check_eq(Surface.dug_indexes(rec), [3, 2], "dug from the far end")
+
+
+# ---- B-071: every greyed button of the Network page says why ----
+const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
+const HudTheme = preload("res://presentation/hud/hud_theme.gd")
+const HudScript = preload("res://presentation/hud/hud.gd")
+const Links13 = preload("res://sim/systems/links13.gd")
+
+
+class StubFloorView extends RefCounted:
+	var e: Dictionary = {}
+	var floor_index := 0
+	var plan_mode: Dictionary = {}
+	var picked: Array = []
+	var selection: Array = []
+	var w: SimWorld = null
+	func world() -> SimWorld:
+		return w
+	func hover_text() -> String:
+		return ""
+	func entrance() -> Dictionary:
+		return e
+	func current_floor() -> Dictionary:
+		return e.understrike_floors[floor_index]
+	func selected_units() -> Array:
+		return picked
+	func cancel_plan() -> void:
+		plan_mode = {}
+	func begin_plan(kind: String, template: String) -> void:
+		plan_mode = {"kind": kind, "template": template}
+
+
+class StubSwitch extends RefCounted:
+	var floor_view = null
+	func enter(_id: int, _f := 0) -> void:
+		pass
+	func leave() -> void:
+		pass
+
+
+class StubMV extends Node:
+	signal world_events(events)
+	var _world: SimWorld = null
+	var player_fid := 0
+	var paused := false
+	var speed := 1.0
+	var under_switch = null
+	func issue(_cmd: Dictionary) -> void:
+		pass
+
+
+func _bb_scene() -> Dictionary:
+	var w := make_world({"network13": true})
+	for i in int(w.map.w) * int(w.map.h):
+		w.map.terrain[i] = Terrain.GRASS
+	w.factions[0].stage = 10
+	w.factions[0].stock["ore"] = 5000
+	w.factions[0].stock["credits"] = 99999
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	var bunkers: Array = []
+	for ring in [4, 6, 8, 10, 12, 14, 16, 18]:
+		for cell in Construction.ring_cells(hq.cell, int(hq.size), ring):
+			if bunkers.size() < 2 and Construction.placement_error(w, 0, Understrike.ENTRANCE, cell).is_empty() \
+					and bunkers.all(func(b): return absi(cell.x - b.cell.x) + absi(cell.y - b.cell.y) >= 9):
+				bunkers.append(w.entities[w.spawn_building(Understrike.ENTRANCE, 0, cell, true)])
+	var out := {"w": w, "bunkers": bunkers, "portals": []}
+	for b in bunkers:
+		out.portals.append(Links13.build_portal_now(w, b, b.understrike_floors[0], 7))
+	return out
+
+
+func _bb_hud(w: SimWorld, e: Dictionary, page: String, picked: Array) -> Object:
+	var mv := StubMV.new()
+	mv._world = w
+	var fv := StubFloorView.new()
+	fv.e = e
+	fv.w = w
+	fv.picked = picked
+	for u in picked:
+		fv.selection.append(int(u.id))
+	var sw := StubSwitch.new()
+	sw.floor_view = fv
+	mv.under_switch = sw
+	var hud = HudScript.new()
+	hud.set_meta("stub_mv", mv)
+	hud.mv = mv
+	hud.layer = ScaledLayer.new()
+	hud.add_child(hud.layer)
+	hud.layer.root.theme = HudTheme.make_theme()
+	hud._build_ui()
+	mv.world_events.connect(hud._on_events)
+	hud.bunker.switch = sw
+	hud.bunker.active = true
+	hud.bunker.page = page
+	hud._clear_card()
+	hud._build_bunker_card(e)
+	hud._update_card_state("bunker", [e], w)
+	return hud
+
+
+func _bb_free(hud: Object) -> void:
+	var mv: Node = hud.get_meta("stub_mv")
+	hud.free()
+	mv.free()
+
+
+## Every greyed button on the floor card and the Network page carries "Unavailable: <reason>" in its tooltip, in every link state, with and
+## without a trip in the link, with and without the borers parked.
+func test_every_greyed_network_button_says_why() -> void:
+	var s := _bb_scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var net: Dictionary = w.sys_state.network13
+	var lev: Dictionary = Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "a_mb_leviathan")
+	do_cmd(w, 0, {"type": "network13_connect", "building_id": a.id, "portal_id": s.portals[0], "to_portal_id": s.portals[1], "vehicle_id": lev.id})
+	var link: Dictionary = net.links[int(net.portals[int(s.portals[0])].link)]
+	var states: Array = [
+		{"state": "boring", "pause": "Paused: no ore.", "lined": false}, {"state": "boring", "pause": "", "lined": false},
+		{"state": "open", "lined": false}, {"state": "open", "lined": true},
+		{"state": "blocked", "cause": "cave-in at tile 18", "lined": false}, {"state": "collapsed", "cause": "the roof came down", "lined": false},
+		{"state": "severed", "cause": "a trip is still inside the link", "lined": false}]
+	var greyed := 0
+	var seen := 0
+	var line_link_in_trip := 0
+	for st in states:
+		for trip_phase in ["", "in_link", "at_portal"]:
+			for atlas_parked in [false, true]:
+				link.state = st.state
+				link.lined = st.lined
+				link.max_hp = 1000
+				link.hp = 1000
+				link.erase("cut")
+				link.erase("lining")
+				if st.has("cause"):
+					link.cut = {"at": 18, "cause": st.cause, "tick": 1}
+				if st.state == "boring":
+					link["bore"] = {"from": int(s.portals[0]), "borer": -1, "done": 7, "ticks": 0, "pause": st.pause}
+				else:
+					link.erase("bore")
+				net.trips.clear()
+				var picked: Array = []
+				if trip_phase != "":
+					net.trips[900] = {"id": 900, "owner": 0, "unit_id": 77, "from": int(a.id), "to": int(s.bunkers[1].id), "route": [int(link.id)], "leg": 0,
+						"portal": int(s.portals[0]), "phase": trip_phase, "pos": 12400, "dir": 1, "step": 40, "wait_until": 0, "reserve": {}, "reason": "",
+						"unit": {"id": 77, "def": "a_mb_atlas"}}
+				var atlas: Dictionary = {}
+				if atlas_parked:
+					atlas = Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "a_mb_atlas")
+					if atlas.is_empty():   # the bays are full: the Leviathan has gone to bore, so its bay is free
+						a.understrike_floors[0].vehicles.erase(lev)
+						atlas = Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "a_mb_atlas")
+					if not check(not atlas.is_empty(), "an Atlas parks"):
+						return
+					picked = [atlas]
+				for page in ["floor", "network"]:
+					var hud := _bb_hud(w, a, page, picked)
+					for rec in hud._card_buttons:
+						var btn: Button = rec.btn
+						seen += 1
+						if btn.disabled:
+							greyed += 1
+							if btn.text.begins_with("Line Link") and trip_phase == "in_link":
+								line_link_in_trip += 1   # B-071: the button the play test saw greyed
+							var why := String(btn.tooltip_text).get_slice("Unavailable: ", 1).strip_edges()
+							check(why != "", "greyed with a reason (%s/%s/atlas=%s/%s): %s | %s" % [st.state, trip_phase, str(atlas_parked), page,
+								btn.text.replace("\n", " | "), btn.tooltip_text.replace("\n", " / ")])
+					_bb_free(hud)
+				if not atlas.is_empty():
+					a.understrike_floors[0].vehicles.erase(atlas)
+	check(line_link_in_trip > 0, "Line Link was greyed during a trip at least once (B-071 case)")
+	check(seen > 50 and greyed > 5, "the scan reached buttons: seen %d, greyed %d" % [seen, greyed])
+
+
+## B-072: the group message names vehicles as the player sees them (no internal ids), with a count for repeats.
+func test_group_message_has_names_and_counts_not_ids() -> void:
+	check_eq(Page13.group_message("sent", ["IFV", "Atlas"], {}, "Bunker 1"), "Sent 2 to Bunker 1: IFV, Atlas.", "two different")
+	check_eq(Page13.group_message("sent", ["IFV", "IFV", "Atlas", "IFV"], {}, "Bunker 1"), "Sent 4 to Bunker 1: 3 IFVs, Atlas.", "repeats count")
+	check_eq(Page13.group_message("sent", ["Atlas"], {"No bay.": ["Atlas", "Atlas"]}, "Bunker 1"), "Sent 1 to Bunker 1: Atlas. Not sent: 2 Atlases. No bay.", "left")
+	var s := _bb_scene()
+	if not check(s.bunkers.size() == 2, "two bunkers"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var u1 := Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "a_mb_atlas")
+	var group := Page13.selected_vehicles(w, [int(u1.id)], 0)
+	check_eq(group.size(), 1, "one vehicle selected")
+	if group.size() == 1:
+		check(not String(group[0].name).contains("#") and not String(group[0].name).contains(str(int(u1.id))), "its name has no id: %s" % group[0].name)
+		check_eq(group[0].name, "Atlas", "the name on the card")

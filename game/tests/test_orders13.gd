@@ -934,9 +934,14 @@ func test_b025_the_ones_that_cannot_go_are_named_in_one_message() -> void:
 	rec.btn.pressed.emit()
 	check_eq(mv.issued.size(), 1, "only the first fits: %d orders" % mv.issued.size())
 	var m: String = hud._hint.text
-	check(m.begins_with("Sent 1 to Bunker 2: ") and m.contains("#%d" % int(u1.id)), "what went: %s" % m)
+	var nm := {}   # B-072: the names the player sees on the cards, never internal ids
+	for g in Page13.selected_vehicles(w, [int(u1.id), int(lev.id)], 0):
+		nm[int(g.id)] = String(g.name)
+	check(nm.size() == 2 and nm[int(u1.id)] != nm[int(lev.id)], "two different names: %s" % str(nm))
+	check(m.begins_with("Sent 1 to Bunker 2: %s." % nm.get(int(u1.id), "?")), "what went, by name and count: %s" % m)
+	check(not m.contains("#"), "no internal id in the message: %s" % m)
 	check(m.contains("Bunker 2 has no free vehicle bay.") or m.contains("no free"), "why the second stayed: %s" % m)
-	check(m.contains("#%d" % int(u2.id)) and m.contains("#%d" % int(lev.id)), "both named: %s" % m)
+	check(m.contains("Not sent: %s. " % nm.get(int(u1.id), "?")) and m.contains("Not sent: %s. " % nm.get(int(lev.id), "?")), "both named, one each: %s" % m)
 	check(m.contains("already on its way"), "the vehicle on a trip says why: %s" % m)
 	check_eq(m.count("Not sent"), 2, "one 'Not sent' per reason: %s" % m)
 	_free(hud)

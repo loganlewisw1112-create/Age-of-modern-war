@@ -108,7 +108,6 @@ var _plan_from = null      # corridor drag: the tile the press started on
 var _dig := {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "blueprint": false}
 var _intel := {}           # floor id -> last raider positions seen with sensor coverage
 var _intel_live := true
-const SIM_GATES := ["_lane_busy", "_hall_busy", "_floor_closed"]   # Trips13's gates that decide whether a vehicle comes out of a mouth (read by _pre_emerge)
 const PORTAL_LABEL_Y := 128.0   # px above the floor: over the chamber's wall top (sprite pivot y -121)
 var _portal13 := PortalView13.new()   # G13: the link portal drawn from its own manifest
 var _portals: Array = []              # PortalView13.info() of every portal wing on this floor (empty with G13 off)
@@ -409,29 +408,18 @@ func _update_ring(w) -> void:
 func _pre_emerge(w, trip: Dictionary, floor: Dictionary, net: Dictionary) -> void:
 	var route: Array = trip.get("route", [])
 	var leg := int(trip.get("leg", 0))
-	if not (String(trip.phase) in ["in_link", "returning"]) or trip.has("arriving") or trip.has("trapped") or leg < 0 or leg >= route.size():
+	if not (String(trip.phase) in ["in_link", "returning"]) or leg < 0 or leg >= route.size():
 		return
 	var link: Dictionary = net.links.get(int(route[leg]), {})
-	if link.is_empty() or link.has("cut") or String(link.state) != "open":
+	if link.is_empty():
 		return
 	var end := int(link.b) if int(trip.dir) > 0 else int(link.a)
 	var port: Dictionary = net.portals.get(end, {})
 	if port.is_empty() or int(port.bunker) != entrance_id or int(port.floor_id) != int(floor.id):
 		return
 	var unit: Dictionary = trip.unit
-	if leg + 1 >= route.size() and (trip.get("reserve", {}) as Dictionary).is_empty():
-		return   # nowhere to go: it waits at the portal and does not drive out
-	var sim: GDScript = Trips13   # the sim's own gates, by name: a rename there turns the picture off (test_portal_motion13 fails loudly) and does not break the view
-	for gate in SIM_GATES:
-		if not sim.has_method(gate):
-			return
-	var ent := entrance()
-	if int(ent.get("owner", -1)) != int(trip.owner) or bool(sim.call("_floor_closed", floor)):
-		return   # the sim holds it in the link: the bunker is in enemy hands, or the floor is raided or being restored
-	if String(sim.call("_lane_busy", w, floor, end, unit)) != "":
+	if Trips13.emerge_block(w, trip) != "":   # A27: the sim's one pure answer to every gate (owner, closed floor, lane, mouth, hall, next bunker, void hold)
 		return
-	if int(port.bunker) == int(trip.to) and String(sim.call("_hall_busy", w, trip, ent, floor, end)) != "":
-		return   # A25: its drive to the bay would touch another trip vehicle's
 	var c := _carry(unit)
 	var rem := int(link.length) * 1000 - int(trip.pos) if int(trip.dir) > 0 else int(trip.pos)
 	var left := ceili(float(rem) / float(maxi(1, int(trip.step))))

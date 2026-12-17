@@ -378,8 +378,11 @@ func test_r16_two_vehicles_on_opposite_sides_of_one_cut_with_a_save() -> void:
 	var lid := _connect_open(w, a, b)
 	if lid < 0:
 		return
-	var near := _send(w, a, 1, b)
-	var far := _send(w, a, 1, b)
+	# Both leave from B1 (the borer is taken off it to make room): two lift riders from B2 can no longer be in a 16-tile link at once, as the
+	# second waits in its bay until the first is in the link (A29) and then rides the lift (fx31 probe: in at t878 and t1029, the first out at t950).
+	a.understrike_floors[0].vehicles = []
+	var near := _send(w, a, 0, b)
+	var far := _send(w, a, 0, b)
 	if near.is_empty() or far.is_empty():
 		return
 	_run(w, 4000, func(): return _phase(w, near.tid) == "in_link" and _phase(w, far.tid) == "in_link")

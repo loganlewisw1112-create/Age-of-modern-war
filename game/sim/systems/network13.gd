@@ -396,6 +396,19 @@ static func count_check(w: SimWorld) -> Array[String]:
 			if held > Floor11.arrival_bays(floor):
 				errors.append("Floor %d has %d bays reserved, more than its %d." % [int(floor.id), held, Floor11.arrival_bays(floor)])
 			by_floor.erase(int(floor.id))
+	# 3b. A29 (B-067): no floor with holds keeps more than its arrival bays (a vehicle on a trip, or driving off to another floor, is passing through)
+	var on_trip := {}
+	for tid in _sorted(trips):
+		on_trip[int(trips[tid].unit_id)] = true
+	for id in entrance_ids:
+		for floor in w.entities[id].get("understrike_floors", []):
+			var held := Floor11.reserved_bays(floor)
+			var staying := 0
+			for unit in floor.get("vehicles", []):
+				if not on_trip.has(int(unit.id)) and int(unit.get("uorder", {}).get("floor_id", floor.id)) == int(floor.id):
+					staying += int(Content.unit(String(unit.def)).get("understrike_bays", 1))
+			if held > 0 and staying + held > Floor11.arrival_bays(floor):
+				errors.append("Floor %d holds %d bays of parked vehicles and %d reserved, more than its %d." % [int(floor.id), staying, held, Floor11.arrival_bays(floor)])
 	for fid_floor in _sorted(by_floor):
 		errors.append("Trips reserve %d bays on floor %d, which is gone." % [int(by_floor[fid_floor]), int(fid_floor)])
 	# 4b. portals and links agree both ways (A8)
