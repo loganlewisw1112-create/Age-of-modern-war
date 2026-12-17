@@ -1,0 +1,62 @@
+== ab seed=1 ticks=14000 08:15:09
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATIVE rts_core loaded (rts_core 0.6.5)
+RECALL s0 t=484 none:weak { "dead": 2, "ok": 6 } [t=9681] objective -> regroup: attack group down to 6 of 16; falling b
+RECALL s1 t=548 none:weak { "ok": 14 } [t=10961] objective -> regroup: attack group down to 13 of 36; falling
+RECALL s1 t=560 none:officer { "ok": 6, "dead": 1 } [t=11201] objective -> regroup: officer withdrew the wave; rebuilding
+RECALL s1 t=593 none:weak { "wounded": 1, "ok": 1 } [t=11861] objective -> regroup: attack group down to 1 of 4; falling b
+RUN base  seed=1 map=river_crossing_s end=none t=700 (22s real) | s0 human_a kill=32 lost=21 waves=2 coh=0.54(n2) surv60=0.57 cover=2% rej=0 rej12=0 cmds=395 quiet=0s recall{none:weak=1} home{s=490,pop=11.3,thr=14.0,held=0.0,cred=385} | s1 human_b kill=32 lost=48 waves=3 coh=0.81(n3) surv60=0.45 cover=16% rej=4 rej12=0 cmds=312 quiet=2s recall{none:officer=1,none:weak=2} home{s=529,pop=22.1,thr=13.0,held=0.0,cred=501} | rejects: s1:Need 6 more salvage. x1; s1:Need 26 more salvage. x1; s1:Need 94 more salvage. x1; s1:Need 260 more credits. x1 | hash=6ee9c0407535
+== ab seed=2 ticks=14000 08:15:39
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATIVE rts_core loaded (rts_core 0.6.5)
+RECALL s0 t=476 none:weak { "ok": 7, "dead": 1 } [t=9521] objective -> regroup: attack group down to 7 of 18; falling b
+RECALL s1 t=490 none:weak { "ok": 13, "dead": 1 } [t=9801] objective -> regroup: attack group down to 13 of 33; falling 
+RECALL s1 t=499 none:officer { "ok": 4, "dead": 2 } [t=9981] objective -> regroup: officer withdrew the wave; rebuilding
+RECALL s0 t=593 none:weak { "ok": 4, "wounded": 3 } [t=11861] objective -> regroup: attack group down to 4 of 11; falling 
+RECALL s1 t=644 none:weak { "ok": 3, "wounded": 4 } [t=12881] objective -> regroup: attack group down to 3 of 10; falling 
+RECALL s1 t=650 none:weak { "dead": 1, "ok": 1 } [t=13001] objective -> regroup: attack group down to 1 of 3; falling b
+RUN base  seed=2 map=river_crossing_s end=none t=700 (22s real) | s0 human_a kill=38 lost=26 waves=3 coh=0.72(n3) surv60=0.51 cover=6% rej=3 rej12=0 cmds=216 quiet=4s recall{none:weak=2} home{s=481,pop=12.3,thr=11.0,held=0.0,cred=417} | s1 human_b kill=18 lost=41 waves=5 coh=0.92(n5) surv60=0.29 cover=9% rej=2 rej12=0 cmds=286 quiet=0s recall{none:officer=1,none:weak=3} home{s=492,pop=21.2,thr=13.0,held=0.0,cred=542} | rejects: s0:Need 80 more salvage. x1; s0:Need 110 more credits. x1; s1:Need 146 more credits. x1; s0:Need 178 more credits. x1 | hash=9e73727e09b4
+== ab seed=3 ticks=14000 08:16:09
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATIVE rts_core loaded (rts_core 0.6.5)
+RECALL s0 t=470 none:weak { "ok": 7, "wounded": 1, "dead": 1 } [t=9401] objective -> regroup: attack group down to 7 of 18; falling b
+RECALL s1 t=515 none:weak { "ok": 10, "dead": 1 } [t=10301] objective -> regroup: attack group down to 10 of 27; falling
+RECALL s1 t=528 none:officer { "ok": 5, "dead": 1 } [t=10561] objective -> regroup: officer withdrew the wave; rebuilding
+RECALL s1 t=547 none:weak { "ok": 1, "wounded": 1 } [t=10941] objective -> regroup: attack group down to 1 of 5; falling b
+RUN base  seed=3 map=river_crossing_s end=none t=700 (21s real) | s0 human_a kill=25 lost=25 waves=1 coh=1.00(n1) surv60=0.22 cover=13% rej=2 rej12=0 cmds=348 quiet=0s recall{none:weak=1} home{s=650,pop=10.1,thr=13.0,held=0.0,cred=349} | s1 human_b kill=25 lost=30 waves=3 coh=0.77(n3) surv60=0.41 cover=12% rej=0 rej12=0 cmds=269 quiet=1s recall{none:officer=1,none:weak=2} home{s=575,pop=16.4,thr=13.0,held=0.0,cred=416} | rejects: s0:Need 92 more credits. x1; s0:Need 191 more credits. x1 | hash=6520b431c8fe
+== bm seed=4 ticks=14000 08:16:37
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATIVE rts_core loaded (rts_core 0.6.5)
+RECALL s0 t=491 none:weak { "ok": 10, "wounded": 13, "dead": 2 } [t=9821] objective -> regroup: attack group down to 10 of 34; falling 
+RECALL s0 t=518 none:weak { "wounded": 4, "ok": 1 } [t=10361] objective -> regroup: attack group down to 1 of 10; falling 
+RECALL s1 t=561 none:weak { "ok": 1 } [t=11221] objective -> regroup: attack group down to 1 of 4; falling b
+RECALL s0 t=663 none:weak { "ok": 2, "wounded": 4 } [t=13261] objective -> regroup: attack group down to 2 of 15; falling 
+RECALL s0 t=670 none:weak { "wounded": 1, "ok": 1 } [t=13401] objective -> regroup: attack group down to 1 of 3; falling b
+RUN base  seed=4 map=river_crossing_s end=none t=700 (21s real) | s0 human_b kill=27 lost=56 waves=4 coh=0.62(n4) surv60=0.53 cover=23% rej=5 rej12=0 cmds=258 quiet=5s recall{none:weak=4} home{s=491,pop=23.6,thr=15.0,held=0.0,cred=500} | s1 machine kill=32 lost=11 waves=1 coh=1.00(n1) surv60=0.25 cover=0% rej=0 rej12=0 cmds=315 quiet=2s recall{none:weak=1} home{s=633,pop=4.5,thr=14.0,held=0.0,cred=297} | rejects: s0:Need 20 more salvage. x1; s0:Need 85 more credits. x1; s0:Need 65 more credits. x1; s0:Need 164 more credits. x1 | hash=9dfd6f4aef29
+== bm seed=5 ticks=14000 08:17:05
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATIVE rts_core loaded (rts_core 0.6.5)
+RECALL s0 t=502 none:weak { "ok": 15, "wounded": 10, "dead": 1 } [t=10041] objective -> regroup: attack group down to 15 of 38; falling
+RECALL s0 t=512 none:weak { "wounded": 4, "ok": 6, "dead": 2 } [t=10241] objective -> regroup: attack group down to 4 of 13; falling 
+RECALL s1 t=594 none:weak { "ok": 1 } [t=11881] objective -> regroup: attack group down to 0 of 2; falling b
+RECALL s0 t=601 none:weak { "ok": 4, "wounded": 1 } [t=12021] objective -> regroup: attack group down to 3 of 10; falling 
+RECALL s0 t=613 none:weak { "dead": 1, "ok": 1, "broken": 2 } [t=12261] objective -> regroup: attack group down to 1 of 4; falling b
+RECALL s0 t=675 none:weak { "wounded": 4, "ok": 2 } [t=13501] objective -> regroup: attack group down to 2 of 7; falling b
+RUN base  seed=5 map=river_crossing_s end=none t=700 (21s real) | s0 human_b kill=30 lost=40 waves=6 coh=0.79(n6) surv60=0.68 cover=16% rej=3 rej12=0 cmds=306 quiet=1s recall{none:weak=5} home{s=425,pop=24.9,thr=11.0,held=0.0,cred=638} | s1 machine kill=27 lost=20 waves=1 coh=1.00(n1) surv60=0.50 cover=0% rej=1 rej12=0 cmds=342 quiet=0s recall{none:weak=1} home{s=630,pop=4.7,thr=13.0,held=0.0,cred=299} | rejects: s0:Need 82 more salvage. x1; s0:Need 258 more credits. x1; s0:Need 164 more credits. x1; s1:Need 243 more credits. x1 | hash=08f5ed47fe37
+== SUMMARY
+seed 1 expected 6ee9c0407535 got 6ee9c0407535 MATCH
+seed 2 expected 9e73727e09b4 got 9e73727e09b4 MATCH
+seed 3 expected 6520b431c8fe got 6520b431c8fe MATCH
+seed 4 expected 9dfd6f4aef29 got 9dfd6f4aef29 MATCH
+seed 5 expected 08f5ed47fe37 got 08f5ed47fe37 MATCH
+HASH5 PASS (5/5)

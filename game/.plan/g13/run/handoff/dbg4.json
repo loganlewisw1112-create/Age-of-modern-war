@@ -1,0 +1,16 @@
+{"done":[
+ "View fix in presentation/view/under_floor_view.gd facing region only (consts FACE_SLIDE 0.2, FACE_REVERSE, FACE_TRAIL_STEP, FACE_TRAIL_MAX; _update_faces far rule; _hull_goal travel/moved, goal clamped within FACE_STEP_MAX of travel, trail restart on reversal; _row_step(sticky, free_row, far); _face_clear in open/close; _last_leg; _trail_add with point cap). Sim untouched.",
+ "Tests tests/test_face_ease13.gd: 6 new (B-110 180 start IFV+Leviathan G13+G12, redirect back, mid-path corners 90/120/135/160, B-111 row-edge stops, B-109 return, F5 trail cap) + F6 rewritten honestly; old assertions kept. Fail-first on HEAD copy: RESULT pass=11 fail=6 (evidence/s1/dbg4-failfirst.log). Final: test_face_ease13 RESULT pass=17 fail=0 (tmp/dbg4/t2.log).",
+ "10-file list: RESULT pass=137 fail=0 files=10, TESTS OK, 0 ERROR lines (evidence/s1/dbg4-tests.log), on final code.",
+ "Films on final code (tmp/dbg4/run.sh): IFV wt L1-L3 0.00 tile >30 deg; L4 >45 0.22 tile (ad19 e8fe5b78 0.65-4.75, G12 0.21), >30 0.86 (G12 0.42); Leviathan L4 >45 0.22 (e8fe5b78 0.72, G12 0.07), spin r4,r6,r7,r0 one update each; IFV L3 end enters r5 while driving, no change after stop; Leviathan L3 end stays r4 (-157.6 vs sim -157.4), no pop. evidence/s1/dbg4-legs.log rewritten from the final films.",
+ "Boring film re-run on final code: MODE=job MAXF=24 bash tmp/fx36/film_l.sh a_mb_leviathan dbg4boring -> row=6 in 24/24 (tmp/fx36/dbg4boring.out; tally in dbg4-legs.log).",
+ "hash5 finished: tmp/dbg4/hash5.out:HASH5 PASS (5/5) (evidence/s1/dbg4-hash5.log)",
+ "Design doc: handoff/dbg2-design.md section 'As built (dbg4)'."],
+"left":[
+ "Read the leg 4 frames of the FINAL IFV film at 2x. I read tmp/dbg4/sD_l4a.png and sE_l4b.png from the film before the last far-step change (FACE_SLIDE formula off-44.4 deg): no sideways drive, the redirect sat in adjacent row r5 for 4 ticks, which led to the change. Rebuild and read: cd RUN/tmp/dbg4 && python sheet.py sD_l4a.png ifv_v ifv_b 568 585 6 && python sheet.py sE_l4b.png ifv_v ifv_b 585 603 6, then Read both.",
+ "dbg4-legs.log section 'IFV leg 3 end per tick' came out empty (tick range in my grep missed); regenerate with: python tmp/dbg4/faces.py tmp/dbg4/ifv_v.out v | sed -n '/^L3/,/^L4/p' | tail -30 >> evidence/s1/dbg4-legs.log",
+ "Post done B-110/B-111/B-109 with evidence; update BUGS.md rows B-109/B-110/B-111 (orch)."],
+"files_touched":["presentation/view/under_floor_view.gd (facing region + _face_clear calls in open/close)","tests/test_face_ease13.gd","RUN/handoff/dbg2-design.md","RUN/handoff/dbg4.json","RUN/tmp/dbg4/*","RUN/tmp/fx36/dbg4boring*","RUN/evidence/s1/dbg4-failfirst.log","RUN/evidence/s1/dbg4-tests.log","RUN/evidence/s1/dbg4-legs.log","RUN/evidence/s1/dbg4-hash5.log"],
+"evidence":["evidence/s1/dbg4-failfirst.log","evidence/s1/dbg4-tests.log","evidence/s1/dbg4-legs.log","evidence/s1/dbg4-hash5.log","tmp/dbg4/ifv_v.out","tmp/dbg4/lev_v.out","tmp/dbg4/ifv_b.out","tmp/dbg4/lev_b.out","tmp/fx36/dbg4boring.out"],
+"next_step":"rebuild and read the final leg 4 sheets at 2x (command in left), then post done",
+"not_verified":["open() clearing is by code only (test covers close())","final-film leg 4 frames not read at 2x","Leviathan far spin (180 deg in 0.15 s, row 7 one tick) not reviewed by art"]}

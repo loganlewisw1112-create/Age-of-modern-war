@@ -1,0 +1,16 @@
+{"done":[
+"B-042 root cause: a unit sorts by ONE key (centre cell x+y); the Leviathan is 3.7 tiles half length, the open west leaf stands at x 0.75-0.97 (west of the lane at every y) with key 6.0, so once the machine centre drove in to y<~3 the leaf got the larger key and was drawn over the tail. Fix: PortalView13.FOOT (ground boxes of every sorted part, measured with the new tools/art/g13_portal_sprites.gd --boxes probe), part_boxes/slot_box/unit_vs_part/order_items (Kahn re-order, only units moved, only as far as the boxes need, pieces with no shared screen pixels have no say); under_floor_view builds items with boxes. Test test_portal_motion13::test_a_machine_is_drawn_over_every_part_that_is_behind_it_and_under_every_part_in_front_at_all_drive_positions: independent 3D-sample oracle, 5 defs, both directions, both zones, 3 looks, 33 positions, both key kinds. Fail-first (order_items neutered): 2508 of 7724 pairs wrong (evidence/s1/fx12-failfirst-b042.log). Final: pass.",
+"Label: MODULE SLOT label moved down-left onto open floor when a launch portal stands (under_floor_view _draw_labels); evidence/s1/fx12-label.png.",
+"B-044: test_reload13 now prints every SCRIPT ERROR line with its 'at:' lines (_errors). 5 runs on settled files all TESTS OK (evidence/s1/fx12-reload5.log: 5 x pass=2 fail=0). Cause of the one earlier failure NOT proven (view file being edited at the time is still the likely cause).",
+"Extra fix found by the film: a machine at a work post (Leviathan boring at the eye) snapped to the post facing on arrival and snapped back at the end of boring; _update_faces now turns it to the post facing at its turn rate, and the post slot uses _faces.",
+"Final tests: evidence/s1/fx12-final-tests.log: RESULT pass=60 fail=0 files=6, TESTS OK (test_portal13,test_portal_motion13,test_practice13,test_hud13,test_fixes_s1_13,test_reload13)."],
+"left":[
+"Items 2 (fan art) and 3 (cab lamp) dropped to fx15 by scope change; the fan stand is still a plain blue box, the sprite RESEARCH.md entry not written.",
+"Portal shots dig/shell/fit/collapsed not regenerated (sprite/contact work moved).",
+"Leviathan sprite looks blocky/low-res at some poses in the bay (job film enter-156..166) and between two facings when turning in the hall (turn3 enter-008/012): art or facing-frame issue, not investigated.",
+"Zone w: FOOT swapped x/y by symmetry; the game's w eye (info.eye uses bay (2.5,0.8) for both zones) not verified; tests cover w only through the swap.",
+"wall_near sprite spans the door: a machine straddling the door at the low 1.1 m bulkhead falls back to key order.",
+"Open the whole job film again after the facing fix once more at the arrival (only the end was re-looked after the change)."],
+"files_touched":["presentation/view/portal_view13.gd","presentation/view/under_floor_view.gd","tests/test_portal_motion13.gd","tests/test_reload13.gd","tools/art/g13_portal_sprites.gd (added --boxes probe only, sprites untouched, posted as warn)"],
+"evidence":["evidence/s1/fx12-failfirst-b042.log","fx12-reload5.log","fx12-final-tests.log","fx12-label.png","fx12-turn3-a.png","fx12-turn3-b.png","fx12-job-arrive.png","fx12-job-end.png","fx12-job-end2.png","fx12-job-leave.png"],
+"next_step":"fx14 takes portal_view13.gd (fade); fx15 sprites incl. fan and cab lamp, may keep or drop the --boxes probe."}

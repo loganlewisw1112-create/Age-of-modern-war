@@ -1,0 +1,5 @@
+{"done":["hash5 PASS 5/5 (evidence/s1/reva7-hash5.log)","targeted suite 255/0 TESTS OK (evidence/s1/reva7-tests.log)","save/load probe incl. B-085 wait, lift, cancel, floor order: no mismatch (evidence/s1/reva7-probe-save.log)","B-083/B-084/B-086 reviewed: hold","F1 B-092 permanent stall reproduced (evidence/s1/reva7-probe-idle.log)","reviews/s1/A-code-7.md REJECT","BUGS B-092..B-094 appended"],
+ "left":["B-085 wait with a second departure from a B1 bay (probe could not park the extra IFV; free a bay first)","reproduce F2 (_ci after a script error) if wanted","after the B-092 fix: rerun tmp/reva7/probe_idle.gd and probe_save.gd on the new commit"],
+ "files_touched":["reviews/s1/A-code-7.md","BUGS.md","handoff/reva7.json","tmp/reva7/probe_save.gd","tmp/reva7/probe_idle.gd","evidence/s1/reva7-*.log"],
+ "evidence":["evidence/s1/reva7-hash5.log","evidence/s1/reva7-tests.log","evidence/s1/reva7-probe-save.log","evidence/s1/reva7-probe-idle.log"],
+ "next_step":"fix B-092, then rerun tmp/reva7/probe_idle.gd (expect trips_done_at>0 in all six cases) and the B-085 tests"}

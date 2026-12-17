@@ -1,0 +1,1 @@
+{"done":["B-114: trip:<id> alert dropped when trip reason is empty or trip gone"],"left":[],"files_touched":["presentation/hud/network_page13.gd","presentation/hud/hud.gd","tests/test_trip_alert13.gd"],"evidence":["evidence/s1/fx54-failfirst.log","evidence/s1/fx54-tests.log","evidence/s1/fx54-hash5.log"],"next_step":"reviewer to check in a real run (not verified in-game)"}

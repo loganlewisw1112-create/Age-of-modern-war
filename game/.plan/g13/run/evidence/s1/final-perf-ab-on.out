@@ -1,0 +1,85 @@
+bench13: A=C:/Users/logan/Downloads/Age of Modern War/G13_Dev/base/game B=C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game runs=5 scenes=2k,10k,lp_peak,bunkers2,bunkers10 ticks=default out=/c/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s1/final-perf-ab-on
+run 1/5 A 09:06:44
+run 1/5 B 09:11:54
+run 2/5 A 09:17:09
+run 2/5 B 09:22:13
+run 3/5 A 09:27:18
+run 3/5 B 09:32:33
+run 4/5 A 09:37:36
+run 4/5 B 09:42:35
+run 5/5 A 09:47:42
+run 5/5 B 09:52:41
+| scene | ticks | A mean ms (spread) | B mean ms (spread) | B/A | band | p95 A / B | max A / B | hash16 A / B | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 2k | 600 | 32.74 (11.3%) | 31.58 (12.5%) | 0.965 | 11.3% | 51.28 / 51.03 | 242.66 / 234.14 | 7c1f48cd7949b196 / 0eabff19c2c03a70 hash-differs-A-vs-B | PASS |
+  per system (median ms/tick A [spread%] -> B [spread%], top 12 by A) for 2k:
+    sys.combat               17.629 [4%] -> 17.416 [14%]  x0.99
+    sys.movement             5.927 [6%] -> 6.082 [12%]  x1.03
+    sys.morale               1.660 [9%] -> 1.671 [14%]  x1.01
+    sys.fog                  1.063 [6%] -> 1.067 [19%]  x1.00
+    sys.blast8               1.040 [7%] -> 1.016 [14%]  x0.98
+    sys.supply               0.987 [8%] -> 1.001 [20%]  x1.01
+    sys.wounds               0.944 [8%] -> 0.927 [16%]  x0.98
+    sys.intel                0.794 [3%] -> 0.795 [13%]  x1.00
+    sys.squad_ai             0.660 [5%] -> 0.649 [11%]  x0.98
+    sys.combat9              0.428 [12%] -> 0.433 [27%]  x1.01
+    sys.economy              0.299 [6%] -> 0.305 [11%]  x1.02
+    cmd.apply                0.242 [9%] -> 0.231 [11%]  x0.96
+| 10k | 160 | 152.28 (6.1%) | 154.02 (11.0%) | 1.011 | 6.1% | 197.44 / 199.75 | 1302.40 / 1327.07 | 217c0a7f761cbe2c / a204b55b55fd0bca hash-differs-A-vs-B | PASS |
+  per system (median ms/tick A [spread%] -> B [spread%], top 12 by A) for 10k:
+    sys.combat               62.324 [7%] -> 61.612 [10%]  x0.99
+    sys.movement             46.560 [7%] -> 46.344 [11%]  x1.00
+    sys.morale               8.511 [5%] -> 8.388 [14%]  x0.99
+    sys.fog                  7.093 [17%] -> 7.120 [14%]  x1.00
+    sys.supply               6.947 [9%] -> 6.901 [15%]  x0.99
+    cmd.apply                4.612 [5%] -> 4.612 [58%]  x1.00
+    sys.combat9              4.177 [11%] -> 3.879 [15%]  x0.93
+    sys.squad_ai             3.253 [9%] -> 3.181 [13%]  x0.98
+    sys.intel                2.566 [6%] -> 2.526 [21%]  x0.98
+    sys.economy              2.242 [15%] -> 2.205 [15%]  x0.98
+    sys.victory              1.025 [29%] -> 1.015 [13%]  x0.99
+    sys.wounds               0.888 [4%] -> 0.880 [9%]  x0.99
+| lp_peak | 600 | 97.38 (9.9%) | 97.09 (8.0%) | 0.997 | 9.9% | 157.31 / 158.95 | 1026.98 / 996.70 | a6aa94fa86f91437 / 3299f8417c57e0ca hash-differs-A-vs-B | PASS |
+  per system (median ms/tick A [spread%] -> B [spread%], top 12 by A) for lp_peak:
+    sys.combat               39.098 [6%] -> 38.889 [4%]  x0.99
+    sys.movement             5.469 [5%] -> 5.526 [5%]  x1.01
+    sys.squad_ai             5.440 [3%] -> 5.469 [3%]  x1.01
+    sys.air                  4.919 [6%] -> 4.944 [5%]  x1.01
+    sys.turrets71            3.712 [8%] -> 3.671 [5%]  x0.99
+    sys.fog                  3.634 [5%] -> 3.656 [4%]  x1.01
+    sys.last_protocol        2.538 [10%] -> 2.608 [6%]  x1.03
+    sys.turrets7             2.487 [7%] -> 2.469 [5%]  x0.99
+    sys.sentinels7           2.071 [5%] -> 2.082 [3%]  x1.01
+    sys.supply               1.800 [7%] -> 1.812 [6%]  x1.01
+    sys.creep                1.639 [3%] -> 1.651 [2%]  x1.01
+    sys.harvest71            1.612 [18%] -> 1.603 [5%]  x0.99
+| bunkers2 | 600 | 32.97 (11.2%) | 32.96 (11.0%) | 1.000 | 11.2% | 51.67 / 50.88 | 239.13 / 253.11 | 31f8591a5f86d16f / bf32541a20cf0f89 hash-differs-A-vs-B | PASS |
+  per system (median ms/tick A [spread%] -> B [spread%], top 12 by A) for bunkers2:
+    sys.combat               17.916 [7%] -> 17.456 [6%]  x0.97
+    sys.movement             6.024 [11%] -> 5.972 [7%]  x0.99
+    sys.morale               1.689 [9%] -> 1.650 [8%]  x0.98
+    sys.fog                  1.112 [12%] -> 1.067 [13%]  x0.96
+    sys.blast8               1.028 [9%] -> 1.033 [7%]  x1.01
+    sys.supply               1.002 [10%] -> 0.983 [8%]  x0.98
+    sys.wounds               0.929 [10%] -> 0.926 [7%]  x1.00
+    sys.intel                0.829 [8%] -> 0.803 [7%]  x0.97
+    sys.squad_ai             0.673 [8%] -> 0.656 [6%]  x0.97
+    sys.combat9              0.440 [16%] -> 0.421 [20%]  x0.96
+    sys.economy              0.359 [13%] -> 0.346 [8%]  x0.96
+    sys.understrikefloor11   0.290 [4%] -> 0.315 [6%]  x1.09
+| bunkers10 | 600 | 35.96 (8.0%) | 34.72 (6.0%) | 0.966 | 8.0% | 57.31 / 52.61 | 240.05 / 243.33 | 54d81df81b6866a2 / 4a18c1c360432876 hash-differs-A-vs-B | PASS |
+  per system (median ms/tick A [spread%] -> B [spread%], top 12 by A) for bunkers10:
+    sys.combat               17.706 [14%] -> 17.920 [10%]  x1.01
+    sys.movement             5.934 [13%] -> 6.015 [11%]  x1.01
+    sys.morale               1.667 [13%] -> 1.669 [8%]  x1.00
+    sys.understrikefloor11   1.264 [11%] -> 1.334 [6%]  x1.06
+    sys.fog                  1.072 [17%] -> 1.093 [9%]  x1.02
+    sys.blast8               1.020 [17%] -> 1.048 [13%]  x1.03
+    sys.supply               0.970 [15%] -> 1.002 [10%]  x1.03
+    sys.wounds               0.931 [17%] -> 0.957 [12%]  x1.03
+    sys.intel                0.802 [13%] -> 0.808 [7%]  x1.01
+    sys.squad_ai             0.669 [14%] -> 0.675 [10%]  x1.01
+    sys.economy              0.536 [15%] -> 0.531 [7%]  x0.99
+    sys.combat9              0.433 [25%] -> 0.445 [18%]  x1.03
+OVERALL PASS
+

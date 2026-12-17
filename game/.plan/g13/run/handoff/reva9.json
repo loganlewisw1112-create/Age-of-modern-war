@@ -1,0 +1,5 @@
+{"done":["A-code-9.md: REJECT for B-096 only (B-102 by ad18 confirmed by reading); B-098/B-099/B-100, B-093, B-094, B-101 ACCEPT","hash5 PASS 5/5","targeted suite pass=239 fail=0 TESTS OK","probe9 full/mixed/way_save/ports all finish, no save mismatch","face9 view probe","BUGS.md B-103 (latent make-way 2-cycle), B-104 (queue words flicker), B-105 (test_b098 truth check weak, no full-link test)"],
+"left":["nothing in the brief; NOT VERIFIED items listed in A-code-9.md (B-102 not re-run, B-103 not produced, real-game load rebuild of the view, mixed-wing portals, Leviathan in gate circle)"],
+"files_touched":[".plan/g13/run/reviews/s1/A-code-9.md",".plan/g13/run/BUGS.md (append B-103..B-105)",".plan/g13/run/tmp/reva9/probe9.gd",".plan/g13/run/tmp/reva9/face9.gd"],
+"evidence":["evidence/s1/reva9-hash5.log","evidence/s1/reva9-tests.log","evidence/s1/reva9-probe9.log","evidence/s1/reva9-probe9-full.log","evidence/s1/reva9-probe9-mixed.log","evidence/s1/reva9-face9.log"],
+"next_step":"ORCH: B-096 stays open under B-102 (dbg2); decide on B-103..B-105"}

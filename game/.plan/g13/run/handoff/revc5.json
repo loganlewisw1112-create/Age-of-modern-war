@@ -1,0 +1,5 @@
+{"done":["C-play-4.md written: ACCEPT (no blocking), F1 minor art B-088","steps 1-5 real input (play2)","B-069/B-070/A33/B-072/B-073/B-081/B-078/B-079 rechecks","SAVECHK bore/inlink/wait/line exact","pause-menu Save/Load","Network buttons blocked+lined","Dig Link Portal card","borers page","bat launch"],
+ "left":["hi-def stutter/pop: measure frame times windowed while vehicles turn/arrive (B-080), check the 4-frame stand-in","west emerge: read tmp/revc5/west_ifv/ frames at 2x","Atlas drum-end first vs G12: film an Atlas in ../../base/game and compare with tmp/revc5/atlas_trip/","Link Portal card click: trace placement mode","read step screenshots tmp/revc5/play2/rv4-*.png one by one"],
+ "files_touched":[".plan/g13/run/reviews/s1/C-play-4.md",".plan/g13/run/BUGS.md (append B-088)",".plan/g13/run/tmp/revc5/"],
+ "evidence":[".plan/g13/run/tmp/revc5/play2/play-rv4.log",".plan/g13/run/tmp/revc5/lev_job.out",".plan/g13/run/tmp/revc5/z-lev-jog-2x.png",".plan/g13/run/tmp/revc5/z-lev-leave-2x.png",".plan/g13/run/tmp/revc5/f_twom2.out",".plan/g13/run/tmp/revc5/f_five5x.out"],
+ "next_step":"successor runs the 'left' list in tmp/revc5 with the same drivers"}

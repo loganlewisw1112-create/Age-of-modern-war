@@ -1,0 +1,35 @@
+{
+ "done": [
+  "B-108 surface stutter, part low8, run alone (no other Godot at launch 04:20:32; another agent's Godot 32612/12712 was running when it ended, start time unknown): tmp/revc9/l9b/play-low8.log FSTAT lower-mbt frames=466 worst=21.2 >33=0 (baseline surf-base-mbt worst=19.3), lower-logistics_truck frames=476 worst=25.4 >33=0 (baseline 22.4), after-lower worst 20.2/21.5, entry-after-lower 30.0 ms. mbt lowered to Bunker 1/B2, truck to Bunker 2/B1. PASS (fx53 19-21 ms).",
+  "Driver fixes in tmp/revc9/play9.gd (copy of revc8 play8b.gd): lift floor = first EMPTY floor (sim _lift_error refuses any floor with a vehicle); scripted spawn kept out of lower-* (phase spawn-*); PNG save excluded from frame times (_shot/_crop reset last_us). Earlier runs l8/l9: every >33 ms lower-* frame (119-224 ms) was the driver's save_png, not the game.",
+  "Dig page shots tmp/revc8/play/rv4-50..52 read: Bunker 1 B2 dig page shows Link Portal 400cr 90or 100tb (Y), tooltip 'Link portal: where a bored link meets this floor. 3-tile door, north wall. 400 credits, 90 ore, 100 timber.', click enters 'DIG PLAN \u00b7 Link Portal \u00b7 click the rock behind a back wall to place it \u00b7 right-click or Esc to finish'. PASS (timber = quarter of credits). Placement itself not done in those shots. Word note: tooltip says 'north wall', page says 'two back walls' (not logged).",
+  "Traffic run r9 (part rv8, tmp/revc9/r9/play-rv8.log): FAILED for driver reasons: only one Atlas was trained (second-Atlas queue click did not register), WAIT TIMEOUT 300s atlas2 built at 3x speed; the Machine AI destroyed the base meanwhile ('Lost: UNDERSTRIKE Bunker Entrance' t16488, link severed, 'Match ended: Team 2 wins.' t20590). No traffic trips were sent. Not a game bug.",
+  "Data from r9 (facing, for B-110 owner/orch): FACE atlas|86 a_mb_atlas dist=1.44 drawn>45=1.44 worst=141deg (OFF lines t2456-2466, Atlas leaving the workshop bay to start trip 1); FACE trip3|48 ifv dist=1.73 drawn>45=1.73 worst=102deg (OFF t4242-4250); trip2-cavein ifv drawn>45=1.30 tile. B-110 requirement is 'no more than a fraction of a tile at >45 deg'; these are measured by revc8's _face_track (drawn face from sprite vs ufp travel), sim>45=0.00. Needs a check before calling B-110 held. Also 'SLOW atlas 386.3 ms' at 'Trained: MB-12 Atlas' t2424 while viewing Bunker 1 B1 (first Atlas on the viewed floor).",
+  "C-play-7.md '## revc9 addendum' written, verdict REJECT (B-117 open, traffic NOT VERIFIED)",
+  "B-117 logged (major, motion): drawn hull >45 deg off travel for 1.44-2.5 tiles on trip starts at 3x speed; 1x holds at 0.22 tile",
+  "Lift floor-pick mismatch written as addendum F4 for orch (not logged)"
+ ],
+ "left": [
+  "Traffic two each way. Driver: .plan/g13/run/tmp/revc9/play9.gd (runner .plan/g13/run/tmp/revc9/run_play.sh, APPDATA tmp/revc9/appdata). First fix _rv8: after the 'ifv arrived B2' wait add go_floor('Bunker 1',1), KEY_N, click _card_btn('Atlas'), KEY_N, then the atlas2 wait (the second-Atlas queue click in the atlas step does not register; the AI destroys the base from ~t14700 at 3x). Command: cd \"/c/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/revc9\" && bash run_play.sh rv8 r9b  (~25 min, one Godot of yours only). Read r9b/play-rv8.log TRAFFIC/WORDS/STALL and r9b/rv4-*-r8-words-*.png.",
+  "Waiting words vs WORDS hall facts; confirm 'a vehicle is driving clear of the portal eye' appears.",
+  "Launch G13_Dev/verify/PLAY_G13_S1.bat with APPDATA=RUN/tmp/<id>/appdata (cmd exits at once after start \"\"; find the Godot whose ParentProcessId is that cmd PID), screenshot, stop it by PID.",
+  "B-117 trace/fix; then rerun the verdict in C-play-7.md.",
+  "Owner playtest stays OWNER PENDING."
+ ],
+ "files_touched": [
+  ".plan/g13/run/tmp/revc9/ (run_play.sh, play9.gd, l8, l9, l9b, r9, appdata)",
+  ".plan/g13/run/handoff/revc9.json",
+  ".plan/g13/run/reviews/s1/C-play-7.md (revc9 addendum)",
+  ".plan/g13/run/BUGS.md (append B-117)"
+ ],
+ "evidence": [
+  ".plan/g13/run/tmp/revc9/l9b/play-low8.log",
+  ".plan/g13/run/tmp/revc9/l8/play-low8.log",
+  ".plan/g13/run/tmp/revc9/l9/play-low8.log",
+  ".plan/g13/run/tmp/revc9/r9/play-rv8.log",
+  ".plan/g13/run/tmp/revc8/play/rv4-50-d-dig-page.png",
+  ".plan/g13/run/tmp/revc8/play/rv4-51-d-portal-card-hover.png",
+  ".plan/g13/run/tmp/revc8/play/rv4-52-d-portal-card-clicked.png"
+ ],
+ "next_step": "fix _rv8 second-Atlas order in tmp/revc9/play9.gd, then: cd RUN/tmp/revc9 && bash run_play.sh rv8 r9b"
+}

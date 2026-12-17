@@ -1,0 +1,14 @@
+{
+ "done": [
+  "B-080: floor_frame rebuild moved off the frame. under_floor_view.gd: _ff_job (main thread: get_image + duplicate), _ff_work (pure, WorkerThreadPool), _ff_keep (main thread: ImageTexture, cache). _pump_floor_frames in _process installs finished jobs and starts queued ones within FF_BUDGET_USEC 2000 us, FF_RUNNING 8, FF_QUEUE 96. Draw path (_draw_unit -> unit_pictures(slot, true) -> floor_pictures live) never rebuilds; a missing frame is queued first and its stand-in drawn (the hi-def frame's level 0 unfiltered). Prefetch on first draw of each vehicle per floor entry: frames ArtCatalog already built (AC._hdf, key _ff_art_key), current row first then nearest rows. Cache FF_CACHE 400 now drops oldest instead of clearing at 401.",
+  "_reduce_solid: integer sums, used rect, one int a texel, one write per run; byte-identical to the old one (3859 frames compared, 0 differ; test vs old reference). Same-process mean 14.41 -> 12.51 ms, worst unchanged 33.4 ms.",
+  "Tests in tests/test_floor_hd13.gd: queued == synchronous byte for byte (and == pre-B-080 reduce), floor entry mixed bunker <= 4 ms a frame, prefetch key matches ArtCatalog, cache bounded, queue bounded + wanted first. Fail-first on the old view: 4 fail (evidence/s1/fx37-failfirst.log)."
+ ],
+ "left": [
+  "ArtCatalog.hd_sprite first build (art_catalog.gd, not owned) mean 7.02 ms on the main thread wherever a frame is first drawn: now the bigger hitch on turns (warn posted, topic art.hd_sprite_cost).",
+  "GPU readback cost of Texture2D.get_image() in a real (non-headless) renderer not measured: headless dummy renderer only."
+ ],
+ "files_touched": ["presentation/view/under_floor_view.gd", "tests/test_floor_hd13.gd"],
+ "evidence": [".plan/g13/run/evidence/s1/fx37-cost.log", ".plan/g13/run/evidence/s1/fx37-tests.log", ".plan/g13/run/evidence/s1/fx37-failfirst.log"],
+ "next_step": "none for B-080; ORCH: mark B-080 FIXED (uncommitted) after review"
+}

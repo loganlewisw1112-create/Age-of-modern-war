@@ -1,0 +1,35 @@
+{
+ "done": [
+  "Read AGENT_RULES, CONTRACTS A21/A22, scope art rule 4, LOG-01a-art5 (ad9)",
+  "Viewed approved sheet docs/g13/contact/floors/floor_portal_sheet.png",
+  "Old vs new back_launch_n (2x): RUN/tmp/ad10/cmp_launch_n.png; new stages n (service, fit, dig, shell) 2x: RUN/tmp/ad10/stages_n.png",
+  "4x ring zooms: RUN/tmp/ad10/z_launch_n.png, z_service_n.png; old/new service 3x: cmp_service_n.png; w launch/service 3x: w_ring.png",
+  "Eye dark bbox (script RUN/tmp/ad10/z.py): new launch/service/fit n = x243-332 y67-177 (89 px wide = 2.8 tiles x 32 px = 11.2 m, matches EYE_R 5.6); w = x117-206 y67-177; old n = x254-321 y72-160. Same eye in launch, service, fit, both views (A21 met for those three).",
+  "Films viewed: evidence/s1/fx10-lev-enter, -lev-emerge, -lev-launch, -lev-vanish; 3x crops RUN/tmp/ad10/lev_enter_z.png (enter 044-084), lev_emerge_z.png (emerge 014-050); rim 5x crop made but NOT yet viewed: RUN/tmp/ad10/rim_enter.png (enter 060,068,080,084)"
+ ],
+ "findings_so_far": [
+  "GOOD: materials, panel walls, coping, cream wall lamps, yellow gantry, rails, slab, door, booth all unchanged from approved; ring is the same plain grey annulus with dark inner seal band and radial joint ticks (launch_w), only larger.",
+  "GOOD: flat invert - eye bottom is a straight chord on the wall-base line (z_launch_n, w_ring); slab runs into the opening; annulus feet stand on the floor at both sides (w_ring launch_w left foot).",
+  "GOOD: emerge 014->026->032 cutter brightens from near-black to full as it comes out (light falls off with depth); vanish enter-080->084->088 tail dims to nothing, no pop seen at montage scale.",
+  "GOOD: launch (fx10-lev-launch enter-000..299): drum seated in the ring for the whole bore, annulus visible all round, no movement/pop.",
+  "FAULT candidate (must-fix?): ring outer edge reaches the wall coping - no headwall/crown concrete above the ring (z_launch_n top ~1x y50-55 at x~275-285 meets the coping band; w_ring launch_w same at top). Outer r 7 m, centre 3.5 m -> top 10.5 m = wall height. Fix: a crown band or thicker headwall above the ring, or drop outer r to ~6.3 m so >=0.5 m of wall shows above. Needs a pixel check of column x=275-290 rows 36-60 of back_launch_n to confirm whether annulus pixels touch the coping row.",
+  "FAULT candidate (cosmetic): service tunnel interior rings converge toward lower-centre (pseudo-perspective), while vehicles inside the eye are placed by parallel iso (shifted up-right, enter-076/084 tail in right half of eye). Two projections in one hole. Fix: offset the depth rings up-right along the tunnel axis, or fade them.",
+  "FAULT candidate (cosmetic): launch and fit eyes are flat black with no depth cue, service has 6 depth rings - mismatch between states with the same opening.",
+  "FAULT candidate (cosmetic): service wall lamp fixture (back_service_n ~x 360-385, y 110-140 1x; mirrored in w) now has two thin dark diagonal strokes off its top that read as antennae/broken brackets; old version had one vertical hanger.",
+  "FAULT candidate (cosmetic): raised launch slab (~2-3 px edge, z_launch_n kerb at 4x (550-600,600-640)) runs into the eye while the eye invert sits on the lower brown floor to its right - a small step at the mouth.",
+  "TO CHECK: rim_enter.png - whether vehicle pixels behind the wall plane spill over the right annulus (enter-060 body right edge ~frame x 367, y 177-227) and whether depth arcs show through the dimmed vehicle at enter-084 (see-through).",
+  "Drawing-code (not sprite): 'LINK PORTAL' / 'Boring n/30 tiles' labels sit over the wall top and ring in every film frame (ad9 item 1, still open).",
+  "Dig/shell: no eye shown (none expected before fit); dig drill-round cluster sits high near the back corner, not on the future eye centre - cosmetic only. Dig/shell outlines unchanged from art5 (sizes 450x298 / 451x299)."
+ ],
+ "left": [
+  "View RUN/tmp/ad10/rim_enter.png; make same rim crop for emerge 020,038,050 (python RUN/tmp/ad10/f.py tmp/fx10/lev emerge <out> 020,038,050 300,130,420,250 5 3)",
+  "Pixel-confirm the crown/coping contact on back_launch_n columns 270-295",
+  "Look at evidence/s1/fx10-atlas-enter.png and fx10-ifv-enter.png (smaller vehicles in the big ring: centred? floor contact? fade?) and frames tmp/fx10/atlas, tmp/fx10/ifv",
+  "Look at docs/g13/portal/shots/{blocked,collapsed,dig,shell,fit}.png and rubble (RUN/tmp/ad10/rubble.png made, not viewed): does rubble cover the new bigger eye in collapsed? does blocked leaf/apron fit the new eye?",
+  "Look at floor_portal_service_sheet.png and the loops (gif) and tmp/fx7 m_*.png montages",
+  "Write verdict to RUN/reviews/s1/LOG-01a-art6.md (PASS = 'ART DIRECTOR PASS - OWNER REVIEW PENDING'), post review + done"
+ ],
+ "files_touched": [".plan/g13/run/tmp/ad10/*", ".plan/g13/run/handoff/ad10.json"],
+ "evidence": ["RUN/tmp/ad10/cmp_launch_n.png","RUN/tmp/ad10/stages_n.png","RUN/tmp/ad10/z_launch_n.png","RUN/tmp/ad10/z_service_n.png","RUN/tmp/ad10/cmp_service_n.png","RUN/tmp/ad10/w_ring.png","RUN/tmp/ad10/lev_enter_z.png","RUN/tmp/ad10/lev_emerge_z.png","RUN/tmp/ad10/rim_enter.png","RUN/tmp/ad10/rubble.png","RUN/tmp/ad10/stages_w.png"],
+ "next_step": "Open RUN/tmp/ad10/rim_enter.png, then the 'left' list in order; no verdict written yet."
+}

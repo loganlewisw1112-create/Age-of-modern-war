@@ -1,0 +1,32 @@
+{
+  "agent": "fx31",
+  "status": "DONE",
+  "done": [
+    "1 test_a29 non-vacuity. Root cause: the fixture sent the B2 rider at t 200..380, before the Leviathan comes out at B (probe RUN/tmp/fx31/a29_3_290.out: x0 3, out of the link t455, in B's hall to t648), so the hall was never busy when the rider set off (after fx29 fix 1 nothing waits on the landing either). Added t 470 and 530 (probe: bay waits x0 3 t440..560 = 170..50 ticks, x0 8 t530 = 135) and made the bay-wait check per column. Landing check kept.",
+    "2 B-070 per A32. B070_CLEAR removed. Root cause of the touches: _clear_drive tried only the floor's own BFS paths through one door point 0.6 inside the hall and/or one ring point; the door point itself is within reach of the parked IFV and the BFS legs between points cut back past it, so x0 3/4/5/7 kept overlaps (fx29 print 0.26/0.26/0.91/0.12). New sim/systems/trips13.gd _clear_drive + _drive_nodes/_leg_room/_shortest_way/_widest_room/_leg_ok/_door_fits: graph of eye, target, door points (depth -0.6/0/+0.6 along the door, 0.2 apart, both band ends exact), two rings of 16 points per still vehicle (touching radius / cos(pi/16) + 0.02 and + 0.3); straight legs checked cell by cell on Floor11._grid (_enter vehicle, _cross, no corner cut at a hall wall, centre crosses a hall wall >= half hull + 0.1 inside the door ends). Shortest way with room > 0, else widest (largest least room) and shortest of those; never worse than the floor's own path; [] (old behaviour) when the floor path already keeps clear. Pure, deterministic (index order, ties by index), run once in _to_bay; no new saved state (the way is the order path, as before).",
+    "test_b070 now runs x0 3..9, computes the best room per column by its own search (_b070_best: union-find widest path over a 0.1-tile lattice in whole tenths, same floor rules, same door margin) and asserts: positive room where the best is positive; else room >= best - 0.02 (widest). x0 6 printed as a taste note.",
+    "3 Owned files: test_trips13 pass=74 fail=0, test_links13/network13/orders13 pass, test_net_flow13 r16 failed (root cause below) and was fixed in the fixture.",
+    "test_net_flow13 r16 root cause: A29 makes the second of two IFVs sent from B2 wait in its bay until the first is in the link, then ride the lift; on the 16-tile link the first is out (t950) before the second is in (t1029) (probe RUN/tmp/fx31/r16.gd), so 'both in the link' never held and trips[91] no longer existed (SCRIPT ERROR at :389). Fixture now clears B1 (the borer) and sends both from B1: both in the link at t843.",
+    "4 Fail-first: evidence/s1/fx31-failfirst.log (copy deleted, 'copy removed: yes'). ca33433b trips13/links13/network13 + new tests: RESULT pass=104 fail=7; new/changed tests fail there: test_a29 (landing waits 152/62/117/57, touches 0.23/1.18, no bay wait), test_b070 (x0 3 -0.915, 4 -0.917, 5 -0.911, 6 -0.668 vs best -0.265, 7 -0.116, 8 -0.117). r16 passes on old code (fixture change only). Also a27/a28/a30/reserved-bay/lane-wait tests of fx26-29 fail there, and under_floor_view.gd does not parse (emerge_block missing in ca33433b).",
+    "5 Final: evidence/s1/fx31-tests.log files=17 pass=262 fail=0 bad_files=0 TESTS OK. evidence/s1/fx31-hash5.log HASH5 PASS (5/5) 6ee9c0407535 9e73727e09b4 6520b431c8fe 9dfd6f4aef29 08f5ed47fe37.",
+    "6 Five vehicles: evidence/s1/fx31-five.log x0 3 1307 (fx21 1252, +55), x0 6 1131 (1190, -59), x0 8 1318 (1302, +16), x0 9 1346 (1312, +34); all done, refused []."
+  ],
+  "b070_room_by_column": {"drive": {"3": 0.02, "4": 0.02, "5": 0.017, "6": -0.26, "7": 0.096, "8": 0.668, "9": 0.18}, "best_geometry": {"3": 0.983, "4": 0.878, "5": 0.204, "6": -0.265, "7": 0.204, "8": 0.878, "9": 0.983}, "taste_note": "x0 6: no way with room exists; the widest way touches the parked IFV by 0.265 tiles (circle model, IFV body_radius 1.508 each, door margin 0.6)"},
+  "changed_expectations": [
+    "test_a29: t list [200,260,290,320,380] -> + [470,530]; one overall 'in_bay > 0' -> 'in_bay > 0' at each of x0 3 and 8 (stronger). Rule A29 (the bay wait must be shown, non-vacuity).",
+    "test_b070: B070_CLEAR [8,9] with overlap <= 0.001 -> every column 3..9: room > 0 where the own search finds a positive way, else room >= best - 0.02. Rule A31/A32.",
+    "test_net_flow13 test_r16_two_vehicles_on_opposite_sides_of_one_cut_with_a_save: IFVs sent from B2 (fi 1) -> from B1 (fi 0) with the borer taken off B1; all checks unchanged. Rule A29."
+  ],
+  "left": [],
+  "files_touched": ["sim/systems/trips13.gd", "tests/test_trips13.gd", "tests/test_net_flow13.gd"],
+  "evidence": [".plan/g13/run/evidence/s1/fx31-tests.log", ".plan/g13/run/evidence/s1/fx31-hash5.log", ".plan/g13/run/evidence/s1/fx31-failfirst.log", ".plan/g13/run/evidence/s1/fx31-five.log"],
+  "not_verified": [
+    "How the new drives look (no screenshot or film).",
+    "Cost of _clear_drive measured only as a whole (test_b070 with its lattice: 3.2 s for 7 columns, 2500 ticks each).",
+    "Positive columns get the shortest way with room, not the most room: 0.02 at x0 3/4 where 0.98/0.88 is possible (A32 literal).",
+    "The door margin (centre >= half hull + 0.1 inside the door ends) is a rule both the sim and the test use; x0 6's -0.265 depends on it (without it about -0.014).",
+    "Five-vehicle numbers are not like for like with fx21: fx29 changed the Badger park to the first free bay from t700.",
+    "Full suite not run (ORCH)."
+  ],
+  "next_step": "ORCH: owner taste note for B-070 x0 6 (0.265 tile touch); close B-070 if accepted."
+}

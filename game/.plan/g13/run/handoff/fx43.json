@@ -1,0 +1,29 @@
+{
+ "done": [
+  "B-086 FIXED in presentation/view/under_floor_view.gd: new child '_floor_layer' (name Floor, show_behind_parent, first child) draws the floor pass via _draw_floor_pass (BG rect, _draw_rock, _draw_floor, _draw_markings, _draw_dig_marks, _draw_portals, _draw_deepening); _glows (Lights, BLEND_MODE_ADD) now show_behind_parent too; draw order = Floor, Lights, view (_draw_lips, _draw_orders, _draw_objects, _draw_plan), Labels (top_level). Floor-pass draw_* calls and _sprite/_outline_cell/_fill_cell draw on `_ci` (= _floor_layer inside its draw, else self); draw_ground(_ci,..). _process queues _floor_layer redraw. _ff_* untouched. Same root cause as G12 (base frozen, not edited); the G13 file fixes both modes.",
+  "Test: tests/test_floor_hd13.gd test_b086_the_light_pools_light_the_floor_under_a_unit_and_never_the_unit (practice floor + portal floor zone n + zone w): draw-order faults (nothing additive or floor-space after the view; a floor layer before the pools), a hall pool overlaps the IFV picture at lane (2,7), IFV not ghost, source-opaque texels opaque on screen (B-077 _coverage). Fail-first on pre-fix copy tmp/fx43/ufv_head.gd: 3 asserts fail ('Lights draws after the view, over its units, walls and props (additive); no light-pool layer'), evidence/s1/fx43-failfirst.log.",
+  "Look change: evidence/s1/fx43-lights.png (zone n and w, before | after | changed px). Only standing props inside a pool lose the pool's brightening (~+14 per channel, ~1370 px per view): lift-call post, stair rail end, gantry/lane posts and yellow blocks, traffic cones, tripod lamp leg. Floor, markings, walls, labels identical.",
+  "Re-films: evidence/s1/fx43-west.png (WEST=1 tmp/fx36/film_l.sh ifv, 60 emerge + 63 enter, all 123 at 2x, frames in tmp/fx36/fx43west); evidence/s1/fx43-boring.png (MODE=job MAXF=24 film_l.sh a_mb_leviathan, frames tmp/fx36/fx43boring). Read 000-020 and 090-110 at 2x (tmp/fx43/wz_000_020.png, wz_090_110.png): IFV solid, darkens into the mouth, posts/sig bar over it only where they stand in front.",
+  "match.py on 37 lane frames (probe film tmp/fx43/probe, driver tmp/fx43/drv_probe.gd = fx42 drv without the diag override): evidence/s1/fx43-match.log + fx43-match.png. emerge-031..039, enter-008 differ 0; all other differences are under the LIFT screen label, the lift-call post/block or the stair handrail (opaque props/labels); no uniform wash.",
+  "Final: bash tests/run.sh --only=test_floor_hd13,test_portal_motion13,test_portal13,test_practice13,test_hud13,test_reload13,test_fixes_s1_13,test_borers12,test_trips13 -> 'RESULT pass=183 fail=0 files=9', 'TESTS OK' (evidence/s1/fx43-tests.log). test_borers12 and test_trips13 are the other tests naming under_floor_view/UnderFloorView."
+ ],
+ "left": [
+  "B-087 NOT done (left on purpose): the gantry is 5 parts gantry_0..4 whose single box per part is a full-height slab (beam + leg together, portal_view13.gd:650), so a 'shadow-only overlap -> part over unit' rule in unit_vs_part cannot separate the right leg from the beam the body overlaps; it needs a leg/beam box split plus its own test and re-film, over the ~15-call allowance. Frames: tmp/fx43/bor_67z.png (leg seen dimmed through the shadow at enter-006/007).",
+  "Speed NOT VERIFIED as a real change: one 59-frame sample each, windowed (not headless) in tmp/fx43/drv_look.gd, viewport measured render time. Zone n before cpu 1.158 ms gpu 2.972 ms -> after cpu 1.167 gpu 3.209; zone w before cpu 1.002 gpu 2.694 -> after cpu 0.940 gpu 2.848; draw calls 543->538 (n), 535->535 (w). GDScript draw work is unchanged (same calls, retargeted); GPU +0.15-0.24 ms is within one-sample noise, not established.",
+  "Owner review: the look change (fx43-lights.png)."
+ ],
+ "files_touched": [
+  "presentation/view/under_floor_view.gd",
+  "tests/test_floor_hd13.gd"
+ ],
+ "evidence": [
+  ".plan/g13/run/evidence/s1/fx43-failfirst.log",
+  ".plan/g13/run/evidence/s1/fx43-lights.png",
+  ".plan/g13/run/evidence/s1/fx43-west.png",
+  ".plan/g13/run/evidence/s1/fx43-boring.png",
+  ".plan/g13/run/evidence/s1/fx43-match.log",
+  ".plan/g13/run/evidence/s1/fx43-match.png",
+  ".plan/g13/run/evidence/s1/fx43-tests.log"
+ ],
+ "next_step": "ORCH: put fx43-lights.png on the owner review list; B-087 needs a split gantry leg box (portal_view13 BOXES gantry_0/gantry_4) before a shadow rule can work."
+}

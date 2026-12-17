@@ -1,0 +1,36 @@
+{
+ "done": [
+  "Ring: tools/art/g13_floor_portal.gd EYE_R 5.6 m, EYE_Z 3.5 m (posted fact ring.size; clearances cutter 0.4 m, crawler corner 0.32 m, floor chord 8.74 m). New arch_pts: circle cut by the floor (flat invert), headwall ring, brush-seal band with bristles, dark bore, lining rings scaled to the floor, lamps. Service jet fans moved to brackets on the face wall beside the ring (x 7.38 / 11.62).",
+  "tools/art/g13_portal_sprites.gd: dig-face grooves skip EYE_R/4+0.1, drill rings extended to 4.5 m (skip under floor), RUBBLE_SCALE 1.25. Sprites regenerated: 85 files byte-identical, 11 changed (manifest, back_launch/back_service n+w, build_dig n+w, build_fit n+w, rubble n+w); icons step ran last, four us_* icons present (evidence/s1/fx7-sprite-diff.log).",
+  "portal_view13.gd: OPEN_R 1.4, OPEN_RZ 54.88, OPEN_ZC 34.3, OPEN_CHORD 1.0928, BODY table (borers from model bounds via RUN/tmp/fx7/probe.gd; ifv, mbt, truck, old_tank, apc, cg_apc are ESTIMATES, NOT measured), body(), open_section(), clip_hull on the real arch, dark_fade (cubic darkness) and thin_fade (alpha). under_floor_view.gd _ring_box uses body(), no maxf with picture height, draws with fade.",
+  "B-034 root cause: HALF_LEN is the picture extent (includes half width; e.g. Leviathan 3.7 tiles vs real half length ~2 tiles) so after the body is inside, its picture still shows through the opening and clip_hull returned empty in one step. Fixed by fading it dark and thin before that step; sim untouched.",
+  "Tests (tests/test_portal_motion13.gd): old oversize-box block replaced by Leviathan measured body (whole in front, nothing outside the opening behind); new tests: view opening equals art ring, every usable vehicle whole in front and cut only by the opening, last sliver does not pop. Fail-first on old clip constants: evidence/s1/fx7-failfirst-old-clip.log (4 tests fail, 169 FAILURE lines). Final run evidence/s1/fx7-tests.log: pass=76 fail=1 (see left).",
+  "Films (RUN/tmp/fx7/{lev,atlas,ifv}, strips evidence/s1/fx7-lev-enter-key.png, fx7-lev-vanish.png, fx7-atlas-vanish.png): Leviathan enter (first film, frames 0-107): 030 whole in front with cutter in the mouth, 045 half through, 055-062 dark, no frame with parts over the wall. Second film (alpha fade): 058-074 smooth to empty, no opaque wedge. Atlas (every=1, first alpha film): 030 looked ghostly translucent (fixed afterwards by thin_fade), 034-049 fade to empty smoothly. IFV and emerge films exist (tmp/fx7/ifv, emerge-*) but were NOT looked at after the final thin_fade edit; atlas film after thin_fade was rendered (tmp/fx7/atlas, 76 enter) but NOT looked at."
+ ],
+ "left": [
+  "FAILING TEST, not mine: test_trips13::test_nothing_drives_through_a_machine_turning_in_the_chamber_and_both_trips_finish (Leviathan + IFV sent 1400 ticks later, worst overlap 0.77 tiles): fx8 owns trips13; check whether the bigger ring or its own work changed it, post need if unclear.",
+  "Look at the post-thin_fade films: Atlas enter 025-049, IFV enter (every=1), Leviathan emerge, with RUN/tmp/fx7/mont.py (python mont.py <dir> enter <out.png> idx,idx,...). Film: RUN/tmp/fx7/film.sh <vdef> <name> (env EVERY=1), strips: strip.py. Launch-mode still of the Leviathan boring (MODE=launch film.sh a_mb_leviathan launch) NOT done.",
+  "Contact sheets and loops docs/g13/contact/floors/floor_portal* NOT regenerated: godot --headless --path . -s tools/art/g13_air_floors.gd -- --floor=portal --frames=0-31 --out=<abs res dir>; same with --floor=portal_service; then --sheet for each; then python tools/art/g13_floor_gif.py <out dir> floor_portal (and floor_portal_service); also the *_wing_loop.gif (see how fx earlier made them; not found yet). Old files are copied in RUN/tmp/fx7/old_docs.",
+  "docs/g13/portal/SPRITES.md and RESEARCH.md NOT updated: add 'ring enlarged 2026-12-16 on the owner's decision (EYE_R 5.6, EYE_Z 3.5); picture not yet seen by the owner', the 11 changed files, RUBBLE_SCALE, fans moved. No old-versus-new comparison. OWNER_REVIEW row (owner-unseen).",
+  "BUGS.md B-031 / B-034 rows are the orchestrator's to change.",
+  "Ring foot at 2x: stands on the floor in the back wall's shadow strip, slab continues to x 12 (read from back_service_n at 3x, not separately proved). hash5 final result in evidence/s1/fx7-hash5.log."
+ ],
+ "files_touched": [
+  "tools/art/g13_floor_portal.gd",
+  "tools/art/g13_portal_sprites.gd",
+  "assets/art/g13_portal/ (11 files)",
+  "presentation/view/portal_view13.gd",
+  "presentation/view/under_floor_view.gd",
+  "tests/test_portal_motion13.gd"
+ ],
+ "evidence": [
+  "evidence/s1/fx7-tests.log",
+  "evidence/s1/fx7-failfirst-old-clip.log",
+  "evidence/s1/fx7-hash5.log",
+  "evidence/s1/fx7-sprite-diff.log",
+  "evidence/s1/fx7-lev-enter-key.png",
+  "evidence/s1/fx7-lev-vanish.png",
+  "evidence/s1/fx7-atlas-vanish.png"
+ ],
+ "next_step": "look at the three post-thin_fade films, resolve or report the trips13 failure, regenerate contact sheets, update docs, post done"
+}

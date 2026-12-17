@@ -1,0 +1,23 @@
+{
+ "done": [
+  "B-051 code: Trips13._settle holds at the portal with a true reason while the portal floor is raided or being restored (arriving and not arriving); tests test_b051_* PASS (2) in the last full test_trips13 run",
+  "B-052 code: trapped() now = no end is the side's and at least one end is captured (destroyed counts as not ours; both destroyed is not trapped); words TRAPPED_ONE_DEAD_WORDS; tests test_b052_* PASS (3 incl. both destroyed -> lost)",
+  "B-053 code: _lane_busy counts every vehicle in the chamber/door zone (trip or not), stagers on trips to the portal, and vehicles with a net13_clear order; an idle vehicle with no trip in the zone is sent home; _apply_cancel sends a cancelled stager home (_clear_after_cancel). Tests: x0 4..9 two vehicles, x0 3/8/9 three vehicles and Atlas, cancel at x0 3/8/9, idle IFV and Leviathan in chamber: PASS",
+  "Borer rule (coordinator): a vehicle with Network13.busy (bore/lining job) and no trip is never moved; an arrival waits with 'Waiting at the portal: a borer is working at the mouth.' Test test_an_arrival_waits_for_a_borer_lining... in test_links13 PASS (20/20): lining ends on the same tick with and without an arrival, no overlap, Atlas never moved. Before this change only to_portal trips were counted, so an arrival drove out through the Atlas (reasoned from the old code, not run)",
+  "B-054: turned_back test, save-while-trapped now checks trapped flag, reason, position, no Returning event; A22 tests at x0 3..9 assert zone overlap and (2 vehicles, x0 8/9) hall overlap",
+  "B-055: bay_refusal names a raided floor ('no usable vehicle bay ... B1 of Bunker 2 is held by the enemy.'); ended trip says 'Both bunkers were taken by the enemy: X and Y.'; tests PASS",
+  "reva4 unverified cases run: link collapse while trapped (stays held, count ok), trapped side defeated (captor wins, count ok), captor line/reopen/resume. Found a real bug: a captor could line or reopen-blocked a link it did not bore; fixed in links13 (_foreign, NOT_BORED_BY_YOU), test_a_captor_cannot_line_reopen_or_resume PASS",
+  "_home for two bays: the idle Leviathan test sends it to _home (its own bay position) and it ends idle there (PASS); its radius 2.6 next to a neighbour in the other bay is G12's layout and was not changed"
+ ],
+ "left": [
+  "test_save_and_load_during_a_lane_wait_and_while_an_idle_machine_drives_clear still FAILS ('a lane wait was reached and saved (got 0)'): the test loop never saw the wait reason; not diagnosed. The raided-mouth and dead+captured save tests PASS",
+  "Fail-first on the old code NOT done (no fx17-failfirst.log). Plan: temporarily swap sim/systems/trips13.gd, links13.gd, network13.gd with `git show HEAD:game/sim/systems/<f>` (git diff shows only my edits), run tests/run.sh --only=test_trips13,test_links13, log to evidence/s1/fx17-failfirst.log, restore",
+  "Final checks NOT run: the 11-file run and hash5 (so G13-off hash on the current code is NOT VERIFIED)",
+  "test_orders13 and test_network13 not touched or run; cut order: there is no cut command (only Links13.cut internally), not tested from a captor",
+  "destroyed portal bunker during a lane wait, and a reserved bay taken meanwhile: not run",
+  "B-056 (two departing vehicles overlap at x0 8/9 with a third vehicle) and B-057 (arrival driving to its bay overlaps a machine leaving its bay: x0 3 gaps -220..-300, 2.5 tiles) found, not fixed, posted as warn; hall overlap asserted only for two vehicles at x0 8/9"
+ ],
+ "files_touched": ["sim/systems/trips13.gd","sim/systems/links13.gd","sim/systems/network13.gd","tests/test_trips13.gd","tests/test_links13.gd"],
+ "evidence": [".plan/g13/run/tmp/fx17/t4.log (last test_trips13 run: RESULT pass=51 fail=1 files=1 time_ms=163090, TESTS FAILED)","test_links13 run earlier in the session: RESULT pass=20 fail=0, TESTS OK (before the links13 owner check was added; not rerun)","probes: .plan/g13/run/tmp/fx17/p1.gd p2.gd"],
+ "next_step": "Fix or diagnose the lane-wait save test (print the trips' reasons in its loop), rerun test_trips13 and test_links13, do the HEAD swap fail-first, then the 11-file run and hash5 after the last edit"
+}

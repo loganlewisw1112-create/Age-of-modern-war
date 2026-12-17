@@ -1,0 +1,5 @@
+{"done":["beacon_red redrawn as a housing on the door header, 2 frames (lit/unlit), n and w","view mode flash + FOOT box","2 tests in test_portal_motion13.gd","blocked.png and blocked_unlit.png retaken","SPRITES.md updated"],
+"left":["owner has not seen the art","g13_floor_portal.gd still has the unused BEACON_RED hook (fx28, not mine); harmless, can be removed"],
+"files_touched":["assets/art/g13_portal/props/beacon_red_n.png","assets/art/g13_portal/props/beacon_red_w.png","assets/art/g13_portal/manifest.json","tools/art/g13_portal_sprites.gd","presentation/view/portal_view13.gd","tests/test_portal_motion13.gd","docs/g13/portal/shots/blocked.png","docs/g13/portal/shots/blocked_unlit.png","docs/g13/portal/SPRITES.md"],
+"evidence":[".plan/g13/run/evidence/s1/fx30-beacon.png",".plan/g13/run/evidence/s1/fx30-tests.log"],
+"next_step":"owner review of the beacon"}

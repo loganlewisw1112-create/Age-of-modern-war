@@ -1,0 +1,33 @@
+{
+"done": [
+"Fix 1 photos: opened (downloaded with curl to RUN/tmp/carr2/ref, viewed with Read): spmt1.png Scheuerle/Mammoet SPMT (Commons Scheuerle_Fahrzeugfabrik_Self-Propelled_Modular_Transporter.png, 960px thumb); spmt2.jpg https://upload.wikimedia.org/wikipedia/commons/0/05/Robosoon-Dafang_SPMT.JPG; hets.jpg Commons A_Fox_NBC-detection_vehicle_is_transported_by_a_HETS_trailer.jpg 960px thumb; binder.jpg https://commons.wikimedia.org/wiki/Special:FilePath/Chain_binder_in_use.jpg (orange lever binder + chain + hook); lash.jpg Special:FilePath/Lash_straps_on_a_RoRo_ship.jpg (lashing straps with hooks); shield.png https://www.gainwellengineering.com/_next/image?url=%2Fshield-hauler.png (vendor render of an underground shield hauler: very low chassis, fat tyres, yellow frames). A Commons 'Zeche Zollern Fahrlader' file (msv.jpg) was downloaded but NOT opened. RESEARCH.md NOT yet updated with these (fix 1 only half done: photos opened, not recorded).",
+"Fix 2 model: 7 axle lines pitch 1.30, per side a bogie = pair of 0.70 m tyres (0.24 wide) on a beam under a 0.35 m turntable column; whole bogie swivels with steer; light rims, hub nut, 4 lugs (sym 4) turn with 'spin'. Visible in all views but small at 1x (tyre 7 px). Code done, partly judged.",
+"Fix 3 model: APC rides nose first (yaw PI), centred at APC_LF=-0.15, hull -3.65..+3.65, 1.80 m clear of each gate (facts.json apc_gap_front/rear), 0.08 m skirt-to-deck edge. The push blade (V.apc last part, 5.9 m wide) is dropped via S2.pop_back() in K.apc_parts and whips are cut out and drawn folded. Must be stated plainly in RESEARCH.md: blade is not carried, its width exceeds the 3.7 m limit.",
+"Fix 4 model: 4 yellow tie-down arms (ARM_R 1.93 outboard of the skirt, so width over arms 4.02 m, lane margin shrinks; must be written into RESEARCH), chain with orange lever binder to lashing eyes on the skirt, open = flat on curb, 4 yellow V track chocks, open/closing/closed by 'clamp'.",
+"Fix 5 model: three recessed conveyor channels 0.30 wide at r=-1.2,0,1.2, 0.14 m deep, roller/link pixels; flush cover plates over the two outer channels when the APC is aboard; white centre line removed.",
+"Fix 6 sheet: seq2 APC nose on ramp A (lf 9.9, ramp seen ahead), seq6 ramp B down ahead of APC (lf -1.2), seq4 arms/chocks half closed (clamp 0.55), seq3 arms open.",
+"Fix 7 model: winch drum 0.5 m with yellow flanges and fairlead at each end (in the end gaps), lidar dome (dark glass, rim, glint) under each beacon, 12 hatched battery pods with green lights, one blown open pod in dmg2.",
+"Fix 8 partly: tools/art/g13_carrier_model.gd facts() and sheet write facts.json; compose_sheet.py reads it, cross-section computes tower and APC clearances and writes sheet_numbers.json to the out dir. Whips shown folded. RESEARCH.md numbers NOT yet updated.",
+"Fix 9 code: compose_sheet.py native() writes native_1x_check.png with empty, goods, APC, ramp down, light damage, heavy damage cells."
+],
+"left": [
+"Run the full pipeline below and LOOK at every page and the GIF frames (the last full render of cells was RUN/tmp/carr2/all2; compose never run yet, so compose_sheet.py is only syntax-checked and may have bugs; cell steer/dmg2/night/seq views of the new model were not yet viewed).",
+"Check: the 3x crop of the running gear against photos (large_empty bottom edge) - the camera only shows a thin sliver under the deck; decide whether to add a dedicated bogie detail cell (not done).",
+"Check seq cells for APC lift on the ramp lip, chocks inside the gates, arms/chain readable at x2, dmg2 blown pod, night glow.",
+"GIF was re-timed (72 frames, carrier fixed, floor scrolls, first frame equals last); frames were re-rendered once before the last model edits; re-render and extract frames to verify nothing clipped.",
+"Rewrite RESEARCH.md to the new design: section 1-4 text and size table from sheet_numbers.json / facts.json (7 axle lines, 28 tyres, 0.70 m, deck 10.76 x 3.0 usable, spine bottom 0.38 at kneel, tower top 3.62, whips folded, APC top 4.175, ramp 19.5 deg, lengths 11.24 / 13.50 / 15.77), photos table (section 6, URLs above and what was taken), APC actual clearances, MOTION12 roll sym 4 not 6, keep sizes PROVISIONAL, drop the 'no photographs' paragraph, no before/after wording; Q1 whips folded.",
+"Write RUN/evidence/s1/carrier/fixcheck.md: for each of the 9 fixes the image and the spot that proves it, plainly saying where only partly met (fix 2 legibility at 1x; fix 4 arms 4.02 m wide; fix 3 blade removed).",
+"Update docs/g13/carrier/RESEARCH.md file list; post 'done LOG-01d-R' with evidence. Never write that anyone approved the art."
+],
+"files_touched": ["tools/art/g13_carrier_model.gd","tools/art/g13_carrier_sheet.gd","docs/g13/carrier/compose_sheet.py","RUN/tmp/carr2/ (scratch, ref photos, backups model_v1_backup.gd and compose_v1.py)"],
+"evidence": ["RUN/tmp/carr2/all2/ (cells, facts.json)","RUN/tmp/carr2/t1/zg3.png, za.png (3x-9x crops)","RUN/tmp/carr2/gif/strip2.png (old gif timeline, redo)"],
+"known_visual_faults": ["running gear still small and dark under the deck at 1x","tie-down arms and chains thin","line-up cell uses K.apc_parts at yaw PI beside carrier, unchecked","goods mode arms stay folded"],
+"commands": [
+"cd to repo (G13_Dev/wt/game); G=<Godot console exe from AGENT_RULES>; one Godot at a time",
+"RUN/tmp/carr2/r.sh steer,facing,large,seq,goods,line,dmg,night RUN/tmp/carr2/all2   (parts cells, also writes facts.json)",
+"RUN/tmp/carr2/r.sh gif RUN/tmp/carr2/all2   (72 gif cells; needs the same dir so compose sees them)",
+"python docs/g13/carrier/compose_sheet.py RUN/tmp/carr2/all2 docs/g13/carrier   (sheet, section pages, native_1x_check, GIF, sheet_numbers.json)",
+"viewers: python RUN/tmp/carr2/view.py out.png scale cells... ; python RUN/tmp/carr2/zoom.py cell.png out.png scale [x0 y0 x1 y1]"
+],
+"next_step": "Run the three commands above, open docs/g13/carrier pages and GIF frames, fix what looks wrong, then RESEARCH.md, fixcheck.md, done post."
+}

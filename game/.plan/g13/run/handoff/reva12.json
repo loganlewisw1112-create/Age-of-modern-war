@@ -1,0 +1,13 @@
+{"done":["A-code-12 written: ACCEPT (B-108 worker warm-up, B-110/B-111/B-109 far rule, F6 rewrite honest); no bugs logged (B-113 still free)",
+"15-file tests RESULT pass=195 fail=0 files=15 TESTS OK (evidence/s1/reva12-tests.log)",
+"hash5 HASH5 PASS (5/5) (evidence/s1/reva12-hash5.log)",
+"face12 purity 0/740, non-finite 0, clears, trail <=33 (tmp/reva12/face12.out)",
+"art12 surface worst 1.48-2.65 ms headless, B-083 edges ok, bytes same (tmp/reva12/art12.out)",
+"sl12 real G13 save/load/re-enter: art same, 0 errors, nothing running at exit (tmp/reva12/sl12.out, shots/)"],
+"left":["open() without close() (bunker-to-bunker while underground) clearing: by code only",
+"windowed real-renderer surface frame times not re-run",
+"t=0.0 warm frame vs first-draw frame for animated units",
+"far-turn film frames at 2x not read"],
+"files_touched":["RUN/reviews/s1/A-code-12.md","RUN/handoff/reva12.json","RUN/tmp/reva12/*","RUN/evidence/s1/reva12-tests.log","RUN/evidence/s1/reva12-hash5.log"],
+"evidence":["evidence/s1/reva12-tests.log","evidence/s1/reva12-hash5.log","tmp/reva12/face12.out","tmp/reva12/art12.out","tmp/reva12/sl12.out","tmp/reva12/sl12b.out"],
+"next_step":"none required for ACCEPT; optional: the NOT VERIFIED items"}

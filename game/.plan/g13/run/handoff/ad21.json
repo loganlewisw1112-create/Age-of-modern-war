@@ -1,0 +1,5 @@
+{"done":["bor15_0..2 read: 24/24 row 6 facing the eye, no side pop (B-079/B-096 PASS)","b092 trip film read: driving-clear words readable and true","hall film (tmp/ad21 mode hall): driving-across / goes-first words readable and true at each change","Leviathan corners by faces.py: 0.00/0.07/0.14 tile >45","B-114 logged (cosmetic: Waiting line lingers 9 s after wait ends)","LOG-01a-art14 ad21 addendum, OWNER_REVIEW row"],
+"left":["Optional: read tmp/ad20/lcor_v/iv-*.png corner frames by eye (make a sheet with tmp/ad20/sheet.py)","Optional: hall film in the west wing (WEST=1 as b092 _make_west) for B-097 overlap with hall words","B-114 fix and re-check (orch to assign)"],
+"files_touched":[".plan/g13/run/reviews/s1/LOG-01a-art14.md",".plan/g13/run/BUGS.md (B-114 row)",".plan/g13/run/OWNER_REVIEW.md (1 row)",".plan/g13/run/handoff/ad21.json",".plan/g13/run/tmp/ad21/",".plan/g13/run/tmp/ad20/lcor_v*"],
+"evidence":["tmp/ad21/hall2.out","tmp/ad21/hall/rs-*.png","tmp/ad21/hall_sheet.png","tmp/ad21/trip_sheet.png","tmp/ad20/lcor_v.out"],
+"next_step":"orch: triage B-114; nothing else blocking from ad21"}

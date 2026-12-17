@@ -1,0 +1,11 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATIVE rts_core loaded (rts_core 0.5.1)
+row: { "placed": 2000, "path": "native", "avg": 16.3700233333333, "p95": 30.994, "max": 136.494, "end_units": 967, "reduced": 0, "setup_s": 0.17311, "sys": "", "max_full": 2000, "hash": "dd8aa86f2c745243a8f154c3eb2b0cfecac2bdeab08b4cda1636fa180bd8e8aa", "tick": 600 }
+
+SCALE BENCH map=river_crossing_s factions=human_a,human_b ticks=600 native_available=true (rts_core 0.5.1) tiers=on cpu=AMD Ryzen 5 8640HS w/ Radeon 760M Graphics
+  scenario=fight move_stride=false held_paths=false held_state=true
+| units placed | path | avg ms | p95 ms | max ms | units at end | reduced at end | max full | setup s | hash |
+|---|---|---|---|---|---|---|---|---|---|
+| 2000 | native | 16.4 | 31.0 | 136.5 | 967 | 0 | 2000 | 0.2 | dd8aa86f2c745243 |

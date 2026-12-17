@@ -1,0 +1,32 @@
+{
+  "agent": "wp2a",
+  "round": "fix round B-002..B-006 + test_net_flow13",
+  "done": [
+    "B-002 FIXED: understrike_floor11.gd _engage_reserve subtracts the on-board vehicles' own net13_reserved bays (keyed by unit.uorder.net13_trip) from reserved_bays(level). G13 off: no net13_reserved/net13_trip key, so own = 0 and the comparison is unchanged. Test: test_links13::test_b002_emergency_lift_does_not_count_a_vehicles_own_reservation.",
+    "B-003 FIXED: links13 _tick_severed keeps a severed link only for trips INSIDE it (phase in_link/held/returning with route[leg] == link). Test: test_b003_a_trip_waiting_at_the_portal_does_not_keep_a_severed_link.",
+    "B-004 FIXED: _validate_connect resumes a boring link only from the bunker of bore.from ('This link is being bored from %s.') and only when borer < 0, or the same borer while paused ('The Leviathan is already boring this link.'). apply no longer rewrites bore.from. Test: test_b004_connect_again_never_steals_a_working_bore.",
+    "B-005 FIXED: bore and lining carry owner (fid at the order). First bore fails when either end's entity owner != owner, naming the captured bunker (near first). Re-bore (span) whose near bunker changed hands: bore erased, state back to collapsed. Lining whose near bunker changed hands: lining erased. Test: test_b005_capture_during_a_bore_or_a_lining.",
+    "B-006 FIXED: damage() on a blocked link at hp <= 0 sets state collapsed, erases clear, keeps cut.at, emits Network13LinkCut{cause damage, state collapsed, at}. Test: test_b006_damage_to_a_blocked_link_collapses_it.",
+    "All five tests were written first and seen failing (5 FAIL in one test_links13 run, the B-002 to B-006 failure lines in the session transcript). After the fixes: test_links13 RESULT pass=15 fail=0 (not yet saved to an evidence log).",
+    "tests/test_net_flow13.gd written (5 tests). First run: pass=2 (both_ends_destroyed, end_captured_and_retaken) fail=3."
+  ],
+  "left": [
+    "test_net_flow13::test_connect_bore_send_arrive_with_a_save_in_the_middle FAILS at tests/test_net_flow13.gd:130 'the IFV arrives (got 0, expected 1)'. The IFV reached in_link, the save hashes matched, then no TripArrived within 3000 ticks. Look at the trip's phase and reason after the run. Suspect the arrival at the far bunker (to_bay, or at_portal when the far B1 has no free bay) or the test window. Not diagnosed.",
+    "test_cave_in_with_a_vehicle_inside_then_the_real_reopen FAILS at :96 via the second _send at :162 ('Choose another of your bunkers.'). TEST BUG: the from/to expression at :162 picks the same bunker for both. Fix: find which bunker holds job.vid (Floor11.find_unit), send from that bunker to the other.",
+    "test_end_destroyed..._then_a_new_connect FAILS at :197 'the trip heading for the portal ended'. The to_portal trip from a toward b was not ended when b was destroyed. Check C7/A7: is a to_portal trip whose destination dies meant to end, reroute or stay? If trips13 keeps it on purpose, change the assert to the contract behaviour; otherwise fix trips13.on_entrance_destroyed. The rest of that test (B-003 end to end + the new Connect to c) did not report failures, but read the full output again after the fix.",
+    "Then: run the green list, write the evidence logs, hash5, post fact wp2a.fixes and done."
+  ],
+  "files_touched": [
+    "sim/systems/links13.gd (B-003, B-004, B-005, B-006)",
+    "sim/systems/understrike_floor11.gd (_engage_reserve only, B-002)",
+    "tests/test_links13.gd (5 new tests + _extra_borer, _bore_until helpers)",
+    "tests/test_net_flow13.gd (new)"
+  ],
+  "untouched_owned": ["sim/systems/trips13.gd", "tests/test_cut13.gd"],
+  "uncommitted": "all of the above (no git writes made)",
+  "evidence": [
+    ".plan/g13/run/evidence/s1/wp2a-tests13.log, wp2a-regress.log, wp2a-hash5.log are from the FIRST round (before these fixes)",
+    "No wp2a-fix-*.log written yet"
+  ],
+  "next_step": "cd \"/c/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game\" && fix the :162 test bug, diagnose :130 and :197, then: bash tests/run.sh --only=test_net_flow13; then bash tests/run.sh --only=test_links13,test_portal13,test_trips13,test_cut13,test_net_flow13,test_network13,test_understrike11,test_understrike_works11 > .plan/g13/run/evidence/s1/wp2a-fix-tests.log 2>&1; then bash .plan/g13/run/tools/hash5.sh . .plan/g13/run/evidence/s1/wp2a-fix-hash5.log (600000 ms timeout)"
+}

@@ -102,3 +102,21 @@ G6: 19.02 20.18 18.35 18.98 15.74 (median 18.98). G12: 31.54 39.04 31.23 36.43 3
 prove "no slowdown": a PASS inside that band proves little. The A/A medians still differed by up to 6.2% (2k) with identical code, so slices are judged on: (1) median B/A,
 with anything above 1.06 treated as a suspected slowdown and rerun with more pairs or explained, (2) the G13 systems' own ms per tick from the
 per-system table, (3) the 1.7x G6 gate, (4) equal hashes with G13 off.
+
+## Slice 1 final gates (4a9440b1, 2026-12-17, all agents idle, one Godot at a time)
+
+**G13 off against G12 (`bench13.sh --same-hash`, 5 runs, ms/tick, B/A of means)**: 2k 0.999, 10k 1.032, lp_peak 1.125, bunkers2 1.022,
+bunkers10 0.997; equal hash16 in every scene; OVERALL PASS (`.plan/g13/run/evidence/s1/final-perf-ab-off.out`). lp_peak was above the 1.06
+"suspected slowdown" line, so it was rerun with 9 runs: 100.90 -> 98.37, B/A **0.975**, PASS (`final-g6/lp9.out`). G13 off runs at G12 speed.
+
+**G13 on against G12 (`--b-args --g13-key=network13`, 5 runs)**: 2k 0.965, 10k 1.011, lp_peak 0.997, bunkers2 1.000, bunkers10 0.966; OVERALL
+PASS (`final-perf-ab-on.out`; hashes differ by design with the network on).
+
+**Frame rate, wt, 30 s (`fps13.gd`)**: 2k avg 101.1, p10 **85.5** (gate 60, PASS); lp_peak avg 35.6, p10 24.5 (recorded only) (`final-fps-wt.out`).
+
+**The 1.7x G6 bar, measured this session (`scale_bench.gd --sizes=2000 --scenario=fight --ticks=600 --native=on`, alternating, `final-g6/`)**:
+- G6 vs this build: G6 16.44 16.14 16.44 16.09 15.36 (median 16.14); wt 32.18 31.40 30.24 31.02 31.73 (median 31.40): **1.95x**.
+- G6 vs G12 (base 979f0fbd), right after: G6 16.37 15.14 15.33 15.93 15.05 (median 15.33); G12 31.38 31.11 33.34 30.20 30.74 (median 31.11): **2.03x**.
+- So this slice adds nothing (wt / G12 = 1.01), but **G12 itself measures about 2.0x G6 here today**, against 1.66x at PERF-01 (when G6 ran 18.98).
+  The G6 runs got faster, not G12 slower. The bar formally applies with G13 on at 10 bunkers (NET-06 / PLAY-09, slice 9), but as measured
+  today G12 is already over it. **Flagged to the owner** (truth rule: a check that looks wrong goes to the owner; it is not weakened here).
