@@ -730,6 +730,7 @@ static func hd_sprite(spec: Dictionary, col: Color, frame: int, row: int) -> Dic
 	var key := "%s|%s|%d|%d" % [String(h.file), col.to_html(), frame, row]
 	var t = _hdf.get(key)
 	if t == null:
+		_hd_drawn.erase(key)   # built here (never cached, or the cache was cleared): its neighbours are due again
 		t = false
 		var t0 := Time.get_ticks_usec()
 		var fr := hd_frame(spec, col, frame, row)
@@ -752,6 +753,7 @@ static func hd_sprite(spec: Dictionary, col: Color, frame: int, row: int) -> Dic
 const HD_BUDGET_USEC := 1000
 const HD_RUNNING := 4     # builds on the worker pool at once
 const HD_QUEUE := 64      # queued builds; the oldest is dropped past this
+const HD_DRAWN := 4096    # drawn keys remembered; the set starts over past this (rows are queued again, nothing else)
 static var hd_ahead_on := true
 static var hd_ahead_built := 0    # builds landed from a worker (probe evidence)
 static var hd_sync_builds := 0   # builds made on first draw, on the main thread (sheet loads included)
@@ -767,6 +769,8 @@ static func _hd_ahead(key: String, spec: Dictionary, col: Color, frame: int, row
 	hd_pump()
 	if _hd_drawn.has(key):
 		return
+	if _hd_drawn.size() >= HD_DRAWN:
+		_hd_drawn.clear()
 	_hd_drawn[key] = true
 	for d in [1, -1, 2, -2]:
 		var r := posmod(row + d, 8)
@@ -803,12 +807,23 @@ static func hd_flush() -> void:
 		_hd_land(key)
 
 
-static func _hd_land(key: String) -> void:
+## Empties the hi-def frame cache and the build ahead with it: running builds are waited and dropped (none lands), the queue and the drawn keys
+## are cleared, so the next draw queues its neighbours again. Use it instead of clearing _hdf by hand.
+static func hd_clear() -> void:
+	for key in _hd_jobs.keys():
+		_hd_land(key, false)
+	_hd_queue.clear()
+	_hd_queued.clear()
+	_hd_drawn.clear()
+	_hdf.clear()
+
+
+static func _hd_land(key: String, keep := true) -> void:
 	var j: Dictionary = _hd_jobs[key]
 	WorkerThreadPool.wait_for_task_completion(int(j.id))
 	_hd_jobs.erase(key)
 	var img = j.out.img
-	if img is Image and not _hdf.has(key) and _imgs.get(String(j.file)) == j.img:   # not drawn meanwhile, sheet not replaced
+	if keep and img is Image and not _hdf.has(key) and _imgs.get(String(j.file)) == j.img:   # not drawn meanwhile, sheet not replaced
 		_hdf[key] = hd_texture(img, int(j.fw), int(j.fh))
 		hd_ahead_built += 1
 

@@ -64,6 +64,10 @@ var boot_ready := false           # set with `booted`; playtests wait on it inst
 var tutorial_prompt: Node = null  # G5 (ED5): step prompts over a match whose map has tutorial steps
 
 
+func _exit_tree() -> void:   # B-101: quit or scene change waits for the hi-def builds running on the worker pool
+	preload("res://presentation/art/art_catalog.gd").hd_flush()
+
+
 func _ready() -> void:
 	_parse_args()
 	preload("res://presentation/menu/settings.gd").apply_graphics()   # G5 (UI5b): window / vsync / frame cap

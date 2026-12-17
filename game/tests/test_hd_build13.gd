@@ -215,12 +215,23 @@ func test_d_build_ahead_is_bounded_and_lands_the_same_frame() -> void:
 	if not started.is_empty():
 		var s: Dictionary = ac.hd_sprite(sp0, col, 0, started[0])
 		check(not s.is_empty() and s.texture is Texture2D, "a row drawn while its build runs is drawn at once")
+	ac._hd_pumped = -1
+	ac.hd_pump()   # the rest of the queue starts
+	var pending: Array = ac._hd_jobs.keys()   # running now; each lands in the cache unless it was drawn (built) meanwhile
+	var drawn_key := "%s|%s|%d|%d" % [String(sp0.hd.file), col.to_html(), 0, started[0]] if not started.is_empty() else ""
+	pending.erase(drawn_key)
 	ac.hd_flush()
 	ac._hd_pumped = -1
 	ac.hd_pump()
 	ac.hd_flush()
 	check(ac._hd_jobs.is_empty(), "no build left running")
-	check(ac.hd_ahead_built > before or not started.is_empty(), "builds landed from the workers (%d)" % (ac.hd_ahead_built - before))
+	check(not pending.is_empty(), "builds were running to land")
+	var landed_n := 0
+	for k in pending:
+		if ac._hdf.get(k) is CanvasTexture:
+			landed_n += 1
+	check(landed_n == pending.size(), "every running build landed as a texture in the cache (%d of %d)" % [landed_n, pending.size()])
+	check(ac.hd_ahead_built - before >= pending.size(), "the landing counter rose by the builds that landed (%d >= %d)" % [ac.hd_ahead_built - before, pending.size()])
 	# what a worker makes is the synchronous build's image, and its texture is set up the same way
 	var out := {"img": null}
 	var h: Dictionary = sp0.hd
@@ -235,3 +246,94 @@ func test_d_build_ahead_is_bounded_and_lands_the_same_frame() -> void:
 	if check(landed is CanvasTexture, "row 6 landed as a CanvasTexture"):
 		check(landed.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "landed frame: linear filtering with mipmaps")
 		check(landed.get_size() == Vector2(fw, fh), "landed frame reports the cell size")
+
+
+## Starts build-ahead jobs by drawing frames of the specs until some run; returns their task ids.
+func _start_jobs(ac, col: Color) -> Array:
+	var ids: Array = []
+	for e in _specs(ac):
+		var sp: Dictionary = e[1]
+		ac._hd_pumped = -1
+		ac.hd_sprite(sp, col, 0, 0)
+		ac._hd_pumped = -1
+		ac.hd_pump()
+		for k in ac._hd_jobs.keys():
+			ids.append(int(ac._hd_jobs[k].id))
+		if not ids.is_empty():
+			return ids
+	return ids
+
+
+## B-101: hd_flush leaves nothing running, and every task it waited for is finished (the pool never holds one the catalog forgot).
+func test_e_flush_leaves_nothing_running_and_every_task_waited() -> void:
+	var ac = _ac()
+	if not check(_has(ac, "hd_clear"), "the catalog can drop its build ahead (hd_clear)"):
+		return
+	ac.hd_clear()
+	var ids := _start_jobs(ac, Color(0.12, 0.44, 0.71))
+	check(not ids.is_empty(), "builds are running before the flush (%d)" % ids.size())
+	var before: int = ac.hd_ahead_built
+	ac.hd_flush()
+	check(ac._hd_jobs.is_empty(), "nothing running after the flush")
+	# a task id the pool has waited for is gone (asking it again is an engine error), so the count is the check: each task landed once
+	check(ac.hd_ahead_built - before == ids.size(), "every task was waited and landed once (%d landed of %d)" % [ac.hd_ahead_built - before, ids.size()])
+	ac.hd_flush()
+	check(ac.hd_ahead_built - before == ids.size(), "a second flush waits for nothing more")
+	ac.hd_clear()
+
+
+## B-101: clearing the cache drops the build ahead with it: no drawn key, no queued or running build, nothing stale lands, and the next draw
+## queues its neighbours again. A bare _hdf.clear() (as test_hd12 / test_motion12 do) is also followed by a fresh queue on the redraw.
+func test_f_cache_clear_drops_stale_builds_and_redraw_builds_ahead_again() -> void:
+	var ac = _ac()
+	if not check(_has(ac, "hd_clear"), "the catalog can drop its build ahead (hd_clear)"):
+		return
+	ac.hd_clear()
+	var col := Color(0.71, 0.33, 0.12)
+	var ids := _start_jobs(ac, col)
+	if not check(not ids.is_empty(), "builds are running before the clear"):
+		return
+	var running: Array = ac._hd_jobs.keys()
+	var built: int = ac.hd_ahead_built
+	ac.hd_clear()
+	check(ac._hd_drawn.is_empty(), "no drawn key after the clear")
+	check(ac._hd_jobs.is_empty() and ac._hd_queue.is_empty() and ac._hd_queued.is_empty(), "no queued or running build after the clear")
+	ac.hd_pump()
+	ac.hd_flush()
+	check(ac.hd_ahead_built == built, "no stale build landed after the clear")
+	for k in running:
+		check(not ac._hdf.has(k), "%s not in the cleared cache" % k)
+	var sp: Dictionary = _specs(ac)[0][1]
+	ac._hd_pumped = -1
+	ac.hd_sprite(sp, col, 0, 0)
+	check(ac._hd_queue.size() + ac._hd_jobs.size() > 0, "a redraw after the clear queues build ahead again (queue %d)" % ac._hd_queue.size())
+	ac.hd_clear()
+	# a bare clear of the cache only (the other tests' way): the same frame drawn again queues its neighbours again
+	ac._hd_pumped = -1
+	ac.hd_sprite(sp, col, 0, 0)
+	ac._hd_queue.clear()
+	ac._hd_queued.clear()
+	ac._hdf.clear()
+	ac._hd_pumped = -1
+	ac.hd_sprite(sp, col, 0, 0)
+	check(ac._hd_queue.size() + ac._hd_jobs.size() > 0, "a redraw after a bare _hdf.clear() queues build ahead again")
+	ac.hd_flush()
+	ac.hd_clear()
+
+
+## B-101: the drawn set is bounded (HD_DRAWN keys): drawing more distinct keys than the cap never grows it past the cap.
+func test_g_drawn_keys_stay_bounded() -> void:
+	var ac = _ac()
+	if not check(_has(ac, "hd_clear") and "HD_DRAWN" in ac.get_script_constant_map(), "the drawn set has a cap (HD_DRAWN)"):
+		return
+	ac.hd_clear()
+	var sp: Dictionary = _specs(ac)[0][1]
+	var cap: int = ac.HD_DRAWN
+	var most := 0
+	for i in cap + 300:
+		ac._hd_pumped = Engine.get_process_frames()   # no pumping: only the drawn set is under test
+		ac._hd_ahead("t_hd13_bound|%d" % i, sp, Color(0.2, 0.2, 0.2), 0, 0)
+		most = maxi(most, ac._hd_drawn.size())
+	check(most <= cap, "drawn set at most %d (cap %d)" % [most, cap])
+	check(ac._hd_queue.size() <= ac.HD_QUEUE, "queue still bounded (%d)" % ac._hd_queue.size())
+	ac.hd_clear()
