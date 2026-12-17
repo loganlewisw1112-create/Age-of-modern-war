@@ -1501,7 +1501,7 @@ const PURE_SIM_CALLS := {
 	"Trips13": ["emerge_block", "half_len", "run_tiles", "drive_ticks", "turn_rate", "exit_angle", "portal_zone", "find_route", "_bays", "_end_at",
 		"_lane_count", "_last_portal", "_lift_ok"],
 	"Links13": ["arriving", "eye", "route", "usable"],
-	"Network13": ["bay_refusal", "bunker_list", "bunker_name", "busy", "cancel_via", "page_data", "plays", "portal_on", "trip_of"],
+	"Network13": ["_unit_name", "bay_refusal", "bunker_list", "bunker_name", "busy", "cancel_via", "page_data", "plays", "portal_on", "trip_of"],
 }
 const VIEW_SOURCES := ["res://presentation/view/portal_view13.gd", "res://presentation/view/under_floor_view.gd", "res://presentation/hud/network_page13.gd"]
 
