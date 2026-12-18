@@ -234,7 +234,8 @@ static func _has_power(w: SimWorld, fid: int) -> bool:
 static func room_online(entrance: Dictionary, type: String) -> bool:
 	for floor in entrance.get("understrike_floors", []):
 		var room: Dictionary = floor.get("room", {})
-		if sector_operational(floor) and room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0 and bool(room.get("enabled", true)):
+		if sector_operational(floor) and room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0 and bool(room.get("enabled", true)) \
+				and not bool(room.get("off13", false)) and String(room.get("up13", {}).get("phase", "")) != "fit":   # G13 full floors (D3)
 			return true
 	return false
 
@@ -565,7 +566,9 @@ static func tick(w: SimWorld) -> void:
 			continue
 		var floor := _new_floor(w, entrance, int(job.depth), String(job.get("rock", "soft rock")))
 		entrance.understrike_floors.append(floor)
-		if room_online(entrance, "storage"):
+		if w.sys_state.has("network13"):
+			SimWorld.FullFloor13.on_floor_dug(w, entrance, int(job.depth))   # G13: the recovery goes into this bunker's Storage
+		elif room_online(entrance, "storage"):
 			w.credit(int(entrance.owner), {"salvage": 12 * int(job.depth)}, "understrike_excavation_recovery")
 		jobs.erase(id)
 		w.emit("UnderstrikeFloorExcavated", {"building_id": id, "floor_id": floor.id})
@@ -801,7 +804,9 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 			_track(w, entrance)
 			floor.erase("raid")
 			_collapse_stairs(w, entrance, floor)
-			if floor.get("room", {}).get("type") == "storage" and w.factions.has(int(floor.occupied_by)) \
+			if w.sys_state.has("network13"):
+				SimWorld.Stock13.loot(w, entrance, floor)   # G13: located stock; the Machine destroys, never loots (Q15)
+			elif floor.get("room", {}).get("type") == "storage" and w.factions.has(int(floor.occupied_by)) \
 					and not bool(floor.get("lockdown", false)):   # G11.1: a sealed store is not looted
 				var owner := int(entrance.owner)
 				var salvage := mini(40, int(w.factions[owner].stock.get("salvage", 0)))
@@ -1186,7 +1191,12 @@ static func _tick_operations(w: SimWorld) -> void:
 			if powered and not building and room.get("type") == "workshop" and sector_operational(floor):
 				for unit in floor.get("vehicles", []):
 					var priority := int(room.get("priority_vehicle", -1)) == int(unit.id)
-					unit.hp = minf(float(unit.max_hp), float(unit.hp) + repair_per_tick(unit, priority))
+					var heal := repair_per_tick(unit, priority)
+					if w.sys_state.has("network13"):
+						var mult := SimWorld.FullFloor13.repair_mult(floor)   # G13 full workshop (D11)
+						if mult != 100:
+							heal = heal * mult / 100.0
+					unit.hp = minf(float(unit.max_hp), float(unit.hp) + heal)
 					if priority and float(unit.hp) >= float(unit.max_hp):
 						room.erase("priority_vehicle")
 					repairing = repairing or float(unit.hp) < float(unit.max_hp)

@@ -18,6 +18,10 @@ const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const UnderstrikeFloor11 = preload("res://sim/systems/understrike_floor11.gd")   # G11.1 floor map
 const UnderstrikeWorks11 = preload("res://sim/systems/understrike_works11.gd")   # G11.1 corridors, wings, stairways
 const Network13 = preload("res://sim/systems/network13.gd")   # G13 bunker network (off unless cfg.network13)
+const Stock13 = preload("res://sim/systems/stock13.gd")   # G13 located stock (slice 2, s2-contracts D4-D5)
+const Freight13 = preload("res://sim/systems/freight13.gd")   # G13 standing orders and shipments (slice 2)
+const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")   # G13 full floors (slice 2)
+const Raids13 = preload("res://sim/systems/raids13.gd")   # G13 raids on links (slice 2)
 const Production = preload("res://sim/systems/production.gd")
 const Gather = preload("res://sim/systems/gather.gd")
 const Movement = preload("res://sim/systems/movement.gd")
@@ -229,6 +233,10 @@ const COMMANDS := {
 	"understrike_blockage": UnderstrikeWorks11,        # reopen collapsed stairs, or dig a bypass
 	"network13_connect": Network13, "network13_line_link": Network13, "network13_reopen_link": Network13,   # G13 links
 	"network13_send_vehicle": Network13, "network13_cancel_trip": Network13,   # G13 trips between bunkers
+	"network13_keep": Network13, "network13_ship": Network13,   # G13 slice 2 freight (Freight13)
+	"network13_load_vehicle": Network13, "network13_unload_vehicle": Network13, "network13_set_home": Network13,   # G13 slice 2 carriers
+	"network13_upgrade_floor": Network13, "network13_cancel_upgrade": Network13, "network13_clear_module": Network13,   # G13 slice 2 full floors
+	"network13_fill_work": Network13, "network13_floor_switch": Network13,
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -525,11 +533,13 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13"]:   # G13: bunker network, its practice setup
+	for k13 in ["network13", "practice13", "practice13_s2"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("practice13", false)) and not bool(c.get("network13", false)):
 		return "practice13 needs network13."
+	if bool(c.get("practice13_s2", false)) and not bool(c.get("practice13", false)):
+		return "practice13_s2 needs practice13."
 	if MatchWorld12.validate(c) != "":   # G12 close-out: languages, ecology
 		return MatchWorld12.validate(c)
 	if c.has("doctrine") and Doctrine12.validate(c.doctrine) != "":   # G12: doctrine per side
@@ -709,6 +719,8 @@ func step() -> void:
 			Commanders.think_player(self, fid)
 	if MatchWorld12.on(self):
 		MatchWorld12.tick(self)   # G12 close-out: barks, intercepts, ecology (reads this tick's events)
+	if sys_state.has("network13"):
+		Stock13.reconcile(self)   # G13 slice 2 (D5): spends by this tick's systems leave invariant L true at the tick's end
 	for ev in events:
 		event_log.append(ev)
 	if event_log.size() > EVENT_LOG_MAX:

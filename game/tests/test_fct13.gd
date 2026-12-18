@@ -15,7 +15,9 @@ const Links13 = preload("res://sim/systems/links13.gd")
 const HUMAN_A := "human_a"
 const MODERN_ONLY := "Only Modern Human bunkers can do this."
 const COMMON := ["UNDERSTRIKE III is not on in this match.", "Your side has been defeated.", MODERN_ONLY, "Select a bunker entrance you control."]
-const KNOWN := ["network13_cancel_trip", "network13_connect", "network13_line_link", "network13_reopen_link", "network13_send_vehicle"]
+const KNOWN := ["network13_cancel_trip", "network13_connect", "network13_line_link", "network13_reopen_link", "network13_send_vehicle",
+	"network13_keep", "network13_ship", "network13_load_vehicle", "network13_unload_vehicle", "network13_set_home",   # slice 2 (A39)
+	"network13_upgrade_floor", "network13_cancel_upgrade", "network13_clear_module", "network13_fill_work", "network13_floor_switch"]
 const FIXTURE := "res://tests/fixtures/g12_save13.sav"
 
 

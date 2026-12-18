@@ -280,25 +280,42 @@ static func _nearest_open(g: Dictionary, c: Vector2i, vehicle: bool) -> Vector2i
 static func _home(entrance: Dictionary, floor: Dictionary, unit: Dictionary, index: int) -> Vector2:
 	if is_vehicle(entrance, unit):
 		var i: int = (floor.get("vehicles", []) as Array).find(unit)
-		if i >= BAYS.size():   # the third space is a Workshop Wing's service bay
+		var points := bay_points(floor)
+		if i >= points.size():   # the third space is a Workshop Wing's service bay
 			for work in floor.get("works", []):
 				if String(work.kind) == "wing" and String(work.template) == "workshop" and String(work.state) == "done":
 					return Vector2(Works.rect_of(work).position) + (Works.TEMPLATES.workshop.bay as Vector2)
-		return BAYS[maxi(0, i) % BAYS.size()] + Vector2(0, float(maxi(0, i) / BAYS.size()) * 1.2)
+		if points.is_empty():   # G13 full Storage: no bays (D11); a vehicle passing through waits at the lift
+			return LIFT_LANDING
+		return (points[maxi(0, i) % points.size()] as Vector2) + Vector2(0, float(maxi(0, i) / points.size()) * 1.2)
 	var room: Dictionary = floor.get("room", {})
 	if room.get("type", "") == "barracks" and int(room.get("remaining_ticks", 0)) == 0:
 		return Vector2(8.6 + (index % 8) * 1.1, 10.2 + float(index / 8) * 0.9)
 	return Vector2(3.2 + (index % 3) * 0.7, 6.4 + float(index / 3) * 0.75)
 
 
+## G13 slice 2 (D11): the vehicle bay centres of a floor. Every position or count of hall bays reads this, never BAYS:
+## a floor without room.full13 (G12, G13 off, a small module) keeps BAYS; a full floor asks FullFloor13.
+static func bay_points(floor: Dictionary) -> Array:
+	if floor.get("room", {}).has("full13"):
+		return SimWorld.FullFloor13.bay_points(floor)
+	return BAYS
+
+
+static func _bay_count(floor: Dictionary) -> int:
+	if floor.get("room", {}).has("full13"):
+		return SimWorld.FullFloor13.bays(floor)
+	return bay_points(floor).size()
+
+
 ## Vehicle spaces on a floor: the two bays, plus the service bay of a finished Workshop Wing.
 static func vehicle_capacity(floor: Dictionary) -> int:
-	return BAYS.size() + (1 if U.wing_online(floor, "workshop") else 0)
+	return _bay_count(floor) + (1 if U.wing_online(floor, "workshop") else 0)
 
 
 ## G13 (C8): the bays a new or arriving vehicle may take (the two hall bays; the service bay is not one).
-static func arrival_bays(_floor: Dictionary) -> int:
-	return BAYS.size()
+static func arrival_bays(floor: Dictionary) -> int:
+	return _bay_count(floor)
 
 
 ## G13: bays held on this floor for vehicles on their way from another bunker (floor.net13_reserved); 0 when G13 is off.
