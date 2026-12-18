@@ -1028,7 +1028,11 @@ static func _count_vehicle_population(units: Array, pop: Dictionary) -> void:
 		var fid := int(unit.owner)
 		if pop.has(fid):
 			pop[fid] += int(Content.unit(unit.def).get("pop", 1))
-		_count_vehicle_population(unit.get("cargo", []), pop)
+		var cargo = unit.get("cargo", [])
+		if cargo is Dictionary:   # G13 carrier (D6): {"goods": {...}, "vehicle": <unit> or {}}
+			var v = cargo.get("vehicle", {})
+			cargo = [v] if v is Dictionary and not v.is_empty() else []
+		_count_vehicle_population(cargo, pop)
 
 
 static func _lift_positions(w: SimWorld, entrance: Dictionary, for_exit: bool = false) -> Array:

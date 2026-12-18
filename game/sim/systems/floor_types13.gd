@@ -407,3 +407,32 @@ static func hall_item_at(type_id: String, rect: Array) -> String:
 		if overlaps(rect, item.rect):
 			return String(item.name)
 	return ""
+
+
+## G13 slice 2 (art2.blockers): hall rects [x, y, w, h] nothing can stand on, per full floor: the approved layout's hall items of
+## kind line, store, shop, cell, plant or room (docs/g13/<type>/layout_<type>_v1.json, metres / 4; the ART2 manifest's
+## blocked_rule). Repair bays, wash bay, shipment staging (dock), drives, lift and stairs stay open. test_storage13 and
+## test_workshop13 check the cells equal assets/art/g13_floor_<type>/manifest.json "blocked" and the layout JSON.
+const HALL_BLOCKS := {
+	"storage": [[5.75, 1.0, 2.5, 2.5], [9.0, 1.0, 4.25, 2.5], [14.0, 1.0, 6.0, 2.5], [3.75, 7.0, 6.25, 6.5],
+		[10.75, 10.75, 3.25, 2.75], [14.75, 7.0, 2.25, 3.0], [14.75, 10.75, 2.25, 2.75], [17.75, 7.0, 2.25, 6.5]],
+	"workshop": [[4.0, 10.0, 3.5, 3.5], [8.25, 10.0, 2.25, 3.5], [11.25, 10.0, 3.75, 3.5], [15.75, 9.5, 3.75, 2.5],
+		[15.75, 12.75, 3.75, 1.0]],
+}
+static var _blocked_cache := {}
+
+
+## The blocked hall tiles of a full floor type (a tile any part of which lies under a HALL_BLOCKS rect), sorted by y then x;
+## [] for a type without them. Pure (cached per type).
+static func blocked_cells(type_id: String) -> Array:
+	if _blocked_cache.has(type_id):
+		return _blocked_cache[type_id]
+	var cells := {}
+	for r in HALL_BLOCKS.get(type_id, []):
+		for y in range(int(floorf(float(r[1]))), int(ceilf(float(r[1]) + float(r[3])))):
+			for x in range(int(floorf(float(r[0]))), int(ceilf(float(r[0]) + float(r[2])))):
+				cells[Vector2i(x, y)] = true
+	var out: Array = cells.keys()
+	out.sort_custom(func(a, b): return a.y < b.y or (a.y == b.y and a.x < b.x))
+	_blocked_cache[type_id] = out
+	return out

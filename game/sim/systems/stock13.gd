@@ -20,6 +20,8 @@ const INTAKE_TICKS := 20        # surface intake step (PROPOSED, Q5)
 const INTAKE_STEP := 10         # units a step: 10 a second (PROPOSED, Q5)
 const LOOT_CAP := 40            # G12 raid loot cap per key (understrike11.gd storage loot block)
 const SALVAGE_PER_DEPTH := 12   # G12 excavation recovery with a Storage online (understrike11.gd excavation)
+const CAGE_HOLD_TICKS := 600    # a full Storage's secure cage holds this long against raiders on the floor (Q12, PROPOSED)
+const CARRIER := "a_g13_carrier"   # = Freight13.CARRIER; its carrier13 data holds the load times (Q7)
 
 
 static func on(w: SimWorld) -> bool:
@@ -323,10 +325,12 @@ static func _lose(w: SimWorld, fid: int, key: String, n: int, building_id: int, 
 
 ## Hook in Understrike11's sector occupation (G13 on): raiders who took an open Storage floor. Each key up to LOOT_CAP
 ## from this bunker's stock (salvage as in G12: the surface pool makes up the rest). Human B gains it; the Machine destroys
-## it and never loots (Q15, decision 16). A sealed store is not looted. The secure cage is WP9b's (D9).
+## it and never loots (Q15, decision 16). A sealed store is not looted. A full Storage keeps rare metals in its secure
+## cage: the open store goes now, the cage only once the floor has been held CAGE_HOLD_TICKS (floor.cage13, cage_tick; D9).
 static func loot(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
 	var raider := int(floor.get("occupied_by", -1))
-	if floor.get("room", {}).get("type") != "storage" or not w.factions.has(raider) or bool(floor.get("lockdown", false)):
+	var room: Dictionary = floor.get("room", {})
+	if room.get("type") != "storage" or not w.factions.has(raider) or bool(floor.get("lockdown", false)):
 		return
 	var owner := int(entrance.owner)
 	var rec := _rec(w, entrance)
@@ -335,27 +339,77 @@ static func loot(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
 		if salvage > 0 and w.spend(owner, {"salvage": salvage}, "understrike_raid_loot"):
 			w.credit(raider, {"salvage": salvage}, "understrike_raid_loot")
 		return
-	var machine := String(w.factions[raider].faction_def) == "machine"
+	var cage := String(room.get("full13", "")) == "storage"
 	for key in keys_of(w, owner):
-		var here := _amt(rec, "stock", key)
-		var amount := mini(LOOT_CAP, here)
-		if key == "salvage":
-			amount = mini(LOOT_CAP, here + maxi(0, surface_pool(w, owner, key)))
-		if amount <= 0:
+		if cage and key == "rare_metals":
 			continue
-		var local := mini(amount, here)
+		_loot_key(w, entrance, rec, raider, key)
+	if cage:
+		floor.cage13 = {"since": w.tick, "by": raider}
+
+
+## FullFloor13.tick (G13 on), each floor with a cage hold: the hold ends when the raiders lose the floor; once it has lasted
+## CAGE_HOLD_TICKS with the same raiders still there (and the floor not sealed), the cage's rare metals go by the loot rule.
+static func cage_tick(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	var cage: Dictionary = floor.cage13
+	if int(floor.get("occupied_by", -1)) != int(cage.get("by", -1)) or String(floor.get("room", {}).get("full13", "")) != "storage":
+		floor.erase("cage13")
+		return
+	if bool(floor.get("lockdown", false)) or w.tick < int(cage.since) + CAGE_HOLD_TICKS:
+		return
+	floor.erase("cage13")
+	var rec := _rec(w, entrance)
+	if not rec.is_empty() and int(rec.owner) == int(entrance.owner) and w.factions.has(int(cage.by)):
+		_loot_key(w, entrance, rec, int(cage.by), "rare_metals")
+
+
+## One key of a raid: up to LOOT_CAP leaves the owner's ledger and this bunker's stock in the same tick (salvage tops up from
+## the surface pool, G12); Human B gains it, the Machine destroys it.
+static func _loot_key(w: SimWorld, entrance: Dictionary, rec: Dictionary, raider: int, key: String) -> void:
+	var owner := int(entrance.owner)
+	var machine := String(w.factions[raider].faction_def) == "machine"
+	var here := _amt(rec, "stock", key)
+	var amount := mini(LOOT_CAP, here)
+	if key == "salvage":
+		amount = mini(LOOT_CAP, here + maxi(0, surface_pool(w, owner, key)))
+	if amount <= 0:
+		return
+	var local := mini(amount, here)
+	if key == "food":
+		amount = Food12.take(w, owner, amount, "understrike_raid_loot")
+	elif not w.spend(owner, {key: amount}, "understrike_raid_loot"):
+		return
+	_add(rec, "stock", key, -mini(local, amount))
+	if not machine:
 		if key == "food":
-			amount = Food12.take(w, owner, amount, "understrike_raid_loot")
-		elif not w.spend(owner, {key: amount}, "understrike_raid_loot"):
-			continue
-		_add(rec, "stock", key, -mini(local, amount))
-		if not machine:
-			if key == "food":
-				Food12.add(w, raider, amount, "loot")
-			else:
-				w.credit(raider, {key: amount}, "understrike_raid_loot")
-		w.emit("Network13StockLost", {"owner": owner, "owners": [owner], "key": key, "amount": amount,
-			"building_id": int(entrance.id), "cause": "destroyed" if machine else "looted", "attacker": raider})
+			Food12.add(w, raider, amount, "loot")
+		else:
+			w.credit(raider, {key: amount}, "understrike_raid_loot")
+	w.emit("Network13StockLost", {"owner": owner, "owners": [owner], "key": key, "amount": amount,
+		"building_id": int(entrance.id), "cause": "destroyed" if machine else "looted", "attacker": raider})
+
+
+# ---------------------------------------------------------------- staged loads (D9, Q7)
+## A finished full Storage in working order and switched on in this bunker: the next load is staged ahead (s2).
+static func staged(_w: SimWorld, entrance: Dictionary) -> bool:
+	for floor in entrance.get("understrike_floors", []):
+		var room: Dictionary = floor.get("room", {})
+		if String(room.get("full13", "")) == "storage" and not bool(room.get("off13", false)) and not room.has("up13") \
+				and U.sector_operational(floor):
+			return true
+	return false
+
+
+## Ticks a carrier takes to load or unload n goods at this bunker (D9): load_ticks_staged (100) with a full Storage staging,
+## else picking, load_ticks_pallet (20) a pallet. 0 when there is nothing to move. Freight13.load_ticks returns this.
+static func load_ticks(w: SimWorld, entrance: Dictionary, n: int) -> int:
+	if n <= 0:
+		return 0
+	var c: Dictionary = Content.unit(CARRIER).get("carrier13", {})
+	if staged(w, entrance):
+		return int(c.get("load_ticks_staged", 100))
+	var pallet := maxi(1, int(c.get("pallet", 25)))
+	return ((n + pallet - 1) / pallet) * int(c.get("load_ticks_pallet", 20))
 
 
 ## A new floor was dug (body for FullFloor13.on_floor_dug until WP9b): the G12 recovery with a Storage online goes to the

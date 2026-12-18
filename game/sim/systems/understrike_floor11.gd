@@ -119,7 +119,13 @@ static func _blocked_cells(floor: Dictionary) -> Dictionary:
 			for x in range(REAR.position.x, REAR.end.x):
 				out[Vector2i(x, y)] = true
 	var room: Dictionary = floor.get("room", {})
-	if not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0:
+	var full := ""
+	if room.has("full13") or room.has("up13"):
+		full = SimWorld.FullFloor13.hall_type(floor)   # G13 slice 2: a full floor (or one being fitted out) has its own hall props
+	if full != "":
+		for c in SimWorld.FullFloor13.hall_blocked(full):
+			out[c] = true
+	elif not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0:
 		for b in BLOCKERS.get(String(room.type), []):
 			for y in range(int(floorf(float(b[1]))), int(ceilf(float(b[1]) + int(b[3])))):
 				for x in range(int(floorf(float(b[0]))), int(ceilf(float(b[0]) + int(b[2])))):
