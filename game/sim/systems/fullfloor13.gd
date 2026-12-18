@@ -1,34 +1,406 @@
 extends RefCounted
-## G13 slice 2 FLR-02 / FLR-03 / FLR-05 full floors: upgrade, cancel, clear, fill-in, switch, look state, bays, repair (D8-D11).
-## STUB by WP6 with the frozen signatures; WP9a / WP9b write the bodies. Every function answers as G12 for a floor
-## without room.full13 (U3-39 last clause), and G12 files reach it only through SimWorld.FullFloor13.
+## G13 slice 2 FLR-02 / FLR-03 / FLR-05 full floors: upgrade, cancel, clear, fill-in, switch, look state, bays, repair (D7-D11).
+## Every function answers as G12 for a floor without room.full13 (U3-39 last clause), and G12 files reach it only through
+## SimWorld.FullFloor13. WP9a: orders, upgrade states, look state, bays from the FloorTypes13 table. WP9b: storage and
+## workshop effects (repair_mult, the repair queue, the full Storage share of digging).
+##
+## room.up13 = {type, phase: "dig" | "fit", ticks (left in this phase), total, paid {cost}, owner, reason} while upgrading.
+## dig: counts down while powered, in working order and not raided; the small module keeps working. At its end every parked
+## vehicle is sent to a free bay on another floor (G12 lift, understrike_order issued for the side); the fit-out starts when
+## the floor's vehicles list is empty. fit: room_online is false (understrike11.gd hook). done: room.full13 = type.
 
+const U = preload("res://sim/systems/understrike11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+const Works = preload("res://sim/systems/understrike_works11.gd")
+const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 
-const NOT_BUILT := "Not built yet."
+const UPGRADABLE := ["storage", "workshop"]   # slice 2; security (slice 4) and lab (slice 6) come later
+const MOVE_EVERY := 20   # ticks between move orders for vehicles still parked on a floor waiting for its fit-out
+const NOT_VALID := "This order is not valid."
 
 
-static func validate(_w: SimWorld, _cmd: Dictionary, _entrance: Dictionary) -> String:
-	return NOT_BUILT
+static func _key(cmd: Dictionary) -> String:
+	return String(cmd.get("type", ""))
 
 
-static func apply(_w: SimWorld, _cmd: Dictionary, _entrance: Dictionary) -> void:
-	pass
+static func _owners(entrance: Dictionary) -> Array:
+	return [int(entrance.owner)]
 
 
-## Network13.tick, after Freight13 (only when the network is on).
-static func tick(_w: SimWorld) -> void:
-	pass
+static func _half(cost: Dictionary) -> Dictionary:
+	var out := {}
+	for k in cost:
+		if int(cost[k]) / 2 > 0:
+			out[k] = int(cost[k]) / 2
+	return out
 
 
-## Arrival bays of a floor (D11). WP9b: full workshop 4, full storage 0.
-static func bays(_floor: Dictionary) -> int:
-	return bay_points(_floor).size()
+static func _add(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := a.duplicate()
+	for k in b:
+		out[k] = int(out.get(k, 0)) + int(b[k])
+	return out
 
 
-## Bay centres in floor tiles (D11). WP9b: the four repair bays of a full workshop, none on a full storage.
-static func bay_points(_floor: Dictionary) -> Array:
+## Refunds: the ledger first, then the physical part into this bunker's Storage (overflow stays in the surface pool, D7).
+static func _refund(w: SimWorld, entrance: Dictionary, amounts: Dictionary, cause: String) -> void:
+	if amounts.is_empty():
+		return
+	w.credit(int(entrance.owner), amounts, cause)
+	for key in Stock13.KEYS:
+		if int(amounts.get(key, 0)) > 0:
+			Stock13.put(w, entrance, key, int(amounts[key]))
+
+
+# ---------------------------------------------------------------- validation (D7)
+static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
+	var floor := U._floor(entrance, int(cmd.get("floor_id", -1)))
+	match _key(cmd):
+		"network13_upgrade_floor":
+			return upgrade_error(w, entrance, floor)
+		"network13_cancel_upgrade":
+			var up: Dictionary = floor.get("room", {}).get("up13", {})
+			if up.is_empty():
+				return "This floor is not being upgraded."
+			if String(up.phase) == "fit":
+				return "The fit-out has started: it cannot be cancelled now."
+			return ""
+		"network13_clear_module":
+			return _clear_error(entrance, floor)
+		"network13_fill_work":
+			return _fill_error(w, entrance, floor, int(cmd.get("work_id", -1)))
+		"network13_floor_switch":
+			if typeof(cmd.get("on")) != TYPE_BOOL:
+				return NOT_VALID
+			var room: Dictionary = floor.get("room", {})
+			if not room.has("full13"):
+				return "Only a full floor can be switched off."
+			var off := bool(room.get("off13", false))
+			if bool(cmd.on) and not off:
+				return "This floor is already on."
+			if not bool(cmd.on) and off:
+				return "This floor is already off."
+			return ""
+	return "Unknown network order."
+
+
+## The first reason an upgrade is refused, in D7's order, or "".
+static func upgrade_error(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> String:
+	var room: Dictionary = floor.get("room", {})
+	if floor.is_empty() or not UPGRADABLE.has(String(room.get("type", ""))) or int(room.get("remaining_ticks", 0)) > 0:
+		return "Choose a floor with a small Storage or Workshop."
+	if room.has("full13"):
+		return "This floor is already a full floor."
+	if room.has("up13"):
+		return "This floor is being upgraded."
+	var type := String(room.type)
+	var t: Dictionary = FloorTypes13.TYPES[type]
+	if int(w.factions[int(entrance.owner)].get("stage", 0)) < int(t.unlock_stage):
+		return "Reach Stage %d first." % int(t.unlock_stage)
+	if floor.has("raid") or floor.has("occupied_by"):
+		return "Secure this sector first: it is raided or held."
+	if int(floor.get("repair_ticks", 0)) > 0:
+		return "Let crews repair this floor first."
+	if not U.bunker_has_power(w, entrance):
+		return "Restore bunker power."
+	var why := _vehicle_error(entrance, floor)
+	if why != "":
+		return why
+	why = _in_the_way(w, floor, type)
+	if why != "":
+		return why
+	var index := Floor11.floor_index(entrance, int(floor.id))
+	why = FloorTypes13.clash(FloorTypes13.TYPES, FloorTypes13.bunker_view(w, entrance), index, type)
+	if why != "":
+		return why
+	return Stock13.can_spend_at(w, entrance, t.cost)
+
+
+## Bays the floor's parked vehicles need against the free bays on the bunker's other floors (floors being fitted out and
+## full Storage floors take none). A machine too big for the lift can never leave.
+static func _vehicle_error(entrance: Dictionary, floor: Dictionary) -> String:
+	var parked: Array = floor.get("vehicles", [])
+	if parked.is_empty():
+		return ""
+	for unit in parked:
+		if bool(Content.unit(String(unit.def)).get("understrike_no_lift", false)):
+			return "%s cannot leave this floor: it is too big for the lift." % String(Content.unit(String(unit.def)).get("name", unit.def))
+	var need := U.bays_used(floor)
+	var free := 0
+	for other in entrance.understrike_floors:
+		if other != floor:
+			free += _free_bays(entrance, other)
+	if need > free:
+		return "Parked vehicles here have nowhere to go: free %d bay(s) on another floor." % (need - free)
+	return ""
+
+
+static func _free_bays(entrance: Dictionary, floor: Dictionary) -> int:
+	if String(floor.get("room", {}).get("up13", {}).get("phase", "")) != "" or floor.has("occupied_by"):
+		return 0
+	return maxi(0, Floor11.vehicle_capacity(floor) - U.bays_used(floor) - Floor11.reserved_bays(floor) - _incoming(entrance, floor))
+
+
+## Vehicles of this bunker already ordered to `floor` from another floor.
+static func _incoming(entrance: Dictionary, floor: Dictionary) -> int:
+	var n := 0
+	for other in entrance.understrike_floors:
+		if other == floor:
+			continue
+		for unit in other.get("vehicles", []):
+			if int(unit.get("uorder", {}).get("floor_id", -1)) == int(floor.id):
+				n += 1
+	return n
+
+
+## A player-dug work or the rear stairway where the new rooms go (D8), named; "" when none.
+static func _in_the_way(w: SimWorld, floor: Dictionary, type: String) -> String:
+	for work in blocking_works(floor, type):
+		var name := work_name(work)
+		if _portal_linked(w, work):
+			return "The %s stands where the new rooms go and has a link: it cannot be filled in." % name
+		if not fillable(work):
+			return "The %s stands where the new rooms go." % name
+		return "The %s stands where the new rooms go: fill it in first (half its price back)." % name
+	if floor.has("rear_stair"):
+		var r: Rect2i = Floor11.REAR
+		var item := FloorTypes13.hall_item_at(type, [float(r.position.x), float(r.position.y), float(r.size.x), float(r.size.y)])
+		if item != "":
+			return "The rear stairway stands where the %s goes." % item
+	return ""
+
+
+## Works on this floor whose cells or doors fall inside a back room of `type`, ascending id.
+static func blocking_works(floor: Dictionary, type: String) -> Array:
+	var out: Array = []
+	for work in floor.get("works", []):
+		for c in (work.get("cells", []) as Array) + (work.get("doors", []) as Array):
+			if FloorTypes13.back_room_at(type, Vector2i(c)) != "":
+				out.append(work)
+				break
+	out.sort_custom(func(a, b): return int(a.id) < int(b.id))
+	return out
+
+
+static func work_name(work: Dictionary) -> String:
+	match String(work.kind):
+		"wing":
+			return String(Works.template_def(String(work.template)).get("name", "wing"))
+		"gallery":
+			return "vehicle gallery"
+		"stair", "foot":
+			return "dug stairway"
+	return "corridor"
+
+
+static func fillable(work: Dictionary) -> bool:
+	return String(work.kind) in ["corridor", "gallery", "wing"] and String(work.get("state", "")) == "done"
+
+
+static func _portal_linked(w: SimWorld, work: Dictionary) -> bool:
+	if String(work.get("template", "")) != "portal" or not w.sys_state.has("network13"):
+		return false
+	var net: Dictionary = w.sys_state.network13
+	if int(net.get("portals", {}).get(int(work.id), {}).get("link", -1)) >= 0:
+		return true
+	for id in net.get("links", {}):
+		var link: Dictionary = net.links[id]
+		if int(link.get("a", -1)) == int(work.id) or int(link.get("b", -1)) == int(work.id):
+			return true
+	return false
+
+
+static func _clear_error(entrance: Dictionary, floor: Dictionary) -> String:
+	var room: Dictionary = floor.get("room", {})
+	if room.is_empty():
+		return "This floor has no module."
+	if room.has("up13"):
+		return "Finish or cancel the upgrade first."
+	if not (floor.get("vehicles", []) as Array).is_empty():
+		return "Move the vehicles off this floor first."
+	if String(room.type) == "barracks" and not U.bunked_infantry(entrance).is_empty():
+		return "Move the squads out of the Barracks first."
+	return ""
+
+
+static func _fill_error(w: SimWorld, entrance: Dictionary, floor: Dictionary, work_id: int) -> String:
+	var work := Works.find_work(floor, work_id)
+	if work.is_empty() or not fillable(work):
+		return "Choose a dug wing or corridor on this floor."
+	if _portal_linked(w, work):
+		return "This portal has a link: it cannot be filled in."
+	if not U.sector_operational(floor) or floor.has("raid"):
+		return "Secure this sector first: it is raided or held."
+	var cells: Array = work.cells
+	for unit in Floor11.bunker_units(entrance):
+		if int(Floor11.floor_of(entrance, unit).get("id", -1)) != int(floor.id) or not unit.has("ufp"):
+			continue
+		var p: Vector2 = unit.ufp
+		if cells.has(Vector2i(floori(p.x), floori(p.y))):
+			return "Move everyone out of it first."
+	return ""
+
+
+# ---------------------------------------------------------------- apply (D7, D8)
+static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
+	if validate(w, cmd, entrance) != "":
+		return
+	var floor := U._floor(entrance, int(cmd.floor_id))
+	var ev := {"owners": _owners(entrance), "building_id": int(entrance.id), "floor_id": int(floor.id)}
+	match _key(cmd):
+		"network13_upgrade_floor":
+			_start(w, entrance, floor, ev)
+		"network13_cancel_upgrade":
+			var up: Dictionary = floor.room.up13
+			var dig := _dig_total(up)
+			var refund := {}
+			for k in up.paid:
+				var back := int(up.paid[k]) * int(up.ticks) / maxi(1, dig)
+				if back > 0:
+					refund[k] = back
+			floor.room.erase("up13")
+			_refund(w, entrance, refund, "network13_upgrade_refund")
+			w.emit("Network13UpgradeCancelled", ev.merged({"refund": refund}))
+		"network13_clear_module":
+			var room: Dictionary = floor.room
+			var price: Dictionary = U.ROOMS.get(String(room.type), {}).get("cost", {})
+			if room.has("full13"):
+				price = _add(price, FloorTypes13.TYPES[String(room.full13)].cost)
+			floor.erase("room")
+			_overflow_up(w, entrance)
+			var refund := _half(price)
+			_refund(w, entrance, refund, "network13_module_refund")
+			U._track(w, entrance)
+			w.emit("Network13ModuleCleared", ev.merged({"refund": refund}))
+		"network13_fill_work":
+			var work := Works.find_work(floor, int(cmd.work_id))
+			var refund := Works.fill_in(w, entrance, floor, work)
+			w.emit("Network13WorkFilled", ev.merged({"work_id": int(cmd.work_id), "refund": refund}))
+		"network13_floor_switch":
+			var room: Dictionary = floor.room
+			if bool(cmd.on):
+				room.erase("off13")
+				if String(room.type) == "storage":
+					room.erase("enabled")
+			else:
+				room.off13 = true
+				if String(room.type) == "storage":
+					room.enabled = false   # the G12 flag (D3)
+			w.emit("Network13FloorSwitched", ev.merged({"on": bool(cmd.on)}))
+
+
+static func _start(w: SimWorld, entrance: Dictionary, floor: Dictionary, ev: Dictionary) -> void:
+	var type := String(floor.room.type)
+	var t: Dictionary = FloorTypes13.TYPES[type]
+	var cost: Dictionary = (t.cost as Dictionary).duplicate()
+	if not Stock13.spend_at(w, entrance, cost, "network13_upgrade"):
+		return
+	var total := int(t.ticks)
+	var dig := total * 2 / 3   # Q13 (PROPOSED): 2/3 dig, 1/3 fit
+	if SimWorld.Construction.instant(w):   # G12 editor "Instant build"
+		total = 2
+		dig = 1
+	floor.room.up13 = {"type": type, "phase": "dig", "ticks": dig, "total": total, "paid": cost, "owner": int(entrance.owner), "reason": ""}
+	w.emit("Network13UpgradeStarted", ev.merged({"type": type}))
+
+
+static func _dig_total(up: Dictionary) -> int:
+	return int(up.total) * 2 / 3 if int(up.total) > 2 else 1
+
+
+## Goods above the bunker's capacity after a Storage is removed go up the lift into the surface pool (ledger unchanged).
+static func _overflow_up(w: SimWorld, entrance: Dictionary) -> void:
+	for key in Stock13.KEYS:
+		var over := Stock13.stock_of(w, entrance, key) - Stock13.capacity(w, entrance, key)
+		if over > 0:
+			Stock13.take(w, entrance, key, over)
+
+
+# ---------------------------------------------------------------- tick (D8)
+## Network13.tick, after Freight13 (only when the network is on). Bunkers by id, floors from B1 down.
+static func tick(w: SimWorld) -> void:
+	var net: Dictionary = w.sys_state.get("network13", {})
+	var ids: Array = net.get("bunkers", {}).keys()
+	ids.sort()
+	for id in ids:
+		var entrance: Dictionary = w.entities.get(int(id), {})
+		if entrance.is_empty():
+			continue
+		for floor in entrance.get("understrike_floors", []):
+			if floor.get("room", {}).has("up13"):
+				_tick_upgrade(w, entrance, floor)
+
+
+static func _tick_upgrade(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	var up: Dictionary = floor.room.up13
+	var ev := {"owners": _owners(entrance), "building_id": int(entrance.id), "floor_id": int(floor.id)}
+	if int(entrance.owner) != int(up.owner):
+		up.reason = "Paused: this bunker is not yours."
+		return
+	if floor.has("raid") or not U.sector_operational(floor):
+		up.reason = "Paused: secure and repair this floor."
+		return
+	if not U.bunker_has_power(w, entrance):
+		up.reason = "Paused: restore bunker power."
+		return
+	if int(up.ticks) > 0:
+		up.ticks = int(up.ticks) - 1
+		up.reason = ""
+		if int(up.ticks) > 0:
+			return
+	var parked: Array = floor.get("vehicles", [])
+	if not parked.is_empty():   # dig end (or fit end): nothing finishes while a vehicle is parked here
+		up.reason = "Waiting: moving %d vehicle(s) off this floor." % parked.size()
+		if w.tick % MOVE_EVERY == 0 or not up.has("moving"):
+			up.moving = true
+			_move_off(w, entrance, floor)
+		return
+	up.erase("moving")
+	if String(up.phase) == "dig":
+		up.phase = "fit"
+		up.ticks = maxi(1, int(up.total) - _dig_total(up))
+		up.reason = ""
+		w.emit("Network13UpgradeStage", ev.merged({"stage": "fit"}))
+		return
+	floor.room.full13 = String(up.type)
+	floor.room.erase("up13")
+	U._track(w, entrance)
+	w.emit("Network13FloorUpgraded", ev.merged({"type": String(floor.room.full13)}))
+
+
+## Sends each parked vehicle without a move order (ascending id) to the first other floor (ascending index) with a free bay,
+## through the G12 bunker order the player would give, checked by its own validator.
+static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	var parked: Array = (floor.get("vehicles", []) as Array).duplicate()
+	parked.sort_custom(func(a, b): return int(a.id) < int(b.id))
+	for unit in parked:
+		var going := int(unit.get("uorder", {}).get("floor_id", int(floor.id)))
+		if going != int(floor.id) or Floor11.waiting_for_lift(entrance, int(unit.id)):
+			continue
+		for dest in entrance.understrike_floors:
+			if dest == floor or _free_bays(entrance, dest) <= 0:
+				continue
+			var points: Array = Floor11.bay_points(dest)
+			var spot: Vector2 = points[mini(U.bays_used(dest), points.size() - 1)] if not points.is_empty() else Floor11.LIFT_LANDING
+			var cmd := {"type": "understrike_order", "issuer": int(entrance.owner), "building_id": int(entrance.id),
+				"floor_id": int(dest.id), "order": "move", "bunker_unit_ids": [int(unit.id)], "target_x": spot.x, "target_y": spot.y}
+			if Floor11.validate_command(w, cmd) == "":
+				Floor11.apply_command(w, cmd)
+				break
+
+
+# ---------------------------------------------------------------- bays, repair (D11; values from FloorTypes13)
+## Arrival bays of a floor (D11): full workshop 4, full storage 0.
+static func bays(floor: Dictionary) -> int:
+	return bay_points(floor).size()
+
+
+## Bay centres in floor tiles (D11): the FloorTypes13 row of a full floor, else G12's two bays.
+static func bay_points(floor: Dictionary) -> Array:
+	var full := String(floor.get("room", {}).get("full13", ""))
+	if FloorTypes13.TYPES.has(full):
+		return FloorTypes13.TYPES[full].bays
 	return Floor11.BAYS
 
 
@@ -37,19 +409,44 @@ static func repair_mult(_floor: Dictionary) -> int:
 	return 100
 
 
-## The floor's look (D10): "small" until WP9a.
-static func look_state(_floor: Dictionary) -> String:
-	return "small"
+# ---------------------------------------------------------------- look (D10), stages
+## "emergency" (raid, held, damaged: no fire state exists in the bunker sim) | "shutdown" (switched off, or no power when
+## the bunker is given) | "running". Emergency wins. Pure; the view reads it.
+static func look_state(floor: Dictionary, w: SimWorld = null, entrance: Dictionary = {}) -> String:
+	if floor.has("raid") or floor.has("occupied_by") or int(floor.get("repair_ticks", 0)) > 0:
+		return "emergency"
+	if bool(floor.get("room", {}).get("off13", false)):
+		return "shutdown"
+	if w != null and not entrance.is_empty() and not U.bunker_has_power(w, entrance):
+		return "shutdown"
+	return "running"
 
 
-## Upgrade stage index for the drawing (D8/D10): -1 when not upgrading.
-static func stage(_floor: Dictionary) -> int:
+## Upgrade stage index for the drawing (D8/D10): -1 not upgrading, 0 dig, 1 fit.
+static func stage(floor: Dictionary) -> int:
+	match stage_name(floor):
+		"dig":
+			return 0
+		"fit":
+			return 1
 	return -1
 
 
-## Upgrade progress in percent: 0 when not upgrading.
-static func progress(_floor: Dictionary) -> int:
-	return 0
+## "" | "dig" | "fit" (D10).
+static func stage_name(floor: Dictionary) -> String:
+	return String(floor.get("room", {}).get("up13", {}).get("phase", ""))
+
+
+## Upgrade progress in percent of the whole order: 0 when not upgrading.
+static func progress(floor: Dictionary) -> int:
+	var up: Dictionary = floor.get("room", {}).get("up13", {})
+	if up.is_empty():
+		return 0
+	var total := maxi(1, int(up.total))
+	var done := _dig_total(up) - int(up.ticks)
+	if String(up.phase) == "fit":
+		done = total - int(up.ticks)
+	return clampi(done * 100 / total, 0, 100)
 
 
 ## Understrike11 excavation hook (G13 on): a new floor was dug at `depth`. Body in Stock13 until WP9b adds the full Storage share.

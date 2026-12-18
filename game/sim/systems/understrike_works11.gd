@@ -444,6 +444,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var p := plan(w, entrance, floor, cmd)
 	if String(p.error) != "":
 		return p.error
+	if _g13_local(w, p):
+		return SimWorld.Network13.Stock13.can_spend_at(w, entrance, p.cost)   # G13 (A39): the portal is paid where it is dug
 	return w.can_afford(fid, p.cost)
 
 
@@ -510,8 +512,18 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 				w.emit("UnderstrikeBlockageChoice", {"building_id": entrance.id, "floor_id": floor.id, "choice": "bypass"})
 		return
 	var p2 := plan(w, entrance, floor, cmd)
-	if String(p2.error) == "" and w.spend(fid, p2.cost, "understrike_works"):
+	if String(p2.error) != "":
+		return
+	var paid := SimWorld.Network13.Stock13.spend_at(w, entrance, p2.cost, "understrike_works") if _g13_local(w, p2) \
+		else w.spend(fid, p2.cost, "understrike_works")
+	if paid:
 		_start(w, entrance, floor, p2)
+
+
+## G13 (A39): a link portal's price comes from this bunker's located stock first (Stock13.spend_at). G12 works and G13 off
+## keep the plain ledger spend.
+static func _g13_local(w: SimWorld, p: Dictionary) -> bool:
+	return w.sys_state.has("network13") and String(p.get("template", "")) == "portal"
 
 
 ## Open a planned work (and, for a stairway, its foot on the floor below). Returns the work id.
@@ -679,3 +691,35 @@ static func _finished(w: SimWorld, entrance: Dictionary, floor: Dictionary, work
 		"kind": work.kind, "template": work.template})
 	if w.sys_state.has("network13") and String(work.template) == "portal":
 		SimWorld.Network13.Links13.on_portal_built(w, entrance, floor, work)   # G13 (C9): the link portal is ready
+
+
+# ---------------------------------------------------------------- G13 fill-in (slice 2, D7; FULL_FLOORS section 3 Proposed)
+## What a finished work cost: a wing its template price, a corridor or gallery its tiles.
+static func work_price(work: Dictionary) -> Dictionary:
+	match String(work.kind):
+		"wing":
+			return (template_def(String(work.template)).get("cost", {}) as Dictionary).duplicate()
+		"gallery":
+			return _sum({}, GALLERY_COST, (work.cells as Array).size())
+	return _sum({}, CELL_COST, (work.cells as Array).size())
+
+
+## Fills a dug wing, gallery or corridor back in for half its price: the work is removed, a portal's record goes with it
+## (FullFloor13 refuses a portal with a link first). The ledger is credited and the goods go into this bunker's Storage
+## (overflow stays in the surface pool). Returns the refund.
+static func fill_in(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dictionary) -> Dictionary:
+	var price := work_price(work)
+	var refund := {}
+	for k in price:
+		if int(price[k]) / 2 > 0:
+			refund[k] = int(price[k]) / 2
+	(floor.works as Array).erase(work)
+	if String(work.get("template", "")) == "portal" and w.sys_state.has("network13"):
+		(w.sys_state.network13.get("portals", {}) as Dictionary).erase(int(work.id))
+	if not refund.is_empty():
+		w.credit(int(entrance.owner), refund, "network13_fill_refund")
+		for key in SimWorld.Network13.Stock13.KEYS:
+			if int(refund.get(key, 0)) > 0:
+				SimWorld.Network13.Stock13.put(w, entrance, key, int(refund[key]))
+	U._track(w, entrance)
+	return refund

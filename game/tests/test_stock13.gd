@@ -424,7 +424,8 @@ func test_new_commands_are_routed() -> void:
 	for type in NEW_TYPES:
 		check(SimWorld.COMMANDS.get(type) == Network13, "%s handled by Network13" % type)
 		var err := Network13.validate_command(w, {"type": type, "issuer": 0, "building_id": int(e.id)})
-		check_eq(err, "Not built yet.", type)
+		# A40 (ORCH): the stubs were filled by WP8a/8b/9a; routed = an order-specific refusal (their own tests check the exact texts).
+		check(err != "" and err != "Unknown network order.", "%s is routed to its system: %s" % [type, err])
 
 
 # ---------------------------------------------------------------- adopt (D1, c9)

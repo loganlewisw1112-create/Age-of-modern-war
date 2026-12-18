@@ -15,7 +15,8 @@ extends RefCounted
 ##
 ## Table fields: name, slice (the slice that builds it), hall (tiles), pans + pan_extent (tiles the view pans over),
 ## back_rooms [{name, zone, rect}], landing, bays, only_floor (-1 none), deepest_only, per_bunker (-1 none),
-## cost {credits, ore, timber = credits / 4}, ticks (20 a second), power, art, unlock_stage; optional "tube" (uses the central
+## cost {credits, ore, timber = credits / 4}, ticks (20 a second), power, art, unlock_stage; optional "hall_items" [{name, rect}]
+## (the approved hall layout, slice 2 floors: what a rear stairway would stand in), "tube" (uses the central
 ## launch tube), "rises" (ids of SHAFTS this floor adds from its own level up to the surface), "depth_limit" (see below).
 
 const DEPTH_MAX := 10   # tiles a back room may reach behind a wall (decision 4 keeps the PLAYER's dig zone at 6)
@@ -48,7 +49,7 @@ const TYPES := {
 		{"name": "escape shaft + cable vault", "zone": "north", "rect": [16.0, -6.0, 3.5, 3.0]},
 		{"name": "escape corridor", "zone": "north", "rect": [16.5, -3.0, 1.0, 3.0]},
 		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
+		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PLACEHOLDER: G12 points until slice 4 builds this floor
 		"only_floor": 0, "deepest_only": false, "per_bunker": 1,
 		"cost": {"credits": 1000, "ore": 240, "timber": 250}, "ticks": 1600, "power": 40, "art": {}, "unlock_stage": 8,
 	},
@@ -64,7 +65,18 @@ const TYPES := {
 		{"name": "line control + welfare", "zone": "west", "rect": [-7.0, 7.5, 4.0, 3.0]},
 		{"name": "control corridor", "zone": "west", "rect": [-3.0, 8.0, 3.0, 1.0]},
 		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
+		"landing": Vector2(5.6, 3.0), "bays": [],   # ORCH ruling Q2 (s2 plan section 10): a full Storage parks no vehicles; landing = the G12 lift landing (same lift)
+		"hall_items": [   # docs/g13/storage/layout_storage_v1.json "hall" items, metres / 4
+		{"name": "skip tipping hopper", "rect": [5.75, 1.0, 2.5, 2.5]},
+		{"name": "crushing + screening line", "rect": [9.0, 1.0, 4.25, 2.5]},
+		{"name": "metal recovery + picking line", "rect": [14.0, 1.0, 6.0, 2.5]},
+		{"name": "high-bay store", "rect": [3.75, 7.0, 6.25, 6.5]},
+		{"name": "shipment staging", "rect": [10.75, 7.0, 3.25, 3.0]},
+		{"name": "weigh + pack room", "rect": [10.75, 10.75, 3.25, 2.75]},
+		{"name": "baler + salvage bins", "rect": [14.75, 7.0, 2.25, 3.0]},
+		{"name": "secure salvage cage", "rect": [14.75, 10.75, 2.25, 2.75]},
+		{"name": "aggregate bunkers", "rect": [17.75, 7.0, 2.25, 6.5]},
+		],
 		"only_floor": -1, "deepest_only": false, "per_bunker": -1,
 		"cost": {"credits": 700, "ore": 150, "timber": 175}, "ticks": 1200, "power": 30, "art": {}, "unlock_stage": 8,
 	},
@@ -86,7 +98,20 @@ const TYPES := {
 		{"name": "electronics + calibration shop", "zone": "west", "rect": [-7.0, 9.5, 4.0, 3.0]},
 		{"name": "electronics corridor", "zone": "west", "rect": [-3.0, 10.0, 3.0, 2.0]},
 		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
+		"landing": Vector2(5.6, 3.0),   # the G12 lift landing (same lift)
+		"bays": [Vector2(10.4, 3.0), Vector2(13.1, 3.0), Vector2(15.9, 3.0), Vector2(18.6, 3.0)],   # D11: centres of repair bays 1-4 (layout_workshop_v1.json)
+		"hall_items": [   # docs/g13/workshop/layout_workshop_v1.json "hall" items, metres / 4
+		{"name": "wash bay", "rect": [6.0, 1.0, 2.25, 4.0]},
+		{"name": "repair bay 1", "rect": [9.0, 1.0, 2.75, 4.0]},
+		{"name": "repair bay 2", "rect": [11.75, 1.0, 2.75, 4.0]},
+		{"name": "repair bay 3", "rect": [14.5, 1.0, 2.75, 4.0]},
+		{"name": "repair bay 4", "rect": [17.25, 1.0, 2.75, 4.0]},
+		{"name": "powerpack shop", "rect": [4.0, 10.0, 3.5, 3.5]},
+		{"name": "engine test cell", "rect": [8.25, 10.0, 2.25, 3.5]},
+		{"name": "parts store + tool crib", "rect": [11.25, 10.0, 3.75, 3.5]},
+		{"name": "track + wheel shop", "rect": [15.75, 9.5, 3.75, 2.5]},
+		{"name": "workshop office", "rect": [15.75, 12.75, 3.75, 1.0]},
+		],
 		"only_floor": -1, "deepest_only": false, "per_bunker": -1,
 		"cost": {"credits": 1100, "ore": 260, "timber": 275}, "ticks": 1600, "power": 50, "art": {}, "unlock_stage": 8,
 	},
@@ -110,7 +135,7 @@ const TYPES := {
 		{"name": "test control room", "zone": "west", "rect": [-5.0, 11.0, 2.0, 2.0]},
 		{"name": "east add-on lab strip", "zone": "east", "rect": [21.0, 0.0, 21.0, 14.0]},
 		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
+		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PLACEHOLDER: G12 points until slice 6 builds this floor
 		"only_floor": -1, "deepest_only": false, "per_bunker": 1,
 		"cost": {"credits": 1600, "ore": 300, "timber": 400}, "ticks": 2000, "power": 60, "art": {}, "unlock_stage": 8,
 	},
@@ -348,3 +373,37 @@ static func table_errors(types: Dictionary) -> Array:
 			if not SHAFTS.has(sid):
 				out.append("%s: unknown shaft %s." % [id, sid])
 	return out
+
+
+## G13 slice 2 (D8): the bunker_rec that clash / shaft_clash read, built on demand from the match (the one function here
+## that reads one; it writes nothing). floor_types from room.full13, else room.up13.type; shafts from the Network13 record.
+static func bunker_view(w: SimWorld, entrance: Dictionary) -> Dictionary:
+	var types := {}
+	var floors: Array = entrance.get("understrike_floors", [])
+	for i in floors.size():
+		var room: Dictionary = floors[i].get("room", {})
+		var t := String(room.get("full13", room.get("up13", {}).get("type", "")))
+		if t != "":
+			types[i] = t
+	var rec: Dictionary = w.sys_state.get("network13", {}).get("bunkers", {}).get(int(entrance.get("id", -1)), {})
+	return {"floor_types": types, "shafts": (rec.get("shafts", []) as Array).duplicate(true)}
+
+
+## G13 slice 2 (D8): the first back room of this type that a tile (x, y) of a dug work would stand in, or "".
+static func back_room_at(type_id: String, cell: Vector2i) -> String:
+	if not TYPES.has(type_id):
+		return ""
+	for r in TYPES[type_id].back_rooms:
+		if overlaps([float(cell.x), float(cell.y), 1.0, 1.0], r.rect):
+			return String(r.name)
+	return ""
+
+
+## G13 slice 2 (D8): the first hall item of this type that a hall rect [x, y, w, h] (the rear stairway) would stand in, or "".
+static func hall_item_at(type_id: String, rect: Array) -> String:
+	if not TYPES.has(type_id):
+		return ""
+	for item in TYPES[type_id].get("hall_items", []):
+		if overlaps(rect, item.rect):
+			return String(item.name)
+	return ""
