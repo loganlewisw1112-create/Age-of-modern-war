@@ -17,19 +17,9 @@ const WH := 72.0
 const LIP := 44.0
 const MODES := ["hall", "rooms"]
 
-## A46: the approved Workshop art bakes dismantled hulls and the bay-4 borer into its prop sheets; the bays hold the real sim vehicles, so those
-## pixels are cleared when a sheet loads. One flag, easy to swap back. Table: type -> "state/sheet" -> [x, y, w, h, keep_yellow] in cell px
-## (the same rect in every frame; keep_yellow leaves the crane's yellow beams). Hulls baked behind a shelf (props_4 emergency and shutdown) stay: open art item.
-static var bay_standins := true
-const STANDINS := {"workshop": {
-	"running/props_0.png": [[618, 226, 130, 60, 0], [690, 208, 56, 18, 0]],
-	"running/props_1.png": [[400, 25, 78, 62, 0], [518, 40, 71, 70, 0]],
-	"running/props_3.png": [[545, 150, 150, 155, 1]],
-	"emergency/props_1.png": [[285, 0, 70, 55, 0]],
-	"emergency/props_2.png": [[530, 175, 192, 118, 0]],
-	"emergency/props_3.png": [[655, 155, 95, 122, 1]],
-	"shutdown/props_1.png": [[528, 172, 190, 112, 0]],
-	"shutdown/props_3.png": [[520, 0, 120, 150, 0]]}}
+## A46 / B-128: the approved Workshop art bakes the repair-bay vehicles into the hall. The exporter (tools/art/g13_fullfloor_sprites.gd) writes them as their
+## own props (`standin: true`, drawn last), so the view just skips them: the bays hold the real sim vehicles. One flag, easy to swap back.
+static var show_standins := false
 
 static var _man := {}      # type -> manifest (a test may replace one)
 static var _tex := {}      # file -> Texture2D of the layers in use; layers no longer in use are dropped (a prop sheet is about 50 MB)
@@ -102,8 +92,8 @@ static func hall_bounds() -> Rect2:
 	return Rect2(-D * TW - 20.0, -WH - 40.0, (W + D) * TW + 40.0, (W + D) * TH + WH + LIP + 64.0)
 
 
-## The fixed frame of the Back Rooms view: the hall, every back room of the type (walls up, a lip below) and the approved rooms picture's own crop.
-## Computed from the data only, so it never moves (no pan, no zoom).
+## The fixed frame of the Back Rooms view: the hall and every back room of the type (walls up, a lip below). The approved picture's canvas crop is NOT
+## part of it (B-129: its empty margins held the fit one 0.25 step down; the opaque picture is 1488 x 778 px). Computed from the data only, so it never moves (no pan, no zoom).
 static func rooms_bounds(type: String) -> Rect2:
 	var r := hall_bounds()
 	var rooms: Array = FloorTypes13.TYPES.get(type, {}).get("back_rooms", [])
@@ -114,11 +104,6 @@ static func rooms_bounds(type: String) -> Rect2:
 			var y: float = float(rc[1]) + (float(rc[3]) if k >= 2 else 0.0)
 			var p := Vector2((x - y) * TW, (x + y) * TH)
 			r = r.expand(p + Vector2(0.0, LIP)).expand(p + Vector2(0.0, -WH - 8.0)).expand(p + Vector2(-24.0, 0.0)).expand(p + Vector2(24.0, 0.0))
-	var v: Dictionary = manifest(type).get("views", {}).get("rooms", {})
-	if v.has("crop") and v.has("origin"):
-		var c: Array = v.crop
-		var o: Array = v.origin
-		r = r.merge(Rect2(float(c[0]) - float(o[0]), float(c[1]) - float(o[1]), float(c[2]), float(c[3])))
 	return r
 
 
@@ -129,37 +114,14 @@ static func _layer_files(d: Dictionary) -> Array:
 		if d.get(key, {}).has("file"):
 			out.append(String(d[key].file))
 	for p in d.get("props", []):
-		out.append(String(p.file))
+		if not skipped(p):
+			out.append(String(p.file))
 	return out
 
 
-## The stand-in rects of a layer file ("hall_running/props_1.png" -> the "running/props_1.png" entry), [] when none or the flag is off.
-static func standin_rects(type: String, file: String) -> Array:
-	if not bay_standins:
-		return []
-	var parts := file.split("/")
-	if parts.size() != 2:
-		return []
-	var state := String(parts[0]).get_slice("_", 1)
-	return STANDINS.get(type, {}).get(state + "/" + String(parts[1]), [])
-
-
-## Clear `rects` in every frame cell of a sheet (cell w x h, `cols` per row, `frames` frames).
-static func clear_standins(img: Image, rects: Array, cell: Vector2i, cols: int, frames: int) -> void:
-	if img.get_format() != Image.FORMAT_RGBA8:
-		img.convert(Image.FORMAT_RGBA8)
-	for k in frames:
-		var o := Vector2i((k % cols) * cell.x, (k / cols) * cell.y)
-		for r in rects:
-			var rc := Rect2i(o.x + int(r[0]), o.y + int(r[1]), mini(int(r[2]), cell.x - int(r[0])), mini(int(r[3]), cell.y - int(r[1])))
-			if int(r[4]) == 0:
-				img.fill_rect(rc, Color(0, 0, 0, 0))
-				continue
-			for y in range(rc.position.y, rc.end.y):
-				for x in range(rc.position.x, rc.end.x):
-					var c := img.get_pixel(x, y)
-					if c.a > 0.0 and not (c.r > 0.65 and c.g > 0.45 and c.b < 0.4):
-						img.set_pixel(x, y, Color(0, 0, 0, 0))
+## True for a layer the view does not draw: a vehicle stand-in (see show_standins).
+static func skipped(layer: Dictionary) -> bool:
+	return bool(layer.get("standin", false)) and not show_standins
 
 
 ## Layer sheets decode on worker threads (about 0.8 s for a floor picture's 7 PNGs, measured wp11e-hitch.log); a texture is made on the main thread once
@@ -170,19 +132,15 @@ static var _jobs := {}     # path -> worker task id
 static var _lock := Mutex.new()
 
 
-static func _decode(path: String, type: String, file: String, layer: Dictionary) -> Image:
+static func _decode(path: String) -> Image:
 	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
 	if img == null or img.is_empty():
 		return null
-	var rects := standin_rects(type, file)
-	if not rects.is_empty() and layer.has("cell"):
-		var cl: Array = layer.cell
-		clear_standins(img, rects, Vector2i(int(cl[0]), int(cl[1])), maxi(1, int(layer.get("cols", 1))), maxi(1, int(layer.get("frames", 1))))
 	return img
 
 
-static func _job(path: String, type: String, file: String, layer: Dictionary) -> void:
-	var img := _decode(path, type, file, layer)
+static func _job(path: String) -> void:
+	var img := _decode(path)
 	_lock.lock()
 	_imgs[path] = img
 	_lock.unlock()
@@ -195,7 +153,7 @@ static func _texture(type: String, file: String, layer := {}) -> Texture2D:
 		return _tex[path]
 	if threaded:
 		if not _jobs.has(path):
-			_jobs[path] = WorkerThreadPool.add_task(_job.bind(path, type, file, layer.duplicate()))
+			_jobs[path] = WorkerThreadPool.add_task(_job.bind(path))
 			return null
 		if not WorkerThreadPool.is_task_completed(int(_jobs[path])):
 			return null
@@ -207,7 +165,7 @@ static func _texture(type: String, file: String, layer := {}) -> Texture2D:
 		_lock.unlock()
 		_tex[path] = null if done == null else ImageTexture.create_from_image(done)
 		return _tex[path]
-	var img := _decode(path, type, file, layer)
+	var img := _decode(path)
 	_tex[path] = null if img == null else ImageTexture.create_from_image(img)
 	return _tex[path]
 
@@ -219,7 +177,9 @@ static func ready(type: String, d: Dictionary) -> bool:
 	for key in ["ground", "ground_anim", "shadow"]:
 		if d.get(key, {}).has("file"):
 			layers.append(d[key])
-	layers.append_array(d.get("props", []))
+	for p in d.get("props", []):
+		if not skipped(p):
+			layers.append(p)
 	for l in layers:
 		_texture(type, String(l.file), l)
 		if not _tex.has((DIR % type) + String(l.file)):
@@ -295,6 +255,8 @@ static func prop_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Di
 		return out
 	var k := frame_at(lay, t)
 	for p in lay.get("props", []):
+		if skipped(p):
+			continue
 		out.append([float(p.get("sort_key", {}).get("depth_tiles", 0.0)), _draw_one.bind(ci, type, man, mode, p, k, mod)])
 	return out
 

@@ -340,7 +340,7 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 		return "On the main stairs to B%d" % (Floor11.floor_index(e, int(u.understrike_march.floor_id)) + 1)
 	if String(o.get("phase", "")) == "blocked":
 		var home: Dictionary = Floor11.floor_of(e, u)
-		if Floor11.locked(home) and Floor11.in_room(u.get("ufp", Vector2.ZERO)):
+		if Floor11.locked(home) and Floor11.sealed_in(home, u.get("ufp", Vector2.ZERO)):
 			return "Sealed in by the lockdown: open the blast doors"
 		return "Route to B%d blocked: retake the floor in between, reopen or bypass collapsed stairs, or restore the lift" % dest
 	if (e.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(u.id)):

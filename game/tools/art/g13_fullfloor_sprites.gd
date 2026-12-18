@@ -10,6 +10,9 @@ extends SceneTree
 ##                render, so the pieces never overlap and any order gives the same picture; a game unit is drawn between
 ##                two bands by `sort_key` (layer, depth). Band b holds the pixels whose last change in the back-to-front
 ##                prefix renders happened at band b.
+##   standin      (workshop hall only, `standin: true`) the repair-bay vehicles the approved drawing bakes in (A46, B-128): the pixels the three bay
+##                vehicles change in the hall render, as their own layer drawn LAST. The props bands hold the hall WITHOUT them (where a vehicle pixel
+##                is not opaque the band pixel is left out too, so the layer is exact); the game skips this layer, the verify composites it.
 ## Layers are cut to the kit's preview crop (20, 30, CW-40, CH-40), trimmed to the union box of their frames and packed as
 ## sheets (cols x rows cells). `origin` in the manifest is where tile (0, 0) lies in the crop image.
 ##   godot --headless --path . -s tools/art/g13_fullfloor_sprites.gd -- --type=storage|workshop [--view=hall|rooms] [--state=running|emergency|shutdown]
@@ -30,12 +33,16 @@ const SUFFIX := {
 	"rooms": {"running": "_rooms", "emergency": "_rooms_emergency", "shutdown": "_rooms_shutdown"},
 }
 const STATES := ["running", "emergency", "shutdown"]
+## A46 / B-128: per type, the hall's vehicle stand-ins as [borer model id, name of the generator's position constant, yaw]: the same veh() calls as the
+## approved generator's bays 1 to 4 (tools/art/g13_floor_workshop.gd :227 :281 :327). The wash-bay Viper and the rooms' Wraith are no repair-bay vehicle.
+const STANDINS := {"workshop": [["mb08", "IRONCLAD", -PI * 0.5], ["mb05", "BADGER", -PI * 0.5], ["mb10", "LEVI", 0.0]]}
 const BLOCK_KINDS := ["line", "store", "shop", "cell", "plant", "room"]   # hall items a unit cannot walk through
 
 var _type := ""
 var _out := ""
 var _view_only := ""
 var _state_only := ""
+var _standin_prints := {}   # fingerprint -> true of every part of the stand-in vehicles (this combo)
 var _max_frames := 0   # test runs only: export the first N frames
 
 
@@ -203,6 +210,7 @@ func _export_combo(view: String, st: String) -> Dictionary:
 	var spec0: Dictionary = scr.spec()
 	K.set_canvas(spec0)
 	K._load_art()
+	_standin_prints = _standin_scan(scr, view)
 	var n := int(spec0.get("frames", 24))
 	var nf := n if _max_frames <= 0 else mini(n, _max_frames)
 	for t in spec0.get("tubes", []):
@@ -214,7 +222,7 @@ func _export_combo(view: String, st: String) -> Dictionary:
 	var cuts: Array = []
 	var base: PackedInt32Array
 	var base_img: Image
-	var frames := {"ground_anim": [], "shadow": []}
+	var frames := {"ground_anim": [], "shadow": [], "standin": []}
 	for b in BANDS:
 		frames["props_%d" % b] = []
 	var band_key: Array = []
@@ -230,6 +238,7 @@ func _export_combo(view: String, st: String) -> Dictionary:
 		else:
 			frames.ground_anim.append(_ground_diff(base, g, crop.size))
 		frames.shadow.append(_piece(fr.shadow, crop))
+		frames.standin.append(_piece(fr.standin, crop) if fr.standin != null else null)
 		for b in BANDS:
 			frames["props_%d" % b].append(_piece(fr.bands[b], crop))
 			var kb: Dictionary = fr.keys[b]
@@ -254,6 +263,11 @@ func _export_combo(view: String, st: String) -> Dictionary:
 		var bk: Dictionary = band_key[b]
 		rec["sort_key"] = {"layer": bk.layer, "depth": snappedf(float(bk.depth), 0.0001), "depth_tiles": snappedf(float(bk.depth) / (M.VIEW.x * 4.0), 0.01), "parts": bk.parts}
 		(draw.props as Array).append(rec)
+	var sd := _pack(frames.standin, dir, "standin", view + "_" + st, false)
+	if not sd.is_empty():
+		sd["standin"] = true
+		sd["sort_key"] = {"layer": 99.0, "depth": 1.0e6, "depth_tiles": 1.0e6 / (M.VIEW.x * 4.0), "parts": _standin_prints.size()}
+		(draw.props as Array).append(sd)
 	var org: Vector2 = K.ORG - Vector2(crop.position)
 	return {"draw": draw, "view": {"canvas": [K.CW, K.CH], "crop": [crop.position.x, crop.position.y, crop.size.x, crop.size.y],
 		"origin": [org.x, org.y], "hall": [K.W, K.D]}}
@@ -268,8 +282,14 @@ func _frame(scr, k: int, n: int, cuts: Array) -> Dictionary:
 	spec.hall = func(S: Array) -> void: orig.call(cap)
 	var ground: Image = K.build(spec, float(k) / float(n), SEED).img
 	var t_ground := Time.get_ticks_msec() - t0
+	var is_stand: Array = []
 	for pt in cap:
 		pt["c"] = pt.sum / float(maxi(1, pt.n))
+		is_stand.append(_standin_prints.has(_print(pt)))
+	var base_cap: Array = []
+	for i in cap.size():
+		if not is_stand[i]:
+			base_cap.append(cap[i])
 	if cuts.is_empty():
 		var ds: Array = []
 		for pt in cap:
@@ -281,7 +301,11 @@ func _frame(scr, k: int, n: int, cuts: Array) -> Dictionary:
 	var keys: Array = []
 	for b in BANDS:
 		keys.append({"layer": -1.0e9, "depth": -1.0e9, "parts": 0})
-	for pt in cap:
+	for i in cap.size():
+		if is_stand[i]:
+			band_of.append(-1)
+			continue
+		var pt: Dictionary = cap[i]
 		var d: float = M._depth(pt.c) + float(pt.bias)
 		var b := 0
 		while b < BANDS - 1 and d > float(cuts[b]):
@@ -293,12 +317,13 @@ func _frame(scr, k: int, n: int, cuts: Array) -> Dictionary:
 		kk.parts += 1
 	var w := K.CW
 	var h := K.CH
-	var R: Image = K._render(cap, true, SEED)   # first, as the kit renders it
+	var R_full: Image = K._render(cap, true, SEED)   # first, as the kit renders it
+	var R: Image = R_full if base_cap.size() == cap.size() else K._render(base_cap, true, SEED)
 	var pre: Array = []
 	for b in BANDS:
 		var part: Array = []
 		for i in cap.size():
-			if int(band_of[i]) <= b:
+			if int(band_of[i]) >= 0 and int(band_of[i]) <= b:
 				part.append(cap[i])
 		pre.append((K._render(part, false, SEED) as Image).get_data().to_int32_array())
 	var t_pre := Time.get_ticks_msec() - t0
@@ -339,11 +364,77 @@ func _frame(scr, k: int, n: int, cuts: Array) -> Dictionary:
 			else:
 				o0[i] = v
 	var outs: Array = [o0, o1, o2, o3, o4]
+	var stand = null
+	if base_cap.size() != cap.size():
+		var sp := _standin_split(R_full, R, used.merge(R_full.get_used_rect()))
+		stand = sp.img
+		for i in sp.zero:   # local arrays: an Array element would be a copy
+			shadow[i] = 0
+			o0[i] = 0
+			o1[i] = 0
+			o2[i] = 0
+			o3[i] = 0
+			o4[i] = 0
+		outs = [o0, o1, o2, o3, o4]
 	print("ART2_TIME ground=%d prefix_done=%d split_done=%d" % [t_ground, t_pre, Time.get_ticks_msec() - t0])
 	var bands: Array = []
 	for b in BANDS:
 		bands.append(Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, (outs[b] as PackedInt32Array).to_byte_array()))
-	return {"ground": ground, "shadow": Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, shadow.to_byte_array()), "bands": bands, "keys": keys}
+	return {"ground": ground, "shadow": Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, shadow.to_byte_array()), "bands": bands, "keys": keys, "standin": stand}
+
+
+## The stand-in layer: pixels where the render with the vehicles (full) differs from the one without (base). Composited last it gives `full` back
+## exactly. Under an opaque vehicle pixel the base piece stays (the game shows what stands behind a vehicle that is not there); under a translucent
+## one it is dropped, as the full pixel already holds it: returns {img, zero} with the pixel indices to clear in the base pieces.
+func _standin_split(full: Image, base: Image, used: Rect2i) -> Dictionary:
+	var zero := PackedInt32Array()
+	var w := full.get_width()
+	var af := full.get_data().to_int32_array()
+	var ab := base.get_data().to_int32_array()
+	var st := PackedInt32Array()
+	st.resize(af.size())
+	var lost := 0
+	for y in range(used.position.y, used.end.y):
+		for x in range(used.position.x, used.end.x):
+			var i := y * w + x
+			if af[i] == ab[i]:
+				continue
+			var a := (af[i] >> 24) & 255
+			if a == 0:
+				if ((ab[i] >> 24) & 255) != 0:
+					lost += 1   # a base pixel the vehicles erase: cannot be blended away
+				continue
+			st[i] = af[i]
+			if a < 255:
+				zero.append(i)
+	if lost > 0:
+		print("ART2_STANDIN_WARN %d base pixels vanish under the vehicles" % lost)
+	return {"img": Image.create_from_data(full.get_width(), full.get_height(), false, Image.FORMAT_RGBA8, st.to_byte_array()), "zero": zero}
+
+
+## Fingerprint of a scene part: its layer, bias and geometry (a sprite part: its layer, bias and anchor).
+func _print(pt: Dictionary) -> int:
+	if pt.has("draw"):
+		return [pt.layer, pt.bias, pt.sum].hash()
+	return [pt.layer, pt.bias, pt.n, pt.f, pt.dec].hash()
+
+
+## The fingerprints of every part the stand-in vehicles of this type and view build (STANDINS; none outside the workshop hall). The vehicles are built
+## alone through the generator's own veh(), so the parts are the very ones the hall scene holds.
+func _standin_scan(scr, view: String) -> Dictionary:
+	var out := {}
+	if view != "hall":
+		return out
+	var base = load("res://tools/art/g13_floor_%s.gd" % _type)   # the state scripts extend it; the constants and veh() are its
+	var consts: Dictionary = base.get_script_constant_map()
+	K._T = M.pose(K.ORG, 0.0)   # what K.build sets first; veh() reads it
+	for v in STANDINS.get(_type, []):
+		var only: Array = []
+		base.veh(only, String(v[0]), consts[String(v[1])], float(v[2]))
+		for pt in only:
+			out[_print(pt)] = true
+		print("ART2_STANDIN %s %s: %d parts" % [_type, String(v[0]), only.size()])
+	return out
 
 
 ## The cropped, trimmed piece {img, pos} of a layer image; null when empty.

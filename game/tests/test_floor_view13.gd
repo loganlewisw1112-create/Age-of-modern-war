@@ -106,6 +106,11 @@ func test_rooms_frame_holds_the_hall_and_every_back_room() -> void:
 		for c in _corners([0.0, 0.0, 20.0, 14.0]):
 			check(CONTENT.has_point(v.to_screen(c)), "%s: hall corner on screen" % type)
 		check_eq(fposmod(v.scale.x * 4.0, 1.0), 0.0, "%s: scale on a 0.25 step" % type)
+		# B-129: the largest 0.25 step: the frame fits the content area now and would not at the next step up
+		var fr := Rect2(v.position + r.position * v.scale.x, r.size * v.scale.x)
+		check(CONTENT.encloses(fr), "%s: the whole frame %s fits the content area" % [type, str(fr)])
+		var up: float = v.scale.x + 0.25
+		check(r.size.x * up > CONTENT.size.x or r.size.y * up > CONTENT.size.y, "%s: scale %.2f is the largest step (%.2f would not fit)" % [type, v.scale.x, up])
 		v.free()
 	# the deepest back room stays inside the frame when it reaches DEPTH_MAX behind the wall
 	var deep := Rect2(FFV.rooms_bounds("storage"))
@@ -321,30 +326,116 @@ func test_rooms_button_and_inspect_lines() -> void:
 	check_eq(FloorCard13.floor_lines(off.w, off.e, off.f), [], "G13 off: no line")
 
 
-# ---------------------------------------------------------------- A46 bay stand-ins
-func test_bay_standins_are_cleared_from_workshop_sheets() -> void:
-	check(FFV.bay_standins, "the flag is on")
-	var rects: Array = FFV.standin_rects("workshop", "hall_running/props_1.png")
-	check(rects.size() == 2, "workshop running props_1 has two stand-in rects")
-	check_eq(FFV.standin_rects("workshop", "rooms_running/props_1.png"), rects, "the rooms view shares them")
-	check_eq(FFV.standin_rects("storage", "hall_running/props_1.png"), [], "storage has none")
-	check_eq(FFV.standin_rects("workshop", "hall_running/props_2.png"), [], "a sheet without a vehicle stays whole")
-	var img := Image.create(40, 20, false, Image.FORMAT_RGBA8)
-	img.fill(Color(1, 0, 0, 1))
-	FFV.clear_standins(img, [[5, 5, 10, 10, 0]], Vector2i(20, 20), 2, 2)
-	check(img.get_pixel(6, 6).a == 0.0 and img.get_pixel(26, 6).a == 0.0, "the rect is cleared in every frame cell")
-	check(img.get_pixel(2, 2).a == 1.0 and img.get_pixel(17, 17).a == 1.0, "pixels outside stay")
-	var img2 := Image.create(20, 20, false, Image.FORMAT_RGBA8)
-	img2.fill(Color(0.3, 0.4, 0.3, 1))
-	img2.set_pixel(7, 7, Color(0.9, 0.7, 0.1, 1))
-	FFV.clear_standins(img2, [[5, 5, 10, 10, 1]], Vector2i(20, 20), 1, 1)
-	check(img2.get_pixel(6, 6).a == 0.0 and img2.get_pixel(7, 7).a == 1.0, "keep_yellow leaves crane yellow")
-	FFV.bay_standins = false
-	check_eq(FFV.standin_rects("workshop", "hall_running/props_1.png"), [], "flag off: nothing cleared")
-	FFV.bay_standins = true
+# ---------------------------------------------------------------- A46 / B-128 bay stand-ins
+const WS_DIR := "res://assets/art/g13_floor_workshop/"
+## SHA-256 of frame 0 of the Workshop hall composite WITH the stand-ins, per state: the approved art,
+## taken from a fresh kit build (K.build phase 0, seed 3, cropped to the preview crop) of the approved generators, NOT from the exported assets:
+## .plan/g13/run/tmp/s2-wp11i/kit_hash.gd, evidence/s2/wp11i-kit-hash.log; export check evidence/s2/wp11i-verify-*.log).
+const APPROVED_F0 := {"running": "25c16aec9fdd42cb543749fbf237dfc6a9b8e9a9748042cfe3337ba25d9ba3d3", "emergency": "e77d28b77a36800a16f9ed29dd624c3da1bd1459fa0d4ce1bd734842d42b1f1b", "shutdown": "4ed73b74629ac6d96f1f9400cded4ece67fd75aa91e380b3a87ae06b74e6c336"}
 
 
-func test_layers_decode_off_the_main_thread_and_stand_ins_are_gone() -> void:
+func _sheet_cell0(rec: Dictionary) -> Image:
+	var im := Image.load_from_file(ProjectSettings.globalize_path(WS_DIR + String(rec.file)))
+	im.convert(Image.FORMAT_RGBA8)
+	return im.get_region(Rect2i(0, 0, int(rec.cell[0]), int(rec.cell[1])))
+
+
+## Frame 0 of a hall picture as the manifest composes it (ground, shadow, props in order); the stand-in layer only with `standins`.
+func _composite0(lay: Dictionary, standins: bool) -> Image:
+	var comp := Image.load_from_file(ProjectSettings.globalize_path(WS_DIR + String(lay.ground.file)))
+	comp.convert(Image.FORMAT_RGBA8)
+	var order: Array = [lay.shadow]
+	order.append_array(lay.props)
+	for rec in order:
+		if rec.is_empty() or (bool(rec.get("standin", false)) and not standins):
+			continue
+		var c := _sheet_cell0(rec)
+		comp.blend_rect(c, Rect2i(Vector2i.ZERO, c.get_size()), Vector2i(int(rec.pos[0]), int(rec.pos[1])))
+	return comp
+
+
+func _sha(im: Image) -> String:
+	var hc := HashingContext.new()
+	hc.start(HashingContext.HASH_SHA256)
+	hc.update(im.get_data())
+	return hc.finish().hex_encode()
+
+
+func test_bay_standins_are_their_own_props() -> void:
+	for st in ["running", "emergency", "shutdown"]:
+		var props: Array = FFV.manifest("workshop").draws.hall[st].props
+		var n := 0
+		for i in props.size():
+			if bool(props[i].get("standin", false)):
+				n += 1
+				check_eq(i, props.size() - 1, "%s: the stand-in layer is drawn last" % st)
+				check(String(props[i].file).ends_with("/standin.png"), "%s: its own sheet (%s)" % [st, props[i].file])
+		check_eq(n, 1, "%s: exactly one stand-in layer" % st)
+		for i in props.size() - 1:
+			check(not String(props[i].file).contains("standin"), "%s: props_%d is plain" % [st, i])
+	for type in ["storage", "workshop"]:
+		for mode in ["hall", "rooms"]:
+			for st in ["running", "emergency", "shutdown"]:
+				if type == "workshop" and mode == "hall":
+					continue
+				for p in FFV.manifest(type).draws[mode][st].props:
+					check(not bool(p.get("standin", false)), "%s %s %s: no stand-in layer" % [type, mode, st])
+
+
+func test_no_standin_is_drawn() -> void:
+	FFV.threaded = false
+	FFV._tex.clear()
+	var lay: Dictionary = FFV.manifest("workshop").draws.hall.running
+	var sd := {}
+	var plain := 0
+	for p in lay.props:
+		if bool(p.get("standin", false)):
+			sd = p
+		else:
+			plain += 1
+	check(not sd.is_empty() and FFV.skipped(sd), "the stand-in layer is skipped")
+	var base := 0
+	for key in ["ground", "ground_anim", "shadow"]:
+		base += 1 if lay.get(key, {}).has("file") else 0
+	check_eq(FFV._layer_files(lay).size(), base + plain, "ground, ground_anim (when the picture has one), shadow and the plain props only")
+	check(FFV.ready("workshop", lay), "the picture is ready without it")
+	check(not FFV._tex.has(WS_DIR + String(sd.file)), "the stand-in sheet is never loaded")
+	FFV.show_standins = true
+	check(not FFV.skipped(sd) and FFV._layer_files(lay).has(String(sd.file)), "the flag brings it back")
+	FFV.show_standins = false
+	var ci := Node2D.new()
+	var s := _fixture(true)
+	_full(s.f, "workshop")
+	var items: Array = FFV.prop_items(ci, s.f, "hall", s.w, s.e, 0.0, Color.WHITE)
+	check_eq(items.size(), plain, "the sorted pass gets the plain props only (%d)" % items.size())
+	ci.free()
+	FFV._tex.clear()
+	FFV.threaded = true
+
+
+func test_composite_with_standins_is_the_approved_art() -> void:
+	for st in ["running", "emergency", "shutdown"]:
+		var lay: Dictionary = FFV.manifest("workshop").draws.hall[st]
+		var full := _composite0(lay, true)
+		check_eq(_sha(full), APPROVED_F0[st], "%s: frame 0 with the stand-ins is the approved picture" % st)
+		var bare := _composite0(lay, false)
+		var sd: Dictionary = lay.props[lay.props.size() - 1]
+		var box := Rect2i(int(sd.pos[0]), int(sd.pos[1]), int(sd.cell[0]), int(sd.cell[1]))
+		var inside := 0
+		var outside := 0
+		var da := full.get_data().to_int32_array()
+		var db := bare.get_data().to_int32_array()
+		for i in da.size():
+			if da[i] != db[i]:
+				if box.has_point(Vector2i(i % full.get_width(), i / full.get_width())):
+					inside += 1
+				else:
+					outside += 1
+		check(inside > 1000, "%s: dropping the layer removes the vehicles (%d px)" % [st, inside])
+		check_eq(outside, 0, "%s: and nothing outside the layer's box" % st)
+
+
+func test_layers_decode_off_the_main_thread() -> void:
 	for id in FFV._jobs.values():   # a job an earlier test started must not make the first ask ready
 		WorkerThreadPool.wait_for_task_completion(int(id))
 	FFV._jobs.clear()
@@ -361,8 +452,36 @@ func test_layers_decode_off_the_main_thread_and_stand_ins_are_gone() -> void:
 	check(FFV.ready("workshop", lay), "every layer arrives")
 	var tex: Texture2D = FFV._texture("workshop", "hall_running/props_1.png")
 	check(tex != null, "props_1 is loaded")
-	if tex != null:
-		var img := tex.get_image()
-		check_eq(img.get_pixel(430, 50).a, 0.0, "the baked hull of bay 2 is cleared in frame 0")
-		check(img.get_pixel(0, 0).a == 0.0 or true, "sheet readable")
+	check(not FFV._tex.has(WS_DIR + "hall_running/standin.png"), "the stand-in sheet is not decoded")
 	FFV._tex.clear()
+
+
+# ---------------------------------------------------------------- B-131 the lockdown seal line on a full floor
+const BunkerHud = preload("res://presentation/hud/bunker_hud.gd")
+
+
+func test_sealed_line_follows_the_full_floor_back_rooms() -> void:
+	var s := _fixture(true)
+	_full(s.f, "workshop")
+	var hall := Vector2.ZERO
+	var back := Vector2.ZERO
+	for y in range(-10, 60):
+		for x in range(-10, 60):
+			var p := Vector2(x + 0.5, y + 0.5)
+			var in_back: bool = FT.back_room_at("workshop", Vector2i(x, y)) != ""
+			if hall == Vector2.ZERO and Floor11.in_room(p) and not in_back:
+				hall = p
+			if back == Vector2.ZERO and in_back:
+				back = p
+	check(hall != Vector2.ZERO and back != Vector2.ZERO, "the layout has a hall point the G12 room test claims and a back room point")
+	s.f.lockdown = true
+	for case in [[hall, false], [back, true]]:
+		var u := {"id": 9001, "ufp": case[0], "uorder": {"phase": "blocked", "floor_id": int(s.f.id) + 1}}
+		(s.f.vehicles as Array).append(u)
+		var line := BunkerHud.activity(s.w, s.e, u)
+		check_eq(line.begins_with("Sealed in by the lockdown"), bool(case[1]), "%s point at %s: %s" % ["back room" if bool(case[1]) else "hall", str(case[0]), line])
+		(s.f.vehicles as Array).erase(u)
+	s.f.lockdown = false
+	var u2 := {"id": 9002, "ufp": back, "uorder": {"phase": "blocked", "floor_id": int(s.f.id) + 1}}
+	(s.f.vehicles as Array).append(u2)
+	check(not BunkerHud.activity(s.w, s.e, u2).begins_with("Sealed in"), "no lockdown: never sealed")
