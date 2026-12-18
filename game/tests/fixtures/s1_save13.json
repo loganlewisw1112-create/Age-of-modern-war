@@ -1,0 +1,13 @@
+{
+	"bunkers": [
+		39,
+		61
+	],
+	"hash": "39077dfeb3b1bda20e5eee1a5d73dc87b918a03b84a74faf844908e26bed19c2",
+	"hash_600": "358f648ebe795258be2f35eaef5611657ae99fac5d20741d78a7a225ad8c9a3f",
+	"ifv_in_b": 1,
+	"made_on": "slice 1 close commit 74999cb9 (git archive export)",
+	"phase": "in_link",
+	"tick": 1535,
+	"trips_after": 0
+}
