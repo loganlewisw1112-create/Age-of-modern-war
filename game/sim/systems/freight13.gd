@@ -73,10 +73,9 @@ static func load_max() -> int:
 	return int(carrier_data().get("pallets", PALLETS_MAX)) * pallet_size()
 
 
-## Ticks to load or unload n goods: picking, a pallet at a time (Q7). WP9b adds the staged rule of a full Storage.
-static func load_ticks(_w: SimWorld, _entrance: Dictionary, n: int) -> int:
-	var pallets := ceili(float(maxi(0, n)) / float(pallet_size()))
-	return pallets * int(carrier_data().get("load_ticks_pallet", 20))
+## Ticks to load or unload n goods at this bunker (D9): Stock13's rule, staged with a full Storage, else picking a pallet at a time.
+static func load_ticks(w: SimWorld, entrance: Dictionary, n: int) -> int:
+	return Stock13.load_ticks(w, entrance, n)
 
 
 # ---------------------------------------------------------------- orders and shipments, read side

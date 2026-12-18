@@ -420,6 +420,18 @@ const HALL_BLOCKS := {
 		[15.75, 12.75, 3.75, 1.0]],
 }
 static var _blocked_cache := {}
+## s2-int (wp9b.storage_stair_landing): hall tiles under a HALL_BLOCKS rect that stay walkable ON FOOT because the approved art
+## shows open floor there. The full Storage's high-bay store starts at x 3.75: column 3 beside the main stairs is a 3 m walkway
+## (docs/g13/contact/floors/floor_storage_sheet.png), and the stair landing (3, 10) stands in it. blocked_cells keeps the manifest.
+const STAIR_AISLE := {"storage": [[3, 7], [3, 8], [3, 9], [3, 10], [3, 11], [3, 12], [3, 13]]}
+
+
+## The foot-only tiles of a full floor type kept open beside the main stairs (STAIR_AISLE), [] for a type without them.
+static func stair_aisle(type_id: String) -> Array:
+	var out: Array = []
+	for c in STAIR_AISLE.get(type_id, []):
+		out.append(Vector2i(int(c[0]), int(c[1])))
+	return out
 
 
 ## The blocked hall tiles of a full floor type (a tile any part of which lies under a HALL_BLOCKS rect), sorted by y then x;

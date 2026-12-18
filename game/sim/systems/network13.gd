@@ -365,7 +365,7 @@ static func bay_refusal(w: SimWorld, to: int, portal_floor_id: int, unit: Dictio
 		if Trips13._floor_closed(floor):
 			closed.append(Trips13.floor_closed_words(w, dest, floor))
 			continue
-		best = maxi(best, Floor11.arrival_free(floor) - int(taken.get(int(floor.id), 0)))
+		best = maxi(best, FullFloor13.best_run(floor, int(taken.get(int(floor.id), 0))))   # G13: adjacent bays on a full floor
 	if best >= bays:
 		return ""
 	var free := ("no usable vehicle bay" if not closed.is_empty() else "no free vehicle bay") if best <= 0 \

@@ -125,6 +125,9 @@ static func _blocked_cells(floor: Dictionary) -> Dictionary:
 	if full != "":
 		for c in SimWorld.FullFloor13.hall_blocked(full):
 			out[c] = true
+		for c in SimWorld.FullFloor13.stair_aisle(full):   # A48c: the walkway beside the main stairs is open (on foot only, _grid)
+			if not _stair_cell(c):
+				out.erase(c)
 	elif not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0:
 		for b in BLOCKERS.get(String(room.type), []):
 			for y in range(int(floorf(float(b[1]))), int(ceilf(float(b[1]) + int(b[3])))):
@@ -159,9 +162,32 @@ static func locked(floor: Dictionary) -> bool:
 static func sealed_units(entrance: Dictionary, floor: Dictionary) -> Array:
 	var out: Array = []
 	for unit in (floor.get("vehicles", []) as Array) + U.infantry_on_floor(entrance, int(floor.id)):
-		if unit.has("ufp") and in_room(unit.ufp) and not unit.has("ustair"):
+		if unit.has("ufp") and sealed_in(floor, unit.ufp) and not unit.has("ustair"):
 			out.append(unit)
 	return out
+
+
+## Whether a lockdown of this floor seals point p in: the module room on a G12 floor; on a full floor (A48b: the G12
+## partitions are gone) a back room of the floor's layout (FloorTypes13 back_rooms), whose doors to the hall close.
+static func sealed_in(floor: Dictionary, p: Vector2) -> bool:
+	var full := _full_type(floor)
+	if full == "":
+		return in_room(p)
+	return SimWorld.FullFloor13.FloorTypes13.back_room_at(full, Vector2i(floori(p.x), floori(p.y))) != ""
+
+
+## A48b: a step between the hall and a back room of a full floor of `type` (the door a lockdown closes).
+static func _back_door(type: String, a: Vector2i, b: Vector2i) -> bool:
+	if Works.is_hall(a) == Works.is_hall(b):
+		return false
+	var FT13 = SimWorld.FullFloor13.FloorTypes13
+	return FT13.back_room_at(type, b if Works.is_hall(a) else a) != ""
+
+
+## The hall type of a full floor (or one being fitted out), "" otherwise (G12 partitions apply).
+static func _full_type(floor: Dictionary) -> String:
+	var room: Dictionary = floor.get("room", {})
+	return SimWorld.FullFloor13.hall_type(floor) if room.has("full13") or room.has("up13") else ""
 
 
 ## The walkable map of a floor: the fixed hall plus what the works have dug behind the back walls.
@@ -171,6 +197,12 @@ static func sealed_units(entrance: Dictionary, floor: Dictionary) -> Array:
 ##   foot     dug cells too narrow for vehicles (everything but a wing with a vehicle door)
 static func _grid(floor: Dictionary) -> Dictionary:
 	var g := {"blocked": _blocked_cells(floor), "open": {}, "doors": {}, "foot": {}}
+	var full := _full_type(floor)
+	if full != "":
+		g.hall13 = full   # G13 slice 2: one open hall, no G12 partitions; a lockdown closes the back-room doors (_cross)
+		for c in SimWorld.FullFloor13.stair_aisle(full):   # the walkway the art shows beside the main stairs: on foot only
+			if not _stair_cell(c):
+				g.foot[c] = true
 	for work in floor.get("works", []):
 		var cells: Array = work.cells
 		var rect := Works.rect_of(work)
@@ -194,6 +226,10 @@ static func _grid(floor: Dictionary) -> Dictionary:
 	return g
 
 
+static func _stair_cell(c: Vector2i) -> bool:
+	return STAIRS.has_point(c) or LIFT.has_point(c)
+
+
 static func _enter(g: Dictionary, c: Vector2i, vehicle: bool) -> bool:
 	if not (Works.is_hall(c) or g.open.has(c)) or g.blocked.has(c):
 		return false
@@ -202,7 +238,10 @@ static func _enter(g: Dictionary, c: Vector2i, vehicle: bool) -> bool:
 
 ## Stepping between two neighbouring cells: the module room's partitions, and the hall walls (open only at a door).
 static func _cross(g: Dictionary, a: Vector2i, b: Vector2i, lk: bool) -> bool:
-	if not _edge_open(a, b, lk):
+	if g.has("hall13"):
+		if lk and _back_door(String(g.hall13), a, b):
+			return false
+	elif not _edge_open(a, b, lk):
 		return false
 	if Works.is_hall(a) == Works.is_hall(b):
 		return true
@@ -286,6 +325,8 @@ static func _nearest_open(g: Dictionary, c: Vector2i, vehicle: bool) -> Vector2i
 static func _home(entrance: Dictionary, floor: Dictionary, unit: Dictionary, index: int) -> Vector2:
 	if is_vehicle(entrance, unit):
 		var i: int = (floor.get("vehicles", []) as Array).find(unit)
+		if floor.get("room", {}).has("full13") and SimWorld.FullFloor13.bay_of(floor, unit) >= 0:
+			return SimWorld.FullFloor13.bay_spot(floor, unit)   # G13 (D11): its own bays, a 2-bay vehicle across both
 		var points := bay_points(floor)
 		if i >= points.size():   # the third space is a Workshop Wing's service bay
 			for work in floor.get("works", []):

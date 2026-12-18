@@ -285,7 +285,7 @@ static func borer_workshop(entrance: Dictionary, bays: int = 1) -> Dictionary:
 		if not bool(lift.get("up", true)) and int(lift.floor_id) == int(floor.id):
 			continue
 		if room.get("type") == "workshop" and int(room.get("remaining_ticks", 1)) == 0 \
-				and sector_operational(floor) and bays_used(floor) + SimWorld.UnderstrikeFloor11.reserved_bays(floor) + bays <= SimWorld.UnderstrikeFloor11.arrival_bays(floor):
+				and sector_operational(floor) and SimWorld.FullFloor13.fits(floor, bays):   # G13: a full floor's adjacent bays (G12 count otherwise)
 			return floor
 	return {}
 
@@ -1249,7 +1249,7 @@ static func _lift_reserve(w: SimWorld, entrance: Dictionary) -> bool:
 		best_gap = depth
 	for i in bound:
 		var level: Dictionary = floors[i]
-		if not sector_operational(level) or SimWorld.UnderstrikeFloor11.arrival_bays(level) - bays_used(level) - SimWorld.UnderstrikeFloor11.reserved_bays(level) < load:
+		if not sector_operational(level) or not SimWorld.FullFloor13.fits_units(level, lift.units):   # G13: a full floor's adjacent bays (G12 count otherwise)
 			continue
 		if absf(float(i + 1) - depth) < best_gap:
 			best = i + 1
@@ -1408,7 +1408,7 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 ## G12 (PLAY-01): parks a new vehicle of `def` in a bay on `floor`, as if the workshop had just built it. Practice
 ## setups only. Returns the parked unit, or {} when the floor has no free bay.
 static func park_practice_vehicle(w: SimWorld, entrance: Dictionary, floor: Dictionary, def: String) -> Dictionary:
-	if bays_used(floor) + SimWorld.UnderstrikeFloor11.reserved_bays(floor) + int(Content.unit(def).get("understrike_bays", 1)) > SimWorld.UnderstrikeFloor11.arrival_bays(floor):
+	if not SimWorld.FullFloor13.fits(floor, int(Content.unit(def).get("understrike_bays", 1))):   # G13: a full floor's adjacent bays
 		return {}
 	var id := w.spawn_unit(def, int(entrance.owner), entrance.pos)
 	var unit: Dictionary = w.entities[id]

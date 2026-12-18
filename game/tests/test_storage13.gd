@@ -276,9 +276,10 @@ func test_full_storage_floor_uses_its_own_blocked_cells() -> void:
 	check(blocked.has(Vector2i(8, 8)) and not blocked.has(Vector2i(10, 2)), "small Storage: the G12 BLOCKERS")
 	floor.room.full13 = "storage"
 	blocked = Floor11._blocked_cells(floor)
+	var aisle: Array = FT.stair_aisle("storage")   # A48c: the stair aisle is subtracted in _blocked_cells (one source of blocking)
 	for c in FT.blocked_cells("storage"):
-		if not blocked.has(c):
-			check(false, "full Storage cell %s blocked" % str(c))
+		if blocked.has(c) == aisle.has(c):
+			check(false, "full Storage cell %s: blocked = manifest minus the stair aisle" % str(c))
 			return
 	for c in [Vector2i(12, 8), Vector2i(12, 9), Vector2i(10, 5), Vector2i(15, 5)]:   # shipment staging (dock) and the main aisle stay open
 		check(Floor11.walkable(floor, c), "open: %s" % str(c))

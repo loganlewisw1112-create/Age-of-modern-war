@@ -499,16 +499,28 @@ static func bay_spot(floor: Dictionary, unit: Dictionary) -> Vector2:
 ## True when a vehicle of `size` bays can come onto this floor now (validators: a full floor's adjacent bays, w2). Bays held
 ## for arrivals (net13_reserved) and, with the entrance given, vehicles of this bunker already ordered here count as taken.
 ## A floor without room.full13: G12's count, bays_used + reserved + size <= arrival_bays (U3-39 last clause).
-static func fits(floor: Dictionary, size: int, entrance: Dictionary = {}) -> bool:
+## `skip`: a trip whose own hold (net13_reserved) counts as free (Trips13._pick_bay gives it up first).
+static func fits(floor: Dictionary, size: int, entrance: Dictionary = {}, skip := -1) -> bool:
 	if not floor.get("room", {}).has("full13"):
-		return U.bays_used(floor) + Floor11.reserved_bays(floor) + size <= Floor11.arrival_bays(floor)
+		return U.bays_used(floor) + Floor11.reserved_bays(floor) - int(floor.get("net13_reserved", {}).get(skip, 0)) + size \
+			<= Floor11.arrival_bays(floor)
+	var taken: Array = _held(floor, entrance, skip)
+	if taken.is_empty() and bays(floor) > 0:
+		return false
+	return _first_run(taken, size) >= 0
+
+
+## The bays of a full floor taken by parked vehicles, then by holds (ascending trip id) and this bunker's vehicles ordered here,
+## each in its first adjacent run. [] when a hold finds no run (the floor is over full).
+static func _held(floor: Dictionary, entrance: Dictionary, skip: int) -> Array:
 	var taken: Array = _assign(floor)[1]
 	var held: Array = []
 	var reserved: Dictionary = floor.get("net13_reserved", {})
 	var ids := reserved.keys()
 	ids.sort()
 	for id in ids:
-		held.append(int(reserved[id]))
+		if int(id) != skip:
+			held.append(int(reserved[id]))
 	if not entrance.is_empty():
 		for other in entrance.understrike_floors:
 			if other == floor:
@@ -519,9 +531,60 @@ static func fits(floor: Dictionary, size: int, entrance: Dictionary = {}) -> boo
 	for n in held:
 		var b := _first_run(taken, n)
 		if b < 0:
-			return false
+			return []
 		_mark(taken, b, n)
-	return _first_run(taken, size) >= 0
+	return taken
+
+
+## The lift's unloading check (understrike11 lift arrival): G12 counts one bay a unit; a full floor fits each unit's bays in turn.
+static func fits_units(floor: Dictionary, units: Array) -> bool:
+	if not floor.get("room", {}).has("full13"):
+		return fits(floor, units.size())
+	var taken: Array = _held(floor, {}, -1)
+	if taken.is_empty():
+		return units.is_empty()
+	for unit in units:
+		var b := _first_run(taken, _size(unit))
+		if b < 0:
+			return false
+		_mark(taken, b, _size(unit))
+	return true
+
+
+## The most bays a vehicle can take on this floor now (Network13.bay_refusal): G12's free count without full13, else the longest
+## run of adjacent free bays after the holds, less `taken_here` bays earlier orders of the same press hold.
+static func best_run(floor: Dictionary, taken_here := 0) -> int:
+	if not floor.get("room", {}).has("full13"):
+		return Floor11.arrival_free(floor) - taken_here
+	var taken: Array = _held(floor, {}, -1)
+	if taken_here > 0 and not taken.is_empty():
+		var b := _first_run(taken, taken_here)
+		if b < 0:
+			return 0
+		_mark(taken, b, taken_here)
+	var best := 0
+	var run := 0
+	for t in taken:
+		run = 0 if bool(t) else run + 1
+		best = maxi(best, run)
+	return best
+
+
+## A damaged vehicle on its way to this bunker (D7 send, D11): the floor it should be held on, a workshop with room first.
+## {} = no workshop has room (the caller's own order applies, and queue_for_repair puts it in line).
+static func repair_target(entrance: Dictionary, unit: Dictionary) -> Dictionary:
+	if unit.is_empty() or float(unit.get("hp", 0.0)) >= float(unit.get("max_hp", 0.0)):
+		return {}
+	return repair_floor(entrance, unit)
+
+
+## The D11 queue after a send: a damaged vehicle held anywhere but a workshop joins the nearest full workshop's queue.
+static func queue_for_repair(w: SimWorld, entrance: Dictionary, held_floor: Dictionary, unit: Dictionary) -> void:
+	if unit.is_empty() or float(unit.get("hp", 0.0)) >= float(unit.get("max_hp", 0.0)) or held_floor.get("room", {}).get("type") == "workshop":
+		return
+	var shop := queue_floor(entrance)
+	if not shop.is_empty():
+		queue_repair(w, entrance, shop, unit)
 
 
 ## Where a damaged vehicle of this bunker goes for repair (D11): the first full workshop (ascending index) with free bays for
@@ -576,8 +639,8 @@ static func _exists(w: SimWorld, entrance: Dictionary, id: int) -> bool:
 	if w.entities.has(id) or not Floor11.find_unit(entrance, id).is_empty():
 		return true
 	var trips: Dictionary = w.sys_state.get("network13", {}).get("trips", {})
-	for tid in trips:
-		if int(trips[tid].get("unit", {}).get("id", -1)) == id:
+	for tid in trips:   # unit_id from the send on (trip.unit is filled only in the link)
+		if int(trips[tid].get("unit_id", trips[tid].get("unit", {}).get("id", -1))) == id:
 			return true
 	return false
 
@@ -634,6 +697,11 @@ static func hall_type(floor: Dictionary) -> String:
 	if String(room.get("up13", {}).get("phase", "")) == "fit":
 		return String(room.up13.get("type", ""))
 	return ""
+
+
+## The foot-only walkway a full floor type keeps open beside the main stairs (FloorTypes13.stair_aisle; s2-int).
+static func stair_aisle(type: String) -> Array:
+	return FloorTypes13.stair_aisle(type)
 
 
 ## The blocked hall cells of a full floor type (FloorTypes13.blocked_cells = the ART2 manifest's "blocked").

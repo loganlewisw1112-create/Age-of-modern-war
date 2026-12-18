@@ -156,7 +156,7 @@ static func _signature_cells(w: SimWorld, link: Dictionary) -> Array:
 	var Trips13 = SimWorld.Network13.Trips13
 	for tid in _sorted(trips):
 		var trip: Dictionary = trips[tid]
-		if String(trip.get("phase", "")) in Trips13.LINK_PHASES and Trips13._leg_link(trip) == int(link.id):
+		if String(trip.get("phase", "")) in Trips13.LINK_PHASES and Trips13.link_of(trip) == int(link.id):
 			cells[clampi(int(trip.pos) / 1000, 0, last)] = true
 	var out := cells.keys()
 	out.sort()
@@ -284,7 +284,7 @@ static func _tick_carriers(w: SimWorld, net: Dictionary) -> void:
 		var now := {}
 		for tid in _sorted(net.trips):
 			var trip: Dictionary = net.trips.get(tid, {})
-			if trip.is_empty() or not (String(trip.get("phase", "")) in Trips13.LINK_PHASES) or Trips13._leg_link(trip) != int(lid):
+			if trip.is_empty() or not (String(trip.get("phase", "")) in Trips13.LINK_PHASES) or Trips13.link_of(trip) != int(lid):
 				continue
 			var unit: Dictionary = trip.get("unit", {})
 			if not Trips13.is_carrier(unit) or absi(int(trip.pos) / 1000 - int(rec.cell)) > LOOT_CELLS:
@@ -305,11 +305,7 @@ static func _raid_carrier(w: SimWorld, trip: Dictionary, link: Dictionary, rec: 
 	var raider := int(rec.owner)
 	var unit: Dictionary = trip.unit
 	if String(w.factions[raider].faction_def) == "machine":   # decision 16: destroys, never loots or uses (Q15)
-		var portal: Dictionary = _net(w).portals.get(int(trip.get("portal", -1)), {})
-		var at := _center(link, clampi(int(trip.pos) / 1000, 0, int(link.length)))
-		var was: int = Trips13._in_lk(trip)
-		Trips13._strand(w, trip, at, raider, int(portal.get("bunker", -1)), "The Machine destroyed it in the link.")
-		Trips13._relink(w, trip, was, true)   # link.load drops with the erased trip (D3)
+		Trips13.destroy_in_link(w, trip, raider, "The Machine destroyed it in the link.", Trips13.RAID_CAUSE)   # A43; link.load kept (D3)
 		return true
 	var goods: Dictionary = Trips13.goods_of(unit).duplicate()
 	if goods.is_empty():
@@ -328,6 +324,6 @@ static func _raid_carrier(w: SimWorld, trip: Dictionary, link: Dictionary, rec: 
 		else:
 			continue
 		taken[String(key)] = n
-	Trips13._set_cargo(w, trip, unit, {}, Trips13.passenger_of(unit))   # the cargo is emptied whatever the ledger held (D6: one truth)
+	Trips13.empty_cargo(w, trip)   # the cargo is emptied whatever the ledger held (D6: one truth)
 	w.emit("Network13CargoLooted", {"owners": [fid], "trip_id": int(trip.id), "looter": raider, "goods": taken, "link_id": int(link.id)})
 	return false

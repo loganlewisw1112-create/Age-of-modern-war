@@ -1020,7 +1020,8 @@ static func ended_trip_keys(w: SimWorld, fid: int, keys: Array) -> Array:
 
 ## A cut cause or loss cause in a player's words (B-018): never the raw id.
 static func cause_words(cause: String) -> String:
-	var words := {"cave_in": "cave-in", "damage": "collapse", "network13_stranded": "stranded in a cut link"}
+	var words := {"cave_in": "cave-in", "damage": "collapse", "network13_stranded": "stranded in a cut link",
+		"network13_raided": "destroyed by a raid in the link"}
 	return String(words.get(cause, cause.replace("_", " ")))
 
 

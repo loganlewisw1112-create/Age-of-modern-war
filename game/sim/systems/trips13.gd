@@ -28,6 +28,7 @@ const LEAD_TICKS := 4       # ticks of drive kept as slack at each end of the ri
 const HALF_LEN := {"a_mb_atlas": 2.35, "a_mb_leviathan": 3.7, "ifv": 0.95, "a_mb_delver": 2.2, "a_mb_badger": 1.25, "a_mb_striker": 1.55,
 	"a_mb_watchdog": 1.55, "a_mb_ironclad": 2.2, "a_mb_titan": 2.0, "a_mb_wraith": 1.3, "a_mb_needle": 1.15, "a_mb_viper": 1.15, "a_mb_phantom": 1.8,
 	"mbt": 1.1, "logistics_truck": 0.95, "a_old_tank": 1.0, "a_apc": 0.95, "a_cg_apc": 2.1}
+const RAID_CAUSE := "network13_raided"   # A43: UnitsLost / EntityDestroyed cause of a carrier the Machine destroys in a raided link
 const CAUSE_WORDS := {"cave_in": "cave-in", "damage": "collapse", "sabotage": "sabotage"}
 const TRAPPED_WORDS := "Both ends of the tunnel are in enemy hands."   # A23
 const TRAPPED_ONE_DEAD_WORDS := "One end of the tunnel was destroyed and the other is in enemy hands."   # A24
@@ -366,7 +367,12 @@ static func _bay_spot(floor: Dictionary, i: int) -> Vector2:
 ## The floor of `entrance` a vehicle of `bays` parks on: the arrival portal floor first, then the other floors by depth
 ## (a machine that cannot use the lift: the portal floor only). {} when none has room.
 ## `skip`: a trip whose own hold counts as free (it gives it up first).
-static func _pick_bay(entrance: Dictionary, portal_floor_id: int, bays: int, lift_ok: bool, skip := -1) -> Dictionary:
+## `unit` (D11, D7 send): a damaged vehicle that can ride the lift is held on a workshop with room first (FullFloor13.repair_target).
+static func _pick_bay(entrance: Dictionary, portal_floor_id: int, bays: int, lift_ok: bool, skip := -1, unit := {}) -> Dictionary:
+	if lift_ok and not unit.is_empty():
+		var shop: Dictionary = SimWorld.FullFloor13.repair_target(entrance, unit)
+		if not shop.is_empty() and not shop.has("raid") and SimWorld.FullFloor13.fits(shop, bays, {}, skip):
+			return shop
 	var order: Array = []
 	var first := U._floor(entrance, portal_floor_id)
 	if not first.is_empty():
@@ -378,14 +384,14 @@ static func _pick_bay(entrance: Dictionary, portal_floor_id: int, bays: int, lif
 	for floor in order:
 		if not U.sector_operational(floor) or floor.has("raid"):
 			continue
-		if U.bays_used(floor) + Floor11.reserved_bays(floor) - int(floor.get("net13_reserved", {}).get(skip, 0)) + bays <= Floor11.arrival_bays(floor):
+		if SimWorld.FullFloor13.fits(floor, bays, {}, skip):   # G13: a full floor's adjacent bays (G12 count otherwise)
 			return floor
 	return {}
 
 
 ## Hold `bays` on `floor` for this trip. Refuses (false) unless the bays are really free (A6).
 static func _reserve(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: Dictionary, bays: int) -> bool:
-	if U.bays_used(floor) + Floor11.reserved_bays(floor) + bays > Floor11.arrival_bays(floor):
+	if not SimWorld.FullFloor13.fits(floor, bays):
 		return false
 	if not floor.has("net13_reserved"):
 		floor.net13_reserved = {}
@@ -421,8 +427,12 @@ static func _ensure_bay(w: SimWorld, trip: Dictionary, unit: Dictionary, here: i
 	if not r.is_empty() and int(r.entrance) == int(trip.to) and (_lift_ok(unit) or int(r.floor_id) == arrive_floor):
 		return true
 	_release(w, trip)
-	var floor := _pick_bay(dest, arrive_floor, _bays(unit), _lift_ok(unit))
-	return not floor.is_empty() and _reserve(w, trip, dest, floor, _bays(unit))
+	var floor := _pick_bay(dest, arrive_floor, _bays(unit), _lift_ok(unit), -1, unit)
+	if floor.is_empty() or not _reserve(w, trip, dest, floor, _bays(unit)):
+		return false
+	if _lift_ok(unit):
+		SimWorld.FullFloor13.queue_for_repair(w, dest, floor, unit)   # D11: workshops full -> the full workshop's queue
+	return true
 
 
 # ---------------------------------------------------------------- commands (C5, A10, R11)
@@ -595,7 +605,7 @@ static func _clear_after_cancel(w: SimWorld, trip: Dictionary, entrance: Diction
 static func _drive_on(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit: Dictionary) -> void:
 	var floor := Floor11.floor_of(entrance, unit) if not unit.is_empty() else {}
 	if floor.is_empty() or _home_floor(trip, int(floor.id)) == int(floor.id) \
-			or _staying_bays(floor) + Floor11.reserved_bays(floor) <= Floor11.arrival_bays(floor):
+			or not _over_full(floor):
 		return
 	var order: Array = []
 	var home := U._floor(entrance, _home_floor(trip, -1))
@@ -605,7 +615,7 @@ static func _drive_on(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit:
 		if int(f.id) != _home_floor(trip, -1) and int(f.id) != int(floor.id):
 			order.append(f)
 	for to in order:
-		if U.sector_operational(to) and not to.has("raid") and U.bays_used(to) + Floor11.reserved_bays(to) + _bays(unit) <= Floor11.arrival_bays(to):
+		if U.sector_operational(to) and not to.has("raid") and SimWorld.FullFloor13.fits(to, _bays(unit)):
 			var i := (to.get("vehicles", []) as Array).size()
 			unit.uorder = {"type": "move", "floor_id": int(to.id), "target": _bay_spot(to, i),
 				"path": [], "phase": "plan", "net13_clear": int(trip.portal)}
@@ -708,7 +718,7 @@ static func _stage_clear(grid: Dictionary, at: Vector2, radius: float, out: Vect
 			if near.distance_to(at) < r and not Floor11._enter(grid, Vector2i(cx, cy), true):
 				return false
 	var room := Floor11.ROOM
-	for seg in [[Vector2(room.position), Vector2(Floor11.W, room.position.y)], [Vector2(room.position), Vector2(room.position.x, Floor11.D)]]:
+	for seg in ([] if grid.has("hall13") else [[Vector2(room.position), Vector2(Floor11.W, room.position.y)], [Vector2(room.position), Vector2(room.position.x, Floor11.D)]]):
 		if Geometry2D.get_closest_point_to_segment(at, seg[0], seg[1]).distance_to(at) < r:
 			return false
 	var wait := Vector2(clampf(at.x, Floor11.LIFT_LANDING.x, Floor11.LIFT_LANDING.x + WAIT_ZONE.x),
@@ -836,7 +846,8 @@ const TRAFFIC := [LANE_WAIT, BORER_WAIT, HALL_WAIT_PORTAL, MOUTH_WAIT, HALL_WAIT
 ## A27: the Trips13 functions that write nothing. Presentation calls no other (test_trips13 checks every call in presentation/).
 const PURE := ["emerge_block", "find_route", "portal_zone", "exit_angle", "half_len", "run_tiles", "drive_ticks", "turn_rate", "body_radius",
 	"stage_clear", "approach_point", "path_gap", "trapped", "trapped_reason", "floor_closed_words", "_floor_closed", "_lane_busy", "_hall_busy",
-	"_bays", "_lift_ok", "_end_at", "_last_portal", "_lane_count", "is_carrier", "goods_of", "passenger_of", "home_of", "carrier_at"]
+	"_bays", "_lift_ok", "_end_at", "_last_portal", "_lane_count", "is_carrier", "goods_of", "passenger_of", "home_of", "carrier_at",
+	"link_of"]
 
 
 ## Shortest distance between two paths (polylines; a single point is a path too). 0 when they cross.
@@ -1802,6 +1813,14 @@ static func _staying_bays(floor: Dictionary) -> int:
 	return n
 
 
+## The floor holds more than it has room for: G12's count of the vehicles staying here plus the holds over its arrival bays;
+## a full floor (A48d) when its holds no longer fit in adjacent free bays after the parked vehicles (FullFloor13.fits).
+static func _over_full(floor: Dictionary) -> bool:
+	if floor.get("room", {}).has("full13"):
+		return not SimWorld.FullFloor13.fits(floor, 0)
+	return _staying_bays(floor) + Floor11.reserved_bays(floor) > Floor11.arrival_bays(floor)
+
+
 ## The trip's hold in this bunker is still good: its floor works, fits a no-lift machine and is not over full with it (the hold was taken by
 ## something that ignores it).
 static func _hold_ok(trip: Dictionary, entrance: Dictionary, floor: Dictionary) -> bool:
@@ -1811,7 +1830,7 @@ static func _hold_ok(trip: Dictionary, entrance: Dictionary, floor: Dictionary) 
 	var held := U._floor(entrance, int(r.floor_id))
 	return not held.is_empty() and U.sector_operational(held) and not held.has("raid") \
 		and (_lift_ok(trip.unit) or int(held.id) == int(floor.id)) \
-		and _staying_bays(held) + Floor11.reserved_bays(held) <= Floor11.arrival_bays(held)
+		and not _over_full(held)
 
 
 static func _arrive_plan(trip: Dictionary, entrance: Dictionary, floor: Dictionary, plan: Dictionary) -> Dictionary:
@@ -1826,7 +1845,7 @@ static func _arrive(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: 
 	var unit: Dictionary = trip.unit
 	if not _hold_ok(trip, entrance, floor):
 		_release(w, trip)
-		var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit))
+		var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit), -1, unit)
 		if bay.is_empty() or not _reserve(w, trip, entrance, bay, _bays(unit)):
 			trip.portal = end
 			trip.phase = "at_portal"
@@ -2161,24 +2180,50 @@ static func _link_gone(w: SimWorld, trip: Dictionary) -> void:
 	_settle(w, trip)
 
 
+## A43: an enemy destroys a trip's vehicle (and what it carries) inside its link, at the cell it stands on; one Network13UnitsLost
+## naming `cause`, link.load kept (D3). Raids13 calls this, never the private functions below.
+static func destroy_in_link(w: SimWorld, trip: Dictionary, killer: int, why: String, cause: String) -> void:
+	var net := _net(w)
+	var link: Dictionary = net.links.get(_leg_link(trip), {})
+	var route: Array = link.get("route", [])
+	var at: Vector2 = trip.get("unit", {}).get("pos", Vector2.ZERO)
+	if not route.is_empty():
+		at = Vector2(route[clampi(int(trip.get("pos", 0)) / 1000, 0, route.size() - 1)]) + Vector2(0.5, 0.5)
+	var portal: Dictionary = net.portals.get(int(trip.get("portal", -1)), {})
+	var was := _in_lk(trip)
+	_strand(w, trip, at, killer, int(portal.get("bunker", -1)), why, cause)
+	_relink(w, trip, was, true)
+
+
+## A43: empties a carrier's goods in its link (Human B looting) and keeps its passenger. The ledger is the caller's.
+static func empty_cargo(w: SimWorld, trip: Dictionary) -> void:
+	var unit: Dictionary = trip.get("unit", {})
+	_set_cargo(w, trip, unit, {}, passenger_of(unit))
+
+
+## A43: the link a trip is counted in now, or -1 (read-only).
+static func link_of(trip: Dictionary) -> int:
+	return _leg_link(trip)
+
+
 ## C7 stranded rule: the unit comes back to the world at `pos` and is destroyed; one Network13UnitsLost.
-static func _strand(w: SimWorld, trip: Dictionary, pos: Vector2, killer: int, building_id: int, why := "") -> void:
+static func _strand(w: SimWorld, trip: Dictionary, pos: Vector2, killer: int, building_id: int, why := "", cause := "network13_stranded") -> void:
 	var unit: Dictionary = trip.unit
 	var name := _unit_name(unit)
 	var count := 1 + _cargo_count(unit)
 	trip.unit = {}
 	_release(w, trip)
 	_net(w).trips.erase(int(trip.id))
-	_wreck(w, trip, unit, pos, killer, building_id, "network13_stranded")
+	_wreck(w, trip, unit, pos, killer, building_id, cause)
 	_job_event(w, trip, "failed")
 	unit.erase("uorder")
 	unit.pos = pos
 	w.entities[int(unit.id)] = unit
 	w.cache.erase("sim_index")
-	w.destroy(int(unit.id), "network13_stranded", killer)
+	w.destroy(int(unit.id), cause, killer)
 	Transport._invalidate(w)
 	w.emit("Network13UnitsLost", {"building_id": building_id, "trip_id": int(trip.id), "count": count,
-		"cause": "network13_stranded", "goods_lost": trip.get("lost", {})})
+		"cause": cause, "goods_lost": trip.get("lost", {})})
 	w.emit("Network13TripEnded", {"building_id": building_id, "trip_id": int(trip.id), "result": "lost",
 		"reason": ("Lost in the link: %s. Both ends were destroyed." % name) if why == "" else ("Lost in the link: %s. %s" % [name, why])})
 
@@ -2484,7 +2529,7 @@ static func _boarding(w: SimWorld, vid: int) -> bool:
 
 static func _bay_free(floor: Dictionary, unit: Dictionary) -> bool:
 	return U.sector_operational(floor) and not floor.has("raid") \
-		and U.bays_used(floor) + Floor11.reserved_bays(floor) + _bays(unit) <= Floor11.arrival_bays(floor)
+		and SimWorld.FullFloor13.fits(floor, _bays(unit))
 
 
 static func _load_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
