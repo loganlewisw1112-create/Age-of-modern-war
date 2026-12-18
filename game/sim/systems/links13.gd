@@ -645,14 +645,15 @@ static func cut(w: SimWorld, link_id: int, cause: String, at := -1) -> String:
 	if String(link.state) != "open":
 		return "This link is not open."
 	var where := int(link.length) / 2 if at < 0 else clampi(at, 0, int(link.length))
-	link.state = "collapsed" if cause == "damage" else "blocked"
+	link.state = "collapsed" if cause == "damage" else "blocked"   # "cave_in" and "sabotage" (Raids13, D12) block; crews can clear it
 	link.cut = {"at": where, "cause": cause, "tick": w.tick}
 	w.emit("Network13LinkCut", {"link_id": link_id, "cause": cause, "state": link.state, "at": where})
 	SimWorld.Network13.Trips13.on_cut(w, link, where)
 	return ""
 
 
-## Lined links floor hp at 1; an unlined open link is cut ("damage", so collapsed) at hp <= 0 (C6).
+## Lined links floor hp at 1; an unlined open link is cut ("damage", so collapsed) at hp <= 0 (C6). Raids13 hits with cause
+## "sabotage" (D12): a lined link never drops below 1 hp; a blocked unlined one kept under attack collapses at 0 (R14).
 static func damage(w: SimWorld, link_id: int, amount: int, _cause: String) -> void:
 	if not w.sys_state.has(KEY):
 		return
