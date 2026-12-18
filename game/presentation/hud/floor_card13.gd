@@ -1,0 +1,113 @@
+extends RefCounted
+## G13 slice 2: the full-floor part of the floor card. hud.gd calls `build(hud, e, floor)` once; the Stock, carrier and upgrade buttons are
+## FreightPage13's. WP11b: the Back Rooms / Hall button (SHIFT+R, D14: changes UnderFloorView.view_mode only, no sim command) and the inspect lines
+## of a full floor, an upgrading floor and a carrier (bunker_hud.gd calls `floor_lines`, `carrier_line`, `queue_line`). Every number comes from the sim's constants.
+
+const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
+const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
+const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
+const Network13 = preload("res://sim/systems/network13.gd")
+const Stock13 = preload("res://sim/systems/stock13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
+
+const KEY := "SHIFT+R"
+const WAIT_FIT := "The rooms behind the walls are drawn once the fit-out is done."
+
+
+## Shown on a full floor, or one being upgraded (D14).
+static func has_rooms_button(floor: Dictionary) -> bool:
+	var room: Dictionary = floor.get("room", {})
+	return room.has("full13") or room.has("up13")
+
+
+static func rooms_title(view_mode: String) -> String:
+	return "Hall" if view_mode == "rooms" else "Back Rooms"
+
+
+static func rooms_tip(view_mode: String) -> String:
+	return "Back to the hall." if view_mode == "rooms" else "Show the rooms behind the walls."
+
+
+## The view's mode ("hall" for anything without one).
+static func mode_of(fv) -> String:
+	var m = fv.get("view_mode") if fv != null else null
+	return "hall" if m == null else String(m)
+
+
+static func build(hud, _e: Dictionary, floor: Dictionary) -> void:
+	var w: SimWorld = hud._world()
+	if w == null or not Network13.plays(w, hud._pf()) or not has_rooms_button(floor):
+		return
+	var fv = hud.bunker.floor_view() if hud.bunker.active else null
+	var mode := mode_of(fv)
+	var finished: bool = floor.room.has("full13")
+	FreightPage13._btn(hud, rooms_title(mode), "Sh+R", KEY, rooms_tip(mode), func():
+		if fv != null and fv.get("view_mode") != null:   # a view without the mode (a test stub) has nothing to switch
+			fv.view_mode = "hall" if mode_of(fv) == "rooms" else "rooms"
+		FreightPage13._refresh(hud), {}, "" if finished else WAIT_FIT)
+
+
+## Inspector lines of the viewed floor when it is a full floor or being upgraded; [] for a G12 floor or with G13 off.
+static func floor_lines(w: SimWorld, e: Dictionary, floor: Dictionary) -> Array:
+	var out: Array = []
+	if w == null or not Network13.plays(w, int(e.get("owner", -1))):
+		return out
+	var room: Dictionary = floor.get("room", {})
+	var type := String(room.get("full13", ""))
+	if type != "":
+		var name := String(FloorTypes13.TYPES[type].get("name", type)) if FloorTypes13.TYPES.has(type) else type
+		out.append("Full %s  ·  %s" % [name, state_words(FullFloor13.look_state(floor, w, e))])
+		if type == "workshop":
+			var waiting := (room.get("queue13", []) as Array).size()
+			out.append("%d repair bays  ·  repairs at %d %%%s" % [FullFloor13.bays(floor), FullFloor13.repair_mult(floor), "  ·  %d waiting" % waiting if waiting > 0 else ""])
+		elif type == "storage":
+			out.append("Holds up to %d of each good  ·  load a carrier on the portal floor" % Stock13.CAP_FULL)
+		var rooms: Array = FloorTypes13.TYPES.get(type, {}).get("back_rooms", [])
+		if not rooms.is_empty():
+			out.append("%d back rooms behind the walls  ·  %s shows them" % [rooms.size(), KEY.replace("SHIFT+", "Shift+")])
+	var up: Dictionary = room.get("up13", {})
+	if not up.is_empty():
+		var phase := FullFloor13.stage_name(floor)
+		out.append("Upgrade to a full %s: %s %d %%%s" % [String(up.get("type", "")), "digging the back rooms" if phase == "dig" else "fitting it out",
+			FullFloor13.progress(floor), "  ·  " + String(up.reason) if String(up.get("reason", "")) != "" else ""])
+	return out
+
+
+static func state_words(state: String) -> String:
+	match state:
+		"emergency":
+			return "emergency (raid or repairs under way)"
+		"shutdown":
+			return "shut down"
+	return "running"
+
+
+## "Dray · 6 pallets fuel · to Bunker 2 · <reason>" / "Dray · carrying MB APC" (D14); "" for a unit that is not a carrier.
+static func carrier_line(w: SimWorld, unit: Dictionary) -> String:
+	if w == null or not Trips13.is_carrier(unit):
+		return ""
+	var name := String(Content.unit(String(unit.def)).get("name", unit.def))
+	var parts: Array = [name]
+	var passenger := Trips13.passenger_of(unit)
+	if not passenger.is_empty():
+		parts.append("carrying %s" % String(Content.unit(String(passenger.def)).get("name", passenger.def)))
+	var goods := Trips13.goods_of(unit)
+	if not goods.is_empty():
+		var keys: Array = goods.keys()
+		keys.sort()
+		parts.append(", ".join(keys.map(func(k): return "%d %s" % [int(goods[k]), String(k).replace("_", " ")])))
+	var trip := Network13.trip_of(w, int(unit.id))
+	if not trip.is_empty():
+		parts.append("to %s" % Network13.bunker_name(w, int(trip.get("to", -1))))
+		if String(trip.get("reason", "")) != "":
+			parts.append(String(trip.reason))
+	return "  ·  ".join(parts)
+
+
+## The repair queue line of a vehicle waiting for a bay ("" when it is not queued).
+static func queue_line(floors: Array, unit_id: int) -> String:
+	for floor in floors:
+		var t := FullFloor13.queue_text(floor, unit_id)
+		if t != "":
+			return t
+	return ""

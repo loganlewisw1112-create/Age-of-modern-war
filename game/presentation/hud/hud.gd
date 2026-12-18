@@ -7,6 +7,9 @@ signal menu_requested
 
 const HT = preload("res://presentation/hud/hud_theme.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")  # G13 NET-03 / LOG-01: Network page, link and trip orders
+const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")  # G13 slice 2: Stock page, carrier and upgrade buttons
+const Content13 = preload("res://sim/systems/content13.gd")
+const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")  # G13 slice 2: full-floor part of the floor card (WP11b)
 const T12Hud = preload("res://presentation/hud/timber12_hud.gd")  # G12 close-out (wood12u): timber with land use on
 const F12Hud = preload("res://presentation/hud/food12_hud.gd")  # G12 close-out (food12): food with land use on
 const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
@@ -568,6 +571,10 @@ func _fit_card() -> void:
 		if _btn_need(f, cand) <= bh:
 			fs = cand
 			break
+	var one_line: Array = []   # B-126: the slice 2 buttons are one text line: a long one takes a smaller font (to 11) before it wraps
+	for rec in _card_buttons:
+		if rec.get("s2", false) and is_instance_valid(rec.btn):
+			one_line.append(rec.btn)
 	var icons := bh >= 60.0   # short buttons give the icon's width to the text
 	_card_grid.columns = mini(cols, count)
 	for c in _card_grid.get_children():
@@ -575,12 +582,27 @@ func _fit_card() -> void:
 			var b := c as Button
 			b.custom_minimum_size = Vector2(bw, bh)
 			b.add_theme_font_size_override("font_size", fs)
+			if one_line.has(b):
+				_shrink_to_one_line(b, bw, fs)
 			b.add_theme_constant_override("icon_max_width", clampi(int(bh * 0.4), 14, 24))
 			if b.icon != null and not icons:
 				b.set_meta("ui5_icon", b.icon)
 				b.icon = null
 			elif icons and b.icon == null and b.has_meta("ui5_icon"):
 				b.icon = b.get_meta("ui5_icon")
+
+
+## B-126: the largest font size from `fs` down to 11 at which the button's text fits its width on one line.
+func _shrink_to_one_line(b: Button, bw: float, fs: int) -> void:
+	var th: Theme = layer.root.theme if layer != null and layer.root != null and layer.root.theme != null else null
+	var f: Font = th.get_font("font", "Button") if th != null else b.get_theme_font("font")
+	if f == null:
+		f = UiKit.font(false)
+	var room := bw - (th.get_stylebox("normal", "Button") if th != null else b.get_theme_stylebox("normal")).get_minimum_size().x
+	for size in range(fs, 10, -1):
+		b.add_theme_font_size_override("font_size", size)
+		if f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= room:
+			return
 
 
 ## Height a card button needs for 3 text lines (wrapped name + cost) at font size fs (conservative).
@@ -1004,6 +1026,10 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 	var sig := mode + ":" + ",".join(id_strs) + cardbar.sig(mode)   # G7 CARDBAR8: facility card set + tab
 	if mode == "bunker":
 		sig += bunker.sig()   # G11.1: floor, module and bunker selection
+		if bunker.page == "stock":
+			sig += FreightPage13.stock_sig(self, w, ents[0])   # G13: the Stock page's rows and picks
+		else:
+			sig += FreightPage13.floor_sig(w, ents[0], ents[0].understrike_floors[_us_index(ents[0].understrike_floors)] if not ents[0].get("understrike_floors", []).is_empty() else {})
 	var qsig := ""
 	if mode == "building":
 		var items: Array = []
@@ -1031,6 +1057,7 @@ func _clear_card() -> void:
 	_card_page = 0
 	g4b_cmd.reset()
 	_hotkeys.clear()
+	hotkey_clashes.clear()
 	_hover_btn = null
 	for c in _card_grid.get_children():
 		_card_grid.remove_child(c)
@@ -1124,6 +1151,9 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == "network" and SimWorld.Network13.plays(_world(), _pf()):   # G13 NET-03
 		NetworkPage13.build(self, e)
 		return
+	if bunker.page == "stock" and SimWorld.Network13.plays(_world(), _pf()):   # G13 LOG-01c
+		FreightPage13.build(self, e)
+		return
 	var floors: Array = e.get("understrike_floors", [])
 	var index := mini(bunker.floor_index(), floors.size() - 1)
 	var room: Dictionary = floors[index].get("room", {}) if index >= 0 else {}
@@ -1149,6 +1179,8 @@ func _build_bunker_card(e: Dictionary) -> void:
 	_card_buttons.append({"btn": site, "kind": "understrike_pick_site"})
 	if SimWorld.Network13.plays(_world(), _pf()):   # G13: Network, Connect, Resume, Line, Reopen, Send, Cancel Trip (C14)
 		NetworkPage13.add_floor_buttons(self, e)
+		FreightPage13.add_floor_buttons(self, e)   # G13 slice 2: Stock, carrier, upgrade buttons
+		FloorCard13.build(self, e, floors[index] if index >= 0 else {})
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
 	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
@@ -1195,6 +1227,9 @@ func _build_borers_card(e: Dictionary) -> void:
 	for recipe in Content.building(String(e.def)).get("produces", []):
 		if SimWorld.Understrike11.is_borer_recipe(String(recipe)):
 			_add_understrike_action(bid, "queue_unit", String(Content.production(recipe).name), {"item": recipe}, String(recipe))
+	for recipe in Content13.unlocks(_world(), String(e.def)):   # G13 slice 2: the Dray carrier is built where the borers are
+		if Content13.is_carrier_recipe(String(recipe)) and SimWorld.Network13.plays(_world(), _pf()):
+			_add_understrike_action(bid, "queue_unit", String(Content.production(recipe).name), {"item": recipe}, String(Content.production(recipe).spawns[0]))
 	var back := _card_button("Back", "floor controls", "N", "")
 	back.pressed.connect(bunker.set_page.bind(self, "floor"))
 	_register_hotkey("N", back)
@@ -1572,8 +1607,18 @@ func _on_card_hover(b: Button, inside: bool) -> void:
 		_hover_btn = null
 
 
+## G13: a key two buttons of one card claim is recorded here (the later one wins, as before): a test reads it, nothing is silent.
+var hotkey_clashes: Array = []
+
+
 func _register_hotkey(key: String, btn: Button) -> void:
 	if key != "":
+		var named := {",": "COMMA", ".": "PERIOD"}   # OS.get_keycode_string names, as hotkeys.event_key reads them
+		if named.has(key):
+			_hotkeys[key] = btn   # the G12 spelling stays an alias (test_orders13 reads it); a real key press reads the name
+			key = named[key]
+		if _hotkeys.has(key.to_upper()) and _hotkeys[key.to_upper()] != btn and is_instance_valid(_hotkeys[key.to_upper()]):
+			hotkey_clashes.append(key.to_upper())
 		_hotkeys[key.to_upper()] = btn
 
 
@@ -1603,6 +1648,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 				btn.text = "[done] " + G3bData.project_name(String(rec.project), G3.faction_def(w, pf))
 		elif kind == "ui6a":
 			reason = w.preview_command(rec.cmd) if rec.has("cmd") else ""
+			if reason == "":
+				reason = String(rec.get("why", ""))   # `why`: a button's own reason when the sim has none (G13)
 			tip = String(rec.get("tip", ""))
 		elif kind == "understrike":
 			var floors: Array = ents[0].get("understrike_floors", [])
@@ -1867,6 +1914,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 		for rec in _card_buttons:
 			if rec.btn == _hover_btn and String(rec.get("reason", "")) != "":
 				hint = String(rec.reason)
+			elif rec.btn == _hover_btn and String(rec.get("note", "")) != "":
+				hint = String(rec.note)   # G13: what the order does that the button cannot say (a full Storage parks no vehicles)
 	if hint == "":
 		hint = g2_cmd.hint()
 	if hint == "":
@@ -1964,34 +2013,51 @@ func _set_speed(s: float) -> void:
 
 
 # ------------------------------------------------------------------ input
+func _fire_card_key(key: String) -> bool:
+	var btn: Button = _hotkeys.get(key, null)
+	if btn == null or not is_instance_valid(btn):
+		return false
+	if btn.disabled:
+		for rec in _card_buttons:
+			if rec.btn == btn and String(rec.get("reason", "")) != "":
+				_push_alert(String(rec.reason), HT.RED)
+	else:
+		btn.pressed.emit()
+	_handled()
+	return true
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var k: InputEventKey = event
 	if k.ctrl_pressed or k.alt_pressed or k.meta_pressed:
 		return
+	if bunker.active and k.keycode in [KEY_PERIOD, KEY_COMMA] and _hotkeys.has(preload("res://presentation/ui5/panels/hotkeys.gd").event_key(k, _hotkeys)):
+		if _fire_card_key(preload("res://presentation/ui5/panels/hotkeys.gd").event_key(k, _hotkeys)):   # G13: Keep +/-: the card's key beats Next idle worker
+			return
 	if extras.on_key(k):
-		get_viewport().set_input_as_handled()
+		_handled()
 		return
 	if ops7 != null and ops7.on_key(k):   # G7 OPSUI7 CR 1401: ops room toggle (F4) / Esc closes
-		get_viewport().set_input_as_handled()
+		_handled()
 		return
 	if teams.on_key(k) or cmd_layer.on_key(k):   # G6.1 (SQUAD61 Teams F2 / PLAN61 command mode)
-		get_viewport().set_input_as_handled()
+		_handled()
 		return
 	if ui6a.on_key(k):   # G6 (UI6a): Esc closes an open G6 panel first
-		get_viewport().set_input_as_handled()
+		_handled()
 		return
 	if k.keycode == KEY_SPACE and not _bunker_jump.is_empty() and Time.get_ticks_msec() - int(_bunker_jump.at) < 20000:
 		var sw = _bunker_switch()   # G11.1: jump to the floor of the latest bunker alert
 		if sw != null:
 			sw.jump_to(int(_bunker_jump.building_id), int(_bunker_jump.floor_id))
 			_bunker_jump = {}
-			get_viewport().set_input_as_handled()
+			_handled()
 			return
 	if k.keycode == KEY_P:
 		_set_paused(not bool(mv.get("paused")))
-		get_viewport().set_input_as_handled()
+		_handled()
 		return
 	var key: String = preload("res://presentation/ui5/panels/hotkeys.gd").event_key(k, _hotkeys)  # G7 SQUAD7 CR seq 249: Shift chords (casualty keys)
 	if _hotkeys.has(key):
@@ -2003,7 +2069,15 @@ func _unhandled_input(event: InputEvent) -> void:
 						_push_alert(String(rec.reason), HT.RED)
 			else:
 				btn.pressed.emit()
-			get_viewport().set_input_as_handled()
+			if get_viewport() != null:   # a card built outside the tree (headless tests) has no viewport
+				_handled()
+
+
+
+## A guarded set_input_as_handled: a card built outside the tree (headless tests) has no viewport.
+func _handled() -> void:
+	if get_viewport() != null:
+		get_viewport().set_input_as_handled()
 
 
 # ------------------------------------------------------------------ alerts
@@ -2268,6 +2342,9 @@ func _g13_alert(w: SimWorld, ev: Dictionary) -> void:
 		showing.append(String(line.get("key", "")))
 	var a := NetworkPage13.alert(w, ev, _pf(), showing)
 	if a.is_empty():
+		return
+	if bool(a.get("drop", false)):   # G13: the order is met again: its plan line goes
+		_alerts = _alerts.filter(func(line): return String(line.get("key", "")) != String(a.key))
 		return
 	_push_alert(String(a.text), {"red": HT.RED, "green": HT.GREEN}.get(String(a.color), HT.YELLOW), null, String(a.key), bool(a.get("quiet", false)))
 	if int(a.building_id) >= 0 and int(a.floor_id) >= 0:

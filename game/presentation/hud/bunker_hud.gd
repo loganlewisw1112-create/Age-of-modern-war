@@ -12,6 +12,7 @@ const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
+const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
 
@@ -77,10 +78,13 @@ func sig() -> String:
 	var tool: Dictionary = fv.plan_mode if fv != null else {}
 	var b: Dictionary = floor.get("blockage", {})
 	var above: bool = floor_index() > 0 and (entrance().get("understrike_floors", [])[floor_index() - 1] as Dictionary).has("blockage")
-	var g13 := ""   # G13: the Network page rows, or the floor card's link and trip buttons (empty with G13 off)
+	var vm := ""
+	if fv != null:
+		vm = FloorCard13.mode_of(fv) + str(floor.get("room", {}).has("full13")) + String(floor.get("room", {}).get("up13", {}).get("phase", ""))   # Back Rooms / Hall button
+	var g13 := vm   # G13: the Network page rows, or the floor card's link and trip buttons (empty with G13 off)
 	var gw: SimWorld = hud_world()
 	if gw != null:
-		g13 = NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else NetworkPage13.floor_sig(gw, entrance(), floor)
+		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else NetworkPage13.floor_sig(gw, entrance(), floor))
 	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
 		str(int(room.get("remaining_ticks", 0)) > 0), page, String(tool.get("kind", "")) + String(tool.get("template", "")),
 		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above), g13]
@@ -221,6 +225,10 @@ func inspect(hud, w: SimWorld) -> void:
 		hud._insp_name.text = "%s  (B%d)" % [String(d.get("name", u.def)), depth]
 		info += "
 " + activity(w, e, u)
+		for extra in [FloorCard13.carrier_line(w, u), FloorCard13.queue_line(e.get("understrike_floors", []), int(u.id))]:   # G13: carrier load, repair queue
+			if extra != "":
+				info += "
+" + extra
 		var room: Dictionary = home.get("room", {})
 		if (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp):
 			if room.get("type", "") == "workshop" and int(room.get("remaining_ticks", 0)) == 0:
@@ -297,6 +305,7 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 			lines.append("Clearing the main stairs to B%d  ·  %ds" % [index + 2, ceili(int(bl.clearing) * SimWorld.DT)])
 		else:
 			lines.append("Main stairs to B%d collapsed: reopen them or dig a bypass" % (index + 2))
+	lines.append_array(FloorCard13.floor_lines(w, e, floor))   # G13: a full floor's state and bays, an upgrade's stage
 	var portal_text := NetworkPage13.portal_line(w, e, floor)   # G13: the link portal's state and its link
 	if portal_text != "":
 		lines.append(portal_text)
