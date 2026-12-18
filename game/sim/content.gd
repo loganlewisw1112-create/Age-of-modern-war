@@ -194,11 +194,27 @@ static func ids(name: String) -> Array:
 
 
 static func unit(id: String) -> Dictionary:
-	return table("units").get(id, {})
+	var d: Dictionary = table("units").get(id, {})
+	if d.is_empty():
+		return _content13().units().get(id, {})   # G13: only ids missing from the G12 table
+	return d
 
 
 static func production(id: String) -> Dictionary:
-	return table("production").get(id, {})
+	var d: Dictionary = table("production").get(id, {})
+	if d.is_empty():
+		return _content13().recipes().get(id, {})   # G13: only ids missing from the G12 table
+	return d
+
+
+static var _c13 = null
+
+
+## The G13 data accessor, loaded on first use (it needs SimWorld, so no preload here).
+static func _content13():
+	if _c13 == null:
+		_c13 = load("res://sim/systems/content13.gd")
+	return _c13
 
 
 ## G3b research project def (content/research.json); {} when unknown.

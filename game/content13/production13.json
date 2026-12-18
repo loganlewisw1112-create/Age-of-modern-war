@@ -1,0 +1,16 @@
+{
+  "_meta": "G13 production recipes (CONTRACTS C10). 'recipes' are the rows (same shape as content/production.json); 'unlocks' maps a building def to the recipe ids it adds when G13 is on. PROVISIONAL numbers (plan s2 section 10, Q8).",
+  "recipes": {
+    "a_g13_carrier": {
+      "name": "Dray Freight Carrier",
+      "spawns": ["a_g13_carrier"],
+      "cost": {"credits": 600, "ore": 150},
+      "train_time": 30,
+      "faction": "human_a",
+      "provisional": true
+    }
+  },
+  "unlocks": {
+    "a_understrike_entrance": ["a_g13_carrier"]
+  }
+}

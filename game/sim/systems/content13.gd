@@ -37,14 +37,89 @@ static func is_g13_template(id: String) -> bool:
 	return TEMPLATES.has(id)
 
 
-## G13 unit definitions (slice 2+ reads res://content13/units13.json). Slice 1 adds none.
+## ---- What rides the carrier (plan s2 Q9, CONTRACTS D6). PROVISIONAL.
+## Carry limits: width x length x height in metres. Vector3(x = width, y = length, z = height).
+const CARRY_LIMITS := Vector3(3.7, 10.0, 3.3)
+
+## Measured sizes in metres, Vector3(length, width, height), of every Human A ground vehicle def (move_class vehicle, not a borer)
+## that has a model in the art upgrade (art_upgrade_preview/source/upg/probe.json "sz", measured from the model's own points,
+## read only). The APC's height is its solid top (remote weapon station 2.94 m); its whip aerial reaches 3.38 m (carrier RESEARCH.md
+## section 2) and the owner-set rule is that the APC fits.
+const CARRY_MEASURED := {
+	"a_apc": Vector3(7.05, 3.68, 2.94),
+	"a_command_vehicle": Vector3(7.10, 3.44, 3.15),
+	"a_g71_breacher": Vector3(6.36, 3.56, 2.93),
+	"a_g71_drone_ambulance": Vector3(2.62, 1.56, 1.75),
+	"a_g71_flame_tank": Vector3(6.90, 3.38, 2.55),
+	"a_g71_mlrs": Vector3(6.89, 3.56, 2.65),
+	"a_guided_arty": Vector3(9.40, 3.33, 3.25),
+	"a_mine_clearer": Vector3(8.89, 3.67, 3.15),
+	"a_mlrs": Vector3(7.00, 3.32, 3.14),
+	"a_old_tank": Vector3(9.54, 3.40, 2.32),
+	"a_recon_car": Vector3(6.20, 3.24, 3.24),
+	"g71_hunter_tank": Vector3(9.20, 3.43, 2.88),
+	"g71_purge_bot": Vector3(2.55, 2.55, 1.03),
+	"g8_cargo_carrier": Vector3(3.10, 2.28, 1.95),
+	"ifv": Vector3(6.92, 3.38, 3.06),
+	"logistics_truck": Vector3(9.68, 3.30, 3.14),
+	"a_aerostat": Vector3(6.20, 4.07, 9.70),
+	"a_ambulance": Vector3(7.42, 3.08, 3.90),
+	"a_bridge_layer": Vector3(10.53, 3.80, 3.38),
+	"a_ew_truck": Vector3(9.68, 3.30, 6.94),
+	"a_g71_light_mech": Vector3(4.42, 3.45, 5.75),
+	"a_laser_tank": Vector3(6.80, 3.32, 3.91),
+	"a_loiter_truck": Vector3(9.68, 3.30, 4.27),
+	"a_sp_howitzer": Vector3(10.67, 3.36, 3.32),
+	"a_spaag": Vector3(7.52, 3.34, 3.50),
+	"g7_cn_strike_apc": Vector3(8.45, 3.52, 3.40),
+	"g7_op_tactical_apc": Vector3(7.45, 3.52, 3.57),
+	"mbt": Vector3(11.91, 4.00, 2.66),
+}
+
+## Fits (<= 10 long, 3.7 wide, 3.3 tall): the measured list above that is inside CARRY_LIMITS.
+const CARRY_FITS := ["a_apc", "a_command_vehicle", "a_g71_breacher", "a_g71_drone_ambulance", "a_g71_flame_tank", "a_g71_mlrs", "a_guided_arty", "a_mine_clearer", "a_mlrs", "a_old_tank", "a_recon_car", "g71_hunter_tank", "g71_purge_bot", "g8_cargo_carrier", "ifv", "logistics_truck"]
+
+## NOT VERIFIED (no model measurement exists; left OUT of CARRY_FITS): a_cg_apc, a_cg_exo_mule, a_cg_ghost_runner, a_cg_net_ugv, a_cg_seismic_crawler, a_cg_suit_cage_truck, a_cg_ward_coach, a_g71_heavy_mech, a_packhorse, a_paladin, a_rampart, a_timber_harwarder, a_ugv, g71_robot_mule, g71_ugv_mg, g7_cn_barrier, g7_cn_sentry, g7_cns_aegis, g7_cns_bastion, g7_cns_breaker, g7_cns_purifier.
+## Borers, aircraft, hover craft and the carrier itself never ride (D6).
+
+const UNITS_PATH := "res://content13/units13.json"
+const PRODUCTION_PATH := "res://content13/production13.json"
+const CARRIER := "a_g13_carrier"
+
+static var _units_cache := {}
+static var _prod_cache := {}
+static var _unlocks_cache := {}
+
+
+static func _read(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
+
+
+## G13 unit definitions (res://content13/units13.json, keys starting "_" are notes).
 static func units() -> Dictionary:
-	return {}
+	if _units_cache.is_empty():
+		var raw := _read(UNITS_PATH)
+		for k in raw:
+			if not String(k).begins_with("_"):
+				_units_cache[k] = raw[k]
+	return _units_cache
 
 
-## G13 production recipes per building (slice 2+). Slice 1 adds none.
+## G13 production rows by recipe id (the shape of content/production.json rows).
+static func recipes() -> Dictionary:
+	if _prod_cache.is_empty():
+		_prod_cache = (_read(PRODUCTION_PATH).get("recipes", {}) as Dictionary).duplicate(true)
+	return _prod_cache
+
+
+## G13 production recipes per building def: {building def: [recipe ids]}.
 static func production() -> Dictionary:
-	return {}
+	if _unlocks_cache.is_empty():
+		_unlocks_cache = (_read(PRODUCTION_PATH).get("unlocks", {}) as Dictionary).duplicate(true)
+	return _unlocks_cache
 
 
 ## G13 recipes a building adds; [] unless the match has G13 on.
@@ -52,6 +127,16 @@ static func unlocks(w: SimWorld, building_def: String) -> Array:
 	if not w.sys_state.has("network13"):
 		return []
 	return (production().get(building_def, []) as Array).duplicate()
+
+
+## True for a G13 recipe whose unit is built in a workshop bay (like a borer), never in the barracks.
+static func is_carrier_recipe(item: String) -> bool:
+	return item != "" and recipes().has(item) and (recipes()[item].get("spawns", []) as Array).has(CARRIER)
+
+
+## True when a vehicle def fits on the carrier (CARRY_FITS).
+static func fits_carrier(def_id: String) -> bool:
+	return CARRY_FITS.has(def_id)
 
 
 ## The G13 part of the replay header's units_hash (C10): every G13 unit definition.
