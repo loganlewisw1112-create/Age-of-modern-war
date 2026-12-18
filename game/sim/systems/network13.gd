@@ -283,7 +283,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if FLOOR_COMMANDS.has(String(cmd.type)):
 		return FullFloor13.validate(w, cmd, entrance)
 	if CARRIER_COMMANDS.has(String(cmd.type)):
-		return NOT_BUILT   # WP8a routes these to Trips13
+		return Trips13.validate(w, cmd, entrance)   # WP8a: load / unload a vehicle, set home
 	return "Unknown network order."
 
 
@@ -297,6 +297,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		Freight13.apply(w, cmd, entrance)
 	elif FLOOR_COMMANDS.has(String(cmd.type)):
 		FullFloor13.apply(w, cmd, entrance)
+	elif CARRIER_COMMANDS.has(String(cmd.type)):
+		Trips13.apply(w, cmd, entrance)   # WP8a
 
 
 # ---------------------------------------------------------------- tick and hooks
@@ -314,7 +316,7 @@ static func tick(w: SimWorld) -> void:
 				net.bunkers[id].owner = int(entrance.owner)   # a capture: links check live owners (Links13.usable)
 	if not net.links.is_empty():
 		Links13.tick(w)
-	if not net.trips.is_empty():
+	if not net.trips.is_empty() or net.has("loads"):   # WP8a: a carrier load / unload waits with no trip
 		Trips13.tick(w)
 	if net.has("practice"):
 		preload("res://sim/systems/practice13.gd").tick(w)   # NET-04: the scripted cave-in on the second trip
