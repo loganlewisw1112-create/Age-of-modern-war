@@ -1,0 +1,501 @@
+extends SceneTree
+## G13 slice 2 ART2: the approved full floors (Storage, Vehicle Workshop) as game layers, cut from the APPROVED drawings
+## (tools/art/g13_floor_storage*.gd, g13_floor_workshop*.gd through g13_floor_kit.gd). Nothing is redrawn: each frame is
+## the kit's own build, split into pieces that put back together to the same pixels.
+## Per type, per view (hall, rooms) and state (running, emergency, shutdown), per frame:
+##   ground       the kit build with the hall scene left out (rock, rooms, floor, paint, lips, walls, lift, stairs); frame 0 is
+##                the base image, the later frames add a replace layer (`ground_anim`) of the pixels that differ from it
+##   shadow       ground shadow of the hall scene (blend over ground)
+##   props_0..4   the hall scene (machines, crew, vehicles) in 5 depth bands, back to front, each a pixel piece of the one
+##                render, so the pieces never overlap and any order gives the same picture; a game unit is drawn between
+##                two bands by `sort_key` (layer, depth). Band b holds the pixels whose last change in the back-to-front
+##                prefix renders happened at band b.
+## Layers are cut to the kit's preview crop (20, 30, CW-40, CH-40), trimmed to the union box of their frames and packed as
+## sheets (cols x rows cells). `origin` in the manifest is where tile (0, 0) lies in the crop image.
+##   godot --headless --path . -s tools/art/g13_fullfloor_sprites.gd -- --type=storage|workshop [--view=hall|rooms] [--state=running|emergency|shutdown]
+##   godot --headless --path . -s tools/art/g13_fullfloor_sprites.gd -- --verify --type=<t> --scratch=<abs dir> [--kit=N] [--contact=<abs dir>]
+##       verify: composites the exported layers frame by frame, compares them with a fresh kit build (every N-th frame,
+##       default 1) and writes the composites as frames/<stem>_fNN.png under <scratch>/<type>/ (g13_floor_gif.py input).
+## Docs: the manifest layout is the "Full floors" line of .plan/g13/run/plan/s2-contracts.md D16.
+const K = preload("res://tools/art/g13_floor_kit.gd")
+const M = K.M
+const F11 = preload("res://sim/systems/understrike_floor11.gd")
+
+const BANDS := 5              # the split loop in _frame is written out for exactly 5
+const SEED := 3
+const MS := 140                # the approved loops' frame time (tools/art/g13_floor_gif.py --ms default)
+const SHEET_MAX := 8192
+const SUFFIX := {
+	"hall": {"running": "", "emergency": "_emergency", "shutdown": "_shutdown"},
+	"rooms": {"running": "_rooms", "emergency": "_rooms_emergency", "shutdown": "_rooms_shutdown"},
+}
+const STATES := ["running", "emergency", "shutdown"]
+const BLOCK_KINDS := ["line", "store", "shop", "cell", "plant", "room"]   # hall items a unit cannot walk through
+
+var _type := ""
+var _out := ""
+var _view_only := ""
+var _state_only := ""
+var _max_frames := 0   # test runs only: export the first N frames
+
+
+func _init() -> void:
+	var verify := false
+	var scratch := ""
+	var contact := ""
+	var kit_every := 1
+	for a in OS.get_cmdline_user_args():
+		var s := String(a)
+		if s.begins_with("--type="):
+			_type = s.substr(7)
+		elif s.begins_with("--view="):
+			_view_only = s.substr(7)
+		elif s.begins_with("--state="):
+			_state_only = s.substr(8)
+		elif s.begins_with("--out="):
+			_out = s.substr(6)
+		elif s.begins_with("--maxframes="):
+			_max_frames = int(s.substr(12))
+		elif s == "--verify":
+			verify = true
+		elif s.begins_with("--scratch="):
+			scratch = s.substr(10)
+		elif s.begins_with("--contact="):
+			contact = s.substr(10)
+		elif s.begins_with("--kit="):
+			kit_every = maxi(1, int(s.substr(6)))
+	if _type != "storage" and _type != "workshop":
+		push_error("usage: -- --type=storage|workshop [--view= --state=] | --verify --scratch=<abs dir>")
+		quit(1)
+		return
+	if _out == "":
+		_out = "res://assets/art/g13_floor_%s/" % _type
+	_out = ProjectSettings.globalize_path(_out) if _out.begins_with("res://") else _out
+	if not _out.ends_with("/"):
+		_out += "/"
+	if verify:
+		_verify(scratch, contact, kit_every)
+	else:
+		_export()
+	quit()
+
+
+func _combos() -> Array:
+	var out: Array = []
+	for view in ["hall", "rooms"]:
+		for st in STATES:
+			if (_view_only == "" or _view_only == view) and (_state_only == "" or _state_only == st):
+				out.append([view, st])
+	return out
+
+
+func _script(view: String, st: String):
+	return load("res://tools/art/g13_floor_%s%s.gd" % [_type, String(SUFFIX[view][st])])
+
+
+# ================================================================== export
+func _export() -> void:
+	DirAccess.make_dir_recursive_absolute(_out)
+	var man := _load_manifest()
+	for c in _combos():
+		var view: String = c[0]
+		var st: String = c[1]
+		var t0 := Time.get_ticks_msec()
+		var rec := _export_combo(view, st)
+		if not man.draws.has(view):
+			man.draws[view] = {}
+		man.draws[view][st] = rec.draw
+		man.views[view] = rec.view
+		print("ART2_EXPORT %s %s %s ms=%d" % [_type, view, st, Time.get_ticks_msec() - t0])
+		_save_manifest(man)
+
+
+func _load_manifest() -> Dictionary:
+	var path := _out + "manifest.json"
+	var man: Dictionary = {}
+	if FileAccess.file_exists(path):
+		var js = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if js is Dictionary:
+			man = js
+	man["group"] = "g13_floor_" + _type
+	man["version"] = 1
+	man["tile"] = [64, 32]
+	man["wall_height"] = 72
+	man["hall_tiles"] = [20, 14]
+	man["ms"] = MS
+	man["hz"] = snappedf(1000.0 / MS, 0.0001)
+	man["frames"] = 32
+	man["states"] = {
+		"running": {"look": "running", "approved": true},
+		"emergency": {"look": "emergency", "approved": true},
+		"shutdown": {"look": "shutdown", "approved": true},
+		"dig": {"look": "dig", "approved": false, "note": "stage art not approved; WP11b draws G12 props"},
+		"fit": {"look": "fit", "approved": false, "note": "stage art not approved; WP11b draws G12 props"},
+	}
+	for k in ["views", "draws"]:
+		if not man.has(k):
+			man[k] = {}
+	for view in ["hall", "rooms"]:
+		if not man.draws.has(view):
+			man.draws[view] = {}
+		for st in ["dig", "fit"]:
+			man.draws[view][st] = {"approved": false}
+	var lay := _layout()
+	man["bay_points"] = lay.bay_points
+	man["blocked"] = lay.blocked
+	man["blocked_rule"] = "tiles any part of which is covered by a hall-level layout item of kind line, store, shop, cell, plant or room (docs/g13/%s/layout_%s_v1.json, metres / 4); bays, wash, dock, drives, lift, stairs stay open" % [_type, _type]
+	man["bay_rule"] = "centre of each repair bay in tiles, 0.1 rounded (D11); a full storage floor has none (plan section 10, Q2)"
+	man["sort_key"] = "{layer, depth}: depth = Mesh._depth(centroid) + bias = 0.6124 * (x + y) + 0.5 * z in world metres (x, y = 4 per tile); a unit at (tx, ty, z m) has 0.6124 * 4 * (tx + ty) + 0.5 * z; draw it after every props band whose depth is below its own"
+	man["compose"] = "ground base; ground_anim[frame] (replace); shadow[frame] (blend); props_0..4[frame] (blend), all at crop origin + pos + cell offset. Layer images are RGBA sheets: cell (w, h), cols, rows, frame k at ((k % cols) * w, (k / cols) * h); frames = 1 means static"
+	man["fixtures"] = "the ground layer carries the kit's own lift pit, stairs, walls and lift cabin exactly as approved"
+	return man
+
+
+func _save_manifest(man: Dictionary) -> void:
+	var f := FileAccess.open(_out + "manifest.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(man, "  ", true))
+	f.close()
+
+
+## bay points and blocked cells from the approved layout JSON; the check against the sim BLOCKERS is printed.
+func _layout() -> Dictionary:
+	var js = JSON.parse_string(FileAccess.get_file_as_string("res://docs/g13/%s/layout_%s_v1.json" % [_type, _type]))
+	var bays: Array = []
+	var cells := {}
+	for it in js.items:
+		if String(it.level) != "hall":
+			continue
+		var x0 := float(it.x[0]) / 4.0
+		var x1 := float(it.x[1]) / 4.0
+		var y0 := float(it.y[0]) / 4.0
+		var y1 := float(it.y[1]) / 4.0
+		if String(it.kind) == "bay" and _type == "workshop":
+			bays.append([snappedf((x0 + x1) * 0.5, 0.1), snappedf((y0 + y1) * 0.5, 0.1)])
+		if BLOCK_KINDS.has(String(it.kind)):
+			for y in range(int(floor(y0)), int(ceil(y1))):
+				for x in range(int(floor(x0)), int(ceil(x1))):
+					cells[Vector2i(x, y)] = true
+	var keys := cells.keys()
+	keys.sort_custom(func(a, b): return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var blocked: Array = []
+	for v in keys:
+		blocked.append([v.x, v.y])
+	var sim := {}
+	for b in F11.BLOCKERS.get(_type, []):
+		for y in range(int(floorf(float(b[1]))), int(ceilf(float(b[1]) + int(b[3])))):
+			for x in range(int(floorf(float(b[0]))), int(ceilf(float(b[0]) + int(b[2])))):
+				sim[Vector2i(x, y)] = true
+	var only_sim: Array = []
+	for v in sim:
+		if not cells.has(v):
+			only_sim.append([v.x, v.y])
+	var only_art := 0
+	for v in cells:
+		if not sim.has(v):
+			only_art += 1
+	print("ART2_BLOCKED %s art=%d sim_BLOCKERS=%d in_both=%d art_only=%d sim_only=%d sim_only_cells=%s bay_points=%s" % [
+		_type, cells.size(), sim.size(), cells.size() - only_art, only_art, only_sim.size(), str(only_sim), str(bays)])
+	return {"bay_points": bays, "blocked": blocked}
+
+
+func _export_combo(view: String, st: String) -> Dictionary:
+	var scr = _script(view, st)
+	var spec0: Dictionary = scr.spec()
+	K.set_canvas(spec0)
+	K._load_art()
+	var n := int(spec0.get("frames", 24))
+	var nf := n if _max_frames <= 0 else mini(n, _max_frames)
+	for t in spec0.get("tubes", []):
+		if (t as Dictionary).has("cross"):
+			push_error("a tube with a cross scene is not supported here")
+	var crop: Rect2i = K.CROP
+	var dir := _out + "%s_%s/" % [view, st]
+	DirAccess.make_dir_recursive_absolute(dir)
+	var cuts: Array = []
+	var base: PackedInt32Array
+	var base_img: Image
+	var frames := {"ground_anim": [], "shadow": []}
+	for b in BANDS:
+		frames["props_%d" % b] = []
+	var band_key: Array = []
+	for b in BANDS:
+		band_key.append({"layer": -1.0e9, "depth": -1.0e9, "parts": 0})
+	for k in nf:
+		var fr := _frame(scr, k, n, cuts)
+		var g: Image = (fr.ground as Image).get_region(crop)
+		if k == 0:
+			base_img = g
+			base = g.get_data().to_int32_array()
+			frames.ground_anim.append(null)
+		else:
+			frames.ground_anim.append(_ground_diff(base, g, crop.size))
+		frames.shadow.append(_piece(fr.shadow, crop))
+		for b in BANDS:
+			frames["props_%d" % b].append(_piece(fr.bands[b], crop))
+			var kb: Dictionary = fr.keys[b]
+			var cur: Dictionary = band_key[b]
+			cur.layer = maxf(float(cur.layer), float(kb.layer))
+			cur.depth = maxf(float(cur.depth), float(kb.depth))
+			cur.parts = maxi(int(cur.parts), int(kb.parts))
+		print("ART2_FRAME %s %s %s %d/%d" % [_type, view, st, k + 1, nf])
+	base_img.save_png(dir + "ground.png")
+	var draw := {
+		"stem": String(spec0.file), "key_frame": int(spec0.get("key", 0)), "approved": true,
+		"loop": {"frames": nf, "hz": snappedf(1000.0 / MS, 0.0001), "ms": MS},
+		"ground": {"file": "%s_%s/ground.png" % [view, st], "frames": 1, "cols": 1, "rows": 1, "cell": [crop.size.x, crop.size.y], "pos": [0, 0]},
+		"ground_anim": _pack(frames.ground_anim, dir, "ground_anim", view + "_" + st, true),
+		"shadow": _pack(frames.shadow, dir, "shadow", view + "_" + st, false),
+		"props": [],
+	}
+	for b in BANDS:
+		var rec := _pack(frames["props_%d" % b], dir, "props_%d" % b, view + "_" + st, false)
+		if rec.is_empty():
+			continue
+		var bk: Dictionary = band_key[b]
+		rec["sort_key"] = {"layer": bk.layer, "depth": snappedf(float(bk.depth), 0.0001), "depth_tiles": snappedf(float(bk.depth) / (M.VIEW.x * 4.0), 0.01), "parts": bk.parts}
+		(draw.props as Array).append(rec)
+	var org: Vector2 = K.ORG - Vector2(crop.position)
+	return {"draw": draw, "view": {"canvas": [K.CW, K.CH], "crop": [crop.position.x, crop.position.y, crop.size.x, crop.size.y],
+		"origin": [org.x, org.y], "hall": [K.W, K.D]}}
+
+
+## One frame: the kit build without the hall scene, plus the hall scene split into a shadow piece and BANDS depth bands.
+func _frame(scr, k: int, n: int, cuts: Array) -> Dictionary:
+	var t0 := Time.get_ticks_msec()
+	var spec: Dictionary = scr.spec()
+	var cap: Array = []
+	var orig: Callable = spec.hall
+	spec.hall = func(S: Array) -> void: orig.call(cap)
+	var ground: Image = K.build(spec, float(k) / float(n), SEED).img
+	var t_ground := Time.get_ticks_msec() - t0
+	for pt in cap:
+		pt["c"] = pt.sum / float(maxi(1, pt.n))
+	if cuts.is_empty():
+		var ds: Array = []
+		for pt in cap:
+			ds.append(M._depth(pt.c) + float(pt.bias))
+		ds.sort()
+		for i in range(1, BANDS):
+			cuts.append(ds[int(ds.size() * i / BANDS)])
+	var band_of: Array = []
+	var keys: Array = []
+	for b in BANDS:
+		keys.append({"layer": -1.0e9, "depth": -1.0e9, "parts": 0})
+	for pt in cap:
+		var d: float = M._depth(pt.c) + float(pt.bias)
+		var b := 0
+		while b < BANDS - 1 and d > float(cuts[b]):
+			b += 1
+		band_of.append(b)
+		var kk: Dictionary = keys[b]
+		kk.layer = maxf(float(kk.layer), float(pt.layer))
+		kk.depth = maxf(float(kk.depth), d)
+		kk.parts += 1
+	var w := K.CW
+	var h := K.CH
+	var R: Image = K._render(cap, true, SEED)   # first, as the kit renders it
+	var pre: Array = []
+	for b in BANDS:
+		var part: Array = []
+		for i in cap.size():
+			if int(band_of[i]) <= b:
+				part.append(cap[i])
+		pre.append((K._render(part, false, SEED) as Image).get_data().to_int32_array())
+	var t_pre := Time.get_ticks_msec() - t0
+	var ar := R.get_data().to_int32_array()
+	var used := R.get_used_rect()
+	var shadow := PackedInt32Array()
+	shadow.resize(w * h)
+	var o0 := PackedInt32Array()
+	var o1 := PackedInt32Array()
+	var o2 := PackedInt32Array()
+	var o3 := PackedInt32Array()
+	var o4 := PackedInt32Array()
+	for o in [o0, o1, o2, o3, o4]:
+		o.resize(w * h)
+	# local packed arrays only: indexing through an Array element copies the whole array in GDScript. BANDS is 5 here.
+	var p0: PackedInt32Array = pre[0]
+	var p1: PackedInt32Array = pre[1]
+	var p2: PackedInt32Array = pre[2]
+	var p3: PackedInt32Array = pre[3]
+	var p4: PackedInt32Array = pre[4]
+	for y in range(used.position.y, used.end.y):
+		var row := y * w
+		for x in range(used.position.x, used.end.x):
+			var i := row + x
+			var v: int = ar[i]
+			if ((v >> 24) & 255) == 0:
+				continue
+			if ((p4[i] >> 24) & 255) == 0:
+				shadow[i] = v
+			elif p4[i] != p3[i]:
+				o4[i] = v
+			elif p3[i] != p2[i]:
+				o3[i] = v
+			elif p2[i] != p1[i]:
+				o2[i] = v
+			elif p1[i] != p0[i]:
+				o1[i] = v
+			else:
+				o0[i] = v
+	var outs: Array = [o0, o1, o2, o3, o4]
+	print("ART2_TIME ground=%d prefix_done=%d split_done=%d" % [t_ground, t_pre, Time.get_ticks_msec() - t0])
+	var bands: Array = []
+	for b in BANDS:
+		bands.append(Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, (outs[b] as PackedInt32Array).to_byte_array()))
+	return {"ground": ground, "shadow": Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, shadow.to_byte_array()), "bands": bands, "keys": keys}
+
+
+## The cropped, trimmed piece {img, pos} of a layer image; null when empty.
+func _piece(im: Image, crop: Rect2i):
+	var r := im.get_region(crop)
+	var u := r.get_used_rect()
+	if u.size.x <= 0 or u.size.y <= 0:
+		return null
+	return {"img": r.get_region(u), "pos": u.position}
+
+
+## The pixels of g (crop sized) that differ from base, trimmed.
+func _ground_diff(base: PackedInt32Array, g: Image, sz: Vector2i):
+	var cur := g.get_data().to_int32_array()
+	var out := PackedInt32Array()
+	out.resize(cur.size())
+	var x0 := sz.x
+	var y0 := sz.y
+	var x1 := -1
+	var y1 := -1
+	for y in sz.y:
+		var row := y * sz.x
+		for x in sz.x:
+			var i := row + x
+			if cur[i] != base[i]:
+				out[i] = cur[i]
+				x0 = mini(x0, x)
+				x1 = maxi(x1, x)
+				y0 = mini(y0, y)
+				y1 = maxi(y1, y)
+	if x1 < 0:
+		return null
+	var im := Image.create_from_data(sz.x, sz.y, false, Image.FORMAT_RGBA8, out.to_byte_array())
+	return {"img": im.get_region(Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1)), "pos": Vector2i(x0, y0)}
+
+
+## Packs the frames of one layer into a sheet; returns the manifest record ({} when every frame is empty).
+func _pack(frames: Array, dir: String, name: String, sub: String, _opaque: bool) -> Dictionary:
+	var u := Rect2i()
+	var any := false
+	for f in frames:
+		if f == null:
+			continue
+		var r := Rect2i(f.pos, (f.img as Image).get_size())
+		u = r if not any else u.merge(r)
+		any = true
+	if not any:
+		return {}
+	var same := true
+	var f0 = frames[0]
+	for f in frames:
+		if f == null or f0 == null or f.pos != f0.pos or (f.img as Image).get_data() != (f0.img as Image).get_data():
+			same = false
+			break
+	var n := frames.size()
+	var count := 1 if same else n
+	var cols := 1 if same else clampi(SHEET_MAX / u.size.x, 1, n)
+	var rows := int(ceil(float(count) / float(cols)))
+	var sheet := Image.create(cols * u.size.x, rows * u.size.y, false, Image.FORMAT_RGBA8)
+	for k in count:
+		var f = frames[k]
+		if f == null:
+			continue
+		var at: Vector2i = Vector2i((k % cols) * u.size.x, (k / cols) * u.size.y) + f.pos - u.position
+		sheet.blit_rect(f.img, Rect2i(Vector2i.ZERO, (f.img as Image).get_size()), at)
+	sheet.save_png(dir + name + ".png")
+	return {"file": "%s/%s.png" % [sub, name], "frames": count, "cols": cols, "rows": rows,
+		"cell": [u.size.x, u.size.y], "pos": [u.position.x, u.position.y]}
+
+
+# ================================================================== verify
+func _verify(scratch: String, contact: String, kit_every: int) -> void:
+	var man = JSON.parse_string(FileAccess.get_file_as_string(_out + "manifest.json"))
+	var total_bad := 0
+	var total_frames := 0
+	for c in _combos():
+		var view: String = c[0]
+		var st: String = c[1]
+		var scr = _script(view, st)
+		var spec: Dictionary = scr.spec()
+		K.set_canvas(spec)
+		K._load_art()
+		var draw: Dictionary = man.draws[view][st]
+		var vw: Dictionary = man.views[view]
+		var crop := Rect2i(int(vw.crop[0]), int(vw.crop[1]), int(vw.crop[2]), int(vw.crop[3]))
+		var stem := String(draw.stem)
+		var fdir := scratch.path_join(_type).path_join("frames")
+		DirAccess.make_dir_recursive_absolute(fdir)
+		var sheets := {}
+		var recs: Array = [draw.ground_anim, draw.shadow]
+		recs.append_array(draw.props)
+		for rec in recs:
+			if not (rec as Dictionary).is_empty():
+				sheets[rec.file] = Image.load_from_file(_out + String(rec.file))
+		var ground := Image.load_from_file(_out + String(draw.ground.file))
+		ground.convert(Image.FORMAT_RGBA8)
+		var bad_view := 0
+		var kit_checked := 0
+		var n := int(draw.loop.frames)
+		var phases := int(spec.get("frames", 24))   # the loop's frame count; a test export may hold fewer
+		for k in n:
+			var comp := ground.duplicate() as Image
+			var order: Array = [draw.ground_anim, draw.shadow]
+			order.append_array(draw.props)
+			for rec in order:
+				if (rec as Dictionary).is_empty():
+					continue
+				var im: Image = sheets[rec.file]
+				var fk: int = k if int(rec.frames) > 1 else 0
+				var cw := int(rec.cell[0])
+				var ch := int(rec.cell[1])
+				var cols := int(rec.cols)
+				var src := Rect2i((fk % cols) * cw, (fk / cols) * ch, cw, ch)
+				comp.blend_rect(im, src, Vector2i(int(rec.pos[0]), int(rec.pos[1])))
+			var full := Image.create(K.CW, K.CH, false, Image.FORMAT_RGBA8)
+			full.fill(Color8(0, 0, 0, 255))
+			full.blit_rect(comp, Rect2i(Vector2i.ZERO, comp.get_size()), crop.position)
+			full.save_png(fdir.path_join("%s_f%02d.png" % [stem, k]))
+			if contact != "" and k == int(draw.key_frame):
+				DirAccess.make_dir_recursive_absolute(contact)
+				comp.save_png(contact.path_join("art2-%s-%s-%s.png" % [_type, view, st]))
+			if k % kit_every == 0:
+				var sp2: Dictionary = scr.spec()
+				var kit: Image = (K.build(sp2, float(k) / float(phases), SEED).img as Image).get_region(crop)
+				kit_checked += 1
+				var bd := _count_diff(kit, comp)
+				bad_view += bd
+				if bd > 0:
+					print("ART2_FRAME_DIFF %s %s %s frame %d: %d px" % [_type, view, st, k, bd])
+		total_bad += bad_view
+		total_frames += kit_checked
+		print("ART2_COMPOSITE %s %s %s frames=%d kit_frames_checked=%d px_differ_from_kit=%d" % [_type, view, st, n, kit_checked, bad_view])
+	print("ART2_COMPOSITE_TOTAL %s kit_frames_checked=%d px_differ_from_kit=%d" % [_type, total_frames, total_bad])
+
+
+## Pixels that differ in what a viewer sees: alpha or colour (colour only where alpha > 0). The first few are printed.
+func _count_diff(a: Image, b: Image) -> int:
+	if a.get_size() != b.get_size():
+		return a.get_width() * a.get_height()
+	var da := a.get_data().to_int32_array()
+	var db := b.get_data().to_int32_array()
+	var wd := a.get_width()
+	var bad := 0
+	var raw := 0
+	for i in da.size():
+		if da[i] != db[i]:
+			raw += 1
+			if ((da[i] >> 24) & 255) == 0 and ((db[i] >> 24) & 255) == 0:
+				continue
+			bad += 1
+			if bad <= 3:
+				print("ART2_DIFFPX x=%d y=%d kit=%08x comp=%08x" % [i % wd, i / wd, da[i], db[i]])
+	if raw != bad:
+		print("ART2_NOTE %d pixels differ only in the colour of fully transparent pixels" % (raw - bad))
+	return bad
