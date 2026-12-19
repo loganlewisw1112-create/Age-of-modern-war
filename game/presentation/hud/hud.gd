@@ -1199,24 +1199,25 @@ func _build_bunker_card(e: Dictionary) -> void:
 	var dig := _card_button("Dig Plans", "corridors, wings", "G", "us_dig")
 	dig.pressed.connect(bunker.set_page.bind(self, "dig"))
 	_register_hotkey("G", dig)
-	_card_buttons.append({"btn": dig, "kind": "plain"})
+	_card_buttons.append({"btn": dig, "kind": "plain", "tip": "Dig corridors, galleries, stairways and wings on this floor.", "hk": "G"})
 	var excavation := {"type": "understrike_expand_floor", "building_id": bid, "issuer": _pf()}
 	var expand := _card_button("Expand Floor", "", "", "us_dig")
 	expand.pressed.connect(_issue.bind(excavation))
 	_card_buttons.append({"btn": expand, "kind": "understrike", "cmd": excavation})
 	_add_understrike_action(bid, "understrike_service_template", "Service Template", {}, "us_power")
 	if not bunker.selected_units().is_empty():   # G11.1: orders for the units selected on the floor map
-		for o in [["Attack Move", "attack_move", "A"], ["Stop", "stop", "S"], ["Hold", "hold", "H"]]:
+		for o in [["Attack Move", "attack_move", "A", "Walk there and fight whatever is met on the way."], ["Stop", "stop", "S", "Stop what the selected units are doing."],
+			["Hold", "hold", "H", "Stay put and fire only at what comes into range."]]:
 			var ob := _card_button(String(o[0]), "", String(o[2]), "")
 			ob.pressed.connect(bunker.order.bind(self, String(o[1])))
-			_card_buttons.append({"btn": ob, "kind": "plain"})
+			_card_buttons.append({"btn": ob, "kind": "plain", "tip": String(o[3]), "hk": String(o[2])})
 	var back := _card_button("Surface", "return", "V", "")
 	back.pressed.connect(func():
 		var sw = _bunker_switch()
 		if sw != null:
 			sw.leave()
 	)
-	_card_buttons.append({"btn": back, "kind": "plain"})
+	_card_buttons.append({"btn": back, "kind": "plain", "tip": "Leave the bunker screen and return to the surface.", "hk": "V"})
 
 
 ## G12 (BOR-03): the Borers page of the bunker card: every borer the entrance's definition can build, read from
@@ -1693,6 +1694,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								var enabled := bool(installed.get("enabled", true))
 								btn.text = ("Disable " if enabled else "Enable ") + String(SimWorld.Understrike11.ROOMS[installed.type].name)
 								tip = SimWorld.Understrike11.ROOMS[installed.type].function
+								if installed.has("full13"):   # B-230: a full floor has one on/off control, Switch Off
+									btn.visible = false
 					if order.has("room"):
 						var room: Dictionary = SimWorld.Understrike11.ROOMS[order.room]
 						var installed: Dictionary = floor.get("room", {})
@@ -1885,6 +1888,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 		elif kind == "research_cancel":
 			reason = "" if String(w.factions[pf].get("research", {}).get("active", "")) != "" else "No project is active."
 			tip = "Cancel the active project (full refund; its progress is lost)."
+		elif kind == "plain" and rec.has("tip"):   # B-231: a plain button with words of its own
+			tip = String(rec.tip)
 		elif kind == "timber12":   # G12 timber: Unassign on a wood building, greyed with the sim's reason
 			reason = w.preview_command(rec.cmd)
 			tip = String(rec.tip)
@@ -2073,6 +2078,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				btn.pressed.emit()
 			if get_viewport() != null:   # a card built outside the tree (headless tests) has no viewport
 				_handled()
+	elif key == "U" and bunker.active and bunker.page == "stock" and SimWorld.Network13.plays(_world(), _pf()):   # B-228: no Food row, so U is unbound: say why
+		_push_alert(FreightPage13.NO_FOOD_WHY, HT.RED)
+		_handled()
 
 
 

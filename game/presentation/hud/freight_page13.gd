@@ -23,6 +23,7 @@ const META_KEY := "stock13_key"       # the picked good
 const META_TO := "stock13_to"         # the Ship To bunker (entrance id)
 const META_SRC := "stock13_src"       # {"<bunker>:<key>": source} chosen before the order exists
 const META_LOAD := "freight13_load_page"
+const NO_FOOD_WHY := "There is no Food row: it shows only while your side has food (build a farm)."
 const Q2_LINE := "A full Storage no longer parks vehicles: the ones parked here move to other floors first."
 
 
@@ -219,9 +220,9 @@ static func build(hud, e: Dictionary) -> void:
 		return
 	var bid := int(e.id)
 	var picked := _picked(hud, w, hud._pf())
-	var line := "pick a good (Q to U)" if picked == "" else "%s  ·  %s" % [row_text(w, e, picked), plan_line(w, e, picked)]
-	hud._card_title.text = "STOCK  ·  %s  ·  %s" % [Network13.bunker_name(w, bid), line]
 	var keys: Array = Stock13.keys_of(w, hud._pf())
+	var line := "pick a good (Q to %s)" % ROW_KEYS[maxi(0, keys.size() - 1)] if picked == "" else "%s  ·  %s" % [row_text(w, e, picked), plan_line(w, e, picked)]
+	hud._card_title.text = "STOCK  ·  %s  ·  %s" % [Network13.bunker_name(w, bid), line]
 	for i in keys.size():
 		var key := String(keys[i])
 		var pick := func():
@@ -233,6 +234,9 @@ static func build(hud, e: Dictionary) -> void:
 		btn.add_theme_font_size_override("font_size", 12)
 	if picked != "":
 		_picked_buttons(hud, w, e, picked)
+	_btn(hud, "Network", "J", "J", "Bunkers, links and trips.", func():   # B-227: J works from the Stock page too
+		hud.set_meta("net13_page", 0)
+		hud.bunker.set_page(hud, "network"))
 	_btn(hud, "Back", "D", "D", "Floor controls.", func(): hud.bunker.set_page(hud, "floor"))
 
 

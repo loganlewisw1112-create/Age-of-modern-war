@@ -8,7 +8,7 @@ Every number below marked PROPOSED (Q21) is a first guess for you to judge, not 
 
 Keys: **B** bunker screen, **J** Network page, **D** Stock page, **Q W E R T Y** pick a goods row (Salvage, Ore, Fuel, Ammo, Rare metals,
 Timber); **U** picks Food, a seventh row that shows only while your side has food (a match with farms), so there are six rows without it. **,** and **.** lower or raise the keep level, **F** cycle the source bunker, **SHIFT+F** Upgrade to Full Floor,
-**SHIFT+R** back rooms or hall. On the floor card (not the Stock page) **U** is Send.
+**SHIFT+R** back rooms or hall. On the floor card (not the Stock page) **U** is Send. **J** opens the Network page from the floor card and from the Stock page.
 
 1. **Ask for fuel.** Press **B**, click "Bunker 2" in the switcher row, click floor B2, press **D**, press **E** (Fuel), press **.** twice
    ("keep 200"), press **F** until the source reads "Bunker 1". The Stock line over the buttons reads "Fuel 0 / 400 · keep 200 · from Bunker 1" and then the plan (for example "Next: waiting for a

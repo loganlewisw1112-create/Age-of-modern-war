@@ -62,7 +62,11 @@ static func floor_lines(w: SimWorld, e: Dictionary, floor: Dictionary) -> Array:
 	var type := String(room.get("full13", ""))
 	if type != "":
 		var name := String(FloorTypes13.TYPES[type].get("name", type)) if FloorTypes13.TYPES.has(type) else type
-		out.append("Full %s  ·  %s" % [name, state_words(FullFloor13.look_state(floor, w, e))])
+		var state := FullFloor13.look_state(floor, w, e)
+		var words := state_words(state)
+		if state == "running" and not bool(room.get("enabled", true)):
+			words = "disabled"   # B-230: the G12 module flag, said in the same words as the status line
+		out.append("Full %s  ·  %s" % [name, words])
 		if type == "workshop":
 			var waiting := (room.get("queue13", []) as Array).size()
 			out.append("%d repair bays  ·  repairs at %d %%%s" % [FullFloor13.bays(floor), FullFloor13.repair_mult(floor), "  ·  %d waiting" % waiting if waiting > 0 else ""])

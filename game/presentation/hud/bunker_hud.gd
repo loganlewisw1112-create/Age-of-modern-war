@@ -424,6 +424,8 @@ static func status_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String
 		return "Module slot free" + ("" if powered else "  ·  power offline")
 	if int(room.get("remaining_ticks", 0)) > 0:
 		return ("Building  %d%%" % int(100.0 * (1.0 - float(room.remaining_ticks) / Understrike11.ROOM_BUILD_TICKS))) + ("" if powered else "  ·  paused, no power")
+	if bool(room.get("off13", false)):
+		return "Switched off"   # B-230: the full floor's own switch; the line under it says the same
 	if not bool(room.get("enabled", true)):
 		return "Disabled"
 	return "Online" if powered else "Power offline"
