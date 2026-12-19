@@ -960,6 +960,9 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 	var dest := U._floor(entrance, int(t.to))
 	if not dest.is_empty() and not U.sector_operational(dest):
 		return   # hold at the landing until the sector is restored
+	var net13 := w.sys_state.has("network13")   # B-219 (A58): a G13 carrier steps off clear of parked hulls
+	if net13 and not dest.is_empty() and SimWorld.Network13.Trips13.lift_held(w, entrance, dest, t.unit_ids):
+		return   # hold at the landing until a clear spot opens
 	var stranded := 0
 	for id in t.unit_ids:
 		var unit := find_unit(entrance, int(id))
@@ -973,7 +976,10 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			dest.vehicles.append(unit)
 		else:
 			unit.understrike_floor_id = int(dest.id)
-		unit.ufp = _landing(unit, "lift")
+		if net13 and is_vehicle(entrance, unit) and SimWorld.Network13.Trips13.carrier_order(w, unit):
+			unit.ufp = SimWorld.Network13.Trips13.lift_landing(dest, unit)
+		else:
+			unit.ufp = _landing(unit, "lift")
 		unit.ufloor = int(dest.id)
 		var order: Dictionary = unit.get("uorder", {})
 		if not order.is_empty():

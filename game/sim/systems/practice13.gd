@@ -744,9 +744,7 @@ static func _enter_in(w: SimWorld, trip: Dictionary) -> Array:
 	var unit := Floor11.find_unit(entrance, int(trip.unit_id)) if not entrance.is_empty() else {}
 	if unit.is_empty() or int(Floor11.floor_of(entrance, unit).get("id", -1)) != int(T._portal_floor(w, int(trip.portal)).get("id", -2)):
 		return [work, false]
-	var eye: Vector2 = SimWorld.Network13.Links13.eye(w, int(trip.portal))
-	var d := (unit.get("ufp", eye) as Vector2).distance_to(eye)
-	return [int(ceil(d * 1000.0 / float(maxi(1, int(trip.step))))) + work, true]
+	return [int(T.eye_ticks(w, trip, unit)) + work, true]   # B-219: along the way it was given (round a parked hull), not the straight line
 
 
 ## Ticks a scout takes from `from` to `to`, with half again for the way round.
@@ -789,9 +787,9 @@ static func _wait_step(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
 		s2.bend = [places[2].x, places[2].y]
 		s2.slots = slots
 		walk_in = _walk_ticks(w, home, places[2]) + _walk_ticks(w, places[2], spot)   # B-170: the new edge's walk is timed below
-	# A55d (keep 1 from Bunker 2: loaded 127 ticks before the link, lead 190, the carrier was held in reach and destroyed): even a party
-	# that found the link at once would cut it too late for this carrier, so this trip is let through and the raid waits for the next one.
-	var walk := 0 if known else walk_in * 2 / 3
+	# A55d (keep 1 from Bunker 2: loaded 127 ticks before the link, lead 190, the carrier was held in reach and destroyed): a party that
+	# must still walk to its spot (link known or not) would cut it too late for this carrier, so this trip is let through and the raid waits for the next one.
+	var walk := walk_in   # orch ruling (practice13.let_through): the party always walks to its spot, known link or not
 	if bool(enter[1]) and int(s2.lead) + walk - int(enter[0]) > int(s2.get("late", 0)):
 		var skip: Array = s2.get("skip", [])
 		skip.append(int(trip.id))
