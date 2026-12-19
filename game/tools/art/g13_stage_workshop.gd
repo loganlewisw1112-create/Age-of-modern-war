@@ -27,6 +27,45 @@ static func test_weights(pt: Dictionary, x: float, y: float, z0: float, hook_z: 
 	return b
 
 
+## Shotcrete manipulator (workshop dig): the Storage kit's carrier, with the boom as solid box sections on a turret at the
+## carrier's front (the MEYCO Potenza photo: a heavy box boom on a low front pedestal, its lift ram below, hoses along it) and,
+## while spraying, a short grey plume from the nozzle to the face `reach` metres ahead (Shotcrete2008 photos: the mist cone
+## widens to the wall). `sweep` -1..1 swings the nozzle across the face. Returns the plume's hit point (x, y tiles, z m).
+static func manipulator(S: Array, x: float, y: float, yaw: float, sweep: float, on: bool, reach: float, fr: int) -> Vector3:
+	var pt := M.part(S, 1)
+	var T2 := M.sub(_T, w(Vector3(x, y, 0.0)), yaw)
+	var yel := Color8(222, 190, 60)
+	L.bx(pt, T2, -3.2, 1.2, -1.15, 1.15, 0.5, 1.6, L.rp(yel), Vector3(0.15, 0.15, 0.0))
+	L.bx(pt, T2, -2.8, -1.2, -1.1, 0.0, 1.6, 2.7, L.rp(Color8(70, 76, 84)))
+	L.bx(pt, T2, -2.9, -1.1, -1.2, 0.1, 2.7, 2.8, L.rp(yel))
+	L.bx(pt, T2, -3.2, -2.6, 0.0, 1.0, 1.6, 2.4, L.rp(Color8(120, 124, 128)))                         # concrete pump hopper
+	for s in [-1.0, 1.0]:
+		L.wheel(S, T2, -2.2, s * 1.2, 0.6, 0.45)
+		L.wheel(S, T2, 0.4, s * 1.2, 0.6, 0.45)
+	var ty := 1.2 * sweep
+	L.bx(pt, T2, 0.2, 1.2, -0.45, 0.45, 1.6, 2.2, L.rp(yel.darkened(0.2)))                           # slew turret on the deck
+	var pin := Vector3(0.8, 0.0, 2.1)
+	var knee := Vector3(3.4, ty * 0.35, 2.8)
+	var head := Vector3(5.6, ty * 0.6, 2.8)
+	L.beam(pt, T2, pin, knee, 0.34, 0.34, L.rp(yel))                                                 # base section, box
+	L.beam(pt, T2, knee, head, 0.24, 0.24, L.rp(yel.lightened(0.08)))                               # telescope
+	L.rod(pt, T2, Vector3(1.1, 0.0, 1.75), Vector3(2.4, ty * 0.25, 2.55), 0.07, L.rp(STEEL_L))       # lift ram
+	M.dline(pt, T2, pin + Vector3(0.0, 0.2, 0.2), head + Vector3(0.0, 0.14, 0.14), Color8(30, 30, 30), Vector3(0, 0, 1))   # hose
+	var tip := Vector3(6.2, ty * 0.65, 2.5)
+	L.beam(pt, T2, head, tip, 0.16, 0.16, L.rp(STEEL_D))                                             # nozzle head
+	var hit := Vector3(reach, ty, 1.3)
+	if on:
+		for k in 5:   # the mist cone, widening to the face; puffs shift a little each frame
+			var a := tip.lerp(hit, float(k) / 5.0)
+			var b := tip.lerp(hit, float(k + 1) / 5.0)
+			var j := 0.04 * float(hs(fr, k, 3) % 3 - 1)
+			var wd := 0.12 + 0.16 * float(k)
+			L.beam(pt, T2, a + Vector3(0.0, j, 0.0), b + Vector3(0.0, -j, 0.0), wd, wd * 0.8, L.rp(Color8(118, 118, 112) if k % 2 == 0 else Color8(138, 136, 128)), {"edge": false})
+	var c := cos(yaw)
+	var sn := sin(yaw)
+	return Vector3(x + (hit.x * c - hit.y * sn) / 4.0, y + (hit.x * sn + hit.y * c) / 4.0, hit.z)
+
+
 ## Dunnage: timber bearers on the slab that a part waits on (z 0 .. h).
 static func dunnage(pt: Dictionary, x0: float, x1: float, ys: Array, h := 0.2) -> void:
 	for yy in ys:

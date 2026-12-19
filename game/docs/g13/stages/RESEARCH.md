@@ -114,3 +114,18 @@ NOT covered by a photo, stated plainly:
   NOT VERIFIED.
 - s2-art4a also opened a close photo of dark fibre filter mats in frames behind a blue booth wall (its `ref/booth1.jpg`); its
   source URL was not recorded before that agent stopped, so it is not cited here and nothing is claimed from it.
+
+### Workshop fix: shotcrete manipulator boom and plume (s2-art4e, art director finding 2, 2026-12-18)
+Opened as 960 px thumbnails in `.plan/g13/run/tmp/s2-art4d/ref/` and `.plan/g13/run/tmp/s2-art4e/ref/` (none is in the repo).
+Web fetches: s2-art4d 4 (two Commons searches it did not record, and the two Shotcrete2008 thumbnails), s2-art4e 2 (one Commons
+search, the MEYCO Potenza thumbnail).
+
+| File | What it shows | What was taken |
+|---|---|---|
+| [MEYCO_Potenza.jpg](https://commons.wikimedia.org/wiki/File:MEYCO_Potenza.jpg) | A wheeled shotcrete spraying machine in a lined tunnel: a heavy box-section boom pivoting low on the carrier's front, hydraulic ram and hoses along it, operator canopy, pump and hopper behind | The boom as solid box sections from a turret on the carrier deck, a lift ram under the base section, the hose along the boom |
+| [Shotcrete2008_1.jpg](https://commons.wikimedia.org/wiki/File:Shotcrete2008_1.jpg) | A rail tunnel portal with a shotcrete crew working inside | Context only (the work at the far end of a long bore) |
+| [Shotcrete2008_2.jpg](https://commons.wikimedia.org/wiki/File:Shotcrete2008_2.jpg) | Shotcrete being sprayed inside a stone-lined portal from a platform behind a sheet; the grey mist and the wet patch on the wall | A short grey plume widening from the nozzle to the surface, rebound falling under it |
+| NATM.JPG (listed above) | A rig on tyres at a rough face with a spray hose | The carrier on tyres in the heading |
+
+Plume length (nozzle 2.1 m from the face) and colour are drawn from these photos at sprite scale; the spray distance a real
+manipulator keeps (about 1-2 m) is from general knowledge: NOT VERIFIED.

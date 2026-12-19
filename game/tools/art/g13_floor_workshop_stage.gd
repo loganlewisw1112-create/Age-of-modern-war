@@ -266,8 +266,9 @@ static func _north_work(S: Array) -> void:
 ## at half its length with its muck and a scaler at the face.
 static func _west_work(S: Array) -> void:
 	var pt := M.part(S, 1)
-	ST.shotcrete_rig(S, -6.4, 6.9, PI, sin(TAU * PH * 2.0), true)
-	_spray(pt, "booth", -6.4)
+	# the manipulator's boom stands on a turret on the carrier; it sprays the booth face 8.3 m ahead (art director finding 2)
+	var hit := SW.manipulator(S, -6.4, 6.9, PI, sin(TAU * PH * 2.0), true, 8.3, int(PH * 128.0))
+	_spray(pt, hit)
 	ST.sprayer(S, -4.2, 6.0, -4.2, 4.95, 1.9, Vector2(-4.6, 7.6), true)
 	var ue := 1.0 + float(PROG["elec"][0]) * 6.0
 	fig(S, ST.HAT, -ue + 0.75, 11.45, 4, "act_0" if int(PH * 16.0) % 4 < 2 else "idle")   # the scaler bars loose rock off the face
@@ -275,13 +276,16 @@ static func _west_work(S: Array) -> void:
 	ST.cone_b(pt, -1.6, 10.4)
 
 
-static func _spray(pt: Dictionary, key: String, rx: float) -> void:
-	var sw := sin(TAU * PH * 2.0)
-	var y0: float = HEADS[key].v[0]
+## Rebound under the plume's hit point: grains drop off the face to the floor (one fall every 8 frames, staggered).
+static func _spray(pt: Dictionary, hit: Vector3) -> void:
 	for k in 5:
 		var q := ST.hs(int(PH * 24.0), k, 5)
-		bx(pt, rx - 1.6 - 0.4 * float(q % 4) / 4.0, rx - 1.55, y0 + 0.4 + 0.15 * k, y0 + 0.43 + 0.15 * k, 0.05 + 0.5 * float(q % 5) / 5.0, 0.12 + 0.5 * float(q % 5) / 5.0, ST.SHOT[0], Vector3.ZERO, {"edge": false})
-	glow(pt, Vector3(rx - 1.6, y0 + 0.5 + 0.3 * sw, 2.2), 2.0, Color(0.7, 0.7, 0.68, 0.22))
+		var f := fposmod(PH * 16.0 + 0.2 * float(k), 1.0)
+		var z := hit.z * (1.0 - f * f)
+		var gx := hit.x + 0.03 + 0.05 * float(q % 3)
+		var gy := hit.y - 0.12 + 0.06 * float(k)
+		bx(pt, gx, gx + 0.03, gy, gy + 0.03, z, z + 0.08, ST.SHOT[0], Vector3.ZERO, {"edge": false})
+	glow(pt, hit, 2.0, Color(0.7, 0.7, 0.68, 0.22))
 
 
 # ================================================================== the hall
@@ -327,7 +331,9 @@ static func _hall_dig(S: Array) -> void:
 		ST.duct(pt, Vector3(g[0] - 1.08, g[1] + 0.1, 3.6), Vector3(g[0] - 0.48, g[1] + 0.1, 3.6), 0.3)
 		ST.duct(pt, Vector3(g[0] - 0.48, g[1] + 0.1, 3.6), Vector3(g[0] - 0.48, -0.3, 3.6), 0.3)
 	fig(S, ST.HIVIS, 8.6, 3.7, 0, "act_0")    # banksman south of the handler lane, in sight of the tip
-	fig(S, ST.HAT, 12.0, 2.95, 0, "idle")
+	# the handler's banksman: 1.4 tiles south of its lane, clear of it while it lifts the skip (it stands at x 11.5-12.0, y 2.55,
+	# body +-0.16 tile), in the driver's view (art director finding 1; was y 2.95, drawn over the handler's nose)
+	fig(S, ST.HAT, 12.3, 3.95, 0, "idle")
 	# lining stock: steel sets and mesh sheets on bearers, the site cabin
 	for k in 4:
 		bx(pt, 6.3, 7.5, 9.6 + k * 0.1, 9.68 + k * 0.1, 0.1 + k * 0.17, 0.2 + k * 0.17, ST.OXIDE)
