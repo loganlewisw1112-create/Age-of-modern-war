@@ -389,7 +389,7 @@ static func _hall_fit(S: Array) -> void:
 		ln(pt, Vector3(10.15, 4.72 + st * 0.06, 0.02), Vector3(10.6, 4.72 + st * 0.06, 0.02), STEEL_L)
 	bx(pt, 11.63, 11.87, 2.0, 3.0, 4.6, 5.3, Color8(70, 76, 82))
 	ST.crate_b(pt, 11.05, 3.6, 0.45, 0.35, 0.6, 2)
-	SS._tower(S, pt, 11.4, 2.55, 0.0)
+	_mewp(S, pt, 11.75, 3.25, 0.0, true)   # B-162: in front of the housing, clear of the near runway beam
 	# bay 2: the powerpack stand (approved)
 	bx(pt, STAND.x - 0.22, STAND.x + 0.22, STAND.y - 0.17, STAND.y + 0.17, 0.0, 0.7, Color8(220, 170, 40))
 	# wash bay: slab, drain and rails laid, the west splash screen up, the gantry's beam and posts waiting on dunnage
@@ -453,14 +453,57 @@ static func _load_test(S: Array, pt: Dictionary) -> void:
 	fig(S, MECH, 12.3, 4.25, 7, "act_0" if t > 4.0 and t < 60.0 else "idle")
 
 
+## B-162: a scissor lift (mobile elevating work platform) for the fitter: chassis on four wheels, two pairs of X arms with
+## pins at each crossing, a deck with toe boards and a two-rail guard; the deck rises 0.9 to 2.8 m and back over the loop.
+## ax: the long axis runs along x. The fitter faces north to the work (the bay 1 reel bank housing).
+static func _mewp(S: Array, pt: Dictionary, x: float, y: float, ph: float, ax: bool) -> void:
+	var up := 0.5 - 0.5 * cos(TAU * (PH + ph))
+	var zd := 0.9 + 1.9 * up
+	var yel := Color8(222, 190, 60)
+	var stl := Color8(178, 182, 186)
+	var P := func(a: float, b: float, z: float) -> Vector3: return Vector3(x + a, y + b, z) if ax else Vector3(x + b, y + a, z)
+	var Bx := func(a0: float, a1: float, b0: float, b1: float, z0: float, z1: float, col: Color) -> void:
+		var q0: Vector3 = P.call(a0, b0, z0)
+		var q1: Vector3 = P.call(a1, b1, z1)
+		bx(pt, minf(q0.x, q1.x), maxf(q0.x, q1.x), minf(q0.y, q1.y), maxf(q0.y, q1.y), z0, z1, col)
+	for wa in [-0.2, 0.2]:
+		for wb in [-0.12, 0.12]:
+			var c: Vector3 = P.call(wa, wb, 0.0)
+			cz(pt, c.x, c.y, 0.0, 0.3, 0.2, Color8(40, 40, 40), 8)
+	Bx.call(-0.27, 0.27, -0.11, 0.11, 0.25, 0.55, yel)
+	var n := 3
+	var dz := (zd - 0.55) / float(n)
+	for sb in [-0.11, 0.11]:
+		for k in n:
+			var z0 := 0.55 + float(k) * dz
+			rod(pt, P.call(-0.22, sb, z0), P.call(0.22, sb, z0 + dz), 0.03, stl)
+			rod(pt, P.call(0.22, sb, z0), P.call(-0.22, sb, z0 + dz), 0.03, stl)
+			var m: Vector3 = P.call(0.0, sb, z0 + dz * 0.5)
+			bx(pt, m.x - 0.015, m.x + 0.015, m.y - 0.015, m.y + 0.015, m.z - 0.04, m.z + 0.04, Color8(60, 64, 68))
+	Bx.call(-0.28, 0.28, -0.15, 0.15, zd, zd + 0.1, yel)
+	for ca in [-0.27, 0.27]:
+		for cb in [-0.14, 0.14]:
+			Bx.call(ca - 0.012, ca + 0.012, cb - 0.012, cb + 0.012, zd + 0.1, zd + 1.1, yel)
+	var cr := [[-0.27, -0.14, 0.27, -0.14], [0.27, -0.14, 0.27, 0.14], [0.27, 0.14, -0.27, 0.14], [-0.27, 0.14, -0.27, -0.14]]
+	for e in cr:
+		for zr in [0.55, 1.1]:
+			ln(pt, P.call(e[0], e[1], zd + 0.1 + zr), P.call(e[2], e[3], zd + 0.1 + zr), yel)
+	fig(S, ST.FITTER, x, y, 6, "act_0" if int(PH * 16.0) % 4 < 2 else "idle", zd + 0.1)
+	SS._vlog("tower", x, y, 0.0)
+
 ## People and the forklift on the fit-out floor: crates carried along the aisle, a crate run on the forklift.
 static func _fit_movers(S: Array) -> void:
 	_crate_walk(S, Vector2(5.6, 6.3), Vector2(9.1, 6.3), 0.0, ST.FITTER, "aisle_w")
 	_crate_walk(S, Vector2(13.2, 9.0), Vector2(16.7, 9.0), 0.5, ST.HIVIS, "aisle_s")
+	# B-161: in 4-27, forks down 27-30 (the crate lands on its bearers), reverses 1.5 m 30-34 leaving it, waits 34-37,
+	# drives back in 37-41, lifts it 41-44 and takes it back 44-64 (at most 0.8 m a frame)
 	var t := PH * float(nf())
-	var x := 15.0 - 3.5 * (SS._tram(t, 4.0, 28.0) - SS._tram(t, 38.0, 62.0))
-	var fz := 0.6 - 0.55 * (SS._tram(t, 28.0, 31.0, 0.5) - SS._tram(t, 35.0, 38.0, 0.5))
-	SS._forklift(S, x, 7.6, PI, fz, true, false, "fit_forklift")
+	var x := 15.0 - 3.5 * (SS._tram(t, 4.0, 27.0, 0.12) - SS._tram(t, 44.0, 64.0, 0.12))
+	x += 0.375 * (SS._tram(t, 30.0, 34.0, 0.5) - SS._tram(t, 37.0, 41.0, 0.5))
+	var fz := 0.6 - 0.55 * (SS._tram(t, 27.0, 30.0, 0.5) - SS._tram(t, 41.0, 44.0, 0.5))
+	var held := t < 30.0 or t >= 41.0
+	SS._forklift(S, x, 7.6, PI, fz, false, false, "fit_forklift", "crate" if held else "")
+	SS._fork_crate(S, x if held else 11.5, 7.6, PI, fz + 0.06 if held else 0.11)
 
 
 # ------------------------------------------------------------------ fit-out rooms
@@ -517,7 +560,7 @@ static func _west_fit(S: Array, pt: Dictionary) -> void:
 	SW.booth_wall(pt, 4.56, -8.0, -3.5, -5.5)
 	SW.booth_wall(pt, 8.38, -8.0, -3.5, -8.0)
 	SW.plenum(pt, -8.0, -5.5, 4.6, 8.4)
-	SS._tower(S, pt, -5.2, 5.0, 0.0)
+	_mewp(S, pt, -5.2, 5.0, 0.0, false)
 	bx(pt, -4.3, -3.7, 7.6, 7.95, 0.0, 0.12, ST.TIMBER.darkened(0.2))
 	for k in 5:
 		bx(pt, -4.28, -3.72, 7.62, 7.93, 0.12 + k * 0.05, 0.16 + k * 0.05, SW.BOOTH_W.darkened(0.04 * (k % 2)))

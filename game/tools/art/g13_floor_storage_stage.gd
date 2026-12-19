@@ -15,6 +15,8 @@ const PROG := {   # driven fraction, sprayed fraction of the driven length
 	"dig1": {"spares": [1.0, 0.7], "control": [0.92, 0.3], "dust": [0.0, 0.0], "assay": [0.0, 0.0]},
 	"dig2": {"spares": [1.0, 1.0], "control": [1.0, 0.8], "dust": [1.0, 0.5], "assay": [0.95, 0.15]}}
 const MUCKF := Color8(92, 84, 72)
+const HOP_GRZ := 0.3    # B-159: top of the grizzly bars over the lift's muck bin (m)
+const TIP_FZ := 2.0    # B-159: fork height over the hopper while the skip tips (m)
 static var STG := "dig1"
 static var VIEW := "hall"
 
@@ -479,6 +481,18 @@ static func _forklift(S: Array, x: float, y: float, yaw: float, fz: float, load:
 	if tag != "":
 		_vlog(tag, x, y, yaw, {"type": "forklift", "fz": fz, "carries": "beams" if beams else ("crate" if load else carries)})
 
+## A crate on three timber bearers (a pallet) at the forklift's fork position, its underside at b: on the forks b = fz + 0.06;
+## set down on the floor b = 0.11 (the bearers' height). The forks pass between the bearers.
+static func _fork_crate(S: Array, x: float, y: float, yaw: float, b: float) -> void:
+	var rec := REC_ON
+	REC_ON = false
+	var pt := M.part(S, 1)
+	var T2 := M.sub(_T, w(Vector3(x, y, 0.0)), yaw)
+	for by in [[-0.5, -0.42], [-0.2, 0.2], [0.42, 0.5]]:
+		L.bx(pt, T2, 0.8, 1.95, by[0], by[1], b - 0.11, b, L.rp(ST.TIMBER.darkened(0.2)))
+	L.bx(pt, T2, 0.8, 1.95, -0.5, 0.5, b, b + 0.94, L.rp(ST.CRATE_C[1]))
+	REC_ON = rec
+
 static func _hall_dig_more(S: Array) -> void:
 	var pt := M.part(S, 1)
 	var dig1 := STG == "dig1"
@@ -545,7 +559,24 @@ static func _handler(S: Array, _route: Array) -> void:
 	var pt := M.part(S, 1)
 	_forklift(S, p.x, p.y, yaw, fz, false, false, "handler", "skip" if st.carry else "")
 	var hc := _hopper_pos()
-	_hopper(pt, hc.x, hc.y)
+	# B-159: the hopper is wider than the skip on the three sides away from the handler, so its grizzly shows past the
+	# skip; the muck in its mouth rises as the rocks land and drains to the lift over the next 40 frames
+	var back: Vector2 = (_handler_path()[0] - hc).normalized()
+	var vx := absf(back.y) > 0.5
+	var ah := fposmod(t - k[7] - 1.0, float(nf()))
+	_hopper(pt, hc.x, hc.y, back, ah / 6.0 if ah < 6.0 else maxf(0.0, 1.0 - (ah - 6.0) / 40.0))
+	# B-159: four oversize rocks land on the bars and roll out across them on the camera side (+v), past the skip's
+	# near edge, over three frames each, then drop through the wide gap at the bars' end
+	for r4 in 4:
+		var ar := ah - (0.6 + 1.1 * float(r4))
+		if ar >= 0.0 and ar < 3.0:
+			var rv := 0.18 + 0.075 * ar
+			var ru := -0.15 + 0.1 * float(r4)
+			var rs := 0.05 + 0.01 * float(r4 % 2)
+			var rec4 := REC_ON
+			REC_ON = false
+			_uvb(pt, hc.x, hc.y, vx, ru - rs, ru + rs, rv - rs, rv + rs, HOP_GRZ, HOP_GRZ + 0.2 + 0.04 * float(r4 % 2), ST.ROCKS[(r4 + 1) % 5].lightened(0.1), false)
+			REC_ON = rec4
 	var sk := _skip_pos()
 	# the tip at the hopper: hatch opens over two frames, 14 rocks fall over five, hatch shuts (wraps through frame 0)
 	# B-149: only the frames after the loop wraps (t < k[0]) are the tip's tail; the carry out (k[5]-k[7]) stays full
@@ -559,14 +590,25 @@ static func _handler(S: Array, _route: Array) -> void:
 		var c := p + Vector2.from_angle(yaw) * 0.5
 		var rec := REC_ON
 		REC_ON = false
-		_skip2(pt, c.x, c.y, fz - 0.25, full, hatch)
+		_skip2(pt, c.x, c.y, fz - 0.25, full, hatch, vx)
+		# B-159: the muck pours out between the open flaps: 14 rocks drop from the skip floor past its near edge onto the
+		# grizzly and through the bars into the mouth, with a stream of fines while the skip still holds rock
+		var zf := fz - 0.25 + 0.3
+		for j in 14:
+			_fall_rock(pt, hc.x, hc.y, j, fposmod((k[7] + 1.0 + 5.0 * float(j) / 14.0) / float(nf()), 1.0), 1.0 / float(nf()), zf - 0.25, HOP_GRZ - 0.25, 0.16)
+		if hatch > 0.5 and full > 0:
+			var fw := 0.04 + 0.07 * float(full) / 14.0
+			var dz := (zf - HOP_GRZ) / 5.0
+			for s5 in 5:
+				var q := ST.hs(s5 + int(floor(t)), 7, 2)
+				var jo := -0.03 + 0.06 * float(q % 5) / 4.0
+				var zb := HOP_GRZ + dz * float(s5)
+				_uvb(pt, hc.x, hc.y, vx, -0.13 + jo, 0.13 + jo, -fw - jo, fw - jo, zb, zb + dz - 0.04, ST.MUCKC.lightened(0.04 + 0.05 * float(q % 3)), false)
 		REC_ON = rec
-		for j in 14:   # rocks dropping into the hopper's mouth
-			_fall_rock(pt, hc.x, hc.y, j, fposmod((k[7] + 1.0 + 5.0 * float(j) / 14.0) / float(nf()), 1.0), 1.0 / float(nf()), 1.0, 0.9)
 	else:
 		var src := REC_SRC
 		REC_SRC = src + "/skip"
-		_skip2(pt, sk.x, sk.y, 0.0, _landed())
+		_skip2(pt, sk.x, sk.y, 0.0, _landed(), 0.0, vx)
 		REC_SRC = src
 		for j2 in 7:   # rocks falling from the bucket lip into the skip, one a frame
 			_fall_rock(pt, sk.x, sk.y, j2, (63.0 + float(j2)) / float(nf()), 1.0 / float(nf()), 2.0, 0.6)
@@ -993,21 +1035,37 @@ static func _at(path: Array, s: float) -> Vector2:
 	return path[0]
 
 ## Muck skip 0.6 tile square with a bottom hatch: runners, four plates, lugs, `nr` rocks inside (one per count), hatch open 0..1.
-static func _skip2(pt: Dictionary, cx: float, cy: float, z0: float, nr: int, hatch := 0.0) -> void:
+## u/v box about (cx, cy): u along the handler's forks, v across them. vx: v runs along x (the handler drives along y).
+static func _uvb(pt: Dictionary, cx: float, cy: float, vx: bool, u0: float, u1: float, v0: float, v1: float, z0: float, z1: float, col: Color, edge := true) -> void:
+	var r := [cx + v0, cx + v1, cy + u0, cy + u1] if vx else [cx + u0, cx + u1, cy + v0, cy + v1]
+	if edge:
+		bx(pt, r[0], r[1], r[2], r[3], z0, z1, col)
+	else:
+		bx(pt, r[0], r[1], r[2], r[3], z0, z1, col, Vector3.ZERO, {"edge": false})
+
+static func _skip2(pt: Dictionary, cx: float, cy: float, z0: float, nr: int, hatch := 0.0, vx := true) -> void:
 	var h := 0.3
 	bx(pt, cx - h, cx + h, cy - h, cy - h + 0.04, z0 + 0.3, z0 + 1.6, Color8(98, 96, 86))
 	bx(pt, cx - h, cx + h, cy + h - 0.04, cy + h, z0 + 0.3, z0 + 1.6, Color8(98, 96, 86))
 	bx(pt, cx - h, cx - h + 0.04, cy - h, cy + h, z0 + 0.3, z0 + 1.6, Color8(86, 84, 76))
 	bx(pt, cx + h - 0.04, cx + h, cy - h, cy + h, z0 + 0.3, z0 + 1.6, Color8(86, 84, 76))
-	for ry in [cy - 0.2, cy + 0.2]:
-		bx(pt, cx - h, cx + h, ry - 0.03, ry + 0.03, z0, z0 + 0.3, ST.STEEL_D)
-	bx(pt, cx - h, cx + h, cy - h, cy + h, z0 + 0.3, z0 + 0.36, Color8(60, 58, 54))
+	for rv in [-0.09, 0.09]:   # fork pockets along the forks (u), under the forklift's tines
+		_uvb(pt, cx, cy, vx, -h, h, rv - 0.03, rv + 0.03, z0, z0 + 0.3, ST.STEEL_D, true)
 	for sx in [cx - 0.22, cx + 0.22]:
 		bx(pt, sx - 0.02, sx + 0.02, cy - 0.04, cy + 0.04, z0 + 1.6, z0 + 1.95, Color8(222, 190, 60))
-	if hatch > 0.0:   # the two bottom flaps swing down
-		var d := 0.22 * hatch
-		bx(pt, cx - h, cx, cy - h, cy + h, z0 + 0.3 - d, z0 + 0.34 - d, Color8(52, 50, 46))
-		bx(pt, cx, cx + h, cy - h, cy + h, z0 + 0.3 - d, z0 + 0.34 - d, Color8(52, 50, 46))
+	if hatch <= 0.0:
+		bx(pt, cx - h, cx + h, cy - h, cy + h, z0 + 0.3, z0 + 0.36, Color8(60, 58, 54))
+	else:   # B-159: the floor is two flaps hinged on the skip's sides (v = +-h); they swing down through 75 degrees
+		var th := deg_to_rad(75.0) * clampf(hatch, 0.0, 1.0)
+		for sd in [-1.0, 1.0]:
+			for i in 6:
+				var a0 := h - h * float(i) / 6.0 * cos(th)
+				var a1 := h - h * float(i + 1) / 6.0 * cos(th)
+				var za := z0 + 0.33 - 1.2 * float(i) / 6.0 * sin(th)
+				var zb := z0 + 0.33 - 1.2 * float(i + 1) / 6.0 * sin(th)
+				var va := minf(a0, a1) - 0.012
+				var vb := maxf(a0, a1) + 0.012
+				_uvb(pt, cx, cy, vx, -h, h, va if sd > 0.0 else -vb, vb if sd > 0.0 else -va, zb - 0.03, za + 0.03, Color8(52, 50, 46), i == 0 or i == 5)
 	# the load (B-149): a muck bed that rises with the rock count to just under the 1.6 m rim, heaped 0.45 m above it when
 	# full (as ST.muck_skip's muck_pile), with the rocks lying on the heap's surface. The same count gives the same load
 	# landed or carried, so the carried skip shows its load to the rim the whole way and empties only over the tip.
@@ -1027,27 +1085,46 @@ static func _skip2(pt: Dictionary, cx: float, cy: float, z0: float, nr: int, hat
 			bx(pt, rx - s, rx + s, ry - s, ry + s, rz, rz + 0.14 + 0.05 * float(q % 3), ST.ROCKS[q % 5].lightened(0.04), Vector3.ZERO, {"edge": false})
 
 ## A rock in free fall above (cx, cy): rock k of the dump, released at t0, `fall` long; lands inside the skip or hopper.
-static func _fall_rock(pt: Dictionary, cx: float, cy: float, k: int, t0: float, fall: float, z_hi: float, z_lo: float) -> void:
+static func _fall_rock(pt: Dictionary, cx: float, cy: float, k: int, t0: float, fall: float, z_hi: float, z_lo: float, sp := 0.18) -> void:
 	var f := (PH - t0) / fall
 	if f <= 0.0 or f >= 1.0:
 		return
 	var q := ST.hs(k, 11, 4)
-	var rx := cx - 0.18 + 0.36 * float(q % 10) / 9.0
-	var ry := cy - 0.18 + 0.36 * float((q / 10) % 10) / 9.0
+	var rx := cx - sp + 2.0 * sp * float(q % 10) / 9.0
+	var ry := cy - sp + 2.0 * sp * float((q / 10) % 10) / 9.0
 	var z := lerpf(z_hi, z_lo, f * f)
 	var s := 0.06 + 0.012 * float(q % 3)
 	bx(pt, rx - s, rx + s, ry - s, ry + s, z, z + 0.25, ST.ROCKS[q % 5].lightened(0.08), Vector3.ZERO, {"edge": false})
 
-## Muck hopper at the main lift: square funnel on legs, dark mouth, grizzly bars; the rim is narrower than the skip so the
-## handler's mast stays clear of it while the skip hangs over the mouth.
-static func _hopper(pt: Dictionary, cx: float, cy: float) -> void:
-	for lx in [cx - 0.23, cx + 0.23]:
-		for ly in [cy - 0.23, cy + 0.23]:
-			bx(pt, lx - 0.03, lx + 0.03, ly - 0.03, ly + 0.03, 0.0, 0.9, ST.STEEL_D)
-	bx(pt, cx - 0.28, cx + 0.28, cy - 0.28, cy + 0.28, 0.9, 1.15, Color8(110, 100, 92))
-	bx(pt, cx - 0.22, cx + 0.22, cy - 0.22, cy + 0.22, 1.15, 1.2, Color8(14, 12, 10))
-	for k in 4:
-		bx(pt, cx - 0.22 + k * 0.14, cx - 0.18 + k * 0.14, cy - 0.22, cy + 0.22, 1.2, 1.28, ST.STEEL_L)
+## Muck bin at the main lift (B-159, after the Force Crag grizzly hopper photo): a grizzly of 9 bars over the bin's pit, set
+## in a 0.24 m steel collar at floor level, so the skip's floor is 1.75 m above the bars when it tips. It is 0.9 tile across
+## and reaches 0.45 tile past the hopper point on the three sides away from the handler (back = toward the handler's stop),
+## 0.28 on the handler's side so the mast and wheels stay clear: wider than the 0.6 tile skip, so the bars show past its
+## near edge. lv: muck in the pit under the bars, 0..1.
+static func _hopper(pt: Dictionary, cx: float, cy: float, back := Vector2(0.0, 1.0), lv := 0.0) -> void:
+	var vx := absf(back.y) > 0.5
+	var sg := signf(back.y) if vx else signf(back.x)
+	var u0 := -0.45 if sg > 0.0 else -0.28
+	var u1 := 0.28 if sg > 0.0 else 0.45
+	var fc := Color8(110, 100, 92)
+	_uvb(pt, cx, cy, vx, u0 + 0.04, u1 - 0.04, -0.41, 0.41, 0.0, 0.01, Color8(14, 12, 10), false)
+	_uvb(pt, cx, cy, vx, u0, u0 + 0.04, -0.45, 0.45, 0.0, HOP_GRZ - 0.06, fc)
+	_uvb(pt, cx, cy, vx, u1 - 0.04, u1, -0.45, 0.45, 0.0, HOP_GRZ - 0.06, fc)
+	_uvb(pt, cx, cy, vx, u0 + 0.04, u1 - 0.04, -0.45, -0.41, 0.0, HOP_GRZ - 0.06, fc.darkened(0.1))
+	_uvb(pt, cx, cy, vx, u0 + 0.04, u1 - 0.04, 0.41, 0.45, 0.0, HOP_GRZ - 0.06, fc.darkened(0.1))
+	if lv > 0.0:   # muck in the pit under the bars
+		var zt := 0.01 + 0.15 * clampf(lv, 0.0, 1.0)
+		_uvb(pt, cx, cy, vx, u0 + 0.05, u1 - 0.05, -0.4, 0.4, 0.01, zt, ST.MUCKC.darkened(0.15), false)
+		for k in 6:
+			var q := ST.hs(k, 13, 2)
+			var ru := lerpf(u0 + 0.1, u1 - 0.1, float(q % 7) / 6.0)
+			var rw := -0.32 + 0.64 * float((q / 7) % 7) / 6.0
+			_uvb(pt, cx, cy, vx, ru - 0.04, ru + 0.04, rw - 0.04, rw + 0.04, zt - 0.02, zt + 0.06, ST.ROCKS[q % 5], false)
+	for e in [u0 + 0.04, u1 - 0.08]:   # bearers under the bars
+		_uvb(pt, cx, cy, vx, e, e + 0.04, -0.41, 0.41, HOP_GRZ - 0.1, HOP_GRZ - 0.06, ST.STEEL_D)
+	for k in 9:
+		var bw := -0.4 + 0.1 * float(k)
+		_uvb(pt, cx, cy, vx, u0 + 0.02, u1 - 0.02, bw - 0.013, bw + 0.013, HOP_GRZ - 0.06, HOP_GRZ, ST.STEEL_L)
 
 ## LHD cycle (loop of NF frames): loads at the muck pile, reverses to the turning bay in the room, spins 180 deg over 4 frames,
 ## trams forward through the gate centre line to the skip in the hall, dumps rock by rock, reverses back through the gate to
@@ -1083,7 +1160,8 @@ static func _landed() -> int:
 
 ## The skip handler's route (forklift origin, tiles). It always faces the start: forks toward the hopper at the main lift.
 ## dig1: hopper stop (2.55, 6.0) south to the pick point (2.55, 8.4), then an arc of 1.2 tiles to its parking spot facing
-## west, clear of the loader's turn. dig2: hopper stop (5.95, 2.55) east to the pick point (11.5, 2.55) and on to parking (12.0).
+## west, clear of the loader's turn. dig2: hopper stop (5.95, 2.55) east to the pick point (11.5, 2.55) and on to parking (12.55),
+## 1.05 tile back from the skip so the loader tips into it with the handler clear (B-160).
 static func _handler_path() -> Array:
 	if STG == "dig1":
 		var p: Array = [Vector2(2.55, 6.0), Vector2(2.55, 8.4)]
@@ -1091,7 +1169,7 @@ static func _handler_path() -> Array:
 			var f := PI - PI / 2.0 * float(k) / 8.0
 			p.append(Vector2(3.75 + 1.2 * cos(f), 8.4 + 1.2 * sin(f)))
 		return p
-	return [Vector2(5.95, 2.55), Vector2(11.5, 2.55), Vector2(12.0, 2.55)]
+	return [Vector2(5.95, 2.55), Vector2(11.5, 2.55), Vector2(12.55, 2.55)]
 
 static func _beam_bundle(pt: Dictionary, cx: float, cy: float, z: float) -> void:
 	for bxm in [2.4, 3.3]:   # its two strapped timber bearers (forklift-local x 2.4 and 3.3 m, the bundle centre at 2.25 m)
@@ -1298,21 +1376,24 @@ static func _hopper_pos() -> Vector2:
 
 ## Handler timeline (frames of 128). dig1: tips 124-4 (wraps), reverses 4-22 to the pick point, sets the empty skip down
 ## 22-26, backs round to parking 26-40, waits, drives back 88-102, lifts the full skip 102-106, drives to the hopper 106-124.
-## dig2 the same with its longer straight run (reverse 4-38, set down 38-42, park 42-46, wait, pick 82-86, lift 86-90,
-## forward 90-124). Speeds stay under 1.6 m/s (0.8 m a frame).
+## dig2 the same with its longer straight run (reverse 4-38, set down 38-42, back off 1.05 tile to park 42-50, wait,
+## drive back 78-86, lift 86-90, forward 90-124). B-159: the forks rise to TIP_FZ over the last 6 frames in, so the skip
+## floor is 1.75 m above the grizzly, and come down to 1.6 m over the first 4 frames back. Speeds stay under 1.6 m/s (0.8 m a frame).
 static func _hd_state() -> Dictionary:
 	var t := PH * float(nf())
 	var path := _handler_path()
 	var s1 := 2.4 if STG == "dig1" else 5.55
 	var s2 := _plen(path)
-	var k: Array = [4.0, 22.0, 26.0, 40.0, 88.0, 102.0, 106.0, 124.0] if STG == "dig1" else [4.0, 38.0, 42.0, 46.0, 82.0, 86.0, 90.0, 124.0]
+	var k: Array = [4.0, 22.0, 26.0, 40.0, 88.0, 102.0, 106.0, 124.0] if STG == "dig1" else [4.0, 38.0, 42.0, 50.0, 78.0, 86.0, 90.0, 124.0]
 	var s := 0.0
 	var fz := 1.6
 	var carry := true
 	if t < k[0]:
 		s = 0.0
+		fz = TIP_FZ
 	elif t < k[1]:
 		s = s1 * _tram(t, k[0], k[1], 0.12)
+		fz = lerpf(TIP_FZ, 1.6, _tram(t, k[0], k[0] + 4.0, 0.5))
 	elif t < k[2]:
 		s = s1
 		fz = lerpf(1.6, 0.25, _tram(t, k[1], k[2], 0.5))
@@ -1330,6 +1411,9 @@ static func _hd_state() -> Dictionary:
 		fz = lerpf(0.25, 1.6, _tram(t, k[5], k[6], 0.5))
 	elif t < k[7]:
 		s = s1 * (1.0 - _tram(t, k[6], k[7], 0.12))
+		fz = lerpf(1.6, TIP_FZ, _tram(t, k[7] - 6.0, k[7], 0.5))
+	else:   # at the hopper, tipping (k[7] to the loop end)
+		fz = TIP_FZ
 	var p := _atx(path, s)
 	var yaw := (_atx(path, s - 0.3) - _atx(path, s + 0.3)).angle()
 	return {"p": p, "yaw": yaw, "fz": fz if carry else 0.25, "carry": carry, "t": t, "k": k}
