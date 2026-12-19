@@ -365,3 +365,66 @@ func test_b235_lift_held_counts_still_hulls_and_the_cabins_still_riders() -> voi
 	dest.vehicles.append(other)
 	other.ufp = Floor11._landing(other, "lift")
 	check(Trips13.lift_held(w, a, dest, [int(car.id)]), "the same hull standing still on the floor: held")
+
+
+## B-236 (A58): two carriers in one cabin are never given landing spots whose hulls touch: the later one keeps clear of the spot chosen for the
+## earlier one. With one clear spot on the floor, the first (cabin order) lands there, the other gets INF (it waits, WAIT_LIFT) and lands once a spot frees.
+func test_b236_two_carriers_in_one_cabin_get_spots_with_a_clear_gap() -> void:
+	var w := _practice()
+	var r := _ride_with_still_rider(w)
+	if not check(not r.is_empty(), "fixture: the carrier rides with a second hull in its cabin"):
+		return
+	var a: Dictionary = r.a
+	var car: Dictionary = r.car
+	var other: Dictionary = r.other
+	other.uorder = (car.uorder as Dictionary).duplicate()   # the second hull drives a carrier trip too
+	check(Trips13.carrier_order(w, other) and Trips13.carrier_order(w, car), "fixture: both riders are carriers")
+	var dest := Understrike._floor(a, int(r.dest))
+	dest.vehicles = []
+	var ids := [int(other.id), int(car.id)]
+	var spots := Trips13.lift_spots(w, a, dest, ids)
+	check(spots[ids[0]] != Vector2.INF, "an empty floor: the first carrier has a spot (%s)" % str(spots))
+	var ghost := other.duplicate()
+	ghost.ufp = spots[ids[0]]
+	# the six lift spots lie 0.4 apart, so a second hull may find none clear: then it waits (INF), never a spot that touches
+	check(spots[ids[1]] == Vector2.INF or Trips13._hull_room([spots[ids[1]]], [ghost], car) >= 0.0, "the second has no spot or one with a gap >= 0 (%s)" % str(spots))
+	var ids2 := [int(car.id), int(other.id)]
+	var spots2 := Trips13.lift_spots(w, a, dest, ids2)
+	var ghost2 := car.duplicate()
+	ghost2.ufp = spots2[ids2[0]]
+	check(spots2[ids2[1]] == Vector2.INF or Trips13._hull_room([spots2[ids2[1]]], [ghost2], other) >= 0.0, "in the other cabin order too (%s)" % str(spots2))
+	# One clear spot: still hulls cover five of the six.
+	var all: Array = []
+	for j in Trips13.LANDING_SPOTS:
+		all.append(Floor11._landing({"id": j}, "lift"))
+	var stills: Array = []
+	var centre := Floor11.LIFT_LANDING
+	for gy in range(-12, 13):   # one parked hull, set beside the spots (they lie 0.4 apart) so that exactly one stays clear
+		for gx in range(-12, 13):
+			if not stills.is_empty():
+				break
+			var s := car.duplicate()
+			s.id = 900001
+			s.erase("uorder")
+			s.ufp = centre + Vector2(gx, gy) * 0.25
+			var clear := 0
+			for p in all:
+				if Trips13._hull_room([p], [s], car) >= 0.0 and Trips13._hull_room([p], [s], other) >= 0.0:
+					clear += 1
+			if clear == 1:
+				stills = [s]
+	var left := 0
+	for p in all:
+		if Trips13._hull_room([p], stills, car) >= 0.0 and Trips13._hull_room([p], stills, other) >= 0.0:
+			left += 1
+	if not check_eq(left, 1, "fixture: exactly one lift spot is clear for both carriers"):
+		return
+	dest.vehicles = stills.duplicate()
+	var one := Trips13.lift_spots(w, a, dest, ids)
+	var lands := ids.filter(func(i): return one[i] != Vector2.INF)
+	check_eq(lands.size(), 1, "one clear spot: one carrier lands (%s)" % str(one))
+	check_eq(lands[0] if not lands.is_empty() else -1, ids[0], "the first in cabin order takes it")
+	check(Trips13.lift_held(w, a, dest, ids), "the other is held (waits with WAIT_LIFT)")
+	dest.vehicles = []
+	var after := Trips13.lift_spots(w, a, dest, [ids[1]])
+	check(after[ids[1]] != Vector2.INF, "once the floor has room it lands")

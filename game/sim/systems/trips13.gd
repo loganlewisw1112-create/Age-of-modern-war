@@ -951,7 +951,12 @@ static func lift_spots(w: SimWorld, entrance: Dictionary, floor: Dictionary, uni
 	for id in unit_ids:
 		var unit := Floor11.find_unit(entrance, int(id))
 		if not unit.is_empty() and Floor11.is_vehicle(entrance, unit) and carrier_order(w, unit):
-			spots[int(id)] = lift_landing(floor, unit, riders)
+			var spot := lift_landing(floor, unit, riders)
+			spots[int(id)] = spot
+			if spot != Vector2.INF:   # B-236: the next carrier keeps clear of the spot just chosen (cabin order, same A58 gap rule)
+				var ghost := unit.duplicate()
+				ghost.ufp = spot
+				riders.append(ghost)
 	return spots
 
 
