@@ -474,6 +474,7 @@ func test_b233_bare_deck_until_the_portal_then_a_loaded_deck_on_the_portal_floor
 	var bare_in_load := []
 	var load_frames := 0
 	var work_first_stock := -1
+	var loaded := false   # the load has begun (its kneel seen)
 	for i in 3000:
 		w.step()
 		var t := _trip(w, s)
@@ -481,11 +482,14 @@ func test_b233_bare_deck_until_the_portal_then_a_loaded_deck_on_the_portal_floor
 			break
 		var cargo := int(Trips13.goods_of(s.carrier).get("fuel", 0))
 		if not t.has("kneel"):
-			if int(t.get("pos", 0)) == 0 and String(t.phase) == "to_portal" and cargo == 0:   # driving out empty
+			if not loaded and int(t.get("pos", 0)) == 0 and String(t.phase) == "to_portal":   # driving out to its load: empty (A53), drawn from the real cargo
 				drive_ticks += 1
-				if Stock13.stock_of(w, s.a, "fuel") != HAVE or FFV.deck_frame({}, 0, 450) != "":
-					drive_dirty.append("tick %d" % w.tick)
+				var drawn := FFV.deck_frame(FFV.view_fields(w, t), cargo, 450)
+				if Stock13.stock_of(w, s.a, "fuel") != HAVE or cargo != 0 or drawn != "":
+					drive_dirty.append("tick %d stock %d cargo %d frame '%s' stage %s" % [w.tick, Stock13.stock_of(w, s.a, "fuel"), cargo, drawn,
+						String(t.get("stage", ""))])
 			continue
+		loaded = true
 		if String(t.kneel.op) != "load":
 			break
 		var v := FFV.view_fields(w, t)

@@ -922,9 +922,13 @@ static func _free_spot(floor: Dictionary, unit: Dictionary, target: Vector2) -> 
 
 ## B-219 (A58): where a vehicle on a trip steps off the lift onto `floor`: the first of the landing's spread spots (Floor11._landing, its own
 ## first, then the next ids') whose hull, facing as it rode, keeps clear of every vehicle standing still there; Vector2.INF when none does
-## (lift_held). With nothing parked there it is the vehicle's own spot, as G12 sets it.
-static func lift_landing(floor: Dictionary, unit: Dictionary) -> Vector2:
+## (lift_held). With nothing parked there it is the vehicle's own spot, as G12 sets it. `riders`: more hulls that will stand still there
+## (lift_spots: the cabin's own riders with no order, at the spot G12 sets them down on).
+static func lift_landing(floor: Dictionary, unit: Dictionary, riders: Array = []) -> Vector2:
 	var still := _still(floor, unit)
+	for r in riders:
+		if int(r.id) != int(unit.id):
+			still.append(r)
 	for j in LANDING_SPOTS:
 		var p := Floor11._landing({"id": int(unit.id) + j}, "lift")
 		if still.is_empty() or _hull_room([p], still, unit) >= 0.0:
@@ -932,13 +936,42 @@ static func lift_landing(floor: Dictionary, unit: Dictionary) -> Vector2:
 	return Vector2.INF
 
 
-## B-219 (A58): true while a carrier in the cabin for `floor` has no clear spot to step off onto: the lift holds at the landing.
-static func lift_held(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit_ids: Array) -> bool:
+## B-235 (A58): where each carrier in the cabin for `floor` steps off, by id, decided once for the whole cabin before anyone gets off: clear of
+## the vehicles standing still there and of the cabin's own vehicles with no order (they are set down at their G12 spot, Floor11._landing,
+## and stand still there). Vector2.INF for a carrier with no clear spot: it stays in the cabin and is tried again (Floor11._tick_transfer).
+static func lift_spots(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit_ids: Array) -> Dictionary:
+	var riders: Array = []
+	for id in unit_ids:
+		var r := Floor11.find_unit(entrance, int(id))
+		if not r.is_empty() and Floor11.is_vehicle(entrance, r) and (r.get("uorder", {}) as Dictionary).is_empty():
+			var ghost := r.duplicate()
+			ghost.ufp = Floor11._landing(r, "lift")
+			riders.append(ghost)
+	var spots := {}
 	for id in unit_ids:
 		var unit := Floor11.find_unit(entrance, int(id))
-		if not unit.is_empty() and carrier_order(w, unit) and lift_landing(floor, unit) == Vector2.INF:
-			return true
-	return false
+		if not unit.is_empty() and Floor11.is_vehicle(entrance, unit) and carrier_order(w, unit):
+			spots[int(id)] = lift_landing(floor, unit, riders)
+	return spots
+
+
+## B-219 (A58): true while a carrier in the cabin for `floor` has no clear spot to step off onto: it stays on the lift (lift_spots).
+static func lift_held(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit_ids: Array) -> bool:
+	return lift_spots(w, entrance, floor, unit_ids).values().has(Vector2.INF)
+
+
+const WAIT_LIFT := "Waiting: a parked vehicle covers the lift landing."
+
+
+## B-235: says (held) or clears the carrier trip's lift-landing wait.
+static func lift_wait(w: SimWorld, unit: Dictionary, held: bool) -> void:
+	var trip: Dictionary = _net(w).trips.get(int((unit.get("uorder", {}) as Dictionary).get("net13_trip", -1)), {})
+	if trip.is_empty():
+		return
+	if held:
+		_say(w, trip, WAIT_LIFT)
+	elif String(trip.get("reason", "")) == WAIT_LIFT:
+		_say(w, trip, "")
 
 
 ## B-219: true when `unit` drives a carrier trip (its order names one). A58 is for carriers: other trip vehicles step off where G12 sets them.
@@ -973,6 +1006,8 @@ static func _say(w: SimWorld, trip: Dictionary, reason: String, event := "Networ
 
 ## Clears a "Waiting" reason once the wait is over; keeps a "Turned back" one.
 static func _clear_wait(w: SimWorld, trip: Dictionary) -> void:
+	if String(trip.get("reason", "")) == WAIT_LIFT:
+		return   # B-235: Floor11._tick_transfer clears it when the carrier steps off the lift (lift_wait)
 	if String(trip.get("reason", "")).begins_with("Waiting") or String(trip.get("reason", "")).begins_with("Stopped"):
 		_say(w, trip, "")
 

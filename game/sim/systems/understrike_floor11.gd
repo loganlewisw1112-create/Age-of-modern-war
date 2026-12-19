@@ -960,15 +960,23 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 	var dest := U._floor(entrance, int(t.to))
 	if not dest.is_empty() and not U.sector_operational(dest):
 		return   # hold at the landing until the sector is restored
-	var net13 := w.sys_state.has("network13")   # B-219 (A58): a G13 carrier steps off clear of parked hulls
-	if net13 and not dest.is_empty() and SimWorld.Network13.Trips13.lift_held(w, entrance, dest, t.unit_ids):
-		return   # hold at the landing until a clear spot opens
+	var net13 := w.sys_state.has("network13")   # B-219/B-235 (A58): a G13 carrier steps off clear of parked hulls and of its cabin's
+	var spots := {}                              # riders, its spot decided before anyone gets off; with none it stays in the cabin
+	if net13 and not dest.is_empty():
+		spots = SimWorld.Network13.Trips13.lift_spots(w, entrance, dest, t.unit_ids)
+	var held: Array = []
 	var stranded := 0
 	for id in t.unit_ids:
 		var unit := find_unit(entrance, int(id))
 		var src := floor_of(entrance, unit)
 		if unit.is_empty() or src.is_empty() or dest.is_empty():
 			continue
+		if spots.has(int(id)):
+			var spot: Vector2 = spots[int(id)]
+			SimWorld.Network13.Trips13.lift_wait(w, unit, spot == Vector2.INF)
+			if spot == Vector2.INF:
+				held.append(int(id))
+				continue
 		if is_vehicle(entrance, unit):
 			(src.vehicles as Array).erase(unit)
 			if not dest.has("vehicles"):
@@ -976,8 +984,8 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			dest.vehicles.append(unit)
 		else:
 			unit.understrike_floor_id = int(dest.id)
-		if net13 and is_vehicle(entrance, unit) and SimWorld.Network13.Trips13.carrier_order(w, unit):
-			unit.ufp = SimWorld.Network13.Trips13.lift_landing(dest, unit)
+		if spots.has(int(id)):
+			unit.ufp = spots[int(id)]
 		else:
 			unit.ufp = _landing(unit, "lift")
 		unit.ufloor = int(dest.id)
@@ -986,12 +994,18 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			order.phase = "plan"   # units keep their orders and re-plan from where they were set down
 			if is_vehicle(entrance, unit) and int(order.get("floor_id", dest.id)) != int(dest.id):
 				stranded += 1
-	entrance.erase("understrike_transfer")
+	var count := (t.unit_ids as Array).size() - held.size()
+	if not held.is_empty():   # B-235: the held carriers stay in the cabin at the landing; the next tick tries them again
+		t.unit_ids = held
+		if count == 0:
+			return
+	else:
+		entrance.erase("understrike_transfer")
 	if bool(t.get("reserve", false)):
 		w.emit("UnderstrikeLiftEmergency", {"building_id": entrance.id, "floor_id": int(t.to),
-			"count": (t.unit_ids as Array).size(), "stranded": stranded})
+			"count": count, "stranded": stranded})
 	else:
-		w.emit("UnderstrikeLiftTransfer", {"building_id": entrance.id, "floor_id": int(t.to), "count": (t.unit_ids as Array).size()})
+		w.emit("UnderstrikeLiftTransfer", {"building_id": entrance.id, "floor_id": int(t.to), "count": count})
 
 
 ## Power failed with the cabin between floors: its emergency reserve carries it to the nearest landing it can unload

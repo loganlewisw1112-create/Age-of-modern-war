@@ -253,3 +253,115 @@ func test_lift_landing_skips_a_spot_a_parked_hull_covers() -> void:
 	var spot := Trips13.lift_landing(b3, car)
 	check(spot != Vector2.INF and Trips13._hull_room([spot], still, car) >= 0.0, "lift_landing gives a clear spot (%s)" % str(spot))
 	check_eq(Trips13.lift_landing({"vehicles": []}, car), own, "nothing parked: Floor11's own spot")
+
+
+# ---------------------------------------------------------------- B-235: a rider with no order in the carrier's cabin
+## Steps the practice until the carrier rides the lift on Bunker 1, then puts a second carrier-hull vehicle first in that cabin with a move
+## order (as a boarded rider has) and the player's real Stop for it (accepted while riding: it erases the order and leaves it aboard), as
+## reva26's probe (RUN/tmp/reva26/probe26.gd, mode inject). {a, car, other, dest} or {} when it does not get there.
+func _ride_with_still_rider(w: SimWorld) -> Dictionary:
+	var ids: Array = w.sys_state.network13.bunkers.keys()
+	ids.sort()
+	var a: Dictionary = w.entities[int(ids[0])]
+	for i in 400:
+		w.step()
+		var car := _find(a, CARRIER)
+		var t: Dictionary = a.get("understrike_transfer", {})
+		if car.is_empty() or not (t.get("unit_ids", []) as Array).has(int(car.id)):
+			continue
+		var src := Floor11.floor_of(a, car)
+		var other := {}
+		for f in [src] + a.understrike_floors:
+			other = Understrike.park_practice_vehicle(w, a, f, CARRIER)
+			if not other.is_empty():
+				if f != src:
+					(f.vehicles as Array).erase(other)
+					src.vehicles.append(other)
+					other.ufloor = int(src.id)
+				break
+		if other.is_empty():
+			return {}
+		Floor11._ensure_positions(a)
+		(t.unit_ids as Array).insert(0, int(other.id))
+		other.uorder = {"type": "move", "floor_id": int(t.to), "target": Vector2(10, 6), "path": [], "phase": "lift"}
+		w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(other.id)], "order": "stop",
+			"floor_id": int(t.to)})
+		w.step()
+		if not (other.get("uorder", {}) as Dictionary).is_empty() or not (t.unit_ids as Array).has(int(other.id)):
+			return {}
+		return {"a": a, "car": car, "other": other, "dest": int(t.to)}
+	return {}
+
+
+## B-235 (A58): the stopped rider is set down first at its G12 spot and covers all six landing spots of the carrier. The carrier is never put
+## at INF or NaN: it stays in the cabin with a reason, and steps off clear once the player has moved that vehicle away; its trip goes on.
+func test_b235_a_still_rider_set_down_first_never_puts_the_carrier_at_inf() -> void:
+	var w := _practice()
+	var r := _ride_with_still_rider(w)
+	if not check(not r.is_empty(), "fixture: the carrier rides with a stopped vehicle first in its cabin"):
+		return
+	var a: Dictionary = r.a
+	var car: Dictionary = r.car
+	var other: Dictionary = r.other
+	var dest := int(r.dest)
+	var bad := []
+	var held := 0
+	for i in 300:
+		w.step()
+		if not (car.get("ufp", Vector2.ZERO) as Vector2).is_finite():
+			bad.append("tick %d %s" % [w.tick, str(car.ufp)])
+		if (a.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(car.id)) and int(other.get("ufloor", -1)) == dest:
+			held += 1
+	check_eq(bad.slice(0, 3), [], "the carrier's position is never INF or NaN")
+	check(int(other.get("ufloor", -1)) == dest and (other.get("uorder", {}) as Dictionary).is_empty(), "the stopped vehicle stepped off and stands")
+	check(held > 200, "the carrier waits in the cabin while that vehicle covers its landing (%d ticks)" % held)
+	check_eq(String(_trip_of(w).get("reason", "")), Trips13.WAIT_LIFT, "it says why it waits")
+	var pts: Array = Floor11.bay_points(Understrike._floor(a, dest))
+	var far: Vector2 = pts[pts.size() - 1]
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(other.id)], "order": "move",
+		"floor_id": dest, "target_x": far.x, "target_y": far.y})
+	var landed := -1
+	var gap := INF
+	var left_lift := false
+	for i in 3000:
+		w.step()
+		if not (car.get("ufp", Vector2.ZERO) as Vector2).is_finite():
+			bad.append("tick %d %s" % [w.tick, str(car.ufp)])
+		if landed < 0 and int(car.get("ufloor", -1)) == dest:
+			landed = w.tick
+			gap = _gap(a, car)
+		var trip := _trip_of(w)
+		if landed >= 0 and (trip.is_empty() or String(trip.get("stage", "")) != "lift"):
+			left_lift = true
+			break
+	check_eq(bad.slice(0, 3), [], "never INF or NaN after the vehicle moved either")
+	check(landed > 0, "the carrier steps off once there is room (tick %d)" % landed)
+	check(gap >= 0.0, "it steps off clear of every still hull (least gap %.3f)" % gap)
+	check(left_lift, "its trip goes on past the lift stage")
+	check(String(_trip_of(w).get("reason", "")) != Trips13.WAIT_LIFT, "the lift wait is cleared")
+
+
+## B-235: Trips13.lift_held directly. A carrier is held when a still hull on the floor, or a rider of its own cabin with no order (set down at
+## its G12 spot first), covers all its landing spots; a rider with an order, or a cabin without a carrier, never holds.
+func test_b235_lift_held_counts_still_hulls_and_the_cabins_still_riders() -> void:
+	var w := _practice()
+	var r := _ride_with_still_rider(w)
+	if not check(not r.is_empty(), "fixture: the carrier rides with a stopped vehicle first in its cabin"):
+		return
+	var a: Dictionary = r.a
+	var car: Dictionary = r.car
+	var other: Dictionary = r.other
+	var dest := Understrike._floor(a, int(r.dest))
+	check(not Trips13.lift_held(w, a, dest, [int(car.id)]), "alone, the carrier has a clear spot past the parked Leviathan")
+	check(Trips13.lift_held(w, a, dest, [int(other.id), int(car.id)]), "a still rider set down first covers every spot: held")
+	check(Trips13.lift_held(w, a, dest, [int(car.id), int(other.id)]), "in any cabin order")
+	check_eq(Trips13.lift_spots(w, a, dest, [int(other.id), int(car.id)]).keys(), [int(car.id)], "only the carrier gets a decided spot")
+	check(not Trips13.lift_held(w, a, dest, [int(other.id)]), "no carrier aboard: never held (G12 sets riders down)")
+	other.uorder = {"type": "move", "floor_id": int(dest.id), "target": Vector2(10, 6), "path": [], "phase": "lift"}
+	check(not Trips13.lift_held(w, a, dest, [int(other.id), int(car.id)]), "a rider with an order is not still: not held")
+	other.uorder = {}
+	var src := Floor11.floor_of(a, other)
+	(src.vehicles as Array).erase(other)
+	dest.vehicles.append(other)
+	other.ufp = Floor11._landing(other, "lift")
+	check(Trips13.lift_held(w, a, dest, [int(car.id)]), "the same hull standing still on the floor: held")
