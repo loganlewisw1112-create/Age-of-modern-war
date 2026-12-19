@@ -4,6 +4,7 @@ extends "res://tests/test_base.gd"
 ## run, a cut that holds and turns the carrier back, and the arrival. Trips13.portal_view is what the view reads.
 
 const Understrike = preload("res://sim/systems/understrike11.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
@@ -264,3 +265,114 @@ func test_a_kneeling_carrier_refuses_a_move_order_until_it_has_risen() -> void:
 	check(kneeled, "the carrier knelt")
 	check_eq(refused, "", "B-154: every tick of the kneel refuses a move order")
 	check_eq(after, "", "once it has risen the same order is accepted")
+
+
+## B-171 (CONTRACTS A57d). G12 rule: validate_command refuses a group order as a whole, with one plain reason, when any picked unit cannot
+## obey (world.gd `_apply_due_commands`: a non-empty reason -> CommandRejected, nothing applied). The kneel refusal follows it.
+func _order(ent: Dictionary, ids: Array, order: String) -> Dictionary:
+	var floor: Dictionary = ent.understrike_floors[0]
+	return {"type": "understrike_order", "issuer": 0, "building_id": int(ent.id), "bunker_unit_ids": ids, "floor_id": int(floor.id),
+		"order": order, "target_x": 10.0, "target_y": 6.0}
+
+
+## Steps until the carrier has begun kneeling for its load at bunker A; returns the fixture, or {} if it never did.
+func _until_kneeling(w: SimWorld) -> Dictionary:
+	var s := _job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return {}
+	for i in 3000:
+		w.step()
+		if _trip(w, s).has("kneel"):
+			return s
+	check(false, "the carrier knelt")
+	return {}
+
+
+## Steps from a kneel at the far portal until the carrier has risen again; true when it did.
+func _until_risen_at_b(w: SimWorld, s: Dictionary) -> bool:
+	var knelt_at_b := false
+	for i in 4000:
+		w.step()
+		var t := _trip(w, s)
+		if t.is_empty():
+			return false
+		if String(t.get("kneel", {}).get("op", "")) == "unload":
+			knelt_at_b = true
+		elif knelt_at_b and not t.has("kneel"):
+			return true
+	return false
+
+
+func _kneel_refuses_then_accepts(order: String) -> void:
+	var w := _world()
+	var s := _until_kneeling(w)
+	if s.is_empty():
+		return
+	var r := w.preview_command(_order(s.a, [int(s.carrier.id)], order))
+	check(r.contains("kneeling"), "%s is refused for a kneeling carrier with a plain reason: '%s'" % [order, r])
+	if not check(_until_risen_at_b(w, s), "the carrier rose at the far portal"):
+		return
+	check_eq(w.preview_command(_order(s.b, [int(s.carrier.id)], order)), "", "%s is accepted once it has risen" % order)
+
+
+func test_a_kneeling_carrier_refuses_move_until_it_has_risen() -> void:
+	_kneel_refuses_then_accepts("move")
+
+
+func test_a_kneeling_carrier_refuses_attack_move_until_it_has_risen() -> void:
+	_kneel_refuses_then_accepts("attack_move")
+
+
+func test_a_kneeling_carrier_refuses_hold_until_it_has_risen() -> void:
+	_kneel_refuses_then_accepts("hold")
+
+
+func test_stop_is_accepted_for_a_kneeling_carrier_and_does_not_cancel_the_kneel() -> void:
+	var w := _world()
+	var s := _until_kneeling(w)
+	if s.is_empty():
+		return
+	var stop := _order(s.a, [int(s.carrier.id)], "stop")
+	check_eq(w.preview_command(stop), "", "stop is accepted while kneeling")
+	var op := String(_trip(w, s).kneel.op)
+	var res := w.submit(stop)
+	check(bool(res.ok), "stop is submitted")
+	w.step()
+	var t := _trip(w, s)
+	check(t.has("kneel") and String(t.kneel.op) == op, "the kneel runs on after stop")
+	for i in 3000:   # the kneel still finishes by time, and the load is on the deck
+		if not _trip(w, s).has("kneel"):
+			break
+		w.step()
+	check(not _trip(w, s).has("kneel"), "the kneel ended by itself")
+	check_eq(int(Trips13.goods_of(s.carrier).get("fuel", 0)), WANT, "the carrier rose with its full load")
+
+
+func test_a_mixed_selection_with_a_kneeling_carrier_is_refused_as_a_whole() -> void:
+	var w := _world()
+	var s := _job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var other := Understrike.park_practice_vehicle(w, s.a, s.a.understrike_floors[0], CARRIER)
+	if not check(not other.is_empty(), "a second, free vehicle in the same bunker"):
+		return
+	var knelt := false
+	for i in 3000:
+		w.step()
+		if _trip(w, s).has("kneel"):
+			knelt = true
+			break
+	if not check(knelt, "the carrier knelt"):
+		return
+	var both := [int(s.carrier.id), int(other.id)]
+	for order in ["move", "attack_move", "hold"]:
+		var r := w.preview_command(_order(s.a, both, order))
+		check(r.contains("kneeling"), "G12 rule: %s for carrier + free unit is refused as a whole: '%s'" % [order, r])
+		check_eq(w.preview_command(_order(s.a, [int(other.id)], order)), "", "the free unit alone takes %s" % order)
+	check_eq(w.preview_command(_order(s.a, both, "stop")), "", "stop for the mixed selection is accepted")
+	var res := w.submit(_order(s.a, both, "hold"))
+	w.step()
+	check(not (w.entities[int(s.a.id)] as Dictionary).is_empty(), "entrance still there")
+	var free: Dictionary = Floor11.find_unit(s.a, int(other.id))
+	check(not free.has("uorder"), "the whole order was dropped: the free unit got no hold either")
+	check(bool(res.ok), "the command was accepted into the queue and rejected on its tick, like every other G12 refusal")
