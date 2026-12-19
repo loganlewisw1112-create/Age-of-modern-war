@@ -383,6 +383,44 @@ func _plan_case(name: String, setup: Callable, source_a := true, amount := 200, 
 	check_eq(first_error, "", name + ": invariant L on every tick")
 
 
+## B-225: the plan event fires again, with the same words, when crews start or stop clearing the link the plan names: the HUD drops the
+## "reopen it" line while they clear and must be told when they stop without the link opening (collapse, dead crews).
+func test_plan_event_b225_fires_when_clearing_starts_and_stops_with_the_same_words() -> void:
+	var w := _world()
+	var bs := _bunkers(w, 2)
+	if not check_eq(bs.size(), 2, "two bunkers"):
+		return
+	var lid := _link(w, bs[0], bs[1])
+	_fill(w, bs[0], "fuel", 300)
+	_no_link(w, bs[0], bs[1], lid)
+	if not _cmd_ok(w, _keep(bs[1], "fuel", 200, int(bs[0].id)), "Keep"):
+		return
+	var link: Dictionary = w.sys_state.network13.links[lid]
+	link.owner = 0
+	var text := String(_run_plans(w, 2 * Freight13.ORDER_TICKS + 1).back().text)
+	check(text.begins_with("No open link"), "the blocked link is planned: %s" % text)
+	check(not _order(w, bs[1], "fuel").has("plan_clear"), "no clearing yet: no plan_clear key")
+	link.clear = {"ticks": 100000}
+	var started := _run_plans(w, 2 * Freight13.ORDER_TICKS)
+	check_eq(started.size(), 1, "crews start clearing: one more plan event")
+	check_eq(String(started[0].text) if started.size() == 1 else "?", text, "with the same words")
+	check(bool(_order(w, bs[1], "fuel").get("plan_clear", false)), "the order remembers it")
+	check_eq(_run_plans(w, 3 * Freight13.ORDER_TICKS).size(), 0, "clearing goes on: no repeat")
+	link.erase("clear")
+	var stopped := _run_plans(w, 2 * Freight13.ORDER_TICKS)
+	check_eq(stopped.size(), 1, "clearing stops, link not open: the plan event fires again")
+	check_eq(String(stopped[0].text) if stopped.size() == 1 else "?", text, "with the same words")
+	check(not _order(w, bs[1], "fuel").has("plan_clear"), "plan_clear is gone")
+	link.clear = {"ticks": 100000}
+	link.owner = 1
+	check_eq(_run_plans(w, 2 * Freight13.ORDER_TICKS).size(), 0, "the other side's crews on it: nothing to say")
+	check_eq(first_error, "", "invariant L on every tick")
+
+
+func _run_plans(w: SimWorld, ticks: int) -> Array:
+	return _run(w, ticks).filter(func(ev): return String(ev.type) == "Network13OrderPlan")
+
+
 func _no_carrier(w: SimWorld, a: Dictionary, _b: Dictionary, _lid: int) -> String:
 	return "No carrier in %s: build one in its workshop." % _nm(w, a)
 

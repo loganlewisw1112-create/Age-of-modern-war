@@ -1012,22 +1012,23 @@ static func _hits(w: SimWorld, s2: Dictionary, ids: Array) -> Dictionary:
 
 
 ## The party may shoot entity tid: anything but an unarmed unit or a building of side, or one of those that hit a scout in the last
-## RAID_ANSWER_TICKS ticks (B-215: a building only if it is armed, a turret: Content gives it a weapon).
+## RAID_ANSWER_TICKS ticks. A57(c) (B-226): a building recorded in `hits` is answered however it fired, since a building that is not armed cannot make
+## a hit (a turret, CIWS, or a `strike` block such as a_cruise_battery). The record is the gate; `_armed_building` is no gate on it.
 static func _may_shoot(w: SimWorld, hits: Dictionary, side: int, tid: int) -> bool:
 	var e: Dictionary = w.entities.get(tid, {})
 	if not _shielded(e, side):
 		return true
-	if String(e.kind) == "building" and not _armed_building(e):
-		return false
 	return w.tick - int(hits.get(tid, -100000)) <= RAID_ANSWER_TICKS
 
 
-## B-216: a building is armed when something fires from it, by what Combat and the turret systems read: Combat.stats gives it a weapon (a
-## def.weapon tower), or it is a Turrets7 turret (the def's t7 block holds the weapon) or a Turrets71 turret (t71) or a Ciws7 mount. A
-## garrison building (a_fob) and a farm are not: their fire, if any, comes from units that are shielded on their own account.
+## B-216 / B-226: a building is armed when something fires from it, by what Combat, the turret systems and Strikes read: Combat.stats gives it a
+## weapon (a def.weapon tower), or it is a Turrets7 turret (the def's t7 block holds the weapon) or a Turrets71 turret (t71) or a Ciws7 mount, or its
+## def has a `strike` block (Strikes._impact hits with the battery as shooter). A garrison building (a_fob) and a farm are not: their fire, if any,
+## comes from units that are shielded on their own account. This names the fire sources; answering a hit is decided by the record in _may_shoot.
 static func _armed_building(e: Dictionary) -> bool:
 	var def := String(e.get("def", ""))
-	return String(SimWorld.Combat.stats(e).weapon) != "" or SimWorld.Turrets7.is_turret(def) or SimWorld.Turrets71.is_t71(def) or SimWorld.Ciws7.is_mount(e)
+	return String(SimWorld.Combat.stats(e).weapon) != "" or SimWorld.Turrets7.is_turret(def) or SimWorld.Turrets71.is_t71(def) or SimWorld.Ciws7.is_mount(e) \
+			or Content.building(def).has("strike")
 
 
 ## e is an unarmed unit or a building of side: what the party never starts firing at.

@@ -769,20 +769,23 @@ func test_b215_only_an_armed_building_that_hit_the_party_may_be_answered() -> vo
 	check(Practice13._may_shoot(w, {turret: w.tick}, 0, turret), "a turret that hit the party now is answered")
 	check(Practice13._may_shoot(w, {turret: w.tick - ANSWER_TICKS}, 0, turret), "... 60 ticks after the hit still")
 	check(not Practice13._may_shoot(w, {turret: w.tick - ANSWER_TICKS - 1}, 0, turret), "... and not 61 ticks after")
-	check(not Practice13._may_shoot(w, {depot: w.tick}, 0, depot), "a building without a weapon is never shot, hit record or not")
+	check(not Practice13._may_shoot(w, {}, 0, depot), "a building without a weapon that has not hit the party is not shot")
+	check(Practice13._may_shoot(w, {depot: w.tick}, 0, depot), "A57(c): a building recorded as having hit the party is answered, armed by Content or not")
+	check(not Practice13._may_shoot(w, {depot: w.tick - ANSWER_TICKS - 1}, 0, depot), "... but only inside the window")
 	check(Practice13._may_shoot(w, {}, 1, depot), "a building of the Machine's own side is not shielded")
 
 
-## B-216: every Human A building (and the shared ones) that has a weapon by what Combat and the turret systems read counts as armed for the
-## answer: expected comes from Combat.stats and the turret defs' own t7 / t71 / ciws7 blocks (not the one `weapon` key), and the Human A
-## set is also pinned by name (20 armed: the 19 a_* ones and guard_tower, from the content scan), so the check cannot agree with a wrong rule. Each def is run through
-## _may_shoot as a Human A building that hit the party now; an unarmed one is never shot.
-const HUMAN_A_ARMED := ["a_atgm_bunker", "a_coastal_battery", "a_g71_flak", "a_g71_hpm", "a_g71_laser_ciws", "a_g71_rotary_rail", "a_howitzer_pit",
-	"a_laser_ciws", "a_popup_turret", "a_sam_site", "a_t7_autocannon", "a_t7_automortar", "a_t7_emp", "a_t7_hmg_nest", "a_t7_hulldown",
+## B-216 + B-226: every Human A building (and the shared ones) with a fire source counts as armed. Expected comes from Combat.stats, the turret
+## defs' own t7 / t71 / ciws7 blocks and the `strike` block (Strikes hits with the battery as shooter), not the one `weapon` key, and the Human A
+## set is also pinned by name (21 armed: the 19 a_* turret ones, a_cruise_battery and guard_tower), so the check cannot agree with a wrong rule.
+## A57(c): the answer follows the record, not the class. Each def run through _may_shoot as a Human A building that hit the party now is
+## answered, whatever it is; before any hit none is shot.
+const HUMAN_A_ARMED := ["a_atgm_bunker", "a_coastal_battery", "a_cruise_battery", "a_g71_flak", "a_g71_hpm", "a_g71_laser_ciws", "a_g71_rotary_rail",
+	"a_howitzer_pit", "a_laser_ciws", "a_popup_turret", "a_sam_site", "a_t7_autocannon", "a_t7_automortar", "a_t7_emp", "a_t7_hmg_nest", "a_t7_hulldown",
 	"a_t7_microwave", "a_t7_railgun", "a_t7_thermite", "a_wall_tower", "guard_tower"]
 
 
-func test_b216_every_armed_human_a_building_may_be_answered_and_no_unarmed_one() -> void:
+func test_b216_every_armed_human_a_building_is_classed_armed_and_a_recorded_hit_is_answered() -> void:
 	var w := _world()
 	var ids: Array = Content.ids("buildings")
 	ids.sort()
@@ -797,24 +800,78 @@ func test_b216_every_armed_human_a_building_may_be_answered_and_no_unarmed_one()
 		next -= 1
 		var e := {"id": next, "kind": "building", "def": String(def), "owner": 0}
 		w.entities[next] = e
-		var combat_armed: bool = String(SimWorld.Combat.stats(e).weapon) != "" or d.has("t7") or d.has("t71") or d.has("ciws7")
-		var may: bool = Practice13._may_shoot(w, {next: w.tick}, 0, next)
-		if may != combat_armed:
-			check(false, "%s: Combat's view says armed=%s, the party may answer=%s" % [def, str(combat_armed), str(may)])
+		var fires: bool = String(SimWorld.Combat.stats(e).weapon) != "" or d.has("t7") or d.has("t71") or d.has("ciws7") or d.has("strike")
+		var armed: bool = Practice13._armed_building(e)
+		if armed != fires:
+			check(false, "%s: the content says fires=%s, _armed_building=%s" % [def, str(fires), str(armed)])
+		check(Practice13._may_shoot(w, {next: w.tick}, 0, next), "%s: a recorded hit on the party is answered" % def)
 		check(not Practice13._may_shoot(w, {}, 0, next), "%s: not shot before it hits" % def)
 		w.entities.erase(next)
 		seen += 1
-		if fac == "human_a" and may:
+		if fac == "human_a" and armed:
 			armed_a.append(String(def))
 	check(seen > 60, "the table covers every Human A and shared building (%d)" % seen)
-	check_eq(armed_a, HUMAN_A_ARMED, "the Human A buildings that may be answered")
+	check_eq(armed_a, HUMAN_A_ARMED, "the Human A buildings with a fire source")
+	check(Content.building("a_cruise_battery").has("strike") and String(Content.building("a_cruise_battery").get("weapon", "")) == "", "a_cruise_battery fires only through a strike block")
 	for def in ["guard_tower", "a_t7_hmg_nest", "a_g71_flak"]:
 		check(Content.building(def).has("t7") or Content.building(def).has("t71") or String(Content.building(def).get("weapon", "")) != "", "%s is armed in Content" % def)
 	for def in ["depot", "a_fob", "a_field_farm", "barracks"]:
 		var id := w.spawn_building(def, 0, Vector2i(30, 30), true)
 		if id > 0 and w.entities.has(id):
-			check(not Practice13._may_shoot(w, {id: w.tick}, 0, id), "%s (no weapon) is never shot, hit record or not" % def)
+			check(not Practice13._armed_building(w.entities[id]), "%s has no fire source" % def)
+			check(not Practice13._may_shoot(w, {}, 0, id), "%s is never started on" % def)
 			w.entities.erase(id)
+
+
+## B-226, live: a_cruise_battery of Human A (fire source: a `strike` block only) lands a cruise shot beside a scout through Strikes._shots_step ->
+## _impact -> Damage.apply_hit with the battery as shooter. `_hits` records the battery in s2.hit_by; the scout keeps it as last_attacker through
+## _hold_fire and fires back at it within the window (A57c). A Depot beside it gets no record and is never shot.
+func test_b226_a_cruise_battery_strike_that_hits_a_scout_is_recorded_and_answered() -> void:
+	var got := _scout_on_place()
+	if got.is_empty():
+		return
+	var w: SimWorld = got[0]
+	var scout: int = got[1]
+	var s2: Dictionary = w.sys_state.network13.practice.s2
+	var at := Vector2(w.entities[scout].pos)
+	var bat := w.spawn_building("a_cruise_battery", 0, Vector2i(int(at.x) + 3, int(at.y)), true)
+	var depot := w.spawn_building("depot", 0, Vector2i(int(at.x) - 3, int(at.y)), true)
+	if not check(bat > 0 and depot > 0 and w.entities.has(bat) and w.entities.has(depot), "the battery and a Depot stand beside the scout"):
+		return
+	check(not Practice13._may_shoot(w, {}, 0, bat), "the battery is not shot before it hits")
+	SimWorld.Strikes._launch_shot(w, w.entities[bat], at, "cruise", 5, "g6_cruise_warhead")
+	var recorded := -1
+	var kept := -1
+	var answers: Array = []
+	var depot_shots: Array = []
+	var depot_hits := false
+	for i in 300:
+		if not w.entities.has(scout) or not w.entities.has(bat):
+			break
+		w.entities[scout].pos = at
+		SimWorld.HotState.touch(w, scout)
+		w.entities[scout].hp = float(Content.unit(String(w.entities[scout].def)).get("hp", 100)) * 100.0
+		w.step()
+		var hb: Dictionary = s2.get("hit_by", {})
+		if recorded < 0 and hb.has(bat):
+			recorded = w.tick
+		if recorded >= 0 and kept < 0 and int(w.entities[scout].get("last_attacker", -1)) == bat:
+			kept = w.tick
+		depot_hits = depot_hits or hb.has(depot)
+		for ev in w.events:
+			if String(ev.type) != "ShotFired":
+				continue
+			if int(ev.get("shooter", -1)) == scout and int(ev.get("target", -1)) == bat:
+				answers.append(w.tick)
+			elif int(ev.get("shooter", -1)) == scout and int(ev.get("target", -1)) == depot:
+				depot_shots.append(w.tick)
+		if not answers.is_empty():
+			break
+	check(recorded >= 0, "the battery's strike hit on the scout is recorded in s2.hit_by")
+	check(kept >= 0, "the scout still has the battery as last_attacker after _hold_fire")
+	check(not answers.is_empty(), "the scout answers the battery within the window")
+	check(not depot_hits, "the Depot has no hit record")
+	check_eq(depot_shots, [], "the scout never fires at the Depot")
 
 
 ## B-216 + B-217, live: an a_t7 turret of Human A (its weapon is in the t7 block, Content's `weapon` is empty) stands 3 tiles from a scout. It

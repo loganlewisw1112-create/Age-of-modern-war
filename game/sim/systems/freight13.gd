@@ -206,19 +206,37 @@ static func ever_joined(w: SimWorld, from: int, to: int) -> bool:
 ## else the lowest-id one that is not open touching either.
 static func _broken_link(w: SimWorld, from: int, to: int) -> String:
 	var net := _net(w)
-	var touching := ""
+	var lid := broken_link_id(w, from, to)
+	if lid < 0:
+		return "%s - %s" % [_name(w, from), _name(w, to)]
+	var link: Dictionary = net.links[lid]
+	return "%s - %s" % [_name(w, int(net.portals.get(int(link.a), {}).get("bunker", -1))), _name(w, int(net.portals.get(int(link.b), {}).get("bunker", -1)))]
+
+
+## The id of the link _broken_link names, or -1 when no link is closed (B-225: the HUD asks the same question).
+static func broken_link_id(w: SimWorld, from: int, to: int) -> int:
+	var net := _net(w)
+	var touching := -1
 	for lid in _sorted(net.links):
 		var link: Dictionary = net.links[lid]
 		if String(link.get("state", "")) == "open":
 			continue
 		var ba := int(net.portals.get(int(link.a), {}).get("bunker", -1))
 		var bb := int(net.portals.get(int(link.b), {}).get("bunker", -1))
-		var words := "%s - %s" % [_name(w, ba), _name(w, bb)]
 		if (ba == from and bb == to) or (ba == to and bb == from):
-			return words
-		if touching == "" and ([from, to].has(ba) or [from, to].has(bb)):
-			touching = words
-	return touching if touching != "" else "%s - %s" % [_name(w, from), _name(w, to)]
+			return int(lid)
+		if touching < 0 and ([from, to].has(ba) or [from, to].has(bb)):
+			touching = int(lid)
+	return touching
+
+
+## B-225: the order's plan is "No open link" and its own side's crews are clearing the link it names.
+static func _clearing_needed(w: SimWorld, order: Dictionary, text: String) -> bool:
+	if not text.begins_with("No open link") or typeof(order.source) == TYPE_STRING:
+		return false
+	var lid := broken_link_id(w, int(order.source), int(order.bunker))
+	var link: Dictionary = _net(w).links.get(lid, {})
+	return link.has("clear") and (not link.has("owner") or int(link.owner) == int(order.owner))
 
 
 # ---------------------------------------------------------------- commands (D7)
@@ -317,6 +335,8 @@ static func _apply_keep(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> v
 			oid = w._new_id()
 		var order := {"id": oid, "owner": fid, "bunker": int(entrance.id), "key": key, "amount": amount, "source": source,
 			"plan": String(old.get("plan", ""))}
+		if old.has("plan_clear"):
+			order.plan_clear = true
 		if not net.has("orders"):
 			net.orders = {}
 		net.orders[oid] = order
@@ -370,8 +390,13 @@ static func _plan(w: SimWorld, order: Dictionary) -> void:
 	if dest.is_empty():
 		return   # lost or destroyed: the order waits (a retaken bunker plans again)
 	var text := _plan_text(w, order, dest)
-	if text != String(order.get("plan", "")):
+	var clearing := _clearing_needed(w, order, text)
+	if text != String(order.get("plan", "")) or clearing != bool(order.get("plan_clear", false)):
 		order.plan = text
+		if clearing:
+			order.plan_clear = true   # B-225: the same words are said again when crews start or stop clearing the link it names
+		else:
+			order.erase("plan_clear")
 		w.emit("Network13OrderPlan", {"owner": int(order.owner), "owners": [int(order.owner)], "order_id": int(order.id),
 			"building_id": int(order.bunker), "text": text})
 

@@ -525,18 +525,59 @@ func test_b220_a_link_the_crews_are_clearing_says_so_with_progress() -> void:
 	check_eq(String(row.short), "L1-2: Blocked", "and it reads Blocked")
 
 
+## B-225: a "No open link" plan alert for order 5 (Bunker 1 -> Bunker 2, which needs link 700) and the world around it.
+func _plan_fixture(w: SimWorld) -> Dictionary:
+	var ids: Array = Switcher13.rows(w, 0).map(func(r): return int(r.id))
+	var net: Dictionary = w.sys_state.network13
+	net.orders = {5: {"id": 5, "owner": 0, "bunker": ids[1], "key": "fuel", "amount": 200, "source": ids[0], "plan": ""}}
+	return {"type": "Network13OrderPlan", "owner": 0, "owners": [0], "order_id": 5, "building_id": ids[1],
+		"text": "No open link from Bunker 1 to Bunker 2: reopen Bunker 1 - Bunker 2."}
+
+
+func _other_link(w: SimWorld, owner: int, clearing: bool) -> Dictionary:
+	var link := {"id": 701, "owner": owner, "a": 601, "b": 602, "route": [], "length": 20, "state": "blocked", "hp": 10, "max_hp": 10,
+		"lined": true, "cut": {"at": 5, "cause": "cave_in", "tick": 1}}
+	if clearing:
+		link.clear = {"ticks": 300}
+	w.sys_state.network13.links[701] = link
+	return link
+
+
 func test_b220_no_reopen_alert_while_crews_reopen_the_link() -> void:
 	var w := _network_fixture()
-	var bid := int(Switcher13.rows(w, 0)[0].id)
-	var plan := {"type": "Network13OrderPlan", "owner": 0, "owners": [0], "order_id": 5, "building_id": bid,
-		"text": "No open link from Bunker 1 to Bunker 2: reopen Bunker 1 - Bunker 2."}
+	var plan := _plan_fixture(w)
 	var link := _clearing_link(w, 300)
+	link.owner = 0
 	link.erase("clear")
 	var line := Page13.alert(w, plan, 0)
 	check(String(line.get("text", "")).contains("reopen"), "a blocked link with no crews still says reopen it: %s" % str(line))
 	link.clear = {"ticks": 300}
 	line = Page13.alert(w, plan, 0)
 	check(not String(line.get("text", "")).contains("reopen") and bool(line.get("drop", false)), "while crews reopen it the advice is dropped: %s" % str(line))
+
+
+## B-225 (reva25's probe): the advice is dropped only while our own crews clear the link THIS order needs.
+func test_b225_the_reopen_advice_is_dropped_only_for_the_needed_link_cleared_by_our_crews() -> void:
+	var w := _network_fixture()
+	var plan := _plan_fixture(w)
+	var needed := _clearing_link(w, 300)
+	needed.owner = 0
+	needed.erase("clear")
+	check(not bool(Page13.alert(w, plan, 0).get("drop", false)), "A, no crews: the alert fires")
+	_other_link(w, 1, true)
+	check(not bool(Page13.alert(w, plan, 0).get("drop", false)), "B, the other side clears its own link: the alert fires")
+	_other_link(w, 0, true)
+	check(not bool(Page13.alert(w, plan, 0).get("drop", false)), "C, our crews clear a different link: the alert fires")
+	needed.clear = {"ticks": 300}
+	check(bool(Page13.alert(w, plan, 0).get("drop", false)), "D, our crews clear the needed link: dropped")
+	needed.owner = 1
+	check(not bool(Page13.alert(w, plan, 0).get("drop", false)), "E, the needed link is clearing but belongs to the other side: the alert fires")
+	needed.owner = 0
+	needed.erase("clear")
+	var again := Page13.alert(w, plan, 0)
+	check(String(again.get("text", "")).contains("reopen") and not bool(again.get("drop", false)), "F, clearing stopped without the link opening: the alert shows again: %s" % str(again))
+	w.sys_state.network13.orders.erase(5)
+	check(not bool(Page13.alert(w, plan, 0).get("drop", false)), "G, an order that is gone: the alert fires, it is never dropped blind")
 
 
 func test_b218_food_row_is_the_seventh_and_appears_only_with_food() -> void:

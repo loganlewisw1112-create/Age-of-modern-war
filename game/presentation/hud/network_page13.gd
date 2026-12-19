@@ -384,12 +384,14 @@ static func clear_percent(link: Dictionary) -> int:
 	return clampi((total - int(link.get("clear", {}).get("ticks", total))) * 100 / total, 0, 99)
 
 
-## True while crews clear any of the side's links: the "reopen it" advice would tell the player to do what they just did (B-220).
-static func _reopening(net: Dictionary) -> bool:
-	for id in net.links:
-		if (net.links[id] as Dictionary).has("clear"):
-			return true
-	return false
+## True while the side's crews clear the very link this order's "No open link" plan names: the "reopen it" advice would tell the player to do what they
+## just did (B-220). Another link clearing, or another side's crews, is not it: the advice still holds (B-225).
+static func _reopening(w: SimWorld, net: Dictionary, ev: Dictionary, fid: int) -> bool:
+	var order: Dictionary = net.get("orders", {}).get(int(ev.get("order_id", -1)), {})
+	if order.is_empty() or typeof(order.source) == TYPE_STRING:
+		return false
+	var link: Dictionary = net.links.get(Freight13.broken_link_id(w, int(order.source), int(order.bunker)), {})
+	return link.has("clear") and (not link.has("owner") or int(link.owner) == fid)
 
 
 static func clear_tip() -> String:
@@ -1226,7 +1228,7 @@ static func _freight_alert(w: SimWorld, net: Dictionary, ev: Dictionary, fid: in
 	match type:
 		"Network13OrderPlan":
 			var text := String(ev.get("text", ""))
-			if text == "" or (text.contains("No open link") and _reopening(net)):
+			if text == "" or (text.contains("No open link") and _reopening(w, net, ev, fid)):
 				return {"key": "plan:%d" % int(ev.order_id), "drop": true, "building_id": -1, "floor_id": -1}
 			return _out("plan:%d" % int(ev.order_id), "%s · %s%s" % [Network13.bunker_name(w, bid), text, _plan_next(text)], "yellow", bid, -1)
 		"Network13ShipmentHeld", "Network13ShipmentFailed":
