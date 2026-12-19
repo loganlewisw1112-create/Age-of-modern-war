@@ -466,6 +466,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		var unit := find_unit(entrance, int(id))
 		if unit.is_empty():
 			return "Those units are no longer in the bunker."
+		if order in ["move", "attack_move", "hold"] and SimWorld.Network13.Trips13.kneeling(w, int(unit.id)):   # B-154 (A56)
+			return "This carrier is kneeling to load or unload at the portal: wait until it has risen."
 		if order in ["move", "attack_move"] and is_vehicle(entrance, unit) and floor_of(entrance, unit) != dest:
 			incoming += 1
 	if incoming > 0:

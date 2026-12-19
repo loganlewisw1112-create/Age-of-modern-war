@@ -174,7 +174,7 @@ func _play_owner(w: SimWorld) -> bool:
 	check_eq(_carried(w), 200, "200 fuel ride the carrier")
 	check_eq(Stock13.stock_of(w, a, "fuel"), Stock13.CAP_SMALL - 200, "and left Bunker 1's Storage")
 	check_eq(_total(w, "fuel"), fuel_before, "the ledger's fuel is unchanged on the way")
-	# 3: the Machine party is already round the link's middle (A51a): the raid alert comes while the carrier is in the link, the
+	# 3: the Machine party walked in from the map edge while the carrier loaded (A55): the raid is on when the carrier is in the link, the
 	# sabotage cuts the link ahead of it and the carrier stops there and waits (held); then it turns back with its goods.
 	if not _until(w, func(): return net.has("link_raids") or String(net.practice.s2.raid) == "done", 800, "the raid on the link"):
 		return false
@@ -245,6 +245,195 @@ func _play_owner(w: SimWorld) -> bool:
 		return false
 	check_eq(Network13.count_check(w), [], "count-once holds at the end")
 	return true
+
+
+# ---------------------------------------------------------------- A55: the raid, for every keep amount the player can set
+## B-155 / B-156 / B-153: from the least keep to the Storage's limit, the party walks in from the map edge unseen, cuts the link ahead of
+## the carrier while it is in the link, the carrier is held out of reach and turns back, and the party walks out and is removed unseen.
+func test_a55_the_raid_for_every_keep_amount() -> void:
+	var w0 := _world()
+	var cap := Stock13.capacity(w0, _bunkers(w0)[1], "fuel")
+	check_eq(cap, Stock13.CAP_SMALL, "Bunker 2 keeps at most its small Storage's %d" % Stock13.CAP_SMALL)
+	# 1 is the least a keep order takes; the Stock page steps by Freight Page STEP (100) up to the Storage's cap (400)
+	var cells := {}
+	for amount in [1, 100, 200, 300, 400, cap]:
+		cells[_raid_for(amount)] = true
+	var last: int = (w0.sys_state.network13.links.values()[0].route as Array).size() - 1
+	check_eq(cells.keys(), [last * Practice13.RAID_CUT_AT / 100], "B-155: the link is cut at one cell, 60% along from Bunker 1, for every keep amount")
+
+
+## The other way (Bunker 2's goods kept at Bunker 1): the carrier first drives through the link empty, so the Machine's own units hear it
+## and know the link before the party comes; the cut is still timed from the carrier and lands ahead of it inside the link.
+func test_a55_the_raid_from_bunker_2() -> void:
+	var w0 := _world()
+	var last: int = (w0.sys_state.network13.links.values()[0].route as Array).size() - 1
+	for amount in [100, 200, 300, Stock13.CAP_SMALL]:   # A55g: every Stock page amount
+		check(_raid_for(amount, true) >= 0, "from Bunker 2, keep %d: the link was cut (index of the route from Bunker 1, %d cells long)" % [amount, last])
+
+
+## A55d / A55g: keep 1 or 50 from Bunker 2 loads too soon before the link for a party to cut it out of the carrier's reach: the trip is let
+## through unraided (the raid waits for a next trip; there is none), so the carrier is never lost and no floor raid starts.
+func test_a55_keep_1_and_50_from_bunker_2_are_let_through() -> void:
+	for amount in [1, 50]:
+		_let_through(amount)
+
+
+func _let_through(amount: int) -> void:
+	var w := _world()
+	var both := _bunkers(w)
+	var a: Dictionary = both[1]
+	var b: Dictionary = both[0]
+	Stock13.put(w, a, "fuel", Stock13.take(w, b, "fuel", Stock13.CAP_SMALL))
+	var net: Dictionary = w.sys_state.network13
+	var link: Dictionary = net.links.values()[0]
+	var s2: Dictionary = net.practice.s2
+	var fuel_before := _total(w, "fuel")
+	var why := "keep %d from Bunker 2" % amount
+	if not _do(w, _cmd("network13_keep", b, {"key": "fuel", "amount": amount, "source": int(a.id)}), why):
+		return
+	var bad: Array = []
+	var occupied := 0
+	var raided := false   # A55g: the link was cut or a link raid started at any tick
+	var party := 0        # A55g: party units sent at any tick
+	for i in 2500:
+		w.step()
+		for ev in w.events:
+			if String(ev.type) in ["Network13UnitsLost", "UnderstrikeRaidDetected", "UnderstrikeSectorOccupied", "Network13LinkRaided"]:
+				bad.append("%s t=%d" % [ev.type, w.tick])
+		occupied += _occupied_floors(w)
+		raided = raided or String(link.state) != "open" or not (net.get("link_raids", {}) as Dictionary).is_empty()
+		party = maxi(party, (s2.get("ids", []) as Array).size())
+		if net.trips.is_empty() and i > 300:
+			break
+	check_eq(bad, [], "%s: no carrier lost, no link or floor raid" % why)
+	check_eq(occupied, 0, "%s: no bunker sector raided or occupied" % why)
+	check(not raided, "%s: the link is never cut (A55g let-through)" % why)
+	check_eq(String(link.get("cut", {}).get("cause", "")), "", "%s: the link was never cut" % why)
+	check_eq(party, 0, "%s: no party was sent" % why)
+	check_eq((s2.get("skip", []) as Array).size(), 1, "%s: the one trip was let through (%s)" % [why, str(s2.get("skip", []))])
+	check(net.trips.is_empty(), "%s: the trip is over" % why)
+	check_eq(_vehicles(b, [CARRIER]).size(), 1, "%s: the carrier is home at Bunker 1" % why)
+	check_eq(_total(w, "fuel"), fuel_before, "%s: no fuel was lost" % why)
+	check_eq(Stock13.stock_of(w, b, "fuel"), amount, "%s: Bunker 1 keeps the %d fuel" % [why, amount])
+
+
+## Bunker floors with a G12 raid or occupation on them now.
+func _occupied_floors(w: SimWorld) -> int:
+	var n := 0
+	var ids: Array = w.sys_state.network13.bunkers.keys()
+	ids.sort()
+	for id in ids:
+		for floor in w.entities[int(id)].understrike_floors:
+			if floor.has("raid") or floor.has("occupied_by"):
+				n += 1
+	return n
+
+
+## The route index the link was cut at (-1 when it was not). from_b2: Bunker 1's fuel goes to Bunker 2 first and the keep is at Bunker 1.
+func _raid_for(amount: int, from_b2 := false) -> int:
+	var w := _world()
+	var both := _bunkers(w)
+	var a: Dictionary = both[0]
+	var b: Dictionary = both[1]
+	if from_b2:
+		Stock13.put(w, b, "fuel", Stock13.take(w, a, "fuel", Stock13.CAP_SMALL))
+		a = both[1]
+		b = both[0]
+	var net: Dictionary = w.sys_state.network13
+	var lid: int = net.links.keys()[0]
+	var link: Dictionary = net.links[lid]
+	var s2: Dictionary = net.practice.s2
+	var fuel_before := _total(w, "fuel")
+	var why := "keep %d%s" % [amount, " from Bunker 2" if from_b2 else ""]
+	if not _do(w, _cmd("network13_keep", b, {"key": "fuel", "amount": amount, "source": int(a.id)}), why):
+		return -1
+	var base_shots := 0   # B-156: shots of the party at Human A's buildings (the HUD's "Base under attack!")
+	var raid_cell := -1
+	var first := {}   # scout id: seen by Human A on its first tick in the world
+	var last := {}    # scout id: seen on its last tick so far
+	var sight := -1.0   # tiles from the link where the party first came into sight
+	var at_cut := {}
+	var returned := false
+	var floor_raids: Array = []   # A55e: G12 floor raids the party's walk in or out started
+	var lost: Array = []          # A55d: ticks a carrier was lost
+	var occupied := 0             # A55e: ticks some bunker sector was raided or occupied
+	for i in (4500 if from_b2 else 3000):
+		w.step()
+		for id in s2.ids:
+			if not w.entities.has(int(id)):
+				continue
+			var pos := Vector2(w.entities[int(id)].pos)
+			var seen := w.is_visible(0, pos)
+			if not first.has(id):
+				first[id] = seen
+			last[id] = seen
+			if seen and sight < 0.0:
+				sight = 99.0
+				for cell in link.route:
+					sight = minf(sight, pos.distance_to(Vector2(cell) + Vector2(0.5, 0.5)))
+		for ev in w.events:
+			if String(ev.type) == "ShotFired" and (s2.ids as Array).has(int(ev.get("shooter", -1))) and String(w.entities.get(int(ev.get("target", -1)), {}).get("kind", "")) == "building":
+				base_shots += 1
+			if String(ev.type) in ["UnderstrikeRaidDetected", "UnderstrikeSectorOccupied"]:
+				floor_raids.append("%s t=%d" % [ev.type, w.tick])
+			if String(ev.type) == "Network13UnitsLost":
+				lost.append(w.tick)
+		occupied += _occupied_floors(w)
+		if net.has("link_raids") and raid_cell < 0:
+			raid_cell = int(net.link_raids.values()[0].cell)
+		var trips: Array = net.trips.values().filter(func(t): return String(t.get("kind", "")) == "carrier")
+		if at_cut.is_empty() and String(link.state) != "open":
+			at_cut = {"tick": w.tick, "phase": "-" if trips.is_empty() else String(trips[0].phase), "pos": -1 if trips.is_empty() else int(trips[0].pos)}
+		if not at_cut.is_empty() and not trips.is_empty() and String(trips[0].phase) == "returning":
+			returned = true
+		if String(s2.raid) == "done" and net.trips.is_empty():
+			break
+	check_eq(first.size(), Practice13.RAID_UNITS, "%s: the four scouts were sent" % why)
+	check_eq(first.values().filter(func(v): return v).size(), 0, "%s: no scout is in Human A's sight on its first tick (%s)" % [why, str(first)])
+	check_eq(last.values().filter(func(v): return v).size(), 0, "%s: no scout is in Human A's sight on its last tick (%s)" % [why, str(last)])
+	check(sight >= 0.0 and sight <= 10.0, "%s: the party comes into sight near the link (%.1f tiles from it)" % [why, sight])
+	check_eq(String(link.get("cut", {}).get("cause", "")), "sabotage", "%s: the raiders cut the link" % why)
+	check_eq(raid_cell, int(s2.get("index", -2)), "%s: the raid is on the cell the party was sent to cut (B-155)" % why)
+	check_eq(base_shots, 0, "%s: no scout fires on a Human A building (B-156: no base alert)" % why)
+	check_eq(String(at_cut.get("phase", "")), "held", "%s: the carrier is held in the link when it is cut (%s)" % [why, str(at_cut)])
+	var cut_at := int(link.get("cut", {}).get("at", -1))
+	var held := int(at_cut.get("pos", -1))   # from Bunker 1's end of the link (link.a)
+	var out_of_reach := held > 0 and held / 1000 < cut_at - SimWorld.Network13.Raids13.LOOT_CELLS
+	if from_b2:
+		out_of_reach = held > 0 and held < int(link.length) * 1000 and (held + 999) / 1000 > cut_at + SimWorld.Network13.Raids13.LOOT_CELLS
+	check(out_of_reach, "%s: inside the link, short of the cut at %d and out of the raiders' reach (%s)" % [why, cut_at, str(at_cut)])
+	check(returned, "%s: the carrier turns back" % why)
+	check_eq(lost, [], "%s: no carrier is lost (A55d)" % why)
+	check_eq(floor_raids, [], "%s: the party's walks start no floor raid (A55e)" % why)
+	check_eq(occupied, 0, "%s: no bunker sector is raided or occupied (A55e)" % why)
+	check_eq(String(s2.raid), "done", "%s: the raid is over" % why)
+	check_eq(first.keys().filter(func(id): return w.entities.has(int(id))).size(), 0, "%s: every scout has left the map" % why)
+	check_eq(int(s2.get("stuck", 0)), 0, "%s: none was removed where it stood" % why)
+	check(net.trips.is_empty(), "%s: the carrier trip is over" % why)
+	check_eq(_vehicles(a, [CARRIER]).size(), 1, "%s: the carrier is at the bunker the goods came from" % why)
+	check_eq(_total(w, "fuel"), fuel_before, "%s: no fuel was lost" % why)
+	check_eq(Stock13.stock_of(w, a, "fuel"), Stock13.CAP_SMALL, "%s: the goods are back in the Storage they came from" % why)
+	return cut_at
+
+
+## B-153: an empty carrier on its way through the link to load at the far end is not raided; the raid waits for a carrier with goods.
+func test_b153_an_empty_carrier_is_not_raided() -> void:
+	var w := _world()
+	var both := _bunkers(w)
+	var a: Dictionary = both[0]
+	var b: Dictionary = both[1]
+	var net: Dictionary = w.sys_state.network13
+	w.credit(0, {"ammo": 100}, "network13_practice")
+	Stock13.put(w, b, "ammo", 100)
+	if not _do(w, _cmd("network13_keep", a, {"key": "ammo", "amount": Stock13.stock_of(w, a, "ammo") + 100, "source": int(b.id)}), "keep 100 more ammo at Bunker 1 from Bunker 2"):
+		return
+	var empty_in_link := func(): return net.trips.values().any(func(t): return String(t.get("kind", "")) == "carrier" and String(t.phase) == "in_link")
+	if not _until(w, empty_in_link, 1500, "the empty carrier to drive into the link"):
+		return
+	var trip: Dictionary = net.trips.values().filter(func(t): return String(t.get("kind", "")) == "carrier")[0]
+	check(SimWorld.Network13.Trips13.goods_of(SimWorld.Network13.Trips13.carrier_unit(w, trip)).is_empty(), "the carrier drives in empty")
+	check_eq(String(net.practice.s2.raid), "armed", "no raid is planned for an empty carrier")
+	check_eq((net.practice.s2.ids as Array).size(), 0, "and no party is sent")
 
 
 func _carried(w: SimWorld) -> int:

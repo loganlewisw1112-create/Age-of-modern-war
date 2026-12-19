@@ -16,14 +16,29 @@ Timber, Food), **,** and **.** lower or raise the keep level, **F** cycle the so
    in the setup is capped. Ore 400 and ammo 200 are there too.
 2. **Watch the carrier.** Click "Bunker 1". The Dray drives to the portal floor, kneels, loads 200 fuel (pallets appear) and enters the link. Press **J**:
    the shipment row says "moving". On the surface the carrier moves along the link line.
-3. **The raid (scripted, it always happens on the first carrier trip).** The moment the carrier is sent on its trip, four Machine scouts walk in
-   from the map edge to the middle of the link, and they are there before the carrier is. They hear it as it enters, three of them stay near
-   the link, and about 200 ticks later they cut it (PROPOSED). What you really see: one alert "Machine forces are sabotaging Bunker 1 -
-   Bunker 2 at tile n. Next: ...", then the carrier **stops inside the link** ("Stopped: the link is blocked ahead (sabotage). Waiting.") out of
-   the scouts' reach, holding its 200 fuel. After a while it gives up, turns back ("Turned back: the link is blocked.") and parks at Bunker 1
-   with the fuel returned to Storage. The goods are never lost: on **D**, stock plus cargo adds up to the same total. After the scouts have
-   stayed a while they walk home and leave (they never go near a bunker floor). Then press **J** and use **Reopen Link** on the link row:
-   crews clear it (slice 1 button) and the link opens again; send the carrier again with a new keep order.
+3. **The raid (scripted, it always happens on the first carrier trip that takes goods into the link).** While the carrier drives to the
+   portal floor and loads, four Machine scouts come in from the west map edge (tile 2,11), where you cannot see them. Their walk bends
+   round Bunker 2, keeping well clear of its entrance, so no bunker floor raid starts. You first see them at the edge of your sight, about
+   8 tiles from the link; they walk to their places beside the link, about 60% of the way from Bunker 1 (tile 13,7), away from your
+   bunkers and out of their guns' reach of your buildings, and wait there. On the way in they trade shots with your recon car if
+   it is near ("Our units are under attack!"); they never fire on a building. Shortly before the carrier drives in they find the link and
+   the alert "Machine forces are sabotaging Bunker 1 - Bunker 2 at tile n. Next: ..." comes; about 200 ticks later (PROPOSED) they cut it,
+   ahead of the carrier, which is by then 3 to 8 tiles inside the link. This happens for any keep amount from 1 to 400: the scouts' timing
+   follows the carrier's own drive, load and rise (a bigger load only makes them set off later). The carrier **stops inside the link**
+   ("Stopped: the link is blocked ahead (sabotage). Waiting.") out of the scouts' reach, holding its fuel. After a while it gives up, turns
+   back ("Turned back: the link is blocked."), comes back to Bunker 1 and the fuel goes back into Storage. The goods are never lost: on
+   **D**, stock plus cargo adds up to the same total. About 400 ticks after the cut (PROPOSED) the scouts walk back out the way they came,
+   round Bunker 2 to the west edge; each one disappears only once it is out of your sight (they never go near a bunker floor, and no
+   bunker sector is raided or occupied). Then press **J** and use **Reopen Link** on the link row: crews clear it (slice 1 button) and the
+   link opens again; send the carrier again with a new keep order.
+   "Base under attack!" can still come early in the match: that is the Machine AI's own scout shooting at your HQ (G12 behaviour), not the
+   scripted party, which never fires on a building.
+   The other way (Bunker 2's goods kept at Bunker 1) the carrier first drives through the link empty (no raid on it), and the Machine's
+   own scout hears it, so the Machine already knows the link: the party comes from the north edge (tile 15,2) instead, stands at the same
+   tile and is sent from the carrier's load and rise. For every Stock page amount (100 to 400) the cut lands ahead of the loaded carrier
+   inside the link, about 4 tiles from Bunker 2, and it is held and turns back to Bunker 2. A keep of 1 (set by command only) or 50 (not a
+   Stock page step) loads too fast for the party to reach its place in time, so that trip is let through unraided: no party comes, the
+   link is not cut, and nothing is lost.
 4. **Full floors.** On Bunker 1, floor B4 (small Storage) press **SHIFT+F**. It digs first (the module keeps working), then is fitted out ("the full Storage floor is ready") and
    becomes a full Storage holding 1600 of each goods type (PROPOSED). **SHIFT+R** shows the back rooms, **SHIFT+R** again the hall. Then
    floor B1 (small Workshop): **SHIFT+F**. Its parked IFV drives to another floor before the fit-out. Each upgrade takes a long time at

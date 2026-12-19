@@ -2424,8 +2424,14 @@ static func _ship(w: SimWorld, trip: Dictionary) -> Dictionary:
 	return {} if job < 0 else _net(w).get("shipments", {}).get(job, {})
 
 
+## Tests only: an Array here collects the name of every job event sent (never read by the sim, never hashed).
+static var job_event_spy = null
+
+
 ## Tells the job's shipment what happened (Freight13, through Network13: no preload cycle).
 static func _job_event(w: SimWorld, trip: Dictionary, what: String) -> void:
+	if job_event_spy is Array:
+		job_event_spy.append(what)
 	if int(trip.get("job", -1)) >= 0:
 		SimWorld.Network13.Freight13.on_trip_event(w, trip, what)
 
@@ -2802,8 +2808,9 @@ static func _tick_stop(w: SimWorld, trip: Dictionary) -> void:
 					_next_leg(w, trip, entrance, int(trip.get("dest13", _ship(w, trip).get("to", -1))), "dest")
 				"dest":
 					if bool(trip.get("unloaded13", false)) or goods_of(unit).is_empty():   # A53: already unloaded at the portal floor
+						if not bool(trip.get("unloaded13", false)):
+							_job_event(w, trip, "unloaded")   # B-152: the kneel's rise already fired it once
 						trip.erase("unloaded13")
-						_job_event(w, trip, "unloaded")
 						if _net(w).trips.has(int(trip.id)):
 							_next_leg(w, trip, entrance, int(trip.home), "home")
 					else:
@@ -2824,8 +2831,11 @@ static func _tick_stop(w: SimWorld, trip: Dictionary) -> void:
 
 ## A53: does this carrier trip unload at the portal floor it just came out on? A freight job's destination, goods aboard, not turned back.
 static func _unload_here(trip: Dictionary, unit: Dictionary, entrance: Dictionary) -> bool:
-	return String(trip.get("kind", "")) == "carrier" and int(trip.get("job", -1)) >= 0 and String(trip.get("leg13", "")) == "dest" \
-		and not bool(trip.get("returned", false)) and int(entrance.get("id", -1)) == int(trip.to) and not goods_of(unit).is_empty()
+	if String(trip.get("kind", "")) != "carrier" or int(entrance.get("id", -1)) != int(trip.to) or goods_of(unit).is_empty():
+		return false
+	if bool(trip.get("returned", false)):   # B-157 (A56): a turned-back carrier puts its goods into the bunker it came back to, kneeling on the portal floor
+		return true
+	return int(trip.get("job", -1)) >= 0 and String(trip.get("leg13", "")) == "dest"
 
 
 static func _goods_total(goods: Dictionary) -> int:
@@ -2863,6 +2873,14 @@ static func _tick_kneel(w: SimWorld, trip: Dictionary) -> bool:
 		"kneel":
 			if not load:
 				k.moved = _goods_total(goods_of(unit))
+			if not load and bool(trip.get("returned", false)):   # B-157: no delivery, the goods go home into this bunker's Storage
+				var turn_ticks := _stop_ticks(w, trip, "unload") if int(k.moved) > 0 else 1   # counted while the goods are still aboard
+				_goods_home(w, trip, unit, _portal_entrance(w, int(trip.portal)))
+				k.stage = "work"
+				k.total = turn_ticks
+				k.at = w.tick
+				k.until = w.tick + turn_ticks
+				return true
 			_job_event(w, trip, "arrived_source" if load else "arrived_dest")
 			if load:
 				k.moved = _goods_total(goods_of(unit))
@@ -2881,16 +2899,22 @@ static func _tick_kneel(w: SimWorld, trip: Dictionary) -> bool:
 				trip.erase("load13")
 				_job_event(w, trip, "loaded")
 			else:
-				trip.unloaded13 = true
-				_job_event(w, trip, "unloaded")
+				if not bool(trip.get("returned", false)):   # a turned-back carrier delivered nothing: _carrier_arrived fails the job
+					trip.unloaded13 = true
+					_job_event(w, trip, "unloaded")
 				if k.has("order"):
 					unit.uorder = k.order
 	return true
 
 
+## B-154: is this carrier kneeling on a portal floor to load or unload (a move order is refused until it has risen)?
+static func kneeling(w: SimWorld, unit_id: int) -> bool:
+	return SimWorld.Network13.on(w) and (SimWorld.Network13.trip_of(w, unit_id) as Dictionary).has("kneel")
+
+
 ## A53: what the view draws of a carrier at its portal floor. {} when the trip is not kneeling. op: "load" / "unload"; stage: "kneel" / "work" /
 ## "rise"; progress: 0..1000 through the stage; cargo: goods on the deck now; capacity: the deck's goods limit; shown: goods the pallets show
-## (ramps with the work stage); pallet_step: shown / capacity in 0..6 (the manifest `pallets` clip: 0 = empty bed).
+## (ramps with the work stage); pallet_step: ceil(6 x shown / capacity) in 0..6 (the manifest `pallets` clip: 0 = empty bed).
 static func portal_view(w: SimWorld, trip: Dictionary) -> Dictionary:
 	if not trip.has("kneel"):
 		return {}
@@ -2910,7 +2934,7 @@ static func portal_view(w: SimWorld, trip: Dictionary) -> Dictionary:
 	var cap := maxi(1, SimWorld.Network13.Freight13.load_max())
 	var unit := carrier_unit(w, trip)
 	return {"op": String(k.op), "stage": String(k.stage), "progress": prog, "cargo": _goods_total(goods_of(unit)), "capacity": cap,
-		"shown": shown, "pallet_step": 0 if shown <= 0 else clampi((shown * 6 + cap / 2) / cap, 1, 6)}
+		"shown": shown, "pallet_step": 0 if shown <= 0 else clampi((shown * 6 + cap - 1) / cap, 1, 6)}
 
 
 ## Stops for loading or unloading: the event first (Freight13 moves the goods and may set ship.ticks), then the wait.

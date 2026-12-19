@@ -10,6 +10,7 @@ const Links13 = preload("res://sim/systems/links13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Freight13 = preload("res://sim/systems/freight13.gd")
+const FFV = preload("res://presentation/view/full_floor_view13.gd")
 
 const LENGTH := 20
 const CARRIER := "a_g13_carrier"
@@ -168,8 +169,12 @@ func test_the_view_fields_follow_the_stages() -> void:
 	var work: Array = shown.filter(func(r): return r[0] == "work")
 	check(work.size() >= 2 and int(work[-1][2]) > int(work[0][2]), "the pallets ramp during the work stage")
 	check(int(work[0][3]) >= 0 and int(work[-1][3]) <= 6, "pallet_step stays inside the manifest's 6 steps")
+	var steps_ok := true   # B-158: one definition of the step (the view's ceil), for every sample
+	for r in shown:
+		steps_ok = steps_ok and int(r[3]) == FFV.pallet_step_of(int(r[2]), cap)
+	check(steps_ok, "portal_view.pallet_step is FFV.pallet_step_of(shown, capacity) (ceil) in every sample")
 	var rise: Array = shown.filter(func(r): return r[0] == "rise")
-	check(not rise.is_empty() and int(rise[-1][2]) == WANT and int(rise[-1][3]) == 3, "rising: all %d aboard, step 3 of 6 (250 / 450)" % WANT)
+	check(not rise.is_empty() and int(rise[-1][2]) == WANT and int(rise[-1][3]) == 4, "rising: all %d aboard, step 4 of 6 (ceil of 250 / 450, A53 amendment)" % WANT)
 	check(Trips13.portal_view(w, {}).is_empty(), "no view without a kneel")
 
 
@@ -191,6 +196,71 @@ func test_a_cut_after_loading_holds_and_returns_the_goods_to_stock() -> void:
 	check_eq(String(_trip(w, s).get("phase", "")), "returning", "then turns back")
 	var log4 := _run(w, s, func(_t): return false, 4000)
 	check_eq(log2.errors + log3.errors + log4.errors, [], "stock + cargo == %d on every tick of the hold and the turn-back" % HAVE)
+	var turn_stages: Array = log4.kneel.map(func(v): return "%s:%s" % [v.op, v.stage])
+	check_eq(turn_stages, ["unload:kneel", "unload:work", "unload:rise"], "B-157: the turned-back carrier unloads kneeling on the portal floor")
+	check_eq(log4.moved_outside, [], "B-157: no goods move outside the kneel on the turn-back")
 	check_eq(Stock13.stock_of(w, s.a, "fuel"), HAVE, "all of it is back in Bunker 1")
 	check_eq(Stock13.stock_of(w, s.b, "fuel"), 0, "none reached Bunker 2")
 	check(Trips13.goods_of(s.carrier).is_empty(), "the deck is empty")
+
+
+func test_the_unloaded_event_fires_once() -> void:
+	var w := _world()
+	var s := _job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	Trips13.job_event_spy = []
+	_run(w, s, func(_t): return false)
+	var events: Array = Trips13.job_event_spy
+	Trips13.job_event_spy = null
+	check_eq(events.filter(func(e): return e == "unloaded").size(), 1, "B-152: one unloaded event per delivery (%s)" % str(events))
+
+
+func test_a_turned_back_carrier_fails_the_job_without_an_unloaded_event() -> void:
+	var w := _world()
+	var s := _job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	_run(w, s, func(t): return String(t.phase) == "in_link" and int(t.pos) > 2000 and int(t.pos) < LENGTH * 1000 - 2000)
+	Links13.cut(w, int(s.lid), "cave_in")
+	Trips13.job_event_spy = []
+	_run(w, s, func(_t): return false, 6000)
+	var events: Array = Trips13.job_event_spy
+	Trips13.job_event_spy = null
+	check_eq(events.filter(func(e): return e == "unloaded" or e == "arrived_dest").size(), 0, "B-157: nothing was delivered (%s)" % str(events))
+	check_eq(events.filter(func(e): return e == "failed").size(), 1, "the job fails once")
+
+
+func test_a_kneeling_carrier_refuses_a_move_order_until_it_has_risen() -> void:
+	var w := _world()
+	var s := _job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var refused := ""
+	var after := "unset"
+	var kneeled := false
+	var unload_knelt := false
+	for i in 3000:
+		w.step()
+		var t := _trip(w, s)
+		if t.is_empty():
+			break
+		var at_b := String(t.get("kneel", {}).get("op", "")) == "unload"
+		var ent: Dictionary = s.b if at_b or unload_knelt else s.a
+		var floor: Dictionary = ent.understrike_floors[0]
+		var cmd := {"type": "understrike_order", "issuer": 0, "building_id": int(ent.id), "bunker_unit_ids": [int(s.carrier.id)], "floor_id": int(floor.id),
+			"order": "move", "target_x": 10.0, "target_y": 6.0}
+		if t.has("kneel"):
+			kneeled = true
+			unload_knelt = unload_knelt or at_b
+			var r := w.preview_command(cmd)
+			if r == "":
+				refused = "accepted at tick %d stage %s" % [w.tick, String(t.kneel.stage)]
+				break
+			check(r.contains("kneeling"), "a plain reason: %s" % r)
+		elif unload_knelt:   # risen at the far portal: the order is taken
+			after = w.preview_command(cmd)
+			break
+	check(kneeled, "the carrier knelt")
+	check_eq(refused, "", "B-154: every tick of the kneel refuses a move order")
+	check_eq(after, "", "once it has risen the same order is accepted")
