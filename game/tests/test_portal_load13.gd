@@ -43,7 +43,8 @@ func _bunker(w: SimWorld) -> Dictionary:
 
 
 ## Bunkers A and B joined by one open link; an empty carrier in A's bay; HAVE fuel in A's Storage and a job A -> B for WANT of it.
-func _job(w: SimWorld) -> Dictionary:
+## `job` false (B-207): no job; WANT of the fuel is already aboard the carrier, as after a player's loading, and the caller sends it.
+func _job(w: SimWorld, job := true) -> Dictionary:
 	var a := _bunker(w)
 	var b := _bunker(w)
 	if a.is_empty() or b.is_empty():
@@ -62,8 +63,11 @@ func _job(w: SimWorld) -> Dictionary:
 	net.portals[pa].link = lid
 	net.portals[pb].link = lid
 	var carrier := Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], CARRIER)
-	if carrier.is_empty() or Stock13.put(w, a, "fuel", HAVE) != HAVE:
+	if carrier.is_empty() or Stock13.put(w, a, "fuel", HAVE if job else HAVE - WANT) != (HAVE if job else HAVE - WANT):
 		return {}
+	if not job:
+		carrier.cargo = {"goods": {"fuel": WANT}, "vehicle": {}}
+		return {"a": a, "b": b, "lid": lid, "carrier": carrier, "ship": {"trip": -1}, "pa": pa, "pb": pb}
 	var ship := {"id": w._new_id(), "owner": 0, "order": -1, "from": int(a.id), "to": int(b.id), "carrier": int(carrier.id), "trip": -1,
 		"state": "assigned", "goods": {}, "want": {"fuel": WANT}, "ticks": 0, "reason": ""}
 	if Trips13.start_carrier(w, ship) != "":
@@ -82,7 +86,7 @@ func _trip(w: SimWorld, s: Dictionary) -> Dictionary:
 
 ## Steps until `done` (a Callable taking the trip) or the trip is over; every tick checks stock + cargo and count_check. Returns the log.
 func _run(w: SimWorld, s: Dictionary, done: Callable, limit := 3000) -> Dictionary:
-	var log := {"errors": [], "kneel": [], "moved_outside": [], "last": {}}
+	var log := {"errors": [], "kneel": [], "moved_outside": [], "last": {}, "edges": []}
 	for i in limit:
 		w.step()
 		for e in Network13.count_check(w):
@@ -90,8 +94,14 @@ func _run(w: SimWorld, s: Dictionary, done: Callable, limit := 3000) -> Dictiona
 		if _total(w, s) != HAVE:
 			log.errors.append("tick %d: fuel %d != %d" % [w.tick, _total(w, s), HAVE])
 		var t := _trip(w, s)
+		var now := {"a": Stock13.stock_of(w, s.a, "fuel"), "b": Stock13.stock_of(w, s.b, "fuel"), "cargo": int(Trips13.goods_of(s.carrier).get("fuel", 0))}
 		if t.is_empty():
+			if log.last.has("now") and log.last.now != now:   # B-208: the tick the trip is removed moves nothing
+				log.moved_outside.append("tick %d trip removed: %s -> %s" % [w.tick, str(log.last.now), str(now)])
 			break
+		var stage := String(t.kneel.stage) if t.has("kneel") else ""
+		if stage == "rise" and String(log.last.get("stage", "")) == "work":   # B-208: where the goods stand at the work -> rise edge
+			log.edges.append({"op": String(t.kneel.op), "tick": w.tick, "now": now})
 		var at_rest := not t.has("kneel")
 		var cargo := int(Trips13.goods_of(s.carrier).get("fuel", 0))
 		var prev: Dictionary = log.last
@@ -101,7 +111,7 @@ func _run(w: SimWorld, s: Dictionary, done: Callable, limit := 3000) -> Dictiona
 			var v := Trips13.portal_view(w, t)
 			if log.kneel.is_empty() or String(log.kneel[-1].op) != String(v.op) or String(log.kneel[-1].stage) != String(v.stage):
 				log.kneel.append(v)
-		log.last = {"cargo": cargo, "kneel": t.has("kneel"), "phase": String(t.phase)}
+		log.last = {"cargo": cargo, "kneel": t.has("kneel"), "phase": String(t.phase), "stage": stage, "now": now}
 		if done.call(t):
 			break
 	return log
@@ -199,9 +209,42 @@ func test_a_cut_after_loading_holds_and_returns_the_goods_to_stock() -> void:
 	check_eq(log2.errors + log3.errors + log4.errors, [], "stock + cargo == %d on every tick of the hold and the turn-back" % HAVE)
 	var turn_stages: Array = log4.kneel.map(func(v): return "%s:%s" % [v.op, v.stage])
 	check_eq(turn_stages, ["unload:kneel", "unload:work", "unload:rise"], "B-157: the turned-back carrier unloads kneeling on the portal floor")
-	check_eq(log4.moved_outside, [], "B-157: no goods move outside the kneel on the turn-back")
+	check_eq(log4.moved_outside, [], "B-157: no goods move outside the kneel on the turn-back, nor on the tick the trip is removed")
+	check_eq(log4.edges.size(), 1, "B-208: one work -> rise edge on the turn-back")
+	if log4.edges.size() == 1:
+		check_eq(log4.edges[0].op, "unload", "B-208: the edge is the turn-back's unload")
+		check_eq(log4.edges[0].now, {"a": HAVE, "b": 0, "cargo": 0}, "B-208: at work -> rise the goods are already in Storage and the cargo is 0")
 	check_eq(Stock13.stock_of(w, s.a, "fuel"), HAVE, "all of it is back in Bunker 1")
 	check_eq(Stock13.stock_of(w, s.b, "fuel"), 0, "none reached Bunker 2")
+	check(Trips13.goods_of(s.carrier).is_empty(), "the deck is empty")
+
+
+## B-207: a player's send has no job and leg13 "", so a turn-back reaches _unload_here only through its returned branch.
+func test_a_turned_back_player_send_unloads_kneeling_into_stock() -> void:
+	var w := _world()
+	var s := _job(w, false)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	w.submit({"type": "network13_send_vehicle", "issuer": 0, "building_id": int(s.a.id), "vehicle_id": int(s.carrier.id), "to_bunker": int(s.b.id)})
+	w.step()
+	var trips: Dictionary = w.sys_state.network13.trips
+	if not check_eq(trips.size(), 1, "the send started one trip"):
+		return
+	var t: Dictionary = trips[trips.keys()[0]]
+	s.ship.trip = int(t.id)
+	check_eq([String(t.kind), int(t.job), String(t.leg13)], ["carrier", -1, ""], "a player's send: no job, no leg")
+	var log := _run(w, s, func(tt): return String(tt.phase) == "in_link" and int(tt.pos) > 2000 and int(tt.pos) < LENGTH * 1000 - 2000)
+	check_eq(int(Trips13.goods_of(s.carrier).get("fuel", 0)), WANT, "the goods ride with it")
+	check_eq(Links13.cut(w, int(s.lid), "cave_in"), "", "a cave-in ahead")
+	var log2 := _run(w, s, func(_t): return false, 6000)
+	check_eq(log.errors + log2.errors, [], "stock + cargo == %d on every tick" % HAVE)
+	var stages: Array = log2.kneel.map(func(v): return "%s:%s" % [v.op, v.stage])
+	check_eq(stages, ["unload:kneel", "unload:work", "unload:rise"], "B-207: the turned-back player send unloads kneeling on the portal floor")
+	check_eq(log2.moved_outside, [], "B-207: no goods move outside the kneel")
+	check_eq(log2.edges.size(), 1, "one work -> rise edge")
+	if log2.edges.size() == 1:
+		check_eq(log2.edges[0].now, {"a": HAVE, "b": 0, "cargo": 0}, "the goods are in Storage at work -> rise")
+	check_eq(Stock13.stock_of(w, s.a, "fuel"), HAVE, "all of it is back in Bunker 1")
 	check(Trips13.goods_of(s.carrier).is_empty(), "the deck is empty")
 
 
