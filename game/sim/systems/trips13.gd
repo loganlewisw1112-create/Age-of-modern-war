@@ -822,6 +822,8 @@ static func _drive_to(w: SimWorld, trip: Dictionary, unit: Dictionary, pfloor: D
 	var way := _clear_way(w, pfloor, unit, unit.ufp, target, int(trip.portal), true, trip)
 	if bool(way.blocked):
 		unit.erase("uorder")
+		if way.has("escape"):   # B-243: it drives itself out of the hull it was overlapped by, and waits clear of it
+			unit.uorder = _escape_order(trip, pfloor, way.escape)
 		trip.route_retry = w.tick + ROUTE_RETRY
 		_say(w, trip, "Waiting: a parked %s%s" % [_blocker_name([unit.ufp, target], _still(pfloor, unit), unit), WAIT_PORTAL_TAIL])
 		return false
@@ -892,6 +894,8 @@ static func _drive_off(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit
 	var way := _clear_way(w, floor, unit, unit.ufp, order.target if here else Floor11.LIFT_LANDING, int(trip.portal), true, trip)
 	if bool(way.blocked):
 		trip.exit13 = order
+		if way.has("escape"):   # B-243: as in _drive_to
+			unit.uorder = _escape_order(trip, floor, way.escape)
 		trip.route_retry = w.tick + ROUTE_RETRY
 		_say(w, trip, "Waiting: a parked %s%s" % [_blocker_name([unit.ufp, order.target if here else Floor11.LIFT_LANDING], _still(floor, unit), unit), WAIT_OFF_TAIL])
 		return
@@ -929,7 +933,7 @@ static func _way_spoiled(floor: Dictionary, unit: Dictionary, order: Dictionary)
 	if still.is_empty():
 		return false
 	var room := _hull_room([unit.ufp] + (order.path as Array), still, unit)
-	return room < 0.0 and room < _hull_room([unit.ufp], still, unit)   # B-238: its own pose only when the way touches (min(0, .) is then the pose)
+	return room < _room_floor(_hull_room([unit.ufp], still, unit))   # B-238: its own pose only when the way touches (min(0, .) is then the pose)
 
 
 ## B-238 (A58): `_way_spoiled` has said a vehicle came to rest on the carrier's way. A carrier re-plans at most once per ROUTE_RETRY ticks
@@ -992,7 +996,17 @@ static func _touches_ahead(still: Array, unit: Dictionary, order: Dictionary, le
 		pts.append(p)
 		left -= d
 		at = p
-	return _hull_room(pts, still, unit) < minf(0.0, _hull_room([unit.ufp], still, unit))
+	return _hull_room(pts, still, unit) < _room_floor(_hull_room([unit.ufp], still, unit))
+
+
+## B-238 / B-243: the least room a carrier's way may keep against the still hulls: 0 while its pose is clear (it never touches), else as deep as
+## its pose already overlaps one (never deeper; B-243 _escape drives it out). The pose measured again along a leg (facing from the leg, not the
+## stored one) differs by float noise, OVERLAP_EPS, which does not count as deeper.
+static func _room_floor(pose: float) -> float:
+	return pose - OVERLAP_EPS if pose < 0.0 else 0.0
+
+
+const OVERLAP_EPS := 0.000001   # B-243: tiles of float noise between a pose and the same pose measured along a leg (overlapped carriers only)
 
 
 ## B-219: `target` when the hull of `unit` there is clear of every still vehicle on `floor`, else the first bay of the floor that is, else `target`.
@@ -1009,9 +1023,11 @@ static func _free_spot(floor: Dictionary, unit: Dictionary, target: Vector2) -> 
 ## B-219 (A58): where a vehicle on a trip steps off the lift onto `floor`: the first of the landing's spread spots (Floor11._landing, its own
 ## first, then the next ids') whose hull, facing as it rode, keeps clear of every vehicle standing still there; Vector2.INF when none does
 ## (lift_held). With nothing parked there it is the vehicle's own spot, as G12 sets it. `riders`: more hulls that will stand still there
-## (lift_spots: the cabin's own riders with no order, at the spot G12 sets them down on).
+## (lift_spots: the cabin's own riders, at the spot G12 sets them down on).
+## B-243 (A58): every hull on the floor counts, a driving one too: a vehicle given an order this tick still covers the landing until it has
+## driven off it, so the carrier stays in the cabin until it has.
 static func lift_landing(floor: Dictionary, unit: Dictionary, riders: Array = []) -> Vector2:
-	var still := _still(floor, unit)
+	var still := _hulls(floor, unit)
 	for r in riders:
 		if int(r.id) != int(unit.id):
 			still.append(r)
@@ -1025,11 +1041,13 @@ static func lift_landing(floor: Dictionary, unit: Dictionary, riders: Array = []
 ## B-235 (A58): where each carrier in the cabin for `floor` steps off, by id, decided once for the whole cabin before anyone gets off: clear of
 ## the vehicles standing still there and of the cabin's own vehicles with no order (they are set down at their G12 spot, Floor11._landing,
 ## and stand still there). Vector2.INF for a carrier with no clear spot: it stays in the cabin and is tried again (Floor11._tick_transfer).
+## B-243 (A58): clear of every hull there, driving or not, and of every rider that is not a carrier (with an order or not, it is set down at
+## its G12 spot on this same tick and covers it until it drives off).
 static func lift_spots(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit_ids: Array) -> Dictionary:
 	var riders: Array = []
 	for id in unit_ids:
 		var r := Floor11.find_unit(entrance, int(id))
-		if not r.is_empty() and Floor11.is_vehicle(entrance, r) and not _moving(r):
+		if not r.is_empty() and Floor11.is_vehicle(entrance, r) and not carrier_order(w, r):
 			var ghost := r.duplicate()
 			ghost.ufp = Floor11._landing(r, "lift")
 			riders.append(ghost)
@@ -1064,7 +1082,7 @@ static func _note_lift_block(w: SimWorld, floor: Dictionary, unit: Dictionary, r
 	if not held:
 		trip.erase("lift_block13")
 		return
-	var all := _still(floor, unit)
+	var all := _hulls(floor, unit)   # B-243: the same hulls lift_landing keeps clear of
 	for r in riders:
 		if int(r.id) != int(unit.id):
 			all.append(r)
@@ -1113,6 +1131,15 @@ static func _still(floor: Dictionary, unit: Dictionary) -> Array:
 		if int(v.id) != int(unit.id) and v.has("ufp") and not _moving(v):
 			still.append(v)
 	return still
+
+
+## B-243 (A58): every vehicle with a position on `floor` but `unit`, driving or not (what a set-down must keep clear of).
+static func _hulls(floor: Dictionary, unit: Dictionary) -> Array:
+	var out: Array = []
+	for v in floor.get("vehicles", []):
+		if int(v.id) != int(unit.id) and v.has("ufp"):
+			out.append(v)
+	return out
 
 
 ## B-237: the display name of the still vehicle whose hull comes nearest to (or into) the hull of `unit` along `pts`; "vehicle" with none.
@@ -2292,6 +2319,10 @@ static func _clear_way_run(w: SimWorld, floor: Dictionary, unit: Dictionary, fro
 	var out := {"path": [], "blocked": false}
 	if still.is_empty():
 		return out
+	if obb and from == unit.get("ufp", Vector2.INF) and _hull_room([from], still, unit) < 0.0:   # B-243: overlapped where it stands
+		var free := _escape(floor, unit, still)
+		if not free.is_empty():
+			return _escape_way(w, floor, unit, free, target, end)
 	var plain := Floor11.find_path(floor, from, target, true)
 	var room := _room_of([from] + plain, still, unit, obb)
 	if room >= ROOM_GAP or plain.is_empty():
@@ -2322,6 +2353,101 @@ static func _clear_way_run(w: SimWorld, floor: Dictionary, unit: Dictionary, fro
 		out.blocked = true
 		memo.block_sig = sig
 	return out
+
+
+## B-243 (A58): a carrier whose pose a still hull overlaps came there by no step of its own (a vehicle driven or set onto it). It gets free by
+## itself and never moves the other vehicle: the nearest pose on a straight leg from where it stands, over ESCAPE_HEADINGS headings (its facing
+## first, then round in turn), whose hull keeps ROOM_GAP (else 0) from every still hull. On the way no hull it overlaps is overlapped more than
+## at the start and no other hull is touched (so Floor11's step check never stands it: _touches_ahead), over floor a vehicle may drive.
+## {} when there is none, else {"at": pose, "face": heading}. The same pose always gives the same answer.
+static func _escape(floor: Dictionary, unit: Dictionary, still: Array) -> Dictionary:
+	var from: Vector2 = unit.ufp
+	var face := float(unit.get("ufacing", 0.0))
+	var g := Floor11._grid(floor)
+	var lk := Floor11.locked(floor)
+	var least: Array = []   # per still hull: how deep it may overlap on the way (as deep as now, or not at all)
+	for v in still:
+		least.append(minf(0.0, _hull_room([from], [v], unit)))
+	for want in [ROOM_GAP, 0.0]:
+		var best := {}
+		var best_d := INF
+		for k in ESCAPE_HEADINGS:
+			var head := wrapf(face + TAU * float(k) / float(ESCAPE_HEADINGS), -PI, PI)
+			var d := _escape_run(g, lk, unit, still, least, head, want, minf(best_d - ESCAPE_STEP, ESCAPE_REACH))
+			if d < best_d:
+				best_d = d
+				best = {"at": from + Vector2.from_angle(head) * d, "face": head}
+		if not best.is_empty():
+			return best
+	return {}
+
+
+## B-243: how far along `head` the hull of `unit` first keeps `want` from every hull of `still`, each never nearer than `least` allows on the
+## way, posed every ESCAPE_STEP tiles up to `reach` over cells a vehicle may enter; INF when not within reach.
+static func _escape_run(g: Dictionary, lk: bool, unit: Dictionary, still: Array, least: Array, head: float, want: float, reach: float) -> float:
+	var from: Vector2 = unit.ufp
+	var dir := Vector2.from_angle(head)
+	var half := _hull_half(unit)
+	var cell := Vector2i(floori(from.x), floori(from.y))
+	var last: Array = []
+	var d := 0.0
+	while d <= reach + 0.000001:
+		var p := from + dir * d
+		var c := Vector2i(floori(p.x), floori(p.y))
+		if c != cell:
+			if not _cell_step(g, lk, cell, c):
+				return INF
+			cell = c
+		var room := INF
+		for i in still.size():
+			var v: Dictionary = still[i]
+			var gap := _box_gap(p, head, half, v.ufp, float(v.get("ufacing", PARKED_FACING)), _hull_half(v))
+			if gap < float(least[i]) or (not last.is_empty() and gap < 0.0 and gap < float(last[i])):   # never deeper, never into another
+				return INF
+			if last.size() < still.size():
+				last.append(gap)
+			else:
+				last[i] = gap
+			room = minf(room, gap)
+		if d > 0.0 and room >= want:
+			return d
+		d += ESCAPE_STEP
+	return INF
+
+
+## B-243: true when a vehicle may drive from cell `a` into the next cell `b` (one step, a diagonal as Floor11.find_path allows one).
+static func _cell_step(g: Dictionary, lk: bool, a: Vector2i, b: Vector2i) -> bool:
+	if not Floor11._enter(g, b, true) or absi(b.x - a.x) > 1 or absi(b.y - a.y) > 1:
+		return false
+	if b.x == a.x or b.y == a.y:
+		return Floor11._cross(g, a, b, lk)
+	var p := Vector2i(b.x, a.y)
+	var q := Vector2i(a.x, b.y)
+	return Floor11._enter(g, p, true) and Floor11._enter(g, q, true) and Floor11._cross(g, a, p, lk) and Floor11._cross(g, a, q, lk) \
+		and Floor11._cross(g, p, b, lk) and Floor11._cross(g, q, b, lk)
+
+
+## B-243: the way of a carrier that gets free first (`free`, from _escape): the leg out, then the way on from there as _clear_way finds it.
+## When there is no way on it is still blocked, and `escape` says where it drives to stand clear while it waits (_escape_order).
+static func _escape_way(w: SimWorld, floor: Dictionary, unit: Dictionary, free: Dictionary, target: Vector2, end: int) -> Dictionary:
+	var ghost := unit.duplicate()
+	ghost.ufp = free.at
+	ghost.ufacing = free.face
+	var on := _clear_way_run(w, floor, ghost, free.at, target, end, true, [], {})
+	if bool(on.blocked):
+		return {"path": [], "blocked": true, "escape": free.at}
+	var rest: Array = on.path if not (on.path as Array).is_empty() else Floor11.find_path(floor, free.at, target, true)
+	return {"path": [free.at] + rest, "blocked": false}
+
+
+## B-243: the order that drives a carrier out of a hull to `at` on `floor` while its trip waits (escape13: not the player's order).
+static func _escape_order(trip: Dictionary, floor: Dictionary, at: Vector2) -> Dictionary:
+	return {"type": "move", "floor_id": int(floor.id), "target": at, "path": [at], "phase": "final", "net13_trip": int(trip.id), "escape13": true}
+
+
+const ESCAPE_HEADINGS := 16   # B-243: headings an overlapped carrier tries to drive out along
+const ESCAPE_REACH := 4.0   # B-243: tiles it looks along each one for a clear pose
+const ESCAPE_STEP := 0.05   # B-243: tiles between the poses an escape leg is checked at (finer than a tick's drive)
 
 
 ## B-238: everything a blocked search reads, to compare exactly (no hash, so no collision): the carrier's hull and pose, the way asked for, the
@@ -2643,7 +2769,8 @@ static func _tick_to_bay(w: SimWorld, trip: Dictionary) -> void:
 		_unit_gone(w, trip, entrance)
 		return
 	if trip.has("exit13"):   # B-219: held at the eye by a parked vehicle; looks again every ROUTE_RETRY ticks
-		if not (unit.get("uorder", {}) as Dictionary).is_empty():   # the player gave it a new order meanwhile
+		var now: Dictionary = unit.get("uorder", {})
+		if not now.is_empty() and not now.has("escape13"):   # the player gave it a new order meanwhile (B-243: not its own way out)
 			trip.erase("exit13")
 			trip.erase("route_retry")
 		elif w.tick >= int(trip.get("route_retry", 0)):

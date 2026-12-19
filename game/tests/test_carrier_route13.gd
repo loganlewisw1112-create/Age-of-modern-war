@@ -524,7 +524,7 @@ func test_b237_a_vehicle_under_hold_covers_the_landing_until_it_moves() -> void:
 	check(not String(_trip_of(w).get("reason", "")).ends_with(" covers the lift landing."), "the lift wait is cleared")
 
 
-## B-237: lift_held on the floor itself: a Hold hull on the landing holds the carrier exactly as one with no order does; a moving one does not.
+## B-237: lift_held on the floor itself: a Hold hull on the landing holds the carrier exactly as one with no order does; B-243 (A58): a driving one too, it still covers the landing until it has driven off.
 func test_b237_lift_held_counts_a_hold_hull_on_the_floor() -> void:
 	var w := _practice()
 	var r := _ride_with_still_rider(w)
@@ -541,14 +541,15 @@ func test_b237_lift_held_counts_a_hold_hull_on_the_floor() -> void:
 	other.uorder = {"type": "hold"}
 	check(Trips13.lift_held(w, a, dest, [int(car.id)]), "a Hold hull on the landing: held")
 	other.uorder = {"type": "attack_move", "floor_id": int(dest.id), "target": Vector2(10, 6), "path": [], "phase": "plan"}
-	check(not Trips13.lift_held(w, a, dest, [int(car.id)]), "the same hull under an attack-move order is driving: not held")
+	check(Trips13.lift_held(w, a, dest, [int(car.id)]), "B-243: the same hull under an attack-move order still covers the landing: held")
 	other.uorder = {"type": "hold"}
 	var spots := Trips13.lift_spots(w, a, dest, [int(car.id)])
 	check_eq(spots[int(car.id)], Vector2.INF, "no spot is given while the Hold hull covers them all")
 
 
 ## B-235: Trips13.lift_held directly. A carrier is held when a still hull on the floor, or a rider of its own cabin with no order (set down at
-## its G12 spot first), covers all its landing spots; a rider with an order, or a cabin without a carrier, never holds.
+## its G12 spot first), covers all its landing spots; B-243: a rider with an order too (set down there on the same tick); a cabin
+
 func test_b235_lift_held_counts_still_hulls_and_the_cabins_still_riders() -> void:
 	var w := _practice()
 	var r := _ride_with_still_rider(w)
@@ -564,7 +565,7 @@ func test_b235_lift_held_counts_still_hulls_and_the_cabins_still_riders() -> voi
 	check_eq(Trips13.lift_spots(w, a, dest, [int(other.id), int(car.id)]).keys(), [int(car.id)], "only the carrier gets a decided spot")
 	check(not Trips13.lift_held(w, a, dest, [int(other.id)]), "no carrier aboard: never held (G12 sets riders down)")
 	other.uorder = {"type": "move", "floor_id": int(dest.id), "target": Vector2(10, 6), "path": [], "phase": "lift"}
-	check(not Trips13.lift_held(w, a, dest, [int(other.id), int(car.id)]), "a rider with an order is not still: not held")
+	check(Trips13.lift_held(w, a, dest, [int(other.id), int(car.id)]), "B-243: a rider with an order is set down on its spot on the same tick: held")
 	other.uorder = {}
 	var src := Floor11.floor_of(a, other)
 	(src.vehicles as Array).erase(other)
@@ -1051,3 +1052,164 @@ func test_b242_lift_drive_held_vehicle_is_named() -> void:
 	var freed := _drive(w, s, 3000)
 	check(bool(freed.ended), "freed: the carrier drives on and ends its trip")
 	check(float(freed.worst) >= 0.0, "freed: it never touches (least gap %.3f)" % float(freed.worst))
+
+
+# ---------------------------------------------------------------- B-243: a vehicle released from the lift landing, a carrier overlapped
+## B-243: the least hull-box gap of the carrier's pose to EVERY other vehicle on its floor, driving or not (a set-down onto a hull that has just
+## been given an order is an overlap all the same). INF off the floors (in the link or the cabin).
+func _all_gap(e: Dictionary, car: Dictionary) -> float:
+	if car.is_empty() or not car.has("ufp"):
+		return INF
+	var floor := Floor11.floor_of(e, car)
+	if floor.is_empty() or (e.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(car.id)):
+		return INF
+	var gap := INF
+	for v in floor.get("vehicles", []):
+		if int(v.id) != int(car.id) and v.has("ufp"):
+			gap = minf(gap, Trips13._box_gap(car.ufp, float(car.get("ufacing", 0.0)), Trips13._hull_half(car), v.ufp, float(v.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(v)))
+	return gap
+
+
+## The player's own floor command for one vehicle (the floor view's right-click move, its H key hold).
+func _player_order(w: SimWorld, e: Dictionary, v: Dictionary, order: String, floor: Dictionary, at := Vector2.ZERO) -> void:
+	var cmd := {"type": "understrike_order", "issuer": 0, "building_id": int(e.id), "bunker_unit_ids": [int(v.id)], "order": order,
+		"floor_id": int(floor.id)}
+	if order == "move":
+		cmd.target_x = at.x
+		cmd.target_y = at.y
+	w.submit(cmd)
+
+
+## revc17 (c)/(d) in the practice: the Leviathan is driven onto B3's lift landing and held there (Hold); the carrier waits on B2 for it, named.
+## {a, car, lev, b3} with the carrier waiting, or {} when the practice does not get there.
+func _held_on_landing(w: SimWorld) -> Dictionary:
+	var ids: Array = w.sys_state.network13.bunkers.keys()
+	ids.sort()
+	var a: Dictionary = w.entities[int(ids[0])]
+	w.step()
+	var car := _find(a, CARRIER)
+	var lev := _find(a, LEVIATHAN)
+	var b3: Dictionary = a.understrike_floors[2]
+	if not check(not lev.is_empty() and Floor11.floor_of(a, lev) == b3, "fixture: the Leviathan stands on B3"):
+		return {}
+	_player_order(w, a, lev, "move", b3, Floor11.LIFT_LANDING)
+	for i in 600:
+		w.step()
+		if i > 2 and (lev.get("uorder", {}) as Dictionary).is_empty():
+			break
+	_player_order(w, a, lev, "hold", b3)
+	var waited := 0
+	for i in 3000:
+		w.step()
+		if String(_trip_of(w).get("reason", "")).ends_with(Trips13.WAIT_LIFT_TAIL):
+			waited += 1
+			if waited > 40:
+				break
+	if not check(waited > 40, "fixture: the carrier waits for the held Leviathan on the landing (lev %s, trip %s)" % [str(lev.get("ufp")), str(_trip_of(w).get("reason", ""))]):
+		return {}
+	check_eq(String((lev.get("uorder", {}) as Dictionary).get("type", "")), "hold", "fixture: the Leviathan is under Hold")
+	return {"a": a, "car": car, "lev": lev, "b3": b3}
+
+
+## B-243 (A58): the player releases the held Leviathan from the lift landing (a real move order to BAY 1, as revc17 played). On the tick of the
+## order it still stands on the landing: the cabin never sets the carrier down onto it. The order parks it at (7.3, 2.6) (G12 spreads a group
+## order, slot 0 is 1.2 tiles left of the click), its hull over the landing again, so the carrier waits in the cabin, the Leviathan named. The
+## player then drives it to bay 2: the carrier steps off and goes on into the link. On every tick its hull keeps gap >= 0 from every vehicle,
+## moving or not, and the Leviathan only ever has the player's own orders.
+func test_b243_a_held_vehicle_released_from_the_landing_is_never_landed_on() -> void:
+	var w := _practice()
+	var s := _held_on_landing(w)
+	if s.is_empty():
+		return
+	var a: Dictionary = s.a
+	var car: Dictionary = s.car
+	var lev: Dictionary = s.lev
+	var b3: Dictionary = s.b3
+	_player_order(w, a, lev, "move", b3, Floor11.BAYS[0])
+	var run := _watch_landing(w, a, car, lev, b3, 400)
+	check(int(run.landed) < 0, "while the Leviathan covers the landing the carrier is not set down (tick %d)" % int(run.landed))
+	check_eq(lev.ufp, Vector2(7.3, 2.6), "fixture: the release parks the Leviathan 1.2 tiles left of the click, over the landing")
+	check_eq(String(_trip_of(w).get("reason", "")), "Waiting: a parked %s%s" % [_name_of(lev), Trips13.WAIT_LIFT_TAIL], "it waits, the Leviathan named")
+	_player_order(w, a, lev, "move", b3, (Floor11.BAYS[1] as Vector2) + Vector2(1.2, 0.0))
+	var on := _watch_landing(w, a, car, lev, b3, 4000)
+	check(int(on.landed) > 0, "once the Leviathan has left the landing the carrier is set down on B3 (tick %d)" % int(on.landed))
+	check(float(run.worst) >= 0.0 and float(on.worst) >= 0.0, "it never overlaps any vehicle, moving or not (least gaps %.3f at tick %d, %.3f at tick %d)" % [float(run.worst), int(run.at), float(on.worst), int(on.at)])
+	check((run.orders as Array).is_empty() and (on.orders as Array).is_empty(), "the Leviathan only ever has the player's move orders (%s %s)" % [str(run.orders), str(on.orders)])
+	check(int(on.linked) > 0, "the carrier drives on into the link (tick %d)" % int(on.linked))
+
+
+## B-243: steps `ticks` (or until the carrier, set down on `b3`, has left the floors for the link): the tick it was set down there, the tick it
+## left, its least gap to any vehicle (_all_gap) and that tick, and any order the Leviathan had but the player's move.
+func _watch_landing(w: SimWorld, a: Dictionary, car: Dictionary, lev: Dictionary, b3: Dictionary, ticks: int) -> Dictionary:
+	var out := {"landed": -1, "linked": -1, "worst": INF, "at": -1, "orders": []}
+	for i in ticks:
+		w.step()
+		var order: Dictionary = lev.get("uorder", {})
+		if not order.is_empty() and String(order.get("type", "")) != "move":
+			out.orders.append(String(order.get("type", "")))
+		if int(out.landed) < 0 and Floor11.floor_of(a, car) == b3 and not (a.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(car.id)):
+			out.landed = w.tick
+		var g := _all_gap(a, car)
+		if g < float(out.worst):
+			out.worst = g
+			out.at = w.tick
+		if int(out.landed) > 0 and Floor11.floor_of(a, car).is_empty():
+			out.linked = w.tick
+			break
+	return out
+
+
+## B-243 (A58): a carrier on its way to the portal finds another hull overlapping its own (put there by no step of its own: here the Leviathan
+## is set onto it, standing still with no order, as revc17's stood at t2203). It gets free by itself: no tick overlaps deeper than the one
+## before, it stands clear within a few ticks and stays clear, the Leviathan is never moved or re-ordered, and the trip goes on into the link.
+func test_b243_a_carrier_overlapped_by_another_hull_drives_itself_clear() -> void:
+	var w := _practice()
+	var ids: Array = w.sys_state.network13.bunkers.keys()
+	ids.sort()
+	var a: Dictionary = w.entities[int(ids[0])]
+	w.step()
+	var car := _find(a, CARRIER)
+	var lev := _find(a, LEVIATHAN)
+	var b3: Dictionary = a.understrike_floors[2]
+	var on_b3 := false
+	for i in 3000:
+		w.step()
+		if Floor11.floor_of(a, car) == b3 and not (a.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(car.id)) \
+				and (car.ufp as Vector2).distance_to(Floor11.LIFT_LANDING) > 1.5:
+			on_b3 = true
+			break
+	if not check(on_b3, "fixture: the carrier drives on B3 to the portal"):
+		return
+	lev.ufp = (car.ufp as Vector2) + Vector2(0.0, 0.9)   # revc17 t2203: the Leviathan 0.9 below the carrier's centre, nose east
+	lev.ufacing = 0.0
+	lev.erase("uorder")
+	var at: Vector2 = lev.ufp
+	var gap := _all_gap(a, car)
+	if not check(gap < -0.5, "fixture: the hulls overlap (gap %.3f)" % gap):
+		return
+	var deeper := 0
+	var freed := -1
+	var touched_after := 0
+	var linked := -1
+	var t0 := w.tick
+	for i in 3000:
+		w.step()
+		var g := _all_gap(a, car)
+		if freed < 0:
+			if g < gap - 0.000001:
+				deeper += 1
+			gap = g
+			if g >= 0.0:
+				freed = w.tick - t0
+		elif g < 0.0:
+			touched_after += 1
+		if Floor11.floor_of(a, car).is_empty():
+			linked = w.tick
+			break
+		if lev.ufp != at or not (lev.get("uorder", {}) as Dictionary).is_empty():
+			check(false, "the Leviathan is never moved or re-ordered (%s %s)" % [str(lev.ufp), str(lev.get("uorder", {}))])
+			return
+	check_eq(deeper, 0, "no tick overlaps deeper than the tick before")
+	check(freed > 0 and freed <= 60, "the carrier stands clear within 60 ticks (%d)" % freed)
+	check_eq(touched_after, 0, "once clear it never touches again")
+	check(linked > 0, "the trip goes on into the link (tick %d)" % linked)
