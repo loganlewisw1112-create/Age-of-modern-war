@@ -279,12 +279,76 @@ func test_stage_loop_follows_the_sims_progress() -> void:
 	var s := _fixture(true)
 	_small(s.f, "storage")
 	FFV.set_stage_manifest(_stage_man(true))
-	var want := [[300, "dig", "dig1"], [160, "dig", "dig1"], [140, "dig", "dig2"], [1, "dig", "dig2"], [290, "fit", "fit1"], [10, "fit", "fit2"]]
+	# total 300: the sim's dig is 200 ticks and its fit 100; `ticks` is what is left of the current phase only (B-221)
+	var want := [[200, "dig", "dig1"], [101, "dig", "dig1"], [100, "dig", "dig2"], [1, "dig", "dig2"], [100, "fit", "fit1"], [51, "fit", "fit1"], [50, "fit", "fit2"], [1, "fit", "fit2"]]
 	for w in want:
 		s.f.room.up13 = {"type": "storage", "phase": w[1], "ticks": w[0], "total": 300, "paid": {}, "owner": 0}
-		check_eq(FFV.stage_sub(s.f, "hall"), String(w[2]), "%s with %d of 300 ticks left" % [w[1], w[0]])
+		check_eq(FFV.stage_sub(s.f, "hall"), String(w[2]), "%s with %d ticks left of its own phase (total 300)" % [w[1], w[0]])
 		check_eq(String(FFV.drawn(s.f, "rooms").get("stage", "")), String(w[2]), "the Back Rooms view picks the same loop")
 	FFV.set_stage_manifest({})
+
+
+## B-221: a real upgrade, every tick sampled: each of dig1, dig2, fit1 and fit2 is shown for half of its own phase (the sim's dig is 2/3 of the order, its fit the rest).
+func _sample_upgrade(type: String) -> Dictionary:
+	var w := make_world({"network13": true})
+	w.factions[0].stage = 8
+	w.factions[0].credits = 50000
+	for k in ["ore", "timber", "salvage"]:
+		w.factions[0].stock[k] = 20000
+	var e := _entrance(w)
+	var f: Dictionary = e.understrike_floors[0]
+	_small(f, type)
+	f.room.id = w._new_id()
+	FFV.set_stage_manifest(_stage_man(true, true))
+	w.submit({"type": "network13_upgrade_floor", "issuer": 0, "building_id": int(e.id), "floor_id": int(f.id)})
+	var seen := {}   # sub -> ticks it was drawn
+	var phase_len := {"dig": 0, "fit": 0}
+	for i in 4000:
+		w.step()
+		if not f.room.has("up13"):
+			break
+		var sub := FFV.stage_sub(f, "hall")
+		seen[sub] = int(seen.get(sub, 0)) + 1
+		var ph := String(f.room.up13.phase)
+		phase_len[ph] = maxi(int(phase_len[ph]), int(f.room.up13.ticks) + 1)   # the phase's own length: the most ticks it had left (a parked vehicle can hold it at 0 longer)
+	seen["_len"] = phase_len
+	seen["_done"] = f.room.has("full13")
+	FFV.set_stage_manifest({})
+	return seen
+
+
+func test_every_stage_loop_shows_for_its_share_of_its_own_phase() -> void:
+	for type in ["storage", "workshop"]:
+		var seen := _sample_upgrade(type)
+		check(bool(seen._done), "%s: the upgrade finished" % type)
+		var ln: Dictionary = seen._len
+		check(int(ln.dig) > 10 and int(ln.fit) > 10, "%s: both phases ran (%s)" % [type, str(ln)])
+		for sub in ["dig1", "dig2", "fit1", "fit2"]:
+			var plen: int = int(ln[sub.substr(0, 3)])
+			var want: int = plen / 2 if sub.ends_with("1") else plen - plen / 2
+			var got: int = int(seen.get(sub, 0))
+			check(got >= want - 2 and got <= want + (2 if sub.ends_with("1") else 80), "%s %s shown %d ticks of its phase's %d (about %d; the second may also hold while a vehicle is moved off)" % [type, sub, got, plen, want])
+		check(not seen.has(""), "%s: some stage was drawn on every upgrading tick" % type)
+
+
+## B-222: no room label, bay words, bay brackets or lamp pools over a stage picture; G12's stay when the stage art has no pass.
+func test_stage_picture_holds_the_room_so_the_g12_overlay_is_hidden() -> void:
+	var s := _fixture(true)
+	_small(s.f, "storage")
+	s.f.room.up13 = {"type": "storage", "phase": "fit", "ticks": 100, "total": 300, "paid": {}, "owner": 0}
+	var v := _view(s.w, s.e)
+	FFV.set_stage_manifest(_stage_man(false))
+	check(not v._picture_holds_room(s.f), "no stage pass: the G12 room label, bays and lamps stay")
+	FFV.set_stage_manifest(_stage_man(true))
+	check(v._picture_holds_room(s.f), "stage art drawn (fit): the picture holds the room, the overlay is hidden")
+	s.f.room.up13.phase = "dig"
+	check(v._picture_holds_room(s.f), "stage art drawn (dig): hidden too")
+	s.f.room.erase("up13")
+	check(not v._picture_holds_room(s.f), "a small module with no upgrade keeps its labels")
+	_full(s.f, "workshop")
+	check(v._picture_holds_room(s.f), "a finished full floor still hides them")
+	FFV.set_stage_manifest({})
+	v.free()
 
 
 func test_shipped_stage_manifest_flags_and_files() -> void:

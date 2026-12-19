@@ -1428,10 +1428,15 @@ func _draw_floor(floor: Dictionary) -> void:
 			_outline_cell(c, Color(0.95, 0.4, 0.35, 0.75))
 
 
+## B-222: the room's label, bay words, bay brackets and lamp pools are not drawn when the floor's picture holds the room: a finished full floor or a stage's art.
+func _picture_holds_room(floor: Dictionary) -> bool:
+	return floor.get("room", {}).has("full13") or FFV.uses(floor, shown_mode())
+
+
 ## Painted floor markings: vehicle bay brackets, the walkway lane and the module-slot tape.
 func _draw_markings(floor: Dictionary) -> void:
-	if floor.get("room", {}).has("full13"):
-		return   # a full floor's bays, lanes and tape are in its picture
+	if _picture_holds_room(floor):
+		return   # a full floor's (or a stage's) bays, lanes and tape are in its picture
 	var paint := Color(0.86, 0.68, 0.24, 0.85)
 	for c in Floor11.bay_points(floor):
 		var corners := [Vector2(-1.5, -1.4), Vector2(1.5, -1.4), Vector2(1.5, 1.4), Vector2(-1.5, 1.4)]
@@ -2269,7 +2274,7 @@ func _draw_lights() -> void:
 	var room: Dictionary = floor.get("room", {})
 	for c in LIGHTS_HALL:
 		_glow("glow_cool" if powered else "glow_amber", c, 0.42 if powered else 0.40 + 0.12 * sin(_t * 2.0 + c.x))
-	for c in ([] if room.has("full13") else LIGHTS_ROOM):   # a full floor has no module room to light
+	for c in ([] if _picture_holds_room(floor) else LIGHTS_ROOM):   # a full floor (or a dig / fit-out stage picture) has no module room to light
 		var lit := powered and not room.is_empty()
 		_glow("glow_warm" if lit else "glow_amber", c, 0.45 if lit else 0.25)
 	for work in floor.get("works", []):
@@ -2313,7 +2318,7 @@ func _draw_labels() -> void:
 	for i in _portals:
 		if String(i.look) == "launch":   # the launch fan's stand stands under the label's corner: the label moves down and left of it onto the open floor
 			at += Vector2(0.3, 1.1)
-	if not room.has("full13"):   # a full floor is one hall: no module tag over its picture
+	if not _picture_holds_room(floor):   # a full floor is one hall: no module tag over its picture (B-222: nor over a stage's)
 		_label(to_screen(at, 40.0), name, AMBER, 14)
 	var lift: Dictionary = e.get("understrike_lift", {})
 	var lift_text := "LIFT  ·  at surface"
@@ -2358,7 +2363,7 @@ func _draw_labels() -> void:
 		_label(get_viewport().get_mouse_position() + Vector2(14, -10), "ATTACK MOVE", RED, 13)
 	var vehicles: Array = floor.get("vehicles", [])
 	var bays := Floor11.bay_points(floor)
-	if not room.has("full13"):   # no words over a full floor's art
+	if not _picture_holds_room(floor):   # no words over a full floor's art (B-222: nor a stage's)
 		for i in bays.size():
 			_label(to_screen(bays[i] + Vector2(1.2, 1.9)), "BAY %d" % (i + 1), TEXT if i < vehicles.size() else DIM, 12, true, true)
 	var centre := to_screen(Vector2(ROOM.position.x + ROOM.size.x * 0.5, ROOM.position.y + ROOM.size.y * 0.5), 46.0)

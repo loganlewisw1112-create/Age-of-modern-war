@@ -2060,6 +2060,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_handled()
 		return
 	var key: String = preload("res://presentation/ui5/panels/hotkeys.gd").event_key(k, _hotkeys)  # G7 SQUAD7 CR seq 249: Shift chords (casualty keys)
+	if bunker.active and k.shift_pressed and not key.begins_with("SHIFT+") and k.keycode >= KEY_A and k.keycode <= KEY_Z:
+		return   # B-224: a Shift chord the card does not bind is not the plain letter's key (SHIFT+R on a small Storage is not the R module button)
 	if _hotkeys.has(key):
 		var btn: Button = _hotkeys[key]
 		if is_instance_valid(btn):

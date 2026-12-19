@@ -106,6 +106,41 @@ func test_b147_a_refusal_pressed_again_is_one_counted_line_clear_of_the_art() ->
 	hud.layer.root.size = Vector2(1600, 900)   # a real-sized canvas
 	BunkerHud.place_alerts(hud)
 	var cs: Vector2 = hud.layer.canvas_size()
-	check(hud._left_scroll.position.y >= cs.y - hud.BOTTOM_H - 12.0 - (hud._left_scroll.get_child(0) as Control).get_combined_minimum_size().y - 0.5
+	check(hud._left_scroll.position.y >= cs.y + hud._hover_lbl.offset_top - 2.0 - (hud._left_scroll.get_child(0) as Control).get_combined_minimum_size().y - 0.5   # B-223: above the info line row
 			and hud._left_scroll.position.y > 300.0, "the alert lines sit low, above the bottom panel (y %s)" % str(hud._left_scroll.position.y))
+	o._free(hud)
+
+
+## B-223: the alert lines end above the floor's info line (the hover text row over the bottom panel), so a long alert never runs under it.
+func test_b223_alert_feed_ends_above_the_floor_info_line() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var hud: Object = o._hud(s.w, s.bunkers[0], "floor")
+	for t in ["Bunker 1 · B1: fitting out. The module stops until it is done.", "Bunker 1 · B1: the full Vehicle workshop floor is ready."]:
+		hud._push_alert(t, hud.HT.RED)
+	hud.layer.root.size = Vector2(1600, 900)
+	BunkerHud.place_alerts(hud)
+	var cs: Vector2 = hud.layer.canvas_size()
+	var need: float = maxf((hud._left_scroll.get_child(0) as Control).get_combined_minimum_size().y, (hud._left_scroll.get_child(0) as Control).size.y)
+	var info_top: float = cs.y + hud._hover_lbl.offset_top
+	check(hud._left_scroll.position.y + need <= info_top, "alert feed bottom %s is above the info line top %s" % [str(hud._left_scroll.position.y + need), str(info_top)])
+	o._free(hud)
+
+
+## B-224: a Shift chord the card does not bind (SHIFT+R on a small Storage) must not fire the plain letter's module button: no refusal, no order.
+func test_b224_unbound_shift_chord_is_not_the_plain_key() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	var hud: Object = o._hud(s.w, a, "floor", [], 2)   # B3: the small Storage
+	var mv: Node = hud.get_meta("stub_mv")
+	check(not hud._hotkeys.has("SHIFT+R"), "SHIFT+R is not bound on a small Storage")
+	hud._alerts.clear()
+	o._press(hud, a, KEY_R, true)
+	o._press(hud, a, KEY_R, true)
+	check(hud._alerts.is_empty(), "no refusal from SHIFT+R: %s" % str(hud._alerts.map(func(x): return x.text)))
+	check(mv.issued.is_empty(), "no order from SHIFT+R: %s" % str(mv.issued))
+	o._press(hud, a, KEY_F, true)
+	check_eq(mv.issued.map(func(c): return String(c.type)), ["network13_upgrade_floor"], "SHIFT+F is exactly one upgrade order")
+	check(hud._alerts.is_empty(), "and no alert from it: %s" % str(hud._alerts.map(func(x): return x.text)))
 	o._free(hud)

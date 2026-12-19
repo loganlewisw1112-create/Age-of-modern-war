@@ -82,8 +82,11 @@ static func stage_sub(floor: Dictionary, mode: String) -> String:
 	var man := stage_manifest()
 	if not bool(man.get("ad_pass", {}).get(type, {}).get(phase, false)):
 		return ""
-	var total := maxf(1.0, float(up.get("total", 1)))
-	var done := clampf(1.0 - float(up.get("ticks", 0)) / total, 0.0, 1.0)
+	# B-221: `ticks` is what is left of THIS phase, so the phase's own length is the divisor (dig = 2/3 of `total`, fit = the rest; the sim's _dig_total).
+	var total := int(up.get("total", 1))
+	var dig_len := total * 2 / 3 if total > 2 else 1
+	var plen := maxf(1.0, float(dig_len if phase == "dig" else total - dig_len))
+	var done := clampf(1.0 - float(up.get("ticks", 0)) / plen, 0.0, 1.0)
 	var sub := phase + ("1" if done < 0.5 else "2")
 	return sub if man.get("draws", {}).get(type, {}).get(mode, {}).has(sub) else ""
 

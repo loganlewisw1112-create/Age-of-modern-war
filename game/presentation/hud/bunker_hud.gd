@@ -218,6 +218,8 @@ static func place_alerts(hud) -> void:
 	var need: float = maxf(content.get_combined_minimum_size().y, content.size.y)   # the size is the wrapped height, the minimum may lag a frame
 	var cs: Vector2 = hud.layer.canvas_size()
 	var bottom: float = cs.y - hud.BOTTOM_H - 12.0
+	if hud._hover_lbl != null:   # B-223: the floor's info line (hover text) takes the row above the bottom panel; the alert lines end above it
+		bottom = cs.y + hud._hover_lbl.offset_top - 2.0
 	hud._left_scroll.position.y = maxf(ALERT_TOP, bottom - need)
 	hud._left_scroll.size.y = minf(maxf(hud._left_scroll.size.y, need), bottom - hud._left_scroll.position.y)   # never into the bottom card
 
