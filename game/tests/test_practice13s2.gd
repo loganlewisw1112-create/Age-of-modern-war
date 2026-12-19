@@ -7,6 +7,7 @@ const R = preload("res://sim/replay12.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Practice13 = preload("res://sim/systems/practice13.gd")
+const Movement = preload("res://sim/systems/movement.gd")
 
 const CARRIER := "a_g13_carrier"
 
@@ -599,6 +600,177 @@ func test_b205_a_lower_id_crew_that_hits_first_in_the_tick_is_filtered_the_same(
 		for i in ANSWER_TICKS + 2:
 			w.step()
 		check(not s2.get("hit_by", {}).has(crew), "%s: the hit is dropped %d ticks after the last one" % [tag, ANSWER_TICKS])
+
+
+# ---------------------------------------------------------------- B-213, B-214, B-215: the answer's end, no chase, no building
+## A crew ordered to attack the scout, stepped until the party has answered it: [tick of the crew's last hit on the party, tick of the first
+## answer] ([-1, -1] when the crew or the scout is gone first, or no answer comes in 300 ticks).
+func _until_answered(w: SimWorld, scout: int, crew: int, party: Array) -> Array:
+	_beside(w, crew, scout)
+	w.entities[crew].order = {"type": "attack", "target_id": scout}
+	var hit := -1
+	for i in 300:
+		w.step()
+		if not (w.entities.has(crew) and w.entities.has(scout)):
+			return [-1, -1]
+		for ev in w.events:
+			if String(ev.type) != "ShotFired":
+				continue
+			if int(ev.get("shooter", -1)) == crew and party.has(int(ev.get("target", -1))):
+				hit = w.tick
+			elif party.has(int(ev.get("shooter", -1))) and int(ev.get("target", -1)) == crew and hit >= 0:
+				return [hit, w.tick]
+	return [-1, -1]
+
+
+## The crew stands 3 tiles from the scout, in range, on hold fire, with its own return-fire memory wiped so that it hits no more.
+func _quiet(w: SimWorld, crew: int, scout: int) -> void:
+	_beside(w, crew, scout)
+	w.entities[crew].order = {"type": Practice13.RAID_STANCE}
+	w.entities[crew].erase("last_attacker")
+	w.entities[crew].last_hit_tick = -100000
+
+
+## B-213: the party answers a crew for 60 ticks after its last hit and not one tick longer, while the crew stays in range. Once answered,
+## the crew stands 3 tiles from the scout on hold fire, with its own return-fire memory wiped each tick so it hits no more; from the last
+## hit on, no scout fires at it after 60 ticks, and none keeps it as its target (Combat's return fire leaves `target` on the crew: only
+## the target filter in _hold_fire lets go of it).
+func test_b213_the_answer_ends_60_ticks_after_the_last_hit_with_the_crew_in_range() -> void:
+	var got := _scout_on_place()
+	if got.is_empty():
+		return
+	var w: SimWorld = got[0]
+	var scout: int = got[1]
+	var crew: int = got[2]
+	var party: Array = (w.sys_state.network13.practice.s2.ids as Array).duplicate()
+	var seen := _until_answered(w, scout, crew, party)
+	if not check(int(seen[0]) >= 0, "the crew hits a scout and is answered (last hit t=%d, answer t=%d)" % [int(seen[0]), int(seen[1])]):
+		return
+	var last := int(seen[0])
+	var late: Array = []
+	var stale: Array = []
+	var after := 0   # ticks stepped more than 60 ticks after the last hit
+	for i in 200:
+		if not check(w.entities.has(scout) and w.entities.has(crew), "the scout and the crew are still there at tick %d" % w.tick):
+			return
+		_quiet(w, crew, scout)
+		w.step()
+		for ev in w.events:
+			if String(ev.type) != "ShotFired":
+				continue
+			if int(ev.get("shooter", -1)) == crew and party.has(int(ev.get("target", -1))):
+				last = w.tick   # a stray hit still moves the window
+			elif party.has(int(ev.get("shooter", -1))) and int(ev.get("target", -1)) == crew and w.tick - last > ANSWER_TICKS:
+				late.append("t=%d shooter=%d (last hit t=%d)" % [w.tick, int(ev.shooter), last])
+		if w.tick - last > ANSWER_TICKS + 1:
+			after += 1
+			for id in party:
+				if w.entities.has(int(id)) and int(w.entities[int(id)].get("target", -1)) == crew:
+					stale.append("t=%d scout %d" % [w.tick, int(id)])
+	check_eq(late, [], "no scout fires at the crew more than %d ticks after the crew's last hit" % ANSWER_TICKS)
+	check_eq(stale, [], "no scout keeps the crew as its target once the %d ticks are over" % ANSWER_TICKS)
+	check(after >= 60, "the quiet stretch after the window is long enough to count (%d ticks, last hit t=%d, now t=%d)" % [after, last, w.tick])
+	# the scout is hit again by something else each tick, which reopens Combat's own return-fire window, and still has the crew as its
+	# target: the party's window is over, so the target must go and the crew is not fired at. Combat reads only last_attacker for a scout
+	# on hold fire or a move (never `target`), so the target going is what the filter does: it is asserted on the field itself.
+	var again: Array = []
+	var kept: Array = []
+	for i in 30:
+		_quiet(w, crew, scout)
+		w.entities[scout].target = crew
+		w.entities[scout].last_hit_tick = w.tick
+		w.entities[scout].erase("last_attacker")
+		w.step()
+		if w.entities.has(scout) and int(w.entities[scout].get("target", -1)) == crew:
+			kept.append("t=%d" % w.tick)
+		for ev in w.events:
+			if String(ev.type) == "ShotFired" and party.has(int(ev.get("shooter", -1))) and int(ev.get("target", -1)) == crew:
+				again.append("t=%d shooter=%d" % [w.tick, int(ev.shooter)])
+	check_eq(again, [], "a scout hit by something else with the crew still its target does not fire at the crew (its window is over)")
+	check_eq(kept, [], "... and its target is dropped in the tick, whatever Combat's own window says")
+
+
+## B-214: a scout whose attack order on a crew that never hit it is dropped does not walk after it. Each tick the Machine's own thinking
+## sends the first scout after a crew 14 tiles away (outside the carbine's reach, so a kept order means a walk): a move path, then the
+## attack order. The dropped order must take the path with it (Movement.stop_path): after the stretch the scout has no path and is not
+## moving (mutant R3, `pass` there, leaves "path 1 cells, moving true"). The position bound, 0.3 tiles from its place over 100 ticks (about
+## three ticks of a scout's walk), is a second guard: a stale path on a hold-fire scout is not walked (measured), so it alone cannot fail.
+func test_b214_a_dropped_attack_on_a_crew_is_not_chased() -> void:
+	var got := _scout_on_place()
+	if got.is_empty():
+		return
+	var w: SimWorld = got[0]
+	var scout: int = got[1]
+	var crew: int = got[2]
+	var home := Vector2(w.entities[scout].pos)
+	var far := 0.0
+	var moved := 0
+	for i in 100:
+		w.entities[crew].pos = home + Vector2(14.0, 0.0)
+		w.cache.erase("sim_index")
+		Movement.apply_command(w, {"type": "move", "issuer": int(w.entities[scout].owner), "unit_ids": [scout], "target": Vector2(w.entities[crew].pos)})
+		w.entities[scout].order = {"type": "attack", "target_id": crew}
+		w.step()
+		if not w.entities.has(scout):
+			break
+		moved += 1
+		far = maxf(far, Vector2(w.entities[scout].pos).distance_to(home))
+	var kept: Array = w.entities[scout].get("path", [])
+	check(kept.is_empty() and not bool(w.entities[scout].get("moving", false)), "the dropped order took its path with it (path %d cells, moving %s)" % [kept.size(), str(w.entities[scout].get("moving", false))])
+	check(moved >= 90, "the scout is there for the whole stretch (%d ticks)" % moved)
+	check(far <= 0.3, "the scout never leaves its place by more than 0.3 tiles (%.2f)" % far)
+
+
+## B-215: the party never fires on a building (SLICE2_PLAY step 3). A Machine attack order on a Human A building that is not armed is
+## dropped each tick for 600 ticks, with the scout standing 3 tiles from it.
+func test_b215_an_attack_order_on_a_building_is_dropped() -> void:
+	var got := _scout_on_place()
+	if got.is_empty():
+		return
+	var w: SimWorld = got[0]
+	var scout: int = got[1]
+	var keys: Array = w.entities.keys()
+	keys.sort()
+	var target := -1
+	for id in keys:
+		var e: Dictionary = w.entities[id]
+		if String(e.get("kind", "")) == "building" and int(e.owner) == 0 and String(Content.building(String(e.def)).get("weapon", "")) == "":
+			target = int(id)
+			break
+	if not check(target >= 0, "Human A has a building without a weapon"):
+		return
+	var shots: Array = []
+	var stepped := 0
+	for i in 600:
+		if not w.entities.has(scout) or not w.entities.has(target):
+			break
+		w.entities[scout].pos = Vector2(w.entities[target].pos) + Vector2(3.0, 0.0)
+		w.cache.erase("sim_index")
+		w.entities[scout].order = {"type": "attack", "target_id": target}   # as AiController.think gives it after the tick's systems
+		w.step()
+		stepped += 1
+		for ev in w.events:
+			if String(ev.type) == "ShotFired" and int(ev.get("shooter", -1)) == scout and int(ev.get("target", -1)) == target:
+				shots.append("t=%d" % w.tick)
+	check_eq(shots, [], "the scout never fires at a building without a weapon")
+	check(stepped >= 300, "the stretch is long enough to count (%d ticks, the scout and the building both stand)" % stepped)
+
+
+## B-215: only an armed building (a turret) that hit the party in the last 60 ticks may be fired back at; an unarmed one never.
+func test_b215_only_an_armed_building_that_hit_the_party_may_be_answered() -> void:
+	var w := _world()
+	var turret := w.spawn_building("guard_tower", 0, Vector2i(30, 30), true)
+	var depot := w.spawn_building("depot", 0, Vector2i(34, 30), true)
+	if not check(turret > 0 and depot > 0 and w.entities.has(turret) and w.entities.has(depot), "a Guard Tower and a Depot of Human A exist"):
+		return
+	check(String(Content.building("guard_tower").get("weapon", "")) != "", "the Guard Tower has a weapon")
+	check(String(Content.building("depot").get("weapon", "")) == "", "the Depot has none")
+	check(not Practice13._may_shoot(w, {}, 0, turret), "a turret that has not hit the party is not shot")
+	check(Practice13._may_shoot(w, {turret: w.tick}, 0, turret), "a turret that hit the party now is answered")
+	check(Practice13._may_shoot(w, {turret: w.tick - ANSWER_TICKS}, 0, turret), "... 60 ticks after the hit still")
+	check(not Practice13._may_shoot(w, {turret: w.tick - ANSWER_TICKS - 1}, 0, turret), "... and not 61 ticks after")
+	check(not Practice13._may_shoot(w, {depot: w.tick}, 0, depot), "a building without a weapon is never shot, hit record or not")
+	check(Practice13._may_shoot(w, {}, 1, depot), "a building of the Machine's own side is not shielded")
 
 
 # ---------------------------------------------------------------- B-168: a save from before fix round 3

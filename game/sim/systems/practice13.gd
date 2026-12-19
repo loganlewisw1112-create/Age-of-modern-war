@@ -922,6 +922,7 @@ static func _raid_step(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
 			unit.order = {"type": RAID_STANCE}
 			unit.target = -1
 			Movement.stop_path(unit)
+			SimWorld.HotState.touch(w, int(ids[n]))   # B-212: the native held steering re-reads the new pos, as a loaded world does
 			w.cache.erase("sim_index")
 		elif w.tick % 10 == 0 and _astray(w, int(ids[n]), at):   # the Machine's own thinking gives idle units other orders (to its base)
 			_order_at(w, raider, [ids[n]], "move", at)
@@ -959,10 +960,10 @@ static func _too_late(w: SimWorld, net: Dictionary, s2: Dictionary) -> bool:
 	return bool(enter[1]) and int(s2.lead) - int(enter[0]) > int(s2.get("late", 0))
 
 
-## B-169 / B-205 (A57b): the party never starts firing at an unarmed unit of side; it may fire back at one that hit a scout in the last
+## B-169 / B-205 / B-215 (A57b): the party never starts firing at an unarmed unit or a building of side; it may fire back at one that hit a scout in the last
 ## RAID_ANSWER_TICKS ticks. Run before Combat each tick. A scout left without an order, or on one that picks its own target (hold,
 ## attack_move: the Machine's own thinking), stands on RAID_STANCE (G12 hold fire: return fire only); an attack order on, a target or a
-## last attacker that is an unarmed unit which has not hit the party is dropped. The hits are kept by the tick they landed (`_hits`), so
+## last attacker that is an unarmed unit (or a building) which has not hit the party is dropped. The hits are kept by the tick they landed (`_hits`), so
 ## a crew hitting a scout earlier in Combat's pass (a lower id) and one hitting it later (a higher id) are both answered: Combat returns
 ## fire within the same 60 ticks of the hit, and the filter allows exactly those. Neither the id order nor the tick order decides it.
 static func _hold_fire(w: SimWorld, s2: Dictionary, ids: Array) -> void:
@@ -996,7 +997,7 @@ static func _hits(w: SimWorld, s2: Dictionary, ids: Array) -> Dictionary:
 		var unit: Dictionary = w.entities[int(id)]
 		var att := int(unit.get("last_attacker", -1))
 		var at := int(unit.get("last_hit_tick", -100000))
-		if w.tick - at <= RAID_ANSWER_TICKS and _crew_of(w.entities.get(att, {}), side) and at > int(hits.get(att, -100000)):
+		if w.tick - at <= RAID_ANSWER_TICKS and _shielded(w.entities.get(att, {}), side) and at > int(hits.get(att, -100000)):
 			hits[att] = at
 	var keys: Array = hits.keys()
 	keys.sort()
@@ -1010,14 +1011,22 @@ static func _hits(w: SimWorld, s2: Dictionary, ids: Array) -> Dictionary:
 	return hits
 
 
-## The party may shoot entity tid: anything but an unarmed unit of side, or one that hit a scout in the last RAID_ANSWER_TICKS ticks.
+## The party may shoot entity tid: anything but an unarmed unit or a building of side, or one of those that hit a scout in the last
+## RAID_ANSWER_TICKS ticks (B-215: a building only if it is armed, a turret: Content gives it a weapon).
 static func _may_shoot(w: SimWorld, hits: Dictionary, side: int, tid: int) -> bool:
-	return not _crew_of(w.entities.get(tid, {}), side) or w.tick - int(hits.get(tid, -100000)) <= RAID_ANSWER_TICKS
+	var e: Dictionary = w.entities.get(tid, {})
+	if not _shielded(e, side):
+		return true
+	if String(e.kind) == "building" and String(Content.building(String(e.get("def", ""))).get("weapon", "")) == "":
+		return false
+	return w.tick - int(hits.get(tid, -100000)) <= RAID_ANSWER_TICKS
 
 
-## e is an unarmed unit of side.
-static func _crew_of(e: Dictionary, side: int) -> bool:
-	return not e.is_empty() and String(e.get("kind", "")) == "unit" and int(e.get("owner", -1)) == side and _unarmed(e)
+## e is an unarmed unit or a building of side: what the party never starts firing at.
+static func _shielded(e: Dictionary, side: int) -> bool:
+	if e.is_empty() or int(e.get("owner", -1)) != side:
+		return false
+	return String(e.get("kind", "")) == "building" or (String(e.get("kind", "")) == "unit" and _unarmed(e))
 
 
 ## Back out to the edge the way they came: first to the spot, then on to the edge cell (B-155: a straight walk from a place beside the
