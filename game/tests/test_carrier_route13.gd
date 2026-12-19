@@ -56,7 +56,7 @@ func _gap(e: Dictionary, car: Dictionary) -> float:
 	if car.is_empty() or not car.has("ufp"):
 		return INF
 	var floor := Floor11.floor_of(e, car)
-	var still := Trips13._still(floor, car)
+	var still := _standing(floor, car)
 	var gap := INF
 	for v in still:
 		gap = minf(gap, Trips13._box_gap(car.ufp, float(car.get("ufacing", 0.0)), Trips13._hull_half(car), v.ufp, float(v.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(v)))
@@ -64,6 +64,17 @@ func _gap(e: Dictionary, car: Dictionary) -> float:
 	if String(order.get("phase", "")) in ["final", "exit"] and not (order.get("path", []) as Array).is_empty() and not still.is_empty():
 		gap = minf(gap, Trips13._hull_room([car.ufp] + (order.path as Array), still, car))
 	return gap
+
+
+## B-237 (s2-dbg21): the vehicles standing on `floor` but `car`, by the test's own rule, not by Trips13._still (the code under test): every one
+## with a position that is not driving (no move or attack-move order, no card march). A Hold order stands still (A58).
+func _standing(floor: Dictionary, car: Dictionary) -> Array:
+	var out: Array = []
+	for v in floor.get("vehicles", []):
+		var driving: bool = v.has("understrike_march") or String((v.get("uorder", {}) as Dictionary).get("type", "")) in ["move", "attack_move"]
+		if int(v.id) != int(car.id) and v.has("ufp") and not driving:
+			out.append(v)
+	return out
 
 
 ## Fixed (s2-dbg16): fx78's version asked for the goods at Bunker 2, but this practice's scripted raid (practice13 _tick_s2, Q21/A55) cuts
@@ -175,9 +186,14 @@ func _beside(stop: Vector2, eye: Vector2) -> Vector2:
 	return Vector2(eye.x + 1.8, stop.y - 0.8)
 
 
+## B-237: beside the way (the same side as _beside) but three tiles clear of the portal lane.
+func _off_lane(stop: Vector2, eye: Vector2) -> Vector2:
+	return Vector2(eye.x + 4.8, stop.y - 0.8)
+
+
 ## Runs the trip; the least gap on any tick, ticks spent waiting for the parked vehicle, and whether the trip ended.
 func _drive(w: SimWorld, s: Dictionary, ticks: int) -> Dictionary:
-	var out := {"worst": INF, "tick": -1, "waited": 0, "ended": false}
+	var out := {"worst": INF, "tick": -1, "waited": 0, "way_waits": 0, "ended": false}
 	for i in ticks:
 		w.step()
 		var t: Dictionary = w.sys_state.network13.trips.get(int(s.ship.trip), {})
@@ -188,8 +204,10 @@ func _drive(w: SimWorld, s: Dictionary, ticks: int) -> Dictionary:
 		if g < float(out.worst):
 			out.worst = g
 			out.tick = w.tick
-		if String(t.get("reason", "")).begins_with("Waiting: a parked vehicle"):
+		if String(t.get("reason", "")).begins_with("Waiting: a parked "):
 			out.waited = int(out.waited) + 1
+		if Trips13._waits_route(String(t.get("reason", "")), Trips13.WAIT_OFF_TAIL) or Trips13._waits_route(String(t.get("reason", "")), Trips13.WAIT_PORTAL_TAIL):
+			out.way_waits = int(out.way_waits) + 1
 	return out
 
 
@@ -210,6 +228,114 @@ func test_plain_trip_with_a_vehicle_parked_on_its_way_goes_round_it() -> void:
 	check(bool(r.ended), "the carrier reaches the portal, unloads and the trip ends")
 	check_eq(Stock13.stock_of(w, s.b, "fuel"), WANT, "Bunker 2 has the goods")
 	check_eq(Network13.count_check(w), [], "count-once holds")
+
+
+## B-237 (A58): beside the route but outside the portal lane, a Hold vehicle is a still hull to drive round: gap >= 0 every tick, and the trip ends.
+func test_b237_a_vehicle_under_hold_beside_the_way_outside_the_lane_lets_the_carrier_pass() -> void:
+	var w := make_world({"network13": true})
+	var s := _fixture(w, "a_mb_atlas", _off_lane, PI * 0.5)
+	if not check(not s.has("error"), "fixture %s" % s.get("error", "")):
+		return
+	s.blocker.uorder = {"type": "hold"}
+	var floor := Floor11.floor_of(s.a, s.carrier)
+	check_eq(String(Trips13._lane_scan(w, floor, int(s.pid), s.carrier).busy), "", "fixture: the Hold vehicle is outside the portal lane")
+	if not check(_start(w, s), "the trip starts"):
+		return
+	var r := _drive(w, s, 3000)
+	check(float(r.worst) >= 0.0, "the carrier's hull never touches the Hold vehicle's (least gap %.3f at tick %d)" % [float(r.worst), int(r.tick)])
+	check(bool(r.ended), "the carrier reaches the portal, unloads and the trip ends")
+	check_eq(Stock13.stock_of(w, s.b, "fuel"), WANT, "Bunker 2 has the goods")
+
+
+## B-237 (A58): a Hold vehicle in the portal lane is the player blocking the portal: the carrier waits and names it, gap >= 0 every tick,
+## and once the vehicle is ordered away the trip goes on and ends. Where it is sent: the hall's lower left (OUT_OF_WAY), off the carrier's
+## way from the portal (the door row, then along row 0 to the right) and off both bays (8.5, 2.6) and (12.5, 2.6).
+func test_b237_a_vehicle_under_hold_in_the_portal_lane_holds_the_carrier_until_it_is_moved() -> void:
+	var w := make_world({"network13": true})
+	var s := _held_in_lane(w)
+	if s.is_empty():
+		return
+	_move_blocker(w, s, OUT_OF_WAY)
+	var freed := _drive(w, s, 3000)
+	check(float(freed.worst) >= 0.0, "freed: the carrier never touches the vehicle (least gap %.3f at tick %d)" % [float(freed.worst), int(freed.tick)])
+	check(bool(freed.ended), "freed: the carrier reaches the portal, unloads and the trip ends")
+	check_eq(int(freed.way_waits), 0, "freed: the vehicle is out of the way, so the carrier never waits for a way past it")
+	check((s.blocker.ufp as Vector2).distance_to(OUT_OF_WAY) < 2.0, "fixture: the vehicle drove to the hall's lower left (%s)" % str(s.blocker.ufp))
+	check_eq(Stock13.stock_of(w, s.b, "fuel"), WANT, "freed: Bunker 2 has the goods")
+
+
+## B-237 (A58): the Hold vehicle is sent onto the carrier's own end spot (the floor's last bay, where it parked) while the carrier comes home:
+## it comes to rest there after the carrier's way was planned. The carrier never drives into it: it chooses its way and a free bay again.
+func test_b237_a_vehicle_moved_onto_the_carriers_end_spot_is_never_overlapped() -> void:
+	var w := make_world({"network13": true})
+	var s := _held_in_lane(w)
+	if s.is_empty():
+		return
+	var floor: Dictionary = s.a.understrike_floors[0]
+	var home: Vector2 = Floor11.bay_points(floor).back()
+	_move_blocker(w, s, home)
+	var freed := _drive(w, s, 3000)
+	check(float(freed.worst) >= 0.0, "freed: the carrier never touches the vehicle (least gap %.3f at tick %d)" % [float(freed.worst), int(freed.tick)])
+	check(bool(freed.ended), "freed: the carrier ends its trip at a bay that is free")
+	check(Trips13._hull_room([home], [s.blocker], s.carrier) < 0.0, "fixture: the vehicle rests over the carrier's own end spot %s" % str(home))
+	var end := Trips13._box_gap(s.carrier.ufp, float(s.carrier.get("ufacing", 0.0)), Trips13._hull_half(s.carrier), s.blocker.ufp,
+		float(s.blocker.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(s.blocker))
+	check(end >= 0.0, "the carrier stands clear of the vehicle at the end (gap %.3f at %s)" % [end, str(s.carrier.ufp)])
+
+
+## B-237 (A58): the Hold vehicle is sent to the first bay and comes to rest lying across the hall's door row, right of the door: the carrier
+## coming home has no way along that row, but one round the hall (the door row to the left, down the left side, along the bottom, up to its
+## bay). It takes that way, gap >= 0 every tick, and the trip ends.
+func test_b237_a_vehicle_across_the_door_row_sends_the_carrier_the_long_way_round() -> void:
+	var w := make_world({"network13": true})
+	var s := _held_in_lane(w)
+	if s.is_empty():
+		return
+	var floor: Dictionary = s.a.understrike_floors[0]
+	_move_blocker(w, s, Floor11.bay_points(floor)[0])
+	var freed := _drive(w, s, 3000)
+	check(float(freed.worst) >= 0.0, "freed: the carrier never touches the vehicle (least gap %.3f at tick %d)" % [float(freed.worst), int(freed.tick)])
+	check(bool(freed.ended), "freed: the carrier goes round the vehicle and the trip ends (%s)" % String(_trip_of(w).get("reason", "")))
+
+
+const OUT_OF_WAY := Vector2(2.5, 5.5)
+
+
+## The in-lane Hold fixture and its held phase: the carrier waits with the named reason, gap >= 0, the Hold kept. {} when a check failed.
+func _held_in_lane(w: SimWorld) -> Dictionary:
+	var s := _fixture(w, "a_mb_atlas", _beside, PI * 0.5)
+	if not check(not s.has("error"), "fixture %s" % s.get("error", "")):
+		return {}
+	s.blocker.uorder = {"type": "hold"}
+	if not check(_start(w, s), "the trip starts"):
+		return {}
+	var held := _drive(w, s, 1500)
+	check(float(held.worst) >= 0.0, "held: the carrier never touches the Hold vehicle (least gap %.3f at tick %d)" % [float(held.worst), int(held.tick)])
+	check(not bool(held.ended), "held: the trip has not been forced through")
+	check_eq(String(_trip_of(w).get("reason", "")), "Waiting: a parked %s stands in the portal's lane." % _name_of(s.blocker), "the reason names the vehicle")
+	check_eq(String(s.blocker.uorder.get("type", "")), "hold", "the player's Hold order is never overridden")
+	return s
+
+
+## The player orders the blocker to drive to `to` on its floor.
+func _move_blocker(w: SimWorld, s: Dictionary, to: Vector2) -> void:
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(s.a.id), "bunker_unit_ids": [int(s.blocker.id)], "order": "move",
+		"floor_id": int(s.blocker.ufloor), "target_x": to.x, "target_y": to.y})
+
+
+## B-237: a Leviathan under Hold lying across the way: the carrier waits, says which vehicle, and never drives through.
+func test_b237_a_hold_vehicle_that_leaves_no_way_holds_the_carrier_and_is_named() -> void:
+	var w := make_world({"network13": true})
+	var s := _fixture(w, LEVIATHAN, _across, PI * 0.5)
+	if not check(not s.has("error"), "fixture %s" % s.get("error", "")):
+		return
+	s.blocker.uorder = {"type": "hold"}
+	if not check(_start(w, s), "the trip starts"):
+		return
+	var held := _drive(w, s, 400)
+	check(float(held.worst) >= 0.0, "held: the carrier never touches the Leviathan (least gap %.3f at tick %d)" % [float(held.worst), int(held.tick)])
+	check(not bool(held.ended), "held: the trip has not been forced through")
+	check_eq(String(_trip_of(w).get("reason", "")), "Waiting: a parked %s blocks the way to the portal." % _name_of(s.blocker), "the reason names the Leviathan")
 
 
 func _across(stop: Vector2, eye: Vector2) -> Vector2:
@@ -259,7 +385,7 @@ func test_lift_landing_skips_a_spot_a_parked_hull_covers() -> void:
 ## Steps the practice until the carrier rides the lift on Bunker 1, then puts a second carrier-hull vehicle first in that cabin with a move
 ## order (as a boarded rider has) and the player's real Stop for it (accepted while riding: it erases the order and leaves it aboard), as
 ## reva26's probe (RUN/tmp/reva26/probe26.gd, mode inject). {a, car, other, dest} or {} when it does not get there.
-func _ride_with_still_rider(w: SimWorld) -> Dictionary:
+func _ride_with_still_rider(w: SimWorld, order := "stop") -> Dictionary:
 	var ids: Array = w.sys_state.network13.bunkers.keys()
 	ids.sort()
 	var a: Dictionary = w.entities[int(ids[0])]
@@ -284,10 +410,10 @@ func _ride_with_still_rider(w: SimWorld) -> Dictionary:
 		Floor11._ensure_positions(a)
 		(t.unit_ids as Array).insert(0, int(other.id))
 		other.uorder = {"type": "move", "floor_id": int(t.to), "target": Vector2(10, 6), "path": [], "phase": "lift"}
-		w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(other.id)], "order": "stop",
+		w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(other.id)], "order": order,
 			"floor_id": int(t.to)})
 		w.step()
-		if not (other.get("uorder", {}) as Dictionary).is_empty() or not (t.unit_ids as Array).has(int(other.id)):
+		if (String((other.get("uorder", {}) as Dictionary).get("type", "")) in ["move", "attack_move"]) or (order == "stop" and not (other.get("uorder", {}) as Dictionary).is_empty()) or not (t.unit_ids as Array).has(int(other.id)):
 			return {}
 		return {"a": a, "car": car, "other": other, "dest": int(t.to)}
 	return {}
@@ -315,7 +441,7 @@ func test_b235_a_still_rider_set_down_first_never_puts_the_carrier_at_inf() -> v
 	check_eq(bad.slice(0, 3), [], "the carrier's position is never INF or NaN")
 	check(int(other.get("ufloor", -1)) == dest and (other.get("uorder", {}) as Dictionary).is_empty(), "the stopped vehicle stepped off and stands")
 	check(held > 200, "the carrier waits in the cabin while that vehicle covers its landing (%d ticks)" % held)
-	check_eq(String(_trip_of(w).get("reason", "")), Trips13.WAIT_LIFT, "it says why it waits")
+	check_eq(String(_trip_of(w).get("reason", "")), "Waiting: a parked %s covers the lift landing." % _name_of(other), "it says why it waits, naming the vehicle")
 	var pts: Array = Floor11.bay_points(Understrike._floor(a, dest))
 	var far: Vector2 = pts[pts.size() - 1]
 	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(other.id)], "order": "move",
@@ -338,7 +464,76 @@ func test_b235_a_still_rider_set_down_first_never_puts_the_carrier_at_inf() -> v
 	check(landed > 0, "the carrier steps off once there is room (tick %d)" % landed)
 	check(gap >= 0.0, "it steps off clear of every still hull (least gap %.3f)" % gap)
 	check(left_lift, "its trip goes on past the lift stage")
-	check(String(_trip_of(w).get("reason", "")) != Trips13.WAIT_LIFT, "the lift wait is cleared")
+	check(not String(_trip_of(w).get("reason", "")).ends_with(" covers the lift landing."), "the lift wait is cleared")
+
+
+func _name_of(unit: Dictionary) -> String:
+	return String(Content.unit(String(unit.def)).get("name", unit.def))
+
+
+## B-237 (A58): a vehicle under the player's Hold order stands still too. Set down first in the cabin with Hold, it covers the carrier's landing
+## as a stopped one does: the carrier waits in the cabin with a reason naming it, then lands clear (gap >= 0) once the vehicle is ordered away.
+func test_b237_a_vehicle_under_hold_covers_the_landing_until_it_moves() -> void:
+	var w := _practice()
+	var r := _ride_with_still_rider(w, "hold")
+	if not check(not r.is_empty(), "fixture: the carrier rides with a Hold-order vehicle first in its cabin"):
+		return
+	var a: Dictionary = r.a
+	var car: Dictionary = r.car
+	var other: Dictionary = r.other
+	var dest := int(r.dest)
+	check_eq(String((other.uorder as Dictionary).get("type", "")), "hold", "fixture: the vehicle's order is Hold")
+	var held := 0
+	for i in 300:
+		w.step()
+		if not (car.get("ufp", Vector2.ZERO) as Vector2).is_finite():
+			check(false, "the carrier's position is finite")
+			return
+		if (a.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(car.id)) and int(other.get("ufloor", -1)) == dest:
+			held += 1
+	check(String((other.get("uorder", {}) as Dictionary).get("type", "")) == "hold" and int(other.get("ufloor", -1)) == dest, "the Hold vehicle stands on the landing floor")
+	check(held > 200, "the carrier waits in the cabin while the Hold vehicle covers its landing (%d ticks)" % held)
+	check_eq(String(_trip_of(w).get("reason", "")), "Waiting: a parked %s covers the lift landing." % _name_of(other), "the reason names the vehicle")
+	var pts: Array = Floor11.bay_points(Understrike._floor(a, dest))
+	var far: Vector2 = pts[pts.size() - 1]
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(other.id)], "order": "move",
+		"floor_id": dest, "target_x": far.x, "target_y": far.y})
+	var landed := -1
+	var gap := INF
+	for i in 3000:
+		w.step()
+		if landed < 0 and int(car.get("ufloor", -1)) == dest:
+			landed = w.tick
+			gap = _gap(a, car)
+		var trip := _trip_of(w)
+		if landed >= 0 and (trip.is_empty() or String(trip.get("stage", "")) != "lift"):
+			break
+	check(landed > 0, "the carrier steps off once the vehicle has moved (tick %d)" % landed)
+	check(gap >= 0.0, "it steps off clear of every still hull (least gap %.3f)" % gap)
+	check(not String(_trip_of(w).get("reason", "")).ends_with(" covers the lift landing."), "the lift wait is cleared")
+
+
+## B-237: lift_held on the floor itself: a Hold hull on the landing holds the carrier exactly as one with no order does; a moving one does not.
+func test_b237_lift_held_counts_a_hold_hull_on_the_floor() -> void:
+	var w := _practice()
+	var r := _ride_with_still_rider(w)
+	if not check(not r.is_empty(), "fixture: the carrier rides in its cabin"):
+		return
+	var a: Dictionary = r.a
+	var car: Dictionary = r.car
+	var other: Dictionary = r.other
+	var dest := Understrike._floor(a, int(r.dest))
+	(Floor11.floor_of(a, other).vehicles as Array).erase(other)
+	dest.vehicles.append(other)
+	other.ufloor = int(dest.id)
+	other.ufp = Floor11._landing(other, "lift")
+	other.uorder = {"type": "hold"}
+	check(Trips13.lift_held(w, a, dest, [int(car.id)]), "a Hold hull on the landing: held")
+	other.uorder = {"type": "attack_move", "floor_id": int(dest.id), "target": Vector2(10, 6), "path": [], "phase": "plan"}
+	check(not Trips13.lift_held(w, a, dest, [int(car.id)]), "the same hull under an attack-move order is driving: not held")
+	other.uorder = {"type": "hold"}
+	var spots := Trips13.lift_spots(w, a, dest, [int(car.id)])
+	check_eq(spots[int(car.id)], Vector2.INF, "no spot is given while the Hold hull covers them all")
 
 
 ## B-235: Trips13.lift_held directly. A carrier is held when a still hull on the floor, or a rider of its own cabin with no order (set down at
