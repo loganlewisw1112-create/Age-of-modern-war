@@ -819,12 +819,14 @@ static func _drive_to(w: SimWorld, trip: Dictionary, unit: Dictionary, pfloor: D
 	if String(trip.get("kind", "")) != "carrier":   # A58 is for carriers: other vehicles keep the floor's own path, as before B-219
 		unit.uorder = {"type": "move", "floor_id": int(pfloor.id), "target": target, "path": [], "phase": "plan", "net13_trip": int(trip.id)}
 		return true
-	var way := _clear_way(w, pfloor, unit, unit.ufp, target, int(trip.portal), true)
+	var way := _clear_way(w, pfloor, unit, unit.ufp, target, int(trip.portal), true, trip)
 	if bool(way.blocked):
 		unit.erase("uorder")
 		trip.route_retry = w.tick + ROUTE_RETRY
 		_say(w, trip, "Waiting: a parked %s%s" % [_blocker_name([unit.ufp, target], _still(pfloor, unit), unit), WAIT_PORTAL_TAIL])
 		return false
+	if trip.has("route_retry"):   # B-238: it was held and looks again: the way it is given now stands for ROUTE_RETRY ticks (_spoil_step)
+		trip.replan_at = w.tick + ROUTE_RETRY
 	trip.erase("route_retry")
 	if _waits_route(String(trip.get("reason", "")), WAIT_PORTAL_TAIL):
 		_say(w, trip, "")
@@ -887,12 +889,14 @@ static func _drive_off(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit
 	var here := int(order.get("floor_id", floor.id)) == int(floor.id)
 	if here:   # its home by list index can be the spot a vehicle parked before it still stands on (Floor11 keeps poses, not indices)
 		order.target = _free_spot(floor, unit, order.target)
-	var way := _clear_way(w, floor, unit, unit.ufp, order.target if here else Floor11.LIFT_LANDING, int(trip.portal), true)
+	var way := _clear_way(w, floor, unit, unit.ufp, order.target if here else Floor11.LIFT_LANDING, int(trip.portal), true, trip)
 	if bool(way.blocked):
 		trip.exit13 = order
 		trip.route_retry = w.tick + ROUTE_RETRY
 		_say(w, trip, "Waiting: a parked %s%s" % [_blocker_name([unit.ufp, order.target if here else Floor11.LIFT_LANDING], _still(floor, unit), unit), WAIT_OFF_TAIL])
 		return
+	if trip.has("route_retry"):   # B-238: as in _drive_to
+		trip.replan_at = w.tick + ROUTE_RETRY
 	trip.erase("exit13")
 	trip.erase("route_retry")
 	if _waits_route(String(trip.get("reason", "")), WAIT_OFF_TAIL):
@@ -924,7 +928,41 @@ static func _way_spoiled(floor: Dictionary, unit: Dictionary, order: Dictionary)
 	var still := _still(floor, unit)
 	if still.is_empty():
 		return false
-	return _hull_room([unit.ufp] + (order.path as Array), still, unit) < minf(0.0, _hull_room([unit.ufp], still, unit))
+	var room := _hull_room([unit.ufp] + (order.path as Array), still, unit)
+	return room < 0.0 and room < _hull_room([unit.ufp], still, unit)   # B-238: its own pose only when the way touches (min(0, .) is then the pose)
+
+
+## B-238 (A58): `_way_spoiled` has said a vehicle came to rest on the carrier's way. A carrier re-plans at most once per ROUTE_RETRY ticks
+## (trip.replan_at): "replan" when the time is due; else "keep" while its next step stays clear, else "stop": it stops with no order, a named
+## reason, and looks again when the time is due (route_retry). Never a step into a hull.
+static func _spoil_step(w: SimWorld, trip: Dictionary, floor: Dictionary, unit: Dictionary, order: Dictionary, tail: String) -> String:
+	if w.tick >= int(trip.get("replan_at", 0)):
+		trip.replan_at = w.tick + ROUTE_RETRY
+		return "replan"
+	if not _way_imminent(floor, unit, order):
+		return "keep"
+	var still := _still(floor, unit)
+	unit.erase("uorder")
+	trip.route_retry = int(trip.replan_at)
+	_say(w, trip, "Waiting: a parked %s%s" % [_blocker_name([unit.ufp] + (order.path as Array), still, unit), tail])
+	return "stop"
+
+
+## B-238: true when the way ahead of the carrier, as far as one tick takes it plus IMMINENT_SLACK tiles, touches a still hull more than its own pose.
+static func _way_imminent(floor: Dictionary, unit: Dictionary, order: Dictionary) -> bool:
+	var still := _still(floor, unit)
+	var left := float(_def(unit).get("speed", 2.0)) * SimWorld.DT + IMMINENT_SLACK
+	var at: Vector2 = unit.ufp
+	var pts: Array = [at]
+	for p in order.path:
+		var d := at.distance_to(p)
+		if d >= left:
+			pts.append(at.move_toward(p, left))
+			break
+		pts.append(p)
+		left -= d
+		at = p
+	return _hull_room(pts, still, unit) < minf(0.0, _hull_room([unit.ufp], still, unit))
 
 
 ## B-219: `target` when the hull of `unit` there is clear of every still vehicle on `floor`, else the first bay of the floor that is, else `target`.
@@ -1540,9 +1578,12 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 			return
 	if String(trip.get("kind", "")) == "carrier" and String(trip.get("stage", "")) in ["approach", "final"] \
 			and int(Floor11.floor_of(entrance, unit).get("id", -1)) == int(pfloor.id) and _way_spoiled(pfloor, unit, order):
-		unit.erase("uorder")   # B-237 (A58): a vehicle came to rest on its way; the way is chosen again, or it waits (_stopped_short)
-		_drive_to(w, trip, unit, pfloor, order.target)
-		return
+		var act := _spoil_step(w, trip, pfloor, unit, order, WAIT_PORTAL_TAIL)   # B-238: once per ROUTE_RETRY, else on while clear, else it waits
+		if act != "keep":
+			if act == "replan":
+				unit.erase("uorder")   # B-237 (A58): a vehicle came to rest on its way; the way is chosen again, or it waits (_stopped_short)
+				_drive_to(w, trip, unit, pfloor, order.target)
+			return
 	if not at_eye:
 		if String(order.get("phase", "")) == "blocked":
 			_say(w, trip, "Waiting: the way to the portal is blocked.")
@@ -2203,7 +2244,18 @@ static func _clear_drive(w: SimWorld, floor: Dictionary, unit: Dictionary, end: 
 ## The one search behind B-070 (the exit drive, from the eye of portal `end`) and B-219 (a drive to portal `end`, `obb`: the bodies are
 ## measured as hulls, not circles, since the portal itself can lie within a parked hull's circle). {path: [] when the floor's own path keeps clear
 ## (the order plans it as usual), blocked: no way keeps the room the plain path had, or none that does not touch (obb only)}.
-static func _clear_way(w: SimWorld, floor: Dictionary, unit: Dictionary, from: Vector2, target: Vector2, end: int, obb: bool) -> Dictionary:
+## `memo` (B-238): the trip of a carrier held by a parked vehicle. Its blocked answer is kept in `memo.block_sig` with every input the search
+## reads (_block_sig); the same inputs ten ticks later are blocked again without a search. The key sits in the trip, so a save keeps it; a trip
+## without it searches and answers the same.
+static func _clear_way(w: SimWorld, floor: Dictionary, unit: Dictionary, from: Vector2, target: Vector2, end: int, obb: bool, memo := {}) -> Dictionary:
+	var prior: Array = memo.get("block_sig", [])
+	memo.erase("block_sig")
+	var out := _clear_way_run(w, floor, unit, from, target, end, obb, prior, memo)
+	return out
+
+
+static func _clear_way_run(w: SimWorld, floor: Dictionary, unit: Dictionary, from: Vector2, target: Vector2, end: int, obb: bool, prior: Array,
+		memo: Dictionary) -> Dictionary:
 	var still := _still(floor, unit)
 	var out := {"path": [], "blocked": false}
 	if still.is_empty():
@@ -2213,13 +2265,22 @@ static func _clear_way(w: SimWorld, floor: Dictionary, unit: Dictionary, from: V
 	if room >= ROOM_GAP or plain.is_empty():
 		return out
 	var g := Floor11._grid(floor)
+	var lk := Floor11.locked(floor)
+	var sig := _block_sig(g, lk, still, unit, from, target, end)
+	if obb and not prior.is_empty() and prior == sig:   # B-238: nothing the search reads has changed since it found no way
+		memo.block_sig = sig
+		out.blocked = true
+		return out
 	var side := 0.5 * float(_bays(unit)) + 0.1   # the hull's half width and a margin: how far inside a door end its centre crosses the wall
 	var nodes := _drive_nodes(w, floor, g, unit, from, end, target, still, side, obb)
-	var found := _search(nodes, g, Floor11.locked(floor), still, unit, side, room, obb)
+	var legs := {}   # B-238: the rooms of the legs, shared by both searches (keyed by the two points, not by node indices)
+	var found := _search(nodes, legs, g, lk, still, unit, side, room, obb)
 	var start := minf(0.0, _room_of([from], still, unit, obb))
 	if obb and float(found.best) < start:   # B-237: none near the parked hulls; the long way round the floor, past them
-		nodes.append_array(_detour_nodes(g, Floor11.locked(floor), from, target, still, unit))
-		found = _search(nodes, g, Floor11.locked(floor), still, unit, side, room, obb)
+		var turns := _detour_nodes(g, lk, from, target, still, unit)
+		if not turns.is_empty():   # B-238: no turn, no new node and leg: the first answer stands
+			nodes.append_array(turns)
+			found = _search(nodes, legs, g, lk, still, unit, side, room, obb)
 	var pts: Array = []
 	for i in (found.way as Array).slice(1):
 		pts.append(nodes[i])
@@ -2227,12 +2288,22 @@ static func _clear_way(w: SimWorld, floor: Dictionary, unit: Dictionary, from: V
 	if obb and float(found.best) < start:   # touching all the way; a start already touching is not made worse
 		out.path = []
 		out.blocked = true
+		memo.block_sig = sig
 	return out
 
 
+## B-238: everything a blocked search reads, to compare exactly (no hash, so no collision): the carrier's hull and pose, the way asked for, the
+## floor's grid (its cell counts and the lock) and each still vehicle's hull and pose, in floor order. Values only; the same on every load.
+static func _block_sig(g: Dictionary, lk: bool, still: Array, unit: Dictionary, from: Vector2, target: Vector2, end: int) -> Array:
+	var sig: Array = [int(unit.id), String(unit.get("def", "")), float(unit.get("ufacing", 0.0)), from, target, end, lk,
+		(g.blocked as Dictionary).size(), (g.open as Dictionary).size(), (g.doors as Dictionary).size(), (g.foot as Dictionary).size()]
+	for v in still:
+		sig.append([int(v.id), String(v.get("def", "")), v.ufp, float(v.get("ufacing", PARKED_FACING))])
+	return sig
+
+
 ## The way over `nodes` (indices) and its least room: the shortest with ROOM_GAP, else the widest when it beats `room` (the plain path's).
-static func _search(nodes: Array, g: Dictionary, lk: bool, still: Array, unit: Dictionary, side: float, room: float, obb: bool) -> Dictionary:
-	var legs := {}
+static func _search(nodes: Array, legs: Dictionary, g: Dictionary, lk: bool, still: Array, unit: Dictionary, side: float, room: float, obb: bool) -> Dictionary:
 	var way := _shortest_way(nodes, legs, g, lk, still, unit, side, ROOM_GAP, true, obb)
 	if not way.is_empty():
 		return {"way": way, "best": ROOM_GAP}
@@ -2283,6 +2354,7 @@ static func _detour_nodes(g: Dictionary, lk: bool, from: Vector2, target: Vector
 
 
 const ROOM_GAP := 0.25   # tiles: the least room a drive to the bay aims for, a gap the player can see (A33)
+const IMMINENT_SLACK := 0.5   # tiles past one step that a spoiled way is looked at before the carrier stops (B-238)
 const ROUTE_RETRY := 10   # ticks a carrier held by a parked vehicle waits before it looks for a way again (B-219)
 const PARKED_FACING := PI * 0.25   # a vehicle that never drove has no facing: the bunker view stands it this way (under_floor_view)
 const HULL_MARGINS := [0.45, 0.65]   # tiles a hull is grown by for the tight nodes of a drive that squeezes along it (B-219)
@@ -2331,7 +2403,9 @@ static func _drive_nodes(w: SimWorld, floor: Dictionary, g: Dictionary, unit: Di
 ## The least room of the straight leg between nodes i and j (cached in `legs`); -INF when the floor does not allow it.
 static func _leg_room(nodes: Array, legs: Dictionary, i: int, j: int, g: Dictionary, lk: bool, still: Array, unit: Dictionary, side: float,
 		obb := false) -> float:
-	var key := mini(i, j) * nodes.size() + maxi(i, j)
+	var a: Vector2 = nodes[i]
+	var b: Vector2 = nodes[j]
+	var key := Vector4(a.x, a.y, b.x, b.y) if (a.x < b.x or (a.x == b.x and a.y <= b.y)) else Vector4(b.x, b.y, a.x, a.y)   # B-238: by the points, so a longer node list keeps the legs
 	if not legs.has(key):
 		legs[key] = _room_of([nodes[i], nodes[j]], still, unit, obb) if _leg_ok(g, lk, nodes[i], nodes[j], side) else -INF
 	return float(legs[key])
@@ -2556,10 +2630,15 @@ static func _tick_to_bay(w: SimWorld, trip: Dictionary) -> void:
 			w.emit("Network13TripArrived", {"building_id": int(entrance.id), "trip_id": int(trip.id), "floor_id": int(floor.id)})
 		return
 	if String(trip.get("kind", "")) == "carrier" and _way_spoiled(floor, unit, order):   # B-237 (A58): its way and bay are chosen again
-		unit.erase("uorder")
-		_drive_off(w, trip, entrance, unit, {"type": "move", "floor_id": int(order.floor_id), "target": order.target, "path": [], "phase": "plan",
-			"net13_trip": int(trip.id)})
-		return
+		var again := {"type": "move", "floor_id": int(order.floor_id), "target": order.target, "path": [], "phase": "plan", "net13_trip": int(trip.id)}
+		var act := _spoil_step(w, trip, floor, unit, order, WAIT_OFF_TAIL)   # B-238: once per ROUTE_RETRY, else on while clear, else it waits
+		if act == "replan":
+			unit.erase("uorder")
+			_drive_off(w, trip, entrance, unit, again)
+		if act != "keep":
+			if act == "stop":
+				trip.exit13 = again
+			return
 	if r.is_empty():
 		_clear_wait(w, trip)
 		return

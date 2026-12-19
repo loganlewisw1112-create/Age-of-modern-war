@@ -66,6 +66,17 @@ func _gap(e: Dictionary, car: Dictionary) -> float:
 	return gap
 
 
+## B-238: the least hull-box gap of the carrier's pose alone (not the way it was given: a way a vehicle has come to rest on stays given for up to
+## ROUTE_RETRY ticks, the carrier stopping before its next step would touch) to every vehicle standing still on its floor. INF when none.
+func _pose_gap(e: Dictionary, car: Dictionary) -> float:
+	if car.is_empty() or not car.has("ufp"):
+		return INF
+	var gap := INF
+	for v in _standing(Floor11.floor_of(e, car), car):
+		gap = minf(gap, Trips13._box_gap(car.ufp, float(car.get("ufacing", 0.0)), Trips13._hull_half(car), v.ufp, float(v.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(v)))
+	return gap
+
+
 ## B-237 (s2-dbg21): the vehicles standing on `floor` but `car`, by the test's own rule, not by Trips13._still (the code under test): every one
 ## with a position that is not driving (no move or attack-move order, no card march). A Hold order stands still (A58).
 func _standing(floor: Dictionary, car: Dictionary) -> Array:
@@ -623,3 +634,104 @@ func test_b236_two_carriers_in_one_cabin_get_spots_with_a_clear_gap() -> void:
 	dest.vehicles = []
 	var after := Trips13.lift_spots(w, a, dest, [ids[1]])
 	check(after[ids[1]] != Vector2.INF, "once the floor has room it lands")
+
+
+## B-238 (A58): the carrier of a trip is driving a way and a vehicle comes to rest on it, ticks on end (the player switching it between Hold and
+## Move, or an orderless vehicle stepping each tick: the still set is new every tick). `_spoil_step` decides: a re-plan at most once per ROUTE_RETRY
+## ticks; between them the carrier drives on while its next step is clear, and stops, with no order and the named reason, when it is not.
+func test_b238_a_spoiled_way_is_replanned_once_per_retry_and_stops_the_carrier_before_a_touch() -> void:
+	var w := make_world({"network13": true})
+	var s := _fixture(w, "a_mb_atlas", _beside, PI * 0.5)
+	if not check(not s.has("error"), "fixture %s" % s.get("error", "")):
+		return
+	s.blocker.uorder = {"type": "hold"}
+	if not check(_start(w, s), "the trip starts"):
+		return
+	for i in 3:
+		w.step()
+	var trip: Dictionary = w.sys_state.network13.trips.get(int(s.ship.trip), {})
+	var car: Dictionary = s.carrier
+	var floor := Floor11.floor_of(s.a, car)
+	var order: Dictionary = car.get("uorder", {})
+	if not check(String(order.get("phase", "")) == "final" and (order.get("path", []) as Array).size() >= 2, "fixture: the carrier drives a way (%s)" % str(order)):
+		return
+	var way: Array = order.path
+	var tail := Trips13.WAIT_PORTAL_TAIL
+	trip.erase("route_retry")
+	# a vehicle on the way, far ahead: spoiled, not close. 40 ticks, each with a new pose of the vehicle.
+	var replans: Array = []
+	for i in 40:
+		w.tick += 1
+		s.blocker.ufp = (way[0] as Vector2) + Vector2(0.0, 0.05 * float(i % 2))
+		car.uorder = order
+		check(Trips13._way_spoiled(floor, car, order), "tick %d: the way is spoiled" % w.tick)
+		var act := Trips13._spoil_step(w, trip, floor, car, order, tail)
+		if act == "replan":
+			replans.append(w.tick)
+		else:
+			check_eq(act, "keep", "tick %d: between re-plans the carrier drives on while its step is clear" % w.tick)
+			check(not car.get("uorder", {}).is_empty(), "tick %d: and keeps its order" % w.tick)
+	check_eq(replans.size(), 4, "40 ticks of a new pose each: a re-plan every ROUTE_RETRY ticks, no more (%s)" % str(replans))
+	for i in range(1, replans.size()):
+		check_eq(int(replans[i]) - int(replans[i - 1]), Trips13.ROUTE_RETRY, "re-plans %d and %d are ROUTE_RETRY apart" % [int(replans[i - 1]), int(replans[i])])
+	# the vehicle comes to rest right ahead (the nearest clear pose to the carrier whose next step would touch it): inside a retry window, it stops
+	var ahead: Vector2 = (way[0] as Vector2) - (car.ufp as Vector2)
+	var near := -1.0
+	for k in range(8, 40):
+		s.blocker.ufp = car.ufp + ahead.normalized() * (0.1 * float(k))
+		if Trips13._hull_room([car.ufp], [s.blocker], car) >= 0.0 and Trips13._way_spoiled(floor, car, order) and Trips13._way_imminent(floor, car, order):
+			near = 0.1 * float(k)
+			break
+	if not check(near > 0.0, "fixture: a clear pose right ahead of the carrier whose next step touches it exists"):
+		return
+	var due := int(trip.replan_at)
+	w.tick = due - 3
+	check(w.tick > int(replans.back()), "inside the re-plan window")
+	car.uorder = order
+	var stop := Trips13._spoil_step(w, trip, floor, car, order, tail)
+	check_eq(stop, "stop", "the next step would touch: the carrier stops")
+	check(not car.has("uorder"), "it has no order")
+	check_eq(int(trip.get("route_retry", -1)), due, "and looks again when the re-plan is due")
+	check_eq(String(trip.get("reason", "")), "Waiting: a parked %s%s" % [_name_of(s.blocker), tail], "with the vehicle named")
+	check(Trips13._hull_room([car.ufp], [s.blocker], car) >= 0.0, "it stands clear of the vehicle")
+	w.tick = due
+	car.uorder = order
+	check_eq(Trips13._spoil_step(w, trip, floor, car, order, tail), "replan", "when the window is over it re-plans")
+
+
+## B-238 (A58): in a whole trip, a vehicle put down in the carrier's portal lane and lifted out of it again on every third tick: no tick has the
+## carrier touching it (a pose that would land on the carrier itself is not taken), and no two re-plans of a driving carrier are less than
+## ROUTE_RETRY ticks apart.
+func test_b238_a_vehicle_switched_in_and_out_of_the_lane_never_costs_an_overlap_or_a_burst_of_replans() -> void:
+	var w := make_world({"network13": true})
+	var s := _fixture(w, "a_mb_atlas", _beside, PI * 0.5)
+	if not check(not s.has("error"), "fixture %s" % s.get("error", "")):
+		return
+	s.blocker.uorder = {"type": "hold"}
+	var home: Vector2 = s.blocker.ufp
+	var onway := Trips13.approach_point(w, int(s.pid), s.carrier).lerp(Links13.eye(w, int(s.pid)), 0.6)   # on the final drive, in the lane
+	if not check(_start(w, s), "the trip starts"):
+		return
+	var replans: Array = []
+	var prev: Dictionary = {}
+	var worst := INF
+	var worst_tick := -1
+	for i in 400:
+		var want := onway if i % 3 == 1 else home
+		if Trips13._box_gap(s.carrier.ufp, float(s.carrier.get("ufacing", 0.0)), Trips13._hull_half(s.carrier), want, float(s.blocker.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(s.blocker)) >= 0.6:
+			s.blocker.ufp = want
+		w.step()
+		if w.sys_state.network13.trips.get(int(s.ship.trip), {}).is_empty():
+			break
+		var order: Dictionary = s.carrier.get("uorder", {})
+		if not prev.is_empty() and String(prev.get("phase", "")) in ["final", "exit"] and not (prev.get("path", []) as Array).is_empty() \
+				and not order.is_empty() and not is_same(prev, order):
+			replans.append(w.tick)
+		prev = order
+		var g := _pose_gap(s.a, s.carrier)
+		if g < worst:
+			worst = g
+			worst_tick = w.tick
+	check(worst >= 0.0, "the carrier's hull never touches the vehicle's (least gap %.3f at tick %d)" % [worst, worst_tick])
+	for i in range(1, replans.size()):
+		check(int(replans[i]) - int(replans[i - 1]) >= Trips13.ROUTE_RETRY, "re-plans at ticks %d and %d are at least ROUTE_RETRY apart" % [int(replans[i - 1]), int(replans[i])])
