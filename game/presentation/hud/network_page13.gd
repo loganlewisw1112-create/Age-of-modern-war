@@ -9,6 +9,7 @@ const Content13 = preload("res://sim/systems/content13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
 const Freight13 = preload("res://sim/systems/freight13.gd")
+const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const SHIP_WORDS := {"assigned": "waiting for a carrier", "to_source": "carrier on its way", "loading": "loading", "moving": "moving",
 	"held": "held", "unloading": "unloading", "returning": "delivered"}
 
@@ -17,6 +18,7 @@ const SHIP_SHORT := {"assigned": "no carrier yet", "to_source": "carrier coming"
 
 const PLAYER_ENDS := ["New orders given.", "Sent to the surface.", "Trip cancelled."]   # the player's own orders: no alert (B-116)
 const PER_PAGE := 8
+const SHORT_UNIT_MAX := 22
 const KEYS := ["Q", "W", "E", "R", "T", "Y", "U", "I"]
 const PHASES := {"to_portal": "driving to the portal", "in_link": "in the link", "held": "stopped in the link",
 	"returning": "turning back", "at_portal": "waiting at the portal", "to_bay": "driving to a bay"}
@@ -152,14 +154,14 @@ static func short_state(l: Dictionary) -> String:
 	return state.capitalize()
 
 
-## "MB-10 Leviathan" -> "Leviathan"; any other name over 10 characters -> its first word.
+## "MB-10 Leviathan" -> "Leviathan"; a longer name keeps all its words and is ellipsized, never cut to its first word (B-147).
 static func short_unit(name: String) -> String:
 	var words := name.split(" ", false)
 	if words.size() > 1 and words[0].begins_with("MB-"):
 		words.remove_at(0)
 	var out: String = " ".join(words)
-	if out.length() > 10:
-		out = String(words[0]).left(10)
+	if out.length() > SHORT_UNIT_MAX:
+		out = out.left(SHORT_UNIT_MAX - 1).strip_edges() + "…"
 	return out
 
 
@@ -1142,6 +1144,8 @@ static func _heard(ev: Dictionary, fid: int) -> bool:
 static func _plan_next(text: String) -> String:
 	for part in PLAN_STEPS:
 		if text.contains(part):
+			if part == "No open link" and text.contains("reopen"):
+				return " (key J)"   # B-147: the reason already says to reopen it: only the key is new
 			return String(PLAN_STEPS[part])
 	return ""
 
@@ -1168,6 +1172,12 @@ static func _money_words(refund: Dictionary) -> String:
 
 
 ## Where a floor event happened: "Bunker 1 · B3".
+## The floor type's own name from FloorTypes13.TYPES ("Storage"), read from the event's floor_type (B-142).
+static func _floor_type_name(ev: Dictionary) -> String:
+	var key := String(ev.get("floor_type", ""))
+	return String(FloorTypes13.TYPES.get(key, {}).get("name", key if key != "" else "full"))
+
+
 static func _floor_place(w: SimWorld, ev: Dictionary) -> String:
 	var bid := int(ev.get("building_id", -1))
 	var n := _floor_number(w.entities.get(bid, {}), int(ev.get("floor_id", -1)))
@@ -1198,12 +1208,12 @@ static func _freight_alert(w: SimWorld, net: Dictionary, ev: Dictionary, fid: in
 			return _out("plan:%d" % int(ev.order_id), "%s · %s%s" % [Network13.bunker_name(w, bid), text, _plan_next(text)], "yellow", bid, -1)
 		"Network13ShipmentHeld", "Network13ShipmentFailed":
 			var ship: Dictionary = net.get("shipments", {}).get(int(ev.ship_id), {})
-			var place := "A shipment" if ship.is_empty() else "%s -> %s" % [Network13.bunker_name(w, int(ship.from)), Network13.bunker_name(w, int(ship.to))]
+			var place := "" if ship.is_empty() else "%s -> %s · " % [Network13.bunker_name(w, int(ship.from)), Network13.bunker_name(w, int(ship.to))]
 			if type == "Network13ShipmentHeld":
 				var reason := String(ev.get("reason", ""))
-				return _out("ship:%d" % int(ev.ship_id), "%s · shipment held: %s%s" % [place, reason, _next_step(reason)], "yellow", -1, -1)
+				return _out("ship:%d" % int(ev.ship_id), "%s%s: %s%s" % [place, "Shipment held" if place == "" else "shipment held", reason, _next_step(reason)], "yellow", -1, -1)
 			var lost := ev.get("goods_lost", {}) as Dictionary
-			return _out("ship:%d" % int(ev.ship_id), "%s · shipment failed: %s%s" % [place, String(ev.get("reason", "")),
+			return _out("ship:%d" % int(ev.ship_id), "%s%s: %s%s" % [place, "Shipment failed" if place == "" else "shipment failed", String(ev.get("reason", "")),
 				" %s lost." % _pallets_words(lost) if not lost.is_empty() else ""], "red", -1, -1)
 		"Network13CargoLooted":   # raids13: {owners, trip_id, looter, goods, link_id}: one line per link, naming the carriers still in it
 			var trip: Dictionary = net.trips.get(int(ev.get("trip_id", -1)), {})
@@ -1228,11 +1238,11 @@ static func _freight_alert(w: SimWorld, net: Dictionary, ev: Dictionary, fid: in
 				line += " %d carrier%s in the link." % [held, "" if held == 1 else "s"]
 			return _out("raid:%d" % int(ev.link_id), line + " Next: send troops there, or line the link.", "red", -1, -1)
 		"Network13UpgradeStarted":
-			return _out("up:%d" % floor_id, "%s: upgrading to a full %s, digging. The module still works." % [_floor_place(w, ev), String(ev.get("type", ""))], "yellow", bid, floor_id)
+			return _out("up:%d" % floor_id, "%s: upgrading to a full %s floor, digging. The module still works." % [_floor_place(w, ev), _floor_type_name(ev)], "yellow", bid, floor_id)
 		"Network13UpgradeStage":
 			return _out("up:%d" % floor_id, "%s: fitting out. The module stops until it is done." % _floor_place(w, ev), "yellow", bid, floor_id)
 		"Network13FloorUpgraded":
-			return _out("up:%d" % floor_id, "%s: the full %s is ready." % [_floor_place(w, ev), String(ev.get("type", ""))], "green", bid, floor_id)
+			return _out("up:%d" % floor_id, "%s: the full %s floor is ready." % [_floor_place(w, ev), _floor_type_name(ev)], "green", bid, floor_id)
 		"Network13UpgradeCancelled":
 			return _out("up:%d" % floor_id, "%s: upgrade cancelled, %s back." % [_floor_place(w, ev), _money_words(ev.get("refund", {})) if not (ev.get("refund", {}) as Dictionary).is_empty() else "nothing"], "yellow", bid, floor_id)
 		"Network13ModuleCleared":

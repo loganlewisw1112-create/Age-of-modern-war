@@ -27,8 +27,8 @@ const S2_STOCK := {"fuel": 600, "ore": 400, "ammo": 200}   # put into Bunker 1 B
 const S2_DAMAGED := ["ifv", "a_apc", "a_recon_car", "a_old_tank"]   # two on Bunker 2's B2, two on its B3 (all in Content13.CARRY_FITS)
 const S2_HP_PERCENT := 40
 const RAID_UNITS := 4          # Machine scouts; the raiders' filter needs 3 (Raids13.RAIDERS)
-const RAID_CLEAR := 14        # tiles a raid party starts from every bunker entrance (G12 floor raids start at 6)
-const RAID_REACH := 16        # tiles from the link's middle the party appears at, so it is there while the carrier passes
+const RAID_CLEAR := 9         # tiles a raid party starts from every bunker entrance (G12 floor raids start at 6)
+const RAID_REACH := 2         # tiles from the link's middle the party appears at: the bunkers are 10 tiles from it, so it starts at the middle and the cut lands there while the carrier is still short of it (A51a)
 const RAID_ARM_PHASES := ["to_bay", "at_portal", "to_portal", "in_link"]   # a carrier trip on its way to a link, or in it (A51a)
 const RAID_STAY := 400         # ticks the raiders stay after the link is cut, then they walk home and leave
 const RAID_GIVE_UP := 3000     # ticks after the spawn at which they leave even if no raid began
@@ -188,6 +188,14 @@ static func tick(w: SimWorld) -> void:
 		return
 
 
+## A53: a freight carrier loads kneeling on the portal floor, so the scripted raid is armed only once its goods are going aboard (the work stage of
+## the load) or are aboard: the cut lands SABOTAGE_TICKS later, with the carrier in the link and still short of the raid cell (A51a).
+static func _loaded_and_driving(trip: Dictionary) -> bool:
+	if trip.has("kneel"):
+		return String(trip.kneel.op) == "load" and String(trip.kneel.stage) in ["work", "rise"]
+	return not bool(trip.get("load13", false))
+
+
 static func _link_of(trip: Dictionary) -> int:
 	var r: Array = trip.route
 	return int(r[int(trip.leg)]) if int(trip.leg) < r.size() else -1
@@ -250,7 +258,7 @@ static func _tick_s2(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
 			ids.sort()
 			for id in ids:
 				var trip: Dictionary = net.trips[id]
-				if String(trip.get("kind", "")) == "carrier" and String(trip.phase) in RAID_ARM_PHASES and net.links.has(_link_of(trip)):
+				if String(trip.get("kind", "")) == "carrier" and String(trip.phase) in RAID_ARM_PHASES and net.links.has(_link_of(trip)) and _loaded_and_driving(trip):
 					_spawn_raiders(w, net, s2, trip)
 					return
 		"sent":

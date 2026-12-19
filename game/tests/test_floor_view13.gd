@@ -228,29 +228,109 @@ func test_look_state_picks_the_manifest_state() -> void:
 	pass
 
 
-func test_stage_art_is_drawn_only_when_approved() -> void:
+## A52: a synthetic stage manifest, so the test needs no 25 s renders: one loop per stage, one flag per type and phase.
+func _stage_man(storage_dig: bool, workshop_dig := false) -> Dictionary:
+	var g := {"file": "x.png", "cell": [10, 10], "cols": 1, "rows": 1, "frames": 1, "pos": [0, 0]}
+	var loop := {"frames": 1, "ms": 1000}
+	var one := {"loop": loop, "ground": g}
+	var view := {"crop": [0, 0, 10, 10], "origin": [0, 0]}
+	return {"ad_pass": {"storage": {"dig": storage_dig, "fit": storage_dig}, "workshop": {"dig": workshop_dig, "fit": workshop_dig}},
+		"views": {"storage": {"hall": view, "rooms": view}, "workshop": {"hall": view, "rooms": view}},
+		"draws": {"storage": {"hall": {"dig1": one, "dig2": one, "fit1": one, "fit2": one}, "rooms": {"dig1": one, "dig2": one, "fit1": one, "fit2": one}},
+			"workshop": {"hall": {"dig1": one, "dig2": one}, "rooms": {"dig1": one, "dig2": one}}}}
+
+
+func _scaffold(v: Node2D, f: Dictionary) -> bool:
+	v._dig = {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "blueprint": false}
+	return _keys(v, f).map(func(k): return str(k[2])).any(func(n): return n.contains("cn_scaffold"))
+
+
+func test_stage_art_is_drawn_only_with_the_art_director_pass() -> void:
 	var s := _fixture(true)
-	_small(s.f, "workshop")
 	for phase in ["dig", "fit"]:
-		s.f.room.up13 = {"type": "workshop", "phase": phase, "ticks": 100, "total": 300, "paid": {}, "owner": 0}
-		check_eq(FFV.stage_art(s.f, "hall"), "", "%s: not approved in the manifest: no stage art" % phase)
+		_small(s.f, "storage")
+		s.f.room.up13 = {"type": "storage", "phase": phase, "ticks": 100, "total": 300, "paid": {}, "owner": 0}
+		FFV.set_stage_manifest(_stage_man(false))
+		check_eq(FFV.stage_art(s.f, "hall"), "", "%s: ad_pass false: no stage art" % phase)
 		check(not FFV.uses(s.f, "hall"), "%s: G12 draws it" % phase)
 		var v := _view(s.w, s.e)
-		v._dig = {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "blueprint": false}
-		var names := _keys(v, s.f).map(func(k): return str(k[2]))
-		check(names.any(func(n): return n.contains("cn_scaffold")), "%s: the G12 _building props stand there" % phase)
+		check(_scaffold(v, s.f), "%s: the G12 _building props stand there" % phase)
 		v.free()
-		# a manifest that approves the stage: drawn from it
-		var man: Dictionary = FFV.manifest("workshop").duplicate(true)
-		man.draws.hall[phase].approved = true
-		man.draws.hall[phase].ground = {"file": "x.png", "cell": [10, 10], "cols": 1, "rows": 1, "frames": 1, "pos": [0, 0]}
-		FFV.set_manifest("workshop", man)
-		check_eq(FFV.stage_art(s.f, "hall"), phase, "%s: approved art is the stage drawn" % phase)
-		check(FFV.uses(s.f, "hall"), "%s: FullFloorView13 draws it" % phase)
-		FFV.set_manifest("workshop", {})   # back to the file
+		FFV.set_stage_manifest(_stage_man(true))   # the flag is the only difference
+		check_eq(FFV.stage_art(s.f, "hall"), phase, "%s: ad_pass true: the stage is drawn" % phase)
+		check(FFV.uses(s.f, "hall") and FFV.uses(s.f, "rooms"), "%s: hall and Back Rooms views draw it" % phase)
+		v = _view(s.w, s.e)
+		check(not _scaffold(v, s.f), "%s: no G12 building site over the stage art" % phase)
+		v.free()
+	# workshop: false until the art director accepts, then the flag alone switches it on
+	_small(s.f, "workshop")
+	s.f.room.up13 = {"type": "workshop", "phase": "dig", "ticks": 100, "total": 300, "paid": {}, "owner": 0}
+	FFV.set_stage_manifest(_stage_man(true, false))
+	check_eq(FFV.stage_art(s.f, "hall"), "", "workshop ad_pass false: _building props")
+	FFV.set_stage_manifest(_stage_man(true, true))
+	check_eq(FFV.stage_art(s.f, "hall"), "dig", "workshop ad_pass true: its stage is drawn, no other change")
 	s.f.room.erase("up13")
 	_full(s.f, "workshop")
 	check_eq(FFV.stage_art(s.f, "hall"), "", "a finished full floor has no stage")
+	FFV.set_stage_manifest({})
+
+
+func test_stage_loop_follows_the_sims_progress() -> void:
+	var s := _fixture(true)
+	_small(s.f, "storage")
+	FFV.set_stage_manifest(_stage_man(true))
+	var want := [[300, "dig", "dig1"], [160, "dig", "dig1"], [140, "dig", "dig2"], [1, "dig", "dig2"], [290, "fit", "fit1"], [10, "fit", "fit2"]]
+	for w in want:
+		s.f.room.up13 = {"type": "storage", "phase": w[1], "ticks": w[0], "total": 300, "paid": {}, "owner": 0}
+		check_eq(FFV.stage_sub(s.f, "hall"), String(w[2]), "%s with %d of 300 ticks left" % [w[1], w[0]])
+		check_eq(String(FFV.drawn(s.f, "rooms").get("stage", "")), String(w[2]), "the Back Rooms view picks the same loop")
+	FFV.set_stage_manifest({})
+
+
+func test_shipped_stage_manifest_flags_and_files() -> void:
+	FFV.set_stage_manifest({})
+	var m := FFV.stage_manifest()
+	check(bool(m.ad_pass.storage.dig) and bool(m.ad_pass.storage.fit), "storage dig and fit: ART DIRECTOR PASS (ad29)")
+	check(not bool(m.ad_pass.workshop.dig) and not bool(m.ad_pass.workshop.fit), "workshop: no pass yet")
+	for view in ["hall", "rooms"]:
+		for sub in ["dig1", "dig2", "fit1", "fit2"]:
+			var d: Dictionary = m.draws.storage[view][sub]
+			check(FileAccess.file_exists("res://assets/art/g13_floor_stages/" + String(d.ground.file)), "%s %s: sheet exists" % [view, sub])
+			check_eq(int(d.ground.frames), int(d.loop.frames), "%s %s: one cell a picked frame" % [view, sub])
+
+
+## A53 (B-144): the carrier's deck frame is read from the sim's portal_view fields: kneel / rise play the manifest clips, the work stage the pallets
+## clip by the sim's own pallet_step (empty bed only at 0), goods aboard off the portal draw the strapped deck.
+func test_deck_frame_follows_the_sims_view_fields() -> void:
+	var clips: Dictionary = FFV.carrier_entry().get("clips", {})
+	var pal: Array = clips.pallets.frames
+	check_eq(pal.size(), 6, "the manifest pallets clip has 6 steps")
+	for step in range(1, 7):
+		check_eq(FFV.deck_frame({"stage": "work", "cargo": step * 40, "capacity": 240, "pallet_step": step, "shown": step * 40, "progress": 500}, step * 40), String(pal[step - 1]), "work, pallet_step %d: pallets_%d" % [step, step])
+	# ORCH: the view computes the step from cargo itself, ceil(6*cargo/capacity), 1..6 when cargo > 0; empty only at cargo 0
+	for c in [[0, 0], [1, 1], [40, 1], [41, 2], [100, 3], [200, 5], [239, 6], [240, 6], [300, 6]]:
+		check_eq(FFV.pallet_step_of(int(c[0]), 240), int(c[1]), "cargo %d of 240: step %d" % [c[0], c[1]])
+	check_eq(FFV.deck_frame({"stage": "work", "cargo": 1, "capacity": 240, "pallet_step": 0}), String(pal[0]), "one unit aboard is already pallets_1, not a bare bed")
+	check_eq(FFV.deck_frame({"stage": "work", "cargo": 100, "capacity": 240, "pallet_step": 0}), String(pal[2]), "100 of 240 aboard: pallets_3 (ceil), whatever the sim's pallet_step says")
+	# the sim moves goods in the first tick of the work stage: an unload's cargo is already 0 while 250 are still shown, a load's cargo is already 250 while 0 are shown
+	check_eq(FFV.deck_frame({"stage": "work", "op": "unload", "cargo": 0, "shown": 250, "capacity": 450, "pallet_step": 3}), String(pal[3]), "unload work, 250 of 450 still shown, cargo 0: pallets_4 (ceil), not a bare bed")
+	check_eq(FFV.deck_frame({"stage": "work", "op": "unload", "cargo": 0, "shown": 0, "capacity": 450, "pallet_step": 0}), "kneel_3", "unload work finished: the empty bed (cargo 0, nothing shown)")
+	check_eq(FFV.deck_frame({"stage": "work", "op": "load", "cargo": 250, "shown": 0, "capacity": 450, "pallet_step": 0}), String(pal[0]), "load work start: goods aboard, never a bare bed (pallets_1)")
+	check_eq(FFV.deck_frame({"stage": "work", "op": "load", "cargo": 250, "shown": 200, "capacity": 450, "pallet_step": 3}), String(pal[2]), "load work, 200 of 450 shown: pallets_3 (ceil)")
+	check_eq(FFV.deck_frame({"stage": "work", "pallet_step": 0, "shown": 0, "progress": 0}, 0), "kneel_3", "work with nothing shown: the empty kneeled bed")
+	var kn: Array = clips.kneel.frames
+	for i in kn.size():
+		check_eq(FFV.deck_frame({"stage": "kneel", "shown": 0, "progress": int(1000.0 * (float(i) + 0.5) / float(kn.size()))}), String(kn[i]), "kneel, step %d" % i)
+	var ri: Array = clips.rise.frames
+	check_eq(FFV.deck_frame({"stage": "rise", "shown": 0, "progress": 0}), String(ri[0]), "rise starts at the kneeled frame")
+	check_eq(FFV.deck_frame({"stage": "rise", "shown": 0, "progress": 1000}), String(ri[ri.size() - 1]), "rise ends at the standing frame")
+	check_eq(FFV.deck_frame({"stage": "rise", "shown": 6, "progress": 500}), "goods_travel", "a loaded deck rises strapped, not empty")
+	check_eq(FFV.deck_frame({"stage": "kneel", "shown": 6, "progress": 0}), "goods_travel", "an unload starts with the goods still aboard")
+	check_eq(FFV.deck_frame({"stage": "kneel", "shown": 0, "cargo": 250, "progress": 0}), "goods_travel", "an unload kneel: the sim shows 0 but the deck holds 250: strapped goods, not a bare bed")
+	check_eq(FFV.deck_frame({"stage": "kneel", "shown": 0, "cargo": 0, "progress": 0}), String(kn[0]), "a load kneel with nothing aboard: the kneel clip")
+	check_eq(FFV.deck_frame({}, 40), "goods_travel", "off the portal, goods aboard: never a bare bed")
+	check_eq(FFV.deck_frame({}, 0), "", "empty and not at the portal: the body is left alone")
+	check(FFV.carrier_states() != null and FFV.state_pic("kneel_0", 2) != null and FFV.state_pic("nope", 2) == null, "the states sheet loads, a frame is its own texture")
 
 
 func test_bays_come_from_bay_points() -> void:
@@ -321,6 +401,16 @@ func test_rooms_button_and_inspect_lines() -> void:
 	check(FloorCard13.has_rooms_button(s.f), "an upgrading floor has it too")
 	var up: Array = FloorCard13.floor_lines(s.w, s.e, s.f)
 	check(up.size() == 1 and String(up[0]).contains("digging"), "upgrade stage line: %s" % str(up))
+	# B-145: the button works during an upgrade once the stage art is drawn (not on a finished floor's rule alone)
+	check(FloorCard13.rooms_enabled(s.f) == (FFV.stage_art(s.f, "hall") != ""), "upgrading: enabled exactly when stage art is drawn")
+	s.f.room.up13.type = "storage"
+	var stage_drawn: bool = FFV.stage_art(s.f, "hall") != ""
+	check(stage_drawn and FloorCard13.rooms_enabled(s.f), "an upgrading storage floor with drawn stage art: Back Rooms enabled")
+	s.f.room.up13.type = "nonsense"
+	check(not FloorCard13.rooms_enabled(s.f), "no stage art for the type: still disabled")
+	s.f.room.up13.type = "workshop"
+	var wsd: bool = FFV.stage_art(s.f, "hall") != ""
+	check(FloorCard13.rooms_enabled(s.f) == wsd, "workshop stage follows its ad_pass (%s)" % str(wsd))
 	var off := _fixture(false)
 	_full(off.f, "workshop")
 	check_eq(FloorCard13.floor_lines(off.w, off.e, off.f), [], "G13 off: no line")

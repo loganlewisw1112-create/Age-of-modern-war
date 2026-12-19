@@ -525,8 +525,10 @@ static func cell_of(local: Vector2) -> Vector2:
 
 ## The mode drawn: "rooms" only on a floor that has back rooms to show (a finished full floor).
 func shown_mode() -> String:
-	var room: Dictionary = current_floor().get("room", {})
-	return "rooms" if view_mode == "rooms" and room.has("full13") else "hall"
+	var floor := current_floor()
+	var room: Dictionary = floor.get("room", {})
+	# A52: a floor whose dig / fit stage art is drawn (ad_pass) has its Back Rooms picture too
+	return "rooms" if view_mode == "rooms" and (room.has("full13") or FFV.stage_art(floor, "rooms") != "") else "hall"
 
 
 ## Where parked vehicles stand on the viewed floor (D11): G12's two bays, or the full floor's own points.
@@ -546,7 +548,7 @@ func _home_cell(floor: Dictionary, unit: Dictionary) -> Vector2:
 
 ## The Back Rooms frame (s2 section 4): one fixed frame of the hall and every back room of the type, the same 0.25 scale steps, no pan or zoom.
 func _fit_rooms() -> void:
-	var type := String(current_floor().get("room", {}).get("full13", ""))
+	var type := FFV.type_of(current_floor(), "rooms")   # a full floor's, or the type whose stage art is drawn
 	var bounds := FFV.rooms_bounds(type)
 	var s := minf(content_rect.size.x / bounds.size.x, content_rect.size.y / bounds.size.y)
 	_scale = clampf(floorf(s * 4.0) / 4.0, 0.25, 3.0)
@@ -2170,13 +2172,22 @@ func _draw_unit(slot: Dictionary) -> void:
 	if bool(slot.get("ghost", false)):
 		mod = Color(1, 0.8, 0.8, 0.4)   # last known position, not a live contact
 	if not rdrive.is_empty():
-		_draw_in_ring(pics.texture, pics.at, bool(pics.flip), mod, rdrive, pics.size)
+		var rdeck := _deck13(slot, pics)   # A53: the kneeling / loaded carrier at the mouth is cut by the ring like its body
+		var rpic: Texture2D = FFV.state_pic(rdeck, ArtCatalog.facing_index(float(slot.facing))) if rdeck != "" else null
+		if rpic != null:
+			_draw_in_ring(rpic, pics.at, false, mod, rdrive, pics.size)
+		else:
+			_draw_in_ring(pics.texture, pics.at, bool(pics.flip), mod, rdrive, pics.size)
 		if pics.has("spin"):
 			_draw_in_ring(pics.spin.texture, pics.spin.at, false, mod, rdrive, pics.spin.size)
 		if not cut_only:
 			return
 	if rdrive.is_empty():
-		_blit(pics, mod)
+		var deck := _deck13(slot, pics)
+		if deck == "":
+			_blit(pics, mod)
+		else:   # A53: the whole carrier frame (kneeling, pallets, strapped goods) replaces the standing body
+			FFV.draw_state(self, deck, ArtCatalog.facing_index(float(slot.facing)), pics.at, (pics.size as Vector2).x / float(FFV.carrier_entry().get("fw", 185)), mod)
 		if pics.has("spin"):
 			_blit(pics.spin, mod)
 		_draw_passenger13(slot, pics, mod)
@@ -2192,6 +2203,26 @@ func _draw_unit(slot: Dictionary) -> void:
 	if bool(slot.get("static", false)):
 		return   # not one of this floor's units: nothing to select
 	_units.append({"id": int(u.id), "rect": Rect2(position + rect.position * _scale, rect.size * _scale), "unit": u})
+
+
+## A53 (B-144): the carrier frame for a goods carrier's deck, read only from the sim's fields (Trips13.portal_view for the kneel, the unit's cargo
+## for the pallets). "" for any other unit, a carrier with a vehicle aboard, or a mirrored picture: the body is drawn as before. Reads, never writes.
+func _deck13(slot: Dictionary, pics: Dictionary) -> String:
+	var u: Dictionary = slot.unit
+	if not Trips13.is_carrier(u) or not Trips13.passenger_of(u).is_empty() or bool(pics.flip):
+		return ""
+	var w := world()
+	var v := {}
+	var net: Dictionary = w.sys_state.get(PortalView13.KEY, {})
+	for id in net.get("trips", {}):
+		var trip: Dictionary = net.trips[id]
+		if int(trip.get("unit_id", -1)) == int(u.id) and trip.has("kneel"):
+			v = Trips13.portal_view(w, trip)
+			break
+	var cargo := 0
+	for g in Trips13.goods_of(u).values():
+		cargo += int(g)
+	return FFV.deck_frame(v, cargo)
 
 
 ## G13 (A42): a carrier with a vehicle aboard. Over the carrier's frame: the bed layer, the passenger's own sprite at the row's deck_anchor, the lash

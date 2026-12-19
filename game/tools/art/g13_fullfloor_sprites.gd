@@ -19,6 +19,10 @@ extends SceneTree
 ##   godot --headless --path . -s tools/art/g13_fullfloor_sprites.gd -- --verify --type=<t> --scratch=<abs dir> [--kit=N] [--contact=<abs dir>]
 ##       verify: composites the exported layers frame by frame, compares them with a fresh kit build (every N-th frame,
 ##       default 1) and writes the composites as frames/<stem>_fNN.png under <scratch>/<type>/ (g13_floor_gif.py input).
+## Stage art (A52, B-145): the dig / fit-out loops of the accepted stage generators, exported unchanged into assets/art/g13_floor_stages/.
+##   -- --stages --type=storage --stage=dig1|dig2|fit1|fit2 --view=hall|rooms --pick=0,16,32 [--kit-out=<abs dir>]   (one loop per process)
+##   -- --stages-merge --type=storage          builds manifest.json from the parts the runs wrote (no rendering)
+##   -- --stages-verify --type=storage --accepted=<abs dir>[,<abs dir>]   each picked frame against the accepted full frame (0 px)
 ## Docs: the manifest layout is the "Full floors" line of .plan/g13/run/plan/s2-contracts.md D16.
 const K = preload("res://tools/art/g13_floor_kit.gd")
 const M = K.M
@@ -44,6 +48,9 @@ var _view_only := ""
 var _state_only := ""
 var _standin_prints := {}   # fingerprint -> true of every part of the stand-in vehicles (this combo)
 var _max_frames := 0   # test runs only: export the first N frames
+var _stage := ""
+var _pick: Array = []
+var _accepted: Array = []
 
 
 func _init() -> void:
@@ -51,6 +58,7 @@ func _init() -> void:
 	var scratch := ""
 	var contact := ""
 	var kit_every := 1
+	var mode := ""
 	for a in OS.get_cmdline_user_args():
 		var s := String(a)
 		if s.begins_with("--type="):
@@ -65,6 +73,15 @@ func _init() -> void:
 			_max_frames = int(s.substr(12))
 		elif s == "--verify":
 			verify = true
+		elif s == "--stages" or s == "--stages-merge" or s == "--stages-verify":
+			mode = s
+		elif s.begins_with("--stage="):
+			_stage = s.substr(8)
+		elif s.begins_with("--pick="):
+			for p in s.substr(7).split(","):
+				_pick.append(int(p))
+		elif s.begins_with("--accepted="):
+			_accepted = Array(s.substr(11).split(","))
 		elif s.begins_with("--scratch="):
 			scratch = s.substr(10)
 		elif s.begins_with("--contact="):
@@ -76,11 +93,17 @@ func _init() -> void:
 		quit(1)
 		return
 	if _out == "":
-		_out = "res://assets/art/g13_floor_%s/" % _type
+		_out = ("res://assets/art/g13_floor_stages/" if mode != "" else "res://assets/art/g13_floor_%s/" % _type)
 	_out = ProjectSettings.globalize_path(_out) if _out.begins_with("res://") else _out
 	if not _out.ends_with("/"):
 		_out += "/"
-	if verify:
+	if mode == "--stages":
+		_stage_export()
+	elif mode == "--stages-merge":
+		_stage_merge()
+	elif mode == "--stages-verify":
+		_stage_verify()
+	elif verify:
 		_verify(scratch, contact, kit_every)
 	else:
 		_export()
@@ -590,3 +613,104 @@ func _count_diff(a: Image, b: Image) -> int:
 	if raw != bad:
 		print("ART2_NOTE %d pixels differ only in the colour of fully transparent pixels" % (raw - bad))
 	return bad
+
+
+# ================================================================== stage art (A52)
+## The stage generators' own loops (g13_floor_<type>_stage.gd), built by the kit exactly as tools/art/g13_air_floors.gd builds them (K.build with the
+## default seed, no layer split): the picked frames are cut to the preview crop, trimmed and packed in one sheet per loop. Nothing is redrawn.
+const STAGE_AD_PASS := {"storage": {"dig": true, "fit": true}, "workshop": {"dig": false, "fit": false}}   # A52: Workshop false until the art director accepts
+const STAGE_LOOPS := {"dig1": 128, "dig2": 128, "fit1": 64, "fit2": 64}
+
+
+func _stage_script():
+	return load("res://tools/art/g13_floor_%s_stage.gd" % _type)
+
+
+func _stage_export() -> void:
+	var view := _view_only
+	var scr = _stage_script()
+	var spec: Dictionary = scr.spec()   # reads --stage= and --view= from the command line
+	K.set_canvas(spec)
+	K._load_art()
+	var n := int(spec.get("frames", 24))
+	var crop: Rect2i = K.CROP
+	var dir := _out + "%s_%s_%s/" % [_type, _stage, view]
+	DirAccess.make_dir_recursive_absolute(dir)
+	DirAccess.make_dir_recursive_absolute(_out + "parts/")
+	var frames: Array = []
+	for k in _pick:
+		var t0 := Time.get_ticks_msec()
+		var r: Dictionary = K.build(spec, float(k) / float(n))
+		frames.append(_piece(r.img, crop))
+		print("ART2_STAGE %s %s %s frame %d/%d ms=%d" % [_type, _stage, view, k, n, Time.get_ticks_msec() - t0])
+	var rec := _pack(frames, dir, "frames", "%s_%s_%s" % [_type, _stage, view], false)
+	rec["picked"] = _pick
+	var org: Vector2 = K.ORG - Vector2(crop.position)
+	var part := {"type": _type, "stage": _stage, "view": view, "draw": {"stem": String(spec.file), "loop": {"frames": _pick.size(), "of": n, "ms": 1000},
+		"ground": rec}, "view_rec": {"canvas": [K.CW, K.CH], "crop": [crop.position.x, crop.position.y, crop.size.x, crop.size.y], "origin": [org.x, org.y], "hall": [K.W, K.D]}}
+	var f := FileAccess.open(_out + "parts/%s_%s_%s.json" % [_type, _stage, view], FileAccess.WRITE)
+	f.store_string(JSON.stringify(part, "  ", true))
+	f.close()
+	print("ART2_STAGE_DONE %s %s %s picked=%s" % [_type, _stage, view, str(_pick)])
+
+
+func _stage_merge() -> void:
+	var man := {"group": "g13_floor_stages", "version": 1, "tile": [64, 32], "wall_height": 72, "hall_tiles": [20, 14], "ad_pass": STAGE_AD_PASS,
+		"ad_note": "ad_pass is the art director's verdict per floor type and stage (A52). true: drawn in game, OWNER REVIEW PENDING. false: the view draws G12 _building props. Flip the flag only.",
+		"stages": {"dig": ["dig1", "dig2"], "fit": ["fit1", "fit2"]},
+		"progress": "the sim's fraction of the phase done picks the stage: below 0.5 the first, else the second; frames play at loop.ms per picked frame",
+		"views": {}, "draws": {}}
+	var d := DirAccess.open(_out + "parts/")
+	for fn in d.get_files():
+		if not fn.ends_with(".json"):
+			continue
+		var p = JSON.parse_string(FileAccess.get_file_as_string(_out + "parts/" + fn))
+		var t: String = p.type
+		if not man.views.has(t):
+			man.views[t] = {}
+			man.draws[t] = {}
+		man.views[t][p.view] = p.view_rec
+		if not man.draws[t].has(p.view):
+			man.draws[t][p.view] = {}
+		man.draws[t][p.view][p.stage] = p.draw
+	var f := FileAccess.open(_out + "manifest.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(man, "  ", true))
+	f.close()
+	print("ART2_STAGE_MERGED")
+
+
+func _stage_verify() -> void:
+	var man = JSON.parse_string(FileAccess.get_file_as_string(_out + "manifest.json"))
+	var bad := 0
+	var checked := 0
+	var missing := 0
+	for view in man.draws[_type]:
+		for stg in man.draws[_type][view]:
+			var g: Dictionary = man.draws[_type][view][stg].ground
+			var sheet := Image.load_from_file(_out + String(g.file))
+			var crop: Array = man.views[_type][view].crop
+			for i in (g.picked as Array).size():
+				var k := int(g.picked[i])
+				var acc: Image = null
+				for a in _accepted:
+					var path := "%s/frames/floor_%s_%s_%s_f%02d.png" % [a, _type, stg, view, k]
+					if FileAccess.file_exists(path):
+						acc = Image.load_from_file(path)
+						break
+				if acc == null:
+					missing += 1
+					print("STAGE_NO_ACCEPTED %s %s f%d" % [stg, view, k])
+					continue
+				var want := acc.get_region(Rect2i(int(crop[0]), int(crop[1]), int(crop[2]), int(crop[3])))
+				var cw := int(g.cell[0])
+				var ch := int(g.cell[1])
+				var cols := int(g.cols)
+				var cell := sheet.get_region(Rect2i((i % cols) * cw, (i / cols) * ch, cw, ch))
+				var got := Image.create(int(crop[2]), int(crop[3]), false, Image.FORMAT_RGBA8)
+				got.blit_rect(cell, Rect2i(0, 0, cw, ch), Vector2i(int(g.pos[0]), int(g.pos[1])))
+				want.convert(Image.FORMAT_RGBA8)
+				var d := _count_diff(want, got)
+				checked += 1
+				bad += d
+				print("STAGE_VERIFY %s %s f%d differ_px=%d" % [stg, view, k, d])
+	print("STAGE_VERIFY_RESULT checked=%d no_accepted=%d differ_px=%d" % [checked, missing, bad])

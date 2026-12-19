@@ -254,7 +254,7 @@ func test_stock_page_rows_keys_and_the_owner_play_steps() -> void:
 	_redo(hud, b)
 	check(_titles(hud).has("Fuel 0/400") and String(_starts(hud, "Fuel ").btn.tooltip_text).contains("Fuel 0 / 400 · keep 200 · from Bunker 1"),
 		"row reads as the owner play list says (long form in the tooltip): %s" % str(_titles(hud)))
-	check(_starts(hud, "From B1").size() > 0 and not _starts(hud, "From B1").btn.text.contains("\n"), "the source button reads From B1 on one line")
+	check(_starts(hud, "From Bunker 1").size() > 0 and not _starts(hud, "From Bunker 1").btn.text.contains("\n"), "the source button reads the bunker name on one line (B-143)")
 	check(String(_find(hud, "Back").btn.tooltip_text).contains("Floor controls."), "Back tooltip")
 	_press(hud, b, KEY_D)
 	check_eq(hud.bunker.page, "floor", "D on the Stock page goes back")
@@ -270,7 +270,7 @@ func test_ship_buttons_and_the_validator_reason() -> void:
 	hud.set_meta(Freight.META_KEY, "fuel")
 	_redo(hud, a)
 	var to := Network13.bunker_name(w, int(s.bunkers[1].id))
-	_prove(hud, w, "To B" + Switcher.label_of(to), "G", "Where the next load goes: %s." % to)
+	_prove(hud, w, "To " + to, "G", "Where the next load goes: %s." % to)
 	var pal := int(Freight13.carrier_data().pallets)
 	var rec := _prove(hud, w, "Ship 1 Load", "Z", "A carrier takes up to %d pallets (%d each) to %s." % [pal, Freight13.pallet_size(), to])
 	check_eq(String(w.preview_command(rec.cmd)), "No free carrier in %s: build one in the workshop." % Network13.bunker_name(w, int(a.id)), "no carrier: the validator's words")
@@ -687,7 +687,11 @@ func test_a_real_mouse_press_on_the_stock_page_and_a_carrier_card():   # a corou
 	_free(h0)
 	if _root() == null:
 		return   # no scene tree (the suite's runner): the real mouse is the driver's, RUN/tmp/s2-wp11a, which has frames
+	var s2 := _scene()   # a fresh world: the bays of the first one are full of the vehicles parked above
+	w = s2.w
+	a = s2.bunkers[0]
 	var hud := _hud(w, a, "stock")
+	await _settle(hud, "Fuel ")
 	var fuel: Button = _starts(hud, "Fuel ").btn
 	var mouse = await _click(hud, fuel)
 	check(mouse, "a real mouse press on the Fuel row picked it (meta %s)" % str(hud.get_meta(Freight.META_KEY, "")))
@@ -696,11 +700,26 @@ func test_a_real_mouse_press_on_the_stock_page_and_a_carrier_card():   # a corou
 	var car := _park(w, a, Freight13.CARRIER)
 	_park(w, a, FIT)
 	var h2 := _hud(w, a, "floor", [car])
+	await _settle(h2, "Load ")
 	var load: Button = _starts(h2, "Load ").btn
 	await _click(h2, load)
 	var mv: Node = h2.get_meta("stub_mv")
 	check(not mv.issued.is_empty() and String(mv.issued.back().type) == "network13_load_vehicle", "a real mouse press on Load issues the load order: %s" % str(mv.issued))
 	_free(h2)
+
+
+## Waits until the button starting `prefix` has stayed the same for 10 frames. The hud's own _process rebuilds the card on the first frame whose
+## signature differs, a frame count that varies, and the rebuild frees the buttons: the one looked up next is the one a mouse will meet (B-140).
+func _settle(hud: Object, prefix: String) -> void:
+	var last: Object = null
+	var same := 0
+	for i in 120:
+		await _root().get_tree().process_frame
+		var b: Object = _starts(hud, prefix).get("btn", null)
+		same = same + 1 if b != null and b == last else 0
+		last = b
+		if same >= 10:
+			return
 
 
 ## Press and release the left button on `btn` through the root viewport; true when the button's pressed signal ran.

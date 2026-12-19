@@ -47,20 +47,52 @@ static func set_manifest(type: String, m: Dictionary) -> void:
 		_man[type] = m
 
 
-static func _approved(m: Dictionary, mode: String, state: String) -> bool:
-	return bool(m.get("draws", {}).get(mode, {}).get(state, {}).get("approved", false))
+## A52 / B-145: the dig and fit-out stage loops (assets/art/g13_floor_stages/manifest.json, tools/art/g13_fullfloor_sprites.gd --stages). `ad_pass[type][phase]`
+## is the art director's verdict: true draws the stage art (OWNER REVIEW PENDING), false leaves G12's `_building` props. Flipping the flag is the only switch.
+const STAGE_KEY := "stages"        # the layer key of the stage directory (DIR % STAGE_KEY)
+static var _stage_man := {}
+static var _stage_loaded := false
 
 
-## "dig" | "fit" when the floor is being upgraded and its stage art is approved in the manifest, else "".
-static func stage_art(floor: Dictionary, mode: String) -> String:
+static func stage_manifest() -> Dictionary:
+	if not _stage_loaded:
+		_stage_loaded = true
+		var path := (DIR % STAGE_KEY) + "manifest.json"
+		if FileAccess.file_exists(path):
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if parsed is Dictionary:
+				_stage_man = parsed
+	return _stage_man
+
+
+## Test hook: replace (or with {} reload from the file) the stage manifest.
+static func set_stage_manifest(m: Dictionary) -> void:
+	_stage_man = m
+	_stage_loaded = not m.is_empty()
+
+
+## The loop the sim's progress picks: "dig1" | "dig2" | "fit1" | "fit2" (the first half of the phase shows the first), "" without art.
+static func stage_sub(floor: Dictionary, mode: String) -> String:
 	var up: Dictionary = floor.get("room", {}).get("up13", {})
 	var phase := String(up.get("phase", ""))
-	if phase == "" or not FloorTypes13.TYPES.has(String(up.get("type", ""))):
+	var type := String(up.get("type", ""))
+	if phase == "" or not FloorTypes13.TYPES.has(type):
 		return ""
-	return phase if _approved(manifest(String(up.type)), mode, phase) else ""
+	var man := stage_manifest()
+	if not bool(man.get("ad_pass", {}).get(type, {}).get(phase, false)):
+		return ""
+	var total := maxf(1.0, float(up.get("total", 1)))
+	var done := clampf(1.0 - float(up.get("ticks", 0)) / total, 0.0, 1.0)
+	var sub := phase + ("1" if done < 0.5 else "2")
+	return sub if man.get("draws", {}).get(type, {}).get(mode, {}).has(sub) else ""
 
 
-## The full floor type the view draws from the manifest: a finished full floor, or the type being dug / fitted when that stage's art is approved.
+## "dig" | "fit" when the floor is being upgraded and its stage art has the art director's pass, else "".
+static func stage_art(floor: Dictionary, mode: String) -> String:
+	return String(floor.get("room", {}).get("up13", {}).get("phase", "")) if stage_sub(floor, mode) != "" else ""
+
+
+## The full floor type the view draws from the manifest: a finished full floor, or the type being dug / fitted when that stage's art has the pass.
 static func type_of(floor: Dictionary, mode: String) -> String:
 	var room: Dictionary = floor.get("room", {})
 	if room.has("full13") and FloorTypes13.TYPES.has(String(room.full13)):
@@ -74,17 +106,30 @@ static func uses(floor: Dictionary, mode: String) -> bool:
 	return type_of(floor, mode) != ""
 
 
-## What is drawn: {type, mode, state, file (the ground's), approved}. The look state is the sim's (D10); a stage replaces it while approved.
+## What is drawn: {type, mode, state, file (the ground's), approved}. The look state is the sim's (D10); a stage replaces it. A stage also has `stage` (its loop).
 static func drawn(floor: Dictionary, mode: String, w = null, e: Dictionary = {}) -> Dictionary:
 	var type := type_of(floor, mode)
 	if type == "":
 		return {}
-	var state := stage_art(floor, mode)
-	if state == "":
-		state = FullFloor13.look_state(floor, w, e)
+	var sub := stage_sub(floor, mode) if not floor.get("room", {}).has("full13") else ""
+	if sub != "":
+		var sd: Dictionary = stage_manifest().draws[type][mode][sub]
+		return {"type": type, "mode": mode, "state": stage_art(floor, mode), "stage": sub, "file": String(sd.get("ground", {}).get("file", "")), "approved": true}
+	var state := FullFloor13.look_state(floor, w, e)
 	var man := manifest(type)
 	var d: Dictionary = man.get("draws", {}).get(mode, {}).get(state, {})
 	return {"type": type, "mode": mode, "state": state, "file": String(d.get("ground", {}).get("file", "")), "approved": bool(d.get("approved", false))}
+
+
+## The manifest and layer set a drawn picture reads: {key (texture directory key), man, lay}. A stage reads the stage manifest's per-type views.
+static func _source(d: Dictionary) -> Dictionary:
+	var type := String(d.type)
+	var mode := String(d.mode)
+	if d.has("stage"):
+		var sm := stage_manifest()
+		return {"key": STAGE_KEY, "man": {"views": sm.views[type]}, "lay": sm.draws[type][mode][String(d.stage)]}
+	var man := manifest(type)
+	return {"key": type, "man": man, "lay": man.draws[mode][String(d.state)]}
 
 
 ## The hall's frame in local px (the view's own bounds: both walls, the front lips, the west dig zone's 6 tiles are kept by the caller).
@@ -201,7 +246,8 @@ static func _keep(type: String, d: Dictionary) -> void:
 static func frame_at(d: Dictionary, t: float) -> int:
 	var loop: Dictionary = d.get("loop", {})
 	var n := maxi(1, int(loop.get("frames", 1)))
-	return int(floor(t * float(loop.get("hz", 1.0)))) % n
+	var hz := float(loop.get("hz", 1000.0 / float(loop.ms) if loop.has("ms") else 1.0))
+	return int(floor(t * hz)) % n
 
 
 static func _origin_shift(man: Dictionary, mode: String) -> Vector2:
@@ -231,22 +277,26 @@ static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: D
 	var d := drawn(floor, mode, w, e)
 	if d.is_empty():
 		return
-	var man := manifest(String(d.type))
-	var lay: Dictionary = man.draws[mode][String(d.state)]
-	_keep(String(d.type), lay)
-	if not ready(String(d.type), lay):
+	var src := _source(d)
+	var key := String(src.key)
+	var lay: Dictionary = src.lay
+	_keep(key, lay)
+	if not ready(key, lay):
 		return
 	var k := frame_at(lay, t)
-	_draw_one(ci, String(d.type), man, mode, lay.get("ground", {}), 0, mod)
-	_draw_one(ci, String(d.type), man, mode, lay.get("ground_anim", {}), k, mod)
-	_draw_one(ci, String(d.type), man, mode, lay.get("shadow", {}), k, mod)
+	if d.has("stage"):   # one picture a frame: the whole hall (walls, lift, equipment) as the stage generator draws it
+		_draw_one(ci, key, src.man, mode, lay.get("ground", {}), k, mod)
+		return
+	_draw_one(ci, key, src.man, mode, lay.get("ground", {}), 0, mod)
+	_draw_one(ci, key, src.man, mode, lay.get("ground_anim", {}), k, mod)
+	_draw_one(ci, key, src.man, mode, lay.get("shadow", {}), k, mod)
 
 
 ## The prop bands as [sort key, Callable] items for the view's sorted pass: the key is the band's depth in tiles (x + y), the unit key's scale.
 static func prop_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color) -> Array:
 	var d := drawn(floor, mode, w, e)
 	var out: Array = []
-	if d.is_empty():
+	if d.is_empty() or d.has("stage"):   # a stage picture holds its props
 		return out
 	var type := String(d.type)
 	var man := manifest(type)
@@ -324,3 +374,82 @@ static func draw_layer(ci: CanvasItem, tex: Texture2D, entry: Dictionary, frame:
 	var fw := float(entry.get("fw", 185))
 	var fh := float(entry.get("fh", 148))
 	ci.draw_texture_rect_region(tex, Rect2(origin, Vector2(fw, fh) * k), Rect2(float(i) * fw, float(row) * fh, fw, fh), mod)
+
+
+# ---------------------------------------------------------------- carrier deck at the portal (A53, B-144)
+## The carrier's states sheet holds whole carrier frames: kneel_0..3 and pallets_1..6 (manifest clips `kneel`, `rise`, `pallets`).
+static var _states: Image = null
+static var _state_pics := {}
+
+
+static func carrier_states() -> Image:
+	if _states == null:
+		var f: String = String(carrier_entry().get("sheets", {}).get("states", {}).get("file", ""))
+		if f != "":
+			var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/g13_carrier/" + f))
+			if img != null and not img.is_empty():
+				_states = img
+	return _states
+
+
+## A53 (ORCH ruling): the pallets step the view shows is ceil(6 * cargo / capacity), 1..6 whenever any cargo is aboard; the bed is empty only at cargo 0.
+static func pallet_step_of(cargo: int, capacity: int) -> int:
+	if cargo <= 0:
+		return 0
+	if capacity <= 0:
+		return 6
+	return clampi(int(ceil(6.0 * float(cargo) / float(capacity))), 1, 6)
+
+
+## The whole-carrier frame to draw in place of the body, from the sim's view fields (Trips13.portal_view `v`, {} off the portal; `cargo` = goods aboard).
+## At the portal: kneel / rise play the manifest clips over the stage's progress; the work stage shows the sim's own pallet_step (1..6 of the `pallets`
+## clip, the ramp down; 0 = the empty bed); a deck that still holds goods in kneel / rise stays strapped (`goods_travel`). Off the portal a deck with
+## goods is the strapped one. "" leaves the body alone. Never writes anything.
+static func deck_frame(v: Dictionary, cargo := 0) -> String:
+	var clips: Dictionary = carrier_entry().get("clips", {})
+	if v.is_empty():
+		return "goods_travel" if cargo > 0 else ""
+	var stage := String(v.get("stage", ""))
+	var shown := int(v.get("shown", 0))
+	if stage == "work":
+		var pal: Array = clips.get("pallets", {}).get("frames", [])
+		# the pallets show the goods `shown` now (a load ramps up, an unload ramps down: the sim moves the goods in the first tick of the work stage, so
+		# its `cargo` is already the end figure); the step is ceil(6*n/capacity). Goods aboard (`cargo`) never leave a bare bed: at least step 1.
+		var aboard := int(v.get("cargo", cargo))
+		var step := pallet_step_of(int(v.get("shown", aboard)), int(v.get("capacity", 0)))
+		if step == 0 and aboard > 0:
+			step = 1
+		if step > 0 and step <= pal.size():
+			return String(pal[step - 1])
+		return "kneel_3"
+	if shown > 0 or int(v.get("cargo", cargo)) > 0:   # kneeling or rising with goods aboard: never a bare bed
+		return "goods_travel"
+	var names: Array = clips.get(stage, {}).get("frames", [])
+	if names.is_empty():
+		return ""
+	var t := clampf(float(v.get("progress", 0)) / 1000.0, 0.0, 1.0)
+	return String(names[clampi(int(floor(t * float(names.size()))), 0, names.size() - 1)])
+
+
+## One state frame of a facing row, drawn at the carrier cell's top-left `origin`, scaled by k.
+static func draw_state(ci: CanvasItem, frame: String, row: int, origin: Vector2, k: float, mod: Color) -> void:
+	var pic := state_pic(frame, row)
+	if pic != null:
+		ci.draw_texture_rect(pic, Rect2(origin, pic.get_size() * k), false, mod)
+
+
+## One whole-carrier frame of a facing row as its own texture (cropped once from the states sheet and kept), null for an unknown frame.
+static func state_pic(frame: String, row: int) -> Texture2D:
+	var key := "%s/%d" % [frame, row]
+	if _state_pics.has(key):
+		return _state_pics[key]
+	var img := carrier_states()
+	var entry := carrier_entry()
+	var i: int = (entry.get("sheets", {}).get("states", {}).get("frames", []) as Array).find(frame)
+	var pic: Texture2D = null
+	if img != null and i >= 0:
+		var fw := int(entry.get("fw", 185))
+		var fh := int(entry.get("fh", 148))
+		pic = ImageTexture.create_from_image(img.get_region(Rect2i(i * fw, row * fh, fw, fh)))
+	_state_pics[key] = pic
+	return pic

@@ -306,7 +306,7 @@ static func _start(w: SimWorld, entrance: Dictionary, floor: Dictionary, ev: Dic
 		total = 2
 		dig = 1
 	floor.room.up13 = {"type": type, "phase": "dig", "ticks": dig, "total": total, "paid": cost, "owner": int(entrance.owner), "reason": ""}
-	w.emit("Network13UpgradeStarted", ev.merged({"type": type}))
+	w.emit("Network13UpgradeStarted", ev.merged({"floor_type": type}))   # not "type": emit() stamps that with the event name (B-142)
 
 
 static func _dig_total(up: Dictionary) -> int:
@@ -375,7 +375,7 @@ static func _tick_upgrade(w: SimWorld, entrance: Dictionary, floor: Dictionary) 
 	floor.room.full13 = String(up.type)
 	floor.room.erase("up13")
 	U._track(w, entrance)
-	w.emit("Network13FloorUpgraded", ev.merged({"type": String(floor.room.full13)}))
+	w.emit("Network13FloorUpgraded", ev.merged({"floor_type": String(floor.room.full13)}))   # B-142
 
 
 ## Sends each parked vehicle without a move order (ascending id) to the first other floor (ascending index) with a free bay,

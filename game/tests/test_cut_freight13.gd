@@ -300,8 +300,10 @@ func test_carrier_killed_on_a_floor_loses_its_goods_once() -> void:
 	check_eq(Trips13.start_carrier(w, ship), "", "job started")
 	var events: Array = []
 	var errors: Array = []
-	for i in 5:
+	for i in 600:   # A53: it drives to the portal floor and kneels there, goods aboard
 		_step(w, events, errors)
+		if Trips13.carrier_at(w, w.sys_state.network13.trips.get(int(ship.trip), {})) == "source":
+			break
 	check_eq(Trips13.carrier_at(w, w.sys_state.network13.trips.get(int(ship.trip), {})), "source", "loading on the floor")
 	w.events = []
 	w.destroy(int(a.id), "combat", 1)

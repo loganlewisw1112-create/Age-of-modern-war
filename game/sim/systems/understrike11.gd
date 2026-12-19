@@ -231,6 +231,12 @@ static func _has_power(w: SimWorld, fid: int) -> bool:
 	return int(faction.power_prod) > 0 and int(faction.power_prod) >= int(faction.power_use)
 
 
+## G13 (B-132, A54): a switched-off room or a floor in fit-out repairs nothing, counts no build time and is not the borer's workshop.
+## Both keys exist only when G13 is on, so G13 off is unchanged.
+static func _shut13(room: Dictionary) -> bool:
+	return bool(room.get("off13", false)) or String(room.get("up13", {}).get("phase", "")) == "fit"
+
+
 static func room_online(entrance: Dictionary, type: String) -> bool:
 	for floor in entrance.get("understrike_floors", []):
 		var room: Dictionary = floor.get("room", {})
@@ -284,7 +290,7 @@ static func borer_workshop(entrance: Dictionary, bays: int = 1) -> Dictionary:
 		var room: Dictionary = floor.get("room", {})
 		if not bool(lift.get("up", true)) and int(lift.floor_id) == int(floor.id):
 			continue
-		if room.get("type") == "workshop" and int(room.get("remaining_ticks", 1)) == 0 and not bool(room.get("off13", false)) \
+		if room.get("type") == "workshop" and int(room.get("remaining_ticks", 1)) == 0 and not _shut13(room) \
 				and sector_operational(floor) and SimWorld.FullFloor13.fits(floor, bays):   # G13: a full floor's adjacent bays (G12 count otherwise)
 			return floor
 	return {}
@@ -1190,7 +1196,7 @@ static func _tick_operations(w: SimWorld) -> void:
 			var room: Dictionary = floor.get("room", {})
 			var building := int(room.get("remaining_ticks", 0)) > 0
 			var repairing := false
-			var shut := bool(room.get("off13", false))   # G13: a switched-off room does no work (the key exists only when G13 is on)
+			var shut := _shut13(room)   # G13: a switched-off room, or one in fit-out (A54), does no work
 			if powered and not shut and building and sector_operational(floor):
 				room.remaining_ticks = maxi(0, int(room.remaining_ticks) - work_rate)
 			if powered and not shut and not building and room.get("type") == "workshop" and sector_operational(floor):

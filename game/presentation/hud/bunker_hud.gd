@@ -178,6 +178,8 @@ func enforce(hud) -> void:
 	for c in _hidden:
 		if is_instance_valid(c) and c.visible:
 			c.visible = false
+	group_alerts(hud)
+	place_alerts(hud)
 	var strip = hud.cardbar.get("strip")   # facility-card strip + FRONT / ATTACK HERE flow bar: surface only
 	if strip is CanvasItem and strip.visible:
 		strip.visible = false
@@ -187,6 +189,37 @@ func enforce(hud) -> void:
 	if stack != null and is_instance_valid(stack) and w != null:
 		var e := entrance()
 		stack.show_bunker(e, floor_index(), not e.is_empty() and Understrike11.bunker_has_power(w, e))
+
+
+## B-147: the same plain line pressed again is one line with a count ("... (x3)"), not a stack. Keyed alerts already replace in place.
+static func group_alerts(hud) -> void:
+	var kept: Array = []
+	var seen := {}   # base words -> the line that carries them
+	for a in hud._alerts:
+		if String(a.get("key", "")) != "":
+			kept.append(a)
+			continue
+		var base := String(a.get("base", a.text))
+		a["base"] = base
+		if seen.has(base):
+			var prev: Dictionary = seen[base]
+			a["n"] = int(prev.get("n", 1)) + int(a.get("n", 1))
+			kept.erase(prev)
+		seen[base] = a
+		kept.append(a)
+		a.text = base if int(a.get("n", 1)) < 2 else "%s (x%d)" % [base, int(a.n)]
+	hud._alerts = kept
+
+
+## B-147: the alert lines sit in the HUD band just above the bottom panel, where the fixed floor view draws no art, and not over the
+## Back Rooms in the north-west. Never above ALERT_TOP.
+static func place_alerts(hud) -> void:
+	var content := hud._left_scroll.get_child(0) as Control
+	var need: float = maxf(content.get_combined_minimum_size().y, content.size.y)   # the size is the wrapped height, the minimum may lag a frame
+	var cs: Vector2 = hud.layer.canvas_size()
+	var bottom: float = cs.y - hud.BOTTOM_H - 12.0
+	hud._left_scroll.position.y = maxf(ALERT_TOP, bottom - need)
+	hud._left_scroll.size.y = minf(maxf(hud._left_scroll.size.y, need), bottom - hud._left_scroll.position.y)   # never into the bottom card
 
 
 func hover_text() -> String:

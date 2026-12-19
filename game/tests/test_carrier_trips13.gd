@@ -434,7 +434,7 @@ func test_save_in_every_phase() -> void:
 	for i in 900:
 		_step(w, events, errors)
 	check_eq(Trips13.start_carrier(w, ship), "", "job started at its source")
-	for i in 5:   # already parked at its source: the stop starts on the next tick (the load wait may be 1 tick without a shipment)
+	for i in 600:   # A53: parked at its source it drives to the portal floor and kneels there (the load wait may be 1 tick without a shipment)
 		_step(w, events, errors)
 		if Trips13.carrier_at(w, net.trips.get(int(ship.trip), {})) == "source":
 			break

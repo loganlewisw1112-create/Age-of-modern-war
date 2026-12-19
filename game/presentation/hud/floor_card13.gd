@@ -5,6 +5,7 @@ extends RefCounted
 
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
+const FFV = preload("res://presentation/view/full_floor_view13.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
@@ -18,6 +19,11 @@ const WAIT_FIT := "The rooms behind the walls are drawn once the fit-out is done
 static func has_rooms_button(floor: Dictionary) -> bool:
 	var room: Dictionary = floor.get("room", {})
 	return room.has("full13") or room.has("up13")
+
+
+## B-145: during an upgrade the button works once the stage art is drawn, so the stage's back rooms can be looked at; otherwise only on a finished floor.
+static func rooms_enabled(floor: Dictionary) -> bool:
+	return (floor.get("room", {}) as Dictionary).has("full13") or FFV.stage_art(floor, "hall") != ""
 
 
 static func rooms_title(view_mode: String) -> String:
@@ -40,7 +46,7 @@ static func build(hud, _e: Dictionary, floor: Dictionary) -> void:
 		return
 	var fv = hud.bunker.floor_view() if hud.bunker.active else null
 	var mode := mode_of(fv)
-	var finished: bool = floor.room.has("full13")
+	var finished: bool = rooms_enabled(floor)
 	FreightPage13._btn(hud, rooms_title(mode), "Sh+R", KEY, rooms_tip(mode), func():
 		if fv != null and fv.get("view_mode") != null:   # a view without the mode (a test stub) has nothing to switch
 			fv.view_mode = "hall" if mode_of(fv) == "rooms" else "rooms"

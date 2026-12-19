@@ -104,16 +104,39 @@ static func place_short(name: String) -> String:
 	return name if name == "Surface" else "B" + Switcher13.label_of(name)
 
 
-## The one plain line about the picked good's order: what happens next.
+const SHIP_STATE_WORDS := {"assigned": "waiting for a carrier", "to_source": "carrier on its way", "loading": "carrier loading", "moving": "carrier moving",
+	"held": "carrier held in the link"}
+
+
+## The shipment now serving the order, or {}.
+static func _shipment_of(w: SimWorld, order: Dictionary) -> Dictionary:
+	var ships: Dictionary = w.sys_state.get(Network13.KEY, {}).get("shipments", {})
+	var ids: Array = ships.keys()
+	ids.sort()
+	for sid in ids:
+		var ship: Dictionary = ships[sid]
+		if int(ship.get("order", -1)) == int(order.id) and SHIP_STATE_WORDS.has(String(ship.get("state", ""))) and not bool(ship.get("delivered", false)):
+			return ship
+	return {}
+
+
+## The one plain line about the picked good's order: what happens next (B-143).
 static func plan_line(w: SimWorld, e: Dictionary, key: String) -> String:
 	var order := order_of(w, e, key)
 	if order.is_empty():
 		return "No keep level: press . to set one."
 	if String(order.get("plan", "")) != "":
 		return String(order.plan)
+	if Stock13.stock_of(w, e, key) >= int(order.amount):
+		return "Keep level met."
+	var ship := _shipment_of(w, order)
+	if not ship.is_empty():
+		return "Goods on the way: %s." % String(SHIP_STATE_WORDS[String(ship.state)])
 	if Stock13.stock_of(w, e, key) + Freight13.inbound(w, int(e.id), key) >= int(order.amount):
-		return "Keep level met or goods are on the way."
-	return "Planning."
+		return "Goods are on the way."
+	if typeof(order.source) == TYPE_STRING:
+		return "Next: goods come down from the surface."
+	return "Next: waiting for a carrier."
 
 
 ## Rows for the Stock page: [{key, text, tip}].
@@ -196,7 +219,7 @@ static func build(hud, e: Dictionary) -> void:
 		return
 	var bid := int(e.id)
 	var picked := _picked(hud, w, hud._pf())
-	var line := "pick a good (Q to U)" if picked == "" else "%s: %s" % [key_name(picked), plan_line(w, e, picked)]
+	var line := "pick a good (Q to U)" if picked == "" else "%s  ·  %s" % [row_text(w, e, picked), plan_line(w, e, picked)]
 	hud._card_title.text = "STOCK  ·  %s  ·  %s" % [Network13.bunker_name(w, bid), line]
 	var keys: Array = Stock13.keys_of(w, hud._pf())
 	for i in keys.size():
@@ -243,7 +266,7 @@ static func _picked_buttons(hud, w: SimWorld, e: Dictionary, key: String) -> voi
 		map["%d:%s" % [int(e.id), key]] = next
 		hud.set_meta(META_SRC, map)
 		_refresh(hud)
-	_btn(hud, "From " + place_short(source_name(w, src)), "F", "F", "Where the goods come from: %s. Press to change it." % source_name(w, src), pick_source, src_cmd, src_why)
+	_btn(hud, "From " + source_name(w, src), "F", "F", "Where the goods come from: %s. Press to change it." % source_name(w, src), pick_source, src_cmd, src_why)
 	var targets := ship_targets(w, e)
 	var to := _ship_to(hud, w, e)
 	var to_why := "" if not targets.is_empty() else "You have no other bunker."
@@ -251,7 +274,7 @@ static func _picked_buttons(hud, w: SimWorld, e: Dictionary, key: String) -> voi
 		hud.set_meta(META_TO, _next_of(targets, to))
 		_refresh(hud)
 	var to_name := Network13.bunker_name(w, to) if to >= 0 else "none"
-	_btn(hud, "To " + place_short(to_name) if to >= 0 else "To: none", "G", "G", "Where the next load goes: %s. Press to change it." % to_name, pick_to, {}, to_why)
+	_btn(hud, "To " + to_name if to >= 0 else "To: none", "G", "G", "Where the next load goes: %s. Press to change it." % to_name, pick_to, {}, to_why)
 	if Stock13.stock_of(w, e, key) > 0:
 		var carrier := Freight13.carrier_data()
 		var pallets := int(carrier.get("pallets", Freight13.PALLETS_MAX))

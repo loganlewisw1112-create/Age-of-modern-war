@@ -1,0 +1,57 @@
+{
+  "draw": {
+    "ground": {
+      "cell": [
+        1760,
+        920
+      ],
+      "cols": 4,
+      "file": "storage_fit1_rooms/frames.png",
+      "frames": 8,
+      "picked": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56
+      ],
+      "pos": [
+        0,
+        0
+      ],
+      "rows": 2
+    },
+    "loop": {
+      "frames": 8,
+      "ms": 1000,
+      "of": 64
+    },
+    "stem": "floor_storage_fit1_rooms"
+  },
+  "stage": "fit1",
+  "type": "storage",
+  "view": "rooms",
+  "view_rec": {
+    "canvas": [
+      1800,
+      960
+    ],
+    "crop": [
+      20,
+      30,
+      1760,
+      920
+    ],
+    "hall": [
+      20,
+      14
+    ],
+    "origin": [
+      880.0,
+      300.0
+    ]
+  }
+}

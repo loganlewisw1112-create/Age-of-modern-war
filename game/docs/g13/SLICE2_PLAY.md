@@ -11,8 +11,8 @@ Timber, Food), **,** and **.** lower or raise the keep level, **F** cycle the so
 **SHIFT+R** back rooms or hall, **U** Send.
 
 1. **Ask for fuel.** Press **B**, click "Bunker 2" in the switcher row, click floor B2, press **D**, press **E** (Fuel), press **.** twice
-   ("keep 200"), press **F** until the source reads "Bunker 1". The row reads "Fuel 0 / 400 · keep 200 · from Bunker 1" and the plan line says
-   what happens next. Bunker 1 starts with fuel 400, not 600: a small Storage holds 400 of each goods type (PROPOSED), so the 600 asked for
+   ("keep 200"), press **F** until the source reads "Bunker 1". The Stock line over the buttons reads "Fuel 0 / 400 · keep 200 · from Bunker 1" and then the plan (for example "Next: waiting for a
+   carrier." or "Goods on the way: carrier on its way."); the source button reads "From Bunker 1". Bunker 1 starts with fuel 400, not 600: a small Storage holds 400 of each goods type (PROPOSED), so the 600 asked for
    in the setup is capped. Ore 400 and ammo 200 are there too.
 2. **Watch the carrier.** Click "Bunker 1". The Dray drives to the portal floor, kneels, loads 200 fuel (pallets appear) and enters the link. Press **J**:
    the shipment row says "moving". On the surface the carrier moves along the link line.
@@ -24,7 +24,7 @@ Timber, Food), **,** and **.** lower or raise the keep level, **F** cycle the so
    with the fuel returned to Storage. The goods are never lost: on **D**, stock plus cargo adds up to the same total. After the scouts have
    stayed a while they walk home and leave (they never go near a bunker floor). Then press **J** and use **Reopen Link** on the link row:
    crews clear it (slice 1 button) and the link opens again; send the carrier again with a new keep order.
-4. **Full floors.** On Bunker 1, floor B4 (small Storage) press **SHIFT+F**. It digs first (the module keeps working), then is fitted out and
+4. **Full floors.** On Bunker 1, floor B4 (small Storage) press **SHIFT+F**. It digs first (the module keeps working), then is fitted out ("the full Storage floor is ready") and
    becomes a full Storage holding 1600 of each goods type (PROPOSED). **SHIFT+R** shows the back rooms, **SHIFT+R** again the hall. Then
    floor B1 (small Workshop): **SHIFT+F**. Its parked IFV drives to another floor before the fit-out. Each upgrade takes a long time at
    normal speed; speed the game up.

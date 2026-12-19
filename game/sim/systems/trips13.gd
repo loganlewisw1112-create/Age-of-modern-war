@@ -33,6 +33,7 @@ const CAUSE_WORDS := {"cave_in": "cave-in", "damage": "collapse", "sabotage": "s
 const TRAPPED_WORDS := "Both ends of the tunnel are in enemy hands."   # A23
 const TRAPPED_ONE_DEAD_WORDS := "One end of the tunnel was destroyed and the other is in enemy hands."   # A24
 const LANE_ZONE := 0.5     # a vehicle with less than this along the portal's axis stands in the chamber or the door (the hall wall is at 0)
+const KNEEL_TICKS := 14    # A53 (PROPOSED): the carrier manifest kneel / rise clip, 4 frames at 6 Hz, in sim ticks (ceil(4 / 6 * TICK_RATE))
 const CLEAR_MARGIN := 3.0  # a cancelled vehicle within its own turning radius plus this of the lane drives itself home
 
 
@@ -876,7 +877,7 @@ const TRAFFIC := [LANE_WAIT, BORER_WAIT, HALL_WAIT_PORTAL, MOUTH_WAIT, HALL_WAIT
 const PURE := ["emerge_block", "find_route", "portal_zone", "exit_angle", "half_len", "run_tiles", "drive_ticks", "turn_rate", "body_radius",
 	"stage_clear", "approach_point", "path_gap", "trapped", "trapped_reason", "floor_closed_words", "_floor_closed", "_lane_busy", "_hall_busy",
 	"_bays", "_lift_ok", "_end_at", "_last_portal", "_lane_count", "is_carrier", "goods_of", "passenger_of", "home_of", "carrier_at",
-	"link_of"]
+	"link_of", "portal_view"]
 
 
 ## Shortest distance between two paths (polylines; a single point is a path too). 0 when they cross.
@@ -1205,7 +1206,10 @@ static func _tick_emerge(w: SimWorld, trip: Dictionary) -> void:
 		if gone:
 			_unit_gone(w, trip, entrance)
 		elif not unit.has("uorder"):
-			unit.uorder = order
+			if _unload_here(trip, unit, entrance):   # A53: the goods come off at the portal floor, then it drives to its bay
+				_start_kneel(w, trip, "unload", order)
+			else:
+				unit.uorder = order
 
 
 # ---------------------------------------------------------------- tick (C7)
@@ -1226,6 +1230,8 @@ static func tick(w: SimWorld) -> void:
 
 
 static func _tick_trip(w: SimWorld, trip: Dictionary) -> void:
+	if trip.has("kneel") and _tick_kneel(w, trip):   # A53: kneeling at the portal floor to load or unload
+		return
 	if trip.has("stop"):   # a carrier stopped at a bunker for its job (load, unload, arrival)
 		_tick_stop(w, trip)
 		return
@@ -1307,6 +1313,9 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 				_clear_wait(w, trip)
 			return
 		link = net.links[int(route[0])]
+	if bool(trip.get("load13", false)):   # A53: a freight job's goods go aboard here, on the portal floor, not in the bay
+		_start_kneel(w, trip, "load")
+		return
 	for v in _lane_scan(w, pfloor, int(trip.portal), unit).idle:   # A27 (B-092): the same idle send as _approach_step, before the gate looks
 		_send_clear(w, entrance, pfloor, v, int(trip.portal))
 	var held := _mouth_out_busy(w, trip, unit, pfloor, true)   # A28 (B-085): one more gate for a vehicle that was at the eye already and never staged
@@ -2400,7 +2409,10 @@ static func carrier_unit(w: SimWorld, trip: Dictionary) -> Dictionary:
 
 
 ## Where a job's carrier stands for its job: "source" (loading), "dest" (unloading), "home" (back, at the home event); "" while moving.
+## A53: loading and unloading happen kneeling on the portal floor, so "source" / "dest" hold only through the kneel (trip.kneel).
 static func carrier_at(_w: SimWorld, trip: Dictionary) -> String:
+	if trip.has("kneel"):   # A53: kneeling on the portal floor to load (source) or unload (dest)
+		return "source" if String(trip.kneel.op) == "load" else "dest"
 	if trip.is_empty() or not trip.has("stop") or String(trip.stop.get("what", "")) == "arrive":
 		return ""
 	var leg := String(trip.get("leg13", ""))
@@ -2784,10 +2796,18 @@ static func _tick_stop(w: SimWorld, trip: Dictionary) -> void:
 	match String(trip.stop.what):
 		"arrive":
 			match String(trip.get("leg13", "")):
-				"source":
-					_stop_for(w, trip, "arrived_source", "load")
+				"source":   # A53: nothing is loaded in the bay: it drives to the portal floor and loads there (_tick_to_portal)
+					trip.load13 = true
+					trip.erase("stop")
+					_next_leg(w, trip, entrance, int(trip.get("dest13", _ship(w, trip).get("to", -1))), "dest")
 				"dest":
-					_stop_for(w, trip, "arrived_dest", "unload")
+					if bool(trip.get("unloaded13", false)) or goods_of(unit).is_empty():   # A53: already unloaded at the portal floor
+						trip.erase("unloaded13")
+						_job_event(w, trip, "unloaded")
+						if _net(w).trips.has(int(trip.id)):
+							_next_leg(w, trip, entrance, int(trip.home), "home")
+					else:
+						_stop_for(w, trip, "arrived_dest", "unload")
 				_:
 					trip.stop = {"what": "home", "until": w.tick}
 					_job_event(w, trip, "home")
@@ -2800,6 +2820,97 @@ static func _tick_stop(w: SimWorld, trip: Dictionary) -> void:
 			_job_event(w, trip, "unloaded")
 			if _net(w).trips.has(int(trip.id)):
 				_next_leg(w, trip, entrance, int(trip.home), "home")
+
+
+## A53: does this carrier trip unload at the portal floor it just came out on? A freight job's destination, goods aboard, not turned back.
+static func _unload_here(trip: Dictionary, unit: Dictionary, entrance: Dictionary) -> bool:
+	return String(trip.get("kind", "")) == "carrier" and int(trip.get("job", -1)) >= 0 and String(trip.get("leg13", "")) == "dest" \
+		and not bool(trip.get("returned", false)) and int(entrance.get("id", -1)) == int(trip.to) and not goods_of(unit).is_empty()
+
+
+static func _goods_total(goods: Dictionary) -> int:
+	var n := 0
+	for key in _sorted(goods):
+		n += int(goods[key])
+	return n
+
+
+## A53: the carrier kneels on the portal floor (stage kneel), the goods move between stock and deck in the same tick the work stage starts,
+## the work lasts Freight13's ticks, then it rises (stage rise). `op` is "load" (at the first portal of the job's route) or "unload" (at the far
+## portal, with the order to its bay kept in kneel.order until it has risen). Stock plus cargo is the same in every tick of it.
+static func _start_kneel(w: SimWorld, trip: Dictionary, op: String, order := {}) -> void:
+	trip.kneel = {"op": op, "stage": "kneel", "at": w.tick, "until": w.tick + KNEEL_TICKS, "moved": 0, "total": 0}
+	if not order.is_empty():
+		trip.kneel.order = order
+
+
+## One tick of the kneel; true while it holds the trip. A vehicle that was re-ordered or is gone ends it and the usual checks run.
+static func _tick_kneel(w: SimWorld, trip: Dictionary) -> bool:
+	var k: Dictionary = trip.kneel
+	var entrance := _portal_entrance(w, int(trip.portal))
+	var unit := Floor11.find_unit(entrance, int(trip.unit_id)) if not entrance.is_empty() else {}
+	if unit.is_empty():
+		trip.erase("kneel")
+		_unit_gone(w, trip, entrance)
+		return true
+	if unit.has("uorder"):
+		trip.erase("kneel")
+		return false
+	if w.tick < int(k.until):
+		return true
+	var load := String(k.op) == "load"
+	match String(k.stage):
+		"kneel":
+			if not load:
+				k.moved = _goods_total(goods_of(unit))
+			_job_event(w, trip, "arrived_source" if load else "arrived_dest")
+			if load:
+				k.moved = _goods_total(goods_of(unit))
+			var ticks := _stop_ticks(w, trip, String(k.op)) if int(k.moved) > 0 else 1
+			k.stage = "work"
+			k.total = ticks
+			k.at = w.tick
+			k.until = w.tick + ticks
+		"work":
+			k.stage = "rise"
+			k.at = w.tick
+			k.until = w.tick + KNEEL_TICKS
+		_:
+			trip.erase("kneel")
+			if load:
+				trip.erase("load13")
+				_job_event(w, trip, "loaded")
+			else:
+				trip.unloaded13 = true
+				_job_event(w, trip, "unloaded")
+				if k.has("order"):
+					unit.uorder = k.order
+	return true
+
+
+## A53: what the view draws of a carrier at its portal floor. {} when the trip is not kneeling. op: "load" / "unload"; stage: "kneel" / "work" /
+## "rise"; progress: 0..1000 through the stage; cargo: goods on the deck now; capacity: the deck's goods limit; shown: goods the pallets show
+## (ramps with the work stage); pallet_step: shown / capacity in 0..6 (the manifest `pallets` clip: 0 = empty bed).
+static func portal_view(w: SimWorld, trip: Dictionary) -> Dictionary:
+	if not trip.has("kneel"):
+		return {}
+	var k: Dictionary = trip.kneel
+	var span := maxi(1, int(k.until) - int(k.at))
+	var prog := clampi((w.tick - int(k.at)) * 1000 / span, 0, 1000)
+	var load := String(k.op) == "load"
+	var moved := int(k.moved)
+	var shown := 0
+	match String(k.stage):
+		"kneel":
+			shown = 0 if load else moved
+		"work":
+			shown = moved * prog / 1000 if load else moved * (1000 - prog) / 1000
+		_:
+			shown = moved if load else 0
+	var cap := maxi(1, SimWorld.Network13.Freight13.load_max())
+	var unit := carrier_unit(w, trip)
+	return {"op": String(k.op), "stage": String(k.stage), "progress": prog, "cargo": _goods_total(goods_of(unit)), "capacity": cap,
+		"shown": shown, "pallet_step": 0 if shown <= 0 else clampi((shown * 6 + cap / 2) / cap, 1, 6)}
 
 
 ## Stops for loading or unloading: the event first (Freight13 moves the goods and may set ship.ticks), then the wait.

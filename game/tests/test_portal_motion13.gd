@@ -1499,7 +1499,8 @@ func test_a_west_portals_eye_in_the_view_is_the_swapped_bay_and_is_the_sims_eye(
 ## calls) by fx27 on 2026-12-17: none writes the world, an entity, a floor, a trip, a link or an order. Not on this list = the view must not call it.
 const PURE_SIM_CALLS := {
 	"Trips13": ["emerge_block", "half_len", "run_tiles", "drive_ticks", "turn_rate", "exit_angle", "portal_zone", "find_route", "_bays", "_end_at",
-		"_lane_count", "_last_portal", "_lift_ok"],
+		"_lane_count", "_last_portal", "_lift_ok",
+		"is_carrier", "goods_of", "passenger_of", "portal_view"],   # fx68: each read in full with _def, _where, _net, _sorted, _goods_total, carrier_unit, Floor11.find_unit, Freight13.load_max / carrier_data / pallet_size: reads only (B-144 deck art)
 	"Links13": ["arriving", "eye", "route", "usable"],
 	"Network13": ["_unit_name", "bay_refusal", "bunker_list", "bunker_name", "busy", "cancel_via", "page_data", "plays", "portal_on", "trip_of"],
 }

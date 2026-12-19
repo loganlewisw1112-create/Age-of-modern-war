@@ -155,6 +155,49 @@ func test_switched_off_full_workshop_does_no_work_and_switch_on_resumes() -> voi
 	check_eq(_borer_floor(e, floor), int(floor.id), "switched on again: the borer may use it")
 
 
+## B-141 (A54): a floor in fit-out (up13.phase == "fit", reached through the real upgrade command) repairs nothing, counts no build time and is
+## not the borer's workshop, as a switched-off one (B-132); G13 off has no such key and repairs as before.
+func test_workshop_in_fit_out_does_no_work_and_is_not_the_borers() -> void:
+	var r := _shop(true, false)
+	if not check(not r.is_empty(), "a bunker site"):
+		return
+	var w: SimWorld = r[0]
+	var e: Dictionary = r[1]
+	var floor: Dictionary = r[2]
+	var units: Array = r[3]
+	for u in units:
+		(floor.vehicles as Array).erase(u)   # the upgrade starts on an empty floor, the fit-out begins when nothing is parked
+	w.factions[0].credits = 100000
+	w.factions[0].stock["ore"] = 100000
+	w.factions[0].stock["timber"] = 100000
+	do_cmd(w, 0, {"type": "network13_upgrade_floor", "building_id": int(e.id), "floor_id": int(floor.id)})
+	if not check(floor.room.has("up13"), "the upgrade command started the dig"):
+		return
+	floor.room.up13.ticks = 1   # skip the dig
+	var used := _run_until(w, func(): return String(floor.room.get("up13", {}).get("phase", "")) == "fit", 200)
+	if not check(used >= 0, "the fit-out starts"):
+		return
+	for u in units:   # a damaged vehicle drives in during the fit-out
+		(floor.vehicles as Array).append(u)
+		u.hp = float(u.max_hp) / 2.0
+	Understrike._track(w, e)
+	var hp0: Array = units.map(func(u): return float(u.hp))
+	check_eq(_borer_floor(e, floor), -1, "fit-out: not picked as the borer's workshop")
+	floor.room.remaining_ticks = 100
+	w.run_ticks(30)
+	for i in 4:
+		check_eq(float(units[i].hp), float(hp0[i]), "vehicle %d: no repair during the fit-out" % i)
+	check_eq(int(floor.room.remaining_ticks), 100, "fit-out: no build time counted")
+	check(not Understrike.room_online(e, "workshop"), "and the room is offline")
+	floor.room.remaining_ticks = 0
+	floor.room.erase("up13")   # fit-out over
+	Understrike._track(w, e)
+	w.run_ticks(30)
+	for i in 4:
+		check(float(units[i].hp) > float(hp0[i]), "vehicle %d: repair resumes once the fit-out is over" % i)
+	check_eq(_borer_floor(e, floor), int(floor.id), "and the borer may use it again")
+
+
 # ---------------------------------------------------------------- w2: a Leviathan takes two adjacent bays
 func _bays_with(keep: Array) -> Array:
 	var r := _shop(true, true)
