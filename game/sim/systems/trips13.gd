@@ -3100,6 +3100,8 @@ static func _tick_kneel(w: SimWorld, trip: Dictionary) -> bool:
 	if unit.has("uorder"):
 		trip.erase("kneel")
 		return false
+	if String(k.stage) == "work" and bool(trip.get("returned", false)) and String(k.op) == "unload":
+		_turn_back_step(w, trip, unit, k)   # B-229: the crates come off a few at a time, stock and cargo move together
 	if w.tick < int(k.until):
 		return true
 	var load := String(k.op) == "load"
@@ -3109,8 +3111,7 @@ static func _tick_kneel(w: SimWorld, trip: Dictionary) -> bool:
 				k.moved = _goods_total(goods_of(unit))
 			if not load and bool(trip.get("returned", false)):   # B-157: no delivery, the goods go home into this bunker's Storage
 				var turn_ticks := _stop_ticks(w, trip, "unload") if int(k.moved) > 0 else 1   # counted while the goods are still aboard
-				_goods_home(w, trip, unit, _portal_entrance(w, int(trip.portal)))
-				k.stage = "work"
+				k.stage = "work"   # B-229: the goods stay aboard; _turn_back_step moves them into Storage over the work stage
 				k.total = turn_ticks
 				k.at = w.tick
 				k.until = w.tick + turn_ticks
@@ -3139,6 +3140,33 @@ static func _tick_kneel(w: SimWorld, trip: Dictionary) -> bool:
 				if k.has("order"):
 					_drive_off(w, trip, entrance, unit, k.order)   # B-219
 	return true
+
+
+## B-229 (A53, A56): during the work stage of a turn-back the cargo falls to what the pallets show (portal_view `shown`) and the difference goes into
+## this bunker's Storage in the same tick, so stock + cargo is whole every tick and the deck and the stock agree. The last work tick leaves 0 aboard.
+static func _turn_back_step(w: SimWorld, trip: Dictionary, unit: Dictionary, k: Dictionary) -> void:
+	var span := maxi(1, int(k.until) - int(k.at))
+	var prog := clampi((w.tick - int(k.at)) * 1000 / span, 0, 1000)
+	var goods := goods_of(unit).duplicate()
+	var give := _goods_total(goods) - int(k.moved) * (1000 - prog) / 1000
+	if give <= 0:
+		return
+	var home := _portal_entrance(w, int(trip.portal))
+	var put := {}
+	for key in _sorted(goods):
+		var n := mini(give, int(goods[key]))
+		if n <= 0:
+			continue
+		give -= n
+		goods[key] = int(goods[key]) - n
+		if int(goods[key]) <= 0:
+			goods.erase(key)
+		put[key] = n
+	_set_cargo(w, trip, unit, goods, passenger_of(unit))
+	if home.is_empty() or int(home.owner) != int(unit.owner):
+		return
+	for key in _sorted(put):
+		SimWorld.Network13.Stock13.put(w, home, String(key), int(put[key]))
 
 
 ## B-154: is this carrier kneeling on a portal floor to load or unload (a move order is refused until it has risen)?

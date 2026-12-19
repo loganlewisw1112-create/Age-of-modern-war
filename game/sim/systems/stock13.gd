@@ -98,11 +98,16 @@ static func capacity(w: SimWorld, entrance: Dictionary, key: String) -> int:
 		if String(room.get("up13", {}).get("phase", "")) == "fit":
 			continue
 		if String(room.get("full13", "")) == "storage":
-			if not bool(room.get("off13", false)):
+			if not floor_off(room):
 				cap += CAP_FULL
 		else:
 			cap += CAP_SMALL
 	return cap
+
+
+## B-232 (A54): a full floor is switched off by off13 or by the G12 `room.enabled = false`. A room that is not a full floor is never "off" here (G12 unchanged).
+static func floor_off(room: Dictionary) -> bool:
+	return room.has("full13") and (bool(room.get("off13", false)) or not bool(room.get("enabled", true)))
 
 
 ## What side fid's located goods of `key` add up to: bunker stock, held stock and goods on its carriers' jobs
@@ -394,7 +399,7 @@ static func _loot_key(w: SimWorld, entrance: Dictionary, rec: Dictionary, raider
 static func staged(_w: SimWorld, entrance: Dictionary) -> bool:
 	for floor in entrance.get("understrike_floors", []):
 		var room: Dictionary = floor.get("room", {})
-		if String(room.get("full13", "")) == "storage" and not bool(room.get("off13", false)) and not room.has("up13") \
+		if String(room.get("full13", "")) == "storage" and not floor_off(room) and not room.has("up13") \
 				and U.sector_operational(floor):
 			return true
 	return false

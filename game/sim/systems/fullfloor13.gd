@@ -80,7 +80,7 @@ static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> Stri
 			var room: Dictionary = floor.get("room", {})
 			if not room.has("full13"):
 				return "Only a full floor can be switched off."
-			var off := bool(room.get("off13", false))
+			var off := Stock13.floor_off(room)
 			if bool(cmd.on) and not off:
 				return "This floor is already on."
 			if not bool(cmd.on) and off:
@@ -285,8 +285,7 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 			var room: Dictionary = floor.room
 			if bool(cmd.on):
 				room.erase("off13")
-				if String(room.type) == "storage":
-					room.erase("enabled")
+				room.erase("enabled")   # B-232: a full floor that G12 disabled comes back on too
 			else:
 				room.off13 = true
 				if String(room.type) == "storage":
@@ -416,7 +415,7 @@ static func bay_points(floor: Dictionary) -> Array:
 ## Repair rate in percent (D11): REPAIR_FULL on a full workshop that is switched on; 100 otherwise.
 static func repair_mult(floor: Dictionary) -> int:
 	var room: Dictionary = floor.get("room", {})
-	if String(room.get("full13", "")) == "workshop" and not bool(room.get("off13", false)):
+	if String(room.get("full13", "")) == "workshop" and not Stock13.floor_off(room):
 		return REPAIR_FULL
 	return 100
 
@@ -594,7 +593,7 @@ static func repair_floor(entrance: Dictionary, unit: Dictionary) -> Dictionary:
 		for floor in entrance.get("understrike_floors", []):
 			var room: Dictionary = floor.get("room", {})
 			if room.get("type") != "workshop" or int(room.get("remaining_ticks", 0)) > 0 or room.has("up13") \
-					or room.has("full13") != want_full or bool(room.get("off13", false)) or not U.sector_operational(floor):
+					or room.has("full13") != want_full or Stock13.floor_off(room) or not U.sector_operational(floor):
 				continue
 			if (floor.get("vehicles", []) as Array).has(unit):
 				return floor
@@ -715,7 +714,7 @@ static func hall_blocked(type: String) -> Array:
 static func look_state(floor: Dictionary, w: SimWorld = null, entrance: Dictionary = {}) -> String:
 	if floor.has("raid") or floor.has("occupied_by") or int(floor.get("repair_ticks", 0)) > 0:
 		return "emergency"
-	if bool(floor.get("room", {}).get("off13", false)):
+	if Stock13.floor_off(floor.get("room", {})):
 		return "shutdown"
 	if w != null and not entrance.is_empty() and not U.bunker_has_power(w, entrance):
 		return "shutdown"

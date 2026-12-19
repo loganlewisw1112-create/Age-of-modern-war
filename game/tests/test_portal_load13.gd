@@ -419,3 +419,42 @@ func test_a_mixed_selection_with_a_kneeling_carrier_is_refused_as_a_whole() -> v
 	var free: Dictionary = Floor11.find_unit(s.a, int(other.id))
 	check(not free.has("uorder"), "the whole order was dropped: the free unit got no hold either")
 	check(bool(res.ok), "the command was accepted into the queue and rejected on its tick, like every other G12 refusal")
+
+
+## B-229 (A53, A56): on a turn-back the Storage gets the crates as they come off the deck, not all at the start of the work stage.
+func test_turn_back_stock_and_deck_move_together() -> void:
+	var w := _world()
+	var s := _job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	_run(w, s, func(t): return String(t.phase) == "in_link" and int(t.pos) > 2000 and int(t.pos) < LENGTH * 1000 - 2000)
+	check_eq(Links13.cut(w, int(s.lid), "cave_in"), "", "a cave-in ahead")
+	_run(w, s, func(t): return t.has("kneel") and String(t.kneel.op) == "unload" and String(t.kneel.stage) == "work", 6000)
+	var work_ticks := 0
+	var first_stock := -1
+	var mismatches := []
+	var stocks := []
+	for i in 3000:
+		var t := _trip(w, s)
+		if t.is_empty() or not t.has("kneel") or String(t.kneel.stage) != "work":
+			break
+		var v := Trips13.portal_view(w, t)
+		var stock := Stock13.stock_of(w, s.a, "fuel")
+		if first_stock < 0:
+			first_stock = stock
+		stocks.append(stock)
+		if int(v.cargo) != int(v.shown) or stock + int(v.cargo) != HAVE:
+			mismatches.append("tick %d stock %d cargo %d shown %d" % [w.tick, stock, int(v.cargo), int(v.shown)])
+		work_ticks += 1
+		w.step()
+	check(work_ticks > 10, "the work stage runs for a while (%d ticks)" % work_ticks)
+	check_eq(mismatches.slice(0, 3), [], "B-229: cargo == shown and stock + cargo == %d on every work tick" % HAVE)
+	check(first_stock < HAVE, "B-229: stock is not all back at the start of the work stage (%d)" % first_stock)
+	var rising := true
+	for i in range(1, stocks.size()):
+		if int(stocks[i]) < int(stocks[i - 1]):
+			rising = false
+	check(rising and int(stocks[-1]) > int(stocks[0]), "B-229: stock climbs step by step")
+	_run(w, s, func(_t): return false, 4000)
+	check_eq(Stock13.stock_of(w, s.a, "fuel"), HAVE, "all of it is back in Bunker 1")
+	check(Trips13.goods_of(s.carrier).is_empty(), "the deck is empty")

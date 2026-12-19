@@ -541,3 +541,39 @@ func test_portal_cost_paid_through_spend_at() -> void:
 	check_eq(before.timber - _ledger(w).timber, 100, "100 timber off the ledger once")
 	check_eq(Stock13.stock_of(w, e, "timber"), 0, "the bunker's 60 paid first")
 	check_eq(Stock13.check(w), [] as Array[String], "invariant L")
+
+
+## B-232 (A54): on a full floor the G12 `room.enabled = false` counts as switched off, like off13; a small room keeps G12 behaviour.
+func test_g12_disabled_full_floor_is_off() -> void:
+	var w := _world()
+	var e := _entrance(w)
+	if not check(not e.is_empty(), "a bunker site"):
+		return
+	var b3: Dictionary = _room(w, e.understrike_floors[2], "storage")
+	check(Stock13.capacity(w, e, "ore") > 0, "small Storage on: capacity")
+	b3.room.enabled = false
+	check(not Stock13.floor_off(b3.room), "a small room is never off through floor_off (G12 unchanged)")
+	b3.room.enabled = true
+	b3.room.full13 = "storage"
+	var on_cap := Stock13.capacity(w, e, "ore")
+	check(on_cap > 0 and Stock13.staged(w, e), "full Storage on: capacity and staging")
+	b3.room.enabled = false
+	check(Stock13.floor_off(b3.room), "enabled=false is off on a full floor")
+	check_eq(Stock13.capacity(w, e, "ore"), 0, "B-232: no capacity")
+	check(not Stock13.staged(w, e), "B-232: no staging")
+	check_eq(FullFloor13.look_state(b3, w, e), "shutdown", "B-232: shutdown look")
+	var off := _cmd(e, "network13_floor_switch", b3, {"on": false})
+	var on := _cmd(e, "network13_floor_switch", b3, {"on": true})
+	check_eq(w.preview_command(off), "This floor is already off.", "B-232: already off")
+	check_eq(w.preview_command(on), "", "B-232: switch on accepted")
+	do_cmd(w, 0, on)
+	check(not b3.room.has("enabled") and not b3.room.has("off13"), "switched on: both flags clear")
+	check_eq(Stock13.capacity(w, e, "ore"), on_cap, "capacity back")
+	b3.room.type = "workshop"
+	b3.room.full13 = "workshop"
+	check_eq(FullFloor13.repair_mult(b3), FullFloor13.REPAIR_FULL, "full workshop on: repair multiplier")
+	b3.room.enabled = false
+	check_eq(FullFloor13.repair_mult(b3), 100, "B-232: a disabled full workshop has no bonus")
+	b3.room.erase("full13")
+	b3.room.enabled = true
+	check_eq(FullFloor13.repair_mult(b3), 100, "a small workshop: 100")
