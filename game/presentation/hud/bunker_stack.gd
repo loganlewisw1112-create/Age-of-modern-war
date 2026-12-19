@@ -177,7 +177,7 @@ func _draw() -> void:
 			name = "Building " + name
 		var vehicles: int = floor.get("vehicles", []).size()
 		var troops := Understrike11.infantry_on_floor(entrance, int(floor.id)).size()
-		var line := "%d/%d bays" % [vehicles, Floor11.vehicle_capacity(floor)]
+		var line := bays_text(floor)
 		if troops > 0:
 			line += " · %d troops" % troops
 		if hostile:
@@ -274,7 +274,7 @@ func _draw_row_compact(row: Rect2, index: int, name: String, vehicles: int, troo
 	var isz := minf(row.size.y - 1.0, 10.0)
 	if icon != null:
 		draw_texture_rect(icon, Rect2(row.position + Vector2(27, (row.size.y - isz) * 0.5), Vector2(isz, isz)), false)
-	var info := "%d/%d" % [vehicles, Floor11.vehicle_capacity(floor)] + (" %dt" % troops if troops > 0 else "")
+	var info := bays_text(floor, true) + (" %dt" % troops if troops > 0 else "")
 	if hostile:
 		info = "RAID" if floor.has("raid") else "OCCUPIED"
 	var iw := _font().get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
@@ -356,3 +356,11 @@ func _get_tooltip(at_position: Vector2) -> String:
 	if h.has("page"):
 		return "More bunkers."
 	return ""
+
+
+## B-245: bays taken (parked vehicles by their bay size, plus bays held for arriving ones) over the floor's vehicle spaces: the
+## same sum the move order's "free vehicle bays" refusal uses (a Leviathan takes two).
+static func bays_text(floor: Dictionary, bare := false) -> String:
+	var taken: int = Understrike11.bays_used(floor) + Floor11.reserved_bays(floor)
+	var text := "%d/%d" % [taken, Floor11.vehicle_capacity(floor)]
+	return text if bare else text + " bays"

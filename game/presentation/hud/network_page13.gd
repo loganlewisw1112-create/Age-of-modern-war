@@ -190,7 +190,7 @@ static func _trip_row(w: SimWorld, net: Dictionary, t: Dictionary) -> Dictionary
 	if String(t.reason) != "":
 		parts.append(String(t.reason))
 	var trip: Dictionary = net.trips.get(int(t.id), {})
-	return {"kind": "trip", "id": int(t.id), "text": " · ".join(parts), "title": "%s -> %s" % [t.unit_name, t.to_name],
+	return {"kind": "trip", "id": int(t.id), "reason": String(t.reason), "text": " · ".join(parts), "title": "%s -> %s" % [t.unit_name, t.to_name],
 		"sub": " · ".join(parts.slice(1)), "tip": "Stop the trip.", "label": "Cancel Trip",
 		"short": "%s > %s, %s" % [short_unit(String(t.unit_name)), Switcher13.label_of(String(t.to_name)), short_phase(t)],
 		"cmd": {"type": "network13_cancel_trip", "building_id": Network13.cancel_via(w, trip) if not trip.is_empty() else -1, "trip_id": int(t.id)}}
@@ -286,6 +286,8 @@ static func _row_button(hud, e: Dictionary, r: Dictionary, key: String) -> void:
 	if r.kind != "bunker" and r.kind != "order" and r.kind != "shipment":
 		title = String(r.label) if String(r.label) != "" else String(r.title)
 		sub = String(r.short)
+		if r.kind == "trip" and String(r.get("reason", "")) != "":   # B-244: a held carrier's reason sits under the row, not only in an alert
+			sub += "\n" + String(r.reason)
 		if String(r.label) == "" and r.kind == "link":
 			sub = sub.get_slice(": ", 1)
 		tip = (tip + "\n" if tip != "" else "") + String(r.text)

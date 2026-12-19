@@ -124,3 +124,48 @@ func test_b232_reach_a_disabled_full_workshop_does_not_repair() -> void:
 	for i in 120:
 		w.step()
 	check(float(tank.hp) > before, "and repairs once enabled again (%.2f)" % float(tank.hp))
+
+
+# ---------------------------------------------------------------- B-244 / B-245 (fix round 17)
+const Stack = preload("res://presentation/hud/bunker_stack.gd")
+
+
+func test_b244_a_held_trip_shows_its_reason_on_the_network_row() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var b: Dictionary = s.bunkers[1]
+	var net: Dictionary = w.sys_state.network13
+	var why := "Waiting: a parked MB-10 Leviathan covers the lift landing."
+	net.trips[800] = {"id": 800, "owner": 0, "kind": "carrier", "unit_id": 900, "from": int(a.id), "to": int(b.id), "route": [int(s.link)], "leg": 0,
+		"portal": int(s.portals[0]), "phase": "held", "pos": 5000, "dir": 1, "step": 20, "wait_until": 0, "reserve": {}, "reason": why, "unit": {"id": 900, "def": Freight13.CARRIER}}
+	var hud: Object = o._hud(w, a, "network")
+	var rec: Dictionary = o._find(hud, "Cancel Trip")
+	check(not rec.is_empty(), "the trip row is on the Network page")
+	check(String(rec.btn.text).contains(why), "B-244: the held trip's reason is on the row: %s" % String(rec.btn.text).replace("\n", " | "))
+	net.trips[800].reason = ""
+	o._redo(hud, a)
+	rec = o._find(hud, "Cancel Trip")
+	check(not String(rec.btn.text).contains("Waiting"), "no reason, no extra line: %s" % String(rec.btn.text).replace("\n", " | "))
+	o._free(hud)
+
+
+func test_b245_the_stack_bay_count_and_the_move_refusal_agree() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var hall: Dictionary = a.understrike_floors[0]
+	check_eq(Stack.bays_text(hall), "0/2 bays", "an empty hall: 0 of 2")
+	var levi: Dictionary = o._park(w, a, "a_mb_leviathan", 0)
+	var ifv: Dictionary = o._park(w, a, "ifv", 1)
+	check_eq(Stack.bays_text(hall), "2/2 bays", "B-245: one Leviathan takes two bays, the stack says 2/2 (not 1/2): %s" % Stack.bays_text(hall))
+	var cmd := {"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(ifv.id)], "order": "move",
+		"floor_id": int(hall.id), "target_x": 9.5, "target_y": 0.3}
+	check_eq(w.preview_command(cmd), "B1 has 0 free vehicle bays.", "a full hall refuses the move, and the stack shows it full")
+	(hall.vehicles as Array).erase(levi)
+	check_eq(Stack.bays_text(hall), "0/2 bays", "Leviathan gone: 0/2")
+	check_eq(w.preview_command(cmd), "", "and the move is accepted")
+	hall.net13_reserved = {5: 1}
+	check_eq(Stack.bays_text(hall), "1/2 bays", "a bay held for an arriving vehicle counts as taken")
