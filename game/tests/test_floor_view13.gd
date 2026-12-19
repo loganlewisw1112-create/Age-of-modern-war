@@ -324,13 +324,168 @@ func test_deck_frame_follows_the_sims_view_fields() -> void:
 	var ri: Array = clips.rise.frames
 	check_eq(FFV.deck_frame({"stage": "rise", "shown": 0, "progress": 0}), String(ri[0]), "rise starts at the kneeled frame")
 	check_eq(FFV.deck_frame({"stage": "rise", "shown": 0, "progress": 1000}), String(ri[ri.size() - 1]), "rise ends at the standing frame")
-	check_eq(FFV.deck_frame({"stage": "rise", "shown": 6, "progress": 500}), "goods_travel", "a loaded deck rises strapped, not empty")
-	check_eq(FFV.deck_frame({"stage": "kneel", "shown": 6, "progress": 0}), "goods_travel", "an unload starts with the goods still aboard")
-	check_eq(FFV.deck_frame({"stage": "kneel", "shown": 0, "cargo": 250, "progress": 0}), "goods_travel", "an unload kneel: the sim shows 0 but the deck holds 250: strapped goods, not a bare bed")
+	# B-163: with goods aboard, kneel / rise play the loaded clip of the deck's pallet step (kneel_goods_<p> / rise_goods_<p>), never the bare bed
+	# and never the standing goods_travel frame while the body is going down or up
+	check_eq(FFV.deck_frame({"stage": "rise", "shown": 250, "cargo": 250, "capacity": 450, "progress": 0}), _dkf(clips, "rise_goods_4", 0), "a loaded deck (250 of 450: step 4) starts its rise kneeled, with its pallets")
+	check_eq(FFV.deck_frame({"stage": "rise", "shown": 250, "cargo": 250, "capacity": 450, "progress": 999}), _dkf(clips, "rise_goods_4", 3), "and ends it standing, with its pallets")
+	check_eq(FFV.deck_frame({"stage": "kneel", "shown": 450, "capacity": 450, "progress": 0}), _dkf(clips, "kneel_goods_6", 0), "an unload starts standing with the goods still aboard (step 6)")
+	check_eq(FFV.deck_frame({"stage": "kneel", "shown": 0, "cargo": 250, "capacity": 450, "progress": 600}), _dkf(clips, "kneel_goods_4", 2), "an unload kneel: the sim shows 0 but the deck holds 250: the loaded kneel at step 4, not a bare bed")
+	for p in range(1, 7):
+		check_eq(clips.get("kneel_goods_%d" % p, {}).get("frames", []), ["kneel_goods_%d_0" % p, "kneel_goods_%d_1" % p, "kneel_goods_%d_2" % p, "kneel_goods_%d_3" % p], "manifest clip kneel_goods_%d" % p)
+		var back: Array = (clips.get("kneel_goods_%d" % p, {}).get("frames", []) as Array).duplicate()
+		back.reverse()
+		check_eq(clips.get("rise_goods_%d" % p, {}).get("frames", []), back, "manifest clip rise_goods_%d plays kneel_goods_%d backwards" % [p, p])
 	check_eq(FFV.deck_frame({"stage": "kneel", "shown": 0, "cargo": 0, "progress": 0}), String(kn[0]), "a load kneel with nothing aboard: the kneel clip")
 	check_eq(FFV.deck_frame({}, 40), "goods_travel", "off the portal, goods aboard: never a bare bed")
 	check_eq(FFV.deck_frame({}, 0), "", "empty and not at the portal: the body is left alone")
 	check(FFV.carrier_states() != null and FFV.state_pic("kneel_0", 2) != null and FFV.state_pic("nope", 2) == null, "the states sheet loads, a frame is its own texture")
+
+
+func _dkf(clips: Dictionary, clip: String, i: int) -> String:
+	var f: Array = clips.get(clip, {}).get("frames", [])
+	return String(f[i]) if i < f.size() else "<no clip %s>" % clip
+
+
+# ---------------------------------------------------------------- B-163: the deck walked tick by tick through the sim's own kneels
+const DK_LINKS = preload("res://sim/systems/links13.gd")
+const DK_TRIPS = preload("res://sim/systems/trips13.gd")
+const DK_STOCK = preload("res://sim/systems/stock13.gd")
+const DK_WANT := 250
+const DK_HAVE := 300
+
+
+## Bunkers A and B joined by one open link, an empty carrier in A's bay, DK_HAVE fuel in A's Storage, a job A -> B for DK_WANT of it
+## (the same fixture as test_portal_load13).
+func _dk_job(w: SimWorld, want := DK_WANT, have := DK_HAVE) -> Dictionary:
+	w.factions[0].stock["fuel"] = 5000
+	var a := _entrance(w)
+	var b := _entrance(w)
+	if a.is_empty() or b.is_empty():
+		return {}
+	for e in [a, b]:
+		e.understrike_floors[2].room = {"id": w._new_id(), "type": "storage", "remaining_ticks": 0}
+		if have > DK_STOCK.CAP_SMALL:   # a full load needs a full Storage
+			e.understrike_floors[2].room.full13 = "storage"
+		e.understrike_floors[0].vehicles = []
+	var pa := DK_LINKS.build_portal_now(w, a, a.understrike_floors[0], 3)
+	var pb := DK_LINKS.build_portal_now(w, b, b.understrike_floors[0], 3)
+	if pa < 0 or pb < 0:
+		return {}
+	var net: Dictionary = w.sys_state.network13
+	var lid := w._new_id()
+	var cells: Array = []
+	for i in 21:
+		cells.append(Vector2i(i, 0))
+	net.links[lid] = {"id": lid, "a": mini(pa, pb), "b": maxi(pa, pb), "route": cells, "length": 20, "state": "open", "hp": 800, "max_hp": 800, "lined": false}
+	net.portals[pa].link = lid
+	net.portals[pb].link = lid
+	var carrier := Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "a_g13_carrier")
+	if carrier.is_empty() or DK_STOCK.put(w, a, "fuel", have) != have:
+		return {}
+	var ship := {"id": w._new_id(), "owner": 0, "order": -1, "from": int(a.id), "to": int(b.id), "carrier": int(carrier.id), "trip": -1,
+		"state": "assigned", "goods": {}, "want": {"fuel": want}, "ticks": 0, "reason": ""}
+	if DK_TRIPS.start_carrier(w, ship) != "":
+		return {}
+	net.shipments = {int(ship.id): ship}
+	return {"lid": lid, "carrier": carrier, "ship": ship}
+
+
+## Body height (0 standing .. 3 kneeled, the kneel clip's frame) and deck step (0 bare .. 6, the pallets clip's step) of a whole-carrier frame.
+func _dk_pose(frame: String) -> Vector2i:
+	if frame == "":
+		return Vector2i(0, 0)
+	if frame == "goods_travel":
+		return Vector2i(0, 6)
+	if frame.begins_with("towers_") or frame.begins_with("ramp_"):   # B-201: the kneeled bed with the doors moving, no goods
+		return Vector2i(3, 0)
+	if frame.begins_with("pallets_"):
+		return Vector2i(3, int(frame.substr(8)))
+	if frame.begins_with("kneel_goods_"):
+		var p := frame.split("_")
+		return Vector2i(int(p[3]), int(p[2]))
+	if frame.begins_with("kneel_"):
+		return Vector2i(int(frame.substr(6)), 0)
+	return Vector2i(-99, -99)
+
+
+## Steps the sim until `done` (a Callable taking the trip) or the trip ends; one record per tick the carrier kneels at a portal:
+## {tick, op, stage, frame, pose}, the frame being exactly what the view draws (FFV.deck_frame of Trips13.portal_view and the cargo).
+func _dk_walk(w: SimWorld, s: Dictionary, done: Callable, limit: int) -> Array:
+	var out: Array = []
+	for i in limit:
+		w.step()
+		var t: Dictionary = w.sys_state.network13.trips.get(int(s.ship.trip), {})
+		if t.is_empty():
+			break
+		if t.has("kneel"):
+			var cargo := 0
+			for g in DK_TRIPS.goods_of(s.carrier).values():
+				cargo += int(g)
+			var f := FFV.deck_frame(DK_TRIPS.portal_view(w, t), cargo)
+			out.append({"tick": w.tick, "op": String(t.kneel.op), "stage": String(t.kneel.stage), "frame": f, "pose": _dk_pose(f)})
+		if done.call(t):
+			break
+	return out
+
+
+## Every pair of consecutive ticks of one kneel moves the body at most one kneel frame and the deck at most one pallet step; every frame is a real
+## states-sheet frame; each kneel starts and ends standing and touches the kneeled pose. Returns the "op:stage" order seen.
+func _dk_check(rec: Array, what: String) -> Array:
+	var jumps: Array = []
+	var unknown: Array = []
+	var order: Array = []
+	for i in rec.size():
+		var r: Dictionary = rec[i]
+		var key := "%s:%s" % [r.op, r.stage]
+		if order.is_empty() or order[-1] != key:
+			order.append(key)
+		if String(r.frame) != "" and FFV.state_pic(String(r.frame), 2) == null:
+			unknown.append("tick %d %s" % [r.tick, r.frame])
+		if i > 0 and int(rec[i - 1].tick) == int(r.tick) - 1:
+			var a: Vector2i = rec[i - 1].pose
+			var b: Vector2i = r.pose
+			if absi(b.x - a.x) > 1 or absi(b.y - a.y) > 1:
+				jumps.append("tick %d %s: %s %s -> %s %s" % [r.tick, key, rec[i - 1].frame, str(a), r.frame, str(b)])
+	check_eq(jumps, [], "%s: body height and deck step never jump between two ticks" % what)
+	check_eq(unknown, [], "%s: every deck frame is drawn from the states sheet" % what)
+	for op in ["load", "unload"]:
+		var mine := rec.filter(func(r): return String(r.op) == op)
+		if mine.is_empty():
+			continue
+		check_eq((mine[0].pose as Vector2i).x, 0, "%s: the %s kneel starts standing" % [what, op])
+		check_eq((mine[-1].pose as Vector2i).x, 0, "%s: the %s rise ends standing" % [what, op])
+		check(mine.any(func(r): return (r.pose as Vector2i).x == 3), "%s: the %s goes down to the kneeled pose" % [what, op])
+	return order
+
+
+func test_b163_deck_is_continuous_through_a_full_load_and_unload() -> void:
+	var w := make_world({"network13": true})
+	var s := _dk_job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var rec := _dk_walk(w, s, func(_t): return false, 4000)
+	var order := _dk_check(rec, "load at A, unload at B")
+	check_eq(order, ["load:kneel", "load:work", "load:rise", "unload:kneel", "unload:work", "unload:rise"], "both kneels walked")
+	var cap := FFV.pallet_step_of(DK_WANT, SimWorld.Network13.Freight13.load_max())
+	var rise := rec.filter(func(r): return String(r.op) == "load" and String(r.stage) == "rise")
+	var kneel := rec.filter(func(r): return String(r.op) == "unload" and String(r.stage) == "kneel")
+	check(not rise.is_empty() and rise.all(func(r): return (r.pose as Vector2i).y == cap), "the loaded rise shows the %d goods at step %d on every tick" % [DK_WANT, cap])
+	check(not kneel.is_empty() and kneel.all(func(r): return (r.pose as Vector2i).y == cap), "the unload kneel shows the %d goods at step %d on every tick" % [DK_WANT, cap])
+
+
+func test_b163_deck_is_continuous_through_a_turn_back_unload() -> void:
+	var w := make_world({"network13": true})
+	var s := _dk_job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	_dk_walk(w, s, func(t): return String(t.phase) == "in_link" and int(t.pos) > 2000 and int(t.pos) < 18000, 3000)
+	if not check_eq(DK_LINKS.cut(w, int(s.lid), "cave_in"), "", "a cave-in ahead"):
+		return
+	var rec := _dk_walk(w, s, func(_t): return false, 6000)
+	var order := _dk_check(rec, "turn-back unload at A")
+	check_eq(order, ["unload:kneel", "unload:work", "unload:rise"], "the turned-back carrier kneels, unloads and rises")
+	var kneel := rec.filter(func(r): return String(r.stage) == "kneel")
+	check(not kneel.is_empty() and kneel.all(func(r): return (r.pose as Vector2i).y > 0), "the turn-back kneel goes down with the goods aboard")
 
 
 func test_bays_come_from_bay_points() -> void:
@@ -575,3 +730,130 @@ func test_sealed_line_follows_the_full_floor_back_rooms() -> void:
 	var u2 := {"id": 9002, "ufp": back, "uorder": {"phase": "blocked", "floor_id": int(s.f.id) + 1}}
 	(s.f.vehicles as Array).append(u2)
 	check(not BunkerHud.activity(s.w, s.e, u2).begins_with("Sealed in"), "no lockdown: never sealed")
+
+
+# ---------------------------------------------------------------- B-200 / B-201: the whole trip, every tick, and the towers and ramp clips
+## Like _dk_walk, but one record for EVERY tick (off the portal too), the frame being what the view draws: view_fields at a kneel, {} elsewhere,
+## with the goods aboard and the deck's capacity. `op` / `stage` are "" off the portal; `span` is the kneel stage's ticks.
+func _dk_walk_all(w: SimWorld, s: Dictionary, done: Callable, limit: int) -> Array:
+	var out: Array = []
+	var cap: int = SimWorld.Network13.Freight13.load_max()
+	for i in limit:
+		w.step()
+		var t: Dictionary = w.sys_state.network13.trips.get(int(s.ship.trip), {})
+		if t.is_empty():
+			break
+		var cargo := 0
+		for g in DK_TRIPS.goods_of(s.carrier).values():
+			cargo += int(g)
+		var v: Dictionary = FFV.view_fields(w, t) if t.has("kneel") else {}
+		var f := FFV.deck_frame(v, cargo, cap)
+		out.append({"tick": w.tick, "op": String(v.get("op", "")), "stage": String(v.get("stage", "")), "span": int(v.get("span", 0)), "frame": f, "pose": _dk_pose(f)})
+		if done.call(t):
+			break
+	return out
+
+
+## Every pair of consecutive ticks moves the body at most one kneel frame and the deck at most one pallet step, off the portal and across its edge.
+func _dk_edges(rec: Array, what: String) -> void:
+	var jumps: Array = []
+	for i in range(1, rec.size()):
+		var a: Vector2i = rec[i - 1].pose
+		var b: Vector2i = rec[i].pose
+		if int(rec[i - 1].tick) == int(rec[i].tick) - 1 and (absi(b.x - a.x) > 1 or absi(b.y - a.y) > 1):
+			jumps.append("tick %d %s:%s: %s %s -> %s %s" % [rec[i].tick, rec[i].op, rec[i].stage, rec[i - 1].frame, str(a), rec[i].frame, str(b)])
+	check_eq(jumps, [], "%s: body height and deck step never jump between two ticks, edge of the portal included" % what)
+	var unknown := rec.filter(func(r): return String(r.frame) != "" and FFV.state_pic(String(r.frame), 2) == null)
+	check_eq(unknown.size(), 0, "%s: every frame drawn is a real states-sheet frame" % what)
+
+
+## The frames of the door clips seen in one kneel's work stage, in order, each once per run of ticks, with how many ticks each was held.
+func _dk_doors(rec: Array, op: String) -> Array:
+	var seen: Array = []
+	for r in rec:
+		if String(r.op) != op or String(r.stage) != "work":
+			continue
+		var f := String(r.frame)
+		if not (f.begins_with("towers_") or f.begins_with("ramp_")):
+			continue
+		if not seen.is_empty() and seen[-1].frame == f:
+			seen[-1].ticks = int(seen[-1].ticks) + 1
+		else:
+			seen.append({"frame": f, "ticks": 1})
+	return seen
+
+
+func test_b200_partial_load_off_the_portal_is_its_standing_loaded_frame() -> void:
+	var clips: Dictionary = FFV.carrier_entry().get("clips", {})
+	check_eq(FFV.deck_frame({}, 250, 450), _dkf(clips, "kneel_goods_4", 0), "250 of 450 off the portal: kneel_goods_4_0, the frame its rise ends on")
+	check_eq(FFV.deck_frame({}, 250, 450), _dkf(clips, "rise_goods_4", 3), "and that is the last frame of rise_goods_4")
+	check_eq(FFV.deck_frame({}, 1, 450), _dkf(clips, "kneel_goods_1", 0), "1 of 450: step 1")
+	check_eq(FFV.deck_frame({}, 449, 450), _dkf(clips, "kneel_goods_6", 0), "449 of 450: step 6, still not full")
+	check_eq(FFV.deck_frame({}, 450, 450), "goods_travel", "a full load stays goods_travel")
+	check_eq(FFV.deck_frame({}, 250, 0), "goods_travel", "capacity unknown: goods_travel as before")
+	check_eq(FFV.deck_frame({}, 0, 450), "", "empty off the portal: the body is left alone")
+
+
+func test_b200_partial_load_is_continuous_from_approach_through_the_portal_to_travel() -> void:
+	var w := make_world({"network13": true})
+	var s := _dk_job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var rec := _dk_walk_all(w, s, func(t): return String(t.phase) == "in_link" and int(t.pos) > 2000, 3000)
+	_dk_edges(rec, "partial load, approach to travel")
+	check(rec.any(func(r): return String(r.op) == "load"), "the walk went through the load")
+	var travel := rec.filter(func(r): return String(r.op) == "")
+	var step := FFV.pallet_step_of(DK_WANT, SimWorld.Network13.Freight13.load_max())
+	check(not travel.is_empty() and (travel[-1].pose as Vector2i).y == step, "travelling with %d goods shows deck step %d, the step the rise ended on" % [DK_WANT, step])
+	var doors := _dk_doors(rec, "load")
+	check_eq(doors.map(func(d): return d.frame), ["towers_0", "towers_1", "towers_2", "towers_3", "ramp_a_0", "ramp_a_1", "ramp_a_2", "ramp_a_3"], "the load opens: towers down, then ramp A, in order, every frame once")
+	check(doors.all(func(d): return int(d.ticks) >= 3 and int(d.ticks) <= 4), "each door frame is held 3 or 4 ticks (6 Hz at 20 ticks a second): %s" % str(doors.map(func(d): return d.ticks)))
+
+
+func test_b200_full_unload_from_travel_to_the_portal_is_continuous() -> void:
+	var w := make_world({"network13": true})
+	var s := _dk_job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var rec := _dk_walk_all(w, s, func(_t): return false, 4000)
+	var from := 0
+	for i in rec.size():
+		if String(rec[i].op) == "load" and String(rec[i].stage) == "rise":
+			from = i
+	_dk_edges(rec.slice(from), "travel to the unload at B")
+	check(rec.slice(from).any(func(r): return String(r.op) == "unload"), "the walk reached the unload")
+	var doors := _dk_doors(rec, "unload")
+	check_eq(doors.map(func(d): return d.frame), ["ramp_a_3", "ramp_a_2", "ramp_a_1", "ramp_a_0", "towers_3", "towers_2", "towers_1", "towers_0"], "the unload closes before the rise: ramp A up, then towers up, in order")
+	check(doors.all(func(d): return int(d.ticks) >= 3 and int(d.ticks) <= 4), "each door frame is held 3 or 4 ticks: %s" % str(doors.map(func(d): return d.ticks)))
+	var last: Dictionary = {}
+	for r in rec:
+		if String(r.op) == "unload" and String(r.stage) == "work":
+			last = r
+	check_eq(String(last.get("frame", "")).begins_with("towers_"), true, "the unload work ends on the last towers frame, the kneeled bed the rise starts from")
+
+
+func test_b200_full_load_stays_goods_travel_and_is_continuous() -> void:
+	var w := make_world({"network13": true})
+	var cap: int = SimWorld.Network13.Freight13.load_max()
+	var s := _dk_job(w, cap, cap + 50)
+	if not check(not s.is_empty(), "fixture (a full load of %d)" % cap):
+		return
+	var rec := _dk_walk_all(w, s, func(t): return String(t.phase) == "in_link" and int(t.pos) > 2000, 3000)
+	_dk_edges(rec, "full load, approach to travel")
+	var travel := rec.filter(func(r): return String(r.op) == "")
+	check(not travel.is_empty() and String(travel[-1].frame) == "goods_travel", "a full deck travels as goods_travel")
+
+
+func test_b200_turn_back_is_continuous_tick_by_tick() -> void:
+	var w := make_world({"network13": true})
+	var s := _dk_job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var pre := _dk_walk_all(w, s, func(t): return String(t.phase) == "in_link" and int(t.pos) > 2000 and int(t.pos) < 18000, 3000)
+	if not check_eq(DK_LINKS.cut(w, int(s.lid), "cave_in"), "", "a cave-in ahead"):
+		return
+	var rec := pre.slice(maxi(0, pre.size() - 3)) + _dk_walk_all(w, s, func(_t): return false, 6000)
+	_dk_edges(rec, "turn-back")
+	check(rec.any(func(r): return String(r.op) == "unload"), "the turned-back carrier unloads at the portal")
+	var doors := _dk_doors(rec, "unload")
+	check_eq(doors.map(func(d): return d.frame), ["ramp_a_3", "ramp_a_2", "ramp_a_1", "ramp_a_0", "towers_3", "towers_2", "towers_1", "towers_0"], "the turn-back unload closes ramp then towers before the rise")

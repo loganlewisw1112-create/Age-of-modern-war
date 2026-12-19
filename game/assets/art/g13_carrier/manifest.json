@@ -196,6 +196,78 @@
           "loop": false,
           "sheet": "states"
         },
+        "kneel_goods_1": {
+          "frames": [
+            "kneel_goods_1_0",
+            "kneel_goods_1_1",
+            "kneel_goods_1_2",
+            "kneel_goods_1_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "kneel_goods_2": {
+          "frames": [
+            "kneel_goods_2_0",
+            "kneel_goods_2_1",
+            "kneel_goods_2_2",
+            "kneel_goods_2_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "kneel_goods_3": {
+          "frames": [
+            "kneel_goods_3_0",
+            "kneel_goods_3_1",
+            "kneel_goods_3_2",
+            "kneel_goods_3_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "kneel_goods_4": {
+          "frames": [
+            "kneel_goods_4_0",
+            "kneel_goods_4_1",
+            "kneel_goods_4_2",
+            "kneel_goods_4_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "kneel_goods_5": {
+          "frames": [
+            "kneel_goods_5_0",
+            "kneel_goods_5_1",
+            "kneel_goods_5_2",
+            "kneel_goods_5_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "kneel_goods_6": {
+          "frames": [
+            "kneel_goods_6_0",
+            "kneel_goods_6_1",
+            "kneel_goods_6_2",
+            "kneel_goods_6_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
+          "sheet": "states"
+        },
         "lamps_a": {
           "frames": [
             "lamps_a"
@@ -324,6 +396,78 @@
           ],
           "hz": 6.0,
           "loop": false,
+          "sheet": "states"
+        },
+        "rise_goods_1": {
+          "frames": [
+            "kneel_goods_1_3",
+            "kneel_goods_1_2",
+            "kneel_goods_1_1",
+            "kneel_goods_1_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "rise_goods_2": {
+          "frames": [
+            "kneel_goods_2_3",
+            "kneel_goods_2_2",
+            "kneel_goods_2_1",
+            "kneel_goods_2_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "rise_goods_3": {
+          "frames": [
+            "kneel_goods_3_3",
+            "kneel_goods_3_2",
+            "kneel_goods_3_1",
+            "kneel_goods_3_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "rise_goods_4": {
+          "frames": [
+            "kneel_goods_4_3",
+            "kneel_goods_4_2",
+            "kneel_goods_4_1",
+            "kneel_goods_4_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "rise_goods_5": {
+          "frames": [
+            "kneel_goods_5_3",
+            "kneel_goods_5_2",
+            "kneel_goods_5_1",
+            "kneel_goods_5_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "rise_goods_6": {
+          "frames": [
+            "kneel_goods_6_3",
+            "kneel_goods_6_2",
+            "kneel_goods_6_1",
+            "kneel_goods_6_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
           "sheet": "states"
         },
         "spin": {
@@ -3515,7 +3659,31 @@
             "damaged_light",
             "damaged_light_goods",
             "damaged_heavy",
-            "damaged_heavy_empty"
+            "damaged_heavy_empty",
+            "kneel_goods_1_0",
+            "kneel_goods_1_1",
+            "kneel_goods_1_2",
+            "kneel_goods_1_3",
+            "kneel_goods_2_0",
+            "kneel_goods_2_1",
+            "kneel_goods_2_2",
+            "kneel_goods_2_3",
+            "kneel_goods_3_0",
+            "kneel_goods_3_1",
+            "kneel_goods_3_2",
+            "kneel_goods_3_3",
+            "kneel_goods_4_0",
+            "kneel_goods_4_1",
+            "kneel_goods_4_2",
+            "kneel_goods_4_3",
+            "kneel_goods_5_0",
+            "kneel_goods_5_1",
+            "kneel_goods_5_2",
+            "kneel_goods_5_3",
+            "kneel_goods_6_0",
+            "kneel_goods_6_1",
+            "kneel_goods_6_2",
+            "kneel_goods_6_3"
           ],
           "hd": {
             "file": "units/a_g13_carrier_states@2x.png",

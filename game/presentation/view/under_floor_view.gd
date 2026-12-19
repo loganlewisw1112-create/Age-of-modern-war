@@ -2217,12 +2217,12 @@ func _deck13(slot: Dictionary, pics: Dictionary) -> String:
 	for id in net.get("trips", {}):
 		var trip: Dictionary = net.trips[id]
 		if int(trip.get("unit_id", -1)) == int(u.id) and trip.has("kneel"):
-			v = Trips13.portal_view(w, trip)
+			v = FFV.view_fields(w, trip)
 			break
 	var cargo := 0
 	for g in Trips13.goods_of(u).values():
 		cargo += int(g)
-	return FFV.deck_frame(v, cargo)
+	return FFV.deck_frame(v, cargo, SimWorld.Network13.Freight13.load_max())
 
 
 ## G13 (A42): a carrier with a vehicle aboard. Over the carrier's frame: the bed layer, the passenger's own sprite at the row's deck_anchor, the lash

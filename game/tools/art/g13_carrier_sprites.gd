@@ -4,7 +4,7 @@ extends SceneTree
 ## sheet (tools/art/g13_carrier_sheet.gd, docs/g13/carrier/). The passenger vehicle is never drawn here: the game draws it
 ## from its own sprite at deck_anchor. Two sheets of 8 facing rows: units/a_g13_carrier.png (idle, idle12, move12, turn)
 ## and units/a_g13_carrier_states.png (crab, spin, damage, kneel, towers, ramps, arms and chocks, lamps, pallets).
-##   godot --headless --path . -s tools/art/g13_carrier_sprites.gd -- --gen [--out=res://assets/art/g13_carrier/]
+##   godot --headless --path . -s tools/art/g13_carrier_sprites.gd -- --gen [--out=res://assets/art/g13_carrier/]   then -- --hd [--out=...] (same folder)
 ##   godot --headless --path . -s tools/art/g13_carrier_sprites.gd -- --diff=<log file>     (cells vs docs/g13/carrier/*.png)
 ##   godot --headless --path . -s tools/art/g13_carrier_sprites.gd -- --size=<log file>
 ##   godot --headless --path . -s tools/art/g13_carrier_sprites.gd -- --contact=<abs dir> [--apc-src=<dir>]
@@ -138,6 +138,12 @@ func _specs() -> Array:
 	s.append([st, "damaged_light_goods", _a({"dmg": 1, "load": "goods", "npal": 18, "clamp": 1.0, "stage": true})])
 	s.append([st, "damaged_heavy", _a({"dmg": 2, "load": "goods", "npal": 6, "rampA": 1.0, "tw": 1.0, "stage": true})])
 	s.append([st, "damaged_heavy_empty", _a({"dmg": 2, "rampA": 1.0, "tw": 1.0, "stage": true, "noshed": true})])      # nothing aboard, so no shed pallets
+	# B-163: kneel with goods aboard, one 4-frame clip per pallet step p (1..6, 3 pallets a step like pallets_<p>). The deck drop is kneel_0..3's own
+	# (zd 0.90 -> 0.80, towers up, ramps up); the pallets sit on the deck (model _load: zd + 0.02) so they go down and up with it, no slide, no float.
+	# kneel_goods_6_0 has goods_travel's parameters and kneel_goods_6_3 goods_strapped's. Appended after every older frame: their cells do not move.
+	for p in 6:
+		for i in 4:
+			s.append([st, "kneel_goods_%d_%d" % [p + 1, i], _a({"zd": 0.90 - 0.10 * i / 3.0, "load": "goods", "npal": 3 * (p + 1), "clamp": 1.0})])
 	return s
 
 
@@ -182,6 +188,14 @@ func _clips() -> Dictionary:
 	c["damaged_light_goods"] = {"sheet": "states", "frames": ["damaged_light_goods"], "hz": 0.0, "loop": false}
 	c["damaged_heavy"] = {"sheet": "states", "frames": ["damaged_heavy"], "hz": 0.0, "loop": false}
 	c["damaged_heavy_empty"] = {"sheet": "states", "frames": ["damaged_heavy_empty"], "hz": 0.0, "loop": false}
+	for p in 6:      # B-163: kneel / rise with pallets step p+1 aboard (the `pallets` clip's step), same timing as kneel / rise
+		var kf: Array = []
+		for i in 4:
+			kf.append("kneel_goods_%d_%d" % [p + 1, i])
+		c["kneel_goods_%d" % (p + 1)] = {"sheet": "states", "frames": kf, "hz": 6.0, "loop": false, "pallet_step": p + 1}
+		var rf := kf.duplicate()
+		rf.reverse()
+		c["rise_goods_%d" % (p + 1)] = {"sheet": "states", "frames": rf, "hz": 6.0, "loop": false, "pallet_step": p + 1}
 	return c
 
 
@@ -684,7 +698,7 @@ func _gen() -> void:
 
 # ------------------------------------------------------------------ HD12: the @2x sheets (run after --gen; same frames, same order, cell 2 fw x 2 fh)
 func _gen_hd() -> void:
-	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUT + "manifest.json"))
+	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_out + "manifest.json"))
 	var e: Dictionary = man.vehicles[UNIT]
 	var fw := int(e.fw)
 	var fh := int(e.fh)
@@ -692,7 +706,7 @@ func _gen_hd() -> void:
 	var ux := int(PIV.x) - int(o[0])
 	var uy := int(PIV.y) - int(o[1])
 	var crop := Rect2i(ux * HD_K, uy * HD_K, fw * HD_K, fh * HD_K)
-	var dir := ProjectSettings.globalize_path(OUT)
+	var dir := ProjectSettings.globalize_path(_out)
 	var sheets := {"main": [], "states": [], "layers": []}
 	for sp: Array in _specs():
 		(sheets[sp[0]] as Array).append(sp)

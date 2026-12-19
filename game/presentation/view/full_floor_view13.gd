@@ -6,6 +6,7 @@ extends RefCounted
 ## approved (else the G12 `_building` props stand). Also the carrier's passenger layers (A42): bed under, passenger, lash over, chains.
 
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 
 const DIR := "res://assets/art/g13_floor_%s/"
@@ -403,14 +404,26 @@ static func pallet_step_of(cargo: int, capacity: int) -> int:
 
 ## The whole-carrier frame to draw in place of the body, from the sim's view fields (Trips13.portal_view `v`, {} off the portal; `cargo` = goods aboard).
 ## At the portal: kneel / rise play the manifest clips over the stage's progress; the work stage shows the sim's own pallet_step (1..6 of the `pallets`
-## clip, the ramp down; 0 = the empty bed); a deck that still holds goods in kneel / rise stays strapped (`goods_travel`). Off the portal a deck with
+## clip, the ramp down; 0 = the empty bed); a deck that holds goods in kneel / rise plays kneel_goods_<p> / rise_goods_<p> (B-163). Off the portal a deck with
 ## goods is the strapped one. "" leaves the body alone. Never writes anything.
-static func deck_frame(v: Dictionary, cargo := 0) -> String:
+static func deck_frame(v: Dictionary, cargo := 0, capacity := 0) -> String:
 	var clips: Dictionary = carrier_entry().get("clips", {})
 	if v.is_empty():
-		return "goods_travel" if cargo > 0 else ""
+		if cargo <= 0:
+			return ""
+		# B-200: a partly loaded deck off the portal is the standing loaded frame of its pallet step (the same frame its kneel / rise ends on), so the
+		# deck never changes at the portal edge; a full load (or an unknown capacity) is the strapped goods_travel, as before.
+		if capacity > 0 and cargo < capacity:
+			var stand: Array = clips.get("kneel_goods_%d" % pallet_step_of(cargo, capacity), {}).get("frames", [])
+			if not stand.is_empty():
+				return String(stand[0])
+		return "goods_travel"
 	var stage := String(v.get("stage", ""))
 	var shown := int(v.get("shown", 0))
+	if stage == "work" and int(v.get("span", 0)) > 0 and int(v.get("moved", 0)) > 0:
+		var timed := _work_frame(v, clips, capacity)
+		if timed != "":
+			return timed
 	if stage == "work":
 		var pal: Array = clips.get("pallets", {}).get("frames", [])
 		# the pallets show the goods `shown` now (a load ramps up, an unload ramps down: the sim moves the goods in the first tick of the work stage, so
@@ -422,13 +435,58 @@ static func deck_frame(v: Dictionary, cargo := 0) -> String:
 		if step > 0 and step <= pal.size():
 			return String(pal[step - 1])
 		return "kneel_3"
-	if shown > 0 or int(v.get("cargo", cargo)) > 0:   # kneeling or rising with goods aboard: never a bare bed
-		return "goods_travel"
 	var names: Array = clips.get(stage, {}).get("frames", [])
+	var goods := shown if shown > 0 else int(v.get("cargo", cargo))
+	if goods > 0:   # B-163: kneeling or rising with goods aboard: the loaded clip of the deck's pallet step (the same body motion as kneel / rise)
+		var p := pallet_step_of(goods, int(v.get("capacity", 0)))
+		names = clips.get("%s_goods_%d" % [stage, p], {}).get("frames", [])
+		if names.is_empty():   # a manifest without loaded kneel frames: the strapped deck, never a bare bed (A56: not faked)
+			return "goods_travel"
 	if names.is_empty():
 		return ""
 	var t := clampf(float(v.get("progress", 0)) / 1000.0, 0.0, 1.0)
 	return String(names[clampi(int(floor(t * float(names.size()))), 0, names.size() - 1)])
+
+
+## B-201: the work stage of a kneel that moves goods (v.span = its ticks, v.moved = the goods it moves; both from view_fields). On an EMPTY deck the manifest
+## towers_down + ramp_a_down clips play first (a load) and ramp_a_up + towers_up last (an unload), at the clip's own rate (frames / hz in sim ticks;
+## squeezed to 35% of the stage each only when the stage is shorter). The pallets frames ramp over the rest of the stage, from `moved`, so they reach
+## the same step the kneel / rise frames hold at both ends. A deck with goods aboard has no door clip in the manifest, so it keeps the pallets frame.
+static func _work_frame(v: Dictionary, clips: Dictionary, capacity: int) -> String:
+	var down: Array = (clips.get("towers_down", {}).get("frames", []) as Array) + (clips.get("ramp_a_down", {}).get("frames", []) as Array)
+	var up: Array = (clips.get("ramp_a_up", {}).get("frames", []) as Array) + (clips.get("towers_up", {}).get("frames", []) as Array)
+	var pal: Array = clips.get("pallets", {}).get("frames", [])
+	if down.is_empty() or up.is_empty() or pal.is_empty():
+		return ""
+	var load := String(v.get("op", "")) == "load"
+	var span := float(int(v.span))
+	var moved := float(int(v.moved))
+	var hz := maxf(0.001, float(clips.get("towers_down", {}).get("hz", 6.0)))
+	var door := minf(float(down.size()) / hz * float(SimWorld.TICK_RATE), span * 0.35)
+	var t := clampf(float(v.get("progress", 0)) / 1000.0, 0.0, 1.0) * span
+	var cap := int(v.get("capacity", capacity))
+	var open_t := door if load else 0.0
+	var close_t := 0.0 if load else door
+	if t < open_t:
+		return String(down[mini(int(floor(t / open_t * float(down.size()))), down.size() - 1)])
+	if close_t > 0.0 and t >= span - close_t:
+		return String(up[mini(int(floor((t - (span - close_t)) / close_t * float(up.size()))), up.size() - 1)])
+	var q := clampf((t - open_t) / maxf(0.001, span - open_t - close_t), 0.0, 1.0)
+	var goods := moved * q if load else moved * (1.0 - q)
+	var step := 0 if goods <= 0.0 else (6 if cap <= 0 else clampi(int(ceil(6.0 * goods / float(cap) - 0.000001)), 1, 6))
+	if step == 0:
+		return String(down[down.size() - 1] if load else up[0])
+	return String(pal[step - 1])
+
+
+## What deck_frame reads at a kneeling carrier: the sim's portal_view plus the stage's length in ticks and the goods it moves (read-only; B-201).
+static func view_fields(w: SimWorld, trip: Dictionary) -> Dictionary:
+	var v: Dictionary = Trips13.portal_view(w, trip)
+	if not v.is_empty():
+		var k: Dictionary = trip.kneel
+		v["span"] = maxi(0, int(k.until) - int(k.at))
+		v["moved"] = int(k.get("moved", 0))
+	return v
 
 
 ## One state frame of a facing row, drawn at the carrier cell's top-left `origin`, scaled by k.
