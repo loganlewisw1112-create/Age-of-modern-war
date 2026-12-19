@@ -102,6 +102,9 @@ static func _link_row(w: SimWorld, net: Dictionary, fid: int, l: Dictionary) -> 
 			words += " (%s)" % String(l.pause)
 	elif state in ["blocked", "collapsed"] and String(l.reason) != "":
 		words += " (%s)" % String(l.reason)
+	var clearing: bool = state == "blocked" and (net.links.get(int(l.id), {}) as Dictionary).has("clear")
+	if clearing:
+		words = "reopening %d%%" % clear_percent(net.links[int(l.id)])
 	var parts: Array = ["%s - %s" % [l.a_name, l.b_name], "%d tiles" % int(l.length), words]
 	if state != "boring" and state != "severed":
 		parts.append("lined" if bool(l.lined) else "unlined")
@@ -112,6 +115,12 @@ static func _link_row(w: SimWorld, net: Dictionary, fid: int, l: Dictionary) -> 
 		"short": "%s: %s" % [link_tag(l), short_state(l)], "state": state}
 	var link: Dictionary = net.links.get(int(l.id), {})
 	var job: Dictionary = link.get("bore", {})
+	if clearing:   # B-220: crews are on it; the order is refused ("already clearing") so the button shows the reason, not a second Reopen offer
+		row.short = "%s: Reopening %d%%" % [link_tag(l), clear_percent(link)]
+		row.label = "Reopening"
+		row.tip = "Crews are clearing the cave-in: %d%% done. Nothing more to do." % clear_percent(link)
+		row.cmd = _end_cmd(w, net, fid, link, "network13_reopen_link", "")
+		return row
 	if state == "boring" and String(l.pause) != "":
 		row.label = "Resume Bore"
 		row.tip = "The Leviathan on this floor bores a link to the other bunker: %d tiles, %d ore a tile." % [int(l.length), bore_ore()]
@@ -367,6 +376,20 @@ static func line_ore() -> int:
 
 static func line_tip() -> String:
 	return "The Atlas on this floor lines the link: %d ore a tile. A lined link cannot collapse." % line_ore()
+
+
+## How far crews have cleared a blocked link, 0 to 99, from the sim's own link.clear.ticks (links13 counts it down from REOPEN_TICKS).
+static func clear_percent(link: Dictionary) -> int:
+	var total := maxi(1, int(Content13.rule("REOPEN_TICKS")))
+	return clampi((total - int(link.get("clear", {}).get("ticks", total))) * 100 / total, 0, 99)
+
+
+## True while crews clear any of the side's links: the "reopen it" advice would tell the player to do what they just did (B-220).
+static func _reopening(net: Dictionary) -> bool:
+	for id in net.links:
+		if (net.links[id] as Dictionary).has("clear"):
+			return true
+	return false
 
 
 static func clear_tip() -> String:
@@ -1203,7 +1226,7 @@ static func _freight_alert(w: SimWorld, net: Dictionary, ev: Dictionary, fid: in
 	match type:
 		"Network13OrderPlan":
 			var text := String(ev.get("text", ""))
-			if text == "":
+			if text == "" or (text.contains("No open link") and _reopening(net)):
 				return {"key": "plan:%d" % int(ev.order_id), "drop": true, "building_id": -1, "floor_id": -1}
 			return _out("plan:%d" % int(ev.order_id), "%s · %s%s" % [Network13.bunker_name(w, bid), text, _plan_next(text)], "yellow", bid, -1)
 		"Network13ShipmentHeld", "Network13ShipmentFailed":

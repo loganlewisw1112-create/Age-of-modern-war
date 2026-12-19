@@ -6,9 +6,9 @@ B4 holding a small Storage. Bunker 2 has a small Storage on B2 and four damaged 
 all at 40 % health), two on B2 and two on B3.
 Every number below marked PROPOSED (Q21) is a first guess for you to judge, not a final balance value.
 
-Keys: **B** bunker screen, **J** Network page, **D** Stock page, **Q W E R T Y U** pick a goods row (Salvage, Ore, Fuel, Ammo, Rare metals,
-Timber, Food), **,** and **.** lower or raise the keep level, **F** cycle the source bunker, **SHIFT+F** Upgrade to Full Floor,
-**SHIFT+R** back rooms or hall, **U** Send.
+Keys: **B** bunker screen, **J** Network page, **D** Stock page, **Q W E R T Y** pick a goods row (Salvage, Ore, Fuel, Ammo, Rare metals,
+Timber); **U** picks Food, a seventh row that shows only while your side has food (a match with farms), so there are six rows without it. **,** and **.** lower or raise the keep level, **F** cycle the source bunker, **SHIFT+F** Upgrade to Full Floor,
+**SHIFT+R** back rooms or hall. On the floor card (not the Stock page) **U** is Send.
 
 1. **Ask for fuel.** Press **B**, click "Bunker 2" in the switcher row, click floor B2, press **D**, press **E** (Fuel), press **.** twice
    ("keep 200"), press **F** until the source reads "Bunker 1". The Stock line over the buttons reads "Fuel 0 / 400 · keep 200 · from Bunker 1" and then the plan (for example "Next: waiting for a
@@ -31,7 +31,7 @@ Timber, Food), **,** and **.** lower or raise the keep level, **F** cycle the so
    back ("Turned back: the link is blocked."), comes back to Bunker 1 and the fuel goes back into Storage. The goods are never lost: on
    **D**, stock plus cargo adds up to the same total. About 400 ticks after the cut (PROPOSED) the scouts walk back out the way they came,
    round Bunker 2 to the west edge; each one disappears only once it is out of your sight (they never go near a bunker floor, and no
-   bunker sector is raided or occupied). Then press **J** and use **Reopen Link** on the link row: crews clear it (slice 1 button) and the
+   bunker sector is raided or occupied). Then press **J** and use **Reopen Link** on the link row: crews clear it (slice 1 button): the row then reads "Reopening NN%" (about 20 s at 20 ticks a second, PROPOSED) and no "reopen" alert is raised while they work; the
    link opens again; send the carrier again with a new keep order.
    "Base under attack!" can still come early in the match: that is the Machine AI's own scout shooting at your HQ (G12 behaviour), not the
    scripted party, which never fires on a building.
