@@ -957,11 +957,27 @@ static func _way_imminent(floor: Dictionary, unit: Dictionary, order: Dictionary
 ## a still vehicle, more than its own pose touches one. Floor11 movement asks it right before the step: a vehicle can come to rest after the last
 ## trips pass (a Hold given this tick, an order that ended earlier in the same movement pass), which _spoil_step has not seen yet. The carrier
 ## then stands this tick, its order kept; the trips pass after movement stops it or finds a way round (_spoil_step). Other vehicles: false.
+## B-242: it also says why (_note_step_block), so every drive stage shows the wait, not only those with a trips spoil check.
 static func step_blocked(w: SimWorld, floor: Dictionary, unit: Dictionary, order: Dictionary, speed: float) -> bool:
 	if not carrier_order(w, unit) or (order.get("path", []) as Array).is_empty() or not unit.has("ufp"):
 		return false
 	var still := _still(floor, unit)
-	return not still.is_empty() and _touches_ahead(still, unit, order, speed)
+	if still.is_empty() or not _touches_ahead(still, unit, order, speed):
+		return false
+	_note_step_block(w, unit, order, still)
+	return true
+
+
+## B-242 (A58): the carrier stands this tick for a hull right ahead: its trip says "Waiting: a parked <name> ..." (the tail follows the drive:
+## to its bay, else to the portal, the lift landing included) and remembers the tick (trip.step_block13, an int), so that the trips pass of
+## this same tick does not clear the wait (_clear_wait); the tick after a free step it does.
+static func _note_step_block(w: SimWorld, unit: Dictionary, order: Dictionary, still: Array) -> void:
+	var trip: Dictionary = _net(w).trips.get(int(order.net13_trip), {})
+	if trip.is_empty():
+		return
+	trip.step_block13 = w.tick
+	var tail := WAIT_OFF_TAIL if String(trip.get("phase", "")) == "to_bay" else WAIT_PORTAL_TAIL
+	_say(w, trip, "Waiting: a parked %s%s" % [_blocker_name([unit.ufp] + (order.path as Array), still, unit), tail])
 
 
 ## B-238 / B-241: true when the way of `unit` along `order.path`, as far as `left` tiles, touches a hull of `still` more than its own pose does.
@@ -1125,6 +1141,8 @@ static func _say(w: SimWorld, trip: Dictionary, reason: String, event := "Networ
 static func _clear_wait(w: SimWorld, trip: Dictionary) -> void:
 	if _waits_lift(String(trip.get("reason", ""))):
 		return   # B-235: Floor11._tick_transfer clears it when the carrier steps off the lift (lift_wait)
+	if int(trip.get("step_block13", -1)) == w.tick:
+		return   # B-242: movement held the carrier for a hull right ahead this tick (_note_step_block); the wait ends with a free step
 	if String(trip.get("reason", "")).begins_with("Waiting") or String(trip.get("reason", "")).begins_with("Stopped"):
 		_say(w, trip, "")
 

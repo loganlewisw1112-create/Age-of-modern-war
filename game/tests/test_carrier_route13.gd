@@ -973,3 +973,81 @@ func test_b240_the_blocked_signature_holds_the_grid_cells_and_the_hall_exactly()
 	var memo := {"block_sig": old}
 	var way := Trips13._clear_way(w, floor, car, car.ufp, target, int(s.pid), true, memo)
 	check(not memo.has("block_sig") or memo.block_sig == sig1, "an old save's signature is searched past and replaced (%s)" % str(way.blocked))
+
+
+## B-242: like _right_ahead, for a short leg (the lift drive's legs are under a tile, shorter than a hull): the pose just clear of the carrier
+## in its direction of travel, where its next step would bring the hull into `v` (the waypoint may lie nearer). INF when none.
+func _right_ahead_near(car: Dictionary, v: Dictionary) -> Vector2:
+	var path: Array = (car.get("uorder", {}) as Dictionary).get("path", [])
+	if path.is_empty():
+		return Vector2.INF
+	var step := float(Trips13._def(car).get("speed", 2.0)) * SimWorld.DT
+	var dir: Vector2 = ((path[0] as Vector2) - car.ufp).normalized()
+	var next: Vector2 = car.ufp + dir * step
+	var half := Trips13._hull_half(car)
+	var vf := float(v.get("ufacing", Trips13.PARKED_FACING))
+	for k in range(1, 1200):
+		var d := 0.005 * float(k)
+		var p: Vector2 = car.ufp + dir * d
+		var now := minf(Trips13._box_gap(car.ufp, float(car.get("ufacing", 0.0)), half, p, vf, Trips13._hull_half(v)),
+			Trips13._box_gap(car.ufp, dir.angle(), half, p, vf, Trips13._hull_half(v)))
+		if now >= 0.01:
+			return p if Trips13._box_gap(next, dir.angle(), half, p, vf, Trips13._hull_half(v)) < 0.0 else Vector2.INF
+	return Vector2.INF
+
+
+## B-242 (A58): the carrier on its lift-landing drive (stage "lift", a floor that is not the portal floor, which has no trips spoil check) is
+## stopped by the movement-time check (Floor11._walk_clear -> Trips13.step_blocked) when a vehicle comes to rest right ahead of it. It must
+## wait WITH the vehicle named (not stand silent), never touch it, and drive on once the vehicle has gone.
+func test_b242_lift_drive_held_vehicle_is_named() -> void:
+	var w := make_world({"network13": true})
+	var s := _fixture(w, "a_mb_atlas", _off_lane, PI * 0.5)
+	if not check(not s.has("error"), "fixture %s" % s.get("error", "")):
+		return
+	var car: Dictionary = s.carrier
+	var v: Dictionary = s.blocker
+	var other: Dictionary = s.a.understrike_floors[1]
+	(Floor11.floor_of(s.a, car).vehicles as Array).erase(car)   # the carrier waits in a bay of another floor: its first drive is to the lift
+	other.vehicles.append(car)
+	car.ufloor = int(other.id)
+	(Floor11.floor_of(s.a, v).vehicles as Array).erase(v)
+	Floor11._ensure_positions(s.a)
+	if not check(_start(w, s), "the trip starts"):
+		return
+	var trip: Dictionary = {}
+	var pose := Vector2.INF
+	for i in 400:
+		trip = w.sys_state.network13.trips.get(int(s.ship.trip), {})
+		var order: Dictionary = car.get("uorder", {})
+		if trip.is_empty() or String(trip.get("stage", "")) != "lift" and i > 5:
+			break
+		if String(trip.get("stage", "")) == "lift" and not (order.get("path", []) as Array).is_empty():
+			v.ufacing = ((order.path[0] as Vector2) - car.ufp).angle() + PI * 0.5
+			pose = _right_ahead_near(car, v)
+			if pose != Vector2.INF:
+				break
+		w.step()
+	if not check(pose != Vector2.INF, "fixture lift pose: stage %s phase %s cf %d hall %d q %s o %s" % [str(trip.get("stage", "-")), str(trip.get("phase", "-")), int(Floor11.floor_of(s.a, car).get("id", -1)), int(s.a.understrike_floors[0].id), str(trip.get("queued", false)), str(car.get("uorder", {})).substr(0, 60)]):
+		return
+	v.ufp = pose
+	v.ufloor = int(other.id)
+	v.uorder = {"type": "move", "floor_id": int(other.id), "target": pose + Vector2(0.0, 6.0), "path": [], "phase": "plan"}
+	other.vehicles.append(v)
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(s.a.id), "bunker_unit_ids": [int(v.id)], "order": "hold",
+		"floor_id": int(other.id)})
+	w.step()
+	check_eq(String((v.get("uorder", {}) as Dictionary).get("type", "")), "hold", "the Hold order applies")
+	check(_pose_gap(s.a, car) >= 0.0, "the carrier has not stepped into the vehicle (gap %.3f)" % _pose_gap(s.a, car))
+	check_eq(String(trip.get("reason", "")), "Waiting: a parked %s%s" % [_name_of(v), Trips13.WAIT_PORTAL_TAIL], "it waits with the vehicle named")
+	check(int(trip.get("step_block13", -1)) == w.tick, "the held tick is stored on the trip")
+	check(bytes_to_var(var_to_bytes(trip)) == trip, "the trip survives a save (var_to_bytes)")
+	var worst := INF
+	for i in 10:
+		w.step()
+		worst = minf(worst, _pose_gap(s.a, car))
+	check(worst >= 0.0, "held: never touched (least gap %.3f)" % worst)
+	check(String(trip.get("reason", "")).begins_with("Waiting: a parked "), "held: it keeps the reason (%s)" % String(trip.get("reason", "")))
+	(other.vehicles as Array).erase(v)   # the vehicle drives away
+	var freed := _drive(w, s, 3000)
+	check(bool(freed.ended), "freed: the carrier drives on and ends its trip")
+	check(float(freed.worst) >= 0.0, "freed: it never touches (least gap %.3f)" % float(freed.worst))
