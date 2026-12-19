@@ -48,6 +48,8 @@ const RAID_STAY := 400         # ticks the raiders stay after the link is cut, t
 const RAID_GIVE_UP := 3000     # ticks after the spawn at which they leave even if no raid began
 const RAID_SPOT_NEAR := 1.5   # tiles from the spot at which a leaving scout turns for the edge (the steering stops bodies short of a shared goal)
 const RAID_HOME_LIMIT := 1200  # ticks a retreat may take before they are removed where they stand (a stuck party only)
+const RAID_STANCE := "hold_fire"   # B-169: G12's hold-fire order (SquadAI): a scout on it returns fire only and never picks a target itself
+const RAID_CREW_TRIES := 8     # B-169: bent walks tried for one that keeps out of the scouts' gun reach of the player's unarmed units
 
 
 ## Builds the practice for the lowest side that plays Human A. Does nothing when there is none or no room.
@@ -271,6 +273,7 @@ static func _open_link(w: SimWorld, fid: int, a: Dictionary, b: Dictionary) -> v
 ## SABOTAGE_TICKS later, ahead of the carrier inside the link, which is held and turns back. RAID_STAY ticks after the cut they walk
 ## back to the edge and each one is removed once the player cannot see it. Nothing here uses the world random.
 static func _tick_s2(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
+	_old_keys(w, s2)
 	match String(s2.raid):
 		"armed":
 			var ids: Array = net.trips.keys()
@@ -288,6 +291,31 @@ static func _tick_s2(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
 			_raid_step(w, net, s2)
 		"leaving":
 			_leave_step(w, s2)
+
+
+## B-168 (A57a): a save from an earlier build of this branch holds fewer s2 keys. Every key setup() writes gets its default; a plan
+## made by an older build is made again; a party sent by a build that kept no party record (all) walks home the way it came, and each
+## scout is removed once out of the player's sight. A state this build wrote is left as it is (it has every key).
+static func _old_keys(w: SimWorld, s2: Dictionary) -> void:
+	var cell: Array = s2.get("cell", [0, 0])
+	var defaults := {"raid": "done", "ids": [], "at": w.tick, "home": cell, "cell": cell, "spot": cell, "trip": -1, "lead": 0, "side": _human_a(w)}
+	for key in defaults:
+		if not s2.has(key):
+			s2[key] = (defaults[key] as Array).duplicate() if defaults[key] is Array else defaults[key]
+	match String(s2.raid):
+		"waiting":
+			if not s2.has("index"):
+				s2.raid = "armed"
+		"sent":
+			if not s2.has("all"):
+				s2.raid = "leaving"
+				s2.left = w.tick
+				s2.via = (s2.ids as Array).duplicate()   # straight home: an older party walked in on the straight line from its edge
+		"leaving":
+			if not s2.has("left"):
+				s2.left = w.tick
+			if not s2.has("via"):
+				s2.via = (s2.ids as Array).duplicate()
 
 
 static func _machine(w: SimWorld) -> int:
@@ -330,7 +358,7 @@ static func _plan(w: SimWorld, net: Dictionary, s2: Dictionary, trip: Dictionary
 		return
 	var cut: Vector2i = route[at]
 	var R = SimWorld.Network13.Raids13
-	var gap: int = (run - RAID_REACH - int(R.LOOT_CELLS) - 1) * 1000 / 2   # kept from the spot-based place: the carrier stops further short
+	var gap: int = (run - RAID_REACH - int(R.LOOT_CELLS) - 1) * 1000 / 2   # milli-cells: half way from the link mouth to LOOT_CELLS + 1 short of the party's reach
 	s2.trip = int(trip.id)
 	s2.side = side
 	s2.cell = [cut.x, cut.y]
@@ -466,10 +494,11 @@ static func _raid_cell_now(w: SimWorld, link: Dictionary, fid: int) -> Array:
 	return [main, int(per[main]), other]
 
 
-## [edge, spot]: the edge cells out of side's sight, nearest the cut cell first; for each, the free place within RAID_REACH of the cut
-## cell nearest it whose straight walk from the edge stays RAID_PASS from every bunker. [] when there is none.
+## [edge, spot, bend]: the edge cells out of side's sight, nearest the cut cell first; for each, the free place within RAID_REACH of the cut
+## cell nearest it with a walk from the edge (straight, or bent at `bend`) that stays RAID_PASS from every bunker. [] when there is none.
 static func _places(w: SimWorld, side: int, route: Array, at: int) -> Array:
 	var cut: Vector2i = route[at]
+	var crews := _crews(w, side)
 	var spots: Array = []
 	for dy in range(-RAID_REACH, RAID_REACH + 1):
 		for dx in range(-RAID_REACH, RAID_REACH + 1):
@@ -484,7 +513,7 @@ static func _places(w: SimWorld, side: int, route: Array, at: int) -> Array:
 		keyed.sort()
 		for k in keyed:
 			var c := Vector2i(int(k[2]), int(k[1]))
-			var bend := _bend(w, side, route, at, edge, c, n_edge < RAID_BEND_EDGES)
+			var bend := _bend(w, side, route, at, edge, c, n_edge < RAID_BEND_EDGES, crews)
 			if bend.x >= 0:
 				return [edge, c, bend]
 		n_edge += 1
@@ -493,10 +522,13 @@ static func _places(w: SimWorld, side: int, route: Array, at: int) -> Array:
 
 ## The cell the walk between the edge cell and the spot bends at (the edge cell itself: a straight walk), so that it is clear both ways
 ## (A55e) and the party first comes into sight near the link (A55); (-1, -1) when there is none. Bends are tried only when `bends`.
-static func _bend(w: SimWorld, side: int, route: Array, at: int, edge: Vector2i, spot: Vector2i, bends: bool) -> Vector2i:
+## B-169: where it can, the walk keeps out of the scouts' gun reach of the player's unarmed units (`crews`, _crew_far): a straight walk
+## that passes them is taken only when none of the first RAID_CREW_TRIES bends that keep clear of them is clear itself.
+static func _bend(w: SimWorld, side: int, route: Array, at: int, edge: Vector2i, spot: Vector2i, bends: bool, crews: Array) -> Vector2i:
 	var e := Vector2(edge) + Vector2(0.5, 0.5)
 	var s := Vector2(spot) + Vector2(0.5, 0.5)
-	if _walk_clear(w, edge, spot) and _seen_near(w, side, route, _walk_points(w, e, s)):
+	var straight := _walk_clear(w, edge, spot) and _seen_near(w, side, route, _walk_points(w, e, s))
+	if straight and (not bends or _crew_far(w, crews, s, _walk_points(w, e, s))):
 		return edge
 	if not bends:
 		return Vector2i(-1, -1)
@@ -509,12 +541,69 @@ static func _bend(w: SimWorld, side: int, route: Array, at: int, edge: Vector2i,
 			if _standing(w, c) and _line_far(w, [e, m, s]) and _seen_near(w, side, route, [e, m, s]):   # cheap: the straight legs first
 				keyed.append([int(round((e.distance_to(m) + m.distance_to(s)) * 100.0)), c.y, c.x])
 	keyed.sort()
-	for k in keyed:
+	var clear := {}   # bend cell: its walk is clear both ways and first seen near the link
+	var tries := 0
+	for k in keyed:   # B-169: the shortest walks that keep clear of the crews first
 		var c := Vector2i(int(k[2]), int(k[1]))
 		var m := Vector2(c) + Vector2(0.5, 0.5)
-		if _walk_clear(w, edge, c) and _walk_clear(w, c, spot) and _seen_near(w, side, route, _walk_points(w, e, m) + _walk_points(w, m, s)):
+		if tries >= RAID_CREW_TRIES:
+			break
+		if not _crew_far(w, crews, s, [e, m, s]):
+			continue
+		tries += 1
+		clear[c] = _bend_clear(w, side, route, edge, c, spot)
+		if clear[c] and _crew_far(w, crews, s, _walk_points(w, e, m) + _walk_points(w, m, s)):
+			return c
+	if straight:
+		return edge
+	for k in keyed:
+		var c := Vector2i(int(k[2]), int(k[1]))
+		if clear.get(c, _bend_clear(w, side, route, edge, c, spot)):
 			return c
 	return Vector2i(-1, -1)
+
+
+## The walk from the edge cell bent at c to the spot is clear both ways (A55e) and first comes into side's sight near the link (A55).
+static func _bend_clear(w: SimWorld, side: int, route: Array, edge: Vector2i, c: Vector2i, spot: Vector2i) -> bool:
+	var e := Vector2(edge) + Vector2(0.5, 0.5)
+	var m := Vector2(c) + Vector2(0.5, 0.5)
+	var s := Vector2(spot) + Vector2(0.5, 0.5)
+	return _walk_clear(w, edge, c) and _walk_clear(w, c, spot) and _seen_near(w, side, route, _walk_points(w, e, m) + _walk_points(w, m, s))
+
+
+## B-169 (A57b): a unit that is not armed for a fight: no weapon, or a Work Crew (it builds or gathers; Combat lets it only return fire).
+static func _unarmed(unit: Dictionary) -> bool:
+	var def := Content.unit(String(unit.get("def", "")))
+	return String(def.get("weapon", "")) == "" or bool(def.get("can_build", false)) or bool(def.get("can_gather", false))
+
+
+## Where side's unarmed units on the surface stand now (ascending id).
+static func _crews(w: SimWorld, side: int) -> Array:
+	var out: Array = []
+	for unit in SimWorld.SimIndex.of(w, "unit"):
+		if int(unit.owner) == side and _unarmed(unit):
+			out.append([int(unit.id), Vector2(unit.pos)])
+	out.sort()
+	return out.map(func(k): return k[1])
+
+
+## Every point of the walk through `points` (sampled every half tile) more than RAID_REACH from the spot (the party must come that near
+## the link) keeps SLOT_SAFE beyond the scouts' gun reach from every crew.
+static func _crew_far(w: SimWorld, crews: Array, spot: Vector2, points: Array) -> bool:
+	if crews.is_empty():
+		return true
+	var reach := float(RAID_REACH)
+	var keep := _gun_range(w) + SLOT_SAFE
+	for k in range(1, points.size()):
+		var p0 := Vector2(points[k - 1])
+		var p1 := Vector2(points[k])
+		var n := int(ceil(p0.distance_to(p1) * 2.0))
+		for i in n + 1:
+			var p := p0.lerp(p1, float(i) / float(maxi(1, n)))
+			if p.distance_to(spot) > reach and crews.any(func(c): return p.distance_to(c) < keep):
+				return false
+	return true
+
 
 
 ## Cells RAID_EDGE in from the map border that a scout can stand on, clear of the bunkers and out of side's sight, nearest `to` first.
@@ -684,15 +773,6 @@ static func _wait_step(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
 	var walk_in := _walk_ticks(w, home, bend) + _walk_ticks(w, bend, spot)
 	if int(enter[0]) > int(s2.lead) + (0 if known else walk_in + RAID_WALK_SLACK):
 		return
-	# A55d (keep 1 from Bunker 2: loaded 127 ticks before the link, lead 190, the carrier was held in reach and destroyed): even a party
-	# that found the link at once would cut it too late for this carrier, so this trip is let through and the raid waits for the next one.
-	var walk := 0 if known else walk_in * 2 / 3
-	if bool(enter[1]) and int(s2.lead) + walk - int(enter[0]) > int(s2.get("late", 0)):
-		var skip: Array = s2.get("skip", [])
-		skip.append(int(trip.id))
-		s2.skip = skip
-		s2.raid = "armed"
-		return
 	if range(RAID_UNITS).any(func(n): return w.is_visible(int(s2.side), _spawn_pos(home, n))):   # the player has come to see that edge since: choose again
 		var link: Dictionary = net.links.get(_link_of(trip), {})
 		var places := [] if link.is_empty() else _places(w, int(s2.side), link.route, _nearest(link.route, Vector2i(int(s2.cell[0]), int(s2.cell[1]))))
@@ -707,6 +787,16 @@ static func _wait_step(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
 		s2.spot = [spot.x, spot.y]
 		s2.bend = [places[2].x, places[2].y]
 		s2.slots = slots
+		walk_in = _walk_ticks(w, home, places[2]) + _walk_ticks(w, places[2], spot)   # B-170: the new edge's walk is timed below
+	# A55d (keep 1 from Bunker 2: loaded 127 ticks before the link, lead 190, the carrier was held in reach and destroyed): even a party
+	# that found the link at once would cut it too late for this carrier, so this trip is let through and the raid waits for the next one.
+	var walk := 0 if known else walk_in * 2 / 3
+	if bool(enter[1]) and int(s2.lead) + walk - int(enter[0]) > int(s2.get("late", 0)):
+		var skip: Array = s2.get("skip", [])
+		skip.append(int(trip.id))
+		s2.skip = skip
+		s2.raid = "armed"
+		return
 	_spawn_raiders(w, net, s2, home, spot)
 
 
@@ -742,7 +832,12 @@ static func _bend_of(s2: Dictionary) -> Vector2i:
 static func _past(w: SimWorld, id: int, bend: Vector2) -> bool:
 	var unit: Dictionary = w.entities[id]
 	var d := Vector2(unit.pos).distance_to(bend)
-	return d <= RAID_SPOT_NEAR or String(unit.order.get("type", "")) == "idle" and d <= 2.0 * RAID_SPOT_NEAR
+	return d <= RAID_SPOT_NEAR or _still(unit) and d <= 2.0 * RAID_SPOT_NEAR
+
+
+## Standing without an order of its own: idle, or on the party's hold-fire order (B-169).
+static func _still(unit: Dictionary) -> bool:
+	return String(unit.order.get("type", "")) in ["idle", RAID_STANCE]
 
 
 ## Where scout n of the party appears on the edge cell `home` (a 2 x 2 block, 0.7 tiles apart).
@@ -763,16 +858,25 @@ static func _alive(w: SimWorld, ids: Array) -> Array:
 
 
 ## On the way in and at their places. They find the link on its scan tick once the raid would be on the cut cell and the carrier is
-## `lead` ticks short of the link (known), or is already in it, or is gone.
+## `lead` ticks short of the link (known), or is already in it, or is gone. B-170 (A57c): until the raid has begun, a party too late
+## for this trip (A55d) does not cut it: it walks home, the trip is let through, and the raid waits for the next trip with goods.
 static func _raid_step(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
 	var alive := _alive(w, s2.ids)
 	s2.ids = alive
 	if alive.is_empty():
 		s2.raid = "done"
 		return
+	_hold_fire(w, s2, alive)
 	var raider := int(w.entities[int(alive[0])].owner)
 	var link: Dictionary = net.links.get(_link_at(net, Vector2i(int(s2.cell[0]), int(s2.cell[1]))), {})
 	var R = SimWorld.Network13.Raids13
+	if not _begun(net, s2, link) and _too_late(w, net, s2):
+		var skip: Array = s2.get("skip", [])
+		skip.append(int(s2.trip))
+		s2.skip = skip
+		s2.again = true
+		_leave(w, s2, alive, raider, true)
+		return
 	if not s2.has("seen") and not link.is_empty() and w.tick % int(R.RAID_SCAN_TICKS) == int(link.id) % int(R.RAID_SCAN_TICKS):
 		var trip: Dictionary = net.trips.get(int(s2.trip), {})
 		var due := trip.is_empty()
@@ -790,12 +894,9 @@ static func _raid_step(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
 		s2.cut = w.tick
 	var stay := int(s2.get("cut", -1)) >= 0 and w.tick - int(s2.cut) >= RAID_STAY
 	if stay or w.tick - int(s2.at) >= RAID_GIVE_UP:
-		s2.raid = "leaving"
-		s2.left = w.tick
-		s2.via = []   # scouts back at the spot: from there they take the walk in's own way out, which keeps RAID_PASS from every bunker
-		_order(w, raider, alive, "move", Vector2i(int(s2.spot[0]), int(s2.spot[1])))
+		_leave(w, s2, alive, raider)
 		return
-	var ids: Array = s2.all
+	var ids: Array = s2.get("all", alive)
 	var bend := _bend_of(s2)
 	var bent: Array = s2.get("bent", ids)
 	for n in ids.size():
@@ -812,11 +913,70 @@ static func _raid_step(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
 			continue
 		var at := _slot_pos(s2, n)
 		var unit: Dictionary = w.entities[int(ids[n])]
-		if String(unit.order.get("type", "")) == "idle" and Vector2(unit.pos).distance_to(at) <= SLOT_SNAP and Vector2(unit.pos) != at:
-			unit.pos = at   # arrived: settle on the place itself (the steering stops a body up to 0.7 tiles short of its goal)
+		var near := Vector2(unit.pos).distance_to(at) <= SLOT_SNAP and Vector2(unit.pos) != at
+		if near and (_still(unit) or _target_of(w, int(ids[n])).distance_to(at) <= 0.2):
+			# arrived: settle on the place itself (the steering stops a body up to 0.7 tiles short of its goal), on hold fire before the
+			# move ends (B-169: an idle scout picks the nearest target itself, a Work Crew too)
+			unit.pos = at
+			unit.order = {"type": RAID_STANCE}
+			unit.target = -1
+			Movement.stop_path(unit)
 			w.cache.erase("sim_index")
 		elif w.tick % 10 == 0 and _astray(w, int(ids[n]), at):   # the Machine's own thinking gives idle units other orders (to its base)
 			_order_at(w, raider, [ids[n]], "move", at)
+
+
+## Back out: RAID_STAY ticks after the cut or after RAID_GIVE_UP, from their places by way of the spot; or, too late for the trip (B-170),
+## from where they are on the walk in: back to the bend (past it) or straight to the edge cell (not yet past it), clear of the link.
+static func _leave(w: SimWorld, s2: Dictionary, alive: Array, raider: int, late := false) -> void:
+	s2.raid = "leaving"
+	s2.left = w.tick
+	s2.via = []   # scouts back at the spot: from there they take the walk in's own way out, which keeps RAID_PASS from every bunker
+	if late:
+		var bent: Array = s2.get("bent", alive)
+		s2.via = alive.duplicate()
+		s2.out = alive.filter(func(id): return not bent.has(id))
+		return
+	_order(w, raider, alive, "move", Vector2i(int(s2.spot[0]), int(s2.spot[1])))
+
+
+
+## The raid on the party's link has begun (found by the party or by the Machine's own units, or cut): from then on it runs as planned.
+static func _begun(net: Dictionary, s2: Dictionary, link: Dictionary) -> bool:
+	if link.is_empty() or s2.has("seen") or String(link.state) != "open":
+		return true
+	return (net.get("link_raids", {}) as Dictionary).has(int(link.id))
+
+
+## B-170 (A57c): A55d after the party is sent: the trip is due in the link so soon that a cut found now would land with the carrier in
+## the raiders' reach (lead - the ticks left > late, as _wait_step's let-through counts it). A trip that has ended is never too late.
+static func _too_late(w: SimWorld, net: Dictionary, s2: Dictionary) -> bool:
+	var trip: Dictionary = net.trips.get(int(s2.trip), {})
+	if trip.is_empty():
+		return false
+	var enter := _enter_in(w, trip)
+	return bool(enter[1]) and int(s2.lead) - int(enter[0]) > int(s2.get("late", 0))
+
+
+## B-169 (A57b): the party fires only on armed units. Run before Combat each tick: a scout left without an order stands on RAID_STANCE
+## (G12 hold fire: return fire only, never a target of its own), and it neither returns fire at nor keeps as target an unarmed unit of side.
+static func _hold_fire(w: SimWorld, s2: Dictionary, ids: Array) -> void:
+	var side := int(s2.side)
+	for id in ids:
+		var unit: Dictionary = w.entities[int(id)]
+		if String(unit.order.get("type", "")) == "idle":
+			unit.order = {"type": RAID_STANCE}
+			unit.target = -1
+		var att: Dictionary = w.entities.get(int(unit.get("last_attacker", -1)), {})
+		if _crew_of(att, side):
+			unit.erase("last_attacker")
+		if _crew_of(w.entities.get(int(unit.get("target", -1)), {}), side):
+			unit.target = -1
+
+
+## e is an unarmed unit of side.
+static func _crew_of(e: Dictionary, side: int) -> bool:
+	return not e.is_empty() and String(e.get("kind", "")) == "unit" and int(e.get("owner", -1)) == side and _unarmed(e)
 
 
 ## Back out to the edge the way they came: first to the spot, then on to the edge cell (B-155: a straight walk from a place beside the
@@ -830,7 +990,9 @@ static func _leave_step(w: SimWorld, s2: Dictionary) -> void:
 	var bend := Vector2(_bend_of(s2)) + Vector2(0.5, 0.5)
 	var out: Array = s2.get("out", [])   # past the bend on the way out (A55e: the walk in's own way, round the bunker in the way)
 	var timed_out := w.tick - int(s2.left) >= RAID_HOME_LIMIT
+	var away: Dictionary = s2.get("away", {})
 	var owner := int(w.entities[int(alive[0])].owner) if not alive.is_empty() else -1
+	_hold_fire(w, s2, alive)
 	for id in alive:
 		var unit: Dictionary = w.entities[int(id)]
 		if not via.has(id) and _past(w, int(id), spot):
@@ -838,10 +1000,14 @@ static func _leave_step(w: SimWorld, s2: Dictionary) -> void:
 		if via.has(id) and not out.has(id) and (bend == home or _past(w, int(id), bend)):
 			out.append(id)
 		var goal := home if out.has(id) else (bend if via.has(id) else spot)
+		if out.has(id):
+			goal = _away(w, s2, away, int(id), goal)
 		if _target_of(w, int(id)).distance_to(goal) > 1.0:   # the Machine's own thinking sends idle units to its base, past the bunkers
 			_order_at(w, owner, [id], "move", goal)
 	s2.via = via
 	s2.out = out
+	if not away.is_empty():
+		s2.away = away
 	for id in alive:
 		if timed_out or not w.is_visible(int(s2.get("side", 0)), Vector2(w.entities[int(id)].pos)):
 			if timed_out:
@@ -852,12 +1018,32 @@ static func _leave_step(w: SimWorld, s2: Dictionary) -> void:
 	s2.ids = _alive(w, s2.ids)
 	if (s2.ids as Array).is_empty():
 		s2.raid = "done"
+		if bool(s2.get("again", false)):   # B-170: gave up a trip it came too late for: the raid waits for the next trip with goods
+			for key in ["all", "bent", "seen", "cut", "left", "via", "out", "again"]:
+				s2.erase(key)
+			s2.raid = "armed"
+
+## B-168: the edge cell a scout on its way out walks to: `home`, or, once it stands there in the player's sight (a unit of the player has
+## followed the party out: the edge was chosen out of sight), the nearest edge cell out of sight from where it stands, kept in `away`.
+static func _away(w: SimWorld, s2: Dictionary, away: Dictionary, id: int, home: Vector2) -> Vector2:
+	var unit: Dictionary = w.entities[id]
+	var goal: Vector2 = Vector2(int(away[id][0]), int(away[id][1])) + Vector2(0.5, 0.5) if away.has(id) else home
+	var side := int(s2.get("side", 0))
+	if w.tick % 10 == 0 and Vector2(unit.pos).distance_to(goal) <= 2.0 * RAID_SPOT_NEAR and w.is_visible(side, Vector2(unit.pos)):
+		var edges := _edges(w, side, Vector2i(Vector2(unit.pos).floor()))
+		if not edges.is_empty():
+			away[id] = [edges[0].x, edges[0].y]
+			goal = Vector2(edges[0]) + Vector2(0.5, 0.5)
+	return goal
+
 
 ## Not on its way to `at` (another order, or idle away from it: half a tile, so it stays nearest the cut cell).
+
 static func _astray(w: SimWorld, id: int, at: Vector2) -> bool:
 	var unit: Dictionary = w.entities[id]
-	if String(unit.order.get("type", "")) == "idle":
+	if _still(unit):
 		return Vector2(unit.pos).distance_to(at) > 0.5
+
 	return _target_of(w, id).distance_to(at) > 0.2
 
 

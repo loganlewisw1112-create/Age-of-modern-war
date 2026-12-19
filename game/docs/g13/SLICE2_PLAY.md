@@ -20,8 +20,10 @@ Timber, Food), **,** and **.** lower or raise the keep level, **F** cycle the so
    portal floor and loads, four Machine scouts come in from the west map edge (tile 2,11), where you cannot see them. Their walk bends
    round Bunker 2, keeping well clear of its entrance, so no bunker floor raid starts. You first see them at the edge of your sight, about
    8 tiles from the link; they walk to their places beside the link, about 60% of the way from Bunker 1 (tile 13,7), away from your
-   bunkers and out of their guns' reach of your buildings, and wait there. On the way in they trade shots with your recon car if
-   it is near ("Our units are under attack!"); they never fire on a building. Shortly before the carrier drives in they find the link and
+   bunkers and out of their guns' reach of your buildings, and wait there. The scouts fire only on armed units, and only to shoot back:
+   your recon car drives up and opens fire on them, they return fire, and it can be lost ("Our units are under attack!", "Lost: Recon").
+   They never fire on your Work Crew, a carrier or any other unarmed unit, nor on a building, and their walk keeps away from your Work
+   Crew where it can. Shortly before the carrier drives in they find the link and
    the alert "Machine forces are sabotaging Bunker 1 - Bunker 2 at tile n. Next: ..." comes; about 200 ticks later (PROPOSED) they cut it,
    ahead of the carrier, which is by then 3 to 8 tiles inside the link. This happens for any keep amount from 1 to 400: the scouts' timing
    follows the carrier's own drive, load and rise (a bigger load only makes them set off later). The carrier **stops inside the link**
