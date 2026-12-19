@@ -521,7 +521,8 @@ static func _hall_dig_more(S: Array) -> void:
 			ST.duct(pt, Vector3(g[0] - 1.08, g[1] + 0.1, 3.6), Vector3(g[0] - 0.48, g[1] + 0.1, 3.6), 0.3)
 			ST.duct(pt, Vector3(g[0] - 0.48, g[1] + 0.1, 3.6), Vector3(g[0] - 0.48, -0.3, 3.6), 0.3)
 		rec_fig(S, ST.HIVIS, 8.6, 3.7, 0, "act_0")         # banksman south of the handler lane, in sight of the tip
-		rec_fig(S, ST.HAT, 12.0, 2.95, 0, "idle")
+		# the handler's banksman 1.4 tiles south of its lane (y 2.55, pick 11.5 / park 12.0), clear of it while it lifts (B-148)
+		rec_fig(S, ST.HAT, 12.3, 3.95, 0, "idle")
 	_handler(S, [])
 	ST.tyre_marks(pt, _handler_path(), 0.1)
 	for k in 4:
@@ -547,7 +548,8 @@ static func _handler(S: Array, _route: Array) -> void:
 	_hopper(pt, hc.x, hc.y)
 	var sk := _skip_pos()
 	# the tip at the hopper: hatch opens over two frames, 14 rocks fall over five, hatch shuts (wraps through frame 0)
-	var tt := t if t >= k[7] else t + float(nf())
+	# B-149: only the frames after the loop wraps (t < k[0]) are the tip's tail; the carry out (k[5]-k[7]) stays full
+	var tt := t + float(nf()) if t < k[0] else t
 	var hatch := 0.0
 	var full := 0
 	if bool(st.carry):
@@ -1006,13 +1008,23 @@ static func _skip2(pt: Dictionary, cx: float, cy: float, z0: float, nr: int, hat
 		var d := 0.22 * hatch
 		bx(pt, cx - h, cx, cy - h, cy + h, z0 + 0.3 - d, z0 + 0.34 - d, Color8(52, 50, 46))
 		bx(pt, cx, cx + h, cy - h, cy + h, z0 + 0.3 - d, z0 + 0.34 - d, Color8(52, 50, 46))
-	for k in nr:
-		var q := ST.hs(k, 5, 3)
-		var rx := cx - 0.2 + 0.4 * float(q % 10) / 9.0
-		var ry := cy - 0.2 + 0.4 * float((q / 10) % 10) / 9.0
-		var rz := z0 + 0.4 + 0.11 * float(k / 4) + 0.05 * float(q % 3)
-		var s := 0.05 + 0.015 * float(q % 4)
-		bx(pt, rx - s, rx + s, ry - s, ry + s, rz, rz + 0.2 + 0.05 * float(q % 3), ST.ROCKS[q % 5].lightened(0.04), Vector3.ZERO, {"edge": false})
+	# the load (B-149): a muck bed that rises with the rock count to just under the 1.6 m rim, heaped 0.45 m above it when
+	# full (as ST.muck_skip's muck_pile), with the rocks lying on the heap's surface. The same count gives the same load
+	# landed or carried, so the carried skip shows its load to the rim the whole way and empties only over the tip.
+	if nr > 0:
+		var f := clampf(float(nr) / 14.0, 0.0, 1.0)
+		var bed := z0 + 0.36 + 1.2 * f
+		bx(pt, cx - h + 0.04, cx + h - 0.04, cy - h + 0.04, cy + h - 0.04, z0 + 0.36, bed, ST.MUCKC.darkened(0.12), Vector3.ZERO, {"edge": false})
+		var hh := 0.45 * f
+		ST.mound(pt, cx, cy, h - 0.05, h - 0.05, hh, 6, bed, 0)
+		for k in nr:
+			var q := ST.hs(k, 5, 3)
+			var rx := cx - 0.2 + 0.4 * float(q % 10) / 9.0
+			var ry := cy - 0.2 + 0.4 * float((q / 10) % 10) / 9.0
+			var rr := minf(1.0, Vector2(rx - cx, ry - cy).length() / (h - 0.05))
+			var rz := bed + hh * (1.0 - pow(rr, 1.4)) - 0.06
+			var s := 0.05 + 0.015 * float(q % 4)
+			bx(pt, rx - s, rx + s, ry - s, ry + s, rz, rz + 0.14 + 0.05 * float(q % 3), ST.ROCKS[q % 5].lightened(0.04), Vector3.ZERO, {"edge": false})
 
 ## A rock in free fall above (cx, cy): rock k of the dump, released at t0, `fall` long; lands inside the skip or hopper.
 static func _fall_rock(pt: Dictionary, cx: float, cy: float, k: int, t0: float, fall: float, z_hi: float, z_lo: float) -> void:

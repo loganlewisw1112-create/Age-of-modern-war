@@ -13,17 +13,28 @@ const CONC := Color8(150, 150, 144)      # test weights: cast concrete blocks
 ## Returns the solid boxes [x0, x1, y0, y1, z0, z1] for the stage audit (crane load check, A47).
 static func test_weights(pt: Dictionary, x: float, y: float, z0: float, hook_z: float) -> Array:
 	var b: Array = [[x - 0.25, x, y - 0.125, y + 0.125, z0, z0 + 1.0], [x, x + 0.25, y - 0.125, y + 0.125, z0, z0 + 1.0],
-		[x - 0.125, x + 0.125, y - 0.125, y + 0.125, z0 + 1.0, z0 + 1.6], [x - 0.27, x + 0.27, y - 0.03, y + 0.03, z0 + 1.75, z0 + 1.9]]
+		[x - 0.125, x + 0.125, y - 0.125, y + 0.125, z0 + 1.0, z0 + 1.6], [x - 0.27, x + 0.27, y - 0.03, y + 0.03, z0 + 2.5, z0 + 2.62]]
 	for i in 3:
 		var q: Array = b[i]
 		bx(pt, q[0], q[1], q[2], q[3], q[4], q[5], CONC.darkened(0.06 * i))
 		bx(pt, q[0] + 0.01, q[1] - 0.01, q[2] - 0.004, q[2] + 0.004, q[5] - 0.25, q[5] - 0.2, HAZ_K, Vector3.ZERO, {"edge": false})   # stencilled band
 	var sp: Array = b[3]
-	bx(pt, sp[0], sp[1], sp[2], sp[3], sp[4], sp[5], YEL)   # spreader beam
+	bx(pt, sp[0], sp[1], sp[2], sp[3], sp[4], sp[5], YEL)   # spreader beam, hung 0.9 m clear above the top block (B-150)
+	var sling := Color8(34, 34, 36)
+	var shk := Color8(200, 60, 40)
+	# four sling legs (B-150): the outer two from the spreader ends to lugs on the two bottom blocks, the inner two from the
+	# spreader to lugs on the top block; a lug welded on the block, a red bow shackle at each end; drawn two pixels wide
+	for lg in [[x - 0.24, x - 0.19, z0 + 1.0], [x + 0.24, x + 0.19, z0 + 1.0], [x - 0.1, x - 0.08, z0 + 1.6], [x + 0.1, x + 0.08, z0 + 1.6]]:
+		var top := Vector3(lg[0], y, sp[4] - 0.05)
+		var bot := Vector3(lg[1], y, lg[2] + 0.1)
+		for e in [-0.012, 0.0, 0.012]:
+			ln(pt, top + Vector3(e, 0, 0), bot + Vector3(e, 0, 0), sling)
+		bx(pt, lg[1] - 0.018, lg[1] + 0.018, y - 0.012, y + 0.012, lg[2], lg[2] + 0.07, STEEL_D)              # lug
+		bx(pt, lg[1] - 0.014, lg[1] + 0.014, y - 0.016, y + 0.016, lg[2] + 0.06, lg[2] + 0.12, shk)           # shackle on the lug
+		bx(pt, lg[0] - 0.014, lg[0] + 0.014, y - 0.035, y + 0.035, sp[4] - 0.07, sp[4], shk)                 # shackle under the spreader
 	for sx in [x - 0.24, x + 0.24]:
-		ln(pt, Vector3(sx, y, z0 + 1.75), Vector3(sx, y, z0 + 1.0), Color8(40, 40, 40))          # drops to the lifting eyes
-		ln(pt, Vector3(sx, y, z0 + 1.9), Vector3(x, y, hook_z), Color8(40, 40, 40))             # slings to the hook
-		cz(pt, sx, y, z0 + 1.0, z0 + 1.06, 0.02, STEEL_D, 6)                                     # eye
+		for e2 in [0.0, 0.008]:
+			ln(pt, Vector3(sx + e2, y, sp[5]), Vector3(x + e2, y, hook_z), sling)                      # slings to the hook
 	return b
 
 

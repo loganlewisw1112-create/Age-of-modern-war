@@ -439,7 +439,7 @@ static func _load_test(S: Array, pt: Dictionary) -> void:
 	var y := 3.0
 	var t := PH * float(nf())
 	var z0 := 0.2 + 2.8 * (SS._tram(t, 4.0, 30.0) - SS._tram(t, 34.0, 60.0))
-	var hook := z0 + 2.45
+	var hook := z0 + 3.0   # B-150: the spreader hangs 0.9 m above the blocks on four sling legs, the hook 0.4 m above it
 	SW.dunnage(pt, x - 0.3, x + 0.3, [y - 0.08, y + 0.08], 0.2)
 	_bridge(pt, x, y, hook)
 	for xe in [x - 0.03, x + 0.03]:   # the two falls of the hoist rope drawn two pixels wide (the approved rods are sub-pixel)
@@ -455,8 +455,8 @@ static func _load_test(S: Array, pt: Dictionary) -> void:
 
 ## People and the forklift on the fit-out floor: crates carried along the aisle, a crate run on the forklift.
 static func _fit_movers(S: Array) -> void:
-	SS._room_walk(S, Vector2(5.6, 6.3), Vector2(9.1, 6.3), 0.0, ST.FITTER, "aisle_w")
-	SS._room_walk(S, Vector2(13.2, 9.0), Vector2(16.7, 9.0), 0.5, ST.HIVIS, "aisle_s")
+	_crate_walk(S, Vector2(5.6, 6.3), Vector2(9.1, 6.3), 0.0, ST.FITTER, "aisle_w")
+	_crate_walk(S, Vector2(13.2, 9.0), Vector2(16.7, 9.0), 0.5, ST.HIVIS, "aisle_s")
 	var t := PH * float(nf())
 	var x := 15.0 - 3.5 * (SS._tram(t, 4.0, 28.0) - SS._tram(t, 38.0, 62.0))
 	var fz := 0.6 - 0.55 * (SS._tram(t, 28.0, 31.0, 0.5) - SS._tram(t, 35.0, 38.0, 0.5))
@@ -534,3 +534,30 @@ static func _west_fit(S: Array, pt: Dictionary) -> void:
 	fig(S, TECH, -5.4, 10.25, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")
 	SS._corr_walk(S, "w", 7.0, 0.25)
 	SS._cable_pull(S, pt, "w", 11.0, 0.6)
+
+
+## A fitter carrying a crate along the aisle (B-151): the Storage kit's walk (same path, pose and log name "walk_<tag>"), with
+## the crate held in front at chest height (1.0-1.3 m), a blue-grey crate with dark slats, both forearms under it in the
+## suit colour, so it never reads as a head or a hat.
+static func _crate_walk(S: Array, a: Vector2, b: Vector2, ph: float, kit: Dictionary, tag: String) -> void:
+	var wp: Dictionary = SS._walk_pose(a, b, ph)
+	var p: Vector2 = wp.p
+	var k: int = wp.k
+	var rec := REC_ON
+	REC_ON = false
+	fig(S, kit, p.x, p.y, k, ("walk_%d" % (int(float(wp.d) / 0.55) % 6)) if bool(wp.moving) else "idle")
+	var pt := M.part(S, 1)
+	var fw := Vector2.from_angle(float(k) * PI / 4.0)
+	var c := p + fw * 0.11
+	var sv: Color = kit.get("suit", Color8(244, 108, 30))
+	for sd in [-1.0, 1.0]:   # forearms from the body to under the crate's far edge
+		var o: Vector2 = Vector2(-fw.y, fw.x) * (0.055 * float(sd))
+		var a0: Vector2 = p + fw * 0.03 + o
+		var a1: Vector2 = c + fw * 0.05 + o
+		bx(pt, minf(a0.x, a1.x) - 0.012, maxf(a0.x, a1.x) + 0.012, minf(a0.y, a1.y) - 0.012, maxf(a0.y, a1.y) + 0.012, 0.95, 1.02, sv.darkened(0.15))
+	var cc: Color = ST.CRATE_C[2]
+	bx(pt, c.x - 0.065, c.x + 0.065, c.y - 0.065, c.y + 0.065, 1.02, 1.3, cc)
+	for zz in [1.1, 1.22]:   # slats
+		bx(pt, c.x - 0.067, c.x + 0.067, c.y - 0.067, c.y + 0.067, zz, zz + 0.02, cc.darkened(0.35), Vector3.ZERO, {"edge": false})
+	REC_ON = rec
+	SS._vlog("walk_" + tag, p.x, p.y, float(k) * PI / 4.0, {"type": "person"})
