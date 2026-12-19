@@ -237,7 +237,7 @@ func _stage_man(storage_dig: bool, workshop_dig := false) -> Dictionary:
 	return {"ad_pass": {"storage": {"dig": storage_dig, "fit": storage_dig}, "workshop": {"dig": workshop_dig, "fit": workshop_dig}},
 		"views": {"storage": {"hall": view, "rooms": view}, "workshop": {"hall": view, "rooms": view}},
 		"draws": {"storage": {"hall": {"dig1": one, "dig2": one, "fit1": one, "fit2": one}, "rooms": {"dig1": one, "dig2": one, "fit1": one, "fit2": one}},
-			"workshop": {"hall": {"dig1": one, "dig2": one}, "rooms": {"dig1": one, "dig2": one}}}}
+			"workshop": {"hall": {"dig1": one, "dig2": one, "fit1": one, "fit2": one}, "rooms": {"dig1": one, "dig2": one, "fit1": one, "fit2": one}}}}
 
 
 func _scaffold(v: Node2D, f: Dictionary) -> bool:
@@ -291,12 +291,45 @@ func test_shipped_stage_manifest_flags_and_files() -> void:
 	FFV.set_stage_manifest({})
 	var m := FFV.stage_manifest()
 	check(bool(m.ad_pass.storage.dig) and bool(m.ad_pass.storage.fit), "storage dig and fit: ART DIRECTOR PASS (ad29)")
-	check(not bool(m.ad_pass.workshop.dig) and not bool(m.ad_pass.workshop.fit), "workshop: no pass yet")
-	for view in ["hall", "rooms"]:
-		for sub in ["dig1", "dig2", "fit1", "fit2"]:
-			var d: Dictionary = m.draws.storage[view][sub]
-			check(FileAccess.file_exists("res://assets/art/g13_floor_stages/" + String(d.ground.file)), "%s %s: sheet exists" % [view, sub])
-			check_eq(int(d.ground.frames), int(d.loop.frames), "%s %s: one cell a picked frame" % [view, sub])
+	check(bool(m.ad_pass.workshop.dig) and bool(m.ad_pass.workshop.fit), "workshop dig and fit: ART DIRECTOR PASS (ad35, review 7)")
+	for type in ["storage", "workshop"]:
+		for view in ["hall", "rooms"]:
+			for sub in ["dig1", "dig2", "fit1", "fit2"]:
+				var d: Dictionary = m.draws[type][view][sub]
+				check(FileAccess.file_exists("res://assets/art/g13_floor_stages/" + String(d.ground.file)), "%s %s %s: sheet exists" % [type, view, sub])
+				check_eq(int(d.ground.frames), int(d.loop.frames), "%s %s %s: one cell a picked frame" % [type, view, sub])
+				check(int(d.ground.frames) >= 8, "%s %s %s: a real loop (>= 8 picked frames)" % [type, view, sub])
+
+
+## FLR-02-R (workshop): with the SHIPPED manifest, the Vehicle workshop's dig and fit-out draw their stage frames (the whole hall as one picture, no G12 building
+## site over it); with ad_pass false in the same manifest, the G12 `_building` props stand there instead. The flag is the only difference.
+func test_workshop_stage_frames_with_the_shipped_manifest() -> void:
+	var s := _fixture(true)
+	FFV.set_stage_manifest({})
+	var shipped: Dictionary = FFV.stage_manifest()
+	for phase in ["dig", "fit"]:
+		_small(s.f, "workshop")
+		s.f.room.up13 = {"type": "workshop", "phase": phase, "ticks": 250, "total": 300, "paid": {}, "owner": 0}
+		FFV.set_stage_manifest(shipped.duplicate(true))
+		check_eq(FFV.stage_art(s.f, "hall"), phase, "workshop %s: shipped ad_pass true: stage art" % phase)
+		for mode in ["hall", "rooms"]:
+			var d: Dictionary = FFV.drawn(s.f, mode)
+			check_eq(String(d.get("stage", "")), phase + "1", "workshop %s %s: first loop in the first half" % [phase, mode])
+			check(String(d.get("file", "")).begins_with("workshop_%s_%s/" % [phase, mode]), "workshop %s %s: the workshop's own sheet (%s)" % [phase, mode, d.get("file", "")])
+			s.f.room.up13.ticks = 20
+			check_eq(String(FFV.drawn(s.f, mode).get("stage", "")), phase + "2", "workshop %s %s: second loop in the second half" % [phase, mode])
+			s.f.room.up13.ticks = 250
+		var v := _view(s.w, s.e)
+		check(not _scaffold(v, s.f), "workshop %s: no G12 building site over the stage frames" % phase)
+		v.free()
+		var off: Dictionary = shipped.duplicate(true)
+		off.ad_pass.workshop[phase] = false
+		FFV.set_stage_manifest(off)
+		check_eq(FFV.stage_art(s.f, "hall"), "", "workshop %s: ad_pass false: no stage art" % phase)
+		v = _view(s.w, s.e)
+		check(_scaffold(v, s.f), "workshop %s: ad_pass false: the G12 _building props stand there" % phase)
+		v.free()
+	FFV.set_stage_manifest({})
 
 
 ## A53 (B-144): the carrier's deck frame is read from the sim's portal_view fields: kneel / rise play the manifest clips, the work stage the pallets

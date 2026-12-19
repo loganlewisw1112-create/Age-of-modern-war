@@ -22,6 +22,7 @@ extends SceneTree
 ## Stage art (A52, B-145): the dig / fit-out loops of the accepted stage generators, exported unchanged into assets/art/g13_floor_stages/.
 ##   -- --stages --type=storage --stage=dig1|dig2|fit1|fit2 --view=hall|rooms --pick=0,16,32 [--kit-out=<abs dir>]   (one loop per process)
 ##   -- --stages-merge --type=storage          builds manifest.json from the parts the runs wrote (no rendering)
+##   (workshop: --stage=dig|fit, one loop each, --pick=0,16,..,112 for dig and 0,8,..,56 for fit; the merge also names the sheet dig1/dig2 and fit1/fit2)
 ##   -- --stages-verify --type=storage --accepted=<abs dir>[,<abs dir>]   each picked frame against the accepted full frame (0 px)
 ## Docs: the manifest layout is the "Full floors" line of .plan/g13/run/plan/s2-contracts.md D16.
 const K = preload("res://tools/art/g13_floor_kit.gd")
@@ -618,7 +619,7 @@ func _count_diff(a: Image, b: Image) -> int:
 # ================================================================== stage art (A52)
 ## The stage generators' own loops (g13_floor_<type>_stage.gd), built by the kit exactly as tools/art/g13_air_floors.gd builds them (K.build with the
 ## default seed, no layer split): the picked frames are cut to the preview crop, trimmed and packed in one sheet per loop. Nothing is redrawn.
-const STAGE_AD_PASS := {"storage": {"dig": true, "fit": true}, "workshop": {"dig": false, "fit": false}}   # A52: Workshop false until the art director accepts
+const STAGE_AD_PASS := {"storage": {"dig": true, "fit": true}, "workshop": {"dig": true, "fit": true}}   # A52: ad35 review 7 accepted Storage and Workshop; OWNER REVIEW PENDING
 const STAGE_LOOPS := {"dig1": 128, "dig2": 128, "fit1": 64, "fit2": 64}
 
 
@@ -673,6 +674,9 @@ func _stage_merge() -> void:
 		if not man.draws[t].has(p.view):
 			man.draws[t][p.view] = {}
 		man.draws[t][p.view][p.stage] = p.draw
+		if t == "workshop":   # the workshop's generator has ONE dig loop and ONE fit loop; the view picks the first / second loop by progress, so both names read the same sheet
+			man.draws[t][p.view][p.stage + "1"] = p.draw
+			man.draws[t][p.view][p.stage + "2"] = p.draw
 	var f := FileAccess.open(_out + "manifest.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(man, "  ", true))
 	f.close()
@@ -686,6 +690,9 @@ func _stage_verify() -> void:
 	var missing := 0
 	for view in man.draws[_type]:
 		for stg in man.draws[_type][view]:
+			if _type == "workshop" and (stg == "dig2" or stg == "fit2"):
+				continue   # the same sheet as dig1 / fit1 (see _stage_merge): checked once, under the generator's own loop name
+			var src: String = String(stg).trim_suffix("1") if _type == "workshop" else String(stg)   # workshop loops are floor_workshop_dig_* / _fit_*
 			var g: Dictionary = man.draws[_type][view][stg].ground
 			var sheet := Image.load_from_file(_out + String(g.file))
 			var crop: Array = man.views[_type][view].crop
@@ -693,13 +700,13 @@ func _stage_verify() -> void:
 				var k := int(g.picked[i])
 				var acc: Image = null
 				for a in _accepted:
-					var path := "%s/frames/floor_%s_%s_%s_f%02d.png" % [a, _type, stg, view, k]
+					var path := "%s/frames/floor_%s_%s_%s_f%02d.png" % [a, _type, src, view, k]
 					if FileAccess.file_exists(path):
 						acc = Image.load_from_file(path)
 						break
 				if acc == null:
 					missing += 1
-					print("STAGE_NO_ACCEPTED %s %s f%d" % [stg, view, k])
+					print("STAGE_NO_ACCEPTED %s %s f%d" % [src, view, k])
 					continue
 				var want := acc.get_region(Rect2i(int(crop[0]), int(crop[1]), int(crop[2]), int(crop[3])))
 				var cw := int(g.cell[0])
@@ -712,5 +719,5 @@ func _stage_verify() -> void:
 				var d := _count_diff(want, got)
 				checked += 1
 				bad += d
-				print("STAGE_VERIFY %s %s f%d differ_px=%d" % [stg, view, k, d])
+				print("STAGE_VERIFY %s %s f%d differ_px=%d" % [src, view, k, d])
 	print("STAGE_VERIFY_RESULT checked=%d no_accepted=%d differ_px=%d" % [checked, missing, bad])
