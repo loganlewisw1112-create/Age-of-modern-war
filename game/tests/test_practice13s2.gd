@@ -773,6 +773,101 @@ func test_b215_only_an_armed_building_that_hit_the_party_may_be_answered() -> vo
 	check(Practice13._may_shoot(w, {}, 1, depot), "a building of the Machine's own side is not shielded")
 
 
+## B-216: every Human A building (and the shared ones) that has a weapon by what Combat and the turret systems read counts as armed for the
+## answer: expected comes from Combat.stats and the turret defs' own t7 / t71 / ciws7 blocks (not the one `weapon` key), and the Human A
+## set is also pinned by name (20 armed: the 19 a_* ones and guard_tower, from the content scan), so the check cannot agree with a wrong rule. Each def is run through
+## _may_shoot as a Human A building that hit the party now; an unarmed one is never shot.
+const HUMAN_A_ARMED := ["a_atgm_bunker", "a_coastal_battery", "a_g71_flak", "a_g71_hpm", "a_g71_laser_ciws", "a_g71_rotary_rail", "a_howitzer_pit",
+	"a_laser_ciws", "a_popup_turret", "a_sam_site", "a_t7_autocannon", "a_t7_automortar", "a_t7_emp", "a_t7_hmg_nest", "a_t7_hulldown",
+	"a_t7_microwave", "a_t7_railgun", "a_t7_thermite", "a_wall_tower", "guard_tower"]
+
+
+func test_b216_every_armed_human_a_building_may_be_answered_and_no_unarmed_one() -> void:
+	var w := _world()
+	var ids: Array = Content.ids("buildings")
+	ids.sort()
+	var armed_a: Array = []
+	var seen := 0
+	var next := -7000
+	for def in ids:
+		var d: Dictionary = Content.building(String(def))
+		var fac := String(d.get("faction", "shared"))
+		if fac != "human_a" and fac != "shared":
+			continue
+		next -= 1
+		var e := {"id": next, "kind": "building", "def": String(def), "owner": 0}
+		w.entities[next] = e
+		var combat_armed: bool = String(SimWorld.Combat.stats(e).weapon) != "" or d.has("t7") or d.has("t71") or d.has("ciws7")
+		var may: bool = Practice13._may_shoot(w, {next: w.tick}, 0, next)
+		if may != combat_armed:
+			check(false, "%s: Combat's view says armed=%s, the party may answer=%s" % [def, str(combat_armed), str(may)])
+		check(not Practice13._may_shoot(w, {}, 0, next), "%s: not shot before it hits" % def)
+		w.entities.erase(next)
+		seen += 1
+		if fac == "human_a" and may:
+			armed_a.append(String(def))
+	check(seen > 60, "the table covers every Human A and shared building (%d)" % seen)
+	check_eq(armed_a, HUMAN_A_ARMED, "the Human A buildings that may be answered")
+	for def in ["guard_tower", "a_t7_hmg_nest", "a_g71_flak"]:
+		check(Content.building(def).has("t7") or Content.building(def).has("t71") or String(Content.building(def).get("weapon", "")) != "", "%s is armed in Content" % def)
+	for def in ["depot", "a_fob", "a_field_farm", "barracks"]:
+		var id := w.spawn_building(def, 0, Vector2i(30, 30), true)
+		if id > 0 and w.entities.has(id):
+			check(not Practice13._may_shoot(w, {id: w.tick}, 0, id), "%s (no weapon) is never shot, hit record or not" % def)
+			w.entities.erase(id)
+
+
+## B-216 + B-217, live: an a_t7 turret of Human A (its weapon is in the t7 block, Content's `weapon` is empty) stands 3 tiles from a scout. It
+## hits the scout through Damage.apply_hit; `_hits` records the building in s2.hit_by (a real record, not a hand-made dict); the scout's
+## last_attacker is not erased by `_hold_fire`; and the scout fires back at the turret within the 60 ticks. A Depot beside it never gets a
+## record and is never shot.
+func test_b216_an_a_t7_turret_that_hits_a_scout_is_answered_and_recorded() -> void:
+	var got := _scout_on_place()
+	if got.is_empty():
+		return
+	var w: SimWorld = got[0]
+	var scout: int = got[1]
+	var s2: Dictionary = w.sys_state.network13.practice.s2
+	var at := Vector2(w.entities[scout].pos)
+	check(String(Content.building("a_t7_hmg_nest").get("weapon", "")) == "", "the HMG nest has no `weapon` key (its gun is in t7)")
+	var turret := w.spawn_building("a_t7_hmg_nest", 0, Vector2i(int(at.x) + 3, int(at.y)), true)
+	var depot := w.spawn_building("depot", 0, Vector2i(int(at.x) - 3, int(at.y)), true)
+	if not check(turret > 0 and depot > 0 and w.entities.has(turret) and w.entities.has(depot), "the nest and a Depot stand beside the scout"):
+		return
+	var recorded := -1
+	var kept := -1
+	var answers: Array = []
+	var depot_shots: Array = []
+	var depot_hits := false
+	for i in 300:
+		if not w.entities.has(scout) or not w.entities.has(turret):
+			break
+		w.entities[scout].pos = at   # the Machine's own thinking would move it; keep it where the nest can see it
+		SimWorld.HotState.touch(w, scout)
+		w.entities[scout].hp = float(Content.unit(String(w.entities[scout].def)).get("hp", 100)) * 100.0
+		w.step()
+		var hb: Dictionary = s2.get("hit_by", {})
+		if recorded < 0 and hb.has(turret):
+			recorded = w.tick
+		if recorded >= 0 and kept < 0 and int(w.entities[scout].get("last_attacker", -1)) == turret:
+			kept = w.tick
+		depot_hits = depot_hits or hb.has(depot)
+		for ev in w.events:
+			if String(ev.type) != "ShotFired":
+				continue
+			if int(ev.get("shooter", -1)) == scout and int(ev.get("target", -1)) == turret:
+				answers.append(w.tick)
+			elif int(ev.get("shooter", -1)) == scout and int(ev.get("target", -1)) == depot:
+				depot_shots.append(w.tick)
+		if not answers.is_empty():
+			break
+	check(recorded >= 0, "the turret's hit on the scout is recorded in s2.hit_by (through _hits)")
+	check(kept >= 0, "the scout still has the turret as last_attacker after _hold_fire")
+	check(not answers.is_empty(), "the scout answers the turret within the window")
+	check(not depot_hits, "the Depot has no hit record")
+	check_eq(depot_shots, [], "the scout never fires at the Depot")
+
+
 # ---------------------------------------------------------------- B-168: a save from before fix round 3
 ## A57a: a save from 828118944 holds only these keys in practice.s2 (revb5: RUN/evidence/s2/revb5-oldsave-timing.log).
 const OLD_S2 := ["raid", "ids", "at", "home", "cell", "cut", "left"]

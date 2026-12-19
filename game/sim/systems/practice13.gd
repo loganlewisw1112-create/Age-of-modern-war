@@ -1017,9 +1017,17 @@ static func _may_shoot(w: SimWorld, hits: Dictionary, side: int, tid: int) -> bo
 	var e: Dictionary = w.entities.get(tid, {})
 	if not _shielded(e, side):
 		return true
-	if String(e.kind) == "building" and String(Content.building(String(e.get("def", ""))).get("weapon", "")) == "":
+	if String(e.kind) == "building" and not _armed_building(e):
 		return false
 	return w.tick - int(hits.get(tid, -100000)) <= RAID_ANSWER_TICKS
+
+
+## B-216: a building is armed when something fires from it, by what Combat and the turret systems read: Combat.stats gives it a weapon (a
+## def.weapon tower), or it is a Turrets7 turret (the def's t7 block holds the weapon) or a Turrets71 turret (t71) or a Ciws7 mount. A
+## garrison building (a_fob) and a farm are not: their fire, if any, comes from units that are shielded on their own account.
+static func _armed_building(e: Dictionary) -> bool:
+	var def := String(e.get("def", ""))
+	return String(SimWorld.Combat.stats(e).weapon) != "" or SimWorld.Turrets7.is_turret(def) or SimWorld.Turrets71.is_t71(def) or SimWorld.Ciws7.is_mount(e)
 
 
 ## e is an unarmed unit or a building of side: what the party never starts firing at.
