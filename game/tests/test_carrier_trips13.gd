@@ -265,6 +265,39 @@ func test_send_loaded_carrier_a_to_b() -> void:
 	check_eq(errors, [], "count_check == [] on every tick")
 
 
+## B-138: link.load is right the moment a link event moves a trip, before the next tick's resync could repair it. Trips13.tick
+## recounts every kept load first, so only a check made between events and the tick can see a dropped `_relink_all`.
+func test_link_load_is_kept_by_the_link_event_itself() -> void:
+	var w := _world()
+	var s := _pair(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var a: Dictionary = s.a
+	var b: Dictionary = s.b
+	var events: Array = []
+	var errors: Array = []
+	s.carrier.cargo = {"goods": {"fuel": 100}, "vehicle": {}}
+	w.submit(_send(a, s.carrier, b))
+	_step(w, events, errors)
+	var trip := Network13.trip_of(w, int(s.carrier.id))
+	if not check(not trip.is_empty(), "a trip"):
+		return
+	var lid := int(s.lid)
+	var links: Dictionary = w.sys_state.network13.links
+	for i in 3000:
+		if String(trip.phase) == "in_link":
+			break
+		_step(w, events, errors)
+	if not check(String(trip.phase) == "in_link", "the trip is inside the link"):
+		return
+	check_eq(int(links[lid].get("load", -1)), 1, "link.load 1 while it is inside")
+	w.sys_state.network13.portals.erase(int(trip.portal))   # no portal to go back to: the trip is stranded out of the link
+	Trips13.on_link_lost(w, lid)   # the event only: no tick, so no resync
+	check(not w.sys_state.network13.trips.has(int(trip.id)) or String(trip.phase) != "in_link", "the lost link took the trip out of it (%s)" % String(trip.phase))
+	check_eq(int(links[lid].get("load", -1)), Trips13._link_load(w, lid), "link.load follows the event at once (before any resync)")
+	check_eq(int(links[lid].get("load", -1)), 0, "and it is 0")
+
+
 # ---------------------------------------------------------------- A -> C -> B (e3)
 func test_route_a_c_b() -> void:
 	var w := _world()

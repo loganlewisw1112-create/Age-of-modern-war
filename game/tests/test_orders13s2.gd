@@ -437,7 +437,7 @@ func test_every_card_has_unique_keys_clear_of_the_view_keys_and_one_line_buttons
 	cards.append(["carrier", _hud(w, a, "floor", [car])])
 	cards.append(["storage", _hud(w, a, "floor", [], 2)])
 	cards.append(["workshop", _hud(w, a, "floor", [], 1)])
-	var mine := ["Stock", "Keep ", "Source", "Ship ", "Load", "Unload", "Home:", "Upgrade", "Cancel Upgrade", "Fill In", "Clear Module", "Switch ", "More", "Back"]
+	var mine := ["Stock", "Keep ", "From", "Ship ", "Load", "Unload", "Home:", "Upgrade", "Cancel Upgrade", "Fill In", "Clear Module", "Switch ", "More", "Back"]
 	for pair in cards:
 		var hud: Object = pair[1]
 		check(hud.hotkey_clashes.is_empty(), "%s card: no key claimed twice: %s" % [pair[0], str(hud.hotkey_clashes)])
@@ -660,11 +660,33 @@ func test_raid_alerts_from_a_real_sim_run_are_one_grouped_line_per_link() -> voi
 
 # ---------------------------------------------------------------- real mouse
 func test_a_real_mouse_press_on_the_stock_page_and_a_carrier_card():   # a coroutine: the driver awaits it; in the suite it returns before any await
-	if _root() == null:
-		return   # NOT run inside the suite (no tree yet): the driver in RUN/tmp/s2-wp11a runs it
 	var s := _scene()
 	var w: SimWorld = s.w
 	var a: Dictionary = s.bunkers[0]
+	# B-135: the suite's runner does not await, so everything before the first await below is what the suite really checks. A real
+	# mouse needs frames, which the suite does not give: here the buttons' own pressed signal and a real key event stand in for it
+	# (the real mouse press is only the driver's, RUN/evidence/s2/wp11c-mouse.log).
+	var quick := _hud(w, a, "stock")
+	var row: Button = _starts(quick, "Fuel ").btn
+	check(row != null and not row.disabled, "the Fuel row is an enabled button")
+	row.pressed.emit()
+	check_eq(String(quick.get_meta(Freight.META_KEY, "")), "fuel", "the Fuel row's pressed signal picks fuel")
+	_free(quick)
+	var car0 := _park(w, a, Freight13.CARRIER)
+	_park(w, a, FIT)
+	var h0 := _hud(w, a, "floor", [car0])
+	var load0 := _starts(h0, "Load ")
+	check(not load0.is_empty() and String(load0.get("hk", "")) != "", "the Load button carries a hotkey: %s" % str(load0.get("hk", "")))
+	check(h0._hotkeys.has("SHIFT+L") and h0._hotkeys["SHIFT+L"] == load0.btn, "the SHIFT+L binding is the Load button")
+	var mv0: Node = h0.get_meta("stub_mv")
+	load0.btn.pressed.emit()
+	check(not mv0.issued.is_empty() and String(mv0.issued.back().type) == "network13_load_vehicle", "the Load button's pressed signal issues the load order: %s" % str(mv0.issued))
+	mv0.issued.clear()
+	_press(h0, a, KEY_L, true)
+	check(not mv0.issued.is_empty() and String(mv0.issued.back().type) == "network13_load_vehicle", "a real SHIFT+L key event issues the same order: %s" % str(mv0.issued))
+	_free(h0)
+	if _root() == null:
+		return   # no scene tree (the suite's runner): the real mouse is the driver's, RUN/tmp/s2-wp11a, which has frames
 	var hud := _hud(w, a, "stock")
 	var fuel: Button = _starts(hud, "Fuel ").btn
 	var mouse = await _click(hud, fuel)

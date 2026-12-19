@@ -72,7 +72,10 @@ func _first_diff(a, b, path: String) -> String:
 
 ## Saves w, loads it, and proves the load is the same match: equal hash now and 300 ticks on (against a clone made from the
 ## same state), and the count-once and stock books balance. w itself is not changed.
-func _roundtrip(w: SimWorld, label: String) -> void:
+## `spend` (B-139): the caller is done with w, so w itself is also stepped 300 ticks and the loaded world must match the LIVE world,
+## not only a from_dict twin: state the live world keeps and a load drops (a cache outside sys_state) shows here. Mid-loop calls
+## cannot spend w; the terminal call of each test does.
+func _roundtrip(w: SimWorld, label: String, spend := false) -> void:
 	var path := "user://save13s2-%s.sav" % label
 	check_eq(SaveSystem.save(w, path), "", "%s: save" % label)
 	var loaded: SimWorld = SaveSystem.load(path)
@@ -84,6 +87,9 @@ func _roundtrip(w: SimWorld, label: String) -> void:
 	loaded.run_ticks(300)
 	twin.run_ticks(300)
 	check_eq(loaded.state_hash(), twin.state_hash(), "%s: identical hash 300 ticks on (first difference: %s)" % [label, _first_diff(twin.to_dict(), loaded.to_dict(), "")])
+	if spend:
+		w.run_ticks(300)
+		check_eq(loaded.state_hash(), w.state_hash(), "%s: identical hash to the live world stepped on 300 ticks (first difference: %s)" % [label, _first_diff(w.to_dict(), loaded.to_dict(), "")])
 	check_eq(Network13.count_check(loaded), [], "%s: every unit counted once after the load" % label)
 	check_eq(Stock13.check(loaded), [], "%s: the stock books balance after the load" % label)
 
@@ -134,7 +140,7 @@ func test_a1_saved_in_every_shipment_state_resumes_identically() -> void:
 	print("  a1: shipment states saved: %s" % str(seen))
 	for s in SHIP_STATES:
 		check(seen.has(s), "a save was taken and checked in shipment state %s (seen: %s)" % [s, str(seen)])
-	_roundtrip(w, "ship-end")
+	_roundtrip(w, "ship-end", true)
 
 
 ## A cut link ahead of a moving carrier holds the shipment (state held): saved there too.
@@ -154,7 +160,7 @@ func test_a1_saved_while_a_cut_holds_the_shipment() -> void:
 			check_eq(SimWorld.Network13.Links13.cut(w, lid, "cave_in", int(net.links[lid].length) / 2), "", "the link is cut ahead of the carrier")
 		if states.has("held"):
 			held = true
-			_roundtrip(w, "ship-held")
+			_roundtrip(w, "ship-held", true)
 			break
 		w.step()
 	check(cut and held, "the shipment was held by the cut (cut %s, held %s)" % [str(cut), str(held)])
@@ -259,4 +265,4 @@ func test_a6_a_slice_1_save_loads_and_plays_on() -> void:
 		check_eq(int(link.get("load", -1)), 0, "the new link.load key is 0 (nothing rides this link)")
 		link.erase("load")
 	check_eq(SimWorld.from_dict(d).state_hash(), String(meta.hash_600), "and without link.load the state is the one slice 1 reached on the same 600 ticks")
-	_roundtrip(w, "s1-after")
+	_roundtrip(w, "s1-after", true)

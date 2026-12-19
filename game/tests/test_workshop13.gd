@@ -110,10 +110,49 @@ func test_repair_mult_only_on_a_running_full_workshop() -> void:
 		return
 	var floor: Dictionary = r[2]
 	floor.room.off13 = true
-	check_eq(FullFloor13.repair_mult(floor), 100, "switched off: the module rate")
+	check_eq(FullFloor13.repair_mult(floor), 100, "switched off: no bonus rate (the floor does no repair at all, see the next test)")
 	floor.room.erase("off13")
 	floor.room.full13 = "storage"
 	check_eq(FullFloor13.repair_mult(floor), 100, "a full Storage repairs nothing faster")
+
+
+## The floor id borer_workshop picks, asked with the floor empty so its bays are free (-1 for none).
+func _borer_floor(e: Dictionary, floor: Dictionary) -> int:
+	var parked: Array = floor.vehicles
+	floor.vehicles = []
+	var picked := int(Understrike.borer_workshop(e).get("id", -1))
+	floor.vehicles = parked
+	return picked
+
+
+## B-132: a switched-off full Workshop repairs nothing, counts no build time and is not the borer's floor; Switch On resumes.
+func test_switched_off_full_workshop_does_no_work_and_switch_on_resumes() -> void:
+	var r := _shop(true, true)
+	if not check(not r.is_empty(), "a bunker site"):
+		return
+	var w: SimWorld = r[0]
+	var e: Dictionary = r[1]
+	var floor: Dictionary = r[2]
+	var units: Array = r[3]
+	var hp0: Array = units.map(func(u): return float(u.hp))
+	check_eq(_borer_floor(e, floor), int(floor.id), "running: the borer may use this workshop")
+	do_cmd(w, 0, {"type": "network13_floor_switch", "building_id": int(e.id), "floor_id": int(floor.id), "on": false})
+	check(bool(floor.room.get("off13", false)), "the Switch Off order shut the floor")
+	check_eq(_borer_floor(e, floor), -1, "switched off: not picked as the borer's workshop")
+	w.run_ticks(30)
+	for i in 4:
+		check_eq(float(units[i].hp), float(hp0[i]), "vehicle %d: no repair while switched off" % i)
+	floor.room.remaining_ticks = 100
+	w.run_ticks(30)
+	check_eq(int(floor.room.remaining_ticks), 100, "switched off: no build time counted")
+	floor.room.remaining_ticks = 0
+	do_cmd(w, 0, {"type": "network13_floor_switch", "building_id": int(e.id), "floor_id": int(floor.id), "on": true})
+	check(not floor.room.has("off13"), "Switch On cleared the flag")
+	Understrike._track(w, e)
+	w.run_ticks(30)
+	for i in 4:
+		check(float(units[i].hp) > float(hp0[i]), "vehicle %d: repair resumed after Switch On" % i)
+	check_eq(_borer_floor(e, floor), int(floor.id), "switched on again: the borer may use it")
 
 
 # ---------------------------------------------------------------- w2: a Leviathan takes two adjacent bays

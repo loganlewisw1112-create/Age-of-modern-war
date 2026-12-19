@@ -182,6 +182,8 @@ func test_rule6_an_old_save_with_the_flag_added_by_hand_gains_no_slice2_state() 
 		var w: SimWorld = SaveSystem.load(FIXTURE)
 		if not check(w != null, "the G12 fixture loads"):
 			return
+		for fid in w.factions:
+			w.factions[fid].faction_def = id   # each pass is a different faction (B-134)
 		w.cfg["network13"] = true
 		w.run_ticks(300)
 		check(not w.sys_state.has("network13"), "%s: no network13 key appears" % id)
@@ -191,22 +193,36 @@ func test_rule6_an_old_save_with_the_flag_added_by_hand_gains_no_slice2_state() 
 				"source": "surface", "to_bunker": -1, "pallets": 1, "carrier_id": -1, "vehicle_id": -1, "work_id": -1, "on": false}
 			check_eq(w.preview_command(cmd), NOT_ON, "%s: %s on the old save is refused" % [id, t])
 		check_eq(Stock13.located(w, 0, "ore"), 0, "%s: no located stock" % id)
+		check_eq(String(w.factions[0].faction_def), id, "%s: the pass ran as that faction" % id)
 
 
 # ---------------------------------------------------------------- rule 7: the AI never issues them
 func test_rule7_no_ai_source_issues_a_network_order() -> void:
 	var hits: Array = []
-	var dirs := ["res://sim/systems/"]
-	for dir in dirs:
-		for f in DirAccess.get_files_at(dir):
-			if not (String(f).ends_with(".gd") and (String(f).begins_with("ai") or String(f).contains("_ai") or String(f).begins_with("g4b") or String(f).begins_with("machine"))):
+	var dirs := ["res://sim/ai"]
+	var scanned := 0
+	while not dirs.is_empty():
+		var dir := String(dirs.pop_back())
+		var da := DirAccess.open(dir)
+		if da == null:
+			continue
+		for sub in da.get_directories():
+			dirs.append(dir + "/" + sub)
+		for f in da.get_files():
+			if not String(f).ends_with(".gd"):
 				continue
-			var text := FileAccess.get_file_as_string(dir + f)
+			scanned += 1
+			var text := FileAccess.get_file_as_string(dir + "/" + f)
 			for t in SLICE2:
 				if text.contains(t):
-					hits.append("%s names %s" % [f, t])
+					hits.append("%s/%s names %s" % [dir, f, t])
+	check(scanned > 0, "the AI folder was scanned (%d files)" % scanned)
 	check_eq(hits, [], "no AI file names a slice 2 network order")
-	var w := _world({"sides": _sides("machine")})
-	w.sys_state.network13.erase("never")
+	var sides := _sides("machine")
+	sides[1].ai = true   # a live AI side, as test_raids13 runs it
+	var w := _world({"sides": sides})
+	check(w.ai_state.has(1), "side 1 is a live AI side")
+	var think0 := int(w.ai_state[1].get("next_think_tick", 0))
 	w.run_ticks(200)
+	check(int(w.ai_state[1].get("next_think_tick", 0)) != think0, "the AI really thought during the 200 ticks")
 	check_eq((w.sys_state.network13.get("orders", {}) as Dictionary).size(), 0, "after 200 ticks of a live match the AI made no standing order")

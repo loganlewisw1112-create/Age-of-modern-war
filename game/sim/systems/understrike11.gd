@@ -284,7 +284,7 @@ static func borer_workshop(entrance: Dictionary, bays: int = 1) -> Dictionary:
 		var room: Dictionary = floor.get("room", {})
 		if not bool(lift.get("up", true)) and int(lift.floor_id) == int(floor.id):
 			continue
-		if room.get("type") == "workshop" and int(room.get("remaining_ticks", 1)) == 0 \
+		if room.get("type") == "workshop" and int(room.get("remaining_ticks", 1)) == 0 and not bool(room.get("off13", false)) \
 				and sector_operational(floor) and SimWorld.FullFloor13.fits(floor, bays):   # G13: a full floor's adjacent bays (G12 count otherwise)
 			return floor
 	return {}
@@ -1190,9 +1190,10 @@ static func _tick_operations(w: SimWorld) -> void:
 			var room: Dictionary = floor.get("room", {})
 			var building := int(room.get("remaining_ticks", 0)) > 0
 			var repairing := false
-			if powered and building and sector_operational(floor):
+			var shut := bool(room.get("off13", false))   # G13: a switched-off room does no work (the key exists only when G13 is on)
+			if powered and not shut and building and sector_operational(floor):
 				room.remaining_ticks = maxi(0, int(room.remaining_ticks) - work_rate)
-			if powered and not building and room.get("type") == "workshop" and sector_operational(floor):
+			if powered and not shut and not building and room.get("type") == "workshop" and sector_operational(floor):
 				for unit in floor.get("vehicles", []):
 					var priority := int(room.get("priority_vehicle", -1)) == int(unit.id)
 					var heal := repair_per_tick(unit, priority)
