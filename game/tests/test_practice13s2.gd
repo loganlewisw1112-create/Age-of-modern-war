@@ -174,22 +174,32 @@ func _play_owner(w: SimWorld) -> bool:
 	check_eq(_carried(w), 200, "200 fuel ride the carrier")
 	check_eq(Stock13.stock_of(w, a, "fuel"), Stock13.CAP_SMALL - 200, "and left Bunker 1's Storage")
 	check_eq(_total(w, "fuel"), fuel_before, "the ledger's fuel is unchanged on the way")
-	# 3: the Machine party is heard by the carrier's noise and sabotages the link; one raid alert; nothing lost. With the proposed
-	# numbers the cut lands just after the carrier has left the link (warn raid.timing), so the carrier still delivers.
+	# 3: the Machine party is already round the link's middle (A51a): the raid alert comes while the carrier is in the link, the
+	# sabotage cuts the link ahead of it and the carrier stops there and waits (held); then it turns back with its goods.
 	if not _until(w, func(): return net.has("link_raids") or String(net.practice.s2.raid) == "done", 800, "the raid on the link"):
 		return false
 	check(net.has("link_raids") and (net.link_raids as Dictionary).has(lid), "the link is under raid")
+	var carrier_trip := func(): return net.trips.values().filter(func(t): return String(t.get("kind", "")) == "carrier")
+	check_eq((carrier_trip.call() as Array).size(), 1, "the carrier trip is still running when the raid starts")
 	if not _until(w, func(): return String(net.links[lid].state) == "blocked", 800, "the sabotage to cut the link"):
 		return false
-	check_eq(String(net.links[lid].get("cut", {}).get("cause", "sabotage")), "sabotage", "the cut says sabotage")
+	check_eq(String(net.links[lid].get("cut", {}).get("cause", "")), "sabotage", "the cut says sabotage")
+	var cut_trips: Array = carrier_trip.call()
+	if not check_eq(cut_trips.size(), 1, "the carrier is still in the link when it is cut"):
+		return false
+	check_eq(String(cut_trips[0].phase), "held", "the carrier stops and waits")
+	check(String(cut_trips[0].reason).contains("blocked ahead"), "and says why: %s" % String(cut_trips[0].reason))
+	check_eq(_carried(w), 200, "its 200 fuel are still aboard")
+	check(absi(int(cut_trips[0].pos) / 1000 - int(net.links[lid].cut.at)) > SimWorld.Network13.Raids13.LOOT_CELLS, "it waits out of the raiders' reach")
 	if not _until(w, func(): return String(net.practice.s2.raid) == "done", 3000, "the raiders to leave"):
 		return false
-	if not _until(w, func(): return net.trips.is_empty(), 3000, "the carrier trip to end"):
+	if not _until(w, func(): return net.trips.is_empty(), 3000, "the carrier to turn back and park"):
 		return false
 	check_eq(Network13.count_check(w), [], "count-once holds")
 	check_eq(Stock13.check(w), [], "stock holds")
 	check_eq(_total(w, "fuel"), fuel_before, "fuel is unchanged in total after the raid")
-	check_eq(Stock13.stock_of(w, a, "fuel") + Stock13.stock_of(w, b, "fuel"), Stock13.CAP_SMALL, "stock plus cargo adds up: all of it is in a Storage")
+	check_eq(Stock13.stock_of(w, a, "fuel"), Stock13.CAP_SMALL, "the goods are back in Bunker 1's Storage: nothing was lost")
+	check_eq(_vehicles(a, [CARRIER]).size(), 1, "and the carrier is parked at Bunker 1")
 	# Reopen Link (slice 1 button)
 	if not _do(w, _cmd("network13_reopen_link", a, {"link_id": lid}), "Reopen Link"):
 		return false
@@ -211,6 +221,7 @@ func _play_owner(w: SimWorld) -> bool:
 		return false
 	check_eq(_vehicles(a, ["ifv"]).filter(func(u): return u in b1.get("vehicles", [])).size(), 0, "the IFV is no longer parked on B1")
 	# 5: send the four damaged vehicles to Bunker 1 and have them repaired
+	var damaged_ids: Array = _vehicles(b).map(func(u): return int(u.id))
 	for u in _vehicles(b):   # the portal floor takes one vehicle at a time ("wait for the vehicle ahead"): the owner sends the next when it is free
 		var send := _cmd("network13_send_vehicle", b, {"vehicle_id": int(u.id), "to_bunker": int(a.id)})
 		if not _until(w, func(): return w.preview_command(send) == "" or not w.preview_command(send).contains("busy"), 1500, "the portal floor to be free for %s" % String(u.def)):
@@ -222,21 +233,15 @@ func _play_owner(w: SimWorld) -> bool:
 	check_eq(_vehicles(b).size(), 0, "Bunker 2 holds none of them")
 	var sent := _vehicles(a, ["a_apc", "a_recon_car", "a_old_tank"])
 	check_eq(sent.size(), 3, "three of them are at Bunker 1 (the fourth is the IFV: %d vehicles in all)" % _vehicles(a).size())
-	# The workshop has four bays and the Dray carrier parks in one of them: the fourth damaged vehicle waits in the repair queue (D11, w6).
-	var tank: Dictionary = _vehicles(a, ["a_old_tank"])[0]
+	# A51b: the carrier parks on its own floor, so all four bays of the workshop are free for the four damaged vehicles at once.
 	var shop: Dictionary = _floor_of(a, "workshop")
-	if not _until(w, func(): return (shop.room.get("queue13", []) as Array).has(int(tank.id)), 1500, "the last vehicle to join the repair queue"):
+	var damaged := _vehicles(a).filter(func(u): return damaged_ids.has(int(u.id)))
+	check_eq(damaged.size(), 4, "all four damaged vehicles are at Bunker 1")
+	if not _until(w, func(): return damaged.all(func(u): return (shop.vehicles as Array).has(u)), 1500, "all four to hold a repair bay"):
 		return false
-	check_eq(SimWorld.FullFloor13.queue_text(shop, int(tank.id)), "Waiting for a repair bay: 0 ahead of it.", "the card says it waits for a bay")
-	var others := _vehicles(a).filter(func(u): return u != tank)
-	if not _until(w, func(): return others.all(func(u): return float(u.hp) >= float(u.max_hp) - 1.0), 9000, "the vehicles in the bays to be repaired"):
-		return false
-	# The owner makes room: the repaired recon car goes back to Bunker 2 (a send), and the queued vehicle takes its bay.
-	var back: Dictionary = _vehicles(a, ["a_recon_car"])[0]
-	var resend := _cmd("network13_send_vehicle", a, {"vehicle_id": int(back.id), "to_bunker": int(b.id)})
-	if not _do(w, resend, "send the repaired recon car back to Bunker 2"):
-		return false
-	if not _until(w, func(): return _vehicles(a).all(func(u): return float(u.hp) >= float(u.max_hp) - 1.0), 9000, "every vehicle at Bunker 1 to be repaired"):
+	check_eq((shop.room.get("queue13", []) as Array).size(), 0, "nobody waits in the repair queue")
+	check(not (shop.vehicles as Array).any(func(u): return String(u.def) == CARRIER), "the carrier is not parked in a repair bay")
+	if not _until(w, func(): return damaged.all(func(u): return float(u.hp) >= float(u.max_hp) - 1.0), 9000, "all four vehicles to be repaired at once"):
 		return false
 	check_eq(Network13.count_check(w), [], "count-once holds at the end")
 	return true

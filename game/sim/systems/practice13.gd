@@ -29,6 +29,7 @@ const S2_HP_PERCENT := 40
 const RAID_UNITS := 4          # Machine scouts; the raiders' filter needs 3 (Raids13.RAIDERS)
 const RAID_CLEAR := 14        # tiles a raid party starts from every bunker entrance (G12 floor raids start at 6)
 const RAID_REACH := 16        # tiles from the link's middle the party appears at, so it is there while the carrier passes
+const RAID_ARM_PHASES := ["to_bay", "at_portal", "to_portal", "in_link"]   # a carrier trip on its way to a link, or in it (A51a)
 const RAID_STAY := 400         # ticks the raiders stay after the link is cut, then they walk home and leave
 const RAID_GIVE_UP := 3000     # ticks after the spawn at which they leave even if no raid began
 const RAID_HOME_LIMIT := 1200  # ticks a retreat may take before they are removed where they stand
@@ -238,7 +239,7 @@ static func _open_link(w: SimWorld, fid: int, a: Dictionary, b: Dictionary) -> v
 	link.state = "open"
 
 
-## The scripted raid (Q21), called from tick(): when the first carrier trip is inside the link, four Machine scouts appear at the
+## The scripted raid (Q21), called from tick(): when the first carrier trip is assigned to a link, four Machine scouts appear at the
 ## map edge nearest the link's middle and attack-move over it. The raiders' own rules do the rest (Raids13: they hear the passing
 ## carrier, three of them within 6 tiles for SABOTAGE_TICKS cut the link). Once the link is cut they stay RAID_STAY ticks, walk back
 ## to where they came from and are removed, so the owner can reopen the link (play list step 3). Nothing here uses the world random.
@@ -249,7 +250,7 @@ static func _tick_s2(w: SimWorld, net: Dictionary, s2: Dictionary) -> void:
 			ids.sort()
 			for id in ids:
 				var trip: Dictionary = net.trips[id]
-				if String(trip.get("kind", "")) == "carrier" and String(trip.phase) == "in_link":
+				if String(trip.get("kind", "")) == "carrier" and String(trip.phase) in RAID_ARM_PHASES and net.links.has(_link_of(trip)):
 					_spawn_raiders(w, net, s2, trip)
 					return
 		"sent":
@@ -296,6 +297,10 @@ static func _spawn_raiders(w: SimWorld, net: Dictionary, s2: Dictionary, trip: D
 	s2.home = [edge.x, edge.y]
 	s2.cell = [mid.x, mid.y]
 	s2.raid = "sent"
+	# A51a: the sim hears a link only once a carrier is in it, and a cut lands SABOTAGE_TICKS after that, behind a carrier that is
+	# in the link for about as long. The scripted scouts therefore know the link from the start (Raids13's own mark), are sent
+	# the moment the trip is assigned, and are round its middle before the carrier gets there: the cut lands ahead of it.
+	SimWorld.Network13.Raids13._mark_seen(w, raider, int(link.id))
 	_order(w, raider, ids, "move", mid)   # a plain move: an attack-move stops to fight the first base it passes
 
 

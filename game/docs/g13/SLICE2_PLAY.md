@@ -16,21 +16,22 @@ Timber, Food), **,** and **.** lower or raise the keep level, **F** cycle the so
    in the setup is capped. Ore 400 and ammo 200 are there too.
 2. **Watch the carrier.** Click "Bunker 1". The Dray drives to the portal floor, kneels, loads 200 fuel (pallets appear) and enters the link. Press **J**:
    the shipment row says "moving". On the surface the carrier moves along the link line.
-3. **The raid (scripted, it always happens on the first carrier trip).** As the carrier is inside the link, four Machine scouts walk in from
-   the map edge to the middle of the link. They hear the carrier, three of them stay near the link, and about 200 ticks later they cut it
-   (PROPOSED). What you really see: one alert "Machine forces are sabotaging Bunker 1 - Bunker 2 at tile n. Next: ...". The cut lands just
-   after the carrier has left the link, so this first carrier still delivers its 200 fuel at Bunker 2; the carrier then has to wait at Bunker 2
-   because the link behind it is blocked. The goods are never lost: on **D**, stock plus cargo adds up to the same total. After the
-   scouts have stayed a while they walk home and leave (they never go near a bunker floor). Then press **J** and use **Reopen Link** on the
-   link row: crews clear it (slice 1 button), the link opens and the carrier can drive back.
+3. **The raid (scripted, it always happens on the first carrier trip).** The moment the carrier is sent on its trip, four Machine scouts walk in
+   from the map edge to the middle of the link, and they are there before the carrier is. They hear it as it enters, three of them stay near
+   the link, and about 200 ticks later they cut it (PROPOSED). What you really see: one alert "Machine forces are sabotaging Bunker 1 -
+   Bunker 2 at tile n. Next: ...", then the carrier **stops inside the link** ("Stopped: the link is blocked ahead (sabotage). Waiting.") out of
+   the scouts' reach, holding its 200 fuel. After a while it gives up, turns back ("Turned back: the link is blocked.") and parks at Bunker 1
+   with the fuel returned to Storage. The goods are never lost: on **D**, stock plus cargo adds up to the same total. After the scouts have
+   stayed a while they walk home and leave (they never go near a bunker floor). Then press **J** and use **Reopen Link** on the link row:
+   crews clear it (slice 1 button) and the link opens again; send the carrier again with a new keep order.
 4. **Full floors.** On Bunker 1, floor B4 (small Storage) press **SHIFT+F**. It digs first (the module keeps working), then is fitted out and
    becomes a full Storage holding 1600 of each goods type (PROPOSED). **SHIFT+R** shows the back rooms, **SHIFT+R** again the hall. Then
    floor B1 (small Workshop): **SHIFT+F**. Its parked IFV drives to another floor before the fit-out. Each upgrade takes a long time at
    normal speed; speed the game up.
 5. **Repair.** On Bunker 2 select each damaged vehicle and press **U** ("Send to Bunker 1"). The portal floor takes one vehicle at a time:
    if "The portal floor is busy: wait for the vehicle ahead." shows, send the next one a moment later. They arrive at the full Workshop and are
-   repaired faster than the small one (150 %, PROPOSED). The workshop has four bays and the Dray carrier already stands in one when it is home, so
-   the last vehicle shows "Waiting for a repair bay: 0 ahead of it." Send a repaired vehicle away (U) and the waiting one takes its bay.
+   repaired faster than the small one (150 %, PROPOSED). The workshop has four bays; the Dray carrier parks on its own floor, not in a repair
+   bay, so all four damaged vehicles hold a bay at once and are repaired together.
 
 What you should see throughout: every button has a tooltip; a refused order tells you why in plain words; each vehicle and each pallet
 appears once, never in two places. Tell me what felt wrong, in your own words.

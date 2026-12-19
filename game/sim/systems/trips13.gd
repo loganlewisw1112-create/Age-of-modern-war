@@ -368,7 +368,8 @@ static func _bay_spot(floor: Dictionary, i: int) -> Vector2:
 ## (a machine that cannot use the lift: the portal floor only). {} when none has room.
 ## `skip`: a trip whose own hold counts as free (it gives it up first).
 ## `unit` (D11, D7 send): a damaged vehicle that can ride the lift is held on a workshop with room first (FullFloor13.repair_target).
-static func _pick_bay(entrance: Dictionary, portal_floor_id: int, bays: int, lift_ok: bool, skip := -1, unit := {}) -> Dictionary:
+## `home` (A51b): a carrier's own floor (_home_pref) goes first, and a full workshop's repair bays last: a carrier is not a repair job.
+static func _pick_bay(entrance: Dictionary, portal_floor_id: int, bays: int, lift_ok: bool, skip := -1, unit := {}, home := -1) -> Dictionary:
 	if lift_ok and not unit.is_empty():
 		var shop: Dictionary = SimWorld.FullFloor13.repair_target(entrance, unit)
 		if not shop.is_empty() and not shop.has("raid") and SimWorld.FullFloor13.fits(shop, bays, {}, skip):
@@ -381,12 +382,40 @@ static func _pick_bay(entrance: Dictionary, portal_floor_id: int, bays: int, lif
 		for floor in entrance.get("understrike_floors", []):
 			if int(floor.id) != portal_floor_id:
 				order.append(floor)
+	if home >= 0 and lift_ok:
+		order = _carrier_order(entrance, order, home)
 	for floor in order:
 		if not U.sector_operational(floor) or floor.has("raid"):
 			continue
 		if SimWorld.FullFloor13.fits(floor, bays, {}, skip):   # G13: a full floor's adjacent bays (G12 count otherwise)
 			return floor
 	return {}
+
+
+## A51b: the floors a carrier tries, its home floor first, full workshops (repair bays) last; the rest keep their order.
+static func _carrier_order(entrance: Dictionary, order: Array, home: int) -> Array:
+	var out: Array = []
+	var shops: Array = []
+	var own := U._floor(entrance, home)
+	if not own.is_empty() and not _is_full_shop(own):
+		out.append(own)
+	for floor in order:
+		if floor == own and out.has(own):
+			continue
+		if _is_full_shop(floor):
+			shops.append(floor)
+		else:
+			out.append(floor)
+	return out + shops
+
+
+static func _is_full_shop(floor: Dictionary) -> bool:
+	return String(floor.get("room", {}).get("full13", "")) == "workshop"
+
+
+## The floor a carrier trip goes back to (A51b), or -1 for any other trip: the floor it left, when the bunker it arrives at has it.
+static func _home_pref(trip: Dictionary) -> int:
+	return int(trip.get("home_floor", -1)) if String(trip.get("kind", "")) == "carrier" else -1
 
 
 ## Hold `bays` on `floor` for this trip. Refuses (false) unless the bays are really free (A6).
@@ -427,7 +456,7 @@ static func _ensure_bay(w: SimWorld, trip: Dictionary, unit: Dictionary, here: i
 	if not r.is_empty() and int(r.entrance) == int(trip.to) and (_lift_ok(unit) or int(r.floor_id) == arrive_floor):
 		return true
 	_release(w, trip)
-	var floor := _pick_bay(dest, arrive_floor, _bays(unit), _lift_ok(unit), -1, unit)
+	var floor := _pick_bay(dest, arrive_floor, _bays(unit), _lift_ok(unit), -1, unit, _home_pref(trip))
 	if floor.is_empty() or not _reserve(w, trip, dest, floor, _bays(unit)):
 		return false
 	if _lift_ok(unit):
@@ -1778,7 +1807,7 @@ static func _settle(w: SimWorld, trip: Dictionary) -> void:
 		_:
 			if bool(plan.get("release", false)):
 				_release(w, trip)
-			var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit)) if kind == "bay" else {}
+			var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit), -1, {}, _home_pref(trip)) if kind == "bay" else {}
 			if bay.is_empty() or not _reserve(w, trip, entrance, bay, _bays(unit)):
 				trip.phase = "at_portal"
 				_say(w, trip, String(plan.block) if kind != "bay" else "Waiting at the portal: no free bay on %s." % _b(entrance, int(floor.id)))
@@ -1845,7 +1874,7 @@ static func _arrive(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: 
 	var unit: Dictionary = trip.unit
 	if not _hold_ok(trip, entrance, floor):
 		_release(w, trip)
-		var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit), -1, unit)
+		var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit), -1, unit, _home_pref(trip))
 		if bay.is_empty() or not _reserve(w, trip, entrance, bay, _bays(unit)):
 			trip.portal = end
 			trip.phase = "at_portal"
@@ -2125,7 +2154,7 @@ static func _tick_to_bay(w: SimWorld, trip: Dictionary) -> void:
 		_say(w, trip, "Waiting: %s is held by the enemy." % _b(entrance, int(held.id)))
 		if w.tick % RECHECK_TICKS == int(trip.id) % RECHECK_TICKS:
 			_release(w, trip, entrance)
-			var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit))
+			var bay := _pick_bay(entrance, int(floor.id), _bays(unit), _lift_ok(unit), -1, {}, _home_pref(trip))
 			if bay.is_empty() or not _reserve(w, trip, entrance, bay, _bays(unit)):
 				_reserve(w, trip, entrance, held, _bays(unit))   # keep the old hold until a floor frees up
 			else:
