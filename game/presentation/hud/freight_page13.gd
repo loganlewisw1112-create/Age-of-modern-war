@@ -390,7 +390,7 @@ static func _upgrade_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary)
 	if finished:
 		_btn(hud, "Clear Module", "Sh+X", "SHIFT+X", "Remove the module for half its price back.", func(): pass, base.merged({"type": "network13_clear_module"}))
 	if room.has("full13"):
-		var off := bool(room.get("off13", false))
+		var off := Stock13.floor_off(room)   # B-232: enabled=false counts as off on a full floor
 		_btn(hud, "Switch On" if off else "Switch Off", "Sh+O", "SHIFT+O", "Start it again." if off else "Shut this floor down.", func(): pass,
 			base.merged({"type": "network13_floor_switch", "on": off}))
 
@@ -401,7 +401,7 @@ static func floor_sig(w: SimWorld, e: Dictionary, floor: Dictionary) -> String:
 		return ""
 	var room: Dictionary = floor.get("room", {})
 	var parts: Array = [String(room.get("type", "")), str(room.has("full13")), String(room.get("up13", {}).get("phase", "-")),
-		str(room.get("off13", false)), str(int(room.get("remaining_ticks", 0)) > 0)]
+		str(room.get("off13", false)), str(Stock13.floor_off(room)), str(int(room.get("remaining_ticks", 0)) > 0)]
 	for work in FullFloor13.blocking_works(floor, String(room.get("type", ""))):
 		parts.append(str(int(work.id)))
 	var loads: Dictionary = w.sys_state[Network13.KEY].get("loads", {})

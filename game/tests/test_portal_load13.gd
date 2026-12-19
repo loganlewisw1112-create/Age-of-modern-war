@@ -458,3 +458,51 @@ func test_turn_back_stock_and_deck_move_together() -> void:
 	_run(w, s, func(_t): return false, 4000)
 	check_eq(Stock13.stock_of(w, s.a, "fuel"), HAVE, "all of it is back in Bunker 1")
 	check(Trips13.goods_of(s.carrier).is_empty(), "the deck is empty")
+
+
+## B-233 (revc16 play-5): "the deck is empty on the whole outbound drive". By A53 / A56 that is right: no goods are aboard, and none have left
+## Storage, until the carrier kneels at the portal floor. This pins the whole story: bare and untouched on the drive, the stock leaves in the tick
+## the work stage starts, and from there to the end of the rise the view draws a goods frame (never the bare bed) on the portal floor.
+func test_b233_bare_deck_until_the_portal_then_a_loaded_deck_on_the_portal_floor() -> void:
+	var w := _world()
+	var s := _job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var clips: Dictionary = FFV.carrier_entry().get("clips", {})
+	var drive_ticks := 0
+	var drive_dirty := []
+	var bare_in_load := []
+	var load_frames := 0
+	var work_first_stock := -1
+	for i in 3000:
+		w.step()
+		var t := _trip(w, s)
+		if t.is_empty():
+			break
+		var cargo := int(Trips13.goods_of(s.carrier).get("fuel", 0))
+		if not t.has("kneel"):
+			if int(t.get("pos", 0)) == 0 and String(t.phase) == "to_portal" and cargo == 0:   # driving out empty
+				drive_ticks += 1
+				if Stock13.stock_of(w, s.a, "fuel") != HAVE or FFV.deck_frame({}, 0, 450) != "":
+					drive_dirty.append("tick %d" % w.tick)
+			continue
+		if String(t.kneel.op) != "load":
+			break
+		var v := FFV.view_fields(w, t)
+		var frame := FFV.deck_frame(v, cargo, 450)
+		if String(t.kneel.stage) == "work" and work_first_stock < 0:
+			work_first_stock = Stock13.stock_of(w, s.a, "fuel")
+		if cargo > 0 and String(t.kneel.stage) != "kneel":
+			load_frames += 1
+			var timed: bool = String(t.kneel.stage) == "work" and frame != ""
+			if frame == "" or (not timed and frame == String((clips.get("pallets", {}).get("frames", []) as Array)[0]) and int(v.shown) > 150):
+				bare_in_load.append("tick %d %s %s" % [w.tick, String(t.kneel.stage), frame])
+			if String(t.kneel.stage) == "rise":
+				var p := FFV.pallet_step_of(cargo, 450)
+				check((clips.get("rise_goods_%d" % p, {}).get("frames", []) as Array).has(frame) or frame == "goods_travel",
+					"rise draws the loaded clip of step %d, not a bare bed: %s" % [p, frame])
+	check(drive_ticks > 20, "the carrier drove out for a while with nothing aboard (%d ticks)" % drive_ticks)
+	check_eq(drive_dirty, [], "on the drive Storage is untouched and the view leaves the body alone (A53: the deck follows cargo)")
+	check_eq(work_first_stock, HAVE - WANT, "the stock left in the tick the work stage started, at the portal (A56)")
+	check(load_frames > 20, "goods were aboard on the portal floor for %d work / rise ticks" % load_frames)
+	check_eq(bare_in_load.slice(0, 3), [], "no bare bed once the goods are aboard")

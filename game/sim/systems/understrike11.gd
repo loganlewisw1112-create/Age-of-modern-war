@@ -234,7 +234,7 @@ static func _has_power(w: SimWorld, fid: int) -> bool:
 ## G13 (B-132, A54): a switched-off room or a floor in fit-out repairs nothing, counts no build time and is not the borer's workshop.
 ## Both keys exist only when G13 is on, so G13 off is unchanged.
 static func _shut13(room: Dictionary) -> bool:
-	return bool(room.get("off13", false)) or String(room.get("up13", {}).get("phase", "")) == "fit"
+	return bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
 
 
 static func room_online(entrance: Dictionary, type: String) -> bool:

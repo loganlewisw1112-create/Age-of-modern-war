@@ -13,6 +13,7 @@ const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
+const Stock13 = preload("res://sim/systems/stock13.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
 
@@ -424,7 +425,7 @@ static func status_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String
 		return "Module slot free" + ("" if powered else "  ·  power offline")
 	if int(room.get("remaining_ticks", 0)) > 0:
 		return ("Building  %d%%" % int(100.0 * (1.0 - float(room.remaining_ticks) / Understrike11.ROOM_BUILD_TICKS))) + ("" if powered else "  ·  paused, no power")
-	if bool(room.get("off13", false)):
+	if Stock13.floor_off(room) or bool(room.get("off13", false)):   # B-232: a full floor with enabled=false is switched off too
 		return "Switched off"   # B-230: the full floor's own switch; the line under it says the same
 	if not bool(room.get("enabled", true)):
 		return "Disabled"

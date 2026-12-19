@@ -62,10 +62,10 @@ func test_b230_a_full_floor_never_contradicts_itself() -> void:
 	check(not status.contains("Online"), "a switched-off workshop is not Online: %s" % status)
 	check(status.to_lower().contains("off") and lines.contains("shut down"), "both lines say it is off: %s / %s" % [status, lines])
 	var store := _full(o, s, 2, "storage")
-	store.room.enabled = false   # the G12 module flag alone
+	store.room.enabled = false   # the G12 module flag alone: on a full floor it counts as off (B-232 ruling)
 	status = BunkerHud.status_line(w, a, store)
 	lines = " | ".join(FloorCard.floor_lines(w, a, store))
-	check(status == "Disabled" and lines.contains("disabled") and not lines.contains("running"), "a disabled storage says disabled twice: %s / %s" % [status, lines])
+	check(status == "Switched off" and lines.contains("shut down") and not lines.contains("running"), "B-232 ruling: a full storage with enabled=false is switched off in both lines: %s / %s" % [status, lines])
 	var hud: Object = o._hud(w, a, "floor", [], 2)
 	var found := false
 	for rec in hud._card_buttons:
