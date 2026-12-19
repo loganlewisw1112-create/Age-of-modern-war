@@ -581,7 +581,7 @@ static func _handler(S: Array, _route: Array) -> void:
 	var sk := _skip_pos()
 	# B-164: the tip is a forward-tipping skip. Over the grizzly the body rotates nose-down about its front hinge, 82 deg
 	# over frames 124-127, the load slides out over the flared front lip in a tumbling stream (126-2) and the heap in the
-	# skip shrinks, the body rights itself over 129.5-131.5 (f1.5-f3.5), and the forks come down as the handler backs off
+	# skip shrinks, the body rights itself over 129.5-132.5 (f1.5-f4.5, B-211), and the forks come down as the handler backs off
 	# from f8. a = frames since the handler stopped at the bars (k[7]); the carry out (k[5]-k[7]) stays full (B-149).
 	var tt := t + float(nf()) if t < k[0] else t
 	var a: float = tt - float(k[7])
@@ -591,7 +591,9 @@ static func _handler(S: Array, _route: Array) -> void:
 		if t >= k[5] or t < k[0]:
 			full = 14
 			if tt >= k[7]:
-				th = deg_to_rad(82.0) * (_tram(a, 0.0, 3.0, 0.5) - _tram(a, 5.5, 7.5, 0.5))
+				# B-211: the body rights itself at an even ~27 deg a frame over a 5.5-8.5 (f2 68, f3 41, f4 14, f5 0 deg), the
+				# size of the tip-down steps, taking f4-f5 from the level empty hold before the forks come down at f8
+				th = deg_to_rad(82.0) * (_tram(a, 0.0, 3.0, 0.5) - clampf((a - 5.5) / 3.0, 0.0, 1.0))
 				full = 14 - clampi(int(round(14.0 * clampf((a - 1.8) / 3.7, 0.0, 1.0))), 0, 14)
 		var fw := Vector2.from_angle(yaw)
 		var c := p + fw * 0.5
@@ -1485,7 +1487,7 @@ static func _hopper_pos() -> Vector2:
 	return Vector2(2.55, 5.5) if STG == "dig1" else Vector2(5.45, 2.55)
 
 ## Handler timeline (frames of 128). dig1: tips 124-8 (wraps; B-164: the skip tips forward 124-127, pours 126-1, rights
-## itself 2-3, the forks come down from 8), reverses 8-22 to the pick point, sets the empty skip down
+## itself 2-5, the forks come down from 8), reverses 8-22 to the pick point, sets the empty skip down
 ## 22-26, backs round to parking 26-40, waits, drives back 88-102, lifts the full skip 102-106, drives to the hopper 106-124.
 ## dig2 the same with its longer straight run (reverse 8-38, set down 38-42, back off 1.05 tile to park 42-50, wait,
 ## drive back 78-86, lift 86-90, forward 90-124). B-159: the forks rise to TIP_FZ over the last 6 frames in, so the skip

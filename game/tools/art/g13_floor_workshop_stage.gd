@@ -335,7 +335,7 @@ static func _hall_dig(S: Array) -> void:
 	# body +-0.16 tile), in the driver's view (art director finding 1; was y 2.95, drawn over the handler's nose)
 	fig(S, ST.HAT, 12.3, 3.95, 0, "idle")
 	# lining stock (B-167): steel sets and mesh sheets, each stack on three timber bearers; the sets are H-sections in two
-	# layers with timber spacers, the top mesh sheet shows its weld grid
+	# layers with timber spacers; the mesh sheets are open steel wire (B-210b)
 	SW.dunnage(pt, 6.3, 7.5, [9.6, 9.8, 10.0], 0.12)
 	for ly in 2:
 		var zl := 0.12 + float(ly) * 0.26
@@ -347,14 +347,28 @@ static func _hall_dig(S: Array) -> void:
 		if ly == 0:
 			for xs in [6.45, 7.35]:
 				bx(pt, xs - 0.04, xs + 0.04, 9.56, 10.04, 0.32, 0.38, ST.TIMBER.darkened(0.15))
-	SW.dunnage(pt, 6.05, 7.35, [10.45, 10.7, 10.95], 0.12)
-	for k in 5:
-		bx(pt, 6.0, 7.4, 10.4, 11.0, 0.12 + k * 0.05, 0.15 + k * 0.05, ST.MESHC.darkened(0.06 * float(k % 2)))
-	var zm := 0.12 + 4 * 0.05 + 0.032
-	for gx in 8:
-		ln(pt, Vector3(6.05 + gx * 0.185, 10.42, zm), Vector3(6.05 + gx * 0.185, 10.98, zm), ST.MESHC.darkened(0.45))
-	for gy in 4:
-		ln(pt, Vector3(6.02, 10.45 + gy * 0.165, zm), Vector3(7.38, 10.45 + gy * 0.165, zm), ST.MESHC.darkened(0.45))
+	# B-210b: four steel-grey mesh sheets, each open (edge bars and a welded wire grid, nothing solid), laid a little offset
+	# from the one below so every layer's edge shows, on three timber bearers whose ends stand out past the stack
+	SW.dunnage(pt, 5.88, 7.52, [10.47, 10.7, 10.93], 0.12)
+	for k in 4:
+		var ox := 0.035 * float(k % 2) - 0.02
+		var oy := 0.03 * float((k + 1) % 2) - 0.015
+		var mx0 := 6.0 + ox
+		var mx1 := 7.4 + ox
+		var my0 := 10.4 + oy
+		var my1 := 11.0 + oy
+		var mz := 0.12 + float(k) * 0.045
+		var mc := Color8(150, 156, 162).darkened(0.1 * float(3 - k))
+		bx(pt, mx0, mx1, my0, my0 + 0.02, mz, mz + 0.03, mc)
+		bx(pt, mx0, mx1, my1 - 0.02, my1, mz, mz + 0.03, mc)
+		bx(pt, mx0, mx0 + 0.02, my0, my1, mz, mz + 0.03, mc)
+		bx(pt, mx1 - 0.02, mx1, my0, my1, mz, mz + 0.03, mc)
+		for gx in range(1, 8):
+			var wx := mx0 + (mx1 - mx0) * float(gx) / 8.0
+			ln(pt, Vector3(wx, my0, mz + 0.03), Vector3(wx, my1, mz + 0.03), mc.darkened(0.15))
+		for gy in range(1, 4):
+			var wy := my0 + (my1 - my0) * float(gy) / 4.0
+			ln(pt, Vector3(mx0, wy, mz + 0.03), Vector3(mx1, wy, mz + 0.03), mc.darkened(0.15))
 	ST.cabin(pt, 17.0, 19.2, 12.85, 13.55)
 
 
@@ -377,7 +391,13 @@ static func _small_module(S: Array, pt: Dictionary) -> void:
 	bx(pt, 14.89, 14.95, 13.0, 13.04, 1.0, 1.06, Color8(60, 64, 68))
 	bx(pt, 15.25, 15.45, 13.12, 13.22, 0.92, 0.98, Color8(200, 60, 50))            # tool tray
 	bx(pt, 15.60, 15.75, 13.08, 13.12, 0.92, 0.95, Color8(80, 84, 90))            # spanner
-	cabinet(pt, 14.25, 14.65, 13.0, 13.3, 1.4, Color8(200, 60, 50))
+	# the red tool chest: a plinth, five drawers on its south face with dark seams and a bright handle each, a lid
+	bx(pt, 14.25, 14.65, 13.0, 13.3, 0.0, 1.4, Color8(200, 60, 50))
+	bx(pt, 14.25, 14.65, 13.0, 13.3, 1.4, 1.43, Color8(150, 40, 34))
+	bx(pt, 14.25, 14.65, 13.0, 13.31, 0.0, 0.1, Color8(50, 52, 56))
+	for dz in [1.3, 1.12, 0.92, 0.68, 0.4]:
+		ln(pt, Vector3(14.26, 13.305, dz), Vector3(14.64, 13.305, dz), Color8(90, 24, 20), Vector3(0, 1, 0))
+		bx(pt, 14.33, 14.57, 13.3, 13.315, dz - 0.09, dz - 0.05, Color8(214, 216, 210))
 	ST.rack_part(pt, 17.6, 19.6, 9.9, 10.3, 3.0, 2, 2, 5)
 	ST.welder(S, 16.2, 10.9, 16.2, 10.55, 0.7, int(PH * 64.0))           # welding bay: a bracket on the bench, the arc
 	bx(pt, 15.9, 16.5, 10.3, 10.6, 0.0, 0.7, Color8(80, 80, 80))
@@ -573,11 +593,19 @@ static func _north_fit(S: Array, pt: Dictionary) -> void:
 				bx(pt, cx, cx + 0.28, -5.76, -5.44, zs + 0.05, zs + 0.38, Color8(176, 182, 186))
 				bx(pt, cx + 0.04, cx + 0.12, -5.44, -5.42, zs + 0.24, zs + 0.31, Color8(70, 220, 90) if (i + int(zs)) % 3 != 1 else Color8(240, 170, 40))
 				ln(pt, Vector3(cx + 0.2, -5.43, zs + 0.1), Vector3(cx + 0.22, -5.3, 0.02), Color8(24, 24, 24))
-	bx(pt, 17.15, 17.85, -5.98, -5.78, 3.3, 4.1, Color8(206, 170, 50))
-	bx(pt, 17.25, 17.75, -5.78, -5.76, 3.4, 4.0, Color8(40, 42, 44))
+	# B-209: the extract fan housing stands on its own floor frame against the west wall (clear of the racks), low enough
+	# for the cut-down 1.1 m wall to carry it: four steel legs and a top frame, the yellow housing 0.5-1.05 m, its grille
+	# facing into the room, and a short square duct with a flange from the housing's back into the wall face
+	for fx in [16.12, 16.41]:
+		for fy in [-4.97, -4.58]:
+			bx(pt, fx, fx + 0.03, fy, fy + 0.03, 0.0, 0.45, Color8(60, 66, 72))
+	bx(pt, 16.12, 16.44, -4.97, -4.55, 0.45, 0.5, Color8(60, 66, 72))
+	bx(pt, 16.14, 16.42, -4.95, -4.57, 0.5, 1.05, Color8(206, 170, 50))
+	bx(pt, 16.42, 16.425, -4.9, -4.62, 0.56, 0.99, Color8(40, 42, 44))
 	for g in 4:
-		bx(pt, 17.25, 17.75, -5.76, -5.75, 3.46 + g * 0.14, 3.5 + g * 0.14, Color8(150, 156, 160), Vector3.ZERO, {"edge": false})
-	bx(pt, 17.4, 17.6, -5.95, -5.82, 4.1, 4.5, Color8(150, 156, 160))
+		bx(pt, 16.425, 16.43, -4.9, -4.62, 0.6 + g * 0.1, 0.63 + g * 0.1, Color8(150, 156, 160), Vector3.ZERO, {"edge": false})
+	bx(pt, 16.03, 16.14, -4.84, -4.68, 0.62, 0.92, Color8(150, 156, 160))
+	bx(pt, 16.03, 16.05, -4.87, -4.65, 0.59, 0.95, Color8(96, 100, 106))
 	ST.crate_b(pt, 18.35, -4.2, 0.45, 0.4, 0.7, 1)
 	ST.crate_b(pt, 18.35, -3.7, 0.45, 0.4, 0.7, 2)
 	SS._room_walk(S, Vector2(17.5, -3.4), Vector2(17.5, -4.9), 0.25, ST.FITTER, "batt")
@@ -604,8 +632,12 @@ static func _west_fit(S: Array, pt: Dictionary) -> void:
 	# B-166: the next panel (blue protective film still on) stands in its slot at x -5.5..-4.95, held off the posts by two
 	# clamps; the fitter on the lift fixes it, working up it as the deck rises and down again
 	bx(pt, -5.5, -4.95, 4.62, 4.66, 0.05, 3.5, Color8(150, 188, 214))
-	for cz0 in [1.2, 2.8]:
-		bx(pt, -5.53, -5.47, 4.58, 4.7, cz0, cz0 + 0.12, Color8(222, 190, 60))
+	# B-210a: the two clamps sit on the panel's free (east) edge, clear of the lift deck: a red G-frame round the edge, dark
+	# jaw pads and a bright screw bar standing out toward the aisle, so they read at 3x
+	for cz0 in [1.1, 2.5]:
+		bx(pt, -5.0, -4.9, 4.55, 4.73, cz0, cz0 + 0.22, Color8(200, 40, 36))
+		bx(pt, -4.99, -4.91, 4.73, 4.76, cz0 + 0.04, cz0 + 0.18, Color8(40, 42, 44))
+		bx(pt, -4.975, -4.925, 4.76, 4.86, cz0 + 0.08, cz0 + 0.14, Color8(210, 212, 206))
 	ln(pt, Vector3(-5.5, 4.66, 0.05), Vector3(-5.5, 4.66, 3.5), Color8(90, 120, 140))
 	ln(pt, Vector3(-4.95, 4.66, 0.05), Vector3(-4.95, 4.66, 3.5), Color8(90, 120, 140))
 	bx(pt, -4.3, -3.7, 7.6, 7.95, 0.0, 0.12, ST.TIMBER.darkened(0.2))
