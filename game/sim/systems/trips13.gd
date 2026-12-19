@@ -950,8 +950,22 @@ static func _spoil_step(w: SimWorld, trip: Dictionary, floor: Dictionary, unit: 
 
 ## B-238: true when the way ahead of the carrier, as far as one tick takes it plus IMMINENT_SLACK tiles, touches a still hull more than its own pose.
 static func _way_imminent(floor: Dictionary, unit: Dictionary, order: Dictionary) -> bool:
+	return _touches_ahead(_still(floor, unit), unit, order, float(_def(unit).get("speed", 2.0)) * SimWorld.DT + IMMINENT_SLACK)
+
+
+## B-241 (A58): true when the step a carrier `unit` is about to take along `order.path` (`speed` tiles, this tick) on `floor` brings its hull into
+## a still vehicle, more than its own pose touches one. Floor11 movement asks it right before the step: a vehicle can come to rest after the last
+## trips pass (a Hold given this tick, an order that ended earlier in the same movement pass), which _spoil_step has not seen yet. The carrier
+## then stands this tick, its order kept; the trips pass after movement stops it or finds a way round (_spoil_step). Other vehicles: false.
+static func step_blocked(w: SimWorld, floor: Dictionary, unit: Dictionary, order: Dictionary, speed: float) -> bool:
+	if not carrier_order(w, unit) or (order.get("path", []) as Array).is_empty() or not unit.has("ufp"):
+		return false
 	var still := _still(floor, unit)
-	var left := float(_def(unit).get("speed", 2.0)) * SimWorld.DT + IMMINENT_SLACK
+	return not still.is_empty() and _touches_ahead(still, unit, order, speed)
+
+
+## B-238 / B-241: true when the way of `unit` along `order.path`, as far as `left` tiles, touches a hull of `still` more than its own pose does.
+static func _touches_ahead(still: Array, unit: Dictionary, order: Dictionary, left: float) -> bool:
 	var at: Vector2 = unit.ufp
 	var pts: Array = [at]
 	for p in order.path:
@@ -2293,13 +2307,21 @@ static func _clear_way_run(w: SimWorld, floor: Dictionary, unit: Dictionary, fro
 
 
 ## B-238: everything a blocked search reads, to compare exactly (no hash, so no collision): the carrier's hull and pose, the way asked for, the
-## floor's grid (its cell counts and the lock) and each still vehicle's hull and pose, in floor order. Values only; the same on every load.
+## floor's grid (B-240: its four cell sets, each sorted, its full-floor hall and the lock) and each still vehicle's hull and pose, in floor order.
+## Values only; the same on every load. A signature of the older form (cell counts) never equals one of these: an old save searches once.
 static func _block_sig(g: Dictionary, lk: bool, still: Array, unit: Dictionary, from: Vector2, target: Vector2, end: int) -> Array:
 	var sig: Array = [int(unit.id), String(unit.get("def", "")), float(unit.get("ufacing", 0.0)), from, target, end, lk,
-		(g.blocked as Dictionary).size(), (g.open as Dictionary).size(), (g.doors as Dictionary).size(), (g.foot as Dictionary).size()]
+		_sorted_cells(g.blocked), _sorted_cells(g.open), _sorted_cells(g.doors), _sorted_cells(g.foot), String(g.get("hall13", ""))]
 	for v in still:
 		sig.append([int(v.id), String(v.get("def", "")), v.ufp, float(v.get("ufacing", PARKED_FACING))])
 	return sig
+
+
+## B-240: the cells of a grid set (Vector2i keys), sorted: the same list for the same set, however the grid was built.
+static func _sorted_cells(cells: Dictionary) -> Array:
+	var out := cells.keys()
+	out.sort()
+	return out
 
 
 ## The way over `nodes` (indices) and its least room: the shortest with ROOM_GAP, else the widest when it beats `room` (the plain path's).

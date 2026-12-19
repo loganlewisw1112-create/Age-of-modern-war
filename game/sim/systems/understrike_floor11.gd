@@ -819,7 +819,7 @@ static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: 
 			if (order.path as Array).is_empty():
 				order.phase = "blocked"   # sealed in by a lockdown
 				return
-		if _walk(unit, order, speed):
+		if _walk_clear(w, floor, unit, order, speed):
 			if route == "lift":
 				_queue_transfer(entrance, unit, int(floor.id), int(order.floor_id))
 				order.phase = "lift"
@@ -837,8 +837,17 @@ static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: 
 		if (order.path as Array).is_empty():
 			unit.erase("uorder")   # no route: hold at the last safe position
 			return
-	if _walk(unit, order, speed):
+	if _walk_clear(w, floor, unit, order, speed):
 		unit.erase("uorder")
+
+
+## B-241 (A58): `_walk`, but with G13 on a carrier on a trip does not take a step that would bring its hull into a vehicle that came to rest
+## after the last trips pass (a Hold given this tick, an order that ended): it stands this tick, and the trips pass stops it or finds a way round
+## (Trips13.step_blocked). G13 off: `_walk` itself.
+static func _walk_clear(w: SimWorld, floor: Dictionary, unit: Dictionary, order: Dictionary, speed: float) -> bool:
+	if w.sys_state.has("network13") and order.has("net13_trip") and SimWorld.Network13.Trips13.step_blocked(w, floor, unit, order, speed):
+		return false
+	return _walk(unit, order, speed)
 
 
 ## Advance along order.path; true when the last waypoint is reached.

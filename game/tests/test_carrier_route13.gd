@@ -735,3 +735,241 @@ func test_b238_a_vehicle_switched_in_and_out_of_the_lane_never_costs_an_overlap_
 	check(worst >= 0.0, "the carrier's hull never touches the vehicle's (least gap %.3f at tick %d)" % [worst, worst_tick])
 	for i in range(1, replans.size()):
 		check(int(replans[i]) - int(replans[i - 1]) >= Trips13.ROUTE_RETRY, "re-plans at ticks %d and %d are at least ROUTE_RETRY apart" % [int(replans[i - 1]), int(replans[i])])
+
+
+## B-239 (reva30 probe30): a carrier held by a Leviathan lying across its way; the Leviathan is then moved, still standing, to a pose where a
+## way round it exists while the floor's own path still lacks ROOM_GAP. The blocked answer the carrier remembers (block_sig) must not keep it
+## waiting: the moved hull changes what the search reads.
+func test_b239_a_parked_vehicle_moved_to_leave_a_way_frees_the_held_carrier() -> void:
+	var w := make_world({"network13": true})
+	var s := _fixture(w, LEVIATHAN, _across, PI * 0.5)
+	if not check(not s.has("error"), "fixture %s" % s.get("error", "")):
+		return
+	if not check(_start(w, s), "the trip starts"):
+		return
+	var held := _drive(w, s, 120)
+	var trip := _trip_of(w)
+	if not check(not bool(held.ended) and not (trip.get("block_sig", []) as Array).is_empty(), "held: the carrier waits with its blocked answer remembered"):
+		return
+	var pid := int(s.pid)
+	var pfloor := Trips13._portal_floor(w, pid)
+	var car: Dictionary = s.carrier
+	var target: Vector2 = Trips13.approach_point(w, pid, car) if String(trip.get("stage", "")) == "approach" else Links13.eye(w, pid)
+	var home: Vector2 = s.blocker.ufp
+	var pick := Vector2.INF
+	var pick_face := 0.0
+	for face in [PI * 0.5, 0.0]:
+		for dy in range(-8, 9):
+			for dx in range(-8, 9):
+				if pick != Vector2.INF:
+					break
+				s.blocker.ufp = home + Vector2(0.5 * dx, 0.5 * dy)
+				s.blocker.ufacing = face
+				if not Floor11._enter(Floor11._grid(pfloor), Vector2i(floori(s.blocker.ufp.x), floori(s.blocker.ufp.y)), true):
+					continue
+				if Trips13._hull_room([car.ufp], [s.blocker], car) < 0.3:
+					continue
+				var way := Trips13._clear_way(w, pfloor, car, car.ufp, target, pid, true)
+				if not bool(way.blocked) and not (way.path as Array).is_empty():
+					pick = s.blocker.ufp
+					pick_face = face
+	if not check(pick != Vector2.INF, "fixture: a pose with a way round the Leviathan exists"):
+		return
+	s.blocker.ufp = pick
+	s.blocker.ufacing = pick_face
+	var freed := _drive(w, s, 3000)
+	check(bool(freed.ended), "moved: the carrier takes the way round and ends its trip")
+	check(int(freed.waited) <= Trips13.ROUTE_RETRY, "moved: it waits at most one retry window more (%d ticks)" % int(freed.waited))
+	check(float(freed.worst) >= 0.0, "moved: it never touches (least gap %.3f at tick %d)" % [float(freed.worst), int(freed.tick)])
+
+
+## B-239 / B-241: a pose for the vehicle `v` right ahead of the driving carrier, on the first leg of its way: clear of the carrier's hull now
+## (gap >= 0.01, at its facing and at the leg's), inside it after the carrier's next step (speed x DT along the leg). INF when there is none.
+func _right_ahead(car: Dictionary, v: Dictionary) -> Vector2:
+	var path: Array = (car.get("uorder", {}) as Dictionary).get("path", [])
+	var step := float(Trips13._def(car).get("speed", 2.0)) * SimWorld.DT
+	if path.is_empty() or (car.ufp as Vector2).distance_to(path[0]) < step + 1.0:
+		return Vector2.INF
+	var dir: Vector2 = ((path[0] as Vector2) - car.ufp).normalized()
+	var next: Vector2 = car.ufp + dir * step
+	var half := Trips13._hull_half(car)
+	var vf := float(v.get("ufacing", Trips13.PARKED_FACING))
+	for k in range(1, 1200):
+		var p: Vector2 = car.ufp + dir * (0.005 * float(k))
+		var now := minf(Trips13._box_gap(car.ufp, float(car.get("ufacing", 0.0)), half, p, vf, Trips13._hull_half(v)),
+			Trips13._box_gap(car.ufp, dir.angle(), half, p, vf, Trips13._hull_half(v)))
+		if now >= 0.01:
+			return p if Trips13._box_gap(next, dir.angle(), half, p, vf, Trips13._hull_half(v)) < 0.0 else Vector2.INF
+	return Vector2.INF
+
+
+## B-241: steps the trip until the carrier drives a way with a pose right ahead of it for `v` (crossing its way), inside the re-plan window
+## (the next tick is before trip.replan_at); then `v` drives there, on `floor` of bunker `e`, and the player gives it Hold, which applies at the
+## start of the next tick, before movement and after the trips pass that saw it driving. The pose, or INF when none came within `ticks`.
+func _hold_right_ahead(w: SimWorld, s: Dictionary, e: Dictionary, ticks: int) -> Vector2:
+	var car: Dictionary = s.carrier
+	var v: Dictionary = s.blocker
+	for i in ticks:
+		var trip: Dictionary = w.sys_state.network13.trips.get(int(s.ship.trip), {})
+		if trip.is_empty():
+			return Vector2.INF
+		var order: Dictionary = car.get("uorder", {})
+		if w.tick + 1 < int(trip.get("replan_at", 0)) and String(order.get("phase", "")) in ["final", "exit"] and not (order.get("path", []) as Array).is_empty():
+			v.ufacing = ((order.path[0] as Vector2) - car.ufp).angle() + PI * 0.5
+			var pose := _right_ahead(car, v)
+			if pose != Vector2.INF:
+				var floor := Floor11.floor_of(e, car)
+				v.ufp = pose
+				v.ufloor = int(floor.id)
+				v.uorder = {"type": "move", "floor_id": int(floor.id), "target": pose + Vector2(0.0, 6.0), "path": [], "phase": "plan"}
+				floor.vehicles.append(v)
+				w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(e.id), "bunker_unit_ids": [int(v.id)], "order": "hold",
+					"floor_id": int(floor.id)})
+				return pose
+		w.step()
+	return Vector2.INF
+
+
+## B-241 (A58) / B-239: in a whole trip the player gives Hold to a vehicle driving across right ahead of the carrier on its way to the portal,
+## inside its re-plan window. The carrier never steps into it (movement sees the Hold, the trips pass before did not); it stops with no order
+## and the vehicle named (the stop wiring of _tick_to_portal), and when the vehicle has gone it drives on and ends its trip.
+func test_b241_hold_given_right_ahead_of_a_carrier_driving_to_the_portal_stops_it_before_a_touch() -> void:
+	var w := make_world({"network13": true})
+	var s := _fixture(w, LEVIATHAN, _across, PI * 0.5)
+	if not check(not s.has("error"), "fixture %s" % s.get("error", "")):
+		return
+	if not check(_start(w, s), "the trip starts"):
+		return
+	var held := _drive(w, s, 30)
+	check(int(held.waited) > 0, "held by the Leviathan lying across its way")
+	var car: Dictionary = s.carrier
+	var floor := Floor11.floor_of(s.a, car)
+	(floor.vehicles as Array).erase(s.blocker)   # the Leviathan drives off the floor: the carrier is given its way when its retry is due
+	var pose := _hold_right_ahead(w, s, s.a, 80)
+	if not check(pose != Vector2.INF, "fixture: the carrier drives with a pose right ahead of it inside its re-plan window"):
+		return
+	var trip := _trip_of(w)
+	w.step()
+	check_eq(String((s.blocker.get("uorder", {}) as Dictionary).get("type", "")), "hold", "the Hold order applies")
+	check(_pose_gap(s.a, car) >= 0.0, "the carrier has not stepped into the vehicle (gap %.3f)" % _pose_gap(s.a, car))
+	check(not car.has("uorder"), "it stops: no order")
+	check_eq(String(trip.get("reason", "")), "Waiting: a parked %s%s" % [_name_of(s.blocker), Trips13.WAIT_PORTAL_TAIL], "with the vehicle named")
+	check_eq(int(trip.get("route_retry", -1)), int(trip.get("replan_at", -2)), "and looks again when the re-plan is due")
+	var waits := _drive(w, s, Trips13.ROUTE_RETRY + 5)
+	check(float(waits.worst) >= 0.0, "while the vehicle holds there it is never touched (least gap %.3f at tick %d)" % [float(waits.worst), int(waits.tick)])
+	(floor.vehicles as Array).erase(s.blocker)   # the vehicle drives away
+	var freed := _drive(w, s, 3000)
+	check(bool(freed.ended), "freed: the carrier drives on and ends its trip")
+	check(float(freed.worst) >= 0.0, "freed: it never touches (least gap %.3f at tick %d)" % [float(freed.worst), int(freed.tick)])
+
+
+## B-239: the stop wiring of _tick_to_bay, in a whole trip: inside the carrier's re-plan window a vehicle comes to rest right ahead of it as it
+## drives off to its bay (the player's Hold). It stops with no order, keeps its drive in trip.exit13 (tried again when the re-plan is due) and
+## names the vehicle; it never touches it, and when the vehicle has gone it drives on to its bay and only then arrives.
+func test_b239_a_vehicle_held_right_ahead_of_a_carrier_driving_to_its_bay_stops_it_until_it_goes() -> void:
+	var w := make_world({"network13": true})
+	var s := _fixture(w, "a_mb_atlas", _off_lane, PI * 0.5)
+	if not check(not s.has("error"), "fixture %s" % s.get("error", "")):
+		return
+	var v: Dictionary = s.blocker
+	(Floor11.floor_of(s.a, v).vehicles as Array).erase(v)   # off the floors until it is put on the carrier's way
+	if not check(_start(w, s), "the trip starts"):
+		return
+	var car: Dictionary = s.carrier
+	var trip: Dictionary = {}
+	var e: Dictionary = {}
+	for i in 4000:
+		w.step()
+		trip = w.sys_state.network13.trips.get(int(s.ship.trip), {})
+		if trip.is_empty():
+			break
+		e = w.entities.get(int(trip.get("to", -1)), {})
+		var order: Dictionary = car.get("uorder", {})
+		if String(trip.get("phase", "")) == "to_bay" and not trip.has("pend") and not e.is_empty() and not Floor11.floor_of(e, car).is_empty() \
+				and String(order.get("phase", "")) in ["final", "exit"] and (order.get("path", []) as Array).size() >= 1:
+			break
+	if not check(not trip.is_empty() and String(trip.get("phase", "")) == "to_bay", "fixture: the carrier drives off to its bay (%s)" % str(trip.get("phase", "-"))):
+		return
+	var floor := Floor11.floor_of(e, car)
+	# a vehicle comes to rest far along its way: the way is chosen again, which opens a re-plan window (or holds it, and the retry opens one)
+	v.ufp = (car.ufp as Vector2).lerp((car.uorder.path as Array).back(), 0.7)
+	v.ufloor = int(floor.id)
+	v.uorder = {"type": "hold"}
+	floor.vehicles.append(v)
+	w.step()
+	(floor.vehicles as Array).erase(v)
+	var pose := _hold_right_ahead(w, s, e, 60)
+	if not check(pose != Vector2.INF, "fixture: the carrier drives off with a pose right ahead of it inside its re-plan window"):
+		return
+	w.step()
+	check_eq(String((v.get("uorder", {}) as Dictionary).get("type", "")), "hold", "the Hold order applies")
+	check(_pose_gap(e, car) >= 0.0, "the carrier has not stepped into the vehicle (gap %.3f)" % _pose_gap(e, car))
+	check(not car.has("uorder"), "it stops: no order")
+	check(trip.has("exit13"), "its drive to the bay is kept (trip.exit13)")
+	check_eq(String(trip.get("reason", "")), "Waiting: a parked %s%s" % [_name_of(v), Trips13.WAIT_OFF_TAIL], "with the vehicle named")
+	check(w.sys_state.network13.trips.has(int(s.ship.trip)), "it has not arrived")
+	var bay: Vector2 = (trip.get("exit13", {}) as Dictionary).get("target", Vector2.INF)
+	var waits := _drive(w, s, Trips13.ROUTE_RETRY + 5)
+	check(float(waits.worst) >= 0.0, "while the vehicle holds there it is never touched (least gap %.3f at tick %d)" % [float(waits.worst), int(waits.tick)])
+	(floor.vehicles as Array).erase(v)   # the vehicle drives away
+	var tid := int(trip.id)
+	var worst := INF
+	var arrived := false
+	for i in 1500:
+		w.step()
+		if not w.sys_state.network13.trips.has(tid) or String(w.sys_state.network13.trips[tid].get("phase", "")) != "to_bay":
+			arrived = true
+			break
+		worst = minf(worst, _gap(e, car))
+	check(arrived, "freed: the carrier drives on and arrives")
+	check(worst >= 0.0, "freed: it never touches (least gap %.3f)" % worst)
+	check(bay != Vector2.INF and (car.ufp as Vector2).distance_to(bay) <= 0.5, "it arrives at its bay %s (at %s)" % [str(bay), str(car.ufp)])
+
+
+## B-240: the blocked answer's signature holds the floor grid exactly: one cell of any of the four cell sets moved to another (every count kept),
+## or the full-floor hall changed, gives another signature; the same grid built in another order gives the same one, and a save (var_to_bytes)
+## keeps it equal. A signature of the older form (cell counts) never equals it, so an old save's carrier searches once.
+func test_b240_the_blocked_signature_holds_the_grid_cells_and_the_hall_exactly() -> void:
+	var w := make_world({"network13": true})
+	var s := _fixture(w, LEVIATHAN, _across, PI * 0.5)
+	if not check(not s.has("error"), "fixture %s" % s.get("error", "")):
+		return
+	var car: Dictionary = s.carrier
+	var floor := Floor11.floor_of(s.a, car)
+	var still := Trips13._still(floor, car)
+	var lk := Floor11.locked(floor)
+	var target := Links13.eye(w, int(s.pid))
+	var g1 := Floor11._grid(floor)
+	var sig1 := Trips13._block_sig(g1, lk, still, car, car.ufp, target, int(s.pid))
+	check(not still.is_empty() and sig1 == Trips13._block_sig(Floor11._grid(floor), lk, still, car, car.ufp, target, int(s.pid)), "the same floor: the same signature")
+	for key in ["blocked", "open", "doors", "foot"]:
+		var base := g1.duplicate(true)
+		base[key][Vector2i(-41, -41)] = true
+		var moved := base.duplicate(true)
+		moved[key].erase(Vector2i(-41, -41))
+		moved[key][Vector2i(-40, -40)] = true
+		check_eq((moved[key] as Dictionary).size(), (base[key] as Dictionary).size(), "%s: the move keeps the count" % key)
+		check(Trips13._block_sig(base, lk, still, car, car.ufp, target, int(s.pid)) != Trips13._block_sig(moved, lk, still, car, car.ufp, target, int(s.pid)),
+			"%s: a cell moved, every count kept: another signature" % key)
+		var back := base.duplicate(true)
+		var keys: Array = (base[key] as Dictionary).keys()
+		keys.reverse()
+		back[key] = {}
+		for c in keys:
+			back[key][c] = true
+		check(Trips13._block_sig(base, lk, still, car, car.ufp, target, int(s.pid)) == Trips13._block_sig(back, lk, still, car, car.ufp, target, int(s.pid)),
+			"%s: the same cells in another order: the same signature" % key)
+	var hall := g1.duplicate(true)
+	if hall.has("hall13"):
+		hall.erase("hall13")
+	else:
+		hall.hall13 = "b240_other_hall"
+	check(Trips13._block_sig(hall, lk, still, car, car.ufp, target, int(s.pid)) != sig1, "the full-floor hall changed: another signature")
+	check(bytes_to_var(var_to_bytes(sig1)) == sig1, "a save keeps the signature equal")
+	var old: Array = sig1.slice(0, 7)
+	old.append_array([(g1.blocked as Dictionary).size(), (g1.open as Dictionary).size(), (g1.doors as Dictionary).size(), (g1.foot as Dictionary).size()])
+	old.append_array(sig1.slice(12))
+	check(old != sig1, "the older form (cell counts) never equals it: an old save searches once")
+	var memo := {"block_sig": old}
+	var way := Trips13._clear_way(w, floor, car, car.ufp, target, int(s.pid), true, memo)
+	check(not memo.has("block_sig") or memo.block_sig == sig1, "an old save's signature is searched past and replaced (%s)" % str(way.blocked))
