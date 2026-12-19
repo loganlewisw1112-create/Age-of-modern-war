@@ -443,6 +443,164 @@ func _crews_lost(w: SimWorld) -> Array:
 	return out
 
 
+# ---------------------------------------------------------------- B-205: the return-fire filter (A57b amendment)
+const ANSWER_TICKS := 60   # A57b amendment: the party may fire back at a unit that attacked it in the last 60 ticks
+
+## A practice world at keep 200 forward, stepped until the party is out and its first scout stands on hold fire. Returns [world, scout id,
+## the lowest-id Work Crew of Human A] ([] on a failure).
+func _scout_on_place() -> Array:
+	var w := _world()
+	var both := _bunkers(w)
+	var s2: Dictionary = w.sys_state.network13.practice.s2
+	if not _do(w, _cmd("network13_keep", both[1], {"key": "fuel", "amount": 200, "source": int(both[0].id)}), "keep 200 fuel at Bunker 2"):
+		return []
+	var on_place := func(): return String(s2.raid) == "sent" and not (s2.ids as Array).is_empty() \
+			and String(w.entities[int(s2.ids[0])].order.get("type", "")) == Practice13.RAID_STANCE
+	if not _until(w, on_place, 600, "a scout on hold fire at its place"):
+		return []
+	var keys: Array = w.entities.keys()
+	keys.sort()
+	for id in keys:
+		var e: Dictionary = w.entities[id]
+		if String(e.get("kind", "")) == "unit" and int(e.owner) == 0 and bool(Content.unit(String(e.def)).get("can_build", false)):
+			return [w, int(s2.ids[0]), int(id)]
+	check(false, "Human A has a Work Crew")
+	return []
+
+
+## The crew stands 3 tiles from the scout (inside the carbine's range).
+func _beside(w: SimWorld, crew: int, scout: int) -> void:
+	w.entities[crew].pos = Vector2(w.entities[scout].pos) + Vector2(3.0, 0.0)
+	w.cache.erase("sim_index")
+
+
+## A57b amendment: a Work Crew that only stands in gun range of a scout is never shot, for 600 ticks, whatever order the Machine's own
+## thinking gives the scout each tick: none (idle), hold, attack_move onto the crew, or attack on the crew.
+func test_b205_a_crew_near_an_idle_scout_is_never_shot() -> void:
+	for type in ["idle", "hold", "attack_move", "attack"]:
+		var got := _scout_on_place()
+		if got.is_empty():
+			return
+		var w: SimWorld = got[0]
+		var scout: int = got[1]
+		var crew: int = got[2]
+		var s2: Dictionary = w.sys_state.network13.practice.s2
+		var party: Array = (s2.ids as Array).duplicate()
+		var shots: Array = []
+		var seen := 0
+		for i in 600:
+			if not check(w.entities.has(scout) and w.entities.has(crew), "%s: the scout and the crew are still there at tick %d" % [type, w.tick]):
+				return
+			_beside(w, crew, scout)
+			w.entities[crew].order = {"type": "idle"}
+			var order := {"type": type}
+			if type == "attack_move":
+				order = {"type": type, "target": Vector2(w.entities[crew].pos), "engaged": false}
+			elif type == "attack":
+				order = {"type": type, "target_id": crew}
+			w.entities[scout].order = order   # as AiController.think gives it after the tick's systems
+			w.step()
+			seen += 1 if w.entities.has(crew) and w.is_visible(1, Vector2(w.entities[crew].pos)) else 0
+			for ev in w.events:
+				if String(ev.type) == "ShotFired" and party.has(int(ev.get("shooter", -1))) and int(ev.get("target", -1)) == crew:
+					shots.append("t=%d shooter=%d" % [w.tick, int(ev.shooter)])
+			if not w.entities.has(crew):
+				break
+		check_eq(shots, [], "%s: no scout fires at a Work Crew that never attacked" % type)
+		check(w.entities.has(crew), "%s: the crew is alive after 600 ticks" % type)
+		check(seen > 0, "%s: the Machine sees the crew (%d of 600 ticks)" % [type, seen])
+
+
+## A Work Crew of Human A ordered to attack a scout is answered, and not only in the tick of its own hit: the party may fire back at it
+## for 60 ticks after each hit.
+func test_b205_a_crew_ordered_to_attack_a_scout_is_answered() -> void:
+	var got := _scout_on_place()
+	if got.is_empty():
+		return
+	var w: SimWorld = got[0]
+	var scout: int = got[1]
+	var crew: int = got[2]
+	var party: Array = (w.sys_state.network13.practice.s2.ids as Array).duplicate()
+	_beside(w, crew, scout)
+	w.entities[crew].order = {"type": "attack", "target_id": scout}
+	var hit_ticks := {}
+	var answers: Array = []
+	for i in 400:
+		w.step()
+		for ev in w.events:
+			if String(ev.type) != "ShotFired":
+				continue
+			if int(ev.get("shooter", -1)) == crew and party.has(int(ev.get("target", -1))):
+				hit_ticks[w.tick] = true   # a shot at the party (a miss can stray onto a scout)
+			elif party.has(int(ev.get("shooter", -1))) and int(ev.get("target", -1)) == crew:
+				answers.append(w.tick)
+		if not w.entities.has(crew):
+			break
+	check(not hit_ticks.is_empty(), "the crew fires at a scout")
+	check(not answers.is_empty(), "the party fires back at the crew")
+	check(answers.any(func(t): return not hit_ticks.has(t)), "the party fires back in ticks the crew does not fire too (answers %s, crew shots %s)" % [str(answers), str(hit_ticks.keys())])
+
+
+## The same filter for a crew with a lower id than the scout (it hits earlier in Combat's pass, so the scout can answer in that very
+## tick) and one with a higher id (spawned now): neither is shot before its first hit, both are answered, s2.hit_by keeps the tick of the
+## hit (saved state), and 60 ticks after the last hit it is gone.
+func test_b205_a_lower_id_crew_that_hits_first_in_the_tick_is_filtered_the_same() -> void:
+	for lower in [true, false]:
+		var got := _scout_on_place()
+		if got.is_empty():
+			return
+		var w: SimWorld = got[0]
+		var scout: int = got[1]
+		var crew: int = got[2]
+		var s2: Dictionary = w.sys_state.network13.practice.s2
+		if not lower:
+			crew = w.spawn_unit(String(w.entities[crew].def), 0, Vector2(w.entities[scout].pos) + Vector2(3.0, 0.0))
+		var tag := "lower id" if lower else "higher id"
+		if not check(crew < scout if lower else crew > scout, "%s: crew %d, scout %d" % [tag, crew, scout]):
+			return
+		var party: Array = (s2.ids as Array).duplicate()
+		_beside(w, crew, scout)
+		w.entities[crew].order = {"type": "attack", "target_id": scout}
+		var first := -1
+		var last := -1
+		var early: Array = []
+		var answered := 0
+		var kept := -2
+		var answer := -1
+		for i in 300:
+			w.step()
+			if answer >= 0 and kept == -2:
+				kept = int(s2.get("hit_by", {}).get(crew, -1))   # taken before this tick's Combat from the scout's last hit
+			var hit_now := false
+			for ev in w.events:
+				if String(ev.type) != "ShotFired":
+					continue
+				if int(ev.get("shooter", -1)) == crew and party.has(int(ev.get("target", -1))):
+					hit_now = true   # a shot at the party (a miss can stray onto a scout)
+					last = w.tick
+					first = w.tick if first < 0 else first
+				elif party.has(int(ev.get("shooter", -1))) and int(ev.get("target", -1)) == crew:
+					answered += 1
+					answer = w.tick if answer < 0 else answer
+					if not hit_now and (last < 0 or w.tick - last > ANSWER_TICKS):
+						early.append(w.tick)   # a shot with no hit of the crew before it in this tick or in the last 60 ticks
+			if not w.entities.has(crew) or (answered >= 3 and kept != -2):
+				break
+		if not check(first >= 0, "%s: the crew fires at a scout" % tag):
+			return
+		check_eq(early, [], "%s: no scout fires at the crew unless it fired at the party in the last 60 ticks" % tag)
+		check(answered > 0, "%s: the party fires back at the crew" % tag)
+		check(kept >= first and kept <= answer, "%s: s2.hit_by keeps the tick of the hit answered at t=%d (%d, first shot t=%d)" % [tag, answer, kept, first])
+		if not w.entities.has(crew):
+			continue
+		w.entities[crew].pos = Vector2(_bunkers(w)[0].pos)   # back at Bunker 1, far out of the fight
+		w.entities[crew].order = {"type": "idle"}
+		w.cache.erase("sim_index")
+		for i in ANSWER_TICKS + 2:
+			w.step()
+		check(not s2.get("hit_by", {}).has(crew), "%s: the hit is dropped %d ticks after the last one" % [tag, ANSWER_TICKS])
+
+
 # ---------------------------------------------------------------- B-168: a save from before fix round 3
 ## A57a: a save from 828118944 holds only these keys in practice.s2 (revb5: RUN/evidence/s2/revb5-oldsave-timing.log).
 const OLD_S2 := ["raid", "ids", "at", "home", "cell", "cut", "left"]
@@ -524,6 +682,7 @@ func test_b170_a_late_party_does_not_cut() -> void:
 	var lost: Array = []
 	var cut := false
 	var last := {}
+	var rearm: Array = []   # [s2.raid, the leave's keys still held] on the tick the last scout has gone
 	for i in 2500:
 		w.step()
 		for ev in w.events:
@@ -533,6 +692,8 @@ func test_b170_a_late_party_does_not_cut() -> void:
 		for id in party:
 			if w.entities.has(int(id)):
 				last[id] = w.is_visible(0, Vector2(w.entities[int(id)].pos))
+		if rearm.is_empty() and party.all(func(id): return not w.entities.has(int(id))):
+			rearm = [String(s2.raid), ["again", "seen", "cut", "left", "via", "out", "bent", "all"].filter(func(k): return s2.has(k))]
 		if net.trips.is_empty() and party.all(func(id): return not w.entities.has(int(id))):
 			break
 	check(not cut, "B-170: the late party does not cut the link (%s)" % str(link.get("cut", {})))
@@ -540,7 +701,8 @@ func test_b170_a_late_party_does_not_cut() -> void:
 	check_eq(party.filter(func(id): return w.entities.has(int(id))).size(), 0, "the party has left the map")
 	check_eq(last.values().filter(func(v): return v).size(), 0, "no scout is removed in Human A's sight (%s)" % str(last))
 	check_eq((s2.get("skip", []) as Array).size(), 1, "the trip was let through (%s)" % str(s2.get("skip", [])))
-	check(String(s2.raid) in ["armed", "done"], "the raid waits for a next trip or is over (%s)" % String(s2.raid))
+	check_eq(rearm, ["armed", []], "B-170: once the party is home the raid is armed again for the next trip with goods, the leave's keys cleared")
+	check_eq(String(s2.raid), "armed", "the raid still waits for a next trip with goods (the late trip is skipped)")
 	check(net.trips.is_empty(), "the trip is over")
 	check_eq(Stock13.stock_of(w, b, "fuel"), 200, "the goods arrived at Bunker 2")
 	check_eq(_total(w, "fuel"), fuel_before, "no fuel was lost")

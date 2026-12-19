@@ -404,8 +404,8 @@ static func pallet_step_of(cargo: int, capacity: int) -> int:
 
 ## The whole-carrier frame to draw in place of the body, from the sim's view fields (Trips13.portal_view `v`, {} off the portal; `cargo` = goods aboard).
 ## At the portal: kneel / rise play the manifest clips over the stage's progress; the work stage shows the sim's own pallet_step (1..6 of the `pallets`
-## clip, the ramp down; 0 = the empty bed); a deck that holds goods in kneel / rise plays kneel_goods_<p> / rise_goods_<p> (B-163). Off the portal a deck with
-## goods is the strapped one. "" leaves the body alone. Never writes anything.
+## clip, the ramp down; 0 = the empty bed); a deck that holds goods in kneel / rise plays kneel_goods_<p> / rise_goods_<p> (B-163). Off the portal a full
+## deck (or one of unknown capacity) is the strapped one, a partly loaded deck the loaded frame of its pallet step (B-200). "" leaves the body alone. Never writes anything.
 static func deck_frame(v: Dictionary, cargo := 0, capacity := 0) -> String:
 	var clips: Dictionary = carrier_entry().get("clips", {})
 	if v.is_empty():

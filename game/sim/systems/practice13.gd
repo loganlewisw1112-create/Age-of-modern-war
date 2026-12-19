@@ -50,6 +50,7 @@ const RAID_SPOT_NEAR := 1.5   # tiles from the spot at which a leaving scout tur
 const RAID_HOME_LIMIT := 1200  # ticks a retreat may take before they are removed where they stand (a stuck party only)
 const RAID_STANCE := "hold_fire"   # B-169: G12's hold-fire order (SquadAI): a scout on it returns fire only and never picks a target itself
 const RAID_CREW_TRIES := 8     # B-169: bent walks tried for one that keeps out of the scouts' gun reach of the player's unarmed units
+const RAID_ANSWER_TICKS := 60  # B-205 (A57b): ticks after its last hit on a scout that the party may fire back at an unarmed unit
 
 
 ## Builds the practice for the lowest side that plays Human A. Does nothing when there is none or no room.
@@ -958,20 +959,60 @@ static func _too_late(w: SimWorld, net: Dictionary, s2: Dictionary) -> bool:
 	return bool(enter[1]) and int(s2.lead) - int(enter[0]) > int(s2.get("late", 0))
 
 
-## B-169 (A57b): the party fires only on armed units. Run before Combat each tick: a scout left without an order stands on RAID_STANCE
-## (G12 hold fire: return fire only, never a target of its own), and it neither returns fire at nor keeps as target an unarmed unit of side.
+## B-169 / B-205 (A57b): the party never starts firing at an unarmed unit of side; it may fire back at one that hit a scout in the last
+## RAID_ANSWER_TICKS ticks. Run before Combat each tick. A scout left without an order, or on one that picks its own target (hold,
+## attack_move: the Machine's own thinking), stands on RAID_STANCE (G12 hold fire: return fire only); an attack order on, a target or a
+## last attacker that is an unarmed unit which has not hit the party is dropped. The hits are kept by the tick they landed (`_hits`), so
+## a crew hitting a scout earlier in Combat's pass (a lower id) and one hitting it later (a higher id) are both answered: Combat returns
+## fire within the same 60 ticks of the hit, and the filter allows exactly those. Neither the id order nor the tick order decides it.
 static func _hold_fire(w: SimWorld, s2: Dictionary, ids: Array) -> void:
 	var side := int(s2.side)
+	var hits := _hits(w, s2, ids)
 	for id in ids:
 		var unit: Dictionary = w.entities[int(id)]
-		if String(unit.order.get("type", "")) == "idle":
+		var order: Dictionary = unit.order
+		var type := String(order.get("type", ""))
+		if type in ["idle", "hold"]:
 			unit.order = {"type": RAID_STANCE}
 			unit.target = -1
-		var att: Dictionary = w.entities.get(int(unit.get("last_attacker", -1)), {})
-		if _crew_of(att, side):
-			unit.erase("last_attacker")
-		if _crew_of(w.entities.get(int(unit.get("target", -1)), {}), side):
+		elif type == "attack" and not _may_shoot(w, hits, side, int(order.get("target_id", -1))):
+			unit.order = {"type": RAID_STANCE}
 			unit.target = -1
+			Movement.stop_path(unit)   # no chase after it
+		elif type == "attack_move":
+			_order_at(w, int(unit.owner), [id], "move", Vector2(order.target))
+		if not _may_shoot(w, hits, side, int(unit.get("last_attacker", -1))):
+			unit.erase("last_attacker")
+		if not _may_shoot(w, hits, side, int(unit.get("target", -1))):
+			unit.target = -1
+
+
+## B-205: s2.hit_by {unit id: tick of its last hit on a scout} for side's unarmed units, saved, pruned after RAID_ANSWER_TICKS (absent
+## when empty: an old save has none). Each scout's own last hit (Damage: last_attacker, last_hit_tick) is added before Combat runs.
+static func _hits(w: SimWorld, s2: Dictionary, ids: Array) -> Dictionary:
+	var side := int(s2.side)
+	var hits: Dictionary = s2.get("hit_by", {})
+	for id in ids:
+		var unit: Dictionary = w.entities[int(id)]
+		var att := int(unit.get("last_attacker", -1))
+		var at := int(unit.get("last_hit_tick", -100000))
+		if w.tick - at <= RAID_ANSWER_TICKS and _crew_of(w.entities.get(att, {}), side) and at > int(hits.get(att, -100000)):
+			hits[att] = at
+	var keys: Array = hits.keys()
+	keys.sort()
+	for key in keys:
+		if w.tick - int(hits[key]) > RAID_ANSWER_TICKS or not w.entities.has(int(key)):
+			hits.erase(key)
+	if hits.is_empty():
+		s2.erase("hit_by")
+	else:
+		s2.hit_by = hits
+	return hits
+
+
+## The party may shoot entity tid: anything but an unarmed unit of side, or one that hit a scout in the last RAID_ANSWER_TICKS ticks.
+static func _may_shoot(w: SimWorld, hits: Dictionary, side: int, tid: int) -> bool:
+	return not _crew_of(w.entities.get(tid, {}), side) or w.tick - int(hits.get(tid, -100000)) <= RAID_ANSWER_TICKS
 
 
 ## e is an unarmed unit of side.
