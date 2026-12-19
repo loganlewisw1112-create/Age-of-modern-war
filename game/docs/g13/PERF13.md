@@ -120,3 +120,99 @@ PASS (`final-perf-ab-on.out`; hashes differ by design with the network on).
 - So this slice adds nothing (wt / G12 = 1.01), but **G12 itself measures about 2.0x G6 here today**, against 1.66x at PERF-01 (when G6 ran 18.98).
   The G6 runs got faster, not G12 slower. The bar formally applies with G13 on at 10 bunkers (NET-06 / PLAY-09, slice 9), but as measured
   today G12 is already over it. **Flagged to the owner** (truth rule: a check that looks wrong goes to the owner; it is not weakened here).
+
+## Slice 2 speed (WP-P, U3-09, rule 8): bench built, **NOT MEASURED YET**
+
+Nothing below is a result. The bench was built and smoke-tested on a busy machine (`.plan/g13/run/evidence/s2/wpp-smoke.log`: every
+scene runs, the self-check passes and fails when it should, output lines parse). Every timing in that log is invalid. ORCH records
+the numbers on an idle machine on the charger (STATE.md rule), one Godot at a time.
+
+### What the bench measures now
+- **Same step as the game.** `_step_timed` is a copy of `SimWorld.step` (world.gd:687-736) including the slice 2 end-of-step
+  `Stock13.reconcile` (lap `n13.reconcile_end`) and a copy of `Network13.tick` split by part. **Self-check:** the timed pass (real
+  `w.step()`) hashes the state every `--check-every` ticks (default 100) and at the end; the replica pass must hash the same at each
+  point. The first tick that differs prints `PERSYS_DIVERGED ... first_diff_tick=N`, the scene's `persys_ok` is false, the exit code is 1,
+  and `bench13.sh` marks the scene FAIL. Negative test: `--break-replica=1` (replica skips `Freight13.tick`) gave
+  `first_diff_tick=100`, exit 1. **Limit:** in these scenes `reconcile` never changes state (the ledger never falls below the located
+  sum), so the self-check cannot prove the end-of-step reconcile call equal to the real one; it proves the order of the other calls.
+- **Network13.tick parts** (ms per tick, mean over the run): `n13.reconcile` (step 0), `n13.intake`, `n13.owner_sync`, `n13.links`,
+  `n13.trips`, `n13.practice`, `n13.freight`, `n13.fullfloor`, `n13.raids`, plus `n13.reconcile_end` (outside `Network13.tick`, so the
+  `n13.* SUM` line includes it; subtract it to compare with the 0.5 ms proposal, which is for `Network13.tick` alone).
+- **Scenes (G13 slice 2; they switch `cfg.network13` on themselves and print `BENCH13 SKIP` on a G12 tree).** All sit on the `2k` fight
+  (so the 2k gates still apply), side 1 is an AI side that never thinks (only so `Raids13` counts its units as raiders):
+
+| Scene | Build |
+|---|---|
+| `freight2` | 2 Human A bunkers (3 floors, Storage on B3, portal on B1), 1 open link (straight surface line), 2 standing orders (`network13_keep`, 300 of the other item from the other bunker), 1 carrier, 1 raider squad of 3 at the link's middle, 2 Storage floors upgrading. |
+| `freight10` | 10 bunkers in a ring round the HQ (sorted by angle, Manhattan spacing 6), 10 ring links + 2 chords (a third portal stands on B2: a floor holds two), 10 standing orders (even bunkers hold fuel and want ore from the next; odd the reverse), 6 carriers, 2 raider squads of 3 (Human B, idle), 2 Storage floors upgrading. |
+| `raids10` | The 10-bunker ring and chords, no orders, carriers or upgrades; a 6-unit enemy squad at the middle of each of the 12 links (72 raiders) and every link already seen by side 1, so `Raids13._raid` and `_forces` run at once. This is the "raids13 at 2k units with enemies near links" case (revb2 finding 3). |
+| `bunkers2`, `bunkers10` (existing) | Plain G12 entrances. With `--g13-key=network13` they measure the cost of the network being on with no links (registry, reconcile, empty scans). |
+
+  The JSON carries `g13_scene` (what was really built: bunkers, links, orders, carriers, raiders, upgrades, any refusal text) and
+  `activity` (counts of `Network13*` events over the run); read both before trusting a row: a scene that did no work is not a result.
+  Link state is written directly as `tests/test_freight13.gd` does (no bore); the route is the straight surface line between the
+  entrances, so `Raids13` sees realistic cells.
+- `bench13.sh` no longer copies the bench into the trees; it runs `tools/perf/bench13.gd` by absolute path on both (nothing is written into `../../base/game`).
+
+### Exact command for ORCH (idle machine, charger, no other Godot, no render or test run)
+From `C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game`:
+```
+bash tools/perf/bench13.sh --s2 --runs 5 --out .plan/g13/run/evidence/s2/perf-s2
+```
+It runs two full A B A B ... passes (A = `../../base/game`, the frozen G12; B = this tree) and writes `s2_off/report.txt` and `s2_on/report.txt`
+(plus `summary.json`, per-run logs):
+1. **G13 off vs G12**: `2k, 10k, lp_peak, bunkers2, bunkers10`. Must show equal hash16 on both trees (add `--same-hash` to a direct run of pass 1 to enforce it).
+2. **G13 on (`--g13-key=network13`) vs G12**: `2k, bunkers2, bunkers10` against G12, and on B only `freight2, freight10, raids10` with the `n13.*` split.
+Estimated time (not measured): 60 to 90 minutes. Refuses to start with any Godot alive (exit 3). Before it: the A/A noise run
+(`bash tools/perf/bench13.sh --a ../../base/game --aa --runs 5 --out .plan/g13/run/evidence/s2/perf-aa`) and, for the 2k <= 1.7x G6
+gate, the G6 alternating pairs of slice 1 (`scale_bench.gd --sizes=2000 --scenario=fight --ticks=600 --native=on`, G6 tree 979a6d82).
+Then paste the tables below from the two reports; judge by the rules in "How to read later runs" (median B/A above 1.06 is a suspected
+slowdown: rerun with more pairs or name it for the owner).
+
+### Results (all empty: NOT MEASURED YET)
+Run date: -. Machine state: -. Commit: -. Runs per side: -.
+
+**G13 off vs G12** (`s2_off/report.txt`)
+
+| scene | ticks | A mean ms (spread) | B mean ms (spread) | B/A | band | p95 A / B | max A / B | hash16 A / B | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 2k | 600 | - | - | - | - | - | - | - | - |
+| 10k | 160 | - | - | - | - | - | - | - | - |
+| lp_peak | 600 | - | - | - | - | - | - | - | - |
+| bunkers2 | 600 | - | - | - | - | - | - | - | - |
+| bunkers10 | 600 | - | - | - | - | - | - | - | - |
+
+**G13 on vs G12** (`s2_on/report.txt`; hashes differ by design)
+
+| scene | ticks | A mean ms (spread) | B mean ms (spread) | B/A | band | verdict |
+|---|---|---|---|---|---|---|
+| 2k | 600 | - | - | - | - | - |
+| bunkers2 | 600 | - | - | - | - | - |
+| bunkers10 | 600 | - | - | - | - | - |
+
+**G13-only scenes, B only** (mean ms per tick over the whole step)
+
+| scene | ticks | B mean ms (spread) | p95 | max | n13.* SUM ms | `Network13.tick` ms (SUM - reconcile_end) | scene built / events (from JSON) |
+|---|---|---|---|---|---|---|---|
+| freight2 | 600 | - | - | - | - | - | - |
+| freight10 | 600 | - | - | - | - | - | - |
+| raids10 | 600 | - | - | - | - | - | - |
+
+**Network13.tick split, ms per tick (median of runs [spread %])**
+
+| part | freight2 | freight10 | raids10 | before (slice 1, if recorded) |
+|---|---|---|---|---|
+| n13.reconcile | - | - | - | - |
+| n13.intake | - | - | - | - |
+| n13.owner_sync | - | - | - | - |
+| n13.links | - | - | - | - |
+| n13.trips | - | - | - | - |
+| n13.freight | - | - | - | - |
+| n13.fullfloor | - | - | - | - |
+| n13.raids | - | - | - | - |
+| n13.reconcile_end | - | - | - | - |
+| Network13.tick total | - | - | - | proposal: <= 0.5 ms at 10 bunkers (PROPOSED, no source) |
+
+**Gates and named slowdowns**: 2k G13 on / G6 <= 1.7x: -. Any slowdown for the owner: -. (Smoke pointer only, invalid as a timing: on a busy machine
+`n13.raids` was the largest part by far at 10 bunkers, about 1.2 to 2.4 ms per tick against 0.01 to 0.15 for the others; this matches
+revb2 finding 3 (the per-link scan rebuilds the candidate list over all units) and must be confirmed or dropped by the idle run.)
