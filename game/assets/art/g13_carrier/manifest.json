@@ -354,6 +354,78 @@
           "loop": false,
           "sheet": "states"
         },
+        "ramp_a_down_goods_1": {
+          "frames": [
+            "ramp_a_goods_1_0",
+            "ramp_a_goods_1_1",
+            "ramp_a_goods_1_2",
+            "ramp_a_goods_1_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_2": {
+          "frames": [
+            "ramp_a_goods_2_0",
+            "ramp_a_goods_2_1",
+            "ramp_a_goods_2_2",
+            "ramp_a_goods_2_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_3": {
+          "frames": [
+            "ramp_a_goods_3_0",
+            "ramp_a_goods_3_1",
+            "ramp_a_goods_3_2",
+            "ramp_a_goods_3_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_4": {
+          "frames": [
+            "ramp_a_goods_4_0",
+            "ramp_a_goods_4_1",
+            "ramp_a_goods_4_2",
+            "ramp_a_goods_4_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_5": {
+          "frames": [
+            "ramp_a_goods_5_0",
+            "ramp_a_goods_5_1",
+            "ramp_a_goods_5_2",
+            "ramp_a_goods_5_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_6": {
+          "frames": [
+            "ramp_a_goods_6_0",
+            "ramp_a_goods_6_1",
+            "ramp_a_goods_6_2",
+            "ramp_a_goods_6_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
+          "sheet": "states"
+        },
         "ramp_a_up": {
           "frames": [
             "ramp_a_3",
@@ -363,6 +435,78 @@
           ],
           "hz": 6.0,
           "loop": false,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_1": {
+          "frames": [
+            "ramp_a_goods_1_3",
+            "ramp_a_goods_1_2",
+            "ramp_a_goods_1_1",
+            "ramp_a_goods_1_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_2": {
+          "frames": [
+            "ramp_a_goods_2_3",
+            "ramp_a_goods_2_2",
+            "ramp_a_goods_2_1",
+            "ramp_a_goods_2_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_3": {
+          "frames": [
+            "ramp_a_goods_3_3",
+            "ramp_a_goods_3_2",
+            "ramp_a_goods_3_1",
+            "ramp_a_goods_3_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_4": {
+          "frames": [
+            "ramp_a_goods_4_3",
+            "ramp_a_goods_4_2",
+            "ramp_a_goods_4_1",
+            "ramp_a_goods_4_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_5": {
+          "frames": [
+            "ramp_a_goods_5_3",
+            "ramp_a_goods_5_2",
+            "ramp_a_goods_5_1",
+            "ramp_a_goods_5_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_6": {
+          "frames": [
+            "ramp_a_goods_6_3",
+            "ramp_a_goods_6_2",
+            "ramp_a_goods_6_1",
+            "ramp_a_goods_6_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
           "sheet": "states"
         },
         "ramp_b_down": {
@@ -497,6 +641,78 @@
           "loop": false,
           "sheet": "states"
         },
+        "towers_down_goods_1": {
+          "frames": [
+            "towers_goods_1_0",
+            "towers_goods_1_1",
+            "towers_goods_1_2",
+            "towers_goods_1_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "towers_down_goods_2": {
+          "frames": [
+            "towers_goods_2_0",
+            "towers_goods_2_1",
+            "towers_goods_2_2",
+            "towers_goods_2_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "towers_down_goods_3": {
+          "frames": [
+            "towers_goods_3_0",
+            "towers_goods_3_1",
+            "towers_goods_3_2",
+            "towers_goods_3_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "towers_down_goods_4": {
+          "frames": [
+            "towers_goods_4_0",
+            "towers_goods_4_1",
+            "towers_goods_4_2",
+            "towers_goods_4_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "towers_down_goods_5": {
+          "frames": [
+            "towers_goods_5_0",
+            "towers_goods_5_1",
+            "towers_goods_5_2",
+            "towers_goods_5_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "towers_down_goods_6": {
+          "frames": [
+            "towers_goods_6_0",
+            "towers_goods_6_1",
+            "towers_goods_6_2",
+            "towers_goods_6_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
+          "sheet": "states"
+        },
         "towers_up": {
           "frames": [
             "towers_3",
@@ -506,6 +722,78 @@
           ],
           "hz": 6.0,
           "loop": false,
+          "sheet": "states"
+        },
+        "towers_up_goods_1": {
+          "frames": [
+            "towers_goods_1_3",
+            "towers_goods_1_2",
+            "towers_goods_1_1",
+            "towers_goods_1_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "towers_up_goods_2": {
+          "frames": [
+            "towers_goods_2_3",
+            "towers_goods_2_2",
+            "towers_goods_2_1",
+            "towers_goods_2_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "towers_up_goods_3": {
+          "frames": [
+            "towers_goods_3_3",
+            "towers_goods_3_2",
+            "towers_goods_3_1",
+            "towers_goods_3_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "towers_up_goods_4": {
+          "frames": [
+            "towers_goods_4_3",
+            "towers_goods_4_2",
+            "towers_goods_4_1",
+            "towers_goods_4_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "towers_up_goods_5": {
+          "frames": [
+            "towers_goods_5_3",
+            "towers_goods_5_2",
+            "towers_goods_5_1",
+            "towers_goods_5_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "towers_up_goods_6": {
+          "frames": [
+            "towers_goods_6_3",
+            "towers_goods_6_2",
+            "towers_goods_6_1",
+            "towers_goods_6_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
           "sheet": "states"
         },
         "turn_l12": {
@@ -3683,7 +3971,55 @@
             "kneel_goods_6_0",
             "kneel_goods_6_1",
             "kneel_goods_6_2",
-            "kneel_goods_6_3"
+            "kneel_goods_6_3",
+            "towers_goods_1_0",
+            "towers_goods_1_1",
+            "towers_goods_1_2",
+            "towers_goods_1_3",
+            "ramp_a_goods_1_0",
+            "ramp_a_goods_1_1",
+            "ramp_a_goods_1_2",
+            "ramp_a_goods_1_3",
+            "towers_goods_2_0",
+            "towers_goods_2_1",
+            "towers_goods_2_2",
+            "towers_goods_2_3",
+            "ramp_a_goods_2_0",
+            "ramp_a_goods_2_1",
+            "ramp_a_goods_2_2",
+            "ramp_a_goods_2_3",
+            "towers_goods_3_0",
+            "towers_goods_3_1",
+            "towers_goods_3_2",
+            "towers_goods_3_3",
+            "ramp_a_goods_3_0",
+            "ramp_a_goods_3_1",
+            "ramp_a_goods_3_2",
+            "ramp_a_goods_3_3",
+            "towers_goods_4_0",
+            "towers_goods_4_1",
+            "towers_goods_4_2",
+            "towers_goods_4_3",
+            "ramp_a_goods_4_0",
+            "ramp_a_goods_4_1",
+            "ramp_a_goods_4_2",
+            "ramp_a_goods_4_3",
+            "towers_goods_5_0",
+            "towers_goods_5_1",
+            "towers_goods_5_2",
+            "towers_goods_5_3",
+            "ramp_a_goods_5_0",
+            "ramp_a_goods_5_1",
+            "ramp_a_goods_5_2",
+            "ramp_a_goods_5_3",
+            "towers_goods_6_0",
+            "towers_goods_6_1",
+            "towers_goods_6_2",
+            "towers_goods_6_3",
+            "ramp_a_goods_6_0",
+            "ramp_a_goods_6_1",
+            "ramp_a_goods_6_2",
+            "ramp_a_goods_6_3"
           ],
           "hd": {
             "file": "units/a_g13_carrier_states@2x.png",

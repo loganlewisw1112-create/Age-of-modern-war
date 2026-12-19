@@ -144,6 +144,15 @@ func _specs() -> Array:
 	for p in 6:
 		for i in 4:
 			s.append([st, "kneel_goods_%d_%d" % [p + 1, i], _a({"zd": 0.90 - 0.10 * i / 3.0, "load": "goods", "npal": 3 * (p + 1), "clamp": 1.0})])
+	# B-203: the doors with goods aboard, per pallet step p (1..6). towers_goods_<p>_0..3 is towers_0..3's motion (kneeled, ramp A up) with kneel_goods_<p>_3's
+	# load, so _0 is that frame; ramp_a_goods_<p>_0..3 is ramp_a_0..3's motion (towers flush) with pallets_<p>'s load, so _3 is pallets_<p>. The pallets
+	# stay on the deck; render_z's per-pixel depth puts each tower and the ramp leaf in front of or behind them. "clamp" draws nothing on a goods deck.
+	# Appended after every older frame: their cells do not move.
+	for p in 6:
+		for i in 4:
+			s.append([st, "towers_goods_%d_%d" % [p + 1, i], _a({"zd": 0.80, "tw": 1.0 - i / 3.0, "load": "goods", "npal": 3 * (p + 1), "clamp": 1.0})])
+		for i in 4:
+			s.append([st, "ramp_a_goods_%d_%d" % [p + 1, i], _a({"zd": 0.80, "tw": 0.0, "rampA": i / 3.0, "load": "goods", "npal": 3 * (p + 1)})])
 	return s
 
 
@@ -196,6 +205,15 @@ func _clips() -> Dictionary:
 		var rf := kf.duplicate()
 		rf.reverse()
 		c["rise_goods_%d" % (p + 1)] = {"sheet": "states", "frames": rf, "hz": 6.0, "loop": false, "pallet_step": p + 1}
+	for p in 6:      # B-203: towers / ramp A with pallets step p+1 aboard, same timing as towers_* / ramp_a_*
+		for door: String in ["towers", "ramp_a"]:
+			var df: Array = []
+			for i in 4:
+				df.append("%s_goods_%d_%d" % [door, p + 1, i])
+			c["%s_down_goods_%d" % [door, p + 1]] = {"sheet": "states", "frames": df, "hz": 6.0, "loop": false, "pallet_step": p + 1}
+			var uf := df.duplicate()
+			uf.reverse()
+			c["%s_up_goods_%d" % [door, p + 1]] = {"sheet": "states", "frames": uf, "hz": 6.0, "loop": false, "pallet_step": p + 1}
 	return c
 
 

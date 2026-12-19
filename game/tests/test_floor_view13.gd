@@ -396,6 +396,9 @@ func _dk_pose(frame: String) -> Vector2i:
 		return Vector2i(0, 0)
 	if frame == "goods_travel":
 		return Vector2i(0, 6)
+	if frame.begins_with("towers_goods_") or frame.begins_with("ramp_a_goods_"):   # B-203: the kneeled deck with the doors moving, step p aboard
+		var g := frame.split("_")
+		return Vector2i(3, int(g[g.size() - 2]))
 	if frame.begins_with("towers_") or frame.begins_with("ramp_"):   # B-201: the kneeled bed with the doors moving, no goods
 		return Vector2i(3, 0)
 	if frame.begins_with("pallets_"):
@@ -763,8 +766,40 @@ func _dk_edges(rec: Array, what: String) -> void:
 		if int(rec[i - 1].tick) == int(rec[i].tick) - 1 and (absi(b.x - a.x) > 1 or absi(b.y - a.y) > 1):
 			jumps.append("tick %d %s:%s: %s %s -> %s %s" % [rec[i].tick, rec[i].op, rec[i].stage, rec[i - 1].frame, str(a), rec[i].frame, str(b)])
 	check_eq(jumps, [], "%s: body height and deck step never jump between two ticks, edge of the portal included" % what)
+	var pops: Array = []      # B-203: the towers and ramp A move one frame a tick at most, and never both at once, goods aboard or not
+	for i in range(1, rec.size()):
+		var a := _dk_door_pose(String(rec[i - 1].frame))
+		var b := _dk_door_pose(String(rec[i].frame))
+		if int(rec[i - 1].tick) == int(rec[i].tick) - 1 and absi(b.x - a.x) + absi(b.y - a.y) > 1:
+			pops.append("tick %d %s:%s: %s %s -> %s %s" % [rec[i].tick, rec[i].op, rec[i].stage, rec[i - 1].frame, str(a), rec[i].frame, str(b)])
+	check_eq(pops, [], "%s: the towers and ramp A never jump between two ticks" % what)
 	var unknown := rec.filter(func(r): return String(r.frame) != "" and FFV.state_pic(String(r.frame), 2) == null)
 	check_eq(unknown.size(), 0, "%s: every frame drawn is a real states-sheet frame" % what)
+
+
+## Door state of a whole-carrier frame: x = towers (0 up .. 3 flush, the towers clip's frame), y = ramp A (0 up .. 3 down). Every frame that is not a
+## towers, ramp or pallets frame has the towers up and the ramps up.
+func _dk_door_pose(frame: String) -> Vector2i:
+	var g := frame.split("_")
+	if frame.begins_with("towers_"):
+		return Vector2i(int(g[g.size() - 1]), 0)
+	if frame.begins_with("ramp_a_"):
+		return Vector2i(3, int(g[g.size() - 1]))
+	if frame.begins_with("pallets_"):
+		return Vector2i(3, 3)
+	return Vector2i(0, 0)
+
+
+## The door frames of pallet step p in clip order: towers then ramp A going down, or ramp A then towers going up ("" for p = 0, the empty clips).
+func _dk_door_names(p: int, down: bool) -> Array:
+	var tag := "" if p == 0 else "goods_%d_" % p
+	var t: Array = []
+	var r: Array = []
+	for i in 4:
+		var k := i if down else 3 - i
+		t.append("towers_%s%d" % [tag, k])
+		r.append("ramp_a_%s%d" % [tag, k])
+	return t + r if down else r + t
 
 
 ## The frames of the door clips seen in one kneel's work stage, in order, each once per run of ticks, with how many ticks each was held.
@@ -806,8 +841,13 @@ func test_b200_partial_load_is_continuous_from_approach_through_the_portal_to_tr
 	var step := FFV.pallet_step_of(DK_WANT, SimWorld.Network13.Freight13.load_max())
 	check(not travel.is_empty() and (travel[-1].pose as Vector2i).y == step, "travelling with %d goods shows deck step %d, the step the rise ended on" % [DK_WANT, step])
 	var doors := _dk_doors(rec, "load")
-	check_eq(doors.map(func(d): return d.frame), ["towers_0", "towers_1", "towers_2", "towers_3", "ramp_a_0", "ramp_a_1", "ramp_a_2", "ramp_a_3"], "the load opens: towers down, then ramp A, in order, every frame once")
+	check_eq(doors.map(func(d): return d.frame), ["towers_0", "towers_1", "towers_2", "towers_3", "ramp_a_0", "ramp_a_1", "ramp_a_2", "ramp_a_3"] + _dk_door_names(step, false),
+		"the load opens: towers down, then ramp A, in order, every frame once; B-203: with the %d goods aboard it closes ramp A, then the towers, at step %d" % [DK_WANT, step])
 	check(doors.all(func(d): return int(d.ticks) >= 3 and int(d.ticks) <= 4), "each door frame is held 3 or 4 ticks (6 Hz at 20 ticks a second): %s" % str(doors.map(func(d): return d.ticks)))
+	var work := rec.filter(func(r): return String(r.op) == "load" and String(r.stage) == "work")
+	var rise := rec.filter(func(r): return String(r.op) == "load" and String(r.stage) == "rise")
+	check(not work.is_empty() and not rise.is_empty() and String(work[-1].frame) == "towers_goods_%d_0" % step and String(rise[0].frame) == "kneel_goods_%d_3" % step,
+		"B-203: the loaded work ends on towers_goods_%d_0 and the rise starts on kneel_goods_%d_3 (the same picture)" % [step, step])
 
 
 func test_b200_full_unload_from_travel_to_the_portal_is_continuous() -> void:
@@ -823,8 +863,14 @@ func test_b200_full_unload_from_travel_to_the_portal_is_continuous() -> void:
 	_dk_edges(rec.slice(from), "travel to the unload at B")
 	check(rec.slice(from).any(func(r): return String(r.op) == "unload"), "the walk reached the unload")
 	var doors := _dk_doors(rec, "unload")
-	check_eq(doors.map(func(d): return d.frame), ["ramp_a_3", "ramp_a_2", "ramp_a_1", "ramp_a_0", "towers_3", "towers_2", "towers_1", "towers_0"], "the unload closes before the rise: ramp A up, then towers up, in order")
+	var step := FFV.pallet_step_of(DK_WANT, SimWorld.Network13.Freight13.load_max())
+	check_eq(doors.map(func(d): return d.frame), _dk_door_names(step, true) + ["ramp_a_3", "ramp_a_2", "ramp_a_1", "ramp_a_0", "towers_3", "towers_2", "towers_1", "towers_0"],
+		"B-203: the unload opens with the %d goods aboard (towers, then ramp A, at step %d); it closes before the rise: ramp A up, then towers up, in order" % [DK_WANT, step])
 	check(doors.all(func(d): return int(d.ticks) >= 3 and int(d.ticks) <= 4), "each door frame is held 3 or 4 ticks: %s" % str(doors.map(func(d): return d.ticks)))
+	var kneel := rec.filter(func(r): return String(r.op) == "unload" and String(r.stage) == "kneel")
+	var work := rec.filter(func(r): return String(r.op) == "unload" and String(r.stage) == "work")
+	check(not kneel.is_empty() and not work.is_empty() and String(kneel[-1].frame) == "kneel_goods_%d_3" % step and String(work[0].frame) == "towers_goods_%d_0" % step,
+		"B-203: the unload kneel ends on kneel_goods_%d_3 and the work starts on towers_goods_%d_0 (the same picture)" % [step, step])
 	var last: Dictionary = {}
 	for r in rec:
 		if String(r.op) == "unload" and String(r.stage) == "work":
@@ -856,4 +902,7 @@ func test_b200_turn_back_is_continuous_tick_by_tick() -> void:
 	_dk_edges(rec, "turn-back")
 	check(rec.any(func(r): return String(r.op) == "unload"), "the turned-back carrier unloads at the portal")
 	var doors := _dk_doors(rec, "unload")
-	check_eq(doors.map(func(d): return d.frame), ["ramp_a_3", "ramp_a_2", "ramp_a_1", "ramp_a_0", "towers_3", "towers_2", "towers_1", "towers_0"], "the turn-back unload closes ramp then towers before the rise")
+	var step := FFV.pallet_step_of(DK_WANT, SimWorld.Network13.Freight13.load_max())
+	check_eq(doors.map(func(d): return d.frame), _dk_door_names(step, true) + ["ramp_a_3", "ramp_a_2", "ramp_a_1", "ramp_a_0", "towers_3", "towers_2", "towers_1", "towers_0"],
+		"the turn-back unload opens towers then ramp with the goods aboard (B-203, step %d) and closes ramp then towers before the rise" % step)
+	check(doors.all(func(d): return int(d.ticks) >= 3 and int(d.ticks) <= 4), "B-203: each turn-back door frame is held 3 or 4 ticks: %s" % str(doors.map(func(d): return d.ticks)))

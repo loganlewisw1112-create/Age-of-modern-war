@@ -451,7 +451,9 @@ static func deck_frame(v: Dictionary, cargo := 0, capacity := 0) -> String:
 ## B-201: the work stage of a kneel that moves goods (v.span = its ticks, v.moved = the goods it moves; both from view_fields). On an EMPTY deck the manifest
 ## towers_down + ramp_a_down clips play first (a load) and ramp_a_up + towers_up last (an unload), at the clip's own rate (frames / hz in sim ticks;
 ## squeezed to 35% of the stage each only when the stage is shorter). The pallets frames ramp over the rest of the stage, from `moved`, so they reach
-## the same step the kneel / rise frames hold at both ends. A deck with goods aboard has no door clip in the manifest, so it keeps the pallets frame.
+## the same step the kneel / rise frames hold at both ends. B-203: with goods aboard the doors move over the loaded deck too: an unload opens with
+## towers_down_goods_<p> + ramp_a_down_goods_<p> before its pallets ramp, a load closes with ramp_a_up_goods_<p> + towers_up_goods_<p> after it, p = the
+## step of `moved` (the step the pallets ramp holds at that end). A manifest without those clips keeps the pallets frame at that end, as before.
 static func _work_frame(v: Dictionary, clips: Dictionary, capacity: int) -> String:
 	var down: Array = (clips.get("towers_down", {}).get("frames", []) as Array) + (clips.get("ramp_a_down", {}).get("frames", []) as Array)
 	var up: Array = (clips.get("ramp_a_up", {}).get("frames", []) as Array) + (clips.get("towers_up", {}).get("frames", []) as Array)
@@ -465,18 +467,29 @@ static func _work_frame(v: Dictionary, clips: Dictionary, capacity: int) -> Stri
 	var door := minf(float(down.size()) / hz * float(SimWorld.TICK_RATE), span * 0.35)
 	var t := clampf(float(v.get("progress", 0)) / 1000.0, 0.0, 1.0) * span
 	var cap := int(v.get("capacity", capacity))
-	var open_t := door if load else 0.0
-	var close_t := 0.0 if load else door
+	var p := _goods_step(moved, cap)
+	var gdown: Array = (clips.get("towers_down_goods_%d" % p, {}).get("frames", []) as Array) + (clips.get("ramp_a_down_goods_%d" % p, {}).get("frames", []) as Array)
+	var gup: Array = (clips.get("ramp_a_up_goods_%d" % p, {}).get("frames", []) as Array) + (clips.get("towers_up_goods_%d" % p, {}).get("frames", []) as Array)
+	var loaded := p > 0 and gdown.size() == down.size() and gup.size() == up.size()
+	var opens: Array = down if load else gdown
+	var closes: Array = gup if load else up
+	var open_t := door if load or loaded else 0.0
+	var close_t := door if not load or loaded else 0.0
 	if t < open_t:
-		return String(down[mini(int(floor(t / open_t * float(down.size()))), down.size() - 1)])
+		return String(opens[mini(int(floor(t / open_t * float(opens.size()))), opens.size() - 1)])
 	if close_t > 0.0 and t >= span - close_t:
-		return String(up[mini(int(floor((t - (span - close_t)) / close_t * float(up.size()))), up.size() - 1)])
+		return String(closes[mini(int(floor((t - (span - close_t)) / close_t * float(closes.size()))), closes.size() - 1)])
 	var q := clampf((t - open_t) / maxf(0.001, span - open_t - close_t), 0.0, 1.0)
 	var goods := moved * q if load else moved * (1.0 - q)
-	var step := 0 if goods <= 0.0 else (6 if cap <= 0 else clampi(int(ceil(6.0 * goods / float(cap) - 0.000001)), 1, 6))
+	var step := _goods_step(goods, cap)
 	if step == 0:
 		return String(down[down.size() - 1] if load else up[0])
 	return String(pal[step - 1])
+
+
+## The pallets step of `goods` (a float part-way through the work stage) on a deck of capacity `cap`: 0 bare, 6 when the capacity is unknown.
+static func _goods_step(goods: float, cap: int) -> int:
+	return 0 if goods <= 0.0 else (6 if cap <= 0 else clampi(int(ceil(6.0 * goods / float(cap) - 0.000001)), 1, 6))
 
 
 ## What deck_frame reads at a kneeling carrier: the sim's portal_view plus the stage's length in ticks and the goods it moves (read-only; B-201).
