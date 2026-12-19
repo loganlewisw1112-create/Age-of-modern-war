@@ -334,12 +334,27 @@ static func _hall_dig(S: Array) -> void:
 	# the handler's banksman: 1.4 tiles south of its lane, clear of it while it lifts the skip (it stands at x 11.5-12.0, y 2.55,
 	# body +-0.16 tile), in the driver's view (art director finding 1; was y 2.95, drawn over the handler's nose)
 	fig(S, ST.HAT, 12.3, 3.95, 0, "idle")
-	# lining stock: steel sets and mesh sheets on bearers, the site cabin
-	for k in 4:
-		bx(pt, 6.3, 7.5, 9.6 + k * 0.1, 9.68 + k * 0.1, 0.1 + k * 0.17, 0.2 + k * 0.17, ST.OXIDE)
-	bx(pt, 6.3, 7.5, 9.5, 9.55, 0.0, 0.1, ST.STEEL_D)
+	# lining stock (B-167): steel sets and mesh sheets, each stack on three timber bearers; the sets are H-sections in two
+	# layers with timber spacers, the top mesh sheet shows its weld grid
+	SW.dunnage(pt, 6.3, 7.5, [9.6, 9.8, 10.0], 0.12)
+	for ly in 2:
+		var zl := 0.12 + float(ly) * 0.26
+		for k in 4:
+			var y0 := 9.58 + k * 0.11
+			bx(pt, 6.3, 7.5, y0, y0 + 0.08, zl, zl + 0.03, ST.OXIDE)
+			bx(pt, 6.3, 7.5, y0 + 0.03, y0 + 0.05, zl + 0.03, zl + 0.17, ST.OXIDE.darkened(0.2))
+			bx(pt, 6.3, 7.5, y0, y0 + 0.08, zl + 0.17, zl + 0.2, ST.OXIDE)
+		if ly == 0:
+			for xs in [6.45, 7.35]:
+				bx(pt, xs - 0.04, xs + 0.04, 9.56, 10.04, 0.32, 0.38, ST.TIMBER.darkened(0.15))
+	SW.dunnage(pt, 6.05, 7.35, [10.45, 10.7, 10.95], 0.12)
 	for k in 5:
-		bx(pt, 6.0, 7.4, 10.4, 11.0, 0.05 + k * 0.05, 0.1 + k * 0.05, ST.MESHC)
+		bx(pt, 6.0, 7.4, 10.4, 11.0, 0.12 + k * 0.05, 0.15 + k * 0.05, ST.MESHC.darkened(0.06 * float(k % 2)))
+	var zm := 0.12 + 4 * 0.05 + 0.032
+	for gx in 8:
+		ln(pt, Vector3(6.05 + gx * 0.185, 10.42, zm), Vector3(6.05 + gx * 0.185, 10.98, zm), ST.MESHC.darkened(0.45))
+	for gy in 4:
+		ln(pt, Vector3(6.02, 10.45 + gy * 0.165, zm), Vector3(7.38, 10.45 + gy * 0.165, zm), ST.MESHC.darkened(0.45))
 	ST.cabin(pt, 17.0, 19.2, 12.85, 13.55)
 
 
@@ -351,8 +366,18 @@ static func _small_module(S: Array, pt: Dictionary) -> void:
 	fig(S, MECH, 13.95, 11.95, 4, "act_0" if int(PH * 32.0 + 2.0) % 6 < 3 else "idle")   # at the drill head
 	bx(pt, 9.2, 9.8, 12.5, 12.9, 0.0, 0.6, Color8(220, 170, 40))        # engine stand
 	bx(pt, 9.3, 9.7, 12.55, 12.85, 0.6, 1.4, Color8(70, 80, 70))        # engine on it
-	bx(pt, 15.6, 16.8, 13.0, 13.3, 0.0, 0.9, Color8(150, 120, 80))      # bench
-	cabinet(pt, 17.0, 17.4, 13.0, 13.3, 1.4, Color8(200, 60, 50))
+	# B-165: the bench stands clear of the site cabin (1.05 tile gap, so its east end shows clear of the cabin's near corner on screen (s2-art9: the 0.6 gap was still hidden behind the cabin)): a timber top on four steel legs, a shelf, a vice and
+	# tools; the red tool cabinet stands west of it, clear of the cabin and in view
+	for lx in [14.90, 15.85]:
+		for ly in [13.03, 13.25]:
+			bx(pt, lx, lx + 0.03, ly, ly + 0.03, 0.0, 0.84, Color8(70, 74, 80))
+	bx(pt, 14.89, 15.91, 13.02, 13.3, 0.25, 0.29, Color8(110, 100, 84))          # shelf
+	bx(pt, 14.85, 15.95, 13.0, 13.32, 0.84, 0.92, Color8(170, 136, 90))            # top
+	bx(pt, 14.87, 14.97, 13.04, 13.14, 0.92, 1.1, Color8(60, 90, 140))           # vice
+	bx(pt, 14.89, 14.95, 13.0, 13.04, 1.0, 1.06, Color8(60, 64, 68))
+	bx(pt, 15.25, 15.45, 13.12, 13.22, 0.92, 0.98, Color8(200, 60, 50))            # tool tray
+	bx(pt, 15.60, 15.75, 13.08, 13.12, 0.92, 0.95, Color8(80, 84, 90))            # spanner
+	cabinet(pt, 14.25, 14.65, 13.0, 13.3, 1.4, Color8(200, 60, 50))
 	ST.rack_part(pt, 17.6, 19.6, 9.9, 10.3, 3.0, 2, 2, 5)
 	ST.welder(S, 16.2, 10.9, 16.2, 10.55, 0.7, int(PH * 64.0))           # welding bay: a bracket on the bench, the arc
 	bx(pt, 15.9, 16.5, 10.3, 10.6, 0.0, 0.7, Color8(80, 80, 80))
@@ -460,7 +485,7 @@ static func _mewp(S: Array, pt: Dictionary, x: float, y: float, ph: float, ax: b
 	var up := 0.5 - 0.5 * cos(TAU * (PH + ph))
 	var zd := 0.9 + 1.9 * up
 	var yel := Color8(222, 190, 60)
-	var stl := Color8(178, 182, 186)
+	var stl := Color8(58, 62, 68)   # B-166: dark steel arms, so they read against the white booth panels
 	var P := func(a: float, b: float, z: float) -> Vector3: return Vector3(x + a, y + b, z) if ax else Vector3(x + b, y + a, z)
 	var Bx := func(a0: float, a1: float, b0: float, b1: float, z0: float, z1: float, col: Color) -> void:
 		var q0: Vector3 = P.call(a0, b0, z0)
@@ -476,10 +501,10 @@ static func _mewp(S: Array, pt: Dictionary, x: float, y: float, ph: float, ax: b
 	for sb in [-0.11, 0.11]:
 		for k in n:
 			var z0 := 0.55 + float(k) * dz
-			rod(pt, P.call(-0.22, sb, z0), P.call(0.22, sb, z0 + dz), 0.03, stl)
-			rod(pt, P.call(0.22, sb, z0), P.call(-0.22, sb, z0 + dz), 0.03, stl)
+			rod(pt, P.call(-0.22, sb, z0), P.call(0.22, sb, z0 + dz), 0.06, stl)
+			rod(pt, P.call(0.22, sb, z0), P.call(-0.22, sb, z0 + dz), 0.06, stl)
 			var m: Vector3 = P.call(0.0, sb, z0 + dz * 0.5)
-			bx(pt, m.x - 0.015, m.x + 0.015, m.y - 0.015, m.y + 0.015, m.z - 0.04, m.z + 0.04, Color8(60, 64, 68))
+			bx(pt, m.x - 0.02, m.x + 0.02, m.y - 0.02, m.y + 0.02, m.z - 0.05, m.z + 0.05, Color8(222, 190, 60))
 	Bx.call(-0.28, 0.28, -0.15, 0.15, zd, zd + 0.1, yel)
 	for ca in [-0.27, 0.27]:
 		for cb in [-0.14, 0.14]:
@@ -534,10 +559,25 @@ static func _north_fit(S: Array, pt: Dictionary) -> void:
 	r = BATT
 	bx(pt, r[0], r[1], r[2], r[3], -0.01, 0.0, Color8(100, 106, 110))
 	room_walls(pt, r, "s", 17.0, 18.0)
+	# B-167: three charger racks: steel posts and three shelves, two chargers on each upper shelf with their status lights,
+	# leads looped down to the floor; the hydrogen extract fan's housing on the north wall, with its grille and outlet
 	for i in 3:
 		var rx := 16.3 + i * 0.85
-		bx(pt, rx, rx + 0.7, -5.8, -5.4, 0.0, 1.8, Color8(60, 66, 72))
-	bx(pt, 17.2, 17.8, -5.98, -5.9, 3.8, 4.4, Color8(150, 156, 160))
+		for px in [rx, rx + 0.67]:
+			for py in [-5.8, -5.43]:
+				bx(pt, px, px + 0.03, py, py + 0.03, 0.0, 1.8, Color8(60, 66, 72))
+		for zs in [0.1, 0.75, 1.4]:
+			bx(pt, rx, rx + 0.7, -5.8, -5.4, zs, zs + 0.05, Color8(84, 90, 96))
+		for zs in [0.75, 1.4]:
+			for cx in [rx + 0.05, rx + 0.37]:
+				bx(pt, cx, cx + 0.28, -5.76, -5.44, zs + 0.05, zs + 0.38, Color8(176, 182, 186))
+				bx(pt, cx + 0.04, cx + 0.12, -5.44, -5.42, zs + 0.24, zs + 0.31, Color8(70, 220, 90) if (i + int(zs)) % 3 != 1 else Color8(240, 170, 40))
+				ln(pt, Vector3(cx + 0.2, -5.43, zs + 0.1), Vector3(cx + 0.22, -5.3, 0.02), Color8(24, 24, 24))
+	bx(pt, 17.15, 17.85, -5.98, -5.78, 3.3, 4.1, Color8(206, 170, 50))
+	bx(pt, 17.25, 17.75, -5.78, -5.76, 3.4, 4.0, Color8(40, 42, 44))
+	for g in 4:
+		bx(pt, 17.25, 17.75, -5.76, -5.75, 3.46 + g * 0.14, 3.5 + g * 0.14, Color8(150, 156, 160), Vector3.ZERO, {"edge": false})
+	bx(pt, 17.4, 17.6, -5.95, -5.82, 4.1, 4.5, Color8(150, 156, 160))
 	ST.crate_b(pt, 18.35, -4.2, 0.45, 0.4, 0.7, 1)
 	ST.crate_b(pt, 18.35, -3.7, 0.45, 0.4, 0.7, 2)
 	SS._room_walk(S, Vector2(17.5, -3.4), Vector2(17.5, -4.9), 0.25, ST.FITTER, "batt")
@@ -561,6 +601,13 @@ static func _west_fit(S: Array, pt: Dictionary) -> void:
 	SW.booth_wall(pt, 8.38, -8.0, -3.5, -8.0)
 	SW.plenum(pt, -8.0, -5.5, 4.6, 8.4)
 	_mewp(S, pt, -5.2, 5.0, 0.0, false)
+	# B-166: the next panel (blue protective film still on) stands in its slot at x -5.5..-4.95, held off the posts by two
+	# clamps; the fitter on the lift fixes it, working up it as the deck rises and down again
+	bx(pt, -5.5, -4.95, 4.62, 4.66, 0.05, 3.5, Color8(150, 188, 214))
+	for cz0 in [1.2, 2.8]:
+		bx(pt, -5.53, -5.47, 4.58, 4.7, cz0, cz0 + 0.12, Color8(222, 190, 60))
+	ln(pt, Vector3(-5.5, 4.66, 0.05), Vector3(-5.5, 4.66, 3.5), Color8(90, 120, 140))
+	ln(pt, Vector3(-4.95, 4.66, 0.05), Vector3(-4.95, 4.66, 3.5), Color8(90, 120, 140))
 	bx(pt, -4.3, -3.7, 7.6, 7.95, 0.0, 0.12, ST.TIMBER.darkened(0.2))
 	for k in 5:
 		bx(pt, -4.28, -3.72, 7.62, 7.93, 0.12 + k * 0.05, 0.16 + k * 0.05, SW.BOOTH_W.darkened(0.04 * (k % 2)))
@@ -568,10 +615,30 @@ static func _west_fit(S: Array, pt: Dictionary) -> void:
 	r = ELEC
 	bx(pt, r[0], r[1], r[2], r[3], -0.01, 0.0, Color8(120, 110, 96))
 	room_walls(pt, r, "e", 10.0, 12.0)
-	for bxx in [-6.6, -5.4, -4.2]:
+	# B-167: the benches on legs with a shelf, ESD-blue tops and their first instruments (a monitor, a power supply with its
+	# lights, a meter); the scopes still crated. Three 19-inch racks with their units and lights.
+	for bi in 3:
+		var bxx: float = [-6.6, -5.4, -4.2][bi]
+		for lx in [bxx - 0.44, bxx + 0.41]:
+			for ly in [9.66, 9.91]:
+				bx(pt, lx, lx + 0.03, ly, ly + 0.03, 0.0, 0.85, Color8(70, 74, 80))
+		bx(pt, bxx - 0.44, bxx + 0.44, 9.66, 9.94, 0.2, 0.24, Color8(120, 112, 98))
 		bx(pt, bxx - 0.45, bxx + 0.45, 9.65, 9.95, 0.85, 0.9, Color8(70, 110, 160))
-		bx(pt, bxx - 0.45, bxx + 0.45, 9.65, 9.95, 0.0, 0.85, Color8(150, 140, 120))
-	bx(pt, -6.9, -6.5, 10.5, 12.3, 0.0, 2.0, Color8(60, 66, 72))
+		bx(pt, bxx - 0.3, bxx - 0.05, 9.68, 9.74, 0.9, 1.5, Color8(30, 32, 36))       # monitor
+		bx(pt, bxx - 0.2, bxx - 0.15, 9.72, 9.8, 0.9, 1.0, Color8(60, 64, 68))
+		bx(pt, bxx - 0.28, bxx - 0.07, 9.741, 9.75, 0.95, 1.45, Color8(70, 130, 170) if bi != 1 else Color8(90, 160, 110), Vector3.ZERO, {"edge": false})
+		bx(pt, bxx + 0.05, bxx + 0.3, 9.7, 9.86, 0.9, 1.08, Color8(170, 172, 168))     # power supply
+		bx(pt, bxx + 0.08, bxx + 0.14, 9.86, 9.87, 0.98, 1.03, Color8(230, 60, 40))
+		bx(pt, bxx + 0.18, bxx + 0.24, 9.86, 9.87, 0.98, 1.03, Color8(70, 220, 90))
+		if bi != 2:
+			bx(pt, bxx + 0.33, bxx + 0.42, 9.78, 9.88, 0.9, 1.0, Color8(230, 180, 40))  # meter
+	for ri in 3:
+		var y0 := 10.5 + ri * 0.6
+		bx(pt, -6.9, -6.5, y0, y0 + 0.56, 0.0, 2.0, Color8(46, 50, 56))
+		for u in 6:
+			var zu := 0.25 + u * 0.28
+			bx(pt, -6.5, -6.48, y0 + 0.05, y0 + 0.51, zu, zu + 0.2, Color8(104, 110, 118))
+			bx(pt, -6.48, -6.475, y0 + 0.08, y0 + 0.13, zu + 0.08, zu + 0.13, Color8(70, 220, 90) if (u + ri) % 4 != 0 else Color8(240, 170, 40))
 	ST.crate_b(pt, -5.6, 11.4, 0.4, 0.4, 0.5, 2)
 	ST.crate_b(pt, -4.9, 11.9, 0.4, 0.35, 0.5, 0)
 	fig(S, TECH, -5.4, 10.25, 4, "act_0" if int(PH * 32.0) % 4 < 2 else "idle")

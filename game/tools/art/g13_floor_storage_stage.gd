@@ -16,7 +16,8 @@ const PROG := {   # driven fraction, sprayed fraction of the driven length
 	"dig2": {"spares": [1.0, 1.0], "control": [1.0, 0.8], "dust": [1.0, 0.5], "assay": [0.95, 0.15]}}
 const MUCKF := Color8(92, 84, 72)
 const HOP_GRZ := 0.3    # B-159: top of the grizzly bars over the lift's muck bin (m)
-const TIP_FZ := 2.0    # B-159: fork height over the hopper while the skip tips (m)
+const TIP_FZ := 2.3    # B-159/B-164: fork height over the grizzly while the skip tips forward (m)
+const HD_STOP := 0.2   # B-164: the handler stops 0.2 tile short of the hopper point, so the tipped skip pours onto the bars
 static var STG := "dig1"
 static var VIEW := "hall"
 
@@ -563,55 +564,110 @@ static func _handler(S: Array, _route: Array) -> void:
 	# skip; the muck in its mouth rises as the rocks land and drains to the lift over the next 40 frames
 	var back: Vector2 = (_handler_path()[0] - hc).normalized()
 	var vx := absf(back.y) > 0.5
-	var ah := fposmod(t - k[7] - 1.0, float(nf()))
+	var ah := fposmod(t - k[7] - 2.0, float(nf()))
 	_hopper(pt, hc.x, hc.y, back, ah / 6.0 if ah < 6.0 else maxf(0.0, 1.0 - (ah - 6.0) / 40.0))
-	# B-159: four oversize rocks land on the bars and roll out across them on the camera side (+v), past the skip's
-	# near edge, over three frames each, then drop through the wide gap at the bars' end
+	# B-159: four oversize rocks bounce off the landing zone and roll out across the bars on the camera side (+v), past
+	# the skip's edge, over three frames each, then drop through the wide gap at the bars' end
 	for r4 in 4:
 		var ar := ah - (0.6 + 1.1 * float(r4))
 		if ar >= 0.0 and ar < 3.0:
 			var rv := 0.18 + 0.075 * ar
-			var ru := -0.15 + 0.1 * float(r4)
+			var ru := -0.33 + 0.06 * float(r4) + 0.03 * ar
 			var rs := 0.05 + 0.01 * float(r4 % 2)
 			var rec4 := REC_ON
 			REC_ON = false
 			_uvb(pt, hc.x, hc.y, vx, ru - rs, ru + rs, rv - rs, rv + rs, HOP_GRZ, HOP_GRZ + 0.2 + 0.04 * float(r4 % 2), ST.ROCKS[(r4 + 1) % 5].lightened(0.1), false)
 			REC_ON = rec4
 	var sk := _skip_pos()
-	# the tip at the hopper: hatch opens over two frames, 14 rocks fall over five, hatch shuts (wraps through frame 0)
-	# B-149: only the frames after the loop wraps (t < k[0]) are the tip's tail; the carry out (k[5]-k[7]) stays full
+	# B-164: the tip is a forward-tipping skip. Over the grizzly the body rotates nose-down about its front hinge, 82 deg
+	# over frames 124-127, the load slides out over the flared front lip in a tumbling stream (126-2) and the heap in the
+	# skip shrinks, the body rights itself over 129.5-131.5 (f1.5-f3.5), and the forks come down as the handler backs off
+	# from f8. a = frames since the handler stopped at the bars (k[7]); the carry out (k[5]-k[7]) stays full (B-149).
 	var tt := t + float(nf()) if t < k[0] else t
-	var hatch := 0.0
+	var a: float = tt - float(k[7])
+	var th := 0.0
 	var full := 0
 	if bool(st.carry):
 		if t >= k[5] or t < k[0]:
-			full = 14 - clampi(int(floor((tt - k[7] - 1.0) * 14.0 / 5.0)), 0, 14) if tt >= k[7] else 14
-			hatch = _tram(tt, k[7], k[7] + 1.0, 0.5) * (1.0 - _tram(tt, k[7] + 6.0, k[7] + 8.0, 0.5))
-		var c := p + Vector2.from_angle(yaw) * 0.5
+			full = 14
+			if tt >= k[7]:
+				th = deg_to_rad(82.0) * (_tram(a, 0.0, 3.0, 0.5) - _tram(a, 5.5, 7.5, 0.5))
+				full = 14 - clampi(int(round(14.0 * clampf((a - 1.8) / 3.7, 0.0, 1.0))), 0, 14)
+		var fw := Vector2.from_angle(yaw)
+		var c := p + fw * 0.5
 		var rec := REC_ON
 		REC_ON = false
-		_skip2(pt, c.x, c.y, fz - 0.25, full, hatch, vx)
-		# B-159: the muck pours out between the open flaps: 14 rocks drop from the skip floor past its near edge onto the
-		# grizzly and through the bars into the mouth, with a stream of fines while the skip still holds rock
-		var zf := fz - 0.25 + 0.3
-		for j in 14:
-			_fall_rock(pt, hc.x, hc.y, j, fposmod((k[7] + 1.0 + 5.0 * float(j) / 14.0) / float(nf()), 1.0), 1.0 / float(nf()), zf - 0.25, HOP_GRZ - 0.25, 0.16)
-		if hatch > 0.5 and full > 0:
-			var fw := 0.04 + 0.07 * float(full) / 14.0
-			var dz := (zf - HOP_GRZ) / 5.0
-			for s5 in 5:
-				var q := ST.hs(s5 + int(floor(t)), 7, 2)
-				var jo := -0.03 + 0.06 * float(q % 5) / 4.0
-				var zb := HOP_GRZ + dz * float(s5)
-				_uvb(pt, hc.x, hc.y, vx, -0.13 + jo, 0.13 + jo, -fw - jo, fw - jo, zb, zb + dz - 0.04, ST.MUCKC.lightened(0.04 + 0.05 * float(q % 3)), false)
+		_skip3(pt, c.x, c.y, fz - 0.25, full, th, yaw)
+		if tt >= k[7]:
+			_pour(pt, c + fw * (0.5 / 4.0), fz + 0.05, fw, th, a)
 		REC_ON = rec
 	else:
 		var src := REC_SRC
 		REC_SRC = src + "/skip"
+		var ro := REC_ONLY   # the audit records the skip's walls, pockets and load as before (same 2.4 m footprint)
+		REC_ONLY = true
 		_skip2(pt, sk.x, sk.y, 0.0, _landed(), 0.0, vx)
+		REC_ONLY = ro
+		if not REC_ONLY:
+			var hp := _handler_path()
+			var s1 := 2.4 if STG == "dig1" else 5.55
+			_skip3(pt, sk.x, sk.y, 0.0, _landed(), 0.0, (_atx(hp, s1 - 0.3) - _atx(hp, s1 + 0.3)).angle())
 		REC_SRC = src
 		for j2 in 7:   # rocks falling from the bucket lip into the skip, one a frame
 			_fall_rock(pt, sk.x, sk.y, j2, (63.0 + float(j2)) / float(nf()), 1.0 / float(nf()), 2.0, 0.6)
+
+## B-164: the load leaving the tipped skip. pv: the hinge (tiles), pz its height (m), fw the forward direction, th the
+## body's angle, a frames since the stop. The stream falls from the front lip to the grizzly bars: rocks of several sizes
+## in 9 columns across the 2 m mouth, staggered so every frame shows them at different heights, drifting forward as they
+## fall, over a broken curtain of fines; rocks bounce on the bars and a spill heap builds there and drains through.
+static func _pour(pt: Dictionary, pv: Vector2, pz: float, fw: Vector2, th: float, a: float) -> void:
+	var lt := Vector2(-fw.y, fw.x)
+	var flow := clampf((a - 1.6) / 0.8, 0.0, 1.0) * clampf((6.4 - a) / 1.2, 0.0, 1.0)
+	var lf := 0.7 * cos(th) + 1.3 * sin(th)           # the lip, metres ahead of the hinge
+	var lz := pz - 0.7 * sin(th) + 1.3 * cos(th)      # and its height
+	var zl := HOP_GRZ + 0.02
+	var gy := absf(lt.y) > 0.5                          # the stream's width runs along y
+	# spill heap on the bars under the stream: builds while it pours, drains through the bars by a = 9
+	var hb := 0.28 * clampf((a - 2.0) / 2.0, 0.0, 1.0) * (1.0 - clampf((a - 6.0) / 3.0, 0.0, 1.0))
+	var land := pv + fw * ((lf + 0.35) / 4.0)
+	if hb > 0.02:
+		ST.mound(pt, land.x, land.y, 0.08 if gy else 0.24, 0.24 if gy else 0.08, hb, 17, zl, 10)
+	if flow <= 0.0 or lz <= zl + 0.2:
+		return
+	var span := 0.55 + 0.45 * flow                     # half width of the stream (m)
+	# fines: a broken dusty curtain from the lip to the bars, 6 segments that shift each frame
+	for s6 in 6:
+		var q := ST.hs(s6 + int(round(a)), 7, 2)
+		var z1 := lerpf(lz, zl, float(s6) / 6.0)
+		var z0 := lerpf(lz, zl, float(s6 + 1) / 6.0) + 0.05
+		var d := (lf + 0.08 + 0.25 * float(s6) / 6.0) / 4.0
+		var w0 := span * (0.75 + 0.25 * float(q % 3) / 2.0) / 4.0
+		var jo := (-0.06 + 0.12 * float(q % 5) / 4.0) / 4.0
+		var c0 := pv + fw * d + lt * jo
+		var e0 := c0 - lt * w0 - fw * 0.04
+		var e1 := c0 + lt * w0 + fw * 0.04
+		bx(pt, minf(e0.x, e1.x), maxf(e0.x, e1.x), minf(e0.y, e1.y), maxf(e0.y, e1.y), z0, z1, Color8(150, 134, 108).lightened(0.05 * float(q % 3)), Vector3.ZERO, {"edge": false})
+	# rocks: 9 columns across the mouth, 4 in each, at staggered heights; a column runs only when the flow is high enough
+	for j in 9:
+		if float(ST.hs(j, 3, 9) % 10) / 10.0 > flow + 0.15:
+			continue
+		for i in 5:
+			var q := ST.hs(j * 5 + i, 19, 5)
+			var sf := fposmod(float(i) / 5.0 + 0.37 * float(j) + 0.29 * a, 1.0)
+			var r := (-span + 2.0 * span * float(j) / 8.0 + (-0.08 + 0.16 * float(q % 5) / 4.0)) / 4.0
+			var d := (lf + 0.12 + 0.35 * sf) / 4.0
+			var z := lerpf(lz, zl + 0.05, sf)
+			var sz := (0.12 + 0.06 * float(q % 4)) / 4.0     # 0.24-0.6 m across
+			var c1 := pv + fw * d + lt * r
+			bx(pt, c1.x - sz, c1.x + sz, c1.y - sz, c1.y + sz, z, z + 0.25 + 0.1 * float(q % 3), ST.FRESH[q % 4].lightened(0.14), Vector3.ZERO, {"edge": false})
+	# rocks bouncing off the bars at the landing zone, up to 0.45 m high
+	for b5 in 8:
+		var q := ST.hs(b5, 23, int(round(a)))
+		var r := (-span + 2.0 * span * float(q % 9) / 8.0) / 4.0
+		var c2 := land + fw * ((0.1 * float(q % 3) - 0.1) / 4.0) + lt * r
+		var hz := zl + 0.45 * absf(sin(1.3 * a + float(b5)))
+		var sz := (0.1 + 0.04 * float(q % 3)) / 4.0
+		bx(pt, c2.x - sz, c2.x + sz, c2.y - sz, c2.y + sz, hz, hz + 0.3, ST.FRESH[q % 4].lightened(0.1), Vector3.ZERO, {"edge": false})
 
 static func _fin_hall(S: Array, names: Array) -> void:
 	# finished equipment: the approved functions, at rest (the shutdown state at PH_STOP)
@@ -1084,6 +1140,60 @@ static func _skip2(pt: Dictionary, cx: float, cy: float, z0: float, nr: int, hat
 			var s := 0.05 + 0.015 * float(q % 4)
 			bx(pt, rx - s, rx + s, ry - s, ry + s, rz, rz + 0.14 + 0.05 * float(q % 3), ST.ROCKS[q % 5].lightened(0.04), Vector3.ZERO, {"edge": false})
 
+## B-164: forward-tipping fork skip, after the tipping skips in RUN/tmp/s2-dbg13/RESEARCH.md (the Kipplore V-skips: a body
+## with flared walls on a cradle that stays on the chassis and turns about a hinge to empty; the Granby side-dump car). A
+## cradle on the forks (two fork pockets, a back bearer, a front cross member and the hinge tube) and a body that rotates
+## nose-down by `th` about the hinge at its front floor edge, so the load slides out over the flared front lip. 2.4 m
+## square at the rim (0.6 tile, as before); the floor runs 1.7 m behind the hinge and the front wall leans out 0.7 m.
+## yaw: the forks' direction (forward = toward the lip). The load: `nr` of 14, a bed rising to the rim, heaped above it.
+static func _skip3(pt: Dictionary, cx: float, cy: float, z0: float, nr: int, th: float, yaw: float) -> void:
+	var T0 := M.sub(_T, w(Vector3(cx, cy, z0)), yaw)
+	var hw := 1.2
+	var steel := L.rp(ST.STEEL_D)
+	for rv in [-0.36, 0.36]:
+		L.bx(pt, T0, -1.2, 1.2, rv - 0.12, rv + 0.12, 0.0, 0.3, steel)
+	L.bx(pt, T0, -1.2, -1.0, -hw, hw, 0.14, 0.3, steel)
+	L.bx(pt, T0, 0.36, 0.64, -hw, hw, 0.12, 0.22, steel)
+	L.cylr(pt, T0, 0.5, 0.3, -hw - 0.05, hw + 0.05, 0.08, L.rp(Color8(46, 46, 44)))
+	var Tk := M.sub(T0, Vector3(0.5, 0.0, 0.3), 0.0, -th)
+	var cw := L.rp(Color8(64, 74, 88))   # painted blue-grey, so the light rock stream reads against it
+	L.bx(pt, Tk, -1.7, 0.0, -hw, hw, 0.0, 0.06, L.rp(Color8(50, 56, 66)))   # floor
+	L.bx(pt, Tk, -1.7, -1.64, -hw, hw, 0.0, 1.3, cw)                        # back wall
+	L.bx(pt, M.sub(Tk, Vector3.ZERO, 0.0, -atan2(0.7, 1.3)), 0.0, 0.06, -hw, hw, 0.0, 1.48, cw)   # flared front wall
+	var Ts := M.sub(Tk, Vector3.ZERO, PI / 2.0)   # side walls: trapezoids lofted across the body
+	var sec := PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.7, 0.0), Vector2(1.7, 1.3), Vector2(-0.7, 1.3)])
+	for r0 in [-hw, hw - 0.05]:
+		M.loft(pt, Ts, [[r0, sec], [r0 + 0.0001, sec], [r0 + 0.0499, sec], [r0 + 0.05, sec]], L.rp(Color8(76, 86, 100)))
+	var rim := L.rp(Color8(214, 132, 44))   # painted rim rails, so the body's turn reads at game scale
+	for sd in [-hw, hw]:
+		L.rod(pt, Tk, Vector3(-1.7, sd, 1.3), Vector3(0.7, sd, 1.3), 0.06, rim)
+		L.rod(pt, Tk, Vector3(-1.7, sd, 0.03), Vector3(0.0, sd, 0.03), 0.05, rim)
+	L.rod(pt, Tk, Vector3(-1.7, -hw, 1.3), Vector3(-1.7, hw, 1.3), 0.06, rim)
+	L.rod(pt, Tk, Vector3(0.7, -hw, 1.3), Vector3(0.7, hw, 1.3), 0.06, rim)
+	if nr <= 0:
+		return
+	var f := clampf(float(nr) / 14.0, 0.0, 1.0)
+	var top := 0.06 + 1.2 * f
+	for i in 3:   # the bed, stepped to follow the flared front
+		var za := 0.06 + (top - 0.06) * float(i) / 3.0
+		var zb := 0.06 + (top - 0.06) * float(i + 1) / 3.0
+		L.bx(pt, Tk, -1.62, 0.7 * za / 1.3 - 0.03, -hw + 0.05, hw - 0.05, za, zb, L.rp(ST.MUCKC.darkened(0.12)), Vector3.ZERO, {"edge": false})
+	var hh := 0.45 * f
+	var fe := 0.7 * top / 1.3 - 0.05
+	var fc := 0.5 * (fe - 1.62)
+	var ex := 0.5 * (fe + 1.62)
+	for i in 3:   # the heap above the rim
+		var e := 1.0 - 0.28 * float(i)
+		L.bx(pt, Tk, fc - ex * e, fc + ex * e, -(hw - 0.06) * e, (hw - 0.06) * e, top + hh * float(i) / 3.0, top + hh * float(i + 1) / 3.0, L.rp(ST.MUCKC.lightened(0.03 * float(i))), Vector3.ZERO, {"edge": false})
+	for k in nr:   # the rocks lying on the heap
+		var q := ST.hs(k, 5, 3)
+		var rf := fc - 0.8 * ex + 1.6 * ex * float(q % 10) / 9.0
+		var rr := -0.85 + 1.7 * float((q / 10) % 10) / 9.0
+		var rn := minf(1.0, maxf(absf(rf - fc) / ex, absf(rr) / hw))
+		var rz := top + hh * (1.0 - rn) - 0.05
+		var s := 0.2 + 0.06 * float(q % 4)
+		L.bx(pt, Tk, rf - s, rf + s, rr - s, rr + s, rz, rz + 0.14 + 0.05 * float(q % 3), L.rp(ST.ROCKS[q % 5].lightened(0.04)), Vector3.ZERO, {"edge": false})
+
 ## A rock in free fall above (cx, cy): rock k of the dump, released at t0, `fall` long; lands inside the skip or hopper.
 static func _fall_rock(pt: Dictionary, cx: float, cy: float, k: int, t0: float, fall: float, z_hi: float, z_lo: float, sp := 0.18) -> void:
 	var f := (PH - t0) / fall
@@ -1374,9 +1484,10 @@ static func _lhd_state() -> Dictionary:
 static func _hopper_pos() -> Vector2:
 	return Vector2(2.55, 5.5) if STG == "dig1" else Vector2(5.45, 2.55)
 
-## Handler timeline (frames of 128). dig1: tips 124-4 (wraps), reverses 4-22 to the pick point, sets the empty skip down
+## Handler timeline (frames of 128). dig1: tips 124-8 (wraps; B-164: the skip tips forward 124-127, pours 126-1, rights
+## itself 2-3, the forks come down from 8), reverses 8-22 to the pick point, sets the empty skip down
 ## 22-26, backs round to parking 26-40, waits, drives back 88-102, lifts the full skip 102-106, drives to the hopper 106-124.
-## dig2 the same with its longer straight run (reverse 4-38, set down 38-42, back off 1.05 tile to park 42-50, wait,
+## dig2 the same with its longer straight run (reverse 8-38, set down 38-42, back off 1.05 tile to park 42-50, wait,
 ## drive back 78-86, lift 86-90, forward 90-124). B-159: the forks rise to TIP_FZ over the last 6 frames in, so the skip
 ## floor is 1.75 m above the grizzly, and come down to 1.6 m over the first 4 frames back. Speeds stay under 1.6 m/s (0.8 m a frame).
 static func _hd_state() -> Dictionary:
@@ -1384,15 +1495,15 @@ static func _hd_state() -> Dictionary:
 	var path := _handler_path()
 	var s1 := 2.4 if STG == "dig1" else 5.55
 	var s2 := _plen(path)
-	var k: Array = [4.0, 22.0, 26.0, 40.0, 88.0, 102.0, 106.0, 124.0] if STG == "dig1" else [4.0, 38.0, 42.0, 50.0, 78.0, 86.0, 90.0, 124.0]
+	var k: Array = [8.0, 22.0, 26.0, 40.0, 88.0, 102.0, 106.0, 124.0] if STG == "dig1" else [8.0, 38.0, 42.0, 50.0, 78.0, 86.0, 90.0, 124.0]
 	var s := 0.0
 	var fz := 1.6
 	var carry := true
 	if t < k[0]:
-		s = 0.0
+		s = HD_STOP
 		fz = TIP_FZ
 	elif t < k[1]:
-		s = s1 * _tram(t, k[0], k[1], 0.12)
+		s = HD_STOP + (s1 - HD_STOP) * _tram(t, k[0], k[1], 0.12 if STG == "dig1" else 0.1)
 		fz = lerpf(TIP_FZ, 1.6, _tram(t, k[0], k[0] + 4.0, 0.5))
 	elif t < k[2]:
 		s = s1
@@ -1410,9 +1521,10 @@ static func _hd_state() -> Dictionary:
 		s = s1
 		fz = lerpf(0.25, 1.6, _tram(t, k[5], k[6], 0.5))
 	elif t < k[7]:
-		s = s1 * (1.0 - _tram(t, k[6], k[7], 0.12))
+		s = HD_STOP + (s1 - HD_STOP) * (1.0 - _tram(t, k[6], k[7], 0.12))
 		fz = lerpf(1.6, TIP_FZ, _tram(t, k[7] - 6.0, k[7], 0.5))
 	else:   # at the hopper, tipping (k[7] to the loop end)
+		s = HD_STOP
 		fz = TIP_FZ
 	var p := _atx(path, s)
 	var yaw := (_atx(path, s - 0.3) - _atx(path, s + 0.3)).angle()

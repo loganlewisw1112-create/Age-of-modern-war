@@ -578,6 +578,8 @@ static func cabin(pt: Dictionary, x0: float, x1: float, y0: float, y1: float) ->
 	pg(pt, [Vector3(x1 - 0.5, y1 + 0.02, 0.35), Vector3(x1 - 0.15, y1 + 0.02, 0.35), Vector3(x1 - 0.15, y1 + 0.02, 2.2), Vector3(x1 - 0.5, y1 + 0.02, 2.2)], Color8(60, 80, 100), Vector3(0, 1, 0))
 	bx(pt, x1 - 0.6, x1 - 0.05, y1, y1 + 0.2, 0.0, 0.3, STEEL_L)
 	bx(pt, x0 + 0.4, x0 + 0.9, y0 + 0.2, y0 + 0.5, 3.0, 3.3, STEEL_D)
+	for sy in [y0 + 0.04, y1 - 0.1]:   # ad34 f2: the cabin sits on two steel skids
+		bx(pt, x0 - 0.04, x1 + 0.04, sy, sy + 0.06, 0.0, 0.3, STEEL_D)
 
 
 ## Muck skip: open-top steel box with ribs, lifting lugs and rock inside.
