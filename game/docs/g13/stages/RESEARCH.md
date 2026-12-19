@@ -40,3 +40,46 @@ against a photo of a steel set going up.
   erection order in the crane photos and the finished racking photo (uprights and frames first, beams, then decking).
 - Search quota: Commons returned HTTP 429 during the run; one search per topic could be run. The fetch cap of 25 was exceeded
   by the thumbnail downloads (about 24 downloads plus about 18 searches).
+
+## Added for the art-director fixes (FLR-02-R-storage-fix, 2026-12-18)
+Fetched as 960 px thumbnails into `.plan/g13/run/tmp/s2-art3c/ref/` and opened (not copied into the repo).
+| File | What it shows | What was taken |
+|---|---|---|
+| Tunnel_entrance_excavation_(51554363793).jpg | A short tunnel mouth cut into a jointed rock cliff: wire mesh pinned to the slope, a grey shotcrete skin with rock-bolt plates round the portal, a bare brown fractured face inside, muck-covered floor | Rock as one continuous broken surface with sheets of joints, tone changing in patches (not blocks); the shotcrete skin is lumpy and follows the rock; bolt plates on it |
+| NATM.JPG (re-opened) | Rough orange-lit heading, one curved fractured face, churned muck floor | Irregular outline, no stacked cubes; floor of loose fragments |
+| JCB_S1930E_Scissor_Lift_at_Rajiv_Gandhi_International_Airport,_hyderabad.jpg | Scissor lift from the side: low yellow chassis with four wheels, stack of black X arms, deck with rails | Chassis with wheels, light-grey/dark stacked arms, deck with two rail heights; 1.2 m wide against the 2.8 m rack aisle |
+| Rock_crusher_jaws.jpg | Looking down into a jaw crusher feed hopper: steep flat plates, rusty red paint, rock in the throat | Flat steel plates in red oxide, rock left in the throat, the frame beams across the top |
+| Compound_Cone_Crusher_(VSC_series).jpg | Cone crusher: cream dome on a ring of big coil springs round the shell, on short legs | The ring of coil springs round the shell, domed upper frame |
+| New_Bridge_Crane_Installation.jpg, Ows_Bridge_Crane_Installation_(15047217963).jpg (from the first round) | Yellow double-girder bridge cranes on dark red runway beams | The fit2 erection is now a bridge crane (runway beams on four columns, girder on end trucks, trolley, two hoist ropes to the hook), not a floor-standing gantry |
+Searches and downloads this round: 6 Commons searches (one returned HTTP "too busy", no 429) and 4 downloads = 10 requests (cap 15).
+Still NOT covered by a photo: the muck skip with a bottom hatch and the lift hopper, the skip handler (a forklift), the access
+towers, and the cable pull; they are drawn from general knowledge of the equipment class. The drill jumbo hose loops follow the
+hose bundle over the booms in `ad23/ref/jumbo.jpg` (Ceneri photo, opened by the reviewer).
+
+## Storage fix round 3 (FLR-02-R-storage-fix3, 2026-12-18)
+No new web fetches. The rock, shotcrete and loader were re-checked against the local copies of NATM.JPG,
+Tunnel_entrance_excavation_(51554363793).jpg, Shotcrete_Covered_Cliff_Auckland.jpg and Load_haul_dump_machine.jpg, opened side by
+side in `.plan/g13/run/tmp/s2-art3e/ref/montage.png`: rock is drawn as continuous lit facets with slanting dark joints (no block
+courses), the shotcrete skin as soft lumps following the rock, the muck heap as a faceted mound strewn with small chips.
+- The floor-standing A-frame gantry in the fit1 dust room is removed (no photo backed it). The baghouse is now shown seated on its
+  legs with a fitter on the scissor lift (JCB scissor-lift photo above); the baghouse body, hopper, rotary valve and doors have no
+  photo and are drawn from general knowledge of a pulse-jet baghouse: NOT VERIFIED against a photo.
+- The muck skip, the lift hopper and the skip handler, and the timber bearers under the beam bundle, have no photo: NOT VERIFIED.
+- Gate works (s2-art3k, A50): the raised boom barrier moved to the post away from the vent duct (east post at the dig2 gates,
+  south post at the dig1 gate) and the hard-hat sign hangs low on the duct-side post, so no gate part touches the duct; a
+  layout fix, no new photo. The boom barrier and sign have no photo: NOT VERIFIED.
+- The swing-jaw assembly follows Rock_crusher_jaws.jpg for the plate colour, and two photos opened in round 3 (s2-art3g, files in
+  `.plan/g13/run/tmp/s2-art3g/ref/`) for its shape:
+  - https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Jaw_Plates.jpg/960px-Jaw_Plates.jpg (Jaw_Plates.jpg): stacked
+    manganese jaw liners with ridged teeth running the length of the plate. Taken: the liner face on the swing jaw is a dark plate
+    with tooth ridges along it (5 ridges at this scale).
+  - https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Jaw_crusher%2C_Sound_Democrat_mill.jpg/960px-Jaw_crusher%2C_Sound_Democrat_mill.jpg
+    (Jaw crusher, Sound Democrat mill): the moving jaw (pitman) hangs from the eccentric shaft at its top, a flywheel on each
+    shaft end, the toggle at its foot. Taken: eye and shaft at the top of the jaw stock, bearing housings on the shaft ends, the
+    toggle seat at the foot, the two flywheels kept apart (they go on after the jaw is seated).
+  - https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/UG_jaw_crusher.jpg/960px-UG_jaw_crusher.jpg (UG_jaw_crusher.jpg):
+    a modern underground jaw crusher with guarded flywheels and lifting eyes. Opened for context only; not drawn (the stage shows
+    the machine before its guards go on).
+  The ribbed back of the jaw stock and the exact housing proportions are not in these photos: NOT VERIFIED.
+- Crane hoist speed: the load is lowered and lifted at no more than 0.15 m per 500 ms frame (18 m/min); this figure is general
+  knowledge of workshop bridge-crane main hoists, not from a cited source: NOT VERIFIED.
