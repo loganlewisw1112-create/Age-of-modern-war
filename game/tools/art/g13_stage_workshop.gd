@@ -1,0 +1,94 @@
+extends "res://tools/art/g13_stage_storage.gd"
+## G13 FLR-02-R: the VEHICLE WORKSHOP dig and fit-out kit. Everything the Storage stages proved (rock, shotcrete, mesh, ducts,
+## loader, skip, handler, jumbo, towers, walkers) comes from the Storage stage kit this extends; only the workshop's own
+## part-built equipment is here. x, y in tiles (4 m), z in metres, as the floor kit.
+## Photos: docs/g13/stages/RESEARCH.md "Vehicle workshop".
+const BOOTH_W := Color8(226, 228, 222)   # booth wall panels: white powder-coated (NORCO paint spraying centre photo)
+const FILTER := Color8(58, 62, 60)       # exhaust filter media: dark grey fibre mats in frames (Abziehlack Lackierkabine photo)
+const CONC := Color8(150, 150, 144)      # test weights: cast concrete blocks
+
+
+## Proof-load test of a newly erected bridge: concrete test blocks (two side by side, one on top), a spreader beam, two
+## slings from the hook to the spreader ends and two drops from the spreader to the lifting eyes. z0 = the blocks' foot.
+## Returns the solid boxes [x0, x1, y0, y1, z0, z1] for the stage audit (crane load check, A47).
+static func test_weights(pt: Dictionary, x: float, y: float, z0: float, hook_z: float) -> Array:
+	var b: Array = [[x - 0.25, x, y - 0.125, y + 0.125, z0, z0 + 1.0], [x, x + 0.25, y - 0.125, y + 0.125, z0, z0 + 1.0],
+		[x - 0.125, x + 0.125, y - 0.125, y + 0.125, z0 + 1.0, z0 + 1.6], [x - 0.27, x + 0.27, y - 0.03, y + 0.03, z0 + 1.75, z0 + 1.9]]
+	for i in 3:
+		var q: Array = b[i]
+		bx(pt, q[0], q[1], q[2], q[3], q[4], q[5], CONC.darkened(0.06 * i))
+		bx(pt, q[0] + 0.01, q[1] - 0.01, q[2] - 0.004, q[2] + 0.004, q[5] - 0.25, q[5] - 0.2, HAZ_K, Vector3.ZERO, {"edge": false})   # stencilled band
+	var sp: Array = b[3]
+	bx(pt, sp[0], sp[1], sp[2], sp[3], sp[4], sp[5], YEL)   # spreader beam
+	for sx in [x - 0.24, x + 0.24]:
+		ln(pt, Vector3(sx, y, z0 + 1.75), Vector3(sx, y, z0 + 1.0), Color8(40, 40, 40))          # drops to the lifting eyes
+		ln(pt, Vector3(sx, y, z0 + 1.9), Vector3(x, y, hook_z), Color8(40, 40, 40))             # slings to the hook
+		cz(pt, sx, y, z0 + 1.0, z0 + 1.06, 0.02, STEEL_D, 6)                                     # eye
+	return b
+
+
+## Dunnage: timber bearers on the slab that a part waits on (z 0 .. h).
+static func dunnage(pt: Dictionary, x0: float, x1: float, ys: Array, h := 0.2) -> void:
+	for yy in ys:
+		bx(pt, x0, x1, float(yy) - 0.04, float(yy) + 0.04, 0.0, h, TIMBER.darkened(0.15))
+
+
+## The second bridge's girder waiting on dunnage before it is lifted (box girder, walkway handrail posts, end-truck seats).
+static func girder_down(pt: Dictionary, x: float, y0: float, y1: float, z0: float) -> void:
+	bx(pt, x - 0.12, x + 0.12, y0, y1, z0, z0 + 0.45, Color8(240, 190, 40))
+	bx(pt, x - 0.12, x + 0.12, y0, y0 + 0.08, z0 + 0.45, z0 + 0.5, Color8(200, 150, 30))
+	bx(pt, x - 0.12, x + 0.12, y1 - 0.08, y1, z0 + 0.45, z0 + 0.5, Color8(200, 150, 30))
+	var k := 0
+	var yy := y0 + 0.3
+	while yy < y1 - 0.2:   # walkway handrail stanchions (the walkway in the bridge-crane photo)
+		bx(pt, x + 0.1, x + 0.12, yy - 0.01, yy + 0.01, z0 + 0.45, z0 + 1.45, YEL.darkened(0.1))
+		yy += 0.5
+		k += 1
+	ln(pt, Vector3(x + 0.11, y0 + 0.3, z0 + 1.45), Vector3(x + 0.11, y0 + 0.3 + 0.5 * (k - 1), z0 + 1.45), YEL)
+
+
+## An end truck on dunnage: frame, two wheels, the travel motor and gearbox (Ows bridge crane installation photo).
+static func end_truck(pt: Dictionary, x: float, y: float) -> void:
+	dunnage(pt, x - 0.25, x + 0.25, [y - 0.05, y + 0.05], 0.15)
+	bx(pt, x - 0.22, x + 0.22, y - 0.08, y + 0.08, 0.15, 0.7, Color8(200, 150, 30))
+	for wx in [x - 0.14, x + 0.14]:
+		disc_y(pt, wx, y - 0.09, 0.42, 0.09, 0.03, STEEL_D)
+	bx(pt, x - 0.06, x + 0.06, y + 0.08, y + 0.2, 0.25, 0.6, Color8(60, 110, 170))   # motor + gearbox
+
+
+## A booth wall panel run along y = py (facing +y), x0..x1: white panels 0.5 tile (2 m) wide to 3.6 m with dark joints and
+## the light box along the top; `frame_to` x: beyond it only the posts stand (panels not hung yet).
+static func booth_wall(pt: Dictionary, py: float, x0: float, x1: float, frame_to: float) -> void:
+	var x := x0
+	while x < x1 - 0.01:
+		var xe := minf(x + 0.5, x1)
+		bx(pt, x - 0.015, x + 0.015, py, py + 0.05, 0.0, 3.8, STEEL_L)   # post
+		if xe <= frame_to + 0.01:
+			bx(pt, x + 0.015, xe - 0.015, py, py + 0.04, 0.0, 3.6, BOOTH_W)
+			bx(pt, x + 0.06, xe - 0.06, py + 0.04, py + 0.07, 3.05, 3.45, Color8(240, 240, 226))   # light box
+		x = xe
+	bx(pt, x1 - 0.015, x1 + 0.015, py, py + 0.05, 0.0, 3.8, STEEL_L)
+	ln(pt, Vector3(x0, py + 0.05, 3.8), Vector3(x1, py + 0.05, 3.8), STEEL_L, Vector3(0, 1, 0))   # head rail
+
+
+## The exhaust filter bank at the booth's far end (x = px, facing +x): frames of dark filter mats over the grate.
+static func filter_bank(pt: Dictionary, px: float, y0: float, y1: float, z1: float) -> void:
+	bx(pt, px - 0.08, px, y0, y1, 0.0, z1, FILTER)
+	var yy := y0
+	while yy <= y1 + 0.001:
+		bx(pt, px, px + 0.015, yy - 0.012, yy + 0.012, 0.0, z1, STEEL_L)
+		yy += 0.5
+	for zz in [0.05, z1 * 0.5, z1]:
+		ln(pt, Vector3(px + 0.016, y0, zz), Vector3(px + 0.016, y1, zz), STEEL_L, Vector3(1, 0, 0))
+
+
+## The ceiling filter plenum's frame (a grid of light steel at 3.8 m) over x0..x1, y0..y1, carried on the wall posts.
+static func plenum(pt: Dictionary, x0: float, x1: float, y0: float, y1: float) -> void:
+	var x := x0
+	while x <= x1 + 0.001:
+		ln(pt, Vector3(x, y0, 3.8), Vector3(x, y1, 3.8), STEEL_L)
+		x += 0.5
+	var y := y0
+	while y <= y1 + 0.001:
+		ln(pt, Vector3(x0, y, 3.8), Vector3(x1, y, 3.8), STEEL_L)
+		y += 1.0

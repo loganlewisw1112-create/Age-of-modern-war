@@ -83,3 +83,34 @@ courses), the shotcrete skin as soft lumps following the rock, the muck heap as 
   The ribbed back of the jaw stock and the exact housing proportions are not in these photos: NOT VERIFIED.
 - Crane hoist speed: the load is lowered and lifted at no more than 0.15 m per 500 ms frame (18 m/min); this figure is general
   knowledge of workshop bridge-crane main hoists, not from a cited source: NOT VERIFIED.
+
+## Vehicle workshop (dig and fit-out stages, s2-art4a / s2-art4b)
+The dig stages reuse the Storage stage kit unchanged (rock, shotcrete, mesh, jumbo, loader, skip, handler, gate works), so the
+photos in the two sections above back them. New photos for the workshop's own part-built equipment were opened as 960 px
+thumbnails in `.plan/g13/run/tmp/s2-art4b/ref/` (none is in the repo):
+
+| File (https://commons.wikimedia.org/wiki/File:...) | What it shows | What was taken |
+|---|---|---|
+| [NORCO_Paint_Spraying_Centre.jpg](https://commons.wikimedia.org/wiki/File:NORCO_Paint_Spraying_Centre.jpg) | Inside a large white spray booth: two painters in white overalls at a part on a stand, smooth white wall panels, a ceiling of framed filter panels, strip light boxes along the wall tops | Booth wall panels white with thin dark joints; the light boxes run along the top of the walls; the ceiling is a grid of filter frames (the plenum frame drawn over the hung part); hoses on the floor |
+| [Paint_booth_at_Hitachi_Newton_Aycliffe_-_geograph.org.uk_-_8174694.jpg](https://commons.wikimedia.org/wiki/File:Paint_booth_at_Hitachi_Newton_Aycliffe_-_geograph.org.uk_-_8174694.jpg) | A long rail-vehicle paint booth: steel floor grating the full length, rows of lit windows in the panel walls, the far end wall | Floor grates over the whole booth length (the dark grate strips); a long, narrow booth with panel walls; the size of a vehicle booth against a person |
+| [Automotive_Paint_Booth.jpg](https://commons.wikimedia.org/wiki/File:Automotive_Paint_Booth.jpg) | A car paint booth from its open doors: ceiling filter panels in frames, sloped light fittings, panelled walls with paint overspray, a grate strip in the floor | The ceiling filter frames and the panel joints; the grate in the floor; the exhaust filters at the far end (dark filter media in frames) |
+| [New_Bridge_Crane_Installation.jpg](https://commons.wikimedia.org/wiki/File:New_Bridge_Crane_Installation.jpg) | Yellow double-girder bridge cranes under a hall roof, red runway beams | Runway beams on columns first, then the bridge; yellow girder; the trolley riding on the girder |
+| [Ows_Bridge_Crane_Installation_(15047217963).jpg](https://commons.wikimedia.org/wiki/File:Ows_Bridge_Crane_Installation_(15047217963).jpg) | A crane end truck: frame, wheels, travel motor and gearbox | Bridge B's end trucks waiting on dunnage (frame, two wheels, blue motor and gearbox) |
+| Crane_Replacement_in_O&C_Highbay (KSC-20210317-PH-KLS01 0008).jpg (listed above) | A crane bridge with its walkway | The handrail stanchions along bridge B's girder |
+| The three military vehicle maintenance photos (listed above) | Mechanics at open engine bays | The small workshop's mechanics at the Viper and the engine stand during the dig |
+
+The booth is drawn as it goes up: grates and the far-end filter bank in first, wall panels hung from the far end with only the
+posts standing beyond, the plenum frame over the hung part. This erection order is not shown in a photo (all three show a finished
+booth): NOT VERIFIED.
+
+NOT covered by a photo, stated plainly:
+- Crane proof-load test: concrete test blocks, spreader beam, slings and drops. No Commons photo of a bridge-crane load test was
+  found (web search 2026-12-18 returned only maker pages); industry pages describe steel, cast-iron and water-bag test weights as
+  more common than concrete. The blocks are drawn from general knowledge: NOT VERIFIED. Hoist speed 0.15 m a frame as in the
+  Storage fit2 crane: NOT VERIFIED.
+- Timber dunnage under the girder, end trucks and test blocks; the crated trolley and reels; the sheeted press brake, test bed,
+  brake, changer and link press; the charger racks and the hydrogen fan housing; the plasma table and welding screens; the
+  electronics benches: drawn from the approved finished workshop sheet and general knowledge, no photo of them part-installed:
+  NOT VERIFIED.
+- s2-art4a also opened a close photo of dark fibre filter mats in frames behind a blue booth wall (its `ref/booth1.jpg`); its
+  source URL was not recorded before that agent stopped, so it is not cited here and nothing is claimed from it.
