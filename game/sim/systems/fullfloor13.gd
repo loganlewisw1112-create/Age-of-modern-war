@@ -359,7 +359,7 @@ static func _tick_upgrade(w: SimWorld, entrance: Dictionary, floor: Dictionary) 
 			return
 	var parked: Array = floor.get("vehicles", [])
 	if not parked.is_empty():   # dig end (or fit end): nothing finishes while a vehicle is parked here
-		up.reason = "Waiting: moving %d vehicle(s) off this floor." % parked.size()
+		up.reason = _move_words(w, entrance, parked)
 		if w.tick % MOVE_EVERY == 0 or not up.has("moving"):
 			up.moving = true
 			_move_off(w, entrance, floor)
@@ -379,6 +379,9 @@ static func _tick_upgrade(w: SimWorld, entrance: Dictionary, floor: Dictionary) 
 
 ## Sends each parked vehicle without a move order (ascending id) to the first other floor (ascending index) with a free bay,
 ## through the G12 bunker order the player would give, checked by its own validator.
+## B-262 (orch ruling): to its own bay spot exactly (_move_spot: the bays this bunker's vehicles already ordered there, this pass's
+## too, count as taken), never G12's group offset (apply_command puts a lone vehicle 1.2 tiles short, onto the lift landing);
+## a floor whose free bay would stand it on the lift-landing spots is passed over.
 static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
 	var parked: Array = (floor.get("vehicles", []) as Array).duplicate()
 	parked.sort_custom(func(a, b): return int(a.id) < int(b.id))
@@ -389,13 +392,57 @@ static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> v
 		for dest in entrance.understrike_floors:
 			if dest == floor or _free_bays(entrance, dest) <= 0:
 				continue
-			var points: Array = Floor11.bay_points(dest)
-			var spot: Vector2 = points[mini(U.bays_used(dest), points.size() - 1)] if not points.is_empty() else Floor11.LIFT_LANDING
+			var spot := _move_spot(entrance, dest, unit)
+			if spot == Vector2.INF:
+				continue
 			var cmd := {"type": "understrike_order", "issuer": int(entrance.owner), "building_id": int(entrance.id),
 				"floor_id": int(dest.id), "order": "move", "bunker_unit_ids": [int(unit.id)], "target_x": spot.x, "target_y": spot.y}
 			if Floor11.validate_command(w, cmd) == "":
 				Floor11.apply_command(w, cmd)
+				if unit.has("uorder"):
+					unit.uorder.target = spot   # B-262: the bay itself, not the group offset
 				break
+
+
+## B-262: where `unit` parks on `dest` when moved off a floor in fit-out: the centre of the first run of free bays its size needs (_held:
+## parked vehicles, holds, and this bunker's vehicles already ordered to `dest`, those sent earlier in this pass too) where its hull, at any
+## heading, keeps off every lift-landing spot (Trips13.on_landing: a carrier must still step off the lift), else a finished Workshop Wing's
+## service bay (G12's third space) on the same terms. Vector2.INF when it has none.
+static func _move_spot(entrance: Dictionary, dest: Dictionary, unit: Dictionary) -> Vector2:
+	var size := _size(unit)
+	var taken: Array = _held(dest, entrance, -1)
+	var points := bay_points(dest)
+	for b in range(0, taken.size() - size + 1):
+		if _first_run(taken.slice(b, b + size), size) != 0:
+			continue
+		var spot := Vector2.ZERO
+		for k in size:
+			spot += points[b + k] as Vector2
+		spot /= float(size)
+		if not SimWorld.Network13.Trips13.on_landing(unit, spot):
+			return spot
+	for work in dest.get("works", []):
+		if String(work.kind) == "wing" and String(work.template) == "workshop" and String(work.state) == "done":
+			var spot := Vector2(Works.rect_of(work).position) + (Works.TEMPLATES.workshop.bay as Vector2)
+			if not SimWorld.Network13.Trips13.on_landing(unit, spot):
+				return spot
+	return Vector2.INF
+
+
+## The fit-out's wait line while vehicles are still parked on its floor. B-262 (orch ruling): a carrier moved off that waits in the lift
+## cabin because a parked hull covers every landing spot on its new floor says so, naming the vehicle.
+static func _move_words(w: SimWorld, entrance: Dictionary, parked: Array) -> String:
+	var t: Dictionary = entrance.get("understrike_transfer", {})
+	if not t.is_empty() and int(t.get("ticks", 1)) == 0:
+		var dest := U._floor(entrance, int(t.to))
+		var Trips13 = SimWorld.Network13.Trips13
+		for unit in parked:
+			if not dest.is_empty() and (t.unit_ids as Array).has(int(unit.id)) and Trips13._lands_clear(w, unit) \
+					and Trips13.lift_landing(dest, unit) == Vector2.INF:
+				return "Waiting: the %s waits in the lift: a parked %s covers B%d's lift landing." % [
+					String(Content.unit(String(unit.def)).get("name", unit.def)),
+					Trips13._blocker_name([Floor11._landing(unit, "lift")], Trips13._hulls(dest, unit), unit), Floor11.floor_index(entrance, int(dest.id)) + 1]
+	return "Waiting: moving %d vehicle(s) off this floor." % parked.size()
 
 
 # ---------------------------------------------------------------- bays, repair (D11; values from FloorTypes13)

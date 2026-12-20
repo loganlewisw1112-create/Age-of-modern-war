@@ -1179,6 +1179,16 @@ static func lift_spots(w: SimWorld, entrance: Dictionary, floor: Dictionary, uni
 	return spots
 
 
+## B-262 (orch ruling): true when the hull of `unit` standing at `at`, at any heading, would cover one of the lift-landing spots (the
+## LANDING_SPOTS spread of Floor11._landing). No G13-issued relocation leaves a vehicle there (FullFloor13._move_spot).
+static func on_landing(unit: Dictionary, at: Vector2) -> bool:
+	var reach := _hull_half(unit).length()
+	for k in LANDING_SPOTS:
+		if at.distance_to(Floor11._landing({"id": k}, "lift")) <= reach:
+			return true
+	return false
+
+
 ## B-219 (A58): true while a carrier in the cabin for `floor` has no clear spot to step off onto: it stays on the lift (lift_spots).
 static func lift_held(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit_ids: Array) -> bool:
 	return lift_spots(w, entrance, floor, unit_ids).values().has(Vector2.INF)
@@ -2529,7 +2539,7 @@ static func _escape_run(g: Dictionary, lk: bool, unit: Dictionary, still: Array,
 		for i in still.size():
 			var v: Dictionary = still[i]
 			var gap := _box_gap(p, head, half, v.ufp, float(v.get("ufacing", PARKED_FACING)), _hull_half(v))
-			if gap < float(least[i]) or (i < last.size() and gap < 0.0 and gap < float(last[i])):   # never deeper, never into another
+			if gap < float(least[i]) - ESCAPE_EPS or (i < last.size() and gap < 0.0 and gap < float(last[i]) - ESCAPE_EPS):   # never deeper, never into another
 				return INF
 			if last.size() < still.size():
 				last.append(gap)
@@ -2575,6 +2585,7 @@ static func _escape_order(trip: Dictionary, floor: Dictionary, at: Vector2) -> D
 const ESCAPE_HEADINGS := 16   # B-243: headings an overlapped carrier tries to drive out along
 const ESCAPE_REACH := 4.0   # B-243: tiles it looks along each one for a clear pose
 const ESCAPE_STEP := 0.05   # B-243: tiles between the poses an escape leg is checked at (finer than a tick's drive)
+const ESCAPE_EPS := 0.0001   # B-261: tiles a pose may read deeper by rounding alone (Vector2 is 32-bit: a leg at a steady overlap is not deeper)
 
 
 ## B-238: everything a blocked search reads, to compare exactly (no hash, so no collision): the carrier's hull and pose, the way asked for, the

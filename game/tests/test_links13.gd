@@ -175,8 +175,10 @@ func test_bore_pays_ore_per_tile_and_opens_by_itself() -> void:
 	check_eq(_count(evs, "Network13BoreProgress"), length, "one progress event per tile")
 	var lev := Floor11.find_unit(s.a, job.vid)
 	var order: Dictionary = lev.get("uorder", {})
-	var home := Floor11._home(s.a, s.a.understrike_floors[0], lev, 0)
+	var home := Trips13._park_spot(s.a, s.a.understrike_floors[0], lev)   # B-260: the park every G13 path uses
 	check(not order.is_empty() and order.target == home and not order.has("net13_bore"), "the Leviathan is sent back to its bay")
+	if Floor11.bay_points(s.a.understrike_floors[0]) == Floor11.BAYS:   # B-260 (B-249): on G12's two bays a two-bay borer parks across both
+		check_eq(order.get("target"), Trips13._two_bay_spot(), "B-260: the Leviathan back from its bore parks across both bays")
 	check(not Network13.busy(w, job.vid), "and is no longer busy")
 	check_eq(Network13.count_check(w), [], "network consistent")
 	check(Links13.usable(w, link), "the open link is usable")

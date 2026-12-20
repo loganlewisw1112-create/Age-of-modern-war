@@ -268,7 +268,8 @@ static func _eye_path(w: SimWorld, entrance: Dictionary, portal_id: int, unit: D
 	return path
 
 
-## A borer whose job is over drives back to its bay (no net13 key).
+## A borer whose job is over drives back to its bay (no net13 key). B-260: where every G13 path parks it (Trips13._park_spot: a two-bay
+## borer across G12's two bays, B-249). Links only exist with network13 on, so G13 off never comes here.
 static func _send_home(w: SimWorld, portal_id: int, unit_id: int) -> void:
 	var floor := _portal_floor(w, portal_id)
 	if floor.is_empty() or unit_id < 0:
@@ -277,7 +278,7 @@ static func _send_home(w: SimWorld, portal_id: int, unit_id: int) -> void:
 	var unit := SimWorld.UnderstrikeFloor11.find_unit(entrance, unit_id)
 	if unit.is_empty() or not (floor.get("vehicles", []) as Array).has(unit):
 		return
-	unit.uorder = {"type": "move", "floor_id": int(floor.id), "target": SimWorld.UnderstrikeFloor11._home(entrance, floor, unit, 0),
+	unit.uorder = {"type": "move", "floor_id": int(floor.id), "target": SimWorld.Network13.Trips13._park_spot(entrance, floor, unit),
 		"path": [], "phase": "plan"}
 	U._track(w, entrance)
 
