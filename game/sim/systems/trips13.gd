@@ -380,6 +380,14 @@ static func _two_bay_spot() -> Vector2:
 	return ((Floor11.BAYS[0] as Vector2) + (Floor11.BAYS[1] as Vector2)) * 0.5
 
 
+## B-260: where a G13 path sends a vehicle home on `floor` of `entrance` (a cancelled trip's drive out of the lane, a way made, a vehicle set
+## down): a two-bay vehicle across G12's two bays (B-249), else G12's own spot with the bays a two-bay vehicle takes skipped (B-251).
+static func _park_spot(entrance: Dictionary, floor: Dictionary, unit: Dictionary) -> Vector2:
+	if _two_bay(floor, unit):   # B-260: the centre park on every G13 path
+		return _two_bay_spot()
+	return Floor11._home(entrance, floor, unit, (floor.get("vehicles", []) as Array).find(unit), true)
+
+
 ## The floor of `entrance` a vehicle of `bays` parks on: the arrival portal floor first, then the other floors by depth
 ## (a machine that cannot use the lift: the portal floor only). {} when none has room.
 ## `skip`: a trip whose own hold counts as free (it gives it up first).
@@ -869,7 +877,7 @@ static func _tick_lift_drive(w: SimWorld, trip: Dictionary, entrance: Dictionary
 			trip.erase("lift13")
 			trip.erase("route_retry")
 			return false
-		if order.is_empty() and w.tick >= int(trip.get("route_retry", 0)):
+		if (order.is_empty() or order.has("escape13")) and w.tick >= int(trip.get("route_retry", 0)):   # B-252: a stood escape looks again too
 			_drive_lift(w, trip, unit, floor, pfloor)
 		return true
 	if int(order.get("net13_trip", -1)) != int(trip.id) or not _lift_drive(trip, order) or not _way_spoiled(floor, unit, order):
@@ -1047,30 +1055,44 @@ static func step_blocked(w: SimWorld, floor: Dictionary, unit: Dictionary, order
 	order.erase("stood13")   # B-247: decided again at every step
 	if not carrier_order(w, unit) or (order.get("path", []) as Array).is_empty() or not unit.has("ufp"):
 		return false
-	var still := _still(floor, unit)
-	if still.is_empty() or not _touches_ahead(still, unit, order, speed):
+	var v := _step_blocker(_hulls(floor, unit), unit, order, speed)   # B-255 (A58.moving): every hull, a driving one too
+	if v.is_empty():
 		return false
 	order.stood13 = true   # B-247: it stands this tick; others see its hull as still (_moving)
-	_note_step_block(w, unit, order, still)
+	_note_step_block(w, unit, order, v)
 	return true
 
 
-## B-242 (A58): the carrier stands this tick for a hull right ahead: its trip says "Waiting: a parked <name> ..." (the tail follows the drive:
+const WAIT_PASSING := "Waiting: a %s is passing."   # B-255 (A58.moving): a driving vehicle right ahead; the carrier stands and looks again
+
+
+## B-242 (A58): the carrier stands this tick for hull `v` right ahead: its trip says "Waiting: a parked <name> ..." (the tail follows the drive:
 ## to its bay, else to the portal, the lift landing included) and remembers the tick (trip.step_block13, an int), so that the trips pass of
 ## this same tick does not clear the wait (_clear_wait); the tick after a free step it does.
-static func _note_step_block(w: SimWorld, unit: Dictionary, order: Dictionary, still: Array) -> void:
+## B-255 (A58.moving): `v` driving: "Waiting: a <name> is passing." B-252: an escape13 order on the lift drive (trip.lift13) has the lift tail.
+static func _note_step_block(w: SimWorld, unit: Dictionary, order: Dictionary, v: Dictionary) -> void:
 	var trip: Dictionary = _net(w).trips.get(int(order.net13_trip), {})
 	if trip.is_empty():
 		return
 	trip.step_block13 = w.tick
+	var name := String(_def(v).get("name", v.get("def", "vehicle")))
+	if _moving(v):
+		_say(w, trip, WAIT_PASSING % name)
+		return
 	var tail := WAIT_OFF_TAIL if String(trip.get("phase", "")) == "to_bay" else WAIT_PORTAL_TAIL
-	if tail == WAIT_PORTAL_TAIL and _lift_drive(trip, order):   # B-246: on its way to the lift on another floor
+	if tail == WAIT_PORTAL_TAIL and (_lift_drive(trip, order) or trip.has("lift13")):   # B-246: on its way to the lift on another floor
 		tail = WAIT_LIFT_DRIVE_TAIL
-	_say(w, trip, "Waiting: a parked %s%s" % [_blocker_name([unit.ufp] + (order.path as Array), still, unit), tail])
+	_say(w, trip, "Waiting: a parked %s%s" % [name, tail])
 
 
 ## B-238 / B-241: true when the way of `unit` along `order.path`, as far as `left` tiles, touches a hull of `still` more than its own pose does.
 static func _touches_ahead(still: Array, unit: Dictionary, order: Dictionary, left: float) -> bool:
+	return not _step_blocker(still, unit, order, left).is_empty()
+
+
+## B-255 (A58.moving): the hull of `hulls` that the way of `unit` along `order.path`, as far as `left` tiles, touches more than its own pose
+## touches that same hull (each hull on its own: an overlap with one never lets the carrier into another); the one it comes nearest, or {}.
+static func _step_blocker(hulls: Array, unit: Dictionary, order: Dictionary, left: float) -> Dictionary:
 	var at: Vector2 = unit.ufp
 	var pts: Array = [at]
 	for p in order.path:
@@ -1081,7 +1103,14 @@ static func _touches_ahead(still: Array, unit: Dictionary, order: Dictionary, le
 		pts.append(p)
 		left -= d
 		at = p
-	return _hull_room(pts, still, unit) < _room_floor(_hull_room([unit.ufp], still, unit))
+	var best := {}
+	var least := INF
+	for v in hulls:
+		var room := _hull_room(pts, [v], unit)
+		if room < _room_floor(_hull_room([unit.ufp], [v], unit)) and room < least:
+			least = room
+			best = v
+	return best
 
 
 ## B-238 / B-243: the least room a carrier's way may keep against the still hulls: 0 while its pose is clear (it never touches), else as deep as
@@ -1132,14 +1161,14 @@ static func lift_spots(w: SimWorld, entrance: Dictionary, floor: Dictionary, uni
 	var riders: Array = []
 	for id in unit_ids:
 		var r := Floor11.find_unit(entrance, int(id))
-		if not r.is_empty() and Floor11.is_vehicle(entrance, r) and not carrier_order(w, r):
+		if not r.is_empty() and Floor11.is_vehicle(entrance, r) and not _lands_clear(w, r):
 			var ghost := r.duplicate()
 			ghost.ufp = Floor11._landing(r, "lift")
 			riders.append(ghost)
 	var spots := {}
 	for id in unit_ids:
 		var unit := Floor11.find_unit(entrance, int(id))
-		if not unit.is_empty() and Floor11.is_vehicle(entrance, unit) and carrier_order(w, unit):
+		if not unit.is_empty() and Floor11.is_vehicle(entrance, unit) and _lands_clear(w, unit):
 			var spot := lift_landing(floor, unit, riders)
 			spots[int(id)] = spot
 			_note_lift_block(w, floor, unit, riders, spot == Vector2.INF)
@@ -1196,6 +1225,12 @@ static func carrier_order(w: SimWorld, unit: Dictionary) -> bool:
 	if not order.has("net13_trip"):
 		return false
 	return String((_net(w).trips.get(int(order.net13_trip), {}) as Dictionary).get("kind", "")) == "carrier"
+
+
+## B-258 (A58.moving): a lift never sets a carrier down on a hull, whatever its trip state: a carrier whose trip was cancelled while it rode
+## the cabin (no order left) steps off clear too, or stays in the cabin until a spot is clear (lift_spots).
+static func _lands_clear(w: SimWorld, unit: Dictionary) -> bool:
+	return carrier_order(w, unit) or is_carrier(unit)
 
 
 const LANDING_SPOTS := 6   # Floor11._landing spreads lift arrivals over 3 x 2 spots by id
@@ -1944,7 +1979,7 @@ static func _prepare_mouth(w: SimWorld, trip: Dictionary, end: int) -> void:
 static func _send_clear(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, end: int) -> void:
 	if entrance.is_empty():
 		return
-	unit.uorder = {"type": "move", "floor_id": int(floor.id), "target": Floor11._home(entrance, floor, unit, (floor.vehicles as Array).find(unit)),
+	unit.uorder = {"type": "move", "floor_id": int(floor.id), "target": _park_spot(entrance, floor, unit),
 		"path": [], "phase": "plan", "net13_clear": end}
 	U._track(w, entrance)
 
@@ -2039,7 +2074,7 @@ static func _make_way(w: SimWorld, trip: Dictionary, unit: Dictionary, floor: Di
 			continue
 		var at: Vector2 = v.get("ufp", Vector2(-99, -99))
 		if at.x > -50.0 and at.dot(out) < LANE_ZONE and at.distance_to(eye) < body_radius(v) + body_radius(unit):
-			var home: Vector2 = Floor11._home(entrance, floor, v, (floor.vehicles as Array).find(v))
+			var home: Vector2 = _park_spot(entrance, floor, v)
 			if Floor11.find_path(floor, at, home, Floor11.is_vehicle(entrance, v)).is_empty():
 				continue   # B-103: it cannot get out; it stands and the gate does not count it (the floor would erase the order and it is given again)
 			v.uorder = {"type": "move", "floor_id": int(floor.id), "target": home, "path": [], "phase": "plan", "net13_clear": pid, "net13_way": int(o.id)}
@@ -2365,7 +2400,7 @@ static func _to_bay(w: SimWorld, trip: Dictionary, entrance: Dictionary, floor: 
 	if int(bay_floor.id) == int(floor.id) and _two_bay(floor, unit):   # B-249: across both bays, clear of the lift landing
 		target = _two_bay_spot()
 	elif int(bay_floor.id) == int(floor.id):
-		target = Floor11._home(entrance, floor, unit, (floor.vehicles as Array).size() - 1)
+		target = _park_spot(entrance, floor, unit)
 	else:
 		var i := (bay_floor.get("vehicles", []) as Array).size()
 		target = _bay_spot(bay_floor, i, unit)
@@ -3429,7 +3464,7 @@ static func _unboard(w: SimWorld, entrance: Dictionary, carrier: Dictionary) -> 
 		floor.vehicles = []
 	floor.vehicles.append(p)
 	p.ufloor = int(floor.id)
-	p.ufp = Floor11._home(entrance, floor, p, (floor.vehicles as Array).size() - 1)
+	p.ufp = _park_spot(entrance, floor, p)
 	p.ufacing = float(carrier.get("ufacing", 0.0))
 	p.erase("uorder")
 	U._track(w, entrance)

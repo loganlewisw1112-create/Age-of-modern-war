@@ -322,12 +322,14 @@ static func _nearest_open(g: Dictionary, c: Vector2i, vehicle: bool) -> Vector2i
 
 
 # ---------------------------------------------------------------- default positions
-static func _home(entrance: Dictionary, floor: Dictionary, unit: Dictionary, index: int) -> Vector2:
+static func _home(entrance: Dictionary, floor: Dictionary, unit: Dictionary, index: int, net13 := false) -> Vector2:
 	if is_vehicle(entrance, unit):
 		var i: int = (floor.get("vehicles", []) as Array).find(unit)
 		if floor.get("room", {}).has("full13") and SimWorld.FullFloor13.bay_of(floor, unit) >= 0:
 			return SimWorld.FullFloor13.bay_spot(floor, unit)   # G13 (D11): its own bays, a 2-bay vehicle across both
 		var points := bay_points(floor)
+		if net13:   # G13 (B-251): the bays a two-bay vehicle before it takes are skipped
+			i = _slot13(floor, i, points.size())
 		if i >= points.size():   # the third space is a Workshop Wing's service bay
 			for work in floor.get("works", []):
 				if String(work.kind) == "wing" and String(work.template) == "workshop" and String(work.state) == "done":
@@ -339,6 +341,22 @@ static func _home(entrance: Dictionary, floor: Dictionary, unit: Dictionary, ind
 	if room.get("type", "") == "barracks" and int(room.get("remaining_ticks", 0)) == 0:
 		return Vector2(8.6 + (index % 8) * 1.1, 10.2 + float(index / 8) * 0.9)
 	return Vector2(3.2 + (index % 3) * 0.7, 6.4 + float(index / 3) * 0.75)
+
+
+## G13 (B-251, FULL_FLOORS.md: a Leviathan takes two bays side by side): the space index of the vehicle at `i` on `floor` (`n` hall bays): the
+## bays the vehicles before it take, a two-bay vehicle two, when that leaves it a space (a hall bay, or a finished Workshop Wing's service bay);
+## else `i`, as G12 counts. G13 only (_home's net13).
+static func _slot13(floor: Dictionary, i: int, n: int) -> int:
+	var vehicles: Array = floor.get("vehicles", [])
+	var slot := 0
+	for k in maxi(0, i):
+		slot += int(Content.unit(String(vehicles[k].def)).get("understrike_bays", 1))
+	if slot < n:
+		return slot
+	for work in floor.get("works", []):
+		if String(work.kind) == "wing" and String(work.template) == "workshop" and String(work.state) == "done":
+			return slot
+	return i
 
 
 ## G13 slice 2 (D11): the vehicle bay centres of a floor. Every position or count of hall bays reads this, never BAYS:
@@ -386,13 +404,13 @@ static func _weight(unit: Dictionary) -> int:
 	return 3 if String(def.get("armor", "light")) in ["heavy", "superheavy"] or float(unit.max_hp) >= 700.0 else 2
 
 
-static func _ensure_positions(entrance: Dictionary) -> void:
+static func _ensure_positions(entrance: Dictionary, net13 := false) -> void:   # net13: G13 on (B-251, _home)
 	for floor in entrance.get("understrike_floors", []):
 		var fid := int(floor.id)
 		var i := 0
 		for unit in floor.get("vehicles", []):
 			if not unit.has("ufp") or int(unit.get("ufloor", fid)) != fid:
-				unit.ufp = _home(entrance, floor, unit, i)
+				unit.ufp = _home(entrance, floor, unit, i, net13)
 				unit.ufloor = fid
 			i += 1
 		var j := 0
@@ -483,7 +501,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var entrance: Dictionary = w.entities[int(cmd.building_id)]
-	_ensure_positions(entrance)
+	_ensure_positions(entrance, w.sys_state.has("network13"))
 	if cmd.type == "understrike_auto_reinforce":
 		entrance.auto_reinforce = not bool(entrance.get("auto_reinforce", false))
 		if not bool(entrance.auto_reinforce):
@@ -545,7 +563,7 @@ static func tick(w: SimWorld) -> void:
 		var entrance: Dictionary = w.entities.get(id, {})
 		if entrance.get("def") != U.ENTRANCE or entrance.get("understrike_floors", []).is_empty():
 			continue
-		_ensure_positions(entrance)
+		_ensure_positions(entrance, w.sys_state.has("network13"))
 		var powered := U.bunker_has_power(w, entrance)
 		for floor in entrance.understrike_floors:
 			if floor.has("rear_stair") and powered and int(floor.rear_stair.remaining_ticks) > 0:
