@@ -64,6 +64,26 @@ static func short_name(key: String) -> String:
 	return FreightPage13.short_name(key)
 
 
+## B-250 (orch ruling): a reason at button width keeps the blocker's name and what it blocks:
+## "Waiting: a parked MB-10 Leviathan blocks the way to the lift." -> "MB-10 Leviathan (lift)" (the phase words already say waiting). The whole sentence is in the tooltip.
+const REASON_MAX := 40
+const _BLOCK_MARKS := [[" blocks the way to its bay.", "its bay"], [" blocks the way to the portal.", "portal"], [" blocks the way to the lift.", "lift"], [" covers the lift landing.", "lift landing"]]
+static func clip_reason(reason: String) -> String:
+	var s := reason
+	if s.begins_with("Waiting: a parked "):
+		for m in _BLOCK_MARKS:
+			if s.ends_with(String(m[0])):
+				var name := s.trim_prefix("Waiting: a parked ").trim_suffix(String(m[0]))
+				return "%s (%s)" % [name, m[1]]
+	if s.begins_with("Waiting: a ") and s.ends_with(" is passing."):
+		return "%s passing" % s.trim_prefix("Waiting: a ").trim_suffix(" is passing.")
+	if s.length() <= REASON_MAX:
+		return s
+	var cut := s.substr(0, REASON_MAX - 1)
+	var sp := cut.rfind(" ")
+	return (cut.substr(0, sp) if sp > 8 else cut).strip_edges() + "…"
+
+
 ## Slice 2 (D14): "Bunker 1 -> Bunker 2 · 6 pallets fuel · moving 40 % · reason". Cancel Order while it waits for a carrier.
 static func _ship_row(w: SimWorld, sh: Dictionary, trips: Array) -> Dictionary:
 	var goods: Dictionary = sh.get("goods", {})
@@ -85,11 +105,11 @@ static func _ship_row(w: SimWorld, sh: Dictionary, trips: Array) -> Dictionary:
 		parts.append(String(sh.reason))
 	var text := " · ".join(parts)
 	var order: Dictionary = (w.sys_state[Network13.KEY].get("orders", {}) as Dictionary).get(int(sh.get("order", -1)), {})
-	var cancel := state == "assigned" and not order.is_empty()
+	var cancel := not order.is_empty()   # B-259: the standing order can be cancelled in any shipment state; goods already on their way still arrive (Freight13 _apply_keep)
 	var legs := "B%s>B%s" % [Switcher13.label_of(Network13.bunker_name(w, int(sh.from))), Switcher13.label_of(Network13.bunker_name(w, int(sh.to)))]
 	var what := "%s %s" % [short_name(key), legs] if key != "" else legs
 	return {"kind": "shipment", "id": int(sh.id), "text": text, "title": "Cancel Order" if cancel else what, "sub": "",
-		"tip": ("Cancel this order: it has no carrier yet.\n" if cancel else "Shipment.\n") + text, "label": "", "cancel": cancel,
+		"tip": ("Cancel the standing order behind this shipment. Goods already on their way still arrive.\n" if cancel else "Shipment.\n") + text, "label": "", "cancel": cancel,
 		"cmd": {"type": "network13_keep", "building_id": int(order.get("bunker", -1)), "key": String(order.get("key", "")), "amount": 0, "source": null} if cancel else {}}
 
 
@@ -287,7 +307,7 @@ static func _row_button(hud, e: Dictionary, r: Dictionary, key: String) -> void:
 		title = String(r.label) if String(r.label) != "" else String(r.title)
 		sub = String(r.short)
 		if r.kind == "trip" and String(r.get("reason", "")) != "":   # B-244: a held carrier's reason sits under the row, not only in an alert
-			sub += "\n" + String(r.reason)
+			sub += "\n" + clip_reason(String(r.reason))   # B-250: one short line; the whole reason is in the tooltip (r.text) and on the carrier card
 		if String(r.label) == "" and r.kind == "link":
 			sub = sub.get_slice(": ", 1)
 		tip = (tip + "\n" if tip != "" else "") + String(r.text)
@@ -295,8 +315,8 @@ static func _row_button(hud, e: Dictionary, r: Dictionary, key: String) -> void:
 	if r.kind == "order" or r.kind == "shipment":
 		btn.add_theme_font_size_override("font_size", 12)
 	var rec := {"btn": btn, "kind": "ui6a", "tip": tip, "hk": key}
-	if r.kind == "order" or r.kind == "shipment":
-		rec["s2"] = true   # a slice 2 row: one text line (B-126)
+	if r.kind == "order" or r.kind == "shipment" or (r.kind == "trip" and String(r.get("reason", "")) != ""):
+		rec["s2"] = true   # B-250: a held trip row carries a reason line: the card's slice 2 fit gives it the small font (11), which keeps the blocker name in two lines (B-126 for the others: one text line)
 	var cmd: Dictionary = r.cmd
 	if r.kind == "order":   # the row opens that bunker's Stock page with the good picked
 		var oid := int(r.bunker)

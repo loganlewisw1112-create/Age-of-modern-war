@@ -143,7 +143,9 @@ func test_b244_a_held_trip_shows_its_reason_on_the_network_row() -> void:
 	var hud: Object = o._hud(w, a, "network")
 	var rec: Dictionary = o._find(hud, "Cancel Trip")
 	check(not rec.is_empty(), "the trip row is on the Network page")
-	check(String(rec.btn.text).contains(why), "B-244: the held trip's reason is on the row: %s" % String(rec.btn.text).replace("\n", " | "))
+	# B-250 (orch ruling): the row keeps the blocker's name and what it blocks in two short lines; the whole sentence is in the tooltip
+	check(String(rec.btn.text).contains("MB-10 Leviathan") and String(rec.btn.text).contains("lift landing"), "B-244: the held trip's blocker and what it blocks are on the row: %s" % String(rec.btn.text).replace("\n", " | "))
+	check(String(rec.btn.tooltip_text).contains(why), "B-244: the whole reason is in the row's tooltip: %s" % String(rec.btn.tooltip_text))
 	net.trips[800].reason = ""
 	o._redo(hud, a)
 	rec = o._find(hud, "Cancel Trip")

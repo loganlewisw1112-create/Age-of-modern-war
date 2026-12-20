@@ -772,6 +772,12 @@ static func _through(u: Rect2, r: Rect2) -> int:
 	var ox := minf(u.end.x, r.end.x) - maxf(u.position.x, r.position.x)
 	var oy := minf(u.end.y, r.end.y) - maxf(u.position.y, r.position.y)
 	var c := u.get_center()
+	if _post_inside(u, r):   # B-257: a post standing inside the hull box: the hull's centre line across its long side says which side of it the post is
+		var long_x := u.size.x >= u.size.y
+		var lat_lo := r.position.y if long_x else r.position.x
+		var lat_hi := r.end.y if long_x else r.end.x
+		var at_lat := c.y if long_x else c.x
+		return 1 if at_lat >= lat_hi else (-1 if at_lat <= lat_lo else 0)
 	var lo := r.position.x if ox <= oy else r.position.y
 	var hi := r.end.x if ox <= oy else r.end.y
 	var at := c.x if ox <= oy else c.y
@@ -780,6 +786,11 @@ static func _through(u: Rect2, r: Rect2) -> int:
 	if at <= lo:
 		return -1
 	return 0
+
+
+## B-257: a small part (a gate post, 0.5 tiles or less each way) wholly inside the unit's ground box: the box cannot place it, the hull's axis does.
+static func _post_inside(u: Rect2, r: Rect2) -> bool:
+	return maxf(r.size.x, r.size.y) <= 0.5 and r.position.x >= u.position.x and r.end.x <= u.end.x and r.position.y >= u.position.y and r.end.y <= u.end.y
 
 
 ## `items` ([key, callable, ...]) sorted by key, with the units that stand near a portal as [key, callable, unit box, "u"] and the portal's parts as

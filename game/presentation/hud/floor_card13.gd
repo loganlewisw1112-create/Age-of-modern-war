@@ -108,9 +108,7 @@ static func carrier_line(w: SimWorld, unit: Dictionary) -> String:
 		parts.append(", ".join(keys.map(func(k): return "%d %s" % [int(goods[k]), String(k).replace("_", " ")])))
 	var trip := Network13.trip_of(w, int(unit.id))
 	if not trip.is_empty():
-		parts.append("to %s" % Network13.bunker_name(w, int(trip.get("to", -1))))
-		if String(trip.get("reason", "")) != "":
-			parts.append(String(trip.reason))
+		parts.append("to %s" % Network13.bunker_name(w, int(trip.get("to", -1))))   # B-256: the trip's reason is on the activity line above, once
 	return "  ·  ".join(parts)
 
 

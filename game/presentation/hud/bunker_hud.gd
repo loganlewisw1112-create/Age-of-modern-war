@@ -322,7 +322,7 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 	if not room.is_empty():
 		lines.append(String(Understrike11.ROOMS[room.type].function))
 	var troops := Understrike11.infantry_on_floor(e, int(floor.id)).size()
-	lines.append("Vehicle spaces %d / %d  ·  troops %d" % [floor.get("vehicles", []).size(), Floor11.vehicle_capacity(floor), troops])
+	lines.append("Vehicle spaces %s  ·  troops %d" % [BunkerStack.bays_text(floor, true).replace("/", " / "), troops])   # B-253: the stack's own bay count (a Leviathan takes two)
 	var built: Array = []
 	for work in floor.get("works", []):
 		if String(work.state) != "done" or (String(work.kind) in ["stair", "foot"] and not bool(work.get("linked", false))):
