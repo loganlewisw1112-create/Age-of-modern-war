@@ -381,6 +381,7 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 		return "Route to B%d blocked: retake the floor in between, reopen or bypass collapsed stairs, or restore the lift" % dest
 	if (e.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(u.id)):
 		return "Riding the lift to B%d" % dest
+	# B-268: a carrier with no trip, standing for a hull under a plain order, says why once (the sim clears it)
 	match String(o.get("type", "")):
 		"hold": return "Holding position"
 		"move", "attack_move":
@@ -389,8 +390,14 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 				return "Waiting for the lift to B%d  ·  Prioritize Lift puts it on the next trip" % dest
 			if bool(o.get("reinforce", false)):
 				return "Reinforcing B%d" % dest
-			return "%s to B%d" % [verb, dest]
+			return "%s to B%d%s" % [verb, dest, wait_tail(o)]
 	return "Ready"
+
+
+## " · <reason>" for an order that stands (uorder.wait13, B-263: the sim writes and clears it); "" when it does not.
+static func wait_tail(o: Dictionary) -> String:
+	var why := String(o.get("wait13", ""))
+	return " · " + why if why != "" else ""
 
 
 ## One line for the inspector about a corridor, wing or stairway on the viewed floor.

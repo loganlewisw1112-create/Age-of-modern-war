@@ -4,6 +4,7 @@ extends "res://tests/test_base.gd"
 
 const Orders = preload("res://tests/test_orders13s2.gd")
 const Freight13 = preload("res://sim/systems/freight13.gd")
+const Network13 = preload("res://sim/systems/network13.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const BunkerStack = preload("res://presentation/hud/bunker_stack.gd")
@@ -340,3 +341,30 @@ func test_b267_a_shipment_row_keeps_its_name_and_offers_cancel_order_and_two_are
 func _first_cancel(hud: Object) -> Dictionary:
 	var all := _cancel_recs(hud)
 	return all[0] if not all.is_empty() else {}
+
+
+const PLAIN_WHY := "Waiting: a parked MB-10 Leviathan blocks its way."
+
+
+## B-268 (B-263.hud): a carrier with no trip, standing for a hull under a plain order, says why on its card: once, the whole sentence, the controls line kept.
+func test_b268_a_carrier_without_a_trip_shows_the_reason_its_order_carries_and_loses_it_when_cleared() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	var car: Dictionary = o._park(s.w, a, Freight13.CARRIER)
+	var floor: Dictionary = a.understrike_floors[0]
+	car.uorder = {"type": "move", "floor_id": int(floor.id), "path": [Vector2(3.0, 3.0)], "wait13": PLAIN_WHY}
+	check(Network13.trip_of(s.w, int(car.id)).is_empty(), "the carrier has no trip")
+	var hud: Object = o._hud(s.w, a, "floor", [car])
+	hud.bunker.inspect(hud, s.w)
+	var text := String(hud._insp_info.text)
+	check_eq(text.count(PLAIN_WHY), 1, "the whole reason once: %s" % text)
+	check(text.contains("MB-10 Leviathan"), "the blocker's name is on the card: %s" % text)
+	check(text.contains("A attack-move · S stop · H hold"), "the controls line is there: %s" % text)
+	check(text.split("\n").size() <= 6, "a short card: %d lines" % text.split("\n").size())
+	car.uorder.erase("wait13")   # the sim cleared it (Trips13.step_blocked erases it at every step)
+	hud.bunker.inspect(hud, s.w)
+	text = String(hud._insp_info.text)
+	check(not text.contains("Waiting") and not text.contains("Leviathan"), "the reason is gone once cleared: %s" % text)
+	check(text.contains("A attack-move · S stop · H hold"), "the controls line stays: %s" % text)
+	o._free(hud)
