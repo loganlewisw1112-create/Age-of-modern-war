@@ -1,0 +1,17 @@
+{
+ "a_g13_courser": {
+  "frames": 46,
+  "loop_fails": [],
+  "mask_empty_cells": 0
+ },
+ "a_g13_courser_k1": {
+  "frames": 53,
+  "loop_fails": [],
+  "mask_empty_cells": 0
+ },
+ "a_g13_courser_k2": {
+  "frames": 53,
+  "loop_fails": [],
+  "mask_empty_cells": 0
+ }
+}
