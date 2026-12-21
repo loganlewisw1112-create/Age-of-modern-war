@@ -535,11 +535,13 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	ids.sort()
 	var target := Vector2(float(cmd.get("target_x", 10.0)), float(cmd.get("target_y", 6.0)))
 	var slot := 0
+	var net13 := w.sys_state.has("network13")
 	for id in ids:
 		var unit := find_unit(entrance, int(id))
 		if unit.is_empty() or unit.has("understrike_march"):
 			continue
 		_dequeue(entrance, int(unit.id))
+		var aboard := net13 and in_cabin(entrance, int(unit.id))   # B-278/B-279 (G13): a new order never takes a unit out of the lift cabin
 		match order:
 			"stop":
 				unit.erase("uorder")
@@ -550,7 +552,9 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 				var offset := Vector2((slot % 4) * 0.8 - 1.2, float(slot / 4) * 0.8)
 				slot += 1
 				unit.uorder = {"type": order, "floor_id": int(cmd.floor_id), "target": target + offset,
-					"path": [], "phase": "plan"}
+					"path": [], "phase": "lift" if aboard else "plan"}
+		if aboard and unit.has("uorder"):   # B-277: its reason now goes on the order (Trips13._note_lift_block)
+			unit.erase(SimWorld.Network13.Trips13.CABIN_WHY)
 	U._track(w, entrance)
 	w.emit("UnderstrikeOrder", {"building_id": entrance.id, "order": order, "count": ids.size(), "floor_id": int(cmd.get("floor_id", -1))})
 
@@ -690,6 +694,8 @@ static func _tick_unit(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> v
 		return
 	if String(order.get("phase", "")) == "lift":
 		return   # waiting for or riding the lift (_tick_transfer)
+	if w.sys_state.has("network13") and in_cabin(entrance, int(unit.id)):
+		return   # B-279 (G13): in the cabin with no order, or a Hold: it stands in the cabin, never on the floor it left
 	var speed := float(Content.unit(String(unit.def)).get("speed", 2.0)) * SimWorld.DT
 	# local defense: defend on contact (not while marching or holding still for a move)
 	var raiders: Array = floor.get("raiders", [])
@@ -919,6 +925,11 @@ static func _dequeue(entrance: Dictionary, id: int) -> void:
 		entrance.erase("understrike_transfer_queue")
 
 
+## B-278 (G13): true while unit `id` is in the lift cabin (riding, or held at a landing).
+static func in_cabin(entrance: Dictionary, id: int) -> bool:
+	return (entrance.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(id)
+
+
 static func waiting_for_lift(entrance: Dictionary, id: int) -> bool:
 	return (entrance.get("understrike_transfer_queue", []) as Array).any(func(q): return int(q.id) == id)
 
@@ -989,28 +1000,35 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 	if not dest.is_empty() and not U.sector_operational(dest):
 		return   # hold at the landing until the sector is restored
 	var net13 := w.sys_state.has("network13")   # B-219/B-235 (A58): a G13 carrier steps off clear of parked hulls and of its cabin's
+	var landed := int(t.to)
 	var spots := {}                              # riders, its spot decided before anyone gets off; with none it stays in the cabin
+	var onward: Array = []   # B-278 (G13 only): carriers given an order to another floor in the cabin: never set down here, the cabin takes them on
 	if net13 and not dest.is_empty():
-		spots = SimWorld.Network13.Trips13.lift_spots(w, entrance, dest, t.unit_ids)
+		var landing: Array = []
+		for id in t.unit_ids:
+			if not bool(t.get("reserve", false)) and SimWorld.Network13.Trips13.rides_on(w, entrance, int(id), int(t.to)):
+				onward.append(int(id))
+			else:
+				landing.append(int(id))
+		spots = SimWorld.Network13.Trips13.lift_spots(w, entrance, dest, landing)
 	var held: Array = []
+	var blocked: Array = []   # held for want of a clear spot here
 	var stranded := 0
-	var back := 0   # B-271 (G13 only): held carriers re-ordered to another floor, out of the cabin where they boarded
 	for id in t.unit_ids:
 		var unit := find_unit(entrance, int(id))
 		var src := floor_of(entrance, unit)
 		if unit.is_empty() or src.is_empty() or dest.is_empty():
 			continue
+		if onward.has(int(id)):
+			SimWorld.Network13.Trips13.lift_wait(w, unit, false)
+			held.append(int(id))
+			continue
 		if spots.has(int(id)):
 			var spot: Vector2 = spots[int(id)]
 			SimWorld.Network13.Trips13.lift_wait(w, unit, spot == Vector2.INF)
-			if spot == Vector2.INF and SimWorld.Network13.Trips13.leaves_cabin(unit, int(t.to)):   # B-271: re-ordered to another floor
-				unit.uorder.erase("wait13")
-				unit.erase(SimWorld.Network13.Trips13.CABIN_WHY)
-				unit.uorder.phase = "plan"   # it stays where it boarded and plans the new order from there
-				back += 1
-				continue
 			if spot == Vector2.INF:
 				held.append(int(id))
+				blocked.append(int(id))
 				continue
 		if is_vehicle(entrance, unit):
 			(src.vehicles as Array).erase(unit)
@@ -1030,21 +1048,28 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			if is_vehicle(entrance, unit) and int(order.get("floor_id", dest.id)) != int(dest.id):
 				stranded += 1
 	if net13 and not dest.is_empty():   # B-271: lift users queued behind a held carrier say why (cleared once none is held)
-		SimWorld.Network13.Trips13.cabin_wait(w, entrance, dest, held)
-	var count := (t.unit_ids as Array).size() - held.size() - back
+		SimWorld.Network13.Trips13.cabin_wait(w, entrance, dest, blocked, onward)
+	var count := (t.unit_ids as Array).size() - held.size()
 	if not held.is_empty():   # B-235: the held carriers stay in the cabin at the landing; the next tick tries them again
 		t.unit_ids = held
+		if not onward.is_empty() and blocked.is_empty():   # B-278: the cabin takes the first re-ordered carrier (ascending id) to its floor,
+			# everyone held riding along; never while a rider bound here waits for this landing (no ping-pong between two held floors)
+			var next := int(find_unit(entrance, int(onward.min())).uorder.floor_id)
+			var hops := maxi(1, absi(floor_index(entrance, next) - floor_index(entrance, int(t.to))))
+			t.from = int(t.to)
+			t.to = next
+			t.ticks = TRANSFER_TICKS * hops
+			t.total = TRANSFER_TICKS * hops
+			U._track(w, entrance)
 		if count == 0:
 			return
 	else:
 		entrance.erase("understrike_transfer")
-		if back > 0 and count == 0:
-			return   # B-271: only re-ordered carriers left the cabin; nothing arrived
 	if bool(t.get("reserve", false)):
-		w.emit("UnderstrikeLiftEmergency", {"building_id": entrance.id, "floor_id": int(t.to),
+		w.emit("UnderstrikeLiftEmergency", {"building_id": entrance.id, "floor_id": landed,
 			"count": count, "stranded": stranded})
 	else:
-		w.emit("UnderstrikeLiftTransfer", {"building_id": entrance.id, "floor_id": int(t.to), "count": count})
+		w.emit("UnderstrikeLiftTransfer", {"building_id": entrance.id, "floor_id": landed, "count": count})
 
 
 ## Power failed with the cabin between floors: its emergency reserve carries it to the nearest landing it can unload

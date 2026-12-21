@@ -514,3 +514,41 @@ func test_b273_the_passing_reason_of_an_article_name_is_clipped() -> void:
 	check_eq(NetworkPage13.clip_reason("Waiting: an IFV is passing."), "IFV passing", "B-273: 'an IFV' clips like 'a Dray'")
 	check_eq(NetworkPage13.clip_reason("Waiting: an MB-10 Leviathan is passing."), "MB-10 Leviathan passing", "and an MB")
 	check_eq(NetworkPage13.clip_reason("Waiting: a Dray Freight Carrier is passing."), "Dray Freight Carrier passing", "and the 'a' form")
+
+
+const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
+const Stock13 = preload("res://sim/systems/stock13.gd")
+
+
+## B-281 (reva35 f5): the Stock page's plan line said "Goods on the way: waiting for a carrier." for an assigned shipment, which already has its
+## carrier and trip. It now reads the one table the Network page reads (FreightPage13.SHIP_WORDS), so every live state says what is true.
+func test_b281_the_stock_page_says_the_same_true_words_as_the_network_page() -> void:
+	check(NetworkPage13.SHIP_WORDS == FreightPage13.SHIP_WORDS and NetworkPage13.SHIP_SHORT == FreightPage13.SHIP_SHORT, "one table for both pages")
+	var o = Orders.new()
+	var s: Dictionary = _ordered(o)
+	var w: SimWorld = s.w
+	var net: Dictionary = w.sys_state.network13
+	var ship: Dictionary = net.shipments[net.shipments.keys()[0]]
+	for st in FreightPage13.SHIP_LIVE:
+		ship.state = st
+		var lines: Array = []
+		for e in s.bunkers:
+			for key in Stock13.keys_of(w, int(e.owner)):
+				var line := FreightPage13.plan_line(w, e, String(key))
+				if line.begins_with("Goods on the way: "):
+					lines.append(line)
+		check_eq(lines.size(), 1, "state %s: one plan line names the shipment (%s)" % [st, str(lines)])
+		for line in lines:
+			check_eq(String(line), "Goods on the way: %s." % String(NetworkPage13.SHIP_WORDS[st]), "state %s: the Network page's words" % st)
+			check(not String(line).contains("waiting for a carrier"), "state %s never says it waits for a carrier: %s" % [st, line])
+
+
+## B-282 (reva35 f6): the hint that a carrier loads goods on the portal floor (cut from the Storage card by B-275) is on every Stock row's tooltip.
+func test_b282_the_stock_rows_say_a_carrier_loads_on_the_portal_floor() -> void:
+	var o = Orders.new()
+	var s: Dictionary = _ordered(o)
+	var w: SimWorld = s.w
+	var rows: Array = FreightPage13.rows(w, s.bunkers[0])
+	check(not rows.is_empty(), "fixture: Stock rows")
+	for r in rows:
+		check(String(r.tip).ends_with(FreightPage13.LOAD_HINT) and FreightPage13.LOAD_HINT.contains("portal floor"), "row %s's tooltip ends with the hint: %s" % [String(r.key), String(r.tip)])

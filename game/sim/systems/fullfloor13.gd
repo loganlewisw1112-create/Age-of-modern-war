@@ -409,21 +409,149 @@ static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> v
 ## heading, keeps off every lift-landing spot (Trips13.on_landing: a carrier must still step off the lift), else a finished Workshop Wing's
 ## service bay (G12's third space) on the same terms. Vector2.INF when it has none.
 static func _move_spot(entrance: Dictionary, dest: Dictionary, unit: Dictionary) -> Vector2:
+	return claim_spot(entrance, dest, unit)   # B-280: read from the one table (claims), its own claim left out
+
+
+## B-280 (orch ruling): where `unit` may park on `floor` now, read from the one table (claims; `skip`: its own trip's hold): the centre of
+## the first free run of bays its size needs where its hull keeps off every lift-landing spot (Trips13.on_landing), else the free service
+## bay on the same terms. Vector2.INF when there is none (the caller says why and waits).
+static func claim_spot(entrance: Dictionary, floor: Dictionary, unit: Dictionary, skip := -1) -> Vector2:
 	var size := _size(unit)
-	var taken: Array = _held(dest, entrance, -1)
-	var points := bay_points(dest)
-	for b in range(0, taken.size() - size + 1):
-		if _first_run(taken.slice(b, b + size), size) != 0:
-			continue
-		var spot := _run_spot(points, b, size)
-		if not SimWorld.Network13.Trips13.on_landing(unit, spot):
-			return spot
-	for work in dest.get("works", []):
-		if String(work.kind) == "wing" and String(work.template) == "workshop" and String(work.state) == "done":
-			var spot := Vector2(Works.rect_of(work).position) + (Works.TEMPLATES.workshop.bay as Vector2)
-			if not SimWorld.Network13.Trips13.on_landing(unit, spot) and not _sent_to(entrance, dest, spot):   # B-269: one vehicle a service bay
+	var c := claims(floor, entrance, skip, unit)
+	if c.get("own") is Vector2 and not SimWorld.Network13.Trips13.on_landing(unit, c.own):
+		return c.own   # it already stands in a spot of its own there
+	var taken: Array = c.taken
+	var points := bay_points(floor)
+	if not bool(c.over):
+		for b in range(0, mini(taken.size(), points.size()) - size + 1):
+			if _first_run(taken.slice(b, b + size), size) != 0:
+				continue
+			var spot := _run_spot(points, b, size)
+			if not SimWorld.Network13.Trips13.on_landing(unit, spot):
 				return spot
+	var svc := service_spot(floor)
+	if svc != Vector2.INF and not bool(c.service) and not SimWorld.Network13.Trips13.on_landing(unit, svc):
+		return svc
 	return Vector2.INF
+
+
+## A finished Workshop Wing's service bay on `floor` (G12's third space), or Vector2.INF.
+static func service_spot(floor: Dictionary) -> Vector2:
+	for work in floor.get("works", []):
+		if String(work.kind) == "wing" and String(work.template) == "workshop" and String(work.state) == "done":
+			return Vector2(Works.rect_of(work).position) + (Works.TEMPLATES.workshop.bay as Vector2)
+	return Vector2.INF
+
+
+const AT_SPOT := 0.75   # tiles: a parked vehicle this near the centre of a run of bays (or of the service bay) stands in it
+
+
+## B-280 (orch ruling): the one table of what is taken or promised on `floor`, read by move-off, sent vehicles, home parking and arrivals:
+## {taken: a bool per bay (bay_points), service: the service bay, over: a promise found no room}. Claimed in this order:
+## - a vehicle parked there (any order but a drive on this floor): the run or service bay it stands in, else the bay it keeps (_assign),
+##   else the first free run, else the service bay;
+## - a vehicle driving there on that floor, ordered there from another floor, or riding the lift there (still on its source floor's list,
+##   with that order): the run or service bay of its order target, else the first free run;
+## - with no order, a vehicle in a cabin bound here (the lift sets it down here): the first free run;
+## - the holds (net13_reserved, ascending trip id) but `skip`'s: the first free run each.
+## `except` (a unit): its own claim is left out, but when it stands on this floor in a run of bays (or the service bay) that run is kept for it
+## first (`own`, its centre); parked here off any run, the bay it keeps is its own (`own`) where it is free. Without `entrance` only this
+## floor's vehicles and holds count.
+static func claims(floor: Dictionary, entrance: Dictionary = {}, skip := -1, except: Dictionary = {}) -> Dictionary:
+	var taken: Array = []
+	taken.resize(bays(floor))
+	taken.fill(false)
+	var points := bay_points(floor)
+	var svc := service_spot(floor)
+	var out := {"taken": taken, "service": false, "over": false}
+	var promised: Array = []   # [size, target] in claim order
+	var kept: Dictionary = _assign(floor)[0]
+	var fid := int(floor.get("id", -1))
+	if not except.is_empty() and (floor.get("vehicles", []) as Array).any(func(u): return is_same(u, except)) and except.get("ufp") is Vector2:
+		var mine := _run_at(points, taken, _size(except), except.ufp)
+		if mine >= 0:
+			_mark(taken, mine, _size(except))
+			out.own = _run_spot(points, mine, _size(except))
+		elif svc != Vector2.INF and (except.ufp as Vector2).distance_to(svc) <= AT_SPOT:
+			out.service = true
+			out.own = svc
+	for unit in floor.get("vehicles", []):
+		var order: Dictionary = unit.get("uorder", {})
+		var driving := String(order.get("type", "")) in SimWorld.Network13.Trips13.MOVING_ORDERS and int(order.get("floor_id", fid)) == fid
+		if is_same(unit, except):
+			# parked here off any run (e.g. in the portal chamber): the bay it keeps is its own, as every other claim counts it, so a hold
+			# or a promise never drifts onto it while it is left out
+			var k := int(kept.get(int(unit.id), -1))
+			var n := _size(unit)
+			if not driving and not out.has("own") and k >= 0 and k + n <= taken.size() and _first_run(taken.slice(k, k + n), n) == 0:
+				_mark(taken, k, n)
+				out.own = _run_spot(points, k, n)
+			continue
+		if driving:
+			promised.append([_size(unit), order.get("target")])   # driving to a spot on this floor
+			continue
+		var size := _size(unit)
+		var at: Variant = unit.get("ufp")
+		var b := _run_at(points, taken, size, at)
+		if b < 0 and svc != Vector2.INF and not bool(out.service) and at is Vector2 and (at as Vector2).distance_to(svc) <= AT_SPOT:
+			out.service = true
+			continue
+		if b < 0:
+			var k := int(kept.get(int(unit.id), -1))
+			if k >= 0 and k + size <= taken.size() and _first_run(taken.slice(k, k + size), size) == 0:
+				b = k
+		if b < 0:
+			b = _first_run(taken, size)
+		if b >= 0:
+			_mark(taken, b, size)
+		elif svc != Vector2.INF and not bool(out.service):
+			out.service = true
+	if not entrance.is_empty():
+		var cabin: Dictionary = entrance.get("understrike_transfer", {})
+		for other in entrance.understrike_floors:
+			if other == floor:
+				continue
+			for unit in other.get("vehicles", []):
+				if is_same(unit, except):
+					continue
+				var order: Dictionary = unit.get("uorder", {})
+				if int(order.get("floor_id", -1)) == fid:
+					promised.append([_size(unit), order.get("target")])
+				elif not unit.has("uorder") and int(cabin.get("to", -1)) == fid and (cabin.get("unit_ids", []) as Array).has(int(unit.id)):
+					promised.append([_size(unit), null])
+	var later: Array = []
+	for p in promised:
+		var size: int = p[0]
+		var b := _given_run(points, taken, size, p[1])
+		if b >= 0:
+			_mark(taken, b, size)
+		elif p[1] is Vector2 and svc != Vector2.INF and not bool(out.service) and (p[1] as Vector2).is_equal_approx(svc):
+			out.service = true
+		else:
+			later.append(size)
+	var reserved: Dictionary = floor.get("net13_reserved", {})
+	var ids := reserved.keys()
+	ids.sort()
+	for id in ids:
+		if int(id) != skip:
+			later.append(int(reserved[id]))
+	for n in later:
+		var b := _first_run(taken, n)
+		if b >= 0:
+			_mark(taken, b, n)
+		else:
+			out.over = true
+	return out
+
+
+## B-280: the first bay of the free run of `size` bays whose centre is within AT_SPOT of `at` (where a parked vehicle stands), or -1.
+static func _run_at(points: Array, taken: Array, size: int, at: Variant) -> int:
+	if not at is Vector2:
+		return -1
+	for b in range(0, mini(taken.size(), points.size()) - size + 1):
+		if _first_run(taken.slice(b, b + size), size) == 0 and _run_spot(points, b, size).distance_to(at) <= AT_SPOT:
+			return b
+	return -1
 
 
 ## The centre of the `size` bays from bay `b` of `points` (a 2-bay vehicle stands across both).
@@ -432,17 +560,6 @@ static func _run_spot(points: Array, b: int, size: int) -> Vector2:
 	for k in size:
 		spot += points[b + k] as Vector2
 	return spot / float(size)
-
-
-## B-269: true when a vehicle of this bunker on another floor is already ordered to `spot` on `dest` (one moved off earlier, this pass too).
-static func _sent_to(entrance: Dictionary, dest: Dictionary, spot: Vector2) -> bool:
-	for other in entrance.understrike_floors:
-		for unit in other.get("vehicles", []):
-			var order: Dictionary = unit.get("uorder", {})
-			if other != dest and int(order.get("floor_id", -1)) == int(dest.id) and order.get("target") is Vector2 \
-					and (order.target as Vector2).is_equal_approx(spot):
-				return true
-	return false
 
 
 ## The fit-out's wait line while vehicles are still parked on its floor. B-262 (orch ruling): a carrier moved off that waits in the lift
@@ -572,35 +689,11 @@ static func fits(floor: Dictionary, size: int, entrance: Dictionary = {}, skip :
 	return _first_run(taken, size) >= 0
 
 
-## The bays of a full floor taken by parked vehicles, then by holds (ascending trip id) and this bunker's vehicles ordered here,
-## each in its first adjacent run. [] when a hold finds no run (the floor is over full).
+## The bays of a full floor taken or promised (claims, B-280: parked vehicles, vehicles driving or ordered here, the holds but `skip`'s).
+## [] when a promise finds no run (the floor is over full).
 static func _held(floor: Dictionary, entrance: Dictionary, skip: int) -> Array:
-	var taken: Array = _assign(floor)[1]
-	var held: Array = []
-	var reserved: Dictionary = floor.get("net13_reserved", {})
-	var ids := reserved.keys()
-	ids.sort()
-	for id in ids:
-		if int(id) != skip:
-			held.append(int(reserved[id]))
-	if not entrance.is_empty():
-		var points := bay_points(floor)
-		for other in entrance.understrike_floors:
-			if other == floor:
-				continue
-			for unit in other.get("vehicles", []):
-				if int(unit.get("uorder", {}).get("floor_id", -1)) == int(floor.id):
-					var b := _given_run(points, taken, _size(unit), unit.uorder.get("target"))
-					if b >= 0:   # B-269: one sent to a bay (_move_off) holds the bay it was given, not the first free run
-						_mark(taken, b, _size(unit))
-					else:
-						held.append(_size(unit))
-	for n in held:
-		var b := _first_run(taken, n)
-		if b < 0:
-			return []
-		_mark(taken, b, n)
-	return taken
+	var c := claims(floor, entrance, skip)
+	return [] if bool(c.over) else c.taken
 
 
 ## B-269: the first bay of the free run of `size` bays whose centre is `target` (where _move_off sent a vehicle), or -1.

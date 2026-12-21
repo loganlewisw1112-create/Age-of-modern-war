@@ -105,8 +105,14 @@ static func place_short(name: String) -> String:
 	return name if name == "Surface" else "B" + Switcher13.label_of(name)
 
 
-const SHIP_STATE_WORDS := {"assigned": "waiting for a carrier", "to_source": "carrier on its way", "loading": "carrier loading", "moving": "carrier moving",
-	"held": "carrier held in the link"}
+## B-281: a shipment's state in plain words, the one table of the Stock page and the Network page (NetworkPage13 reads it): "assigned"
+## already has its carrier and trip (B-274), so no state says it waits for one.
+const SHIP_WORDS := {"assigned": "carrier on its way", "to_source": "carrier on its way", "loading": "loading", "moving": "moving",
+	"held": "held", "unloading": "unloading", "returning": "delivered"}
+const SHIP_SHORT := {"assigned": "carrier coming", "to_source": "carrier coming", "loading": "loading", "moving": "moving",
+	"held": "held", "unloading": "unloading", "returning": "delivered"}
+const SHIP_LIVE := ["assigned", "to_source", "loading", "moving", "held"]   # the states of a shipment still on its way to this bunker
+const LOAD_HINT := "A carrier loads goods on the portal floor."   # B-282: the last line of every Stock row's tooltip
 
 
 ## The shipment now serving the order, or {}.
@@ -116,7 +122,7 @@ static func _shipment_of(w: SimWorld, order: Dictionary) -> Dictionary:
 	ids.sort()
 	for sid in ids:
 		var ship: Dictionary = ships[sid]
-		if int(ship.get("order", -1)) == int(order.id) and SHIP_STATE_WORDS.has(String(ship.get("state", ""))) and not bool(ship.get("delivered", false)):
+		if int(ship.get("order", -1)) == int(order.id) and SHIP_LIVE.has(String(ship.get("state", ""))) and not bool(ship.get("delivered", false)):
 			return ship
 	return {}
 
@@ -132,7 +138,7 @@ static func plan_line(w: SimWorld, e: Dictionary, key: String) -> String:
 		return "Keep level met."
 	var ship := _shipment_of(w, order)
 	if not ship.is_empty():
-		return "Goods on the way: %s." % String(SHIP_STATE_WORDS[String(ship.state)])
+		return "Goods on the way: %s." % String(SHIP_WORDS[String(ship.state)])
 	if Stock13.stock_of(w, e, key) + Freight13.inbound(w, int(e.id), key) >= int(order.amount):
 		return "Goods are on the way."
 	if typeof(order.source) == TYPE_STRING:
@@ -146,7 +152,7 @@ static func rows(w: SimWorld, e: Dictionary) -> Array:
 	if w == null or not Network13.plays(w, int(e.get("owner", -1))):
 		return out
 	for key in Stock13.keys_of(w, int(e.owner)):
-		out.append({"key": String(key), "text": row_text(w, e, String(key)), "tip": "Pick this good.\n%s" % plan_line(w, e, String(key))})
+		out.append({"key": String(key), "text": row_text(w, e, String(key)), "tip": "Pick this good.\n%s\n%s" % [plan_line(w, e, String(key)), LOAD_HINT]})
 	return out
 
 
@@ -228,7 +234,7 @@ static func build(hud, e: Dictionary) -> void:
 		var pick := func():
 			hud.set_meta(META_KEY, key)
 			_refresh(hud)
-		var btn := _btn(hud, row_title(w, e, key), ROW_KEYS[i], ROW_KEYS[i], "Pick this good.\n%s\n%s" % [row_text(w, e, key), plan_line(w, e, key)], pick)
+		var btn := _btn(hud, row_title(w, e, key), ROW_KEYS[i], ROW_KEYS[i], "Pick this good.\n%s\n%s\n%s" % [row_text(w, e, key), plan_line(w, e, key), LOAD_HINT], pick)
 		btn.toggle_mode = true
 		btn.button_pressed = key == picked
 		btn.add_theme_font_size_override("font_size", 12)

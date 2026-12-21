@@ -383,6 +383,9 @@ static func _two_bay_spot() -> Vector2:
 ## B-260: where a G13 path sends a vehicle home on `floor` of `entrance` (a cancelled trip's drive out of the lane, a way made, a vehicle set
 ## down): a two-bay vehicle across G12's two bays (B-249), else G12's own spot with the bays a two-bay vehicle takes skipped (B-251).
 static func _park_spot(entrance: Dictionary, floor: Dictionary, unit: Dictionary) -> Vector2:
+	var free := SimWorld.FullFloor13.claim_spot(entrance, floor, unit)   # B-280: a spot no other vehicle has or is promised
+	if free != Vector2.INF:
+		return free
 	if _two_bay(floor, unit):   # B-260: the centre park on every G13 path
 		return _two_bay_spot()
 	return Floor11._home(entrance, floor, unit, (floor.get("vehicles", []) as Array).find(unit), true)
@@ -1191,7 +1194,7 @@ static func _step_blocker(hulls: Array, unit: Dictionary, order: Dictionary, lef
 	var least := INF
 	for v in hulls:
 		var room := _hull_room(pts, [v], unit)
-		if room < _room_floor(_hull_room([unit.ufp], [v], unit)) and room < least:
+		if room < _deep_floor(unit, int(v.id), _hull_room([unit.ufp], [v], unit)) and room < least:
 			least = room
 			best = v
 	return best
@@ -1207,6 +1210,22 @@ static func _room_floor(pose: float) -> float:
 
 
 const OVERLAP_EPS := 0.0001   # B-243 / B-270: tiles a pose may read deeper by rounding alone (Vector2 is 32-bit; overlapped carriers only)
+const OVERLAP_START := "overlap13"   # escape.creep: the unit key {hull id: its pose's room against that hull when the overlap began} (saved, G13)
+
+
+## escape.creep (orch ruling): the step check's "not deeper" floor against hull `id`, measured from the depth when the overlap began (kept on
+## the carrier, OVERLAP_START; gone once clear), never from the last tick: OVERLAP_EPS of rounding a tick no longer adds up to a creep in.
+## A pose found deeper than that by more than OVERLAP_EPS (something else moved into it) starts again from there.
+static func _deep_floor(unit: Dictionary, id: int, pose: float) -> float:
+	var start: Dictionary = unit.get(OVERLAP_START, {})
+	if pose >= 0.0:
+		if start.erase(id) and start.is_empty():
+			unit.erase(OVERLAP_START)
+		return 0.0
+	if not start.has(id) or pose < float(start[id]) - OVERLAP_EPS:
+		start[id] = pose
+		unit[OVERLAP_START] = start
+	return _room_floor(float(start[id]))
 
 
 ## B-219: `target` when the hull of `unit` there is clear of every still vehicle on `floor`, else the first bay of the floor that is, else `target`.
@@ -1307,6 +1326,7 @@ static func _note_lift_block(w: SimWorld, floor: Dictionary, unit: Dictionary, r
 	var why := "Waiting: a parked %s%s" % [name, WAIT_LIFT_TAIL]
 	if unit.has("uorder"):
 		order.wait13 = why
+		unit.erase(CABIN_WHY)   # B-278: an order given in the cabin carries the reason from now on
 	else:
 		unit[CABIN_WHY] = why   # B-277: no order (its trip was cancelled while it rode) to carry it: it sits on the unit until it steps off
 
@@ -1316,14 +1336,18 @@ const WAIT_CABIN_MARK := " waits in the lift: a parked "
 
 
 ## B-271 (orch ruling): while a carrier waits in the cabin at `dest` (`held`, its ids; a parked hull covers its landing), every lift user queued
-## behind it says why on its order (wait13); with none held it clears those words. Floor11._tick_transfer calls it at the landing (G13 only).
-static func cabin_wait(w: SimWorld, entrance: Dictionary, dest: Dictionary, held: Array) -> void:
+## behind it says why on its order (wait13), and so does every carrier `aboard` re-ordered to another floor (the cabin stays while one is
+## held, B-278); with none held it clears those words. Floor11._tick_transfer calls it at the landing (G13 only).
+static func cabin_wait(w: SimWorld, entrance: Dictionary, dest: Dictionary, held: Array, aboard: Array = []) -> void:
 	var words := ""
 	if not held.is_empty():
 		var car := Floor11.find_unit(entrance, int(held[0]))
 		words = WAIT_CABIN % [String(_def(car).get("name", car.get("def", "carrier"))), _blocker_name([Floor11._landing(car, "lift")], _hulls(dest, car), car), Floor11.floor_index(entrance, int(dest.id)) + 1]
+	var ids: Array = aboard.duplicate()   # B-278: carriers re-ordered in the cabin wait behind it too (the cabin stays while it is held)
 	for q in entrance.get("understrike_transfer_queue", []):
-		var u := Floor11.find_unit(entrance, int(q.id))
+		ids.append(int(q.id))
+	for id in ids:
+		var u := Floor11.find_unit(entrance, int(id))
 		if not u.has("uorder"):
 			continue
 		if words != "":
@@ -1332,11 +1356,15 @@ static func cabin_wait(w: SimWorld, entrance: Dictionary, dest: Dictionary, held
 			u.uorder.erase("wait13")
 
 
-## B-271 (orch ruling): true when a carrier held in the cabin for floor `to` has a new plain order (the player's) to another floor: it leaves
-## the cabin where it boarded and that order is obeyed.
-static func leaves_cabin(unit: Dictionary, to: int) -> bool:
+## B-278 (orch ruling): true when carrier `id`, in the lift cabin stopped at floor `to`, has an order to another floor of this bunker (one
+## given in the cabin, or its source floor): it is never set down at `to` and never leaves the cabin there; the cabin takes it to that floor,
+## where it steps off only onto a clear spot (lift_spots). Floor11._tick_transfer.
+static func rides_on(w: SimWorld, entrance: Dictionary, id: int, to: int) -> bool:
+	var unit := Floor11.find_unit(entrance, id)
+	if unit.is_empty() or not Floor11.is_vehicle(entrance, unit) or not _lands_clear(w, unit):
+		return false
 	var order: Dictionary = unit.get("uorder", {})
-	return order.has("floor_id") and int(order.floor_id) != to and not order.has("net13_trip")
+	return order.has("floor_id") and int(order.floor_id) != to and Floor11.floor_index(entrance, int(order.floor_id)) >= 0
 
 
 static func _waits_lift(reason: String) -> bool:
@@ -1763,6 +1791,9 @@ static func _bay_target(trip: Dictionary, entrance: Dictionary, floor: Dictionar
 	var r: Dictionary = trip.get("reserve", {})
 	if not r.is_empty() and int(r.entrance) == int(entrance.get("id", -1)) and int(r.floor_id) != int(floor.id):
 		return Floor11.LIFT_LANDING
+	var free := SimWorld.FullFloor13.claim_spot(entrance, floor, trip.get("unit", {}), int(trip.get("id", -1)))   # B-280: the one table
+	if free != Vector2.INF:
+		return free
 	var i := (floor.get("vehicles", []) as Array).size()
 	return _bay_spot(floor, i, trip.get("unit", {}))
 
