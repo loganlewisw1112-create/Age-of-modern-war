@@ -3395,12 +3395,26 @@ func test_dbg36_a_passenger_is_never_set_down_at_its_old_pose_on_its_carrier() -
 		return
 	car.ufp = old   # the carrier parks in the bay the IFV left
 	car.ufacing = Trips13.PARKED_FACING
-	if Trips13._unboard(w, a, car):
+	var down := Trips13._unboard(w, a, car)
+	if down:
 		check(Floor11.floor_of(a, ifv) == s.src, "set down on its carrier's floor")
 		var gap := Trips13._box_gap(ifv.ufp, float(ifv.get("ufacing", 0.0)), Trips13._hull_half(ifv), car.ufp, float(car.ufacing), Trips13._hull_half(car))
 		check(gap >= 0.0, "never set down on its carrier (at %s, gap %.3f)" % [str(ifv.ufp), gap])
 	else:
 		check(is_same(Trips13.passenger_of(car), ifv) and not (s.src.vehicles as Array).has(ifv), "with no clear spot it stays aboard")
+	# dbg39: the thing itself, whichever check catches it: its old pose means nothing. A twin set up the same, its old pose far off every bay,
+	# is set down (or kept aboard) the same, at the same spot.
+	var t := _b262()
+	if not check(not t.is_empty(), "fixture: the twin"):
+		return
+	Trips13._board(t.w, t.a, t.car, int(t.ifv.id))
+	t.car.ufp = old
+	t.car.ufacing = Trips13.PARKED_FACING
+	t.ifv.ufp = Vector2(-40.0, -40.0)
+	var down2 := Trips13._unboard(t.w, t.a, t.car)
+	check_eq(down2, down, "set down or kept aboard whatever its old pose")
+	if down and down2:
+		check((t.ifv.ufp as Vector2).distance_to(ifv.ufp) < 0.01, "set down at one spot whatever its old pose (%s, twin %s)" % [str(ifv.ufp), str(t.ifv.ufp)])
 
 
 ## dbg35/dbg36 (f5, MLV): a spot a vehicle is driving off (a move order) or leaving on a trip counts as clear for the vehicle that parks
@@ -3566,3 +3580,331 @@ func test_b298_a_standing_trip_vehicle_still_covers_its_bay() -> void:
 	x.id = 909996
 	x.erase("uorder")
 	check(not Trips13._spot_clear(f, x, ifv.ufp, w), "its bay is not free while its hull stands there (trip phase %s)" % trip.phase)
+
+
+# ---------------------------------------------------------------- s2-dbg38: B-303, B-304 (orch round22)
+const B303_NO_VEHICLE := ["network13_keep", "network13_ship", "understrike_plan", "understrike_work_decision", "understrike_blockage"]
+
+
+## B-303: frees the first bay that lets the waiting vehicle park (reva38's R38d: the first other vehicle whose removal gives it a spot).
+func _b303_free_a_bay(s: Dictionary) -> bool:
+	var f: Dictionary = s.src
+	var x: Dictionary = s.x
+	for i in (f.vehicles as Array).size():
+		var v: Dictionary = f.vehicles[i]
+		if int(v.id) == int(x.id) or int(v.id) == int(s.car.id):
+			continue
+		(f.vehicles as Array).remove_at(i)
+		if Trips13._park_try(s.a, f, x, s.w) != Vector2.INF:
+			return true
+		(f.vehicles as Array).insert(i, v)
+	return false
+
+
+## B-303 (orch round22; reva38's R38d rebuilt): a vehicle G13 left waiting (PARK_WHY) is ordered aboard a carrier; a bay then frees. During the
+## load wait G13 never drives it anywhere (it was driven 7.31 tiles away from the carrier).
+func test_b303_a_load_order_ends_the_park_wait_for_good() -> void:
+	var s := _b297_waiter(909983)
+	if s.is_empty():
+		return
+	var w: SimWorld = s.w
+	var x: Dictionary = s.x
+	w.submit({"type": "network13_load_vehicle", "issuer": 0, "building_id": int(s.a.id), "carrier_id": int(s.car.id), "vehicle_id": int(x.id)})
+	w.step()
+	if not check((w.sys_state.network13.get("loads", {}) as Dictionary).has(int(s.car.id)), "fixture: the load order was taken"):
+		return
+	check(not x.has(Trips13.PARK_WHY), "the load order ends the park wait")
+	if not check(_b303_free_a_bay(s), "fixture: a bay frees for it"):
+		return
+	var at: Vector2 = x.ufp
+	for i in 200:
+		w.step()
+	check((x.ufp as Vector2).distance_to(at) < 0.05, "G13 never drives it off (moved %.2f)" % (x.ufp as Vector2).distance_to(at))
+
+
+## B-303: the same for a service order (the Workshop repairs this vehicle first): G13 never drives it off once a bay frees.
+func test_b303_a_service_order_ends_the_park_wait_for_good() -> void:
+	var s := _b297_waiter(909984)
+	if s.is_empty():
+		return
+	var w: SimWorld = s.w
+	var x: Dictionary = s.x
+	var f: Dictionary = s.src
+	w.submit({"type": "understrike_service", "issuer": 0, "building_id": int(s.a.id), "floor_id": int(f.id), "vehicle_id": int(x.id)})
+	w.step()
+	if not check(int(f.get("room", {}).get("priority_vehicle", -1)) == int(x.id), "fixture: the service order was taken (room %s)" % str(f.get("room", {}).get("type", "-"))):
+		return
+	check(not x.has(Trips13.PARK_WHY), "the service order ends the park wait")
+	if not check(_b303_free_a_bay(s), "fixture: a bay frees for it"):
+		return
+	var at: Vector2 = x.ufp
+	for i in 200:
+		w.step()
+	check((x.ufp as Vector2).distance_to(at) < 0.05, "G13 never drives it off (moved %.2f)" % (x.ufp as Vector2).distance_to(at))
+
+
+## B-303: a vehicle on a G13 park drive the player then gives a command still stops short of a hull on its spot, but G13 never makes it
+## wait for a spot again: once the spot is clear it stays where it stopped.
+func test_b303_a_park_drive_the_player_commanded_stops_short_but_never_waits() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var w: SimWorld = s.w
+	var f: Dictionary = s.src
+	var ifv: Dictionary = s.ifv
+	ifv.erase("uorder")
+	var spot: Vector2 = ifv.ufp
+	var x: Dictionary = (ifv as Dictionary).duplicate(true)
+	x.id = 909985
+	x.ufp = Floor11.LIFT_LANDING + Vector2(0.0, 2.0)
+	x.ufacing = Trips13.PARKED_FACING
+	x.uorder = {"type": "move", "floor_id": int(f.id), "target": spot, "path": [], "phase": "plan", Trips13.PARK_KEY: true}
+	(f.vehicles as Array).erase(ifv)
+	f.vehicles.append(x)
+	w.submit({"type": "network13_load_vehicle", "issuer": 0, "building_id": int(s.a.id), "carrier_id": int(s.car.id), "vehicle_id": int(x.id)})
+	w.step()
+	if not check((w.sys_state.network13.get("loads", {}) as Dictionary).has(int(s.car.id)), "fixture: the load order was taken"):
+		return
+	f.vehicles.append(ifv)   # a hull stands on its spot again
+	w.step()
+	w.step()
+	check(not x.has(Trips13.PARK_WHY), "it stops short but G13 does not hold it (no park wait)")
+	(f.vehicles as Array).erase(ifv)
+	var at: Vector2 = x.ufp
+	for i in 150:
+		w.step()
+	check((x.ufp as Vector2).distance_to(at) < 0.05, "G13 never drives it on once the spot is clear (moved %.2f)" % (x.ufp as Vector2).distance_to(at))
+
+
+## B-303 (orch round22: no exceptions): every command name the sim accepts that can reach a bunker vehicle goes through an apply that ends the
+## park wait first (Understrike11, Floor11, and Network13's link, trip, carrier and floor orders), or is listed here as naming no vehicle. A new
+## command fails this until it is sorted. Each vehicle field of a command ends the wait.
+func test_b303_every_bunker_command_passes_the_one_park_wait_end() -> void:
+	for type in SimWorld.COMMANDS:
+		var t := String(type)
+		var h = SimWorld.COMMANDS[type]
+		if h == Understrike or h == Floor11:
+			continue
+		if h == Network13:
+			check(Network13.LINK_COMMANDS.has(t) or Network13.TRIP_COMMANDS.has(t) or Network13.CARRIER_COMMANDS.has(t)
+				or Network13.FLOOR_COMMANDS.has(t) or B303_NO_VEHICLE.has(t), "%s: routed through an apply that ends the park wait" % t)
+			continue
+		check(not (t.begins_with("understrike_") or t.begins_with("network13_")) or B303_NO_VEHICLE.has(t), "%s: a bunker command outside the park-wait end" % t)
+	var s := _b297_waiter(909988)
+	if s.is_empty():
+		return
+	var w: SimWorld = s.w
+	var x: Dictionary = s.x
+	w.sys_state.network13.trips[909989] = {"id": 909989, "unit_id": int(x.id), "phase": "held"}
+	var t13 = load("res://sim/systems/trips13.gd")   # untyped: the RED run on old code fails here, not at parse
+	for key in ["vehicle_id", "carrier_id", "bunker_unit_ids", "trip_id"]:
+		x[Trips13.PARK_WHY] = "Waiting: test."
+		var cmd := {"type": "any", "issuer": 0, "building_id": int(s.a.id)}
+		cmd[key] = [int(x.id)] if key == "bunker_unit_ids" else (909989 if key == "trip_id" else int(x.id))
+		t13.call("player_command", w, cmd)
+		check(not x.has(Trips13.PARK_WHY), "a command naming it by %s ends its park wait" % key)
+	w.sys_state.network13.trips.erase(909989)
+
+
+## B-304 (orch round22): a hull driving TOWARD a spot never leaves it: it holds the spot (two G13 parkers never head for one spot), and a hull
+## standing on a spot with a target on that spot still covers it. Driving elsewhere it gives the spot up.
+func test_b304_a_hull_driving_toward_a_spot_never_leaves_it() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var w: SimWorld = s.w
+	var f: Dictionary = s.src
+	var ifv: Dictionary = s.ifv
+	ifv.erase("uorder")
+	var spot: Vector2 = ifv.ufp
+	(f.vehicles as Array).erase(ifv)
+	var x: Dictionary = (ifv as Dictionary).duplicate(true)
+	x.id = 909986
+	x.erase("uorder")
+	x.ufp = Floor11.LIFT_LANDING + Vector2(0.0, 2.0)
+	var y: Dictionary = (ifv as Dictionary).duplicate(true)
+	y.id = 909987
+	y.ufp = Floor11.LIFT_LANDING
+	y.ufacing = Trips13.PARKED_FACING
+	if not check(Trips13._box_gap(spot, Trips13.PARKED_FACING, Trips13._hull_half(x), y.ufp, y.ufacing, Trips13._hull_half(y)) >= 0.0, "fixture: y starts clear of the spot"):
+		return
+	y.uorder = {"type": "move", "floor_id": int(f.id), "target": spot, "path": [], "phase": "plan", Trips13.PARK_KEY: true}
+	f.vehicles.append(y)
+	check(not Trips13._spot_clear(f, x, spot, w), "a hull driving to the spot holds it")
+	y.uorder = {"type": "move", "floor_id": int(f.id), "target": Floor11.LIFT_LANDING + Vector2(0.0, 0.5), "path": [], "phase": "plan"}
+	check(Trips13._spot_clear(f, x, spot, w), "driving elsewhere (and clear of it) it does not")
+	y.ufp = spot
+	y.uorder = {"type": "move", "floor_id": int(f.id), "target": spot + Vector2(0.3, 0.0), "path": [], "phase": "plan"}
+	check(not Trips13._spot_clear(f, x, spot, w), "on the spot with a target on it, it still covers the spot")
+	x.uorder = {"type": "move", "floor_id": int(f.id), "target": spot, "path": [], "phase": "plan", Trips13.PARK_KEY: true}
+	check(not Trips13._spot_clear(f, x, spot, w), "and it covers it for a parker (lower id) already driving there: it does not drive off it")
+
+
+## B-304 (orch round22): a vehicle G13 moves off a floor in fit-out (FullFloor13._move_off) gets a checked park order (park13) for its bay
+## on the other floor.
+func test_b304_a_vehicle_moved_off_a_fit_out_floor_has_a_checked_park_order() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	FullFloor13._move_off(s.w, s.a, s.src)
+	var sent := 0
+	for v in [s.car, s.ifv]:
+		var o: Dictionary = v.get("uorder", {})
+		if int(o.get("floor_id", int(s.src.id))) != int(s.src.id):
+			sent += 1
+			check(bool(o.get(Trips13.PARK_KEY, false)), "%s: its move off is a checked park order" % v.def)
+	check(sent > 0, "fixture: a vehicle is moved off")
+
+
+## B-304 (orch round22; reva38's R38a with real reach): a borer whose job is over is sent home (Links13._send_home) to the spot a carrier is
+## driving off; the player then stops the carrier there. The borer checks again and never drives into it.
+func test_b304_a_borer_sent_home_never_drives_into_a_leaver_the_player_stopped() -> void:
+	var c := SimWorld.default_config()
+	c.sides[1].faction = "machine"
+	c.sides[1].ai = true
+	c.network13 = true
+	c.practice13 = true
+	c.practice13_s2 = true
+	var w := SimWorld.new_match(c)
+	var ids: Array = w.sys_state.network13.bunkers.keys()
+	ids.sort()
+	var a: Dictionary = w.entities[int(ids[0])]
+	w.step()
+	var car := _find(a, CARRIER)
+	var lev := _find(a, LEVIATHAN)
+	var b3: Dictionary = a.understrike_floors[2]
+	var pid := _portal_of(w, a)
+	if not check(pid >= 0 and Floor11.floor_of(a, lev) == b3 and int(w.sys_state.network13.portals[pid].floor_id) == int(b3.id), "fixture: the Leviathan on B3, A's portal floor"):
+		return
+	(Floor11.floor_of(a, car).vehicles as Array).erase(car)
+	car.ufloor = int(b3.id)
+	var eye: Vector2 = Links13.eye(w, pid)
+	lev.erase("uorder")
+	lev.ufp = eye   # its bore is over: it stands at the portal eye
+	lev.ufacing = Trips13.PARKED_FACING
+	var t := Trips13._park_try(a, b3, lev, w)
+	if not check(t != Vector2.INF and t.distance_to(eye) > 1.0, "fixture: a spot for it off the eye (%s)" % str(t)):
+		return
+	car.ufp = t
+	car.ufacing = Trips13.PARKED_FACING
+	var away := Floor11.LIFT_LANDING
+	for cand in [Floor11.LIFT_LANDING, t + Vector2(0.0, 6.0), t + Vector2(0.0, -6.0), t + Vector2(10.0, 0.0), t + Vector2(-10.0, 0.0)]:
+		if Trips13._box_gap(t, Trips13.PARKED_FACING, Trips13._hull_half(lev), cand, Trips13.PARKED_FACING, Trips13._hull_half(car)) >= 0.0:
+			away = cand
+			break
+	car.uorder = {"type": "move", "floor_id": int(b3.id), "target": away, "path": [], "phase": "plan"}
+	b3.vehicles.append(car)
+	Links13._send_home(w, pid, int(lev.id))
+	if not check((lev.get("uorder", {}).get("target", eye) as Vector2).distance_to(t) < 0.01, "reach: _send_home sends it to the spot the carrier drives off (%s)" % str(lev.get("uorder", {}).get("target"))):
+		return
+	_player_order(w, a, car, "stop", b3)
+	w.step()
+	var worst := INF
+	for i in 300:
+		w.step()
+		worst = minf(worst, Trips13._box_gap(lev.ufp, float(lev.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(lev), car.ufp,
+			float(car.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(car)))
+	check(worst >= 0.0, "the borer never drives into the stopped carrier (worst gap %.2f)" % worst)
+
+
+## B-304 (orch round22): a trip that ends in its bunker (_to_bay) gives a two-bay vehicle the two-bay spot only while no hull stands on or
+## drives to it: of two Leviathans the second waits, saying why; the order is a checked park order (park13).
+func test_b304_two_two_bay_vehicles_are_never_given_the_two_bay_spot() -> void:
+	var c := SimWorld.default_config()
+	c.sides[1].faction = "machine"
+	c.sides[1].ai = true
+	c.network13 = true
+	c.practice13 = true
+	c.practice13_s2 = true
+	var w := SimWorld.new_match(c)
+	var ids: Array = w.sys_state.network13.bunkers.keys()
+	ids.sort()
+	var a: Dictionary = w.entities[int(ids[0])]
+	w.step()
+	var lev := _find(a, LEVIATHAN)
+	var b3: Dictionary = a.understrike_floors[2]
+	var pid := _portal_of(w, a)
+	if not check(pid >= 0 and Floor11.floor_of(a, lev) == b3 and Floor11.bay_points(b3) == Floor11.BAYS, "fixture: the Leviathan on B3, G12's two bays"):
+		return
+	var two := Trips13._two_bay_spot()
+	(b3.vehicles as Array).erase(lev)
+	lev.erase("uorder")
+	var lev2: Dictionary = (lev as Dictionary).duplicate(true)
+	lev2.id = w._new_id()
+	lev2.ufacing = Trips13.PARKED_FACING
+	var placed := false
+	for cand in [Floor11.LIFT_LANDING, two + Vector2(0.0, 7.0), two + Vector2(0.0, -7.0), two + Vector2(12.0, 0.0), two + Vector2(-12.0, 0.0)]:
+		if Trips13._box_gap(two, Trips13.PARKED_FACING, Trips13._hull_half(lev), cand, Trips13.PARKED_FACING, Trips13._hull_half(lev2)) >= 0.0:
+			lev2.ufp = cand
+			placed = true
+			break
+	if not check(placed, "fixture: the first Leviathan starts clear of the two-bay spot"):
+		return
+	lev2.uorder = {"type": "move", "floor_id": int(b3.id), "target": two, "path": [], "phase": "plan", Trips13.PARK_KEY: true}
+	b3.vehicles.append(lev2)
+	var trip := {"id": w._new_id(), "kind": "vehicle", "unit": lev, "unit_id": int(lev.id), "owner": 0, "from": int(ids[1]), "to": int(a.id),
+		"portal": pid, "phase": "in_link", "reserve": {"entrance": int(a.id), "floor_id": int(b3.id), "bays": 2}, "reason": ""}
+	w.sys_state.network13.trips[int(trip.id)] = trip
+	Trips13._to_bay(w, trip, a, b3, pid)
+	w.sys_state.network13.trips.erase(int(trip.id))
+	var got: Dictionary = trip.get("pend", lev.get("uorder", {}))
+	check((got.get("target", two) as Vector2).distance_to(two) > 0.5, "the second is never given the spot the first drives to (target %s)" % str(got.get("target")))
+	check(lev.has(Trips13.PARK_WHY), "it waits saying why")
+	check(bool(got.get(Trips13.PARK_KEY, false)), "its order is a checked park order (park13)")
+	lev2.ufp = two
+	lev2.erase("uorder")
+	check(Trips13._park_try(a, b3, lev, w).distance_to(two) > 0.5, "a Leviathan standing there: the spot is never given either")
+
+
+## B-304 (orch round22): a vehicle that would leave its floor over the arrival bays drives on (_drive_on) to another floor with a checked
+## park order (park13), so its spot there is checked again once it is on that floor.
+func test_b304_a_drive_on_to_another_floor_is_a_checked_park_order() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.a
+	var f: Dictionary = s.src
+	var car: Dictionary = s.car
+	var home := {}
+	for fl in a.understrike_floors:
+		if int(fl.id) != int(f.id) and Understrike.sector_operational(fl) and FullFloor13.fits(fl, 1):
+			home = fl
+			break
+	var n := 0
+	while not Trips13._over_full(f) and n < 12:
+		var d: Dictionary = (car as Dictionary).duplicate(true)
+		d.id = 909900 + n
+		d.ufp = Vector2(2.0 + n, 9.0)
+		d.erase("uorder")
+		f.vehicles.append(d)
+		n += 1
+	if not check(not home.is_empty() and Trips13._over_full(f), "fixture: another floor with room, and this one over its arrival bays"):
+		return
+	var trip := {"id": w._new_id(), "kind": "vehicle", "unit_id": int(car.id), "portal": _portal_of(w, a), "home": int(home.id)}
+	car.erase("uorder")
+	Trips13._drive_on(w, trip, a, car)
+	var o: Dictionary = car.get("uorder", {})
+	if not check(int(o.get("floor_id", int(f.id))) != int(f.id), "fixture: it drives on to another floor (%s)" % str(o)):
+		return
+	check(bool(o.get(Trips13.PARK_KEY, false)), "the drive on is a checked park order (park13)")
+
+
+## B-304 (orch round22): a checked park order to a spot on another floor (a drive on, a trip to a bay on another floor) is checked on that
+## floor only: a hull standing at the same place on the floor it leaves never stops it.
+func test_b304_a_spot_on_another_floor_is_checked_only_there() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var a: Dictionary = s.a
+	var car: Dictionary = s.car
+	var ifv: Dictionary = s.ifv
+	var other := {}
+	for fl in a.understrike_floors:
+		if int(fl.id) != int(s.src.id):
+			other = fl
+			break
+	ifv.erase("uorder")
+	car.uorder = {"type": "move", "floor_id": int(other.id), "target": ifv.ufp, "path": [], "phase": "plan", Trips13.PARK_KEY: true}
+	Trips13.retry_parks(s.w, a)
+	check((car.uorder.target as Vector2).distance_to(ifv.ufp) < 0.01 and not car.has(Trips13.PARK_WHY), "its spot on the other floor is not checked against this floor's hulls (order %s)" % str(car.uorder))

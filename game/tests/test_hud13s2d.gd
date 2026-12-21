@@ -576,3 +576,99 @@ func test_b287_the_stock_page_says_who_is_held_loading_or_moving() -> void:
 					check(line != "Goods on the way: %s." % st, "state %s: never the bare word (%s)" % [st, line])
 	for st in ["loading", "moving", "held"]:
 		check(String(FreightPage13.SHIP_SHORT[st]).length() <= 9, "the row's short form of %s stays short (%s)" % [st, String(FreightPage13.SHIP_SHORT[st])])
+
+
+## B-305 (orch round22; reva38's R38v rebuilt): the unit card says Repairing only when the sim repairs the vehicle this tick (one sim gate:
+## bay, power, switched on, fit-out done, sector working), else one line that says why not. Each case is checked against 30 real ticks.
+func test_b305_the_card_says_repairing_only_when_the_sim_repairs_and_else_why_not() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var u: Dictionary = o._park(w, a, "a_old_tank", 0)
+	var home: Dictionary = Floor11.floor_of(a, u)
+	var longest := "Damaged: park it on a Workshop floor for repairs".length()
+	for c in [["on", {}], ["off", {"off13": true}], ["building", {"remaining_ticks": 900}], ["sector", {}], ["fit", {"up13": {"phase": "fit"}}]]:
+		home.room = {"id": 6161, "type": "workshop", "full13": "workshop", "remaining_ticks": 0}
+		(home.room as Dictionary).merge(c[1], true)
+		home.erase("repair_ticks")
+		if c[0] == "sector":
+			home.repair_ticks = 900
+		var pts: Array = SimWorld.FullFloor13.bay_points(home)
+		if not check(not pts.is_empty(), "fixture: the full Workshop has repair bays"):
+			return
+		u.ufp = SimWorld.FullFloor13._run_spot(pts, 0, SimWorld.FullFloor13._size(u))
+		u.erase("uorder")
+		u.hp = 10
+		var hud: Object = o._hud(w, a, "floor", [u], Floor11.floor_index(a, int(home.id)))
+		hud.bunker.inspect(hud, w)
+		var lines: PackedStringArray = String(hud._insp_info.text).split("\n")
+		o._free(hud)
+		var why := Array(lines).filter(func(l): return String(l).begins_with("No repairs:"))
+		if c[0] == "fit":   # fit-out moves vehicles off the floor: the card alone
+			check(not lines.has("Repairing") and why.size() == 1, "fit: no Repairing, one line says why: %s" % str(lines))
+			continue
+		for i in 30:
+			w.step()
+		var healed := float(u.hp) > 10.0
+		check_eq(healed, c[0] == "on", "%s: the sim repairs it only when switched on, built, powered and secure" % c[0])
+		check_eq(lines.has("Repairing"), healed, "%s: Repairing exactly when the sim repairs it (hp %d): %s" % [c[0], int(u.hp), str(lines)])
+		if not healed:
+			check(why.size() == 1, "%s: one line says why not: %s" % [c[0], str(lines)])
+			check(why.size() == 1 and String(why[0]).length() <= longest, "%s: and it fits the card's line" % c[0])
+	home.room = {"id": 6161, "type": "workshop", "full13": "workshop", "remaining_ticks": 0}
+	var u11 = load("res://sim/systems/understrike11.gd")   # untyped: the RED run on old code fails here, not at parse
+	check_eq(u11.call("repair_why", w, a, home, u, false), "No repairs: the bunker has no power", "no power: the sim gate says why")
+
+
+## dbg39 (B-305 card): a damaged vehicle parked in a repair bay of a switched-off full Workshop: its card never says Repairing and says why
+## in the sim's own words (Understrike11.repair_why), once, on one line that fits the card.
+func test_dbg39_a_switched_off_full_workshop_card_says_why_it_is_not_repairing() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var u: Dictionary = o._park(w, a, "a_old_tank", 0)
+	var home: Dictionary = Floor11.floor_of(a, u)
+	home.room = {"id": 6162, "type": "workshop", "full13": "workshop", "remaining_ticks": 0, "off13": true}
+	home.erase("repair_ticks")
+	var pts: Array = SimWorld.FullFloor13.bay_points(home)
+	if not check(not pts.is_empty(), "fixture: the full Workshop has repair bays"):
+		return
+	u.ufp = SimWorld.FullFloor13._run_spot(pts, 0, SimWorld.FullFloor13._size(u))
+	u.erase("uorder")
+	u.hp = 10
+	check_eq(Understrike11.repair_why(w, a, home, u), "No repairs: the Workshop is switched off", "fixture: the sim gate says it is switched off")
+	var hud: Object = o._hud(w, a, "floor", [u], Floor11.floor_index(a, int(home.id)))
+	hud.bunker.inspect(hud, w)
+	var lines: PackedStringArray = String(hud._insp_info.text).split("\n")
+	o._free(hud)
+	check(not lines.has("Repairing"), "never Repairing: %s" % str(lines))
+	check_eq(Array(lines).count("No repairs: the Workshop is switched off"), 1, "the line says it is switched off, once: %s" % str(lines))
+	check(Array(lines).all(func(l): return not String(l).begins_with("Damaged:")), "no other repair line: %s" % str(lines))
+	check("No repairs: the Workshop is switched off".length() <= "Damaged: park it on a Workshop floor for repairs".length(), "it fits the card's line")
+
+
+## dbg39: a vehicle riding the lift cabin: right-click on the lift, stairs or floor gives it a move order (UnderFloorView._right_click), which it
+## keeps through the ride and drives after. Its card says that, on one line, and never that the lift sends it to the surface.
+func test_dbg39_a_cabin_riders_card_hint_says_what_its_right_click_does() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	var car: Dictionary = o._park(s.w, a, Freight13.CARRIER)
+	_ride(a, car)
+	var hint: String = load("res://presentation/hud/bunker_hud.gd").CABIN_HINT
+	var text := _card(o, s, a, car)
+	check(text.contains(hint), "the cabin hint is on the card: %s" % text)
+	check(not text.contains("send it to the surface"), "never says the lift sends it to the surface: %s" % text)
+	check(hint.length() <= "Right-click the floor to move · A attack-move · S stop · H hold".length(), "one line that fits (%d)" % hint.length())
+	var floor: Dictionary = a.understrike_floors[2]
+	s.w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(car.id)], "order": "move",
+		"floor_id": int(floor.id), "target_x": 8.0, "target_y": 6.0})
+	s.w.step()
+	var order: Dictionary = car.get("uorder", {})
+	check(String(order.get("type", "")) == "move" and int(order.get("floor_id", -1)) == int(floor.id), "the right-click's order is a move it keeps: %s" % str(order))
+	check(Floor11.in_cabin(a, int(car.id)) and String(order.get("phase", "")) == "lift", "it rides on first, still in the cabin: %s" % str(order))
+	var plain: Dictionary = o._park(s.w, a, "a_old_tank", 0)
+	var t2 := _card(o, s, a, plain)
+	check(t2.contains("to send it to the surface") and not t2.contains(hint), "a parked vehicle keeps the surface hint: %s" % t2)

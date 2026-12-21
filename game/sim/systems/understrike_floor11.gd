@@ -502,6 +502,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var entrance: Dictionary = w.entities[int(cmd.building_id)]
 	_ensure_positions(entrance, w.sys_state.has("network13"))
+	SimWorld.Network13.Trips13.player_command(w, cmd)   # B-303 (orch round22): first, for every bunker floor order (G13 only)
 	if cmd.type == "understrike_auto_reinforce":
 		entrance.auto_reinforce = not bool(entrance.get("auto_reinforce", false))
 		if not bool(entrance.auto_reinforce):
@@ -553,8 +554,6 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 				slot += 1
 				unit.uorder = {"type": order, "floor_id": int(cmd.floor_id), "target": target + offset,
 					"path": [], "phase": "lift" if aboard else "plan"}
-		if net13:   # B-297 (orch round21): any player command ends G13's park wait for good (retry_parks never moves it again)
-			unit.erase(SimWorld.Network13.Trips13.PARK_WHY)
 		if aboard and unit.has("uorder"):   # B-277: its reason now goes on the order (Trips13._note_lift_block)
 			unit.erase(SimWorld.Network13.Trips13.CABIN_WHY)
 	U._track(w, entrance)

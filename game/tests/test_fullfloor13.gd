@@ -635,3 +635,36 @@ func test_b294_a_vehicle_driving_to_its_bay_gains_no_hp_until_parked() -> void:
 		var at := float(tank.hp)
 		w.run_ticks(30)
 		check(float(tank.hp) > at, "parked in the bay: repaired (%s -> %s)" % [at, tank.hp])
+
+
+## B-307 (dbg39): a vehicle in a full Workshop's repair queue drives into the bay that frees onto that bay itself (not the move order's group
+## offset, 1.2 tiles off): parked, it stands in a repair bay (AT_SPOT) and the Workshop repairs it.
+func test_b307_a_queued_vehicle_parks_in_the_freed_bay_itself_and_is_repaired() -> void:
+	var w := _world()
+	var e := _entrance(w)
+	if not check(not e.is_empty(), "a bunker site"):
+		return
+	var shop: Dictionary = e.understrike_floors[0]
+	shop.vehicles = []
+	shop.room.full13 = "workshop"
+	var four: Array = []
+	for i in 4:
+		four.append(_park(w, e, shop))
+	w.run_ticks(2)
+	var b3: Dictionary = e.understrike_floors[2]
+	var fifth := _park(w, e, b3)
+	fifth.hp = float(fifth.max_hp) * 0.5
+	w.run_ticks(2)
+	if not check(not FullFloor13.fits(shop, 1, e), "fixture: four bays taken"):
+		return
+	check_eq(FullFloor13.queue_repair(w, e, shop, fifth), 0, "fixture: the fifth queues, nobody ahead")
+	shop.vehicles.erase(four[1])
+	Understrike._track(w, e)
+	var used := _run_until(w, func(): return shop.vehicles.has(fifth) and not SimWorld.Network13.Trips13._moving(fifth), 4000)
+	if not check(used >= 0, "the fifth moves in and parks when bay 2 frees"):
+		return
+	var pts: Array = FullFloor13.bay_points(shop)
+	check(FullFloor13.in_repair_bay(shop, fifth), "it stands in a repair bay (at %s; bay 2 at %s)" % [str(fifth.ufp), str(pts[1] if pts.size() > 1 else "-")])
+	var at := float(fifth.hp)
+	w.run_ticks(30)
+	check(float(fifth.hp) > at, "parked there it is repaired (%s -> %s)" % [at, fifth.hp])

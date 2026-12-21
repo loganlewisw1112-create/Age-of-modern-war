@@ -194,9 +194,10 @@ func test_b299_a_cabin_vehicle_right_clicked_on_the_lift_or_stairs_is_never_an_i
 	for area in ["stairs", "lift"]:
 		got.clear()
 		v.hover_area = area
-		v._right_click()
+		v._right_click(Vector2(8.0, 6.0))   # dbg39: aimed at a floor cell (headless: no mouse), so a click that is no deploy reaches the order path
 		var types := got.map(func(c): return String(c.get("type", "")))
 		check(not types.has("understrike_deploy_infantry"), "never an infantry deploy (%s: %s)" % [area, str(types)])
+		check(types.size() > 0, "a command is given (%s: %s)" % [area, str(types)])
 		check(types.all(func(t): return t == "understrike_order"), "only the normal order path (%s: %s)" % [area, str(types)])
 	v.free()
 

@@ -233,6 +233,31 @@ static func _has_power(w: SimWorld, fid: int) -> bool:
 
 ## G13 (B-132, A54): a switched-off room or a floor in fit-out repairs nothing, counts no build time and is not the borer's workshop.
 ## Both keys exist only when G13 is on, so G13 off is unchanged.
+const REPAIR_NO_WORKSHOP := "Damaged: park it on a Workshop floor for repairs"
+const REPAIR_NOT_IN_BAY := "Repairs start once it parks in a repair bay"
+
+
+## B-305 (orch round22): why the sim gives `unit` on `floor` no repair this tick, "" when it does: the one gate of the repair loop
+## (_tick_operations) and of the unit card (bunker_hud), one short line. Read-only. `powered`: the bunker's power when the caller has it.
+static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, powered: Variant = null) -> String:
+	var room: Dictionary = floor.get("room", {})
+	if room.get("type") != "workshop":
+		return REPAIR_NO_WORKSHOP
+	if int(room.get("remaining_ticks", 0)) > 0:
+		return "No repairs: the Workshop is being built"
+	if not (bool(powered) if powered != null else bunker_has_power(w, entrance)):
+		return "No repairs: the bunker has no power"
+	if String(room.get("up13", {}).get("phase", "")) == "fit":
+		return "No repairs: the Workshop is being fitted out"
+	if _shut13(room):
+		return "No repairs: the Workshop is switched off"
+	if not sector_operational(floor):
+		return "No repairs: this floor is not secure"
+	if w.sys_state.has("network13") and not SimWorld.FullFloor13.in_repair_bay(floor, unit):
+		return REPAIR_NOT_IN_BAY
+	return ""
+
+
 static func _shut13(room: Dictionary) -> bool:
 	return bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
 
@@ -409,6 +434,7 @@ static func _remaining_ticks(w: SimWorld, job: Dictionary) -> int:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var id := int(cmd.building_id)
 	var entrance: Dictionary = w.entities[id]
+	SimWorld.Network13.Trips13.player_command(w, cmd)   # B-303 (orch round22): first, for every bunker command (G13 only)
 	if cmd.type == "understrike_emerge_vehicle":
 		var floor := _floor(entrance, int(cmd.floor_id))
 		var vehicles := _return_load(floor, int(cmd.get("vehicle_id", -1)))
@@ -1199,10 +1225,12 @@ static func _tick_operations(w: SimWorld) -> void:
 			var shut := _shut13(room)   # G13: a switched-off room, or one in fit-out (A54), does no work
 			if powered and not shut and building and sector_operational(floor):
 				room.remaining_ticks = maxi(0, int(room.remaining_ticks) - work_rate)
-			if powered and not shut and not building and room.get("type") == "workshop" and sector_operational(floor):
+			if room.get("type") == "workshop":
 				for unit in floor.get("vehicles", []):
-					if w.sys_state.has("network13") and not SimWorld.FullFloor13.in_repair_bay(floor, unit):
+					var why := repair_why(w, entrance, floor, unit, powered)   # B-305 (orch round22): the one repair gate; the unit card asks it too
+					if why == REPAIR_NOT_IN_BAY:
 						repairing = repairing or float(unit.hp) < float(unit.max_hp)   # B-294 (orch B-294.repair_gate): a full Workshop repairs a vehicle only once it is parked in a repair bay
+					if why != "":
 						continue
 					var priority := int(room.get("priority_vehicle", -1)) == int(unit.id)
 					var heal := repair_per_tick(unit, priority)

@@ -179,6 +179,7 @@ static func _validate_reopen(w: SimWorld, cmd: Dictionary, entrance: Dictionary)
 
 
 static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
+	SimWorld.Network13.Trips13.player_command(w, cmd)   # B-303 (orch round22): first, for every link command
 	var net := _net(w)
 	match String(cmd.type):
 		"network13_connect":
@@ -279,8 +280,7 @@ static func _send_home(w: SimWorld, portal_id: int, unit_id: int) -> void:
 	var unit := SimWorld.UnderstrikeFloor11.find_unit(entrance, unit_id)
 	if unit.is_empty() or not (floor.get("vehicles", []) as Array).has(unit):
 		return
-	unit.uorder = {"type": "move", "floor_id": int(floor.id), "target": SimWorld.Network13.Trips13._park_spot(entrance, floor, unit, w),
-		"path": [], "phase": "plan"}
+	SimWorld.Network13.Trips13._park_order(int(floor.id), unit, SimWorld.Network13.Trips13._park_spot(entrance, floor, unit, w))   # B-304: checked every tick
 	U._track(w, entrance)
 
 

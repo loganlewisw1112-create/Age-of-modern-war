@@ -2690,7 +2690,8 @@ func _finish_select(at: Vector2, additive: bool) -> void:
 	selection_changed.emit(selection.duplicate())
 
 
-func _right_click() -> void:
+## dbg39: `at` (a floor cell) aims the floor order without the mouse (a headless test of the view); by default the mouse aims it.
+func _right_click(at: Vector2 = Vector2.INF) -> void:
 	var floor := current_floor()
 	var sel := selected_units()
 	if floor.is_empty() or sel.is_empty():
@@ -2720,9 +2721,11 @@ func _right_click() -> void:
 	if not cmd.is_empty():
 		command_requested.emit(cmd)
 		return
-	if not is_inside_tree():
-		return   # no viewport, no mouse to aim the floor order at (a headless test of the view)
-	_order("move", cell_of((get_viewport().get_mouse_position() - position) / _scale))
+	if at == Vector2.INF:
+		if not is_inside_tree():
+			return   # no viewport, no mouse to aim the floor order at (a headless test of the view)
+		at = cell_of((get_viewport().get_mouse_position() - position) / _scale)
+	_order("move", at)
 
 
 ## Floor-map order for the whole selection (units on other floors route here through the stairs or the lift).

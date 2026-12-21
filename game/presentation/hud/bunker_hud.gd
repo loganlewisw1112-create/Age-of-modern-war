@@ -11,6 +11,8 @@ const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
+## dbg39: the card hint of a vehicle riding the lift cabin: its right-click (lift, stairs or floor) is a move order; it rides on, then drives there.
+const CABIN_HINT := "In the lift: right-click a spot to drive there after the ride"
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
@@ -261,9 +263,8 @@ func inspect(hud, w: SimWorld) -> void:
 		var depth := Floor11.floor_index(e, int(home.get("id", -1))) + 1
 		hud._insp_name.text = "%s  (B%d)" % [String(d.get("name", u.def)), depth]
 		var room: Dictionary = home.get("room", {})
-		var repairing: bool = (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp) \
-			and room.get("type", "") == "workshop" and int(room.get("remaining_ticks", 0)) == 0 \
-			and SimWorld.FullFloor13.in_repair_bay(home, u)   # B-300 (orch round21): Repairing only while the sim repairs it (B-294 gate); driving to its bay it says Moving
+		var repair_why := SimWorld.Understrike11.repair_why(w, e, home, u)   # B-305 (orch round22): the sim's own repair gate, "" when it repairs it this tick
+		var repairing: bool = (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp) and repair_why == ""   # B-300: driving to its bay it says Moving
 		var act := activity(w, e, u, repairing)
 		if not (repairing and (act == "Ready" or act.begins_with("Moving"))):   # B-294: one state line: under repair the card says Repairing below, never Ready or Moving as well
 			info += "
@@ -282,10 +283,13 @@ func inspect(hud, w: SimWorld) -> void:
 Repairing" + ("  (priority)" if int(room.get("priority_vehicle", -1)) == int(u.id) else "")
 			else:
 				info += "
-Damaged: park it on a Workshop floor for repairs"
+" + (repair_why if repair_why != "" else "Damaged: park it on a Workshop floor for repairs")   # B-305: why the sim does not repair it
 		info += "
 Right-click the floor to move · A attack-move · S stop · H hold"
-		info += "
+		if Floor11.in_cabin(e, int(u.id)) and Floor11.is_vehicle(e, u):   # dbg39: a cabin rider's right-click is a move order: it rides on, then drives there
+			info += "\n" + CABIN_HINT
+		else:
+			info += "
 Right-click the lift%s to send it to the surface" % (" or stairs" if not (home.get("vehicles", []) as Array).has(u) else "")
 		hud._insp_info.text = info
 		return

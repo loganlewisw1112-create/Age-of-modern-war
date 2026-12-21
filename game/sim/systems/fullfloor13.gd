@@ -250,6 +250,7 @@ static func _fill_error(w: SimWorld, entrance: Dictionary, floor: Dictionary, wo
 static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 	if validate(w, cmd, entrance) != "":
 		return
+	SimWorld.Network13.Trips13.player_command(w, cmd)   # B-303 (orch round22): every bunker command passes this
 	var floor := U._floor(entrance, int(cmd.floor_id))
 	var ev := {"owners": _owners(entrance), "building_id": int(entrance.id), "floor_id": int(floor.id)}
 	match _key(cmd):
@@ -401,6 +402,7 @@ static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> v
 				Floor11.apply_command(w, cmd)
 				if unit.has("uorder"):
 					unit.uorder.target = spot   # B-262: the bay itself, not the group offset
+					unit.uorder[SimWorld.Network13.Trips13.PARK_KEY] = true   # B-304 (orch round22): checked again once it is on that floor
 				break
 
 
@@ -852,6 +854,9 @@ static func _tick_queue(w: SimWorld, entrance: Dictionary, floor: Dictionary) ->
 			"floor_id": int(floor.id), "order": "move", "bunker_unit_ids": [int(unit.id)], "target_x": spot.x, "target_y": spot.y}
 		if Floor11.validate_command(w, cmd) == "":
 			Floor11.apply_command(w, cmd)
+			if unit.has("uorder"):
+				unit.uorder.target = spot   # B-307 (dbg39): the bay itself, not the group offset (as B-262 in _move_off)
+				unit.uorder[SimWorld.Network13.Trips13.PARK_KEY] = true   # B-304 (orch round22): checked again once it is on that floor
 			q.remove_at(i)
 		break
 	if q.is_empty():
