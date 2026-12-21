@@ -1169,11 +1169,13 @@ static func _step_blocker(hulls: Array, unit: Dictionary, order: Dictionary, lef
 ## B-238 / B-243: the least room a carrier's way may keep against the still hulls: 0 while its pose is clear (it never touches), else as deep as
 ## its pose already overlaps one (never deeper; B-243 _escape drives it out). The pose measured again along a leg (facing from the leg, not the
 ## stored one) differs by float noise, OVERLAP_EPS, which does not count as deeper.
+## B-270: the one "not deeper" rule, the same tolerance as _escape_run's (ESCAPE_EPS is OVERLAP_EPS): a way out _escape found is never
+## refused step by step when driven. A clear pose still keeps 0: no step into a hull it does not already overlap (A58).
 static func _room_floor(pose: float) -> float:
 	return pose - OVERLAP_EPS if pose < 0.0 else 0.0
 
 
-const OVERLAP_EPS := 0.000001   # B-243: tiles of float noise between a pose and the same pose measured along a leg (overlapped carriers only)
+const OVERLAP_EPS := 0.0001   # B-243 / B-270: tiles a pose may read deeper by rounding alone (Vector2 is 32-bit; overlapped carriers only)
 
 
 ## B-219: `target` when the hull of `unit` there is clear of every still vehicle on `floor`, else the first bay of the floor that is, else `target`.
@@ -1252,18 +1254,53 @@ const WAIT_LIFT_TAIL := " covers the lift landing."
 
 
 ## B-237: remembers (or forgets) on the carrier's trip which vehicle covers its landing, for the reason lift_wait says.
+## B-271 (orch ruling): every carrier held in the cabin, trip or not, also says it on its order (wait13, the trip lift wait's words), and
+## stops saying it when it steps off.
 static func _note_lift_block(w: SimWorld, floor: Dictionary, unit: Dictionary, riders: Array, held: bool) -> void:
-	var trip: Dictionary = _net(w).trips.get(int((unit.get("uorder", {}) as Dictionary).get("net13_trip", -1)), {})
-	if trip.is_empty():
-		return
+	var order: Dictionary = unit.get("uorder", {})
+	var trip: Dictionary = _net(w).trips.get(int(order.get("net13_trip", -1)), {})
 	if not held:
 		trip.erase("lift_block13")
+		if _waits_lift(String(order.get("wait13", ""))):
+			order.erase("wait13")
 		return
 	var all := _hulls(floor, unit)   # B-243: the same hulls lift_landing keeps clear of
 	for r in riders:
 		if int(r.id) != int(unit.id):
 			all.append(r)
-	trip.lift_block13 = _blocker_name([Floor11._landing(unit, "lift")], all, unit)
+	var name := _blocker_name([Floor11._landing(unit, "lift")], all, unit)
+	if not trip.is_empty():
+		trip.lift_block13 = name
+	if unit.has("uorder"):
+		order.wait13 = "Waiting: a parked %s%s" % [name, WAIT_LIFT_TAIL]
+
+
+const WAIT_CABIN := "Waiting: the %s waits in the lift: a parked %s covers B%d's lift landing."   # B-271: lift users queued behind a held carrier (FullFloor13._move_words' words)
+const WAIT_CABIN_MARK := " waits in the lift: a parked "
+
+
+## B-271 (orch ruling): while a carrier waits in the cabin at `dest` (`held`, its ids; a parked hull covers its landing), every lift user queued
+## behind it says why on its order (wait13); with none held it clears those words. Floor11._tick_transfer calls it at the landing (G13 only).
+static func cabin_wait(w: SimWorld, entrance: Dictionary, dest: Dictionary, held: Array) -> void:
+	var words := ""
+	if not held.is_empty():
+		var car := Floor11.find_unit(entrance, int(held[0]))
+		words = WAIT_CABIN % [String(_def(car).get("name", car.get("def", "carrier"))), _blocker_name([Floor11._landing(car, "lift")], _hulls(dest, car), car), Floor11.floor_index(entrance, int(dest.id)) + 1]
+	for q in entrance.get("understrike_transfer_queue", []):
+		var u := Floor11.find_unit(entrance, int(q.id))
+		if not u.has("uorder"):
+			continue
+		if words != "":
+			u.uorder.wait13 = words
+		elif String(u.uorder.get("wait13", "")).contains(WAIT_CABIN_MARK):
+			u.uorder.erase("wait13")
+
+
+## B-271 (orch ruling): true when a carrier held in the cabin for floor `to` has a new plain order (the player's) to another floor: it leaves
+## the cabin where it boarded and that order is obeyed.
+static func leaves_cabin(unit: Dictionary, to: int) -> bool:
+	var order: Dictionary = unit.get("uorder", {})
+	return order.has("floor_id") and int(order.floor_id) != to and not order.has("net13_trip")
 
 
 static func _waits_lift(reason: String) -> bool:
@@ -1636,7 +1673,7 @@ static func _portal_words(kind: String) -> String:
 
 ## Gives the order to drive to the eye now, or keeps the vehicle where it stands (queued) until the hall is clear of the drives it would touch.
 static func _start_or_queue(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit: Dictionary) -> void:
-	Floor11._ensure_positions(entrance)   # a vehicle parked this tick has no place yet
+	Floor11._ensure_positions(entrance, true)   # a vehicle parked this tick has no place yet (B-272: G13's bays, B-251)
 	var block := _drive_block(w, trip, entrance, unit)
 	if block == "":
 		trip.erase("queued")
@@ -2029,7 +2066,7 @@ static func _prepare_mouth(w: SimWorld, trip: Dictionary, end: int) -> void:
 	var entrance: Dictionary = {} if portal.is_empty() else w.entities.get(int(portal.bunker), {})
 	if entrance.is_empty() or (trip.get("unit", {}) as Dictionary).is_empty():
 		return
-	Floor11._ensure_positions(entrance)
+	Floor11._ensure_positions(entrance, true)   # B-272: G13's bays (B-251)
 	var floor := U._floor(entrance, int(portal.floor_id))
 	if int(entrance.owner) != int(trip.owner) or _floor_closed(floor):
 		return
@@ -2638,7 +2675,7 @@ static func _escape_order(trip: Dictionary, floor: Dictionary, at: Vector2) -> D
 const ESCAPE_HEADINGS := 16   # B-243: headings an overlapped carrier tries to drive out along
 const ESCAPE_REACH := 4.0   # B-243: tiles it looks along each one for a clear pose
 const ESCAPE_STEP := 0.05   # B-243: tiles between the poses an escape leg is checked at (finer than a tick's drive)
-const ESCAPE_EPS := 0.0001   # B-261: tiles a pose may read deeper by rounding alone (Vector2 is 32-bit: a leg at a steady overlap is not deeper)
+const ESCAPE_EPS := OVERLAP_EPS   # B-261 / B-270: a leg at a steady overlap is not deeper; one tolerance with the step check (_room_floor)
 
 
 ## B-238: everything a blocked search reads, to compare exactly (no hash, so no collision): the carrier's hull and pose, the way asked for, the

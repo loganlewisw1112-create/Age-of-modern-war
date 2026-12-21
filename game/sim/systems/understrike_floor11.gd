@@ -994,6 +994,7 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 		spots = SimWorld.Network13.Trips13.lift_spots(w, entrance, dest, t.unit_ids)
 	var held: Array = []
 	var stranded := 0
+	var back := 0   # B-271 (G13 only): held carriers re-ordered to another floor, out of the cabin where they boarded
 	for id in t.unit_ids:
 		var unit := find_unit(entrance, int(id))
 		var src := floor_of(entrance, unit)
@@ -1002,6 +1003,11 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 		if spots.has(int(id)):
 			var spot: Vector2 = spots[int(id)]
 			SimWorld.Network13.Trips13.lift_wait(w, unit, spot == Vector2.INF)
+			if spot == Vector2.INF and SimWorld.Network13.Trips13.leaves_cabin(unit, int(t.to)):   # B-271: re-ordered to another floor
+				unit.uorder.erase("wait13")
+				unit.uorder.phase = "plan"   # it stays where it boarded and plans the new order from there
+				back += 1
+				continue
 			if spot == Vector2.INF:
 				held.append(int(id))
 				continue
@@ -1022,13 +1028,17 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			order.phase = "plan"   # units keep their orders and re-plan from where they were set down
 			if is_vehicle(entrance, unit) and int(order.get("floor_id", dest.id)) != int(dest.id):
 				stranded += 1
-	var count := (t.unit_ids as Array).size() - held.size()
+	if net13 and not dest.is_empty():   # B-271: lift users queued behind a held carrier say why (cleared once none is held)
+		SimWorld.Network13.Trips13.cabin_wait(w, entrance, dest, held)
+	var count := (t.unit_ids as Array).size() - held.size() - back
 	if not held.is_empty():   # B-235: the held carriers stay in the cabin at the landing; the next tick tries them again
 		t.unit_ids = held
 		if count == 0:
 			return
 	else:
 		entrance.erase("understrike_transfer")
+		if back > 0 and count == 0:
+			return   # B-271: only re-ordered carriers left the cabin; nothing arrived
 	if bool(t.get("reserve", false)):
 		w.emit("UnderstrikeLiftEmergency", {"building_id": entrance.id, "floor_id": int(t.to),
 			"count": count, "stranded": stranded})

@@ -415,18 +415,34 @@ static func _move_spot(entrance: Dictionary, dest: Dictionary, unit: Dictionary)
 	for b in range(0, taken.size() - size + 1):
 		if _first_run(taken.slice(b, b + size), size) != 0:
 			continue
-		var spot := Vector2.ZERO
-		for k in size:
-			spot += points[b + k] as Vector2
-		spot /= float(size)
+		var spot := _run_spot(points, b, size)
 		if not SimWorld.Network13.Trips13.on_landing(unit, spot):
 			return spot
 	for work in dest.get("works", []):
 		if String(work.kind) == "wing" and String(work.template) == "workshop" and String(work.state) == "done":
 			var spot := Vector2(Works.rect_of(work).position) + (Works.TEMPLATES.workshop.bay as Vector2)
-			if not SimWorld.Network13.Trips13.on_landing(unit, spot):
+			if not SimWorld.Network13.Trips13.on_landing(unit, spot) and not _sent_to(entrance, dest, spot):   # B-269: one vehicle a service bay
 				return spot
 	return Vector2.INF
+
+
+## The centre of the `size` bays from bay `b` of `points` (a 2-bay vehicle stands across both).
+static func _run_spot(points: Array, b: int, size: int) -> Vector2:
+	var spot := Vector2.ZERO
+	for k in size:
+		spot += points[b + k] as Vector2
+	return spot / float(size)
+
+
+## B-269: true when a vehicle of this bunker on another floor is already ordered to `spot` on `dest` (one moved off earlier, this pass too).
+static func _sent_to(entrance: Dictionary, dest: Dictionary, spot: Vector2) -> bool:
+	for other in entrance.understrike_floors:
+		for unit in other.get("vehicles", []):
+			var order: Dictionary = unit.get("uorder", {})
+			if other != dest and int(order.get("floor_id", -1)) == int(dest.id) and order.get("target") is Vector2 \
+					and (order.target as Vector2).is_equal_approx(spot):
+				return true
+	return false
 
 
 ## The fit-out's wait line while vehicles are still parked on its floor. B-262 (orch ruling): a carrier moved off that waits in the lift
@@ -568,18 +584,33 @@ static func _held(floor: Dictionary, entrance: Dictionary, skip: int) -> Array:
 		if int(id) != skip:
 			held.append(int(reserved[id]))
 	if not entrance.is_empty():
+		var points := bay_points(floor)
 		for other in entrance.understrike_floors:
 			if other == floor:
 				continue
 			for unit in other.get("vehicles", []):
 				if int(unit.get("uorder", {}).get("floor_id", -1)) == int(floor.id):
-					held.append(_size(unit))
+					var b := _given_run(points, taken, _size(unit), unit.uorder.get("target"))
+					if b >= 0:   # B-269: one sent to a bay (_move_off) holds the bay it was given, not the first free run
+						_mark(taken, b, _size(unit))
+					else:
+						held.append(_size(unit))
 	for n in held:
 		var b := _first_run(taken, n)
 		if b < 0:
 			return []
 		_mark(taken, b, n)
 	return taken
+
+
+## B-269: the first bay of the free run of `size` bays whose centre is `target` (where _move_off sent a vehicle), or -1.
+static func _given_run(points: Array, taken: Array, size: int, target: Variant) -> int:
+	if not target is Vector2:
+		return -1
+	for b in range(0, mini(taken.size(), points.size()) - size + 1):
+		if _first_run(taken.slice(b, b + size), size) == 0 and _run_spot(points, b, size).is_equal_approx(target):
+			return b
+	return -1
 
 
 ## The lift's unloading check (understrike11 lift arrival): G12 counts one bay a unit; a full floor fits each unit's bays in turn.
