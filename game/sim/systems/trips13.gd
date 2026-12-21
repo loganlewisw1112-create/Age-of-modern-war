@@ -1053,17 +1053,67 @@ static func _way_imminent(floor: Dictionary, unit: Dictionary, order: Dictionary
 ## B-242: it also says why (_note_step_block), so every drive stage shows the wait, not only those with a trips spoil check.
 static func step_blocked(w: SimWorld, floor: Dictionary, unit: Dictionary, order: Dictionary, speed: float) -> bool:
 	order.erase("stood13")   # B-247: decided again at every step
-	if not carrier_order(w, unit) or (order.get("path", []) as Array).is_empty() or not unit.has("ufp"):
+	var plain := plain_carrier(unit, order)   # B-263: a carrier with no trip under a plain order
+	if plain:
+		order.erase("wait13")   # decided again at every step, as stood13
+	if not (plain or carrier_order(w, unit)) or (order.get("path", []) as Array).is_empty() or not unit.has("ufp"):
 		return false
 	var v := _step_blocker(_hulls(floor, unit), unit, order, speed)   # B-255 (A58.moving): every hull, a driving one too
 	if v.is_empty():
 		return false
+	if plain and not _moving(v) and _replan_plain(w, floor, unit, order):   # B-263: a way round the still hulls to the same end spot (A58.moving: planning uses standing hulls)
+		v = _step_blocker(_hulls(floor, unit), unit, order, speed)
+		if v.is_empty():
+			return false
 	order.stood13 = true   # B-247: it stands this tick; others see its hull as still (_moving)
 	_note_step_block(w, unit, order, v)
 	return true
 
 
 const WAIT_PASSING := "Waiting: a %s is passing."   # B-255 (A58.moving): a driving vehicle right ahead; the carrier stands and looks again
+const WAIT_PLAIN_TAIL := " blocks its way."   # B-263: a carrier with no trip, under a plain order, stands for a parked hull
+
+
+## B-263 (orch carrier.g12move): true for a carrier with no trip driving under a plain move order (the player's own, or a G13 move-off).
+## It gets the A58 step check too; the order is kept (its type and end spot as given, not dropped) and its reason sits on the order (wait13).
+static func plain_carrier(unit: Dictionary, order: Dictionary) -> bool:
+	return not order.has("net13_trip") and String(order.get("type", "")) in MOVING_ORDERS and is_carrier(unit)
+
+
+## B-263: a plain carrier order (the player's own, or a fit-out's move-off, FullFloor13._move_off) whose carrier a still hull stands in front of
+## gets a way round the still hulls to the end of its path, as a trip's drive does (the hull corners, then the long way round past them), looked
+## for at most once every ROUTE_RETRY ticks; its type and end spot stay as given (s2-dbg29, need b263.b235). None that ends clear: it stands with its
+## reason and looks again. True when a way was found: order.path is then that way.
+static func _replan_plain(w: SimWorld, floor: Dictionary, unit: Dictionary, order: Dictionary) -> bool:
+	if w.tick < int(order.get("replan13", -1)):
+		return false
+	order.replan13 = w.tick + ROUTE_RETRY
+	var path: Array = order.path
+	var from: Vector2 = unit.ufp
+	var target: Vector2 = path[path.size() - 1]
+	var still := _still(floor, unit)
+	var g := Floor11._grid(floor)
+	var lk := Floor11.locked(floor)
+	var side := 0.5 * float(_bays(unit)) + 0.1   # as _clear_way_run
+	var nodes: Array = [from, target]
+	for p in _hull_nodes(unit, still, true):
+		if Floor11._enter(g, Vector2i(floori(p.x), floori(p.y)), true):
+			nodes.append(p)
+	var legs := {}
+	var start := minf(0.0, _hull_room([from], still, unit))
+	var found := _search(nodes, legs, g, lk, still, unit, side, _hull_room([from] + path, still, unit), true)
+	if float(found.best) < start:
+		var turns := _detour_nodes(g, lk, from, target, still, unit)
+		if not turns.is_empty():
+			nodes.append_array(turns)
+			found = _search(nodes, legs, g, lk, still, unit, side, float(found.best), true)
+	if float(found.best) < start or (found.way as Array).is_empty():
+		return false
+	var pts: Array = []
+	for i in (found.way as Array).slice(1):
+		pts.append(nodes[i])
+	order.path = pts
+	return true
 
 
 ## B-242 (A58): the carrier stands this tick for hull `v` right ahead: its trip says "Waiting: a parked <name> ..." (the tail follows the drive:
@@ -1071,11 +1121,14 @@ const WAIT_PASSING := "Waiting: a %s is passing."   # B-255 (A58.moving): a driv
 ## this same tick does not clear the wait (_clear_wait); the tick after a free step it does.
 ## B-255 (A58.moving): `v` driving: "Waiting: a <name> is passing." B-252: an escape13 order on the lift drive (trip.lift13) has the lift tail.
 static func _note_step_block(w: SimWorld, unit: Dictionary, order: Dictionary, v: Dictionary) -> void:
+	var name := String(_def(v).get("name", v.get("def", "vehicle")))
+	if not order.has("net13_trip"):   # B-263: no trip; it says why on its order, and stands until the step is clear
+		order.wait13 = WAIT_PASSING % name if _moving(v) else "Waiting: a parked %s%s" % [name, WAIT_PLAIN_TAIL]
+		return
 	var trip: Dictionary = _net(w).trips.get(int(order.net13_trip), {})
 	if trip.is_empty():
 		return
 	trip.step_block13 = w.tick
-	var name := String(_def(v).get("name", v.get("def", "vehicle")))
 	if _moving(v):
 		_say(w, trip, WAIT_PASSING % name)
 		return
@@ -2682,6 +2735,17 @@ static func _drive_nodes(w: SimWorld, floor: Dictionary, g: Dictionary, unit: Di
 	for depth in [-0.6, 0.0, 0.6]:
 		for s in spots:
 			cand.append(Vector2(s, depth) if out.y > 0.5 else Vector2(depth, s))
+	cand.append_array(_hull_nodes(unit, still, obb))
+	var nodes: Array = [from, target]
+	for p in cand:
+		if Floor11._enter(g, Vector2i(floori(p.x), floori(p.y)), true):
+			nodes.append(p)
+	return nodes
+
+
+## The way-round points of `still` for `unit` (no portal door: B-263 uses them alone): hull corners when `obb`, else rings.
+static func _hull_nodes(unit: Dictionary, still: Array, obb: bool) -> Array:
+	var cand: Array = []
 	for v in still:
 		if obb:   # B-219: the corners and side middles of the hull grown by a margin: tight ones for a way squeezed along it, the unit's own reach for any heading
 			var reach := _hull_half(unit).length()
@@ -2697,11 +2761,7 @@ static func _drive_nodes(w: SimWorld, floor: Dictionary, g: Dictionary, unit: Di
 			var rad := need / cos(PI / RING_POINTS) + float(extra)
 			for i in RING_POINTS:
 				cand.append((v.ufp as Vector2) + Vector2.from_angle(TAU * i / RING_POINTS) * rad)
-	var nodes: Array = [from, target]
-	for p in cand:
-		if Floor11._enter(g, Vector2i(floori(p.x), floori(p.y)), true):
-			nodes.append(p)
-	return nodes
+	return cand
 
 
 ## The least room of the straight leg between nodes i and j (cached in `legs`); -INF when the floor does not allow it.

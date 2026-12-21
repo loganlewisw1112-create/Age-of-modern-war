@@ -864,7 +864,7 @@ func _chamber_run(def: String, gap: int, third := false, cancel_at := -1, x0 := 
 		w.step()
 		ticks = i
 		if i == 0:
-			home_pos = big.get("ufp", Vector2(-99, -99))
+			home_pos = ((Floor11.BAYS[0] as Vector2) + (Floor11.BAYS[1] as Vector2)) * 0.5 if Trips13._bays(big) >= 2 else big.get("ufp", Vector2(-99, -99))   # B-260: a two-bay vehicle goes home centred across both bays
 		for e in Network13.count_check(w):
 			errors.append(e)
 		var trips: Dictionary = w.sys_state.network13.trips
@@ -1453,7 +1453,7 @@ func _idle_in_chamber(def: String) -> void:
 	var idle := Understrike.park_practice_vehicle(w, s.a, fa, def)
 	var ifv_b := Understrike.park_practice_vehicle(w, s.b, s.b.understrike_floors[1], "ifv")
 	w.step()
-	var home: Vector2 = idle.ufp
+	var home: Vector2 = ((Floor11.BAYS[0] as Vector2) + (Floor11.BAYS[1] as Vector2)) * 0.5 if Trips13._bays(idle) >= 2 else idle.ufp   # B-260: centred across both bays
 	idle.ufp = Links13.eye(w, int(s.pa)) + Vector2(0, 2.0)
 	w.submit(_send(w, s.b, ifv_b, s.a))
 	var events: Array = []

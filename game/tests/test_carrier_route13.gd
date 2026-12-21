@@ -2029,3 +2029,149 @@ func test_b254_a_player_order_ends_the_hold_on_the_lift_drive() -> void:
 		w.step()
 	check(not trip.has("lift13"), "the player's order ends the hold")
 	check(not w.sys_state.network13.trips.has(int(trip.id)), "and the trip (%s)" % String(trip.get("reason", "")))
+
+
+# ---------------------------------------------------------------- B-263 (orch carrier.g12move): a carrier with no trip under a plain order
+## The hull a step of `car` on floor `floor_id` brought it into, from pose `was`/`face`, measured against where each vehicle stands after that
+## same tick (a vehicle that drove into it is G12 movement, not counted): "" when the gap after the step is not below the gap standing would
+## have kept, nor below 0.
+func _own_step_into(a: Dictionary, car: Dictionary, was: Vector2, face: float, floor_id: int) -> String:
+	if int(car.get("ufloor", -1)) != floor_id or car.get("ufp", was) == was:
+		return ""
+	var ghost := car.duplicate()
+	ghost.ufp = was
+	ghost.ufacing = face
+	for v in Trips13._hulls(Understrike._floor(a, floor_id), car):
+		var after := Trips13._hull_room([car.ufp], [v], car)
+		var stay := Trips13._hull_room([was], [v], ghost)
+		if after < 0.0 and after < minf(stay, 0.0) - 0.0001:
+			return "%s gap %.3f (standing %.3f)" % [_name_of(v), after, stay]
+	return ""
+
+
+## dbg27's case: the fit-out moves the carrier off with a plain move order (no trip); after a clear set-down its first step went into the IFV
+## (gap -0.068 at t152). Every step it takes on the floor it is moved to keeps clear, and the order is kept to its bay.
+func test_b263_a_carrier_moved_off_by_a_fit_out_never_steps_into_a_hull_on_its_way_to_its_bay() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture: a carrier and an IFV"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.a
+	var car: Dictionary = s.car
+	var ifv: Dictionary = s.ifv
+	FullFloor13._move_off(w, a, s.src)
+	var dest := int(car.get("uorder", {}).get("floor_id", -1))
+	if not check(dest >= 0 and not car.uorder.has("net13_trip"), "fixture: the carrier is moved off by a plain order, no trip"):
+		return
+	var target: Vector2 = car.uorder.target
+	var bad: Array = []
+	var stood := 0
+	for i in 3000:
+		var was: Vector2 = car.get("ufp", Vector2.INF)
+		var face := float(car.get("ufacing", 0.0))
+		var on := int(car.get("ufloor", -1))
+		w.step()
+		if on == dest:
+			var hit := _own_step_into(a, car, was, face, dest)
+			if hit != "":
+				bad.append("t%d %s" % [w.tick, hit])
+		if String(car.get("uorder", {}).get("wait13", "")) != "":
+			stood += 1
+		if not car.has("uorder") and not ifv.has("uorder") and int(car.ufloor) == dest and not a.has("understrike_transfer"):
+			break
+	check_eq(bad, [], "the carrier's own steps never go into a hull")
+	check(not car.has("uorder") and car.ufp.distance_to(target) < 0.3, "its order was kept to its bay (at %s, bay %s, stood %d ticks, %s)" % [str(car.ufp),
+		str(target), stood, str(car.get("uorder", {}))])
+
+
+## A player's own move order for a carrier with no trip, onto a spot a parked IFV covers (no way there ends clear): the carrier stands short of it
+## with a named reason, its order kept (not dropped, its end spot as given), and drives on by itself once the IFV is moved out of its way.
+func test_b263_a_carrier_under_a_player_order_stands_for_a_hull_says_why_and_drives_on() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture: a carrier and an IFV"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.a
+	var car: Dictionary = s.car
+	var ifv: Dictionary = s.ifv
+	var floor_id := int(s.src.id)
+	ifv.ufp = Vector2(11.0, 6.0)
+	ifv.ufacing = 0.0
+	ifv.erase("uorder")
+	var target := Vector2(11.2, 6.0)   # G12 sets the end spot 1.2 tiles short, (10.0, 6.0): the carrier's hull there reaches into the IFV at (11, 6)
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(car.id)], "order": "move",
+		"floor_id": floor_id, "target_x": target.x, "target_y": target.y})
+	var bad: Array = []
+	var least := INF
+	var given: Variant = null   # the order as G12 keeps it (its group offset included)
+	for i in 400:
+		var was: Vector2 = car.ufp
+		var face := float(car.get("ufacing", 0.0))
+		w.step()
+		var hit := _own_step_into(a, car, was, face, floor_id)
+		if hit != "":
+			bad.append("t%d %s" % [w.tick, hit])
+		least = minf(least, Trips13._hull_room([car.ufp], [ifv], car))
+		if i == 0:
+			given = car.get("uorder", {}).get("target")
+	if not check(given != null and Trips13._hull_room([given], [ifv], car) < 0.0, "fixture: the IFV covers the end spot the player gave (%s)" % str(given)):
+		return
+	check_eq(bad, [], "the carrier's own steps never go into the IFV")
+	check(least >= 0.0, "its hull never touches the IFV (least gap %.3f)" % least)
+	var order: Dictionary = car.get("uorder", {})
+	if not check(String(order.get("type", "")) == "move" and given != null and order.get("target") == given and not order.has("net13_trip"),
+			"the player's order is kept as given (%s)" % str(order)):
+		return
+	check(car.ufp.x > ifv.ufp.x, "it stands short of the IFV (carrier %s)" % str(car.ufp))
+	check_eq(String(order.get("wait13", "")), "Waiting: a parked %s blocks its way." % _name_of(ifv), "it says why it stands, naming the vehicle")
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(ifv.id)], "order": "move",
+		"floor_id": floor_id, "target_x": 11.0, "target_y": 2.6})
+	for i in 1500:
+		w.step()
+		if not car.has("uorder"):
+			break
+	check(not car.has("uorder") and given != null and car.ufp.distance_to(given) < 0.3, "it drove on by itself to where the player sent it (%s, sent to %s)" % [str(car.ufp), str(given)])
+
+
+## B-263 (s2-dbg29, need b263.b235): a player's own move order for a carrier with no trip, straight through a parked IFV with room round it: the
+## carrier never steps into the IFV, goes round it to the end spot it was sent to (order type and end spot kept the whole way), and the IFV is
+## never moved.
+func test_b263_a_carrier_under_a_player_order_goes_round_a_parked_hull_to_its_end_spot() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture: a carrier and an IFV"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.a
+	var car: Dictionary = s.car
+	var ifv: Dictionary = s.ifv
+	var floor_id := int(s.src.id)
+	ifv.ufp = Vector2(11.0, 6.0)
+	ifv.ufacing = 0.0
+	ifv.erase("uorder")
+	var ifv_at: Vector2 = ifv.ufp
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(car.id)], "order": "move",
+		"floor_id": floor_id, "target_x": 6.5, "target_y": 6.0})
+	w.step()
+	var given: Variant = car.get("uorder", {}).get("target")
+	var bad: Array = []
+	var changed: Array = []
+	var least := INF
+	for i in 1500:
+		if not car.has("uorder"):
+			break
+		var order: Dictionary = car.uorder
+		if String(order.get("type", "")) != "move" or order.get("target") != given or order.has("net13_trip"):
+			changed.append("t%d %s" % [w.tick, str(order)])
+		var was: Vector2 = car.ufp
+		var face := float(car.get("ufacing", 0.0))
+		w.step()
+		var hit := _own_step_into(a, car, was, face, floor_id)
+		if hit != "":
+			bad.append("t%d %s" % [w.tick, hit])
+		least = minf(least, Trips13._hull_room([car.ufp], [ifv], car))
+	check(given != null, "fixture: the carrier took the player's order")
+	check_eq(bad, [], "the carrier's own steps never go into the IFV")
+	check(least >= 0.0, "its hull never touches the IFV (least gap %.3f)" % least)
+	check_eq(changed.slice(0, 2), [], "its order keeps its type and end spot the whole way")
+	check(not car.has("uorder") and given != null and car.ufp.distance_to(given) < 0.3, "it got round to where the player sent it (%s, sent to %s)" % [str(car.ufp), str(given)])
+	check_eq(ifv.ufp, ifv_at, "the IFV was never moved")
