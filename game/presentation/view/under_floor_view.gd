@@ -2687,14 +2687,15 @@ func _right_click() -> void:
 	var base := {"building_id": entrance_id, "issuer": fid, "floor_id": int(floor.id)}
 	var parked: Array = floor.get("vehicles", [])
 	var vehicles := on_floor.filter(func(u): return parked.has(u))
-	var infantry := on_floor.filter(func(u): return not parked.has(u))
+	var e := entrance()
+	var infantry := on_floor.filter(func(u): return not parked.has(u) and not Floor11.is_vehicle(e, u))   # B-299: a cabin rider is a vehicle, never infantry
 	var one := int(vehicles[0].id) if vehicles.size() == 1 else -1
 	var cmd := {}
 	match hover_area:
 		"lift":
 			if not vehicles.is_empty():
 				cmd = base.merged({"type": "understrike_lift", "up": true, "vehicle_id": one})
-			elif not infantry.is_empty():
+			elif not infantry.is_empty() and infantry.size() == on_floor.size():   # B-299 (orch round21): a vehicle selected (a cabin rider too): never an infantry deploy
 				cmd = base.merged({"type": "understrike_deploy_infantry"})
 		"stairs":
 			if not infantry.is_empty() and infantry.size() == on_floor.size():
@@ -2705,6 +2706,8 @@ func _right_click() -> void:
 	if not cmd.is_empty():
 		command_requested.emit(cmd)
 		return
+	if not is_inside_tree():
+		return   # no viewport, no mouse to aim the floor order at (a headless test of the view)
 	_order("move", cell_of((get_viewport().get_mouse_position() - position) / _scale))
 
 

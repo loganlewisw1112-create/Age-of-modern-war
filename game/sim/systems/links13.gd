@@ -243,6 +243,7 @@ static func _send_to_eye(w: SimWorld, entrance: Dictionary, portal_id: int, unit
 	var floor_id := int(_net(w).portals[portal_id].floor_id)
 	var goal := eye(w, portal_id)
 	unit.uorder = {"type": "move", "floor_id": floor_id, "target": goal, "path": [], "phase": "plan", job: link_id}
+	unit.erase(SimWorld.Network13.Trips13.PARK_WHY)   # B-297 (orch round21): a player's bore or line order ends G13's park wait for good
 	var path := _eye_path(w, entrance, portal_id, unit)
 	if not path.is_empty():
 		unit.uorder.path = path

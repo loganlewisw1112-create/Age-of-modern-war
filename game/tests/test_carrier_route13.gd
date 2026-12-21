@@ -2871,7 +2871,11 @@ func test_b278_a_non_carrier_re_ordered_in_the_cabin_is_set_down_the_g12_way() -
 		w.step()
 	check(not _in_cabin(a, y) and Floor11.floor_of(a, y) == s.dest, "then it is set down at the landing the G12 way (floor %d)" % int(Floor11.floor_of(a, y).get("id", -1)))
 	check(int(y.get("uorder", {}).get("floor_id", -1)) == int(s.other.id), "and keeps its order to the other floor")
-	check(Floor11.floor_of(a, s.car) == s.dest or _in_cabin(a, s.car), "the held carrier lands there too or still waits")
+	# B-278 (reva37 cosmetic, tightened): a held carrier lands only on a clear spot; else it waits in the cabin and says why
+	if _in_cabin(a, s.car):
+		check(String(s.car.get("uorder", {}).get("wait13", s.car.get(Trips13.CABIN_WHY, ""))).ends_with(Trips13.WAIT_LIFT_TAIL), "the held carrier still waits in the cabin and says why")
+	else:
+		check(Floor11.floor_of(a, s.car) == s.dest and Trips13._hull_room([s.car.ufp], Trips13._hulls(s.dest, s.car, w), s.car) >= 0.0, "or it landed there on a spot clear of every hull")
 
 
 ## B-280 (s2-dbg32, mutant MF280): a vehicle on the floor under a plain order, driving to a bay (no trip, no hold), keeps that bay.
@@ -3418,3 +3422,147 @@ func test_dbg36_a_hull_driving_off_a_spot_leaves_it_clear_a_still_one_does_not()
 	check(Trips13._spot_clear(f, x, spot, w), "the same hull driving off it: clear")
 	ifv.uorder = {"type": "hold"}
 	check(not Trips13._spot_clear(f, x, spot, w), "on Hold it stays: not clear")
+
+
+## B-297 (orch round21, reva37 P1): a vehicle G13 once left waiting for a spot (PARK_WHY), then moved by the player to a free point, stays
+## where the player put it when a bay frees later: the player's command ended G13's park wait for good.
+func test_b297_a_player_move_ends_the_park_wait_for_good() -> void:
+	var s := _b297_waiter(909991)
+	if s.is_empty():
+		return
+	var w: SimWorld = s.w
+	var x: Dictionary = s.x
+	_player_order(w, s.a, x, "move", s.src, Floor11.LIFT_LANDING + Vector2(0.0, 3.0))
+	for i in 300:
+		w.step()
+		if not x.has("uorder"):
+			break
+	check(not x.has(Trips13.PARK_WHY), "the player's order cleared the park wait")
+	var at: Vector2 = x.ufp
+	(s.src.vehicles as Array).erase(s.car)   # a bay frees
+	w.run_ticks(300)
+	check((x.ufp as Vector2).distance_to(at) < 0.05, "it stays where the player sent it (moved %.2f)" % (x.ufp as Vector2).distance_to(at))
+
+
+## B-297 (reva37 P1s): the same after a player Stop.
+func test_b297_a_player_stop_ends_the_park_wait_for_good() -> void:
+	var s := _b297_waiter(909992)
+	if s.is_empty():
+		return
+	var w: SimWorld = s.w
+	var x: Dictionary = s.x
+	x.uorder = {"type": "move", "floor_id": int(s.src.id), "target": x.ufp, "path": [], "phase": "plan"}
+	_player_order(w, s.a, x, "stop", s.src)
+	w.run_ticks(5)
+	check(not x.has(Trips13.PARK_WHY), "Stop cleared the park wait")
+	var at: Vector2 = x.ufp
+	(s.src.vehicles as Array).erase(s.car)
+	w.run_ticks(300)
+	check((x.ufp as Vector2).distance_to(at) < 0.05, "after Stop it stays (moved %.2f)" % (x.ufp as Vector2).distance_to(at))
+
+
+## B-297: a probe or query never writes the park wait on a unit (_park_try, _way_spot), so an idle vehicle that was only asked about is
+## never driven off later by retry_parks.
+func test_b297_a_park_query_writes_nothing_on_the_unit() -> void:
+	var s := _b297_waiter(909993)
+	if s.is_empty():
+		return
+	var x: Dictionary = s.x
+	x.erase(Trips13.PARK_WHY)
+	check(Trips13._park_try(s.a, s.src, x, s.w) == Vector2.INF, "fixture: it has no clear spot")
+	check(not x.has(Trips13.PARK_WHY), "_park_try wrote nothing")
+	Trips13._way_spot(s.a, s.src, x, Trips13._hulls(s.src, x, s.w), [Floor11.LIFT_LANDING], s.car, s.w)
+	check(not x.has(Trips13.PARK_WHY), "_way_spot wrote nothing")
+	var at: Vector2 = x.ufp
+	(s.src.vehicles as Array).erase(s.car)
+	s.w.run_ticks(300)
+	check((x.ufp as Vector2).distance_to(at) < 0.05, "never asked to park, it is never driven off (moved %.2f)" % (x.ufp as Vector2).distance_to(at))
+
+
+## _b262 plus a second IFV `x` standing below the lift landing that G13 left waiting for a spot (PARK_WHY set by _park_spot).
+func _b297_waiter(id: int) -> Dictionary:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture"):
+		return {}
+	var f: Dictionary = s.src
+	var x: Dictionary = (s.ifv as Dictionary).duplicate(true)
+	x.id = id
+	x.ufloor = int(f.id)
+	x.ufp = Floor11.LIFT_LANDING + Vector2(0.0, 2.0)
+	x.erase("uorder")
+	f.vehicles.append(x)
+	Trips13._park_spot(s.a, f, x, s.w)
+	if not check(x.has(Trips13.PARK_WHY), "fixture: G13 left it waiting (PARK_WHY)"):
+		return {}
+	s.x = x
+	return s
+
+
+## B-298 (orch round21): a real trip. The IFV is sent to the other bunker and drives off its bay; a vehicle G13 parks (PARK_KEY) is
+## promised that spot. The player stops the IFV in its bay: the spot is not free any more (phase alone never frees it), the parker checks
+## again, stops short and waits with a reason; never two vehicles on one spot.
+func test_b298_a_parker_promised_a_leaving_vehicles_spot_waits_when_the_leaver_stops() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.a
+	var f: Dictionary = s.src
+	var ifv: Dictionary = s.ifv
+	var ids: Array = w.sys_state.network13.bunkers.keys()
+	ids.sort()
+	ifv.erase("uorder")
+	var spot: Vector2 = ifv.ufp
+	w.submit({"type": "network13_send_vehicle", "issuer": 0, "building_id": int(a.id), "vehicle_id": int(ifv.id), "to_bunker": int(ids[1])})
+	var trip := {}
+	for i in 60:
+		w.step()
+		trip = Network13.trip_of(w, int(ifv.id))
+		if not trip.is_empty() and Trips13._drives_off(ifv):
+			break
+	if not check(not trip.is_empty() and Trips13._drives_off(ifv), "fixture: a real trip; the IFV drives off its bay (phase %s)" % trip.get("phase", "-")):
+		return
+	var x: Dictionary = (ifv as Dictionary).duplicate(true)
+	x.id = 909995
+	x.ufp = Floor11.LIFT_LANDING + Vector2(0.0, 2.0)
+	x.ufacing = Trips13.PARKED_FACING
+	x.uorder = {"type": "move", "floor_id": int(f.id), "target": spot, "path": [], "phase": "plan", Trips13.PARK_KEY: true}
+	f.vehicles.append(x)
+	check(Trips13._spot_clear(f, x, spot, w), "promised: the IFV is driving off that spot")
+	_player_order(w, a, ifv, "stop", f)
+	w.step()
+	var phase := String(Network13.trip_of(w, int(ifv.id)).get("phase", "none"))
+	print("B298 after Stop: trip phase=", phase, " ifv at ", ifv.ufp, " (bay ", spot, ")")
+	check(not Trips13._spot_clear(f, x, ifv.ufp, w), "the stopped IFV's spot is not free (trip phase %s)" % phase)
+	var worst := INF
+	for i in 300:
+		w.step()
+		worst = minf(worst, Trips13._box_gap(x.ufp, float(x.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(x), ifv.ufp,
+			float(ifv.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(ifv)))
+	check(worst >= 0.0, "the parker never drives into the stopped IFV (worst gap %.2f)" % worst)
+	check((x.ufp as Vector2).distance_to(spot) > 0.5, "it never took the IFV's spot")
+	check(x.has(Trips13.PARK_WHY) or (x.get("uorder", {}).get("target", spot) as Vector2).distance_to(spot) > 0.5, "it waits saying why, or parks elsewhere")
+
+
+## B-298: a vehicle standing still in its bay on a real trip that has not left (queued, held, at the portal) still covers that bay.
+func test_b298_a_standing_trip_vehicle_still_covers_its_bay() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.a
+	var f: Dictionary = s.src
+	var ifv: Dictionary = s.ifv
+	var ids: Array = w.sys_state.network13.bunkers.keys()
+	ids.sort()
+	ifv.erase("uorder")
+	w.submit({"type": "network13_send_vehicle", "issuer": 0, "building_id": int(a.id), "vehicle_id": int(ifv.id), "to_bunker": int(ids[1])})
+	w.step()
+	var trip: Dictionary = Network13.trip_of(w, int(ifv.id))
+	if not check(not trip.is_empty() and String(trip.phase) in ["to_portal", "at_portal", "held"], "fixture: a real trip that has not left (%s)" % trip.get("phase", "-")):
+		return
+	ifv.uorder = {"type": "hold"}   # it stands in its bay, its trip still on the books (as a queued or held one does)
+	var x: Dictionary = (ifv as Dictionary).duplicate(true)
+	x.id = 909996
+	x.erase("uorder")
+	check(not Trips13._spot_clear(f, x, ifv.ufp, w), "its bay is not free while its hull stands there (trip phase %s)" % trip.phase)

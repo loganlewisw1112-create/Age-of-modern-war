@@ -262,7 +262,8 @@ func inspect(hud, w: SimWorld) -> void:
 		hud._insp_name.text = "%s  (B%d)" % [String(d.get("name", u.def)), depth]
 		var room: Dictionary = home.get("room", {})
 		var repairing: bool = (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp) \
-			and room.get("type", "") == "workshop" and int(room.get("remaining_ticks", 0)) == 0
+			and room.get("type", "") == "workshop" and int(room.get("remaining_ticks", 0)) == 0 \
+			and SimWorld.FullFloor13.in_repair_bay(home, u)   # B-300 (orch round21): Repairing only while the sim repairs it (B-294 gate); driving to its bay it says Moving
 		var act := activity(w, e, u, repairing)
 		if not (repairing and (act == "Ready" or act.begins_with("Moving"))):   # B-294: one state line: under repair the card says Repairing below, never Ready or Moving as well
 			info += "

@@ -124,18 +124,26 @@ func test_b294_card_shows_one_state_line_when_repairing() -> void:
 	u.hp = 10
 	var home: Dictionary = Floor11.floor_of(a, u)
 	home.room = {"id": 6161, "type": "workshop", "full13": "workshop", "remaining_ticks": 0}
+	var pts: Array = SimWorld.FullFloor13.bay_points(home)
+	if not check(not pts.is_empty(), "fixture: the full Workshop has repair bays"):
+		f.v.free()
+		return
+	u.ufp = SimWorld.FullFloor13._run_spot(pts, 0, SimWorld.FullFloor13._size(u))   # parked in its repair bay
+	u.erase("uorder")
+	check(SimWorld.FullFloor13.in_repair_bay(home, u), "fixture: the sim repairs it there (B-294 gate)")
 	var hud: Object = f.o._hud(f.s.w, a, "floor", [u], Floor11.floor_index(a, int(home.id)))
 	hud.bunker.inspect(hud, f.s.w)
 	var lines: PackedStringArray = String(hud._insp_info.text).split("\n")
 	check(lines.has("Repairing"), "a vehicle under repair says Repairing")
 	check(not lines.has("Ready"), "and not Ready as well")
-	u.uorder = {"type": "move", "floor_id": int(home.id)}   # the real game card showed Moving to B1 over Repairing
-	check(BunkerHud.activity(f.s.w, a, u, false).begins_with("Moving"), "the fixture does give a Moving line without the repair")
+	# B-300 (orch round21): driving to its bay on a full Workshop the sim gives it no hp: its Moving line, never Repairing
+	u.uorder = {"type": "move", "floor_id": int(home.id), "target": (u.ufp as Vector2) + Vector2(0.0, 3.0), "path": [], "phase": "plan"}
+	check(not SimWorld.FullFloor13.in_repair_bay(home, u), "fixture: driving, the sim does not repair it")
+	check(BunkerHud.activity(f.s.w, a, u, false).begins_with("Moving"), "the fixture does give a Moving line")
 	hud.bunker.inspect(hud, f.s.w)
 	lines = String(hud._insp_info.text).split("\n")
-	check(lines.has("Repairing"), "still Repairing with a move order")
-	for l in lines:
-		check(not l.begins_with("Moving"), "no Moving line over Repairing: " + l)
+	check(not lines.has("Repairing"), "not Repairing while the sim does not repair it: %s" % str(lines))
+	check(Array(lines).any(func(l): return l.begins_with("Moving")), "its Moving line shows: %s" % str(lines))
 	f.o._free(hud)
 	f.v.free()
 
@@ -166,3 +174,28 @@ func test_f5_the_longest_bay_reason_is_one_row_of_the_card() -> void:
 	var longest: String = Trips13.WAIT_NO_BAY % "B99"
 	var rows := font.get_multiline_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, 335.0, 14).y / font.get_height(14)   # the card width test_b275 holds the state lines to
 	check(rows <= 1.01, "'%s' is one row at 335 px (%.1f)" % [longest, rows])
+
+
+## B-299 (orch round21, reva37 V1): a vehicle riding the cabin, selected on the floor the cabin waits at (B-292), right-clicked on the stairs
+## or the lift: a vehicle order (through the normal command path) or nothing, never an infantry deploy.
+func test_b299_a_cabin_vehicle_right_clicked_on_the_lift_or_stairs_is_never_an_infantry_deploy() -> void:
+	var f := _fixture()
+	var a: Dictionary = f.a
+	var tank: Dictionary = f.tank
+	var fl: Array = a.understrike_floors
+	a.understrike_transfer = {"unit_ids": [int(tank.id)], "from": int(fl[0].id), "to": int(fl[1].id), "ticks": 0, "total": 300}
+	var v: Node2D = f.v
+	v.floor_index = 1
+	v._update_cabin()
+	var got: Array = []
+	v.command_requested.connect(func(c): got.append(c))
+	v.selection = [int(tank.id)]
+	check(v.floor_units().has(tank), "fixture: the rider is selectable on the cabin's floor (B-292)")
+	for area in ["stairs", "lift"]:
+		got.clear()
+		v.hover_area = area
+		v._right_click()
+		var types := got.map(func(c): return String(c.get("type", "")))
+		check(not types.has("understrike_deploy_infantry"), "never an infantry deploy (%s: %s)" % [area, str(types)])
+		check(types.all(func(t): return t == "understrike_order"), "only the normal order path (%s: %s)" % [area, str(types)])
+	v.free()

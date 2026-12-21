@@ -553,6 +553,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 				slot += 1
 				unit.uorder = {"type": order, "floor_id": int(cmd.floor_id), "target": target + offset,
 					"path": [], "phase": "lift" if aboard else "plan"}
+		if net13:   # B-297 (orch round21): any player command ends G13's park wait for good (retry_parks never moves it again)
+			unit.erase(SimWorld.Network13.Trips13.PARK_WHY)
 		if aboard and unit.has("uorder"):   # B-277: its reason now goes on the order (Trips13._note_lift_block)
 			unit.erase(SimWorld.Network13.Trips13.CABIN_WHY)
 	U._track(w, entrance)
