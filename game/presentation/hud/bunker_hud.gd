@@ -267,6 +267,10 @@ func inspect(hud, w: SimWorld) -> void:
 		if not (repairing and (act == "Ready" or act.begins_with("Moving"))):   # B-294: one state line: under repair the card says Repairing below, never Ready or Moving as well
 			info += "
 " + act
+		var park_why := String(u.get(Trips13.PARK_WHY, ""))   # f5.card (B-295): no free bay on a full floor; the sim writes and clears it
+		if park_why != "" and not act.contains(park_why):
+			info += "
+" + park_why
 		for extra in [FloorCard13.carrier_line(w, u), FloorCard13.queue_line(e.get("understrike_floors", []), int(u.id))]:   # G13: carrier load, repair queue
 			if extra != "":
 				info += "

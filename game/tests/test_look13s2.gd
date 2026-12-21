@@ -8,6 +8,8 @@ const FFV = preload("res://presentation/view/full_floor_view13.gd")
 const BunkerHud = preload("res://presentation/hud/bunker_hud.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
+const UiKitFx = preload("res://presentation/ui5/kit/ui_kit.gd")
 
 
 func _noop() -> void:
@@ -136,3 +138,31 @@ func test_b294_card_shows_one_state_line_when_repairing() -> void:
 		check(not l.begins_with("Moving"), "no Moving line over Repairing: " + l)
 	f.o._free(hud)
 	f.v.free()
+
+
+## f5.card (B-295): a vehicle that waits for a free bay (Trips13.PARK_WHY on the unit, written and cleared by the sim) says why on its card: once, a whole row.
+func test_f5_a_vehicle_waiting_for_a_bay_shows_the_reason_once_and_loses_it_when_cleared() -> void:
+	var f := _fixture()
+	var a: Dictionary = f.a
+	var tank: Dictionary = f.tank
+	var why: String = Trips13.WAIT_NO_BAY % "B2"
+	var hud: Object = f.o._hud(f.s.w, a, "floor", [tank], 0)
+	hud.bunker.inspect(hud, f.s.w)
+	check(not String(hud._insp_info.text).contains("Waiting: no free bay"), "no reason on a vehicle that is not waiting: %s" % hud._insp_info.text)
+	tank[Trips13.PARK_WHY] = why
+	hud.bunker.inspect(hud, f.s.w)
+	var text := String(hud._insp_info.text)
+	check_eq(text.count(why), 1, "the whole sentence once: %s" % text)
+	check(text.contains("A attack-move · S stop · H hold"), "the controls line stays: %s" % text)
+	tank.erase(Trips13.PARK_WHY)   # the sim cleared it (_park_spot / retry_parks erase it)
+	hud.bunker.inspect(hud, f.s.w)
+	check(not String(hud._insp_info.text).contains("Waiting: no free bay"), "gone once the sim clears it: %s" % hud._insp_info.text)
+	f.o._free(hud)
+	f.v.free()
+
+
+func test_f5_the_longest_bay_reason_is_one_row_of_the_card() -> void:
+	var font: Font = UiKitFx.font(false)
+	var longest: String = Trips13.WAIT_NO_BAY % "B99"
+	var rows := font.get_multiline_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, 335.0, 14).y / font.get_height(14)   # the card width test_b275 holds the state lines to
+	check(rows <= 1.01, "'%s' is one row at 335 px (%.1f)" % [longest, rows])
