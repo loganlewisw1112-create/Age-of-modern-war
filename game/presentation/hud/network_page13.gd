@@ -10,10 +10,10 @@ const Trips13 = preload("res://sim/systems/trips13.gd")
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
 const Freight13 = preload("res://sim/systems/freight13.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
-const SHIP_WORDS := {"assigned": "waiting for a carrier", "to_source": "carrier on its way", "loading": "loading", "moving": "moving",
+const SHIP_WORDS := {"assigned": "carrier on its way", "to_source": "carrier on its way", "loading": "loading", "moving": "moving",
 	"held": "held", "unloading": "unloading", "returning": "delivered"}
 
-const SHIP_SHORT := {"assigned": "no carrier yet", "to_source": "carrier coming", "loading": "loading", "moving": "moving",
+const SHIP_SHORT := {"assigned": "carrier coming", "to_source": "carrier coming", "loading": "loading", "moving": "moving",
 	"held": "held", "unloading": "unloading", "returning": "delivered"}
 
 const PLAYER_ENDS := ["New orders given.", "Sent to the surface.", "Trip cancelled."]   # the player's own orders: no alert (B-116)

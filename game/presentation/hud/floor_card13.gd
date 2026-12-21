@@ -71,10 +71,10 @@ static func floor_lines(w: SimWorld, e: Dictionary, floor: Dictionary) -> Array:
 			var waiting := (room.get("queue13", []) as Array).size()
 			out.append("%d repair bays  ·  repairs at %d %%%s" % [FullFloor13.bays(floor), FullFloor13.repair_mult(floor), "  ·  %d waiting" % waiting if waiting > 0 else ""])
 		elif type == "storage":
-			out.append("Holds up to %d of each good  ·  load a carrier on the portal floor" % Stock13.CAP_FULL)
+			out.append("Holds up to %d of each good" % Stock13.CAP_FULL)
 		var rooms: Array = FloorTypes13.TYPES.get(type, {}).get("back_rooms", [])
 		if not rooms.is_empty():
-			out.append("%d back rooms behind the walls  ·  %s shows them" % [rooms.size(), KEY.replace("SHIFT+", "Shift+")])
+			out.append("%d back rooms  ·  %s shows them" % [rooms.size(), KEY.replace("SHIFT+", "Shift+")])
 	var up: Dictionary = room.get("up13", {})
 	if not up.is_empty():
 		var phase := FullFloor13.stage_name(floor)

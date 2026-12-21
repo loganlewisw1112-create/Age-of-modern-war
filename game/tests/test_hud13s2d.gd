@@ -368,3 +368,71 @@ func test_b268_a_carrier_without_a_trip_shows_the_reason_its_order_carries_and_l
 	check(not text.contains("Waiting") and not text.contains("Leviathan"), "the reason is gone once cleared: %s" % text)
 	check(text.contains("A attack-move · S stop · H hold"), "the controls line stays: %s" % text)
 	o._free(hud)
+
+
+## Every state the sim can give a shipment: read from the job's own source, so a new state cannot be added without a phrase on the row.
+func _ship_states() -> Array:
+	var src := FileAccess.get_file_as_string("res://sim/systems/freight13.gd")
+	var out: Array = []
+	for pat in ['ship\\.state = "(\\w+)"', '"state": "(\\w+)"', 'BEFORE_DELIVERY := \\[([^\\]]*)\\]']:
+		for m in RegEx.create_from_string(pat).search_all(src):
+			for st in String(m.get_string(1)).replace('"', "").replace(" ", "").split(",", false):
+				if not out.has(st):
+					out.append(st)
+	return out
+
+
+## B-274 (revc20 S2-play-review-8 f2): a shipment in state assigned already has its carrier and trip (Freight13._start refuses otherwise), but its row said
+## "Cancel Order · no carrier yet". Every state gets a short phrase that is true of it, on the row, in the tooltip text and in the one table.
+func test_b274_every_shipment_state_has_a_true_short_phrase() -> void:
+	var states := _ship_states()
+	for st in ["assigned", "to_source", "loading", "moving", "held", "unloading", "returning"]:
+		check(states.has(st), "the sim source names state %s (have %s)" % [st, str(states)])
+	check(states.size() >= 7, "found the states in the source: %s" % str(states))
+	for st in states:
+		check(NetworkPage13.SHIP_SHORT.has(st) and NetworkPage13.SHIP_WORDS.has(st), "state %s has a short phrase and a long one" % st)
+	var truth := {"assigned": "carrier", "to_source": "carrier", "loading": "loading", "moving": "moving", "held": "held", "unloading": "unloading", "returning": "delivered"}
+	var o = Orders.new()
+	var s: Dictionary = _ordered(o)
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var net: Dictionary = w.sys_state.network13
+	var first_id: int = net.shipments.keys()[0]
+	var ship: Dictionary = net.shipments[first_id]
+	check(int(ship.carrier) >= 0 and int(ship.trip) >= 0, "the sim gave the shipment a carrier (%d) and a trip (%d) at assignment" % [int(ship.carrier), int(ship.trip)])
+	for st in states:
+		ship.state = st
+		var hud: Object = o._hud(w, a, "network")
+		var recs := _cancel_recs(hud)
+		check_eq(recs.size(), 1, "state %s: one Cancel Order button" % st)
+		if recs.size() == 1:
+			var t := String(recs[0].btn.text).replace("\n", " | ")
+			var want := String(truth.get(st, ""))
+			check(want != "" and t.to_lower().contains(want), "state %s says '%s': %s" % [st, want, t])
+			check(not t.contains("no carrier") and not t.contains("waiting for a carrier"), "state %s does not say there is no carrier: %s" % [st, t])
+			for line in String(recs[0].btn.text).split("\n"):
+				check(not String(line).is_empty(), "state %s has no empty line" % st)
+		o._free(hud)
+
+
+## B-275 (revc20 S2-play-review-8 item 6): on a full Storage floor the last line of the card ("them") sat on the bottom edge of the window. The card is
+## 345 px wide and shows 7 rows of 14 pt text (1600 x 900 window, revc20 x-03); the Storage lines wrapped into 9 rows. Every line is one row and the lot fits.
+const UiKitS = preload("res://presentation/ui5/kit/ui_kit.gd")
+const CARD_W := 335.0
+const CARD_ROWS := 7
+func test_b275_a_full_storage_card_fits_in_its_rows_without_wrapping() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	for pair in [[2, "storage"], [1, "workshop"]]:
+		a.understrike_floors[int(pair[0])].room.full13 = pair[1]
+		var hud: Object = o._hud(s.w, a, "floor", [], int(pair[0]))
+		hud.bunker.inspect(hud, s.w)
+		var font: Font = UiKitS.font(false)
+		var rows := 0.0
+		for line in String(hud._insp_info.text).split("\n"):
+			var n := font.get_multiline_string_size(String(line), HORIZONTAL_ALIGNMENT_LEFT, CARD_W, 14).y / font.get_height(14)
+			check(n <= 1.01, "%s card: '%s' is one row at %d px (%.1f)" % [pair[1], line, int(CARD_W), n])
+			rows += maxf(n, 1.0)
+		check(rows <= CARD_ROWS + 0.01, "%s card: %.0f rows, at most %d fit" % [pair[1], rows, CARD_ROWS])
+		o._free(hud)
