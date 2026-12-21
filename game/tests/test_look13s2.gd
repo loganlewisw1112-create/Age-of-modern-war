@@ -199,3 +199,20 @@ func test_b299_a_cabin_vehicle_right_clicked_on_the_lift_or_stairs_is_never_an_i
 		check(not types.has("understrike_deploy_infantry"), "never an infantry deploy (%s: %s)" % [area, str(types)])
 		check(types.all(func(t): return t == "understrike_order"), "only the normal order path (%s: %s)" % [area, str(types)])
 	v.free()
+
+
+func test_b302_the_lift_label_stands_clear_of_a_cabin_rider() -> void:
+	var p := Vector2(400, 300)
+	var rider := {"rect": Rect2(330, 285, 140, 60)}
+	var at := UnderFloorView.clear_label_spot(p, 150.0, 13, true, [rider], 1.0)
+	check(at.is_finite() and at != p, "a tag over the rider moves off its spot")
+	check(not UnderFloorView.label_hits_vehicle(Rect2(at.x - 77.0, at.y - 13.0, 154.0, 18.0), [rider], 1.0), "the moved tag is clear of the rider")
+	check_eq(UnderFloorView.clear_label_spot(p, 150.0, 13, true, [{"rect": Rect2(330, 285, 18, 28)}], 1.0), p, "a crew figure leaves the tag where it is")
+	check_eq(UnderFloorView.clear_label_spot(p, 150.0, 13, true, [{"rect": Rect2(0, 0, 900, 900)}], 1.0), Vector2.INF, "nowhere clear: the tag is left out")
+
+
+func test_b302_the_transit_tag_stays_under_a_moved_lift_tag() -> void:
+	var p := Vector2(400, 316)
+	check_eq(UnderFloorView.tag_below(p, Vector2(400, 332)), Vector2(400, 347), "under a lift tag that moved down")
+	check_eq(UnderFloorView.tag_below(p, Vector2(400, 284)), p, "a lift tag that moved up leaves it")
+	check_eq(UnderFloorView.tag_below(p, Vector2.INF), p, "a lift tag left out leaves it")

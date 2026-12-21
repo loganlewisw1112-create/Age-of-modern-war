@@ -2357,15 +2357,29 @@ func _label(p: Vector2, text: String, col: Color, size: int, bold := true, cente
 
 ## B-293: a floor tag that never covers a vehicle. The text's box is tested against the vehicles drawn this frame (_units, screen space); it slides up or
 ## down the free floor in small steps and is left out when nowhere near is clear. Units under the tag are always hulls (a crew figure is narrower).
-func _label_clear(p: Vector2, text: String, col: Color, size: int, bold := true, center := false) -> void:
+func _label_clear(p: Vector2, text: String, col: Color, size: int, bold := true, center := false) -> Vector2:
 	var f: Font = UiKit.font(bold)
 	var wd := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var at := clear_label_spot(p, wd, size, center, _units, _scale)
+	if at.is_finite():
+		_label(at, text, col, size, bold, center)
+	return at
+
+
+## B-302: a second tag under a first one that may have moved: never higher than 15 px below it (`first` is Vector2.INF when it was left out).
+static func tag_below(p: Vector2, first: Vector2) -> Vector2:
+	return p if not first.is_finite() else Vector2(p.x, maxf(p.y, first.y + 15.0))
+
+
+## B-293/B-302: where a tag of width `wd` can stand: `p` itself, else the nearest step up or down the free floor that clears every drawn hull;
+## Vector2.INF when nowhere near is clear (the tag is left out rather than drawn over a vehicle).
+static func clear_label_spot(p: Vector2, wd: float, size: int, center: bool, units: Array, view_scale: float) -> Vector2:
 	for step in [0, 1, -1, 2, -2, 3, -3]:
 		var at := p + Vector2(0.0, 16.0 * float(step))
 		var box := Rect2(at.x - (wd * 0.5 if center else 0.0) - 2.0, at.y - float(size), wd + 4.0, float(size) + 5.0)
-		if not label_hits_vehicle(box, _units, _scale):
-			_label(at, text, col, size, bold, center)
-			return
+		if not label_hits_vehicle(box, units, view_scale):
+			return at
+	return Vector2.INF
 
 
 ## True when a screen box overlaps a drawn hull (a unit picture wider than 30 view px; `units` as _draw_unit stores them: {rect in screen px}).
@@ -2394,7 +2408,7 @@ func _draw_labels() -> void:
 	if not _picture_holds_room(floor):   # a full floor is one hall: no module tag over its picture (B-222: nor over a stage's)
 		_label_clear(to_screen(at, 40.0), name, AMBER, 14)
 	var lift_text := "LIFT  ·  " + _lift_words(e)
-	_label(to_screen(Vector2(LIFT.position.x + 2.0, LIFT.position.y + 4.7)), lift_text, TEXT, 13, true, true)
+	var lift_at := _label_clear(to_screen(Vector2(LIFT.position.x + 2.0, LIFT.position.y + 4.7)), lift_text, TEXT, 13, true, true)   # B-302: never over a cabin rider
 	var sink := deepening(floor)
 	if not sink.is_empty():   # G12: the next floor being dug
 		_label(to_screen(Vector2(SINK.position.x - 1.2, SINK.get_center().y), 34.0), "DIGGING B%d  ·  %d%%" % [int(sink.depth), int(round(float(sink.done) * 100.0))], AMBER, 13, true, true)
@@ -2426,7 +2440,7 @@ func _draw_labels() -> void:
 		# below the foot of a rising flight, so the label does not sit on its steps
 		_label(to_screen(Vector2(REAR.position.x + 1.0, REAR.position.y + (4.5 if floor.has("rear_up") else 3.7))), rtext, AMBER if rear_left > 0 else TEXT, 12, true, true)
 	if e.has("understrike_transfer") or not e.get("understrike_transfer_queue", []).is_empty():
-		_label(to_screen(Vector2(LIFT.position.x + 2.5, LIFT.position.y + 5.5)), "vehicles in transit", AMBER, 12, true, true)
+		_label_clear(tag_below(to_screen(Vector2(LIFT.position.x + 2.5, LIFT.position.y + 5.5)), lift_at), "vehicles in transit", AMBER, 12, true, true)
 	if attack_armed:
 		_label(get_viewport().get_mouse_position() + Vector2(14, -10), "ATTACK MOVE", RED, 13)
 	var vehicles: Array = floor.get("vehicles", [])
