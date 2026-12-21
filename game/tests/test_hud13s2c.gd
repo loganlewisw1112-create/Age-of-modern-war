@@ -149,7 +149,11 @@ func test_b244_a_held_trip_shows_its_reason_on_the_network_row() -> void:
 	net.trips[800].reason = ""
 	o._redo(hud, a)
 	rec = o._find(hud, "Cancel Trip")
-	check(not String(rec.btn.text).contains("Waiting"), "no reason, no extra line: %s" % String(rec.btn.text).replace("\n", " | "))
+	# B-266: since B-250 the row never prints "Waiting" for a blocker reason, so check what would be left behind: an extra line, the blocker's name, what it blocked
+	var txt := String(rec.btn.text)
+	check_eq(txt.split("\n").size(), 2, "no reason, no extra line: title and trip words only: %s" % txt.replace("\n", " | "))
+	check(not txt.contains("MB-10 Leviathan") and not txt.contains("lift landing") and not txt.contains("Waiting"), "and no stale blocker words: %s" % txt.replace("\n", " | "))
+	check(String(rec.btn.tooltip_text).contains(why) == false, "and the old reason is gone from the tooltip too: %s" % String(rec.btn.tooltip_text))
 	o._free(hud)
 
 

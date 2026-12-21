@@ -37,6 +37,12 @@ func test_b250_a_held_trip_row_is_compact_and_keeps_the_full_reason_in_its_tip()
 		check(rec.get("s2", false), "the held trip row takes the card's small-font fit")
 		var need := font.get_multiline_string_size(btn.text, HORIZONTAL_ALIGNMENT_LEFT, 96.0, fsz)
 		var reason_h := font.get_multiline_string_size(lines[lines.size() - 1], HORIZONTAL_ALIGNMENT_LEFT, 96.0, fsz).y
+		var box: Vector2 = btn.get_theme_stylebox("normal").get_minimum_size()
+		var inner := btn.custom_minimum_size - box
+		var need_real := font.get_multiline_string_size(btn.text, HORIZONTAL_ALIGNMENT_LEFT, inner.x, fsz)
+		check(need_real.y <= inner.y + 0.5, "B-266: the whole button text (%.0f px at the real %.0f px width; %.0f px at 96) fits the button the card fit gave it (%.0f px inside)" % [need_real.y, inner.x, need.y, inner.y])
+		var card_h: float = HudScript.BOTTOM_H - 18.0 - hud._card_title.get_combined_minimum_size().y - 4.0
+		check(hud._card_grid.get_combined_minimum_size().y <= card_h, "B-266: the grid of buttons (%.0f px) stays inside the card (%.0f px)" % [hud._card_grid.get_combined_minimum_size().y, card_h])
 		check(reason_h <= 2.0 * font.get_height(fsz) + 1.0, "the reason line wraps to at most two lines at 96 px: %.0f px (the whole sentence was 4-5 lines)" % reason_h)
 		check(btn.tooltip_text.contains(WHY), "the tooltip carries the whole reason: %s" % btn.tooltip_text)
 	o._free(hud)
@@ -93,21 +99,23 @@ func test_b259_cancel_order_stays_on_the_card_and_cancels_the_standing_order() -
 		for sid in net.shipments:
 			net.shipments[sid].state = state
 		var hud: Object = o._hud(w, a, "network")
-		var rec: Dictionary = o._find(hud, "Cancel Order")
+		var rec: Dictionary = _first_cancel(hud)
 		check(not rec.is_empty(), "shipment %s: Cancel Order is on the card (have %s)" % [state, str(o._titles(hud))])
 		o._free(hud)
 	for sid in net.shipments:
 		net.shipments[sid].state = "moving"
 	var hud2: Object = o._hud(w, a, "network")
-	var press: Dictionary = o._find(hud2, "Cancel Order")
+	var press: Dictionary = _first_cancel(hud2)
 	if not press.is_empty():
 		var mv: Node = hud2.get_meta("stub_mv")
+		var inbound_before := Freight13.inbound(w, int(b.id), "fuel")
+		check(inbound_before > 0, "B-266: there are goods on the way to leave alone (%d)" % inbound_before)
 		press.btn.pressed.emit()
 		check(not mv.issued.is_empty() and String(mv.issued.back().type) == "network13_keep" and int(mv.issued.back().amount) == 0, "pressing it issues Keep 0: %s" % str(mv.issued))
 		if not mv.issued.is_empty():
 			do_cmd(w, 0, mv.issued.back())
 		check(Freight13.order_at(w, int(b.id), "fuel").is_empty(), "the standing order is gone")
-		check_eq(Freight13.inbound(w, int(b.id), "fuel") >= 0, true, "goods already on the way are left alone")
+		check_eq(Freight13.inbound(w, int(b.id), "fuel"), inbound_before, "B-266: goods already on the way are left alone (%d before, %d after)" % [inbound_before, Freight13.inbound(w, int(b.id), "fuel")])
 	o._free(hud2)
 
 
@@ -126,3 +134,209 @@ func test_b257_a_vehicle_in_front_of_the_gate_posts_draws_over_them() -> void:
 	check_eq(PortalView13.unit_vs_part(behind, near_post), -1, "a hull whose centre line is beyond the posts stays behind them")
 	var tall := {"rect": Rect2(6.5, -1.0, 2.03, 7.4), "h": 8.7}   # facing along y: the lateral axis is x, the centre x 7.5 is past the post (x 7.05 to 7.29): in front
 	check_eq(PortalView13.unit_vs_part(tall, [{"rect": Rect2(7.05, 2.25, 0.24, 0.3), "h": 8.5}]), 1, "along y the lateral axis is x: a post nearer the far side draws under the hull")
+	var post_x := [{"rect": Rect2(7.05, 2.25, 0.24, 0.3), "h": 8.5}]
+	var tall_far := {"rect": Rect2(6.5, -4.0, 2.03, 7.4), "h": 8.7}   # B-266: centre (7.5, -0.3): past the post in x, short of it in y. Only the lateral axis x says 1
+	check_eq(PortalView13.unit_vs_part(tall_far, post_x), 1, "along y the centre x decides, not the centre y: in front of the post")
+	var tall_near := {"rect": Rect2(5.8, -1.0, 2.03, 7.4), "h": 8.7}   # centre (6.8, 2.7): short of the post in x, past it in y. Only the lateral axis x says -1
+	check_eq(PortalView13.unit_vs_part(tall_near, post_x), -1, "along y a hull centred short of the post in x draws under it, whatever its y")
+
+
+# ---------------------------------------------------------------- fx94: B-264, B-265, B-266, B-267
+const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
+const HudScript = preload("res://presentation/hud/hud.gd")
+const DANGLING := ["a", "an", "the", "of", "in", "at", "to", "on", "by", "for", "is", "are", "was", "and", "or", "no", "with", "from", "into", "than", "Waiting", "Stopped"]
+const NAMES := ["MB-10 Leviathan", "Dray Freight Carrier", "vehicle"]
+const SRC_FILES := ["res://sim/systems/trips13.gd", "res://sim/systems/links13.gd", "res://sim/systems/fullfloor13.gd"]
+
+
+## Every full reason sentence the sim can put on a trip row, with the vehicle name it must keep ("" = none) and the words for what is blocked.
+## The tails and sentences are spelled out here (HEAD's trips13.gd constants), and _source_reasons adds every constant and literal the source files hold now.
+func _table() -> Array:
+	var out: Array = []   # [sentence, must_keep, must_say]
+	for name in NAMES:
+		for t in [[" blocks the way to its bay.", "bay"], [" blocks the way to the portal.", "portal"], [" blocks the way to the lift.", "lift"], [" covers the lift landing.", "landing"],
+				[" stands in the portal's lane.", "lane"], [" blocks its way.", "way"]]:
+			out.append(["Waiting: a parked %s%s" % [name, t[0]], name, t[1]])
+		out.append(["Waiting: a %s is passing." % name, name, "passing"])
+	for rest in [["Waiting: another vehicle is driving across the hall.", "hall"], ["Waiting at the portal: another vehicle is driving across the hall.", "hall"],
+			["Waiting: another vehicle goes first across the hall.", "hall"], ["Waiting at the portal: another vehicle goes first across the hall.", "hall"],
+			["Waiting at the portal: a vehicle is turning in front of it.", "turn"], ["Waiting at the portal: a borer is working at the mouth.", "mouth"],
+			["Waiting: a borer is working at the mouth.", "mouth"], ["Waiting at the portal: another vehicle is in the mouth.", "mouth"],
+			["Waiting: a vehicle is coming out of the portal.", "portal"], ["Waiting: a vehicle is standing at the portal eye.", "eye"],
+			["Waiting: a vehicle is driving clear of the portal eye.", "eye"], ["Waiting: a vehicle is driving by the portal eye.", "eye"],
+			["Waiting: the way to the portal is blocked.", "portal"], ["Waiting: no power for the lift in Bunker 2.", "Bunker 2"],
+			["Waiting: B3 is held by the enemy.", "B3"], ["Waiting: B3 of Bunker 2 is held by the enemy.", "B3"], ["Waiting at the portal: B3 of Bunker 2 is being restored.", "B3"],
+			["Waiting: Bunker 2 is in enemy hands.", "Bunker 2"], ["Waiting at the portal: Bunker 2 is in enemy hands.", "Bunker 2"],
+			["Waiting at the portal: no free bay on B3.", "B3"], ["Turned back: Bunker 2 is in enemy hands.", "Bunker 2"], ["Turned back: the link is blocked.", "link"],
+			["Turned back again: the link is blocked.", "link"], ["Turned back: the way ahead is held by the enemy.", "enemy"], ["Turned back again: the way ahead is held by the enemy.", "enemy"],
+			["Turned back: no open way to go on.", "way"], ["Stopped: the link is blocked ahead (cave-in). Waiting.", "cave-in"], ["Stopped: the link is blocked ahead (sabotage). Waiting.", "sabotage"],
+			["Both ends of the tunnel are in enemy hands.", "enemy"], ["One end of the tunnel was destroyed and the other is in enemy hands.", "gone"],
+			["The link is full: waiting at the portal.", "full"], ["Going on through the link.", "link"], ["There is no open link to Bunker 2.", "Bunker 2"],
+			["The portal floor is busy: wait for the vehicle ahead.", "busy"], ["Bunker 2 was destroyed.", "Bunker 2"], ["The bunker was destroyed.", "destroyed"],
+			["Waiting: moving 3 vehicle(s) off this floor.", "away"]]:
+		out.append([rest[0], "", rest[1]])
+	return out
+
+
+## The reasons the source files hold right now: every `*_TAIL` constant behind a vehicle name, every other Waiting / Stopped / Turned back sentence constant or literal.
+func _source_reasons() -> Array:
+	var out: Array = []
+	var re_const := RegEx.create_from_string("const (\\w+)\\s*:?=\\s*\"([^\"\\\\]*)\"")
+	var re_lit := RegEx.create_from_string("\"((?:Waiting|Waiting at the portal|Stopped|Turned back|Turned back again): [^\"\\\\]*)\"")
+	for path in SRC_FILES:
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f == null:
+			continue
+		var text := f.get_as_text()
+		for m in re_const.search_all(text):
+			var nm := m.get_string(1)
+			var val := m.get_string(2)
+			if nm.ends_with("_TAIL") and val.begins_with(" "):
+				for name in NAMES:
+					out.append(["Waiting: a parked %s%s" % [name, val], name, ""])
+			elif val.begins_with("Waiting for"):
+				continue   # a card line of a queued vehicle, not a trip reason
+			elif val.begins_with("Waiting") or val.begins_with("Stopped") or val.begins_with("Turned back"):
+				out.append([val.replace("%s", "MB-10 Leviathan") if val.contains("%s") else val, "MB-10 Leviathan" if val.contains("%s") else "", ""])
+		for m in re_lit.search_all(text):
+			var lit := m.get_string(1)
+			if lit.contains("%s%s"):
+				continue   # a parked <name><tail>: covered by the tails above
+			out.append([lit.replace("%s", "Bunker 2").replace("%d", "2"), "", ""])
+	return out
+
+
+func _lines(font: Font, text: String, width: float, fsz: int) -> float:
+	return font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, fsz).y / font.get_height(fsz)
+
+
+func _check_compact(font: Font, row: Array, seen: Array) -> void:
+	var full := String(row[0])
+	var got := NetworkPage13.clip_reason(full)
+	seen.append(got)
+	var lines := _lines(font, got, 96.0, 11)
+	check(lines <= 2.01, "B-264/B-265: '%s' -> '%s' takes %.1f lines at 96 px (two at most)" % [full, got, lines])
+	check(got != "" and not got.contains("\n"), "'%s' gives one non-empty line: '%s'" % [full, got])
+	var last := got.trim_suffix("…").strip_edges().split(" ")
+	check(not DANGLING.has(last[last.size() - 1]), "'%s' -> '%s' does not end on a dangling word" % [full, got])
+	if String(row[1]) != "":
+		check(got.to_lower().contains(String(row[1]).to_lower()), "'%s' keeps the blocker/place '%s': '%s'" % [full, row[1], got])
+	if String(row[2]) != "":
+		check(got.to_lower().contains(String(row[2]).to_lower()), "'%s' says what is blocked ('%s'): '%s'" % [full, row[2], got])
+	check(not got.begins_with("Waiting") and not got.begins_with("Stopped"), "'%s' drops the lead word the phase already says: '%s'" % [full, got])
+
+
+func test_b264_b265_every_trip_reason_is_two_lines_with_the_blocker_and_what_it_blocks() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	var car: Dictionary = o._park(s.w, a, Freight13.CARRIER)
+	_held(s, car, 810)
+	var hud: Object = o._hud(s.w, a, "network")
+	var rec: Dictionary = o._starts(hud, "Cancel Trip")
+	check(not rec.is_empty(), "a held trip row to take the card font from")
+	if not rec.is_empty():
+		var font: Font = rec.btn.get_theme_font("font")
+		var seen: Array = []
+		var rows: Array = _table()
+		var from_src := _source_reasons()
+		check(from_src.size() >= 20, "the source scan found the reasons (%d)" % from_src.size())
+		rows.append_array(from_src)
+		for id in Content.table("units"):   # the real vehicle names a bunker floor parks: each with every tail
+			var d: Dictionary = Content.unit(String(id))
+			if d.has("understrike_lift_class") and String(d.get("name", "")) != "" and not NAMES.has(String(d.name)):
+				for t in [" blocks the way to its bay.", " blocks the way to the portal.", " blocks the way to the lift.", " covers the lift landing.", " stands in the portal's lane.", " blocks its way."]:
+					rows.append(["Waiting: a parked %s%s" % [d.name, t], String(d.name), ""])
+				rows.append(["Waiting: a %s is passing." % d.name, String(d.name), "passing"])
+		for row in rows:
+			_check_compact(font, row, seen)
+		check_eq(NetworkPage13.clip_reason("Waiting: a parked MB-10 Leviathan stands in the portal's lane."), "MB-10 Leviathan (portal lane)", "B-264: the lane-hold reason keeps the name and what it blocks")
+		check_eq(NetworkPage13.clip_reason("Waiting: a parked Dray Freight Carrier stands in the portal's lane."), "Dray Freight Carrier (lane)", "B-264: a long vehicle name takes the one-word form")
+		check_eq(NetworkPage13.clip_reason("Turned back: Bunker 2 is in enemy hands."), "Bunker 2 in enemy hands", "B-265: the turn-back reason names the bunker")
+		check_eq(NetworkPage13.clip_reason("Waiting: no power for the lift in Bunker 2."), "No lift power in Bunker 2", "B-265: the power reason names the bunker")
+		# an unknown long reason: cut at a word boundary, never on a dangling word, still a phrase
+		var odd := NetworkPage13.clip_reason("Waiting: the freight lift in Bunker 2 is out of oil and waits for a crew to come.")
+		check(odd.ends_with("…") and odd.length() <= NetworkPage13.REASON_MAX + 1, "B-265: an unknown reason is cut short with an ellipsis: '%s'" % odd)
+		check(odd.begins_with("The freight lift in Bunker 2"), "B-265: and keeps its first words, not 'Waiting:': '%s'" % odd)
+		check(not DANGLING.has(odd.trim_suffix("…").split(" ")[odd.trim_suffix("…").split(" ").size() - 1]), "B-265: and does not end on a little word: '%s'" % odd)
+		check_eq(NetworkPage13.clip_reason("Going on."), "Going on", "a short unknown reason is kept whole")
+		# the same reasons on the real row: the button's text stays inside the card for every one of them
+		var net: Dictionary = s.w.sys_state.network13
+		var card_h: float = HudScript.BOTTOM_H - 18.0 - hud._card_title.get_combined_minimum_size().y - 4.0
+		var worst := 0.0
+		for row in rows:
+			net.trips[810].reason = String(row[0])
+			o._redo(hud, a)
+			var r2: Dictionary = o._starts(hud, "Cancel Trip")
+			if r2.is_empty():
+				check(false, "the row is on the page for '%s'" % row[0])
+				continue
+			var grid_h: float = hud._card_grid.get_combined_minimum_size().y
+			var btn_h: float = (r2.btn as Button).get_combined_minimum_size().y
+			worst = maxf(worst, grid_h)
+			check(grid_h <= card_h and btn_h <= card_h, "'%s': the button (%.0f px) and the grid (%.0f px) stay inside the card (%.0f px)" % [row[0], btn_h, grid_h, card_h])
+			check(String(r2.btn.tooltip_text).contains(String(row[0])), "'%s' is whole in the tooltip" % row[0])
+		check(worst > 0.0, "the grid was measured (%.0f px of %.0f)" % [worst, card_h])
+	o._free(hud)
+
+
+func _ordered(o) -> Dictionary:
+	var s: Dictionary = o._scene()
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var b: Dictionary = s.bunkers[1]
+	o._fill(w, a, "fuel", 150)
+	o._park(w, a, Freight13.CARRIER)
+	do_cmd(w, 0, {"type": "network13_keep", "building_id": b.id, "key": "fuel", "amount": 200, "source": int(a.id)})
+	do_cmd(w, 0, {"type": "network13_ship", "building_id": a.id, "to_bunker": b.id, "key": "fuel", "pallets": 18})
+	var net: Dictionary = w.sys_state.network13
+	var oid := int(Freight13.order_at(w, int(b.id), "fuel").get("id", -1))
+	for sid in net.shipments:
+		net.shipments[sid].order = oid
+	s["oid"] = oid
+	return s
+
+
+func _cancel_recs(hud: Object) -> Array:
+	return hud._card_buttons.filter(func(r): return is_instance_valid(r.btn) and String(r.btn.text).contains("Cancel Order"))
+
+
+func test_b267_a_shipment_row_keeps_its_name_and_offers_cancel_order_and_two_are_told_apart() -> void:
+	var o = Orders.new()
+	var s: Dictionary = _ordered(o)
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var net: Dictionary = w.sys_state.network13
+	var first_id: int = net.shipments.keys()[0]
+	for state in ["assigned", "to_source", "loading", "moving", "held", "unloading", "returning"]:
+		net.shipments[first_id].state = state
+		var hud: Object = o._hud(w, a, "network")
+		var recs := _cancel_recs(hud)
+		check_eq(recs.size(), 1, "B-267: shipment %s has one Cancel Order button (have %s)" % [state, str(o._titles(hud))])
+		if recs.size() == 1:
+			var t := String(recs[0].btn.text)
+			check(t.begins_with("Fuel B1>B2"), "the face keeps the label 'Fuel B1>B2' (%s): %s" % [state, t.replace("\n", " | ")])
+			check(t.contains("x6"), "and the amount in pallets (%s): %s" % [state, t.replace("\n", " | ")])
+		o._free(hud)
+	net.shipments[first_id].state = "moving"
+	var twin: Dictionary = (net.shipments[first_id] as Dictionary).duplicate(true)
+	twin.id = first_id + 50
+	twin.state = "assigned"
+	var gk := "goods" if not (twin.get("goods", {}) as Dictionary).is_empty() else "want"
+	twin[gk] = {"fuel": Freight13.pallet_size() * 2}
+	net.shipments[int(twin.id)] = twin
+	var hud2: Object = o._hud(w, a, "network")
+	var two := _cancel_recs(hud2)
+	check_eq(two.size(), 2, "two shipments under one order: two rows (have %s)" % str(o._titles(hud2)))
+	if two.size() == 2:
+		check(String(two[0].btn.text) != String(two[1].btn.text), "B-267: the two rows are told apart: '%s' / '%s'" % [String(two[0].btn.text).replace("\n", " | "), String(two[1].btn.text).replace("\n", " | ")])
+		check(String(two[0].btn.text).contains("moving") != String(two[1].btn.text).contains("moving"), "by state: one says moving")
+		check(String(two[0].btn.text).contains("x6") != String(two[1].btn.text).contains("x6"), "and by size: one is 6 pallets")
+		for r in two:
+			check(not r.get("cmd", {}).is_empty() and String(r.cmd.type) == "network13_keep" and int(r.cmd.amount) == 0, "each still cancels the order: %s" % str(r.get("cmd", {})))
+	o._free(hud2)
+
+
+func _first_cancel(hud: Object) -> Dictionary:
+	var all := _cancel_recs(hud)
+	return all[0] if not all.is_empty() else {}

@@ -64,24 +64,79 @@ static func short_name(key: String) -> String:
 	return FreightPage13.short_name(key)
 
 
-## B-250 (orch ruling): a reason at button width keeps the blocker's name and what it blocks:
-## "Waiting: a parked MB-10 Leviathan blocks the way to the lift." -> "MB-10 Leviathan (lift)" (the phase words already say waiting). The whole sentence is in the tooltip.
-const REASON_MAX := 40
-const _BLOCK_MARKS := [[" blocks the way to its bay.", "its bay"], [" blocks the way to the portal.", "portal"], [" blocks the way to the lift.", "lift"], [" covers the lift landing.", "lift landing"]]
+## B-250 / B-264 / B-265 (orch ruling): a reason at button width is at most two short lines that name the blocker (if any) and what is blocked:
+## "Waiting: a parked MB-10 Leviathan blocks the way to the lift." -> "MB-10 Leviathan (lift)". The lead words (Waiting, Stopped, Turned back) are dropped: the phase words
+## on the row already say it. Every reason the sim makes is in _BLOCK_MARKS, _EXACT or _FRAMES; an unknown one is cut at a word boundary that still reads as a phrase. The whole sentence is in the tooltip.
+const REASON_MAX := 32
+const _LEADS := ["Waiting at the portal: ", "Waiting: ", "Stopped: ", "Turned back again: ", "Turned back: "]
+## [tail, what it blocks, the same in one word for a long vehicle name]
+const _BLOCK_MARKS := [[" blocks the way to its bay.", "its bay", "bay"], [" blocks the way to the portal.", "portal", "portal"], [" blocks the way to the lift.", "lift", "lift"],
+	[" covers the lift landing.", "lift landing", "landing"], [" stands in the portal's lane.", "portal lane", "lane"], [" blocks its way.", "its way", "way"]]
+const NAME_LONG := 16   # a vehicle name longer than this takes the one-word form of what it blocks, to stay in two lines
+const _EXACT := {
+	"the way to the portal is blocked.": "Way to the portal blocked",
+	"another vehicle is driving across the hall.": "Another vehicle crossing the hall",
+	"another vehicle goes first across the hall.": "Another vehicle goes first (hall)",
+	"a vehicle is turning in front of it.": "A vehicle turns in front of it",
+	"a borer is working at the mouth.": "Borer working at the mouth",
+	"another vehicle is in the mouth.": "Another vehicle in the mouth",
+	"a vehicle is coming out of the portal.": "Vehicle coming out of portal",
+	"a vehicle is standing at the portal eye.": "Vehicle at the portal eye",
+	"a vehicle is driving clear of the portal eye.": "Vehicle clearing the portal eye",
+	"a vehicle is driving by the portal eye.": "Vehicle passing the portal eye",
+	"the link is blocked.": "Link blocked",
+	"the way ahead is held by the enemy.": "Way ahead held by the enemy",
+	"no open way to go on.": "No open way forward",
+	"both ends of the tunnel are in enemy hands.": "Both tunnel ends in enemy hands",
+	"one end of the tunnel was destroyed and the other is in enemy hands.": "One end gone, other held",
+	"the link is full: waiting at the portal.": "Link full, waiting at the portal",
+	"going on through the link.": "Going on through the link",
+	"the portal floor is busy: wait for the vehicle ahead.": "Portal floor busy: vehicle ahead",
+}
+const _FRAMES := [["the link is blocked ahead (", "). Waiting.", "Link blocked ahead (%s)"], ["no power for the lift in ", ".", "No lift power in %s"],
+	["no free bay on ", ".", "No free bay on %s"], ["there is no open link to ", ".", "No open link to %s"], ["moving ", " off this floor.", "Moving %s away"],
+	["", " is held by the enemy.", "%s held by enemy"], ["", " is in enemy hands.", "%s in enemy hands"], ["", " is being restored.", "%s being restored"]]
+const _DANGLING := ["a", "an", "the", "of", "in", "at", "to", "on", "by", "for", "is", "are", "was", "and", "or", "no", "with", "from", "into", "than"]
+const _FIT_WAIT := " waits in the lift: a parked "   # the full-floor fit-out line (fullfloor13.gd): "the <carrier> waits in the lift: a parked <name> covers B3's lift landing."
+
+
+static func _upfirst(s: String) -> String:
+	return s.substr(0, 1).to_upper() + s.substr(1)
+
+
 static func clip_reason(reason: String) -> String:
-	var s := reason
-	if s.begins_with("Waiting: a parked "):
+	var body := reason
+	for lead in _LEADS:
+		if body.begins_with(String(lead)):
+			body = body.trim_prefix(String(lead))
+			break
+	var low := body.substr(0, 1).to_lower() + body.substr(1)
+	if low.begins_with("a parked "):
 		for m in _BLOCK_MARKS:
-			if s.ends_with(String(m[0])):
-				var name := s.trim_prefix("Waiting: a parked ").trim_suffix(String(m[0]))
-				return "%s (%s)" % [name, m[1]]
-	if s.begins_with("Waiting: a ") and s.ends_with(" is passing."):
-		return "%s passing" % s.trim_prefix("Waiting: a ").trim_suffix(" is passing.")
+			if low.ends_with(String(m[0])):
+				var name := _upfirst(low.trim_prefix("a parked ").trim_suffix(String(m[0])))
+				return "%s (%s)" % [name, m[2] if name.length() > NAME_LONG else m[1]]
+	if low.begins_with("a ") and low.ends_with(" is passing."):
+		return "%s passing" % _upfirst(low.trim_prefix("a ").trim_suffix(" is passing."))
+	if _EXACT.has(low):
+		return String(_EXACT[low])
+	if low.begins_with("the ") and low.contains(_FIT_WAIT) and low.ends_with(" lift landing."):
+		return "%s (lift landing)" % _upfirst(low.get_slice(_FIT_WAIT, 1).get_slice(" covers B", 0))
+	for f in _FRAMES:
+		if low.begins_with(String(f[0])) and low.ends_with(String(f[1])) and low.length() > String(f[0]).length() + String(f[1]).length():
+			return String(f[2]) % body.substr(String(f[0]).length(), body.length() - String(f[0]).length() - String(f[1]).length())
+	return _phrase_cut(_upfirst(body.trim_suffix(".")))
+
+
+## An unknown reason: whole when short, else cut at a word boundary with the dangling little words dropped, so it still reads as a phrase.
+static func _phrase_cut(s: String) -> String:
 	if s.length() <= REASON_MAX:
 		return s
-	var cut := s.substr(0, REASON_MAX - 1)
-	var sp := cut.rfind(" ")
-	return (cut.substr(0, sp) if sp > 8 else cut).strip_edges() + "…"
+	var words := s.substr(0, REASON_MAX).split(" ")
+	words.remove_at(words.size() - 1)   # the last word may be cut in two
+	while words.size() > 1 and (String(words[words.size() - 1]).to_lower() in _DANGLING or String(words[words.size() - 1]).ends_with(":")):
+		words.remove_at(words.size() - 1)
+	return " ".join(words).strip_edges().trim_suffix(",") + "…"
 
 
 ## Slice 2 (D14): "Bunker 1 -> Bunker 2 · 6 pallets fuel · moving 40 % · reason". Cancel Order while it waits for a carrier.
@@ -108,7 +163,9 @@ static func _ship_row(w: SimWorld, sh: Dictionary, trips: Array) -> Dictionary:
 	var cancel := not order.is_empty()   # B-259: the standing order can be cancelled in any shipment state; goods already on their way still arrive (Freight13 _apply_keep)
 	var legs := "B%s>B%s" % [Switcher13.label_of(Network13.bunker_name(w, int(sh.from))), Switcher13.label_of(Network13.bunker_name(w, int(sh.to)))]
 	var what := "%s %s" % [short_name(key), legs] if key != "" else legs
-	return {"kind": "shipment", "id": int(sh.id), "text": text, "title": "Cancel Order" if cancel else what, "sub": "",
+	if pallets > 0:
+		what += " x%d" % pallets   # B-267: two shipments under one order differ in size and state, both on the face
+	return {"kind": "shipment", "id": int(sh.id), "text": text, "title": what, "sub": ("Cancel Order · %s" % String(SHIP_SHORT.get(state, state))) if cancel else "",
 		"tip": ("Cancel the standing order behind this shipment. Goods already on their way still arrive.\n" if cancel else "Shipment.\n") + text, "label": "", "cancel": cancel,
 		"cmd": {"type": "network13_keep", "building_id": int(order.get("bunker", -1)), "key": String(order.get("key", "")), "amount": 0, "source": null} if cancel else {}}
 
