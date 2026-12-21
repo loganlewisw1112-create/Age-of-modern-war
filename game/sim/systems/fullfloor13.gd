@@ -399,7 +399,8 @@ static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> v
 			var cmd := {"type": "understrike_order", "issuer": int(entrance.owner), "building_id": int(entrance.id),
 				"floor_id": int(dest.id), "order": "move", "bunker_unit_ids": [int(unit.id)], "target_x": spot.x, "target_y": spot.y}
 			if Floor11.validate_command(w, cmd) == "":
-				Floor11.apply_command(w, cmd)
+				Floor11.apply_order(w, cmd)   # dbg41: a sim order, not a player command
+				unit.erase(SimWorld.Network13.Trips13.PARK_WHY)   # it is given a spot (as Trips13._park_mark); no park lock, no passenger touched
 				if unit.has("uorder"):
 					unit.uorder.target = spot   # B-262: the bay itself, not the group offset
 					unit.uorder[SimWorld.Network13.Trips13.PARK_KEY] = true   # B-304 (orch round22): checked again once it is on that floor
@@ -853,7 +854,8 @@ static func _tick_queue(w: SimWorld, entrance: Dictionary, floor: Dictionary) ->
 		var cmd := {"type": "understrike_order", "issuer": int(entrance.owner), "building_id": int(entrance.id),
 			"floor_id": int(floor.id), "order": "move", "bunker_unit_ids": [int(unit.id)], "target_x": spot.x, "target_y": spot.y}
 		if Floor11.validate_command(w, cmd) == "":
-			Floor11.apply_command(w, cmd)
+			Floor11.apply_order(w, cmd)   # dbg41: a sim order, not a player command
+			unit.erase(SimWorld.Network13.Trips13.PARK_WHY)   # it is given a spot (as Trips13._park_mark); no park lock, no passenger touched
 			if unit.has("uorder"):
 				unit.uorder.target = spot   # B-307 (dbg39): the bay itself, not the group offset (as B-262 in _move_off)
 				unit.uorder[SimWorld.Network13.Trips13.PARK_KEY] = true   # B-304 (orch round22): checked again once it is on that floor

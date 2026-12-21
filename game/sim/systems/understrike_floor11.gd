@@ -500,9 +500,15 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 
 
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
+	SimWorld.Network13.Trips13.player_command(w, cmd)   # B-303 (orch round22): first, for every bunker floor order (G13 only)
+	apply_order(w, cmd)
+
+
+## dbg41 (determinism review S2-fix23, B-303 ruling): the apply of a floor order, also for an order the sim gives itself (FullFloor13 moving
+## vehicles off a floor or out of its queue): that is no player command, so it never ends a park wait (Trips13.player_command).
+static func apply_order(w: SimWorld, cmd: Dictionary) -> void:
 	var entrance: Dictionary = w.entities[int(cmd.building_id)]
 	_ensure_positions(entrance, w.sys_state.has("network13"))
-	SimWorld.Network13.Trips13.player_command(w, cmd)   # B-303 (orch round22): first, for every bunker floor order (G13 only)
 	if cmd.type == "understrike_auto_reinforce":
 		entrance.auto_reinforce = not bool(entrance.get("auto_reinforce", false))
 		if not bool(entrance.auto_reinforce):

@@ -855,9 +855,24 @@ static func _drive_on(w: SimWorld, trip: Dictionary, entrance: Dictionary, unit:
 	for to in order:
 		if U.sector_operational(to) and not to.has("raid") and SimWorld.FullFloor13.fits(to, _bays(unit)):
 			var i := (to.get("vehicles", []) as Array).size()
-			_park_order(int(to.id), unit, _bay_spot(to, i, unit), {"net13_clear": int(trip.portal)})   # B-304: checked again once it is on that floor
+			var spot := _clear_bay(w, to, unit, i)   # B-309 (orch round23): a bay checked clear before it is given
+			if spot == Vector2.INF:
+				continue
+			_park_order(int(to.id), unit, spot, {"net13_clear": int(trip.portal)})   # B-304: checked again once it is on that floor
 			U._track(w, entrance)
 			return
+
+
+## B-309 (orch round23): the bay `_drive_on` gives `unit` on `to`: its i-th bay (_bay_spot) when clear (_spot_clear), else the first clear one of
+## the floor's bays, Vector2.INF when none is.
+static func _clear_bay(w: SimWorld, to: Dictionary, unit: Dictionary, i: int) -> Vector2:
+	var tries: Array = [_bay_spot(to, i, unit)]
+	for k in Floor11.bay_points(to).size():
+		tries.append(_bay_spot(to, k, unit))
+	for spot in tries:
+		if _spot_clear(to, unit, spot, w):
+			return spot
+	return Vector2.INF
 
 
 ## Drive to the eye of the portal the current leg starts from, in two parts (B-026): first to a staging point on the tunnel axis
@@ -1543,8 +1558,7 @@ static func make_landing_way(w: SimWorld, entrance: Dictionary, floor: Dictionar
 				continue
 			var spot := _way_spot(entrance, floor, v, hulls, pts, rider, w)
 			if spot != Vector2.INF:
-				v.uorder = {"type": "move", "floor_id": int(floor.id), "target": spot, "path": [], "phase": "plan",
-					WAY_KEY: true, "wait13": WAIT_WAY % _unit_name(rider)}
+				_park_order(int(floor.id), v, spot, {WAY_KEY: true, "wait13": WAIT_WAY % _unit_name(rider)})   # B-309 (orch round23): checked again each tick (retry_parks), like every G13 order to a spot
 				U._track(w, entrance)
 				return
 
@@ -1559,7 +1573,7 @@ static func _way_spot(entrance: Dictionary, floor: Dictionary, v: Dictionary, hu
 	tries.append_array(Floor11.bay_points(floor))
 	for c in tries:
 		var spot: Vector2 = c
-		if spot.distance_to(v.ufp) < 0.01 or Floor11.find_path(floor, v.ufp, spot, true).is_empty():
+		if spot.distance_to(v.ufp) < 0.01 or Floor11.find_path(floor, v.ufp, spot, true).is_empty() or not _spot_clear(floor, v, spot, w):   # B-309 (orch round23): free by the same test as every G13 spot (a hull driving to it holds it)
 			continue
 		var ghost: Dictionary = (v as Dictionary).duplicate()
 		ghost.ufp = spot

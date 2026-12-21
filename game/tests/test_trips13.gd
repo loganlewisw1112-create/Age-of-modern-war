@@ -3063,3 +3063,140 @@ func test_dbg36_a_vehicle_on_hold_at_the_landing_is_never_moved_and_one_with_no_
 		else:
 			check(moved and entered, "with no order it makes way and the Atlas rides on into the link")
 			check_eq(said, Trips13.WAIT_WAY % Trips13._unit_name(atlas), "its order says why it moves, naming the Atlas")
+
+
+## dbg41 (B-309): the dbg36 make-way fixture (hold off), with a small tank `p` made first on B2 (so its id is lower than the Leviathan's).
+func _way_fixture() -> Dictionary:
+	var w := _world()
+	var a := _bunker(w, true)
+	var b := _bunker(w, false)
+	if a.is_empty() or b.is_empty():
+		return {}
+	var b3: Dictionary = a.understrike_floors[2]
+	var pa := Links13.build_portal_now(w, a, b3, 3)
+	var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], 3)
+	_link(w, pa, pb)
+	var p := Understrike.park_practice_vehicle(w, a, a.understrike_floors[1], "a_old_tank")
+	var lev := Understrike.park_practice_vehicle(w, a, b3, "a_mb_leviathan")
+	a.understrike_floors[0].vehicles = []
+	var atlas := Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "a_mb_atlas")
+	if p.is_empty() or lev.is_empty() or atlas.is_empty():
+		return {}
+	w.step()
+	w.submit(_send(w, a, atlas, b))
+	return {"w": w, "a": a, "b3": b3, "p": p, "lev": lev, "atlas": atlas}
+
+
+## dbg41: the loop index of the step in which the Leviathan of _way_fixture is sent to make way, and where to; -1 when it never is.
+func _way_give() -> Dictionary:
+	var f := _way_fixture()
+	if f.is_empty():
+		return {"i": -1}
+	for i in 1200:
+		f.w.step()
+		var o: Dictionary = f.lev.get("uorder", {})
+		if bool(o.get(Trips13.WAY_KEY, false)):
+			return {"i": i, "target": o.target}
+	return {"i": -1}
+
+
+## dbg41: moves `v` from its floor onto `to` at `at`, standing still facing as it parks (the test puts it there: a vehicle that came by lift).
+func _put(a: Dictionary, v: Dictionary, to: Dictionary, at: Vector2) -> void:
+	Floor11.floor_of(a, v).vehicles.erase(v)
+	to.vehicles.append(v)
+	v.ufloor = int(to.id)   # so Floor11 does not set it down at a bay as a new arrival
+	v.ufp = at
+	v.ufacing = Trips13.PARKED_FACING
+	v.erase("uorder")
+
+
+func _lev_gap(f: Dictionary) -> float:
+	return Trips13._box_gap(f.p.ufp, float(f.p.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(f.p), f.lev.ufp,
+		float(f.lev.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(f.lev))
+
+
+## dbg41 (B-309 a, orch round23): a lower-id G13 parker already driving to a spot the make-way spot overlaps keeps it (its exemption), so the
+## make-way spot is not free (_way_spot asks _spot_clear: a hull driving to a spot holds it). The dbg36 sequence up to the tick before the
+## Leviathan is sent; the practice floor is one hull deep, so the tank is put where it could not stand (a query: nothing steps).
+func test_dbg41_a_make_way_spot_a_lower_id_parker_drives_to_is_not_given() -> void:
+	var give := _way_give()
+	if not check(int(give.i) >= 1, "fixture: the Leviathan makes way in the dbg36 sequence (%s)" % str(give)):
+		return
+	var f := _way_fixture()
+	check(int(f.p.id) < int(f.lev.id), "fixture: the tank has the lower id")
+	var w: SimWorld = f.w
+	for i in int(give.i):
+		w.step()
+	var to: Vector2 = (give.target as Vector2) + Vector2(2.0, 0.0)   # the tank's spot: clear of the Leviathan now, under it at the make-way spot
+	_put(f.a, f.p, f.b3, to + Vector2(3.0, 0.0))
+	Trips13._park_order(int(f.b3.id), f.p, to)
+	check(Trips13._spot_clear(f.b3, f.p, to, w), "fixture: the tank's spot is clear for it (it keeps it: lower id)")
+	check(Trips13._box_gap(give.target, Trips13.PARKED_FACING, Trips13._hull_half(f.lev), to, Trips13.PARKED_FACING, Trips13._hull_half(f.p)) < 0.0,
+		"fixture: the make-way spot overlaps the tank's spot")
+	var pts: Array = []
+	for j in Trips13.LANDING_SPOTS:
+		pts.append(Floor11._landing({"id": int(f.atlas.id) + j}, "lift"))
+	var spot := Trips13._way_spot(f.a, f.b3, f.lev, Trips13._hulls(f.b3, f.atlas, w), pts, f.atlas, w)
+	check(spot.distance_to(give.target) >= 0.01, "the Leviathan is not sent to the spot over the tank's (%s)" % spot)
+	check(spot == Vector2.INF or Trips13._spot_clear(f.b3, f.lev, spot, w), "any spot it is sent to is clear by the one test (%s)" % spot)
+
+
+## dbg41 (B-309 b, orch round23): a vehicle that stops under the make-way spot after the Leviathan was sent there: the make-way order is a
+## G13 park order (PARK_KEY), checked again each tick, so the Leviathan stops short and never drives into it on that drive.
+func test_dbg41_a_make_way_drive_stops_short_of_a_vehicle_held_on_its_spot() -> void:
+	var give := _way_give()
+	if not check(int(give.i) >= 1, "fixture: the Leviathan makes way in the dbg36 sequence (%s)" % str(give)):
+		return
+	var f := _way_fixture()
+	var w: SimWorld = f.w
+	var worst := INF
+	var stopped := false
+	for i in int(give.i) + 400:
+		var waying := bool(f.lev.get("uorder", {}).get(Trips13.WAY_KEY, false))   # the make-way drive, up to and with the tick it ends
+		w.step()
+		if i == int(give.i):
+			check(bool(f.lev.get("uorder", {}).get(Trips13.WAY_KEY, false)), "fixture: the Leviathan was just sent to make way")
+			check(bool(f.lev.get("uorder", {}).get(Trips13.PARK_KEY, false)), "its make-way order is a G13 park order (park13)")
+			_put(f.a, f.p, f.b3, (give.target as Vector2) + Vector2(2.0, 0.0))
+			check(_lev_gap(f) >= 0.0, "fixture: the stopped tank is clear of the Leviathan where it stands now")
+		if i > int(give.i) and waying:
+			worst = minf(worst, _lev_gap(f))
+		stopped = stopped or (i > int(give.i) and waying and f.lev.has(Trips13.PARK_WHY))
+	check(worst >= 0.0, "its make-way drive never drives into the stopped tank (least gap %.3f)" % worst)
+	check(stopped, "it stops short and waits (PARK_WHY)")
+	check(f.p.get("uorder", {}).is_empty() and (f.p.ufp as Vector2).distance_to((give.target as Vector2) + Vector2(2.0, 0.0)) < 0.01, "the tank still stands where it stopped")
+
+
+## dbg41 (B-309 drive-on, orch round23): a vehicle that drives on by lift to its home floor is given a bay checked clear (_spot_clear), not
+## the bay of its list index when a hull stands there.
+func test_dbg41_drive_on_gives_a_bay_no_hull_stands_on() -> void:
+	var w := _world()
+	var a := _bunker(w, true)
+	if not check(not a.is_empty(), "a bunker"):
+		return
+	var f1: Dictionary = a.understrike_floors[0]
+	var f2: Dictionary = a.understrike_floors[1]
+	var b3: Dictionary = a.understrike_floors[2]
+	var x := Understrike.park_practice_vehicle(w, a, f2, "a_old_tank")
+	var u := Understrike.park_practice_vehicle(w, a, b3, "a_old_tank")
+	var u2 := Understrike.park_practice_vehicle(w, a, b3, "a_old_tank")
+	if not check(not x.is_empty() and not u.is_empty() and not u2.is_empty(), "fixture: three tanks"):
+		return
+	w.step()
+	var bays: Array = Floor11.bay_points(f1)
+	_put(a, u, f1, bays[0])
+	_put(a, u2, f1, bays[bays.size() - 1])
+	if not check(Trips13._over_full(f1), "fixture: B1 is over full (%d vehicles)" % f1.vehicles.size()):
+		return
+	var i := (f2.vehicles as Array).size()
+	var listed := Trips13._bay_spot(f2, i, u)
+	x.ufp = listed   # it stands in the bay of the next list index
+	x.ufacing = Trips13.PARKED_FACING
+	check(not Trips13._spot_clear(f2, u, listed, w), "fixture: the bay of its list index is not clear")
+	Trips13._drive_on(w, {"id": 1, "kind": "send", "home": int(f2.id), "portal": 0}, a, u)
+	var o: Dictionary = u.get("uorder", {})
+	if not check(o.get("target") is Vector2 and int(o.get("floor_id", -1)) == int(f2.id), "it drives on to its home floor: %s" % str(o)):
+		return
+	check(bool(o.get(Trips13.PARK_KEY, false)), "with a G13 park order")
+	check(Trips13._box_gap(o.target, Trips13.PARKED_FACING, Trips13._hull_half(u), x.ufp, Trips13.PARKED_FACING, Trips13._hull_half(x)) >= 0.0,
+		"its bay is clear of the tank standing in B2 (%s vs %s)" % [o.target, x.ufp])

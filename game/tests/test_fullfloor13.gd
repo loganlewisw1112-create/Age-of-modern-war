@@ -668,3 +668,30 @@ func test_b307_a_queued_vehicle_parks_in_the_freed_bay_itself_and_is_repaired() 
 	var at := float(fifth.hp)
 	w.run_ticks(30)
 	check(float(fifth.hp) > at, "parked there it is repaired (%s -> %s)" % [at, fifth.hp])
+
+
+## dbg41 (determinism review S2-fix23, B-303 ruling): a floor order the sim gives itself (FullFloor13 moving a vehicle off a floor or out of
+## its queue: Floor11.apply_order) is no player command: it never ends a park wait. A player's order (Floor11.apply_command) does.
+func test_dbg41_a_sim_floor_order_is_not_a_player_command() -> void:
+	var T13 = load("res://sim/systems/trips13.gd")
+	var F11 = load("res://sim/systems/understrike_floor11.gd")
+	for player in [false, true]:
+		var o = load("res://tests/test_orders13s2.gd").new()
+		var s: Dictionary = o._scene()
+		var w: SimWorld = s.w
+		var a: Dictionary = s.bunkers[0]
+		var car: Dictionary = o._park(w, a, load("res://sim/systems/freight13.gd").CARRIER)
+		w.step()   # it stands on its floor
+		var floor: Dictionary = F11.floor_of(a, car)
+		var pv := {"id": 990001, T13.PARK_WHY: "Waiting: no free bay on B1.", "uorder": {"type": "move", "floor_id": int(floor.id), "target": Vector2(1, 1), T13.PARK_KEY: true}}
+		car.cargo = {"vehicle": pv}
+		var cmd := {"type": "understrike_order", "issuer": int(a.owner), "building_id": int(a.id), "floor_id": int(floor.id), "order": "move",
+			"bunker_unit_ids": [int(car.id)], "target_x": float(car.ufp.x) + 0.5, "target_y": float(car.ufp.y)}
+		if not check_eq(F11.validate_command(w, cmd), "", "fixture: the move is valid (player %s)" % str(player)):
+			return
+		if player:
+			F11.apply_command(w, cmd)
+		else:
+			F11.apply_order(w, cmd)
+		check_eq(pv.has(T13.PARK_WHY), not player, "the passenger's park wait ends only for a player's order (player %s)" % str(player))
+		check_eq((pv.uorder as Dictionary).has(T13.PARK_LOCK), player, "its park order is locked only by a player's order (player %s)" % str(player))

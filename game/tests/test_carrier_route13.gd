@@ -3908,3 +3908,98 @@ func test_b304_a_spot_on_another_floor_is_checked_only_there() -> void:
 	car.uorder = {"type": "move", "floor_id": int(other.id), "target": ifv.ufp, "path": [], "phase": "plan", Trips13.PARK_KEY: true}
 	Trips13.retry_parks(s.w, a)
 	check((car.uorder.target as Vector2).distance_to(ifv.ufp) < 0.01 and not car.has(Trips13.PARK_WHY), "its spot on the other floor is not checked against this floor's hulls (order %s)" % str(car.uorder))
+
+
+## dbg40 (MUB, B-237 design point b): the pose a passenger had where it was loaded means nothing on the floor it is set down on. Its
+## old pose is the floor's first run of bays (the other vehicles moved to B3; the bay it keeps is the last), and its carrier stands right there, driving off it (a move order away):
+## a spot that hull drives off counts as clear (B-298), so only the old pose itself being left out keeps the passenger off its carrier.
+func test_dbg40_a_passenger_is_set_down_off_its_old_pose_and_clear_of_every_hull() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.a
+	var car: Dictionary = s.car
+	var ifv: Dictionary = s.ifv
+	var src: Dictionary = s.src
+	var pts := FullFloor13.bay_points(src)
+	var n := FullFloor13._size(ifv)
+	var off: Dictionary = s.a.understrike_floors[2]   # the other vehicles on its floor are parked on B3: the runs before the last are free
+	for v in (src.vehicles as Array).duplicate():
+		if not is_same(v, car) and not is_same(v, ifv):
+			(src.vehicles as Array).erase(v)
+			off.vehicles.append(v)
+			v.ufloor = int(off.id)
+	check(pts.size() >= 2 * n, "fixture: its floor has a run of bays after the first")
+	var old := FullFloor13._run_spot(pts, 0, n)   # not the bay it keeps (G12 _assign: the last): set down off a run, that one is its own
+	ifv.ufp = old
+	ifv.ufacing = Trips13.PARKED_FACING
+	check(not Trips13.on_landing(ifv, old), "fixture: the old pose %s is off the lift landing" % str(old))
+	Trips13._board(w, a, car, int(ifv.id))
+	if not check(is_same(Trips13.passenger_of(car), ifv), "fixture: the IFV is aboard"):
+		return
+	car.ufp = old
+	car.ufacing = Trips13.PARKED_FACING
+	car.uorder = {"type": "move", "floor_id": int(src.id), "target": Vector2(14.5, 6.0), "path": [], "phase": "plan"}
+	var on := Trips13._box_gap(old, Trips13.PARKED_FACING, Trips13._hull_half(ifv), car.ufp, float(car.ufacing), Trips13._hull_half(car))
+	check(on < 0.0, "fixture: the old pose is on the carrier (gap %.3f)" % on)
+	for v in src.vehicles:
+		if not is_same(v, car):
+			check(Trips13._box_gap(old, Trips13.PARKED_FACING, Trips13._hull_half(ifv), v.ufp, float(v.get("ufacing", Trips13.PARKED_FACING)),
+				Trips13._hull_half(v)) >= 0.0, "fixture: the old pose is clear of %s" % _name_of(v))
+	if not check(Trips13._unboard(w, a, car), "set down: the bay it keeps is free"):
+		return
+	check(Floor11.floor_of(a, ifv) == src, "set down on its carrier's floor")
+	check((ifv.ufp as Vector2).distance_to(old) >= 0.01, "never set down at its old pose (at %s, old %s)" % [str(ifv.ufp), str(old)])
+	for v in src.vehicles:
+		if not is_same(v, ifv) and v.has("ufp"):
+			var gap := Trips13._box_gap(ifv.ufp, float(ifv.get("ufacing", 0.0)), Trips13._hull_half(ifv), v.ufp,
+				float(v.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(v))
+			check(gap >= 0.0, "set down clear of %s%s (at %s, gap %.3f)" % [_name_of(v), " (its carrier)" if is_same(v, car) else "", str(ifv.ufp), gap])
+
+
+## dbg40 (Mc3, orch answer carrier.trip_spot_check): a carrier driving home to its bay has that spot re-checked every tick by its trip. A
+## real sequence: the Atlas held in the portal lane is ordered onto the hall's first bay; the trip goes on; once the carrier comes home and
+## drives to its own bay, the player orders the Atlas onto that bay and it stands there before the carrier arrives. The carrier never
+## touches it, and ends its trip at a clear spot (another bay), or waits with the vehicle named.
+func test_dbg40_a_hull_moved_onto_the_bay_a_carrier_drives_to_is_never_driven_onto() -> void:
+	var w := make_world({"network13": true})
+	var s := _held_in_lane(w)
+	if s.is_empty():
+		return
+	var hall: Dictionary = s.a.understrike_floors[0]
+	var first: Vector2 = Floor11.bay_points(hall)[0]
+	_move_blocker(w, s, first)
+	var target := Vector2.INF
+	var stood := -1
+	var worst := INF
+	var ended := false
+	var reason := ""
+	for i in 5000:
+		w.step()
+		var t: Dictionary = w.sys_state.network13.trips.get(int(s.ship.trip), {})
+		if t.is_empty():
+			ended = true
+			break
+		reason = String(t.get("reason", ""))
+		worst = minf(worst, _pose_gap(s.a, s.carrier))   # B-238: its pose alone (a way given through a hull that came to rest stays given for up to ROUTE_RETRY ticks)
+		var o: Dictionary = s.carrier.get("uorder", {})
+		if target == Vector2.INF and int(o.get("net13_trip", -1)) == int(s.ship.trip) and bool(o.get(Trips13.PARK_KEY, false)) \
+				and int(o.get("floor_id", -1)) == int(hall.id) and Floor11.floor_of(s.a, s.carrier) == hall and o.get("target") is Vector2 \
+				and (o.target as Vector2).distance_to(first) > 1.0 and not Trips13._moving(s.blocker):
+			target = o.target
+			_move_blocker(w, s, target)
+		if target != Vector2.INF and stood < 0 and not Trips13._moving(s.blocker) and Trips13._box_gap(target, Trips13.PARKED_FACING,
+				Trips13._hull_half(s.carrier), s.blocker.ufp, float(s.blocker.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(s.blocker)) < 0.0:
+			stood = w.tick
+	if not check(target != Vector2.INF, "fixture: the carrier came home and drove to its bay"):
+		return
+	check(stood >= 0, "fixture: the Atlas came to rest over the carrier's bay %s before the trip ended (at %s)" % [str(target), str(s.blocker.ufp)])
+	check(worst >= 0.0, "the carrier never touches a hull (least gap %.3f)" % worst)
+	var end := Trips13._box_gap(s.carrier.ufp, float(s.carrier.get("ufacing", 0.0)), Trips13._hull_half(s.carrier), s.blocker.ufp,
+		float(s.blocker.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(s.blocker))
+	check(end >= 0.0, "the carrier stands clear of the Atlas (gap %.3f at %s)" % [end, str(s.carrier.ufp)])
+	check(ended or reason.contains(_name_of(s.blocker)), "it ends its trip at another clear spot or waits with the Atlas named (ended %s, at %s, reason '%s')" \
+		% [str(ended), str(s.carrier.ufp), reason])
+	if ended:
+		check((s.carrier.ufp as Vector2).distance_to(target) >= 0.01, "it ends off the bay the Atlas took (at %s)" % str(s.carrier.ufp))

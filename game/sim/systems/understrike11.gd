@@ -239,11 +239,12 @@ const REPAIR_NOT_IN_BAY := "Repairs start once it parks in a repair bay"
 
 ## B-305 (orch round22): why the sim gives `unit` on `floor` no repair this tick, "" when it does: the one gate of the repair loop
 ## (_tick_operations) and of the unit card (bunker_hud), one short line. Read-only. `powered`: the bunker's power when the caller has it.
-static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, powered: Variant = null) -> String:
+## `building`: the repair loop's flag, read before this tick's build countdown drops (B-308); the card leaves it out and reads the room.
+static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, powered: Variant = null, building: Variant = null) -> String:
 	var room: Dictionary = floor.get("room", {})
 	if room.get("type") != "workshop":
 		return REPAIR_NO_WORKSHOP
-	if int(room.get("remaining_ticks", 0)) > 0:
+	if (bool(building) if building != null else int(room.get("remaining_ticks", 0)) > 0):   # B-308 (orch round23): the loop passes the flag it read before this tick's countdown (G12 timing)
 		return "No repairs: the Workshop is being built"
 	if not (bool(powered) if powered != null else bunker_has_power(w, entrance)):
 		return "No repairs: the bunker has no power"
@@ -1227,7 +1228,7 @@ static func _tick_operations(w: SimWorld) -> void:
 				room.remaining_ticks = maxi(0, int(room.remaining_ticks) - work_rate)
 			if room.get("type") == "workshop":
 				for unit in floor.get("vehicles", []):
-					var why := repair_why(w, entrance, floor, unit, powered)   # B-305 (orch round22): the one repair gate; the unit card asks it too
+					var why := repair_why(w, entrance, floor, unit, powered, building)   # B-305 (orch round22): the one repair gate; the unit card asks it too
 					if why == REPAIR_NOT_IN_BAY:
 						repairing = repairing or float(unit.hp) < float(unit.max_hp)   # B-294 (orch B-294.repair_gate): a full Workshop repairs a vehicle only once it is parked in a repair bay
 					if why != "":
