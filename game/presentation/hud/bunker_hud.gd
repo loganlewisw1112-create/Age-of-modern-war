@@ -260,15 +260,19 @@ func inspect(hud, w: SimWorld) -> void:
 		var home: Dictionary = Floor11.floor_of(e, u)
 		var depth := Floor11.floor_index(e, int(home.get("id", -1))) + 1
 		hud._insp_name.text = "%s  (B%d)" % [String(d.get("name", u.def)), depth]
-		info += "
-" + activity(w, e, u)
+		var room: Dictionary = home.get("room", {})
+		var repairing: bool = (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp) \
+			and room.get("type", "") == "workshop" and int(room.get("remaining_ticks", 0)) == 0
+		var act := activity(w, e, u, repairing)
+		if not (repairing and (act == "Ready" or act.begins_with("Moving"))):   # B-294: one state line: under repair the card says Repairing below, never Ready or Moving as well
+			info += "
+" + act
 		for extra in [FloorCard13.carrier_line(w, u), FloorCard13.queue_line(e.get("understrike_floors", []), int(u.id))]:   # G13: carrier load, repair queue
 			if extra != "":
 				info += "
 " + extra
-		var room: Dictionary = home.get("room", {})
 		if (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp):
-			if room.get("type", "") == "workshop" and int(room.get("remaining_ticks", 0)) == 0:
+			if repairing:
 				info += "
 Repairing" + ("  (priority)" if int(room.get("priority_vehicle", -1)) == int(u.id) else "")
 			else:
@@ -323,7 +327,10 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 	if not room.is_empty():
 		lines.append(String(Understrike11.ROOMS[room.type].function))
 	var troops := Understrike11.infantry_on_floor(e, int(floor.id)).size()
-	lines.append("Vehicle spaces %s  ·  troops %d" % [BunkerStack.bays_text(floor, true).replace("/", " / "), troops])   # B-253: the stack's own bay count (a Leviathan takes two)
+	if Floor11.vehicle_capacity(floor) > 0:   # a floor with no vehicle bays (a full Storage) has no spaces line
+		lines.append("Vehicle spaces %s  ·  troops %d" % [BunkerStack.bays_text(floor, true).replace("/", " / "), troops])
+	else:
+		lines.append("Troops %d" % troops)   # B-253: the stack's own bay count (a Leviathan takes two)
 	var built: Array = []
 	for work in floor.get("works", []):
 		if String(work.state) != "done" or (String(work.kind) in ["stair", "foot"] and not bool(work.get("linked", false))):
@@ -359,8 +366,11 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 
 
 ## What a bunker unit is doing, for the inspector.
-static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
+## B-294 `repairing`: the vehicle stands in a bay of this workshop under repair: a trip that ends in this bunker no longer says "on its way" (the card says Repairing).
+static func activity(w: SimWorld, e: Dictionary, u: Dictionary, repairing := false) -> String:
 	var trip := NetworkPage13.trip_line(w, u)   # G13: a vehicle on a trip
+	if repairing and trip != "" and int(SimWorld.Network13.trip_of(w, int(u.id)).get("to", -1)) == int(e.id):
+		trip = ""
 	if trip != "":
 		return trip
 	var job := NetworkPage13.job_line(w, u)   # G13: boring or lining a link

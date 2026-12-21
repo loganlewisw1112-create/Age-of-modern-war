@@ -2998,3 +2998,68 @@ func _b070_step(g: Dictionary, lk: bool, p: Vector2, cp: Vector2i, cq: Vector2i,
 		u += 1.0
 	return true
 
+
+
+## dbg36 (make_landing_way, owner rule: G13 never moves a vehicle the player told to stay): a Leviathan on Hold covering the lift landing is
+## never moved; the Atlas waits in the cabin, says why and is never set down on it. With no order the same Leviathan makes way, its order
+## naming the Atlas (its card shows it), and the Atlas rides on into the link.
+func test_dbg36_a_vehicle_on_hold_at_the_landing_is_never_moved_and_one_with_no_order_says_why_it_moves() -> void:
+	for hold in [true, false]:
+		var w := _world()
+		var a := _bunker(w, true)
+		var b := _bunker(w, false)
+		if not check(not a.is_empty() and not b.is_empty(), "two bunkers"):
+			return
+		var b3: Dictionary = a.understrike_floors[2]
+		var pa := Links13.build_portal_now(w, a, b3, 3)
+		var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], 3)
+		_link(w, pa, pb)
+		var lev := Understrike.park_practice_vehicle(w, a, b3, "a_mb_leviathan")
+		a.understrike_floors[0].vehicles = []
+		var atlas := Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "a_mb_atlas")
+		if not check(not lev.is_empty() and not atlas.is_empty(), "fixture: a Leviathan on B3, an Atlas on B1"):
+			return
+		w.step()
+		if not check(lev.has("ufp") and atlas.has("ufp"), "fixture: both stand on their floors"):
+			return
+		if hold:
+			lev.uorder = {"type": "hold"}
+		var at0: Vector2 = lev.ufp
+		var events: Array = []
+		var errors: Array = []
+		w.submit(_send(w, a, atlas, b))
+		var entered := false
+		var moved := false
+		var said := ""
+		var why := ""
+		var worst := INF
+		for i in 1200:
+			_step(w, events, errors)
+			moved = moved or (lev.ufp as Vector2).distance_to(at0) > 0.01
+			var o: Dictionary = lev.get("uorder", {})
+			if String(o.get("wait13", "")) != "":
+				said = String(o.wait13)
+			var aboard := (a.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(atlas.id))
+			if aboard:
+				var w13 := String(atlas.get("uorder", {}).get("wait13", atlas.get(Trips13.CABIN_WHY, "")))
+				if w13 != "":
+					why = w13
+			elif atlas.has("ufp") and Floor11.floor_of(a, atlas) == b3:
+				worst = minf(worst, Trips13._box_gap(atlas.ufp, float(atlas.get("ufacing", 0.0)), Trips13._hull_half(atlas), lev.ufp,
+					float(lev.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(lev)))
+			var trip := _only_trip(w)
+			if not trip.is_empty() and String(trip.phase) == "in_link":
+				entered = true
+				break
+		check_eq(errors, [], "count_check == [] on every tick (hold %s)" % str(hold))
+		check(worst >= 0.0, "the Atlas is never set down on the Leviathan (hold %s, least gap %.3f)" % [str(hold), worst])
+		w.step()
+		if not check(lev.has("ufp") and atlas.has("ufp"), "fixture: both stand on their floors"):
+			return
+		if hold:
+			check(not moved, "a Leviathan on Hold is never moved")
+			check_eq(String(lev.get("uorder", {}).get("type", "")), "hold", "it is still on Hold")
+			check(not entered and why.contains("lift landing"), "the Atlas waits in the cabin and says why (%s)" % why)
+		else:
+			check(moved and entered, "with no order it makes way and the Atlas rides on into the link")
+			check_eq(said, Trips13.WAIT_WAY % Trips13._unit_name(atlas), "its order says why it moves, naming the Atlas")

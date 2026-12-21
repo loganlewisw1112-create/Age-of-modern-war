@@ -571,10 +571,10 @@ static func _move_words(w: SimWorld, entrance: Dictionary, parked: Array) -> Str
 		var Trips13 = SimWorld.Network13.Trips13
 		for unit in parked:
 			if not dest.is_empty() and (t.unit_ids as Array).has(int(unit.id)) and Trips13._lands_clear(w, unit) \
-					and Trips13.lift_landing(dest, unit) == Vector2.INF:
+					and Trips13.lift_landing(dest, unit, [], w) == Vector2.INF:
 				return "Waiting: the %s waits in the lift: a parked %s covers B%d's lift landing." % [
 					String(Content.unit(String(unit.def)).get("name", unit.def)),
-					Trips13._blocker_name([Floor11._landing(unit, "lift")], Trips13._hulls(dest, unit), unit), Floor11.floor_index(entrance, int(dest.id)) + 1]
+					Trips13._blocker_name([Floor11._landing(unit, "lift")], Trips13._hulls(dest, unit, w), unit), Floor11.floor_index(entrance, int(dest.id)) + 1]
 	return "Waiting: moving %d vehicle(s) off this floor." % parked.size()
 
 
@@ -590,6 +590,21 @@ static func bay_points(floor: Dictionary) -> Array:
 	if FloorTypes13.TYPES.has(full):
 		return FloorTypes13.TYPES[full].bays
 	return Floor11.BAYS
+
+
+## B-294 (s2-dbg34): true when `unit` is parked in a repair bay of the full workshop `floor`: standing (no order driving it) with its centre
+## within AT_SPOT of a run of bays it fits. Any other floor: true (G12 repairs every vehicle on a workshop floor). For Understrike's repair tick.
+static func in_repair_bay(floor: Dictionary, unit: Dictionary) -> bool:
+	if String(floor.get("room", {}).get("full13", "")) != "workshop":
+		return true
+	if not unit.has("ufp") or SimWorld.Network13.Trips13._moving(unit):
+		return false
+	var points := bay_points(floor)
+	var size := _size(unit)
+	for b in range(0, points.size() - size + 1):
+		if _run_spot(points, b, size).distance_to(unit.ufp) <= AT_SPOT:
+			return true
+	return false
 
 
 ## Repair rate in percent (D11): REPAIR_FULL on a full workshop that is switched on; 100 otherwise.

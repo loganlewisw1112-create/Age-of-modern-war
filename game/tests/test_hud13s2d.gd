@@ -552,3 +552,27 @@ func test_b282_the_stock_rows_say_a_carrier_loads_on_the_portal_floor() -> void:
 	check(not rows.is_empty(), "fixture: Stock rows")
 	for r in rows:
 		check(String(r.tip).ends_with(FreightPage13.LOAD_HINT) and FreightPage13.LOAD_HINT.contains("portal floor"), "row %s's tooltip ends with the hint: %s" % [String(r.key), String(r.tip)])
+
+
+## B-287 (orch ruling; reva36 f4): the Stock page said "Goods on the way: held." (and bare "loading", "moving"): the shared table had taken the
+## Network page's row words. Every live phrase is full and plain and says who is held, loading or moving; the row keeps its short form.
+func test_b287_the_stock_page_says_who_is_held_loading_or_moving() -> void:
+	var o = Orders.new()
+	var s: Dictionary = _ordered(o)
+	var w: SimWorld = s.w
+	var net: Dictionary = w.sys_state.network13
+	var ship: Dictionary = net.shipments[net.shipments.keys()[0]]
+	var want := {"loading": "carrier loading", "moving": "carrier moving", "held": "carrier held in the link"}
+	for st in FreightPage13.SHIP_LIVE:
+		var words := String(FreightPage13.SHIP_WORDS[st])
+		check(words.begins_with("carrier ") and words.split(" ").size() >= 2, "state %s: a full phrase that names the carrier (%s)" % [st, words])
+		if want.has(st):
+			check_eq(words, String(want[st]), "state %s says who" % st)
+		ship.state = st
+		for e in s.bunkers:
+			for key in Stock13.keys_of(w, int(e.owner)):
+				var line := FreightPage13.plan_line(w, e, String(key))
+				if line.begins_with("Goods on the way: "):
+					check(line != "Goods on the way: %s." % st, "state %s: never the bare word (%s)" % [st, line])
+	for st in ["loading", "moving", "held"]:
+		check(String(FreightPage13.SHIP_SHORT[st]).length() <= 9, "the row's short form of %s stays short (%s)" % [st, String(FreightPage13.SHIP_SHORT[st])])

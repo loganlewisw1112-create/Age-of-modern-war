@@ -278,7 +278,7 @@ static func _send_home(w: SimWorld, portal_id: int, unit_id: int) -> void:
 	var unit := SimWorld.UnderstrikeFloor11.find_unit(entrance, unit_id)
 	if unit.is_empty() or not (floor.get("vehicles", []) as Array).has(unit):
 		return
-	unit.uorder = {"type": "move", "floor_id": int(floor.id), "target": SimWorld.Network13.Trips13._park_spot(entrance, floor, unit),
+	unit.uorder = {"type": "move", "floor_id": int(floor.id), "target": SimWorld.Network13.Trips13._park_spot(entrance, floor, unit, w),
 		"path": [], "phase": "plan"}
 	U._track(w, entrance)
 

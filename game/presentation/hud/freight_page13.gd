@@ -106,9 +106,10 @@ static func place_short(name: String) -> String:
 
 
 ## B-281: a shipment's state in plain words, the one table of the Stock page and the Network page (NetworkPage13 reads it): "assigned"
-## already has its carrier and trip (B-274), so no state says it waits for one.
-const SHIP_WORDS := {"assigned": "carrier on its way", "to_source": "carrier on its way", "loading": "loading", "moving": "moving",
-	"held": "held", "unloading": "unloading", "returning": "delivered"}
+## already has its carrier and trip (B-274), so no state says it waits for one. B-287 (orch ruling): every phrase is full and plain, it says who or
+## what is held, loading or moving (the Stock page shows it alone: "Goods on the way: carrier held in the link."); SHIP_SHORT keeps the row form.
+const SHIP_WORDS := {"assigned": "carrier on its way", "to_source": "carrier on its way", "loading": "carrier loading", "moving": "carrier moving",
+	"held": "carrier held in the link", "unloading": "carrier unloading", "returning": "delivered"}
 const SHIP_SHORT := {"assigned": "carrier coming", "to_source": "carrier coming", "loading": "loading", "moving": "moving",
 	"held": "held", "unloading": "unloading", "returning": "delivered"}
 const SHIP_LIVE := ["assigned", "to_source", "loading", "moving", "held"]   # the states of a shipment still on its way to this bunker

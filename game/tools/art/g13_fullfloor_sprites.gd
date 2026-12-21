@@ -447,7 +447,7 @@ func _print(pt: Dictionary) -> int:
 ## alone through the generator's own veh(), so the parts are the very ones the hall scene holds.
 func _standin_scan(scr, view: String) -> Dictionary:
 	var out := {}
-	if view != "hall":
+	if not view in ["hall", "rooms"]:   # B-290: the rooms picture holds the same bay vehicles
 		return out
 	var base = load("res://tools/art/g13_floor_%s.gd" % _type)   # the state scripts extend it; the constants and veh() are its
 	var consts: Dictionary = base.get_script_constant_map()

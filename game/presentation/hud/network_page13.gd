@@ -164,7 +164,7 @@ static func _ship_row(w: SimWorld, sh: Dictionary, trips: Array) -> Dictionary:
 	var what := "%s %s" % [short_name(key), legs] if key != "" else legs
 	if pallets > 0:
 		what += " x%d" % pallets   # B-267: two shipments under one order differ in size and state, both on the face
-	return {"kind": "shipment", "id": int(sh.id), "text": text, "title": what, "sub": ("Cancel Order · %s" % String(SHIP_SHORT.get(state, state))) if cancel else "",
+	return {"kind": "shipment", "id": int(sh.id), "text": text, "title": what, "sub": ("Cancel Order\n%s" % String(SHIP_SHORT.get(state, state))) if cancel else "",
 		"tip": ("Cancel the standing order behind this shipment. Goods already on their way still arrive.\n" if cancel else "Shipment.\n") + text, "label": "", "cancel": cancel,
 		"cmd": {"type": "network13_keep", "building_id": int(order.get("bunker", -1)), "key": String(order.get("key", "")), "amount": 0, "source": null} if cancel else {}}
 
@@ -368,10 +368,8 @@ static func _row_button(hud, e: Dictionary, r: Dictionary, key: String) -> void:
 			sub = sub.get_slice(": ", 1)
 		tip = (tip + "\n" if tip != "" else "") + String(r.text)
 	var btn = hud._card_button(title, sub, key, "us_stairs" if r.kind == "bunker" else "")
-	if r.kind == "order" or r.kind == "shipment":
-		btn.add_theme_font_size_override("font_size", 12)
 	var rec := {"btn": btn, "kind": "ui6a", "tip": tip, "hk": key}
-	if r.kind == "order" or r.kind == "shipment" or (r.kind == "trip" and String(r.get("reason", "")) != ""):
+	if r.kind == "order" or r.kind == "shipment" or r.kind == "trip":   # fx100 polish: ship, order and Cancel Trip rows share the card's small font
 		rec["s2"] = true   # B-250: a held trip row carries a reason line: the card's slice 2 fit gives it the small font (11), which keeps the blocker name in two lines (B-126 for the others: one text line)
 	var cmd: Dictionary = r.cmd
 	if r.kind == "order":   # the row opens that bunker's Stock page with the good picked

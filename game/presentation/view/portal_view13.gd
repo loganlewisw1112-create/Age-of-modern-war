@@ -793,6 +793,23 @@ static func _post_inside(u: Rect2, r: Rect2) -> bool:
 	return maxf(r.size.x, r.size.y) <= 0.5 and r.position.x >= u.position.x and r.end.x <= u.end.x and r.position.y >= u.position.y and r.end.y <= u.end.y
 
 
+const GANTRY_H := 10.4   # the overhead rail's box height (FOOT gantry_k)
+const RAIL_REACH := 1.0   # B-289 (fx102): the rail segment past the hull's end has its baked pixels lower on screen, across the hull's rear flank: a hull counts as under a segment within this many tiles of it
+
+
+## B-289: true when `part_boxes_` are an overhead rail (every box GANTRY_H or higher) and the unit's ground box lies under any of them.
+static func passes_under(unit: Dictionary, part_boxes_: Array) -> bool:
+	if part_boxes_.is_empty():
+		return false
+	for pb in part_boxes_:
+		if float(pb.h) < GANTRY_H - 0.01:
+			return false
+	for pb in part_boxes_:
+		if (unit.rect as Rect2).grow(RAIL_REACH).intersects(pb.rect):
+			return true
+	return false
+
+
 ## `items` ([key, callable, ...]) sorted by key, with the units that stand near a portal as [key, callable, unit box, "u"] and the portal's parts as
 ## [key, callable, boxes, "p"]: the same list with every unit moved only as far as the boxes need (unit_vs_part), the rest still in key order.
 static func order_items(items: Array) -> Array:
@@ -822,6 +839,8 @@ static func order_items(items: Array) -> Array:
 			if not ub.intersects(part_bounds[p]):
 				continue
 			var v := unit_vs_part(items[u][2], items[p][2])
+			if v != 1 and passes_under(items[u][2], items[p][2]):
+				v = 1   # B-289: a hull standing under the gantry rail draws over it: the rail's baked pixels sit lower than its 10.4 m box
 			if v == 0:
 				continue
 			var first: int = u if v < 0 else p

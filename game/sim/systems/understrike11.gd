@@ -1201,6 +1201,9 @@ static func _tick_operations(w: SimWorld) -> void:
 				room.remaining_ticks = maxi(0, int(room.remaining_ticks) - work_rate)
 			if powered and not shut and not building and room.get("type") == "workshop" and sector_operational(floor):
 				for unit in floor.get("vehicles", []):
+					if w.sys_state.has("network13") and not SimWorld.FullFloor13.in_repair_bay(floor, unit):
+						repairing = repairing or float(unit.hp) < float(unit.max_hp)   # B-294 (orch B-294.repair_gate): a full Workshop repairs a vehicle only once it is parked in a repair bay
+						continue
 					var priority := int(room.get("priority_vehicle", -1)) == int(unit.id)
 					var heal := repair_per_tick(unit, priority)
 					if w.sys_state.has("network13"):

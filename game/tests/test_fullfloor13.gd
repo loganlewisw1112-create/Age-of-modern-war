@@ -577,3 +577,61 @@ func test_g12_disabled_full_floor_is_off() -> void:
 	b3.room.erase("full13")
 	b3.room.enabled = true
 	check_eq(FullFloor13.repair_mult(b3), 100, "a small workshop: 100")
+
+
+## B-294 (revc22 part r): a full Workshop repairs a vehicle only once it is parked in a repair bay (FullFloor13.in_repair_bay), never while it
+## drives there; any other floor answers as G12 (every vehicle on a workshop floor).
+func test_b294_a_full_workshop_repairs_only_a_vehicle_parked_in_a_repair_bay() -> void:
+	var shop := {"id": 1, "room": {"type": "workshop", "full13": "workshop"}}
+	var points: Array = FullFloor13.bay_points(shop)
+	if not check(not points.is_empty(), "fixture: a full workshop has bays"):
+		return
+	var tank := {"id": 7, "def": "ifv", "ufp": points[0]}
+	check(FullFloor13.in_repair_bay(shop, tank), "parked in a bay: repaired")
+	tank.uorder = {"type": "move", "floor_id": 1, "target": points[0], "path": [], "phase": "move"}
+	check(not FullFloor13.in_repair_bay(shop, tank), "driving to its bay: not yet")
+	tank.erase("uorder")
+	tank.ufp = (points[0] as Vector2) + Vector2(0.0, 3.0)
+	check(not FullFloor13.in_repair_bay(shop, tank), "standing off the bays: not repaired")
+	var g12 := {"id": 2, "room": {"type": "workshop"}}
+	tank.uorder = {"type": "move", "floor_id": 2, "target": Vector2(10, 6), "path": [], "phase": "move"}
+	check(FullFloor13.in_repair_bay(g12, tank), "a G12 workshop floor: as G12, every vehicle there")
+
+
+## B-294 (orch B-294.repair_gate): in a match, a full Workshop gives no hp to a vehicle standing off its repair bays or driving to one; it
+## repairs it once it is parked in a bay.
+func test_b294_a_vehicle_driving_to_its_bay_gains_no_hp_until_parked() -> void:
+	var w := _world()
+	var e := _entrance(w)
+	if not check(not e.is_empty(), "a bunker site"):
+		return
+	var shop: Dictionary = _room(w, e.understrike_floors[2], "workshop")
+	shop.room.full13 = "workshop"
+	var points: Array = FullFloor13.bay_points(shop)
+	if not check(not points.is_empty(), "fixture: a full workshop has bays"):
+		return
+	var tank := _park(w, e, shop)
+	tank.ufloor = int(shop.id)
+	tank.ufp = (points[0] as Vector2) + Vector2(0.0, 3.0)
+	tank.erase("uorder")
+	tank.hp = float(tank.max_hp) * 0.5
+	var hp := float(tank.hp)
+	w.run_ticks(30)
+	check_eq(float(tank.hp), hp, "standing off the repair bays: no hp")
+	tank.uorder = {"type": "move", "floor_id": int(shop.id), "target": points[0], "path": [], "phase": "plan"}
+	var gained_moving := false
+	var parked := false
+	for i in 400:
+		var before := float(tank.hp)
+		var moving := SimWorld.Network13.Trips13._moving(tank)
+		w.step()
+		if moving and float(tank.hp) > before:
+			gained_moving = true
+		if not SimWorld.Network13.Trips13._moving(tank) and (tank.ufp as Vector2).distance_to(points[0]) <= FullFloor13.AT_SPOT:
+			parked = true
+			break
+	check(not gained_moving, "driving to its bay: no hp")
+	if check(parked, "it parked in the bay"):
+		var at := float(tank.hp)
+		w.run_ticks(30)
+		check(float(tank.hp) > at, "parked in the bay: repaired (%s -> %s)" % [at, tank.hp])

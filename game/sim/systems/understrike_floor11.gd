@@ -586,6 +586,9 @@ static func tick(w: SimWorld) -> void:
 				levels[i].erase("rear_up")
 		if bool(entrance.get("auto_reinforce", false)) and w.tick % 20 == int(entrance.id) % 20:
 			_auto_reinforce(w, entrance)
+		if w.sys_state.has("network13"):   # B-285 (G13 only): an overlapped carrier keeps a not-deeper floor only for a hull overlapping it now
+			SimWorld.Network13.Trips13.prune_overlaps(w, entrance)
+			SimWorld.Network13.Trips13.retry_parks(w, entrance)   # dbg35 (B-288.tests): a vehicle waiting for a clear spot tries again
 		_tick_transfer(w, entrance)
 		for unit in bunker_units(entrance):
 			_tick_unit(w, entrance, unit)
@@ -1047,8 +1050,11 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			order.phase = "plan"   # units keep their orders and re-plan from where they were set down
 			if is_vehicle(entrance, unit) and int(order.get("floor_id", dest.id)) != int(dest.id):
 				stranded += 1
+		elif net13 and is_vehicle(entrance, unit):   # B-288 (G13): with no order it drives off the landing to its own spot, clear of it
+			SimWorld.Network13.Trips13.clear_landing(w, entrance, dest, unit)
 	if net13 and not dest.is_empty():   # B-271: lift users queued behind a held carrier say why (cleared once none is held)
 		SimWorld.Network13.Trips13.cabin_wait(w, entrance, dest, blocked, onward)
+		SimWorld.Network13.Trips13.make_landing_way(w, entrance, dest, blocked)   # dbg35 (B-288.tests): a vehicle that can make way clears the landing
 	var count := (t.unit_ids as Array).size() - held.size()
 	if not held.is_empty():   # B-235: the held carriers stay in the cabin at the landing; the next tick tries them again
 		t.unit_ids = held

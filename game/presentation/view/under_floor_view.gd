@@ -267,7 +267,7 @@ func floor_units() -> Array:
 		return out
 	out.append_array(floor.get("vehicles", []))
 	if bool(_cabin.get("here", false)):
-		out.append_array(e.get("understrike_lift", {}).get("units", []))
+		out.append_array(_cabin_riders())
 	out.append_array(Understrike11.infantry_on_floor(e, int(floor.id)))
 	return out
 
@@ -1292,6 +1292,9 @@ func _draw_dig_marks(floor: Dictionary) -> void:
 func _update_cabin() -> void:
 	_cabin = {"visible": false, "here": false, "z": 0.0}
 	var lift: Dictionary = entrance().get("understrike_lift", {})
+	if lift.is_empty() and not current_floor().is_empty():
+		_update_transfer_cabin()   # B-292: the cabin between two floors, carrying riders
+		return
 	if lift.is_empty() or current_floor().is_empty():
 		return
 	var target_depth := 0
@@ -1316,6 +1319,54 @@ func _update_cabin() -> void:
 	if absf(gap) >= 1.0:
 		return
 	_cabin = {"visible": true, "here": absf(gap) < 0.02, "z": -gap * 110.0}
+
+
+## B-292: where the cabin is while it carries riders between floors (entrance.understrike_transfer {unit_ids, from, to, ticks, total}): the way
+## from the `from` floor to the `to` floor by the sim's own ticks; held at the landing (ticks 0) it stays on `to`. Reads only.
+func _update_transfer_cabin() -> void:
+	var t: Dictionary = entrance().get("understrike_transfer", {})
+	if t.is_empty():
+		return
+	var a := Floor11.floor_index(entrance(), int(t.get("from", -1))) + 1
+	var b := Floor11.floor_index(entrance(), int(t.get("to", -1))) + 1
+	if a <= 0 or b <= 0:
+		return
+	var total := maxf(1.0, float(t.get("total", t.get("ticks", 1))))
+	var progress := clampf(1.0 - float(t.get("ticks", 0)) / total, 0.0, 1.0)
+	var at := lerpf(float(a), float(b), smoothstep(0.0, 1.0, progress))
+	var gap := at - float(floor_index + 1)
+	if absf(gap) >= 1.0:
+		return
+	_cabin = {"visible": true, "here": absf(gap) < 0.02, "z": -gap * 110.0, "transfer": true}
+
+
+## B-292: the units riding in the cabin: the surface lift's cargo, or the floor-to-floor cabin's riders (found among the bunker's units).
+func _cabin_riders() -> Array:
+	var e := entrance()
+	var lift: Dictionary = e.get("understrike_lift", {})
+	if not lift.is_empty():
+		return lift.get("units", [])
+	var out: Array = []
+	for id in e.get("understrike_transfer", {}).get("unit_ids", []):
+		var u := Floor11.find_unit(e, int(id))
+		if not u.is_empty():
+			out.append(u)
+	return out
+
+
+## B-292: the lift label's words: where the cabin really is.
+func _lift_words(e: Dictionary) -> String:
+	var t: Dictionary = e.get("understrike_transfer", {})
+	if not t.is_empty() and e.get("understrike_lift", {}).is_empty():
+		var to := Floor11.floor_index(e, int(t.get("to", -1))) + 1
+		if int(t.get("ticks", 0)) <= 0:
+			return "waiting at B%d" % to
+		return "moving B%d to B%d" % [Floor11.floor_index(e, int(t.get("from", -1))) + 1, to]
+	if bool(_cabin.get("here", false)):
+		return "here"
+	if not e.get("understrike_lift", {}).is_empty():
+		return "moving"
+	return "idle"
 
 
 # ---------------------------------------------------------------- drawing (floor space)
@@ -1653,7 +1704,7 @@ func _unit_slots(floor: Dictionary) -> Array:
 	for t in PortalView13.waiting(w, e, floor):   # G13: back from a link with no bay free, standing at the eye
 		out.append({"unit": t.unit, "cell": t.cell, "facing": PI * 0.5, "side": fid, "static": true})
 	if bool(_cabin.visible):
-		var cargo: Array = e.get("understrike_lift", {}).get("units", [])
+		var cargo: Array = _cabin_riders()
 		var spots := [Vector2(2.4, 3.6), Vector2(3.6, 2.4), Vector2(2.4, 2.4)]
 		for i in cargo.size():
 			out.append({"unit": cargo[i], "cell": Vector2(LIFT.position) + spots[i % 3], "facing": PI * 0.25,
@@ -2304,6 +2355,28 @@ func _label(p: Vector2, text: String, col: Color, size: int, bold := true, cente
 	_labels.draw_string(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 
+## B-293: a floor tag that never covers a vehicle. The text's box is tested against the vehicles drawn this frame (_units, screen space); it slides up or
+## down the free floor in small steps and is left out when nowhere near is clear. Units under the tag are always hulls (a crew figure is narrower).
+func _label_clear(p: Vector2, text: String, col: Color, size: int, bold := true, center := false) -> void:
+	var f: Font = UiKit.font(bold)
+	var wd := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	for step in [0, 1, -1, 2, -2, 3, -3]:
+		var at := p + Vector2(0.0, 16.0 * float(step))
+		var box := Rect2(at.x - (wd * 0.5 if center else 0.0) - 2.0, at.y - float(size), wd + 4.0, float(size) + 5.0)
+		if not label_hits_vehicle(box, _units, _scale):
+			_label(at, text, col, size, bold, center)
+			return
+
+
+## True when a screen box overlaps a drawn hull (a unit picture wider than 30 view px; `units` as _draw_unit stores them: {rect in screen px}).
+static func label_hits_vehicle(box: Rect2, units: Array, view_scale: float) -> bool:
+	for u in units:
+		var r: Rect2 = u.rect
+		if r.size.x / view_scale >= 30.0 and r.intersects(box):
+			return true
+	return false
+
+
 func _draw_labels() -> void:
 	var floor := current_floor()
 	if floor.is_empty() or not visible:
@@ -2319,13 +2392,8 @@ func _draw_labels() -> void:
 		if String(i.look) == "launch":   # the launch fan's stand stands under the label's corner: the label moves down and left of it onto the open floor
 			at += Vector2(0.3, 1.1)
 	if not _picture_holds_room(floor):   # a full floor is one hall: no module tag over its picture (B-222: nor over a stage's)
-		_label(to_screen(at, 40.0), name, AMBER, 14)
-	var lift: Dictionary = e.get("understrike_lift", {})
-	var lift_text := "LIFT  ·  at surface"
-	if bool(_cabin.get("here", false)):
-		lift_text = "LIFT  ·  here"
-	elif not lift.is_empty():
-		lift_text = "LIFT  ·  moving"
+		_label_clear(to_screen(at, 40.0), name, AMBER, 14)
+	var lift_text := "LIFT  ·  " + _lift_words(e)
 	_label(to_screen(Vector2(LIFT.position.x + 2.0, LIFT.position.y + 4.7)), lift_text, TEXT, 13, true, true)
 	var sink := deepening(floor)
 	if not sink.is_empty():   # G12: the next floor being dug
@@ -2358,14 +2426,14 @@ func _draw_labels() -> void:
 		# below the foot of a rising flight, so the label does not sit on its steps
 		_label(to_screen(Vector2(REAR.position.x + 1.0, REAR.position.y + (4.5 if floor.has("rear_up") else 3.7))), rtext, AMBER if rear_left > 0 else TEXT, 12, true, true)
 	if e.has("understrike_transfer") or not e.get("understrike_transfer_queue", []).is_empty():
-		_label(to_screen(Vector2(LIFT.position.x + 2.0, LIFT.position.y + 5.5)), "moving vehicles between floors", AMBER, 12, true, true)
+		_label(to_screen(Vector2(LIFT.position.x + 2.5, LIFT.position.y + 5.5)), "vehicles in transit", AMBER, 12, true, true)
 	if attack_armed:
 		_label(get_viewport().get_mouse_position() + Vector2(14, -10), "ATTACK MOVE", RED, 13)
 	var vehicles: Array = floor.get("vehicles", [])
 	var bays := Floor11.bay_points(floor)
 	if not _picture_holds_room(floor):   # no words over a full floor's art (B-222: nor a stage's)
 		for i in bays.size():
-			_label(to_screen(bays[i] + Vector2(1.2, 1.9)), "BAY %d" % (i + 1), TEXT if i < vehicles.size() else DIM, 12, true, true)
+			_label_clear(to_screen(bays[i] + Vector2(1.2, 1.9)), "BAY %d" % (i + 1), TEXT if i < vehicles.size() else DIM, 12, true, true)
 	var centre := to_screen(Vector2(ROOM.position.x + ROOM.size.x * 0.5, ROOM.position.y + ROOM.size.y * 0.5), 46.0)
 	if room.is_empty():
 		_label(centre, "Build a module from the command card", TEXT, 14, true, true)
