@@ -116,8 +116,9 @@ static func clip_reason(reason: String) -> String:
 			if low.ends_with(String(m[0])):
 				var name := _upfirst(low.trim_prefix("a parked ").trim_suffix(String(m[0])))
 				return "%s (%s)" % [name, m[2] if name.length() > NAME_LONG else m[1]]
-	if low.begins_with("a ") and low.ends_with(" is passing."):
-		return "%s passing" % _upfirst(low.trim_prefix("a ").trim_suffix(" is passing."))
+	for art in ["a ", "an "]:   # B-273: "a IFV" was wrong: "an IFV is passing."
+		if low.begins_with(art) and low.ends_with(" is passing."):
+			return "%s passing" % _upfirst(low.trim_prefix(art).trim_suffix(" is passing."))
 	if _EXACT.has(low):
 		return String(_EXACT[low])
 	if low.begins_with("the ") and low.contains(_FIT_WAIT) and low.ends_with(" lift landing."):

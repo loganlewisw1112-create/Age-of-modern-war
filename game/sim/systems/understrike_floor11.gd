@@ -1005,6 +1005,7 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			SimWorld.Network13.Trips13.lift_wait(w, unit, spot == Vector2.INF)
 			if spot == Vector2.INF and SimWorld.Network13.Trips13.leaves_cabin(unit, int(t.to)):   # B-271: re-ordered to another floor
 				unit.uorder.erase("wait13")
+				unit.erase(SimWorld.Network13.Trips13.CABIN_WHY)
 				unit.uorder.phase = "plan"   # it stays where it boarded and plans the new order from there
 				back += 1
 				continue

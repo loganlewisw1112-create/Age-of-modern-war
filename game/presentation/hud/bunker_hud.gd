@@ -14,6 +14,7 @@ const Works = preload("res://sim/systems/understrike_works11.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
 
@@ -380,14 +381,15 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 			return "Sealed in by the lockdown: open the blast doors"
 		return "Route to B%d blocked: retake the floor in between, reopen or bypass collapsed stairs, or restore the lift" % dest
 	if (e.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(u.id)):
-		return "Riding the lift to B%d" % dest
+		var ride := dest if o.has("floor_id") else Floor11.floor_index(e, int(e.understrike_transfer.get("to", -1))) + 1   # B-277: no order: the cabin's own stop
+		return "Riding the lift to B%d%s" % [ride, wait_tail(o, u)]
 	# B-268: a carrier with no trip, standing for a hull under a plain order, says why once (the sim clears it)
 	match String(o.get("type", "")):
 		"hold": return "Holding position"
 		"move", "attack_move":
 			var verb := "Attack-moving" if String(o.type) == "attack_move" else "Moving"
 			if String(o.get("phase", "")) == "lift":
-				return "Waiting for the lift to B%d  ·  Prioritize Lift puts it on the next trip" % dest
+				return "Waiting for the lift to B%d%s  ·  Prioritize Lift puts it on the next trip" % [dest, wait_tail(o)]
 			if bool(o.get("reinforce", false)):
 				return "Reinforcing B%d" % dest
 			return "%s to B%d%s" % [verb, dest, wait_tail(o)]
@@ -395,8 +397,8 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 
 
 ## " · <reason>" for an order that stands (uorder.wait13, B-263: the sim writes and clears it); "" when it does not.
-static func wait_tail(o: Dictionary) -> String:
-	var why := String(o.get("wait13", ""))
+static func wait_tail(o: Dictionary, u := {}) -> String:
+	var why := String(o.get("wait13", u.get(Trips13.CABIN_WHY, "")))   # B-277: a carrier held in the cabin with no order keeps it on the unit
 	return " · " + why if why != "" else ""
 
 

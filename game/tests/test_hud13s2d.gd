@@ -4,6 +4,7 @@ extends "res://tests/test_base.gd"
 
 const Orders = preload("res://tests/test_orders13s2.gd")
 const Freight13 = preload("res://sim/systems/freight13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
@@ -158,7 +159,7 @@ func _table() -> Array:
 		for t in [[" blocks the way to its bay.", "bay"], [" blocks the way to the portal.", "portal"], [" blocks the way to the lift.", "lift"], [" covers the lift landing.", "landing"],
 				[" stands in the portal's lane.", "lane"], [" blocks its way.", "way"]]:
 			out.append(["Waiting: a parked %s%s" % [name, t[0]], name, t[1]])
-		out.append(["Waiting: a %s is passing." % name, name, "passing"])
+		out.append(["Waiting: %s is passing." % Trips13.with_article(name), name, "passing"])
 	for rest in [["Waiting: another vehicle is driving across the hall.", "hall"], ["Waiting at the portal: another vehicle is driving across the hall.", "hall"],
 			["Waiting: another vehicle goes first across the hall.", "hall"], ["Waiting at the portal: another vehicle goes first across the hall.", "hall"],
 			["Waiting at the portal: a vehicle is turning in front of it.", "turn"], ["Waiting at the portal: a borer is working at the mouth.", "mouth"],
@@ -248,7 +249,7 @@ func test_b264_b265_every_trip_reason_is_two_lines_with_the_blocker_and_what_it_
 			if d.has("understrike_lift_class") and String(d.get("name", "")) != "" and not NAMES.has(String(d.name)):
 				for t in [" blocks the way to its bay.", " blocks the way to the portal.", " blocks the way to the lift.", " covers the lift landing.", " stands in the portal's lane.", " blocks its way."]:
 					rows.append(["Waiting: a parked %s%s" % [d.name, t], String(d.name), ""])
-				rows.append(["Waiting: a %s is passing." % d.name, String(d.name), "passing"])
+				rows.append(["Waiting: %s is passing." % Trips13.with_article(String(d.name)), String(d.name), "passing"])
 		for row in rows:
 			_check_compact(font, row, seen)
 		check_eq(NetworkPage13.clip_reason("Waiting: a parked MB-10 Leviathan stands in the portal's lane."), "MB-10 Leviathan (portal lane)", "B-264: the lane-hold reason keeps the name and what it blocks")
@@ -436,3 +437,80 @@ func test_b275_a_full_storage_card_fits_in_its_rows_without_wrapping() -> void:
 			rows += maxf(n, 1.0)
 		check(rows <= CARD_ROWS + 0.01, "%s card: %.0f rows, at most %d fit" % [pair[1], rows, CARD_ROWS])
 		o._free(hud)
+
+
+# ---------------------------------------------------------------- s2-fx97: B-276 lift reasons on the unit card, B-277 the reason a no-order carrier keeps on the unit, B-273 words
+const LIFT_WHY := "Waiting: a parked IFV covers the lift landing."
+const QUEUE_WHY := "Waiting: the Dray Freight Carrier waits in the lift: a parked IFV covers B2's lift landing."
+
+
+func _card(o, s: Dictionary, a: Dictionary, car: Dictionary) -> String:
+	var hud: Object = o._hud(s.w, a, "floor", [car])
+	hud.bunker.inspect(hud, s.w)
+	var text := String(hud._insp_info.text)
+	o._free(hud)
+	return text
+
+
+func _ride(a: Dictionary, car: Dictionary) -> Dictionary:
+	var dest: Dictionary = a.understrike_floors[1]
+	a.understrike_transfer = {"unit_ids": [int(car.id)], "from": int(a.understrike_floors[0].id), "to": int(dest.id), "ticks": 0, "total": 2}
+	return dest
+
+
+func test_b276_riding_the_lift_shows_the_reason_once_and_loses_it_when_cleared() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	var car: Dictionary = o._park(s.w, a, Freight13.CARRIER)
+	var dest := _ride(a, car)
+	car.uorder = {"type": "move", "floor_id": int(dest.id), "path": [], "wait13": LIFT_WHY}
+	var text := _card(o, s, a, car)
+	check(text.contains("Riding the lift to B2"), "it rides to B2: %s" % text)
+	check_eq(text.count(LIFT_WHY), 1, "B-276: the whole reason once: %s" % text)
+	check(text.contains("A attack-move · S stop · H hold"), "the controls line is there: %s" % text)
+	check(text.split("\n").size() <= 6, "a short card: %d lines" % text.split("\n").size())
+	car.uorder.erase("wait13")
+	text = _card(o, s, a, car)
+	check(text.contains("Riding the lift to B2") and not text.contains("Waiting") and not text.contains("IFV"), "gone once the sim clears it: %s" % text)
+	check(text.contains("A attack-move · S stop · H hold"), "the controls line stays: %s" % text)
+
+
+func test_b276_waiting_for_the_lift_shows_the_reason_once_and_loses_it_when_cleared() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	var car: Dictionary = o._park(s.w, a, Freight13.CARRIER)
+	var dest: Dictionary = a.understrike_floors[1]
+	car.uorder = {"type": "move", "floor_id": int(dest.id), "path": [], "phase": "lift", "wait13": QUEUE_WHY}
+	var text := _card(o, s, a, car)
+	check(text.contains("Waiting for the lift to B2"), "it waits for the lift: %s" % text)
+	check_eq(text.count(QUEUE_WHY), 1, "B-276: the whole reason once: %s" % text)
+	check(text.contains("A attack-move · S stop · H hold"), "the controls line is there: %s" % text)
+	car.uorder.erase("wait13")
+	text = _card(o, s, a, car)
+	check(text.contains("Waiting for the lift to B2") and not text.contains("IFV"), "gone once cleared: %s" % text)
+	check(text.contains("A attack-move · S stop · H hold"), "the controls line stays: %s" % text)
+
+
+func test_b277_a_carrier_riding_with_no_order_shows_the_reason_kept_on_the_unit() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	var car: Dictionary = o._park(s.w, a, Freight13.CARRIER)
+	var dest := _ride(a, car)
+	car.erase("uorder")
+	car[Trips13.CABIN_WHY] = LIFT_WHY
+	var text := _card(o, s, a, car)
+	check(text.contains("Riding the lift to B%d" % (Floor11.floor_index(a, int(dest.id)) + 1)), "it rides to the cabin's stop, not B0: %s" % text)
+	check_eq(text.count(LIFT_WHY), 1, "B-277: the whole reason once: %s" % text)
+	check(text.contains("A attack-move · S stop · H hold"), "the controls line is there: %s" % text)
+	car.erase(Trips13.CABIN_WHY)
+	text = _card(o, s, a, car)
+	check(text.contains("Riding the lift") and not text.contains("Waiting") and not text.contains("IFV"), "gone with the key: %s" % text)
+
+
+func test_b273_the_passing_reason_of_an_article_name_is_clipped() -> void:
+	check_eq(NetworkPage13.clip_reason("Waiting: an IFV is passing."), "IFV passing", "B-273: 'an IFV' clips like 'a Dray'")
+	check_eq(NetworkPage13.clip_reason("Waiting: an MB-10 Leviathan is passing."), "MB-10 Leviathan passing", "and an MB")
+	check_eq(NetworkPage13.clip_reason("Waiting: a Dray Freight Carrier is passing."), "Dray Freight Carrier passing", "and the 'a' form")

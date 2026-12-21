@@ -1071,6 +1071,37 @@ static func step_blocked(w: SimWorld, floor: Dictionary, unit: Dictionary, order
 
 
 const WAIT_PASSING := "Waiting: a %s is passing."   # B-255 (A58.moving): a driving vehicle right ahead; the carrier stands and looks again
+const WAIT_PASSING_AN := "Waiting: an %s is passing."   # B-273: the same for a name said with a vowel sound (IFV, MB-10 ...)
+
+## B-273: "a" or "an" before a vehicle name, by how it is said: an initialism letter by letter (an IFV, an APC, an MB-10, an SAM, a UGV, a TOW),
+## a word by its first sound (an Anvil, an Orca, a Unicorn, an Umbra, an hour-class, a Dray).
+const AN_LETTERS := "AEFHILMNORSX"   # letters whose name starts with a vowel sound
+const A_PREFIXES := ["uni", "use", "usu", "uti", "ute", "eu", "one", "once"]   # a vowel letter said with a consonant sound
+const AN_PREFIXES := ["hour", "honest", "honor", "heir"]   # a silent h
+static func article(name: String) -> String:
+	var head := name.strip_edges().split(" ")[0].split("-")[0]
+	if head == "":
+		return "a"
+	var low := head.to_lower()
+	if head.length() >= 2 and head == head.to_upper() and head != low:
+		return "an" if AN_LETTERS.contains(head.substr(0, 1)) else "a"
+	for p in AN_PREFIXES:
+		if low.begins_with(String(p)):
+			return "an"
+	for p in A_PREFIXES:
+		if low.begins_with(String(p)):
+			return "a"
+	return "an" if "aeiou".contains(low.substr(0, 1)) else "a"
+
+
+## B-273: "a <name>" / "an <name>".
+static func with_article(name: String) -> String:
+	return "%s %s" % [article(name), name]
+
+
+## B-255 / B-273: the words of a stand for a driving vehicle `name`.
+static func passing_words(name: String) -> String:
+	return (WAIT_PASSING_AN if article(name) == "an" else WAIT_PASSING) % name
 const WAIT_PLAIN_TAIL := " blocks its way."   # B-263: a carrier with no trip, under a plain order, stands for a parked hull
 
 
@@ -1123,14 +1154,14 @@ static func _replan_plain(w: SimWorld, floor: Dictionary, unit: Dictionary, orde
 static func _note_step_block(w: SimWorld, unit: Dictionary, order: Dictionary, v: Dictionary) -> void:
 	var name := String(_def(v).get("name", v.get("def", "vehicle")))
 	if not order.has("net13_trip"):   # B-263: no trip; it says why on its order, and stands until the step is clear
-		order.wait13 = WAIT_PASSING % name if _moving(v) else "Waiting: a parked %s%s" % [name, WAIT_PLAIN_TAIL]
+		order.wait13 = passing_words(name) if _moving(v) else "Waiting: a parked %s%s" % [name, WAIT_PLAIN_TAIL]
 		return
 	var trip: Dictionary = _net(w).trips.get(int(order.net13_trip), {})
 	if trip.is_empty():
 		return
 	trip.step_block13 = w.tick
 	if _moving(v):
-		_say(w, trip, WAIT_PASSING % name)
+		_say(w, trip, passing_words(name))
 		return
 	var tail := WAIT_OFF_TAIL if String(trip.get("phase", "")) == "to_bay" else WAIT_PORTAL_TAIL
 	if tail == WAIT_PORTAL_TAIL and (_lift_drive(trip, order) or trip.has("lift13")):   # B-246: on its way to the lift on another floor
@@ -1251,6 +1282,7 @@ static func lift_held(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit
 
 const WAIT_LIFT := "Waiting: a parked vehicle covers the lift landing."   # the words with no vehicle to name
 const WAIT_LIFT_TAIL := " covers the lift landing."
+const CABIN_WHY := "cabin_why13"   # B-277: the unit key of that reason (saved with the unit; G13 only)
 
 
 ## B-237: remembers (or forgets) on the carrier's trip which vehicle covers its landing, for the reason lift_wait says.
@@ -1260,6 +1292,7 @@ static func _note_lift_block(w: SimWorld, floor: Dictionary, unit: Dictionary, r
 	var order: Dictionary = unit.get("uorder", {})
 	var trip: Dictionary = _net(w).trips.get(int(order.get("net13_trip", -1)), {})
 	if not held:
+		unit.erase(CABIN_WHY)
 		trip.erase("lift_block13")
 		if _waits_lift(String(order.get("wait13", ""))):
 			order.erase("wait13")
@@ -1271,8 +1304,11 @@ static func _note_lift_block(w: SimWorld, floor: Dictionary, unit: Dictionary, r
 	var name := _blocker_name([Floor11._landing(unit, "lift")], all, unit)
 	if not trip.is_empty():
 		trip.lift_block13 = name
+	var why := "Waiting: a parked %s%s" % [name, WAIT_LIFT_TAIL]
 	if unit.has("uorder"):
-		order.wait13 = "Waiting: a parked %s%s" % [name, WAIT_LIFT_TAIL]
+		order.wait13 = why
+	else:
+		unit[CABIN_WHY] = why   # B-277: no order (its trip was cancelled while it rode) to carry it: it sits on the unit until it steps off
 
 
 const WAIT_CABIN := "Waiting: the %s waits in the lift: a parked %s covers B%d's lift landing."   # B-271: lift users queued behind a held carrier (FullFloor13._move_words' words)

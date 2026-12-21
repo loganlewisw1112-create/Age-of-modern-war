@@ -1227,7 +1227,7 @@ func test_b243_a_carrier_overlapped_by_another_hull_drives_itself_clear() -> voi
 
 # ---------------------------------------------------------------- s2-dbg24: B-243 escape guards, B-246 .. B-249
 const LIFT_TAIL := " blocks the way to the lift."   # B-246: the words of a wait on the drive to the lift (Trips13.WAIT_LIFT_DRIVE_TAIL)
-const PASSING := "Waiting: a %s is passing."   # B-255: the words of a stand for a driving vehicle (Trips13.WAIT_PASSING)
+const PASSING := "Waiting: %s %s is passing."   # B-255: the words of a stand for a driving vehicle (Trips13.WAIT_PASSING); B-273: [article, name]
 
 
 ## The portal of bunker `e` (its first by id), or -1.
@@ -1606,7 +1606,7 @@ func test_b255_a_carrier_stands_for_a_vehicle_driving_across_its_way_and_says_so
 	var along := Vector2.from_angle(float(v.ufacing))   # its long axis lies across the carrier's way: it drives along it, across that way
 	v.ufloor = int(other.id)
 	other.vehicles.append(v)
-	var passing := PASSING % _name_of(v)
+	var passing := PASSING % [_art(_name_of(v)), _name_of(v)]
 	var worst := INF
 	var stood := 0
 	var silent := 0
@@ -2447,3 +2447,97 @@ func test_b255_an_overlap_with_one_hull_never_lets_the_carrier_step_into_another
 		return
 	var hit := Trips13._step_blocker([a, b], car, {"path": [Vector2(11.0, 5.0)]}, 0.1)
 	check_eq(int(hit.get("id", -1)), 9003, "the step into B is refused, whatever its overlap with A")
+
+
+# ---------------------------------------------------------------- s2-fx97: B-273 articles, B-277 no-order carrier held in the cabin
+const SaveSystem = preload("res://sim/save_system.gd")
+const AN_TABLE := {"IFV": "an", "APC": "an", "MB-10 Leviathan": "an", "MB-04 Delver": "an", "AT Gunner": "an", "EW Truck": "an", "SAM Site": "an", "Officer": "an", "Armored Carrier": "an",
+	"Anvil": "an", "Orca": "an", "UGV": "a", "Dray Freight Carrier": "a", "Needle": "a", "Juggernaut": "a", "Unicorn": "a", "Humvee": "a", "Hound": "a", "Hour Glass": "an", "vehicle": "a", "TOW Launcher": "a", "Ugly": "an", "Umbra": "an"}
+
+
+## The article a name takes, by its sound; spelled out here from the unit data (an MB, an IFV: letters said with a vowel sound; every other name by its first letter).
+func _art(name: String) -> String:
+	if AN_TABLE.has(name):
+		return String(AN_TABLE[name])
+	return "an" if name.substr(0, 1) in "AEIOU" or name.begins_with("MB") else "a"
+
+
+## B-273 (revc20 S2-play-review-8 f1): "Waiting: a IFV is passing." One helper gives the article of every reason that names a vehicle: an IFV, an MB-10,
+## an EW Truck, a UGV, a Dray; the passing sentence of every vehicle with a lift class (and the explicit names above) reads right.
+func test_b273_a_vehicle_name_takes_the_article_its_sound_wants() -> void:
+	for name in AN_TABLE:
+		check_eq(Trips13.article(String(name)), String(AN_TABLE[name]), "'%s' takes '%s'" % [name, AN_TABLE[name]])
+		check_eq(Trips13.with_article(String(name)), "%s %s" % [AN_TABLE[name], name], "with_article('%s')" % name)
+		check_eq(Trips13.passing_words(String(name)), "Waiting: %s %s is passing." % [AN_TABLE[name], name], "the passing words for '%s'" % name)
+	var seen := 0
+	for id in Content.table("units"):
+		var d: Dictionary = Content.unit(String(id))
+		if d.has("understrike_lift_class") and String(d.get("name", "")) != "":
+			seen += 1
+			var name := String(d.name)
+			check_eq(Trips13.article(name), _art(name), "lift-class vehicle '%s' (%s)" % [name, id])
+			check_eq(Trips13.passing_words(name), "Waiting: %s %s is passing." % [_art(name), name], "its passing sentence")
+	check(seen >= 7, "the unit data has the lift-class vehicles (%d)" % seen)
+
+
+## The B-258 fixture, held: the carrier (no trip, no order) rides to a floor whose lift landing a parked Atlas covers, and stays in the cabin.
+func _b277() -> Dictionary:
+	var w := make_world({"network13": true})
+	var s := _fixture(w, "a_mb_atlas", _off_lane, 0.0)
+	if s.has("error"):
+		return {}
+	var car: Dictionary = s.carrier
+	var v: Dictionary = s.blocker
+	var hall := Floor11.floor_of(s.a, car)
+	var dest: Dictionary = s.a.understrike_floors[1]
+	(hall.vehicles as Array).erase(v)
+	dest.vehicles.append(v)
+	v.ufloor = int(dest.id)
+	v.ufp = Floor11._landing(car, "lift")
+	v.ufacing = 0.0
+	v.erase("uorder")
+	car.erase("uorder")   # its trip was cancelled while it rode: no trip, no order
+	s.a.understrike_transfer = {"unit_ids": [int(car.id)], "from": int(hall.id), "to": int(dest.id), "ticks": 2, "total": 2}
+	for i in 12:
+		w.step()
+	return s.merged({"w": w, "hall": hall, "dest": dest, "atlas": v})
+
+
+## B-277 (orch ruling carrier.cabin_noorder): held with no order, the carrier says why on the unit; it is saved with the unit; it goes when it steps off.
+func test_b277_a_carrier_held_in_the_cabin_with_no_order_keeps_its_reason_on_the_unit_and_loses_it_on_stepping_off() -> void:
+	var s := _b277()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var w: SimWorld = s.w
+	var car: Dictionary = s.carrier
+	check(_in_cabin(s.a, car) and not car.has("uorder"), "fixture: held in the cabin with no order")
+	var why := String(car.get(Trips13.CABIN_WHY, ""))
+	check(why.begins_with("Waiting: a parked ") and why.contains("Atlas") and why.ends_with(Trips13.WAIT_LIFT_TAIL), "it says why on the unit (%s)" % why)
+	var path := "user://fx97-b277.sav"   # saved with the unit: the loaded copy has it and hashes the same
+	check_eq(SaveSystem.save(w, path), "", "save")
+	var loaded: SimWorld = SaveSystem.load(path)
+	DirAccess.remove_absolute(path)
+	if check(loaded != null, "the save loads"):
+		var copy := Floor11.find_unit(loaded.entities[int(s.a.id)], int(car.id))
+		check_eq(String(copy.get(Trips13.CABIN_WHY, "")), why, "the loaded unit has the reason")
+		check_eq(loaded.state_hash(), w.state_hash(), "equal hash after the load")
+		loaded.run_ticks(5)
+		check_eq(String(Floor11.find_unit(loaded.entities[int(s.a.id)], int(car.id)).get(Trips13.CABIN_WHY, "")), why, "and the loaded match keeps it while held")
+	(s.dest.vehicles as Array).erase(s.atlas)   # the landing is clear
+	for i in 20:
+		w.step()
+	check(not _in_cabin(s.a, car) and Floor11.floor_of(s.a, car) == s.dest, "it steps off")
+	check(not car.has(Trips13.CABIN_WHY), "and the reason is gone from the unit")
+
+
+## B-277: a new order to another floor, given to the held no-order carrier, is obeyed and the reason leaves with it.
+func test_b277_a_new_order_takes_the_reason_off_a_held_carrier_with_no_order() -> void:
+	var s := _b277()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var car: Dictionary = s.carrier
+	check(car.has(Trips13.CABIN_WHY), "fixture: it carries the reason")
+	_player_order(s.w, s.a, car, "move", s.hall, Floor11.BAYS[0])
+	s.w.step()
+	check(not _in_cabin(s.a, car), "it leaves the cabin")
+	check(not car.has(Trips13.CABIN_WHY), "and the reason is gone")
