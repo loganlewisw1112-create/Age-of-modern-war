@@ -91,12 +91,17 @@ func test_four_vehicles_repaired_together_at_150() -> void:
 		return
 	check_eq(FullFloor13.repair_mult(full[2]), 150, "full workshop 150 % (Q10)")
 	check_eq(FullFloor13.repair_mult(small[2]), 100, "small workshop 100 %")
-	var hp0: Array = full[3].map(func(u): return float(u.hp))
+	check(full[3].all(func(u): return not u.has("ufp")), "fixture: put on the floor by hand, with no position until the first tick")
+	full[0].step()   # B-294: a full workshop repairs only what stands in a bay, so the 30 ticks count from the first tick that gives it a position
+	small[0].step()
+	check(full[3].all(func(u): return FullFloor13.in_repair_bay(full[2], u)), "fixture: all four stand in repair bays")
+	var full0: Array = full[3].map(func(u): return float(u.hp))
+	var small0: Array = small[3].map(func(u): return float(u.hp))
 	full[0].run_ticks(30)
 	small[0].run_ticks(30)
 	for i in 4:
-		var a := float(full[3][i].hp) - float(hp0[i])
-		var b := float(small[3][i].hp) - float(hp0[i])
+		var a := float(full[3][i].hp) - float(full0[i])
+		var b := float(small[3][i].hp) - float(small0[i])
 		check(b > 0.0, "vehicle %d repaired on the small floor" % i)
 		check(absf(a - 1.5 * b) < 0.01, "vehicle %d: %.2f = 150 %% of %.2f (all four at once, w1)" % [i, a, b])
 	check_eq(_ledger(full[0]), _ledger(small[0]), "the faster repair costs nothing more (w4)")
