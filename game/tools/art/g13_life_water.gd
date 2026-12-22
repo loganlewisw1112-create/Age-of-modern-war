@@ -128,10 +128,10 @@ static func _filters(S: Array) -> void:
 		var q := M.part(S, 1, 0.5)
 		# valve cluster on the front: red handwheel and a round pressure gauge
 		cyh(q, Vector3(x, 2.15, 1.3), Vector3(x, 3.06, 1.3), 0.14, SS)
-		var backwash := i == 2 and LSTATE == "work" and WPH > 0.29 and WPH < 0.57
+		var backwash := i == 2 and posted(0) and WPH > 0.29 and WPH < 0.57
 		wheel(q, x, 3.1, 1.3, 0.34, 0.3 + (WPH - 0.29) / 0.28 * TAU * 3.0 if backwash else 0.3)
 		cyh(q, Vector3(x + 0.2, 2.2, 2.5), Vector3(x + 0.2, 2.32, 2.5), 0.22, CWHITE, 12)
-		var a := -2.0 + (1.6 if moving() else 0.0) + 0.12 * sin(TAU * PH * 5.0 + i)
+		var a := -2.0 + (1.6 if moving() else 0.0) + 0.12 * sin(TAU * mph() * 5.0 + i)
 		ln(q, Vector3(x + 0.2, 2.33, 2.5), Vector3(x + 0.2 + cos(a) * 0.045, 2.33, 2.5 - sin(a) * 0.2), RED)
 
 
@@ -260,6 +260,8 @@ static func _polish(S: Array) -> void:
 		lv = 0.14
 	elif LSTATE == "damaged":
 		lv = 0.3
+	if STORE >= 0.0:
+		lv = STORE
 	tank(S, 6.0, 10.5, 5.4, 6.0, SS, lv, PERM)
 	if LSTATE == "idle" and BSTAGE >= 4:
 		full_mark(6.0, 10.5, 5.4, 6.0)
@@ -359,7 +361,7 @@ static func _furniture(S: Array) -> void:
 	grate(S, 5.0, 7.8, 12.15, 12.4)
 	tray_run(S, 9.0, 13.9, 0.25, [9.4, 13.7])
 	mcc(S, 12.4, 15.0, 13.75)
-	desk(S, 11.5, 13.0)
+	desk(S, 11.5, 13.0, CTRL - Vector2(11.5, 13.0))
 	_stores(S)
 	# clean-in-place skid for the membranes: poly tank, pump and hoses
 	tank(S, 16.3, 5.0 - 0.9, 1.3, 1.9, CWHITE, 0.6, FILT)
@@ -422,11 +424,27 @@ static func _stores(S: Array) -> void:
 const TAP := Vector2(7.5, 11.52)      # sample tap of the clean tank
 
 
-const POSTS := [Vector2(12.45, 3.3), Vector2(15.9, 8.66), Vector2(9.55, 12.45), Vector2(17.78, 8.72), Vector2(11.55, 13.36)]
+const POSTS := [Vector2(12.45, 3.3), Vector2(15.9, 8.66), Vector2(9.55, 12.45), Vector2(17.78, 8.72), CTRL]
+const CTRL := Vector2(11.6, 13.28)    # the control operator's stool, within reach of the desk
+
+
+## The figure at each post while the floor waits for input or for room in the tank (the game's idle and no-input states).
+static func _waiting() -> Array:
+	return [
+		func(S: Array) -> void: person(S, 12.45, 3.4, PI * 0.25, OPER, p_hands(1.0, -2.8, 0.6, 2.4, 1.0, 3.2, 0.0, 0.1, "tablet")),
+		func(S: Array) -> void: person(S, 15.95, 8.86, PI * 0.25, TECH, p_hands(0.8, -2.8, 0.6, 0.8, 2.8, 0.6)),
+		func(S: Array) -> void: person(S, 9.55, 12.45, PI * 0.5, CHEM, p_hands(2.4, -0.8, 2.8, 2.6, 1.0, 2.8, 0.0, 0.2, "tablet")),
+		func(S: Array) -> void: person(S, 17.78, 8.86, PI * 0.25, TECH, p_hands(0.8, -2.8, 0.6, 2.2, 1.2, 4.2)),
+		func(S: Array) -> void: person(S, CTRL.x, CTRL.y, -PI * 0.25, OPER, p_hands(1.6, -1.8, 0.8, 1.6, 1.8, 0.8, 0.35)),
+	]
 
 
 static func _workers(S: Array) -> void:
 	if not staffed():
+		return
+	_change_place(S)
+	if GAME:
+		game_crew(S, [_operator, _technician, _chemist, _fitter, _controller], _waiting())
 		return
 	if LSTATE == "work":
 		_operator(S)
@@ -479,10 +497,8 @@ static func element(pt: Dictionary, x: float, y: float, z: float) -> void:
 		cyh(pt, Vector3(x + e, y, z), Vector3(x + e + 0.018, y, z), 0.17, Color8(60, 90, 160), 10)
 
 
-## Membrane technician at the east end of the near RO bank (18 s): unlatches the end cap, draws one element out onto a
-## roller stand, steps round behind it, carries it across to the trolley, hoses it down, carries it back, pushes it home.
-## The element is one solid of fixed length that always lies east-west; the hands go to it.
-static func _technician(S: Array) -> void:
+## What stands at the change place whether or not the technician is there: the trolley, the roller stand.
+static func _change_place(S: Array) -> void:
 	var pt := M.part(S, 1)
 	# trolley: 2 m long, two cradles, one spare element on it
 	bx(pt, 16.1, 16.62, 9.04, 9.34, 0.68, 0.76, HIVIS)
@@ -500,6 +516,12 @@ static func _technician(S: Array) -> void:
 		rod(pt, Vector3(x, VY + 0.07, 0.0), Vector3(x, VY, 1.08), 0.05, HIVIS)
 		bx(pt, x - 0.012, x + 0.012, VY - 0.05, VY + 0.05, 1.06, 1.13, STEEL_L)
 	ln(pt, Vector3(16.03, VY, 0.35), Vector3(16.3, VY, 0.35), HIVIS)
+
+
+## Membrane technician at the east end of the near RO bank (18 s): unlatches the end cap, draws one element out onto a
+## roller stand, steps round behind it, carries it across to the trolley, hoses it down, carries it back, pushes it home.
+## The element is one solid of fixed length that always lies east-west; the hands go to it.
+static func _technician(S: Array) -> void:
 	var home := Vector2(15.72, VY)
 	var pulled := Vector2(EL_OUT + EL_L + 0.12, VY)
 	var behind := Vector2(EL_OUT + EL_L * 0.5, VY - 0.14)
@@ -663,13 +685,14 @@ static func _controller(S: Array) -> void:
 
 
 static func _controller_step(S: Array, u: float) -> void:
-	var at := Vector2(11.55, 13.36)
+	var at := CTRL
+	var edge := Vector3(at.x, 13.13, 0.9)      # the desk's near edge
 	if u < 0.2 or (u >= 0.5 and u < 0.68):
 		var k := sin(u * TAU * 14.0)
-		person(S, at.x, at.y, -PI * 0.5, OPER, p_hands(3.2, -1.4, 2.0 + 0.9 * maxf(0.0, k), 3.2, 1.4, 2.0 + 0.9 * maxf(0.0, -k), 0.15, 0.5))
+		person(S, at.x, at.y, -PI * 0.5, OPER, p_reach(at.x, at.y, -PI * 0.5, edge + Vector3(-0.045, 0, 0.09 * maxf(0.0, k)), edge + Vector3(0.045, 0, 0.09 * maxf(0.0, -k)), 0.35, 0.5))
 	elif u < 0.5:
 		var r := ss(0.22, 0.27, u) - ss(0.45, 0.5, u)
-		person(S, at.x, at.y, PI * 0.25, OPER, p_hands(1.4 + 1.6 * r * (0.5 + 0.5 * sin(u * TAU * 12.0)), -3.2, 1.0 + 2.0 * r, lerpf(2.0, 0.9, r), 2.9, lerpf(1.6, 6.6, r), 0.0, 0.0, "radio"))
+		person(S, at.x, at.y, PI * 0.25, OPER, p_hands(1.4 + 1.6 * r * (0.5 + 0.5 * sin(u * TAU * 12.0)), -3.2, 1.0 + 2.0 * r, lerpf(2.0, 0.9, r), 2.9, lerpf(1.6, 6.6, r), 0.35, 0.0, "radio"))
 	else:
 		var p := ss(0.7, 0.76, u) - ss(0.93, 1.0, u)
-		person(S, at.x, at.y, -PI * 0.25, OPER, p_hands(0.8, -2.8, 0.8, lerpf(1.0, 6.4, p), 1.8, lerpf(0.8, 5.0 + 0.3 * sin(u * TAU * 10.0), p), 0.0, 0.3 * p))
+		person(S, at.x, at.y, -PI * 0.25, OPER, p_hands(0.8, -2.8, 0.8, lerpf(1.0, 6.4, p), 1.8, lerpf(0.8, 5.0 + 0.3 * sin(u * TAU * 10.0), p), 0.35, 0.3 * p))

@@ -1,6 +1,6 @@
 # Building the three life-support floors in the game
 
-Design only; nothing is imported. Source of truth for every shape: `tools/art/g13_life_{water,medicine,hydro}.gd` (drawn
+In the game since slice 3 (see "In the game" below). Source of truth for every shape: `tools/art/g13_life_{water,medicine,hydro}.gd` (drawn
 on `g13_life_kit.gd`, which extends the approved full-floor kit). If this file and a script differ, the script wins.
 
 ## Common to all three
@@ -19,7 +19,7 @@ on `g13_life_kit.gd`, which extends the approved full-floor kit). If this file a
   person sign), `power` (dark, red lamps, bolt sign), `damaged` (red cast, red aisle lights, cross sign, flames, smoke,
   spray), `build` 1-3 (stills). The sign is one board on a mast behind the lift, only when the floor is stopped; the lift
   deck is always plain steel. Signs and lights are sorted by depth with the machines. Machine "moving part" below = what changes over the `work` loop; in every
-  other state except `damaged` it is frozen at PH 0.11.
+  other state it is frozen at PH 0.11; only flames, smoke and spray move when damaged, only the amber lamps blink on input.
 - Status lamps: stack lamps on 2.9 m posts; green work, amber idle / input / no crew, red damaged, off with no power.
 
 ## Water plant (`water/`)
@@ -51,22 +51,37 @@ across the drive aisle: the nutrient header, the clean-water line and the conden
 |---|---|---|
 | Racks 1-6, three deep tiers (rows 4-6 south of the lane; row 4 tomatoes on two) | nutrient in the riser; the harvest tray of row 3 empties and refills | LEDs off with no power; all six rows wilt on input; row 6 collapses when damaged |
 | Scissor lift | arms open, deck 0.95 m to 2.3 m with the grower | folded |
-| Germination cabinet, sowing table | - | cabinet shelves empty on input |
+| Germination cabinet, sowing table | the seeder's tray: in the hands, on the table, in row 5's bottom tier, where it stays | cabinet shelves empty on input |
+| Tray washer, drying rack, three seedling trolleys (front left) | - | bare trolleys while building |
 | Dose tanks and pumps -> manifold; clean tank -> circulation pump -> riser | pump motors, flow | levels low on input, empty mark on the clean tank |
 | Air handler | fan wheels behind two portholes | stopped |
 | Wash sink and packing table, crate feeder | heads drift to the packer; crate fills; empty crates drop into the slot | sink dry and line empty on input |
 | Roller line to the store hatch | moves one stack on per loop | stopped |
-| Food crate stack (4 x 4 on a pallet) | - | stepped, up to 4 high, working; 6 high with the full mark idle; one crate on input |
+| Food crate stack (4 x 4 on a pallet) | - | stepped, up to 4 high, working; 6 high with the square full mark idle; one crate on input |
 | Food hoist and its crate feeder | full crate rides up (harvester loop) | platform down |
 
 Gauges: clean tank level = water supply; dose tank levels = nutrient; crate stack = food sent up.
 
+## In the game
+- `tools/art/g13_life_sprites.gd` cuts the floors into `assets/art/g13_life/<type>/`: per look (`work`, `idle`, `input`,
+  `nocrew`, `power`, `damaged`, `build1`-`build3`) the picture at rest and an atlas of 16 px tiles with the quads of the
+  layers `still`, `store`, `storew` (hydroponics' water tank), `motion` and one `crewN` a post. Each layer is cut into bands one
+  tile of x + y deep, so vehicles and squads pass behind and in front of the machines. `--verify` puts the layers together
+  again and counts the pixels that differ from a fresh render.
+- `presentation/view/life_view13.gd` draws them; the look, the filled posts, the store and the build stage are read from
+  `Life13`. An unfilled post has no worker, and what that worker moves stands still.
+- What the simulation does not have, the game does not show: with no power or when damaged nobody is at the posts (the
+  sheets draw them), and the water plant has no "no input" and no "store full" state, so its two pictures stay unused.
+- `manifest.json` lists the tiles under machines and glass walls (`blocked`): a quarter of the tile or more between knee and
+  head height, less the ones kept open beside the lift, to the stairs and to the worker posts (`DEFS` in the script). The
+  simulation's copy is `HALL_BLOCKS` in `sim/systems/content13_s3.gd`; people and vehicles walk round them from the
+  fitting-out on. The medicine lab's clean rooms take people only (`HALL_FOOT`), through the air lock.
+- These three modules exist only as whole floors; a small G12 module keeps its G12 room.
+
 ## Notes for the builders
-- The sheets render the whole floor as one picture per frame. A game floor needs it split into a still background, the
-  moving parts, the worker rigs and the state overlay (signs, aisle lights, dimming); that split is not done here.
 - Workers are drawn by `person()` in `g13_life_kit.gd` (their own civilian poses, never a soldier rig).
-- Jobs per module equal the posts drawn: water 5, medicine 6, hydroponics 5 (orch ruling `s3.life_crew`); the sim still
-  has to follow.
+- Jobs per module equal the posts drawn: water 5, medicine 6, hydroponics 5 (orch ruling `s3.life_crew`), the
+  same as the sim's.
 
 <!-- BEGIN GENERATED g13_life_audit.gd -->
 ## Positions from the drawing scripts (generated, do not edit)

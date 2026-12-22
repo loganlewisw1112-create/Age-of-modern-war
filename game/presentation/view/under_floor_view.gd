@@ -181,6 +181,7 @@ func open(match_view, player_fid: int, bunker_id: int, index: int) -> void:
 		mv.world_events.connect(_on_hand_over)
 	fid = player_fid
 	entrance_id = bunker_id
+	FFV.Life.leave(bunker_id)
 	ArtCatalog.prefetch_units(Floor11.bunker_units(entrance()))   # B-095: the hi-def sheets of every vehicle and unit here decode on the worker pool
 	_load_art()
 	_face_clear()
@@ -197,6 +198,7 @@ func close() -> void:
 	_plan = {}
 	_plan_from = null
 	_ff_stop(false)
+	FFV.Life.leave()
 	_face_clear()
 	hide()
 
@@ -204,6 +206,7 @@ func close() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_ff_stop(false)   # B-080: no rebuild left running on the worker pool
+		FFV.Life.leave()
 		art_wait()        # B-095: nor the art decode
 
 
@@ -577,6 +580,7 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
+	FFV.Life.pulse(world(), entrance(), _world_free())
 	if shown_mode() == "rooms":
 		_fit_rooms()
 	else:
@@ -672,6 +676,8 @@ func _world_free() -> bool:
 ## frame free (B-328). So the questions of _pre_emerge are asked here, ASK_AHEAD ticks early: the answer is there on the first frame that draws the picture.
 func _on_hand_over(_events: Array) -> void:
 	var w := world()
+	if visible and w != null:
+		FFV.Life.pulse(w, entrance(), _world_free())
 	if not visible or w == null or not PortalView13.on(w) or not _world_free():
 		return
 	var net: Dictionary = w.sys_state[PortalView13.KEY]
@@ -1441,7 +1447,8 @@ func _draw() -> void:
 	var floor := current_floor()
 	if floor.is_empty() or _tiles.is_empty():
 		return
-	_draw_lips()
+	if has_lips(floor):
+		_draw_lips()
 	_draw_orders(floor)
 	_draw_objects(floor)
 	_draw_plan()
@@ -1593,6 +1600,11 @@ func _draw_orders(floor: Dictionary) -> void:
 			draw_circle(iso(t.x, t.y), 4.0, col)
 
 
+## B-337: a full floor's picture (also a stage's, a life floor's) has its own front edge.
+func has_lips(floor: Dictionary) -> bool:
+	return not FFV.uses(floor, shown_mode())
+
+
 func _draw_lips() -> void:
 	for x in W:
 		_sprite("lip_y", Vector2(x, D - 1))
@@ -1637,10 +1649,10 @@ func _object_items(floor: Dictionary) -> Array:
 	var items: Array = []   # [sort key, callable]
 	var dark := _dim(floor)
 	var ff := FFV.uses(floor, shown_mode())   # G13: a full floor's picture holds the module room's walls, partitions and props
-	if not (_hides_x(0, 0) and _hides_y(0, 0)):   # both walls beside the corner are cut away: no lone pillar
+	if not ff and not (_hides_x(0, 0) and _hides_y(0, 0)):   # both walls beside the corner are cut away: no lone pillar
 		items.append([-2.0, _sprite.bind("wall_corner", Vector2.ZERO, 0.0, dark)])
 	var tunnel := floor.has("surface_exit")
-	for x in W:
+	for x in (0 if ff else W):   # B-337: the picture has the hall's walls
 		if tunnel and x >= TUNNEL_X and x < TUNNEL_X + 3:
 			continue
 		if _dig.doors.has(Vector2i(x, -1)) and _dig.open.has(Vector2i(x, -1)):
@@ -1651,7 +1663,7 @@ func _object_items(floor: Dictionary) -> Array:
 			items.append([float(x) - 0.6, _sprite.bind("wall_x_" + _wall_deco(x), Vector2(x, 0), 0.0, dark)])
 	if tunnel:
 		items.append([float(TUNNEL_X) - 0.6, _sprite.bind("tunnel", Vector2(TUNNEL_X, 0), 0.0, dark)])
-	for y in D:
+	for y in (0 if ff else D):
 		if _dig.doors.has(Vector2i(-1, y)) and _dig.open.has(Vector2i(-1, y)):
 			continue
 		if _hides_y(0, y):
@@ -2411,7 +2423,7 @@ func _draw_lights() -> void:
 	var powered := _powered()
 	var raid := floor.has("raid") or floor.has("occupied_by")
 	var room: Dictionary = floor.get("room", {})
-	for c in LIGHTS_HALL:
+	for c in ([] if FFV.Life.uses(floor) else LIGHTS_HALL):   # a life floor's picture has its own lamps; its lift deck stays plain steel
 		_glow("glow_cool" if powered else "glow_amber", c, 0.42 if powered else 0.40 + 0.12 * sin(_t * 2.0 + c.x))
 	for c in ([] if _picture_holds_room(floor) else LIGHTS_ROOM):   # a full floor (or a dig / fit-out stage picture) has no module room to light
 		var lit := powered and not room.is_empty()
@@ -2540,7 +2552,7 @@ func _draw_labels() -> void:
 	if room.is_empty():
 		_label(centre, "Build a module from the command card", TEXT, 14, true, true)
 	elif int(room.get("remaining_ticks", 0)) > 0:
-		var p := 1.0 - float(room.remaining_ticks) / Understrike11.ROOM_BUILD_TICKS
+		var p := 1.0 - float(room.remaining_ticks) / float(room.get("total13", Understrike11.ROOM_BUILD_TICKS))
 		var bw := 180.0
 		var bp := centre + Vector2(-bw * 0.5, 8.0)
 		_labels.draw_rect(Rect2(bp - Vector2(1, 1), Vector2(bw + 2, 8)), Color(0, 0, 0, 0.8))

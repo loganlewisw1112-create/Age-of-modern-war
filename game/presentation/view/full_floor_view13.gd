@@ -9,6 +9,7 @@ const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
+const Life = preload("res://presentation/view/life_view13.gd")   # slice 3: the life floors draw themselves
 
 const DIR := "res://assets/art/g13_floor_%s/"
 const W := 20
@@ -108,7 +109,7 @@ static func type_of(floor: Dictionary, mode: String) -> String:
 
 
 static func uses(floor: Dictionary, mode: String) -> bool:
-	return type_of(floor, mode) != ""
+	return type_of(floor, mode) != "" or Life.uses(floor)
 
 
 ## What is drawn: {type, mode, state, file (the ground's), approved}. The look state is the sim's (D10); a stage replaces it. A stage also has `stage` (its loop).
@@ -256,10 +257,8 @@ static func frame_at(d: Dictionary, t: float) -> int:
 
 
 static func _origin_shift(man: Dictionary, mode: String) -> Vector2:
-	var v: Dictionary = man.get("views", {}).get(mode, {})
-	var c: Array = v.get("crop", [0, 0, 0, 0])
-	var o: Array = v.get("origin", [0, 0])
-	return Vector2(float(c[0]) - float(o[0]), float(c[1]) - float(o[1]))
+	var o: Array = man.get("views", {}).get(mode, {}).get("origin", [0, 0])   # B-337: the origin already lies in the crop image
+	return -Vector2(float(o[0]), float(o[1]))
 
 
 static func _draw_one(ci: CanvasItem, type: String, man: Dictionary, mode: String, layer: Dictionary, k: int, mod: Color) -> void:
@@ -279,6 +278,9 @@ static func _draw_one(ci: CanvasItem, type: String, man: Dictionary, mode: Strin
 
 ## The floor layer: ground, its loop and the shadows (below every unit).
 static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color) -> void:
+	if Life.uses(floor):
+		Life.draw_ground(ci, floor, e, t)
+		return
 	var d := drawn(floor, mode, w, e)
 	if d.is_empty():
 		return
@@ -299,6 +301,8 @@ static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: D
 
 ## The prop bands as [sort key, Callable] items for the view's sorted pass: the key is the band's depth in tiles (x + y), the unit key's scale.
 static func prop_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color) -> Array:
+	if Life.uses(floor):
+		return Life.prop_items(ci, floor, e, t)
 	var d := drawn(floor, mode, w, e)
 	var out: Array = []
 	if d.is_empty() or d.has("stage"):   # a stage picture holds its props

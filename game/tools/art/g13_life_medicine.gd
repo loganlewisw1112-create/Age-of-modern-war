@@ -103,7 +103,7 @@ static func _hall_life(S: Array) -> void:
 	var sc := s_compounder()
 	var fill := 0.0
 	var bin_on := true
-	if LSTATE == "work":
+	if posted(0):
 		fill = (0.5 * ss(0.3, 0.7, prog(sc, "pour1")) + 0.5 * ss(0.3, 0.7, prog(sc, "pour2"))) * (1.0 - ss(0.3, 0.8, prog(sc, "fill")))
 		bin_on = prog(sc, "lift") < 0.25 or prog(sc, "put") >= 0.75
 	REC_SRC = "weighing booth"
@@ -161,7 +161,7 @@ static func _hall_life(S: Array) -> void:
 
 ## Freeze dryer door over the 18 s loop: shut, swings open, stands open while the shelves are read, swings shut.
 static func _door() -> float:
-	if LSTATE == "damaged" or LSTATE == "work":
+	if LSTATE == "work":
 		return ss(0.34, 0.5, mq()) - ss(0.78, 0.94, mq())
 	return 0.0
 
@@ -188,14 +188,10 @@ static func _signs(S: Array) -> void:
 		var q := M.part(S, 1)
 		rod(q, Vector3(7.75, 7.25, 2.6), Vector3(7.75, 7.25, 3.3), 0.1, SS_D)
 		var on := lc(Color8(60, 236, 120)) if LSTATE != "work" else Color8(60, 236, 120)
-		var c := Vector3(7.75, 7.25, 4.5)   # square to the camera, like a pharmacy's street sign
-		for ring in [[1.3, 0.5, Color8(240, 246, 240)], [1.08, 0.3, on]]:
-			var s: float = ring[0]
-			var t: float = ring[1]
-			for r in [[s, t], [t, s]]:
-				var hx: float = r[0] * 0.7071 / 4.0 * 0.95
-				var fwd := 0.0 if ring[0] > 1.2 else 0.02
-				pg(q, [c + Vector3(-hx + fwd, hx + fwd, -r[1]), c + Vector3(hx + fwd, -hx + fwd, -r[1]), c + Vector3(hx + fwd, -hx + fwd, r[1]), c + Vector3(-hx + fwd, hx + fwd, r[1])], ring[2], Vector3.ZERO)
+		var c := Vector3(7.75, 7.25, 4.4)   # in the plane of the glass wall under it, a white case with the lit cross on its face
+		for r in [[1.3, 0.5], [0.5, 1.3]]:
+			bx(q, c.x - r[0] / 4.0, c.x + r[0] / 4.0, c.y - 0.03, c.y + 0.04, c.z - r[1], c.z + r[1], Color8(240, 246, 240))
+		cross(M.part(S, 1, 2.0), c + Vector3(0, 0.06, 0), "y", 1.08, on)
 		if LSTATE == "work":
 			glow(q, Vector3(7.75, 7.3, 4.35), 3.4, Color(0.3, 1.0, 0.5, 0.16))
 
@@ -325,7 +321,7 @@ static func _powder_bin(S: Array) -> void:
 	ringz(pt, x, y, 0.92, 0.6, SS_D)
 	# powder level: three scoops go out while the bowl is charged; the spout from the pass box side refills it afterwards
 	var lvl := 1.0 if LSTATE != "input" else 0.0
-	if LSTATE == "work":
+	if posted(2):
 		var st := s_granulator()
 		var v := prog(st, "charge") * 3.0
 		var out := 0.0
@@ -339,7 +335,7 @@ static func _powder_bin(S: Array) -> void:
 	rod(pt, Vector3(x + 0.17, y - 0.12, 0.0), Vector3(x + 0.17, y - 0.12, 2.2), 0.07, SS_D)
 	rod(pt, Vector3(x + 0.17, y - 0.12, 2.2), Vector3(x, y, 2.2), 0.09, SS_D)
 	cz(pt, x, y, 1.85, 2.2, 0.1, SS, 10, 0.22)
-	if LSTATE == "work" and prog(s_granulator(), "run") > 0.05 and prog(s_granulator(), "run") < 0.95:
+	if posted(2) and prog(s_granulator(), "run") > 0.05 and prog(s_granulator(), "run") < 0.95:
 		for i in 5:
 			dot(pt, x + 0.008 * (i % 2), y, 1.82 - 0.6 * fposmod(WPH * 48.0 + i / 5.0, 1.0), POWDER)
 	for i in 3:   # sealed bins in the queue by the pass box
@@ -365,6 +361,8 @@ static func _goods_out(S: Array) -> void:
 	if BSTAGE < 4:
 		return
 	var n: Array = {"work": [12, 12, 8, 4], "nocrew": [12, 12, 8, 4], "idle": [16, 16, 16, 16], "input": [4, 0, 0, 0], "power": [12, 12, 8, 4], "damaged": [12, 12, 8, 4]}.get(LSTATE, [0, 0, 0, 0])
+	if STORE >= 0.0:   # the store's level, pallet by pallet
+		n = range(4).map(func(i): return clampi(int(round(STORE * 64.0)) - 16 * i, 0, 16))
 	for i in 4:
 		pallet_of(S, GOODS[i][0], GOODS[i][1], n[i])
 	if LSTATE == "idle":

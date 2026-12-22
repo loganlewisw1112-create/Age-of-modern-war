@@ -42,7 +42,7 @@ static func spec() -> Dictionary:
 		"posts": 5, "worker_s": WS,
 		"cycles": [
 			{"id": "grower", "s": 18.0, "title": "GROWER - RIDES THE SCISSOR LIFT TO THE TOP TIER, PICKS LEAVES, LOGS, COMES DOWN", "at": [10.4, 12.9, 2.4], "size": [100, 100]},
-			{"id": "seeder", "s": 18.0, "title": "SEEDER - TAKES A TRAY FROM THE CABINET, SETS PLUGS, CARRIES IT TO THE NEW ROW", "at": [5.7, 10.8, 1.0], "size": [140, 110]},
+			{"id": "seeder", "s": 18.0, "title": "SEEDER - TAKES A TRAY FROM THE CABINET, SETS PLUGS AT THE TABLE, SLIDES IT INTO THE NEW ROW", "at": [6.05, 10.55, 1.0], "size": [150, 110]},
 			{"id": "harvester", "s": 18.0, "title": "HARVESTER - CUTS SIX HEADS INTO THE CRATE, CARRIES IT TO THE FOOD HOIST, BRINGS AN EMPTY ONE", "at": [6.55, 4.75, 1.4], "size": [110, 100]},
 			{"id": "nutrient_tech", "s": 18.0, "title": "NUTRIENT TECHNICIAN - FILLS A BOTTLE AT EACH DOSE TAP AND HOLDS IT TO THE LIGHT", "at": [18.1, 12.0, 1.0], "size": [130, 100]},
 			{"id": "packer", "s": 18.0, "title": "PACKER - LIFTS HEADS OUT OF THE WATER, FILLS A CRATE, CLOSES IT, STACKS IT ON THE LINE", "at": [4.3, 12.5, 1.0], "size": [120, 100]},
@@ -167,7 +167,7 @@ static func _rack(S: Array, r: Array, idx: int) -> void:
 		pg(g, [Vector3(x0, y + HW, 0.02), Vector3(x1, y + HW, 0.02), Vector3(x1, y + HW + 0.35, 0.02), Vector3(x0, y + HW + 0.35, 0.02)], Color(1.0, 0.4, 0.85, 0.16))
 	# riser at the east end: nutrient up, drain down
 	pipe(S, [Vector3(x1 + 0.15, y, 0.1), Vector3(x1 + 0.15, y, 4.2), Vector3(x1 - 0.02, y, 4.2)], DOSE, 0.09, LSTATE != "input", 9)
-	if idx == HARV_ROW:
+	if idx == HARV_ROW and BSTAGE >= 4:
 		_harvest_tray(S, y, dry)
 
 
@@ -194,6 +194,8 @@ static func _head(q: Dictionary, x: float, y: float, z: float, r: float, h: floa
 
 
 static func _crop_tier(q: Dictionary, xa: float, x1: float, y: float, z: float, t: int, idx: int, stage: int, fruit: bool, dry: bool, top: bool) -> void:
+	if BSTAGE < 4:
+		return   # no water and no light yet: bare trays
 	var bay := (15.4 - xa) / 6.0
 	var files: Array = [0.1, -0.05] if not top else [0.12, 0.0, -0.13]
 	for fl in files.size():
@@ -206,6 +208,8 @@ static func _crop_tier(q: Dictionary, xa: float, x1: float, y: float, z: float, 
 			var h2 := _h(sd + 0.5)
 			var step := 0.19
 			var here := seen(x, y1, z) and not (idx == HARV_ROW and t == 0 and x > HARV_X - 0.12 and x < HARV_X + 0.32)
+			if idx == SEED_ROW and t == 0 and absf(x - SEED_AT.x) < SEED_L * 0.5 + 0.05:
+				here = false   # the seeder's bay: a gap in front, the last tray behind it (_seed_trays)
 			var kind := posmod(int((x - xa) / bay) * 5 + t * 3 + idx, 7)
 			kind = [0, 3, 0, 2, 1, 3, 0][kind]
 			var back := fl > 0 and not top
@@ -379,7 +383,7 @@ static func _harvest_tray(S: Array, y: float, dry: bool) -> void:
 
 static func _nutrient(S: Array) -> void:
 	var low := LSTATE == "input"
-	tank(S, CLEAN_TANK.x, CLEAN_TANK.y, 2.6, 3.4, Color8(214, 216, 208), 0.08 if low else 0.7, PERM)
+	tank(S, CLEAN_TANK.x, CLEAN_TANK.y, 2.6, 3.4, Color8(214, 216, 208), STORE_W if STORE_W >= 0.0 else (0.08 if low else 0.7), PERM)
 	tank(S, 19.0, 8.3, 1.8, 3.0, Color8(214, 216, 208), 0.05 if low else 0.5, DOSE)
 	if low and BSTAGE >= 4:
 		full_mark(CLEAN_TANK.x, CLEAN_TANK.y, 2.6, 3.4, Color8(255, 180, 40) if int(PH * 8.0) % 2 == 0 else Color8(214, 140, 24), 0.0)
@@ -451,7 +455,7 @@ static func _air(S: Array) -> void:
 		var z := 0.82 + 0.24 * k
 		ln(q, Vector3(18.03, yf + 0.02, z), Vector3(18.52, yf + 0.02, z), Color8(206, 122, 66), Vector3(0, 1, 0))
 		ln(q, Vector3(18.03, yf + 0.02, z + 0.1), Vector3(18.52, yf + 0.02, z + 0.1), Color8(150, 162, 168), Vector3(0, 1, 0))
-	pipe(S, [Vector3(18.3, yf + 0.1, 0.7), Vector3(18.3, yf + 0.16, 0.25), Vector3(18.55, yf + 0.16, 0.25)], PERM, 0.09, false)
+	pipe(S, [Vector3(18.3, yf + 0.1, 0.7), Vector3(18.3, yf + 0.16, 0.25), Vector3(19.7, yf + 0.16, 0.25), Vector3(19.7, yf + 0.16, 0.55)], PERM, 0.09, false)   # drain, into the condensate line
 	# control box, lamps, conduit
 	bx(q, 17.72, 18.12, yf + 0.04, yf + 0.16, 1.05, 1.75, CWHITE)
 	for k in 3:
@@ -493,9 +497,14 @@ static func _air(S: Array) -> void:
 			cyh(pt, Vector3(7.4 + 1.2 * k, 0.4, 5.6), Vector3(7.46 + 1.2 * k, 0.4, 5.6), 0.5, SS_D, 10)
 	# chilled water flow and return into the coil section
 	for d in [[18.1, Color8(62, 190, 226)], [18.45, Color8(30, 90, 170)]]:
-		pipe(S, [Vector3(d[0], 0.3, 4.4), Vector3(d[0], 3.62, 4.4), Vector3(d[0], 3.62, 2.6), Vector3(d[0], yf, 2.6)], d[1], 0.13, LSTATE != "input", 5)
+		pipe(S, [Vector3(d[0], 0.04, 4.4), Vector3(d[0], 3.62, 4.4), Vector3(d[0], 3.62, 2.6), Vector3(d[0], yf, 2.6)], d[1], 0.13, LSTATE != "input", 5)
 		if BSTAGE >= 4:
 			wheel(M.part(S, 1, 0.6), d[0], 3.76, 3.2, 0.2, 0.4)
+			var fl := M.part(S, 1, 0.6)   # wall flange: a wide disc, a ring of bolts
+			cyh(fl, Vector3(d[0], 0.03, 4.4), Vector3(d[0], 0.07, 4.4), 0.34, SS, 12)
+			for j in 6:
+				var ta := TAU * j / 6.0
+				bx(fl, d[0] + cos(ta) * 0.065 - 0.012, d[0] + cos(ta) * 0.065 + 0.012, 0.07, 0.085, 4.36 + sin(ta) * 0.26, 4.44 + sin(ta) * 0.26, SS_D)
 
 
 static func _bench(S: Array) -> void:
@@ -509,7 +518,7 @@ static func _bench(S: Array) -> void:
 		var q := M.part(S, 1, 0.5)
 		for k in 3:
 			ln(q, Vector3(4.2, 9.62, 0.55 + 0.6 * k), Vector3(5.7, 9.62, 0.55 + 0.6 * k), SS, Vector3(0, 1, 0))
-			if LSTATE != "input":
+			if LSTATE != "input" and BSTAGE >= 4:
 				for i in 7:
 					bx(q, 4.25 + 0.2 * i, 4.36 + 0.2 * i, 9.6, 9.63, 0.58 + 0.6 * k, 0.76 + 0.6 * k, LEAF_L)
 	# sowing table and harvest table with wash sink and crates
@@ -519,10 +528,12 @@ static func _bench(S: Array) -> void:
 			bx(b, spot[0], spot[1], spot[2], spot[3], 0.82, 0.92, SS)
 			for x in [spot[0] + 0.02, spot[1] - 0.07]:
 				bx(b, x, x + 0.05, spot[2] + 0.05, spot[3] - 0.05, 0.0, 0.82, SS_D)
-		for i in 3:
+		for i in [0, 2]:   # the place between them is the seeder's
 			bx(b, 4.4 + 0.42 * i, 4.75 + 0.42 * i, 10.65, 11.05, 0.92, 1.0, Color8(44, 48, 50))
-			for j in 3:
+			for j in (3 if BSTAGE >= 4 else 0):
 				bx(b, 4.45 + 0.42 * i + 0.1 * j, 4.5 + 0.42 * i + 0.1 * j, 10.8, 10.9, 1.0, 1.1, LEAF_L if j <= i else Color8(196, 170, 120))
+		_seed_trays(S)
+		_washer(S)
 		_pack_line(S)
 		_stack(S)
 		_hoist(S)
@@ -532,13 +543,13 @@ static func _bench(S: Array) -> void:
 static func _pack_line(S: Array) -> void:
 	var p := pack_now()
 	var b := M.part(S, 1)
-	var wet := LSTATE != "input"
+	var wet := LSTATE != "input" and BSTAGE >= 4
 	# sink: steel rim, water, heads drifting out from under the hood to the packer's end
 	bx(b, 4.74, 5.42, 12.47, 12.83, 0.92, 1.12, SS)
 	pg(b, [Vector3(4.765, 12.49, 1.122), Vector3(5.4, 12.49, 1.122), Vector3(5.4, 12.81, 1.122), Vector3(4.765, 12.81, 1.122)], PERM.darkened(0.12) if wet else Color8(70, 76, 80))
 	for k in 5:
 		var x := SINK.x + 0.15 * (k - 1 + float(p.drift))
-		if k == 0 or x > 5.45 or LSTATE in ["input", "idle"]:
+		if k == 0 or x > 5.45 or LSTATE in ["input", "idle"] or not wet:
 			continue
 		for j in 2:
 			var bob := 0.02 * sin(TAU * (WPH * 6.0 + 0.3 * k + 0.5 * j)) if moving() else 0.0
@@ -564,7 +575,7 @@ static func _pack_line(S: Array) -> void:
 			bx(b, 0.6 + 0.72 * i, 0.63 + 0.72 * i, y, y + 0.02, 0.0, 0.62, SS_D)
 	for y in [LINE.y - 0.11, LINE.y + 0.11]:
 		ln(b, Vector3(0.45, y, 0.9), Vector3(4.39, y, 0.9), HIVIS)
-	if LSTATE != "input":
+	if LSTATE != "input" and BSTAGE >= 4:
 		for k in range(1, 8):
 			var x := LINE.x - LPITCH * (k + float(p.move))
 			if x > 0.2:
@@ -594,10 +605,12 @@ static func _stack(S: Array) -> void:
 				n = 1 if BSTAGE >= 4 and i + j == 0 else 0
 			if BSTAGE < 4:
 				n = 0
+			if STORE >= 0.0 and BSTAGE >= 4:   # the store's level, column by column from the back
+				n = clampi(int(round(STORE * 96.0)) - 6 * (i * 4 + j), 0, 6)
 			for k in n:
 				fcrate(b, 5.51 + 0.18 * i, 7.31 + 0.18 * j, 0.14 + 0.36 * k, 6 if k == n - 1 else 0)
 	if LSTATE == "idle" and BSTAGE >= 4:
-		full_mark(5.78, 7.58, 2.2, 2.7)
+		full_mark_sq(5.78, 7.58, 0.41, 2.35)
 
 
 ## Food hoist: two guide posts, a platform and a duct head; a full crate rides up into the duct.
@@ -611,9 +624,9 @@ static func _hoist(S: Array) -> void:
 	bx(b, HOIST.x - 0.09, HOIST.x + 0.09, HOIST.y - 0.09, HOIST.y + 0.09, z - 0.07, z, STEEL)
 	if bool(h.on_hoist):
 		fcrate(b, HOIST.x, HOIST.y, z, 6)
-	bx(b, HOIST.x - 0.13, HOIST.x + 0.13, HOIST.y - 0.15, HOIST.y + 0.15, 3.65, 4.7, STEEL)
+	bx(b, HOIST.x - 0.13, HOIST.x + 0.13, HOIST.y - 0.15, HOIST.y + 0.15, 3.65, 4.74, STEEL)   # the grey roof stands proud of its yellow edge
 	pg(b, [Vector3(HOIST.x + 0.132, HOIST.y - 0.1, 3.75), Vector3(HOIST.x + 0.132, HOIST.y + 0.1, 3.75), Vector3(HOIST.x + 0.132, HOIST.y, 4.45)], LEAF_L, Vector3(1, 0, 0))
-	for z2 in [3.65, 4.62]:
+	for z2 in [3.64, 4.62]:
 		bx(b, HOIST.x - 0.14, HOIST.x + 0.14, HOIST.y - 0.16, HOIST.y + 0.16, z2, z2 + 0.08, HIVIS)
 	feeder(S, FEED1.x, FEED1.y, float(h.feed))
 	# harvest trolley at the ripe row
@@ -678,6 +691,17 @@ static func _lift(S: Array, x: float, y: float, z: float) -> void:
 			ln(pt, Vector3(x + e[0], y + e[1], z + h), Vector3(x + e[2], y + e[3], z + h), HIVIS)
 
 
+## The figure at each post while the bay waits (the game's idle and no-input states).
+static func _waiting() -> Array:
+	return [
+		func(S: Array) -> void: person(S, 10.4, 13.22, PI * 0.25, GROW, p_hands(2.4, -0.8, 2.8, 2.6, 1.0, 2.8, 0.0, 0.2, "tablet")),
+		func(S: Array) -> void: person(S, 5.0, 10.38, PI * 0.25, SEED, p_hands(0.8, -2.8, 0.6, 0.8, 2.8, 0.6)),
+		func(S: Array) -> void: person(S, H_AT.x, 4.66, PI * 0.25, HARV, p_hands(0.8, -2.8, 0.6, 2.0, 1.4, 3.6)),
+		func(S: Array) -> void: person(S, 18.05, 12.2, PI * 0.25, SEED, p_hands(2.4, -0.8, 2.8, 2.6, 1.0, 2.8, 0.0, 0.2, "tablet")),
+		func(S: Array) -> void: person(S, P_AT.x, P_AT.y, PI * 0.5, HARV, p_hands(0.8, -2.8, 0.6, 0.8, 2.8, 0.6)),
+	]
+
+
 const POSTS := [Vector2(10.4, 13.2), Vector2(5.0, 10.38), Vector2(7.0, 4.62), Vector2(18.05, 12.2), Vector2(4.72, 12.3)]
 
 
@@ -728,8 +752,8 @@ static func pack_times() -> Dictionary:
 ## Where everything on the packing line is now: heads in the crate, lid, crates placed on the line, drift of the heads in
 ## the sink, feeder slot, travel of the line.
 static func pack_now() -> Dictionary:
-	if LSTATE != "work":
-		return {"heads": 0 if LSTATE == "input" else 4, "lid": false, "crate": true, "placed": 0, "drift": 1.0, "feed": 0.0, "move": 0.0}
+	if not posted(4):
+		return {"heads": 0 if LSTATE in ["input", "work"] or BSTAGE < 4 else 4, "lid": false, "crate": BSTAGE >= 4, "placed": 0, "drift": 1.0, "feed": 0.0, "move": 0.0}
 	var t18 := fposmod(WPH, 1.0) * WS
 	var t := fposmod(t18, 9.0)
 	var tm := pack_times()
@@ -801,6 +825,11 @@ static func _workers(S: Array) -> void:
 	if not staffed():
 		_lift(S, L_AT.x, L_AT.y, L_LOW)
 		return
+	if GAME:
+		if not posted(0):
+			_lift(S, L_AT.x if LSTATE != "damaged" else 14.0, L_AT.y, L_LOW)
+		game_crew(S, [_grower, _seeder, _harvester, _nutech, _packer], _waiting())
+		return
 	match LSTATE:
 		"work":
 			_grower(S)
@@ -863,22 +892,165 @@ static func _grower_step(S: Array, u: float, at: Vector2, z: float) -> void:
 		person(S, at.x, at.y, PI * 0.25, GROW, p_hands(2.6, -0.8, 3.0, 2.8, 0.8, 3.0 + 0.4 * sin(u * TAU * 40.0), 0.0, 0.3, "tablet"), z)
 
 
-## Seeder: tray out of the germination cabinet, to the sowing table, sets plugs, takes it to the new row, back. 18 s.
+## The seeder's tray: one size wherever it is, 1 x 0.5 m, in the hands, on the table and in the rack.
+const SEED_ROW := 4
+const SEED_L := 0.26
+const SEED_AT := Vector3(7.13, 10.2, 0.76)      # the free place in the front file of row 5's bottom tier
+const SEED_BACK := Vector3(7.13, 10.05, 0.76)   # where the last tray stands, under the shelf
+const SEED_TAB := Vector3(5.0, 10.66, 0.93)
+const S_CAB := Vector2(5.0, 10.0)
+const S_TAB := Vector2(5.0, 10.45)
+const S_ROW := Vector2(7.13, 10.45)
+const S_AISLE := Vector2(5.95, 10.37)           # past the table's end
+
+
+## A tray with n of its ten plugs, its long side across yaw.
+static func seed_tray(pt: Dictionary, c: Vector3, yaw: float, n: int, shade := 0.0) -> void:
+	var T2 := M.sub(_T, w(c), yaw)
+	var hl := SEED_L * 2.0
+	L.bx(pt, T2, -0.24, 0.24, -hl, hl, 0.0, 0.1, L.rp(Color8(66, 72, 76).darkened(shade)))
+	L.bx(pt, T2, -0.18, 0.18, -hl + 0.06, hl - 0.06, 0.1, 0.105, L.rp(FILM))
+	for i in n:
+		var u := -hl + 0.16 + (i % 5) * (hl * 2.0 - 0.32) / 4.0
+		var v := 0.1 if i >= 5 else -0.1
+		L.bx(pt, T2, v - 0.06, v + 0.06, u - 0.065, u + 0.065, 0.1, 0.23, L.rp(Color8(176, 122, 72).darkened(shade)))
+		L.bx(pt, T2, v - 0.04, v + 0.04, u - 0.06, u + 0.05, 0.27, 0.38, L.rp(LEAF_L.darkened(shade)))
+
+
+## Lengths in seconds of the seeder's steps: take, walk, lay, plug, pick, walk, place, walk. The walks take most of the loop.
+static func seed_times() -> Array:
+	var a := route_m([S_CAB, S_TAB]) / WALK_MS
+	var b := route_m([S_TAB, S_AISLE, S_ROW]) / WALK_MS
+	var c := route_m([S_ROW, S_AISLE, S_CAB]) / WALK_MS
+	return [1.0, a, 0.45, WS - 1.0 - a - 0.45 - 0.45 - b - 1.3 - c, 0.45, b, 1.3, c]
+
+
+## The seeder's trays that nobody holds. table: plugs in the tray on the table, -1 = none there. rack: how far the new tray
+## has slid from the front place to the back one (1 = there, where the last one stood: the loop's start), -1 = in the hands.
+static func seed_now() -> Dictionary:
+	if not posted(1):
+		return {"table": -1, "rack": 1.0}
+	var at: Array = [0.0]
+	for d in seed_times():
+		at.append(float(at.back()) + float(d))
+	var t := fposmod(WPH, 1.0) * WS
+	var out := {"table": -1, "rack": 1.0}
+	if t >= at[2] + 0.4 and t < at[4] + 0.05:
+		out.table = int(clampf((t - at[3]) / (at[4] - at[3]) * 1.12, 0.0, 1.0) * 10.0)
+	if t >= at[6] + 1.0:   # on the shelf; it glides to the back once the seeder is on the way home
+		out.rack = ss(at[7] + 1.6, at[7] + 3.2, t)
+	elif t >= at[2]:
+		out.rack = -1.0
+	return out
+
+
+static func _seed_trays(S: Array) -> void:
+	if BSTAGE < 4:
+		return
+	var s := seed_now()
+	if int(s.table) >= 0:
+		seed_tray(M.part(S, 1), SEED_TAB, -PI * 0.5, int(s.table))
+	if LSTATE == "damaged" or LSTATE == "input":
+		return
+	seed_tray(M.part(S, 1), SEED_BACK, PI * 0.5, 10, 0.3)
+	if float(s.rack) >= 0.0 and float(s.rack) < 1.0:
+		seed_tray(M.part(S, 1), SEED_AT.lerp(SEED_BACK, float(s.rack)), PI * 0.5, 10, 0.3 * float(s.rack))
+
+
+## Seeder (18 s): draws a tray out of the germination cabinet, lays it on the sowing table, sets ten plugs, carries it to row 5,
+## slides it into the gap of the bottom tier and walks home; the tray stays in the rack.
 static func _seeder(S: Array) -> void:
-	var cab := Vector2(5.0, 10.0)
-	var tab := Vector2(5.0, 10.38)
-	var row := Vector2(6.45, 10.55)
-	var aisle := Vector2(5.95, 10.35)   # past the table's end
-	var take := func(u: float) -> void:
-		person(S, cab.x, cab.y, -PI * 0.5, SEED, p_hands(3.6, -1.5, 3.2 - 0.4 * u, 3.6, 1.5, 3.2 - 0.4 * u, 0.3, 0.5, "tray"))
-	var plugs := func(u: float) -> void:
-		var dab := sin(fposmod(u * 4.0, 1.0) * PI)
-		person(S, tab.x, tab.y, PI * 0.5, SEED, p_hands(2.6, -1.8, 2.0, 3.6, 0.8, 3.4 - 2.0 * dab, 0.2, 0.6 + 0.5 * dab, "scoop", 0.0))
+	var d := seed_times()
+	var hold := func(at: Vector2, yaw: float, c: Vector3, n: int, lean: float, crouch: float) -> void:
+		var side := Vector3(-sin(yaw), cos(yaw), 0.0) * SEED_L * 0.36
+		person(S, at.x, at.y, yaw, SEED, p_reach(at.x, at.y, yaw, c - side + Vector3(0, 0, 0.05), c + side + Vector3(0, 0, 0.05), crouch, lean))
+		if not PROBE:
+			seed_tray(M.part(S, 1), c, fix_yaw(yaw), n)
+	var arms := func(at: Vector2, yaw: float) -> Vector3: return rig_pt(at.x, at.y, yaw, Vector3(4.4, 0.0, 2.0))
+	var take := func(u: float) -> void:   # it comes out of the cabinet's dark shelf slot
+		if not PROBE:
+			var q := M.part(S, 1, 0.7)
+			pg(q, [Vector3(4.82, 9.606, 1.0), Vector3(5.18, 9.606, 1.0), Vector3(5.18, 9.606, 1.42), Vector3(4.82, 9.606, 1.42)], Color8(30, 16, 30), Vector3(0, 1, 0))
+		hold.call(S_CAB, -PI * 0.5, Vector3(5.0, 9.52, 1.06).lerp(arms.call(S_CAB, -PI * 0.5), ss(0.2, 0.95, u)), 0, 1.4 * (1.0 - u), 0.0)
+	var walk_tray := func(pts: Array, n: int) -> Dictionary:
+		return {"walk": pts, "prop": "hold", "carry": func(x: float, y: float, yaw: float) -> void:
+			seed_tray(M.part(S, 1), rig_pt(x, y, yaw, Vector3(4.4, 0.0, 2.0)), yaw, n)}
+	var lay := func(u: float) -> void:
+		hold.call(S_TAB, PI * 0.5, (arms.call(S_TAB, PI * 0.5) as Vector3).lerp(SEED_TAB, ss(0.0, 1.0, u)), 0, 1.2 * u, 0.0)
+	var plugs := func(u: float) -> void:   # a plug between two fingers, pressed into the next hole
+		var k := minf(u * 1.12, 0.999) * 10.0
+		var i := int(k)
+		var hole := SEED_TAB + Vector3(-0.09 + 0.045 * (i % 5), 0.02 if i >= 5 else -0.02, 0.2 + 0.28 * sin(PI * fposmod(k, 1.0)))
+		person(S, S_TAB.x, S_TAB.y, PI * 0.5, SEED, p_reach(S_TAB.x, S_TAB.y, PI * 0.5, SEED_TAB + Vector3(0.1, 0.0, 0.08), hole, 0.0, 1.2))
+	var pick := func(u: float) -> void:
+		hold.call(S_TAB, PI * 0.5, SEED_TAB.lerp(arms.call(S_TAB, PI * 0.5), ss(0.0, 1.0, u)), 10, 1.2 * (1.0 - u), 0.0)
 	var place := func(u: float) -> void:
-		var d := sin(PI * u)
-		person(S, row.x, row.y, -0.5, SEED, p_hands(3.8, -1.4, 2.6 - d, 3.8, 1.4, 2.6 - d, 0.6 * d, 0.9 * d, "tray"))
-	route(S, SEED, [{"w": 1.0, "f": take}, {"walk": [cab, tab], "prop": "tray"}, {"w": 2.4, "f": plugs},
-		{"walk": [tab, aisle, row], "prop": "tray"}, {"w": 0.9, "f": place}, {"walk": [row, aisle, cab]}], WPH * WS, WS)
+		var k := ss(0.0, 0.7, u)
+		if u < 1.0 / 1.3:
+			hold.call(S_ROW, -PI * 0.5, (arms.call(S_ROW, -PI * 0.5) as Vector3).lerp(SEED_AT, k), 10, 1.5 * k, 0.45 * k)
+		else:   # it lies on the shelf; the hands let go
+			var c := SEED_AT.lerp(arms.call(S_ROW, -PI * 0.5), 0.8 * ss(1.0 / 1.3, 1.0, u))
+			person(S, S_ROW.x, S_ROW.y, -PI * 0.5, SEED, p_reach(S_ROW.x, S_ROW.y, -PI * 0.5, c + Vector3(-0.1, 0, 0.1), c + Vector3(0.1, 0, 0.1), 0.45 * (1.0 - u), 1.5 * (1.0 - u)))
+	route(S, SEED, [{"sec": d[0], "f": take}, walk_tray.call([S_CAB, S_TAB], 0), {"sec": d[2], "f": lay}, {"sec": d[3], "f": plugs},
+		{"sec": d[4], "f": pick}, walk_tray.call([S_TAB, S_AISLE, S_ROW], 10), {"sec": d[6], "f": place}, {"walk": [S_ROW, S_AISLE, S_CAB]}], WPH * WS, WS)
+
+
+## Front left: the tray washer (roller infeed, steel tunnel with strip flaps, hood and vent) with a rack of clean trays
+## drying on edge, and three trolleys of seedlings waiting for a free bay.
+static func _washer(S: Array) -> void:
+	var pt := M.part(S, 1)
+	var y0 := 11.45
+	var y1 := 11.95
+	for x in [6.35, 6.72]:   # infeed
+		for y in [y0 + 0.06, y1 - 0.1]:
+			bx(pt, x, x + 0.03, y, y + 0.03, 0.0, 0.72, SS_D)
+	bx(pt, 6.3, 6.82, y0 + 0.05, y1 - 0.05, 0.72, 0.8, SS_D)
+	for i in 5:
+		bx(pt, 6.33 + 0.1 * i, 6.37 + 0.1 * i, y0 + 0.07, y1 - 0.07, 0.8, 0.86, STEEL_L)
+	bx(pt, 6.82, 7.86, y0, y1, 0.12, 1.75, SS)
+	bx(pt, 6.8, 7.88, y0 - 0.02, y1 + 0.02, 1.75, 1.85, SS_D)
+	for x in [6.86, 7.76]:
+		bx(pt, x, x + 0.06, y0 + 0.04, y0 + 0.1, 0.0, 0.12, HAZ_K)
+		bx(pt, x, x + 0.06, y1 - 0.1, y1 - 0.04, 0.0, 0.12, HAZ_K)
+	var f := y1 + 0.002
+	pg(pt, [Vector3(6.94, f, 0.55), Vector3(7.36, f, 0.55), Vector3(7.36, f, 1.55), Vector3(6.94, f, 1.55)], Color8(120, 150, 160), Vector3(0, 1, 0))
+	bx(pt, 7.3, 7.34, y1, y1 + 0.03, 0.9, 1.2, HAZ_K)
+	pg(pt, [Vector3(7.5, f, 1.05), Vector3(7.76, f, 1.05), Vector3(7.76, f, 1.55), Vector3(7.5, f, 1.55)], CWHITE, Vector3(0, 1, 0))
+	for i in 3:
+		bx(pt, 7.53 + 0.08 * i, 7.58 + 0.08 * i, y1, y1 + 0.02, 1.36, 1.48, lc(Color8(100, 220, 110)) if i == 0 else Color8(60, 66, 66))
+	pg(pt, [Vector3(7.882, y0 + 0.08, 0.8), Vector3(7.882, y1 - 0.08, 0.8), Vector3(7.882, y1 - 0.08, 1.45), Vector3(7.882, y0 + 0.08, 1.45)], Color8(20, 26, 28), Vector3(1, 0, 0))
+	for k in 4:
+		ln(pt, Vector3(7.884, y0 + 0.12 + 0.09 * k, 1.05), Vector3(7.884, y0 + 0.12 + 0.09 * k, 1.45), Color8(150, 190, 200), Vector3(1, 0, 0))
+	cz(pt, 7.1, 11.7, 1.85, 2.7, 0.28, SS_D, 10)
+	cz(pt, 7.1, 11.7, 2.7, 2.78, 0.38, SS, 10)
+	bx(pt, 6.35, 6.6, y0 + 0.12, y1 - 0.12, 0.86, 0.94, Color8(66, 72, 76))   # a used tray waiting on the rollers
+	# drying rack: clean trays on edge
+	for x in [7.98, 8.86]:
+		for y in [11.52, 11.86]:
+			bx(pt, x, x + 0.03, y, y + 0.03, 0.0, 1.5, SS)
+	for z in [0.4, 1.0]:
+		bx(pt, 7.98, 8.89, 11.52, 11.89, z, z + 0.05, SS_D)
+		for i in 9:
+			bx(pt, 8.04 + 0.092 * i, 8.075 + 0.092 * i, 11.55, 11.86, z + 0.05, z + 0.42, Color8(66, 72, 76) if i % 3 != 1 else Color8(92, 100, 104))
+	for i in 3:
+		_seed_trolley(S, 6.55 + 0.72 * i, 12.62, i)
+
+
+static func _seed_trolley(S: Array, x: float, y: float, n: int) -> void:
+	var pt := M.part(S, 1)
+	for d in [Vector2(-0.24, -0.11), Vector2(0.215, -0.11), Vector2(-0.24, 0.085), Vector2(0.215, 0.085)]:
+		bx(pt, x + d.x, x + d.x + 0.025, y + d.y, y + d.y + 0.025, 0.12, 1.7, SS)
+		cz(pt, x + d.x + 0.012, y + d.y + 0.012, 0.0, 0.12, 0.07, HAZ_K, 6)
+	for k in 3:
+		var z := 0.3 + 0.55 * k
+		bx(pt, x - 0.24, x + 0.24, y - 0.11, y + 0.11, z, z + 0.08, Color8(66, 72, 76))
+		if BSTAGE < 4 or (n == 2 and k == 2):
+			continue
+		for i in 6:
+			var c: Color = [LEAF_L, KINDS[3][1], KINDS[0][1]][(k + n) % 3]
+			cz(pt, x - 0.19 + 0.076 * i, y + 0.045, z + 0.08, z + 0.26 + 0.05 * _h(i + 7.0 * k + 3.0 * n), 0.09, _wilt(c, LSTATE == "input"), 6, 0.13)
+			cz(pt, x - 0.19 + 0.076 * i, y - 0.045, z + 0.08, z + 0.24, 0.09, _wilt(c.darkened(0.25), LSTATE == "input"), 6, 0.12)
+	rod(pt, Vector3(x + 0.26, y - 0.1, 1.35), Vector3(x + 0.26, y + 0.1, 1.35), 0.04, HIVIS)
 
 
 # ------------------------------------------------------------------ harvester
@@ -900,7 +1072,7 @@ static func h_path() -> Array:
 
 ## Crate, tray, hoist and feeder at this moment of the harvester's loop.
 static func harvest_now() -> Dictionary:
-	if LSTATE != "work":
+	if not posted(2):
 		return {"cut": 0, "slide": 0.0, "heads": 0, "crate": BSTAGE >= 4, "on_hoist": false, "up": 0.0, "feed": 0.0}
 	var t := fposmod(WPH, 1.0) * WS
 	var d := harvest_steps()
@@ -983,3 +1155,4 @@ static func _labels_life() -> void:
 	mark(10, 5.6, 13.1, 0.3, "WASH SINK + PACKING TABLE, ROLLER LINE TO THE STORE HATCH")
 	mark(11, 5.8, 7.55, 2.9, "FOOD CRATE STACK = THE FOOD STOCK GAUGE")
 	mark(12, 5.85, 4.86, 5.4, "FOOD HOIST - FULL CRATES GO UP")
+	mark(13, 7.6, 11.7, 3.2, "TRAY WASHER, DRYING RACK, TROLLEYS OF SEEDLINGS")

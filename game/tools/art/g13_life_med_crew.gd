@@ -11,7 +11,8 @@ const N := -PI * 0.5   # facing the back wall (away from the camera)
 
 const C_BENCH := Vector2(9.70, 2.12)
 const C_BIN := Vector2(10.40, 2.12)
-const C_CART := Vector2(10.40, 2.66)
+const C_CART := Vector2(10.505, 2.66)   # in front of the free half of the cart: the full bin goes there
+const C_EMPTY := Vector2(10.295, 2.66)  # in front of the half that holds the empty one
 const F_PORT := Vector2(11.95, 2.99)
 const F_DESK := Vector2(11.52, 3.42)
 const G_IN := 8.85
@@ -118,21 +119,37 @@ static func s_compounder() -> Array:
 		{"id": "lift", "w": 0.8, "f": func(S, st, u): crew(S, C_BIN.x, C_BIN.y, N, st, p_hands(3.4 - 0.8 * u, -1.6, 2.6, 3.4 - 0.8 * u, 1.6, 2.6, 0.0, 0.6 * (1.0 - u), "bin" if u > 0.25 else ""))},
 		{"id": "to_cart", "walk": [C_BIN, C_CART], "prop": "bin"},
 		{"id": "set", "w": 0.9, "f": func(S, st, u): crew(S, C_CART.x, C_CART.y, PI * 0.5, st, p_hands(2.6 + 0.9 * u, -1.6, 2.6 - 2.6 * u, 2.6 + 0.9 * u, 1.6, 2.6 - 2.6 * u, 0.6 * u, 0.9 * u, "bin"))},
-		{"id": "take", "w": 0.9, "f": func(S, st, u): crew(S, C_CART.x, C_CART.y, PI * 0.5, st, p_hands(3.5 - 0.9 * u, -1.6, 2.6 * u, 3.5 - 0.9 * u, 1.6, 2.6 * u, 0.6 * (1.0 - u), 0.9 * (1.0 - u), "bin"))},
-		{"id": "back", "walk": [C_CART, C_BIN], "prop": "bin"},
+		{"id": "across", "walk": [C_CART, C_EMPTY]},
+		{"id": "take", "w": 0.9, "f": func(S, st, u): crew(S, C_EMPTY.x, C_EMPTY.y, PI * 0.5, st, p_hands(3.5 - 0.9 * u, -1.6, 2.6 * u, 3.5 - 0.9 * u, 1.6, 2.6 * u, 0.6 * (1.0 - u), 0.9 * (1.0 - u), "bin"))},
+		{"id": "back", "walk": [C_EMPTY, C_BIN], "prop": "bin"},
 		{"id": "put", "w": 0.7, "f": func(S, st, u): crew(S, C_BIN.x, C_BIN.y, N, st, p_hands(2.6 + 0.8 * u, -1.6, 2.6, 2.6 + 0.8 * u, 1.6, 2.6, 0.0, 0.6 * u, "bin" if u < 0.75 else ""))},
 		{"id": "home", "walk": [C_BIN, b]},
 	]
 
 
 ## Two carts take turns: a full bin across the aisle to the pass box, an empty one back. One cart's round is two loops,
-## so at the loop point they have swapped places. Returns the bay where a cart is docked, if any.
+## so at the loop point they have swapped places. A cart has two halves (BIN_AT): the compounder sets the full bin on the free
+## one, then lifts the empty one off, so it is never bare at the dock; at the pass box the bins slide through the hatch.
+const BIN_AT := 0.42      # metres of a bin from the cart's middle: + the full one, - the empty one
 const DOCK := Vector2(10.40, 2.95)
 const PASS := Vector2(9.35, 6.88)
 
 
+static func _cart(S: Array, p: Vector2, yaw: float, full: float, empty: float) -> void:   # places of the bins along the cart, INF = none
+	var T2 := amr(S, p.x, p.y, yaw)
+	var pt := M.part(S, 1)
+	for at in [full, empty]:
+		if at < 900.0:
+			L.cylz(pt, T2, at, 0.0, 0.5, 1.05, 0.38, L.rp(SS), 12)
+			L.cylz(pt, T2, at, 0.0, 1.05, 1.13, 0.41, L.rp(SS_D), 12)
+
+
 static func carts(S: Array, st: Array) -> void:
 	if BSTAGE < 4:
+		return
+	if not posted(0):   # parked, each with its empty bin
+		_cart(S, DOCK, 0.0, INF, -BIN_AT)
+		_cart(S, PASS, PI * 0.5, INF, -BIN_AT)
 		return
 	var tm := times(st)
 	var set_t := 0.0
@@ -145,30 +162,27 @@ static func carts(S: Array, st: Array) -> void:
 	var out := [DOCK, Vector2(10.40, 5.7), Vector2(9.35, 6.45), PASS]
 	var back := [PASS, Vector2(9.9, 6.6), Vector2(10.85, 5.9), Vector2(10.85, 3.45), DOCK]
 	var v := 2.0   # m/s
-	var leave := take_t + 0.7
+	var leave := take_t + 1.4
 	var t_out := route_m(out) / v
 	var t_back := route_m(back) / v
-	var due := 36.0 + set_t - 2.2 - t_back   # back at the dock 2.2 s before the bin is set down
+	var due := 36.0 + set_t - 2.8 - t_back   # back at the dock 2.8 s before the bin is set down, 0.6 of it to turn
 	for c in 2:
 		var t := fposmod((WPH + c) * WS - leave, 36.0) + leave
-		var p := DOCK
-		var yaw := PI * 0.5
-		if t < leave + t_out:
+		var here := t - leave - t_out        # seconds since it reached the pass box
+		if here < 0.0:
 			var q := along(out, (t - leave) / t_out)
-			p = q.p
-			yaw = q.yaw
-		elif t < due:
-			p = PASS
+			_cart(S, q.p, lerp_angle(0.0, float(q.yaw), ss(0.0, 0.6, t - leave)), BIN_AT, INF)
+		elif t < due:   # the full bin slides through the hatch, an empty one comes out
+			var hatch := 2.1
+			var f := lerpf(BIN_AT, hatch, ss(0.5, 1.4, here))
+			var e := lerpf(hatch, -BIN_AT, ss(1.2, 2.6, here))
+			_cart(S, PASS, PI * 0.5, f if here < 1.4 else INF, e if here > 1.2 else INF)
 		elif t < due + t_back:
 			var q2 := along(back, (t - due) / t_back)
-			p = q2.p
-			yaw = q2.yaw
-		amr(S, p.x, p.y, yaw)
-		var pt := M.part(S, 1)
-		var in_hands := t >= 36.0 + set_t - 0.05 and t < 36.0 + take_t + 0.1   # swapped in the compounder's hands
-		if not in_hands:
-			cz(pt, p.x, p.y, 0.5, 1.05, 0.44, SS, 12)
-			cz(pt, p.x, p.y, 1.05, 1.13, 0.48, SS_D, 12)
+			_cart(S, q2.p, q2.yaw, INF, -BIN_AT)
+		else:
+			var yaw := lerp_angle(float(along(back, 1.0).yaw), 0.0, ss(0.0, 0.6, t - due - t_back))
+			_cart(S, DOCK, yaw, BIN_AT if t >= 36.0 + set_t - 0.05 else INF, -BIN_AT if t < 36.0 + take_t + 0.1 else INF)
 
 
 # ------------------------------------------------------------------ 2 fermentation technician
@@ -206,7 +220,7 @@ static func s_granulator() -> Array:
 
 ## Bowl y, powder level, lock and run for the machine.
 static func bowl() -> Dictionary:
-	if LSTATE != "work":
+	if not posted(2):
 		return {"y": GRAN.y, "lvl": 0.0, "lock": 1.0, "run": false}
 	var st := s_granulator()
 	var y := lerpf(G_OUT, G_IN, prog(st, "push") - prog(st, "pull")) - 0.5
@@ -297,7 +311,7 @@ static func press_bin(S: Array) -> void:
 	var there := true
 	var lvl := 1.0
 	var filling := false
-	if LSTATE == "work":
+	if posted(3):
 		var st := s_press()
 		there = prog(st, "put") >= 1.0
 		lvl = prog(st, "home") * 0.35 + prog(st, "sample") * 0.35 + prog(st, "log") * 0.3
@@ -308,7 +322,7 @@ static func press_bin(S: Array) -> void:
 		pbin(pt, x, y, 0.8)
 		if lvl > 0.02:
 			cz(pt, x, y, 1.47, 1.475 + 0.08 * lvl, 0.36 * (0.4 + 0.6 * lvl), POWDER, 12, 0.12)
-	if LSTATE == "work":
+	if posted(3):
 		press_carry(pt)
 	if filling:
 		for i in 5:
@@ -346,7 +360,7 @@ static func packer_play(S: Array) -> void:
 
 
 static func belt_state() -> Dictionary:
-	if LSTATE != "work":
+	if not posted(4):
 		return {"adv": 0.0, "end": true}
 	var st := s_packer()
 	var tm := times(st)
@@ -384,7 +398,7 @@ static func rollers(S: Array) -> void:
 	cab(pt, x0 - 0.12, x1 + 0.12, y1 - 0.3, y1 + 0.5, 0.0, 2.1, CWHITE, 2)
 	bx(pt, x0 - 0.14, x1 + 0.14, y1 - 0.32, y1 + 0.52, 2.1, 2.22, GREENX)
 	cross(pt, Vector3(x1 + 0.123, y1 + 0.1, 1.35), "x", 0.42)
-	if LSTATE != "work":
+	if not posted(4):
 		return
 	var st := s_packer()
 	var tm := times(st)
@@ -392,9 +406,9 @@ static func rollers(S: Array) -> void:
 		var j := i * 5
 		var put := float(tm[j + 2][0]) + float(tm[j + 2][1])
 		var go2 := float(tm[j + 3][0]) + float(tm[j + 3][1])
-		var t := fposmod(WPH, 1.0) * WS
-		if t >= put and t < go2 + 4.0:
-			var y := K_PUT.y + 0.2 + 1.25 * clampf((t - go2) / 4.0, 0.0, 1.0)
+		var t := fposmod(fposmod(WPH, 1.0) * WS - put, WS)   # since it was put down: the second one is still rolling when the loop starts again
+		if t < go2 - put + 4.0:
+			var y := K_PUT.y + 0.2 + 1.25 * clampf((t - (go2 - put)) / 4.0, 0.0, 1.0)
 			carton(pt, K_PUT.x - 0.12, y, 0.87, 0.24, 0.2, 0.55)
 
 
@@ -413,6 +427,18 @@ static func s_analyst() -> Array:
 ## Everyone on the floor in the current state.
 static func crew_all(S: Array) -> void:
 	if not staffed():
+		return
+	if GAME:
+		var loops: Array = []
+		for s in [[SUIT, s_compounder], [SUIT, s_fermtech], [SUIT, s_granulator], [SUIT, s_press]]:
+			loops.append(func(S2: Array) -> void: play(S2, s[0], (s[1] as Callable).call()))
+		loops.append(packer_play)
+		loops.append(func(S2: Array) -> void: play(S2, LABC, s_analyst()))
+		var wait: Array = []
+		for p in [[9.7, 2.3, SUIT, 0], [11.95, 3.2, SUIT, 1], [10.15, 9.75, SUIT, 0], [12.2, 9.6, SUIT, 1], [19.42, 9.7, PACKC, 0], [15.0, 13.12, LABC, 1]]:
+			var po := p_hands(1.0, -2.6, 0.8, 1.0, 2.6, 0.8) if p[3] == 0 else p_hands(2.6, -1.0, 2.8, 2.6, 1.0, 2.8, 0.0, 0.2, "tablet")
+			wait.append(func(S2: Array) -> void: crew(S2, p[0], p[1], PI * 0.25, p[2], po))
+		game_crew(S, loops, wait)
 		return
 	match LSTATE:
 		"work":

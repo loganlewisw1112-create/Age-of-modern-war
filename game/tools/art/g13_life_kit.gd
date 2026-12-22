@@ -32,6 +32,13 @@ static var BRIGHT: Array = []   # [x, y, z m, radius px]: spots the state dimmin
 static var PLOG_ON := false
 static var PLOG: Array = []     # [style, x, y, yaw, walk, z] of every person() call (tools/art/g13_life_audit.gd)
 
+## The game export (g13_life_sprites.gd) draws the floor as the simulation has it: GAME on, CREW[i] = post i has a worker
+## ([] = every post), STORE / STORE_W = the shown level 0..1 of the floor's store and of its water tank (< 0: the sheet's).
+static var GAME := false
+static var CREW: Array = []
+static var STORE := -1.0
+static var STORE_W := -1.0
+
 const WALK_MS := 1.4            # walking speed, m/s
 const STRIDE := 1.44            # metres travelled in one walk phase (two steps); a planted foot moves back this fast
 const UNIT_M := 0.106           # one rig unit in metres (head top 17 units = 1.8 m)
@@ -44,8 +51,25 @@ const LOOK_LAB := {"suit": Color8(244, 246, 238), "trousers": NAVY, "coat": true
 const LOOK_GROW := {"suit": Color8(244, 246, 236), "trousers": NAVY, "head": "cap", "hat": Color8(255, 120, 20), "boot": Color8(24, 24, 28), "glove": Color8(255, 120, 20)}
 
 
+## Machines, pipes and pumps run in the working state only.
 static func moving() -> bool:
-	return BSTAGE >= 4 and (LSTATE == "work" or LSTATE == "damaged")
+	return BSTAGE >= 4 and LSTATE == "work"
+
+
+## True while the worker of post i stands there and works: the things that worker moves follow the loop, else they rest.
+static func posted(i: int) -> bool:
+	return LSTATE == "work" and (CREW.is_empty() or bool(CREW[i]))
+
+
+## Draws the workers the simulation has, one per filled post: the loop while the floor runs, a waiting figure while it stands
+## for want of input or room. A floor without power, damaged or uncrewed has nobody at its posts. wait = [Callable(S)] per post.
+static func game_crew(S: Array, loops: Array, wait: Array) -> void:
+	for i in loops.size():
+		if CREW.is_empty() or bool(CREW[i]):
+			if LSTATE == "work":
+				(loops[i] as Callable).call(S)
+			elif LSTATE in ["idle", "input"]:
+				(wait[i] as Callable).call(S)
 
 
 ## Loop phase of the machines: frozen when they are stopped.
@@ -601,7 +625,7 @@ static func seen(x: float, y: float, z: float) -> bool:
 static func pads(S: Array, pts: Array, col := Color8(176, 178, 164)) -> void:
 	if BSTAGE < 4:
 		return
-	var gm := M.part(S, -1)
+	var gm := M.part(S, -0.9)   # mats over the paint, gratings over the mats, in every frame
 	for p in pts:
 		pg(gm, [Vector3(p.x - 0.34, p.y - 0.34, 0.015), Vector3(p.x + 0.34, p.y - 0.34, 0.015), Vector3(p.x + 0.34, p.y + 0.34, 0.015), Vector3(p.x - 0.34, p.y + 0.34, 0.015)], col)
 
@@ -750,6 +774,30 @@ static func full_mark(x: float, y: float, r: float, h: float, col := Color8(80, 
 				pg(q, quad.call(0.82, lerpf(z0, z1, (i + 0.12) / n), lerpf(z0, z1, (i + 0.88) / n)), col, Vector3.ZERO)
 		else:
 			pg(q, quad.call(0.82, z0 + 0.1, z0 + 0.35), Color8(255, 60, 40), Vector3.ZERO))
+
+
+## The same mark for a square store (half = half its side in tiles): a frame of three lines round it at two heights and the
+## bar panel on a cased board at its corner, as on the medicine pallets.
+static func full_mark_sq(x: float, y: float, half: float, h: float, col := Color8(80, 214, 255)) -> void:
+	BRIGHT.append([x, y, h * 0.6, half * 64.0 + 34.0])
+	SIGNS.append(func(S: Array) -> void:
+		var g := M.part(S, 3)
+		for z in [h * 0.45, h + 0.05]:
+			for dz in [0.0, 0.1, 0.2]:
+				for e in [[1, -1, 1, 1], [1, 1, -1, 1]]:   # the two sides the camera sees
+					ln(g, Vector3(x + half * e[0], y + half * e[1], z + dz), Vector3(x + half * e[2], y + half * e[3], z + dz), col)
+				if z > h:
+					for e in [[-1, -1, 1, -1], [-1, 1, -1, -1]]:
+						ln(g, Vector3(x + half * e[0], y + half * e[1], z + dz), Vector3(x + half * e[2], y + half * e[3], z + dz), col)
+		var p := Vector2(x + half + 0.08, y + half + 0.08)
+		rod(g, Vector3(p.x, p.y, 0.0), Vector3(p.x, p.y, 2.4), 0.12, STEEL_D)
+		cz(g, p.x, p.y, 0.0, 0.1, 0.4, STEEL_D, 10)
+		var bar := func(u: float, z0: float, z1: float, n: float, c: Color) -> void:
+			pg(g, [Vector3(p.x - u + n, p.y + u + n, z0), Vector3(p.x + u + n, p.y - u + n, z0), Vector3(p.x + u + n, p.y - u + n, z1), Vector3(p.x - u + n, p.y + u + n, z1)], c, Vector3.ZERO)
+		bar.call(0.26, 1.5, 3.7, 0.03, Color8(110, 116, 118))
+		bar.call(0.22, 1.6, 3.6, 0.035, Color8(14, 16, 18))
+		for i in 4:
+			bar.call(0.17, 1.72 + 0.46 * i, 2.06 + 0.46 * i, 0.04, col))
 
 
 ## One frame of a floor with the state's own lighting and signs: {img, labels}. spec "machines" positions carry the
@@ -951,8 +999,8 @@ static func mcc(S: Array, x0: float, x1: float, y: float, h := 2.2) -> void:
 	bx(pt, x0, x1, y - 0.18, y, h, h + 0.12, STEEL_D)
 
 
-## Operator desk with two or three screens, a chair and a log shelf; the operator stands on its +y side.
-static func desk(S: Array, x: float, y: float) -> void:
+## Operator desk with two or three screens and a stool (a foot, a post, a round seat) on its +y side for the operator.
+static func desk(S: Array, x: float, y: float, seat := Vector2(0.1, 0.32)) -> void:
 	if BSTAGE < 3:
 		return
 	var pt := M.part(S, 1)
@@ -964,8 +1012,9 @@ static func desk(S: Array, x: float, y: float) -> void:
 		bx(pt, sx, sx + 0.25, y - 0.14, y - 0.1, 0.95, 1.5, Color8(30, 34, 38))
 		pg(pt, [Vector3(sx + 0.02, y - 0.098, 1.0), Vector3(sx + 0.23, y - 0.098, 1.0), Vector3(sx + 0.23, y - 0.098, 1.45), Vector3(sx + 0.02, y - 0.098, 1.45)],
 			Color8(28, 30, 32) if LSTATE == "power" else (SCREEN.darkened(0.25 * (i % 2)) if LSTATE == "work" else Color8(180, 134, 56)), Vector3(0, 1, 0))
-	cz(pt, x + 0.1, y + 0.32, 0.0, 0.5, 0.12, STEEL_D, 8)
-	cz(pt, x + 0.1, y + 0.32, 0.5, 0.6, 0.35, Color8(50, 66, 90), 10)
+	cz(pt, x + seat.x, y + seat.y, 0.0, 0.07, 0.34, STEEL_D, 12)
+	cz(pt, x + seat.x, y + seat.y, 0.07, 0.5, 0.09, STEEL_L, 8)
+	cz(pt, x + seat.x, y + seat.y, 0.5, 0.6, 0.35, Color8(50, 66, 90), 12)
 
 
 ## Caged 1 m3 chemical tote.
@@ -984,7 +1033,7 @@ static func tote(S: Array, x: float, y: float, liquid: Color) -> void:
 
 ## Floor drain grating (painted flat).
 static func grate(S: Array, x0: float, x1: float, y0: float, y1: float) -> void:
-	var gm := M.part(S, -1)
+	var gm := M.part(S, -0.8)
 	pg(gm, [Vector3(x0, y0, 0.01), Vector3(x1, y0, 0.01), Vector3(x1, y1, 0.01), Vector3(x0, y1, 0.01)], Color8(36, 40, 42))
 	var x := x0 + 0.08
 	while x < x1:
