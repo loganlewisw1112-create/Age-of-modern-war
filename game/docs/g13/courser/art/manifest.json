@@ -1,0 +1,840 @@
+{
+ "_note": "REBUILD12 scratch build by tools/art/g12_rb_run.gd (not a game group)",
+ "group": "g12_fit",
+ "infantry": {},
+ "tile": [
+  64.0,
+  32.0
+ ],
+ "vehicles": {
+  "a_g13_courser": {
+   "anim12": {
+    "added": 21,
+    "kind": "wheel",
+    "motion12": 1,
+    "rebuilt12": 1,
+    "weapon": "ac"
+   },
+   "anim61": {
+    "damaged": "damaged",
+    "fire12": [
+     "fire12_0",
+     "fire12_1",
+     "fire12_2",
+     "fire12_3",
+     "fire12_4"
+    ],
+    "idle12": [
+     "idle",
+     "idle12_1",
+     "idle12_2",
+     "idle12_3"
+    ],
+    "kick12": 0.08,
+    "motion12": {
+     "drawn_scale": 1.15,
+     "from": "model: g12_rb_courser_models.gd::courser (tools/art/g12_rb.gd)",
+     "kinds": [
+      "wheeled"
+     ],
+     "roll": {
+      "deg_per_frame": 15.0,
+      "sym": 3,
+      "wheel_r_m": 0.5175
+     }
+    },
+    "move12": [
+     "move12_0",
+     "move12_1",
+     "move12_2",
+     "move12_3",
+     "move12_4",
+     "move12_5",
+     "move12_6",
+     "move12_7"
+    ],
+    "move12_tile": 3.6905,
+    "muzzle": [
+     [
+      19.0,
+      -8.0
+     ],
+     [
+      -10.0,
+      -4.0
+     ],
+     [
+      -19.0,
+      -8.0
+     ],
+     [
+      -27.0,
+      -17.0
+     ],
+     [
+      -19.0,
+      -27.0
+     ],
+     [
+      10.0,
+      -30.0
+     ],
+     [
+      19.0,
+      -27.0
+     ],
+     [
+      27.0,
+      -17.0
+     ]
+    ],
+    "recoil": "recoil",
+    "reload12": [
+     "reload12_0",
+     "reload12_1",
+     "reload12_2"
+    ],
+    "smoke": [
+     [
+      -1.0,
+      -18.0
+     ],
+     [
+      0.0,
+      -20.0
+     ],
+     [
+      1.0,
+      -21.0
+     ],
+     [
+      0.0,
+      -18.0
+     ],
+     [
+      -1.0,
+      -15.0
+     ],
+     [
+      0.0,
+      -17.0
+     ],
+     [
+      1.0,
+      -15.0
+     ],
+     [
+      0.0,
+      -15.0
+     ]
+    ],
+    "track": [
+     "move",
+     "track_1",
+     "track_2"
+    ],
+    "turn_l12": "turn_l12",
+    "turn_r12": "turn_r12",
+    "v": 1.0
+   },
+   "facings": 8,
+   "fh": 58,
+   "file": "units/a_g13_courser.png",
+   "frames": [
+    "idle",
+    "move",
+    "fire",
+    "track_1",
+    "track_2",
+    "recoil",
+    "damaged",
+    "idle12_1",
+    "idle12_2",
+    "idle12_3",
+    "move12_0",
+    "move12_1",
+    "move12_2",
+    "move12_3",
+    "move12_4",
+    "move12_5",
+    "move12_6",
+    "move12_7",
+    "fire12_0",
+    "fire12_1",
+    "fire12_2",
+    "fire12_3",
+    "fire12_4",
+    "reload12_0",
+    "reload12_1",
+    "reload12_2",
+    "turn_l12",
+    "turn_r12",
+    "deploy12_0",
+    "deploy12_1",
+    "deploy12_2",
+    "deploy12_3",
+    "deploy12_4",
+    "deploy12_5",
+    "deployed12_1",
+    "deployed12_2",
+    "deployed12_3",
+    "dfire12_0",
+    "dfire12_1",
+    "dfire12_2",
+    "dfire12_3",
+    "dfire12_4",
+    "atgm12_0",
+    "atgm12_1",
+    "atgm12_2",
+    "atgm12_3"
+   ],
+   "fw": 76,
+   "g12_fit": {
+    "fitting": "SENSOR MAST WITH CAMERA HEAD",
+    "pad": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ]
+   },
+   "hd": {
+    "file": "units/a_g13_courser@2x.png",
+    "how": "the model rendered at twice the size on a canvas twice the size (tools/art/g12_rb.gd)",
+    "k": 2,
+    "mask": "units/a_g13_courser@2x_mask.png"
+   },
+   "mask": "units/a_g13_courser_mask.png",
+   "pivot": [
+    36,
+    42
+   ],
+   "rebuilt12": {
+    "cell": {
+     "by": "owner decision 2026-12-05: \"Yes, larger cells\" (docs/g12/REBUILD12_CONTRACT.md)",
+     "was": [
+      48,
+      40,
+      24,
+      27
+     ]
+    },
+    "model": "res://tools/art/g12_rb_courser_models.gd::courser",
+    "refs": [
+     "Owner-approved concept: docs/g13/courser (concept sheet v2, action GIFs 2026-12-19)"
+    ],
+    "scale_note": "3.2 m model drawn at 1.15 (owner 2026-12-19: \"slightly bigger\")."
+   },
+   "courser12": {
+    "sets": {
+     "deploy12": [
+      "deploy12_0",
+      "deploy12_1",
+      "deploy12_2",
+      "deploy12_3",
+      "deploy12_4",
+      "deploy12_5"
+     ],
+     "deployed12": [
+      "deploy12_5",
+      "deployed12_1",
+      "deployed12_2",
+      "deployed12_3"
+     ],
+     "dfire12": [
+      "dfire12_0",
+      "dfire12_1",
+      "dfire12_2",
+      "dfire12_3",
+      "dfire12_4"
+     ],
+     "atgm12": [
+      "atgm12_0",
+      "atgm12_1",
+      "atgm12_2",
+      "atgm12_3"
+     ],
+     "undeploy12": [
+      "deploy12_5",
+      "deploy12_4",
+      "deploy12_3",
+      "deploy12_2",
+      "deploy12_1",
+      "deploy12_0"
+     ]
+    },
+    "kit": "base: twin 25 mm, ATGM pod, telescoping mast, hunch",
+    "note": "Frames after reload12/turn: Courser-only sets, drawn through tools/art/g12_rb.gd _cell in this cell (tools/art/g13_courser_extra.gd); undeploy12 / recover12 play deploy12 / launch12 backwards."
+   }
+  },
+  "a_g13_courser_k1": {
+   "anim12": {
+    "added": 21,
+    "kind": "wheel",
+    "motion12": 1,
+    "rebuilt12": 1,
+    "weapon": "ac"
+   },
+   "anim61": {
+    "damaged": "damaged",
+    "fire12": [
+     "fire12_0",
+     "fire12_1",
+     "fire12_2",
+     "fire12_3",
+     "fire12_4"
+    ],
+    "idle12": [
+     "idle",
+     "idle12_1",
+     "idle12_2",
+     "idle12_3"
+    ],
+    "kick12": 0.08,
+    "motion12": {
+     "drawn_scale": 1.15,
+     "from": "model: g12_rb_courser_models.gd::courser_k1 (tools/art/g12_rb.gd)",
+     "kinds": [
+      "wheeled"
+     ],
+     "roll": {
+      "deg_per_frame": 15.0,
+      "sym": 3,
+      "wheel_r_m": 0.5175
+     }
+    },
+    "move12": [
+     "move12_0",
+     "move12_1",
+     "move12_2",
+     "move12_3",
+     "move12_4",
+     "move12_5",
+     "move12_6",
+     "move12_7"
+    ],
+    "move12_tile": 3.6905,
+    "muzzle": [
+     [
+      19.0,
+      -8.0
+     ],
+     [
+      -10.0,
+      -4.0
+     ],
+     [
+      -19.0,
+      -8.0
+     ],
+     [
+      -27.0,
+      -17.0
+     ],
+     [
+      -19.0,
+      -27.0
+     ],
+     [
+      10.0,
+      -30.0
+     ],
+     [
+      19.0,
+      -27.0
+     ],
+     [
+      27.0,
+      -17.0
+     ]
+    ],
+    "recoil": "recoil",
+    "reload12": [
+     "reload12_0",
+     "reload12_1",
+     "reload12_2"
+    ],
+    "smoke": [
+     [
+      -1.0,
+      -18.0
+     ],
+     [
+      0.0,
+      -20.0
+     ],
+     [
+      1.0,
+      -21.0
+     ],
+     [
+      0.0,
+      -18.0
+     ],
+     [
+      -1.0,
+      -15.0
+     ],
+     [
+      0.0,
+      -17.0
+     ],
+     [
+      1.0,
+      -15.0
+     ],
+     [
+      0.0,
+      -15.0
+     ]
+    ],
+    "track": [
+     "move",
+     "track_1",
+     "track_2"
+    ],
+    "turn_l12": "turn_l12",
+    "turn_r12": "turn_r12",
+    "v": 1.0
+   },
+   "facings": 8,
+   "fh": 58,
+   "file": "units/a_g13_courser_k1.png",
+   "frames": [
+    "idle",
+    "move",
+    "fire",
+    "track_1",
+    "track_2",
+    "recoil",
+    "damaged",
+    "idle12_1",
+    "idle12_2",
+    "idle12_3",
+    "move12_0",
+    "move12_1",
+    "move12_2",
+    "move12_3",
+    "move12_4",
+    "move12_5",
+    "move12_6",
+    "move12_7",
+    "fire12_0",
+    "fire12_1",
+    "fire12_2",
+    "fire12_3",
+    "fire12_4",
+    "reload12_0",
+    "reload12_1",
+    "reload12_2",
+    "turn_l12",
+    "turn_r12",
+    "deploy12_0",
+    "deploy12_1",
+    "deploy12_2",
+    "deploy12_3",
+    "deploy12_4",
+    "deploy12_5",
+    "deployed12_1",
+    "deployed12_2",
+    "deployed12_3",
+    "dfire12_0",
+    "dfire12_1",
+    "dfire12_2",
+    "dfire12_3",
+    "dfire12_4",
+    "atgm12_0",
+    "atgm12_1",
+    "atgm12_2",
+    "atgm12_3",
+    "launch12_0",
+    "launch12_1",
+    "launch12_2",
+    "launch12_3",
+    "launch12_4",
+    "launch12_5",
+    "launched"
+   ],
+   "fw": 76,
+   "g12_fit": {
+    "fitting": "SENSOR MAST WITH CAMERA HEAD",
+    "pad": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ]
+   },
+   "hd": {
+    "file": "units/a_g13_courser_k1@2x.png",
+    "how": "the model rendered at twice the size on a canvas twice the size (tools/art/g12_rb.gd)",
+    "k": 2,
+    "mask": "units/a_g13_courser_k1@2x_mask.png"
+   },
+   "mask": "units/a_g13_courser_k1_mask.png",
+   "pivot": [
+    36,
+    42
+   ],
+   "rebuilt12": {
+    "cell": {
+     "by": "owner decision 2026-12-05: \"Yes, larger cells\" (docs/g12/REBUILD12_CONTRACT.md)",
+     "was": [
+      48,
+      40,
+      24,
+      27
+     ]
+    },
+    "model": "res://tools/art/g12_rb_courser_models.gd::courser_k1",
+    "refs": [
+     "Owner-approved concept: upgrade 1, rear quad-drone launcher"
+    ],
+    "scale_note": "As a_g13_courser."
+   },
+   "courser12": {
+    "sets": {
+     "deploy12": [
+      "deploy12_0",
+      "deploy12_1",
+      "deploy12_2",
+      "deploy12_3",
+      "deploy12_4",
+      "deploy12_5"
+     ],
+     "deployed12": [
+      "deploy12_5",
+      "deployed12_1",
+      "deployed12_2",
+      "deployed12_3"
+     ],
+     "dfire12": [
+      "dfire12_0",
+      "dfire12_1",
+      "dfire12_2",
+      "dfire12_3",
+      "dfire12_4"
+     ],
+     "atgm12": [
+      "atgm12_0",
+      "atgm12_1",
+      "atgm12_2",
+      "atgm12_3"
+     ],
+     "undeploy12": [
+      "deploy12_5",
+      "deploy12_4",
+      "deploy12_3",
+      "deploy12_2",
+      "deploy12_1",
+      "deploy12_0"
+     ],
+     "launch12": [
+      "launch12_0",
+      "launch12_1",
+      "launch12_2",
+      "launch12_3",
+      "launch12_4",
+      "launch12_5"
+     ],
+     "launched": "launched",
+     "recover12": [
+      "launch12_5",
+      "launch12_4",
+      "launch12_3",
+      "launch12_2",
+      "launch12_1",
+      "launch12_0"
+     ]
+    },
+    "kit": "upgrade 1: + rear quad-drone launcher",
+    "note": "Frames after reload12/turn: Courser-only sets, drawn through tools/art/g12_rb.gd _cell in this cell (tools/art/g13_courser_extra.gd); undeploy12 / recover12 play deploy12 / launch12 backwards."
+   }
+  },
+  "a_g13_courser_k2": {
+   "anim12": {
+    "added": 21,
+    "kind": "wheel",
+    "motion12": 1,
+    "rebuilt12": 1,
+    "weapon": "ac"
+   },
+   "anim61": {
+    "damaged": "damaged",
+    "fire12": [
+     "fire12_0",
+     "fire12_1",
+     "fire12_2",
+     "fire12_3",
+     "fire12_4"
+    ],
+    "idle12": [
+     "idle",
+     "idle12_1",
+     "idle12_2",
+     "idle12_3"
+    ],
+    "kick12": 0.08,
+    "motion12": {
+     "drawn_scale": 1.15,
+     "from": "model: g12_rb_courser_models.gd::courser_k2 (tools/art/g12_rb.gd)",
+     "kinds": [
+      "wheeled"
+     ],
+     "roll": {
+      "deg_per_frame": 15.0,
+      "sym": 3,
+      "wheel_r_m": 0.5175
+     }
+    },
+    "move12": [
+     "move12_0",
+     "move12_1",
+     "move12_2",
+     "move12_3",
+     "move12_4",
+     "move12_5",
+     "move12_6",
+     "move12_7"
+    ],
+    "move12_tile": 3.6905,
+    "muzzle": [
+     [
+      19.0,
+      -8.0
+     ],
+     [
+      -10.0,
+      -4.0
+     ],
+     [
+      -19.0,
+      -8.0
+     ],
+     [
+      -27.0,
+      -17.0
+     ],
+     [
+      -19.0,
+      -27.0
+     ],
+     [
+      10.0,
+      -30.0
+     ],
+     [
+      19.0,
+      -27.0
+     ],
+     [
+      27.0,
+      -17.0
+     ]
+    ],
+    "recoil": "recoil",
+    "reload12": [
+     "reload12_0",
+     "reload12_1",
+     "reload12_2"
+    ],
+    "smoke": [
+     [
+      -1.0,
+      -18.0
+     ],
+     [
+      0.0,
+      -20.0
+     ],
+     [
+      1.0,
+      -21.0
+     ],
+     [
+      0.0,
+      -18.0
+     ],
+     [
+      -1.0,
+      -15.0
+     ],
+     [
+      0.0,
+      -17.0
+     ],
+     [
+      1.0,
+      -15.0
+     ],
+     [
+      0.0,
+      -15.0
+     ]
+    ],
+    "track": [
+     "move",
+     "track_1",
+     "track_2"
+    ],
+    "turn_l12": "turn_l12",
+    "turn_r12": "turn_r12",
+    "v": 1.0
+   },
+   "facings": 8,
+   "fh": 58,
+   "file": "units/a_g13_courser_k2.png",
+   "frames": [
+    "idle",
+    "move",
+    "fire",
+    "track_1",
+    "track_2",
+    "recoil",
+    "damaged",
+    "idle12_1",
+    "idle12_2",
+    "idle12_3",
+    "move12_0",
+    "move12_1",
+    "move12_2",
+    "move12_3",
+    "move12_4",
+    "move12_5",
+    "move12_6",
+    "move12_7",
+    "fire12_0",
+    "fire12_1",
+    "fire12_2",
+    "fire12_3",
+    "fire12_4",
+    "reload12_0",
+    "reload12_1",
+    "reload12_2",
+    "turn_l12",
+    "turn_r12",
+    "deploy12_0",
+    "deploy12_1",
+    "deploy12_2",
+    "deploy12_3",
+    "deploy12_4",
+    "deploy12_5",
+    "deployed12_1",
+    "deployed12_2",
+    "deployed12_3",
+    "dfire12_0",
+    "dfire12_1",
+    "dfire12_2",
+    "dfire12_3",
+    "dfire12_4",
+    "atgm12_0",
+    "atgm12_1",
+    "atgm12_2",
+    "atgm12_3",
+    "launch12_0",
+    "launch12_1",
+    "launch12_2",
+    "launch12_3",
+    "launch12_4",
+    "launch12_5",
+    "launched"
+   ],
+   "fw": 76,
+   "g12_fit": {
+    "fitting": "SENSOR MAST WITH CAMERA HEAD",
+    "pad": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ]
+   },
+   "hd": {
+    "file": "units/a_g13_courser_k2@2x.png",
+    "how": "the model rendered at twice the size on a canvas twice the size (tools/art/g12_rb.gd)",
+    "k": 2,
+    "mask": "units/a_g13_courser_k2@2x_mask.png"
+   },
+   "mask": "units/a_g13_courser_k2_mask.png",
+   "pivot": [
+    36,
+    42
+   ],
+   "rebuilt12": {
+    "cell": {
+     "by": "owner decision 2026-12-05: \"Yes, larger cells\" (docs/g12/REBUILD12_CONTRACT.md)",
+     "was": [
+      48,
+      40,
+      24,
+      27
+     ]
+    },
+    "model": "res://tools/art/g12_rb_courser_models.gd::courser_k2",
+    "refs": [
+     "Owner-approved concept: upgrade 2, drone launcher + wedge dozer nose"
+    ],
+    "scale_note": "As a_g13_courser."
+   },
+   "courser12": {
+    "sets": {
+     "deploy12": [
+      "deploy12_0",
+      "deploy12_1",
+      "deploy12_2",
+      "deploy12_3",
+      "deploy12_4",
+      "deploy12_5"
+     ],
+     "deployed12": [
+      "deploy12_5",
+      "deployed12_1",
+      "deployed12_2",
+      "deployed12_3"
+     ],
+     "dfire12": [
+      "dfire12_0",
+      "dfire12_1",
+      "dfire12_2",
+      "dfire12_3",
+      "dfire12_4"
+     ],
+     "atgm12": [
+      "atgm12_0",
+      "atgm12_1",
+      "atgm12_2",
+      "atgm12_3"
+     ],
+     "undeploy12": [
+      "deploy12_5",
+      "deploy12_4",
+      "deploy12_3",
+      "deploy12_2",
+      "deploy12_1",
+      "deploy12_0"
+     ],
+     "launch12": [
+      "launch12_0",
+      "launch12_1",
+      "launch12_2",
+      "launch12_3",
+      "launch12_4",
+      "launch12_5"
+     ],
+     "launched": "launched",
+     "recover12": [
+      "launch12_5",
+      "launch12_4",
+      "launch12_3",
+      "launch12_2",
+      "launch12_1",
+      "launch12_0"
+     ]
+    },
+    "kit": "upgrade 2: + drone launcher + wedge dozer nose",
+    "note": "Frames after reload12/turn: Courser-only sets, drawn through tools/art/g12_rb.gd _cell in this cell (tools/art/g13_courser_extra.gd); undeploy12 / recover12 play deploy12 / launch12 backwards."
+   }
+  }
+ },
+ "version": 2.0
+}

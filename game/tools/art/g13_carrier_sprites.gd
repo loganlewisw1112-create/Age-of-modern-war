@@ -5,6 +5,7 @@ extends SceneTree
 ## from its own sprite at deck_anchor. Two sheets of 8 facing rows: units/a_g13_carrier.png (idle, idle12, move12, turn)
 ## and units/a_g13_carrier_states.png (crab, spin, damage, kneel, towers, ramps, arms and chocks, lamps, pallets).
 ##   godot --headless --path . -s tools/art/g13_carrier_sprites.gd -- --gen [--out=res://assets/art/g13_carrier/]   then -- --hd [--out=...] (same folder)
+##   godot --headless --path . -s tools/art/g13_carrier_sprites.gd -- --damage[=<log file>] [--out=...]   the damage layer only (B-330)
 ##   godot --headless --path . -s tools/art/g13_carrier_sprites.gd -- --diff=<log file>     (cells vs docs/g13/carrier/*.png)
 ##   godot --headless --path . -s tools/art/g13_carrier_sprites.gd -- --size=<log file>
 ##   godot --headless --path . -s tools/art/g13_carrier_sprites.gd -- --contact=<abs dir> [--apc-src=<dir>]
@@ -31,8 +32,14 @@ const RIDE_H := 0.07               # move12 suspension ride (MOTION12_CONTRACT.m
 const RIDE_P := 0.009               # ... pitch in rad (an end of the deck moves 0.07 m) ...
 const RIDE_R := 0.008               # ... and roll in rad (0.02 m at the deck edge)
 const TYRE_R := 0.35
+const FLAMES := [Color8(255, 120, 30), Color8(255, 226, 110), Color8(255, 120, 40), Color8(255, 90, 20)]   # the model's flame and ember colours
+const DMG_JSON := "units/damage/damage.json"   # the manifest's "damage" entry: what --damage writes (frames, planes, fires)
+const SMOKE_FILE := "units/damage/%s_smoke.webp" % UNIT
+const SMOKE_N := 6                  # pictures of the smoke loop: one puff's rise to the place of the next
+const DMG_COLS := 13                # cells a row in a damage file
 
 var _out := OUT
+var _smoke_cell := Rect2i()          # _gen_smoke: the smoke's own cell, in carrier cell px
 var _imgs: Dictionary = {}          # "<frame>|<row>" -> {raw, mask, x, y}   (cropped to the used rect of the frame, full cell offsets)
 var _tinted: Dictionary = {}        # cell name -> Image 600 x 330 (tinted, smoke over it), for the diff
 var _lamp_pts: Dictionary = {}
@@ -51,6 +58,9 @@ func _init() -> void:
 		elif t.begins_with("--diff="):
 			mode = "diff"
 			arg = t.substr(7)
+		elif t == "--damage" or t.begins_with("--damage="):
+			mode = "damage"
+			arg = t.substr(9)
 		elif t == "--hd":
 			mode = "hd"
 		elif t == "--layerfit":
@@ -73,6 +83,8 @@ func _init() -> void:
 			_diff(arg)
 		"hd":
 			_gen_hd()
+		"damage":
+			_gen_damage(arg)
 		"hdmatch":
 			_hd_match(arg)
 		"layerfit":
@@ -82,7 +94,7 @@ func _init() -> void:
 		"contact":
 			_contact(arg)
 		_:
-			print("usage: -- --gen | --hd | --hdmatch=<log> | --diff=<log> | --size=<log> | --contact=<abs dir>")
+			print("usage: -- --gen | --hd | --damage[=<log>] | --hdmatch=<log> | --diff=<log> | --size=<log> | --contact=<abs dir>")
 	quit()
 
 
@@ -241,7 +253,7 @@ func _build(S: Array, T: Dictionary, a: Dictionary) -> void:
 		if a.has("tie"):
 			_tie(S, T, zd, float(a.get("arms", 0.0)), String(a.tie))
 		return
-	if rd == Vector3.ZERO and not bool(a.get("noshed", false)):
+	if rd == Vector3.ZERO and not bool(a.get("noshed", false)) and not bool(a.get("nohead", false)):
 		K.build(S, T, a)
 	else:
 		_model(S, T, a, rd)
@@ -260,6 +272,14 @@ func _build(S: Array, T: Dictionary, a: Dictionary) -> void:
 		_marks(S, T, a)
 	if bool(a.get("stage", false)):
 		_stage(S, T, a, dmg, zd)
+	if bool(a.get("noflame", false)):
+		_strip_flames(S)
+
+
+## B-330: the model's painted flame tongues and embers taken out of a scene (the game draws moving fire there); everything burnt stays.
+static func _strip_flames(S: Array) -> void:
+	for p: Dictionary in S:
+		p.dec = (p.dec as Array).filter(func(d: Dictionary) -> bool: return not FLAMES.has(d.get("col")))
 
 
 ## The body frame: the model's own (listed when damaged) under the suspension ride rd (heave, pitch, roll). The tyres stay on the ground.
@@ -283,6 +303,8 @@ func _model(S: Array, T: Dictionary, a: Dictionary, rd: Vector3) -> void:
 	for t: Vector2 in K.TOWERS:
 		if rd == Vector3.ZERO:
 			K._tower(S, Tb, zd, t, a, dmg)
+		elif dmg > 0:      # B-330: the damaged tower (snapped, dead lamp) is the model's own; it keeps still over the riding hull like the whole one's head
+			K._tower(S, _body(T, dmg, Vector3.ZERO), zd, t, a, dmg)
 		else:
 			_tower_ride(S, Tb, _body(T, dmg, Vector3.ZERO), zd, t, a)
 	K._load(S, Tb, zd, a)
@@ -290,7 +312,8 @@ func _model(S: Array, T: Dictionary, a: Dictionary, rd: Vector3) -> void:
 	if dmg >= 2:
 		if not bool(a.get("noshed", false)):
 			K._shed(S, T)
-		K._fallen_head(S, M.sub(T, Vector3(K.TOWERS[1].x - 1.3, -K.HW - 0.8, 0.0), -PI / 2.0))
+		if not bool(a.get("nohead", false)):
+			K._fallen_head(S, M.sub(T, Vector3(K.TOWERS[1].x - 1.3, -K.HW - 0.8, 0.0), -PI / 2.0))
 
 
 ## An arm tip of the tie-down arms at stage clamp (0 .. 1): [hinge side s, hinge station ae] -> tip point (same maths as K._arms).
@@ -512,6 +535,8 @@ func _stage(S: Array, T: Dictionary, a: Dictionary, dmg: int, zd: float) -> void
 		L.bx(ps, Tb, t.x - 0.2, t.x + 0.2, t.y - 0.14, t.y + 0.14, zs + 0.06, zs + 0.11, L.rp(Color8(226, 218, 186)))
 		for q in [[-0.13, 0.0, 0.07, 0.04, 0.62], [0.0, 0.03, -0.05, 0.08, 0.5], [0.13, -0.02, -0.1, -0.05, 0.4]]:
 			L.rod(ps, Tb, Vector3(t.x + q[0], t.y + q[1], zs + 0.06), Vector3(t.x + q[0] + q[2], t.y + q[1] + q[3], zs + q[4]), 0.045, L.rp(Color8(230, 234, 222)), 4)
+		if bool(a.get("nohead", false)):
+			return
 		var Th := M.sub(T, Vector3(K.TOWERS[1].x - 1.3, -K.HW - 0.8, 0.0), -PI / 2.0)
 		var zc := 0.005 + 0.19
 		M.dpoly(ps, Th, [Vector3(-0.11, 0.36, zc + 0.15), Vector3(0.11, 0.36, zc + 0.15), Vector3(0.11, 0.5, zc + 0.15), Vector3(-0.11, 0.5, zc + 0.15)], K.LENS, Vector3(0, 0, 1))
@@ -541,7 +566,7 @@ func _cell(a: Dictionary, yaw: float, k := 1) -> Dictionary:
 	var tinted: Image = res.img
 	var raw: Image = (res.raw as Image).duplicate()
 	var mask: Image = (res.mask as Image).duplicate()
-	if int(a.get("dmg", 0)) >= 2:       # the smoke is a pixel layer: it goes over the tinted cell (the sheet) and over the raw sprite
+	if int(a.get("dmg", 0)) >= 2 and not bool(a.get("nosmoke", false)):       # the smoke is a pixel layer: it goes over the tinted cell (the sheet) and over the raw sprite
 		if k == 1:
 			K.smoke_layer(tinted, M.sub(T0, pos), a)
 			var before := raw.duplicate() as Image
@@ -694,7 +719,7 @@ func _gen() -> void:
 				"marks": "four pale tread bars across every tyre and four lighter lugs plus two dark spokes on the outer face, all turning with the wheel on the move and turn frames (no beacon or lamp changes between move12 frames); the hull rides its suspension on every move12 step (heave, pitch and roll below), the tyres stay on the ground; rolls toward end A (+f, the heading); 28 tyres, 7 axle lines a side, bogies swivel in crab_l, crab_r, spin and turn_*12"}}},
 		"hd": main.hd,
 		"sheets": {"states": files.states, "layers": files.layers},
-		"clips": clips, "deck_anchor": anchors,
+		"clips": clips, "damage": DMG_JSON, "deck_anchor": anchors,
 		"passenger_layers": {"sheet": "layers", "frames": {"bed": ["bed_0", "bed_1", "bed_2", "bed_3"], "lash": ["lash_0", "lash_1", "lash_2", "lash_3"]},
 			"clips": {"bed": ["bed_up", "bed_down"], "lash": ["lash_up", "lash_down"]},
 			"tie_points": {"format": "tie_points[stage 0..3][facing row 0..7] = [[x, y] x 4] in cell pixels (the same cell offset as every layer), the centre of the deck ring on each arm tip; order: hinge side -1 stations ARM_F[0], ARM_F[1], then side +1; the arms stage n is the clip frame index", "stations_m": K.ARM_F, "hinge_r_m": K.ARM_R, "stages": ties},
@@ -746,6 +771,274 @@ func _gen_hd() -> void:
 		img.save_png(dir + fn)
 		msk.save_png(dir + fn.replace("@2x.png", "@2x_mask.png"))
 		print("G13_CARRIER_SPRITES hd %s %dx%d written %d ms" % [fn, img.get_width(), img.get_height(), Time.get_ticks_msec() - t0])
+
+
+# ------------------------------------------------------------------ B-330: the damage layer
+## The frames the game draws a carrier from: every main frame and every states frame the portal and a loaded deck use (FFV.deck_frame).
+func _damage_frames() -> Array:
+	var out: Array = []
+	for sp: Array in _specs():
+		var n := String(sp[1])
+		if sp[0] == "main" or (sp[0] == "states" and (n == "goods_travel" or n.begins_with("kneel_") or n.begins_with("towers_")
+				or n.begins_with("ramp_a_") or n.begins_with("pallets_"))):
+			out.append(sp)
+	return out
+
+
+## A frame's own parameters with the approved model's damage switched on. Heavy leaves out what lies loose on the floor (shed pallets, the fallen tower
+## head: they would slide along with a driving carrier) and the one still picture of flames and smoke (the game moves its own fire and smoke there).
+static func _hurt(a: Dictionary, lvl: int, row: int) -> Dictionary:
+	var d := a.merged({"dmg": lvl, "stage": true}, true)
+	if lvl == 1:
+		return d
+	if a.has("rampA"):
+		d["rampA"] = HURT_RAMP[row][clampi(roundi(float(a.rampA) * 3.0), 0, 3)]
+	return d.merged({"noshed": true, "nohead": true, "noflame": true, "nosmoke": true}, true)
+
+
+## How far the bent ramp A is down in the heavy level's frames 0..3 of each facing row. It is the approved ramp, bent exactly as on the approved sheet; the
+## model bends it evenly with its angle, and shut and down are the approved ends. The two frames between are set so that its outline moves evenly on the
+## screen: no edge steps further than a third of the ramp's full travel in that facing plus 1 px (_ramp_log; b330.review2).
+const HURT_RAMP := [[0.0, 0.3, 0.65, 1.0], [0.0, 0.35, 0.65, 1.0], [0.0, 0.2, 0.45, 1.0], [0.0, 0.2, 0.4, 1.0],
+	[0.0, 0.25, 0.7, 1.0], [0.0, 0.25, 0.65, 1.0], [0.0, 0.25, 0.6, 1.0], [0.0, 0.25, 0.45, 1.0]]
+
+
+## The proof of HURT_RAMP: per facing the full travel of the approved ramp's outline (its longest edge path, sampled every 5 percent) against the frames' steps.
+func _ramp_log() -> Array:
+	var out: Array = []
+	var base := _a({"zd": 0.80, "tw": 0.0})
+	for r in 8:
+		var boxes: Array = []
+		for i in 21:
+			var d := _hurt(base, 2, r)
+			d["rampA"] = i / 20.0
+			var b := (_cell(d, r * PI / 4.0).raw as Image).get_used_rect()
+			boxes.append([b.position.x, b.position.y, b.end.x, b.end.y])
+		var travel := 0
+		var step := 0
+		for e in 4:
+			var way := 0
+			for i in 20:
+				way += absi(int(boxes[i + 1][e]) - int(boxes[i][e]))
+			travel = maxi(travel, way)
+			for i in 3:
+				step = maxi(step, absi(int(boxes[roundi(HURT_RAMP[r][i + 1] * 20.0)][e]) - int(boxes[roundi(HURT_RAMP[r][i] * 20.0)][e])))
+		out.append("RAMP row %d: full travel %d px, largest step %d, limit %.2f%s" % [r, travel, step, travel / 3.0 + 1.0, "" if step <= travel / 3.0 + 1.0 else " EXCEEDED"])
+	return out
+
+
+## Writes the damage layer beside the finished sheets (which it only reads): per level and facing one 1x file and one @2x file (the main frames), no
+## carrier picture in them, only the pixels where the damaged frame differs from the whole frame of the sheet. Planes, top to bottom, DMG_COLS cells a
+## row: the new pixels; the cut (alpha = this pixel is replaced, also by nothing); the team mask of the replaced pixels (main frames only).
+## Checks (log): whole + layer = the damaged render for every cell, and = the approved damaged_light / damaged_light_goods cells of the states sheet.
+func _gen_damage(log_path: String) -> void:
+	var t0 := Time.get_ticks_msec()
+	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_out + "manifest.json"))
+	var e: Dictionary = man.vehicles[UNIT]
+	var fw := int(e.fw)
+	var fh := int(e.fh)
+	var off := Vector2i(int(PIV.x) - int(e.pivot[0]), int(PIV.y) - int(e.pivot[1]))
+	var dir := ProjectSettings.globalize_path(_out)
+	DirAccess.make_dir_recursive_absolute(dir + "units/damage")
+	var frames := _damage_frames()
+	var names := frames.map(func(sp: Array) -> String: return sp[1])
+	var nmain := (e.frames as Array).size()
+	var st: Array = e.sheets.states.frames
+	var src := {}
+	for k in ["", "@2x"]:
+		src["main" + k] = Image.load_from_file(dir + "units/%s%s.png" % [UNIT, k])
+		src["mask" + k] = Image.load_from_file(dir + "units/%s%s_mask.png" % [UNIT, k])
+	src["states"] = Image.load_from_file(dir + "units/%s_states.png" % UNIT)
+	for k in src:
+		(src[k] as Image).convert(Image.FORMAT_RGBA8)
+	ProjectSettings.set_setting("rendering/textures/webp_compression/compression_method", 6)      # for this run only: the smallest lossless file
+	ProjectSettings.set_setting("rendering/textures/webp_compression/lossless_compression_factor", 100.0)
+	var bad := 0
+	var spill := 0
+	var lines: Array = []
+	var appr := {"damaged_light": "idle", "damaged_light_goods": "goods_travel"}
+	for lvl in [1, 2]:
+		for r in 8:
+			for hk in [1, HD_K]:
+				var list: Array = frames if hk == 1 else frames.slice(0, nmain)
+				var rows := int(ceil(float(list.size()) / DMG_COLS))
+				var w := fw * int(hk)
+				var h := fh * int(hk)
+				var full := Rect2i(0, 0, w, h)
+				var img := Image.create(w * DMG_COLS, h * (rows * 2 + 1), false, Image.FORMAT_RGBA8)
+				for i in list.size():
+					var nm := String(list[i][1])
+					var c := _cell(_hurt(list[i][2], lvl, r), r * PI / 4.0, hk)
+					var crop := Rect2i(off * int(hk), full.size)
+					if not crop.encloses((c.raw as Image).get_used_rect()):
+						spill += 1
+						lines.append("SPILL %s row %d level %d k %d: %s outside %s, %s" % [nm, r, lvl, hk, str((c.raw as Image).get_used_rect()), str(crop), _outside(c.raw, crop)])
+					var hurt := (c.raw as Image).get_region(crop)
+					var hmask := (c.mask as Image).get_region(crop)
+					var sheet: Image = src["main" if hk == 1 else "main@2x"] if i < nmain else src.states
+					var col := i if i < nmain else st.find(nm)
+					var whole := sheet.get_region(Rect2i(Vector2i(col * w, r * h), full.size))
+					var wmask: Image = (src["mask" if hk == 1 else "mask@2x"] as Image).get_region(Rect2i(Vector2i(col * w, r * h), full.size)) if i < nmain else null
+					var cut := Image.create(w, h, false, Image.FORMAT_RGBA8)
+					var pix := Image.create(w, h, false, Image.FORMAT_RGBA8)
+					var ph := hurt.get_data().to_int32_array()
+					var pw := whole.get_data().to_int32_array()
+					var mh := hmask.get_data()
+					var mw := wmask.get_data() if wmask != null else mh
+					for q in ph.size():
+						if ph[q] != pw[q] or (mh[q * 4 + 3] > 0) != (mw[q * 4 + 3] > 0):
+							cut.set_pixel(q % w, q / w, Color.WHITE)
+							pix.set_pixel(q % w, q / w, hurt.get_pixel(q % w, q / w))
+					var at := Vector2i(i % DMG_COLS * w, i / DMG_COLS * h)
+					img.blit_rect(pix, full, at)
+					img.blit_rect(cut, full, at + Vector2i(0, rows * h))
+					if wmask != null:
+						img.blit_rect_mask(hmask, cut, full, at + Vector2i(0, rows * 2 * h))
+					whole.blit_rect_mask(pix, cut, full, Vector2i.ZERO)      # the game's own composite
+					bad += _px_diff(whole, hurt)
+					if lvl == 1 and hk == 1:
+						for an: String in appr:
+							if appr[an] == nm:
+								var ap := (src.states as Image).get_region(Rect2i(Vector2i(st.find(an) * w, r * h), full.size))
+								lines.append("APPROVED %s row %d: %s + layer, %d px differ" % [an, r, nm, _px_diff(whole, ap)])
+				var back := _save_webp(img, dir + _dmg_file(lvl, r, hk))      # lossless; a quarter of the PNG's size
+				if back == null or back.get_data() != img.get_data():
+					bad += 1
+					lines.append("FILE %s does not read back as written" % _dmg_file(lvl, r, hk))
+			print("damage level %d row %d, %d ms" % [lvl, r, Time.get_ticks_msec() - t0])
+		print("G13_CARRIER_SPRITES damage level %d written %d ms" % [lvl, Time.get_ticks_msec() - t0])
+	# the approved heavy pictures: the same model, the same damage, in the pose and with the loose parts of the approved sheet
+	for sp: Array in _specs():
+		if String(sp[1]).begins_with("damaged_heavy"):
+			for r in 8:
+				var got := (_cell(sp[2], r * PI / 4.0).raw as Image).get_region(Rect2i(off, Vector2i(fw, fh)))
+				lines.append("APPROVED %s row %d: this exporter's render, %d px differ" % [sp[1], r,
+					_px_diff(got, (src.states as Image).get_region(Rect2i(st.find(sp[1]) * fw, r * fh, fw, fh)))])
+	var fires: Array = []      # per facing: the two fires of the heavy level, cell px: [x, y, seen]: the blown battery bay's side, the deck
+	for r in 8:
+		var Tb := K.body_pose(M.pose(PIV, r * PI / 4.0), 2)
+		var bay := M.scr(Tb, Vector3(K.BAYS[2], -K.HW - 0.03, K.ZD_TRAVEL - 0.05)) - Vector2(off)
+		var deck := M.scr(Tb, Vector3(1.0, -0.1, K.ZD_TRAVEL + 0.1)) - Vector2(off)
+		var seen := M.wdir(Tb, Vector3(0, -1, 0)).dot(M.VIEW) > 0.0
+		fires.append([[snappedf(bay.x, 0.01), snappedf(bay.y, 0.01), seen], [snappedf(deck.x, 0.01), snappedf(deck.y, 0.01), true]])
+	lines.append_array(_gen_smoke(fires))
+	var out := {"cols": DMG_COLS, "frames": names, "main": nmain, "levels": ["light", "heavy"], "file": "units/damage/%s_<level>_r<row><k>.webp" % UNIT, "k": ["", "@2x"],
+		"planes": "top to bottom: pixels, cut (alpha: this pixel is replaced), team mask (main frames)", "fires": fires,
+		"smoke": {"file": SMOKE_FILE, "frames": SMOKE_N, "cell": [_smoke_cell.position.x, _smoke_cell.position.y, _smoke_cell.size.x, _smoke_cell.size.y], "f": [K.BAYS[2], 1.0], "cols": "the frames of the battery bay's smoke, then those of the deck fire's"}}
+	var f := FileAccess.open(dir + DMG_JSON, FileAccess.WRITE)
+	f.store_string(JSON.stringify(out, "  ", true))
+	f.close()
+	lines.append_array(_ramp_log())
+	lines.append("TOTAL frames=%d cells_differ_px=%d spill=%d ms=%d" % [frames.size(), bad, spill, Time.get_ticks_msec() - t0])
+	print("\n".join(lines))
+	if log_path != "":
+		var lf := FileAccess.open(log_path, FileAccess.WRITE)
+		lf.store_string("\n".join(lines) + "\n")
+
+
+## The heavy level's smoke as a loop: the approved model's own puffs (K.smoke_layer), each rising to the place of the next over SMOKE_N pictures, so the
+## last leads into the first. A new puff grows in at the fire and the top one thins out to nothing. Picture 0 of both fires is the approved smoke.
+func _gen_smoke(fires: Array) -> Array:
+	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_out + "manifest.json"))
+	var e: Dictionary = man.vehicles[UNIT]
+	var off := Vector2i(int(PIV.x) - int(e.pivot[0]), int(PIV.y) - int(e.pivot[1]))
+	var lines: Array = []
+	var big := Vector2i(W, HH)
+	var pics: Array = []
+	var cell := Rect2i()      # the smoke's own cell: what every picture of every facing needs, flames included
+	for r in 8:
+		var T := M.pose(PIV, r * PI / 4.0)
+		for f in SMOKE_N:
+			for s in 2:
+				var img := Image.create(big.x, big.y, false, Image.FORMAT_RGBA8)
+				_smoke(img, T, s, float(f) / SMOKE_N)
+				pics.append(img)
+				var foot := Vector2i(int(fires[r][s][0]), int(fires[r][s][1])) + off
+				var need := img.get_used_rect().merge(Rect2i(foot - Vector2i(12, 14), Vector2i(24, 20)))
+				cell = need if cell.size == Vector2i.ZERO else cell.merge(need)
+		var mine := Image.create(big.x, big.y, false, Image.FORMAT_RGBA8)
+		_smoke(mine, T, 0, 0.0)
+		_smoke(mine, T, 1, 0.0)
+		var theirs := Image.create(big.x, big.y, false, Image.FORMAT_RGBA8)
+		K.smoke_layer(theirs, T, _a({"dmg": 2}))
+		lines.append("SMOKE row %d: picture 0 against the approved smoke, %d px differ" % [r, _px_diff(mine, theirs)])
+	var edge := 0
+	var sheet := Image.create(cell.size.x * SMOKE_N * 2, cell.size.y * 8, false, Image.FORMAT_RGBA8)
+	for i in pics.size():
+		var used := (pics[i] as Image).get_used_rect()
+		edge += int(used.position.x <= 0 or used.position.y <= 0 or used.end.x >= big.x or used.end.y >= big.y)
+		var at := Vector2i((i % 2) * SMOKE_N + i / 2 % SMOKE_N, i / (SMOKE_N * 2))
+		sheet.blit_rect(pics[i], cell, at * cell.size)
+	_smoke_cell = Rect2i(cell.position - off, cell.size)
+	lines.append("SMOKE cell %s (carrier cell px), the union of all %d pictures; %d of them touch the canvas edge" % [_smoke_cell, pics.size(), edge])
+	var back := _save_webp(sheet, ProjectSettings.globalize_path(_out) + SMOKE_FILE)
+	lines.append("SMOKE file reads back as written: %s" % (back != null and back.get_data() == sheet.get_data()))
+	return lines
+
+
+## Fire `s` (0 the battery bay, 1 the deck) of K.smoke_layer with every puff `f` (0 .. 1) of the way to the next one's place.
+static func _smoke(img: Image, T: Dictionary, s: int, f: float) -> void:
+	var Tb := K.body_pose(T, 2)
+	var o := M.scr(T, Vector3.ZERO)
+	var vs := absf((M.scr(T, Vector3(0, 0, 1)) - o).y)
+	var src: Array = [[Vector3(K.BAYS[2], -K.HW - 0.03, K.ZD_TRAVEL + 0.25), Vector3(0, -1, 0), 11], [Vector3(1.0, -0.1, K.ZD_TRAVEL + 0.55), Vector3(0, 0, 1), 10]][s]
+	var p0 := M.scr(Tb, src[0])
+	var seen: bool = src[1].z > 0.5 or M.wdir(Tb, src[1]).dot(M.VIEW) > 0.0
+	for i in range(int(src[2]) - 1, -2, -1):
+		var u := float(i) + f
+		var fade := clampf(float(src[2]) - u, 0.0, 1.0) * clampf(u + 1.0 if seen else u - 2.0, 0.0, 1.0)
+		if fade <= 0.0:
+			continue
+		var c := p0 + (M.scr(T, Vector3(0.03 * u * u + 0.05 * u, 0.0, 0.2 + u * 0.5)) - o)
+		var rp := (0.3 + 0.11 * u) * vs
+		var g := maxf(0.06, 0.09 + 0.03 * u)
+		var al := minf(0.92, 0.92 - 0.06 * u) * fade
+		var odd := lerpf(float(posmod(i, 2)), float(posmod(i + 1, 2)), f)
+		K._puff(img, c, rp, g, al)
+		K._puff(img, c + Vector2(-0.6 * rp, 0.25 * rp + odd), rp * 0.62, g + 0.02, al * 0.85)
+		K._puff(img, c + Vector2(0.55 * rp, 0.1 * rp - odd), rp * 0.55, g + 0.03, al * 0.8)
+
+
+## What of a render lies outside its cell: the pixel count, and how many of them are the vehicle rather than its see-through ground shadow.
+static func _outside(img: Image, crop: Rect2i) -> String:
+	var n := 0
+	var solid := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			var al := img.get_pixel(x, y).a
+			if al > 0.0 and not crop.has_point(Vector2i(x, y)):
+				n += 1
+				solid += int(al > 0.5)
+	return "%d px, %d of them vehicle" % [n, solid]
+
+
+## Writes a lossless webp and reads it back. The packer needs much memory for a moment and leaves an empty file when there is none: then it is tried again.
+static func _save_webp(img: Image, path: String) -> Image:
+	for i in 40:
+		img.save_webp(path)
+		if FileAccess.get_file_as_bytes(path).size() > 0:
+			var back := Image.load_from_file(path)
+			if back != null:
+				back.convert(Image.FORMAT_RGBA8)
+				return back
+		print("WEBP retry %d %s" % [i + 1, path.get_file()])
+		OS.delay_msec(5000)
+	return null
+
+
+static func _dmg_file(lvl: int, row: int, k: int) -> String:
+	return "units/damage/%s_%s_r%d%s.webp" % [UNIT, "light" if lvl == 1 else "heavy", row, "@2x" if k > 1 else ""]
+
+
+static func _px_diff(a: Image, b: Image) -> int:
+	if a.get_format() == b.get_format() and a.get_data() == b.get_data():
+		return 0
+	var n := 0
+	for y in a.get_height():
+		for x in a.get_width():
+			if a.get_pixel(x, y) != b.get_pixel(x, y):
+				n += 1
+	return n
 
 
 ## Quick look while tuning the layers (writes nothing): 1x against @2x alpha overlap of every layer cell, the same maths as _hd_match.

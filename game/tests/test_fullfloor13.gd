@@ -695,3 +695,101 @@ func test_dbg41_a_sim_floor_order_is_not_a_player_command() -> void:
 			F11.apply_order(w, cmd)
 		check_eq(pv.has(T13.PARK_WHY), not player, "the passenger's park wait ends only for a player's order (player %s)" % str(player))
 		check_eq((pv.uorder as Dictionary).has(T13.PARK_LOCK), player, "its park order is locked only by a player's order (player %s)" % str(player))
+
+
+## B-326 (orch round26): the fit-out waits for a vehicle on Hold, names it and says what to do; the card says it before the player pays; off Hold it goes
+## on by itself. Several on Hold: the first by id and the count.
+func test_b326_an_upgrade_names_the_vehicle_on_hold() -> void:
+	for n in [1, 2]:
+		var w := _world()
+		w.factions[0].stage = 10
+		w.credit(0, {"credits": 90000, "ore": 90000, "timber": 90000}, "x")
+		var e := _entrance(w)
+		if not check(not e.is_empty(), "fixture"):
+			return
+		Understrike.setup_practice(w, e)
+		for floor in e.understrike_floors:
+			floor.vehicles = []
+		var b1: Dictionary = e.understrike_floors[0]
+		b1.room = {"id": w._new_id(), "type": "workshop", "remaining_ticks": 0}
+		var cars: Array = []
+		for i in n:
+			cars.append(Understrike.park_practice_vehicle(w, e, b1, "ifv"))
+		w.step()
+		check_eq(FullFloor13.hold_note(b1.vehicles), "", "nothing on Hold: the card says nothing")
+		for u in cars:
+			w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(e.id), "bunker_unit_ids": [int(u.id)], "order": "hold",
+				"floor_id": int(b1.id), "target_x": 0.0, "target_y": 0.0})
+		w.step()
+		var name := String(Content.unit("ifv").name)
+		var note := "the %s is on Hold on this floor. Take it off Hold or move it." % name if n == 1 \
+			else "the %s and 1 more vehicle(s) are on Hold on this floor. Take them off Hold or move them." % name
+		check_eq(FullFloor13.hold_note(b1.vehicles), note, "said before the player pays")
+		check("The upgrade will wait: " + note in (load("res://presentation/hud/freight_page13.gd") as GDScript).hold_tip(b1), "on the Upgrade Floor card")
+		var cmd := {"type": "network13_upgrade_floor", "issuer": 0, "building_id": int(e.id), "floor_id": int(b1.id)}
+		if not check_eq(w.preview_command(cmd), "", "the order is still taken"):
+			return
+		w.submit(cmd)
+		var at := _run_until(w, func(): return "on Hold" in String(b1.room.get("up13", {}).get("reason", "")), 3000)
+		check(at >= 0, "the dig ends and it waits")
+		var bad := {}
+		for i in 1500:
+			w.step()
+			if String(b1.room.get("up13", {}).get("reason", "")) != "Waiting: " + note:
+				bad[String(b1.room.get("up13", {}).get("reason", ""))] = true
+		check_eq(bad.keys(), [], "the reason stays true for as long as it waits")
+		check((b1.vehicles as Array).size() == n and cars.all(func(u): return String(u.get("uorder", {}).get("type", "")) == "hold"), "none on Hold was moved")
+		for u in cars:
+			u.erase("uorder")
+		check(_run_until(w, func(): return b1.room.has("full13"), 6000) >= 0, "off Hold it carries on by itself and the full floor is finished")
+
+
+## B-326: the endless wait itself, by the reason text alone (RED before the fix: "Waiting: moving 1 vehicle(s) off this floor." for ever).
+func test_b326_the_reason_says_that_hold_keeps_the_upgrade_waiting() -> void:
+	var w := _world()
+	w.factions[0].stage = 10
+	w.credit(0, {"credits": 90000, "ore": 90000, "timber": 90000}, "x")
+	var e := _entrance(w)
+	if not check(not e.is_empty(), "fixture"):
+		return
+	Understrike.setup_practice(w, e)
+	for floor in e.understrike_floors:
+		floor.vehicles = []
+	var b1: Dictionary = e.understrike_floors[0]
+	b1.room = {"id": w._new_id(), "type": "workshop", "remaining_ticks": 0}
+	var u := Understrike.park_practice_vehicle(w, e, b1, "ifv")
+	w.step()
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(e.id), "bunker_unit_ids": [int(u.id)], "order": "hold", "floor_id": int(b1.id),
+		"target_x": 0.0, "target_y": 0.0})
+	w.step()
+	w.submit({"type": "network13_upgrade_floor", "issuer": 0, "building_id": int(e.id), "floor_id": int(b1.id)})
+	check(_run_until(w, func(): return String(b1.room.get("up13", {}).get("reason", "")).begins_with("Waiting: "), 3000) >= 0, "the dig ends and it waits")
+	w.run_ticks(600)
+	check_eq(String(b1.room.get("up13", {}).get("reason", "")), "Waiting: the %s is on Hold on this floor. Take it off Hold or move it." % String(Content.unit("ifv").name),
+		"the wait says why")
+
+
+## B-326: a vehicle no bay elsewhere is clear for is named too, not counted as moving.
+func test_b326_a_vehicle_with_no_clear_bay_is_named() -> void:
+	var w := _world()
+	var e := _entrance(w)
+	if not check(not e.is_empty(), "fixture"):
+		return
+	Understrike.setup_practice(w, e)
+	for floor in e.understrike_floors:
+		floor.vehicles = []
+	var b1: Dictionary = e.understrike_floors[0]
+	var u := Understrike.park_practice_vehicle(w, e, b1, "ifv")
+	w.step()
+	for floor in e.understrike_floors.slice(1):   # a Leviathan-sized hull across the bays of each other floor
+		floor.vehicles = []
+		var lev := u.duplicate(true)
+		lev.id = w._new_id()
+		lev.def = "a_mb_leviathan"
+		lev.ufloor = int(floor.id)
+		lev.ufp = (Floor11.bay_points(floor)[0] + Floor11.bay_points(floor)[1]) * 0.5
+		lev.uorder = {"type": "hold"}
+		floor.vehicles.append(lev)
+	var stuck: int = FullFloor13._move_off(w, e, b1)
+	check_eq(stuck, int(u.id), "the vehicle that finds no bay is told")
+	check_eq(FullFloor13._move_words(w, e, b1.vehicles, stuck), "Waiting: the %s finds no clear bay on another floor. Move a vehicle there out of the way." % String(Content.unit("ifv").name), "and named")

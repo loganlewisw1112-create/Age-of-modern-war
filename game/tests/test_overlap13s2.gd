@@ -717,13 +717,13 @@ func test_overlap_the_one_staging_backs_off_when_it_covers_every_way_out() -> vo
 	_back_off(9, "a_mb_atlas", "every way out shut")
 
 
-## s2-dbg44: the answers a query keeps (Trips13.ASKED, the view asks every frame) never reach the sim: with every one of them made wrong, the
+## s2-dbg44: the answers a query keeps (its asker's own store, B-328; the view asks every frame) never reach the sim: with every one of them made wrong, the
 ## match runs on tick for tick as it does when nobody asks.
 func test_overlap_the_sim_never_reads_a_querys_answers() -> void:
 	var hashes := {}
 	var asked := 0
 	for ask in [false, true]:
-		Trips13.ASKED.clear()
+		var store := {}
 		var f := _halls(4)
 		if not check(not f.is_empty(), "fixture"):
 			return
@@ -738,15 +738,14 @@ func test_overlap_the_sim_never_reads_a_querys_answers() -> void:
 			w.step()
 			if ask:
 				for t in w.sys_state.network13.trips.values():
-					Trips13.emerge_block(w, t)
-				for sig in Trips13.ASKED:
+					Trips13.emerge_block(w, t, store)
+				for sig in store:
 					asked += 1
-					Trips13.ASKED[sig] = {"path": [], "search": false, "blocked": not bool(Trips13.ASKED[sig].blocked)}
+					store[sig] = {"path": [], "search": false, "blocked": not bool(store[sig].blocked)}
 			hashes[ask].append(w.state_hash())
 		check(Network13Trip(w, int(ifv.id)).is_empty(), "the IFV arrives (asked: %s)" % str(ask))
 	check(asked > 0, "fixture: the query kept answers (%d)" % asked)
 	check(hashes[true] == hashes[false], "equal hashes at every step")
-	Trips13.ASKED.clear()
 
 
 ## Round25: a departure whose way to the portal is shut by a vehicle on Hold stays in its bay, queued, and names it; it does not set off and
@@ -897,14 +896,16 @@ func test_overlap_a_hull_that_comes_to_rest_ahead_of_a_driving_vehicle_makes_way
 ## Round25: with both bays taken an idle vehicle in the way steps a few tiles aside: one in the hall in front of a departure, and one standing on
 ## the portal eye.
 func test_overlap_an_idle_vehicle_steps_aside_when_no_bay_is_clear() -> void:
-	for where in ["hall", "eye"]:
-		var f := _halls(8)
+	for where in ["hall", "eye", "west hall", "west eye"]:
+		var f := _halls(3 if where.begins_with("west") else 8)
 		if not check(not f.is_empty(), "fixture"):
 			return
 		var w: SimWorld = f.w
 		var b1: Dictionary = f.a.understrike_floors[0]
+		if where.begins_with("west"):
+			_turn_west(b1, int(f.pa))
 		var ifv := Understrike.park_practice_vehicle(w, f.a, f.a.understrike_floors[1], "ifv")
-		var idle := Understrike.park_practice_vehicle(w, f.a, b1, "a_mb_atlas" if where == "hall" else "a_old_tank")
+		var idle := Understrike.park_practice_vehicle(w, f.a, b1, "a_mb_atlas" if where.ends_with("hall") else "a_old_tank")
 		var p1 := Understrike.park_practice_vehicle(w, f.a, f.a.understrike_floors[1], "a_old_tank")
 		var p2 := Understrike.park_practice_vehicle(w, f.a, f.a.understrike_floors[2], "a_old_tank")
 		w.step()
@@ -912,11 +913,13 @@ func test_overlap_an_idle_vehicle_steps_aside_when_no_bay_is_clear() -> void:
 		_put(f.a, p2, b1, Vector2(12.5, 2.6))
 		for p in [p1, p2]:
 			p.uorder = {"type": "hold"}
-		_put(f.a, idle, b1, Trips13.approach_point(w, int(f.pa), ifv) if where == "hall" else Links13.eye(w, int(f.pa)), PI * 0.5)
+		_put(f.a, idle, b1, Trips13.approach_point(w, int(f.pa), ifv) if where.ends_with("hall") else Links13.eye(w, int(f.pa)), PI * 0.5)
 		var from: Vector2 = idle.ufp
 		w.submit(_send(f.a, ifv, f.b))
 		var r := _to_the_end(f, ifv, idle)
 		check(bool(r.ended) and not Floor11.floor_of(f.b, ifv).is_empty(), "%s: the IFV gets to the other bunker (%s)" % [where, String(Network13Trip(w, int(ifv.id)).get("reason", ""))])
+		var most := Trips13.ASIDE_REACH * (1.5 if where.ends_with("hall") else 2.0 * 1.5)   # s2-dbg51 (mutant Maside): the near spots are looked at first (_aside: a square of ASIDE_REACH), a longer way only when none does
+		check((idle.ufp as Vector2).distance_to(from) <= most, "%s: a few tiles only (%.1f)" % [where, (idle.ufp as Vector2).distance_to(from)])
 		check((idle.ufp as Vector2).distance_to(from) > 1.0 and [p1, p2].all(func(p): return _gap(idle, p) >= 0.0), "%s: the idle one stands aside, clear of the bays (at %s)" % [where, str(idle.ufp)])
 		check(float(r.worst) >= 0.0, "%s: they never touch (%.3f)" % [where, float(r.worst)])
 
@@ -1032,3 +1035,743 @@ func test_overlap_a_carrier_setting_off_behind_a_passing_leviathan_never_goes_de
 		check(own >= -Trips13.OVERLAP_EPS, "%d: no step of the carrier's own goes deeper into the Leviathan (%.4f)" % [k, own])
 		check(through, "%d: it gets into the link once the way is clear (%s)" % [k, String(Network13Trip(w, int(car.id)).get("reason", ""))])
 	check(stood > 0 and swung > 0, "fixture: it stood for the passing Leviathan (%d ticks) and was swung into (%d runs)" % [stood, swung])
+
+
+# ---------------------------------------------------------------- round 26 (s2-dbg48)
+## B-328: a query asked from another thread while the sim steps never steers it. The thread asks about a second match that stands still (so it reads
+## nothing that is written meanwhile), the first match steps: its hash is that of a match nobody asks beside, tick for tick. In that match a departure is
+## shut in by a vehicle on Hold that is shifted a hair every 10 ticks, so its look searches anew and keeps the answer in the save (Trips13.SHUT) each time.
+func test_b328_a_query_on_another_thread_never_steers_the_sim() -> void:
+	var hashes := {}
+	for ask in [false, true]:
+		var still := _asked_match()
+		var run := _ring_match([3, 9], ["a_mb_atlas", "a_mb_atlas"], [1, 0], [0, 1])
+		if not check(not still.is_empty() and not run.is_empty(), "fixture"):
+			return
+		var w0: SimWorld = still.w
+		var trip := {}
+		for i in 600:   # until its look has a way to search: the trip in the link or at the portal
+			w0.step()
+			for t in w0.sys_state.network13.trips.values():
+				if String(t.phase) in ["in_link", "at_portal"]:
+					trip = t
+			if not trip.is_empty():
+				break
+		check(not trip.is_empty(), "fixture: a trip the view may ask about")
+		var hold: Dictionary = run.cars[0]
+		hold.uorder = {"type": "hold"}
+		check(_set_off(run.w, {"v": run.cars[1], "from": run.a, "to": run.to[1]}), "fixture: a departure behind one on Hold")
+		var stop := [false]
+		var asks := [0]
+		var th := Thread.new()
+		if ask:
+			th.start(func():
+				while not stop[0]:
+					Trips13.emerge_block(w0, trip)
+					asks[0] += 1)
+		hashes[ask] = []
+		for i in 600:
+			if i % 10 == 0:
+				hold.ufp += Vector2(0.001 if i % 20 == 0 else -0.001, 0.0)
+			run.w.step()
+			hashes[ask].append(run.w.state_hash())
+		stop[0] = true
+		if ask:
+			th.wait_to_finish()
+			check(Network13Trip(run.w, int(run.cars[1].id)).has("shut13"), "fixture: the shut-in departure keeps its answer")
+			check(int(asks[0]) > 3, "fixture: the thread asked while the match ran (%d times)" % int(asks[0]))
+	check(hashes[true] == hashes[false], "equal hashes at every step")
+
+
+## A match with a Leviathan in the hall the arriving IFV comes out into, and one more IFV that waits to leave it.
+func _asked_match() -> Dictionary:
+	var f := _halls(4)
+	if f.is_empty():
+		return {}
+	Understrike.park_practice_vehicle(f.w, f.a, f.a.understrike_floors[0], "a_mb_leviathan")
+	var ifv := Understrike.park_practice_vehicle(f.w, f.b, f.b.understrike_floors[0], "ifv")
+	f.w.step()
+	f.w.submit(_send(f.b, ifv, f.a))
+	return f
+
+
+## B-328: no state of a query in a static: the statics of the G13 sim files are the ones listed here (content read once, and hooks only tests set).
+func test_b328_no_static_query_state_in_the_g13_sim() -> void:
+	var known := {"content13.gd": ["_units_cache", "_prod_cache", "_unlocks_cache"], "floor_types13.gd": ["_blocked_cache"],
+		"freight13.gd": ["fake_trips"], "trips13.gd": ["job_event_spy"]}
+	var re := RegEx.create_from_string("(?m)^\\s*static\\s+var\\s+(\\w+)")
+	var seen := 0
+	for file in DirAccess.get_files_at("res://sim/systems"):
+		if not file.ends_with(".gd") or not (file.ends_with("13.gd") or file.begins_with("understrike")):
+			continue
+		seen += 1
+		for m in re.search_all(FileAccess.get_file_as_string("res://sim/systems/" + file)):
+			check((known.get(file, []) as Array).has(m.get_string(1)), "%s: static var %s (query state goes down as an argument)" % [file, m.get_string(1)])
+	check(seen >= 10, "the files were read (%d)" % seen)
+
+
+## B-328: the bunker view asks the sim's query only while no step runs (MatchView.world_readable); meanwhile its last answer stands.
+class BusyMatch:
+	extends RefCounted
+	signal world_events(events: Array)
+	var _world: SimWorld = null
+	var free := true
+	func world_readable() -> bool:
+		return free
+
+
+func test_b328_the_bunker_view_asks_only_while_the_world_is_readable() -> void:
+	for free in [true, false]:
+		var f := _halls(4)
+		if not check(not f.is_empty(), "fixture"):
+			return
+		var w: SimWorld = f.w
+		var ifv := Understrike.park_practice_vehicle(w, f.b, f.b.understrike_floors[0], "ifv")
+		w.step()
+		w.submit(_send(f.b, ifv, f.a))
+		var v: Node2D = load("res://presentation/view/under_floor_view.gd").new()
+		v.mv = BusyMatch.new()
+		v.mv._world = w
+		v.entrance_id = int(f.a.id)
+		v.floor_index = 0
+		v.mv.free = free
+		var shown := 0
+		var held := false
+		for i in 900:
+			w.step()
+			v._update_ring(w)
+			if not (v._entering as Array).is_empty():
+				shown += 1
+				if not held:   # shown once: with a step running the last answer stands
+					held = true
+					v.mv.free = false
+					v._update_ring(w)
+					check(not (v._entering as Array).is_empty(), "busy again: the last answer stands")
+					v.mv.free = free
+			if Network13Trip(w, int(ifv.id)).is_empty():
+				break
+		check((shown > 0) == free, "%s: %d frames show the vehicle coming out" % ["readable" if free else "a step runs", shown])
+		v.free()
+
+
+## B-328 (orch round26c.view_asks): at a speed that leaves no frame free the view asks at every hand-over (MatchView.world_events), so the picture of the
+## vehicle coming out starts on its first tick, not some way out of the dark.
+func test_b328_the_picture_starts_on_time_with_no_free_frame() -> void:
+	var f := _halls(4)
+	if not check(not f.is_empty(), "fixture"):
+		return
+	var w: SimWorld = f.w
+	var ifv := Understrike.park_practice_vehicle(w, f.b, f.b.understrike_floors[0], "ifv")
+	w.step()
+	w.submit(_send(f.b, ifv, f.a))
+	var v: Node2D = load("res://presentation/view/under_floor_view.gd").new()
+	var m := BusyMatch.new()
+	m._world = w
+	v.open(m, 0, int(f.a.id), 0)
+	m.free = false
+	var shown := 0
+	for i in 900:
+		w.step()
+		if i % 3 == 0:   # MatchView.THREAD_MAX_K steps a hand-over
+			m.free = true
+			m.world_events.emit([])
+			m.free = false
+		v._update_ring(w)
+		shown += int(not (v._entering as Array).is_empty())
+		if Network13Trip(w, int(ifv.id)).is_empty():
+			break
+	var ext := int(v._carry(ifv).ext)
+	check(ext > 0 and shown >= ext, "the picture is drawn on all %d ticks before the sim lets the vehicle out: %d" % [ext, shown])
+	v.free()
+
+
+## s2-dbg51: a match whose sim thread lets the vehicle of `trip` out of its link in the middle of the view's frame (Trips13: trip.unit = {}).
+class LettingOut:
+	extends BusyMatch
+	var trip := {}
+	func world_readable() -> bool:
+		if not trip.is_empty():
+			trip.unit = {}
+		return free
+
+
+## s2-dbg51 (script errors "Invalid access to key 'id'" of the race run): the vehicle is read once a frame, so its picture stays whole that frame.
+func test_dbg51_the_picture_stays_whole_when_a_step_lets_the_vehicle_out_meanwhile() -> void:
+	var f := _halls(4)
+	if not check(not f.is_empty(), "fixture"):
+		return
+	var w: SimWorld = f.w
+	var ifv := Understrike.park_practice_vehicle(w, f.b, f.b.understrike_floors[0], "ifv")
+	w.step()
+	w.submit(_send(f.b, ifv, f.a))
+	var v: Node2D = load("res://presentation/view/under_floor_view.gd").new()
+	var m := LettingOut.new()
+	m._world = w
+	v.mv = m
+	v.entrance_id = int(f.a.id)
+	v.floor_index = 0
+	var tested := false
+	for i in 900:
+		w.step()
+		v._update_ring(w)
+		var trip := Network13Trip(w, int(ifv.id))
+		if trip.is_empty():
+			break
+		if (v._entering as Array).is_empty() or String(trip.phase) != "in_link":
+			continue
+		tested = true
+		m.free = false
+		m.trip = trip
+		v._update_ring(w)
+		m.trip = {}
+		check((trip.unit as Dictionary).is_empty(), "fixture: let out in the middle of the frame")
+		check((v._entering as Array).size() == 1, "its picture is still drawn this frame (%d)" % (v._entering as Array).size())
+		for slot in v._entering:
+			check(int((slot.unit as Dictionary).get("id", -1)) == int(ifv.id), "with the whole vehicle: %s" % str((slot.unit as Dictionary).keys()))
+		break
+	check(tested, "fixture: seen coming out of the ring")
+	v.free()
+
+
+const WEST := 100   # _ring_match: 100 + y is a portal in the west wall at y
+
+
+## Portal `p` of `floor` moved from the north wall to the same place in the west wall.
+func _turn_west(floor: Dictionary, p: int) -> void:
+	var work: Dictionary = preload("res://sim/systems/understrike_works11.gd").find_work(floor, p)
+	var swap := func(c): return Vector2i(c.y, c.x)
+	for k in ["origin", "size"]:
+		work[k] = swap.call(work[k])
+	for k in ["cells", "doors"]:
+		work[k] = (work[k] as Array).map(swap)
+
+
+## B-325: bunker A with a portal at each x of `xs` on B1, each linked to a bunker of its own; `defs` drive to stand at the staging points `at` names (index
+## into xs) and `to` is the portal each is sent through. {w, a, cars, to}, {} when the fixture cannot be built.
+func _ring_match(xs: Array, defs: Array, at: Array, to: Array) -> Dictionary:
+	var w := _world()
+	w.factions[0].stock["fuel"] = 500
+	var a := _bunker(w)
+	if a.is_empty():
+		return {}
+	var f1: Dictionary = a.understrike_floors[0]
+	for floor in a.understrike_floors:
+		floor.vehicles = []
+	var ports: Array = []
+	var ends: Array = []
+	for x in xs:
+		var b := _bunker(w)
+		if b.is_empty():
+			return {}
+		for floor in b.understrike_floors:
+			floor.vehicles = []
+		var p := Links13.build_portal_now(w, a, f1, x if x < WEST else x - WEST)
+		if p < 0:
+			return {}
+		if x >= WEST:   # the same portal in the west wall
+			_turn_west(f1, p)
+		_link(w, p, Links13.build_portal_now(w, b, b.understrike_floors[0], 5))
+		ports.append(p)
+		ends.append(b)
+	var cars: Array = []
+	for i in defs.size():
+		var u := Understrike.park_practice_vehicle(w, a, f1, defs[i])
+		var bay := not u.is_empty()
+		if not bay:   # no bay left on B1: from B2
+			u = Understrike.park_practice_vehicle(w, a, a.understrike_floors[1], defs[i])
+			if u.is_empty():
+				return {}
+		w.step()
+		var spot := Trips13.approach_point(w, int(ports[at[i]]), u)
+		if not bay:
+			_put(a, u, f1, spot, cars[0].ufacing)
+			cars.append(u)
+			continue
+		w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(a.id), "bunker_unit_ids": [int(u.id)], "order": "move", "floor_id": int(f1.id),
+			"target_x": spot.x, "target_y": spot.y})
+		w.run_ticks(400)
+		cars.append(u)
+	preload("res://sim/systems/stock13.gd").put(w, a, "fuel", 100)
+	return {"w": w, "a": a, "floor": f1, "cars": cars, "ports": ports, "to": to.map(func(k): return ends[k])}
+
+
+## Runs the match until no trip is left: {done: ticks or -1, worst: how much deeper than before a hull ever got into another, gave: unit ids that gave way,
+## unnamed: hall waits that name no vehicle, left}.
+func _run_ring(f: Dictionary, limit := 4000) -> Dictionary:
+	var w: SimWorld = f.w
+	var r := {"done": -1, "worst": 0.0, "gave": {}, "unnamed": [], "left": []}
+	var was := {}
+	for i in limit:
+		w.step()
+		var on: Array = (f.floor.vehicles as Array).filter(func(v): return v.has("ufp") and not Trips13._aboard(w).has(int(v.id)))
+		for x in on.size():
+			for y in range(x + 1, on.size()):
+				var key := "%d:%d" % [int(on[x].id), int(on[y].id)]
+				var g := _gap(on[x], on[y])
+				r.worst = minf(r.worst, g - minf(0.0, float(was.get(key, 0.0))))
+				was[key] = g
+		for t in w.sys_state.network13.trips.values():
+			if t.has("yield13"):
+				r.gave[int(t.unit_id)] = true
+			if "another vehicle" in String(t.get("reason", "")):
+				r.unnamed.append(t.reason)
+		if i > 5 and w.sys_state.network13.trips.is_empty():
+			r.done = i
+			break
+	r.left = w.sys_state.network13.trips.values().map(func(t): return [t.unit_id, t.phase, t.get("stage", ""), t.get("reason", "")])
+	return r
+
+
+## Each vehicle stands on Hold until it is sent itself, so none of them is moved out of the way before (an idle one makes way: _unblock).
+func _send_ring(f: Dictionary) -> void:
+	for u in f.cars:
+		if not Trips13.is_carrier(u):   # one never makes way (A58); its freight job is no Send, so it would not replace the Hold
+			u.uorder = {"type": "hold"}
+	for i in f.cars.size():
+		check(_set_off(f.w, {"v": f.cars[i], "from": f.a, "to": f.to[i]}), "%s: the send is taken" % String(f.cars[i].def))
+
+
+## B-325: two departures, each at the staging point the other needs (reva40's twelve cases): both trips end, no hull goes deeper into another, and
+## where they shut each other in exactly one gives way.
+func test_b325_two_departures_in_each_others_way_both_leave() -> void:
+	for xs in [[3, 9], [3, 8], [4, 9]]:
+		for d in [["ifv", "ifv"], ["a_mb_atlas", "a_old_tank"], ["a_mb_atlas", "a_mb_atlas"], ["a_g13_carrier", "a_old_tank"]]:
+			var tag := "%s %s" % [str(xs), str(d)]
+			var f := _ring_match(xs, d, [1, 0], [0, 1])
+			if not check(not f.is_empty(), "%s: fixture" % tag):
+				continue
+			_send_ring(f)
+			var r := _run_ring(f)
+			check(int(r.done) > 0, "%s: both trips end (left %s)" % [tag, str(r.left)])
+			check(float(r.worst) > -0.01, "%s: no hull goes deeper into another (%.3f)" % [tag, float(r.worst)])
+			check((r.gave as Dictionary).size() <= 1, "%s: at most one gives way (%s)" % [tag, str(r.gave.keys())])
+			if d[1] == "a_mb_atlas" or d[0] == "a_g13_carrier":
+				check_eq((r.gave as Dictionary).size(), 1, "%s: exactly one gives way" % tag)
+			check_eq((r.unnamed as Array).slice(0, 1), [], "%s: the waiting line names the vehicle" % tag)
+
+
+## B-325: a ring of three: each stands at the staging point the next one needs.
+func test_b325_a_ring_of_three_ends() -> void:
+	var f := _ring_match([WEST + 3, 3, 9], ["a_old_tank", "a_old_tank", "a_old_tank"], [0, 1, 2], [1, 2, 0])
+	if not check(not f.is_empty(), "fixture: three portals and three tanks on one floor"):
+		return
+	print("RING3 at %s" % str(f.cars.map(func(u): return u.ufp)))
+	_send_ring(f)
+	var r := _run_ring(f, 6000)
+	print("RING3 %s" % str(r))
+	check_eq((r.gave as Dictionary).size(), 1, "exactly one gives way (%s)" % str(r.gave.keys()))
+	check(int(r.done) > 0, "all three trips end (left %s)" % str(r.left))
+	check(float(r.worst) > -0.01, "no hull goes deeper into another (%.3f)" % float(r.worst))
+
+
+## B-325: saved and loaded while one gives way, and once more while it waits for the other: the match goes on tick for tick.
+func test_b325_a_save_in_the_middle_of_giving_way() -> void:
+	for moving in [true, false]:
+		var f := _ring_match([3, 9], ["a_mb_atlas", "a_mb_atlas"], [1, 0], [0, 1])
+		if not check(not f.is_empty(), "fixture"):
+			return
+		_send_ring(f)
+		var w: SimWorld = f.w
+		var hit := false
+		for i in 600:
+			w.step()
+			for t in w.sys_state.network13.trips.values():
+				if t.has("yield13") and Trips13._moving(Floor11.find_unit(f.a, int(t.unit_id))) == moving:
+					hit = true
+			if hit:
+				break
+		if not check(hit, "one %s" % ("is giving way" if moving else "has given way and waits")):
+			continue
+		var w2 := _reload(w)
+		if not check(w2 != null, "saved and loaded"):
+			continue
+		check_eq(w2.state_hash(), w.state_hash(), "the loaded match is the saved one")
+		var same := true
+		var done := false
+		for i in 3000:
+			w.step()
+			w2.step()
+			same = same and w.state_hash() == w2.state_hash()
+			if w2.sys_state.network13.trips.is_empty():
+				done = true
+				break
+		check(same, "equal hashes at every step after the load")
+		check(done, "and both trips end")
+
+
+## B-325: the one in the way is on Hold: it is named and never moved; off Hold the other goes on.
+func test_b325_one_on_hold_is_named_not_moved() -> void:
+	var f := _ring_match([3, 9], ["a_mb_atlas", "a_mb_atlas"], [1, 0], [0, 1])
+	if not check(not f.is_empty(), "fixture"):
+		return
+	var w: SimWorld = f.w
+	var u: Dictionary = f.cars[0]
+	var v: Dictionary = f.cars[1]
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(f.a.id), "bunker_unit_ids": [int(u.id)], "order": "hold", "floor_id": int(f.floor.id),
+		"target_x": 0.0, "target_y": 0.0})
+	w.step()
+	var at: Vector2 = u.ufp
+	check(_set_off(w, {"v": v, "from": f.a, "to": f.to[1]}), "the send is taken")
+	w.run_ticks(600)
+	check(u.ufp == at and Trips13.on_hold(u), "the one on Hold has not moved")
+	var why := String(Network13Trip(w, int(v.id)).get("reason", ""))
+	check(Trips13._unit_name(u) in why and why.begins_with("Waiting: "), "the wait names it ('%s')" % why)
+	u.erase("uorder")
+	var r := _run_ring(f)
+	check(int(r.done) >= 0, "off Hold: the trip goes on and ends (left %s)" % str(r.left))
+
+
+## B-324: a vehicle that never drove (no ufacing) counts as standing where the others see it: its first step does not swing into the next bay.
+func test_b324_the_first_step_of_a_vehicle_that_never_drove() -> void:
+	for x0 in [3, 8]:
+		for d in [["a_mb_atlas", "a_g13_carrier"], ["a_mb_delver", "a_g13_carrier"], ["a_mb_ironclad", "a_g13_carrier"], ["a_mb_titan", "a_mb_atlas"]]:
+			var tag := "x0 %d %s" % [x0, str(d)]
+			var f := _halls(x0)
+			if not check(not f.is_empty(), "%s: fixture" % tag):
+				continue
+			var w: SimWorld = f.w
+			var b2: Dictionary = f.a.understrike_floors[1]
+			b2.room = {"id": w._new_id(), "type": "workshop", "full13": "workshop", "remaining_ticks": 0}
+			var u := Understrike.park_practice_vehicle(w, f.a, b2, d[0])
+			var v := Understrike.park_practice_vehicle(w, f.a, b2, d[1])
+			w.step()
+			if not check(not u.is_empty() and not v.is_empty() and not u.has("ufacing"), "%s: both parked, the first has never driven" % tag):
+				continue
+			var was := _gap(u, v)
+			var worst := INF
+			check(was >= 0.0 and _set_off(w, {"v": u, "from": f.a, "to": f.b}), "%s: clear of each other, sent" % tag)
+			for i in 1500:
+				w.step()
+				if Floor11.floor_of(f.a, u) != b2 or not u.has("ufp"):
+					break
+				worst = minf(worst, _gap(u, v))
+			check(worst >= 0.0, "%s: never into the vehicle in the next bay (least gap %.3f)" % [tag, worst])
+			check(Floor11.floor_of(f.a, u) != b2, "%s: and it leaves the floor" % tag)
+
+
+## B-327: a raid on the floor of a vehicle that waits for its trip: it fires, and neither turns nor steps into the hull it waits for.
+func test_b327_local_defence_keeps_a_waiting_vehicle_out_of_hulls() -> void:
+	for c in [["a_mb_atlas", "a_old_tank", 9.5, 2.6, 0], ["a_g13_carrier", "a_mb_atlas", 8.5, -1.9, 0], ["a_mb_atlas", "a_old_tank", 9.5, 2.6, 16], ["a_g13_carrier", "a_mb_atlas", 8.5, -1.9, 16]]:
+		var tag := "%s waits for %s, pressure %d" % [c[0], c[1], c[4]]
+		var f := _halls(8)
+		if not check(not f.is_empty(), "%s: fixture" % tag):
+			continue
+		var w: SimWorld = f.w
+		var b1: Dictionary = f.a.understrike_floors[0]
+		var t := Understrike.park_practice_vehicle(w, f.a, b1, c[1])
+		var u := Understrike.park_practice_vehicle(w, f.a, b1, c[0])
+		w.step()
+		for kind in ["move", "hold"]:
+			w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(f.a.id), "bunker_unit_ids": [int(t.id)], "order": kind, "floor_id": int(b1.id), "target_x": c[2], "target_y": c[3]})
+			w.run_ticks(160 if kind == "move" else 1)
+		check(_set_off(w, {"v": u, "from": f.a, "to": f.b}), "%s: sent" % tag)
+		w.run_ticks(60)
+		check(not Network13Trip(w, int(u.id)).is_empty() and _gap(u, t) >= 0.0, "%s: it waits, clear of it" % tag)
+		b1.raid = {"owner": 1, "strength": 3, "pressure": c[4], "approach": w.cell_of(f.a.pos), "opens_at": w.tick + 100000}
+		var worst := INF
+		var fired := false
+		for i in 400:
+			w.step()
+			if Floor11.floor_of(f.a, u) != b1:
+				break
+			worst = minf(worst, _gap(u, t))
+			fired = fired or int(u.get("ufire", -1)) >= 0
+		check(worst >= 0.0, "%s: never into its hull (least gap %.3f)" % [tag, worst])
+		if int(c[4]) == 16 and c[0] == "a_mb_atlas":   # the carrier stands out of reach of them
+			check(fired, "%s: and it fires at the raiders in reach" % tag)
+
+
+func _reload(w: SimWorld) -> SimWorld:
+	var path := "user://test_b325_ring.sav"
+	if not check_eq((load("res://sim/save_system.gd") as GDScript).save(w, path), "", "saved"):
+		return null
+	var loaded: SimWorld = (load("res://sim/save_system.gd") as GDScript).load(path)
+	DirAccess.remove_absolute(path)
+	return loaded
+
+
+# ---------------------------------------------------------------- round 26b (s2-dbg49)
+## B-332: Send is the player's newest order. A vehicle on Hold (or on a player's drive) that is sent and must queue keeps its trip; it does not end with
+## "New orders given.", and an order given after the Send still ends it.
+func test_b332_a_send_replaces_hold_also_when_it_must_queue() -> void:
+	for kind in ["hold", "move"]:
+		var f := _ring_match([3, 9], ["a_mb_atlas", "a_mb_atlas"], [1, 0], [0, 1])
+		if not check(not f.is_empty(), "%s: fixture" % kind):
+			return
+		var w: SimWorld = f.w
+		var wall: Dictionary = f.cars[0]
+		var u: Dictionary = f.cars[1]
+		var order := func(v, what, at): w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(f.a.id), "bunker_unit_ids": [int(v.id)], "order": what,
+			"floor_id": int(f.floor.id), "target_x": at.x, "target_y": at.y})
+		order.call(wall, "hold", wall.ufp)
+		order.call(u, kind, u.ufp + Vector2(0.0, 3.0))
+		w.run_ticks(3)
+		check_eq(String(u.get("uorder", {}).get("type", "")), kind, "%s: fixture: it is under the player's order" % kind)
+		check(_set_off(w, {"v": u, "from": f.a, "to": f.to[1]}), "%s: the send is taken" % kind)
+		var ended: Array = []
+		for i in 60:
+			w.step()
+			for ev in w.events:
+				if String(ev.get("type", "")) == "Network13TripEnded" or String(ev.get("name", "")) == "Network13TripEnded":
+					ended.append(ev)
+		var trip := Network13Trip(w, int(u.id))
+		check(not trip.is_empty(), "%s: the trip stands 60 ticks after the send (%s)" % [kind, str(ended)])
+		check(bool(trip.get("queued", false)), "%s: it is queued" % kind)
+		check(not Trips13.on_hold(u), "%s: the Hold is gone" % kind)
+		check(Trips13.on_hold(wall), "%s: the other one's Hold stands" % kind)
+		order.call(u, "hold", u.ufp)
+		w.run_ticks(3)
+		check(Network13Trip(w, int(u.id)).is_empty() and Trips13.on_hold(u), "%s: a Hold given after the send ends the trip and stands" % kind)
+
+
+## B-331: a search for a spot aside that found none is made again when the portal, the walls and doors, the lock or another floor of the bunker changed,
+## not only when a vehicle on its floor moved.
+func test_b331_the_search_aside_is_made_again_when_the_floor_changes() -> void:
+	var f := _halls(4)
+	if not check(not f.is_empty(), "fixture"):
+		return
+	var w: SimWorld = f.w
+	var b1: Dictionary = f.a.understrike_floors[0]
+	var b2: Dictionary = f.a.understrike_floors[1]
+	var v := Understrike.park_practice_vehicle(w, f.a, b1, "ifv")
+	var u := Understrike.park_practice_vehicle(w, f.a, b1, "ifv")
+	var x := Understrike.park_practice_vehicle(w, f.a, b2, "ifv")
+	w.step()
+	var pid: int = _sorted_ports(w, f.a)[0]
+	var trip := {"id": 1}
+	var asks := [0]
+	var never := func(_room): asks[0] += 1; return v   # no spot will do
+	var look := func(end: int) -> int:
+		asks[0] = 0
+		Trips13._unblock(w, trip, f.a, b1, v, u, end, never)
+		return asks[0]
+	check(look.call(pid) > 0, "searched once")
+	check_eq(look.call(pid), 0, "nothing changed: not again")
+	b1.lockdown = true
+	look.call(pid)
+	b1.erase("lockdown")
+	check(look.call(pid) > 0, "the lock changed: again")
+	check_eq(look.call(pid), 0, "and once")
+	var room: Dictionary = (b1.get("room", {}) as Dictionary).duplicate(true)
+	b1.room = {"id": w._new_id(), "type": "storage", "full13": "storage", "remaining_ticks": 0}
+	look.call(pid)
+	b1.room = room
+	check(look.call(pid) > 0, "the walls changed: again")
+	x.ufp += Vector2(0.5, 0.0)
+	check(look.call(pid) > 0, "a vehicle on another floor moved: again")
+	check(look.call(_sorted_ports(w, f.b)[0]) > 0, "another portal: again")
+
+
+## B-331: the memo does not stay on a vehicle whose step aside is over.
+func test_b331_the_memo_goes_when_the_step_aside_ends() -> void:
+	var f := _halls(4)
+	if not check(not f.is_empty(), "fixture"):
+		return
+	var w: SimWorld = f.w
+	var b1: Dictionary = f.a.understrike_floors[0]
+	var v := Understrike.park_practice_vehicle(w, f.a, b1, "ifv")
+	w.step()
+	var pid: int = _sorted_ports(w, f.a)[0]
+	_put(f.a, v, b1, Links13.eye(w, pid) + Vector2(0.0, 2.0))
+	v.aside_sig13 = [1]
+	Trips13._send_clear(w, f.a, b1, v, pid)
+	check(not (v.get("uorder", {}) as Dictionary).is_empty(), "sent clear")
+	check(not v.has("aside_sig13"), "the memo is gone")
+	v.aside_sig13 = [1]
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(f.a.id), "bunker_unit_ids": [int(v.id)], "order": "hold", "floor_id": int(b1.id),
+		"target_x": 0.0, "target_y": 0.0})
+	w.step()
+	check(not v.has("aside_sig13"), "a player's order ends it too")
+
+
+func _sorted_ports(w: SimWorld, e: Dictionary) -> Array:
+	var out: Array = w.sys_state.network13.portals.keys().filter(func(p): return int(w.sys_state.network13.portals[p].bunker) == int(e.id))
+	out.sort()
+	return out
+
+
+## Round26b words: every line at the mouth and in the lane names the vehicle, whole sentence; of several the lowest id, whatever the floor's order.
+func test_words_at_the_mouth_name_the_vehicle() -> void:
+	var f := _halls(4)
+	if not check(not f.is_empty(), "fixture"):
+		return
+	var w: SimWorld = f.w
+	var b1: Dictionary = f.a.understrike_floors[0]
+	var u := Understrike.park_practice_vehicle(w, f.a, b1, "ifv")
+	var v := Understrike.park_practice_vehicle(w, f.a, b1, "a_old_tank")
+	var x := Understrike.park_practice_vehicle(w, f.a, f.a.understrike_floors[1], "a_mb_atlas")   # moved to B1 below
+	w.step()
+	var pid: int = _sorted_ports(w, f.a)[0]
+	var eye := Links13.eye(w, pid)
+	var tank := Trips13._unit_name(v)
+	var atlas := Trips13._unit_name(x)
+	check(tank != atlas and tank != "" and int(v.id) < int(x.id), "fixture: two names, the tank has the lower id")
+	_put(f.a, x, b1, eye)
+	_put(f.a, v, b1, eye + Vector2(0.0, 0.5))
+	b1.vehicles = [x, v, u]   # the higher id first
+	var trip := {"id": 900001, "unit_id": int(u.id), "portal": pid, "phase": "to_portal", "unit": {}}
+	var net: Dictionary = w.sys_state.network13
+	check_eq(Trips13._lane_busy(w, b1, pid, u), "Waiting at the portal: the %s is turning in front of it." % tank, "lane")
+	check_eq(Trips13._mouth_out_busy(w, trip, u, b1), "Waiting: the %s is standing at the portal eye." % tank, "eye")
+	for o in [x, v]:
+		o.uorder = {"type": "move", "floor_id": int(b1.id), "target": Vector2(5, 5), "path": [], "phase": "plan"}
+	check_eq(Trips13._mouth_out_busy(w, trip, u, b1), "Waiting: the %s is driving by the portal eye." % tank, "driving by")
+	for o in [x, v]:
+		o.uorder.net13_clear = pid
+	check_eq(Trips13._mouth_out_busy(w, trip, u, b1), "Waiting: the %s is driving clear of the portal eye." % tank, "driving clear")
+	for o in [x, v]:
+		o.erase("uorder")
+	var link: Dictionary = net.links[net.links.keys()[0]]
+	link.bore = {"borer": int(x.id)}
+	check_eq(Trips13._lane_busy(w, b1, pid, u), "Waiting at the portal: the %s is working at the mouth." % atlas, "borer, seen from the link")
+	_put(f.a, v, b1, eye + Vector2(0.0, 9.0))
+	check_eq(Trips13._mouth_out_busy(w, trip, u, b1), "Waiting: the %s is working at the mouth." % atlas, "borer, seen from the hall")
+	link.erase("bore")
+	net.trips[900000] = {"id": 900000, "unit_id": int(v.id), "portal": pid, "phase": "to_bay", "unit": {}, "emerge": {"at": w.tick, "portal": pid}}
+	check_eq(Trips13._mouth_out_busy(w, trip, u, b1), "Waiting: the %s is coming out of the portal." % tank, "coming out")
+	check_eq(Trips13._mouth_busy(w, trip, pid), "Waiting at the portal: the %s is in the mouth." % tank, "in the mouth")
+	for line in ["the %s is in the mouth." % tank, "another vehicle is in the mouth.", "a vehicle is turning in front of it.", "the %s goes first across the hall." % atlas]:
+		check(Trips13._traffic("Waiting at the portal: " + line), "known as traffic at the eye, an older save's words too: %s" % line)
+	check(not Trips13._traffic("Waiting: the %s is working at the mouth." % atlas), "not the line of one in the hall")
+	check_eq(Trips13._hall_line(v, false, false), "Waiting: the %s is driving across the hall." % tank, "hall, driving")
+	check_eq(Trips13._hall_line(v, true, true), "Waiting at the portal: the %s goes first across the hall." % tank, "hall, first")
+
+
+## s2-dbg49: the shortcut in _hull_room (GAP_AXIS) changes no result: against the plain least gap over every pose, 3000 drives past 1 to 5 hulls.
+func test_the_hull_shortcut_changes_no_result() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 49
+	var defs := ["ifv", "a_old_tank", "a_mb_atlas", "a_g13_carrier", "a_mb_leviathan"]
+	var differ := 0
+	for n in 3000:
+		var unit := {"id": 1, "def": defs[rng.randi() % 5], "ufacing": rng.randf_range(-4.0, 4.0)}
+		var still: Array = []
+		for k in rng.randi_range(1, 5):
+			still.append({"id": k + 2, "def": defs[rng.randi() % 5], "ufacing": rng.randf_range(-4.0, 4.0), "ufp": Vector2(rng.randf_range(0, 14), rng.randf_range(-6, 14))})
+		var pts: Array = []
+		for k in rng.randi_range(1, 5):
+			pts.append(Vector2(rng.randf_range(0, 14), rng.randf_range(-6, 14)))
+		if Trips13._hull_room(pts, still, unit) != _plain_hull_room(pts, still, unit):
+			differ += 1
+	check_eq(differ, 0, "the same least gap, to the last bit")
+
+
+func _plain_hull_room(pts: Array, still: Array, unit: Dictionary) -> float:
+	var room := INF
+	var half := Trips13._hull_half(unit)
+	for v in still:
+		var vh := Trips13._hull_half(v)
+		for i in maxi(1, pts.size() - 1):
+			var p: Vector2 = pts[i]
+			var q: Vector2 = pts[mini(i + 1, pts.size() - 1)]
+			if Geometry2D.get_closest_point_to_segment(v.ufp, p, q).distance_to(v.ufp) > vh.length() + half.length() + 1.0:
+				continue
+			var face := (q - p).angle() if p.distance_to(q) > 0.001 else float(unit.ufacing)
+			var steps := maxi(1, ceili(p.distance_to(q) / Trips13.HULL_STEP))
+			for k in steps + 1:
+				room = minf(room, Trips13._box_gap(p.lerp(q, float(k) / float(steps)), face, half, v.ufp, float(v.ufacing), vh))
+	return room
+
+
+## B-325: two vehicles of a ring never give way to each other: when the one let through first gives way after all, the other goes on.
+func test_b325_never_both_give_way_to_each_other() -> void:
+	var f := _ring_match([3, 9], ["a_mb_atlas", "a_mb_atlas"], [1, 0], [0, 1])
+	if not check(not f.is_empty(), "fixture"):
+		return
+	_send_ring(f)
+	var w: SimWorld = f.w
+	var one := {}
+	for i in 100:
+		w.step()
+		for t in w.sys_state.network13.trips.values():
+			if t.has("yield13"):
+				one = t
+		if not one.is_empty():
+			break
+	if not check(not one.is_empty(), "fixture: one gives way"):
+		return
+	var two: Dictionary = w.sys_state.network13.trips[int(one.yield13)]
+	check(Trips13._give_way(w, two, one, [two, one]), "the other gives way after all")
+	check(int(two.get("yield13", -1)) == int(one.id) and not one.has("yield13"), "only the last one still gives way")
+	check(int(_run_ring(f).done) > 0, "and both trips end")
+
+
+## s2-dbg51 (B-325, mutant N325yields): while the one that gave way lets the other go first it says for whom, at every look, until the other has left the hall.
+func test_dbg51_one_that_gave_way_says_for_whom_until_the_other_has_left() -> void:
+	var f := _ring_match([3, 9], ["a_mb_atlas", "a_mb_atlas"], [1, 0], [0, 1])
+	if not check(not f.is_empty(), "fixture"):
+		return
+	_send_ring(f)
+	var w: SimWorld = f.w
+	var ticks := 0
+	var wrong := {}
+	for i in 4000:
+		w.step()
+		for t in w.sys_state.network13.trips.values():
+			if not t.has(Trips13.YIELD):
+				continue
+			var u := Floor11.find_unit(f.a, int(t.unit_id))
+			var o: Dictionary = w.sys_state.network13.trips.get(int(t[Trips13.YIELD]), {})
+			if u.is_empty() or o.is_empty() or o.has("entered") or not String(o.phase) in ["to_portal", "at_portal"]:
+				continue
+			ticks += 1
+			if String(t.reason) != Trips13.WAIT_WAY_HALL % Trips13._unit_name(Trips13._trip_unit(w, o)):
+				wrong[String(t.reason)] = int(wrong.get(String(t.reason), 0)) + 1
+		if w.sys_state.network13.trips.is_empty():
+			break
+	check(ticks > 3 * Trips13.HALL_RECHECK, "fixture: it waited for some looks (%d ticks)" % ticks)
+	check_eq(wrong, {}, "it names the one it lets go first")
+	check(w.sys_state.network13.trips.is_empty(), "both trips end")
+
+
+## s2-dbg51 (B-329, mutant N329): a vehicle that waits behind a borer at work for a portal whose link is gone learns it from where it stands, while the new
+## link is still being bored, not when the bore is done.
+func test_dbg51_a_trip_whose_link_is_gone_ends_while_the_borer_still_works() -> void:
+	var n = load("res://tests/test_net_flow13.gd").new()
+	var s: Dictionary = n._world(3)
+	if not check_eq((s.bunkers as Array).size(), 3, "three bunkers"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.bunkers[0]
+	var b: Dictionary = s.bunkers[1]
+	var c: Dictionary = s.bunkers[2]
+	if n._connect_open(w, a, b) < 0:
+		check(false, "fixture: an open link")
+		return
+	var heading: Dictionary = n._send(w, a, 2, b)
+	w.destroy(int(b.id), "test", 1)
+	n._run(w, 40)
+	var lev: Dictionary = a.understrike_floors[0].vehicles[0]
+	n.do_cmd(w, 0, n._cmd("network13_connect", a, {"portal_id": int(a.portal), "to_portal_id": int(c.portal), "vehicle_id": int(lev.id)}))
+	var link := func(): return w.sys_state.network13.links.get(int(w.sys_state.network13.portals[int(a.portal)].link), {})
+	check_eq(String(link.call().get("state", "")), "boring", "fixture: the new link is being bored")
+	n._run(w, 6000, func(): return not w.sys_state.network13.trips.has(int(heading.get("tid", -1))) or String(link.call().get("state", "")) != "boring")
+	check(not w.sys_state.network13.trips.has(int(heading.get("tid", -1))), "the trip has ended")
+	check_eq(String(link.call().get("state", "")), "boring", "while the borer still works")
+
+
+## s2-dbg51 (mutant Mfinal): on a carrier's last tiles to the eye an idle vehicle comes to rest on them: it is sent out of the lane, the carrier goes in.
+func test_dbg51_an_idle_vehicle_on_the_last_tiles_of_a_carrier_makes_way() -> void:
+	for def in [preload("res://sim/systems/freight13.gd").CARRIER, "ifv"]:
+		var f := _halls(8)
+		if not check(not f.is_empty(), "fixture"):
+			return
+		var w: SimWorld = f.w
+		var b1: Dictionary = f.a.understrike_floors[0]
+		var c := Understrike.park_practice_vehicle(w, f.a, b1, def)
+		var idle := Understrike.park_practice_vehicle(w, f.a, f.a.understrike_floors[1], "a_old_tank")
+		w.step()
+		if not check(_set_off(w, {"v": c, "from": f.a, "to": f.b}), "fixture: it sets off"):
+			return
+		var put := -1
+		for i in 3000:
+			w.step()
+			var t := Network13Trip(w, int(c.id))
+			if t.is_empty() or t.has("entered") or String(t.phase) == "in_link":
+				break
+			if put < 0 and String(t.get("stage", "")) == "final" and Trips13._moving(c):
+				put = i
+				_put(f.a, idle, b1, Links13.eye(w, int(f.pa)), PI * 0.5)
+		var trip := Network13Trip(w, int(c.id))
+		check(put >= 0, "%s: fixture: put on its last tiles" % def)
+		check(trip.has("entered") or String(trip.get("phase", "")) == "in_link", "%s: it goes into the link (%s)" % [def, str([trip.get("phase"), trip.get("stage"), trip.get("reason")])])

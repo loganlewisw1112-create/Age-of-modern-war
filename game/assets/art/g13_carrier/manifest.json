@@ -813,6 +813,7 @@
           "sheet": "main"
         }
       },
+      "damage": "units/damage/damage.json",
       "deck_anchor": {
         "kneel": [
           [

@@ -1001,3 +1001,299 @@ func test_b200_turn_back_is_continuous_tick_by_tick() -> void:
 	check_eq(doors.map(func(d): return d.frame), _dk_door_names(step, true) + ["ramp_a_3", "ramp_a_2", "ramp_a_1", "ramp_a_0", "towers_3", "towers_2", "towers_1", "towers_0"],
 		"the turn-back unload opens towers then ramp with the goods aboard (B-203, step %d) and closes ramp then towers before the rise" % step)
 	check(doors.all(func(d): return int(d.ticks) >= 3 and int(d.ticks) <= 4), "B-203: each turn-back door frame is held 3 or 4 ticks: %s" % str(doors.map(func(d): return d.ticks)))
+
+
+# ---------------------------------------------------------------- B-330: a damaged carrier
+const HT_LEVELS := {"light": 0.40, "heavy": 0.15}
+
+
+func _ht_unit(frac: float) -> Dictionary:
+	return {"id": 7, "def": "a_g13_carrier", "hp": 1000.0 * frac, "max_hp": 1000.0}
+
+
+func _ht_cell(img: Image, col: int, row: int) -> Image:
+	var e := FFV.carrier_entry()
+	return img.get_region(Rect2i(col * int(e.fw), row * int(e.fh), int(e.fw), int(e.fh)))
+
+
+## The lowest row of a cell with 12 solid pixels: where its tyres stand (the shadow is never solid; the approved model's torn-off battery box hangs
+## below the tyres of a heavily damaged one and is 7 px wide).
+func _ht_foot(img: Image) -> int:
+	for y in range(img.get_height() - 1, -1, -1):
+		var n := 0
+		for x in img.get_width():
+			n += int(img.get_pixel(x, y).a > 0.99)
+		if n >= 12:
+			return y
+	return -1
+
+
+func test_b330_levels_are_the_g12_limits_and_only_for_a_carrier() -> void:
+	for p in [[1.0, 0], [0.5, 0], [0.499, 1], [0.25, 1], [0.249, 2], [0.01, 2]]:
+		check_eq(FFV.hurt_level(_ht_unit(p[0])), p[1], "hp %s" % str(p[0]))
+	check_eq(FFV.hurt_level({"id": 1, "def": "ifv", "hp": 1.0, "max_hp": 100.0}), 0, "another vehicle is left alone")
+	check_eq(FFV.hurt_frame("", _ht_unit(0.1)), "", "no deck frame stays none: the body is drawn")
+	check_eq(FFV.hurt_frame("kneel_2", _ht_unit(1.0)), "kneel_2", "a repaired carrier: the whole frame")
+
+
+func test_b330_approved_poses_are_the_approved_pictures_to_the_pixel() -> void:
+	var e := FFV.carrier_entry()
+	var st: Array = e.sheets.states.frames
+	var main := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/g13_carrier/" + String(e.file)))
+	for row in 8:
+		var idle := _ht_cell(main, 0, row)
+		check(FFV.hurt_cell(idle, null, "idle", "light", row, 1), "row %d: idle has its light layer" % row)
+		check(idle.get_data() == _ht_cell(FFV.carrier_states(), st.find("damaged_light"), row).get_data(), "row %d: idle + layer = damaged_light, 0 px differ" % row)
+		var goods := _ht_cell(FFV.carrier_states(), st.find("goods_travel"), row)
+		FFV.hurt_cell(goods, null, "goods_travel", "light", row, 1)
+		check(goods.get_data() == _ht_cell(FFV.carrier_states(), st.find("damaged_light_goods"), row).get_data(), "row %d: goods_travel + layer = damaged_light_goods, 0 px differ" % row)
+
+
+func test_b330_every_deck_frame_has_both_levels_in_all_facings() -> void:
+	var clips: Dictionary = FFV.carrier_entry().clips
+	var frames := {"goods_travel": true}
+	for c in clips:
+		if String(c).begins_with("kneel") or String(c).begins_with("rise") or String(c).begins_with("towers_") or String(c).begins_with("ramp_a_") or c == "pallets":
+			for n in clips[c].frames:
+				frames[n] = true
+	check_eq(frames.size(), 91, "every frame deck_frame can name")
+	var st: Array = FFV.carrier_entry().sheets.states.frames
+	var bad: Array = []
+	var least := {"light": 1 << 30, "heavy": 1 << 30}
+	for level in HT_LEVELS:
+		for row in 8:
+			for f in frames:
+				var whole := _ht_cell(FFV.carrier_states(), st.find(f), row)
+				var hurt := whole.duplicate() as Image
+				if not FFV.hurt_cell(hurt, null, f, level, row, 1):
+					bad.append("%s %s %d missing" % [f, level, row])
+					continue
+				var a := whole.get_data().to_int32_array()
+				var b := hurt.get_data().to_int32_array()
+				var n := 0
+				for i in a.size():
+					if a[i] != b[i]:
+						n += 1
+				least[level] = mini(least[level], n)
+				if f in ["kneel_3", "goods_travel"] and absi(_ht_foot(hurt) - _ht_foot(whole)) > 3:
+					bad.append("%s %s %d stands at %d, whole at %d" % [f, level, row, _ht_foot(hurt), _ht_foot(whole)])
+	check_eq(bad, [], "all drawn, on the same ground")
+	check(least.light > 300 and least.heavy > 1000, "the damage is large enough to see: fewest pixels changed %s" % str(least))
+
+
+func _ht_pics(fires: Array) -> Array:
+	return fires.map(func(q): return (q.tex as Texture2D).get_image().get_data())
+
+
+func test_b330_smoke_moves_only_when_heavy() -> void:
+	for row in 8:
+		check(FFV.hurt_fires(_ht_unit(1.0), "", row, 0.0).is_empty() and FFV.hurt_fires(_ht_unit(0.4), "", row, 0.0).is_empty(), "row %d: none whole or light" % row)
+		var pics: Array = []
+		for i in 6:
+			var f := FFV.hurt_fires(_ht_unit(0.15), "", row, (float(i) + 0.5) / FFV.HURT_HZ)
+			if not check_eq(f.size(), 2, "row %d: heavy smokes from the battery bay and the deck" % row):
+				return
+			pics.append(_ht_pics(f))
+		for i in 6:
+			check(pics[i][0] != pics[(i + 1) % 6][0] and pics[i][1] != pics[(i + 1) % 6][1], "row %d: smoke picture %d is not the next one" % [row, i])
+	check_eq(FFV.hurt_fires(_ht_unit(0.15), "pallets_3~heavy", 2, 0.0).size(), 2, "three pallet rows leave the deck fire open")
+	check_eq(FFV.hurt_fires(_ht_unit(0.15), "pallets_4~heavy", 2, 0.0).size(), 1, "goods on the fire: no flames through them")
+	var aboard := _ht_unit(0.15)
+	aboard["cargo"] = {"vehicle": {"id": 9, "def": "ifv"}}
+	check_eq(FFV.hurt_fires(aboard, "", 2, 0.0).size(), 1, "nor through a vehicle aboard")
+
+
+## No plume is cut: every smoke picture holds all of what the approved model's smoke draws (the exporter's own _smoke on a canvas with room to spare), and
+## picture 0 of the two fires together is the approved smoke.
+func test_b330_no_smoke_is_cut_at_its_cell() -> void:
+	var X = load("res://tools/art/g13_carrier_sprites.gd")
+	var e := FFV.carrier_entry()
+	var sm: Dictionary = FFV.hurt_entry().smoke
+	var n := int(sm.frames)
+	var cell := Rect2i(int(sm.cell[0]), int(sm.cell[1]), int(sm.cell[2]), int(sm.cell[3]))
+	var sheet := ArtCatalog.decode(FFV.HURT_DIR + String(sm.file))
+	check_eq(sheet.get_size(), Vector2i(cell.size.x * n * 2, cell.size.y * 8), "two fires of %d pictures, 8 facings" % n)
+	var off := Vector2i(int(X.PIV.x) - int(e.pivot[0]), int(X.PIV.y) - int(e.pivot[1]))
+	var bad: Array = []
+	for row in 8:
+		var T: Dictionary = X.M.pose(X.PIV, row * PI / 4.0)
+		for s in 2:
+			for f in n:
+				var big := Image.create(X.W, X.HH, false, Image.FORMAT_RGBA8)
+				X._smoke(big, T, s, float(f) / n)
+				var want := Rect2i(cell.position + off, cell.size)
+				var got := sheet.get_region(Rect2i(Vector2i(s * n + f, row) * cell.size, cell.size))
+				if not want.encloses(big.get_used_rect()) or X._px_diff(big.get_region(want), got) != 0:
+					bad.append([row, s, f])
+		var both := Image.create(X.W, X.HH, false, Image.FORMAT_RGBA8)
+		X._smoke(both, T, 0, 0.0)
+		X._smoke(both, T, 1, 0.0)
+		var approved := Image.create(X.W, X.HH, false, Image.FORMAT_RGBA8)
+		X.K.smoke_layer(approved, T, {"dmg": 2})
+		check_eq(X._px_diff(both, approved), 0, "row %d: picture 0 is the approved smoke" % row)
+	check_eq(bad, [], "whole plumes")
+
+
+## At a tunnel mouth (b330.review2): a fire out in the room smokes whole over the arch, one behind the wall only through the opening, and nothing switches.
+## b330.review3: the plume of a fire on the far side is not drawn at the ring at all; on the open floor it is.
+func test_b330_portal_smoke_is_whole_in_the_room_and_goes_with_its_fire_behind_the_wall() -> void:
+	var far_rows: Array = []
+	for i in 8:
+		var fires := FFV.fire_pics(i, 0.0, 0, true)
+		if not check_eq(fires.size(), 2, "row %d: two fires" % i):
+			continue
+		if bool(fires[0].far):
+			far_rows.append(i)
+		check(not bool(fires[1].far), "row %d: the deck fire is seen" % i)
+		check_eq(FFV.fire_plan(fires, Vector2.ZERO, Vector2(185, 148), Color.WHITE).map(func(q): return q.tex), fires.map(func(q): return q.tex), "row %d: both plumes on the open floor" % i)
+	check_eq(far_rows, [0, 1, 5, 6, 7], "where the blown bay is on the far side")
+	for zone in ["n", "w"]:
+		for i in 8:
+			var facing := float(i) * PI / 4.0
+			var fires := FFV.fire_pics(i, 0.0, 0, true)
+			for f in fires:
+				var last := 1.0
+				for step in 60:
+					var along := 7.0 - step * 0.1
+					var ring := {"zone": zone, "plane": 5.0, "cell": Vector2(5.0, along) if zone == "n" else Vector2(along, 5.0)}
+					var plan := FFV.fire_plan(fires, Vector2.ZERO, Vector2(185, 148), Color.WHITE, ring, facing)
+					var share := 0.0
+					var sum := 0.0
+					for q in plan:
+						if q.tex == f.tex:
+							sum += (q.mod as Color).a
+							share += 0.0 if q.cut else (q.mod as Color).a
+					if bool(f.far):
+						check_eq(sum, 0.0, "%s %d at %.1f: no far-side plume at the ring" % [zone, i, along])
+						continue
+					var ahead := Vector2.from_angle(facing) * float(f.f) / 4.0
+					var at := along + (ahead.y if zone == "n" else ahead.x)
+					check(absf(sum - 1.0) < 0.001, "one plume, never doubled or thinned")
+					if at >= 5.0:
+						check_eq(share, 1.0, "%s %d at %.1f: fire in the room, plume whole" % [zone, i, at])
+					if at <= 5.0 - FFV.PortalView13.OUT_FADE - 0.001:
+						check_eq(share, 0.0, "%s %d at %.1f: fire behind the wall, plume in the opening only" % [zone, i, at])
+					check(share <= last + 0.001 and last - share <= 0.26, "%s %d: it goes evenly" % [zone, i])
+					last = share
+
+
+## What the bunker view itself draws (unit_pictures, _deck13): standing, driving and turning in 8 facings, at both picture sizes, then through a real kneel.
+func test_b330_the_view_draws_the_damage_in_every_state_and_repair_takes_it_off() -> void:
+	var w := make_world({"network13": true})
+	var s := _dk_job(w)
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var u: Dictionary = s.carrier
+	var v := _view(w, w.entities[int(s.ship.from)])
+	v.mv = {"_world": w}
+	var full := float(u.max_hp)
+	var was_hd := ArtCatalog.hd_on
+	for hd in [true, false]:
+		ArtCatalog.hd_on = hd
+		for i in 8:
+			for moving in [false, true]:
+				var slot := {"unit": u, "cell": Vector2(5, 5), "facing": float(i) * PI / 4.0, "side": 0, "moving": moving}
+				var seen: Array = []
+				for frac in [1.0, 0.40, 0.15, 1.0]:
+					u.hp = full * frac
+					var p: Dictionary = v.unit_pictures(slot)
+					seen.append(p.sprite.texture)
+					check_eq(p.at, v.unit_pictures(slot).at, "same place")
+				var what := "hd %s facing %d moving %s" % [hd, i, moving]
+				check(seen[1] != seen[0] and seen[2] != seen[0] and seen[1] != seen[2], what + ": light and heavy are their own pictures")
+				check(seen[3] == seen[0], what + ": repaired, the whole picture again")
+				check(seen[1].get_size() == seen[0].get_size() and seen[2].get_size() == seen[0].get_size(), what + ": same size, so no jump")
+	ArtCatalog.hd_on = was_hd
+	var stages := {}
+	for i in 3000:
+		w.step()
+		var t: Dictionary = w.sys_state.network13.trips.get(int(s.ship.trip), {})
+		if t.is_empty() or String(t.phase) == "in_link":
+			break
+		var slot := {"unit": u, "cell": Vector2(5, 5), "facing": 0.0, "side": 0}
+		var pics := {"flip": false}
+		u.hp = full
+		var whole: String = v._deck13(slot, pics)
+		for level in HT_LEVELS:
+			u.hp = full * HT_LEVELS[level]
+			var want := "" if whole == "" else "%s~%s" % [whole, level]
+			if v._deck13(slot, pics) != want:
+				check(false, "tick %d: %s drawn as %s" % [w.tick, whole, v._deck13(slot, pics)])
+				v.free()
+				return
+			if whole != "" and FFV.state_pic(want, 0) == FFV.state_pic(whole, 0):
+				check(false, "%s is the whole picture" % want)
+		u.hp = full
+		if t.has("kneel"):
+			stages[String(t.kneel.stage)] = whole
+	check(stages.has("kneel") and stages.has("work") and stages.has("rise"), "walked kneel, work and rise: %s" % str(stages))
+	v.free()
+
+
+func test_b330_the_layer_is_in_the_manifest_with_all_its_files() -> void:
+	check_eq(FFV.carrier_entry().get("damage", ""), "units/damage/damage.json", "the manifest names the layer")
+	var h := FFV.hurt_entry()
+	check_eq((h.get("frames", []) as Array).size(), 104, "13 body frames and 91 deck frames")
+	for level in HT_LEVELS:
+		for row in 8:
+			for k in ["", "@2x"]:
+				var f := "res://assets/art/g13_carrier/" + String(h.file).replace("<level>", level).replace("<row>", str(row)).replace("<k>", k)
+				check(FileAccess.file_exists(f), f)
+
+
+## The approved bent ramp's full travel per facing: the longest path one edge of its outline goes from shut to down, px (its model sampled every 5 percent; the
+## exporter's log prints the same numbers).
+const HT_RAMP_TRAVEL := [12, 18, 22, 26, 15, 11, 24, 24]
+
+
+## A damaged carrier keeps the whole one's motion in every clip the game plays: no edge of its outline steps further than the whole one's largest step
+## between the same two frames plus 1 px (b330.review). The heavy level's approved bent ramp swings wider than the whole one, so it has its own limit: a third
+## of its full travel in that facing, plus 1 px (three steps; b330.review2).
+func test_b330_nothing_jumps_from_frame_to_frame() -> void:
+	var e := FFV.carrier_entry()
+	var clips: Dictionary = e.clips
+	var main := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/g13_carrier/" + String(e.file)))
+	var runs := {"move12": clips.move12.frames + [clips.move12.frames[0]], "idle12": clips.idle12.frames}
+	for c in clips:
+		if String(c).begins_with("kneel") or String(c).begins_with("towers_down") or String(c).begins_with("ramp_a_down") or c == "pallets":   # the rest are these backwards
+			runs[c] = clips[c].frames
+	check_eq(runs.size(), 24, "the clips the game plays")
+	var bad: Array = []
+	for level in HT_LEVELS:
+		for row in 8:
+			for c in runs:
+				var last: Array = []
+				for f in runs[c]:
+					var in_main: bool = (e.frames as Array).has(f)
+					var whole := _ht_cell(main if in_main else FFV.carrier_states(), ((e.frames if in_main else e.sheets.states.frames) as Array).find(f), row)
+					var hurt := whole.duplicate() as Image
+					FFV.hurt_cell(hurt, null, f, level, row, 1)
+					var now := [_ht_edges(whole), _ht_edges(hurt)]
+					if not last.is_empty():
+						var limit := float(_ht_step(last[0], now[0]) + 1)
+						if level == "heavy" and String(c).begins_with("ramp_"):
+							limit = HT_RAMP_TRAVEL[row] / 3.0 + 1.0
+						if _ht_step(last[1], now[1]) > limit:
+							bad.append("%s %s row %d at %s: %d px, limit %.2f" % [level, c, row, f, _ht_step(last[1], now[1]), limit])
+					last = now
+	check(bad.is_empty(), "no jump (%d): %s" % [bad.size(), str(bad.slice(0, 6))])
+
+
+func _ht_edges(img: Image) -> Array:
+	var r := img.get_used_rect()
+	return [r.position.x, r.position.y, r.end.x, r.end.y]
+
+
+func _ht_step(a: Array, b: Array) -> int:
+	var n := 0
+	for i in 4:
+		n = maxi(n, absi(int(b[i]) - int(a[i])))
+	return n
+
+
+## The bent ramp is the approved one at both ends of its travel: shut and down it is the picture the approved model gives, to the pixel.
+func test_b330_heavy_ramp_ends_are_the_approved_ramp() -> void:
+	var X = load("res://tools/art/g13_carrier_sprites.gd")
+	for row in 8:
+		var u: Array = X.HURT_RAMP[row]
+		check(u.size() == 4 and u[0] == 0.0 and u[3] == 1.0 and u[1] > 0.0 and u[2] > u[1] and u[2] < 1.0, "row %d: shut, two steps, fully down %s" % [row, str(u)])

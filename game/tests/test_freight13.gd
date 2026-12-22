@@ -11,6 +11,7 @@ const Links13 = preload("res://sim/systems/links13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Freight13 = preload("res://sim/systems/freight13.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 
 const LENGTH := 20
 const RUN := 3000   # ticks a single carrier job needs at most (fake or real)
@@ -573,6 +574,227 @@ func test_malformed_and_refused_orders() -> void:
 	check_eq(w.preview_command(_ship(a, int(b.id), "fuel", 2)), "", "Ship 2 pallets accepted")
 	check_eq(w.preview_command(_ship(a, int(a.id), "fuel", 2)), "Choose another bunker of yours as the destination.", "to itself")
 	check(not w.sys_state.network13.has("orders") and not w.sys_state.network13.has("shipments"), "refusals store nothing")
+	_cleanup()
+
+
+func _hold(w: SimWorld, e: Dictionary, unit: Dictionary, order := "hold") -> void:
+	_cmd_ok(w, {"type": "understrike_order", "issuer": 0, "building_id": int(e.id), "order": order, "bunker_unit_ids": [int(unit.id)]}, order)
+
+
+## B-335 (orch round26c): a job never takes a carrier on Hold: the order waits, names it, and starts by itself once the Hold is lifted.
+func test_b335_a_job_never_starts_a_carrier_on_hold() -> void:
+	var w := _world()
+	var bs := _bunkers(w, 2)
+	if not check_eq(bs.size(), 2, "two bunkers"):
+		return _cleanup()
+	_link(w, bs[0], bs[1])
+	var c := _carrier(w, bs[0])
+	_fill(w, bs[0], "fuel", 200)
+	_hold(w, bs[0], c)
+	var at: Vector2 = c.ufp
+	if not _cmd_ok(w, _keep(bs[1], "fuel", 100, int(bs[0].id)), "Keep 100 fuel at B from A"):
+		return _cleanup()
+	var evs := _run(w, 600)
+	var name := String(Content.unit(Freight13.CARRIER).name)
+	check_eq(_count(evs, "Network13ShipmentStarted"), 0, "no job starts")
+	check(_idle(w), "no job is stored")
+	check_eq([String((c.get("uorder", {}) as Dictionary).get("type", "")), c.ufp], ["hold", at], "it stays on Hold where it stood")
+	check_eq(String(_order(w, bs[1], "fuel").get("plan", "?")), "Waiting: the %s is on Hold. Take it off Hold." % name, "the order says which carrier it waits for")
+	check_eq(w.preview_command(_ship(bs[0], int(bs[1].id), "fuel", 1)), "No free carrier in %s: the %s is on Hold. Take it off Hold." % [_nm(w, bs[0]), name], "Ship says it too")
+	_hold(w, bs[0], c, "stop")
+	evs = _run(w, RUN, func(): return _st(w, bs[1], "fuel") >= 100 and _idle(w))
+	check_eq(_count(evs, "Network13ShipmentStarted"), 1, "off Hold: the job starts by itself")
+	check_eq(_st(w, bs[1], "fuel"), 100, "delivered")
+	check_eq(first_error, "", "invariant L on every tick")
+	_cleanup()
+
+
+## B-335: with another free carrier the job takes that one, and the one on Hold stands.
+func test_b335_a_job_takes_another_carrier_than_the_one_on_hold() -> void:
+	var w := _world()
+	var bs := _bunkers(w, 2)
+	if not check_eq(bs.size(), 2, "two bunkers"):
+		return _cleanup()
+	_link(w, bs[0], bs[1])
+	var c := _carrier(w, bs[0])
+	var d := _carrier(w, bs[0])
+	check(int(c.id) < int(d.id), "without the Hold the job would take the first")
+	_fill(w, bs[0], "fuel", 200)
+	_hold(w, bs[0], c)
+	var at: Vector2 = c.ufp
+	_cmd_ok(w, _ship(bs[0], int(bs[1].id), "fuel", 2), "ship 2 pallets")
+	var ships: Dictionary = w.sys_state.network13.get("shipments", {})
+	check_eq(ships.values().map(func(s): return int(s.carrier)), [int(d.id)], "the other carrier takes the job")
+	_run(w, RUN, func(): return _idle(w))
+	check_eq(_st(w, bs[1], "fuel"), 50, "delivered")
+	check_eq([String((c.get("uorder", {}) as Dictionary).get("type", "")), c.ufp], ["hold", at], "the one on Hold never moved")
+	check_eq(first_error, "", "invariant L on every tick")
+	_cleanup()
+
+
+## B-336 (orch round26d): a Hold given in the middle of a job: the carrier stops at the next safe stop (never in the ring or a link), the job waits, both its
+## lines say so, and it goes on by itself once the Hold is lifted. `when`: where the carrier is when the player presses Hold.
+func _hold_mid_job(when: String) -> void:
+	var w := _world()
+	var bs := _bunkers(w, 2)
+	if not check_eq(bs.size(), 2, "two bunkers"):
+		return _cleanup()
+	_link(w, bs[0], bs[1])
+	var c := _carrier(w, bs[1])   # it drives to the source first: two legs before the goods are there
+	_fill(w, bs[0], "fuel", 200)
+	if not _cmd_ok(w, _ship(bs[0], int(bs[1].id), "fuel", 2), "ship 2 pallets"):
+		return _cleanup()
+	var trip: Dictionary = SimWorld.Network13.trip_of(w, int(c.id))
+	_run(w, RUN, func(): return _at_moment(trip, c, when))
+	if not check(_at_moment(trip, c, when), "%s: fixture" % when):
+		return _cleanup()
+	if when == "between two legs":
+		_run(w, 40)   # off the eye, still on its way to the bay
+	_hold(w, _bunker_of(w, trip), c)
+	var evs := _run(w, 2500)
+	var at: Vector2 = c.get("ufp", Vector2.INF)
+	evs.append_array(_run(w, 300))
+	var line := "Waiting: the %s is on Hold. Take it off Hold." % String(Content.unit(Freight13.CARRIER).name)
+	check_eq([String((c.get("uorder", {}) as Dictionary).get("type", "")), c.get("ufp", Vector2.INF)], ["hold", at], "%s: it stands on Hold" % when)
+	check_eq(_count(evs, "Network13ShipmentFailed"), 0, "%s: the job did not fail" % when)
+	check_eq(String(trip.get("reason", "")), line, "%s: the trip's line" % when)
+	check_eq(w.sys_state.network13.get("shipments", {}).values().map(func(s): return String(s.reason)), [line], "%s: the job's line" % when)
+	var e := _bunker_of(w, trip)
+	for pid in w.sys_state.network13.portals:
+		if int(w.sys_state.network13.portals[pid].bunker) == int(e.id):
+			check(at.distance_to(SimWorld.Network13.Links13.eye(w, int(pid))) > 1.0 and not trip.has("pend"), "%s: out of the ring and off its eye (%s)" % [when, str(at)])
+	_hold(w, e, c, "stop")
+	_run(w, 2)
+	check(w.sys_state.network13.get("shipments", {}).values().all(func(s): return String(s.reason) != line), "%s: off Hold: the job's line is gone" % when)
+	evs = _run(w, RUN, func(): return _idle(w))
+	check_eq([_count(evs, "Network13ShipmentFailed"), _st(w, bs[1], "fuel")], [0, 50], "%s: off Hold it goes on by itself and delivers" % when)
+	check_eq(first_error, "", "%s: invariant L on every tick" % when)
+	_cleanup()
+
+
+## The bunker the vehicle of `trip` is in.
+func _bunker_of(w: SimWorld, trip: Dictionary) -> Dictionary:
+	return w.entities[int(trip.to) if String(trip.phase) == "to_bay" else int(w.sys_state.network13.portals[int(trip.portal)].bunker)]
+
+
+func _at_moment(trip: Dictionary, c: Dictionary, when: String) -> bool:
+	var phase := String(trip.phase)
+	match when:
+		"setting off": return phase == "to_portal" and Trips13._moving(c) and String(trip.leg13) == "source"
+		"last tiles to the ring": return phase == "to_portal" and String(trip.get("stage", "")) == "final" and Trips13._moving(c)
+		"coming out": return trip.has("emerge") and String(trip.leg13) == "source"
+		"driving to the portal": return phase == "to_portal" and Trips13._moving(c)
+		"on its way home": return phase == "to_bay" and not trip.has("pend") and Trips13._moving(c) and String(trip.leg13) == "home"
+	return phase == "to_bay" and not trip.has("pend") and Trips13._moving(c) and String(trip.leg13) == "source"   # between two legs
+
+
+func test_b336_a_hold_between_two_legs() -> void:
+	_hold_mid_job("between two legs")
+
+
+func test_b336_a_hold_while_setting_off() -> void:
+	_hold_mid_job("setting off")
+
+
+func test_b336_a_hold_at_the_ring_waits_for_a_safe_stop() -> void:
+	for when in ["last tiles to the ring", "coming out"]:
+		_hold_mid_job(when)
+
+
+## A job of 2 pallets from bunker A to B with its carrier on floor `fi` of A, run to the moment `when`: {w, a, b, c, trip}, {} when it never comes.
+func _job_at(when: String, fi := 0) -> Dictionary:
+	var w := _world()
+	var bs := _bunkers(w, 2)
+	if not check_eq(bs.size(), 2, "two bunkers"):
+		return {}
+	_link(w, bs[0], bs[1])
+	var c := Understrike.park_practice_vehicle(w, bs[0], bs[0].understrike_floors[fi], Freight13.CARRIER)
+	_fill(w, bs[0], "fuel", 200)
+	if not _cmd_ok(w, _ship(bs[0], int(bs[1].id), "fuel", 2), "ship 2 pallets"):
+		return {}
+	var trip: Dictionary = SimWorld.Network13.trip_of(w, int(c.id))
+	var there := func(): return Floor11.in_cabin(bs[0], int(c.id)) if when == "in the lift" else _at_moment(trip, c, when)
+	_run(w, RUN, there)
+	if not check(there.call(), "%s: fixture" % when):
+		return {}
+	return {"w": w, "a": bs[0], "b": bs[1], "c": c, "trip": trip}
+
+
+## B-336: on its way home the job has nothing left to wait for: it ends, and the carrier stays on Hold.
+func test_b336_a_hold_on_the_way_home_ends_the_job() -> void:
+	var f := _job_at("on its way home")
+	if not f.is_empty():
+		_hold(f.w, f.a, f.c)
+		_run(f.w, 5)
+		check(_idle(f.w) and SimWorld.Network13.trip_of(f.w, int(f.c.id)).is_empty(), "the job is over")
+		check(Trips13.on_hold(f.c), "the carrier stands on Hold")
+		check_eq(_st(f.w, f.b, "fuel"), 50, "delivered")
+	_cleanup()
+
+
+## B-336: a Hold in the ring waits for the next stop; a newer order before that takes it back.
+func test_b336_a_stop_takes_back_a_hold_given_in_the_ring() -> void:
+	var f := _job_at("last tiles to the ring")
+	if not f.is_empty():
+		_hold(f.w, f.a, f.c)
+		_run(f.w, 2)
+		check(f.trip.has(Trips13.HOLD_LATER) and Trips13._moving(f.c), "fixture: it drives on, the Hold is kept for later")
+		_hold(f.w, f.a, f.c, "hold")
+		_run(f.w, 1)
+		check(f.trip.has(Trips13.HOLD_LATER), "the same Hold again changes nothing")
+		Trips13.player_command(f.w, {"type": "understrike_order", "issuer": 0, "building_id": int(f.a.id), "order": "stop", "bunker_unit_ids": [int(f.c.id)]})
+		check(not f.trip.has(Trips13.HOLD_LATER), "a Stop takes it back")
+		_run(f.w, RUN, func(): return _idle(f.w))
+		check_eq([_st(f.w, f.b, "fuel"), Trips13.on_hold(f.c)], [50, false], "the job ends, nothing holds")
+	_cleanup()
+
+
+## B-336: Hold and Stop while the carrier rides the lift: it goes on once the lift has set it down.
+func test_b336_hold_and_stop_in_the_lift() -> void:
+	var f := _job_at("in the lift", 1)
+	if not f.is_empty():
+		_hold(f.w, f.a, f.c)
+		_run(f.w, 2)
+		check_eq(String(f.trip.reason), Trips13.WAIT_HOLD % String(Content.unit(Freight13.CARRIER).name), "it waits for the player")
+		_hold(f.w, f.a, f.c, "stop")
+		var early := 0
+		var rode := 0
+		while Floor11.in_cabin(f.a, int(f.c.id)) and rode < 1000:
+			_run(f.w, 1)
+			rode += 1
+			early += int(Floor11.in_cabin(f.a, int(f.c.id)) and not bool(f.trip.get("queued", false)))
+		check(rode > 2 * Trips13.HALL_RECHECK, "fixture: some looks in the cabin (%d ticks)" % rode)
+		check_eq(early, 0, "it sets off only when it is out of the cabin")
+		var evs := _run(f.w, RUN, func(): return _idle(f.w))
+		check_eq([evs.filter(func(ev): return String(ev.type) == "Network13ShipmentFailed").map(func(ev): return ev.reason), _st(f.w, f.b, "fuel")], [[], 50], "delivered")
+		check_eq(first_error, "", "invariant L on every tick")
+	_cleanup()
+
+
+## B-336: for the others a job's carrier on Hold is a vehicle on Hold: named as parked, never "goes first", and nobody waits for it to go.
+func test_b336_the_others_name_a_carrier_on_hold() -> void:
+	var f := _job_at("driving to the portal")
+	if not f.is_empty():
+		var w: SimWorld = f.w
+		var c: Dictionary = f.c
+		var trip: Dictionary = f.trip
+		var name := String(Content.unit(Freight13.CARRIER).name)
+		var trips: Dictionary = w.sys_state.network13.trips
+		_hold(w, f.a, c)
+		_run(w, 2)
+		check(Trips13.on_hold(c) and bool(trip.get("queued", false)), "fixture: held")
+		check(not Trips13._queued(w, c), "it is not one that goes when its turn comes")
+		check_eq(Trips13._hull_words(w, c, false, Trips13.WAIT_PORTAL_TAIL), "Waiting: a parked %s%s" % [name, Trips13.WAIT_PORTAL_TAIL], "named as parked")
+		c.ufp = Trips13.approach_point(w, int(trip.portal), c)
+		var other := {"id": -7, "def": "ifv", "ufp": Vector2(-99, -99)}
+		check_eq(String(Trips13._lane_scan(w, f.a.understrike_floors[0], int(trip.portal), other).busy), "Waiting: a parked %s%s" % [name, Trips13.LANE_HOLD_TAIL], "in the lane too")
+		trips[999] = {"id": 999, "phase": "to_portal", "portal": int(trip.portal), "unit_id": -5, "hull13": int(c.id)}
+		var gave := [Trips13._yields(w, {Trips13.YIELD: int(trip.id)}), Trips13._yields(w, {Trips13.YIELD: 999})]
+		trip[Trips13.YIELD] = 999
+		var waits: int = Trips13._waits_for(w, trip)
+		c.uorder = {}
+		check_eq([gave, waits], [[false, false], -1], "nobody lets it go first, and it waits for no trip")
+		check_eq([Trips13._yields(w, {Trips13.YIELD: int(trip.id)}), Trips13._yields(w, {Trips13.YIELD: 999}), Trips13._waits_for(w, trip)], [true, true, 999], "fixture: off Hold they do")
 	_cleanup()
 
 

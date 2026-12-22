@@ -588,6 +588,41 @@ static func cut_for(zone: String, eye: Vector2, cell: Vector2, half_len: float) 
 	return {"zone": zone, "plane": plane, "cell": cell, "key_cell": eye, "lead": 0.0}
 
 
+## B-330: how much of a point `ahead` tiles in front of the middle of the vehicle cut by `ring` is out in the room: 1 in front of the wall plane, falling to 0
+## over OUT_FADE tiles behind it (so a plume does not switch from whole to cut in one picture).
+const OUT_FADE := 0.4
+static func out_share(ring: Dictionary, facing: float, ahead: float) -> float:
+	var at := (ring.cell as Vector2) + Vector2.from_angle(facing) * ahead
+	return clampf(1.0 - (float(ring.plane) - (at.x if String(ring.zone) == "w" else at.y)) / OUT_FADE, 0.0, 1.0)
+
+
+## B-334: a straight line (a chain from a carrier's deck to its load) cut and darkened like the picture whose ring_pieces are `pieces`: [[from, to, light]].
+static func line_pieces(pieces: Array, a: Vector2, b: Vector2) -> Array:
+	var out: Array = []
+	for pc in pieces:
+		var pts: PackedVector2Array = pc.pts
+		var sg := 1.0 if _signed_area(pts) >= 0.0 else -1.0
+		var t0 := 0.0
+		var t1 := 1.0
+		for k in pts.size():
+			var h := _inner(pts[k], pts[(k + 1) % pts.size()], sg)
+			var da: float = h[0] * a.x + h[1] * a.y + h[2]
+			var db: float = h[0] * b.x + h[1] * b.y + h[2]
+			if da < 0.0 and db < 0.0:
+				t1 = -1.0
+				break
+			if da < 0.0:
+				t0 = maxf(t0, da / (da - db))
+			elif db < 0.0:
+				t1 = minf(t1, da / (da - db))
+		if t1 - t0 > 0.0001:
+			var light := Color(0, 0, 0, 0)
+			for c in pc.cols:
+				light += (c as Color) / float(pc.cols.size())
+			out.append([a.lerp(b, t0), a.lerp(b, t1), light])
+	return out
+
+
 ## `from` turned toward `to` by at most `step` radians (the shorter way round).
 static func turn_toward(from: float, to: float, step: float) -> float:
 	var d := angle_difference(from, to)

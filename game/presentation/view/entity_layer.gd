@@ -1047,6 +1047,24 @@ func _b8_zzz(sp: Vector2, t: float, id: int) -> void:
 		_push(1, sp.y + 2.0, int(_b8z[0]), r, sp + Vector2(3.0 + ph * 7.0 + float(k), -22.0 - ph * 14.0), r.size * sc, Color(1, 1, 1, 1.0 - ph * 0.75))
 
 
+## B-333: the damaged carrier just written at index ii: its body picture becomes the same frame with the damage layer on it, and a heavily damaged one gets its
+## moving fires over it (nothing the surface draws stands on its deck, so the deck fire always burns).
+func _hurt13(ii: int, dname: String, fi: int, row: int, share: float, use_hd: bool, team: Color, layer: int, ky: float, sp: Vector2, id: int, t: float, mod: Color) -> void:
+	var lvl: int = BatchArt.FFV.hurt_at(share)
+	var srow := ArtCatalog.unit_sheet_row(row, 8)
+	if not art.resolve_hurt(dname, fi, srow, lvl, use_hd, team):
+		return
+	_page[ii] = art.out_page
+	_src[ii] = art.out_src.position
+	_size[ii] = art.out_src.size
+	_dst[ii] = sp + art.out_off
+	_dsz[ii] = art.out_src.size
+	if lvl == 2:
+		for q in BatchArt.FFV.fire_pics(srow, t, id, true):
+			art.resolve_fire(dname, q)
+			_push(layer, ky, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, mod)
+
+
 func _push(layer: int, y: float, page: int, src: Rect2, dst: Vector2, dsz: Vector2, mod: Color) -> void:
 	var i := _n
 	if i >= _page.size():
@@ -2122,6 +2140,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 			_size[ii] = fsz
 		_mod[ii] = mod6
 		_n = ii + 1
+		if i < hp_a.size() and hp_a[i] < 0.5 and art.hurt_defs.has(dname):   # B-333: a damaged carrier
+			_hurt13(ii, dname, fi, row, hp_a[i], c.size() > 44 and int(c[44]) > 1, _team.get(ow, neutral), layer, float(ky), sp, id, t, mod6)
 		if use_sw and (mcls > 0 or (mcls == 0 and _sw65)) and not is_same(_sw_reg.get(id), c):   # G7.1 SWARMNAT71: plain from the next frame on?
 			_sw_reg_unit(id, c, def_a[i], ow, mcls, v61, dname, defs[def_a[i]])
 		if use_rc and _rc_k[i] == 0:   # G7.1 PERFDRAW71-8: first full draw of this unit in this snapshot: record it?
@@ -2640,6 +2660,8 @@ func _draw_body() -> void:
 		if pi >= BatchArt.HD_BASE:
 			if pi - BatchArt.HD_BASE < hdt.size() and hdt[pi - BatchArt.HD_BASE] != null:
 				draw_texture_rect_region(hdt[pi - BatchArt.HD_BASE], Rect2(_dst[i], _dsz[i]), Rect2(_src[i] * BatchArt.HD_K, _size[i] * BatchArt.HD_K), _mod[i])
+			elif pi >= BatchArt.HURT_BASE:   # B-333: one whole picture
+				draw_texture_rect(art.hurt_tex[pi - BatchArt.HURT_BASE], Rect2(_dst[i], _dsz[i]), false, _mod[i])
 			continue
 		draw_texture_rect_region(texs[pi], Rect2(_dst[i], _dsz[i]), Rect2(_src[i], _size[i]), _mod[i])
 	for b in _badges:

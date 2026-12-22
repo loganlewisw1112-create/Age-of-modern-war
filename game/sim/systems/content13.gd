@@ -86,9 +86,11 @@ const UNITS_PATH := "res://content13/units13.json"
 const PRODUCTION_PATH := "res://content13/production13.json"
 const CARRIER := "a_g13_carrier"
 
-static var _units_cache := {}
-static var _prod_cache := {}
-static var _unlocks_cache := {}
+## B-328 (orch round26b): filled whole when this script loads, before any match has a sim thread, and never written again: the view and the sim read them
+## at the same time.
+static var _units_cache := _read_units()
+static var _prod_cache := (_read(PRODUCTION_PATH).get("recipes", {}) as Dictionary).duplicate(true)
+static var _unlocks_cache := (_read(PRODUCTION_PATH).get("unlocks", {}) as Dictionary).duplicate(true)
 
 
 static func _read(path: String) -> Dictionary:
@@ -100,25 +102,25 @@ static func _read(path: String) -> Dictionary:
 
 ## G13 unit definitions (res://content13/units13.json, keys starting "_" are notes).
 static func units() -> Dictionary:
-	if _units_cache.is_empty():
-		var raw := _read(UNITS_PATH)
-		for k in raw:
-			if not String(k).begins_with("_"):
-				_units_cache[k] = raw[k]
 	return _units_cache
+
+
+static func _read_units() -> Dictionary:
+	var out := {}
+	var raw := _read(UNITS_PATH)
+	for k in raw:
+		if not String(k).begins_with("_"):
+			out[k] = raw[k]
+	return out
 
 
 ## G13 production rows by recipe id (the shape of content/production.json rows).
 static func recipes() -> Dictionary:
-	if _prod_cache.is_empty():
-		_prod_cache = (_read(PRODUCTION_PATH).get("recipes", {}) as Dictionary).duplicate(true)
 	return _prod_cache
 
 
 ## G13 production recipes per building def: {building def: [recipe ids]}.
 static func production() -> Dictionary:
-	if _unlocks_cache.is_empty():
-		_unlocks_cache = (_read(PRODUCTION_PATH).get("unlocks", {}) as Dictionary).duplicate(true)
 	return _unlocks_cache
 
 

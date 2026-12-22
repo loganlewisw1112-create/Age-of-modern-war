@@ -361,12 +361,17 @@ static func _tick_upgrade(w: SimWorld, entrance: Dictionary, floor: Dictionary) 
 			return
 	var parked: Array = floor.get("vehicles", [])
 	if not parked.is_empty():   # dig end (or fit end): nothing finishes while a vehicle is parked here
-		up.reason = _move_words(w, entrance, parked)
 		if w.tick % MOVE_EVERY == 0 or not up.has("moving"):
 			up.moving = true
-			_move_off(w, entrance, floor)
+			var stuck := _move_off(w, entrance, floor)
+			if stuck >= 0:
+				up.stuck13 = stuck
+			else:
+				up.erase("stuck13")
+		up.reason = _move_words(w, entrance, parked, int(up.get("stuck13", -1)))
 		return
 	up.erase("moving")
+	up.erase("stuck13")
 	if String(up.phase) == "dig":
 		up.phase = "fit"
 		up.ticks = maxi(1, int(up.total) - _dig_total(up))
@@ -384,7 +389,9 @@ static func _tick_upgrade(w: SimWorld, entrance: Dictionary, floor: Dictionary) 
 ## B-262 (orch ruling): to its own bay spot exactly (_move_spot: the bays this bunker's vehicles already ordered there, this pass's
 ## too, count as taken), never G12's group offset (apply_command puts a lone vehicle 1.2 tiles short, onto the lift landing);
 ## a floor whose free bay would stand it on the lift-landing spots is passed over.
-static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+## Returns the id of the first vehicle (not on Hold) that found no clear bay, -1 when each has one (B-326: the wait names it).
+static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> int:
+	var stuck := -1
 	var parked: Array = (floor.get("vehicles", []) as Array).duplicate()
 	parked.sort_custom(func(a, b): return int(a.id) < int(b.id))
 	for unit in parked:
@@ -393,6 +400,7 @@ static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> v
 			continue
 		if SimWorld.Network13.Trips13.on_hold(unit):
 			continue   # s2-dbg42 (orch round24.hold): a vehicle on Hold is never moved by G13
+		var sent := false
 		for dest in entrance.understrike_floors:
 			if dest == floor or _free_bays(entrance, dest) <= 0:
 				continue
@@ -405,9 +413,12 @@ static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> v
 				Floor11.apply_order(w, cmd)   # dbg41: a sim order, not a player command
 				unit.erase(SimWorld.Network13.Trips13.PARK_WHY)   # it is given a spot (as Trips13._park_mark); no park lock, no passenger touched
 				if unit.has("uorder"):
-					unit.uorder.target = spot   # B-262: the bay itself, not the group offset
-					unit.uorder[SimWorld.Network13.Trips13.PARK_KEY] = true   # B-304 (orch round22): checked again once it is on that floor
+					unit.uorder[SimWorld.Network13.Trips13.PARK_KEY] = true   # its target is the bay itself (B-262): one vehicle gets no group offset (B-311); B-304 (orch round22): checked again once it is on that floor
+				sent = true
 				break
+		if not sent and stuck < 0:
+			stuck = int(unit.id)
+	return stuck
 
 
 ## B-262: where `unit` parks on `dest` when moved off a floor in fit-out: the centre of the first run of free bays its size needs (_held:
@@ -570,7 +581,12 @@ static func _run_spot(points: Array, b: int, size: int) -> Vector2:
 
 ## The fit-out's wait line while vehicles are still parked on its floor. B-262 (orch ruling): a carrier moved off that waits in the lift
 ## cabin because a parked hull covers every landing spot on its new floor says so, naming the vehicle.
-static func _move_words(w: SimWorld, entrance: Dictionary, parked: Array) -> String:
+## B-326 (orch round26): a vehicle on Hold is never moved off (round24): the line names it first, since only the player can end that wait; it goes on by
+## itself once the vehicle is off Hold or gone. A vehicle no bay on another floor is clear for (up.stuck13, _move_off) is named too.
+static func _move_words(w: SimWorld, entrance: Dictionary, parked: Array, stuck := -1) -> String:
+	var hold := hold_note(parked)
+	if hold != "":
+		return "Waiting: %s" % hold
 	var t: Dictionary = entrance.get("understrike_transfer", {})
 	if not t.is_empty() and int(t.get("ticks", 1)) == 0:
 		var dest := U._floor(entrance, int(t.to))
@@ -581,7 +597,26 @@ static func _move_words(w: SimWorld, entrance: Dictionary, parked: Array) -> Str
 				return "Waiting: the %s waits in the lift: a parked %s covers B%d's lift landing." % [
 					String(Content.unit(String(unit.def)).get("name", unit.def)),
 					Trips13._blocker_name([Floor11._landing(unit, "lift")], Trips13._hulls(dest, unit, w), unit), Floor11.floor_index(entrance, int(dest.id)) + 1]
+	for unit in parked:
+		if int(unit.id) == stuck:
+			return "Waiting: the %s finds no clear bay on another floor. Move a vehicle there out of the way." % _name_of(unit)
 	return "Waiting: moving %d vehicle(s) off this floor." % parked.size()
+
+
+## B-326: what a fit-out says about the vehicles on Hold among `parked`: the first by id, and how many more. "" with none. The Upgrade Floor card says it
+## before the player pays (FreightPage13).
+static func hold_note(parked: Array) -> String:
+	var held: Array = parked.filter(func(v): return SimWorld.Network13.Trips13.on_hold(v))
+	if held.is_empty():
+		return ""
+	held.sort_custom(func(a, b): return int(a.id) < int(b.id))
+	if held.size() == 1:
+		return "the %s is on Hold on this floor. Take it off Hold or move it." % _name_of(held[0])
+	return "the %s and %d more vehicle(s) are on Hold on this floor. Take them off Hold or move them." % [_name_of(held[0]), held.size() - 1]
+
+
+static func _name_of(unit: Dictionary) -> String:
+	return String(Content.unit(String(unit.def)).get("name", unit.def))
 
 
 # ---------------------------------------------------------------- bays, repair (D11; values from FloorTypes13)
@@ -862,8 +897,7 @@ static func _tick_queue(w: SimWorld, entrance: Dictionary, floor: Dictionary) ->
 			Floor11.apply_order(w, cmd)   # dbg41: a sim order, not a player command
 			unit.erase(SimWorld.Network13.Trips13.PARK_WHY)   # it is given a spot (as Trips13._park_mark); no park lock, no passenger touched
 			if unit.has("uorder"):
-				unit.uorder.target = spot   # B-307 (dbg39): the bay itself, not the group offset (as B-262 in _move_off)
-				unit.uorder[SimWorld.Network13.Trips13.PARK_KEY] = true   # B-304 (orch round22): checked again once it is on that floor
+				unit.uorder[SimWorld.Network13.Trips13.PARK_KEY] = true   # its target is the bay itself (B-307): one vehicle gets no group offset (B-311); B-304 (orch round22): checked again once it is on that floor
 			q.remove_at(i)
 		break
 	if q.is_empty():

@@ -706,7 +706,7 @@ func test_an_arrival_waits_for_a_borer_lining_at_its_mouth_and_never_drives_thro
 		return
 	check(int(without.lined_at) > 0, "the lining finishes with no arrival (tick %d)" % int(without.lined_at))
 	check_eq(int(with.lined_at), int(without.lined_at), "the lining finishes on the same tick with an arrival")
-	check((with.waits as Array).has("Waiting at the portal: a borer is working at the mouth."), "the arrival says why it waits: %s" % str(with.waits))
+	check((with.waits as Array).has("Waiting at the portal: the %s is working at the mouth." % String(Content.unit("a_mb_atlas").name)), "the arrival says why it waits: %s" % str(with.waits))
 	check(float(with.overlap) <= 0.0, "the arrival never drives through the machine (overlap %.2f tiles)" % float(with.overlap))
 	check(float(with.atlas_moved) < 0.5, "the Atlas is never moved off its work (%.2f tiles)" % float(with.atlas_moved))
 	check(bool(with.trip_done) and int(with.arrived_at) >= int(with.lined_at), "the arrival comes out once the lining is done (arrived %d, lined %d)" % [int(with.arrived_at), int(with.lined_at)])

@@ -377,6 +377,12 @@ static func upgrade_tip(type: String) -> String:
 	return tip + "\n" + Q2_LINE if type == "storage" else tip
 
 
+## B-326 (orch round26): said before the player pays: a vehicle on Hold on this floor keeps the upgrade waiting.
+static func hold_tip(floor: Dictionary) -> String:
+	var note := FullFloor13.hold_note(floor.get("vehicles", []))
+	return "" if note == "" else "\nThe upgrade will wait: " + note
+
+
 static func _upgrade_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary) -> void:
 	var room: Dictionary = floor.get("room", {})
 	var bid := int(e.id)
@@ -385,8 +391,8 @@ static func _upgrade_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary)
 	var type := String(room.get("type", ""))
 	var finished := not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0
 	if FullFloor13.UPGRADABLE.has(type) and finished and not room.has("full13") and not room.has("up13"):
-		_btn(hud, "Upgrade Floor", "Sh+F", "SHIFT+F", "Upgrade to a full floor. " + upgrade_tip(type), func(): pass,
-			base.merged({"type": "network13_upgrade_floor"}), "", Q2_LINE if type == "storage" else "")
+		_btn(hud, "Upgrade Floor", "Sh+F", "SHIFT+F", "Upgrade to a full floor. " + upgrade_tip(type) + hold_tip(floor), func(): pass,
+			base.merged({"type": "network13_upgrade_floor"}), "", hold_tip(floor).strip_edges() if hold_tip(floor) != "" else (Q2_LINE if type == "storage" else ""))
 		var fills := FullFloor13.blocking_works(floor, type).filter(func(x): return FullFloor13.fillable(x))
 		for i in mini(2, fills.size()):
 			_btn(hud, ("Fill In %d" % (i + 1) if fills.size() > 1 else "Fill In"), "Sh+N" if i == 0 else "", "SHIFT+N" if i == 0 else "",
@@ -408,7 +414,7 @@ static func floor_sig(w: SimWorld, e: Dictionary, floor: Dictionary) -> String:
 		return ""
 	var room: Dictionary = floor.get("room", {})
 	var parts: Array = [String(room.get("type", "")), str(room.has("full13")), String(room.get("up13", {}).get("phase", "-")),
-		str(room.get("off13", false)), str(Stock13.floor_off(room)), str(int(room.get("remaining_ticks", 0)) > 0)]
+		str(room.get("off13", false)), str(Stock13.floor_off(room)), str(int(room.get("remaining_ticks", 0)) > 0), hold_tip(floor)]
 	for work in FullFloor13.blocking_works(floor, String(room.get("type", ""))):
 		parts.append(str(int(work.id)))
 	var loads: Dictionary = w.sys_state[Network13.KEY].get("loads", {})

@@ -177,6 +177,8 @@ func _ready() -> void:
 # ---------------------------------------------------------------- public API
 func open(match_view, player_fid: int, bunker_id: int, index: int) -> void:
 	mv = match_view
+	if mv is Object and mv.has_signal("world_events") and not mv.world_events.is_connected(_on_hand_over):
+		mv.world_events.connect(_on_hand_over)
 	fid = player_fid
 	entrance_id = bunker_id
 	ArtCatalog.prefetch_units(Floor11.bunker_units(entrance()))   # B-095: the hi-def sheets of every vehicle and unit here decode on the worker pool
@@ -619,6 +621,9 @@ func _update_ring(w) -> void:
 			_enter_pid.erase(k)
 	var floor := current_floor()
 	var net: Dictionary = w.sys_state[PortalView13.KEY]
+	for tid in _emerge_open.keys():
+		if not net.trips.has(tid):
+			_emerge_open.erase(tid)
 	for id in net.trips:
 		var trip: Dictionary = net.trips[id]
 		var unit := {}
@@ -632,46 +637,89 @@ func _update_ring(w) -> void:
 					float(c.run), SimWorld.Network13.Links13.eye(w, pid))
 		if not rec.is_empty():
 			_ring[int(unit.id)] = rec
-		elif not (trip.get("unit", {}) as Dictionary).is_empty():
-			var uid2 := int(trip.unit.id)
+			continue
+		var inside: Dictionary = trip.get("unit", {})   # s2-dbg51: read once: a step on the sim's thread may let it out meanwhile (trip.unit = {})
+		if not inside.is_empty():
+			var uid2 := int(inside.id)
 			if trip.has("entered"):
 				_enter_pid[uid2] = int(trip.entered.portal)
 			var pid2 := int(_enter_pid.get(uid2, -1))
 			if pid2 >= 0 and int(_portal_floor_id(w, pid2)) == int(floor.id) and (trip.has("entered") or _tail_alive(w, uid2)):   # the drive into this floor's mouth; a vehicle that went in on another floor is not drawn here (its way out is _pre_emerge's)
-				var cc := _carry(trip.unit)
-				var aligned := absf(angle_difference(float(_faces.get(uid2, 0.0)), float(trip.unit.get("ufacing", 0.0)))) < 0.05
+				var cc := _carry(inside)
+				var aligned := absf(angle_difference(float(_faces.get(uid2, 0.0)), float(inside.get("ufacing", 0.0)))) < 0.05
 				if aligned and not _enter_go.has(uid2):
 					_enter_go[uid2] = w.tick   # the turn is finished: only now does the nose go into the ring
 				var r2 := PortalView13.ring_drive("enter", Trips13.portal_zone(w, pid2), w.tick, int(_enter_go.get(uid2, w.tick + 100000)), int(cc.ticks),
 					float(cc.run), SimWorld.Network13.Links13.eye(w, pid2))
-				_entering.append({"unit": trip.unit, "cell": r2.cell, "key_cell": r2.key_cell, "ring": r2, "side": fid, "static": true,
-					"facing": float(_faces.get(uid2, (trip.unit as Dictionary).get("ufacing", 0.0)))})
+				_entering.append({"unit": inside, "cell": r2.cell, "key_cell": r2.key_cell, "ring": r2, "side": fid, "static": true,
+					"facing": float(_faces.get(uid2, inside.get("ufacing", 0.0)))})
 			else:
-				_pre_emerge(w, trip, floor, net)
+				_pre_emerge(w, trip, inside, floor, net)
 
 
 ## The picture of a vehicle that is still in a link for `_carry.ext` more ticks before it comes out at an eye of this floor, driving out of the dark. Only what the
 ## sim will do anyway at that eye: the last leg's bay is reserved or an intermediate bunker, the way is open and the lane is clear.
-func _pre_emerge(w, trip: Dictionary, floor: Dictionary, net: Dictionary) -> void:
+var _emerge_open := {}   # B-328: trip id -> the last answer of Trips13.emerge_block, true: it comes out
+var _asked := {}         # B-328: this view's own store of the way searches behind those answers (Trips13._hull_way)
+
+
+## B-328: true while no sim step runs on its thread, as the other views ask it (a stand-in view of a test has no thread).
+func _world_free() -> bool:
+	return not (mv is Object and mv.has_method("world_readable")) or mv.world_readable()
+
+
+## MatchView has just joined a sim step and starts the next one after this: the world is free at every such hand-over, also at a speed that leaves no whole
+## frame free (B-328). So the questions of _pre_emerge are asked here, ASK_AHEAD ticks early: the answer is there on the first frame that draws the picture.
+func _on_hand_over(_events: Array) -> void:
+	var w := world()
+	if not visible or w == null or not PortalView13.on(w) or not _world_free():
+		return
+	var net: Dictionary = w.sys_state[PortalView13.KEY]
+	var floor := current_floor()
+	for id in net.trips:
+		_ask_emerge(w, net.trips[id], floor, net)
+
+
+const ASK_AHEAD := 6   # ticks: a hand-over comes at least every MatchView.THREAD_MAX_K, one more may run meanwhile
+
+
+## The coming-out of `trip` at an eye of `floor`: {end: its portal, left: ticks until it is there, carry}, {} when it comes out elsewhere or not soon.
+func _emerge_soon(trip: Dictionary, unit: Dictionary, floor: Dictionary, net: Dictionary) -> Dictionary:
 	var route: Array = trip.get("route", [])
 	var leg := int(trip.get("leg", 0))
 	if not (String(trip.phase) in ["in_link", "returning"]) or leg < 0 or leg >= route.size():
-		return
+		return {}
 	var link: Dictionary = net.links.get(int(route[leg]), {})
 	if link.is_empty():
-		return
+		return {}
 	var end := int(link.b) if int(trip.dir) > 0 else int(link.a)
 	var port: Dictionary = net.portals.get(end, {})
-	if port.is_empty() or int(port.bunker) != entrance_id or int(port.floor_id) != int(floor.id):
-		return
-	var unit: Dictionary = trip.unit
-	if Trips13.emerge_block(w, trip) != "":   # A27: the sim's one pure answer to every gate (owner, closed floor, lane, mouth, hall, next bunker, void hold)
-		return
+	if port.is_empty() or int(port.bunker) != entrance_id or int(port.floor_id) != int(floor.get("id", -1)):
+		return {}
 	var c := _carry(unit)
 	var rem := int(link.length) * 1000 - int(trip.pos) if int(trip.dir) > 0 else int(trip.pos)
 	var left := ceili(float(rem) / float(maxi(1, int(trip.step))))
-	if left > int(c.ext):
+	return {"end": end, "left": left, "carry": c} if left <= int(c.ext) + ASK_AHEAD else {}
+
+
+## Asks the sim, while no step runs, whether the vehicle of `trip` comes out here; the answer stands until the next one (_emerge_open).
+func _ask_emerge(w, trip: Dictionary, floor: Dictionary, net: Dictionary) -> void:
+	var unit: Dictionary = trip.get("unit", {})
+	if unit.is_empty() or _emerge_soon(trip, unit, floor, net).is_empty():
+		_emerge_open.erase(int(trip.id))
+	else:   # A27: the sim's one pure answer to every gate (owner, closed floor, lane, mouth, hall, next bunker, void hold)
+		_emerge_open[int(trip.id)] = Trips13.emerge_block(w, trip, _asked) == ""
+
+
+func _pre_emerge(w, trip: Dictionary, unit: Dictionary, floor: Dictionary, net: Dictionary) -> void:
+	if _world_free():
+		_ask_emerge(w, trip, floor, net)
+	var soon := _emerge_soon(trip, unit, floor, net)
+	if soon.is_empty() or int(soon.left) > int(soon.carry.ext) or not bool(_emerge_open.get(int(trip.id), false)):
 		return
+	var end := int(soon.end)
+	var left := int(soon.left)
+	var c: Dictionary = soon.carry
 	var seen := unit.duplicate()
 	seen.ufacing = Trips13.exit_angle(w, end)   # nose out, as _exit will leave it
 	var r := PortalView13.ring_drive("emerge", Trips13.portal_zone(w, end), w.tick, w.tick + left - int(c.ext), int(c.ticks), float(c.run),
@@ -692,8 +740,9 @@ func _carry(unit: Dictionary) -> Dictionary:
 ## The picture of a vehicle that went into a link is still driving into the dark (past the sim's own end of the drive).
 func _tail_alive(w, uid: int) -> bool:
 	for t in (w.sys_state[PortalView13.KEY].trips as Dictionary).values():
-		if int(t.unit_id) == uid and not (t.get("unit", {}) as Dictionary).is_empty() and not t.has("emerge"):
-			return w.tick < int(_enter_go.get(uid, w.tick + 100000)) + int(_carry(t.unit).ticks)
+		var unit: Dictionary = t.get("unit", {})   # read once (_update_ring)
+		if int(t.unit_id) == uid and not unit.is_empty() and not t.has("emerge"):
+			return w.tick < int(_enter_go.get(uid, w.tick + 100000)) + int(_carry(unit).ticks)
 	return false
 
 
@@ -1702,7 +1751,8 @@ func _unit_slots(floor: Dictionary) -> Array:
 		en.ring = _ring_box(en.ring, en.unit)
 	out.append_array(_entering)   # G13: just into a link, still driving into its mouth
 	for t in PortalView13.waiting(w, e, floor):   # G13: back from a link with no bay free, standing at the eye
-		out.append({"unit": t.unit, "cell": t.cell, "facing": PI * 0.5, "side": fid, "static": true})
+		if not (t.unit as Dictionary).is_empty():   # let out by a step on the sim's thread since `waiting` looked
+			out.append({"unit": t.unit, "cell": t.cell, "facing": PI * 0.5, "side": fid, "static": true})
 	if bool(_cabin.visible):
 		var cargo: Array = _cabin_riders()
 		var spots := [Vector2(2.4, 3.6), Vector2(3.6, 2.4), Vector2(2.4, 2.4)]
@@ -1853,17 +1903,11 @@ func _hostile_def(owner: int) -> String:
 ## `size_in`: the picture's local size when it is not the texture's own (a hi-def frame rebuilt at screen size, floor_frame).
 func _draw_in_ring(tex: Texture2D, at: Vector2, flip: bool, mod: Color, ring: Dictionary, size_in := Vector2.ZERO) -> void:
 	var size := size_in if size_in != Vector2.ZERO else tex.get_size()
-	var lane: float = (ring.key_cell as Vector2).x if String(ring.zone) != "w" else (ring.key_cell as Vector2).y
 	var points := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	var key := [at, size, String(ring.zone), float(ring.plane), ring.cell, float(ring.half_len), float(ring.hw), float(ring.h), lane, float(ring.get("lead", 0.0))]
-	if not _ring_pieces.has(key):   # the pieces only change when the vehicle moves (a tick), not at every redraw
-		if _ring_pieces.size() > 24:
-			_ring_pieces.clear()
-		_ring_pieces[key] = PortalView13.ring_pieces(Rect2(at, size), String(ring.zone), float(ring.plane), ring.cell, float(ring.half_len), float(ring.hw), float(ring.h), lane, float(ring.get("lead", 0.0)))
-	for pc in _ring_pieces[key]:
+	for pc in _ring_cut(at, size, ring):
 		var pts: PackedVector2Array = pc.pts
 		var base := points.size()
 		for k in pts.size():
@@ -1875,6 +1919,23 @@ func _draw_in_ring(tex: Texture2D, at: Vector2, flip: bool, mod: Color, ring: Di
 			idx.append_array([base, base + k, base + k + 1])
 	if not idx.is_empty():   # one draw call for every piece (they are many small convex pieces)
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, points, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+
+
+## A straight line cut and darkened like the picture whose _ring_cut is `pieces`.
+func _line_in_ring(a: Vector2, b: Vector2, col: Color, width: float, pieces: Array) -> void:
+	for q in PortalView13.line_pieces(pieces, a, b):
+		draw_line(q[0], q[1], col * (q[2] as Color), width)
+
+
+## PortalView13.ring_pieces of a picture at `at` with `size`, kept while nothing moves.
+func _ring_cut(at: Vector2, size: Vector2, ring: Dictionary) -> Array:
+	var lane: float = (ring.key_cell as Vector2).x if String(ring.zone) != "w" else (ring.key_cell as Vector2).y
+	var key := [at, size, String(ring.zone), float(ring.plane), ring.cell, float(ring.half_len), float(ring.hw), float(ring.h), lane, float(ring.get("lead", 0.0))]
+	if not _ring_pieces.has(key):   # the pieces only change when the vehicle moves (a tick), not at every redraw
+		if _ring_pieces.size() > 24:
+			_ring_pieces.clear()
+		_ring_pieces[key] = PortalView13.ring_pieces(Rect2(at, size), String(ring.zone), float(ring.plane), ring.cell, float(ring.half_len), float(ring.hw), float(ring.h), lane, float(ring.get("lead", 0.0)))
+	return _ring_pieces[key]
 
 
 ## B-077 (A34): a unit's hi-def frame (HD12: a CanvasTexture of 2x texels with mipmaps and linear filtering) as this view draws it, at
@@ -2188,6 +2249,7 @@ func unit_pictures(slot: Dictionary, live := false) -> Dictionary:
 		"moving": bool(slot.get("moving", false)), "firing": 1 if bool(slot.get("firing", false)) else 0,
 		"boring": String(slot.get("boring", ""))}
 	var spr := ArtCatalog.entity_sprite(proxy, col, _t)
+	spr = FFV.hurt_sprite(spr, proxy, u, col, _t)   # B-330: a damaged carrier
 	var anchor := iso(cell.x, cell.y, float(slot.get("z", 0.0)))
 	var pics := floor_pictures(spr, anchor, live)
 	if live and not bool(slot.get("hostile", false)):
@@ -2236,6 +2298,8 @@ func _draw_unit(slot: Dictionary) -> void:
 			_draw_in_ring(pics.texture, pics.at, bool(pics.flip), mod, rdrive, pics.size)
 		if pics.has("spin"):
 			_draw_in_ring(pics.spin.texture, pics.spin.at, false, mod, rdrive, pics.spin.size)
+		_draw_passenger13(slot, pics, mod, rdrive)   # B-334: its load goes through the ring with it
+		_draw_fires13(slot, pics, rdeck, mod, rdrive)
 		if not cut_only:
 			return
 	if rdrive.is_empty():
@@ -2247,6 +2311,7 @@ func _draw_unit(slot: Dictionary) -> void:
 		if pics.has("spin"):
 			_blit(pics.spin, mod)
 		_draw_passenger13(slot, pics, mod)
+		_draw_fires13(slot, pics, deck, mod)
 	if hostile:
 		return
 	var hp := float(u.get("hp", 1)) / maxf(1.0, float(u.get("max_hp", 1)))
@@ -2278,12 +2343,20 @@ func _deck13(slot: Dictionary, pics: Dictionary) -> String:
 	var cargo := 0
 	for g in Trips13.goods_of(u).values():
 		cargo += int(g)
-	return FFV.deck_frame(v, cargo, SimWorld.Network13.Freight13.load_max())
+	return FFV.hurt_frame(FFV.deck_frame(v, cargo, SimWorld.Network13.Freight13.load_max()), u)
+
+
+## B-330: the moving fires of a heavily damaged carrier, over its body and its load. `ring`: the cut record at a tunnel mouth.
+func _draw_fires13(slot: Dictionary, pics: Dictionary, deck: String, mod: Color, ring := {}) -> void:
+	var fires := FFV.hurt_fires(slot.unit, deck, ArtCatalog.facing_index(float(slot.facing)), _t)
+	if not fires.is_empty():
+		FFV.draw_fires(self, fires, pics.at, pics.size, mod, ring, float(slot.facing))
 
 
 ## G13 (A42): a carrier with a vehicle aboard. Over the carrier's frame: the bed layer, the passenger's own sprite at the row's deck_anchor, the lash
 ## layer, then the chains from each tie point to the passenger's lower hull corners. Nothing is drawn for an empty carrier.
-func _draw_passenger13(slot: Dictionary, pics: Dictionary, mod: Color) -> void:
+## B-334: with `ring` (the carrier's own cut record at a tunnel mouth) every part is cut and darkened like the carrier's body.
+func _draw_passenger13(slot: Dictionary, pics: Dictionary, mod: Color, ring := {}) -> void:
 	var u: Dictionary = slot.unit
 	if not Trips13.is_carrier(u):
 		return
@@ -2302,17 +2375,32 @@ func _draw_passenger13(slot: Dictionary, pics: Dictionary, mod: Color) -> void:
 	for part in parts:
 		match String(part.kind):
 			"bed", "lash":
-				FFV.draw_layer(self, layers, entry, String(part.frame), row, origin, k, mod)
+				if ring.is_empty():
+					FFV.draw_layer(self, layers, entry, String(part.frame), row, origin, k, mod)
+				else:
+					var lpic := FFV.layer_pic(String(part.frame), row)
+					if lpic != null:
+						_draw_in_ring(lpic, origin, false, mod, ring, pics.size)
 			"passenger":
 				var proxy := {"id": int(pass_u.id), "def": String(pass_u.def), "kind": "unit", "facing": float(slot.facing) + PI}
 				var spr := ArtCatalog.entity_sprite(proxy, col, _t)
 				ptex = floor_pictures(spr, origin + (part.anchor as Vector2) * k, true)
 				if not ptex.is_empty():
-					_blit(ptex, mod)
+					if ring.is_empty():
+						_blit(ptex, mod)
+					else:
+						_draw_in_ring(ptex.texture, ptex.at, bool(ptex.flip), mod, ring, ptex.size)
 					parts = FFV.carrier_parts(entry, row, stage, true, (ptex.size as Vector2) / k, -(spr.get("offset", Vector2.ZERO) as Vector2) / k)
 			"chain":
-				draw_line(origin + (part.from as Vector2) * k, origin + (part.to as Vector2) * k, Color(0.16, 0.17, 0.18), 2.0)
-				draw_line(origin + (part.from as Vector2) * k + Vector2(0, -1), origin + (part.to as Vector2) * k + Vector2(0, -1), Color(0.55, 0.57, 0.6), 1.0)
+				var c0 := origin + (part.from as Vector2) * k
+				var c1 := origin + (part.to as Vector2) * k
+				if ring.is_empty():
+					draw_line(c0, c1, Color(0.16, 0.17, 0.18), 2.0)
+					draw_line(c0 + Vector2(0, -1), c1 + Vector2(0, -1), Color(0.55, 0.57, 0.6), 1.0)
+				else:
+					var pieces := _ring_cut(origin, pics.size, ring)
+					_line_in_ring(c0, c1, Color(0.16, 0.17, 0.18), 2.0, pieces)
+					_line_in_ring(c0 + Vector2(0, -1), c1 + Vector2(0, -1), Color(0.55, 0.57, 0.6), 1.0, pieces)
 
 
 # ---------------------------------------------------------------- lights (additive child)
