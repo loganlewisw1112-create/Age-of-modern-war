@@ -127,7 +127,7 @@ A 9 m armoured carrier for Human A, tactical black with gunmetal accents. It dri
 
 An armoured buggy for Human A the size of a large ATV (2.45 m), on four big tyres, with two ten-rocket pods on a roof mount that turns and tilts apart from the body. The name is a working one. The [design page](g14/vehicles/rocket_buggy/DESIGN.md) lists what the owner fixed and every clip.
 
-**Proposed job (mine, not the owner's):** a cheap, fast raider. It drives up, empties all 20 rockets in one burst, then has to pull back and reload. The MLRS (`a_mlrs`) stays the long-range rocket artillery, and the Armored Recon Car (`a_recon_car`) stays the scout.
+**Proposed job (mine, not the owner's):** a cheap, fast raider. It drives up, empties all 20 rockets in one burst, standing or on the move, then has to pull back and reload. Firing while moving is the owner's call (2026-12-22). The MLRS (`a_mlrs`) stays the long-range rocket artillery, and the Armored Recon Car (`a_recon_car`) stays the scout.
 
 **What the art still needs.** Driving, firing, reload, damage, death and wreck exist in all eight facings as previews, not game sheets. Idle, firing on the move, EMP and repair do not exist. At about 25 px long in the 1x sheet it will be one of the smallest vehicles in the game, so its team panel, a small patch on each side, may be too small to spot. The reload soldiers are plain stand-ins.
 
@@ -268,10 +268,10 @@ Eleven slices: four for the Machine units (M1-M4), four for the air wing (A1-A4)
 | ID | Build item | Size | Depends on |
 |---|---|---|---|
 | RKB-00 | **Bring the model in.** Copy the approved model and motion files from `rocket_buggy_study\`, checked against the hashes on the design page. | Small | — |
-| RKB-01 | **Every clip as game sprites.** All eight facings, 1x and `@2x`, with team masks, shadows and a separate effects layer. The rocket mount is a separate part, so it aims while the buggy drives. Add idle, EMP and repair, and firing on the move if decision 22 allows it. The reload soldiers are redrawn as Human A infantry if decision 23 keeps them. `anim12_check.gd --motion` passes. | One slice | RKB-00 |
+| RKB-01 | **Every clip as game sprites.** All eight facings, 1x and `@2x`, with team masks, shadows and a separate effects layer. The rocket mount is a separate part, so it aims while the buggy drives. Add idle, EMP, repair and firing on the move. The reload soldiers are redrawn as Human A infantry if decision 23 keeps them. `anim12_check.gd --motion` passes. | One slice | RKB-00 |
 | RKB-02 | **Make it read at game size.** One sheet at 1x and `@2x` on light, dark and night ground, beside the Recon Car and a rifleman, with team colour that is easy to spot. The owner approves it with the new clips before RKB-04. | Small | RKB-01 |
 | RKB-03 | **Definition.** Name, stats, cost, stage and producing building. Anchored to the Armored Recon Car (300 hp, speed 4.6, 260/110/40, motor pool, `content/g5/units_g5.json:68`, `:702`) and the MLRS (480 hp, speed 2.6, range 22, 12 rockets, 30 s reload, 650/220/240, stage 8, motor pool, `content/g6/defs_units_g6.json:7`, `:71`, `:108`). The proposal goes to the owner before any data is written (decision 22). | Small | RKB-00 |
-| RKB-04 | **The Rocket Buggy in the game.** Move, turn and aim the mount; a 20-rocket salvo in which each rocket is counted, flies and lands on its own; reload; sounds. Damage, death and wreck play from real events. | One slice | RKB-02, RKB-03 |
+| RKB-04 | **The Rocket Buggy in the game.** Move, turn and aim the mount; fire while driving (owner, 2026-12-22); a 20-rocket salvo in which each rocket is counted, flies and lands on its own; reload; sounds. Damage, death and wreck play from real events. | One slice | RKB-02, RKB-03 |
 | RKB-05 | **Its own controls.** Fire a salvo at a unit or a spot on the ground, hold fire, and reload now, each with a button and a right-click order where one fits. The card shows rockets left and reload progress. Human A AI fires, pulls back and reloads. | About half a slice | RKB-04 |
 | RKB-06 | **Checks and close-out.** Human A only. Saves mid-salvo, with rockets in the air and mid-reload resume with an identical hash. The G14-off hash is unchanged. Tick time before and after, with many buggies firing at once. | Small | all |
 | RKB-P1 | **Practice match.** Human A against the Machine on a real map, day and night: a group of buggies drives in, fires, pulls back, reloads and returns, and one is destroyed. | Small | all |
@@ -340,7 +340,7 @@ The final independent review (`g14/airwing/FINAL_REVIEW_M5.md`) passed every art
 | 19 | MST-03 | What does the Mastodon cost, which stage unlocks it, where is it built, and how many troops and supplies does it carry? | None. A proposal goes to the owner first. The job is **ANSWERED by the owner, 2026-12-22:** "yes", the heavy, armed way to bring a squad into a fight. |
 | 20 | MST-05 | The approved cargo clip loads two crates. Does the Mastodon carry supplies in the game as well as troops? | **ANSWERED by the owner, 2026-12-22:** "both". |
 | 21 | Order | When does slice H2 run? | After H1. |
-| 22 | RKB-03 | The Rocket Buggy: Human A? What is its final name, what does it cost, which stage unlocks it, where is it built, can it fire on the move, and is the proposed job right? | Human A, like the other new vehicles. No default for the rest; a proposal goes to the owner first. |
+| 22 | RKB-03 | The Rocket Buggy: Human A? What is its final name, what does it cost, which stage unlocks it, where is it built, can it fire on the move, and is the proposed job right? | Human A, like the other new vehicles. No default for the rest; a proposal goes to the owner first. Firing on the move is **ANSWERED by the owner, 2026-12-22:** "yes it can fire while moving". |
 | 23 | RKB-01 | The approved reload clip has two soldiers swapping the pods. Do they really come out in a match, or does it reload another way? | They come out, only while it is reloading and standing still. |
 | 24 | Order | When does slice H3 run? | After H1. |
 

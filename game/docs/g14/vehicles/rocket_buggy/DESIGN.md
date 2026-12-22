@@ -11,6 +11,7 @@
 - "it should be about the size of a large atv 4 wheeler (keep the design exact same - just fix size)". It is 2.45 m long; that number is mine.
 - The design stays exactly as drawn.
 - The hi-def (2x) sprites are preferred over 1x.
+- "yes it can fire while moving". That clip is still to be made.
 
 ## What it is
 
