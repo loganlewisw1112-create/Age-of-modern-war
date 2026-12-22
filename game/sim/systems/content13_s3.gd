@@ -153,3 +153,46 @@ const SICK_PPM := 8000            # PROVISIONAL: share of residents that falls s
 const SICK_STEPS := 72            # PROVISIONAL: population steps to recover without medicine; with it a third (orch answer 11757)
 const RAID_DESTROYS := 40         # water / medicine a Machine raider destroys each step on the floor that stores it (decision 16)
 const MORALE_STEP := 2            # PROVISIONAL: morale moves this far a step toward what the parts add up to (0..100)
+
+# ---------------------------------------------------------------- POP-03, POP-05, LIFE-01c (all PROVISIONAL)
+## Policies (decision 20). The first value of each is the default. meals: percent of the plain ration; output: percent of
+## the plain module output; morale: added to the morale target.
+const POLICIES := {
+	"rations": {"name": "Rations", "values": [
+		{"value": "normal", "name": "Normal", "meals": 100, "morale": 0, "gives": "The plain ration.", "costs": "Nothing extra."},
+		{"value": "short", "name": "Short", "meals": 75, "morale": -12, "gives": "A quarter less food eaten.", "costs": "Morale falls by 12: fewer births, slower work."},
+		{"value": "generous", "name": "Generous", "meals": 125, "morale": 8, "gives": "Morale rises by 8.", "costs": "A quarter more food eaten."}]},
+	"shifts": {"name": "Work shifts", "values": [
+		{"value": "normal", "name": "Normal", "output": 100, "morale": 0, "gives": "The plain output.", "costs": "Nothing extra."},
+		{"value": "long", "name": "Long", "output": 125, "morale": -15, "gives": "Life support, water, food and medicine floors make a quarter more.", "costs": "Morale falls by 15, which soon takes back part of the gain."}]},
+	"supply": {"name": "Sharing stores", "values": [
+		{"value": "share", "name": "Share", "gives": "Spare water and medicine go by themselves to linked bunkers that run short.", "costs": "This bunker's carriers are busy and its spare stock is gone."},
+		{"value": "hold", "name": "Hold", "gives": "This bunker keeps its water and medicine and its carriers free.", "costs": "Linked bunkers get nothing from here unless you ship it."}]},
+	"refuge": {"name": "Refugees", "values": [
+		{"value": "open", "name": "Open", "gives": "Hungry or airless residents of linked bunkers move here by themselves.", "costs": "More mouths on this bunker's stores."},
+		{"value": "closed", "name": "Closed", "gives": "Nobody moves here unless you order an evacuation.", "costs": "Residents of a failing bunker stay there."}]},
+}
+const CIVILIAN_GIVES := "Homes, jobs and meals run by themselves; this is the residents' bunker."
+const CIVILIAN_COSTS := "No soldiers are trained here."
+const CIVILIAN_REFUSAL := "This is a civilian bunker: it trains no soldiers."
+const EVAC_TICKS := 100           # one group every 5 s at least ...
+const EVAC_TICKS_PER_CELL := 8    # ... and longer over a long link (as a carrier's cell, freight13 ETA)
+const EVAC_GROUP := 20            # residents in a group (two lift loads)
+const CROWD_MORALE := -15         # morale target while residents outnumber the bunks
+const CROWD_TEXT := "%s will be over its bunks by %d: morale falls and no child is born there until there are homes."
+const ALERT_CLEAR_STEPS := 48     # two in-game days without a cause before it is called over (so it cannot flicker)
+const MED_KEEP_MIN := 4           # the automation's medicine floor per bunker, or ...
+const MED_KEEP_PER := 50          # ... one per 50 residents
+const ALERT_WHAT := {"food": "Residents are hungry", "housing": "More residents than bunks", "evacuation": "The evacuation has stopped"}
+## cause -> [why, next step]
+const ALERTS := {
+	"damaged": ["The floor or entrance that supplies it is damaged or raided.", "Secure the floor and let crews repair it."],
+	"no_power": ["Its floor has no power.", "Restore the side's surface power or build a Power room."],
+	"no_crew": ["Its floor has too few workers.", "Build housing, or evacuate adults here."],
+	"no_input": ["Its floor lacks water, or the money and open entrance to buy feedstock.", "Open the entrance, earn credits, or add a Water Plant."],
+	"store_full": ["Its store is full.", "Build a Storage."],
+	"no_floor": ["The bunker has too little of the floor that makes it.", "Build one on a dug floor."],
+	"no_food": ["The side's food stock is empty and this bunker grows too little.", "Work farms, or build Hydroponics here."],
+	"crowded": ["Residents outnumber the bunks: morale falls and no child is born.", "Build Residential Quarters, or move people back."],
+	"evac_cut": ["No open link to the bunker they are going to.", "Reopen the link, or stop the evacuation."],
+}

@@ -97,6 +97,7 @@ static func store_max(entrance: Dictionary) -> int:
 ## What can feed this bunker now: [{id, backup, output}]. A list on purpose: LOG-05i adds the shared grid as one more.
 static func sources(w: SimWorld, entrance: Dictionary) -> Array:
 	var side := U._has_power(w, int(entrance.owner)) and not SimWorld.CoalitionDark10.blackout_power_cut(w, int(entrance.id))
+	side = side and not SimWorld.Supply13.cut_off(w, int(entrance.id))   # LIFE-01c isolation run
 	return [{"id": "surface", "backup": false, "output": C3.SURFACE_FEED if side else 0},
 		{"id": "emergency", "backup": true, "output": C3.EMERGENCY_GEN * power_rooms(entrance)}]
 

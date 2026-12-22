@@ -14,6 +14,7 @@ const KEY := "network13"
 const HUMAN_A := "human_a"
 ## Every physical ledger key (world.gd LEDGER_KEYS minus credits) plus G12 food. New keys are appended here and nowhere else.
 const KEYS := ["salvage", "ore", "fuel", "ammo", "rare_metals", "timber", "food"]
+const CIVIL_KEYS := ["water", "medicine"]   # G13 civil13 located goods: life13 keeps their side books
 const CAP_SMALL := 400          # per key in a small Storage (PROPOSED, Q6; PROVISIONAL until the balance pass)
 const CAP_FULL := 1600          # a full Storage: four times (SRC FULL_FLOORS section 6; base PROPOSED)
 const INTAKE_TICKS := 20        # surface intake step (PROPOSED, Q5)
@@ -50,12 +51,20 @@ static func keys_of(w: SimWorld, fid: int) -> Array:
 	var out: Array = KEYS.duplicate()
 	if not Food12.has_food(w, fid) or String(w.factions.get(fid, {}).get("faction_def", "")) == "machine":
 		out.erase("food")
+	if w.sys_state.has("life13") and _human_a(w, fid):
+		out.append_array(CIVIL_KEYS)
 	return out
+
+
+static func all_keys(w: SimWorld) -> Array:
+	return KEYS + CIVIL_KEYS if w.sys_state.has("life13") else KEYS
 
 
 static func ledger(w: SimWorld, fid: int, key: String) -> int:
 	if key == "food":
 		return Food12.stock(w, fid)
+	if CIVIL_KEYS.has(key):
+		return SimWorld.Life13.ledger(w, fid, key)
 	if not w.factions.has(fid):
 		return 0
 	return int(w.factions[fid].stock.get(key, 0))
@@ -102,7 +111,7 @@ static func capacity(w: SimWorld, entrance: Dictionary, key: String) -> int:
 				cap += CAP_FULL
 		else:
 			cap += CAP_SMALL
-	return cap
+	return cap + (SimWorld.Life13.tank(entrance, key) if CIVIL_KEYS.has(key) else 0)
 
 
 ## B-232 (A54): a full floor is switched off by off13 or by the G12 `room.enabled = false`. A room that is not a full floor is never "off" here (G12 unchanged).
@@ -162,7 +171,7 @@ static func take(w: SimWorld, entrance: Dictionary, key: String, n: int) -> int:
 ## emergency reserve, understrike11.gd RESERVE_DELAY), so it adds no condition.
 static func entrance_open(w: SimWorld, entrance: Dictionary) -> bool:
 	var floors: Array = entrance.get("understrike_floors", [])
-	if floors.is_empty() or not w.entities.has(int(entrance.id)):
+	if floors.is_empty() or not w.entities.has(int(entrance.id)) or SimWorld.Supply13.cut_off(w, int(entrance.id)):
 		return false
 	return U.sector_operational(floors[0]) and not floors[0].has("raid")
 
@@ -284,15 +293,15 @@ static func on_capture(w: SimWorld, entrance: Dictionary, old_owner: int, new_ow
 	if rec.has("stock"):
 		if rec.has("held") and int(rec.held_by) != old_owner:
 			rec.erase("held")   # cannot happen: a side that captured a bunker never holds stock there
-		for key in KEYS:
+		for key in all_keys(w):
 			_add(rec, "held", key, _amt(rec, "stock", key))
 		rec.held_by = old_owner
 		rec.erase("stock")
 	if rec.has("held") and int(rec.held_by) == new_owner:
 		var cap := {}
-		for key in KEYS:
+		for key in all_keys(w):
 			cap[key] = capacity(w, entrance, key)
-		for key in KEYS:
+		for key in all_keys(w):
 			_add(rec, "stock", key, mini(_amt(rec, "held", key), int(cap[key])))
 		rec.erase("held")
 		rec.erase("held_by")
@@ -307,7 +316,7 @@ static func on_destroyed(w: SimWorld, entrance: Dictionary) -> void:
 		return
 	for part in ["stock", "held"]:
 		var fid := int(rec.owner) if part == "stock" else int(rec.get("held_by", -1))
-		for key in KEYS:
+		for key in all_keys(w):
 			var n := _amt(rec, part, key)
 			if n > 0:
 				_lose(w, fid, key, n, int(entrance.id), "destroyed")
@@ -444,7 +453,7 @@ static func check(w: SimWorld) -> Array[String]:
 				errors.append("Bunker %d keeps stock for side %d, which has no network." % [int(id), fid])
 			for key in rec[part]:
 				var n = rec[part][key]
-				if not KEYS.has(String(key)) or typeof(n) != TYPE_INT or int(n) <= 0:
+				if not all_keys(w).has(String(key)) or typeof(n) != TYPE_INT or int(n) <= 0:
 					errors.append("Bunker %d %s has %s = %s." % [int(id), part, str(key), str(n)])
 					continue
 				_sum(sums, fid, String(key), int(n))
@@ -452,7 +461,7 @@ static func check(w: SimWorld) -> Array[String]:
 		for key in cargo.goods:
 			_sum(sums, int(cargo.owner), String(key), int(cargo.goods[key]))
 	for fid in _sorted(sums):
-		for key in KEYS:
+		for key in all_keys(w):
 			var n := int(sums[fid].get(key, 0))
 			if n > ledger(w, int(fid), key):
 				errors.append("Side %d has %d %s located in bunkers and carriers, more than its ledger's %d." \

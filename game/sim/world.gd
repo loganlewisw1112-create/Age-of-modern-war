@@ -21,6 +21,9 @@ const Network13 = preload("res://sim/systems/network13.gd")   # G13 bunker netwo
 const Power13 = preload("res://sim/systems/power13.gd")   # G13 slice 3 bunker grid (off unless cfg.civil13)
 const People13 = preload("res://sim/systems/people13.gd")   # G13 slice 3 residents (off unless cfg.civil13)
 const Life13 = preload("res://sim/systems/life13.gd")   # G13 slice 3 supplies, housing and morale
+const Gov13 = preload("res://sim/systems/gov13.gd")   # G13 slice 3 policies
+const Evac13 = preload("res://sim/systems/evac13.gd")
+const Supply13 = preload("res://sim/systems/supply13.gd")   # G13 slice 3 shortage alerts, isolation run
 const Stock13 = preload("res://sim/systems/stock13.gd")   # G13 located stock (slice 2, s2-contracts D4-D5)
 const Freight13 = preload("res://sim/systems/freight13.gd")   # G13 standing orders and shipments (slice 2)
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")   # G13 full floors (slice 2)
@@ -241,6 +244,7 @@ const COMMANDS := {
 	"network13_upgrade_floor": Network13, "network13_cancel_upgrade": Network13, "network13_clear_module": Network13,   # G13 slice 2 full floors
 	"network13_fill_work": Network13, "network13_floor_switch": Network13,
 	"civil13_set": Life13, "civil13_job": Life13,   # G13 slice 3
+	"gov13_set": Gov13, "evac13_start": Evac13, "evac13_stop": Evac13,   # G13 slice 3 POP-03, POP-05
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -537,7 +541,7 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s3", "civil13"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s3", "practice13_s3_cut", "civil13"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("civil13", false)) and not bool(c.get("network13", false)):
@@ -548,6 +552,8 @@ static func validate_config(c: Dictionary) -> String:
 		return "practice13_s2 needs practice13."
 	if bool(c.get("practice13_s3", false)) and not (bool(c.get("practice13", false)) and bool(c.get("civil13", false))):
 		return "practice13_s3 needs practice13 and civil13."
+	if bool(c.get("practice13_s3_cut", false)) and not bool(c.get("practice13_s3", false)):
+		return "practice13_s3_cut needs practice13_s3."
 	if MatchWorld12.validate(c) != "":   # G12 close-out: languages, ecology
 		return MatchWorld12.validate(c)
 	if c.has("doctrine") and Doctrine12.validate(c.doctrine) != "":   # G12: doctrine per side
@@ -905,6 +911,8 @@ func spend(fid: int, cost: Dictionary, cause: String) -> bool:
 		if amt != 0:
 			delta[k] = -amt
 	_apply_delta(fid, delta, cause)
+	if sys_state.has("life13"):
+		Life13.spent(self, fid, cost)   # G13 civil13: lost water / medicine leave their books
 	if factions[fid].has("unlimited"):
 		_unlimited_fill(fid)
 	return true

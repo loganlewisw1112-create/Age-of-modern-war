@@ -10,6 +10,7 @@ const U = preload("res://sim/systems/understrike11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Food12 = preload("res://sim/systems/food12.gd")
+const Stock13 = preload("res://sim/systems/stock13.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const Replay12 = preload("res://sim/replay12.gd")
 const SaveSystem = preload("res://sim/save_system.gd")
@@ -71,16 +72,27 @@ func _crowd(w: SimWorld, b: Dictionary, adults: int) -> void:
 	Xeno.place_arrive(_people(w, b), "adult", "idle", adults)
 
 
+## Water and medicine are the bunker's stock13 goods: the store is set here as a test fixture, with its side books.
+func _store(w: SimWorld, b: Dictionary, s: String, v: int) -> void:
+	var d := v - Life13.level(w, b, s)
+	Life13._put_stock(w, b, s, d)
+	Life13.book(w, int(b.owner), "made" if d > 0 else "lost", s, absi(d))
+
+
 ## Balances every stored supply: reserve = start + made - used - lost, never below 0 or over the capacity.
 func _unbalanced(w: SimWorld, b: Dictionary) -> Array:
 	var rec := _rec(w, b)
 	var mods := Life13.modules(w, b, _people(w, b))
 	var bad: Array = []
 	for s in Life13.STORED:
-		if int(rec[s]) != int(rec.start[s]) + int(rec.made[s]) - int(rec.used[s]) - int(rec.lost[s]):
-			bad.append([s, "books", rec[s], rec.start[s], rec.made[s], rec.used[s], rec.lost[s]])
-		if int(rec[s]) < 0 or int(rec[s]) > Life13.capacity(b, s, mods):
-			bad.append([s, "range", rec[s], Life13.capacity(b, s, mods)])
+		var have := Life13.level(w, b, s)
+		var cap := Stock13.capacity(w, b, s) if Life13.CIVIL.has(s) else Life13.capacity(b, s, mods)
+		if have != int(rec.start[s]) + int(rec.made[s]) - int(rec.used[s]) - int(rec.lost[s]):
+			bad.append([s, "books", have, rec.start[s], rec.made[s], rec.used[s], rec.lost[s]])
+		if have < 0 or have > cap:
+			bad.append([s, "range", have, cap])
+		if Life13.CIVIL.has(s) and Life13.ledger(w, int(b.owner), s) != Stock13.located(w, int(b.owner), s):
+			bad.append([s, "side ledger", Life13.ledger(w, int(b.owner), s), Stock13.located(w, int(b.owner), s)])
 	return bad
 
 
@@ -256,8 +268,8 @@ func test_no_input_and_store_full() -> void:
 	var b: Dictionary = m[1]
 	var rec := _rec(w, b)
 	_pstep(w)
-	rec.lost.water += int(rec.water)
-	rec.water = 0
+	rec.lost.water += Life13.level(w, b, "water")
+	_store(w, b, "water", 0)
 	_side_power(w, true)
 	b.understrike_floors[0].room.id += 0
 	w.factions[0].credits = 0
@@ -267,8 +279,8 @@ func test_no_input_and_store_full() -> void:
 	var mods := Life13.modules(w, b, _people(w, b))
 	check_eq(mods[0].state, "no_input", "and the module shows it")
 	w.factions[0].credits = 10000
-	rec.lost.medicine += int(rec.medicine) - 48
-	rec.medicine = 48
+	rec.lost.medicine += Life13.level(w, b, "medicine") - 48
+	_store(w, b, "medicine", 48)
 	rec.sick = 0
 	rec.treated = 0
 	_pstep(w)
@@ -295,7 +307,7 @@ func test_medicine_triples_recovery_and_kills_nobody() -> void:
 		var b: Dictionary = m[1]
 		_crowd(w, b, 22)
 		var rec := _rec(w, b)
-		rec.medicine = stock
+		_store(w, b, "medicine", stock)
 		rec.start.medicine = stock
 		_fit(w, b, ["", "", "medicine_lab"])
 		# a damaged lab: its rack still holds, nothing is brewed
@@ -315,12 +327,12 @@ func test_machine_raiders_destroy_and_never_take() -> void:
 	var b: Dictionary = m[1]
 	var rec := _rec(w, b)
 	_pstep(w, 40)
-	var had := int(rec.water)
+	var had := Life13.level(w, b, "water")
 	w.factions[1].faction_def = "machine"
 	var theirs := var_to_bytes(w.factions[1].stock)
 	b.understrike_floors[1].occupied_by = 1
 	_pstep(w)
-	check(int(rec.lost.water) >= C3.RAID_DESTROYS and int(rec.water) < had, "destroyed")
+	check(int(rec.lost.water) >= C3.RAID_DESTROYS and Life13.level(w, b, "water") < had, "destroyed")
 	check_eq(var_to_bytes(w.factions[1].stock), theirs, "not looted")
 	check_eq(_unbalanced(w, b), [], "books")
 

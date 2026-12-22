@@ -3,13 +3,16 @@ extends RefCounted
 ## residents' morale. All numbers are in content13_s3.gd (PROVISIONAL); the population itself stays in people13 / xeno12,
 ## which calls step() once per population step, so there is no second population pass and no per-resident loop here.
 ## sys_state.life13 exists only when cfg.civil13 is set. Per bunker id:
-##   {civilian, manual {resident id: job}, morale, parts {food, housing, recreation, clinic, power}, sick, treated,
-##    water, medicine, air, heat (reserves), start {supply: n}, air_ok, heat_ok, water_ok,
+##   {civilian, manual {resident id: job}, morale, parts {food, housing, recreation, clinic, power, policy}, sick, treated,
+##    air, heat (reserves), start {supply: n}, air_ok, heat_ok, water_ok,
 ##    made / used / lost {supply: total}, rate {supply: [made, used, demand] last step}, why {supply: cause},
 ##    held {floor id: "no_input" | "store_full"}, acc {remainders}}
-## Books, per bunker: air, heat, water, medicine: reserve = start + made - used - lost. Food is the side's G12 stock
+## Books, per bunker: air, heat, water, medicine: reserve = start + made - used - lost (water and medicine: plus what
+## freight brought, less what it took). Food is the side's G12 stock
 ## (no second key, no bunker reserve); made / used here are what this bunker put into it and ate from it.
-## Water and medicine are NOT stock13 / ledger keys: freight cannot carry them (stock13 reads the world ledger's keys).
+## Water and medicine are located goods (POP-03 round): the only amount is the bunker's stock13 stock, so freight carries
+## them. Their side ledger is sys_state.civil13_books {fid: {made, used, lost: {key: n}}}; ledger = made - used - lost =
+## bunker stock + held + on carriers + what waits on the surface.
 
 const C3 = preload("res://sim/systems/content13_s3.gd")
 const Power13 = preload("res://sim/systems/power13.gd")
@@ -18,10 +21,14 @@ const Food12 = preload("res://sim/systems/food12.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const U = preload("res://sim/systems/understrike11.gd")
 const Xeno = preload("res://sim/xeno12.gd")
+const Gov13 = preload("res://sim/systems/gov13.gd")
+const Supply13 = preload("res://sim/systems/supply13.gd")
 
 const KEY := "life13"
 const SUPPLIES := ["air", "heat", "water", "food", "medicine"]
 const STORED := ["air", "heat", "water", "medicine"]
+const CIVIL := ["water", "medicine"]   # located goods: stock13 holds the amount
+const BOOKS := "civil13_books"
 ## The worst cause first: one shortage names one cause.
 const CAUSES := ["damaged", "no_power", "no_crew", "no_input", "store_full", "no_floor"]
 const CAUSE_TEXT := {
@@ -67,8 +74,67 @@ static func of(w: SimWorld, entrance: Dictionary) -> Dictionary:
 		all[id] = {"civilian": false, "manual": {}, "morale": 50, "parts": {}, "sick": 0, "treated": 0, "start": start,
 			"made": _zero(), "used": _zero(), "lost": _zero(), "rate": {}, "why": {}, "held": {}, "acc": {},
 			"air_ok": true, "heat_ok": true, "water_ok": true}
-		all[id].merge(start)
+		all[id].merge({"air": start.air, "heat": start.heat})
+		for s in CIVIL:   # the header tanks arrive full: booked as made
+			_put_stock(w, entrance, s, int(start[s]))
+			book(w, int(entrance.owner), "made", s, int(start[s]))
 	return all[id]
+
+
+# ---------------------------------------------------------------- water and medicine: stock and side books
+## What the bunker holds of a stored supply.
+static func level(w: SimWorld, entrance: Dictionary, s: String) -> int:
+	if CIVIL.has(s):
+		return Stock13.stock_of(w, entrance, s)
+	return int(record(w, int(entrance.id)).get(s, 0))
+
+
+static func _put_stock(w: SimWorld, entrance: Dictionary, s: String, d: int) -> void:
+	var rec := Stock13._rec(w, entrance)
+	if not rec.is_empty():
+		Stock13._add(rec, "stock", s, d)
+
+
+static func book(w: SimWorld, fid: int, what: String, key: String, n: int) -> void:
+	if n == 0:
+		return
+	if not w.sys_state.has(BOOKS):
+		w.sys_state[BOOKS] = {}
+	if not w.sys_state[BOOKS].has(fid):
+		w.sys_state[BOOKS][fid] = {"made": {}, "used": {}, "lost": {}}
+	var row: Dictionary = w.sys_state[BOOKS][fid][what]
+	row[key] = int(row.get(key, 0)) + n
+
+
+static func booked(w: SimWorld, fid: int, what: String, key: String) -> int:
+	return int(w.sys_state.get(BOOKS, {}).get(fid, {}).get(what, {}).get(key, 0))
+
+
+static func ledger(w: SimWorld, fid: int, key: String) -> int:
+	return booked(w, fid, "made", key) - booked(w, fid, "used", key) - booked(w, fid, "lost", key)
+
+
+## world.spend hook: water or medicine that left a side's ledger (a lost or looted load, a destroyed bunker).
+static func spent(w: SimWorld, fid: int, cost: Dictionary) -> void:
+	for s in CIVIL:
+		book(w, fid, "lost", s, int(cost.get(s, 0)))
+
+
+## The water and medicine this floor set holds by itself (header tanks, plant tank, cold rack); Storage floors add to it.
+static func tank(entrance: Dictionary, supply: String) -> int:
+	var floors: Array = entrance.get("understrike_floors", [])
+	var n: int = floors.size() * C3.WATER_PER_FLOOR if supply == "water" else 0
+	for floor in floors:
+		if floor_type(floor) != "" and int(floor.room.get("remaining_ticks", 0)) == 0:
+			if supply == "water" and floor.room.type == "water_plant":
+				n += C3.WATER_TANK
+			elif supply == "medicine" and floor.room.type == "medicine_lab":
+				n += C3.MED_STORE_LAB
+		for work in floor.get("works", []):
+			if supply == "medicine" and String(work.get("kind", "")) == "wing" and String(work.get("state", "")) == "done" \
+					and String(work.template) == "clinic":
+				n += C3.MED_STORE_CLINIC
+	return n
 
 
 static func _zero() -> Dictionary:
@@ -184,16 +250,23 @@ static func step(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Dicti
 	var mods := modules(w, entrance, people)
 	var grid := Power13.record(w, int(entrance.id))
 	var served: bool = grid.is_empty() or (bool(grid.on) and int(grid.served.life) >= int(grid.want.life))
+	var shut: bool = Supply13.cut_off(w, int(entrance.id))
 	var surface: bool = served and Stock13.entrance_open(w, entrance)
 	_raided(w, entrance, rec, mods)
 	var cap := {}
 	for s in STORED:
-		cap[s] = capacity(entrance, s, mods)
-		if int(rec[s]) > int(cap[s]):   # a floor was lost: what no longer fits is gone
-			rec.lost[s] += int(rec[s]) - int(cap[s])
-			rec[s] = int(cap[s])
+		cap[s] = Stock13.capacity(w, entrance, s) if CIVIL.has(s) else capacity(entrance, s, mods)
+		var over := level(w, entrance, s) - int(cap[s])
+		if over > 0:   # a floor was lost: what no longer fits is gone
+			rec.lost[s] += over
+			if CIVIL.has(s):
+				_put_stock(w, entrance, s, -over)
+				book(w, fid, "lost", s, over)
+			else:
+				rec[s] = int(cap[s])
 	# 200 = the plain rate (morale 50, nobody sick)
 	var factor: int = (150 + int(rec.morale)) * (total - mini(total, int(rec.sick))) / maxi(1, total)
+	factor = factor * int(Gov13.effect(w, int(entrance.id), "shifts").output) / 100
 
 	# air and heat: the entrance's fans, G12 Air rooms (air only), life support floors
 	var air: int = C3.SURFACE_SERVED if surface else 0
@@ -208,8 +281,8 @@ static func step(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Dicti
 			var out := _made_by(rec, "life", m, C3.LIFE_SUPPORT_SERVES, 1, factor)
 			air += out
 			heat += out
-	_close(rec, "air", air, _draw(rec, "air", air, total), total, cap.air)
-	_close(rec, "heat", heat, _draw(rec, "heat", heat, total), total, cap.heat)
+	_close(w, entrance, rec, "air", air, _draw(int(rec.air), air, total), total, cap.air)
+	_close(w, entrance, rec, "heat", heat, _draw(int(rec.heat), heat, total), total, cap.heat)
 
 	# water: residents drink first, then the hydroponic racks, then the medicine lab
 	var water: int = C3.WATER_SURFACE_REFILL if surface else 0
@@ -218,7 +291,8 @@ static func step(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Dicti
 			water += _made_by(rec, "water", m, C3.WATER_PER_DAY, steps, factor)
 	var drink := _whole(rec, "drink", total, steps)
 	var demand := drink
-	var used := mini(drink, int(rec.water) + water)
+	var held := level(w, entrance, "water")
+	var used := mini(drink, held + water)
 	var drunk_short := drink - used
 	var food := 0
 	for m in mods:
@@ -226,7 +300,7 @@ static func step(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Dicti
 			continue
 		var need: int = C3.HYDRO_WATER_PER_DAY / steps
 		demand += need
-		if int(rec.water) + water - used < need:
+		if held + water - used < need:
 			rec.held[m.floor_id] = "no_input"
 			continue
 		used += need
@@ -238,39 +312,48 @@ static func step(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Dicti
 	for m in mods:
 		if m.type != "medicine_lab" or not _working(m):
 			continue
-		var room: int = int(cap.medicine) - int(rec.medicine) - medicine
+		var room: int = int(cap.medicine) - level(w, entrance, "medicine") - medicine
 		if room <= 0:
 			rec.held[m.floor_id] = "store_full"
 			continue
 		var due := mini(room, _made_by(rec, "medicine", m, C3.MED_PER_DAY, steps, factor))
-		var n: int = mini(due, mini((int(rec.water) + water - used) / C3.MED_WATER, int(w.factions[fid].credits) / C3.MED_CREDITS))
-		if int(rec.water) + water - used < C3.MED_WATER or int(w.factions[fid].credits) < C3.MED_CREDITS:
+		var n: int = mini(due, mini((held + water - used) / C3.MED_WATER, int(w.factions[fid].credits) / C3.MED_CREDITS))
+		if shut:   # cut off: no feedstock comes in
+			n = 0
+		if shut or held + water - used < C3.MED_WATER or int(w.factions[fid].credits) < C3.MED_CREDITS:
 			rec.held[m.floor_id] = "no_input"
 		if n > 0 and w.spend(fid, {"credits": n * C3.MED_CREDITS}, "life13_medicine"):
 			used += n * C3.MED_WATER
 			demand += n * C3.MED_WATER
 			medicine += n
-	_close(rec, "water", water, used, demand + 0, cap.water)
+	_close(w, entrance, rec, "water", water, used, demand, cap.water)
 	rec.water_ok = drunk_short == 0
 
-	_treat(rec, people, mods, medicine, cap.medicine, total, steps)
+	_treat(w, entrance, rec, people, mods, medicine, cap.medicine, total, steps)
 	rec.air_ok = int(rec.rate.air[1]) >= total
 	rec.heat_ok = int(rec.rate.heat[1]) >= total
-	_morale(rec, entrance, people, mods, total, grid)
+	_morale(w, rec, entrance, people, mods, total, grid)
 	_causes(w, entrance, rec, mods, surface, served, bool(people.fed))
 	return {"air": rec.air_ok, "warm": rec.heat_ok, "water": rec.water_ok, "morale": int(rec.morale)}
 
 
 ## What the residents take from a reserve that gets `income` this step.
-static func _draw(rec: Dictionary, supply: String, income: int, demand: int) -> int:
-	return mini(demand, int(rec[supply]) + income)
+static func _draw(reserve: int, income: int, demand: int) -> int:
+	return mini(demand, reserve + income)
 
 
 ## Books one stored supply for a step: what did not fit was never made (the plant throttles back).
-static func _close(rec: Dictionary, supply: String, income: int, used: int, demand: int, cap: int) -> void:
-	var after := int(rec[supply]) + income - used
+static func _close(w: SimWorld, entrance: Dictionary, rec: Dictionary, supply: String, income: int, used: int,
+		demand: int, cap: int) -> void:
+	var now := level(w, entrance, supply)
+	var after := now + income - used
 	var made := income - maxi(0, after - cap)
-	rec[supply] = mini(after, cap)
+	if CIVIL.has(supply):
+		_put_stock(w, entrance, supply, mini(after, cap) - now)
+		book(w, int(entrance.owner), "made", supply, made)
+		book(w, int(entrance.owner), "used", supply, used)
+	else:
+		rec[supply] = mini(after, cap)
 	rec.made[supply] += made
 	rec.used[supply] += used
 	rec.rate[supply] = [made, used, demand]
@@ -278,14 +361,15 @@ static func _close(rec: Dictionary, supply: String, income: int, used: int, dema
 
 ## The sick: with a medicine each, recovery takes a day on average (half that with a staffed clinic); without, three.
 ## Nobody dies for want of medicine alone.
-static func _treat(rec: Dictionary, people: Dictionary, mods: Array, income: int, cap: int, total: int, steps: int) -> void:
+static func _treat(w: SimWorld, entrance: Dictionary, rec: Dictionary, people: Dictionary, mods: Array, income: int,
+		cap: int, total: int, steps: int) -> void:
 	var ppm: int = C3.SICK_PPM * (3 if int(people.health) < 60 else 1)
 	rec.sick = mini(total, int(rec.sick) + _whole(rec, "sick", total * ppm, Xeno.PPM * steps))
 	rec.treated = mini(int(rec.treated), int(rec.sick))
 	var waiting := int(rec.sick) - int(rec.treated)
-	var given := mini(waiting, int(rec.medicine) + income)
+	var given := mini(waiting, level(w, entrance, "medicine") + income)
 	rec.treated = int(rec.treated) + given
-	_close(rec, "medicine", income, given, waiting, cap)
+	_close(w, entrance, rec, "medicine", income, given, waiting, cap)
 	var clinic := mods.any(func(m): return m.type == "clinic" and _working(m))
 	var well := mini(int(rec.sick), _whole(rec, "heal", int(rec.treated) * (6 if clinic else 3) + int(rec.sick) - int(rec.treated), C3.SICK_STEPS))
 	rec.sick = int(rec.sick) - well
@@ -309,7 +393,8 @@ static func served_by(mods: Array, type: String, each: int) -> int:
 
 
 ## Morale's five parts, 0..20 each; morale moves MORALE_STEP a step toward their sum.
-static func _morale(rec: Dictionary, entrance: Dictionary, people: Dictionary, mods: Array, total: int, grid: Dictionary) -> void:
+static func _morale(w: SimWorld, rec: Dictionary, entrance: Dictionary, people: Dictionary, mods: Array, total: int,
+		grid: Dictionary) -> void:
 	var n := maxi(1, total)
 	var canteen := mini(n, served_by(mods, "commons", C3.CANTEEN_SERVES))
 	var clinic := mini(n, served_by(mods, "clinic", C3.CLINIC_SERVES))
@@ -324,9 +409,15 @@ static func _morale(rec: Dictionary, entrance: Dictionary, people: Dictionary, m
 		"clinic": 20 * clinic / n,
 		"power": power,   # 20 the grid serves everything, 10 something is cut, 0 life support is cut
 	}
+	var policy: int = int(Gov13.effect(w, int(entrance.id), "rations").morale) + int(Gov13.effect(w, int(entrance.id), "shifts").morale)
+	if total > People13.capacity(entrance):
+		policy += C3.CROWD_MORALE
+	if policy != 0:
+		rec.parts.policy = policy   # rations, shifts, crowding
 	var target := 0
 	for k in rec.parts:
 		target += int(rec.parts[k])
+	target = clampi(target, 0, 100)
 	rec.morale = int(rec.morale) + clampi(target - int(rec.morale), -C3.MORALE_STEP, C3.MORALE_STEP)
 
 
@@ -341,8 +432,9 @@ static func _raided(w: SimWorld, entrance: Dictionary, rec: Dictionary, mods: Ar
 				continue
 			var supply: String = "water" if m.type == "water_plant" else ("medicine" if m.type in ["medicine_lab", "clinic"] else "")
 			if supply != "":
-				var n := mini(C3.RAID_DESTROYS, int(rec[supply]))
-				rec[supply] = int(rec[supply]) - n
+				var n := mini(C3.RAID_DESTROYS, level(w, entrance, supply))
+				_put_stock(w, entrance, supply, -n)
+				book(w, int(entrance.owner), "lost", supply, n)
 				rec.lost[supply] += n
 			elif m.type == "hydroponics":
 				rec.lost.food += Food12.take(w, int(entrance.owner), C3.RAID_DESTROYS, "life13_destroyed")
@@ -426,18 +518,28 @@ static func apply_build(w: SimWorld, entrance: Dictionary, floor: Dictionary, ty
 
 
 # ---------------------------------------------------------------- commands
-## civil13_set {bunker_id, on}; civil13_job {bunker_id, resident_id, job} (job "" gives the resident back).
-static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
+## "" or why this side cannot order anything for the bunker named by cmd[field] (FCT-S3: the one check of every
+## slice 3 order).
+static func bunker_error(w: SimWorld, cmd: Dictionary, field: String) -> String:
 	if not on(w):
 		return "Civilian rules are not part of this match."
 	var fid := int(cmd.get("issuer", -1))
 	if not may_build(w, fid):
 		return "Only Modern Human bunkers can do this."
-	if not typeof(cmd.get("bunker_id")) in [TYPE_INT, TYPE_FLOAT]:
+	if not typeof(cmd.get(field)) in [TYPE_INT, TYPE_FLOAT]:
 		return "This order is not valid."
-	var entrance: Dictionary = w.entities.get(int(cmd.bunker_id), {})
+	var entrance: Dictionary = w.entities.get(int(cmd[field]), {})
 	if entrance.is_empty() or int(entrance.get("owner", -1)) != fid or not Power13.runs(w, entrance):
 		return "Select a bunker entrance you control."
+	return ""
+
+
+## civil13_set {bunker_id, on}; civil13_job {bunker_id, resident_id, job} (job "" gives the resident back).
+static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
+	var err := bunker_error(w, cmd, "bunker_id")
+	if err != "":
+		return err
+	var entrance: Dictionary = w.entities[int(cmd.bunker_id)]
 	if String(cmd.type) == "civil13_set":
 		return "" if typeof(cmd.get("on")) == TYPE_BOOL else "This order is not valid."
 	if not typeof(cmd.get("resident_id")) in [TYPE_INT, TYPE_FLOAT] or typeof(cmd.get("job")) != TYPE_STRING:
@@ -504,7 +606,8 @@ static func page(w: SimWorld, fid: int, entrance_id: int) -> Dictionary:
 		if s == "food":
 			row.merge({"reserve": Food12.stock(w, fid), "capacity": -1, "tracked": Food12.has_food(w, fid)})
 		else:
-			row.merge({"reserve": int(rec[s]), "capacity": capacity(entrance, s, mods), "tracked": true})
+			row.merge({"reserve": level(w, entrance, s), "capacity": Stock13.capacity(w, entrance, s) if CIVIL.has(s) \
+				else capacity(entrance, s, mods), "tracked": true})
 		var daily: int = Xeno.place_total(people) * (C3.MEAL_PPM * steps) / Xeno.PPM if s == "food" else \
 			Xeno.place_total(people) * (steps if s in ["air", "heat"] else 1)
 		row.days_tenths = -1 if daily <= 0 or s == "medicine" else int(row.reserve) * 10 / daily
@@ -574,9 +677,15 @@ static func setup_practice(w: SimWorld) -> void:
 		floor.erase("vehicles")
 		floor.room = {"id": w._new_id(), "type": PRACTICE_FLOORS[i], "remaining_ticks": 0}
 	_clinic_now(w, floors[0])
+	if bool(w.cfg.get("practice13_s3_cut", false)):   # the isolation run (LIFE-01c)
+		Supply13.cut(w, int(b.id), int(w.cfg.get("practice13_s3_days", 30)) * C3.DAY_TICKS)
 	U._track(w, b)
 	if net.links.is_empty():
 		preload("res://sim/systems/practice13.gd")._open_link(w, fid, a, b)
+	if not bool(w.cfg.get("practice13_s2", false)):   # one carrier in the other bunker, so water and medicine can move
+		for floor in a.understrike_floors:
+			if not U.park_practice_vehicle(w, a, floor, SimWorld.Network13.Freight13.CARRIER).is_empty():
+				break
 	of(w, b).civilian = true
 	var people: Dictionary = w.sys_state[People13.KEY]
 	people[int(b.id)] = People13._found(b)

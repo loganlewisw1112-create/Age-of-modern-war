@@ -13,6 +13,9 @@ const Food12 = preload("res://sim/systems/food12.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
 const Life13 = preload("res://sim/systems/life13.gd")
 const U = preload("res://sim/systems/understrike11.gd")
+const Gov13 = preload("res://sim/systems/gov13.gd")
+const Evac13 = preload("res://sim/systems/evac13.gd")
+const Supply13 = preload("res://sim/systems/supply13.gd")
 
 const KEY := "people13"
 
@@ -54,6 +57,7 @@ static func tick(w: SimWorld) -> void:
 			else:
 				people[id] = _found(entrance)
 				Life13.of(w, entrance)
+	Evac13.tick(w)   # POP-05
 	if w.tick % C3.PEOPLE_TICKS != 0 or live.is_empty():
 		return
 	for id in live:
@@ -64,6 +68,7 @@ static func tick(w: SimWorld) -> void:
 		var rec: Dictionary = people[id]
 		assign(w, w.entities[id], rec)
 		_house(w.entities[id], rec)
+	Supply13.step(w, live)   # LIFE-01c: alerts, and water / medicine between bunkers
 
 
 ## Automation places the adults, life-critical jobs first when there are too few; the player's choices stay (civil13_job).
@@ -135,7 +140,7 @@ static func jobs_for(entrance: Dictionary) -> Dictionary:
 static func _step(w: SimWorld, entrance: Dictionary, rec: Dictionary) -> void:
 	var fid := int(entrance.owner)
 	var total := Xeno.place_total(rec)
-	var due := int(rec.acc.get("meal", 0)) + total * C3.MEAL_PPM
+	var due := int(rec.acc.get("meal", 0)) + total * C3.MEAL_PPM * int(Gov13.effect(w, int(entrance.id), "rations").meals) / 100
 	var meal := due / Xeno.PPM
 	rec.acc.meal = due % Xeno.PPM
 	rec.fed = true
@@ -179,7 +184,8 @@ static func _refugees(w: SimWorld, id: int, live: Array) -> void:
 	if n <= 0:
 		return
 	for other in neighbours(w, id):
-		if not live.has(other) or int(w.entities[other].owner) != int(w.entities[id].owner):
+		if not live.has(other) or int(w.entities[other].owner) != int(w.entities[id].owner) \
+				or Gov13.value(w, other, "refuge") == "closed" or not Evac13.running(w, other).is_empty():
 			continue
 		var to: Dictionary = people[other]
 		var room: int = capacity(w.entities[other]) - Xeno.place_total(to)

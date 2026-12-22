@@ -38,6 +38,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 					return cut13
 				if borer and not SimWorld.Understrike11.room_online(b, "workshop"):
 					return "Build a Vehicle Workshop first."
+				if not borer and SimWorld.Gov13.civilian(w, b):
+					return SimWorld.Gov13.C3.CIVILIAN_REFUSAL   # G13 POP-03
 				if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
 					return "Build a Barracks module in this bunker first."
 			var item := String(cmd.get("item", ""))
@@ -161,6 +163,8 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 		var borer := _workshop_recipe(String(head.item))
 		if borer and SimWorld.Understrike11.borer_workshop(b, SimWorld.Understrike11.recipe_bays(String(head.item))).is_empty():
 			return "NO_WORKSHOP_BAY"
+		if not borer and SimWorld.Gov13.civilian(w, b):
+			return "CIVILIAN"   # G13 POP-03
 		if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
 			return "BARRACKS_OFFLINE"
 	if SimWorld.CoalitionDark10.blackout_power_cut(w, int(b.id)):
