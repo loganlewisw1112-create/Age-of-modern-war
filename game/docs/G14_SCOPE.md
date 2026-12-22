@@ -129,7 +129,7 @@ An armoured buggy for Human A the size of a large ATV (2.45 m), on four big tyre
 
 **Proposed job (mine, not the owner's):** a cheap, fast raider. It drives up, empties all 20 rockets in one burst, standing or on the move, then has to pull back and reload. Firing while moving is the owner's call (2026-12-22). The MLRS (`a_mlrs`) stays the long-range rocket artillery, and the Armored Recon Car (`a_recon_car`) stays the scout.
 
-**What the art still needs.** Driving, firing, reload, damage, death and wreck exist in all eight facings as previews, not game sheets. Idle, firing on the move, EMP and repair do not exist. At about 25 px long in the 1x sheet it will be one of the smallest vehicles in the game, so its team panel, a small patch on each side, may be too small to spot. The reload soldiers are plain stand-ins.
+**What the art still needs.** Driving, firing (standing and on the move), reload, damage, death and wreck exist in all eight facings as previews, not game sheets. Idle, EMP and repair do not exist. At about 25 px long in the 1x sheet it will be one of the smallest vehicles in the game, so its team panel, a small patch on each side, may be too small to spot. The reload soldiers are plain stand-ins.
 
 ## Rules carried into this work
 
@@ -268,7 +268,7 @@ Eleven slices: four for the Machine units (M1-M4), four for the air wing (A1-A4)
 | ID | Build item | Size | Depends on |
 |---|---|---|---|
 | RKB-00 | **Bring the model in.** Copy the approved model and motion files from `rocket_buggy_study\`, checked against the hashes on the design page. | Small | — |
-| RKB-01 | **Every clip as game sprites.** All eight facings, 1x and `@2x`, with team masks, shadows and a separate effects layer. The rocket mount is a separate part, so it aims while the buggy drives. Add idle, EMP, repair and firing on the move. The reload soldiers are redrawn as Human A infantry if decision 23 keeps them. `anim12_check.gd --motion` passes. | One slice | RKB-00 |
+| RKB-01 | **Every clip as game sprites.** All eight facings, 1x and `@2x`, with team masks, shadows and a separate effects layer. The rocket mount is a separate part, so it aims while the buggy drives. Add idle, EMP and repair. The reload soldiers are redrawn as Human A infantry if decision 23 keeps them. `anim12_check.gd --motion` passes. | One slice | RKB-00 |
 | RKB-02 | **Make it read at game size.** One sheet at 1x and `@2x` on light, dark and night ground, beside the Recon Car and a rifleman, with team colour that is easy to spot. The owner approves it with the new clips before RKB-04. | Small | RKB-01 |
 | RKB-03 | **Definition.** Name, stats, cost, stage and producing building. Anchored to the Armored Recon Car (300 hp, speed 4.6, 260/110/40, motor pool, `content/g5/units_g5.json:68`, `:702`) and the MLRS (480 hp, speed 2.6, range 22, 12 rockets, 30 s reload, 650/220/240, stage 8, motor pool, `content/g6/defs_units_g6.json:7`, `:71`, `:108`). The proposal goes to the owner before any data is written (decision 22). | Small | RKB-00 |
 | RKB-04 | **The Rocket Buggy in the game.** Move, turn and aim the mount; fire while driving (owner, 2026-12-22); a 20-rocket salvo in which each rocket is counted, flies and lands on its own; reload; sounds. Damage, death and wreck play from real events. | One slice | RKB-02, RKB-03 |
