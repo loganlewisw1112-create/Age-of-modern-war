@@ -975,3 +975,60 @@ func test_overlap_the_turn_at_the_staging_point_never_swings_into_a_hull() -> vo
 	var r := _to_the_end(f, ifv, tank)
 	check(bool(r.ended) and not Floor11.floor_of(f.b, ifv).is_empty(), "off Hold it makes way and the IFV gets to the other bunker (%s)" % String(Network13Trip(w, int(ifv.id)).get("reason", "")))
 	check(float(r.worst) >= 0.0, "and they never touch (%.3f)" % float(r.worst))
+
+
+## s2-dbg47 (B-319): how much deeper `u` and `v` overlap after one step of the world, split by who did it: [by u, by v] (0 or less). The units of a
+## bunker move one after the other (Floor11.bunker_units), so the second one still stands at its old pose when the first has moved.
+func _step_split(w: SimWorld, e: Dictionary, u: Dictionary, v: Dictionary) -> Array:
+	var u0 := u.duplicate()
+	var v0 := v.duplicate()
+	w.step()
+	if not u.has("ufp") or Floor11.floor_of(e, u) != Floor11.floor_of(e, v):
+		return [0.0, 0.0]
+	var ids: Array = Floor11.bunker_units(e).map(func(x): return int(x.id))
+	var v_first: bool = ids.find(int(v.id)) < ids.find(int(u.id))
+	var g0 := minf(0.0, _gap(u0, v0))
+	var g1 := minf(0.0, _gap(u0, v) if v_first else _gap(u, v0))
+	var g2 := minf(0.0, _gap(u, v))
+	return [minf(0.0, g2 - g1 if v_first else g1 - g0), minf(0.0, g1 - g0 if v_first else g2 - g1)]
+
+
+## s2-dbg47 (B-319, A58.moving): a carrier stands for a Leviathan that passes under the player's own move. The Leviathan's turn at its corner may
+## swing its tail into the standing carrier (G12 movement); no step or turn of the carrier's own ever makes the overlap deeper, at the set-off
+## either, and it gets into the link. 12 head starts of the Leviathan, so that the set-off meets it at different points of its way.
+func test_overlap_a_carrier_setting_off_behind_a_passing_leviathan_never_goes_deeper() -> void:
+	var stood := 0
+	var swung := 0
+	for k in 12:
+		var f := _halls(8)
+		if not check(not f.is_empty(), "fixture"):
+			return
+		var w: SimWorld = f.w
+		var b1: Dictionary = f.a.understrike_floors[0]
+		var car := Understrike.park_practice_vehicle(w, f.a, f.a.understrike_floors[1], "a_g13_carrier")
+		var lev := Understrike.park_practice_vehicle(w, f.a, f.a.understrike_floors[2], "a_mb_leviathan")
+		w.step()
+		_put(f.a, car, b1, Vector2(5.6, 3.0), -PI * 0.5)
+		_put(f.a, lev, b1, Vector2(9.5, 0.3 + 0.17 * k), PI * 0.5)
+		lev.uorder = {"type": "hold"}
+		if not check(_set_off(w, {"v": car, "from": f.a, "to": f.b}), "%d: the shipment starts" % k):
+			return
+		w.run_ticks(40)
+		w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(f.a.id), "bunker_unit_ids": [int(lev.id)], "order": "move",
+			"floor_id": int(b1.id), "target_x": 15.0, "target_y": 9.5})
+		var own := 0.0
+		var its := 0.0
+		var through := false
+		for i in 900:
+			var d := _step_split(w, f.a, car, lev)
+			own = minf(own, float(d[0]))
+			its = minf(its, float(d[1]))
+			stood += 1 if String(Network13Trip(w, int(car.id)).get("reason", "")).contains("is passing") else 0
+			if String(Network13Trip(w, int(car.id)).get("phase", "")) == "in_link":
+				through = true
+				break
+		print("B319 %d: by the carrier %.5f, by the Leviathan %.3f" % [k, own, its])
+		swung += 1 if its < -0.1 else 0
+		check(own >= -Trips13.OVERLAP_EPS, "%d: no step of the carrier's own goes deeper into the Leviathan (%.4f)" % [k, own])
+		check(through, "%d: it gets into the link once the way is clear (%s)" % [k, String(Network13Trip(w, int(car.id)).get("reason", ""))])
+	check(stood > 0 and swung > 0, "fixture: it stood for the passing Leviathan (%d ticks) and was swung into (%d runs)" % [stood, swung])
