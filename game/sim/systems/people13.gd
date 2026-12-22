@@ -82,7 +82,10 @@ static func assign(w: SimWorld, entrance: Dictionary, rec: Dictionary) -> void:
 			if String(k).begins_with("adult:") and (rec.cohorts[k] as Array).has(id):
 				now = String(k)
 		var job := String(manual[id])
-		if now == "" or (job != "idle" and not rec.jobs.has(job)):
+		if now != "" and job != "idle" and not rec.jobs.has(job) and Life13.off_jobs(entrance).has(job):
+			if now != Xeno.IDLE:   # its floor is switched off: the choice waits, the resident is free meanwhile
+				Xeno._retask(rec, now, Xeno.IDLE, id)
+		elif now == "" or (job != "idle" and not rec.jobs.has(job)):
 			manual.erase(id)   # gone, grown old, or the module is: back to the automation
 		elif now != Xeno.cohort("adult", job):
 			Xeno._retask(rec, now, Xeno.cohort("adult", job), id)
@@ -126,7 +129,8 @@ static func jobs_for(entrance: Dictionary) -> Dictionary:
 			continue
 		var room: Dictionary = floor.get("room", {})
 		var rows: Array = []
-		if not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0:
+		if not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0 \
+				and (bool(room.get("enabled", true)) or Life13.floor_type(floor) == ""):   # a switched-off civil floor has no crew
 			for row in C3.room_jobs(String(room.get("type", ""))):
 				rows.append([row[0], int(row[1]) * (C3.FULL_JOB_MULT if room.has("full13") else 1)])
 		for work in floor.get("works", []):

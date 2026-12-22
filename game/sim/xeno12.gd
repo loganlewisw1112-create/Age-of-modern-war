@@ -559,7 +559,10 @@ static func place_step(p: Dictionary, rules: Dictionary, cond: Dictionary) -> Di
 	var room := int(cond.room)
 	if harm == 0 and room > 0:
 		var key := cohort("child", "none")
-		for i in mini(_due(p, "birth", band_total(p, "adult"), int(rules.birth) * (50 + morale) / 100, rules), room):
+		var rate := int(rules.birth) * (50 + morale) / 100
+		if bool(rules.get("birth_by_health", false)):   # G13: a worn-out population has fewer children
+			rate = rate * int(p.health) / 100
+		for i in mini(_due(p, "birth", band_total(p, "adult"), rate, rules), room):
 			var id := _new_id(p)
 			_put(p, key, id)
 			_book(p, key, "births", 1)

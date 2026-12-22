@@ -162,7 +162,7 @@ func _watch(w: SimWorld, id: int, ticks: int) -> Dictionary:
 			if e.type != "supply13":
 				continue
 			var d: Dictionary = e.get("data", e)
-			if int(d.bunker_id) != id:
+			if int(d.bunker_id) != id or bool(d.get("update", false)):   # an update rewrites the open line: not a new alert
 				continue
 			var into: Dictionary = cleared if bool(d.cleared) else raised
 			into[d.cause] = int(into.get(d.cause, 0)) + 1

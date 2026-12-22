@@ -30,12 +30,13 @@ const STORED := ["air", "heat", "water", "medicine"]
 const CIVIL := ["water", "medicine"]   # located goods: stock13 holds the amount
 const BOOKS := "civil13_books"
 ## The worst cause first: one shortage names one cause.
-const CAUSES := ["damaged", "no_power", "no_crew", "no_input", "store_full", "no_floor"]
+const CAUSES := ["damaged", "no_power", "no_crew", "no_input", "off", "store_full", "no_floor"]
 const CAUSE_TEXT := {
 	"damaged": "the floor or entrance that supplies it is damaged or raided. Secure and repair it.",
 	"no_power": "its floor has no power. " + C3.FIX,
 	"no_crew": "its floor has too few workers. Build housing or free an adult.",
 	"no_input": "its floor lacks water or money for feedstock.",
+	"off": "its floor is switched off. Switch it on.",
 	"store_full": "its store is full.",
 	"no_floor": "the bunker has too little of the floor that makes it. Build one.",
 }
@@ -156,7 +157,8 @@ static func stage(room: Dictionary) -> String:
 
 # ---------------------------------------------------------------- modules (read only)
 ## Every civil floor and clinic wing, floor by floor: [{floor_id, floor, type, posts [{job, crew, filled}], crew, filled,
-## state}]. Workers of a job fill the higher floors first. state: run, fit, damaged, no_power, no_crew, no_input, store_full.
+## state}]. Workers of a job fill the higher floors first. state: run, fit, damaged, off, no_power, no_crew, no_input,
+## store_full.
 static func modules(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Array:
 	var rec := record(w, int(entrance.id))
 	var grid := Power13.record(w, int(entrance.id))
@@ -189,13 +191,15 @@ static func modules(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Ar
 				state = "fit"
 			elif not U.sector_operational(floor) or floor.has("raid"):
 				state = "damaged"
+			elif not bool((r[2] as Dictionary).get("enabled", true)):
+				state = "off"
 			elif not lit or (r[2] as Dictionary).has("cut13"):
 				state = "no_power"
 			elif crew > 0 and filled == 0:
 				state = "no_crew"
 			elif rec.get("held", {}).has(int(floor.id)):
 				state = String(rec.held[int(floor.id)])
-			var idle: bool = state in ["fit", "damaged", "no_power"]
+			var idle: bool = state in ["fit", "damaged", "off", "no_power"]
 			for p in posts:
 				if idle:
 					p.filled = 0
@@ -206,7 +210,7 @@ static func modules(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Ar
 
 
 static func _working(m: Dictionary) -> bool:
-	return not String(m.state) in ["fit", "damaged", "no_power", "no_crew"]
+	return not String(m.state) in ["fit", "damaged", "off", "no_power", "no_crew"]
 
 
 static func capacity(entrance: Dictionary, supply: String, mods: Array) -> int:
@@ -240,6 +244,11 @@ static func _made_by(rec: Dictionary, what: String, m: Dictionary, per_step_num:
 	return _whole(rec, "%s:%d" % [what, m.floor_id], per_step_num * int(m.filled) * factor, per_step_den * maxi(1, int(m.crew)) * 200)
 
 
+## Output of a worn-out crew: 100 at full health, C3.WORK_HEALTH_FLOOR at health 0.
+static func work_percent(health: int) -> int:
+	return C3.WORK_HEALTH_FLOOR + (100 - C3.WORK_HEALTH_FLOOR) * health / 100
+
+
 ## Called by People13 before the residents' step. Returns what the residents get: {air, warm, water, morale}.
 static func step(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Dictionary:
 	var rec := of(w, entrance)
@@ -267,6 +276,7 @@ static func step(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Dicti
 	# 200 = the plain rate (morale 50, nobody sick)
 	var factor: int = (150 + int(rec.morale)) * (total - mini(total, int(rec.sick))) / maxi(1, total)
 	factor = factor * int(Gov13.effect(w, int(entrance.id), "shifts").output) / 100
+	factor = factor * work_percent(int(people.health)) / 100
 
 	# air and heat: the entrance's fans, G12 Air rooms (air only), life support floors
 	var air: int = C3.SURFACE_SERVED if surface else 0
@@ -379,7 +389,8 @@ static func _treat(w: SimWorld, entrance: Dictionary, rec: Dictionary, people: D
 static func beds(entrance: Dictionary) -> int:
 	var n := 0
 	for floor in entrance.get("understrike_floors", []):
-		if floor_type(floor) == "residential" and U.sector_operational(floor) and int(floor.room.get("remaining_ticks", 0)) == 0:
+		if floor_type(floor) == "residential" and U.sector_operational(floor) and int(floor.room.get("remaining_ticks", 0)) == 0 \
+				and bool(floor.room.get("enabled", true)):
 			n += C3.BEDS_RESIDENTIAL
 	return n
 
@@ -517,6 +528,26 @@ static func apply_build(w: SimWorld, entrance: Dictionary, floor: Dictionary, ty
 	U._track(w, entrance)
 
 
+# ---------------------------------------------------------------- switching a floor (understrike_toggle_utility)
+## A civil floor was switched off or on: its posts go or come back now, not at the next population step.
+static func switched(w: SimWorld, entrance: Dictionary, room: Dictionary) -> void:
+	var people := People13.record(w, int(entrance.id))
+	if people.is_empty() or not C3.FLOORS.has(room.get("type", "")):
+		return
+	people.jobs = People13.jobs_for(entrance)
+	People13.assign(w, entrance, people)
+
+
+## The jobs of the civil floors that are switched off: a player's choice of one waits for the floor.
+static func off_jobs(entrance: Dictionary) -> Array:
+	var out: Array = []
+	for floor in entrance.get("understrike_floors", []):
+		if floor_type(floor) != "" and not bool(floor.room.get("enabled", true)):
+			for row in C3.room_jobs(floor_type(floor)):
+				out.append(row[0])
+	return out
+
+
 # ---------------------------------------------------------------- commands
 ## "" or why this side cannot order anything for the bunker named by cmd[field] (FCT-S3: the one check of every
 ## slice 3 order).
@@ -613,7 +644,7 @@ static func page(w: SimWorld, fid: int, entrance_id: int) -> Dictionary:
 		row.days_tenths = -1 if daily <= 0 or s == "medicine" else int(row.reserve) * 10 / daily
 		row.missing = []   # the posts of this supply's floors that nobody fills
 		for m in mods:
-			if m.type == MAKER[s] and not m.state in ["fit", "damaged", "no_power"]:
+			if m.type == MAKER[s] and not m.state in ["fit", "damaged", "off", "no_power"]:
 				row.missing.append_array(m.posts.filter(func(p): return p.filled < p.crew).map(func(p): return p.job))
 		out.supplies.append(row)
 	return out
@@ -627,10 +658,17 @@ static func services(w: SimWorld, fid: int, entrance_id: int) -> Dictionary:
 	var entrance: Dictionary = w.entities[entrance_id]
 	var people := People13.record(w, entrance_id)
 	var mods := modules(w, entrance, people)
+	# births stop while anyone lacks food, air, water or heat, or there is no free bunk (xeno12 place_step)
+	var births := 0
+	if bool(people.fed) and bool(rec.air_ok) and bool(rec.water_ok) and bool(rec.heat_ok) \
+			and Xeno.place_total(people) < People13.capacity(entrance):
+		births = (50 + int(rec.morale)) * int(people.health) / 100
 	return {"bunker": entrance_id, "civilian": bool(rec.civilian), "morale": int(rec.morale), "parts": (rec.parts as Dictionary).duplicate(),
+		"health": int(people.health),
 		"residents": Xeno.place_total(people), "capacity": People13.capacity(entrance), "residential_beds": beds(entrance),
 		"canteen_serves": served_by(mods, "commons", C3.CANTEEN_SERVES), "clinic_serves": served_by(mods, "clinic", C3.CLINIC_SERVES),
-		"births_percent": 50 + int(rec.morale), "output_percent": (150 + int(rec.morale)) / 2, "manual": (rec.manual as Dictionary).duplicate()}
+		"births_percent": births, "output_percent": (150 + int(rec.morale)) * work_percent(int(people.health)) / 200,
+		"manual": (rec.manual as Dictionary).duplicate()}
 
 
 ## The build list for one dug floor: [{type, name, function, cost, ticks, why}] (why "" = can be ordered now).

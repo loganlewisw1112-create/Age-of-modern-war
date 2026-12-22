@@ -82,7 +82,9 @@ const POP_RULES := {
 	"morale_low": 30, "morale_high": 70, "morale_pressure": 2,   # PROVISIONAL: POP-04
 	"pressure_up": 5, "pressure_down": 5, "pressure_at": 50,          # PROVISIONAL: refugee pressure 0..100
 	"refugee_move": 200000, # PROVISIONAL: share of residents a day that moves to a better linked bunker
+	"birth_by_health": true, # PROVISIONAL: births are scaled by health / 100
 }
+const WORK_HEALTH_FLOOR := 70   # PROVISIONAL: module output at health 0, percent of the output at health 100
 const FIRST_NAMES := ["Ada", "Bram", "Cleo", "Dov", "Elin", "Farid", "Greta", "Hugo", "Ines", "Jonas", "Kaja", "Luca", "Mira",
 	"Nils", "Oksana", "Pavel", "Rhea", "Sami", "Tova", "Ulric", "Vera", "Wim", "Yara", "Zeno"]
 const LAST_NAMES := ["Aalto", "Barros", "Cerny", "Dahl", "Eze", "Ferro", "Galvan", "Holm", "Ibarra", "Jansen", "Kovac",
@@ -106,6 +108,60 @@ const FLOORS := {
 	"commons": {"name": "Commons", "function": "Canteen, recreation hall and classroom for 600 residents",
 		"cost": {"credits": 900, "ore": 150, "timber": 225}, "ticks": 1400, "unlock_stage": 8},    # PROVISIONAL
 }
+## The hall tiles under the machines of the civil floors that have their approved picture, as rects [x, y, w, h] (docs/g13/life/IMPORT.md;
+## tests/test_life_blocks13.gd checks them against assets/art/g13_life/<type>/manifest.json "blocked"). Such a floor is one open hall: no G12
+## partitions. The glass walls count too; kept open although a machine's edge reaches in:
+## the tiles beside the lift (x 5, y 0-4) and the way to the stairs and the worker posts (DEFS in tools/art/g13_life_sprites.gd).
+const HALL_BLOCKS := {
+	"water_plant": [[6, 1, 3, 2], [10, 1, 4, 2], [16, 1, 4, 2], [9, 2, 1, 3], [14, 2, 2, 1], [6, 3, 1, 1], [8, 3, 1, 2], [16, 3, 1, 2],
+		[7, 4, 1, 1], [9, 7, 3, 1], [13, 7, 3, 2], [1, 8, 2, 1], [10, 8, 1, 4], [12, 8, 1, 1], [18, 8, 2, 1], [4, 9, 4, 3], [19, 9, 1, 2],
+		[9, 10, 1, 2], [11, 10, 5, 1], [18, 10, 1, 1], [11, 11, 1, 2], [13, 11, 3, 1], [5, 12, 2, 2], [16, 12, 4, 1], [4, 13, 1, 1],
+		[7, 13, 1, 1], [9, 13, 1, 1], [13, 13, 2, 1], [18, 13, 2, 1]],
+	"medicine_lab": [[7, 0, 1, 1], [9, 1, 2, 1], [12, 1, 4, 2], [18, 1, 2, 2], [11, 2, 1, 1], [16, 2, 1, 1], [6, 3, 2, 2], [12, 3, 2, 1],
+		[11, 4, 2, 1], [15, 4, 1, 1], [18, 4, 2, 1], [6, 7, 1, 3], [8, 7, 12, 1], [9, 8, 11, 1], [4, 9, 2, 1], [7, 9, 1, 5], [13, 9, 7, 1],
+		[9, 10, 1, 4], [14, 10, 6, 1], [4, 11, 3, 1], [8, 11, 1, 3], [10, 11, 3, 3], [16, 11, 4, 3], [1, 12, 2, 2], [4, 12, 2, 1],
+		[14, 12, 2, 1], [0, 13, 1, 1], [3, 13, 2, 1]],
+	"hydroponics": [[7, 1, 8, 2], [16, 1, 4, 3], [15, 2, 1, 1], [6, 4, 10, 1], [5, 7, 1, 1], [7, 7, 9, 1], [16, 8, 4, 1], [4, 9, 2, 1],
+		[19, 9, 1, 4], [7, 10, 8, 1], [16, 10, 3, 1], [6, 11, 3, 1], [17, 11, 2, 1], [0, 12, 6, 1], [9, 12, 6, 1]],
+}
+## Hall tiles of these floors that take people only: the medicine lab's glazed clean rooms, whose one open door is the air lock's.
+const HALL_FOOT := {"medicine_lab": [7, 7, 13, 7]}
+static var _blocked_cache := _fill_blocked()   # whole at load, never written again (B-328: the view and the sim read it at the same time)
+
+
+## The civil floor type whose picture is one open hall, "" for any other room.
+static func open_hall(room: Dictionary) -> String:
+	var type := String(room.get("type", ""))
+	return type if HALL_BLOCKS.has(type) else ""
+
+
+## The blocked hall tiles of an open-hall civil floor, sorted by y then x.
+static func blocked_cells(type: String) -> Array:
+	return _blocked_cache.get(type, [])
+
+
+## The people-only hall tiles of an open-hall civil floor.
+static func foot_cells(type: String) -> Array:
+	var out: Array = []
+	var r: Array = HALL_FOOT.get(type, [0, 0, 0, 0])
+	for y in range(r[1], r[1] + r[3]):
+		for x in range(r[0], r[0] + r[2]):
+			out.append(Vector2i(x, y))
+	return out
+
+
+static func _fill_blocked() -> Dictionary:
+	var out := {}
+	for type in HALL_BLOCKS:
+		var cells: Array = []
+		for y in 14:
+			for x in 20:
+				if (HALL_BLOCKS[type] as Array).any(func(r): return x >= r[0] and x < r[0] + r[2] and y >= r[1] and y < r[1] + r[3]):
+					cells.append(Vector2i(x, y))
+		out[type] = cells
+	return out
+
+
 ## Dig-zone wing templates of slice 3 (fields as understrike_works11 TEMPLATES). Props are G12 stand-ins.
 const WINGS := {
 	"clinic": {"name": "Clinic", "size": Vector2i(4, 3), "cost": {"credits": 200, "ore": 40, "timber": 50}, "fit_ticks": 100,
@@ -190,9 +246,16 @@ const ALERTS := {
 	"no_power": ["Its floor has no power.", "Restore the side's surface power or build a Power room."],
 	"no_crew": ["Its floor has too few workers.", "Build housing, or evacuate adults here."],
 	"no_input": ["Its floor lacks water, or the money and open entrance to buy feedstock.", "Open the entrance, earn credits, or add a Water Plant."],
+	"off": ["Its floor is switched off.", "Switch the floor on."],
 	"store_full": ["Its store is full.", "Build a Storage."],
 	"no_floor": ["The bunker has too little of the floor that makes it.", "Build one on a dug floor."],
 	"no_food": ["The side's food stock is empty and this bunker grows too little.", "Work farms, or build Hydroponics here."],
 	"crowded": ["Residents outnumber the bunks: morale falls and no child is born.", "Build Residential Quarters, or move people back."],
 	"evac_cut": ["No open link to the bunker they are going to.", "Reopen the link, or stop the evacuation."],
 }
+
+# ---------------------------------------------------------------- POP-02 (what the view shows; nothing in the sim reads it)
+## One day of the bunker: [from tick of the day, activity]. 200 ticks are an hour. All PROVISIONAL.
+const DAY_PLAN := [[0, "sleep"], [1200, "meal"], [1400, "way"], [1600, "work"], [3600, "meal"], [3800, "free"],
+	[4600, "sleep"]]
+const DAY_OPEN := 60              # residents of one floor listed one by one; the rest are counts

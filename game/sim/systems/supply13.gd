@@ -2,7 +2,7 @@ extends RefCounted
 ## G13 slice 3 LIFE-01c: shortages explained, and the automation that carries water and medicine between bunkers.
 ## One alert per cause per bunker: event supply13 {bunker_id, cause, supplies, what, why, next_step, cleared}, raised once
 ## when the cause appears and cleared once after it has been gone ALERT_CLEAR_STEPS population steps; another supply hit by
-## an open cause joins it silently. sys_state.supply13 {"open": {bunker_id: {cause: {supplies, owner, quiet}}},
+## an open cause sends the same line again with update = true and every supply named (the HUD replaces it by its key). sys_state.supply13 {"open": {bunker_id: {cause: {supplies, owner, quiet}}},
 ## "cut": {bunker_id: until tick}} is made on first use. The cut is the isolation run (practice13_s3_cut): while it lasts
 ## the bunker's entrance is shut to goods and water, its surface feed is dead and its links carry nothing.
 
@@ -75,9 +75,13 @@ static func step(w: SimWorld, live: Array) -> void:
 		for cause in _sorted(now):
 			if mine.has(cause):
 				mine[cause].quiet = 0
+				var joined := false
 				for s in now[cause]:
 					if not (mine[cause].supplies as Array).has(s):
 						mine[cause].supplies.append(s)
+						joined = true
+				if joined:   # the same line (bunker and cause) now names every good
+					_say(w, id, cause, mine[cause], false, true)
 			else:
 				mine[cause] = {"supplies": (now[cause] as Array).duplicate(), "owner": owner, "quiet": 0}
 				_say(w, id, cause, mine[cause], false)
@@ -102,10 +106,12 @@ static func line(cause: String, supplies: Array) -> Dictionary:
 	return {"what": what, "why": row[0], "next_step": row[1]}
 
 
-static func _say(w: SimWorld, id: int, cause: String, rec: Dictionary, cleared: bool) -> void:
+static func _say(w: SimWorld, id: int, cause: String, rec: Dictionary, cleared: bool, update := false) -> void:
 	var data := {"owner": int(rec.owner), "owners": [int(rec.owner)], "building_id": id, "bunker_id": id, "cause": cause,
 		"supplies": (rec.supplies as Array).duplicate(), "cleared": cleared, "name": SimWorld.Network13.bunker_name(w, id)}
 	data.merge(line(cause, rec.supplies))
+	if update:
+		data["update"] = true
 	w.emit("supply13", data)
 
 

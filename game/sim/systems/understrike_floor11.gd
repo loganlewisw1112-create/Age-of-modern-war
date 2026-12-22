@@ -36,6 +36,7 @@ const STAIR_LANDING := Vector2(3.5, 10.5)   # foot of the main stairwell
 const REAR_LANDING := Vector2(16.4, 3.5)    # head of the rear stairway, on the floor that built it
 const REAR_FOOT := Vector2(18.0, 5.6)       # its foot on the floor below, where the flight rises toward the back wall
 const RAID_ENTRY := Vector2(6.2, 4.2)       # raiders come off the lift landing
+const REAR_HEAD := [Vector2i(15, 3), Vector2i(16, 3), Vector2i(15, 4), Vector2i(16, 4)]   # G13 civil13: the tiles a unit steps off a rear stairway onto (REAR_LANDING, spread by _landing)
 const STAIR_COST := {"credits": 120, "ore": 30}
 const STAIR_TICKS := 120
 const TRANSFER_TICKS := 60                  # per floor travelled
@@ -128,6 +129,11 @@ static func _blocked_cells(floor: Dictionary) -> Dictionary:
 		for c in SimWorld.FullFloor13.stair_aisle(full):   # A48c: the walkway beside the main stairs is open (on foot only, _grid)
 			if not _stair_cell(c):
 				out.erase(c)
+	elif SimWorld.Life13.C3.open_hall(room) != "":
+		if SimWorld.Life13.stage(room) != "dig":   # G13 civil13: a whole civil floor's machines, from the fitting-out on
+			for c in SimWorld.Life13.C3.blocked_cells(String(room.type)):
+				if not (floor.has("rear_stair") and REAR_HEAD.has(c)):   # the head of a rear stairway stays open
+					out[c] = true
 	elif not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0:
 		for b in BLOCKERS.get(String(room.type), []):
 			for y in range(int(floorf(float(b[1]))), int(ceilf(float(b[1]) + int(b[3])))):
@@ -184,10 +190,10 @@ static func _back_door(type: String, a: Vector2i, b: Vector2i) -> bool:
 	return FT13.back_room_at(type, b if Works.is_hall(a) else a) != ""
 
 
-## The hall type of a full floor (or one being fitted out), "" otherwise (G12 partitions apply).
+## The hall type of a full floor (or one being fitted out) or of a civil floor with its own picture, "" otherwise (G12 partitions apply).
 static func _full_type(floor: Dictionary) -> String:
 	var room: Dictionary = floor.get("room", {})
-	return SimWorld.FullFloor13.hall_type(floor) if room.has("full13") or room.has("up13") else ""
+	return SimWorld.FullFloor13.hall_type(floor) if room.has("full13") or room.has("up13") else SimWorld.Life13.C3.open_hall(room)
 
 
 ## The walkable map of a floor: the fixed hall plus what the works have dug behind the back walls.
@@ -203,6 +209,8 @@ static func _grid(floor: Dictionary) -> Dictionary:
 		for c in SimWorld.FullFloor13.stair_aisle(full):   # the walkway the art shows beside the main stairs: on foot only
 			if not _stair_cell(c):
 				g.foot[c] = true
+		for c in SimWorld.Life13.C3.foot_cells(full):   # G13 civil13: the medicine lab's clean rooms
+			g.foot[c] = true
 	for work in floor.get("works", []):
 		var cells: Array = work.cells
 		var rect := Works.rect_of(work)
@@ -271,8 +279,12 @@ static func find_path(floor: Dictionary, from: Vector2, to: Vector2, vehicle := 
 		var near := _nearest_open(g, goal, vehicle)
 		goal = near if _enter(g, near, vehicle) else _nearest_open(g, _cell(g, to), vehicle)
 		to = Vector2(goal) + Vector2(0.5, 0.5)
+	var first: Array = []
+	if g.blocked.has(start) and SimWorld.Life13.C3.open_hall(floor.get("room", {})) != "":   # G13 civil13: it stood here before the machines did
+		start = _nearest_open(g, start, vehicle)
+		first = [Vector2(start) + Vector2(0.5, 0.5)]
 	if start == goal:
-		return [to]
+		return first + [to]
 	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 		Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
 	var prev := {start: start}
@@ -304,7 +316,7 @@ static func find_path(floor: Dictionary, from: Vector2, to: Vector2, vehicle := 
 	while cur != start:
 		cells.push_front(cur)
 		cur = prev[cur]
-	var out: Array = []
+	var out: Array = first
 	for i in cells.size() - 1:
 		out.append(Vector2(cells[i]) + Vector2(0.5, 0.5))
 	out.append(to)

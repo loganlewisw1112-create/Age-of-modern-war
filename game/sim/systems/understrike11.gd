@@ -165,7 +165,9 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return ""
 	if cmd.type == "understrike_toggle_utility":
 		var room: Dictionary = _floor(entrance, int(cmd.get("floor_id", -1))).get("room", {})
-		if room.get("type") not in ["storage", "power", "air"] or int(room.get("remaining_ticks", 1)) > 0:
+		var civil: bool = SimWorld.Life13.C3.FLOORS.has(room.get("type", ""))   # G13 civil13: a civil floor switches too
+		if (room.get("type") not in ["storage", "power", "air"] and not (civil and SimWorld.Life13.may_build(w, fid))) \
+				or int(room.get("remaining_ticks", 1)) > 0:
 			return "Select a completed utility module."
 		return ""
 	if cmd.type == "understrike_service_template":
@@ -535,6 +537,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if cmd.type == "understrike_toggle_utility":
 		var room: Dictionary = _floor(entrance, int(cmd.floor_id)).room
 		room.enabled = not bool(room.get("enabled", true))
+		SimWorld.Life13.switched(w, entrance, room)
 		w.emit("UnderstrikeUtilityChanged", {"building_id": id, "floor_id": int(cmd.floor_id),
 			"module": room.type, "enabled": room.enabled})
 		return
