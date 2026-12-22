@@ -2,7 +2,9 @@
 
 **Faction:** Human A only. **State on 2026-12-22:** the look, the name and all 25 preview clips are approved by the owner ("All approved, Mastodon"). It is not in the game: no sprites, stats, costs or code exist.
 
-**Rights: not confirmed.** The design was rebuilt in 3D from a picture the owner supplied, whose filename looks like a stock-site download. The owner has not yet said whether they hold the rights. Nothing drawn from it is in this repo, and none goes in until that is settled (`G14_SCOPE.md`, decision 18).
+**Source:** rebuilt in 3D from a picture the owner supplied. Rights were asked about and neither confirmed nor denied; the owner closed the question on 2026-12-22 (`G14_SCOPE.md`, decision 18).
+
+**Job (owner, 2026-12-22):** the heavy, armed way to bring a squad into a fight. It carries both troops and supplies.
 
 ## What the owner fixed
 
