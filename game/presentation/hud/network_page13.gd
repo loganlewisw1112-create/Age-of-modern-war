@@ -127,6 +127,13 @@ static func clip_reason(reason: String) -> String:
 	return _phrase_cut(_upfirst(body.trim_suffix(".")))
 
 
+## The reason line of a trip button: clip_reason when that says it whole, "" for a sentence it had to cut. Half a sentence tells nothing and makes the button
+## higher than the row, so that one is read in the tooltip (the whole row text), like a paused bore's on its link button.
+static func face_reason(reason: String) -> String:
+	var short := clip_reason(reason)
+	return "" if short.ends_with("…") else short
+
+
 ## An unknown reason: whole when short, else cut at a word boundary with the dangling little words dropped, so it still reads as a phrase.
 static func _phrase_cut(s: String) -> String:
 	if s.length() <= REASON_MAX:
@@ -375,8 +382,9 @@ static func _row_button(hud, e: Dictionary, r: Dictionary, key: String) -> void:
 	if r.kind != "bunker" and r.kind != "order" and r.kind != "shipment":
 		title = String(r.label) if String(r.label) != "" else String(r.title)
 		sub = String(r.short)
-		if r.kind == "trip" and String(r.get("reason", "")) != "":   # B-244: a held carrier's reason sits under the row, not only in an alert
-			sub += "\n" + clip_reason(String(r.reason))   # B-250: one short line; the whole reason is in the tooltip (r.text) and on the carrier card
+		var why := face_reason(String(r.get("reason", ""))) if r.kind == "trip" else ""
+		if why != "":   # B-244: a held carrier's reason sits under the row, not only in an alert
+			sub += "\n" + why   # B-250: one short line; the whole reason is in the tooltip (r.text) and on the carrier card
 		if String(r.label) == "" and r.kind == "link":
 			sub = sub.get_slice(": ", 1)
 		tip = (tip + "\n" if tip != "" else "") + String(r.text)

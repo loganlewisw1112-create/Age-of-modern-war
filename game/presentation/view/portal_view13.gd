@@ -794,18 +794,26 @@ static func _post_inside(u: Rect2, r: Rect2) -> bool:
 
 
 const GANTRY_H := 10.4   # the overhead rail's box height (FOOT gantry_k)
-const RAIL_REACH := 1.0   # B-289 (fx102): the rail segment past the hull's end has its baked pixels lower on screen, across the hull's rear flank: a hull counts as under a segment within this many tiles of it
+const RAIL_REACH := 1.0   # B-289 (fx102): the rail segment past the hull's end has its baked pixels lower on screen, across the hull's rear flank: a hull lying along the rail counts as under a segment within this many tiles of its end
 
 
-## B-289: true when `part_boxes_` are an overhead rail (every box GANTRY_H or higher) and the unit's ground box lies under any of them.
+## B-289: true when `part_boxes_` are an overhead rail (every box GANTRY_H or higher) and the unit's ground box lies under any of them. The reach is
+## only past the end of a hull that lies along the rail line: a hull driving through the gate is short of the rail or beside a segment, and the boxes order those.
 static func passes_under(unit: Dictionary, part_boxes_: Array) -> bool:
 	if part_boxes_.is_empty():
 		return false
 	for pb in part_boxes_:
 		if float(pb.h) < GANTRY_H - 0.01:
 			return false
+	var u: Rect2 = unit.rect
 	for pb in part_boxes_:
-		if (unit.rect as Rect2).grow(RAIL_REACH).intersects(pb.rect):
+		var r: Rect2 = pb.rect
+		var reach := Vector2.ZERO
+		if r.size.x >= r.size.y and u.size.x > u.size.y:
+			reach.x = RAIL_REACH
+		elif r.size.y > r.size.x and u.size.y > u.size.x:
+			reach.y = RAIL_REACH
+		if Rect2(u.position - reach, u.size + reach * 2.0).intersects(r):
 			return true
 	return false
 
