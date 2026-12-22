@@ -991,6 +991,7 @@ func _status_text(st: String) -> String:
 		"SUPPLY_CAP": return "supply cap reached (build a %s)" % G3.role_name(G3.faction_def(_world(), _pf()), "depot", "depot")
 		"BARRACKS_OFFLINE": return "secure and restore the Barracks sector"
 		"NO_WORKSHOP_BAY": return "restore the Workshop or free a vehicle bay"
+		"GRID_CUT": return "the bunker grid cut this module: restore surface power or build a Power room"   # G13 civil13
 	return st.replace("_", " ").to_lower()
 
 

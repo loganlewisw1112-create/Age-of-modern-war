@@ -18,6 +18,8 @@ const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const UnderstrikeFloor11 = preload("res://sim/systems/understrike_floor11.gd")   # G11.1 floor map
 const UnderstrikeWorks11 = preload("res://sim/systems/understrike_works11.gd")   # G11.1 corridors, wings, stairways
 const Network13 = preload("res://sim/systems/network13.gd")   # G13 bunker network (off unless cfg.network13)
+const Power13 = preload("res://sim/systems/power13.gd")   # G13 slice 3 bunker grid (off unless cfg.civil13)
+const People13 = preload("res://sim/systems/people13.gd")   # G13 slice 3 residents (off unless cfg.civil13)
 const Stock13 = preload("res://sim/systems/stock13.gd")   # G13 located stock (slice 2, s2-contracts D4-D5)
 const Freight13 = preload("res://sim/systems/freight13.gd")   # G13 standing orders and shipments (slice 2)
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")   # G13 full floors (slice 2)
@@ -533,9 +535,11 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "civil13"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
+	if bool(c.get("civil13", false)) and not bool(c.get("network13", false)):
+		return "civil13 needs network13."
 	if bool(c.get("practice13", false)) and not bool(c.get("network13", false)):
 		return "practice13 needs network13."
 	if bool(c.get("practice13_s2", false)) and not bool(c.get("practice13", false)):
@@ -642,6 +646,8 @@ static func new_match(c: Dictionary) -> SimWorld:
 	Depth12.setup(w)   # G12 soldier depth: state only when cfg.depth, so other matches hash as before
 	MatchWorld12.setup(w)   # G12 close-out: state only when cfg.languages / cfg.ecology
 	Network13.setup(w)   # G13 bunker network: state only when cfg.network13
+	Power13.setup(w)   # G13 slice 3: state only when cfg.civil13
+	People13.setup(w)
 	for r in w.map.resources:
 		w.spawn_resource(String(r.res), int(r.amount), Vector2(r.cell) + Vector2(0.5, 0.5))
 	for fid in w.factions:
@@ -694,6 +700,9 @@ func step() -> void:
 	events = []
 	_stepping = true
 	_apply_due_commands()
+	if sys_state.has("power13"):
+		Power13.tick(self)   # G13 slice 3: bunker grids first (cuts are read this tick), then residents
+		People13.tick(self)
 	Understrike11.tick(self)
 	UnderstrikeFloor11.tick(self)   # G11.1: positions, orders, raiders, rear stairways, lift transfers
 	if sys_state.has("network13"):

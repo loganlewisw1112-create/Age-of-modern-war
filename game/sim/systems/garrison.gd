@@ -147,6 +147,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		"garrison":
 			if b == null:
 				return "Not your building."
+			if w.sys_state.has("power13") and SimWorld.Power13.is_cut(b, "security"):   # G13 civil13: the grid cut the post
+				return SimWorld.Power13.why(b, "security")
 			if cap_of(b) <= 0:
 				return "That building cannot be garrisoned."
 			if not bool(b.get("built", false)):

@@ -250,6 +250,8 @@ static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, uni
 		return "No repairs: the bunker has no power"
 	if String(room.get("up13", {}).get("phase", "")) == "fit":
 		return "No repairs: the Workshop is being fitted out"
+	if room.has("cut13"):   # G13 civil13: the bunker grid cut it
+		return "No repairs: power is cut to the Workshop"
 	if _shut13(room):
 		return "No repairs: the Workshop is switched off"
 	if not sector_operational(floor):
@@ -260,14 +262,14 @@ static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, uni
 
 
 static func _shut13(room: Dictionary) -> bool:
-	return bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
+	return room.has("cut13") or bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
 
 
 static func room_online(entrance: Dictionary, type: String) -> bool:
 	for floor in entrance.get("understrike_floors", []):
 		var room: Dictionary = floor.get("room", {})
 		if sector_operational(floor) and room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0 and bool(room.get("enabled", true)) \
-				and not bool(room.get("off13", false)) and String(room.get("up13", {}).get("phase", "")) != "fit":   # G13 full floors (D3)
+				and not bool(room.get("off13", false)) and not room.has("cut13") and String(room.get("up13", {}).get("phase", "")) != "fit":   # G13 full floors (D3), civil13 cut
 			return true
 	return false
 
@@ -281,7 +283,7 @@ static func wing_online(floor: Dictionary, template: String) -> bool:
 	if not sector_operational(floor):
 		return false
 	for work in floor.get("works", []):
-		if String(work.kind) == "wing" and String(work.template) == template and String(work.state) == "done":
+		if String(work.kind) == "wing" and String(work.template) == template and String(work.state) == "done" and not work.has("cut13"):
 			return true
 	return false
 
@@ -407,6 +409,8 @@ static func park_borer(w: SimWorld, entrance: Dictionary, id: int) -> void:
 
 
 static func bunker_has_power(w: SimWorld, entrance: Dictionary) -> bool:
+	if w.sys_state.has("power13") and w.sys_state.power13.has(int(entrance.id)):
+		return bool(w.sys_state.power13[int(entrance.id)].on)   # G13 civil13: this bunker's own grid (power13.gd)
 	return _has_power(w, int(entrance.owner)) or room_online(entrance, "power")
 
 
