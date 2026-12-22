@@ -129,7 +129,7 @@ An armoured buggy for Human A the size of a large ATV (2.45 m), on four big tyre
 
 **Proposed job (mine, not the owner's):** a cheap, fast raider. It drives up, empties all 20 rockets in one burst, standing or on the move, then has to pull back and reload. Firing while moving is the owner's call (2026-12-22). The MLRS (`a_mlrs`) stays the long-range rocket artillery, and the Armored Recon Car (`a_recon_car`) stays the scout.
 
-**What the art still needs.** Idle, driving, firing (standing and on the move), reload, EMP, repair, damage, death and wreck exist in all eight facings as approved previews, not game sheets. At about 25 px long in the 1x sheet it will be one of the smallest vehicles in the game, so its team panel, a small patch on each side, may be too small to spot. The reload and repair soldiers are plain stand-ins.
+**What the art still needs.** Idle, driving, firing (standing, on the move and to the side), reload, EMP, repair, damage, death and wreck exist in all eight facings as approved previews, not game sheets. At about 25 px long in the 1x sheet it will be one of the smallest vehicles in the game, so its team panel, a small patch on each side, may be too small to spot. The reload and repair soldiers are plain stand-ins.
 
 ## Rules carried into this work
 

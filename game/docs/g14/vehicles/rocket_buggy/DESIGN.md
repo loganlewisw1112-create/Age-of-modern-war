@@ -26,7 +26,7 @@ A small armoured buggy on four big tyres. A mount on the roof carries two pods o
 | `turn` | Drives a figure of eight, one circle each way, with the front wheels steering | Every heading |
 | `fire` | All 20 rockets leave one after another; each kicks its pod and rocks the body | All 8 and a close-up |
 | `drivefire` | Fires all 20 rockets straight ahead without slowing down, leaving its smoke and dust behind | All 8 and a close-up |
-| `driveside` | The launcher swings out to the right and fires all 20 rockets sideways while driving. Not approved yet | All 8 and a close-up |
+| `driveside` | The launcher swings out to the right and fires all 20 rockets sideways while driving | All 8 and a close-up |
 | `impact`, `salvo` | One rocket landing, and a full salvo landing | Effects only |
 | `reload` | Two soldiers swap the empty pods for full ones | All 8 and a close-up |
 | `emp` | Blue arcs, lamps out, engine dead, the pods sag onto their stops; then it restarts | All 8 and a close-up |
@@ -39,7 +39,7 @@ The owner approved these from the clips sent on 2026-12-22. The eight-facing rel
 
 The idle, EMP and repair clips were made and approved the same day ("approved- shit goes HARD").
 
-The side-firing clip (`driveside`) was made on 2026-12-22 and is waiting for the owner's approval. The reload and repair soldiers are plain stand-ins.
+The side-firing clip (`driveside`) was made and approved on 2026-12-22 ("approved -yes go ahead"). It fires to the right only. The reload and repair soldiers are plain stand-ins.
 
 ## Where the model is
 
