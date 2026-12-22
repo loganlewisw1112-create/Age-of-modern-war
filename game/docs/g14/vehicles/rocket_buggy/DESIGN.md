@@ -26,6 +26,7 @@ A small armoured buggy on four big tyres. A mount on the roof carries two pods o
 | `turn` | Drives a figure of eight, one circle each way, with the front wheels steering | Every heading |
 | `fire` | All 20 rockets leave one after another; each kicks its pod and rocks the body | All 8 and a close-up |
 | `drivefire` | Fires all 20 rockets straight ahead without slowing down, leaving its smoke and dust behind | All 8 and a close-up |
+| `driveside` | The launcher swings out to the right and fires all 20 rockets sideways while driving | All 8 and a close-up |
 | `impact`, `salvo` | One rocket landing, and a full salvo landing | Effects only |
 | `reload` | Two soldiers swap the empty pods for full ones | All 8 and a close-up |
 | `emp` | Blue arcs, lamps out, engine dead, the pods sag onto their stops; then it restarts | All 8 and a close-up |
@@ -38,18 +39,18 @@ The owner approved these from the clips sent on 2026-12-22. The eight-facing rel
 
 The idle, EMP and repair clips were made and approved the same day ("approved- shit goes HARD").
 
-**Not made:** firing to the side while driving (optional). The reload and repair soldiers are plain stand-ins.
+The side-firing clip (`driveside`) was made and approved on 2026-12-22 ("approved -yes go ahead"). It fires to the right only. The reload and repair soldiers are plain stand-ins.
 
 ## Where the model is
 
-On the owner's PC in `Age of Modern War\rocket_buggy_study\`, outside this repo. It uses the game's own Godot renderer. The versions the clips came from:
+In this repo since 2026-12-22, at the owner's request: the model and its scripts in [model](model/), every clip and still in [preview](preview/). The owner's working copy is `Age of Modern War\rocket_buggy_study\` on their PC. `.gdignore` keeps Godot from importing any of it, and `docs/` is left out of game exports. The model uses the game's own Godot renderer. The versions the clips came from:
 
 | File | What it is | SHA-256 |
 |---|---|---|
-| `buggy_model.gd` | The rigged model | `e1c7fecc46f41ef96b496d2227a11c702b2912312d52e0fa7a38b9f0868e9cba` |
-| `anim.gd` | The motion for every clip | `c7cf270183918ec6b9951674391793a1e262e19a96c7699b7f57798585684862` |
-| `render.gd` | Still renders and the size | `76ead5d4c94580b86aad68f48aebc59730f3c0b27a2b810ef6c9ab62eb876356` |
+| `buggy_model.gd` | The rigged model | `0df3c3050cc15b16cb2a5bb300baaba3a4a17dbde626f88d727ef6bbf8cb30ec` |
+| `anim.gd` | The motion for every clip | `80a51362b9aabeeb0665c3fe4b932294744e8dc05e4131ff650b7d36c0e665e6` |
+| `render.gd` | Still renders and the size | `7c43a28caf38c188c37471245a807844f51a22e200b91766158bf2e0934c89d8` |
 
-`all.sh`, `states.sh`, `reload8.sh`, `drivefire.sh` and `states2.sh` there rebuild every clip. The `.bak` files in `out\` are older versions; do not import them.
+`all.sh`, `states.sh`, `reload8.sh`, `drivefire.sh`, `states2.sh` and `driveside.sh` in `model/` rebuild every clip. They need Godot 4.7.2 (set `GODOT` to its path) and Python with Pillow, and write to `model/`, which git ignores.
 
 [G14 scope, slice H3](../../../G14_SCOPE.md)

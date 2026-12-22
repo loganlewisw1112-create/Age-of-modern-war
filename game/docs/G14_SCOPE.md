@@ -7,7 +7,7 @@
 - **Three Human A vehicles:** added on 2026-12-22 ("Add all three"), with the jobs and fixes the owner was shown that day. The owner approved the Heavy VTOL V4 in chat on 2026-12-22; the packages of the other two record their designs as owner-approved. None has a definition, stats, costs or game code.
 - **Mastodon:** added on 2026-12-22. The owner approved all 25 preview clips and the name ("All approved, Mastodon"). No definition, stats, costs, sprites or game code exist (decisions 18-20 answered the same day).
 - **Rocket Buggy:** added on 2026-12-22 ("addd to g14 like the others"). The owner approved its look, size and preview clips and says they hold the rights. No definition, stats, costs, sprite sheets or game code exist.
-- **What is in the repo:** only the written plans, under `g14/machine/`, `g14/airwing/` and `g14/vehicles/`. The packages themselves (sheets, masks, GIFs, generators, checkers, and the air wing's draft data file) are in the owner's `Downloads\NEW handoffs\` folder (`G14_Machine_Units_Handoff\`, `AoMW_AirWing_M5_final\`) until MCH-00 and AWG-00 import them. The three vehicle packages are zips in the same folder until HAV-00. The Mastodon's model is in the owner's `desert_vehicle_study\` folder until MST-00, and the Rocket Buggy's is in `rocket_buggy_study\` until RKB-00.
+- **What is in the repo:** only the written plans, under `g14/machine/`, `g14/airwing/` and `g14/vehicles/`. The packages themselves (sheets, masks, GIFs, generators, checkers, and the air wing's draft data file) are in the owner's `Downloads\NEW handoffs\` folder (`G14_Machine_Units_Handoff\`, `AoMW_AirWing_M5_final\`) until MCH-00 and AWG-00 import them. The three vehicle packages are zips in the same folder until HAV-00. The Mastodon's model is in the owner's `desert_vehicle_study\` folder until MST-00. The Rocket Buggy's model and preview clips are the exception: they are already in `g14/vehicles/rocket_buggy/`.
 - **What is mine:** the item breakdown, sizes, the grouping into slices and the defaults in the open decisions. None of it has been reviewed.
 
 ## Sources
@@ -129,7 +129,7 @@ An armoured buggy for Human A the size of a large ATV (2.45 m), on four big tyre
 
 **Proposed job (mine, not the owner's):** a cheap, fast raider. It drives up, empties all 20 rockets in one burst, standing or on the move, then has to pull back and reload. Firing while moving is the owner's call (2026-12-22). The MLRS (`a_mlrs`) stays the long-range rocket artillery, and the Armored Recon Car (`a_recon_car`) stays the scout.
 
-**What the art still needs.** Idle, driving, firing (standing and on the move), reload, EMP, repair, damage, death and wreck exist in all eight facings as approved previews, not game sheets. At about 25 px long in the 1x sheet it will be one of the smallest vehicles in the game, so its team panel, a small patch on each side, may be too small to spot. The reload and repair soldiers are plain stand-ins.
+**What the art still needs.** Idle, driving, firing (standing, on the move and to the side), reload, EMP, repair, damage, death and wreck exist in all eight facings as approved previews, not game sheets. At about 25 px long in the 1x sheet it will be one of the smallest vehicles in the game, so its team panel, a small patch on each side, may be too small to spot. The reload and repair soldiers are plain stand-ins.
 
 ## Rules carried into this work
 
@@ -267,7 +267,7 @@ Eleven slices: four for the Machine units (M1-M4), four for the air wing (A1-A4)
 
 | ID | Build item | Size | Depends on |
 |---|---|---|---|
-| RKB-00 | **Bring the model in.** Copy the approved model and motion files from `rocket_buggy_study\`, checked against the hashes on the design page. | Small | — |
+| RKB-00 | **Bring the model in.** The approved model and motion files are already in `g14/vehicles/rocket_buggy/model/`. Check them against the hashes on the design page and move what the build needs to `tools/art/`. | Small | — |
 | RKB-01 | **Every clip as game sprites.** All eight facings, 1x and `@2x`, with team masks, shadows and a separate effects layer. The rocket mount is a separate part, so it aims while the buggy drives. The repair soldiers are redrawn as Human A infantry, and so are the reload soldiers if decision 23 keeps them. `anim12_check.gd --motion` passes. | One slice | RKB-00 |
 | RKB-02 | **Make it read at game size.** One sheet at 1x and `@2x` on light, dark and night ground, beside the Recon Car and a rifleman, with team colour that is easy to spot. The owner approves it with the new clips before RKB-04. | Small | RKB-01 |
 | RKB-03 | **Definition.** Name, stats, cost, stage and producing building. Anchored to the Armored Recon Car (300 hp, speed 4.6, 260/110/40, motor pool, `content/g5/units_g5.json:68`, `:702`) and the MLRS (480 hp, speed 2.6, range 22, 12 rockets, 30 s reload, 650/220/240, stage 8, motor pool, `content/g6/defs_units_g6.json:7`, `:71`, `:108`). The proposal goes to the owner before any data is written (decision 22). | Small | RKB-00 |
