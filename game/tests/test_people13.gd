@@ -194,7 +194,8 @@ func test_books_over_thirty_days() -> void:
 	var rec: Dictionary = w.sys_state.people13[int(b.id)]
 	var bad: Array = []
 	var per_day := C3.DAY_TICKS / C3.PEOPLE_TICKS
-	for step in 30 * per_day:
+	# 36 days: births follow health now, so the bad days put the one birth due in 30 days a little later
+	for step in 36 * per_day:
 		var day := step / per_day
 		_side_power(w, day < 12 or day >= 16)
 		w.sys_state.food12.sides[0].food = 0 if day >= 20 and day < 26 else 500
@@ -209,7 +210,7 @@ func test_books_over_thirty_days() -> void:
 		if (rec.home as Dictionary).size() != Xeno.place_total(rec) or Xeno.place_total(rec) > People13.capacity(b):
 			bad.append([step, "homes"])
 	check(bad.is_empty(), "books: %s" % str(bad.slice(0, 3)))
-	check(int(rec.born) > 0, "births over 30 days")
+	check(int(rec.born) > 0, "births over the run")
 	check(int(rec.died) > 0, "deaths in the famine")
 
 
