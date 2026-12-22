@@ -707,24 +707,22 @@ func _sha(im: Image) -> String:
 
 
 func test_bay_standins_are_their_own_props() -> void:
-	for st in ["running", "emergency", "shutdown"]:
-		var props: Array = FFV.manifest("workshop").draws.hall[st].props
-		var n := 0
-		for i in props.size():
-			if bool(props[i].get("standin", false)):
-				n += 1
-				check_eq(i, props.size() - 1, "%s: the stand-in layer is drawn last" % st)
-				check(String(props[i].file).ends_with("/standin.png"), "%s: its own sheet (%s)" % [st, props[i].file])
-		check_eq(n, 1, "%s: exactly one stand-in layer" % st)
-		for i in props.size() - 1:
-			check(not String(props[i].file).contains("standin"), "%s: props_%d is plain" % [st, i])
-	for type in ["storage", "workshop"]:
-		for mode in ["hall", "rooms"]:
-			for st in ["running", "emergency", "shutdown"]:
-				if type == "workshop" and mode == "hall":
-					continue
-				for p in FFV.manifest(type).draws[mode][st].props:
-					check(not bool(p.get("standin", false)), "%s %s %s: no stand-in layer" % [type, mode, st])
+	for mode in ["hall", "rooms"]:   # B-290: the Back Rooms picture had painted vehicles too; they are now a stand-in layer of their own, as in the hall
+		for st in ["running", "emergency", "shutdown"]:
+			var props: Array = FFV.manifest("workshop").draws[mode][st].props
+			var n := 0
+			for i in props.size():
+				if bool(props[i].get("standin", false)):
+					n += 1
+					check_eq(i, props.size() - 1, "%s %s: the stand-in layer is drawn last" % [mode, st])
+					check(String(props[i].file).ends_with("/standin.png"), "%s %s: its own sheet (%s)" % [mode, st, props[i].file])
+			check_eq(n, 1, "%s %s: exactly one stand-in layer" % [mode, st])
+			for i in props.size() - 1:
+				check(not String(props[i].file).contains("standin"), "%s %s: props_%d is plain" % [mode, st, i])
+	for mode in ["hall", "rooms"]:
+		for st in ["running", "emergency", "shutdown"]:
+			for p in FFV.manifest("storage").draws[mode][st].props:
+				check(not bool(p.get("standin", false)), "storage %s %s: no stand-in layer" % [mode, st])
 
 
 func test_no_standin_is_drawn() -> void:
