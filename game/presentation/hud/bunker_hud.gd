@@ -17,6 +17,7 @@ const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
 
@@ -162,6 +163,7 @@ func set_mode(hud, on: bool, sw) -> void:
 		if stack != null and is_instance_valid(stack):
 			stack.visible = false
 		hud._minimap.visible = true
+		CivilPage13.hide(hud)
 	hud._card_sig = "?"
 	hud._refresh()
 
@@ -184,6 +186,7 @@ func enforce(hud) -> void:
 			c.visible = false
 	group_alerts(hud)
 	place_alerts(hud)
+	CivilPage13.sync(hud)   # G13 civil13: the residents page
 	var strip = hud.cardbar.get("strip")   # facility-card strip + FRONT / ATTACK HERE flow bar: surface only
 	if strip is CanvasItem and strip.visible:
 		strip.visible = false
@@ -331,6 +334,8 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 	hud._insp_icon.texture = ArtCatalog.icon("us_" + String(room.type) if not room.is_empty() else "us_dig")
 	hud._insp_name.text = "B%d  ·  %s" % [index + 1, name]
 	hud._insp_hp.visible = false
+	if CivilPage13.inspect_floor(hud, w, e, floor):   # G13 civil13: a civil floor's own card
+		return
 	var lines: Array = []
 	lines.append(status_line(w, e, floor))
 	if not room.is_empty():
@@ -359,6 +364,7 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 		else:
 			lines.append("Main stairs to B%d collapsed: reopen them or dig a bypass" % (index + 2))
 	lines.append_array(FloorCard13.floor_lines(w, e, floor))   # G13: a full floor's state and bays, an upgrade's stage
+	lines.append_array(CivilPage13.wing_lines(w, e, floor))   # G13 civil13: the clinic
 	var portal_text := NetworkPage13.portal_line(w, e, floor)   # G13: the link portal's state and its link
 	if portal_text != "":
 		lines.append(portal_text)

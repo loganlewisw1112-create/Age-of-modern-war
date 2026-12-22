@@ -8,6 +8,7 @@ signal floor_picked(index: int)
 signal surface_picked
 signal bunker_picked(bunker_id: int)   # G13: a button of the switcher in the header row
 
+const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
@@ -171,8 +172,11 @@ func _draw() -> void:
 			draw_rect(Rect2(row.position, Vector2(2, row.size.y)), AMBER)
 		var room: Dictionary = floor.get("room", {})
 		var icon_id := "us_" + String(room.type) if not room.is_empty() else "us_dig"
+		icon_id = CivilPage13.ICONS.get(String(room.get("type", "")), icon_id)   # G13 civil13
 		var icon := ArtCatalog.icon(icon_id)
 		var name := "Unfitted" if room.is_empty() else String(Understrike11.room_def(room.type).name)
+		if String(room.get("type", "")) == "residential":
+			name = "Residential"   # G13 civil13: the full name is cut off in the stack
 		if not room.is_empty() and int(room.get("remaining_ticks", 0)) > 0:
 			name = "Building " + name
 		var vehicles: int = floor.get("vehicles", []).size()
