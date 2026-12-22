@@ -1,6 +1,495 @@
 {
 	"_note": "REBUILD12 baseline of the rebuilt units (tools/art/g12_rb.gd reads only this). Written by g12_rb_run.gd -- --snapshot from .plan/s12/base/ (pre-ANIM12 snapshot of g12_fit, g12_anim, g10_coalition). Do not edit by hand.",
 	"units": {
+		"a_g13_courser": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							9.0,
+							-5.0
+						],
+						[
+							-1.0,
+							-4.0
+						],
+						[
+							-10.0,
+							-5.0
+						],
+						[
+							-14.0,
+							-11.0
+						],
+						[
+							-10.0,
+							-16.0
+						],
+						[
+							-1.0,
+							-17.0
+						],
+						[
+							9.0,
+							-16.0
+						],
+						[
+							13.0,
+							-11.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-1.0,
+							-18.0
+						],
+						[
+							0.0,
+							-20.0
+						],
+						[
+							1.0,
+							-21.0
+						],
+						[
+							0.0,
+							-18.0
+						],
+						[
+							-1.0,
+							-15.0
+						],
+						[
+							0.0,
+							-17.0
+						],
+						[
+							1.0,
+							-15.0
+						],
+						[
+							0.0,
+							-15.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 40.0,
+				"file": "units/a_g13_courser.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 48.0,
+				"g12_fit": {
+					"fitting": "SENSOR MAST WITH CAMERA HEAD",
+					"pad": [
+						0.0,
+						2.0,
+						0.0,
+						0.0
+					]
+				},
+				"mask": "units/a_g13_courser_mask.png",
+				"pivot": [
+					24.0,
+					27.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						6,
+						3,
+						38,
+						37
+					],
+					[
+						13,
+						1,
+						25,
+						37
+					],
+					[
+						7,
+						1,
+						37,
+						39
+					],
+					[
+						9,
+						4,
+						32,
+						32
+					],
+					[
+						6,
+						5,
+						38,
+						35
+					],
+					[
+						13,
+						6,
+						25,
+						32
+					],
+					[
+						7,
+						5,
+						37,
+						35
+					],
+					[
+						9,
+						4,
+						32,
+						32
+					]
+				]
+			}
+		},
+		"a_g13_courser_k1": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							9.0,
+							-5.0
+						],
+						[
+							-1.0,
+							-4.0
+						],
+						[
+							-10.0,
+							-5.0
+						],
+						[
+							-14.0,
+							-11.0
+						],
+						[
+							-10.0,
+							-16.0
+						],
+						[
+							-1.0,
+							-17.0
+						],
+						[
+							9.0,
+							-16.0
+						],
+						[
+							13.0,
+							-11.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-1.0,
+							-18.0
+						],
+						[
+							0.0,
+							-20.0
+						],
+						[
+							1.0,
+							-21.0
+						],
+						[
+							0.0,
+							-18.0
+						],
+						[
+							-1.0,
+							-15.0
+						],
+						[
+							0.0,
+							-17.0
+						],
+						[
+							1.0,
+							-15.0
+						],
+						[
+							0.0,
+							-15.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 40.0,
+				"file": "units/a_g13_courser_k1.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 48.0,
+				"g12_fit": {
+					"fitting": "SENSOR MAST WITH CAMERA HEAD",
+					"pad": [
+						0.0,
+						2.0,
+						0.0,
+						0.0
+					]
+				},
+				"mask": "units/a_g13_courser_k1_mask.png",
+				"pivot": [
+					24.0,
+					27.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						6,
+						3,
+						38,
+						37
+					],
+					[
+						13,
+						1,
+						25,
+						37
+					],
+					[
+						7,
+						1,
+						37,
+						39
+					],
+					[
+						9,
+						4,
+						32,
+						32
+					],
+					[
+						6,
+						5,
+						38,
+						35
+					],
+					[
+						13,
+						6,
+						25,
+						32
+					],
+					[
+						7,
+						5,
+						37,
+						35
+					],
+					[
+						9,
+						4,
+						32,
+						32
+					]
+				]
+			}
+		},
+		"a_g13_courser_k2": {
+			"group": "g12_fit",
+			"sec": "vehicles",
+			"entry": {
+				"anim61": {
+					"damaged": "damaged",
+					"muzzle": [
+						[
+							9.0,
+							-5.0
+						],
+						[
+							-1.0,
+							-4.0
+						],
+						[
+							-10.0,
+							-5.0
+						],
+						[
+							-14.0,
+							-11.0
+						],
+						[
+							-10.0,
+							-16.0
+						],
+						[
+							-1.0,
+							-17.0
+						],
+						[
+							9.0,
+							-16.0
+						],
+						[
+							13.0,
+							-11.0
+						]
+					],
+					"recoil": "recoil",
+					"smoke": [
+						[
+							-1.0,
+							-18.0
+						],
+						[
+							0.0,
+							-20.0
+						],
+						[
+							1.0,
+							-21.0
+						],
+						[
+							0.0,
+							-18.0
+						],
+						[
+							-1.0,
+							-15.0
+						],
+						[
+							0.0,
+							-17.0
+						],
+						[
+							1.0,
+							-15.0
+						],
+						[
+							0.0,
+							-15.0
+						]
+					],
+					"track": [
+						"move",
+						"track_1",
+						"track_2"
+					],
+					"v": 1.0
+				},
+				"facings": 8.0,
+				"fh": 40.0,
+				"file": "units/a_g13_courser_k2.png",
+				"frames": [
+					"idle",
+					"move",
+					"fire",
+					"track_1",
+					"track_2",
+					"recoil",
+					"damaged"
+				],
+				"fw": 48.0,
+				"g12_fit": {
+					"fitting": "SENSOR MAST WITH CAMERA HEAD",
+					"pad": [
+						0.0,
+						2.0,
+						0.0,
+						0.0
+					]
+				},
+				"mask": "units/a_g13_courser_k2_mask.png",
+				"pivot": [
+					24.0,
+					27.0
+				]
+			},
+			"used": {
+				"idle": [
+					[
+						6,
+						3,
+						38,
+						37
+					],
+					[
+						13,
+						1,
+						25,
+						37
+					],
+					[
+						7,
+						1,
+						37,
+						39
+					],
+					[
+						9,
+						4,
+						32,
+						32
+					],
+					[
+						6,
+						5,
+						38,
+						35
+					],
+					[
+						13,
+						6,
+						25,
+						32
+					],
+					[
+						7,
+						5,
+						37,
+						35
+					],
+					[
+						9,
+						4,
+						32,
+						32
+					]
+				]
+			}
+		},
 		"a_g71_conductor": {
 			"group": "g12_fit",
 			"sec": "vehicles",
