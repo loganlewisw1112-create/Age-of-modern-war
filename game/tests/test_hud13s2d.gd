@@ -723,3 +723,16 @@ func test_dbg46_cancel_trips_of_a_selection_is_issued_from_the_bunker_they_are_i
 		check_eq(sent.size(), 2, "the sim takes both orders")
 		check(sent.all(func(c): return int(c.building_id) == int(b.id)), "issued from the bunker they are in: %s" % str(sent))
 	o._free(hud)
+
+
+## B-325 / B-326: the reasons that name a vehicle keep the name and say what it is about at button width.
+func test_b325_the_named_hall_reasons_are_clipped() -> void:
+	for name in NAMES.slice(0, 2):
+		for t in [["Waiting: the %s goes first across the hall.", "hall"], ["Waiting at the portal: the %s goes first across the hall.", "hall"],
+				["Waiting: the %s is driving across the hall.", "hall"], ["Making way: the %s needs to pass.", "pass"], [Trips13.RING_STUCK, "room"],
+				["Waiting: the %s is on Hold on this floor. Take it off Hold or move it.", "Hold"],
+				["Waiting: the %s finds no clear bay on another floor. Move a vehicle there out of the way.", "bay"],
+				[Trips13.LANE_WAIT, "turn"], [Trips13.BORER_WAIT, "mouth"], [Trips13.BORER_WAIT_OUT, "mouth"], [Trips13.MOUTH_WAIT, "mouth"], [Trips13.MOUTH_WAIT_OUT, "portal"],
+				[Trips13.MOUTH_WAIT_EYE, "eye"], [Trips13.MOUTH_WAIT_MOVE, "eye"], [Trips13.MOUTH_WAIT_DRIVE, "eye"]]:
+			var short := NetworkPage13.clip_reason(String(t[0]) % name)
+			check(name in short and String(t[1]) in short and not short.ends_with("…"), "'%s' -> '%s'" % [String(t[0]) % name, short])

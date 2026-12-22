@@ -419,7 +419,7 @@ const HALL_BLOCKS := {
 	"workshop": [[4.0, 10.0, 3.5, 3.5], [8.25, 10.0, 2.25, 3.5], [11.25, 10.0, 3.75, 3.5], [15.75, 9.5, 3.75, 2.5],
 		[15.75, 12.75, 3.75, 1.0]],
 }
-static var _blocked_cache := {}
+static var _blocked_cache := _fill_blocked()   # B-328 (orch round26b): whole at load, never written again: the view and the sim read it at the same time
 ## s2-int (wp9b.storage_stair_landing): hall tiles under a HALL_BLOCKS rect that stay walkable ON FOOT because the approved art
 ## shows open floor there. The full Storage's high-bay store starts at x 3.75: column 3 beside the main stairs is a 3 m walkway
 ## (docs/g13/contact/floors/floor_storage_sheet.png), and the stair landing (3, 10) stands in it. blocked_cells keeps the manifest.
@@ -437,8 +437,17 @@ static func stair_aisle(type_id: String) -> Array:
 ## The blocked hall tiles of a full floor type (a tile any part of which lies under a HALL_BLOCKS rect), sorted by y then x;
 ## [] for a type without them. Pure (cached per type).
 static func blocked_cells(type_id: String) -> Array:
-	if _blocked_cache.has(type_id):
-		return _blocked_cache[type_id]
+	return _blocked_cache.get(type_id, [])
+
+
+static func _fill_blocked() -> Dictionary:
+	var out := {}
+	for type_id in HALL_BLOCKS:
+		out[type_id] = _cells_of(type_id)
+	return out
+
+
+static func _cells_of(type_id: String) -> Array:
 	var cells := {}
 	for r in HALL_BLOCKS.get(type_id, []):
 		for y in range(int(floorf(float(r[1]))), int(ceilf(float(r[1]) + float(r[3])))):
@@ -446,5 +455,4 @@ static func blocked_cells(type_id: String) -> Array:
 				cells[Vector2i(x, y)] = true
 	var out: Array = cells.keys()
 	out.sort_custom(func(a, b): return a.y < b.y or (a.y == b.y and a.x < b.x))
-	_blocked_cache[type_id] = out
 	return out

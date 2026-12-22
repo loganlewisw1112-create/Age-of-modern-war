@@ -717,18 +717,22 @@ static func _tick_unit(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> v
 	# local defense: defend on contact (not while marching or holding still for a move)
 	var raiders: Array = floor.get("raiders", [])
 	var threat := _nearest(raiders, unit.ufp)
+	var careful: bool = not threat.is_empty() and w.sys_state.has("network13") and SimWorld.Network13.Trips13.defends_careful(w, entrance, unit)   # B-327 (G13)
 	var engaged := false
 	if not threat.is_empty() and String(order.get("type", "")) != "move":
 		var dist: float = (threat.pos as Vector2).distance_to(unit.ufp)
 		if dist <= ENGAGE + 1.5:
 			engaged = true
-			unit.ufacing = ((threat.pos as Vector2) - unit.ufp).angle()
+			var aim: float = ((threat.pos as Vector2) - unit.ufp).angle()
+			if not careful or SimWorld.Network13.Trips13.pose_clear(w, floor, unit, unit.ufp, aim):
+				unit.ufacing = aim
 			if w.tick % FIRE_EVERY == int(unit.id) % FIRE_EVERY:
 				unit.ufire = w.tick
 		elif dist <= SIGHT and String(order.get("type", "")) != "hold" and not unit.has("understrike_march") \
 				and (order.is_empty() or int(order.get("floor_id", floor.id)) == int(floor.id)):
 			var to: Vector2 = (threat.pos as Vector2).move_toward(unit.ufp, ENGAGE)
-			_step_toward(floor, unit, to, speed)
+			if not careful or SimWorld.Network13.Trips13.pose_clear(w, floor, unit, (unit.ufp as Vector2).move_toward(to, speed), (to - unit.ufp).angle()):
+				_step_toward(floor, unit, to, speed)
 			return
 	if engaged or order.is_empty() or String(order.type) == "hold":
 		return

@@ -66,11 +66,18 @@ static func short_name(key: String) -> String:
 ## "Waiting: a parked MB-10 Leviathan blocks the way to the lift." -> "MB-10 Leviathan (lift)". The lead words (Waiting, Stopped, Turned back) are dropped: the phase words
 ## on the row already say it. Every reason the sim makes is in _BLOCK_MARKS, _EXACT or _FRAMES; an unknown one is cut at a word boundary that still reads as a phrase. The whole sentence is in the tooltip.
 const REASON_MAX := 32
-const _LEADS := ["Waiting at the portal: ", "Waiting: ", "Stopped: ", "Turned back again: ", "Turned back: "]
+const _LEADS := ["Making way: ", "Waiting at the portal: ", "Waiting: ", "Stopped: ", "Turned back again: ", "Turned back: "]
 ## [tail, what it blocks, the same in one word for a long vehicle name]
 const _BLOCK_MARKS := [[" blocks the way to its bay.", "its bay", "bay"], [" blocks the way to the portal.", "portal", "portal"], [" blocks the way to the lift.", "lift", "lift"],
 	[" covers the lift landing.", "lift landing", "landing"], [" stands in the portal's lane.", "portal lane", "lane"], [" blocks its way.", "its way", "way"]]
 const NAME_LONG := 16   # a vehicle name longer than this takes the one-word form of what it blocks, to stay in two lines
+## B-325 / B-326: [words behind "the <vehicle>", what to say in brackets, the same in one word for a long name]
+const _NAMED := [[" goes first across the hall.", "goes first, hall", "hall"], [" is driving across the hall.", "crossing the hall", "hall"], [" needs to pass.", "to pass first", "passes"],
+	[" and this vehicle block each other", "no room to pass", "no room"], [" is on Hold", "on Hold", "Hold"],
+	[" finds no clear bay on another floor.", "no clear bay", "no bay"], [" is turning in front of it.", "turning, portal", "turning"],
+	[" is working at the mouth.", "working, mouth", "mouth"], [" is in the mouth.", "in the mouth", "mouth"], [" is coming out of the portal.", "leaving portal", "portal"],
+	[" is standing at the portal eye.", "at portal eye", "eye"], [" is driving clear of the portal eye.", "clearing the eye", "eye"],
+	[" is driving by the portal eye.", "passing the eye", "eye"]]
 const _EXACT := {
 	"the way to the portal is blocked.": "Way to the portal blocked",
 	"another vehicle is driving across the hall.": "Another vehicle crossing the hall",
@@ -117,6 +124,12 @@ static func clip_reason(reason: String) -> String:
 	for art in ["a ", "an "]:   # B-273: "a IFV" was wrong: "an IFV is passing."
 		if low.begins_with(art) and low.ends_with(" is passing."):
 			return "%s passing" % _upfirst(low.trim_prefix(art).trim_suffix(" is passing."))
+	for m in _NAMED:   # B-325 / B-326: "the <vehicle> ..."
+		for art in ["the ", "a parked "]:
+			var at := low.find(String(m[0]))
+			if low.begins_with(art) and at > art.length():
+				var who := _upfirst(low.substr(art.length(), at - art.length()))
+				return "%s (%s)" % [who, m[2] if who.length() > NAME_LONG else m[1]]
 	if _EXACT.has(low):
 		return String(_EXACT[low])
 	if low.begins_with("the ") and low.contains(_FIT_WAIT) and low.ends_with(" lift landing."):

@@ -157,12 +157,12 @@ static func route_cost(w: SimWorld, from: int, to: int) -> int:
 
 
 ## The carrier a job from `source` takes: free (parked, not on a trip, no cargo, no job), home = source first, then the
-## nearest by route, ties by unit id. {unit, at} or {}.
-static func pick_carrier(w: SimWorld, fid: int, source: int) -> Dictionary:
+## nearest by route, ties by unit id. {unit, at} or {}. B-335 (orch round26c): never one on Hold; `held` true: the one it would take if it were not on Hold.
+static func pick_carrier(w: SimWorld, fid: int, source: int, held := false) -> Dictionary:
 	var best := {}
 	var best_key: Array = []
 	for c in _parked(w, fid):
-		if not _free(w, c.unit):
+		if not _free(w, c.unit) or SimWorld.Network13.Trips13.on_hold(c.unit) != held:
 			continue
 		var cost := route_cost(w, int(c.at), source)
 		if cost < 0:
@@ -173,6 +173,12 @@ static func pick_carrier(w: SimWorld, fid: int, source: int) -> Dictionary:
 			best = c
 			best_key = k
 	return best
+
+
+## B-335: "the <name> is on Hold. Take it off Hold." while the only free carriers for a job from `source` stand on Hold, else "".
+static func _held_note(w: SimWorld, fid: int, source: int) -> String:
+	var c := pick_carrier(w, fid, source, true)
+	return "" if c.is_empty() else "the %s is on Hold. Take it off Hold." % String(Content.unit(String(c.unit.def)).get("name", c.unit.def))
 
 
 static func _less(a: Array, b: Array) -> bool:
@@ -293,6 +299,9 @@ static func _ship_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 	if _room(w, dest, key) <= 0:
 		return "%s has no room for %s." % [_name(w, to), _words(key)]
 	if pick_carrier(w, fid, int(entrance.id)).is_empty():
+		var held := _held_note(w, fid, int(entrance.id))
+		if held != "":
+			return "No free carrier in %s: %s" % [_name(w, int(entrance.id)), held]
 		return "No free carrier in %s: build one in the workshop." % _name(w, int(entrance.id))
 	if route_cost(w, int(entrance.id), to) < 0:
 		return "There is no open link to %s." % _name(w, to)
@@ -425,6 +434,9 @@ static func _plan_text(w: SimWorld, order: Dictionary, dest: Dictionary) -> Stri
 		return "%s has only %d %s above its own keep level." % [_name(w, from), maxi(0, spare), _words(key)]
 	var carrier := pick_carrier(w, int(order.owner), from)
 	if carrier.is_empty():
+		var held := _held_note(w, int(order.owner), from)
+		if held != "":
+			return "Waiting: %s" % held
 		if _parked(w, int(order.owner)).is_empty() and not _any_job(w, int(order.owner)):
 			return "No carrier in %s: build one in its workshop." % _name(w, from)
 		return "All carriers are busy: next one free in about %d s." % _eta_seconds(w, int(order.owner))

@@ -5,6 +5,7 @@ const AC = preload("res://presentation/art/art_catalog.gd")
 const BatchArt = preload("res://presentation/view/batch_art.gd")
 const V = preload("res://tools/art/g61_anim_veh.gd")
 
+const FFV = preload("res://presentation/view/full_floor_view13.gd")
 const NEED := {
 	"ground": ["track_1", "track_2", "recoil", "damaged"],
 	"air": ["bank_l", "bank_r", "damaged"],
@@ -136,6 +137,7 @@ func test_every_vehicle_def_has_its_frames() -> void:
 	check(veh.size() >= 100, "vehicle defs in manifest: %d" % veh.size())
 	var bad: Array = []
 	var by_kind := {}
+	var unarmed: Array = []
 	for def in veh:
 		var sp: Dictionary = veh[def]
 		if sp.has("aux"):
@@ -163,10 +165,18 @@ func test_every_vehicle_def_has_its_frames() -> void:
 		var fr: Array = sp.get("frames", [])
 		var a = sp.get("anim61")
 		var miss: Array = []
+		var states := _unarmed_states(sp)
+		if not states.is_empty():
+			# B-330 (ORCH ruling expectation.b330_carrier_damage): an unarmed vehicle (anim12_unarmed) with a states sheet has no recoil or muzzle; instead
+			# every damaged frame it names must be on that sheet, and be drawn, in all 8 facings. Every other check below still holds for it.
+			unarmed.append(String(def))
+			miss.append_array(_unarmed_damage_misses(String(def), sp, states))
 		for n in NEED[k]:
+			if not states.is_empty() and n in ["recoil", "damaged"]:
+				continue
 			if not fr.has(n) and not (n.begins_with("track") and not fr.has("move")):
 				miss.append(n)
-		if not (a is Dictionary) or (a.get("muzzle", []) as Array).size() != 8 or (a.get("smoke", []) as Array).size() != 8:
+		if not (a is Dictionary) or states.is_empty() and ((a.get("muzzle", []) as Array).size() != 8 or (a.get("smoke", []) as Array).size() != 8):
 			miss.append("anim61")
 		elif BatchArt.veh_cols(sp, fr).is_empty():
 			miss.append("veh_cols")
@@ -184,7 +194,46 @@ func test_every_vehicle_def_has_its_frames() -> void:
 		if not miss.is_empty():
 			bad.append("%s: %s" % [def, str(miss)])
 	print("ANIMB61 vehicle defs by kind: %s" % str(by_kind))
+	check_eq(unarmed, ["a_g13_carrier"], "the one unarmed vehicle with a states sheet")
 	check(bad.is_empty(), "vehicle defs missing G6.1 frames (%d): %s" % [bad.size(), str(bad.slice(0, 8))])
+
+
+## The states sheet of a vehicle marked anim12_unarmed; {} for every other vehicle.
+func _unarmed_states(sp: Dictionary) -> Dictionary:
+	return sp.get("sheets", {}).get("states", {}) if bool(sp.get("anim12_unarmed", false)) else {}
+
+
+## What is missing of an unarmed vehicle's damage: each damaged clip's frame must be on the states sheet and not empty in all 8 facings, and the view must
+## draw light and heavy damage over the standing body and the loaded deck in all 8 (FFV.hurt_cell changes the picture).
+func _unarmed_damage_misses(def: String, sp: Dictionary, states: Dictionary) -> Array:
+	var miss: Array = []
+	var names: Array = states.get("frames", [])
+	var want: Array = [String((sp.get("anim61", {}) as Dictionary).get("damaged", ""))]
+	for c in sp.get("clips", {}):
+		if String(c).begins_with("damaged"):
+			for n in sp.clips[c].frames:
+				if not want.has(String(n)):
+					want.append(String(n))
+	if want.size() < 4:
+		miss.append("damaged frames named: %s" % str(want))
+	var img := FFV.carrier_states()
+	if img == null or img.get_size() != Vector2i(int(sp.fw) * names.size(), int(sp.fh) * 8):
+		return miss + ["states sheet size"]
+	for n in want:
+		for r in 8:
+			if not names.has(n) or img.get_region(Rect2i(names.find(n) * int(sp.fw), r * int(sp.fh), int(sp.fw), int(sp.fh))).is_invisible():
+				miss.append("%s row %d empty" % [n, r])
+	var main: Image = AC._image(String(sp.file))
+	for level in ["light", "heavy"]:
+		for r in 8:
+			for n in ["idle", "goods_travel"]:
+				var sheet := main if n == "idle" else img
+				var col: int = (sp.frames as Array).find(n) if n == "idle" else names.find(n)
+				var whole := sheet.get_region(Rect2i(col * int(sp.fw), r * int(sp.fh), int(sp.fw), int(sp.fh)))
+				var hurt := whole.duplicate() as Image
+				if not FFV.hurt_cell(hurt, null, n, level, r, 1) or hurt.get_data() == whole.get_data():
+					miss.append("%s %s not drawn in row %d" % [def, level, r])
+	return miss
 
 
 ## Later designs ship their own animation layouts. Check the authored poses in every facing.

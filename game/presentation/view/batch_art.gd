@@ -45,6 +45,12 @@ func forget(id: int) -> void:
 ## half the hi-def size at the same ground point. Cells carry an HD_GAP px clear border (mip level 2, zoom 0.5 on a
 ## half-size sheet, still keeps a 2 px gutter). The hi-def file loads the first time a unit of that type is cached.
 const HD_BASE := 1 << 12
+## B-333: pages from here on are single pictures of a damaged carrier (hurt_tex), each its own texture, so the packed pages other units use never change.
+const HURT_BASE := 1 << 14
+const FFV = preload("res://presentation/view/full_floor_view13.gd")
+var hurt_defs: Dictionary = {}   # def -> true: the drawn defs whose manifest entry has a damage layer
+var hurt_tex: Array = []
+var _hurt_page: Dictionary = {}
 const HD_K := 2
 const HD_GAP := 8
 var hd := hd_default()
@@ -762,6 +768,8 @@ static func _hd_raw_local(hs: Dictionary, is_mask: bool, out: Dictionary) -> Ima
 
 ## Texture of atlas page `page` (normal or HD).
 func page_texture(page: int) -> Texture2D:
+	if page >= HURT_BASE:
+		return hurt_tex[page - HURT_BASE]
 	if page >= HD_BASE:
 		return hd_tex[page - HD_BASE] if page - HD_BASE < hd_tex.size() else null
 	return atlas.texture(page)
@@ -769,7 +777,7 @@ func page_texture(page: int) -> Texture2D:
 
 ## Texture-pixel source rect of a normal-pixel rect on page `page`.
 static func page_src(page: int, r: Rect2) -> Rect2:
-	return Rect2(r.position * HD_K, r.size * HD_K) if page >= HD_BASE else r
+	return Rect2(r.position * HD_K, r.size * HD_K) if page >= HD_BASE and page < HURT_BASE else r
 
 
 ## Uploads dirty hi-def pages with their mipmaps. Call once per frame before drawing (after atlas.flush(); the entity
@@ -1712,6 +1720,40 @@ func turret_src(tt: Dictionary, team: Color, ck: String) -> Array:
 	return r
 
 
+## B-333: the body of a carrier at damage level `lvl` (FFV.hurt_at), sheet column fi and row `row`: the frame the unit is drawn with, plus the same layer
+## the bunker lays on it. Sets out_page / out_src / out_off like resolve_sheet; false when there is no such picture (the whole frame stays).
+func resolve_hurt(def: String, fi: int, row: int, lvl: int, use_hd: bool, team: Color) -> bool:
+	var spec: Dictionary = _unit_spec(def).get("spec", {})
+	var k := HD_K if use_hd else 1
+	var key := "%s|%d|%d|%d|%d|%s" % [def, lvl, fi, row, k, team.to_html()]
+	if not _hurt_page.has(key):
+		_hurt_page[key] = _hurt_add(FFV._hurt_body(spec, String(spec.frames[fi]), fi, row, k, FFV.HURT_LEVELS[lvl], team))
+	if int(_hurt_page[key]) < 0:
+		return false
+	out_page = _hurt_page[key]
+	out_src = Rect2(0, 0, int(spec.fw), int(spec.fh))
+	out_off = -Vector2(float(spec.pivot[0]), float(spec.pivot[1]))
+	return true
+
+
+## The page of one of its fires (FFV.fire_pics), placed on the same pivot.
+func resolve_fire(def: String, fire: Dictionary) -> void:
+	var tex: Texture2D = fire.tex
+	if not _hurt_page.has(tex):
+		_hurt_page[tex] = _hurt_add(tex)
+	var pv: Array = _unit_spec(def).spec.pivot
+	out_page = _hurt_page[tex]
+	out_src = Rect2(Vector2.ZERO, fire.size)
+	out_off = (fire.at as Vector2) - Vector2(float(pv[0]), float(pv[1]))
+
+
+func _hurt_add(tex: Texture2D) -> int:
+	if tex == null:
+		return -1
+	hurt_tex.append(tex)
+	return HURT_BASE + hurt_tex.size() - 1
+
+
 ## Atlas key for a texture (fallback / decor textures); adds its image on first use.
 func tex_slot(tex: Texture2D) -> String:
 	var rid := tex.get_rid().get_id()
@@ -1753,6 +1795,8 @@ func cache_unit(e: Dictionary, team: Color, ck: String) -> Array:
 		PackedInt32Array(), 1, {}]
 	if not s.is_empty():
 		c[41] = int(s.spec.get("facings", 8))
+		if s.spec.has("damage"):
+			hurt_defs[def] = true   # B-333
 		var sh: Dictionary = G5Art.squad_sheet(s.spec, alive)  # G5: alive_sheets[n] for a reduced squad
 		var key: String = String(sh.file) + "|" + ck
 		var split := not (s.get("blk", {}) as Dictionary).is_empty()

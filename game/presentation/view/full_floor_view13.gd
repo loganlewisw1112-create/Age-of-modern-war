@@ -8,6 +8,7 @@ extends RefCounted
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
+const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 
 const DIR := "res://assets/art/g13_floor_%s/"
 const W := 20
@@ -380,6 +381,21 @@ static func draw_layer(ci: CanvasItem, tex: Texture2D, entry: Dictionary, frame:
 	ci.draw_texture_rect_region(tex, Rect2(origin, Vector2(fw, fh) * k), Rect2(float(i) * fw, float(row) * fh, fw, fh), mod)
 
 
+## One layer cell as its own texture (cut once and kept), for the ring, which cuts whole pictures (B-334). null for an unknown frame.
+static var _layer_pics := {}
+
+
+static func layer_pic(frame: String, row: int) -> Texture2D:
+	var key := "%s/%d" % [frame, row]
+	if not _layer_pics.has(key):
+		var e := carrier_entry()
+		var i: int = (e.get("sheets", {}).get("layers", {}).get("frames", []) as Array).find(frame)
+		var sheet := carrier_layers()
+		var size := Vector2i(int(e.get("fw", 185)), int(e.get("fh", 148)))
+		_layer_pics[key] = ImageTexture.create_from_image(sheet.get_image().get_region(Rect2i(Vector2i(i, row) * size, size))) if sheet != null and i >= 0 else null
+	return _layer_pics[key]
+
+
 # ---------------------------------------------------------------- carrier deck at the portal (A53, B-144)
 ## The carrier's states sheet holds whole carrier frames: kneel_0..3 and pallets_1..6 (manifest clips `kneel`, `rise`, `pallets`).
 static var _states: Image = null
@@ -513,17 +529,209 @@ static func draw_state(ci: CanvasItem, frame: String, row: int, origin: Vector2,
 
 
 ## One whole-carrier frame of a facing row as its own texture (cropped once from the states sheet and kept), null for an unknown frame.
+## B-330: "<frame>~light" / "<frame>~heavy" (hurt_frame) is the same frame with that damage layer on it.
 static func state_pic(frame: String, row: int) -> Texture2D:
 	var key := "%s/%d" % [frame, row]
 	if _state_pics.has(key):
 		return _state_pics[key]
 	var img := carrier_states()
 	var entry := carrier_entry()
-	var i: int = (entry.get("sheets", {}).get("states", {}).get("frames", []) as Array).find(frame)
+	var level := frame.get_slice("~", 1) if frame.contains("~") else ""
+	var name := frame.get_slice("~", 0)
+	var i: int = (entry.get("sheets", {}).get("states", {}).get("frames", []) as Array).find(name)
 	var pic: Texture2D = null
 	if img != null and i >= 0:
 		var fw := int(entry.get("fw", 185))
 		var fh := int(entry.get("fh", 148))
-		pic = ImageTexture.create_from_image(img.get_region(Rect2i(i * fw, row * fh, fw, fh)))
+		var cell := img.get_region(Rect2i(i * fw, row * fh, fw, fh))
+		if level != "":
+			hurt_cell(cell, null, name, level, row, 1)
+		pic = ImageTexture.create_from_image(cell)
 	_state_pics[key] = pic
 	return pic
+
+
+# ---------------------------------------------------------------- a damaged carrier (B-330)
+## The damage layer (tools/art/g13_carrier_sprites.gd --damage): per level and facing, the pixels where the approved model's damaged render differs from
+## each whole frame. Laid over the frame that would be drawn anyway, so the pose, the turning wheels, the pallets and the deck height stay the frame's
+## own. Light under half hp (G12's limit, BatchArt._damaged / VehAnim61.pick12), heavy under a quarter (the red hp bar). Steady, not G12's one second in
+## two: the damaged hull lists, and a hull that dips and rises on the spot would read as a jump.
+const HURT_LEVELS := ["", "light", "heavy"]
+const HURT_DIR := "res://assets/art/g13_carrier/"
+const HURT_HZ := 8.0              # pictures a second of the moving fire and smoke
+const HURT_DECK_ROW := 4          # from this pallet step on goods stand on the deck fire
+const HURT_FLAME := 9             # px of the disabled_smoke loop above its foot that are flames
+static var _hurt := {}
+static var _hurt_files := {}      # k -> [file, Image]: the last damage file read at 1x and at @2x
+static var _hurt_pics := {}
+static var _hurt_fires := {}
+static var _hurt_smoke: Image = null
+
+
+## 0 whole, 1 light, 2 heavy; always 0 for a unit that is not a carrier. Reads the unit's hp only, so a repair takes the damage off again.
+static func hurt_level(unit: Dictionary) -> int:
+	if not Trips13.is_carrier(unit):
+		return 0
+	return hurt_at(float(unit.get("hp", 1)) / maxf(1.0, float(unit.get("max_hp", 1))))
+
+
+## The damage level at a share of full hp (the surface knows a unit's share only: RenderSnap "hp").
+static func hurt_at(share: float) -> int:
+	return 2 if share < 0.25 else (1 if share < 0.5 else 0)
+
+
+## The deck frame of a carrier with its damage: "" stays "" (the body is drawn, hurt_sprite damages it).
+static func hurt_frame(frame: String, unit: Dictionary) -> String:
+	var lvl := hurt_level(unit)
+	return frame if frame == "" or lvl == 0 else "%s~%s" % [frame, HURT_LEVELS[lvl]]
+
+
+static func hurt_entry() -> Dictionary:
+	if _hurt.is_empty():
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(HURT_DIR + String(carrier_entry().get("damage", ""))))
+		if parsed is Dictionary:
+			_hurt = parsed
+	return _hurt
+
+
+## The damage of `level` laid on `cell` (one whole frame, k = 1 or 2 times the cell size) and on its team mask when given. Changes the images in place;
+## false when the layer has no such frame.
+static func hurt_cell(cell: Image, mask: Image, frame: String, level: String, row: int, k: int) -> bool:
+	var h := hurt_entry()
+	var names: Array = h.get("frames", [])
+	var nmain := int(h.get("main", 0))
+	var i := names.find(frame)
+	var file := String(h.get("file", "")).replace("<level>", level).replace("<row>", str(row)).replace("<k>", "@2x" if k == 2 else "")
+	if i < 0 or (k == 2 and i >= nmain):
+		return false
+	if (_hurt_files.get(k, [""]) as Array)[0] != file:
+		_hurt_files[k] = [file, ArtCatalog.decode(HURT_DIR + file)]
+	var img: Image = _hurt_files[k][1]
+	if img == null or img.is_empty():
+		return false
+	var cols := int(h.cols)
+	var size := cell.get_size()
+	var rows := int(ceil(float(names.size() if k == 1 else nmain) / float(cols)))
+	var at := Vector2i(i % cols * size.x, i / cols * size.y)
+	var full := Rect2i(Vector2i.ZERO, size)
+	var cut := img.get_region(Rect2i(at + Vector2i(0, rows * size.y), size))
+	cell.blit_rect_mask(img.get_region(Rect2i(at, size)), cut, full, Vector2i.ZERO)
+	if mask != null and i < nmain:
+		mask.blit_rect_mask(img.get_region(Rect2i(at + Vector2i(0, rows * 2 * size.y), size)), cut, full, Vector2i.ZERO)
+	return true
+
+
+## The carrier's body picture (ArtCatalog.entity_sprite's dict for the proxy `e`) with its damage: the same frame, offset and team colour. Any other unit,
+## or a whole carrier, gets its own dict back.
+static func hurt_sprite(spr: Dictionary, e: Dictionary, unit: Dictionary, col: Color, t: float) -> Dictionary:
+	var lvl := hurt_level(unit)
+	if lvl == 0 or spr.get("texture") == null:
+		return spr
+	var spec: Dictionary = ArtCatalog._man.get("vehicles", {}).get(String(e.def), {})
+	if spec.is_empty():
+		return spr
+	var fi := maxi(0, ArtCatalog.unit_frame(e, spec, t))
+	var row := ArtCatalog.facing_index(float(e.get("facing", 0.0)))
+	var k := 2 if spr.has("hd") else 1
+	var key := "%d|%d|%d|%d|%s" % [lvl, fi, row, k, col.to_html()]
+	if not _hurt_pics.has(key):
+		_hurt_pics[key] = _hurt_body(spec, String(spec.frames[fi]), fi, row, k, HURT_LEVELS[lvl], col)
+	if _hurt_pics[key] == null:
+		return spr
+	var out := spr.duplicate()
+	out["texture"] = _hurt_pics[key]
+	return out
+
+
+static func _hurt_body(spec: Dictionary, frame: String, fi: int, row: int, k: int, level: String, col: Color) -> Texture2D:
+	var src: Dictionary = spec.hd if k == 2 else spec
+	var img := ArtCatalog._image(String(src.file))
+	var team := ArtCatalog._image(String(src.mask))
+	if img == null or team == null:
+		return null
+	var size := Vector2i(int(spec.fw), int(spec.fh)) * k
+	var r := Rect2i(Vector2i(fi, row) * size, size)
+	var cell := img.get_region(r)
+	var mask := team.get_region(r)
+	if not hurt_cell(cell, mask, frame, level, row, k):
+		return null
+	if k == 2:
+		return ArtCatalog.hd_texture(ArtCatalog.hd_frame_image(cell, mask, Rect2i(Vector2i.ZERO, size), col, ArtCatalog.hd_tint_lut(col)), int(spec.fw), int(spec.fh))
+	ArtCatalog.tint_bytes(cell, mask, ArtCatalog.tint_lut(col))
+	return ImageTexture.create_from_image(cell)
+
+
+## The moving fires of a heavily damaged carrier, drawn over its body: [] when it has none, else per fire {tex, at, size (in carrier cell px: the
+## smoke rises out of the carrier's cell, so it has its own), f (metres ahead of the carrier's middle)}. The approved picture's two fires: the blown
+## battery bay and the deck. The deck fire is left out while goods or a passenger stand on it.
+static func hurt_fires(unit: Dictionary, deck: String, row: int, t: float) -> Array:
+	if hurt_level(unit) < 2:
+		return []
+	return fire_pics(row, t, int(unit.get("id", 0)), goods_of_frame(deck) < HURT_DECK_ROW and Trips13.passenger_of(unit).is_empty())
+
+
+## The fires' pictures for sheet row `row` at `t`. The smoke is the approved model's own, rising in a loop (the layer's smoke sheet); the flames are the
+## foot of the game's burning-vehicle loop (disabled_smoke).
+static func fire_pics(row: int, t: float, id: int, open: bool) -> Array:
+	var flame: Dictionary = ArtCatalog._man.get("effects", {}).get("disabled_smoke", {})
+	var smoke: Dictionary = hurt_entry().get("smoke", {})
+	var fires: Array = hurt_entry().get("fires", [])
+	if flame.is_empty() or smoke.is_empty() or row >= fires.size():
+		return []
+	var n := int(smoke.frames)
+	var f := posmod(int(floor(t * HURT_HZ)) + id, n)
+	var cell := Rect2i(int(smoke.cell[0]), int(smoke.cell[1]), int(smoke.cell[2]), int(smoke.cell[3]))
+	var out: Array = []
+	for i in (2 if open else 1):
+		var key := "%d|%d|%d" % [row, f, i]
+		if not _hurt_fires.has(key):
+			if _hurt_smoke == null:
+				_hurt_smoke = ArtCatalog.decode(HURT_DIR + String(smoke.file))
+			if _hurt_smoke == null:
+				return []
+			var a: Array = fires[row][i]
+			var img := _hurt_smoke.get_region(Rect2i(Vector2i(i * n + f, row) * cell.size, cell.size))
+			if bool(a[2]):      # a fire on the near side shows its flames; on the far side only its smoke rises over the hull
+				var foot := int(flame.pivot[1]) - HURT_FLAME
+				var r := Rect2i(posmod(f + i * 3, int(flame.frames)) * int(flame.fw), foot, int(flame.fw), int(flame.fh) - foot)
+				img.blend_rect(ArtCatalog._image(String(flame.file)), r, Vector2i(roundi(float(a[0])) - int(flame.pivot[0]), roundi(float(a[1])) - HURT_FLAME) - cell.position)
+			_hurt_fires[key] = ImageTexture.create_from_image(img)
+		out.append({"tex": _hurt_fires[key], "at": Vector2(cell.position), "size": Vector2(cell.size), "f": float(smoke.f[i]), "far": not bool(fires[row][i][2])})
+	return out
+
+
+## Draws the fires over a carrier whose cell is drawn at `at` with `size`. At a tunnel mouth (`ring`: the cut record _draw_in_ring takes) the smoke of a
+## fire still out in the room rises in front of the ring and the wall, whole; behind the wall it shows only through the opening, darkening with the hull.
+static func draw_fires(view, fires: Array, at: Vector2, size: Vector2, mod: Color, ring := {}, facing := 0.0) -> void:
+	for q in fire_plan(fires, at, size, mod, ring, facing):
+		if bool(q.cut):
+			view._draw_in_ring(q.tex, (q.rect as Rect2).position, false, q.mod, ring, (q.rect as Rect2).size)
+		else:
+			view.draw_texture_rect(q.tex, q.rect, false, q.mod)
+
+
+## What draw_fires draws, in order: {tex, rect, mod, cut (through the ring's opening, else whole)}. At a tunnel mouth the plume of a fire on the far side
+## is left out: its source is behind the near rail, so it would stand loose by the arch (b330.review3).
+static func fire_plan(fires: Array, at: Vector2, size: Vector2, mod: Color, ring := {}, facing := 0.0) -> Array:
+	var out_: Array = []
+	var k := size.x / float(carrier_entry().get("fw", 185))
+	for q in fires:
+		if not ring.is_empty() and bool(q.far):
+			continue
+		var r := Rect2(at + (q.at as Vector2) * k, (q.size as Vector2) * k)
+		var out := 1.0 if ring.is_empty() else PortalView13.out_share(ring, facing, float(q.f) / 4.0)
+		if out < 1.0:
+			out_.append({"tex": q.tex, "rect": r, "mod": Color(mod, mod.a * (1.0 - out)), "cut": true})
+		if out > 0.0:
+			out_.append({"tex": q.tex, "rect": r, "mod": Color(mod, mod.a * out), "cut": false})
+	return out_
+
+
+## The pallet step a deck frame shows (0 for an empty deck): goods_travel is a full one.
+static func goods_of_frame(frame: String) -> int:
+	var f := frame.get_slice("~", 0)
+	if f == "goods_travel":
+		return 6
+	if f.begins_with("pallets_"):
+		return int(f.get_slice("_", 1))
+	return int(f.get_slice("_goods_", 1)) if f.contains("_goods_") else 0

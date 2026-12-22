@@ -1461,7 +1461,7 @@ func test_no_emerge_picture_starts_while_the_sim_holds_the_vehicle_for_another_v
 ## A27: the by-name mirror of the sim's gates (SIM_GATES, sim.call) is gone; _pre_emerge asks Trips13.emerge_block, which is a plain call, so a rename fails to parse.
 func test_the_view_asks_emerge_block_and_mirrors_no_sim_gate_by_name() -> void:
 	var src := FileAccess.get_file_as_string("res://presentation/view/under_floor_view.gd")
-	check(src.contains("Trips13.emerge_block(w, trip)"), "_pre_emerge asks Trips13.emerge_block")
+	check(src.contains("Trips13.emerge_block(w, trip, _asked)"), "_pre_emerge asks Trips13.emerge_block")
 	for gate in ["_lane_busy", "_hall_busy", "_floor_closed", "SIM_GATES", "sim.call("]:
 		check(not src.contains(gate), "the view no longer mentions %s" % gate)
 

@@ -1521,7 +1521,7 @@ func _idle_in_chamber(def: String) -> void:
 		if w.sys_state.network13.trips.is_empty():
 			break
 	check(w.sys_state.network13.trips.is_empty(), "%s: the arrival got in (no deadlock)" % def)
-	check(_waiting_with(events, "Waiting at the portal: a vehicle is turning in front of it.") >= 1, "%s: it waited with a reason" % def)
+	check(_waiting_with(events, "Waiting at the portal: the %s is turning in front of it." % Trips13._unit_name(idle)) >= 1, "%s: it waited with a reason" % def)
 	for k in 400:
 		w.step()
 	check((idle.ufp as Vector2).distance_to(home) < 0.6 and (idle.get("uorder", {}) as Dictionary).is_empty(), "%s: the idle machine went home (%s)" % [def, str(idle.ufp)])
@@ -1600,7 +1600,7 @@ func test_save_and_load_during_a_lane_wait_and_while_an_idle_machine_drives_clea
 		w.step()
 		var waiting := false
 		for k in w.sys_state.network13.trips:
-			waiting = waiting or String(w.sys_state.network13.trips[k].get("reason", "")).begins_with("Waiting at the portal: a vehicle is turning")
+			waiting = waiting or _plain_words(String(w.sys_state.network13.trips[k].get("reason", ""))).begins_with("Waiting at the portal: a vehicle is turning")
 		if waiting:
 			saved += 1
 			_save_eq(w, "lane wait")
@@ -1630,6 +1630,22 @@ const A25_WAIT_PORTAL := "Waiting at the portal: another vehicle is driving acro
 ## B-098 (dbg1): the same waits while the vehicle it yields to stands or waits and goes first (the words must be true).
 const A25_WAIT_FIRST := "Waiting: another vehicle goes first across the hall."
 const A25_WAIT_PORTAL_FIRST := "Waiting at the portal: another vehicle goes first across the hall."
+
+
+## B-325 (orch round26, round26b): the waiting sentences name the vehicle ("Waiting: the Atlas goes first across the hall."). The sentence with the name put back
+## to the old general words, so every check on them stays as it was; a sentence that names none stays "unnamed" and matches nothing. The whole
+## sentences with the name are checked in test_overlap13s2 (test_words_at_the_mouth_name_the_vehicle).
+const PLAIN_TAILS := {" is driving across the hall.": "another vehicle", " goes first across the hall.": "another vehicle", " is in the mouth.": "another vehicle",
+	" is turning in front of it.": "a vehicle", " is working at the mouth.": "a borer", " is coming out of the portal.": "a vehicle",
+	" is standing at the portal eye.": "a vehicle", " is driving clear of the portal eye.": "a vehicle", " is driving by the portal eye.": "a vehicle"}
+
+
+func _plain_words(why: String) -> String:
+	for tail in PLAIN_TAILS:
+		for lead in ["Waiting: ", "Waiting at the portal: "]:
+			if why.begins_with(lead) and why.ends_with(tail):
+				return lead + String(PLAIN_TAILS[tail]) + tail if why.begins_with(lead + "the ") and why.length() > (lead + "the " + tail).length() else "unnamed: " + why
+	return why
 const A25_EPS := 0.001
 
 
@@ -1712,7 +1728,7 @@ func _hall_run(specs: Array, x0: int, stop_on_wait := false, limit := 6000, watc
 		if stop_on_wait:
 			for k in w.sys_state.network13.trips:
 				var r := String(w.sys_state.network13.trips[k].get("reason", ""))
-				waited = waited or r in [A25_WAIT, A25_WAIT_PORTAL, A25_WAIT_FIRST, A25_WAIT_PORTAL_FIRST]
+				waited = waited or _plain_words(r) in [A25_WAIT, A25_WAIT_PORTAL, A25_WAIT_FIRST, A25_WAIT_PORTAL_FIRST]
 			if waited:
 				break
 		var all_sent := units.all(func(u): return u.sent or (u.unit.is_empty() and i > int(u.spec.get("s", u.spec.get("p", 0)))))
@@ -1762,6 +1778,61 @@ func test_a25_five_vehicles_mixed_size_full_bays_both_directions() -> void:
 		_five(x0, "full")
 
 
+## s2-dbg50: the Leviathan makes way for the arriving Atlas when the player sends it (`stop`: the player stops it half way first). {r, seen: what was looked at}.
+func _sent_while_making_way(stop: bool) -> Dictionary:
+	var seen := {"sent": false, "way": [], "words": {}, "ended": []}
+	var watch := func(w: SimWorld, s: Dictionary) -> void:
+		var big: Dictionary = {}
+		for v in s.a.understrike_floors[0].get("vehicles", []):
+			if String(v.def) == "a_mb_leviathan":
+				big = v
+		for ev in w.events:
+			if String(ev.type) == "Network13TripEnded":
+				seen.ended.append(String(ev.reason))
+		if big.is_empty():
+			return
+		var order: Dictionary = big.get("uorder", {})
+		if not seen.has("go") and bool(order.get(Trips13.WAY_KEY, false)) and (big.ufp as Vector2).x > 9.4:
+			seen.go = w.tick
+			if stop:
+				w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(s.a.id), "bunker_unit_ids": [int(big.id)], "order": "stop"})
+			else:
+				seen.target = order.target
+				w.submit(_send(w, s.a, big, s.b))
+		elif seen.has("go") and not seen.sent:
+			seen.sent = true
+			if stop:
+				w.submit(_send(w, s.a, big, s.b))
+			else:
+				seen.way = [order.get("target"), int(order.get("net13_way", -1)) == int(Network13.trip_of(w, int(big.id)).get("id", -2))]
+		var trip: Dictionary = Network13.trip_of(w, int(big.id))
+		if not trip.is_empty() and String(trip.phase) == "to_portal":
+			seen.words[String(trip.reason)] = true
+	seen.r = _hall_run([{"side": "a", "def": "a_mb_leviathan", "s": 99999}, {"side": "b", "def": "ifv"}, {"side": "b", "def": "a_mb_atlas", "s": 5}, {"side": "b", "def": "a_mb_striker", "p": 130}],
+		3, false, 1500, watch)
+	return seen
+
+
+## s2-dbg50: a vehicle sent while it makes way drives that way to its end: it does not stop in the way of the one it makes way for, and its trip stands.
+func test_a_send_does_not_stop_a_vehicle_that_makes_way() -> void:
+	var seen := _sent_while_making_way(false)
+	if not check(seen.sent, "it was sent while it made way"):
+		return
+	check_eq(seen.way, [seen.target, true], "the drive goes on, now as that of its queued trip")
+	check_eq(seen.ended, [], "no trip ends")
+	check(seen.r.w.sys_state.network13.trips.is_empty(), "every vehicle got to its bay: %s" % str(seen.words.keys()))
+
+
+## s2-dbg50 (orch round26, "or arriving"): the player stops it half way, then sends it: it stands in the arriving vehicle's way and waits for it itself.
+## A ring of two: the one that waits in the hall gives way, the other drives to its bay, then it goes on.
+func test_a_ring_with_an_arriving_vehicle_ends() -> void:
+	var seen := _sent_while_making_way(true)
+	if not check(seen.sent, "it was sent"):
+		return
+	check(seen.words.has(Trips13.WAIT_WAY_HALL % "MB-12 Atlas"), "it gives way and says for whom: %s" % str(seen.words.keys()))
+	check(seen.r.w.sys_state.network13.trips.is_empty(), "every vehicle got to its bay")
+
+
 ## An arrival is sent while the bay a departure is still leaving is the only one free: it drives to that bay while the departure drives out.
 func test_a25_an_arrival_needs_the_bay_a_departure_is_leaving() -> void:
 	for x0 in [3, 8]:
@@ -1797,7 +1868,7 @@ func _lane_wait_fixture(west := false) -> Dictionary:
 			w.submit(_send(w, s.b, ifv_b, s.a))
 		w.step()
 		for k in w.sys_state.network13.trips:
-			if String(w.sys_state.network13.trips[k].get("reason", "")).begins_with("Waiting at the portal: a vehicle is turning"):
+			if _plain_words(String(w.sys_state.network13.trips[k].get("reason", ""))).begins_with("Waiting at the portal: a vehicle is turning"):
 				return {"w": w, "s": s, "big": big, "ifv_b": ifv_b}
 	return {}
 
@@ -2451,10 +2522,10 @@ func _b092_run(west: bool, gap: float) -> Dictionary:
 			if (net.trips[id] as Dictionary).has("emerge"):
 				coming = true
 		for id in net.trips:
-			var why := String(net.trips[id].get("reason", ""))
-			if why == Trips13.MOUTH_WAIT_OUT and not coming:
+			var why := _plain_words(String(net.trips[id].get("reason", "")))
+			if why == "Waiting: a vehicle is coming out of the portal." and not coming:
 				r.wrong += 1
-			elif why == Trips13.MOUTH_WAIT_EYE:
+			elif why == B098_STAND:
 				r.standing += 1
 				if not _stands_at_eye(fa, eye, Floor11.find_unit(s.a, int(net.trips[id].unit_id))):
 					r.standing_false += 1
@@ -2550,7 +2621,7 @@ func _b098_run(west: bool, kind: String, stop_at_way := false) -> Dictionary:
 				drove = w.tick
 		for id in net.trips:
 			var t: Dictionary = net.trips[id]
-			var why := String(t.get("reason", ""))
+			var why := _plain_words(String(t.get("reason", "")))
 			var named := _named_blocker(w, t) if bool(t.get("queued", false)) else {"vid": -1, "kind": "", "drives": false}   # B-105
 			if bool(named.drives):
 				named_at[int(id)] = w.tick
@@ -2663,7 +2734,7 @@ func _b103_run(west: bool) -> Dictionary:
 			var t: Dictionary = net.trips[id]
 			if int(t.unit_id) == int(units[0].id):
 				first_id = int(id)
-				if String(t.get("reason", "")) == "Waiting: a vehicle is driving clear of the portal eye.":
+				if _plain_words(String(t.get("reason", ""))) == "Waiting: a vehicle is driving clear of the portal eye.":
 					r.stuck += 1
 				if r.first_out < 0 and not String(t.phase) in ["to_portal", "waiting"]:
 					r.first_out = w.tick
@@ -2778,7 +2849,7 @@ func _b105_full_run(west: bool, mode: String) -> Dictionary:
 			var named := _named_blocker(w, t)
 			if bool(named.drives):
 				verified[int(id)] = w.tick
-			if String(t.get("reason", "")) in B098_DRIVE:
+			if _plain_words(String(t.get("reason", ""))) in B098_DRIVE:
 				r.checked += 1
 				if w.tick - int(verified.get(int(id), -1000)) > Trips13.HALL_RECHECK:
 					r.bad.append("t%d trip %d: '%s' but the vehicle it names (%d, %s) did not drive in the last %d ticks" % [w.tick, int(id), t.reason, int(named.vid), str(named.kind), Trips13.HALL_RECHECK])
@@ -2822,7 +2893,7 @@ func test_b104_queue_words_do_not_flicker() -> void:
 			var tick_of := {}
 			for ev in _events(r.events, "Network13TripWaiting"):
 				var id := int(ev.trip_id)
-				var why := String(ev.reason)
+				var why := _plain_words(String(ev.reason))
 				var at := int(ev.get("tick", -1))
 				if why == A25_WAIT_FIRST:
 					last_first[id] = at
@@ -2835,7 +2906,7 @@ func _waits_at_mouth(w: SimWorld) -> int:
 	var n := 0
 	for id in w.sys_state.network13.trips:
 		var r := String(w.sys_state.network13.trips[id].get("reason", ""))
-		if r in A30_TRAFFIC or r == "Waiting: a vehicle is coming out of the portal.":
+		if _plain_words(r) in A30_TRAFFIC or _plain_words(r) == "Waiting: a vehicle is coming out of the portal.":
 			n += 1
 	return n
 
@@ -2860,7 +2931,7 @@ func _rider_watch(w: SimWorld, s: Dictionary, seen: Dictionary) -> void:
 	var net: Dictionary = w.sys_state.network13
 	for id in net.trips:
 		var t: Dictionary = net.trips[id]
-		if String(t.phase) != "to_portal" or not (bool(t.get("queued", false)) or String(t.get("reason", "")) == A25_WAIT):
+		if String(t.phase) != "to_portal" or not (bool(t.get("queued", false)) or _plain_words(String(t.get("reason", ""))) == A25_WAIT):
 			continue
 		var e: Dictionary = s.a if not Floor11.find_unit(s.a, int(t.unit_id)).is_empty() else s.b
 		var unit := Floor11.find_unit(e, int(t.unit_id))
@@ -2896,7 +2967,7 @@ func _a30_watch(w: SimWorld, s: Dictionary, st: Dictionary) -> void:
 		if int(net.trips[id].from) == int(s.b.id):
 			arr = net.trips[id]
 	var fa: Dictionary = s.a.understrike_floors[0]
-	var waiting := not arr.is_empty() and String(arr.phase) == "at_portal" and int(arr.portal) == int(s.pa) and String(arr.get("reason", "")) in A30_TRAFFIC
+	var waiting := not arr.is_empty() and String(arr.phase) == "at_portal" and int(arr.portal) == int(s.pa) and _plain_words(String(arr.get("reason", ""))) in A30_TRAFFIC
 	var drive: Array = _arrival_drive(w, arr, s.a, fa) if waiting else []
 	for id in net.trips:
 		var d: Dictionary = net.trips[id]
