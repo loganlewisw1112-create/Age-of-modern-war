@@ -310,7 +310,7 @@ func hover_text() -> String:
 				return "Blast doors sealed  ·  open them with Lockdown on the command card"
 			if room.is_empty():
 				return "Module slot  ·  build a module from the command card"
-			return "%s  ·  %s" % [Understrike11.ROOMS[room.type].name, Understrike11.ROOMS[room.type].function]
+			return "%s  ·  %s" % [Understrike11.room_def(room.type).name, Understrike11.room_def(room.type).function]
 	return ""
 
 
@@ -2400,7 +2400,7 @@ func _draw_labels() -> void:
 	var room: Dictionary = floor.get("room", {})
 	var name := "MODULE SLOT"
 	if not room.is_empty():
-		name = String(Understrike11.ROOMS[room.type].name).to_upper()
+		name = String(Understrike11.room_def(room.type).name).to_upper()
 	var at := Vector2(ROOM.position.x + 0.6, ROOM.position.y + 0.3)
 	for i in _portals:
 		if String(i.look) == "launch":   # the launch fan's stand stands under the label's corner: the label moves down and left of it onto the open floor

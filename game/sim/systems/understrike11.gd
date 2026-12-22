@@ -175,6 +175,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if cmd.type == "understrike_build_room":
 		var room := String(cmd.get("room", ""))
 		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
+		if SimWorld.Life13.C3.FLOORS.has(room):   # G13 civil13: a whole civil floor
+			return SimWorld.Life13.build_error(w, fid, entrance, floor, room)
 		if floor.is_empty() or not ROOMS.has(room):
 			return "Select an excavated floor and a room."
 		if not sector_operational(floor):
@@ -263,6 +265,11 @@ static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, uni
 
 static func _shut13(room: Dictionary) -> bool:
 	return room.has("cut13") or bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
+
+
+## A room type's name, cost and function: G12's rooms, then slice 3's civil floors.
+static func room_def(type: String) -> Dictionary:
+	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, {}))
 
 
 static func room_online(entrance: Dictionary, type: String) -> bool:
@@ -545,6 +552,9 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		return
 	if cmd.type == "understrike_build_room":
 		var room := String(cmd.room)
+		if SimWorld.Life13.C3.FLOORS.has(room):   # G13 civil13
+			SimWorld.Life13.apply_build(w, entrance, _floor(entrance, int(cmd.floor_id)), room)
+			return
 		if w.spend(int(cmd.issuer), ROOMS[room].cost, "understrike_room"):
 			var floor := _floor(entrance, int(cmd.floor_id))
 			_install_room(w, floor, room)

@@ -11,6 +11,7 @@ const C3 = preload("res://sim/systems/content13_s3.gd")
 const Power13 = preload("res://sim/systems/power13.gd")
 const Food12 = preload("res://sim/systems/food12.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
+const Life13 = preload("res://sim/systems/life13.gd")
 const U = preload("res://sim/systems/understrike11.gd")
 
 const KEY := "people13"
@@ -40,16 +41,19 @@ static func tick(w: SimWorld) -> void:
 	for id in people.keys():
 		if not w.sys_state.network13.bunkers.has(id):
 			people.erase(id)
+			Life13.forget(w, id)
 	var live: Array = []
 	for id in _sorted(w.sys_state.network13.bunkers):
 		var entrance: Dictionary = w.entities.get(id, {})
 		if entrance.is_empty():
 			people.erase(id)
+			Life13.forget(w, id)
 		elif Power13.runs(w, entrance):
 			if people.has(id):
 				live.append(id)
 			else:
 				people[id] = _found(entrance)
+				Life13.of(w, entrance)
 	if w.tick % C3.PEOPLE_TICKS != 0 or live.is_empty():
 		return
 	for id in live:
@@ -58,8 +62,36 @@ static func tick(w: SimWorld) -> void:
 		_refugees(w, id, live)
 	for id in live:
 		var rec: Dictionary = people[id]
-		Xeno.place_assign(rec, rec.jobs)
+		assign(w, w.entities[id], rec)
 		_house(w.entities[id], rec)
+
+
+## Automation places the adults, life-critical jobs first when there are too few; the player's choices stay (civil13_job).
+static func assign(w: SimWorld, entrance: Dictionary, rec: Dictionary) -> void:
+	var manual: Dictionary = Life13.of(w, entrance).manual
+	var ids: Array = manual.keys()
+	ids.sort()
+	for id in ids:
+		var now := ""
+		for k in rec.cohorts:
+			if String(k).begins_with("adult:") and (rec.cohorts[k] as Array).has(id):
+				now = String(k)
+		var job := String(manual[id])
+		if now == "" or (job != "idle" and not rec.jobs.has(job)):
+			manual.erase(id)   # gone, grown old, or the module is: back to the automation
+		elif now != Xeno.cohort("adult", job):
+			Xeno._retask(rec, now, Xeno.cohort("adult", job), id)
+	var left := Xeno.band_total(rec, "adult")
+	var want := {}
+	var order: Array = C3.JOB_ORDER.duplicate()
+	for job in _sorted(rec.jobs):
+		if not order.has(job):
+			order.append(job)
+	for job in order:
+		if rec.jobs.has(job):
+			want[job] = mini(int(rec.jobs[job]), left)
+			left -= int(want[job])
+	Xeno.place_assign(rec, want, manual)
 
 
 static func _found(entrance: Dictionary) -> Dictionary:
@@ -72,11 +104,16 @@ static func _found(entrance: Dictionary) -> Dictionary:
 	return rec
 
 
+## Beds: a residential floor's quarters, none on the other civil floors, a G12 floor's bunks everywhere else.
 static func capacity(entrance: Dictionary) -> int:
-	return C3.HOUSING_PER_FLOOR * (entrance.get("understrike_floors", []) as Array).size()
+	var n := Life13.beds(entrance)
+	for floor in entrance.get("understrike_floors", []):
+		if Life13.floor_type(floor) == "":
+			n += C3.HOUSING_PER_FLOOR
+	return n
 
 
-## Workers this bunker's finished rooms and wings ask for, {job: count}.
+## Workers this bunker's finished rooms and wings ask for, {job: count}. A floor with no crew (residential) asks for none.
 static func jobs_for(entrance: Dictionary) -> Dictionary:
 	var out := {}
 	for floor in entrance.get("understrike_floors", []):
@@ -84,9 +121,9 @@ static func jobs_for(entrance: Dictionary) -> Dictionary:
 			continue
 		var room: Dictionary = floor.get("room", {})
 		var rows: Array = []
-		if not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0 and C3.ROOM_JOBS.has(String(room.get("type", ""))):
-			var row: Array = C3.ROOM_JOBS[String(room.type)]
-			rows.append([row[0], int(row[1]) * (C3.FULL_JOB_MULT if room.has("full13") else 1)])
+		if not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0:
+			for row in C3.room_jobs(String(room.get("type", ""))):
+				rows.append([row[0], int(row[1]) * (C3.FULL_JOB_MULT if room.has("full13") else 1)])
 		for work in floor.get("works", []):
 			if String(work.get("kind", "")) == "wing" and String(work.get("state", "")) == "done" and C3.WING_JOBS.has(String(work.template)):
 				rows.append(C3.WING_JOBS[String(work.template)])
@@ -102,19 +139,21 @@ static func _step(w: SimWorld, entrance: Dictionary, rec: Dictionary) -> void:
 	var meal := due / Xeno.PPM
 	rec.acc.meal = due % Xeno.PPM
 	rec.fed = true
+	var got := 0
 	if Food12.has_food(w, fid):   # the G12 stock: residents eat from it with the army (no second food key)
 		rec.fed = not Food12.hungry(w, fid) and Food12.stock(w, fid) >= maxi(1, meal)
-		var got := Food12.take(w, fid, meal, "residents")
+		got = Food12.take(w, fid, meal, "residents")
 		w.sys_state.food12.sides[fid].total_eaten += got   # the food stock's books: made - eaten - sold
-	var st := Power13.record(w, int(entrance.id))
-	rec.air = st.is_empty() or (bool(st.on) and int(st.served.life) >= int(st.want.life))
+	Life13.of(w, entrance).used.food += got
+	var life := Life13.step(w, entrance, rec)
+	rec.air = life.air
 	var was := int(rec.pressure)
-	Xeno.place_step(rec, C3.POP_RULES, {"fed": rec.fed, "air": rec.air, "room": maxi(0, capacity(entrance) - total)})
+	Xeno.place_step(rec, C3.POP_RULES, life.merged({"fed": rec.fed, "room": maxi(0, capacity(entrance) - total)}))
 	rec.jobs = jobs_for(entrance)
 	var line := int(C3.POP_RULES.pressure_at)
 	if was < line and int(rec.pressure) >= line:
 		w.emit("People13Refugees", {"building_id": int(entrance.id), "owner": fid, "people": Xeno.place_total(rec),
-			"name": SimWorld.Network13.bunker_name(w, int(entrance.id)), "reason": shortage_text(rec)})
+			"name": SimWorld.Network13.bunker_name(w, int(entrance.id)), "reason": shortage_text(rec, Life13.of(w, entrance).why)})
 
 
 ## Bunkers of the same side one usable link away, ascending id.
@@ -175,12 +214,14 @@ static func _house(entrance: Dictionary, rec: Dictionary) -> void:
 		used[best] += 1
 
 
-static func shortage_text(rec: Dictionary) -> String:
+## why: life13's {supply: cause}; supplies short for one cause share one line.
+static func shortage_text(rec: Dictionary, why: Dictionary = {}) -> String:
 	var parts: Array = []
 	if not bool(rec.fed):
 		parts.append("Residents are hungry: build or work farms.")
-	if not bool(rec.air):
-		parts.append("Life support is short of power: " + C3.FIX)
+	var harm := why.duplicate()
+	harm.erase("medicine")   # it slows recovery, it drives nobody out: Life13.page reports it
+	parts.append_array(Life13.shortage_lines(harm))
 	return " ".join(parts)
 
 
@@ -224,7 +265,7 @@ static func page(w: SimWorld, fid: int, entrance_id: int) -> Dictionary:
 	var entrance: Dictionary = w.entities[entrance_id]
 	var out := {"bunker": entrance_id, "name": SimWorld.Network13.bunker_name(w, entrance_id), "total": Xeno.place_total(rec),
 		"capacity": capacity(entrance), "bands": {}, "jobs": [], "idle": (rec.cohorts.get(Xeno.IDLE, []) as Array).size(),
-		"floors": [], "why": shortage_text(rec)}
+		"floors": [], "why": shortage_text(rec, Life13.record(w, entrance_id).get("why", {}))}
 	for key in ["health", "pressure", "born", "died", "moved_in", "moved_out", "fed", "air"]:
 		out[key] = rec[key]
 	for band in Xeno.BANDS:

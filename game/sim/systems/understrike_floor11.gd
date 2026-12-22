@@ -368,6 +368,8 @@ static func bay_points(floor: Dictionary) -> Array:
 
 
 static func _bay_count(floor: Dictionary) -> int:
+	if SimWorld.Life13.floor_type(floor) != "":
+		return 0   # G13 civil13: a whole civil floor parks nothing
 	if floor.get("room", {}).has("full13"):
 		return SimWorld.FullFloor13.bays(floor)
 	return bay_points(floor).size()

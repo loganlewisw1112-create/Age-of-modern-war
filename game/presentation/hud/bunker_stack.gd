@@ -172,7 +172,7 @@ func _draw() -> void:
 		var room: Dictionary = floor.get("room", {})
 		var icon_id := "us_" + String(room.type) if not room.is_empty() else "us_dig"
 		var icon := ArtCatalog.icon(icon_id)
-		var name := "Unfitted" if room.is_empty() else String(Understrike11.ROOMS[room.type].name)
+		var name := "Unfitted" if room.is_empty() else String(Understrike11.room_def(room.type).name)
 		if not room.is_empty() and int(room.get("remaining_ticks", 0)) > 0:
 			name = "Building " + name
 		var vehicles: int = floor.get("vehicles", []).size()

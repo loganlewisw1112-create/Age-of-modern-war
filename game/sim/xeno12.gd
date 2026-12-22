@@ -531,9 +531,18 @@ static func place_step(p: Dictionary, rules: Dictionary, cond: Dictionary) -> Di
 	place_ledger_clear(p)
 	var fed := bool(cond.fed)
 	var air := bool(cond.air)
-	var harm := (0 if fed else int(rules.hunger_harm)) + (0 if air else int(rules.air_harm))
+	var water := bool(cond.get("water", true))   # G13 LIFE-01a: absent = enough (the ecology and older callers)
+	var warm := bool(cond.get("warm", true))
+	var morale := int(cond.get("morale", 50))   # POP-04: 50 = the plain rates
+	var harm := (0 if fed else int(rules.hunger_harm)) + (0 if air else int(rules.air_harm)) \
+		+ (0 if water else int(rules.thirst_harm)) + (0 if warm else int(rules.cold_harm))
 	p.health = clampi(int(p.health) + (int(rules.heal) if harm == 0 else -harm), 0, 100)
-	p.pressure = clampi(int(p.pressure) + (-int(rules.pressure_down) if harm == 0 else int(rules.pressure_up)), 0, 100)
+	var mood := 0
+	if rules.has("morale_low") and morale < int(rules.morale_low):
+		mood = int(rules.morale_pressure)
+	elif rules.has("morale_high") and morale >= int(rules.morale_high):
+		mood = -int(rules.morale_pressure)
+	p.pressure = clampi(int(p.pressure) + (-int(rules.pressure_down) if harm == 0 else int(rules.pressure_up)) + mood, 0, 100)
 	_change(p, "age", "adult", cohort("elder", "none"), rules)
 	_change(p, "grow", "child", IDLE, rules)
 	var died := _die(p, "old_age", ["elder"], "died", rules)
@@ -542,11 +551,15 @@ static func place_step(p: Dictionary, rules: Dictionary, cond: Dictionary) -> Di
 			died.append_array(_die(p, "starve", BANDS_FRAIL, "starved", rules))
 		if not air:
 			died.append_array(_die(p, "suffocate", BANDS_FRAIL, "died", rules))
+		if not water:
+			died.append_array(_die(p, "thirst", BANDS_FRAIL, "died", rules))
+		if not warm:
+			died.append_array(_die(p, "freeze", BANDS_FRAIL, "died", rules))
 	var born: Array = []
 	var room := int(cond.room)
 	if harm == 0 and room > 0:
 		var key := cohort("child", "none")
-		for i in mini(_due(p, "birth", band_total(p, "adult"), int(rules.birth), rules), room):
+		for i in mini(_due(p, "birth", band_total(p, "adult"), int(rules.birth) * (50 + morale) / 100, rules), room):
 			var id := _new_id(p)
 			_put(p, key, id)
 			_book(p, key, "births", 1)
@@ -583,7 +596,8 @@ static func place_move(from: Dictionary, to: Dictionary, n: int) -> Array:
 
 
 ## Jobs {job: workers wanted}: idle adults take open places; where fewer are wanted the newest leave. Adults only.
-static func place_assign(p: Dictionary, jobs: Dictionary) -> void:
+## fixed {id: job}: residents the player placed; they are never moved.
+static func place_assign(p: Dictionary, jobs: Dictionary, fixed: Dictionary = {}) -> void:
 	var held: Array = []
 	for k in _sorted(p.cohorts):
 		if String(k).begins_with("adult:") and k != IDLE:
@@ -591,11 +605,31 @@ static func place_assign(p: Dictionary, jobs: Dictionary) -> void:
 	for k in held:
 		var want := int(jobs.get(String(k).get_slice(":", 1), 0))
 		while p.cohorts.has(k) and (p.cohorts[k] as Array).size() > want:
-			_retask(p, k, IDLE, (p.cohorts[k] as Array).back())
+			var out := _last_free(p.cohorts[k], fixed)
+			if out < 0:
+				break
+			_retask(p, k, IDLE, out)
 	for job in _sorted(jobs):
 		var k := cohort("adult", String(job))
 		while p.cohorts.has(IDLE) and (p.cohorts.get(k, []) as Array).size() < int(jobs[job]):
-			_retask(p, IDLE, k, (p.cohorts[IDLE] as Array).front())
+			var next := _first_free(p.cohorts[IDLE], fixed)
+			if next < 0:
+				break
+			_retask(p, IDLE, k, next)
+
+
+static func _first_free(ids: Array, fixed: Dictionary) -> int:
+	for id in ids:
+		if not fixed.has(id):
+			return id
+	return -1
+
+
+static func _last_free(ids: Array, fixed: Dictionary) -> int:
+	for i in range(ids.size() - 1, -1, -1):
+		if not fixed.has(ids[i]):
+			return ids[i]
+	return -1
 
 
 static func _retask(p: Dictionary, from: String, to: String, id: int) -> void:

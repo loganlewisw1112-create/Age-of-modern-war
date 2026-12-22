@@ -24,16 +24,24 @@ const ROOM_LOADS := {
 	"workshop": ["production", 20], # PROVISIONAL: the heaviest G12 room (welders, hoist)
 	"barracks": ["production", 10], # PROVISIONAL
 	"storage": ["production", 8],   # PROVISIONAL
+	"life_support": ["life", 20],   # PROVISIONAL: the civil loads let 1000 residents fit 15 floors with 2 Power rooms
+	"water_plant": ["life", 16],    # PROVISIONAL (write-up: 24)
+	"hydroponics": ["life", 20],    # PROVISIONAL (write-up: 30); life class: it feeds people (orch answer 11757)
+	"residential": ["life", 6],    # PROVISIONAL
+	"medicine_lab": ["production", 12],   # PROVISIONAL (write-up: 18)
+	"commons": ["production", 10],        # PROVISIONAL
 }
 const WING_LOADS := {
 	"utility": ["life", 6],         # PROVISIONAL: ventilation wing
 	"security": ["defense", 6],     # PROVISIONAL: guard post, blast doors
 	"workshop": ["production", 10], # PROVISIONAL: half the Workshop room
 	"barracks": ["production", 6],  # PROVISIONAL
+	"clinic": ["life", 6],          # PROVISIONAL
 }
 const CLASSES := ["life", "defense", "production"]   # shortage order, highest first
 const NAMES := {"air": "Air", "security": "Security", "workshop": "Workshop", "barracks": "Barracks", "storage": "Storage",
-	"utility": "Utility Wing"}
+	"utility": "Utility Wing", "life_support": "Life Support", "water_plant": "Water Plant", "hydroponics": "Hydroponics",
+	"residential": "Residential Quarters", "medicine_lab": "Medicine Lab", "commons": "Commons", "clinic": "Clinic"}
 const WHY := {   # plain reason per class; %s is the room
 	"life": "No power for the %s: ventilation has stopped and residents' health falls.",
 	"defense": "No power for %s: it is cut after production in a shortage, so this guard post is down.",
@@ -49,8 +57,16 @@ const FOUNDING := {"child": 4, "adult": 12, "elder": 2}   # PROVISIONAL: the cre
 const MEAL_PPM := 50000           # PROVISIONAL: food per resident per step, 1 per 20 (half a soldier's 0.1 per 10 s)
 ## Workers a finished room or wing asks for: [job, count]. Only worker residents (adults) fill them; soldiers never
 ## (rule 9). Security and Barracks are manned by soldiers. Module sheets set the final counts (decision 21).
-const ROOM_JOBS := {"air": ["technician", 2], "power": ["technician", 2], "workshop": ["mechanic", 4], "storage": ["porter", 2]}
-const WING_JOBS := {"utility": ["technician", 1], "workshop": ["mechanic", 2]}
+const ROOM_JOBS := {"air": ["technician", 2], "power": ["technician", 2], "workshop": ["mechanic", 4], "storage": ["porter", 2],
+	"life_support": ["engineer", 3], "commons": ["steward", 4]}   # LIFE-01a; water, medicine and hydroponics: ROOM_POSTS
+## Orch ruling s3.life_crew: one worker per post the art draws, each post its own job (docs/g13/life/*/WRITEUP.md), so a
+## missing worker can be named and the art can show who stands where. Output scales by posts filled.
+const ROOM_POSTS := {
+	"water_plant": ["filter_operator", "membrane_technician", "water_chemist", "pump_fitter", "control_operator"],
+	"medicine_lab": ["compounder", "fermentation_tech", "granulator_operator", "press_operator", "medicine_packer", "qc_analyst"],
+	"hydroponics": ["grower", "seeder", "harvester", "nutrient_technician", "crop_packer"],
+}
+const WING_JOBS := {"utility": ["technician", 1], "workshop": ["mechanic", 2], "clinic": ["medic", 2]}
 const FULL_JOB_MULT := 3          # PROVISIONAL: a full-floor module asks for three times the crew of the small room
 ## Rates the population code (sim/xeno12.gd cohorts) runs on: parts per million per resident per in-game day.
 const POP_RULES := {
@@ -62,6 +78,8 @@ const POP_RULES := {
 	"starve": 20000,        # PROVISIONAL: any resident, while hungry and health is under STARVE_UNDER
 	"suffocate": 40000,     # PROVISIONAL: any resident, without life support and health under STARVE_UNDER
 	"starve_under": 40, "heal": 2, "hunger_harm": 2, "air_harm": 3,   # PROVISIONAL: health points per step
+	"thirst_harm": 3, "cold_harm": 1, "thirst": 30000, "freeze": 10000,   # PROVISIONAL: LIFE-01a water and heat
+	"morale_low": 30, "morale_high": 70, "morale_pressure": 2,   # PROVISIONAL: POP-04
 	"pressure_up": 5, "pressure_down": 5, "pressure_at": 50,          # PROVISIONAL: refugee pressure 0..100
 	"refugee_move": 200000, # PROVISIONAL: share of residents a day that moves to a better linked bunker
 }
@@ -69,3 +87,69 @@ const FIRST_NAMES := ["Ada", "Bram", "Cleo", "Dov", "Elin", "Farid", "Greta", "H
 	"Nils", "Oksana", "Pavel", "Rhea", "Sami", "Tova", "Ulric", "Vera", "Wim", "Yara", "Zeno"]
 const LAST_NAMES := ["Aalto", "Barros", "Cerny", "Dahl", "Eze", "Ferro", "Galvan", "Holm", "Ibarra", "Jansen", "Kovac",
 	"Lund", "Marek", "Novak", "Okafor", "Petrov", "Quist", "Rossi", "Sato", "Toth", "Ueda", "Vidal", "Wolff"]
+
+# ---------------------------------------------------------------- LIFE-01a, POP-04
+## Full-floor civil modules (a whole 20 x 14 hall), built on a dug floor by understrike_build_room, civil13 and Human A
+## only. Same fields as the G13 full floors (floor_types13): cost (timber = credits / 4), ticks (2/3 dig, 1/3 fit),
+## unlock_stage. Loads and crews are the ROOM_LOADS / ROOM_JOBS rows below. Art: none yet (the stand-in drawing shows).
+const FLOORS := {
+	"life_support": {"name": "Life Support", "function": "Air and heat for 600 residents, with its own reserve",
+		"cost": {"credits": 1000, "ore": 200, "timber": 250}, "ticks": 1600, "unlock_stage": 8},   # PROVISIONAL: a full Workshop's price
+	"water_plant": {"name": "Water Plant", "function": "A borehole, filters and a clean tank: 600 water a day",
+		"cost": {"credits": 900, "ore": 150, "timber": 225}, "ticks": 1600, "unlock_stage": 8},    # docs/g13/life/water
+	"medicine_lab": {"name": "Medicine Lab", "function": "8 medicine a day from water and bought feedstock",
+		"cost": {"credits": 1100, "ore": 180, "timber": 275}, "ticks": 1600, "unlock_stage": 8},   # docs/g13/life/medicine
+	"hydroponics": {"name": "Hydroponics", "function": "Grows 144 food a day from water",
+		"cost": {"credits": 1000, "ore": 120, "timber": 250}, "ticks": 1600, "unlock_stage": 8},   # docs/g13/life/hydro
+	"residential": {"name": "Residential Quarters", "function": "Homes for 240 residents",
+		"cost": {"credits": 800, "ore": 160, "timber": 200}, "ticks": 1400, "unlock_stage": 8},    # PROVISIONAL
+	"commons": {"name": "Commons", "function": "Canteen, recreation hall and classroom for 600 residents",
+		"cost": {"credits": 900, "ore": 150, "timber": 225}, "ticks": 1400, "unlock_stage": 8},    # PROVISIONAL
+}
+## Dig-zone wing templates of slice 3 (fields as understrike_works11 TEMPLATES). Props are G12 stand-ins.
+const WINGS := {
+	"clinic": {"name": "Clinic", "size": Vector2i(4, 3), "cost": {"credits": 200, "ore": 40, "timber": 50}, "fit_ticks": 100,
+		"vehicles": false, "icon": "us_barracks", "bay": Vector2(2.2, 2.0),
+		"function": "Two medics: the sick recover twice as fast and morale rises",
+		"props": [["bk_bunk", 0.0, 0.0, 1, 2], ["bk_lockers", 2.0, 0.0, 2, 1]]},
+}
+
+const BEDS_RESIDENTIAL := 240     # PROVISIONAL: bunks of one residential floor; other civil floors house nobody
+const CANTEEN_SERVES := 600       # PROVISIONAL: one staffed commons (canteen, recreation, classroom)
+const CLINIC_SERVES := 150        # PROVISIONAL: one staffed clinic wing
+## Who gets the adults first when there are too few (life before comfort).
+const JOB_ORDER := ["engineer", "control_operator", "filter_operator", "membrane_technician", "pump_fitter", "water_chemist",
+	"grower", "harvester", "seeder", "nutrient_technician", "crop_packer", "technician", "compounder", "fermentation_tech",
+	"granulator_operator", "press_operator", "medicine_packer", "qc_analyst", "medic", "steward", "mechanic", "porter"]
+
+## The jobs a finished room of this type asks for: [[job, workers]]; [] for a room with no crew.
+static func room_jobs(type: String) -> Array:
+	if ROOM_POSTS.has(type):
+		return (ROOM_POSTS[type] as Array).map(func(p): return [p, 1])
+	return [ROOM_JOBS[type]] if ROOM_JOBS.has(type) else []
+
+## Surface supply: the entrance's fans, heat exchanger and main carry SURFACE_SERVED residents while the grid serves life
+## support and B1 is open and not raided. Air and heat are counted in resident-steps (one resident for one population step),
+## water in resident-days (drinking and washing: 1 per resident per day, docs/g13/life/water).
+const SURFACE_SERVED := 48        # PROVISIONAL: two G12 floors of bunks
+const AIR_ROOM_SERVES := 60       # PROVISIONAL: one G12 Air room, air only
+const LIFE_SUPPORT_SERVES := 600  # PROVISIONAL: air and heat of one life support floor at full crew
+const AIR_PER_FLOOR := 96         # PROVISIONAL: air held by one dug floor (4 days for one resident)
+const HEAT_PER_FLOOR := 144       # PROVISIONAL: heat held by the rock and air of one dug floor
+const AIR_TANKS := 4800           # PROVISIONAL: a life support floor's stored air
+const HEAT_TANKS := 7200          # PROVISIONAL: and its heat store
+const WATER_PER_FLOOR := 24       # PROVISIONAL: header tank of one dug floor
+const WATER_TANK := 1800          # PROVISIONAL: 3 days of the plant (write-up: 600)
+const WATER_SURFACE_REFILL := 2   # PROVISIONAL: resident-days a step the main can add to the tanks (48 a day)
+const WATER_PER_DAY := 600        # PROVISIONAL: one plant at full crew (write-up: 200; 1000 residents must fit 15 floors)
+const HYDRO_FOOD_PER_DAY := 144   # docs/g13/life/hydro
+const HYDRO_WATER_PER_DAY := 24   # docs/g13/life/hydro
+const MED_PER_DAY := 8            # docs/g13/life/medicine
+const MED_WATER := 2              # water per medicine
+const MED_CREDITS := 4            # credits of feedstock per medicine
+const MED_STORE_LAB := 48         # PROVISIONAL: cold rack
+const MED_STORE_CLINIC := 12      # PROVISIONAL: clinic cupboard
+const SICK_PPM := 8000            # PROVISIONAL: share of residents that falls sick or is hurt a day; three times when health < 60
+const SICK_STEPS := 72            # PROVISIONAL: population steps to recover without medicine; with it a third (orch answer 11757)
+const RAID_DESTROYS := 40         # water / medicine a Machine raider destroys each step on the floor that stores it (decision 16)
+const MORALE_STEP := 2            # PROVISIONAL: morale moves this far a step toward what the parts add up to (0..100)

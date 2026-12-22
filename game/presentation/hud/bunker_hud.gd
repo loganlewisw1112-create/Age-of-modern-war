@@ -327,14 +327,14 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 		return
 	# the floor itself
 	var room: Dictionary = floor.get("room", {})
-	var name := "Unfitted floor" if room.is_empty() else String(Understrike11.ROOMS[room.type].name)
+	var name := "Unfitted floor" if room.is_empty() else String(Understrike11.room_def(room.type).name)
 	hud._insp_icon.texture = ArtCatalog.icon("us_" + String(room.type) if not room.is_empty() else "us_dig")
 	hud._insp_name.text = "B%d  ·  %s" % [index + 1, name]
 	hud._insp_hp.visible = false
 	var lines: Array = []
 	lines.append(status_line(w, e, floor))
 	if not room.is_empty():
-		lines.append(String(Understrike11.ROOMS[room.type].function))
+		lines.append(String(Understrike11.room_def(room.type).function))
 	var troops := Understrike11.infantry_on_floor(e, int(floor.id)).size()
 	if Floor11.vehicle_capacity(floor) > 0:   # a floor with no vehicle bays (a full Storage) has no spaces line
 		lines.append("Vehicle spaces %s  ·  troops %d" % [BunkerStack.bays_text(floor, true).replace("/", " / "), troops])

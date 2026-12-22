@@ -1158,7 +1158,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 	var floors: Array = e.get("understrike_floors", [])
 	var index := mini(bunker.floor_index(), floors.size() - 1)
 	var room: Dictionary = floors[index].get("room", {}) if index >= 0 else {}
-	_card_title.text = "B%d  ·  %s" % [index + 1, "MODULE SLOT: CHOOSE A MODULE" if room.is_empty() else String(SimWorld.Understrike11.ROOMS[room.type].name).to_upper()]
+	_card_title.text = "B%d  ·  %s" % [index + 1, "MODULE SLOT: CHOOSE A MODULE" if room.is_empty() else String(SimWorld.Understrike11.room_def(room.type).name).to_upper()]
 	var keys := ["Q", "W", "E", "R", "T", "Y"]
 	var k := 0
 	for key in SimWorld.Understrike11.ROOMS:
@@ -1693,8 +1693,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								tip = "Uses bunker infantry first, then nearby idle infantry."
 							"understrike_toggle_utility":
 								var enabled := bool(installed.get("enabled", true))
-								btn.text = ("Disable " if enabled else "Enable ") + String(SimWorld.Understrike11.ROOMS[installed.type].name)
-								tip = SimWorld.Understrike11.ROOMS[installed.type].function
+								btn.text = ("Disable " if enabled else "Enable ") + String(SimWorld.Understrike11.room_def(installed.type).name)
+								tip = SimWorld.Understrike11.room_def(installed.type).function
 								if installed.has("full13"):   # B-230: a full floor has one on/off control, Switch Off
 									btn.visible = false
 					if order.has("room"):
@@ -1708,7 +1708,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						else:
 							btn.visible = btn.visible and String(installed.type) == String(order.room)
 						if not installed.is_empty():
-							var name: String = SimWorld.Understrike11.ROOMS[installed.type].name
+							var name: String = SimWorld.Understrike11.room_def(installed.type).name
 							var ticks := int(installed.remaining_ticks)
 							btn.text = "%s · %ds" % [name, ceili(ticks * SimWorld.DT)] if ticks > 0 else "%s Ready" % name
 						tip = "Floor B%d · %s" % [index + 1, HT.cost_text_long(room.cost)]
