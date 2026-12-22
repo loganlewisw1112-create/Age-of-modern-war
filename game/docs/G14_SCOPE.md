@@ -1,12 +1,13 @@
-# G14 "All Thirteen": scope, started with the Machine units, the Human A air wing and four Human A vehicles
+# G14 "All Thirteen": scope, started with the Machine units, the Human A air wing and five Human A vehicles
 
-**Status:** STARTED 2026-12-10. This is not a full G14 scope. It holds five things: what the existing documents already assign to G14, a complete plan for the 14 new Machine units the owner approved on 2026-12-10, a complete plan for the Human A air wing (20 aircraft and the Skyforge Aerospace Complex) folded in on 2026-12-11, a plan for three more Human A vehicles (Glaive Mk II, Heavy VTOL, RDT-12) added on 2026-12-22, and a plan for the Mastodon, a heavy armed carrier, added the same day. The rest of G14 (Stages 1-6 and 11-13 for every faction, the mod SDK, the Forge and XENOGENESIS work) is listed from its sources below and is not yet planned in slices. Nothing is built.
+**Status:** STARTED 2026-12-10. This is not a full G14 scope. It holds six things: what the existing documents already assign to G14, a complete plan for the 14 new Machine units the owner approved on 2026-12-10, a complete plan for the Human A air wing (20 aircraft and the Skyforge Aerospace Complex) folded in on 2026-12-11, a plan for three more Human A vehicles (Glaive Mk II, Heavy VTOL, RDT-12) added on 2026-12-22, a plan for the Mastodon, a heavy armed carrier, added the same day, and a plan for the Rocket Buggy, a small rocket raider, also added that day. The rest of G14 (Stages 1-6 and 11-13 for every faction, the mod SDK, the Forge and XENOGENESIS work) is listed from its sources below and is not yet planned in slices. Nothing is built.
 - **Order:** G12 → G13 → G13.1 → G14 (`ROADMAP.md:15`). G14 starts after G13.1 closes.
 - **Machine units:** the owner asked for the Machine unit handoff to be folded into the G14 plan on 2026-12-10 ("fold the g14 machin units (all plans) into g14 scope/plan seamlessly"). Their art is finished and approved ("they are all approved", 2026-12-10 12:01 PT, `g14/machine/RUN_STATUS.md:43-44`). No unit definitions, stats, costs or game code exist.
 - **Human A air wing:** folded in on 2026-12-11. The owner asked whether it belonged in G13; I recommended G14, and the owner said "Yes, fold into G14". The owner approved a concept for all 20 aircraft and the Skyforge before any sprites were made, the last being Zenith v3 (`g14/airwing/HANDOFF.md`, final checks row 2). Every sprite set passed its own checker (32 sprite keys, 0 failures). A draft data file with paper-balance numbers exists in the package; no game code exists.
 - **Three Human A vehicles:** added on 2026-12-22 ("Add all three"), with the jobs and fixes the owner was shown that day. The owner approved the Heavy VTOL V4 in chat on 2026-12-22; the packages of the other two record their designs as owner-approved. None has a definition, stats, costs or game code.
 - **Mastodon:** added on 2026-12-22. The owner approved all 25 preview clips and the name ("All approved, Mastodon"). No definition, stats, costs, sprites or game code exist (decisions 18-20 answered the same day).
-- **What is in the repo:** only the written plans, under `g14/machine/`, `g14/airwing/` and `g14/vehicles/`. The packages themselves (sheets, masks, GIFs, generators, checkers, and the air wing's draft data file) are in the owner's `Downloads\NEW handoffs\` folder (`G14_Machine_Units_Handoff\`, `AoMW_AirWing_M5_final\`) until MCH-00 and AWG-00 import them. The three vehicle packages are zips in the same folder until HAV-00. The Mastodon's model is in the owner's `desert_vehicle_study\` folder until MST-00.
+- **Rocket Buggy:** added on 2026-12-22 ("addd to g14 like the others"). The owner approved its look, size and preview clips and says they hold the rights. No definition, stats, costs, sprite sheets or game code exist.
+- **What is in the repo:** only the written plans, under `g14/machine/`, `g14/airwing/` and `g14/vehicles/`. The packages themselves (sheets, masks, GIFs, generators, checkers, and the air wing's draft data file) are in the owner's `Downloads\NEW handoffs\` folder (`G14_Machine_Units_Handoff\`, `AoMW_AirWing_M5_final\`) until MCH-00 and AWG-00 import them. The three vehicle packages are zips in the same folder until HAV-00. The Mastodon's model is in the owner's `desert_vehicle_study\` folder until MST-00, and the Rocket Buggy's is in `rocket_buggy_study\` until RKB-00.
 - **What is mine:** the item breakdown, sizes, the grouping into slices and the defaults in the open decisions. None of it has been reviewed.
 
 ## Sources
@@ -17,6 +18,7 @@
 - Human A air wing: [package index and owner items](g14/airwing/HANDOFF.md), [design spec, one section per unit and the Skyforge](g14/airwing/AIRWING_SPEC.md), [paper balance](g14/airwing/BALANCE.md), [the run's goal and frozen checks](g14/airwing/GOAL.md), [decision ledger](g14/airwing/LEDGER.md), [reference research](g14/airwing/RESEARCH.md), [sprite contract](g14/airwing/AW_SPRITE_CONTRACT.md), [measured sizes](g14/airwing/SIZE_TABLE.md), [roster audit output](g14/airwing/roster_audit.log), [final independent review](g14/airwing/FINAL_REVIEW_M5.md). These are copies from the package; paths inside them (`out/`, `/home/claude/airwing/`, `content/g12/`) are the package's own and point outside this repo.
 - Three Human A vehicles: [Glaive Mk II](g14/vehicles/glaive/START_HERE.md), [Heavy VTOL V4](g14/vehicles/heavy_vtol/README.md), [RDT-12 overview](g14/vehicles/rdt12/START_HERE.md), [RDT-12 integration brief](g14/vehicles/rdt12/CLAUDE_INTEGRATION.md), [RDT-12 model notes](g14/vehicles/rdt12/VEHICLE_README.md). These are copies; the Glaive copy leaves out its private source links. The VTOL README still says "approval candidate"; the owner's approval came after it was written.
 - Mastodon: [approved design and animation list](g14/vehicles/mastodon/DESIGN.md).
+- Rocket Buggy: [approved design and animation list](g14/vehicles/rocket_buggy/DESIGN.md).
 
 ## What the sources already assign to G14
 
@@ -32,6 +34,7 @@
 | Human A air wing (owner, 2026-12-11) | 20 aircraft in five jobs (air superiority, ground strike, hunt the hidden, support, a capstone) plus three DLC aircraft, all built at one new surface complex, the Skyforge | `g14/airwing/HANDOFF.md`; this document |
 | Three Human A vehicles (owner, 2026-12-22) | An orbiting assault drone, the upgraded VTOL Dropship and an unarmed troop van | `g14/vehicles/`; this document |
 | Mastodon (owner, 2026-12-22) | A 9 m black armoured carrier for Human A: twin cannons, a roof gun, a rear ramp and side doors | `g14/vehicles/mastodon/DESIGN.md`; this document |
+| Rocket Buggy (owner, 2026-12-22) | An ATV-sized armoured buggy for Human A with 20 rockets in two roof pods | `g14/vehicles/rocket_buggy/DESIGN.md`; this document |
 
 ## The 14 Machine units
 
@@ -120,6 +123,14 @@ A 9 m armoured carrier for Human A, tactical black with gunmetal accents. It dri
 
 **What the art still needs.** Only driving exists in all eight facings. There are no sprites, team-colour masks or shadow sheets. Black may be hard to see on dark ground and night maps. Any fix, such as edge light or lamps, goes to the owner first, and the paint stays black.
 
+## The Rocket Buggy
+
+An armoured buggy for Human A the size of a large ATV (2.45 m), on four big tyres, with two ten-rocket pods on a roof mount that turns and tilts apart from the body. The name is a working one. The [design page](g14/vehicles/rocket_buggy/DESIGN.md) lists what the owner fixed and every clip.
+
+**Proposed job (mine, not the owner's):** a cheap, fast raider. It drives up, empties all 20 rockets in one burst, then has to pull back and reload. The MLRS (`a_mlrs`) stays the long-range rocket artillery, and the Armored Recon Car (`a_recon_car`) stays the scout.
+
+**What the art still needs.** Driving, firing, reload, damage, death and wreck exist in all eight facings as previews, not game sheets. Idle, firing on the move, EMP and repair do not exist. At about 25 px long in the 1x sheet it will be one of the smallest vehicles in the game, so its team panel, a small patch on each side, may be too small to spot. The reload soldiers are plain stand-ins.
+
 ## Rules carried into this work
 
 These are the owner's standing rules as G13 records them (`G13_SCOPE.md`, "Rules that apply to every item"). They apply here unchanged.
@@ -134,10 +145,11 @@ These are the owner's standing rules as G13 records them (`G13_SCOPE.md`, "Rules
 8. **Only Human A flies the air wing.** No other side can build, capture or run the Skyforge, its modules or the 20 aircraft. Rule 5 applies to the air wing too, with its own checker (`aw_sprite_verify.gd`) run beside `anim12_check.gd --motion`. Rule 6 covers every one of its abilities and modes.
 9. **The three vehicles are Human A only.** Rules 5 and 6 apply to them. Their approved shapes stay: every art change in HAV-02 is shown to the owner at game size before it replaces anything.
 10. **The Mastodon is Human A only.** Rules 5 and 6 apply to it. The owner approves every changed or new clip before it goes in ("i must approve all animations/etc before adding to g14"). The ramp, side doors, soldiers and crates appear only while the game is really loading or unloading, never in its base art.
+11. **The Rocket Buggy is Human A only.** Rules 5 and 6 apply to it. Its shape and size stay as approved; the owner sees every new or changed clip before it goes in. The reload soldiers and spare pods appear only while the game is really reloading it, never in its base art.
 
 ## Build items
 
-Ten slices: four for the Machine units (M1-M4), four for the air wing (A1-A4), one for the three Human A vehicles (H1) and one for the Mastodon (H2). In the first two sets the first slice makes the art loadable and playable as plain units; the rest add the systems the designs need. No slice starts until the owner says so.
+Eleven slices: four for the Machine units (M1-M4), four for the air wing (A1-A4), one for the three Human A vehicles (H1), one for the Mastodon (H2) and one for the Rocket Buggy (H3). In the first two sets the first slice makes the art loadable and playable as plain units; the rest add the systems the designs need. No slice starts until the owner says so.
 
 ### Slice M1: the roster in the game
 
@@ -217,7 +229,7 @@ Ten slices: four for the Machine units (M1-M4), four for the air wing (A1-A4), o
 | AWG-13 | **Checks and close-out.** Faction check (rule 8). Saves made mid mode switch, mid drop-pod, mid drone launch and mid loadout swap resume with an identical hash. The G14-off hash is unchanged. Tick time is measured before and after. | Small | all |
 | AWG-P2 | **Practice match.** The full air wing against the Machine with its 14 new units, including burrowed Drillfangs and Borers for Spindle to find and a Jammer for Faraday. | Small | all, MCH-P2 |
 
-**Size:** about 14.5 one-slice units by the same counting: A1 about 4.5, A2 about 2.5, A3 about 4.5, A4 about 3. This is my estimate, not reviewed. With the Machine units, that is about 30.25; with slices H1 and H2 below, the planned part of G14 is about 41.25.
+**Size:** about 14.5 one-slice units by the same counting: A1 about 4.5, A2 about 2.5, A3 about 4.5, A4 about 3. This is my estimate, not reviewed. With the Machine units, that is about 30.25; with slices H1, H2 and H3 below, the planned part of G14 is about 45.25.
 
 ### Slice H1: three Human A vehicles
 
@@ -250,6 +262,21 @@ Ten slices: four for the Machine units (M1-M4), four for the air wing (A1-A4), o
 | MST-P1 | **Practice match.** Human A against the Machine on a real map, day and night: a Mastodon drives a full squad in under fire, unloads, covers them, is repaired, and one is destroyed. | Small | all |
 
 **Size:** about 4.5 one-slice units by the same counting. This is my estimate, not reviewed.
+
+### Slice H3: the Rocket Buggy
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| RKB-00 | **Bring the model in.** Copy the approved model and motion files from `rocket_buggy_study\`, checked against the hashes on the design page. | Small | — |
+| RKB-01 | **Every clip as game sprites.** All eight facings, 1x and `@2x`, with team masks, shadows and a separate effects layer. The rocket mount is a separate part, so it aims while the buggy drives. Add idle, EMP and repair, and firing on the move if decision 22 allows it. The reload soldiers are redrawn as Human A infantry if decision 23 keeps them. `anim12_check.gd --motion` passes. | One slice | RKB-00 |
+| RKB-02 | **Make it read at game size.** One sheet at 1x and `@2x` on light, dark and night ground, beside the Recon Car and a rifleman, with team colour that is easy to spot. The owner approves it with the new clips before RKB-04. | Small | RKB-01 |
+| RKB-03 | **Definition.** Name, stats, cost, stage and producing building. Anchored to the Armored Recon Car (300 hp, speed 4.6, 260/110/40, motor pool, `content/g5/units_g5.json:68`, `:702`) and the MLRS (480 hp, speed 2.6, range 22, 12 rockets, 30 s reload, 650/220/240, stage 8, motor pool, `content/g6/defs_units_g6.json:7`, `:71`, `:108`). The proposal goes to the owner before any data is written (decision 22). | Small | RKB-00 |
+| RKB-04 | **The Rocket Buggy in the game.** Move, turn and aim the mount; a 20-rocket salvo in which each rocket is counted, flies and lands on its own; reload; sounds. Damage, death and wreck play from real events. | One slice | RKB-02, RKB-03 |
+| RKB-05 | **Its own controls.** Fire a salvo at a unit or a spot on the ground, hold fire, and reload now, each with a button and a right-click order where one fits. The card shows rockets left and reload progress. Human A AI fires, pulls back and reloads. | About half a slice | RKB-04 |
+| RKB-06 | **Checks and close-out.** Human A only. Saves mid-salvo, with rockets in the air and mid-reload resume with an identical hash. The G14-off hash is unchanged. Tick time before and after, with many buggies firing at once. | Small | all |
+| RKB-P1 | **Practice match.** Human A against the Machine on a real map, day and night: a group of buggies drives in, fires, pulls back, reloads and returns, and one is destroyed. | Small | all |
+
+**Size:** about 4 one-slice units by the same counting. This is my estimate, not reviewed.
 
 ## Loose ends from the package's own reviews (MCH-04)
 
@@ -313,9 +340,12 @@ The final independent review (`g14/airwing/FINAL_REVIEW_M5.md`) passed every art
 | 19 | MST-03 | What does the Mastodon cost, which stage unlocks it, where is it built, and how many troops and supplies does it carry? | None. A proposal goes to the owner first. The job is **ANSWERED by the owner, 2026-12-22:** "yes", the heavy, armed way to bring a squad into a fight. |
 | 20 | MST-05 | The approved cargo clip loads two crates. Does the Mastodon carry supplies in the game as well as troops? | **ANSWERED by the owner, 2026-12-22:** "both". |
 | 21 | Order | When does slice H2 run? | After H1. |
+| 22 | RKB-03 | The Rocket Buggy: Human A? What is its final name, what does it cost, which stage unlocks it, where is it built, can it fire on the move, and is the proposed job right? | Human A, like the other new vehicles. No default for the rest; a proposal goes to the owner first. |
+| 23 | RKB-01 | The approved reload clip has two soldiers swapping the pods. Do they really come out in a match, or does it reload another way? | They come out, only while it is reloading and standing still. |
+| 24 | Order | When does slice H3 run? | After H1. |
 
 ## Not in this document yet
 
 Stages 1-6 and 11-13 for each faction, the UNDERSTRIKE stage bands, the maglev gate move, modular tech and retrofit for the other factions, the mod SDK and content pipeline, the remaining Forge engines and the XENOGENESIS capabilities. They are G14 by the sources above and need their own scoping pass before G14 starts.
 
-[Development roadmap](ROADMAP.md) · [G13 scope](G13_SCOPE.md) · [G13.1 scope](G13_1_SCOPE.md) · [Machine units package index](g14/machine/HANDOFF.md) · [Air wing package index](g14/airwing/HANDOFF.md) · [Heavy VTOL notes](g14/vehicles/heavy_vtol/README.md) · [Mastodon design](g14/vehicles/mastodon/DESIGN.md)
+[Development roadmap](ROADMAP.md) · [G13 scope](G13_SCOPE.md) · [G13.1 scope](G13_1_SCOPE.md) · [Machine units package index](g14/machine/HANDOFF.md) · [Air wing package index](g14/airwing/HANDOFF.md) · [Heavy VTOL notes](g14/vehicles/heavy_vtol/README.md) · [Mastodon design](g14/vehicles/mastodon/DESIGN.md) · [Rocket Buggy design](g14/vehicles/rocket_buggy/DESIGN.md)
