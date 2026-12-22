@@ -257,6 +257,19 @@ static func short_phase(t: Dictionary) -> String:
 	return {"to_portal": "to portal", "held": "held", "returning": "returning", "at_portal": "at portal", "to_bay": "to bay"}.get(phase, phase)
 
 
+## s2-dbg46 (dbg44 warn network_page.cancel_via): the bunker a Cancel Trip of `trip` is issued from: the one the vehicle is in now, read as the sim
+## reads it (_trip_bunker), when its side holds that bunker; else Network13.cancel_via.
+## An arrival waiting at its destination portal can only be stopped from that bunker (Trips13._cancel_error), so the page must not issue it from
+## the bunker the trip came from. -1 for no trip.
+static func cancel_bunker(w: SimWorld, trip: Dictionary) -> int:
+	if trip.is_empty():
+		return -1
+	var at := _trip_bunker(w.sys_state[Network13.KEY], trip)
+	if int(w.entities.get(at, {}).get("owner", -1)) == int(trip.owner):
+		return at
+	return Network13.cancel_via(w, trip)
+
+
 static func _trip_row(w: SimWorld, net: Dictionary, t: Dictionary) -> Dictionary:
 	var phase := String(t.phase)
 	var words: String = String(PHASES.get(phase, phase))
@@ -269,7 +282,7 @@ static func _trip_row(w: SimWorld, net: Dictionary, t: Dictionary) -> Dictionary
 	return {"kind": "trip", "id": int(t.id), "reason": String(t.reason), "text": " · ".join(parts), "title": "%s -> %s" % [t.unit_name, t.to_name],
 		"sub": " · ".join(parts.slice(1)), "tip": "Stop the trip.", "label": "Cancel Trip",
 		"short": "%s > %s, %s" % [short_unit(String(t.unit_name)), Switcher13.label_of(String(t.to_name)), short_phase(t)],
-		"cmd": {"type": "network13_cancel_trip", "building_id": Network13.cancel_via(w, trip) if not trip.is_empty() else -1, "trip_id": int(t.id)}}
+		"cmd": {"type": "network13_cancel_trip", "building_id": cancel_bunker(w, trip), "trip_id": int(t.id)}}
 
 
 ## The order for a link action issued from the own, live end of `link` whose portal floor has the needed borer; else the first
@@ -898,7 +911,7 @@ static func _cancel_group_button(hud, w: SimWorld, e: Dictionary, group: Array) 
 		var done: Array = []
 		var left: Dictionary = {}
 		for t in trips:
-			var cmd := {"type": "network13_cancel_trip", "building_id": Network13.cancel_via(now, t.trip), "trip_id": int(t.trip.id), "issuer": hud._pf()}
+			var cmd := {"type": "network13_cancel_trip", "building_id": cancel_bunker(now, t.trip), "trip_id": int(t.trip.id), "issuer": hud._pf()}
 			var reason := now.preview_command(cmd)
 			if reason == "":
 				hud._issue(cmd)
@@ -924,12 +937,15 @@ static func _floor_number(e: Dictionary, floor_id: int) -> int:
 static func _cancel_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary, portal: Dictionary, picked: int) -> void:
 	var trip := Network13.trip_of(w, picked) if picked >= 0 else {}
 	if trip.is_empty() and not portal.is_empty():
-		for id in w.sys_state[Network13.KEY].trips:
-			var t: Dictionary = w.sys_state[Network13.KEY].trips[id]
-			if int(t.from) == int(e.id) and String(t.phase) == "at_portal" and int(t.portal) == int(portal.id):
+		var trips: Dictionary = w.sys_state[Network13.KEY].trips
+		var ids: Array = trips.keys()
+		ids.sort()
+		for id in ids:   # s2-dbg46: the trip waiting at this portal, one that set off here or an arrival waiting to come out (saved ids in order)
+			var t: Dictionary = trips[id]
+			if int(t.owner) == int(e.owner) and String(t.phase) == "at_portal" and int(t.portal) == int(portal.id):
 				trip = t
 				break
-	if trip.is_empty() or int(trip.from) != int(e.id):
+	if trip.is_empty() or String(trip.phase) == "to_bay" or cancel_bunker(w, trip) != int(e.id):   # s2-dbg46: from the bunker the vehicle is in (the sim takes it only there)
 		return
 	var cmd := {"type": "network13_cancel_trip", "building_id": int(e.id), "trip_id": int(trip.id)}
 	_cmd_button(hud, "Cancel Trip", "", "X", "us_send_vehicle", cmd, "Stop the trip; the vehicle stays in this bunker.")

@@ -390,11 +390,13 @@ static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> v
 		var going := int(unit.get("uorder", {}).get("floor_id", int(floor.id)))
 		if going != int(floor.id) or Floor11.waiting_for_lift(entrance, int(unit.id)):
 			continue
+		if SimWorld.Network13.Trips13.on_hold(unit):
+			continue   # s2-dbg42 (orch round24.hold): a vehicle on Hold is never moved by G13
 		for dest in entrance.understrike_floors:
 			if dest == floor or _free_bays(entrance, dest) <= 0:
 				continue
 			var spot := _move_spot(entrance, dest, unit)
-			if spot == Vector2.INF:
+			if spot == Vector2.INF or not SimWorld.Network13.Trips13._spot_clear(dest, unit, spot, w):   # s2-dbg42 (round24): hull-true, as every G13 spot
 				continue
 			var cmd := {"type": "understrike_order", "issuer": int(entrance.owner), "building_id": int(entrance.id),
 				"floor_id": int(dest.id), "order": "move", "bunker_unit_ids": [int(unit.id)], "target_x": spot.x, "target_y": spot.y}
@@ -512,7 +514,7 @@ static func claims(floor: Dictionary, entrance: Dictionary = {}, skip := -1, exc
 	if not entrance.is_empty():
 		var cabin: Dictionary = entrance.get("understrike_transfer", {})
 		for other in entrance.understrike_floors:
-			if other == floor:
+			if other == floor or int(other.get("id", -2)) == fid:   # s2-dbg43: a floor looked at with one vehicle moved (Trips13._unblock) is still this floor
 				continue
 			for unit in other.get("vehicles", []):
 				if is_same(unit, except):
@@ -846,11 +848,13 @@ static func _tick_queue(w: SimWorld, entrance: Dictionary, floor: Dictionary) ->
 			q.append(int(id))
 	for i in q.size():
 		var unit := Floor11.find_unit(entrance, int(q[i]))
-		if unit.is_empty() or Floor11.waiting_for_lift(entrance, int(unit.id)):
+		if unit.is_empty() or Floor11.waiting_for_lift(entrance, int(unit.id)) or SimWorld.Network13.Trips13.on_hold(unit):
 			continue
 		if not fits(floor, _size(unit), entrance) or not U.sector_operational(floor):
 			break
 		var spot := _free_spot(floor, _size(unit), entrance)
+		if not SimWorld.Network13.Trips13._spot_clear(floor, unit, spot, w):
+			break   # s2-dbg42 (round24): hull-true, as every G13 spot; it keeps its place in the queue and is tried again
 		var cmd := {"type": "understrike_order", "issuer": int(entrance.owner), "building_id": int(entrance.id),
 			"floor_id": int(floor.id), "order": "move", "bunker_unit_ids": [int(unit.id)], "target_x": spot.x, "target_y": spot.y}
 		if Floor11.validate_command(w, cmd) == "":

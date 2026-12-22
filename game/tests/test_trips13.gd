@@ -844,6 +844,7 @@ func _chamber_run(def: String, gap: int, third := false, cancel_at := -1, x0 := 
 	var big_trip := -1
 	var cancel_refusal := "-"
 	var cancelled := false
+	var mon := {"home": false, "made_way": false, "unsaid": 0, "deeper": INF, "at": "", "was": {}, "gaps": {}}   # orch expectation.cancelled_stager (1), (4), (5)
 	var errors: Array = []
 	var ticks := 0
 	var done := false
@@ -863,6 +864,8 @@ func _chamber_run(def: String, gap: int, third := false, cancel_at := -1, x0 := 
 			w.submit(_cancel(s.a, big_trip))
 		w.step()
 		ticks = i
+		if cancel_at >= 0:
+			_watch_stager(w, [s.a, s.b], big, fa, home_pos, cancelled, mon)
 		if i == 0:
 			home_pos = ((Floor11.BAYS[0] as Vector2) + (Floor11.BAYS[1] as Vector2)) * 0.5 if Trips13._bays(big) >= 2 else big.get("ufp", Vector2(-99, -99))   # B-260: a two-bay vehicle goes home centred across both bays
 		for e in Network13.count_check(w):
@@ -917,9 +920,18 @@ func _chamber_run(def: String, gap: int, third := false, cancel_at := -1, x0 := 
 			if cancelled:   # the cancelled one drives itself clear of the lane: let it get there
 				for k in 600:
 					w.step()
+					_watch_stager(w, [s.a, s.b], big, fa, home_pos, cancelled, mon)
 			break
 	var end_pos: Variant = _floor_pos(s.a, int(big.id))
-	return {"big_home": end_pos != null and int(end_pos[0]) == int(fa.id) and (end_pos[1] as Vector2).distance_to(home_pos) < 0.6, "big_idle": big.get("uorder", {}).is_empty(),
+	var end_clear := end_pos != null
+	if end_clear:
+		for v in Floor11.floor_of(s.a, big).get("vehicles", []):
+			if int(v.id) != int(big.id) and v.has("ufp") and not Trips13._aboard(w).has(int(v.id)) and _hull_gap(big, v) < 0.0:
+				end_clear = false
+	var ifv_end: Variant = _floor_pos(s.a, int(ifv_b.id))
+	var ifv_bay := ifv_end != null and Network13.trip_of(w, int(ifv_b.id)).is_empty() and Floor11.BAYS.any(func(b): return (ifv_end[1] as Vector2).distance_to(b) < 0.6)
+	return {"home_reached": bool(mon.home), "end_clear": end_clear, "ifv_bay": ifv_bay, "made_way": bool(mon.made_way), "unsaid": int(mon.unsaid), "deeper": float(mon.deeper), "deeper_at": String(mon.at),
+		"big_home": end_pos != null and int(end_pos[0]) == int(fa.id) and (end_pos[1] as Vector2).distance_to(home_pos) < 0.6, "big_idle": big.get("uorder", {}).is_empty(),
 		"worst": worst, "hall_worst": hall_worst, "done": done, "ticks": ticks, "errors": errors, "stage_with_arrival": stage_with_arrival,
 		"setoff_on_lane": setoff_on_lane, "passed_parked": passed, "cancelled": cancelled, "cancel_refusal": cancel_refusal, "refusals": refusals.filter(func(r): return r != "")}
 
@@ -945,11 +957,57 @@ func _chamber_sweep(def: String, gaps: Array, third := false, cancel_at := -1, x
 		check(float(r.worst) <= 0.0, "%s: no two bodies overlap in the chamber or on the lane (worst %.2f tiles)" % [tag, float(r.worst)])
 		if x0 >= 8 and not third:   # the hall turn of A22. An arrival driving to its bay past a machine leaving its own (x0 3, or a third vehicle) is B-057, not asserted
 			check(float(r.hall_worst) <= 0.0, "%s: nor in the hall in front of the door (worst %.2f tiles)" % [tag, float(r.hall_worst)])
-		if bool(r.cancelled):
-			check(bool(r.big_home) and bool(r.big_idle), "%s: the cancelled machine drove itself back to its bay and stands idle there" % tag)
+		if bool(r.cancelled):   # orch expectation.cancelled_stager (round25: an idle hull plugging the door makes way, so the end state changed by ruling)
+			check(bool(r.home_reached), "%s: the cancelled machine drove itself back to its own bay and stood idle there" % tag)
+			check(bool(r.big_home) or bool(r.made_way), "%s: and it is still there, unless it made way" % tag)
+			check(bool(r.big_idle) and bool(r.end_clear), "%s: at the end it is idle and stands clear of every hull" % tag)
+			check(bool(r.ifv_bay), "%s: the arriving IFV reaches its bay" % tag)
+			check(float(r.deeper) == INF, "%s: no G13-driven hull deepens an overlap with a standing one (%s)" % [tag, String(r.deeper_at)])
+			check(int(r.unsaid) == 0, "%s: while it makes way its card says why (%d ticks without a reason; made way: %s)" % [tag, int(r.unsaid), str(r.made_way)])
 		check(bool(r.done), "%s: both trips finished, no deadlock (tick %d)" % [tag, int(r.ticks)])
 		check_eq(r.errors, [], "%s: count check clean" % tag)
 	return out
+
+
+## orch expectation.cancelled_stager: after each tick of a run with a cancel, what (1), (4) and (5) need: the cancelled machine `big` idle in its
+## own bay (within 0.6 of `home`) on some tick; ticks it made way (a make-way order) with no reason on its order (its card reads wait13); and the
+## deepest step a G13-driven hull on the floors of the bunkers `es` (the first is `big`'s) took into a standing one (as test_overlap13s2 _flow).
+func _watch_stager(w: SimWorld, es: Array, big: Dictionary, fa: Dictionary, home: Vector2, cancelled: bool, mon: Dictionary) -> void:
+	if cancelled:
+		var bo: Dictionary = big.get("uorder", {})
+		var bp: Variant = _floor_pos(es[0], int(big.id))
+		if bp != null and int(bp[0]) == int(fa.id) and bo.is_empty() and Network13.trip_of(w, int(big.id)).is_empty() and (bp[1] as Vector2).distance_to(home) < 0.6:
+			mon.home = true
+		if bo.has("net13_way") or bool(bo.get(Trips13.WAY_KEY, false)):
+			mon.made_way = true
+			mon.unsaid = int(mon.unsaid) + (1 if String(bo.get("wait13", "")) == "" else 0)
+	var now := {}
+	var was: Dictionary = mon.was
+	for floor in (es[0].understrike_floors as Array) + (es[1].understrike_floors as Array):
+		var there: Array = (floor.get("vehicles", []) as Array).filter(func(v): return v.has("ufp") and not Trips13._aboard(w).has(int(v.id)))
+		for v in there:
+			var prev: Array = was.get(int(v.id), [])
+			var same: bool = not prev.is_empty() and int(prev[0]) == int(floor.id) and prev[1] == v.ufp
+			now[int(v.id)] = [int(floor.id), v.ufp, Trips13.g13_drive(v.get("uorder", {})) or (not prev.is_empty() and bool(prev[4])), int(prev[3]) if same else w.tick, Trips13.g13_drive(v.get("uorder", {}))]
+		for x in there.size():
+			for y in there.size():
+				if x == y:
+					continue
+				var u: Dictionary = there[x]
+				var v: Dictionary = there[y]
+				var key := "%d/%d" % [int(u.id), int(v.id)]
+				var g := _hull_gap(u, v)
+				if bool(now[int(u.id)][2]) and int(now[int(u.id)][3]) == w.tick and int(now[int(v.id)][3]) < w.tick \
+						and g < minf(0.0, float((mon.gaps as Dictionary).get(key, INF))) - Trips13.OVERLAP_EPS and g < float(mon.deeper):
+					mon.deeper = g
+					mon.at = "tick %d %s at %s into %s at %s" % [w.tick, u.def, str(u.ufp), v.def, str(v.ufp)]
+				mon.gaps[key] = g
+	mon.was = now
+
+
+func _hull_gap(u: Dictionary, v: Dictionary) -> float:
+	return Trips13._box_gap(u.ufp, float(u.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(u), v.ufp,
+		float(v.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(v))
 
 
 const CHAMBER_GAPS := [-300, -260, -220, -200, -160, -140, -60, 0, 100, 300, 340, 400]
@@ -2537,7 +2595,7 @@ func test_b098_departures_parked_at_the_eye_and_sent_together_all_finish_with_tr
 
 ## B-098: a queued vehicle driving out of a started one's way keeps that order and its trip through a save (the order is the only new state).
 func test_b098_save_and_load_while_a_queued_vehicle_makes_way() -> void:
-	var r := _b098_run(false, "two", true)
+	var r := _b098_run(false, "two_eye", true)   # B-311 (orch expectation.b098_save): a vehicle clicked onto the eye stands on it now, so the queued one makes way in this kind
 	if check(not r.is_empty() and bool(r.get("way", false)), "north two: a queued vehicle was sent out of the way"):
 		_save_eq(r.w, "b098 way")
 

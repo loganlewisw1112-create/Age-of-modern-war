@@ -672,3 +672,54 @@ func test_dbg39_a_cabin_riders_card_hint_says_what_its_right_click_does() -> voi
 	var plain: Dictionary = o._park(s.w, a, "a_old_tank", 0)
 	var t2 := _card(o, s, a, plain)
 	check(t2.contains("to send it to the surface") and not t2.contains(hint), "a parked vehicle keeps the surface hint: %s" % t2)
+
+
+## s2-dbg46 (dbg44 warn network_page.cancel_via): Cancel Trip of an arrival that waits in the link at its destination portal. The sim takes it only
+## from the bunker it waits at, so every page issues it from there: the Network page of either bunker, and the floor page of the destination
+## (nothing selected). The sim takes the order the button gives, and the vehicle stands on the floor it waited at.
+func test_dbg46_cancel_trip_of_an_arrival_waiting_at_its_destination_works_from_every_page() -> void:
+	for page in [[0, "network"], [1, "network"], [1, "floor"]]:
+		var tag := "bunker %d, %s page" % [int(page[0]) + 1, String(page[1])]
+		var o = Orders.new()
+		var s: Dictionary = o._scene()
+		var w: SimWorld = s.w
+		var b: Dictionary = s.bunkers[1]
+		var unit: Dictionary = o._park(w, s.bunkers[0], "ifv")
+		Floor11.floor_of(s.bunkers[0], unit).vehicles.erase(unit)
+		_held(s, unit, 802)
+		var trip: Dictionary = w.sys_state.network13.trips[802]
+		trip.merge({"kind": "", "phase": "at_portal", "portal": int(s.portals[1])}, true)
+		var hud: Object = o._hud(w, s.bunkers[int(page[0])], String(page[1]))
+		var rec: Dictionary = o._starts(hud, "Cancel Trip")
+		if check(not rec.is_empty(), "%s: Cancel Trip is there" % tag):
+			check(not rec.btn.disabled, "%s: it is live (%s)" % [tag, rec.btn.tooltip_text])
+			rec.btn.pressed.emit()
+			var sent: Array = hud.get_meta("stub_mv").issued
+			if check_eq(sent.size(), 1, "%s: one order" % tag):
+				var cmd: Dictionary = sent[0]
+				check_eq(int(cmd.building_id), int(b.id), "%s: issued from the bunker it waits at" % tag)
+				check_eq(w.preview_command(cmd), "", "%s: the sim takes it" % tag)
+				w.submit(cmd)
+				w.step()
+				check(not w.sys_state.network13.trips.has(802) and int(Floor11.floor_of(b, unit).get("id", -1)) == int(b.understrike_floors[0].id), "%s: the trip is over and the IFV stands on the portal floor" % tag)
+		o._free(hud)
+
+
+## s2-dbg46: the same for several selected vehicles that drive through a bunker on the way (neither the first nor the last of their trips).
+func test_dbg46_cancel_trips_of_a_selection_is_issued_from_the_bunker_they_are_in() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var w: SimWorld = s.w
+	var b: Dictionary = s.bunkers[1]
+	var units: Array = [o._park(w, b, "ifv"), o._park(w, b, "a_old_tank", 1)]
+	for i in 2:
+		_held(s, units[i], 803 + i)
+		w.sys_state.network13.trips[803 + i].merge({"kind": "", "phase": "to_portal", "portal": int(s.portals[1]), "unit": {}}, true)
+	var hud: Object = o._hud(w, b, "floor", units)
+	var rec: Dictionary = o._starts(hud, "Cancel 2 Trips")
+	if check(not rec.is_empty(), "Cancel 2 Trips is there (%s)" % str(o._titles(hud))):
+		rec.btn.pressed.emit()
+		var sent: Array = hud.get_meta("stub_mv").issued
+		check_eq(sent.size(), 2, "the sim takes both orders")
+		check(sent.all(func(c): return int(c.building_id) == int(b.id)), "issued from the bunker they are in: %s" % str(sent))
+	o._free(hud)

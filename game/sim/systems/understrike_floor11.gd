@@ -543,6 +543,11 @@ static func apply_order(w: SimWorld, cmd: Dictionary) -> void:
 	var target := Vector2(float(cmd.get("target_x", 10.0)), float(cmd.get("target_y", 6.0)))
 	var slot := 0
 	var net13 := w.sys_state.has("network13")
+	var group := 0   # B-311 (orch round24): the vehicles this order moves; one alone gets no slot offset (G13 only: G12 keeps its offset)
+	for id in ids:
+		var u := find_unit(entrance, int(id))
+		if not u.is_empty() and not u.has("understrike_march"):
+			group += 1
 	for id in ids:
 		var unit := find_unit(entrance, int(id))
 		if unit.is_empty() or unit.has("understrike_march"):
@@ -557,6 +562,8 @@ static func apply_order(w: SimWorld, cmd: Dictionary) -> void:
 			_:
 				# spread the group around the destination (rows of four, 0.8 tile apart)
 				var offset := Vector2((slot % 4) * 0.8 - 1.2, float(slot / 4) * 0.8)
+				if net13 and group == 1:
+					offset = Vector2.ZERO   # B-311: one vehicle drives to the spot clicked
 				slot += 1
 				unit.uorder = {"type": order, "floor_id": int(cmd.floor_id), "target": target + offset,
 					"path": [], "phase": "lift" if aboard else "plan"}
@@ -877,9 +884,10 @@ static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: 
 
 ## B-241 (A58): `_walk`, but with G13 on a carrier on a trip does not take a step that would bring its hull into a vehicle that came to rest
 ## after the last trips pass (a Hold given this tick, an order that ended): it stands this tick, and the trips pass stops it or finds a way round
-## (Trips13.step_blocked). B-263: a carrier with no trip, under a plain order, gets the same step check. G13 off: `_walk` itself.
+## (Trips13.step_blocked). B-263: a carrier with no trip, under a plain order, gets the same step check. s2-dbg42 (round24): so does every
+## order G13 itself wrote (Trips13.g13_drive: any trip vehicle, a G13 park order, a borer sent to the eye). G13 off: `_walk` itself.
 static func _walk_clear(w: SimWorld, floor: Dictionary, unit: Dictionary, order: Dictionary, speed: float) -> bool:
-	if w.sys_state.has("network13") and (order.has("net13_trip") or SimWorld.Network13.Trips13.is_carrier(unit)) \
+	if w.sys_state.has("network13") and (order.has("net13_trip") or SimWorld.Network13.Trips13.is_carrier(unit) or SimWorld.Network13.Trips13.g13_drive(order)) \
 			and SimWorld.Network13.Trips13.step_blocked(w, floor, unit, order, speed):
 		return false
 	return _walk(unit, order, speed)

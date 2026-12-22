@@ -285,7 +285,7 @@ func test_b237_a_vehicle_moved_onto_the_carriers_end_spot_is_never_overlapped() 
 		return
 	var floor: Dictionary = s.a.understrike_floors[0]
 	var home: Vector2 = Floor11.bay_points(floor).back()
-	_move_blocker(w, s, home)
+	_move_blocker(w, s, home - Vector2(1.2, 0.0))   # B-311: a lone vehicle stops at the click itself: clicked 1.2 further left, the same scene
 	var freed := _drive(w, s, 3000)
 	check(float(freed.worst) >= 0.0, "freed: the carrier never touches the vehicle (least gap %.3f at tick %d)" % [float(freed.worst), int(freed.tick)])
 	check(bool(freed.ended), "freed: the carrier ends its trip at a bay that is free")
@@ -1139,12 +1139,12 @@ func test_b243_a_held_vehicle_released_from_the_landing_is_never_landed_on() -> 
 	var car: Dictionary = s.car
 	var lev: Dictionary = s.lev
 	var b3: Dictionary = s.b3
-	_player_order(w, a, lev, "move", b3, Floor11.BAYS[0])
+	_player_order(w, a, lev, "move", b3, (Floor11.BAYS[0] as Vector2) - Vector2(1.2, 0.0))   # B-311: a lone vehicle stops at the click itself: clicked 1.2 further left, the same scene
 	var run := _watch_landing(w, a, car, lev, b3, 400)
 	check(int(run.landed) < 0, "while the Leviathan covers the landing the carrier is not set down (tick %d)" % int(run.landed))
 	check_eq(lev.ufp, Vector2(7.3, 2.6), "fixture: the release parks the Leviathan 1.2 tiles left of the click, over the landing")
 	check_eq(String(_trip_of(w).get("reason", "")), "Waiting: a parked %s%s" % [_name_of(lev), Trips13.WAIT_LIFT_TAIL], "it waits, the Leviathan named")
-	_player_order(w, a, lev, "move", b3, (Floor11.BAYS[1] as Vector2) + Vector2(1.2, 0.0))
+	_player_order(w, a, lev, "move", b3, Floor11.BAYS[1])   # B-311: as above
 	var on := _watch_landing(w, a, car, lev, b3, 4000)
 	check(int(on.landed) > 0, "once the Leviathan has left the landing the carrier is set down on B3 (tick %d)" % int(on.landed))
 	check(float(run.worst) >= 0.0 and float(on.worst) >= 0.0, "it never overlaps any vehicle, moving or not (least gaps %.3f at tick %d, %.3f at tick %d)" % [float(run.worst), int(run.at), float(on.worst), int(on.at)])
@@ -4003,3 +4003,186 @@ func test_dbg40_a_hull_moved_onto_the_bay_a_carrier_drives_to_is_never_driven_on
 		% [str(ended), str(s.carrier.ufp), reason])
 	if ended:
 		check((s.carrier.ufp as Vector2).distance_to(target) >= 0.01, "it ends off the bay the Atlas took (at %s)" % str(s.carrier.ufp))
+
+
+## s2-dbg42 (orch round24.overlap_class (2), handover.dbg40 item 2): an instant set-down tests against where hulls stand NOW. The carrier
+## stands on the very bay its passenger would be given, with a move order away (a hull driving off: B-298 counts it clear for a parker that
+## drives there later, never for a set-down this tick). HEAD set the IFV down on its own carrier (gap -1.000).
+func test_dbg42_a_passenger_is_never_set_down_on_a_hull_driving_off_its_spot() -> void:
+	var s := _b262()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var w: SimWorld = s.w
+	var a: Dictionary = s.a
+	var car: Dictionary = s.car
+	var ifv: Dictionary = s.ifv
+	var src: Dictionary = s.src
+	var off: Dictionary = s.a.understrike_floors[2]
+	for v in (src.vehicles as Array).duplicate():
+		if not is_same(v, car) and not is_same(v, ifv):
+			(src.vehicles as Array).erase(v)
+			off.vehicles.append(v)
+			v.ufloor = int(off.id)
+	Trips13._board(w, a, car, int(ifv.id))
+	if not check(is_same(Trips13.passenger_of(car), ifv), "fixture: the IFV is aboard"):
+		return
+	ifv.ufp = Vector2(-99, -99)   # as _unboard asks: off the floor while its spot is chosen
+	src.vehicles.append(ifv)
+	var kept := Trips13._park_try(a, src, ifv, w)
+	(src.vehicles as Array).erase(ifv)
+	ifv.erase("ufp")
+	if not check(kept != Vector2.INF, "fixture: with its carrier elsewhere it has a spot (%s)" % str(kept)):
+		return
+	car.ufp = kept
+	car.uorder = {"type": "move", "floor_id": int(src.id), "target": kept + Vector2(0.0, 4.0), "path": [], "phase": "plan"}
+	check(Trips13._drives_off(car), "fixture: the carrier drives off that spot (a move order away)")
+	var done := Trips13._unboard(w, a, car)
+	if not done:
+		check(not (src.vehicles as Array).has(ifv), "with no clear spot it stays aboard")
+		return
+	for v in src.vehicles:
+		if not is_same(v, ifv) and v.has("ufp"):
+			var gap := Trips13._box_gap(ifv.ufp, float(ifv.get("ufacing", 0.0)), Trips13._hull_half(ifv), v.ufp,
+				float(v.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(v))
+			check(gap >= 0.0, "set down clear of %s%s where it stands now (at %s, gap %.3f)" % [_name_of(v), " (its carrier)" if is_same(v, car) else "", str(ifv.ufp), gap])
+
+
+## s2-dbg42 (Mc3, orch carrier.trip_spot_check): what the trip's _park_blocked re-check adds over _way_spoiled is a hull still DRIVING to
+## the carrier's bay (a still hull on it spoils the way the carrier was given, which ends there; a driving one is in no still list). The dbg40
+## sequence; the Atlas is ordered onto the carrier's bay from more than 3 tiles away. Once its hull, still driving, covers the bay, the
+## carrier's trip chooses its way and bay again (_park_blocked: a hull that has not given the spot up), before the Atlas comes to rest there.
+func test_dbg42_a_carrier_chooses_again_while_a_hull_is_still_driving_to_its_bay() -> void:
+	var w := make_world({"network13": true})
+	var s := _held_in_lane(w)
+	if s.is_empty():
+		return
+	var hall: Dictionary = s.a.understrike_floors[0]
+	var first: Vector2 = Floor11.bay_points(hall)[0]
+	_move_blocker(w, s, first)
+	var target := Vector2.INF
+	var sent := -1
+	var chose := -1
+	var rest := -1
+	for i in 5000:
+		w.step()
+		var t: Dictionary = w.sys_state.network13.trips.get(int(s.ship.trip), {})
+		if t.is_empty():
+			break
+		var o: Dictionary = s.carrier.get("uorder", {})
+		if target == Vector2.INF and int(o.get("net13_trip", -1)) == int(s.ship.trip) and bool(o.get(Trips13.PARK_KEY, false)) \
+				and int(o.get("floor_id", -1)) == int(hall.id) and Floor11.floor_of(s.a, s.carrier) == hall and o.get("target") is Vector2 \
+				and (o.target as Vector2).distance_to(first) > 1.0 and not Trips13._moving(s.blocker) \
+				and (s.blocker.ufp as Vector2).distance_to(o.target) > 3.0:
+			target = o.target
+			_move_blocker(w, s, target)
+			sent = w.tick
+			continue
+		if sent >= 0 and rest < 0 and not Trips13._moving(s.blocker):
+			rest = w.tick
+		if sent >= 0 and chose < 0 and (int(t.get("replan_at", -1)) > sent or not (o.get("target") is Vector2 and (o.target as Vector2).distance_to(target) < 0.01)):
+			chose = w.tick
+		if rest >= 0 and chose >= 0:
+			break
+	if not check(sent >= 0, "fixture: the carrier came home and drove to its bay, the Atlas sent there from more than 3 tiles"):
+		return
+	check(chose >= 0 and (rest < 0 or chose < rest), "its trip chose again while the Atlas still drove to the bay (sent t%d, chose t%d, at rest t%d)" % [sent, chose, rest])
+
+
+## s2-dbg46: three older checks the round24 step guard now covers too, each on its own. `_b262` with only the carrier and the IFV on their floor.
+func _b262_alone() -> Dictionary:
+	var s := _b262()
+	if s.is_empty():
+		return s
+	var off: Dictionary = s.a.understrike_floors[2]
+	for v in (s.src.vehicles as Array).duplicate():
+		if not is_same(v, s.car) and not is_same(v, s.ifv):
+			(s.src.vehicles as Array).erase(v)
+			off.vehicles.append(v)
+			v.ufloor = int(off.id)
+	return s
+
+
+## MUB (_unboard): the pose a passenger had where it was loaded does not choose its bay, also when that pose is a free bay: it is set down where
+## a twin with no pose on this floor is.
+func test_dbg46_a_passengers_old_pose_never_chooses_its_bay() -> void:
+	var spots: Array = []
+	for old_bay in [true, false]:
+		var s := _b262_alone()
+		if not check(not s.is_empty(), "fixture"):
+			return
+		var ifv: Dictionary = s.ifv
+		var old := FullFloor13._run_spot(FullFloor13.bay_points(s.src), 0, FullFloor13._size(ifv))
+		ifv.ufp = old if old_bay else Vector2(-40.0, -40.0)
+		Trips13._board(s.w, s.a, s.car, int(ifv.id))
+		if not check(is_same(Trips13.passenger_of(s.car), ifv) and Trips13._unboard(s.w, s.a, s.car), "aboard, and set down again"):
+			return
+		spots.append(ifv.ufp)
+		check((ifv.ufp as Vector2).distance_to(old) >= 0.01, "fixture: the bay it is given is not the old one (%s)" % str(ifv.ufp))
+	check((spots[0] as Vector2).distance_to(spots[1]) < 0.01, "one bay, whatever its old pose (%s)" % str(spots))
+
+
+## MWH (make_landing_way): a vehicle on Hold that covers a part of the lift landing is passed over, and the idle one that covers the rest makes way.
+func test_dbg46_a_hold_at_the_landing_does_not_keep_an_idle_one_from_making_way() -> void:
+	var s := _b262_alone()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var a: Dictionary = s.a
+	var floor: Dictionary = s.src
+	var rider: Dictionary = s.ifv
+	(floor.vehicles as Array).clear()
+	a.understrike_floors[2].vehicles = [rider]   # it rides up from there
+	rider.ufloor = int(a.understrike_floors[2].id)
+	var held := Understrike.park_practice_vehicle(s.w, a, floor, "a_old_tank")
+	var idle := Understrike.park_practice_vehicle(s.w, a, floor, "a_old_tank")
+	if not check(not held.is_empty() and not idle.is_empty(), "fixture: two tanks"):
+		return
+	held.uorder = {"type": "hold"}
+	idle.erase("uorder")
+	held.ufacing = 0.0
+	idle.ufacing = 0.0
+	var pts: Array = []
+	for j in Trips13.LANDING_SPOTS:
+		pts.append(Floor11._landing({"id": int(rider.id) + j}, "lift"))
+	var found := false
+	for k in 900:
+		held.ufp = Floor11.LIFT_LANDING + Vector2(-2.0 + 0.25 * float(k % 30 % 15), -2.0 + 0.25 * float(k / 30 % 15))
+		for m in 225:
+			idle.ufp = Floor11.LIFT_LANDING + Vector2(-2.0 + 0.3 * float(m % 15), -2.0 + 0.3 * float(m / 15))
+			if Trips13._hull_room([held.ufp], [idle], held) >= 0.0 and pts.any(func(p): return Trips13._hull_room([p], [held], rider) < 0.0) \
+					and pts.any(func(p): return Trips13._hull_room([p], [held], rider) >= 0.0) and pts.all(func(p): return Trips13._hull_room([p], [held, idle], rider) < 0.0) \
+					and Trips13._way_spot(a, floor, idle, Trips13._hulls(floor, rider, s.w), pts, rider, s.w) != Vector2.INF \
+					and Trips13._way_spot(a, floor, held, Trips13._hulls(floor, rider, s.w), pts, rider, s.w) != Vector2.INF:
+				found = true
+				break
+		if found:
+			break
+	if not check(found and (floor.vehicles as Array).find(held) < (floor.vehicles as Array).find(idle), "fixture: together they cover the landing, either could clear it, the one on Hold comes first"):
+		return
+	Trips13.make_landing_way(s.w, a, floor, [int(rider.id)])
+	check_eq(held.uorder, {"type": "hold"}, "the one on Hold keeps its order")
+	check(bool(idle.get("uorder", {}).get(Trips13.WAY_KEY, false)), "the idle one makes way (%s)" % str(idle.get("uorder", {})))
+
+
+## M304claim (_park_try, B-304): a bay that is free by count but covered by a hull standing across it is never given.
+func test_dbg46_a_bay_free_by_count_but_covered_is_never_given() -> void:
+	var s := _b262_alone()
+	if not check(not s.is_empty(), "fixture"):
+		return
+	var floor: Dictionary = s.src
+	var ifv: Dictionary = s.ifv
+	var car: Dictionary = s.car
+	ifv.ufp = Vector2(14.5, 6.0)
+	ifv.erase("uorder")
+	car.uorder = {"type": "hold"}
+	var hit := 0
+	for bay in FullFloor13.bay_points(floor):
+		for k in 49:
+			car.ufp = (bay as Vector2) + Vector2(-1.8 + 0.6 * float(k % 7), -1.8 + 0.6 * float(k / 7))
+			var claim := FullFloor13.claim_spot(s.a, floor, ifv)
+			if claim == Vector2.INF or Trips13._spot_clear(floor, ifv, claim, s.w):
+				continue
+			hit += 1
+			var got := Trips13._park_try(s.a, floor, ifv, s.w)
+			if not check(got == Vector2.INF or Trips13._spot_clear(floor, ifv, got, s.w), "the carrier at %s: given %s, which it covers" % [str(car.ufp), str(got)]):
+				return
+	check(hit > 0, "fixture: some place of the carrier covers the bay the count gives (%d)" % hit)
