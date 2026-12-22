@@ -13,6 +13,13 @@ extends SceneTree
 ##   standin      (workshop hall only, `standin: true`) the repair-bay vehicles the approved drawing bakes in (A46, B-128): the pixels the three bay
 ##                vehicles change in the hall render, as their own layer drawn LAST. The props bands hold the hall WITHOUT them (where a vehicle pixel
 ##                is not opaque the band pixel is left out too, so the layer is exact); the game skips this layer, the verify composites it.
+##   scaffold     (workshop only, B-346) the cutter scaffold of bay 4 with its ladder, crew, cutter pallet and shadow, lifted out of the finished shadow and props layers
+##                so the game can leave it out: `scaffold` inside the record of the layer it came from, drawn right after that layer. Both together are the
+##                old layers' picture pixel for pixel. `scaffold_off` holds the few pixels that show only without it (what lies under its see-through edges). A full export draws the scaffold into the layers again, so run this after it:
+##   godot --headless --path . -s tools/art/g13_fullfloor_sprites.gd -- --scaffold --type=workshop [--state=...] [--from=<abs dir of the whole layers>]
+##   flat art     (B-348) what lies flat on the floor (the lube pit, painted edges, shop slabs) belongs under every vehicle, but a full export leaves it in the props
+##                bands with the machine it was drawn with. Run this last: it moves those pixels, and only those, into the shadow layer. The picture stays the same:
+##   godot --headless --path . -s tools/art/g13_fullfloor_sprites.gd -- --flat --type=storage|workshop [--state=...] [--from=<abs dir of the layers>]
 ## Layers are cut to the kit's preview crop (20, 30, CW-40, CH-40), trimmed to the union box of their frames and packed as
 ## sheets (cols x rows cells). `origin` in the manifest is where tile (0, 0) lies in the crop image.
 ##   godot --headless --path . -s tools/art/g13_fullfloor_sprites.gd -- --type=storage|workshop [--view=hall|rooms] [--state=running|emergency|shutdown]
@@ -52,6 +59,7 @@ var _max_frames := 0   # test runs only: export the first N frames
 var _stage := ""
 var _pick: Array = []
 var _accepted: Array = []
+var _from := ""        # --scaffold: where the layers with the scaffold in them are (default: the output directory)
 
 
 func _init() -> void:
@@ -76,6 +84,10 @@ func _init() -> void:
 			verify = true
 		elif s == "--stages" or s == "--stages-merge" or s == "--stages-verify":
 			mode = s
+		elif s == "--scaffold" or s == "--flat":
+			mode = s
+		elif s.begins_with("--from="):
+			_from = s.substr(7)
 		elif s.begins_with("--stage="):
 			_stage = s.substr(8)
 		elif s.begins_with("--pick="):
@@ -94,7 +106,7 @@ func _init() -> void:
 		quit(1)
 		return
 	if _out == "":
-		_out = ("res://assets/art/g13_floor_stages/" if mode != "" else "res://assets/art/g13_floor_%s/" % _type)
+		_out = ("res://assets/art/g13_floor_stages/" if mode.begins_with("--stages") else "res://assets/art/g13_floor_%s/" % _type)
 	_out = ProjectSettings.globalize_path(_out) if _out.begins_with("res://") else _out
 	if not _out.ends_with("/"):
 		_out += "/"
@@ -104,6 +116,10 @@ func _init() -> void:
 		_stage_merge()
 	elif mode == "--stages-verify":
 		_stage_verify()
+	elif mode == "--scaffold":
+		_scaffold_export()
+	elif mode == "--flat":
+		_flat_export()
 	elif verify:
 		_verify(scratch, contact, kit_every)
 	else:
@@ -548,9 +564,8 @@ func _verify(scratch: String, contact: String, kit_every: int) -> void:
 		var fdir := scratch.path_join(_type).path_join("frames")
 		DirAccess.make_dir_recursive_absolute(fdir)
 		var sheets := {}
-		var recs: Array = [draw.ground_anim, draw.shadow]
-		recs.append_array(draw.props)
-		for rec in recs:
+		var order := _draw_order(draw)
+		for rec in order:
 			if not (rec as Dictionary).is_empty():
 				sheets[rec.file] = Image.load_from_file(_out + String(rec.file))
 		var ground := Image.load_from_file(_out + String(draw.ground.file))
@@ -561,8 +576,6 @@ func _verify(scratch: String, contact: String, kit_every: int) -> void:
 		var phases := int(spec.get("frames", 24))   # the loop's frame count; a test export may hold fewer
 		for k in n:
 			var comp := ground.duplicate() as Image
-			var order: Array = [draw.ground_anim, draw.shadow]
-			order.append_array(draw.props)
 			for rec in order:
 				if (rec as Dictionary).is_empty():
 					continue
@@ -614,6 +627,394 @@ func _count_diff(a: Image, b: Image) -> int:
 	if raw != bad:
 		print("ART2_NOTE %d pixels differ only in the colour of fully transparent pixels" % (raw - bad))
 	return bad
+
+
+# ================================================================== the scaffold layer (B-346)
+const SCAF_BOX := [Vector3(18.4, 1.2, 0.0), Vector3(21.0, 5.0, 10.4)]   # tiles, metres up: room for the scaffold, its crew, the pallet's way and the shadows
+const SCAF_EDGE := 3       # px at the small canvas's rim where a cut shape gets an outline of its own: not read
+
+
+## A picture's layers in the order they are drawn, each scaffold record right after its own layer.
+func _draw_order(draw: Dictionary) -> Array:
+	var out: Array = []
+	for rec in [draw.ground_anim, draw.shadow] + (draw.props as Array):
+		out.append(rec)
+		if (rec as Dictionary).has("scaffold"):
+			out.append(rec.scaffold)
+	return out
+
+
+## Lifts the scaffold out of the exported layers of every state. The hall scene is the same in both views, so the hall is worked out and its files copied.
+func _scaffold_export() -> void:
+	var from := _out if _from == "" else _from.trim_suffix("/") + "/"
+	var man = JSON.parse_string(FileAccess.get_file_as_string(from + "manifest.json"))
+	for st in STATES:
+		if _state_only != "" and _state_only != st:
+			continue
+		var t0 := Time.get_ticks_msec()
+		var draw: Dictionary = man.draws.hall[st]
+		for rec in [draw.shadow] + (draw.props as Array):
+			if rec.has("scaffold") or rec.has("scaffold_off"):
+				push_error("the scaffold is already out of these layers: run the full export first, or give --from=")
+				return
+			for q in [rec, _record(man.draws.rooms[st], String(rec.file).get_file())]:
+				if FileAccess.get_md5(from + String(q.file)) != FileAccess.get_md5(from + String(rec.file)):
+					push_error("hall and rooms differ: %s" % q.file)
+					return
+		_lift_scaffold(man, st, from)
+		print("ART2_SCAFFOLD %s ms=%d" % [st, Time.get_ticks_msec() - t0])
+	_save_manifest(man)
+
+
+func _record(draw: Dictionary, name: String) -> Dictionary:
+	for rec in [draw.shadow] + (draw.props as Array):
+		if String(rec.file).get_file() == name:
+			return rec
+	return {}
+
+
+## One frame of a layer sheet as a crop-sized picture.
+func _whole(sheet: Image, rec: Dictionary, k: int, size: Vector2i) -> Image:
+	var c := Vector2i(int(rec.cell[0]), int(rec.cell[1]))
+	var f := k if int(rec.frames) > 1 else 0
+	var out := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	out.blit_rect(sheet, Rect2i(Vector2i(f % int(rec.cols), f / int(rec.cols)) * c, c), Vector2i(int(rec.pos[0]), int(rec.pos[1])))
+	return out
+
+
+## The hall scene without its scaffold: the marked parts are left out, the marked faces and marks of the part it shares are cut (its depth key stays).
+func _without_scaffold(cap: Array) -> Array:
+	var out: Array = []
+	for pt in cap:
+		if not pt.has("scaffold"):
+			out.append(pt)
+		elif not (pt.scaffold as Dictionary).is_empty():
+			var rest: Dictionary = pt.duplicate()
+			for list in ["f", "dec"]:
+				var gone := {}
+				for i in pt.scaffold[list]:
+					gone[i] = true
+				rest[list] = range(pt[list].size()).filter(func(i): return not gone.has(i)).map(func(i): return pt[list][i])
+			out.append(rest)
+	return out
+
+
+## One state. Inside the scaffold's box the hall is rendered with (the check against the exported layers) and without it. Where the two are the same the old
+## layers stay; where they differ the layers take the pixel without it, split into bands as _frame does, and the scaffold record the old pixel.
+func _lift_scaffold(man: Dictionary, st: String, from: String) -> void:
+	var scr = _script("hall", st)
+	var spec: Dictionary = scr.spec()
+	K.set_canvas(spec)
+	K._load_art()
+	_standin_prints = _standin_scan(scr, "hall")
+	var full_org: Vector2 = K.ORG
+	var crop: Rect2i = K.CROP
+	var box := Rect2(full_org + _box_px(0), Vector2.ZERO)
+	for i in 8:
+		box = box.expand(full_org + _box_px(i))
+	var R := Rect2i(Vector2i(box.position.floor()) - Vector2i(8, 8), Vector2i(box.size.ceil()) + Vector2i(16, 16)).intersection(crop)
+	var draw: Dictionary = man.draws.hall[st]
+	var recs: Array = [draw.shadow] + (draw.props as Array).filter(func(p): return not bool(p.get("standin", false)))   # 0 the shadow, 1.. the bands
+	var sheets: Array = recs.map(func(r): return _rgba(Image.load_from_file(from + String(r.file))))
+	var nl := recs.size()
+	assert(nl == BANDS + 1)
+	var rest: Array = []
+	var scaf: Array = []
+	var gone: Array = []
+	for l in nl:
+		rest.append([])
+		scaf.append([])
+		gone.append([])
+	var n := int(draw.loop.frames)
+	var cuts: Array = []
+	var changed := {}   # layer -> true: its sheet is written again
+	var sum := {"differ": 0, "scaffold": 0, "only_without": 0, "edge": 0, "held": 0, "rim": 0}
+	for k in n:
+		K.CW = R.size.x
+		K.CH = R.size.y
+		K.ORG = full_org - Vector2(R.position)
+		K.PH = float(k) / float(n)
+		K._labels = []
+		K._T = M.pose(K.ORG, 0.0)
+		K.O2.air = false
+		var cap: Array = []
+		(spec.hall as Callable).call(cap)
+		for pt in cap:
+			pt["c"] = pt.sum / float(maxi(1, pt.n))
+		if cuts.is_empty():
+			var ds: Array = cap.map(func(pt): return M._depth(pt.c) + float(pt.bias))
+			ds.sort()
+			for i in range(1, BANDS):
+				cuts.append(ds[int(ds.size() * i / BANDS)])
+		var base: Array = cap.filter(func(pt): return not _standin_prints.has(_print(pt)))
+		var bare := _without_scaffold(base)
+		var img_b: Image = K._render(bare, true, SEED)
+		var a := _ints(K._render(base, true, SEED))
+		var b := _ints(img_b)
+		var pre: Array = []
+		for band in BANDS:
+			pre.append(_ints(K._render(bare.filter(func(pt): return M._depth(pt.c) + float(pt.bias) <= (float(cuts[band]) if band < BANDS - 1 else INF)), false, SEED)))
+		var whole: Array = []
+		for l in nl:
+			whole.append(_whole(sheets[l], recs[l], k, crop.size))
+		var lift: Array = []
+		var under: Array = []
+		for l in nl:
+			lift.append(Image.create(crop.size.x, crop.size.y, false, Image.FORMAT_RGBA8))
+			under.append(Image.create(crop.size.x, crop.size.y, false, Image.FORMAT_RGBA8))
+		for y in range(SCAF_EDGE, R.size.y - SCAF_EDGE):
+			for x in range(SCAF_EDGE, R.size.x - SCAF_EDGE):
+				var i := y * R.size.x + x
+				var at := R.position + Vector2i(x, y) - crop.position
+				if at.x < 0 or at.y < 0 or at.x >= crop.size.x or at.y >= crop.size.y:
+					continue
+				var was := -1
+				var old := 0
+				for l in nl:
+					var c := (whole[l] as Image).get_pixelv(at).to_abgr32()
+					if ((c >> 24) & 255) != 0:
+						was = l
+						old = c
+				var va := a[i] & 0xffffffff
+				var vb := b[i] & 0xffffffff
+				if old == 0 and va != 0 and ((va >> 24) & 255) < 255:
+					sum.held += 1   # a shadow pixel the stand-in layer holds: empty in the layers, and stays so
+					continue
+				if old != va:
+					sum.edge += 1   # the small canvas rounds a shape's edge otherwise: `old` counts, a is only asked whether the scaffold is in it
+				if va == vb or (old == 0 and vb == 0):
+					continue
+				sum.differ += 1
+				if x < SCAF_EDGE + 2 or y < SCAF_EDGE + 2 or x >= R.size.x - SCAF_EDGE - 2 or y >= R.size.y - SCAF_EDGE - 2:
+					sum.rim += 1   # the box is too small: some of the scaffold would stay behind
+				var own := -1   # the layer of the pixel without the scaffold
+				if ((vb >> 24) & 255) != 0:
+					own = 0
+					if ((pre[BANDS - 1][i] >> 24) & 255) != 0:
+						own = BANDS
+						while own > 1 and pre[own - 1][i] == pre[own - 2][i]:
+							own -= 1
+				if was >= 0:
+					(lift[was] as Image).blit_rect(whole[was], Rect2i(at, Vector2i.ONE), at)
+					(whole[was] as Image).set_pixelv(at, Color(0, 0, 0, 0))
+					changed[was] = true
+					sum.scaffold += 1
+				if own >= 0:
+					var hidden := own <= was and ((old >> 24) & 255) == 255
+					((whole if hidden else under)[own] as Image).blit_rect(img_b, Rect2i(x, y, 1, 1), at)
+					changed[own] = true
+					sum.only_without += 0 if hidden else 1
+		for l in nl:
+			var all := Rect2i(Vector2i.ZERO, crop.size)
+			rest[l].append(_piece(whole[l], all))
+			scaf[l].append(_piece(lift[l], all))
+			gone[l].append(_piece(under[l], all))
+		print("ART2_SCAFFOLD_FRAME %s %d/%d" % [st, k + 1, n])
+	print("ART2_SCAFFOLD_PIXELS %s box=%s %s" % [st, str(R), str(sum)])
+	if int(sum.rim) > 0:
+		push_error("SCAF_BOX is too small: %d scaffold pixels at its rim" % sum.rim)
+	for l in nl:
+		var name := String(recs[l].file).get_file().get_basename()
+		if not changed.has(l):
+			continue
+		var made := {"": _emit(rest[l], name, st), "scaffold": _emit(scaf[l], name + "_scaffold", st), "scaffold_off": _emit(gone[l], name + "_scaffold_off", st)}
+		for view in ["hall", "rooms"]:
+			var to := _record(man.draws[view][st], name + ".png")
+			for part in made:
+				var rec: Dictionary = (made[part] as Dictionary).duplicate()
+				if rec.is_empty():
+					continue
+				rec.file = "%s_%s/%s" % [view, st, String(rec.file).get_file()]
+				if part == "":
+					to.merge(rec, true)
+				else:
+					to[part] = rec
+
+
+# ================================================================== flat art under the vehicles (B-348)
+const FLAT_Z := 0.1        # metres: what lies no higher is floor a vehicle drives over
+
+
+## Moves the flat pixels of every state from the props bands to the shadow layer. The hall is worked out and its files copied to the rooms, as for the scaffold.
+func _flat_export() -> void:
+	var from := _out if _from == "" else _from.trim_suffix("/") + "/"
+	var man = JSON.parse_string(FileAccess.get_file_as_string(from + "manifest.json"))
+	for st in STATES:
+		if _state_only != "" and _state_only != st:
+			continue
+		var t0 := Time.get_ticks_msec()
+		for rec in _hall_layers(man.draws.hall[st]):
+			for q in [rec, _record(man.draws.rooms[st], String(rec.file).get_file())]:
+				if FileAccess.get_md5(from + String(q.file)) != FileAccess.get_md5(from + String(rec.file)):
+					push_error("hall and rooms differ: %s" % q.file)
+					return
+		_lay_flat(man, st, from)
+		print("ART2_FLAT %s %s ms=%d" % [_type, st, Time.get_ticks_msec() - t0])
+	_save_manifest(man)
+
+
+## The shadow layer and the props bands of a picture, without the vehicle stand-ins.
+func _hall_layers(draw: Dictionary) -> Array:
+	return [draw.shadow] + (draw.props as Array).filter(func(p): return not bool(p.get("standin", false)))
+
+
+## The hall scene without its flat faces and marks: what stands up. The parts keep their depth key.
+func _standing(cap: Array) -> Array:
+	var low := func(q): return (q as Vector3).z <= FLAT_Z
+	var out: Array = []
+	for pt in cap:
+		if pt.has("draw"):
+			out.append(pt)
+			continue
+		var rest: Dictionary = pt.duplicate()
+		rest.f = (pt.f as Array).filter(func(fc): return not Array(fc.w).all(low))
+		rest.dec = (pt.dec as Array).filter(func(d): return not _dec_points(d).all(low))
+		out.append(rest)
+	return out
+
+
+func _dec_points(d: Dictionary) -> Array:
+	match String(d.k):
+		"line":
+			return [d.a, d.b]
+		"px":
+			return [d.a]
+	return Array(d.w)
+
+
+## One state. A pixel is flat when something of the hall is drawn there and nothing that stands up is: neither a face or mark of it nor its outline.
+func _lay_flat(man: Dictionary, st: String, from: String) -> void:
+	var scr = _script("hall", st)
+	var spec: Dictionary = scr.spec()
+	K.set_canvas(spec)
+	K._load_art()
+	_standin_prints = _standin_scan(scr, "hall")
+	var crop: Rect2i = K.CROP
+	var draw: Dictionary = man.draws.hall[st]
+	var recs := _hall_layers(draw)
+	var parts := ["", "scaffold_off"]   # the scaffold itself stays whole: with it bay 4 is empty or holds the Leviathan it stands beside
+	var sheets := {}
+	for l in recs.size():
+		for part in parts:
+			var rec: Dictionary = recs[l] if part == "" else recs[l].get(part, {})
+			if not rec.is_empty():
+				sheets[[l, part]] = _rgba(Image.load_from_file(from + String(rec.file)))
+	var made := {}      # [layer, part] -> its frames
+	var changed := {}
+	for key in sheets:
+		made[key] = []
+	made[[0, "scaffold_off"]] = []
+	var n := int(draw.loop.frames)
+	var sum := {"flat": 0, "moved": 0, "seen_through": 0, "clash": 0}
+	for k in n:
+		K.PH = float(k) / float(n)
+		K._labels = []
+		K._T = M.pose(K.ORG, 0.0)
+		K.O2.air = false
+		var cap: Array = []
+		(spec.hall as Callable).call(cap)
+		var bare := _without_scaffold(cap.filter(func(pt): return not _standin_prints.has(_print(pt))))
+		var all = _raw(bare)
+		var up = _raw(_standing(bare))
+		var a := _ints((all.img as Image).get_region(crop))
+		var b := _ints((up.img as Image).get_region(crop))
+		K.C.selout(up)
+		var c := _ints((up.img as Image).get_region(crop))
+		var held := Image.create(crop.size.x, crop.size.y, false, Image.FORMAT_RGBA8)   # where the bands hold a pixel at all
+		for key in sheets:
+			if int(key[0]) > 0:
+				held.blend_rect(_whole(sheets[key], recs[key[0]] if key[1] == "" else recs[key[0]][key[1]], k, crop.size), Rect2i(Vector2i.ZERO, crop.size), Vector2i.ZERO)
+		var h := _ints(held)
+		var flat := PackedInt32Array()
+		for i in a.size():
+			if h[i] == 0 or (a[i] == 0 and c[i] != 0):
+				continue
+			var vb := (b[i] >> 24) & 255
+			if vb == 0:
+				flat.append(i)
+			elif vb < 255 and a[i] != b[i]:
+				sum.seen_through += 1   # flat art under a glow or a pane that stands up: stays with it
+		sum.flat += flat.size()
+		for part in parts:
+			var under := PackedInt32Array()
+			under.resize(a.size())
+			var ground: Array = [0, part]
+			if sheets.has(ground):
+				under = _ints(_whole(sheets[ground], recs[0] if part == "" else recs[0][part], k, crop.size))
+			for l in range(1, recs.size()):
+				var key: Array = [l, part]
+				if not sheets.has(key):
+					continue
+				var band := _ints(_whole(sheets[key], recs[l] if part == "" else recs[l][part], k, crop.size))
+				for i in flat:
+					if (band[i] >> 24) & 255 == 0:
+						continue
+					if (under[i] >> 24) & 255 != 0:
+						sum.clash += 1
+						continue
+					under[i] = band[i]
+					band[i] = 0
+					sum.moved += 1
+					changed[key] = true
+					changed[ground] = true
+				made[key].append(_from_ints(band, crop.size))
+			made[ground].append(_from_ints(under, crop.size))
+		print("ART2_FLAT_FRAME %s %d/%d" % [st, k + 1, n])
+	print("ART2_FLAT_PIXELS %s %s %s" % [_type, st, str(sum)])
+	if sum.clash > 0:
+		push_error("%d flat pixels lie on a shadow pixel" % sum.clash)
+	for key in changed:
+		var name := String(recs[key[0]].file).get_file().get_basename()
+		var rec := _emit(made[key], name + ("" if key[1] == "" else "_" + String(key[1])), st)
+		for view in ["hall", "rooms"]:
+			var to := _record(man.draws[view][st], name + ".png")
+			if rec.is_empty() and key[1] == "":
+				(man.draws[view][st].props as Array).erase(to)   # a band that held flat art only
+			elif rec.is_empty():
+				to.erase(key[1])
+			else:
+				var mine := rec.duplicate()
+				mine.file = "%s_%s/%s" % [view, st, String(rec.file).get_file()]
+				if key[1] == "":
+					to.merge(mine, true)
+				else:
+					to[key[1]] = mine
+			if rec.is_empty():
+				DirAccess.remove_absolute(_out + "%s_%s/%s.png" % [view, st, name + ("" if key[1] == "" else "_" + String(key[1]))])
+
+
+## The hall scene's faces, marks and people as K._render draws them, before the outline and without the shadow.
+func _raw(S: Array):
+	var cv = K.P.Canvas.new(K.CW, K.CH)
+	M.render_z(cv, S, K.ORG, SEED)
+	return cv
+
+
+func _from_ints(px: PackedInt32Array, size: Vector2i):
+	return _piece(Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGBA8, px.to_byte_array()), Rect2i(Vector2i.ZERO, size))
+
+
+## Packs a layer into the hall's directory and copies the sheet to the rooms'.
+func _emit(frames: Array, name: String, st: String) -> Dictionary:
+	for view in ["hall", "rooms"]:
+		DirAccess.make_dir_recursive_absolute(_out + "%s_%s" % [view, st])
+	var rec := _pack(frames, _out + "hall_%s/" % st, name, "hall_" + st, false)
+	if not rec.is_empty():
+		DirAccess.copy_absolute(_out + "hall_%s/%s.png" % [st, name], _out + "rooms_%s/%s.png" % [st, name])
+	return rec
+
+
+func _box_px(i: int) -> Vector2:
+	return K.iso(SCAF_BOX[i & 1].x, SCAF_BOX[(i >> 1) & 1].y, SCAF_BOX[(i >> 2) & 1].z * M.ZP) - K.ORG
+
+
+func _rgba(im: Image) -> Image:
+	im.convert(Image.FORMAT_RGBA8)
+	return im
+
+
+func _ints(im: Image) -> PackedInt32Array:
+	return im.get_data().to_int32_array()
 
 
 # ================================================================== stage art (A52)

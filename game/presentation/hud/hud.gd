@@ -689,6 +689,8 @@ func _process(delta: float) -> void:
 		_last_poll_tick = w.tick
 		_on_events(w.events)
 	NetworkPage13.remember_trip_names(w)
+	for a in NetworkPage13.overflow_alerts(w, _pf()):   # B-338
+		_push_alert(String(a.text), HT.YELLOW, null, String(a.key))
 	drop_ended_trip_alerts(w, _pf())
 	_update_alerts()
 	_acc += delta
@@ -838,6 +840,7 @@ func _refresh_selection(w: SimWorld) -> void:
 		if not e.is_empty():
 			_set_card("bunker", [e], w)
 		return
+	bunker.reset_info(self)   # B-339: the bunker screen may have set its text smaller to fit
 	var ents := _sel_entities(w)
 	var pf := _pf()
 	g2_insp.update(w, ents)

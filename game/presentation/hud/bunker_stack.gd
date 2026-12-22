@@ -31,6 +31,7 @@ var current := 0
 var switch = null               # G13: UnderViewSwitch (bunker_hud may set it; else found in the tree)
 var bunkers: Array = []         # G13: Switcher13.rows for the viewed side; [] = G13 off, the G12 stack
 var powered := true
+var sim: SimWorld = null        # B-339: the world, so an arriving vehicle that is on its floor already counts once (bunker_hud sets it)
 var t := 0.0
 var _first := 0
 var _hits: Array = []   # [{rect, index}] (-1 = surface)
@@ -177,7 +178,7 @@ func _draw() -> void:
 			name = "Building " + name
 		var vehicles: int = floor.get("vehicles", []).size()
 		var troops := Understrike11.infantry_on_floor(entrance, int(floor.id)).size()
-		var line := bays_text(floor)
+		var line := bays_text(floor, false, sim)
 		if troops > 0:
 			line += " · %d troops" % troops
 		if hostile:
@@ -274,7 +275,7 @@ func _draw_row_compact(row: Rect2, index: int, name: String, vehicles: int, troo
 	var isz := minf(row.size.y - 1.0, 10.0)
 	if icon != null:
 		draw_texture_rect(icon, Rect2(row.position + Vector2(27, (row.size.y - isz) * 0.5), Vector2(isz, isz)), false)
-	var info := bays_text(floor, true) + (" %dt" % troops if troops > 0 else "")
+	var info := bays_text(floor, true, sim) + (" %dt" % troops if troops > 0 else "")
 	if hostile:
 		info = "RAID" if floor.has("raid") else "OCCUPIED"
 	var iw := _font().get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
@@ -360,7 +361,26 @@ func _get_tooltip(at_position: Vector2) -> String:
 
 ## B-245: bays taken (parked vehicles by their bay size, plus bays held for arriving ones) over the floor's vehicle spaces: the
 ## same sum the move order's "free vehicle bays" refusal uses (a Leviathan takes two).
-static func bays_text(floor: Dictionary, bare := false) -> String:
-	var taken: int = Understrike11.bays_used(floor) + Floor11.reserved_bays(floor)
-	var text := "%d/%d" % [taken, Floor11.vehicle_capacity(floor)]
+static func bays_text(floor: Dictionary, bare := false, w: SimWorld = null) -> String:
+	var cap: int = Floor11.vehicle_capacity(floor)
+	var text := "%d/%d" % [mini(bays_taken(floor, w), cap), cap]
 	return text if bare else text + " bays"
+
+
+## B-339: the bays parked vehicles and arriving ones take. A vehicle that is on the floor already and still drives to the bay its trip holds counts once.
+static func bays_taken(floor: Dictionary, w: SimWorld = null) -> int:
+	var n: int = Understrike11.bays_used(floor) + Floor11.reserved_bays(floor)
+	if w == null or not floor.has("net13_reserved"):
+		return n
+	var trips: Dictionary = w.sys_state.get("network13", {}).get("trips", {})
+	for id in floor.net13_reserved:
+		var uid := int((trips.get(id, {}) as Dictionary).get("unit_id", -1))
+		if floor.get("vehicles", []).any(func(u): return int(u.id) == uid):
+			n -= int(floor.net13_reserved[id])
+	return n
+
+
+## B-339: how many bays' worth of vehicles are over the floor's spaces: on their way across a full floor, they take no space of their own, so the
+## count never reads "3 / 2".
+static func bays_passing(floor: Dictionary, w: SimWorld = null) -> int:
+	return maxi(0, bays_taken(floor, w) - Floor11.vehicle_capacity(floor))

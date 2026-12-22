@@ -14,6 +14,7 @@ const Stock13 = preload("res://sim/systems/stock13.gd")
 const Freight13 = preload("res://sim/systems/freight13.gd")
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
 const Raids13 = preload("res://sim/systems/raids13.gd")
+const Jam13 = preload("res://sim/systems/jam13.gd")
 
 const KEY := "network13"
 const HUMAN_A := "human_a"
@@ -318,6 +319,7 @@ static func tick(w: SimWorld) -> void:
 		Links13.tick(w)
 	if not net.trips.is_empty() or net.has("loads"):   # WP8a: a carrier load / unload waits with no trip
 		Trips13.tick(w)
+	Jam13.tick(w)   # s2-dbg52: nobody on a floor waits for ever
 	if net.has("practice"):
 		preload("res://sim/systems/practice13.gd").tick(w)   # NET-04: the scripted cave-in on the second trip
 	Freight13.tick(w)   # slice 2: orders and shipments

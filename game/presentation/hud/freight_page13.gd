@@ -109,11 +109,53 @@ static func place_short(name: String) -> String:
 ## already has its carrier and trip (B-274), so no state says it waits for one. B-287 (orch ruling): every phrase is full and plain, it says who or
 ## what is held, loading or moving (the Stock page shows it alone: "Goods on the way: carrier held in the link."); SHIP_SHORT keeps the row form.
 const SHIP_WORDS := {"assigned": "carrier on its way", "to_source": "carrier on its way", "loading": "carrier loading", "moving": "carrier moving",
-	"held": "carrier held in the link", "unloading": "carrier unloading", "returning": "delivered"}
+	"held": "carrier held in the link", "unloading": "carrier unloading", "returning": "delivered", "hold": "carrier on Hold"}
 const SHIP_SHORT := {"assigned": "carrier coming", "to_source": "carrier coming", "loading": "loading", "moving": "moving",
-	"held": "held", "unloading": "unloading", "returning": "delivered"}
+	"held": "held", "unloading": "unloading", "returning": "delivered", "hold": "on Hold"}
 const SHIP_LIVE := ["assigned", "to_source", "loading", "moving", "held"]   # the states of a shipment still on its way to this bunker
 const LOAD_HINT := "A carrier loads goods on the portal floor."   # B-282: the last line of every Stock row's tooltip
+
+
+## B-339: the state the player is told: "hold" while the shipment's carrier stands on Hold (the job then waits for the player), else the shipment's own.
+static func ship_state(w: SimWorld, ship: Dictionary) -> String:
+	var state := String(ship.get("state", ""))
+	var trip: Dictionary = w.sys_state[Network13.KEY].trips.get(int(ship.get("trip", -1)), {})
+	if not SHIP_LIVE.has(state) or trip.is_empty():
+		return state
+	var carrier: Dictionary = trip.get("unit", {})   # in the link; else it stands in the bunker of the trip's portal
+	if carrier.is_empty():
+		var portal: Dictionary = w.sys_state[Network13.KEY].portals.get(int(trip.portal), {})
+		carrier = Trips13.Floor11.find_unit(w.entities.get(int(portal.get("bunker", -1)), {}), int(trip.unit_id))
+	if carrier.is_empty():   # a trip just given has no portal yet: the carrier stands in its own bunker
+		carrier = Trips13.Floor11.find_unit(w.entities.get(int(trip.get("home", ship.get("from", -1))), {}), int(trip.unit_id))
+	return "hold" if String((carrier.get("uorder", {}) as Dictionary).get("type", "")) == "hold" else state
+
+
+## B-338: why goods that come into this bunker now go to the surface stock instead of its Storage, "" while there is room.
+static func no_room_why(w: SimWorld, e: Dictionary, key: String) -> String:
+	var cap := Stock13.capacity(w, e, key)
+	if Stock13.stock_of(w, e, key) < cap:
+		return ""
+	if (e.get("understrike_floors", []) as Array).any(func(f):
+			var room: Dictionary = f.get("room", {})
+			return String(room.get("type", "")) == "storage" and String(room.get("up13", {}).get("phase", "")) == "fit"):
+		return "its Storage is being fitted out"
+	if cap > 0:
+		return "its Storage is full"
+	if (e.get("understrike_floors", []) as Array).any(func(f): return String(f.get("room", {}).get("type", "")) == "storage" and Stock13.floor_off(f.room)):   # B-344
+		return "its Storage is switched off"
+	return "it has no working Storage"
+
+
+## B-338: the Stock page's sentence about goods that find no room here: "Goods coming in now go to the surface stock: its Storage is being fitted out."
+static func room_line(w: SimWorld, e: Dictionary, key: String) -> String:
+	var why := no_room_why(w, e, key)
+	return "" if why == "" else "Goods coming in now go to the surface stock: %s." % why
+
+
+## Where the rest of a good is: "On the surface: 1075."
+static func surface_line(w: SimWorld, e: Dictionary, key: String) -> String:
+	return "On the surface: %d." % maxi(0, Stock13.surface_pool(w, int(e.owner), key))
 
 
 ## The shipment now serving the order, or {}.
@@ -139,6 +181,8 @@ static func plan_line(w: SimWorld, e: Dictionary, key: String) -> String:
 		return "Keep level met."
 	var ship := _shipment_of(w, order)
 	if not ship.is_empty():
+		if ship_state(w, ship) == "hold":
+			return "The carrier is on Hold: take it off Hold."
 		return "Goods on the way: %s." % String(SHIP_WORDS[String(ship.state)])
 	if Stock13.stock_of(w, e, key) + Freight13.inbound(w, int(e.id), key) >= int(order.amount):
 		return "Goods are on the way."
@@ -147,13 +191,35 @@ static func plan_line(w: SimWorld, e: Dictionary, key: String) -> String:
 	return "Next: waiting for a carrier."
 
 
+## The tooltip's lines on a good: its plan, where the rest is and, while there is no room here, where goods coming in go.
+static func stock_words(w: SimWorld, e: Dictionary, key: String) -> String:
+	var room := room_line(w, e, key)
+	return "%s\n%s%s" % [plan_line(w, e, key), surface_line(w, e, key), "\n" + room if room != "" else ""]
+
+
+## The Stock page's heading on the picked good: what is here, then the no-room sentence while the Storage is being fitted out or is off, or is full with a
+## load on its way (B-344), else the plan.
+static func head_line(w: SimWorld, e: Dictionary, key: String) -> String:
+	var why := no_room_why(w, e, key)
+	var shut := why.contains("fitted out") or why.contains("switched off") or (why != "" and load_near(w, e, key))
+	return "%s  ·  %s" % [row_text(w, e, key), room_line(w, e, key) if shut else plan_line(w, e, key)]
+
+
+## A load of `key` is on its way to this bunker, or an own carrier stands in it with one aboard (a turned-back trip).
+static func load_near(w: SimWorld, e: Dictionary, key: String) -> bool:
+	if Freight13.inbound(w, int(e.id), key) > 0:
+		return true
+	return (e.get("understrike_floors", []) as Array).any(func(f):
+		return (f.get("vehicles", []) as Array).any(func(u): return Trips13.is_carrier(u) and bool(Network13.trip_of(w, int(u.id)).get("returned", false)) and int(Trips13.goods_of(u).get(key, 0)) > 0))
+
+
 ## Rows for the Stock page: [{key, text, tip}].
 static func rows(w: SimWorld, e: Dictionary) -> Array:
 	var out: Array = []
 	if w == null or not Network13.plays(w, int(e.get("owner", -1))):
 		return out
 	for key in Stock13.keys_of(w, int(e.owner)):
-		out.append({"key": String(key), "text": row_text(w, e, String(key)), "tip": "Pick this good.\n%s\n%s" % [plan_line(w, e, String(key)), LOAD_HINT]})
+		out.append({"key": String(key), "text": row_text(w, e, String(key)), "tip": "Pick this good.\n%s\n%s" % [stock_words(w, e, String(key)), LOAD_HINT]})
 	return out
 
 
@@ -174,7 +240,7 @@ static func stock_sig(hud, w: SimWorld, e: Dictionary) -> String:
 		return ""
 	var parts: Array = [_picked(hud, w, int(e.owner)), str(_ship_to(hud, w, e)), str(hud.get_meta(META_SRC, {}))]
 	for r in rows(w, e):
-		parts.append(String(r.text) + String(order_of(w, e, String(r.key)).get("plan", "")))
+		parts.append(head_line(w, e, String(r.key)) + stock_words(w, e, String(r.key)))
 	return "|".join(parts)
 
 
@@ -228,14 +294,14 @@ static func build(hud, e: Dictionary) -> void:
 	var bid := int(e.id)
 	var picked := _picked(hud, w, hud._pf())
 	var keys: Array = Stock13.keys_of(w, hud._pf())
-	var line := "pick a good (Q to %s)" % ROW_KEYS[maxi(0, keys.size() - 1)] if picked == "" else "%s  ·  %s" % [row_text(w, e, picked), plan_line(w, e, picked)]
+	var line := "pick a good (Q to %s)" % ROW_KEYS[maxi(0, keys.size() - 1)] if picked == "" else head_line(w, e, picked)
 	hud._card_title.text = "STOCK  ·  %s  ·  %s" % [Network13.bunker_name(w, bid), line]
 	for i in keys.size():
 		var key := String(keys[i])
 		var pick := func():
 			hud.set_meta(META_KEY, key)
 			_refresh(hud)
-		var btn := _btn(hud, row_title(w, e, key), ROW_KEYS[i], ROW_KEYS[i], "Pick this good.\n%s\n%s\n%s" % [row_text(w, e, key), plan_line(w, e, key), LOAD_HINT], pick)
+		var btn := _btn(hud, row_title(w, e, key), ROW_KEYS[i], ROW_KEYS[i], "Pick this good.\n%s\n%s\n%s" % [row_text(w, e, key), stock_words(w, e, key), LOAD_HINT], pick)
 		btn.toggle_mode = true
 		btn.button_pressed = key == picked
 		btn.add_theme_font_size_override("font_size", 12)

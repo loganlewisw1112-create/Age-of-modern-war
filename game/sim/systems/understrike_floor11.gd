@@ -841,6 +841,8 @@ static func _tick_stair(w: SimWorld, unit: Dictionary, order: Dictionary) -> voi
 static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, order: Dictionary, speed: float) -> void:
 	if unit.has("understrike_march"):
 		return   # a G11 card march owns the unit until it arrives
+	if order.has("stay13"):
+		return   # s2-dbg52 (G13 only): it stepped aside and stands there until the one it did it for is through (Jam13)
 	var here := floor_index(entrance, int(floor.id))
 	var there := floor_index(entrance, int(order.floor_id))
 	if there < 0:
@@ -883,15 +885,20 @@ static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: 
 			unit.erase("uorder")   # no route: hold at the last safe position
 			return
 	if _walk_clear(w, floor, unit, order, speed):
+		if order.has("then13"):   # s2-dbg52 (G13 only): one that stepped aside keeps its own order for afterwards (Jam13)
+			order.stay13 = true
+			order.erase("way13")
+			return
 		unit.erase("uorder")
 
 
 ## B-241 (A58): `_walk`, but with G13 on a carrier on a trip does not take a step that would bring its hull into a vehicle that came to rest
 ## after the last trips pass (a Hold given this tick, an order that ended): it stands this tick, and the trips pass stops it or finds a way round
 ## (Trips13.step_blocked). B-263: a carrier with no trip, under a plain order, gets the same step check. s2-dbg42 (round24): so does every
-## order G13 itself wrote (Trips13.g13_drive: any trip vehicle, a G13 park order, a borer sent to the eye). G13 off: `_walk` itself.
+## order G13 itself wrote (Trips13.g13_drive: any trip vehicle, a G13 park order, a borer sent to the eye). s2-dbg53: and every other vehicle, the
+## player's own order too. G13 off: `_walk` itself.
 static func _walk_clear(w: SimWorld, floor: Dictionary, unit: Dictionary, order: Dictionary, speed: float) -> bool:
-	if w.sys_state.has("network13") and (order.has("net13_trip") or SimWorld.Network13.Trips13.is_carrier(unit) or SimWorld.Network13.Trips13.g13_drive(order)) \
+	if w.sys_state.has("network13") and (floor.get("vehicles", []) as Array).any(func(v): return is_same(v, unit)) \
 			and SimWorld.Network13.Trips13.step_blocked(w, floor, unit, order, speed):
 		return false
 	return _walk(unit, order, speed)
@@ -906,11 +913,12 @@ static func _walk(unit: Dictionary, order: Dictionary, speed: float) -> bool:
 		var wp: Vector2 = path[0]
 		var d := p.distance_to(wp)
 		if d > 0.001:
-			unit.ufacing = (wp - p).angle()
+			unit.ufacing = (wp - p).angle() if not order.has("back13") else (p - wp).angle()   # s2-dbg53 (G13 only): the first leg of one that backs out (Jam13)
 		if d <= budget:
 			unit.ufp = wp
 			budget -= d
 			path.pop_front()
+			order.erase("back13")
 		else:
 			unit.ufp = p.move_toward(wp, budget)
 			budget = 0.0

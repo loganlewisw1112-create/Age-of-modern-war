@@ -72,15 +72,24 @@ static func floor_lines(w: SimWorld, e: Dictionary, floor: Dictionary) -> Array:
 			out.append("%d repair bays  ·  repairs at %d %%%s" % [FullFloor13.bays(floor), FullFloor13.repair_mult(floor), "  ·  %d waiting" % waiting if waiting > 0 else ""])
 		elif type == "storage":
 			out.append("Holds up to %d of each good" % Stock13.CAP_FULL)
-		var rooms: Array = FloorTypes13.TYPES.get(type, {}).get("back_rooms", [])
-		if not rooms.is_empty():
-			out.append("%d back rooms  ·  %s shows them" % [rooms.size(), KEY.replace("SHIFT+", "Shift+")])
+		var rooms := room_count(type)
+		if rooms > 0:
+			out.append("%d back rooms  ·  %s shows them" % [rooms, KEY.replace("SHIFT+", "Shift+")])
 	var up: Dictionary = room.get("up13", {})
 	if not up.is_empty():
 		var phase := FullFloor13.stage_name(floor)
 		out.append("Upgrade to a full %s: %s %d %%%s" % [String(up.get("type", "")), "digging the back rooms" if phase == "dig" else "fitting it out",
 			FullFloor13.progress(floor), "  ·  " + String(up.reason) if String(up.get("reason", "")) != "" else ""])
 	return out
+
+
+## B-339: the rooms behind the walls of a full floor type, without the corridors and tunnels that lead to them (FloorTypes13 lists both).
+static func room_count(type: String) -> int:
+	return (FloorTypes13.TYPES.get(type, {}).get("back_rooms", []) as Array).filter(func(r): return not is_passage(String(r.name))).size()
+
+
+static func is_passage(name: String) -> bool:
+	return name.ends_with("corridor") or name.ends_with("tunnel")
 
 
 static func state_words(state: String) -> String:
@@ -90,6 +99,11 @@ static func state_words(state: String) -> String:
 		"shutdown":
 			return "shut down"
 	return "running"
+
+
+## Goods or a vehicle on the carrier `unit`.
+static func carries(unit: Dictionary) -> bool:
+	return Trips13.is_carrier(unit) and not (Trips13.goods_of(unit).is_empty() and Trips13.passenger_of(unit).is_empty())
 
 
 ## "Dray · 6 pallets fuel · to Bunker 2 · <reason>" / "Dray · carrying MB APC" (D14); "" for a unit that is not a carrier.

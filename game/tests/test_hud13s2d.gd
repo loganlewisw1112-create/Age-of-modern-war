@@ -732,7 +732,7 @@ func test_b325_the_named_hall_reasons_are_clipped() -> void:
 				["Waiting: the %s is driving across the hall.", "hall"], ["Making way: the %s needs to pass.", "pass"], [Trips13.RING_STUCK, "room"],
 				["Waiting: the %s is on Hold on this floor. Take it off Hold or move it.", "Hold"],
 				["Waiting: the %s finds no clear bay on another floor. Move a vehicle there out of the way.", "bay"],
-				[Trips13.LANE_WAIT, "turn"], [Trips13.BORER_WAIT, "mouth"], [Trips13.BORER_WAIT_OUT, "mouth"], [Trips13.MOUTH_WAIT, "mouth"], [Trips13.MOUTH_WAIT_OUT, "portal"],
+				[Trips13.LANE_WAIT, "turn"], [Trips13.LANE_WAIT_STAND, "portal"], [Trips13.BORER_WAIT, "mouth"], [Trips13.BORER_WAIT_OUT, "mouth"], [Trips13.MOUTH_WAIT, "mouth"], [Trips13.MOUTH_WAIT_OUT, "portal"],
 				[Trips13.MOUTH_WAIT_EYE, "eye"], [Trips13.MOUTH_WAIT_MOVE, "eye"], [Trips13.MOUTH_WAIT_DRIVE, "eye"]]:
 			var short := NetworkPage13.clip_reason(String(t[0]) % name)
 			check(name in short and String(t[1]) in short and not short.ends_with("…"), "'%s' -> '%s'" % [String(t[0]) % name, short])

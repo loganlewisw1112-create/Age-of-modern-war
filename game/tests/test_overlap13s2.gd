@@ -623,10 +623,11 @@ func test_overlap_the_way_given_twice_is_the_same_way() -> void:
 	check_eq(Trips13._hull_way(f.w, b1, ifv, from, to, int(f.pa)).path, keep, "asked again, the same way")
 
 
-## s2-dbg44, no softlock: an idle carrier is never moved for others (A58, only named), so an arrival waits in the link for it. The player always
-## has a way out: move the carrier, or Cancel Trip (the arrival goes back to the bunker it came from).
+## s2-dbg44, no softlock: an arrival waits in the link for an idle carrier that shuts its way, and names it. The player always has a way out: move the
+## carrier, or Cancel Trip (the arrival goes back to the bunker it came from). s2-dbg53 (orch s2.jam_expectations): and when the player does nothing
+## ("rule") the idle carrier steps aside by s2.jam_rule and the arrival gets in; before that moment nobody moves it.
 func test_overlap_an_arrival_held_by_an_idle_carrier_is_freed_by_the_player() -> void:
-	for how in ["move", "cancel"]:
+	for how in ["move", "cancel", "rule"]:
 		var f := _halls(4)
 		if not check(not f.is_empty(), "fixture"):
 			return
@@ -648,11 +649,25 @@ func test_overlap_an_arrival_held_by_an_idle_carrier_is_freed_by_the_player() ->
 			return
 		var at: Vector2 = car.ufp
 		w.submit(_send(f.b, ifv, f.a))
-		w.run_ticks(900)
+		for i in 900:
+			w.step()
+			if String(Network13Trip(w, int(ifv.id)).get("phase", "")) == "at_portal":
+				break
+		w.run_ticks(400)
 		var trip := Network13Trip(w, int(ifv.id))
 		check_eq(String(trip.get("phase", "")), "at_portal", "%s: the IFV waits in the link" % how)
 		check(String(trip.get("reason", "")).contains(String(Trips13._def(car).name)), "%s: it names the carrier (%s)" % [how, String(trip.get("reason", ""))])
 		check_eq(car.ufp, at, "%s: G13 leaves the idle carrier where it stands" % how)
+		if how == "rule":
+			for i in 900:
+				w.step()
+				if not check(_gap(ifv, car) >= 0.0 or not Floor11.floor_of(f.a, ifv) == b1, "rule: clear of each other (tick %d)" % w.tick):
+					return
+				if Network13Trip(w, int(ifv.id)).is_empty():
+					break
+			check(car.ufp != at and Floor11.floor_of(f.a, car) == b1, "rule: the idle carrier stepped aside on its floor")
+			check(Network13Trip(w, int(ifv.id)).is_empty() and Floor11.floor_of(f.a, ifv).size() > 0, "rule: the IFV got in without the player (%s)" % String(Network13Trip(w, int(ifv.id)).get("reason", "")))
+			continue
 		var cmd := {"type": "network13_cancel_trip", "issuer": 0, "building_id": int(f.a.id), "trip_id": int(trip.get("id", -1))}
 		if how == "move":
 			cmd = {"type": "understrike_order", "issuer": 0, "building_id": int(f.a.id), "floor_id": int(b1.id), "order": "move",
@@ -1034,7 +1049,7 @@ func test_overlap_a_carrier_setting_off_behind_a_passing_leviathan_never_goes_de
 		swung += 1 if its < -0.1 else 0
 		check(own >= -Trips13.OVERLAP_EPS, "%d: no step of the carrier's own goes deeper into the Leviathan (%.4f)" % [k, own])
 		check(through, "%d: it gets into the link once the way is clear (%s)" % [k, String(Network13Trip(w, int(car.id)).get("reason", ""))])
-	check(stood > 0 and swung > 0, "fixture: it stood for the passing Leviathan (%d ticks) and was swung into (%d runs)" % [stood, swung])
+	check(stood > 0 and swung == 0, "it stood for the passing Leviathan (%d ticks), which never swings into it (%d runs)" % [stood, swung])
 
 
 # ---------------------------------------------------------------- round 26 (s2-dbg48)
@@ -1611,11 +1626,12 @@ func test_words_at_the_mouth_name_the_vehicle() -> void:
 	b1.vehicles = [x, v, u]   # the higher id first
 	var trip := {"id": 900001, "unit_id": int(u.id), "portal": pid, "phase": "to_portal", "unit": {}}
 	var net: Dictionary = w.sys_state.network13
-	check_eq(Trips13._lane_busy(w, b1, pid, u), "Waiting at the portal: the %s is turning in front of it." % tank, "lane")
+	check_eq(Trips13._lane_busy(w, b1, pid, u), "Waiting at the portal: the %s is standing in front of it." % tank, "lane, the tank stands (B-341)")
 	check_eq(Trips13._mouth_out_busy(w, trip, u, b1), "Waiting: the %s is standing at the portal eye." % tank, "eye")
 	for o in [x, v]:
 		o.uorder = {"type": "move", "floor_id": int(b1.id), "target": Vector2(5, 5), "path": [], "phase": "plan"}
 	check_eq(Trips13._mouth_out_busy(w, trip, u, b1), "Waiting: the %s is driving by the portal eye." % tank, "driving by")
+	check_eq(Trips13._lane_busy(w, b1, pid, u), "Waiting at the portal: the %s is turning in front of it." % tank, "lane, it drives")
 	for o in [x, v]:
 		o.uorder.net13_clear = pid
 	check_eq(Trips13._mouth_out_busy(w, trip, u, b1), "Waiting: the %s is driving clear of the portal eye." % tank, "driving clear")
@@ -1630,7 +1646,7 @@ func test_words_at_the_mouth_name_the_vehicle() -> void:
 	net.trips[900000] = {"id": 900000, "unit_id": int(v.id), "portal": pid, "phase": "to_bay", "unit": {}, "emerge": {"at": w.tick, "portal": pid}}
 	check_eq(Trips13._mouth_out_busy(w, trip, u, b1), "Waiting: the %s is coming out of the portal." % tank, "coming out")
 	check_eq(Trips13._mouth_busy(w, trip, pid), "Waiting at the portal: the %s is in the mouth." % tank, "in the mouth")
-	for line in ["the %s is in the mouth." % tank, "another vehicle is in the mouth.", "a vehicle is turning in front of it.", "the %s goes first across the hall." % atlas]:
+	for line in ["the %s is standing in front of it." % tank, "the %s is in the mouth." % tank, "another vehicle is in the mouth.", "a vehicle is turning in front of it.", "the %s goes first across the hall." % atlas]:
 		check(Trips13._traffic("Waiting at the portal: " + line), "known as traffic at the eye, an older save's words too: %s" % line)
 	check(not Trips13._traffic("Waiting: the %s is working at the mouth." % atlas), "not the line of one in the hall")
 	check_eq(Trips13._hall_line(v, false, false), "Waiting: the %s is driving across the hall." % tank, "hall, driving")

@@ -2635,6 +2635,12 @@ func test_b278_a_held_carrier_sent_back_to_its_source_floor_rides_back_and_lands
 ## and fro for ever (each re-send found the other held and sent it back): the cabin stays while a rider bound here waits, every rider says
 ## why, and once that landing clears the cabin takes the other one on, once.
 func test_b278_two_held_carriers_re_ordered_to_each_others_floor_never_send_the_cabin_to_and_fro() -> void:
+	for hold in [true, false]:   # s2-dbg53 (orch s2.jam_expectations): on Hold the two in the way stay for good, as ever; idle ones step aside by s2.jam_rule
+		_b278_two(hold)
+
+
+func _b278_two(hold: bool) -> void:
+	var tag := "on Hold" if hold else "idle"
 	var s := _b271()
 	if not check(not s.is_empty(), "fixture"):
 		return
@@ -2652,6 +2658,9 @@ func test_b278_two_held_carriers_re_ordered_to_each_others_floor_never_send_the_
 	y.erase("uorder")
 	_player_order(w, a, car, "move", s.other, Floor11.BAYS[1])
 	_player_order(w, a, car2, "move", s.dest, Floor11.BAYS[0])
+	if hold:
+		_player_order(w, a, s.ifv, "hold", s.dest)
+		_player_order(w, a, y, "hold", s.other)
 	var to := int(a.understrike_transfer.to)
 	var moves := 0
 	var silent := 0
@@ -2665,8 +2674,14 @@ func test_b278_two_held_carriers_re_ordered_to_each_others_floor_never_send_the_
 			for u in [car, car2]:
 				if _in_cabin(a, u) and String(u.get("uorder", {}).get("wait13", "")) == "":
 					silent += 1
-	check(moves <= 1, "the cabin is not sent to and fro (%d re-sends in 1500 ticks)" % moves)
-	check_eq(silent, 0, "every carrier held in the cabin says why on every tick")
+	check(moves <= 1, "%s: the cabin is not sent to and fro (%d re-sends in 1500 ticks)" % [tag, moves])
+	check_eq(silent, 0, "%s: every carrier held in the cabin says why on every tick" % tag)
+	if not hold:
+		for i in 900:
+			w.step()
+		check(not _in_cabin(a, car) and Floor11.floor_of(a, car) == s.other and not _in_cabin(a, car2) and Floor11.floor_of(a, car2) == s.dest,
+			"idle: the ones in the way stepped aside, both carriers got off on their floors")
+		return
 	check(_in_cabin(a, car) and _in_cabin(a, car2), "both still wait in the cabin")
 	(s.dest.vehicles as Array).erase(s.ifv)   # the second carrier's landing clears
 	moves = 0
