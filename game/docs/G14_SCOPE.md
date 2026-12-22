@@ -1,11 +1,12 @@
-# G14 "All Thirteen": scope, started with the Machine units, the Human A air wing and three Human A vehicles
+# G14 "All Thirteen": scope, started with the Machine units, the Human A air wing and four Human A vehicles
 
-**Status:** STARTED 2026-12-10. This is not a full G14 scope. It holds four things: what the existing documents already assign to G14, a complete plan for the 14 new Machine units the owner approved on 2026-12-10, a complete plan for the Human A air wing (20 aircraft and the Skyforge Aerospace Complex) folded in on 2026-12-11, and a plan for three more Human A vehicles (Glaive Mk II, Heavy VTOL, RDT-12) added on 2026-12-22. The rest of G14 (Stages 1-6 and 11-13 for every faction, the mod SDK, the Forge and XENOGENESIS work) is listed from its sources below and is not yet planned in slices. Nothing is built.
+**Status:** STARTED 2026-12-10. This is not a full G14 scope. It holds five things: what the existing documents already assign to G14, a complete plan for the 14 new Machine units the owner approved on 2026-12-10, a complete plan for the Human A air wing (20 aircraft and the Skyforge Aerospace Complex) folded in on 2026-12-11, a plan for three more Human A vehicles (Glaive Mk II, Heavy VTOL, RDT-12) added on 2026-12-22, and a plan for the Mastodon, a heavy armed carrier, added the same day. The rest of G14 (Stages 1-6 and 11-13 for every faction, the mod SDK, the Forge and XENOGENESIS work) is listed from its sources below and is not yet planned in slices. Nothing is built.
 - **Order:** G12 → G13 → G13.1 → G14 (`ROADMAP.md:15`). G14 starts after G13.1 closes.
 - **Machine units:** the owner asked for the Machine unit handoff to be folded into the G14 plan on 2026-12-10 ("fold the g14 machin units (all plans) into g14 scope/plan seamlessly"). Their art is finished and approved ("they are all approved", 2026-12-10 12:01 PT, `g14/machine/RUN_STATUS.md:43-44`). No unit definitions, stats, costs or game code exist.
 - **Human A air wing:** folded in on 2026-12-11. The owner asked whether it belonged in G13; I recommended G14, and the owner said "Yes, fold into G14". The owner approved a concept for all 20 aircraft and the Skyforge before any sprites were made, the last being Zenith v3 (`g14/airwing/HANDOFF.md`, final checks row 2). Every sprite set passed its own checker (32 sprite keys, 0 failures). A draft data file with paper-balance numbers exists in the package; no game code exists.
 - **Three Human A vehicles:** added on 2026-12-22 ("Add all three"), with the jobs and fixes the owner was shown that day. The owner approved the Heavy VTOL V4 in chat on 2026-12-22; the packages of the other two record their designs as owner-approved. None has a definition, stats, costs or game code.
-- **What is in the repo:** only the written plans, under `g14/machine/`, `g14/airwing/` and `g14/vehicles/`. The packages themselves (sheets, masks, GIFs, generators, checkers, and the air wing's draft data file) are in the owner's `Downloads\NEW handoffs\` folder (`G14_Machine_Units_Handoff\`, `AoMW_AirWing_M5_final\`) until MCH-00 and AWG-00 import them. The three vehicle packages are zips in the same folder until HAV-00.
+- **Mastodon:** added on 2026-12-22. The owner approved all 25 preview clips and the name ("All approved, Mastodon"). No definition, stats, costs, sprites or game code exist, and the rights to the source picture are not confirmed (decision 18).
+- **What is in the repo:** only the written plans, under `g14/machine/`, `g14/airwing/` and `g14/vehicles/`. The packages themselves (sheets, masks, GIFs, generators, checkers, and the air wing's draft data file) are in the owner's `Downloads\NEW handoffs\` folder (`G14_Machine_Units_Handoff\`, `AoMW_AirWing_M5_final\`) until MCH-00 and AWG-00 import them. The three vehicle packages are zips in the same folder until HAV-00. The Mastodon's model is in the owner's `desert_vehicle_study\` folder until MST-00.
 - **What is mine:** the item breakdown, sizes, the grouping into slices and the defaults in the open decisions. None of it has been reviewed.
 
 ## Sources
@@ -15,6 +16,7 @@
 - Machine units: [package index](g14/machine/HANDOFF.md), [roster and required animation sets](g14/machine/shotlists.json), one design doc per unit (`g14/machine/<id>.md`), [designs for the nine queued units](g14/machine/DESIGNS_QUEUED_UNITS.md), [fix list](g14/machine/FIXES.md), [second reviewer's check of the fixes](g14/machine/FIXPASS_REVIEW.md), [cross-roster review](g14/machine/ROSTER_REVIEW.md), [run status and what was not checked](g14/machine/RUN_STATUS.md).
 - Human A air wing: [package index and owner items](g14/airwing/HANDOFF.md), [design spec, one section per unit and the Skyforge](g14/airwing/AIRWING_SPEC.md), [paper balance](g14/airwing/BALANCE.md), [the run's goal and frozen checks](g14/airwing/GOAL.md), [decision ledger](g14/airwing/LEDGER.md), [reference research](g14/airwing/RESEARCH.md), [sprite contract](g14/airwing/AW_SPRITE_CONTRACT.md), [measured sizes](g14/airwing/SIZE_TABLE.md), [roster audit output](g14/airwing/roster_audit.log), [final independent review](g14/airwing/FINAL_REVIEW_M5.md). These are copies from the package; paths inside them (`out/`, `/home/claude/airwing/`, `content/g12/`) are the package's own and point outside this repo.
 - Three Human A vehicles: [Glaive Mk II](g14/vehicles/glaive/START_HERE.md), [Heavy VTOL V4](g14/vehicles/heavy_vtol/README.md), [RDT-12 overview](g14/vehicles/rdt12/START_HERE.md), [RDT-12 integration brief](g14/vehicles/rdt12/CLAUDE_INTEGRATION.md), [RDT-12 model notes](g14/vehicles/rdt12/VEHICLE_README.md). These are copies; the Glaive copy leaves out its private source links. The VTOL README still says "approval candidate"; the owner's approval came after it was written.
+- Mastodon: [approved design and animation list](g14/vehicles/mastodon/DESIGN.md).
 
 ## What the sources already assign to G14
 
@@ -29,6 +31,7 @@
 | 14 Machine units (owner, 2026-12-10) | Two top-tier ground units, four underground units, a mobile signal node, an area hacker, two swarms, a gunship, a fly-and-land sniper and two shield escorts | `g14/machine/HANDOFF.md`; this document |
 | Human A air wing (owner, 2026-12-11) | 20 aircraft in five jobs (air superiority, ground strike, hunt the hidden, support, a capstone) plus three DLC aircraft, all built at one new surface complex, the Skyforge | `g14/airwing/HANDOFF.md`; this document |
 | Three Human A vehicles (owner, 2026-12-22) | An orbiting assault drone, the upgraded VTOL Dropship and an unarmed troop van | `g14/vehicles/`; this document |
+| Mastodon (owner, 2026-12-22) | A 9 m black armoured carrier for Human A: twin cannons, a roof gun, a rear ramp and side doors | `g14/vehicles/mastodon/DESIGN.md`; this document |
 
 ## The 14 Machine units
 
@@ -109,6 +112,14 @@ Sizes are the widest facing of each package's 1x sheet, read at 10 px per metre;
 
 **Infantry only (owner, 2026-12-22):** "the new design for our vtol dropship should only carry infantry troops". This drops the VTOL package's proposals for cargo slots, crates, supply delivery and vehicle loading; its crate animation is not used. The current Dropship carries 3 vehicles, or 10 infantry with vehicles aboard and 16 without (`content/g7/defs_g7_facility.json:85`), so the new one takes over its troop job but not its vehicle job. Its seat count is not set; 16 or more keeps it from being a step down for infantry.
 
+## The Mastodon
+
+A 9 m armoured carrier for Human A, tactical black with gunmetal accents. It drives on four steering wheel pods and carries troops through a rear ramp and two side doors. Its turret has twin cannons, and a small roof gun aims on its own. The [design page](g14/vehicles/mastodon/DESIGN.md) lists what the owner fixed and all 25 approved clips.
+
+**Proposed job (mine, not the owner's):** the heavy, armed way to bring a squad into a fight. The APC (`a_apc`, 10 slots, light armour, machine gun) stays the cheap combat carrier and the RDT-12 stays unarmed behind the front. The troop clips show ten soldiers; the seat count is not set.
+
+**What the art still needs.** Only driving exists in all eight facings. There are no sprites, team-colour masks or shadow sheets. Black may be hard to see on dark ground and night maps. Any fix, such as edge light or lamps, goes to the owner first, and the paint stays black.
+
 ## Rules carried into this work
 
 These are the owner's standing rules as G13 records them (`G13_SCOPE.md`, "Rules that apply to every item"). They apply here unchanged.
@@ -122,10 +133,11 @@ These are the owner's standing rules as G13 records them (`G13_SCOPE.md`, "Rules
 7. **Measure before any speed claim.** Per-system tick time before and after, on the shared bench G13 builds (PERF-01).
 8. **Only Human A flies the air wing.** No other side can build, capture or run the Skyforge, its modules or the 20 aircraft. Rule 5 applies to the air wing too, with its own checker (`aw_sprite_verify.gd`) run beside `anim12_check.gd --motion`. Rule 6 covers every one of its abilities and modes.
 9. **The three vehicles are Human A only.** Rules 5 and 6 apply to them. Their approved shapes stay: every art change in HAV-02 is shown to the owner at game size before it replaces anything.
+10. **The Mastodon is Human A only.** Rules 5 and 6 apply to it. The owner approves every changed or new clip before it goes in ("i must approve all animations/etc before adding to g14"). The ramp, side doors, soldiers and crates appear only while the game is really loading or unloading, never in its base art.
 
 ## Build items
 
-Nine slices: four for the Machine units (M1-M4), four for the air wing (A1-A4) and one for the three Human A vehicles (H1). In the first two sets the first slice makes the art loadable and playable as plain units; the rest add the systems the designs need. No slice starts until the owner says so.
+Ten slices: four for the Machine units (M1-M4), four for the air wing (A1-A4), one for the three Human A vehicles (H1) and one for the Mastodon (H2). In the first two sets the first slice makes the art loadable and playable as plain units; the rest add the systems the designs need. No slice starts until the owner says so.
 
 ### Slice M1: the roster in the game
 
@@ -205,7 +217,7 @@ Nine slices: four for the Machine units (M1-M4), four for the air wing (A1-A4) a
 | AWG-13 | **Checks and close-out.** Faction check (rule 8). Saves made mid mode switch, mid drop-pod, mid drone launch and mid loadout swap resume with an identical hash. The G14-off hash is unchanged. Tick time is measured before and after. | Small | all |
 | AWG-P2 | **Practice match.** The full air wing against the Machine with its 14 new units, including burrowed Drillfangs and Borers for Spindle to find and a Jammer for Faraday. | Small | all, MCH-P2 |
 
-**Size:** about 14.5 one-slice units by the same counting: A1 about 4.5, A2 about 2.5, A3 about 4.5, A4 about 3. This is my estimate, not reviewed. With the Machine units, that is about 30.25; with slice H1 below, the planned part of G14 is about 36.75.
+**Size:** about 14.5 one-slice units by the same counting: A1 about 4.5, A2 about 2.5, A3 about 4.5, A4 about 3. This is my estimate, not reviewed. With the Machine units, that is about 30.25; with slices H1 and H2 below, the planned part of G14 is about 41.25.
 
 ### Slice H1: three Human A vehicles
 
@@ -223,6 +235,21 @@ Nine slices: four for the Machine units (M1-M4), four for the air wing (A1-A4) a
 | HAV-P1 | **Practice match.** Human A against the Machine on a real map, day and night: a Glaive orbit attack, a Heavy VTOL landing a full load of infantry, and an RDT-12 run to a rally point. | Small | all |
 
 **Size:** about 6.5 one-slice units by the same counting. This is my estimate, not reviewed.
+
+### Slice H2: the Mastodon
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| MST-00 | **Bring the model in.** Copy the approved model and motion files from `desert_vehicle_study\`, checked against the hashes on the design page. Leave out `v1_desert\`. Not before the rights are confirmed (decision 18). | Small | Decision 18 |
+| MST-01 | **Every clip as game sprites.** The 24 single-direction clips in all eight facings, 1x and `@2x`, with team masks, shadows and a separate effects layer. The turret and roof gun are separate parts, so they aim while it drives. Each clip is compared with its approved video. `anim12_check.gd --motion` passes. | One slice to multi-slice | MST-00 |
+| MST-02 | **Make it read at game size.** Black on light, dark and night ground at 1x, with team colour that is easy to spot. One sheet, approved by the owner with the new facings before MST-04. | About half a slice | MST-01 |
+| MST-03 | **Definition.** Stats, cost, stage, producing building, seats and which units may board. Anchored to the APC (520 hp, speed 3.8, 280/120/60, `content/g4/units_g4b.json`) and Human A's heavy vehicles. The proposal goes to the owner before any data is written (decision 19). | Small | MST-00 |
+| MST-04 | **The Mastodon in the game.** Move, reverse, turn on the spot and slide sideways; twin cannons on the ordered target while the roof gun picks its own; firing on the move. EMP shutdown, damage, field repair, death and wreck play from real events. | One slice | MST-02, MST-03 |
+| MST-05 | **Troops and its own controls.** Load, unload by the ramp and unload by all doors, through the existing transport rules (`cargo_slots`, `cargo_accepts`), each with a button and a right-click order. A carried soldier is counted once at every moment, including in a save made mid-load. What happens to the troops inside when it is destroyed follows the existing transport rule. Human A AI use. | About half a slice | MST-04 |
+| MST-06 | **Checks and close-out.** Human A only. Saves mid-move, mid-load and mid-unload resume with an identical hash. The G14-off hash is unchanged. Tick time before and after. | Small | all |
+| MST-P1 | **Practice match.** Human A against the Machine on a real map, day and night: a Mastodon drives a full squad in under fire, unloads, covers them, is repaired, and one is destroyed. | Small | all |
+
+**Size:** about 4.5 one-slice units by the same counting. This is my estimate, not reviewed.
 
 ## Loose ends from the package's own reviews (MCH-04)
 
@@ -282,9 +309,13 @@ The final independent review (`g14/airwing/FINAL_REVIEW_M5.md`) passed every art
 | 15 | HAV-04 | What do the three vehicles cost, which stage unlocks each, where is each built, and how many infantry does the Heavy VTOL seat? | None. A proposal goes to the owner first, with at least 16 seats. |
 | 16 | HAV-06 | The Heavy VTOL carries no vehicles; the current VTOL Dropship carries 3. Does the current one stay buildable for vehicles once the Heavy VTOL is unlocked? | **ANSWERED by the owner, 2026-12-22, for now:** "keep both.... for now". Both can be built, and existing Dropships are not converted. Ask again before the current one is ever retired. |
 | 17 | Order | When does slice H1 run? | After A1, since it needs nothing from the later slices. |
+| 18 | MST-00 | Does the owner hold the rights to the picture the Mastodon was modelled from? | None. Its model and art stay out of the repo and the game until the owner confirms. |
+| 19 | MST-03 | What does the Mastodon cost, which stage unlocks it, where is it built, how many troops does it seat, and is the proposed job right? | None. A proposal goes to the owner first. |
+| 20 | MST-05 | The approved cargo clip loads two crates. Does the Mastodon carry supplies in the game as well as troops? | Troops only. The clip is kept, unused, until the owner says. |
+| 21 | Order | When does slice H2 run? | After H1. |
 
 ## Not in this document yet
 
 Stages 1-6 and 11-13 for each faction, the UNDERSTRIKE stage bands, the maglev gate move, modular tech and retrofit for the other factions, the mod SDK and content pipeline, the remaining Forge engines and the XENOGENESIS capabilities. They are G14 by the sources above and need their own scoping pass before G14 starts.
 
-[Development roadmap](ROADMAP.md) · [G13 scope](G13_SCOPE.md) · [G13.1 scope](G13_1_SCOPE.md) · [Machine units package index](g14/machine/HANDOFF.md) · [Air wing package index](g14/airwing/HANDOFF.md) · [Heavy VTOL notes](g14/vehicles/heavy_vtol/README.md)
+[Development roadmap](ROADMAP.md) · [G13 scope](G13_SCOPE.md) · [G13.1 scope](G13_1_SCOPE.md) · [Machine units package index](g14/machine/HANDOFF.md) · [Air wing package index](g14/airwing/HANDOFF.md) · [Heavy VTOL notes](g14/vehicles/heavy_vtol/README.md) · [Mastodon design](g14/vehicles/mastodon/DESIGN.md)
