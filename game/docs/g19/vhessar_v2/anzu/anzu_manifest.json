@@ -1,0 +1,428 @@
+{
+  "contact": "anzu_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_anzu.gd",
+  "icon": "anzu_icon.png",
+  "name": "Anzu",
+  "previews": [
+    {
+      "file": "preview/perch.gif",
+      "sets": [
+        "perch"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/takeoff.gif",
+      "sets": [
+        "takeoff"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/fly.gif",
+      "sets": [
+        "fly"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/land.gif",
+      "sets": [
+        "land"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/dive_strike.gif",
+      "sets": [
+        "dive_strike"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/grapple.gif",
+      "sets": [
+        "grapple"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/storm_shriek.gif",
+      "sets": [
+        "storm_shriek"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/wing_shield.gif",
+      "sets": [
+        "wing_shield"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/feral.gif",
+      "sets": [
+        "feral"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "perch"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "perch",
+        "takeoff",
+        "fly",
+        "land",
+        "dive_strike",
+        "grapple",
+        "storm_shriek",
+        "wing_shield",
+        "feral",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        140,
+        132
+      ],
+      "file": "anzu_perch.png",
+      "fps": 4,
+      "frames": [
+        "perch_0",
+        "perch_1",
+        "perch_2",
+        "perch_3"
+      ],
+      "hd": "anzu_perch@2x.png",
+      "hd_mask": "anzu_perch@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "anzu_perch_mask.png",
+      "pivot": [
+        70,
+        103
+      ],
+      "root_motion_m": [],
+      "set": "perch"
+    },
+    {
+      "cell": [
+        140,
+        132
+      ],
+      "file": "anzu_takeoff.png",
+      "fps": 9,
+      "frames": [
+        "takeoff_0",
+        "takeoff_1",
+        "takeoff_2",
+        "takeoff_3",
+        "takeoff_4",
+        "takeoff_5"
+      ],
+      "hd": "anzu_takeoff@2x.png",
+      "hd_mask": "anzu_takeoff@2x_mask.png",
+      "hold_last": true,
+      "kind": "move",
+      "loop": false,
+      "mask": "anzu_takeoff_mask.png",
+      "pivot": [
+        70,
+        103
+      ],
+      "root_motion_m": [],
+      "set": "takeoff"
+    },
+    {
+      "cell": [
+        140,
+        132
+      ],
+      "file": "anzu_fly.png",
+      "fps": 10,
+      "frames": [
+        "fly_0",
+        "fly_1",
+        "fly_2",
+        "fly_3",
+        "fly_4",
+        "fly_5",
+        "fly_6",
+        "fly_7"
+      ],
+      "hd": "anzu_fly@2x.png",
+      "hd_mask": "anzu_fly@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "anzu_fly_mask.png",
+      "pivot": [
+        70,
+        103
+      ],
+      "root_motion_m": [],
+      "set": "fly"
+    },
+    {
+      "cell": [
+        140,
+        132
+      ],
+      "file": "anzu_land.png",
+      "fps": 9,
+      "frames": [
+        "land_0",
+        "land_1",
+        "land_2",
+        "land_3",
+        "land_4",
+        "land_5"
+      ],
+      "hd": "anzu_land@2x.png",
+      "hd_mask": "anzu_land@2x_mask.png",
+      "hold_last": true,
+      "kind": "move",
+      "loop": false,
+      "mask": "anzu_land_mask.png",
+      "pivot": [
+        70,
+        103
+      ],
+      "root_motion_m": [],
+      "set": "land"
+    },
+    {
+      "cell": [
+        140,
+        132
+      ],
+      "file": "anzu_dive_strike.png",
+      "fps": 10,
+      "frames": [
+        "dive_strike_0",
+        "dive_strike_1",
+        "dive_strike_2",
+        "dive_strike_3",
+        "dive_strike_4",
+        "dive_strike_5"
+      ],
+      "hd": "anzu_dive_strike@2x.png",
+      "hd_mask": "anzu_dive_strike@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "anzu_dive_strike_mask.png",
+      "pivot": [
+        70,
+        103
+      ],
+      "root_motion_m": [],
+      "set": "dive_strike"
+    },
+    {
+      "cell": [
+        140,
+        132
+      ],
+      "file": "anzu_grapple.png",
+      "fps": 9,
+      "frames": [
+        "grapple_0",
+        "grapple_1",
+        "grapple_2",
+        "grapple_3",
+        "grapple_4",
+        "grapple_5"
+      ],
+      "hd": "anzu_grapple@2x.png",
+      "hd_mask": "anzu_grapple@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "anzu_grapple_mask.png",
+      "pivot": [
+        70,
+        103
+      ],
+      "root_motion_m": [],
+      "set": "grapple"
+    },
+    {
+      "cell": [
+        140,
+        132
+      ],
+      "file": "anzu_storm_shriek.png",
+      "fps": 8,
+      "frames": [
+        "storm_shriek_0",
+        "storm_shriek_1",
+        "storm_shriek_2",
+        "storm_shriek_3",
+        "storm_shriek_4",
+        "storm_shriek_5"
+      ],
+      "hd": "anzu_storm_shriek@2x.png",
+      "hd_mask": "anzu_storm_shriek@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "anzu_storm_shriek_mask.png",
+      "pivot": [
+        70,
+        103
+      ],
+      "root_motion_m": [],
+      "set": "storm_shriek"
+    },
+    {
+      "cell": [
+        140,
+        132
+      ],
+      "file": "anzu_wing_shield.png",
+      "fps": 7,
+      "frames": [
+        "wing_shield_0",
+        "wing_shield_1",
+        "wing_shield_2",
+        "wing_shield_3"
+      ],
+      "hd": "anzu_wing_shield@2x.png",
+      "hd_mask": "anzu_wing_shield@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "anzu_wing_shield_mask.png",
+      "pivot": [
+        70,
+        103
+      ],
+      "root_motion_m": [],
+      "set": "wing_shield"
+    },
+    {
+      "cell": [
+        140,
+        132
+      ],
+      "file": "anzu_feral.png",
+      "fps": 10,
+      "frames": [
+        "feral_0",
+        "feral_1",
+        "feral_2",
+        "feral_3",
+        "feral_4",
+        "feral_5"
+      ],
+      "hd": "anzu_feral@2x.png",
+      "hd_mask": "anzu_feral@2x_mask.png",
+      "hold_last": false,
+      "kind": "feral",
+      "loop": true,
+      "mask": "anzu_feral_mask.png",
+      "pivot": [
+        70,
+        103
+      ],
+      "root_motion_m": [],
+      "set": "feral"
+    },
+    {
+      "cell": [
+        140,
+        132
+      ],
+      "file": "anzu_death.png",
+      "fps": 7,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "anzu_death@2x.png",
+      "hd_mask": "anzu_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "anzu_death_mask.png",
+      "pivot": [
+        70,
+        103
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 5.2,
+  "unit": "anzu",
+  "version": "v2"
+}

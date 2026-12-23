@@ -1,0 +1,392 @@
+{
+  "unit": "behemoth",
+  "name": "Behemoth",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "behemoth_idle.png",
+      "hd": "behemoth_idle@2x.png",
+      "mask": "behemoth_idle_mask.png",
+      "mask_hd": "behemoth_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        259,
+        176
+      ],
+      "pivot": [
+        115,
+        115
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    {
+      "set": "march",
+      "kind": "move",
+      "file": "behemoth_march.png",
+      "hd": "behemoth_march@2x.png",
+      "mask": "behemoth_march_mask.png",
+      "mask_hd": "behemoth_march_mask@2x.png",
+      "frames": [
+        "march_0",
+        "march_1",
+        "march_2",
+        "march_3",
+        "march_4",
+        "march_5",
+        "march_6",
+        "march_7"
+      ],
+      "cell": [
+        260,
+        178
+      ],
+      "pivot": [
+        115,
+        117
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "gore",
+      "kind": "attack",
+      "file": "behemoth_gore.png",
+      "hd": "behemoth_gore@2x.png",
+      "mask": "behemoth_gore_mask.png",
+      "mask_hd": "behemoth_gore_mask@2x.png",
+      "frames": [
+        "gore_0",
+        "gore_1",
+        "gore_2",
+        "gore_3",
+        "gore_4",
+        "gore_5"
+      ],
+      "cell": [
+        313,
+        183
+      ],
+      "pivot": [
+        144,
+        116
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "barrage",
+      "kind": "attack",
+      "file": "behemoth_barrage.png",
+      "hd": "behemoth_barrage@2x.png",
+      "mask": "behemoth_barrage_mask.png",
+      "mask_hd": "behemoth_barrage_mask@2x.png",
+      "frames": [
+        "barrage_0",
+        "barrage_1",
+        "barrage_2",
+        "barrage_3",
+        "barrage_4",
+        "barrage_5",
+        "barrage_6",
+        "barrage_7"
+      ],
+      "cell": [
+        376,
+        243
+      ],
+      "pivot": [
+        165,
+        163
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "trample",
+      "kind": "attack",
+      "file": "behemoth_trample.png",
+      "hd": "behemoth_trample@2x.png",
+      "mask": "behemoth_trample_mask.png",
+      "mask_hd": "behemoth_trample_mask@2x.png",
+      "frames": [
+        "trample_0",
+        "trample_1",
+        "trample_2",
+        "trample_3",
+        "trample_4",
+        "trample_5"
+      ],
+      "cell": [
+        279,
+        181
+      ],
+      "pivot": [
+        123,
+        118
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "brace",
+      "kind": "defense",
+      "file": "behemoth_brace.png",
+      "hd": "behemoth_brace@2x.png",
+      "mask": "behemoth_brace_mask.png",
+      "mask_hd": "behemoth_brace_mask@2x.png",
+      "frames": [
+        "brace_0",
+        "brace_1",
+        "brace_2",
+        "brace_3"
+      ],
+      "cell": [
+        251,
+        168
+      ],
+      "pivot": [
+        115,
+        108
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    {
+      "set": "quake",
+      "kind": "signature",
+      "file": "behemoth_quake.png",
+      "hd": "behemoth_quake@2x.png",
+      "mask": "behemoth_quake_mask.png",
+      "mask_hd": "behemoth_quake_mask@2x.png",
+      "frames": [
+        "quake_0",
+        "quake_1",
+        "quake_2",
+        "quake_3",
+        "quake_4",
+        "quake_5"
+      ],
+      "cell": [
+        353,
+        208
+      ],
+      "pivot": [
+        169,
+        124
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "behemoth_death.png",
+      "hd": "behemoth_death@2x.png",
+      "mask": "behemoth_death_mask.png",
+      "mask_hd": "behemoth_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        258,
+        175
+      ],
+      "pivot": [
+        115,
+        115
+      ],
+      "fps": 5,
+      "loop": false
+    }
+  ],
+  "icon": "behemoth_icon.png",
+  "contact": "behemoth_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/march.gif",
+      "sets": [
+        "march"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/gore.gif",
+      "sets": [
+        "gore"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/barrage.gif",
+      "sets": [
+        "barrage"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/trample.gif",
+      "sets": [
+        "trample"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/brace.gif",
+      "sets": [
+        "brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/quake.gif",
+      "sets": [
+        "quake"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "march",
+        "gore",
+        "barrage",
+        "trample",
+        "brace",
+        "quake",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/gore_kill.gif",
+      "sets": [
+        "gore"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/mbt.png + wrecks/mbt_wreck.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/barrage_kill.gif",
+      "sets": [
+        "barrage"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/trample_kill.gif",
+      "sets": [
+        "trample"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/quake_kill.gif",
+      "sets": [
+        "quake"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/buildings/b_bunker_built.png + wrecks/rubble_2.png (game source, g71 branch)",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "behemoth_concept.png",
+  "soldier": {
+    "file": "behemoth_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

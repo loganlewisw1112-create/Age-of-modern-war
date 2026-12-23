@@ -1,0 +1,1215 @@
+{
+ "_meta": "G18 Vhessar v2 (owner approved all 22 concept sheets 2026-12-10 15:59). Same slots and set ids as v1 (game contract); looks per docs/g19/vhessar_v2/SPEC_v2.md and the approved sheets. Each set: [min frames, kind]. Kinds idle, move, attack, defense, signature, death; beasts + feral; vehicles + disrupted. size_m = v2 standing crown height (infantry: meta body_top of the neutral pose) or largest body extent (beasts/vehicles, meta). NO horns; machines: no legs, no boxes, no single eye. M8 (owner go 2026-12-11 03:07): the 4 hovering machines are scratched and replaced by 4 legged AI mechs (ai_trooper, ai_ravager, ai_stalker, ai_ziggurat; legs allowed again for these) plus the 5-unit Viper special-forces caste (horns field 4 = Viper caste rank, NO horns).",
+ "hierarch": {
+  "name": "Hierarch",
+  "group": "infantry",
+  "caste": "Hierarch",
+  "horns": 3,
+  "size_m": 3.3,
+  "brief": "Hero-commander, 8 ft, heavily muscular, dark lapis-black robe with gold trim and gold vambraces. Beam lance (gold crescent head, seed crystal). Melammu aura buffs nearby castes.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "lance_beam": [
+    6,
+    "attack"
+   ],
+   "melammu_aura": [
+    8,
+    "signature"
+   ],
+   "guard": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 2.45
+ },
+ "exalted": {
+  "name": "Exalted",
+  "group": "infantry",
+  "caste": "Hierarch",
+  "horns": 3,
+  "size_m": 3.29,
+  "brief": "Elite bodyguard of the Hierarch and its stand-in for the Duel ritual. 8 ft, the most muscular, dark robe hitched up for fighting, gold breastplate, a long two-handed khopesh-glaive (sickle blade). Duel challenge: plants the glaive, raises a fist, a ring of seed light marks the duel circle.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "glaive_strike": [
+    6,
+    "attack"
+   ],
+   "duel_challenge": [
+    8,
+    "signature"
+   ],
+   "parry": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 2.4
+ },
+ "oracle_speaker": {
+  "name": "Oracle-speaker",
+  "group": "infantry",
+  "caste": "Hierarch",
+  "horns": 3,
+  "size_m": 3.27,
+  "brief": "Hierarch who speaks with the Oracle AI. Dark hooded robe, gold slit-mask over the eyes, two orbiting rings of gold script light around its raised hand. Script bolt attack; AI link signature (rings expand and a gold link line reaches a nearby machine, boosting it); veil defense (a dome of script).",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "script_bolt": [
+    6,
+    "attack"
+   ],
+   "ai_link": [
+    8,
+    "signature"
+   ],
+   "veil": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 2.4
+ },
+ "fang": {
+  "name": "Fang",
+  "group": "infantry",
+  "caste": "Ritual soldier",
+  "horns": 2,
+  "size_m": 2.68,
+  "brief": "Ritual soldier caste warrior for boarding and Duels. 7.4 ft, muscular, dark short robe/kilt with bone trim, lapis scale armour, a glaive. Board leap: crouches and leaps forward high, glaive overhead, lands in a slam with a seed shockwave.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "glaive_combo": [
+    6,
+    "attack"
+   ],
+   "board_leap": [
+    8,
+    "signature"
+   ],
+   "brace": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 2.25
+ },
+ "spinecaster": {
+  "name": "Spinecaster",
+  "group": "infantry",
+  "caste": "Ritual soldier",
+  "horns": 2,
+  "size_m": 2.77,
+  "brief": "Ranged ritual soldier. Dark robe, a bone-and-gold spine-launcher gauntlet on the right forearm that fires glowing energy spines. Barrage: plants feet, fires a fan of spines into the sky.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "spine_volley": [
+    6,
+    "attack"
+   ],
+   "spine_barrage": [
+    8,
+    "signature"
+   ],
+   "kneel_cover": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 2.2
+ },
+ "bulwark": {
+  "name": "Bulwark",
+  "group": "infantry",
+  "caste": "Ritual soldier",
+  "horns": 2,
+  "size_m": 3.0,
+  "brief": "Heavy ritual soldier, the bulkiest Vhessar (musc 1.3). Tall stepped ziggurat tower-shield of lapis and gold on the left arm, short heavy blade. Wall plant: slams the shield into the ground, it unfolds wider and a seed-light barrier rises from its edge.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "shield_bash": [
+    6,
+    "attack"
+   ],
+   "wall_plant": [
+    6,
+    "signature"
+   ],
+   "block": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 2.35
+ },
+ "planter": {
+  "name": "Planter",
+  "group": "infantry",
+  "caste": "Planter",
+  "horns": 1,
+  "size_m": 2.85,
+  "brief": "Priest caste. Dark robe under a shed-hide cloak (bone-grey). Holds the Mesopotamian bucket (left, hanging) and cone (right, raised). Plant seed signature = the bucket-and-cone pose: cone raised, dipped, pressed to the ground; a seed sprouts and an emerald ring of seed ground spreads (a beachhead seed).",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "cone_strike": [
+    6,
+    "attack"
+   ],
+   "plant_seed": [
+    8,
+    "signature"
+   ],
+   "shroud": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 2.05
+ },
+ "mender": {
+  "name": "Mender",
+  "group": "infantry",
+  "caste": "Planter",
+  "horns": 1,
+  "size_m": 2.84,
+  "brief": "Priest caste healer. Dark robe, hide cloak, a long staff tipped with a living seed pod. Sap lash attack (green whip of sap). Relink signature: a seed-light tether from the pod reconnects a beast or caste to the network (drawn as a long emerald tether into the distance and a pulse travelling along it). Regrow defense: kneels, its own skin glows and knits.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "sap_lash": [
+    6,
+    "attack"
+   ],
+   "relink": [
+    8,
+    "signature"
+   ],
+   "regrow": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 2.05
+ },
+ "thorn_warden": {
+  "name": "Thorn-warden",
+  "group": "infantry",
+  "caste": "Planter",
+  "horns": 1,
+  "size_m": 2.91,
+  "brief": "Planter guard of beachheads. Dark robe, bark-bone armour, a thorned flail. Thorn wall signature: stamps, a row of seed-grown thorn spikes bursts out of the ground in front of it. Root guard defense: roots wrap its legs and it hunkers.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "thorn_lash": [
+    6,
+    "attack"
+   ],
+   "thorn_wall": [
+    8,
+    "signature"
+   ],
+   "root_guard": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 2.1
+ },
+ "thrall": {
+  "name": "Thrall",
+  "group": "infantry",
+  "caste": "Thrall",
+  "horns": 0,
+  "size_m": 2.3,
+  "brief": "Lower-caste labourer, 6 ft, hunched (hunch 0.6), still strong and thick-armed, dark umber wraps, carries a heavy stone-and-bone mattock and a basket on its back. Builds and harvests. Build signature: hammers, a small stepped stone block rises with seed light.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "tool_swing": [
+    6,
+    "attack"
+   ],
+   "build": [
+    8,
+    "signature"
+   ],
+   "cower": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 1.85
+ },
+ "levy": {
+  "name": "Levy",
+  "group": "infantry",
+  "caste": "Thrall",
+  "horns": 0,
+  "size_m": 2.29,
+  "brief": "Cheap swarm infantry, the caste most likely to defect. 6 ft, lean-muscular, dark umber wraps, a bone-tipped spear and a small hide buckler. Swarm rush signature: sprints low with the spear leveled, shrieking.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "run": [
+    8,
+    "move"
+   ],
+   "spear_jab": [
+    6,
+    "attack"
+   ],
+   "swarm_rush": [
+    6,
+    "signature"
+   ],
+   "huddle": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 1.9
+ },
+ "saboteur": {
+  "name": "Saboteur",
+  "group": "infantry",
+  "caste": "Thrall",
+  "horns": 0,
+  "size_m": 2.27,
+  "brief": "Thrall saboteur. Dark hooded wraps, low sneaking gait, curved bone knife, satchel of seed charges. Plant charge signature: kneels, sets a glowing seed charge, backs away, it bursts in an emerald blast. Crouch hide: crouches and its skin dims (camouflage).",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "sneak": [
+    8,
+    "move"
+   ],
+   "knife": [
+    6,
+    "attack"
+   ],
+   "plant_charge": [
+    8,
+    "signature"
+   ],
+   "crouch_hide": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 1.85
+ },
+ "mushhushshu": {
+  "name": "Mushhushshu",
+  "group": "beast",
+  "size_m": 6.7,
+  "brief": "Hunter-killer serpent-dragon of the Ishtar Gate: long horned serpent head on a long scaled neck, lion forelegs, raptor (bird) hind legs, stinger tail, lapis-blue scales with gold horns and a gold collar, emerald seed veins. Gate pounce: long leap onto a lone unit and pins it.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "prowl": [
+    8,
+    "move"
+   ],
+   "bite": [
+    6,
+    "attack"
+   ],
+   "venom_tail": [
+    6,
+    "attack"
+   ],
+   "gate_pounce": [
+    8,
+    "signature"
+   ],
+   "coil_guard": [
+    4,
+    "defense"
+   ],
+   "feral": [
+    6,
+    "feral"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 6.0
+ },
+ "shedu": {
+  "name": "Shedu",
+  "group": "beast",
+  "size_m": 12.2,
+  "brief": "Lamassu: massive armoured bull, stone feather wings, blank bone face mask with one seed sigil, braided beard, Mesopotamian horned crown with three horn bands, forward bull horns, gold hoof rings, glowing seed hoof-prints. Gate-breaker charge.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "gore": [
+    6,
+    "attack"
+   ],
+   "gate_breaker_charge": [
+    8,
+    "signature"
+   ],
+   "wing_brace": [
+    4,
+    "defense"
+   ],
+   "feral": [
+    6,
+    "feral"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 7.0
+ },
+ "ugallu": {
+  "name": "Ugallu",
+  "group": "beast",
+  "size_m": 4.0,
+  "brief": "Lion-demon pack beast: lion head with a ruffed bone-white mane on a lean upright digitigrade body with clawed hands, blue-grey scale with bone fur, seed veins. Released in packs (drawn as one beast). Storm howl signature (head back, sonic rings). Pack leap attack.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "run": [
+    8,
+    "move"
+   ],
+   "claw": [
+    6,
+    "attack"
+   ],
+   "pack_leap": [
+    6,
+    "attack"
+   ],
+   "storm_howl": [
+    6,
+    "signature"
+   ],
+   "crouch": [
+    4,
+    "defense"
+   ],
+   "feral": [
+    6,
+    "feral"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 2.3
+ },
+ "anzu": {
+  "name": "Anzu",
+  "group": "beast",
+  "size_m": 5.2,
+  "brief": "Lion-headed eagle, the only living flyer: eagle body and great wings (wingspan ~8 m), lion head, gold-edged feathers with emerald seed veins. Perches on the ground when idle. Storm shriek signature = sonic cone that stuns aircraft sensors.",
+  "sets": {
+   "perch": [
+    4,
+    "idle"
+   ],
+   "takeoff": [
+    6,
+    "move"
+   ],
+   "fly": [
+    8,
+    "move"
+   ],
+   "land": [
+    6,
+    "move"
+   ],
+   "dive_strike": [
+    6,
+    "attack"
+   ],
+   "grapple": [
+    6,
+    "attack"
+   ],
+   "storm_shriek": [
+    6,
+    "signature"
+   ],
+   "wing_shield": [
+    4,
+    "defense"
+   ],
+   "feral": [
+    6,
+    "feral"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 5.0
+ },
+ "bashmu": {
+  "name": "Bashmu",
+  "group": "beast",
+  "size_m": 11.9,
+  "brief": "Siege-burrower: thick horned serpent ~12 m, drill-shaped bony snout, stubby digging forelimbs, ridged dorsal armour, seed glow along the spine. Undermine: burrows (dirt spray), travels underground (only a moving dirt ridge shows), bursts out under a bunker or behind walls. Coil crush and venom bite attacks.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "slither": [
+    8,
+    "move"
+   ],
+   "burrow": [
+    6,
+    "move"
+   ],
+   "tunnel": [
+    4,
+    "move"
+   ],
+   "coil_crush": [
+    6,
+    "attack"
+   ],
+   "venom_bite": [
+    6,
+    "attack"
+   ],
+   "burst_out": [
+    8,
+    "signature"
+   ],
+   "armor_curl": [
+    4,
+    "defense"
+   ],
+   "feral": [
+    6,
+    "feral"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  },
+  "v1_size_m": 12.0
+ },
+ "ai_trooper": {
+  "name": "Lattice Trooper (AI war-android)",
+  "group": "infantry",
+  "caste": "AI machine",
+  "horns": null,
+  "size_m": 3.3,
+  "brief": "Tall Vhessar-built combat android fielded in squads. Military mech style: armour panels, rivets, carved serpent sigils, glowing green runes. Android head with a multi-lens sensor-array face (never one eye). Armoured crystal-lattice core in the chest, glimpsed through vents. Future assault rifle.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "rifle_burst": [
+    6,
+    "attack"
+   ],
+   "overdrive_volley": [
+    8,
+    "signature"
+   ],
+   "cover_brace": [
+    4,
+    "defense"
+   ],
+   "disrupted": [
+    6,
+    "disrupted"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "ai_ravager": {
+  "name": "Ravager (AI brute)",
+  "group": "vehicle",
+  "size_m": 6.0,
+  "brief": "Monster-like assault brute about 6 m tall, knuckle-walking but moving like a monster, not an ape. Energised pulsing fists that pound and smash; leap attacks; very agile; heavily armoured. Shoulder missile racks and back artillery pods pop out to fire. Signature: fists shift into blades and it sweeps them 180 degrees around itself.",
+  "sets": {
+   "idle": [
+    6,
+    "idle"
+   ],
+   "move": [
+    8,
+    "move"
+   ],
+   "fist_smash": [
+    6,
+    "attack"
+   ],
+   "leap_slam": [
+    8,
+    "attack"
+   ],
+   "missile_artillery": [
+    8,
+    "attack"
+   ],
+   "blade_sweep": [
+    8,
+    "signature"
+   ],
+   "brace": [
+    4,
+    "defense"
+   ],
+   "disrupted": [
+    6,
+    "disrupted"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "ai_stalker": {
+  "name": "Fang Stalker (AI spider mech)",
+  "group": "vehicle",
+  "size_m": 5.0,
+  "brief": "Medium spider hunter about 5 m across on 8 bladed legs. Gatling plasma turret on its head beside the sensor array; sprays on approach. Terrifying beast-like melee: skitters, pounces, impales with its front legs and tears with fanged mandibles.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "skitter": [
+    8,
+    "move"
+   ],
+   "gatling_burst": [
+    6,
+    "attack"
+   ],
+   "mandible_tear": [
+    6,
+    "attack"
+   ],
+   "pounce_impale": [
+    8,
+    "signature"
+   ],
+   "rear_guard": [
+    4,
+    "defense"
+   ],
+   "disrupted": [
+    6,
+    "disrupted"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "ai_ziggurat": {
+  "name": "Ushumgal War-Titan (AI mega mech)",
+  "group": "vehicle",
+  "size_m": 22.0,
+  "brief": "Serpent war-titan (r3, owner ZQ0-ZQ5): long, low armoured predator body in a lizard sprawl on 4 massive, heavily armoured legs, head low and forward; armoured cobra-hood head with an android sensor-array face (never one eye); heavy armoured tail used as a brace. Riding deck on the back: 4 Vhessar saddles in a row for a squad of up to 4 Viper warriors, reins from the front rider to the head. 10 m heavy plasma cannon on the right side of the deck, missile cells in the flank plates, side plasma turrets (point defense). Melee: jaw crush lunge and rearing claw stomp. Artillery mode plants the legs and tail. Mobile field command centre (sensor band, mast array). Belly garrison bay for 5 Vhessar warriors kept exactly as r2 (garrison_hatch: hull kneels, keel ramp drops, 5 warriors file out). rider_dismount: kneels, the 4 back riders climb down and back up. Military AI-machine finish: armour panels, rivets, carved serpent sigils, glowing runes, armoured lattice core glimpsed.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "plasma_cannon": [
+    6,
+    "attack"
+   ],
+   "missile_battery": [
+    6,
+    "attack"
+   ],
+   "jaw_crush": [
+    6,
+    "attack"
+   ],
+   "claw_stomp": [
+    8,
+    "attack"
+   ],
+   "siege_deploy": [
+    8,
+    "signature"
+   ],
+   "artillery_fire": [
+    6,
+    "attack"
+   ],
+   "undeploy": [
+    6,
+    "move"
+   ],
+   "garrison_hatch": [
+    6,
+    "signature"
+   ],
+   "rider_dismount": [
+    6,
+    "signature"
+   ],
+   "point_defense": [
+    4,
+    "defense"
+   ],
+   "disrupted": [
+    6,
+    "disrupted"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "viper_tactician": {
+  "name": "Viper Tactician",
+  "group": "infantry",
+  "caste": "Viper (special forces)",
+  "horns": 4,
+  "size_m": 3.0,
+  "brief": "Viper special-forces caste: rune-etched black-green power armour with ornate bronze war-guard finish, hunter camo cloak and bone blades; caste mark is the armoured blade-hood (no horns). Tactical warrior: plasma carbine, forearm bone blade, grenades, plus a bone blade for close kills.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "carbine_burst": [
+    6,
+    "attack"
+   ],
+   "blade_strike": [
+    6,
+    "attack"
+   ],
+   "grenade_lunge": [
+    8,
+    "signature"
+   ],
+   "cover": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "viper_marksman": {
+  "name": "Viper Marksman",
+  "group": "infantry",
+  "caste": "Viper (special forces)",
+  "horns": 4,
+  "size_m": 2.95,
+  "brief": "Viper special-forces caste: rune-etched black-green power armour with ornate bronze war-guard finish, hunter camo cloak and bone blades; caste mark is the armoured blade-hood (no horns). Long-range warrior: rail-plasma sniper rifle, camo cloak, bone blade.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "rail_shot": [
+    6,
+    "attack"
+   ],
+   "blade_strike": [
+    6,
+    "attack"
+   ],
+   "overwatch_shot": [
+    8,
+    "signature"
+   ],
+   "cloak_crouch": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "viper_heavy": {
+  "name": "Viper Heavy",
+  "group": "infantry",
+  "caste": "Viper (special forces)",
+  "horns": 4,
+  "size_m": 3.1,
+  "brief": "Viper special-forces caste: rune-etched black-green power armour with ornate bronze war-guard finish, hunter camo cloak and bone blades; caste mark is the armoured blade-hood (no horns). Heavy-firepower warrior: rotary plasma cannon, shoulder missile pod, bone glaive.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "rotary_plasma": [
+    6,
+    "attack"
+   ],
+   "glaive_strike": [
+    6,
+    "attack"
+   ],
+   "missile_pod": [
+    8,
+    "signature"
+   ],
+   "brace": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "viper_shade": {
+  "name": "Viper Shade",
+  "group": "infantry",
+  "caste": "Viper (special forces)",
+  "horns": 4,
+  "size_m": 2.9,
+  "brief": "Viper special-forces caste: rune-etched black-green power armour with ornate bronze war-guard finish, hunter camo cloak and bone blades; caste mark is the armoured blade-hood (no horns). Agile assassin for deep infiltration and exfiltration: suppressed needle pistol, twin bone blades, stealth cloak, grapple line.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "sneak": [
+    8,
+    "move"
+   ],
+   "needle_shot": [
+    6,
+    "attack"
+   ],
+   "blade_flurry": [
+    6,
+    "attack"
+   ],
+   "shadow_strike": [
+    8,
+    "signature"
+   ],
+   "grapple_exfil": [
+    8,
+    "move"
+   ],
+   "evade": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "viper_breacher": {
+  "name": "Viper Breacher",
+  "group": "infantry",
+  "caste": "Viper (special forces)",
+  "horns": 4,
+  "size_m": 3.0,
+  "brief": "Viper special-forces caste: rune-etched black-green power armour with ornate bronze war-guard finish, hunter camo cloak and bone blades; caste mark is the armoured blade-hood (no horns). Assault warrior: plasma shotgun, breaching charges, bone glaive.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "shotgun_blast": [
+    6,
+    "attack"
+   ],
+   "glaive_strike": [
+    6,
+    "attack"
+   ],
+   "breach_charge": [
+    8,
+    "signature"
+   ],
+   "glaive_guard": [
+    4,
+    "defense"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "_scratched": {
+  "ummu": {
+   "name": "Ummu",
+   "group": "beast",
+   "size_m": 16.9,
+   "brief": "Brood-mother (Tiamat, 'Ummu-Hubur who formed all things'): huge slow bloated serpentine body on short legs, rows of glowing egg-sacs along the flanks, crown of tiered horns. Hatch signature: sacs pulse and burst, Ugallu hatchlings spill out. Protective curl defense.",
+   "sets": {
+    "idle": [
+     4,
+     "idle"
+    ],
+    "crawl": [
+     8,
+     "move"
+    ],
+    "bite": [
+     6,
+     "attack"
+    ],
+    "hatch": [
+     8,
+     "signature"
+    ],
+    "protective_curl": [
+     4,
+     "defense"
+    ],
+    "feral": [
+     6,
+     "feral"
+    ],
+    "death": [
+     8,
+     "death"
+    ]
+   },
+   "v1_size_m": 16.0
+  },
+  "lancer_v3_hover": {
+   "name": "Lancer",
+   "group": "vehicle",
+   "size_m": 12.6,
+   "brief": "Main battle unit: hover heavy-assault platform, stepped ziggurat-tech hull (bone ceramic, lapis, gold), horn-crescent prow, one long beam lance along the spine. Oracle slit, script rings. Overcharge lance signature: rings collapse into the lance, a huge beam.",
+   "sets": {
+    "idle": [
+     4,
+     "idle"
+    ],
+    "move": [
+     8,
+     "move"
+    ],
+    "beam_fire": [
+     6,
+     "attack"
+    ],
+    "overcharge_lance": [
+     8,
+     "signature"
+    ],
+    "shield_tilt": [
+     4,
+     "defense"
+    ],
+    "disrupted": [
+     6,
+     "disrupted"
+    ],
+    "death": [
+     6,
+     "death"
+    ]
+   },
+   "v1_size_m": 8.0
+  },
+  "throne_sled_v3_hover": {
+   "name": "Throne Sled",
+   "group": "vehicle",
+   "size_m": 7.1,
+   "brief": "Hovering command dais (stepped ziggurat platform) carrying a seated Hierarch (built with K.biped, seated) under a gold sun-disc canopy. Aura buff; sun-disc beam attack; ritual stage signature: the dais unfolds into a ring arena for Duel and Board.",
+   "sets": {
+    "idle": [
+     4,
+     "idle"
+    ],
+    "move": [
+     8,
+     "move"
+    ],
+    "sun_disc": [
+     6,
+     "attack"
+    ],
+    "ritual_stage": [
+     8,
+     "signature"
+    ],
+    "aura_ward": [
+     4,
+     "defense"
+    ],
+    "disrupted": [
+     6,
+     "disrupted"
+    ],
+    "death": [
+     6,
+     "death"
+    ]
+   },
+   "v1_size_m": 6.0
+  },
+  "sentinel_obelisk_v3_hover": {
+   "name": "Sentinel Obelisk",
+   "group": "vehicle",
+   "size_m": 5.6,
+   "brief": "AI-run mobile anti-air / anti-orbital defence: a floating stepped obelisk (ceramic, lapis, gold capstone) with an Oracle slit and script rings. Plant signature: it drives into the ground, anchor fins unfold, rings rise. Fires gold flak bolts upward only when planted. Uproot to move again.",
+   "sets": {
+    "idle": [
+     4,
+     "idle"
+    ],
+    "move": [
+     8,
+     "move"
+    ],
+    "plant": [
+     8,
+     "signature"
+    ],
+    "aa_fire": [
+     6,
+     "attack"
+    ],
+    "uproot": [
+     6,
+     "move"
+    ],
+    "bulwark_field": [
+     4,
+     "defense"
+    ],
+    "disrupted": [
+     6,
+     "disrupted"
+    ],
+    "death": [
+     6,
+     "death"
+    ]
+   },
+   "v1_size_m": 7.0
+  },
+  "strider_v3_hover": {
+   "name": "Strider",
+   "group": "vehicle",
+   "size_m": 7.3,
+   "brief": "Unmanned Oracle-AI skirmish walker: stepped hull, horn-crescent prow, gold slit, orbiting script rings, four floating segmented blade-legs linked by light, two scythe blades.",
+   "sets": {
+    "idle": [
+     4,
+     "idle"
+    ],
+    "stride": [
+     8,
+     "move"
+    ],
+    "blade_cut": [
+     6,
+     "attack"
+    ],
+    "pulse_lance": [
+     6,
+     "attack"
+    ],
+    "phase_dash": [
+     6,
+     "signature"
+    ],
+    "light_guard": [
+     4,
+     "defense"
+    ],
+    "disrupted": [
+     6,
+     "disrupted"
+    ],
+    "death": [
+     6,
+     "death"
+    ]
+   },
+   "v1_size_m": 5.0
+  }
+ }
+}

@@ -1,0 +1,268 @@
+{
+  "unit": "sower",
+  "name": "Sower",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "sower_idle.png",
+      "hd": "sower_idle@2x.png",
+      "mask": "sower_idle_mask.png",
+      "mask_hd": "sower_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        147,
+        80
+      ],
+      "pivot": [
+        70,
+        45
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "crawl",
+      "kind": "move",
+      "file": "sower_crawl.png",
+      "hd": "sower_crawl@2x.png",
+      "mask": "sower_crawl_mask.png",
+      "mask_hd": "sower_crawl_mask@2x.png",
+      "frames": [
+        "crawl_0",
+        "crawl_1",
+        "crawl_2",
+        "crawl_3",
+        "crawl_4",
+        "crawl_5",
+        "crawl_6",
+        "crawl_7"
+      ],
+      "cell": [
+        147,
+        83
+      ],
+      "pivot": [
+        70,
+        47
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "launch",
+      "kind": "attack",
+      "file": "sower_launch.png",
+      "hd": "sower_launch@2x.png",
+      "mask": "sower_launch_mask.png",
+      "mask_hd": "sower_launch_mask@2x.png",
+      "frames": [
+        "launch_0",
+        "launch_1",
+        "launch_2",
+        "launch_3",
+        "launch_4",
+        "launch_5",
+        "launch_6",
+        "launch_7"
+      ],
+      "cell": [
+        154,
+        112
+      ],
+      "pivot": [
+        70,
+        77
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "root",
+      "kind": "defense",
+      "file": "sower_root.png",
+      "hd": "sower_root@2x.png",
+      "mask": "sower_root_mask.png",
+      "mask_hd": "sower_root_mask@2x.png",
+      "frames": [
+        "root_0",
+        "root_1",
+        "root_2",
+        "root_3"
+      ],
+      "cell": [
+        146,
+        79
+      ],
+      "pivot": [
+        70,
+        44
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "seed_pod",
+      "kind": "signature",
+      "file": "sower_seed_pod.png",
+      "hd": "sower_seed_pod@2x.png",
+      "mask": "sower_seed_pod_mask.png",
+      "mask_hd": "sower_seed_pod_mask@2x.png",
+      "frames": [
+        "seed_pod_0",
+        "seed_pod_1",
+        "seed_pod_2",
+        "seed_pod_3",
+        "seed_pod_4",
+        "seed_pod_5",
+        "seed_pod_6",
+        "seed_pod_7"
+      ],
+      "cell": [
+        163,
+        126
+      ],
+      "pivot": [
+        70,
+        91
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "sower_death.png",
+      "hd": "sower_death@2x.png",
+      "mask": "sower_death_mask.png",
+      "mask_hd": "sower_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        147,
+        81
+      ],
+      "pivot": [
+        70,
+        46
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  ],
+  "icon": "sower_icon.png",
+  "contact": "sower_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/crawl.gif",
+      "sets": [
+        "crawl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/launch.gif",
+      "sets": [
+        "launch"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/root.gif",
+      "sets": [
+        "root"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/seed_pod.gif",
+      "sets": [
+        "seed_pod"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "crawl",
+        "launch",
+        "root",
+        "seed_pod",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "concept_sheet": "sower_concept.png",
+  "soldier": {
+    "file": "sower_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

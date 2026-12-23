@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+S10B_SWEEP ai_trooper idle               frames 4 cells 32 fail_cells 0 strut 0 legvis 0 bore 0 horn 0 scrhorn 0 leg_vis_min 0.56 strut_worst_reach -999.0 px
+S10B_SWEEP ai_trooper walk               frames 8 cells 64 fail_cells 2 strut 0 legvis 0 bore 0 horn 0 scrhorn 2 leg_vis_min 0.48 strut_worst_reach -999.0 px
+S10B_SWEEP ai_trooper rifle_burst        frames 6 cells 48 fail_cells 4 strut 0 legvis 0 bore 0 horn 0 scrhorn 4 leg_vis_min 0.63 strut_worst_reach -999.0 px
+S10B_SWEEP ai_trooper overdrive_volley   frames 8 cells 64 fail_cells 0 strut 0 legvis 0 bore 0 horn 0 scrhorn 0 leg_vis_min 0.57 strut_worst_reach -1.7 px
+S10B_SWEEP ai_trooper cover_brace        frames 4 cells 32 fail_cells 4 strut 0 legvis 0 bore 0 horn 0 scrhorn 4 leg_vis_min 0.60 strut_worst_reach -999.0 px
+S10B_SWEEP ai_trooper disrupted          frames 6 cells 48 fail_cells 0 strut 0 legvis 0 bore 0 horn 0 scrhorn 0 leg_vis_min 0.60 strut_worst_reach -3.2 px
+S10B_SWEEP ai_trooper death              frames 6 cells 48 fail_cells 24 strut 0 legvis 0 bore 0 horn 2 scrhorn 24 leg_vis_min 0.20 strut_worst_reach -0.1 px
+S10B_SWEEP_SUMMARY ai_trooper frames=42 cells=336 fail_cells=34 secs=47

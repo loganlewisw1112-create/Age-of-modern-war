@@ -1,0 +1,292 @@
+{
+  "unit": "vaulter",
+  "name": "Vaulter",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "vaulter_idle.png",
+      "hd": "vaulter_idle@2x.png",
+      "mask": "vaulter_idle_mask.png",
+      "mask_hd": "vaulter_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        45,
+        34
+      ],
+      "pivot": [
+        16,
+        24
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "bound",
+      "kind": "move",
+      "file": "vaulter_bound.png",
+      "hd": "vaulter_bound@2x.png",
+      "mask": "vaulter_bound_mask.png",
+      "mask_hd": "vaulter_bound_mask@2x.png",
+      "frames": [
+        "bound_0",
+        "bound_1",
+        "bound_2",
+        "bound_3",
+        "bound_4",
+        "bound_5",
+        "bound_6",
+        "bound_7"
+      ],
+      "cell": [
+        48,
+        38
+      ],
+      "pivot": [
+        16,
+        28
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "set": "drop",
+      "kind": "attack",
+      "file": "vaulter_drop.png",
+      "hd": "vaulter_drop@2x.png",
+      "mask": "vaulter_drop_mask.png",
+      "mask_hd": "vaulter_drop_mask@2x.png",
+      "frames": [
+        "drop_0",
+        "drop_1",
+        "drop_2",
+        "drop_3",
+        "drop_4",
+        "drop_5"
+      ],
+      "cell": [
+        74,
+        47
+      ],
+      "pivot": [
+        34,
+        29
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "coil",
+      "kind": "defense",
+      "file": "vaulter_coil.png",
+      "hd": "vaulter_coil@2x.png",
+      "mask": "vaulter_coil_mask.png",
+      "mask_hd": "vaulter_coil_mask@2x.png",
+      "frames": [
+        "coil_0",
+        "coil_1",
+        "coil_2",
+        "coil_3"
+      ],
+      "cell": [
+        41,
+        30
+      ],
+      "pivot": [
+        15,
+        20
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "vault",
+      "kind": "signature",
+      "file": "vaulter_vault.png",
+      "hd": "vaulter_vault@2x.png",
+      "mask": "vaulter_vault_mask.png",
+      "mask_hd": "vaulter_vault_mask@2x.png",
+      "frames": [
+        "vault_0",
+        "vault_1",
+        "vault_2",
+        "vault_3",
+        "vault_4",
+        "vault_5",
+        "vault_6",
+        "vault_7"
+      ],
+      "cell": [
+        107,
+        72
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "vaulter_death.png",
+      "hd": "vaulter_death@2x.png",
+      "mask": "vaulter_death_mask.png",
+      "mask_hd": "vaulter_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        41,
+        32
+      ],
+      "pivot": [
+        14,
+        23
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "vaulter_icon.png",
+  "contact": "vaulter_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/bound.gif",
+      "sets": [
+        "bound"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/drop.gif",
+      "sets": [
+        "drop"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/coil.gif",
+      "sets": [
+        "coil"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/vault.gif",
+      "sets": [
+        "vault"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "bound",
+        "drop",
+        "coil",
+        "vault",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/drop_kill.gif",
+      "sets": [
+        "drop"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/vault_kill.gif",
+      "sets": [
+        "vault"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "vaulter_concept.png",
+  "soldier": {
+    "file": "vaulter_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

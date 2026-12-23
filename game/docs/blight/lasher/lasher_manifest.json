@@ -1,0 +1,290 @@
+{
+  "unit": "lasher",
+  "name": "Lasher",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "lasher_idle.png",
+      "hd": "lasher_idle@2x.png",
+      "mask": "lasher_idle_mask.png",
+      "mask_hd": "lasher_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        51,
+        38
+      ],
+      "pivot": [
+        19,
+        27
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "skitter",
+      "kind": "move",
+      "file": "lasher_skitter.png",
+      "hd": "lasher_skitter@2x.png",
+      "mask": "lasher_skitter_mask.png",
+      "mask_hd": "lasher_skitter_mask@2x.png",
+      "frames": [
+        "skitter_0",
+        "skitter_1",
+        "skitter_2",
+        "skitter_3",
+        "skitter_4",
+        "skitter_5",
+        "skitter_6",
+        "skitter_7"
+      ],
+      "cell": [
+        52,
+        40
+      ],
+      "pivot": [
+        20,
+        28
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "set": "shred",
+      "kind": "attack",
+      "file": "lasher_shred.png",
+      "hd": "lasher_shred@2x.png",
+      "mask": "lasher_shred_mask.png",
+      "mask_hd": "lasher_shred_mask@2x.png",
+      "frames": [
+        "shred_0",
+        "shred_1",
+        "shred_2",
+        "shred_3",
+        "shred_4",
+        "shred_5"
+      ],
+      "cell": [
+        72,
+        45
+      ],
+      "pivot": [
+        31,
+        28
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "coil",
+      "kind": "defense",
+      "file": "lasher_coil.png",
+      "hd": "lasher_coil@2x.png",
+      "mask": "lasher_coil_mask.png",
+      "mask_hd": "lasher_coil_mask@2x.png",
+      "frames": [
+        "coil_0",
+        "coil_1",
+        "coil_2",
+        "coil_3"
+      ],
+      "cell": [
+        48,
+        36
+      ],
+      "pivot": [
+        19,
+        25
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "pounce",
+      "kind": "signature",
+      "file": "lasher_pounce.png",
+      "hd": "lasher_pounce@2x.png",
+      "mask": "lasher_pounce_mask.png",
+      "mask_hd": "lasher_pounce_mask@2x.png",
+      "frames": [
+        "pounce_0",
+        "pounce_1",
+        "pounce_2",
+        "pounce_3",
+        "pounce_4",
+        "pounce_5"
+      ],
+      "cell": [
+        99,
+        64
+      ],
+      "pivot": [
+        43,
+        42
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "lasher_death.png",
+      "hd": "lasher_death@2x.png",
+      "mask": "lasher_death_mask.png",
+      "mask_hd": "lasher_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        52,
+        39
+      ],
+      "pivot": [
+        20,
+        27
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "lasher_icon.png",
+  "contact": "lasher_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/skitter.gif",
+      "sets": [
+        "skitter"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shred.gif",
+      "sets": [
+        "shred"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/coil.gif",
+      "sets": [
+        "coil"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/pounce.gif",
+      "sets": [
+        "pounce"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "skitter",
+        "shred",
+        "coil",
+        "pounce",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/shred_kill.gif",
+      "sets": [
+        "shred"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/pounce_kill.gif",
+      "sets": [
+        "pounce"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "lasher_concept.png",
+  "soldier": {
+    "file": "lasher_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

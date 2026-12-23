@@ -1,0 +1,274 @@
+{
+  "contact": "spinecaster_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_spinecaster.gd",
+  "icon": "spinecaster_icon.png",
+  "name": "Spinecaster",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/spine_volley.gif",
+      "sets": [
+        "spine_volley"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/spine_barrage.gif",
+      "sets": [
+        "spine_barrage"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/kneel_cover.gif",
+      "sets": [
+        "kneel_cover"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "spine_volley",
+        "spine_barrage",
+        "kneel_cover",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        80,
+        83
+      ],
+      "file": "spinecaster_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "spinecaster_idle@2x.png",
+      "hd_mask": "spinecaster_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "spinecaster_idle_mask.png",
+      "pivot": [
+        40,
+        61
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        80,
+        83
+      ],
+      "file": "spinecaster_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "spinecaster_walk@2x.png",
+      "hd_mask": "spinecaster_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "spinecaster_walk_mask.png",
+      "pivot": [
+        40,
+        61
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        80,
+        83
+      ],
+      "file": "spinecaster_spine_volley.png",
+      "fps": 10,
+      "frames": [
+        "spine_volley_0",
+        "spine_volley_1",
+        "spine_volley_2",
+        "spine_volley_3",
+        "spine_volley_4",
+        "spine_volley_5"
+      ],
+      "hd": "spinecaster_spine_volley@2x.png",
+      "hd_mask": "spinecaster_spine_volley@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "spinecaster_spine_volley_mask.png",
+      "pivot": [
+        40,
+        61
+      ],
+      "root_motion_m": [],
+      "set": "spine_volley"
+    },
+    {
+      "cell": [
+        80,
+        83
+      ],
+      "file": "spinecaster_spine_barrage.png",
+      "fps": 9,
+      "frames": [
+        "spine_barrage_0",
+        "spine_barrage_1",
+        "spine_barrage_2",
+        "spine_barrage_3",
+        "spine_barrage_4",
+        "spine_barrage_5",
+        "spine_barrage_6",
+        "spine_barrage_7"
+      ],
+      "hd": "spinecaster_spine_barrage@2x.png",
+      "hd_mask": "spinecaster_spine_barrage@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "spinecaster_spine_barrage_mask.png",
+      "pivot": [
+        40,
+        61
+      ],
+      "root_motion_m": [],
+      "set": "spine_barrage"
+    },
+    {
+      "cell": [
+        80,
+        83
+      ],
+      "file": "spinecaster_kneel_cover.png",
+      "fps": 8,
+      "frames": [
+        "kneel_cover_0",
+        "kneel_cover_1",
+        "kneel_cover_2",
+        "kneel_cover_3"
+      ],
+      "hd": "spinecaster_kneel_cover@2x.png",
+      "hd_mask": "spinecaster_kneel_cover@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "spinecaster_kneel_cover_mask.png",
+      "pivot": [
+        40,
+        61
+      ],
+      "root_motion_m": [],
+      "set": "kneel_cover"
+    },
+    {
+      "cell": [
+        80,
+        83
+      ],
+      "file": "spinecaster_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "spinecaster_death@2x.png",
+      "hd_mask": "spinecaster_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "spinecaster_death_mask.png",
+      "pivot": [
+        40,
+        61
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 2.77,
+  "unit": "spinecaster",
+  "version": "v2"
+}

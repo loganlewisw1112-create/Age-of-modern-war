@@ -1,0 +1,13 @@
+GUARD oracle_speaker oracle_speaker_ai_link.png moved=10
+GUARD oracle_speaker oracle_speaker_ai_link@2x.png moved=16
+GUARD oracle_speaker oracle_speaker_death.png moved=2
+GUARD oracle_speaker oracle_speaker_death@2x.png moved=16
+GUARD oracle_speaker oracle_speaker_idle.png moved=4
+GUARD oracle_speaker oracle_speaker_idle@2x.png moved=9
+GUARD oracle_speaker oracle_speaker_script_bolt.png moved=1
+GUARD oracle_speaker oracle_speaker_script_bolt@2x.png moved=11
+GUARD oracle_speaker oracle_speaker_veil.png moved=3
+GUARD oracle_speaker oracle_speaker_veil@2x.png moved=4
+GUARD oracle_speaker oracle_speaker_walk.png moved=4
+GUARD oracle_speaker oracle_speaker_walk@2x.png moved=12
+G18_VH2_PALETTE_GUARD oracle_speaker moved=92

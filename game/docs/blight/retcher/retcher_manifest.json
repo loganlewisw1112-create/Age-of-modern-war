@@ -1,0 +1,294 @@
+{
+  "unit": "retcher",
+  "name": "Retcher",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "retcher_idle.png",
+      "hd": "retcher_idle@2x.png",
+      "mask": "retcher_idle_mask.png",
+      "mask_hd": "retcher_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        39,
+        28
+      ],
+      "pivot": [
+        17,
+        19
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "skitter",
+      "kind": "move",
+      "file": "retcher_skitter.png",
+      "hd": "retcher_skitter@2x.png",
+      "mask": "retcher_skitter_mask.png",
+      "mask_hd": "retcher_skitter_mask@2x.png",
+      "frames": [
+        "skitter_0",
+        "skitter_1",
+        "skitter_2",
+        "skitter_3",
+        "skitter_4",
+        "skitter_5",
+        "skitter_6",
+        "skitter_7"
+      ],
+      "cell": [
+        40,
+        29
+      ],
+      "pivot": [
+        18,
+        19
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "set": "spit",
+      "kind": "attack",
+      "file": "retcher_spit.png",
+      "hd": "retcher_spit@2x.png",
+      "mask": "retcher_spit_mask.png",
+      "mask_hd": "retcher_spit_mask@2x.png",
+      "frames": [
+        "spit_0",
+        "spit_1",
+        "spit_2",
+        "spit_3",
+        "spit_4",
+        "spit_5",
+        "spit_6",
+        "spit_7"
+      ],
+      "cell": [
+        99,
+        49
+      ],
+      "pivot": [
+        50,
+        24
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "hunker",
+      "kind": "defense",
+      "file": "retcher_hunker.png",
+      "hd": "retcher_hunker@2x.png",
+      "mask": "retcher_hunker_mask.png",
+      "mask_hd": "retcher_hunker_mask@2x.png",
+      "frames": [
+        "hunker_0",
+        "hunker_1",
+        "hunker_2",
+        "hunker_3"
+      ],
+      "cell": [
+        38,
+        26
+      ],
+      "pivot": [
+        18,
+        17
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "spew",
+      "kind": "signature",
+      "file": "retcher_spew.png",
+      "hd": "retcher_spew@2x.png",
+      "mask": "retcher_spew_mask.png",
+      "mask_hd": "retcher_spew_mask@2x.png",
+      "frames": [
+        "spew_0",
+        "spew_1",
+        "spew_2",
+        "spew_3",
+        "spew_4",
+        "spew_5",
+        "spew_6",
+        "spew_7"
+      ],
+      "cell": [
+        112,
+        58
+      ],
+      "pivot": [
+        56,
+        29
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "retcher_death.png",
+      "hd": "retcher_death@2x.png",
+      "mask": "retcher_death_mask.png",
+      "mask_hd": "retcher_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        56,
+        39
+      ],
+      "pivot": [
+        24,
+        26
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "retcher_icon.png",
+  "contact": "retcher_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/skitter.gif",
+      "sets": [
+        "skitter"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/spit.gif",
+      "sets": [
+        "spit"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/hunker.gif",
+      "sets": [
+        "hunker"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/spew.gif",
+      "sets": [
+        "spew"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "skitter",
+        "spit",
+        "hunker",
+        "spew",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/spit_kill.gif",
+      "sets": [
+        "spit"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/spew_kill.gif",
+      "sets": [
+        "spew"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "retcher_concept.png",
+  "soldier": {
+    "file": "retcher_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

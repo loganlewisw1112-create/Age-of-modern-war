@@ -1,0 +1,274 @@
+{
+  "contact": "thorn_warden_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_thorn_warden.gd",
+  "icon": "thorn_warden_icon.png",
+  "name": "Thorn-warden",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/thorn_lash.gif",
+      "sets": [
+        "thorn_lash"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/thorn_wall.gif",
+      "sets": [
+        "thorn_wall"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/root_guard.gif",
+      "sets": [
+        "root_guard"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "thorn_lash",
+        "thorn_wall",
+        "root_guard",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        108,
+        84
+      ],
+      "file": "thorn_warden_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "thorn_warden_idle@2x.png",
+      "hd_mask": "thorn_warden_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "thorn_warden_idle_mask.png",
+      "pivot": [
+        54,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        108,
+        84
+      ],
+      "file": "thorn_warden_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "thorn_warden_walk@2x.png",
+      "hd_mask": "thorn_warden_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "thorn_warden_walk_mask.png",
+      "pivot": [
+        54,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        108,
+        84
+      ],
+      "file": "thorn_warden_thorn_lash.png",
+      "fps": 10,
+      "frames": [
+        "thorn_lash_0",
+        "thorn_lash_1",
+        "thorn_lash_2",
+        "thorn_lash_3",
+        "thorn_lash_4",
+        "thorn_lash_5"
+      ],
+      "hd": "thorn_warden_thorn_lash@2x.png",
+      "hd_mask": "thorn_warden_thorn_lash@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "thorn_warden_thorn_lash_mask.png",
+      "pivot": [
+        54,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "thorn_lash"
+    },
+    {
+      "cell": [
+        108,
+        84
+      ],
+      "file": "thorn_warden_thorn_wall.png",
+      "fps": 8,
+      "frames": [
+        "thorn_wall_0",
+        "thorn_wall_1",
+        "thorn_wall_2",
+        "thorn_wall_3",
+        "thorn_wall_4",
+        "thorn_wall_5",
+        "thorn_wall_6",
+        "thorn_wall_7"
+      ],
+      "hd": "thorn_warden_thorn_wall@2x.png",
+      "hd_mask": "thorn_warden_thorn_wall@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "thorn_warden_thorn_wall_mask.png",
+      "pivot": [
+        54,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "thorn_wall"
+    },
+    {
+      "cell": [
+        108,
+        84
+      ],
+      "file": "thorn_warden_root_guard.png",
+      "fps": 8,
+      "frames": [
+        "root_guard_0",
+        "root_guard_1",
+        "root_guard_2",
+        "root_guard_3"
+      ],
+      "hd": "thorn_warden_root_guard@2x.png",
+      "hd_mask": "thorn_warden_root_guard@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "thorn_warden_root_guard_mask.png",
+      "pivot": [
+        54,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "root_guard"
+    },
+    {
+      "cell": [
+        108,
+        84
+      ],
+      "file": "thorn_warden_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "thorn_warden_death@2x.png",
+      "hd_mask": "thorn_warden_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "thorn_warden_death_mask.png",
+      "pivot": [
+        54,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 2.91,
+  "unit": "thorn_warden",
+  "version": "v2"
+}

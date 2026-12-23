@@ -1,0 +1,354 @@
+{
+  "contact": "viper_shade_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_viper_shade.gd",
+  "icon": "viper_shade_icon.png",
+  "name": "Viper Shade",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/sneak.gif",
+      "sets": [
+        "sneak"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/needle_shot.gif",
+      "sets": [
+        "needle_shot"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/blade_flurry.gif",
+      "sets": [
+        "blade_flurry"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shadow_strike.gif",
+      "sets": [
+        "shadow_strike"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/grapple_exfil.gif",
+      "sets": [
+        "grapple_exfil"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/evade.gif",
+      "sets": [
+        "evade"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "sneak",
+        "needle_shot",
+        "blade_flurry",
+        "shadow_strike",
+        "grapple_exfil",
+        "evade",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        136,
+        112
+      ],
+      "file": "viper_shade_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "viper_shade_idle@2x.png",
+      "hd_mask": "viper_shade_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "viper_shade_idle_mask.png",
+      "pivot": [
+        68,
+        80
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        136,
+        112
+      ],
+      "file": "viper_shade_sneak.png",
+      "fps": 10,
+      "frames": [
+        "sneak_0",
+        "sneak_1",
+        "sneak_2",
+        "sneak_3",
+        "sneak_4",
+        "sneak_5",
+        "sneak_6",
+        "sneak_7"
+      ],
+      "hd": "viper_shade_sneak@2x.png",
+      "hd_mask": "viper_shade_sneak@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "viper_shade_sneak_mask.png",
+      "pivot": [
+        68,
+        80
+      ],
+      "root_motion_m": [],
+      "set": "sneak"
+    },
+    {
+      "cell": [
+        136,
+        112
+      ],
+      "file": "viper_shade_needle_shot.png",
+      "fps": 10,
+      "frames": [
+        "needle_shot_0",
+        "needle_shot_1",
+        "needle_shot_2",
+        "needle_shot_3",
+        "needle_shot_4",
+        "needle_shot_5"
+      ],
+      "hd": "viper_shade_needle_shot@2x.png",
+      "hd_mask": "viper_shade_needle_shot@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "viper_shade_needle_shot_mask.png",
+      "pivot": [
+        68,
+        80
+      ],
+      "root_motion_m": [],
+      "set": "needle_shot"
+    },
+    {
+      "cell": [
+        136,
+        112
+      ],
+      "file": "viper_shade_blade_flurry.png",
+      "fps": 12,
+      "frames": [
+        "blade_flurry_0",
+        "blade_flurry_1",
+        "blade_flurry_2",
+        "blade_flurry_3",
+        "blade_flurry_4",
+        "blade_flurry_5"
+      ],
+      "hd": "viper_shade_blade_flurry@2x.png",
+      "hd_mask": "viper_shade_blade_flurry@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "viper_shade_blade_flurry_mask.png",
+      "pivot": [
+        68,
+        80
+      ],
+      "root_motion_m": [],
+      "set": "blade_flurry"
+    },
+    {
+      "cell": [
+        136,
+        112
+      ],
+      "file": "viper_shade_shadow_strike.png",
+      "fps": 12,
+      "frames": [
+        "shadow_strike_0",
+        "shadow_strike_1",
+        "shadow_strike_2",
+        "shadow_strike_3",
+        "shadow_strike_4",
+        "shadow_strike_5",
+        "shadow_strike_6",
+        "shadow_strike_7"
+      ],
+      "hd": "viper_shade_shadow_strike@2x.png",
+      "hd_mask": "viper_shade_shadow_strike@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "viper_shade_shadow_strike_mask.png",
+      "pivot": [
+        68,
+        80
+      ],
+      "root_motion_m": [],
+      "set": "shadow_strike"
+    },
+    {
+      "cell": [
+        136,
+        112
+      ],
+      "file": "viper_shade_grapple_exfil.png",
+      "fps": 10,
+      "frames": [
+        "grapple_exfil_0",
+        "grapple_exfil_1",
+        "grapple_exfil_2",
+        "grapple_exfil_3",
+        "grapple_exfil_4",
+        "grapple_exfil_5",
+        "grapple_exfil_6",
+        "grapple_exfil_7"
+      ],
+      "hd": "viper_shade_grapple_exfil@2x.png",
+      "hd_mask": "viper_shade_grapple_exfil@2x_mask.png",
+      "hold_last": true,
+      "kind": "move",
+      "loop": false,
+      "mask": "viper_shade_grapple_exfil_mask.png",
+      "pivot": [
+        68,
+        80
+      ],
+      "root_motion_m": [],
+      "set": "grapple_exfil"
+    },
+    {
+      "cell": [
+        136,
+        112
+      ],
+      "file": "viper_shade_evade.png",
+      "fps": 10,
+      "frames": [
+        "evade_0",
+        "evade_1",
+        "evade_2",
+        "evade_3"
+      ],
+      "hd": "viper_shade_evade@2x.png",
+      "hd_mask": "viper_shade_evade@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "viper_shade_evade_mask.png",
+      "pivot": [
+        68,
+        80
+      ],
+      "root_motion_m": [],
+      "set": "evade"
+    },
+    {
+      "cell": [
+        136,
+        112
+      ],
+      "file": "viper_shade_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "viper_shade_death@2x.png",
+      "hd_mask": "viper_shade_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "viper_shade_death_mask.png",
+      "pivot": [
+        68,
+        80
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 2.9,
+  "unit": "viper_shade",
+  "version": "v2"
+}
