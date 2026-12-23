@@ -1,0 +1,281 @@
+{
+  "unit": "mawroot",
+  "name": "Maw Root",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "mawroot_idle.png",
+      "hd": "mawroot_idle@2x.png",
+      "mask": "mawroot_idle_mask.png",
+      "mask_hd": "mawroot_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        66,
+        34
+      ],
+      "pivot": [
+        33,
+        17
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    {
+      "set": "tunnel",
+      "kind": "move",
+      "file": "mawroot_tunnel.png",
+      "hd": "mawroot_tunnel@2x.png",
+      "mask": "mawroot_tunnel_mask.png",
+      "mask_hd": "mawroot_tunnel_mask@2x.png",
+      "frames": [
+        "tunnel_0",
+        "tunnel_1",
+        "tunnel_2",
+        "tunnel_3",
+        "tunnel_4",
+        "tunnel_5",
+        "tunnel_6",
+        "tunnel_7"
+      ],
+      "cell": [
+        58,
+        32
+      ],
+      "pivot": [
+        28,
+        18
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "erupt",
+      "kind": "attack",
+      "file": "mawroot_erupt.png",
+      "hd": "mawroot_erupt@2x.png",
+      "mask": "mawroot_erupt_mask.png",
+      "mask_hd": "mawroot_erupt_mask@2x.png",
+      "frames": [
+        "erupt_0",
+        "erupt_1",
+        "erupt_2",
+        "erupt_3",
+        "erupt_4",
+        "erupt_5",
+        "erupt_6",
+        "erupt_7"
+      ],
+      "cell": [
+        75,
+        48
+      ],
+      "pivot": [
+        33,
+        31
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "hide",
+      "kind": "defense",
+      "file": "mawroot_hide.png",
+      "hd": "mawroot_hide@2x.png",
+      "mask": "mawroot_hide_mask.png",
+      "mask_hd": "mawroot_hide_mask@2x.png",
+      "frames": [
+        "hide_0",
+        "hide_1",
+        "hide_2",
+        "hide_3"
+      ],
+      "cell": [
+        60,
+        32
+      ],
+      "pivot": [
+        30,
+        16
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "burrow",
+      "kind": "signature",
+      "file": "mawroot_burrow.png",
+      "hd": "mawroot_burrow@2x.png",
+      "mask": "mawroot_burrow_mask.png",
+      "mask_hd": "mawroot_burrow_mask@2x.png",
+      "frames": [
+        "burrow_0",
+        "burrow_1",
+        "burrow_2",
+        "burrow_3",
+        "burrow_4",
+        "burrow_5",
+        "burrow_6",
+        "burrow_7"
+      ],
+      "cell": [
+        66,
+        39
+      ],
+      "pivot": [
+        33,
+        22
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "mawroot_death.png",
+      "hd": "mawroot_death@2x.png",
+      "mask": "mawroot_death_mask.png",
+      "mask_hd": "mawroot_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        75,
+        49
+      ],
+      "pivot": [
+        33,
+        32
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "mawroot_icon.png",
+  "contact": "mawroot_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/tunnel.gif",
+      "sets": [
+        "tunnel"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/erupt.gif",
+      "sets": [
+        "erupt"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/hide.gif",
+      "sets": [
+        "hide"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/burrow.gif",
+      "sets": [
+        "burrow"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "tunnel",
+        "erupt",
+        "hide",
+        "burrow",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/erupt_kill.gif",
+      "sets": [
+        "erupt"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "mawroot_concept.png",
+  "soldier": {
+    "file": "mawroot_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

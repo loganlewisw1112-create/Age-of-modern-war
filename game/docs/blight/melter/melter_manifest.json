@@ -1,0 +1,294 @@
+{
+  "unit": "melter",
+  "name": "Melter",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "melter_idle.png",
+      "hd": "melter_idle@2x.png",
+      "mask": "melter_idle_mask.png",
+      "mask_hd": "melter_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        103,
+        71
+      ],
+      "pivot": [
+        48,
+        47
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "crawl",
+      "kind": "move",
+      "file": "melter_crawl.png",
+      "hd": "melter_crawl@2x.png",
+      "mask": "melter_crawl_mask.png",
+      "mask_hd": "melter_crawl_mask@2x.png",
+      "frames": [
+        "crawl_0",
+        "crawl_1",
+        "crawl_2",
+        "crawl_3",
+        "crawl_4",
+        "crawl_5",
+        "crawl_6",
+        "crawl_7"
+      ],
+      "cell": [
+        95,
+        69
+      ],
+      "pivot": [
+        40,
+        48
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "spray",
+      "kind": "attack",
+      "file": "melter_spray.png",
+      "hd": "melter_spray@2x.png",
+      "mask": "melter_spray_mask.png",
+      "mask_hd": "melter_spray_mask@2x.png",
+      "frames": [
+        "spray_0",
+        "spray_1",
+        "spray_2",
+        "spray_3",
+        "spray_4",
+        "spray_5",
+        "spray_6",
+        "spray_7"
+      ],
+      "cell": [
+        167,
+        96
+      ],
+      "pivot": [
+        77,
+        58
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "brace",
+      "kind": "defense",
+      "file": "melter_brace.png",
+      "hd": "melter_brace@2x.png",
+      "mask": "melter_brace_mask.png",
+      "mask_hd": "melter_brace_mask@2x.png",
+      "frames": [
+        "brace_0",
+        "brace_1",
+        "brace_2",
+        "brace_3"
+      ],
+      "cell": [
+        90,
+        65
+      ],
+      "pivot": [
+        40,
+        44
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "splash",
+      "kind": "signature",
+      "file": "melter_splash.png",
+      "hd": "melter_splash@2x.png",
+      "mask": "melter_splash_mask.png",
+      "mask_hd": "melter_splash_mask@2x.png",
+      "frames": [
+        "splash_0",
+        "splash_1",
+        "splash_2",
+        "splash_3",
+        "splash_4",
+        "splash_5",
+        "splash_6",
+        "splash_7"
+      ],
+      "cell": [
+        169,
+        98
+      ],
+      "pivot": [
+        81,
+        58
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "melter_death.png",
+      "hd": "melter_death@2x.png",
+      "mask": "melter_death_mask.png",
+      "mask_hd": "melter_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        103,
+        72
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "melter_icon.png",
+  "contact": "melter_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/crawl.gif",
+      "sets": [
+        "crawl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/spray.gif",
+      "sets": [
+        "spray"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/brace.gif",
+      "sets": [
+        "brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/splash.gif",
+      "sets": [
+        "splash"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "crawl",
+        "spray",
+        "brace",
+        "splash",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/spray_kill.gif",
+      "sets": [
+        "spray"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/mbt.png + wrecks/mbt_wreck.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/splash_kill.gif",
+      "sets": [
+        "splash"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "melter_concept.png",
+  "soldier": {
+    "file": "melter_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}
