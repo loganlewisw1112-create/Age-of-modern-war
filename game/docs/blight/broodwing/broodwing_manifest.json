@@ -1,0 +1,279 @@
+{
+  "unit": "broodwing",
+  "name": "Broodwing",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "broodwing_idle.png",
+      "hd": "broodwing_idle@2x.png",
+      "mask": "broodwing_idle_mask.png",
+      "mask_hd": "broodwing_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        190,
+        149
+      ],
+      "pivot": [
+        62,
+        113
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "fly",
+      "kind": "move",
+      "file": "broodwing_fly.png",
+      "hd": "broodwing_fly@2x.png",
+      "mask": "broodwing_fly_mask.png",
+      "mask_hd": "broodwing_fly_mask@2x.png",
+      "frames": [
+        "fly_0",
+        "fly_1",
+        "fly_2",
+        "fly_3",
+        "fly_4",
+        "fly_5",
+        "fly_6",
+        "fly_7"
+      ],
+      "cell": [
+        188,
+        149
+      ],
+      "pivot": [
+        61,
+        113
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "dive",
+      "kind": "attack",
+      "file": "broodwing_dive.png",
+      "hd": "broodwing_dive@2x.png",
+      "mask": "broodwing_dive_mask.png",
+      "mask_hd": "broodwing_dive_mask@2x.png",
+      "frames": [
+        "dive_0",
+        "dive_1",
+        "dive_2",
+        "dive_3",
+        "dive_4",
+        "dive_5"
+      ],
+      "cell": [
+        201,
+        152
+      ],
+      "pivot": [
+        70,
+        115
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "shield",
+      "kind": "defense",
+      "file": "broodwing_shield.png",
+      "hd": "broodwing_shield@2x.png",
+      "mask": "broodwing_shield_mask.png",
+      "mask_hd": "broodwing_shield_mask@2x.png",
+      "frames": [
+        "shield_0",
+        "shield_1",
+        "shield_2",
+        "shield_3"
+      ],
+      "cell": [
+        137,
+        106
+      ],
+      "pivot": [
+        48,
+        79
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "air_drop",
+      "kind": "signature",
+      "file": "broodwing_air_drop.png",
+      "hd": "broodwing_air_drop@2x.png",
+      "mask": "broodwing_air_drop_mask.png",
+      "mask_hd": "broodwing_air_drop_mask@2x.png",
+      "frames": [
+        "air_drop_0",
+        "air_drop_1",
+        "air_drop_2",
+        "air_drop_3",
+        "air_drop_4",
+        "air_drop_5",
+        "air_drop_6",
+        "air_drop_7"
+      ],
+      "cell": [
+        188,
+        148
+      ],
+      "pivot": [
+        61,
+        112
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "broodwing_death.png",
+      "hd": "broodwing_death@2x.png",
+      "mask": "broodwing_death_mask.png",
+      "mask_hd": "broodwing_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        183,
+        135
+      ],
+      "pivot": [
+        62,
+        99
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "broodwing_icon.png",
+  "contact": "broodwing_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/fly.gif",
+      "sets": [
+        "fly"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/dive.gif",
+      "sets": [
+        "dive"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shield.gif",
+      "sets": [
+        "shield"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/air_drop.gif",
+      "sets": [
+        "air_drop"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "fly",
+        "dive",
+        "shield",
+        "air_drop",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/dive_kill.gif",
+      "sets": [
+        "dive"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "broodwing_concept.png",
+  "soldier": {
+    "file": "broodwing_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}
