@@ -326,6 +326,11 @@ endless crisis.
 - **Unbound depth (owner 2026-11-23):** strip/defection/warband chaos/Free Yards + more content; Strip/Turn/Unseed
   buttons; warbands can ignore player; doctrine unlock at tech stage (AI adapts live); pressure = steal/turn + messy
   ally risk + unpredictability. Same plan file.
+- **Vhessar ground army (owner 2026-12-22):** 26 ground units join the 21 ships; art finished, no data or code.
+  [G19 scope](G19_SCOPE.md).
+- **The Blight (owner 2026-12-22):** a NEW late-game faction, an alien fungus-and-bug ecosystem woken from deep
+  underground. 42 units; unit art finished (structures and the Turned are not in the package), no data or code. It is not one of
+  the arrivals and has no ship roster; it wakes after the arrival war. Playable in Skirmish only. [G19 scope](G19_SCOPE.md).
 
 ## G11–G17 integration acceptance rule (completed by G17)
 
