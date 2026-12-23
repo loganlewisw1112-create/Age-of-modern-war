@@ -1,0 +1,5554 @@
+{
+ "cells_checked": 688,
+ "facing_order": [
+  1,
+  0,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "fail_cells": 27,
+ "fails": [
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.95,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.77,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 3,
+     "visible": 0.08
+    }
+   ],
+   "frame": 0,
+   "fwd_dot": 0.72,
+   "hull_line": -32.7,
+   "leg_vis": [
+    0.81,
+    0.48,
+    0.89,
+    0.08
+   ],
+   "leg_vis_min": 0.08,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "concept:claw_stomp",
+   "strut_worst": "turret z=7.56 below_hull=-12.6px",
+   "strut_worst_px_below_hull": -12.6,
+   "thigh_m": [
+    3.78,
+    3.68,
+    3.86,
+    3.95
+   ],
+   "thigh_m_min": 3.68
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.15
+    }
+   ],
+   "frame": 0,
+   "fwd_dot": 0.13,
+   "hull_line": -26.5,
+   "leg_vis": [
+    0.15,
+    0.85,
+    0.25,
+    0.87
+   ],
+   "leg_vis_min": 0.15,
+   "set": "concept:claw_stomp",
+   "strut_worst": "turret z=7.63 below_hull=-20.2px",
+   "strut_worst_px_below_hull": -20.2,
+   "thigh_m": [
+    4.17,
+    4.16,
+    4.0,
+    3.91
+   ],
+   "thigh_m_min": 3.91
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 1,
+     "visible": 0.19
+    }
+   ],
+   "frame": 0,
+   "fwd_dot": 0.13,
+   "hull_line": -26.5,
+   "leg_vis": [
+    0.85,
+    0.19,
+    0.89,
+    0.23
+   ],
+   "leg_vis_min": 0.19,
+   "set": "concept:claw_stomp",
+   "strut_worst": "turret z=7.63 below_hull=-20.2px",
+   "strut_worst_px_below_hull": -20.2,
+   "thigh_m": [
+    4.16,
+    4.17,
+    3.91,
+    4.0
+   ],
+   "thigh_m_min": 3.91
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.19
+    }
+   ],
+   "frame": 1,
+   "fwd_dot": -0.02,
+   "hull_line": -13.6,
+   "leg_vis": [
+    0.19,
+    0.85,
+    0.43,
+    0.88
+   ],
+   "leg_vis_min": 0.19,
+   "set": "walk",
+   "strut_worst": "turret z=5.00 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    3.73,
+    3.7,
+    4.21,
+    3.34
+   ],
+   "thigh_m_min": 3.34
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.23,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.18
+    }
+   ],
+   "frame": 0,
+   "fwd_dot": 0.0,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.18,
+    0.81,
+    0.42,
+    0.88
+   ],
+   "leg_vis_min": 0.18,
+   "set": "jaw_crush",
+   "strut_worst": "turret z=5.05 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    3.65,
+    3.81,
+    4.02,
+    3.34
+   ],
+   "thigh_m_min": 3.34
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.23,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 1,
+     "visible": 0.19
+    }
+   ],
+   "frame": 0,
+   "fwd_dot": 0.0,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.83,
+    0.19,
+    0.9,
+    0.42
+   ],
+   "leg_vis_min": 0.19,
+   "set": "jaw_crush",
+   "strut_worst": "turret z=5.05 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    3.81,
+    3.65,
+    3.34,
+    4.02
+   ],
+   "thigh_m_min": 3.34
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 2,
+     "visible": 0.08
+    }
+   ],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.6,
+    0.64,
+    0.08,
+    0.84
+   ],
+   "leg_vis_min": 0.08,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "jaw_crush",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.24,
+    3.2,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.2
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.26,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.19
+    }
+   ],
+   "frame": 1,
+   "fwd_dot": 0.0,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.19,
+    0.86,
+    0.42,
+    0.88
+   ],
+   "leg_vis_min": 0.19,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "jaw_crush",
+   "strut_worst": "turret z=5.05 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    3.65,
+    3.81,
+    4.02,
+    3.34
+   ],
+   "thigh_m_min": 3.34
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.26,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 1,
+     "visible": 0.19
+    }
+   ],
+   "frame": 1,
+   "fwd_dot": 0.0,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.85,
+    0.19,
+    0.9,
+    0.42
+   ],
+   "leg_vis_min": 0.19,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "jaw_crush",
+   "strut_worst": "turret z=5.05 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    3.81,
+    3.65,
+    3.34,
+    4.02
+   ],
+   "thigh_m_min": 3.34
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.95,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.77,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 3,
+     "visible": 0.1
+    }
+   ],
+   "frame": 0,
+   "fwd_dot": 0.72,
+   "hull_line": -32.7,
+   "leg_vis": [
+    0.85,
+    0.45,
+    0.89,
+    0.1
+   ],
+   "leg_vis_min": 0.1,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.56 below_hull=-12.6px",
+   "strut_worst_px_below_hull": -12.6,
+   "thigh_m": [
+    3.83,
+    3.61,
+    3.86,
+    3.95
+   ],
+   "thigh_m_min": 3.61
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.15
+    }
+   ],
+   "frame": 0,
+   "fwd_dot": 0.13,
+   "hull_line": -26.5,
+   "leg_vis": [
+    0.15,
+    0.85,
+    0.25,
+    0.87
+   ],
+   "leg_vis_min": 0.15,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.63 below_hull=-20.2px",
+   "strut_worst_px_below_hull": -20.2,
+   "thigh_m": [
+    4.15,
+    4.17,
+    4.0,
+    3.91
+   ],
+   "thigh_m_min": 3.91
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 1,
+     "visible": 0.1
+    }
+   ],
+   "frame": 0,
+   "fwd_dot": 0.13,
+   "hull_line": -26.5,
+   "leg_vis": [
+    0.88,
+    0.1,
+    0.89,
+    0.23
+   ],
+   "leg_vis_min": 0.1,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.63 below_hull=-20.2px",
+   "strut_worst_px_below_hull": -20.2,
+   "thigh_m": [
+    4.17,
+    4.15,
+    3.91,
+    4.0
+   ],
+   "thigh_m_min": 3.91
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.95,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.77,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 3,
+     "visible": 0.09
+    }
+   ],
+   "frame": 1,
+   "fwd_dot": 0.72,
+   "hull_line": -32.7,
+   "leg_vis": [
+    0.81,
+    0.47,
+    0.89,
+    0.09
+   ],
+   "leg_vis_min": 0.09,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.56 below_hull=-12.6px",
+   "strut_worst_px_below_hull": -12.6,
+   "thigh_m": [
+    3.83,
+    3.66,
+    3.86,
+    3.95
+   ],
+   "thigh_m_min": 3.66
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.15
+    }
+   ],
+   "frame": 1,
+   "fwd_dot": 0.13,
+   "hull_line": -26.5,
+   "leg_vis": [
+    0.15,
+    0.85,
+    0.25,
+    0.87
+   ],
+   "leg_vis_min": 0.15,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.63 below_hull=-20.2px",
+   "strut_worst_px_below_hull": -20.2,
+   "thigh_m": [
+    4.18,
+    4.2,
+    4.0,
+    3.91
+   ],
+   "thigh_m_min": 3.91
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 1,
+     "visible": 0.15
+    }
+   ],
+   "frame": 1,
+   "fwd_dot": 0.13,
+   "hull_line": -26.5,
+   "leg_vis": [
+    0.86,
+    0.15,
+    0.89,
+    0.23
+   ],
+   "leg_vis_min": 0.15,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.63 below_hull=-20.2px",
+   "strut_worst_px_below_hull": -20.2,
+   "thigh_m": [
+    4.2,
+    4.18,
+    3.91,
+    4.0
+   ],
+   "thigh_m_min": 3.91
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.95,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.77,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 3,
+     "visible": 0.08
+    }
+   ],
+   "frame": 2,
+   "fwd_dot": 0.72,
+   "hull_line": -32.7,
+   "leg_vis": [
+    0.81,
+    0.48,
+    0.89,
+    0.08
+   ],
+   "leg_vis_min": 0.08,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.56 below_hull=-12.6px",
+   "strut_worst_px_below_hull": -12.6,
+   "thigh_m": [
+    3.78,
+    3.68,
+    3.86,
+    3.95
+   ],
+   "thigh_m_min": 3.68
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.15
+    }
+   ],
+   "frame": 2,
+   "fwd_dot": 0.13,
+   "hull_line": -26.5,
+   "leg_vis": [
+    0.15,
+    0.85,
+    0.25,
+    0.87
+   ],
+   "leg_vis_min": 0.15,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.63 below_hull=-20.2px",
+   "strut_worst_px_below_hull": -20.2,
+   "thigh_m": [
+    4.17,
+    4.16,
+    4.0,
+    3.91
+   ],
+   "thigh_m_min": 3.91
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 1,
+     "visible": 0.19
+    }
+   ],
+   "frame": 2,
+   "fwd_dot": 0.13,
+   "hull_line": -26.5,
+   "leg_vis": [
+    0.85,
+    0.19,
+    0.89,
+    0.23
+   ],
+   "leg_vis_min": 0.19,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.63 below_hull=-20.2px",
+   "strut_worst_px_below_hull": -20.2,
+   "thigh_m": [
+    4.16,
+    4.17,
+    3.91,
+    4.0
+   ],
+   "thigh_m_min": 3.91
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.95,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.77,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 3,
+     "visible": 0.08
+    }
+   ],
+   "frame": 3,
+   "fwd_dot": 0.72,
+   "hull_line": -32.7,
+   "leg_vis": [
+    0.81,
+    0.46,
+    0.89,
+    0.08
+   ],
+   "leg_vis_min": 0.08,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.56 below_hull=-12.6px",
+   "strut_worst_px_below_hull": -12.6,
+   "thigh_m": [
+    3.78,
+    3.68,
+    3.86,
+    3.95
+   ],
+   "thigh_m_min": 3.68
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.15
+    }
+   ],
+   "frame": 3,
+   "fwd_dot": 0.13,
+   "hull_line": -26.5,
+   "leg_vis": [
+    0.15,
+    0.85,
+    0.25,
+    0.87
+   ],
+   "leg_vis_min": 0.15,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.63 below_hull=-20.2px",
+   "strut_worst_px_below_hull": -20.2,
+   "thigh_m": [
+    4.17,
+    4.16,
+    4.0,
+    3.91
+   ],
+   "thigh_m_min": 3.91
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.22,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 1,
+     "visible": 0.19
+    }
+   ],
+   "frame": 3,
+   "fwd_dot": 0.13,
+   "hull_line": -26.5,
+   "leg_vis": [
+    0.85,
+    0.19,
+    0.89,
+    0.23
+   ],
+   "leg_vis_min": 0.19,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.63 below_hull=-20.2px",
+   "strut_worst_px_below_hull": -20.2,
+   "thigh_m": [
+    4.16,
+    4.17,
+    3.91,
+    4.0
+   ],
+   "thigh_m_min": 3.91
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.21,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.1
+    }
+   ],
+   "frame": 4,
+   "fwd_dot": 0.0,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.1,
+    0.86,
+    0.42,
+    0.88
+   ],
+   "leg_vis_min": 0.1,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=5.05 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    3.96,
+    4.05,
+    4.02,
+    3.34
+   ],
+   "thigh_m_min": 3.34
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.21,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 1,
+     "visible": 0.16
+    }
+   ],
+   "frame": 4,
+   "fwd_dot": 0.0,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.84,
+    0.16,
+    0.9,
+    0.42
+   ],
+   "leg_vis_min": 0.16,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=5.05 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    4.05,
+    3.96,
+    3.34,
+    4.02
+   ],
+   "thigh_m_min": 3.34
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.21,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.1
+    }
+   ],
+   "frame": 5,
+   "fwd_dot": 0.0,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.1,
+    0.86,
+    0.42,
+    0.88
+   ],
+   "leg_vis_min": 0.1,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=5.05 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    3.96,
+    4.05,
+    4.02,
+    3.34
+   ],
+   "thigh_m_min": 3.34
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.21,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 1,
+     "visible": 0.16
+    }
+   ],
+   "frame": 5,
+   "fwd_dot": 0.0,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.84,
+    0.16,
+    0.9,
+    0.42
+   ],
+   "leg_vis_min": 0.16,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=5.05 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    4.05,
+    3.96,
+    3.34,
+    4.02
+   ],
+   "thigh_m_min": 3.34
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.21,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.11
+    }
+   ],
+   "frame": 6,
+   "fwd_dot": 0.0,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.11,
+    0.87,
+    0.42,
+    0.88
+   ],
+   "leg_vis_min": 0.11,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=5.05 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    3.97,
+    3.93,
+    4.02,
+    3.34
+   ],
+   "thigh_m_min": 3.34
+  },
+  {
+   "bores_facing": [],
+   "face_dot": 0.21,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 0,
+     "visible": 0.17
+    }
+   ],
+   "frame": 7,
+   "fwd_dot": 0.0,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.17,
+    0.87,
+    0.42,
+    0.88
+   ],
+   "leg_vis_min": 0.17,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=5.05 below_hull=-9.6px",
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m": [
+    3.62,
+    3.81,
+    4.02,
+    3.34
+   ],
+   "thigh_m_min": 3.34
+  }
+ ],
+ "frames_checked": 86,
+ "front_facing": 1,
+ "front_rows": [
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "concept:neutral",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.88,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.48,
+    0.61,
+    0.43,
+    0.85
+   ],
+   "leg_vis_min": 0.43,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "concept:plasma_cannon",
+   "strut_worst": "cannon z=8.00 below_hull=-6.2px",
+   "strut_worst_px_below_hull": -6.2,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.36,
+    0.59,
+    0.4,
+    0.85
+   ],
+   "leg_vis_min": 0.36,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "concept:jaw_crush",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.24,
+    3.2,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.2
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.93,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    },
+    {
+     "dot": 0.87,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.87,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.91,
+   "hull_line": -32.5,
+   "leg_vis": [
+    0.59,
+    0.78,
+    0.28,
+    0.85
+   ],
+   "leg_vis_min": 0.28,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "concept:claw_stomp",
+   "strut_worst": "turret z=7.67 below_hull=-19.3px",
+   "strut_worst_px_below_hull": -19.3,
+   "thigh_m": [
+    3.47,
+    3.52,
+    3.73,
+    3.71
+   ],
+   "thigh_m_min": 3.47
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.56,
+    0.7,
+    0.65,
+    0.84
+   ],
+   "leg_vis_min": 0.56,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "concept:siege_deploy",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": 13.7,
+   "leg_vis": [
+    0.52,
+    0.75,
+    0.65,
+    0.85
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "concept:garrison_hatch",
+   "strut_worst": "cannon z=5.50 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.77,
+    4.06,
+    4.17,
+    4.18
+   ],
+   "thigh_m_min": 3.77
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "idle",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    },
+    {
+     "dot": 0.84,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.84,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.93,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": -1.0,
+   "leg_vis": [
+    0.56,
+    0.65,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "idle",
+   "strut_worst": "cannon z=7.00 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.25,
+    3.39,
+    3.26
+   ],
+   "thigh_m_min": 3.25
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "idle",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.96,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.81,
+   "hull_line": 0.0,
+   "leg_vis": [
+    0.55,
+    0.73,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "idle",
+   "strut_worst": "cannon z=6.90 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.29,
+    3.39,
+    3.32
+   ],
+   "thigh_m_min": 3.29
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": -1.0,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.49,
+    0.85
+   ],
+   "leg_vis_min": 0.49,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "walk",
+   "strut_worst": "cannon z=7.00 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.27,
+    3.24,
+    3.42,
+    3.26
+   ],
+   "thigh_m_min": 3.24
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.84,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    },
+    {
+     "dot": 0.8,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.8,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": -1.6,
+   "leg_vis": [
+    0.54,
+    0.71,
+    0.43,
+    0.85
+   ],
+   "leg_vis_min": 0.43,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "walk",
+   "strut_worst": "cannon z=7.08 below_hull=-1.8px",
+   "strut_worst_px_below_hull": -1.8,
+   "thigh_m": [
+    3.28,
+    3.17,
+    3.43,
+    3.3
+   ],
+   "thigh_m_min": 3.17
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.83,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.8,
+   "hull_line": -0.1,
+   "leg_vis": [
+    0.53,
+    0.73,
+    0.52,
+    0.85
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "walk",
+   "strut_worst": "cannon z=6.81 below_hull=-0.8px",
+   "strut_worst_px_below_hull": -0.8,
+   "thigh_m": [
+    3.29,
+    3.87,
+    3.93,
+    3.42
+   ],
+   "thigh_m_min": 3.29
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.83,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.79,
+   "hull_line": 0.8,
+   "leg_vis": [
+    0.55,
+    0.73,
+    0.56,
+    0.84
+   ],
+   "leg_vis_min": 0.55,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "walk",
+   "strut_worst": "cannon z=6.65 below_hull=0.3px",
+   "strut_worst_px_below_hull": 0.3,
+   "thigh_m": [
+    3.29,
+    3.83,
+    3.98,
+    3.34
+   ],
+   "thigh_m_min": 3.29
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.81,
+   "hull_line": -1.0,
+   "leg_vis": [
+    0.56,
+    0.69,
+    0.51,
+    0.84
+   ],
+   "leg_vis_min": 0.51,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "walk",
+   "strut_worst": "cannon z=7.00 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.19,
+    3.41,
+    3.25
+   ],
+   "thigh_m_min": 3.19
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.86,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.83,
+   "hull_line": -0.6,
+   "leg_vis": [
+    0.56,
+    0.66,
+    0.5,
+    0.85
+   ],
+   "leg_vis_min": 0.5,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "walk",
+   "strut_worst": "cannon z=7.12 below_hull=-1.6px",
+   "strut_worst_px_below_hull": -1.6,
+   "thigh_m": [
+    3.3,
+    3.17,
+    3.38,
+    3.27
+   ],
+   "thigh_m_min": 3.17
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.86,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 6,
+   "fwd_dot": 0.82,
+   "hull_line": 1.2,
+   "leg_vis": [
+    0.54,
+    0.65,
+    0.53,
+    0.85
+   ],
+   "leg_vis_min": 0.53,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "walk",
+   "strut_worst": "cannon z=6.87 below_hull=-0.5px",
+   "strut_worst_px_below_hull": -0.5,
+   "thigh_m": [
+    3.42,
+    3.24,
+    3.36,
+    4.21
+   ],
+   "thigh_m_min": 3.24
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 7,
+   "fwd_dot": 0.81,
+   "hull_line": 1.8,
+   "leg_vis": [
+    0.54,
+    0.65,
+    0.52,
+    0.86
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "walk",
+   "strut_worst": "cannon z=6.69 below_hull=0.5px",
+   "strut_worst_px_below_hull": 0.5,
+   "thigh_m": [
+    3.47,
+    3.36,
+    3.38,
+    3.97
+   ],
+   "thigh_m_min": 3.36
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.88,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.52,
+    0.65,
+    0.44,
+    0.85
+   ],
+   "leg_vis_min": 0.44,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "plasma_cannon",
+   "strut_worst": "cannon z=7.75 below_hull=-8.6px",
+   "strut_worst_px_below_hull": -8.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.88,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.48,
+    0.61,
+    0.43,
+    0.85
+   ],
+   "leg_vis_min": 0.43,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "plasma_cannon",
+   "strut_worst": "cannon z=7.66 below_hull=-0.4px",
+   "strut_worst_px_below_hull": -0.4,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.88,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.48,
+    0.61,
+    0.43,
+    0.85
+   ],
+   "leg_vis_min": 0.43,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "plasma_cannon",
+   "strut_worst": "cannon z=8.00 below_hull=-6.2px",
+   "strut_worst_px_below_hull": -6.2,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.88,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.48,
+    0.61,
+    0.43,
+    0.85
+   ],
+   "leg_vis_min": 0.43,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "plasma_cannon",
+   "strut_worst": "cannon z=7.63 below_hull=-11.1px",
+   "strut_worst_px_below_hull": -11.1,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.88,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.48,
+    0.61,
+    0.43,
+    0.85
+   ],
+   "leg_vis_min": 0.43,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "plasma_cannon",
+   "strut_worst": "cannon z=7.68 below_hull=-10.1px",
+   "strut_worst_px_below_hull": -10.1,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.88,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.52,
+    0.65,
+    0.44,
+    0.85
+   ],
+   "leg_vis_min": 0.44,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "plasma_cannon",
+   "strut_worst": "cannon z=7.73 below_hull=-9.1px",
+   "strut_worst_px_below_hull": -9.1,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "missile_battery",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.56,
+    0.75,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "missile_battery",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.56,
+    0.75,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "missile_battery",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.56,
+    0.75,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "missile_battery",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.56,
+    0.75,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "missile_battery",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "missile_battery",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.56,
+    0.6,
+    0.34,
+    0.85
+   ],
+   "leg_vis_min": 0.34,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "jaw_crush",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.24,
+    3.2,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.2
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [
+    {
+     "check": "legvis",
+     "leg": 2,
+     "visible": 0.08
+    }
+   ],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.6,
+    0.64,
+    0.08,
+    0.84
+   ],
+   "leg_vis_min": 0.08,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "jaw_crush",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.24,
+    3.2,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.2
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.38,
+    0.59,
+    0.32,
+    0.85
+   ],
+   "leg_vis_min": 0.32,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "jaw_crush",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.24,
+    3.2,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.2
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.93,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.31,
+    0.69,
+    0.44,
+    0.85
+   ],
+   "leg_vis_min": 0.31,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "jaw_crush",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.24,
+    3.2,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.2
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.93,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.31,
+    0.69,
+    0.44,
+    0.85
+   ],
+   "leg_vis_min": 0.31,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "jaw_crush",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.24,
+    3.2,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.2
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.46,
+    0.64,
+    0.44,
+    0.85
+   ],
+   "leg_vis_min": 0.44,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "jaw_crush",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.28,
+    3.18,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.18
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.93,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    },
+    {
+     "dot": 0.87,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.87,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.91,
+   "hull_line": -32.5,
+   "leg_vis": [
+    0.6,
+    0.78,
+    0.28,
+    0.85
+   ],
+   "leg_vis_min": 0.28,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.67 below_hull=-19.3px",
+   "strut_worst_px_below_hull": -19.3,
+   "thigh_m": [
+    3.48,
+    3.59,
+    3.73,
+    3.71
+   ],
+   "thigh_m_min": 3.48
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.93,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    },
+    {
+     "dot": 0.87,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.87,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.91,
+   "hull_line": -32.5,
+   "leg_vis": [
+    0.59,
+    0.77,
+    0.28,
+    0.85
+   ],
+   "leg_vis_min": 0.28,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.67 below_hull=-19.3px",
+   "strut_worst_px_below_hull": -19.3,
+   "thigh_m": [
+    3.49,
+    3.58,
+    3.73,
+    3.71
+   ],
+   "thigh_m_min": 3.49
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.93,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    },
+    {
+     "dot": 0.87,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.87,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.91,
+   "hull_line": -32.5,
+   "leg_vis": [
+    0.59,
+    0.78,
+    0.28,
+    0.85
+   ],
+   "leg_vis_min": 0.28,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.67 below_hull=-19.3px",
+   "strut_worst_px_below_hull": -19.3,
+   "thigh_m": [
+    3.47,
+    3.52,
+    3.73,
+    3.71
+   ],
+   "thigh_m_min": 3.47
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.93,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    },
+    {
+     "dot": 0.87,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.87,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.95,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.91,
+   "hull_line": -32.5,
+   "leg_vis": [
+    0.54,
+    0.74,
+    0.28,
+    0.85
+   ],
+   "leg_vis_min": 0.28,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "turret z=7.67 below_hull=-19.3px",
+   "strut_worst_px_below_hull": -19.3,
+   "thigh_m": [
+    3.47,
+    3.52,
+    3.73,
+    3.71
+   ],
+   "thigh_m_min": 3.47
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.51,
+    0.64,
+    0.43,
+    0.85
+   ],
+   "leg_vis_min": 0.43,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.67,
+    3.65,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.51,
+    0.64,
+    0.43,
+    0.85
+   ],
+   "leg_vis_min": 0.43,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.67,
+    3.65,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 6,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.53,
+    0.71,
+    0.45,
+    0.85
+   ],
+   "leg_vis_min": 0.45,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.42,
+    3.39,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 7,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.54,
+    0.73,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "claw_stomp",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.25,
+    3.2,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.2
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.73,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "siege_deploy",
+   "strut_worst": "cannon z=5.75 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.73,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "siege_deploy",
+   "strut_worst": "cannon z=5.75 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.73,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "siege_deploy",
+   "strut_worst": "cannon z=5.75 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.89,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.64,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "siege_deploy",
+   "strut_worst": "cannon z=6.69 below_hull=-10.0px",
+   "strut_worst_px_below_hull": -10.0,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.92,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.64,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "siege_deploy",
+   "strut_worst": "cannon z=7.63 below_hull=-19.9px",
+   "strut_worst_px_below_hull": -19.9,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.94,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.64,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "siege_deploy",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 6,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.64,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "siege_deploy",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 7,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.64,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "siege_deploy",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.56,
+    0.7,
+    0.65,
+    0.84
+   ],
+   "leg_vis_min": 0.56,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "artillery_fire",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.56,
+    0.7,
+    0.65,
+    0.84
+   ],
+   "leg_vis_min": 0.56,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "artillery_fire",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.56,
+    0.7,
+    0.65,
+    0.84
+   ],
+   "leg_vis_min": 0.56,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "artillery_fire",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.56,
+    0.7,
+    0.65,
+    0.84
+   ],
+   "leg_vis_min": 0.56,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "artillery_fire",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "main",
+     "lit": true,
+     "r_px": 4.8,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.56,
+    0.7,
+    0.65,
+    0.84
+   ],
+   "leg_vis_min": 0.56,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "artillery_fire",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.56,
+    0.7,
+    0.65,
+    0.84
+   ],
+   "leg_vis_min": 0.56,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "artillery_fire",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.95,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.64,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "undeploy",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.93,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.64,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "undeploy",
+   "strut_worst": "turret z=3.85 below_hull=-23.3px",
+   "strut_worst_px_below_hull": -23.3,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.89,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.64,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "undeploy",
+   "strut_worst": "cannon z=6.69 below_hull=-10.0px",
+   "strut_worst_px_below_hull": -10.0,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.73,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "undeploy",
+   "strut_worst": "cannon z=5.75 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.73,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "undeploy",
+   "strut_worst": "cannon z=5.75 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.81,
+   "hull_line": 11.3,
+   "leg_vis": [
+    0.52,
+    0.73,
+    0.63,
+    0.84
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "undeploy",
+   "strut_worst": "cannon z=5.75 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.4,
+    3.7,
+    3.32,
+    3.83
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": 5.2,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.55,
+    0.84
+   ],
+   "leg_vis_min": 0.55,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "garrison_hatch",
+   "strut_worst": "cannon z=6.37 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.32,
+    3.64,
+    3.97,
+    4.11
+   ],
+   "thigh_m_min": 3.32
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": 13.7,
+   "leg_vis": [
+    0.52,
+    0.75,
+    0.65,
+    0.85
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "garrison_hatch",
+   "strut_worst": "cannon z=5.50 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.77,
+    4.06,
+    4.17,
+    4.18
+   ],
+   "thigh_m_min": 3.77
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.81,
+   "hull_line": 13.7,
+   "leg_vis": [
+    0.52,
+    0.75,
+    0.65,
+    0.85
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "garrison_hatch",
+   "strut_worst": "cannon z=5.50 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.77,
+    4.06,
+    4.17,
+    4.18
+   ],
+   "thigh_m_min": 3.77
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.81,
+   "hull_line": 13.7,
+   "leg_vis": [
+    0.52,
+    0.75,
+    0.65,
+    0.85
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "garrison_hatch",
+   "strut_worst": "cannon z=5.50 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.77,
+    4.06,
+    4.17,
+    4.18
+   ],
+   "thigh_m_min": 3.77
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.81,
+   "hull_line": 13.7,
+   "leg_vis": [
+    0.52,
+    0.75,
+    0.65,
+    0.85
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "garrison_hatch",
+   "strut_worst": "cannon z=5.50 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.77,
+    4.06,
+    4.17,
+    4.18
+   ],
+   "thigh_m_min": 3.77
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.81,
+   "hull_line": 13.7,
+   "leg_vis": [
+    0.52,
+    0.75,
+    0.65,
+    0.85
+   ],
+   "leg_vis_min": 0.52,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "garrison_hatch",
+   "strut_worst": "cannon z=5.50 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.77,
+    4.06,
+    4.17,
+    4.18
+   ],
+   "thigh_m_min": 3.77
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    },
+    {
+     "dot": 0.93,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    },
+    {
+     "dot": 0.93,
+     "kind": "turret",
+     "lit": false,
+     "r_px": 1.2,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "point_defense",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    },
+    {
+     "dot": 1.0,
+     "kind": "turret",
+     "lit": true,
+     "r_px": 1.2,
+     "shut": false
+    },
+    {
+     "dot": 1.0,
+     "kind": "turret",
+     "lit": true,
+     "r_px": 1.2,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "point_defense",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    },
+    {
+     "dot": 0.93,
+     "kind": "turret",
+     "lit": true,
+     "r_px": 1.2,
+     "shut": false
+    },
+    {
+     "dot": 0.93,
+     "kind": "turret",
+     "lit": true,
+     "r_px": 1.2,
+     "shut": false
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "point_defense",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.55,
+    0.72,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "point_defense",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.84,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.93,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": 1.8,
+   "leg_vis": [
+    0.6,
+    0.79,
+    0.58,
+    0.85
+   ],
+   "leg_vis_min": 0.58,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "disrupted",
+   "strut_worst": "cannon z=6.67 below_hull=0.0px",
+   "strut_worst_px_below_hull": 0.0,
+   "thigh_m": [
+    3.28,
+    3.4,
+    3.38,
+    3.45
+   ],
+   "thigh_m_min": 3.28
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.84,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.92,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.8,
+   "hull_line": 4.0,
+   "leg_vis": [
+    0.6,
+    0.8,
+    0.65,
+    0.84
+   ],
+   "leg_vis_min": 0.6,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "disrupted",
+   "strut_worst": "cannon z=6.38 below_hull=0.7px",
+   "strut_worst_px_below_hull": 0.7,
+   "thigh_m": [
+    3.28,
+    3.56,
+    4.01,
+    4.06
+   ],
+   "thigh_m_min": 3.28
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.84,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.9,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.8,
+   "hull_line": 6.2,
+   "leg_vis": [
+    0.57,
+    0.8,
+    0.66,
+    0.84
+   ],
+   "leg_vis_min": 0.57,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "disrupted",
+   "strut_worst": "cannon z=6.10 below_hull=1.3px",
+   "strut_worst_px_below_hull": 1.3,
+   "thigh_m": [
+    3.35,
+    3.71,
+    3.97,
+    4.07
+   ],
+   "thigh_m_min": 3.35
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.83,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.87,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.8,
+   "hull_line": 8.4,
+   "leg_vis": [
+    0.58,
+    0.8,
+    0.69,
+    0.84
+   ],
+   "leg_vis_min": 0.58,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "disrupted",
+   "strut_worst": "cannon z=5.81 below_hull=2.0px",
+   "strut_worst_px_below_hull": 2.0,
+   "thigh_m": [
+    3.49,
+    3.88,
+    3.92,
+    4.08
+   ],
+   "thigh_m_min": 3.49
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.83,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.87,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.8,
+   "hull_line": 8.4,
+   "leg_vis": [
+    0.58,
+    0.8,
+    0.69,
+    0.84
+   ],
+   "leg_vis_min": 0.58,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "disrupted",
+   "strut_worst": "cannon z=5.81 below_hull=2.0px",
+   "strut_worst_px_below_hull": 2.0,
+   "thigh_m": [
+    3.49,
+    3.88,
+    3.92,
+    4.08
+   ],
+   "thigh_m_min": 3.49
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.83,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.87,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.8,
+   "hull_line": 8.4,
+   "leg_vis": [
+    0.58,
+    0.8,
+    0.69,
+    0.84
+   ],
+   "leg_vis_min": 0.58,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "disrupted",
+   "strut_worst": "cannon z=5.81 below_hull=2.0px",
+   "strut_worst_px_below_hull": 2.0,
+   "thigh_m": [
+    3.49,
+    3.88,
+    3.92,
+    4.08
+   ],
+   "thigh_m_min": 3.49
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.94,
+   "facing": 1,
+   "flags": [],
+   "frame": 0,
+   "fwd_dot": 0.81,
+   "hull_line": -0.5,
+   "leg_vis": [
+    0.56,
+    0.75,
+    0.48,
+    0.85
+   ],
+   "leg_vis_min": 0.48,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "death",
+   "strut_worst": "cannon z=6.95 below_hull=-0.6px",
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m": [
+    3.29,
+    3.27,
+    3.39,
+    3.27
+   ],
+   "thigh_m_min": 3.27
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.85,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.93,
+   "facing": 1,
+   "flags": [],
+   "frame": 1,
+   "fwd_dot": 0.8,
+   "hull_line": 4.5,
+   "leg_vis": [
+    0.6,
+    0.8,
+    0.65,
+    0.84
+   ],
+   "leg_vis_min": 0.6,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "death",
+   "strut_worst": "cannon z=6.60 below_hull=-1.9px",
+   "strut_worst_px_below_hull": -1.9,
+   "thigh_m": [
+    3.29,
+    3.58,
+    3.36,
+    3.62
+   ],
+   "thigh_m_min": 3.29
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.86,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.91,
+   "facing": 1,
+   "flags": [],
+   "frame": 2,
+   "fwd_dot": 0.8,
+   "hull_line": 12.9,
+   "leg_vis": [
+    0.71,
+    0.82,
+    0.77,
+    0.85
+   ],
+   "leg_vis_min": 0.71,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "death",
+   "strut_worst": "cannon z=5.88 below_hull=-3.0px",
+   "strut_worst_px_below_hull": -3.0,
+   "thigh_m": [
+    3.66,
+    3.98,
+    3.37,
+    4.23
+   ],
+   "thigh_m_min": 3.37
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.87,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.91,
+   "facing": 1,
+   "flags": [],
+   "frame": 3,
+   "fwd_dot": 0.8,
+   "hull_line": 19.0,
+   "leg_vis": [
+    0.78,
+    0.82,
+    0.78,
+    0.81
+   ],
+   "leg_vis_min": 0.78,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "death",
+   "strut_worst": "cannon z=5.43 below_hull=-4.5px",
+   "strut_worst_px_below_hull": -4.5,
+   "thigh_m": [
+    3.87,
+    3.69,
+    3.42,
+    4.12
+   ],
+   "thigh_m_min": 3.42
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.88,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.92,
+   "facing": 1,
+   "flags": [],
+   "frame": 4,
+   "fwd_dot": 0.8,
+   "hull_line": 23.6,
+   "leg_vis": [
+    0.79,
+    0.82,
+    0.79,
+    0.8
+   ],
+   "leg_vis_min": 0.79,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "death",
+   "strut_worst": "cannon z=5.18 below_hull=-6.6px",
+   "strut_worst_px_below_hull": -6.6,
+   "thigh_m": [
+    3.58,
+    3.6,
+    3.4,
+    4.18
+   ],
+   "thigh_m_min": 3.4
+  },
+  {
+   "bores_facing": [
+    {
+     "dot": 0.9,
+     "kind": "main",
+     "lit": false,
+     "r_px": 4.8,
+     "shut": true
+    }
+   ],
+   "face_dot": 0.92,
+   "facing": 1,
+   "flags": [],
+   "frame": 5,
+   "fwd_dot": 0.8,
+   "hull_line": 27.9,
+   "leg_vis": [
+    0.79,
+    0.81,
+    0.77,
+    0.79
+   ],
+   "leg_vis_min": 0.77,
+   "lens_clusters_1x": 7,
+   "lens_clusters_2x": 7,
+   "set": "death",
+   "strut_worst": "cannon z=4.96 below_hull=-8.6px",
+   "strut_worst_px_below_hull": -8.6,
+   "thigh_m": [
+    3.49,
+    3.18,
+    3.31,
+    4.1
+   ],
+   "thigh_m_min": 3.18
+  }
+ ],
+ "name": "Ushumgal War-Titan",
+ "per_set": {
+  "artillery_fire": {
+   "cells": 48,
+   "fail_cells": 0,
+   "frames": 6,
+   "front_bores": [
+    [
+     {
+      "dot": 0.95,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.95,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.95,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.95,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.95,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.95,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.31,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m_min": 3.12,
+   "thin_leg": 0
+  },
+  "claw_stomp": {
+   "cells": 64,
+   "fail_cells": 18,
+   "frames": 8,
+   "front_bores": [
+    [
+     {
+      "dot": 0.93,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     },
+     {
+      "dot": 0.87,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     },
+     {
+      "dot": 0.87,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.93,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     },
+     {
+      "dot": 0.87,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     },
+     {
+      "dot": 0.87,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.93,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     },
+     {
+      "dot": 0.87,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     },
+     {
+      "dot": 0.87,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.93,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     },
+     {
+      "dot": 0.87,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     },
+     {
+      "dot": 0.87,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.08,
+   "legvis": 18,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 3.09,
+   "thin_leg": 0
+  },
+  "concept:claw_stomp": {
+   "cells": 8,
+   "fail_cells": 3,
+   "frames": 1,
+   "front_bores": [
+    [
+     {
+      "dot": 0.93,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     },
+     {
+      "dot": 0.87,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     },
+     {
+      "dot": 0.87,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7
+   ],
+   "leg_vis_min": 0.08,
+   "legvis": 3,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -12.6,
+   "thigh_m_min": 3.15,
+   "thin_leg": 0
+  },
+  "concept:garrison_hatch": {
+   "cells": 8,
+   "fail_cells": 0,
+   "frames": 1,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7
+   ],
+   "leg_vis_min": 0.32,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 2.98,
+   "thin_leg": 0
+  },
+  "concept:jaw_crush": {
+   "cells": 8,
+   "fail_cells": 0,
+   "frames": 1,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7
+   ],
+   "leg_vis_min": 0.25,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 3.2,
+   "thin_leg": 0
+  },
+  "concept:neutral": {
+   "cells": 8,
+   "fail_cells": 0,
+   "frames": 1,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7
+   ],
+   "leg_vis_min": 0.23,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 3.21,
+   "thin_leg": 0
+  },
+  "concept:plasma_cannon": {
+   "cells": 8,
+   "fail_cells": 0,
+   "frames": 1,
+   "front_bores": [
+    [
+     {
+      "dot": 0.88,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7
+   ],
+   "leg_vis_min": 0.24,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -6.2,
+   "thigh_m_min": 3.21,
+   "thin_leg": 0
+  },
+  "concept:siege_deploy": {
+   "cells": 8,
+   "fail_cells": 0,
+   "frames": 1,
+   "front_bores": [
+    [
+     {
+      "dot": 0.95,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7
+   ],
+   "leg_vis_min": 0.31,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -9.6,
+   "thigh_m_min": 3.12,
+   "thin_leg": 0
+  },
+  "death": {
+   "cells": 48,
+   "fail_cells": 0,
+   "frames": 6,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.86,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.87,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.88,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.9,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.22,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 2.68,
+   "thin_leg": 0
+  },
+  "disrupted": {
+   "cells": 48,
+   "fail_cells": 0,
+   "frames": 6,
+   "front_bores": [
+    [
+     {
+      "dot": 0.84,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.84,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.84,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.83,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.83,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.83,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.21,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": 2.0,
+   "thigh_m_min": 3.14,
+   "thin_leg": 0
+  },
+  "garrison_hatch": {
+   "cells": 48,
+   "fail_cells": 0,
+   "frames": 6,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.27,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 2.98,
+   "thin_leg": 0
+  },
+  "idle": {
+   "cells": 32,
+   "fail_cells": 0,
+   "frames": 4,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     },
+     {
+      "dot": 0.84,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     },
+     {
+      "dot": 0.84,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.23,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 3.2,
+   "thin_leg": 0
+  },
+  "jaw_crush": {
+   "cells": 48,
+   "fail_cells": 5,
+   "frames": 6,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.08,
+   "legvis": 5,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 3.18,
+   "thin_leg": 0
+  },
+  "missile_battery": {
+   "cells": 48,
+   "fail_cells": 0,
+   "frames": 6,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.22,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 3.21,
+   "thin_leg": 0
+  },
+  "plasma_cannon": {
+   "cells": 48,
+   "fail_cells": 0,
+   "frames": 6,
+   "front_bores": [
+    [
+     {
+      "dot": 0.88,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.88,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.88,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.88,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.88,
+      "kind": "main",
+      "lit": true,
+      "r_px": 4.8,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.88,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.24,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.4,
+   "thigh_m_min": 3.21,
+   "thin_leg": 0
+  },
+  "point_defense": {
+   "cells": 32,
+   "fail_cells": 0,
+   "frames": 4,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     },
+     {
+      "dot": 0.93,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     },
+     {
+      "dot": 0.93,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     },
+     {
+      "dot": 1.0,
+      "kind": "turret",
+      "lit": true,
+      "r_px": 1.2,
+      "shut": false
+     },
+     {
+      "dot": 1.0,
+      "kind": "turret",
+      "lit": true,
+      "r_px": 1.2,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     },
+     {
+      "dot": 0.93,
+      "kind": "turret",
+      "lit": true,
+      "r_px": 1.2,
+      "shut": false
+     },
+     {
+      "dot": 0.93,
+      "kind": "turret",
+      "lit": true,
+      "r_px": 1.2,
+      "shut": false
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.23,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 3.21,
+   "thin_leg": 0
+  },
+  "siege_deploy": {
+   "cells": 64,
+   "fail_cells": 0,
+   "frames": 8,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.89,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.92,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.94,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.95,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.95,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.31,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 3.12,
+   "thin_leg": 0
+  },
+  "undeploy": {
+   "cells": 48,
+   "fail_cells": 0,
+   "frames": 6,
+   "front_bores": [
+    [
+     {
+      "dot": 0.95,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.93,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.89,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.31,
+   "legvis": 0,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": -0.6,
+   "thigh_m_min": 3.12,
+   "thin_leg": 0
+  },
+  "walk": {
+   "cells": 64,
+   "fail_cells": 1,
+   "frames": 8,
+   "front_bores": [
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.84,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     },
+     {
+      "dot": 0.8,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     },
+     {
+      "dot": 0.8,
+      "kind": "turret",
+      "lit": false,
+      "r_px": 1.2,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.83,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.83,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.86,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.86,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ],
+    [
+     {
+      "dot": 0.85,
+      "kind": "main",
+      "lit": false,
+      "r_px": 4.8,
+      "shut": true
+     }
+    ]
+   ],
+   "front_lens_clusters_1x": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "leg_vis_min": 0.19,
+   "legvis": 1,
+   "lens_clusters_min": 7,
+   "single_eye": 0,
+   "strut": 0,
+   "strut_worst_px_below_hull": 0.5,
+   "thigh_m_min": 3.14,
+   "thin_leg": 0
+  }
+ },
+ "secs": 254.132,
+ "tool": "scratch/z1_sweep.gd",
+ "unit": "ai_ziggurat"
+}

@@ -1,0 +1,9 @@
+GUARD thorn_warden thorn_warden_death.png moved=2
+GUARD thorn_warden thorn_warden_death@2x.png moved=18
+GUARD thorn_warden thorn_warden_idle@2x.png moved=3
+GUARD thorn_warden thorn_warden_root_guard@2x.png moved=4
+GUARD thorn_warden thorn_warden_thorn_lash@2x.png moved=8
+GUARD thorn_warden thorn_warden_thorn_wall@2x.png moved=9
+GUARD thorn_warden thorn_warden_walk.png moved=4
+GUARD thorn_warden thorn_warden_walk@2x.png moved=5
+G18_VH2_PALETTE_GUARD thorn_warden moved=53

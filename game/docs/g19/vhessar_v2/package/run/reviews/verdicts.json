@@ -1,0 +1,132 @@
+{
+ "hierarch": {
+  "v": "ACCEPT with notes",
+  "notes": "The cell is 240x132 because of the 4.9 m beam; the body uses a small part of it.",
+  "src": "hierarch.md"
+ },
+ "exalted": {
+  "v": "ACCEPT with notes",
+  "notes": "The idle front facings are a dense, rounded mass at 1x. Team colour is weak from the front: 10-11 px in facings 0-1. In idle facings 1-2 the sickle crescent curls up beside the head.",
+  "src": "exalted.md"
+ },
+ "oracle_speaker": {
+  "v": "ACCEPT with notes",
+  "notes": "At 1x the huge hood makes the front facings a rounded dark dome ( idle facings 0-2). The AI-link tether is short in the sprite (documented; the game draws the real line).",
+  "src": "oracle_speaker.md"
+ },
+ "fang": {
+  "v": "ACCEPT with notes",
+  "notes": "The bright, rounded torso in the front facings is the closest of the infantry to a \"toy\" read. The forked tongue does not read at @2x (fangs do).",
+  "src": "fang.md"
+ },
+ "spinecaster": {
+  "v": "ACCEPT with notes",
+  "notes": "The forked tongue is not separable at @2x; the fangs are.",
+  "src": "spinecaster.md"
+ },
+ "bulwark": {
+  "v": "ACCEPT with notes",
+  "notes": "The hood flare in the bash wind-up is mostly hidden behind the shield at 1x. wall_plant facing 3: the fang-blade raised behind the head reads close to a head spike at 1x ( tile 3).",
+  "src": "bulwark.md"
+ },
+ "planter": {
+  "v": "ACCEPT with notes",
+  "notes": "The narrow priest-hood flare changes little at 1x in the cone_strike wind-up.",
+  "src": "planter.md"
+ },
+ "mender": {
+  "v": "ACCEPT with notes",
+  "notes": "The relink tether is short in the sprite: about 2 m to an in-cell marker ( relink facing 3 @2x f4-f7). The narrow-hood flare is small at 1x (caste design).",
+  "src": "mender.md"
+ },
+ "thorn_warden": {
+  "v": "ACCEPT with notes",
+  "notes": "thorn_wall f2-f7, facing 3: the thorned flail head is held straight above the cowl tip. The narrow-hood flare is small at 1x (caste design).",
+  "src": "thorn_warden.md"
+ },
+ "thrall": {
+  "v": "ACCEPT with notes",
+  "notes": "The bristling frill in the wind-up is barely visible at 1x. death facing 1 last frame ( tile 5): the body lies along the screen vertical, so at 1x it can read as standing. Team colour is 8 px in facing 2.",
+  "src": "thrall.md"
+ },
+ "levy": {
+  "v": "ACCEPT with notes",
+  "notes": "The frill flare is barely visible at 1x. swarm_rush has no wind-up, because it is a looping sprint.",
+  "src": "levy.md"
+ },
+ "saboteur": {
+  "v": "ACCEPT with notes",
+  "notes": "Death read is weak in the back views fc5 and fc6, f4-f5 (held f5). Detached 5-px dark talon \"+\" at death 1x, fc7 f3, at x44-46 y23-25 of the cell. death@2x fc4 f2: detached dark rag fragment, 115 px at x64-86 y74-81.",
+  "src": "saboteur_rereview4.md"
+ },
+ "mushhushshu": {
+  "v": "ACCEPT with notes",
+  "notes": "The frill reads as a rounded cap at 1x. The tongue is not separable at @2x; fangs and acid eyes are.",
+  "src": "mushhushshu.md"
+ },
+ "shedu": {
+  "v": "ACCEPT with notes",
+  "notes": "Team colour is thin in side facings. death facing 1 collapses mostly toward the camera, so the \"lying\" read is weaker than in facing 3, but the last frames are still and low.",
+  "src": "shedu.md"
+ },
+ "ugallu": {
+  "v": "ACCEPT with notes",
+  "notes": "At 1x the ruff and sickle claws hardly separate. storm_howl f3-f4: the hiss ring and venom mist cover the head, so the ruff flare is not seen at the peak ( tiles 3-4). Team colour is thin (9-10 px) in facings 0 and 3.",
+  "src": "ugallu.md"
+ },
+ "anzu": {
+  "v": "ACCEPT with notes",
+  "notes": "The perched head reads bird-like at 1x. Team colour is thin in facings 3 and 7 (14 px).",
+  "src": "anzu.md"
+ },
+ "bashmu": {
+  "v": "ACCEPT with notes",
+  "notes": "Merged bone plates read as an armoured serpent at 1x, a little browner than the sheet. Real side-on span 14.1 m against 11.9 m in the shot list. Drill tip pokes through the near side of the burrow mound in facing 1.",
+  "src": "bashmu.md"
+ },
+ "ai_trooper": {
+  "v": "ACCEPT with notes",
+  "notes": "Shoulder pauldrons sit level with the hunched head (bulk plate, not a horn). Team colour at the verifier floor in some facings; wind-ups weak at 1x.",
+  "src": "ai_trooper.md"
+ },
+ "ai_ravager": {
+  "v": "ACCEPT with notes",
+  "notes": "Horn-read elbow spurs fixed (fold along the forearm). Blade sweep rides higher than the panel; in 2 back facings the two swinging blades briefly make a wide V.",
+  "src": "ai_ravager-rr.md"
+ },
+ "ai_stalker": {
+  "v": "ACCEPT with notes",
+  "notes": "Mandibles hang between the front legs as jaws (not extra legs). Raised impaling legs are the closest horn-like read and match the panels. Mandible-tear and gatling wind-ups weak at 1x.",
+  "src": "ai_stalker-rr.md"
+ },
+ "ai_ziggurat": {
+  "v": "ACCEPT with notes",
+  "notes": "36 m titan: the 4 true-size riders read as a row only from the side facings at 1x. Hood folds at rest, flares to attack. Rear mast above the riders in one facing; tail tip at the ground line in back facings.",
+  "src": "ai_ziggurat.md"
+ },
+ "viper_tactician": {
+  "v": "ACCEPT with notes",
+  "notes": "Tail carried low by pitch (earlier upright-tail reject fixed). One forearm-blade nub on the hood corner for 0.1 s; cover facing 1 tail rises diagonally to hood level.",
+  "src": "viper_tactician-rr.md"
+ },
+ "viper_marksman": {
+  "v": "ACCEPT with notes",
+  "notes": "Cloak-crouch rifle pulled back along the body (stock-strut reject fixed); the rifle is mostly hidden from the front. Reverse-grip blade strike; overwatch rifle rests on the rock.",
+  "src": "viper_marksman-rr2.md"
+ },
+ "viper_heavy": {
+  "v": "ACCEPT with notes",
+  "notes": "Glaive strike is a level chest-height sweep round the right (forward-left failed the checks). Tail carried low; its tip touches the ground line in 2 back facings.",
+  "src": "viper_heavy-rr2.md"
+ },
+ "viper_shade": {
+  "v": "ACCEPT with notes",
+  "notes": "Grapple fires forward at a shallow angle (upright-line reject fixed); the hook claws read as a grapnel. Reverse-grip shadow strike matches the sheet text.",
+  "src": "viper_shade-rr.md"
+ },
+ "viper_breacher": {
+  "v": "ACCEPT with notes",
+  "notes": "Level glaive sweep round the right; one breach-blast ray rises ~1 m above the hood for one frame; the planted charge does not read.",
+  "src": "viper_breacher.md"
+ }
+}

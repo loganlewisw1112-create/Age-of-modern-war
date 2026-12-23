@@ -1,0 +1,21 @@
+hierarch G18_VH2_SHEET unit=hierarch sets=6 cells=576 ms=243011 | G18_VH2_PALETTE_GUARD hierarch moved=651 | VERIFY hierarch PASS checks=157 | 252s
+exalted G18_VH2_SHEET unit=exalted sets=6 cells=576 ms=182535 | G18_VH2_PALETTE_GUARD exalted moved=122 | VERIFY exalted PASS checks=157 | 187s
+oracle_speaker G18_VH2_SHEET unit=oracle_speaker sets=6 cells=576 ms=293948 | G18_VH2_PALETTE_GUARD oracle_speaker moved=92 | VERIFY oracle_speaker PASS checks=157 | 298s
+spinecaster G18_VH2_SHEET unit=spinecaster sets=6 cells=576 ms=172416 | G18_VH2_PALETTE_GUARD spinecaster moved=8 | VERIFY spinecaster PASS checks=157 | 176s
+bulwark G18_VH2_SHEET unit=bulwark sets=6 cells=544 ms=209195 | G18_VH2_PALETTE_GUARD bulwark moved=382 | VERIFY bulwark PASS checks=157 | 213s
+planter G18_VH2_SHEET unit=planter sets=6 cells=576 ms=214507 | G18_VH2_PALETTE_GUARD planter moved=50 | VERIFY planter PASS checks=157 | 219s
+mender G18_VH2_SHEET unit=mender sets=6 cells=576 ms=254759 | G18_VH2_PALETTE_GUARD mender moved=58 | VERIFY mender PASS checks=157 | 260s
+thorn_warden G18_VH2_SHEET unit=thorn_warden sets=6 cells=576 ms=210012 | G18_VH2_PALETTE_GUARD thorn_warden moved=53 | VERIFY thorn_warden PASS checks=157 | 214s
+thrall G18_VH2_SHEET unit=thrall sets=6 cells=576 ms=142670 | G18_VH2_PALETTE_GUARD thrall moved=0 | VERIFY thrall PASS checks=157 | 146s
+levy G18_VH2_SHEET unit=levy sets=6 cells=544 ms=116108 | G18_VH2_PALETTE_GUARD levy moved=0 | VERIFY levy PASS checks=157 | 119s
+mushhushshu G18_VH2_SHEET unit=mushhushshu sets=8 cells=768 ms=206867 | G18_VH2_PALETTE_GUARD mushhushshu moved=49 | VERIFY mushhushshu PASS checks=201 | 213s
+shedu G18_VH2_SHEET unit=shedu sets=7 cells=672 ms=265095 | G18_VH2_PALETTE_GUARD shedu moved=27 | VERIFY shedu PASS checks=179 | 273s
+ugallu G18_VH2_SHEET unit=ugallu sets=8 cells=736 ms=135555 | G18_VH2_PALETTE_GUARD ugallu moved=27 | VERIFY ugallu PASS checks=201 | 139s
+anzu G18_VH2_SHEET unit=anzu sets=10 cells=928 ms=226648 | G18_VH2_PALETTE_GUARD anzu moved=30 | VERIFY anzu PASS checks=245 | 235s
+bashmu G18_VH2_SHEET unit=bashmu sets=10 cells=928 ms=343357 | G18_VH2_PALETTE_GUARD bashmu moved=919 | VERIFY bashmu PASS checks=245 | 360s
+ummu G18_VH2_SHEET unit=ummu sets=7 cells=704 ms=671604 | G18_VH2_PALETTE_GUARD ummu moved=63 | VERIFY ummu PASS checks=179 | 690s
+lancer G18_VH2_SHEET unit=lancer sets=7 cells=672 ms=339563 | G18_VH2_PALETTE_GUARD lancer moved=1865 | VERIFY lancer PASS checks=179 | 356s
+throne_sled G18_VH2_SHEET unit=throne_sled sets=7 cells=672 ms=629424 | G18_VH2_PALETTE_GUARD throne_sled moved=1987 | VERIFY throne_sled PASS checks=179 | 642s
+sentinel_obelisk G18_VH2_SHEET unit=sentinel_obelisk sets=8 cells=768 ms=4787 | G18_VH2_PALETTE_GUARD sentinel_obelisk moved=1319 | VERIFY sentinel_obelisk PASS checks=201 | 497s
+strider G18_VH2_SHEET unit=strider sets=8 cells=736 ms=250968 | G18_VH2_PALETTE_GUARD strider moved=270 | VERIFY strider PASS checks=201 | 258s
+done
