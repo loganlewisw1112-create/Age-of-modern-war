@@ -20,6 +20,7 @@ const STAND_MIN := 300    # ... but never before this (the rule allows 900 for t
 const RETRY := 40         # ticks a served one, or one stepping aside, may stand before the way is looked at again
 const MOVES := 16         # steps aside in one service
 const GOES := 2           # times one is let go without leaving its place
+const AGAIN := 300        # B-351: ticks after which one nobody could be moved for is looked at again, though no hull stands elsewhere
 const DEPTH := 3          # one that must step aside is shut in by another, and that one by a third
 const GO := "go13"        # trip key: it is served: the rules of the hall do not hold it, and it minds every hull at every step (saved)
 const THEN := "then13"    # order key of one that stepped aside: its own order ({}: none), given back after the service (saved)
@@ -142,14 +143,14 @@ static func _bunker(w: SimWorld, jam: Dictionary, id: int, entrance: Dictionary,
 	var sig := _layout(w, entrance)
 	for e in due:
 		var uid := int(e.v.id)
-		if (jam.c[uid] as Array).size() > 5 and int(jam.c[uid][5]) == sig:
+		if (jam.c[uid] as Array).size() > 6 and int(jam.c[uid][5]) == sig and w.tick - int(jam.c[uid][6]) < AGAIN:
 			continue   # nobody could be moved for it, and nothing has moved since
 		jam.s[id] = {"v": uid, "at": w.tick, "n": 0, "go": 0, "f": _stage(entrance, e)}
 		var got := _step(w, jam, id, entrance, e)
 		if got != "":
 			return
 		jam.s.erase(id)
-		jam.c[uid] = (jam.c[uid] as Array).slice(0, 5) + [sig]
+		jam.c[uid] = (jam.c[uid] as Array).slice(0, 5) + [sig, w.tick]
 	if due.all(func(e): return w.tick - int(jam.c[int(e.v.id)][0]) >= STAND):
 		_give_up(w, entrance, due)
 
@@ -195,7 +196,7 @@ static func _serve(w: SimWorld, jam: Dictionary, id: int, entrance: Dictionary, 
 		return true
 	if int(s.n) < MOVES and _step(w, jam, id, entrance, found[0]) != "":
 		return true
-	jam.c[int(s.v)] = (jam.c[int(s.v)] as Array).slice(0, 5) + [_layout(w, entrance)]   # not now: another is looked at until something has moved
+	jam.c[int(s.v)] = (jam.c[int(s.v)] as Array).slice(0, 5) + [_layout(w, entrance), w.tick]   # not now: another is looked at until something has moved
 	return false
 
 
@@ -295,7 +296,7 @@ static func _need(w: SimWorld, entrance: Dictionary, e: Dictionary) -> Dictionar
 			return {}
 		var spots: Array = []
 		for j in Trips13.LANDING_SPOTS:
-			spots.append(Floor11._landing({"id": int(v.id) + j}, "lift"))
+			spots.append(Floor11._landing({"id": int(v.id) + j}, "lift", dest))
 		return {"floor": dest, "unit": v, "spots": spots, "goal": order.get("target")}
 	if Floor11.waiting_for_lift(entrance, int(v.id)) or Floor11.locked(floor):
 		return {}
@@ -310,20 +311,21 @@ static func _need(w: SimWorld, entrance: Dictionary, e: Dictionary) -> Dictionar
 				return {}
 			if int(pfloor.id) != int(floor.id):   # it leaves its bay only when the hall it rides to lets it through too (a Hold there keeps it where it is)
 				var there := v.duplicate()
-				there.ufp = Floor11.LIFT_LANDING
+				there.ufp = Floor11.lift_at(pfloor)
 				there.ufacing = 0.0
 				there.erase("uorder")
 				var hall := {"floor": pfloor, "unit": there, "from": there.ufp, "pid": pid, "legs": [Trips13.approach_point(w, pid, there), SimWorld.Network13.Links13.eye(w, pid)]}
 				if _way(w, hall, pfloor).is_empty():
 					return hall
-				out.legs = [Floor11.LIFT_LANDING]
+				out.legs = [Floor11.lift_at(floor)]
 				return out
 			var eye: Vector2 = SimWorld.Network13.Links13.eye(w, pid)
-			if (v.ufp as Vector2).distance_to(eye) <= Trips13.EYE_REACH:
+			var near := (v.ufp as Vector2).distance_to(eye) <= Trips13.EYE_REACH
+			if near and (order.is_empty() or (v.ufp as Vector2).distance_to(eye) < 0.05):   # it waits for the mouth or the link; B-349: under an order it still drives its last tiles
 				return {}
 			out.pid = pid
 			var stop := Trips13.approach_point(w, pid, v)
-			out.legs = [eye] if String(trip.get("stage", "")) == "final" or (v.ufp as Vector2).distance_to(stop) < 0.05 else [stop, eye]
+			out.legs = [eye] if near or String(trip.get("stage", "")) == "final" or (v.ufp as Vector2).distance_to(stop) < 0.05 else [stop, eye]
 			return out
 		"to_bay":
 			if order.is_empty():
@@ -338,9 +340,10 @@ static func _need(w: SimWorld, entrance: Dictionary, e: Dictionary) -> Dictionar
 	if not order.get("target") is Vector2:
 		return {}
 	if int(order.get("floor_id", floor.id)) != int(floor.id):
-		out.legs = [Floor11.LIFT_LANDING]
-	else:
-		out.legs = [order.target]
+		out.legs = [Floor11.lift_at(floor)]
+	else:   # B-350: a spot in a closed cell (the stairs, a wall): it drives to where the floor's own way there ends
+		var own := Floor11.find_path(floor, v.ufp, order.target, true)
+		out.legs = [order.target if own.is_empty() else own.back()]
 	return out
 
 
@@ -369,7 +372,7 @@ static func _need_out(w: SimWorld, entrance: Dictionary, e: Dictionary, out: Dic
 			if next == pid:
 				return {}
 			var far := int(_net(w).portals[next].floor_id) != int(floor.id)
-			out.legs = [Floor11.LIFT_LANDING] if far else [Trips13.approach_point(w, next, ghost), SimWorld.Network13.Links13.eye(w, next)]
+			out.legs = [Floor11.lift_at(floor)] if far else [Trips13.approach_point(w, next, ghost), SimWorld.Network13.Links13.eye(w, next)]
 			return out
 	var r: Dictionary = trip.get("reserve", {})
 	var bay_floor := int(r.floor_id) if Trips13._hold_ok(trip, entrance, floor) else \
@@ -377,7 +380,7 @@ static func _need_out(w: SimWorld, entrance: Dictionary, e: Dictionary, out: Dic
 	if bay_floor < 0:
 		return {}
 	if bay_floor != int(floor.id):
-		out.legs = [Floor11.LIFT_LANDING]
+		out.legs = [Floor11.lift_at(floor)]
 		return out
 	var room := floor.duplicate()
 	room.vehicles = (floor.get("vehicles", []) as Array) + [ghost]
@@ -420,7 +423,7 @@ static func _drive(w: SimWorld, floor: Dictionary, unit: Dictionary, from: Vecto
 	var plain := Floor11.find_path(floor, from, to, true)
 	if plain.is_empty():
 		return [] if from.distance_to(to) > 0.01 else [to]
-	if to == Floor11.LIFT_LANDING:
+	if to == Floor11.lift_at(floor):
 		to = plain.back()   # s2-dbg53: where the floor's way to the lift ends (beside a landing whose cell is shut): there it queues
 	if (plain.back() as Vector2).distance_to(to) > 1.0:
 		return []
@@ -541,6 +544,9 @@ static func _spot_off(w: SimWorld, entrance: Dictionary, floor: Dictionary, v: D
 	else:
 		tries.append_array(Floor11.bay_points(floor))
 	tries.append_array(Trips13._aside(floor, v, 2 * Trips13.ASIDE_REACH, Vector2.ZERO, SPOTS))
+	tries.append_array(_straight(floor, v))
+	var hall: Array = tries.filter(func(p): return minf(p.x, p.y) >= Trips13.LANE_ZONE)   # B-351: a portal's chamber last: who stands there is sent home for the next arrival, onto the way again
+	tries = hall + tries.filter(func(p): return minf(p.x, p.y) < Trips13.LANE_ZONE)
 	var pid := _a_portal(w, floor)
 	for spot in tries:
 		if spot == Vector2.INF or (spot as Vector2).distance_to(v.ufp) < 0.3 or Floor11.find_path(floor, v.ufp, spot, true).is_empty() \
@@ -549,7 +555,7 @@ static func _spot_off(w: SimWorld, entrance: Dictionary, floor: Dictionary, v: D
 		var ghost := v.duplicate()
 		ghost.ufp = spot
 		ghost.ufacing = Trips13._stop_facing(floor, v, spot)
-		if not keep.all(func(k): return Trips13._hull_room(k[0], [ghost], k[1]) >= 0.0) or Trips13._hull_room([Floor11.LIFT_LANDING], [ghost], keep[0][1]) < 0.0:
+		if not keep.all(func(k): return Trips13._hull_room(k[0], [ghost], k[1]) >= 0.0) or Trips13._hull_room([Floor11.lift_at(floor)], [ghost], keep[0][1]) < 0.0:
 			continue
 		var path := _asked(s, "to %d %s" % [int(v.id), str(spot)], func(): return _drive(w, floor, v, v.ufp, spot, pid))
 		if s.has("more"):
@@ -563,6 +569,20 @@ static func _spot_off(w: SimWorld, entrance: Dictionary, floor: Dictionary, v: D
 			continue
 		return {"at": spot, "path": path}
 	return {}
+
+
+const STRAIGHT := 4   # tiles straight on or back in _straight
+
+## B-351: spots straight ahead of `v` and straight behind it: two side by side with no room to turn away from each other leave each other that way.
+static func _straight(floor: Dictionary, v: Dictionary) -> Array:
+	var g := Floor11._grid(floor)
+	var nose := Vector2.from_angle(float(v.get("ufacing", Trips13.PARKED_FACING)))
+	var out: Array = []
+	for d in range(1, STRAIGHT + 1):
+		for p in [v.ufp + nose * d, v.ufp - nose * d]:
+			if Floor11._enter(g, Vector2i(floori(p.x), floori(p.y)), true):
+				out.append(p)
+	return out
 
 
 ## `v` steps aside to `spot` for the vehicle of `e`. A departure waits there in the queue; any other keeps its order and gets it back after the service.
@@ -628,7 +648,7 @@ static func _go(w: SimWorld, entrance: Dictionary, e: Dictionary, need: Dictiona
 	if int(order.get("floor_id", need.floor.id)) != int(need.floor.id):
 		order.phase = "exit"
 		order.route = "lift"
-		order.exit_pos = Floor11.LIFT_LANDING
+		order.exit_pos = Floor11.lift_at(need.floor)
 	v.uorder = order
 	return true
 

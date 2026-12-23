@@ -338,7 +338,18 @@ static func tick(w: SimWorld) -> void:
 				_tick_upgrade(w, entrance, floor)
 			if String(floor.get("room", {}).get("full13", "")) == "workshop":
 				sync_bays(floor)
+				_leave_wash_bay(w, entrance, floor)
 				_tick_queue(w, entrance, floor)
+
+
+## B-352: a vehicle with no order that an older save left in the wash bay (closed since) drives to a bay of its own; with none free it says why and
+## is tried again. One with an order drives on by itself; one on Hold stays, as everywhere.
+static func _leave_wash_bay(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	var Trips13 = SimWorld.Network13.Trips13
+	for unit in floor.get("vehicles", []):
+		if unit.get("ufp") is Vector2 and FloorTypes13.way_out("workshop", unit.ufp) != Vector2.INF and (unit.get("uorder", {}) as Dictionary).is_empty() \
+				and not unit.has(Trips13.PARK_WHY) and not Floor11.in_cabin(entrance, int(unit.id)):
+			Trips13.clear_landing(w, entrance, floor, unit)
 
 
 static func _tick_upgrade(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
@@ -434,7 +445,7 @@ static func _move_spot(entrance: Dictionary, dest: Dictionary, unit: Dictionary)
 static func claim_spot(entrance: Dictionary, floor: Dictionary, unit: Dictionary, skip := -1) -> Vector2:
 	var size := _size(unit)
 	var c := claims(floor, entrance, skip, unit)
-	if c.get("own") is Vector2 and not SimWorld.Network13.Trips13.on_landing(unit, c.own):
+	if c.get("own") is Vector2 and not SimWorld.Network13.Trips13.on_landing(unit, c.own, floor):
 		return c.own   # it already stands in a spot of its own there
 	var taken: Array = c.taken
 	var points := bay_points(floor)
@@ -443,10 +454,10 @@ static func claim_spot(entrance: Dictionary, floor: Dictionary, unit: Dictionary
 			if _first_run(taken.slice(b, b + size), size) != 0:
 				continue
 			var spot := _run_spot(points, b, size)
-			if not SimWorld.Network13.Trips13.on_landing(unit, spot):
+			if not SimWorld.Network13.Trips13.on_landing(unit, spot, floor):
 				return spot
 	var svc := service_spot(floor)
-	if svc != Vector2.INF and not bool(c.service) and not SimWorld.Network13.Trips13.on_landing(unit, svc):
+	if svc != Vector2.INF and not bool(c.service) and not SimWorld.Network13.Trips13.on_landing(unit, svc, floor):
 		return svc
 	return Vector2.INF
 
@@ -595,7 +606,7 @@ static func _move_words(w: SimWorld, entrance: Dictionary, parked: Array, stuck 
 					and Trips13.lift_landing(dest, unit, [], w) == Vector2.INF:
 				return "Waiting: the %s waits in the lift: a parked %s covers B%d's lift landing." % [
 					String(Content.unit(String(unit.def)).get("name", unit.def)),
-					Trips13._blocker_name([Floor11._landing(unit, "lift")], Trips13._hulls(dest, unit, w), unit), Floor11.floor_index(entrance, int(dest.id)) + 1]
+					Trips13._blocker_name([Floor11._landing(unit, "lift", dest)], Trips13._hulls(dest, unit, w), unit), Floor11.floor_index(entrance, int(dest.id)) + 1]
 	for unit in parked:
 		if int(unit.id) == stuck:
 			return "Waiting: the %s finds no clear bay on another floor. Move a vehicle there out of the way." % _name_of(unit)
@@ -722,7 +733,7 @@ static func bay_spot(floor: Dictionary, unit: Dictionary) -> Vector2:
 	var b := bay_of(floor, unit)
 	var points := bay_points(floor)
 	if b < 0 or points.is_empty():
-		return Floor11.LIFT_LANDING
+		return Floor11.lift_at(floor)
 	var size := _size(unit)
 	var sum := Vector2.ZERO
 	for k in size:
@@ -911,7 +922,7 @@ static func _free_spot(floor: Dictionary, size: int, entrance: Dictionary) -> Ve
 	var points := bay_points(floor)
 	var b := _first_run(taken, size)
 	if b < 0 or points.is_empty():
-		return Floor11.LIFT_LANDING
+		return Floor11.lift_at(floor)
 	var sum := Vector2.ZERO
 	for k in size:
 		sum += points[b + k] as Vector2
@@ -934,9 +945,9 @@ static func stair_aisle(type: String) -> Array:
 	return FloorTypes13.stair_aisle(type)
 
 
-## The blocked hall cells of a full floor type (FloorTypes13.blocked_cells = the ART2 manifest's "blocked").
+## The blocked hall cells of a full floor type (FloorTypes13.closed_cells: the ART2 manifest's "blocked" and the wash bay).
 static func hall_blocked(type: String) -> Array:
-	return FloorTypes13.blocked_cells(type)
+	return FloorTypes13.closed_cells(type)
 
 
 # ---------------------------------------------------------------- look (D10), stages

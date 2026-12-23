@@ -30,7 +30,7 @@ Timber); **U** picks Food, a seventh row that shows only while your side has foo
    ahead of the carrier, which is by then 3 to 8 tiles inside the link. This happens for any keep amount from 1 to 400: the scouts' timing
    follows the carrier's own drive, load and rise (a bigger load only makes them set off later). The carrier **stops inside the link**
    ("Stopped: the link is blocked ahead (sabotage). Waiting.") out of the scouts' reach, holding its fuel. After a while it gives up, turns
-   back ("Turned back: the link is blocked."), comes back to Bunker 1 and unloads: the fuel goes back into Storage. The goods are never lost: the
+   back ("Turned back: the link is blocked."), comes back to Bunker 1 and unloads: the fuel goes back into Storage. After this step the carrier may park on another floor than the one it started on (B1, for example). The goods are never lost: the
    fuel total in the top bar stays the same (1400), and pointing at a goods row on **D** shows how much is on the surface.
    If you started step 4's Storage upgrade in the meantime, its fit-out can begin while the carrier unloads. Storage then keeps what it
    holds and takes nothing more, so the rest of the load goes up to the surface stock. In a measured run (upgrade started right after step 1)
@@ -56,8 +56,9 @@ Timber); **U** picks Food, a seventh row that shows only while your side has foo
    normal speed; speed the game up.
 5. **Repair.** On Bunker 2 select each damaged vehicle and press **U** ("Send to Bunker 1"). The portal floor takes one vehicle at a time:
    if "The portal floor is busy: wait for the vehicle ahead." shows, send the next one a moment later. They arrive at the full Workshop and are
-   repaired faster than the small one (150 %, PROPOSED). The workshop has four bays; the Dray carrier parks on its own floor, not in a repair
-   bay, so all four damaged vehicles hold a bay at once and are repaired together.
+   repaired faster than the small one (150 %, PROPOSED). They leave the lift on the side of the drive aisle, drive round the wash bay and into a bay from
+   the front. The workshop has four bays, and in step 4 the Dray carrier drove to another floor, so there is a bay for each of the four damaged vehicles.
+   They arrive one after another, so the first ones may already be repaired before the last one arrives.
 
 What you should see throughout: every button has a tooltip; a refused order tells you why in plain words; each vehicle and each pallet
 appears once, never in two places. Tell me what felt wrong, in your own words.

@@ -167,8 +167,16 @@ func test_json_style_keys_work() -> void:
 func test_slice2_bays_and_landing() -> void:
 	check_eq(FT.TYPES.storage.bays, [], "a full Storage has no vehicle bays")
 	check_eq(FT.TYPES.workshop.bays, [Vector2(10.4, 3.0), Vector2(13.1, 3.0), Vector2(15.9, 3.0), Vector2(18.6, 3.0)], "four repair bays")
-	for id in ["storage", "workshop", "security", "lab"]:
+	for id in ["security", "lab"]:
 		check_eq(FT.TYPES[id].landing, Vector2(5.6, 3.0), "%s lands at the G12 lift landing" % id)
+	for id in ["storage", "workshop"]:   # B-352: G12's landing stands in the wash bay wall and in the skip hopper
+		check_eq(FT.TYPES[id].landing, Vector2(2.4, 5.5), "%s: the lift is left into the drive aisle" % id)
+		check(not FT.closed_cells(id).has(Vector2i(FT.TYPES[id].landing)), "%s: its landing is open floor" % id)
+	check_eq(FT.closed_cells("storage"), FT.blocked_cells("storage"), "storage: nothing closed beside the manifest's")
+	var wash: Array = FT.TYPES.workshop.hall_items.filter(func(i): return i.name == "wash bay")[0].rect
+	for y in range(1, 5):
+		for x in [6, 7, 8]:
+			check(FT.overlaps(wash, [x, y, 1, 1]) and FT.closed_cells("workshop").has(Vector2i(x, y)), "wash bay tile %d, %d closed" % [x, y])
 	for id in ["security", "lab"]:
 		check_eq(FT.TYPES[id].bays, [Vector2(8.5, 2.6), Vector2(12.5, 2.6)], "%s keeps the G12 placeholder bays" % id)
 	for id in ["storage", "workshop"]:

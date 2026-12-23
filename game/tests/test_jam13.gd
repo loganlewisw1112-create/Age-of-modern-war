@@ -865,3 +865,173 @@ func test_one_let_go_never_comes_out_into_one_that_drives() -> void:
 	check(Trips13._jam_or_lane(w, trip, f.a, fl, f.pa) != "", "it waits for the Atlas on its run to the eye")
 	other.uorder.stood13 = true
 	check_eq(Trips13._jam_or_lane(w, trip, f.a, fl, f.pa), "", "not for one that stands: that is for the hull look")
+
+
+## One order each to vehicles placed by hand on B1 of a bunker ([def, at, facing, target or null]): the longest any of them stood under it, and what the first
+## still waiting says ("": all are done in `limit` ticks); no two hulls ever touch.
+func _spots(tag: String, column: int, list: Array, limit: int) -> Dictionary:
+	var f := _halls(column)
+	if not check(not f.is_empty(), "%s: fixture" % tag):
+		return {}
+	var w: SimWorld = f.w
+	var fl: Dictionary = f.a.understrike_floors[0]
+	var units: Array = []
+	for e in list:
+		var keep: Array = fl.vehicles
+		fl.vehicles = []
+		var u := Understrike.park_practice_vehicle(w, f.a, fl, e[0])
+		fl.vehicles = keep
+		if not check(not u.is_empty(), "%s: %s is there" % [tag, e[0]]):
+			return {}
+		fl.vehicles.append(u)
+		units.append(u)
+	w.step()
+	for i in list.size():
+		if list[i][1] is Vector2:
+			_put(f.a, units[i], fl, list[i][1], float(list[i][2]))
+	for i in list.size():
+		if list[i][3] is Vector2:
+			check(_give(w, _floor_order(f.a, int(units[i].id), "move", int(fl.id), list[i][3])), "%s: the order to %d is taken" % [tag, i])
+	var out := {"f": f, "units": units, "worst": 0, "left": ""}
+	var stood := {}
+	var was := {}
+	for i in limit:
+		w.step()
+		out.left = ""
+		for u in units:
+			var o: Dictionary = u.get("uorder", {})
+			if String(o.get("type", "")) != "move" or o.has("jam13"):
+				stood.erase(int(u.id))
+				continue
+			out.left = "u%d at %s '%s'" % [int(u.id), str(u.ufp), str(o.get("wait13", ""))]
+			stood[int(u.id)] = int(stood.get(int(u.id), 0)) + 1 if was.get(int(u.id)) == u.ufp else 0
+			was[int(u.id)] = u.ufp
+			out.worst = maxi(out.worst, int(stood[int(u.id)]))
+		for a in units.size():
+			for b in a:
+				if not check(_gap(units[a], units[b]) > -0.001, "%s tick %d: no two hulls touch" % [tag, w.tick]):
+					return out
+		if out.left == "":
+			break
+	return out
+
+
+## B-350: a Move to a spot in a cell no vehicle can enter (the stairs, the module room's wall), past an idle vehicle: that one steps aside and it gets to where
+## the floor's own way there ends.
+func test_b350_a_move_into_a_closed_cell_is_not_held_by_an_idle_vehicle() -> void:
+	for c in [["stairs", 8, [["a_mb_atlas", null, 0.0, null], ["a_mb_atlas", null, 0.0, Vector2(2.76, 1.93)]]],
+			["room wall", 8, [["a_mb_delver", Vector2(9.5, 6.5), 0.0, null], ["a_mb_atlas", Vector2(12.5, 2.6), PI, Vector2(9.40, 7.26)]]]]:
+		var r := _spots(c[0], c[1], c[2], 2400)
+		if r.is_empty():
+			continue
+		var fl: Dictionary = r.f.a.understrike_floors[0]
+		var to: Vector2 = c[2][1][3]
+		var end: Vector2 = Floor11.find_path(fl, Vector2(12.5, 0.5), to, true).back()
+		check(int(r.worst) > 300, "%s: fixture: the idle one held it (%d ticks)" % [c[0], int(r.worst)])
+		check(not Floor11._enter(Floor11._grid(fl), Vector2i(floori(to.x), floori(to.y)), true), "%s: the spot is in a closed cell" % c[0])
+		check_eq(String(r.left), "", "%s: it is through (stood %d ticks at most)" % [c[0], int(r.worst)])
+		check(int(r.worst) <= STAND_MAX, "%s: nobody stood longer than %d ticks (%d)" % [c[0], STAND_MAX, int(r.worst)])
+		check((r.units[1].ufp as Vector2).distance_to(end) < 0.05, "%s: it stands where the floor's way to the spot ends (%s, not %s)" % [c[0], str(end), str(r.units[1].ufp)])
+
+
+## B-351: two abreast at the wall, noses the same way, both sent back past their tails: neither can turn beside the other. One leaves straight on.
+func test_b351_two_abreast_with_no_room_to_turn_part() -> void:
+	var r := _spots("abreast", 5, [["a_mb_striker", Vector2(12.3848, 6.771854), 0.0, Vector2(6.102936, 3.300537)],
+		["a_old_tank", Vector2(12.78913, 5.760177), 0.0, Vector2(8.531639, 5.899405)]], 2400)
+	if not r.is_empty():
+		check_eq(String(r.left), "", "both are through (stood %d ticks at most)" % int(r.worst))
+		check(int(r.worst) <= STAND_MAX, "neither stood longer than %d ticks (%d)" % [STAND_MAX, int(r.worst)])
+
+
+## B-351: one for which nobody could be moved is looked at again after Jam13.AGAIN ticks, also when no hull has moved since.
+func test_b351_one_given_up_is_looked_at_again() -> void:
+	var f := _halls(8)
+	if not check(not f.is_empty(), "fixture"):
+		return
+	var w: SimWorld = f.w
+	var fl: Dictionary = f.a.understrike_floors[0]
+	var idle := Understrike.park_practice_vehicle(w, f.a, fl, "a_mb_atlas")
+	var v := Understrike.park_practice_vehicle(w, f.a, fl, "a_mb_atlas")
+	w.step()
+	check(_give(w, _floor_order(f.a, int(v.id), "move", int(fl.id), Vector2(2.76, 1.93))), "the order is taken")
+	var c := []
+	for i in 700:
+		w.step()
+		c = w.sys_state.network13.get(Jam13.KEY, {}).get("c", {}).get(int(v.id), [])
+		if not c.is_empty() and w.tick - int(c[0]) >= 400:
+			break
+	if not check(not c.is_empty() and w.tick - int(c[0]) >= 400, "fixture: it stands before the idle one"):
+		return
+	var at: int = w.tick
+	var again := int((Jam13 as GDScript).get_script_constant_map().get("AGAIN", 300))
+	w.sys_state.network13[Jam13.KEY].c[int(v.id)] = [at - Jam13.STAND] + c.slice(1, 5) + [Jam13._layout(w, f.a), at]   # given up now, as a service whose steps aside are used up leaves it
+	w.run_ticks(again - 20)
+	check(not w.sys_state.network13.get(Jam13.KEY, {}).get("s", {}).has(int(f.a.id)) and (idle.get("uorder", {}) as Dictionary).is_empty(), "not at once: nothing has moved")
+	w.run_ticks(40)
+	check((idle.get("uorder", {}) as Dictionary).has("jam13"), "then the idle one is asked to step aside")
+	w.run_ticks(600)
+	check((v.get("uorder", {}) as Dictionary).is_empty(), "and it gets through (%s)" % str(v.ufp))
+
+
+## B-351: nobody steps aside into a portal's chamber while there is a spot in the hall: it is sent home from there for the next arrival, back onto the way.
+func test_b351_nobody_steps_aside_into_the_portal_chamber() -> void:
+	var f := _halls(8)
+	if not check(not f.is_empty(), "fixture"):
+		return
+	var w: SimWorld = f.w
+	var fl: Dictionary = f.a.understrike_floors[0]
+	var v := Understrike.park_practice_vehicle(w, f.a, fl, "a_mb_striker")
+	var o := Understrike.park_practice_vehicle(w, f.a, fl, "a_mb_atlas")
+	w.step()
+	var chamber := 0
+	for x in range(5, 12):
+		_put(f.a, v, fl, Vector2(x + 0.5, 0.5), PI)
+		_put(f.a, o, fl, Vector2(14.5, 5.5), PI)
+		var keep := [[[Vector2(14.5, 0.5), Vector2(2.5, 0.5), Vector2(2.5, 2.6), Vector2(14.5, 2.6)], o]]   # over the bays too
+		var near: Array = Trips13._aside(fl, v, 2 * Trips13.ASIDE_REACH, Vector2.ZERO, Jam13.SPOTS)
+		chamber += int(near.any(func(p): return p.y < 0.0))
+		var spot := {}
+		var s := {"ways": {}, "asked": 0}
+		for i in 60:   # the search goes on over several looks
+			s.erase("more")
+			s.asked = 0
+			spot = Jam13._spot_off(w, f.a, fl, v, keep, [], s)
+			if not s.has("more"):
+				break
+		check(not spot.is_empty() and spot.at.y > 0.0, "from column %d it steps aside in the hall (%s)" % [x, str(spot.get("at"))])
+	check(chamber > 0, "fixture: spots in the chamber were near (%d)" % chamber)
+
+
+## B-349: two sent vehicles on their last tiles into the same eye, each with its nose in the other's way: the jam rule sees them there too, and both get in.
+func test_b349_two_started_ones_beside_the_eye_do_not_hold_each_other() -> void:
+	var f := _halls(5)
+	if not check(not f.is_empty(), "fixture"):
+		return
+	var w: SimWorld = f.w
+	var fl: Dictionary = f.a.understrike_floors[0]
+	var units: Array = [Understrike.park_practice_vehicle(w, f.a, fl, "ifv"), Understrike.park_practice_vehicle(w, f.a, fl, "ifv")]
+	w.step()
+	var eye := Links13.eye(w, int(f.pa))
+	_put(f.a, units[0], fl, eye + Vector2(0.5, 0.0), -2.19)
+	_put(f.a, units[1], fl, eye + Vector2(-0.516127, 0.507102), -2.21)
+	check(_gap(units[0], units[1]) >= 0.0, "fixture: they do not touch (%.3f)" % _gap(units[0], units[1]))
+	for u in units:
+		check(_give(w, _send(f.a, u, f.b)), "the send is taken")
+	w.step()
+	for u in units:   # both set off for the eye (as before B-349, when the second one did not wait for the first)
+		var t: Dictionary = SimWorld.Network13.trip_of(w, int(u.id))
+		t.erase("queued")
+		_put(f.a, u, fl, eye + (Vector2(0.5, 0.0) if is_same(u, units[0]) else Vector2(-0.516127, 0.507102)), -2.19 if is_same(u, units[0]) else -2.21)
+		Trips13._order_to_eye(w, t, u)
+	var met := 0
+	for i in 2500:
+		w.step()
+		if units.all(func(u): return (fl.vehicles as Array).has(u) and bool(u.get("uorder", {}).get("stood13", false))):
+			met += 1
+		if (fl.vehicles as Array).size() == 2 and not check(_gap(units[0], units[1]) > -0.001, "tick %d: they do not touch" % w.tick):
+			return
+		if w.sys_state.network13.trips.is_empty():
+			break
+	check(met > 100, "fixture: they stood there for each other (%d ticks)" % met)
+	check(met <= STAND_MAX, "not longer than %d ticks" % STAND_MAX)
+	check(w.sys_state.network13.trips.is_empty(), "both trips ended")

@@ -547,7 +547,7 @@ func _home_cell(floor: Dictionary, unit: Dictionary) -> Vector2:
 	if floor.get("room", {}).has("full13"):
 		return FullFloor13.bay_spot(floor, unit)
 	var pts := Floor11.bay_points(floor)
-	return pts[0] if not pts.is_empty() else Floor11.LIFT_LANDING
+	return pts[0] if not pts.is_empty() else Floor11.lift_at(floor)
 
 
 ## The Back Rooms frame (s2 section 4): one fixed frame of the hall and every back room of the type, the same 0.25 scale steps, no pan or zoom.

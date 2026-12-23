@@ -1559,6 +1559,11 @@ func test_b331_the_search_aside_is_made_again_when_the_floor_changes() -> void:
 	var look := func(end: int) -> int:
 		asks[0] = 0
 		Trips13._unblock(w, trip, f.a, b1, v, u, end, never)
+		var more := 0
+		while trip.has(Trips13.ASIDE_NEXT) and more < 200:   # one search is spread over several looks: to its end
+			Trips13._unblock(w, trip, f.a, b1, v, u, end, never)
+			more += 1
+		check(more < 200, "the search comes to an end")
 		return asks[0]
 	check(look.call(pid) > 0, "searched once")
 	check_eq(look.call(pid), 0, "nothing changed: not again")

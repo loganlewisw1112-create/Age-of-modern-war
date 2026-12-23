@@ -263,6 +263,11 @@ static func walkable(floor: Dictionary, c: Vector2i) -> bool:
 ## `to`, or [] when unreachable. Deterministic: fixed neighbour order. Vehicles keep out of foot-only passages.
 static func find_path(floor: Dictionary, from: Vector2, to: Vector2, vehicle := false) -> Array:
 	var g := _grid(floor)
+	if g.has("hall13"):   # B-352: from inside the wash bay (an older save) straight out of its front first
+		var out := SimWorld.FullFloor13.FloorTypes13.way_out(String(g.hall13), from)
+		if out != Vector2.INF:
+			var rest := find_path(floor, out, to, vehicle)
+			return [out] + rest if not rest.is_empty() else []
 	var lk := locked(floor)
 	var start := _cell(g, from)
 	var goal := Vector2i(floori(to.x), floori(to.y))
@@ -335,7 +340,7 @@ static func _home(entrance: Dictionary, floor: Dictionary, unit: Dictionary, ind
 				if String(work.kind) == "wing" and String(work.template) == "workshop" and String(work.state) == "done":
 					return Vector2(Works.rect_of(work).position) + (Works.TEMPLATES.workshop.bay as Vector2)
 		if points.is_empty():   # G13 full Storage: no bays (D11); a vehicle passing through waits at the lift
-			return LIFT_LANDING
+			return lift_at(floor)
 		return (points[maxi(0, i) % points.size()] as Vector2) + Vector2(0, float(maxi(0, i) / points.size()) * 1.2)
 	var room: Dictionary = floor.get("room", {})
 	if room.get("type", "") == "barracks" and int(room.get("remaining_ticks", 0)) == 0:
@@ -424,12 +429,22 @@ static func _ensure_positions(entrance: Dictionary, net13 := false) -> void:   #
 			j += 1
 
 
-## Where a unit steps off the main stairs, the rear stairway or the lift (spread a little by id).
-static func _landing(unit: Dictionary, route: String) -> Vector2:
+## B-352 (G13): where vehicles wait for / leave the lift on `floor`: a full floor's own landing (FloorTypes13 landing: the lift's aisle side), else
+## LIFT_LANDING, which on a full Workshop stands in the wall of the wash bay and on a full Storage in the skip hopper.
+static func lift_at(floor: Dictionary) -> Vector2:
+	return lift_of(_full_type(floor))
+
+
+static func lift_of(full: String) -> Vector2:
+	return LIFT_LANDING if full == "" else SimWorld.FullFloor13.FloorTypes13.TYPES[full].landing
+
+
+## Where a unit steps off the main stairs, the rear stairway or the lift of `floor` (spread a little by id).
+static func _landing(unit: Dictionary, route: String, floor := {}) -> Vector2:
 	var k := int(unit.id)
 	match route:
 		"rear": return REAR_LANDING + Vector2(-(k % 3) * 0.4, (k % 2) * 0.4)
-		"lift": return LIFT_LANDING + Vector2((k % 3) * 0.4, (k % 2) * 0.5)
+		"lift": return lift_at(floor) + Vector2((k % 3) * 0.4, (k % 2) * 0.5 if _full_type(floor) == "" else 0.0)
 	return STAIR_LANDING + Vector2((k % 3) * 0.4, (k % 2) * 0.4)
 
 
@@ -806,7 +821,7 @@ static func stair_link(w: SimWorld, entrance: Dictionary, here: int, there: int)
 		if ni == there and not main.is_empty():
 			return _oriented(main[0], down)
 	if U.bunker_has_power(w, entrance) and U.sector_operational(floors[there]):
-		return {"kind": "lift", "pos": LIFT_LANDING}
+		return {"kind": "lift", "pos": lift_at(floors[here])}
 	return {}
 
 
@@ -853,7 +868,7 @@ static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: 
 	var vehicle := is_vehicle(entrance, unit)
 	if here != there:
 		# leave this floor: vehicles by the lift, infantry by a stairway (or the lift when no stairway serves)
-		var link: Dictionary = {"kind": "lift", "pos": LIFT_LANDING} if vehicle else stair_link(w, entrance, here, there)
+		var link: Dictionary = {"kind": "lift", "pos": lift_at(floor)} if vehicle else stair_link(w, entrance, here, there)
 		if link.is_empty():
 			order.phase = "blocked"
 			return
@@ -1070,7 +1085,7 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 		if spots.has(int(id)):
 			unit.ufp = spots[int(id)]
 		else:
-			unit.ufp = _landing(unit, "lift")
+			unit.ufp = _landing(unit, "lift", dest)
 		unit.ufloor = int(dest.id)
 		var order: Dictionary = unit.get("uorder", {})
 		if not order.is_empty():

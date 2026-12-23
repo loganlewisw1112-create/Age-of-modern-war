@@ -406,7 +406,214 @@ func test_full_workshop_keeps_its_bays_and_drive_aisle_open() -> void:
 		for x in range(6, 20):
 			if not Floor11.walkable(floor, Vector2i(x, y)):
 				shut.append(Vector2i(x, y))
-	check_eq(shut, [], "wash bay, four repair bays and the drive aisle all open")
+	var closed: Array = []   # B-352: the wash bay (its walls and the borer in it), column 12 between bays 1 and 2, and the crane legs' tiles beside the bay doors
+	for y in range(1, 5):
+		for x in ([6, 7, 8, 12] if y < 4 else [6, 7, 8, 9, 11, 12, 14, 16, 17, 19]):
+			closed.append(Vector2i(x, y))
+	check_eq(shut, closed, "the drive aisle, the four repair bays and their doors open; the wash bay closed")
 	for p in FullFloor13.bay_points(floor):
-		var path := Floor11.find_path(floor, Floor11.LIFT_LANDING, p, true)
+		check(range(1, 5).all(func(y): return Floor11.walkable(floor, Vector2i(floori(p.x), y))), "bay %s open to the aisle" % str(p))
+	for p in FullFloor13.bay_points(floor):
+		var path := Floor11.find_path(floor, Floor11.lift_at(floor), p, true)
 		check(not path.is_empty() and (path[-1] as Vector2).distance_to(p) < 0.01, "a vehicle drives from the lift to bay %s" % str(p))
+
+
+# ---------------------------------------------------------------- B-352: no hull through the wash bay
+const Trips13 = preload("res://sim/systems/trips13.gd")
+const Links13 = preload("res://sim/systems/links13.gd")
+const LAYOUT := "res://docs/g13/%s/layout_%s_v1.json"
+
+
+## What stands on the hall floor of the approved layout, as boxes [x, y, w, h] in tiles by name (metres / 4): the items nothing can drive over, and on
+## the Workshop the wash bay's two side walls, the borer painted in it and the crane's legs (tools/art/g13_floor_workshop.gd WB, VIPER, COLS).
+func _solids(type: String) -> Dictionary:
+	var out := {}
+	for item in JSON.parse_string(FileAccess.get_file_as_string(LAYOUT % [type, type])).items:
+		if String(item.level) != "hall" or String(item.kind) in ["bay", "dock"]:
+			continue
+		var r := [float(item.x[0]) / 4.0, float(item.y[0]) / 4.0, float(item.x[1] - item.x[0]) / 4.0, float(item.y[1] - item.y[0]) / 4.0]
+		if String(item.kind) != "wash":
+			out[String(item.id)] = r
+			continue
+		out["wash bay west wall"] = [r[0] - 0.03, r[1], 0.06, r[3]]
+		out["wash bay east wall"] = [r[0] + r[2] - 0.03, r[1], 0.06, r[3]]
+		out["painted borer"] = [r[0] + 0.6, r[1] + 0.9, 1.05, 2.3]
+	if type == "workshop":
+		for x in [9.0, 11.75, 14.5, 17.25, 19.85]:
+			for y in [1.0, 5.0]:
+				out["crane leg %s, %s" % [x, y]] = [x - 0.05, y - 0.05, 0.1, 0.1]
+	return out
+
+
+## The first solid the hull of `unit` stands in at `at` facing `face` (more than 0.06 tiles, 24 cm: a leg's half width), or "".
+func _hits(solids: Dictionary, unit: Dictionary, at: Vector2, face: float) -> String:
+	for name in solids:
+		var r: Array = solids[name]
+		var half := Vector2(r[2], r[3]) * 0.5
+		if Trips13._box_gap(at, face, Trips13._hull_half(unit), Vector2(r[0], r[1]) + half, 0.0, half) < -0.06:
+			return "%s in the %s at %s facing %d" % [unit.def, name, str(at.snappedf(0.01)), roundi(rad_to_deg(face))]
+	return ""
+
+
+## The first solid the hull of `unit` meets on the floor's own way from `from` to `to`, or ""; "no way" when it does not end there.
+func _drive_hits(solids: Dictionary, floor: Dictionary, unit: Dictionary, from: Vector2, to: Vector2) -> String:
+	var path := Floor11.find_path(floor, from, to, true)
+	if path.is_empty() or (path[-1] as Vector2).distance_to(to) > 0.01:
+		return "%s: no way from %s to %s" % [unit.def, str(from), str(to)]
+	var at := from
+	for p in path:
+		for k in 21:
+			var hit := _hits(solids, unit, at.lerp(p, k / 20.0), ((p as Vector2) - at).angle()) if at.distance_to(p) > 0.001 else ""
+			if hit != "":
+				return hit
+		at = p
+	return ""
+
+
+## Every vehicle size that rides the lift, from every spot it is set down on to every bay and back: the bay is reached and no hull is in a wall.
+func test_b352_no_way_between_the_lift_and_a_bay_meets_a_wall() -> void:
+	var r := _shop(true, true)
+	if not check(not r.is_empty(), "a bunker site"):
+		return
+	var floor: Dictionary = r[2]
+	floor.vehicles = []
+	var solids := _solids("workshop")
+	check_eq(solids.size(), 18, "wash bay walls and borer, five shops, ten crane legs")
+	var sizes := 0
+	for def in Trips13.HALF_LEN:
+		if not Trips13._lift_ok({"def": def}):
+			continue
+		sizes += 1
+		for bay in FullFloor13.bay_points(floor):
+			for k in 6:
+				var spot := Floor11._landing({"id": k}, "lift", floor)
+				check_eq(_drive_hits(solids, floor, {"def": def}, spot, bay), "", "%s: lift spot %d to bay %s" % [def, k, str(bay)])
+			check_eq(_drive_hits(solids, floor, {"def": def}, bay, Floor11.lift_at(floor)), "", "%s: bay %s to the lift" % [def, str(bay)])
+	check(sizes >= 15, "%d vehicle types" % sizes)
+	var pts: Array = FullFloor13.bay_points(floor)
+	for i in 3:   # the Leviathan (it cannot ride the lift) still reaches any two bays side by side from the aisle, and leaves them
+		var two: Vector2 = (pts[i] + pts[i + 1]) / 2.0
+		for way in [[Vector2(12.5, 7.5), two], [two, Vector2(12.5, 7.5)]]:
+			var path := Floor11.find_path(floor, way[0], way[1], true)
+			check(not path.is_empty() and (path[-1] as Vector2).distance_to(way[1]) < 0.01, "a Leviathan's way %s to %s" % [str(way[0]), str(way[1])])
+
+
+## The full Storage: nobody is set down in the skip hopper. (No portal fits a full Workshop: its back rooms take the whole north wall.)
+func test_b352_the_lift_landing_is_clear_on_both_full_floors() -> void:
+	for type in ["workshop", "storage"]:
+		var w := make_world({"network13": true})
+		var e := _entrance(w)
+		if not check(not e.is_empty(), "a bunker site"):
+			return
+		var floor: Dictionary = e.understrike_floors[0]
+		floor.vehicles = []
+		floor.room.type = type
+		floor.room.full13 = type
+		var solids := _solids(type)
+		for def in Trips13.HALF_LEN:
+			if not Trips13._lift_ok({"def": def}):
+				continue
+			for k in 6:
+				for face in [0.0, PI * 0.5, PI, -PI * 0.5]:   # it steps off facing the way it rode
+					check_eq(_hits(solids, {"def": def}, Floor11._landing({"id": k}, "lift", floor), face), "", "%s: %s set down" % [type, def])
+		check(Floor11.walkable(floor, Vector2i(Floor11.lift_at(floor))), "%s: the landing is open floor" % type)
+	check_eq(Floor11.lift_at({"room": {"type": "workshop", "remaining_ticks": 0}}), Floor11.LIFT_LANDING, "a small module: G12's landing")
+	check_eq(Floor11._landing({"id": 5}, "lift"), Floor11.LIFT_LANDING + Vector2(0.8, 0.5), "and G12's spread")
+	var fits := 0
+	for x in 20:
+		var w := make_world({"network13": true})
+		var e := _entrance(w)
+		var floor: Dictionary = e.understrike_floors[2]
+		floor.vehicles = []
+		if Links13.build_portal_now(w, e, floor, x) >= 0 and FullFloor13.blocking_works(floor, "workshop").is_empty():
+			fits += 1
+	check_eq(fits, 0, "no portal column stands clear of the full Workshop's back rooms")
+
+
+func _order(w: SimWorld, e: Dictionary, v: Dictionary, floor: Dictionary, at: Vector2) -> void:
+	w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(e.id), "bunker_unit_ids": [int(v.id)], "order": "move",
+		"floor_id": int(floor.id), "target_x": at.x, "target_y": at.y})
+
+
+## Real drives, tick by tick: off the lift into a bay and back down, the shortest and the longest hull.
+func test_b352_real_drives_in_and_out() -> void:
+	var solids := _solids("workshop")
+	for def in ["ifv", "a_mb_atlas"]:
+		var r := _shop(true, true)
+		if not check(not r.is_empty(), "a bunker site"):
+			return
+		var w: SimWorld = r[0]
+		var e: Dictionary = r[1]
+		var shop: Dictionary = r[2]
+		for f in e.understrike_floors:
+			f.vehicles = []
+		var low: Dictionary = e.understrike_floors[1]
+		var v := _park(w, e, low, def)
+		w.step()
+		for bay in FullFloor13.bay_points(shop):
+			for to in [[shop, bay], [low, Vector2(8.5, 2.6)]]:
+				_order(w, e, v, to[0], to[1])
+				var hit := ""
+				var took := -1
+				for i in 1200:
+					w.step()
+					if hit == "" and Floor11.floor_of(e, v) == shop and not Floor11.in_cabin(e, int(v.id)):
+						hit = _hits(solids, v, v.ufp, float(v.get("ufacing", 0.0)))
+					if Floor11.floor_of(e, v) == to[0] and (v.ufp as Vector2).distance_to(to[1]) < 0.05 and not v.has("uorder"):
+						took = i
+						break
+				check(took >= 0, "%s arrives at %s" % [def, str(to[1])])
+				check_eq(hit, "", "%s bay %s: no wall on its way" % [def, str(bay)])
+
+
+## A save from before the wash bay was closed: a vehicle standing in it (with no order, sent to a bay, or on its way to the lift by the old way)
+## comes out by itself and carries on; one on Hold stays where the player holds it.
+func test_b352_an_older_save_with_a_vehicle_in_the_wash_bay() -> void:
+	for at in [Vector2(7.1, 3.0), Vector2(5.6, 3.0), Vector2(6.4, 3.5), Vector2(8.9, 1.5)]:
+		for kind in ["none", "bay", "leave", "hold"]:
+			var r := _shop(true, true)
+			if not check(not r.is_empty(), "a bunker site"):
+				return
+			var shop: Dictionary = r[2]
+			for f in r[1].understrike_floors:
+				f.vehicles = []
+			var others: Array = [_park(r[0], r[1], shop), _park(r[0], r[1], shop)]
+			var v := _park(r[0], r[1], shop)
+			for i in 2:
+				others[i].ufp = FullFloor13.bay_points(shop)[i]
+				others[i].ufloor = int(shop.id)
+			v.ufp = at
+			v.ufloor = int(shop.id)
+			var low: Dictionary = r[1].understrike_floors[1]
+			match kind:
+				"bay":
+					v.uorder = {"type": "move", "floor_id": int(shop.id), "target": Vector2(18.6, 3.0), "path": [], "phase": "plan"}
+				"leave":   # as the old way was written: across the wash bay to the old landing
+					v.uorder = {"type": "move", "floor_id": int(low.id), "target": Vector2(8.5, 2.6), "path": [Vector2(6.5, 3.5), Floor11.LIFT_LANDING],
+						"phase": "exit", "route": "lift", "exit_pos": Floor11.LIFT_LANDING}
+				"hold":
+					v.uorder = {"type": "hold", "phase": "final"}
+			var path := "user://test_b352.sav"
+			check_eq(SaveSystem.save(r[0], path), "", "save")
+			var w: SimWorld = SaveSystem.load(path)
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+			if not check(w != null, "load"):
+				return
+			var e: Dictionary = w.entities[int(r[1].id)]
+			var u := Floor11.find_unit(e, int(v.id))
+			for i in 900 if kind != "hold" else 100:
+				w.step()
+				if i > 5 and not u.has("uorder"):
+					break
+			var label := "%s from %s" % [kind, str(at)]
+			var on: Dictionary = Floor11.floor_of(e, u)
+			if kind == "hold":
+				check(at.distance_to(u.ufp) < 0.01, "%s: it stays" % label)
+				continue
+			check(not u.has("uorder"), "%s: its order is done (%s)" % [label, str(u.get("uorder"))])
+			if kind == "leave":
+				check_eq(int(on.id), int(low.id), "%s: it is on B2" % label)
+				continue
+			check_eq(int(on.id), int(shop.id), "%s: still on B1" % label)
+			check(FullFloor13.in_repair_bay(on, u), "%s: it stands in a repair bay (%s)" % [label, str(u.ufp)])
+			check_eq(_hits(_solids("workshop"), u, u.ufp, float(u.get("ufacing", 0.0))), "", "%s: clear of the walls" % label)
