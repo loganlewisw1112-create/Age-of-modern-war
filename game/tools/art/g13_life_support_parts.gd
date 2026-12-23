@@ -1,4 +1,4 @@
-extends "res://tools/art/g13_life_med_crew.gd"
+extends "res://tools/art/g13_life_support_fx.gd"
 ## LIFE-01a life support floor, part 1: machines. Coordinates: tiles, z in metres. The loop is 18 s like the other civil
 ## floors. Colours of the flows: ochre = stale air, light blue = clean air, green = oxygen, teal = scrubbing liquid,
 ## red = hot water, dark blue = cooled water. References: docs/g13/life/life_support/WRITEUP.md.
@@ -281,8 +281,8 @@ static func air_handler(S: Array, slot_dirt: float, wash: Dictionary) -> void:
 	for x in [14.68, 15.72, 16.72, 18.1]:
 		bx(pt, x - 0.02, x + 0.02, 1.05, yf, 3.3, 3.37, fr)
 	bx(pt, 17.3, 19.0, 1.25, 2.1, 3.3, 3.55, HAZ_K)
-	bx(pt, 17.3, 19.0, 1.25, 2.1, 3.55, 4.3, ZINC)
-	for d in [[17.3, 4.3, 19.0, 3.55], [17.3, 3.55, 19.0, 4.3]]:
+	bx(pt, 17.3, 19.0, 1.25, 2.1, 3.55, 3.95, ZINC)
+	for d in [[17.3, 3.95, 19.0, 3.55], [17.3, 3.55, 19.0, 3.95]]:
 		ln(pt, Vector3(d[0], 2.102, d[1]), Vector3(d[2], 2.102, d[3]), SS_D, Vector3(0, 1, 0))
 	for y in [1.4, 1.8, 2.2, 2.6]:   # east end panel joints, a louvre
 		ln(pt, Vector3(AHU1 + 0.003, y, 0.5), Vector3(AHU1 + 0.003, y, 3.25), fr, Vector3(1, 0, 0))
@@ -307,7 +307,14 @@ static func air_handler(S: Array, slot_dirt: float, wash: Dictionary) -> void:
 		bx(pt, h[0], h[1], h[2], h[3], 3.3, 3.4, CREAM.darkened(0.2))
 		ln(pt, Vector3(h[0] + 0.08, h[3] - 0.08, 3.41), Vector3(h[1] - 0.08, h[3] - 0.08, 3.41), HAZ_K)
 	if BSTAGE >= 4:   # supply main: along the north wall over the lift, down the west wall, out to the riser
-		duct(S, [Vector3(18.15, 1.68, 4.3), Vector3(18.15, 1.68, 5.0), Vector3(18.15, 0.62, 5.0), Vector3(0.55, 0.62, 5.0), Vector3(0.55, 7.42, 5.0), Vector3(0.55, 7.42, 3.2), Vector3(-0.8, 7.42, 3.2)], 0.5, FRESH)
+		# out of the fan box: a bolted collar, a mitred bend, then along the wall
+		cz(pt, 18.15, 1.72, 3.95, 4.03, 0.74, SS_D, 18)
+		cz(pt, 18.15, 1.72, 4.03, 4.12, 0.64, HAZ_K, 18)
+		var bend := [Vector3(18.15, 1.72, 4.05), Vector3(18.15, 1.72, 4.55), Vector3(18.15, 1.69, 4.75), Vector3(18.15, 1.63, 4.9), Vector3(18.15, 1.55, 4.98), Vector3(18.15, 1.45, 5.0)]
+		for i in bend.size() - 1:
+			cyh(pt, bend[i], bend[i + 1], 0.5, ZINC.lerp(FRESH, 0.3).darkened(0.12 * (i % 2)), 16)
+		cz(pt, 18.15, 1.72, 4.22, 4.44, 0.53, FRESH, 16)
+		duct(S, [Vector3(18.15, 1.45, 5.0), Vector3(18.15, 0.62, 5.0), Vector3(0.55, 0.62, 5.0), Vector3(0.55, 7.42, 5.0), Vector3(0.55, 7.42, 3.2), Vector3(-0.8, 7.42, 3.2)], 0.5, FRESH)
 	_washer(S, wash)
 
 

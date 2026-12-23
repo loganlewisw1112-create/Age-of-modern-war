@@ -1,6 +1,6 @@
 # Life support - air and heat for 600 residents, with its own reserve
 
-Design sheet for LIFE-01a. Nothing here is wired into the game and nothing here has been approved. Every number is PROVISIONAL.
+Design sheet for LIFE-01a. In the game since slice 3 (`docs/g13/life/IMPORT.md`, "In the game"); nothing here has been approved. Every number is PROVISIONAL.
 Drawn by `tools/art/g13_life_support.gd` (floor, crew) and `tools/art/g13_life_support_parts.gd` (machines);
 sheets by `tools/art/g13_life_support_sheets.gd -- --module=support`.
 
@@ -18,6 +18,7 @@ The air goes round once, and the colours of the bands and arrows on the ducts sa
 8. Red and dark blue: two heat pumps draw heat from three rock loops into two hot water tanks. The manifold sends it out in six circuits.
 
 The bottle bank and the two tanks are the reserve. The window in each tank shows how far down the hot layer reaches.
+In the game the full bottles follow the bunker's air reserve and the hot layer its heat reserve, in five steps.
 
 ## The floor in metres (hall 80 x 56 m, 1 tile = 4 m, person 1.8 m = 18 px)
 
@@ -52,7 +53,7 @@ Yellow steps lead over the floor pipe between the control position and the heat 
 |---|---|
 | Working | flow pulses in the pipes, spray in the towers, fans turn, arrows run along the ducts |
 | Reserve full (idle) | dim hall, tanks and bottle bank lit and framed in cyan, crew stands by |
-| No power | dark, red lamps, fans and spray stopped, board dark, one engineer turns the manifold by hand |
+| No power | dark, red lamps, fans and spray stopped, board dark, three engineers with torches: at the bottles, at the manifold wheel, at the air handler |
 | No engineers | three outlined figures at the empty posts, half the reserve used |
 | Damaged | the duct over the aisle has fallen, one heat pump burns, scrubbing liquid spills, board shows high carbon dioxide |
 | Build 1-3 | marked ground; bases, frames and kerbs; machines without ducts, pipes, bottles or crew |
@@ -84,16 +85,18 @@ Photographs opened and looked at (Wikimedia Commons). None was copied into the r
 | `NS_Savannah_air_conditioning_plant_MD1.jpg` | plant room: machines on base frames, lagged pipes, coloured deck |
 | `Capitol_Power_Plant_Chiller_(16654642165).jpg` | bolted flanges and gauges on large casings |
 | `HVAC_ductwork_in_the_chiller_plant_room_of_the_future_LIRR_passenger_concourse._(CM014B,_01-09-2019)_(31760231797).jpg` | silver ducts hung over a plant room, with a worker for scale |
+| `Amine_Plant.jpg` | liquid scrubber: slim tall columns, a pipe down the outside of a column, a ringed platform with a ladder, pipe racks |
+| `Aminwäsche.jpg` (a drawing, not a photograph) | the loop: absorber, stripper with boiler, heat exchanger between the two liquids, pump |
 
 Facts seen only as search result text; the pages themselves were not opened: outside air per person in filter mode
 (swissshelters-com.pages.dev, a vendor), particle filter before gas filter (ready.gov, shelter guide), shelter filter units of
 100-1500 m3/h (Temet ES-600, Draeger SBL 100), carbon dioxide scrubbing with a liquid that is boiled clean again, and oxygen
 candles as a last resort in submarines (imarest.org papers).
 
-No photograph of a liquid scrubber was opened: the towers and the stripper are drawn from the described process.
+The photograph is of a gas-cleaning plant outdoors, far larger than this floor; no photograph of a scrubber for breathing air was found.
 
 ## Stop conditions
 
-- The art director has not judged this floor. No wiring before that.
+- The owner has not judged this floor.
 - `person` figures are the standard 1.8 m crew figure.
 - Costs, power and crew numbers stay as they are in the simulation file; this sheet proposes no change.

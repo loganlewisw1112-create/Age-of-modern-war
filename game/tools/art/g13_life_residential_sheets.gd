@@ -1,6 +1,24 @@
 extends "res://tools/art/g13_life_sheets.gd"
 ## Sheets of the residential floor: as g13_life_sheets.gd (--module=residential), with the states a home has.
-## --still=<state>:<stage> --png=<path> renders one picture for a quick look.
+## --still=<state>:<stage>,.. writes 1x pictures only; with --empty without the example residents, as the game exports the floor.
+
+const Parts = preload("res://tools/art/g13_life_residential_parts.gd")
+
+const Home = preload("res://tools/art/g13_life_residential.gd")
+const Clinic = preload("res://tools/art/g13_life_clinic.gd")
+
+
+## Without power the torches light soft spots: laid on after the dark, once a picture.
+func _render(state: String, stage: int, ph: float, wph := -1.0) -> Image:
+	Home.TORCHES.clear()
+	var img := super(state, stage, ph, wph)
+	var spots := {}                                 # the scene is built more than once for a picture
+	for t in Home.TORCHES:
+		spots[t] = true
+	for t in spots:
+		Clinic._torch_light(img, K.iso(t.x, t.y), t.z)
+	Home.TORCHES.clear()
+	return img
 
 
 func _states(dir: String) -> void:
@@ -33,7 +51,8 @@ func _floor(dir: String) -> void:
 	if still == "":
 		super(dir)
 		return
+	Parts.RESIDENTS = not OS.get_cmdline_user_args().has("--empty")
 	for one in still.split(","):
 		var p := one.split(":")
 		var im := _render(p[0], int(p[1]), 0.3).get_region(K.CROP)
-		im.save_png(dir.path_join("still_%s_%s.png" % [p[0], p[1]]))
+		im.save_png(dir.path_join("still_%s_%s%s.png" % [p[0], p[1], "" if Parts.RESIDENTS else "_empty"]))

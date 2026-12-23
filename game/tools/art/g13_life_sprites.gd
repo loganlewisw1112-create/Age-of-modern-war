@@ -1,8 +1,8 @@
 extends SceneTree
-## G13 slice 3 LIFE-01a art: the three life floors (water plant, medicine lab, hydroponics) as game layers, cut from their
-## design scripts (g13_life_{water,medicine,hydro}.gd on g13_life_kit.gd). Nothing is redrawn: every layer is made of
+## G13 slice 3 LIFE-01a art: the life floors (water plant, medicine lab, hydroponics, life support, commons, residential quarters) as game layers, cut from their
+## design scripts (g13_life_{water,medicine,hydro,support,commons,residential}.gd on g13_life_kit.gd). Nothing is redrawn: every layer is made of
 ## pixels of the scripts' own render, so the layers put back together are that render (--verify compares them).
-##   godot --headless --path . -s tools/art/g13_life_sprites.gd -- --type=water|medicine|hydro [--look=work,idle,..]
+##   godot --headless --path . -s tools/art/g13_life_sprites.gd -- --type=water|medicine|hydro|support|commons|residential [--look=work,idle,..]
 ##   godot --headless --path . -s tools/art/g13_life_sprites.gd -- --verify --type=water [--out=<abs dir>]
 ##   godot --headless --path . -s tools/art/g13_life_sprites.gd -- --type=water --out=<abs dir> --peek=<look>:<first>:<last>:<step>[:x:y:z:w:h] ..
 ##     (whole renders with every post filled, for looking at; nothing is exported)
@@ -10,8 +10,8 @@ extends SceneTree
 ##   <look>.png        the whole floor at rest: no workers, stores empty. Drawn in the floor pass
 ##   <look>_a.png/.bin the atlas (16 px tiles, each kept once) and the quads of its layers:
 ##     still    what stands on the floor, cut by depth (one band a tile of x + y), so vehicles and squads go between
-##     store / storew   steps 1-4 of the floor's store and of its water tank over the empty one
-##     motion   the machines (work), the blinking lamps (input), fire and smoke (damaged), 8 frames a second
+##     store / storew   steps 1-4 of the floor's store and of its second one (hydroponics' water, life support's hot water) over the empty one
+##     motion   the machines (work), the blinking lamps (input), fire and smoke (damaged), the fan at night (residential, idle), 8 frames a second
 ##     crewN    post N's worker with everything that worker moves (work, 18 s); one waiting figure (idle, input)
 ## Bands: 0.. = x + y of the surface in tiles; -1 = lies on the floor (drawn in the floor pass, under every unit).
 const K = preload("res://tools/art/g13_life_kit.gd")
@@ -22,7 +22,8 @@ const T := 16
 const ATLAS_W := 2048
 const LOOPF := 144                 # frames of a worker's 18 s loop
 const LOOKS := ["work", "idle", "input", "nocrew", "power", "damaged", "build1", "build2", "build3"]
-const FILES := {"water": "water_plant", "medicine": "medicine_lab", "hydro": "hydroponics"}
+const FILES := {"water": "water_plant", "medicine": "medicine_lab", "hydro": "hydroponics", "support": "life_support", "commons": "commons", "residential": "residential"}
+## looks: only those the simulation can ask for (Life13 never holds these floors for want of input or a full store).
 ## Frames after which the machines repeat, with the crops each layer is cut from: [x, y, z m, width, height]. walls / open: hall tiles [x, y, w, h]
 ## _blocked shuts (glass walls, the brine pit) or leaves open (beside the lift, the way to the stairs and the posts) whatever stands there.
 const DEFS := {
@@ -35,6 +36,27 @@ const DEFS := {
 	"hydro": {"open": [[5, 0, 1, 5], [4, 10, 2, 1], [15, 12, 4, 1]],
 		"motion": 48, "store": [5.78, 7.58, 1.2, 120, 110], "storew": [17.2, 8.4, 1.9, 120, 110], "crew": [[10.4, 12.9, 2.4, 120, 130], [6.05, 10.55, 1.0, 170, 120],
 		[6.55, 4.75, 1.9, 130, 130], [18.1, 12.0, 1.0, 140, 110], [2.6, 12.4, 1.0, 260, 150]]},
+	# life support: the control board stands across the tiles 4-5, 12; open: along the bottle bank, and over the yellow steps to the control position
+	"support": {"looks": ["work", "nocrew", "power", "damaged", "build1", "build2", "build3"], "walls": [[4, 12, 2, 1]],
+		"open": [[5, 0, 1, 5], [11, 10, 6, 1], [11, 11, 1, 1], [9, 12, 3, 1]],
+		"motion": 48, "store": [13.45, 9.5, 1.3, 170, 130], "storew": [18.2, 8.6, 2.9, 170, 190], "crew": [[14.65, 3.6, 1.2, 180, 140], [15.0, 9.85, 1.2, 230, 170],
+		[7.9, 12.2, 1.4, 230, 170]]},
+	# commons: half walls, glass and tables are thinner than a tile, so the tiles are set by hand: a walker steps from tile middle to tile middle, and
+	# no such step may cross one of them. Canteen aisles x 13, 17, 19 and the row y 7; classroom aisle x 9; the way in to the kitchen (5, 9).
+	"commons": {"looks": ["work", "nocrew", "power", "damaged", "build1", "build2", "build3"],
+		"walls": [[6, 1, 3, 4], [10, 1, 1, 4], [12, 0, 3, 1], [12, 2, 2, 1], [15, 1, 1, 2], [16, 2, 1, 1], [12, 3, 1, 1], [14, 3, 2, 1], [17, 0, 3, 1], [17, 1, 2, 1], [17, 3, 3, 1],
+			[6, 7, 4, 1], [6, 8, 1, 1], [5, 10, 1, 4], [6, 11, 3, 1], [10, 7, 1, 7], [12, 8, 1, 6], [14, 8, 3, 6], [18, 8, 1, 6]],
+		"open": [[5, 0, 1, 10], [6, 0, 5, 1], [9, 1, 1, 4], [11, 0, 1, 5], [12, 1, 3, 1], [14, 2, 1, 1], [16, 0, 1, 2], [13, 3, 1, 1], [16, 3, 1, 1], [12, 4, 8, 1], [19, 1, 1, 2], [17, 2, 2, 1],
+			[6, 9, 4, 1], [9, 10, 1, 2], [9, 8, 1, 1], [11, 7, 9, 1], [11, 8, 1, 6], [13, 8, 1, 6], [17, 8, 1, 6], [19, 8, 1, 6], [7, 12, 3, 1]],
+		"motion": 48, "crew": [[9.0, 9.0, 1.2, 180, 140], [9.85, 8.35, 1.2, 150, 130], [7.35, 11.6, 1.2, 190, 140], [7.9, 1.0, 1.4, 200, 140]]},
+	# residential quarters: no posts, `idle` is the night picture. Thin walls and racks, so the tiles are set by hand as in the commons: only what is
+	# listed in "open" stays open. Cabin corridors y 1 and 3, aisles in front of rack rows 1 and 3 (y 8, 10; rows 2 and 4 by a straight line from x 13),
+	# basins y 8, laundry y 12. Row y 0 stays open for loads from a portal in the north wall although the first cabins' backs reach into it.
+	"residential": {"looks": ["work", "idle", "power", "damaged", "build1", "build2", "build3"], "walls": [[0, 0, 20, 14]],
+		"open": [[0, 0, 20, 1], [0, 1, 5, 4], [0, 5, 1, 7], [1, 9, 2, 3], [5, 1, 15, 1], [5, 2, 2, 1], [5, 3, 15, 1], [5, 4, 2, 1], [19, 2, 1, 1], [19, 4, 1, 1], [0, 5, 20, 2],
+			[0, 7, 7, 2], [13, 7, 1, 7], [9, 8, 11, 1], [3, 9, 1, 3], [6, 9, 1, 1], [5, 10, 4, 1], [14, 10, 6, 1], [4, 11, 2, 1], [8, 11, 1, 3],
+			[10, 11, 1, 1], [6, 12, 1, 1], [10, 12, 9, 1], [4, 13, 4, 1]],
+		"motion": 48, "night": [16, [0.78, 13.505, 1.15, 90, 90]], "crew": []},
 }
 
 var _type := ""
@@ -45,7 +67,7 @@ var _dir := ""
 
 
 func _init() -> void:
-	var looks: Array = LOOKS
+	var looks: Array = []
 	var verify := false
 	var only_manifest := false
 	var cover := false
@@ -69,6 +91,8 @@ func _init() -> void:
 			peeks.append(s.substr(7).split(":"))
 	_spec = load("res://tools/art/g13_life_%s.gd" % _type).spec()
 	_def = DEFS[_type]
+	if looks.is_empty():
+		looks = _def.get("looks", LOOKS)
 	_dir = ProjectSettings.globalize_path("res://assets/art/g13_life/%s/" % FILES[_type])
 	DirAccess.make_dir_recursive_absolute(_dir)
 	K.set_canvas(_spec)
@@ -109,8 +133,9 @@ func _shot(look: String, f: int, r: Rect2i, crew: Array, store: float, storew :=
 	var stage := int(look.substr(5)) if look.begins_with("build") else 4
 	var state := "build" if stage < 4 else look
 	var loop_s := float(_spec.get("worker_s", 18.0))
-	var wph := fposmod(float(f) / LOOPF, 1.0)
-	var ph := fposmod(float(f) / LOOPF * loop_s / 6.0, 1.0)
+	var loop_f := loop_s * 8.0
+	var wph := fposmod(float(f) / loop_f, 1.0)
+	var ph := fposmod(float(f) / loop_f * loop_s / 6.0, 1.0)
 	K.LSTATE = state
 	K.BSTAGE = stage
 	K.WPH = wph
@@ -415,6 +440,12 @@ func _export(look: String) -> void:
 			_add(layers.motion, f, rest, _shot(look, f if look != "input" else f * 6, full, [], _rest(look)), Vector2i.ZERO)
 			if f % 12 == 0:
 				print("LIFEX %s %s motion %d tiles %d  %d s" % [_type, look, f, _tiles.size(), (Time.get_ticks_msec() - t0) / 1000])
+	if look == "idle" and _def.has("night"):
+		var rn := _rect(_def.night[1])
+		var still := _shot(look, 0, rn, [], 1.0)
+		layers["motion"] = _layer(int(_def.night[0]))
+		for f in int(_def.night[0]):
+			_add(layers.motion, f, still, _shot(look, f, rn, [], 1.0), rn.position - full.position)
 	if look in ["work", "idle", "input"]:
 		for j in _def.crew.size():
 			var r2 := _rect(_def.crew[j])
@@ -521,6 +552,12 @@ func _manifest(blocked: Array) -> void:
 	var o: Vector2 = K.ORG - Vector2(K.CROP.position)
 	var man := {"type": FILES[_type], "tile": T, "size": [K.CROP.size.x, K.CROP.size.y], "origin": [int(o.x), int(o.y)], "posts": _def.crew.size(),
 		"looks": looks, "blocked": blocked, "source": "tools/art/g13_life_sprites.gd from g13_life_%s.gd" % _type}
+	var scr: GDScript = load("res://tools/art/g13_life_%s.gd" % _type)
+	if _type == "commons":   # [x, y, looks (0 north, 1 south), way x, way y, room]: g13_life_commons_parts.gd seats()
+		man["seats"] = scr.seats().map(func(s): return s.map(func(v): return v if v is String else snappedf(float(v), 0.001)))
+	if _type == "residential":   # g13_life_residential.gd doors(), berths(), places()
+		for k in ["doors", "berths", "places"]:
+			man[k] = scr.call(k).map(func(s): return s.map(func(v): return v if v is String else snappedf(float(v), 0.001)))
 	var fa := FileAccess.open(_dir + "manifest.json", FileAccess.WRITE)
 	fa.store_string(JSON.stringify(man, "\t"))
 	fa.close()
@@ -562,7 +599,8 @@ func _verify(look: String, out: String) -> void:
 					var src := Rect2i(Vector2i(q[i] % (ATLAS_W / T), q[i] / (ATLAS_W / T)) * T, Vector2i(T, T))
 					img.blend_rect(atlas, src, Vector2i(q[i + 1], q[i + 2]) * T)
 		var all: Array = range(_def.crew.size()) if look in ["work", "idle", "input"] else []
-		var want := _shot(look, f, full, all, 0.5 if look != "idle" else 1.0, 0.5 if _def.has("storew") else 0.0)
+		var built := not look.begins_with("build")      # a floor still being built has no store layers: its stores are empty
+		var want := _shot(look, f, full, all, _rest(look) if look == "idle" or not built else 0.5, 0.5 if _def.has("storew") and built else 0.0)
 		var got := img.get_data().to_int32_array()
 		var bad := 0
 		for i in got.size():

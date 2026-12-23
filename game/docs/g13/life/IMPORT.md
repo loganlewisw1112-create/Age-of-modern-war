@@ -1,9 +1,9 @@
-# Building the three life-support floors in the game
+# Building the life floors in the game
 
-In the game since slice 3 (see "In the game" below). Source of truth for every shape: `tools/art/g13_life_{water,medicine,hydro}.gd` (drawn
+In the game since slice 3 (see "In the game" below). Source of truth for every shape: `tools/art/g13_life_{water,medicine,hydro,support,commons}.gd` (drawn
 on `g13_life_kit.gd`, which extends the approved full-floor kit). If this file and a script differ, the script wins.
 
-## Common to all three
+## Common to all
 - Grid 20 x 14 tiles, 1 tile = 4 m. `x` runs 0-20 (east), `y` runs 0-14 (south). Positions below are `x, y` in tiles;
   a range is the footprint. Heights are metres.
 - Main lift x 1-5, y 1-5. Stairs x 1-3, y 9-12. Landing x 0.3-5.2, y 5.35-8.6: painted, kept clear.
@@ -62,10 +62,27 @@ across the drive aisle: the nutrient header, the clean-water line and the conden
 
 Gauges: clean tank level = water supply; dose tank levels = nutrient; crate stack = food sent up.
 
+## Life support (`life_support/`) and commons (`commons/`)
+Machines, places, sizes, workers and states: the two `WRITEUP.md` files. What the game reads from the simulation:
+
+| Floor | Workers | Store layers |
+|---|---|---|
+| Life support | 3 engineers (one job): air handler, oxygen, heat; the first of them is there first | `store` = full bottles in the bank = the bunker's air reserve; `storew` = hot layer in the two tanks = its heat reserve |
+| Commons | 4 stewards (one job): cook, server, dish washer, teacher | none |
+
+- Both have the looks `work`, `nocrew`, `power`, `damaged`, `build1`-`build3`. The simulation never holds them for want of input or a full
+  store, so there is no such picture; the commons' night picture is on the sheet only.
+- The example residents of the commons sheet are left out. Whoever draws residents (POP-02) finds every seat in `manifest.json`
+  `seats`: `[x, y, looks (0 north, 1 south), way x, way y, room]`, 300 in the canteen, 30 in the classroom, 24 in the hall. The way
+  point is on a tile people can walk to; from there it is a straight line along y to the seat's x, clear of other chairs.
+- Commons tiles are set by hand (`DEFS`): its half walls, glass and tables are thinner than a tile. Aisles x 13, 17 and 19 and row y 7 in
+  the canteen, x 9 in the classroom; into the kitchen through the doorway at 5, 9. People only, except row y 0, which stays
+  open to vehicles for loads from a portal in the north wall.
+
 ## In the game
 - `tools/art/g13_life_sprites.gd` cuts the floors into `assets/art/g13_life/<type>/`: per look (`work`, `idle`, `input`,
   `nocrew`, `power`, `damaged`, `build1`-`build3`) the picture at rest and an atlas of 16 px tiles with the quads of the
-  layers `still`, `store`, `storew` (hydroponics' water tank), `motion` and one `crewN` a post. Each layer is cut into bands one
+  layers `still`, `store`, `storew` (hydroponics' water tank, life support's hot water), `motion` and one `crewN` a post. Each layer is cut into bands one
   tile of x + y deep, so vehicles and squads pass behind and in front of the machines. `--verify` puts the layers together
   again and counts the pixels that differ from a fresh render.
 - `presentation/view/life_view13.gd` draws them; the look, the filled posts, the store and the build stage are read from
@@ -75,12 +92,12 @@ Gauges: clean tank level = water supply; dose tank levels = nutrient; crate stac
 - `manifest.json` lists the tiles under machines and glass walls (`blocked`): a quarter of the tile or more between knee and
   head height, less the ones kept open beside the lift, to the stairs and to the worker posts (`DEFS` in the script). The
   simulation's copy is `HALL_BLOCKS` in `sim/systems/content13_s3.gd`; people and vehicles walk round them from the
-  fitting-out on. The medicine lab's clean rooms take people only (`HALL_FOOT`), through the air lock.
-- These three modules exist only as whole floors; a small G12 module keeps its G12 room.
+  fitting-out on. The medicine lab's clean rooms take people only (`HALL_FOOT`), through the air lock; so do the commons' rooms.
+- These modules exist only as whole floors; a small G12 module keeps its G12 room.
 
 ## Notes for the builders
 - Workers are drawn by `person()` in `g13_life_kit.gd` (their own civilian poses, never a soldier rig).
-- Jobs per module equal the posts drawn: water 5, medicine 6, hydroponics 5 (orch ruling `s3.life_crew`), the
+- Jobs per module equal the posts drawn: water 5, medicine 6, hydroponics 5, life support 3, commons 4 (orch ruling `s3.life_crew`), the
   same as the sim's.
 
 <!-- BEGIN GENERATED g13_life_audit.gd -->

@@ -31,6 +31,15 @@ static func hsh(i: int, k: int) -> int:
 	return posmod(i * 73 + k * 151 + i * i * 7, 97)
 
 
+## EXAMPLE residents for the design sheet; in the game the simulation draws its own (POP-02), so GAME switches them off and
+## everything a resident handles (washing, bedding, blocks, taps) stands at rest.
+static var RESIDENTS := true
+
+
+static func living() -> bool:
+	return RESIDENTS and not GAME
+
+
 static func night() -> bool:
 	return LSTATE == "idle"
 
@@ -133,7 +142,7 @@ static func wet_cell(S: Array, x: float, y: float, n: int) -> void:
 	pg(q, [Vector3(x + 0.19, y + 0.022, 1.15), Vector3(x + 0.29, y + 0.022, 1.15), Vector3(x + 0.29, y + 0.022, 1.7), Vector3(x + 0.19, y + 0.022, 1.7)], Color8(140, 196, 214) if lit() else Color8(70, 92, 102), Vector3(0, 1, 0))
 	rod(q, Vector3(x + 0.03, y + 0.24, 1.0), Vector3(x + 0.03, y + 0.24, 1.85), 0.03, SS)
 	rod(q, Vector3(x + 0.03, y + 0.24, 1.85), Vector3(x + 0.1, y + 0.24, 1.8), 0.05, SS)
-	if n % 7 == 2 and LSTATE == "work":
+	if n % 7 == 2 and LSTATE == "work" and living():
 		for i in 6:
 			var u := fposmod(mq() * 40.0 + i / 6.0, 1.0)
 			ln(q, Vector3(x + 0.08 + 0.012 * (i % 3), y + 0.23 + 0.01 * (i % 2), 1.75 - 1.6 * u), Vector3(x + 0.08 + 0.012 * (i % 3), y + 0.23 + 0.01 * (i % 2), 1.6 - 1.5 * u), Color8(190, 230, 246))
@@ -190,6 +199,8 @@ static func cabin(S: Array, n: int, x: float, y: float) -> void:
 	elif LSTATE == "work":                          # the night shift sleeps by day
 		for i in 4:
 			a[i] = 1 if hsh(n, 40 + i) % 10 < 2 and n != 22 else 0
+	if not living():
+		a = [0, 0, 0, 0]
 	bunk(S, x + 0.035, y + 0.35, "y", n * 2, [a[0], a[1]])
 	bunk(S, x + 0.285, y + 0.035, "x", n * 2 + 1, [a[2], a[3]])
 	wet_cell(S, x + 0.825, y + 0.025, n)
@@ -236,7 +247,7 @@ static func _cabin_life(S: Array, n: int, x: float, y: float) -> void:
 		kind = 0
 	var rug: Color = BLANK[hsh(n, 3) % 8]
 	lockers(pt, x + 0.03, y + 0.88 - 0.0, 1, ROWC[n / 10].lightened(0.25), -1, 1.1)
-	var home := LSTATE == "work" and hsh(n, 61) % 10 < 6
+	var home := LSTATE == "work" and hsh(n, 61) % 10 < 6 and n != 20 and living()   # 20: the shift worker's own cabin
 	var rx := x + 0.42
 	var ry := y + 0.52
 	pg(gm, [Vector3(rx, ry, 0.02), Vector3(rx + 0.5, ry, 0.02), Vector3(rx + 0.5, ry + 0.36, 0.02), Vector3(rx, ry + 0.36, 0.02)], rug.darkened(0.12))
@@ -288,61 +299,68 @@ static func _cabin_life(S: Array, n: int, x: float, y: float) -> void:
 
 
 # ------------------------------------------------------------------ berth racks (single residents)
-## One steel rack: three berths one over the other with lamp, vent, curtain and a red folding step at each; locker drawers under.
+## One steel rack, drawn to read as beds at game size: per berth a dark opening, one long pale mattress line, a pillow at the
+## head end and one blanket colour; a plain dark curtain while someone sleeps, a head on the pillow in a few open berths; one ladder.
 static func rack3(S: Array, n: int, x: float, y: float) -> void:
 	if BSTAGE < 2 or not seen(x + 0.3, y + 0.2, 1.3):
 		return
 	REC_SRC = "berth rack %d" % n
 	var pt := M.part(S, 1)
 	var d := 0.235
+	var steel := RACK_S
 	for p in [x, x + RACK_W - 0.018]:
-		bx(pt, p, p + 0.018, y, y + d, 0.0, 2.72 if BSTAGE >= 3 else 0.3, CREAM.darkened(0.12))
+		bx(pt, p, p + 0.018, y, y + d, 0.0, 2.72 if BSTAGE >= 3 else 0.3, steel)
 	if BSTAGE < 3:
 		return
-	bx(pt, x, x + RACK_W, y, y + 0.012, 0.0, 2.72, CREAM.darkened(0.22))
-	bx(pt, x, x + RACK_W, y, y + d, 2.68, 2.75, CREAM.darkened(0.1))
+	bx(pt, x, x + RACK_W, y, y + 0.012, 0.0, 2.72, steel.darkened(0.2))
+	bx(pt, x, x + RACK_W, y, y + d, 2.68, 2.75, steel.lightened(0.1))
+	bx(pt, x + 0.018, x + RACK_W - 0.018, y + 0.012, y + d - 0.004, 0.0, 0.1, steel.darkened(0.3))   # locker drawers under the lowest berth
 	for t in 3:
 		var z := 0.22 + TIER * t
 		var q := M.part(S, 1, 0.03 * t)
-		bx(q, x + 0.018, x + RACK_W - 0.018, y + 0.012, y + d, z - 0.13, z, CREAM)
-		ln(q, Vector3(x + 0.27, y + d + 0.002, z - 0.17), Vector3(x + 0.27, y + d + 0.002, z - 0.02), CREAM.darkened(0.35), Vector3(0, 1, 0))
-		bx(q, x + 0.025, x + RACK_W - 0.025, y + 0.02, y + d - 0.01, z, z + 0.12, Color8(236, 234, 224) if BSTAGE < 4 else Color8(196, 196, 188))
-		if BSTAGE < 4:
-			continue
+		bx(q, x + 0.018, x + RACK_W - 0.018, y + 0.012, y + d, z - 0.08, z, steel)
 		var k := hsh(n, t * 3 + 1)
 		var asleep: bool = LSTATE == "work" and k % 10 < 3 or LSTATE == "idle" and k % 10 < 8
-		if n == 34 and t == 1 and LSTATE == "work":     # the bed that is being made (g13_life_residential.gd)
+		bx(q, x + 0.022, x + (0.13 if asleep else RACK_W - 0.022), y + 0.02, y + d - 0.006, z, z + 0.13, SHEET if BSTAGE >= 4 else Color8(150, 158, 160))
+		if BSTAGE < 4:
+			continue
+		if n == 34 and t == 1 and LSTATE == "work" and living():     # the bed that is being made (g13_life_residential.gd)
 			continue
 		var rc: Color = RACKC[n / 10]
-		var bl := rc.lightened(0.06 + 0.08 * (k % 3))
-		var on := lit() and (LSTATE == "work" and not asleep and k % 3 != 1 or LSTATE == "idle" and k % 7 == 1)
-		# the berth's lining: lamplit or dark, a shelf and a photograph at the head end
-		pg(q, [Vector3(x + 0.03, y + 0.014, z + 0.13), Vector3(x + RACK_W - 0.03, y + 0.014, z + 0.13), Vector3(x + RACK_W - 0.03, y + 0.014, z + 0.66), Vector3(x + 0.03, y + 0.014, z + 0.66)],
-			Color8(172, 140, 92) if on else Color8(58, 58, 58), Vector3(0, 1, 0))
-		bx(q, x + 0.035, x + 0.11, y + 0.05, y + d - 0.05, z + 0.12, z + 0.2, Color8(204, 202, 190))
-		if asleep:
-			sleeper(q, x + 0.11, y + d * 0.52, z + 0.12, PI, who(n * 3 + t + 7), bl, sin(TAU * (mq() * 6.0 + k * 0.1)))
-		else:
-			bx(q, x + 0.15, x + RACK_W - 0.03, y + 0.02, y + d - 0.004, z + 0.06, z + 0.16, bl)
-			bx(q, x + 0.15, x + 0.185, y + 0.02, y + d - 0.002, z + 0.06, z + 0.18, bl.lightened(0.3))
-		bx(q, x + 0.05, x + 0.1, y + 0.014, y + 0.03, z + 0.52, z + 0.6, WARM if on else SS_D)
+		var on := lit() and not asleep and k % 7 == 1
+		berth(q, x, y, z, rc.lightened(0.04), on, not asleep)
+		if not asleep and LSTATE == "work" and k % 10 in [4, 8] and living():      # awake or asleep with the curtain open: a head on the pillow
+			_head(q, x, y, z, who(n * 3 + t + 7), rc.lightened(0.04))
 		if LSTATE == "idle" and on:
 			BRIGHT.append([x + 0.2, y + d, z + 0.35, 11.0])
-		# curtain on its rail: drawn over the foot half while someone sleeps, else pushed to the foot end
-		var g := M.part(S, 1, 0.05 + 0.03 * t)
-		var c0 := 0.3 if asleep else 0.485
-		pg(g, [Vector3(x + c0, y + d + 0.004, z + 0.04), Vector3(x + RACK_W - 0.02, y + d + 0.004, z + 0.04), Vector3(x + RACK_W - 0.02, y + d + 0.004, z + 0.64), Vector3(x + c0, y + d + 0.004, z + 0.64)], rc, Vector3(0, 1, 0))
-		if asleep:
-			for f in [0.36, 0.44]:
-				ln(g, Vector3(x + f, y + d + 0.006, z + 0.06), Vector3(x + f, y + d + 0.006, z + 0.6), rc.darkened(0.16), Vector3(0, 1, 0))
-		ln(g, Vector3(x + 0.02, y + d + 0.006, z + 0.66), Vector3(x + RACK_W - 0.02, y + d + 0.006, z + 0.66), SS, Vector3(0, 1, 0))
-		if t > 0:                                   # red step
-			bx(g, x + 0.2, x + 0.27, y + d, y + d + 0.035, z - 0.34, z - 0.27, RED)
-			for f in [0.205, 0.265]:
-				ln(g, Vector3(x + f, y + d + 0.004, z - 0.3), Vector3(x + f, y + d + 0.004, z - 0.06), SS, Vector3(0, 1, 0))
-		elif hsh(n, 77) % 3 != 0:                   # shoes under the lowest berth
-			for f in [0.36, 0.4]:
-				bx(g, x + f, x + f + 0.025, y + d + 0.03, y + d + 0.09, 0.0, 0.1, [HAZ_K, PLY_D, STEEL_D][n % 3])
+		if asleep:                                      # one plain curtain over all but the head end
+			var g := M.part(S, 1, 0.05 + 0.03 * t)
+			bx(g, x + 0.13, x + RACK_W - 0.02, y + d + 0.012, y + d + 0.03, z - 0.04, z + 0.72, rc.darkened(0.45))
+	if BSTAGE >= 4:                                     # the ladder at the foot end
+		var l := M.part(S, 1, 0.16)
+		for f in [0.44, 0.505]:
+			rod(l, Vector3(x + f, y + d + 0.06, 0.0), Vector3(x + f, y + d + 0.06, 2.7), 0.04, SS)
+		for i in 6:
+			ln(l, Vector3(x + 0.44, y + d + 0.066, 0.3 + 0.4 * i), Vector3(x + 0.505, y + d + 0.066, 0.3 + 0.4 * i), SS, Vector3(0, 1, 0))
+
+
+const SHEET := Color8(238, 236, 226)
+const RACK_S := Color8(92, 102, 108)       # painted steel of the racks, darker than any bedding
+
+
+## A made berth: dark lining (warm while the reading lamp is on), pillow at the west end, blanket over the other two thirds.
+static func berth(q: Dictionary, x: float, y: float, z: float, blanket: Color, on: bool, show := true) -> void:
+	pg(q, [Vector3(x + 0.022, y + 0.014, z + 0.13), Vector3(x + RACK_W - 0.022, y + 0.014, z + 0.13), Vector3(x + RACK_W - 0.022, y + 0.014, z + 0.74), Vector3(x + 0.022, y + 0.014, z + 0.74)],
+		Color8(124, 98, 62) if on else Color8(46, 46, 50), Vector3(0, 1, 0))
+	bx(q, x + 0.035, x + 0.105, y + 0.06, y + 0.2, z + 0.13, z + 0.22, blanket.lightened(0.62))      # pale in the row's colour: white ones read as steps
+	if show:
+		bx(q, x + 0.15, x + RACK_W - 0.022, y + 0.018, y + 0.234, z + 0.02, z + 0.17, blanket)
+
+
+static func _head(q: Dictionary, x: float, y: float, z: float, st: Dictionary, blanket: Color) -> void:
+	bx(q, x + 0.15, x + 0.44, y + 0.075, y + 0.19, z + 0.13, z + 0.28, blanket.lightened(0.08))      # the body under the blanket
+	cz(q, x + 0.1, y + 0.135, z + 0.2, z + 0.42, 0.15, st.skin, 8)
+	bx(q, x + 0.05, x + 0.085, y + 0.09, y + 0.18, z + 0.22, z + 0.42, st.hair)
 
 
 ## The four rack rows with their end panels (row letter bars, air riser, extinguisher).
@@ -355,7 +373,7 @@ static func racks(S: Array) -> void:
 		var pt := M.part(S, 1)
 		var x := RACK_X + RACK_W * 10
 		var y: float = RACK_Y[r]
-		bx(pt, x, x + 0.03, y, y + 0.235, 0.0, 2.75, CREAM.darkened(0.05))
+		bx(pt, x, x + 0.03, y, y + 0.235, 0.0, 2.75, RACK_S.lightened(0.12))
 		for k in r + 1:
 			bx(pt, x + 0.03, x + 0.034, y + 0.04 + 0.05 * k, y + 0.07 + 0.05 * k, 1.7, 2.2, ROWC[1])
 		rod(pt, Vector3(x + 0.07, y + 0.19, 0.0), Vector3(x + 0.07, y + 0.19, 2.75), 0.09, SS)
@@ -399,7 +417,7 @@ static func washhouse(S: Array) -> void:
 		pg(pt, [Vector3(x - 0.1, by + 0.022, 0.9), Vector3(x + 0.1, by + 0.022, 0.9), Vector3(x + 0.1, by + 0.022, 1.3), Vector3(x - 0.1, by + 0.022, 1.3)], Color8(150, 206, 224) if lit() else Color8(66, 86, 96), Vector3(0, 1, 0))
 		cz(pt, x, by + 0.085, 0.7, 0.725, 0.15, Color8(116, 158, 172), 8)
 		ln(pt, Vector3(x, by + 0.03, 0.86), Vector3(x, by + 0.07, 0.86), SS)
-		if LSTATE == "work" and i in [2, 4, 7]:
+		if LSTATE == "work" and living() and i in [2, 4, 7]:
 			ln(pt, Vector3(x, by + 0.08, 0.84), Vector3(x, by + 0.08, 0.73), Color8(200, 236, 250))
 	grate(S, x0 + 0.4, x1 - 0.4, by + 0.32, by + 0.38)
 	var g := M.part(S, 1, 0.1)
@@ -465,12 +483,20 @@ static func hot_water(S: Array) -> void:
 			ringz(pt, x, 7.7, z, 0.88, SS_D)
 		gauge(pt, x + 0.05, 7.93, 1.45, 0.2)
 		bx(pt, x - 0.03, x + 0.03, 7.9, 7.93, 0.55, 0.95, lc(Color8(255, 150, 60)) if LSTATE != "idle" else Color8(255, 150, 60))
-	pipe(S, [Vector3(7.65, 7.7, 2.5), Vector3(7.65, 7.7, 2.75), Vector3(8.8, 7.7, 2.75), Vector3(8.8, 7.7, 1.98), Vector3(8.95, 7.7, 1.98)], RED, 0.09)
+	pipe(S, [Vector3(7.65, 7.7, 2.5), Vector3(7.65, 7.7, 2.75), Vector3(8.72, 7.7, 2.75), Vector3(8.72, 7.7, 1.42), Vector3(9.05, 7.7, 1.42), Vector3(9.05, 8.2, 1.42), Vector3(9.05, 8.2, 0.95), Vector3(9.42, 8.2, 0.95)], RED, 0.09)
 	pipe(S, [Vector3(8.27, 7.7, 2.5), Vector3(8.27, 7.7, 2.75)], RED, 0.09, false)
-	pipe(S, [Vector3(7.05, 8.35, 0.35), Vector3(8.8, 8.35, 0.35), Vector3(8.8, 8.35, 0.9), Vector3(8.95, 8.35, 0.9)], PERM, 0.09)
+	pipe(S, [Vector3(7.05, 8.35, 0.35), Vector3(8.72, 8.35, 0.35), Vector3(8.72, 8.35, 1.42), Vector3(9.05, 8.35, 1.42), Vector3(9.05, 8.35, 0.7), Vector3(9.42, 8.35, 0.7)], PERM, 0.09)
 	pipe(S, [Vector3(7.65, 7.95, 0.35), Vector3(7.65, 8.35, 0.35)], PERM, 0.08, false)
 	pipe(S, [Vector3(8.27, 7.95, 0.35), Vector3(8.27, 8.35, 0.35)], PERM, 0.08, false)
 	pump(S, 7.05, 8.35, PUMPB, 0.45, true)
+	if BSTAGE >= 4:                                     # both go over the washhouse wall in a saddle and on to the basins, bolted on with a flange
+		var fl := M.part(S, 1, 0.05)
+		for v in [[7.7, RED], [8.35, PERM]]:
+			bx(fl, 8.9, 9.0, v[0] - 0.07, v[0] + 0.07, 1.2, 1.32, STEEL_D)
+			cyh(fl, Vector3(8.9, v[0], 1.42), Vector3(8.94, v[0], 1.42), 0.2, SS, 10)
+			cyh(fl, Vector3(8.98, v[0], 1.42), Vector3(9.02, v[0], 1.42), 0.2, SS, 10)
+		for v in [[8.2, 0.95], [8.35, 0.7]]:
+			cyh(fl, Vector3(9.4, v[0], v[1]), Vector3(9.45, v[0], v[1]), 0.18, SS, 10)
 
 
 # ------------------------------------------------------------------ laundry
@@ -543,7 +569,7 @@ static func garment(S: Array, x: float, y: float, wd: float, k: int, r: int, dro
 		return
 	var pt := M.part(S, 1, 0.02)
 	var c: Color = (BLANK + TOPS)[k % 16]
-	var sw := (0.018 * sin(TAU * (mq() * 9.0 + x * 0.7 + r * 0.2)) if moving() else 0.0)
+	var sw := (0.018 * sin(TAU * (mq() * 8.0 + x * 0.7 + r * 0.2)) if moving() else 0.0)
 	var ln_ := (1.15 if wd > 0.22 else (0.72 if wd > 0.12 else 0.85)) * drop
 	var top := 1.7
 	if wd > 0.12 and wd < 0.22:                     # shirt: sleeves out at the shoulders
@@ -605,6 +631,7 @@ static func _washer(S: Array, x: float, y: float, n: int, open := 0.0, load := 1
 
 # ------------------------------------------------------------------ ventilation
 const DUCT_Z := 4.95
+const DOWN := [5.9, 7.9]                     # y of the duct length that falls in the damaged state
 
 
 ## The floor's air: unit in the south-west corner, main duct on the two back walls, one branch over the cross corridor.
@@ -652,16 +679,32 @@ static func ventilation(S: Array) -> void:
 	_duct(q, Vector3(0.3, 0.3, DUCT_Z), Vector3(19.4, 0.3, DUCT_Z), col)
 	var bxx := 12.92
 	var br := M.part(S, 2)
-	_duct(br, Vector3(bxx, 0.5, DUCT_Z), Vector3(bxx, 13.3, DUCT_Z), col, 0.26)
+	var broken := LSTATE == "damaged"               # the length over the cross corridor is down on its floor (g13_life_residential.gd)
+	for e in ([[0.5, DOWN[0]], [DOWN[1], 13.3]] if broken else [[0.5, 13.3]]):
+		_duct(br, Vector3(bxx, e[0], DUCT_Z), Vector3(bxx, e[1], DUCT_Z), col, 0.26)
+	if broken:
+		for y in DOWN:
+			cyh(br, Vector3(bxx, y - 0.02, DUCT_Z), Vector3(bxx, y + 0.02, DUCT_Z), 0.3, HAZ_K, 10)
+	# the last grille, at the free end over the drying lines
+	bx(br, bxx - 0.1, bxx + 0.1, 13.3, 13.36, DUCT_Z - 0.4, DUCT_Z + 0.4, SS_D)
+	for k in 4:
+		ln(br, Vector3(bxx - 0.08, 13.362, DUCT_Z - 0.27 + 0.18 * k), Vector3(bxx + 0.08, 13.362, DUCT_Z - 0.27 + 0.18 * k), HAZ_K, Vector3(0, 1, 0))
+	if on:
+		for d in [-0.05, 0.05]:
+			ln(br, Vector3(bxx + d, 13.37, DUCT_Z - 0.2), Vector3(bxx + d + 0.03 * sin(TAU * (mq() * 32.0 + d * 9.0)), 13.52, DUCT_Z - 0.55), ORANGE)
 	for y in [1.75, 5.15, 7.05, 10.08, 13.2]:
+		if broken and y > DOWN[0] and y < DOWN[1]:
+			continue
 		rod(q, Vector3(bxx + 0.09, y, 0.0), Vector3(bxx + 0.09, y, DUCT_Z), 0.07, STEEL_D)
 		rod(q, Vector3(bxx - 0.09, y, DUCT_Z - 0.32), Vector3(bxx + 0.09, y, DUCT_Z - 0.32), 0.07, STEEL_D)
 	for y in [1.0, 2.8, 4.6, 6.3, 8.0, 9.4, 11.0, 12.4]:
+		if broken and y > DOWN[0] and y < DOWN[1]:
+			continue
 		bx(br, bxx + 0.065, bxx + 0.08, y - 0.12, y + 0.12, DUCT_Z - 0.16, DUCT_Z + 0.16, HAZ_K)
 		for k in 2:
 			ln(br, Vector3(bxx + 0.082, y - 0.1, DUCT_Z - 0.08 + 0.13 * k), Vector3(bxx + 0.082, y + 0.1, DUCT_Z - 0.08 + 0.13 * k), SS)
 		if on:
-			var a := 0.05 * sin(TAU * (mq() * 30.0 + y))
+			var a := 0.05 * sin(TAU * (mq() * 32.0 + y))
 			ln(br, Vector3(bxx + 0.085, y, DUCT_Z - 0.1), Vector3(bxx + 0.22, y + a, DUCT_Z - 0.35 + a * 2.0), ORANGE)
 	for r in 3:                                     # each row's own pipe drops from the branch
 		rod(q, Vector3(bxx, ROW_Y[r] + 0.005, 1.6), Vector3(bxx, ROW_Y[r] + 0.005, DUCT_Z - 0.2), 0.09, SS)

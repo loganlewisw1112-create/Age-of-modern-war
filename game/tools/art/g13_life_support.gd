@@ -135,7 +135,7 @@ static func air_state() -> Dictionary:
 	if out <= 0.15:   # it greys while the air runs through it
 		slot = 1.0
 	elif inn >= 0.85:
-		slot = ss(0.0, 1.0, at_step(st, "log"))
+		slot = at_step(st, "log")
 	var panels: Array = []
 	var ride := ss(0.0, 1.0, (at_step(st, "back") + at_step(st, "push") + at_step(st, "log")) / 3.0)
 	if at_step(st, "take") <= 0.1:
@@ -234,7 +234,7 @@ static func heat_state() -> Dictionary:
 		return {"turn": 0.3, "val": 0.5}
 	var st := s_heat([])
 	var v := ss(0.15, 0.95, at_step(st, "wheel"))
-	return {"turn": TAU * 1.5 * ss(0.1, 0.9, at_step(st, "wheel")), "val": 0.25 + 0.5 * v * (1.0 - ss(0.0, 1.0, at_step(st, "back") * 0.4 + (0.6 if WPH < 0.02 else 0.0))) }
+	return {"turn": TAU * 1.5 * ss(0.1, 0.9, at_step(st, "wheel")), "val": 0.25 + 0.5 * v * (1.0 - ss(0.0, 1.0, at_step(st, "back")))}
 
 
 static func engineers(S: Array) -> void:
@@ -258,9 +258,9 @@ static func engineers(S: Array) -> void:
 			for l in stand_by:
 				(l as Callable).call(S)
 		"power":   # one checks the bottle gauge by torch, one works the manifold by hand, one at the dead board
-			person(S, 12.2, 10.0, N, LOOK_TECH, p_hands(2.6, -1.0, 4.4, 3.0, 1.0, 5.0, 0.0, 0.3, "tablet"))
-			person(S, H_WHEEL.x, H_WHEEL.y, N, LOOK_OPS, p_reach(H_WHEEL.x, H_WHEEL.y, N, Vector3(8.09, 11.8, 1.25), Vector3(8.21, 11.8, 1.25), 0.0, 0.8))
-			person(S, A_SLOT.x, 3.6, PI * 0.5, LOOK_AIR, p_hands(1.0, -3.0, 0.8, 0.9, 1.7, 7.4, 0.0, 0.0, "radio"))
+			torch(S, Vector3(12.28, 9.9, 1.35), Vector3(12.1, 9.72, 2.0), 3.6, func(Sx): person(Sx, 12.2, 10.0, N, LOOK_TECH, p_hands(2.6, -1.0, 4.4, 3.0, 1.0, 5.0, 0.0, 0.3)))
+			torch(S, Vector3(8.22, 12.05, 1.95), Vector3(8.2, 11.95, 0.05), 5.0, func(Sx): person(Sx, H_WHEEL.x, H_WHEEL.y, N, LOOK_OPS, p_reach(H_WHEEL.x, H_WHEEL.y, N, Vector3(8.09, 11.8, 1.25), Vector3(8.21, 11.8, 1.25), 0.0, 0.8)))
+			torch(S, Vector3(15.22, 3.72, 1.0), Vector3(15.35, 4.2, 0.05), 3.6, func(Sx): person(Sx, A_SLOT.x, 3.6, PI * 0.5, LOOK_AIR, p_hands(2.4, -1.4, 1.6, 0.9, 1.7, 7.4, 0.0, 0.0, "radio")))
 		"damaged":
 			person(S, 11.05, 10.75, -PI * 0.75, LOOK_TECH, p_hands(3.4, -1.2, 2.0, 3.6, 1.2, 2.4 + 0.5 * sin(TAU * PH * 4.0), 0.7, 0.8))
 			person(S, 14.6, 11.0, PI * 0.5, LOOK_OPS, p_hands(3.4, -1.0, 2.6, 3.8, 0.8, 3.0, 0.1, 0.5))
@@ -279,7 +279,7 @@ static func _hall_life(S: Array) -> void:
 	var heat: float = {"work": 0.72, "idle": 1.0, "power": 0.4, "nocrew": 0.55, "damaged": 0.3}.get(LSTATE, 0.72)
 	if STORE >= 0.0:
 		full = STORE
-		heat = STORE
+		heat = STORE_W if STORE_W >= 0.0 else STORE
 	for part in [["gas filters and headers", filters], ["air handler, supply main, panel washer", func(Sx): air_handler(Sx, ai.slot, ai.wash)], ["scrubbers, stripper, pumps, ducts", scrubbers],
 			["oxygen skids", func(Sx):
 				psa(Sx, 11.9, 7.65, 0)
@@ -308,7 +308,11 @@ static func _mains(S: Array) -> void:
 	pipe(S, [Vector3(12.25, 7.95, 3.5), Vector3(12.25, 9.2, 3.5), Vector3(12.25, 9.32, 2.3)], OXY, 0.09, true, 4)
 	pipe(S, [Vector3(13.85, 7.95, 3.5), Vector3(13.85, 9.2, 3.5), Vector3(13.85, 9.32, 2.3)], OXY, 0.09, true, 4)
 	pipe(S, [Vector3(15.1, 9.33, 2.3), Vector3(15.95, 9.33, 2.3), Vector3(16.0, 9.33, 2.1)], OXY, 0.08, true, 4)
-	pipe(S, [Vector3(15.3, 9.33, 2.3), Vector3(15.3, 7.45, 2.3), Vector3(15.3, 7.45, 6.7), Vector3(15.3, 1.8, 6.7), Vector3(17.6, 1.8, 6.7), Vector3(17.6, 1.8, 4.3)], OXY, 0.09, true, 5)
+	pipe(S, [Vector3(15.3, 9.33, 2.3), Vector3(15.3, 7.45, 2.3), Vector3(15.3, 7.45, 6.7), Vector3(15.3, 1.75, 6.7), Vector3(18.78, 1.75, 6.7), Vector3(18.78, 1.75, 4.4)], OXY, 0.09, true, 5)
+	if BSTAGE >= 4:   # the nozzle on the fan box, clear of the heating pipes
+		var noz := M.part(S, 1)
+		cz(noz, 18.78, 1.75, 3.95, 4.03, 0.3, SS_D, 12)
+		cz(noz, 18.78, 1.75, 4.03, 4.45, 0.2, OXY, 12, 0.12)
 	stand(S, 15.3, 7.45, 6.5)
 	# rock loop: cooled water down, slightly warm water up, along the back of the two skids
 	for y in [11.6, 12.1, 12.6]:
@@ -325,8 +329,15 @@ static func _mains(S: Array) -> void:
 	pipe(S, [Vector3(16.1, 2.62, 3.3), Vector3(16.1, 2.62, 5.0), Vector3(18.6, 2.62, 5.0), Vector3(18.6, 2.62, 6.2), Vector3(18.6, 7.55, 6.2), Vector3(18.38, 7.6, 6.2), Vector3(18.38, 7.6, 0.7), Vector3(18.0, 8.1, 0.7)], COOL, 0.13, true, 5)
 	stand(S, 18.45, 7.3, 6.1)
 	stand(S, 18.45, 4.95, 6.1)
-	pipe(S, [Vector3(17.2, 8.9, 0.9), Vector3(17.0, 9.2, 0.35), Vector3(17.0, 10.72, 0.35), Vector3(11.25, 10.72, 0.35), Vector3(11.25, 11.65, 0.35), Vector3(11.25, 11.65, 2.0), Vector3(11.05, 11.65, 2.0)], HOT, 0.14, true, 5)
-	pipe(S, [Vector3(11.05, 11.65, 0.6), Vector3(11.4, 11.65, 0.6), Vector3(11.4, 10.88, 0.35), Vector3(17.15, 10.88, 0.35), Vector3(17.15, 9.3, 0.35), Vector3(17.35, 8.95, 0.6)], COOL, 0.12, true, 5)
+	if BSTAGE >= 4:   # both floor pipes go into the wall of tank 1 through a flange
+		var fl := M.part(S, 1, 0.1)
+		for q in [[Vector2(17.24, 8.86), 0.9, 0.14], [Vector2(17.35, 8.95), 0.5, 0.12]]:
+			var out := ((q[0] as Vector2) - TANKS[0]).normalized()
+			var wall := TANKS[0] + out * (TR + 0.03) / 4.0
+			cyh(fl, Vector3(wall.x, wall.y, q[1]), Vector3(wall.x + out.x * 0.035, wall.y + out.y * 0.035, q[1]), float(q[2]) + 0.16, STEEL_D, 12)
+			cyh(fl, Vector3(wall.x, wall.y, q[1]), Vector3(wall.x + out.x * 0.05, wall.y + out.y * 0.05, q[1]), float(q[2]) + 0.08, SS.lightened(0.2), 12)
+	pipe(S, [Vector3(17.27, 8.83, 0.9), Vector3(17.12, 8.98, 0.9), Vector3(17.0, 9.2, 0.35), Vector3(17.0, 10.72, 0.35), Vector3(11.25, 10.72, 0.35), Vector3(11.25, 11.65, 0.35), Vector3(11.25, 11.65, 2.0), Vector3(11.05, 11.65, 2.0)], HOT, 0.14, true, 5)
+	pipe(S, [Vector3(11.05, 11.65, 0.6), Vector3(11.4, 11.65, 0.6), Vector3(11.4, 10.88, 0.35), Vector3(17.15, 10.88, 0.35), Vector3(17.15, 9.3, 0.35), Vector3(17.24, 9.12, 0.5), Vector3(17.36, 8.92, 0.5)], COOL, 0.12, true, 5)
 	# the pumps in front of the manifold and the heating main to the riser along the front and the west wall
 	pipe(S, [Vector3(9.55, 12.75, 1.55), Vector3(9.55, 12.75, 2.0), Vector3(9.55, 11.75, 2.0)], HOT, 0.1, false)
 	pipe(S, [Vector3(10.65, 12.75, 1.55), Vector3(10.65, 12.75, 2.0), Vector3(10.65, 11.75, 2.0)], HOT, 0.1, false)
@@ -420,8 +431,8 @@ static func _state(S: Array) -> void:
 			puddle(S, 14.9, 13.0, 1.4, 0.5)
 			spray(S, 10.95, 9.95, 2.3, AMINE, 0.3, 0.8)
 			spray(S, 14.6, 11.3, 2.5, Color8(150, 200, 230), 0.4, 0.9)
-			flames(S, 13.7, 12.3, 1.8, 1.2)
-			flames(S, 14.6, 12.4, 0.4, 0.9)
+			fire(S, 13.7, 12.3, 1.8, 1.2, Rect2(11.4, 10.8, 8.5, 3.1))
+			fire(S, 14.6, 12.4, 0.4, 0.9, Rect2(11.4, 10.8, 8.5, 3.1))
 			smoke(S, 13.7, 12.2, 3.0)
 			smoke(S, 10.5, 8.7, 6.0)
 

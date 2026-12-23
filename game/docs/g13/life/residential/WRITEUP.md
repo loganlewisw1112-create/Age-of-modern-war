@@ -17,7 +17,7 @@ Everyone has an own bed; nobody shares one. All 240 berths are drawn and counted
 | Who | Where | Count |
 | --- | --- | --- |
 | Families, couples, elders | 30 cabins of 4 berths, each with its own toilet, basin and shower | 120 |
-| Single residents | 40 steel racks of 3 berths with lamp, vent, curtain and step | 120 |
+| Single residents | 40 steel racks of 3 berths with lamp, curtain and ladder | 120 |
 
 The hall is 80 x 56 m = 4,480 m2 for everything, so it is dense but not a camp. The bunker works in three shifts: by day
 about a third is asleep behind drawn curtains, a third is at work on other floors, a third is up and at home. The sheet
@@ -45,9 +45,10 @@ corridor of at least 2.4 m to the aisle and along it to the lift.
 
 - Air unit: intake grille, filter cassettes, red and blue coil pipes, a turning fan; orange ribbons blow at the grilles and
   hang still without power.
-- Hot water: cold (blue) goes in, hot (red) comes out; gauges and a pump.
+- Hot water: cold (blue) goes in, hot (red) comes out and both pipes run on over the washhouse wall to the basins; gauges, a pump.
 - Washers and dryers: clothes turn behind the round doors. The resident of the laundry loop opens the sixth one and empties it.
-- Berths: the lamp lights the lining when someone is in; the curtain is drawn over the foot half while someone sleeps.
+- Berths: grey steel frame, dark lining, one blanket colour a row. A plain dark curtain is drawn while someone sleeps; a few
+  sleep with it open, head on the pillow. One ladder a rack.
 - Light panels on the north wall show the hour: hills under a day sky, a moon at night.
 
 ## Loops (24 s, 8 frames a second, walking at 1.4 m/s)
@@ -63,9 +64,18 @@ corridor of at least 2.4 m to the aisle and along it to the lift.
 Day, night, no power, damaged, building 1 to 3. This floor has no input and no jobs in the rules, so there is no "no input"
 or "no crew" picture. Night is a normal state and carries no sign.
 
+Damaged: a cabin burns, the washhouse main has burst (jet, water over the floor and out of the door), the branch duct has a gap
+with torn ends and its fallen length lies on the corridor.
+
+## Residents (`g13_life_residential_parts.gd`)
+
+`RESIDENTS` (and `GAME`) leaves out every person, because the simulation draws residents itself (POP-02). What they handle is
+then at rest: basket on the laundry floor, bed made, mug on the desk, taps closed, tower and bat down. Machines still run.
+`--still=work:4 --empty` renders that picture.
+
 ## Sources and what was taken (pictures only looked at, none copied here)
 
-- Wikimedia Commons, `US_Navy_101018-N-0711P-005` (berthing on USS Theodore Roosevelt): cream steel racks three high, red step
+- Wikimedia Commons, `US_Navy_101018-N-0711P-005` (berthing on USS Theodore Roosevelt): steel racks three high, red step
   handles, lamp and vent at every berth, lockers at the end, narrow aisle.
 - Wikimedia Commons, `Berthing_compartment_at_RTC_Great_Lakes,_c._2019.jpg`: rows of bunks, low night light, ladder ends.
 - Wikimedia Commons, `Capsule_hotel.jpg`: steps and grab rails, light near the floor, numbered places.

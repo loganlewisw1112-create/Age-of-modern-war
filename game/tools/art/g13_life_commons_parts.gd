@@ -1,5 +1,5 @@
-extends "res://tools/art/g13_life_med_crew.gd"
-## LIFE-01b commons floor, part 1: furniture and kitchen machines. Coordinates: tiles, z in metres. 18 s loop.
+extends "res://tools/art/g13_life_support_fx.gd"
+## POP-04 commons floor, part 1: furniture and kitchen machines. Coordinates: tiles, z in metres. 18 s loop.
 ## References and sizes: docs/g13/life/commons/WRITEUP.md.
 
 const WOOD := Color8(198, 156, 104)
@@ -22,6 +22,7 @@ const SEAT_DY := 0.185
 const CNT_X := 9.86                                  # middle of the serving counter
 const KET := [Vector2(7.95, 8.85), Vector2(8.75, 8.85)]
 const WASH_Y := 11.45
+const HATCH_X := 9.74                                # wall between wash-up and dining, in line with the counter
 const DESK_X := [6.7, 7.5, 8.3, 9.1, 9.9]
 const DESK_Y := [2.05, 2.95, 3.85]
 
@@ -37,6 +38,30 @@ static func at_step(steps: Array, id: String) -> float:
 
 static func seat_at(cx: float, cy: float, k: int, south: bool) -> Vector2:
 	return Vector2(cx - 0.36 + 0.18 * k, cy + (SEAT_DY if south else -SEAT_DY))
+
+
+## Every seat of the floor for whoever draws residents: [x, y, looks (0 north, 1 south), way x, way y, room]. The way point lies on a tile
+## that people can walk on; from there it is a straight, free line along y to the seat's x, then one step on to the seat.
+static func seats() -> Array:
+	var out: Array = []
+	for c in TAB_X.size():
+		for cy in TAB_Y:
+			for s in 10:
+				var p := seat_at(TAB_X[c], cy, s % 5, s >= 5)
+				out.append([p.x, p.y, 0 if s >= 5 else 1, 13.42 if c < 3 else 17.47, cy + (0.45 if s >= 5 else -0.45), "canteen"])
+	for x in DESK_X:
+		for y in DESK_Y:
+			for d in [-0.09, 0.09]:
+				out.append([x + d, y + 0.18, 0, 9.5, y + 0.44, "classroom"])
+	for x in [14.95, 15.75]:
+		for y in [0.98, 1.42]:
+			out.append([x, y, 1 if y < 1.2 else 0, 14.5 if x < 15.0 and y > 1.2 else 16.5, 0.72 if y < 1.2 else 1.7, "hall"])
+	for r in 2:
+		for k in 8:
+			out.append([17.25 + 0.28 * k, 1.74 + 0.5 * r, 0, 19.5, 1.5 + 0.5 * r, "hall"])
+	for x in [12.45, 12.7, 13.35, 13.6]:
+		out.append([x, 2.0, 0, 14.5, 1.8, "hall"])
+	return out
 
 
 # ------------------------------------------------------------------ dining
@@ -151,7 +176,8 @@ static func kitchen(S: Array, stir: float) -> void:
 	var pt := M.part(S, 1)
 	# white tiled half walls round the kitchen
 	var h := 1.05 if BSTAGE >= 3 else 0.2
-	for e in [[5.62, 9.6, 7.3, 7.36], [5.62, 5.68, 7.3, 13.65], [5.62, 9.55, 10.78, 10.84]]:
+	# doorways: to the dry store (y 9.25-9.98) and to the wash-up (x 9.0-9.74), one person and a trolley wide
+	for e in [[5.62, 9.6, 7.3, 7.36], [5.62, 5.68, 7.3, 9.25], [5.62, 5.68, 9.98, 13.65], [5.62, 9.0, 10.78, 10.84]]:
 		bx(pt, e[0], e[1], e[2], e[3], 0.0, h, TILE_W)
 		bx(pt, e[0] - 0.01, e[1] + 0.01, e[2] - 0.01, e[3] + 0.01, h, h + 0.05, SS_D)
 	if BSTAGE < 3:
@@ -179,30 +205,39 @@ static func kitchen(S: Array, stir: float) -> void:
 	bx(pt, 5.78, 7.52, 7.4, 7.72, 2.5, 2.85, INOX)
 	bx(pt, 5.78, 7.52, 7.72, 7.725, 2.5, 2.58, HAZ_K)
 	bx(pt, 6.4, 6.9, 7.42, 7.6, 2.85, 3.5, ZINC_D)
-	# two tilting kettles of 150 litres, tube frame, hand wheel
+	# two tilting kettles: a deep bright bowl with a dark rim between two posts, lid up behind it, red tilting wheel, tap
 	for i in 2:
 		var x: float = KET[i].x
 		var y: float = KET[i].y
-		for d in [-0.17, 0.17]:
-			bx(pt, x + d - 0.03, x + d + 0.03, y - 0.1, y + 0.1, 0.0, 1.0, INOX)
-		cz(pt, x, y, 0.28, 0.5, 0.25, INOX, 16, 0.5)
-		cz(pt, x, y, 0.5, 1.02, 0.5, INOX.lightened(0.1), 18)
-		cz(pt, x, y, 1.02, 1.08, 0.54, SS_D, 18)
-		cz(pt, x, y, 1.08, 1.085, 0.45, STEW if i == 1 and BSTAGE >= 4 and LSTATE != "idle" else (MASH if BSTAGE >= 4 and LSTATE != "idle" else SS_D), 16)
-		wheel(pt, x + 0.17, y + 0.11, 0.72, 0.13, 0.3, HAZ_K)
+		var steel := Color8(226, 234, 238)
+		for d in [-0.19, 0.19]:
+			cz(pt, x + d, y, 0.0, 0.06, 0.16, STEEL_D, 8)
+			cz(pt, x + d, y, 0.06, 0.8, 0.07, Color8(62, 70, 78), 6)
+		cz(pt, x, y, 0.16, 0.42, 0.34, steel.darkened(0.12), 20, 0.66)
+		cz(pt, x, y, 0.42, 0.98, 0.66, steel, 20)
+		cz(pt, x, y, 0.98, 1.08, 0.7, Color8(62, 70, 78), 20)
+		cyh(pt, Vector3(x + 0.04, y + 0.13, 0.4), Vector3(x + 0.05, y + 0.22, 0.4), 0.07, Color8(62, 70, 78), 8)      # tap with its red lever
+		bx(pt, x + 0.03, x + 0.07, y + 0.19, y + 0.22, 0.47, 0.6, RED)
+		for d in [-0.06, 0.06]:   # the lid stands open on its hinge
+			rod(pt, Vector3(x + d, y - 0.16, 0.95), Vector3(x + d, y - 0.19, 1.3), 0.05, SS_D)
+		cyh(pt, Vector3(x, y - 0.2, 1.68), Vector3(x, y - 0.185, 1.68), 0.62, Color8(62, 70, 78), 20)
+		cyh(pt, Vector3(x, y - 0.185, 1.68), Vector3(x, y - 0.175, 1.68), 0.54, steel, 20)
+		bx(pt, x - 0.05, x + 0.05, y - 0.175, y - 0.155, 1.64, 1.72, Color8(62, 70, 78))
+		cz(pt, x, y, 1.08, 1.085, 0.58, STEW if i == 1 and BSTAGE >= 4 and LSTATE != "idle" else (MASH if BSTAGE >= 4 and LSTATE != "idle" else SS_D), 16)
+		wheel(M.part(S, 1, 0.1), x + 0.23, y + 0.05, 0.78, 0.24, 0.3, RED)
 		if i == 1 and BSTAGE >= 4 and LSTATE == "work":   # the swirl follows the paddle
 			var a := stir
 			for k in 5:
 				dot(pt, x + cos(a - 0.35 * k) * 0.075, y + sin(a - 0.35 * k) * 0.075, 1.09, STEW.lightened(0.45 - 0.07 * k))
 		if LSTATE == "work" and BSTAGE >= 4:
 			var u := fposmod(PH * 2.0 + i * 0.5, 1.0)
-			glow(pt, Vector3(x, y, 1.2 + 0.9 * u), 1.0, Color(1, 1, 1, 0.24 * (1.0 - u)))
+			soft(pt, Vector3(x, y, 1.2 + 0.9 * u), 1.1, Color(1, 1, 1, 0.34 * (1.0 - u)))
 	bx(pt, 9.05, 9.3, 8.72, 9.05, 0.82, 0.88, INOX)     # stand for the pan beside the kettle
 	for q in [[9.06, 8.73], [9.27, 8.73], [9.06, 9.02], [9.27, 9.02]]:
 		bx(pt, q[0], q[0] + 0.02, q[1], q[1] + 0.02, 0.0, 0.82, SS_D)
 	# combi ovens along the west wall: glass doors, racks of loaves
 	for i in 3:
-		var y := 8.35 + 0.42 * i
+		var y := 7.96 + 0.42 * i
 		bx(pt, 5.7, 5.95, y, y + 0.38, 0.0, 1.95, INOX)
 		pg(pt, [Vector3(5.953, y + 0.05, 0.6), Vector3(5.953, y + 0.33, 0.6), Vector3(5.953, y + 0.33, 1.6), Vector3(5.953, y + 0.05, 1.6)], Color8(250, 150, 50) if LSTATE == "work" and BSTAGE >= 4 and i < 2 else Color8(34, 34, 36), Vector3(1, 0, 0))
 		for k in 4:
@@ -283,11 +318,12 @@ static func wash_line(S: Array, hood: float, basket: Array, spraying: bool, wash
 		cz(pt, 8.72 + 0.18 * i, y, 0.85, 1.12, 0.12, CWHITE, 12)
 		for k in 3:
 			cz(pt, 8.72 + 0.18 * i, y, 0.9 + 0.08 * k, 0.92 + 0.08 * k, 0.125, STEEL_L, 12)
-	bx(pt, 9.12, 9.42, y - 0.17, y + 0.17, 0.0, 0.1, STEEL_D)
+	var yc := 13.4      # rack of clean cups, out of the doorway
+	bx(pt, 9.12, 9.42, yc - 0.17, yc + 0.17, 0.0, 0.1, STEEL_D)
 	for k in 4:
-		bx(pt, 9.13, 9.41, y - 0.15, y + 0.15, 0.1 + 0.3 * k, 0.32 + 0.3 * k, Color8(60, 120, 190))
+		bx(pt, 9.13, 9.41, yc - 0.15, yc + 0.15, 0.1 + 0.3 * k, 0.32 + 0.3 * k, Color8(60, 120, 190))
 		for i in 3:
-			cz(pt, 9.18 + 0.09 * i, y + 0.08, 0.3 + 0.3 * k, 0.38 + 0.3 * k, 0.05, CWHITE, 6)
+			cz(pt, 9.18 + 0.09 * i, yc + 0.08, 0.3 + 0.3 * k, 0.38 + 0.3 * k, 0.05, CWHITE, 6)
 	# belt from the hatch
 	for e in [[5.8, 9.95, 12.75, 13.0]]:
 		bx(pt, e[0], e[1], e[2], e[3], 0.78, 0.84, Color8(46, 50, 54))
@@ -301,11 +337,12 @@ static func wash_line(S: Array, hood: float, basket: Array, spraying: bool, wash
 	for yy in [11.5, 12.4]:
 		bx(pt, 6.02, 6.05, yy, yy + 0.03, 0.0, 0.78, SS_D)
 	# hatch wall with the opening for the trays
-	bx(pt, 9.55, 9.61, 11.05, 12.62, 0.0, 1.05, TILE_W)
-	bx(pt, 9.55, 9.61, 13.12, 13.65, 0.0, 1.05, TILE_W)
-	bx(pt, 9.54, 9.62, 12.6, 12.66, 0.0, 1.9, INOX)
-	bx(pt, 9.54, 9.62, 13.1, 13.16, 0.0, 1.9, INOX)
-	bx(pt, 9.54, 9.62, 12.6, 13.16, 1.75, 2.1, CHAIR)
+	var hx := HATCH_X
+	bx(pt, hx, hx + 0.06, 11.02, 12.62, 0.0, 1.05, TILE_W)
+	bx(pt, hx, hx + 0.06, 13.12, 13.65, 0.0, 1.05, TILE_W)
+	bx(pt, hx - 0.01, hx + 0.07, 12.6, 12.66, 0.0, 1.9, INOX)
+	bx(pt, hx - 0.01, hx + 0.07, 13.1, 13.16, 0.0, 1.9, INOX)
+	bx(pt, hx - 0.01, hx + 0.07, 12.6, 13.16, 1.75, 2.1, CHAIR)
 	arrow_w(pt)
 	if BSTAGE < 4 or LSTATE == "idle":
 		return
@@ -320,8 +357,8 @@ static func wash_line(S: Array, hood: float, basket: Array, spraying: bool, wash
 
 static func arrow_w(pt: Dictionary) -> void:
 	for k in 3:
-		ln(pt, Vector3(9.623, 12.78, 1.88 + 0.03 * k), Vector3(9.623, 12.98, 1.88 + 0.03 * k), CWHITE, Vector3(1, 0, 0))
-	pg(pt, [Vector3(9.623, 12.72, 1.92), Vector3(9.623, 12.82, 2.05), Vector3(9.623, 12.82, 1.8)], CWHITE, Vector3(1, 0, 0))
+		ln(pt, Vector3(HATCH_X + 0.073, 12.78, 1.88 + 0.03 * k), Vector3(HATCH_X + 0.073, 12.98, 1.88 + 0.03 * k), CWHITE, Vector3(1, 0, 0))
+	pg(pt, [Vector3(HATCH_X + 0.073, 12.72, 1.92), Vector3(HATCH_X + 0.073, 12.82, 2.05), Vector3(HATCH_X + 0.073, 12.82, 1.8)], CWHITE, Vector3(1, 0, 0))
 
 
 static func _dirty_tray(pt: Dictionary, x: float, y: float, z: float) -> void:
@@ -399,9 +436,10 @@ const LINES := [[7.2, 7.55, 2.15], [7.2, 7.5, 1.92], [8.2, 8.55, 2.15], [8.2, 8.
 static func classroom(S: Array, ink: Array) -> void:
 	if BSTAGE < 2:
 		return
-	glazing(S, Vector2(6.15, 0.45), Vector2(6.15, 4.75), 1.05, 0.45)
-	glazing(S, Vector2(6.15, 4.75), Vector2(9.4, 4.75), 1.05, 0.45)
-	glazing(S, Vector2(10.45, 0.45), Vector2(10.45, 4.75), 1.05, 0.45)
+	# open along the board wall (y 0-1): the way past the board, also for a load from a portal behind this wall
+	glazing(S, Vector2(6.15, 1.0), Vector2(6.15, 4.75), 1.05, 0.45)
+	glazing(S, Vector2(6.15, 4.75), Vector2(9.0, 4.75), 1.05, 0.45)
+	glazing(S, Vector2(10.45, 1.0), Vector2(10.45, 4.75), 1.05, 0.45)
 	if BSTAGE < 3:
 		return
 	var pt := M.part(S, 1)

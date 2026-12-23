@@ -1,11 +1,12 @@
 extends RefCounted
-## G13 slice 3 LIFE-01a: how the three life floors (water plant, medicine lab, hydroponics) are drawn in the bunker view. The art is cut by
+## G13 slice 3 LIFE-01a: how the life floors (water plant, medicine lab, hydroponics, life support, commons, residential quarters) are drawn in the bunker view. The art is cut by
 ## tools/art/g13_life_sprites.gd (assets/art/g13_life/<type>/): per look one floor picture at rest and an atlas of 16 px tiles with the quads of its layers,
 ## each cut into bands one tile of x + y deep, so vehicles and squads go behind and in front of the machines as on any other floor.
 ## The view only reads: `pulse` asks Life13 between two sim steps and keeps the answer; nothing the sim reads is held or written here.
 ##   look    the module's state from Life13.modules: run -> work, no_input -> input, store_full -> idle, no_crew, no_power (also: switched off), damaged; fit -> build1..3
-##   crewN   drawn only while post N is filled; motion only in the looks that have it (machines run in `work`, smoke in `damaged`; a damaged floor makes nothing: Life13._working)
-##   store   5 steps: 0 = empty, 4 = full, between them thirds (medicine pallets, food crates, the clean-water tanks)
+##           the residential quarters show `idle`, their night picture, while the bunker's day plan says sleep (Day13.plan)
+##   crewN   drawn only while post N is filled (a job with several workers fills that many drawn posts, the first ones first); motion only in the looks that have it (machines run in `work`, smoke in `damaged`; a damaged floor makes nothing: Life13._working)
+##   store   5 steps: 0 = empty, 4 = full, between them thirds (medicine pallets, food crates, the clean-water tanks, oxygen bottles, hot water tanks)
 ## Pictures decode and their quads are built on worker threads; a texture page (at most 8 MB) goes to the graphics card a frame at a time, and the
 ## picture shown before stays until the next one is whole.
 
@@ -13,10 +14,11 @@ const Life13 = preload("res://sim/systems/life13.gd")
 const People13 = preload("res://sim/systems/people13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Food12 = preload("res://sim/systems/food12.gd")
+const Day13 = preload("res://sim/systems/day13.gd")
 const C3 = preload("res://sim/systems/content13_s3.gd")
 
 const DIR := "res://assets/art/g13_life/%s/"
-const TYPES := ["water_plant", "medicine_lab", "hydroponics"]
+const TYPES := ["water_plant", "medicine_lab", "hydroponics", "life_support", "commons", "residential"]
 const LOOK_OF := {"run": "work", "no_input": "input", "store_full": "idle", "no_crew": "nocrew", "no_power": "power", "off": "power", "damaged": "damaged"}
 const TILE := 16
 const ATLAS_W := 2048
@@ -80,8 +82,11 @@ static func read(w, e: Dictionary) -> void:
 		var f := {"type": String(m.type), "look": String(LOOK_OF.get(String(m.state), "nocrew")), "posts": [], "store": 0, "storew": 0}
 		if String(m.state) == "fit":
 			f.look = "build%d" % build_stage(floor.room)
+		elif f.type == "residential" and f.look == "work" and Day13.plan(int(w.tick)).activity == "sleep":
+			f.look = "idle"
 		for p in m.posts:
-			f.posts.append(int(p.filled) > 0)
+			for i in int(p.crew):
+				f.posts.append(i < int(p.filled))
 		var water := step(Life13.level(w, e, "water"), Stock13.capacity(w, e, "water"))
 		match f.type:
 			"water_plant":
@@ -91,6 +96,9 @@ static func read(w, e: Dictionary) -> void:
 			"hydroponics":
 				f.store = step(Food12.stock(w, int(e.owner)), C3.HYDRO_FOOD_PER_DAY * FOOD_FULL_DAYS)
 				f.storew = water
+			"life_support":   # the bunker's air and heat reserves
+				f.store = step(Life13.level(w, e, "air"), Life13.capacity(e, "air", mods))
+				f.storew = step(Life13.level(w, e, "heat"), Life13.capacity(e, "heat", mods))
 		_facts[_key(e, floor)] = f
 
 
@@ -221,7 +229,7 @@ static func _advance(key: String) -> void:
 			l.state = "ready"
 
 
-## Once a frame: one step for one picture; pictures no floor shows or waits for are dropped.
+## Once a frame: one step for one picture, then what is no longer needed is dropped.
 static func pump() -> void:
 	for key in _looks:
 		if String(_looks[key].state) in ["load", "pages"]:
@@ -229,6 +237,11 @@ static func pump() -> void:
 			_advance(key)
 			if was == "pages" or String(_looks[key].state) != was:
 				break
+	_drop()
+
+
+## Lets go of the pictures no floor shows or waits for (one still on a worker thread goes when the worker is done).
+static func _drop() -> void:
 	var keep := {}
 	for k in _facts:
 		var key := _look_key(_facts[k])
@@ -252,9 +265,8 @@ static func leave(entrance_id: int = -1) -> void:
 			WorkerThreadPool.wait_for_task_completion(int(_looks[key].job))
 			_looks[key].job = -1
 	if entrance_id < 0:
-		_looks.clear()
 		_done.clear()
-	pump()
+	_drop()
 
 
 ## Bytes of the pictures held: [textures, quads].

@@ -1,13 +1,15 @@
 extends "res://tools/art/g13_life_commons_parts.gd"
-## LIFE-01b commons, a whole floor for 600 residents: canteen (300 seats, two sittings), kitchen and wash-up, classroom
+## POP-04 commons, a whole floor for 600 residents: canteen (300 seats, two sittings), kitchen and wash-up, classroom
 ## (30 places), recreation hall. Four stewards: cook, server, dish washer, teacher. The people without yellow tops are
 ## EXAMPLE residents for the design sheet (RESIDENTS); in the game the simulation draws its own, so GAME switches them off.
 ## Furniture and kitchen machines: g13_life_commons_parts.gd.
 
+const Folk = preload("res://tools/art/g13_life_residential_folk.gd")   # the residents' figures: children for the class and the play corner
+
 static var RESIDENTS := true
 static var PAINTED: Array = []
 
-const BEAC := [Vector3(5.45, 4.95, 0), Vector3(11.75, 4.95, 0), Vector3(19.75, 5.1, 0), Vector3(11.85, 7.35, 0), Vector3(19.75, 7.2, 0), Vector3(5.45, 8.95, 0)]
+const BEAC := [Vector3(5.45, 4.95, 0), Vector3(11.75, 4.95, 0), Vector3(19.75, 5.1, 0), Vector3(11.85, 7.35, 0), Vector3(19.75, 7.2, 0), Vector3(5.4, 7.15, 0)]
 const SKIN := Color8(214, 164, 124)
 const LOOK_COOK := {"suit": Color8(255, 214, 24), "trousers": NAVY, "head": "cap", "hat": Color8(250, 250, 244), "boot": Color8(24, 24, 28), "glove": SKIN}
 const LOOK_SERVE := {"suit": Color8(255, 214, 24), "trousers": NAVY, "head": "cap", "hat": Color8(255, 110, 20), "boot": Color8(24, 24, 28), "glove": Color8(120, 200, 240)}
@@ -79,7 +81,7 @@ static func spec() -> Dictionary:
 static func _lay_floor() -> void:
 	PAINTED.clear()
 	if BSTAGE >= 3:
-		PAINTED.append_array(slab(5.62, 7.3, 9.6, 13.65, Color8(168, 178, 176), 0.05))
+		PAINTED.append_array(slab(5.62, 7.3, 9.78, 13.65, Color8(168, 178, 176), 0.05))
 		PAINTED.append_array(slab(9.98, 7.2, 19.9, 13.8, Color8(150, 124, 98), 0.05))
 		PAINTED.append_array(slab(3.55, 9.2, 5.5, 13.65, Color8(120, 128, 126), 0.05))
 		PAINTED.append_array(slab(6.15, 0.4, 10.45, 4.75, Color8(104, 138, 142), 0.07))
@@ -359,12 +361,10 @@ static func stewards(S: Array) -> void:
 			for l in loops:
 				(l as Callable).call(S)
 		"power":
-			person(S, C_KET.x, C_KET.y, N, LOOK_COOK, p_hands(2.6, -1.0, 3.0, 3.0, 1.0, 3.0, 0.0, 0.3))
-			person(S, SERVE.x, SERVE.y, 0.0, LOOK_SERVE, p_hands(3.0, -1.4, 3.2, 3.0, 1.4, 3.2))
-			person(S, 11.3, 12.4, 0.0, LOOK_WASH, p_hands(3.4, -1.0, 3.0, 3.4, 1.0, 3.4))
-			person(S, 11.2, 4.4, PI * 0.5, LOOK_TEACH, p_hands(0.8, -2.8, 0.8, 1.0, 3.6, 7.0))
-			for p in [[9.3, 8.9, 1.1], [9.85, 8.8, 1.2], [11.7, 12.5, 0.8], [11.2, 5.0, 0.4]]:
-				glow(M.part(S, 2), Vector3(p[0], p[1], p[2]), 3.2, Color(1.0, 0.9, 0.6, 0.35))
+			torch(S, Vector3(8.98, 9.07, 1.2), Vector3(8.95, 8.75, 1.1), 3.4, func(Sx): person(Sx, C_KET.x, C_KET.y, N, LOOK_COOK, p_hands(2.6, -1.0, 3.0, 3.0, 1.0, 3.0, 0.0, 0.3)))
+			torch(S, Vector3(9.74, 8.34, 1.2), Vector3(10.4, 8.4, 0.05), 5.0, func(Sx): person(Sx, SERVE.x, SERVE.y, 0.0, LOOK_SERVE, p_hands(3.0, -1.4, 3.2, 3.0, 1.4, 3.2)))
+			torch(S, Vector3(11.4, 12.44, 1.2), Vector3(11.95, 12.55, 0.05), 5.0, func(Sx): person(Sx, 11.3, 12.4, 0.0, LOOK_WASH, p_hands(3.4, -1.0, 3.0, 3.4, 1.0, 3.4)))
+			torch(S, Vector3(11.1, 4.5, 1.1), Vector3(11.2, 5.0, 0.05), 5.0, func(Sx): person(Sx, 11.2, 4.4, PI * 0.5, LOOK_TEACH, p_hands(0.8, -2.8, 0.8, 3.0, 1.2, 2.6)))
 		"damaged":
 			person(S, 7.0, 8.45, N, LOOK_COOK, p_hands(3.4, -1.0, 2.8, 3.8, 0.8, 3.2, 0.1, 0.5))
 			spray(S, 7.0, 8.3, 1.3, Color8(236, 240, 240), 0.1, -0.6)
@@ -491,7 +491,7 @@ static func residents(S: Array) -> void:
 				n += 1
 	# the class: writing; hands go up when the teacher asks
 	var st := s_teach([])
-	var ask := ss(0.55, 0.75, at_step(st, "talk")) - ss(0.6, 0.9, at_step(st, "ask"))
+	var ask := ss(0.5, 0.65, at_step(st, "talk")) - ss(0.65, 0.95, at_step(st, "ask"))
 	for i in 5:
 		for j in 3:
 			for d in 2:
@@ -499,8 +499,18 @@ static func residents(S: Array) -> void:
 				if q in [5, 17, 22, 28]:
 					continue
 				var x: float = DESK_X[i] + (-0.09 if d == 0 else 0.09)
-				var up := ask if q % 3 == 0 else 0.0
-				person(S, x, DESK_Y[j] + 0.18, N, RES[(q * 5 + j) % 6], p_hands(3.0, -1.2, 1.0, lerpf(3.0 + 0.4 * sin(TAU * (WPH * 24.0 + q * 0.3)), 0.8, up), lerpf(1.0, 2.2, up), lerpf(1.1, 9.0, up), 1.0, 0.4 * (1.0 - up)))
+				var up := ask if q in [3, 8, 15, 20, 26] else 0.0
+				var po := p_hands(3.0, -1.2, 2.6, lerpf(3.0 + 0.4 * sin(TAU * (WPH * 24.0 + q * 0.3)), 0.8, up), lerpf(1.0, 2.6, up), lerpf(2.6, 13.6, up), 0.0, 0.5 * (1.0 - up))
+				po["sit"] = true
+				Folk.folk(S, x, DESK_Y[j] + 0.18, N, Folk.who(q * 5 + j, true), po, 0.14)
+	# the play corner: two build with blocks on the mat, one watches from the play house
+	for q in [[18.5, 4.24, N, 3], [18.02, 3.99, 0.0, 12]]:
+		var lift := 0.5 + 0.5 * sin(TAU * (WPH * 5.0 + q[3] * 0.21))
+		var po := p_hands(2.6, -1.2, 0.8 + 0.6 * lift, 3.0, 0.9, 0.8 + 2.4 * lift, 0.0, 0.7)
+		po["sit"] = true
+		po["floor"] = true
+		Folk.folk(S, q[0], q[1], q[2], Folk.who(q[3], true), po, 0.05)
+	Folk.folk(S, 17.8, 3.84, PI * 0.25, Folk.who(20, true), p_hands(0.8, -2.8, 0.8 + 0.3 * sin(TAU * WPH * 4.0), 0.9, 2.6, 0.9), 0.05)
 	# hall: table tennis, chess, pool, readers, the film
 	for m in 2:
 		var x: float = TTX[m]
@@ -534,13 +544,13 @@ static func residents(S: Array) -> void:
 # ------------------------------------------------------------------ the hall
 static func _hall_life(S: Array) -> void:
 	wall_services(S, [[10, 12]], [[7, 9]], false)
-	var marks: Array = [[5.62, 9.6, 7.3, 10.8], [5.62, 9.6, 10.9, 13.65], [3.7, 5.4, 9.4, 12.6], [6.15, 10.45, 0.45, 4.75], [12.0, 16.7, 0.45, 4.9], [16.9, 19.85, 0.45, 4.9]]
+	var marks: Array = [[5.62, 9.74, 7.3, 10.8], [5.62, 9.74, 10.9, 13.65], [3.7, 5.4, 9.4, 12.6], [6.15, 10.45, 0.45, 4.75], [12.0, 16.7, 0.45, 4.9], [16.9, 19.85, 0.45, 4.9]]
 	for c in 5:
 		marks.append([TAB_X[c] - TW, TAB_X[c] + TW, 7.75, 13.45])
 	site(S, marks)
 	if BSTAGE == 2:   # bases and drains of the fixed kitchen machines, rails of the counter, furniture still on pallets
 		var g := M.part(S, 1)
-		for e in [[5.85, 7.45, 7.5, 7.9], [7.7, 8.2, 8.7, 9.0], [8.5, 9.0, 8.7, 9.0], [5.7, 5.95, 8.35, 9.6], [9.76, 9.95, 7.55, 11.0], [7.07, 7.53, 11.28, 11.62], [3.75, 5.36, 9.47, 9.75], [3.75, 5.36, 10.5, 10.8], [11.73, 11.97, 8.3, 10.4]]:
+		for e in [[5.85, 7.45, 7.5, 7.9], [7.7, 8.2, 8.7, 9.0], [8.5, 9.0, 8.7, 9.0], [5.7, 5.95, 7.96, 9.2], [9.76, 9.95, 7.55, 11.0], [7.07, 7.53, 11.28, 11.62], [3.75, 5.36, 9.47, 9.75], [3.75, 5.36, 10.5, 10.8], [11.73, 11.97, 8.3, 10.4]]:
 			bx(g, e[0], e[1], e[2], e[3], 0.0, 0.12, STEEL_D)
 		for e in [[6.2, 9.4, 9.3], [6.2, 9.4, 12.2]]:
 			bx(g, e[0], e[1], e[2], e[2] + 0.08, 0.0, 0.02, SS_D)
@@ -606,9 +616,10 @@ static func _state(S: Array) -> void:
 			empty_posts(S, POSTN)
 		"damaged":
 			scorch(S, 6.7, 8.1, 3.0)
-			flames(S, 6.3, 7.75, 1.0, 1.4)
-			flames(S, 6.9, 7.75, 1.0, 1.2)
-			flames(S, 7.2, 8.0, 0.0, 0.8)
+			var room := Rect2(5.7, 7.38, 4.04, 3.38)      # the light of the fire stays inside the kitchen walls
+			fire(S, 6.3, 7.75, 1.0, 1.4, room)
+			fire(S, 6.9, 7.75, 1.0, 1.2, room)
+			fire(S, 7.2, 8.0, 0.0, 0.8, room)
 			smoke(S, 6.6, 7.7, 3.0)
 			puddle(S, 8.5, 9.4, 1.2, 0.4, Color(0.8, 0.4, 0.15, 0.7))
 			scorch(S, 16.1, 10.6, 4.0)
@@ -647,7 +658,7 @@ static func _labels_life() -> void:
 	mark(7, 16.4, 2.4, 2.4, "POOL TABLE")
 	mark(8, 19.2, 3.5, 2.6, "PLAY CORNER")
 	mark(9, 6.6, 7.5, 4.0, "RANGE UNDER ITS HOOD")
-	mark(10, 8.35, 8.7, 2.9, "TWO 150-LITRE KETTLES")
+	mark(10, 8.35, 8.7, 2.9, "TWO TILTING KETTLES")
 	mark(11, 5.8, 9.1, 3.0, "BAKING OVENS (3)")
 	mark(12, 9.9, 8.0, 3.0, "SERVING COUNTER AND TRAY RAIL")
 	mark(13, 10.0, 12.9, 3.0, "TRAY HATCH")

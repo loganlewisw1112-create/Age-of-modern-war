@@ -24,6 +24,7 @@ const HT = preload("res://presentation/hud/hud_theme.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const FFV = preload("res://presentation/view/full_floor_view13.gd")   # G13 slice 2: full floors drawn from the ART2 manifests
+const Clinic13 = preload("res://presentation/view/clinic_view13.gd")   # G13 slice 3: the clinic wing's own pictures
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
 const ART := "res://assets/art/g11_bunker/"
 
@@ -580,6 +581,7 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
+	Clinic13.pulse(world(), entrance(), _world_free())   # before the life floors' pulse, which moves the loading on
 	FFV.Life.pulse(world(), entrance(), _world_free())
 	if shown_mode() == "rooms":
 		_fit_rooms()
@@ -677,6 +679,7 @@ func _world_free() -> bool:
 func _on_hand_over(_events: Array) -> void:
 	var w := world()
 	if visible and w != null:
+		Clinic13.pulse(w, entrance(), _world_free())
 		FFV.Life.pulse(w, entrance(), _world_free())
 	if not visible or w == null or not PortalView13.on(w) or not _world_free():
 		return
@@ -1300,6 +1303,8 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 				var po := o + Vector2(float(Works.template_def("portal").size.x) * 0.5 - 1.0, 4.0)
 				items.append([po.x + po.y + 2.0, _sprite.bind("cn_scaffold", po, 0.0, dark)])
 				items.append([o.x + o.y + 1.0, _sprite.bind("cn_pallet", o + Vector2(0.0, 3.0), 0.0, dark)])
+		elif Clinic13.uses(work):
+			items.append_array(Clinic13.items(self, self, floor, entrance(), work, _t))
 		elif kind == "wing":
 			var def: Dictionary = Works.template_def(work.template)
 			if state == "done":
@@ -1437,6 +1442,7 @@ func _draw_floor_pass() -> void:
 		_draw_floor(floor)
 		_draw_markings(floor)
 		_draw_dig_marks(floor)
+		Clinic13.draw_ground(_ci, self, floor, entrance(), _t)
 		_draw_portals(floor)
 		_draw_deepening(floor)
 	_ci = self
@@ -2429,6 +2435,8 @@ func _draw_lights() -> void:
 		var lit := powered and not room.is_empty()
 		_glow("glow_warm" if lit else "glow_amber", c, 0.45 if lit else 0.25)
 	for work in floor.get("works", []):
+		if Clinic13.uses(work):
+			continue   # its picture has its own lamps
 		if String(work.kind) == "wing" and String(work.state) == "done" and String(work.template) != "portal":   # the portal chamber has its own lamps; a glow over it washes the parked machine pale
 			_glow("glow_warm" if powered else "glow_amber", Vector2(work.origin) + Vector2(work.size) * 0.5, 0.4)
 		elif String(work.state) in ["digging", "fitting"] and int(work.done) > 0:

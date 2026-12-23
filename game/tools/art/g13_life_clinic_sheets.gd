@@ -10,7 +10,7 @@ func _render(state: String, stage: int, ph: float, wph := -1.0) -> Image:
 	CL.canvas()
 	if wph < 0.0:
 		wph = ph
-	var key := "%s/%d/%.3f/%.4f" % [state, stage, ph, wph]
+	var key := "%s%s/%d/%.3f/%.4f" % [CL.SIDE, state, stage, ph, wph]
 	if cache.has(key):
 		return cache[key]
 	var im: Image = CL.wing(spec, state, stage, ph, wph)
@@ -21,10 +21,13 @@ func _render(state: String, stage: int, ph: float, wph := -1.0) -> Image:
 
 func _floor(dir: String) -> void:
 	for a in OS.get_cmdline_user_args():
+		if String(a).begins_with("--side="):
+			CL.SIDE = String(a).substr(7)
+	for a in OS.get_cmdline_user_args():
 		if String(a).begins_with("--still="):
 			for one in String(a).substr(8).split(","):
 				var p := one.split(":")
-				_render(p[0], int(p[1]), 0.3, float(p[2]) if p.size() > 2 else 0.3).save_png(dir.path_join("still_%s_%s.png" % [p[0], p[1]]))
+				_render(p[0], int(p[1]), 0.3, float(p[2]) if p.size() > 2 else 0.3).save_png(dir.path_join("still_%s%s_%s.png" % ["" if CL.SIDE == "n" else CL.SIDE + "_", p[0], p[1]]))
 			return
 	var img := _render("work", 4, 0.3)
 	var labels: Array = last_labels
@@ -51,7 +54,21 @@ func _floor(dir: String) -> void:
 	for i in spec.steps.size():
 		L.text(out, "%d  %s" % [i + 1, spec.steps[i]], 14, yy + 14 * i, L.TEXT, 2)
 	out.save_png(dir.path_join("floor.png"))
+	_west(dir)
 	print("LIFE sheet floor %s" % str(out.get_size()))
+
+
+## The wing behind the hall's west wall: door on the hall side, everything that must be read on the two walls that face the eye.
+func _west(dir: String) -> void:
+	CL.SIDE = "w"
+	var img := _render("work", 4, 0.3)
+	CL.SIDE = "n"
+	var big := img.get_region(WINGR)
+	big.resize(WINGR.size.x * 4, WINGR.size.y * 4, Image.INTERPOLATE_NEAREST)
+	var out := _page(big.get_width() + 24, 58 + big.get_height() + 12)
+	_title(out, "G13 LIFE - CLINIC WING BEHIND THE WEST WALL", "SAME ROOM, DOOR AND GREEN CROSS ON THE EAST SIDE - 4 X GAME SCALE")
+	_paste(out, big, 12, 58)
+	out.save_png(dir.path_join("floor_west.png"))
 
 
 func _machines(dir: String) -> void:

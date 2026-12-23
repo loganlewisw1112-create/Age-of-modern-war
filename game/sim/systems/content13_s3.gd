@@ -123,9 +123,22 @@ const HALL_BLOCKS := {
 		[14, 12, 2, 1], [0, 13, 1, 1], [3, 13, 2, 1]],
 	"hydroponics": [[7, 1, 8, 2], [16, 1, 4, 3], [15, 2, 1, 1], [6, 4, 10, 1], [5, 7, 1, 1], [7, 7, 9, 1], [16, 8, 4, 1], [4, 9, 2, 1],
 		[19, 9, 1, 4], [7, 10, 8, 1], [16, 10, 3, 1], [6, 11, 3, 1], [17, 11, 2, 1], [0, 12, 6, 1], [9, 12, 6, 1]],
+	"life_support": [[7, 1, 5, 2], [13, 1, 7, 2], [7, 3, 1, 2], [9, 3, 2, 1], [8, 4, 1, 1], [18, 4, 2, 1], [12, 7, 1, 3], [5, 8, 1, 1],
+		[7, 8, 2, 3], [10, 8, 1, 2], [13, 8, 2, 2], [17, 8, 3, 1], [6, 9, 1, 1], [9, 9, 1, 3], [15, 9, 1, 1], [17, 9, 2, 4], [5, 10, 1, 4],
+		[6, 11, 1, 3], [8, 11, 1, 1], [10, 11, 1, 1], [12, 11, 5, 2], [3, 12, 2, 2], [19, 12, 1, 1], [1, 13, 2, 1], [7, 13, 3, 1],
+		[13, 13, 1, 1], [15, 13, 1, 1]],
+	"commons": [[12, 0, 3, 1], [17, 0, 3, 1], [6, 1, 3, 4], [10, 1, 1, 4], [15, 1, 1, 3], [17, 1, 2, 1], [12, 2, 2, 1], [16, 2, 1, 1],
+		[12, 3, 1, 1], [14, 3, 1, 1], [17, 3, 3, 1], [6, 7, 5, 1], [6, 8, 1, 1], [8, 8, 1, 1], [10, 8, 1, 6], [12, 8, 1, 6], [14, 8, 3, 6],
+		[18, 8, 1, 6], [4, 9, 1, 2], [5, 10, 3, 2], [8, 11, 1, 1], [2, 12, 1, 1], [4, 12, 3, 1], [5, 13, 5, 1]],
+	"residential": [[7, 2, 12, 1], [7, 4, 12, 1], [7, 7, 6, 1], [14, 7, 6, 1], [7, 8, 2, 2], [4, 9, 2, 1], [9, 9, 4, 2], [14, 9, 6, 1],
+		[4, 10, 1, 1], [6, 11, 2, 1], [9, 11, 1, 3], [11, 11, 2, 1], [14, 11, 6, 1], [0, 12, 6, 1], [7, 12, 1, 1], [19, 12, 1, 2],
+		[0, 13, 4, 1], [10, 13, 3, 1], [14, 13, 5, 1]],
 }
-## Hall tiles of these floors that take people only: the medicine lab's glazed clean rooms, whose one open door is the air lock's.
-const HALL_FOOT := {"medicine_lab": [7, 7, 13, 7]}
+## Hall tiles of these floors that take people only, as rects: the medicine lab's glazed clean rooms, whose one open door is the air lock's; the
+## commons' classroom and hall, kitchen, stores and canteen (its row y 0 stays open for loads from a portal in the north wall); the narrow way along
+## life support's bottle bank to the control position; everything of the homes but the aisle, the row y 0 and the way in from the lift.
+const HALL_FOOT := {"medicine_lab": [[7, 7, 13, 7]], "commons": [[6, 1, 14, 4], [6, 7, 14, 2], [4, 9, 16, 5]],
+	"life_support": [[4, 9, 16, 5]], "residential": [[6, 1, 14, 4], [6, 7, 14, 2], [4, 9, 16, 5]]}
 static var _blocked_cache := _fill_blocked()   # whole at load, never written again (B-328: the view and the sim read it at the same time)
 
 
@@ -143,10 +156,10 @@ static func blocked_cells(type: String) -> Array:
 ## The people-only hall tiles of an open-hall civil floor.
 static func foot_cells(type: String) -> Array:
 	var out: Array = []
-	var r: Array = HALL_FOOT.get(type, [0, 0, 0, 0])
-	for y in range(r[1], r[1] + r[3]):
-		for x in range(r[0], r[0] + r[2]):
-			out.append(Vector2i(x, y))
+	for r in HALL_FOOT.get(type, []):
+		for y in range(r[1], r[1] + r[3]):
+			for x in range(r[0], r[0] + r[2]):
+				out.append(Vector2i(x, y))
 	return out
 
 
@@ -167,7 +180,7 @@ const WINGS := {
 	"clinic": {"name": "Clinic", "size": Vector2i(4, 3), "cost": {"credits": 200, "ore": 40, "timber": 50}, "fit_ticks": 100,
 		"vehicles": false, "icon": "us_barracks", "bay": Vector2(2.2, 2.0),
 		"function": "Two medics: the sick recover twice as fast and morale rises",
-		"props": [["bk_bunk", 0.0, 0.0, 1, 2], ["bk_lockers", 2.0, 0.0, 2, 1]]},
+		"props": [["bk_lockers", 0.0, 0.0, 4, 1], ["bk_bunk", 0.0, 1.0, 1, 2], ["bk_lockers", 2.0, 1.0, 1, 1]]},
 }
 
 const BEDS_RESIDENTIAL := 240     # PROVISIONAL: bunks of one residential floor; other civil floors house nobody

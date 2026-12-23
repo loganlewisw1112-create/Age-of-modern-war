@@ -6,6 +6,7 @@ extends "res://tools/art/g13_life_residential_parts.gd"
 const N := -PI * 0.5
 const SOUTH := PI * 0.5
 static var LAID: Array = []
+static var TORCHES: Array = []     # power cut, design sheet: [x, y, radius px] of what each torch shows
 
 
 static func spec() -> Dictionary:
@@ -14,7 +15,7 @@ static func spec() -> Dictionary:
 		"sub": "FIXED 20 X 14 HALL - 4 M TILE - A 1.8 M PERSON IS 18 PX - EVERY ONE OF THE 240 BERTHS IS DRAWN - ALL NUMBERS PROVISIONAL",
 		"paint": LAID, "hall": _hall_life, "bunker_fixtures": true, "worker_s": 24.0,
 		"tubes": [{"kind": "room", "axis": "w", "rect": [-1.5, 0.0, 7.0, 8.0], "gate": [7, 8], "hd": 3.0, "build": _lay}],
-		"lamps": [[5.6, 5.0], [12.9, 3.0], [12.9, 6.0], [13.5, 9.8], [8.7, 11.0], [19.4, 6.0], [4.0, 12.4]],
+		"lamps": [[5.6, 5.0], [13.01, 1.75], [13.01, 5.15], [13.01, 10.08], [8.7, 11.0], [19.4, 6.0], [4.0, 12.4]],
 		"machines": [
 			{"title": "FAMILY CABINS - BUNKS, WET CELL, TABLE, AIR PIPE", "at": [9.1, 4.4, 0.9], "size": [280, 160]},
 			{"title": "CABIN ROWS 1 AND 2 UNDER THE DAYLIGHT PANELS", "at": [15.6, 1.5, 1.6], "size": [280, 190]},
@@ -42,6 +43,65 @@ static func spec() -> Dictionary:
 			"EVERY CABIN AND RACK OPENS ON A CORRIDOR 3 M WIDE THAT LEADS TO THE AISLE, THE LIFT AND THE STAIRS",
 		],
 	}
+
+
+## Where residents go (written into the game's manifest for POP-02). Way points lie on tiles people can walk to from the lift; from there on it is
+## straight lines clear of furniture (tools/art/g13_life_residential_ways.gd checks them).
+## Doorways, [x, y, way x, way y, room]: along x at the way point's y, then straight in.
+static func doors() -> Array:
+	var out: Array = []
+	for n in 30:
+		var at := Vector2(COL_X[(n / 5) % 2] + CW_ * (n % 5) + 0.64, ROW_Y[n / 10] + CD_)
+		out.append([at.x, at.y, at.x, at.y + 0.25, "cabin %d" % n])
+	out.append([WASH[1], WASH[2] + 1.25, 13.5, WASH[2] + 1.25, "washhouse"])
+	out.append([WASH[0] + 1.9, WASH[3], 13.5, WASH[3] + 0.22, "washhouse"])
+	out.append([LAUN[1], 12.55, 13.5, 12.55, "laundry"])
+	out.append([6.5, 8.66, 6.5, 8.3, "common room"])
+	out.append([4.0, 11.5, 3.5, 11.5, "common room"])
+	out.append([13.9, 12.55, 13.5, 12.55, "store"])
+	return out
+
+
+## The 240 berths, [x, y, mattress height m, head (0 north, 3 west), stand x, stand y, way x, way y, room]. Cabins: from the doorway 0.09 in, along x to the
+## stand's x, then along y. Racks: from the way point along x, at the stand's y.
+static func berths() -> Array:
+	var out: Array = []
+	for n in 30:
+		var c := Vector2(COL_X[(n / 5) % 2] + CW_ * (n % 5), ROW_Y[n / 10])
+		for t in 2:
+			var z: float = [0.42, 1.26][t]
+			out.append([c.x + 0.15, c.y + 0.605, z, 0, c.x + 0.36, c.y + 0.6, c.x + 0.64, c.y + CD_ + 0.25, "cabin %d" % n])
+			out.append([c.x + 0.54, c.y + 0.15, z, 3, c.x + 0.36, c.y + 0.36, c.x + 0.64, c.y + CD_ + 0.25, "cabin %d" % n])
+	for n in 40:
+		var y: float = RACK_Y[n / 10]
+		var x := RACK_X + RACK_W * (n % 10) + RACK_W * 0.5
+		for t in 3:
+			out.append([x, y + 0.12, 0.35 + TIER * t, 3, x, y + 0.5, 13.5, y + 0.5, "rack %d" % n])
+	return out
+
+
+## Places to sit or stand by day, [x, y, looks (0 north, 1 south, 2 east, 3 west), way x, way y, room]: along x at the way point's y, then along y.
+static func places() -> Array:
+	var out: Array = []
+	for x in [4.9, 5.15, 5.55, 5.8]:
+		out.append([x, 9.36, 1, 6.5, 9.7, "common room"])
+	for y in [9.8, 10.05, 10.45, 10.7]:
+		out.append([4.5, y, 2, 6.5 if y < 10.2 else 5.5, 9.7 if y < 10.2 else 10.6, "common room"])
+	for t in [[7.1, 10.85, 6.5, 10.6], [8.0, 10.85, 6.5, 10.6], [7.55, 11.4, 8.5, 11.15]]:
+		out.append([t[0] - 0.19, t[1], 2, t[2], t[3], "common room"])
+		out.append([t[0] + 0.19, t[1], 3, t[2], t[3], "common room"])
+	out.append([7.12, 12.94, 2, 6.5, 12.94, "common room"])
+	out.append([8.1, 12.94, 3, 8.5, 12.94, "common room"])
+	for i in 10:
+		out.append([WASH[0] + 0.62 + 0.32 * i, 8.52, 0, 13.5, 8.52, "washhouse"])
+	for i in 14:
+		if i != 10:                                 # a basket stands in front of the eleventh
+			out.append([LAUN[0] + 0.168 + 0.185 * i, 10.72, 0, 10.5, 11.2, "laundry"])
+	for t in 3:
+		for d in [0.3, 0.72]:
+			out.append([14.3 + 1.42 * t + d, 13.37, 0, 13.5, 13.62, "store"])
+	out.append([19.1, 12.95, 0, 18.5, 12.68, "store"])
+	return out
 
 
 static func _lay(S: Array, _t: Dictionary) -> void:
@@ -81,15 +141,26 @@ static func _hall_life(S: Array) -> void:
 	washhouse(S)
 	hot_water(S)
 	var ls := s_laundry()
-	var work := LSTATE == "work"
+	var work := LSTATE == "work" and living()
 	laundry(S, laundry_hung(ls) if work else 2.0, (ss(0.0, 1.0, prog(ls, "open")) - ss(0.0, 1.0, prog(ls, "shut"))) if work else 0.0, 1.0 - prog(ls, "unload") if work else 0.0)
 	_common_room(S)
 	_store(S)
 	_aisle_side(S)
 	if BSTAGE >= 4:
+		if LSTATE == "power":                          # red lamps with their own battery: two on duct posts, the others on poles
+			_lamp_poles(S)
 		_people(S)
 		_state(S)
 		_labels_life()
+
+
+static func _lamp_poles(S: Array) -> void:
+	var pt := M.part(S, 1)
+	for p in spec().lamps:
+		if absf(float(p[0]) - 13.01) > 0.01:
+			rod(pt, Vector3(p[0], p[1], 0.0), Vector3(p[0], p[1], 2.9), 0.06, STEEL)
+			cz(pt, p[0], p[1], 0.0, 0.06, 0.25, STEEL_D, 8)
+		bx(pt, p[0] - 0.06, p[0] + 0.06, p[1] - 0.05, p[1] + 0.05, 2.72, 2.9, HAZ_K)
 
 
 static func _marks() -> Array:
@@ -233,7 +304,7 @@ static func _common_room(S: Array) -> void:
 	for x in [7.33, 7.87]:
 		for y in [12.8, 13.06]:
 			bx(pt, x, x + 0.02, y, y + 0.02, 0.0, 0.7, STEEL_D)
-	if LSTATE == "work":
+	if LSTATE == "work" and living():
 		var u := fposmod(mq() * 16.0, 1.0)
 		var v := 1.0 - absf(2.0 * u - 1.0)
 		dot(M.part(S, 2), 7.12 + 0.98 * v, 12.94 + 0.08 * sin(TAU * mq() * 8.0), 0.82 + 0.35 * absf(sin(TAU * v)), Color8(255, 250, 230))
@@ -283,7 +354,7 @@ static func _store(S: Array) -> void:
 				bx(pt, x + 0.2, x + 0.42, 13.06, 13.14, 0.74, 0.8, HAZ_K)
 				bx(pt, x + 0.37, x + 0.42, 13.07, 13.13, 0.8, 1.12, HAZ_K)
 				bx(pt, x + 0.2, x + 0.42, 13.07, 13.13, 1.06, 1.15, HAZ_K)
-				var nz := 0.06 * absf(sin(TAU * mq() * 48.0)) if LSTATE == "work" else 0.0
+				var nz := 0.06 * absf(sin(TAU * mq() * 48.0)) if LSTATE == "work" and living() else 0.0
 				ln(pt, Vector3(x + 0.22, 13.11, 1.06), Vector3(x + 0.22, 13.11, 0.84 + nz), SS)
 				bx(pt, x + 0.05, x + 0.3, 13.08, 13.22, 0.74, 0.77, BLANK[2])
 				bx(pt, x + 0.62, x + 0.9, 13.04, 13.18, 0.74, 0.86, BLANK[1])
@@ -325,7 +396,7 @@ static func _barber(S: Array) -> void:
 		glow(gm, Vector3(19.0 + 0.09 * i, 13.12 + 0.05 * (i % 2), 0.02), 0.14, Color8(70, 50, 36))
 	cz(pt, 19.62, 12.5, 0.9, 1.7, 0.09, CWHITE, 8)      # striped pole that turns
 	for i in 4:
-		var z := 0.95 + 0.2 * fposmod(i + mq() * 24.0, 4.0) if moving() else 0.95 + 0.2 * i
+		var z := 0.95 + 0.2 * fposmod(i + mq() * 16.0, 4.0) if moving() else 0.95 + 0.2 * i
 		ln(pt, Vector3(19.6, 12.53, minf(z, 1.68)), Vector3(19.645, 12.515, minf(z + 0.1, 1.68)), RED)
 	bx(pt, 19.58, 19.66, 12.46, 12.54, 0.0, 0.9, STEEL_D)
 
@@ -372,6 +443,9 @@ const WASH_AT := Vector2(10.02, 10.79)
 const BY_WASH := Vector2(10.24, 10.66)
 
 
+const SET_U := 0.115        # share of the "store" step in which the basket is still (or again) in the hands
+
+
 static func s_laundry() -> Array:
 	var reach := func(u: float) -> Dictionary:     # both hands up at the line, then down into the basket
 		var d := ss(0.45, 0.85, u)
@@ -391,7 +465,13 @@ static func s_laundry() -> Array:
 		{"id": "down1", "w": 1.3, "at": LINE_AT, "yaw": N, "p": reach}, {"id": "down2", "w": 1.3, "at": LINE_AT, "yaw": N, "p": reach},
 		{"id": "lift1", "w": 0.5, "at": LINE_AT, "yaw": 0.0, "p": func(u): return both.call(-3.0 + 4.6 * u, {"crouch": 0.8 * (1.0 - u), "lean": 1.0 * (1.0 - u), "prop": "basket" if u > 0.3 else "", "t": 0.5})},
 		w1,
-		{"id": "store", "w": 1.4, "at": CUP_AT, "yaw": PI, "p": func(u): return p_stand(Vector3(2.0, -2.0, 1.6), Vector3(2.0 + 2.6 * sin(PI * u), 1.6, 1.6 + 2.6 * sin(PI * u)), {"prop": "basket", "t": 0.5 * (1.0 - ss(0.3, 0.7, u))})},
+		{"id": "store", "w": 2.2, "at": CUP_AT, "yaw": PI, "p": func(u):   # basket down beside the feet, two shirts to the cupboard, basket up
+			var b := ss(0.0, 0.12, u) - ss(0.12, 0.24, u) + ss(0.78, 0.89, u) - ss(0.89, 1.0, u)
+			if u < SET_U or u > 1.0 - SET_U:
+				return p_stand(Vector3(2.4, -1.8, 1.6 - 4.6 * b), Vector3(2.4, 1.8, 1.6 - 4.6 * b), {"crouch": 0.8 * b, "lean": 1.0 * b, "prop": "basket", "t": 0.5 if u < 0.5 else 0.0})
+			var c := fposmod((u - 0.24) / 0.27, 1.0)
+			var r := sin(PI * c) if u > 0.24 and u < 0.78 else 0.0
+			return p_stand(Vector3(2.0 + 2.2 * r, -1.2, 1.2 - 3.0 * b + 3.2 * r), Vector3(2.0 + 2.2 * r, 1.2, 1.2 - 3.0 * b + 3.2 * r), {"crouch": 0.7 * b, "lean": 0.8 * b, "prop": "pile" if u > 0.24 and u < 0.78 and c < 0.5 else "", "col": BLANK[3]})},
 		w2,
 		{"id": "drop", "w": 0.5, "at": WASH_AT, "yaw": 0.0, "p": func(u): return both.call(1.6 - 4.6 * u, {"crouch": 0.8 * u, "lean": 1.0 * u, "prop": "basket" if u < 0.7 else ""})},
 		{"id": "open", "w": 0.5, "at": WASH_AT, "yaw": N, "p": func(u): return p_stand(Vector3(3.0, -1.0 - 1.5 * u, -1.0), Vector3(1.0, 2.6, 0.4), {"crouch": 0.5, "lean": 0.9})},
@@ -417,7 +497,7 @@ static func laundry_hung(st: Array) -> float:
 ## The one basket of the loop where it stands on the floor, and the linen cupboard with its door.
 static func _laundry_things(S: Array, st: Array) -> void:
 	var pt := M.part(S, 1)
-	var o := sin(PI * prog(st, "store")) if LSTATE == "work" else 0.0
+	var o := sin(PI * prog(st, "store")) if LSTATE == "work" and living() else 0.0
 	bx(pt, 9.1, 9.36, 11.8, 12.2, 0.0, 1.7, PLY)
 	for i in 2:
 		bx(pt, 9.36, 9.37, 11.82 + 0.19 * i, 11.99 + 0.19 * i, 0.06, 1.64, PLY.lightened(0.12))
@@ -426,11 +506,14 @@ static func _laundry_things(S: Array, st: Array) -> void:
 		for k in 3:
 			ln(pt, Vector3(9.374, 12.03, 0.5 + 0.45 * k), Vector3(9.374, 12.16, 0.5 + 0.45 * k), CWHITE, Vector3(1, 0, 0))
 		bx(pt, 9.37, 9.37 + 0.17 * o, 12.18, 12.19, 0.06, 1.64, PLY.lightened(0.12))
-	if LSTATE != "work":
+	if LSTATE != "work" or not living():
 		basket(pt, BASKET_AT.x, BASKET_AT.y - 0.06, 0.0)
 		return
 	if prog(st, "lift1") <= 0.3:
 		basket(pt, BASKET_AT.x - 0.04, BASKET_AT.y, 0.25 * float(int(prog(st, "down1") > 0.8)) + 0.25 * float(int(prog(st, "down2") > 0.8)))
+	elif prog(st, "store") >= SET_U and prog(st, "store") <= 1.0 - SET_U:
+		var s := prog(st, "store")
+		basket(pt, CUP_AT.x + 0.04, CUP_AT.y + 0.1, 0.5 - 0.25 * float(int(s > 0.28)) - 0.25 * float(int(s > 0.55)))
 	elif prog(st, "set") >= 0.7:
 		basket(pt, BASKET_AT.x - 0.04, BASKET_AT.y, 1.0 - 0.5 * float(int(prog(st, "up1") > 0.15)) - 0.5 * float(int(prog(st, "up2") > 0.15)))
 	elif prog(st, "drop") >= 0.7 and prog(st, "lift2") <= 0.3:
@@ -461,15 +544,14 @@ static func s_bed() -> Array:
 
 ## The berth that is being made: the blanket slides under the hands, the pillow is gone while it is shaken.
 static func _bed_made(S: Array, st: Array) -> void:
-	if LSTATE != "work":
+	if LSTATE != "work" or not living():
 		return
 	var q := M.part(S, 1, 0.03)
 	var x := BED_X
 	var z := 0.22 + TIER
 	var b := 1.0 - ss(0.0, 1.0, prog(st, "back")) + ss(0.0, 1.0, prog(st, "pull"))
-	bx(q, x + 0.025, x + RACK_W - 0.025, BED_Y + 0.02, BED_Y + 0.225, z, z + 0.12, Color8(236, 234, 224))
-	pg(q, [Vector3(x + 0.03, BED_Y + 0.014, z + 0.13), Vector3(x + RACK_W - 0.03, BED_Y + 0.014, z + 0.13), Vector3(x + RACK_W - 0.03, BED_Y + 0.014, z + 0.66), Vector3(x + 0.03, BED_Y + 0.014, z + 0.66)], Color8(188, 158, 108), Vector3(0, 1, 0))
-	bx(q, x + 0.05, x + 0.1, BED_Y + 0.014, BED_Y + 0.03, z + 0.52, z + 0.6, WARM)
+	bx(q, x + 0.022, x + RACK_W - 0.022, BED_Y + 0.02, BED_Y + 0.229, z, z + 0.13, SHEET)
+	pg(q, [Vector3(x + 0.03, BED_Y + 0.014, z + 0.13), Vector3(x + RACK_W - 0.03, BED_Y + 0.014, z + 0.13), Vector3(x + RACK_W - 0.03, BED_Y + 0.014, z + 0.66), Vector3(x + 0.03, BED_Y + 0.014, z + 0.66)], Color8(124, 98, 62), Vector3(0, 1, 0))
 	if prog(st, "take") <= 0.3 or prog(st, "lay") >= 0.7:
 		bx(q, x + 0.035, x + 0.12, BED_Y + 0.04, BED_Y + 0.2, z + 0.12, z + 0.23, CWHITE)
 	var x0 := lerpf(x + 0.43, x + 0.16, b)
@@ -479,9 +561,9 @@ static func _bed_made(S: Array, st: Array) -> void:
 
 
 static func s_shift() -> Array:
-	var at := Vector2(7.39, 4.72)
+	var at := Vector2(7.45, 4.76)
 	var gate := Vector2(5.45, 4.25)
-	var way := [gate, Vector2(5.85, 5.16), Vector2(7.39, 5.16), at]
+	var way := [gate, Vector2(5.85, 5.16), Vector2(7.45, 5.16), at]
 	var back := way.duplicate()
 	back.reverse()
 	var bag := {"prop": "toolbag", "col": Color8(206, 110, 44), "rh": Vector3(0.4, 3.2, -0.4)}
@@ -493,12 +575,25 @@ static func s_shift() -> Array:
 		{"id": "call", "w": 1.0, "at": gate, "yaw": PI, "p": func(u): return p_stand(Vector3(0.6 + 2.6 * sin(PI * u), -2.6, 1.0 + 3.4 * sin(PI * u)), bag.rh, {"prop": "toolbag", "col": bag.col})},
 		w1,
 		{"id": "down", "w": 0.7, "at": at, "yaw": 0.0, "p": func(u): return p_stand(Vector3(0.6, -3.0, 0.6), Vector3(0.6 + 1.6 * u, 3.0, -0.4 - 2.6 * u), {"crouch": 0.7 * u, "lean": 0.8 * u, "prop": "toolbag" if u < 0.8 else "", "col": bag.col})},
+		{"id": "grab", "w": 0.6, "at": at, "yaw": 0.0, "p": func(u): return p_stand(Vector3(0.6, -3.0, 0.6), Vector3(0.6 + 4.6 * sin(PI * minf(u, 0.5)), 3.0 - 2.4 * sin(PI * minf(u, 0.5)), 0.4), {"lean": 1.0 * sin(PI * u), "prop": "mug" if u > 0.5 else "", "col": RED})},
 		{"id": "drink", "w": 2.0, "at": at, "yaw": PI * 0.25, "p": func(u):
 			var l := ss(0.1, 0.35, u) - ss(0.7, 0.95, u)
 			return p_stand(Vector3(0.6, -3.0, 0.6), Vector3(2.4 - 0.4 * l, 1.8 - 1.2 * l, 2.2 + 4.2 * l), {"prop": "mug", "col": RED})},
+		{"id": "putm", "w": 0.6, "at": at, "yaw": 0.0, "p": func(u): return p_stand(Vector3(0.6, -3.0, 0.6), Vector3(0.6 + 4.6 * sin(PI * maxf(u, 0.5)), 3.0 - 2.4 * sin(PI * maxf(u, 0.5)), 0.4), {"lean": 1.0 * sin(PI * u), "prop": "mug" if u < 0.5 else "", "col": RED})},
 		{"id": "take", "w": 0.7, "at": at, "yaw": 0.0, "p": func(u): return p_stand(Vector3(0.6, -3.0, 0.6), Vector3(2.2 - 1.8 * u, 3.0, -3.0 + 2.6 * u), {"crouch": 0.7 * (1.0 - u), "lean": 0.8 * (1.0 - u), "prop": "toolbag" if u > 0.2 else "", "col": bag.col})},
 		w2,
 	]
+
+
+## The shift worker's mug on the desk while nobody drinks, and the tool bag on the cabin floor while the hands are free.
+static func _shift_things(S: Array) -> void:
+	var st := s_shift()
+	var busy := LSTATE == "work" and living()
+	var pt := M.part(S, 1)
+	if not busy or prog(st, "grab") <= 0.5 or prog(st, "putm") >= 0.5:
+		cz(pt, 7.632, 4.765, 0.74, 0.86, 0.075, RED, 6)
+	if busy and prog(st, "down") >= 0.8 and prog(st, "take") <= 0.2:
+		bx(pt, 7.47, 7.6, 4.86, 4.92, 0.0, 0.3, Color8(206, 110, 44))
 
 
 static func s_washing() -> Array:
@@ -542,7 +637,7 @@ static func s_child() -> Array:
 static func _tower(pt: Dictionary) -> void:
 	var st := s_child()
 	var n := 3
-	if LSTATE == "work":
+	if LSTATE == "work" and living():
 		n = int(floor(prog(st, "stack") * 3.0 + 0.4)) - int(floor(prog(st, "unstack") * 3.0 + 0.6))
 	var cols := [RED, HIVIS, PERM]
 	bx(pt, TOWER.x - 0.05, TOWER.x + 0.05, TOWER.y - 0.05, TOWER.y + 0.05, 0.02, 0.26, LEAF)
@@ -559,6 +654,9 @@ static func _people(S: Array) -> void:
 	var bs := s_bed()
 	_laundry_things(S, ls)
 	_bed_made(S, bs)
+	_shift_things(S)
+	if not living():
+		return
 	if LSTATE == "work":
 		actor(S, who(2), ls)
 		actor(S, who(5), bs)
@@ -612,10 +710,9 @@ static func _people(S: Array) -> void:
 		for p in [[6.4, 5.2, 0.3, 4], [7.4, 5.95, PI, 6], [10.4, 5.2, 0.8, 9], [13.2, 6.3, 2.6, 13], [12.85, 7.3, N, 15], [15.6, 5.9, PI, 17], [5.6, 8.0, 0.0, 19], [13.5, 9.6, N, 24]]:
 			folk(S, p[0], p[1], p[2], who(p[3]), p_stand(Vector3(0.6, -3.0, 0.6), Vector3(2.8, 1.8, 2.6), {"prop": "torch"}))
 			var a := face_k(p[2]) * PI / 4.0
-			var c := Vector2(p[0] + cos(a) * 0.55, p[1] + sin(a) * 0.55)
-			SIGNS.append(func(Sx: Array) -> void:
-				for k in 5:                         # a torch pool, soft at the edge
-					glow(M.part(Sx, -1), Vector3(c.x, c.y, 0.05), 0.4 + 0.3 * k, Color(1.0, 0.92, 0.66, 0.16)))
+			var f := Vector2(cos(a), sin(a))
+			var c := Vector2(p[0], p[1]) + f * 0.62
+			TORCHES.append(Vector3(c.x, c.y, 26.0))        # the sheet lights the spot after the dark is laid on
 	elif LSTATE == "damaged":                       # evacuating by the aisle; two fight the fire
 		for p in [[8.2, 5.7, PI, 4], [9.0, 6.1, PI, 6], [9.3, 6.2, PI, 9], [11.4, 5.8, PI, 13], [13.0, 6.2, PI, 15], [6.4, 5.8, PI, 19]]:
 			folk(S, p[0], p[1], p[2], who(p[3], p[3] == 9), {"walk": fposmod(p[0] * 0.7, 1.0), "lean": 0.6})
@@ -631,6 +728,34 @@ static func _people(S: Array) -> void:
 
 
 # ------------------------------------------------------------------ states
+## The burst main: a jet out of the basin pipe, the washhouse floor under water that runs out of its door into the corridor.
+static func _burst(S: Array) -> void:
+	var gm := M.part(S, -1)
+	var deep := Color8(62, 132, 190)
+	for r in [[8.99, 13.02, 7.63, 8.13], [8.99, 13.02, 8.41, 8.86], [12.72, 13.5, 8.02, 8.6]]:
+		pg(gm, [Vector3(r[0], r[2], 0.03), Vector3(r[1], r[2], 0.03), Vector3(r[1], r[3], 0.03), Vector3(r[0], r[3], 0.03)], deep, Vector3.ZERO)
+	for i in 14:                                    # light on the moving water
+		var x := 9.1 + 0.28 * i
+		var y := 7.75 + 0.13 * (i % 3) if i % 2 == 0 else 8.5 + 0.12 * (i % 3)
+		var d := 0.06 * sin(TAU * (PH * 2.0 + i * 0.3))
+		ln(gm, Vector3(x + d, y, 0.035), Vector3(x + 0.16 + d, y, 0.035), Color8(170, 220, 244))
+	var q := M.part(S, 2)
+	var o := Vector3(11.2, 8.3, 0.9)
+	for j in 7:
+		var a := TAU * j / 7.0 + 0.3
+		var last := o
+		for k in range(1, 9):
+			var u := k / 8.0
+			var p := o + Vector3(cos(a) * 0.34 * u, sin(a) * 0.24 * u, 5.6 * u - 6.4 * u * u)
+			ln(q, last, p, Color8(196, 232, 250) if (k + j + int(PH * 24.0)) % 3 != 0 else CWHITE)
+			ln(q, last + Vector3(0.02, 0, 0), p + Vector3(0.02, 0, 0), Color8(120, 190, 232))
+			last = p
+	for k in 3:
+		rod(q, o + Vector3(0.015 * (k - 1), 0, -0.1), o + Vector3(0.03 * (k - 1), 0, 1.15), 0.05, Color8(214, 240, 252))
+	for i in 5:
+		glow(q, o + Vector3(0.05 * (i - 2), 0.05, 1.1 + 0.12 * (i % 2)), 0.32, Color(0.9, 0.97, 1.0, 0.35))
+
+
 static func _state(S: Array) -> void:
 	SIGNS.append(func(Sx: Array) -> void:
 		if LSTATE in ["power", "damaged"]:          # night is a normal state of a home: no sign
@@ -654,10 +779,12 @@ static func _state(S: Array) -> void:
 		flames(S, 15.75, 2.45, 0.9, 1.1)
 		flames(S, 16.2, 2.6, 0.4, 0.8)
 		smoke(S, 15.9, 2.4, 1.8)
-		puddle(S, 10.4, 8.75, 0.8, 0.28)
-		spray(S, 9.6, 8.27, 1.0, Color8(150, 206, 236), 0.5, 0.35)
-		var pt := M.part(S, 1)                      # a length of duct down across the corridor
-		_duct(pt, Vector3(13.3, 9.0, 0.35), Vector3(13.75, 10.6, 0.3), Color8(150, 152, 148))
+		_burst(S)
+		var pt := M.part(S, 1)                      # the missing length of the duct, down on the corridor, both ends torn open
+		_duct(pt, Vector3(13.32, 5.95, 0.3), Vector3(13.62, 7.85, 0.3), Color8(188, 194, 192), 0.26)
+		cyh(pt, Vector3(13.62, 7.85, 0.3), Vector3(13.624, 7.87, 0.3), 0.24, HAZ_K, 10)
+		for i in 7:
+			bx(pt, 13.2 + 0.09 * i, 13.26 + 0.09 * i, 8.02 + 0.07 * (i % 3), 8.07 + 0.07 * (i % 3), 0.0, 0.1, SS_D, Vector3(0.2, 0.0, i))
 		for i in 6:
 			bx(pt, 15.3 + 0.2 * i, 15.4 + 0.2 * i, 3.35 + 0.1 * (i % 3), 3.42 + 0.1 * (i % 3), 0.0, 0.12 + 0.06 * (i % 2), Color8(70, 58, 46), Vector3(0.2, 0.0, i))
 
