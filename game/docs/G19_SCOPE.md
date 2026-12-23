@@ -6,7 +6,7 @@
 - **Vhessar:** already a G19 faction (the arrival war, 21 ships). On 2026-12-22 the owner approved adding the 26 ground units to the G19 plan.
 - **Blight:** on 2026-12-22 the owner said: "blight is NEW late game faction (add it to g19 as well)". This replaces the "base game" default in the Blight faction spec.
 - **What exists:** finished art and animation for all 68 units, in the owner's `Downloads\NEW handoffs\` folder. No unit definitions, stats, costs or game code exist for either faction, and none of the art is in the repo.
-- **What is mine, not reviewed by the owner:** the work items, their order and the open decisions below.
+- **What is mine, not reviewed by the owner:** the work items and their order.
 
 ## Sources
 
@@ -34,7 +34,7 @@ Serpent-predators 9 to 11 ft tall. Hood shape shows caste, and there are no horn
 
 ## The Blight (42 units)
 
-A new late-game faction: an alien fungus-and-bug ecosystem that wages war. It arrived in ancient times, lay dormant miles down, and was disturbed by a lost pre-collapse experiment. It is not one of the arrivals and has no ship roster. Everything it does is biology, nothing magical.
+A new late-game faction: an alien fungus-and-bug ecosystem that wages war. It arrived in ancient times, lay dormant miles down, and was disturbed by a lost pre-collapse experiment. It is not one of the arrivals and has no ship roster. It wakes after the arrival war. Everything it does is biology, nothing magical.
 
 | Family | Units |
 |---|---|
@@ -70,12 +70,12 @@ The spec also calls for the art below. The unit package leaves it out. Concept b
 
 | ID | Work | Depends on |
 |---|---|---|
-| VHG-00 | Import the Vhessar art, masks, manifests and generators under G19 paths, and re-run the package's checks | Decision 1 |
+| VHG-00 | Import the Vhessar art, masks, manifests and generators under G19 paths, and re-run the package's checks | Nothing; art choice is decision 3 |
 | VHG-01 | Unit definitions, stats, costs and counters for the 26 units | VHG-00 |
 | VHG-02 | Caste, beachhead and machine-link behaviour, beast feral and machine disrupted states, Duel and Board | VHG-01 |
 | VHG-03 | Ushumgal: riders, garrison, command post, artillery mode | VHG-01 |
 | VHG-04 | Vhessar buildings, AI and skirmish setup | VHG-02 |
-| BLT-00 | Import the Blight art, masks, fog layers, manifests and generators, and re-run the package's checks | Decision 1 |
+| BLT-00 | Import the Blight art, masks, fog layers, manifests and generators, and re-run the package's checks | Nothing; art choice is decision 3 |
 | BLT-01 | Remaining Blight art: structures, pods, rot ground, the Turned, toned-down gore, horde movement | Owner approves each sheet |
 | BLT-02 | Unit definitions, stats, costs and counters for the 42 units | BLT-00 |
 | BLT-03 | Brains and control radius, biomass and Ichor, Nests and production, Surge meter | BLT-01, BLT-02 |
@@ -84,10 +84,15 @@ The spec also calls for the art below. The unit package leaves it out. Concept b
 | BLT-06 | Titans, Blight AI and skirmish setup | BLT-03, BLT-05 |
 | ARR-01 | Balance and tests for both factions against every existing faction and each other | VHG-04, BLT-04, BLT-06 |
 
-## Open decisions for the owner
+## Owner decisions (2026-12-22)
 
-1. **How much art goes in the repo?** The zips total about 1.07 GB (Vhessar 332 MB, Blight 738 MB). Proposed: import game sheets, masks, manifests, icons and generators, and keep previews and review records out.
-2. **When does the Blight appear?** "Late game" is set, but not the stage it unlocks at or how it enters the arrival war and the endless crisis.
-3. **Can the player command the Blight?** The current DLC rule makes new DLC factions playable in Skirmish only, and AI-run in the campaign and Living World. Proposed: the Blight follows it.
-4. **Overlap with G20.** The planned Zha'rek Broods are also insect-like with biological manufacturing. The Blight spec suggests replacing or redesigning the Zha'rek later.
-5. **Brain cap, control radius and the mutation research tree** are not designed yet.
+1. **When the Blight appears:** after the arrival war. The war wakes it, and it becomes the threat of the endless crisis that follows.
+2. **Who can command it:** players can, in Skirmish only. In the campaign and Living World the AI always runs it, as with the other new DLC factions.
+3. **Art in the repo:** game files plus previews. That means sheets, masks, manifests, icons, generators, GIFs and concept sheets. Review records stay out.
+4. **Zha'rek Broods:** removed from the G20 plan. The Blight fills the hive role, and G20 now has three minor powers.
+
+## Still open
+
+- How the Blight fits each of the four arrival-war outcomes (Repel, Viceroy, Alliance with the cult, Lost), which already lead into their own endless crises.
+- The stage at which the Blight unlocks in Skirmish.
+- The Brain cap, the control radius and the mutation research tree.

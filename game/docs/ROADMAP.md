@@ -330,7 +330,7 @@ endless crisis.
   [G19 scope](G19_SCOPE.md).
 - **The Blight (owner 2026-12-22):** a NEW late-game faction, an alien fungus-and-bug ecosystem woken from deep
   underground. 42 units; unit art finished (structures and the Turned are not in the package), no data or code. It is not one of
-  the arrivals and has no ship roster. [G19 scope](G19_SCOPE.md).
+  the arrivals and has no ship roster; it wakes after the arrival war. Playable in Skirmish only. [G19 scope](G19_SCOPE.md).
 
 ## G11–G17 integration acceptance rule (completed by G17)
 

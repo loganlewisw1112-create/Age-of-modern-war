@@ -101,4 +101,4 @@ G19 blocked until original G18-01–34 and expanded EX-A01–40 accepted; compat
 
 ## Ground factions added 2026-12-22
 
-The owner added the 26-unit Vhessar ground army and a new late-game faction, the Blight (42 units), to G19. They extend SP-12 (warfare and the arrival war). Work items and open decisions: [G19 scope](G19_SCOPE.md). Planned only; no implementation or gate completion claimed.
+The owner added the 26-unit Vhessar ground army and a new late-game faction, the Blight (42 units), to G19. They extend SP-12 (warfare and the arrival war). Work items and owner decisions: [G19 scope](G19_SCOPE.md). Planned only; no implementation or gate completion claimed.
