@@ -1,0 +1,294 @@
+{
+  "unit": "sunderer",
+  "name": "Sunderer",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "sunderer_idle.png",
+      "hd": "sunderer_idle@2x.png",
+      "mask": "sunderer_idle_mask.png",
+      "mask_hd": "sunderer_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        97,
+        58
+      ],
+      "pivot": [
+        43,
+        35
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "crawl",
+      "kind": "move",
+      "file": "sunderer_crawl.png",
+      "hd": "sunderer_crawl@2x.png",
+      "mask": "sunderer_crawl_mask.png",
+      "mask_hd": "sunderer_crawl_mask@2x.png",
+      "frames": [
+        "crawl_0",
+        "crawl_1",
+        "crawl_2",
+        "crawl_3",
+        "crawl_4",
+        "crawl_5",
+        "crawl_6",
+        "crawl_7"
+      ],
+      "cell": [
+        98,
+        59
+      ],
+      "pivot": [
+        44,
+        36
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "saw",
+      "kind": "attack",
+      "file": "sunderer_saw.png",
+      "hd": "sunderer_saw@2x.png",
+      "mask": "sunderer_saw_mask.png",
+      "mask_hd": "sunderer_saw_mask@2x.png",
+      "frames": [
+        "saw_0",
+        "saw_1",
+        "saw_2",
+        "saw_3",
+        "saw_4",
+        "saw_5",
+        "saw_6",
+        "saw_7"
+      ],
+      "cell": [
+        115,
+        67
+      ],
+      "pivot": [
+        55,
+        39
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "hunker",
+      "kind": "defense",
+      "file": "sunderer_hunker.png",
+      "hd": "sunderer_hunker@2x.png",
+      "mask": "sunderer_hunker_mask.png",
+      "mask_hd": "sunderer_hunker_mask@2x.png",
+      "frames": [
+        "hunker_0",
+        "hunker_1",
+        "hunker_2",
+        "hunker_3"
+      ],
+      "cell": [
+        91,
+        54
+      ],
+      "pivot": [
+        43,
+        32
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "shear",
+      "kind": "signature",
+      "file": "sunderer_shear.png",
+      "hd": "sunderer_shear@2x.png",
+      "mask": "sunderer_shear_mask.png",
+      "mask_hd": "sunderer_shear_mask@2x.png",
+      "frames": [
+        "shear_0",
+        "shear_1",
+        "shear_2",
+        "shear_3",
+        "shear_4",
+        "shear_5",
+        "shear_6",
+        "shear_7"
+      ],
+      "cell": [
+        116,
+        67
+      ],
+      "pivot": [
+        55,
+        39
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "sunderer_death.png",
+      "hd": "sunderer_death@2x.png",
+      "mask": "sunderer_death_mask.png",
+      "mask_hd": "sunderer_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        99,
+        61
+      ],
+      "pivot": [
+        43,
+        38
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  ],
+  "icon": "sunderer_icon.png",
+  "contact": "sunderer_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/crawl.gif",
+      "sets": [
+        "crawl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/saw.gif",
+      "sets": [
+        "saw"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/hunker.gif",
+      "sets": [
+        "hunker"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shear.gif",
+      "sets": [
+        "shear"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "crawl",
+        "saw",
+        "hunker",
+        "shear",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/saw_kill.gif",
+      "sets": [
+        "saw"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/a_apc.png + wrecks/a_apc_wreck.png (game source, g71 branch)",
+      "lethal": true
+    },
+    {
+      "file": "preview/shear_kill.gif",
+      "sets": [
+        "shear"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/buildings/b_bunker_built.png + wrecks/rubble_2.png (game source, g71 branch)",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "sunderer_concept.png",
+  "soldier": {
+    "file": "sunderer_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}
