@@ -1,0 +1,352 @@
+{
+  "contact": "mushhushshu_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_mushhushshu.gd",
+  "icon": "mushhushshu_icon.png",
+  "name": "Mushhushshu",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/prowl.gif",
+      "sets": [
+        "prowl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/bite.gif",
+      "sets": [
+        "bite"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/venom_tail.gif",
+      "sets": [
+        "venom_tail"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/gate_pounce.gif",
+      "sets": [
+        "gate_pounce"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/coil_guard.gif",
+      "sets": [
+        "coil_guard"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/feral.gif",
+      "sets": [
+        "feral"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "prowl",
+        "bite",
+        "venom_tail",
+        "gate_pounce",
+        "coil_guard",
+        "feral",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        142,
+        104
+      ],
+      "file": "mushhushshu_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "mushhushshu_idle@2x.png",
+      "hd_mask": "mushhushshu_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "mushhushshu_idle_mask.png",
+      "pivot": [
+        72,
+        68
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        142,
+        104
+      ],
+      "file": "mushhushshu_prowl.png",
+      "fps": 10,
+      "frames": [
+        "prowl_0",
+        "prowl_1",
+        "prowl_2",
+        "prowl_3",
+        "prowl_4",
+        "prowl_5",
+        "prowl_6",
+        "prowl_7"
+      ],
+      "hd": "mushhushshu_prowl@2x.png",
+      "hd_mask": "mushhushshu_prowl@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "mushhushshu_prowl_mask.png",
+      "pivot": [
+        72,
+        68
+      ],
+      "root_motion_m": [],
+      "set": "prowl"
+    },
+    {
+      "cell": [
+        142,
+        104
+      ],
+      "file": "mushhushshu_bite.png",
+      "fps": 10,
+      "frames": [
+        "bite_0",
+        "bite_1",
+        "bite_2",
+        "bite_3",
+        "bite_4",
+        "bite_5"
+      ],
+      "hd": "mushhushshu_bite@2x.png",
+      "hd_mask": "mushhushshu_bite@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "mushhushshu_bite_mask.png",
+      "pivot": [
+        72,
+        68
+      ],
+      "root_motion_m": [],
+      "set": "bite"
+    },
+    {
+      "cell": [
+        142,
+        104
+      ],
+      "file": "mushhushshu_venom_tail.png",
+      "fps": 9,
+      "frames": [
+        "venom_tail_0",
+        "venom_tail_1",
+        "venom_tail_2",
+        "venom_tail_3",
+        "venom_tail_4",
+        "venom_tail_5"
+      ],
+      "hd": "mushhushshu_venom_tail@2x.png",
+      "hd_mask": "mushhushshu_venom_tail@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "mushhushshu_venom_tail_mask.png",
+      "pivot": [
+        72,
+        68
+      ],
+      "root_motion_m": [],
+      "set": "venom_tail"
+    },
+    {
+      "cell": [
+        142,
+        104
+      ],
+      "file": "mushhushshu_gate_pounce.png",
+      "fps": 9,
+      "frames": [
+        "gate_pounce_0",
+        "gate_pounce_1",
+        "gate_pounce_2",
+        "gate_pounce_3",
+        "gate_pounce_4",
+        "gate_pounce_5",
+        "gate_pounce_6",
+        "gate_pounce_7"
+      ],
+      "hd": "mushhushshu_gate_pounce@2x.png",
+      "hd_mask": "mushhushshu_gate_pounce@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "mushhushshu_gate_pounce_mask.png",
+      "pivot": [
+        72,
+        68
+      ],
+      "root_motion_m": [],
+      "set": "gate_pounce"
+    },
+    {
+      "cell": [
+        142,
+        104
+      ],
+      "file": "mushhushshu_coil_guard.png",
+      "fps": 7,
+      "frames": [
+        "coil_guard_0",
+        "coil_guard_1",
+        "coil_guard_2",
+        "coil_guard_3"
+      ],
+      "hd": "mushhushshu_coil_guard@2x.png",
+      "hd_mask": "mushhushshu_coil_guard@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "mushhushshu_coil_guard_mask.png",
+      "pivot": [
+        72,
+        68
+      ],
+      "root_motion_m": [],
+      "set": "coil_guard"
+    },
+    {
+      "cell": [
+        142,
+        104
+      ],
+      "file": "mushhushshu_feral.png",
+      "fps": 10,
+      "frames": [
+        "feral_0",
+        "feral_1",
+        "feral_2",
+        "feral_3",
+        "feral_4",
+        "feral_5"
+      ],
+      "hd": "mushhushshu_feral@2x.png",
+      "hd_mask": "mushhushshu_feral@2x_mask.png",
+      "hold_last": false,
+      "kind": "feral",
+      "loop": true,
+      "mask": "mushhushshu_feral_mask.png",
+      "pivot": [
+        72,
+        68
+      ],
+      "root_motion_m": [],
+      "set": "feral"
+    },
+    {
+      "cell": [
+        142,
+        104
+      ],
+      "file": "mushhushshu_death.png",
+      "fps": 7,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "mushhushshu_death@2x.png",
+      "hd_mask": "mushhushshu_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "mushhushshu_death_mask.png",
+      "pivot": [
+        72,
+        68
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 6.7,
+  "unit": "mushhushshu",
+  "version": "v2"
+}
