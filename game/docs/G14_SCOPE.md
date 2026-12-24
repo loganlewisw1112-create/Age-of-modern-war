@@ -1,13 +1,14 @@
-# G14 "All Thirteen": scope, started with the Machine units, the Human A air wing and five Human A vehicles
+# G14 "All Thirteen": scope, started with Blackline, the Machine units, the Human A air wing and four Human A vehicles
 
-**Status:** STARTED 2026-12-10. This is not a full G14 scope. It holds six things: what the existing documents already assign to G14, a complete plan for the 14 new Machine units the owner approved on 2026-12-10, a complete plan for the Human A air wing (20 aircraft and the Skyforge Aerospace Complex) folded in on 2026-12-11, a plan for three more Human A vehicles (Glaive Mk II, Heavy VTOL, RDT-12) added on 2026-12-22, a plan for the Mastodon, a heavy armed carrier, added the same day, and a plan for the Rocket Buggy, a small rocket raider, also added that day. The rest of G14 (Stages 1-6 and 11-13 for every faction, the mod SDK, the Forge and XENOGENESIS work) is listed from its sources below and is not yet planned in slices. Nothing is built.
+**Status:** STARTED 2026-12-10. This is not a full G14 scope. It holds seven things: what the existing documents already assign to G14, a complete plan for the 14 new Machine units the owner approved on 2026-12-10, a complete plan for the Human A air wing (20 aircraft and the Skyforge Aerospace Complex) folded in on 2026-12-11, a plan for three more Human A vehicles (Glaive Mk II, Heavy VTOL, RDT-12) added on 2026-12-22, a plan for the Mastodon, a heavy armed carrier, added the same day, a plan for the Rocket Buggy, a small rocket raider, also added that day, and a plan for Blackline, an elite robot force with its own vehicles and dropship, added on 2026-12-24. The Mastodon is now part of Blackline. The rest of G14 (Stages 1-6 and 11-13 for every faction, the mod SDK, the Forge and XENOGENESIS work) is listed from its sources below and is not yet planned in slices. Nothing is built.
 - **Order:** G12 → G13 → G13.1 → G14 (`ROADMAP.md:15`). G14 starts after G13.1 closes.
 - **Machine units:** the owner asked for the Machine unit handoff to be folded into the G14 plan on 2026-12-10 ("fold the g14 machin units (all plans) into g14 scope/plan seamlessly"). Their art is finished and approved ("they are all approved", 2026-12-10 12:01 PT, `g14/machine/RUN_STATUS.md:43-44`). No unit definitions, stats, costs or game code exist.
 - **Human A air wing:** folded in on 2026-12-11. The owner asked whether it belonged in G13; I recommended G14, and the owner said "Yes, fold into G14". The owner approved a concept for all 20 aircraft and the Skyforge before any sprites were made, the last being Zenith v3 (`g14/airwing/HANDOFF.md`, final checks row 2). Every sprite set passed its own checker (32 sprite keys, 0 failures). A draft data file with paper-balance numbers exists in the package; no game code exists.
 - **Three Human A vehicles:** added on 2026-12-22 ("Add all three"), with the jobs and fixes the owner was shown that day. The owner approved the Heavy VTOL V4 in chat on 2026-12-22; the packages of the other two record their designs as owner-approved. None has a definition, stats, costs or game code.
-- **Mastodon:** added on 2026-12-22. The owner approved all 25 preview clips and the name ("All approved, Mastodon"). No definition, stats, costs, sprites or game code exist (decisions 18-20 answered the same day).
+- **Blackline:** added on 2026-12-24 as slices B1 to B5, built first in G14. The owner approved the look of all its units and answered where it fits ([design page](g14/blackline/DESIGN.md)). Its models, clips, sprite sheets and pictures are in the repo. No definition, stats, costs or game code exist.
+- **Mastodon:** added on 2026-12-22, replaced on 2026-12-24 by the longer Blackline Mastodon (slice B3). The owner approved all 25 preview clips and the name ("All approved, Mastodon"). No definition, stats, costs, sprites or game code exist (decisions 18-20 answered the same day).
 - **Rocket Buggy:** added on 2026-12-22 ("addd to g14 like the others"). The owner approved its look, size and preview clips and says they hold the rights. No definition, stats, costs, sprite sheets or game code exist.
-- **What is in the repo:** only the written plans, under `g14/machine/`, `g14/airwing/` and `g14/vehicles/`. The packages themselves (sheets, masks, GIFs, generators, checkers, and the air wing's draft data file) are in the owner's `Downloads\NEW handoffs\` folder (`G14_Machine_Units_Handoff\`, `AoMW_AirWing_M5_final\`) until MCH-00 and AWG-00 import them. The three vehicle packages are zips in the same folder until HAV-00. The Mastodon's model is in the owner's `desert_vehicle_study\` folder until MST-00. The Rocket Buggy's model and preview clips are the exception: they are already in `g14/vehicles/rocket_buggy/`.
+- **What is in the repo:** only the written plans, under `g14/machine/`, `g14/airwing/` and `g14/vehicles/`. The packages themselves (sheets, masks, GIFs, generators, checkers, and the air wing's draft data file) are in the owner's `Downloads\NEW handoffs\` folder (`G14_Machine_Units_Handoff\`, `AoMW_AirWing_M5_final\`) until MCH-00 and AWG-00 import them. The three vehicle packages are zips in the same folder until HAV-00. Two sets are the exception and are already here: the Rocket Buggy's model and preview clips in `g14/vehicles/rocket_buggy/`, and Blackline in `g14/blackline/` (its videos are on the owner's PC only).
 - **What is mine:** the item breakdown, sizes, the grouping into slices and the defaults in the open decisions. None of it has been reviewed.
 
 ## Sources
@@ -17,7 +18,8 @@
 - Machine units: [package index](g14/machine/HANDOFF.md), [roster and required animation sets](g14/machine/shotlists.json), one design doc per unit (`g14/machine/<id>.md`), [designs for the nine queued units](g14/machine/DESIGNS_QUEUED_UNITS.md), [fix list](g14/machine/FIXES.md), [second reviewer's check of the fixes](g14/machine/FIXPASS_REVIEW.md), [cross-roster review](g14/machine/ROSTER_REVIEW.md), [run status and what was not checked](g14/machine/RUN_STATUS.md).
 - Human A air wing: [package index and owner items](g14/airwing/HANDOFF.md), [design spec, one section per unit and the Skyforge](g14/airwing/AIRWING_SPEC.md), [paper balance](g14/airwing/BALANCE.md), [the run's goal and frozen checks](g14/airwing/GOAL.md), [decision ledger](g14/airwing/LEDGER.md), [reference research](g14/airwing/RESEARCH.md), [sprite contract](g14/airwing/AW_SPRITE_CONTRACT.md), [measured sizes](g14/airwing/SIZE_TABLE.md), [roster audit output](g14/airwing/roster_audit.log), [final independent review](g14/airwing/FINAL_REVIEW_M5.md). These are copies from the package; paths inside them (`out/`, `/home/claude/airwing/`, `content/g12/`) are the package's own and point outside this repo.
 - Three Human A vehicles: [Glaive Mk II](g14/vehicles/glaive/START_HERE.md), [Heavy VTOL V4](g14/vehicles/heavy_vtol/README.md), [RDT-12 overview](g14/vehicles/rdt12/START_HERE.md), [RDT-12 integration brief](g14/vehicles/rdt12/CLAUDE_INTEGRATION.md), [RDT-12 model notes](g14/vehicles/rdt12/VEHICLE_README.md). These are copies; the Glaive copy leaves out its private source links. The VTOL README still says "approval candidate"; the owner's approval came after it was written.
-- Mastodon: [approved design and animation list](g14/vehicles/mastodon/DESIGN.md).
+- Blackline: [design page, owner decisions and file guide](g14/blackline/DESIGN.md), [every clip](g14/blackline/CLIPS.md), [support group design](g14/blackline/studies/blackline_study/SUPPORT_GROUP.md), [truck and trailer design](g14/blackline/studies/atlas_blackline_trailer/DESIGN.md).
+- First Mastodon, replaced: [design and animation list](g14/vehicles/mastodon/DESIGN.md).
 - Rocket Buggy: [approved design and animation list](g14/vehicles/rocket_buggy/DESIGN.md).
 
 ## What the sources already assign to G14
@@ -33,7 +35,7 @@
 | 14 Machine units (owner, 2026-12-10) | Two top-tier ground units, four underground units, a mobile signal node, an area hacker, two swarms, a gunship, a fly-and-land sniper and two shield escorts | `g14/machine/HANDOFF.md`; this document |
 | Human A air wing (owner, 2026-12-11) | 20 aircraft in five jobs (air superiority, ground strike, hunt the hidden, support, a capstone) plus three DLC aircraft, all built at one new surface complex, the Skyforge | `g14/airwing/HANDOFF.md`; this document |
 | Three Human A vehicles (owner, 2026-12-22) | An orbiting assault drone, the upgraded VTOL Dropship and an unarmed troop van | `g14/vehicles/`; this document |
-| Mastodon (owner, 2026-12-22) | A 9 m black armoured carrier for Human A: twin cannons, a roof gun, a rear ramp and side doors | `g14/vehicles/mastodon/DESIGN.md`; this document |
+| Blackline (owner, 2026-12-24) | An elite robot squad, a heavy and spotter pair, four vehicles, a dropship and the building that makes them | `g14/blackline/DESIGN.md`; this document |
 | Rocket Buggy (owner, 2026-12-22) | An ATV-sized armoured buggy for Human A with 20 rockets in two roof pods | `g14/vehicles/rocket_buggy/DESIGN.md`; this document |
 
 ## The 14 Machine units
@@ -115,13 +117,25 @@ Sizes are the widest facing of each package's 1x sheet, read at 10 px per metre;
 
 **Infantry only (owner, 2026-12-22):** "the new design for our vtol dropship should only carry infantry troops". This drops the VTOL package's proposals for cargo slots, crates, supply delivery and vehicle loading; its crate animation is not used. The current Dropship carries 3 vehicles, or 10 infantry with vehicles aboard and 16 without (`content/g7/defs_g7_facility.json:85`), so the new one takes over its troop job but not its vehicle job. Its seat count is not set; 16 or more keeps it from being a step down for infantry.
 
-## The Mastodon
+## Blackline
 
-A 9 m armoured carrier for Human A, tactical black with gunmetal accents. It drives on four steering wheel pods and carries troops through a rear ramp and two side doors. Its turret has twin cannons, and a small roof gun aims on its own. The [design page](g14/vehicles/mastodon/DESIGN.md) lists what the owner fixed and all 25 approved clips.
+An elite, quiet robot force for Human A, above Special Forces (stage 9) and beside the exo suits (stage 10). The [design page](g14/blackline/DESIGN.md) holds the roster, every owner answer and the standing rules.
 
-**Job (confirmed by the owner, 2026-12-22):** the heavy, armed way to bring a squad into a fight. The APC (`a_apc`, 10 slots, light armour, machine gun) stays the cheap combat carrier and the RDT-12 stays unarmed behind the front. It carries both troops and supplies (owner, 2026-12-22). The troop clips show ten soldiers and the cargo clip two crates; the seat count and the supply load are not set.
+| Unit | Job | Needs from the game |
+|---|---|---|
+| **Blackline squad** | Six separate robots from one order that move and fight as a close-quarters team | Aimed fire, two magazines then pistol, knife, creeping, charges, the seeker |
+| **Deadline and Sightline** | One inseparable pair that marks and breaks one heavy target from very far away | Two robots under one order, set-up time, choice of what to break, a lone survivor that carries on |
+| **Nightline** | Fast, quiet van that drops a team short of the fight | Silent drive, hidden roof gun, smoke, restock |
+| **Lifeline** | Collects and rebuilds what was lost | Wreck recovery, repair on the move, rebuilding, parts |
+| **Mastodon** | Drives a team in under fire and covers it | 30 mm turret, four missiles, two door guns, ramp and side doors |
+| **Truck** | Hides 26 robots in what looks like a cargo truck | Disguise, roof gun, docks that recharge, rearm and repair |
+| **Dropship** | Delivers 24 anywhere, three ways | Landing and ramp, jetpack drop, six drop pods, its own guns and missiles |
 
-**What the art still needs.** Only driving exists in all eight facings. There are no sprites, team-colour masks or shadow sheets. Black may be hard to see on dark ground and night maps. Any fix, such as edge light or lamps, goes to the owner first, and the paint stays black.
+**Balance (owner, 2026-12-24):** no cap on numbers. They cost a lot and need upkeep, and a player who can pay for both has a better chance to win a long match. Housing (`pop`) still limits them as it does every unit.
+
+**What the art still needs.** There is no building design. The robots have 113 sprite sheets at 3x, but the game cannot load many of them as they are: the 92 single-robot sheets would take about 8.2 GB of graphics memory unpacked, and many are wider than the 16,384 pixels a graphics card usually accepts as one picture. The pair, the vehicles, the truck and the dropship have models and videos but no game sprites, and most of their clips were approved from a few directions, not all eight. The 21 group sheets show how a team moves; in the game each robot plays its own part.
+
+**The space frigate** is saved with Blackline (`g14/blackline/studies/war_frigate_study/`) and is not in G14. The owner chose to plan it later.
 
 ## The Rocket Buggy
 
@@ -144,12 +158,61 @@ These are the owner's standing rules as G13 records them (`G13_SCOPE.md`, "Rules
 7. **Measure before any speed claim.** Per-system tick time before and after, on the shared bench G13 builds (PERF-01).
 8. **Only Human A flies the air wing.** No other side can build, capture or run the Skyforge, its modules or the 20 aircraft. Rule 5 applies to the air wing too, with its own checker (`aw_sprite_verify.gd`) run beside `anim12_check.gd --motion`. Rule 6 covers every one of its abilities and modes.
 9. **The three vehicles are Human A only.** Rules 5 and 6 apply to them. Their approved shapes stay: every art change in HAV-02 is shown to the owner at game size before it replaces anything.
-10. **The Mastodon is Human A only.** Rules 5 and 6 apply to it. The owner approves every changed or new clip before it goes in ("i must approve all animations/etc before adding to g14"). The ramp, side doors, soldiers and crates appear only while the game is really loading or unloading, never in its base art.
+10. **Blackline is Human A only,** for the player and for computer players. Rules 5 and 6 apply to every unit in it. Only Blackline robots ride in its vehicles. The owner sees every new or changed clip and the building's stills before they go in. Ramps, doors, pods, sentries and mechanics appear only while the game is really using them, never in base art. The rules on the [design page](g14/blackline/DESIGN.md) apply to all of it.
 11. **The Rocket Buggy is Human A only.** Rules 5 and 6 apply to it. Its shape and size stay as approved; the owner sees every new or changed clip before it goes in. The reload soldiers, spare pods and repair welders appear only while the game is really reloading or repairing it, never in its base art.
 
 ## Build items
 
-Eleven slices: four for the Machine units (M1-M4), four for the air wing (A1-A4), one for the three Human A vehicles (H1), one for the Mastodon (H2) and one for the Rocket Buggy (H3). In the first two sets the first slice makes the art loadable and playable as plain units; the rest add the systems the designs need. No slice starts until the owner says so.
+Fifteen slices: five for Blackline (B1-B5), four for the Machine units (M1-M4), four for the air wing (A1-A4), one for the three Human A vehicles (H1) and one for the Rocket Buggy (H3). Blackline is built first (owner, 2026-12-24). H2, the first Mastodon, is replaced by B3. In the Machine and air wing sets the first slice makes the art loadable and playable as plain units; the rest add the systems the designs need. No slice starts until the owner says so.
+
+### Slice B1: the Blackline building and sprites the game can use
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| BLK-00 | **Set up the sources.** Everything is in `g14/blackline/studies/`. Move the models, motion files and renderers the build needs to `tools/art/`, point them at this repo, and rebuild two robot clips and one vehicle clip to prove they run and match. 21 clips (17 of the truck, `crushed`, `mast_unload`, `night_unload`, `recharge`) come out slightly different on every run; find out why before their sprites are made. | Small | — |
+| BLK-01 | **Sprites the game can load.** Set a graphics memory limit first. Choose which clips become game animations (decision 29), then trim and pack them into sheets that fit it. Add 3x sheets to the hi-def path, which today stops at `@2x`. Team masks, shadows and a separate effects layer. A squad of six at normal and closest zoom, on light, dark and night ground, is shown to the owner. | One slice to multi-slice | BLK-00 |
+| BLK-02 | **Design the Blackline building.** Reference research, then stills for the owner to approve, then construction, idle, producing, damaged and destroyed states. It must be big enough for a 30 m dropship and a 23.6 m truck to come out of, with its own landing pad. | One slice | — |
+| BLK-03 | **Numbers for all of it.** Prices, build times, health, weapons, `pop` and upkeep for the building and every unit, anchored to Special Forces (400/120/0, stage 9, pop 4 for four, `content/g5/units_g5.json`), the Exo-Suit Trooper (450/150/150, stage 10, pop 3, `content/g6/defs_units_g6.json`) and the Overlord (1900/620/420, stage 10, `content/g12/defs_g12_catalog.json`). The proposal goes to the owner before any data is written (decisions 25-28). | About half a slice | — |
+| BLK-04 | **The building in the game.** Stage 10. Built by the Work Crew, makes the squad, and later each unit below as its slice lands. The medical helicopter gets its new name; its id `a_lifeline` stays, so old saves load. | About half a slice | BLK-02 approved, BLK-03 |
+
+### Slice B2: the squad
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| BLK-05 | **The squad.** One order makes six robots that are hit, crippled and lost one by one. Aimed fire only: 30 rounds, switch to the second magazine, full reload after 60, pistol when the rifle is empty and an enemy is close, knife up close. They creep, and are harder to notice while creeping. Stack on doors, cover each other when moving. | One slice to multi-slice | BLK-01, BLK-04 |
+| BLK-06 | **Charges and the seeker.** Up to three charges a robot in any mix: frag, breach, EMP, smoke, seeker, thermite. Each has a button; the seeker rolls, unfolds, climbs and latches. | One slice | BLK-05 |
+| BLK-07 | **Upkeep.** Each robot uses up power and ammunition and refills at the building, a Nightline, a Mastodon or the parked truck. The squad card shows both. What a robot does when it runs out is decision 27. | One slice | BLK-05 |
+| BLK-P1 | **Practice match.** Two squads with charges against a Machine base, day and night, long enough that upkeep matters. | Small | BLK-07 |
+
+### Slice B3: the pair, the Nightline, the Lifeline and the Mastodon
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| BLK-08 | **Game sprites for the pair and the three vehicles.** All eight facings from the approved models and motion, with turrets, guns, arms and doors as separate parts. Directions the owner has not seen go to the owner first. | One slice to multi-slice | BLK-01 |
+| BLK-09 | **Deadline and Sightline.** One order, one selection, two health bars. The Sightline marks or guards, never both at once. The Deadline sets up, then stops, disarms or blinds the target, using the `mobility`, `weapon` and `sensors` components units already have. If the Deadline dies the Sightline takes its gun and does both jobs; a new partner can be bought or brought back. | One slice to multi-slice | BLK-08, BLK-05 |
+| BLK-10 | **Nightline.** Silent drive, roof gun, smoke, restock, unload by the ramp and side doors. | One slice | BLK-08, BLK-07 |
+| BLK-11 | **Lifeline and recovery.** Orders to recover one, sweep an area, follow a squad and return. Crippled robots are repaired, dead ones rebuilt for part of the price, pieces add up to a new robot. Each wreck counts once, rebuilding always costs something, and what is on board is lost if the Lifeline is. Its two sentries step off when it stops. | One slice to multi-slice | BLK-08, BLK-05 |
+| BLK-12 | **Mastodon.** Kneels, drops its ramp, unloads twelve in pairs and the pair by the side doors. The 30 mm turret, missiles and door guns pick their own targets while it drives. | One slice | BLK-08, BLK-09 |
+| BLK-P2 | **Practice match.** A Mastodon and a Nightline bring in a full team; the pair cripples a heavy walker, the squad finishes it, and the Lifeline recovers the losses. | Small | BLK-12 |
+
+### Slice B4: the truck and the dropship
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| BLK-13 | **Game sprites for the truck and the dropship.** As BLK-08. At 23.6 m and 30 m they are among the largest things in the game, so they count against the memory limit from BLK-01. | One slice to multi-slice | BLK-01 |
+| BLK-14 | **The truck.** A computer enemy treats it as a cargo truck, and a player sees one, until a scout or anyone close spots it or a door, ramp or hatch opens. Parked, its docks recharge, rearm and repair. One of the 24 works the roof gun, so its squad is one short. The tractor can unhitch and leave. Only this truck is in B4; the other Atlas trucks, trailers and containers are not in G14. | One slice to multi-slice | BLK-13, BLK-07 |
+| BLK-15 | **The dropship.** Three buttons: land and storm out, hover and drop by jetpack, fire the six pods at a spot. It loads by ramp and lowers its pods to load them. It has its own guns, missiles and flares and can cover a team. A robot is counted once at every moment, also in the air and in a pod. | One slice to multi-slice | BLK-13, BLK-04, BLK-05 |
+| BLK-P3 | **Practice match.** A truck ambush and a dropship raid on the same base, by night. | Small | BLK-15 |
+
+### Slice B5: computer players and close-out
+
+| ID | Build item | Size | Depends on |
+|---|---|---|---|
+| BLK-16 | **Computer Human A uses all of it.** It saves up for the building, keeps its robots supplied, sends the Lifeline, and picks a way in that suits the target. It never cheats on price or upkeep. | One slice | B2-B4 |
+| BLK-17 | **Checks and close-out.** Human A only. Saves made mid-drop, mid-pod, mid-recovery, mid-unload and with a lone Sightline resume with an identical hash. Old saves with the medical helicopter load. The G14-off hash is unchanged. Tick time and graphics memory before and after, with 100 Blacklines on the map, since there is no cap. | Small | all |
+| BLK-P4 | **Practice match.** The full force on each side of a Human A mirror match, to the end. | Small | all |
+
+**Size:** about 20.5 one-slice units by the same counting: B1 about 3.75, B2 about 3.75, B3 about 6.75, B4 about 4.75, B5 about 1.5. This is my estimate, not reviewed.
 
 ### Slice M1: the roster in the game
 
@@ -229,7 +292,7 @@ Eleven slices: four for the Machine units (M1-M4), four for the air wing (A1-A4)
 | AWG-13 | **Checks and close-out.** Faction check (rule 8). Saves made mid mode switch, mid drop-pod, mid drone launch and mid loadout swap resume with an identical hash. The G14-off hash is unchanged. Tick time is measured before and after. | Small | all |
 | AWG-P2 | **Practice match.** The full air wing against the Machine with its 14 new units, including burrowed Drillfangs and Borers for Spindle to find and a Jammer for Faraday. | Small | all, MCH-P2 |
 
-**Size:** about 14.5 one-slice units by the same counting: A1 about 4.5, A2 about 2.5, A3 about 4.5, A4 about 3. This is my estimate, not reviewed. With the Machine units, that is about 30.25; with slices H1, H2 and H3 below, the planned part of G14 is about 45.25.
+**Size:** about 14.5 one-slice units by the same counting: A1 about 4.5, A2 about 2.5, A3 about 4.5, A4 about 3. This is my estimate, not reviewed. With the Machine units, that is about 30.25; with slices H1 and H3 below and Blackline (B1-B5), the planned part of G14 is about 61.25.
 
 ### Slice H1: three Human A vehicles
 
@@ -248,20 +311,9 @@ Eleven slices: four for the Machine units (M1-M4), four for the air wing (A1-A4)
 
 **Size:** about 6.5 one-slice units by the same counting. This is my estimate, not reviewed.
 
-### Slice H2: the Mastodon
+### Slice H2: replaced by B3
 
-| ID | Build item | Size | Depends on |
-|---|---|---|---|
-| MST-00 | **Bring the model in.** Copy the approved model and motion files from `desert_vehicle_study\`, checked against the hashes on the design page. Leave out `v1_desert\`. | Small | — |
-| MST-01 | **Every clip as game sprites.** The 24 single-direction clips in all eight facings, 1x and `@2x`, with team masks, shadows and a separate effects layer. The turret and roof gun are separate parts, so they aim while it drives. Each clip is compared with its approved video. `anim12_check.gd --motion` passes. | One slice to multi-slice | MST-00 |
-| MST-02 | **Make it read at game size.** Black on light, dark and night ground at 1x, with team colour that is easy to spot. One sheet, approved by the owner with the new facings before MST-04. | About half a slice | MST-01 |
-| MST-03 | **Definition.** Stats, cost, stage, producing building, seats, supply load and which units may board. Anchored to the APC (520 hp, speed 3.8, 280/120/60, `content/g4/units_g4b.json`) and Human A's heavy vehicles. The proposal goes to the owner before any data is written (decision 19). | Small | MST-00 |
-| MST-04 | **The Mastodon in the game.** Move, reverse, turn on the spot and slide sideways; twin cannons on the ordered target while the roof gun picks its own; firing on the move. EMP shutdown, damage, field repair, death and wreck play from real events. | One slice | MST-02, MST-03 |
-| MST-05 | **Troops, supplies and its own controls.** Load, unload by the ramp and unload by all doors, through the existing transport rules (`cargo_slots`, `cargo_accepts`), each with a button and a right-click order. Supplies load and unload by the ramp, with the approved crate clip, through the game's existing supply rules. A carried soldier or crate is counted once at every moment, including in a save made mid-load. What happens to the troops inside when it is destroyed follows the existing transport rule. Human A AI use. | About half a slice | MST-04 |
-| MST-06 | **Checks and close-out.** Human A only. Saves mid-move, mid-load and mid-unload resume with an identical hash. The G14-off hash is unchanged. Tick time before and after. | Small | all |
-| MST-P1 | **Practice match.** Human A against the Machine on a real map, day and night: a Mastodon drives a full squad in under fire, unloads, covers them, is repaired, and one is destroyed. | Small | all |
-
-**Size:** about 4.5 one-slice units by the same counting. This is my estimate, not reviewed.
+H2 planned the first, 9 m Mastodon for ordinary troops and supplies. On 2026-12-23 the owner made it an 11.5 m Blackline vehicle, and on 2026-12-24 chose that only Blackline rides in it. Items MST-00 to MST-06 are dropped; BLK-08 and BLK-12 take their place.
 
 ### Slice H3: the Rocket Buggy
 
@@ -326,7 +378,7 @@ The final independent review (`g14/airwing/FINAL_REVIEW_M5.md`) passed every art
 | 5 | MCH-04 | The four round-2 fixes and the cross-roster notes: accept as built, or redraw? | Accept as built; the owner approved all 14 after they were recorded. |
 | 6 | MCH-13 | Does "hacks and swarms need a Relay nearby" apply to the Machine's existing swarm and hacking units, or only to the new ones? | Only the new ones, so nothing that works today stops working. |
 | 7 | MCH-15 | What gives Human A an EMP? | Whatever EMP source the game has when G14 starts; if there is none, one is proposed with the numbers. Not checked for this plan. |
-| 8 | Order | Do the Machine units come first in G14, or after the stage bands? | First, since their art is done and they answer G13's Human A additions. The air wing follows: M1, then A1, then the rest. AWG-02 needs MCH-03's ids and AWG-09 needs the burrowers and signal units. |
+| 8 | Order | Do the Machine units come first in G14, or after the stage bands? | **PARTLY ANSWERED by the owner, 2026-12-24:** Blackline (B1-B5) is built first. After it, the default stands: M1, then A1, then the rest, since their art is done and the Machine units answer G13's Human A additions. AWG-02 needs MCH-03's ids and AWG-09 needs the burrowers and signal units. |
 | 9 | AWG-02 | Every air wing number is paper balance, set by the run's designer against an existing unit, and no owner number exists. Load them as the first pass, or review them first? | Load as the first pass behind the G14 switch; the owner judges them in AWG-P1. |
 | 10 | AWG-02 | The air wing's stages (near-future 8-9, sci-fi and DLC 10) are the run's defaults. G14 adds Stages 11-13: move the sci-fi, capstone or DLC aircraft up? | Keep 8-10 until the stage bands are scoped. |
 | 11 | AWG-11 | The new Overlord replaces the G12 Overlord (`a_overlord`). Replace it, or keep both? | Replace for new matches; old saves keep the old one (rule 2). |
@@ -337,15 +389,20 @@ The final independent review (`g14/airwing/FINAL_REVIEW_M5.md`) passed every art
 | 16 | HAV-06 | The Heavy VTOL carries no vehicles; the current VTOL Dropship carries 3. Does the current one stay buildable for vehicles once the Heavy VTOL is unlocked? | **ANSWERED by the owner, 2026-12-22, for now:** "keep both.... for now". Both can be built, and existing Dropships are not converted. Ask again before the current one is ever retired. |
 | 17 | Order | When does slice H1 run? | After A1, since it needs nothing from the later slices. |
 | 18 | MST-00 | Does the owner hold the rights to the picture the Mastodon was modelled from? | **CLOSED by the owner, 2026-12-22:** "stop asking". Rights were neither confirmed nor denied. It no longer holds up the build; do not ask again. |
-| 19 | MST-03 | What does the Mastodon cost, which stage unlocks it, where is it built, and how many troops and supplies does it carry? | None. A proposal goes to the owner first. The job is **ANSWERED by the owner, 2026-12-22:** "yes", the heavy, armed way to bring a squad into a fight. |
-| 20 | MST-05 | The approved cargo clip loads two crates. Does the Mastodon carry supplies in the game as well as troops? | **ANSWERED by the owner, 2026-12-22:** "both". |
-| 21 | Order | When does slice H2 run? | After H1. |
+| 19 | MST-03 | What does the Mastodon cost, which stage unlocks it, where is it built, and how many troops and supplies does it carry? | **REPLACED, 2026-12-24:** it is a Blackline vehicle: stage 10, built at the Blackline building, Blackline only. Its price is part of decision 26. |
+| 20 | MST-05 | The approved cargo clip loads two crates. Does the Mastodon carry supplies in the game as well as troops? | Answered "both" on 2026-12-22; **REPLACED by the owner, 2026-12-24:** Blackline only. |
+| 21 | Order | When does slice H2 run? | **CLOSED:** H2 is replaced by B3. |
 | 22 | RKB-03 | The Rocket Buggy: Human A? What is its final name, what does it cost, which stage unlocks it, where is it built, can it fire on the move, and is the proposed job right? | Human A, like the other new vehicles. No default for the rest; a proposal goes to the owner first. Firing on the move is **ANSWERED by the owner, 2026-12-22:** "yes it can fire while moving". |
 | 23 | RKB-01 | The approved reload clip has two soldiers swapping the pods. Do they really come out in a match, or does it reload another way? | They come out, only while it is reloading and standing still. |
 | 24 | Order | When does slice H3 run? | After H1. |
+| 25 | BLK-04 | Names for the building, the truck, the dropship and the medical helicopter? | None set. Suggested: Blacksite (building), Coldline (truck, for its false fridge unit), Skyline (dropship), Guardian Angel (helicopter). |
+| 26 | BLK-03 | What does each Blackline unit cost, and how long does it take to build? | None. A proposal goes to the owner first. The owner chose "very expensive" and no cap. |
+| 27 | BLK-07 | What happens to a robot that runs out of power or ammunition? | It never dies from it: it slows down and stops sprinting, and fights with pistol and knife. |
+| 28 | BLK-03 | What do an EMP and hacking do to Blackline? | The same as to other Human A robots, with nothing extra; the owner was offered a special weakness and did not pick it. |
+| 29 | BLK-01 | Which of the 92 single-robot clips become game animations? | Everything a robot does in a normal match. Rare ones, such as window crashes and wire crawls, come in where the map has a use for them. |
 
 ## Not in this document yet
 
 Stages 1-6 and 11-13 for each faction, the UNDERSTRIKE stage bands, the maglev gate move, modular tech and retrofit for the other factions, the mod SDK and content pipeline, the remaining Forge engines and the XENOGENESIS capabilities. They are G14 by the sources above and need their own scoping pass before G14 starts.
 
-[Development roadmap](ROADMAP.md) · [G13 scope](G13_SCOPE.md) · [G13.1 scope](G13_1_SCOPE.md) · [Machine units package index](g14/machine/HANDOFF.md) · [Air wing package index](g14/airwing/HANDOFF.md) · [Heavy VTOL notes](g14/vehicles/heavy_vtol/README.md) · [Mastodon design](g14/vehicles/mastodon/DESIGN.md) · [Rocket Buggy design](g14/vehicles/rocket_buggy/DESIGN.md)
+[Development roadmap](ROADMAP.md) · [G13 scope](G13_SCOPE.md) · [G13.1 scope](G13_1_SCOPE.md) · [Machine units package index](g14/machine/HANDOFF.md) · [Air wing package index](g14/airwing/HANDOFF.md) · [Heavy VTOL notes](g14/vehicles/heavy_vtol/README.md) · [Blackline design](g14/blackline/DESIGN.md) · [Rocket Buggy design](g14/vehicles/rocket_buggy/DESIGN.md)
