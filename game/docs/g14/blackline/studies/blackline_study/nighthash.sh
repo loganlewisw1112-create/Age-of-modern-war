@@ -1,0 +1,2 @@
+# fingerprint of every approved Nightline still scene; run before and after a change to nightline.gd
+for s in closed open gun exit cut_left cut_right cut_exit cut_front cut_empty gun_up; do ( VSTAGE=$s Godot_v4.7.2-stable_win64_console.exe --headless --quit-after 2 --path "$(pwd -W)/../G13_Dev/wt/game" -s "$(pwd -W)/dump.gd" -- --clip=zz_nightline --out="$(pwd -W)/out/tmp/nh_$s.bin" --from=0 --to=1 >/dev/null 2>&1; echo "$s $(md5sum < out/tmp/nh_$s.bin | cut -c1-16)"; rm -f out/tmp/nh_$s.bin* ) & [ $(jobs -r | wc -l) -ge 5 ] && wait -n; done; wait

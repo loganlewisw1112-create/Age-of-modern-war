@@ -1,0 +1,94 @@
+box same_*
+# standing still
+bot* walls 0.03 docked robots to the side wall
+pair_heavy walls 0.08 heavy to the side wall
+pair_spotter walls 0.08 spotter to the side wall
+bot0 bot1 0.03 neighbouring docked robots
+pair_heavy pair_spotter 0.60 between the heavy and the spotter
+pair_heavy rise00 0.04 heavy to the stowed roof gun
+pair_spotter rise00 0.04 spotter to the stowed roof gun
+dock_* rise00 0.04 pair docks to the stowed roof gun
+store_gun bot* 0.03 gun halves to the last robots
+bot* clips_* 0.02 docked robots to the magazines on the wall
+store_gun clips_* 0.03 gun halves to the last magazines
+pair_* front_* 0.10 heavy and spotter to the front stores
+dock_* front_* 0.05 pair docks to the front stores
+home_r shop 0.02 mechanic in the wall to the spare parts
+home_* view_* 0.02 mechanic in the wall to its screen
+bot12 shop 0.03 first robot to the spare parts
+bot0 view_l 0.03 first robot to the screen
+# roof gun
+rise* front_* 0.05 gun and lift rising beside the front stores
+spin* front_* 0.05 gun turning beside the front stores
+gunner* front_* 0.10 gunner to the front stores
+board* front_* 0.10 gunner walking in to the front stores
+rise* roof 0.02 gun and lift rising through the hatch
+rise* pair_* 0.04 gun rising beside the heavy and spotter
+rise* dock_* 0.04 gun rising beside their docks
+lids* rise00 0.03 lids opening over the stowed gun
+spin* roof 0.02 gun turning all the way round
+spin* box_open 0.02 gun turning, whole trailer open
+gunner* roof 0.04 gunner in the hatch
+board* up_empty 0.04 gunner walking in under the raised gun
+board* box_use 0.02 gunner walking in
+board* pair_* 0.10 gunner between the heavy and spotter
+# robots
+step* clips_* 0.02 robots leaving past the magazines
+door_* pair_* 0.05 robots to the side doors past the kneeling pair
+door_* front_* 0.10 robots to the side doors past the battery bank and locker
+leave_* front_* 0.05 pair leaving past the front stores
+walk* front_* 0.10 walking past the front stores
+hwalk* front_* 0.10 heavy past the front stores
+leave_h* box_open 0.02 heavy stepping out of its dock
+leave_s* box_open 0.02 spotter stepping out of its dock
+leave_h* pair_spotter 0.10 heavy leaving first
+leave_s* pair_heavy 0.10 spotter leaving first
+leave_* rise00 0.03 pair leaving under the stowed gun
+leave_* bot* 0.03 pair past the first robots
+step* box_open 0.02 robots leaving their docks
+step05_* bot4 0.02 leaving with a neighbour still docked
+step05_* bot6 0.02 leaving with a neighbour still docked
+walk* box_use 0.02 walking the walkway
+walk* bot* 0.20 walking past docked robots
+hwalk* box_use 0.02 heavy walking the walkway
+hwalk* bot* 0.10 heavy past docked robots
+hramp* box_use 0.02 heavy going out over the ramp
+door_* box_use 0.02 robots out of the side doors
+# mechanic
+launch_r* shop 0.05 pushed out over the spare parts
+launch_* view_* 0.05 pushed out below its screen
+aft_* clips_* 0.10 past the magazines
+fore_* front_* 0.10 past the ammunition locker, open and shut, and the batteries
+fore_* shop 0.05 past the spare parts
+service_* front_* 0.05 working on the gun beside the front stores
+launch_* bot* 0.08 pushed out past the first robot
+launch_* store_charge 0.08 over the charge shelf
+aft_* box_shut 0.10 along the walkway, all shut
+aft_* bot* 0.10 along the docked robots
+aft_* store_* 0.10 past the stores
+fore_* box_shut 0.10 past the side doors, shut
+fore_* box_use 0.10 past the side doors, open
+fore_* box_mid* 0.10 past the side doors while they swing
+aft_* box_mid* 0.10 along the walkway while the ramp swings
+fore_* bot* 0.10 past the first robots
+fore_* pair_* 0.10 between heavy and spotter
+fore_* rise0* 0.10 under the roof gun, down or rising
+fore_* rise1* 0.10 under the roof gun, down or rising
+fore_* rise2* 0.10 under the roof gun, down or rising
+fore_* rise3* 0.10 under the roof gun, turning
+fore_* rise50 0.10 under the raised gun and lift
+fore_* gunner* 0.10 under the gunner
+fore_* store_* 0.10 past the stores
+turn_* bot* 0.10 turning round on the spot
+pass00_l pass00_r 0.10 two mechanics meeting
+pass03_l pass03_r 0.10 two mechanics meeting
+pass05_l pass05_r 0.10 two mechanics meeting
+pass06_l pass06_r 0.10 two mechanics side by side
+pass07_l pass07_r 0.10 two mechanics meeting
+pass* bot* 0.10 meeting, to the docked robots
+aft_r* side* 0.10 mechanic past a walking robot
+mend_* box_shut 0.05 working at every dock
+service_* rise00 0.03 working on the stowed gun
+service_* box_shut 0.05 working on the stowed gun
+# truck
+cab* nose 0.05 cab turning to 90 degrees under the nose

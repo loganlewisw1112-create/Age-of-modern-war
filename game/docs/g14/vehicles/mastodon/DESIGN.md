@@ -1,5 +1,7 @@
 # Mastodon: approved design and animation list
 
+> **Replaced on 2026-12-24.** The Mastodon is now an 11.5 m Blackline vehicle with a new bay and new weapons. Build from the [Blackline design page](../../blackline/DESIGN.md) and slice B3, not from this page. This page is kept as the record of the first version.
+
 **Faction:** Human A only. **State on 2026-12-22:** the look, the name and all 25 preview clips are approved by the owner ("All approved, Mastodon"). It is not in the game: no sprites, stats, costs or code exist.
 
 **Source:** rebuilt in 3D from a picture the owner supplied. Rights were asked about and neither confirmed nor denied; the owner closed the question on 2026-12-22 (`G14_SCOPE.md`, decision 18).
@@ -63,4 +65,4 @@ On the owner's PC in `Age of Modern War\desert_vehicle_study\`, outside this rep
 
 `review\v\` there holds the approved videos. `v1_desert\` is the replaced tan version; do not import it.
 
-[G14 scope, slice H2](../../../G14_SCOPE.md)
+[G14 scope](../../../G14_SCOPE.md)
