@@ -394,3 +394,29 @@ func test_pad_robot_cards() -> void:
 	h._show(hud, [g[1]])
 	check(h._rec(hud, "AnvilShip_1").btn.text.contains("Service Gantry"), "the gantry stands on the ship's button: %s" % h._rec(hud, "AnvilShip_1").btn.text)
 	_end()
+
+
+## A ship that has just set a vehicle down hangs right over it: the click takes the vehicle, and the ship again once it is alone or on its way.
+func test_click_under_the_ship() -> void:
+	var g := _base()
+	var mv = preload("res://presentation/match_view.gd").new()
+	mv.world = g[0]
+	mv.camera = preload("res://presentation/view/camera_rig.gd").new()
+	var ship: Dictionary = g[2]
+	var car: Dictionary = g[5]
+	var at := Vector2(car.pos)
+	var id_at := func() -> int:
+		var e = mv.entity_at(at, false)
+		return int(e.id) if e != null else -1
+	ship.pos = at
+	for ph in ["open", "up"]:
+		ship.anvil13.ph = ph
+		check_eq(id_at.call(), int(car.id), "%s: the vehicle under it" % ph)
+	ship.anvil13.ph = "air"
+	check_eq(id_at.call(), int(ship.id), "in flight: the ship")
+	ship.anvil13.ph = "up"
+	car.pos = at + Vector2(12, 0)
+	check_eq(id_at.call(), int(ship.id), "climbing alone: the ship")
+	mv.camera.free()
+	mv.free()
+	_end()

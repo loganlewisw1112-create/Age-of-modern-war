@@ -38,7 +38,10 @@ Each group was made again from its script in a scratch project and compared with
 | g13_anvil | 217 of 217 byte identical |
 | a_ugv_l_skyward | 61 of 61 byte identical |
 | a_ugv_l_picket | 24 of 61 byte identical, 37 differ (see below) |
-| the other seven drones, UGV Works and Bay, g13_juggernaut_hangar | NOT FINISHED when this was written (log: `regen.log`) |
+| a_ugv_l_breaker | 61 of 61 byte identical |
+| the three M and the three H drones (a_ugv_m_*, a_ugv_h_*) | 73 of 73 byte identical, each |
+| UGV Works and UGV Bay | 154 of 154 byte identical |
+| g13_juggernaut_hangar | 410 of 410 byte identical |
 
 **UGV-L Picket:** the script in the package draws another tier 3 weapon kit than the picture in the package: a larger white pod instead of the small tan one. The kit makes the `idle`, `move` and `fire` cells 3 pixels taller. In the compared `idle` sheets the drone itself and the armour kit are the same pixel for pixel. The packaged pictures were kept.
 

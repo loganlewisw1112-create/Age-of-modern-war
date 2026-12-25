@@ -634,6 +634,11 @@ func test_pad_crew_comes_with_it() -> void:
 	w.run_ticks(150)
 	check(w.entities.has(int(row.crew[3])) and w.entities[int(row.crew[3])].def == Pad13.MITE, "a new Mite")
 	check_eq(c0 - int(w.factions[0].stock.salvage), 60, "paid once")
+	var taken: Dictionary = w.entities[int(row.crew[0])]   # one that changed sides has no home here from that moment
+	check(Pad13.home_row(w, taken) == row, "at home")
+	taken.owner = 1
+	check(Pad13.home_row(w, taken) == null, "not the other side's robot")
+	taken.owner = 0
 	# taken over: the robots stay with their side; a side that is not Modern Human gets none
 	var old: Array = row.crew.duplicate()
 	g[1].owner = 1
@@ -665,6 +670,13 @@ func test_crew_works_by_itself_at_the_apron() -> void:
 	check_eq(String(w.entities[row.crew[0]].order.type), "idle", "it waits where the player put it")
 	check(Vector2(w.entities[row.crew[0]].pos).distance_to(Vector2(AT) + Vector2(12.0, 21.0)) < 1.5, "at that place")
 	check(float(far.fuel) <= 100.0, "nobody drove to the far tank")
+	# with both fuel robots parked out there, a thirsty tank at the apron calls neither of them
+	_do(w, "move", {"unit_ids": [row.crew[1]], "target": Vector2(AT) + Vector2(15.0, 21.0)})
+	w.run_ticks(600)
+	t.fuel = 100.0
+	w.run_ticks(600)
+	check(float(t.fuel) <= 100.0, "no parked robot came: %s" % t.fuel)
+	check(Vector2(w.entities[row.crew[1]].pos).distance_to(Vector2(AT) + Vector2(15.0, 21.0)) < 1.5, "the second one waits there too")
 
 
 func test_refuel_order() -> void:
@@ -714,20 +726,20 @@ func test_refuel_order() -> void:
 
 ## After a drop the ship makes room, so that the next click takes the vehicle. An order given meanwhile goes first.
 func test_steps_aside_after_a_drop() -> void:
-	for own in [false, true]:
+	for own in ["", "open", "up"]:   # the player's own order: none, while it lets go, while it climbs
 		var g := _yard()
 		var w: SimWorld = g[0]
 		var e: Dictionary = g[2]
 		var tank := w.spawn_unit("mbt", 0, Vector2(20.5, 44.5))
 		_do(w, "anvil_carry", {"unit_ids": [int(e.id)], "target_id": tank, "target": Vector2(50.5, 45.5)})
-		check(_until(w, func(): return e.anvil13.ph == "open", 3000), "it sets the tank down")
-		check(_until(w, func(): return e.anvil13.ph == "up"), "and climbs")
+		for ph in ["open", "up"]:
+			check(_until(w, func(): return e.anvil13.ph == ph, 3000), "it sets the tank down and climbs: %s" % ph)
+			if own == ph:
+				_do(w, "move", {"unit_ids": [int(e.id)], "target": Vector2(60.5, 30.5)})
 		var at := Vector2(w.entities[tank].pos)
-		if own:
-			_do(w, "move", {"unit_ids": [int(e.id)], "target": Vector2(60.5, 30.5)})
 		w.run_ticks(500)
-		if own:
-			check(Vector2(e.pos).distance_to(Vector2(60.5, 30.5)) < 2.0, "the player's order goes first: %s" % e.pos)
+		if own != "":
+			check(Vector2(e.pos).distance_to(Vector2(60.5, 30.5)) < 2.0, "the player's order (%s) goes first: %s" % [own, e.pos])
 		else:
 			var d := Vector2(e.pos).distance_to(at)
 			check(d > 4.0 and d < 8.0, "hovers beside it: %s tiles away" % d)
