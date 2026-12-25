@@ -16,7 +16,7 @@ This page wins where an older note in `studies/` differs. Some of those notes st
 | Heavy carrier | **Mastodon** | Drives the team into a fight and covers it | 11.5 m long | 12 seats, both docks for the pair, 1 spare rack |
 | Truck | no name yet | Semi truck disguised as a plain cargo truck | 23.6 m long | 24 Blacklines and the pair, two hover mechanics inside |
 | Dropship | no name yet | Lands, hover-drops by jetpack, or fires pods into the ground | 30 m long | 24: 12 in the bay, 12 in six belly pods |
-| Building | no name yet | Makes all of the above | not designed | |
+| Building | no name yet | Makes all of the above; its own [building page](BUILDING.md) | 68 x 48 m | 2 trucks, 2 Mastodons or 4 Nightlines, 1 Lifeline, 1 dropship |
 
 The Deadline and Sightline are one unit: bought, selected and ordered together. Sizes are measured from the models.
 
@@ -27,9 +27,9 @@ The Deadline and Sightline are one unit: bought, selected and ordered together. 
 | Question | Answer |
 |---|---|
 | Which slice | G14, built first, ahead of the Machine units and the air wing |
-| Where they are built | A new Blackline building. Its stills need the owner's approval first |
+| Where they are built | A new [Blackline building](BUILDING.md), approved 2026-12-24 |
 | When | Stage 10 |
-| How many | No cap |
+| How many | No cap on robots. Vehicles and the dropship have [limits for each building](BUILDING.md#limits-for-each-building-owner) |
 | What balances them | Very expensive, and they need upkeep: "if you can afford them and maage their upkeep , you have better oppurtunity to win longer with them" |
 | Losses | The Lifeline repairs crippled robots, rebuilds dead ones for part of the price, and turns loose pieces into a new one. Without a Lifeline they are lost |
 | Who rides | Blackline only, in all four vehicles. This replaces the 2026-12-22 answer that the Mastodon carries ordinary troops and supplies |
@@ -56,6 +56,8 @@ The Deadline and Sightline are one unit: bought, selected and ordered together. 
 
 185 clips: [full list](CLIPS.md). The owner approved the vehicle, pair, mission and truck clips by name and called the first 47 robot clips "PHENOMENAL". The owner saw the other robot clips and the 17 earlier dropship clips and changed or removed some; no separate approval of the rest is on record.
 
+The building has 25 more, [listed on its page](BUILDING.md#the-25-clips).
+
 **The videos are not in this repo**, by the owner's choice. They are on the owner's PC in `Downloads\Blackline Videos\`, sorted by unit.
 
 ## What is in `studies/`
@@ -79,4 +81,4 @@ Start with `blackline_study/CLIP_GUIDE.md`, then `SUPPORT_GROUP.md`, `SHIP_CLIPS
 
 `.gdignore` keeps Godot from importing anything in this folder.
 
-[Clip list](CLIPS.md) · [G14 scope](../../G14_SCOPE.md)
+[Building](BUILDING.md) · [Clip list](CLIPS.md) · [G14 scope](../../G14_SCOPE.md)
