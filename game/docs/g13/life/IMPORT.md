@@ -1,6 +1,6 @@
 # Building the life floors in the game
 
-In the game since slice 3 (see "In the game" below). Source of truth for every shape: `tools/art/g13_life_{water,medicine,hydro,support,commons}.gd` (drawn
+In the game since slice 3 (see "In the game" below). Source of truth for every shape: `tools/art/g13_life_{water,medicine,hydro,support,commons,residential}.gd` (drawn
 on `g13_life_kit.gd`, which extends the approved full-floor kit). If this file and a script differ, the script wins.
 
 ## Common to all
@@ -62,13 +62,14 @@ across the drive aisle: the nutrient header, the clean-water line and the conden
 
 Gauges: clean tank level = water supply; dose tank levels = nutrient; crate stack = food sent up.
 
-## Life support (`life_support/`) and commons (`commons/`)
-Machines, places, sizes, workers and states: the two `WRITEUP.md` files. What the game reads from the simulation:
+## Life support (`life_support/`), commons (`commons/`) and residential quarters (`residential/`)
+Machines, places, sizes, workers and states: the three `WRITEUP.md` files. What the game reads from the simulation:
 
 | Floor | Workers | Store layers |
 |---|---|---|
 | Life support | 3 engineers (one job): air handler, oxygen, heat; the first of them is there first | `store` = full bottles in the bank = the bunker's air reserve; `storew` = hot layer in the two tanks = its heat reserve |
 | Commons | 4 stewards (one job): cook, server, dish washer, teacher | none |
+| Residential | none | none |
 
 - Both have the looks `work`, `nocrew`, `power`, `damaged`, `build1`-`build3`. The simulation never holds them for want of input or a full
   store, so there is no such picture; the commons' night picture is on the sheet only.
@@ -78,6 +79,18 @@ Machines, places, sizes, workers and states: the two `WRITEUP.md` files. What th
 - Commons tiles are set by hand (`DEFS`): its half walls, glass and tables are thinner than a tile. Aisles x 13, 17 and 19 and row y 7 in
   the canteen, x 9 in the classroom; into the kitchen through the doorway at 5, 9. People only, except row y 0, which stays
   open to vehicles for loads from a portal in the north wall.
+
+- Residential quarters: looks `work`, `idle` (night), `power`, `damaged`, `build1`-`build3`; there are no jobs, so no "no crew" picture. The night
+  picture shows while the bunker's day plan says sleep (`Day13.plan`, 1400 of the day's 4800 ticks). By day only the machines move (washers, dryers, pump,
+  washing in the air, ribbons, steam, barber's pole), at night only the fan. The example residents are left out; the drawn curtains, closed toilet doors
+  and steaming showers are fixed and do not follow the number of residents.
+- Its `manifest.json` lists `doors`, all 240 `berths` and `places` (sofas, tables, basins, washers, mending tables) with a way point each, for whoever
+  draws residents (POP-02); the formats are explained at `doors()`, `berths()` and `places()` in `g13_life_residential.gd`, and
+  `g13_life_residential_ways.gd` checks that the lines from the way points cross no furniture.
+- Its tiles are set by hand (`DEFS`). Squads walk the cabin corridors y 1 and 3, the corridor x 13, the aisles in front of rack rows 1 and 3
+  (y 8 and 10), the basins (y 8), the laundry (y 12) and the common room. Rack rows 2 and 4 and the cross corridor between the cabins are for residents
+  only, because a tile step there would cut a rack or a cabin wall. Known flaw: the first cabin row stands 1.4 m from the north wall, so the row y 0 is kept open
+  for loads from a portal there, and what drives along it from x 7 on is drawn over the backs of those cabins.
 
 ## In the game
 - `tools/art/g13_life_sprites.gd` cuts the floors into `assets/art/g13_life/<type>/`: per look (`work`, `idle`, `input`,

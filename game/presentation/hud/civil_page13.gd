@@ -285,7 +285,7 @@ static func _jobs(out: Dictionary, w: SimWorld, fid: int, bid: int, p: Dictionar
 			var m: Dictionary = mods[i]
 			if String(m.state) != "run":
 				fcol[floors.size()] = "red"
-			floors.append(["B%d" % int(f.floor), _floor_name(String(m.type)), state_words(m), "%d / %d" % [int(m.filled), int(m.crew)] if int(m.crew) > 0 else "-",
+			floors.append(["B%d" % int(f.floor), _floor_name(String(m.type)), clinic_words(w, w.entities.get(bid, {}), m) if m.type == "clinic" else state_words(m), "%d / %d" % [int(m.filled), int(m.crew)] if int(m.crew) > 0 else "-",
 				str(int(f.residents)) if i == 0 else ""])
 	out.right.append(_block("Floors", floors, fcol))
 	var who := People13.resident(w, fid, bid, int(pick.get("resident", -1)))
@@ -862,9 +862,140 @@ static func wing_lines(w: SimWorld, e: Dictionary, floor: Dictionary) -> Array:
 		return out
 	for m in _wing_mods(w, fid, e, floor):
 		if m.type == "clinic":
-			var missing := _missing(m)
-			out.append("Clinic: %s  ·  medics %d of %d%s" % [state_words(m), int(m.filled), int(m.crew), "  ·  missing " + missing if missing != "" else ""])
+			out.append("Clinic: %s  ·  %s" % [clinic_words(w, e, m), medic_words(w, e, m)])   # B-355
 	return out
+
+
+# ------------------------------------------------------------------ the clinic's own card (B-355, B-356)
+const IDLE := ["fit", "damaged", "off", "no_power"]   # a module that stands still counts no posts as filled
+
+
+## The clinic's state as the card says it: an empty medicine store is said too (the picture shows its sign).
+static func clinic_words(w: SimWorld, e: Dictionary, m: Dictionary) -> String:
+	var s := String(m.state)
+	if s == "no_crew":
+		return "no medics"
+	if s != "run":
+		return state_words(m)
+	var out := "short of medics" if int(m.filled) < int(m.crew) else "working"
+	return out + (", no medicine" if Life13.level(w, e, "medicine") <= 0 else "")
+
+
+## The medics of one clinic: at work, standing by while it stands still, or missing. A clinic that stands still takes none from another, so
+## the ones "here" are those no working clinic has.
+static func medic_words(w: SimWorld, e: Dictionary, m: Dictionary) -> String:
+	for f in e.get("understrike_floors", []):
+		if int(f.id) == int(m.floor_id) and not Life13.U.sector_operational(f):
+			return "medics stood down"   # the sim gives them other work until the floor is restored
+	var there := int(m.filled)
+	var idle: bool = String(m.state) in IDLE
+	if idle:
+		var fid := int(e.get("owner", -1))
+		var taken := 0
+		for row in Life13.page(w, fid, int(e.id)).get("modules", []):
+			for p in row.posts:
+				if String(p.job) == "medic":
+					taken += int(p.filled)
+		var all: int = (People13.record(w, int(e.id)).get("cohorts", {}).get(Life13.Xeno.cohort("adult", "medic"), []) as Array).size()
+		there = clampi(all - taken, 0, int(m.crew))
+	var n := int(m.crew) - there
+	var out := "medics %d of %d%s" % [there, int(m.crew), " standing by" if idle and there > 0 else ""]
+	return out + ("  ·  missing Medic" + (" x%d" % n if n > 1 else "") if n > 0 else "")
+
+
+## The module row of one finished clinic wing (rows of a floor are in the order of its works); {} while it is dug or fitted out.
+static func clinic_row(w: SimWorld, e: Dictionary, floor: Dictionary, work: Dictionary) -> Dictionary:
+	var done: Array = (floor.get("works", []) as Array).filter(func(k): return String(k.get("template", "")) == "clinic" and String(k.get("state", "")) == "done")
+	var rows: Array = _wing_mods(w, int(e.get("owner", -1)), e, floor).filter(func(m): return m.type == "clinic")
+	for i in mini(done.size(), rows.size()):
+		if int(done[i].id) == int(work.id):
+			return rows[i]
+	return {}
+
+
+## The clinic wing picked on the floor screen, {} without one (no click on it, or units are selected).
+static func picked_clinic(bunker) -> Dictionary:
+	var fv = bunker.floor_view()
+	if fv == null or not fv.selected_units().is_empty():
+		return {}
+	var id = fv.get("picked_work")
+	if id == null or int(id) < 0:
+		return {}
+	for work in bunker.current_floor().get("works", []):
+		if int(work.id) == int(id) and String(work.get("template", "")) == "clinic":
+			return work
+	return {}
+
+
+static func clinic_sig(bunker) -> String:
+	var work := picked_clinic(bunker)
+	if work.is_empty():
+		return ""
+	var floor: Dictionary = bunker.current_floor()
+	return "|clinic%d|%s|%s|%s|%s|%s" % [int(work.id), String(work.state), str(work.get("enabled", true)), str(floor.has("raid")),
+		str(floor.has("occupied_by")), str(int(floor.get("repair_ticks", 0)) > 0)]
+
+
+## The inspector's lines for a picked clinic.
+static func clinic_lines(w: SimWorld, e: Dictionary, floor: Dictionary, work: Dictionary) -> Array:
+	var rec := Life13.record(w, int(e.id))
+	var room: int = Life13.Stock13.capacity(w, e, "medicine")   # 0 while the only clinic is still being built
+	var store := "Medicine in store %d%s" % [Life13.level(w, e, "medicine"), " of %d" % room if room > 0 else ""]
+	var ill := "Sick in this bunker %d  ·  in treatment %d" % [int(rec.get("sick", 0)), int(rec.get("treated", 0))]
+	var m := clinic_row(w, e, floor, work)
+	if m.is_empty():
+		var how := "being fitted out" if String(work.state) == "fitting" else ("stopped at a fault" if String(work.state) == "fault" else
+			"being dug %d%%" % int(100.0 * float(work.done) / maxi(1, (work.cells as Array).size())))
+		return ["Clinic: " + how, ill, store, "It treats no one until it is finished."]
+	var out: Array = ["Clinic: %s  ·  %s" % [clinic_words(w, e, m), medic_words(w, e, m)], ill, store]
+	if not Life13._working(m):
+		out.append("This clinic is not helping anyone now.")
+	elif Life13.level(w, e, "medicine") <= 0:
+		out.append("No new patient can be treated until medicine comes in.")
+	else:
+		out.append("Patients in treatment recover twice as fast.")
+	return out
+
+
+static func inspect_clinic(hud, w: SimWorld, e: Dictionary, floor: Dictionary) -> bool:
+	var work := picked_clinic(hud.bunker)
+	if work.is_empty() or not plays(w, int(e.get("owner", -1)), e):
+		return false
+	hud._insp_icon.texture = ArtCatalog.icon(icon_id("clinic"))
+	hud._insp_name.text = "B%d  ·  Clinic" % (hud.bunker.floor_index() + 1)
+	hud._insp_hp.visible = false
+	hud._insp_info.text = "\n".join(clinic_lines(w, e, floor, work))
+	return true
+
+
+## The picked clinic's orders: switch off and on, clear, repair, and the residents' page. False when no clinic is picked.
+static func build_clinic(hud, e: Dictionary) -> bool:
+	var w: SimWorld = hud._world()
+	var work := picked_clinic(hud.bunker)
+	if work.is_empty() or not plays(w, hud._pf(), e):
+		return false
+	var floor: Dictionary = hud.bunker.current_floor()
+	var base := {"building_id": int(e.id), "floor_id": int(floor.id)}
+	var at := base.merged({"work_id": int(work.id)})
+	var done := String(work.state) == "done"
+	var again := func(): FreightPage13._refresh(hud)
+	hud._card_title.text = "B%d  ·  CLINIC" % (hud.bunker.floor_index() + 1)
+	var on := bool(work.get("enabled", true))
+	FreightPage13._btn(hud, "Switch Off" if on else "Switch On", "O", "O", "Shut the clinic: no power drawn, the medics stand down." if on
+		else "Open the clinic again.", again, at.merged({"type": "understrike_toggle_utility"}))
+	FreightPage13._btn(hud, "Clear Clinic", "X", "X", "Fill the clinic in for half its price back." if done else "Stop the work and take the plan back.",
+		again, at.merged({"type": "network13_fill_work"} if done else {"type": "understrike_work_decision", "choice": "cancel"}))
+	var repair := {}
+	var why := ""
+	if floor.has("raid") or floor.has("occupied_by"):
+		repair = base.merged({"type": "understrike_secure_sector"})
+	elif int(floor.get("repair_ticks", 0)) > 0:
+		why = "Crews are already restoring this floor: %d s left." % ceili(int(floor.repair_ticks) * SimWorld.DT)
+	else:
+		why = "The clinic is not damaged."
+	FreightPage13._btn(hud, "Repair", "F", "F", "Infantry retake the floor, then crews restore the clinic.", again, repair, why)
+	FreightPage13._btn(hud, "Residents", "I", "I", "The sick, the medics and the medicine of this bunker.", func(): open(hud, "residents"))
+	return true
 
 
 ## The lines of a civil floor's card: state, crew, what is missing, store. [] for any other floor.

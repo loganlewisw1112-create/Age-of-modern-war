@@ -119,7 +119,7 @@ static func consumers(entrance: Dictionary) -> Array:
 				rows.append([row[0], int(full.get("power", row[1])), String(room.type), room])
 		for work in _wings(floor):
 			var row: Array = C3.WING_LOADS.get(String(work.template), [])
-			if not row.is_empty():
+			if not row.is_empty() and bool(work.get("enabled", true)):   # G13 B-356: a switched-off clinic draws nothing
 				rows.append([row[0], int(row[1]), String(work.template) + " wing", work])
 		for r in rows:
 			by_class[r[0]].append({"cls": r[0], "load": r[1], "type": r[2], "floor_id": int(floor.id), "floor": i + 1, "ref": r[3]})

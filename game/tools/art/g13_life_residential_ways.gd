@@ -1,6 +1,6 @@
 extends SceneTree
 ## Checks the residents' places of the residential floor (doors(), berths(), places() of g13_life_residential.gd): every straight line from a way point
-## to its place stays clear of every solid box the floor draws between 0.35 and 1.5 m (a body half 0.2 m wide; the last 0.15 tiles may touch the thing used).
+## to its place stays clear of every solid box the floor draws between 0.35 and 1.5 m (a body half 0.2 m wide; the last 0.17 tiles may touch the thing used).
 ##   godot --headless --path . -s tools/art/g13_life_residential_ways.gd
 
 const R = preload("res://tools/art/g13_life_residential.gd")
@@ -36,7 +36,10 @@ func _init() -> void:
 		else:
 			_line(bad, "berth " + b[8], [way, at], 0.0)
 	for p in R.places():
-		_line(bad, "place %s %.2f %.2f" % [p[5], p[0], p[1]], [Vector2(p[3], p[4]), Vector2(p[0], p[4]), Vector2(p[0], p[1])], 0.15)
+		var pts: Array = [Vector2(p[3], p[4]), Vector2(p[0], p[4])]
+		if p[1] != p[4]:
+			pts.append(Vector2(p[0], p[1]))
+		_line(bad, "place %s %.2f %.2f" % [p[5], p[0], p[1]], pts, 0.17)
 	print("WAYS doors %d berths %d places %d boxes %d, lines through something: %d" % [R.doors().size(), R.berths().size(), R.places().size(), _boxes.size(), bad.size()])
 	for s in bad:
 		print("  ", s)

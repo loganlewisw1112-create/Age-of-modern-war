@@ -1,6 +1,6 @@
 # LIFE POP-04: residential quarters, homes for 240 (design sheets)
 
-Status: design sheets for the art director. **Not approved, not wired into the game.** Every number that is not taken from
+Status: in the game since slice 3 (`docs/g13/life/IMPORT.md`, "In the game"); **not approved.** Every number that is not taken from
 `content13_s3.gd` or a cited source is provisional.
 
 Scripts: `tools/art/g13_life_residential.gd` (floor, people, loops, states), `g13_life_residential_parts.gd` (furniture and
@@ -65,7 +65,8 @@ Day, night, no power, damaged, building 1 to 3. This floor has no input and no j
 or "no crew" picture. Night is a normal state and carries no sign.
 
 Damaged: a cabin burns, the washhouse main has burst (jet, water over the floor and out of the door), the branch duct has a gap
-with torn ends and its fallen length lies on the corridor.
+with torn ends and its fallen length lies under the gap on the open floor south of the cabins,
+on the line of the cross corridor, beside the washhouse's east corner.
 
 ## Residents (`g13_life_residential_parts.gd`)
 

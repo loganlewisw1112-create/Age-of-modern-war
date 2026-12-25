@@ -538,6 +538,29 @@ static func switched(w: SimWorld, entrance: Dictionary, room: Dictionary) -> voi
 	People13.assign(w, entrance, people)
 
 
+## "" or why this clinic wing cannot be switched off or on (understrike_toggle_utility with work_id).
+static func wing_switch_error(w: SimWorld, fid: int, entrance: Dictionary, cmd: Dictionary) -> String:
+	var work := _wing_work(entrance, cmd)
+	if not may_build(w, fid) or String(work.get("template", "")) != "clinic":
+		return "Select a clinic."
+	return "" if String(work.state) == "done" else "The clinic is not finished."
+
+
+static func wing_switch(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> void:
+	var work := _wing_work(entrance, cmd)
+	work.enabled = not bool(work.get("enabled", true))   # its medics keep the job and stand by
+	w.emit("UnderstrikeUtilityChanged", {"building_id": int(entrance.id), "floor_id": int(cmd.floor_id), "module": "clinic", "enabled": work.enabled})
+
+
+static func _wing_work(entrance: Dictionary, cmd: Dictionary) -> Dictionary:
+	for floor in entrance.get("understrike_floors", []):
+		if int(floor.id) == int(cmd.get("floor_id", -1)):
+			for work in floor.get("works", []):
+				if int(work.id) == int(cmd.get("work_id", -1)) and String(work.get("kind", "")) == "wing":
+					return work
+	return {}
+
+
 ## The jobs of the civil floors that are switched off: a player's choice of one waits for the floor.
 static func off_jobs(entrance: Dictionary) -> Array:
 	var out: Array = []

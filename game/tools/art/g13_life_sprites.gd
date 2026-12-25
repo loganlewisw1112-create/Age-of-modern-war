@@ -42,12 +42,13 @@ const DEFS := {
 		"motion": 48, "store": [13.45, 9.5, 1.3, 170, 130], "storew": [18.2, 8.6, 2.9, 170, 190], "crew": [[14.65, 3.6, 1.2, 180, 140], [15.0, 9.85, 1.2, 230, 170],
 		[7.9, 12.2, 1.4, 230, 170]]},
 	# commons: half walls, glass and tables are thinner than a tile, so the tiles are set by hand: a walker steps from tile middle to tile middle, and
-	# no such step may cross one of them. Canteen aisles x 13, 17, 19 and the row y 7; classroom aisle x 9; the way in to the kitchen (5, 9).
+	# no such step may cross one of them. Canteen aisles x 13, 17, 19 and the row y 7; classroom aisle x 9; the way in to the kitchen (5, 9);
+	# the hall's ways in between its planters at x 11, 14 and 18-19. Row y 0 stays open for loads from a portal in the north wall.
 	"commons": {"looks": ["work", "nocrew", "power", "damaged", "build1", "build2", "build3"],
-		"walls": [[6, 1, 3, 4], [10, 1, 1, 4], [12, 0, 3, 1], [12, 2, 2, 1], [15, 1, 1, 2], [16, 2, 1, 1], [12, 3, 1, 1], [14, 3, 2, 1], [17, 0, 3, 1], [17, 1, 2, 1], [17, 3, 3, 1],
+		"walls": [[6, 1, 3, 4], [10, 1, 1, 4], [12, 2, 2, 1], [15, 1, 1, 2], [12, 3, 1, 1], [14, 3, 2, 1], [17, 1, 2, 1], [17, 3, 1, 1], [19, 3, 1, 1], [12, 4, 2, 1], [15, 4, 3, 1],
 			[6, 7, 4, 1], [6, 8, 1, 1], [5, 10, 1, 4], [6, 11, 3, 1], [10, 7, 1, 7], [12, 8, 1, 6], [14, 8, 3, 6], [18, 8, 1, 6]],
-		"open": [[5, 0, 1, 10], [6, 0, 5, 1], [9, 1, 1, 4], [11, 0, 1, 5], [12, 1, 3, 1], [14, 2, 1, 1], [16, 0, 1, 2], [13, 3, 1, 1], [16, 3, 1, 1], [12, 4, 8, 1], [19, 1, 1, 2], [17, 2, 2, 1],
-			[6, 9, 4, 1], [9, 10, 1, 2], [9, 8, 1, 1], [11, 7, 9, 1], [11, 8, 1, 6], [13, 8, 1, 6], [17, 8, 1, 6], [19, 8, 1, 6], [7, 12, 3, 1]],
+		"open": [[0, 0, 20, 1], [5, 1, 1, 9], [9, 1, 1, 4], [11, 1, 1, 4], [12, 1, 3, 1], [14, 2, 1, 1], [16, 1, 1, 3], [13, 3, 1, 1], [18, 3, 1, 1], [14, 4, 1, 1], [18, 4, 2, 1], [19, 1, 1, 2], [17, 2, 2, 1],
+			[6, 9, 4, 1], [9, 10, 1, 2], [9, 8, 1, 1], [11, 7, 9, 1], [11, 8, 1, 6], [13, 8, 1, 6], [17, 8, 1, 6], [19, 8, 1, 6], [6, 12, 4, 1]],
 		"motion": 48, "crew": [[9.0, 9.0, 1.2, 180, 140], [9.85, 8.35, 1.2, 150, 130], [7.35, 11.6, 1.2, 190, 140], [7.9, 1.0, 1.4, 200, 140]]},
 	# residential quarters: no posts, `idle` is the night picture. Thin walls and racks, so the tiles are set by hand as in the commons: only what is
 	# listed in "open" stays open. Cabin corridors y 1 and 3, aisles in front of rack rows 1 and 3 (y 8, 10; rows 2 and 4 by a straight line from x 13),

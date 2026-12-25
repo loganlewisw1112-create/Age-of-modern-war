@@ -54,7 +54,7 @@ static func doors() -> Array:
 		var at := Vector2(COL_X[(n / 5) % 2] + CW_ * (n % 5) + 0.64, ROW_Y[n / 10] + CD_)
 		out.append([at.x, at.y, at.x, at.y + 0.25, "cabin %d" % n])
 	out.append([WASH[1], WASH[2] + 1.25, 13.5, WASH[2] + 1.25, "washhouse"])
-	out.append([WASH[0] + 1.9, WASH[3], 13.5, WASH[3] + 0.22, "washhouse"])
+	out.append([WASH[0] + 1.9, WASH[3], 13.5, WASH[3] + 0.35, "washhouse"])
 	out.append([LAUN[1], 12.55, 13.5, 12.55, "laundry"])
 	out.append([6.5, 8.66, 6.5, 8.3, "common room"])
 	out.append([4.0, 11.5, 3.5, 11.5, "common room"])
@@ -85,8 +85,8 @@ static func places() -> Array:
 	var out: Array = []
 	for x in [4.9, 5.15, 5.55, 5.8]:
 		out.append([x, 9.36, 1, 6.5, 9.7, "common room"])
-	for y in [9.8, 10.05, 10.45, 10.7]:
-		out.append([4.5, y, 2, 6.5 if y < 10.2 else 5.5, 9.7 if y < 10.2 else 10.6, "common room"])
+	for y in [9.85, 10.45, 10.7]:
+		out.append([4.5, y, 2, 6.5 if y < 10.2 else 5.5, y, "common room"])
 	for t in [[7.1, 10.85, 6.5, 10.6], [8.0, 10.85, 6.5, 10.6], [7.55, 11.4, 8.5, 11.15]]:
 		out.append([t[0] - 0.19, t[1], 2, t[2], t[3], "common room"])
 		out.append([t[0] + 0.19, t[1], 3, t[2], t[3], "common room"])

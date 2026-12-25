@@ -1162,6 +1162,8 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == "civil":   # G13 civil13
 		CivilPage13.build(self, e)
 		return
+	if CivilPage13.build_clinic(self, e):   # G13 B-356: a picked clinic's own orders
+		return
 	var floors: Array = e.get("understrike_floors", [])
 	var index := mini(bunker.floor_index(), floors.size() - 1)
 	var room: Dictionary = floors[index].get("room", {}) if index >= 0 else {}

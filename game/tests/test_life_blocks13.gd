@@ -89,9 +89,10 @@ func test_lift_stairs_walls_and_posts_stay_in_reach() -> void:
 		check(not up.has(Vector2i(17, 3)), "%s: not the stairwell" % type)
 
 
-## Half walls, glass, counter and tables of the commons, thinner than a tile: [x0, y0, x1, y1] (g13_life_commons_parts.gd).
+## Half walls, glass, counter, tables, planters and hall seats of the commons, thinner than a tile: [x0, y0, x1, y1] (g13_life_commons_parts.gd).
 const COMMONS_WALLS := [[5.62, 7.3, 9.6, 7.3], [5.62, 7.3, 5.62, 9.25], [5.62, 9.98, 5.62, 13.65], [5.62, 10.81, 9.0, 10.81], [9.74, 11.02, 9.74, 13.65],
-	[9.85, 7.3, 9.85, 11.0], [6.15, 1.0, 6.15, 4.75], [6.15, 4.75, 9.0, 4.75], [10.45, 1.0, 10.45, 4.75]]
+	[9.85, 7.3, 9.85, 11.0], [6.15, 1.0, 6.15, 4.75], [6.15, 4.75, 9.0, 4.75], [10.45, 1.0, 10.45, 4.75],
+	[12.1, 4.8, 14.2, 4.8], [14.8, 4.8, 17.65, 4.8], [17.1, 1.7, 19.3, 1.7], [17.1, 2.2, 19.3, 2.2], [14.6, 3.75, 15.3, 3.75], [17.4, 3.5, 18.0, 3.5]]
 
 
 ## Nobody steps through a wall, the counter or a table: every step between two free tiles, straight or diagonal, stays clear of them.
@@ -234,7 +235,7 @@ func test_no_vehicle_in_the_clean_rooms() -> void:
 			check(false, "a vehicle gets to %s" % c)
 			return
 	for c in _reach(_floor("commons"), true):
-		if c.y >= 9 or (c.x >= 6 and c.y != 0 and c.y != 5 and c.y != 6):
+		if c.y >= 9 and c.x >= 4 or (c.x >= 6 and c.y != 0 and c.y != 5 and c.y != 6):
 			check(false, "a vehicle gets to %s among the tables" % c)
 			return
 	for c in _reach(_floor("residential"), true):

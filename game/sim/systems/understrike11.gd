@@ -163,6 +163,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if _available_reserve_guards(entrance).is_empty() and _nearby_guards(w, entrance).is_empty():
 			return "Move idle infantry near the entrance or clear the stairs to the reserve."
 		return ""
+	if cmd.type == "understrike_toggle_utility" and cmd.has("work_id"):   # G13 B-356: a clinic wing
+		return SimWorld.Life13.wing_switch_error(w, fid, entrance, cmd)
 	if cmd.type == "understrike_toggle_utility":
 		var room: Dictionary = _floor(entrance, int(cmd.get("floor_id", -1))).get("room", {})
 		var civil: bool = SimWorld.Life13.C3.FLOORS.has(room.get("type", ""))   # G13 civil13: a civil floor switches too
@@ -533,6 +535,9 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		if not nearby.is_empty():
 			SimWorld.Garrison.apply_command(w, {"type": "garrison", "issuer": cmd.issuer,
 				"building_id": id, "unit_ids": nearby})
+		return
+	if cmd.type == "understrike_toggle_utility" and cmd.has("work_id"):   # G13 B-356
+		SimWorld.Life13.wing_switch(w, entrance, cmd)
 		return
 	if cmd.type == "understrike_toggle_utility":
 		var room: Dictionary = _floor(entrance, int(cmd.floor_id)).room

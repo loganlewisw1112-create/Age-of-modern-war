@@ -3229,7 +3229,7 @@
 			10.85,
 			9.85,
 			13.5,
-			10.07,
+			10.2,
 			"washhouse"
 		],
 		[
@@ -3261,7 +3261,50 @@
 			"store"
 		]
 	],
-	"looks": {},
+	"looks": {
+		"build1": {
+			"atlas": "build1_a.png",
+			"bytes": 5044,
+			"ground": "build1.png",
+			"quads": "build1_a.bin"
+		},
+		"build2": {
+			"atlas": "build2_a.png",
+			"bytes": 12772,
+			"ground": "build2.png",
+			"quads": "build2_a.bin"
+		},
+		"build3": {
+			"atlas": "build3_a.png",
+			"bytes": 19612,
+			"ground": "build3.png",
+			"quads": "build3_a.bin"
+		},
+		"damaged": {
+			"atlas": "damaged_a.png",
+			"bytes": 82076,
+			"ground": "damaged.png",
+			"quads": "damaged_a.bin"
+		},
+		"idle": {
+			"atlas": "idle_a.png",
+			"bytes": 24576,
+			"ground": "idle.png",
+			"quads": "idle_a.bin"
+		},
+		"power": {
+			"atlas": "power_a.png",
+			"bytes": 24268,
+			"ground": "power.png",
+			"quads": "power_a.bin"
+		},
+		"work": {
+			"atlas": "work_a.png",
+			"bytes": 90300,
+			"ground": "work.png",
+			"quads": "work_a.bin"
+		}
+	},
 	"origin": [
 		880,
 		300
@@ -3301,18 +3344,10 @@
 		],
 		[
 			4.5,
-			9.8,
+			9.85,
 			2.0,
 			6.5,
-			9.7,
-			"common room"
-		],
-		[
-			4.5,
-			10.05,
-			2.0,
-			6.5,
-			9.7,
+			9.85,
 			"common room"
 		],
 		[
@@ -3320,7 +3355,7 @@
 			10.45,
 			2.0,
 			5.5,
-			10.6,
+			10.45,
 			"common room"
 		],
 		[
@@ -3328,7 +3363,7 @@
 			10.7,
 			2.0,
 			5.5,
-			10.6,
+			10.7,
 			"common room"
 		],
 		[

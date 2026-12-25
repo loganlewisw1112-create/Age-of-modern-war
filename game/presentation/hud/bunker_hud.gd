@@ -90,6 +90,7 @@ func sig() -> String:
 	var gw: SimWorld = hud_world()
 	if gw != null:
 		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else NetworkPage13.floor_sig(gw, entrance(), floor))
+	g13 += CivilPage13.clinic_sig(self)   # G13 B-356
 	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
 		str(int(room.get("remaining_ticks", 0)) > 0), page, String(tool.get("kind", "")) + String(tool.get("template", "")),
 		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above), g13]
@@ -327,6 +328,8 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			hud._insp_counts.add_child(tr)
 			hud._insp_counts.add_child(hud.HT.make_label("%s x%d   " % [String(Content.unit(String(def)).get("name", def)), int(counts[def])], hud.HT.TEXT, 14))
+		return
+	if CivilPage13.inspect_clinic(hud, w, e, floor):   # G13 B-356: a picked clinic's own card
 		return
 	# the floor itself
 	var room: Dictionary = floor.get("room", {})

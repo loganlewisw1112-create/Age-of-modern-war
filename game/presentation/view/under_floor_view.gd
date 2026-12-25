@@ -26,6 +26,7 @@ const Trips13 = preload("res://sim/systems/trips13.gd")
 const FFV = preload("res://presentation/view/full_floor_view13.gd")   # G13 slice 2: full floors drawn from the ART2 manifests
 const Clinic13 = preload("res://presentation/view/clinic_view13.gd")   # G13 slice 3: the clinic wing's own pictures
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
+const Residents13 = preload("res://presentation/view/residents13.gd")   # G13 slice 3 POP-02: the people of a civilian bunker on the open floor
 const ART := "res://assets/art/g11_bunker/"
 
 const W := 20
@@ -108,6 +109,7 @@ var _units: Array = []   # last drawn: [{id, rect (screen), unit}]
 var _t := 0.0
 var _cabin := {"visible": false, "here": false, "z": 0.0}
 var plan_mode := {}        # {kind: corridor | wing | stair, template}: a dig tool is armed
+var picked_work := -1      # G13 B-356: the clinic wing the player clicked (-1: none); its card shows while no unit is selected
 var _plan := {}            # what the armed tool would dig under the cursor (Works.plan + the sim's verdict)
 var _plan_from = null      # corridor drag: the tile the press started on
 var _dig := {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "blueprint": false}
@@ -115,6 +117,7 @@ var _intel := {}           # floor id -> last raider positions seen with sensor 
 var _intel_live := true
 const PORTAL_LABEL_Y := 128.0   # px above the floor: over the chamber's wall top (sprite pivot y -121)
 var _portal13 := PortalView13.new()   # G13: the link portal drawn from its own manifest
+var _residents := Residents13.new()
 var _portals: Array = []              # PortalView13.info() of every portal wing on this floor (empty with G13 off)
 var _portal_anim: Dictionary = {}     # portal id -> {leaf, boom} frames in play
 var _portal_notes: Array = []         # [{cell, text}] a vehicle waiting at the portal and why
@@ -200,6 +203,7 @@ func close() -> void:
 	_plan_from = null
 	_ff_stop(false)
 	FFV.Life.leave()
+	_residents.leave()
 	_face_clear()
 	hide()
 
@@ -538,6 +542,11 @@ func shown_mode() -> String:
 
 
 ## Where parked vehicles stand on the viewed floor (D11): G12's two bays, or the full floor's own points.
+## POP-02: the residents drawn on this floor in the last frame, back to front: [{id, rect}], rect in the same pixels as the mouse position.
+func residents_drawn() -> Array:
+	return _residents.drawn
+
+
 func bay_points() -> Array:
 	return Floor11.bay_points(current_floor())
 
@@ -590,6 +599,7 @@ func _process(delta: float) -> void:
 	_update_plan()
 	_update_dig()
 	_update_portals(delta)
+	_residents.pulse(self, delta, _world_free())
 	_update_cabin()
 	_update_hover()
 	_pump_floor_frames()
@@ -1719,6 +1729,7 @@ func _object_items(floor: Dictionary) -> Array:
 		var key := float(rec[1]) + float(rec[2]) + (fp.x + fp.y) * 0.5
 		items.append([key, _sprite.bind(String(rec[0]), Vector2(float(rec[1]), float(rec[2])), 0.0, dark)])
 	_dig_objects(floor, items, dark)
+	_residents.items(self, floor, items)
 	# units
 	_units.clear()
 	for u in _unit_slots(floor):
@@ -2770,7 +2781,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					cancel_plan()
 				elif attack_armed:
 					attack_armed = false
-				elif not selection.is_empty():
+				elif not selection.is_empty() or picked_work >= 0:
+					picked_work = -1   # G13 B-356
 					selection.clear()
 					selection_changed.emit(selection.duplicate())
 				else:
@@ -2795,6 +2807,7 @@ func _finish_select(at: Vector2, additive: bool) -> void:
 				selection.append(id)
 	else:
 		selection = picked
+	picked_work = Clinic13.pick(self, (at - position) / _scale) if picked.is_empty() and box.size.length() <= 6.0 else -1   # G13 B-356
 	selection_changed.emit(selection.duplicate())
 
 

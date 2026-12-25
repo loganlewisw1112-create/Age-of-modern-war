@@ -129,6 +129,24 @@ static func parts(pic: Dictionary, f: Dictionary, t: float, door: String, rock: 
 	return out
 
 
+## The clinic wing under `at` (a point of the floor view, iso pixels), by its footprint: its work id, -1 for none.
+static func pick(v, at: Vector2) -> int:
+	var c: Vector2 = v.cell_of(at)
+	for work in v.current_floor().get("works", []):
+		if String(work.get("kind", "")) == "wing" and String(work.get("template", "")) == TYPE and Works.rect_of(work).has_point(Vector2i(floori(c.x), floori(c.y))):
+			return int(work.id)
+	return -1
+
+
+## The edge of the picked clinic on the floor.
+static func _outline(ci: CanvasItem, v, work: Dictionary) -> void:
+	var r: Rect2i = Works.rect_of(work)
+	var pts := PackedVector2Array()
+	for c in [r.position, Vector2i(r.end.x, r.position.y), r.end, Vector2i(r.position.x, r.end.y), r.position]:
+		pts.append(v.iso(c.x, c.y))
+	ci.draw_polyline(pts, Color(0.45, 1.0, 0.55, 0.95), 2.0)
+
+
 ## The floor pass: the wings' floors, below every unit. v = the UnderFloorView, ci = its floor layer.
 static func draw_ground(ci: CanvasItem, v, floor: Dictionary, e: Dictionary, t: float) -> void:
 	for work in floor.get("works", []):
@@ -142,6 +160,9 @@ static func draw_ground(ci: CanvasItem, v, floor: Dictionary, e: Dictionary, t: 
 			if part[0] < 0:
 				Life._draw_part(ci, pic, part, Life._tint(floor))
 		ci.draw_set_transform(Vector2.ZERO)
+	for work in floor.get("works", []):
+		if int(work.get("id", -1)) == int(v.picked_work):
+			_outline(ci, v, work)
 
 
 ## The sorted pass of one wing: one item a band, keyed by the middle of the band in the floor's own x + y.
