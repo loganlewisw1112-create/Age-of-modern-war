@@ -1,0 +1,492 @@
+{
+	"anims": {
+		"burning_l1": {
+			"cell": [
+				421,
+				303
+			],
+			"cell@2x": [
+				839,
+				604
+			],
+			"file": "ugv_works_burning_l1.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				210.0,
+				188.0
+			],
+			"pivot@2x": [
+				419.0,
+				375.0
+			]
+		},
+		"burning_l2": {
+			"cell": [
+				421,
+				340
+			],
+			"cell@2x": [
+				839,
+				678
+			],
+			"file": "ugv_works_burning_l2.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				210.0,
+				220.0
+			],
+			"pivot@2x": [
+				419.0,
+				438.0
+			]
+		},
+		"burning_l3": {
+			"cell": [
+				421,
+				340
+			],
+			"cell@2x": [
+				839,
+				678
+			],
+			"file": "ugv_works_burning_l3.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				210.0,
+				220.0
+			],
+			"pivot@2x": [
+				419.0,
+				438.0
+			]
+		},
+		"construct": {
+			"cell": [
+				488,
+				340
+			],
+			"cell@2x": [
+				975,
+				679
+			],
+			"file": "ugv_works_construct.png",
+			"fps": 6,
+			"frames": 8,
+			"loop": false,
+			"pivot": [
+				210.0,
+				188.0
+			],
+			"pivot@2x": [
+				419.0,
+				375.0
+			]
+		},
+		"damaged_l1": {
+			"cell": [
+				421,
+				303
+			],
+			"cell@2x": [
+				839,
+				604
+			],
+			"file": "ugv_works_damaged_l1.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				210.0,
+				188.0
+			],
+			"pivot@2x": [
+				419.0,
+				375.0
+			]
+		},
+		"damaged_l2": {
+			"cell": [
+				421,
+				336
+			],
+			"cell@2x": [
+				839,
+				671
+			],
+			"file": "ugv_works_damaged_l2.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				210.0,
+				216.0
+			],
+			"pivot@2x": [
+				419.0,
+				432.0
+			]
+		},
+		"damaged_l3": {
+			"cell": [
+				421,
+				336
+			],
+			"cell@2x": [
+				839,
+				671
+			],
+			"file": "ugv_works_damaged_l3.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				210.0,
+				216.0
+			],
+			"pivot@2x": [
+				419.0,
+				432.0
+			]
+		},
+		"idle_l1": {
+			"cell": [
+				421,
+				303
+			],
+			"cell@2x": [
+				839,
+				604
+			],
+			"file": "ugv_works_idle_l1.png",
+			"fps": 6,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				210.0,
+				188.0
+			],
+			"pivot@2x": [
+				419.0,
+				375.0
+			]
+		},
+		"idle_l2": {
+			"cell": [
+				421,
+				340
+			],
+			"cell@2x": [
+				839,
+				678
+			],
+			"file": "ugv_works_idle_l2.png",
+			"fps": 6,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				210.0,
+				220.0
+			],
+			"pivot@2x": [
+				419.0,
+				438.0
+			]
+		},
+		"idle_l3": {
+			"cell": [
+				421,
+				340
+			],
+			"cell@2x": [
+				839,
+				678
+			],
+			"file": "ugv_works_idle_l3.png",
+			"fps": 6,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				210.0,
+				220.0
+			],
+			"pivot@2x": [
+				419.0,
+				438.0
+			]
+		},
+		"line1_breaker": {
+			"cell": [
+				249,
+				138
+			],
+			"cell@2x": [
+				495,
+				275
+			],
+			"file": "ugv_works_line1_breaker.png",
+			"fps": 6,
+			"frames": 12,
+			"loop": false,
+			"overlay": true,
+			"pivot": [
+				119.0,
+				53.0
+			],
+			"pivot@2x": [
+				237.0,
+				105.0
+			]
+		},
+		"line1_picket": {
+			"cell": [
+				234,
+				124
+			],
+			"cell@2x": [
+				471,
+				258
+			],
+			"file": "ugv_works_line1_picket.png",
+			"fps": 6,
+			"frames": 12,
+			"loop": false,
+			"overlay": true,
+			"pivot": [
+				119.0,
+				51.0
+			],
+			"pivot@2x": [
+				237.0,
+				101.0
+			]
+		},
+		"line1_skyward": {
+			"cell": [
+				243,
+				133
+			],
+			"cell@2x": [
+				485,
+				265
+			],
+			"file": "ugv_works_line1_skyward.png",
+			"fps": 6,
+			"frames": 12,
+			"loop": false,
+			"overlay": true,
+			"pivot": [
+				119.0,
+				51.0
+			],
+			"pivot@2x": [
+				237.0,
+				101.0
+			]
+		},
+		"line2_breaker": {
+			"cell": [
+				228,
+				130
+			],
+			"cell@2x": [
+				454,
+				261
+			],
+			"file": "ugv_works_line2_breaker.png",
+			"fps": 6,
+			"frames": 12,
+			"loop": false,
+			"overlay": true,
+			"pivot": [
+				65.0,
+				62.0
+			],
+			"pivot@2x": [
+				129.0,
+				125.0
+			]
+		},
+		"line2_picket": {
+			"cell": [
+				216,
+				124
+			],
+			"cell@2x": [
+				430,
+				248
+			],
+			"file": "ugv_works_line2_picket.png",
+			"fps": 6,
+			"frames": 12,
+			"loop": false,
+			"overlay": true,
+			"pivot": [
+				65.0,
+				62.0
+			],
+			"pivot@2x": [
+				129.0,
+				125.0
+			]
+		},
+		"line2_skyward": {
+			"cell": [
+				222,
+				128
+			],
+			"cell@2x": [
+				444,
+				255
+			],
+			"file": "ugv_works_line2_skyward.png",
+			"fps": 6,
+			"frames": 12,
+			"loop": false,
+			"overlay": true,
+			"pivot": [
+				65.0,
+				62.0
+			],
+			"pivot@2x": [
+				129.0,
+				125.0
+			]
+		},
+		"ruin_l1": {
+			"cell": [
+				420,
+				231
+			],
+			"cell@2x": [
+				838,
+				461
+			],
+			"file": "ugv_works_ruin_l1.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				210.0,
+				125.0
+			],
+			"pivot@2x": [
+				419.0,
+				250.0
+			]
+		},
+		"ruin_l2": {
+			"cell": [
+				420,
+				231
+			],
+			"cell@2x": [
+				838,
+				461
+			],
+			"file": "ugv_works_ruin_l2.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				210.0,
+				125.0
+			],
+			"pivot@2x": [
+				419.0,
+				250.0
+			]
+		},
+		"ruin_l3": {
+			"cell": [
+				420,
+				231
+			],
+			"cell@2x": [
+				838,
+				461
+			],
+			"file": "ugv_works_ruin_l3.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				210.0,
+				125.0
+			],
+			"pivot@2x": [
+				419.0,
+				250.0
+			]
+		},
+		"up_l1_l2": {
+			"cell": [
+				421,
+				500
+			],
+			"cell@2x": [
+				839,
+				997
+			],
+			"file": "ugv_works_up_l1_l2.png",
+			"fps": 6,
+			"frames": 10,
+			"loop": false,
+			"pivot": [
+				210.0,
+				379.0
+			],
+			"pivot@2x": [
+				419.0,
+				757.0
+			]
+		},
+		"up_l2_l3": {
+			"cell": [
+				421,
+				500
+			],
+			"cell@2x": [
+				839,
+				997
+			],
+			"file": "ugv_works_up_l2_l3.png",
+			"fps": 6,
+			"frames": 10,
+			"loop": false,
+			"pivot": [
+				210.0,
+				379.0
+			],
+			"pivot@2x": [
+				419.0,
+				757.0
+			]
+		}
+	},
+	"attach": {
+		"a_ugv_bay": "snaps to the +x end; combined footprint 12 x 5"
+	},
+	"footprint_m": [
+		32,
+		20
+	],
+	"footprint_tiles": [
+		8,
+		5
+	],
+	"id": "a_ugv_works",
+	"line_note": "line<n>_<role>: overlay over idle frame 0 of the level the line exists at (line 1: L1+, line 2: L3). Shows the core variant of the role (picket L, skyward M, breaker H) going chassis -> tracks -> payload -> scan -> roll-off through the door; the door opens in the overlay.",
+	"lines": {
+		"1": "built at L1",
+		"2": "built at L3"
+	},
+	"name": "UGV Works",
+	"pivot_is": "footprint centre on the ground (composites loader: 8 x 5, rollout door on the +x short end)",
+	"spec": "docs/g13/ugv/UGV_FLEET_SPEC.md 3a / 5b"
+}

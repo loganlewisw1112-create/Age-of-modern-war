@@ -228,7 +228,7 @@ static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, i
 static func _spawn_cells(w: SimWorld, b: Dictionary, move_class: String, need: int, rally: Vector2) -> Array:
 	var cands := []
 	for margin in [1, 2, 3]:
-		for c in Construction.ring_cells(b.cell, int(b.size), margin):
+		for c in Construction.Foot13.ring(b, margin):
 			if not w.in_bounds(c) or Construction.building_at_cell(w, c):
 				continue
 			if not Movement.is_passable(w, c, move_class):

@@ -69,7 +69,18 @@ static var g5_groups: Array = []   # groups merged this session (tests / playtes
 
 
 static func _merge_g5() -> void:
-	for grp in G5_GROUPS:
+	_merge_groups(G5_GROUPS)
+
+
+## G13 slice 8: adds one more art group later, for a match that needs it (composite13.gd). Existing entries stay.
+static func merge_group(grp: String) -> void:
+	load_all()
+	if not g5_groups.has(grp):
+		_merge_groups([grp])
+
+
+static func _merge_groups(groups: Array) -> void:
+	for grp in groups:
 		var p := "res://assets/art/%s/manifest.json" % grp
 		if not FileAccess.file_exists(p):
 			continue
@@ -1262,6 +1273,9 @@ static func effect_frames(name: String) -> Array:
 	return arr
 
 
+static var icon13 := Callable()   # G13 slice 8: set by composite13.gd open(): definition id -> Image or null
+
+
 static func icon(id: String) -> Texture2D:
 	load_all()
 	var rel = _man.get("icons", {}).get(id)
@@ -1280,6 +1294,10 @@ static func icon(id: String) -> Texture2D:
 	var def := String(units[0]) if not units.is_empty() else id
 	var key := "derived_icon:" + def
 	if _texs.has(key):
+		return _texs[key]
+	var im13 = icon13.call(def) if icon13.is_valid() else null
+	if im13 != null:
+		_texs[key] = _fit_icon(im13)
 		return _texs[key]
 	var spec: Dictionary = _man.get("infantry", {}).get(def, _man.get("vehicles", {}).get(def, {}))
 	var building: Dictionary = _man.get("buildings", {}).get(def, {})

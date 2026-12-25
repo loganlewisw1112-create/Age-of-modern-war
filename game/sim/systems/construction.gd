@@ -9,6 +9,7 @@ const Movement = preload("res://sim/systems/movement.gd")
 const PData = preload("res://sim/systems/progression_data.gd")  # G3b stage/research gating (STG4)
 const Naval = preload("res://sim/systems/naval.gd")  # G5 (NAVAL CR): shore placement
 const SimIndex = preload("res://sim/systems/sim_index.gd")  # G3b scale (PERF5): per-kind lists
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const Subsets = preload("res://sim/systems/unit_subsets.gd")  # G3b scale (PERF5): builder units
 const Companies = preload("res://sim/systems/companies.gd")  # G6 (ARMY6 CR): Company HQ cap (D31)
 const MachineG6 = preload("res://sim/systems/machine_g6.gd")  # G6 (MECH6b CR relay_build_range; preloads sim_index + hot_state only)
@@ -23,7 +24,9 @@ const REFUND_FULL_BELOW := 0.05
 
 # ================================================================ geometry helpers
 ## Distance from a world position to the edge of a square footprint (0 if inside).
-static func footprint_dist(pos: Vector2, cell: Vector2i, size: int) -> float:
+static func footprint_dist(pos: Vector2, cell: Vector2i, size: int, b = null) -> float:
+	if b != null and b.has(Foot13.KEY):   # the building itself, given by a caller that has it: exact for a long footprint
+		return Foot13.dist(pos, b)
 	var dx := maxf(maxf(float(cell.x) - pos.x, pos.x - float(cell.x + size)), 0.0)
 	var dy := maxf(maxf(float(cell.y) - pos.y, pos.y - float(cell.y + size)), 0.0)
 	return Vector2(dx, dy).length()
@@ -46,11 +49,8 @@ static func _occupancy(w: SimWorld) -> Dictionary:
 	for b in SimIndex.of(w, "building"):
 		if not SimIndex.alive(w, b):
 			continue
-		var bc: Vector2i = b.cell
-		var s := int(b.size)
-		for y in range(bc.y, bc.y + s):
-			for x in range(bc.x, bc.x + s):
-				occ[Vector2i(x, y)] = true
+		for t in Foot13.tiles(b):
+			occ[t] = true
 	w.cache["bld_occ"] = {"key": key, "occ": occ}
 	return occ
 
@@ -76,7 +76,7 @@ static func approach_goal(w: SimWorld, e: Dictionary, b: Dictionary) -> Vector2:
 	var mc: String = String(Content.unit(e.def).get("move_class", "foot"))
 	var best := Vector2(b.pos)
 	var best_d := INF
-	for c in ring_cells(b.cell, int(b.size), 1):
+	for c in Foot13.ring(b, 1):
 		if not w.in_bounds(c) or building_at_cell(w, c):
 			continue
 		if not Movement.is_passable(w, c, mc):
@@ -136,6 +136,9 @@ static func placement_error(w: SimWorld, fid: int, def_id: String, origin: Vecto
 	var d := Content.building(def_id)
 	if d.is_empty():
 		return "Unknown building '%s'." % def_id
+	var strike_gate: String = SimWorld.Strike13.gate_place(w, fid, def_id)   # G13 slice 8
+	if strike_gate != "":
+		return strike_gate
 	if d.has("wt7"):  # G7 WTUR7 CR 3637: wall turrets mount only on a facility wall face
 		return WallTurret7.placement_error(w, fid, def_id, origin)
 	var nm := String(d.get("name", def_id))
@@ -160,15 +163,15 @@ static func placement_error(w: SimWorld, fid: int, def_id: String, origin: Vecto
 				break
 		if not ok:
 			return "Requires a completed %s first." % String(Content.building(String(req)).get("name", req))
-	var size := int(d.size)
-	for dy in size:
-		for dx in size:
+	var wh := Foot13.of_def(d)
+	for dy in wh.y:
+		for dx in wh.x:
 			var c := origin + Vector2i(dx, dy)
 			if not w.in_bounds(c):
 				return "Outside the map."
 	if not bool(d.get("shore", false)):  # G5 (NAVAL CR): shore footprints are part water
-		for dy in size:
-			for dx in size:
+		for dy in wh.y:
+			for dx in wh.x:
 				var c := origin + Vector2i(dx, dy)
 				var t := w.terrain_at(c)
 				if not Terrain.buildable(t):
@@ -190,28 +193,26 @@ static func placement_error(w: SimWorld, fid: int, def_id: String, origin: Vecto
 	for b in SimIndex.of(w, "building"):
 		if not SimIndex.alive(w, b):
 			continue
-		var bc: Vector2i = b.cell
-		var bs := int(b.size)
-		if origin.x < bc.x + bs and origin.x + size > bc.x and origin.y < bc.y + bs and origin.y + size > bc.y:
+		if Foot13.overlaps(b, origin, wh):
 			return "Blocked by another building."
 	for r in SimIndex.of(w, "resource"):
 		if not SimIndex.alive(w, r):
 			continue
 		var rc := w.cell_of(r.pos)
-		if rc.x >= origin.x and rc.x < origin.x + size and rc.y >= origin.y and rc.y < origin.y + size:
+		if Rect2i(origin, wh).has_point(rc):
 			return "Blocked by a resource deposit."
 	var fg = w.fog.get(fid)
 	if fg != null:
 		var ex: PackedByteArray = fg.explored
 		var mw := int(w.map.w)
-		for dy in size:
-			for dx in size:
+		for dy in wh.y:
+			for dx in wh.x:
 				var c := origin + Vector2i(dx, dy)
 				if ex[c.y * mw + c.x] == 0:
 					return "That area has not been explored yet."
 	if _field_buildable(def_id, d):
 		return ""   # G6 (MECH6a): fieldworks are dug in the field, no base-range rule
-	var center := Vector2(origin) + Vector2(size, size) * 0.5
+	var center := Vector2(origin) + Vector2(wh) * 0.5
 	var near := false
 	for b in w.buildings_of(fid):
 		if center.distance_to(Vector2(b.pos)) <= MAX_BUILD_RANGE:
@@ -337,7 +338,7 @@ static func _order_builders(w: SimWorld, cmd: Dictionary, building_id: int) -> v
 		e.order = {"type": "build", "building_id": building_id}
 		e.nav_for = -1
 		e.nav_wait = 0
-		if footprint_dist(e.pos, b.cell, int(b.size)) <= BUILD_REACH:
+		if footprint_dist(e.pos, b.cell, int(b.size), b) <= BUILD_REACH:
 			stop_moving(e)
 		else:
 			approach(w, e, b)
@@ -358,7 +359,7 @@ static func build_step(w: SimWorld, e: Dictionary) -> void:
 	if b == null or b.kind != "building" or b.built:
 		make_idle(e)
 		return
-	if footprint_dist(e.pos, b.cell, int(b.size)) <= BUILD_REACH:
+	if footprint_dist(e.pos, b.cell, int(b.size), b) <= BUILD_REACH:
 		if e.moving:
 			stop_moving(e)
 		var bp := float(Content.unit(e.def).get("build_power", 1.0))

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UGV fleet sprite bench</title>
+<meta name="claude:search" content="An animated sprite viewer for a real-time strategy game's tracked drone fleet and its factory buildings. Pick a drone, an animation state and a facing, and the pixel-art sheet plays on a ground tile at any zoom, with team colour and upgrade kit overlays. Factory and garage animations play the same way. A sprite sheet previewer or animation bench.">
+<style>
+/* VOICE: test-range inspection bench - terse, technical, quiet.
+   IDEA: a vehicle proving-ground bay: the sprite stands on its game ground tile under bench lights.
+   PICTURE: the live animated sprite, large, on the olive game ground with the 64x32 tile lattice.
+   COLOUR and TYPE: graphite bench, game olive ground, one cyan accent from the drones' optics; Barlow Condensed + Barlow.
+   LAYOUT: picker rail left, stage right; stacks below 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#e9ebe6,#14171a);--panel:light-dark(#ffffff,#1d2126);--ink:light-dark(#1a1d1f,#e4e7e2);--dim:light-dark(#5d6660,#9aa39c);--line:light-dark(#d3d8d1,#2c3238);--ground:#5c6846;--acc:#18a9c4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600&display=swap">
+</head>
+<body>
+<style>
+.top{padding:18px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+.top h1{font-size:clamp(28px,4vw,40px)}
+.top p{margin:0;color:var(--dim);font-size:15px}
+.tabs{display:flex;gap:6px;padding:0 max(4vw,16px);flex-wrap:wrap}
+.tab{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer}
+.tab[aria-selected=true]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+</style>
+<header class="top"><h1>UGV fleet sprite bench</h1><p>Every sheet of the 9 drones, the UGV Works, the UGV Bay and the effects, played at its game frame rate.</p></header>
+<nav class="tabs" id="tabs"><button class="tab" data-k="units" aria-selected="true">Drones</button><button class="tab" data-k="works">UGV Works</button><button class="tab" data-k="bay">UGV Bay</button><button class="tab" data-k="fx">Effects</button></nav>
+<style>
+.bench{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;padding:14px max(4vw,16px) 32px}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}}
+.rail{display:flex;flex-direction:column;gap:14px}
+.grp h2{font-size:18px;margin-bottom:6px;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--panel);border-radius:6px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04191e}
+.chip:focus-visible,.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.fig{position:relative;min-height:420px;background:var(--ground)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.bar label{display:flex;gap:6px;align-items:center;font-size:15px}
+.bar input[type=range]{width:140px}
+.meta{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+</style>
+<main class="bench">
+<aside class="rail" id="rail"></aside>
+<section class="stage">
+<div class="fig" id="fig"><canvas id="cv"></canvas></div>
+<div class="bar">
+<button class="chip" id="play" aria-pressed="true">Pause</button>
+<label>Frame <input type="range" id="scrub" min="0" max="0" value="0"></label>
+<label>Zoom <input type="range" id="zoom" min="1" max="8" value="4"></label>
+<span class="meta" id="meta"></span>
+<span style="display:flex;gap:6px;align-items:center" id="teams"></span>
+</div>
+</section>
+</main>
+<script>
+{
+const DATA = /*DATA*/null;
+const TEAMS = ["#4f7db0", "#c0392b", "#d9a400", "#3e9b4f", null];
+const S = {k: "units", unit: "a_ugv_l_picket", st: "idle", row: 1, spin: false, ow: false, oa: false, anim: "idle_l1", fr: 0, play: true, zoom: 4, team: TEAMS[0]};
+const imgs = {};
+function img(src) { if (!imgs[src]) { const i = new Image(); i.src = src; imgs[src] = i; } return imgs[src]; }
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), fig = document.getElementById("fig");
+const off = document.createElement("canvas"), oc = off.getContext("2d");
+const ORDER = ["idle", "move", "fire", "fire_aux", "brace", "jam", "launch", "repair", "death", "wreck"];
+const GORDER = ["Idle", "Build and operate", "Assembly line (overlay)", "Damage", "Effects"];
+const ROLES = [["Picket (anti-infantry)", "picket"], ["Skyward (anti-air)", "skyward"], ["Breaker (anti-armor)", "breaker"]];
+function chip(label, on, act, extra = "") { return `<button class="chip" aria-pressed="${on}" data-act="${act}" ${extra}>${label}</button>`; }
+function cur() {
+  if (S.k === "units") { const e = DATA.units[S.unit].states[S.st]; return e; }
+  return DATA.buildings[S.k][S.anim];
+}
+function rail() {
+  const r = document.getElementById("rail");
+  if (S.k === "units") {
+    const u = DATA.units[S.unit];
+    let h = ROLES.map(([t, role]) => `<div class="grp"><h2>${t}</h2><div class="chips">` +
+      ["l", "m", "h"].map(w => { const id = `a_ugv_${w}_${role}`; return chip(DATA.units[id].name.replace(" " + role[0].toUpperCase() + role.slice(1), ""), S.unit === id, "unit", `data-v="${id}"`); }).join("") + `</div></div>`).join("");
+    h += `<div class="grp"><h2>State</h2><div class="chips">` + ORDER.filter(s => u.states[s]).map(s => chip(s.replace("_", " "), S.st === s, "st", `data-v="${s}"`)).join("") + `</div></div>`;
+    const rows = u.states[S.st].rows;
+    h += `<div class="grp"><h2>Facing row</h2><div class="chips">` + rows.map(n => chip(String(n), !S.spin && S.row === n, "row", `data-v="${n}"`)).join("") + (rows.length > 2 ? chip("Spin", S.spin, "spin") : "") + `</div></div>`;
+    if (u.states[S.st].ow) h += `<div class="grp"><h2>Tier-3 kits</h2><div class="chips">${chip("Weapon kit", S.ow, "ow")}${chip("Armor kit", S.oa, "oa")}</div></div>`;
+    r.innerHTML = h;
+  } else {
+    const an = DATA.buildings[S.k];
+    const groups = {};
+    for (const n of Object.keys(an)) { const g = S.k === "fx" ? "Effects" : n.startsWith("line") ? "Assembly line (overlay)" : /burning|damaged|ruin/.test(n) ? "Damage" : /idle/.test(n) ? "Idle" : "Build and operate"; (groups[g] = groups[g] || []).push(n); }
+    r.innerHTML = GORDER.filter(g => groups[g]).map(g => [g, groups[g]]).map(([g, ns]) => `<div class="grp"><h2>${g}</h2><div class="chips">` + ns.map(n => chip(n.replace(/_/g, " "), S.anim === n, "anim", `data-v="${n}"`)).join("") + `</div></div>`).join("");
+  }
+}
+document.getElementById("rail").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === "unit") { S.unit = v; if (!DATA.units[v].states[S.st]) S.st = "idle"; }
+  if (a === "st") { S.st = v; const rows = DATA.units[S.unit].states[v].rows; if (!rows.includes(S.row)) S.row = rows[0]; }
+  if (a === "row") { S.row = +v; S.spin = false; }
+  if (a === "spin") S.spin = !S.spin;
+  if (a === "ow") S.ow = !S.ow;
+  if (a === "oa") S.oa = !S.oa;
+  if (a === "anim") S.anim = v;
+  S.fr = 0; rail(); syncScrub();
+});
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  S.k = b.dataset.k; S.fr = 0;
+  for (const t of document.querySelectorAll(".tab")) t.setAttribute("aria-selected", t === b);
+  if (S.k === "fx") { S.anim = Object.keys(DATA.buildings.fx)[0]; S.zoom = 4; } else if (S.k !== "units") { S.anim = "idle_l1"; S.zoom = 1; } else S.zoom = Math.max(S.zoom, 4);
+  document.getElementById("zoom").value = S.zoom; rail(); syncScrub();
+});
+document.getElementById("teams").innerHTML = TEAMS.map((c, i) => `<button class="sw" title="${c ? "Team colour " + c : "Raw sheet (greyscale team areas)"}" aria-pressed="${i === 0}" data-i="${i}" style="background:${c || "repeating-linear-gradient(45deg,#888 0 4px,#bbb 4px 8px)"}"></button>`).join("");
+document.getElementById("teams").addEventListener("click", e => {
+  const b = e.target.closest(".sw"); if (!b) return;
+  S.team = TEAMS[+b.dataset.i];
+  for (const s of document.querySelectorAll(".sw")) s.setAttribute("aria-pressed", s === b);
+});
+const playB = document.getElementById("play"), scrub = document.getElementById("scrub"), zoomI = document.getElementById("zoom");
+playB.addEventListener("click", () => { S.play = !S.play; playB.textContent = S.play ? "Pause" : "Play"; playB.setAttribute("aria-pressed", S.play); });
+scrub.addEventListener("input", () => { S.fr = +scrub.value; S.play = false; playB.textContent = "Play"; playB.setAttribute("aria-pressed", false); });
+zoomI.addEventListener("input", () => { S.zoom = +zoomI.value; });
+function syncScrub() { scrub.max = cur().frames - 1; scrub.value = S.fr; }
+function rowIndex(e, row) { const i = e.rows ? e.rows.indexOf(row) : 0; return i < 0 ? 0 : i; }
+/* one frame of a sheet (+ team tint by mask, + overlays) drawn with its pivot at (px, py) */
+function drawFrame(e, src, msrc, fr, ri, px, py, z, extra) {
+  const [cw, ch] = e.cell, [pvx, pvy] = e.pivot, I = img(src), Mk = img(msrc);
+  if (!I.complete) return;
+  off.width = cw; off.height = ch; oc.clearRect(0, 0, cw, ch);
+  oc.drawImage(I, fr * cw, ri * ch, cw, ch, 0, 0, cw, ch);
+  if (S.team && Mk.complete) {
+    const t = document.createElement("canvas"); t.width = cw; t.height = ch; const tc = t.getContext("2d");
+    tc.drawImage(Mk, fr * cw, ri * ch, cw, ch, 0, 0, cw, ch); tc.globalCompositeOperation = "source-in"; tc.fillStyle = S.team; tc.fillRect(0, 0, cw, ch);
+    oc.globalCompositeOperation = "color"; oc.drawImage(t, 0, 0); oc.globalCompositeOperation = "source-over";
+  }
+  for (const x of extra || []) { const O = img(x); if (O.complete) oc.drawImage(O, fr * cw, ri * ch, cw, ch, 0, 0, cw, ch); }
+  ctx.drawImage(off, 0, 0, cw, ch, Math.round(px - pvx * z), Math.round(py - pvy * z), cw * z, ch * z);
+}
+function lattice(px, py, z) {
+  ctx.strokeStyle = "rgba(0,0,0,.07)"; ctx.lineWidth = 1;
+  for (let i = -14; i <= 14; i++) for (const s of [1, -1]) {
+    ctx.beginPath(); ctx.moveTo(px + (i * 32 * s - 640) * z, py + (i * 16 - 320 * s) * z); ctx.lineTo(px + (i * 32 * s + 640) * z, py + (i * 16 + 320 * s) * z); ctx.stroke();
+  }
+}
+let last = 0, acc = 0;
+function tick(t) {
+  const W = fig.clientWidth, H = fig.clientHeight, d = devicePixelRatio || 1;
+  if (cv.width !== W * d || cv.height !== H * d) { cv.width = W * d; cv.height = H * d; }
+  ctx.setTransform(d, 0, 0, d, 0, 0); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H);
+  const e = cur(), z = S.zoom, px = W / 2, py = H * (S.k === "units" ? 0.62 : 0.66);
+  if (S.play) { acc += (t - last) / 1000; const step = 1 / Math.max(1, e.fps); while (acc >= step) { acc -= step; S.fr++; if (S.fr >= e.frames) { S.fr = e.loop ? 0 : 0; if (S.k === "units" && S.spin) S.row = (S.row + 1) % 8; } } scrub.value = S.fr; }
+  last = t;
+  lattice(px, py, z);
+  if (S.k === "units") {
+    const ri = rowIndex(e, S.row), extra = [];
+    if (S.ow && e.ow) extra.push(e.ow); if (S.oa && e.oa) extra.push(e.oa);
+    drawFrame(e, e.img, e.mask, Math.min(S.fr, e.frames - 1), ri, px, py, z, extra);
+    document.getElementById("meta").textContent = `${DATA.units[S.unit].name} · ${S.st} · row ${S.row} · frame ${S.fr + 1}/${e.frames} · ${e.fps} fps`;
+  } else {
+    if (e.overlay) { const base = DATA.buildings[S.k][S.anim.startsWith("line2") ? "idle_l3" : "idle_l1"]; drawFrame(base, base.img, base.mask, 0, 0, px, py, z); }
+    drawFrame(e, e.img, e.mask, Math.min(S.fr, e.frames - 1), 0, px, py, z);
+    document.getElementById("meta").textContent = `${S.k === "works" ? "UGV Works" : S.k === "bay" ? "UGV Bay" : "Effect"} · ${S.anim} · frame ${S.fr + 1}/${e.frames} · ${e.fps} fps`;
+  }
+  requestAnimationFrame(tick);
+}
+rail(); syncScrub(); requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

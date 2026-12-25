@@ -520,6 +520,8 @@ static func place_one(w: SimWorld, e: Dictionary, fid: int) -> int:
 	var def := String(e.get("def", ""))
 	if String(e.get("kind", "unit")) == "minefield":
 		return _place_minefield(w, e, fid)
+	if not SimWorld.Strike13.may_own(w, fid, def):
+		return -1   # G13 slice 8: a map or old save cannot give these to another side
 	if String(e.get("kind", "unit")) == "building":
 		var bd := Content.building(def)
 		if bd.is_empty():

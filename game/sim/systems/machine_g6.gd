@@ -41,6 +41,7 @@ extends RefCounted
 ## Do not preload g6_hooks.gd here (cycle). G4bMech / Movement are loaded lazily (load, not preload).
 
 const SimIndex = preload("res://sim/systems/sim_index.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const HotState = preload("res://sim/hot_state.gd")
 const MachineEW7 = preload("res://sim/systems/machine_ew7.gd")  # G7 (CREEP7): hack / EMP hold
 
@@ -399,10 +400,7 @@ static func _spot(w: SimWorld, e: Dictionary, r: float) -> Array:
 			continue
 		if not w.entities.has(int(b.id)):
 			continue   # DET7-2: a destroyed building still in the stale index is no team present (a loaded world never lists it)
-		var o2: Vector2i = b.cell
-		var sz := float(b.size)
-		var q := Vector2(clampf(p.x, float(o2.x), float(o2.x) + sz), clampf(p.y, float(o2.y), float(o2.y) + sz))
-		if p.distance_to(q) <= r:
+		if Foot13.dist(p, b) <= r:
 			out.append(tb)
 	out.sort()
 	return out

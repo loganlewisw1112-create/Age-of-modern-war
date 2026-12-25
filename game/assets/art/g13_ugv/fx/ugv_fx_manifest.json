@@ -1,0 +1,167 @@
+{
+	"fx": {
+		"airburst_40mm": {
+			"cell": [
+				48,
+				44
+			],
+			"cell@2x": [
+				96,
+				88
+			],
+			"file": "ugv_fx_airburst_40mm.png",
+			"fps": 12,
+			"frames": 5,
+			"loop": false,
+			"pivot": [
+				24,
+				34
+			],
+			"pivot@2x": [
+				48,
+				68
+			],
+			"pivot_is": "ground aim point (bursts sit 1-2 m above it)"
+		},
+		"aps_intercept": {
+			"cell": [
+				56,
+				56
+			],
+			"cell@2x": [
+				112,
+				112
+			],
+			"file": "ugv_fx_aps_intercept.png",
+			"fps": 16,
+			"frames": 4,
+			"loop": false,
+			"pivot": [
+				28,
+				28
+			],
+			"pivot@2x": [
+				56,
+				56
+			],
+			"pivot_is": "intercept point (1-2 m off the hull toward the threat; shrapnel cone points +x, rotate to the threat)"
+		},
+		"interceptor_burst": {
+			"cell": [
+				64,
+				64
+			],
+			"cell@2x": [
+				128,
+				128
+			],
+			"file": "ugv_fx_interceptor_burst.png",
+			"fps": 14,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				32,
+				32
+			],
+			"pivot@2x": [
+				64,
+				64
+			],
+			"pivot_is": "burst point in the air"
+		},
+		"interceptor_launch": {
+			"cell": [
+				48,
+				72
+			],
+			"cell@2x": [
+				96,
+				144
+			],
+			"file": "ugv_fx_interceptor_launch.png",
+			"fps": 14,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				14,
+				62
+			],
+			"pivot@2x": [
+				28,
+				124
+			],
+			"pivot_is": "launcher cell mouth (spawn at the pod's muzzle)"
+		},
+		"laser_beam": {
+			"cell": [
+				128,
+				16
+			],
+			"cell@2x": [
+				256,
+				32
+			],
+			"file": "ugv_fx_laser_beam.png",
+			"fps": 16,
+			"frames": 4,
+			"loop": true,
+			"pivot": [
+				0,
+				8
+			],
+			"pivot@2x": [
+				0,
+				16
+			],
+			"pivot_is": "emitter; beam runs +x for 120 px: rotate to the target and scale x to the range"
+		},
+		"loiter_launch": {
+			"cell": [
+				56,
+				80
+			],
+			"cell@2x": [
+				112,
+				160
+			],
+			"file": "ugv_fx_loiter_launch.png",
+			"fps": 12,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				18,
+				70
+			],
+			"pivot@2x": [
+				36,
+				140
+			],
+			"pivot_is": "canister mouth"
+		},
+		"relay_blink": {
+			"cell": [
+				16,
+				26
+			],
+			"cell@2x": [
+				32,
+				52
+			],
+			"file": "ugv_fx_relay_blink.png",
+			"fps": 4,
+			"frames": 4,
+			"loop": true,
+			"pivot": [
+				8,
+				22
+			],
+			"pivot@2x": [
+				16,
+				44
+			],
+			"pivot_is": "ground point of the breadcrumb relay node (dropped at a tunnel exit, spec 4)"
+		}
+	},
+	"group": "g13_ugv",
+	"spec": "docs/g13/ugv/UGV_FLEET_SPEC.md 5d"
+}

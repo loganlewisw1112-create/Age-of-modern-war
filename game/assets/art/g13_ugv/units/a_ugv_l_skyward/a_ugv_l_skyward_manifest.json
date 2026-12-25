@@ -1,0 +1,352 @@
+{
+	"group": "g13_ugv",
+	"hull": "L",
+	"id": "a_ugv_l_skyward",
+	"muzzle": [
+		[
+			1.2,
+			-12.4
+		],
+		[
+			-0.6,
+			-12.2
+		],
+		[
+			-1.2,
+			-12.4
+		],
+		[
+			-1.7,
+			-13.0
+		],
+		[
+			-1.2,
+			-13.6
+		],
+		[
+			0.6,
+			-13.8
+		],
+		[
+			1.2,
+			-13.6
+		],
+		[
+			1.7,
+			-13.0
+		]
+	],
+	"name": "UGV-L Skyward",
+	"overlay_note": "ow = Weapon tier-3 kit, oa = Armor tier-3 kit: draw over the base frame (same cell, same pivot).",
+	"role": "skyward",
+	"row_yaw_deg": [
+		0.0,
+		65.6264806247096,
+		90.0,
+		135.0,
+		180.0,
+		245.62648062471,
+		270.0,
+		315.0
+	],
+	"rows": 8,
+	"scale": "true size, 4 m per 64x32 tile (g7_cn_mesh); hull length L 1.6 m, M 2.4 m, H 3.5 m (owner: smaller than a tank)",
+	"spec": "docs/g13/ugv/UGV_FLEET_SPEC.md 5a",
+	"states": {
+		"brace": {
+			"cell": [
+				28,
+				27
+			],
+			"cell@2x": [
+				52,
+				52
+			],
+			"file": "a_ugv_l_skyward_brace.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				14.0,
+				19.0
+			],
+			"pivot@2x": [
+				26.0,
+				38.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"death": {
+			"cell": [
+				28,
+				26
+			],
+			"cell@2x": [
+				52,
+				48
+			],
+			"file": "a_ugv_l_skyward_death.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				14.0,
+				18.0
+			],
+			"pivot@2x": [
+				26.0,
+				34.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"fire": {
+			"cell": [
+				82,
+				56
+			],
+			"cell@2x": [
+				162,
+				109
+			],
+			"file": "a_ugv_l_skyward_fire.png",
+			"fps": 12,
+			"frames": 4,
+			"loop": false,
+			"overlays": {
+				"oa": "a_ugv_l_skyward_fire_oa.png",
+				"ow": "a_ugv_l_skyward_fire_ow.png"
+			},
+			"pivot": [
+				41.0,
+				48.0
+			],
+			"pivot@2x": [
+				81.0,
+				95.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"idle": {
+			"cell": [
+				28,
+				26
+			],
+			"cell@2x": [
+				52,
+				49
+			],
+			"file": "a_ugv_l_skyward_idle.png",
+			"fps": 4,
+			"frames": 4,
+			"loop": true,
+			"overlays": {
+				"oa": "a_ugv_l_skyward_idle_oa.png",
+				"ow": "a_ugv_l_skyward_idle_ow.png"
+			},
+			"pivot": [
+				14.0,
+				18.0
+			],
+			"pivot@2x": [
+				26.0,
+				35.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"jam": {
+			"cell": [
+				28,
+				26
+			],
+			"cell@2x": [
+				52,
+				49
+			],
+			"file": "a_ugv_l_skyward_jam.png",
+			"fps": 8,
+			"frames": 4,
+			"loop": true,
+			"pivot": [
+				14.0,
+				18.0
+			],
+			"pivot@2x": [
+				26.0,
+				35.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"launch": {
+			"cell": [
+				76,
+				45
+			],
+			"cell@2x": [
+				148,
+				87
+			],
+			"file": "a_ugv_l_skyward_launch.png",
+			"fps": 12,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				38.0,
+				25.0
+			],
+			"pivot@2x": [
+				74.0,
+				48.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"move": {
+			"cell": [
+				28,
+				25
+			],
+			"cell@2x": [
+				52,
+				49
+			],
+			"file": "a_ugv_l_skyward_move.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": true,
+			"overlays": {
+				"oa": "a_ugv_l_skyward_move_oa.png",
+				"ow": "a_ugv_l_skyward_move_ow.png"
+			},
+			"pivot": [
+				14.0,
+				17.0
+			],
+			"pivot@2x": [
+				26.0,
+				35.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"repair": {
+			"cell": [
+				29,
+				25
+			],
+			"cell@2x": [
+				57,
+				48
+			],
+			"file": "a_ugv_l_skyward_repair.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				14.0,
+				17.0
+			],
+			"pivot@2x": [
+				28.0,
+				34.0
+			],
+			"rows": [
+				0,
+				4
+			]
+		},
+		"wreck": {
+			"cell": [
+				28,
+				25
+			],
+			"cell@2x": [
+				52,
+				48
+			],
+			"file": "a_ugv_l_skyward_wreck.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				14.0,
+				17.0
+			],
+			"pivot@2x": [
+				26.0,
+				34.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		}
+	},
+	"team_mask": "white = team colour, sheet pixels there are greyscale"
+}

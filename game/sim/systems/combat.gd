@@ -43,6 +43,7 @@ const Supply = preload("res://sim/systems/supply.gd")
 const NativeCore = preload("res://sim/native_core.gd")
 const Tiers = preload("res://sim/systems/tiers.gd")
 const SimIndex = preload("res://sim/systems/sim_index.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const Inert7 = preload("res://sim/systems/inert7.gd")   # G7 LPPERF7: def-filtered building lists
 const Fortify = preload("res://sim/systems/fortify.gd")
 const Cards8a = preload("res://sim/systems/cards8a.gd")   # G7 CARDS8A (13.9c-48): defence card fire mode / priority
@@ -166,6 +167,9 @@ static func stats(e: Dictionary) -> Dictionary:
 	# (melee / demolition from the ground). Pure content, cached per def like the rest.
 	s["roof"] = e.kind == "building" and bool(d.get("roof_mount", false))
 	s["roof_out"] = e.kind == "unit" and Roof7.class_out(String(s.cls)) and not Roof7.shooter_air(e)
+	if d.has("weapon_salvo"):   # G13 slice 8: twin guns and paired launchers belong to the hull, not the weapon
+		s.salvo = int(d.weapon_salvo)
+		s.salvo_gap = float(d.weapon_salvo_gap)
 	if wd.has("machine_light_mult"):
 		s["ml12"] = float(wd.machine_light_mult)   # pan12: damage x this on light Machine units (Catalog12.vs_machine_light)
 	_stats[key] = s
@@ -186,6 +190,8 @@ static func dist_to(p: Vector2, t: Dictionary) -> float:
 		var o: Vector2i = t.cell
 		var sz := float(t.size)
 		var q := Vector2(clampf(p.x, float(o.x), float(o.x) + sz), clampf(p.y, float(o.y), float(o.y) + sz))
+		if t.has(Foot13.KEY):
+			q = Foot13.nearest(p, t)
 		return p.distance_to(q)
 	var tp: Vector2 = t.pos
 	return p.distance_to(tp)
@@ -510,6 +516,9 @@ static func tick(w: SimWorld) -> void:
 					brs[bj + 1] = float(o.y)
 					brs[bj + 2] = float(o.x) + bsz
 					brs[bj + 3] = float(o.y) + bsz
+					if b.has(Foot13.KEY):
+						brs[bj + 2] = Foot13.rectf(b).end.x
+						brs[bj + 3] = Foot13.rectf(b).end.y
 					bj += 4
 				nores.resize(nidx.size())
 				var nb := brs.size()
@@ -1447,13 +1456,13 @@ static func _eb_grid(w: SimWorld, fid: int, blds: Array, mw: int, mh: int) -> Di
 	for b in blds:
 		if w.is_enemy(fid, int(b.owner)):
 			var o: Vector2i = b.cell
-			var sz := float(b.size)
-			var q := [b, float(o.x), float(o.y), float(o.x) + sz, float(o.y) + sz]
+			var far := Vector2(o) + Vector2(Foot13.of(b))
+			var q := [b, float(o.x), float(o.y), far.x, far.y]
 			n += 1
 			var bx0 := clampi(floori(float(o.x) / EB_CS), 0, gw - 1)
-			var bx1 := clampi(floori((float(o.x) + sz) / EB_CS), 0, gw - 1)
+			var bx1 := clampi(floori(far.x / EB_CS), 0, gw - 1)
 			var by0 := clampi(floori(float(o.y) / EB_CS), 0, gh - 1)
-			var by1 := clampi(floori((float(o.y) + sz) / EB_CS), 0, gh - 1)
+			var by1 := clampi(floori(far.y / EB_CS), 0, gh - 1)
 			for by in range(by0, by1 + 1):
 				for bx in range(bx0, bx1 + 1):
 					var k := by * gw + bx

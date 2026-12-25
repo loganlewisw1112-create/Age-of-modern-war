@@ -1,0 +1,799 @@
+{
+ "_meta": {
+  "slice": "G13 slice 8, UGV fleet (UGV-01 to UGV-03; the Bay row and research are for UGV-04 / UGV-05)",
+  "source": "docs/g13/ugv/UGV_FLEET_SPEC.md v1.3 [D] numbers, all PROVISIONAL (owner decision 29, 2026-12-14)",
+  "note": "Read only by sim/systems/strike13.gd. Speeds are the spec's; the loader multiplies them by rules.g71_speed_mult like every other unit. ammo_max, setup_ticks (brace) and components are first-pass numbers set against a_ugv (ammo 40), a_spaag (ammo 400) and the G4 mortar (setup). timber on a building level = a quarter of its credits, charged while the side uses timber (Timber12); the first build's timber comes from Timber12.cost_of at the same quarter."
+ },
+ "weapons": {
+  "ugv_mg762": {
+   "name": "7.62 mm machine gun",
+   "class": "small_arms",
+   "damage": 9,
+   "range": 8,
+   "cooldown": 0.3,
+   "accuracy": 0.7,
+   "suppress": true,
+   "provisional": true
+  },
+  "ugv_hmg127": {
+   "name": "12.7 mm machine gun",
+   "class": "small_arms",
+   "damage": 12,
+   "range": 10,
+   "cooldown": 0.3,
+   "accuracy": 0.65,
+   "suppress": true,
+   "provisional": true
+  },
+  "ugv_agl40": {
+   "name": "40 mm airburst launcher",
+   "class": "small_arms",
+   "damage": 14,
+   "range": 9,
+   "cooldown": 1.2,
+   "accuracy": 0.6,
+   "splash": 1.0,
+   "infantry_mult": 1.5,
+   "provisional": true
+  },
+  "ugv_cuas_gun": {
+   "name": "Counter-drone gun",
+   "class": "autocannon",
+   "damage": 12,
+   "range": 7,
+   "cooldown": 0.4,
+   "accuracy": 0.75,
+   "anti_air_low": true,
+   "anti_drone": true,
+   "provisional": true
+  },
+  "ugv_interceptor": {
+   "name": "Interceptor missile",
+   "class": "at",
+   "damage": 60,
+   "range": 10,
+   "cooldown": 2.5,
+   "accuracy": 0.85,
+   "guided": true,
+   "air_only": true,
+   "anti_air": true,
+   "anti_air_low": true,
+   "anti_drone": true,
+   "provisional": true
+  },
+  "ugv_lr_sam": {
+   "name": "Long-range missile",
+   "class": "at",
+   "damage": 80,
+   "range": 13,
+   "cooldown": 3.5,
+   "accuracy": 0.85,
+   "guided": true,
+   "air_only": true,
+   "anti_air": true,
+   "anti_air_low": true,
+   "anti_air_high": true,
+   "provisional": true
+  },
+  "ugv_atgm_lt": {
+   "name": "Light guided missile",
+   "class": "at",
+   "damage": 120,
+   "range": 11,
+   "cooldown": 5.0,
+   "accuracy": 0.85,
+   "guided": true,
+   "requires_brace": true,
+   "provisional": true
+  },
+  "ugv_atgm": {
+   "name": "Guided missile",
+   "class": "at",
+   "damage": 130,
+   "range": 12,
+   "cooldown": 5.5,
+   "accuracy": 0.85,
+   "guided": true,
+   "requires_brace": true,
+   "provisional": true
+  },
+  "ugv_ac30": {
+   "name": "30 mm autocannon",
+   "class": "autocannon",
+   "damage": 18,
+   "range": 8,
+   "cooldown": 0.55,
+   "accuracy": 0.72,
+   "anti_air_low": true,
+   "provisional": true
+  }
+ },
+ "units": {
+  "a_ugv_l_picket": {
+   "name": "UGV-L Picket",
+   "faction": "human_a",
+   "stage_min": 8,
+   "role": "ugv_anti_infantry",
+   "armor": "light",
+   "move_class": "vehicle",
+   "hp": 190,
+   "speed": 4.0,
+   "sight": 10,
+   "pop": 1,
+   "radius": 0.25,
+   "weapon": "ugv_mg762",
+   "energy": true,
+   "leaves_wreck": true,
+   "ammo_max": 240,
+   "components": {
+    "mobility": 100,
+    "weapon": 100,
+    "sensors": 100
+   },
+   "robotic": true,
+   "strike13": true,
+   "ugv": {
+    "hull": "l",
+    "role": "picket",
+    "works_level": 1
+   },
+   "provisional": true
+  },
+  "a_ugv_m_picket": {
+   "name": "UGV-M Picket",
+   "faction": "human_a",
+   "stage_min": 8,
+   "role": "ugv_anti_infantry",
+   "armor": "light",
+   "move_class": "vehicle",
+   "hp": 400,
+   "speed": 3.6,
+   "sight": 10,
+   "pop": 1,
+   "radius": 0.4,
+   "weapon": "ugv_hmg127",
+   "energy": true,
+   "leaves_wreck": true,
+   "ammo_max": 300,
+   "components": {
+    "mobility": 100,
+    "weapon": 100,
+    "sensors": 100
+   },
+   "robotic": true,
+   "strike13": true,
+   "ugv": {
+    "hull": "m",
+    "role": "picket",
+    "works_level": 2,
+    "weapon_aux": "ugv_agl40"
+   },
+   "provisional": true
+  },
+  "a_ugv_h_picket": {
+   "name": "UGV-H Picket",
+   "faction": "human_a",
+   "stage_min": 8,
+   "role": "ugv_anti_infantry",
+   "armor": "medium",
+   "move_class": "vehicle",
+   "hp": 640,
+   "speed": 3.2,
+   "sight": 10,
+   "pop": 2,
+   "radius": 0.5,
+   "weapon": "ugv_hmg127",
+   "energy": true,
+   "leaves_wreck": true,
+   "ammo_max": 420,
+   "components": {
+    "mobility": 100,
+    "weapon": 100,
+    "sensors": 100
+   },
+   "robotic": true,
+   "weapon_salvo": 2,
+   "weapon_salvo_gap": 0.05,
+   "strike13": true,
+   "ugv": {
+    "hull": "h",
+    "role": "picket",
+    "works_level": 3,
+    "weapon_aux": "ugv_agl40"
+   },
+   "provisional": true
+  },
+  "a_ugv_l_skyward": {
+   "name": "UGV-L Skyward",
+   "faction": "human_a",
+   "stage_min": 8,
+   "role": "ugv_anti_air",
+   "armor": "light",
+   "move_class": "vehicle",
+   "hp": 180,
+   "speed": 4.0,
+   "sight": 12,
+   "pop": 1,
+   "radius": 0.25,
+   "weapon": "ugv_cuas_gun",
+   "energy": true,
+   "leaves_wreck": true,
+   "ammo_max": 240,
+   "components": {
+    "mobility": 100,
+    "weapon": 100,
+    "sensors": 100
+   },
+   "robotic": true,
+   "strike13": true,
+   "ugv": {
+    "hull": "l",
+    "role": "skyward",
+    "ew_pod": 4,
+    "works_level": 2
+   },
+   "provisional": true
+  },
+  "a_ugv_m_skyward": {
+   "name": "UGV-M Skyward",
+   "faction": "human_a",
+   "stage_min": 8,
+   "role": "ugv_anti_air",
+   "armor": "light",
+   "move_class": "vehicle",
+   "hp": 380,
+   "speed": 3.6,
+   "sight": 12,
+   "pop": 1,
+   "radius": 0.4,
+   "weapon": "ugv_interceptor",
+   "energy": true,
+   "leaves_wreck": true,
+   "ammo_max": 160,
+   "components": {
+    "mobility": 100,
+    "weapon": 100,
+    "sensors": 100
+   },
+   "robotic": true,
+   "strike13": true,
+   "ugv": {
+    "hull": "m",
+    "role": "skyward",
+    "works_level": 1,
+    "weapon_aux": "ugv_cuas_gun"
+   },
+   "provisional": true
+  },
+  "a_ugv_h_skyward": {
+   "name": "UGV-H Skyward",
+   "faction": "human_a",
+   "stage_min": 8,
+   "role": "ugv_anti_air",
+   "armor": "medium",
+   "move_class": "vehicle",
+   "hp": 620,
+   "speed": 3.1,
+   "sight": 16,
+   "pop": 2,
+   "radius": 0.5,
+   "weapon": "ugv_lr_sam",
+   "energy": true,
+   "leaves_wreck": true,
+   "ammo_max": 160,
+   "components": {
+    "mobility": 100,
+    "weapon": 100,
+    "sensors": 100
+   },
+   "robotic": true,
+   "radar": {
+    "radius": 16,
+    "air_only": true
+   },
+   "strike13": true,
+   "ugv": {
+    "hull": "h",
+    "role": "skyward",
+    "works_level": 3,
+    "weapon_aux": "ugv_cuas_gun"
+   },
+   "provisional": true
+  },
+  "a_ugv_l_breaker": {
+   "name": "UGV-L Breaker",
+   "faction": "human_a",
+   "stage_min": 8,
+   "role": "ugv_anti_armor",
+   "armor": "light",
+   "move_class": "vehicle",
+   "hp": 180,
+   "speed": 3.8,
+   "sight": 10,
+   "pop": 1,
+   "radius": 0.25,
+   "weapon": "ugv_atgm_lt",
+   "energy": true,
+   "leaves_wreck": true,
+   "ammo_max": 16,
+   "components": {
+    "mobility": 100,
+    "weapon": 100,
+    "sensors": 100
+   },
+   "robotic": true,
+   "setup_ticks": 30,
+   "strike13": true,
+   "ugv": {
+    "hull": "l",
+    "role": "breaker",
+    "works_level": 2
+   },
+   "provisional": true
+  },
+  "a_ugv_m_breaker": {
+   "name": "UGV-M Breaker",
+   "faction": "human_a",
+   "stage_min": 8,
+   "role": "ugv_anti_armor",
+   "armor": "light",
+   "move_class": "vehicle",
+   "hp": 400,
+   "speed": 3.5,
+   "sight": 10,
+   "pop": 1,
+   "radius": 0.4,
+   "weapon": "ugv_atgm",
+   "energy": true,
+   "leaves_wreck": true,
+   "ammo_max": 120,
+   "components": {
+    "mobility": 100,
+    "weapon": 100,
+    "sensors": 100
+   },
+   "robotic": true,
+   "setup_ticks": 30,
+   "strike13": true,
+   "ugv": {
+    "hull": "m",
+    "role": "breaker",
+    "works_level": 3,
+    "weapon_aux": "ugv_ac30"
+   },
+   "provisional": true
+  },
+  "a_ugv_h_breaker": {
+   "name": "UGV-H Breaker",
+   "faction": "human_a",
+   "stage_min": 8,
+   "role": "ugv_anti_armor",
+   "armor": "medium",
+   "move_class": "vehicle",
+   "hp": 660,
+   "speed": 3.1,
+   "sight": 10,
+   "pop": 2,
+   "radius": 0.5,
+   "weapon": "ugv_atgm",
+   "energy": true,
+   "leaves_wreck": true,
+   "ammo_max": 160,
+   "components": {
+    "mobility": 100,
+    "weapon": 100,
+    "sensors": 100
+   },
+   "robotic": true,
+   "setup_ticks": 30,
+   "weapon_salvo": 2,
+   "weapon_salvo_gap": 0.25,
+   "strike13": true,
+   "ugv": {
+    "hull": "h",
+    "role": "breaker",
+    "works_level": 1,
+    "weapon_aux": "ugv_ac30"
+   },
+   "provisional": true
+  }
+ },
+ "production": {
+  "a_ugv_l_picket": {
+   "name": "UGV-L Picket",
+   "spawns": [
+    "a_ugv_l_picket"
+   ],
+   "facility": "a_ugv_works",
+   "cost": {
+    "credits": 140,
+    "salvage": 55,
+    "ore": 20
+   },
+   "train_time": 11,
+   "faction": "human_a",
+   "stage_min": 8,
+   "works_level": 1,
+   "strike13": true,
+   "provisional": true
+  },
+  "a_ugv_m_picket": {
+   "name": "UGV-M Picket",
+   "spawns": [
+    "a_ugv_m_picket"
+   ],
+   "facility": "a_ugv_works",
+   "cost": {
+    "credits": 260,
+    "salvage": 100,
+    "ore": 50
+   },
+   "train_time": 17,
+   "faction": "human_a",
+   "stage_min": 8,
+   "works_level": 2,
+   "strike13": true,
+   "provisional": true
+  },
+  "a_ugv_h_picket": {
+   "name": "UGV-H Picket",
+   "spawns": [
+    "a_ugv_h_picket"
+   ],
+   "facility": "a_ugv_works",
+   "cost": {
+    "credits": 420,
+    "salvage": 160,
+    "ore": 120
+   },
+   "train_time": 26,
+   "faction": "human_a",
+   "stage_min": 8,
+   "works_level": 3,
+   "strike13": true,
+   "provisional": true
+  },
+  "a_ugv_l_skyward": {
+   "name": "UGV-L Skyward",
+   "spawns": [
+    "a_ugv_l_skyward"
+   ],
+   "facility": "a_ugv_works",
+   "cost": {
+    "credits": 160,
+    "salvage": 65,
+    "ore": 30
+   },
+   "train_time": 12,
+   "faction": "human_a",
+   "stage_min": 8,
+   "works_level": 2,
+   "strike13": true,
+   "provisional": true
+  },
+  "a_ugv_m_skyward": {
+   "name": "UGV-M Skyward",
+   "spawns": [
+    "a_ugv_m_skyward"
+   ],
+   "facility": "a_ugv_works",
+   "cost": {
+    "credits": 300,
+    "salvage": 120,
+    "ore": 70
+   },
+   "train_time": 19,
+   "faction": "human_a",
+   "stage_min": 8,
+   "works_level": 1,
+   "strike13": true,
+   "provisional": true
+  },
+  "a_ugv_h_skyward": {
+   "name": "UGV-H Skyward",
+   "spawns": [
+    "a_ugv_h_skyward"
+   ],
+   "facility": "a_ugv_works",
+   "cost": {
+    "credits": 460,
+    "salvage": 180,
+    "ore": 160
+   },
+   "train_time": 28,
+   "faction": "human_a",
+   "stage_min": 8,
+   "works_level": 3,
+   "strike13": true,
+   "provisional": true
+  },
+  "a_ugv_l_breaker": {
+   "name": "UGV-L Breaker",
+   "spawns": [
+    "a_ugv_l_breaker"
+   ],
+   "facility": "a_ugv_works",
+   "cost": {
+    "credits": 180,
+    "salvage": 65,
+    "ore": 50
+   },
+   "train_time": 13,
+   "faction": "human_a",
+   "stage_min": 8,
+   "works_level": 2,
+   "strike13": true,
+   "provisional": true
+  },
+  "a_ugv_m_breaker": {
+   "name": "UGV-M Breaker",
+   "spawns": [
+    "a_ugv_m_breaker"
+   ],
+   "facility": "a_ugv_works",
+   "cost": {
+    "credits": 320,
+    "salvage": 130,
+    "ore": 100
+   },
+   "train_time": 20,
+   "faction": "human_a",
+   "stage_min": 8,
+   "works_level": 3,
+   "strike13": true,
+   "provisional": true
+  },
+  "a_ugv_h_breaker": {
+   "name": "UGV-H Breaker",
+   "spawns": [
+    "a_ugv_h_breaker"
+   ],
+   "facility": "a_ugv_works",
+   "cost": {
+    "credits": 480,
+    "salvage": 190,
+    "ore": 170
+   },
+   "train_time": 28,
+   "faction": "human_a",
+   "stage_min": 8,
+   "works_level": 1,
+   "strike13": true,
+   "provisional": true
+  }
+ },
+ "buildings": {
+  "a_ugv_works": {
+   "name": "UGV Works",
+   "footprint": [
+    8,
+    5
+   ],
+   "hp": 3200,
+   "armor": "building",
+   "sight": 8,
+   "buildable": true,
+   "requires": [
+    "motor_pool"
+   ],
+   "cost": {
+    "credits": 900,
+    "salvage": 400,
+    "ore": 200
+   },
+   "build_time": 60,
+   "faction": "human_a",
+   "stage_min": 8,
+   "lines": [
+    1,
+    1,
+    2
+   ],
+   "line_speed": [
+    1.0,
+    1.35,
+    1.35
+   ],
+   "levels": {
+    "2": {
+     "cost": {
+      "credits": 600,
+      "salvage": 250,
+      "ore": 150,
+      "timber": 150
+     },
+     "time": 45
+    },
+    "3": {
+     "cost": {
+      "credits": 900,
+      "salvage": 400,
+      "ore": 300,
+      "timber": 225
+     },
+     "time": 60
+    }
+   },
+   "power": -80,
+   "ugv_items": [
+    "a_ugv_l_picket",
+    "a_ugv_m_picket",
+    "a_ugv_h_picket",
+    "a_ugv_l_skyward",
+    "a_ugv_m_skyward",
+    "a_ugv_h_skyward",
+    "a_ugv_l_breaker",
+    "a_ugv_m_breaker",
+    "a_ugv_h_breaker"
+   ],
+   "requires_power": true,
+   "max_target": 20,
+   "queue_max": 5,
+   "strike13": true,
+   "provisional": true
+  },
+  "a_ugv_bay": {
+   "name": "UGV Bay",
+   "footprint": [
+    4,
+    5
+   ],
+   "attach_to": "a_ugv_works",
+   "attach_side": "+x",
+   "max_per_works": 1,
+   "hp": 1800,
+   "armor": "building",
+   "sight": 8,
+   "buildable": false,
+   "requires": [
+    "a_ugv_works"
+   ],
+   "cost": {
+    "credits": 400,
+    "salvage": 180,
+    "ore": 80
+   },
+   "build_time": 30,
+   "faction": "human_a",
+   "stage_min": 8,
+   "slots": {
+    "1": 12,
+    "2": 44
+   },
+   "slot_cost": {
+    "l": 1,
+    "m": 2,
+    "h": 3
+   },
+   "service_arms": {
+    "1": 2,
+    "2": 4
+   },
+   "service": {
+    "auto_return_hp": 0.35,
+    "auto_return_ammo0": true,
+    "swap_s": 8,
+    "repair_hp_s": 20
+   },
+   "levels": {
+    "2": {
+     "cost": {
+      "credits": 500,
+      "salvage": 220,
+      "ore": 120,
+      "timber": 125
+     },
+     "time": 40
+    }
+   },
+   "abilities": {
+    "sortie": {
+     "level": 1
+    },
+    "rearm_repair": {
+     "level": 1
+    },
+    "ramp_launch": {
+     "level": 2,
+     "speed_mult": 1.6,
+     "duration_s": 6
+    },
+    "tunnel_deploy": {
+     "level": 2,
+     "requires_any": [
+      "a_understrike_entrance",
+      "a_fob"
+     ],
+     "max_range_tiles": 60,
+     "transit_s": "20 + distance/3",
+     "breadcrumb_relay": {
+      "radius": 8,
+      "duration_s": 90
+     }
+    }
+   },
+   "eject_on_destroyed_hp": 0.5,
+   "power": -20,
+   "slots_ground": 12,
+   "deck": {
+    "level": 2,
+    "bays": 32,
+    "classes": [
+     "l"
+    ],
+    "bay_m": [
+     1.5,
+     1.8
+    ],
+    "aisle_m": 2.4,
+    "columns": [
+     5,
+     7,
+     9,
+     11
+    ]
+   },
+   "lift": {
+    "level": 2,
+    "car_m": [
+     3.5,
+     3.4
+    ],
+    "turntable_m": 3.2,
+    "per_trip": {
+     "l": 2,
+     "m": 1,
+     "h": 0
+    },
+    "trip_s": 6,
+    "door_clear_m": [
+     2.7,
+     2.6
+    ],
+    "_d": "trip_s is a [D] default (spec 4a)"
+   },
+   "_note": "Not buildable until UGV-04 wires it.",
+   "strike13": true,
+   "provisional": true
+  }
+ },
+ "rules": {
+  "link": {
+   "sources": {
+    "a_ugv_works": [
+     18,
+     18,
+     18
+    ],
+    "a_ugv_bay": [
+     18,
+     24
+    ],
+    "comms_tower": [
+     14
+    ],
+    "a_command_vehicle": [
+     10
+    ]
+   },
+   "relay_node": 8,
+   "blocked_mult": 0.6,
+   "jam": {
+    "window_ticks": 100,
+    "chance_pct": 30,
+    "drop_min_ticks": 40,
+    "drop_max_ticks": 120
+   },
+   "auto": {
+    "accuracy_mult": 0.6,
+    "home_after_ticks": 200
+   }
+  },
+  "swarm": {
+   "radius": 5,
+   "accuracy": 0.05,
+   "sight": 1,
+   "cap": 3
+  }
+ }
+}

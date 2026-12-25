@@ -24,6 +24,7 @@ const Vanta7 = preload("res://sim/systems/vanta7.gd")  # G7 AIRV7 CR 4527 (prelo
 const Sentinels7 = preload("res://sim/systems/sentinels7.gd")  # G7 SENT7 CR 3681 (lazy loads only)
 const WallWalk7 = preload("res://sim/systems/wallwalk7.gd")  # G7 WALL7 CR 3392 (preloads elevation only)
 const Catalog12 = preload("res://sim/systems/catalog12.gd")  # G12 catalog units: Paladin front wall (preloads g4b_mech only)
+const Ugv13 = preload("res://sim/systems/ugv13.gd")  # G13 slice 8 drones (no preload back into combat)
 const Apc7 = preload("res://sim/systems/apc7.gd")  # G7 CNSIM7 CR: APC dome / APS / panels (no preloads, no cycle)
 
 
@@ -38,7 +39,7 @@ static func damage_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictiona
 ## Shooter-side accuracy factor for src firing at t.
 static func accuracy_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictionary) -> float:
 	return Companies.cohesion_acc(w, src) * Loadouts.acc_mult(w, src) \
-		* Callins.designated_mult(w, src, t) * Auras.acc_mult(w, src) * Airdef.acc_mult(w, src, s, t)
+		* Callins.designated_mult(w, src, t) * Auras.acc_mult(w, src) * Airdef.acc_mult(w, src, s, t) * Ugv13.acc_mult(w, src)
 
 
 ## Weapon range factor for src (acquisition and fire, GDScript and native paths).
@@ -56,7 +57,7 @@ static func sight_bonus(w: SimWorld, e: Dictionary) -> float:
 	if (active(w) & G6_SIGHT) == 0:
 		return 0.0
 	var b := Elevation.sight_bonus(w, e) if w.map.has("height") else 0.0
-	return b + Callins.sight_bonus(w, e) + WallWalk7.sight_bonus(w, e)
+	return b + Callins.sight_bonus(w, e) + WallWalk7.sight_bonus(w, e) + Ugv13.sight_bonus(w, e)
 
 
 ## True when a shot from src at t (resolving at `at`) is lost: a CIWS shoots down a shell / rocket, or a jam field
@@ -116,7 +117,7 @@ static func active(w: SimWorld) -> int:
 		m |= G6_RANGE
 	if WallWalk7.any(w):   # G7 WALL7: soldiers on the facility wall top get range / sight
 		m |= G6_RANGE | G6_SIGHT
-	if not (ss.get("callins", {}).get("aerostats", {}) as Dictionary).is_empty():
+	if not (ss.get("callins", {}).get("aerostats", {}) as Dictionary).is_empty() or Ugv13.swarms(w):
 		m |= G6_SIGHT
 	var eng := not (ss.get("engineering", {}).get("active", []) as Array).is_empty()
 	if eng or int(ss.get("sonar", {}).get("n_sub", 0)) > 0:
