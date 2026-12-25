@@ -141,6 +141,7 @@ const FACE_TRAIL_MAX := 64    # trail points at most (A-code-10 F5; the distance
 const FF_BUDGET_USEC := 2000   # B-080: main-thread time a frame gives to starting floor-frame rebuilds (finished ones are always installed)
 const FF_RUNNING := 8          # rebuilds on the worker pool at once (a floor's vehicles turning together finish in about two frames)
 const FF_QUEUE := 96           # rebuilds waiting; a picture wanted now goes first, prefetch is dropped when full
+var _tags: Array = []          # B-339: screen boxes of the floor tags drawn this frame, so no tag is drawn over another
 var _ff_queue: Array = []      # [[texture, view scale]] waiting
 var _ff_running: Array = []    # _ff_job dicts on the worker pool (never changed once the task starts)
 var _ff_tasks: Dictionary = {}   # B-083: job id -> WorkerThreadPool task id; main thread only, the worker never sees it
@@ -189,6 +190,7 @@ func open(match_view, player_fid: int, bunker_id: int, index: int) -> void:
 	ArtCatalog.prefetch_units(Floor11.bunker_units(entrance()))   # B-095: the hi-def sheets of every vehicle and unit here decode on the worker pool
 	_load_art()
 	_face_clear()
+	_scaffold_at = []
 	floor_index = -1
 	set_floor(index)
 	show()
@@ -558,7 +560,7 @@ func _home_cell(floor: Dictionary, unit: Dictionary) -> Vector2:
 	if floor.get("room", {}).has("full13"):
 		return FullFloor13.bay_spot(floor, unit)
 	var pts := Floor11.bay_points(floor)
-	return pts[0] if not pts.is_empty() else Floor11.LIFT_LANDING
+	return pts[0] if not pts.is_empty() else Floor11.lift_at(floor)
 
 
 ## The Back Rooms frame (s2 section 4): one fixed frame of the hall and every back room of the type, the same 0.25 scale steps, no pan or zoom.
@@ -600,6 +602,7 @@ func _process(delta: float) -> void:
 	_update_dig()
 	_update_portals(delta)
 	_residents.pulse(self, delta, _world_free())
+	_update_scaffold(delta)
 	_update_cabin()
 	_update_hover()
 	_pump_floor_frames()
@@ -607,6 +610,19 @@ func _process(delta: float) -> void:
 	_floor_layer.queue_redraw()
 	_glows.queue_redraw()
 	_labels.queue_redraw()
+
+
+## B-346: how much of the Workshop's bay 4 scaffold stands (FFV._draw_layer). It starts to go when the vehicle starts for the bay and comes back once the
+## vehicle has left it; a floor just opened shows it as it is.
+var _scaffold := 1.0
+var _scaffold_at: Array = []   # [bunker, floor id] it was last shown for
+
+func _update_scaffold(delta: float) -> void:
+	var floor := current_floor()
+	var goal := 1.0 if FFV.scaffold_stands(floor, entrance()) else 0.0
+	var at := [entrance_id, int(floor.get("id", -1))]
+	_scaffold = goal if at != _scaffold_at else move_toward(_scaffold, goal, delta / FFV.SCAFFOLD_TIME)
+	_scaffold_at = at
 
 
 # ---------------------------------------------------------------- G13 link portal
@@ -1518,7 +1534,7 @@ func _draw_floor(floor: Dictionary) -> void:
 			if t != null:
 				_ci.draw_texture(t, iso(x, y) - Vector2(32, 0), dark)
 	if FFV.uses(floor, shown_mode()):   # G13: the approved ground (walls, lift pit, stairs, loops, shadows) over the G12 tiles
-		FFV.draw_ground(_ci, floor, shown_mode(), world(), entrance(), _t, Color(1, 1, 1) if not floor.has("occupied_by") else dark)
+		FFV.draw_ground(_ci, floor, shown_mode(), world(), entrance(), _t, Color(1, 1, 1) if not floor.has("occupied_by") else dark, _scaffold)
 	# dug rock: passages a shade darker than rooms
 	var open: Dictionary = _dig.open
 	for c in open:
@@ -1668,7 +1684,7 @@ func _object_items(floor: Dictionary) -> Array:
 	if not ff and not (_hides_x(0, 0) and _hides_y(0, 0)):   # both walls beside the corner are cut away: no lone pillar
 		items.append([-2.0, _sprite.bind("wall_corner", Vector2.ZERO, 0.0, dark)])
 	var tunnel := floor.has("surface_exit")
-	for x in (0 if ff else W):   # B-337: the picture has the hall's walls
+	for x in (0 if ff else W):   # B-337: the picture has the hall's walls, with the approved gates to the back rooms in them
 		if tunnel and x >= TUNNEL_X and x < TUNNEL_X + 3:
 			continue
 		if _dig.doors.has(Vector2i(x, -1)) and _dig.open.has(Vector2i(x, -1)):
@@ -1722,7 +1738,7 @@ func _object_items(floor: Dictionary) -> Array:
 	if not room.is_empty():
 		layout_key = "_building" if int(room.get("remaining_ticks", 0)) > 0 or room.has("up13") else String(room.type)   # G13: an upgrade without approved stage art stands as G12's building site
 	if ff:
-		items.append_array(FFV.prop_items(self, floor, shown_mode(), world(), entrance(), _t, Color.WHITE))
+		items.append_array(FFV.prop_items(self, floor, shown_mode(), world(), entrance(), _t, Color.WHITE, _scaffold))
 		layout_key = ""
 	for rec in LAYOUTS.get(layout_key, []):
 		var fp: Vector2 = FP.get(String(rec[0]), Vector2.ONE)
@@ -2030,7 +2046,7 @@ static func _ff_keep(job: Dictionary) -> void:
 		return
 	var out := {"texture": job.tex, "size": job.size}
 	if job.res.image != null:
-		out = {"texture": ImageTexture.create_from_image(job.res.image), "size": job.res.out_size}
+		out = {"texture": ImageTexture.create_from_image(job.res.image), "size": job.res.out_size, "solid": _solid(job.res.image)}
 	while _hd_floor.size() >= FF_CACHE:
 		_hd_floor.erase(_hd_floor.keys()[0])
 	_hd_floor[job.key] = out
@@ -2233,14 +2249,14 @@ func floor_pictures(spr: Dictionary, anchor: Vector2, live := false) -> Dictiona
 	if pending:
 		ff = _ff_stand_in(tex)
 	var sz: Vector2 = ff.size
-	var out := {"texture": ff.texture, "at": _on_grid(anchor + (Vector2(-off.x - sz.x, off.y) if flip else off)), "size": sz, "flip": flip}
+	var out := {"texture": ff.texture, "at": _on_grid(anchor + (Vector2(-off.x - sz.x, off.y) if flip else off)), "size": sz, "flip": flip, "solid": ff.get("solid")}
 	var s12 = spr.get("spin")
 	if s12 is Dictionary and (s12 as Dictionary).get("texture") != null:
 		var fs := _ff_live(s12.texture, _scale) if live else floor_frame(s12.texture, _scale)
 		if fs.is_empty():
 			pending = true
 			fs = _ff_stand_in(s12.texture)
-		out["spin"] = {"texture": fs.texture, "at": _on_grid(anchor + (s12.get("offset", Vector2.ZERO) as Vector2)), "size": fs.size, "flip": false}
+		out["spin"] = {"texture": fs.texture, "at": _on_grid(anchor + (s12.get("offset", Vector2.ZERO) as Vector2)), "size": fs.size, "flip": false, "solid": fs.get("solid")}
 	if pending:
 		out["pending"] = true
 	return out
@@ -2316,6 +2332,8 @@ func _draw_unit(slot: Dictionary) -> void:
 		draw_texture(ring, anchor - ring.get_size() * 0.5, Color(1, 1, 1, 1.0 if sel else 0.55))
 	var off: Vector2 = spr.get("offset", Vector2.ZERO)
 	var mod := Color(1, 0.86, 0.86) if hostile else Color.WHITE
+	var shown: Array = [pics]   # B-347: the pictures a click on it can hit
+	_deck_pic = {}
 	if bool(slot.get("ghost", false)):
 		mod = Color(1, 0.8, 0.8, 0.4)   # last known position, not a live contact
 	if not rdrive.is_empty():
@@ -2328,6 +2346,8 @@ func _draw_unit(slot: Dictionary) -> void:
 		if pics.has("spin"):
 			_draw_in_ring(pics.spin.texture, pics.spin.at, false, mod, rdrive, pics.spin.size)
 		_draw_passenger13(slot, pics, mod, rdrive)   # B-334: its load goes through the ring with it
+		if rpic != null:
+			shown[0] = {"texture": rpic, "at": pics.at, "size": pics.size, "flip": false}
 		_draw_fires13(slot, pics, rdeck, mod, rdrive)
 		if not cut_only:
 			return
@@ -2337,10 +2357,15 @@ func _draw_unit(slot: Dictionary) -> void:
 			_blit(pics, mod)
 		else:   # A53: the whole carrier frame (kneeling, pallets, strapped goods) replaces the standing body
 			FFV.draw_state(self, deck, ArtCatalog.facing_index(float(slot.facing)), pics.at, (pics.size as Vector2).x / float(FFV.carrier_entry().get("fw", 185)), mod)
+			shown[0] = {"texture": FFV.state_pic(deck, ArtCatalog.facing_index(float(slot.facing))), "at": pics.at, "size": pics.size, "flip": false}
 		if pics.has("spin"):
 			_blit(pics.spin, mod)
 		_draw_passenger13(slot, pics, mod)
 		_draw_fires13(slot, pics, deck, mod)
+	if pics.has("spin"):
+		shown.append(pics.spin)
+	if not _deck_pic.is_empty():
+		shown.append(_deck_pic)
 	if hostile:
 		return
 	var hp := float(u.get("hp", 1)) / maxf(1.0, float(u.get("max_hp", 1)))
@@ -2352,7 +2377,10 @@ func _draw_unit(slot: Dictionary) -> void:
 	var rect := Rect2(anchor + off, tex.get_size())
 	if bool(slot.get("static", false)):
 		return   # not one of this floor's units: nothing to select
-	_units.append({"id": int(u.id), "rect": Rect2(position + rect.position * _scale, rect.size * _scale), "unit": u})
+	var rec := {"id": int(u.id), "rect": Rect2(position + rect.position * _scale, rect.size * _scale), "unit": u, "pics": shown}
+	if not rdrive.is_empty():
+		rec["ring"] = rdrive
+	_units.append(rec)
 
 
 ## A53 (B-144): the carrier frame for a goods carrier's deck, read only from the sim's fields (Trips13.portal_view for the kneel, the unit's cargo
@@ -2430,6 +2458,7 @@ func _draw_passenger13(slot: Dictionary, pics: Dictionary, mod: Color, ring := {
 					var pieces := _ring_cut(origin, pics.size, ring)
 					_line_in_ring(c0, c1, Color(0.16, 0.17, 0.18), 2.0, pieces)
 					_line_in_ring(c0 + Vector2(0, -1), c1 + Vector2(0, -1), Color(0.55, 0.57, 0.6), 1.0, pieces)
+	_deck_pic = ptex
 
 
 # ---------------------------------------------------------------- lights (additive child)
@@ -2475,14 +2504,32 @@ func _label(p: Vector2, text: String, col: Color, size: int, bold := true, cente
 
 
 ## B-293: a floor tag that never covers a vehicle. The text's box is tested against the vehicles drawn this frame (_units, screen space); it slides up or
-## down the free floor in small steps and is left out when nowhere near is clear. Units under the tag are always hulls (a crew figure is narrower).
+## down the free floor in small steps, then further off and to the sides (B-339). Units under the tag are always hulls (a crew figure is narrower).
 func _label_clear(p: Vector2, text: String, col: Color, size: int, bold := true, center := false) -> Vector2:
 	var f: Font = UiKit.font(bold)
 	var wd := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var at := clear_label_spot(p, wd, size, center, _units, _scale)
+	var at := clear_label_spot(p, wd, size, center, _units, _scale, _tags)
+	if not at.is_finite():
+		at = wide_label_spot(p, wd, size, center, _units, _scale, _tags, content_rect)
 	if at.is_finite():
+		_tags.append(label_box(at, wd, size, center))
 		_label(at, text, col, size, bold, center)
 	return at
+
+
+## B-339: a tag that is always drawn (stairs, works, the build line): it steps clear of the tags drawn before it, and stays where it is when nothing near is.
+func _tag(p: Vector2, text: String, col: Color, size: int, bold := true, center := false) -> void:
+	var wd := UiKit.font(bold).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var at := clear_label_spot(p, wd, size, center, [], _scale, _tags)
+	if not at.is_finite():
+		at = p
+	_tags.append(label_box(at, wd, size, center))
+	_label(at, text, col, size, bold, center)
+
+
+## The screen box a tag of width `wd` covers when it is drawn at `at`.
+static func label_box(at: Vector2, wd: float, size: int, center: bool) -> Rect2:
+	return Rect2(at.x - (wd * 0.5 if center else 0.0) - 2.0, at.y - float(size), wd + 4.0, float(size) + 5.0)
 
 
 ## B-302: a second tag under a first one that may have moved: never higher than 15 px below it (`first` is Vector2.INF when it was left out).
@@ -2491,14 +2538,29 @@ static func tag_below(p: Vector2, first: Vector2) -> Vector2:
 
 
 ## B-293/B-302: where a tag of width `wd` can stand: `p` itself, else the nearest step up or down the free floor that clears every drawn hull;
-## Vector2.INF when nowhere near is clear (the tag is left out rather than drawn over a vehicle).
-static func clear_label_spot(p: Vector2, wd: float, size: int, center: bool, units: Array, view_scale: float) -> Vector2:
+## Vector2.INF when nowhere near is clear (the tag is left out rather than drawn over a vehicle). B-339: `tags` = the boxes of the tags drawn before it.
+static func clear_label_spot(p: Vector2, wd: float, size: int, center: bool, units: Array, view_scale: float, tags: Array = []) -> Vector2:
 	for step in [0, 1, -1, 2, -2, 3, -3]:
 		var at := p + Vector2(0.0, 16.0 * float(step))
-		var box := Rect2(at.x - (wd * 0.5 if center else 0.0) - 2.0, at.y - float(size), wd + 4.0, float(size) + 5.0)
-		if not label_hits_vehicle(box, units, view_scale):
+		var box := label_box(at, wd, size, center)
+		if not label_hits_vehicle(box, units, view_scale) and not tags.any(func(t): return (t as Rect2).intersects(box)):
 			return at
 	return Vector2.INF
+
+
+## B-339: a tag may move, not disappear: the nearest spot further up, down or beside `p` that clears every hull and tag and lies inside `area` (the screen
+## between the top bar and the bottom panel). Vector2.INF only when the whole neighbourhood is taken.
+static func wide_label_spot(p: Vector2, wd: float, size: int, center: bool, units: Array, view_scale: float, tags: Array, area: Rect2) -> Vector2:
+	var best := Vector2.INF
+	for row in range(-8, 9):
+		for col in range(-8, 9):
+			var at := p + Vector2(32.0 * float(col), 16.0 * float(row))
+			if best.is_finite() and p.distance_squared_to(at) >= p.distance_squared_to(best):
+				continue
+			var box := label_box(at, wd, size, center)
+			if area.encloses(box) and not label_hits_vehicle(box, units, view_scale) and not tags.any(func(t): return (t as Rect2).intersects(box)):
+				best = at
+	return best
 
 
 ## True when a screen box overlaps a drawn hull (a unit picture wider than 30 view px; `units` as _draw_unit stores them: {rect in screen px}).
@@ -2512,6 +2574,7 @@ static func label_hits_vehicle(box: Rect2, units: Array, view_scale: float) -> b
 
 func _draw_labels() -> void:
 	var floor := current_floor()
+	_tags.clear()
 	if floor.is_empty() or not visible:
 		return
 	var e := entrance()
@@ -2530,7 +2593,7 @@ func _draw_labels() -> void:
 	var lift_at := _label_clear(to_screen(Vector2(LIFT.position.x + 2.0, LIFT.position.y + 4.7)), lift_text, TEXT, 13, true, true)   # B-302: never over a cabin rider
 	var sink := deepening(floor)
 	if not sink.is_empty():   # G12: the next floor being dug
-		_label(to_screen(Vector2(SINK.position.x - 1.2, SINK.get_center().y), 34.0), "DIGGING B%d  ·  %d%%" % [int(sink.depth), int(round(float(sink.done) * 100.0))], AMBER, 13, true, true)
+		_tag(to_screen(Vector2(SINK.position.x - 1.2, SINK.get_center().y), 34.0), "DIGGING B%d  ·  %d%%" % [int(sink.depth), int(round(float(sink.done) * 100.0))], AMBER, 13, true, true)
 	var up := "SURFACE" if floor_index == 0 else "B%d" % floor_index
 	var below := "B%d" % (floor_index + 2) if floor_index + 1 < floors().size() else "none"
 	var fallen := floor.has("blockage")
@@ -2539,10 +2602,10 @@ func _draw_labels() -> void:
 	if floor_index > 0 and floors()[floor_index - 1].has("blockage"):
 		up = "COLLAPSED"
 		fallen = true
-	_label(to_screen(Vector2(STAIRS.position.x + 1.0, STAIRS.position.y + 3.7)), "STAIRS  up %s  ·  down %s" % [up, below], RED if fallen else TEXT, 12, true, true)
+	_tag(to_screen(Vector2(STAIRS.position.x + 1.0, STAIRS.position.y + 3.7)), "STAIRS  up %s  ·  down %s" % [up, below], RED if fallen else TEXT, 12, true, true)
 	if floor.get("blockage", {}).has("clearing"):
 		var done := 1.0 - float(floor.blockage.clearing) / Works.REOPEN_TICKS
-		_label(to_screen(Vector2(STAIRS.position.x + 1.0, STAIRS.position.y + 4.5)), "CLEARING THE STAIRS  %d%%" % int(done * 100.0), AMBER, 12, true, true)
+		_tag(to_screen(Vector2(STAIRS.position.x + 1.0, STAIRS.position.y + 4.5)), "CLEARING THE STAIRS  %d%%" % int(done * 100.0), AMBER, 12, true, true)
 	# the rear stairwell: down from the floor that built it, up from the floor below
 	var rear_parts: Array = []
 	var rear_left := 0
@@ -2557,7 +2620,7 @@ func _draw_labels() -> void:
 		if rear_left > 0:
 			rtext = "BUILDING REAR STAIRS  %d%%" % int(100.0 * (1.0 - float(rear_left) / Floor11.STAIR_TICKS))
 		# below the foot of a rising flight, so the label does not sit on its steps
-		_label(to_screen(Vector2(REAR.position.x + 1.0, REAR.position.y + (4.5 if floor.has("rear_up") else 3.7))), rtext, AMBER if rear_left > 0 else TEXT, 12, true, true)
+		_tag(to_screen(Vector2(REAR.position.x + 1.0, REAR.position.y + (4.5 if floor.has("rear_up") else 3.7))), rtext, AMBER if rear_left > 0 else TEXT, 12, true, true)
 	if e.has("understrike_transfer") or not e.get("understrike_transfer_queue", []).is_empty():
 		_label_clear(tag_below(to_screen(Vector2(LIFT.position.x + 2.5, LIFT.position.y + 5.5)), lift_at), "vehicles in transit", AMBER, 12, true, true)
 	if attack_armed:
@@ -2569,7 +2632,7 @@ func _draw_labels() -> void:
 			_label_clear(to_screen(bays[i] + Vector2(1.2, 1.9)), "BAY %d" % (i + 1), TEXT if i < vehicles.size() else DIM, 12, true, true)
 	var centre := to_screen(Vector2(ROOM.position.x + ROOM.size.x * 0.5, ROOM.position.y + ROOM.size.y * 0.5), 46.0)
 	if room.is_empty():
-		_label(centre, "Build a module from the command card", TEXT, 14, true, true)
+		_tag(centre, "Build a module from the command card", TEXT, 14, true, true)
 	elif int(room.get("remaining_ticks", 0)) > 0:
 		var p := 1.0 - float(room.remaining_ticks) / float(room.get("total13", Understrike11.ROOM_BUILD_TICKS))
 		var bw := 180.0
@@ -2577,7 +2640,7 @@ func _draw_labels() -> void:
 		_labels.draw_rect(Rect2(bp - Vector2(1, 1), Vector2(bw + 2, 8)), Color(0, 0, 0, 0.8))
 		_labels.draw_rect(Rect2(bp, Vector2(bw * p, 6)), AMBER)
 		var paused := w != null and not Understrike11.bunker_has_power(w, e)
-		_label(centre, "CONSTRUCTION PAUSED  ·  no power" if paused else "BUILDING %s  %d%%" % [name, int(p * 100.0)], AMBER, 14, true, true)
+		_tag(centre, "CONSTRUCTION PAUSED  ·  no power" if paused else "BUILDING %s  %d%%" % [name, int(p * 100.0)], AMBER, 14, true, true)
 	var banner := ""
 	var bcol := RED
 	if floor.has("occupied_by"):
@@ -2604,7 +2667,7 @@ func _draw_labels() -> void:
 	if Floor11.locked(floor):
 		var sealed := Floor11.sealed_units(e, floor).size()
 		var ltext := "LOCKDOWN  ·  blast doors sealed" + ("  ·  %d of your units inside" % sealed if sealed > 0 else "")
-		_label(to_screen(Vector2(ROOM.position.x + 6.5, ROOM.position.y + 0.2), 62.0), ltext, RED if floor.has("raid") or floor.has("occupied_by") else AMBER, 13, true, true)
+		_tag(to_screen(Vector2(ROOM.position.x + 6.5, ROOM.position.y + 0.2), 62.0), ltext, RED if floor.has("raid") or floor.has("occupied_by") else AMBER, 13, true, true)
 	if (floor.has("raid") or floor.has("occupied_by")) and not _intel_live:
 		_label(Vector2(content_rect.get_center().x, content_rect.position.y + 78.0), "NO SENSOR COVERAGE  ·  last known contacts", AMBER, 12, true, true)
 	_draw_work_labels(floor)
@@ -2656,12 +2719,12 @@ func _draw_work_labels(floor: Dictionary) -> void:
 		var lift := 16.0 if kind in ["corridor", "gallery"] else 34.0
 		if kind == "wing" and String(work.template) == "portal":
 			lift = PORTAL_LABEL_Y + (24.0 if String(_portal_of(work).get("label", "")) != "" else 0.0)   # above the chamber's wall top, clear of the machine, the ring and the rubble
-		_label(to_screen(at, lift), title, col, 12, true, true)
+		_tag(to_screen(at, lift), title, col, 12, true, true)
 	for i in _portals:   # G13: bore progress, or why the link is shut
 		if String(i.label) != "":
-			_label(to_screen((i.origin as Vector2) + Vector2(2.5, 0.2), PORTAL_LABEL_Y), String(i.label), i.color, 13, true, true)
+			_tag(to_screen((i.origin as Vector2) + Vector2(2.5, 0.2), PORTAL_LABEL_Y), String(i.label), i.color, 13, true, true)
 	for n in _portal_notes:
-		_label(to_screen(n.cell as Vector2, PORTAL_LABEL_Y + 48.0), String(n.text), RED, 12, true, true)
+		_tag(to_screen(n.cell as Vector2, PORTAL_LABEL_Y + 48.0), String(n.text), RED, 12, true, true)
 	if plan_mode.is_empty():
 		return
 	var kind2 := String(plan_mode.kind)
@@ -2684,11 +2747,97 @@ func _update_hover() -> void:
 	if not content_rect.has_point(m):
 		hover_area = ""
 		return
-	for i in range(_units.size() - 1, -1, -1):
-		if (_units[i].rect as Rect2).has_point(m):
-			hover_id = int(_units[i].id)
-			break
+	hover_id = _unit_at(m)
 	hover_area = _area_at(cell_of((m - position) / _scale))
+
+
+# ---------------------------------------------------------------- the unit under the pointer (B-347)
+## A picture's cell is mostly empty (the carrier's is 185 x 148 px) and the bays of a full floor are close, so a cell says little about who stands there.
+## In a G13 match a click, the hover and a drag box take the unit whose drawn pixels are there, the front one first. G13 off: the last drawn cell, as in G12.
+const PICK_MARGIN := 6.0        # screen px beside a unit's pixels that still take it (the nearest one) when no unit's own pixels are there
+var _deck_pic := {}             # the picture of the vehicle on the deck of the carrier just drawn (_draw_passenger13), {} without one
+static var _solids: Dictionary = {}   # texture -> BitMap of its solid pixels, for the pictures that are drawn without a rebuild
+
+
+## The unit under the screen point `m`, -1 for none.
+func _unit_at(m: Vector2) -> int:
+	var by_pixel := PortalView13.on(world())
+	var close: Array = []
+	for i in range(_units.size() - 1, -1, -1):
+		var rec: Dictionary = _units[i]
+		if not by_pixel:
+			if (rec.rect as Rect2).has_point(m):
+				return int(rec.id)
+		elif (rec.rect as Rect2).grow(PICK_MARGIN).has_point(m):
+			if _shows_at(rec, m):
+				return int(rec.id)
+			close.append(rec)
+	if close.is_empty():
+		return -1
+	for ring in [2.0, 4.0, PICK_MARGIN]:
+		for k in 8:
+			var at := m + Vector2.from_angle(k * PI * 0.25) * float(ring)
+			for rec in close:
+				if _shows_at(rec, at):
+					return int(rec.id)
+	return -1
+
+
+## True when a solid pixel of the unit (its body, the vehicle on its deck, its rotor) is drawn at the screen point `m`; what a tunnel mouth cuts off is not.
+func _shows_at(rec: Dictionary, m: Vector2) -> bool:
+	if not rec.has("pics"):
+		return (rec.rect as Rect2).has_point(m)
+	var p := (m - position) / _scale
+	for pic in rec.pics:
+		if (pic as Dictionary).is_empty() or not Rect2(pic.at, pic.size).has_point(p):
+			continue
+		var solid := _solid_of(pic)
+		if solid != null:
+			var uv: Vector2 = (p - (pic.at as Vector2)) / (pic.size as Vector2)
+			if bool(pic.flip):
+				uv.x = 1.0 - uv.x
+			var size := solid.get_size()
+			if not solid.get_bitv(Vector2i(uv * Vector2(size)).clamp(Vector2i.ZERO, size - Vector2i.ONE)):
+				continue
+		if not rec.has("ring") or _ring_cut(pic.at, pic.size, rec.ring).any(func(pc): return Geometry2D.is_point_in_polygon(p, pc.pts)):
+			return true
+	return false
+
+
+## True when a solid pixel of the unit is drawn inside the screen box.
+func _shows_in(rec: Dictionary, box: Rect2) -> bool:
+	if not box.intersects(rec.rect):
+		return false
+	if box.encloses(rec.rect) or not PortalView13.on(world()):
+		return true
+	var part := box.intersection(rec.rect)
+	for y in range(floori(part.position.y), ceili(part.end.y)):
+		for x in range(floori(part.position.x), ceili(part.end.x)):
+			if _shows_at(rec, Vector2(x, y) + Vector2(0.5, 0.5)):
+				return true
+	return false
+
+
+## Which pixels of a drawn picture are solid: a rebuilt frame brings it along (_ff_keep), any other texture is read once. null: no pixels to read.
+static func _solid_of(pic: Dictionary) -> BitMap:
+	if pic.get("solid") != null:
+		return pic.solid
+	var tex: Texture2D = pic.texture
+	if not _solids.has(tex):
+		if _solids.size() >= 64:
+			_solids.clear()
+		_solids[tex] = _solid(tex.get_image())
+	return _solids[tex]
+
+
+static func _solid(img: Image) -> BitMap:
+	if img == null or img.is_empty():
+		return null
+	if img.is_compressed():
+		img.decompress()
+	var out := BitMap.new()
+	out.create_from_image_alpha(img, 0.5)
+	return out
 
 
 func _area_at(c: Vector2) -> String:
@@ -2797,7 +2946,7 @@ func _finish_select(at: Vector2, additive: bool) -> void:
 	var box := Rect2(_drag_from as Vector2, at - (_drag_from as Vector2)).abs()
 	if box.size.length() > 6.0:
 		for rec in _units:
-			if box.intersects(rec.rect):
+			if _shows_in(rec, box):
 				picked.append(int(rec.id))
 	elif hover_id >= 0:
 		picked.append(hover_id)

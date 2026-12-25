@@ -1,0 +1,1375 @@
+{
+ "_meta": {
+  "what": "Blight handoff shot lists: sets -> [min frames, kind]. Same schema as the G14 Machine shotlists.json."
+ },
+ "gnasher": {
+  "name": "Gnasher",
+  "size_m": 3.2,
+  "brief": "Weak-tier horde Fungal Horror: lopes in packs, lunges and bites, tears chunks.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "lope": [
+    8,
+    "move"
+   ],
+   "bite": [
+    6,
+    "attack"
+   ],
+   "maul": [
+    6,
+    "attack"
+   ],
+   "cower": [
+    4,
+    "defense"
+   ],
+   "pounce": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "shelfback": {
+  "name": "Shelfback",
+  "size_m": 4.0,
+  "brief": "Mid-tier frontline Fungal Horror: a headless, plated brute that knuckle-walks on club arms, smashes infantry, dents light armour, sheds plates as it soaks hits, and pins light vehicles.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "plod": [
+    8,
+    "move"
+   ],
+   "smash": [
+    6,
+    "attack"
+   ],
+   "hammer": [
+    6,
+    "attack"
+   ],
+   "shed": [
+    6,
+    "defense"
+   ],
+   "pin": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "blister": {
+  "name": "Blister",
+  "size_m": 3.0,
+  "brief": "Weak-tier spore-bomb Fungal Horror: a waddling see-through sac that leaks an infecting haze, spurts spores when punctured, and bursts into a big spore cloud on death or on command.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "waddle": [
+    8,
+    "move"
+   ],
+   "leak": [
+    6,
+    "attack"
+   ],
+   "puncture": [
+    4,
+    "defense"
+   ],
+   "detonate": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "melter": {
+  "name": "Melter",
+  "size_m": 5.0,
+  "brief": "Elite-tier anti-tank Fungal Horror: a crusted digestion chamber on six spiked legs that hoses digestive slurry through a lamprey funnel, dissolving armour and crews.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "crawl": [
+    8,
+    "move"
+   ],
+   "spray": [
+    8,
+    "attack"
+   ],
+   "brace": [
+    4,
+    "defense"
+   ],
+   "splash": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "broodcap": {
+  "name": "Broodcap",
+  "size_m": 9.0,
+  "brief": "Elite-tier carrier Fungal Horror, bigger than a tank: a giant mushroom cap on a forest of root-legs, its gills heavy with half-grown Gnashers in sacs. Tramples, and drops a Gnasher pack on command.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "stride": [
+    8,
+    "move"
+   ],
+   "trample": [
+    6,
+    "attack"
+   ],
+   "hunker": [
+    4,
+    "defense"
+   ],
+   "drop_brood": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "howler": {
+  "name": "Howler",
+  "size_m": 3.0,
+  "brief": "Mid-tier terror and detection Fungal Horror: a cluster of hollow toothed organ-pipes on a skirt of root-tendrils. Its shriek panics infantry and ruins their aim; Listen bends the pipes to the ground to find hidden units.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "creep": [
+    8,
+    "move"
+   ],
+   "shriek": [
+    6,
+    "attack"
+   ],
+   "huddle": [
+    4,
+    "defense"
+   ],
+   "listen": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "dragger": {
+  "name": "Dragger",
+  "size_m": 3.0,
+  "brief": "Weak-tier worker Fungal Horror: a fast-oozing slime-mould mass of root-tendrils that builds Nests and hauls bodies, carcasses, logs and the wounded back to them. A weak tendril lash; avoids fights.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "ooze": [
+    8,
+    "move"
+   ],
+   "lash": [
+    6,
+    "attack"
+   ],
+   "spread": [
+    4,
+    "defense"
+   ],
+   "haul": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "mawroot": {
+  "name": "Maw Root",
+  "size_m": 3.0,
+  "brief": "Mid-tier ambusher Fungal Horror: a hidden mound that erupts into a car-sized ring of tooth petals under soldiers or animals and drags them below. Relocates by burrowing.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "tunnel": [
+    8,
+    "move"
+   ],
+   "erupt": [
+    8,
+    "attack"
+   ],
+   "hide": [
+    4,
+    "defense"
+   ],
+   "burrow": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "strangler": {
+  "name": "Strangler",
+  "size_m": 3.0,
+  "brief": "Weak-tier snare Fungal Horror: a fungal stalk on root legs crowned with sticky coiled cords. Fires cords at range, snares a soldier, reels him in and wraps him to infect him; Reel yanks soldiers out of cover.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "snare": [
+    8,
+    "attack"
+   ],
+   "recoil": [
+    4,
+    "defense"
+   ],
+   "reel": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "gnawroot": {
+  "name": "Gnawroot",
+  "size_m": 4.0,
+  "brief": "Elite-tier siege Fungal Horror: a black-crusted trunk split by molten fissures. Roots itself, sends roots under buildings, walls and bunker floors, and spears soldiers with roots from below; Undermine collapses the building it eats.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "shuffle": [
+    8,
+    "move"
+   ],
+   "gnaw": [
+    8,
+    "attack"
+   ],
+   "impale": [
+    6,
+    "attack"
+   ],
+   "dig_in": [
+    4,
+    "defense"
+   ],
+   "undermine": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "stinghound": {
+  "name": "Stinghound",
+  "size_m": 2.6,
+  "brief": "Weak-tier pack War-bug: a lean wasp-waisted hunter that runs in packs, flares its stub wings to charge, and stings; the spores make victims stagger and begin to turn.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "run": [
+    8,
+    "move"
+   ],
+   "sting": [
+    6,
+    "attack"
+   ],
+   "rear": [
+    4,
+    "defense"
+   ],
+   "leap": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "retcher": {
+  "name": "Retcher",
+  "size_m": 2.2,
+  "brief": "Weak-tier ranged War-bug: a squat bloated bug with a split jaw and an acid crop bulging in its throat; vomits acid in an arc that strips the skin off infantry; its crop ruptures in an acid splash when it dies.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "skitter": [
+    8,
+    "move"
+   ],
+   "spit": [
+    8,
+    "attack"
+   ],
+   "hunker": [
+    4,
+    "defense"
+   ],
+   "spew": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "rupture": {
+  "name": "Rupture",
+  "size_m": 2.2,
+  "brief": "Weak-tier suicide War-bug: a skittering bug swollen with pressurised acid and bone shrapnel, its shell stretched to splitting; sprints into a squad and bursts, shredding everyone around it.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "skitter": [
+    8,
+    "move"
+   ],
+   "burst": [
+    6,
+    "attack"
+   ],
+   "hunch": [
+    4,
+    "defense"
+   ],
+   "chain_burst": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "flenser": {
+  "name": "Flenser",
+  "size_m": 3.0,
+  "brief": "Mid-tier mantis War-bug with serrated raptorial arms and a human ribcage fused into its thorax; stalks slowly, strikes too fast to see, grabs a soldier and flays him. Ambush Stance: crouched, arms cocked.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "stalk": [
+    8,
+    "move"
+   ],
+   "strike": [
+    6,
+    "attack"
+   ],
+   "guard": [
+    4,
+    "defense"
+   ],
+   "ambush": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "stinger": {
+  "name": "Stinger",
+  "size_m": 4.0,
+  "brief": "Mid-tier scorpion War-bug: armoured, with crushing pincers and a spore-bulb sting; pins a soldier in its pincers and stings him. Fast Turn: the sting makes victims turn within seconds.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "scuttle": [
+    8,
+    "move"
+   ],
+   "pinch": [
+    6,
+    "attack"
+   ],
+   "brace": [
+    4,
+    "defense"
+   ],
+   "sting": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "mourner": {
+  "name": "Mourner",
+  "size_m": 3.0,
+  "brief": "Mid-tier terror War-bug: a hunched bug whose carapace is a crust of fused human faces, mouths open and moaning, walking on legs that end in human hands; claws, and a moaning aura (Dirge) that breaks morale.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "crawl": [
+    8,
+    "move"
+   ],
+   "claw": [
+    6,
+    "attack"
+   ],
+   "huddle": [
+    4,
+    "defense"
+   ],
+   "dirge": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "pitlurker": {
+  "name": "Pitlurker",
+  "size_m": 3.6,
+  "brief": "Mid-tier ambusher War-bug: a trapdoor-spider bug that waits in a pit under a lid of earth; bursts out, drags a soldier under, and the lid shuts over the hole. Dig In: makes a new pit.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "ambush": [
+    8,
+    "attack"
+   ],
+   "hide": [
+    4,
+    "defense"
+   ],
+   "dig_in": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "sunderer": {
+  "name": "Sunderer",
+  "size_m": 5.5,
+  "brief": "Elite-tier anti-vehicle War-bug: a stag beetle with huge serrated saw mandibles, black chitin and molten veins; clamps a vehicle and saws it in half, crew included. Shear: cuts through a wall or gate.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "crawl": [
+    8,
+    "move"
+   ],
+   "saw": [
+    8,
+    "attack"
+   ],
+   "hunker": [
+    4,
+    "defense"
+   ],
+   "shear": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "weaver": {
+  "name": "Weaver",
+  "size_m": 9.0,
+  "brief": "Elite-tier web-layer War-bug: a giant black spider-bug with molten veins, spinning sticky fungal webs; webs whole squads and cocoons them for the Nests. Web Field: covers an area in webs that trap infantry and light vehicles.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "stalk": [
+    8,
+    "move"
+   ],
+   "web": [
+    8,
+    "attack"
+   ],
+   "rear": [
+    4,
+    "defense"
+   ],
+   "web_field": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "cleaver": {
+  "name": "Cleaver",
+  "size_m": 3.0,
+  "brief": "Weak-tier main battle line War-bug: horse-sized, six legs with two huge scythe forelimbs and spore stalks along its spine; skitters fast, climbs walls and rubble; scythes cut soldiers in half and pry open light vehicles.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "skitter": [
+    8,
+    "move"
+   ],
+   "slash": [
+    6,
+    "attack"
+   ],
+   "pry": [
+    6,
+    "attack"
+   ],
+   "guard": [
+    4,
+    "defense"
+   ],
+   "frenzy": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "quiller": {
+  "name": "Quiller",
+  "size_m": 2.6,
+  "brief": "Weak-tier ranged anti-infantry War-bug: a squat bug with a fan of hollow spines on its back; plants its legs to fire volleys of barbed spines that pin soldiers and carry spores; fires one last wild volley when it dies.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "trundle": [
+    8,
+    "move"
+   ],
+   "volley": [
+    8,
+    "attack"
+   ],
+   "curl": [
+    4,
+    "defense"
+   ],
+   "pin_down": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "gorer": {
+  "name": "Gorer",
+  "size_m": 5.0,
+  "brief": "Mid-tier charger War-bug: car-sized rhino-beetle with a forward-curving horn of fused chitin; slow to start, then a fast straight-line charge that scatters infantry, flips light vehicles and gores whatever it hits.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "trot": [
+    8,
+    "move"
+   ],
+   "gore": [
+    6,
+    "attack"
+   ],
+   "toss": [
+    6,
+    "attack"
+   ],
+   "brace": [
+    4,
+    "defense"
+   ],
+   "charge": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "lobber": {
+  "name": "Lobber",
+  "size_m": 4.5,
+  "brief": "Mid-tier artillery War-bug: car-sized, a swollen abdomen raised like a mortar tube on four thick legs; lobs acid-and-spore sacs in high arcs at long range; the splash burns and infects. Barrage: a rolling salvo.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "lob": [
+    8,
+    "attack"
+   ],
+   "brace": [
+    4,
+    "defense"
+   ],
+   "barrage": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "flakmaw": {
+  "name": "Flakmaw",
+  "size_m": 3.0,
+  "brief": "Mid-tier anti-air War-bug: horse-sized, a wide throat on its back pointing at the sky like a gun mouth, ringed by fungal gills; spits bursts of hardened spore-shrapnel that shred aircraft and drones; useless against ground units.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "walk": [
+    8,
+    "move"
+   ],
+   "flak": [
+    8,
+    "attack"
+   ],
+   "hunker": [
+    4,
+    "defense"
+   ],
+   "flak_screen": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "delver": {
+  "name": "Delver",
+  "size_m": 4.0,
+  "brief": "Mid-tier tunneler War-bug: car-sized armoured digging bug with shovel forelimbs; digs fast underground, slow on the surface. Tunnel Raid: carries a squad underground and bursts up through bunker floors and walls.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "crawl": [
+    8,
+    "move"
+   ],
+   "tunnel": [
+    8,
+    "move"
+   ],
+   "dig": [
+    6,
+    "attack"
+   ],
+   "burrow": [
+    4,
+    "defense"
+   ],
+   "tunnel_raid": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "crusher": {
+  "name": "Crusher",
+  "size_m": 9.0,
+  "brief": "Elite-tier heavy assault War-bug, bigger than a tank: a massive low black-chitin beetle with molten veins and a battering-ram head; walks through walls, rams buildings and tanks, crushes vehicles under its forelegs. Breach.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "march": [
+    8,
+    "move"
+   ],
+   "ram": [
+    8,
+    "attack"
+   ],
+   "stomp": [
+    8,
+    "attack"
+   ],
+   "brace": [
+    4,
+    "defense"
+   ],
+   "breach": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "sower": {
+  "name": "Sower",
+  "size_m": 11.0,
+  "brief": "Elite-tier strategic launcher War-bug: a giant black centipede-bug with molten veins and a row of pod-launching vents along its spine; very slow; roots its many legs down to fire. Seed Pod: a pod lands among the enemy and cracks into a new Nest.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "crawl": [
+    8,
+    "move"
+   ],
+   "launch": [
+    8,
+    "attack"
+   ],
+   "root": [
+    4,
+    "defense"
+   ],
+   "seed_pod": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "brooder": {
+  "name": "Brooder",
+  "size_m": 5.0,
+  "brief": "Mid-tier egg-layer War-bug: a long bug dragging a swollen egg-sac abdomen with pods ripening under the skin; slow, avoids fights. Lay Pods: plants pods inside a Brain's radius that hatch units.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "crawl": [
+    8,
+    "move"
+   ],
+   "bite": [
+    6,
+    "attack"
+   ],
+   "curl": [
+    4,
+    "defense"
+   ],
+   "lay_pods": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "lasher": {
+  "name": "Lasher",
+  "size_m": 2.6,
+  "brief": "Elite-tier Lasher: a writhing knot of black tentacle-limbs around a hard core, too fast to read, with molten veins flickering through the tentacles; shreds infantry. Pounce: leaps onto a target from range.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "skitter": [
+    8,
+    "move"
+   ],
+   "shred": [
+    6,
+    "attack"
+   ],
+   "coil": [
+    4,
+    "defense"
+   ],
+   "pounce": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "alpha": {
+  "name": "Alpha",
+  "size_m": 4.5,
+  "brief": "Elite-tier Lasher leader: a big core in a knot of hooked tentacles; impales soldiers and hoists them. Pack Hunt: rears and lifts its hooks to call the Lashers around it into a coordinated hunt.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "stalk": [
+    8,
+    "move"
+   ],
+   "impale": [
+    6,
+    "attack"
+   ],
+   "coil": [
+    4,
+    "defense"
+   ],
+   "pack_hunt": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "thresher": {
+  "name": "Thresher",
+  "size_m": 3.6,
+  "brief": "Elite-tier Lasher whose tentacles carry bone blades; sweeps through a squad and cuts it down. Spin: whirls its bladed tentacles into a spinning disc that shreds everything around it.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "skitter": [
+    8,
+    "move"
+   ],
+   "sweep": [
+    6,
+    "attack"
+   ],
+   "coil": [
+    4,
+    "defense"
+   ],
+   "spin": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "vaulter": {
+  "name": "Vaulter",
+  "size_m": 2.6,
+  "brief": "Elite-tier Lasher on two thick spring-coiled hind tentacles: bounds across the field and drops onto a target, hooking it down. Vault: a long spring leap over walls and obstacles.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "bound": [
+    8,
+    "move"
+   ],
+   "drop": [
+    6,
+    "attack"
+   ],
+   "coil": [
+    4,
+    "defense"
+   ],
+   "vault": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "hatchripper": {
+  "name": "Hatchripper",
+  "size_m": 2.8,
+  "brief": "Elite-tier Lasher with drill-tipped tentacles; bores through soldiers. Crew Kill: climbs onto a light vehicle and drills down through the hatch, killing the crew and leaving the vehicle intact.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "skitter": [
+    8,
+    "move"
+   ],
+   "drill": [
+    6,
+    "attack"
+   ],
+   "coil": [
+    4,
+    "defense"
+   ],
+   "crew_kill": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "hush": {
+  "name": "Hush",
+  "size_m": 2.6,
+  "brief": "Elite-tier Lasher ambusher: a quiet knot that strikes from stillness. Play Dead: winds its tentacles round its core into a dead-looking ball, its glow gone dim, and waits for someone to come close.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "creep": [
+    8,
+    "move"
+   ],
+   "strike": [
+    6,
+    "attack"
+   ],
+   "coil": [
+    4,
+    "defense"
+   ],
+   "play_dead": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "swarmer": {
+  "name": "Swarmer",
+  "size_m": 1.6,
+  "brief": "Weak-tier Flyer: a fast winged bug that comes in clouds; dives onto soldiers and bites. Latch: clings to a soldier (or a drone) and eats into it.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "fly": [
+    8,
+    "move"
+   ],
+   "dive": [
+    6,
+    "attack"
+   ],
+   "evade": [
+    4,
+    "defense"
+   ],
+   "latch": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "snatcher": {
+  "name": "Snatcher",
+  "size_m": 3.0,
+  "brief": "Mid-tier Flyer: a big winged bug with hooked grasping forelegs; snatches a soldier off the ground and carries him up. Drop: lets go from height.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "fly": [
+    8,
+    "move"
+   ],
+   "grab": [
+    6,
+    "attack"
+   ],
+   "evade": [
+    4,
+    "defense"
+   ],
+   "drop": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "broodwing": {
+  "name": "Broodwing",
+  "size_m": 9.0,
+  "brief": "Elite-tier Flyer: a huge flying beetle with a belly cradle of chitin ribs; swoops to snap up soldiers. Air Drop: carries a pack of half-grown Gnashers in its cradle and drops them behind enemy lines.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "fly": [
+    8,
+    "move"
+   ],
+   "dive": [
+    6,
+    "attack"
+   ],
+   "shield": [
+    4,
+    "defense"
+   ],
+   "air_drop": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "drifter": {
+  "name": "Drifter",
+  "size_m": 2.2,
+  "brief": "Weak-tier Flyer: a floating spore gas-bag trailing tendrils; drifts over a squad and bursts, raining infecting spores. Wind Drift: rises and rides the wind over obstacles.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "drift": [
+    8,
+    "move"
+   ],
+   "descend": [
+    6,
+    "attack"
+   ],
+   "shrink": [
+    4,
+    "defense"
+   ],
+   "wind_drift": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "dangler": {
+  "name": "Dangler",
+  "size_m": 12.0,
+  "brief": "Elite-tier Flyer: a huge floating squid-like monstrosity with a crusted mantle, glowing eyes, a ring of hooked sucker arms round a toothed beak, feeding tentacles and an acid siphon. Drops onto squads and vehicles to crush them, slaps, squeezes until they burst, and feeds its beak. Overwatch: sees a huge area; its arms catch drones.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "drift": [
+    8,
+    "move"
+   ],
+   "crush": [
+    8,
+    "attack"
+   ],
+   "slap": [
+    6,
+    "attack"
+   ],
+   "squeeze": [
+    8,
+    "attack"
+   ],
+   "feed": [
+    8,
+    "attack"
+   ],
+   "tuck": [
+    4,
+    "defense"
+   ],
+   "overwatch": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "behemoth": {
+  "name": "Behemoth",
+  "size_m": 16.0,
+  "brief": "Titan: a colossal beetle with tusks, fungus forests growing in its shell cracks and living mortar-mouths on its back; gores tanks, barrages squads with acid sacs and tramples them. Quake: rears up and slams the ground, caving in bunkers.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "march": [
+    8,
+    "move"
+   ],
+   "gore": [
+    6,
+    "attack"
+   ],
+   "barrage": [
+    8,
+    "attack"
+   ],
+   "trample": [
+    6,
+    "attack"
+   ],
+   "brace": [
+    4,
+    "defense"
+   ],
+   "quake": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "maelstrom": {
+  "name": "Maelstrom",
+  "size_m": 19.0,
+  "brief": "Titan: a towering whirlwind of tentacles around a huge core; sweeps up whole squads, lifts tanks into the air and tears buildings apart. Frenzy: spins into a storm that flattens everything around it.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "surge": [
+    8,
+    "move"
+   ],
+   "sweep": [
+    6,
+    "attack"
+   ],
+   "lift": [
+    8,
+    "attack"
+   ],
+   "tear": [
+    6,
+    "attack"
+   ],
+   "coil": [
+    4,
+    "defense"
+   ],
+   "frenzy": [
+    8,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ },
+ "shroudwalker": {
+  "name": "Shroudwalker",
+  "size_m": 38.0,
+  "brief": "Titan: the tallest thing on the field, a vast ribbed body hidden in a permanent spore fog on six impossibly long stilt-legs; sticky tendrils haul soldiers up into the fog and tear them apart, a stilt-leg spears tanks, parasites rain onto squads. Shroud: blankets the ground in spore fog.",
+  "sets": {
+   "idle": [
+    4,
+    "idle"
+   ],
+   "stride": [
+    8,
+    "move"
+   ],
+   "snatch": [
+    8,
+    "attack"
+   ],
+   "skewer": [
+    6,
+    "attack"
+   ],
+   "rip": [
+    6,
+    "attack"
+   ],
+   "rain": [
+    6,
+    "attack"
+   ],
+   "hunch": [
+    4,
+    "defense"
+   ],
+   "shroud": [
+    6,
+    "signature"
+   ],
+   "death": [
+    6,
+    "death"
+   ]
+  }
+ }
+}

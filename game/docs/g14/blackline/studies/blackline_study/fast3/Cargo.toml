@@ -1,0 +1,8 @@
+[package]
+name = "bl"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+png = "0.18"
+[profile.release]
+opt-level = 3

@@ -9,6 +9,7 @@ const Content13 = preload("res://sim/systems/content13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
 const Freight13 = preload("res://sim/systems/freight13.gd")
+const Stock13 = preload("res://sim/systems/stock13.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const SHIP_WORDS := FreightPage13.SHIP_WORDS   # B-281: one table with the Stock page (FreightPage13)
 
@@ -74,7 +75,7 @@ const NAME_LONG := 16   # a vehicle name longer than this takes the one-word for
 ## B-325 / B-326: [words behind "the <vehicle>", what to say in brackets, the same in one word for a long name]
 const _NAMED := [[" goes first across the hall.", "goes first, hall", "hall"], [" is driving across the hall.", "crossing the hall", "hall"], [" needs to pass.", "to pass first", "passes"],
 	[" and this vehicle block each other", "no room to pass", "no room"], [" is on Hold", "on Hold", "Hold"],
-	[" finds no clear bay on another floor.", "no clear bay", "no bay"], [" is turning in front of it.", "turning, portal", "turning"],
+	[" finds no clear bay on another floor.", "no clear bay", "no bay"], [" is turning in front of it.", "turning, portal", "turning"], [" is standing in front of it.", "at the portal", "portal"],
 	[" is working at the mouth.", "working, mouth", "mouth"], [" is in the mouth.", "in the mouth", "mouth"], [" is coming out of the portal.", "leaving portal", "portal"],
 	[" is standing at the portal eye.", "at portal eye", "eye"], [" is driving clear of the portal eye.", "clearing the eye", "eye"],
 	[" is driving by the portal eye.", "passing the eye", "eye"]]
@@ -168,7 +169,7 @@ static func _ship_row(w: SimWorld, sh: Dictionary, trips: Array) -> Dictionary:
 	var pallets := ceili(float(int(goods[key])) / float(Freight13.pallet_size())) if key != "" else 0
 	if key != "":
 		parts.append("%d pallet%s %s" % [pallets, "" if pallets == 1 else "s", FreightPage13.key_words(key)])
-	var state := String(sh.state)
+	var state := FreightPage13.ship_state(w, sh)   # B-339: "hold" while its carrier is on Hold
 	var words := String(SHIP_WORDS.get(state, state))
 	if state == "moving":
 		for t in trips:
@@ -1120,6 +1121,67 @@ static func remember_trip_names(w: SimWorld) -> void:
 		var name := String(Network13._unit_name(w, trips[id]))
 		if name != "":
 			_trip_names[int(id)] = name
+
+
+static var _unloads := {}      # carrier id -> {bunker, goods, stock, pool, ledger, up}: what it held at the last look
+static var _unloads_world: WeakRef = null
+static var _unloads_tick := 0
+
+
+## B-338, B-344: goods a carrier puts down in a bunker without room for them (Storage full, off, being fitted out or gone) go up to the surface stock (Stock13.put). The sim says nothing about it, so the HUD
+## watches every own carrier with goods aboard in a bunker: what leaves its deck, does not come into that bunker's stock and shows up in the surface pool
+## went up. One line per carrier once its deck is empty: [{key, text}]. Reads only.
+static func overflow_alerts(w: SimWorld, fid: int) -> Array:
+	var out: Array = []
+	if not Network13.plays(w, fid):
+		return out
+	if _unloads_world == null or _unloads_world.get_ref() != w or int(w.tick) < _unloads_tick:   # another match or a load (B-120)
+		_unloads_world = weakref(w)
+		_unloads.clear()
+	_unloads_tick = int(w.tick)
+	for id in _unloads.keys():
+		var was: Dictionary = _unloads[id]
+		var e: Dictionary = w.entities.get(int(was.bunker), {})
+		var unit := {} if e.is_empty() else Floor11.find_unit(e, int(id))
+		var now := {} if unit.is_empty() else Trips13.goods_of(unit)
+		if not unit.is_empty():
+			for key in was.goods:
+				var fell := int(was.goods[key]) - int(now.get(key, 0))
+				var kept := maxi(0, Stock13.stock_of(w, e, String(key)) - int(was.stock.get(key, 0)))
+				var rose := maxi(0, Stock13.surface_pool(w, fid, String(key)) - int(was.pool.get(key, 0)))
+				var spent := maxi(0, int(was.ledger.get(key, 0)) - Stock13.ledger(w, fid, String(key)))   # paid out in the same moment: the pool rose by that much less
+				var up := mini(fell - kept, rose + spent)
+				if up > 0 and FreightPage13.no_room_why(w, e, String(key)) != "":   # with room left the load went into Storage and something else moved the numbers
+					was.up[key] = int(was.up.get(key, 0)) + up
+		if now.is_empty():
+			_unloads.erase(id)
+			for key in was.up:
+				out.append({"key": "up:%d:%s" % [int(was.bunker), key], "text": "%s: %d %s went up to the surface stock, %s." % [Network13.bunker_name(w, int(was.bunker)),
+					int(was.up[key]), FreightPage13.key_words(String(key)), _full_words(w, e, String(key))]})
+	var net: Dictionary = w.sys_state[Network13.KEY]
+	var ids: Array = net.trips.keys()
+	ids.sort()
+	for id in ids:
+		var trip: Dictionary = net.trips[id]
+		if int(trip.owner) != fid or String(trip.get("kind", "")) != "carrier" or not (trip.get("unit", {}) as Dictionary).is_empty():
+			continue
+		var home: Dictionary = w.entities.get(int((net.portals.get(int(trip.portal), {}) as Dictionary).get("bunker", -1)), {})
+		var carrier := Floor11.find_unit(home, int(trip.unit_id)) if not home.is_empty() else {}
+		var goods := {} if carrier.is_empty() else Trips13.goods_of(carrier)
+		if goods.is_empty():
+			continue
+		var rec := {"bunker": int(home.id), "goods": goods.duplicate(), "stock": {}, "pool": {}, "ledger": {}, "up": (_unloads.get(int(trip.unit_id), {}) as Dictionary).get("up", {})}
+		for key in goods:
+			rec.stock[key] = Stock13.stock_of(w, home, String(key))
+			rec.pool[key] = Stock13.surface_pool(w, fid, String(key))
+			rec.ledger[key] = Stock13.ledger(w, fid, String(key))
+		_unloads[int(trip.unit_id)] = rec
+	return out
+
+
+static func _full_words(w: SimWorld, e: Dictionary, key: String) -> String:
+	var why := FreightPage13.no_room_why(w, e, key) if not e.is_empty() else ""
+	return why if why != "" else "its Storage had no room"
 
 
 ## B-116: a trip the sim ended: one line for a system cancel or a loss nobody else reports; the player's own orders say nothing.

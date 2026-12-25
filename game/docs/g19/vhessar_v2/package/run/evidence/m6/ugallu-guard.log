@@ -1,0 +1,10 @@
+GUARD ugallu ugallu_claw@2x.png moved=2
+GUARD ugallu ugallu_death@2x.png moved=1
+GUARD ugallu ugallu_feral.png moved=2
+GUARD ugallu ugallu_feral@2x.png moved=1
+GUARD ugallu ugallu_idle@2x.png moved=1
+GUARD ugallu ugallu_pack_leap@2x.png moved=4
+GUARD ugallu ugallu_run@2x.png moved=8
+GUARD ugallu ugallu_storm_howl.png moved=4
+GUARD ugallu ugallu_storm_howl@2x.png moved=4
+G18_VH2_PALETTE_GUARD ugallu moved=27

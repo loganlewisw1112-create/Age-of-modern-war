@@ -1,0 +1,281 @@
+{
+  "unit": "pitlurker",
+  "name": "Pitlurker",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "pitlurker_idle.png",
+      "hd": "pitlurker_idle@2x.png",
+      "mask": "pitlurker_idle_mask.png",
+      "mask_hd": "pitlurker_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        64,
+        42
+      ],
+      "pivot": [
+        32,
+        25
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "walk",
+      "kind": "move",
+      "file": "pitlurker_walk.png",
+      "hd": "pitlurker_walk@2x.png",
+      "mask": "pitlurker_walk_mask.png",
+      "mask_hd": "pitlurker_walk_mask@2x.png",
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "cell": [
+        71,
+        43
+      ],
+      "pivot": [
+        35,
+        25
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "ambush",
+      "kind": "attack",
+      "file": "pitlurker_ambush.png",
+      "hd": "pitlurker_ambush@2x.png",
+      "mask": "pitlurker_ambush_mask.png",
+      "mask_hd": "pitlurker_ambush_mask@2x.png",
+      "frames": [
+        "ambush_0",
+        "ambush_1",
+        "ambush_2",
+        "ambush_3",
+        "ambush_4",
+        "ambush_5",
+        "ambush_6",
+        "ambush_7"
+      ],
+      "cell": [
+        65,
+        45
+      ],
+      "pivot": [
+        29,
+        29
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "hide",
+      "kind": "defense",
+      "file": "pitlurker_hide.png",
+      "hd": "pitlurker_hide@2x.png",
+      "mask": "pitlurker_hide_mask.png",
+      "mask_hd": "pitlurker_hide_mask@2x.png",
+      "frames": [
+        "hide_0",
+        "hide_1",
+        "hide_2",
+        "hide_3"
+      ],
+      "cell": [
+        40,
+        22
+      ],
+      "pivot": [
+        20,
+        11
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "dig_in",
+      "kind": "signature",
+      "file": "pitlurker_dig_in.png",
+      "hd": "pitlurker_dig_in@2x.png",
+      "mask": "pitlurker_dig_in_mask.png",
+      "mask_hd": "pitlurker_dig_in_mask@2x.png",
+      "frames": [
+        "dig_in_0",
+        "dig_in_1",
+        "dig_in_2",
+        "dig_in_3",
+        "dig_in_4",
+        "dig_in_5",
+        "dig_in_6",
+        "dig_in_7"
+      ],
+      "cell": [
+        64,
+        42
+      ],
+      "pivot": [
+        32,
+        25
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "pitlurker_death.png",
+      "hd": "pitlurker_death@2x.png",
+      "mask": "pitlurker_death_mask.png",
+      "mask_hd": "pitlurker_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        64,
+        46
+      ],
+      "pivot": [
+        32,
+        29
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "pitlurker_icon.png",
+  "contact": "pitlurker_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/ambush.gif",
+      "sets": [
+        "ambush"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/hide.gif",
+      "sets": [
+        "hide"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/dig_in.gif",
+      "sets": [
+        "dig_in"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "ambush",
+        "hide",
+        "dig_in",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/ambush_kill.gif",
+      "sets": [
+        "ambush"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "pitlurker_concept.png",
+  "soldier": {
+    "file": "pitlurker_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

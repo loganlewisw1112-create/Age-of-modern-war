@@ -1,0 +1,428 @@
+{
+  "contact": "bashmu_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_bashmu.gd",
+  "icon": "bashmu_icon.png",
+  "name": "Bashmu",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/slither.gif",
+      "sets": [
+        "slither"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/burrow.gif",
+      "sets": [
+        "burrow"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/tunnel.gif",
+      "sets": [
+        "tunnel"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/coil_crush.gif",
+      "sets": [
+        "coil_crush"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/venom_bite.gif",
+      "sets": [
+        "venom_bite"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/burst_out.gif",
+      "sets": [
+        "burst_out"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/armor_curl.gif",
+      "sets": [
+        "armor_curl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/feral.gif",
+      "sets": [
+        "feral"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "slither",
+        "burrow",
+        "tunnel",
+        "coil_crush",
+        "venom_bite",
+        "burst_out",
+        "armor_curl",
+        "feral",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        240,
+        166
+      ],
+      "file": "bashmu_idle.png",
+      "fps": 6,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "bashmu_idle@2x.png",
+      "hd_mask": "bashmu_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "bashmu_idle_mask.png",
+      "pivot": [
+        120,
+        102
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        240,
+        166
+      ],
+      "file": "bashmu_slither.png",
+      "fps": 10,
+      "frames": [
+        "slither_0",
+        "slither_1",
+        "slither_2",
+        "slither_3",
+        "slither_4",
+        "slither_5",
+        "slither_6",
+        "slither_7"
+      ],
+      "hd": "bashmu_slither@2x.png",
+      "hd_mask": "bashmu_slither@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "bashmu_slither_mask.png",
+      "pivot": [
+        120,
+        102
+      ],
+      "root_motion_m": [],
+      "set": "slither"
+    },
+    {
+      "cell": [
+        240,
+        166
+      ],
+      "file": "bashmu_burrow.png",
+      "fps": 10,
+      "frames": [
+        "burrow_0",
+        "burrow_1",
+        "burrow_2",
+        "burrow_3",
+        "burrow_4",
+        "burrow_5"
+      ],
+      "hd": "bashmu_burrow@2x.png",
+      "hd_mask": "bashmu_burrow@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "bashmu_burrow_mask.png",
+      "pivot": [
+        120,
+        102
+      ],
+      "root_motion_m": [],
+      "set": "burrow"
+    },
+    {
+      "cell": [
+        240,
+        166
+      ],
+      "file": "bashmu_tunnel.png",
+      "fps": 8,
+      "frames": [
+        "tunnel_0",
+        "tunnel_1",
+        "tunnel_2",
+        "tunnel_3"
+      ],
+      "hd": "bashmu_tunnel@2x.png",
+      "hd_mask": "bashmu_tunnel@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "bashmu_tunnel_mask.png",
+      "pivot": [
+        120,
+        102
+      ],
+      "root_motion_m": [],
+      "set": "tunnel"
+    },
+    {
+      "cell": [
+        240,
+        166
+      ],
+      "file": "bashmu_coil_crush.png",
+      "fps": 10,
+      "frames": [
+        "coil_crush_0",
+        "coil_crush_1",
+        "coil_crush_2",
+        "coil_crush_3",
+        "coil_crush_4",
+        "coil_crush_5"
+      ],
+      "hd": "bashmu_coil_crush@2x.png",
+      "hd_mask": "bashmu_coil_crush@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "bashmu_coil_crush_mask.png",
+      "pivot": [
+        120,
+        102
+      ],
+      "root_motion_m": [],
+      "set": "coil_crush"
+    },
+    {
+      "cell": [
+        240,
+        166
+      ],
+      "file": "bashmu_venom_bite.png",
+      "fps": 10,
+      "frames": [
+        "venom_bite_0",
+        "venom_bite_1",
+        "venom_bite_2",
+        "venom_bite_3",
+        "venom_bite_4",
+        "venom_bite_5"
+      ],
+      "hd": "bashmu_venom_bite@2x.png",
+      "hd_mask": "bashmu_venom_bite@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "bashmu_venom_bite_mask.png",
+      "pivot": [
+        120,
+        102
+      ],
+      "root_motion_m": [],
+      "set": "venom_bite"
+    },
+    {
+      "cell": [
+        240,
+        166
+      ],
+      "file": "bashmu_burst_out.png",
+      "fps": 10,
+      "frames": [
+        "burst_out_0",
+        "burst_out_1",
+        "burst_out_2",
+        "burst_out_3",
+        "burst_out_4",
+        "burst_out_5",
+        "burst_out_6",
+        "burst_out_7"
+      ],
+      "hd": "bashmu_burst_out@2x.png",
+      "hd_mask": "bashmu_burst_out@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "bashmu_burst_out_mask.png",
+      "pivot": [
+        120,
+        102
+      ],
+      "root_motion_m": [],
+      "set": "burst_out"
+    },
+    {
+      "cell": [
+        240,
+        166
+      ],
+      "file": "bashmu_armor_curl.png",
+      "fps": 8,
+      "frames": [
+        "armor_curl_0",
+        "armor_curl_1",
+        "armor_curl_2",
+        "armor_curl_3"
+      ],
+      "hd": "bashmu_armor_curl@2x.png",
+      "hd_mask": "bashmu_armor_curl@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "bashmu_armor_curl_mask.png",
+      "pivot": [
+        120,
+        102
+      ],
+      "root_motion_m": [],
+      "set": "armor_curl"
+    },
+    {
+      "cell": [
+        240,
+        166
+      ],
+      "file": "bashmu_feral.png",
+      "fps": 12,
+      "frames": [
+        "feral_0",
+        "feral_1",
+        "feral_2",
+        "feral_3",
+        "feral_4",
+        "feral_5"
+      ],
+      "hd": "bashmu_feral@2x.png",
+      "hd_mask": "bashmu_feral@2x_mask.png",
+      "hold_last": false,
+      "kind": "feral",
+      "loop": true,
+      "mask": "bashmu_feral_mask.png",
+      "pivot": [
+        120,
+        102
+      ],
+      "root_motion_m": [],
+      "set": "feral"
+    },
+    {
+      "cell": [
+        240,
+        166
+      ],
+      "file": "bashmu_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "bashmu_death@2x.png",
+      "hd_mask": "bashmu_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "bashmu_death_mask.png",
+      "pivot": [
+        120,
+        102
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 11.9,
+  "unit": "bashmu",
+  "version": "v2"
+}

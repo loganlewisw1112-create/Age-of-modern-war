@@ -1,0 +1,294 @@
+{
+  "unit": "quiller",
+  "name": "Quiller",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "quiller_idle.png",
+      "hd": "quiller_idle@2x.png",
+      "mask": "quiller_idle_mask.png",
+      "mask_hd": "quiller_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        46,
+        34
+      ],
+      "pivot": [
+        19,
+        24
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "trundle",
+      "kind": "move",
+      "file": "quiller_trundle.png",
+      "hd": "quiller_trundle@2x.png",
+      "mask": "quiller_trundle_mask.png",
+      "mask_hd": "quiller_trundle_mask@2x.png",
+      "frames": [
+        "trundle_0",
+        "trundle_1",
+        "trundle_2",
+        "trundle_3",
+        "trundle_4",
+        "trundle_5",
+        "trundle_6",
+        "trundle_7"
+      ],
+      "cell": [
+        46,
+        34
+      ],
+      "pivot": [
+        19,
+        24
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "volley",
+      "kind": "attack",
+      "file": "quiller_volley.png",
+      "hd": "quiller_volley@2x.png",
+      "mask": "quiller_volley_mask.png",
+      "mask_hd": "quiller_volley_mask@2x.png",
+      "frames": [
+        "volley_0",
+        "volley_1",
+        "volley_2",
+        "volley_3",
+        "volley_4",
+        "volley_5",
+        "volley_6",
+        "volley_7"
+      ],
+      "cell": [
+        110,
+        62
+      ],
+      "pivot": [
+        52,
+        36
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "curl",
+      "kind": "defense",
+      "file": "quiller_curl.png",
+      "hd": "quiller_curl@2x.png",
+      "mask": "quiller_curl_mask.png",
+      "mask_hd": "quiller_curl_mask@2x.png",
+      "frames": [
+        "curl_0",
+        "curl_1",
+        "curl_2",
+        "curl_3"
+      ],
+      "cell": [
+        46,
+        33
+      ],
+      "pivot": [
+        20,
+        22
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "pin_down",
+      "kind": "signature",
+      "file": "quiller_pin_down.png",
+      "hd": "quiller_pin_down@2x.png",
+      "mask": "quiller_pin_down_mask.png",
+      "mask_hd": "quiller_pin_down_mask@2x.png",
+      "frames": [
+        "pin_down_0",
+        "pin_down_1",
+        "pin_down_2",
+        "pin_down_3",
+        "pin_down_4",
+        "pin_down_5",
+        "pin_down_6",
+        "pin_down_7"
+      ],
+      "cell": [
+        108,
+        59
+      ],
+      "pivot": [
+        54,
+        31
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "quiller_death.png",
+      "hd": "quiller_death@2x.png",
+      "mask": "quiller_death_mask.png",
+      "mask_hd": "quiller_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        59,
+        39
+      ],
+      "pivot": [
+        27,
+        24
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "quiller_icon.png",
+  "contact": "quiller_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/trundle.gif",
+      "sets": [
+        "trundle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/volley.gif",
+      "sets": [
+        "volley"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/curl.gif",
+      "sets": [
+        "curl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/pin_down.gif",
+      "sets": [
+        "pin_down"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "trundle",
+        "volley",
+        "curl",
+        "pin_down",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/volley_kill.gif",
+      "sets": [
+        "volley"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/pin_down_hit.gif",
+      "sets": [
+        "pin_down"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "quiller_concept.png",
+  "soldier": {
+    "file": "quiller_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

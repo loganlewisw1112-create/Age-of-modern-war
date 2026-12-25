@@ -1,0 +1,294 @@
+{
+  "unit": "weaver",
+  "name": "Weaver",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "weaver_idle.png",
+      "hd": "weaver_idle@2x.png",
+      "mask": "weaver_idle_mask.png",
+      "mask_hd": "weaver_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        188,
+        116
+      ],
+      "pivot": [
+        85,
+        73
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "stalk",
+      "kind": "move",
+      "file": "weaver_stalk.png",
+      "hd": "weaver_stalk@2x.png",
+      "mask": "weaver_stalk_mask.png",
+      "mask_hd": "weaver_stalk_mask@2x.png",
+      "frames": [
+        "stalk_0",
+        "stalk_1",
+        "stalk_2",
+        "stalk_3",
+        "stalk_4",
+        "stalk_5",
+        "stalk_6",
+        "stalk_7"
+      ],
+      "cell": [
+        196,
+        118
+      ],
+      "pivot": [
+        86,
+        73
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "web",
+      "kind": "attack",
+      "file": "weaver_web.png",
+      "hd": "weaver_web@2x.png",
+      "mask": "weaver_web_mask.png",
+      "mask_hd": "weaver_web_mask@2x.png",
+      "frames": [
+        "web_0",
+        "web_1",
+        "web_2",
+        "web_3",
+        "web_4",
+        "web_5",
+        "web_6",
+        "web_7"
+      ],
+      "cell": [
+        188,
+        120
+      ],
+      "pivot": [
+        85,
+        77
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "rear",
+      "kind": "defense",
+      "file": "weaver_rear.png",
+      "hd": "weaver_rear@2x.png",
+      "mask": "weaver_rear_mask.png",
+      "mask_hd": "weaver_rear_mask@2x.png",
+      "frames": [
+        "rear_0",
+        "rear_1",
+        "rear_2",
+        "rear_3"
+      ],
+      "cell": [
+        189,
+        131
+      ],
+      "pivot": [
+        85,
+        88
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "web_field",
+      "kind": "signature",
+      "file": "weaver_web_field.png",
+      "hd": "weaver_web_field@2x.png",
+      "mask": "weaver_web_field_mask.png",
+      "mask_hd": "weaver_web_field_mask@2x.png",
+      "frames": [
+        "web_field_0",
+        "web_field_1",
+        "web_field_2",
+        "web_field_3",
+        "web_field_4",
+        "web_field_5",
+        "web_field_6",
+        "web_field_7"
+      ],
+      "cell": [
+        188,
+        116
+      ],
+      "pivot": [
+        85,
+        73
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "weaver_death.png",
+      "hd": "weaver_death@2x.png",
+      "mask": "weaver_death_mask.png",
+      "mask_hd": "weaver_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        188,
+        115
+      ],
+      "pivot": [
+        85,
+        72
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  ],
+  "icon": "weaver_icon.png",
+  "contact": "weaver_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/stalk.gif",
+      "sets": [
+        "stalk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/web.gif",
+      "sets": [
+        "web"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/rear.gif",
+      "sets": [
+        "rear"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/web_field.gif",
+      "sets": [
+        "web_field"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "stalk",
+        "web",
+        "rear",
+        "web_field",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/web_kill.gif",
+      "sets": [
+        "web"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/web_field_hit.gif",
+      "sets": [
+        "web_field"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "weaver_concept.png",
+  "soldier": {
+    "file": "weaver_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

@@ -39,6 +39,12 @@ const SHAFTS := {
 }
 const BUILT_IN := ["main_lift", "main_stairs"]   # on every floor of every bunker
 
+## B-352: where vehicles leave and wait for the main lift on a full Workshop or Storage (read by Floor11.lift_at): in the drive aisle, on the lift's open
+## south side. G12's landing (Floor11.LIFT_LANDING, 5.6, 3.0) stands in the wash bay wall of the one and in the skip hopper of the other. Floor11._landing
+## spreads arrivals over 0.8 tiles along the aisle only, so each drives off in a straight line and the longest hull that rides the lift (Atlas, 4.7
+## tiles) clears the walls, the racks and the stairs.
+const AISLE_LANDING := Vector2(2.4, 5.5)
+
 const TYPES := {
 	"security": {
 		"name": "Security + command", "slice": 4, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),   # FULL_FLOORS 4, 9: floor 1 only
@@ -65,7 +71,7 @@ const TYPES := {
 		{"name": "line control + welfare", "zone": "west", "rect": [-7.0, 7.5, 4.0, 3.0]},
 		{"name": "control corridor", "zone": "west", "rect": [-3.0, 8.0, 3.0, 1.0]},
 		],
-		"landing": Vector2(5.6, 3.0), "bays": [],   # ORCH ruling Q2 (s2 plan section 10): a full Storage parks no vehicles; landing = the G12 lift landing (same lift)
+		"landing": AISLE_LANDING, "bays": [],   # ORCH ruling Q2 (s2 plan section 10): a full Storage parks no vehicles
 		"hall_items": [   # docs/g13/storage/layout_storage_v1.json "hall" items, metres / 4
 		{"name": "skip tipping hopper", "rect": [5.75, 1.0, 2.5, 2.5]},
 		{"name": "crushing + screening line", "rect": [9.0, 1.0, 4.25, 2.5]},
@@ -98,7 +104,7 @@ const TYPES := {
 		{"name": "electronics + calibration shop", "zone": "west", "rect": [-7.0, 9.5, 4.0, 3.0]},
 		{"name": "electronics corridor", "zone": "west", "rect": [-3.0, 10.0, 3.0, 2.0]},
 		],
-		"landing": Vector2(5.6, 3.0),   # the G12 lift landing (same lift)
+		"landing": AISLE_LANDING,
 		"bays": [Vector2(10.4, 3.0), Vector2(13.1, 3.0), Vector2(15.9, 3.0), Vector2(18.6, 3.0)],   # D11: centres of repair bays 1-4 (layout_workshop_v1.json)
 		"hall_items": [   # docs/g13/workshop/layout_workshop_v1.json "hall" items, metres / 4
 		{"name": "wash bay", "rect": [6.0, 1.0, 2.25, 4.0]},
@@ -411,7 +417,8 @@ static func hall_item_at(type_id: String, rect: Array) -> String:
 
 ## G13 slice 2 (art2.blockers): hall rects [x, y, w, h] nothing can stand on, per full floor: the approved layout's hall items of
 ## kind line, store, shop, cell, plant or room (docs/g13/<type>/layout_<type>_v1.json, metres / 4; the ART2 manifest's
-## blocked_rule). Repair bays, wash bay, shipment staging (dock), drives, lift and stairs stay open. test_storage13 and
+## blocked_rule). Repair bays, shipment staging (dock), drives, lift and stairs stay open;
+## the wash bay is closed by HALL_SHUT. test_storage13 and
 ## test_workshop13 check the cells equal assets/art/g13_floor_<type>/manifest.json "blocked" and the layout JSON.
 const HALL_BLOCKS := {
 	"storage": [[5.75, 1.0, 2.5, 2.5], [9.0, 1.0, 4.25, 2.5], [14.0, 1.0, 6.0, 2.5], [3.75, 7.0, 6.25, 6.5],
@@ -419,6 +426,25 @@ const HALL_BLOCKS := {
 	"workshop": [[4.0, 10.0, 3.5, 3.5], [8.25, 10.0, 2.25, 3.5], [11.25, 10.0, 3.75, 3.5], [15.75, 9.5, 3.75, 2.5],
 		[15.75, 12.75, 3.75, 1.0]],
 }
+## B-352: hall rects closed beside the manifest's: the full Workshop's wash bay (layout: x 6 to 8.25, y 1 to 5; two solid side walls, a borer painted
+## in it) with the one-tile gap between it and the lift, and the front tiles beside each repair bay's door, where the crane's legs stand (x 9, 11.75, 14.5,
+## 17.25, 19.85 at y 5), so a vehicle drives round the wash bay by the aisle and into its bay straight from the front (tiles x 10, 13, 15, 18). Column 12, between
+## bays 1 and 2, is closed whole: a long hull leaving by way of bay 1 swept the wash bay's east wall.
+const HALL_SHUT := {
+	"workshop": [[5.0, 1.0, 3.25, 4.0], [9.0, 4.0, 1.0, 1.0], [11.0, 4.0, 1.0, 1.0], [12.0, 1.0, 1.0, 4.0], [14.0, 4.0, 1.0, 1.0], [16.0, 4.0, 2.0, 1.0], [19.0, 4.0, 1.0, 1.0]],
+}
+## B-353: what stands on the hall floor as drawn, [x, y, w, h]: no way round parked vehicles (Trips13) leads a hull through it. The full Workshop: the wash bay's
+## side walls and the borer in it, the crane's ten legs, the shops, the stairs, the hall's walls. The closed cells above keep only a vehicle's middle out.
+const HALL_SOLIDS := {
+	"workshop": [[5.97, 1.0, 0.06, 4.0], [8.22, 1.0, 0.06, 4.0], [6.6, 1.9, 1.05, 2.3],
+		[8.95, 0.95, 0.1, 0.1], [11.7, 0.95, 0.1, 0.1], [14.45, 0.95, 0.1, 0.1], [17.2, 0.95, 0.1, 0.1], [19.8, 0.95, 0.1, 0.1],
+		[8.95, 4.95, 0.1, 0.1], [11.7, 4.95, 0.1, 0.1], [14.45, 4.95, 0.1, 0.1], [17.2, 4.95, 0.1, 0.1], [19.8, 4.95, 0.1, 0.1],
+		[4.0, 10.0, 3.5, 3.5], [8.25, 10.0, 2.25, 3.5], [11.25, 10.0, 3.75, 3.5], [15.75, 9.5, 3.75, 2.5], [15.75, 12.75, 3.75, 1.0], [1.0, 9.0, 2.0, 3.0],
+		[-1.0, 0.0, 1.0, 14.0], [20.0, 0.0, 1.0, 14.0], [0.0, -1.0, 20.0, 1.0], [0.0, 14.0, 20.0, 1.0]],
+}
+const AISLE_ROWS := {"workshop": [5.6, 6.2, 7.8, 8.6]}   # B-353: y of the lanes along the drive aisle a way may turn at, in front of each bay and the lift
+const AISLE_SWING := [Vector2(0.58, 7.05), Vector2(0.9, 7.4)]   # B-353: x beside a bay's middle and y: where a hull (up to 2.35 tiles each way) too long to turn beside the hall wall there swings in or out
+const BAY_EDGES := {"workshop": [13, 15, 17]}   # B-353: x of the lines between the bays, level with them (y under 5), no vehicle's way crosses: in and out by the bay's front
 static var _blocked_cache := _fill_blocked()   # B-328 (orch round26b): whole at load, never written again: the view and the sim read it at the same time
 ## s2-int (wp9b.storage_stair_landing): hall tiles under a HALL_BLOCKS rect that stay walkable ON FOOT because the approved art
 ## shows open floor there. The full Storage's high-bay store starts at x 3.75: column 3 beside the main stairs is a 3 m walkway
@@ -440,16 +466,36 @@ static func blocked_cells(type_id: String) -> Array:
 	return _blocked_cache.get(type_id, [])
 
 
+## blocked_cells and the HALL_SHUT tiles: every hall tile nothing can drive or stand on (FullFloor13.hall_blocked), sorted the same way.
+static func closed_cells(type_id: String) -> Array:
+	return _blocked_cache.get("closed " + type_id, [])
+
+
+## B-353: true when the step from hall tile `a` to `b` leads from one bay into the next (BAY_EDGES).
+static func bay_edge(type_id: String, a: Vector2i, b: Vector2i) -> bool:
+	return a.x != b.x and mini(a.y, b.y) < 5 and mini(a.y, b.y) >= 0 and maxi(a.x, b.x) in BAY_EDGES.get(type_id, [])
+
+
+## B-352: the aisle point a vehicle at `p` drives straight out to when it stands in the closed wash bay or right beside it, where an older save can have
+## left it: between the side walls out of the bay's own door, or down the gap it stands in; Vector2.INF anywhere else.
+static func way_out(type_id: String, p: Vector2) -> Vector2:
+	if type_id != "workshop" or p.x < 5.0 or p.x >= 9.0 or p.y < 1.0 or p.y >= 5.0:
+		return Vector2.INF
+	return Vector2(5.45 if p.x < 6.0 else (clampf(p.x, 6.55, 7.7) if p.x < 8.25 else 8.8), 5.5)
+
+
 static func _fill_blocked() -> Dictionary:
 	var out := {}
 	for type_id in HALL_BLOCKS:
-		out[type_id] = _cells_of(type_id)
+		out[type_id] = _cells_of(HALL_BLOCKS[type_id])
+	for type_id in HALL_BLOCKS:
+		out["closed " + type_id] = _cells_of(HALL_BLOCKS[type_id] + HALL_SHUT.get(type_id, []))
 	return out
 
 
-static func _cells_of(type_id: String) -> Array:
+static func _cells_of(rects: Array) -> Array:
 	var cells := {}
-	for r in HALL_BLOCKS.get(type_id, []):
+	for r in rects:
 		for y in range(int(floorf(float(r[1]))), int(ceilf(float(r[1]) + float(r[3])))):
 			for x in range(int(floorf(float(r[0]))), int(ceilf(float(r[0]) + float(r[2])))):
 				cells[Vector2i(x, y)] = true

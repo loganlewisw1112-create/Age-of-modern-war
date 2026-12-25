@@ -1,0 +1,178 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+S11_EQV viper_tactician max endpoint deviation 0.0000 m
+S11 viper_tactician pose:neutral         crown 3.06 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 1 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician pose:carbine_burst   crown 2.93 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 1 | strut fail 0 warn 0 | UPRIGHT geo fail 1 (entries 1) fx 4
+  UPG pose:carbine_burst row 0 part 2 face0 0 FAIL above 0.06 ang 31.5/21.4 el 2.81/2.28 c (-0.84, -0.41, 1.45)
+  UPX pose:carbine_burst row 5 part 18 face0 17 FAIL above 0.05 ang 25.5/25.5 el 8.63/8.63 c (2.30, 0.43, 2.06)
+  UPX pose:carbine_burst row 5 part 18 face0 34 blob_or_slant above 0.08 ang 32.0/32.0 el 8.95/8.95 c (2.30, 0.44, 2.05)
+  UPX pose:carbine_burst row 5 part 19 face0 0 FAIL above 0.93 ang 26.5/26.5 el 7.93/7.93 c (3.75, 0.25, 2.04)
+  UPX pose:carbine_burst row 5 part 19 face0 14 blob_or_slant above 0.96 ang 36.9/36.9 el 1.17/1.17 c (4.16, 0.21, 2.06)
+S11 viper_tactician pose:blade_strike    crown 2.60 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 2 | strut fail 6 warn 2 | UPRIGHT geo fail 6 (entries 6) fx 7
+  UPG pose:blade_strike row 1 part 2 face0 0 FAIL above 0.67 ang 13.9/1.6 el 2.89/2.57 c (-0.79, 0.43, 1.52)
+  UPG pose:blade_strike row 1 part 7 face0 833 FAIL above 0.06 ang 1.2/1.2 el 3.75/3.75 c (0.26, -0.12, 2.21)
+  UPG pose:blade_strike row 2 part 2 face0 0 FAIL above 0.67 ang 19.1/20.7 el 2.94/3.06 c (-0.79, 0.43, 1.52)
+  UPG pose:blade_strike row 2 part 7 face0 833 FAIL above 0.10 ang 4.5/4.5 el 3.74/3.74 c (0.26, -0.12, 2.21)
+  UPG pose:blade_strike row 7 part 5 face0 211 FAIL above 0.07 ang 26.2/26.2 el 5.60/5.60 c (1.05, -1.87, 2.01)
+  UPG pose:blade_strike row 7 part 5 face0 228 FAIL above 0.05 ang 26.2/26.2 el 5.60/5.60 c (1.08, -1.85, 2.00)
+  UPX pose:blade_strike row 6 part 20 face0 0 blob_or_slant above 0.06 ang 60.4/60.4 el 6.10/6.10 c (1.53, -2.37, 1.60)
+  UPX pose:blade_strike row 6 part 20 face0 34 blob_or_slant above 0.08 ang 33.4/33.4 el 4.42/4.42 c (1.33, -2.27, 1.72)
+  UPX pose:blade_strike row 6 part 20 face0 136 FAIL above 0.22 ang 16.4/16.4 el 9.07/9.07 c (1.50, -2.44, 1.67)
+  UPX pose:blade_strike row 7 part 20 face0 34 FAIL above 0.08 ang 24.4/24.4 el 4.40/4.40 c (1.33, -2.27, 1.72)
+  UPX pose:blade_strike row 7 part 20 face0 102 FAIL above 0.23 ang 25.6/25.6 el 8.57/8.57 c (1.43, -2.51, 1.66)
+  UPX pose:blade_strike row 7 part 20 face0 119 FAIL above 0.13 ang 26.7/26.7 el 6.50/6.50 c (1.41, -2.53, 1.60)
+  UPX pose:blade_strike row 7 part 20 face0 136 blob_or_slant above 0.14 ang 51.9/51.9 el 6.57/6.57 c (1.50, -2.44, 1.67)
+S11 viper_tactician pose:grenade_lunge   crown 2.38 | horn R.35 26 (+0.03 part21 at (1.97, -0.40, 2.42)) R.65 200 | scr_horn rows 3 | strut fail 4 warn 3 | UPRIGHT geo fail 1 (entries 2) fx 42
+  UPG pose:grenade_lunge row 1 part 2 face0 0 FAIL above 1.14 ang 10.7/29.5 el 3.41/3.59 c (-0.78, 0.17, 1.65)
+  UPG pose:grenade_lunge row 2 part 2 face0 0 blob_or_slant above 0.96 ang 32.0/40.0 el 3.72/3.90 c (-0.78, 0.17, 1.65)
+  UPX pose:grenade_lunge row 3 part 18 face0 42 blob_or_slant above 0.06 ang 75.2/75.2 el 1.56/1.56 c (2.60, -0.40, 2.58)
+  UPX pose:grenade_lunge row 3 part 18 face0 56 FAIL above 0.06 ang 13.9/13.9 el 3.13/3.13 c (2.60, -0.40, 2.58)
+  UPX pose:grenade_lunge row 3 part 18 face0 98 blob_or_slant above 0.10 ang 90.0/90.0 el 1.55/1.55 c (2.60, -0.40, 2.65)
+  UPX pose:grenade_lunge row 3 part 18 face0 106 blob_or_slant above 0.07 ang 53.4/53.4 el 4.42/4.42 c (2.67, -0.40, 2.64)
+  UPX pose:grenade_lunge row 4 part 18 face0 0 blob_or_slant above 0.65 ang 9.4/9.4 el 1.06/1.06 c (2.60, -0.40, 2.50)
+  UPX pose:grenade_lunge row 4 part 18 face0 42 FAIL above 0.67 ang 24.0/24.0 el 2.21/2.21 c (2.60, -0.40, 2.58)
+  UPX pose:grenade_lunge row 4 part 18 face0 48 FAIL above 0.59 ang 6.4/6.4 el 6.14/6.14 c (2.70, -0.37, 2.45)
+  UPX pose:grenade_lunge row 4 part 18 face0 56 blob_or_slant above 0.66 ang 64.5/64.5 el 1.56/1.56 c (2.60, -0.40, 2.58)
+  UPX pose:grenade_lunge row 4 part 18 face0 62 FAIL above 0.56 ang 12.7/12.7 el 5.94/5.94 c (2.57, -0.30, 2.45)
+  UPX pose:grenade_lunge row 4 part 18 face0 76 FAIL above 0.47 ang 8.2/8.2 el 4.88/4.88 c (2.50, -0.43, 2.45)
+  UPX pose:grenade_lunge row 4 part 18 face0 90 FAIL above 0.50 ang 14.4/14.4 el 5.29/5.29 c (2.63, -0.50, 2.45)
+  UPX pose:grenade_lunge row 4 part 18 face0 98 blob_or_slant above 0.70 ang 90.0/90.0 el 1.55/1.55 c (2.60, -0.40, 2.65)
+  UPX pose:grenade_lunge row 4 part 18 face0 106 blob_or_slant above 0.70 ang 61.2/61.2 el 2.96/2.96 c (2.67, -0.40, 2.64)
+  UPX pose:grenade_lunge row 4 part 19 face0 0 blob_or_slant above 0.46 ang 63.3/63.3 el 1.03/1.03 c (2.38, -0.40, 2.50)
+  UPX pose:grenade_lunge row 4 part 20 face0 0 blob_or_slant above 0.32 ang 63.3/63.3 el 1.03/1.03 c (2.18, -0.40, 2.45)
+  UPX pose:grenade_lunge row 4 part 21 face0 0 blob_or_slant above 0.18 ang 63.3/63.3 el 1.03/1.03 c (1.98, -0.40, 2.40)
+  UPX pose:grenade_lunge row 5 part 18 face0 0 blob_or_slant above 0.93 ang 4.8/4.8 el 1.08/1.08 c (2.60, -0.40, 2.50)
+  UPX pose:grenade_lunge row 5 part 18 face0 42 blob_or_slant above 0.93 ang 35.1/35.1 el 1.82/1.82 c (2.60, -0.40, 2.58)
+  UPX pose:grenade_lunge row 5 part 18 face0 48 FAIL above 0.85 ang 8.5/8.5 el 6.10/6.10 c (2.70, -0.37, 2.45)
+  UPX pose:grenade_lunge row 5 part 18 face0 56 blob_or_slant above 0.93 ang 52.8/52.8 el 1.60/1.60 c (2.60, -0.40, 2.58)
+  UPX pose:grenade_lunge row 5 part 18 face0 62 FAIL above 0.76 ang 13.1/13.1 el 5.16/5.16 c (2.57, -0.30, 2.45)
+  UPX pose:grenade_lunge row 5 part 18 face0 76 FAIL above 0.74 ang 10.5/10.5 el 4.98/4.98 c (2.50, -0.43, 2.45)
+  UPX pose:grenade_lunge row 5 part 18 face0 90 FAIL above 0.84 ang 11.2/11.2 el 6.01/6.01 c (2.63, -0.50, 2.45)
+  UPX pose:grenade_lunge row 5 part 18 face0 98 blob_or_slant above 0.97 ang 90.0/90.0 el 1.55/1.55 c (2.60, -0.40, 2.65)
+  UPX pose:grenade_lunge row 5 part 18 face0 106 blob_or_slant above 0.97 ang 52.1/52.1 el 1.84/1.84 c (2.67, -0.40, 2.64)
+  UPX pose:grenade_lunge row 5 part 19 face0 0 blob_or_slant above 0.70 ang 36.7/36.7 el 1.01/1.01 c (2.38, -0.40, 2.50)
+  UPX pose:grenade_lunge row 5 part 20 face0 0 blob_or_slant above 0.53 ang 36.7/36.7 el 1.01/1.01 c (2.18, -0.40, 2.45)
+  UPX pose:grenade_lunge row 5 part 21 face0 0 blob_or_slant above 0.37 ang 36.7/36.7 el 1.01/1.01 c (1.98, -0.40, 2.40)
+  UPX pose:grenade_lunge row 5 part 22 face0 0 blob_or_slant above 0.21 ang 36.7/36.7 el 1.01/1.01 c (1.79, -0.40, 2.35)
+  UPX pose:grenade_lunge row 6 part 18 face0 0 blob_or_slant above 0.58 ang 9.4/9.4 el 1.06/1.06 c (2.60, -0.40, 2.50)
+  UPX pose:grenade_lunge row 6 part 18 face0 42 blob_or_slant above 0.59 ang 64.5/64.5 el 1.56/1.56 c (2.60, -0.40, 2.58)
+  UPX pose:grenade_lunge row 6 part 18 face0 48 FAIL above 0.49 ang 12.7/12.7 el 5.94/5.94 c (2.70, -0.37, 2.45)
+  UPX pose:grenade_lunge row 6 part 18 face0 56 FAIL above 0.59 ang 24.0/24.0 el 2.21/2.21 c (2.60, -0.40, 2.58)
+  UPX pose:grenade_lunge row 6 part 18 face0 62 FAIL above 0.39 ang 8.2/8.2 el 4.88/4.88 c (2.57, -0.30, 2.45)
+  UPX pose:grenade_lunge row 6 part 18 face0 76 FAIL above 0.42 ang 14.4/14.4 el 5.29/5.29 c (2.50, -0.43, 2.45)
+  UPX pose:grenade_lunge row 6 part 18 face0 90 FAIL above 0.52 ang 6.4/6.4 el 6.14/6.14 c (2.63, -0.50, 2.45)
+  UPX pose:grenade_lunge row 6 part 18 face0 98 blob_or_slant above 0.63 ang 90.0/90.0 el 1.55/1.55 c (2.60, -0.40, 2.65)
+  UPX pose:grenade_lunge row 6 part 18 face0 106 blob_or_slant above 0.62 ang 61.2/61.2 el 2.96/2.96 c (2.67, -0.40, 2.64)
+  UPX pose:grenade_lunge row 6 part 19 face0 0 blob_or_slant above 0.38 ang 63.3/63.3 el 1.03/1.03 c (2.38, -0.40, 2.50)
+  UPX pose:grenade_lunge row 6 part 20 face0 0 blob_or_slant above 0.24 ang 63.3/63.3 el 1.03/1.03 c (2.18, -0.40, 2.45)
+  UPX pose:grenade_lunge row 6 part 21 face0 0 blob_or_slant above 0.11 ang 63.3/63.3 el 1.03/1.03 c (1.98, -0.40, 2.40)
+  UPX pose:grenade_lunge row 7 part 18 face0 98 blob_or_slant above 0.06 ang 90.0/90.0 el 1.55/1.55 c (2.60, -0.40, 2.65)
+S11 viper_tactician pose:cover           crown 2.25 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 2 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician idle[0]              crown 3.06 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician idle[1]              crown 3.07 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician idle[2]              crown 3.06 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician idle[3]              crown 3.04 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician walk[0]              crown 3.06 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician walk[1]              crown 3.02 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician walk[2]              crown 2.98 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician walk[3]              crown 3.02 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician walk[4]              crown 3.06 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician walk[5]              crown 3.02 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician walk[6]              crown 2.98 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 1 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician walk[7]              crown 3.02 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician carbine_burst[0]     crown 2.99 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician carbine_burst[1]     crown 2.93 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician carbine_burst[2]     crown 2.95 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 1 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 6
+  UPX carbine_burst[2] row 5 part 18 face0 17 FAIL above 0.06 ang 25.5/25.5 el 8.65/8.65 c (2.29, 0.42, 2.08)
+  UPX carbine_burst[2] row 5 part 18 face0 34 blob_or_slant above 0.08 ang 32.0/32.0 el 8.97/8.97 c (2.29, 0.44, 2.07)
+  UPX carbine_burst[2] row 5 part 19 face0 0 FAIL above 0.55 ang 26.4/26.4 el 7.95/7.95 c (3.09, 0.31, 2.04)
+  UPX carbine_burst[2] row 5 part 19 face0 14 blob_or_slant above 0.58 ang 36.9/36.9 el 1.17/1.17 c (3.50, 0.27, 2.05)
+  UPX carbine_burst[2] row 6 part 19 face0 0 blob_or_slant above 0.13 ang 56.4/56.4 el 10.44/10.44 c (3.09, 0.31, 2.04)
+  UPX carbine_burst[2] row 6 part 19 face0 14 blob_or_slant above 0.15 ang 63.4/63.4 el 1.29/1.29 c (3.50, 0.27, 2.05)
+S11 viper_tactician carbine_burst[3]     crown 2.93 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 2
+  UPX carbine_burst[3] row 5 part 19 face0 0 FAIL above 0.98 ang 26.5/26.5 el 7.93/7.93 c (3.85, 0.24, 2.05)
+  UPX carbine_burst[3] row 5 part 19 face0 14 blob_or_slant above 1.02 ang 36.9/36.9 el 1.17/1.17 c (4.26, 0.20, 2.06)
+S11 viper_tactician carbine_burst[4]     crown 2.95 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 1 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 6
+  UPX carbine_burst[4] row 5 part 18 face0 17 FAIL above 0.06 ang 25.5/25.5 el 8.65/8.65 c (2.29, 0.42, 2.08)
+  UPX carbine_burst[4] row 5 part 18 face0 34 blob_or_slant above 0.08 ang 32.0/32.0 el 8.97/8.97 c (2.29, 0.44, 2.07)
+  UPX carbine_burst[4] row 5 part 19 face0 0 FAIL above 0.55 ang 26.4/26.4 el 7.95/7.95 c (3.09, 0.31, 2.04)
+  UPX carbine_burst[4] row 5 part 19 face0 14 blob_or_slant above 0.58 ang 36.9/36.9 el 1.17/1.17 c (3.50, 0.27, 2.05)
+  UPX carbine_burst[4] row 6 part 19 face0 0 blob_or_slant above 0.13 ang 56.4/56.4 el 10.44/10.44 c (3.09, 0.31, 2.04)
+  UPX carbine_burst[4] row 6 part 19 face0 14 blob_or_slant above 0.15 ang 63.4/63.4 el 1.29/1.29 c (3.50, 0.27, 2.05)
+S11 viper_tactician carbine_burst[5]     crown 2.99 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician blade_strike[0]      crown 2.85 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician blade_strike[1]      crown 2.67 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 1) fx 0
+  UPG blade_strike[1] row 5 part 16 face0 44 blob_or_slant above 0.10 ang 42.2/42.4 el 25.44/22.18 c (1.83, -0.08, 1.98)
+S11 viper_tactician blade_strike[2]      crown 2.67 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 2 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician blade_strike[3]      crown 2.70 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 1 | strut fail 3 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 3
+  UPX blade_strike[3] row 6 part 20 face0 136 FAIL above 0.14 ang 16.4/16.4 el 9.07/9.07 c (1.50, -2.44, 1.67)
+  UPX blade_strike[3] row 7 part 20 face0 102 FAIL above 0.15 ang 25.6/25.6 el 8.57/8.57 c (1.43, -2.51, 1.66)
+  UPX blade_strike[3] row 7 part 20 face0 136 blob_or_slant above 0.06 ang 51.9/51.9 el 6.57/6.57 c (1.50, -2.44, 1.67)
+S11 viper_tactician blade_strike[4]      crown 2.85 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician blade_strike[5]      crown 2.95 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician grenade_lunge[0]     crown 3.06 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician grenade_lunge[1]     crown 2.70 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician grenade_lunge[2]     crown 2.58 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician grenade_lunge[3]     crown 2.58 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 39
+  UPX grenade_lunge[3] row 4 part 18 face0 0 blob_or_slant above 0.68 ang 9.4/9.4 el 1.06/1.06 c (3.20, -0.40, 2.45)
+  UPX grenade_lunge[3] row 4 part 18 face0 42 FAIL above 0.70 ang 24.0/24.0 el 2.21/2.21 c (3.20, -0.40, 2.53)
+  UPX grenade_lunge[3] row 4 part 18 face0 48 FAIL above 0.62 ang 6.4/6.4 el 6.14/6.14 c (3.30, -0.37, 2.40)
+  UPX grenade_lunge[3] row 4 part 18 face0 56 blob_or_slant above 0.69 ang 64.5/64.5 el 1.56/1.56 c (3.20, -0.40, 2.53)
+  UPX grenade_lunge[3] row 4 part 18 face0 62 FAIL above 0.59 ang 12.7/12.7 el 5.94/5.94 c (3.17, -0.30, 2.40)
+  UPX grenade_lunge[3] row 4 part 18 face0 76 FAIL above 0.50 ang 8.2/8.2 el 4.88/4.88 c (3.10, -0.43, 2.40)
+  UPX grenade_lunge[3] row 4 part 18 face0 90 FAIL above 0.53 ang 14.4/14.4 el 5.29/5.29 c (3.23, -0.50, 2.40)
+  UPX grenade_lunge[3] row 4 part 18 face0 98 blob_or_slant above 0.73 ang 90.0/90.0 el 1.55/1.55 c (3.20, -0.40, 2.60)
+  UPX grenade_lunge[3] row 4 part 18 face0 106 blob_or_slant above 0.73 ang 61.2/61.2 el 2.96/2.96 c (3.27, -0.40, 2.59)
+  UPX grenade_lunge[3] row 4 part 19 face0 0 blob_or_slant above 0.49 ang 63.3/63.3 el 1.03/1.03 c (2.98, -0.40, 2.45)
+  UPX grenade_lunge[3] row 4 part 20 face0 0 blob_or_slant above 0.35 ang 63.3/63.3 el 1.03/1.03 c (2.78, -0.40, 2.40)
+  UPX grenade_lunge[3] row 4 part 21 face0 0 blob_or_slant above 0.21 ang 63.3/63.3 el 1.03/1.03 c (2.58, -0.40, 2.35)
+  UPX grenade_lunge[3] row 4 part 22 face0 0 blob_or_slant above 0.07 ang 63.3/63.3 el 1.02/1.02 c (2.39, -0.40, 2.30)
+  UPX grenade_lunge[3] row 5 part 18 face0 0 blob_or_slant above 1.10 ang 4.8/4.8 el 1.08/1.08 c (3.20, -0.40, 2.45)
+  UPX grenade_lunge[3] row 5 part 18 face0 42 blob_or_slant above 1.11 ang 35.1/35.1 el 1.82/1.82 c (3.20, -0.40, 2.53)
+  UPX grenade_lunge[3] row 5 part 18 face0 48 FAIL above 1.03 ang 8.5/8.5 el 6.10/6.10 c (3.30, -0.37, 2.40)
+  UPX grenade_lunge[3] row 5 part 18 face0 56 blob_or_slant above 1.11 ang 52.8/52.8 el 1.60/1.60 c (3.20, -0.40, 2.53)
+  UPX grenade_lunge[3] row 5 part 18 face0 62 FAIL above 0.93 ang 13.1/13.1 el 5.16/5.16 c (3.17, -0.30, 2.40)
+  UPX grenade_lunge[3] row 5 part 18 face0 76 FAIL above 0.92 ang 10.5/10.5 el 4.98/4.98 c (3.10, -0.43, 2.40)
+  UPX grenade_lunge[3] row 5 part 18 face0 90 FAIL above 1.02 ang 11.2/11.2 el 6.01/6.01 c (3.23, -0.50, 2.40)
+  UPX grenade_lunge[3] row 5 part 18 face0 98 blob_or_slant above 1.15 ang 90.0/90.0 el 1.55/1.55 c (3.20, -0.40, 2.60)
+  UPX grenade_lunge[3] row 5 part 18 face0 106 blob_or_slant above 1.15 ang 52.1/52.1 el 1.84/1.84 c (3.27, -0.40, 2.59)
+  UPX grenade_lunge[3] row 5 part 19 face0 0 blob_or_slant above 0.88 ang 36.7/36.7 el 1.01/1.01 c (2.98, -0.40, 2.45)
+  UPX grenade_lunge[3] row 5 part 20 face0 0 blob_or_slant above 0.71 ang 36.7/36.7 el 1.01/1.01 c (2.78, -0.40, 2.40)
+  UPX grenade_lunge[3] row 5 part 21 face0 0 blob_or_slant above 0.55 ang 36.7/36.7 el 1.01/1.01 c (2.58, -0.40, 2.35)
+  UPX grenade_lunge[3] row 5 part 22 face0 0 blob_or_slant above 0.38 ang 36.7/36.7 el 1.01/1.01 c (2.39, -0.40, 2.30)
+  UPX grenade_lunge[3] row 6 part 18 face0 0 blob_or_slant above 0.67 ang 9.4/9.4 el 1.06/1.06 c (3.20, -0.40, 2.45)
+  UPX grenade_lunge[3] row 6 part 18 face0 42 blob_or_slant above 0.68 ang 64.5/64.5 el 1.56/1.56 c (3.20, -0.40, 2.53)
+  UPX grenade_lunge[3] row 6 part 18 face0 48 FAIL above 0.58 ang 12.7/12.7 el 5.94/5.94 c (3.30, -0.37, 2.40)
+  UPX grenade_lunge[3] row 6 part 18 face0 56 FAIL above 0.68 ang 24.0/24.0 el 2.21/2.21 c (3.20, -0.40, 2.53)
+  UPX grenade_lunge[3] row 6 part 18 face0 62 FAIL above 0.48 ang 8.2/8.2 el 4.88/4.88 c (3.17, -0.30, 2.40)
+  UPX grenade_lunge[3] row 6 part 18 face0 76 FAIL above 0.51 ang 14.4/14.4 el 5.29/5.29 c (3.10, -0.43, 2.40)
+  UPX grenade_lunge[3] row 6 part 18 face0 90 FAIL above 0.61 ang 6.4/6.4 el 6.14/6.14 c (3.23, -0.50, 2.40)
+  UPX grenade_lunge[3] row 6 part 18 face0 98 blob_or_slant above 0.72 ang 90.0/90.0 el 1.55/1.55 c (3.20, -0.40, 2.60)
+  UPX grenade_lunge[3] row 6 part 18 face0 106 blob_or_slant above 0.71 ang 61.2/61.2 el 2.96/2.96 c (3.27, -0.40, 2.59)
+  UPX grenade_lunge[3] row 6 part 19 face0 0 blob_or_slant above 0.48 ang 63.3/63.3 el 1.03/1.03 c (2.98, -0.40, 2.45)
+  UPX grenade_lunge[3] row 6 part 20 face0 0 blob_or_slant above 0.34 ang 63.3/63.3 el 1.03/1.03 c (2.78, -0.40, 2.40)
+  UPX grenade_lunge[3] row 6 part 21 face0 0 blob_or_slant above 0.20 ang 63.3/63.3 el 1.03/1.03 c (2.58, -0.40, 2.35)
+  UPX grenade_lunge[3] row 6 part 22 face0 0 blob_or_slant above 0.06 ang 63.3/63.3 el 1.02/1.02 c (2.39, -0.40, 2.30)
+S11 viper_tactician grenade_lunge[4]     crown 2.58 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 5
+  UPX grenade_lunge[4] row 5 part 18 face0 0 blob_or_slant above 0.06 ang 4.8/4.8 el 1.08/1.08 c (3.40, -0.40, 1.30)
+  UPX grenade_lunge[4] row 5 part 18 face0 42 blob_or_slant above 0.07 ang 35.1/35.1 el 1.82/1.82 c (3.40, -0.40, 1.38)
+  UPX grenade_lunge[4] row 5 part 18 face0 56 blob_or_slant above 0.07 ang 52.8/52.8 el 1.60/1.60 c (3.40, -0.40, 1.38)
+  UPX grenade_lunge[4] row 5 part 18 face0 98 blob_or_slant above 0.11 ang 90.0/90.0 el 1.55/1.55 c (3.40, -0.40, 1.45)
+  UPX grenade_lunge[4] row 5 part 18 face0 106 blob_or_slant above 0.11 ang 52.1/52.1 el 1.84/1.84 c (3.47, -0.40, 1.44)
+S11 viper_tactician grenade_lunge[5]     crown 2.64 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician grenade_lunge[6]     crown 2.68 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 1
+  UPX grenade_lunge[6] row 5 part 19 face0 119 FAIL above 0.11 ang 22.7/22.7 el 8.68/5.38 c (3.61, -0.32, 0.74)
+S11 viper_tactician grenade_lunge[7]     crown 2.97 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician cover[0]             crown 2.58 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 3 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician cover[1]             crown 2.40 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 2 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician cover[2]             crown 2.29 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 2 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician cover[3]             crown 2.25 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 2 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician death[0]             crown 3.08 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician death[1]             crown 2.78 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 2 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician death[2]             crown 2.76 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 3 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician death[3]             crown 2.83 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 3 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician death[4]             crown 2.69 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 3 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_tactician death[5]             crown 2.51 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 3 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11B_SETS viper_tactician set_frames=42 horn_fail=0 scr_horn_fail=3 strut_fail=8
+S11G_UPRIGHT viper_tactician set_frames=42 upright_geo_fail_frames=0 geo_entries=8 fx_entries=43 info=2 worst={ "m": 1.14, "at": "pose:grenade_lunge row 1 part 2 face0 0 (-0.78, 0.17, 1.65) ang 10.7/29.5" }
+S11_SUMMARY viper_tactician frames=47 scr_horn_fail=6 worst_scr_horn={ "m": 1.05, "at": "pose:grenade_lunge row 1 (-1.36, 0.25, 2.10)" } horn_fail=1 strut_fail_frames=12 strut_warn=12 worst_horn={ "m": 0.034, "at": "pose:grenade_lunge part21 at (1.97, -0.40, 2.42)" } worst_strut={ "m": 1.62, "at": "pose:grenade_lunge row 0 carbine" }

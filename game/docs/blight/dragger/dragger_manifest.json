@@ -1,0 +1,279 @@
+{
+  "unit": "dragger",
+  "name": "Dragger",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "dragger_idle.png",
+      "hd": "dragger_idle@2x.png",
+      "mask": "dragger_idle_mask.png",
+      "mask_hd": "dragger_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        70,
+        38
+      ],
+      "pivot": [
+        34,
+        20
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "ooze",
+      "kind": "move",
+      "file": "dragger_ooze.png",
+      "hd": "dragger_ooze@2x.png",
+      "mask": "dragger_ooze_mask.png",
+      "mask_hd": "dragger_ooze_mask@2x.png",
+      "frames": [
+        "ooze_0",
+        "ooze_1",
+        "ooze_2",
+        "ooze_3",
+        "ooze_4",
+        "ooze_5",
+        "ooze_6",
+        "ooze_7"
+      ],
+      "cell": [
+        82,
+        44
+      ],
+      "pivot": [
+        40,
+        23
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "lash",
+      "kind": "attack",
+      "file": "dragger_lash.png",
+      "hd": "dragger_lash@2x.png",
+      "mask": "dragger_lash_mask.png",
+      "mask_hd": "dragger_lash_mask@2x.png",
+      "frames": [
+        "lash_0",
+        "lash_1",
+        "lash_2",
+        "lash_3",
+        "lash_4",
+        "lash_5"
+      ],
+      "cell": [
+        73,
+        46
+      ],
+      "pivot": [
+        36,
+        27
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "spread",
+      "kind": "defense",
+      "file": "dragger_spread.png",
+      "hd": "dragger_spread@2x.png",
+      "mask": "dragger_spread_mask.png",
+      "mask_hd": "dragger_spread_mask@2x.png",
+      "frames": [
+        "spread_0",
+        "spread_1",
+        "spread_2",
+        "spread_3"
+      ],
+      "cell": [
+        79,
+        42
+      ],
+      "pivot": [
+        39,
+        22
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "haul",
+      "kind": "signature",
+      "file": "dragger_haul.png",
+      "hd": "dragger_haul@2x.png",
+      "mask": "dragger_haul_mask.png",
+      "mask_hd": "dragger_haul_mask@2x.png",
+      "frames": [
+        "haul_0",
+        "haul_1",
+        "haul_2",
+        "haul_3",
+        "haul_4",
+        "haul_5",
+        "haul_6",
+        "haul_7"
+      ],
+      "cell": [
+        71,
+        39
+      ],
+      "pivot": [
+        35,
+        21
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "dragger_death.png",
+      "hd": "dragger_death@2x.png",
+      "mask": "dragger_death_mask.png",
+      "mask_hd": "dragger_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        87,
+        46
+      ],
+      "pivot": [
+        43,
+        24
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  ],
+  "icon": "dragger_icon.png",
+  "contact": "dragger_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/ooze.gif",
+      "sets": [
+        "ooze"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/lash.gif",
+      "sets": [
+        "lash"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/spread.gif",
+      "sets": [
+        "spread"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/haul.gif",
+      "sets": [
+        "haul"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "ooze",
+        "lash",
+        "spread",
+        "haul",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/lash_hit.gif",
+      "sets": [
+        "lash"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "dragger_concept.png",
+  "soldier": {
+    "file": "dragger_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

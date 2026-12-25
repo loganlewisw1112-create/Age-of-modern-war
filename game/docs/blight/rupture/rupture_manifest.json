@@ -1,0 +1,292 @@
+{
+  "unit": "rupture",
+  "name": "Rupture",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "rupture_idle.png",
+      "hd": "rupture_idle@2x.png",
+      "mask": "rupture_idle_mask.png",
+      "mask_hd": "rupture_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        35,
+        24
+      ],
+      "pivot": [
+        16,
+        16
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "skitter",
+      "kind": "move",
+      "file": "rupture_skitter.png",
+      "hd": "rupture_skitter@2x.png",
+      "mask": "rupture_skitter_mask.png",
+      "mask_hd": "rupture_skitter_mask@2x.png",
+      "frames": [
+        "skitter_0",
+        "skitter_1",
+        "skitter_2",
+        "skitter_3",
+        "skitter_4",
+        "skitter_5",
+        "skitter_6",
+        "skitter_7"
+      ],
+      "cell": [
+        38,
+        26
+      ],
+      "pivot": [
+        18,
+        16
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "set": "burst",
+      "kind": "attack",
+      "file": "rupture_burst.png",
+      "hd": "rupture_burst@2x.png",
+      "mask": "rupture_burst_mask.png",
+      "mask_hd": "rupture_burst_mask@2x.png",
+      "frames": [
+        "burst_0",
+        "burst_1",
+        "burst_2",
+        "burst_3",
+        "burst_4",
+        "burst_5"
+      ],
+      "cell": [
+        70,
+        46
+      ],
+      "pivot": [
+        29,
+        30
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "hunch",
+      "kind": "defense",
+      "file": "rupture_hunch.png",
+      "hd": "rupture_hunch@2x.png",
+      "mask": "rupture_hunch_mask.png",
+      "mask_hd": "rupture_hunch_mask@2x.png",
+      "frames": [
+        "hunch_0",
+        "hunch_1",
+        "hunch_2",
+        "hunch_3"
+      ],
+      "cell": [
+        35,
+        23
+      ],
+      "pivot": [
+        17,
+        14
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "chain_burst",
+      "kind": "signature",
+      "file": "rupture_chain_burst.png",
+      "hd": "rupture_chain_burst@2x.png",
+      "mask": "rupture_chain_burst_mask.png",
+      "mask_hd": "rupture_chain_burst_mask@2x.png",
+      "frames": [
+        "chain_burst_0",
+        "chain_burst_1",
+        "chain_burst_2",
+        "chain_burst_3",
+        "chain_burst_4",
+        "chain_burst_5",
+        "chain_burst_6",
+        "chain_burst_7"
+      ],
+      "cell": [
+        75,
+        53
+      ],
+      "pivot": [
+        31,
+        36
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "rupture_death.png",
+      "hd": "rupture_death@2x.png",
+      "mask": "rupture_death_mask.png",
+      "mask_hd": "rupture_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        47,
+        36
+      ],
+      "pivot": [
+        18,
+        25
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "rupture_icon.png",
+  "contact": "rupture_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/skitter.gif",
+      "sets": [
+        "skitter"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/burst.gif",
+      "sets": [
+        "burst"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/hunch.gif",
+      "sets": [
+        "hunch"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/chain_burst.gif",
+      "sets": [
+        "chain_burst"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "skitter",
+        "burst",
+        "hunch",
+        "chain_burst",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/burst_kill.gif",
+      "sets": [
+        "burst"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/chain_burst_kill.gif",
+      "sets": [
+        "chain_burst"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "rupture_concept.png",
+  "soldier": {
+    "file": "rupture_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

@@ -1,0 +1,274 @@
+{
+  "contact": "oracle_speaker_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_oracle_speaker.gd",
+  "icon": "oracle_speaker_icon.png",
+  "name": "Oracle-speaker",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/script_bolt.gif",
+      "sets": [
+        "script_bolt"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/ai_link.gif",
+      "sets": [
+        "ai_link"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/veil.gif",
+      "sets": [
+        "veil"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "script_bolt",
+        "ai_link",
+        "veil",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        156,
+        88
+      ],
+      "file": "oracle_speaker_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "oracle_speaker_idle@2x.png",
+      "hd_mask": "oracle_speaker_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "oracle_speaker_idle_mask.png",
+      "pivot": [
+        78,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        156,
+        88
+      ],
+      "file": "oracle_speaker_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "oracle_speaker_walk@2x.png",
+      "hd_mask": "oracle_speaker_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "oracle_speaker_walk_mask.png",
+      "pivot": [
+        78,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        156,
+        88
+      ],
+      "file": "oracle_speaker_script_bolt.png",
+      "fps": 10,
+      "frames": [
+        "script_bolt_0",
+        "script_bolt_1",
+        "script_bolt_2",
+        "script_bolt_3",
+        "script_bolt_4",
+        "script_bolt_5"
+      ],
+      "hd": "oracle_speaker_script_bolt@2x.png",
+      "hd_mask": "oracle_speaker_script_bolt@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "oracle_speaker_script_bolt_mask.png",
+      "pivot": [
+        78,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "script_bolt"
+    },
+    {
+      "cell": [
+        156,
+        88
+      ],
+      "file": "oracle_speaker_ai_link.png",
+      "fps": 8,
+      "frames": [
+        "ai_link_0",
+        "ai_link_1",
+        "ai_link_2",
+        "ai_link_3",
+        "ai_link_4",
+        "ai_link_5",
+        "ai_link_6",
+        "ai_link_7"
+      ],
+      "hd": "oracle_speaker_ai_link@2x.png",
+      "hd_mask": "oracle_speaker_ai_link@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "oracle_speaker_ai_link_mask.png",
+      "pivot": [
+        78,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "ai_link"
+    },
+    {
+      "cell": [
+        156,
+        88
+      ],
+      "file": "oracle_speaker_veil.png",
+      "fps": 8,
+      "frames": [
+        "veil_0",
+        "veil_1",
+        "veil_2",
+        "veil_3"
+      ],
+      "hd": "oracle_speaker_veil@2x.png",
+      "hd_mask": "oracle_speaker_veil@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "oracle_speaker_veil_mask.png",
+      "pivot": [
+        78,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "veil"
+    },
+    {
+      "cell": [
+        156,
+        88
+      ],
+      "file": "oracle_speaker_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "oracle_speaker_death@2x.png",
+      "hd_mask": "oracle_speaker_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "oracle_speaker_death_mask.png",
+      "pivot": [
+        78,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 3.27,
+  "unit": "oracle_speaker",
+  "version": "v2"
+}

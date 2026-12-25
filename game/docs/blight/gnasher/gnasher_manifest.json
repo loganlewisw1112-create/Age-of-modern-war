@@ -1,0 +1,342 @@
+{
+  "unit": "gnasher",
+  "name": "Gnasher",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "gnasher_idle.png",
+      "hd": "gnasher_idle@2x.png",
+      "mask": "gnasher_idle_mask.png",
+      "mask_hd": "gnasher_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        68,
+        51
+      ],
+      "pivot": [
+        29,
+        35
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "lope",
+      "kind": "move",
+      "file": "gnasher_lope.png",
+      "hd": "gnasher_lope@2x.png",
+      "mask": "gnasher_lope_mask.png",
+      "mask_hd": "gnasher_lope_mask@2x.png",
+      "frames": [
+        "lope_0",
+        "lope_1",
+        "lope_2",
+        "lope_3",
+        "lope_4",
+        "lope_5",
+        "lope_6",
+        "lope_7"
+      ],
+      "cell": [
+        75,
+        54
+      ],
+      "pivot": [
+        34,
+        36
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "bite",
+      "kind": "attack",
+      "file": "gnasher_bite.png",
+      "hd": "gnasher_bite@2x.png",
+      "mask": "gnasher_bite_mask.png",
+      "mask_hd": "gnasher_bite_mask@2x.png",
+      "frames": [
+        "bite_0",
+        "bite_1",
+        "bite_2",
+        "bite_3",
+        "bite_4",
+        "bite_5"
+      ],
+      "cell": [
+        89,
+        56
+      ],
+      "pivot": [
+        41,
+        36
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "maul",
+      "kind": "attack",
+      "file": "gnasher_maul.png",
+      "hd": "gnasher_maul@2x.png",
+      "mask": "gnasher_maul_mask.png",
+      "mask_hd": "gnasher_maul_mask@2x.png",
+      "frames": [
+        "maul_0",
+        "maul_1",
+        "maul_2",
+        "maul_3",
+        "maul_4",
+        "maul_5"
+      ],
+      "cell": [
+        74,
+        50
+      ],
+      "pivot": [
+        34,
+        32
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "cower",
+      "kind": "defense",
+      "file": "gnasher_cower.png",
+      "hd": "gnasher_cower@2x.png",
+      "mask": "gnasher_cower_mask.png",
+      "mask_hd": "gnasher_cower_mask@2x.png",
+      "frames": [
+        "cower_0",
+        "cower_1",
+        "cower_2",
+        "cower_3"
+      ],
+      "cell": [
+        63,
+        46
+      ],
+      "pivot": [
+        24,
+        33
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "pounce",
+      "kind": "signature",
+      "file": "gnasher_pounce.png",
+      "hd": "gnasher_pounce@2x.png",
+      "mask": "gnasher_pounce_mask.png",
+      "mask_hd": "gnasher_pounce_mask@2x.png",
+      "frames": [
+        "pounce_0",
+        "pounce_1",
+        "pounce_2",
+        "pounce_3",
+        "pounce_4",
+        "pounce_5",
+        "pounce_6",
+        "pounce_7"
+      ],
+      "cell": [
+        134,
+        78
+      ],
+      "pivot": [
+        62,
+        46
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "gnasher_death.png",
+      "hd": "gnasher_death@2x.png",
+      "mask": "gnasher_death_mask.png",
+      "mask_hd": "gnasher_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        71,
+        51
+      ],
+      "pivot": [
+        29,
+        35
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "gnasher_icon.png",
+  "contact": "gnasher_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/lope.gif",
+      "sets": [
+        "lope"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/bite.gif",
+      "sets": [
+        "bite"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/maul.gif",
+      "sets": [
+        "maul"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/cower.gif",
+      "sets": [
+        "cower"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/pounce.gif",
+      "sets": [
+        "pounce"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "lope",
+        "bite",
+        "maul",
+        "cower",
+        "pounce",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/bite_kill.gif",
+      "sets": [
+        "bite"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/maul_kill.gif",
+      "sets": [
+        "maul"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/pounce_kill.gif",
+      "sets": [
+        "pounce"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "gnasher_concept.png",
+  "soldier": {
+    "file": "gnasher_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

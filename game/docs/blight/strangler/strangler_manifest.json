@@ -1,0 +1,294 @@
+{
+  "unit": "strangler",
+  "name": "Strangler",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "strangler_idle.png",
+      "hd": "strangler_idle@2x.png",
+      "mask": "strangler_idle_mask.png",
+      "mask_hd": "strangler_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        54,
+        44
+      ],
+      "pivot": [
+        18,
+        34
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "walk",
+      "kind": "move",
+      "file": "strangler_walk.png",
+      "hd": "strangler_walk@2x.png",
+      "mask": "strangler_walk_mask.png",
+      "mask_hd": "strangler_walk_mask@2x.png",
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "cell": [
+        58,
+        46
+      ],
+      "pivot": [
+        21,
+        35
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "snare",
+      "kind": "attack",
+      "file": "strangler_snare.png",
+      "hd": "strangler_snare@2x.png",
+      "mask": "strangler_snare_mask.png",
+      "mask_hd": "strangler_snare_mask@2x.png",
+      "frames": [
+        "snare_0",
+        "snare_1",
+        "snare_2",
+        "snare_3",
+        "snare_4",
+        "snare_5",
+        "snare_6",
+        "snare_7"
+      ],
+      "cell": [
+        98,
+        59
+      ],
+      "pivot": [
+        44,
+        36
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "recoil",
+      "kind": "defense",
+      "file": "strangler_recoil.png",
+      "hd": "strangler_recoil@2x.png",
+      "mask": "strangler_recoil_mask.png",
+      "mask_hd": "strangler_recoil_mask@2x.png",
+      "frames": [
+        "recoil_0",
+        "recoil_1",
+        "recoil_2",
+        "recoil_3"
+      ],
+      "cell": [
+        54,
+        43
+      ],
+      "pivot": [
+        18,
+        33
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "reel",
+      "kind": "signature",
+      "file": "strangler_reel.png",
+      "hd": "strangler_reel@2x.png",
+      "mask": "strangler_reel_mask.png",
+      "mask_hd": "strangler_reel_mask@2x.png",
+      "frames": [
+        "reel_0",
+        "reel_1",
+        "reel_2",
+        "reel_3",
+        "reel_4",
+        "reel_5",
+        "reel_6",
+        "reel_7"
+      ],
+      "cell": [
+        145,
+        77
+      ],
+      "pivot": [
+        71,
+        43
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "strangler_death.png",
+      "hd": "strangler_death@2x.png",
+      "mask": "strangler_death_mask.png",
+      "mask_hd": "strangler_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        65,
+        52
+      ],
+      "pivot": [
+        26,
+        38
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "strangler_icon.png",
+  "contact": "strangler_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/snare.gif",
+      "sets": [
+        "snare"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/recoil.gif",
+      "sets": [
+        "recoil"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/reel.gif",
+      "sets": [
+        "reel"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "snare",
+        "recoil",
+        "reel",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/snare_kill.gif",
+      "sets": [
+        "snare"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/reel_hit.gif",
+      "sets": [
+        "reel"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "strangler_concept.png",
+  "soldier": {
+    "file": "strangler_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

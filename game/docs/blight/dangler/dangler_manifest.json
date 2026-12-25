@@ -1,0 +1,433 @@
+{
+  "unit": "dangler",
+  "name": "Dangler",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "dangler_idle.png",
+      "hd": "dangler_idle@2x.png",
+      "mask": "dangler_idle_mask.png",
+      "mask_hd": "dangler_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        166,
+        152
+      ],
+      "pivot": [
+        44,
+        125
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "drift",
+      "kind": "move",
+      "file": "dangler_drift.png",
+      "hd": "dangler_drift@2x.png",
+      "mask": "dangler_drift_mask.png",
+      "mask_hd": "dangler_drift_mask@2x.png",
+      "frames": [
+        "drift_0",
+        "drift_1",
+        "drift_2",
+        "drift_3",
+        "drift_4",
+        "drift_5",
+        "drift_6",
+        "drift_7"
+      ],
+      "cell": [
+        190,
+        162
+      ],
+      "pivot": [
+        65,
+        126
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "crush",
+      "kind": "attack",
+      "file": "dangler_crush.png",
+      "hd": "dangler_crush@2x.png",
+      "mask": "dangler_crush_mask.png",
+      "mask_hd": "dangler_crush_mask@2x.png",
+      "frames": [
+        "crush_0",
+        "crush_1",
+        "crush_2",
+        "crush_3",
+        "crush_4",
+        "crush_5",
+        "crush_6",
+        "crush_7"
+      ],
+      "cell": [
+        182,
+        159
+      ],
+      "pivot": [
+        55,
+        130
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "slap",
+      "kind": "attack",
+      "file": "dangler_slap.png",
+      "hd": "dangler_slap@2x.png",
+      "mask": "dangler_slap_mask.png",
+      "mask_hd": "dangler_slap_mask@2x.png",
+      "frames": [
+        "slap_0",
+        "slap_1",
+        "slap_2",
+        "slap_3",
+        "slap_4",
+        "slap_5"
+      ],
+      "cell": [
+        172,
+        154
+      ],
+      "pivot": [
+        53,
+        125
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "squeeze",
+      "kind": "attack",
+      "file": "dangler_squeeze.png",
+      "hd": "dangler_squeeze@2x.png",
+      "mask": "dangler_squeeze_mask.png",
+      "mask_hd": "dangler_squeeze_mask@2x.png",
+      "frames": [
+        "squeeze_0",
+        "squeeze_1",
+        "squeeze_2",
+        "squeeze_3",
+        "squeeze_4",
+        "squeeze_5",
+        "squeeze_6",
+        "squeeze_7"
+      ],
+      "cell": [
+        164,
+        151
+      ],
+      "pivot": [
+        45,
+        124
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "feed",
+      "kind": "attack",
+      "file": "dangler_feed.png",
+      "hd": "dangler_feed@2x.png",
+      "mask": "dangler_feed_mask.png",
+      "mask_hd": "dangler_feed_mask@2x.png",
+      "frames": [
+        "feed_0",
+        "feed_1",
+        "feed_2",
+        "feed_3",
+        "feed_4",
+        "feed_5",
+        "feed_6",
+        "feed_7"
+      ],
+      "cell": [
+        164,
+        151
+      ],
+      "pivot": [
+        45,
+        124
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "tuck",
+      "kind": "defense",
+      "file": "dangler_tuck.png",
+      "hd": "dangler_tuck@2x.png",
+      "mask": "dangler_tuck_mask.png",
+      "mask_hd": "dangler_tuck_mask@2x.png",
+      "frames": [
+        "tuck_0",
+        "tuck_1",
+        "tuck_2",
+        "tuck_3"
+      ],
+      "cell": [
+        164,
+        156
+      ],
+      "pivot": [
+        42,
+        129
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "overwatch",
+      "kind": "signature",
+      "file": "dangler_overwatch.png",
+      "hd": "dangler_overwatch@2x.png",
+      "mask": "dangler_overwatch_mask.png",
+      "mask_hd": "dangler_overwatch_mask@2x.png",
+      "frames": [
+        "overwatch_0",
+        "overwatch_1",
+        "overwatch_2",
+        "overwatch_3",
+        "overwatch_4",
+        "overwatch_5"
+      ],
+      "cell": [
+        173,
+        157
+      ],
+      "pivot": [
+        49,
+        128
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "dangler_death.png",
+      "hd": "dangler_death@2x.png",
+      "mask": "dangler_death_mask.png",
+      "mask_hd": "dangler_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        191,
+        161
+      ],
+      "pivot": [
+        72,
+        124
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "dangler_icon.png",
+  "contact": "dangler_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/drift.gif",
+      "sets": [
+        "drift"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/crush.gif",
+      "sets": [
+        "crush"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/slap.gif",
+      "sets": [
+        "slap"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/squeeze.gif",
+      "sets": [
+        "squeeze"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/feed.gif",
+      "sets": [
+        "feed"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/tuck.gif",
+      "sets": [
+        "tuck"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/overwatch.gif",
+      "sets": [
+        "overwatch"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "drift",
+        "crush",
+        "slap",
+        "squeeze",
+        "feed",
+        "tuck",
+        "overwatch",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/crush_kill.gif",
+      "sets": [
+        "crush"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/a_apc.png + wrecks/a_apc_wreck.png (game source, g71 branch)",
+      "lethal": true
+    },
+    {
+      "file": "preview/slap_kill.gif",
+      "sets": [
+        "slap"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/squeeze_kill.gif",
+      "sets": [
+        "squeeze"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/feed_kill.gif",
+      "sets": [
+        "feed"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "dangler_concept.png",
+  "soldier": {
+    "file": "dangler_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

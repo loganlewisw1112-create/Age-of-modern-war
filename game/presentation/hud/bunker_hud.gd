@@ -18,6 +18,7 @@ const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")
+const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
 
@@ -196,6 +197,7 @@ func enforce(hud) -> void:
 	var w: SimWorld = hud._world()
 	if stack != null and is_instance_valid(stack) and w != null:
 		var e := entrance()
+		stack.sim = hud._world()
 		stack.show_bunker(e, floor_index(), not e.is_empty() and Understrike11.bunker_has_power(w, e))
 
 
@@ -277,7 +279,10 @@ func inspect(hud, w: SimWorld) -> void:
 		if park_why != "" and not act.contains(park_why):
 			info += "
 " + park_why
-		for extra in [FloorCard13.carrier_line(w, u), FloorCard13.queue_line(e.get("understrike_floors", []), int(u.id))]:   # G13: carrier load, repair queue
+		var load_line := FloorCard13.carrier_line(w, u)
+		if NetworkPage13.trip_line(w, u) != "" and not FloorCard13.carries(u):
+			load_line = ""   # B-339: an empty carrier's line would only say its name and where it goes, both already above
+		for extra in [load_line, FloorCard13.queue_line(e.get("understrike_floors", []), int(u.id))]:   # G13: carrier load, repair queue
 			if extra != "":
 				info += "
 " + extra
@@ -292,10 +297,13 @@ Repairing" + ("  (priority)" if int(room.get("priority_vehicle", -1)) == int(u.i
 Right-click the floor to move · A attack-move · S stop · H hold"
 		if Floor11.in_cabin(e, int(u.id)) and Floor11.is_vehicle(e, u):   # dbg39: a cabin rider's right-click is a move order: it rides on, then drives there
 			info += "\n" + CABIN_HINT
+		elif Floor11.is_vehicle(e, u) and not Trips13._lift_ok(u):   # B-339: the lift is not offered to a machine the sim refuses there (the Leviathan)
+			info += "\nToo big for the lift"
 		else:
 			info += "
 Right-click the lift%s to send it to the surface" % (" or stairs" if not (home.get("vehicles", []) as Array).has(u) else "")
 		hud._insp_info.text = info
+		fit_info(hud)
 		return
 	if sel.size() > 1:
 		var counts := {}
@@ -345,7 +353,8 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 		lines.append(String(Understrike11.room_def(room.type).function))
 	var troops := Understrike11.infantry_on_floor(e, int(floor.id)).size()
 	if Floor11.vehicle_capacity(floor) > 0:   # a floor with no vehicle bays (a full Storage) has no spaces line
-		lines.append("Vehicle spaces %s  ·  troops %d" % [BunkerStack.bays_text(floor, true).replace("/", " / "), troops])
+		var passing := BunkerStack.bays_passing(floor, w)
+		lines.append("Vehicle spaces %s%s  ·  troops %d" % [BunkerStack.bays_text(floor, true, w).replace("/", " / "), " + %d passing" % passing if passing > 0 else "", troops])
 	else:
 		lines.append("Troops %d" % troops)   # B-253: the stack's own bay count (a Leviathan takes two)
 	var built: Array = []
@@ -381,6 +390,44 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 	if lines.size() < 6:
 		lines.append("Select units here, then right-click the lift or stairs")
 	hud._insp_info.text = "\n".join(lines)
+	fit_info(hud)
+
+
+## B-339: the inspector's text at the largest size that fits the panel (14, at least 12), so its last line is never cut at 1280x720 or 1600x900.
+const INFO_FS := 14
+const INFO_FS_MIN := 12
+
+
+static func fit_info(hud) -> void:
+	var label: Label = hud._insp_info
+	var room := info_room(hud)
+	for fs in range(INFO_FS, INFO_FS_MIN - 1, -1):
+		label.add_theme_font_size_override("font_size", fs)
+		if info_height(label, room.x, fs) <= room.y:
+			return
+
+
+## The surface inspector keeps its own size.
+func reset_info(hud) -> void:
+	if hud._insp_info.get_theme_font_size("font_size") != INFO_FS:
+		hud._insp_info.add_theme_font_size_override("font_size", INFO_FS)
+
+
+## The width and height the inspector's text has: the bottom panel's, less its frame, the icon row and the hp bar.
+static func info_room(hud) -> Vector2:
+	var high: float = float(hud.BOTTOM_H) - UiKit.box("frame").get_minimum_size().y - 44.0 - (18.0 if hud._insp_hp.visible else 0.0) - (32.0 if hud._insp_counts.visible else 0.0)
+	return Vector2(hud._insp_scroll.custom_minimum_size.x, high)
+
+
+static func info_height(label: Label, width: float, fs: int) -> float:
+	var f := label.get_theme_font("font")
+	var gap := float(label.get_theme_constant("line_spacing"))
+	var p := TextParagraph.new()
+	p.width = width
+	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	p.add_string(label.text, f, fs)
+	var n := p.get_line_count()
+	return float(n) * f.get_height(fs) + float(n - 1) * gap
 
 
 ## What a bunker unit is doing, for the inspector.

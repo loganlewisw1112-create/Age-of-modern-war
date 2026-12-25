@@ -8,7 +8,7 @@ Owner-approved direction 2026-11-27. No implementation started or tests run. Exi
 | P2 Myrieme Forge (G11–G17, full acceptance by G17) | Approved independent tool design | 15 engines, versioned canonical packages, 8 adapters, offline runtime; golden tests and integration acceptance by G17 exit; parallel independent development permitted |
 | P3 DLC 1 (G19) | G18 all four tracks accepted; P1/P2/P4 accepted | Home system, existing aerospace milestones/arrival war/six hull rosters, planet/orbit/ground interoperability, colony naming and language, outcome import, ownership/skirmish tests |
 | P4 XENOGENESIS (G11–G17, full acceptance by G17) | P1, existing four directors, P2 interfaces | All XG-01..20 fully implemented and integrated, deterministic validation, cross-director arbitration and soak; full acceptance before G18 |
-| P5 DLC 2 content (G20) | G19 complete; P2/P4 fully accepted | Seven regions, 50-system baseline, five major/four minor/one precursor concepts, canon-reviewed species/languages, complete playable rosters and authored locations |
+| P5 DLC 2 content (G20) | G19 complete; P2/P4 fully accepted | Seven regions, 50-system baseline, five major/three minor/one precursor concepts, canon-reviewed species/languages, complete playable rosters and authored locations |
 | P6 Exploration slice | P3–P5 | Home-to-neighbor route, landing and RTS control, first contact, ancient discovery, save/load and delegation |
 | P7 Civilization slice | P4–P6 | Autonomous ecology, diplomacy, economy, migration, research, engineering; distinct civilizations with credible evolution and constraints |
 | P8 Warfare slice | P6–P7 | Interstellar/orbital/air/surface/underground battles; logistics, adaptive fleets and invasion/takeover |

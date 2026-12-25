@@ -1,8 +1,8 @@
 extends RefCounted
 ## G13 slice 2 WP11b: how a full floor (Storage, Workshop) is drawn in the bunker view. The art is ART2's layers
 ## (assets/art/g13_floor_<type>/manifest.json, s2-contracts D16): per view (hall / rooms) and state a ground, a ground loop, a shadow loop and
-## sorted prop bands, all in the view's own projection (4 m a tile, 64 x 32 px tiles), so a layer lands at crop origin + pos - view origin in the
-## view's local pixels. The view only reads (A27): the state drawn is FullFloor13.look_state, the stage is drawn only when the manifest says its art is
+## sorted prop bands, all in the view's own projection (4 m a tile, 64 x 32 px tiles), so a layer lands at pos - view origin in the view's local
+## pixels (`origin` = where tile (0, 0) lies in the crop image the layers are cut to). The view only reads (A27): the state drawn is FullFloor13.look_state, the stage is drawn only when the manifest says its art is
 ## approved (else the G12 `_building` props stand). Also the carrier's passenger layers (A42): bed under, passenger, lash over, chains.
 
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
@@ -158,6 +158,36 @@ static func rooms_bounds(type: String) -> Rect2:
 	return r
 
 
+# ---------------------------------------------------------------- the scaffold of bay 4 (B-346)
+## The approved Workshop has a cutter scaffold on bay 4, for the Leviathan's cutterhead. A layer it stands in carries it as its own sheet (`scaffold`, drawn right
+## after the layer) and the few pixels that show only without it (`scaffold_off`). While a smaller vehicle has bay 4 the scaffold is rolled away.
+const SCAFFOLD_PARTS := ["scaffold", "scaffold_off"]
+const SCAFFOLD_FOR := ["a_mb_leviathan"]                # who is worked on from it
+const SCAFFOLD_ROOM := Rect2(17.0, 0.8, 3.0, 4.8)       # tiles: a hull whose centre is here has bay 4 (bays 3 + 4: x 17.25) or is still leaving it
+const SCAFFOLD_TIME := 0.6                              # seconds it takes to come or go
+
+
+## True while the scaffold stands in bay 4 of `floor`: always, but while a vehicle that does not need it is in the bay or has the order to drive there, from this
+## floor or from another one of the bunker `e`. Reads only.
+static func scaffold_stands(floor: Dictionary, e: Dictionary) -> bool:
+	if String(floor.get("room", {}).get("full13", "")) != "workshop":
+		return true
+	var fid := int(floor.get("id", -1))
+	var floors: Array = e.get("understrike_floors", [])
+	for level in (floors if not floors.is_empty() else [floor]):
+		var here := int(level.get("id", -1)) == fid
+		for unit in level.get("vehicles", []):
+			if SCAFFOLD_FOR.has(String(unit.get("def", ""))):
+				continue
+			var order: Dictionary = unit.get("uorder", {})
+			if String(order.get("type", "")) in Trips13.MOVING_ORDERS and int(order.get("floor_id", fid if here else -1)) == fid \
+					and order.get("target") is Vector2 and SCAFFOLD_ROOM.has_point(order.target):
+				return false
+			if here and SCAFFOLD_ROOM.has_point(unit.ufp if unit.get("ufp") is Vector2 else FullFloor13.bay_spot(floor, unit)):
+				return false
+	return true
+
+
 # ---------------------------------------------------------------- layers
 static func _layer_files(d: Dictionary) -> Array:
 	var out: Array = []
@@ -167,6 +197,16 @@ static func _layer_files(d: Dictionary) -> Array:
 	for p in d.get("props", []):
 		if not skipped(p):
 			out.append(String(p.file))
+	return out
+
+
+## The scaffold sheets of a picture (B-346), [] on a floor without one.
+static func _scaffold_layers(d: Dictionary) -> Array:
+	var out: Array = []
+	for l in [d.get("shadow", {})] + (d.get("props", []) as Array):
+		for part in SCAFFOLD_PARTS:
+			if l.has(part):
+				out.append(l[part])
 	return out
 
 
@@ -231,6 +271,7 @@ static func ready(type: String, d: Dictionary) -> bool:
 	for p in d.get("props", []):
 		if not skipped(p):
 			layers.append(p)
+	layers.append_array(_scaffold_layers(d))
 	for l in layers:
 		_texture(type, String(l.file), l)
 		if not _tex.has((DIR % type) + String(l.file)):
@@ -243,6 +284,8 @@ static func _keep(type: String, d: Dictionary) -> void:
 	var keep := {}
 	for f in _layer_files(d):
 		keep[(DIR % type) + f] = true
+	for l in _scaffold_layers(d):
+		keep[(DIR % type) + String(l.file)] = true
 	for path in _tex.keys():
 		if not keep.has(path):
 			_tex.erase(path)
@@ -256,8 +299,10 @@ static func frame_at(d: Dictionary, t: float) -> int:
 	return int(floor(t * hz)) % n
 
 
+## B-337: the exporter's `origin` already has the crop's corner taken off (it lies in the crop image, as `pos` does). Taking the crop off here again drew
+## every full floor 20 px right and 30 px down of the hall: the bays stood beside the vehicles and the hall's front lips covered the floor's edge.
 static func _origin_shift(man: Dictionary, mode: String) -> Vector2:
-	var o: Array = man.get("views", {}).get(mode, {}).get("origin", [0, 0])   # B-337: the origin already lies in the crop image
+	var o: Array = man.get("views", {}).get(mode, {}).get("origin", [0, 0])
 	return -Vector2(float(o[0]), float(o[1]))
 
 
@@ -276,8 +321,24 @@ static func _draw_one(ci: CanvasItem, type: String, man: Dictionary, mode: Strin
 	ci.draw_texture_rect_region(tex, Rect2(at, src.size), src, mod)
 
 
+## A layer with its share of the scaffold: `scaffold` 1 stands (the approved picture), 0 rolled away, between them on its way (B-346).
+static func _draw_layer(ci: CanvasItem, type: String, man: Dictionary, mode: String, layer: Dictionary, k: int, mod: Color, scaffold: float) -> void:
+	for part in layer_parts(layer, scaffold):
+		_draw_one(ci, type, man, mode, part[0], k, Color(mod, mod.a * float(part[1])))
+
+
+## What _draw_layer draws, in order: [record, how much of it shows].
+static func layer_parts(layer: Dictionary, scaffold: float) -> Array:
+	var out: Array = [[layer, 1.0]]
+	if scaffold > 0.0 and layer.has("scaffold"):
+		out.append([layer.scaffold, scaffold])
+	if scaffold < 1.0 and layer.has("scaffold_off"):
+		out.append([layer.scaffold_off, 1.0 - scaffold])
+	return out
+
+
 ## The floor layer: ground, its loop and the shadows (below every unit).
-static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color) -> void:
+static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color, scaffold := 1.0) -> void:
 	if Life.uses(floor):
 		Life.draw_ground(ci, floor, e, t)
 		return
@@ -296,11 +357,11 @@ static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: D
 		return
 	_draw_one(ci, key, src.man, mode, lay.get("ground", {}), 0, mod)
 	_draw_one(ci, key, src.man, mode, lay.get("ground_anim", {}), k, mod)
-	_draw_one(ci, key, src.man, mode, lay.get("shadow", {}), k, mod)
+	_draw_layer(ci, key, src.man, mode, lay.get("shadow", {}), k, mod, scaffold)
 
 
 ## The prop bands as [sort key, Callable] items for the view's sorted pass: the key is the band's depth in tiles (x + y), the unit key's scale.
-static func prop_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color) -> Array:
+static func prop_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color, scaffold := 1.0) -> Array:
 	if Life.uses(floor):
 		return Life.prop_items(ci, floor, e, t)
 	var d := drawn(floor, mode, w, e)
@@ -316,7 +377,7 @@ static func prop_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Di
 	for p in lay.get("props", []):
 		if skipped(p):
 			continue
-		out.append([float(p.get("sort_key", {}).get("depth_tiles", 0.0)), _draw_one.bind(ci, type, man, mode, p, k, mod)])
+		out.append([float(p.get("sort_key", {}).get("depth_tiles", 0.0)), _draw_layer.bind(ci, type, man, mode, p, k, mod, scaffold)])
 	return out
 
 

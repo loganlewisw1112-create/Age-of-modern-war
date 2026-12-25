@@ -340,23 +340,31 @@ static func bays34(S: Array) -> void:
 		ln(pt, Vector3(x0, y1, dz + 1.0), Vector3(x1, y1, dz + 1.0), YEL)
 	for k in 26:
 		ln(pt, Vector3(x1 + 0.03, y1 - 0.3, 0.3 * k), Vector3(x1 + 0.03, y1 - 0.15, 0.3 * k), STEEL_L, Vector3(1, 0, 0))
+	pt["scaffold"] = {"f": range(pt.f.size()), "dec": range(pt.dec.size())}   # B-346: what the exporter lifts out as the scaffold layer (marks only, nothing drawn)
 	# the disc-cutter rack in bay 4 (crates of discs) and the pallet on the hook
 	bx(pt, RACK.x - 0.3, RACK.x + 0.3, RACK.y - 0.3, RACK.y + 0.3, 0.0, 0.6, Color8(120, 90, 60))
 	bx(pt, RACK.x - 0.3, RACK.x + 0.3, RACK.y - 0.3, RACK.y + 0.3, 0.6, 0.65, STEEL_D)
 	var c = cutter_pos()
 	var worn = PH >= 0.70 or PH < 0.05
+	var pallet0: int = pt.f.size()
 	bx(pt, c.x - 0.15, c.x + 0.15, c.y - 0.15, c.y + 0.15, c.z, c.z + 0.12, Color8(150, 110, 70))
 	for k in 4:
 		cz(pt, c.x - 0.07 + (k % 2) * 0.14, c.y - 0.07 + (k / 2) * 0.14, c.z + 0.12, c.z + 0.42, 0.22, Color8(140, 90, 60) if worn else Color8(200, 200, 196), 10)
+	if running():   # the pallet travels to the scaffold's top deck: it goes with the scaffold (the stopped states leave it on its rack)
+		pt.scaffold.f.append_array(range(pallet0, pt.f.size()))
 	bx(pt, 14.75, 15.05, 4.5, 4.8, 0.0, 1.1, Color8(80, 88, 96))   # job-card stand
 	if not running():
 		return
 	# the cutter crew: one per deck; they work the discs .42-.70
 	var work = PH >= 0.42 and PH < 0.70
+	var crew0 = S.size()
 	fig(S, MECH, 19.0, 2.3, 4, "act_0" if work and int(PH * 64.0) % 4 < 2 else "idle", 2.4)
 	fig(S, MECH, 19.0, 3.4, 4, "act_0" if work and int(PH * 64.0 + 1.0) % 4 < 2 else "idle", 4.8)
 	fig(S, MECH, 18.95, 2.6, 4, "act_0" if work and int(PH * 64.0 + 2.0) % 4 < 2 else "idle", 7.2)
+	for i in range(crew0, S.size()):
+		S[i]["scaffold"] = {}
 	if work and int(PH * 32.0) % 3 == 0:   # impact wrench sparks at the cutter face
+		(pt.scaffold.dec as Array).append(pt.dec.size())
 		glow(pt, Vector3(18.65, 2.9, 5.0), 0.5, Color(1.0, 0.8, 0.4, 0.45))
 	fig(S, MECH, 15.2, 4.7, 7, "idle")   # the borer's crew chief with the job card
 

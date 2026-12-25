@@ -696,6 +696,9 @@ func _composite0(lay: Dictionary, standins: bool) -> Image:
 			continue
 		var c := _sheet_cell0(rec)
 		comp.blend_rect(c, Rect2i(Vector2i.ZERO, c.get_size()), Vector2i(int(rec.pos[0]), int(rec.pos[1])))
+		if rec.has("scaffold"):   # B-346: the approved picture has the scaffold, now a sheet of its own on top of its layer
+			c = _sheet_cell0(rec.scaffold)
+			comp.blend_rect(c, Rect2i(Vector2i.ZERO, c.get_size()), Vector2i(int(rec.scaffold.pos[0]), int(rec.scaffold.pos[1])))
 	return comp
 
 
@@ -1086,6 +1089,7 @@ func _ht_pics(fires: Array) -> Array:
 
 
 func test_b330_smoke_moves_only_when_heavy() -> void:
+	ArtCatalog.load_all()   # the flames come from the art list: loaded here, so the file also passes on its own
 	for row in 8:
 		check(FFV.hurt_fires(_ht_unit(1.0), "", row, 0.0).is_empty() and FFV.hurt_fires(_ht_unit(0.4), "", row, 0.0).is_empty(), "row %d: none whole or light" % row)
 		var pics: Array = []
@@ -1137,6 +1141,7 @@ func test_b330_no_smoke_is_cut_at_its_cell() -> void:
 ## At a tunnel mouth (b330.review2): a fire out in the room smokes whole over the arch, one behind the wall only through the opening, and nothing switches.
 ## b330.review3: the plume of a fire on the far side is not drawn at the ring at all; on the open floor it is.
 func test_b330_portal_smoke_is_whole_in_the_room_and_goes_with_its_fire_behind_the_wall() -> void:
+	ArtCatalog.load_all()   # the flames come from the art list: loaded here, so the file also passes on its own
 	var far_rows: Array = []
 	for i in 8:
 		var fires := FFV.fire_pics(i, 0.0, 0, true)
