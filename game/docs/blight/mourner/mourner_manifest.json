@@ -1,0 +1,292 @@
+{
+  "unit": "mourner",
+  "name": "Mourner",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "mourner_idle.png",
+      "hd": "mourner_idle@2x.png",
+      "mask": "mourner_idle_mask.png",
+      "mask_hd": "mourner_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        53,
+        40
+      ],
+      "pivot": [
+        25,
+        27
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "crawl",
+      "kind": "move",
+      "file": "mourner_crawl.png",
+      "hd": "mourner_crawl@2x.png",
+      "mask": "mourner_crawl_mask.png",
+      "mask_hd": "mourner_crawl_mask@2x.png",
+      "frames": [
+        "crawl_0",
+        "crawl_1",
+        "crawl_2",
+        "crawl_3",
+        "crawl_4",
+        "crawl_5",
+        "crawl_6",
+        "crawl_7"
+      ],
+      "cell": [
+        56,
+        41
+      ],
+      "pivot": [
+        27,
+        27
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "claw",
+      "kind": "attack",
+      "file": "mourner_claw.png",
+      "hd": "mourner_claw@2x.png",
+      "mask": "mourner_claw_mask.png",
+      "mask_hd": "mourner_claw_mask@2x.png",
+      "frames": [
+        "claw_0",
+        "claw_1",
+        "claw_2",
+        "claw_3",
+        "claw_4",
+        "claw_5"
+      ],
+      "cell": [
+        73,
+        49
+      ],
+      "pivot": [
+        34,
+        31
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "huddle",
+      "kind": "defense",
+      "file": "mourner_huddle.png",
+      "hd": "mourner_huddle@2x.png",
+      "mask": "mourner_huddle_mask.png",
+      "mask_hd": "mourner_huddle_mask@2x.png",
+      "frames": [
+        "huddle_0",
+        "huddle_1",
+        "huddle_2",
+        "huddle_3"
+      ],
+      "cell": [
+        50,
+        38
+      ],
+      "pivot": [
+        24,
+        25
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "dirge",
+      "kind": "signature",
+      "file": "mourner_dirge.png",
+      "hd": "mourner_dirge@2x.png",
+      "mask": "mourner_dirge_mask.png",
+      "mask_hd": "mourner_dirge_mask@2x.png",
+      "frames": [
+        "dirge_0",
+        "dirge_1",
+        "dirge_2",
+        "dirge_3",
+        "dirge_4",
+        "dirge_5"
+      ],
+      "cell": [
+        108,
+        59
+      ],
+      "pivot": [
+        54,
+        40
+      ],
+      "fps": 6,
+      "loop": false,
+      "fog": "mourner_dirge_fog.png",
+      "fog_hd": "mourner_dirge_fog@2x.png"
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "mourner_death.png",
+      "hd": "mourner_death@2x.png",
+      "mask": "mourner_death_mask.png",
+      "mask_hd": "mourner_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        59,
+        44
+      ],
+      "pivot": [
+        25,
+        31
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "mourner_icon.png",
+  "contact": "mourner_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/crawl.gif",
+      "sets": [
+        "crawl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/claw.gif",
+      "sets": [
+        "claw"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/huddle.gif",
+      "sets": [
+        "huddle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/dirge.gif",
+      "sets": [
+        "dirge"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "crawl",
+        "claw",
+        "huddle",
+        "dirge",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/claw_kill.gif",
+      "sets": [
+        "claw"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/dirge_hit.gif",
+      "sets": [
+        "dirge"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "mourner_concept.png",
+  "soldier": {
+    "file": "mourner_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

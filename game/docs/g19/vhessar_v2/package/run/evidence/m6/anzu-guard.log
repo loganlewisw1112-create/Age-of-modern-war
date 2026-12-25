@@ -1,0 +1,10 @@
+GUARD anzu anzu_death@2x.png moved=7
+GUARD anzu anzu_dive_strike@2x.png moved=3
+GUARD anzu anzu_feral@2x.png moved=2
+GUARD anzu anzu_fly@2x.png moved=4
+GUARD anzu anzu_grapple@2x.png moved=6
+GUARD anzu anzu_land@2x.png moved=5
+GUARD anzu anzu_storm_shriek@2x.png moved=1
+GUARD anzu anzu_takeoff@2x.png moved=1
+GUARD anzu anzu_wing_shield@2x.png moved=1
+G18_VH2_PALETTE_GUARD anzu moved=30

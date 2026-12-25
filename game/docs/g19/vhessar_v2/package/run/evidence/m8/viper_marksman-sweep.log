@@ -1,0 +1,220 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+S11_EQV viper_marksman max endpoint deviation 0.0000 m
+S11 viper_marksman pose:neutral         crown 2.96 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 6 warn 5 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman pose:rail_shot       crown 2.90 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 1 | strut fail 4 warn 6 | UPRIGHT geo fail 9 (entries 13) fx 15
+  UPG pose:rail_shot row 5 part 16 face0 505 FAIL above 0.09 ang 28.6/29.4 el 8.47/8.12 c (2.10, 0.40, 2.02)
+  UPG pose:rail_shot row 5 part 16 face0 515 FAIL above 0.08 ang 28.4/28.4 el 12.03/12.03 c (2.11, 0.40, 2.05)
+  UPG pose:rail_shot row 5 part 16 face0 971 blob_or_slant above 0.13 ang 28.4/28.4 el 1.21/1.21 c (2.69, 0.35, 1.95)
+  UPG pose:rail_shot row 5 part 16 face0 990 FAIL above 0.06 ang 1.1/1.1 el 4.40/4.40 c (2.69, 0.41, 1.95)
+  UPG pose:rail_shot row 5 part 16 face0 999 FAIL above 0.08 ang 1.1/1.1 el 4.40/4.40 c (2.73, 0.40, 1.95)
+  UPG pose:rail_shot row 5 part 16 face0 1008 FAIL above 0.06 ang 0.3/0.3 el 4.40/4.40 c (2.64, 0.29, 1.95)
+  UPG pose:rail_shot row 5 part 16 face0 1017 FAIL above 0.08 ang 0.3/0.3 el 4.40/4.40 c (2.68, 0.29, 1.95)
+  UPG pose:rail_shot row 5 part 16 face0 1026 FAIL above 0.10 ang 0.3/0.3 el 4.40/4.40 c (2.72, 0.28, 1.95)
+  UPG pose:rail_shot row 5 part 16 face0 1035 blob_or_slant above 0.17 ang 38.6/38.6 el 4.35/4.35 c (2.79, 0.30, 1.99)
+  UPG pose:rail_shot row 5 part 16 face0 1043 FAIL above 0.16 ang 25.6/25.6 el 3.95/3.95 c (2.80, 0.37, 1.99)
+  UPG pose:rail_shot row 5 part 16 face0 1051 blob_or_slant above 0.11 ang 30.4/30.4 el 5.32/5.32 c (2.79, 0.30, 1.92)
+  UPG pose:rail_shot row 5 part 16 face0 1059 FAIL above 0.10 ang 19.5/19.5 el 5.02/5.02 c (2.80, 0.37, 1.92)
+  UPG pose:rail_shot row 5 part 16 face0 1083 blob_or_slant above 0.10 ang 61.6/61.6 el 1.19/1.19 c (2.76, 0.34, 1.95)
+  UPX pose:rail_shot row 5 part 18 face0 0 FAIL above 0.41 ang 12.9/12.9 el 9.02/9.02 c (2.97, 0.24, 1.97)
+  UPX pose:rail_shot row 5 part 18 face0 17 FAIL above 0.46 ang 6.0/6.0 el 10.13/10.13 c (2.98, 0.28, 2.02)
+  UPX pose:rail_shot row 5 part 18 face0 34 blob_or_slant above 0.43 ang 33.1/33.1 el 5.09/5.09 c (2.99, 0.36, 2.01)
+  UPX pose:rail_shot row 5 part 18 face0 51 blob_or_slant above 0.17 ang 81.1/81.1 el 1.90/1.90 c (2.97, 0.37, 1.87)
+  UPX pose:rail_shot row 5 part 18 face0 68 blob_or_slant above 0.18 ang 64.5/64.5 el 1.48/1.48 c (2.97, 0.33, 1.87)
+  UPX pose:rail_shot row 5 part 18 face0 85 FAIL above 0.27 ang 11.6/11.6 el 5.89/5.89 c (2.97, 0.25, 1.90)
+  UPX pose:rail_shot row 5 part 18 face0 102 blob_or_slant above 0.33 ang 36.7/36.7 el 1.01/1.01 c (2.89, 0.33, 1.95)
+  UPX pose:rail_shot row 5 part 19 face0 0 FAIL above 4.11 ang 28.4/61.6 el 39.52/1.20 c (6.38, -0.01, 1.97)
+  UPX pose:rail_shot row 5 part 19 face0 34 blob_or_slant above 0.36 ang 36.7/36.7 el 1.01/1.01 c (2.95, 0.32, 1.95)
+  UPX pose:rail_shot row 5 part 19 face0 82 blob_or_slant above 0.93 ang 66.3/73.3 el 1.24/1.24 c (3.74, 0.23, 1.96)
+  UPX pose:rail_shot row 5 part 19 face0 144 blob_or_slant above 1.88 ang 66.3/66.3 el 1.24/1.24 c (5.48, 0.07, 1.96)
+  UPX pose:rail_shot row 5 part 19 face0 206 blob_or_slant above 2.82 ang 66.3/66.3 el 1.24/1.24 c (7.22, -0.09, 1.97)
+  UPX pose:rail_shot row 6 part 18 face0 0 FAIL above 0.07 ang 23.1/23.1 el 6.21/6.21 c (2.97, 0.24, 1.97)
+  UPX pose:rail_shot row 6 part 18 face0 17 blob_or_slant above 0.09 ang 32.6/32.6 el 4.80/4.80 c (2.98, 0.28, 2.02)
+  UPX pose:rail_shot row 6 part 19 face0 82 blob_or_slant above 0.53 ang 34.6/43.1 el 1.49/1.35 c (3.74, 0.23, 1.96)
+S11 viper_marksman pose:blade_strike    crown 2.46 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 3 | strut fail 6 warn 2 | UPRIGHT geo fail 9 (entries 10) fx 16
+  UPG pose:blade_strike row 1 part 2 face0 0 FAIL above 0.78 ang 9.5/0.8 el 3.20/2.71 c (-0.81, 0.39, 1.51)
+  UPG pose:blade_strike row 2 part 2 face0 0 FAIL above 0.75 ang 22.2/24.0 el 3.33/3.48 c (-0.81, 0.39, 1.51)
+  UPG pose:blade_strike row 2 part 7 face0 833 FAIL above 0.07 ang 3.8/3.8 el 3.38/3.38 c (0.29, -0.12, 2.12)
+  UPG pose:blade_strike row 6 part 5 face0 211 FAIL above 0.08 ang 0.6/0.6 el 5.49/5.49 c (1.14, -1.73, 1.95)
+  UPG pose:blade_strike row 6 part 5 face0 228 FAIL above 0.08 ang 0.6/0.6 el 5.49/5.49 c (1.17, -1.71, 1.94)
+  UPG pose:blade_strike row 6 part 5 face0 245 FAIL above 0.08 ang 0.6/0.6 el 5.49/5.49 c (1.19, -1.68, 1.94)
+  UPG pose:blade_strike row 6 part 17 face0 67 blob_or_slant above 0.07 ang 52.8/52.8 el 6.76/6.76 c (1.51, -1.71, 1.71)
+  UPG pose:blade_strike row 7 part 5 face0 211 FAIL above 0.10 ang 27.8/27.8 el 5.61/5.61 c (1.14, -1.73, 1.95)
+  UPG pose:blade_strike row 7 part 5 face0 228 FAIL above 0.08 ang 27.8/27.8 el 5.61/5.61 c (1.17, -1.71, 1.94)
+  UPG pose:blade_strike row 7 part 5 face0 245 FAIL above 0.06 ang 27.8/27.8 el 5.61/5.61 c (1.19, -1.68, 1.94)
+  UPX pose:blade_strike row 5 part 20 face0 0 blob_or_slant above 0.11 ang 52.7/52.7 el 5.98/5.98 c (2.03, -1.75, 1.71)
+  UPX pose:blade_strike row 5 part 20 face0 51 FAIL above 0.06 ang 10.1/10.1 el 5.31/5.31 c (1.78, -1.76, 1.82)
+  UPX pose:blade_strike row 5 part 20 face0 119 FAIL above 0.33 ang 1.7/1.7 el 13.06/13.06 c (1.97, -1.86, 1.81)
+  UPX pose:blade_strike row 5 part 20 face0 136 FAIL above 0.33 ang 10.2/10.2 el 12.90/12.90 c (1.98, -1.88, 1.79)
+  UPX pose:blade_strike row 6 part 20 face0 0 blob_or_slant above 0.23 ang 70.1/70.1 el 6.22/6.22 c (2.03, -1.75, 1.71)
+  UPX pose:blade_strike row 6 part 20 face0 17 blob_or_slant above 0.10 ang 84.6/84.6 el 6.23/6.23 c (1.97, -1.68, 1.68)
+  UPX pose:blade_strike row 6 part 20 face0 34 blob_or_slant above 0.11 ang 56.5/56.5 el 6.50/6.50 c (1.85, -1.65, 1.68)
+  UPX pose:blade_strike row 6 part 20 face0 51 FAIL above 0.26 ang 23.1/23.1 el 3.95/3.95 c (1.78, -1.76, 1.82)
+  UPX pose:blade_strike row 6 part 20 face0 68 blob_or_slant above 0.09 ang 71.8/71.8 el 3.84/3.84 c (1.70, -1.80, 1.72)
+  UPX pose:blade_strike row 6 part 20 face0 85 blob_or_slant above 0.09 ang 64.5/64.5 el 6.67/6.67 c (1.74, -1.89, 1.62)
+  UPX pose:blade_strike row 6 part 20 face0 102 blob_or_slant above 0.10 ang 86.1/86.1 el 3.46/3.46 c (1.85, -1.96, 1.62)
+  UPX pose:blade_strike row 6 part 20 face0 119 FAIL above 0.51 ang 14.4/14.4 el 10.58/10.58 c (1.97, -1.86, 1.81)
+  UPX pose:blade_strike row 6 part 20 face0 136 FAIL above 0.52 ang 9.9/9.9 el 12.25/12.25 c (1.98, -1.88, 1.79)
+  UPX pose:blade_strike row 7 part 20 face0 51 blob_or_slant above 0.08 ang 46.0/46.0 el 4.91/4.91 c (1.78, -1.76, 1.82)
+  UPX pose:blade_strike row 7 part 20 face0 119 blob_or_slant above 0.17 ang 38.3/38.3 el 6.74/6.74 c (1.97, -1.86, 1.81)
+  UPX pose:blade_strike row 7 part 20 face0 136 blob_or_slant above 0.18 ang 40.8/40.8 el 7.92/7.92 c (1.98, -1.88, 1.79)
+S11 viper_marksman pose:overwatch_shot  crown 2.17 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 1 | strut fail 11 warn 0 | UPRIGHT geo fail 10 (entries 14) fx 14
+  UPG pose:overwatch_shot row 0 part 2 face0 0 blob_or_slant above 0.39 ang 43.2/42.6 el 4.02/3.21 c (-0.89, -0.23, 0.97)
+  UPG pose:overwatch_shot row 5 part 16 face0 505 FAIL above 0.09 ang 27.4/28.3 el 8.32/7.96 c (2.19, 0.42, 1.34)
+  UPG pose:overwatch_shot row 5 part 16 face0 515 FAIL above 0.08 ang 27.2/27.2 el 11.84/11.84 c (2.20, 0.42, 1.37)
+  UPG pose:overwatch_shot row 5 part 16 face0 971 blob_or_slant above 0.13 ang 27.2/27.2 el 1.20/1.20 c (2.78, 0.36, 1.27)
+  UPG pose:overwatch_shot row 5 part 16 face0 990 FAIL above 0.06 ang 1.2/1.2 el 4.42/4.42 c (2.78, 0.42, 1.27)
+  UPG pose:overwatch_shot row 5 part 16 face0 999 FAIL above 0.09 ang 1.2/1.2 el 4.42/4.42 c (2.82, 0.41, 1.27)
+  UPG pose:overwatch_shot row 5 part 16 face0 1008 FAIL above 0.06 ang 0.3/0.3 el 4.42/4.42 c (2.73, 0.30, 1.27)
+  UPG pose:overwatch_shot row 5 part 16 face0 1017 FAIL above 0.08 ang 0.3/0.3 el 4.42/4.42 c (2.77, 0.30, 1.27)
+  UPG pose:overwatch_shot row 5 part 16 face0 1026 FAIL above 0.10 ang 0.3/0.3 el 4.42/4.42 c (2.81, 0.29, 1.27)
+  UPG pose:overwatch_shot row 5 part 16 face0 1035 blob_or_slant above 0.17 ang 37.6/37.6 el 4.29/4.29 c (2.88, 0.31, 1.31)
+  UPG pose:overwatch_shot row 5 part 16 face0 1043 FAIL above 0.16 ang 24.1/24.1 el 3.89/3.89 c (2.89, 0.38, 1.31)
+  UPG pose:overwatch_shot row 5 part 16 face0 1051 FAIL above 0.11 ang 29.5/29.5 el 5.26/5.26 c (2.88, 0.31, 1.24)
+  UPG pose:overwatch_shot row 5 part 16 face0 1059 FAIL above 0.10 ang 18.4/18.4 el 4.98/4.98 c (2.89, 0.38, 1.24)
+  UPG pose:overwatch_shot row 5 part 16 face0 1083 blob_or_slant above 0.10 ang 62.8/62.8 el 1.18/1.18 c (2.85, 0.35, 1.27)
+  UPX pose:overwatch_shot row 5 part 19 face0 0 FAIL above 0.41 ang 14.1/14.1 el 8.63/8.63 c (3.06, 0.25, 1.29)
+  UPX pose:overwatch_shot row 5 part 19 face0 17 FAIL above 0.46 ang 5.1/5.1 el 10.39/10.39 c (3.07, 0.29, 1.33)
+  UPX pose:overwatch_shot row 5 part 19 face0 34 blob_or_slant above 0.43 ang 32.3/32.3 el 5.14/5.14 c (3.08, 0.37, 1.33)
+  UPX pose:overwatch_shot row 5 part 19 face0 51 blob_or_slant above 0.17 ang 80.7/80.7 el 1.86/1.86 c (3.06, 0.38, 1.19)
+  UPX pose:overwatch_shot row 5 part 19 face0 68 blob_or_slant above 0.18 ang 62.2/62.2 el 1.44/1.44 c (3.06, 0.34, 1.18)
+  UPX pose:overwatch_shot row 5 part 19 face0 85 FAIL above 0.27 ang 13.6/13.6 el 5.42/5.42 c (3.06, 0.26, 1.22)
+  UPX pose:overwatch_shot row 5 part 19 face0 102 blob_or_slant above 0.33 ang 36.7/36.7 el 1.01/1.01 c (2.98, 0.34, 1.27)
+  UPX pose:overwatch_shot row 5 part 20 face0 0 FAIL above 6.34 ang 27.2/62.8 el 61.33/1.19 c (8.46, -0.26, 1.27)
+  UPX pose:overwatch_shot row 5 part 20 face0 34 blob_or_slant above 0.36 ang 36.7/36.7 el 1.01/1.01 c (3.04, 0.33, 1.27)
+  UPX pose:overwatch_shot row 5 part 20 face0 82 blob_or_slant above 1.20 ang 67.4/74.5 el 1.23/1.23 c (4.30, 0.18, 1.27)
+  UPX pose:overwatch_shot row 5 part 20 face0 144 blob_or_slant above 2.70 ang 67.4/67.4 el 1.23/1.23 c (7.04, -0.12, 1.27)
+  UPX pose:overwatch_shot row 6 part 19 face0 0 FAIL above 0.09 ang 22.1/22.1 el 6.35/6.35 c (3.06, 0.25, 1.29)
+  UPX pose:overwatch_shot row 6 part 19 face0 17 blob_or_slant above 0.11 ang 31.9/31.9 el 4.85/4.85 c (3.07, 0.29, 1.33)
+  UPX pose:overwatch_shot row 6 part 19 face0 34 blob_or_slant above 0.05 ang 54.0/54.0 el 4.20/4.20 c (3.08, 0.37, 1.33)
+S11 viper_marksman pose:cloak_crouch    crown 1.95 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 12 warn 0 | UPRIGHT geo fail 1 (entries 1) fx 0
+  UPG pose:cloak_crouch row 1 part 2 face0 0 FAIL above 1.23 ang 7.5/17.2 el 3.66/3.48 c (-0.79, 0.26, 1.20)
+S11 viper_marksman idle[0]              crown 2.96 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman idle[1]              crown 2.98 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman idle[2]              crown 2.96 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman idle[3]              crown 2.95 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman walk[0]              crown 2.95 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman walk[1]              crown 2.91 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman walk[2]              crown 2.88 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman walk[3]              crown 2.91 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman walk[4]              crown 2.95 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman walk[5]              crown 2.92 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman walk[6]              crown 2.88 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman walk[7]              crown 2.92 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman rail_shot[0]         crown 3.02 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman rail_shot[1]         crown 3.06 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman rail_shot[2]         crown 3.07 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman rail_shot[3]         crown 3.06 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 1 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 20
+  UPX rail_shot[3] row 5 part 18 face0 0 FAIL above 0.22 ang 13.4/13.4 el 7.59/7.59 c (2.84, 0.17, 1.95)
+  UPX rail_shot[3] row 5 part 18 face0 17 FAIL above 0.28 ang 6.9/6.9 el 9.56/9.56 c (2.85, 0.21, 1.99)
+  UPX rail_shot[3] row 5 part 18 face0 34 blob_or_slant above 0.25 ang 35.2/35.2 el 4.60/4.60 c (2.86, 0.29, 1.98)
+  UPX rail_shot[3] row 5 part 18 face0 85 FAIL above 0.07 ang 12.6/12.6 el 4.23/4.23 c (2.83, 0.18, 1.88)
+  UPX rail_shot[3] row 5 part 18 face0 102 blob_or_slant above 0.16 ang 36.7/36.7 el 1.01/1.01 c (2.76, 0.25, 1.94)
+  UPX rail_shot[3] row 5 part 19 face0 0 blob_or_slant above 1.18 ang 32.2/33.9 el 12.18/7.91 c (3.96, 0.14, 1.85)
+  UPX rail_shot[3] row 5 part 19 face0 34 blob_or_slant above 0.19 ang 36.7/36.7 el 1.01/1.01 c (2.82, 0.25, 1.93)
+  UPX rail_shot[3] row 5 part 19 face0 82 blob_or_slant above 0.45 ang 64.3/77.2 el 1.19/1.19 c (3.05, 0.21, 1.91)
+  UPX rail_shot[3] row 5 part 19 face0 144 blob_or_slant above 0.70 ang 64.3/64.3 el 1.18/1.18 c (3.65, 0.16, 1.87)
+  UPX rail_shot[3] row 5 part 19 face0 206 blob_or_slant above 0.95 ang 64.3/64.3 el 1.18/1.18 c (4.24, 0.11, 1.83)
+  UPX rail_shot[3] row 5 part 20 face0 0 blob_or_slant above 1.55 ang 58.1/58.1 el 8.14/8.14 c (5.27, 0.20, 1.88)
+  UPX rail_shot[3] row 5 part 20 face0 17 blob_or_slant above 1.20 ang 89.5/89.5 el 8.08/8.08 c (5.26, 0.24, 1.74)
+  UPX rail_shot[3] row 5 part 20 face0 34 blob_or_slant above 1.45 ang 43.2/43.2 el 3.37/3.37 c (5.09, 0.17, 1.95)
+  UPX rail_shot[3] row 5 part 20 face0 51 FAIL above 1.22 ang 25.9/25.5 el 11.70/9.47 c (4.98, 0.19, 1.69)
+  UPX rail_shot[3] row 5 part 20 face0 68 blob_or_slant above 1.20 ang 43.1/43.1 el 5.46/5.46 c (4.91, 0.02, 1.78)
+  UPX rail_shot[3] row 5 part 20 face0 85 blob_or_slant above 1.56 ang 47.4/47.4 el 5.07/5.07 c (5.11, -0.13, 1.93)
+  UPX rail_shot[3] row 5 part 20 face0 102 blob_or_slant above 1.63 ang 50.5/50.5 el 8.70/8.70 c (5.15, -0.16, 1.89)
+  UPX rail_shot[3] row 5 part 20 face0 119 FAIL above 1.69 ang 27.3/27.3 el 9.62/9.62 c (5.27, -0.13, 1.90)
+  UPX rail_shot[3] row 5 part 20 face0 136 FAIL above 1.73 ang 2.5/2.5 el 14.27/14.27 c (5.32, -0.02, 1.93)
+  UPX rail_shot[3] row 6 part 19 face0 82 blob_or_slant above 0.11 ang 30.5/43.0 el 1.41/1.27 c (3.05, 0.21, 1.91)
+S11 viper_marksman rail_shot[4]         crown 3.11 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 1 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 19
+  UPX rail_shot[4] row 5 part 18 face0 0 FAIL above 0.06 ang 13.8/13.8 el 5.10/5.10 c (2.70, 0.19, 1.99)
+  UPX rail_shot[4] row 5 part 18 face0 17 FAIL above 0.08 ang 6.6/6.6 el 5.28/5.28 c (2.71, 0.21, 2.02)
+  UPX rail_shot[4] row 5 part 18 face0 34 blob_or_slant above 0.07 ang 35.1/35.1 el 4.04/4.04 c (2.71, 0.25, 2.01)
+  UPX rail_shot[4] row 5 part 19 face0 0 blob_or_slant above 0.78 ang 31.8/32.5 el 8.26/6.26 c (3.51, 0.15, 1.93)
+  UPX rail_shot[4] row 5 part 19 face0 34 blob_or_slant above 0.16 ang 36.7/36.7 el 1.01/1.01 c (2.76, 0.22, 1.98)
+  UPX rail_shot[4] row 5 part 19 face0 82 blob_or_slant above 0.38 ang 64.5/77.0 el 1.19/1.19 c (2.90, 0.20, 1.97)
+  UPX rail_shot[4] row 5 part 19 face0 144 blob_or_slant above 0.54 ang 64.5/64.5 el 1.19/1.19 c (3.30, 0.16, 1.95)
+  UPX rail_shot[4] row 5 part 19 face0 206 blob_or_slant above 0.69 ang 64.4/64.4 el 1.19/1.19 c (3.70, 0.13, 1.92)
+  UPX rail_shot[4] row 5 part 20 face0 0 blob_or_slant above 1.16 ang 58.1/58.1 el 8.14/8.14 c (4.42, 0.25, 2.00)
+  UPX rail_shot[4] row 5 part 20 face0 17 blob_or_slant above 0.80 ang 89.5/89.5 el 8.08/8.08 c (4.42, 0.28, 1.86)
+  UPX rail_shot[4] row 5 part 20 face0 34 blob_or_slant above 1.05 ang 43.2/43.2 el 3.37/3.37 c (4.24, 0.22, 2.07)
+  UPX rail_shot[4] row 5 part 20 face0 51 FAIL above 0.83 ang 25.9/25.5 el 11.70/9.47 c (4.13, 0.23, 1.81)
+  UPX rail_shot[4] row 5 part 20 face0 68 blob_or_slant above 0.80 ang 43.1/43.1 el 5.46/5.46 c (4.06, 0.07, 1.90)
+  UPX rail_shot[4] row 5 part 20 face0 85 blob_or_slant above 1.16 ang 47.4/47.4 el 5.07/5.07 c (4.26, -0.09, 2.05)
+  UPX rail_shot[4] row 5 part 20 face0 102 blob_or_slant above 1.23 ang 50.5/50.5 el 8.70/8.70 c (4.30, -0.11, 2.01)
+  UPX rail_shot[4] row 5 part 20 face0 119 FAIL above 1.30 ang 27.3/27.3 el 9.62/9.62 c (4.42, -0.08, 2.02)
+  UPX rail_shot[4] row 5 part 20 face0 136 FAIL above 1.34 ang 2.5/2.5 el 14.27/14.27 c (4.47, 0.03, 2.05)
+  UPX rail_shot[4] row 6 part 19 face0 82 blob_or_slant above 0.09 ang 30.9/43.2 el 1.42/1.28 c (2.90, 0.20, 1.97)
+  UPX rail_shot[4] row 6 part 19 face0 144 blob_or_slant above 0.20 ang 30.9/33.2 el 1.42/1.36 c (3.30, 0.16, 1.95)
+S11 viper_marksman rail_shot[5]         crown 3.02 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman blade_strike[0]      crown 2.65 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 2 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman blade_strike[1]      crown 2.56 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 3 | UPRIGHT geo fail 0 (entries 1) fx 0
+  UPG blade_strike[1] row 5 part 17 face0 67 blob_or_slant above 0.07 ang 43.2/43.2 el 9.00/9.00 c (1.92, -0.10, 1.91)
+S11 viper_marksman blade_strike[2]      crown 2.56 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 2 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman blade_strike[3]      crown 2.56 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman blade_strike[4]      crown 2.75 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 1) fx 0
+  UPG blade_strike[4] row 6 part 17 face0 67 blob_or_slant above 0.15 ang 30.0/30.0 el 12.60/11.86 c (1.52, -1.46, 1.85)
+S11 viper_marksman blade_strike[5]      crown 2.91 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman overwatch_shot[0]    crown 2.35 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 3 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman overwatch_shot[1]    crown 2.17 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 3 warn 0 | UPRIGHT geo fail 0 (entries 1) fx 0
+  UPG overwatch_shot[1] row 0 part 2 face0 0 blob_or_slant above 0.39 ang 43.2/42.6 el 4.02/3.21 c (-0.89, -0.23, 0.97)
+S11 viper_marksman overwatch_shot[2]    crown 2.17 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 3 warn 0 | UPRIGHT geo fail 0 (entries 1) fx 0
+  UPG overwatch_shot[2] row 0 part 2 face0 0 blob_or_slant above 0.39 ang 43.2/42.6 el 4.02/3.21 c (-0.89, -0.23, 0.97)
+S11 viper_marksman overwatch_shot[3]    crown 2.17 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 3 warn 0 | UPRIGHT geo fail 0 (entries 1) fx 0
+  UPG overwatch_shot[3] row 0 part 2 face0 0 blob_or_slant above 0.38 ang 43.2/42.6 el 4.02/3.21 c (-0.89, -0.23, 0.97)
+S11 viper_marksman overwatch_shot[4]    crown 2.17 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 1 | strut fail 3 warn 0 | UPRIGHT geo fail 0 (entries 1) fx 20
+  UPG overwatch_shot[4] row 0 part 2 face0 0 blob_or_slant above 0.39 ang 43.2/42.6 el 4.02/3.21 c (-0.89, -0.23, 0.97)
+  UPX overwatch_shot[4] row 5 part 19 face0 0 FAIL above 0.15 ang 15.3/15.3 el 6.40/6.40 c (3.06, 0.25, 1.06)
+  UPX overwatch_shot[4] row 5 part 19 face0 17 FAIL above 0.21 ang 6.3/6.3 el 9.51/9.51 c (3.08, 0.29, 1.10)
+  UPX overwatch_shot[4] row 5 part 19 face0 34 blob_or_slant above 0.18 ang 35.7/35.7 el 4.35/4.35 c (3.08, 0.37, 1.10)
+  UPX overwatch_shot[4] row 5 part 19 face0 102 blob_or_slant above 0.11 ang 36.7/36.7 el 1.01/1.01 c (2.98, 0.34, 1.05)
+  UPX overwatch_shot[4] row 5 part 20 face0 0 blob_or_slant above 1.01 ang 33.2/33.7 el 11.13/7.46 c (4.18, 0.21, 0.91)
+  UPX overwatch_shot[4] row 5 part 20 face0 34 blob_or_slant above 0.13 ang 36.7/36.7 el 1.01/1.01 c (3.04, 0.33, 1.04)
+  UPX overwatch_shot[4] row 5 part 20 face0 82 blob_or_slant above 0.38 ang 64.7/84.4 el 1.15/1.17 c (3.27, 0.29, 1.02)
+  UPX overwatch_shot[4] row 5 part 20 face0 144 blob_or_slant above 0.61 ang 64.7/64.7 el 1.15/1.15 c (3.87, 0.23, 0.94)
+  UPX overwatch_shot[4] row 5 part 20 face0 206 blob_or_slant above 0.83 ang 64.7/64.7 el 1.15/1.15 c (4.46, 0.17, 0.87)
+  UPX overwatch_shot[4] row 5 part 21 face0 0 blob_or_slant above 1.39 ang 58.1/58.1 el 8.14/8.14 c (5.48, 0.25, 0.88)
+  UPX overwatch_shot[4] row 5 part 21 face0 17 blob_or_slant above 1.03 ang 89.5/89.5 el 8.08/8.08 c (5.48, 0.28, 0.74)
+  UPX overwatch_shot[4] row 5 part 21 face0 34 blob_or_slant above 1.28 ang 43.2/43.2 el 3.37/3.37 c (5.30, 0.22, 0.95)
+  UPX overwatch_shot[4] row 5 part 21 face0 51 FAIL above 1.06 ang 25.9/25.5 el 11.70/9.47 c (5.19, 0.23, 0.69)
+  UPX overwatch_shot[4] row 5 part 21 face0 68 blob_or_slant above 1.03 ang 43.1/43.1 el 5.46/5.46 c (5.12, 0.07, 0.78)
+  UPX overwatch_shot[4] row 5 part 21 face0 85 blob_or_slant above 1.39 ang 47.4/47.4 el 5.07/5.07 c (5.32, -0.09, 0.94)
+  UPX overwatch_shot[4] row 5 part 21 face0 102 blob_or_slant above 1.46 ang 50.5/50.5 el 8.70/8.70 c (5.36, -0.12, 0.89)
+  UPX overwatch_shot[4] row 5 part 21 face0 119 FAIL above 1.53 ang 27.3/27.3 el 9.62/9.62 c (5.48, -0.08, 0.90)
+  UPX overwatch_shot[4] row 5 part 21 face0 136 FAIL above 1.57 ang 2.5/2.5 el 14.27/14.27 c (5.53, 0.02, 0.93)
+  UPX overwatch_shot[4] row 6 part 20 face0 82 blob_or_slant above 0.06 ang 28.7/43.4 el 1.35/1.21 c (3.27, 0.29, 1.02)
+  UPX overwatch_shot[4] row 6 part 20 face0 144 blob_or_slant above 0.21 ang 28.7/31.2 el 1.35/1.29 c (3.87, 0.23, 0.94)
+S11 viper_marksman overwatch_shot[5]    crown 2.24 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 1 | strut fail 3 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 15
+  UPX overwatch_shot[5] row 5 part 20 face0 0 blob_or_slant above 0.69 ang 32.9/34.1 el 7.55/6.30 c (3.75, 0.23, 1.02)
+  UPX overwatch_shot[5] row 5 part 20 face0 34 blob_or_slant above 0.14 ang 36.7/36.7 el 1.01/1.01 c (3.01, 0.31, 1.10)
+  UPX overwatch_shot[5] row 5 part 20 face0 82 blob_or_slant above 0.35 ang 64.8/84.1 el 1.16/1.18 c (3.15, 0.28, 1.09)
+  UPX overwatch_shot[5] row 5 part 20 face0 144 blob_or_slant above 0.49 ang 64.8/64.8 el 1.16/1.16 c (3.54, 0.24, 1.04)
+  UPX overwatch_shot[5] row 5 part 20 face0 206 blob_or_slant above 0.63 ang 64.8/64.8 el 1.16/1.16 c (3.94, 0.20, 1.00)
+  UPX overwatch_shot[5] row 5 part 21 face0 0 blob_or_slant above 1.06 ang 58.1/58.1 el 8.14/8.14 c (4.65, 0.32, 1.05)
+  UPX overwatch_shot[5] row 5 part 21 face0 17 blob_or_slant above 0.71 ang 89.5/89.5 el 8.08/8.08 c (4.65, 0.35, 0.91)
+  UPX overwatch_shot[5] row 5 part 21 face0 34 blob_or_slant above 0.95 ang 43.2/43.2 el 3.37/3.37 c (4.47, 0.29, 1.12)
+  UPX overwatch_shot[5] row 5 part 21 face0 51 FAIL above 0.73 ang 25.9/25.5 el 11.70/9.47 c (4.37, 0.30, 0.86)
+  UPX overwatch_shot[5] row 5 part 21 face0 68 blob_or_slant above 0.70 ang 43.1/43.1 el 5.46/5.46 c (4.30, 0.14, 0.95)
+  UPX overwatch_shot[5] row 5 part 21 face0 85 blob_or_slant above 1.07 ang 47.4/47.4 el 5.07/5.07 c (4.50, -0.02, 1.10)
+  UPX overwatch_shot[5] row 5 part 21 face0 102 blob_or_slant above 1.14 ang 50.5/50.5 el 8.70/8.70 c (4.54, -0.05, 1.06)
+  UPX overwatch_shot[5] row 5 part 21 face0 119 FAIL above 1.20 ang 27.3/27.3 el 9.62/9.62 c (4.66, -0.01, 1.06)
+  UPX overwatch_shot[5] row 5 part 21 face0 136 FAIL above 1.24 ang 2.5/2.5 el 14.27/14.27 c (4.71, 0.09, 1.10)
+  UPX overwatch_shot[5] row 6 part 20 face0 144 blob_or_slant above 0.12 ang 29.1/31.6 el 1.36/1.30 c (3.54, 0.24, 1.04)
+S11 viper_marksman overwatch_shot[6]    crown 2.17 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 3 warn 0 | UPRIGHT geo fail 0 (entries 1) fx 0
+  UPG overwatch_shot[6] row 0 part 2 face0 0 blob_or_slant above 0.39 ang 43.2/42.6 el 4.02/3.21 c (-0.89, -0.23, 0.97)
+S11 viper_marksman overwatch_shot[7]    crown 2.36 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 3 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman cloak_crouch[0]      crown 2.96 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman cloak_crouch[1]      crown 2.30 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman cloak_crouch[2]      crown 2.03 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman cloak_crouch[3]      crown 1.95 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 1 | UPRIGHT geo fail 0 (entries 1) fx 0
+  UPG cloak_crouch[3] row 0 part 17 face0 67 blob_or_slant above 0.09 ang 32.6/33.3 el 11.91/11.51 c (-0.15, -0.32, 0.95)
+S11 viper_marksman death[0]             crown 2.98 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 0 | UPRIGHT geo fail 0 (entries 1) fx 0
+  UPG death[0] row 5 part 16 face0 1035 blob_or_slant above 0.06 ang 30.9/30.9 el 6.94/6.94 c (2.40, 0.42, 2.40)
+S11 viper_marksman death[1]             crown 2.69 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 3 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman death[2]             crown 2.68 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 3 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman death[3]             crown 2.76 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 3 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman death[4]             crown 2.63 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 4 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11 viper_marksman death[5]             crown 2.45 | horn R.35 0 (+0.00 ) R.65 0 | scr_horn rows 0 | strut fail 0 warn 4 | UPRIGHT geo fail 0 (entries 0) fx 0
+S11B_SETS viper_marksman set_frames=42 horn_fail=0 scr_horn_fail=4 strut_fail=8
+S11K_STOCK viper_marksman stock_strut_fail_entries=0 set_frames=[]
+S11G_UPRIGHT viper_marksman set_frames=42 upright_geo_fail_frames=0 geo_entries=29 fx_entries=35 info=18 worst={ "m": 1.23, "at": "pose:cloak_crouch row 1 part 2 face0 0 (-0.79, 0.26, 1.20) ang 7.5/17.2" }
+S11_SUMMARY viper_marksman frames=47 scr_horn_fail=7 worst_scr_horn={ "m": 1.14, "at": "overwatch_shot[5] row 5 (4.55, -0.37, 1.30)" } horn_fail=0 strut_fail_frames=13 strut_warn=36 worst_horn={ "m": 0.0, "at": "" } worst_strut={ "m": 1.65, "at": "pose:blade_strike row 1 rifle" }

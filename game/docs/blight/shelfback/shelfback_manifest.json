@@ -1,0 +1,344 @@
+{
+  "unit": "shelfback",
+  "name": "Shelfback",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "shelfback_idle.png",
+      "hd": "shelfback_idle@2x.png",
+      "mask": "shelfback_idle_mask.png",
+      "mask_hd": "shelfback_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        62,
+        50
+      ],
+      "pivot": [
+        24,
+        37
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "plod",
+      "kind": "move",
+      "file": "shelfback_plod.png",
+      "hd": "shelfback_plod@2x.png",
+      "mask": "shelfback_plod_mask.png",
+      "mask_hd": "shelfback_plod_mask@2x.png",
+      "frames": [
+        "plod_0",
+        "plod_1",
+        "plod_2",
+        "plod_3",
+        "plod_4",
+        "plod_5",
+        "plod_6",
+        "plod_7"
+      ],
+      "cell": [
+        68,
+        53
+      ],
+      "pivot": [
+        30,
+        37
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "smash",
+      "kind": "attack",
+      "file": "shelfback_smash.png",
+      "hd": "shelfback_smash@2x.png",
+      "mask": "shelfback_smash_mask.png",
+      "mask_hd": "shelfback_smash_mask@2x.png",
+      "frames": [
+        "smash_0",
+        "smash_1",
+        "smash_2",
+        "smash_3",
+        "smash_4",
+        "smash_5"
+      ],
+      "cell": [
+        83,
+        63
+      ],
+      "pivot": [
+        37,
+        45
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "hammer",
+      "kind": "attack",
+      "file": "shelfback_hammer.png",
+      "hd": "shelfback_hammer@2x.png",
+      "mask": "shelfback_hammer_mask.png",
+      "mask_hd": "shelfback_hammer_mask@2x.png",
+      "frames": [
+        "hammer_0",
+        "hammer_1",
+        "hammer_2",
+        "hammer_3",
+        "hammer_4",
+        "hammer_5"
+      ],
+      "cell": [
+        91,
+        68
+      ],
+      "pivot": [
+        43,
+        46
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "shed",
+      "kind": "defense",
+      "file": "shelfback_shed.png",
+      "hd": "shelfback_shed@2x.png",
+      "mask": "shelfback_shed_mask.png",
+      "mask_hd": "shelfback_shed_mask@2x.png",
+      "frames": [
+        "shed_0",
+        "shed_1",
+        "shed_2",
+        "shed_3",
+        "shed_4",
+        "shed_5"
+      ],
+      "cell": [
+        69,
+        51
+      ],
+      "pivot": [
+        28,
+        36
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "pin",
+      "kind": "signature",
+      "file": "shelfback_pin.png",
+      "hd": "shelfback_pin@2x.png",
+      "mask": "shelfback_pin_mask.png",
+      "mask_hd": "shelfback_pin_mask@2x.png",
+      "frames": [
+        "pin_0",
+        "pin_1",
+        "pin_2",
+        "pin_3",
+        "pin_4",
+        "pin_5",
+        "pin_6",
+        "pin_7"
+      ],
+      "cell": [
+        82,
+        57
+      ],
+      "pivot": [
+        36,
+        37
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "shelfback_death.png",
+      "hd": "shelfback_death@2x.png",
+      "mask": "shelfback_death_mask.png",
+      "mask_hd": "shelfback_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        85,
+        58
+      ],
+      "pivot": [
+        40,
+        37
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "shelfback_icon.png",
+  "contact": "shelfback_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/plod.gif",
+      "sets": [
+        "plod"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/smash.gif",
+      "sets": [
+        "smash"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/hammer.gif",
+      "sets": [
+        "hammer"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shed.gif",
+      "sets": [
+        "shed"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/pin.gif",
+      "sets": [
+        "pin"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "plod",
+        "smash",
+        "hammer",
+        "shed",
+        "pin",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/smash_kill.gif",
+      "sets": [
+        "smash"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/hammer_hit.gif",
+      "sets": [
+        "hammer"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/a_apc.png + wrecks/a_apc_wreck.png (game source, g71 branch)",
+      "lethal": false
+    },
+    {
+      "file": "preview/pin_hit.gif",
+      "sets": [
+        "pin"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/a_apc.png + wrecks/a_apc_wreck.png (game source, g71 branch)",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "shelfback_concept.png",
+  "soldier": {
+    "file": "shelfback_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

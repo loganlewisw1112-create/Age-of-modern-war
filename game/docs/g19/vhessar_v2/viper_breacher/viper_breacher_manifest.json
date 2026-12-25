@@ -1,0 +1,313 @@
+{
+  "contact": "viper_breacher_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_viper_breacher.gd",
+  "icon": "viper_breacher_icon.png",
+  "name": "Viper Breacher",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shotgun_blast.gif",
+      "sets": [
+        "shotgun_blast"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/glaive_strike.gif",
+      "sets": [
+        "glaive_strike"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/breach_charge.gif",
+      "sets": [
+        "breach_charge"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/glaive_guard.gif",
+      "sets": [
+        "glaive_guard"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "shotgun_blast",
+        "glaive_strike",
+        "breach_charge",
+        "glaive_guard",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        116,
+        90
+      ],
+      "file": "viper_breacher_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "viper_breacher_idle@2x.png",
+      "hd_mask": "viper_breacher_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "viper_breacher_idle_mask.png",
+      "pivot": [
+        54,
+        60
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        116,
+        90
+      ],
+      "file": "viper_breacher_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "viper_breacher_walk@2x.png",
+      "hd_mask": "viper_breacher_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "viper_breacher_walk_mask.png",
+      "pivot": [
+        54,
+        60
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        116,
+        90
+      ],
+      "file": "viper_breacher_shotgun_blast.png",
+      "fps": 10,
+      "frames": [
+        "shotgun_blast_0",
+        "shotgun_blast_1",
+        "shotgun_blast_2",
+        "shotgun_blast_3",
+        "shotgun_blast_4",
+        "shotgun_blast_5"
+      ],
+      "hd": "viper_breacher_shotgun_blast@2x.png",
+      "hd_mask": "viper_breacher_shotgun_blast@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "viper_breacher_shotgun_blast_mask.png",
+      "pivot": [
+        54,
+        60
+      ],
+      "root_motion_m": [],
+      "set": "shotgun_blast"
+    },
+    {
+      "cell": [
+        116,
+        90
+      ],
+      "file": "viper_breacher_glaive_strike.png",
+      "fps": 10,
+      "frames": [
+        "glaive_strike_0",
+        "glaive_strike_1",
+        "glaive_strike_2",
+        "glaive_strike_3",
+        "glaive_strike_4",
+        "glaive_strike_5"
+      ],
+      "hd": "viper_breacher_glaive_strike@2x.png",
+      "hd_mask": "viper_breacher_glaive_strike@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "viper_breacher_glaive_strike_mask.png",
+      "pivot": [
+        54,
+        60
+      ],
+      "root_motion_m": [],
+      "set": "glaive_strike"
+    },
+    {
+      "cell": [
+        116,
+        90
+      ],
+      "file": "viper_breacher_breach_charge.png",
+      "fps": 9,
+      "frames": [
+        "breach_charge_0",
+        "breach_charge_1",
+        "breach_charge_2",
+        "breach_charge_3",
+        "breach_charge_4",
+        "breach_charge_5",
+        "breach_charge_6",
+        "breach_charge_7"
+      ],
+      "hd": "viper_breacher_breach_charge@2x.png",
+      "hd_mask": "viper_breacher_breach_charge@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "viper_breacher_breach_charge_mask.png",
+      "pivot": [
+        54,
+        60
+      ],
+      "root_motion_m": [],
+      "set": "breach_charge"
+    },
+    {
+      "cell": [
+        116,
+        90
+      ],
+      "file": "viper_breacher_glaive_guard.png",
+      "fps": 8,
+      "frames": [
+        "glaive_guard_0",
+        "glaive_guard_1",
+        "glaive_guard_2",
+        "glaive_guard_3"
+      ],
+      "hd": "viper_breacher_glaive_guard@2x.png",
+      "hd_mask": "viper_breacher_glaive_guard@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "viper_breacher_glaive_guard_mask.png",
+      "pivot": [
+        54,
+        60
+      ],
+      "root_motion_m": [],
+      "set": "glaive_guard"
+    },
+    {
+      "cell": [
+        116,
+        90
+      ],
+      "file": "viper_breacher_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "viper_breacher_death@2x.png",
+      "hd_mask": "viper_breacher_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "viper_breacher_death_mask.png",
+      "pivot": [
+        54,
+        60
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 3.0,
+  "unit": "viper_breacher",
+  "version": "v2"
+}

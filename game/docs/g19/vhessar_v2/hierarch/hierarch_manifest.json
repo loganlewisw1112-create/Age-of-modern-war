@@ -1,0 +1,274 @@
+{
+  "contact": "hierarch_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_hierarch.gd",
+  "icon": "hierarch_icon.png",
+  "name": "Hierarch",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/lance_beam.gif",
+      "sets": [
+        "lance_beam"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/melammu_aura.gif",
+      "sets": [
+        "melammu_aura"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/guard.gif",
+      "sets": [
+        "guard"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "lance_beam",
+        "melammu_aura",
+        "guard",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        240,
+        132
+      ],
+      "file": "hierarch_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "hierarch_idle@2x.png",
+      "hd_mask": "hierarch_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "hierarch_idle_mask.png",
+      "pivot": [
+        120,
+        88
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        240,
+        132
+      ],
+      "file": "hierarch_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "hierarch_walk@2x.png",
+      "hd_mask": "hierarch_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "hierarch_walk_mask.png",
+      "pivot": [
+        120,
+        88
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        240,
+        132
+      ],
+      "file": "hierarch_lance_beam.png",
+      "fps": 10,
+      "frames": [
+        "lance_beam_0",
+        "lance_beam_1",
+        "lance_beam_2",
+        "lance_beam_3",
+        "lance_beam_4",
+        "lance_beam_5"
+      ],
+      "hd": "hierarch_lance_beam@2x.png",
+      "hd_mask": "hierarch_lance_beam@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "hierarch_lance_beam_mask.png",
+      "pivot": [
+        120,
+        88
+      ],
+      "root_motion_m": [],
+      "set": "lance_beam"
+    },
+    {
+      "cell": [
+        240,
+        132
+      ],
+      "file": "hierarch_melammu_aura.png",
+      "fps": 8,
+      "frames": [
+        "melammu_aura_0",
+        "melammu_aura_1",
+        "melammu_aura_2",
+        "melammu_aura_3",
+        "melammu_aura_4",
+        "melammu_aura_5",
+        "melammu_aura_6",
+        "melammu_aura_7"
+      ],
+      "hd": "hierarch_melammu_aura@2x.png",
+      "hd_mask": "hierarch_melammu_aura@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "hierarch_melammu_aura_mask.png",
+      "pivot": [
+        120,
+        88
+      ],
+      "root_motion_m": [],
+      "set": "melammu_aura"
+    },
+    {
+      "cell": [
+        240,
+        132
+      ],
+      "file": "hierarch_guard.png",
+      "fps": 8,
+      "frames": [
+        "guard_0",
+        "guard_1",
+        "guard_2",
+        "guard_3"
+      ],
+      "hd": "hierarch_guard@2x.png",
+      "hd_mask": "hierarch_guard@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "hierarch_guard_mask.png",
+      "pivot": [
+        120,
+        88
+      ],
+      "root_motion_m": [],
+      "set": "guard"
+    },
+    {
+      "cell": [
+        240,
+        132
+      ],
+      "file": "hierarch_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "hierarch_death@2x.png",
+      "hd_mask": "hierarch_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "hierarch_death_mask.png",
+      "pivot": [
+        120,
+        88
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 3.3,
+  "unit": "hierarch",
+  "version": "v2"
+}

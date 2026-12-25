@@ -1,0 +1,381 @@
+{
+  "unit": "maelstrom",
+  "name": "Maelstrom",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "maelstrom_idle.png",
+      "hd": "maelstrom_idle@2x.png",
+      "mask": "maelstrom_idle_mask.png",
+      "mask_hd": "maelstrom_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        294,
+        224
+      ],
+      "pivot": [
+        106,
+        164
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "surge",
+      "kind": "move",
+      "file": "maelstrom_surge.png",
+      "hd": "maelstrom_surge@2x.png",
+      "mask": "maelstrom_surge_mask.png",
+      "mask_hd": "maelstrom_surge_mask@2x.png",
+      "frames": [
+        "surge_0",
+        "surge_1",
+        "surge_2",
+        "surge_3",
+        "surge_4",
+        "surge_5",
+        "surge_6",
+        "surge_7"
+      ],
+      "cell": [
+        303,
+        226
+      ],
+      "pivot": [
+        111,
+        166
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "sweep",
+      "kind": "attack",
+      "file": "maelstrom_sweep.png",
+      "hd": "maelstrom_sweep@2x.png",
+      "mask": "maelstrom_sweep_mask.png",
+      "mask_hd": "maelstrom_sweep_mask@2x.png",
+      "frames": [
+        "sweep_0",
+        "sweep_1",
+        "sweep_2",
+        "sweep_3",
+        "sweep_4",
+        "sweep_5"
+      ],
+      "cell": [
+        308,
+        228
+      ],
+      "pivot": [
+        117,
+        169
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "lift",
+      "kind": "attack",
+      "file": "maelstrom_lift.png",
+      "hd": "maelstrom_lift@2x.png",
+      "mask": "maelstrom_lift_mask.png",
+      "mask_hd": "maelstrom_lift_mask@2x.png",
+      "frames": [
+        "lift_0",
+        "lift_1",
+        "lift_2",
+        "lift_3",
+        "lift_4",
+        "lift_5",
+        "lift_6",
+        "lift_7"
+      ],
+      "cell": [
+        343,
+        245
+      ],
+      "pivot": [
+        137,
+        169
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "tear",
+      "kind": "attack",
+      "file": "maelstrom_tear.png",
+      "hd": "maelstrom_tear@2x.png",
+      "mask": "maelstrom_tear_mask.png",
+      "mask_hd": "maelstrom_tear_mask@2x.png",
+      "frames": [
+        "tear_0",
+        "tear_1",
+        "tear_2",
+        "tear_3",
+        "tear_4",
+        "tear_5"
+      ],
+      "cell": [
+        326,
+        236
+      ],
+      "pivot": [
+        138,
+        169
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "coil",
+      "kind": "defense",
+      "file": "maelstrom_coil.png",
+      "hd": "maelstrom_coil@2x.png",
+      "mask": "maelstrom_coil_mask.png",
+      "mask_hd": "maelstrom_coil_mask@2x.png",
+      "frames": [
+        "coil_0",
+        "coil_1",
+        "coil_2",
+        "coil_3"
+      ],
+      "cell": [
+        284,
+        215
+      ],
+      "pivot": [
+        106,
+        156
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "frenzy",
+      "kind": "signature",
+      "file": "maelstrom_frenzy.png",
+      "hd": "maelstrom_frenzy@2x.png",
+      "mask": "maelstrom_frenzy_mask.png",
+      "mask_hd": "maelstrom_frenzy_mask@2x.png",
+      "frames": [
+        "frenzy_0",
+        "frenzy_1",
+        "frenzy_2",
+        "frenzy_3",
+        "frenzy_4",
+        "frenzy_5",
+        "frenzy_6",
+        "frenzy_7"
+      ],
+      "cell": [
+        301,
+        227
+      ],
+      "pivot": [
+        109,
+        166
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "maelstrom_death.png",
+      "hd": "maelstrom_death@2x.png",
+      "mask": "maelstrom_death_mask.png",
+      "mask_hd": "maelstrom_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        282,
+        219
+      ],
+      "pivot": [
+        102,
+        160
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  ],
+  "icon": "maelstrom_icon.png",
+  "contact": "maelstrom_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/surge.gif",
+      "sets": [
+        "surge"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/sweep.gif",
+      "sets": [
+        "sweep"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/lift.gif",
+      "sets": [
+        "lift"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/tear.gif",
+      "sets": [
+        "tear"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/coil.gif",
+      "sets": [
+        "coil"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/frenzy.gif",
+      "sets": [
+        "frenzy"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "surge",
+        "sweep",
+        "lift",
+        "tear",
+        "coil",
+        "frenzy",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/sweep_kill.gif",
+      "sets": [
+        "sweep"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/lift_kill.gif",
+      "sets": [
+        "lift"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/mbt.png + wrecks/mbt_wreck.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/tear_kill.gif",
+      "sets": [
+        "tear"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/buildings/b_bunker_built.png + wrecks/rubble_2.png (game source, g71 branch)",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "maelstrom_concept.png",
+  "soldier": {
+    "file": "maelstrom_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

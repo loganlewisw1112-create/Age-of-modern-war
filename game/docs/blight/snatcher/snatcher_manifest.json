@@ -1,0 +1,292 @@
+{
+  "unit": "snatcher",
+  "name": "Snatcher",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "snatcher_idle.png",
+      "hd": "snatcher_idle@2x.png",
+      "mask": "snatcher_idle_mask.png",
+      "mask_hd": "snatcher_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        89,
+        76
+      ],
+      "pivot": [
+        26,
+        60
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "fly",
+      "kind": "move",
+      "file": "snatcher_fly.png",
+      "hd": "snatcher_fly@2x.png",
+      "mask": "snatcher_fly_mask.png",
+      "mask_hd": "snatcher_fly_mask@2x.png",
+      "frames": [
+        "fly_0",
+        "fly_1",
+        "fly_2",
+        "fly_3",
+        "fly_4",
+        "fly_5",
+        "fly_6",
+        "fly_7"
+      ],
+      "cell": [
+        88,
+        75
+      ],
+      "pivot": [
+        26,
+        59
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "set": "grab",
+      "kind": "attack",
+      "file": "snatcher_grab.png",
+      "hd": "snatcher_grab@2x.png",
+      "mask": "snatcher_grab_mask.png",
+      "mask_hd": "snatcher_grab_mask@2x.png",
+      "frames": [
+        "grab_0",
+        "grab_1",
+        "grab_2",
+        "grab_3",
+        "grab_4",
+        "grab_5"
+      ],
+      "cell": [
+        102,
+        82
+      ],
+      "pivot": [
+        34,
+        63
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "evade",
+      "kind": "defense",
+      "file": "snatcher_evade.png",
+      "hd": "snatcher_evade@2x.png",
+      "mask": "snatcher_evade_mask.png",
+      "mask_hd": "snatcher_evade_mask@2x.png",
+      "frames": [
+        "evade_0",
+        "evade_1",
+        "evade_2",
+        "evade_3"
+      ],
+      "cell": [
+        93,
+        83
+      ],
+      "pivot": [
+        25,
+        66
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "drop",
+      "kind": "signature",
+      "file": "snatcher_drop.png",
+      "hd": "snatcher_drop@2x.png",
+      "mask": "snatcher_drop_mask.png",
+      "mask_hd": "snatcher_drop_mask@2x.png",
+      "frames": [
+        "drop_0",
+        "drop_1",
+        "drop_2",
+        "drop_3",
+        "drop_4",
+        "drop_5",
+        "drop_6",
+        "drop_7"
+      ],
+      "cell": [
+        108,
+        88
+      ],
+      "pivot": [
+        33,
+        69
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "snatcher_death.png",
+      "hd": "snatcher_death@2x.png",
+      "mask": "snatcher_death_mask.png",
+      "mask_hd": "snatcher_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        89,
+        70
+      ],
+      "pivot": [
+        28,
+        54
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "snatcher_icon.png",
+  "contact": "snatcher_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/fly.gif",
+      "sets": [
+        "fly"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/grab.gif",
+      "sets": [
+        "grab"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/evade.gif",
+      "sets": [
+        "evade"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/drop.gif",
+      "sets": [
+        "drop"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "fly",
+        "grab",
+        "evade",
+        "drop",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/grab_hit.gif",
+      "sets": [
+        "grab"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    },
+    {
+      "file": "preview/drop_kill.gif",
+      "sets": [
+        "drop"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "snatcher_concept.png",
+  "soldier": {
+    "file": "snatcher_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

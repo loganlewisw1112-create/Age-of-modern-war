@@ -1,0 +1,313 @@
+{
+  "contact": "viper_marksman_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_viper_marksman.gd",
+  "icon": "viper_marksman_icon.png",
+  "name": "Viper Marksman",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/rail_shot.gif",
+      "sets": [
+        "rail_shot"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/blade_strike.gif",
+      "sets": [
+        "blade_strike"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/overwatch_shot.gif",
+      "sets": [
+        "overwatch_shot"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/cloak_crouch.gif",
+      "sets": [
+        "cloak_crouch"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "rail_shot",
+        "blade_strike",
+        "overwatch_shot",
+        "cloak_crouch",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        140,
+        100
+      ],
+      "file": "viper_marksman_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "viper_marksman_idle@2x.png",
+      "hd_mask": "viper_marksman_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "viper_marksman_idle_mask.png",
+      "pivot": [
+        70,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        140,
+        100
+      ],
+      "file": "viper_marksman_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "viper_marksman_walk@2x.png",
+      "hd_mask": "viper_marksman_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "viper_marksman_walk_mask.png",
+      "pivot": [
+        70,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        140,
+        100
+      ],
+      "file": "viper_marksman_rail_shot.png",
+      "fps": 9,
+      "frames": [
+        "rail_shot_0",
+        "rail_shot_1",
+        "rail_shot_2",
+        "rail_shot_3",
+        "rail_shot_4",
+        "rail_shot_5"
+      ],
+      "hd": "viper_marksman_rail_shot@2x.png",
+      "hd_mask": "viper_marksman_rail_shot@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "viper_marksman_rail_shot_mask.png",
+      "pivot": [
+        70,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "rail_shot"
+    },
+    {
+      "cell": [
+        140,
+        100
+      ],
+      "file": "viper_marksman_blade_strike.png",
+      "fps": 10,
+      "frames": [
+        "blade_strike_0",
+        "blade_strike_1",
+        "blade_strike_2",
+        "blade_strike_3",
+        "blade_strike_4",
+        "blade_strike_5"
+      ],
+      "hd": "viper_marksman_blade_strike@2x.png",
+      "hd_mask": "viper_marksman_blade_strike@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "viper_marksman_blade_strike_mask.png",
+      "pivot": [
+        70,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "blade_strike"
+    },
+    {
+      "cell": [
+        140,
+        100
+      ],
+      "file": "viper_marksman_overwatch_shot.png",
+      "fps": 8,
+      "frames": [
+        "overwatch_shot_0",
+        "overwatch_shot_1",
+        "overwatch_shot_2",
+        "overwatch_shot_3",
+        "overwatch_shot_4",
+        "overwatch_shot_5",
+        "overwatch_shot_6",
+        "overwatch_shot_7"
+      ],
+      "hd": "viper_marksman_overwatch_shot@2x.png",
+      "hd_mask": "viper_marksman_overwatch_shot@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "viper_marksman_overwatch_shot_mask.png",
+      "pivot": [
+        70,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "overwatch_shot"
+    },
+    {
+      "cell": [
+        140,
+        100
+      ],
+      "file": "viper_marksman_cloak_crouch.png",
+      "fps": 8,
+      "frames": [
+        "cloak_crouch_0",
+        "cloak_crouch_1",
+        "cloak_crouch_2",
+        "cloak_crouch_3"
+      ],
+      "hd": "viper_marksman_cloak_crouch@2x.png",
+      "hd_mask": "viper_marksman_cloak_crouch@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "viper_marksman_cloak_crouch_mask.png",
+      "pivot": [
+        70,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "cloak_crouch"
+    },
+    {
+      "cell": [
+        140,
+        100
+      ],
+      "file": "viper_marksman_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "viper_marksman_death@2x.png",
+      "hd_mask": "viper_marksman_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "viper_marksman_death_mask.png",
+      "pivot": [
+        70,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 2.95,
+  "unit": "viper_marksman",
+  "version": "v2"
+}

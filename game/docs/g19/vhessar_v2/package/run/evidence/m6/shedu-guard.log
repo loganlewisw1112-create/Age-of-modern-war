@@ -1,0 +1,7 @@
+GUARD shedu shedu_death@2x.png moved=2
+GUARD shedu shedu_gate_breaker_charge@2x.png moved=6
+GUARD shedu shedu_gore@2x.png moved=6
+GUARD shedu shedu_idle@2x.png moved=4
+GUARD shedu shedu_walk@2x.png moved=5
+GUARD shedu shedu_wing_brace@2x.png moved=4
+G18_VH2_PALETTE_GUARD shedu moved=27

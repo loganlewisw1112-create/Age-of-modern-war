@@ -1,0 +1,279 @@
+{
+  "unit": "broodcap",
+  "name": "Broodcap",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "broodcap_idle.png",
+      "hd": "broodcap_idle@2x.png",
+      "mask": "broodcap_idle_mask.png",
+      "mask_hd": "broodcap_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        166,
+        138
+      ],
+      "pivot": [
+        51,
+        107
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "stride",
+      "kind": "move",
+      "file": "broodcap_stride.png",
+      "hd": "broodcap_stride@2x.png",
+      "mask": "broodcap_stride_mask.png",
+      "mask_hd": "broodcap_stride_mask@2x.png",
+      "frames": [
+        "stride_0",
+        "stride_1",
+        "stride_2",
+        "stride_3",
+        "stride_4",
+        "stride_5",
+        "stride_6",
+        "stride_7"
+      ],
+      "cell": [
+        173,
+        139
+      ],
+      "pivot": [
+        56,
+        108
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "trample",
+      "kind": "attack",
+      "file": "broodcap_trample.png",
+      "hd": "broodcap_trample@2x.png",
+      "mask": "broodcap_trample_mask.png",
+      "mask_hd": "broodcap_trample_mask@2x.png",
+      "frames": [
+        "trample_0",
+        "trample_1",
+        "trample_2",
+        "trample_3",
+        "trample_4",
+        "trample_5"
+      ],
+      "cell": [
+        186,
+        144
+      ],
+      "pivot": [
+        71,
+        109
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "hunker",
+      "kind": "defense",
+      "file": "broodcap_hunker.png",
+      "hd": "broodcap_hunker@2x.png",
+      "mask": "broodcap_hunker_mask.png",
+      "mask_hd": "broodcap_hunker_mask@2x.png",
+      "frames": [
+        "hunker_0",
+        "hunker_1",
+        "hunker_2",
+        "hunker_3"
+      ],
+      "cell": [
+        163,
+        130
+      ],
+      "pivot": [
+        54,
+        100
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "drop_brood",
+      "kind": "signature",
+      "file": "broodcap_drop_brood.png",
+      "hd": "broodcap_drop_brood@2x.png",
+      "mask": "broodcap_drop_brood_mask.png",
+      "mask_hd": "broodcap_drop_brood_mask@2x.png",
+      "frames": [
+        "drop_brood_0",
+        "drop_brood_1",
+        "drop_brood_2",
+        "drop_brood_3",
+        "drop_brood_4",
+        "drop_brood_5",
+        "drop_brood_6",
+        "drop_brood_7"
+      ],
+      "cell": [
+        176,
+        139
+      ],
+      "pivot": [
+        62,
+        107
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "broodcap_death.png",
+      "hd": "broodcap_death@2x.png",
+      "mask": "broodcap_death_mask.png",
+      "mask_hd": "broodcap_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        184,
+        143
+      ],
+      "pivot": [
+        70,
+        107
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  ],
+  "icon": "broodcap_icon.png",
+  "contact": "broodcap_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/stride.gif",
+      "sets": [
+        "stride"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/trample.gif",
+      "sets": [
+        "trample"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/hunker.gif",
+      "sets": [
+        "hunker"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/drop_brood.gif",
+      "sets": [
+        "drop_brood"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "stride",
+        "trample",
+        "hunker",
+        "drop_brood",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/trample_kill.gif",
+      "sets": [
+        "trample"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "broodcap_concept.png",
+  "soldier": {
+    "file": "broodcap_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

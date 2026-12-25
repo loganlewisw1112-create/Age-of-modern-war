@@ -240,7 +240,7 @@ The owner placed this slice between G13 and G14 on 2026-12-06. It holds the 99 o
 Distinct playable mechanics for every stage and every faction, with full skirmish parity: Stages 1–6 (Scattered
 Survivors → Industrial Revival), Stages 11–13 (Synthetic → Distributed → Apex). **Shadow Coalition** early/late stage
 bands **moved to G10** (owner 2026-11-23); G14 covers **other factions'** 1–6 and 11–13 only. UNDERSTRIKE's 13-stage
-unlock bands (early shelters, mechanized bunkers, advanced boring later). Owner addition, 2026-12-10: 14 new Machine units (Harrower, Warbeast, Drillfang, Grinder, Borer, Rift, Relay, Jammer, Skitters, Wasps, Shrike, Mantis, Pavise, Mantlet); art approved, no data or code. [Scope, started with the Machine units](G14_SCOPE.md).
+unlock bands (early shelters, mechanized bunkers, advanced boring later). Owner addition, 2026-12-10: 14 new Machine units (Harrower, Warbeast, Drillfang, Grinder, Borer, Rift, Relay, Jammer, Skitters, Wasps, Shrike, Mantis, Pavise, Mantlet); art approved, no data or code. Owner addition, 2026-12-24: Blackline, an elite Human A robot force with its own building, vehicles and dropship, built first in G14; art approved except the building, no data or code. [Scope](G14_SCOPE.md).
 
 ## G15 "Inheritance" — the 13-chapter campaign (`CAMPAIGN_VISION.md` Part 1)
 
@@ -326,6 +326,11 @@ endless crisis.
 - **Unbound depth (owner 2026-11-23):** strip/defection/warband chaos/Free Yards + more content; Strip/Turn/Unseed
   buttons; warbands can ignore player; doctrine unlock at tech stage (AI adapts live); pressure = steal/turn + messy
   ally risk + unpredictability. Same plan file.
+- **Vhessar ground army (owner 2026-12-22):** 26 ground units join the 21 ships; art imported, no data or code.
+  [G19 scope](G19_SCOPE.md).
+- **The Blight (owner 2026-12-22):** a NEW late-game faction, an alien fungus-and-bug ecosystem woken from deep
+  underground. 42 units; unit art imported (structures and the Turned are not in the package), no data or code. It is not one of
+  the arrivals and has no ship roster; it wakes after the arrival war. Playable in Skirmish only. [G19 scope](G19_SCOPE.md).
 
 ## G11–G17 integration acceptance rule (completed by G17)
 

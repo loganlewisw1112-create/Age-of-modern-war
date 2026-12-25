@@ -1,0 +1,11 @@
+GUARD planter planter_cone_strike.png moved=1
+GUARD planter planter_cone_strike@2x.png moved=5
+GUARD planter planter_death.png moved=2
+GUARD planter planter_death@2x.png moved=10
+GUARD planter planter_plant_seed.png moved=1
+GUARD planter planter_plant_seed@2x.png moved=5
+GUARD planter planter_shroud.png moved=2
+GUARD planter planter_shroud@2x.png moved=4
+GUARD planter planter_walk.png moved=8
+GUARD planter planter_walk@2x.png moved=12
+G18_VH2_PALETTE_GUARD planter moved=50

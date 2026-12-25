@@ -1,0 +1,11 @@
+GUARD viper_heavy viper_heavy_brace@2x.png moved=11
+GUARD viper_heavy viper_heavy_death.png moved=1
+GUARD viper_heavy viper_heavy_death@2x.png moved=13
+GUARD viper_heavy viper_heavy_glaive_strike@2x.png moved=11
+GUARD viper_heavy viper_heavy_idle@2x.png moved=8
+GUARD viper_heavy viper_heavy_missile_pod.png moved=6
+GUARD viper_heavy viper_heavy_missile_pod@2x.png moved=21
+GUARD viper_heavy viper_heavy_rotary_plasma.png moved=3
+GUARD viper_heavy viper_heavy_rotary_plasma@2x.png moved=15
+GUARD viper_heavy viper_heavy_walk@2x.png moved=12
+G18_VH2_PALETTE_GUARD viper_heavy moved=101

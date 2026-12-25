@@ -1,0 +1,17 @@
+GUARD ai_stalker ai_stalker_death.png moved=20
+GUARD ai_stalker ai_stalker_death@2x.png moved=107
+GUARD ai_stalker ai_stalker_disrupted.png moved=12
+GUARD ai_stalker ai_stalker_disrupted@2x.png moved=139
+GUARD ai_stalker ai_stalker_gatling_burst.png moved=3
+GUARD ai_stalker ai_stalker_gatling_burst@2x.png moved=189
+GUARD ai_stalker ai_stalker_idle.png moved=8
+GUARD ai_stalker ai_stalker_idle@2x.png moved=92
+GUARD ai_stalker ai_stalker_mandible_tear.png moved=6
+GUARD ai_stalker ai_stalker_mandible_tear@2x.png moved=179
+GUARD ai_stalker ai_stalker_pounce_impale.png moved=7
+GUARD ai_stalker ai_stalker_pounce_impale@2x.png moved=240
+GUARD ai_stalker ai_stalker_rear_guard.png moved=8
+GUARD ai_stalker ai_stalker_rear_guard@2x.png moved=59
+GUARD ai_stalker ai_stalker_skitter.png moved=7
+GUARD ai_stalker ai_stalker_skitter@2x.png moved=221
+G18_VH2_PALETTE_GUARD ai_stalker moved=1297

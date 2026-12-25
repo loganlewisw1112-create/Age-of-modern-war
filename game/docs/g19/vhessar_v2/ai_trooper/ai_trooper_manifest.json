@@ -1,0 +1,313 @@
+{
+  "contact": "ai_trooper_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_ai_trooper.gd",
+  "icon": "ai_trooper_icon.png",
+  "name": "Lattice Trooper",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/rifle_burst.gif",
+      "sets": [
+        "rifle_burst"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/overdrive_volley.gif",
+      "sets": [
+        "overdrive_volley"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/cover_brace.gif",
+      "sets": [
+        "cover_brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/disrupted.gif",
+      "sets": [
+        "disrupted"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "rifle_burst",
+        "overdrive_volley",
+        "cover_brace",
+        "disrupted",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "ai_trooper_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "ai_trooper_idle@2x.png",
+      "hd_mask": "ai_trooper_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "ai_trooper_idle_mask.png",
+      "pivot": [
+        50,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "ai_trooper_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "ai_trooper_walk@2x.png",
+      "hd_mask": "ai_trooper_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "ai_trooper_walk_mask.png",
+      "pivot": [
+        50,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "ai_trooper_rifle_burst.png",
+      "fps": 10,
+      "frames": [
+        "rifle_burst_0",
+        "rifle_burst_1",
+        "rifle_burst_2",
+        "rifle_burst_3",
+        "rifle_burst_4",
+        "rifle_burst_5"
+      ],
+      "hd": "ai_trooper_rifle_burst@2x.png",
+      "hd_mask": "ai_trooper_rifle_burst@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_trooper_rifle_burst_mask.png",
+      "pivot": [
+        50,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "rifle_burst"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "ai_trooper_overdrive_volley.png",
+      "fps": 9,
+      "frames": [
+        "overdrive_volley_0",
+        "overdrive_volley_1",
+        "overdrive_volley_2",
+        "overdrive_volley_3",
+        "overdrive_volley_4",
+        "overdrive_volley_5",
+        "overdrive_volley_6",
+        "overdrive_volley_7"
+      ],
+      "hd": "ai_trooper_overdrive_volley@2x.png",
+      "hd_mask": "ai_trooper_overdrive_volley@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "ai_trooper_overdrive_volley_mask.png",
+      "pivot": [
+        50,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "overdrive_volley"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "ai_trooper_cover_brace.png",
+      "fps": 8,
+      "frames": [
+        "cover_brace_0",
+        "cover_brace_1",
+        "cover_brace_2",
+        "cover_brace_3"
+      ],
+      "hd": "ai_trooper_cover_brace@2x.png",
+      "hd_mask": "ai_trooper_cover_brace@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "ai_trooper_cover_brace_mask.png",
+      "pivot": [
+        50,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "cover_brace"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "ai_trooper_disrupted.png",
+      "fps": 8,
+      "frames": [
+        "disrupted_0",
+        "disrupted_1",
+        "disrupted_2",
+        "disrupted_3",
+        "disrupted_4",
+        "disrupted_5"
+      ],
+      "hd": "ai_trooper_disrupted@2x.png",
+      "hd_mask": "ai_trooper_disrupted@2x_mask.png",
+      "hold_last": true,
+      "kind": "disrupted",
+      "loop": false,
+      "mask": "ai_trooper_disrupted_mask.png",
+      "pivot": [
+        50,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "disrupted"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "ai_trooper_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "ai_trooper_death@2x.png",
+      "hd_mask": "ai_trooper_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "ai_trooper_death_mask.png",
+      "pivot": [
+        50,
+        66
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 3.3,
+  "unit": "ai_trooper",
+  "version": "v2"
+}

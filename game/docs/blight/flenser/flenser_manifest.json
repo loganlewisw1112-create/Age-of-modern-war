@@ -1,0 +1,277 @@
+{
+  "unit": "flenser",
+  "name": "Flenser",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "flenser_idle.png",
+      "hd": "flenser_idle@2x.png",
+      "mask": "flenser_idle_mask.png",
+      "mask_hd": "flenser_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        49,
+        37
+      ],
+      "pivot": [
+        19,
+        27
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "stalk",
+      "kind": "move",
+      "file": "flenser_stalk.png",
+      "hd": "flenser_stalk@2x.png",
+      "mask": "flenser_stalk_mask.png",
+      "mask_hd": "flenser_stalk_mask@2x.png",
+      "frames": [
+        "stalk_0",
+        "stalk_1",
+        "stalk_2",
+        "stalk_3",
+        "stalk_4",
+        "stalk_5",
+        "stalk_6",
+        "stalk_7"
+      ],
+      "cell": [
+        50,
+        38
+      ],
+      "pivot": [
+        19,
+        28
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "set": "strike",
+      "kind": "attack",
+      "file": "flenser_strike.png",
+      "hd": "flenser_strike@2x.png",
+      "mask": "flenser_strike_mask.png",
+      "mask_hd": "flenser_strike_mask@2x.png",
+      "frames": [
+        "strike_0",
+        "strike_1",
+        "strike_2",
+        "strike_3",
+        "strike_4",
+        "strike_5"
+      ],
+      "cell": [
+        75,
+        50
+      ],
+      "pivot": [
+        30,
+        34
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "guard",
+      "kind": "defense",
+      "file": "flenser_guard.png",
+      "hd": "flenser_guard@2x.png",
+      "mask": "flenser_guard_mask.png",
+      "mask_hd": "flenser_guard_mask@2x.png",
+      "frames": [
+        "guard_0",
+        "guard_1",
+        "guard_2",
+        "guard_3"
+      ],
+      "cell": [
+        49,
+        40
+      ],
+      "pivot": [
+        19,
+        30
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "ambush",
+      "kind": "signature",
+      "file": "flenser_ambush.png",
+      "hd": "flenser_ambush@2x.png",
+      "mask": "flenser_ambush_mask.png",
+      "mask_hd": "flenser_ambush_mask@2x.png",
+      "frames": [
+        "ambush_0",
+        "ambush_1",
+        "ambush_2",
+        "ambush_3",
+        "ambush_4",
+        "ambush_5"
+      ],
+      "cell": [
+        50,
+        39
+      ],
+      "pivot": [
+        19,
+        29
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "flenser_death.png",
+      "hd": "flenser_death@2x.png",
+      "mask": "flenser_death_mask.png",
+      "mask_hd": "flenser_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        64,
+        48
+      ],
+      "pivot": [
+        25,
+        32
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "flenser_icon.png",
+  "contact": "flenser_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/stalk.gif",
+      "sets": [
+        "stalk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/strike.gif",
+      "sets": [
+        "strike"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/guard.gif",
+      "sets": [
+        "guard"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/ambush.gif",
+      "sets": [
+        "ambush"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "stalk",
+        "strike",
+        "guard",
+        "ambush",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/strike_kill.gif",
+      "sets": [
+        "strike"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "flenser_concept.png",
+  "soldier": {
+    "file": "flenser_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

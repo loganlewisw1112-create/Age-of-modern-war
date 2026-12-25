@@ -1,0 +1,292 @@
+{
+  "unit": "blister",
+  "name": "Blister",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "blister_idle.png",
+      "hd": "blister_idle@2x.png",
+      "mask": "blister_idle_mask.png",
+      "mask_hd": "blister_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        66,
+        47
+      ],
+      "pivot": [
+        27,
+        32
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "waddle",
+      "kind": "move",
+      "file": "blister_waddle.png",
+      "hd": "blister_waddle@2x.png",
+      "mask": "blister_waddle_mask.png",
+      "mask_hd": "blister_waddle_mask@2x.png",
+      "frames": [
+        "waddle_0",
+        "waddle_1",
+        "waddle_2",
+        "waddle_3",
+        "waddle_4",
+        "waddle_5",
+        "waddle_6",
+        "waddle_7"
+      ],
+      "cell": [
+        58,
+        44
+      ],
+      "pivot": [
+        22,
+        32
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "leak",
+      "kind": "attack",
+      "file": "blister_leak.png",
+      "hd": "blister_leak@2x.png",
+      "mask": "blister_leak_mask.png",
+      "mask_hd": "blister_leak_mask@2x.png",
+      "frames": [
+        "leak_0",
+        "leak_1",
+        "leak_2",
+        "leak_3",
+        "leak_4",
+        "leak_5"
+      ],
+      "cell": [
+        109,
+        68
+      ],
+      "pivot": [
+        49,
+        43
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "puncture",
+      "kind": "defense",
+      "file": "blister_puncture.png",
+      "hd": "blister_puncture@2x.png",
+      "mask": "blister_puncture_mask.png",
+      "mask_hd": "blister_puncture_mask@2x.png",
+      "frames": [
+        "puncture_0",
+        "puncture_1",
+        "puncture_2",
+        "puncture_3"
+      ],
+      "cell": [
+        74,
+        52
+      ],
+      "pivot": [
+        31,
+        33
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "detonate",
+      "kind": "signature",
+      "file": "blister_detonate.png",
+      "hd": "blister_detonate@2x.png",
+      "mask": "blister_detonate_mask.png",
+      "mask_hd": "blister_detonate_mask@2x.png",
+      "frames": [
+        "detonate_0",
+        "detonate_1",
+        "detonate_2",
+        "detonate_3",
+        "detonate_4",
+        "detonate_5",
+        "detonate_6",
+        "detonate_7"
+      ],
+      "cell": [
+        100,
+        77
+      ],
+      "pivot": [
+        37,
+        57
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "blister_death.png",
+      "hd": "blister_death@2x.png",
+      "mask": "blister_death_mask.png",
+      "mask_hd": "blister_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        94,
+        72
+      ],
+      "pivot": [
+        38,
+        52
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "blister_icon.png",
+  "contact": "blister_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/waddle.gif",
+      "sets": [
+        "waddle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/leak.gif",
+      "sets": [
+        "leak"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/puncture.gif",
+      "sets": [
+        "puncture"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/detonate.gif",
+      "sets": [
+        "detonate"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "waddle",
+        "leak",
+        "puncture",
+        "detonate",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/leak_hit.gif",
+      "sets": [
+        "leak"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    },
+    {
+      "file": "preview/detonate_kill.gif",
+      "sets": [
+        "detonate"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "blister_concept.png",
+  "soldier": {
+    "file": "blister_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

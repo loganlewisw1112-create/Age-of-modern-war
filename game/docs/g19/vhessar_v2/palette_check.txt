@@ -1,0 +1,7 @@
+units scanned: 26 (hierarch, exalted, oracle_speaker, fang, spinecaster, bulwark, planter, mender, thorn_warden, thrall, levy, saboteur, mushhushshu, shedu, ugallu, anzu, bashmu, ai_trooper, ai_ravager, ai_stalker, ai_ziggurat, viper_tactician, viper_marksman, viper_heavy, viper_shade, viper_breacher)
+opaque pixels scanned (team-mask pixels excluded, they are tinted in game): 205932528
+threshold: RGB distance <= 12 from a Machine key colour
+PALETTE PASS
+
+MATERIAL palette: 61 Color8 constants (all g18_vh2_*.gd: kit, libs, unit models) x 5 ramp tones
+MATERIAL PALETTE PASS

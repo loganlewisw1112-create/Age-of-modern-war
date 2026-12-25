@@ -1,0 +1,313 @@
+{
+  "contact": "shedu_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_shedu.gd",
+  "icon": "shedu_icon.png",
+  "name": "Shedu",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/gore.gif",
+      "sets": [
+        "gore"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/gate_breaker_charge.gif",
+      "sets": [
+        "gate_breaker_charge"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/wing_brace.gif",
+      "sets": [
+        "wing_brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/feral.gif",
+      "sets": [
+        "feral"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "gore",
+        "gate_breaker_charge",
+        "wing_brace",
+        "feral",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        188,
+        140
+      ],
+      "file": "shedu_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "shedu_idle@2x.png",
+      "hd_mask": "shedu_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "shedu_idle_mask.png",
+      "pivot": [
+        95,
+        90
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        188,
+        140
+      ],
+      "file": "shedu_walk.png",
+      "fps": 9,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "shedu_walk@2x.png",
+      "hd_mask": "shedu_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "shedu_walk_mask.png",
+      "pivot": [
+        95,
+        90
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        188,
+        140
+      ],
+      "file": "shedu_gore.png",
+      "fps": 9,
+      "frames": [
+        "gore_0",
+        "gore_1",
+        "gore_2",
+        "gore_3",
+        "gore_4",
+        "gore_5"
+      ],
+      "hd": "shedu_gore@2x.png",
+      "hd_mask": "shedu_gore@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "shedu_gore_mask.png",
+      "pivot": [
+        95,
+        90
+      ],
+      "root_motion_m": [],
+      "set": "gore"
+    },
+    {
+      "cell": [
+        188,
+        140
+      ],
+      "file": "shedu_gate_breaker_charge.png",
+      "fps": 10,
+      "frames": [
+        "gate_breaker_charge_0",
+        "gate_breaker_charge_1",
+        "gate_breaker_charge_2",
+        "gate_breaker_charge_3",
+        "gate_breaker_charge_4",
+        "gate_breaker_charge_5",
+        "gate_breaker_charge_6",
+        "gate_breaker_charge_7"
+      ],
+      "hd": "shedu_gate_breaker_charge@2x.png",
+      "hd_mask": "shedu_gate_breaker_charge@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "shedu_gate_breaker_charge_mask.png",
+      "pivot": [
+        95,
+        90
+      ],
+      "root_motion_m": [],
+      "set": "gate_breaker_charge"
+    },
+    {
+      "cell": [
+        188,
+        140
+      ],
+      "file": "shedu_wing_brace.png",
+      "fps": 7,
+      "frames": [
+        "wing_brace_0",
+        "wing_brace_1",
+        "wing_brace_2",
+        "wing_brace_3"
+      ],
+      "hd": "shedu_wing_brace@2x.png",
+      "hd_mask": "shedu_wing_brace@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "shedu_wing_brace_mask.png",
+      "pivot": [
+        95,
+        90
+      ],
+      "root_motion_m": [],
+      "set": "wing_brace"
+    },
+    {
+      "cell": [
+        188,
+        140
+      ],
+      "file": "shedu_feral.png",
+      "fps": 9,
+      "frames": [
+        "feral_0",
+        "feral_1",
+        "feral_2",
+        "feral_3",
+        "feral_4",
+        "feral_5"
+      ],
+      "hd": "shedu_feral@2x.png",
+      "hd_mask": "shedu_feral@2x_mask.png",
+      "hold_last": false,
+      "kind": "feral",
+      "loop": true,
+      "mask": "shedu_feral_mask.png",
+      "pivot": [
+        95,
+        90
+      ],
+      "root_motion_m": [],
+      "set": "feral"
+    },
+    {
+      "cell": [
+        188,
+        140
+      ],
+      "file": "shedu_death.png",
+      "fps": 7,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "shedu_death@2x.png",
+      "hd_mask": "shedu_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "shedu_death_mask.png",
+      "pivot": [
+        95,
+        90
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 12.2,
+  "unit": "shedu",
+  "version": "v2"
+}
