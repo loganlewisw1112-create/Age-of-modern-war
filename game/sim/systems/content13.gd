@@ -5,6 +5,7 @@ extends RefCounted
 
 ## PROVISIONAL first-pass numbers (CONTRACTS C12; each anchored there).
 const C4 = preload("res://sim/systems/content13_s4.gd")   # slice 4: the station wing
+const C5 = preload("res://sim/systems/content13_s5.gd")   # slice 5: the air wing
 const RULES := {
 	"BORE_ORE": 8, "BORE_TICKS": 40,               # per tile of a bored link (GALLERY_COST ore 8)
 	"LINE_ORE": 6, "LINE_TICKS": 30,               # per tile lined by an Atlas-class borer
@@ -140,6 +141,11 @@ static func is_carrier_recipe(item: String) -> bool:
 ## True when a vehicle def fits on the carrier (CARRY_FITS).
 static func fits_carrier(def_id: String) -> bool:
 	return CARRY_FITS.has(def_id)
+
+
+## G13 building definitions (slice 5: the launch portal and the aircraft pad).
+static func buildings() -> Dictionary:
+	return C5.buildings()
 
 
 ## The G13 part of the replay header's units_hash (C10): every G13 unit definition.

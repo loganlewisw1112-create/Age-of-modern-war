@@ -19,6 +19,8 @@ const Rail13 = preload("res://sim/systems/rail13.gd")   # slice 4: rail, station
 const Attacks13 = preload("res://sim/systems/attacks13.gd")   # slice 4: raiders on rail
 const Command13 = preload("res://sim/systems/command13.gd")   # slice 4: the Security + command floor
 
+const AirTube13 = preload("res://sim/systems/air_tube13.gd")   # slice 5: launch tube, portal, pad, launch control
+
 const KEY := "network13"
 const HUMAN_A := "human_a"
 const OWNER_SYNC_TICKS := 20   # bunker owner scan (capture), over bunker records only
@@ -37,6 +39,7 @@ static func setup(w: SimWorld) -> void:
 		return
 	w.sys_state[KEY] = {"ver": 1, "named": 0, "bunkers": {}, "portals": {}, "links": {}, "trips": {}}
 	Rail13.setup(w)   # slice 4: state only when cfg.rail13
+	AirTube13.setup(w)   # slice 5: state only when cfg.airwing13
 
 
 ## D1 (U3-35): an old G12 save joins the network, only by the explicit `--load-options=network13` (main.gd), once, right
@@ -337,6 +340,8 @@ static func tick(w: SimWorld) -> void:
 		Rail13.tick(w)   # slice 4: tracks, trains, freight lifts
 		Attacks13.tick(w)   # slice 4: raiders on rail
 		Command13.tick(w)   # slice 4: the command posts
+	if w.sys_state.has(AirTube13.KEY):
+		AirTube13.tick(w)   # slice 5: tubes, portals, launch control
 
 
 ## First line of Understrike11.on_entrance_destroyed, before G12 destroys what is on the floors (C7).
@@ -345,6 +350,7 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 	var id := int(entrance.id)
 	Stock13.on_destroyed(w, entrance)   # slice 2: its stock and held stock leave the ledger (D5)
 	Rail13.on_entrance_destroyed(w, entrance, killer)   # slice 4: before its portals and floors go
+	AirTube13.on_entrance_destroyed(w, entrance, killer)   # slice 5
 	for pid in _sorted(net.portals):
 		if int(net.portals[pid].bunker) == id:
 			net.portals.erase(pid)
@@ -463,6 +469,7 @@ static func count_check(w: SimWorld) -> Array[String]:
 			by_floor[int(reserve.floor_id)] = int(by_floor.get(int(reserve.floor_id), 0)) + int(reserve.bays)
 	Rail13.add_holds(w, by_floor)   # slice 4: bays held for trains and freight lifts
 	errors.append_array(Rail13.check(w))
+	errors.append_array(AirTube13.check(w))   # slice 5
 	for id in entrance_ids:
 		for floor in w.entities[id].get("understrike_floors", []):
 			var held := Floor11.reserved_bays(floor)

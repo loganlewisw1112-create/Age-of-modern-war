@@ -1,0 +1,17 @@
+{
+ "_note": "G13 slice 5, launch control (AIR-02). Ticks, 20 a second. From docs/g13/AIR_WING_DESIGNS.md 'Launch control' where it gives a number; all PROVISIONAL there. The rest is a first pass with its anchor in _anchor.",
+ "margin": 20,
+ "iris_open": 60,
+ "iris_lead": 10,
+ "iris_hold": 120,
+ "deck": 60,
+ "climb": 20,
+ "sink": 20,
+ "drone_gap": 20,
+ "drone_out": 20,
+ "pad_touch": 60,
+ "pad_floor": 40,
+ "pad_roll": 60,
+ "gun_rise": 20,
+ "_anchor": {"sink": "as climb", "pad_touch": "deck", "pad_floor": "the freight lift takes 60 a floor with three tanks (content13_s4 LIFT_FLOOR_TICKS)", "pad_roll": "deck", "gun_rise": "margin"}
+}

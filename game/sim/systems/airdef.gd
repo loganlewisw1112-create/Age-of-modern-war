@@ -154,6 +154,8 @@ static func source_active(w: SimWorld, e: Dictionary) -> bool:
 	if e.kind == "building":
 		if not bool(e.get("built", false)) or int(e.get("emp_until", -1)) > w.tick:
 			return false
+		if e.has("camo_net"):
+			return SimWorld.Network13.AirTube13.guards(w, e)   # G13 slice 5: a launch portal guards the sky only while it is open
 		if bool(Content.building(String(e.def)).get("requires_power", false)):
 			var f = w.factions.get(int(e.owner))
 			if f != null and int(f.get("power_use", 0)) > int(f.get("power_prod", 0)):

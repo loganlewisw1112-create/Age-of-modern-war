@@ -223,7 +223,10 @@ static func research(id: String) -> Dictionary:
 
 
 static func building(id: String) -> Dictionary:
-	return table("buildings").get(id, {})
+	var d: Dictionary = table("buildings").get(id, {})
+	if d.is_empty():
+		return _content13().buildings().get(id, {})   # G13: only ids missing from the G12 table
+	return d
 
 
 static func weapon(id: String) -> Dictionary:

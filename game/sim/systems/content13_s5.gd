@@ -1,0 +1,144 @@
+extends RefCounted
+## G13 slice 5 content: the air wing's floors, tubes and timings (AIR-01, AIR-02). Pure data, no class_name: preload by const.
+## The floors' rooms are the approved layouts (docs/g13/AIR_WING_DESIGNS.md "Bunker stack", stack_fit.json); floor cost, time and power are a first
+## pass, PROVISIONAL, set against the full Workshop (1100 / 260 / 275, 1600 ticks, power 50). No vehicles park on them (`bays`), as in the hub.
+## Tubes, portals and timings: content13/air/*.json, read once when this script loads (B-328: the view and the sim read them at the same time).
+
+const STAGE := 10            # owner: the air wing's chains start at Stage 10
+const PITCH := 6             # tiles from floor to floor: 24 m (owner, 2026-12-10)
+const PORTAL := "a_g13_air_portal"
+const PAD := "a_g13_air_pad"
+
+const AIR_BASILISK := {
+	"name": "Basilisk", "function": "Basilisk floor: air-defence interceptors, built here and shot up their own ramp tube",
+	"slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),
+	"back_rooms": [
+	{"name": "hangar for 24", "zone": "north", "rect": [2.9, -13.0, 17.1, 13.0]},
+	{"name": "weapons lift room", "zone": "north", "rect": [2.9, -3.0, 5.0, 3.0]},
+	],
+	"landing": Vector2(5.6, 3.0), "bays": [],
+	"only_floor": -1, "deepest_only": false, "per_bunker": 1,
+	"cost": {"credits": 1800, "ore": 420, "timber": 450}, "ticks": 2400, "power": 50, "art": {}, "unlock_stage": STAGE, "depth_limit": 13, "rises": ["basilisk_ramp"],
+}
+
+const AIR_SERAPH := {
+	"name": "Seraph", "function": "Seraph floor: heavy medevac aircraft with their own cradle tube",
+	"slice": 5, "hall": Vector2i(20, 14), "pans": true, "pan_extent": Vector2i(24, 20),
+	"back_rooms": [
+	{"name": "roll-door room", "zone": "north", "rect": [7.0, -3.0, 3.0, 3.0]},
+	{"name": "service lift room", "zone": "north", "rect": [4.0, -2.5, 2.0, 2.5]},
+	{"name": "build module 54x34", "zone": "north", "rect": [-3.5, -13.5, 13.5, 8.5]},
+	],
+	"landing": Vector2(5.6, 3.0), "bays": [],
+	"only_floor": -1, "deepest_only": false, "per_bunker": 1,
+	"cost": {"credits": 1800, "ore": 420, "timber": 450}, "ticks": 2400, "power": 50, "art": {}, "unlock_stage": STAGE, "depth_limit": 14, "rises": ["seraph_tube"],
+}
+
+const AIR_HOSPITAL := {
+	"name": "Hospital", "function": "Hospital floor: the wounded the Seraphs bring in are treated here",
+	"slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),
+	"back_rooms": [
+	{"name": "services landing + gas plant", "zone": "north", "rect": [1.0, -12.0, 14.0, 11.0]},
+	],
+	"landing": Vector2(5.6, 3.0), "bays": [],
+	"only_floor": -1, "deepest_only": false, "per_bunker": 1,
+	"cost": {"credits": 1200, "ore": 280, "timber": 300}, "ticks": 1800, "power": 40, "art": {}, "unlock_stage": STAGE, "depth_limit": 12,
+}
+
+const AIR_GRYPHON := {
+	"name": "Gryphon", "function": "Gryphon floor: assault transports, built here and launched up the central tube",
+	"slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),
+	"back_rooms": [
+	{"name": "6-bay garage", "zone": "north", "rect": [-0.2, -14.6, 13.2, 9.85]},
+	{"name": "taxi tunnel", "zone": "north", "rect": [9.8, -4.75, 3.2, 4.75]},
+	{"name": "weapons lift room", "zone": "north", "rect": [2.8, -4.5, 6.6, 4.5]},
+	],
+	"landing": Vector2(5.6, 3.0), "bays": [],
+	"only_floor": -1, "deepest_only": false, "per_bunker": 1,
+	"cost": {"credits": 2000, "ore": 460, "timber": 500}, "ticks": 2400, "power": 50, "art": {}, "unlock_stage": STAGE, "depth_limit": 15, "tube": true,
+}
+
+const AIR_WYVERN := {
+	"name": "Wyvern", "function": "Wyvern floor: strike fighters, built here and launched up the central tube",
+	"slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),
+	"back_rooms": [
+	{"name": "hangar 39x38", "zone": "north", "rect": [8.0, -9.4, 9.8, 9.4]},
+	{"name": "weapons lift room", "zone": "north", "rect": [-3.0, -13.0, 14.5, 13.8]},
+	],
+	"landing": Vector2(5.6, 3.0), "bays": [],
+	"only_floor": -1, "deepest_only": false, "per_bunker": 1,
+	"cost": {"credits": 1800, "ore": 420, "timber": 450}, "ticks": 2400, "power": 50, "art": {}, "unlock_stage": STAGE, "depth_limit": 13, "tube": true,
+}
+
+const AIR_FURIES := {
+	"name": "Furies", "function": "Furies floor: drones, built here and fired up the central tube in salvos",
+	"slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),
+	"back_rooms": [
+	{"name": "weapons lift room", "zone": "north", "rect": [2.0, -4.8, 5.8, 4.8]},
+	{"name": "canister store", "zone": "north", "rect": [9.5, -7.5, 10.0, 6.5]},
+	],
+	"landing": Vector2(5.6, 3.0), "bays": [],
+	"only_floor": -1, "deepest_only": false, "per_bunker": 1,
+	"cost": {"credits": 1600, "ore": 380, "timber": 400}, "ticks": 2200, "power": 50, "art": {}, "unlock_stage": STAGE, "tube": true,
+}
+
+const AIR_STORES := {
+	"name": "Deep stores", "function": "Deep stores: missiles, fuel and the launch energy bank",
+	"slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),
+	"back_rooms": [
+	{"name": "weapons lift loading station", "zone": "north", "rect": [4.5, -2.5, 2.5, 2.5]},
+	{"name": "vent shaft", "zone": "north", "rect": [1.0, -4.0, 3.0, 3.0]},
+	{"name": "Wyvern shaft landing", "zone": "north", "rect": [-2.5, -8.0, 2.6, 2.6]},
+	],
+	"landing": Vector2(5.6, 3.0), "bays": [],
+	"only_floor": -1, "deepest_only": false, "per_bunker": 1,
+	"cost": {"credits": 1200, "ore": 320, "timber": 300}, "ticks": 1800, "power": 30, "art": {}, "unlock_stage": STAGE,
+}
+
+## The owner's order, shallow to deep (2026-12-10): the only one in which no room, tube or shaft cuts another. Ordinary floors may stand between.
+const ORDER := ["air_basilisk", "air_seraph", "air_hospital", "air_gryphon", "air_wyvern", "air_furies", "air_stores"]
+const FLOORS := {"air_basilisk": AIR_BASILISK, "air_seraph": AIR_SERAPH, "air_hospital": AIR_HOSPITAL, "air_gryphon": AIR_GRYPHON, "air_wyvern": AIR_WYVERN, "air_furies": AIR_FURIES, "air_stores": AIR_STORES}
+
+const DIR := "res://content13/air/"
+static var _portals := _read("portals")
+static var _timings := _read("timings")
+
+
+## One file, whole numbers as int, its notes (keys starting "_") left out.
+static func _read(file: String) -> Dictionary:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(DIR + file + ".json")) if FileAccess.file_exists(DIR + file + ".json") else null
+	return _clean(parsed) if parsed is Dictionary else {}
+
+
+static func _clean(v: Variant) -> Variant:
+	if v is float:
+		return int(v) if v == floorf(v) else v
+	if v is Array:
+		return v.map(_clean)
+	if not v is Dictionary:
+		return v
+	var out := {}
+	for k in v:
+		if not String(k).begins_with("_"):
+			out[k] = _clean(v[k])
+	return out
+
+
+## portal | section | pad | repair.
+static func part(id: String) -> Dictionary:
+	return _portals.get(id, {})
+
+
+## A launch-control time in ticks.
+static func ticks(id: String) -> int:
+	return int(_timings[id])
+
+
+## Building definitions Content.building falls back to.
+static func buildings() -> Dictionary:
+	return _portals.get("buildings", {})
+
+
+## Place in the owner's order, or -1 for a floor that is not an air floor.
+static func rank(type_id: String) -> int:
+	return ORDER.find(type_id)
