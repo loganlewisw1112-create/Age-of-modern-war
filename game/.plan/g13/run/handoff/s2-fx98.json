@@ -1,0 +1,3 @@
+{"done":["b273 failure: new test's own guess 'seen >= 8' wrong; unit data has 7 lift-class vehicles (all MB-*); changed to >= 7 (test_carrier_route13.gd:2480). Code was right.","fx97 diff reviewed: changed existing lines = b255 PASSING const (a -> %s %s via _art), test_hud13s2d lines 162 and 252 (Waiting: a %s -> %s via Trips13.with_article); nothing weakened"],
+"left":["chain RUN/tmp/s2-fx98/chain.sh (running in bg; writes evidence/s2/fx98-*.log, chain.done)","BUGS.md rows B-276,B-277, B-273 FIXED","post done B-273","delete scratch fx97 after reparse check"],
+"files_touched":["tests/test_carrier_route13.gd"]}

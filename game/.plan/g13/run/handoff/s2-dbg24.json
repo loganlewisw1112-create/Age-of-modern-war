@@ -1,0 +1,21 @@
+{"done":[
+ "B-243 play check DONE: driver call fixed (path quoted, RUN/tmp/s2-dbg24/play.sh, own APPDATA RUN/tmp/s2-dbg24/appdata). RUN/evidence/s2/dbg24-play.log: 0 TOUCH lines, RELEASE2 tick 2337, INTO LINK 2665, trip-over 3364, EXIT 0, GAPMIN c_released 0.128.",
+ "B-243 M5/M6 killers added: test_b243_an_escape_never_turns_the_carrier_deeper_into_the_hull_it_overlaps, test_b243_a_held_carrier_overlapped_by_a_hull_drives_clear_and_waits_there. Also fixed a latent dbg23 bug: _escape_run read last[i] out of bounds when a 2nd hull overlaps at d=0 (now `i < last.size()`); HEAD spams 20341 'Out of bounds' script errors in that test (dbg24-red.log).",
+ "B-249 root cause (probe RUN/tmp/s2-dbg24/geo.gd -> geo.out; fact posted): the game itself parks a Leviathan over all 6 landing spots: Trips13._to_bay on its own portal floor -> Floor11._home index0 = BAYS[0] (8.5,2.6), last leg from B3 eye faces 2.31 -> 0/6 clear for every carrier facing. Fix (trips13 only): _two_bay/_two_bay_spot: a 2-bay vehicle on a floor with G12's two bays (no full13) parks at their centre (10.5,2.6) in _bay_spot (callers _drive_on, _to_bay other floor, _tick_to_bay re-pick, _bay_target) and in _to_bay same-floor. Every facing there leaves >=1 spot. Player click to (7.3,2.6) = named wait, correct.",
+ "B-246 fix: _tick_lift_drive/_lift_drive/_drive_lift + WAIT_LIFT_DRIVE_TAIL ' blocks the way to the lift.' (spoil/replan/stop like portal+bay stages; trip.lift13 held flag with ROUTE_RETRY; escape13 if overlapped); hook in _tick_to_portal; _note_step_block uses the lift tail on the lift drive.",
+ "B-247 fix: step_blocked sets order.stood13 (erased each step); _moving treats a stood carrier as standing (so _still and _drives see it).",
+ "B-248: test_b248_the_step_block_reason_clears_the_tick_after (reva31 M6), test_b248_a_carrier_already_touching_may_step_away_but_not_deeper (reva31 M8).",
+ "Tests: tests/test_carrier_route13.gd +9 tests (incl. test_b246_..., test_b247_a_carrier_stood..., test_b247_two_carriers_on_one_floor... (4c regression; passes on HEAD too), test_b249_...); B-242 test adapted: named wait checked as the emitted Network13TripWaiting event with the lift tail, and 'held' = every tick waits named OR drives a clear way (A58: it waits only when no clear way).",
+ "RED: RUN/evidence/s2/dbg24-red.log (HEAD trips13: 5 FAIL b242,b243-held-overlap,b246,b247-unit,b249; pass=26). GREEN: RUN/tmp/s2-dbg24/green.out RESULT pass=31 fail=0, TESTS OK, 0 script errors.",
+ "Mutants: RUN/evidence/s2/dbg24-mutants.log, all 9 KILLED (dM5, dM6, rM6, rM8, b246a, b246b, b247a, b247b, b249), ends 'RESTORED (cmp silent)'."
+],
+"left":[
+ "Run RUN/tmp/s2-dbg24/chain.sh (one Godot at a time; ~20 min; it checks trips13 == trips13.new first, has its own heartbeat): writes dbg24-tests.log (10 files, need TESTS OK), dbg24-hash5.log (HASH5 PASS), dbg24-route.log (overlap_ticks=0), dbg24-perf.log (practice + held; practice hash must stay 59c75b27..., explain any change: stood13 key in carrier orders or the 2-bay park could move it).",
+ "Then mark B-243, B-246, B-247, B-248 FIXED and add B-249 row (FIXED) in BUGS.md with the evidence above; post done B-249 (and done B-243).",
+ "Delete RUN/tmp/s2-dbg24/appdata after a reparse-point check (Get-Item ... LinkType); shots were written by c23.gd into RUN/tmp/s2-dbg23/shots (dbg23's scratch; delete after reparse check too).",
+ "NOT VERIFIED: windowed play of B-246/B-247/B-249 fixes (play run was on HEAD code before the edits); two-carrier mutual wait test passes on HEAD as well (hall rules serialize them), so it is a regression guard, not a RED."
+],
+"files_touched":["sim/systems/trips13.gd (uncommitted, parses: green run 31/31)","tests/test_carrier_route13.gd (uncommitted, parses)","RUN/evidence/s2/dbg24-play.log","RUN/evidence/s2/dbg24-red.log","RUN/evidence/s2/dbg24-mutants.log","RUN/tmp/s2-dbg24/*"],
+"evidence":["RUN/evidence/s2/dbg24-play.log","RUN/evidence/s2/dbg24-red.log","RUN/tmp/s2-dbg24/green.out","RUN/evidence/s2/dbg24-mutants.log","RUN/tmp/s2-dbg24/geo.out"],
+"runs_in_flight":"none (mutant run finished, file restored and cmp-verified; chain.sh NOT started)",
+"next_step":"bash RUN/tmp/s2-dbg24/chain.sh (background + heartbeat), then BUGS.md rows and done posts."}

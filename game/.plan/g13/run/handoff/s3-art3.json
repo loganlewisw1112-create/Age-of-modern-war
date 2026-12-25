@@ -1,0 +1,3 @@
+{"agent":"s3-art3","state":"done",
+"done":["shared state signs, crew colours, empty-post figure, 1.4 m/s routes, full sheets","water and hydroponics must-fixes","sheets and GIFs re-rendered; scale_compare.png with medicine renders of 07:25-07:31","IMPORT.md positions generated: godot --headless -s tools/art/g13_life_audit.gd -- --write"],
+"left":["nothing required; see final report for weak points","sim content13_s3.gd still asks 9 workers per module (ruling: water 5, medicine 6, hydro 5)"]}

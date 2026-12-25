@@ -1,0 +1,26 @@
+{
+ "agent": "s3-art8", "task": "slice 3 stage 1: residential quarters floor + clinic wing, design sheets, nothing wired",
+ "scratch": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art8",
+ "running": "scr/last.sh (own process, no board posts): residential loop frames into fr/ (resumes, 970 files incl. check pictures), then the residential sheets, then all 8 GIFs. Writes LAST_DONE when finished; logs fr.log res_sheets.log gifs.log audit.log. One Godot at a time: wait for LAST_DONE before starting another; if no Godot process names g13_life_residential_sheets and LAST_DONE is missing, it died: run `bash scr/last.sh` again",
+ "residential": {
+  "research": "done, sources in docs/g13/life/residential/WRITEUP.md (web budget 25 of 25 used)",
+  "layout": "done, metres table in the WRITEUP; audit.log: 240 of 240 berths reach the lift, 30/30 cabins, 40/40 racks, stairs reached",
+  "scripts": ["tools/art/g13_life_residential.gd", "tools/art/g13_life_residential_parts.gd", "tools/art/g13_life_residential_folk.gd", "tools/art/g13_life_residential_sheets.gd", "tools/art/g13_life_residential_audit.gd"],
+  "sheets": "WRITEUP.md exists; floor, floor_plain, states, machines, cycle and 5 GIFs come from the running export and have NOT been looked at",
+  "looked_at": "scratch stills of all 7 states before the last small edits (torch pools, extinguisher jets, rack colours, laundry line, child and mat colours, brushing direction); laundry and bed-maker loop montages, first 11 of 24 moments only",
+  "weak_spots": ["racks still busy at game size, can be taken for shelves", "18 showers for 120 rack residents, 20 wanted by the ship rule", "residents mostly seen from behind at the basins", "mug of the shift worker appears in the hand", "duct crosses in front of the washhouse and laundry", "red steps look like specks", "fallen duct in the damaged state although the duct overhead looks whole"],
+  "left": ["look at all sheets and GIFs", "read gifs.log: loop seam and one-frame flashes", "fix, re-export"],
+  "next": "ls LAST_DONE; cat gifs.log res_sheets.log; then look at docs/g13/life/residential/floor.png. Full re-export: bash scr/g.sh tools/art/g13_life_residential_sheets.gd -- --module=residential ; quick still: ... --quick --still=damaged:4 --out=<scratch>/out"
+ },
+ "clinic": {
+  "research": "done, sources in docs/g13/life/clinic/WRITEUP.md",
+  "layout": "done, table in the WRITEUP; door only drawn for a wing behind the north wall; walkways not machine-audited",
+  "scripts": ["tools/art/g13_life_clinic.gd", "tools/art/g13_life_clinic_sheets.gd"],
+  "sheets": "floor, floor_plain, states, machines, cycle exist from the last script version; 3 GIFs there are OLD (trolley at the old place) until last.sh repacks them",
+  "looked_at": "states.png and machines.png final; floor.png one version earlier; cycle.png not looked at; medic loops as 24-moment montages (medic 1 final, medic 2 before the pocket change)",
+  "weak_spots": ["the dressing trolley is an unreadable grey heap", "medic 1's hands and the bandage are only a few pixels", "sterilizer wheel reads as a red blot", "damaged: brown ground stain is odd (it comes from glow/puddle drawing)", "trolley and couch touch in the view", "medic 2 loop covers the second patient", "night: no medic with the patients, dressing patient gone", "no pictures for a wing behind the west wall"],
+  "left": ["simplify the trolley", "larger wound and bandage, or a freer view of the leg", "damaged ground stain", "look at cycle.png and the new GIFs"],
+  "next": "after LAST_DONE: bash scr/g.sh tools/art/g13_life_clinic_sheets.gd -- --module=clinic ; frames: ... --module=clinic --frames=<scratch>/frc (existing files are overwritten), then the three gif.py lines of scr/last.sh"
+ },
+ "notes": ["scr/g.sh runs one Godot and stops it at a script error; a script that does not compile hangs otherwise", "clinic frame runs end with a segmentation fault after all 240 frames were written; cause not looked into", "no game tests run", "one rule slip: an empty python heredoc at 14:27, reported on the board"]
+}

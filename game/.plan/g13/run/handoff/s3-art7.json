@@ -1,0 +1,97 @@
+{
+ "agent": "s3-art7",
+ "for": "a fresh artist",
+ "state": "partial",
+ "paths": {
+  "RUN": "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run",
+  "game": "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game",
+  "S": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art7",
+  "T7": "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/s3-art7"
+ },
+ "floors": {
+  "water": {
+   "exported": "yes, 22 Dec, by s3-art6 (after W-a art)",
+   "put_together_check": "210-367 of 1619200 px in work, 0 elsewhere, build3 225 (not looked into)",
+   "tests": "test_life_view13 10 of 10 pass with all three exports (tests-view.log)",
+   "looked_at_in_game_window": "NO: window shots are queued in chain4",
+   "sheets_final": "GIFs rebuilt from the exports; floor.png, floor_plain.png, states.png, machines.png, cycle.png NOT regenerated"
+  },
+  "hydroponics": {
+   "exported": "yes, 22 Dec 11:38",
+   "put_together_check": "work 105-248 px by 1-2 levels; idle/input 78 px = one worker one pixel lower; build3 114 px = the check draws tank water, the game's new floor has an empty tank; rest 0",
+   "tests": "test_life_view13 10 of 10 pass with all three exports (tests-view.log)",
+   "looked_at_in_game_window": "NO: window shots are queued in chain4",
+   "sheets_final": "GIFs rebuilt from the exports; floor.png, floor_plain.png, states.png, machines.png, cycle.png NOT regenerated"
+  },
+  "medicine": {
+   "exported": "yes, 22 Dec 13:06",
+   "put_together_check": "work 875-1074 px, idle 92, input 137, nocrew/power/damaged 45, build 0; looked at side by side: specks on carton edges, workers a pixel off, no visible fault",
+   "tests": "test_life_view13 10 of 10 pass with all three exports (tests-view.log)",
+   "looked_at_in_game_window": "NO: window shots are queued in chain4",
+   "sheets_final": "GIFs rebuilt from the exports; floor.png, floor_plain.png, states.png, machines.png, cycle.png NOT regenerated"
+  }
+ },
+ "fix_at_import": {
+  "passed_on_renders": [
+   "H-a",
+   "H-b (new wall flanges NOT seen close up)",
+   "H-c",
+   "H-d",
+   "M-b",
+   "A-a"
+  ],
+  "W-a": "new water art: no one-frame flash in 48 frames",
+  "A-a": "S/seqblip.py over 48 water and 144 medicine whole-floor frames, planted flash found; 125 medicine hits are belts, filler, door, robot turn, sieve (6 spots opened). Hydro: 48 frames earlier. Medicine packer carton at the loop point fixed. Left: hydro packer crate/pose jump at the loop point, judged minor"
+ },
+ "running_by_itself": {
+  "chain3": "one Godot at a time; test_supply13+test_life_blocks13 WITH my edit -> RUN/evidence/s3/art7/supply13-with-art7.log, then T7/chain3.log gets s13",
+  "chain4": "starts after chain3: shots 1280x720 and 1920x1080 (states720, states1080), use720/use1080, perf.log, then line 'shots'; mutants.log (18 mutants on S/mut), line 'mutants'; tests-all-a.log, line 'testsa'; tests-all-b.log, line 'testsb' in T7/chain4.log. No heartbeat runs. Do not start another Godot of this role before testsb, and do not delete S/mut before 'mutants'. use.gd and the changed perf part of shots.gd have NEVER run: check their logs for script errors first."
+ },
+ "open_question_FIRST": "test_supply13: with my sim edit 2 tests failed (tests-blocks.log), without it 11 of 11 pass (supply13-without-art7.log). s3-sim4 changed test_supply13.gd at 11:58, after the failing run began, for its announced alert change (board seq 12979), so the old test file is the likely cause, NOT PROVEN. The rerun with my edit on the new test file decides: supply13-with-art7.log must say pass=11 for test_supply13.",
+ "checked": {
+  "hash5": "5 of 5, RUN/evidence/s3/art7/hash5.log",
+  "network13_on_civil13_off": "348d62059e75... and 038b7dafad04... (RUN/evidence/s3/art7/network13-hash.log) = the same two hashes sim4 logged for commit a281b6879 (RUN/evidence/s3/sim4/h13.log). The b1b84425.../fb370abc... values in my brief are from an older tree",
+  "test_life_blocks13": "7 of 7 on the scratch copy; in the shared tree 6 of 7 at 13:08 because the medicine export wrote 110 instead of 116 blocked tiles; manifest rewritten, now equal by S/bd.py; test rerun is in chain3",
+  "old_saves": "test_units_of_an_older_save_walk_out passes; units inside a machine step to the nearest free tile"
+ },
+ "hooks": [
+  "sim/systems/content13_s3.gd: HALL_BLOCKS, HALL_FOOT, open_hall, blocked_cells, foot_cells",
+  "sim/systems/understrike_floor11.gd: _blocked_cells, _full_type, _grid, REAR_HEAD, start cell in the path search (both committed by the orchestrator in 8c6dcbe70)",
+  "presentation/view/life_view13.gd LOOK_OF: off = dark picture without crew",
+  "tools/art/g13_life_sprites.gd: --manifest, --peek, --cover; blocked tiles now read before the looks are drawn"
+ ],
+ "left": [
+  {
+   "what": "read the queue",
+   "cmd": "cat \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/s3-art7/chain4.log\"; grep -E 'FAIL|RESULT|rc=' \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/art7/\"*.log"
+  },
+  {
+   "what": "open every picture in states720, states1080, use720, use1080. Look for: rear stairway standing where the water UF rack and hydro air handler are drawn; painted north/west gate rooms against dug wings and portals; units on the lift landing against the water raw tank; new hydro wall flanges"
+  },
+  {
+   "what": "frame time: floor work under 4 ms against Storage, no stall on entering (PERF cold, PERF enter lines), texture memory (PERF memory)",
+   "cmd": "grep PERF \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/art7/perf.log\""
+  },
+  {
+   "what": "sheets, for water, medicine, hydro",
+   "cmd": "bash \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/s3-art7/g.sh\" -s tools/art/g13_life_sheets.gd -- --module=water   (then medicine, hydro, then --compare)"
+  },
+  {
+   "what": "IMPORT.md blocks",
+   "cmd": "g.sh -s tools/art/g13_life_audit.gd -- --write ; g.sh -s tools/art/g13_life_med_import.gd -- --write"
+  },
+  {
+   "what": "clean up",
+   "cmd": "delete S (scratch copy S/mut), T7/v, T7/cy_*, T7/appdata"
+  }
+ ],
+ "known": [
+  "the medicine packer's post (19,9) is walled in by the packer's own line; nobody can walk to it",
+  "lockdown seals nothing on these floors (no back rooms), as on full floors",
+  "Day13.floor_view (residents' day, posts empty outside working hours) is NOT used by the life view: it follows Life13.modules filled posts",
+  "a medicine --peek run ended rc=139 at exit after writing its pictures; not investigated"
+ ],
+ "rule_slips": [
+  "twice python was called with a dash (empty input); first ran no code, second was stopped by me while du ran before it; both posted as warn s3.rule_slip"
+ ]
+}

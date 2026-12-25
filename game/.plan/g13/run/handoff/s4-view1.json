@@ -1,0 +1,57 @@
+{
+ "agent": "s4-view1",
+ "status": "handed off at the budget nudge (107 of 150 calls by the coordinator's count); files parse, last run of my two test files 15 of 15",
+ "done": [
+  "rail_view13 (station, trains, run-in and run-out, crane, doors, signals, lift, shaft, hub; damaged, dark, wrecked, hub under construction)",
+  "rail_surface13 (track laid, being laid, cut; trains; hatch with deck and load)",
+  "rail_page13 (Rail tab, station, make-up, train, lift, track, hub cards; rail or road for a sent vehicle)",
+  "art: tunnel gates, lift shaft, surface hatch (tools/art/g13_rail_gates.gd)",
+  "played by input events in a real window at 1280x720 and 1920x1080: lay track, make up train, ship ore, send tank by rail, ride lift, cut, relay; both scripts ran to END",
+  "fixed from play: card fell back to the list after an order; pictures stood still at high game speed; clicking the lift dropped the selected vehicles; hub building percent went negative; hatch leaves opened too late; hatch load showed a placeholder"
+ ],
+ "left": [
+  "look at tmp/s4-view1/p6.png (20_station_dark, 21_hub_dark, 23_hub_building after the percent fix, 15_passing): made, NOT looked at",
+  "picture the hatch again (22 to 24): the late-leaves and placeholder fixes came after the pictures I looked at; only the timing has a test",
+  "1080 pictures: only 11_loading, 08_make_up and 15_send_by_rail were looked at",
+  "neighbour tests NOT RUN: test_hud13, test_hud13s2b/c/d, test_look13s2, test_orders13*, test_freight13*, test_hub13, test_freight_lift13",
+  "hash5 NOT RUN",
+  "sheets: in tmp/s4-art1/sheets.py change the subtitles at lines 130, 187, 193 (IN WORK) to ART DIRECTOR PASS - OWNER REVIEW PENDING, rerun from that folder, check the pictures",
+  "OWNER_REVIEW.md: add hub and track rows (passed, owner pending) and gates, shaft, hatch as IN WORK; they need a small design sheet; update docs/g13/rail/IMPORT.md known gaps",
+  "hub play in the real game (hub card, a train through a hub) only seen on the fixture; hub card not pictured"
+ ],
+ "files_new": [
+  "presentation/view/rail_view13.gd",
+  "presentation/view/rail_surface13.gd",
+  "presentation/hud/rail_page13.gd",
+  "tests/test_rail_page13.gd",
+  "tests/test_rail_view13.gd",
+  "tools/art/g13_rail_gates.gd",
+  "assets/art/g13_rail/rooms/: station_gate_n, station_gate_s, hub_gate_w, shaft_inside, shaft_inside_dark, shaft_front, hatch_ground, hatch_leaves"
+ ],
+ "hooks": {
+  "presentation/view/under_floor_view.gd": "RailView13 const and member, rail_picked signal, step, read at the hand-over, draw_ground, add_items, station template skipped in the generic wing drawing, west wall gap, hub without partitions, rail click in _finish_select (returns and keeps the selection), building percent from room_def ticks",
+  "presentation/view/under_view_switch.gd": "rail_picked to bunker_rail",
+  "presentation/main.gd": "attach rail_surface13",
+  "presentation/hud/hud.gd": "page rail, floor buttons, dig tool, Rail13 alerts, bunker_rail",
+  "presentation/hud/network_page13.gd": "Rail tab button, Way button, by and words on Send",
+  "presentation/hud/floor_card13.gd": "no back-rooms button on a hub",
+  "presentation/hud/bunker_hud.gd": "rail inspect, rail_sig, building percent from room_def ticks",
+  "tools/art/g13_rail_export.gd": "gates part (s4-art1's file)",
+  "assets/art/g13_rail/rooms/rooms.json, manifest.json": "rejoined"
+ },
+ "evidence": {
+  "fixture": "evidence/s4/view1/01 to 23 .png",
+  "play720": "evidence/s4/view1/play720/*.png and play720.log",
+  "play1080": "evidence/s4/view1/play1080/*.png and play1080.log"
+ },
+ "frame_time": "on battery, other Godot runs live: 720 bunker 16.7 median 17.6 p95, surface 16.7/18.3 ms; 1080 bunker 16.7/17.9, surface 16.7/20.3 ms",
+ "open_points": [
+  "need to s4-sim2 (topic s4.hub_blocks): HUB_BLOCKS to add [7,0,9,5],[16,4,4,1],[0,12,6,2],[4,11,2,1]; not checked again since",
+  "the sim sets lift vehicles down on the ring round the entrance, not on the hatch: a small shift shows",
+  "a part-laid track resumed from its other end flips its drawn side",
+  "crew sprites not drawn; armoured car turrets at rest only; new shapes made without web photo references (web was barred)"
+ ],
+ "runs_still_going": "none of mine",
+ "next_step": "cd '<GAME>' && bash tests/run.sh --only=test_hud13,test_hub13   then the other neighbours in pairs, then bash '<RUN>/tools/hash5.sh' '<GAME>' '<RUN>/evidence/s4/view1/hash5.log'",
+ "play_again": "bash '<RUN>/tmp/s4-view1/play.sh' 1280x720 play720   (about 4 min; run in the background)"
+}

@@ -1,0 +1,22 @@
+{"done":[
+"Lift hook now carriers only (A58). trips13: lift_held(w, entrance, floor, unit_ids) + new carrier_order(w, unit) (uorder.net13_trip names a trip with kind carrier); floor11 _tick_transfer hook calls lift_held(w, ...) and uses Trips13.carrier_order(w, unit) instead of has(net13_trip). Fixed test_trips13 a25 + atlas_rides_the_lift (they failed with the gate alone: RUN/tmp/s2-dbg18/gate.log `RESULT pass=84 fail=2`).",
+"practice13._enter_in: approved line (orch seq 7038) `return [int(T.eye_ticks(w, trip, unit)) + work, true]`; line 925 HotState.touch kept.",
+"trips13.eye_ticks: stage lift (stepped off the lift, order still to the landing) now adds landing -> staging (the _clear_way hull way, else _drive_pts) then the approach turn and staging -> eye. a55 probe (RUN/tmp/s2-dbg17/a55.gd): keep 1 first_estimate=[106, 228] in_link_at=336 cut_at=380; keep 50 in_link 356 cut 400 (RUN/tmp/s2-dbg18/a55b-k1.log, a55b-k50.log).",
+"gate2 (before the eye_ticks lift tweak, which only practice calls): test_trips13 + test_carrier_route13 all PASS; practice a55 then failed (RUN/tmp/s2-dbg18/gate2.log).",
+"test_practice13s2 now: `RESULT pass=19 fail=1` only test_a55_keep_1_and_50_from_bunker_2_are_let_through: `keep 50 from Bunker 2: no party was sent (got 4, expected 0)` (RUN/tmp/s2-dbg18/p13s2.log). Cause and proposal: need practice13.let_through seq 7083 + update seq 7098. Scratch swap of practice13 line 792 to `var walk := walk_in if known else walk_in * 2 / 3` -> `RESULT pass=20 fail=0` TESTS OK (RUN/tmp/s2-dbg18/p13s2-exp.log), restored (cmp silent).",
+"route.gd (RUN/tmp/s2-dbg16/route.gd): `TRIP in_link_at=476 ended_at=1222` `SUMMARY overlap_ticks=0 first=-1 last=-1 worst_gap=0.0` (RUN/tmp/s2-dbg18/route.log).",
+"RED: HEAD trips13/floor11/practice13 (practice13.red.gd == HEAD) with RUN/tmp/s2-dbg18/red/run_red.gd (measure from RUN/tmp/s2-dbg18/trips13.final.gd): `RED_RESULT fails=3` gaps -2.073 t132, -1.041 t1174, -2.088 t34 (+1 SCRIPT ERROR line 233 as dbg17 had) RUN/tmp/s2-dbg18/red-head.log. Restored, cmp silent all three.",
+"HASH5 PASS (5/5): RUN/evidence/s2/dbg18-hash5.log (after all sim edits).",
+"Save/load (RUN/tmp/s2-dbg17/save.gd, APPDATA RUN/tmp/s2-dbg18/appdata): TARGET A t124 and H t986 `600 ticks typed SAME`, `SAVELOAD SAME` (RUN/tmp/s2-dbg18/saveload.log)."
+],
+"left":[
+"Await orch answer to need practice13.let_through (seq 7083/7098). If approved, make line 792 change (or the ruled one); rerun test_practice13s2.",
+"Scratch run IN FLIGHT at handoff: 11 targeted files (list minus practice13s2) -> RUN/tmp/s2-dbg18/pre-tests.log, done marker pre.done (heartbeat posts as s2-dbg18 until then). Check its tail.",
+"Then final targeted run into a NEW evidence log (dbg18-tests.log not yet written; use e.g. RUN/evidence/s2/dbg19-tests.log) with RUN/tmp/s2-dbg18/list.txt (12 files incl. G12 test_understrike11, test_understrike_works11, test_borers12; no other G12 lift test found), ending TESTS OK. If practice13 changes, also rerun hash5 not needed (G13-off) but cheap.",
+"Green for test_carrier_route13 after final edits is in that targeted run.",
+"BUGS.md B-219 FIXED, post done B-219."
+],
+"files_touched":["sim/systems/trips13.gd","sim/systems/understrike_floor11.gd (hook)","sim/systems/practice13.gd (_enter_in line)","RUN/tmp/s2-dbg18/*","RUN/evidence/s2/dbg18-hash5.log"],
+"evidence":["RUN/tmp/s2-dbg18/gate.log","RUN/tmp/s2-dbg18/gate2.log","RUN/tmp/s2-dbg18/p13s2.log","RUN/tmp/s2-dbg18/p13s2-exp.log","RUN/tmp/s2-dbg18/b2-cur3-k50.log","RUN/tmp/s2-dbg18/b2w-k50.log","RUN/tmp/s2-dbg18/route.log","RUN/tmp/s2-dbg18/red-head.log","RUN/tmp/s2-dbg18/saveload.log","RUN/evidence/s2/dbg18-hash5.log"],
+"parse":"all three sim files load (tests ran on them; practice13 = practice13.final.gd, trips13 = trips13.final.gd, floor11 = floor11.final.gd snapshots in RUN/tmp/s2-dbg18)",
+"next_step":"bash RUN/tools/b.sh read --for <id> --since 7098 for orch answer on practice13.let_through; tail RUN/tmp/s2-dbg18/pre-tests.log"}

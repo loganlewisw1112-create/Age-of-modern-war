@@ -1,0 +1,88 @@
+{
+ "state": "CODE WRITTEN, NOTHING PROVEN. No test, mutant or shot has run. The new GDScript in full_floor_view13.gd and both test files has never been parsed by Godot (the exporter script has: it runs).",
+ "done": [
+  "exporter mode --damage written and running",
+  "view functions written",
+  "tests written",
+  "scratch game copy made and patched",
+  "shot driver written, never run"
+ ],
+ "places_drawn": {
+  "bunker floor view (under_floor_view.gd _draw_unit)": "the ONLY place a carrier picture is drawn: parked, driving, at the portal, in the ring. Damaged only once the need lines below are in.",
+  "portal_view13.gd": "draws no carrier; only cuts and orders the picture. Not changed.",
+  "network_surface13.gd _rider": "small marker drawn on the surface map, from its function list; body not read. No damage there.",
+  "network_page13.gd": "icons only (us_send_vehicle), no carrier picture.",
+  "overlay_layer.gd:152 and :195": "call ArtCatalog.entity_sprite; NOT CHECKED whether a carrier can reach them.",
+  "surface entity_layer/batch_art": "NOT CHECKED whether a carrier can stand on the surface. If it can, damaged_light is not in the main sheet, so BatchArt.veh_cols drops it and it looks whole there."
+ },
+ "how_damage_works": {
+  "limits": "G12 has one level, hp < 0.5 (batch_art.gd:2101, veh_anim61.gd:529). Light < 0.5, heavy < 0.25 per the ruling. Steady, not G12's 1 s in 2, because the damaged hull lists.",
+  "layer": "per ORCH ruling b330.overlay (seq 11429): approved model rendered with its own dmg switch at each frame pose, only the pixels differing from the existing whole frame stored. 13 main frames (1x and @2x) + 91 states frames (1x).",
+  "standing, driving, turning": "hurt_sprite swaps the body texture for the same frame + layer; wheels keep turning, same offset and size",
+  "kneel, doors, loading, goods": "hurt_frame adds ~light / ~heavy to the deck_frame name, state_pic composites it; goods stay",
+  "passenger vehicle": "body damaged, passenger and lash layers drawn over it unchanged (they stay level on the listing deck: judge in shots)",
+  "heavy, left out of the game picture": "shed pallets and fallen tower head on the floor (would slide along), painted flames and still smoke. Ramp and towers follow the sim.",
+  "smoke": "kit has one still frame, so the game's disabled_smoke loop (6 frames, 32x48, assets/generated) is used at 8 Hz at the battery bay and the deck fire; the deck one is dropped from pallet step 4 or with a passenger. In a G2 overlay that loop marks disabled units."
+ },
+ "files_touched": {
+  "presentation/view/full_floor_view13.gd": "state_pic (~suffix) and lines 535-685: hurt_level:555 hurt_frame:563 hurt_entry:568 hurt_cell:578 hurt_sprite:605 _hurt_body:625 hurt_fx:646 goods_of_frame:674. NOT FINAL until parsed and tested",
+  "tools/art/g13_carrier_sprites.gd": "_build:252, _strip_flames:276, _model:311, _stage:534, _cell:565, _damage_frames:774, _hurt:786, _gen_damage:795. Final unless the log shows a difference",
+  "tests/test_animb61.gd": "diff below. Not run",
+  "tests/test_floor_view13.gd": "five test_b330_* from line 1028. Not run",
+  "assets/art/g13_carrier": "NOTHING ADDED YET. sha256 of manifest and every existing png matches C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/before.sha at handoff",
+  "tests/test_look13s2.gd, portal_view13.gd": "claimed, not touched"
+ },
+ "export": {
+  "status": "RUNNING, left running (background task bxfb3k3gd). Light level written at 334 s, heavy in progress. An earlier run was killed by my own 580 s timeout; some heavy files in the out folder may still be from that run until this one ends.",
+  "out": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/out/units/damage/ (32 png + damage.json when complete, about 9-10 MB)",
+  "stdout": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/damage.out",
+  "log": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/damage.log : written only at the very end. MUST show TOTAL cells_differ_px=0 spill=0 and 0 px differ on all 32 APPROVED lines (damaged_light, damaged_light_goods, damaged_heavy, damaged_heavy_empty x 8 rows).",
+  "composite_check": "NO RESULT YET",
+  "exit_check": "another background task bi8hnrwoi only waits for this log and prints it"
+ },
+ "test_animb61_diff": "diff --git a/game/tests/test_animb61.gd b/game/tests/test_animb61.gd\nindex 680e969d4..40c1a8de7 100644\n--- a/game/tests/test_animb61.gd\n+++ b/game/tests/test_animb61.gd\n@@ -5,6 +5,7 @@ const AC = preload(\"res://presentation/art/art_catalog.gd\")\n const BatchArt = preload(\"res://presentation/view/batch_art.gd\")\n const V = preload(\"res://tools/art/g61_anim_veh.gd\")\n \n+const FFV = preload(\"res://presentation/view/full_floor_view13.gd\")\n const NEED := {\n \t\"ground\": [\"track_1\", \"track_2\", \"recoil\", \"damaged\"],\n \t\"air\": [\"bank_l\", \"bank_r\", \"damaged\"],\n@@ -136,6 +137,7 @@ func test_every_vehicle_def_has_its_frames() -> void:\n \tcheck(veh.size() >= 100, \"vehicle defs in manifest: %d\" % veh.size())\n \tvar bad: Array = []\n \tvar by_kind := {}\n+\tvar unarmed: Array = []\n \tfor def in veh:\n \t\tvar sp: Dictionary = veh[def]\n \t\tif sp.has(\"aux\"):\n@@ -163,10 +165,18 @@ func test_every_vehicle_def_has_its_frames() -> void:\n \t\tvar fr: Array = sp.get(\"frames\", [])\n \t\tvar a = sp.get(\"anim61\")\n \t\tvar miss: Array = []\n+\t\tvar states := _unarmed_states(sp)\n+\t\tif not states.is_empty():\n+\t\t\t# B-330 (ORCH ruling expectation.b330_carrier_damage): an unarmed vehicle (anim12_unarmed) with a states sheet has no recoil or muzzle; instead\n+\t\t\t# every damaged frame it names must be on that sheet, and be drawn, in all 8 facings. Every other check below still holds for it.\n+\t\t\tunarmed.append(String(def))\n+\t\t\tmiss.append_array(_unarmed_damage_misses(String(def), sp, states))\n \t\tfor n in NEED[k]:\n+\t\t\tif not states.is_empty() and n in [\"recoil\", \"damaged\"]:\n+\t\t\t\tcontinue\n \t\t\tif not fr.has(n) and not (n.begins_with(\"track\") and not fr.has(\"move\")):\n \t\t\t\tmiss.append(n)\n-\t\tif not (a is Dictionary) or (a.get(\"muzzle\", []) as Array).size() != 8 or (a.get(\"smoke\", []) as Array).size() != 8:\n+\t\tif not (a is Dictionary) or states.is_empty() and ((a.get(\"muzzle\", []) as Array).size() != 8 or (a.get(\"smoke\", []) as Array).size() != 8):\n \t\t\tmiss.append(\"anim61\")\n \t\telif BatchArt.veh_cols(sp, fr).is_empty():\n \t\t\tmiss.append(\"veh_cols\")\n@@ -184,9 +194,48 @@ func test_every_vehicle_def_has_its_frames() -> void:\n \t\tif not miss.is_empty():\n \t\t\tbad.append(\"%s: %s\" % [def, str(miss)])\n \tprint(\"ANIMB61 vehicle defs by kind: %s\" % str(by_kind))\n+\tcheck_eq(unarmed, [\"a_g13_carrier\"], \"the one unarmed vehicle with a states sheet\")\n \tcheck(bad.is_empty(), \"vehicle defs missing G6.1 frames (%d): %s\" % [bad.size(), str(bad.slice(0, 8))])\n \n \n+## The states sheet of a vehicle marked anim12_unarmed; {} for every other vehicle.\n+func _unarmed_states(sp: Dictionary) -> Dictionary:\n+\treturn sp.get(\"sheets\", {}).get(\"states\", {}) if bool(sp.get(\"anim12_unarmed\", false)) else {}\n+\n+\n+## What is missing of an unarmed vehicle's damage: each damaged clip's frame must be on the states sheet and not empty in all 8 facings, and the view must\n+## draw light and heavy damage over the standing body and the loaded deck in all 8 (FFV.hurt_cell changes the picture).\n+func _unarmed_damage_misses(def: String, sp: Dictionary, states: Dictionary) -> Array:\n+\tvar miss: Array = []\n+\tvar names: Array = states.get(\"frames\", [])\n+\tvar want: Array = [String((sp.get(\"anim61\", {}) as Dictionary).get(\"damaged\", \"\"))]\n+\tfor c in sp.get(\"clips\", {}):\n+\t\tif String(c).begins_with(\"damaged\"):\n+\t\t\tfor n in sp.clips[c].frames:\n+\t\t\t\tif not want.has(String(n)):\n+\t\t\t\t\twant.append(String(n))\n+\tif want.size() < 4:\n+\t\tmiss.append(\"damaged frames named: %s\" % str(want))\n+\tvar img := FFV.carrier_states()\n+\tif img == null or img.get_size() != Vector2i(int(sp.fw) * names.size(), int(sp.fh) * 8):\n+\t\treturn miss + [\"states sheet size\"]\n+\tfor n in want:\n+\t\tfor r in 8:\n+\t\t\tif not names.has(n) or img.get_region(Rect2i(names.find(n) * int(sp.fw), r * int(sp.fh), int(sp.fw), int(sp.fh))).is_invisible():\n+\t\t\t\tmiss.append(\"%s row %d empty\" % [n, r])\n+\tvar main: Image = AC._image(String(sp.file))\n+\tfor level in [\"light\", \"heavy\"]:\n+\t\tfor r in 8:\n+\t\t\tfor n in [\"idle\", \"goods_travel\"]:\n+\t\t\t\tvar sheet := main if n == \"idle\" else img\n+\t\t\t\tvar col: int = (sp.frames as Array).find(n) if n == \"idle\" else names.find(n)\n+\t\t\t\tvar whole := sheet.get_region(Rect2i(col * int(sp.fw), r * int(sp.fh), int(sp.fw), int(sp.fh)))\n+\t\t\t\tvar hurt := whole.duplicate() as Image\n+\t\t\t\tif not FFV.hurt_cell(hurt, null, n, level, r, 1) or hurt.get_data() == whole.get_data():\n+\t\t\t\t\tmiss.append(\"%s %s not drawn in row %d\" % [def, level, r])\n+\treturn miss\n+\n+\n ## Later designs ship their own animation layouts. Check the authored poses in every facing.\n func _check_authored_atlas(def: String, spec: Dictionary, facings: int, required: Array) -> void:\n \tcheck_eq(int(spec.get(\"facings\", 0)), facings, def + \" facing count\")\n",
+ "tests": "none run. RUN/evidence/s2/fx110-tests.log does not exist",
+ "mutants": "none run",
+ "shots": "none taken; RUN/evidence/s2/fx110-shots/ is empty",
+ "red_first": "not recorded by me; the orch's c09.log shows test_every_vehicle_def_has_its_frames failing. test_b330_the_view_draws_... should fail in the worktree until the need lines are in: record that as RED.",
+ "need_under_floor_view": {
+  "owner": "s2-dbg49 (posted earlier to s2-dbg48 and orch as b330.under_floor_lines)",
+  "exact_edit": ".plan/g13/run/tmp/ufv110.py <path to under_floor_view.gd> makes all four edits; already applied to the scratch copy only",
+  "lines": [
+   "unit_pictures, after `var spr := ArtCatalog.entity_sprite(proxy, col, _t)`: spr = FFV.hurt_sprite(spr, proxy, u, col, _t)",
+   "_deck13 last line: return FFV.hurt_frame(FFV.deck_frame(v, cargo, SimWorld.Network13.Freight13.load_max()), u)",
+   "_draw_unit ring branch, before `if not cut_only:`: var rfx := FFV.hurt_fx(u, rdeck, ArtCatalog.facing_index(float(slot.facing)), _t) / if rfx != null: _draw_in_ring(rfx, pics.at, false, mod, rdrive, pics.size)",
+   "_draw_unit after `_draw_passenger13(slot, pics, mod)`: var fx := FFV.hurt_fx(u, deck, ArtCatalog.facing_index(float(slot.facing)), _t) / if fx != null: draw_texture_rect(fx, Rect2(pics.at, pics.size), false, mod)"
+  ]
+ },
+ "scratch": {
+  "game": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/game (full copy, no links, under_floor_view patched; lacks the damage folder)",
+  "appdata": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/ap",
+  "shot_driver": "d110.gd in that game folder, made by .plan/g13/run/tmp/mk110.py from s2-fx109/d109.gd; run as go.sh does with --part=h"
+ },
+ "left": [
+  "check damage.log",
+  "copy out/units/damage to assets/art/g13_carrier/units/damage in worktree and scratch, with a .import `importer=\"skip\"` file per png like a_g13_carrier_states@2x.png.import",
+  "run the five b330 tests and test_animb61 in scratch, fix",
+  "get the need lines into under_floor_view.gd",
+  "all test files in the brief plus files naming full_floor_view13.gd -> fx110-tests.log",
+  "mutants -> fx110-mutants.log",
+  "shots, beside carrier_damage.png at one scale, opened and judged",
+  "OWNER_REVIEW sheet of the derived poses (new art, not approved), path to orch",
+  "BUGS.md row B-330 is orch's"
+ ],
+ "watch": [
+  "_draw_unit draws the passenger only when rdrive is empty, so a carried vehicle may vanish while the carrier is at or in the ring: read in code, not confirmed",
+  "fires are placed for travel height; the kneeled deck is about 1 px lower"
+ ],
+ "rule_breaches": [
+  "I twice ran `python -` with an empty heredoc (calls 11 and 33). Both did nothing, but the brief forbids it."
+ ],
+ "next_command": "grep -v SPILL C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/damage.log | tail -40; grep -c SPILL C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/damage.log",
+ "then": "cd \"C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/game\" && APPDATA=\"$(cygpath -w C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/ap)\" bash tests/run.sh --only=test_animb61,test_floor_view13   (after copying the damage folder in)",
+ "evidence": [
+  "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx110/damage.out",
+  ".plan/g13/run/evidence/s2/orch-rest/c09.log"
+ ],
+ "next_step": "Read damage.log; if every line is 0 px, install the layer and run the tests in the scratch copy."
+}

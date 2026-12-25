@@ -1,0 +1,30 @@
+{
+  "agent": "revb2",
+  "item": "review S2-determinism (lane b)",
+  "done": [
+    "hash5 on g13-s2 HEAD 54061caac: HASH5 PASS (5/5) - evidence/s2/revb2-hash5.log",
+    "save/replay tests: --only=test_save13s2,test_save13,test_replay13,test_save -> RESULT pass=19 fail=0 files=4, TESTS OK - evidence/s2/revb2-saves.log (ERROR lines are test_save's own negative cases)",
+    "Read the G12-file diffs (production, understrike11, understrike_floor11, understrike_works11, content.gd, world.gd): every G13-off path is the same as before. FullFloor13.fits/fits_units/best_run fall back to the old G12 sums without room.full13. Reconcile and repair_mult only run when sys_state.network13 is set. Content13.unlocks returns [] when G13 is off",
+    "Determinism read of stock13, freight13, fullfloor13, raids13, trips13 (tick, link.load, find_route), practice13: every decision loop is sorted. The only unsorted loops are trips13.gd:164/170 _resync_loads (counts only, order-free) and fullfloor13.gd:642 _exists (boolean). No randomness, no time source. The static caches (content13 _units/_prod/_unlocks, floor_types13 _blocked_cache) hold static data only. Freight13.fake_trips is a test hook only (test_freight13:141/276)",
+    "A51c judged: test_save13s2.gd:230-262 (a6) proves the slice 1 save differs after 600 ticks ONLY by link.load (hash_600 matches once the key is stripped). Acceptable as a G13-on format addition. Note: trip.lk is also written every tick (_resync_loads trips13.gd:159-172) and is not covered by a6, because no trip is left at tick 600",
+    "Probe written: RUN/tmp/revb2/live_vs_load.gd (practice13_s2 + keep order + B4 upgrade; at each checkpoint it saves and loads, then steps the LIVE world and the loaded one side by side 600 ticks). First line: 'CHECK at=200 trips=[carrier/to_portal] raids=true up13=fit -> SAME 600 ticks'. The rest was still running at handoff, writing to evidence/s2/revb2-live-vs-load.log"
+  ],
+  "findings_draft": [
+    {"n": 1, "sev": "minor (test strength)", "where": "tests/test_save13s2.gd:75-90 _roundtrip", "what": "compares the loaded world with a from_dict TWIN, never with the live world w running on. Both are rebuilt worlds, so a cache that the live world holds and a load drops (w.cache, statics) cannot be caught. The revb2 probe covers this gap; suggest _roundtrip also step w itself (or a deep copy made before save) and compare with it."},
+    {"n": 2, "sev": "major for WP-P (speed tool, not the game)", "where": "tools/perf/bench13.gd:435-482 _step_timed", "what": "the bench copy of SimWorld.step lacks the slice 2 end-of-step Stock13.reconcile (sim/world.gd:722-723). With G13 on the bench state will diverge from the real step (PERSYS_DIVERGED) and leave out reconcile's time. The bench also has no freight10 scene and no Network13 split (reconcile, intake, links, trips, freight, fullfloor, raids) that plan s2.md WP-P asks for. G13-off scenes are unaffected."},
+    {"n": 3, "sev": "minor (perf, G13 on only)", "where": "sim/systems/raids13.gd:44-52, 83-91", "what": "links scan on tick%20 == id%20, so with N links up to N of every 20 ticks rebuild _candidates over ALL surface units (SimIndex.of unit + Content.unit lookup). At 12 links (freight10) that is 12/20 ticks with an O(all units) pass, and _forces adds O(units in box x route cells x is_visible). WP-P must time raids13 at 2k units with enemies near links. A fix could scan every link on one shared tick."},
+    {"n": 4, "sev": "info (perf)", "where": "sim/systems/stock13.gd:212-225 reconcile + located :110-126", "what": "reconcile runs twice a tick (network13.gd tick start, world.gd:723). It calls located() per side x 7 keys, and each call re-sorts bunkers and shipments. That does not match plan s2.md:352's 'cached sums'. Cheap at 10 bunkers; WP-P should time it."},
+    {"n": 5, "sev": "info", "where": "sim/replay12.gd:73-80, 107 + content13.gd:143", "what": "units_hash now always includes units13.json (A38), even with G13 off. Every replay recorded at slice 1 (header has units_hash) is now refused: 'made with different unit data', including G13-off ones. G12 replays carry no key and still play. This is C10 working as designed; tell the owner."},
+    {"n": 6, "sev": "info", "where": "sim/systems/trips13.gd:159-172 _resync_loads", "what": "Resetting link.load from a full recount every tick makes the kept counter equal the recount by construction. count_check 4d (network13.gd:482-488) can then only fail inside a tick, which weakens the plan's mutant 'link.load not kept' (s2.md section 5 row 19). Check that ORCH's mutant is still killed by some test."}
+  ],
+  "bugs_added": [],
+  "left": [
+    "Read the probe result: grep -E 'CHECK|PROBE' RUN/evidence/s2/revb2-live-vs-load.log (want 'PROBE PASS'). On a DIFF, log a BUGS row (next free id B-132) with the tick and the first differing key (add a _first_diff like test_save13s2.gd:45-70)",
+    "Add BUGS rows for findings 2 (and 3 if wanted) at B-132+, severity as above",
+    "Write RUN/reviews/s2/S2-determinism-review.md (verdict, numbered findings, check lines). Expected verdict, if the probe passes: ACCEPT with findings (none block the game; finding 2 must be fixed before WP-P runs)",
+    "Post: bash RUN/tools/b.sh post <id> orch review S2-determinism '{...}'"
+  ],
+  "files_touched": [".plan/g13/run/tmp/revb2/live_vs_load.gd", ".plan/g13/run/evidence/s2/revb2-hash5.log", ".plan/g13/run/evidence/s2/revb2-saves.log", ".plan/g13/run/evidence/s2/revb2-live-vs-load.log", ".plan/g13/run/handoff/revb2.json"],
+  "evidence": [".plan/g13/run/evidence/s2/revb2-hash5.log", ".plan/g13/run/evidence/s2/revb2-saves.log", ".plan/g13/run/evidence/s2/revb2-live-vs-load.log"],
+  "next_step": "grep -E 'CHECK|PROBE|EXIT' .plan/g13/run/evidence/s2/revb2-live-vs-load.log; then BUGS rows B-132.., then the review file and the review post"
+}

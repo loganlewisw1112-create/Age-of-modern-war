@@ -1,0 +1,12 @@
+{"agent":"s2-art12","item":"FLR-02-R-workshop",
+"note":"tokens_used_est 285k is about right (meter said 79k at call 1); not overstated.",
+"done":[
+"Exported workshop dig (0,16..112) and fit (0,8..56), hall and rooms, into assets/art/g13_floor_stages/workshop_{dig,fit}_{hall,rooms}/ + parts/workshop_*.json; manifest merged. Workshop has ONE dig loop and ONE fit loop, so _stage_merge names each sheet dig1/dig2 and fit1/fit2 (same sheet) so the view's progress pick finds it.",
+"tools/art/g13_fullfloor_sprites.gd: STAGE_AD_PASS workshop dig/fit true (manifest ad_pass.workshop true, only removed lines vs HEAD are the two false flags); _stage_merge alias; _stage_verify supports workshop (maps dig1->dig, skips dig2/fit2).",
+"Storage unchanged: evidence/s2/art12-storage-unchanged.log STORAGE_BYTE_COMPARE files=16 differ=0; art12-verify.log storage STAGE_VERIFY_RESULT checked=64 no_accepted=0 differ_px=0; workshop STAGE_VERIFY_RESULT checked=64 no_accepted=0 differ_px=0 (vs art11-loops).",
+"Import: art12-import.log rc=0, 0 warnings/errors. .import files are gitignored; no .uid files seen.",
+"tests/test_floor_view13.gd: new test_workshop_stage_frames_with_the_shipped_manifest, shipped-manifest test now checks workshop flags+sheets for both types, synthetic manifest has workshop fit. RED: evidence/s2/art12-red.log (flag false, no files: 2 tests FAIL). Green: art12-tests.log files=5 pass=77 fail=0, ends TESTS OK: test_floor_view13, test_workshop13, test_storage13, test_fullfloor13, test_floor_types13.",
+"Crops looked at: evidence/s2/art12-crop-dig-hall-f48.png (empty lift pit with hazard rails, tipping bay quiet, stairs, steel stock, orange loader towing a bin, forklift, crew on red guide lines) and art12-crop-fit-hall-f32.png (bay shell with a big gantry crane runway and bridge, scissor lift, forklift, battery-shop room under construction, crew walking). Both draw the whole hall, no G12 scaffold."],
+"running":"hash5.sh in background writing evidence/s2/art12-hash5.log (5 seeds x 14000 ticks); finished when the log contains a SUMMARY block ending HASH5 PASS. No done file.",
+"left":["confirm art12-hash5.log ends HASH5 PASS (else report)","write RUN/evidence/s2/art12-final.md (use the done list above)","post: done FLR-02-R-workshop (b.sh post s2-art12 '*' done FLR-02-R-workshop '{...}')"],
+"not_verified":"No in-game run of the real view with the shipped manifest beyond headless tests; dig1/dig2 share one sheet so the two halves of the dig play the same loop; owner review pending."}

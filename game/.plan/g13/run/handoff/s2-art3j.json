@@ -1,0 +1,17 @@
+{"done":[
+"Renders confirmed finished: RUN/tmp/s2-art3h/logs/progress.log has 4 END lines rc=0 (dig2 hall, dig1 hall, dig2 rooms, dig1 rooms, 0-127). Audit tmp/s2-art3h/audit.json (00:55:14) is newer than both generators (stage 00:54:32, kit 00:51:05).",
+"Finding 1 numeric: RUN/evidence/s2/art3j-vgap.log (tmp/s2-art3j/vgap.py, same projection/parts as tmp/s2-art3h/screen.py): smallest duct-vehicle screen gap over all 128 frames = 2.6 px dig2_hall and dig2_rooms (f37/f93, lhd rear frame), 5.9 px dig1 hall/rooms; never overlapping.",
+"Finding 1 visual (opened): RUN/evidence/s2/art3j-crops/F1_dig2_hall_gate1_every4.png and F1_dig2_rooms_gate1_every4.png (every 4th frame f00-f124, gate 1, 1x): the loader always stays below/right of the duct; F1_dig2_hall_closest_3x.png and F1_dig2_rooms_closest_3x.png (f32,f36,f37,f93,f94,f64): the duct crossing run passes above the cab roof with a visible gap, never over the cab or bucket; F1_dig2_gate2_3x.png (f00,f37,f64,f100): no vehicle at gate 2.",
+"MAST = NOT the loader: the thin red/white upright at the gate is the raised boom barrier of ST.gate_works (tools/art/g13_stage_storage.gd l.597-602, line from z 1.1 to 3.6 at gx-0.68, rec 'gate boom'). It is static. On screen its top runs into the underside of the duct crossing run at the elbow in EVERY frame, both dig2 gates (visible in all F1 crops, clearest f64 and gate2 f00-f100). RUN/evidence/s2/art3j-boom.log (tmp/s2-art3j/boom.py): boom rec box vs duct box overlaps in 3D (boom z to 3.6, duct z 3.3-3.9) and on screen by 10.8 px (dig2) and 9.6 px (dig1, which also overlaps). Per brief this is a defect -> warn to orch POSTED by s2-art3j; not re-rendered.",
+"Finding 5 crops built, NOT yet opened: RUN/evidence/s2/art3j-crops/F5_crest_west_3x.png (all 4 dig views f65, 420,120-700,260) and F5_crest_east_3x.png (1330,300-1610,440; dig1 hall/rooms f00, dig2 hall f00, dig2 rooms f127)."],
+"left":[
+"Open F5_crest_west_3x.png and F5_crest_east_3x.png and say whether the crest reads as broken rock (compare tmp/s2-art3h/crops/F5_test.png).",
+"Write RUN/evidence/s2/art3j-final.md: finding -> frames -> what is seen, using the done items above (finding 1 incl. the boom warn, finding 5).",
+"8 GIFs: python RUN/tmp/s2-art3g/gif.py RUN/evidence/s2/art3h-loops/frames floor_storage_<dig1|dig2>_<hall|rooms> docs/g13/stages/storage_<stg>_<view>_loop.gif 500; fit1/fit2 from RUN/evidence/s2/art3g-loops/frames. Open first/middle/last frame of each.",
+"Sheet: RUN/tmp/s2-art3g/compose.py line 3 hard-codes G='.plan/g13/run/evidence/s2/art3g-loops/frames/' -> dig frames must come from art3h-loops; copy compose.py to tmp/s2-art3j and point dig views at art3h-loops (do not edit art3g's tool), output into docs/g13/stages/ (storage sheet name as before). Open it.",
+"STAGES.md / RESEARCH.md in docs/g13/stages: point dig frame paths to art3h-loops, state the boom-barrier contact as an open defect, match final frames.",
+"Post done FLR-02-R-storage-fix3 with evidence paths."],
+"files_touched":["RUN/tmp/s2-art3j/boom.py","RUN/tmp/s2-art3j/vgap.py","RUN/tmp/s2-art3j/grid.py","RUN/tmp/s2-art3j/multi.py","RUN/tmp/s2-art3j/ov_d2h37.png","RUN/evidence/s2/art3j-boom.log","RUN/evidence/s2/art3j-vgap.log","RUN/evidence/s2/art3j-crops/*"],
+"evidence":["RUN/evidence/s2/art3j-vgap.log","RUN/evidence/s2/art3j-boom.log","RUN/evidence/s2/art3j-crops/"],
+"next_step":"open the two F5 crest crops, then write art3j-final.md, GIFs, sheet, docs, done post",
+"running":"nothing (no Godot started)"}

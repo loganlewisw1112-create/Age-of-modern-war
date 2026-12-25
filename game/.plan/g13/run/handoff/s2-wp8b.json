@@ -1,0 +1,18 @@
+{
+  "done": [
+    "sim/systems/freight13.gd: full body (validate/apply for network13_keep and network13_ship with D7 texts + 'This order is not valid.' per A39; planner every ORDER_TICKS=100 staggered (tick+order_id)%100, deficit = amount - stock - inbound, never below source keep level, source by route cost then id; carrier pick: free, home=source first, then nearest by route, ties unit id; every D15 plan text with Network13OrderPlan once per change; on_trip_event state machine per wp8a.api: goods take-then-put at arrived_source / arrived_dest, ship.ticks = load_ticks (picking); held/failed/home; D13 events). Trips13 reached only via SimWorld.Network13.Trips13 (direct static calls), plus test-only static var fake_trips.",
+    "tests/test_freight13.gd: 16 tests incl. keep 200 fuel B from A ships once, A-C-B route, surface intake only, 7 D15 plan cases with no goods moved, keep 0 removes, malformed/refused orders, ship pallets, five seeds identical logs, no ping-pong, held/failed (fake only). count_check + Stock13.check every tick.",
+    "RED: evidence/s2/wp8b-red.log 'RESULT pass=0 fail=0 files=1' 'TESTS FAILED (rc=1 script_errors=5)' (against WP6 stub)",
+    "GREEN (fake trips): evidence/s2/wp8b-green.log 'RESULT pass=16 fail=0 files=1 time_ms=83048' 'TESTS OK', 0 SCRIPT ERROR"
+  ],
+  "left": [
+    "Check 3: run started in background at call 43, results NOT READ: evidence/s2/wp8b-tests.log (test_freight13,test_stock13,test_fct13; 'exit=' appended at end) and evidence/s2/wp8b-hash5.log (+ tmp/s2-wp8b/hash5.out). Quote RESULT line and 'HASH5 PASS (5/5)'.",
+    "Check 2: when fact wp8a.done is posted (s2-wp8c now), set const REAL_TRIPS := true in tests/test_freight13.gd (line ~131), run 'bash tests/run.sh --only=test_freight13' > evidence/s2/wp8b-real.log. With real trips, test_held_then_failed_trip_tells_the_job returns early (covered by test_cut_freight13). Real trips may need a power room (fixture _bunker puts Storage on B3, no power room) or longer RUN.",
+    "Then post fact wp8b.done and done wp8b.",
+    "Optional cleanup after real trips pass: keep or remove Freight13.fake_trips hook (test-only, null in play)."
+  ],
+  "files_touched": ["sim/systems/freight13.gd", "tests/test_freight13.gd"],
+  "evidence": [".plan/g13/run/evidence/s2/wp8b-red.log", ".plan/g13/run/evidence/s2/wp8b-green.log", ".plan/g13/run/evidence/s2/wp8b-tests.log (pending)", ".plan/g13/run/evidence/s2/wp8b-hash5.log (pending)"],
+  "notes": "Shipment gains optional key delivered:true at arrived_dest (fact wp8b.ship_fields). New refusal text for ship to an invalid destination: 'Choose another bunker of yours as the destination.' (D7 lists none). Keep 0 needs no source field. ETA for 'All carriers are busy' uses ETA_TICKS_PER_CELL=8 (PROVISIONAL). Warned cargo dict bug understrike11.gd:1031 (now fixed by its owner).",
+  "next_step": "Read tail of evidence/s2/wp8b-tests.log and wp8b-hash5.log; if green, wait for fact wp8a.done, flip REAL_TRIPS and log wp8b-real.log."
+}

@@ -1,0 +1,17 @@
+{"done":[
+"Finding 1: dig2 gate fans moved 1.2 tiles WEST of each lane; duct rises at x g-1.08, crosses 3.6 m up to the west jamb (x g-0.48) and runs in (tools/art/g13_floor_storage_stage.gd l.504-511). New screen-projection check RUN/tmp/s2-art3h/screen.py: old audit 264 duct/vehicle overlaps (132 per dig2 view, tmp/s2-art3h/screen_before.log), now RUN/evidence/s2/art3h-screen.log 'SCREEN OVERLAPS (duct x vehicle): 0'. Test frame dig2_hall f32 crop tmp/s2-art3h/crops/F1_test.png: duct no longer crosses the cab.",
+"Finding 5: rock_wall crest rewritten (tools/art/g13_stage_storage.gd): 3 jittered rows shared by neighbours, own-slope light, darker going back, joints, loose chips. Test frame dig1_rooms f65 crop tmp/s2-art3h/crops/F5_test.png: no row of light caps.",
+"Parse OK both (tmp/s2-art3h/logs/parse.out). Audit all 8 views -> RUN/evidence/s2/art3h-seams.log VIOLATIONS: 0, every view 0 clashing pairs.",
+"RUN/evidence/s2/art3h-unchanged.log: floor_storage_sheet.png 0 px, floor_storage_rooms_sheet.png 0 px.",
+"3x crops for findings 2,6,7,8,9 from s2-art3g fit frames (fit code unchanged): tmp/s2-art3h/crops/F27_baghouse_3x.png, F6_turn_3x.png, F8_jaw_3x.png; written in RUN/evidence/s2/art3h-fixes.md.",
+"STAGES.md: dig2 duct text + crest text updated; unchanged/seams refs -> art3h."],
+"left":[
+"RENDERS RUNNING at hand-off (tmp/s2-art3h/rend.sh -> RUN/evidence/s2/art3h-loops/frames, END lines in RUN/tmp/s2-art3h/logs/progress.log): chain A = dig2 hall 0-127 then dig1 hall 0-127; chain B = dig2 rooms 0-127 then dig1 rooms 0-127 (processes: g13_air_floors.gd --floor=storage_stage). Wait for 4 END lines rc=0; do not start more Godot while both run.",
+"Crops of final frames: dig2_hall f30/f32/f34 + any frames 20-40 at (1140,400,1320,540) 3x for finding 1 (also check the loader's beacon mast vs the crossing run, ~1 px gap at f32); dig1_rooms f65 (420,120,700,260) and dig2 rooms crest for finding 5. Update rows 1 and 5 in RUN/evidence/s2/art3h-fixes.md with the final-frame crops.",
+"GIFs: python RUN/tmp/s2-art3g/gif.py <frames dir> floor_storage_<stg>_<view> docs/g13/stages/storage_<stg>_<view>_loop.gif 500 - dig views from evidence/s2/art3h-loops/frames, fit views from evidence/s2/art3g-loops/frames (8 GIFs).",
+"Sheet: python RUN/tmp/s2-art3g/compose.py (check its frame dirs: dig from art3h-loops, fit from art3g-loops).",
+"STAGES.md/RESEARCH.md: point dig frame paths to art3h-loops where they cite frames; match final frames.",
+"Post done FLR-02-R-storage-fix3 with evidence paths."],
+"files_touched":["tools/art/g13_floor_storage_stage.gd","tools/art/g13_stage_storage.gd","docs/g13/stages/STAGES.md","RUN/tmp/s2-art3h/*","RUN/evidence/s2/art3h-seams.log","RUN/evidence/s2/art3h-screen.log","RUN/evidence/s2/art3h-unchanged.log","RUN/evidence/s2/art3h-fixes.md","RUN/evidence/s2/art3h-loops/frames/*"],
+"evidence":["RUN/evidence/s2/art3h-fixes.md","RUN/evidence/s2/art3h-seams.log","RUN/evidence/s2/art3h-screen.log","RUN/evidence/s2/art3h-unchanged.log","RUN/tmp/s2-art3h/crops/"],
+"next_step":"wait for 4 END lines in RUN/tmp/s2-art3h/logs/progress.log, then final crops (1,5), GIFs, sheet, docs, done post"}

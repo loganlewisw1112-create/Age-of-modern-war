@@ -1,0 +1,123 @@
+{
+ "state": "HANDED OFF at the 70% nudge. NOT finished: the worktree is untouched (still HEAD 65f7aa360 for my files). All fault fixes are written; the full test files, hash5, route, perf, play, mutants have NOT passed yet. One test run is still going (see chain).",
+ "bytes": {
+  "durable": "RUN/tmp/s2-dbg49/bytes/<repo path> (13 files, all differ from HEAD; md5 trips13 e3e3e81b, test_overlap13s2 12551f35)",
+  "scratch": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg49/c/game = HEAD + those 13 files (portal_view13.gd and test_portal_motion13.gd are HEAD's); h/game = HEAD with adapted new tests (RED runs); w/game = copy with call counters in trips13.gd, reusable as mutant copy after copying trips13.gd and tests from c",
+  "extra_file": "tests/test_links13.gd is changed (one expected sentence, wording only, round26b.words) and was NOT in my list or my claim: claim it"
+ },
+ "faults": {
+  "B-332": {
+   "state": "fix written, own test green, full suite pending",
+   "where": "sim/systems/trips13.gd:848",
+   "cause": "_apply_cmd left the vehicle's old order (Hold or a player's drive) on it; _tick_queued then ended a queued trip with 'New orders given.' CONFIRMED by a run on HEAD",
+   "test": "test_overlap13s2::test_b332_a_send_replaces_hold_also_when_it_must_queue",
+   "red": "SHOWN RUN/evidence/s2/dbg49-red-head.log"
+  },
+  "B-325": {
+   "state": "fix written, its 5 tests green one by one (console), full file pending",
+   "where": "trips13.gd:2276 _waits_for, :2324 _break_ring, :2383 _give_way, :2463 _yields, :2145 (new: one that gave way goes after the trip it let through; without it IFV+IFV both gave way and stood for ever)",
+   "test": "test_b325_* incl. new test_b325_never_both_give_way_to_each_other",
+   "red": "SHOWN, ring of three and the two departures, last section of dbg49-red-head.log. The HEAD run uses a fixture change (RUN/tmp/s2-dbg49/fair.js: each vehicle's own Hold is lifted as its Send is applied), so B-332 does not hide it: ring of three not ended after 6000 ticks"
+  },
+  "B-329": {
+   "state": "dbg48's fix unchanged, NOT rerun by me",
+   "where": "trips13.gd:3095 _shut_out, :3067 _reroute",
+   "test": "test_net_flow13 (in running group 3)",
+   "red": "dbg48-red-head.log"
+  },
+  "B-326": {
+   "state": "fix written (dbg48), new RED test",
+   "where": "fullfloor13.gd:608 hold_note, :586, :392; freight_page13.gd hold_tip",
+   "test": "test_fullfloor13::test_b326_* (3); the new one passes or not on the fix: only in running group 3, not yet seen",
+   "red": "SHOWN dbg49-red-head.log: got 'Waiting: moving 1 vehicle(s) off this floor.'"
+  },
+  "B-324": {
+   "state": "dbg48's fix unchanged; the five tests the wide patch once broke NOT rerun yet (in the groups)",
+   "where": "trips13.gd:4192 _pose_face",
+   "test": "test_b324_*",
+   "red": "dbg48-red-head.log"
+  },
+  "B-327": {
+   "state": "dbg48's fix unchanged, not rerun",
+   "where": "understrike_floor11.gd:720; trips13.gd:1078, :1085",
+   "test": "test_b327_*",
+   "red": "dbg48-red-head.log"
+  },
+  "B-331": {
+   "state": "fix written, own tests green",
+   "where": "trips13.gd:2794 _layout_new (portal, eye, walls, doors, lock, vehicles of every floor of the bunker); memo erased at :486 end_park_wait, _park_mark, _send_clear",
+   "test": "test_b331_* (2)",
+   "red": "SHOWN dbg49-red-head.log"
+  },
+  "B-328": {
+   "state": "fix written; race driver clean (below)",
+   "where": "trips13.gd:3404, :2599, :2630; under_floor_view.gd:663, :687; caches: floor_types13.gd:422, content13.gd:91-93 filled whole when the script loads",
+   "test": "test_b328_* (3), not rerun by me",
+   "red": "dbg48-red-head.log; threaded one console only (dbg48)"
+  },
+  "names": {
+   "state": "written: lane, borer, mouth, eye, clear, drive lines name the vehicle (lowest id of several with the same reason); parked-hull lines still name the nearest hull as before, hall lines the first the look finds, not the lowest id",
+   "where": "trips13.gd:2018, :3199, :3315, :3327; network_page13.gd _NAMED",
+   "test": "test_overlap13s2::test_words_at_the_mouth_name_the_vehicle (green, whole sentences); test_trips13 _plain_words, test_links13, test_hud13s2d changed and NOT run yet"
+  }
+ },
+ "race": {
+  "result": "real threaded match, practice13_s2, speed 4, 4000 ticks: view open and closed give equal hashes at every one of 4000 ticks; 0 hits, 0 script errors; asked=32, asked_while_sim_runs=0",
+  "logs": [
+   "RUN/evidence/s2/dbg49-race-open.log",
+   "RUN/evidence/s2/dbg49-race-closed.log"
+  ],
+  "limits": [
+   "ran BEFORE the _hull_room skip (e5.js) and the last added test: repeat on the final bytes",
+   "revb21's driver changed: commands come from race_hook.gd at fixed ticks inside the step, so both runs get the same; a 'hit' is now a query store seen on the sim thread, since the static it counted is gone",
+   "the view asked 32 times against 13967 in revb21's run, because it now asks only while the world is free: whether the coming-out picture looks as smooth in a real window was NOT looked at"
+  ],
+  "how": "scratch copy r was deleted. Rebuild: copy c to dbg49/r/game, add race_hook.gd, race49.gd, race_game_base.gd as race_game.gd (all in RUN/tmp/s2-dbg49), patch world.gd step(), _way_blocker and _pre_emerge as the counters in race_hook.gd need; then race.sh open 4000 and race.sh closed 4000 and cmp h_open.txt h_closed.txt"
+ },
+ "script_errors": {
+  "traced": "all 36 traces of revb21-race-game.log go through one call: under_floor_view _process > _update_portals > _update_ring > _pre_emerge > Trips13.emerge_block. Now gated. By reading: slice 1 (74999cb9) has the same ungated call at under_floor_view.gd:627, so the kind is not new in slice 2; slice 1 was not run",
+  "caches": "content13 and floor_types13 are preloaded by the sim's scripts, so they are full before a match. hud.gd _process returns while sim_busy. fake_trips and job_event_spy are set only in tests (grep)",
+  "not_traced": "_update_ring itself still reads world.trips with no gate (no error seen in 4000 ticks)"
+ },
+ "gap_checks": {
+  "log": "RUN/evidence/s2/dbg49-work.log",
+  "before": "average 17 to 644, worst 38998 (revb21)",
+  "after": "average 11 to 513, worst 31288",
+  "how": "_hull_room (trips13.gd:4202) skips poses that cannot hold the least gap; test_the_hull_shortcut_changes_no_result: 3000 random drives, equal to the last bit",
+  "note": "only about a fifth less at the worst; number of way searches unchanged"
+ },
+ "chain": {
+  "running": "RUN/tmp/s2-dbg49/tests.sh on copy c, final bytes: tests1.part (test_trips13), then tests2.part, tests3.part, tests4.part; tests.done at the end; 45 files. No result seen yet. Also a copy of the worktree's .godot into c (gcopy.done when complete; needed only for play)",
+  "not_run": [
+   "hash5",
+   "route",
+   "perf (and the names-off proof if the hashes moved; B-332's erase can also change key order in the hash)",
+   "play c d e w h",
+   "mutants: RUN/tmp/s2-dbg49/muts49.sh, 70, all apply (dry.out), none run",
+   "12-convoy liveness numbers",
+   "query cost",
+   "race on the final bytes"
+  ]
+ },
+ "do_not_redo": [
+  "RED runs on HEAD",
+  "B-332 confirmation",
+  "trace of the 36 script errors",
+  "call counts"
+ ],
+ "b330": "the four lines of ufv110.py are NOT in under_floor_view.gd: s2-fx111 has not posted done",
+ "rulings_open": [
+  "A freight job may start a carrier that stands on Hold: by reading, neither freight13 nor Trips13.start_carrier looks at Hold; not run; against round24.hold if so",
+  "hall and parked-hull lines name the one found first or nearest, not the lowest id: accept?"
+ ],
+ "evidence": [
+  "RUN/evidence/s2/dbg49-red-head.log",
+  "RUN/evidence/s2/dbg49-race-open.log",
+  "RUN/evidence/s2/dbg49-race-closed.log",
+  "RUN/evidence/s2/dbg49-work.log"
+ ],
+ "files_touched": [
+  "none in sim/, presentation/, tests/ of the worktree"
+ ],
+ "next_step": "Wait for RUN/tmp/s2-dbg49/tests.done, then from game/: grep -hE '^  FAIL|^FAILURE|^RESULT|^TESTS|SCRIPT ERROR' .plan/g13/run/tmp/s2-dbg49/tests?.part ; fix what fails; then hash5: bash .plan/g13/run/tools/hash5.sh <c copy> .plan/g13/run/evidence/s2/dbg49-hash5.log, route, perf and play as in tmp/s2-dbg46/chain_b.sh; mutants: bash .plan/g13/run/tmp/s2-dbg49/mh.sh w 0 <out> and a second copy with 1 (never on c while tests run)"
+}

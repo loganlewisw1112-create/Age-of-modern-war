@@ -1,0 +1,27 @@
+{
+ "done": [
+  "review file, verdict REJECT",
+  "B-324 settled: both parts reachable",
+  "B-303..B-307 checked in code",
+  "plan table",
+  "changed assertions list",
+  "overlap, repair, fullfloor, carrier_route suites green"
+ ],
+ "left": [
+  "test_trips13 run",
+  "three mutants (scratch ma, mb, mc)",
+  "dbg47 patch against rv6 (scratch px)",
+  "test that covers B-306",
+  "commits 9ab4db9f2 and 30026eb9c"
+ ],
+ "files_touched": [
+  "reviews/s2/S2-final-code-review.md",
+  "BUGS.md (B-325..B-327)",
+  "evidence/s2/reva40-*"
+ ],
+ "evidence": [
+  "evidence/s2/reva40-*.log",
+  "evidence/s2/reva40-probes.gd.txt"
+ ],
+ "next_step": "Fix B-324 part 1, B-325, B-326; rule on B-327; then run the left list"
+}

@@ -1,0 +1,25 @@
+{
+  "done": [
+    "tests/test_integrate13s2.gd written; RED run logged (evidence/s2/int-red.log: RESULT pass=1 fail=9)",
+    "item1 freight13.load_ticks -> Stock13.load_ticks (green: full Storage 100 ticks, small 320 for 400 fuel)",
+    "item2 FullFloor13.fits(floor,size,entrance={},skip=-1) + fits_units + best_run + _held; understrike11 :288 borer_workshop, lift arrival (fits_units(level, lift.units)), park_practice_vehicle; trips13 _pick_bay/_reserve/_drive_on/_bay_free; network13.bay_refusal uses best_run (green)",
+    "item3 Floor11._home returns FullFloor13.bay_spot on full floors (green)",
+    "item5 A43 Trips13.destroy_in_link(w,trip,killer,why,cause), empty_cargo, link_of (PURE), RAID_CAUSE=network13_raided, _strand gained cause param; raids13 calls no private Trips13 fn (green test_machine_raid_names_its_cause)",
+    "item6 FloorTypes13.STAIR_AISLE storage column x=3 y7..13 (art: rack starts at x 3.75, 3 m walkway beside stairs); Floor11._grid erases them from blocked and marks foot-only; _blocked_cells unchanged = manifest (green)",
+    "item7 Floor11._grid sets g.hall13 on full/fit floors; _cross skips _edge_open; trips13 _stage_clear skips ROOM wall segments when grid.hall13 (green)"
+  ],
+  "left": [
+    "item4 code is in (trips13 _pick_bay unit param -> FullFloor13.repair_target; send reserve fn ~:424 calls FullFloor13.queue_for_repair; _arrive passes unit) but tests FAIL: test_damaged_vehicle_sent_to_the_full_workshop 'the bay is held on B's full workshop (B2), not the portal floor (got -1, expected 59)' and test_damaged_vehicle_queues_and_is_lifted_in 'workshops full: a bay elsewhere (B3) (got -1, expected 61)', queue [] , RepairQueued 0, never lifted in. trip.reserve is empty one step after the send: find when the send takes its hold (which function calls the :424 reserve fn / whether _send in the test finds the trip) and poll trip.reserve over ticks in the test, or wire the pick where the hold is really taken.",
+    "item5 margin test FAILS: 'raid at the cut: looted at tick 486, no later than the turn back at 485'. Cause: the raid record is written after the cut in the same tick, Raids13 first sees the carrier in reach on the next step, so loot = wait_until + 1 (one tick after turn back; the carrier is still within LOOT_CELLS). Decide the stated rule precisely (loot at most 1 tick after turn back, still in reach) and set the assert to that with the reason in the comment, or make reach start count at the hold; do not just loosen it. The late-raid half (iff in reach LOOT_TICKS in a row, same on both runs) passed.",
+    "run the 14-file check list, hash5, post need/fact for presentation"
+  ],
+  "files_touched": ["sim/systems/freight13.gd","sim/systems/trips13.gd","sim/systems/network13.gd","sim/systems/raids13.gd","sim/systems/floor_types13.gd","sim/systems/fullfloor13.gd","sim/systems/understrike_floor11.gd","sim/systems/understrike11.gd","tests/test_integrate13s2.gd"],
+  "evidence": [".plan/g13/run/evidence/s2/int-red.log", ".plan/g13/run/evidence/s2/int-green.log (pass=7 fail=3)", ".plan/g13/run/tmp/s2-int/st_land.png, st_stairs3x.png (art at the stair landing)"],
+  "open_needs": [
+    "presentation/hud/network_page13.gd:1023 cause words lack network13_raided (s2-wp11h owns it): suggest 'destroyed by a raid in the link'",
+    "lockdown on a full floor: with no G12 partitions, lk seals nothing (sealed_units still uses ROOM) - orch ruling",
+    "test_storage13:279 still passes because _blocked_cells is unchanged; the 7 stair-aisle cells are walkable on foot via _grid only - orch to confirm",
+    "trips13 :598/:1814 over-full checks (_staying_bays + reserved <= arrival_bays) left as counts"
+  ],
+  "next_step": "Fix item 4 test/wiring (see left[0]), settle the margin assert (left[1]), then bash tests/run.sh --only=test_integrate13s2,test_storage13,test_workshop13,test_fullfloor13,test_freight13,test_cut_freight13,test_carrier_trips13,test_trips13,test_raids13,test_stock13,test_fct13,test_understrike11,test_understrike_works11,test_floor_view13 > RUN/evidence/s2/int-tests.log; bash .plan/g13/run/tools/hash5.sh . .plan/g13/run/evidence/s2/int-hash5.log; post fact s2int.done and done."
+}
