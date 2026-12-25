@@ -219,7 +219,8 @@ static func _content13():
 
 ## G3b research project def (content/research.json); {} when unknown.
 static func research(id: String) -> Dictionary:
-	return table("research").get(id, {})
+	var d: Dictionary = table("research").get(id, {})
+	return d if not d.is_empty() else _content13().research().get(id, {})   # G13: only ids missing from the G12 table
 
 
 static func building(id: String) -> Dictionary:
@@ -230,7 +231,8 @@ static func building(id: String) -> Dictionary:
 
 
 static func weapon(id: String) -> Dictionary:
-	return table("weapons").get(id, {})
+	var d: Dictionary = table("weapons").get(id, {})
+	return d if not d.is_empty() or id == "" else _content13().weapons().get(id, {})   # G13: only ids missing from the G12 table
 
 
 static func armor_mult(weapon_class: String, armor: String) -> float:

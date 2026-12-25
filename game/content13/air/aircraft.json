@@ -1,0 +1,68 @@
+{
+ "_note": "G13 slice 5, AIR-03, 04, 08, 09, 10. Capacities, crews, loads, lift, wing and flight rules are the owner's (docs/g13/AIR_WING_DESIGNS.md); every other number is PROVISIONAL, a first pass, its anchor in _anchor. Ticks, 20 a second. Speeds in tiles a second (G12 aircraft fly at 1.2 x their table speed, rules g71_speed_mult: these are final).",
+ "factories": {
+  "air_wyvern": {"craft": "wyvern", "cells": 5, "cell_ticks": 200, "bays": 7, "store": 16, "deck": 2, "tow": 100, "store_tow": 120,
+   "hangar": {"bays": 8, "cost": {"credits": 700, "ore": 180, "timber": 175}, "ticks": 900, "most": 2, "cells": 20},
+   "_anchor": "5 cells and 7 + 16 places: approved floor; 5 x 200 ticks against the Strike Jet's 700; tow: the lift takes 60 a floor; hangar wing: Aircraft Pad 600 / 160 / 150"},
+  "air_gryphon": {"craft": "gryphon", "cells": 3, "cell_ticks": 440, "bays": 6, "store": 0, "deck": 1, "tow": 160, "store_tow": 0,
+   "hangar": {"bays": 3, "cost": {"credits": 700, "ore": 180, "timber": 175}, "ticks": 900, "most": 2, "cells": 20},
+   "_anchor": "3 stations and 6 bays: approved floor; 3 x 440 ticks against the VTOL Dropship's 1000; tow includes the tunnel and the turntable"}
+ },
+ "types": {
+  "wyvern": {
+   "unit": "a_ua01_wyvern", "name": "Wyvern", "floor": "air_wyvern", "module": "attack", "lane": "central", "home": "tube", "body": "jet",
+   "cost": {"credits": 1300, "ore": 260}, "_cost": "credits: design sheet; ore: Strike Jet 200",
+   "speed": 10.8, "dash": 13.0, "accel": 6.0, "turn": 70, "pivot": 90, "slow": 2.0,
+   "fuel": 400, "burn": 100, "hover_burn": 50, "reserve": 40, "_fuel": "Strike Jet 400 fuel, 2 a second; burn in thousandths a tick",
+   "band": "air_high", "attack_band": "air_mid", "rise": 60, "spool": 60, "prep": 200, "pit": 100, "service": 400, "unstow": 60,
+   "pack": {"missiles": {"n": 4, "ammo": 20}, "cannon": {"n": 180, "ammo": 20}}, "_pack": "ammo: stock drawn for a whole pack; heavy strike payload 260",
+   "station": 7, "overshoot": 9, "missions": ["strike", "patrol", "move"]
+  },
+  "gryphon": {
+   "unit": "a_ua02_gryphon", "name": "Gryphon", "floor": "air_gryphon", "module": "lift", "lane": "central", "home": "pad", "body": "hover",
+   "cost": {"credits": 2000, "ore": 420}, "_cost": "credits: design sheet; ore: VTOL Dropship 400",
+   "speed": 5.4, "dash": 7.5, "accel": 3.0, "turn": 90, "pivot": 60, "slow": 2.5,
+   "fuel": 500, "burn": 50, "hover_burn": 30, "reserve": 50, "electric": true, "_fuel": "VTOL Dropship 500 fuel, 1 a second, speed 4.3; the maglev pods run on charge: it tops up from the bunker's power, not from fuel stock",
+   "band": "air_mid", "attack_band": "air_mid", "rise": 80, "spool": 60, "prep": 200, "pit": 120, "service": 400, "unstow": 60,
+   "pack": {"launchers": {"n": 8, "ammo": 16}, "minigun": {"n": 600, "ammo": 20}, "doors": {"n": 800, "ammo": 10}, "flares": {"n": 6, "ammo": 6}},
+   "caps": {"troops": {"foot": 16, "vehicle": 0}, "vehicle": {"foot": 8, "vehicle": 1}}, "swap": 400, "_swap": "the design sheet's 20 s",
+   "jump_gap": 10, "drive_gap": 60, "down": 60, "corkscrew": 100, "wait": 1200, "slide": 1.0,
+   "flare_gap": 12, "jam_ticks": 60, "pop": 20, "salvo_gap": 10, "missions": ["drop", "extract", "land", "pad", "move"],
+   "_defence": "flares and jammers as the Vanta gunship's (gap 0.6 s, cooldown 3 s)"
+  }
+ },
+ "rules": {"calm": 400, "ready_range": 30, "alert_range": 18, "repair_hp": 10, "repair_below": 85, "alert_fuel": 2, "alert_every": 200, "queue": 8, "board": 40, "light_hp": 300, "tow_vehicle": 200, "gap_wait": 600, "field_retry": 100, "aa_near": 3, "patrol": 10,
+  "_anchor": "repair: hangar level 2 gives 10 hp a second; ranges: aircraft sight 12"},
+ "units": {
+  "a_ua01_wyvern": {"name": "UA-01 Wyvern", "role": "air", "armor": "light", "move_class": "air_high", "hp": 460, "speed": 10.8, "sight": 12, "pop": 4, "radius": 0.5, "is_air": true, "faction": "human_a", "stage_min": 10,
+   "weapon": "ua_wyvern_missile", "leaves_wreck": true, "wing13": true, "provisional": true, "_anchor": "Strike Jet: 380 hp, 900 credits"},
+  "a_ua02_gryphon": {"name": "UA-02 Gryphon", "role": "air", "armor": "heavy", "move_class": "air_low", "hp": 1600, "speed": 5.4, "sight": 12, "pop": 8, "radius": 0.6, "is_air": true, "faction": "human_a", "stage_min": 10,
+   "weapon": "ua_gryphon_missile", "cargo_slots": 16, "cargo_caps": {"foot": 16, "vehicle": 1}, "cargo_accepts": ["foot", "vehicle_heavy"], "lz_size": 4, "leaves_wreck": true, "wing13": true, "provisional": true, "_anchor": "VTOL Dropship: 1400 hp, 1800 credits"}
+ },
+ "weapons": {
+  "ua_wyvern_missile": {"class": "at", "damage": 130, "range": 8, "cooldown": 1.0, "accuracy": 0.9, "guided": true, "splash": 1.0, "provisional": true, "_anchor": "Strike Jet payload 260 with splash 2: two missiles make one"},
+  "ua_wyvern_cannon": {"class": "autocannon", "damage": 18, "range": 5, "cooldown": 0.1, "accuracy": 0.6, "splash": 0.0, "rounds": 10, "provisional": true, "_anchor": "heli_hmg 14 damage each 0.5 s: a strafing pass lasts about a second"},
+  "ua_gryphon_missile": {"class": "at", "damage": 60, "range": 8, "cooldown": 0.5, "accuracy": 0.85, "guided": true, "anti_air": true, "anti_air_low": true, "anti_air_high": true, "splash": 0.0, "provisional": true, "_anchor": "aam_missile 70 damage, range 9"},
+  "ua_gryphon_frag": {"class": "artillery", "damage": 50, "range": 8, "cooldown": 0.5, "accuracy": 0.85, "guided": true, "splash": 1.5, "provisional": true, "_anchor": "ua_gryphon_missile 60, spread over 1.5 tiles"},
+  "ua_gryphon_minigun": {"class": "autocannon", "damage": 12, "range": 7, "cooldown": 0.4, "accuracy": 0.65, "anti_air_low": true, "rounds": 6, "provisional": true, "_anchor": "heli_hmg 14 damage, 0.5 s"},
+  "ua_gryphon_doorgun": {"class": "small_arms", "damage": 9, "range": 6, "cooldown": 0.4, "accuracy": 0.6, "anti_air_low": true, "rounds": 4, "provisional": true, "_anchor": "door_guns"}
+ },
+ "research": {
+  "ua_wyvern_airframe": {"name": "VTOL Strike Airframe", "craft": "wyvern", "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10},
+  "ua_wyvern_lift": {"name": "Four-Post Lift", "craft": "wyvern", "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10, "requires_research": ["ua_wyvern_airframe"]},
+  "ua_wyvern_launch": {"name": "Slide-Out Launch Deck", "craft": "wyvern", "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10, "requires_research": ["ua_wyvern_lift"]},
+  "ua_gryphon_airframe": {"name": "Assault Lifter Airframe", "craft": "gryphon", "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10},
+  "ua_gryphon_lift": {"name": "Corner Thrust Pods", "craft": "gryphon", "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10, "requires_research": ["ua_gryphon_airframe"]},
+  "ua_gryphon_launch": {"name": "Heavy Slide-Out Launch Deck", "craft": "gryphon", "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10, "requires_research": ["ua_gryphon_lift"]},
+  "ua_basilisk_airframe": {"name": "Autonomous Interceptor Airframe", "craft": "basilisk", "own_tube": true, "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10},
+  "ua_basilisk_lift": {"name": "Drop-Down Lift Turbines", "craft": "basilisk", "own_tube": true, "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10, "requires_research": ["ua_basilisk_airframe"]},
+  "ua_basilisk_launch": {"name": "Ramp Catapult Tube", "craft": "basilisk", "own_tube": true, "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10, "requires_research": ["ua_basilisk_lift"]},
+  "ua_seraph_airframe": {"name": "Air Ambulance Airframe", "craft": "seraph", "own_tube": true, "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10},
+  "ua_seraph_lift": {"name": "Maglev Air-Lift Pods", "craft": "seraph", "own_tube": true, "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10, "requires_research": ["ua_seraph_airframe"]},
+  "ua_seraph_launch": {"name": "Cradle Lift Tube", "craft": "seraph", "own_tube": true, "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10, "requires_research": ["ua_seraph_lift"]},
+  "ua_furies_airframe": {"name": "Swarm Drone Airframe", "craft": "furies", "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10},
+  "ua_furies_lift": {"name": "Bladeless Ring Thrusters", "craft": "furies", "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10, "requires_research": ["ua_furies_airframe"]},
+  "ua_furies_launch": {"name": "Revolver Cold-Gas Magazine", "craft": "furies", "cost": {"credits": 1300, "ore": 250}, "time": 60, "stage_min": 10, "requires_research": ["ua_furies_lift"]},
+  "_anchor": "Stage 9 projects cost 1300 credits and 250 ore, 60 s (content/research.json _meta)"
+ }
+}

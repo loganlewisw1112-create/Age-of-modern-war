@@ -241,6 +241,9 @@ const COMMANDS := {
 	"rail13_lift": Network13.Rail13, "command13_set": Network13.Command13, "command13_force": Network13.Command13,
 	"air_tube": Network13.AirTube13, "air_pad": Network13.AirTube13, "air_floor": Network13.AirTube13, "air_cancel": Network13.AirTube13,   # G13 slice 5
 	"air_portal": Network13.AirTube13, "air_guns": Network13.AirTube13, "air_repair": Network13.AirTube13,
+	"air_build": Network13.AirWing13, "air_unbuild": Network13.AirWing13, "air_keep": Network13.AirWing13, "air_hangar": Network13.AirWing13, "air_auto": Network13.AirWing13,
+	"air_mission": Network13.AirWing13, "air_home": Network13.AirWing13, "air_ready": Network13.AirWing13, "air_turn": Network13.AirWing13, "air_rebase": Network13.AirWing13,
+	"air_setup": Network13.AirWing13, "air_load": Network13.AirWing13, "air_unload": Network13.AirWing13, "air_fire": Network13.AirWing13,
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,

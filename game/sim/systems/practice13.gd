@@ -71,6 +71,8 @@ static func setup(w: SimWorld) -> void:
 	w.sys_state.network13["practice"] = {"cave_in": "armed", "first": -1}
 	if bool(w.cfg.get("practice13_s2", false)) and not b.is_empty():
 		_slice2(w, fid, a, b)
+	if bool(w.cfg.get("practice13_s5", false)):
+		preload("res://sim/systems/air_practice13.gd").setup(w, fid, a)   # slice 5: the air wing
 
 
 static func _human_a(w: SimWorld) -> int:

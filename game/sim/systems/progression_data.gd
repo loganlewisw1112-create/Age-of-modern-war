@@ -26,7 +26,8 @@ static func research_table() -> Dictionary:
 
 
 static func project(id: String) -> Dictionary:
-	return research_table().get(id, {})
+	var p: Dictionary = research_table().get(id, {})
+	return p if not p.is_empty() else Content.research(id)   # G13 slice 5: the air wing's projects
 
 
 ## Project ids in content order (keys starting with "_" are metadata).

@@ -102,6 +102,7 @@ const FLOORS := {"air_basilisk": AIR_BASILISK, "air_seraph": AIR_SERAPH, "air_ho
 const DIR := "res://content13/air/"
 static var _portals := _read("portals")
 static var _timings := _read("timings")
+static var _aircraft := _read("aircraft")   # AIR-03, 04, 08, 10: aircraft, their factories, weapons and research
 
 
 ## One file, whole numbers as int, its notes (keys starting "_") left out.
@@ -137,6 +138,33 @@ static func ticks(id: String) -> int:
 ## Building definitions Content.building falls back to.
 static func buildings() -> Dictionary:
 	return _portals.get("buildings", {})
+
+
+## An aircraft type of the wing ("wyvern", "gryphon" ...), or {}.
+static func craft(type: String) -> Dictionary:
+	return _aircraft.get("types", {}).get(type, {})
+
+
+## The factory and hangar of an air floor type, or {} for a floor that builds no aircraft.
+static func factory(floor_type: String) -> Dictionary:
+	return _aircraft.get("factories", {}).get(floor_type, {})
+
+
+static func wing_rule(id: String) -> int:
+	return int(_aircraft.rules[id])
+
+
+## Unit, weapon and research definitions Content falls back to.
+static func units() -> Dictionary:
+	return _aircraft.get("units", {})
+
+
+static func weapons() -> Dictionary:
+	return _aircraft.get("weapons", {})
+
+
+static func research() -> Dictionary:
+	return _aircraft.get("research", {})
 
 
 ## Place in the owner's order, or -1 for a floor that is not an air floor.

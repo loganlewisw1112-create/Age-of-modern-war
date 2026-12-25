@@ -113,7 +113,7 @@ static func _read_units() -> Dictionary:
 	for k in raw:
 		if not String(k).begins_with("_"):
 			out[k] = raw[k]
-	return out
+	return out.merged(C5.units())   # slice 5: the aircraft of the wing
 
 
 ## G13 production rows by recipe id (the shape of content/production.json rows).
@@ -146,6 +146,15 @@ static func fits_carrier(def_id: String) -> bool:
 ## G13 building definitions (slice 5: the launch portal and the aircraft pad).
 static func buildings() -> Dictionary:
 	return C5.buildings()
+
+
+## G13 weapons and research projects (slice 5: the air wing's).
+static func weapons() -> Dictionary:
+	return C5.weapons()
+
+
+static func research() -> Dictionary:
+	return C5.research()
 
 
 ## The G13 part of the replay header's units_hash (C10): every G13 unit definition.

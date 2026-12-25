@@ -38,6 +38,17 @@ static func launch(floor: int, deck := -1, climb := -1) -> Array:
 	return out
 
 
+## Ticks between two aircraft that leave one deck in one booking: a whole floor stays between them.
+static func deck_gap(climb := -1) -> int:
+	return 2 * (C5.ticks("climb") if climb < 0 else climb)
+
+
+## `n` aircraft from one deck, one behind the other: every window is held until the last is through.
+static func launch_n(floor: int, n: int, deck := -1, climb := -1) -> Array:
+	var more := (maxi(1, n) - 1) * deck_gap(climb)
+	return launch(floor, deck, climb).map(func(c): return [c[0], c[1], c[2] + more, c[3]])
+
+
 ## Down the tube onto the deck, which is out by then; it slides in with the aircraft on it.
 static func descend(floor: int, deck := -1, sink := -1) -> Array:
 	var d := C5.ticks("deck") if deck < 0 else deck
@@ -327,9 +338,17 @@ static func where(row: Dictionary, now: int) -> Dictionary:
 		if c[3] == 1 and c[1] <= now and now < c[2] and c[0] >= 0:
 			var part := float(now - c[1]) / float(c[2] - c[1])
 			return {"depth": float(c[0]) - (part if up else 1.0 - part), "moving": true}
-	if up and row.end <= now:
-		at.depth = -1.0
+	if up and row.start >= 0 and (row.end <= now or row.claims.any(func(c): return c[0] == PORTAL and c[2] <= now)):
+		at.depth = -1.0   # out: a shallow floor's deck may still be sliding in
 	return at
+
+
+## [from, to) of the tick window in which the row crosses the portal, or [-1, -1].
+static func cross(row: Dictionary) -> Array:
+	for c in row.claims:
+		if c[0] == PORTAL:
+			return [c[1], c[2]]
+	return [-1, -1]
 
 
 ## Broken rules in plain words, [] when the timetable is sound.

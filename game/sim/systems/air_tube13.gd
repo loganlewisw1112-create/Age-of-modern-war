@@ -132,7 +132,8 @@ static func booking(w: SimWorld, bunker: int, id: int) -> Dictionary:
 	for name in _sorted(lanes):
 		var row: Dictionary = lanes[name].rows.get(id, {})
 		if not row.is_empty():
-			return {"id": id, "lane": name, "kind": row.kind, "who": row.who, "floor": row.floor, "state": row.state, "start": row.start, "end": row.end, "error": row.why}.merged(Plan.where(row, w.tick))
+			return {"id": id, "lane": name, "kind": row.kind, "who": row.who, "floor": row.floor, "state": row.state, "start": row.start, "end": row.end, "error": row.why,
+				"cross": Plan.cross(row)}.merged(Plan.where(row, w.tick))
 	return {}
 
 
@@ -670,7 +671,9 @@ static func floor_error(w: SimWorld, bunker: int, floor_id: int, type: String) -
 	var err := _base_error(w, entrance)
 	if err != "":
 		return err
-	# AIR-10: the aircraft's three research unlocks go here
+	err = SimWorld.Network13.AirWing13.unlock_error(w, int(entrance.owner), type)   # AIR-10: the aircraft's three research unlocks
+	if err != "":
+		return err
 	if floor.has("room"):
 		return "The %s floor needs a whole floor: this one already has a room." % def.name
 	if floor.has("raid") or not U.sector_operational(floor):

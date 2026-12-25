@@ -7,8 +7,15 @@ const C5 = preload("res://sim/systems/content13_s5.gd")
 const FT = preload("res://sim/systems/floor_types13.gd")
 
 
-func _air_world(overrides := {}) -> SimWorld:
-	return _world({"airwing13": true}.merged(overrides, true))
+const AirWing13 = preload("res://sim/systems/air_wing13.gd")
+
+
+## `known`: side 0 has done all the air wing's research (AIR-10 has its own tests).
+func _air_world(overrides := {}, known := true) -> SimWorld:
+	var w := _world({"airwing13": true}.merged(overrides, true))
+	if known:
+		w.factions[0].research.done.append_array(AirWing13.projects(w, 0))
+	return w
 
 
 ## Digs bunker `e` down to `n` floors, at once.

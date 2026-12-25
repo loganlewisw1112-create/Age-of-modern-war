@@ -62,7 +62,8 @@ static func sight_bonus(w: SimWorld, e: Dictionary) -> float:
 ## True when a shot from src at t (resolving at `at`) is lost: a CIWS shoots down a shell / rocket, or a jam field
 ## drops a guided shot (AIRDEF6). PERF6 calls it in Combat._fire under the SHOT bit; no rng.
 static func shot_blocked(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictionary, at: Vector2) -> bool:
-	return Counterdrone.shot_blocked(w, src, s, t, at) or Apc7.shot_blocked(w, src, s, t, at) or Vanta7.shot_blocked(w, src, s, t, at)  # G7 CNSIM7 CR + AIRV7 CR 4527 (flares / deterrents / stealth lock)
+	return Counterdrone.shot_blocked(w, src, s, t, at) or Apc7.shot_blocked(w, src, s, t, at) or Vanta7.shot_blocked(w, src, s, t, at) \
+		or t.has("wing13") and SimWorld.Network13.AirWing13.shot_blocked(w, src, s, t)  # G13 slice 5: flares, jammers; G7 CNSIM7 CR + AIRV7 CR 4527 (flares / deterrents / stealth lock)
 
 
 ## False when a G6 rule hides t from side fid (submerged, camouflaged, cloaked, garrisoned).
@@ -132,7 +133,7 @@ static func active(w: SimWorld) -> int:
 					break
 	if (m & G6_SPEED) == 0 and ss.has("parts71"):
 		m |= G6_SPEED   # G7.1 DAMAGE71 B2 (CR 955): LP Machine legs (Parts71)
-	if Counterdrone.active(w) or ss.has("apc7") or ss.has("vanta7"):  # G7: CN APC active protection / panels / dome need the SHOT hook
+	if Counterdrone.active(w) or ss.has("apc7") or ss.has("vanta7") or ss.has("air_wing13"):  # G7: CN APC active protection / panels / dome need the SHOT hook
 		m |= G6_SHOT
 	if not (ss.get("auras", {}).get("sources", []) as Array).is_empty() 			or not (ss.get("companies", {}).get("companies", {}) as Dictionary).is_empty():
 		m |= G6_MORALE
