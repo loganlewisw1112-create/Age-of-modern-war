@@ -318,3 +318,127 @@ func _walks_out(type: String, from: Vector2) -> void:
 		if (unit.ufp as Vector2).distance_to(Vector2(16.5, 5.5)) < 0.4:
 			break
 	check((unit.ufp as Vector2).distance_to(Vector2(16.5, 5.5)) < 0.6, "%s: it arrives (%s)" % [type, unit.ufp])
+
+
+# ---------------------------------------------------------------- slice 3 review 1, F1: a civil floor with a link portal
+func test_the_lift_landing_of_every_civil_floor_is_open_to_vehicles() -> void:
+	for type in TYPES:
+		var floor := _floor(type)
+		var grid := Floor11._grid(floor)
+		var seen := _reach(floor, true)
+		for id in 6:   # the spread of the arrivals (Floor11._landing)
+			var at := Floor11._landing({"id": id}, "lift", floor)
+			var c := Vector2i(floori(at.x), floori(at.y))
+			check(Floor11._enter(grid, c, true) and seen.has(c), "%s: a vehicle can stand at %s off the lift" % [type, str(at)])
+			check(not Rect2(Floor11.LIFT).has_point(at), "%s: %s is off the lift platform" % [type, str(at)])
+
+
+func _linked_world() -> SimWorld:
+	var c := SimWorld.default_config()
+	for i in 2:
+		c.sides[i].faction = ["human_a", "machine"][i]
+		c.sides[i].stage = 10
+		c.sides[i].ai = false
+	c.victory = "endless"
+	for k in ["land", "network13", "practice13", "practice13_s3", "civil13"]:
+		c[k] = true
+	var w := SimWorld.new_match(c)
+	w.step()
+	w.factions[0].credits = 60000
+	for k in ["ore", "timber"]:
+		w.factions[0].stock[k] = 20000
+	return w
+
+
+func _give(w: SimWorld, cmd: Dictionary) -> String:
+	cmd.issuer = 0
+	var why := w.preview_command(cmd)
+	w.submit(cmd)
+	w.step()
+	return why
+
+
+## A pallet travels to a bunker whose portal floor is a civil floor: the carrier changes floors at the landing, never in the hall corner.
+func _ship_over(type: String) -> void:
+	var w := _linked_world()
+	var ids: Array = w.sys_state.network13.bunkers.keys()
+	ids.sort()
+	var a: Dictionary = w.entities[ids[0]]
+	var b: Dictionary = w.entities[ids[1]]
+	var floor := U._floor(b, preload("res://sim/systems/day13.gd").portal_floor(w, int(b.id), int(a.id)))
+	check(not floor.is_empty(), "%s: the bunkers are linked" % type)
+	if floor.has("room"):
+		check_eq(_give(w, {"type": "network13_clear_module", "building_id": b.id, "floor_id": floor.id}), "", "%s: the portal floor is cleared" % type)
+	check_eq(_give(w, {"type": "understrike_build_room", "building_id": b.id, "floor_id": floor.id, "room": type}), "", "%s: built on the portal floor" % type)
+	w.run_ticks(2000)
+	check_eq(int(floor.room.remaining_ticks), 0, "%s: finished" % type)
+	var Stock = SimWorld.Network13.Stock13
+	Stock._add(Stock._rec(w, a), "stock", "water", 200)
+	Life13.book(w, 0, "made", "water", 200)
+	check_eq(_give(w, {"type": "network13_ship", "building_id": a.id, "to_bunker": b.id, "key": "water", "pallets": 1}), "", "%s: the shipment is taken" % type)
+	var carrier := String(SimWorld.Network13.Freight13.CARRIER)
+	var seen := 0
+	var corner := 0
+	var took := -1
+	for i in 9000:
+		w.step()
+		for unit in floor.get("vehicles", []):
+			if String(unit.def) == carrier and unit.has("ufp"):
+				seen += 1
+				if (unit.ufp as Vector2).length() < 1.0:
+					corner += 1
+		if i > 100 and (w.sys_state.network13.get("shipments", {}) as Dictionary).is_empty():
+			took = i
+			break
+	check(took > 0, "%s: the shipment arrives (%d ticks)" % [type, took])
+	check(seen > 0, "%s: the carrier uses the civil portal floor" % type)
+	check_eq(corner, 0, "%s: it never drives to the hall corner" % type)
+
+
+func test_a_carrier_ships_over_a_life_support_portal_floor() -> void:
+	_ship_over("life_support")
+
+
+func test_a_carrier_ships_over_a_water_plant_portal_floor() -> void:
+	_ship_over("water_plant")
+
+
+func test_a_carrier_ships_over_a_homes_portal_floor() -> void:
+	_ship_over("residential")
+
+
+func test_a_carrier_ships_over_a_medicine_lab_portal_floor() -> void:
+	_ship_over("medicine_lab")
+
+
+func test_a_carrier_ships_over_a_hydroponics_portal_floor() -> void:
+	_ship_over("hydroponics")
+
+
+func test_a_carrier_ships_over_a_commons_portal_floor() -> void:
+	_ship_over("commons")
+
+
+# ---------------------------------------------------------------- slice 3 review 1, F2: a bunker taken back just before a population step
+func test_a_bunker_taken_back_before_a_step_makes_no_goods_from_nothing() -> void:
+	var w := _linked_world()
+	var ids: Array = w.sys_state.network13.bunkers.keys()
+	ids.sort()
+	var b: Dictionary = w.entities[ids[1]]
+	var Stock = SimWorld.Network13.Stock13
+	w.run_ticks(1000)
+	b.owner = 1
+	w.run_ticks(400 - w.tick % 200 - 5)
+	b.owner = 0
+	for i in 3:
+		w.run_ticks(5 if i == 0 else 200)
+		for key in Life13.CIVIL:
+			var held := 0
+			for id in w.sys_state.network13.bunkers:
+				var rec: Dictionary = w.sys_state.network13.bunkers[id]
+				held += int(rec.get("stock", {}).get(key, 0)) + int(rec.get("held", {}).get(key, 0))
+			for id in w.sys_state.network13.get("shipments", {}):
+				held += int(w.sys_state.network13.shipments[id].get("goods", {}).get(key, 0))
+			var books := Life13.booked(w, 0, "made", key) - Life13.booked(w, 0, "used", key) - Life13.booked(w, 0, "lost", key)
+			check_eq(held + Stock.surface_pool(w, 0, key), books, "%s: what is there = what was made, tick %d" % [key, w.tick])
+			check(Stock.surface_pool(w, 0, key) >= 0, "%s: the surface pool is not below zero" % key)

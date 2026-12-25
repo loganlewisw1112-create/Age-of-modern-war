@@ -451,8 +451,12 @@ static func lift_at(floor: Dictionary) -> Vector2:
 	return lift_of(_full_type(floor))
 
 
+## A civil floor with its own picture (content13_s3 HALL_BLOCKS) has machines beside LIFT_LANDING: its landing is the open aisle south of the lift.
 static func lift_of(full: String) -> Vector2:
-	return LIFT_LANDING if full == "" else SimWorld.FullFloor13.FloorTypes13.TYPES[full].landing
+	if full == "":
+		return LIFT_LANDING
+	var FT13 = SimWorld.FullFloor13.FloorTypes13
+	return FT13.TYPES[full].landing if FT13.TYPES.has(full) else FT13.AISLE_LANDING
 
 
 ## Where a unit steps off the main stairs, the rear stairway or the lift of `floor` (spread a little by id).

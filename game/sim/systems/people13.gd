@@ -53,7 +53,8 @@ static func tick(w: SimWorld) -> void:
 			Life13.forget(w, id)
 		elif Power13.runs(w, entrance):
 			if people.has(id):
-				live.append(id)
+				if int(w.sys_state.network13.bunkers[id].owner) == int(entrance.owner):   # just changed hands: the stock follows at the next owner sync
+					live.append(id)
 			else:
 				people[id] = _found(entrance)
 				Life13.of(w, entrance)
