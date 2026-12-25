@@ -130,7 +130,7 @@ static func _validate_connect(w: SimWorld, cmd: Dictionary, entrance: Dictionary
 		if String(r.error) != "":
 			return String(r.error)
 	var ore := int(Content13.rule("BORE_ORE"))
-	if w.can_afford(int(entrance.owner), {"ore": ore}) != "":
+	if SimWorld.Stock13.can_spend_at(w, entrance, {"ore": ore}) != "":   # slice 2 (Q3): paid at this bunker
 		return "Not enough ore for the first tile (%d)." % ore
 	return ""
 
@@ -164,7 +164,7 @@ static func _validate_reopen(w: SimWorld, cmd: Dictionary, entrance: Dictionary)
 	if String(link.state) == "blocked":
 		if link.has("clear"):
 			return "Crews are already clearing this link."
-		return w.can_afford(int(entrance.owner), Content13.rule("REOPEN_COST"))
+		return SimWorld.Stock13.can_spend_at(w, entrance, Content13.rule("REOPEN_COST"))
 	var vid := int(cmd.get("vehicle_id", -1))
 	if _borer_on(w, entrance, here, vid, "gallery").is_empty():
 		return "A collapsed link must be re-bored: park a Leviathan-class borer on B%d." % _b(w, here)
@@ -173,12 +173,13 @@ static func _validate_reopen(w: SimWorld, cmd: Dictionary, entrance: Dictionary)
 	if not U.bunker_has_power(w, entrance):
 		return "Restore bunker power."
 	var ore := int(Content13.rule("BORE_ORE"))
-	if w.can_afford(int(entrance.owner), {"ore": ore}) != "":
+	if SimWorld.Stock13.can_spend_at(w, entrance, {"ore": ore}) != "":   # slice 2 (Q3): paid at this bunker
 		return "Not enough ore for the first tile (%d)." % ore
 	return ""
 
 
 static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
+	SimWorld.Network13.Trips13.player_command(w, cmd)   # B-303 (orch round22): first, for every link command
 	var net := _net(w)
 	match String(cmd.type):
 		"network13_connect":
@@ -202,7 +203,7 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 		"network13_reopen_link":
 			var link: Dictionary = net.links[int(cmd.link_id)]
 			if String(link.state) == "blocked":
-				if w.spend(int(entrance.owner), Content13.rule("REOPEN_COST"), "network13_reopen"):
+				if SimWorld.Stock13.spend_at(w, entrance, Content13.rule("REOPEN_COST"), "network13_reopen"):
 					link.clear = {"ticks": int(Content13.rule("REOPEN_TICKS"))}
 				return
 			var here := _end_here(w, link, entrance)   # collapsed: re-bore the span round the cut (C6)
@@ -243,6 +244,7 @@ static func _send_to_eye(w: SimWorld, entrance: Dictionary, portal_id: int, unit
 	var floor_id := int(_net(w).portals[portal_id].floor_id)
 	var goal := eye(w, portal_id)
 	unit.uorder = {"type": "move", "floor_id": floor_id, "target": goal, "path": [], "phase": "plan", job: link_id}
+	unit.erase(SimWorld.Network13.Trips13.PARK_WHY)   # B-297 (orch round21): a player's bore or line order ends G13's park wait for good
 	var path := _eye_path(w, entrance, portal_id, unit)
 	if not path.is_empty():
 		unit.uorder.path = path
@@ -268,7 +270,8 @@ static func _eye_path(w: SimWorld, entrance: Dictionary, portal_id: int, unit: D
 	return path
 
 
-## A borer whose job is over drives back to its bay (no net13 key).
+## A borer whose job is over drives back to its bay (no net13 key). B-260: where every G13 path parks it (Trips13._park_spot: a two-bay
+## borer across G12's two bays, B-249). Links only exist with network13 on, so G13 off never comes here.
 static func _send_home(w: SimWorld, portal_id: int, unit_id: int) -> void:
 	var floor := _portal_floor(w, portal_id)
 	if floor.is_empty() or unit_id < 0:
@@ -277,8 +280,7 @@ static func _send_home(w: SimWorld, portal_id: int, unit_id: int) -> void:
 	var unit := SimWorld.UnderstrikeFloor11.find_unit(entrance, unit_id)
 	if unit.is_empty() or not (floor.get("vehicles", []) as Array).has(unit):
 		return
-	unit.uorder = {"type": "move", "floor_id": int(floor.id), "target": SimWorld.UnderstrikeFloor11._home(entrance, floor, unit, 0),
-		"path": [], "phase": "plan"}
+	SimWorld.Network13.Trips13._park_order(int(floor.id), unit, SimWorld.Network13.Trips13._park_spot(entrance, floor, unit, w))   # B-304: checked every tick
 	U._track(w, entrance)
 
 
@@ -344,9 +346,10 @@ static func arriving(w: SimWorld, link: Dictionary) -> bool:
 
 
 ## One tile of work, paid in ore at the tile's start (nothing up front, nothing to refund). True when a tile finished.
-static func _work_tile(w: SimWorld, job: Dictionary, ore: int, tile_ticks: int, cause: String, owner: int) -> String:
+## Slice 2 (Q3): the ore comes from the working bunker's stock first, the surface pool while its entrance is open.
+static func _work_tile(w: SimWorld, job: Dictionary, ore: int, tile_ticks: int, cause: String, entrance: Dictionary) -> String:
 	if int(job.ticks) >= tile_ticks:
-		if not w.spend(owner, {"ore": ore}, cause):
+		if not SimWorld.Stock13.spend_at(w, entrance, {"ore": ore}, cause):
 			return "Paused: not enough ore (%d a tile)." % ore
 	job.ticks = int(job.ticks) - 1
 	if int(job.ticks) <= 0:
@@ -387,7 +390,7 @@ static func _tick_bore(w: SimWorld, link: Dictionary) -> void:
 	if why == MOVING:
 		why = ""
 	elif why == "":
-		why = _work_tile(w, bore, int(Content13.rule("BORE_ORE")), int(Content13.rule("BORE_TICKS")), "network13_bore", int(near.owner))
+		why = _work_tile(w, bore, int(Content13.rule("BORE_ORE")), int(Content13.rule("BORE_TICKS")), "network13_bore", near)
 		if why == "tile":
 			why = ""
 			w.emit("Network13BoreProgress", {"building_id": int(near.id), "link_id": int(link.id), "done": int(bore.done),
@@ -439,7 +442,7 @@ static func _tick_lining(w: SimWorld, link: Dictionary) -> void:
 		why = ""
 	elif why == "":
 		var entrance: Dictionary = w.entities[int(_net(w).portals[int(lining.from)].bunker)]
-		why = _work_tile(w, lining, int(Content13.rule("LINE_ORE")), int(Content13.rule("LINE_TICKS")), "network13_line", int(entrance.owner))
+		why = _work_tile(w, lining, int(Content13.rule("LINE_ORE")), int(Content13.rule("LINE_TICKS")), "network13_line", entrance)
 		if why == "tile":
 			why = ""
 			if int(lining.done) >= int(link.length):
@@ -644,14 +647,15 @@ static func cut(w: SimWorld, link_id: int, cause: String, at := -1) -> String:
 	if String(link.state) != "open":
 		return "This link is not open."
 	var where := int(link.length) / 2 if at < 0 else clampi(at, 0, int(link.length))
-	link.state = "collapsed" if cause == "damage" else "blocked"
+	link.state = "collapsed" if cause == "damage" else "blocked"   # "cave_in" and "sabotage" (Raids13, D12) block; crews can clear it
 	link.cut = {"at": where, "cause": cause, "tick": w.tick}
 	w.emit("Network13LinkCut", {"link_id": link_id, "cause": cause, "state": link.state, "at": where})
 	SimWorld.Network13.Trips13.on_cut(w, link, where)
 	return ""
 
 
-## Lined links floor hp at 1; an unlined open link is cut ("damage", so collapsed) at hp <= 0 (C6).
+## Lined links floor hp at 1; an unlined open link is cut ("damage", so collapsed) at hp <= 0 (C6). Raids13 hits with cause
+## "sabotage" (D12): a lined link never drops below 1 hp; a blocked unlined one kept under attack collapses at 0 (R14).
 static func damage(w: SimWorld, link_id: int, amount: int, _cause: String) -> void:
 	if not w.sys_state.has(KEY):
 		return

@@ -1,0 +1,5 @@
+{"done":["B-221 fixed+tested","B-222 fixed+tested","B-223 fixed+tested","B-224 fixed+tested (cause: unbound SHIFT+R fell through to plain R)","RED log fx79-red.log","green 148/0 fx79-tests.log","HASH5 PASS 5/5 fx79-hash5.log","before/after crops fx79-*-3x.png","BUGS.md rows marked FIXED","done B-221 posted"],
+"left":[],
+"files_touched":["presentation/view/full_floor_view13.gd","presentation/view/under_floor_view.gd","presentation/hud/bunker_hud.gd","presentation/hud/hud.gd","tests/test_floor_view13.gd","tests/test_text13s2.gd","RUN/BUGS.md"],
+"evidence":["RUN/evidence/s2/fx79-red.log","RUN/evidence/s2/fx79-tests.log","RUN/evidence/s2/fx79-hash5.log","RUN/evidence/s2/fx79-before-fit-3x.png","RUN/evidence/s2/fx79-after-fit-3x.png"],
+"next_step":"None. No run in flight; all files parse (tests ran green on them). Orchestrator may review the crops and commit."}

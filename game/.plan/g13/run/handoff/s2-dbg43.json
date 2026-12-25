@@ -1,0 +1,78 @@
+{
+ "state": "NOT GREEN, NOT COMMITTED. Worktree = HEAD 2ed5feba2 + dbg42 fix + dbg43 gate. The 6 deadlock tests pass in scratch p; the 17-file run is still going and shows 2 NEW FAILs. Chain NOT run. BUGS.md untouched (B-310, B-311 still OPEN).",
+ "deadlock_A": {
+  "cause": "the A25 hall gate looked only at other trip vehicles' drives (circles); it let an arrival out although a standing Leviathan (idle, or queued behind that very arrival) covered its way; since dbg42's step guard the arrival then stood at the eye for ever and the queued Leviathan waited for it",
+  "fix": "sim/systems/trips13.gd: _hall_busy:2248 and _next_busy ask _out_block:2303 (arrival), _drive_blocker:2157 asks _go_block:2352 (departure): a hull-clear way (_hull_way:2258: the B-070 way, else the hull search) and a hull-clear end spot are needed before it leaves the link or bay. _unblock:2371: the blocker is remembered in trip.hull13 and _queue_key:2060 puts a queued blocker just before that trip (it goes first); an idle one makes way (way13 + net13_clear order, words 'Making way: the X needs to pass.'); one on Hold is named and never moved. _to_bay:3203 and _drive_to:1129 give the way the gate found. Carriers keep A58, except that an arriving carrier also waits in the link for a queued trip vehicle in its way."
+ },
+ "deadlock_B": {
+  "cause": "the Leviathan G13 sent clear of the eye area stood because the carrier at its staging point was in its way; the carrier waited for the Leviathan to leave the eye",
+  "fix": "sim/systems/trips13.gd _eye_way:1062, called from _approach_step: if the vehicle at the eye stands because of me, I go in when my run to the eye is hull-clear (that frees it: the b239 case); else it has right of way and I back off to a clear spot and queue again. The back-off branch has NO test yet."
+ },
+ "spot_giver_8.5_2.6": "no bypass on that floor: the target is (8.5,2.6) on ANOTHER floor (bay held below; order phase exit, driving to the lift). The giver was _to_bay's other-floor branch (and _tick_to_bay's re-pick), which gave _bay_spot unchecked. Both now use _bay_there:3196 (_clear_bay; falls back to the count's bay, re-checked on arrival by retry_parks). Shown by probe tests/test_zz43.gd in scratch p.",
+ "other_edits": [
+  "fullfloor13.gd claims(): a floor copy with the same id is not counted as another floor (needed by _unblock's look)",
+  "test_carrier_route13.gd: approved B-311 click shift: test_b243 (both clicks) and test_b237_a_vehicle_moved_onto_the_carriers_end_spot (one click); no assertion changed",
+  "LAST EDIT, UNTESTED, not in scratch p: _hull_way returns copies of its cached answer. Before, a driving vehicle emptied the cached path (order.path was the same array). SUSPECTED, not proven, cause of the 2 new FAILs."
+ ],
+ "tests": {
+  "green_in_scratch_p_before_the_last_two_edits": "test_a22_three, a25_five, a25_three, a25_two_leave, a25_two_vehicles_at_every_portal_column, test_b239_a_parked_vehicle_moved: PASS. test_overlap_a_trip_vehicle_never_drives_into_a_standing_hull FAILED then (gap -0.280: the IFV set off while the making-way tank still drove); fixed with net13_clear on that order; its rerun is in all.out",
+  "new_never_run": [
+   "test_overlap_mixed_vehicles_both_ways_through_one_hall_all_arrive (liveness; FLOW_LIMIT 4000 is a guess and the comment beside it claims a measurement that was NOT made: measure, then correct both)",
+   "test_overlap_an_arrival_waits_in_the_link_for_a_hull_on_hold",
+   "test_overlap_a_bay_on_another_floor_is_given_only_when_clear",
+   "test_overlap_move_off_never_gives_a_covered_spot",
+   "test_overlap_a_queued_vehicle_waits_while_its_bay_is_covered"
+  ],
+  "count_note": "5 new tests, not 7: an earlier status said 7, that was wrong. None has run: neither RED nor green is known.",
+  "head_red_not_run": [
+   "test_overlap_move_off_never_moves_a_vehicle_on_hold",
+   "test_overlap_no_g13_park_order_replaces_a_hold"
+  ]
+ },
+ "run_17_files": {
+  "log": ".plan/g13/run/tmp/s2-dbg43/all.out",
+  "what": "scratch p, dbg43 sim before the cache-copy edit, old test_overlap13s2 (without the 5 new tests)",
+  "at_handoff": "275 PASS, 2 FAIL, in test_trips13; RESULT line not written yet. FAIL: test_a25_save_and_load_while_a_vehicle_waits_for_the_hall, test_a27_the_view_and_the_query_change_nothing. The FAILURE text prints at the end of the log.",
+  "warning": "do not copy files into scratch p or start another Godot until RESULT is there"
+ },
+ "chain": ".plan/g13/run/tmp/s2-dbg43/chain.sh (from dbg42's; never run; bash -n ok). mutcheck.sh beside it is a dry run: all 60 mutant expressions still change their file. MISSING: mutants for dbg43 (gate ignores hulls, hull13 queue key off, make-way off, eye right-of-way off, other-floor bay unchecked, cache copy off) and for the hull checks in _move_off and _tick_queue. links13.gd, understrike11.gd, test_trips13.gd, test_fullfloor13.gd are unchanged, so not in CHANGED.",
+ "next_command": "wait for RESULT in RUN/tmp/s2-dbg43/all.out, then: P=C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg42/p/game; cp sim/systems/trips13.gd sim/systems/fullfloor13.gd \"$P/sim/systems/\"; cp tests/test_overlap13s2.gd tests/test_carrier_route13.gd \"$P/tests/\"; bash .plan/g13/run/tmp/s2-dbg43/all.sh test_overlap13s2,test_trips13::test_a25_save_and_load_while_a_vehicle_waits_for_the_hall,test_trips13::test_a27_the_view_and_the_query_change_nothing",
+ "left_in_order": [
+  "the next command; fix what is red",
+  "back-off test for _eye_way",
+  "new tests and the two Hold tests on scratch h (HEAD), report RED honestly",
+  "add the missing mutants",
+  "all 17 files again",
+  "chain.sh",
+  "perf hashes: if changed, first differing tick and its cause",
+  "BUGS.md only after a green chain",
+  "cost of _hull_way while the view asks each frame: not measured",
+  "delete tests/test_zz43.gd from scratch p; scratch cleanup after a reparse-point check"
+ ],
+ "judgement": "Right-of-way approach: sound so far, a contained change, no owner choice needed now. The basis is the 6 deadlock tests only; liveness with mixed traffic is unproven and 2 tests are newly red. Known limit: an idle carrier in the way, or an idle vehicle with no clear spot to go to, is only named, so that arrival waits until the player moves it. If the liveness test shows new standoffs that need more than an order rule, stop and ask.",
+ "budget_note": "use the metered figure (277k at call 28), not s2-dbg43's estimates",
+ "backup": ".plan/g13/run/tmp/s2-dbg43/trips13.before.gd = dbg42's version",
+ "update_after_handoff": {
+  "run_result": "RESULT pass=368 fail=10 files=17 (all.out, finished; scratch p is free). All 10 in test_trips13; supersedes the 275/2 count",
+  "fails": {
+   "hash_differs_cache_bug_suspected": [
+    "a25_save_and_load",
+    "a27_view_and_query",
+    "save_and_load_during_a_lane_wait"
+   ],
+   "standoff_not_solved": [
+    "b098_departures (two_eye)",
+    "b103_queued_stander",
+    "a29_lift_rider x0 8 t 530",
+    "b092 north gap 1.2 (trip never finished)"
+   ],
+   "other_undiagnosed": [
+    "a_cancelled_stager x0 8 (not back in its bay)",
+    "b098_save_and_load (no queued vehicle sent out of the way)",
+    "b105 and b098: driving words false for a few ticks"
+   ]
+  },
+  "seen": "b098 two_eye and b103: started trip 74 (stage final) is stood by a parked IFV; trip 75 is queued with goes first words. _mouth_out_busy skips a queued stander at the eye, so 74 starts its final run into it; _eye_way covers only a blocker that is itself stood by the step guard.",
+  "judgement": "REVISED: NOT shown sound. New standoffs exist among departures at the eye. Rerun after the cache-copy edit first, then decide if a contained eye rule covers them; if not, write the two options for orch."
+ }
+}

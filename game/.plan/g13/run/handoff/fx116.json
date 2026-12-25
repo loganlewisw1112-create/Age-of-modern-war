@@ -1,0 +1,12 @@
+{"from":"fx116","base":"33e1fe52e","state":"DONE; nothing left to run",
+"bytes":"RUN/tmp/fx116/bytes (10 files), md5 in RUN/tmp/fx116/md5.txt; no sim file",
+"done":{
+"B-337":{"fix":["full_floor_view13.gd:260","under_floor_view.gd:1599,1650,1661"],"tests":"test_play13s2 test_b337_* (4)"},
+"B-338":{"fix":["network_page13.gd:1134","hud.gd:692","freight_page13.gd no_room_why, head_line"],"tests":"test_play13s2 test_b338_* (3)","measured":"evidence/s2/fx116-play-new-fu.log: 27 of 200 into Storage, 173 to the surface, total 1400"},
+"B-344":{"fix":["freight_page13.gd no_room_why, load_near","network_page13.gd:1134"],"tests":"test_play13s2 test_b344_*"},
+"B-339":{"fix":["freight_page13.gd:120","bunker_hud.gd:297,392","floor_card13.gd:87","bunker_stack.gd:385"],"tests":"test_play13s2 test_b339_*"},
+"transit_tag":{"fix":["under_floor_view.gd:2500"],"tests":"test_b339_every_tag_is_drawn_and_none_covers_another"}},
+"on_exactly_these_bytes":["final2-1: 63 pass 0 fail (test_play13s2, text13s2, orders13s2, hud13, hud13s2b, trips13::test_a27)","final2-2: 64 pass 0 fail (hud13s2c, hud13s2d, practice13s2, integrate13s2, portal_motion13 pure-call test)","mutant 14 killed"],
+"before_the_last_edit":["last edit: freight_page13.gd ship_state, 10:38, during hash5 seed 1","hash5 5 of 5","final-1..4: 308 pass, 1 fail (test_a27, the reason for the edit)","19 other mutants killed","all pictures"],
+"left":["owner/art decision: need art.workshop_bay4","B-344 not seen in a real window"],
+"next_command":"none","slips":"python with a dash and empty stdin once (no code ran)"}

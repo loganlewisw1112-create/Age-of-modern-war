@@ -21,6 +21,7 @@ extends Node
 ##   --editor-demo=ABS_DIR               (G4e) scripted editor tour: one screenshot per tab, then quit
 ##   --tutorial                          (G5 ED5) start the tutorial match (content/scenarios/tutorial.rtsmap)
 ##   --load=<path>                       (G6 ED6) open a SaveSystem save (user:// or absolute) in the match view
+##   --load-options=network13            (G13 D1) with --load: switch the bunker network on for an old save (Network13.adopt)
 ##                                       (with --speed=N; replays / doctrine demos start from a real save)
 
 const MatchViewScript = preload("res://presentation/match_view.gd")
@@ -466,6 +467,8 @@ func load_from(path: String) -> String:
 	var w = S.load(path)
 	if w == null or not (w is SimWorld):
 		return "The save file is missing, corrupt or from an unsupported version."
+	if _args.has("load-options") and String(_args["load-options"]).split(",", false).has("network13"):
+		SimWorld.Network13.adopt(w)   # G13 (D1, U3-35): an old save joins the bunker network only by this explicit option
 	_begin_world(w)
 	return ""
 

@@ -1,0 +1,1601 @@
+{
+  "bay_points": [],
+  "bay_rule": "centre of each repair bay in tiles, 0.1 rounded (D11); a full storage floor has none (plan section 10, Q2)",
+  "blocked": [
+    [
+      5.0,
+      1.0
+    ],
+    [
+      6.0,
+      1.0
+    ],
+    [
+      7.0,
+      1.0
+    ],
+    [
+      8.0,
+      1.0
+    ],
+    [
+      9.0,
+      1.0
+    ],
+    [
+      10.0,
+      1.0
+    ],
+    [
+      11.0,
+      1.0
+    ],
+    [
+      12.0,
+      1.0
+    ],
+    [
+      13.0,
+      1.0
+    ],
+    [
+      14.0,
+      1.0
+    ],
+    [
+      15.0,
+      1.0
+    ],
+    [
+      16.0,
+      1.0
+    ],
+    [
+      17.0,
+      1.0
+    ],
+    [
+      18.0,
+      1.0
+    ],
+    [
+      19.0,
+      1.0
+    ],
+    [
+      5.0,
+      2.0
+    ],
+    [
+      6.0,
+      2.0
+    ],
+    [
+      7.0,
+      2.0
+    ],
+    [
+      8.0,
+      2.0
+    ],
+    [
+      9.0,
+      2.0
+    ],
+    [
+      10.0,
+      2.0
+    ],
+    [
+      11.0,
+      2.0
+    ],
+    [
+      12.0,
+      2.0
+    ],
+    [
+      13.0,
+      2.0
+    ],
+    [
+      14.0,
+      2.0
+    ],
+    [
+      15.0,
+      2.0
+    ],
+    [
+      16.0,
+      2.0
+    ],
+    [
+      17.0,
+      2.0
+    ],
+    [
+      18.0,
+      2.0
+    ],
+    [
+      19.0,
+      2.0
+    ],
+    [
+      5.0,
+      3.0
+    ],
+    [
+      6.0,
+      3.0
+    ],
+    [
+      7.0,
+      3.0
+    ],
+    [
+      8.0,
+      3.0
+    ],
+    [
+      9.0,
+      3.0
+    ],
+    [
+      10.0,
+      3.0
+    ],
+    [
+      11.0,
+      3.0
+    ],
+    [
+      12.0,
+      3.0
+    ],
+    [
+      13.0,
+      3.0
+    ],
+    [
+      14.0,
+      3.0
+    ],
+    [
+      15.0,
+      3.0
+    ],
+    [
+      16.0,
+      3.0
+    ],
+    [
+      17.0,
+      3.0
+    ],
+    [
+      18.0,
+      3.0
+    ],
+    [
+      19.0,
+      3.0
+    ],
+    [
+      3.0,
+      7.0
+    ],
+    [
+      4.0,
+      7.0
+    ],
+    [
+      5.0,
+      7.0
+    ],
+    [
+      6.0,
+      7.0
+    ],
+    [
+      7.0,
+      7.0
+    ],
+    [
+      8.0,
+      7.0
+    ],
+    [
+      9.0,
+      7.0
+    ],
+    [
+      14.0,
+      7.0
+    ],
+    [
+      15.0,
+      7.0
+    ],
+    [
+      16.0,
+      7.0
+    ],
+    [
+      17.0,
+      7.0
+    ],
+    [
+      18.0,
+      7.0
+    ],
+    [
+      19.0,
+      7.0
+    ],
+    [
+      3.0,
+      8.0
+    ],
+    [
+      4.0,
+      8.0
+    ],
+    [
+      5.0,
+      8.0
+    ],
+    [
+      6.0,
+      8.0
+    ],
+    [
+      7.0,
+      8.0
+    ],
+    [
+      8.0,
+      8.0
+    ],
+    [
+      9.0,
+      8.0
+    ],
+    [
+      14.0,
+      8.0
+    ],
+    [
+      15.0,
+      8.0
+    ],
+    [
+      16.0,
+      8.0
+    ],
+    [
+      17.0,
+      8.0
+    ],
+    [
+      18.0,
+      8.0
+    ],
+    [
+      19.0,
+      8.0
+    ],
+    [
+      3.0,
+      9.0
+    ],
+    [
+      4.0,
+      9.0
+    ],
+    [
+      5.0,
+      9.0
+    ],
+    [
+      6.0,
+      9.0
+    ],
+    [
+      7.0,
+      9.0
+    ],
+    [
+      8.0,
+      9.0
+    ],
+    [
+      9.0,
+      9.0
+    ],
+    [
+      14.0,
+      9.0
+    ],
+    [
+      15.0,
+      9.0
+    ],
+    [
+      16.0,
+      9.0
+    ],
+    [
+      17.0,
+      9.0
+    ],
+    [
+      18.0,
+      9.0
+    ],
+    [
+      19.0,
+      9.0
+    ],
+    [
+      3.0,
+      10.0
+    ],
+    [
+      4.0,
+      10.0
+    ],
+    [
+      5.0,
+      10.0
+    ],
+    [
+      6.0,
+      10.0
+    ],
+    [
+      7.0,
+      10.0
+    ],
+    [
+      8.0,
+      10.0
+    ],
+    [
+      9.0,
+      10.0
+    ],
+    [
+      10.0,
+      10.0
+    ],
+    [
+      11.0,
+      10.0
+    ],
+    [
+      12.0,
+      10.0
+    ],
+    [
+      13.0,
+      10.0
+    ],
+    [
+      14.0,
+      10.0
+    ],
+    [
+      15.0,
+      10.0
+    ],
+    [
+      16.0,
+      10.0
+    ],
+    [
+      17.0,
+      10.0
+    ],
+    [
+      18.0,
+      10.0
+    ],
+    [
+      19.0,
+      10.0
+    ],
+    [
+      3.0,
+      11.0
+    ],
+    [
+      4.0,
+      11.0
+    ],
+    [
+      5.0,
+      11.0
+    ],
+    [
+      6.0,
+      11.0
+    ],
+    [
+      7.0,
+      11.0
+    ],
+    [
+      8.0,
+      11.0
+    ],
+    [
+      9.0,
+      11.0
+    ],
+    [
+      10.0,
+      11.0
+    ],
+    [
+      11.0,
+      11.0
+    ],
+    [
+      12.0,
+      11.0
+    ],
+    [
+      13.0,
+      11.0
+    ],
+    [
+      14.0,
+      11.0
+    ],
+    [
+      15.0,
+      11.0
+    ],
+    [
+      16.0,
+      11.0
+    ],
+    [
+      17.0,
+      11.0
+    ],
+    [
+      18.0,
+      11.0
+    ],
+    [
+      19.0,
+      11.0
+    ],
+    [
+      3.0,
+      12.0
+    ],
+    [
+      4.0,
+      12.0
+    ],
+    [
+      5.0,
+      12.0
+    ],
+    [
+      6.0,
+      12.0
+    ],
+    [
+      7.0,
+      12.0
+    ],
+    [
+      8.0,
+      12.0
+    ],
+    [
+      9.0,
+      12.0
+    ],
+    [
+      10.0,
+      12.0
+    ],
+    [
+      11.0,
+      12.0
+    ],
+    [
+      12.0,
+      12.0
+    ],
+    [
+      13.0,
+      12.0
+    ],
+    [
+      14.0,
+      12.0
+    ],
+    [
+      15.0,
+      12.0
+    ],
+    [
+      16.0,
+      12.0
+    ],
+    [
+      17.0,
+      12.0
+    ],
+    [
+      18.0,
+      12.0
+    ],
+    [
+      19.0,
+      12.0
+    ],
+    [
+      3.0,
+      13.0
+    ],
+    [
+      4.0,
+      13.0
+    ],
+    [
+      5.0,
+      13.0
+    ],
+    [
+      6.0,
+      13.0
+    ],
+    [
+      7.0,
+      13.0
+    ],
+    [
+      8.0,
+      13.0
+    ],
+    [
+      9.0,
+      13.0
+    ],
+    [
+      10.0,
+      13.0
+    ],
+    [
+      11.0,
+      13.0
+    ],
+    [
+      12.0,
+      13.0
+    ],
+    [
+      13.0,
+      13.0
+    ],
+    [
+      14.0,
+      13.0
+    ],
+    [
+      15.0,
+      13.0
+    ],
+    [
+      16.0,
+      13.0
+    ],
+    [
+      17.0,
+      13.0
+    ],
+    [
+      18.0,
+      13.0
+    ],
+    [
+      19.0,
+      13.0
+    ]
+  ],
+  "blocked_rule": "tiles any part of which is covered by a hall-level layout item of kind line, store, shop, cell, plant or room (docs/g13/storage/layout_storage_v1.json, metres / 4); bays, wash, dock, drives, lift, stairs stay open",
+  "compose": "ground base; ground_anim[frame] (replace); shadow[frame] (blend); props_0..4[frame] (blend), all at crop origin + pos + cell offset. Layer images are RGBA sheets: cell (w, h), cols, rows, frame k at ((k % cols) * w, (k / cols) * h); frames = 1 means static",
+  "draws": {
+    "hall": {
+      "dig": {
+        "approved": false
+      },
+      "emergency": {
+        "approved": true,
+        "ground": {
+          "cell": [
+            1760.0,
+            920.0
+          ],
+          "cols": 1.0,
+          "file": "hall_emergency/ground.png",
+          "frames": 1.0,
+          "pos": [
+            0.0,
+            0.0
+          ],
+          "rows": 1.0
+        },
+        "ground_anim": {},
+        "key_frame": 10.0,
+        "loop": {
+          "frames": 32.0,
+          "hz": 7.1429,
+          "ms": 140.0
+        },
+        "props": [
+          {
+            "cell": [
+              1082.0,
+              409.0
+            ],
+            "cols": 7.0,
+            "file": "hall_emergency/props_0.png",
+            "frames": 32.0,
+            "pos": [
+              435.0,
+              234.0
+            ],
+            "rows": 5.0,
+            "sort_key": {
+              "depth": 39.1817,
+              "depth_tiles": 16.0,
+              "layer": 1.0,
+              "parts": 8.0
+            }
+          },
+          {
+            "cell": [
+              917.0,
+              404.0
+            ],
+            "cols": 8.0,
+            "file": "hall_emergency/props_1.png",
+            "frames": 32.0,
+            "pos": [
+              518.0,
+              287.0
+            ],
+            "rows": 4.0,
+            "sort_key": {
+              "depth": 42.5449,
+              "depth_tiles": 17.37,
+              "layer": 1.0,
+              "parts": 8.0
+            }
+          },
+          {
+            "cell": [
+              98.0,
+              40.0
+            ],
+            "cols": 32.0,
+            "file": "hall_emergency/props_2.png",
+            "frames": 32.0,
+            "pos": [
+              1026.0,
+              560.0
+            ],
+            "rows": 1.0,
+            "sort_key": {
+              "depth": 45.7772,
+              "depth_tiles": 18.69,
+              "layer": 1.0,
+              "parts": 8.0
+            }
+          },
+          {
+            "cell": [
+              524.0,
+              313.0
+            ],
+            "cols": 15.0,
+            "file": "hall_emergency/props_3.png",
+            "frames": 32.0,
+            "pos": [
+              934.0,
+              479.0
+            ],
+            "rows": 3.0,
+            "sort_key": {
+              "depth": 60.1347,
+              "depth_tiles": 24.55,
+              "layer": 1.0,
+              "parts": 9.0
+            }
+          },
+          {
+            "cell": [
+              468.0,
+              194.0
+            ],
+            "cols": 17.0,
+            "file": "hall_emergency/props_4.png",
+            "frames": 32.0,
+            "pos": [
+              802.0,
+              642.0
+            ],
+            "rows": 2.0,
+            "sort_key": {
+              "depth": 72.644,
+              "depth_tiles": 29.66,
+              "layer": 1.0,
+              "parts": 7.0
+            }
+          }
+        ],
+        "shadow": {
+          "cell": [
+            1082.0,
+            525.0
+          ],
+          "cols": 7.0,
+          "file": "hall_emergency/shadow.png",
+          "frames": 32.0,
+          "pos": [
+            463.0,
+            313.0
+          ],
+          "rows": 5.0
+        },
+        "stem": "floor_storage_emergency"
+      },
+      "fit": {
+        "approved": false
+      },
+      "running": {
+        "approved": true,
+        "ground": {
+          "cell": [
+            1760.0,
+            920.0
+          ],
+          "cols": 1.0,
+          "file": "hall_running/ground.png",
+          "frames": 1.0,
+          "pos": [
+            0.0,
+            0.0
+          ],
+          "rows": 1.0
+        },
+        "ground_anim": {},
+        "key_frame": 10.0,
+        "loop": {
+          "frames": 32.0,
+          "hz": 7.1429,
+          "ms": 140.0
+        },
+        "props": [
+          {
+            "cell": [
+              1082.0,
+              334.0
+            ],
+            "cols": 7.0,
+            "file": "hall_running/props_0.png",
+            "frames": 32.0,
+            "pos": [
+              435.0,
+              234.0
+            ],
+            "rows": 5.0,
+            "sort_key": {
+              "depth": 34.5347,
+              "depth_tiles": 14.1,
+              "layer": 1.0,
+              "parts": 8.0
+            }
+          },
+          {
+            "cell": [
+              846.0,
+              253.0
+            ],
+            "cols": 9.0,
+            "file": "hall_running/props_1.png",
+            "frames": 32.0,
+            "pos": [
+              578.0,
+              390.0
+            ],
+            "rows": 4.0,
+            "sort_key": {
+              "depth": 45.8075,
+              "depth_tiles": 18.7,
+              "layer": 1.0,
+              "parts": 10.0
+            }
+          },
+          {
+            "cell": [
+              524.0,
+              313.0
+            ],
+            "cols": 15.0,
+            "file": "hall_running/props_2.png",
+            "frames": 32.0,
+            "pos": [
+              934.0,
+              479.0
+            ],
+            "rows": 3.0,
+            "sort_key": {
+              "depth": 53.6462,
+              "depth_tiles": 21.9,
+              "layer": 1.0,
+              "parts": 9.0
+            }
+          },
+          {
+            "cell": [
+              573.0,
+              173.0
+            ],
+            "cols": 14.0,
+            "file": "hall_running/props_3.png",
+            "frames": 32.0,
+            "pos": [
+              802.0,
+              558.0
+            ],
+            "rows": 3.0,
+            "sort_key": {
+              "depth": 61.0451,
+              "depth_tiles": 24.92,
+              "layer": 1.0,
+              "parts": 9.0
+            }
+          },
+          {
+            "cell": [
+              428.0,
+              173.0
+            ],
+            "cols": 19.0,
+            "file": "hall_running/props_4.png",
+            "frames": 32.0,
+            "pos": [
+              880.0,
+              663.0
+            ],
+            "rows": 2.0,
+            "sort_key": {
+              "depth": 72.0805,
+              "depth_tiles": 29.43,
+              "layer": 1.0,
+              "parts": 8.0
+            }
+          }
+        ],
+        "shadow": {
+          "cell": [
+            1082.0,
+            525.0
+          ],
+          "cols": 7.0,
+          "file": "hall_running/shadow.png",
+          "frames": 32.0,
+          "pos": [
+            463.0,
+            313.0
+          ],
+          "rows": 5.0
+        },
+        "stem": "floor_storage"
+      },
+      "shutdown": {
+        "approved": true,
+        "ground": {
+          "cell": [
+            1760.0,
+            920.0
+          ],
+          "cols": 1.0,
+          "file": "hall_shutdown/ground.png",
+          "frames": 1.0,
+          "pos": [
+            0.0,
+            0.0
+          ],
+          "rows": 1.0
+        },
+        "ground_anim": {},
+        "key_frame": 10.0,
+        "loop": {
+          "frames": 32.0,
+          "hz": 7.1429,
+          "ms": 140.0
+        },
+        "props": [
+          {
+            "cell": [
+              1082,
+              447
+            ],
+            "cols": 7,
+            "file": "hall_shutdown/props_0.png",
+            "frames": 32,
+            "pos": [
+              435,
+              234
+            ],
+            "rows": 5,
+            "sort_key": {
+              "depth": 32.155,
+              "depth_tiles": 13.13,
+              "layer": 1.0,
+              "parts": 6.0
+            }
+          },
+          {
+            "cell": [
+              913,
+              433
+            ],
+            "cols": 8,
+            "file": "hall_shutdown/props_1.png",
+            "frames": 32,
+            "pos": [
+              520,
+              288
+            ],
+            "rows": 4,
+            "sort_key": {
+              "depth": 45.5507,
+              "depth_tiles": 18.6,
+              "layer": 1.0,
+              "parts": 7.0
+            }
+          },
+          {
+            "cell": [
+              524,
+              313
+            ],
+            "cols": 15,
+            "file": "hall_shutdown/props_2.png",
+            "frames": 32,
+            "pos": [
+              934,
+              479
+            ],
+            "rows": 3,
+            "sort_key": {
+              "depth": 59.889,
+              "depth_tiles": 24.45,
+              "layer": 1.0,
+              "parts": 6.0
+            }
+          },
+          {
+            "cell": [
+              572,
+              173
+            ],
+            "cols": 14,
+            "file": "hall_shutdown/props_3.png",
+            "frames": 32,
+            "pos": [
+              802,
+              558
+            ],
+            "rows": 3,
+            "sort_key": {
+              "depth": 65.778,
+              "depth_tiles": 26.85,
+              "layer": 1.0,
+              "parts": 5.0
+            }
+          },
+          {
+            "cell": [
+              351,
+              173
+            ],
+            "cols": 23,
+            "file": "hall_shutdown/props_4.png",
+            "frames": 32,
+            "pos": [
+              919,
+              663
+            ],
+            "rows": 2,
+            "sort_key": {
+              "depth": 72.644,
+              "depth_tiles": 29.66,
+              "layer": 1.0,
+              "parts": 4.0
+            }
+          }
+        ],
+        "shadow": {
+          "cell": [
+            1082,
+            525
+          ],
+          "cols": 7,
+          "file": "hall_shutdown/shadow.png",
+          "frames": 32,
+          "pos": [
+            463,
+            313
+          ],
+          "rows": 5
+        },
+        "stem": "floor_storage_shutdown"
+      }
+    },
+    "rooms": {
+      "dig": {
+        "approved": false
+      },
+      "emergency": {
+        "approved": true,
+        "ground": {
+          "cell": [
+            1760.0,
+            920.0
+          ],
+          "cols": 1.0,
+          "file": "rooms_emergency/ground.png",
+          "frames": 1.0,
+          "pos": [
+            0.0,
+            0.0
+          ],
+          "rows": 1.0
+        },
+        "ground_anim": {
+          "cell": [
+            1242.0,
+            247.0
+          ],
+          "cols": 6.0,
+          "file": "rooms_emergency/ground_anim.png",
+          "frames": 32.0,
+          "pos": [
+            330.0,
+            191.0
+          ],
+          "rows": 6.0
+        },
+        "key_frame": 10.0,
+        "loop": {
+          "frames": 32.0,
+          "hz": 7.1429,
+          "ms": 140.0
+        },
+        "props": [
+          {
+            "cell": [
+              1082.0,
+              409.0
+            ],
+            "cols": 7.0,
+            "file": "rooms_emergency/props_0.png",
+            "frames": 32.0,
+            "pos": [
+              435.0,
+              234.0
+            ],
+            "rows": 5.0,
+            "sort_key": {
+              "depth": 39.1817,
+              "depth_tiles": 16.0,
+              "layer": 1.0,
+              "parts": 8.0
+            }
+          },
+          {
+            "cell": [
+              917.0,
+              404.0
+            ],
+            "cols": 8.0,
+            "file": "rooms_emergency/props_1.png",
+            "frames": 32.0,
+            "pos": [
+              518.0,
+              287.0
+            ],
+            "rows": 4.0,
+            "sort_key": {
+              "depth": 42.5449,
+              "depth_tiles": 17.37,
+              "layer": 1.0,
+              "parts": 8.0
+            }
+          },
+          {
+            "cell": [
+              98.0,
+              40.0
+            ],
+            "cols": 32.0,
+            "file": "rooms_emergency/props_2.png",
+            "frames": 32.0,
+            "pos": [
+              1026.0,
+              560.0
+            ],
+            "rows": 1.0,
+            "sort_key": {
+              "depth": 45.7772,
+              "depth_tiles": 18.69,
+              "layer": 1.0,
+              "parts": 8.0
+            }
+          },
+          {
+            "cell": [
+              524.0,
+              313.0
+            ],
+            "cols": 15.0,
+            "file": "rooms_emergency/props_3.png",
+            "frames": 32.0,
+            "pos": [
+              934.0,
+              479.0
+            ],
+            "rows": 3.0,
+            "sort_key": {
+              "depth": 60.1347,
+              "depth_tiles": 24.55,
+              "layer": 1.0,
+              "parts": 9.0
+            }
+          },
+          {
+            "cell": [
+              468.0,
+              194.0
+            ],
+            "cols": 17.0,
+            "file": "rooms_emergency/props_4.png",
+            "frames": 32.0,
+            "pos": [
+              802.0,
+              642.0
+            ],
+            "rows": 2.0,
+            "sort_key": {
+              "depth": 72.644,
+              "depth_tiles": 29.66,
+              "layer": 1.0,
+              "parts": 7.0
+            }
+          }
+        ],
+        "shadow": {
+          "cell": [
+            1082.0,
+            525.0
+          ],
+          "cols": 7.0,
+          "file": "rooms_emergency/shadow.png",
+          "frames": 32.0,
+          "pos": [
+            463.0,
+            313.0
+          ],
+          "rows": 5.0
+        },
+        "stem": "floor_storage_rooms_emergency"
+      },
+      "fit": {
+        "approved": false
+      },
+      "running": {
+        "approved": true,
+        "ground": {
+          "cell": [
+            1760.0,
+            920.0
+          ],
+          "cols": 1.0,
+          "file": "rooms_running/ground.png",
+          "frames": 1.0,
+          "pos": [
+            0.0,
+            0.0
+          ],
+          "rows": 1.0
+        },
+        "ground_anim": {
+          "cell": [
+            1190.0,
+            204.0
+          ],
+          "cols": 6.0,
+          "file": "rooms_running/ground_anim.png",
+          "frames": 32.0,
+          "pos": [
+            376.0,
+            260.0
+          ],
+          "rows": 6.0
+        },
+        "key_frame": 10.0,
+        "loop": {
+          "frames": 32.0,
+          "hz": 7.1429,
+          "ms": 140.0
+        },
+        "props": [
+          {
+            "cell": [
+              1082.0,
+              334.0
+            ],
+            "cols": 7.0,
+            "file": "rooms_running/props_0.png",
+            "frames": 32.0,
+            "pos": [
+              435.0,
+              234.0
+            ],
+            "rows": 5.0,
+            "sort_key": {
+              "depth": 34.5347,
+              "depth_tiles": 14.1,
+              "layer": 1.0,
+              "parts": 8.0
+            }
+          },
+          {
+            "cell": [
+              846.0,
+              253.0
+            ],
+            "cols": 9.0,
+            "file": "rooms_running/props_1.png",
+            "frames": 32.0,
+            "pos": [
+              578.0,
+              390.0
+            ],
+            "rows": 4.0,
+            "sort_key": {
+              "depth": 45.8075,
+              "depth_tiles": 18.7,
+              "layer": 1.0,
+              "parts": 10.0
+            }
+          },
+          {
+            "cell": [
+              524.0,
+              313.0
+            ],
+            "cols": 15.0,
+            "file": "rooms_running/props_2.png",
+            "frames": 32.0,
+            "pos": [
+              934.0,
+              479.0
+            ],
+            "rows": 3.0,
+            "sort_key": {
+              "depth": 53.6462,
+              "depth_tiles": 21.9,
+              "layer": 1.0,
+              "parts": 9.0
+            }
+          },
+          {
+            "cell": [
+              573.0,
+              173.0
+            ],
+            "cols": 14.0,
+            "file": "rooms_running/props_3.png",
+            "frames": 32.0,
+            "pos": [
+              802.0,
+              558.0
+            ],
+            "rows": 3.0,
+            "sort_key": {
+              "depth": 61.0451,
+              "depth_tiles": 24.92,
+              "layer": 1.0,
+              "parts": 9.0
+            }
+          },
+          {
+            "cell": [
+              428.0,
+              173.0
+            ],
+            "cols": 19.0,
+            "file": "rooms_running/props_4.png",
+            "frames": 32.0,
+            "pos": [
+              880.0,
+              663.0
+            ],
+            "rows": 2.0,
+            "sort_key": {
+              "depth": 72.0805,
+              "depth_tiles": 29.43,
+              "layer": 1.0,
+              "parts": 8.0
+            }
+          }
+        ],
+        "shadow": {
+          "cell": [
+            1082.0,
+            525.0
+          ],
+          "cols": 7.0,
+          "file": "rooms_running/shadow.png",
+          "frames": 32.0,
+          "pos": [
+            463.0,
+            313.0
+          ],
+          "rows": 5.0
+        },
+        "stem": "floor_storage_rooms"
+      },
+      "shutdown": {
+        "approved": true,
+        "ground": {
+          "cell": [
+            1760.0,
+            920.0
+          ],
+          "cols": 1.0,
+          "file": "rooms_shutdown/ground.png",
+          "frames": 1.0,
+          "pos": [
+            0.0,
+            0.0
+          ],
+          "rows": 1.0
+        },
+        "ground_anim": {
+          "cell": [
+            961.0,
+            121.0
+          ],
+          "cols": 8.0,
+          "file": "rooms_shutdown/ground_anim.png",
+          "frames": 32.0,
+          "pos": [
+            420.0,
+            317.0
+          ],
+          "rows": 4.0
+        },
+        "key_frame": 10.0,
+        "loop": {
+          "frames": 32.0,
+          "hz": 7.1429,
+          "ms": 140.0
+        },
+        "props": [
+          {
+            "cell": [
+              1082,
+              447
+            ],
+            "cols": 7,
+            "file": "rooms_shutdown/props_0.png",
+            "frames": 32,
+            "pos": [
+              435,
+              234
+            ],
+            "rows": 5,
+            "sort_key": {
+              "depth": 32.155,
+              "depth_tiles": 13.13,
+              "layer": 1.0,
+              "parts": 6.0
+            }
+          },
+          {
+            "cell": [
+              913,
+              433
+            ],
+            "cols": 8,
+            "file": "rooms_shutdown/props_1.png",
+            "frames": 32,
+            "pos": [
+              520,
+              288
+            ],
+            "rows": 4,
+            "sort_key": {
+              "depth": 45.5507,
+              "depth_tiles": 18.6,
+              "layer": 1.0,
+              "parts": 7.0
+            }
+          },
+          {
+            "cell": [
+              524,
+              313
+            ],
+            "cols": 15,
+            "file": "rooms_shutdown/props_2.png",
+            "frames": 32,
+            "pos": [
+              934,
+              479
+            ],
+            "rows": 3,
+            "sort_key": {
+              "depth": 59.889,
+              "depth_tiles": 24.45,
+              "layer": 1.0,
+              "parts": 6.0
+            }
+          },
+          {
+            "cell": [
+              572,
+              173
+            ],
+            "cols": 14,
+            "file": "rooms_shutdown/props_3.png",
+            "frames": 32,
+            "pos": [
+              802,
+              558
+            ],
+            "rows": 3,
+            "sort_key": {
+              "depth": 65.778,
+              "depth_tiles": 26.85,
+              "layer": 1.0,
+              "parts": 5.0
+            }
+          },
+          {
+            "cell": [
+              351,
+              173
+            ],
+            "cols": 23,
+            "file": "rooms_shutdown/props_4.png",
+            "frames": 32,
+            "pos": [
+              919,
+              663
+            ],
+            "rows": 2,
+            "sort_key": {
+              "depth": 72.644,
+              "depth_tiles": 29.66,
+              "layer": 1.0,
+              "parts": 4.0
+            }
+          }
+        ],
+        "shadow": {
+          "cell": [
+            1082,
+            525
+          ],
+          "cols": 7,
+          "file": "rooms_shutdown/shadow.png",
+          "frames": 32,
+          "pos": [
+            463,
+            313
+          ],
+          "rows": 5
+        },
+        "stem": "floor_storage_rooms_shutdown"
+      }
+    }
+  },
+  "fixtures": "the ground layer carries the kit's own lift pit, stairs, walls and lift cabin exactly as approved",
+  "frames": 32.0,
+  "group": "g13_floor_storage",
+  "hall_tiles": [
+    20.0,
+    14.0
+  ],
+  "hz": 7.1429,
+  "ms": 140.0,
+  "sort_key": "{layer, depth}: depth = Mesh._depth(centroid) + bias = 0.6124 * (x + y) + 0.5 * z in world metres (x, y = 4 per tile); a unit at (tx, ty, z m) has 0.6124 * 4 * (tx + ty) + 0.5 * z; draw it after every props band whose depth is below its own",
+  "states": {
+    "dig": {
+      "approved": false,
+      "look": "dig",
+      "note": "stage art not approved; WP11b draws G12 props"
+    },
+    "emergency": {
+      "approved": true,
+      "look": "emergency"
+    },
+    "fit": {
+      "approved": false,
+      "look": "fit",
+      "note": "stage art not approved; WP11b draws G12 props"
+    },
+    "running": {
+      "approved": true,
+      "look": "running"
+    },
+    "shutdown": {
+      "approved": true,
+      "look": "shutdown"
+    }
+  },
+  "tile": [
+    64.0,
+    32.0
+  ],
+  "version": 1.0,
+  "views": {
+    "hall": {
+      "canvas": [
+        1800.0,
+        960.0
+      ],
+      "crop": [
+        20.0,
+        30.0,
+        1760.0,
+        920.0
+      ],
+      "hall": [
+        20.0,
+        14.0
+      ],
+      "origin": [
+        880.0,
+        300.0
+      ]
+    },
+    "rooms": {
+      "canvas": [
+        1800.0,
+        960.0
+      ],
+      "crop": [
+        20.0,
+        30.0,
+        1760.0,
+        920.0
+      ],
+      "hall": [
+        20.0,
+        14.0
+      ],
+      "origin": [
+        880.0,
+        300.0
+      ]
+    }
+  },
+  "wall_height": 72.0
+}

@@ -11,7 +11,13 @@ const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
+## dbg39: the card hint of a vehicle riding the lift cabin: its right-click (lift, stairs or floor) is a move order; it rides on, then drives there.
+const CABIN_HINT := "In the lift: right-click a spot to drive there after the ride"
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
+const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
+const Stock13 = preload("res://sim/systems/stock13.gd")
+const Trips13 = preload("res://sim/systems/trips13.gd")
+const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
 
@@ -77,10 +83,13 @@ func sig() -> String:
 	var tool: Dictionary = fv.plan_mode if fv != null else {}
 	var b: Dictionary = floor.get("blockage", {})
 	var above: bool = floor_index() > 0 and (entrance().get("understrike_floors", [])[floor_index() - 1] as Dictionary).has("blockage")
-	var g13 := ""   # G13: the Network page rows, or the floor card's link and trip buttons (empty with G13 off)
+	var vm := ""
+	if fv != null:
+		vm = FloorCard13.mode_of(fv) + str(floor.get("room", {}).has("full13")) + String(floor.get("room", {}).get("up13", {}).get("phase", ""))   # Back Rooms / Hall button
+	var g13 := vm   # G13: the Network page rows, or the floor card's link and trip buttons (empty with G13 off)
 	var gw: SimWorld = hud_world()
 	if gw != null:
-		g13 = NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else NetworkPage13.floor_sig(gw, entrance(), floor)
+		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else NetworkPage13.floor_sig(gw, entrance(), floor))
 	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
 		str(int(room.get("remaining_ticks", 0)) > 0), page, String(tool.get("kind", "")) + String(tool.get("template", "")),
 		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above), g13]
@@ -174,6 +183,8 @@ func enforce(hud) -> void:
 	for c in _hidden:
 		if is_instance_valid(c) and c.visible:
 			c.visible = false
+	group_alerts(hud)
+	place_alerts(hud)
 	var strip = hud.cardbar.get("strip")   # facility-card strip + FRONT / ATTACK HERE flow bar: surface only
 	if strip is CanvasItem and strip.visible:
 		strip.visible = false
@@ -182,7 +193,41 @@ func enforce(hud) -> void:
 	var w: SimWorld = hud._world()
 	if stack != null and is_instance_valid(stack) and w != null:
 		var e := entrance()
+		stack.sim = hud._world()
 		stack.show_bunker(e, floor_index(), not e.is_empty() and Understrike11.bunker_has_power(w, e))
+
+
+## B-147: the same plain line pressed again is one line with a count ("... (x3)"), not a stack. Keyed alerts already replace in place.
+static func group_alerts(hud) -> void:
+	var kept: Array = []
+	var seen := {}   # base words -> the line that carries them
+	for a in hud._alerts:
+		if String(a.get("key", "")) != "":
+			kept.append(a)
+			continue
+		var base := String(a.get("base", a.text))
+		a["base"] = base
+		if seen.has(base):
+			var prev: Dictionary = seen[base]
+			a["n"] = int(prev.get("n", 1)) + int(a.get("n", 1))
+			kept.erase(prev)
+		seen[base] = a
+		kept.append(a)
+		a.text = base if int(a.get("n", 1)) < 2 else "%s (x%d)" % [base, int(a.n)]
+	hud._alerts = kept
+
+
+## B-147: the alert lines sit in the HUD band just above the bottom panel, where the fixed floor view draws no art, and not over the
+## Back Rooms in the north-west. Never above ALERT_TOP.
+static func place_alerts(hud) -> void:
+	var content := hud._left_scroll.get_child(0) as Control
+	var need: float = maxf(content.get_combined_minimum_size().y, content.size.y)   # the size is the wrapped height, the minimum may lag a frame
+	var cs: Vector2 = hud.layer.canvas_size()
+	var bottom: float = cs.y - hud.BOTTOM_H - 12.0
+	if hud._hover_lbl != null:   # B-223: the floor's info line (hover text) takes the row above the bottom panel; the alert lines end above it
+		bottom = cs.y + hud._hover_lbl.offset_top - 2.0
+	hud._left_scroll.position.y = maxf(ALERT_TOP, bottom - need)
+	hud._left_scroll.size.y = minf(maxf(hud._left_scroll.size.y, need), bottom - hud._left_scroll.position.y)   # never into the bottom card
 
 
 func hover_text() -> String:
@@ -219,21 +264,42 @@ func inspect(hud, w: SimWorld) -> void:
 		var home: Dictionary = Floor11.floor_of(e, u)
 		var depth := Floor11.floor_index(e, int(home.get("id", -1))) + 1
 		hud._insp_name.text = "%s  (B%d)" % [String(d.get("name", u.def)), depth]
-		info += "
-" + activity(w, e, u)
 		var room: Dictionary = home.get("room", {})
+		var repair_why := SimWorld.Understrike11.repair_why(w, e, home, u)   # B-305 (orch round22): the sim's own repair gate, "" when it repairs it this tick
+		var repairing: bool = (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp) and repair_why == ""   # B-300: driving to its bay it says Moving
+		var act := activity(w, e, u, repairing)
+		if not (repairing and (act == "Ready" or act.begins_with("Moving"))):   # B-294: one state line: under repair the card says Repairing below, never Ready or Moving as well
+			info += "
+" + act
+		var park_why := String(u.get(Trips13.PARK_WHY, ""))   # f5.card (B-295): no free bay on a full floor; the sim writes and clears it
+		if park_why != "" and not act.contains(park_why):
+			info += "
+" + park_why
+		var load_line := FloorCard13.carrier_line(w, u)
+		if NetworkPage13.trip_line(w, u) != "" and not FloorCard13.carries(u):
+			load_line = ""   # B-339: an empty carrier's line would only say its name and where it goes, both already above
+		for extra in [load_line, FloorCard13.queue_line(e.get("understrike_floors", []), int(u.id))]:   # G13: carrier load, repair queue
+			if extra != "":
+				info += "
+" + extra
 		if (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp):
-			if room.get("type", "") == "workshop" and int(room.get("remaining_ticks", 0)) == 0:
+			if repairing:
 				info += "
 Repairing" + ("  (priority)" if int(room.get("priority_vehicle", -1)) == int(u.id) else "")
 			else:
 				info += "
-Damaged: park it on a Workshop floor for repairs"
+" + (repair_why if repair_why != "" else "Damaged: park it on a Workshop floor for repairs")   # B-305: why the sim does not repair it
 		info += "
 Right-click the floor to move · A attack-move · S stop · H hold"
-		info += "
+		if Floor11.in_cabin(e, int(u.id)) and Floor11.is_vehicle(e, u):   # dbg39: a cabin rider's right-click is a move order: it rides on, then drives there
+			info += "\n" + CABIN_HINT
+		elif Floor11.is_vehicle(e, u) and not Trips13._lift_ok(u):   # B-339: the lift is not offered to a machine the sim refuses there (the Leviathan)
+			info += "\nToo big for the lift"
+		else:
+			info += "
 Right-click the lift%s to send it to the surface" % (" or stairs" if not (home.get("vehicles", []) as Array).has(u) else "")
 		hud._insp_info.text = info
+		fit_info(hud)
 		return
 	if sel.size() > 1:
 		var counts := {}
@@ -278,7 +344,11 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 	if not room.is_empty():
 		lines.append(String(Understrike11.ROOMS[room.type].function))
 	var troops := Understrike11.infantry_on_floor(e, int(floor.id)).size()
-	lines.append("Vehicle spaces %d / %d  ·  troops %d" % [floor.get("vehicles", []).size(), Floor11.vehicle_capacity(floor), troops])
+	if Floor11.vehicle_capacity(floor) > 0:   # a floor with no vehicle bays (a full Storage) has no spaces line
+		var passing := BunkerStack.bays_passing(floor, w)
+		lines.append("Vehicle spaces %s%s  ·  troops %d" % [BunkerStack.bays_text(floor, true, w).replace("/", " / "), " + %d passing" % passing if passing > 0 else "", troops])
+	else:
+		lines.append("Troops %d" % troops)   # B-253: the stack's own bay count (a Leviathan takes two)
 	var built: Array = []
 	for work in floor.get("works", []):
 		if String(work.state) != "done" or (String(work.kind) in ["stair", "foot"] and not bool(work.get("linked", false))):
@@ -297,6 +367,7 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 			lines.append("Clearing the main stairs to B%d  ·  %ds" % [index + 2, ceili(int(bl.clearing) * SimWorld.DT)])
 		else:
 			lines.append("Main stairs to B%d collapsed: reopen them or dig a bypass" % (index + 2))
+	lines.append_array(FloorCard13.floor_lines(w, e, floor))   # G13: a full floor's state and bays, an upgrade's stage
 	var portal_text := NetworkPage13.portal_line(w, e, floor)   # G13: the link portal's state and its link
 	if portal_text != "":
 		lines.append(portal_text)
@@ -310,11 +381,52 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 	if lines.size() < 6:
 		lines.append("Select units here, then right-click the lift or stairs")
 	hud._insp_info.text = "\n".join(lines)
+	fit_info(hud)
+
+
+## B-339: the inspector's text at the largest size that fits the panel (14, at least 12), so its last line is never cut at 1280x720 or 1600x900.
+const INFO_FS := 14
+const INFO_FS_MIN := 12
+
+
+static func fit_info(hud) -> void:
+	var label: Label = hud._insp_info
+	var room := info_room(hud)
+	for fs in range(INFO_FS, INFO_FS_MIN - 1, -1):
+		label.add_theme_font_size_override("font_size", fs)
+		if info_height(label, room.x, fs) <= room.y:
+			return
+
+
+## The surface inspector keeps its own size.
+func reset_info(hud) -> void:
+	if hud._insp_info.get_theme_font_size("font_size") != INFO_FS:
+		hud._insp_info.add_theme_font_size_override("font_size", INFO_FS)
+
+
+## The width and height the inspector's text has: the bottom panel's, less its frame, the icon row and the hp bar.
+static func info_room(hud) -> Vector2:
+	var high: float = float(hud.BOTTOM_H) - UiKit.box("frame").get_minimum_size().y - 44.0 - (18.0 if hud._insp_hp.visible else 0.0) - (32.0 if hud._insp_counts.visible else 0.0)
+	return Vector2(hud._insp_scroll.custom_minimum_size.x, high)
+
+
+static func info_height(label: Label, width: float, fs: int) -> float:
+	var f := label.get_theme_font("font")
+	var gap := float(label.get_theme_constant("line_spacing"))
+	var p := TextParagraph.new()
+	p.width = width
+	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	p.add_string(label.text, f, fs)
+	var n := p.get_line_count()
+	return float(n) * f.get_height(fs) + float(n - 1) * gap
 
 
 ## What a bunker unit is doing, for the inspector.
-static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
+## B-294 `repairing`: the vehicle stands in a bay of this workshop under repair: a trip that ends in this bunker no longer says "on its way" (the card says Repairing).
+static func activity(w: SimWorld, e: Dictionary, u: Dictionary, repairing := false) -> String:
 	var trip := NetworkPage13.trip_line(w, u)   # G13: a vehicle on a trip
+	if repairing and trip != "" and int(SimWorld.Network13.trip_of(w, int(u.id)).get("to", -1)) == int(e.id):
+		trip = ""
 	if trip != "":
 		return trip
 	var job := NetworkPage13.job_line(w, u)   # G13: boring or lining a link
@@ -331,21 +443,29 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary) -> String:
 		return "On the main stairs to B%d" % (Floor11.floor_index(e, int(u.understrike_march.floor_id)) + 1)
 	if String(o.get("phase", "")) == "blocked":
 		var home: Dictionary = Floor11.floor_of(e, u)
-		if Floor11.locked(home) and Floor11.in_room(u.get("ufp", Vector2.ZERO)):
+		if Floor11.locked(home) and Floor11.sealed_in(home, u.get("ufp", Vector2.ZERO)):
 			return "Sealed in by the lockdown: open the blast doors"
 		return "Route to B%d blocked: retake the floor in between, reopen or bypass collapsed stairs, or restore the lift" % dest
 	if (e.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(u.id)):
-		return "Riding the lift to B%d" % dest
+		var ride := dest if o.has("floor_id") else Floor11.floor_index(e, int(e.understrike_transfer.get("to", -1))) + 1   # B-277: no order: the cabin's own stop
+		return "Riding the lift to B%d%s" % [ride, wait_tail(o, u)]
+	# B-268: a carrier with no trip, standing for a hull under a plain order, says why once (the sim clears it)
 	match String(o.get("type", "")):
 		"hold": return "Holding position"
 		"move", "attack_move":
 			var verb := "Attack-moving" if String(o.type) == "attack_move" else "Moving"
 			if String(o.get("phase", "")) == "lift":
-				return "Waiting for the lift to B%d  ·  Prioritize Lift puts it on the next trip" % dest
+				return "Waiting for the lift to B%d%s  ·  Prioritize Lift puts it on the next trip" % [dest, wait_tail(o)]
 			if bool(o.get("reinforce", false)):
 				return "Reinforcing B%d" % dest
-			return "%s to B%d" % [verb, dest]
+			return "%s to B%d%s" % [verb, dest, wait_tail(o)]
 	return "Ready"
+
+
+## " · <reason>" for an order that stands (uorder.wait13, B-263: the sim writes and clears it); "" when it does not.
+static func wait_tail(o: Dictionary, u := {}) -> String:
+	var why := String(o.get("wait13", u.get(Trips13.CABIN_WHY, "")))   # B-277: a carrier held in the cabin with no order keeps it on the unit
+	return " · " + why if why != "" else ""
 
 
 ## One line for the inspector about a corridor, wing or stairway on the viewed floor.
@@ -380,6 +500,8 @@ static func status_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String
 		return "Module slot free" + ("" if powered else "  ·  power offline")
 	if int(room.get("remaining_ticks", 0)) > 0:
 		return ("Building  %d%%" % int(100.0 * (1.0 - float(room.remaining_ticks) / Understrike11.ROOM_BUILD_TICKS))) + ("" if powered else "  ·  paused, no power")
+	if Stock13.floor_off(room) or bool(room.get("off13", false)):   # B-232: a full floor with enabled=false is switched off too
+		return "Switched off"   # B-230: the full floor's own switch; the line under it says the same
 	if not bool(room.get("enabled", true)):
 		return "Disabled"
 	return "Online" if powered else "Power offline"

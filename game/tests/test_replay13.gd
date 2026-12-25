@@ -2,6 +2,7 @@ extends "res://tests/test_base.gd"
 ## G13 SAFE-01 (units_hash part): the replay header's optional unit-definition hash (C10).
 
 const R = preload("res://sim/replay12.gd")
+const C13 = preload("res://sim/systems/content13.gd")
 
 
 func _units_copy() -> Dictionary:
@@ -55,7 +56,11 @@ func test_hp_change_changes_the_hash_name_change_does_not() -> void:
 	var renamed: Dictionary = base.duplicate(true)
 	renamed[id]["name"] = "Renamed " + String(renamed[id].get("name", ""))
 	check_eq(R.units_hash_of(renamed), h0, "only name changed: the same hash")
-	check_eq(R.units_hash(), R.units_hash_of(Content.table("units"), {}), "with no G13 part the live hash is the table's")
+	# A38 (ORCH, slice 2): slice 2 ships content13/units13.json (C10), so the live hash is the G12 table plus the G13 part.
+	var part: Dictionary = C13.units_hash_part()
+	check(part.has("a_g13_carrier"), "the G13 part holds the slice 2 carrier")
+	check_eq(R.units_hash(), R.units_hash_of(Content.table("units"), part), "the live hash is the table's plus the G13 part")
+	check(R.units_hash() != R.units_hash_of(Content.table("units"), {}), "the G13 part changes the live hash")
 
 
 func test_g13_part_changes_the_hash() -> void:

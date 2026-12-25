@@ -231,10 +231,43 @@ static func _has_power(w: SimWorld, fid: int) -> bool:
 	return int(faction.power_prod) > 0 and int(faction.power_prod) >= int(faction.power_use)
 
 
+## G13 (B-132, A54): a switched-off room or a floor in fit-out repairs nothing, counts no build time and is not the borer's workshop.
+## Both keys exist only when G13 is on, so G13 off is unchanged.
+const REPAIR_NO_WORKSHOP := "Damaged: park it on a Workshop floor for repairs"
+const REPAIR_NOT_IN_BAY := "Repairs start once it parks in a repair bay"
+
+
+## B-305 (orch round22): why the sim gives `unit` on `floor` no repair this tick, "" when it does: the one gate of the repair loop
+## (_tick_operations) and of the unit card (bunker_hud), one short line. Read-only. `powered`: the bunker's power when the caller has it.
+## `building`: the repair loop's flag, read before this tick's build countdown drops (B-308); the card leaves it out and reads the room.
+static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, powered: Variant = null, building: Variant = null) -> String:
+	var room: Dictionary = floor.get("room", {})
+	if room.get("type") != "workshop":
+		return REPAIR_NO_WORKSHOP
+	if (bool(building) if building != null else int(room.get("remaining_ticks", 0)) > 0):   # B-308 (orch round23): the loop passes the flag it read before this tick's countdown (G12 timing)
+		return "No repairs: the Workshop is being built"
+	if not (bool(powered) if powered != null else bunker_has_power(w, entrance)):
+		return "No repairs: the bunker has no power"
+	if String(room.get("up13", {}).get("phase", "")) == "fit":
+		return "No repairs: the Workshop is being fitted out"
+	if _shut13(room):
+		return "No repairs: the Workshop is switched off"
+	if not sector_operational(floor):
+		return "No repairs: this floor is not secure"
+	if w.sys_state.has("network13") and not SimWorld.FullFloor13.in_repair_bay(floor, unit):
+		return REPAIR_NOT_IN_BAY
+	return ""
+
+
+static func _shut13(room: Dictionary) -> bool:
+	return bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
+
+
 static func room_online(entrance: Dictionary, type: String) -> bool:
 	for floor in entrance.get("understrike_floors", []):
 		var room: Dictionary = floor.get("room", {})
-		if sector_operational(floor) and room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0 and bool(room.get("enabled", true)):
+		if sector_operational(floor) and room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0 and bool(room.get("enabled", true)) \
+				and not bool(room.get("off13", false)) and String(room.get("up13", {}).get("phase", "")) != "fit":   # G13 full floors (D3)
 			return true
 	return false
 
@@ -283,8 +316,8 @@ static func borer_workshop(entrance: Dictionary, bays: int = 1) -> Dictionary:
 		var room: Dictionary = floor.get("room", {})
 		if not bool(lift.get("up", true)) and int(lift.floor_id) == int(floor.id):
 			continue
-		if room.get("type") == "workshop" and int(room.get("remaining_ticks", 1)) == 0 \
-				and sector_operational(floor) and bays_used(floor) + SimWorld.UnderstrikeFloor11.reserved_bays(floor) + bays <= SimWorld.UnderstrikeFloor11.arrival_bays(floor):
+		if room.get("type") == "workshop" and int(room.get("remaining_ticks", 1)) == 0 and not _shut13(room) \
+				and sector_operational(floor) and SimWorld.FullFloor13.fits(floor, bays):   # G13: a full floor's adjacent bays (G12 count otherwise)
 			return floor
 	return {}
 
@@ -402,6 +435,7 @@ static func _remaining_ticks(w: SimWorld, job: Dictionary) -> int:
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var id := int(cmd.building_id)
 	var entrance: Dictionary = w.entities[id]
+	SimWorld.Network13.Trips13.player_command(w, cmd)   # B-303 (orch round22): first, for every bunker command (G13 only)
 	if cmd.type == "understrike_emerge_vehicle":
 		var floor := _floor(entrance, int(cmd.floor_id))
 		var vehicles := _return_load(floor, int(cmd.get("vehicle_id", -1)))
@@ -565,7 +599,9 @@ static func tick(w: SimWorld) -> void:
 			continue
 		var floor := _new_floor(w, entrance, int(job.depth), String(job.get("rock", "soft rock")))
 		entrance.understrike_floors.append(floor)
-		if room_online(entrance, "storage"):
+		if w.sys_state.has("network13"):
+			SimWorld.FullFloor13.on_floor_dug(w, entrance, int(job.depth))   # G13: the recovery goes into this bunker's Storage
+		elif room_online(entrance, "storage"):
 			w.credit(int(entrance.owner), {"salvage": 12 * int(job.depth)}, "understrike_excavation_recovery")
 		jobs.erase(id)
 		w.emit("UnderstrikeFloorExcavated", {"building_id": id, "floor_id": floor.id})
@@ -801,7 +837,9 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 			_track(w, entrance)
 			floor.erase("raid")
 			_collapse_stairs(w, entrance, floor)
-			if floor.get("room", {}).get("type") == "storage" and w.factions.has(int(floor.occupied_by)) \
+			if w.sys_state.has("network13"):
+				SimWorld.Stock13.loot(w, entrance, floor)   # G13: located stock; the Machine destroys, never loots (Q15)
+			elif floor.get("room", {}).get("type") == "storage" and w.factions.has(int(floor.occupied_by)) \
 					and not bool(floor.get("lockdown", false)):   # G11.1: a sealed store is not looted
 				var owner := int(entrance.owner)
 				var salvage := mini(40, int(w.factions[owner].stock.get("salvage", 0)))
@@ -1023,7 +1061,11 @@ static func _count_vehicle_population(units: Array, pop: Dictionary) -> void:
 		var fid := int(unit.owner)
 		if pop.has(fid):
 			pop[fid] += int(Content.unit(unit.def).get("pop", 1))
-		_count_vehicle_population(unit.get("cargo", []), pop)
+		var cargo = unit.get("cargo", [])
+		if cargo is Dictionary:   # G13 carrier (D6): {"goods": {...}, "vehicle": <unit> or {}}
+			var v = cargo.get("vehicle", {})
+			cargo = [v] if v is Dictionary and not v.is_empty() else []
+		_count_vehicle_population(cargo, pop)
 
 
 static func _lift_positions(w: SimWorld, entrance: Dictionary, for_exit: bool = false) -> Array:
@@ -1181,12 +1223,23 @@ static func _tick_operations(w: SimWorld) -> void:
 			var room: Dictionary = floor.get("room", {})
 			var building := int(room.get("remaining_ticks", 0)) > 0
 			var repairing := false
-			if powered and building and sector_operational(floor):
+			var shut := _shut13(room)   # G13: a switched-off room, or one in fit-out (A54), does no work
+			if powered and not shut and building and sector_operational(floor):
 				room.remaining_ticks = maxi(0, int(room.remaining_ticks) - work_rate)
-			if powered and not building and room.get("type") == "workshop" and sector_operational(floor):
+			if room.get("type") == "workshop":
 				for unit in floor.get("vehicles", []):
+					var why := repair_why(w, entrance, floor, unit, powered, building)   # B-305 (orch round22): the one repair gate; the unit card asks it too
+					if why == REPAIR_NOT_IN_BAY:
+						repairing = repairing or float(unit.hp) < float(unit.max_hp)   # B-294 (orch B-294.repair_gate): a full Workshop repairs a vehicle only once it is parked in a repair bay
+					if why != "":
+						continue
 					var priority := int(room.get("priority_vehicle", -1)) == int(unit.id)
-					unit.hp = minf(float(unit.max_hp), float(unit.hp) + repair_per_tick(unit, priority))
+					var heal := repair_per_tick(unit, priority)
+					if w.sys_state.has("network13"):
+						var mult := SimWorld.FullFloor13.repair_mult(floor)   # G13 full workshop (D11)
+						if mult != 100:
+							heal = heal * mult / 100.0
+					unit.hp = minf(float(unit.max_hp), float(unit.hp) + heal)
 					if priority and float(unit.hp) >= float(unit.max_hp):
 						room.erase("priority_vehicle")
 					repairing = repairing or float(unit.hp) < float(unit.max_hp)
@@ -1235,7 +1288,7 @@ static func _lift_reserve(w: SimWorld, entrance: Dictionary) -> bool:
 		best_gap = depth
 	for i in bound:
 		var level: Dictionary = floors[i]
-		if not sector_operational(level) or SimWorld.UnderstrikeFloor11.arrival_bays(level) - bays_used(level) - SimWorld.UnderstrikeFloor11.reserved_bays(level) < load:
+		if not sector_operational(level) or not SimWorld.FullFloor13.fits_units(level, lift.units):   # G13: a full floor's adjacent bays (G12 count otherwise)
 			continue
 		if absf(float(i + 1) - depth) < best_gap:
 			best = i + 1
@@ -1394,7 +1447,7 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 ## G12 (PLAY-01): parks a new vehicle of `def` in a bay on `floor`, as if the workshop had just built it. Practice
 ## setups only. Returns the parked unit, or {} when the floor has no free bay.
 static func park_practice_vehicle(w: SimWorld, entrance: Dictionary, floor: Dictionary, def: String) -> Dictionary:
-	if bays_used(floor) + SimWorld.UnderstrikeFloor11.reserved_bays(floor) + int(Content.unit(def).get("understrike_bays", 1)) > SimWorld.UnderstrikeFloor11.arrival_bays(floor):
+	if not SimWorld.FullFloor13.fits(floor, int(Content.unit(def).get("understrike_bays", 1))):   # G13: a full floor's adjacent bays
 		return {}
 	var id := w.spawn_unit(def, int(entrance.owner), entrance.pos)
 	var unit: Dictionary = w.entities[id]

@@ -1,0 +1,70 @@
+{
+ "from": "s4-sim1",
+ "tree": "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt4/game (g13-s4, nothing committed)",
+ "done": [
+  "Rail, trains, stations, freight lift and hub simulation written behind cfg.rail13; design plan/s4.md corrected to what is built",
+  "47 of 47 slice 4 tests pass on the final code (evidence/s4/sim1/final.log)",
+  "36 of 36 mutants killed on a scratch copy (evidence/s4/sim1/mutants.log). First pass: 5 survived (1, 2, 4, 10, 22) and 1 did not apply (24); tests were added or tightened for 2, 4, 10 and 22; for 1 the duplicated hub check was removed and the mutant now hits the one that is left; 24 was re-aimed and killed",
+  "Slice 1 and 2 regression, 13 files green (evidence/s4/sim1/reg1.log)",
+  "Tick cost, 10 bunkers and 10 trains (evidence/s4/sim1/perf.log): rail tick 359 us average, 13.6 ms worst single tick; whole step 3.8 ms with rail off, 4.6 ms on"
+ ],
+ "left": [
+  "hash5 with the rule off: NOT RUN",
+  "slice 2 practice match hash against the base: NOT COMPARED (test_practice13s2 passes, that is not the comparison)",
+  "10k battle check: NOT RUN",
+  "Repeat the regression: content13_s4.gd, rail13.gd and trains13.gd changed after reg1.log (rail-or-road times, train_error/order_error/lift_error, pose(w, train), duplicate hub check removed). Hook files did not change after it",
+  "Not run at all: test_trips13, test_carrier_trips13, test_jam13, test_floor_view13, test_raids13, test_orders13s2, test_text13s2, test_replay13, test_save13 (check that each name exists)",
+  "Worst rail tick 13.6 ms: cause not looked into (guess: the planner asking for routes on one tick)"
+ ],
+ "files_new": [
+  "sim/systems/content13_s4.gd",
+  "sim/systems/rail13.gd",
+  "sim/systems/trains13.gd",
+  "sim/systems/lift13.gd",
+  "tests/rail13_base.gd",
+  "tests/test_rail13.gd",
+  "tests/test_hub13.gd",
+  "tests/test_freight_lift13.gd",
+  "tests/test_fct13s4.gd",
+  "tests/test_save13s4.gd"
+ ],
+ "files_not_mine": [
+  "assets/art/g13_rail/",
+  "tools/art/g13_rail_*.gd",
+  "docs/**/*.import"
+ ],
+ "hooks": {
+  "sim/world.gd": "5 rail13_* commands; config rail13 needs network13",
+  "sim/systems/network13.gd": "setup, send validate/apply, tick, entrance destroyed, population, count check",
+  "sim/systems/trips13.gd": "find_route 4th argument rail; link capacity also asks Rail13.fills",
+  "sim/systems/links13.gd": "a train inside keeps a severed link; on_link_lost; on_link_cut",
+  "sim/systems/freight13.gd": "train offered in _ship_error, _apply_ship, planner",
+  "sim/systems/stock13.gd": "_cargoes adds freight cars",
+  "sim/systems/fullfloor13.gd": "hub_free before clearing; Rail13.fill_error",
+  "sim/systems/understrike_works11.gd": "plan_error, any G13 template, station built, on_filled",
+  "sim/systems/understrike11.gd": "room_def()",
+  "sim/systems/content13.gd, floor_types13.gd": "station template, hub row and blocks",
+  "presentation bunker_hud, bunker_stack, hud, under_floor_view": "ROOMS[x] to room_def(x); slice 3 has its own body for room_def, chain both tables at the merge",
+  "presentation full_floor_view13.gd": "hub without art draws as a plain hall"
+ },
+ "entry_points": {
+  "DEF-02": "Rail13.damage_track, Rail13.cut_track, Trains13.damage, Trains13.loot, Trains13.destroy, Lift13.jam",
+  "DEF-04": "Rail13.assets(w, fid)",
+  "FLR-04": "Rail13.station_shut(w, station)",
+  "DEF-05, DEF-06": "no contact except borer trips in Trips13",
+  "screens": "Rail13.page, Trains13.pose(w, train), Lift13.depth(w, lift), Rail13.lay_error / hub_error / train_error / order_error / lift_error; network13_send_vehicle takes by: rail or road"
+ },
+ "follow_ups": [
+  "A captured station cannot be used or refilled by another Human A side while a train stands in it",
+  "A hub's floor card shows the Back Rooms button though a hub has none",
+  "No Rail screen, station card, sound or art; no practice match for slice 4",
+  "All numbers in content13_s4.gd are PROVISIONAL, anchors named there"
+ ],
+ "runs_still_going": [],
+ "scratch": "tmp/s4-sim1 (reg.sh, waitlog.sh, loop.sh, mut.py, mut.sh, perf.gd, meas.gd, appdata). The scratch game copy is deleted; mut.sh needs a new one at tmp/s4-sim1/mutgame",
+ "next_command": "cd \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run\" && bash tools/hash5.sh \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt4/game\" \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s4/sim1/hash5.log\"",
+ "then": [
+  "cd wt4/game && bash tests/run.sh --only=test_hot_state::test_hash_equal_head_10k_fight_and_march",
+  "bash tmp/s4-sim1/reg.sh evidence/s4/sim1/reg2.log test_freight13 test_links13 test_stock13 test_save13s2 test_practice13s2 test_network13 test_trips13 test_jam13 test_replay13 (use full paths)"
+ ]
+}

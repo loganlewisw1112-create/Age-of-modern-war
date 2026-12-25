@@ -844,6 +844,7 @@ func _chamber_run(def: String, gap: int, third := false, cancel_at := -1, x0 := 
 	var big_trip := -1
 	var cancel_refusal := "-"
 	var cancelled := false
+	var mon := {"home": false, "made_way": false, "unsaid": 0, "deeper": INF, "at": "", "was": {}, "gaps": {}}   # orch expectation.cancelled_stager (1), (4), (5)
 	var errors: Array = []
 	var ticks := 0
 	var done := false
@@ -863,8 +864,10 @@ func _chamber_run(def: String, gap: int, third := false, cancel_at := -1, x0 := 
 			w.submit(_cancel(s.a, big_trip))
 		w.step()
 		ticks = i
+		if cancel_at >= 0:
+			_watch_stager(w, [s.a, s.b], big, fa, home_pos, cancelled, mon)
 		if i == 0:
-			home_pos = big.get("ufp", Vector2(-99, -99))
+			home_pos = ((Floor11.BAYS[0] as Vector2) + (Floor11.BAYS[1] as Vector2)) * 0.5 if Trips13._bays(big) >= 2 else big.get("ufp", Vector2(-99, -99))   # B-260: a two-bay vehicle goes home centred across both bays
 		for e in Network13.count_check(w):
 			errors.append(e)
 		var trips: Dictionary = w.sys_state.network13.trips
@@ -917,9 +920,18 @@ func _chamber_run(def: String, gap: int, third := false, cancel_at := -1, x0 := 
 			if cancelled:   # the cancelled one drives itself clear of the lane: let it get there
 				for k in 600:
 					w.step()
+					_watch_stager(w, [s.a, s.b], big, fa, home_pos, cancelled, mon)
 			break
 	var end_pos: Variant = _floor_pos(s.a, int(big.id))
-	return {"big_home": end_pos != null and int(end_pos[0]) == int(fa.id) and (end_pos[1] as Vector2).distance_to(home_pos) < 0.6, "big_idle": big.get("uorder", {}).is_empty(),
+	var end_clear := end_pos != null
+	if end_clear:
+		for v in Floor11.floor_of(s.a, big).get("vehicles", []):
+			if int(v.id) != int(big.id) and v.has("ufp") and not Trips13._aboard(w).has(int(v.id)) and _hull_gap(big, v) < 0.0:
+				end_clear = false
+	var ifv_end: Variant = _floor_pos(s.a, int(ifv_b.id))
+	var ifv_bay := ifv_end != null and Network13.trip_of(w, int(ifv_b.id)).is_empty() and Floor11.BAYS.any(func(b): return (ifv_end[1] as Vector2).distance_to(b) < 0.6)
+	return {"home_reached": bool(mon.home), "end_clear": end_clear, "ifv_bay": ifv_bay, "made_way": bool(mon.made_way), "unsaid": int(mon.unsaid), "deeper": float(mon.deeper), "deeper_at": String(mon.at),
+		"big_home": end_pos != null and int(end_pos[0]) == int(fa.id) and (end_pos[1] as Vector2).distance_to(home_pos) < 0.6, "big_idle": big.get("uorder", {}).is_empty(),
 		"worst": worst, "hall_worst": hall_worst, "done": done, "ticks": ticks, "errors": errors, "stage_with_arrival": stage_with_arrival,
 		"setoff_on_lane": setoff_on_lane, "passed_parked": passed, "cancelled": cancelled, "cancel_refusal": cancel_refusal, "refusals": refusals.filter(func(r): return r != "")}
 
@@ -945,11 +957,57 @@ func _chamber_sweep(def: String, gaps: Array, third := false, cancel_at := -1, x
 		check(float(r.worst) <= 0.0, "%s: no two bodies overlap in the chamber or on the lane (worst %.2f tiles)" % [tag, float(r.worst)])
 		if x0 >= 8 and not third:   # the hall turn of A22. An arrival driving to its bay past a machine leaving its own (x0 3, or a third vehicle) is B-057, not asserted
 			check(float(r.hall_worst) <= 0.0, "%s: nor in the hall in front of the door (worst %.2f tiles)" % [tag, float(r.hall_worst)])
-		if bool(r.cancelled):
-			check(bool(r.big_home) and bool(r.big_idle), "%s: the cancelled machine drove itself back to its bay and stands idle there" % tag)
+		if bool(r.cancelled):   # orch expectation.cancelled_stager (round25: an idle hull plugging the door makes way, so the end state changed by ruling)
+			check(bool(r.home_reached), "%s: the cancelled machine drove itself back to its own bay and stood idle there" % tag)
+			check(bool(r.big_home) or bool(r.made_way), "%s: and it is still there, unless it made way" % tag)
+			check(bool(r.big_idle) and bool(r.end_clear), "%s: at the end it is idle and stands clear of every hull" % tag)
+			check(bool(r.ifv_bay), "%s: the arriving IFV reaches its bay" % tag)
+			check(float(r.deeper) == INF, "%s: no G13-driven hull deepens an overlap with a standing one (%s)" % [tag, String(r.deeper_at)])
+			check(int(r.unsaid) == 0, "%s: while it makes way its card says why (%d ticks without a reason; made way: %s)" % [tag, int(r.unsaid), str(r.made_way)])
 		check(bool(r.done), "%s: both trips finished, no deadlock (tick %d)" % [tag, int(r.ticks)])
 		check_eq(r.errors, [], "%s: count check clean" % tag)
 	return out
+
+
+## orch expectation.cancelled_stager: after each tick of a run with a cancel, what (1), (4) and (5) need: the cancelled machine `big` idle in its
+## own bay (within 0.6 of `home`) on some tick; ticks it made way (a make-way order) with no reason on its order (its card reads wait13); and the
+## deepest step a G13-driven hull on the floors of the bunkers `es` (the first is `big`'s) took into a standing one (as test_overlap13s2 _flow).
+func _watch_stager(w: SimWorld, es: Array, big: Dictionary, fa: Dictionary, home: Vector2, cancelled: bool, mon: Dictionary) -> void:
+	if cancelled:
+		var bo: Dictionary = big.get("uorder", {})
+		var bp: Variant = _floor_pos(es[0], int(big.id))
+		if bp != null and int(bp[0]) == int(fa.id) and bo.is_empty() and Network13.trip_of(w, int(big.id)).is_empty() and (bp[1] as Vector2).distance_to(home) < 0.6:
+			mon.home = true
+		if bo.has("net13_way") or bool(bo.get(Trips13.WAY_KEY, false)):
+			mon.made_way = true
+			mon.unsaid = int(mon.unsaid) + (1 if String(bo.get("wait13", "")) == "" else 0)
+	var now := {}
+	var was: Dictionary = mon.was
+	for floor in (es[0].understrike_floors as Array) + (es[1].understrike_floors as Array):
+		var there: Array = (floor.get("vehicles", []) as Array).filter(func(v): return v.has("ufp") and not Trips13._aboard(w).has(int(v.id)))
+		for v in there:
+			var prev: Array = was.get(int(v.id), [])
+			var same: bool = not prev.is_empty() and int(prev[0]) == int(floor.id) and prev[1] == v.ufp
+			now[int(v.id)] = [int(floor.id), v.ufp, Trips13.g13_drive(v.get("uorder", {})) or (not prev.is_empty() and bool(prev[4])), int(prev[3]) if same else w.tick, Trips13.g13_drive(v.get("uorder", {}))]
+		for x in there.size():
+			for y in there.size():
+				if x == y:
+					continue
+				var u: Dictionary = there[x]
+				var v: Dictionary = there[y]
+				var key := "%d/%d" % [int(u.id), int(v.id)]
+				var g := _hull_gap(u, v)
+				if bool(now[int(u.id)][2]) and int(now[int(u.id)][3]) == w.tick and int(now[int(v.id)][3]) < w.tick \
+						and g < minf(0.0, float((mon.gaps as Dictionary).get(key, INF))) - Trips13.OVERLAP_EPS and g < float(mon.deeper):
+					mon.deeper = g
+					mon.at = "tick %d %s at %s into %s at %s" % [w.tick, u.def, str(u.ufp), v.def, str(v.ufp)]
+				mon.gaps[key] = g
+	mon.was = now
+
+
+func _hull_gap(u: Dictionary, v: Dictionary) -> float:
+	return Trips13._box_gap(u.ufp, float(u.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(u), v.ufp,
+		float(v.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(v))
 
 
 const CHAMBER_GAPS := [-300, -260, -220, -200, -160, -140, -60, 0, 100, 300, 340, 400]
@@ -1453,7 +1511,7 @@ func _idle_in_chamber(def: String) -> void:
 	var idle := Understrike.park_practice_vehicle(w, s.a, fa, def)
 	var ifv_b := Understrike.park_practice_vehicle(w, s.b, s.b.understrike_floors[1], "ifv")
 	w.step()
-	var home: Vector2 = idle.ufp
+	var home: Vector2 = ((Floor11.BAYS[0] as Vector2) + (Floor11.BAYS[1] as Vector2)) * 0.5 if Trips13._bays(idle) >= 2 else idle.ufp   # B-260: centred across both bays
 	idle.ufp = Links13.eye(w, int(s.pa)) + Vector2(0, 2.0)
 	w.submit(_send(w, s.b, ifv_b, s.a))
 	var events: Array = []
@@ -1463,7 +1521,7 @@ func _idle_in_chamber(def: String) -> void:
 		if w.sys_state.network13.trips.is_empty():
 			break
 	check(w.sys_state.network13.trips.is_empty(), "%s: the arrival got in (no deadlock)" % def)
-	check(_waiting_with(events, "Waiting at the portal: a vehicle is turning in front of it.") >= 1, "%s: it waited with a reason" % def)
+	check(_waiting_with(events, "Waiting at the portal: the %s is turning in front of it." % Trips13._unit_name(idle)) >= 1, "%s: it waited with a reason" % def)
 	for k in 400:
 		w.step()
 	check((idle.ufp as Vector2).distance_to(home) < 0.6 and (idle.get("uorder", {}) as Dictionary).is_empty(), "%s: the idle machine went home (%s)" % [def, str(idle.ufp)])
@@ -1542,7 +1600,7 @@ func test_save_and_load_during_a_lane_wait_and_while_an_idle_machine_drives_clea
 		w.step()
 		var waiting := false
 		for k in w.sys_state.network13.trips:
-			waiting = waiting or String(w.sys_state.network13.trips[k].get("reason", "")).begins_with("Waiting at the portal: a vehicle is turning")
+			waiting = waiting or _plain_words(String(w.sys_state.network13.trips[k].get("reason", ""))).begins_with("Waiting at the portal: a vehicle is turning")
 		if waiting:
 			saved += 1
 			_save_eq(w, "lane wait")
@@ -1572,6 +1630,22 @@ const A25_WAIT_PORTAL := "Waiting at the portal: another vehicle is driving acro
 ## B-098 (dbg1): the same waits while the vehicle it yields to stands or waits and goes first (the words must be true).
 const A25_WAIT_FIRST := "Waiting: another vehicle goes first across the hall."
 const A25_WAIT_PORTAL_FIRST := "Waiting at the portal: another vehicle goes first across the hall."
+
+
+## B-325 (orch round26, round26b): the waiting sentences name the vehicle ("Waiting: the Atlas goes first across the hall."). The sentence with the name put back
+## to the old general words, so every check on them stays as it was; a sentence that names none stays "unnamed" and matches nothing. The whole
+## sentences with the name are checked in test_overlap13s2 (test_words_at_the_mouth_name_the_vehicle).
+const PLAIN_TAILS := {" is driving across the hall.": "another vehicle", " goes first across the hall.": "another vehicle", " is in the mouth.": "another vehicle",
+	" is turning in front of it.": "a vehicle", " is working at the mouth.": "a borer", " is coming out of the portal.": "a vehicle",
+	" is standing at the portal eye.": "a vehicle", " is driving clear of the portal eye.": "a vehicle", " is driving by the portal eye.": "a vehicle"}
+
+
+func _plain_words(why: String) -> String:
+	for tail in PLAIN_TAILS:
+		for lead in ["Waiting: ", "Waiting at the portal: "]:
+			if why.begins_with(lead) and why.ends_with(tail):
+				return lead + String(PLAIN_TAILS[tail]) + tail if why.begins_with(lead + "the ") and why.length() > (lead + "the " + tail).length() else "unnamed: " + why
+	return why
 const A25_EPS := 0.001
 
 
@@ -1654,7 +1728,7 @@ func _hall_run(specs: Array, x0: int, stop_on_wait := false, limit := 6000, watc
 		if stop_on_wait:
 			for k in w.sys_state.network13.trips:
 				var r := String(w.sys_state.network13.trips[k].get("reason", ""))
-				waited = waited or r in [A25_WAIT, A25_WAIT_PORTAL, A25_WAIT_FIRST, A25_WAIT_PORTAL_FIRST]
+				waited = waited or _plain_words(r) in [A25_WAIT, A25_WAIT_PORTAL, A25_WAIT_FIRST, A25_WAIT_PORTAL_FIRST]
 			if waited:
 				break
 		var all_sent := units.all(func(u): return u.sent or (u.unit.is_empty() and i > int(u.spec.get("s", u.spec.get("p", 0)))))
@@ -1704,6 +1778,61 @@ func test_a25_five_vehicles_mixed_size_full_bays_both_directions() -> void:
 		_five(x0, "full")
 
 
+## s2-dbg50: the Leviathan makes way for the arriving Atlas when the player sends it (`stop`: the player stops it half way first). {r, seen: what was looked at}.
+func _sent_while_making_way(stop: bool) -> Dictionary:
+	var seen := {"sent": false, "way": [], "words": {}, "ended": []}
+	var watch := func(w: SimWorld, s: Dictionary) -> void:
+		var big: Dictionary = {}
+		for v in s.a.understrike_floors[0].get("vehicles", []):
+			if String(v.def) == "a_mb_leviathan":
+				big = v
+		for ev in w.events:
+			if String(ev.type) == "Network13TripEnded":
+				seen.ended.append(String(ev.reason))
+		if big.is_empty():
+			return
+		var order: Dictionary = big.get("uorder", {})
+		if not seen.has("go") and bool(order.get(Trips13.WAY_KEY, false)) and (big.ufp as Vector2).x > 9.4:
+			seen.go = w.tick
+			if stop:
+				w.submit({"type": "understrike_order", "issuer": 0, "building_id": int(s.a.id), "bunker_unit_ids": [int(big.id)], "order": "stop"})
+			else:
+				seen.target = order.target
+				w.submit(_send(w, s.a, big, s.b))
+		elif seen.has("go") and not seen.sent:
+			seen.sent = true
+			if stop:
+				w.submit(_send(w, s.a, big, s.b))
+			else:
+				seen.way = [order.get("target"), int(order.get("net13_way", -1)) == int(Network13.trip_of(w, int(big.id)).get("id", -2))]
+		var trip: Dictionary = Network13.trip_of(w, int(big.id))
+		if not trip.is_empty() and String(trip.phase) == "to_portal":
+			seen.words[String(trip.reason)] = true
+	seen.r = _hall_run([{"side": "a", "def": "a_mb_leviathan", "s": 99999}, {"side": "b", "def": "ifv"}, {"side": "b", "def": "a_mb_atlas", "s": 5}, {"side": "b", "def": "a_mb_striker", "p": 130}],
+		3, false, 1500, watch)
+	return seen
+
+
+## s2-dbg50: a vehicle sent while it makes way drives that way to its end: it does not stop in the way of the one it makes way for, and its trip stands.
+func test_a_send_does_not_stop_a_vehicle_that_makes_way() -> void:
+	var seen := _sent_while_making_way(false)
+	if not check(seen.sent, "it was sent while it made way"):
+		return
+	check_eq(seen.way, [seen.target, true], "the drive goes on, now as that of its queued trip")
+	check_eq(seen.ended, [], "no trip ends")
+	check(seen.r.w.sys_state.network13.trips.is_empty(), "every vehicle got to its bay: %s" % str(seen.words.keys()))
+
+
+## s2-dbg50 (orch round26, "or arriving"): the player stops it half way, then sends it: it stands in the arriving vehicle's way and waits for it itself.
+## A ring of two: the one that waits in the hall gives way, the other drives to its bay, then it goes on.
+func test_a_ring_with_an_arriving_vehicle_ends() -> void:
+	var seen := _sent_while_making_way(true)
+	if not check(seen.sent, "it was sent"):
+		return
+	check(seen.words.has(Trips13.WAIT_WAY_HALL % "MB-12 Atlas"), "it gives way and says for whom: %s" % str(seen.words.keys()))
+	check(seen.r.w.sys_state.network13.trips.is_empty(), "every vehicle got to its bay")
+
+
 ## An arrival is sent while the bay a departure is still leaving is the only one free: it drives to that bay while the departure drives out.
 func test_a25_an_arrival_needs_the_bay_a_departure_is_leaving() -> void:
 	for x0 in [3, 8]:
@@ -1739,7 +1868,7 @@ func _lane_wait_fixture(west := false) -> Dictionary:
 			w.submit(_send(w, s.b, ifv_b, s.a))
 		w.step()
 		for k in w.sys_state.network13.trips:
-			if String(w.sys_state.network13.trips[k].get("reason", "")).begins_with("Waiting at the portal: a vehicle is turning"):
+			if _plain_words(String(w.sys_state.network13.trips[k].get("reason", ""))).begins_with("Waiting at the portal: a vehicle is turning"):
 				return {"w": w, "s": s, "big": big, "ifv_b": ifv_b}
 	return {}
 
@@ -2393,10 +2522,10 @@ func _b092_run(west: bool, gap: float) -> Dictionary:
 			if (net.trips[id] as Dictionary).has("emerge"):
 				coming = true
 		for id in net.trips:
-			var why := String(net.trips[id].get("reason", ""))
-			if why == Trips13.MOUTH_WAIT_OUT and not coming:
+			var why := _plain_words(String(net.trips[id].get("reason", "")))
+			if why == "Waiting: a vehicle is coming out of the portal." and not coming:
 				r.wrong += 1
-			elif why == Trips13.MOUTH_WAIT_EYE:
+			elif why == B098_STAND:
 				r.standing += 1
 				if not _stands_at_eye(fa, eye, Floor11.find_unit(s.a, int(net.trips[id].unit_id))):
 					r.standing_false += 1
@@ -2492,7 +2621,7 @@ func _b098_run(west: bool, kind: String, stop_at_way := false) -> Dictionary:
 				drove = w.tick
 		for id in net.trips:
 			var t: Dictionary = net.trips[id]
-			var why := String(t.get("reason", ""))
+			var why := _plain_words(String(t.get("reason", "")))
 			var named := _named_blocker(w, t) if bool(t.get("queued", false)) else {"vid": -1, "kind": "", "drives": false}   # B-105
 			if bool(named.drives):
 				named_at[int(id)] = w.tick
@@ -2537,7 +2666,7 @@ func test_b098_departures_parked_at_the_eye_and_sent_together_all_finish_with_tr
 
 ## B-098: a queued vehicle driving out of a started one's way keeps that order and its trip through a save (the order is the only new state).
 func test_b098_save_and_load_while_a_queued_vehicle_makes_way() -> void:
-	var r := _b098_run(false, "two", true)
+	var r := _b098_run(false, "two_eye", true)   # B-311 (orch expectation.b098_save): a vehicle clicked onto the eye stands on it now, so the queued one makes way in this kind
 	if check(not r.is_empty() and bool(r.get("way", false)), "north two: a queued vehicle was sent out of the way"):
 		_save_eq(r.w, "b098 way")
 
@@ -2605,7 +2734,7 @@ func _b103_run(west: bool) -> Dictionary:
 			var t: Dictionary = net.trips[id]
 			if int(t.unit_id) == int(units[0].id):
 				first_id = int(id)
-				if String(t.get("reason", "")) == "Waiting: a vehicle is driving clear of the portal eye.":
+				if _plain_words(String(t.get("reason", ""))) == "Waiting: a vehicle is driving clear of the portal eye.":
 					r.stuck += 1
 				if r.first_out < 0 and not String(t.phase) in ["to_portal", "waiting"]:
 					r.first_out = w.tick
@@ -2720,7 +2849,7 @@ func _b105_full_run(west: bool, mode: String) -> Dictionary:
 			var named := _named_blocker(w, t)
 			if bool(named.drives):
 				verified[int(id)] = w.tick
-			if String(t.get("reason", "")) in B098_DRIVE:
+			if _plain_words(String(t.get("reason", ""))) in B098_DRIVE:
 				r.checked += 1
 				if w.tick - int(verified.get(int(id), -1000)) > Trips13.HALL_RECHECK:
 					r.bad.append("t%d trip %d: '%s' but the vehicle it names (%d, %s) did not drive in the last %d ticks" % [w.tick, int(id), t.reason, int(named.vid), str(named.kind), Trips13.HALL_RECHECK])
@@ -2764,7 +2893,7 @@ func test_b104_queue_words_do_not_flicker() -> void:
 			var tick_of := {}
 			for ev in _events(r.events, "Network13TripWaiting"):
 				var id := int(ev.trip_id)
-				var why := String(ev.reason)
+				var why := _plain_words(String(ev.reason))
 				var at := int(ev.get("tick", -1))
 				if why == A25_WAIT_FIRST:
 					last_first[id] = at
@@ -2777,7 +2906,7 @@ func _waits_at_mouth(w: SimWorld) -> int:
 	var n := 0
 	for id in w.sys_state.network13.trips:
 		var r := String(w.sys_state.network13.trips[id].get("reason", ""))
-		if r in A30_TRAFFIC or r == "Waiting: a vehicle is coming out of the portal.":
+		if _plain_words(r) in A30_TRAFFIC or _plain_words(r) == "Waiting: a vehicle is coming out of the portal.":
 			n += 1
 	return n
 
@@ -2802,7 +2931,7 @@ func _rider_watch(w: SimWorld, s: Dictionary, seen: Dictionary) -> void:
 	var net: Dictionary = w.sys_state.network13
 	for id in net.trips:
 		var t: Dictionary = net.trips[id]
-		if String(t.phase) != "to_portal" or not (bool(t.get("queued", false)) or String(t.get("reason", "")) == A25_WAIT):
+		if String(t.phase) != "to_portal" or not (bool(t.get("queued", false)) or _plain_words(String(t.get("reason", ""))) == A25_WAIT):
 			continue
 		var e: Dictionary = s.a if not Floor11.find_unit(s.a, int(t.unit_id)).is_empty() else s.b
 		var unit := Floor11.find_unit(e, int(t.unit_id))
@@ -2838,7 +2967,7 @@ func _a30_watch(w: SimWorld, s: Dictionary, st: Dictionary) -> void:
 		if int(net.trips[id].from) == int(s.b.id):
 			arr = net.trips[id]
 	var fa: Dictionary = s.a.understrike_floors[0]
-	var waiting := not arr.is_empty() and String(arr.phase) == "at_portal" and int(arr.portal) == int(s.pa) and String(arr.get("reason", "")) in A30_TRAFFIC
+	var waiting := not arr.is_empty() and String(arr.phase) == "at_portal" and int(arr.portal) == int(s.pa) and _plain_words(String(arr.get("reason", ""))) in A30_TRAFFIC
 	var drive: Array = _arrival_drive(w, arr, s.a, fa) if waiting else []
 	for id in net.trips:
 		var d: Dictionary = net.trips[id]
@@ -2998,3 +3127,205 @@ func _b070_step(g: Dictionary, lk: bool, p: Vector2, cp: Vector2i, cq: Vector2i,
 		u += 1.0
 	return true
 
+
+
+## dbg36 (make_landing_way, owner rule: G13 never moves a vehicle the player told to stay): a Leviathan on Hold covering the lift landing is
+## never moved; the Atlas waits in the cabin, says why and is never set down on it. With no order the same Leviathan makes way, its order
+## naming the Atlas (its card shows it), and the Atlas rides on into the link.
+func test_dbg36_a_vehicle_on_hold_at_the_landing_is_never_moved_and_one_with_no_order_says_why_it_moves() -> void:
+	for hold in [true, false]:
+		var w := _world()
+		var a := _bunker(w, true)
+		var b := _bunker(w, false)
+		if not check(not a.is_empty() and not b.is_empty(), "two bunkers"):
+			return
+		var b3: Dictionary = a.understrike_floors[2]
+		var pa := Links13.build_portal_now(w, a, b3, 3)
+		var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], 3)
+		_link(w, pa, pb)
+		var lev := Understrike.park_practice_vehicle(w, a, b3, "a_mb_leviathan")
+		a.understrike_floors[0].vehicles = []
+		var atlas := Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "a_mb_atlas")
+		if not check(not lev.is_empty() and not atlas.is_empty(), "fixture: a Leviathan on B3, an Atlas on B1"):
+			return
+		w.step()
+		if not check(lev.has("ufp") and atlas.has("ufp"), "fixture: both stand on their floors"):
+			return
+		if hold:
+			lev.uorder = {"type": "hold"}
+		var at0: Vector2 = lev.ufp
+		var events: Array = []
+		var errors: Array = []
+		w.submit(_send(w, a, atlas, b))
+		var entered := false
+		var moved := false
+		var said := ""
+		var why := ""
+		var worst := INF
+		for i in 1200:
+			_step(w, events, errors)
+			moved = moved or (lev.ufp as Vector2).distance_to(at0) > 0.01
+			var o: Dictionary = lev.get("uorder", {})
+			if String(o.get("wait13", "")) != "":
+				said = String(o.wait13)
+			var aboard := (a.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(atlas.id))
+			if aboard:
+				var w13 := String(atlas.get("uorder", {}).get("wait13", atlas.get(Trips13.CABIN_WHY, "")))
+				if w13 != "":
+					why = w13
+			elif atlas.has("ufp") and Floor11.floor_of(a, atlas) == b3:
+				worst = minf(worst, Trips13._box_gap(atlas.ufp, float(atlas.get("ufacing", 0.0)), Trips13._hull_half(atlas), lev.ufp,
+					float(lev.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(lev)))
+			var trip := _only_trip(w)
+			if not trip.is_empty() and String(trip.phase) == "in_link":
+				entered = true
+				break
+		check_eq(errors, [], "count_check == [] on every tick (hold %s)" % str(hold))
+		check(worst >= 0.0, "the Atlas is never set down on the Leviathan (hold %s, least gap %.3f)" % [str(hold), worst])
+		w.step()
+		if not check(lev.has("ufp") and atlas.has("ufp"), "fixture: both stand on their floors"):
+			return
+		if hold:
+			check(not moved, "a Leviathan on Hold is never moved")
+			check_eq(String(lev.get("uorder", {}).get("type", "")), "hold", "it is still on Hold")
+			check(not entered and why.contains("lift landing"), "the Atlas waits in the cabin and says why (%s)" % why)
+		else:
+			check(moved and entered, "with no order it makes way and the Atlas rides on into the link")
+			check_eq(said, Trips13.WAIT_WAY % Trips13._unit_name(atlas), "its order says why it moves, naming the Atlas")
+
+
+## dbg41 (B-309): the dbg36 make-way fixture (hold off), with a small tank `p` made first on B2 (so its id is lower than the Leviathan's).
+func _way_fixture() -> Dictionary:
+	var w := _world()
+	var a := _bunker(w, true)
+	var b := _bunker(w, false)
+	if a.is_empty() or b.is_empty():
+		return {}
+	var b3: Dictionary = a.understrike_floors[2]
+	var pa := Links13.build_portal_now(w, a, b3, 3)
+	var pb := Links13.build_portal_now(w, b, b.understrike_floors[0], 3)
+	_link(w, pa, pb)
+	var p := Understrike.park_practice_vehicle(w, a, a.understrike_floors[1], "a_old_tank")
+	var lev := Understrike.park_practice_vehicle(w, a, b3, "a_mb_leviathan")
+	a.understrike_floors[0].vehicles = []
+	var atlas := Understrike.park_practice_vehicle(w, a, a.understrike_floors[0], "a_mb_atlas")
+	if p.is_empty() or lev.is_empty() or atlas.is_empty():
+		return {}
+	w.step()
+	w.submit(_send(w, a, atlas, b))
+	return {"w": w, "a": a, "b3": b3, "p": p, "lev": lev, "atlas": atlas}
+
+
+## dbg41: the loop index of the step in which the Leviathan of _way_fixture is sent to make way, and where to; -1 when it never is.
+func _way_give() -> Dictionary:
+	var f := _way_fixture()
+	if f.is_empty():
+		return {"i": -1}
+	for i in 1200:
+		f.w.step()
+		var o: Dictionary = f.lev.get("uorder", {})
+		if bool(o.get(Trips13.WAY_KEY, false)):
+			return {"i": i, "target": o.target}
+	return {"i": -1}
+
+
+## dbg41: moves `v` from its floor onto `to` at `at`, standing still facing as it parks (the test puts it there: a vehicle that came by lift).
+func _put(a: Dictionary, v: Dictionary, to: Dictionary, at: Vector2) -> void:
+	Floor11.floor_of(a, v).vehicles.erase(v)
+	to.vehicles.append(v)
+	v.ufloor = int(to.id)   # so Floor11 does not set it down at a bay as a new arrival
+	v.ufp = at
+	v.ufacing = Trips13.PARKED_FACING
+	v.erase("uorder")
+
+
+func _lev_gap(f: Dictionary) -> float:
+	return Trips13._box_gap(f.p.ufp, float(f.p.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(f.p), f.lev.ufp,
+		float(f.lev.get("ufacing", Trips13.PARKED_FACING)), Trips13._hull_half(f.lev))
+
+
+## dbg41 (B-309 a, orch round23): a lower-id G13 parker already driving to a spot the make-way spot overlaps keeps it (its exemption), so the
+## make-way spot is not free (_way_spot asks _spot_clear: a hull driving to a spot holds it). The dbg36 sequence up to the tick before the
+## Leviathan is sent; the practice floor is one hull deep, so the tank is put where it could not stand (a query: nothing steps).
+func test_dbg41_a_make_way_spot_a_lower_id_parker_drives_to_is_not_given() -> void:
+	var give := _way_give()
+	if not check(int(give.i) >= 1, "fixture: the Leviathan makes way in the dbg36 sequence (%s)" % str(give)):
+		return
+	var f := _way_fixture()
+	check(int(f.p.id) < int(f.lev.id), "fixture: the tank has the lower id")
+	var w: SimWorld = f.w
+	for i in int(give.i):
+		w.step()
+	var to: Vector2 = (give.target as Vector2) + Vector2(2.0, 0.0)   # the tank's spot: clear of the Leviathan now, under it at the make-way spot
+	_put(f.a, f.p, f.b3, to + Vector2(3.0, 0.0))
+	Trips13._park_order(int(f.b3.id), f.p, to)
+	check(Trips13._spot_clear(f.b3, f.p, to, w), "fixture: the tank's spot is clear for it (it keeps it: lower id)")
+	check(Trips13._box_gap(give.target, Trips13.PARKED_FACING, Trips13._hull_half(f.lev), to, Trips13.PARKED_FACING, Trips13._hull_half(f.p)) < 0.0,
+		"fixture: the make-way spot overlaps the tank's spot")
+	var pts: Array = []
+	for j in Trips13.LANDING_SPOTS:
+		pts.append(Floor11._landing({"id": int(f.atlas.id) + j}, "lift"))
+	var spot := Trips13._way_spot(f.a, f.b3, f.lev, Trips13._hulls(f.b3, f.atlas, w), pts, f.atlas, w)
+	check(spot.distance_to(give.target) >= 0.01, "the Leviathan is not sent to the spot over the tank's (%s)" % spot)
+	check(spot == Vector2.INF or Trips13._spot_clear(f.b3, f.lev, spot, w), "any spot it is sent to is clear by the one test (%s)" % spot)
+
+
+## dbg41 (B-309 b, orch round23): a vehicle that stops under the make-way spot after the Leviathan was sent there: the make-way order is a
+## G13 park order (PARK_KEY), checked again each tick, so the Leviathan stops short and never drives into it on that drive.
+func test_dbg41_a_make_way_drive_stops_short_of_a_vehicle_held_on_its_spot() -> void:
+	var give := _way_give()
+	if not check(int(give.i) >= 1, "fixture: the Leviathan makes way in the dbg36 sequence (%s)" % str(give)):
+		return
+	var f := _way_fixture()
+	var w: SimWorld = f.w
+	var worst := INF
+	var stopped := false
+	for i in int(give.i) + 400:
+		var waying := bool(f.lev.get("uorder", {}).get(Trips13.WAY_KEY, false))   # the make-way drive, up to and with the tick it ends
+		w.step()
+		if i == int(give.i):
+			check(bool(f.lev.get("uorder", {}).get(Trips13.WAY_KEY, false)), "fixture: the Leviathan was just sent to make way")
+			check(bool(f.lev.get("uorder", {}).get(Trips13.PARK_KEY, false)), "its make-way order is a G13 park order (park13)")
+			_put(f.a, f.p, f.b3, (give.target as Vector2) + Vector2(2.0, 0.0))
+			check(_lev_gap(f) >= 0.0, "fixture: the stopped tank is clear of the Leviathan where it stands now")
+		if i > int(give.i) and waying:
+			worst = minf(worst, _lev_gap(f))
+		stopped = stopped or (i > int(give.i) and waying and f.lev.has(Trips13.PARK_WHY))
+	check(worst >= 0.0, "its make-way drive never drives into the stopped tank (least gap %.3f)" % worst)
+	check(stopped, "it stops short and waits (PARK_WHY)")
+	check(f.p.get("uorder", {}).is_empty() and (f.p.ufp as Vector2).distance_to((give.target as Vector2) + Vector2(2.0, 0.0)) < 0.01, "the tank still stands where it stopped")
+
+
+## dbg41 (B-309 drive-on, orch round23): a vehicle that drives on by lift to its home floor is given a bay checked clear (_spot_clear), not
+## the bay of its list index when a hull stands there.
+func test_dbg41_drive_on_gives_a_bay_no_hull_stands_on() -> void:
+	var w := _world()
+	var a := _bunker(w, true)
+	if not check(not a.is_empty(), "a bunker"):
+		return
+	var f1: Dictionary = a.understrike_floors[0]
+	var f2: Dictionary = a.understrike_floors[1]
+	var b3: Dictionary = a.understrike_floors[2]
+	var x := Understrike.park_practice_vehicle(w, a, f2, "a_old_tank")
+	var u := Understrike.park_practice_vehicle(w, a, b3, "a_old_tank")
+	var u2 := Understrike.park_practice_vehicle(w, a, b3, "a_old_tank")
+	if not check(not x.is_empty() and not u.is_empty() and not u2.is_empty(), "fixture: three tanks"):
+		return
+	w.step()
+	var bays: Array = Floor11.bay_points(f1)
+	_put(a, u, f1, bays[0])
+	_put(a, u2, f1, bays[bays.size() - 1])
+	if not check(Trips13._over_full(f1), "fixture: B1 is over full (%d vehicles)" % f1.vehicles.size()):
+		return
+	var i := (f2.vehicles as Array).size()
+	var listed := Trips13._bay_spot(f2, i, u)
+	x.ufp = listed   # it stands in the bay of the next list index
+	x.ufacing = Trips13.PARKED_FACING
+	check(not Trips13._spot_clear(f2, u, listed, w), "fixture: the bay of its list index is not clear")
+	Trips13._drive_on(w, {"id": 1, "kind": "send", "home": int(f2.id), "portal": 0}, a, u)
+	var o: Dictionary = u.get("uorder", {})
+	if not check(o.get("target") is Vector2 and int(o.get("floor_id", -1)) == int(f2.id), "it drives on to its home floor: %s" % str(o)):
+		return
+	check(bool(o.get(Trips13.PARK_KEY, false)), "with a G13 park order")
+	check(Trips13._box_gap(o.target, Trips13.PARKED_FACING, Trips13._hull_half(u), x.ufp, Trips13.PARKED_FACING, Trips13._hull_half(x)) >= 0.0,
+		"its bay is clear of the tank standing in B2 (%s vs %s)" % [o.target, x.ufp])

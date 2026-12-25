@@ -1,0 +1,4040 @@
+{
+  "buildings": {},
+  "group": "g13_carrier",
+  "icons": {
+    "a_g13_carrier": "icons/a_g13_carrier.png"
+  },
+  "infantry": {},
+  "tile": [
+    64,
+    32
+  ],
+  "vehicles": {
+    "a_g13_carrier": {
+      "anim12_unarmed": true,
+      "anim61": {
+        "damaged": "damaged_light",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "wheeled"
+          ],
+          "ride": {
+            "bounces_per_cycle": 2,
+            "heave_m": 0.07,
+            "note": "hull on its suspension, MOTION12_CONTRACT.md:47; the stop/start settle (:83) is the runtime's damped bob, there is no sprite clip for it",
+            "pitch_rad": 0.009,
+            "roll_rad": 0.008
+          },
+          "roll": {
+            "deg_per_frame": 22.5,
+            "marks": "four pale tread bars across every tyre and four lighter lugs plus two dark spokes on the outer face, all turning with the wheel on the move and turn frames (no beacon or lamp changes between move12 frames); the hull rides its suspension on every move12 step (heave, pitch and roll below), the tyres stay on the ground; rolls toward end A (+f, the heading); 28 tyres, 7 axle lines a side, bogies swivel in crab_l, crab_r, spin and turn_*12",
+            "sym": 4,
+            "wheel_r_m": 0.35
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 3.6378,
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "v": 1
+      },
+      "clips": {
+        "arms_down": {
+          "frames": [
+            "arms_3",
+            "arms_2",
+            "arms_1",
+            "arms_0"
+          ],
+          "hz": 4.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "arms_up": {
+          "frames": [
+            "arms_0",
+            "arms_1",
+            "arms_2",
+            "arms_3"
+          ],
+          "hz": 4.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "bed_down": {
+          "frames": [
+            "bed_3",
+            "bed_2",
+            "bed_1",
+            "bed_0"
+          ],
+          "hz": 4.0,
+          "layer": "under_passenger",
+          "loop": false,
+          "sheet": "layers",
+          "with": "arms_down"
+        },
+        "bed_up": {
+          "frames": [
+            "bed_0",
+            "bed_1",
+            "bed_2",
+            "bed_3"
+          ],
+          "hz": 4.0,
+          "layer": "under_passenger",
+          "loop": false,
+          "sheet": "layers",
+          "with": "arms_up"
+        },
+        "crab_l": {
+          "angle_deg": -40.0,
+          "frames": [
+            "crab_l"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "crab_r": {
+          "angle_deg": 40.0,
+          "frames": [
+            "crab_r"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "damaged_heavy": {
+          "frames": [
+            "damaged_heavy"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "damaged_heavy_empty": {
+          "frames": [
+            "damaged_heavy_empty"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "damaged_light": {
+          "frames": [
+            "damaged_light"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "damaged_light_goods": {
+          "frames": [
+            "damaged_light_goods"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "goods_strapped": {
+          "frames": [
+            "goods_strapped"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "goods_travel": {
+          "frames": [
+            "goods_travel"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "idle": {
+          "frames": [
+            "idle"
+          ],
+          "hz": 0.0,
+          "loop": true,
+          "sheet": "main"
+        },
+        "idle12": {
+          "frames": [
+            "idle",
+            "idle12_1",
+            "idle12_2"
+          ],
+          "hz": 4.0,
+          "loop": true,
+          "sheet": "main"
+        },
+        "kneel": {
+          "frames": [
+            "kneel_0",
+            "kneel_1",
+            "kneel_2",
+            "kneel_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "kneel_goods_1": {
+          "frames": [
+            "kneel_goods_1_0",
+            "kneel_goods_1_1",
+            "kneel_goods_1_2",
+            "kneel_goods_1_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "kneel_goods_2": {
+          "frames": [
+            "kneel_goods_2_0",
+            "kneel_goods_2_1",
+            "kneel_goods_2_2",
+            "kneel_goods_2_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "kneel_goods_3": {
+          "frames": [
+            "kneel_goods_3_0",
+            "kneel_goods_3_1",
+            "kneel_goods_3_2",
+            "kneel_goods_3_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "kneel_goods_4": {
+          "frames": [
+            "kneel_goods_4_0",
+            "kneel_goods_4_1",
+            "kneel_goods_4_2",
+            "kneel_goods_4_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "kneel_goods_5": {
+          "frames": [
+            "kneel_goods_5_0",
+            "kneel_goods_5_1",
+            "kneel_goods_5_2",
+            "kneel_goods_5_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "kneel_goods_6": {
+          "frames": [
+            "kneel_goods_6_0",
+            "kneel_goods_6_1",
+            "kneel_goods_6_2",
+            "kneel_goods_6_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
+          "sheet": "states"
+        },
+        "lamps_a": {
+          "frames": [
+            "lamps_a"
+          ],
+          "hz": 0.0,
+          "leading_end": "A",
+          "loop": false,
+          "sheet": "states"
+        },
+        "lamps_b": {
+          "frames": [
+            "lamps_b"
+          ],
+          "hz": 0.0,
+          "leading_end": "B",
+          "loop": false,
+          "sheet": "states"
+        },
+        "lash_down": {
+          "frames": [
+            "lash_3",
+            "lash_2",
+            "lash_1",
+            "lash_0"
+          ],
+          "hz": 4.0,
+          "layer": "over_passenger",
+          "loop": false,
+          "sheet": "layers",
+          "with": "arms_down"
+        },
+        "lash_up": {
+          "frames": [
+            "lash_0",
+            "lash_1",
+            "lash_2",
+            "lash_3"
+          ],
+          "hz": 4.0,
+          "layer": "over_passenger",
+          "loop": false,
+          "sheet": "layers",
+          "with": "arms_up"
+        },
+        "move12": {
+          "by": "distance",
+          "frames": [
+            "move12_0",
+            "move12_1",
+            "move12_2",
+            "move12_3",
+            "move12_4",
+            "move12_5",
+            "move12_6",
+            "move12_7"
+          ],
+          "hz": 0.0,
+          "loop": true,
+          "move12_tile": 3.63782727067189,
+          "sheet": "main"
+        },
+        "pallets": {
+          "frames": [
+            "pallets_1",
+            "pallets_2",
+            "pallets_3",
+            "pallets_4",
+            "pallets_5",
+            "pallets_6"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "pallets_per_step": 3,
+          "sheet": "states"
+        },
+        "ramp_a_down": {
+          "frames": [
+            "ramp_a_0",
+            "ramp_a_1",
+            "ramp_a_2",
+            "ramp_a_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_1": {
+          "frames": [
+            "ramp_a_goods_1_0",
+            "ramp_a_goods_1_1",
+            "ramp_a_goods_1_2",
+            "ramp_a_goods_1_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_2": {
+          "frames": [
+            "ramp_a_goods_2_0",
+            "ramp_a_goods_2_1",
+            "ramp_a_goods_2_2",
+            "ramp_a_goods_2_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_3": {
+          "frames": [
+            "ramp_a_goods_3_0",
+            "ramp_a_goods_3_1",
+            "ramp_a_goods_3_2",
+            "ramp_a_goods_3_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_4": {
+          "frames": [
+            "ramp_a_goods_4_0",
+            "ramp_a_goods_4_1",
+            "ramp_a_goods_4_2",
+            "ramp_a_goods_4_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_5": {
+          "frames": [
+            "ramp_a_goods_5_0",
+            "ramp_a_goods_5_1",
+            "ramp_a_goods_5_2",
+            "ramp_a_goods_5_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "ramp_a_down_goods_6": {
+          "frames": [
+            "ramp_a_goods_6_0",
+            "ramp_a_goods_6_1",
+            "ramp_a_goods_6_2",
+            "ramp_a_goods_6_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
+          "sheet": "states"
+        },
+        "ramp_a_up": {
+          "frames": [
+            "ramp_a_3",
+            "ramp_a_2",
+            "ramp_a_1",
+            "ramp_a_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_1": {
+          "frames": [
+            "ramp_a_goods_1_3",
+            "ramp_a_goods_1_2",
+            "ramp_a_goods_1_1",
+            "ramp_a_goods_1_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_2": {
+          "frames": [
+            "ramp_a_goods_2_3",
+            "ramp_a_goods_2_2",
+            "ramp_a_goods_2_1",
+            "ramp_a_goods_2_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_3": {
+          "frames": [
+            "ramp_a_goods_3_3",
+            "ramp_a_goods_3_2",
+            "ramp_a_goods_3_1",
+            "ramp_a_goods_3_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_4": {
+          "frames": [
+            "ramp_a_goods_4_3",
+            "ramp_a_goods_4_2",
+            "ramp_a_goods_4_1",
+            "ramp_a_goods_4_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_5": {
+          "frames": [
+            "ramp_a_goods_5_3",
+            "ramp_a_goods_5_2",
+            "ramp_a_goods_5_1",
+            "ramp_a_goods_5_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "ramp_a_up_goods_6": {
+          "frames": [
+            "ramp_a_goods_6_3",
+            "ramp_a_goods_6_2",
+            "ramp_a_goods_6_1",
+            "ramp_a_goods_6_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
+          "sheet": "states"
+        },
+        "ramp_b_down": {
+          "frames": [
+            "ramp_b_0",
+            "ramp_b_1",
+            "ramp_b_2",
+            "ramp_b_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "ramp_b_up": {
+          "frames": [
+            "ramp_b_3",
+            "ramp_b_2",
+            "ramp_b_1",
+            "ramp_b_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "rise": {
+          "frames": [
+            "kneel_3",
+            "kneel_2",
+            "kneel_1",
+            "kneel_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "rise_goods_1": {
+          "frames": [
+            "kneel_goods_1_3",
+            "kneel_goods_1_2",
+            "kneel_goods_1_1",
+            "kneel_goods_1_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "rise_goods_2": {
+          "frames": [
+            "kneel_goods_2_3",
+            "kneel_goods_2_2",
+            "kneel_goods_2_1",
+            "kneel_goods_2_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "rise_goods_3": {
+          "frames": [
+            "kneel_goods_3_3",
+            "kneel_goods_3_2",
+            "kneel_goods_3_1",
+            "kneel_goods_3_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "rise_goods_4": {
+          "frames": [
+            "kneel_goods_4_3",
+            "kneel_goods_4_2",
+            "kneel_goods_4_1",
+            "kneel_goods_4_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "rise_goods_5": {
+          "frames": [
+            "kneel_goods_5_3",
+            "kneel_goods_5_2",
+            "kneel_goods_5_1",
+            "kneel_goods_5_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "rise_goods_6": {
+          "frames": [
+            "kneel_goods_6_3",
+            "kneel_goods_6_2",
+            "kneel_goods_6_1",
+            "kneel_goods_6_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
+          "sheet": "states"
+        },
+        "spin": {
+          "frames": [
+            "spin"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "stakes": {
+          "frames": [
+            "stakes"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "towers_down": {
+          "frames": [
+            "towers_0",
+            "towers_1",
+            "towers_2",
+            "towers_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "towers_down_goods_1": {
+          "frames": [
+            "towers_goods_1_0",
+            "towers_goods_1_1",
+            "towers_goods_1_2",
+            "towers_goods_1_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "towers_down_goods_2": {
+          "frames": [
+            "towers_goods_2_0",
+            "towers_goods_2_1",
+            "towers_goods_2_2",
+            "towers_goods_2_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "towers_down_goods_3": {
+          "frames": [
+            "towers_goods_3_0",
+            "towers_goods_3_1",
+            "towers_goods_3_2",
+            "towers_goods_3_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "towers_down_goods_4": {
+          "frames": [
+            "towers_goods_4_0",
+            "towers_goods_4_1",
+            "towers_goods_4_2",
+            "towers_goods_4_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "towers_down_goods_5": {
+          "frames": [
+            "towers_goods_5_0",
+            "towers_goods_5_1",
+            "towers_goods_5_2",
+            "towers_goods_5_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "towers_down_goods_6": {
+          "frames": [
+            "towers_goods_6_0",
+            "towers_goods_6_1",
+            "towers_goods_6_2",
+            "towers_goods_6_3"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
+          "sheet": "states"
+        },
+        "towers_up": {
+          "frames": [
+            "towers_3",
+            "towers_2",
+            "towers_1",
+            "towers_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "towers_up_goods_1": {
+          "frames": [
+            "towers_goods_1_3",
+            "towers_goods_1_2",
+            "towers_goods_1_1",
+            "towers_goods_1_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 1,
+          "sheet": "states"
+        },
+        "towers_up_goods_2": {
+          "frames": [
+            "towers_goods_2_3",
+            "towers_goods_2_2",
+            "towers_goods_2_1",
+            "towers_goods_2_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 2,
+          "sheet": "states"
+        },
+        "towers_up_goods_3": {
+          "frames": [
+            "towers_goods_3_3",
+            "towers_goods_3_2",
+            "towers_goods_3_1",
+            "towers_goods_3_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 3,
+          "sheet": "states"
+        },
+        "towers_up_goods_4": {
+          "frames": [
+            "towers_goods_4_3",
+            "towers_goods_4_2",
+            "towers_goods_4_1",
+            "towers_goods_4_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 4,
+          "sheet": "states"
+        },
+        "towers_up_goods_5": {
+          "frames": [
+            "towers_goods_5_3",
+            "towers_goods_5_2",
+            "towers_goods_5_1",
+            "towers_goods_5_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 5,
+          "sheet": "states"
+        },
+        "towers_up_goods_6": {
+          "frames": [
+            "towers_goods_6_3",
+            "towers_goods_6_2",
+            "towers_goods_6_1",
+            "towers_goods_6_0"
+          ],
+          "hz": 6.0,
+          "loop": false,
+          "pallet_step": 6,
+          "sheet": "states"
+        },
+        "turn_l12": {
+          "frames": [
+            "turn_l12"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "main"
+        },
+        "turn_r12": {
+          "frames": [
+            "turn_r12"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "main"
+        }
+      },
+      "damage": "units/damage/damage.json",
+      "deck_anchor": {
+        "kneel": [
+          [
+            93.24,
+            87.04
+          ],
+          [
+            93.0,
+            87.08
+          ],
+          [
+            92.76,
+            87.04
+          ],
+          [
+            92.66,
+            86.91
+          ],
+          [
+            92.76,
+            86.79
+          ],
+          [
+            93.0,
+            86.75
+          ],
+          [
+            93.24,
+            86.79
+          ],
+          [
+            93.34,
+            86.91
+          ]
+        ],
+        "travel": [
+          [
+            93.24,
+            86.05
+          ],
+          [
+            93.0,
+            86.1
+          ],
+          [
+            92.76,
+            86.05
+          ],
+          [
+            92.66,
+            85.93
+          ],
+          [
+            92.76,
+            85.82
+          ],
+          [
+            93.0,
+            85.77
+          ],
+          [
+            93.24,
+            85.82
+          ],
+          [
+            93.34,
+            85.93
+          ]
+        ]
+      },
+      "facings": 8,
+      "fh": 148,
+      "file": "units/a_g13_carrier.png",
+      "frames": [
+        "idle",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "turn_l12",
+        "turn_r12"
+      ],
+      "fw": 185,
+      "g7": {
+        "art": "G13 ART1 (LOG-01d)",
+        "class": "vehicle",
+        "exporter": "tools/art/g13_carrier_sprites.gd",
+        "mirror": -1,
+        "model": "tools/art/g13_carrier_model.gd",
+        "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+      },
+      "hd": {
+        "file": "units/a_g13_carrier@2x.png",
+        "k": 2,
+        "mask": "units/a_g13_carrier@2x_mask.png"
+      },
+      "lamps": {
+        "format": "per facing row 0..7: [[x, y, r, g, b, radius_px], ...] in cell pixels; lamps_a leads with end A, lamps_b with end B",
+        "frames": {
+          "lamps_a": [
+            [
+              [
+                56.04,
+                62.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                52.04,
+                64.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                48.04,
+                66.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                44.04,
+                68.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                40.04,
+                70.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                145.96,
+                107.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                141.96,
+                109.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                137.96,
+                111.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                133.96,
+                113.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                129.96,
+                115.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                122.92,
+                93.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                120.52,
+                87.85,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                151.08,
+                79.19,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                148.68,
+                73.77,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                34.92,
+                49.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                37.32,
+                46.25,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                63.08,
+                35.19,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                65.48,
+                32.17,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                104.31,
+                56.74,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                98.66,
+                56.74,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                93.0,
+                56.74,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                87.34,
+                56.74,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                81.69,
+                56.74,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                104.31,
+                120.32,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                98.66,
+                120.32,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                93.0,
+                120.32,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                87.34,
+                120.32,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                81.69,
+                120.32,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                73.09,
+                95.34,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                73.09,
+                89.43,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                112.91,
+                95.34,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                112.91,
+                89.43,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                73.09,
+                33.12,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                73.09,
+                30.6,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                112.91,
+                33.12,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                112.91,
+                30.6,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                145.96,
+                70.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                141.96,
+                68.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                137.96,
+                66.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                133.96,
+                64.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                129.96,
+                62.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                56.04,
+                115.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                52.04,
+                113.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                48.04,
+                111.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                44.04,
+                109.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                40.04,
+                107.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                34.92,
+                79.19,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                37.32,
+                73.77,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                63.08,
+                93.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                65.48,
+                87.85,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                122.92,
+                35.19,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                120.52,
+                32.17,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                151.08,
+                49.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                148.68,
+                46.25,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                156.58,
+                94.19,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                156.58,
+                91.36,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                156.58,
+                88.53,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                156.58,
+                85.7,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                156.58,
+                82.88,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                29.42,
+                94.19,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                29.42,
+                91.36,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                29.42,
+                88.53,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                29.42,
+                85.7,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                29.42,
+                82.88,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                30.77,
+                54.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                34.17,
+                50.06,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                30.77,
+                74.18,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                34.17,
+                69.97,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                155.23,
+                54.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                151.83,
+                50.06,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                155.23,
+                74.18,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                151.83,
+                69.97,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                129.96,
+                115.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                133.96,
+                113.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                137.96,
+                111.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                141.96,
+                109.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                145.96,
+                107.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                40.04,
+                70.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                44.04,
+                68.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                48.04,
+                66.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                52.04,
+                64.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                56.04,
+                62.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                63.08,
+                35.19,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                65.48,
+                32.17,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                34.92,
+                49.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                37.32,
+                46.25,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                151.08,
+                79.19,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                148.68,
+                73.77,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                122.92,
+                93.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                120.52,
+                87.85,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                81.69,
+                120.32,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                87.34,
+                120.32,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                93.0,
+                120.32,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                98.66,
+                120.32,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                104.31,
+                120.32,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                81.69,
+                56.74,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                87.34,
+                56.74,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                93.0,
+                56.74,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                98.66,
+                56.74,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                104.31,
+                56.74,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                112.91,
+                33.12,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                112.91,
+                30.6,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                73.09,
+                33.12,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                73.09,
+                30.6,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                112.91,
+                95.34,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                112.91,
+                89.43,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                73.09,
+                95.34,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                73.09,
+                89.43,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                40.04,
+                107.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                44.04,
+                109.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                48.04,
+                111.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                52.04,
+                113.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                56.04,
+                115.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                129.96,
+                62.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                133.96,
+                64.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                137.96,
+                66.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                141.96,
+                68.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                145.96,
+                70.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                151.08,
+                49.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                148.68,
+                46.25,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                122.92,
+                35.19,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                120.52,
+                32.17,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                63.08,
+                93.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                65.48,
+                87.85,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                34.92,
+                79.19,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                37.32,
+                73.77,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                29.42,
+                82.88,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                29.42,
+                85.7,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                29.42,
+                88.53,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                29.42,
+                91.36,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                29.42,
+                94.19,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                156.58,
+                82.88,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                156.58,
+                85.7,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                156.58,
+                88.53,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                156.58,
+                91.36,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                156.58,
+                94.19,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                155.23,
+                74.18,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                151.83,
+                69.97,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                155.23,
+                54.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                151.83,
+                50.06,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                30.77,
+                74.18,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                34.17,
+                69.97,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                30.77,
+                54.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                34.17,
+                50.06,
+                255,
+                176,
+                48,
+                7
+              ]
+            ]
+          ],
+          "lamps_b": [
+            [
+              [
+                56.04,
+                62.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                52.04,
+                64.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                48.04,
+                66.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                44.04,
+                68.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                40.04,
+                70.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                145.96,
+                107.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                141.96,
+                109.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                137.96,
+                111.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                133.96,
+                113.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                129.96,
+                115.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                122.92,
+                93.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                120.52,
+                87.85,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                151.08,
+                79.19,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                148.68,
+                73.77,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                34.92,
+                49.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                37.32,
+                46.25,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                63.08,
+                35.19,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                65.48,
+                32.17,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                104.31,
+                56.74,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                98.66,
+                56.74,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                93.0,
+                56.74,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                87.34,
+                56.74,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                81.69,
+                56.74,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                104.31,
+                120.32,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                98.66,
+                120.32,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                93.0,
+                120.32,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                87.34,
+                120.32,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                81.69,
+                120.32,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                73.09,
+                95.34,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                73.09,
+                89.43,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                112.91,
+                95.34,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                112.91,
+                89.43,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                73.09,
+                33.12,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                73.09,
+                30.6,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                112.91,
+                33.12,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                112.91,
+                30.6,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                145.96,
+                70.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                141.96,
+                68.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                137.96,
+                66.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                133.96,
+                64.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                129.96,
+                62.05,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                56.04,
+                115.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                52.04,
+                113.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                48.04,
+                111.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                44.04,
+                109.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                40.04,
+                107.01,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                34.92,
+                79.19,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                37.32,
+                73.77,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                63.08,
+                93.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                65.48,
+                87.85,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                122.92,
+                35.19,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                120.52,
+                32.17,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                151.08,
+                49.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                148.68,
+                46.25,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                156.58,
+                94.19,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                156.58,
+                91.36,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                156.58,
+                88.53,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                156.58,
+                85.7,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                156.58,
+                82.88,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                29.42,
+                94.19,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                29.42,
+                91.36,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                29.42,
+                88.53,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                29.42,
+                85.7,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                29.42,
+                82.88,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                30.77,
+                54.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                34.17,
+                50.06,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                30.77,
+                74.18,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                34.17,
+                69.97,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                155.23,
+                54.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                151.83,
+                50.06,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                155.23,
+                74.18,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                151.83,
+                69.97,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                129.96,
+                115.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                133.96,
+                113.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                137.96,
+                111.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                141.96,
+                109.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                145.96,
+                107.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                40.04,
+                70.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                44.04,
+                68.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                48.04,
+                66.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                52.04,
+                64.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                56.04,
+                62.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                63.08,
+                35.19,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                65.48,
+                32.17,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                34.92,
+                49.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                37.32,
+                46.25,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                151.08,
+                79.19,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                148.68,
+                73.77,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                122.92,
+                93.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                120.52,
+                87.85,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                81.69,
+                120.32,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                87.34,
+                120.32,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                93.0,
+                120.32,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                98.66,
+                120.32,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                104.31,
+                120.32,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                81.69,
+                56.74,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                87.34,
+                56.74,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                93.0,
+                56.74,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                98.66,
+                56.74,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                104.31,
+                56.74,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                112.91,
+                33.12,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                112.91,
+                30.6,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                73.09,
+                33.12,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                73.09,
+                30.6,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                112.91,
+                95.34,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                112.91,
+                89.43,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                73.09,
+                95.34,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                73.09,
+                89.43,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                40.04,
+                107.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                44.04,
+                109.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                48.04,
+                111.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                52.04,
+                113.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                56.04,
+                115.01,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                129.96,
+                62.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                133.96,
+                64.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                137.96,
+                66.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                141.96,
+                68.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                145.96,
+                70.05,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                151.08,
+                49.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                148.68,
+                46.25,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                122.92,
+                35.19,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                120.52,
+                32.17,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                63.08,
+                93.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                65.48,
+                87.85,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                34.92,
+                79.19,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                37.32,
+                73.77,
+                255,
+                176,
+                48,
+                7
+              ]
+            ],
+            [
+              [
+                29.42,
+                82.88,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                29.42,
+                85.7,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                29.42,
+                88.53,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                29.42,
+                91.36,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                29.42,
+                94.19,
+                255,
+                246,
+                214,
+                9
+              ],
+              [
+                156.58,
+                82.88,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                156.58,
+                85.7,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                156.58,
+                88.53,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                156.58,
+                91.36,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                156.58,
+                94.19,
+                220,
+                40,
+                36,
+                5
+              ],
+              [
+                155.23,
+                74.18,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                151.83,
+                69.97,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                155.23,
+                54.27,
+                220,
+                40,
+                36,
+                6
+              ],
+              [
+                151.83,
+                50.06,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                30.77,
+                74.18,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                34.17,
+                69.97,
+                255,
+                176,
+                48,
+                7
+              ],
+              [
+                30.77,
+                54.27,
+                255,
+                246,
+                214,
+                11
+              ],
+              [
+                34.17,
+                50.06,
+                255,
+                176,
+                48,
+                7
+              ]
+            ]
+          ]
+        }
+      },
+      "mask": "units/a_g13_carrier_mask.png",
+      "passenger_layers": {
+        "clips": {
+          "bed": [
+            "bed_up",
+            "bed_down"
+          ],
+          "lash": [
+            "lash_up",
+            "lash_down"
+          ]
+        },
+        "draw": "ONLY while a passenger vehicle is aboard (A42). Order: the carrier frame (arms_<n>, or any other state), then bed_<n>, then the passenger sprite at deck_anchor, then lash_<n>; <n> = the arms stage, same row and the same cell offset for every layer. bed holds the generic wheel chocks and hatch plates in the wheel paths; lash holds ONLY the deck rings and orange binders on the four arm tips (fixed tie points, nothing fitted to any passenger and no chain). The game draws the chains from each tie_points entry of the row and stage to the lower hull corners of the passenger cell it draws. arms_* holds the tie-down arms alone, no chain and no chock.",
+        "frames": {
+          "bed": [
+            "bed_0",
+            "bed_1",
+            "bed_2",
+            "bed_3"
+          ],
+          "lash": [
+            "lash_0",
+            "lash_1",
+            "lash_2",
+            "lash_3"
+          ]
+        },
+        "sheet": "layers",
+        "tie_points": {
+          "format": "tie_points[stage 0..3][facing row 0..7] = [[x, y] x 4] in cell pixels (the same cell offset as every layer), the centre of the deck ring on each arm tip; order: hinge side -1 stations ARM_F[0], ARM_F[1], then side +1; the arms stage n is the clip frame index",
+          "hinge_r_m": 1.74,
+          "stages": [
+            [
+              [
+                [
+                  96.52,
+                  73.14
+                ],
+                [
+                  114.6,
+                  82.18
+                ],
+                [
+                  68.68,
+                  87.06
+                ],
+                [
+                  86.76,
+                  96.1
+                ]
+              ],
+              [
+                [
+                  112.69,
+                  77.94
+                ],
+                [
+                  112.69,
+                  90.73
+                ],
+                [
+                  73.31,
+                  77.94
+                ],
+                [
+                  73.31,
+                  90.73
+                ]
+              ],
+              [
+                [
+                  117.32,
+                  87.06
+                ],
+                [
+                  99.24,
+                  96.1
+                ],
+                [
+                  89.48,
+                  73.14
+                ],
+                [
+                  71.4,
+                  82.18
+                ]
+              ],
+              [
+                [
+                  107.71,
+                  95.14
+                ],
+                [
+                  82.14,
+                  95.14
+                ],
+                [
+                  107.71,
+                  75.46
+                ],
+                [
+                  82.14,
+                  75.46
+                ]
+              ],
+              [
+                [
+                  89.48,
+                  97.46
+                ],
+                [
+                  71.4,
+                  88.42
+                ],
+                [
+                  117.32,
+                  83.54
+                ],
+                [
+                  99.24,
+                  74.5
+                ]
+              ],
+              [
+                [
+                  73.31,
+                  92.65
+                ],
+                [
+                  73.31,
+                  79.87
+                ],
+                [
+                  112.69,
+                  92.65
+                ],
+                [
+                  112.69,
+                  79.87
+                ]
+              ],
+              [
+                [
+                  68.68,
+                  83.54
+                ],
+                [
+                  86.76,
+                  74.5
+                ],
+                [
+                  96.52,
+                  97.46
+                ],
+                [
+                  114.6,
+                  88.42
+                ]
+              ],
+              [
+                [
+                  78.29,
+                  75.46
+                ],
+                [
+                  103.86,
+                  75.46
+                ],
+                [
+                  78.29,
+                  95.14
+                ],
+                [
+                  103.86,
+                  95.14
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  96.0,
+                  69.57
+                ],
+                [
+                  115.12,
+                  79.14
+                ],
+                [
+                  68.16,
+                  83.49
+                ],
+                [
+                  87.28,
+                  93.06
+                ]
+              ],
+              [
+                [
+                  112.69,
+                  74.27
+                ],
+                [
+                  112.69,
+                  87.8
+                ],
+                [
+                  73.31,
+                  74.27
+                ],
+                [
+                  73.31,
+                  87.8
+                ]
+              ],
+              [
+                [
+                  117.84,
+                  83.49
+                ],
+                [
+                  98.72,
+                  93.06
+                ],
+                [
+                  90.0,
+                  69.57
+                ],
+                [
+                  70.88,
+                  79.14
+                ]
+              ],
+              [
+                [
+                  108.45,
+                  91.84
+                ],
+                [
+                  81.4,
+                  91.84
+                ],
+                [
+                  108.45,
+                  72.15
+                ],
+                [
+                  81.4,
+                  72.15
+                ]
+              ],
+              [
+                [
+                  90.0,
+                  94.42
+                ],
+                [
+                  70.88,
+                  84.85
+                ],
+                [
+                  117.84,
+                  80.5
+                ],
+                [
+                  98.72,
+                  70.93
+                ]
+              ],
+              [
+                [
+                  73.31,
+                  89.72
+                ],
+                [
+                  73.31,
+                  76.19
+                ],
+                [
+                  112.69,
+                  89.72
+                ],
+                [
+                  112.69,
+                  76.19
+                ]
+              ],
+              [
+                [
+                  68.16,
+                  80.5
+                ],
+                [
+                  87.28,
+                  70.93
+                ],
+                [
+                  96.0,
+                  94.42
+                ],
+                [
+                  115.12,
+                  84.85
+                ]
+              ],
+              [
+                [
+                  77.55,
+                  72.15
+                ],
+                [
+                  104.6,
+                  72.15
+                ],
+                [
+                  77.55,
+                  91.84
+                ],
+                [
+                  104.6,
+                  91.84
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  94.5,
+                  66.0
+                ],
+                [
+                  116.62,
+                  77.06
+                ],
+                [
+                  66.66,
+                  79.92
+                ],
+                [
+                  88.78,
+                  90.98
+                ]
+              ],
+              [
+                [
+                  112.69,
+                  70.39
+                ],
+                [
+                  112.69,
+                  86.03
+                ],
+                [
+                  73.31,
+                  70.39
+                ],
+                [
+                  73.31,
+                  86.03
+                ]
+              ],
+              [
+                [
+                  119.34,
+                  79.92
+                ],
+                [
+                  97.22,
+                  90.98
+                ],
+                [
+                  91.5,
+                  66.0
+                ],
+                [
+                  69.38,
+                  77.06
+                ]
+              ],
+              [
+                [
+                  110.57,
+                  89.01
+                ],
+                [
+                  79.28,
+                  89.01
+                ],
+                [
+                  110.57,
+                  69.33
+                ],
+                [
+                  79.28,
+                  69.33
+                ]
+              ],
+              [
+                [
+                  91.5,
+                  92.34
+                ],
+                [
+                  69.38,
+                  81.28
+                ],
+                [
+                  119.34,
+                  78.42
+                ],
+                [
+                  97.22,
+                  67.36
+                ]
+              ],
+              [
+                [
+                  73.31,
+                  87.95
+                ],
+                [
+                  73.31,
+                  72.31
+                ],
+                [
+                  112.69,
+                  87.95
+                ],
+                [
+                  112.69,
+                  72.31
+                ]
+              ],
+              [
+                [
+                  66.66,
+                  78.42
+                ],
+                [
+                  88.78,
+                  67.36
+                ],
+                [
+                  94.5,
+                  92.34
+                ],
+                [
+                  116.62,
+                  81.28
+                ]
+              ],
+              [
+                [
+                  75.43,
+                  69.33
+                ],
+                [
+                  106.72,
+                  69.33
+                ],
+                [
+                  75.43,
+                  89.01
+                ],
+                [
+                  106.72,
+                  89.01
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  92.25,
+                  62.94
+                ],
+                [
+                  118.87,
+                  76.26
+                ],
+                [
+                  64.41,
+                  76.86
+                ],
+                [
+                  91.03,
+                  90.18
+                ]
+              ],
+              [
+                [
+                  112.69,
+                  66.87
+                ],
+                [
+                  112.69,
+                  85.69
+                ],
+                [
+                  73.31,
+                  66.87
+                ],
+                [
+                  73.31,
+                  85.69
+                ]
+              ],
+              [
+                [
+                  121.59,
+                  76.86
+                ],
+                [
+                  94.97,
+                  90.18
+                ],
+                [
+                  93.75,
+                  62.94
+                ],
+                [
+                  67.13,
+                  76.26
+                ]
+              ],
+              [
+                [
+                  113.75,
+                  87.08
+                ],
+                [
+                  76.1,
+                  87.08
+                ],
+                [
+                  113.75,
+                  67.4
+                ],
+                [
+                  76.1,
+                  67.4
+                ]
+              ],
+              [
+                [
+                  93.75,
+                  91.54
+                ],
+                [
+                  67.13,
+                  78.22
+                ],
+                [
+                  121.59,
+                  77.62
+                ],
+                [
+                  94.97,
+                  64.3
+                ]
+              ],
+              [
+                [
+                  73.31,
+                  87.61
+                ],
+                [
+                  73.31,
+                  68.79
+                ],
+                [
+                  112.69,
+                  87.61
+                ],
+                [
+                  112.69,
+                  68.79
+                ]
+              ],
+              [
+                [
+                  64.41,
+                  77.62
+                ],
+                [
+                  91.03,
+                  64.3
+                ],
+                [
+                  92.25,
+                  91.54
+                ],
+                [
+                  118.87,
+                  78.22
+                ]
+              ],
+              [
+                [
+                  72.25,
+                  67.4
+                ],
+                [
+                  109.9,
+                  67.4
+                ],
+                [
+                  72.25,
+                  87.08
+                ],
+                [
+                  109.9,
+                  87.08
+                ]
+              ]
+            ]
+          ],
+          "stations_m": [
+            -2.32,
+            1.98
+          ]
+        }
+      },
+      "pivot": [
+        93,
+        95
+      ],
+      "sheets": {
+        "layers": {
+          "file": "units/a_g13_carrier_layers.png",
+          "frames": [
+            "bed_0",
+            "lash_0",
+            "bed_1",
+            "lash_1",
+            "bed_2",
+            "lash_2",
+            "bed_3",
+            "lash_3"
+          ],
+          "hd": {
+            "file": "units/a_g13_carrier_layers@2x.png",
+            "k": 2,
+            "mask": "units/a_g13_carrier_layers@2x_mask.png"
+          },
+          "mask": "units/a_g13_carrier_layers_mask.png"
+        },
+        "states": {
+          "file": "units/a_g13_carrier_states.png",
+          "frames": [
+            "crab_l",
+            "crab_r",
+            "spin",
+            "kneel_0",
+            "kneel_1",
+            "kneel_2",
+            "kneel_3",
+            "towers_0",
+            "towers_1",
+            "towers_2",
+            "towers_3",
+            "ramp_a_0",
+            "ramp_a_1",
+            "ramp_a_2",
+            "ramp_a_3",
+            "ramp_b_0",
+            "ramp_b_1",
+            "ramp_b_2",
+            "ramp_b_3",
+            "arms_0",
+            "arms_1",
+            "arms_2",
+            "arms_3",
+            "lamps_a",
+            "lamps_b",
+            "pallets_1",
+            "pallets_2",
+            "pallets_3",
+            "pallets_4",
+            "pallets_5",
+            "pallets_6",
+            "stakes",
+            "goods_strapped",
+            "goods_travel",
+            "damaged_light",
+            "damaged_light_goods",
+            "damaged_heavy",
+            "damaged_heavy_empty",
+            "kneel_goods_1_0",
+            "kneel_goods_1_1",
+            "kneel_goods_1_2",
+            "kneel_goods_1_3",
+            "kneel_goods_2_0",
+            "kneel_goods_2_1",
+            "kneel_goods_2_2",
+            "kneel_goods_2_3",
+            "kneel_goods_3_0",
+            "kneel_goods_3_1",
+            "kneel_goods_3_2",
+            "kneel_goods_3_3",
+            "kneel_goods_4_0",
+            "kneel_goods_4_1",
+            "kneel_goods_4_2",
+            "kneel_goods_4_3",
+            "kneel_goods_5_0",
+            "kneel_goods_5_1",
+            "kneel_goods_5_2",
+            "kneel_goods_5_3",
+            "kneel_goods_6_0",
+            "kneel_goods_6_1",
+            "kneel_goods_6_2",
+            "kneel_goods_6_3",
+            "towers_goods_1_0",
+            "towers_goods_1_1",
+            "towers_goods_1_2",
+            "towers_goods_1_3",
+            "ramp_a_goods_1_0",
+            "ramp_a_goods_1_1",
+            "ramp_a_goods_1_2",
+            "ramp_a_goods_1_3",
+            "towers_goods_2_0",
+            "towers_goods_2_1",
+            "towers_goods_2_2",
+            "towers_goods_2_3",
+            "ramp_a_goods_2_0",
+            "ramp_a_goods_2_1",
+            "ramp_a_goods_2_2",
+            "ramp_a_goods_2_3",
+            "towers_goods_3_0",
+            "towers_goods_3_1",
+            "towers_goods_3_2",
+            "towers_goods_3_3",
+            "ramp_a_goods_3_0",
+            "ramp_a_goods_3_1",
+            "ramp_a_goods_3_2",
+            "ramp_a_goods_3_3",
+            "towers_goods_4_0",
+            "towers_goods_4_1",
+            "towers_goods_4_2",
+            "towers_goods_4_3",
+            "ramp_a_goods_4_0",
+            "ramp_a_goods_4_1",
+            "ramp_a_goods_4_2",
+            "ramp_a_goods_4_3",
+            "towers_goods_5_0",
+            "towers_goods_5_1",
+            "towers_goods_5_2",
+            "towers_goods_5_3",
+            "ramp_a_goods_5_0",
+            "ramp_a_goods_5_1",
+            "ramp_a_goods_5_2",
+            "ramp_a_goods_5_3",
+            "towers_goods_6_0",
+            "towers_goods_6_1",
+            "towers_goods_6_2",
+            "towers_goods_6_3",
+            "ramp_a_goods_6_0",
+            "ramp_a_goods_6_1",
+            "ramp_a_goods_6_2",
+            "ramp_a_goods_6_3"
+          ],
+          "hd": {
+            "file": "units/a_g13_carrier_states@2x.png",
+            "k": 2,
+            "mask": "units/a_g13_carrier_states@2x_mask.png"
+          },
+          "mask": "units/a_g13_carrier_states_mask.png"
+        }
+      },
+      "size_m": [
+        11.24,
+        3.8
+      ]
+    }
+  },
+  "version": 1
+}

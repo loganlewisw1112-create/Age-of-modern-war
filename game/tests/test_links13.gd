@@ -175,8 +175,10 @@ func test_bore_pays_ore_per_tile_and_opens_by_itself() -> void:
 	check_eq(_count(evs, "Network13BoreProgress"), length, "one progress event per tile")
 	var lev := Floor11.find_unit(s.a, job.vid)
 	var order: Dictionary = lev.get("uorder", {})
-	var home := Floor11._home(s.a, s.a.understrike_floors[0], lev, 0)
+	var home := Trips13._park_spot(s.a, s.a.understrike_floors[0], lev)   # B-260: the park every G13 path uses
 	check(not order.is_empty() and order.target == home and not order.has("net13_bore"), "the Leviathan is sent back to its bay")
+	if Floor11.bay_points(s.a.understrike_floors[0]) == Floor11.BAYS:   # B-260 (B-249): on G12's two bays a two-bay borer parks across both
+		check_eq(order.get("target"), Trips13._two_bay_spot(), "B-260: the Leviathan back from its bore parks across both bays")
 	check(not Network13.busy(w, job.vid), "and is no longer busy")
 	check_eq(Network13.count_check(w), [], "network consistent")
 	check(Links13.usable(w, link), "the open link is usable")
@@ -704,7 +706,7 @@ func test_an_arrival_waits_for_a_borer_lining_at_its_mouth_and_never_drives_thro
 		return
 	check(int(without.lined_at) > 0, "the lining finishes with no arrival (tick %d)" % int(without.lined_at))
 	check_eq(int(with.lined_at), int(without.lined_at), "the lining finishes on the same tick with an arrival")
-	check((with.waits as Array).has("Waiting at the portal: a borer is working at the mouth."), "the arrival says why it waits: %s" % str(with.waits))
+	check((with.waits as Array).has("Waiting at the portal: the %s is working at the mouth." % String(Content.unit("a_mb_atlas").name)), "the arrival says why it waits: %s" % str(with.waits))
 	check(float(with.overlap) <= 0.0, "the arrival never drives through the machine (overlap %.2f tiles)" % float(with.overlap))
 	check(float(with.atlas_moved) < 0.5, "the Atlas is never moved off its work (%.2f tiles)" % float(with.atlas_moved))
 	check(bool(with.trip_done) and int(with.arrived_at) >= int(with.lined_at), "the arrival comes out once the lining is done (arrived %d, lined %d)" % [int(with.arrived_at), int(with.lined_at)])

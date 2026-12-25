@@ -588,10 +588,53 @@ static func cut_for(zone: String, eye: Vector2, cell: Vector2, half_len: float) 
 	return {"zone": zone, "plane": plane, "cell": cell, "key_cell": eye, "lead": 0.0}
 
 
+## B-330: how much of a point `ahead` tiles in front of the middle of the vehicle cut by `ring` is out in the room: 1 in front of the wall plane, falling to 0
+## over OUT_FADE tiles behind it (so a plume does not switch from whole to cut in one picture).
+const OUT_FADE := 0.4
+static func out_share(ring: Dictionary, facing: float, ahead: float) -> float:
+	var at := (ring.cell as Vector2) + Vector2.from_angle(facing) * ahead
+	return clampf(1.0 - (float(ring.plane) - (at.x if String(ring.zone) == "w" else at.y)) / OUT_FADE, 0.0, 1.0)
+
+
+## B-334: a straight line (a chain from a carrier's deck to its load) cut and darkened like the picture whose ring_pieces are `pieces`: [[from, to, light]].
+static func line_pieces(pieces: Array, a: Vector2, b: Vector2) -> Array:
+	var out: Array = []
+	for pc in pieces:
+		var pts: PackedVector2Array = pc.pts
+		var sg := 1.0 if _signed_area(pts) >= 0.0 else -1.0
+		var t0 := 0.0
+		var t1 := 1.0
+		for k in pts.size():
+			var h := _inner(pts[k], pts[(k + 1) % pts.size()], sg)
+			var da: float = h[0] * a.x + h[1] * a.y + h[2]
+			var db: float = h[0] * b.x + h[1] * b.y + h[2]
+			if da < 0.0 and db < 0.0:
+				t1 = -1.0
+				break
+			if da < 0.0:
+				t0 = maxf(t0, da / (da - db))
+			elif db < 0.0:
+				t1 = minf(t1, da / (da - db))
+		if t1 - t0 > 0.0001:
+			var light := Color(0, 0, 0, 0)
+			for c in pc.cols:
+				light += (c as Color) / float(pc.cols.size())
+			out.append([a.lerp(b, t0), a.lerp(b, t1), light])
+	return out
+
+
 ## `from` turned toward `to` by at most `step` radians (the shorter way round).
 static func turn_toward(from: float, to: float, step: float) -> float:
 	var d := angle_difference(from, to)
 	return to if absf(d) <= step else wrapf(from + signf(d) * step, -PI, PI)
+
+
+var _cols := Vector2i.ZERO   # set while one piece of a cut picture is drawn (_piece): its first column and the one after its last
+
+
+## The columns `cols` of a picture `w` px wide (all of it for ZERO): [first column, width].
+static func piece_span(cols: Vector2i, w: int) -> Vector2i:
+	return Vector2i(0, w) if cols == Vector2i.ZERO else Vector2i(cols.x, mini(cols.y, w) - cols.x)
 
 
 ## One picture at the portal's origin. `clock` seconds drive the sheets that play on their own.
@@ -606,7 +649,10 @@ func draw_part(canvas: CanvasItem, i: Dictionary, name: String, mode: String, cl
 		return
 	var at := part_at(i, name, rec)
 	var cw := float(rec.w)
-	if frames == 1:
+	if frames == 1 and _cols != Vector2i.ZERO:
+		var span := piece_span(_cols, int(rec.w))
+		canvas.draw_texture_rect_region(t, Rect2(at + Vector2(span.x, 0.0), Vector2(span.y, float(rec.h))), Rect2(span.x, 0.0, span.y, float(rec.h)), mod)
+	elif frames == 1:
 		canvas.draw_texture(t, at, mod)
 	else:
 		canvas.draw_texture_rect_region(t, Rect2(at, Vector2(cw, float(rec.h))), Rect2(cw * frame, 0.0, cw, float(rec.h)), mod)
@@ -638,31 +684,38 @@ static func mount_shift(zone: String, name: String) -> Vector2:
 ## the one with the larger x (or y) than the other's whole box is nearer the camera. FOOT holds each sorted part's boxes in tiles from the footprint origin
 ## in the north frame (the west frame swaps x and y): {x0, y0, x1, y1, height in m}. Measured with `g13_portal_sprites.gd -- --boxes=<file>` (the faces of each
 ## group); strips are the group's box cut at the strip's edges; the leaves and booms keep a second table for their swung positions.
+##
+## Overhead parts (B-322, B-323) hang across the lane with nothing under them. The mains run on over the open door as in the approved view (6.6 and 6.95 m, elbows
+## included) with the sign on the same line, and the gantry's beam (9.6 to 10.0 m) carries the lane lamps (from 8.9 m). Every piece of a line has the box of the whole
+## line, so a vehicle is ordered the same against all of them and no piece is left over a hull that hides the rest. A sixth number is the line's underside in m.
+const MAINS_LINE := [0.0, 6.0, 5.4, 6.3, 7.2, 6.4]
+const GANTRY_LINE := [0.35, 8.95, 4.65, 9.15, 10.4, 8.9]
 const FOOT := {
 	"wall_far": [[-1.0, 4.3, 1.0, 6.0, 6.0]],
 	"wall_near": [[-1.0, 4.3, 1.0, 5.0, 1.1], [4.0, 4.3, 6.0, 5.0, 1.1]],
-	"sign": [[4.2, 6.0, 5.4, 6.05, 7.2]],
+	"sign": [MAINS_LINE],
 	"leaf_w": [[0.75, 2.85, 0.97, 4.28, 10.0]], "leaf_e": [[4.03, 2.85, 4.25, 4.28, 1.1]],
 	"cab_ok": [[0.05, 4.22, 0.5, 4.36, 2.0]], "cab_alarm": [[0.05, 4.22, 0.5, 4.36, 2.0]],
 	"booth_launch": [[0.05, 0.25, 0.9, 1.45, 2.4]], "booth_service": [[0.05, 0.25, 0.9, 1.45, 2.4]],
 	"front_east_0": [[5.0, 0.0, 6.0, 1.0, 1.1]], "front_east_1": [[5.0, 1.0, 6.0, 2.0, 1.1]], "front_east_2": [[5.0, 2.0, 6.0, 3.0, 1.1]],
 	"front_east_3": [[5.0, 3.0, 6.0, 4.0, 1.1]], "front_east_4": [[5.0, 4.0, 6.0, 4.4, 1.1]],
-	"gantry_0": [[0.35, 8.9, 1.0, 9.14, 10.4]], "gantry_1": [[1.0, 8.9, 2.0, 9.14, 10.4]], "gantry_2": [[2.0, 8.9, 3.0, 9.14, 10.4]],
-	"gantry_3": [[3.0, 8.9, 4.0, 9.14, 10.4]], "gantry_4": [[4.0, 8.9, 4.65, 9.14, 10.4]],
-	"wall_pipes_0": [[0.0, 6.0, 1.0, 6.3, 3.0]], "wall_pipes_1": [[1.0, 6.0, 2.0, 6.3, 3.0]], "wall_pipes_2": [[2.0, 6.0, 3.0, 6.3, 3.0]],
-	"wall_pipes_3": [[3.0, 6.0, 4.0, 6.3, 3.0]], "wall_pipes_4": [[4.0, 6.0, 5.0, 6.3, 3.0]],
-	"sig_out_green": [[1.8, 9.06, 2.2, 9.15, 9.55]], "sig_out_red": [[1.8, 9.06, 2.2, 9.15, 9.55]],
-	"sig_inn_green": [[2.8, 9.06, 3.2, 9.15, 9.55]], "sig_inn_red": [[2.8, 9.06, 3.2, 9.15, 9.55]],
+	"gantry_0": [GANTRY_LINE, [0.34, 8.9, 0.5, 9.14, 10.4]], "gantry_1": [GANTRY_LINE], "gantry_2": [GANTRY_LINE], "gantry_3": [GANTRY_LINE], "gantry_4": [GANTRY_LINE, [4.5, 8.9, 4.66, 9.14, 10.4]],
+	"wall_pipes_0": [MAINS_LINE], "wall_pipes_1": [MAINS_LINE], "wall_pipes_2": [MAINS_LINE], "wall_pipes_3": [MAINS_LINE], "wall_pipes_4": [MAINS_LINE],
+	"sig_out_green": [GANTRY_LINE], "sig_out_red": [GANTRY_LINE], "sig_inn_green": [GANTRY_LINE], "sig_inn_red": [GANTRY_LINE],
 	"boom_a": [[0.43, 8.25, 2.4, 8.55, 1.1]], "boom_b": [[2.6, 8.25, 4.57, 8.55, 1.1]],
 	"fan_stand": [[0.91, 9.33, 1.59, 10.5, 1.6]], "fan_blades": [[0.91, 9.33, 1.59, 10.5, 1.6]],
 	"skip": [[3.45, 9.4, 4.55, 10.6, 1.6]], "duct": [[1.02, 3.73, 1.48, 9.73, 6.1]], "belt": [[3.8, 3.6, 4.1, 9.7, 2.55]],
 	"beacon": [[4.35, 8.69, 5.45, 9.31, 10.1]], "beacon_red": [[2.36, 4.2, 2.64, 4.36, 11.1]]}   # bolted to the door header: on the shut leaves' top (hinge line y 4.28, 10.0 m), mid-door (MOUNT)
+## B-323: the end strips of the gantry show a post that stands on the floor and the end of the beam it carries. A hull in the lane is behind the near post but
+## hides the beam, so order_items cuts such a picture into pieces, one a box of FOOT: name -> the columns of each piece (first, one past the last; past the edge = the rest).
+const CUTS := {"gantry_0_n": [Vector2i(9, 99), Vector2i(0, 9)], "gantry_0_w": [Vector2i(0, 17), Vector2i(17, 99)],
+	"gantry_4_n": [Vector2i(0, 12), Vector2i(12, 99)], "gantry_4_w": [Vector2i(13, 99), Vector2i(0, 13)]}
 const FOOT_LEAF_SWEPT := {"leaf_w": [[0.75, 2.85, 2.5, 4.75, 10.0]], "leaf_e": [[2.5, 2.85, 4.25, 4.75, 10.0]]}   # a leaf not standing open sweeps across the door
 const FOOT_BOOM_UP := {"boom_a": [[0.43, 8.25, 0.67, 8.55, 8.5]], "boom_b": [[4.33, 8.25, 4.57, 8.55, 8.5]]}   # raised: the post alone
 const SMALL_BODY := [0.3, 0.3]   # half length and half width of a unit with no vehicle measurement (a soldier)
 
 
-## The ground boxes of one sorted part `name` (with its _n / _w suffix) of portal wing `i`, in floor tiles: [{rect, h}]. `a` is the wing's leaf and boom frames in play.
+## The ground boxes of one sorted part `name` (with its _n / _w suffix) of portal wing `i`, in floor tiles: [{rect, h, z0}] (z0: the underside of an overhead part, else 0; cols: the box is one piece of a cut picture, CUTS). `a` is the wing's leaf and boom frames in play.
 static func part_boxes(i: Dictionary, name: String, a: Dictionary) -> Array:
 	var base := name.substr(0, name.length() - 2)
 	var rows: Array = FOOT.get(base, [])
@@ -679,7 +732,10 @@ static func part_boxes(i: Dictionary, name: String, a: Dictionary) -> Array:
 		if west:
 			p0 = Vector2(p0.y, p0.x)
 			p1 = Vector2(p1.y, p1.x)
-		out.append({"rect": Rect2(o + p0, p1 - p0), "h": float(r[4])})
+		out.append({"rect": Rect2(o + p0, p1 - p0), "h": float(r[4]), "z0": float(r[5]) if r.size() > 5 else 0.0})
+	if CUTS.has(name):
+		for k in out.size():
+			out[k]["cols"] = CUTS[name][k]
 	return out
 
 
@@ -757,12 +813,20 @@ static func unit_vs_part(unit: Dictionary, part_boxes_: Array) -> int:
 		elif front and not behind:
 			v = 1
 		elif not behind and not front:
-			v = _through(u, r)
+			var z0 := float(pb.get("z0", 0.0))
+			v = _through(u, r) if z0 <= 0.0 else (1 if hides_overhead(unit, z0) else -1)
 		if verdict == 2:
 			verdict = v
 		elif verdict != v:
 			return 0
 	return 0 if verdict == 2 else verdict
+
+
+## B-322, B-323: whether a unit under an overhead part whose underside is `z0` metres up hides it: its roof is higher, or within HEADROOM of it. Lower ones pass under
+## and the part is drawn over them. The Leviathan (8.7 m) hides the mains (6.4 m) and, 0.2 m under the lane lamps, the gantry (B-289); the Atlas (5.0 m) neither.
+const HEADROOM := 0.5
+static func hides_overhead(unit: Dictionary, z0: float) -> bool:
+	return float(unit.h) + HEADROOM > z0
 
 
 ## B-078: the order of a unit box `u` and a part box `r` that overlap on the ground: a thin part the unit's box reaches through (the open west leaf, 0.22
@@ -772,6 +836,12 @@ static func _through(u: Rect2, r: Rect2) -> int:
 	var ox := minf(u.end.x, r.end.x) - maxf(u.position.x, r.position.x)
 	var oy := minf(u.end.y, r.end.y) - maxf(u.position.y, r.position.y)
 	var c := u.get_center()
+	if _post_inside(u, r):   # B-257: a post standing inside the hull box: the hull's centre line across its long side says which side of it the post is
+		var long_x := u.size.x >= u.size.y
+		var lat_lo := r.position.y if long_x else r.position.x
+		var lat_hi := r.end.y if long_x else r.end.x
+		var at_lat := c.y if long_x else c.x
+		return 1 if at_lat >= lat_hi else (-1 if at_lat <= lat_lo else 0)
 	var lo := r.position.x if ox <= oy else r.position.y
 	var hi := r.end.x if ox <= oy else r.end.y
 	var at := c.x if ox <= oy else c.y
@@ -782,9 +852,76 @@ static func _through(u: Rect2, r: Rect2) -> int:
 	return 0
 
 
+## B-257: a small part (a gate post, 0.5 tiles or less each way) wholly inside the unit's ground box: the box cannot place it, the hull's axis does.
+static func _post_inside(u: Rect2, r: Rect2) -> bool:
+	return maxf(r.size.x, r.size.y) <= 0.5 and r.position.x >= u.position.x and r.end.x <= u.end.x and r.position.y >= u.position.y and r.end.y <= u.end.y
+
+
+const GANTRY_H := 10.4   # the overhead rail's box height (FOOT gantry_k)
+const RAIL_REACH := 1.0   # B-289 (fx102): the rail segment past the hull's end has its baked pixels lower on screen, across the hull's rear flank: a hull lying along the rail counts as under a segment within this many tiles of its end
+
+
+## B-289: true when `part_boxes_` are an overhead rail (every box GANTRY_H or higher) and the unit's ground box lies under any of them. The reach is
+## only past the end of a hull that lies along the rail line: a hull driving through the gate is short of the rail or beside a segment, and the boxes order those.
+static func passes_under(unit: Dictionary, part_boxes_: Array) -> bool:
+	if part_boxes_.is_empty():
+		return false
+	for pb in part_boxes_:
+		if float(pb.h) < GANTRY_H - 0.01:
+			return false
+	var u: Rect2 = unit.rect
+	for pb in part_boxes_:
+		var r: Rect2 = pb.rect
+		var reach := Vector2.ZERO
+		if r.size.x >= r.size.y and u.size.x > u.size.y:
+			reach.x = RAIL_REACH
+		elif r.size.y > r.size.x and u.size.y > u.size.x:
+			reach.y = RAIL_REACH
+		if Rect2(u.position - reach, u.size + reach * 2.0).intersects(r):
+			return true
+	return false
+
+
+## `items` with every cut picture (CUTS) as one item a piece, each with its own box and, fifth, the boxes of the whole picture (_piece_order).
+static func _split(items: Array) -> Array:
+	var out: Array = []
+	for it in items:
+		if it.size() > 3 and String(it[3]) == "p" and it[2].size() > 1 and (it[2][0] as Dictionary).has("cols"):
+			for b in it[2]:
+				out.append([it[0], _piece(it[1], b.cols) if it[1] is Callable else it[1], [b], "p", it[2]])
+		else:
+			out.append(it)
+	return out
+
+
+## `draw` (a bound draw_part) for the columns `cols` alone.
+static func _piece(draw: Callable, cols: Vector2i) -> Callable:
+	return func():
+		var v = draw.get_object()
+		v._cols = cols
+		draw.call()
+		v._cols = Vector2i.ZERO
+
+
+## unit_vs_part with B-289's rule for the gantry.
+static func _hull_order(unit: Dictionary, boxes: Array) -> int:
+	var v := unit_vs_part(unit, boxes)
+	if v != 1 and hides_overhead(unit, float(GANTRY_LINE[5])) and passes_under(unit, boxes):
+		return 1   # B-289: a tall hull standing under the gantry rail draws over it: the rail's baked pixels sit lower than its 10.4 m box
+	return v
+
+
+## The order of a unit and a part's item. A piece of a cut picture that has no order of its own (it lies beside the hull on screen) goes with the rest of its
+## picture: the picture comes apart only round a hull that is between its pieces, never because the keys put the free piece on the other side.
+static func _piece_order(unit: Dictionary, part: Array) -> int:
+	var v := _hull_order(unit, part[2])
+	return _hull_order(unit, part[4]) if v == 0 and part.size() > 4 else v
+
+
 ## `items` ([key, callable, ...]) sorted by key, with the units that stand near a portal as [key, callable, unit box, "u"] and the portal's parts as
-## [key, callable, boxes, "p"]: the same list with every unit moved only as far as the boxes need (unit_vs_part), the rest still in key order.
-static func order_items(items: Array) -> Array:
+## [key, callable, boxes, "p"]: the same list with every unit moved only as far as the boxes need (unit_vs_part), the rest still in key order, cut pictures in pieces.
+static func order_items(whole: Array) -> Array:
+	var items := _split(whole)
 	var units: Array = []
 	var parts: Array = []
 	for k in items.size():
@@ -792,7 +929,7 @@ static func order_items(items: Array) -> Array:
 		if it.size() > 3:
 			(units if String(it[3]) == "u" else parts).append(k)
 	if units.is_empty() or parts.is_empty():
-		return items
+		return whole
 	var after := {}    # index -> [indices that must be drawn after it]
 	var wait := {}     # index -> number of indices that must come first
 	var broken := false
@@ -800,7 +937,7 @@ static func order_items(items: Array) -> Array:
 	for p in parts:
 		var pr := Rect2()
 		var first_box := true
-		for pb in items[p][2]:
+		for pb in (items[p][4] if items[p].size() > 4 else items[p][2]):
 			var br := _screen_rect(pb.rect, float(pb.h))
 			pr = br if first_box else pr.merge(br)
 			first_box = false
@@ -810,7 +947,7 @@ static func order_items(items: Array) -> Array:
 		for p in parts:
 			if not ub.intersects(part_bounds[p]):
 				continue
-			var v := unit_vs_part(items[u][2], items[p][2])
+			var v := _piece_order(items[u][2], items[p])
 			if v == 0:
 				continue
 			var first: int = u if v < 0 else p

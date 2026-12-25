@@ -1,0 +1,53 @@
+{
+ "agent": "bl-inside1",
+ "task": "see-inside mode for the Blackline building in the practice match (G14_Dev/wt_play)",
+ "power_rule": "Coordinator: start NO new Godot or render run until a board fact machine.power says the charger is back. all.sh was stopped for this.",
+ "done": [
+  "evidence/bl_inside/first_look.png made and posted (fact bl.inside.first_look)",
+  "Empty interior and 614 live pieces rendered at 3x for all four sides of the building and packed into the game: assets/art/g14_blackline/inside/site0..3 (5.6 MB)",
+  "Game code written and hooked: circle, shader, keys, wheel, label, snapshot provider, F1 line",
+  "Test file and picture driver written"
+ ],
+ "not_verified": [
+  "see_inside14.gd after the fix (_get renamed to _pics, missing pictures handled) has not been compiled or run",
+  "si_tower.gd after the fix (KT.T set) has not been run",
+  "tests/test_see_inside14.gd has never been run",
+  "tests/test_blackline14.gd not run in this task",
+  "the mode has never been seen working in a real window; the shader's alpha tags on gl_compatibility are an assumption",
+  "frame cost not measured",
+  "no start of the match since the files went back (only a byte compare)"
+ ],
+ "left": [
+  "rack tower pictures",
+  "hooks back in",
+  "both test files",
+  "real-window pictures at 1280x720 and 1920x1080 in every state, look at each",
+  "frame cost on and off",
+  "strip of the circle moving across",
+  "delete scratch: see_inside/out, m, spr/target, tmp/bl-inside1/appdata"
+ ],
+ "runs_going": [],
+ "files_touched": {
+  "new_game": [
+   "presentation/view/see_inside14.gd",
+   "presentation/view/see_inside14.gdshader",
+   "presentation/debug/see14_shots.gd",
+   "tests/test_see_inside14.gd",
+   "assets/art/g14_blackline/inside/"
+  ],
+  "hooks": "NOT in now. see_inside/hooks_on.py puts them in; copies of the originals in tmp/bl-inside1/before/",
+  "copies_before": "tmp/bl-inside1/before/",
+  "models": "blackline_building_study/see_inside/ (my own folder)"
+ },
+ "evidence": [
+  "evidence/bl_inside/first_look.png"
+ ],
+ "next_step": [
+  "wait for a new board fact machine.power (the one on the board is from 2026-12-23)",
+  "cd blackline_building_study/see_inside && bash tower.sh",
+  "cd G14_Dev/wt_play/game && py -3.13 ../../../blackline_building_study/see_inside/hooks_on.py",
+  "bash tests/run.sh --only=test_see_inside14,test_blackline14   (if red and not fixed at once: copy the four files back from before/)",
+  "bash blackline_building_study/see_inside/play.sh a720 1280x720 ; then play.sh a1080 1920x1080 ; scenes can be limited with a third argument"
+ ],
+ "practice_match": "My four hooked files are back to their earlier bytes (cmp clean), so the match runs without see-inside. From about 08:31 to 09:02 on 2026-12-25 the hooks were in and see_inside14.gd did not compile: a match started in that window showed script errors."
+}

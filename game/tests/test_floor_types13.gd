@@ -161,3 +161,36 @@ func test_json_style_keys_work() -> void:
 	var rec := {"floor_types": {"0": "storage", "1": "gryphon"}, "shafts": []}
 	var shaft := FT.new_shaft("central_tube", 0, 1, [1])
 	check(FT.shaft_clash(FT.TYPES, rec, shaft) != "", "string floor keys (from a save) work")
+
+
+## G13 slice 2 (D11, ORCH ruling Q2): bay points from the approved layouts; Security and Lab keep G12 placeholders.
+func test_slice2_bays_and_landing() -> void:
+	check_eq(FT.TYPES.storage.bays, [], "a full Storage has no vehicle bays")
+	check_eq(FT.TYPES.workshop.bays, [Vector2(10.4, 3.0), Vector2(13.1, 3.0), Vector2(15.9, 3.0), Vector2(18.6, 3.0)], "four repair bays")
+	for id in ["security", "lab"]:
+		check_eq(FT.TYPES[id].landing, Vector2(5.6, 3.0), "%s lands at the G12 lift landing" % id)
+	for id in ["storage", "workshop"]:   # B-352: G12's landing stands in the wash bay wall and in the skip hopper
+		check_eq(FT.TYPES[id].landing, Vector2(2.4, 5.5), "%s: the lift is left into the drive aisle" % id)
+		check(not FT.closed_cells(id).has(Vector2i(FT.TYPES[id].landing)), "%s: its landing is open floor" % id)
+	check_eq(FT.closed_cells("storage"), FT.blocked_cells("storage"), "storage: nothing closed beside the manifest's")
+	var wash: Array = FT.TYPES.workshop.hall_items.filter(func(i): return i.name == "wash bay")[0].rect
+	for y in range(1, 5):
+		for x in [6, 7, 8]:
+			check(FT.overlaps(wash, [x, y, 1, 1]) and FT.closed_cells("workshop").has(Vector2i(x, y)), "wash bay tile %d, %d closed" % [x, y])
+	for id in ["security", "lab"]:
+		check_eq(FT.TYPES[id].bays, [Vector2(8.5, 2.6), Vector2(12.5, 2.6)], "%s keeps the G12 placeholder bays" % id)
+	for id in ["storage", "workshop"]:
+		for item in FT.TYPES[id].hall_items:
+			check(FT.overlaps(item.rect, [0.0, 0.0, 20.0, 14.0]), "%s hall item %s inside the hall" % [id, item.name])
+
+
+## G13 slice 2 (D8): what a dug work or the rear stairway (understrike_floor11.gd REAR 17, 2, 2 x 3) stands in.
+func test_slice2_back_room_and_hall_item_lookups() -> void:
+	check_eq(FT.back_room_at("storage", Vector2i(-4, 2)), "belt + spares store", "a west cell in the spares store")
+	check_eq(FT.back_room_at("storage", Vector2i(-1, 5)), "", "a west cell between Storage's rooms")
+	check_eq(FT.back_room_at("workshop", Vector2i(10, -2)), "POL corridor", "a north cell in the POL corridor")
+	check_eq(FT.back_room_at("nope", Vector2i(-4, 2)), "", "unknown type")
+	var rear := [17.0, 2.0, 2.0, 3.0]
+	check_eq(FT.hall_item_at("storage", rear), "metal recovery + picking line", "storage: the rear stairway stands in the picking line")
+	check_eq(FT.hall_item_at("workshop", rear), "repair bay 3", "workshop: in repair bays 3 and 4")
+	check_eq(FT.hall_item_at("security", rear), "", "security has no hall items yet (slice 4)")

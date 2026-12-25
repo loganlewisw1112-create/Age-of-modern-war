@@ -154,6 +154,17 @@ It comes with freight, because that is when damaged vehicles start arriving from
 
 A vehicle waiting for a bay queues in the aisle's parking order, and the card says how many are ahead of it.
 
+**The scaffold on bay 4** is for the Leviathan's cutterhead. It stands there while bay 4 is empty and while a Leviathan is in bays 3 + 4. When a
+smaller vehicle starts for bay 4 the scaffold is rolled away with its crew and cutter pallet, so the vehicle can be seen and clicked; it comes back when the
+vehicle has left. The crane stays. In the art it is its own sheet (`scaffold` in the layer records, `g13_fullfloor_sprites.gd -- --scaffold`).
+
+**Flat floor art lies under the vehicles**, on both full floors: the lube pit of bay 1, the shop and rack slabs, painted edges. Only what stands up is drawn over a
+vehicle behind it. In the art the flat pixels are in the shadow layer; a full export puts them back into the props bands, so run `g13_fullfloor_sprites.gd -- --flat`
+after it (last, after `--scaffold`).
+
+**Clicking a vehicle** takes the one whose drawn pixels are under the pointer, the front one first, or the nearest one within 6 px. A drag box takes every vehicle it touches.
+This holds on every bunker floor of a G13 match.
+
 **Done when:** U3-39 passes.
 
 ## 8. Lab (RES-01 to RES-03, slice 6)

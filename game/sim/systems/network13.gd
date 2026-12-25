@@ -10,12 +10,22 @@ const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const Stock13 = preload("res://sim/systems/stock13.gd")
+const Freight13 = preload("res://sim/systems/freight13.gd")
+const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
+const Raids13 = preload("res://sim/systems/raids13.gd")
+const Jam13 = preload("res://sim/systems/jam13.gd")
 
 const KEY := "network13"
 const HUMAN_A := "human_a"
 const OWNER_SYNC_TICKS := 20   # bunker owner scan (capture), over bunker records only
 const LINK_COMMANDS := ["network13_connect", "network13_line_link", "network13_reopen_link"]
 const TRIP_COMMANDS := ["network13_send_vehicle", "network13_cancel_trip"]
+const FREIGHT_COMMANDS := ["network13_keep", "network13_ship"]   # slice 2 (D7): Freight13
+const CARRIER_COMMANDS := ["network13_load_vehicle", "network13_unload_vehicle", "network13_set_home"]   # slice 2: Trips13 (WP8a)
+const FLOOR_COMMANDS := ["network13_upgrade_floor", "network13_cancel_upgrade", "network13_clear_module", "network13_fill_work",
+	"network13_floor_switch"]   # slice 2 (D7): FullFloor13
+const NOT_BUILT := "Not built yet."
 
 
 ## new_match, right after MatchWorld12.setup: state only, and only when cfg.network13.
@@ -23,6 +33,19 @@ static func setup(w: SimWorld) -> void:
 	if not bool(w.cfg.get("network13", false)):
 		return
 	w.sys_state[KEY] = {"ver": 1, "named": 0, "bunkers": {}, "portals": {}, "links": {}, "trips": {}}
+
+
+## D1 (U3-35): an old G12 save joins the network, only by the explicit `--load-options=network13` (main.gd), once, right
+## after load: the network switched on and every live Modern Human bunker with floors registered in ascending entrance id.
+## Nothing else changes: no located stock (every good stays in the surface pool). A second call registers nothing new.
+static func adopt(w: SimWorld) -> void:
+	if not on(w):
+		w.cfg.network13 = true
+		setup(w)
+	for id in _sorted(w.entities):
+		var entrance: Dictionary = w.entities[id]
+		if String(entrance.get("def", "")) == U.ENTRANCE and not (entrance.get("understrike_floors", []) as Array).is_empty():
+			register_bunker(w, entrance)
 
 
 ## NET-04 practice builder (cfg.practice13): see practice13.gd.
@@ -98,6 +121,17 @@ static func page_data(w: SimWorld, fid: int) -> Dictionary:
 	if not plays(w, fid):
 		return out
 	var net: Dictionary = w.sys_state[KEY]
+	out.orders = []
+	out.shipments = []
+	for row in out.bunkers:   # slice 2 (D3): located stock per bunker
+		var rec: Dictionary = net.bunkers.get(int(row.id), {})
+		row.stock = (rec.get("stock", {}) as Dictionary).duplicate()
+		row.held = (rec.get("held", {}) as Dictionary).duplicate() if int(rec.get("held_by", -1)) == fid else {}
+	for part in ["orders", "shipments"]:
+		var records: Dictionary = net.get(part, {})
+		for id in _sorted(records):
+			if int(records[id].get("owner", -1)) == fid:
+				out[part].append((records[id] as Dictionary).duplicate(true))
 	for id in _sorted(net.links):
 		var link: Dictionary = net.links[id]
 		var a_bunker := int(net.portals.get(int(link.a), {}).get("bunker", -1))
@@ -229,7 +263,8 @@ static func common_error(w: SimWorld, cmd: Dictionary) -> String:
 	return ""
 
 
-const ID_FIELDS := ["issuer", "building_id", "portal_id", "to_portal_id", "link_id", "vehicle_id", "to_bunker", "trip_id"]
+const ID_FIELDS := ["issuer", "building_id", "portal_id", "to_portal_id", "link_id", "vehicle_id", "to_bunker", "trip_id",
+	"carrier_id", "floor_id", "work_id", "order_id"]   # slice 2 (D7) id fields
 
 
 static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
@@ -244,6 +279,12 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return Links13.validate(w, cmd, entrance)
 	if TRIP_COMMANDS.has(String(cmd.type)):
 		return Trips13.validate(w, cmd, entrance)
+	if FREIGHT_COMMANDS.has(String(cmd.type)):
+		return Freight13.validate(w, cmd, entrance)
+	if FLOOR_COMMANDS.has(String(cmd.type)):
+		return FullFloor13.validate(w, cmd, entrance)
+	if CARRIER_COMMANDS.has(String(cmd.type)):
+		return Trips13.validate(w, cmd, entrance)   # WP8a: load / unload a vehicle, set home
 	return "Unknown network order."
 
 
@@ -253,29 +294,44 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		Links13.apply(w, cmd, entrance)
 	elif TRIP_COMMANDS.has(String(cmd.type)):
 		Trips13.apply(w, cmd, entrance)
+	elif FREIGHT_COMMANDS.has(String(cmd.type)):
+		Freight13.apply(w, cmd, entrance)
+	elif FLOOR_COMMANDS.has(String(cmd.type)):
+		FullFloor13.apply(w, cmd, entrance)
+	elif CARRIER_COMMANDS.has(String(cmd.type)):
+		Trips13.apply(w, cmd, entrance)   # WP8a
 
 
 # ---------------------------------------------------------------- tick and hooks
 ## world.gd step, after UnderstrikeFloor11.tick, only when on (C9).
 static func tick(w: SimWorld) -> void:
 	var net: Dictionary = w.sys_state[KEY]
+	Stock13.reconcile(w)   # slice 2 step 0: the ledger fell below the located sum -> goods go up the lift (D5)
+	if net.has("orders"):
+		Stock13.intake(w)   # surface intake for standing orders (Q5)
 	if w.tick % OWNER_SYNC_TICKS == 0:
 		for id in _sorted(net.bunkers):
 			var entrance: Dictionary = w.entities.get(id, {})
 			if not entrance.is_empty() and int(entrance.owner) != int(net.bunkers[id].owner):
+				Stock13.on_capture(w, entrance, int(net.bunkers[id].owner), int(entrance.owner))   # stock frozen / returned (Q16)
 				net.bunkers[id].owner = int(entrance.owner)   # a capture: links check live owners (Links13.usable)
 	if not net.links.is_empty():
 		Links13.tick(w)
-	if not net.trips.is_empty():
+	if not net.trips.is_empty() or net.has("loads"):   # WP8a: a carrier load / unload waits with no trip
 		Trips13.tick(w)
+	Jam13.tick(w)   # s2-dbg52: nobody on a floor waits for ever
 	if net.has("practice"):
 		preload("res://sim/systems/practice13.gd").tick(w)   # NET-04: the scripted cave-in on the second trip
+	Freight13.tick(w)   # slice 2: orders and shipments
+	FullFloor13.tick(w)   # slice 2: upgrades and repair queues
+	Raids13.tick(w)   # slice 2: link discovery and raids
 
 
 ## First line of Understrike11.on_entrance_destroyed, before G12 destroys what is on the floors (C7).
 static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int) -> void:
 	var net: Dictionary = w.sys_state[KEY]
 	var id := int(entrance.id)
+	Stock13.on_destroyed(w, entrance)   # slice 2: its stock and held stock leave the ledger (D5)
 	for pid in _sorted(net.portals):
 		if int(net.portals[pid].bunker) == id:
 			net.portals.erase(pid)
@@ -311,7 +367,7 @@ static func bay_refusal(w: SimWorld, to: int, portal_floor_id: int, unit: Dictio
 		if Trips13._floor_closed(floor):
 			closed.append(Trips13.floor_closed_words(w, dest, floor))
 			continue
-		best = maxi(best, Floor11.arrival_free(floor) - int(taken.get(int(floor.id), 0)))
+		best = maxi(best, FullFloor13.best_run(floor, int(taken.get(int(floor.id), 0))))   # G13: adjacent bays on a full floor
 	if best >= bays:
 		return ""
 	var free := ("no usable vehicle bay" if not closed.is_empty() else "no free vehicle bay") if best <= 0 \
@@ -426,6 +482,14 @@ static func count_check(w: SimWorld) -> Array[String]:
 		var lid := int(net.portals[pid].link)
 		if lid >= 0 and (not net.links.has(lid) or (int(net.links[lid].a) != int(pid) and int(net.links[lid].b) != int(pid))):
 			errors.append("Portal %d names link %d, which does not end there." % [int(pid), lid])
+	# 4d. slice 2 (D3): a link's kept trip count matches a recount (absent = not kept yet)
+	for lid in _sorted(net.links):
+		if net.links[lid].has("load"):
+			var n := Trips13._link_load(w, int(lid))
+			if int(net.links[lid].load) != n:
+				errors.append("Link %d keeps load %d; %d trips are in it." % [int(lid), int(net.links[lid].load), n])
+	# 5. slice 2 invariant L: located stock is a part of the ledger (D5)
+	errors.append_array(Stock13.check(w))
 	# 4c. population: what the economy counts for units off the surface equals what the containers hold
 	var counted := {}
 	for fid in w.factions:
@@ -444,7 +508,12 @@ static func _count_unit(unit: Dictionary, at: String, seen: Dictionary, where: D
 	seen[uid] = int(seen.get(uid, 0)) + 1
 	if not where.has(uid):
 		where[uid] = at
-	for inner in unit.get("cargo", []):
+	var cargo = unit.get("cargo", [])
+	if cargo is Dictionary:   # slice 2 carrier (D3): {goods, vehicle}
+		if not (cargo.get("vehicle", {}) as Dictionary).is_empty():
+			_count_unit(cargo.vehicle, at, seen, where)
+		return
+	for inner in cargo:
 		if inner is Dictionary:
 			_count_unit(inner, at, seen, where)
 

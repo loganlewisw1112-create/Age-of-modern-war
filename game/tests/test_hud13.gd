@@ -4,9 +4,11 @@ extends "res://tests/test_base.gd"
 const Understrike = preload("res://sim/systems/understrike11.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
+const Content13 = preload("res://sim/systems/content13.gd")
 const Switcher13 = preload("res://presentation/hud/bunker_switcher13.gd")
 const Page13 = preload("res://presentation/hud/network_page13.gd")
 const Stack = preload("res://presentation/hud/bunker_stack.gd")
+const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
 const ViewSwitch = preload("res://presentation/view/under_view_switch.gd")
 const MINIMAP := Vector2(198, 198)   # the minimap slot (hud.gd BOTTOM_H 220 - frame 16 - inset 6)
 
@@ -492,3 +494,109 @@ func test_group_message_has_names_and_counts_not_ids() -> void:
 	if group.size() == 1:
 		check(not String(group[0].name).contains("#") and not String(group[0].name).contains(str(int(u1.id))), "its name has no id: %s" % group[0].name)
 		check_eq(group[0].name, "Atlas", "the name on the card")
+
+
+# ---------------------------------------------------------------- B-218, B-220 (slice 2 play review revc13)
+func _clearing_link(w: SimWorld, ticks_left: int) -> Dictionary:
+	var link: Dictionary = w.sys_state.network13.links[700]
+	link.erase("bore")
+	link.state = "blocked"
+	link.lined = true
+	link.cut = {"at": 18, "cause": "cave_in", "tick": 1}
+	link.clear = {"ticks": ticks_left}
+	return link
+
+
+func test_b220_a_link_the_crews_are_clearing_says_so_with_progress() -> void:
+	var w := _network_fixture()
+	var total := int(Content13.rule("REOPEN_TICKS"))
+	_clearing_link(w, total - total / 4)   # a quarter of the work done
+	var row: Dictionary = Page13.rows(w, 0)[2]
+	check(String(row.text).contains("reopening 25%"), "row text says reopening with progress: %s" % row.text)
+	check_eq(String(row.short), "L1-2: Reopening 25%", "the one-line state under the button")
+	check(String(row.label) != "Reopen Link", "no Reopen Link offer while crews work: %s" % row.label)
+	check(not String(row.text).contains("blocked"), "it no longer reads blocked: %s" % row.text)
+	_clearing_link(w, total / 2)
+	check(String(Page13.rows(w, 0)[2].text).contains("reopening 50%"), "progress follows the sim's clear.ticks")
+	var link: Dictionary = w.sys_state.network13.links[700]
+	link.erase("clear")
+	row = Page13.rows(w, 0)[2]
+	check_eq(String(row.label), "Reopen Link", "blocked with no crews: Reopen Link again")
+	check_eq(String(row.short), "L1-2: Blocked", "and it reads Blocked")
+
+
+## B-225: a "No open link" plan alert for order 5 (Bunker 1 -> Bunker 2, which needs link 700) and the world around it.
+func _plan_fixture(w: SimWorld) -> Dictionary:
+	var ids: Array = Switcher13.rows(w, 0).map(func(r): return int(r.id))
+	var net: Dictionary = w.sys_state.network13
+	net.orders = {5: {"id": 5, "owner": 0, "bunker": ids[1], "key": "fuel", "amount": 200, "source": ids[0], "plan": ""}}
+	return {"type": "Network13OrderPlan", "owner": 0, "owners": [0], "order_id": 5, "building_id": ids[1],
+		"text": "No open link from Bunker 1 to Bunker 2: reopen Bunker 1 - Bunker 2."}
+
+
+func _other_link(w: SimWorld, owner: int, clearing: bool) -> Dictionary:
+	var link := {"id": 701, "owner": owner, "a": 601, "b": 602, "route": [], "length": 20, "state": "blocked", "hp": 10, "max_hp": 10,
+		"lined": true, "cut": {"at": 5, "cause": "cave_in", "tick": 1}}
+	if clearing:
+		link.clear = {"ticks": 300}
+	w.sys_state.network13.links[701] = link
+	return link
+
+
+func test_b220_no_reopen_alert_while_crews_reopen_the_link() -> void:
+	var w := _network_fixture()
+	var plan := _plan_fixture(w)
+	var link := _clearing_link(w, 300)
+	link.owner = 0
+	link.erase("clear")
+	var line := Page13.alert(w, plan, 0)
+	check(String(line.get("text", "")).contains("reopen"), "a blocked link with no crews still says reopen it: %s" % str(line))
+	link.clear = {"ticks": 300}
+	line = Page13.alert(w, plan, 0)
+	check(not String(line.get("text", "")).contains("reopen") and bool(line.get("drop", false)), "while crews reopen it the advice is dropped: %s" % str(line))
+
+
+## B-225 (reva25's probe): the advice is dropped only while our own crews clear the link THIS order needs.
+func test_b225_the_reopen_advice_is_dropped_only_for_the_needed_link_cleared_by_our_crews() -> void:
+	var w := _network_fixture()
+	var plan := _plan_fixture(w)
+	var needed := _clearing_link(w, 300)
+	needed.owner = 0
+	needed.erase("clear")
+	check(not bool(Page13.alert(w, plan, 0).get("drop", false)), "A, no crews: the alert fires")
+	_other_link(w, 1, true)
+	check(not bool(Page13.alert(w, plan, 0).get("drop", false)), "B, the other side clears its own link: the alert fires")
+	_other_link(w, 0, true)
+	check(not bool(Page13.alert(w, plan, 0).get("drop", false)), "C, our crews clear a different link: the alert fires")
+	needed.clear = {"ticks": 300}
+	check(bool(Page13.alert(w, plan, 0).get("drop", false)), "D, our crews clear the needed link: dropped")
+	needed.owner = 1
+	check(not bool(Page13.alert(w, plan, 0).get("drop", false)), "E, the needed link is clearing but belongs to the other side: the alert fires")
+	needed.owner = 0
+	needed.erase("clear")
+	var again := Page13.alert(w, plan, 0)
+	check(String(again.get("text", "")).contains("reopen") and not bool(again.get("drop", false)), "F, clearing stopped without the link opening: the alert shows again: %s" % str(again))
+	w.sys_state.network13.orders.erase(5)
+	check(not bool(Page13.alert(w, plan, 0).get("drop", false)), "G, an order that is gone: the alert fires, it is never dropped blind")
+
+
+func test_b218_food_row_is_the_seventh_and_appears_only_with_food() -> void:
+	var w := _on_world(2)
+	var e: Dictionary = w.entities[Switcher13.rows(w, 0)[0].id]
+	check_eq(FreightPage13.rows(w, e).size(), 6, "no food in this match: six rows, Q to Y")
+	var land := make_world({"network13": true, "land": true})
+	var le := _entrance(land, 0)
+	var rows := FreightPage13.rows(land, le)
+	check_eq(rows.size(), 7, "with food: seven rows")
+	check_eq(String(rows[6].key), "food", "the seventh row is Food")
+	check_eq(FreightPage13.ROW_KEYS[6], "U", "and its key is U")
+
+
+func test_b218_the_play_list_names_the_real_keys() -> void:
+	var f := FileAccess.open("res://docs/g13/SLICE2_PLAY.md", FileAccess.READ)
+	if not check(f != null, "the play list opens"):
+		return
+	var doc := f.get_as_text()
+	check(doc.contains("**Q W E R T Y** pick a goods row"), "Q to Y are the six always-present rows")
+	check(doc.contains("**U** picks Food") and doc.contains("only while your side has food"), "U is Food, and only when the side has food")
+	check(not doc.contains("**Q W E R T Y U** pick"), "the old Q to U list is gone")

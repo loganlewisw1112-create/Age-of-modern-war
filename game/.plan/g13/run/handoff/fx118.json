@@ -1,0 +1,13 @@
+{"agent":"fx118","base":"33e1fe52e","bytes":"tmp/fx118/bytes (118 files, 35 new, md5 in tmp/fx118/md5.txt; replaces the fx116 and fx117 sets)","scratch":"C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx117 (kept: work is left to run)",
+"items":{
+"B-346":{"state":"done, one gap in its tests","code":["presentation/view/full_floor_view13.gd:162","presentation/view/full_floor_view13.gd:324"],"tests":"test_play13s2::test_b346_*","gap":"mutant 4 survives: nothing checks that the pixels behind the scaffold are drawn once it is rolled away"},
+"B-347":{"state":"done","code":["presentation/view/under_floor_view.gd:2732-2820","presentation/view/under_floor_view.gd:2725","presentation/view/under_floor_view.gd:2923"],"tests":"tests/test_play13s2.gd:665,710,738,775","gap":"mutant 6 (back one first) is killed only by the G13-off test; no test has two overlapping vehicles with G13 on"},
+"B-348":{"state":"done","code":["tools/art/g13_fullfloor_sprites.gd:835-960 (--flat)","assets/art/g13_floor_workshop","assets/art/g13_floor_storage"],"tests":"tests/test_play13s2.gd:831"}},
+"ran_on_exactly_these_bytes":["evidence/s2/fx118/final-1..5.log 366 pass 0 fail","evidence/s2/fx118/batch-5.log 118 pass 0 fail","evidence/s2/fx118/hash5.log 5/5","evidence/s2/fx118/mutants.log 13 of 14 killed","evidence/s2/fx118/red-on-fx116.log (this test file on fx116 bytes) 9 fail"],
+"ran_before_the_last_view_edit":["batch-4.log (test_portal_load13, test_portal_motion13)","play-*.log window runs"],
+"interim_logs":"batch-1.log and batch-2.log have parse errors from a half-edited test file and an override whose signature no longer matched; both fixed, see final-1 and final-3",
+"left":[
+{"what":"two tests that close the gaps, with a tiny split of _draw_layer; NOT applied, NOT run","cmd":"X=/c/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx117; node \"$(cygpath -w $X/t8/p7.js)\" \"$(cygpath -m $X/game)\"; . $X/t8/env.sh; bash tests/run.sh --only=test_play13s2,test_floor_view13,test_look13s2; bash $X/t8/mut.sh 0 0 '4 6' -b","note":"changes full_floor_view13.gd and test_play13s2.gd: pack again with t8/diff.js and t8/pack.js"},
+{"what":"portal tests on the final bytes","cmd":". $X/t8/env.sh; bash tests/run.sh --only=test_portal_load13,test_portal_motion13"},
+{"what":"exporter --verify: 2 of 12 pictures done (0 px), the rest cut off by my time limit; about 15 min, run it in the background","cmd":"bash $X/t8/verify.sh"},
+{"what":"window click run on the final bytes","cmd":"bash $X/t8/go.sh n720 1280x720 c8 0 0"}]}

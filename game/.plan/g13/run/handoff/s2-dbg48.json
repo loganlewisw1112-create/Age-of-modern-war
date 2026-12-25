@@ -1,0 +1,124 @@
+{
+ "state": "HANDED OFF at the 70% nudge. NOT finished: the worktree is untouched by s2-dbg48 (still HEAD 30026eb9c for sim, presentation, tests). No step of the final chain ran. Nothing of mine is running.",
+ "bytes": {
+  "durable": "RUN/tmp/s2-dbg48/bytes/<repo path> (10 files, changed from HEAD; the scratch copy has the same)",
+  "scratch": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg48/c/game = git archive HEAD + those files; no import was run in it",
+  "tools": "RUN/tmp/s2-dbg48/t.sh <n> <file::test,...> [timeout s] (result lines), p.sh the same with the tests' own prints, ed.js + e*.js the edits; exact test names are needed after ::"
+ },
+ "faults": {
+  "B-328": {
+   "state": "code complete; suites not run",
+   "where": [
+    "sim/systems/trips13.gd:3370",
+    "sim/systems/trips13.gd:2587",
+    "sim/systems/trips13.gd:2618",
+    "presentation/view/under_floor_view.gd:663",
+    "presentation/view/under_floor_view.gd:688"
+   ],
+   "how": "statics asking/ASKED removed; `asked` goes down as an argument (null: the sim), the store belongs to the view; the view asks only when world_readable, else its last answer stands",
+   "tests": "test_overlap13s2: test_b328_* (3)",
+   "red": "static scan and view gate: RED in evidence/s2/dbg48-red-head.log. Threaded test: the first version PASSED on HEAD (that log); rewritten, then RED on HEAD (unequal hashes) and PASS on the fix, seen on the console only, no log kept"
+  },
+  "B-325": {
+   "state": "HALF: ring code works for the cases seen; its tests are not green",
+   "where": [
+    "sim/systems/trips13.gd:2266",
+    "sim/systems/trips13.gd:2314",
+    "sim/systems/trips13.gd:2373",
+    "sim/systems/trips13.gd:2451",
+    "sim/systems/trips13.gd:2850",
+    "sim/systems/trips13.gd:2036"
+   ],
+   "how": "a trip follows whom each waits for; if it comes back to itself, _ring_order picks (queued first, highest trip id), it drives to a clear spot that frees the one waiting for it, keeps the trip (yield13, saved) and goes after it. No spot: RING_STUCK names the vehicle. Hall lines name the vehicle",
+   "seen": "reva40's 12 rv3 cases all ended (227 to 765 ticks) BEFORE the edit of _unblock (e7.js, farther spots for an idle vehicle) and before the fixture put cars on Hold; that run is console only",
+   "tests": "test_b325_two_departures..., _a_ring_of_three_ends, _a_save_in_the_middle..., _one_on_hold... (only the last PASSES now)",
+   "now_failing": "evidence/s2/dbg48-new-tests-partial-a.log and -b.log. Since e9.js _send_ring puts each car on Hold before its own send. Then all three trips of the ring end by tick 6, and in carrier + tank the tank's trip is gone. Likely cause, by reading, NOT RUN: _apply_cmd leaves the Hold order on a sent vehicle, and _tick_queued then ends a queued trip with 'New orders given.' If so it is a real player-facing fault (Send on a vehicle on Hold that must queue), not only a fixture fault; HEAD's _apply_cmd reads the same",
+   "also": "without the Hold fixture Atlas+Atlas ends with nobody giving way, because the idle second Atlas is moved aside before its own send",
+   "red": "RED on HEAD for the two-departures test (6 cases do not end); the ring-of-three RED on HEAD was only its fixture (no third portal then), so not shown"
+  },
+  "B-329": {
+   "state": "fixed in scratch",
+   "where": [
+    "sim/systems/trips13.gd:3078",
+    "sim/systems/trips13.gd:3050"
+   ],
+   "cause": "not a wait ring: the Leviathan of the new Connect bores at the eye and covers the staging point, so the heading IFV can never reach the eye. Before the hull guard it presumably drove through (not run)",
+   "how": "a trip standing on the portal floor whose link is gone and whose way a working borer covers looks at its link from there and ends or reroutes as at the eye",
+   "test": "test_net_flow13 unchanged: 9 of 9 passed (console; before e7.js)",
+   "red": "RED at HEAD 30026eb9c in dbg48-red-head.log",
+   "open": "the commit it broke on was NOT determined; 66a0f4eb4 (hull guard) is my guess"
+  },
+  "B-326": {
+   "state": "code complete",
+   "where": [
+    "sim/systems/fullfloor13.gd:608",
+    "sim/systems/fullfloor13.gd:586",
+    "sim/systems/fullfloor13.gd:392",
+    "presentation/hud/freight_page13.gd hold_tip (claimed as s2-r26b, outside the brief's list)"
+   ],
+   "how": "names the vehicle on Hold (first by id and count), resumes by itself, said on the Upgrade Floor card; a vehicle with no clear bay is named too (up.stuck13)",
+   "tests": "test_fullfloor13 test_b326_* (2): PASS in a run of the file (console)",
+   "red": "NOT SHOWN on HEAD: the test calls hold_note, which HEAD lacks, so it does not load there. Needs a RED that reads the reason text only"
+  },
+  "B-324a": {
+   "state": "code complete; the five tests the wider patch broke were NOT rerun",
+   "where": [
+    "sim/systems/trips13.gd:4158",
+    "sim/systems/trips13.gd:3805"
+   ],
+   "tests": "test_b324_the_first_step...: PASS",
+   "red": "RED on HEAD: -0.284, -0.225, -0.236"
+  },
+  "B-327": {
+   "state": "code complete",
+   "where": [
+    "sim/systems/understrike_floor11.gd:720",
+    "sim/systems/trips13.gd:1082"
+   ],
+   "tests": "test_b327_...: PASS",
+   "red": "RED on HEAD: -0.357 and -0.993",
+   "note": "a vehicle that may not step does not close in, so it fires only at raiders within reach of where it stands; the firing check covers only the Atlas at pressure 16"
+  }
+ },
+ "existing_tests_changed": "need tests.round26_words is on the board, unanswered as far as I know. test_overlap13s2: the poisoned answers are now the asker's store. test_trips13: comparisons of hall sentences go through _plain_words (one more than the 7 the need names: the A30_TRAFFIC look near line 2909). test_trips13 was not run.",
+ "statics": {
+  "removed": [
+   "trips13 asking",
+   "trips13 ASKED"
+  ],
+  "left_in_G13_sim_files": [
+   "content13 _units_cache, _prod_cache, _unlocks_cache: filled at first use by whoever calls first; units() fills entry by entry, so a second thread could read it half filled",
+   "floor_types13 _blocked_cache: filled per type at first use",
+   "freight13 fake_trips, trips13 job_event_spy: hooks; that only tests set them was not checked"
+  ],
+  "not_done": "I did not trace which of these the view or HUD really reaches; not my files"
+ },
+ "chain": {
+  "ran": [],
+  "not_run": [
+   "17 files + workshop13, floor_entry13, network13, net_flow13 + orders13s2, trip_alert13, trip_end_alert13, portal_motion13",
+   "hash5",
+   "route",
+   "perf (hash may move: reasons are part of the state and now carry names)",
+   "play c d e w h",
+   "mutants",
+   "12-convoy liveness (test prints FLOW lines; use p.sh)",
+   "query cost"
+  ]
+ },
+ "disk": "C: had 518 MB free at the end (2.1 GB when I began to look; need disk.space, no answer seen). I deleted my own HEAD copy dbg48/h. Free space first: a full disk breaks board posts and tests.",
+ "rulings_open": [
+  "tests.round26_words",
+  "does 'the waiting line always names the vehicle' also cover LANE_WAIT, MOUTH_WAIT*, BORER_WAIT ('a vehicle is standing at the portal eye')? I named only the hall lines",
+  "B-329: learning at the borer instead of at the eye"
+ ],
+ "evidence": [
+  "evidence/s2/dbg48-red-head.log",
+  "evidence/s2/dbg48-new-tests-partial-a.log",
+  "evidence/s2/dbg48-new-tests-partial-b.log"
+ ],
+ "files_touched": [
+  "none in sim/, presentation/, tests/ of the worktree"
+ ],
+ "next_step": "In scratch: in _apply_cmd, after validate, drop a Hold order of the sent vehicle (check first what G12 and the B-303 gate expect), add a test for Send on Hold, then: bash .plan/g13/run/tmp/s2-dbg48/p.sh 1 test_overlap13s2::test_b325_a_ring_of_three_ends,test_overlap13s2::test_b325_a_save_in_the_middle_of_giving_way,test_overlap13s2::test_b325_two_departures_in_each_others_way_both_leave 600"
+}

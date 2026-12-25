@@ -384,7 +384,8 @@ static func build(w) -> void:
 			for index in lift.units.size():
 				var unit: Dictionary = lift.units[index]
 				var apron: Vector2 = lift.points[index] if lift.up else unit.pos
-				vehicles.append({"id": unit.id, "def": unit.def, "kind": "unit", "apron": apron})
+				vehicles.append({"id": unit.id, "def": unit.def, "kind": "unit", "apron": apron,
+					"hp": unit.get("hp", 1), "max_hp": unit.get("max_hp", 1)})   # B-333: a damaged carrier looks damaged on the lift
 			shafts.append({"id": id, "opening": opening, "travel": travel, "vehicles": vehicles,
 				"phase": lift.phase, "ticks": lift.ticks, "up": lift.up, "travel_ticks": int(lift.get("travel", SimWorld.Understrike11.TRAVEL_TICKS)),
 				"powered": SimWorld.Understrike11.bunker_has_power(w, entrance)})

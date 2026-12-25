@@ -1,0 +1,27 @@
+{
+  "_meta": "G13 unit definitions (CONTRACTS C10). Read only by sim/systems/content13.gd; Content.unit falls back here for ids missing from the G12 table. Every number is PROVISIONAL (plan s2 section 10).",
+  "a_g13_carrier": {
+    "name": "Dray Freight Carrier",
+    "understrike_job": "Freight carrier. Moves a load of goods or one vehicle between linked bunkers. Built in a Vehicle Workshop bay.",
+    "role": "logistics",
+    "armor": "medium",
+    "move_class": "vehicle",
+    "hp": 700,
+    "speed": 2.4,
+    "sight": 6,
+    "weapon": "",
+    "pop": 0,
+    "radius": 0.6,
+    "faction": "human_a",
+    "leaves_wreck": true,
+    "ammo_max": 0,
+    "fuel_max": 500,
+    "fuel_per_tile": 0.8,
+    "components": {"mobility": 100, "weapon": 100, "sensors": 100},
+    "understrike_bays": 1,
+    "understrike_lift_class": "heavy",
+    "carrier13": {"pallets": 18, "pallet": 25, "load_ticks_pallet": 20, "load_ticks_staged": 100, "vehicle_ticks": 800},
+    "anim61": {"motion12": {"kinds": ["wheeled"]}},
+    "provisional": true
+  }
+}

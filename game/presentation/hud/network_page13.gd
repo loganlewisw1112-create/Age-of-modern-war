@@ -7,9 +7,17 @@ const Network13 = preload("res://sim/systems/network13.gd")
 const Switcher13 = preload("res://presentation/hud/bunker_switcher13.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
+const Freight13 = preload("res://sim/systems/freight13.gd")
+const Stock13 = preload("res://sim/systems/stock13.gd")
+const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
+const SHIP_WORDS := FreightPage13.SHIP_WORDS   # B-281: one table with the Stock page (FreightPage13)
+
+const SHIP_SHORT := FreightPage13.SHIP_SHORT
 
 const PLAYER_ENDS := ["New orders given.", "Sent to the surface.", "Trip cancelled."]   # the player's own orders: no alert (B-116)
 const PER_PAGE := 8
+const SHORT_UNIT_MAX := 22
 const KEYS := ["Q", "W", "E", "R", "T", "Y", "U", "I"]
 const PHASES := {"to_portal": "driving to the portal", "in_link": "in the link", "held": "stopped in the link",
 	"returning": "turning back", "at_portal": "waiting at the portal", "to_bay": "driving to a bay"}
@@ -28,9 +36,158 @@ static func rows(w: SimWorld, fid: int) -> Array:
 			"sub": "%d floors" % int(b.floors), "tip": "Open %s." % b.name, "label": "Open", "cmd": {}})
 	for l in data.links:
 		out.append(_link_row(w, net, fid, l))
+	for o in data.get("orders", []):
+		out.append(_order_row(w, o))
+	for sh in data.get("shipments", []):
+		out.append(_ship_row(w, sh, data.trips))
 	for t in data.trips:
 		out.append(_trip_row(w, net, t))
 	return out
+
+
+## Slice 2 (D14): "Keep 200 fuel at Bunker 2 · from Bunker 1 · <plan>". The row opens that bunker's Stock page.
+static func _order_row(w: SimWorld, o: Dictionary) -> Dictionary:
+	var text := "Keep %d %s at %s · from %s" % [int(o.amount), FreightPage13.key_words(String(o.key)), Network13.bunker_name(w, int(o.bunker)),
+		FreightPage13.source_name(w, o.source)]
+	var plan := String(o.get("plan", ""))
+	if plan != "":
+		text += " · " + plan
+	var at := Switcher13.label_of(Network13.bunker_name(w, int(o.bunker)))
+	return {"kind": "order", "id": int(o.id), "bunker": int(o.bunker), "key": String(o.key), "text": text,   # B-126: the button is one line, the tooltip the whole row
+		"title": "Keep %d %s B%s" % [int(o.amount), short_name(String(o.key)), at], "sub": "",
+		"tip": text + "\n" + (plan if plan != "" else "Keep level met or goods are on the way."), "label": "", "cmd": {}}
+
+
+## A good's name at button width ("Rare metals" is "Rare" there).
+static func short_name(key: String) -> String:
+	return FreightPage13.short_name(key)
+
+
+## B-250 / B-264 / B-265 (orch ruling): a reason at button width is at most two short lines that name the blocker (if any) and what is blocked:
+## "Waiting: a parked MB-10 Leviathan blocks the way to the lift." -> "MB-10 Leviathan (lift)". The lead words (Waiting, Stopped, Turned back) are dropped: the phase words
+## on the row already say it. Every reason the sim makes is in _BLOCK_MARKS, _EXACT or _FRAMES; an unknown one is cut at a word boundary that still reads as a phrase. The whole sentence is in the tooltip.
+const REASON_MAX := 32
+const _LEADS := ["Making way: ", "Waiting at the portal: ", "Waiting: ", "Stopped: ", "Turned back again: ", "Turned back: "]
+## [tail, what it blocks, the same in one word for a long vehicle name]
+const _BLOCK_MARKS := [[" blocks the way to its bay.", "its bay", "bay"], [" blocks the way to the portal.", "portal", "portal"], [" blocks the way to the lift.", "lift", "lift"],
+	[" covers the lift landing.", "lift landing", "landing"], [" stands in the portal's lane.", "portal lane", "lane"], [" blocks its way.", "its way", "way"]]
+const NAME_LONG := 16   # a vehicle name longer than this takes the one-word form of what it blocks, to stay in two lines
+## B-325 / B-326: [words behind "the <vehicle>", what to say in brackets, the same in one word for a long name]
+const _NAMED := [[" goes first across the hall.", "goes first, hall", "hall"], [" is driving across the hall.", "crossing the hall", "hall"], [" needs to pass.", "to pass first", "passes"],
+	[" and this vehicle block each other", "no room to pass", "no room"], [" is on Hold", "on Hold", "Hold"],
+	[" finds no clear bay on another floor.", "no clear bay", "no bay"], [" is turning in front of it.", "turning, portal", "turning"], [" is standing in front of it.", "at the portal", "portal"],
+	[" is working at the mouth.", "working, mouth", "mouth"], [" is in the mouth.", "in the mouth", "mouth"], [" is coming out of the portal.", "leaving portal", "portal"],
+	[" is standing at the portal eye.", "at portal eye", "eye"], [" is driving clear of the portal eye.", "clearing the eye", "eye"],
+	[" is driving by the portal eye.", "passing the eye", "eye"]]
+const _EXACT := {
+	"the way to the portal is blocked.": "Way to the portal blocked",
+	"another vehicle is driving across the hall.": "Another vehicle crossing the hall",
+	"another vehicle goes first across the hall.": "Another vehicle goes first (hall)",
+	"a vehicle is turning in front of it.": "A vehicle turns in front of it",
+	"a borer is working at the mouth.": "Borer working at the mouth",
+	"another vehicle is in the mouth.": "Another vehicle in the mouth",
+	"a vehicle is coming out of the portal.": "Vehicle coming out of portal",
+	"a vehicle is standing at the portal eye.": "Vehicle at the portal eye",
+	"a vehicle is driving clear of the portal eye.": "Vehicle clearing the portal eye",
+	"a vehicle is driving by the portal eye.": "Vehicle passing the portal eye",
+	"the link is blocked.": "Link blocked",
+	"the way ahead is held by the enemy.": "Way ahead held by the enemy",
+	"no open way to go on.": "No open way forward",
+	"both ends of the tunnel are in enemy hands.": "Both tunnel ends in enemy hands",
+	"one end of the tunnel was destroyed and the other is in enemy hands.": "One end gone, other held",
+	"the link is full: waiting at the portal.": "Link full, waiting at the portal",
+	"going on through the link.": "Going on through the link",
+	"the portal floor is busy: wait for the vehicle ahead.": "Portal floor busy: vehicle ahead",
+}
+const _FRAMES := [["the link is blocked ahead (", "). Waiting.", "Link blocked ahead (%s)"], ["no power for the lift in ", ".", "No lift power in %s"],
+	["no free bay on ", ".", "No free bay on %s"], ["there is no open link to ", ".", "No open link to %s"], ["moving ", " off this floor.", "Moving %s away"],
+	["", " is held by the enemy.", "%s held by enemy"], ["", " is in enemy hands.", "%s in enemy hands"], ["", " is being restored.", "%s being restored"]]
+const _DANGLING := ["a", "an", "the", "of", "in", "at", "to", "on", "by", "for", "is", "are", "was", "and", "or", "no", "with", "from", "into", "than"]
+const _FIT_WAIT := " waits in the lift: a parked "   # the full-floor fit-out line (fullfloor13.gd): "the <carrier> waits in the lift: a parked <name> covers B3's lift landing."
+
+
+static func _upfirst(s: String) -> String:
+	return s.substr(0, 1).to_upper() + s.substr(1)
+
+
+static func clip_reason(reason: String) -> String:
+	var body := reason
+	for lead in _LEADS:
+		if body.begins_with(String(lead)):
+			body = body.trim_prefix(String(lead))
+			break
+	var low := body.substr(0, 1).to_lower() + body.substr(1)
+	if low.begins_with("a parked "):
+		for m in _BLOCK_MARKS:
+			if low.ends_with(String(m[0])):
+				var name := _upfirst(low.trim_prefix("a parked ").trim_suffix(String(m[0])))
+				return "%s (%s)" % [name, m[2] if name.length() > NAME_LONG else m[1]]
+	for art in ["a ", "an "]:   # B-273: "a IFV" was wrong: "an IFV is passing."
+		if low.begins_with(art) and low.ends_with(" is passing."):
+			return "%s passing" % _upfirst(low.trim_prefix(art).trim_suffix(" is passing."))
+	for m in _NAMED:   # B-325 / B-326: "the <vehicle> ..."
+		for art in ["the ", "a parked "]:
+			var at := low.find(String(m[0]))
+			if low.begins_with(art) and at > art.length():
+				var who := _upfirst(low.substr(art.length(), at - art.length()))
+				return "%s (%s)" % [who, m[2] if who.length() > NAME_LONG else m[1]]
+	if _EXACT.has(low):
+		return String(_EXACT[low])
+	if low.begins_with("the ") and low.contains(_FIT_WAIT) and low.ends_with(" lift landing."):
+		return "%s (lift landing)" % _upfirst(low.get_slice(_FIT_WAIT, 1).get_slice(" covers B", 0))
+	for f in _FRAMES:
+		if low.begins_with(String(f[0])) and low.ends_with(String(f[1])) and low.length() > String(f[0]).length() + String(f[1]).length():
+			return String(f[2]) % body.substr(String(f[0]).length(), body.length() - String(f[0]).length() - String(f[1]).length())
+	return _phrase_cut(_upfirst(body.trim_suffix(".")))
+
+
+## The reason line of a trip button: clip_reason when that says it whole, "" for a sentence it had to cut. Half a sentence tells nothing and makes the button
+## higher than the row, so that one is read in the tooltip (the whole row text), like a paused bore's on its link button.
+static func face_reason(reason: String) -> String:
+	var short := clip_reason(reason)
+	return "" if short.ends_with("…") else short
+
+
+## An unknown reason: whole when short, else cut at a word boundary with the dangling little words dropped, so it still reads as a phrase.
+static func _phrase_cut(s: String) -> String:
+	if s.length() <= REASON_MAX:
+		return s
+	var words := s.substr(0, REASON_MAX).split(" ")
+	words.remove_at(words.size() - 1)   # the last word may be cut in two
+	while words.size() > 1 and (String(words[words.size() - 1]).to_lower() in _DANGLING or String(words[words.size() - 1]).ends_with(":")):
+		words.remove_at(words.size() - 1)
+	return " ".join(words).strip_edges().trim_suffix(",") + "…"
+
+
+## Slice 2 (D14): "Bunker 1 -> Bunker 2 · 6 pallets fuel · moving 40 % · reason". Cancel Order while it waits for a carrier.
+static func _ship_row(w: SimWorld, sh: Dictionary, trips: Array) -> Dictionary:
+	var goods: Dictionary = sh.get("goods", {})
+	if goods.is_empty():
+		goods = sh.get("want", {})
+	var parts: Array = ["%s -> %s" % [Network13.bunker_name(w, int(sh.from)), Network13.bunker_name(w, int(sh.to))]]
+	var key := String(goods.keys()[0]) if not goods.is_empty() else ""
+	var pallets := ceili(float(int(goods[key])) / float(Freight13.pallet_size())) if key != "" else 0
+	if key != "":
+		parts.append("%d pallet%s %s" % [pallets, "" if pallets == 1 else "s", FreightPage13.key_words(key)])
+	var state := FreightPage13.ship_state(w, sh)   # B-339: "hold" while its carrier is on Hold
+	var words := String(SHIP_WORDS.get(state, state))
+	if state == "moving":
+		for t in trips:
+			if int(t.id) == int(sh.get("trip", -1)):
+				words += " %d %%" % int(t.percent)
+	parts.append(words)
+	if String(sh.get("reason", "")) != "":
+		parts.append(String(sh.reason))
+	var text := " · ".join(parts)
+	var order: Dictionary = (w.sys_state[Network13.KEY].get("orders", {}) as Dictionary).get(int(sh.get("order", -1)), {})
+	var cancel := not order.is_empty()   # B-259: the standing order can be cancelled in any shipment state; goods already on their way still arrive (Freight13 _apply_keep)
+	var legs := "B%s>B%s" % [Switcher13.label_of(Network13.bunker_name(w, int(sh.from))), Switcher13.label_of(Network13.bunker_name(w, int(sh.to)))]
+	var what := "%s %s" % [short_name(key), legs] if key != "" else legs
+	if pallets > 0:
+		what += " x%d" % pallets   # B-267: two shipments under one order differ in size and state, both on the face
+	return {"kind": "shipment", "id": int(sh.id), "text": text, "title": what, "sub": ("Cancel Order\n%s" % String(SHIP_SHORT.get(state, state))) if cancel else "",
+		"tip": ("Cancel the standing order behind this shipment. Goods already on their way still arrive.\n" if cancel else "Shipment.\n") + text, "label": "", "cancel": cancel,
+		"cmd": {"type": "network13_keep", "building_id": int(order.get("bunker", -1)), "key": String(order.get("key", "")), "amount": 0, "source": null} if cancel else {}}
 
 
 static func _link_row(w: SimWorld, net: Dictionary, fid: int, l: Dictionary) -> Dictionary:
@@ -42,6 +199,9 @@ static func _link_row(w: SimWorld, net: Dictionary, fid: int, l: Dictionary) -> 
 			words += " (%s)" % String(l.pause)
 	elif state in ["blocked", "collapsed"] and String(l.reason) != "":
 		words += " (%s)" % String(l.reason)
+	var clearing: bool = state == "blocked" and (net.links.get(int(l.id), {}) as Dictionary).has("clear")
+	if clearing:
+		words = "reopening %d%%" % clear_percent(net.links[int(l.id)])
 	var parts: Array = ["%s - %s" % [l.a_name, l.b_name], "%d tiles" % int(l.length), words]
 	if state != "boring" and state != "severed":
 		parts.append("lined" if bool(l.lined) else "unlined")
@@ -52,6 +212,12 @@ static func _link_row(w: SimWorld, net: Dictionary, fid: int, l: Dictionary) -> 
 		"short": "%s: %s" % [link_tag(l), short_state(l)], "state": state}
 	var link: Dictionary = net.links.get(int(l.id), {})
 	var job: Dictionary = link.get("bore", {})
+	if clearing:   # B-220: crews are on it; the order is refused ("already clearing") so the button shows the reason, not a second Reopen offer
+		row.short = "%s: Reopening %d%%" % [link_tag(l), clear_percent(link)]
+		row.label = "Reopening"
+		row.tip = "Crews are clearing the cave-in: %d%% done. Nothing more to do." % clear_percent(link)
+		row.cmd = _end_cmd(w, net, fid, link, "network13_reopen_link", "")
+		return row
 	if state == "boring" and String(l.pause) != "":
 		row.label = "Resume Bore"
 		row.tip = "The Leviathan on this floor bores a link to the other bunker: %d tiles, %d ore a tile." % [int(l.length), bore_ore()]
@@ -94,14 +260,14 @@ static func short_state(l: Dictionary) -> String:
 	return state.capitalize()
 
 
-## "MB-10 Leviathan" -> "Leviathan"; any other name over 10 characters -> its first word.
+## "MB-10 Leviathan" -> "Leviathan"; a longer name keeps all its words and is ellipsized, never cut to its first word (B-147).
 static func short_unit(name: String) -> String:
 	var words := name.split(" ", false)
 	if words.size() > 1 and words[0].begins_with("MB-"):
 		words.remove_at(0)
 	var out: String = " ".join(words)
-	if out.length() > 10:
-		out = String(words[0]).left(10)
+	if out.length() > SHORT_UNIT_MAX:
+		out = out.left(SHORT_UNIT_MAX - 1).strip_edges() + "…"
 	return out
 
 
@@ -110,6 +276,19 @@ static func short_phase(t: Dictionary) -> String:
 	if phase == "in_link":
 		return "in link %d%%" % int(t.percent)
 	return {"to_portal": "to portal", "held": "held", "returning": "returning", "at_portal": "at portal", "to_bay": "to bay"}.get(phase, phase)
+
+
+## s2-dbg46 (dbg44 warn network_page.cancel_via): the bunker a Cancel Trip of `trip` is issued from: the one the vehicle is in now, read as the sim
+## reads it (_trip_bunker), when its side holds that bunker; else Network13.cancel_via.
+## An arrival waiting at its destination portal can only be stopped from that bunker (Trips13._cancel_error), so the page must not issue it from
+## the bunker the trip came from. -1 for no trip.
+static func cancel_bunker(w: SimWorld, trip: Dictionary) -> int:
+	if trip.is_empty():
+		return -1
+	var at := _trip_bunker(w.sys_state[Network13.KEY], trip)
+	if int(w.entities.get(at, {}).get("owner", -1)) == int(trip.owner):
+		return at
+	return Network13.cancel_via(w, trip)
 
 
 static func _trip_row(w: SimWorld, net: Dictionary, t: Dictionary) -> Dictionary:
@@ -121,10 +300,10 @@ static func _trip_row(w: SimWorld, net: Dictionary, t: Dictionary) -> Dictionary
 	if String(t.reason) != "":
 		parts.append(String(t.reason))
 	var trip: Dictionary = net.trips.get(int(t.id), {})
-	return {"kind": "trip", "id": int(t.id), "text": " · ".join(parts), "title": "%s -> %s" % [t.unit_name, t.to_name],
+	return {"kind": "trip", "id": int(t.id), "reason": String(t.reason), "text": " · ".join(parts), "title": "%s -> %s" % [t.unit_name, t.to_name],
 		"sub": " · ".join(parts.slice(1)), "tip": "Stop the trip.", "label": "Cancel Trip",
 		"short": "%s > %s, %s" % [short_unit(String(t.unit_name)), Switcher13.label_of(String(t.to_name)), short_phase(t)],
-		"cmd": {"type": "network13_cancel_trip", "building_id": Network13.cancel_via(w, trip) if not trip.is_empty() else -1, "trip_id": int(t.id)}}
+		"cmd": {"type": "network13_cancel_trip", "building_id": cancel_bunker(w, trip), "trip_id": int(t.id)}}
 
 
 ## The order for a link action issued from the own, live end of `link` whose portal floor has the needed borer; else the first
@@ -191,11 +370,13 @@ static func build(hud, e: Dictionary) -> void:
 		return
 	var all := rows(w, hud._pf())
 	var paged := page_rows(all, int(hud.get_meta("net13_page", 0)))
-	var counts := {"bunker": 0, "link": 0, "trip": 0}
+	var counts := {"bunker": 0, "link": 0, "trip": 0, "order": 0, "shipment": 0}
 	for r in all:
 		counts[String(r.kind)] += 1
 	hud._card_title.text = "NETWORK  ·  %d bunker%s  ·  %d link%s  ·  %d trip%s" % [counts.bunker, "" if counts.bunker == 1 else "s",
 		counts.link, "" if counts.link == 1 else "s", counts.trip, "" if counts.trip == 1 else "s"]
+	if counts.order + counts.shipment > 0:
+		hud._card_title.text += "  ·  %d order%s  ·  %d shipment%s" % [counts.order, "" if counts.order == 1 else "s", counts.shipment, "" if counts.shipment == 1 else "s"]
 	var rows_now: Array = paged.rows
 	for i in rows_now.size():
 		_row_button(hud, e, rows_now[i], KEYS[i])
@@ -212,16 +393,36 @@ static func _row_button(hud, e: Dictionary, r: Dictionary, key: String) -> void:
 	var title := String(r.title)
 	var sub := String(r.sub)
 	var tip := String(r.tip)
-	if r.kind != "bunker":
+	if r.kind != "bunker" and r.kind != "order" and r.kind != "shipment":
 		title = String(r.label) if String(r.label) != "" else String(r.title)
 		sub = String(r.short)
+		var why := face_reason(String(r.get("reason", ""))) if r.kind == "trip" else ""
+		if why != "":   # B-244: a held carrier's reason sits under the row, not only in an alert
+			sub += "\n" + why   # B-250: one short line; the whole reason is in the tooltip (r.text) and on the carrier card
 		if String(r.label) == "" and r.kind == "link":
 			sub = sub.get_slice(": ", 1)
 		tip = (tip + "\n" if tip != "" else "") + String(r.text)
 	var btn = hud._card_button(title, sub, key, "us_stairs" if r.kind == "bunker" else "")
 	var rec := {"btn": btn, "kind": "ui6a", "tip": tip, "hk": key}
+	if r.kind == "order" or r.kind == "shipment" or r.kind == "trip":   # fx100 polish: ship, order and Cancel Trip rows share the card's small font
+		rec["s2"] = true   # B-250: a held trip row carries a reason line: the card's slice 2 fit gives it the small font (11), which keeps the blocker name in two lines (B-126 for the others: one text line)
 	var cmd: Dictionary = r.cmd
-	if r.kind == "bunker":
+	if r.kind == "order":   # the row opens that bunker's Stock page with the good picked
+		var oid := int(r.bunker)
+		var okey := String(r.key)
+		btn.pressed.connect(func():
+			var sw = hud._bunker_switch()
+			if sw != null:
+				sw.enter(oid)
+			hud.set_meta(FreightPage13.META_KEY, okey)
+			hud.bunker.set_page(hud, "stock")
+		)
+	elif r.kind == "shipment" and cmd.is_empty():
+		btn.pressed.connect(func():
+			hud._hint.text = "A carrier is moving these goods: nothing to do."
+			hud._hint.show()
+		)
+	elif r.kind == "bunker":
 		var id := int(r.id)
 		btn.pressed.connect(func():
 			var sw = hud._bunker_switch()
@@ -286,6 +487,22 @@ static func line_ore() -> int:
 
 static func line_tip() -> String:
 	return "The Atlas on this floor lines the link: %d ore a tile. A lined link cannot collapse." % line_ore()
+
+
+## How far crews have cleared a blocked link, 0 to 99, from the sim's own link.clear.ticks (links13 counts it down from REOPEN_TICKS).
+static func clear_percent(link: Dictionary) -> int:
+	var total := maxi(1, int(Content13.rule("REOPEN_TICKS")))
+	return clampi((total - int(link.get("clear", {}).get("ticks", total))) * 100 / total, 0, 99)
+
+
+## True while the side's crews clear the very link this order's "No open link" plan names: the "reopen it" advice would tell the player to do what they
+## just did (B-220). Another link clearing, or another side's crews, is not it: the advice still holds (B-225).
+static func _reopening(w: SimWorld, net: Dictionary, ev: Dictionary, fid: int) -> bool:
+	var order: Dictionary = net.get("orders", {}).get(int(ev.get("order_id", -1)), {})
+	if order.is_empty() or typeof(order.source) == TYPE_STRING:
+		return false
+	var link: Dictionary = net.links.get(Freight13.broken_link_id(w, int(order.source), int(order.bunker)), {})
+	return link.has("clear") and (not link.has("owner") or int(link.owner) == fid)
 
 
 static func clear_tip() -> String:
@@ -473,7 +690,7 @@ static func add_floor_buttons(hud, e: Dictionary) -> void:
 	var floor: Dictionary = floors[hud._us_index(floors)]
 	var net: Dictionary = w.sys_state[Network13.KEY]
 	var picked: int = hud.bunker.selected_vehicle() if hud.bunker.active else -1
-	_plain_button(hud, "Network", "bunkers, links, trips", "J", "Bunkers, links and trips.", func():
+	_plain_button(hud, "Network", "links and trips", "J", "Bunkers, links and trips.", func():
 		hud.set_meta("net13_page", 0)
 		hud.bunker.set_page(hud, "network"))
 	var portal := Network13.portal_on(w, e, int(floor.id))
@@ -541,6 +758,9 @@ static func _send_buttons(hud, w: SimWorld, e: Dictionary, fid: int, picked: int
 				far_floor = _floor_number(far_entrance, int(net.portals[pid].floor_id))
 				break
 		var tip := "Drives to the portal, through the link, and parks in a free bay at %s (B%d)." % [b.name, maxi(1, far_floor)]
+		var sent := Floor11.find_unit(e, picked)
+		if Trips13.is_carrier(sent):
+			tip += " The carrier takes its load with it."   # slice 2: a carrier sent by the player keeps its cargo
 		var cmd := {"type": "network13_send_vehicle", "building_id": int(e.id), "vehicle_id": picked, "to_bunker": int(b.id)}
 		_cmd_button(hud, "Send to %s" % b.name, "", SEND_KEYS[i], "us_send_vehicle", cmd, tip)
 	if pages > 1:
@@ -713,7 +933,7 @@ static func _cancel_group_button(hud, w: SimWorld, e: Dictionary, group: Array) 
 		var done: Array = []
 		var left: Dictionary = {}
 		for t in trips:
-			var cmd := {"type": "network13_cancel_trip", "building_id": Network13.cancel_via(now, t.trip), "trip_id": int(t.trip.id), "issuer": hud._pf()}
+			var cmd := {"type": "network13_cancel_trip", "building_id": cancel_bunker(now, t.trip), "trip_id": int(t.trip.id), "issuer": hud._pf()}
 			var reason := now.preview_command(cmd)
 			if reason == "":
 				hud._issue(cmd)
@@ -739,12 +959,15 @@ static func _floor_number(e: Dictionary, floor_id: int) -> int:
 static func _cancel_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary, portal: Dictionary, picked: int) -> void:
 	var trip := Network13.trip_of(w, picked) if picked >= 0 else {}
 	if trip.is_empty() and not portal.is_empty():
-		for id in w.sys_state[Network13.KEY].trips:
-			var t: Dictionary = w.sys_state[Network13.KEY].trips[id]
-			if int(t.from) == int(e.id) and String(t.phase) == "at_portal" and int(t.portal) == int(portal.id):
+		var trips: Dictionary = w.sys_state[Network13.KEY].trips
+		var ids: Array = trips.keys()
+		ids.sort()
+		for id in ids:   # s2-dbg46: the trip waiting at this portal, one that set off here or an arrival waiting to come out (saved ids in order)
+			var t: Dictionary = trips[id]
+			if int(t.owner) == int(e.owner) and String(t.phase) == "at_portal" and int(t.portal) == int(portal.id):
 				trip = t
 				break
-	if trip.is_empty() or int(trip.from) != int(e.id):
+	if trip.is_empty() or String(trip.phase) == "to_bay" or cancel_bunker(w, trip) != int(e.id):   # s2-dbg46: from the bunker the vehicle is in (the sim takes it only there)
 		return
 	var cmd := {"type": "network13_cancel_trip", "building_id": int(e.id), "trip_id": int(trip.id)}
 	_cmd_button(hud, "Cancel Trip", "", "X", "us_send_vehicle", cmd, "Stop the trip; the vehicle stays in this bunker.")
@@ -854,7 +1077,7 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int, showing: Array = []) ->
 			if not floor.get("vehicles", []).is_empty():
 				who = String(Content.unit(String(floor.vehicles.back().def)).get("name", "A vehicle"))
 			return _out("arr:%d" % bid, "%s · B%d: %s arrived." % [Network13.bunker_name(w, bid), maxi(1, _floor_number(e, int(ev.floor_id))), who], "green", bid, int(ev.floor_id))
-	return {}
+	return _freight_alert(w, net, ev, fid)
 
 
 ## B-115: where a waiting trip is, in words that are true: the bunker whose portal or bay it is at, or "Bunker 1 → Bunker 2" in the link.
@@ -900,6 +1123,67 @@ static func remember_trip_names(w: SimWorld) -> void:
 			_trip_names[int(id)] = name
 
 
+static var _unloads := {}      # carrier id -> {bunker, goods, stock, pool, ledger, up}: what it held at the last look
+static var _unloads_world: WeakRef = null
+static var _unloads_tick := 0
+
+
+## B-338, B-344: goods a carrier puts down in a bunker without room for them (Storage full, off, being fitted out or gone) go up to the surface stock (Stock13.put). The sim says nothing about it, so the HUD
+## watches every own carrier with goods aboard in a bunker: what leaves its deck, does not come into that bunker's stock and shows up in the surface pool
+## went up. One line per carrier once its deck is empty: [{key, text}]. Reads only.
+static func overflow_alerts(w: SimWorld, fid: int) -> Array:
+	var out: Array = []
+	if not Network13.plays(w, fid):
+		return out
+	if _unloads_world == null or _unloads_world.get_ref() != w or int(w.tick) < _unloads_tick:   # another match or a load (B-120)
+		_unloads_world = weakref(w)
+		_unloads.clear()
+	_unloads_tick = int(w.tick)
+	for id in _unloads.keys():
+		var was: Dictionary = _unloads[id]
+		var e: Dictionary = w.entities.get(int(was.bunker), {})
+		var unit := {} if e.is_empty() else Floor11.find_unit(e, int(id))
+		var now := {} if unit.is_empty() else Trips13.goods_of(unit)
+		if not unit.is_empty():
+			for key in was.goods:
+				var fell := int(was.goods[key]) - int(now.get(key, 0))
+				var kept := maxi(0, Stock13.stock_of(w, e, String(key)) - int(was.stock.get(key, 0)))
+				var rose := maxi(0, Stock13.surface_pool(w, fid, String(key)) - int(was.pool.get(key, 0)))
+				var spent := maxi(0, int(was.ledger.get(key, 0)) - Stock13.ledger(w, fid, String(key)))   # paid out in the same moment: the pool rose by that much less
+				var up := mini(fell - kept, rose + spent)
+				if up > 0 and FreightPage13.no_room_why(w, e, String(key)) != "":   # with room left the load went into Storage and something else moved the numbers
+					was.up[key] = int(was.up.get(key, 0)) + up
+		if now.is_empty():
+			_unloads.erase(id)
+			for key in was.up:
+				out.append({"key": "up:%d:%s" % [int(was.bunker), key], "text": "%s: %d %s went up to the surface stock, %s." % [Network13.bunker_name(w, int(was.bunker)),
+					int(was.up[key]), FreightPage13.key_words(String(key)), _full_words(w, e, String(key))]})
+	var net: Dictionary = w.sys_state[Network13.KEY]
+	var ids: Array = net.trips.keys()
+	ids.sort()
+	for id in ids:
+		var trip: Dictionary = net.trips[id]
+		if int(trip.owner) != fid or String(trip.get("kind", "")) != "carrier" or not (trip.get("unit", {}) as Dictionary).is_empty():
+			continue
+		var home: Dictionary = w.entities.get(int((net.portals.get(int(trip.portal), {}) as Dictionary).get("bunker", -1)), {})
+		var carrier := Floor11.find_unit(home, int(trip.unit_id)) if not home.is_empty() else {}
+		var goods := {} if carrier.is_empty() else Trips13.goods_of(carrier)
+		if goods.is_empty():
+			continue
+		var rec := {"bunker": int(home.id), "goods": goods.duplicate(), "stock": {}, "pool": {}, "ledger": {}, "up": (_unloads.get(int(trip.unit_id), {}) as Dictionary).get("up", {})}
+		for key in goods:
+			rec.stock[key] = Stock13.stock_of(w, home, String(key))
+			rec.pool[key] = Stock13.surface_pool(w, fid, String(key))
+			rec.ledger[key] = Stock13.ledger(w, fid, String(key))
+		_unloads[int(trip.unit_id)] = rec
+	return out
+
+
+static func _full_words(w: SimWorld, e: Dictionary, key: String) -> String:
+	var why := FreightPage13.no_room_why(w, e, key) if not e.is_empty() else ""
+	return why if why != "" else "its Storage had no room"
+
+
 ## B-116: a trip the sim ended: one line for a system cancel or a loss nobody else reports; the player's own orders say nothing.
 ## Own key `end:<id>`: the trip is gone, so `ended_trip_keys` would drop a `trip:` line at once. "returned" and arrival have their own lines.
 static func _ended_alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
@@ -938,7 +1222,8 @@ static func ended_trip_keys(w: SimWorld, fid: int, keys: Array) -> Array:
 
 ## A cut cause or loss cause in a player's words (B-018): never the raw id.
 static func cause_words(cause: String) -> String:
-	var words := {"cave_in": "cave-in", "damage": "collapse", "network13_stranded": "stranded in a cut link"}
+	var words := {"cave_in": "cave-in", "damage": "collapse", "network13_stranded": "stranded in a cut link",
+		"network13_raided": "destroyed by a raid in the link"}
 	return String(words.get(cause, cause.replace("_", " ")))
 
 
@@ -1043,3 +1328,132 @@ static func _next_step(reason: String, job := "") -> String:
 	if reason.contains("held by the enemy") or reason.contains("enemy hands"):
 		return " Next: retake the floor."
 	return ""
+
+
+# ------------------------------------------------------------------ slice 2 alerts (D13, D14): every event carries `owners`; only they hear it
+const PLAN_STEPS := {"No carrier in": " Next: build a carrier on the Borers page (N).", "All carriers are busy": " Next: wait, or build another carrier.",
+	"No open link": " Next: reopen the link (J).", "above its own keep level": " Next: lower its keep level, or wait for goods.",
+	"has no": " Next: gather more.", "entrance is shut": " Next: open the bunker's entrance.", "Storage is full": " Next: lower the keep level."}
+const FORCE_NAMES := {"machine": "Machine forces", "human_b": "Human B forces", "human_a": "Human A forces"}
+
+
+static func _heard(ev: Dictionary, fid: int) -> bool:
+	return (ev.get("owners", []) as Array).has(fid)
+
+
+static func _plan_next(text: String) -> String:
+	for part in PLAN_STEPS:
+		if text.contains(part):
+			if part == "No open link" and text.contains("reopen"):
+				return " (key J)"   # B-147: the reason already says to reopen it: only the key is new
+			return String(PLAN_STEPS[part])
+	return ""
+
+
+static func _force(w: SimWorld, fid: int) -> String:
+	var def := String(w.factions.get(fid, {}).get("faction_def", ""))
+	return String(FORCE_NAMES.get(def, "Enemy forces"))
+
+
+static func _pallets_words(goods: Dictionary) -> String:
+	var parts: Array = []
+	for key in goods.keys():
+		var n := int(goods[key])
+		var pallets := ceili(float(n) / float(Freight13.pallet_size()))
+		parts.append("%d pallet%s of %s" % [pallets, "" if pallets == 1 else "s", FreightPage13.key_words(String(key))])
+	return ", ".join(parts)
+
+
+static func _money_words(refund: Dictionary) -> String:
+	var parts: Array = []
+	for key in refund.keys():
+		parts.append("%d %s" % [int(refund[key]), FreightPage13.key_words(String(key))])
+	return ", ".join(parts)
+
+
+## Where a floor event happened: "Bunker 1 · B3".
+## The floor type's own name from FloorTypes13.TYPES ("Storage"), read from the event's floor_type (B-142).
+static func _floor_type_name(ev: Dictionary) -> String:
+	var key := String(ev.get("floor_type", ""))
+	return String(FloorTypes13.TYPES.get(key, {}).get("name", key if key != "" else "full"))
+
+
+static func _floor_place(w: SimWorld, ev: Dictionary) -> String:
+	var bid := int(ev.get("building_id", -1))
+	var n := _floor_number(w.entities.get(bid, {}), int(ev.get("floor_id", -1)))
+	return "%s · B%d" % [Network13.bunker_name(w, bid), maxi(1, n)]
+
+
+## Carriers on the side's trips that are in `link_id` (moving, held or turned back): the raid and loot lines name how many.
+static func _carriers_in(net: Dictionary, link_id: int, fid: int) -> int:
+	var n := 0
+	for id in net.trips:
+		var t: Dictionary = net.trips[id]
+		if int(t.owner) == fid and String(t.get("kind", "")) == "carrier" and _trip_link(t) == link_id:
+			n += 1
+	return n
+
+
+static func _freight_alert(w: SimWorld, net: Dictionary, ev: Dictionary, fid: int) -> Dictionary:
+	var type := String(ev.get("type", ""))
+	if not _heard(ev, fid):
+		return {}
+	var bid := int(ev.get("building_id", -1))
+	var floor_id := int(ev.get("floor_id", -1))
+	match type:
+		"Network13OrderPlan":
+			var text := String(ev.get("text", ""))
+			if text == "" or (text.contains("No open link") and _reopening(w, net, ev, fid)):
+				return {"key": "plan:%d" % int(ev.order_id), "drop": true, "building_id": -1, "floor_id": -1}
+			return _out("plan:%d" % int(ev.order_id), "%s · %s%s" % [Network13.bunker_name(w, bid), text, _plan_next(text)], "yellow", bid, -1)
+		"Network13ShipmentHeld", "Network13ShipmentFailed":
+			var ship: Dictionary = net.get("shipments", {}).get(int(ev.ship_id), {})
+			var place := "" if ship.is_empty() else "%s -> %s · " % [Network13.bunker_name(w, int(ship.from)), Network13.bunker_name(w, int(ship.to))]
+			if type == "Network13ShipmentHeld":
+				var reason := String(ev.get("reason", ""))
+				return _out("ship:%d" % int(ev.ship_id), "%s%s: %s%s" % [place, "Shipment held" if place == "" else "shipment held", reason, _next_step(reason)], "yellow", -1, -1)
+			var lost := ev.get("goods_lost", {}) as Dictionary
+			return _out("ship:%d" % int(ev.ship_id), "%s%s: %s%s" % [place, "Shipment failed" if place == "" else "shipment failed", String(ev.get("reason", "")),
+				" %s lost." % _pallets_words(lost) if not lost.is_empty() else ""], "red", -1, -1)
+		"Network13CargoLooted":   # raids13: {owners, trip_id, looter, goods, link_id}: one line per link, naming the carriers still in it
+			var trip: Dictionary = net.trips.get(int(ev.get("trip_id", -1)), {})
+			var lid := int(ev.get("link_id", _trip_link(trip)))
+			var link: Dictionary = net.links.get(lid, {})
+			var where := "a link" if link.is_empty() else _link_name(w, net, link).trim_prefix("Link ")
+			var who := _force(w, int(ev.get("looter", -1))).trim_suffix(" forces")
+			var held := _carriers_in(net, lid, fid)
+			var text := "%s looted %s from a carrier in %s." % [who, _pallets_words(ev.get("goods", {})), where]
+			if held > 0:
+				text += " %d carrier%s in the link." % [held, "" if held == 1 else "s"]
+			return _out("loot:%d" % lid, text, "red", -1, -1)
+		"Network13LinkRaided":
+			var link: Dictionary = net.links.get(int(ev.link_id), {})
+			if link.is_empty():
+				return {}
+			var at := int(ev.get("cell", -1))   # raids13: the tile along the link (an index into its route), not a map cell
+			var held := _carriers_in(net, int(ev.link_id), fid)
+			var line := "%s are sabotaging %s%s." % [_force(w, int(ev.get("attacker", -1))), _link_name(w, net, link).trim_prefix("Link "),
+				" at tile %d" % at if at >= 0 else ""]
+			if held > 0:
+				line += " %d carrier%s in the link." % [held, "" if held == 1 else "s"]
+			return _out("raid:%d" % int(ev.link_id), line + " Next: send troops there, or line the link.", "red", -1, -1)
+		"Network13UpgradeStarted":
+			return _out("up:%d" % floor_id, "%s: upgrading to a full %s floor, digging. The module still works." % [_floor_place(w, ev), _floor_type_name(ev)], "yellow", bid, floor_id)
+		"Network13UpgradeStage":
+			return _out("up:%d" % floor_id, "%s: fitting out. The module stops until it is done." % _floor_place(w, ev), "yellow", bid, floor_id)
+		"Network13FloorUpgraded":
+			return _out("up:%d" % floor_id, "%s: the full %s floor is ready." % [_floor_place(w, ev), _floor_type_name(ev)], "green", bid, floor_id)
+		"Network13UpgradeCancelled":
+			return _out("up:%d" % floor_id, "%s: upgrade cancelled, %s back." % [_floor_place(w, ev), _money_words(ev.get("refund", {})) if not (ev.get("refund", {}) as Dictionary).is_empty() else "nothing"], "yellow", bid, floor_id)
+		"Network13ModuleCleared":
+			return _out("clear:%d" % floor_id, "%s: module cleared, %s back." % [_floor_place(w, ev), _money_words(ev.get("refund", {}))], "yellow", bid, floor_id)
+		"Network13WorkFilled":
+			return _out("fill:%d:%d" % [floor_id, int(ev.get("work_id", -1))], "%s: filled in, %s back." % [_floor_place(w, ev), _money_words(ev.get("refund", {}))], "yellow", bid, floor_id)
+		"Network13FloorSwitched":
+			return _out("sw:%d" % floor_id, "%s: floor switched %s." % [_floor_place(w, ev), "on" if bool(ev.get("on", true)) else "off"], "yellow", bid, floor_id)
+		"Network13StockDrawn":
+			return _out("drawn:%d" % bid, "%s: its Storage paid %d %s." % [Network13.bunker_name(w, bid), int(ev.amount), FreightPage13.key_words(String(ev.key))], "yellow", bid, -1)
+		"Network13StockLost":
+			return _out("lost_stock:%d:%s" % [bid, String(ev.get("cause", ""))], "%s: %d %s lost (%s)." % [Network13.bunker_name(w, bid), int(ev.amount), FreightPage13.key_words(String(ev.key)),
+				cause_words(String(ev.get("cause", "")))], "red", bid, -1)
+	return {}

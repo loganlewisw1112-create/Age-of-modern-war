@@ -1,0 +1,775 @@
+{
+  "ad_note": "ad_pass is the art director's verdict per floor type and stage (A52). true: drawn in game, OWNER REVIEW PENDING. false: the view draws G12 _building props. Flip the flag only.",
+  "ad_pass": {
+    "storage": {
+      "dig": true,
+      "fit": true
+    },
+    "workshop": {
+      "dig": true,
+      "fit": true
+    }
+  },
+  "draws": {
+    "storage": {
+      "hall": {
+        "dig1": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "storage_dig1_hall/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              16.0,
+              32.0,
+              48.0,
+              64.0,
+              80.0,
+              96.0,
+              112.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 128.0
+          },
+          "stem": "floor_storage_dig1_hall"
+        },
+        "dig2": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "storage_dig2_hall/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              16.0,
+              32.0,
+              48.0,
+              64.0,
+              80.0,
+              96.0,
+              112.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 128.0
+          },
+          "stem": "floor_storage_dig2_hall"
+        },
+        "fit1": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "storage_fit1_hall/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              8.0,
+              16.0,
+              24.0,
+              32.0,
+              40.0,
+              48.0,
+              56.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 64.0
+          },
+          "stem": "floor_storage_fit1_hall"
+        },
+        "fit2": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "storage_fit2_hall/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              8.0,
+              16.0,
+              24.0,
+              32.0,
+              40.0,
+              48.0,
+              56.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 64.0
+          },
+          "stem": "floor_storage_fit2_hall"
+        }
+      },
+      "rooms": {
+        "dig1": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "storage_dig1_rooms/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              16.0,
+              32.0,
+              48.0,
+              64.0,
+              80.0,
+              96.0,
+              112.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 128.0
+          },
+          "stem": "floor_storage_dig1_rooms"
+        },
+        "dig2": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "storage_dig2_rooms/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              16.0,
+              32.0,
+              48.0,
+              64.0,
+              80.0,
+              96.0,
+              112.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 128.0
+          },
+          "stem": "floor_storage_dig2_rooms"
+        },
+        "fit1": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "storage_fit1_rooms/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              8.0,
+              16.0,
+              24.0,
+              32.0,
+              40.0,
+              48.0,
+              56.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 64.0
+          },
+          "stem": "floor_storage_fit1_rooms"
+        },
+        "fit2": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "storage_fit2_rooms/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              8.0,
+              16.0,
+              24.0,
+              32.0,
+              40.0,
+              48.0,
+              56.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 64.0
+          },
+          "stem": "floor_storage_fit2_rooms"
+        }
+      }
+    },
+    "workshop": {
+      "hall": {
+        "dig": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_dig_hall/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              16.0,
+              32.0,
+              48.0,
+              64.0,
+              80.0,
+              96.0,
+              112.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 128.0
+          },
+          "stem": "floor_workshop_dig_hall"
+        },
+        "dig1": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_dig_hall/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              16.0,
+              32.0,
+              48.0,
+              64.0,
+              80.0,
+              96.0,
+              112.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 128.0
+          },
+          "stem": "floor_workshop_dig_hall"
+        },
+        "dig2": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_dig_hall/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              16.0,
+              32.0,
+              48.0,
+              64.0,
+              80.0,
+              96.0,
+              112.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 128.0
+          },
+          "stem": "floor_workshop_dig_hall"
+        },
+        "fit": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_fit_hall/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              8.0,
+              16.0,
+              24.0,
+              32.0,
+              40.0,
+              48.0,
+              56.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 64.0
+          },
+          "stem": "floor_workshop_fit_hall"
+        },
+        "fit1": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_fit_hall/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              8.0,
+              16.0,
+              24.0,
+              32.0,
+              40.0,
+              48.0,
+              56.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 64.0
+          },
+          "stem": "floor_workshop_fit_hall"
+        },
+        "fit2": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_fit_hall/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              8.0,
+              16.0,
+              24.0,
+              32.0,
+              40.0,
+              48.0,
+              56.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 64.0
+          },
+          "stem": "floor_workshop_fit_hall"
+        }
+      },
+      "rooms": {
+        "dig": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_dig_rooms/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              16.0,
+              32.0,
+              48.0,
+              64.0,
+              80.0,
+              96.0,
+              112.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 128.0
+          },
+          "stem": "floor_workshop_dig_rooms"
+        },
+        "dig1": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_dig_rooms/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              16.0,
+              32.0,
+              48.0,
+              64.0,
+              80.0,
+              96.0,
+              112.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 128.0
+          },
+          "stem": "floor_workshop_dig_rooms"
+        },
+        "dig2": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_dig_rooms/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              16.0,
+              32.0,
+              48.0,
+              64.0,
+              80.0,
+              96.0,
+              112.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 128.0
+          },
+          "stem": "floor_workshop_dig_rooms"
+        },
+        "fit": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_fit_rooms/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              8.0,
+              16.0,
+              24.0,
+              32.0,
+              40.0,
+              48.0,
+              56.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 64.0
+          },
+          "stem": "floor_workshop_fit_rooms"
+        },
+        "fit1": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_fit_rooms/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              8.0,
+              16.0,
+              24.0,
+              32.0,
+              40.0,
+              48.0,
+              56.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 64.0
+          },
+          "stem": "floor_workshop_fit_rooms"
+        },
+        "fit2": {
+          "ground": {
+            "cell": [
+              1760.0,
+              920.0
+            ],
+            "cols": 4.0,
+            "file": "workshop_fit_rooms/frames.png",
+            "frames": 8.0,
+            "picked": [
+              0.0,
+              8.0,
+              16.0,
+              24.0,
+              32.0,
+              40.0,
+              48.0,
+              56.0
+            ],
+            "pos": [
+              0.0,
+              0.0
+            ],
+            "rows": 2.0
+          },
+          "loop": {
+            "frames": 8.0,
+            "ms": 1000.0,
+            "of": 64.0
+          },
+          "stem": "floor_workshop_fit_rooms"
+        }
+      }
+    }
+  },
+  "group": "g13_floor_stages",
+  "hall_tiles": [
+    20,
+    14
+  ],
+  "progress": "the sim's fraction of the phase done picks the stage: below 0.5 the first, else the second; frames play at loop.ms per picked frame",
+  "stages": {
+    "dig": [
+      "dig1",
+      "dig2"
+    ],
+    "fit": [
+      "fit1",
+      "fit2"
+    ]
+  },
+  "tile": [
+    64,
+    32
+  ],
+  "version": 1,
+  "views": {
+    "storage": {
+      "hall": {
+        "canvas": [
+          1800.0,
+          960.0
+        ],
+        "crop": [
+          20.0,
+          30.0,
+          1760.0,
+          920.0
+        ],
+        "hall": [
+          20.0,
+          14.0
+        ],
+        "origin": [
+          880.0,
+          300.0
+        ]
+      },
+      "rooms": {
+        "canvas": [
+          1800.0,
+          960.0
+        ],
+        "crop": [
+          20.0,
+          30.0,
+          1760.0,
+          920.0
+        ],
+        "hall": [
+          20.0,
+          14.0
+        ],
+        "origin": [
+          880.0,
+          300.0
+        ]
+      }
+    },
+    "workshop": {
+      "hall": {
+        "canvas": [
+          1800.0,
+          960.0
+        ],
+        "crop": [
+          20.0,
+          30.0,
+          1760.0,
+          920.0
+        ],
+        "hall": [
+          20.0,
+          14.0
+        ],
+        "origin": [
+          880.0,
+          300.0
+        ]
+      },
+      "rooms": {
+        "canvas": [
+          1800.0,
+          960.0
+        ],
+        "crop": [
+          20.0,
+          30.0,
+          1760.0,
+          920.0
+        ],
+        "hall": [
+          20.0,
+          14.0
+        ],
+        "origin": [
+          880.0,
+          300.0
+        ]
+      }
+    }
+  },
+  "wall_height": 72
+}

@@ -1,0 +1,22 @@
+{
+  "done": [
+    "tests/test_carrier_trips13.gd and tests/test_cut_freight13.gd written; RED run logged: evidence/s2/wp8a-red.log (RESULT pass=0 fail=0 files=2, 18 parse errors: Trips13 API missing)",
+    "trips13.gd: CAUSE_WORDS sabotage; 4 BAYS sites -> _bay_spot(floor, i) via Floor11.bay_points (grep for BAYS[ / BAYS.size / in BAYS in trips13.gd: 0 lines)",
+    "trips13.gd: D3 link.load kept by _relink after each trip in tick, and _lks/_relink_all around apply, on_cut, on_link_lost, on_entrance_destroyed; capacity checks read _load (kept), count_check still recounts with _link_load",
+    "trips13.gd: carrier section at end of file: is_carrier, goods_of, passenger_of, home_of, carrier_busy, carrier_unit, carrier_at, start_carrier, _carrier_go, _carrier_arrived, _tick_stop, _stop_for, _stop_ticks, _next_leg, _finish; load/unload/set_home validate+apply (_load_error, _unload_error, _home_error, _apply_carrier, _tick_loads, _board, _unboard); cargo loss/return (_goods_home, _lose_goods, _wreck, _carriers_die_with, _carrier_ended); hooks in _end, _hold (held event), _tick_to_bay (carrier branch), _strand (wreck, count with passenger), _cargo_count (dict cargo), on_entrance_destroyed; send extended (kind carrier, busy refusal, '%s has no room for this load.'); _drive_on uses _home_floor",
+    "network13.gd: validate_command CARRIER_COMMANDS -> Trips13.validate; apply_command elif CARRIER_COMMANDS -> Trips13.apply; AND tick gate `if not net.trips.is_empty() or net.has(\"loads\")` (outside my routing lines: posted need network13.tick_gate)",
+    "board: fact wp8a.api (seq 3764); need population.dict_cargo; need contract.loads; need network13.tick_gate",
+    "run1 (RUN/tmp/wp8a-run1.log, before the gate fix): RESULT pass=8 fail=5 files=2; all 7 test_cut_freight13 tests and test_route_a_c_b passed functionally; script_errors=16651 almost all understrike11.gd:1031"
+  ],
+  "left": [
+    "BLOCKER (not my file): understrike11.gd:1031 _count_vehicle_population passes the D3 cargo Dictionary to an Array param -> SCRIPT ERROR every tick a carrier holds cargo; run.sh fails on script errors. Fix proposed in need population.dict_cargo (recurse into [cargo.vehicle] when cargo is a Dictionary). Orch must apply it.",
+    "Read RUN/tmp/wp8a-run2.log (rerun after the tick gate fix and the fixture change; was still running at handoff) and fix what remains in test_carrier_trips13.",
+    "run1 failures that the gate fix should cure (loads never ticked because Network13.tick ran Trips13.tick only with trips): test_load_and_unload_a_vehicle 'aboard after vehicle_ticks (-1 ticks, want 800)'; test_load_unload_and_set_home_refusals 'aboard after vehicle_ticks', 'a second IFV parks in the freed bay'; test_send_loaded_carrier_a_to_b 'IFV aboard' / got 'This carrier is busy.'; test_save_in_every_phase 'Unit 74 is held 2 times.' (follow-on of the failed load).",
+    "run1 test_freight_job_legs 'Bunker 1 keeps 50 (got 0)' / 'Bunker 2 has 250 (got 300)': WP8b's live Freight13 also moved goods; fixed by keeping the test's ship out of network13.shipments (not yet verified).",
+    "Then checks 2 (bash tests/run.sh --only=test_carrier_trips13,test_cut_freight13,test_trips13,test_cut13,test_net_flow13,test_save13,test_stock13,test_fct13 -> evidence/s2/wp8a-*.log), 3 (hash5.sh -> evidence/s2/wp8a-hash5.log, HASH5 PASS (5/5)), 4 (BAYS grep, already 0), 5 (fact wp8a.done, done).",
+    "Not verified: slice 1 tests with the new trip key lk and link.load writes; a carrier killed by G12 on a floor keeps its goods in the ledger (not covered); loads/home13/stop/leg13/lk/lost keys await contract.loads ruling."
+  ],
+  "files_touched": ["sim/systems/trips13.gd", "sim/systems/network13.gd (routing lines + tick gate)", "tests/test_carrier_trips13.gd", "tests/test_cut_freight13.gd"],
+  "evidence": [".plan/g13/run/evidence/s2/wp8a-red.log", ".plan/g13/run/tmp/wp8a-run1.log", ".plan/g13/run/tmp/wp8a-run2.log"],
+  "next_step": "Get orch to apply the understrike11.gd:1031 dict-cargo fix, then run: bash tests/run.sh --only=test_carrier_trips13,test_cut_freight13 and fix the remaining failures in run2's log."
+}

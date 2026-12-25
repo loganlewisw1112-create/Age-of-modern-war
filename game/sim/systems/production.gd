@@ -14,6 +14,8 @@ const SimIndex = preload("res://sim/systems/sim_index.gd")  # G3b scale (PERF5):
 const Inert7 = preload("res://sim/systems/inert7.gd")   # G7 LPPERF7: def-filtered building lists
 const CoalitionTech10 = preload("res://sim/systems/coalition_tech10.gd")  # G10 NEED 164
 
+const Content13 = preload("res://sim/systems/content13.gd")   # G13 carrier recipe (workshop bay)
+
 const QUEUE_MAX := 5
 
 
@@ -28,7 +30,9 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				if String(w.factions[fid].faction_def) != "human_a":
 					return "Only Modern Human crews can operate UNDERSTRIKE production."
 				var recipe := String(cmd.get("item", ""))
-				var borer := SimWorld.Understrike11.is_borer_recipe(recipe)
+				var borer := _workshop_recipe(recipe)
+				if Content13.is_carrier_recipe(recipe) and not Content13.unlocks(w, b.def).has(recipe):
+					return "Unknown production item '%s'." % recipe   # G13 off: the carrier is not on offer
 				if borer and not SimWorld.Understrike11.room_online(b, "workshop"):
 					return "Build a Vehicle Workshop first."
 				if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
@@ -44,12 +48,12 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			if tech_q != "":
 				return tech_q
 			var bd := Content.building(b.def)
-			if not bd.get("produces", []).has(item):
+			if not bd.get("produces", []).has(item) and not Content13.unlocks(w, String(b.def)).has(item):
 				return "%s cannot produce %s." % [String(bd.get("name", b.def)), String(p.get("name", item))]
-			if b.def == SimWorld.Understrike11.ENTRANCE and not SimWorld.Understrike11.is_borer_recipe(item):
+			if b.def == SimWorld.Understrike11.ENTRANCE and not _workshop_recipe(item):
 				var berths := SimWorld.Understrike11.bunked_infantry(b).size()
 				for order in b.queue:
-					if not SimWorld.Understrike11.is_borer_recipe(String(order.item)):
+					if not _workshop_recipe(String(order.item)):
 						berths += Content.production(order.item).spawns.size()
 				if berths + p.spawns.size() > SimWorld.Understrike11.BARRACKS_BERTHS:
 					return "Barracks quarters are full. Deploy a squad first."
@@ -137,6 +141,11 @@ static func tick(w: SimWorld) -> void:
 				w.emit("ProductionBlocked", {"building_id": int(b.id), "reason": new_status, "owner": int(b.owner)})
 
 
+## A bunker recipe built in a workshop bay instead of the barracks: a borer, or (G13) the freight carrier.
+static func _workshop_recipe(item: String) -> bool:
+	return SimWorld.Understrike11.is_borer_recipe(item) or Content13.is_carrier_recipe(item)
+
+
 ## Advances the head item. Returns the blocked reason ("" if it is progressing / completed).
 static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 	var fid := int(b.owner)
@@ -144,7 +153,7 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 	var head: Dictionary = b.queue[0]
 	var p := Content.production(head.item)
 	if b.def == SimWorld.Understrike11.ENTRANCE:
-		var borer := SimWorld.Understrike11.is_borer_recipe(String(head.item))
+		var borer := _workshop_recipe(String(head.item))
 		if borer and SimWorld.Understrike11.borer_workshop(b, SimWorld.Understrike11.recipe_bays(String(head.item))).is_empty():
 			return "NO_WORKSHOP_BAY"
 		if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
@@ -202,7 +211,7 @@ static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, i
 		ids.append(uid)
 		f.stats.trained += 1
 	if bunker:
-		if SimWorld.Understrike11.is_borer_recipe(item):
+		if _workshop_recipe(item):
 			SimWorld.Understrike11.park_borer(w, b, int(ids[0]))
 		else:
 			SimWorld.Understrike11.quarter_squad(w, b, ids)

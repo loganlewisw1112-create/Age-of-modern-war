@@ -1,0 +1,35 @@
+{
+ "state": "HANDED OFF at 70%. No sim change. sim/systems/trips13.gd is byte-equal to 66a0f4eb4 (cmp, md5 298c62d9). tests/test_overlap13s2.gd is 66a0f4eb4 plus 57 added lines, none removed: _step_split and test_overlap_a_carrier_setting_off_behind_a_passing_leviathan_never_goes_deeper, PASS on that sim (evidence/s2/dbg47-b319-test.log).",
+ "done": [
+  "B-319 traced: G12 movement (A58.moving), hypothesis of a turn at the set-off refuted. 24 release ticks in practice13_s2, each tick split by mover: Leviathan -0.6165 in one tick (facing 1.571 to 0.785), carrier at most 1e-6, facing -0.785 throughout. evidence/s2/dbg47-b319-split.log",
+  "need tests.parked_facing withdrawn: the fix that needed it is undone",
+  "Five tests went red under that fix; all five PASS at 66a0f4eb4 (evidence/s2/dbg47-five-head.log)"
+ ],
+ "latent_hole": {
+  "where": "sim/systems/trips13.gd:3882 (_hull_room), also :3516 (_escape), :3609 (_block_sig)",
+  "what": "a vehicle with no ufacing key is measured at facing 0.0 as the mover, at PARKED_FACING as another's obstacle. _deep_floor (:1598) can then read a clear pose as an overlap and step_blocked allows a first step that swings into the neighbour.",
+  "proof": "synthetic pose only: Leviathan at BAYS[0], tank/carrier/Atlas at BAYS[1], no ufacing, leg to the west: step_blocked false on HEAD (evidence/s2/dbg47-red-head.log). Between the two G12 bays only pairs with a Leviathan are affected (of 9 defs tried).",
+  "reachable": "NOT SHOWN. The two whole-trip cases on B1 (tank, IFV; both bay orders) showed no deepening on HEAD.",
+  "saved": [
+   "tmp/s2-dbg47/latent_hole_fix.patch",
+   "tmp/s2-dbg47/latent_hole_tests.gd.txt"
+  ],
+  "warning": "that patch turns five existing tests red: _hull_room is also asked for the pose at the lift landing. A fix must be narrower, at the own-pose sites (:1598, :1625, :1068)."
+ },
+ "left": [
+  "orch: BUGS.md row B-319, ruling on the latent hole",
+  "mutant for the new test (carrier ignores moving hulls): not run",
+  "scratch to delete: scratchpad/dbg47 (c, f)"
+ ],
+ "files_touched": [
+  "tests/test_overlap13s2.gd"
+ ],
+ "evidence": [
+  "evidence/s2/dbg47-b319-split.log",
+  "evidence/s2/dbg47-b319-test.log",
+  "evidence/s2/dbg47-five-head.log",
+  "evidence/s2/dbg47-red-head.log"
+ ],
+ "not_run": "dbg47-tests, hash5, route, perf, play, mutants: chain stopped by orch. The sim is 66a0f4eb4, so dbg46's logs are the ones for this code.",
+ "next_step": "orch writes the B-319 row; run test_overlap13s2 whole once"
+}

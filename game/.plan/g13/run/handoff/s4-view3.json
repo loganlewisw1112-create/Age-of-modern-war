@@ -1,0 +1,52 @@
+{
+ "agent": "s4-view3",
+ "state": "HANDED OFF at the budget line. One command (board status, process list, listing the exported frames) was refused by the permission classifier, reason 'Unauthorized Access'; not retried. For that reason there is no 'handoff' row from me on the board.",
+ "paths": {"RUN": "G13_Dev/wt/game/.plan/g13/run", "GAME": "G13_Dev/wt4/game", "T": "RUN/tmp/s4-view3", "V": "RUN/evidence/s4/view3"},
+ "changed_files_in_GAME": [
+  "tools/art/g13_fullfloor_sprites.gd (STAGE_AD_PASS security dig/fit)",
+  "tools/art/g13_floor_security_stage.gd (header and sub title: ART DIRECTOR PASS - OWNER REVIEW PENDING)",
+  "docs/g13/stages/RESEARCH.md line 133 (same words)",
+  "assets/art/g13_floor_stages/manifest.json (two ad_pass flags)",
+  "assets/art/g13_floor_security/ (new: hall and rooms in running, emergency, shutdown, plus manifest.json; flat step not done)",
+  "presentation/hud/command_page13.gd (title 'Command', GUARD_WORDS for eight guards, 'Take Off Rifleman x3')",
+  "presentation/hud/bunker_hud.gd (GUARD_WORDS on a full security floor)",
+  "presentation/hud/freight_page13.gd line 460 ('Upgrade Floor' is now 'Upgrade': Sh+F covered its end)",
+  "presentation/match_view.gd (View NE hint hidden while the bunker screen is open)",
+  "tests/hud13s4_base.gd (new)",
+  "tests/test_command_page13.gd",
+  "tests/test_orders13s2.gd (label 'Upgrade' only)"
+ ],
+ "changed_files_in_RUN": ["OWNER_REVIEW.md (row for the security construction stages)", "evidence/s4/view3/security_stages_sheet.png (relabelled)"],
+ "parsing": "test_command_page13 loaded and ran with 0 script errors after the edits to command_page13, bunker_hud and match_view (V/cmd2.log). NOT loaded since: the one-word title change in freight_page13.gd, the label change in test_orders13s2.gd, the limit change in test_command_page13.gd, the sub title text in g13_floor_security_stage.gd.",
+ "export": {
+  "finished": "All six runs reached their final line: hall and rooms, each running, emergency, shutdown. V/chain3.txt has rc=0 for hall_shutdown and the three rooms runs. For hall_running and hall_emergency only the closing ART2_EXPORT line is recorded, no return code. Logs V/sec_<view>_<state>.log.",
+  "not_done": "verify, flat, second verify. The files themselves were not counted or looked at.",
+  "chain": "chain3.sh is dead; its replacements chain5.sh and all.sh were waiting for a lane and I stopped them, so nothing goes on by itself. One slot.sh waiter may have survived and may still run one --verify into V/sec_verify.log (not checked).",
+  "how_to_check": "See exact_next_command. Do NOT start chain5.sh whole: its first lines export again."
+ },
+ "lock_down_bunker": {
+  "cause": "The game is right. After set_floor the card is rebuilt and for a moment all buttons lie in one corner; the play script clicked then and hit Auto-Defend.",
+  "fix": "Play script only: it waits until the button has stood still for 4 frames.",
+  "test": "test_the_real_lock_down_button_locks_and_leaves_auto_defend_on in tests/test_command_page13.gd, passes (V/cmd2.log). The repaired play also locked with Auto-Defend still on (T/play720.txt)."
+ },
+ "sh_p_label": "Title is now 'Command'. Test test_the_key_in_the_corner_does_not_cover_the_name FAILED in V/cmd2.log (pass=13 fail=1: name 61 + key 36 px against 96 px). I then changed its limit from 96 px to Hud.BTN_MIN_W (112 px, the constant in hud.gd). That is a wider limit: confirm in the 1280x720 picture that the real button is that wide, as the picture has them near 98 px. NOT RERUN.",
+ "tests_not_run": ["test_orders13s2 since the label change", "test_floor_view13", "neighbour pairs", "hash5"],
+ "exact_next_command": "cd GAME; bash \"RUN/tools/slot.sh\" head timeout 3600 \"$GD\" --headless --path . -s tools/art/g13_fullfloor_sprites.gd -- --type=security --verify --kit=16 --scratch=\"T/ver\" --contact=\"T/ver/contact\" > \"V/sec_verify.log\" 2>&1   (GD as in line 3 of T/chain5.sh; write RUN, T, V out in full)",
+ "then": [
+  "The same command with --flat in place of --verify and what follows it, then the verify again.",
+  "Rerun test_command_page13, test_floor_view13, test_orders13s2.",
+  "bash T/play3.sh 1280x720 play720 cmd network13,practice13,rail13 200, then 1920x1080 play1080. Look for: the tank in the reaction bay (hidden before the flat step); men or vehicles in walls; emergency and shutdown floors; script errors from full_floor_view13.gd (117 before, while the export was half done); attack row, card and map (11 to 13); 16_doors_open; keys clear of names.",
+  "When sim/systems/borer_parts13.gd and signature13.gd are in wt4: py -3.13 T/hooks.py T GAME, copy T/test_borer_page13.gd to GAME/tests, test it, picture the Borer page (DEF-05, DEF-06).",
+  "When practice13_s4 and the track field 'start' are in: bash T/play3.sh 1280x720 play720h hub network13,practice13,rail13,practice13_s4 90 (hub, PLAY-04), then rail and hub at 1920x1080.",
+  "Lift set-down: board need s4.lift_set_down, s4-sim4 has it in a scratch copy. If hatch_cell moves to lift13.gd, make rail_surface13.gd call it. Play rail again.",
+  "Neighbour pairs: test_command_page13+test_rail_page13, test_hud13+test_hub13, test_hud13s2b+test_hud13s2c, test_hud13s2d+test_look13s2, test_freight13+test_freight_lift13, test_rail_view13+test_orders13s2, test_floor_view13+test_borer_page13. Then tools/hash5.sh (must say 5/5)."
+ ],
+ "pictures": {
+  "seen_rail_720": "V/play720r 30 to 39. Looked for a wrong track head, broken line, missing deck or vehicles, jumps. The track resumes from the other end and completes. From 36 to 37 the vehicles jump 1.3 to 2.4 tiles and turn on the spot.",
+  "seen_cmd_720": "V/play720 01 to 07, 10, 14, 15. Taken before the export and the text fixes: replace them.",
+  "seen_sheets": "sheet_track, sheet_hub, sheet_hub_moving, security_stages_sheet: looked for wrong labels, counts, overlaps, cut text; none found.",
+  "not_seen": "V/play720 08, 09, 16; 11 to 13 are not valid (the simulation erased the raid). No 1920x1080 pictures, no hub, no Borer page, no finished security floor.",
+  "worth_judging": ["V/security_stages_sheet.png", "V/play720r/36_deck_up.png", "V/play720r/37_set_down.png"]
+ },
+ "logs": ["V/chain3.txt", "V/cmd2.log", "V/play720.log", "V/play720r.log", "T/play720.txt", "T/play720r.txt"]
+}

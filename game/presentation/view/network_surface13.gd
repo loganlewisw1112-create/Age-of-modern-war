@@ -10,6 +10,7 @@ static var look := 1
 const C_CUT := Color(0.95, 0.25, 0.2, 1.0)
 const C_HEAD := Color(1.0, 0.86, 0.3, 1.0)
 const C_ROCK := Color(0.52, 0.49, 0.45, 1.0)
+const C_CARRIER := Color(0.35, 0.85, 1.0, 1.0)   # B-146: a vehicle riding the link (the carrier's own cyan, red while it is held at a cut)
 const HW := 0.15   # half the width of the route ribbon, in tiles
 
 var mv
@@ -77,7 +78,7 @@ static func segments(w, fid: int) -> Array:
 		var n := cells.size()
 		var state := String(link.state)
 		var rec := {"cells": cells, "dug": n, "state": state, "lined": bool(link.get("lined", false)), "head": -1, "cut": -1, "from_b": false,
-			"lined_n": n if bool(link.get("lined", false)) else 0, "lined_from_b": false}
+			"lined_n": n if bool(link.get("lined", false)) else 0, "lined_from_b": false, "riders": riders(w, int(id), fid)}
 		if state == "open" and link.has("lining"):   # B-029: the lined part grows tile by tile from the end the Atlas started at
 			rec.lined_n = clampi(int(link.lining.get("done", 0)), 0, n)
 			rec.lined_from_b = int(link.lining.get("from", -1)) == int(link.b)
@@ -95,6 +96,25 @@ static func segments(w, fid: int) -> Array:
 		if link.has("cut"):
 			rec.cut = clampi(int(link.cut.get("at", n / 2)), 0, n - 1)
 		out.append(rec)
+	return out
+
+
+## B-146: the side's vehicles inside link `link_id` now: [{at: 0..1000 along the route from end a, held: bool, loaded: bool, toward_b: bool}].
+static func riders(w, link_id: int, fid: int) -> Array:
+	var out: Array = []
+	var net: Dictionary = w.sys_state[KEY]
+	var link: Dictionary = net.links.get(link_id, {})
+	var span := maxi(1, int(link.get("length", 1)) * 1000)
+	var ids: Array = net.get("trips", {}).keys()
+	ids.sort()
+	for id in ids:
+		var trip: Dictionary = net.trips[id]
+		if int(trip.owner) != fid or not String(trip.phase) in ["in_link", "held", "returning"] or (trip.get("unit", {}) as Dictionary).is_empty() \
+				or SimWorld.Network13.Trips13.link_of(trip) != link_id:
+			continue
+		var cargo: Dictionary = SimWorld.Network13.Trips13.goods_of(trip.unit)
+		out.append({"at": clampi(int(trip.pos) * 1000 / span, 0, 1000), "held": String(trip.phase) == "held", "loaded": not cargo.is_empty(),
+			"toward_b": int(trip.dir) > 0})
 	return out
 
 
@@ -211,6 +231,8 @@ func build(segs: Array) -> Array:
 			_rubble(out, hm, pts, cut, hw, gap, state == "collapsed")
 		if int(rec.head) >= 0:
 			_head(out, hm, pts, int(rec.head), hw, bool(rec.from_b))
+		for r in rec.get("riders", []):
+			_rider(out, hm, pts, r, hw)
 	return out
 
 
@@ -295,6 +317,27 @@ func _head(out: Array, hm: Dictionary, cells: Array, i: int, hw: float, from_b: 
 	for s: float in [-1.0, 1.0]:
 		var p := c - dir * 0.42 + n * hw * 1.7 * s
 		out.append([PackedVector2Array([_pt(hm, p + Vector2(0, -0.05)), _pt(hm, p + Vector2(0.05, 0)), _pt(hm, p + Vector2(0, 0.05)), _pt(hm, p + Vector2(-0.05, 0))]), C_HEAD])
+
+
+## B-146: a carrier (or any vehicle) in the link: a dark-edged arrow on the line at the trip's progress, pointing the way it drives; a pale
+## block on its back when it carries goods; red while it waits at a cut. About a tile long, so it reads at the default zoom.
+func _rider(out: Array, hm: Dictionary, pts: Array, r: Dictionary, hw: float) -> void:
+	var n := pts.size()
+	var f := float(int(r.at)) / 1000.0 * float(n - 1)
+	var i := clampi(int(floor(f)), 0, n - 1)
+	var j := mini(i + 1, n - 1)
+	var c: Vector2 = (pts[i] as Vector2).lerp(pts[j], f - float(i))
+	var d := _dir(pts, i) * (1.0 if bool(r.toward_b) else -1.0)
+	var o := d.orthogonal()
+	var col := C_CUT if bool(r.held) else C_CARRIER
+	var rim := Color(0.04, 0.05, 0.07, 0.95)
+	var half := 0.55
+	var wide := maxf(hw * 2.2, 0.3)
+	out.append([PackedVector2Array([_pt(hm, c + d * (half + 0.12)), _pt(hm, c - d * (half + 0.1) + o * (wide + 0.1)), _pt(hm, c - d * (half * 0.5)), _pt(hm, c - d * (half + 0.1) - o * (wide + 0.1))]), rim])
+	out.append([PackedVector2Array([_pt(hm, c + d * half), _pt(hm, c - d * half + o * wide), _pt(hm, c - d * (half * 0.55)), _pt(hm, c - d * half - o * wide)]), col])
+	if bool(r.loaded):
+		var q := c - d * 0.12
+		out.append([PackedVector2Array([_pt(hm, q + d * 0.14 + o * 0.1), _pt(hm, q - d * 0.14 + o * 0.1), _pt(hm, q - d * 0.14 - o * 0.1), _pt(hm, q + d * 0.14 - o * 0.1)]), Color(1.0, 0.95, 0.7)])
 
 
 func _draw() -> void:

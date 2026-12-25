@@ -1,0 +1,22 @@
+{
+ "agent": "s2-art10",
+ "running": "tmp/s2-dbg13/redo.sh (started 23:53:53 by s2-art9). Renders done: dig hall 0-127 rc=0 00:09:24, dig rooms 0-127 rc=0 00:13:37; audit storage rc=0 done; audit workshop + post.sh still running at 00:14:51. DONE FILE: RUN/tmp/s2-dbg13/REDONE. Heartbeat RUN/tools/heartbeat.sh s2-art10 (calls 23) stops at REDONE; kill it if you start your own.",
+ "generator_mtime": "tools/art/g13_floor_workshop_stage.gd 23:53:18 (s2-art9 bench/cabinet -0.45 tile move). Other owned scripts unchanged since 22:04 or earlier.",
+ "check_lines_read": "NONE yet from this redo. All dbg13 logs must be re-read after REDONE and be newer than 23:53:18.",
+ "crops_seen": [
+  "tmp/s2-art10/booth1x.png + booth3x.png (workshop fit_rooms f24, 3x box 535,265,615,345; fit frames 23:07, unaffected by the bench edit): yellow scissor lift with dark-steel crossed arms that read clearly against the white booth panels (deck no longer floats); yellow guardrail, black wheels; fitter (helmet, orange/white) on the deck; a pale-blue film panel stands upright in its slot right beside the deck. Clamps too small to make out at 3x. The STAGES text says the fitter fixes it. B-166 looks OK.",
+  "tmp/s2-art10/bench_hall3x.png (workshop dig HALL f60, NEW render 00:01, 3x box 860,700,1110,860): red cabinet with green drawer label west of the bench; bench with timber top, legs/shelf, blue vice, red tool tray; clear floor gap between the bench's east end and the cabin (cabin has skids). Nothing passes through anything. B-165 OK in the hall.",
+  "tmp/s2-art10/tip_1x.png (workshop dig hall, NEW render, 1x box 950,385,1070,495, f124,125,126,127,0,1,2,3,4,6): f124 level heaped skip on the forks over the bars; f125 tilting with the heap still in; f126 steep, stream starts; f127-f1 tipped forward, grey/brown rock stream from the lip onto the bars, readable at 1x; f2 still tipped, less stream; f3 righting, empty; f4/f6 level and empty. B-164 OK.",
+  "NOT YET: workshop dig ROOMS f60 bench 3x (same box 860,700,1110,860; check that the frame is newer than 23:53)"
+ ],
+ "fix_made": "none by s2-art10",
+ "helper": "tmp/s2-art10/c.py <out.png> <scale> <x0,y0,x1,y1> <frame names...> (writes into tmp/s2-art10)",
+ "next_step": [
+  "1 python RUN/tmp/s2-art10/c.py bench_rooms3x.png 3 860,700,1110,860 floor_workshop_dig_rooms_f60.png and view it",
+  "2 wait for REDONE, then re-read evidence/s2/dbg13-parse.log, seams-storage/workshop, screen-storage/workshop, unchanged, fresh logs, plus tmp/s2-dbg13/logs/gif.out and compose.out. Each must be newer than 23:53:18 and show the zeros in handoff/s2-art9.json (dbg13-verify.log 23:24 stays valid: storage only)",
+  "3 write RUN/evidence/s2/dbg13-final.md (check lines, crops above, s2-art9 bench move; NOT VERIFIED: no photo of a fork-mounted skip dumping, no in-game run, booth clamps not readable at 3x)",
+  "4 BUGS.md B-164..B-167 last column OPEN -> FIXED (s2-dbg13, s2-art9) only",
+  "5 post done B-164"
+ ],
+ "budget_at_handoff": {"calls_used": 28, "tokens_used_est": 282000}
+}

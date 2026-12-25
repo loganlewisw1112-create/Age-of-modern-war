@@ -5,6 +5,7 @@ extends Node2D
 
 const ViewUtil = preload("res://presentation/view/view_util.gd")
 const Construction = preload("res://sim/systems/construction.gd")
+const FFV = preload("res://presentation/view/full_floor_view13.gd")   # B-333: a damaged carrier
 const Settings = preload("res://presentation/menu/settings.gd")  # G5 (UI5b): health-bar setting
 
 var mv
@@ -127,6 +128,11 @@ func _draw_understrike_lifts() -> void:
 			draw_circle(_w2s(center + Vector2(x, 0.88)) - Vector2(0, 6), 2.6, lamp)
 
 
+## The body picture of a vehicle on the lift; a damaged freight carrier with its damage (B-333).
+static func _lift_sprite(vehicle: Dictionary, proxy: Dictionary, color: Color, t: float) -> Dictionary:
+	return FFV.hurt_sprite(ArtCatalog.entity_sprite(proxy, color, t), proxy, vehicle, color, t)
+
+
 func _draw_lift_vehicles(entrance: Dictionary, shaft: Dictionary, center: Vector2, travel: float, sub_tick: float) -> void:
 	var phase := String(shaft.get("phase", ""))
 	if phase not in ["boarding", "roll_in", "travelling", "roll_out"]:
@@ -149,7 +155,7 @@ func _draw_lift_vehicles(entrance: Dictionary, shaft: Dictionary, center: Vector
 		var direction := apron - silhouette if bool(shaft.up) else silhouette - apron
 		var proxy := {"id": vehicle.id, "def": vehicle.def, "kind": "unit", "facing": direction.angle(),
 			"moving": phase in ["roll_in", "roll_out"]}
-		var sprite := ArtCatalog.entity_sprite(proxy, color, float(mv.get("_anim_time")))
+		var sprite := _lift_sprite(vehicle, proxy, color, float(mv.get("_anim_time")))
 		var tex: Texture2D = sprite.texture
 		var depth := maxf(0, travel)
 		var shrink := 1.0 - depth * 0.24
@@ -159,6 +165,8 @@ func _draw_lift_vehicles(entrance: Dictionary, shaft: Dictionary, center: Vector
 		shade.a = 1.0 - smoothstep(0.45, 0.94, depth)
 		draw_texture_rect(tex, Rect2(anchor + offset * shrink, tex.get_size() * shrink), false, shade)
 		_spin12_region(sprite, Rect2(anchor + offset * shrink, tex.get_size() * shrink), Rect2(Vector2.ZERO, tex.get_size()), shade)
+		if FFV.hurt_level(vehicle) == 2:
+			FFV.draw_fires(self, FFV.hurt_fires(vehicle, "", ArtCatalog.facing_index(float(proxy.facing)), float(mv.get("_anim_time"))), anchor + offset * shrink, tex.get_size() * shrink, shade)
 
 
 ## G12 MOTION12 (spin hook): the spin layer ArtCatalog.entity_sprite attached ("spin": cutter head / rotor), drawn over

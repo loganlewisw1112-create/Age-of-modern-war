@@ -1461,7 +1461,7 @@ func test_no_emerge_picture_starts_while_the_sim_holds_the_vehicle_for_another_v
 ## A27: the by-name mirror of the sim's gates (SIM_GATES, sim.call) is gone; _pre_emerge asks Trips13.emerge_block, which is a plain call, so a rename fails to parse.
 func test_the_view_asks_emerge_block_and_mirrors_no_sim_gate_by_name() -> void:
 	var src := FileAccess.get_file_as_string("res://presentation/view/under_floor_view.gd")
-	check(src.contains("Trips13.emerge_block(w, trip)"), "_pre_emerge asks Trips13.emerge_block")
+	check(src.contains("Trips13.emerge_block(w, trip, _asked)"), "_pre_emerge asks Trips13.emerge_block")
 	for gate in ["_lane_busy", "_hall_busy", "_floor_closed", "SIM_GATES", "sim.call("]:
 		check(not src.contains(gate), "the view no longer mentions %s" % gate)
 
@@ -1499,7 +1499,8 @@ func test_a_west_portals_eye_in_the_view_is_the_swapped_bay_and_is_the_sims_eye(
 ## calls) by fx27 on 2026-12-17: none writes the world, an entity, a floor, a trip, a link or an order. Not on this list = the view must not call it.
 const PURE_SIM_CALLS := {
 	"Trips13": ["emerge_block", "half_len", "run_tiles", "drive_ticks", "turn_rate", "exit_angle", "portal_zone", "find_route", "_bays", "_end_at",
-		"_lane_count", "_last_portal", "_lift_ok"],
+		"_lane_count", "_last_portal", "_lift_ok",
+		"is_carrier", "goods_of", "passenger_of", "portal_view"],   # fx68: each read in full with _def, _where, _net, _sorted, _goods_total, carrier_unit, Floor11.find_unit, Freight13.load_max / carrier_data / pallet_size: reads only (B-144 deck art)
 	"Links13": ["arriving", "eye", "route", "usable"],
 	"Network13": ["_unit_name", "bay_refusal", "bunker_list", "bunker_name", "busy", "cancel_via", "page_data", "plays", "portal_on", "trip_of"],
 }
@@ -1720,3 +1721,197 @@ func test_a_machine_driving_to_its_eye_faces_the_eye_through_the_last_sideways_s
 			var tag: String = def + (" (forced step)" if force else "")
 			check(float(r.worst) <= 0.0001, "%s: in the chamber the drawn facing never turns away from the eye (worst %.3f rad in a tick, rows %s)" % [tag, r.worst, str(r.rows)])
 			check(bool(r.get("on", false)) and not bool(r.get("left", false)), "%s: once drawn on the eye's sheet row it stays on it (rows %s)" % [tag, str(r.rows)])
+
+
+# ---------------------------------------------------------------- B-322 / B-323: the overhead lines (mains with the sign, gantry with its lamps) against a vehicle
+## Where each overhead piece really is, from the generators, not from the view's table: g13_floor_kit.gd wall_services (mains 0.14 tiles off the wall, 6.6 and
+## 6.95 m up), g13_floor_portal.gd _hall_build (beam 9.6 to 10.0 m, lamp housings 8.9 to 9.55 m, sign 6.4 to 7.2 m, posts at the beam's ends). Footprint tiles,
+## north frame: [x0, y0, x1, y1, z0, z1, line]. A line is one built thing: its lowest piece says what fits under it.
+const OVERHEAD := {
+	"wall_pipes_0": [0.3, 6.11, 1.0, 6.17, 6.5, 7.05, "mains"], "wall_pipes_1": [1.0, 6.11, 2.0, 6.17, 6.5, 7.05, "mains"],
+	"wall_pipes_2": [2.0, 6.11, 3.0, 6.17, 6.5, 7.05, "mains"], "wall_pipes_3": [3.0, 6.11, 4.0, 6.17, 6.5, 7.05, "mains"],
+	"wall_pipes_4": [4.0, 6.11, 4.8, 6.17, 6.5, 7.05, "mains"], "sign": [4.2, 6.0, 5.4, 6.05, 6.4, 7.2, "mains"],
+	"gantry_0": [0.6, 8.95, 1.0, 9.05, 9.6, 10.0, "gantry"], "gantry_1": [1.0, 8.95, 2.0, 9.05, 9.6, 10.0, "gantry"],
+	"gantry_2": [2.0, 8.95, 3.0, 9.05, 9.6, 10.0, "gantry"], "gantry_3": [3.0, 8.95, 4.0, 9.05, 9.6, 10.0, "gantry"],
+	"gantry_4": [4.0, 8.95, 4.4, 9.05, 9.6, 10.0, "gantry"],
+	"sig_out_red": [1.82, 9.06, 2.18, 9.15, 8.9, 9.55, "gantry"], "sig_out_green": [1.82, 9.06, 2.18, 9.15, 8.9, 9.55, "gantry"],
+	"sig_inn_red": [2.82, 9.06, 3.18, 9.15, 8.9, 9.55, "gantry"], "sig_inn_green": [2.82, 9.06, 3.18, 9.15, 8.9, 9.55, "gantry"]}
+const LINE_SPAN := {"mains": [0.0, 6.0, 5.4, 6.17, 6.4], "gantry": [0.35, 8.95, 4.65, 9.15, 8.9]}   # x0, y0, x1, y1, underside
+const LINE_ROOM := 0.5   # m: a hull whose roof is this near a line's underside fills the space under it and hides it (B-289: the Leviathan, 8.66 m, under the lamps at 8.9 m)
+const POSTS := {"gantry_post_a": 0.4, "gantry_post_b": 4.6}
+
+
+func _outline(o: Vector2, west: bool, x0: float, y0: float, x1: float, y1: float, z0: float, z1: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for c in [Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)]:
+		var p: Vector2 = o + (Vector2(c.y, c.x) if west else c)
+		for z in [z0, z1]:
+			pts.append(Vector2((p.x - p.y) * 32.0, (p.x + p.y) * 16.0 - 9.8 * float(z)))
+	return Geometry2D.convex_hull(pts)
+
+
+func _outlines_meet(a: PackedVector2Array, b: PackedVector2Array) -> bool:
+	for poly in Geometry2D.intersect_polygons(a, b):
+		var area := 0.0
+		for k in poly.size():
+			area += (poly[k] as Vector2).cross(poly[(k + 1) % poly.size()])
+		if absf(area) * 0.5 >= 4.0:
+			return true
+	return false
+
+
+func test_b322_b323_overhead_parts_and_vehicles_are_ordered_by_their_real_heights() -> void:
+	var v := PortalView13.new()
+	v.load_art()
+	var o := Vector2(20, 30)
+	var seen := {}   # "part/def" -> true once a pair was judged
+	var bad := {}
+	var pairs := 0
+	var wrong := 0
+	var first := ""
+	for zone in ["n", "w"]:
+		var west: bool = zone == "w"
+		for state in ["launch", "service", "service_green", "blocked", "collapsed"]:
+			var look: String = "service" if state == "service_green" else ("blocked" if state == "collapsed" else state)
+			var info := {"zone": zone, "origin": o, "look": look, "green": state == "service_green", "rubble": state == "collapsed", "pid": 1}
+			var anim := {"leaf": PortalView13.LEAF_SHUT if look == "blocked" else 0.0, "boom": PortalView13.BOOM_UP if look == "service" else 0.0}
+			var names: Array = []
+			for part in PortalView13.parts(info).sorted:
+				names.append(String(part.name))
+			for want in OVERHEAD:
+				if not String(want).begins_with("sig_") or String(want).ends_with("green" if info.green else "red"):
+					check(names.has(want + "_" + zone), "%s is drawn in the %s portal's state %s" % [want, zone, state])
+			var poses: Array = []   # [cell in the north frame, along the lane?]
+			for t in 61:
+				poses.append([Vector2(2.5, -3.0 + 0.25 * float(t)), true])
+			for t in 13:
+				poses.append([Vector2(-1.0 + 0.5 * float(t), 8.6), false])   # lying along the gantry, under it
+			poses.append([Vector2(-1.1, 8.6), true])   # standing across the gantry line, just short of its far end: the beam is nearer
+			for def in ["a_mb_leviathan", "a_mb_atlas", "a_cg_apc", "ifv"]:
+				var unit := {"def": def, "id": 1, "bays": 2}
+				var body := PortalView13.body(def)
+				var roof := float(body.h) / 9.8
+				for pose in poses:
+					var at: Vector2 = pose[0]
+					var ext := Vector2(float(body.hw), Trips13.half_len(unit)) if pose[1] else Vector2(Trips13.half_len(unit), float(body.hw))
+					var lo := at - ext
+					var hi := at + ext
+					var cell := o + (Vector2(at.y, at.x) if west else at)
+					var facing := (PI if west else -PI * 0.5) if pose[1] else (-PI * 0.5 if west else PI)
+					var items: Array = []
+					for n in names:
+						if v.man.has(n):
+							items.append([v.key_of(info, n), n, PortalView13.part_boxes(info, n, anim), "p"])
+					items.append([cell.x + cell.y, "UNIT", PortalView13.slot_box({"unit": unit, "cell": cell, "facing": facing}), "u"])
+					items.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+					var order := {}
+					var out: Array = PortalView13.order_items(items)
+					for k in out.size():
+						var piece := String(out[k][1])
+						if piece.begins_with("gantry_") and out[k][3] == "p" and out[k][2].size() == 1 and float(out[k][2][0].get("z0", -1.0)) == 0.0:
+							piece = piece.replace("gantry_0", "gantry_post_a").replace("gantry_4", "gantry_post_b")
+						order[piece] = k
+					var hull := _outline(o, west, lo.x, lo.y, hi.x, hi.y, 0.0, roof)
+					for n in names + ["gantry_post_a_" + zone, "gantry_post_b_" + zone]:
+						var base: String = String(n).substr(0, String(n).length() - 2)
+						var over := false   # the part is drawn over the vehicle
+						if OVERHEAD.has(base):
+							var b: Array = OVERHEAD[base]
+							if not _outlines_meet(hull, _outline(o, west, b[0], b[1], b[2], b[3], b[4], b[5])):
+								continue
+							var span: Array = LINE_SPAN[b[6]]
+							if hi.y <= float(span[1]) or hi.x <= float(span[0]):
+								over = true    # the vehicle is wholly behind the line
+							elif lo.y >= float(span[3]) or lo.x >= float(span[2]):
+								over = false   # wholly in front of it
+							else:
+								over = roof + LINE_ROOM <= float(span[4])   # under it: only a vehicle with room to spare is passed over
+							if not pose[1] and hi.x <= float(b[0]) and hi.x > float(b[0]) - PortalView13.RAIL_REACH and roof + LINE_ROOM > float(span[4]):
+								over = false   # B-289: the beam just past a tall hull's end stays behind it
+						elif POSTS.has(base) and pose[1]:
+							var px: float = POSTS[base]
+							if not _outlines_meet(hull, _outline(o, west, px - 0.03, 8.97, px + 0.03, 9.03, 0.0, 10.0)):
+								continue
+							over = hi.x <= px   # a post stands on the floor beside the lane: the near one is in front of the vehicle, the far one behind
+						else:
+							continue
+						pairs += 1
+						seen[base + "/" + def] = true
+						if not order.has(n) or (int(order[n]) > int(order["UNIT"])) != over:
+							wrong += 1
+							bad["%s/%s" % [base, def]] = int(bad.get("%s/%s" % [base, def], 0)) + 1
+							if first.is_empty():
+								first = "%s %s %s at %s: %s must be drawn %s it" % [zone, state, def, str(at), base, "over" if over else "under"]
+	check(pairs > 5000, "many pairs judged (%d)" % pairs)
+	for want in OVERHEAD:
+		for def in ["a_mb_leviathan", "a_mb_atlas", "a_cg_apc", "ifv"]:
+			if def == "a_mb_leviathan":
+				check(seen.has(want + "/" + def), "%s met the Leviathan on screen somewhere" % want)
+	for met in ["wall_pipes_3/ifv", "wall_pipes_3/a_mb_atlas", "wall_pipes_3/a_cg_apc", "gantry_3/a_mb_atlas", "gantry_4/a_mb_atlas", "gantry_4/a_cg_apc"]:   # an IFV is too low for its picture to reach the beam's
+		check(seen.has(met), "%s met on screen somewhere (met: %s)" % [met, str(seen.keys())])
+	check(wrong == 0, "%d of %d overhead pairs drawn in the wrong order, first: %s; by part %s" % [wrong, pairs, first, str(bad)])
+
+
+## The heights the test above uses are those of the art: back-projected on its line, each picture's middle pixel lies within its piece.
+func test_b322_the_overhead_pictures_hang_where_the_test_says() -> void:
+	var v := PortalView13.new()
+	v.load_art()
+	for base in OVERHEAD:
+		for zone in ["n", "w"]:
+			var name := "%s_%s" % [base, zone]
+			var b: Array = OVERHEAD[base]
+			var line_y := (float(b[1]) + float(b[3])) * 0.5
+			var im: Image = v.tex[name].get_image()
+			var zs: Array = []
+			var cuts: Array = PortalView13.CUTS.get(name, [Vector2i.ZERO])
+			var span := PortalView13.piece_span(cuts[0], im.get_width())   # of a strip with a post, the beam's end alone
+			for px in range(span.x, span.x + span.y):
+				for py in im.get_height():
+					if im.get_pixel(px, py).a > 0.2:
+						var sx := float(px) + 0.5 - float(v.man[name].pivot[0])
+						var sy := float(py) + 0.5 - float(v.man[name].pivot[1])
+						var x := line_y + (sx if zone == "n" else -sx) / 32.0
+						zs.append(((x + line_y) * 16.0 - sy) / 9.8)
+			zs.sort()
+			var mid := float(zs[zs.size() / 2]) if not zs.is_empty() else -1.0
+			check(mid >= float(b[4]) - 0.4 and mid <= float(b[5]) + 0.4, "%s hangs at %.2f m (built at %.2f to %.2f)" % [name, mid, b[4], b[5]])
+
+
+class Pen:
+	var _cols := Vector2i.ZERO
+	var seen: Array = []
+	func paint(name: String) -> void:
+		seen.append([name, _cols])
+
+
+## B-323: the gantry's end strips are drawn as a post and a beam end; the two pieces make up the approved picture, each column once.
+func test_b323_the_cut_gantry_strips_are_the_approved_pictures() -> void:
+	var v := PortalView13.new()
+	v.load_art()
+	for zone in ["n", "w"]:
+		for name in ["gantry_0_" + zone, "gantry_4_" + zone]:
+			var width: int = (v.tex[name] as Texture2D).get_width()
+			var info := {"zone": zone, "origin": Vector2(20, 30)}
+			var pen := Pen.new()
+			var far := PortalView13.unit_box(Vector2(5, 5), 0.0, 0.3, 0.3, 18.0)
+			var out: Array = PortalView13.order_items([[1.0, pen.paint.bind("far"), far, "u"], [2.0, pen.paint.bind(name), PortalView13.part_boxes(info, name, {}), "p"]])
+			for it in out:
+				(it[1] as Callable).call()
+			var hits := PackedInt32Array()
+			hits.resize(width)
+			var pieces := 0
+			for s in pen.seen:
+				if s[0] == name:
+					pieces += 1
+					var span := PortalView13.piece_span(s[1], width)
+					for x in span.y:
+						hits[span.x + x] += 1
+			check_eq(pieces, 2, "%s is drawn as a post and a beam end" % name)
+			check_eq(hits.count(1), width, "%s: every column of the approved picture is drawn once" % name)
+			check_eq(pen._cols, Vector2i.ZERO, "the next picture is drawn whole")
+			# the post's columns are the only ones that reach the floor
+			var im: Image = v.tex[name].get_image()
+			for b in PortalView13.part_boxes(info, name, {}):
+				var span := PortalView13.piece_span(b.cols, width)
+				var low := im.get_region(Rect2i(span.x, im.get_height() - 40, span.y, 40)).get_used_rect().has_area()
+				check_eq(low, float(b.z0) == 0.0, "%s: only the post's piece reaches the floor" % name)
