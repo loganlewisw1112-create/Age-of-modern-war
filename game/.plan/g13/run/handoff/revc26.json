@@ -1,0 +1,9 @@
+{"agent":"revc26","commit":"ce66df370","verdict_so_far":"ACCEPT for what was played; no blocking fault; NOT a merge verdict until o6 has run",
+"done":["owner steps 1-3","full Storage","making way","Shift+L","ore keep order","Hold wording","fit-out message","clicks on the floors at the start","two traffic runs of 12000 ticks","save and load in one session during trips"],
+"left":[
+{"order":1,"what":"o6: owner's whole list in one sitting at 1600x900, then clicks in the Workshop bays, scaffold at bay 4, off and full messages. About 10 min. Look first: does the carrier parked on B1 take a repair bay in step 5","cmd":"cd \"/c/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/revc26\" && rm -f ../../evidence/s2/revc26/o6-* && TL=2400 bash go26.sh e26.gd 1600x900 o6"},
+{"order":2,"what":"y7: clicks on a loaded carrier and in the tunnel mouth, about 3 min","cmd":"same folder: bash go26.sh e26.gd 1280x720 y7"},
+{"order":3,"what":"x8: new process loads the save t8 made with trips running (slot 1 in tmp/revc26/appdata), about 2 min","cmd":"same folder: bash go26.sh e26.gd 1280x720 x8"}],
+"read_results":"CLICK lines: OK or MIDDLE GIVES ANOTHER; bash an.sh <part>; mont2.py for contact sheets",
+"notes":["o6 has never run to its end: off_full() and part_f6() are untested driver code","beat.sh posts as revc26 with the numbers in tmp/revc26/count: change the name for another agent","the driver moves the real mouse pointer","first o6 try was stopped by me at tick 240, its pictures are leftovers"],
+"files_touched":["reviews/s2/S2-last-play-review-2.md","evidence/s2/revc26","evidence/s2/owner-shots-2","tmp/revc26","handoff/revc26.json"]}

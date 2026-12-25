@@ -1,0 +1,24 @@
+{
+ "running": "tmp/s2-dbg13/redo.sh (nohup, 2 Godot): workshop dig hall + rooms 0-127 -> evidence/s2/dbg13-loops/frames, then chk.sh (parse, audits tmp/s2-dbg13/audit_*.json), then post.sh (dbg13-parse/seams/screen/unchanged/fresh logs, 8 GIFs, both sheets + lessons). DONE FILE: tmp/s2-dbg13/REDONE (POSTDONE also re-touched). Heartbeat tmp/s2-dbg13/hb.sh stops at POSTDONE.",
+ "research": "8/8 fetches (5 Commons searches, 3 downloads). Real photos: Kipplore.jpeg and 20240519_Kipplore_02.jpg (tipping V-skips on a rocker cradle) + ad34's Granby side-dump car, Rammelsberg tubs, Force Crag grizzly. Dumper_workman_2of.jpg is a 3D render, not counted. No photo of a fork-mounted skip or LHD dumping onto a grizzly: stated in tmp/s2-dbg13/RESEARCH.md.",
+ "done": [
+  "B-164 shared kit g13_floor_storage_stage.gd: _skip3 forward-tipping skip (cradle on forks, hinge at front floor edge, flared front, blue-grey body, orange rim rails), _pour stream (fines curtain + 9x5 staggered rocks + bounce rocks + spill heap on bars), tip 82 deg over f124-127, pour f126-f2, rights f2-f3 (tram 5.5-7.5), k[0] 4->8, HD_STOP 0.2, TIP_FZ 2.3; flaps dropped; landed skip still records _skip2 boxes for the audit (REC_ONLY)",
+  "B-165 workshop: cabinet moved out of the cabin, bench top/legs/shelf/vice/tools; cabin skids in ST.cabin (g13_stage_storage.gd, dig views only). Second move (bench + cabinet 0.3 tile further west) made after the first render: being re-rendered by redo.sh",
+  "B-166: _mewp arms dark steel r 0.06, yellow pins; booth: next panel with blue film in its slot + clamps (STAGES text: fitter fixes it)",
+  "B-167: charger racks (posts, shelves, chargers, lights, leads), yellow fan housing with grille + outlet, electronics benches (legs, shelf, monitor, PSU, meter), 3 racks with units/lights, lining stock on timber bearers, H-section sets, mesh grid",
+  "STAGES.md updated (backup tmp/s2-dbg13/bak), tmp/s2-dbg13/RESEARCH.md",
+  "First full run (all.sh + post.sh) all PASS: parse OK x4; seams VIOLATIONS 0 both; screen 0 / gate 0 3D 0 / DUCT ENDS UNCONNECTED 0 of 4608 and 0 of 3072; unchanged 0 px x4; fresh 0 px x2; dbg13-verify STAGE_VERIFY_RESULT checked=64 no_accepted=0 differ_px=0 (storage exports unaffected by redo)",
+  "Tip viewed at 1x (tmp/s2-dbg13/tip1x.png, all 6 views f124-f6) and 3x (tip3x.png, dig1 hall + workshop dig hall): f124 level full heaped; f125 tilting ~30 deg heap still in; f126 ~70 deg, light stream starts at the lip; f127-f1 82 deg, light rock stream lip to bars, rocks bouncing, spill heap on bars; f2 still tipped, trickle; f3 rights, empty interior visible; f6 level empty, muck under bars. Same in all six views."
+ ],
+ "left": [
+  "after REDONE: re-read the dbg13 logs (same lines as above must stay 0; verify log untouched)",
+  "3x crop of workshop dig hall f60 around x 900-1110 y 730-860 to confirm bench end now clear of cabin; crop fit_rooms booth panel (approx x 540-600 y 240-360, f24) - not yet viewed",
+  "write evidence/s2/dbg13-final.md from this file",
+  "BUGS.md B-164..B-167 last column -> FIXED (s2-dbg13)",
+  "post done B-164"
+ ],
+ "files_touched": ["tools/art/g13_floor_storage_stage.gd","tools/art/g13_floor_workshop_stage.gd","tools/art/g13_stage_storage.gd","docs/g13/stages/STAGES.md","docs/g13/stages/*.gif|*.png (post.sh)","assets/art/g13_floor_stages (exporter)"],
+ "evidence": ["evidence/s2/dbg13-*.log","evidence/s2/dbg13-loops/frames","tmp/s2-dbg13/tip1x.png","tmp/s2-dbg13/tip3x.png","tmp/s2-dbg13/shop3x.png"],
+ "next_step": "wait for tmp/s2-dbg13/REDONE, then do 'left' in order",
+ "not_verified": "booth panel not viewed; bench gap after second move not viewed; no in-game run; no photo of a fork skip dumping"
+}

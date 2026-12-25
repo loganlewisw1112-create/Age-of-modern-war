@@ -1,0 +1,7 @@
+GUARD viper_tactician viper_tactician_blade_strike@2x.png moved=9
+GUARD viper_tactician viper_tactician_cover@2x.png moved=4
+GUARD viper_tactician viper_tactician_death@2x.png moved=8
+GUARD viper_tactician viper_tactician_grenade_lunge@2x.png moved=2
+GUARD viper_tactician viper_tactician_walk.png moved=1
+GUARD viper_tactician viper_tactician_walk@2x.png moved=5
+G18_VH2_PALETTE_GUARD viper_tactician moved=29

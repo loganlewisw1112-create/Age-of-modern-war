@@ -1,0 +1,274 @@
+{
+  "contact": "exalted_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_exalted.gd",
+  "icon": "exalted_icon.png",
+  "name": "Exalted",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/glaive_strike.gif",
+      "sets": [
+        "glaive_strike"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/duel_challenge.gif",
+      "sets": [
+        "duel_challenge"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/parry.gif",
+      "sets": [
+        "parry"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "glaive_strike",
+        "duel_challenge",
+        "parry",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        104,
+        100
+      ],
+      "file": "exalted_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "exalted_idle@2x.png",
+      "hd_mask": "exalted_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "exalted_idle_mask.png",
+      "pivot": [
+        52,
+        72
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        104,
+        100
+      ],
+      "file": "exalted_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "exalted_walk@2x.png",
+      "hd_mask": "exalted_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "exalted_walk_mask.png",
+      "pivot": [
+        52,
+        72
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        104,
+        100
+      ],
+      "file": "exalted_glaive_strike.png",
+      "fps": 10,
+      "frames": [
+        "glaive_strike_0",
+        "glaive_strike_1",
+        "glaive_strike_2",
+        "glaive_strike_3",
+        "glaive_strike_4",
+        "glaive_strike_5"
+      ],
+      "hd": "exalted_glaive_strike@2x.png",
+      "hd_mask": "exalted_glaive_strike@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "exalted_glaive_strike_mask.png",
+      "pivot": [
+        52,
+        72
+      ],
+      "root_motion_m": [],
+      "set": "glaive_strike"
+    },
+    {
+      "cell": [
+        104,
+        100
+      ],
+      "file": "exalted_duel_challenge.png",
+      "fps": 8,
+      "frames": [
+        "duel_challenge_0",
+        "duel_challenge_1",
+        "duel_challenge_2",
+        "duel_challenge_3",
+        "duel_challenge_4",
+        "duel_challenge_5",
+        "duel_challenge_6",
+        "duel_challenge_7"
+      ],
+      "hd": "exalted_duel_challenge@2x.png",
+      "hd_mask": "exalted_duel_challenge@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "exalted_duel_challenge_mask.png",
+      "pivot": [
+        52,
+        72
+      ],
+      "root_motion_m": [],
+      "set": "duel_challenge"
+    },
+    {
+      "cell": [
+        104,
+        100
+      ],
+      "file": "exalted_parry.png",
+      "fps": 8,
+      "frames": [
+        "parry_0",
+        "parry_1",
+        "parry_2",
+        "parry_3"
+      ],
+      "hd": "exalted_parry@2x.png",
+      "hd_mask": "exalted_parry@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "exalted_parry_mask.png",
+      "pivot": [
+        52,
+        72
+      ],
+      "root_motion_m": [],
+      "set": "parry"
+    },
+    {
+      "cell": [
+        104,
+        100
+      ],
+      "file": "exalted_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "exalted_death@2x.png",
+      "hd_mask": "exalted_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "exalted_death_mask.png",
+      "pivot": [
+        52,
+        72
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 3.29,
+  "unit": "exalted",
+  "version": "v2"
+}

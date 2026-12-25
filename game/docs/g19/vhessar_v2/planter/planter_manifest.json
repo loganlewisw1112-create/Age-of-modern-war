@@ -1,0 +1,274 @@
+{
+  "contact": "planter_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_planter.gd",
+  "icon": "planter_icon.png",
+  "name": "Planter",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/cone_strike.gif",
+      "sets": [
+        "cone_strike"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/plant_seed.gif",
+      "sets": [
+        "plant_seed"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shroud.gif",
+      "sets": [
+        "shroud"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "cone_strike",
+        "plant_seed",
+        "shroud",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        118,
+        78
+      ],
+      "file": "planter_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "planter_idle@2x.png",
+      "hd_mask": "planter_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "planter_idle_mask.png",
+      "pivot": [
+        59,
+        47
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        118,
+        78
+      ],
+      "file": "planter_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "planter_walk@2x.png",
+      "hd_mask": "planter_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "planter_walk_mask.png",
+      "pivot": [
+        59,
+        47
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        118,
+        78
+      ],
+      "file": "planter_cone_strike.png",
+      "fps": 10,
+      "frames": [
+        "cone_strike_0",
+        "cone_strike_1",
+        "cone_strike_2",
+        "cone_strike_3",
+        "cone_strike_4",
+        "cone_strike_5"
+      ],
+      "hd": "planter_cone_strike@2x.png",
+      "hd_mask": "planter_cone_strike@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "planter_cone_strike_mask.png",
+      "pivot": [
+        59,
+        47
+      ],
+      "root_motion_m": [],
+      "set": "cone_strike"
+    },
+    {
+      "cell": [
+        118,
+        78
+      ],
+      "file": "planter_plant_seed.png",
+      "fps": 8,
+      "frames": [
+        "plant_seed_0",
+        "plant_seed_1",
+        "plant_seed_2",
+        "plant_seed_3",
+        "plant_seed_4",
+        "plant_seed_5",
+        "plant_seed_6",
+        "plant_seed_7"
+      ],
+      "hd": "planter_plant_seed@2x.png",
+      "hd_mask": "planter_plant_seed@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "planter_plant_seed_mask.png",
+      "pivot": [
+        59,
+        47
+      ],
+      "root_motion_m": [],
+      "set": "plant_seed"
+    },
+    {
+      "cell": [
+        118,
+        78
+      ],
+      "file": "planter_shroud.png",
+      "fps": 8,
+      "frames": [
+        "shroud_0",
+        "shroud_1",
+        "shroud_2",
+        "shroud_3"
+      ],
+      "hd": "planter_shroud@2x.png",
+      "hd_mask": "planter_shroud@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "planter_shroud_mask.png",
+      "pivot": [
+        59,
+        47
+      ],
+      "root_motion_m": [],
+      "set": "shroud"
+    },
+    {
+      "cell": [
+        118,
+        78
+      ],
+      "file": "planter_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "planter_death@2x.png",
+      "hd_mask": "planter_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "planter_death_mask.png",
+      "pivot": [
+        59,
+        47
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 2.85,
+  "unit": "planter",
+  "version": "v2"
+}

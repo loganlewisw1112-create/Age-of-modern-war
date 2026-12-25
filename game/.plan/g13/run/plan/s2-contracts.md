@@ -177,8 +177,9 @@ Dig and fit stages: `FullFloor13.stage(floor) -> "" | "dig" | "fit"` and `progre
 - Full workshop: bay_points = the four repair bays of docs/g13/workshop/layout_workshop_v1.json, centre of each in tiles:
   (10.4, 3.0), (13.1, 3.0), (15.9, 3.0), (18.6, 3.0) (SRC layout: x 36-47, 47-58, 58-69, 69-80 m; y 4-20 m; 4 m a tile).
   `arrival_bays` = 4, `vehicle_capacity` = 4 + 1 with a Workshop Wing (G12 rule kept). A 2-bay vehicle takes two ADJACENT free bays (1+2, 2+3, 3+4).
-- Full storage: the approved layout has no vehicle bays and the G12 bay points sit on the hopper and crusher. bay_points = (8.0, 6.0), (12.0, 6.0)
-  in the main drive aisle (PROPOSED; layout drive aisle y 20-28 m). Needs the owner's OK (plan Q2) before ART2 draws parked vehicles there.
+- Full storage (ORCH ruling, plan section 10, replaces the PROPOSED aisle bays): NO vehicle bays. bay_points = [], arrival_bays = 0,
+  vehicle_capacity = 0 (+ G12's Workshop Wing rule unchanged). The upgrade is refused with a reason while its parked vehicles have nowhere to go;
+  the card says before the upgrade that the floor will no longer park vehicles. Carriers load/unload on the portal floor; goods come down the lift.
 - G13 off or no full13: every function returns today's numbers (U3-39 last clause; test).
 - Repair: `FullFloor13.repair_mult(floor) -> int` percent: 150 on a full workshop (PROPOSED; SRC says only "faster"), 100 otherwise. Applied in the
   repair loop (understrike11.gd:1186-1192, hook) as `repair_per_tick(unit, priority) * mult / 100`. G13 off: no hook runs.

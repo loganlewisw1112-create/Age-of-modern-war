@@ -433,6 +433,18 @@ const HALL_BLOCKS := {
 const HALL_SHUT := {
 	"workshop": [[5.0, 1.0, 3.25, 4.0], [9.0, 4.0, 1.0, 1.0], [11.0, 4.0, 1.0, 1.0], [12.0, 1.0, 1.0, 4.0], [14.0, 4.0, 1.0, 1.0], [16.0, 4.0, 2.0, 1.0], [19.0, 4.0, 1.0, 1.0]],
 }
+## B-353: what stands on the hall floor as drawn, [x, y, w, h]: no way round parked vehicles (Trips13) leads a hull through it. The full Workshop: the wash bay's
+## side walls and the borer in it, the crane's ten legs, the shops, the stairs, the hall's walls. The closed cells above keep only a vehicle's middle out.
+const HALL_SOLIDS := {
+	"workshop": [[5.97, 1.0, 0.06, 4.0], [8.22, 1.0, 0.06, 4.0], [6.6, 1.9, 1.05, 2.3],
+		[8.95, 0.95, 0.1, 0.1], [11.7, 0.95, 0.1, 0.1], [14.45, 0.95, 0.1, 0.1], [17.2, 0.95, 0.1, 0.1], [19.8, 0.95, 0.1, 0.1],
+		[8.95, 4.95, 0.1, 0.1], [11.7, 4.95, 0.1, 0.1], [14.45, 4.95, 0.1, 0.1], [17.2, 4.95, 0.1, 0.1], [19.8, 4.95, 0.1, 0.1],
+		[4.0, 10.0, 3.5, 3.5], [8.25, 10.0, 2.25, 3.5], [11.25, 10.0, 3.75, 3.5], [15.75, 9.5, 3.75, 2.5], [15.75, 12.75, 3.75, 1.0], [1.0, 9.0, 2.0, 3.0],
+		[-1.0, 0.0, 1.0, 14.0], [20.0, 0.0, 1.0, 14.0], [0.0, -1.0, 20.0, 1.0], [0.0, 14.0, 20.0, 1.0]],
+}
+const AISLE_ROWS := {"workshop": [5.6, 6.2, 7.8, 8.6]}   # B-353: y of the lanes along the drive aisle a way may turn at, in front of each bay and the lift
+const AISLE_SWING := [Vector2(0.58, 7.05), Vector2(0.9, 7.4)]   # B-353: x beside a bay's middle and y: where a hull (up to 2.35 tiles each way) too long to turn beside the hall wall there swings in or out
+const BAY_EDGES := {"workshop": [13, 15, 17]}   # B-353: x of the lines between the bays, level with them (y under 5), no vehicle's way crosses: in and out by the bay's front
 static var _blocked_cache := _fill_blocked()   # B-328 (orch round26b): whole at load, never written again: the view and the sim read it at the same time
 ## s2-int (wp9b.storage_stair_landing): hall tiles under a HALL_BLOCKS rect that stay walkable ON FOOT because the approved art
 ## shows open floor there. The full Storage's high-bay store starts at x 3.75: column 3 beside the main stairs is a 3 m walkway
@@ -457,6 +469,11 @@ static func blocked_cells(type_id: String) -> Array:
 ## blocked_cells and the HALL_SHUT tiles: every hall tile nothing can drive or stand on (FullFloor13.hall_blocked), sorted the same way.
 static func closed_cells(type_id: String) -> Array:
 	return _blocked_cache.get("closed " + type_id, [])
+
+
+## B-353: true when the step from hall tile `a` to `b` leads from one bay into the next (BAY_EDGES).
+static func bay_edge(type_id: String, a: Vector2i, b: Vector2i) -> bool:
+	return a.x != b.x and mini(a.y, b.y) < 5 and mini(a.y, b.y) >= 0 and maxi(a.x, b.x) in BAY_EDGES.get(type_id, [])
 
 
 ## B-352: the aisle point a vehicle at `p` drives straight out to when it stands in the closed wash bay or right beside it, where an older save can have

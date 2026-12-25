@@ -1,0 +1,327 @@
+{
+  "unit": "cleaver",
+  "name": "Cleaver",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "cleaver_idle.png",
+      "hd": "cleaver_idle@2x.png",
+      "mask": "cleaver_idle_mask.png",
+      "mask_hd": "cleaver_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        54,
+        40
+      ],
+      "pivot": [
+        20,
+        29
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "skitter",
+      "kind": "move",
+      "file": "cleaver_skitter.png",
+      "hd": "cleaver_skitter@2x.png",
+      "mask": "cleaver_skitter_mask.png",
+      "mask_hd": "cleaver_skitter_mask@2x.png",
+      "frames": [
+        "skitter_0",
+        "skitter_1",
+        "skitter_2",
+        "skitter_3",
+        "skitter_4",
+        "skitter_5",
+        "skitter_6",
+        "skitter_7"
+      ],
+      "cell": [
+        57,
+        41
+      ],
+      "pivot": [
+        22,
+        29
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "set": "slash",
+      "kind": "attack",
+      "file": "cleaver_slash.png",
+      "hd": "cleaver_slash@2x.png",
+      "mask": "cleaver_slash_mask.png",
+      "mask_hd": "cleaver_slash_mask@2x.png",
+      "frames": [
+        "slash_0",
+        "slash_1",
+        "slash_2",
+        "slash_3",
+        "slash_4",
+        "slash_5"
+      ],
+      "cell": [
+        77,
+        54
+      ],
+      "pivot": [
+        35,
+        36
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "pry",
+      "kind": "attack",
+      "file": "cleaver_pry.png",
+      "hd": "cleaver_pry@2x.png",
+      "mask": "cleaver_pry_mask.png",
+      "mask_hd": "cleaver_pry_mask@2x.png",
+      "frames": [
+        "pry_0",
+        "pry_1",
+        "pry_2",
+        "pry_3",
+        "pry_4",
+        "pry_5"
+      ],
+      "cell": [
+        79,
+        48
+      ],
+      "pivot": [
+        36,
+        30
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "guard",
+      "kind": "defense",
+      "file": "cleaver_guard.png",
+      "hd": "cleaver_guard@2x.png",
+      "mask": "cleaver_guard_mask.png",
+      "mask_hd": "cleaver_guard_mask@2x.png",
+      "frames": [
+        "guard_0",
+        "guard_1",
+        "guard_2",
+        "guard_3"
+      ],
+      "cell": [
+        53,
+        38
+      ],
+      "pivot": [
+        19,
+        27
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "frenzy",
+      "kind": "signature",
+      "file": "cleaver_frenzy.png",
+      "hd": "cleaver_frenzy@2x.png",
+      "mask": "cleaver_frenzy_mask.png",
+      "mask_hd": "cleaver_frenzy_mask@2x.png",
+      "frames": [
+        "frenzy_0",
+        "frenzy_1",
+        "frenzy_2",
+        "frenzy_3",
+        "frenzy_4",
+        "frenzy_5"
+      ],
+      "cell": [
+        71,
+        53
+      ],
+      "pivot": [
+        31,
+        37
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "cleaver_death.png",
+      "hd": "cleaver_death@2x.png",
+      "mask": "cleaver_death_mask.png",
+      "mask_hd": "cleaver_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        64,
+        47
+      ],
+      "pivot": [
+        27,
+        32
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "cleaver_icon.png",
+  "contact": "cleaver_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/skitter.gif",
+      "sets": [
+        "skitter"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/slash.gif",
+      "sets": [
+        "slash"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/pry.gif",
+      "sets": [
+        "pry"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/guard.gif",
+      "sets": [
+        "guard"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/frenzy.gif",
+      "sets": [
+        "frenzy"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "skitter",
+        "slash",
+        "pry",
+        "guard",
+        "frenzy",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/slash_kill.gif",
+      "sets": [
+        "slash"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/pry_hit.gif",
+      "sets": [
+        "pry"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/a_apc.png + wrecks/a_apc_wreck.png (game source, g71 branch)",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "cleaver_concept.png",
+  "soldier": {
+    "file": "cleaver_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

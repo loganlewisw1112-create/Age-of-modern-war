@@ -1,0 +1,313 @@
+{
+  "contact": "viper_tactician_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_viper_tactician.gd",
+  "icon": "viper_tactician_icon.png",
+  "name": "Viper Tactician",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/carbine_burst.gif",
+      "sets": [
+        "carbine_burst"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/blade_strike.gif",
+      "sets": [
+        "blade_strike"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/grenade_lunge.gif",
+      "sets": [
+        "grenade_lunge"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/cover.gif",
+      "sets": [
+        "cover"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "carbine_burst",
+        "blade_strike",
+        "grenade_lunge",
+        "cover",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        120,
+        94
+      ],
+      "file": "viper_tactician_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "viper_tactician_idle@2x.png",
+      "hd_mask": "viper_tactician_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "viper_tactician_idle_mask.png",
+      "pivot": [
+        60,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        120,
+        94
+      ],
+      "file": "viper_tactician_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "viper_tactician_walk@2x.png",
+      "hd_mask": "viper_tactician_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "viper_tactician_walk_mask.png",
+      "pivot": [
+        60,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        120,
+        94
+      ],
+      "file": "viper_tactician_carbine_burst.png",
+      "fps": 10,
+      "frames": [
+        "carbine_burst_0",
+        "carbine_burst_1",
+        "carbine_burst_2",
+        "carbine_burst_3",
+        "carbine_burst_4",
+        "carbine_burst_5"
+      ],
+      "hd": "viper_tactician_carbine_burst@2x.png",
+      "hd_mask": "viper_tactician_carbine_burst@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "viper_tactician_carbine_burst_mask.png",
+      "pivot": [
+        60,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "carbine_burst"
+    },
+    {
+      "cell": [
+        120,
+        94
+      ],
+      "file": "viper_tactician_blade_strike.png",
+      "fps": 10,
+      "frames": [
+        "blade_strike_0",
+        "blade_strike_1",
+        "blade_strike_2",
+        "blade_strike_3",
+        "blade_strike_4",
+        "blade_strike_5"
+      ],
+      "hd": "viper_tactician_blade_strike@2x.png",
+      "hd_mask": "viper_tactician_blade_strike@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "viper_tactician_blade_strike_mask.png",
+      "pivot": [
+        60,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "blade_strike"
+    },
+    {
+      "cell": [
+        120,
+        94
+      ],
+      "file": "viper_tactician_grenade_lunge.png",
+      "fps": 9,
+      "frames": [
+        "grenade_lunge_0",
+        "grenade_lunge_1",
+        "grenade_lunge_2",
+        "grenade_lunge_3",
+        "grenade_lunge_4",
+        "grenade_lunge_5",
+        "grenade_lunge_6",
+        "grenade_lunge_7"
+      ],
+      "hd": "viper_tactician_grenade_lunge@2x.png",
+      "hd_mask": "viper_tactician_grenade_lunge@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "viper_tactician_grenade_lunge_mask.png",
+      "pivot": [
+        60,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "grenade_lunge"
+    },
+    {
+      "cell": [
+        120,
+        94
+      ],
+      "file": "viper_tactician_cover.png",
+      "fps": 8,
+      "frames": [
+        "cover_0",
+        "cover_1",
+        "cover_2",
+        "cover_3"
+      ],
+      "hd": "viper_tactician_cover@2x.png",
+      "hd_mask": "viper_tactician_cover@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "viper_tactician_cover_mask.png",
+      "pivot": [
+        60,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "cover"
+    },
+    {
+      "cell": [
+        120,
+        94
+      ],
+      "file": "viper_tactician_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "viper_tactician_death@2x.png",
+      "hd_mask": "viper_tactician_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "viper_tactician_death_mask.png",
+      "pivot": [
+        60,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 3.0,
+  "unit": "viper_tactician",
+  "version": "v2"
+}

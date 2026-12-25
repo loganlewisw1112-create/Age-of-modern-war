@@ -1,0 +1,6 @@
+{"agent":"reva42","commit":"33e1fe52e","verdict":"ACCEPT outside B-341..B-343","review":"RUN/reviews/s2/S2-last-code-review-2.md",
+"done":["plan table","changed tests","B-324..B-336 red runs","six files","goods hold/stop/cancel, cancelled departures, floor off, save in a wait","timing comparison"],
+"left":["vehicle load/unload interrupted by an order","test_hd_build13 test_c on an idle machine","rest of the full suite"],
+"files_touched":["reviews/s2/S2-last-code-review-2.md","handoff/reva42.json","evidence/s2/reva42-*"],
+"evidence":["evidence/s2/reva42-*"],
+"next_step":"In a scratch copy of 33e1fe52e (copy .godot/*.cfg, uid_cache.bin and .godot/imported from the worktree, do not --import) copy evidence/s2/reva42-probe-load.gd.txt to tests/test_rv42.gd and run --only=test_rv42::test_rv with an own APPDATA; every RV line must show bad '' and errors []. Then run test_hd_build13 on an idle machine."}

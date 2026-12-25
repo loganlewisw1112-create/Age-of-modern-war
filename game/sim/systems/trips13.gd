@@ -15,6 +15,7 @@ const Content13 = preload("res://sim/systems/content13.gd")
 const Transport = preload("res://sim/systems/transport.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const Food12 = preload("res://sim/systems/food12.gd")
+const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 
 const KEY := "network13"
 const RECHECK_TICKS := 20
@@ -1549,14 +1550,8 @@ static func _replan_plain(w: SimWorld, floor: Dictionary, unit: Dictionary, orde
 	for p in _hull_nodes(unit, still, true):
 		if Floor11._enter(g, Vector2i(floori(p.x), floori(p.y)), true):
 			nodes.append(p)
-	var legs := {}
 	var start := _own_room(_hull_room([from], still, unit))
-	var found := _search(nodes, legs, g, lk, still, unit, side, _hull_room([from] + path, still, unit), true, start)
-	if float(found.best) < start:
-		var turns := _detour_nodes(g, lk, from, target, still, unit)
-		if not turns.is_empty():
-			nodes.append_array(turns)
-			found = _search(nodes, legs, g, lk, still, unit, side, float(found.best), true, start)
+	var found := _find_way(nodes, g, lk, still, unit, side, _hull_room([from] + path, still, unit), true, start)
 	if float(found.best) < start or (found.way as Array).is_empty():
 		return false
 	var pts: Array = []
@@ -1594,6 +1589,9 @@ static func _touches_ahead(still: Array, unit: Dictionary, order: Dictionary, le
 	return not _step_blocker(still, unit, order, left).is_empty()
 
 
+const CORNER_LOOK := 0.002   # B-354 (dbg56): tiles past a corner always measured: a step that ends a hair behind one turns the vehicle (Floor11._walk), and _hull_room takes the old facing for so short a leg
+
+
 ## B-255 (A58.moving): the hull of `hulls` that the way of `unit` along `order.path`, as far as `left` tiles, touches more than its own pose
 ## touches that same hull (each hull on its own: an overlap with one never lets the carrier into another); the one it comes nearest, or {}.
 static func _step_blocker(hulls: Array, unit: Dictionary, order: Dictionary, left: float) -> Dictionary:
@@ -1602,7 +1600,7 @@ static func _step_blocker(hulls: Array, unit: Dictionary, order: Dictionary, lef
 	for p in order.path:
 		var d := at.distance_to(p)
 		if d >= left:
-			pts.append(at.move_toward(p, left))
+			pts.append(at.move_toward(p, maxf(left, CORNER_LOOK)))
 			break
 		pts.append(p)
 		left -= d
@@ -1894,7 +1892,27 @@ static func rides_on(w: SimWorld, entrance: Dictionary, id: int, to: int) -> boo
 	if unit.is_empty() or not Floor11.is_vehicle(entrance, unit) or not _lands_clear(w, unit):
 		return false
 	var order: Dictionary = unit.get("uorder", {})
-	return order.has("floor_id") and int(order.floor_id) != to and Floor11.floor_index(entrance, int(order.floor_id)) >= 0
+	return order.has("floor_id") and int(order.floor_id) != to and Floor11.floor_index(entrance, int(order.floor_id)) >= 0 \
+		and U.sector_operational(U._floor(entrance, int(order.floor_id)))   # B-354: a lost floor would keep the cabin: it waits for the lift outside
+
+
+## B-354: those of the riders `ids` the cabin stopped at floor `to` can take to the floor they are ordered to instead: that floor works and has room for
+## them (the floor they boarded on still counts them). A vehicle ordered back while it rode, with its landing covered, stayed in the cabin for ever.
+static func takes_along(w: SimWorld, entrance: Dictionary, ids: Array, to: int) -> Array:
+	var out: Array = []
+	var taken := {}
+	for id in ids:
+		var unit := Floor11.find_unit(entrance, int(id))
+		var dest := U._floor(entrance, int((unit.get("uorder", {}) as Dictionary).get("floor_id", -1)))
+		if dest.is_empty() or int(dest.id) == to or not U.sector_operational(dest):
+			continue
+		if Floor11.is_vehicle(entrance, unit) and int(Floor11.floor_of(entrance, unit).get("id", -1)) != int(dest.id) and not SimWorld.Network13.passing_to(w, unit, dest):
+			var n := int(taken.get(int(dest.id), 0)) + _bays(unit)
+			if Floor11.vehicle_capacity(dest) - U.bays_used(dest) - Floor11.reserved_bays(dest) < n:
+				continue
+			taken[int(dest.id)] = n
+		out.append(int(id))
+	return out
 
 
 static func _waits_lift(reason: String) -> bool:
@@ -2677,10 +2695,10 @@ const ASKED_MAX := 64   # answers one asker keeps
 static func _hull_way_run(w: SimWorld, floor: Dictionary, unit: Dictionary, from: Vector2, target: Vector2, end: int, still: Array) -> Dictionary:
 	var path: Array = _clear_way(w, floor, unit, from, target, end, false).path
 	var own := _own_room(_hull_room([from], still, unit))
-	var plain := _hull_room([from] + Floor11.find_path(floor, from, target, true), still, unit) >= own
+	var plain := _hull_room([from] + floor_way(floor, unit, from, target), still, unit) >= own
 	var out := {"path": path, "search": not path.is_empty() and not plain, "blocked": false}   # s2-dbg44: a B-070 way past a hull the floor's own touches is given too
 	if (not plain) if path.is_empty() else _hull_room([from] + path, still, unit) < own:
-		var way := _clear_way(w, floor, unit, from, target, end, true)
+		var way := _clear_way(w, floor, unit, from, target, end, true, {"laned13": true})   # B-353: the lanes were tried just now
 		out = {"path": way.path, "search": not (way.path as Array).is_empty(), "blocked": bool(way.blocked)}
 	return out
 
@@ -2706,7 +2724,7 @@ static func _way_blocker(w: SimWorld, floor: Dictionary, unit: Dictionary, from:
 			if not trip.has(SHUT) or (trip[SHUT] as Dictionary).size() >= 6:
 				trip[SHUT] = {}
 			trip[SHUT][key] = sig
-	return _nearest_hull(still, [from] + Floor11.find_path(floor, from, target, true), unit)
+	return _nearest_hull(still, [from] + floor_way(floor, unit, from, target), unit)
 
 
 const SHUT := "shut13"   # trip key: {look: signature of the layout it was blocked in}
@@ -3970,11 +3988,13 @@ static func _clear_way_run(w: SimWorld, floor: Dictionary, unit: Dictionary, fro
 		var free := _escape(floor, unit, still)
 		if not free.is_empty():
 			return _escape_way(w, floor, unit, free, target, end)
-	var plain := Floor11.find_path(floor, from, target, true)
+	var g := Floor11._grid(floor)
+	var plain := floor_way(floor, unit, from, target)
 	var room := _room_of([from] + plain, still, unit, obb)
 	if room >= ROOM_GAP or plain.is_empty():
 		return out
-	var g := Floor11._grid(floor)
+	if not obb and FloorTypes13.HALL_SOLIDS.has(g.get("hall13", "")) and _hull_room([from] + plain, still, unit, ROOM_GAP) >= ROOM_GAP:
+		return out   # B-353: circles send a vehicle off a straight way that is clear, in between the crane's legs
 	var lk := Floor11.locked(floor)
 	var sig := _block_sig(g, lk, still, unit, from, target, end)
 	if obb and not prior.is_empty() and prior == sig:   # B-238: nothing the search reads has changed since it found no way
@@ -3983,14 +4003,8 @@ static func _clear_way_run(w: SimWorld, floor: Dictionary, unit: Dictionary, fro
 		return out
 	var side := 0.5 * float(_bays(unit)) + 0.1   # the hull's half width and a margin: how far inside a door end its centre crosses the wall
 	var nodes := _drive_nodes(w, floor, g, unit, from, end, target, still, side, obb)
-	var legs := {}   # B-238: the rooms of the legs, shared by both searches (keyed by the two points, not by node indices)
 	var start := _own_room(_room_of([from], still, unit, obb))
-	var found := _search(nodes, legs, g, lk, still, unit, side, room, obb, start if obb else -INF)
-	if obb and float(found.best) < start:   # B-237: none near the parked hulls; the long way round the floor, past them
-		var turns := _detour_nodes(g, lk, from, target, still, unit)
-		if not turns.is_empty():   # B-238: no turn, no new node and leg: the first answer stands
-			nodes.append_array(turns)
-			found = _search(nodes, legs, g, lk, still, unit, side, room, obb, start)
+	var found := _find_way(nodes, g, lk, still, unit, side, room, obb, start, not memo.has("laned13"))
 	var pts: Array = []
 	for i in (found.way as Array).slice(1):
 		pts.append(nodes[i])
@@ -4000,6 +4014,117 @@ static func _clear_way_run(w: SimWorld, floor: Dictionary, unit: Dictionary, fro
 		out.blocked = true
 		memo.block_sig = sig
 	return out
+
+
+## The way of _search over `nodes` (the start, the target, the points near the parked hulls; the points tried after them are added to it), shared by
+## _clear_way_run and _replan_plain. B-353: on a floor with drawn solids (HALL_SOLIDS) first the lanes of its aisle, off every solid and keeping ROOM_GAP; where
+## no lane does (a vehicle stands across them, or in the bay asked for) the points near the hulls, then those with the lanes' if that way enters a solid. With
+## no way off the solids that one stands: nobody is shut in.
+static func _find_way(nodes: Array, g: Dictionary, lk: bool, still: Array, unit: Dictionary, side: float, room: float, obb: bool, start: float,
+		by_lanes := true) -> Dictionary:
+	if by_lanes and FloorTypes13.HALL_SOLIDS.has(g.get("hall13", "")):
+		var g2 := _with_solids(g, unit, nodes[0])
+		var lanes: Array = [nodes[0], nodes[1]] + _lane_nodes(g, unit)
+		var way := _lane_way(lanes, g2, lk, still, unit, side)
+		if not way.is_empty():
+			nodes.assign(lanes)
+			return {"way": way, "best": ROOM_GAP}
+		if not obb:
+			return {"way": [], "best": room}   # by hulls next (_hull_way_run): by circles nothing in front of the bays has room
+	var legs := {}   # B-238: the rooms of the legs, shared by both searches (keyed by the two points, not by node indices)
+	var found := _search(nodes, legs, g, lk, still, unit, side, room, obb, start if obb else -INF)
+	if obb and float(found.best) < start:   # B-237: none near the parked hulls; the long way round the floor, past them
+		var turns := _detour_nodes(g, lk, nodes[0], nodes[1], still, unit)
+		if not turns.is_empty():   # B-238: no turn, no new node and leg: the first answer stands
+			nodes.append_array(turns)
+			found = _search(nodes, legs, g, lk, still, unit, side, room, obb, start)
+	var g3 := _with_solids(g, unit, nodes[0]) if obb else {}
+	var on: Array = found.way
+	if range(1, on.size()).any(func(i): return _meets_solid(g3.get("solids13", []), unit, nodes[on[i - 1]], nodes[on[i]])):
+		nodes.append_array(_lane_nodes(g, unit))
+		var clear := _shortest_way(nodes, legs, g3, lk, still, unit, side, start, true, true, _node_caps(nodes, still, unit, true), start,
+			_cut_boxes(still, unit, start), _in_boxes(nodes, still))
+		if not clear.is_empty():
+			return {"way": clear, "best": start}
+	return found
+
+
+## B-353: the shortest way over the aisle's lanes (node indices) that enters no solid of `g` and keeps ROOM_GAP from `still`, or [].
+## One that stands nearer than that to a parked hull, or drives to a spot that is, need only touch none.
+static func _lane_way(lanes: Array, g: Dictionary, lk: bool, still: Array, unit: Dictionary, side: float) -> Array:
+	var caps := _node_caps(lanes, still, unit, true)
+	var pose := _hull_room([lanes[0]], still, unit)
+	var need := ROOM_GAP if minf(pose, caps[1]) >= ROOM_GAP else _own_room(pose)
+	return _shortest_way(lanes, {}, g, lk, still, unit, side, need, true, true, caps, need, _cut_boxes(still, unit, need), _in_boxes(lanes, still))
+
+
+## B-353: the floor's own way for the vehicle `unit` (Floor11.find_path, which knows no hull). On a hall with drawn solids, where that way leads its hull into
+## one (a long borer turning beside the hall wall in front of bay 4), the way by the aisle's lanes instead, if there is one. With `w` (a drive that sets off)
+## also where it comes nearer than ROOM_GAP to a parked vehicle: seen only at its nose, there is no room left to turn away between the solids.
+static func floor_way(floor: Dictionary, unit: Dictionary, from: Vector2, to: Vector2, w: SimWorld = null) -> Array:
+	var path := Floor11.find_path(floor, from, to, true)
+	if path.is_empty() or not FloorTypes13.HALL_SOLIDS.has(Floor11._full_type(floor)):
+		return path
+	var g := _with_solids(Floor11._grid(floor), unit, from)
+	var pts := [from] + path
+	var still := _still(floor, unit, w) if w != null else []
+	var touches := range(1, pts.size()).any(func(i): return _meets_solid(g.solids13, unit, pts[i - 1], pts[i]))
+	if not touches and _hull_room(pts, still, unit, ROOM_GAP) >= ROOM_GAP:
+		return path
+	var lanes: Array = [from, path.back()] + _lane_nodes(g, unit)
+	var way := _lane_way(lanes, g, Floor11.locked(floor), still, unit, 0.5 * float(_bays(unit)) + 0.1)
+	if way.is_empty() and touches and not still.is_empty():   # a parked vehicle shuts every lane (it stands in the bay asked for): at least past the solids
+		way = _lane_way(lanes, g, Floor11.locked(floor), [], unit, 0.5 * float(_bays(unit)) + 0.1)
+	return path if way.is_empty() else way.slice(1).map(func(i): return lanes[i])
+
+
+## B-353: the grid `g` for a search that keeps off the drawn solids (_leg_room; meets13: its answers).
+static func _with_solids(g: Dictionary, unit: Dictionary, from: Vector2) -> Dictionary:
+	var out := g.duplicate()
+	out.merge({"solids13": _solids(g, unit, from), "meets13": {}})
+	return out
+
+
+## B-353: the drawn solids of the hall as [middle, half size] in tiles, without those `unit` stands in at `from` (an older save): it may drive out of them.
+static func _solids(g: Dictionary, unit: Dictionary, from: Vector2) -> Array:
+	var out: Array = []
+	for r in FloorTypes13.HALL_SOLIDS.get(String(g.get("hall13", "")), []):
+		var half := Vector2(r[2], r[3]) * 0.5
+		var mid := Vector2(r[0], r[1]) + half
+		if _box_gap(from, _pose_face(unit, from), _hull_half(unit), mid, 0.0, half) >= -SOLID_SLACK:
+			out.append([mid, half])
+	return out
+
+
+const SOLID_SLACK := 0.06   # B-353: tiles a hull may reach into a drawn solid (half a crane leg): the floor's own lane at y 5.5 runs that close to the legs
+
+
+## B-353: true when the hull of `unit` driving straight from `a` to `b`, nose first, enters one of `solids`: what it sweeps is one box.
+static func _meets_solid(solids: Array, unit: Dictionary, a: Vector2, b: Vector2) -> bool:
+	var half := _hull_half(unit) + Vector2(0.5 * a.distance_to(b), 0.0)
+	var face := (b - a).angle() if a.distance_to(b) > 0.001 else _pose_face(unit, a)
+	var mid := (a + b) * 0.5
+	var ux := Vector2.from_angle(face).abs()
+	var reach := Vector2(ux.x * half.x + ux.y * half.y, ux.y * half.x + ux.x * half.y) - Vector2.ONE * SOLID_SLACK   # half the upright box round it
+	for s in solids:
+		var d: Vector2 = (s[0] - mid).abs() - s[1] - reach
+		if d.x < 0.0 and d.y < 0.0 and _box_gap(mid, face, half, s[0], 0.0, s[1]) < -SOLID_SLACK:
+			return true
+	return false
+
+
+## B-353: the points of the drive aisle in front of the lift and of each bay, on each of its lanes, that a vehicle may stand on; for `unit` too long to turn
+## there beside the hall wall also the points it swings by.
+static func _lane_nodes(g: Dictionary, unit: Dictionary) -> Array:
+	var type: Dictionary = FloorTypes13.TYPES[g.hall13]
+	var out: Array = []
+	for at in [type.landing] + type.bays:
+		for y in FloorTypes13.AISLE_ROWS[g.hall13]:
+			out.append(Vector2(at.x, y))
+		var away := float(at.x - half_len(unit) < 0.0) - float(at.x + half_len(unit) > Floor11.W)
+		for s in FloorTypes13.AISLE_SWING if away != 0.0 else []:
+			out.append(Vector2(at.x + away * s.x, s.y))
+	return out.filter(func(p): return Floor11._enter(g, Vector2i(floori(p.x), floori(p.y)), true))
 
 
 ## B-243 (A58): a carrier whose pose a still hull overlaps came there by no step of its own (a vehicle driven or set onto it). It gets free by
@@ -4083,7 +4208,7 @@ static func _escape_way(w: SimWorld, floor: Dictionary, unit: Dictionary, free: 
 	var on := _clear_way_run(w, floor, ghost, free.at, target, end, true, [], {})
 	if bool(on.blocked):
 		return {"path": [], "blocked": true, "escape": free.at}
-	var rest: Array = on.path if not (on.path as Array).is_empty() else Floor11.find_path(floor, free.at, target, true)
+	var rest: Array = on.path if not (on.path as Array).is_empty() else floor_way(floor, ghost, free.at, target)
 	return {"path": [free.at] + rest, "blocked": false}
 
 
@@ -4370,6 +4495,11 @@ static func _leg_room(nodes: Array, legs: Dictionary, i: int, j: int, g: Diction
 		if obb and room < need and room >= stop:
 			return room
 		legs[key] = room
+	if g.has("solids13") and float(legs[key]) >= stop:   # B-353: asked last, once a leg
+		if not g.meets13.has(key):
+			g.meets13[key] = _meets_solid(g.solids13, unit, a, b)
+		if g.meets13[key]:
+			return -INF
 	return float(legs[key])
 
 

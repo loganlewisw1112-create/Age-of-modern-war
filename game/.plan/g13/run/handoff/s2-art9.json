@@ -1,0 +1,30 @@
+{
+ "agent": "s2-art9",
+ "running": "tmp/s2-dbg13/redo.sh restarted by s2-art9 at 23:53:53 (nohup, 2 Godot): workshop dig hall + rooms 0-127 -> evidence/s2/dbg13-loops/frames, then chk.sh (parse + both audits), then post.sh (dbg13 parse/seams/screen/unchanged/fresh logs, 8 GIFs, sheets, lessons). DONE FILE: RUN/tmp/s2-dbg13/REDONE. The last run took 23:27:47 -> 23:52 (about 25 min). Output: RUN/tmp/s2-art9/redo.out",
+ "checks_read_previous_redo (logs 23:50, newer than the 23:27:23 generator edit; now superseded by the s2-art9 edit at ~23:53)": [
+  "dbg13-parse.log: PARSE ... OK for g13_stage_storage, g13_floor_storage_stage, g13_stage_workshop, g13_floor_workshop_stage",
+  "dbg13-seams-storage.log VIOLATIONS: 0; dbg13-seams-workshop.log VIOLATIONS: 0",
+  "dbg13-screen-storage.log: SCREEN OVERLAPS (duct x vehicle): 0 / (static gate part x duct, dig views): 0   3D OVERLAPS: 0 / DUCT ENDS UNCONNECTED: 0 of 4608 checked",
+  "dbg13-screen-workshop.log: same zeros, DUCT ENDS UNCONNECTED: 0 of 3072 checked",
+  "dbg13-unchanged.log: differing pixels: 0 for floor_storage, floor_storage_rooms, floor_workshop, floor_workshop_rooms sheets",
+  "dbg13-fresh.log: differing pixels: 0 for storage fit1_hall f32 and fit2_rooms f32",
+  "dbg13-verify.log (23:24): STAGE_VERIFY_RESULT checked=64 no_accepted=0 differ_px=0",
+  "gif.out: 8 GIFs written rc=0; compose.out sheets (1800,4106) (1800,3104), LESSONS 13"
+ ],
+ "freshness_argument": "unch renders (23:03-23:21) and dbg13-verify (23:24) predate the workshop stage edits but stay valid: grep shows the base floors (g13_air_floors.gd loads g13_floor_<name>.gd) and storage stage scripts never load g13_floor_workshop_stage.gd; verify is storage-only. The bench code is in _hall_dig (dig views only), so fit renders are unaffected.",
+ "crops_seen": [
+  "tmp/s2-art9/bench3x.png (3x, dig hall + rooms f60, box 900,730,1110,860, previous redo): red cabinet visible with green drawer label; bench has a timber top, legs, shelf, blue vice, red tool tray; BUT the bench's east end still ran into the cabin's west wall on screen (0.6 tile world gap hidden by the nearer cabin) = B-165 defect still present",
+  "tmp/s2-art9/bench_test3x.png (3x, test render f60 dig hall after the fix, box 860,700,1110,860): clear floor gap between the bench's east end and the cabin; both end legs and shelf visible; cabinet visible west of the bench; nothing through anything"
+ ],
+ "fix_made": "tools/art/g13_floor_workshop_stage.gd lines 369-380 (_small_module): bench legs/shelf/top/vice/tool tray/spanner and red cabinet shifted -0.45 tile in x (bench top now 14.85-15.95, cabinet 14.25-14.65; gap to cabin x0 17.0 is 1.05 tile); comment updated. Backup: RUN/tmp/s2-art9/g13_floor_workshop_stage.gd.bak",
+ "next_step": [
+  "1 wait for RUN/tmp/s2-dbg13/REDONE (start a heartbeat first)",
+  "2 re-read all dbg13 logs as above; they must be newer than the g13_floor_workshop_stage.gd mtime (~23:53) and show the same zeros",
+  "3 3x crop dig hall + rooms f60 box 860,700,1110,860 (tmp/s2-art9/c.py pattern) to confirm the gap in both views",
+  "4 still NOT VIEWED: booth panel + fitter in workshop fit_rooms f24 (approx x 540-600 y 240-360, 3x; frames unchanged, in evidence/s2/dbg13-loops/frames, names use %02d e.g. f24); tip f124,f125,f126,f127,f0,f1,f2,f3,f4,f6 in workshop dig hall at 1x (tmp/s2-dbg13/tipcrop.py with BOX or a fixed box)",
+  "5 write RUN/evidence/s2/dbg13-final.md (check lines, crops, the s2-art9 bench move, NOT VERIFIED: no photo of a fork-mounted skip dumping; no in-game run)",
+  "6 BUGS.md B-164..B-167 last column OPEN -> FIXED (s2-dbg13, s2-art9) only",
+  "7 post done B-164"
+ ],
+ "budget_at_handoff": {"calls_used": 29, "tokens_used_est": 284000}
+}

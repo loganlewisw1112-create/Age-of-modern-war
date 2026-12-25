@@ -292,6 +292,8 @@ static func find_path(floor: Dictionary, from: Vector2, to: Vector2, vehicle := 
 			var n: Vector2i = c + d
 			if prev.has(n) or not _enter(g, n, vehicle):
 				continue
+			if vehicle and g.has("hall13") and SimWorld.FullFloor13.FloorTypes13.bay_edge(g.hall13, c, n):
+				continue   # B-353
 			if d.x != 0 and d.y != 0:
 				var a := c + Vector2i(d.x, 0)
 				var b := c + Vector2i(0, d.y)
@@ -874,7 +876,7 @@ static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: 
 			return
 		var route := String(link.kind)
 		if order.phase != "exit" or String(order.get("route", "")) != route or order.get("exit_pos") != link.pos:
-			order.path = find_path(floor, unit.ufp, link.pos, vehicle)
+			order.path = SimWorld.Network13.Trips13.floor_way(floor, unit, unit.ufp, link.pos, w) if vehicle else find_path(floor, unit.ufp, link.pos)
 			order.route = route
 			order.exit_pos = link.pos
 			order.phase = "exit"
@@ -894,7 +896,7 @@ static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: 
 				U._track(w, entrance)
 		return
 	if order.phase != "final":
-		order.path = find_path(floor, unit.ufp, order.target, vehicle)
+		order.path = SimWorld.Network13.Trips13.floor_way(floor, unit, unit.ufp, order.target, w) if vehicle else find_path(floor, unit.ufp, order.target)
 		order.phase = "final"
 		if (order.path as Array).is_empty():
 			unit.erase("uorder")   # no route: hold at the last safe position
@@ -994,6 +996,9 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			queue.pop_front()
 			return
 		if not U.sector_operational(dest):
+			if w.sys_state.has("network13"):   # B-354 (G13): those for another floor go first meanwhile
+				queue.erase(first)
+				queue.append(first)
 			return   # the destination sector is lost: hold until it is restored
 		var free := vehicle_capacity(dest) - U.bays_used(dest) - reserved_bays(dest)
 		var net13 := w.sys_state.has("network13")   # G13 lane rule: a vehicle passing through to its portal or reserved bay
@@ -1043,6 +1048,10 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 		return
 	var dest := U._floor(entrance, int(t.to))
 	if not dest.is_empty() and not U.sector_operational(dest):
+		var away: Array = SimWorld.Network13.Trips13.takes_along(w, entrance, t.unit_ids, int(t.to)) if powered and w.sys_state.has("network13") else []
+		if not away.is_empty():   # B-354 (G13): one ordered elsewhere meanwhile rides there, the others along
+			t.erase("reserve")
+			_take_on(w, entrance, t, int(away.min()))
 		return   # hold at the landing until the sector is restored
 	var net13 := w.sys_state.has("network13")   # B-219/B-235 (A58): a G13 carrier steps off clear of parked hulls and of its cabin's
 	var landed := int(t.to)
@@ -1056,6 +1065,12 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			else:
 				landing.append(int(id))
 		spots = SimWorld.Network13.Trips13.lift_spots(w, entrance, dest, landing)
+		var shut: Array = landing.filter(func(i): return spots.get(i) == Vector2.INF)
+		var away: Array = SimWorld.Network13.Trips13.takes_along(w, entrance, shut, int(t.to)) if not bool(t.get("reserve", false)) else []
+		if away.size() == shut.size():   # B-354: so does any other vehicle ordered elsewhere that finds no clear spot here, when nobody aboard waits for one
+			for id in away:
+				SimWorld.Network13.Trips13._note_lift_block(w, dest, find_unit(entrance, id), [], false)
+				onward.append(id)
 	var held: Array = []
 	var blocked: Array = []   # held for want of a clear spot here
 	var stranded := 0
@@ -1102,13 +1117,7 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 		t.unit_ids = held
 		if not onward.is_empty() and blocked.is_empty():   # B-278: the cabin takes the first re-ordered carrier (ascending id) to its floor,
 			# everyone held riding along; never while a rider bound here waits for this landing (no ping-pong between two held floors)
-			var next := int(find_unit(entrance, int(onward.min())).uorder.floor_id)
-			var hops := maxi(1, absi(floor_index(entrance, next) - floor_index(entrance, int(t.to))))
-			t.from = int(t.to)
-			t.to = next
-			t.ticks = TRANSFER_TICKS * hops
-			t.total = TRANSFER_TICKS * hops
-			U._track(w, entrance)
+			_take_on(w, entrance, t, int(onward.min()))
 		if count == 0:
 			return
 	else:
@@ -1118,6 +1127,17 @@ static func _tick_transfer(w: SimWorld, entrance: Dictionary) -> void:
 			"count": count, "stranded": stranded})
 	else:
 		w.emit("UnderstrikeLiftTransfer", {"building_id": entrance.id, "floor_id": landed, "count": count})
+
+
+## B-278 (G13): the cabin `t` at a landing sets off for the floor unit `id` aboard is ordered to.
+static func _take_on(w: SimWorld, entrance: Dictionary, t: Dictionary, id: int) -> void:
+	var next := int(find_unit(entrance, id).uorder.floor_id)
+	var hops := maxi(1, absi(floor_index(entrance, next) - floor_index(entrance, int(t.to))))
+	t.from = int(t.to)
+	t.to = next
+	t.ticks = TRANSFER_TICKS * hops
+	t.total = TRANSFER_TICKS * hops
+	U._track(w, entrance)
 
 
 ## Power failed with the cabin between floors: its emergency reserve carries it to the nearest landing it can unload

@@ -1,0 +1,313 @@
+{
+  "contact": "viper_heavy_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_viper_heavy.gd",
+  "icon": "viper_heavy_icon.png",
+  "name": "Viper Heavy",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/rotary_plasma.gif",
+      "sets": [
+        "rotary_plasma"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/glaive_strike.gif",
+      "sets": [
+        "glaive_strike"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/missile_pod.gif",
+      "sets": [
+        "missile_pod"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/brace.gif",
+      "sets": [
+        "brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "rotary_plasma",
+        "glaive_strike",
+        "missile_pod",
+        "brace",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        152,
+        116
+      ],
+      "file": "viper_heavy_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "viper_heavy_idle@2x.png",
+      "hd_mask": "viper_heavy_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "viper_heavy_idle_mask.png",
+      "pivot": [
+        76,
+        82
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        152,
+        116
+      ],
+      "file": "viper_heavy_walk.png",
+      "fps": 9,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "viper_heavy_walk@2x.png",
+      "hd_mask": "viper_heavy_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "viper_heavy_walk_mask.png",
+      "pivot": [
+        76,
+        82
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        152,
+        116
+      ],
+      "file": "viper_heavy_rotary_plasma.png",
+      "fps": 10,
+      "frames": [
+        "rotary_plasma_0",
+        "rotary_plasma_1",
+        "rotary_plasma_2",
+        "rotary_plasma_3",
+        "rotary_plasma_4",
+        "rotary_plasma_5"
+      ],
+      "hd": "viper_heavy_rotary_plasma@2x.png",
+      "hd_mask": "viper_heavy_rotary_plasma@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "viper_heavy_rotary_plasma_mask.png",
+      "pivot": [
+        76,
+        82
+      ],
+      "root_motion_m": [],
+      "set": "rotary_plasma"
+    },
+    {
+      "cell": [
+        152,
+        116
+      ],
+      "file": "viper_heavy_glaive_strike.png",
+      "fps": 10,
+      "frames": [
+        "glaive_strike_0",
+        "glaive_strike_1",
+        "glaive_strike_2",
+        "glaive_strike_3",
+        "glaive_strike_4",
+        "glaive_strike_5"
+      ],
+      "hd": "viper_heavy_glaive_strike@2x.png",
+      "hd_mask": "viper_heavy_glaive_strike@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "viper_heavy_glaive_strike_mask.png",
+      "pivot": [
+        76,
+        82
+      ],
+      "root_motion_m": [],
+      "set": "glaive_strike"
+    },
+    {
+      "cell": [
+        152,
+        116
+      ],
+      "file": "viper_heavy_missile_pod.png",
+      "fps": 9,
+      "frames": [
+        "missile_pod_0",
+        "missile_pod_1",
+        "missile_pod_2",
+        "missile_pod_3",
+        "missile_pod_4",
+        "missile_pod_5",
+        "missile_pod_6",
+        "missile_pod_7"
+      ],
+      "hd": "viper_heavy_missile_pod@2x.png",
+      "hd_mask": "viper_heavy_missile_pod@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "viper_heavy_missile_pod_mask.png",
+      "pivot": [
+        76,
+        82
+      ],
+      "root_motion_m": [],
+      "set": "missile_pod"
+    },
+    {
+      "cell": [
+        152,
+        116
+      ],
+      "file": "viper_heavy_brace.png",
+      "fps": 8,
+      "frames": [
+        "brace_0",
+        "brace_1",
+        "brace_2",
+        "brace_3"
+      ],
+      "hd": "viper_heavy_brace@2x.png",
+      "hd_mask": "viper_heavy_brace@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "viper_heavy_brace_mask.png",
+      "pivot": [
+        76,
+        82
+      ],
+      "root_motion_m": [],
+      "set": "brace"
+    },
+    {
+      "cell": [
+        152,
+        116
+      ],
+      "file": "viper_heavy_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "viper_heavy_death@2x.png",
+      "hd_mask": "viper_heavy_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "viper_heavy_death_mask.png",
+      "pivot": [
+        76,
+        82
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 3.1,
+  "unit": "viper_heavy",
+  "version": "v2"
+}

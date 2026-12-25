@@ -1,0 +1,19 @@
+{
+ "agent": "s3-art1", "tree": "G13_Dev/wt3/game",
+ "done": [
+  "water: research, floor, 3x machines, work cycles, 6 states+3 build stages sheets, WRITEUP.md; sheets match current scripts; looked at floor v1, machines v1, cycle v2 (good), states v1",
+  "medicine: research, floor, machines, cycle, states sheets, WRITEUP.md; sheets on disk match the current script but the LAST render (with utilities and lower booth roof) was NOT looked at; only v1 floor and machines were viewed",
+  "hydro: research, floor, machines, cycle, states sheets, WRITEUP.md; floor and cycle of v2 viewed",
+  "docs/g13/life/RESEARCH.md"
+ ],
+ "left": [
+  "re-render hydro: tools/art/g13_life_hydro.gd has a last edit (front row starts x 8.4, darker trays, bigger plugs, harvester crop) NOT in the sheets on disk; parse check passed",
+  "scale_compare.png not made: run g13_life_sheets.gd -- --compare (after hydro re-render)",
+  "view medicine cycle and states (never viewed), medicine floor/machines v2, water floor/machines/states v2, hydro machines and states (never viewed)",
+  "art director judgement; no art is approved"
+ ],
+ "run": "cd wt3/game; APPDATA=<RUN/tmp/s3-art1/appdata>; Godot --headless --path . -s tools/art/g13_life_sheets.gd -- --module=water|medicine|hydro [--quick] ; full module about 3 min; parse check first: -s RUN/tmp/s3-art1/chk.gd (a parse error otherwise hangs until timeout)",
+ "files_touched": ["tools/art/g13_life_kit.gd","tools/art/g13_life_water.gd","tools/art/g13_life_medicine.gd","tools/art/g13_life_hydro.gd","tools/art/g13_life_sheets.gd","docs/g13/life/"],
+ "evidence": ["docs/g13/life/water/", "docs/g13/life/medicine/", "docs/g13/life/hydro/", "RUN/tmp/s3-art1/ref/ (16 reference photos)"],
+ "next_step": "add --module=hydro render, then --compare, then view the unviewed sheets"
+}

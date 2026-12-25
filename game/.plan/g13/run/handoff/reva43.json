@@ -1,0 +1,3 @@
+{"agent":"reva43","base":"ce66df370","verdict":"REJECT","done":["sim, test and view diff read","50 fuzz cases","40 hall cases","68 plain-move runs","review written"],
+"left":["test fix.js option 1 in a copy: node fix.js <copy>/sim/systems/jam13.gd 1; bash tests/run.sh --only=test_gm43::test_gm --from=1 --n=30","what frees the wall wedge: --only=test_ns43::test_ns --from=9 --n=1 --free=1","reva42 probe-load 48 cases","reva41 cases B-341..343","b331 test change on code","borers, bunker loss, damage, upgrade during a service"],
+"files_touched":["reviews/s2/S2-last-code-review-3.md","tmp/reva43/","evidence/s2/reva43/"],"evidence":["evidence/s2/reva43/"],"scratch":"deleted; no process of mine left running a game","next_step":"fix jam13.gd _drive, then rerun test_gm43"}

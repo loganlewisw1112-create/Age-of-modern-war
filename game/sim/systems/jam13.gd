@@ -29,6 +29,8 @@ const BY := "jam13"       # order key: the unit it steps aside for (saved)
 const AIM := "aim13"      # order key: where it goes, a spot this service chose (not a player's)
 const WAIT_FULL := "Waiting: no free bay on B%d: a parked %s stands there."
 const WAIT_FULL_MARK := "Waiting: no free bay on B"
+const WAIT_LOST := "Waiting: B%d is out of action until it is secured and repaired."   # B-354
+const WAIT_LOST_TAIL := " is out of action until it is secured and repaired."
 
 
 static func _net(w: SimWorld) -> Dictionary:
@@ -87,9 +89,10 @@ static func _wanting(w: SimWorld, id: int, entrance: Dictionary, by_unit: Dictio
 		for v in floor.get("vehicles", []):
 			var trip: Dictionary = by_unit.get(int(v.id), {})
 			var order: Dictionary = v.get("uorder", {})
-			if not v.has("ufp") or v.has("understrike_march") or Trips13.on_hold(v) or order.has(STAY) or order.has(BY):
+			if not v.has("ufp") or v.has("understrike_march") or (Trips13.on_hold(v) and not Floor11.in_cabin(entrance, int(v.id))) or order.has(STAY) or order.has(BY):
 				continue
-			if not trip.is_empty() or String(order.get("type", "")) in Trips13.MOVING_ORDERS or v.has(Trips13.PARK_WHY) or v.has(Trips13.CABIN_WHY):
+			if not trip.is_empty() or String(order.get("type", "")) in Trips13.MOVING_ORDERS or v.has(Trips13.PARK_WHY) or v.has(Trips13.CABIN_WHY) \
+					or Trips13.on_hold(v):   # B-354: one told to hold while it rides is still set down: the cabin is the others' too
 				out.append({"v": v, "trip": trip, "floor": floor})
 	for tid in _sorted(net.trips):
 		var trip: Dictionary = net.trips[tid]
@@ -118,6 +121,7 @@ static func _bunker(w: SimWorld, jam: Dictionary, id: int, entrance: Dictionary,
 	var standing := 0
 	for e in all:
 		var uid := int(e.v.id)
+		_say_full(w, entrance, e)
 		if not _stands(w, entrance, e):
 			continue
 		seen[uid] = true
@@ -125,7 +129,6 @@ static func _bunker(w: SimWorld, jam: Dictionary, id: int, entrance: Dictionary,
 		var now := [String(e.trip.get("phase", "")), int(e.floor.id), e.v.get("ufp"), Floor11.in_cabin(entrance, uid)]
 		if (jam.c.get(uid, []) as Array).slice(1, 5) != now:
 			jam.c[uid] = [w.tick] + now
-		_say_full(w, entrance, e)
 	if jam.s.has(id):
 		if _serve(w, jam, id, entrance, all):
 			return
@@ -292,12 +295,16 @@ static func _need(w: SimWorld, entrance: Dictionary, e: Dictionary) -> Dictionar
 	var net := _net(w)
 	if Floor11.in_cabin(entrance, int(v.id)):
 		var dest := U._floor(entrance, int(entrance.understrike_transfer.to))
-		if dest.is_empty() or not U.sector_operational(dest) or (order.has("floor_id") and int(order.floor_id) != int(dest.id)):
+		if dest.is_empty() or not U.sector_operational(dest):
 			return {}
+		var here := int(order.get("floor_id", dest.id)) == int(dest.id)
+		if not here and not bool(entrance.understrike_transfer.get("reserve", false)) \
+				and (Trips13.rides_on(w, entrance, int(v.id), int(dest.id)) or not Trips13.takes_along(w, entrance, [int(v.id)], int(dest.id)).is_empty()):
+			return {}   # B-354: the cabin takes it there, once nobody aboard waits for this landing; any other is set down here first
 		var spots: Array = []
 		for j in Trips13.LANDING_SPOTS:
 			spots.append(Floor11._landing({"id": int(v.id) + j}, "lift", dest))
-		return {"floor": dest, "unit": v, "spots": spots, "goal": order.get("target")}
+		return {"floor": dest, "unit": v, "spots": spots, "goal": order.get("target") if here else null}
 	if Floor11.waiting_for_lift(entrance, int(v.id)) or Floor11.locked(floor):
 		return {}
 	var out := {"floor": floor, "unit": v, "from": v.get("ufp"), "legs": [], "pid": _a_portal(w, floor)}
@@ -342,7 +349,7 @@ static func _need(w: SimWorld, entrance: Dictionary, e: Dictionary) -> Dictionar
 	if int(order.get("floor_id", floor.id)) != int(floor.id):
 		out.legs = [Floor11.lift_at(floor)]
 	else:   # B-350: a spot in a closed cell (the stairs, a wall): it drives to where the floor's own way there ends
-		var own := Floor11.find_path(floor, v.ufp, order.target, true)
+		var own := Trips13.floor_way(floor, v, v.ufp, order.target)
 		out.legs = [order.target if own.is_empty() else own.back()]
 	return out
 
@@ -420,7 +427,7 @@ static func _way(w: SimWorld, need: Dictionary, floor: Dictionary) -> Array:
 
 ## The points `unit` drives from `from` to `to` clear of the hulls standing on `floor`, [] when there is no such way.
 static func _drive(w: SimWorld, floor: Dictionary, unit: Dictionary, from: Vector2, to: Vector2, pid: int) -> Array:
-	var plain := Floor11.find_path(floor, from, to, true)
+	var plain := Trips13.floor_way(floor, unit, from, to)
 	if plain.is_empty():
 		return [] if from.distance_to(to) > 0.01 else [to]
 	if to == Floor11.lift_at(floor):
@@ -469,7 +476,7 @@ static func _clear_a_spot(w: SimWorld, entrance: Dictionary, need: Dictionary, e
 	tries.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	for on_way in ([true, false] if need.goal is Vector2 else [false]):   # nobody steps onto the way it drives from there, when there is another spot
 		for t in tries:
-			var on: Array = [t[3]] + (Floor11.find_path(need.floor, t[3], need.goal, true) if on_way else [])
+			var on: Array = [t[3]] + (Trips13.floor_way(need.floor, need.unit, t[3], need.goal) if on_way else [])
 			if s.has("more"):
 				return false
 			if not (t[2] as Array).is_empty() and _ask(w, entrance, need.floor, e, t[2], [[on, need.unit]], DEPTH, s):
@@ -703,15 +710,19 @@ static func _turn_back(w: SimWorld, trip: Dictionary) -> bool:
 	return true
 
 
-## One queued for the lift to a floor with no free bay says so, and who stands there.
+## One queued for the lift to a floor with no free bay says so, and who stands there; one bound for a lost floor says that (B-354).
 static func _say_full(w: SimWorld, entrance: Dictionary, e: Dictionary) -> void:
 	var order: Dictionary = e.v.get("uorder", {})
 	if String(order.get("phase", "")) != "lift":
+		if String(order.get("wait13", "")).ends_with(WAIT_LOST_TAIL):
+			order.erase("wait13")
 		return
 	var dest := U._floor(entrance, int(order.get("floor_id", -1)))
 	var full: bool = not dest.is_empty() and not Floor11.in_cabin(entrance, int(e.v.id)) and Floor11.vehicle_capacity(dest) - U.bays_used(dest) - Floor11.reserved_bays(dest) <= 0 \
 		and not SimWorld.Network13.passing_to(w, e.v, dest) and not (dest.get("vehicles", []) as Array).is_empty()
-	if full:
+	if not dest.is_empty() and not U.sector_operational(dest):
+		order.wait13 = WAIT_LOST % (Floor11.floor_index(entrance, int(dest.id)) + 1)
+	elif full:
 		order.wait13 = WAIT_FULL % [Floor11.floor_index(entrance, int(dest.id)) + 1, Trips13._unit_name(Trips13._first_by_id(dest.vehicles))]
-	elif String(order.get("wait13", "")).begins_with(WAIT_FULL_MARK):
+	elif String(order.get("wait13", "")).begins_with(WAIT_FULL_MARK) or String(order.get("wait13", "")).ends_with(WAIT_LOST_TAIL):
 		order.erase("wait13")

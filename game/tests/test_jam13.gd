@@ -1035,3 +1035,202 @@ func test_b349_two_started_ones_beside_the_eye_do_not_hold_each_other() -> void:
 	check(met > 100, "fixture: they stood there for each other (%d ticks)" % met)
 	check(met <= STAND_MAX, "not longer than %d ticks" % STAND_MAX)
 	check(w.sys_state.network13.trips.is_empty(), "both trips ended")
+
+
+## B-354's scene: `ra` rides from B1 down to B2 (a full floor of `type`; "": the small one) while `rb` on B2 is sent up to B1 and queues at the landing.
+func _b354(type: String, ra: String, rb: String, going := true) -> Dictionary:
+	var f := _halls(5)
+	if not check(not f.is_empty(), "fixture"):
+		return {}
+	var w: SimWorld = f.w
+	f.b1 = f.a.understrike_floors[0]
+	f.b2 = f.a.understrike_floors[1]
+	f.b3 = f.a.understrike_floors[2]
+	if type != "":
+		f.b2.room = {"id": w._new_id(), "type": type, "full13": type, "remaining_ticks": 0}
+	f.r = Understrike.park_practice_vehicle(w, f.a, f.b1, ra)
+	f.q = Understrike.park_practice_vehicle(w, f.a, f.b2, rb)
+	w.step()
+	check(_give(w, _floor_order(f.a, int(f.r.id), "move", int(f.b2.id), Floor11.lift_at(f.b2) + Vector2(5.0, 0.0))), "%s: the first is sent down" % type)
+	for i in 900:
+		if Floor11.in_cabin(f.a, int(f.r.id)):
+			break
+		w.step()
+	check(Floor11.in_cabin(f.a, int(f.r.id)), "%s: it rides" % type)
+	if going:
+		check(_give(w, _floor_order(f.a, int(f.q.id), "move", int(f.b1.id), Vector2(8.5, 2.6))), "%s: the other is sent up" % type)
+		w.step()
+	return f
+
+
+## Steps until the first is held in the cabin with the landing covered.
+func _until_held(f: Dictionary) -> String:
+	for i in 600:
+		if Trips13._waits_lift(String(f.r.get("uorder", {}).get("wait13", f.r.get(Trips13.CABIN_WHY, "")))):
+			break
+		f.w.step()
+	return String(f.r.get("uorder", {}).get("wait13", f.r.get(Trips13.CABIN_WHY, "")))
+
+
+func _on_floor(f: Dictionary, u: Dictionary) -> int:
+	return Floor11.floor_index(f.a, int(Floor11.floor_of(f.a, u).get("id", -1))) + 1
+
+
+## B-354: the rider is sent back to B1, while it rides or when its card says the landing is covered: it stays in the cabin and rides back, and the other comes up
+## after it. HEAD: both stood for ever, and nobody else in the bunker had a lift.
+func test_b354_a_rider_sent_back_rides_back() -> void:
+	for type in ["", "workshop"]:
+		for pair in [["a_mb_atlas", "ifv"], ["a_old_tank", "a_mb_striker"], ["a_g13_carrier", "ifv"]]:
+			for back in ["riding", "held"]:
+				var tag := "'%s' %s %s" % [type, str(pair), back]
+				var f := _b354(type, pair[0], pair[1])
+				if f.is_empty():
+					return
+				if back == "riding":
+					f.w.run_ticks(20)
+				else:
+					check(_until_held(f).ends_with(Trips13.WAIT_LIFT_TAIL), "%s: its card names the one on the landing" % tag)
+					f.w.run_ticks(60)
+				check(_give(f.w, _floor_order(f.a, int(f.r.id), "move", int(f.b1.id), Vector2(12.5, 2.6))), "%s: sent back" % tag)
+				var r := _until_still(f.w, [f.a, f.b], 4000)
+				print("  B-354 %s: still after %d ticks, longest stand %d (%s)" % [tag, r.end, r.stand, r.who])
+				check(int(r.end) > 0 and int(r.stand) <= STAND_MAX, "%s: both get on (%s)" % [tag, str(r)])
+				check_eq(r.err, [], "%s: no hull into another" % tag)
+				check_eq([_on_floor(f, f.r), _on_floor(f, f.q)], [1, 1], "%s: both where they were sent" % tag)
+				check(not f.a.has("understrike_transfer") and not f.a.has("understrike_transfer_queue"), "%s: the lift is free" % tag)
+
+
+## B-354: ordered on to a floor with no room left, the rider cannot stay aboard: it is set down here (the one queued makes room) and waits for a bay outside the
+## cabin, its card says so. HEAD: it kept the cabin for ever.
+func test_b354_a_rider_with_no_room_there_leaves_the_cabin() -> void:
+	var f := _b354("", "a_mb_atlas", "ifv")
+	if f.is_empty():
+		return
+	check(_give(f.w, _floor_order(f.a, int(f.r.id), "move", int(f.b3.id), Vector2(12.5, 5.5))), "sent on to B3 while it rides")
+	f.w.step()
+	while Floor11.vehicle_capacity(f.b3) > Understrike.bays_used(f.b3):   # its last bays are taken before it is at B2
+		if Understrike.park_practice_vehicle(f.w, f.a, f.b3, "ifv").is_empty():
+			break
+	check(Understrike.bays_used(f.b3) >= Floor11.vehicle_capacity(f.b3), "B3 is full")
+	var r := _until_still(f.w, [f.a, f.b], 3000)
+	check(int(r.end) > 0 and int(r.stand) <= STAND_MAX, "nobody else stands (%s)" % str(r))
+	check_eq([_on_floor(f, f.r), _on_floor(f, f.q)], [2, 1], "the first waits on B2, the other came up")
+	check(not Floor11.in_cabin(f.a, int(f.r.id)), "the cabin is free")
+	check(Understrike.bays_used(f.b3) <= Floor11.vehicle_capacity(f.b3), "B3 is not over full")
+	check(String(f.r.get("uorder", {}).get("wait13", "")).begins_with(Jam13.WAIT_FULL_MARK), "its card says B3 is full (%s)" % str(f.r.get("uorder")))
+
+
+## B-354 with Hold: one told to hold while it rides is set down, for the one queued makes room, and holds there; one on Hold on the landing never moves, the
+## rider's card names it, and sent back it rides back. HEAD: the first kept the cabin for ever, and so did the last.
+func test_b354_hold_and_the_lift() -> void:
+	var f := _b354("", "a_mb_atlas", "ifv")
+	if f.is_empty():
+		return
+	_until_held(f)
+	check(_give(f.w, _floor_order(f.a, int(f.r.id), "hold")), "the rider is told to hold")
+	for i in STAND_MAX:
+		if not Floor11.in_cabin(f.a, int(f.r.id)):
+			break
+		f.w.step()
+	check(not Floor11.in_cabin(f.a, int(f.r.id)) and Trips13.on_hold(f.r) and _on_floor(f, f.r) == 2, "it is set down on B2 and holds there")
+	var at: Vector2 = f.r.ufp
+	f.w.run_ticks(900)
+	check_eq(f.r.ufp, at, "Hold is never moved")
+	check(_on_floor(f, f.q) == 1 or String(f.q.get("uorder", {}).get("wait13", "")).contains("Atlas"), "the other got on, or its card names the Hold (%s)" % str(f.q.get("uorder")))
+	check(_give(f.w, _floor_order(f.a, int(f.r.id), "move", int(f.b2.id), Vector2(12.5, 5.5))), "it is sent on")
+	var r := _until_still(f.w, [f.a, f.b], 4000)
+	check(int(r.end) > 0 and int(r.stand) <= STAND_MAX and r.err == [], "both get on (%s)" % str(r))
+	check_eq([_on_floor(f, f.r), _on_floor(f, f.q)], [2, 1], "both where they were sent")
+	f = _b354("", "a_mb_atlas", "a_mb_atlas", false)
+	if f.is_empty():
+		return
+	_put(f.a, f.q, f.b2, Floor11.lift_at(f.b2) + Vector2(0.4, 0.3))
+	check(_give(f.w, _floor_order(f.a, int(f.q.id), "hold")), "one holds on the landing")
+	f.w.step()
+	at = f.q.ufp
+	_until_held(f)
+	f.w.run_ticks(1500)
+	check_eq([f.q.ufp, Trips13.on_hold(f.q)], [at, true], "Hold is never moved")
+	check(Floor11.in_cabin(f.a, int(f.r.id)) and String(f.r.uorder.get("wait13", "")).ends_with(Trips13.WAIT_LIFT_TAIL), "the rider waits and names it (%s)" % str(f.r.get("uorder")))
+	check(_give(f.w, _floor_order(f.a, int(f.r.id), "move", int(f.b1.id), Vector2(12.5, 2.6))), "sent back")
+	f.w.run_ticks(600)
+	check_eq([_on_floor(f, f.r), f.r.has("uorder"), f.q.ufp], [1, false, at], "it rode back past the Hold")
+
+
+## B-354 with a lost floor: the rider's card says it, sent back it rides back, and one queued for that floor does not keep the lift from the others.
+## HEAD: the cabin stood there until the floor worked again, whatever the rider was told.
+func test_b354_a_lost_floor_does_not_keep_the_lift() -> void:
+	var lost := "Waiting: B2 is out of action until it is secured and repaired."
+	for who in ["a_mb_atlas", "a_g13_carrier"]:
+		var f := _b354("", who, "ifv", false)
+		if f.is_empty():
+			return
+		f.b2.repair_ticks = 1000000
+		f.w.run_ticks(200)
+		check(Floor11.in_cabin(f.a, int(f.r.id)) and String(f.r.uorder.get("wait13", "")) == lost, "%s: its card says why it waits (%s)" % [who, str(f.r.uorder)])
+		check(_give(f.w, _floor_order(f.a, int(f.r.id), "move", int(f.b1.id), Vector2(12.5, 2.6))), "%s: sent back" % who)
+		f.w.run_ticks(600)
+		check_eq([_on_floor(f, f.r), f.r.has("uorder")], [1, false], "%s: it rode back" % who)
+		check(_give(f.w, _floor_order(f.a, int(f.r.id), "move", int(f.b2.id), Vector2(12.5, 2.6))), "%s: sent to the lost floor" % who)
+		f.w.run_ticks(300)
+		var s := Understrike.park_practice_vehicle(f.w, f.a, f.b3, "ifv")
+		f.w.step()
+		check(_give(f.w, _floor_order(f.a, int(s.id), "move", int(f.b1.id), Vector2(12.5, 5.5))), "%s: another on B3 is sent up to B1" % who)
+		f.w.run_ticks(1500)
+		check_eq([_on_floor(f, s), s.has("uorder")], [1, false], "%s: the other rode up" % who)
+		check_eq(String(f.r.uorder.get("wait13", "")), lost, "%s: the first still says why it waits" % who)
+		f.b2.erase("repair_ticks")
+		f.w.run_ticks(900)
+		check_eq([_on_floor(f, f.r), f.r.has("uorder")], [2, false], "%s: with the floor back it gets there" % who)
+
+
+## B-354 with a queue on both floors, and the same match after a save at each stage: same hash for 300 ticks.
+func test_b354_queues_on_both_floors_and_a_save() -> void:
+	var f := _b354("workshop", "a_mb_atlas", "ifv")
+	if f.is_empty():
+		return
+	var more: Array = []
+	for d in [[f.b1, "a_mb_striker", f.b3], [f.b2, "a_mb_badger", f.b3]]:
+		var v := Understrike.park_practice_vehicle(f.w, f.a, d[0], d[1])
+		f.w.step()
+		check(_give(f.w, _floor_order(f.a, int(v.id), "move", int(d[2].id), Vector2(8.5, 5.5))), "%s sent" % d[1])
+		more.append(v)
+	_until_held(f)
+	check(_give(f.w, _floor_order(f.a, int(f.r.id), "move", int(f.b1.id), Vector2(12.5, 2.6))), "sent back")
+	var saves := {}
+	var hashes := {}
+	for i in 520:
+		if i in [0, 1, 5, 70, 150, 220]:   # the order just given, in the cabin, on its way back, off it
+			saves[f.w.tick] = var_to_bytes(f.w.to_dict())
+		hashes[f.w.tick] = f.w.state_hash()
+		f.w.step()
+	for at in saves:
+		var c := SimWorld.from_dict(bytes_to_var(saves[at]))
+		var same := true
+		for i in 300:
+			same = same and c.state_hash() == hashes[c.tick]
+			c.step()
+		check(same, "saved at tick %d: loaded and played on the same for 300 ticks" % at)
+	var r := _until_still(f.w, [f.a, f.b], 6000)
+	print("  B-354 queues: still after %d ticks more, longest stand %d (%s)" % [r.end, r.stand, r.who])
+	check(int(r.end) > 0 and int(r.stand) <= STAND_MAX and r.err == [], "all get on (%s)" % str(r))
+	check_eq([_on_floor(f, f.r), _on_floor(f, f.q), _on_floor(f, more[0]), _on_floor(f, more[1])], [1, 1, 3, 3], "each where it was sent")
+
+
+## B-354 (dbg56): a step that ends a hair behind a corner turns the vehicle; the turned hull is measured too. HEAD: the Striker's nose swung 0.69 tiles into
+## the Atlas it had just passed (lift scene 5), for five ticks.
+func test_b354_a_step_that_ends_at_a_corner_looks_at_the_turn() -> void:
+	var f := _halls(5)
+	if not check(not f.is_empty(), "fixture"):
+		return
+	var b1: Dictionary = f.a.understrike_floors[0]
+	var still := Understrike.park_practice_vehicle(f.w, f.a, b1, "a_mb_atlas")
+	var u := Understrike.park_practice_vehicle(f.w, f.a, b1, "a_mb_striker")
+	var step := float(Trips13._def(u).get("speed", 2.0)) * SimWorld.DT
+	for over in [0.0, 0.00001, 0.0005, 0.0015, 0.01]:
+		_put(f.a, still, b1, Vector2(9.98, 2.5), PI)
+		_put(f.a, u, b1, Vector2(11.5 - step + over, 3.5), 0.0)
+		check(_gap(u, still) > -0.001, "fixture: it passes clear of it (%.4f)" % _gap(u, still))
+		u.uorder = {"type": "move", "floor_id": int(b1.id), "target": Vector2(12.5, 2.6), "phase": "final", "path": [Vector2(11.5, 3.5), Vector2(12.5, 2.6)]}
+		Floor11._walk_clear(f.w, b1, u, u.uorder, step)
+		check(_gap(u, still) > -0.01, "%.5f tiles past the corner: its hull stays out of the other (%.2f)" % [over, _gap(u, still)])

@@ -1,0 +1,24 @@
+{
+ "agent": "s2-art11",
+ "running": "tmp/s2-art11/all.sh (nohup, 2 Godot chains, started 00:31:42) -> evidence/s2/art11-loops/frames (seeded as a copy of dbg13-loops; re-rendered views overwrite), then art11-verify.log, then tmp/s2-art11/post.sh (art11-parse/seams/screen/unchanged/fresh logs, 8 GIFs, both sheets, lessons). DONE FILE: tmp/s2-art11/ALLDONE. Heartbeat RUN/tools/heartbeat.sh s2-art11 (calls 54) stops at ALLDONE.",
+ "done": [
+  "B-211 tools/art/g13_floor_storage_stage.gd ~:594: righting now linear clampf((a-5.5)/3) -> f1 82, f2 68, f3 41, f4 14, f5 0 deg (tip-down from code is 0/18/64/82). Test render dig1 hall f1-f5 vs dbg13: f1 0 px, f5 0 px, only f2-f4 change. Storage export pick frames (0,16..112) not touched, so no re-export needed (verify still to be read).",
+  "B-209 workshop stage _north_fit: fan housing moved to a floor frame (4 legs, top frame) against the battery shop WEST wall, x 16.12-16.44 y -4.97..-4.55, housing z 0.5-1.05, grille east face, flanged duct into the wall face (duct hidden behind the housing at 3x).",
+  "B-210a: two red G-clamps with dark jaws and silver screw bar on the panel's east edge (x -5.0..-4.9, z 1.1 and 2.5): visible at 3x f20/f24 in the test render.",
+  "B-210b: mesh stack = 4 open steel-grey wire sheets (edge bars + 7x3 wire grid), offset per layer, on 3 bearers x 5.88-7.52 whose ends show; seen at 3x f60 test render.",
+  "Optional: tool chest with plinth, lid, 5 drawer seams and handles (replaces cabinet() call); seen at 3x.",
+  "STAGES.md text updated (fan, clamps, mesh, chest, righting f2-f5) + review-7 follow-up paragraph. Backups tmp/s2-art11/bak. Files kept CRLF (tmp/s2-art11/ed.py)."
+ ],
+ "left": [
+  "wait for tmp/s2-art11/ALLDONE; read logs/progress.log rc values",
+  "quote: evidence/s2/art11-parse.log, art11-seams-storage/workshop, art11-screen-storage/workshop (duct ends unconnected), art11-unchanged.log (4 sheets), art11-fresh.log (storage fit1 hall/fit2 rooms f32), art11-verify.log STAGE_VERIFY_RESULT",
+  "workshop fit hall freshness: python tmp/s2-art11/bb.py tmp/s2-art11/fresh/frames/ evidence/s2/dbg13-loops/frames/ floor_workshop_fit_hall_f32.png (expect 0 px)",
+  "storage dig f1/f5/f6 unchanged proof: bb.py evidence/s2/art11-loops/frames/ evidence/s2/dbg13-loops/frames/ for dig1/dig2 hall/rooms f01,f05,f06 (expect 0 px) and f02-f04 changed",
+  "3x crops with L=evidence/s2/art11-loops/frames/ python tmp/s2-art11/c.py: fan 1530,430,1690,540 fit_rooms f24; clamps 540,250,640,350 f20,f24; mesh 720,570,830,640 dig_hall f60 (+dig_rooms); chest 910,730,970,790; skip 1x across f124-f6 each dig view (dig1 hall box 765,385,855,485; others locate with bb.py)",
+  "write RUN/evidence/s2/art11-final.md; BUGS.md B-209..B-211 last column OPEN -> FIXED (s2-art11); post done B-209"
+ ],
+ "files_touched": ["tools/art/g13_floor_storage_stage.gd","tools/art/g13_floor_workshop_stage.gd","docs/g13/stages/STAGES.md","evidence/s2/art11-loops (render)","docs/g13/stages gifs/sheets (post.sh, pending)"],
+ "evidence": ["tmp/s2-art11/t_fan3x.png","t_clamp3x.png","t_mesh3x.png","t_cab3x.png","t_skip3x.png (test renders)"],
+ "next_step": "wait for ALLDONE, then do 'left' in order",
+ "budget_at_handoff": {"calls_used": 57, "tokens_used_est": 240000}
+}

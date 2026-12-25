@@ -62,3 +62,5 @@ What you built, files touched, tests run with result lines and evidence paths, w
 
 ## The owner's save folder
 - `user://` is the owner's real save folder. Any driver that opens the menu's Save or Load, or writes `user://`, must run with its own folder: `APPDATA="$(cygpath -w "$PWD/.plan/g13/run/tmp/<id>/appdata")"` in front of the Godot command (make the folder first). Check once that `saves/` appears there and not in the real one.
+
+- (orch 2026-12-19) Mutant and RED runs never swap files in the shared worktree; run them on a scratch copy only. dbg25/dbg26 in-place runs overlapped fx93 suite.

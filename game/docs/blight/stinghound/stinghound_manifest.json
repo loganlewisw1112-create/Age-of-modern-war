@@ -1,0 +1,292 @@
+{
+  "unit": "stinghound",
+  "name": "Stinghound",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "stinghound_idle.png",
+      "hd": "stinghound_idle@2x.png",
+      "mask": "stinghound_idle_mask.png",
+      "mask_hd": "stinghound_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        41,
+        29
+      ],
+      "pivot": [
+        18,
+        19
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "run",
+      "kind": "move",
+      "file": "stinghound_run.png",
+      "hd": "stinghound_run@2x.png",
+      "mask": "stinghound_run_mask.png",
+      "mask_hd": "stinghound_run_mask@2x.png",
+      "frames": [
+        "run_0",
+        "run_1",
+        "run_2",
+        "run_3",
+        "run_4",
+        "run_5",
+        "run_6",
+        "run_7"
+      ],
+      "cell": [
+        45,
+        31
+      ],
+      "pivot": [
+        21,
+        20
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "set": "sting",
+      "kind": "attack",
+      "file": "stinghound_sting.png",
+      "hd": "stinghound_sting@2x.png",
+      "mask": "stinghound_sting_mask.png",
+      "mask_hd": "stinghound_sting_mask@2x.png",
+      "frames": [
+        "sting_0",
+        "sting_1",
+        "sting_2",
+        "sting_3",
+        "sting_4",
+        "sting_5"
+      ],
+      "cell": [
+        61,
+        38
+      ],
+      "pivot": [
+        26,
+        24
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "rear",
+      "kind": "defense",
+      "file": "stinghound_rear.png",
+      "hd": "stinghound_rear@2x.png",
+      "mask": "stinghound_rear_mask.png",
+      "mask_hd": "stinghound_rear_mask@2x.png",
+      "frames": [
+        "rear_0",
+        "rear_1",
+        "rear_2",
+        "rear_3"
+      ],
+      "cell": [
+        43,
+        32
+      ],
+      "pivot": [
+        19,
+        21
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "leap",
+      "kind": "signature",
+      "file": "stinghound_leap.png",
+      "hd": "stinghound_leap@2x.png",
+      "mask": "stinghound_leap_mask.png",
+      "mask_hd": "stinghound_leap_mask@2x.png",
+      "frames": [
+        "leap_0",
+        "leap_1",
+        "leap_2",
+        "leap_3",
+        "leap_4",
+        "leap_5",
+        "leap_6",
+        "leap_7"
+      ],
+      "cell": [
+        97,
+        56
+      ],
+      "pivot": [
+        44,
+        34
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "stinghound_death.png",
+      "hd": "stinghound_death@2x.png",
+      "mask": "stinghound_death_mask.png",
+      "mask_hd": "stinghound_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        61,
+        44
+      ],
+      "pivot": [
+        24,
+        31
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "stinghound_icon.png",
+  "contact": "stinghound_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/run.gif",
+      "sets": [
+        "run"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/sting.gif",
+      "sets": [
+        "sting"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/rear.gif",
+      "sets": [
+        "rear"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/leap.gif",
+      "sets": [
+        "leap"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "run",
+        "sting",
+        "rear",
+        "leap",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/sting_hit.gif",
+      "sets": [
+        "sting"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    },
+    {
+      "file": "preview/leap_hit.gif",
+      "sets": [
+        "leap"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "stinghound_concept.png",
+  "soldier": {
+    "file": "stinghound_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

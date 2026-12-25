@@ -1,0 +1,32 @@
+{
+ "agent": "bl-inside2",
+ "reason": "70 percent of the call cap in my brief (105 of 150)",
+ "done": [
+  "see-inside mode installed in G14_Dev/wt_play/game (28 new files, 4 hooked files) by tmp/bl-inside2/install.py",
+  "match starts there with the .bat's options, rc 0, no script or shader errors: evidence/bl_inside/play_start.log",
+  "24 of 24 tests in wt_play: evidence/bl_inside/play_tests.log; 24 of 24 in the replica: evidence/bl_inside/replica_tests.log",
+  "contact_sheet.jpg and moving_circle_strip.jpg in evidence/bl_inside (taken in the replica, whose files were byte-equal to the installed ones at install time)"
+ ],
+ "left": [
+  "one picture of the mode taken in wt_play itself: REP=../../../../../../../../G14_Dev/wt_play/game T=120 bash tmp/bl-inside2/play.sh play 1280x720 idle",
+  "small-step film for flicker (only 12 coarse steps were looked at)",
+  "delete tmp/bl-inside2/rep (its pictures are HARD LINKS to wt_play: deleting is safe, editing in place is not; check for junctions first), then check wt_play still has its files",
+  "delete tmp/bl-inside2/appdata, tmp/bl-inside1/appdata, blackline_building_study/see_inside/out, m and spr/target"
+ ],
+ "rollback": "copy the four files from tmp/bl-inside1/before/ over entity_layer.gd, hud_extras.gd, bl14_shots.gd (presentation/debug) and main.gd in wt_play",
+ "rules": [
+  "every Godot run through tools/slot.sh",
+  "rm only with literal absolute paths; a refused removal is reported, not worked around"
+ ],
+ "wt_play": "TOUCHED, install complete: 32 of 32 installed files equal the replica; 4 of 4 hooked files differ from before/ as intended",
+ "replica": "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/bl-inside2/rep/",
+ "runs_going": "none of mine; the status loop ends by itself (tmp/bl-inside2/beat.stop is set)",
+ "logs": [
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/bl_inside/play_start.log",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/bl_inside/play_tests.log",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/bl_inside/replica_tests.log",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/bl_inside/final/run.log",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/bl_inside/c1080/run.log"
+ ],
+ "next_command": "cd \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/bl-inside2\" && REP=../../../../../../../../G14_Dev/wt_play/game T=120 bash play.sh play 1280x720 idle"
+}

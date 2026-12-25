@@ -1,0 +1,292 @@
+{
+  "unit": "thresher",
+  "name": "Thresher",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "thresher_idle.png",
+      "hd": "thresher_idle@2x.png",
+      "mask": "thresher_idle_mask.png",
+      "mask_hd": "thresher_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        62,
+        41
+      ],
+      "pivot": [
+        25,
+        27
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "skitter",
+      "kind": "move",
+      "file": "thresher_skitter.png",
+      "hd": "thresher_skitter@2x.png",
+      "mask": "thresher_skitter_mask.png",
+      "mask_hd": "thresher_skitter_mask@2x.png",
+      "frames": [
+        "skitter_0",
+        "skitter_1",
+        "skitter_2",
+        "skitter_3",
+        "skitter_4",
+        "skitter_5",
+        "skitter_6",
+        "skitter_7"
+      ],
+      "cell": [
+        62,
+        43
+      ],
+      "pivot": [
+        25,
+        29
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "set": "sweep",
+      "kind": "attack",
+      "file": "thresher_sweep.png",
+      "hd": "thresher_sweep@2x.png",
+      "mask": "thresher_sweep_mask.png",
+      "mask_hd": "thresher_sweep_mask@2x.png",
+      "frames": [
+        "sweep_0",
+        "sweep_1",
+        "sweep_2",
+        "sweep_3",
+        "sweep_4",
+        "sweep_5"
+      ],
+      "cell": [
+        81,
+        51
+      ],
+      "pivot": [
+        35,
+        32
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "coil",
+      "kind": "defense",
+      "file": "thresher_coil.png",
+      "hd": "thresher_coil@2x.png",
+      "mask": "thresher_coil_mask.png",
+      "mask_hd": "thresher_coil_mask@2x.png",
+      "frames": [
+        "coil_0",
+        "coil_1",
+        "coil_2",
+        "coil_3"
+      ],
+      "cell": [
+        59,
+        39
+      ],
+      "pivot": [
+        25,
+        25
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "spin",
+      "kind": "signature",
+      "file": "thresher_spin.png",
+      "hd": "thresher_spin@2x.png",
+      "mask": "thresher_spin_mask.png",
+      "mask_hd": "thresher_spin_mask@2x.png",
+      "frames": [
+        "spin_0",
+        "spin_1",
+        "spin_2",
+        "spin_3",
+        "spin_4",
+        "spin_5",
+        "spin_6",
+        "spin_7"
+      ],
+      "cell": [
+        59,
+        41
+      ],
+      "pivot": [
+        25,
+        27
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "thresher_death.png",
+      "hd": "thresher_death@2x.png",
+      "mask": "thresher_death_mask.png",
+      "mask_hd": "thresher_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        61,
+        41
+      ],
+      "pivot": [
+        25,
+        27
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "thresher_icon.png",
+  "contact": "thresher_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/skitter.gif",
+      "sets": [
+        "skitter"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/sweep.gif",
+      "sets": [
+        "sweep"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/coil.gif",
+      "sets": [
+        "coil"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/spin.gif",
+      "sets": [
+        "spin"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "skitter",
+        "sweep",
+        "coil",
+        "spin",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/sweep_kill.gif",
+      "sets": [
+        "sweep"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/spin_kill.gif",
+      "sets": [
+        "spin"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "thresher_concept.png",
+  "soldier": {
+    "file": "thresher_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

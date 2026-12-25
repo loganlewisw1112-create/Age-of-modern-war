@@ -1,0 +1,8622 @@
+{
+ "cells_checked": 336,
+ "fail_cells": 34,
+ "fails": [
+  {
+   "bore_dot_max": 0.48,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 5,
+     "worst": "part 81 0.5 px above at (-0.71, -0.10, 2.84)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 2,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.83,
+    0.89
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -30.6,
+    "pts": 5,
+    "worst": "part 81 0.5 px above at (-0.71, -0.10, 2.84)"
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.48,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 5,
+     "worst": "part 89 0.5 px above at (-0.10, -0.71, 2.84)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 6,
+   "horn": {
+    "crown": 3.23,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.91,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -30.6,
+    "pts": 5,
+    "worst": "part 89 0.5 px above at (-0.10, -0.71, 2.84)"
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.73,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 1,
+   "horn": {
+    "crown": 3.16,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -29.9,
+    "pts": 9,
+    "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.73,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 2,
+   "horn": {
+    "crown": 3.16,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -29.9,
+    "pts": 9,
+    "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.75,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 3,
+   "horn": {
+    "crown": 3.16,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -29.9,
+    "pts": 9,
+    "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.74,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 4,
+   "horn": {
+    "crown": 3.16,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -29.9,
+    "pts": 9,
+    "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.71,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 89 0.5 px above at (-0.03, -0.72, 2.49)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 2,
+   "horn": {
+    "crown": 2.86,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -9.1,
+   "leg_vis": [
+    0.93,
+    0.78
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -26.8,
+    "pts": 9,
+    "worst": "part 89 0.5 px above at (-0.03, -0.72, 2.49)"
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.47,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 81 0.5 px above at (-0.72, -0.03, 2.49)"
+    }
+   ],
+   "foot_line": 2.5,
+   "frame": 2,
+   "hull_line": -9.1,
+   "leg_vis": [
+    0.84,
+    0.91
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -26.8,
+    "pts": 9,
+    "worst": "part 81 0.5 px above at (-0.72, -0.03, 2.49)"
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.72,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 89 0.6 px above at (-0.02, -0.72, 2.45)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 3,
+   "horn": {
+    "crown": 2.82,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -8.8,
+   "leg_vis": [
+    0.93,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -26.4,
+    "pts": 9,
+    "worst": "part 89 0.6 px above at (-0.02, -0.72, 2.45)"
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.48,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 81 0.6 px above at (-0.72, -0.02, 2.45)"
+    }
+   ],
+   "foot_line": 2.5,
+   "frame": 3,
+   "hull_line": -8.8,
+   "leg_vis": [
+    0.84,
+    0.91
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -26.4,
+    "pts": 9,
+    "worst": "part 81 0.6 px above at (-0.72, -0.02, 2.45)"
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.41,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 474,
+     "worst": "part 89 2.6 px above at (0.83, -0.72, 2.38)"
+    }
+   ],
+   "foot_line": 2.6,
+   "frame": 2,
+   "horn": {
+    "crown": 2.58,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -6.6,
+   "leg_vis": [
+    0.91,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -20.3,
+    "pts": 474,
+    "worst": "part 89 2.6 px above at (0.83, -0.72, 2.38)"
+   },
+   "set": "death",
+   "strut_worst": "rifle part 116 z=0.75 below_hull=2.5px reach=-0.7px",
+   "strut_worst_reach_px": -0.7
+  },
+  {
+   "bore_dot_max": -0.9,
+   "facing": 1,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 491,
+     "worst": "part 97 3.1 px above at (0.19, 0.58, 2.53)"
+    }
+   ],
+   "foot_line": 2.8,
+   "frame": 2,
+   "hull_line": -6.1,
+   "leg_vis": [
+    0.85,
+    0.9
+   ],
+   "leg_vis_min": 0.85,
+   "scrhorn": {
+    "crown_px": -18.7,
+    "pts": 491,
+    "worst": "part 97 3.1 px above at (0.19, 0.58, 2.53)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.94,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 438,
+     "worst": "part 81 2.6 px above at (-0.72, 0.83, 2.38)"
+    }
+   ],
+   "foot_line": 2.6,
+   "frame": 2,
+   "hull_line": -6.6,
+   "leg_vis": [
+    0.82,
+    0.89
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -20.3,
+    "pts": 438,
+    "worst": "part 81 2.6 px above at (-0.72, 0.83, 2.38)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.42,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 2761,
+     "worst": "part 173 6.5 px above at (1.27, -0.35, 2.01) [pod]"
+    }
+   ],
+   "foot_line": 3.2,
+   "frame": 3,
+   "horn": {
+    "crown": 1.79,
+    "pts_R0.35": 0,
+    "pts_R0.65": 465,
+    "worst": ""
+   },
+   "hull_line": -1.7,
+   "leg_vis": [
+    0.88,
+    0.6
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -9.6,
+    "pts": 2761,
+    "worst": "part 173 6.5 px above at (1.27, -0.35, 2.01) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.98,
+   "facing": 1,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 1500,
+     "worst": "part 97 5.8 px above at (0.36, 1.27, 1.98)"
+    }
+   ],
+   "foot_line": 4.2,
+   "frame": 3,
+   "hull_line": -0.9,
+   "leg_vis": [
+    0.76,
+    0.83
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -7.1,
+    "pts": 1500,
+    "worst": "part 97 5.8 px above at (0.36, 1.27, 1.98)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.95,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 2588,
+     "worst": "part 137 5.0 px above at (-1.01, 1.19, 1.57) [arms]"
+    }
+   ],
+   "foot_line": 3.6,
+   "frame": 3,
+   "hull_line": -1.7,
+   "leg_vis": [
+    0.71,
+    0.87
+   ],
+   "leg_vis_min": 0.71,
+   "scrhorn": {
+    "crown_px": -9.6,
+    "pts": 2588,
+    "worst": "part 137 5.0 px above at (-1.01, 1.19, 1.57) [arms]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.56,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 10,
+     "worst": "part 81 1.0 px above at (-1.56, 0.89, 1.61)"
+    }
+   ],
+   "foot_line": 1.2,
+   "frame": 3,
+   "hull_line": -5.0,
+   "leg_vis": [
+    0.72,
+    0.94
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -17.5,
+    "pts": 10,
+    "worst": "part 81 1.0 px above at (-1.56, 0.89, 1.61)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.19,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 10,
+     "worst": "part 89 1.0 px above at (0.89, -1.56, 1.61)"
+    }
+   ],
+   "foot_line": 1.1,
+   "frame": 3,
+   "hull_line": -5.0,
+   "leg_vis": [
+    0.93,
+    0.67
+   ],
+   "leg_vis_min": 0.67,
+   "scrhorn": {
+    "crown_px": -17.5,
+    "pts": 10,
+    "worst": "part 89 1.0 px above at (0.89, -1.56, 1.61)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.77,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "horn",
+     "pts": 75,
+     "worst": "part 93 +0.13 m at dh 0.33"
+    },
+    {
+     "check": "scrhorn",
+     "pts": 4882,
+     "worst": "part 173 7.7 px above at (1.83, -0.34, 1.43) [pod]"
+    }
+   ],
+   "foot_line": 3.5,
+   "frame": 4,
+   "horn": {
+    "crown": 0.98,
+    "pts_R0.35": 75,
+    "pts_R0.65": 3072,
+    "worst": "part 93 +0.13 m at dh 0.33"
+   },
+   "hull_line": 5.1,
+   "leg_vis": [
+    0.91,
+    0.49
+   ],
+   "leg_vis_min": 0.49,
+   "scrhorn": {
+    "crown_px": -0.4,
+    "pts": 4882,
+    "worst": "part 173 7.7 px above at (1.83, -0.34, 1.43) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.89,
+   "facing": 1,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 4190,
+     "worst": "part 171 6.7 px above at (0.80, 1.65, 1.43) [pod]"
+    }
+   ],
+   "foot_line": 4.2,
+   "frame": 4,
+   "hull_line": 8.2,
+   "leg_vis": [
+    0.23,
+    0.79
+   ],
+   "leg_vis_min": 0.23,
+   "scrhorn": {
+    "crown_px": 2.5,
+    "pts": 4190,
+    "worst": "part 171 6.7 px above at (0.80, 1.65, 1.43) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.77,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 3040,
+     "worst": "part 137 7.2 px above at (-1.02, 1.68, 1.04) [arms]"
+    }
+   ],
+   "foot_line": 3.6,
+   "frame": 4,
+   "hull_line": 5.1,
+   "leg_vis": [
+    0.48,
+    0.88
+   ],
+   "leg_vis_min": 0.48,
+   "scrhorn": {
+    "crown_px": -0.4,
+    "pts": 3040,
+    "worst": "part 137 7.2 px above at (-1.02, 1.68, 1.04) [arms]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.4,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 159,
+     "worst": "part 81 3.7 px above at (-1.82, 1.24, 1.12)"
+    }
+   ],
+   "foot_line": 1.3,
+   "frame": 4,
+   "hull_line": -1.3,
+   "leg_vis": [
+    0.73,
+    0.93
+   ],
+   "leg_vis_min": 0.73,
+   "scrhorn": {
+    "crown_px": -9.6,
+    "pts": 159,
+    "worst": "part 81 3.7 px above at (-1.82, 1.24, 1.12)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.03,
+   "facing": 4,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 615,
+     "worst": "part 97 2.0 px above at (-2.01, 0.05, 1.39)"
+    }
+   ],
+   "foot_line": 0.0,
+   "frame": 4,
+   "hull_line": -5.6,
+   "leg_vis": [
+    0.8,
+    0.9
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -19.5,
+    "pts": 615,
+    "worst": "part 97 2.0 px above at (-2.01, 0.05, 1.39)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.09,
+   "facing": 5,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 347,
+     "worst": "part 97 1.7 px above at (-0.89, -1.81, 1.39)"
+    }
+   ],
+   "foot_line": -0.4,
+   "frame": 4,
+   "hull_line": -7.2,
+   "leg_vis": [
+    0.9,
+    0.87
+   ],
+   "leg_vis_min": 0.87,
+   "scrhorn": {
+    "crown_px": -22.7,
+    "pts": 347,
+    "worst": "part 97 1.7 px above at (-0.89, -1.81, 1.39)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.03,
+   "facing": 6,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 46,
+     "worst": "part 97 2.0 px above at (0.05, -2.03, 1.38)"
+    }
+   ],
+   "foot_line": 0.0,
+   "frame": 4,
+   "hull_line": -5.6,
+   "leg_vis": [
+    0.9,
+    0.84
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -19.5,
+    "pts": 46,
+    "worst": "part 97 2.0 px above at (0.05, -2.03, 1.38)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.4,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 159,
+     "worst": "part 89 3.7 px above at (1.24, -1.82, 1.12)"
+    }
+   ],
+   "foot_line": 1.1,
+   "frame": 4,
+   "hull_line": -1.3,
+   "leg_vis": [
+    0.9,
+    0.72
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -9.6,
+    "pts": 159,
+    "worst": "part 89 3.7 px above at (1.24, -1.82, 1.12)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.79,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "horn",
+     "pts": 1288,
+     "worst": "part 171 +0.60 m at dh 0.31"
+    },
+    {
+     "check": "scrhorn",
+     "pts": 6700,
+     "worst": "part 173 9.3 px above at (1.87, -0.34, 0.74) [pod]"
+    }
+   ],
+   "foot_line": 5.3,
+   "frame": 5,
+   "horn": {
+    "crown": 0.09,
+    "pts_R0.35": 1288,
+    "pts_R0.65": 5065,
+    "worst": "part 171 +0.60 m at dh 0.31"
+   },
+   "hull_line": 14.6,
+   "leg_vis": [
+    0.94,
+    0.54
+   ],
+   "leg_vis_min": 0.54,
+   "scrhorn": {
+    "crown_px": 8.3,
+    "pts": 6700,
+    "worst": "part 173 9.3 px above at (1.87, -0.34, 0.74) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.95,
+   "facing": 1,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 6184,
+     "worst": "part 15 9.0 px above at (-0.21, 0.67, -0.05)"
+    }
+   ],
+   "foot_line": 6.8,
+   "frame": 5,
+   "hull_line": 18.0,
+   "leg_vis": [
+    0.2,
+    0.93
+   ],
+   "leg_vis_min": 0.2,
+   "scrhorn": {
+    "crown_px": 11.4,
+    "pts": 6184,
+    "worst": "part 15 9.0 px above at (-0.21, 0.67, -0.05)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.79,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 3774,
+     "worst": "part 137 8.2 px above at (-1.00, 1.92, 0.37) [arms]"
+    }
+   ],
+   "foot_line": 5.5,
+   "frame": 5,
+   "hull_line": 14.6,
+   "leg_vis": [
+    0.43,
+    0.91
+   ],
+   "leg_vis_min": 0.43,
+   "scrhorn": {
+    "crown_px": 8.3,
+    "pts": 3774,
+    "worst": "part 137 8.2 px above at (-1.00, 1.92, 0.37) [arms]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.28,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 1873,
+     "worst": "part 81 6.1 px above at (-2.18, 1.17, 0.33)"
+    }
+   ],
+   "foot_line": 1.3,
+   "frame": 5,
+   "hull_line": 5.0,
+   "leg_vis": [
+    0.7,
+    0.9
+   ],
+   "leg_vis_min": 0.7,
+   "scrhorn": {
+    "crown_px": -1.2,
+    "pts": 1873,
+    "worst": "part 81 6.1 px above at (-2.18, 1.17, 0.33)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.22,
+   "facing": 4,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 3148,
+     "worst": "part 97 4.4 px above at (-2.37, -0.13, 0.61)"
+    }
+   ],
+   "foot_line": 0.3,
+   "frame": 5,
+   "hull_line": -1.9,
+   "leg_vis": [
+    0.83,
+    0.91
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -11.5,
+    "pts": 3148,
+    "worst": "part 97 4.4 px above at (-2.37, -0.13, 0.61)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.39,
+   "facing": 5,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 2115,
+     "worst": "part 163 4.1 px above at (-1.11, -1.98, 0.69) [pod]"
+    }
+   ],
+   "foot_line": -0.3,
+   "frame": 5,
+   "hull_line": -3.6,
+   "leg_vis": [
+    0.89,
+    0.87
+   ],
+   "leg_vis_min": 0.87,
+   "scrhorn": {
+    "crown_px": -15.0,
+    "pts": 2115,
+    "worst": "part 163 4.1 px above at (-1.11, -1.98, 0.69) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.22,
+   "facing": 6,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 1032,
+     "worst": "part 163 4.8 px above at (-0.10, -2.31, 0.67) [pod]"
+    }
+   ],
+   "foot_line": 0.3,
+   "frame": 5,
+   "hull_line": -1.9,
+   "leg_vis": [
+    0.9,
+    0.85
+   ],
+   "leg_vis_min": 0.85,
+   "scrhorn": {
+    "crown_px": -11.5,
+    "pts": 1032,
+    "worst": "part 163 4.8 px above at (-0.10, -2.31, 0.67) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.28,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 1919,
+     "worst": "part 168 7.4 px above at (1.41, -1.88, 0.68) [pod]"
+    }
+   ],
+   "foot_line": 1.1,
+   "frame": 5,
+   "hull_line": 5.0,
+   "leg_vis": [
+    0.9,
+    0.79
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -1.2,
+    "pts": 1919,
+    "worst": "part 168 7.4 px above at (1.41, -1.88, 0.68) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  }
+ ],
+ "frames_checked": 42,
+ "per_set": {
+  "cover_brace": {
+   "bore": 0,
+   "cells": 32,
+   "fail_cells": 4,
+   "frames": 4,
+   "horn": 0,
+   "leg_vis_min": 0.6,
+   "legvis": 0,
+   "scrhorn": 4,
+   "strut": 0,
+   "strut_worst_reach_px": -999.0
+  },
+  "death": {
+   "bore": 0,
+   "cells": 48,
+   "fail_cells": 24,
+   "frames": 6,
+   "horn": 2,
+   "leg_vis_min": 0.2,
+   "legvis": 0,
+   "scrhorn": 24,
+   "strut": 0,
+   "strut_worst_reach_px": -0.1
+  },
+  "disrupted": {
+   "bore": 0,
+   "cells": 48,
+   "fail_cells": 0,
+   "frames": 6,
+   "horn": 0,
+   "leg_vis_min": 0.6,
+   "legvis": 0,
+   "scrhorn": 0,
+   "strut": 0,
+   "strut_worst_reach_px": -3.2
+  },
+  "idle": {
+   "bore": 0,
+   "cells": 32,
+   "fail_cells": 0,
+   "frames": 4,
+   "horn": 0,
+   "leg_vis_min": 0.56,
+   "legvis": 0,
+   "scrhorn": 0,
+   "strut": 0,
+   "strut_worst_reach_px": -999.0
+  },
+  "overdrive_volley": {
+   "bore": 0,
+   "cells": 64,
+   "fail_cells": 0,
+   "frames": 8,
+   "horn": 0,
+   "leg_vis_min": 0.57,
+   "legvis": 0,
+   "scrhorn": 0,
+   "strut": 0,
+   "strut_worst_reach_px": -1.7
+  },
+  "rifle_burst": {
+   "bore": 0,
+   "cells": 48,
+   "fail_cells": 4,
+   "frames": 6,
+   "horn": 0,
+   "leg_vis_min": 0.63,
+   "legvis": 0,
+   "scrhorn": 4,
+   "strut": 0,
+   "strut_worst_reach_px": -999.0
+  },
+  "walk": {
+   "bore": 0,
+   "cells": 64,
+   "fail_cells": 2,
+   "frames": 8,
+   "horn": 0,
+   "leg_vis_min": 0.48,
+   "legvis": 0,
+   "scrhorn": 2,
+   "strut": 0,
+   "strut_worst_reach_px": -999.0
+  }
+ },
+ "rows": [
+  {
+   "bore_dot_max": 0.41,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 0,
+   "horn": {
+    "crown": 3.3,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.6,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 0,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.41,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 0,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -31.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.17,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 0,
+   "hull_line": -13.0,
+   "leg_vis": [
+    0.57,
+    0.93
+   ],
+   "leg_vis_min": 0.57,
+   "scrhorn": {
+    "crown_px": -34.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.93,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 0,
+   "hull_line": -13.2,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -34.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 0,
+   "hull_line": -13.0,
+   "leg_vis": [
+    0.93,
+    0.66
+   ],
+   "leg_vis_min": 0.66,
+   "scrhorn": {
+    "crown_px": -34.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.17,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.93,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.43,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 1,
+   "horn": {
+    "crown": 3.31,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.62,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 1,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.43,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 1,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -31.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.15,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 1,
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 1,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.56,
+    0.93
+   ],
+   "leg_vis_min": 0.56,
+   "scrhorn": {
+    "crown_px": -34.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.92,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 1,
+   "hull_line": -13.3,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -34.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 1,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.93,
+    0.66
+   ],
+   "leg_vis_min": 0.66,
+   "scrhorn": {
+    "crown_px": -34.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.15,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 1,
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.93,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.41,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 2,
+   "horn": {
+    "crown": 3.3,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.6,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 2,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.41,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 2,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -31.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.17,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 2,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 2,
+   "hull_line": -13.0,
+   "leg_vis": [
+    0.57,
+    0.93
+   ],
+   "leg_vis_min": 0.57,
+   "scrhorn": {
+    "crown_px": -34.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.93,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 2,
+   "hull_line": -13.2,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -34.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 2,
+   "hull_line": -13.0,
+   "leg_vis": [
+    0.93,
+    0.66
+   ],
+   "leg_vis_min": 0.66,
+   "scrhorn": {
+    "crown_px": -34.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.17,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 2,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.93,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.39,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 3,
+   "horn": {
+    "crown": 3.29,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.57,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 3,
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.39,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 3,
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -31.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.18,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 3,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -32.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.75,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 3,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.57,
+    0.93
+   ],
+   "leg_vis_min": 0.57,
+   "scrhorn": {
+    "crown_px": -34.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.94,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 3,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -34.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.75,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 3,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.93,
+    0.66
+   ],
+   "leg_vis_min": 0.66,
+   "scrhorn": {
+    "crown_px": -34.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.18,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 3,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.93,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "idle",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.53,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 3.1,
+   "frame": 0,
+   "horn": {
+    "crown": 3.29,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.73,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.5,
+   "frame": 0,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.87,
+    0.89
+   ],
+   "leg_vis_min": 0.87,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.53,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 3.1,
+   "frame": 0,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -31.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.07,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -32.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.68,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 0.9,
+   "frame": 0,
+   "hull_line": -13.3,
+   "leg_vis": [
+    0.65,
+    0.91
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -34.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.88,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -13.4,
+   "leg_vis": [
+    0.95,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -34.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.68,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 0.9,
+   "frame": 0,
+   "hull_line": -13.3,
+   "leg_vis": [
+    0.94,
+    0.7
+   ],
+   "leg_vis_min": 0.7,
+   "scrhorn": {
+    "crown_px": -34.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.07,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -32.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.56,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.5,
+   "frame": 1,
+   "horn": {
+    "crown": 3.26,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.71,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 1,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.87,
+    0.91
+   ],
+   "leg_vis_min": 0.87,
+   "scrhorn": {
+    "crown_px": -30.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.5,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.5,
+   "frame": 1,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -30.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.12,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 1,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.8,
+    0.9
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -32.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.71,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 1,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.6,
+    0.94
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -34.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.86,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 2.0,
+   "frame": 1,
+   "hull_line": -13.2,
+   "leg_vis": [
+    0.94,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -34.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.65,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 1,
+   "hull_line": -13.0,
+   "leg_vis": [
+    0.94,
+    0.72
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -34.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.03,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 1,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.94,
+    0.78
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.58,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 2,
+   "horn": {
+    "crown": 3.23,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.93,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.7,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.0,
+   "frame": 2,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.87,
+    0.9
+   ],
+   "leg_vis_min": 0.87,
+   "scrhorn": {
+    "crown_px": -30.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.48,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 5,
+     "worst": "part 81 0.5 px above at (-0.71, -0.10, 2.84)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 2,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.83,
+    0.89
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -30.6,
+    "pts": 5,
+    "worst": "part 81 0.5 px above at (-0.71, -0.10, 2.84)"
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.14,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 2,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.79,
+    0.89
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.73,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 2,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.57,
+    0.9
+   ],
+   "leg_vis_min": 0.57,
+   "scrhorn": {
+    "crown_px": -34.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.85,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.7,
+   "frame": 2,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.94,
+    0.56
+   ],
+   "leg_vis_min": 0.56,
+   "scrhorn": {
+    "crown_px": -34.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.63,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 2,
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.93,
+    0.48
+   ],
+   "leg_vis_min": 0.48,
+   "scrhorn": {
+    "crown_px": -33.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.01,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 2,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.93,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.56,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 3,
+   "horn": {
+    "crown": 3.26,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.93,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.71,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 3,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.87,
+    0.9
+   ],
+   "leg_vis_min": 0.87,
+   "scrhorn": {
+    "crown_px": -30.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.5,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 3,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.12,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 3,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.74,
+    0.9
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -32.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.71,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.1,
+   "frame": 3,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.59,
+    0.9
+   ],
+   "leg_vis_min": 0.59,
+   "scrhorn": {
+    "crown_px": -34.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.86,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 3,
+   "hull_line": -13.2,
+   "leg_vis": [
+    0.94,
+    0.51
+   ],
+   "leg_vis_min": 0.51,
+   "scrhorn": {
+    "crown_px": -34.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.65,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.1,
+   "frame": 3,
+   "hull_line": -13.0,
+   "leg_vis": [
+    0.93,
+    0.62
+   ],
+   "leg_vis_min": 0.62,
+   "scrhorn": {
+    "crown_px": -34.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.03,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 3,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.53,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 3.1,
+   "frame": 4,
+   "horn": {
+    "crown": 3.29,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.91,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -31.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.73,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.5,
+   "frame": 4,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.85,
+    0.88
+   ],
+   "leg_vis_min": 0.85,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.53,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 3.1,
+   "frame": 4,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.82,
+    0.9
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -31.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.07,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 4,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.73,
+    0.91
+   ],
+   "leg_vis_min": 0.73,
+   "scrhorn": {
+    "crown_px": -32.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.68,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 0.9,
+   "frame": 4,
+   "hull_line": -13.3,
+   "leg_vis": [
+    0.72,
+    0.91
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -34.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.88,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 4,
+   "hull_line": -13.4,
+   "leg_vis": [
+    0.94,
+    0.51
+   ],
+   "leg_vis_min": 0.51,
+   "scrhorn": {
+    "crown_px": -34.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.68,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 0.9,
+   "frame": 4,
+   "hull_line": -13.3,
+   "leg_vis": [
+    0.94,
+    0.62
+   ],
+   "leg_vis_min": 0.62,
+   "scrhorn": {
+    "crown_px": -34.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.07,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 4,
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.93,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -32.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.5,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.5,
+   "frame": 5,
+   "horn": {
+    "crown": 3.26,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.91,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -30.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.74,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 5,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.85,
+    0.89
+   ],
+   "leg_vis_min": 0.85,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.56,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.5,
+   "frame": 5,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.82,
+    0.9
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.03,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 5,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.72,
+    0.88
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.65,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 5,
+   "hull_line": -13.0,
+   "leg_vis": [
+    0.76,
+    0.9
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -34.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.89,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 2.0,
+   "frame": 5,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.94,
+    0.5
+   ],
+   "leg_vis_min": 0.5,
+   "scrhorn": {
+    "crown_px": -34.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.71,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 5,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.95,
+    0.57
+   ],
+   "leg_vis_min": 0.57,
+   "scrhorn": {
+    "crown_px": -34.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.12,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 5,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.94,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -32.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.48,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 5,
+     "worst": "part 89 0.5 px above at (-0.10, -0.71, 2.84)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 6,
+   "horn": {
+    "crown": 3.23,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.91,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -30.6,
+    "pts": 5,
+    "worst": "part 89 0.5 px above at (-0.10, -0.71, 2.84)"
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.75,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.0,
+   "frame": 6,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.87,
+    0.88
+   ],
+   "leg_vis_min": 0.87,
+   "scrhorn": {
+    "crown_px": -30.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.58,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 6,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.01,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 6,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.74,
+    0.87
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -32.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.63,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 6,
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.56,
+    0.9
+   ],
+   "leg_vis_min": 0.56,
+   "scrhorn": {
+    "crown_px": -33.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.9,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.7,
+   "frame": 6,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.94,
+    0.5
+   ],
+   "leg_vis_min": 0.5,
+   "scrhorn": {
+    "crown_px": -34.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.73,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 6,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.93,
+    0.52
+   ],
+   "leg_vis_min": 0.52,
+   "scrhorn": {
+    "crown_px": -34.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.14,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 6,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.93,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.5,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 7,
+   "horn": {
+    "crown": 3.26,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.9,
+   "leg_vis": [
+    0.91,
+    0.83
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -30.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.74,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 7,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.88,
+    0.89
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.56,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 7,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.03,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 7,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.79,
+    0.87
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.65,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.1,
+   "frame": 7,
+   "hull_line": -13.0,
+   "leg_vis": [
+    0.63,
+    0.91
+   ],
+   "leg_vis_min": 0.63,
+   "scrhorn": {
+    "crown_px": -34.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.89,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 7,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.95,
+    0.6
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -34.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.71,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.1,
+   "frame": 7,
+   "hull_line": -13.1,
+   "leg_vis": [
+    0.94,
+    0.61
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -34.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.12,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 7,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.94,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "walk",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.46,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 0,
+   "horn": {
+    "crown": 3.23,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.4,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.74,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 0,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -30.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.58,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 0,
+   "hull_line": -12.4,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -30.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.0,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -12.2,
+   "leg_vis": [
+    0.79,
+    0.89
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -32.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.62,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 0,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.63,
+    0.95
+   ],
+   "leg_vis_min": 0.63,
+   "scrhorn": {
+    "crown_px": -33.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.91,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 0,
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.95,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -34.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.75,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 0,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.93,
+    0.72
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -33.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.17,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.1,
+   "frame": 0,
+   "hull_line": -12.2,
+   "leg_vis": [
+    0.94,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.73,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 1,
+   "horn": {
+    "crown": 3.16,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -29.9,
+    "pts": 9,
+    "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.74,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 1,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.49,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 1,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -29.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.16,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 1,
+   "hull_line": -11.8,
+   "leg_vis": [
+    0.79,
+    0.89
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.71,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 1,
+   "hull_line": -12.1,
+   "leg_vis": [
+    0.65,
+    0.95
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.73,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 1,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.95,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -33.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.47,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 1,
+   "hull_line": -12.2,
+   "leg_vis": [
+    0.93,
+    0.72
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -33.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.18,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.1,
+   "frame": 1,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.94,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.73,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 2,
+   "horn": {
+    "crown": 3.16,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -29.9,
+    "pts": 9,
+    "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.74,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 2,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.49,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 2,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -29.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.16,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 2,
+   "hull_line": -11.8,
+   "leg_vis": [
+    0.79,
+    0.89
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.71,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 2,
+   "hull_line": -12.1,
+   "leg_vis": [
+    0.65,
+    0.95
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.73,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 2,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.95,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -33.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.47,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 2,
+   "hull_line": -12.2,
+   "leg_vis": [
+    0.93,
+    0.72
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -33.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.18,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.1,
+   "frame": 2,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.94,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.75,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 3,
+   "horn": {
+    "crown": 3.16,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -29.9,
+    "pts": 9,
+    "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.76,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 3,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.5,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 3,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -29.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.14,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 3,
+   "hull_line": -11.8,
+   "leg_vis": [
+    0.79,
+    0.89
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.69,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 3,
+   "hull_line": -12.1,
+   "leg_vis": [
+    0.65,
+    0.95
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.71,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 3,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.95,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -33.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.45,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 3,
+   "hull_line": -12.2,
+   "leg_vis": [
+    0.93,
+    0.72
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -33.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.2,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.1,
+   "frame": 3,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.94,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.74,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 4,
+   "horn": {
+    "crown": 3.16,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -29.9,
+    "pts": 9,
+    "worst": "part 95 0.6 px above at (-0.11, -0.71, 2.78)"
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.75,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 4,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.5,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 4,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -29.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.15,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 4,
+   "hull_line": -11.8,
+   "leg_vis": [
+    0.79,
+    0.89
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 4,
+   "hull_line": -12.1,
+   "leg_vis": [
+    0.65,
+    0.95
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.72,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 4,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.95,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -33.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.46,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 4,
+   "hull_line": -12.2,
+   "leg_vis": [
+    0.93,
+    0.72
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -33.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.19,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.1,
+   "frame": 4,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.94,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.44,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 5,
+   "horn": {
+    "crown": 3.24,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -30.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.72,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 5,
+   "hull_line": -12.4,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -30.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.56,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 5,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.02,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 5,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.79,
+    0.89
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -32.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.64,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 5,
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.65,
+    0.95
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.92,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 5,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.95,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -34.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.76,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 5,
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.93,
+    0.72
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -34.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.19,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.1,
+   "frame": 5,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.94,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "rifle_burst",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.41,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 0,
+   "horn": {
+    "crown": 3.3,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.6,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 0,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.41,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 0,
+   "hull_line": -12.8,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -31.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.17,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 0,
+   "hull_line": -13.0,
+   "leg_vis": [
+    0.57,
+    0.93
+   ],
+   "leg_vis_min": 0.57,
+   "scrhorn": {
+    "crown_px": -34.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.93,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 0,
+   "hull_line": -13.2,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -34.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 0,
+   "hull_line": -13.0,
+   "leg_vis": [
+    0.93,
+    0.66
+   ],
+   "leg_vis_min": 0.66,
+   "scrhorn": {
+    "crown_px": -34.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.17,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.93,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.65,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 1,
+   "horn": {
+    "crown": 3.24,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.65,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 1,
+   "hull_line": -12.2,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.39,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.6,
+   "frame": 1,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -31.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.26,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 1,
+   "hull_line": -12.1,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.8,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 1,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.65,
+    0.93
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.79,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 1,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.95,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -34.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.53,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 1,
+   "hull_line": -12.5,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -33.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.12,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 1,
+   "hull_line": -12.1,
+   "leg_vis": [
+    0.94,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.76,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 2,
+   "horn": {
+    "crown": 3.18,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.75,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 2,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -30.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.49,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.6,
+   "frame": 2,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.16,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 2,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 2,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.65,
+    0.91
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 2,
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.94,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -33.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.44,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 2,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.94,
+    0.73
+   ],
+   "leg_vis_min": 0.73,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.22,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 2,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.76,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 3,
+   "horn": {
+    "crown": 3.18,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.75,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 3,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -30.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.49,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.6,
+   "frame": 3,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.16,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 3,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 3,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.65,
+    0.91
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 3,
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.94,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -33.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.44,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 3,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.94,
+    0.73
+   ],
+   "leg_vis_min": 0.73,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.22,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 3,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.76,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 4,
+   "horn": {
+    "crown": 3.18,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.75,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 4,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -30.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.49,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.6,
+   "frame": 4,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.16,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 4,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 4,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.65,
+    0.91
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 4,
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.94,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -33.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.44,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 4,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.94,
+    0.73
+   ],
+   "leg_vis_min": 0.73,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.22,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 4,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.72,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 5,
+   "horn": {
+    "crown": 3.18,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.78,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 5,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -30.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.54,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.6,
+   "frame": 5,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.1,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 5,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "pod part 197 z=2.67 below_hull=3.5px reach=-3.0px",
+   "strut_worst_reach_px": -3.0
+  },
+  {
+   "bore_dot_max": -0.67,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 5,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.65,
+    0.91
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "pod part 197 z=2.67 below_hull=5.5px reach=-1.7px",
+   "strut_worst_reach_px": -1.7
+  },
+  {
+   "bore_dot_max": -0.73,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 5,
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.94,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -33.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.49,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 5,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.94,
+    0.73
+   ],
+   "leg_vis_min": 0.73,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.16,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 5,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.79,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 6,
+   "horn": {
+    "crown": 3.18,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.71,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 6,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -30.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.43,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.6,
+   "frame": 6,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.23,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 6,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "pod part 193 z=2.67 below_hull=3.5px reach=-3.0px",
+   "strut_worst_reach_px": -3.0
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 6,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.65,
+    0.91
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "pod part 193 z=2.67 below_hull=5.5px reach=-1.7px",
+   "strut_worst_reach_px": -1.7
+  },
+  {
+   "bore_dot_max": -0.65,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 6,
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.94,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -33.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.37,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 6,
+   "hull_line": -11.9,
+   "leg_vis": [
+    0.94,
+    0.73
+   ],
+   "leg_vis_min": 0.73,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.28,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 6,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.63,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 7,
+   "horn": {
+    "crown": 3.25,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -12.4,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.62,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 7,
+   "hull_line": -12.3,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -30.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.36,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.6,
+   "frame": 7,
+   "hull_line": -12.4,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -31.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.28,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 7,
+   "hull_line": -12.2,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -32.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.81,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 7,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.65,
+    0.93
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -33.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.8,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 7,
+   "hull_line": -12.7,
+   "leg_vis": [
+    0.95,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -34.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.54,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 7,
+   "hull_line": -12.6,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -33.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.1,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 7,
+   "hull_line": -12.2,
+   "leg_vis": [
+    0.94,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "overdrive_volley",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.6,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 0,
+   "horn": {
+    "crown": 3.13,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.4,
+   "leg_vis": [
+    0.94,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -29.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.61,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 0,
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.36,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.5,
+   "frame": 0,
+   "hull_line": -11.4,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -29.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.28,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 0,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.78,
+    0.9
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.81,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 0,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.63,
+    0.93
+   ],
+   "leg_vis_min": 0.63,
+   "scrhorn": {
+    "crown_px": -32.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.82,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 0,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.93,
+    0.83
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -33.2,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.57,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 0,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.91,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -32.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.06,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 0,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.94,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.67,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 1,
+   "horn": {
+    "crown": 2.97,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -10.0,
+   "leg_vis": [
+    0.95,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -27.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.68,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 1,
+   "hull_line": -9.9,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -27.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.43,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.5,
+   "frame": 1,
+   "hull_line": -10.0,
+   "leg_vis": [
+    0.84,
+    0.9
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -27.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.22,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 1,
+   "hull_line": -9.8,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -29.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.77,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 1,
+   "hull_line": -10.2,
+   "leg_vis": [
+    0.6,
+    0.93
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.78,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 1,
+   "hull_line": -10.3,
+   "leg_vis": [
+    0.93,
+    0.83
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.52,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 1,
+   "hull_line": -10.2,
+   "leg_vis": [
+    0.93,
+    0.78
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -31.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.12,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 1,
+   "hull_line": -9.8,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -29.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.71,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 89 0.5 px above at (-0.03, -0.72, 2.49)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 2,
+   "horn": {
+    "crown": 2.86,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -9.1,
+   "leg_vis": [
+    0.93,
+    0.78
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -26.8,
+    "pts": 9,
+    "worst": "part 89 0.5 px above at (-0.03, -0.72, 2.49)"
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.72,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 2,
+   "hull_line": -9.0,
+   "leg_vis": [
+    0.87,
+    0.9
+   ],
+   "leg_vis_min": 0.87,
+   "scrhorn": {
+    "crown_px": -26.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.47,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 81 0.5 px above at (-0.72, -0.03, 2.49)"
+    }
+   ],
+   "foot_line": 2.5,
+   "frame": 2,
+   "hull_line": -9.1,
+   "leg_vis": [
+    0.84,
+    0.91
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -26.8,
+    "pts": 9,
+    "worst": "part 81 0.5 px above at (-0.72, -0.03, 2.49)"
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.18,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 2,
+   "hull_line": -8.9,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -28.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.73,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 2,
+   "hull_line": -9.3,
+   "leg_vis": [
+    0.6,
+    0.91
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 2,
+   "hull_line": -9.4,
+   "leg_vis": [
+    0.91,
+    0.83
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -30.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.49,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 2,
+   "hull_line": -9.3,
+   "leg_vis": [
+    0.93,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -30.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.16,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 2,
+   "hull_line": -8.9,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -28.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.72,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 89 0.6 px above at (-0.02, -0.72, 2.45)"
+    }
+   ],
+   "foot_line": 2.7,
+   "frame": 3,
+   "horn": {
+    "crown": 2.82,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -8.8,
+   "leg_vis": [
+    0.93,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -26.4,
+    "pts": 9,
+    "worst": "part 89 0.6 px above at (-0.02, -0.72, 2.45)"
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.74,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 3,
+   "hull_line": -8.7,
+   "leg_vis": [
+    0.88,
+    0.9
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -26.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.48,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 9,
+     "worst": "part 81 0.6 px above at (-0.72, -0.02, 2.45)"
+    }
+   ],
+   "foot_line": 2.5,
+   "frame": 3,
+   "hull_line": -8.8,
+   "leg_vis": [
+    0.84,
+    0.91
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -26.4,
+    "pts": 9,
+    "worst": "part 81 0.6 px above at (-0.72, -0.02, 2.45)"
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.17,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.0,
+   "frame": 3,
+   "hull_line": -8.6,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -28.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.72,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 3,
+   "hull_line": -9.0,
+   "leg_vis": [
+    0.6,
+    0.91
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -30.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.73,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.9,
+   "frame": 3,
+   "hull_line": -9.1,
+   "leg_vis": [
+    0.93,
+    0.83
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -30.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.48,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 3,
+   "hull_line": -9.0,
+   "leg_vis": [
+    0.9,
+    0.77
+   ],
+   "leg_vis_min": 0.77,
+   "scrhorn": {
+    "crown_px": -30.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.17,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 3,
+   "hull_line": -8.6,
+   "leg_vis": [
+    0.93,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -28.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "cover_brace",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.25,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 0,
+   "horn": {
+    "crown": 3.13,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.94,
+    0.84
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -29.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=3.7px reach=-4.9px",
+   "strut_worst_reach_px": -4.9
+  },
+  {
+   "bore_dot_max": -0.23,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 0,
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.88,
+    0.89
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=5.4px reach=-3.2px",
+   "strut_worst_reach_px": -3.2
+  },
+  {
+   "bore_dot_max": -0.31,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 0,
+   "hull_line": -11.4,
+   "leg_vis": [
+    0.84,
+    0.88
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.06 below_hull=4.7px reach=-3.5px",
+   "strut_worst_reach_px": -3.5
+  },
+  {
+   "bore_dot_max": -0.51,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 0.9,
+   "frame": 0,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 0.8,
+   "frame": 0,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.61,
+    0.89
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -33.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.72,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 0,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.91,
+    0.61
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.64,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.6
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.43,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 0,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.94,
+    0.78
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.25,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 1,
+   "horn": {
+    "crown": 3.13,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.94,
+    0.84
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -29.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=3.7px reach=-4.9px",
+   "strut_worst_reach_px": -4.9
+  },
+  {
+   "bore_dot_max": -0.23,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 1,
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.88,
+    0.89
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=5.4px reach=-3.2px",
+   "strut_worst_reach_px": -3.2
+  },
+  {
+   "bore_dot_max": -0.31,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 1,
+   "hull_line": -11.4,
+   "leg_vis": [
+    0.84,
+    0.88
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.06 below_hull=4.7px reach=-3.5px",
+   "strut_worst_reach_px": -3.5
+  },
+  {
+   "bore_dot_max": -0.51,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 0.9,
+   "frame": 1,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 0.8,
+   "frame": 1,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.61,
+    0.89
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.72,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 1,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.91,
+    0.61
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.64,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 1,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.6
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.43,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 1,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.94,
+    0.78
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.25,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 2,
+   "horn": {
+    "crown": 3.13,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.94,
+    0.84
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -29.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=3.7px reach=-4.9px",
+   "strut_worst_reach_px": -4.9
+  },
+  {
+   "bore_dot_max": -0.23,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 2,
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.88,
+    0.89
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=5.4px reach=-3.2px",
+   "strut_worst_reach_px": -3.2
+  },
+  {
+   "bore_dot_max": -0.31,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 2,
+   "hull_line": -11.4,
+   "leg_vis": [
+    0.84,
+    0.88
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.06 below_hull=4.7px reach=-3.5px",
+   "strut_worst_reach_px": -3.5
+  },
+  {
+   "bore_dot_max": -0.51,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 0.9,
+   "frame": 2,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 0.8,
+   "frame": 2,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.61,
+    0.89
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.72,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 2,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.91,
+    0.61
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.64,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 2,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.6
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.43,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 2,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.94,
+    0.78
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -30.7,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.25,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 3,
+   "horn": {
+    "crown": 3.13,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.94,
+    0.84
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -29.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=3.7px reach=-4.9px",
+   "strut_worst_reach_px": -4.9
+  },
+  {
+   "bore_dot_max": -0.23,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 3,
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.88,
+    0.89
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=5.4px reach=-3.2px",
+   "strut_worst_reach_px": -3.2
+  },
+  {
+   "bore_dot_max": -0.31,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 3,
+   "hull_line": -11.4,
+   "leg_vis": [
+    0.84,
+    0.88
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.06 below_hull=4.7px reach=-3.5px",
+   "strut_worst_reach_px": -3.5
+  },
+  {
+   "bore_dot_max": -0.51,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 0.9,
+   "frame": 3,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 0.8,
+   "frame": 3,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.61,
+    0.89
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.72,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 3,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.91,
+    0.61
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -33.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.64,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 3,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.6
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.43,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 3,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.94,
+    0.78
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -30.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.25,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 4,
+   "horn": {
+    "crown": 3.13,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.94,
+    0.84
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -29.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=3.7px reach=-4.9px",
+   "strut_worst_reach_px": -4.9
+  },
+  {
+   "bore_dot_max": -0.23,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 4,
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.88,
+    0.89
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=5.4px reach=-3.2px",
+   "strut_worst_reach_px": -3.2
+  },
+  {
+   "bore_dot_max": -0.31,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 4,
+   "hull_line": -11.4,
+   "leg_vis": [
+    0.84,
+    0.88
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.06 below_hull=4.7px reach=-3.5px",
+   "strut_worst_reach_px": -3.5
+  },
+  {
+   "bore_dot_max": -0.51,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 0.9,
+   "frame": 4,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 0.8,
+   "frame": 4,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.61,
+    0.89
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.72,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 4,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.91,
+    0.61
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -33.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.64,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 4,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.6
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.43,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 4,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.94,
+    0.78
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -30.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.25,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 5,
+   "horn": {
+    "crown": 3.13,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.94,
+    0.84
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -29.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=3.7px reach=-4.9px",
+   "strut_worst_reach_px": -4.9
+  },
+  {
+   "bore_dot_max": -0.23,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 3.2,
+   "frame": 5,
+   "hull_line": -11.3,
+   "leg_vis": [
+    0.88,
+    0.89
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.09 below_hull=5.4px reach=-3.2px",
+   "strut_worst_reach_px": -3.2
+  },
+  {
+   "bore_dot_max": -0.31,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.8,
+   "frame": 5,
+   "hull_line": -11.4,
+   "leg_vis": [
+    0.84,
+    0.88
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -30.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "rifle part 116 z=1.06 below_hull=4.7px reach=-3.5px",
+   "strut_worst_reach_px": -3.5
+  },
+  {
+   "bore_dot_max": -0.51,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 0.9,
+   "frame": 5,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.8,
+    0.89
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -31.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.7,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 0.8,
+   "frame": 5,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.61,
+    0.89
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -32.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.72,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.5,
+   "frame": 5,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.91,
+    0.61
+   ],
+   "leg_vis_min": 0.61,
+   "scrhorn": {
+    "crown_px": -33.0,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.64,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 5,
+   "hull_line": -11.5,
+   "leg_vis": [
+    0.94,
+    0.6
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -32.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.43,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 5,
+   "hull_line": -11.2,
+   "leg_vis": [
+    0.94,
+    0.78
+   ],
+   "leg_vis_min": 0.78,
+   "scrhorn": {
+    "crown_px": -30.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "disrupted",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.41,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 0,
+   "horn": {
+    "crown": 3.36,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -13.4,
+   "leg_vis": [
+    0.91,
+    0.79
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -32.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.6,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 0,
+   "hull_line": -13.4,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -31.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.41,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 0,
+   "hull_line": -13.4,
+   "leg_vis": [
+    0.83,
+    0.9
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -32.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.17,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -13.2,
+   "leg_vis": [
+    0.79,
+    0.9
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -33.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 0,
+   "hull_line": -13.6,
+   "leg_vis": [
+    0.55,
+    0.93
+   ],
+   "leg_vis_min": 0.55,
+   "scrhorn": {
+    "crown_px": -34.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.93,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 0,
+   "hull_line": -13.7,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -35.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.74,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 0,
+   "hull_line": -13.6,
+   "leg_vis": [
+    0.93,
+    0.67
+   ],
+   "leg_vis_min": 0.67,
+   "scrhorn": {
+    "crown_px": -34.8,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.17,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 0,
+   "hull_line": -13.2,
+   "leg_vis": [
+    0.93,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -33.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.2,
+   "facing": 0,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 1,
+   "horn": {
+    "crown": 3.14,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -11.8,
+   "leg_vis": [
+    0.91,
+    0.83
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -29.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.36,
+   "facing": 1,
+   "flags": [],
+   "foot_line": 2.9,
+   "frame": 1,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.88,
+    0.91
+   ],
+   "leg_vis_min": 0.88,
+   "scrhorn": {
+    "crown_px": -29.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "rifle part 116 z=1.52 below_hull=4.0px reach=-4.6px",
+   "strut_worst_reach_px": -4.6
+  },
+  {
+   "bore_dot_max": 0.2,
+   "facing": 2,
+   "flags": [],
+   "foot_line": 2.7,
+   "frame": 1,
+   "hull_line": -11.8,
+   "leg_vis": [
+    0.84,
+    0.91
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -29.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "rifle part 116 z=1.52 below_hull=3.1px reach=-5.4px",
+   "strut_worst_reach_px": -5.4
+  },
+  {
+   "bore_dot_max": -0.29,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 1,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.79,
+    0.89
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -31.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.79,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 1,
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.6,
+    0.93
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.95,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.8,
+   "frame": 1,
+   "hull_line": -12.1,
+   "leg_vis": [
+    0.94,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -33.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.79,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.4,
+   "frame": 1,
+   "hull_line": -12.0,
+   "leg_vis": [
+    0.93,
+    0.63
+   ],
+   "leg_vis_min": 0.63,
+   "scrhorn": {
+    "crown_px": -33.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.29,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 1,
+   "hull_line": -11.6,
+   "leg_vis": [
+    0.93,
+    0.74
+   ],
+   "leg_vis_min": 0.74,
+   "scrhorn": {
+    "crown_px": -31.4,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.41,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 474,
+     "worst": "part 89 2.6 px above at (0.83, -0.72, 2.38)"
+    }
+   ],
+   "foot_line": 2.6,
+   "frame": 2,
+   "horn": {
+    "crown": 2.58,
+    "pts_R0.35": 0,
+    "pts_R0.65": 0,
+    "worst": ""
+   },
+   "hull_line": -6.6,
+   "leg_vis": [
+    0.91,
+    0.76
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -20.3,
+    "pts": 474,
+    "worst": "part 89 2.6 px above at (0.83, -0.72, 2.38)"
+   },
+   "set": "death",
+   "strut_worst": "rifle part 116 z=0.75 below_hull=2.5px reach=-0.7px",
+   "strut_worst_reach_px": -0.7
+  },
+  {
+   "bore_dot_max": -0.9,
+   "facing": 1,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 491,
+     "worst": "part 97 3.1 px above at (0.19, 0.58, 2.53)"
+    }
+   ],
+   "foot_line": 2.8,
+   "frame": 2,
+   "hull_line": -6.1,
+   "leg_vis": [
+    0.85,
+    0.9
+   ],
+   "leg_vis_min": 0.85,
+   "scrhorn": {
+    "crown_px": -18.7,
+    "pts": 491,
+    "worst": "part 97 3.1 px above at (0.19, 0.58, 2.53)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.94,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 438,
+     "worst": "part 81 2.6 px above at (-0.72, 0.83, 2.38)"
+    }
+   ],
+   "foot_line": 2.6,
+   "frame": 2,
+   "hull_line": -6.6,
+   "leg_vis": [
+    0.82,
+    0.89
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -20.3,
+    "pts": 438,
+    "worst": "part 81 2.6 px above at (-0.72, 0.83, 2.38)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.76,
+   "facing": 3,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 2,
+   "hull_line": -8.7,
+   "leg_vis": [
+    0.76,
+    0.93
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -25.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.36,
+   "facing": 4,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 2,
+   "hull_line": -10.6,
+   "leg_vis": [
+    0.56,
+    0.91
+   ],
+   "leg_vis_min": 0.56,
+   "scrhorn": {
+    "crown_px": -30.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.13,
+   "facing": 5,
+   "flags": [],
+   "foot_line": 1.7,
+   "frame": 2,
+   "hull_line": -11.7,
+   "leg_vis": [
+    0.91,
+    0.82
+   ],
+   "leg_vis_min": 0.82,
+   "scrhorn": {
+    "crown_px": -32.6,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "rifle part 116 z=0.71 below_hull=2.6px reach=-4.8px",
+   "strut_worst_reach_px": -4.8
+  },
+  {
+   "bore_dot_max": 0.17,
+   "facing": 6,
+   "flags": [],
+   "foot_line": 1.3,
+   "frame": 2,
+   "hull_line": -10.6,
+   "leg_vis": [
+    0.91,
+    0.73
+   ],
+   "leg_vis_min": 0.73,
+   "scrhorn": {
+    "crown_px": -30.9,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "rifle part 116 z=0.71 below_hull=2.7px reach=-3.3px",
+   "strut_worst_reach_px": -3.3
+  },
+  {
+   "bore_dot_max": -0.01,
+   "facing": 7,
+   "flags": [],
+   "foot_line": 1.2,
+   "frame": 2,
+   "hull_line": -8.7,
+   "leg_vis": [
+    0.93,
+    0.72
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -25.3,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "rifle part 116 z=0.75 below_hull=3.1px reach=-0.8px",
+   "strut_worst_reach_px": -0.8
+  },
+  {
+   "bore_dot_max": -0.42,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 2761,
+     "worst": "part 173 6.5 px above at (1.27, -0.35, 2.01) [pod]"
+    }
+   ],
+   "foot_line": 3.2,
+   "frame": 3,
+   "horn": {
+    "crown": 1.79,
+    "pts_R0.35": 0,
+    "pts_R0.65": 465,
+    "worst": ""
+   },
+   "hull_line": -1.7,
+   "leg_vis": [
+    0.88,
+    0.6
+   ],
+   "leg_vis_min": 0.6,
+   "scrhorn": {
+    "crown_px": -9.6,
+    "pts": 2761,
+    "worst": "part 173 6.5 px above at (1.27, -0.35, 2.01) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.98,
+   "facing": 1,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 1500,
+     "worst": "part 97 5.8 px above at (0.36, 1.27, 1.98)"
+    }
+   ],
+   "foot_line": 4.2,
+   "frame": 3,
+   "hull_line": -0.9,
+   "leg_vis": [
+    0.76,
+    0.83
+   ],
+   "leg_vis_min": 0.76,
+   "scrhorn": {
+    "crown_px": -7.1,
+    "pts": 1500,
+    "worst": "part 97 5.8 px above at (0.36, 1.27, 1.98)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.95,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 2588,
+     "worst": "part 137 5.0 px above at (-1.01, 1.19, 1.57) [arms]"
+    }
+   ],
+   "foot_line": 3.6,
+   "frame": 3,
+   "hull_line": -1.7,
+   "leg_vis": [
+    0.71,
+    0.87
+   ],
+   "leg_vis_min": 0.71,
+   "scrhorn": {
+    "crown_px": -9.6,
+    "pts": 2588,
+    "worst": "part 137 5.0 px above at (-1.01, 1.19, 1.57) [arms]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.56,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 10,
+     "worst": "part 81 1.0 px above at (-1.56, 0.89, 1.61)"
+    }
+   ],
+   "foot_line": 1.2,
+   "frame": 3,
+   "hull_line": -5.0,
+   "leg_vis": [
+    0.72,
+    0.94
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -17.5,
+    "pts": 10,
+    "worst": "part 81 1.0 px above at (-1.56, 0.89, 1.61)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.05,
+   "facing": 4,
+   "flags": [],
+   "foot_line": -0.2,
+   "frame": 3,
+   "hull_line": -8.5,
+   "leg_vis": [
+    0.65,
+    0.89
+   ],
+   "leg_vis_min": 0.65,
+   "scrhorn": {
+    "crown_px": -25.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.61,
+   "facing": 5,
+   "flags": [],
+   "foot_line": -0.5,
+   "frame": 3,
+   "hull_line": -9.9,
+   "leg_vis": [
+    0.89,
+    0.85
+   ],
+   "leg_vis_min": 0.85,
+   "scrhorn": {
+    "crown_px": -28.1,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "rifle part 116 z=0.56 below_hull=2.6px reach=-0.8px",
+   "strut_worst_reach_px": -0.8
+  },
+  {
+   "bore_dot_max": 0.58,
+   "facing": 6,
+   "flags": [],
+   "foot_line": -0.2,
+   "frame": 3,
+   "hull_line": -8.5,
+   "leg_vis": [
+    0.91,
+    0.8
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -25.5,
+    "pts": 0,
+    "worst": ""
+   },
+   "set": "death",
+   "strut_worst": "rifle part 116 z=0.58 below_hull=2.2px reach=-0.1px",
+   "strut_worst_reach_px": -0.1
+  },
+  {
+   "bore_dot_max": 0.19,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 10,
+     "worst": "part 89 1.0 px above at (0.89, -1.56, 1.61)"
+    }
+   ],
+   "foot_line": 1.1,
+   "frame": 3,
+   "hull_line": -5.0,
+   "leg_vis": [
+    0.93,
+    0.67
+   ],
+   "leg_vis_min": 0.67,
+   "scrhorn": {
+    "crown_px": -17.5,
+    "pts": 10,
+    "worst": "part 89 1.0 px above at (0.89, -1.56, 1.61)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.77,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "horn",
+     "pts": 75,
+     "worst": "part 93 +0.13 m at dh 0.33"
+    },
+    {
+     "check": "scrhorn",
+     "pts": 4882,
+     "worst": "part 173 7.7 px above at (1.83, -0.34, 1.43) [pod]"
+    }
+   ],
+   "foot_line": 3.5,
+   "frame": 4,
+   "horn": {
+    "crown": 0.98,
+    "pts_R0.35": 75,
+    "pts_R0.65": 3072,
+    "worst": "part 93 +0.13 m at dh 0.33"
+   },
+   "hull_line": 5.1,
+   "leg_vis": [
+    0.91,
+    0.49
+   ],
+   "leg_vis_min": 0.49,
+   "scrhorn": {
+    "crown_px": -0.4,
+    "pts": 4882,
+    "worst": "part 173 7.7 px above at (1.83, -0.34, 1.43) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.89,
+   "facing": 1,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 4190,
+     "worst": "part 171 6.7 px above at (0.80, 1.65, 1.43) [pod]"
+    }
+   ],
+   "foot_line": 4.2,
+   "frame": 4,
+   "hull_line": 8.2,
+   "leg_vis": [
+    0.23,
+    0.79
+   ],
+   "leg_vis_min": 0.23,
+   "scrhorn": {
+    "crown_px": 2.5,
+    "pts": 4190,
+    "worst": "part 171 6.7 px above at (0.80, 1.65, 1.43) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.77,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 3040,
+     "worst": "part 137 7.2 px above at (-1.02, 1.68, 1.04) [arms]"
+    }
+   ],
+   "foot_line": 3.6,
+   "frame": 4,
+   "hull_line": 5.1,
+   "leg_vis": [
+    0.48,
+    0.88
+   ],
+   "leg_vis_min": 0.48,
+   "scrhorn": {
+    "crown_px": -0.4,
+    "pts": 3040,
+    "worst": "part 137 7.2 px above at (-1.02, 1.68, 1.04) [arms]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.4,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 159,
+     "worst": "part 81 3.7 px above at (-1.82, 1.24, 1.12)"
+    }
+   ],
+   "foot_line": 1.3,
+   "frame": 4,
+   "hull_line": -1.3,
+   "leg_vis": [
+    0.73,
+    0.93
+   ],
+   "leg_vis_min": 0.73,
+   "scrhorn": {
+    "crown_px": -9.6,
+    "pts": 159,
+    "worst": "part 81 3.7 px above at (-1.82, 1.24, 1.12)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.03,
+   "facing": 4,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 615,
+     "worst": "part 97 2.0 px above at (-2.01, 0.05, 1.39)"
+    }
+   ],
+   "foot_line": 0.0,
+   "frame": 4,
+   "hull_line": -5.6,
+   "leg_vis": [
+    0.8,
+    0.9
+   ],
+   "leg_vis_min": 0.8,
+   "scrhorn": {
+    "crown_px": -19.5,
+    "pts": 615,
+    "worst": "part 97 2.0 px above at (-2.01, 0.05, 1.39)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.09,
+   "facing": 5,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 347,
+     "worst": "part 97 1.7 px above at (-0.89, -1.81, 1.39)"
+    }
+   ],
+   "foot_line": -0.4,
+   "frame": 4,
+   "hull_line": -7.2,
+   "leg_vis": [
+    0.9,
+    0.87
+   ],
+   "leg_vis_min": 0.87,
+   "scrhorn": {
+    "crown_px": -22.7,
+    "pts": 347,
+    "worst": "part 97 1.7 px above at (-0.89, -1.81, 1.39)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.03,
+   "facing": 6,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 46,
+     "worst": "part 97 2.0 px above at (0.05, -2.03, 1.38)"
+    }
+   ],
+   "foot_line": 0.0,
+   "frame": 4,
+   "hull_line": -5.6,
+   "leg_vis": [
+    0.9,
+    0.84
+   ],
+   "leg_vis_min": 0.84,
+   "scrhorn": {
+    "crown_px": -19.5,
+    "pts": 46,
+    "worst": "part 97 2.0 px above at (0.05, -2.03, 1.38)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.4,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 159,
+     "worst": "part 89 3.7 px above at (1.24, -1.82, 1.12)"
+    }
+   ],
+   "foot_line": 1.1,
+   "frame": 4,
+   "hull_line": -1.3,
+   "leg_vis": [
+    0.9,
+    0.72
+   ],
+   "leg_vis_min": 0.72,
+   "scrhorn": {
+    "crown_px": -9.6,
+    "pts": 159,
+    "worst": "part 89 3.7 px above at (1.24, -1.82, 1.12)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.79,
+   "facing": 0,
+   "flags": [
+    {
+     "check": "horn",
+     "pts": 1288,
+     "worst": "part 171 +0.60 m at dh 0.31"
+    },
+    {
+     "check": "scrhorn",
+     "pts": 6700,
+     "worst": "part 173 9.3 px above at (1.87, -0.34, 0.74) [pod]"
+    }
+   ],
+   "foot_line": 5.3,
+   "frame": 5,
+   "horn": {
+    "crown": 0.09,
+    "pts_R0.35": 1288,
+    "pts_R0.65": 5065,
+    "worst": "part 171 +0.60 m at dh 0.31"
+   },
+   "hull_line": 14.6,
+   "leg_vis": [
+    0.94,
+    0.54
+   ],
+   "leg_vis_min": 0.54,
+   "scrhorn": {
+    "crown_px": 8.3,
+    "pts": 6700,
+    "worst": "part 173 9.3 px above at (1.87, -0.34, 0.74) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.95,
+   "facing": 1,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 6184,
+     "worst": "part 15 9.0 px above at (-0.21, 0.67, -0.05)"
+    }
+   ],
+   "foot_line": 6.8,
+   "frame": 5,
+   "hull_line": 18.0,
+   "leg_vis": [
+    0.2,
+    0.93
+   ],
+   "leg_vis_min": 0.2,
+   "scrhorn": {
+    "crown_px": 11.4,
+    "pts": 6184,
+    "worst": "part 15 9.0 px above at (-0.21, 0.67, -0.05)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.79,
+   "facing": 2,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 3774,
+     "worst": "part 137 8.2 px above at (-1.00, 1.92, 0.37) [arms]"
+    }
+   ],
+   "foot_line": 5.5,
+   "frame": 5,
+   "hull_line": 14.6,
+   "leg_vis": [
+    0.43,
+    0.91
+   ],
+   "leg_vis_min": 0.43,
+   "scrhorn": {
+    "crown_px": 8.3,
+    "pts": 3774,
+    "worst": "part 137 8.2 px above at (-1.00, 1.92, 0.37) [arms]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.28,
+   "facing": 3,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 1873,
+     "worst": "part 81 6.1 px above at (-2.18, 1.17, 0.33)"
+    }
+   ],
+   "foot_line": 1.3,
+   "frame": 5,
+   "hull_line": 5.0,
+   "leg_vis": [
+    0.7,
+    0.9
+   ],
+   "leg_vis_min": 0.7,
+   "scrhorn": {
+    "crown_px": -1.2,
+    "pts": 1873,
+    "worst": "part 81 6.1 px above at (-2.18, 1.17, 0.33)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.22,
+   "facing": 4,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 3148,
+     "worst": "part 97 4.4 px above at (-2.37, -0.13, 0.61)"
+    }
+   ],
+   "foot_line": 0.3,
+   "frame": 5,
+   "hull_line": -1.9,
+   "leg_vis": [
+    0.83,
+    0.91
+   ],
+   "leg_vis_min": 0.83,
+   "scrhorn": {
+    "crown_px": -11.5,
+    "pts": 3148,
+    "worst": "part 97 4.4 px above at (-2.37, -0.13, 0.61)"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.39,
+   "facing": 5,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 2115,
+     "worst": "part 163 4.1 px above at (-1.11, -1.98, 0.69) [pod]"
+    }
+   ],
+   "foot_line": -0.3,
+   "frame": 5,
+   "hull_line": -3.6,
+   "leg_vis": [
+    0.89,
+    0.87
+   ],
+   "leg_vis_min": 0.87,
+   "scrhorn": {
+    "crown_px": -15.0,
+    "pts": 2115,
+    "worst": "part 163 4.1 px above at (-1.11, -1.98, 0.69) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": 0.22,
+   "facing": 6,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 1032,
+     "worst": "part 163 4.8 px above at (-0.10, -2.31, 0.67) [pod]"
+    }
+   ],
+   "foot_line": 0.3,
+   "frame": 5,
+   "hull_line": -1.9,
+   "leg_vis": [
+    0.9,
+    0.85
+   ],
+   "leg_vis_min": 0.85,
+   "scrhorn": {
+    "crown_px": -11.5,
+    "pts": 1032,
+    "worst": "part 163 4.8 px above at (-0.10, -2.31, 0.67) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  },
+  {
+   "bore_dot_max": -0.28,
+   "facing": 7,
+   "flags": [
+    {
+     "check": "scrhorn",
+     "pts": 1919,
+     "worst": "part 168 7.4 px above at (1.41, -1.88, 0.68) [pod]"
+    }
+   ],
+   "foot_line": 1.1,
+   "frame": 5,
+   "hull_line": 5.0,
+   "leg_vis": [
+    0.9,
+    0.79
+   ],
+   "leg_vis_min": 0.79,
+   "scrhorn": {
+    "crown_px": -1.2,
+    "pts": 1919,
+    "worst": "part 168 7.4 px above at (1.41, -1.88, 0.68) [pod]"
+   },
+   "set": "death",
+   "strut_worst": "",
+   "strut_worst_reach_px": null
+  }
+ ],
+ "secs": 47.068,
+ "tool": "scratch/s10b_sweep.gd (s10_sweep.gd + screen horn, all facings)",
+ "unit": "ai_trooper",
+ "eye": {
+  "tool": "scratch/s10_eye.py",
+  "cells": 672,
+  "flag_cells": 0,
+  "flags": [],
+  "max_blob_share_worst": 1.0,
+  "flag_counts": {}
+ }
+}

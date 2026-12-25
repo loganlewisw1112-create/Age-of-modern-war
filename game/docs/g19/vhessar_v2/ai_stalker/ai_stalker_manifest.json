@@ -1,0 +1,352 @@
+{
+  "contact": "ai_stalker_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_ai_stalker.gd",
+  "icon": "ai_stalker_icon.png",
+  "name": "Fang Stalker",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/skitter.gif",
+      "sets": [
+        "skitter"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/gatling_burst.gif",
+      "sets": [
+        "gatling_burst"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/mandible_tear.gif",
+      "sets": [
+        "mandible_tear"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/pounce_impale.gif",
+      "sets": [
+        "pounce_impale"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/rear_guard.gif",
+      "sets": [
+        "rear_guard"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/disrupted.gif",
+      "sets": [
+        "disrupted"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "skitter",
+        "gatling_burst",
+        "mandible_tear",
+        "pounce_impale",
+        "rear_guard",
+        "disrupted",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        200,
+        150
+      ],
+      "file": "ai_stalker_idle.png",
+      "fps": 6,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "ai_stalker_idle@2x.png",
+      "hd_mask": "ai_stalker_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "ai_stalker_idle_mask.png",
+      "pivot": [
+        100,
+        112
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        200,
+        150
+      ],
+      "file": "ai_stalker_skitter.png",
+      "fps": 12,
+      "frames": [
+        "skitter_0",
+        "skitter_1",
+        "skitter_2",
+        "skitter_3",
+        "skitter_4",
+        "skitter_5",
+        "skitter_6",
+        "skitter_7"
+      ],
+      "hd": "ai_stalker_skitter@2x.png",
+      "hd_mask": "ai_stalker_skitter@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "ai_stalker_skitter_mask.png",
+      "pivot": [
+        100,
+        112
+      ],
+      "root_motion_m": [],
+      "set": "skitter"
+    },
+    {
+      "cell": [
+        200,
+        150
+      ],
+      "file": "ai_stalker_gatling_burst.png",
+      "fps": 10,
+      "frames": [
+        "gatling_burst_0",
+        "gatling_burst_1",
+        "gatling_burst_2",
+        "gatling_burst_3",
+        "gatling_burst_4",
+        "gatling_burst_5"
+      ],
+      "hd": "ai_stalker_gatling_burst@2x.png",
+      "hd_mask": "ai_stalker_gatling_burst@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_stalker_gatling_burst_mask.png",
+      "pivot": [
+        100,
+        112
+      ],
+      "root_motion_m": [],
+      "set": "gatling_burst"
+    },
+    {
+      "cell": [
+        200,
+        150
+      ],
+      "file": "ai_stalker_mandible_tear.png",
+      "fps": 9,
+      "frames": [
+        "mandible_tear_0",
+        "mandible_tear_1",
+        "mandible_tear_2",
+        "mandible_tear_3",
+        "mandible_tear_4",
+        "mandible_tear_5"
+      ],
+      "hd": "ai_stalker_mandible_tear@2x.png",
+      "hd_mask": "ai_stalker_mandible_tear@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_stalker_mandible_tear_mask.png",
+      "pivot": [
+        100,
+        112
+      ],
+      "root_motion_m": [],
+      "set": "mandible_tear"
+    },
+    {
+      "cell": [
+        200,
+        150
+      ],
+      "file": "ai_stalker_pounce_impale.png",
+      "fps": 10,
+      "frames": [
+        "pounce_impale_0",
+        "pounce_impale_1",
+        "pounce_impale_2",
+        "pounce_impale_3",
+        "pounce_impale_4",
+        "pounce_impale_5",
+        "pounce_impale_6",
+        "pounce_impale_7"
+      ],
+      "hd": "ai_stalker_pounce_impale@2x.png",
+      "hd_mask": "ai_stalker_pounce_impale@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "ai_stalker_pounce_impale_mask.png",
+      "pivot": [
+        100,
+        112
+      ],
+      "root_motion_m": [],
+      "set": "pounce_impale"
+    },
+    {
+      "cell": [
+        200,
+        150
+      ],
+      "file": "ai_stalker_rear_guard.png",
+      "fps": 8,
+      "frames": [
+        "rear_guard_0",
+        "rear_guard_1",
+        "rear_guard_2",
+        "rear_guard_3"
+      ],
+      "hd": "ai_stalker_rear_guard@2x.png",
+      "hd_mask": "ai_stalker_rear_guard@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "ai_stalker_rear_guard_mask.png",
+      "pivot": [
+        100,
+        112
+      ],
+      "root_motion_m": [],
+      "set": "rear_guard"
+    },
+    {
+      "cell": [
+        200,
+        150
+      ],
+      "file": "ai_stalker_disrupted.png",
+      "fps": 8,
+      "frames": [
+        "disrupted_0",
+        "disrupted_1",
+        "disrupted_2",
+        "disrupted_3",
+        "disrupted_4",
+        "disrupted_5"
+      ],
+      "hd": "ai_stalker_disrupted@2x.png",
+      "hd_mask": "ai_stalker_disrupted@2x_mask.png",
+      "hold_last": true,
+      "kind": "disrupted",
+      "loop": false,
+      "mask": "ai_stalker_disrupted_mask.png",
+      "pivot": [
+        100,
+        112
+      ],
+      "root_motion_m": [],
+      "set": "disrupted"
+    },
+    {
+      "cell": [
+        200,
+        150
+      ],
+      "file": "ai_stalker_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "ai_stalker_death@2x.png",
+      "hd_mask": "ai_stalker_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "ai_stalker_death_mask.png",
+      "pivot": [
+        100,
+        112
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 5.0,
+  "unit": "ai_stalker",
+  "version": "v2"
+}

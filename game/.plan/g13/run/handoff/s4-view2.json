@@ -1,0 +1,44 @@
+{
+  "from": "s4-view2",
+  "reason": "105-call line reached (70 % of 150). No Godot process or loop of mine is running.",
+  "locks": "presentation/, assets/art/, tools/art/, presentation tests, docs/g13/rail. sim/ belongs to s4-sim3: post a need.",
+  "done": [
+    "Command Post page (presentation/hud/command_page13.gd) and attack page (presentation/hud/attack_page13.gd), hooks in rail_page13, hud, freight_page13, bunker_hud; 10 tests in tests/test_command_page13.gd",
+    "Records: docs/g13/rail/IMPORT.md, RESEARCH.md, docs/g13/stages/RESEARCH.md; sheets sheet_track, sheet_hub, sheet_hub_moving, sheet_gates_shaft_hatch (label ART DIRECTOR PASS - OWNER REVIEW PENDING); three rows in OWNER_REVIEW.md",
+    "Security floor stage art dig and fit, hall and rooms: drawn (tools/art/g13_floor_security_stage.gd), exported and merged into assets/art/g13_floor_stages. Storage and workshop records in the manifest are unchanged (compared with tmp/s4-view2/stages_manifest_before.json). STAGE_AD_PASS security stays false until the orchestrator judges it, so the game does not draw it yet",
+    "Sheet for judgement: evidence/s4/view2/security_stages_sheet.png (IN WORK). Crate on carrier and cut cable drum were fixed before this export; seen in the sheet at its reduced size only",
+    "rail_surface13.gd:157 reads track.get(\"start\", track.from); it changes nothing until s4-sim3 adds the field (need s4.track_start, seq 15241)",
+    "floor_card13.gd:81 now writes the floor's name (Security + command) and not the type id (security)"
+  ],
+  "checks": {
+    "hash5": "5/5 PASS, evidence/s4/view2/hash5.log. Run BEFORE the last two edits (rail_surface13.gd:157, floor_card13.gd:81) and before the stage manifest merge",
+    "last_edits": "test_command_page13, test_rail_view13, test_hud13s2b: pass 22 fail 0, evidence/s4/view2/last_edits.log",
+    "pairs": "evidence/s4/view2/nb2_*.log: command+rail pages 17/0, hud13+hub13 28/0, hud13s2b+s2c 10/0, hud13s2d+look13s2 35/0, freight13+freight_lift13 rc 0"
+  },
+  "play720": {
+    "log": "evidence/s4/view2/play720.out",
+    "pictures": "evidence/s4/view2/play720 (16). LOOKED AT ONLY 03, 06, 08, 11, for: cut or overlapping text, wrong numbers, missing refusals, wrong floor, vehicles and men in walls",
+    "worked": "floor card, Command Post page, Add Selected (tank and squad), Reaction Force view, Auto-Defend and Send on, raid on B3 answered by lift and force back, one alert line per step",
+    "faults_open": [
+      "Key label Sh+P covers the end of 'Command Post' on the 24-button floor card (picture 11)",
+      "UNEXPLAINED: pressing Lock Down Bunker left it off and Auto-Defend went from ON to off (STATE locked, tick 583). Either the driver clicked the wrong button or the game is wrong. Find out first",
+      "Driver: with three men still selected J then L did not open the Rail tab, so pictures 11-13 do not show the attack row, card or map. Clear the selection first",
+      "Driver: click_bunker (play2.gd:121) has no BunkerStack on the surface map, script error in the driver, so 14-16 do not show the held station or shut doors",
+      "Driver prints train false: build_train_now is not in trains13.gd"
+    ]
+  },
+  "left_in_order": [
+    "Explain the Lock Down result, fix the key label, repair play2.gd, play 1280x720 again (bash tmp/s4-view2/play2.sh 1280x720 play720 90), then 1920x1080 (play1080). Look at every picture",
+    "Finished security floor: bash tmp/s4-view2/chain3.sh in the background (3 hall states of about 12-35 min each, 3 rooms, then verify with --kit=16; my notes say --kit=8, check which the exporter wants). I stopped it at hall running frame 2 of 32, nothing was written to assets by it as far as git status shows. Then --flat --type=security last. Then look at it in the game in running, emergency, shutdown, and make the IN WORK sheet of the three states",
+    "Hatch pictures 22-24 again and p6.png (names in evidence/s4/view1); the hub in the real game with its card and a train through it (Rail13.build_hub_now(w, e, floor))",
+    "Look at sheet_track, sheet_hub and sheet_hub_moving after their redraw: I did not",
+    "Lift vehicles set down beside the hatch: sim side, sim/systems/lift13.gd:316 calls Rail13.set_down. No need posted yet",
+    "hash5 again and the pairs at the end"
+  ],
+  "tools": "tmp/s4-view2/stat.sh '<next>' '<done>' posts a status with metered numbers (change the agent id); loop.sh <flag file> posts every 4 minutes while the flag file exists; stsheet.py builds the stage sheet; m4.py lays four pictures together",
+  "notes": [
+    "Renderer --frames needs a range, 20-20 and not 20",
+    "git status shows many untracked docs/g12/contact/*.png.import files. I did not establish who made them. Do not stage them blindly",
+    "Web fetches used: 9 of 10"
+  ]
+}

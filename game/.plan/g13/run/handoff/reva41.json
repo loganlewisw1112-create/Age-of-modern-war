@@ -1,0 +1,8 @@
+{"agent":"reva41","commit":"33e1fe52e","verdict":"REJECT (provisional)","review":"RUN/reviews/s2/S2-last-code-review.md","scripts":"RUN/tmp/reva41",
+"next_step":"In a fresh scratch copy (git archive 33e1fe52e game, bin/rts_core.dll, .import files, own APPDATA) run the six required files one at a time: bash tests/run.sh --only=test_overlap13s2, then test_freight13, test_fullfloor13, test_portal_motion13, test_carrier_damage13, test_net_flow13.",
+"then":["Explain the bay count error: test_pr41 seed 12 (tick 420) and test_fz41 seed 16 (tick 233); print the floor's vehicles and reservations and how long it lasts",
+"Confirm or drop the lift ring of test_fz41 seed 13 with a short deliberate case",
+"Blocking case at portal column 7 (practice match), and without Hold (test_pd41::test_pd); try moving the Leviathan within its floor and sending the carrier back",
+"Run test_rq41::test_rq, test_rp41::test_rp2, test_pd41::test_pc",
+"Check the loosened eye limit in test_overlap13s2 (~898-925), the RED and mutant logs, the slice 2 plan table and buttons, the FAIL lines in evidence/s2/final-suite/summary.txt"],
+"notes":"test files in tmp are named .gd.txt; run1/2/3.sh hold paths of the deleted scratch copy: edit them. Worktree code unchanged."}

@@ -1,0 +1,10 @@
+{"done":["B-308 probed (12e335235 PASS, c27f9bf19 FAIL hp 225.45 vs 225.0 G13 off, 10.45 vs 10.0 G13 on) and fixed: repair_why(..., building) takes the pre-countdown flag; tests/test_repair13s2.gd",
+"B-309 fixed in trips13.gd: make_landing_way via _park_order; _way_spot candidates tested with _spot_clear; _drive_on bay via new _clear_bay; 3 tests test_trips13::test_dbg41_* RED on c27f9bf19, green on fix",
+"determinism review note 2: Floor11.apply_order (sim path, no player_command) used by FullFloor13 _move_off/_tick_queue; test_fullfloor13::test_dbg41_a_sim_floor_order_is_not_a_player_command"],
+"left":["chain dbg41 running (RUN/tmp/s2-dbg41/chain.sh, step file); then BUGS B-308/B-309 FIXED, done post",
+"NEW: retry_parks PARK_WHY re-send gives a Leviathan (10.5,2.6) on B3 that overlaps a tank at (14.5,2.6) by 0.79: _park_try/_spot_clear test at PARKED_FACING (pi/4) while the hull ends facing its drive (~0.1)",
+"handover.dbg40 items (Mc3 survivor, _unboard set-down on own carrier, _gap vs _pose_gap) not taken: budget",
+"COMMANDS-walk test field-name gap not done",
+"trips13 _tick_to_bay held-floor re-pick (order.target = _bay_spot(bay, i, unit)) by list index unchecked (PARK_KEY kept: re-checked)"],
+"files_touched":["sim/systems/understrike11.gd","sim/systems/trips13.gd","sim/systems/understrike_floor11.gd","sim/systems/fullfloor13.gd","tests/test_repair13s2.gd","tests/test_trips13.gd","tests/test_fullfloor13.gd"],
+"evidence":["RUN/evidence/s2/dbg41-*.log (pending)"],"next_step":"wait for RUN/tmp/s2-dbg41/chain.done, read logs"}

@@ -1,0 +1,12 @@
+{"done":["trips13.gd: _still now counts every non-moving vehicle (MOVING_ORDERS move/attack_move, understrike_march; Hold counts as still) via _moving(); lift_spots riders use it too",
+"reasons name the blocker: WAIT_LIFT/WAIT_PORTAL/WAIT_OFF tails, _blocker_name(), trip.lift_block13, _waits_lift/_waits_route helpers (no presentation file touched)",
+"tests/test_carrier_route13.gd: 4 new test_b237_* tests (RED on old _still: 4 FAIL, log RUN/tmp/s2-fx86/red.log), existing assertions updated to named reason; file parses, ran",
+"targeted tests green except 1: RUN/evidence/s2/fx86-tests.log RESULT pass=197 fail=1 (test_b237_a_vehicle_under_hold_on_the_way_keeps_the_gap: trip does not end)"],
+"left":["trips13._drives (about line 1796): a Hold order must not count as driving: return _moving(v) or o.has('pend') style (keep net13_way logic); cause: red log showed 'Waiting: a vehicle is driving by the portal eye.' for Hold blocker",
+"rerun the 10 targeted tests into fx86-tests.log (it exists; overwrite once, ending TESTS OK)",
+"hash5 was started in background into RUN/evidence/s2/fx86-hash5.log (G13-off, check it ends HASH5 PASS; rerun after final edit if unsure)",
+"rerun RUN/tmp/s2-dbg16/route.gd (overlap_ticks=0) and RUN/tmp/reva28/probe28.gd (held=true with Hold)",
+"mark B-237 FIXED in BUGS.md, post done B-237"],
+"files_touched":["sim/systems/trips13.gd","tests/test_carrier_route13.gd"],
+"evidence":["RUN/evidence/s2/fx86-tests.log","RUN/evidence/s2/fx86-hash5.log (running)","RUN/tmp/s2-fx86/red.log"],
+"next_step":"edit _drives, rerun test_carrier_route13 alone then the full list"}

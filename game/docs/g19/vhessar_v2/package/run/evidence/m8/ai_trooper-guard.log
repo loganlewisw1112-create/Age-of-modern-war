@@ -1,0 +1,9 @@
+GUARD ai_trooper ai_trooper_cover_brace@2x.png moved=7
+GUARD ai_trooper ai_trooper_death.png moved=1
+GUARD ai_trooper ai_trooper_death@2x.png moved=7
+GUARD ai_trooper ai_trooper_disrupted@2x.png moved=12
+GUARD ai_trooper ai_trooper_idle@2x.png moved=9
+GUARD ai_trooper ai_trooper_overdrive_volley@2x.png moved=12
+GUARD ai_trooper ai_trooper_rifle_burst@2x.png moved=6
+GUARD ai_trooper ai_trooper_walk@2x.png moved=18
+G18_VH2_PALETTE_GUARD ai_trooper moved=72

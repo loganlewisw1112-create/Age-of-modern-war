@@ -1,0 +1,15 @@
+GUARD lancer lancer_beam_fire.png moved=40
+GUARD lancer lancer_beam_fire@2x.png moved=213
+GUARD lancer lancer_death.png moved=42
+GUARD lancer lancer_death@2x.png moved=140
+GUARD lancer lancer_disrupted.png moved=23
+GUARD lancer lancer_disrupted@2x.png moved=192
+GUARD lancer lancer_idle.png moved=16
+GUARD lancer lancer_idle@2x.png moved=165
+GUARD lancer lancer_move.png moved=16
+GUARD lancer lancer_move@2x.png moved=169
+GUARD lancer lancer_overcharge_lance.png moved=49
+GUARD lancer lancer_overcharge_lance@2x.png moved=243
+GUARD lancer lancer_shield_tilt.png moved=10
+GUARD lancer lancer_shield_tilt@2x.png moved=86
+G18_VH2_PALETTE_GUARD lancer moved=1404

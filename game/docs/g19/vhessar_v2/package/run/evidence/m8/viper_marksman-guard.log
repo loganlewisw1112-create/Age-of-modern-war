@@ -1,0 +1,6 @@
+GUARD viper_marksman viper_marksman_blade_strike@2x.png moved=5
+GUARD viper_marksman viper_marksman_cloak_crouch@2x.png moved=5
+GUARD viper_marksman viper_marksman_death@2x.png moved=13
+GUARD viper_marksman viper_marksman_rail_shot@2x.png moved=1
+GUARD viper_marksman viper_marksman_walk@2x.png moved=2
+G18_VH2_PALETTE_GUARD viper_marksman moved=26

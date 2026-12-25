@@ -1,0 +1,12 @@
+GUARD ummu ummu_bite.png moved=2
+GUARD ummu ummu_bite@2x.png moved=2
+GUARD ummu ummu_crawl.png moved=4
+GUARD ummu ummu_crawl@2x.png moved=4
+GUARD ummu ummu_death.png moved=18
+GUARD ummu ummu_death@2x.png moved=10
+GUARD ummu ummu_feral.png moved=2
+GUARD ummu ummu_feral@2x.png moved=3
+GUARD ummu ummu_hatch@2x.png moved=5
+GUARD ummu ummu_idle@2x.png moved=11
+GUARD ummu ummu_protective_curl.png moved=2
+G18_VH2_PALETTE_GUARD ummu moved=63

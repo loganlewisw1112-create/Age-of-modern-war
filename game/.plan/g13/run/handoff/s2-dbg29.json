@@ -1,0 +1,9 @@
+{"done":["root cause b235/b237: fixture rider is a Dray carrier under a player move; dbg28 kept player orders on their G12 path so it stood for ever behind the practice Leviathan at BAYS[0] on the lift landing (need b263.b235 seq 8480, unanswered)",
+ "fix in worktree (PROVISIONAL, fact B-263.keys): trips13 _replan_plain for every plain carrier order (move13 gate removed); fullfloor13.gd back to HEAD; test_carrier_route13 b263 player case split",
+ "dbg28 test_trips13 2 changed lines ok per parking.tests (BAYS[0] home -> centre only for two-bay)",
+ "dbg27 TOUCH: all G12 movement (Leviathan drove into standing carrier)",
+ "chain finished: dbg29-mutants.log M263a/b/c/e KILLED; dbg29-red.log 3 B-263 FAIL at HEAD; dbg29-tests.log RESULT pass=281 fail=0 TESTS OK; dbg29-hash5.log HASH5 PASS (5/5); dbg29-route.log overlap_ticks=0; dbg29-perf.log hashes 59c75b27/b02a6bf9 unchanged; dbg29-play.log parts c,d EXIT 0",
+ "BUGS.md: B-263 row added, @P3@ and @TOUCH@ filled"],
+ "left":["delete scratch dbg26/27/28/29 under C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad after a reparse-point check (not done)","orch: answer need b263.b235 (provisional way-round for player carrier orders)"],
+ "files_touched":["sim/systems/trips13.gd","sim/systems/fullfloor13.gd (back to HEAD)","tests/test_carrier_route13.gd",".plan/g13/run/BUGS.md"],
+ "evidence":["RUN/evidence/s2/dbg29-*.log"],"next_step":"nothing running; scratch cleanup only. dbg29-play TOUCH: 177 lines all G12 movement (Leviathan drove into standing carrier), carrier drove on t1113 clear; BUGS.md @CHAIN@ x9 filled, B-263 FIXED (uncommitted)"}

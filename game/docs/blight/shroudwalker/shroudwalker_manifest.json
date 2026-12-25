@@ -1,0 +1,447 @@
+{
+  "unit": "shroudwalker",
+  "name": "Shroudwalker",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "shroudwalker_idle.png",
+      "hd": "shroudwalker_idle@2x.png",
+      "mask": "shroudwalker_idle_mask.png",
+      "mask_hd": "shroudwalker_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        525,
+        492
+      ],
+      "pivot": [
+        175,
+        403
+      ],
+      "fps": 3,
+      "loop": true,
+      "fog": "shroudwalker_idle_fog.png",
+      "fog_hd": "shroudwalker_idle_fog@2x.png"
+    },
+    {
+      "set": "stride",
+      "kind": "move",
+      "file": "shroudwalker_stride.png",
+      "hd": "shroudwalker_stride@2x.png",
+      "mask": "shroudwalker_stride_mask.png",
+      "mask_hd": "shroudwalker_stride_mask@2x.png",
+      "frames": [
+        "stride_0",
+        "stride_1",
+        "stride_2",
+        "stride_3",
+        "stride_4",
+        "stride_5",
+        "stride_6",
+        "stride_7"
+      ],
+      "cell": [
+        546,
+        518
+      ],
+      "pivot": [
+        196,
+        421
+      ],
+      "fps": 4,
+      "loop": true,
+      "fog": "shroudwalker_stride_fog.png",
+      "fog_hd": "shroudwalker_stride_fog@2x.png"
+    },
+    {
+      "set": "snatch",
+      "kind": "attack",
+      "file": "shroudwalker_snatch.png",
+      "hd": "shroudwalker_snatch@2x.png",
+      "mask": "shroudwalker_snatch_mask.png",
+      "mask_hd": "shroudwalker_snatch_mask@2x.png",
+      "frames": [
+        "snatch_0",
+        "snatch_1",
+        "snatch_2",
+        "snatch_3",
+        "snatch_4",
+        "snatch_5",
+        "snatch_6",
+        "snatch_7"
+      ],
+      "cell": [
+        525,
+        492
+      ],
+      "pivot": [
+        175,
+        403
+      ],
+      "fps": 6,
+      "loop": false,
+      "fog": "shroudwalker_snatch_fog.png",
+      "fog_hd": "shroudwalker_snatch_fog@2x.png"
+    },
+    {
+      "set": "skewer",
+      "kind": "attack",
+      "file": "shroudwalker_skewer.png",
+      "hd": "shroudwalker_skewer@2x.png",
+      "mask": "shroudwalker_skewer_mask.png",
+      "mask_hd": "shroudwalker_skewer_mask@2x.png",
+      "frames": [
+        "skewer_0",
+        "skewer_1",
+        "skewer_2",
+        "skewer_3",
+        "skewer_4",
+        "skewer_5"
+      ],
+      "cell": [
+        566,
+        532
+      ],
+      "pivot": [
+        216,
+        434
+      ],
+      "fps": 6,
+      "loop": false,
+      "fog": "shroudwalker_skewer_fog.png",
+      "fog_hd": "shroudwalker_skewer_fog@2x.png"
+    },
+    {
+      "set": "rip",
+      "kind": "attack",
+      "file": "shroudwalker_rip.png",
+      "hd": "shroudwalker_rip@2x.png",
+      "mask": "shroudwalker_rip_mask.png",
+      "mask_hd": "shroudwalker_rip_mask@2x.png",
+      "frames": [
+        "rip_0",
+        "rip_1",
+        "rip_2",
+        "rip_3",
+        "rip_4",
+        "rip_5"
+      ],
+      "cell": [
+        525,
+        492
+      ],
+      "pivot": [
+        175,
+        403
+      ],
+      "fps": 6,
+      "loop": false,
+      "fog": "shroudwalker_rip_fog.png",
+      "fog_hd": "shroudwalker_rip_fog@2x.png"
+    },
+    {
+      "set": "rain",
+      "kind": "attack",
+      "file": "shroudwalker_rain.png",
+      "hd": "shroudwalker_rain@2x.png",
+      "mask": "shroudwalker_rain_mask.png",
+      "mask_hd": "shroudwalker_rain_mask@2x.png",
+      "frames": [
+        "rain_0",
+        "rain_1",
+        "rain_2",
+        "rain_3",
+        "rain_4",
+        "rain_5"
+      ],
+      "cell": [
+        525,
+        501
+      ],
+      "pivot": [
+        175,
+        403
+      ],
+      "fps": 6,
+      "loop": false,
+      "fog": "shroudwalker_rain_fog.png",
+      "fog_hd": "shroudwalker_rain_fog@2x.png"
+    },
+    {
+      "set": "hunch",
+      "kind": "defense",
+      "file": "shroudwalker_hunch.png",
+      "hd": "shroudwalker_hunch@2x.png",
+      "mask": "shroudwalker_hunch_mask.png",
+      "mask_hd": "shroudwalker_hunch_mask@2x.png",
+      "frames": [
+        "hunch_0",
+        "hunch_1",
+        "hunch_2",
+        "hunch_3"
+      ],
+      "cell": [
+        525,
+        491
+      ],
+      "pivot": [
+        175,
+        402
+      ],
+      "fps": 3,
+      "loop": true,
+      "fog": "shroudwalker_hunch_fog.png",
+      "fog_hd": "shroudwalker_hunch_fog@2x.png"
+    },
+    {
+      "set": "shroud",
+      "kind": "signature",
+      "file": "shroudwalker_shroud.png",
+      "hd": "shroudwalker_shroud@2x.png",
+      "mask": "shroudwalker_shroud_mask.png",
+      "mask_hd": "shroudwalker_shroud_mask@2x.png",
+      "frames": [
+        "shroud_0",
+        "shroud_1",
+        "shroud_2",
+        "shroud_3",
+        "shroud_4",
+        "shroud_5"
+      ],
+      "cell": [
+        614,
+        523
+      ],
+      "pivot": [
+        264,
+        403
+      ],
+      "fps": 4,
+      "loop": false,
+      "fog": "shroudwalker_shroud_fog.png",
+      "fog_hd": "shroudwalker_shroud_fog@2x.png"
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "shroudwalker_death.png",
+      "hd": "shroudwalker_death@2x.png",
+      "mask": "shroudwalker_death_mask.png",
+      "mask_hd": "shroudwalker_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        530,
+        492
+      ],
+      "pivot": [
+        180,
+        403
+      ],
+      "fps": 4,
+      "loop": false,
+      "fog": "shroudwalker_death_fog.png",
+      "fog_hd": "shroudwalker_death_fog@2x.png"
+    }
+  ],
+  "icon": "shroudwalker_icon.png",
+  "contact": "shroudwalker_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/stride.gif",
+      "sets": [
+        "stride"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/snatch.gif",
+      "sets": [
+        "snatch"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/skewer.gif",
+      "sets": [
+        "skewer"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/rip.gif",
+      "sets": [
+        "rip"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/rain.gif",
+      "sets": [
+        "rain"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/hunch.gif",
+      "sets": [
+        "hunch"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shroud.gif",
+      "sets": [
+        "shroud"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "stride",
+        "snatch",
+        "skewer",
+        "rip",
+        "rain",
+        "hunch",
+        "shroud",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/snatch_kill.gif",
+      "sets": [
+        "snatch"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/skewer_kill.gif",
+      "sets": [
+        "skewer"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/mbt.png + wrecks/mbt_wreck.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/rip_kill.gif",
+      "sets": [
+        "rip"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/rain_kill.gif",
+      "sets": [
+        "rain"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "shroudwalker_concept.png",
+  "soldier": {
+    "file": "shroudwalker_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

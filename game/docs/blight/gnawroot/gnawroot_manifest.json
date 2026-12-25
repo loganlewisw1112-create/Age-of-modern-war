@@ -1,0 +1,344 @@
+{
+  "unit": "gnawroot",
+  "name": "Gnawroot",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "gnawroot_idle.png",
+      "hd": "gnawroot_idle@2x.png",
+      "mask": "gnawroot_idle_mask.png",
+      "mask_hd": "gnawroot_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        86,
+        67
+      ],
+      "pivot": [
+        39,
+        47
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "shuffle",
+      "kind": "move",
+      "file": "gnawroot_shuffle.png",
+      "hd": "gnawroot_shuffle@2x.png",
+      "mask": "gnawroot_shuffle_mask.png",
+      "mask_hd": "gnawroot_shuffle_mask@2x.png",
+      "frames": [
+        "shuffle_0",
+        "shuffle_1",
+        "shuffle_2",
+        "shuffle_3",
+        "shuffle_4",
+        "shuffle_5",
+        "shuffle_6",
+        "shuffle_7"
+      ],
+      "cell": [
+        94,
+        71
+      ],
+      "pivot": [
+        46,
+        47
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "gnaw",
+      "kind": "attack",
+      "file": "gnawroot_gnaw.png",
+      "hd": "gnawroot_gnaw@2x.png",
+      "mask": "gnawroot_gnaw_mask.png",
+      "mask_hd": "gnawroot_gnaw_mask@2x.png",
+      "frames": [
+        "gnaw_0",
+        "gnaw_1",
+        "gnaw_2",
+        "gnaw_3",
+        "gnaw_4",
+        "gnaw_5",
+        "gnaw_6",
+        "gnaw_7"
+      ],
+      "cell": [
+        134,
+        78
+      ],
+      "pivot": [
+        65,
+        46
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "impale",
+      "kind": "attack",
+      "file": "gnawroot_impale.png",
+      "hd": "gnawroot_impale@2x.png",
+      "mask": "gnawroot_impale_mask.png",
+      "mask_hd": "gnawroot_impale_mask@2x.png",
+      "frames": [
+        "impale_0",
+        "impale_1",
+        "impale_2",
+        "impale_3",
+        "impale_4",
+        "impale_5"
+      ],
+      "cell": [
+        105,
+        69
+      ],
+      "pivot": [
+        46,
+        46
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "dig_in",
+      "kind": "defense",
+      "file": "gnawroot_dig_in.png",
+      "hd": "gnawroot_dig_in@2x.png",
+      "mask": "gnawroot_dig_in_mask.png",
+      "mask_hd": "gnawroot_dig_in_mask@2x.png",
+      "frames": [
+        "dig_in_0",
+        "dig_in_1",
+        "dig_in_2",
+        "dig_in_3"
+      ],
+      "cell": [
+        88,
+        68
+      ],
+      "pivot": [
+        41,
+        47
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "undermine",
+      "kind": "signature",
+      "file": "gnawroot_undermine.png",
+      "hd": "gnawroot_undermine@2x.png",
+      "mask": "gnawroot_undermine_mask.png",
+      "mask_hd": "gnawroot_undermine_mask@2x.png",
+      "frames": [
+        "undermine_0",
+        "undermine_1",
+        "undermine_2",
+        "undermine_3",
+        "undermine_4",
+        "undermine_5",
+        "undermine_6",
+        "undermine_7"
+      ],
+      "cell": [
+        160,
+        84
+      ],
+      "pivot": [
+        77,
+        46
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "gnawroot_death.png",
+      "hd": "gnawroot_death@2x.png",
+      "mask": "gnawroot_death_mask.png",
+      "mask_hd": "gnawroot_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        88,
+        68
+      ],
+      "pivot": [
+        40,
+        47
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  ],
+  "icon": "gnawroot_icon.png",
+  "contact": "gnawroot_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shuffle.gif",
+      "sets": [
+        "shuffle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/gnaw.gif",
+      "sets": [
+        "gnaw"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/impale.gif",
+      "sets": [
+        "impale"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/dig_in.gif",
+      "sets": [
+        "dig_in"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/undermine.gif",
+      "sets": [
+        "undermine"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "shuffle",
+        "gnaw",
+        "impale",
+        "dig_in",
+        "undermine",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/gnaw_hit.gif",
+      "sets": [
+        "gnaw"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/buildings/b_bunker_built.png + wrecks/rubble_2.png (game source, g71 branch)",
+      "lethal": false
+    },
+    {
+      "file": "preview/impale_kill.gif",
+      "sets": [
+        "impale"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/undermine_kill.gif",
+      "sets": [
+        "undermine"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/buildings/b_bunker_built.png + wrecks/rubble_2.png (game source, g71 branch)",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "gnawroot_concept.png",
+  "soldier": {
+    "file": "gnawroot_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

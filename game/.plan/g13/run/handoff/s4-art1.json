@@ -1,0 +1,28 @@
+{
+ "agent": "s4-art1",
+ "done": [
+  "train art (4 cars), wheels lowered to worn steel",
+  "track, station, freight lift, hub art with damaged/ruined/stage looks",
+  "hub yard: jacks, gantry, shunter, rail saw move",
+  "6 sheets, RESEARCH.md, IMPORT.md",
+  "OWNER_REVIEW rows for train and station",
+  "fact s4.hub_blocks"
+ ],
+ "left": [
+  "ORCH judges hub again (sheet_hub.png, sheet_hub_moving.png), the redrawn lift row in sheet_station.png, and sheet_track.png",
+  "sim takes s4.hub_blocks into HALL_BLOCKS row hub",
+  "write and hook presentation/view/rail_view13.gd",
+  "hash5 and in-game picture after hooking"
+ ],
+ "files_touched": [
+  "game/tools/art/g13_rail_{model,sprites,rooms,yard,export,probe}.gd",
+  "game/assets/art/g13_rail/",
+  "game/docs/g13/rail/"
+ ],
+ "evidence": [
+  "evidence/s4/art1/anim12_wheels.log",
+  "evidence/s4/art1/strips/"
+ ],
+ "sheet_scripts": "run/tmp/s4-art1/{sheets,look2,comp}.py and hall.png (needed to redraw the sheets: do not delete)",
+ "next_step": "Read game/docs/g13/rail/IMPORT.md last section, then write game/presentation/view/rail_view13.gd with draw_ground/add_items/attach; first command: grep -n '_draw_portals\\|_portal_items\\|_dig_objects' 'C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt4/game/presentation/view/under_floor_view.gd'"
+}

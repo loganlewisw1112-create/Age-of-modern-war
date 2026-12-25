@@ -1,0 +1,13 @@
+GUARD hierarch hierarch_death.png moved=9
+GUARD hierarch hierarch_death@2x.png moved=96
+GUARD hierarch hierarch_guard.png moved=22
+GUARD hierarch hierarch_guard@2x.png moved=49
+GUARD hierarch hierarch_idle.png moved=23
+GUARD hierarch hierarch_idle@2x.png moved=74
+GUARD hierarch hierarch_lance_beam.png moved=18
+GUARD hierarch hierarch_lance_beam@2x.png moved=84
+GUARD hierarch hierarch_melammu_aura.png moved=10
+GUARD hierarch hierarch_melammu_aura@2x.png moved=117
+GUARD hierarch hierarch_walk.png moved=24
+GUARD hierarch hierarch_walk@2x.png moved=125
+G18_VH2_PALETTE_GUARD hierarch moved=651

@@ -1,0 +1,20 @@
+{"done":[
+"Stopped 4 stale s2-art3f storage_stage renders (PIDs 26896/5568 fit1 rooms, 36764/8064 fit2 rooms).",
+"Tools copied to RUN/tmp/s2-art3g (rend.sh writes RUN/evidence/s2/art3g-loops, logs RUN/tmp/s2-art3g/logs/progress.log).",
+"A47: fit2 crane load logged (_vlog crane_load type load, 6 boxes: jaw stock, 2 housings, eye, shaft, hook block); its own drawn parts tagged REC_SRC '/load' (in _fit2_line and _bridge); seams.py checks load clearance vs every solid/person/vehicle, plumb, hoist <= 0.15 m/frame. First audit: hoist 0.234 m -> trk changed to [[0,3.6],[0.42,1.1],[0.55,1.1],[0.97,3.6],[1,3.6]] -> max 0.139.",
+"Parse OK both generators (after all edits). Seams: RUN/evidence/s2/art3g-seams.log VIOLATIONS: 0, all 8 views 0 clashing pairs.",
+"Unchanged: RUN/evidence/s2/art3g-unchanged.log floor_storage_sheet.png 0 px, floor_storage_rooms_sheet.png 0 px.",
+"Renders: dig1_hall 128/128 done on final code. Background chains still running at hand-off: A = dig1 rooms -> dig2 rooms -> fit1 rooms -> fit2 rooms; B = dig2 hall -> fit1 hall -> fit2 hall (about 20-30 s a frame on the shared machine).",
+"RESEARCH.md: 3 jaw photos (Jaw_Plates, Jaw crusher Sound Democrat mill, UG_jaw_crusher; files RUN/tmp/s2-art3g/ref) + hoist speed NOT VERIFIED. STAGES.md: art3g paths, crane check, ducts beside lane, slow lowering.",
+"RUN/evidence/s2/art3g-fixes.md written for findings 1,3,4,5 (partial)."],
+"left":[
+"Wait for END lines in RUN/tmp/s2-art3g/logs/progress.log for all 8 views (do not start more Godot while both chains run; the chain PIDs are the g13_air_floors.gd --floor=storage_stage processes).",
+"GIFs: python RUN/tmp/s2-art3g/gif.py RUN/evidence/s2/art3g-loops/frames floor_storage_<stg>_<view> docs/g13/stages/storage_<stg>_<view>_loop.gif 500 (8).",
+"Sheet: python RUN/tmp/s2-art3g/compose.py (picks f64 dig, f32 fit; check close-up boxes land on the named machines; captions say no gantry).",
+"3x crops with RUN/tmp/s2-art3g/crop.py for findings 2,6,7,8,9 (fit1_rooms f0/f32 baghouse; fit1/fit2 rooms walker turn frames from seams log; fit2_hall f0/f20/f28 jaw + ropes) and fill the rows in RUN/evidence/s2/art3g-fixes.md.",
+"Finding 1: duct still overlaps the cab image in projection (3D clear). Flag to orch/art director or move it (any code change needs re-audit + re-render of dig2 views).",
+"Finding 5: crest caps still blocky; flag or fix _mass crest.",
+"Post done FLR-02-R-storage-fix3."],
+"files_touched":["tools/art/g13_floor_storage_stage.gd","docs/g13/stages/STAGES.md","docs/g13/stages/RESEARCH.md","RUN/tmp/s2-art3g/*","RUN/evidence/s2/art3g-seams.log","RUN/evidence/s2/art3g-unchanged.log","RUN/evidence/s2/art3g-fixes.md","RUN/evidence/s2/art3g-loops/frames/*"],
+"evidence":["RUN/evidence/s2/art3g-seams.log","RUN/evidence/s2/art3g-unchanged.log","RUN/evidence/s2/art3g-fixes.md","RUN/tmp/s2-art3g/crops/F34_dig1r_arc3x.png","RUN/tmp/s2-art3g/crops/F1_dig2h_3x.png","RUN/tmp/s2-art3g/crops/F5_rock_3x.png"],
+"next_step":"wait for all 8 END lines, then GIFs, sheet, remaining crops (2,6,7,8,9), fixes.md, done post"}

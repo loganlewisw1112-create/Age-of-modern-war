@@ -1,0 +1,21 @@
+{
+"done": [
+ "freight_page13.gd: Stock page (rows Q W E R T Y U, Keep +/- on PERIOD/COMMA, Source F, Ship To G, Ship 1 Load Z, Back D), floor-card Stock D, carrier Load/Unload SHIFT+L, More SHIFT+M, Home SHIFT+E, Upgrade SHIFT+F (Q2 line in tooltip + hover note), Cancel SHIFT+C, Fill In SHIFT+N, Clear SHIFT+X, Switch SHIFT+O",
+ "floor_card13.gd stub (build(hud,e,floor) does nothing; WP11b adds SHIFT+R Back Rooms/Hall)",
+ "hud.gd: preloads, stock page route, FreightPage13/FloorCard13 calls, carrier recipe on Borers page, card sig for stock/floor, ui6a `why`/`note`, hotkey_clashes recording, COMMA/PERIOD mapping, PERIOD/COMMA card key beats Next idle worker on the bunker screen, guarded _handled()",
+ "network_page13.gd: order and shipment rows (Cancel Order while assigned), 'with its load' on carrier Send tooltip, slice-2 alerts (plan, ship held/failed, loot, raid 'N carriers', upgrade/clear/fill/switch, stock drawn/lost) filtered on owners; plan alert with empty text drops its line",
+ "tests/test_orders13s2.gd: 11 tests, 10 pass"
+],
+"left": [
+ "fix the one failing test (below)",
+ "run mouse driver: godot --headless --path . -s .plan/g13/run/tmp/s2-wp11a/mouse_driver.gd (needs a window, may not work headless; else NOT VERIFIED)",
+ "bash tests/run.sh --only=test_orders13s2,test_orders13,test_hud13 and save log to RUN/evidence/s2/wp11a-*.log",
+ "screenshots: Stock page, carrier card, Network page with orders and shipments, upgrade card -> RUN/evidence/s2/wp11a-*.png (--debug-select, --autoshot); Read each",
+ "post fact wp11a.done (keys per card) then done"
+],
+"failing": "test_stock_page_rows_keys_and_the_owner_play_steps: 'Keep -100' disabled iff the validator refuses (got true, expected false). Cause: Keep -100 at keep 0 is greyed by its own `why` while preview_command is empty; the generic _prove assert needs an exception for a button with rec.why (test fix, not a code fault). Also verify later asserts in that test after it.",
+"files_touched": ["presentation/hud/hud.gd","presentation/hud/network_page13.gd","presentation/hud/freight_page13.gd","presentation/hud/floor_card13.gd","tests/test_orders13s2.gd"],
+"evidence": [".plan/g13/run/evidence/s2/wp11a-test-3.log (RESULT pass=10 fail=1)"],
+"notes": "Not written test-first (code then test; no genuine RED run). The suite cannot run real mouse events (no scene tree in run_tests _init): the mouse test returns early in-suite and has a driver in RUN/tmp/s2-wp11a/mouse_driver.gd. LinkRaided has only `cell`: tile index is route.find(cell). WP10 raid events not yet emitted by sim, alerts built from D13 fields only.",
+"next_step": "In test _prove skip the disabled-iff-validator assert when rec has `why`; rerun the three suites."
+}

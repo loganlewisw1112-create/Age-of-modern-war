@@ -1,0 +1,3 @@
+/home/claude/vh18/v2/verify_v2.py:87: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  for (r_, g_, b_, a_), mv_ in zip(im1.getdata(), mk1.getdata()):
+VERIFY thorn_warden PASS checks=157
