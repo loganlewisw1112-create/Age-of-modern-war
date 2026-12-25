@@ -238,7 +238,7 @@ const COMMANDS := {
 	"network13_upgrade_floor": Network13, "network13_cancel_upgrade": Network13, "network13_clear_module": Network13,   # G13 slice 2 full floors
 	"network13_fill_work": Network13, "network13_floor_switch": Network13,
 	"rail13_lay": Network13.Rail13, "rail13_hub": Network13.Rail13, "rail13_train": Network13.Rail13, "rail13_order": Network13.Rail13,   # G13 slice 4
-	"rail13_lift": Network13.Rail13,
+	"rail13_lift": Network13.Rail13, "command13_set": Network13.Command13, "command13_force": Network13.Command13,
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,

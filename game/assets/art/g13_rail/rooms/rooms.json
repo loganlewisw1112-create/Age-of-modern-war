@@ -57,31 +57,74 @@
    }
   }
  },
+ "hatch": {
+  "note": "surface, beside the bunker entrance: ground, then the lift deck clipped to the 3 x 3 tile hole, then leaves",
+  "origin": [
+   0,
+   0
+  ],
+  "props": {
+   "ground": {
+    "class": "ground",
+    "file": "rooms/hatch_ground.png",
+    "frames": 2,
+    "frames_are": [
+     "beacons off",
+     "beacons on"
+    ],
+    "h": 136,
+    "key": 0.0,
+    "pivot": [
+     122,
+     27
+    ],
+    "w": 244
+   },
+   "leaves": {
+    "class": "ground",
+    "file": "rooms/hatch_leaves.png",
+    "frames": 6,
+    "frames_are": "0 shut .. 5 open",
+    "h": 96,
+    "hz": 3.0,
+    "key": 0.2,
+    "pivot": [
+     95,
+     0
+    ],
+    "w": 190
+   }
+  },
+  "size": [
+   3,
+   3
+  ]
+ },
  "hub": {
   "blocks": [
    [
-    7,
-    0,
-    9,
-    5
+    7.0,
+    0.0,
+    9.0,
+    5.0
    ],
    [
-    16,
-    4,
-    4,
-    1
+    16.0,
+    4.0,
+    4.0,
+    1.0
    ],
    [
-    0,
-    12,
-    6,
-    2
+    0.0,
+    12.0,
+    6.0,
+    2.0
    ],
    [
-    4,
-    11,
-    2,
-    1
+    4.0,
+    11.0,
+    2.0,
+    1.0
    ]
   ],
   "car_key": "20 + (y - 6) + x * 0.01 for a car whose middle is at x, y",
@@ -92,63 +135,63 @@
      13.49,
      1.6,
      4.9,
-     0
+     0.0
     ],
     [
      0.1,
      13.49,
      1.6,
      2.24,
-     0
+     0.0
     ],
     [
      0.14,
      13.49,
      1.6,
      2.24,
-     1
+     1.0
     ],
     [
      0.26,
      13.49,
      1.6,
      4.9,
-     1
+     1.0
     ],
     [
      0.42,
      11.4,
      2.45,
      4.9,
-     1
+     1.0
     ],
     [
      0.56,
      11.4,
      2.45,
      1.84,
-     1
+     1.0
     ],
     [
      0.62,
      11.4,
      2.45,
      1.84,
-     0
+     0.0
     ],
     [
      0.74,
      11.4,
      2.45,
      4.9,
-     0
+     0.0
     ],
     [
      1.0,
      13.49,
      1.6,
      4.9,
-     0
+     0.0
     ]
    ],
    "note": "keys [time 0..1, gantry x, trolley y, hook z m, hook frame]: a wheel set from the rack's empty place to the wagon's open end; play backwards to take one out",
@@ -156,117 +199,117 @@
   },
   "note": "ground lies over the hall's own concrete; leave the hall's west wall sprites out for y 6..8. blades: only the ids listed in turnouts move; a road sets w1 (T3, T4) and w2 (T4)",
   "origin": [
-   0,
-   0
+   0.0,
+   0.0
   ],
   "props": {
    "blades_e1": {
     "class": "ground",
     "file": "rooms/hub_blades_e1.png",
-    "frames": 4,
+    "frames": 4.0,
     "frames_are": "0 straight on .. 3 set to the side",
-    "h": 23,
+    "h": 23.0,
     "hz": 6.0,
     "key": 0.1,
     "pivot": [
-     -119,
-     -398
+     -119.0,
+     -398.0
     ],
-    "w": 41
+    "w": 41.0
    },
    "blades_e2": {
     "class": "ground",
     "file": "rooms/hub_blades_e2.png",
-    "frames": 4,
+    "frames": 4.0,
     "frames_are": "0 straight on .. 3 set to the side",
-    "h": 23,
+    "h": 23.0,
     "hz": 6.0,
     "key": 0.1,
     "pivot": [
-     -206,
-     -481
+     -206.0,
+     -481.0
     ],
-    "w": 27
+    "w": 27.0
    },
    "blades_m1": {
     "class": "ground",
     "file": "rooms/hub_blades_m1.png",
-    "frames": 4,
+    "frames": 4.0,
     "frames_are": "0 straight on .. 3 set to the side",
-    "h": 22,
+    "h": 22.0,
     "hz": 6.0,
     "key": 0.1,
     "pivot": [
-     -39,
-     -240
+     -39.0,
+     -240.0
     ],
-    "w": 41
+    "w": 41.0
    },
    "blades_m2": {
     "class": "ground",
     "file": "rooms/hub_blades_m2.png",
-    "frames": 4,
+    "frames": 4.0,
     "frames_are": "0 straight on .. 3 set to the side",
-    "h": 23,
+    "h": 23.0,
     "hz": 6.0,
     "key": 0.1,
     "pivot": [
-     -126,
-     -323
+     -126.0,
+     -323.0
     ],
-    "w": 27
+    "w": 27.0
    },
    "blades_w1": {
     "class": "ground",
     "file": "rooms/hub_blades_w1.png",
-    "frames": 4,
+    "frames": 4.0,
     "frames_are": "0 straight on .. 3 set to the side",
-    "h": 22,
+    "h": 22.0,
     "hz": 6.0,
     "key": 0.1,
     "pivot": [
-     182,
-     -178
+     182.0,
+     -178.0
     ],
-    "w": 41
+    "w": 41.0
    },
    "blades_w2": {
     "class": "ground",
     "file": "rooms/hub_blades_w2.png",
-    "frames": 4,
+    "frames": 4.0,
     "frames_are": "0 straight on .. 3 set to the side",
-    "h": 22,
+    "h": 22.0,
     "hz": 6.0,
     "key": 0.1,
     "pivot": [
-     54,
-     -312
+     54.0,
+     -312.0
     ],
-    "w": 41
+    "w": 41.0
    },
    "cabin": {
     "class": "sorted",
     "file": "rooms/hub_cabin.png",
-    "frames": 1,
-    "h": 152,
+    "frames": 1.0,
+    "h": 152.0,
     "key": 19.6,
     "pivot": [
-     -424,
-     -210
+     -424.0,
+     -210.0
     ],
-    "w": 219
+    "w": 219.0
    },
    "cabin_dark": {
     "class": "sorted",
     "file": "rooms/hub_cabin_dark.png",
-    "frames": 1,
-    "h": 152,
+    "frames": 1.0,
+    "h": 152.0,
     "key": 19.6,
     "pivot": [
-     -424,
-     -210
+     -424.0,
+     -210.0
     ],
-    "w": 219
+    "w": 219.0
    },
    "gantry": {
     "at": [
@@ -275,14 +318,14 @@
     ],
     "class": "move",
     "file": "rooms/hub_gantry.png",
-    "frames": 1,
-    "h": 132,
+    "frames": 1.0,
+    "h": 132.0,
     "key": 16.6,
     "pivot": [
-     -222,
-     -126
+     -222.0,
+     -126.0
     ],
-    "w": 158
+    "w": 158.0
    },
    "gantry_hook": {
     "at": [
@@ -291,19 +334,19 @@
     ],
     "class": "move",
     "file": "rooms/hub_gantry_hook.png",
-    "frames": 2,
+    "frames": 2.0,
     "frames_are": [
      "empty",
      "wheel set"
     ],
-    "h": 27,
+    "h": 27.0,
     "key": 16.65,
     "pivot": [
-     -273,
-     -179
+     -273.0,
+     -179.0
     ],
     "rope": "two dark lines from the hook up to z 5.6, drawn in code",
-    "w": 27,
+    "w": 27.0,
     "z_m": 4.0
    },
    "gantry_trolley": {
@@ -313,288 +356,302 @@
     ],
     "class": "move",
     "file": "rooms/hub_gantry_trolley.png",
-    "frames": 1,
-    "h": 18,
+    "frames": 1.0,
+    "h": 18.0,
     "key": 16.7,
     "pivot": [
-     -273,
-     -151
+     -273.0,
+     -151.0
     ],
-    "w": 27
+    "w": 27.0
+   },
+   "gate_w": {
+    "class": "sorted",
+    "file": "rooms/hub_gate_w.png",
+    "frames": 6,
+    "frames_are": "0 shut .. 5 up",
+    "h": 82,
+    "hz": 3.0,
+    "key": 9.01,
+    "pivot": [
+     288,
+     -52
+    ],
+    "w": 80
    },
    "ground": {
     "class": "ground",
     "file": "rooms/hub_ground.png",
-    "frames": 1,
-    "h": 496,
+    "frames": 1.0,
+    "h": 496.0,
     "key": 0.0,
     "pivot": [
-     439,
-     -27
+     439.0,
+     -27.0
     ],
-    "w": 944
+    "w": 944.0
    },
    "ground_damaged": {
     "class": "ground",
     "file": "rooms/hub_ground_damaged.png",
-    "frames": 1,
-    "h": 496,
+    "frames": 1.0,
+    "h": 496.0,
     "key": 0.0,
     "pivot": [
-     439,
-     -27
+     439.0,
+     -27.0
     ],
-    "w": 944
+    "w": 944.0
    },
    "ground_dark": {
     "class": "ground",
     "file": "rooms/hub_ground_dark.png",
-    "frames": 1,
-    "h": 496,
+    "frames": 1.0,
+    "h": 496.0,
     "key": 0.0,
     "pivot": [
-     439,
-     -27
+     439.0,
+     -27.0
     ],
-    "w": 944
+    "w": 944.0
    },
    "ground_ruin": {
     "class": "ground",
     "file": "rooms/hub_ground_ruin.png",
-    "frames": 1,
-    "h": 496,
+    "frames": 1.0,
+    "h": 496.0,
     "key": 0.0,
     "pivot": [
-     439,
-     -27
+     439.0,
+     -27.0
     ],
-    "w": 944
+    "w": 944.0
    },
    "island": {
     "class": "sorted",
     "file": "rooms/hub_island.png",
-    "frames": 1,
-    "h": 93,
+    "frames": 1.0,
+    "h": 93.0,
     "key": 23.664,
     "pivot": [
-     -165,
-     -349
+     -165.0,
+     -349.0
     ],
-    "w": 112
+    "w": 112.0
    },
    "island_dark": {
     "class": "sorted",
     "file": "rooms/hub_island_dark.png",
-    "frames": 1,
-    "h": 89,
+    "frames": 1.0,
+    "h": 89.0,
     "key": 23.664,
     "pivot": [
-     -184,
-     -349
+     -184.0,
+     -349.0
     ],
-    "w": 90
+    "w": 90.0
    },
    "jacks": {
     "class": "sorted",
     "file": "rooms/hub_jacks.png",
-    "frames": 6,
+    "frames": 6.0,
     "frames_are": "0 wagon low .. 5 up 1.15 m; up, wait, down again",
-    "h": 116,
+    "h": 116.0,
     "hz": 0.8,
     "key": 11.6,
     "pivot": [
-     -144,
-     -105
+     -144.0,
+     -105.0
     ],
-    "w": 148
+    "w": 148.0
    },
    "machine_e1": {
     "class": "sorted",
     "file": "rooms/hub_machine_e1.png",
-    "frames": 4,
-    "h": 24,
+    "frames": 4.0,
+    "h": 24.0,
     "hz": 6.0,
     "key": 24.126,
     "pivot": [
-     -136,
-     -376
+     -136.0,
+     -376.0
     ],
-    "w": 22
+    "w": 22.0
    },
    "machine_e2": {
     "class": "sorted",
     "file": "rooms/hub_machine_e2.png",
-    "frames": 4,
-    "h": 26,
+    "frames": 4.0,
+    "h": 26.0,
     "hz": 6.0,
     "key": 26.911,
     "pivot": [
-     -195,
-     -488
+     -195.0,
+     -488.0
     ],
-    "w": 21
+    "w": 21.0
    },
    "machine_m1": {
     "class": "sorted",
     "file": "rooms/hub_machine_m1.png",
-    "frames": 4,
-    "h": 24,
+    "frames": 4.0,
+    "h": 24.0,
     "hz": 6.0,
     "key": 20.364,
     "pivot": [
-     -56,
-     -218
+     -56.0,
+     -218.0
     ],
-    "w": 22
+    "w": 22.0
    },
    "machine_m2": {
     "class": "sorted",
     "file": "rooms/hub_machine_m2.png",
-    "frames": 4,
-    "h": 25,
+    "frames": 4.0,
+    "h": 25.0,
     "hz": 6.0,
     "key": 23.149,
     "pivot": [
-     -115,
-     -330
+     -115.0,
+     -330.0
     ],
-    "w": 21
+    "w": 21.0
    },
    "machine_w1": {
     "class": "sorted",
     "file": "rooms/hub_machine_w1.png",
-    "frames": 4,
-    "h": 24,
+    "frames": 4.0,
+    "h": 24.0,
     "hz": 6.0,
     "key": 21.81,
     "pivot": [
-     164,
-     -155
+     164.0,
+     -155.0
     ],
-    "w": 21
+    "w": 21.0
    },
    "machine_w2": {
     "class": "sorted",
     "file": "rooms/hub_machine_w2.png",
-    "frames": 4,
-    "h": 23,
+    "frames": 4.0,
+    "h": 23.0,
     "hz": 6.0,
     "key": 24.072,
     "pivot": [
-     36,
-     -291
+     36.0,
+     -291.0
     ],
-    "w": 22
+    "w": 22.0
    },
    "mouth": {
     "class": "sorted",
     "file": "rooms/hub_mouth.png",
-    "frames": 1,
-    "h": 119,
+    "frames": 1.0,
+    "h": 119.0,
     "key": 9.0,
     "note": "the west mouth alone, over the hall's own wall sprites",
     "pivot": [
-     292,
-     -27
+     292.0,
+     -27.0
     ],
-    "w": 99
+    "w": 99.0
    },
    "rack": {
     "class": "sorted",
     "file": "rooms/hub_rack.png",
-    "frames": 1,
-    "h": 74,
+    "frames": 1.0,
+    "h": 74.0,
     "key": 16.4,
     "pivot": [
-     -298,
-     -210
+     -298.0,
+     -210.0
     ],
-    "w": 128
+    "w": 128.0
    },
    "rail_n": {
     "class": "sorted",
     "file": "rooms/hub_rail_n.png",
-    "frames": 1,
-    "h": 148,
+    "frames": 1.0,
+    "h": 148.0,
     "key": 19.95,
     "pivot": [
-     -45,
-     -202
+     -45.0,
+     -202.0
     ],
-    "w": 275
+    "w": 275.0
    },
    "rail_s": {
     "class": "sorted",
     "file": "rooms/hub_rail_s.png",
-    "frames": 1,
-    "h": 112,
+    "frames": 1.0,
+    "h": 112.0,
     "key": 27.7,
     "pivot": [
-     -11,
-     -411
+     -11.0,
+     -411.0
     ],
-    "w": 204
+    "w": 204.0
    },
    "rails_e": {
     "class": "sorted",
     "file": "rooms/hub_rails_e.png",
-    "frames": 1,
-    "h": 77,
+    "frames": 1.0,
+    "h": 77.0,
     "key": 27.6,
     "pivot": [
-     138,
-     -353
+     138.0,
+     -353.0
     ],
-    "w": 143
+    "w": 143.0
    },
    "rails_w": {
     "class": "sorted",
     "file": "rooms/hub_rails_w.png",
-    "frames": 1,
-    "h": 73,
+    "frames": 1.0,
+    "h": 73.0,
     "key": 27.5,
     "pivot": [
-     273,
-     -284
+     273.0,
+     -284.0
     ],
-    "w": 131
+    "w": 131.0
    },
    "reels": {
     "class": "sorted",
     "file": "rooms/hub_reels.png",
-    "frames": 1,
-    "h": 39,
+    "frames": 1.0,
+    "h": 39.0,
     "key": 27.1,
     "pivot": [
-     316,
-     -245
+     316.0,
+     -245.0
     ],
-    "w": 58
+    "w": 58.0
    },
    "saw": {
     "class": "sorted",
     "file": "rooms/hub_saw.png",
-    "frames": 4,
-    "h": 66,
+    "frames": 4.0,
+    "h": 66.0,
     "hz": 12.0,
     "key": 19.7,
     "pivot": [
-     -375,
-     -322
+     -375.0,
+     -322.0
     ],
-    "w": 111
+    "w": 111.0
    },
    "shelves": {
     "class": "sorted",
     "file": "rooms/hub_shelves.png",
-    "frames": 1,
-    "h": 114,
+    "frames": 1.0,
+    "h": 114.0,
     "key": 9.0,
     "pivot": [
-     -215,
-     -92
+     -215.0,
+     -92.0
     ],
-    "w": 178
+    "w": 178.0
    },
    "shunter": {
     "at": [
@@ -603,167 +660,167 @@
     ],
     "class": "move",
     "file": "rooms/hub_shunter.png",
-    "frames": 4,
-    "h": 55,
+    "frames": 4.0,
+    "h": 55.0,
     "key": 13.9,
     "note": "frames forward for +x, backward for -x",
     "pivot": [
-     -110,
-     -178
+     -110.0,
+     -178.0
     ],
     "range_x": [
      8.2,
      14.6
     ],
     "tile_per_frame": 0.028,
-    "w": 69
+    "w": 69.0
    },
    "signal_e": {
     "class": "sorted",
     "file": "rooms/hub_signal_e.png",
-    "frames": 3,
+    "frames": 3.0,
     "frames_are": [
      "red",
      "green",
      "off"
     ],
-    "h": 41,
+    "h": 41.0,
     "key": 23.693,
     "pivot": [
-     -306,
-     -426
+     -306.0,
+     -426.0
     ],
-    "w": 25
+    "w": 25.0
    },
    "signal_m": {
     "class": "sorted",
     "file": "rooms/hub_signal_m.png",
-    "frames": 3,
+    "frames": 3.0,
     "frames_are": [
      "red",
      "green",
      "off"
     ],
-    "h": 41,
+    "h": 41.0,
     "key": 23.622,
     "pivot": [
-     -79,
-     -312
+     -79.0,
+     -312.0
     ],
-    "w": 25
+    "w": 25.0
    },
    "signal_w": {
     "class": "sorted",
     "file": "rooms/hub_signal_w.png",
-    "frames": 3,
+    "frames": 3.0,
     "frames_are": [
      "red",
      "green",
      "off"
     ],
-    "h": 41,
+    "h": 41.0,
     "key": 19.924,
     "pivot": [
-     120,
-     -98
+     120.0,
+     -98.0
     ],
-    "w": 25
+    "w": 25.0
    },
    "slabs_n": {
     "class": "sorted",
     "file": "rooms/hub_slabs_n.png",
-    "frames": 1,
-    "h": 48,
+    "frames": 1.0,
+    "h": 48.0,
     "key": 16.5,
     "pivot": [
-     -435,
-     -229
+     -435.0,
+     -229.0
     ],
-    "w": 62
+    "w": 62.0
    },
    "slabs_n2": {
     "class": "sorted",
     "file": "rooms/hub_slabs_n2.png",
-    "frames": 1,
-    "h": 43,
+    "frames": 1.0,
+    "h": 43.0,
     "key": 17.9,
     "pivot": [
-     -390,
-     -256
+     -390.0,
+     -256.0
     ],
-    "w": 61
+    "w": 61.0
    },
    "slabs_s": {
     "class": "sorted",
     "file": "rooms/hub_slabs_s.png",
-    "frames": 1,
-    "h": 43,
+    "frames": 1.0,
+    "h": 43.0,
     "key": 25.552,
     "pivot": [
-     231,
-     -240
+     231.0,
+     -240.0
     ],
-    "w": 61
+    "w": 61.0
    },
    "stage_bed": {
     "class": "ground",
     "file": "rooms/hub_stage_bed.png",
-    "frames": 1,
-    "h": 496,
+    "frames": 1.0,
+    "h": 496.0,
     "key": 0.0,
     "pivot": [
-     292,
-     -27
+     292.0,
+     -27.0
     ],
-    "w": 729
+    "w": 729.0
    },
    "stage_prep": {
     "class": "ground",
     "file": "rooms/hub_stage_prep.png",
-    "frames": 1,
-    "h": 421,
+    "frames": 1.0,
+    "h": 421.0,
     "key": 0.0,
     "pivot": [
-     285,
-     -102
+     285.0,
+     -102.0
     ],
-    "w": 722
+    "w": 722.0
    },
    "stop_a": {
     "class": "sorted",
     "file": "rooms/hub_stop_a.png",
-    "frames": 1,
-    "h": 30,
+    "frames": 1.0,
+    "h": 30.0,
     "key": 11.95,
     "pivot": [
-     -78,
-     -170
+     -78.0,
+     -170.0
     ],
-    "w": 36
+    "w": 36.0
    },
    "stop_b": {
     "class": "sorted",
     "file": "rooms/hub_stop_b.png",
-    "frames": 1,
-    "h": 30,
+    "frames": 1.0,
+    "h": 30.0,
     "key": 19.95,
     "pivot": [
-     -334,
-     -298
+     -334.0,
+     -298.0
     ],
-    "w": 36
+    "w": 36.0
    },
    "store": {
     "class": "sorted",
     "file": "rooms/hub_store.png",
-    "frames": 1,
-    "h": 95,
+    "frames": 1.0,
+    "h": 95.0,
     "key": 27.0,
     "pivot": [
-     423,
-     -171
+     423.0,
+     -171.0
     ],
-    "w": 127
+    "w": 127.0
    }
   },
   "roads": [
@@ -857,8 +914,8 @@
    ]
   ],
   "size": [
-   20,
-   14
+   20.0,
+   14.0
   ],
   "tracks_y": [
    6.9,
@@ -935,9 +992,76 @@
    }
   ],
   "wall_gap_w": [
-   6,
-   9
+   6.0,
+   9.0
   ]
+ },
+ "shaft": {
+  "note": "on every floor above the station, in the hall's west wall (x 0, y 3 .. 6): inside, then the deck clipped to `opening` (y tiles, z metres at x 0), then front",
+  "opening": [
+   [
+    3.20000004768372,
+    0.0
+   ],
+   [
+    5.80000019073486,
+    0.0
+   ],
+   [
+    5.80000019073486,
+    5.90000009536743
+   ],
+   [
+    3.20000004768372,
+    5.90000009536743
+   ]
+  ],
+  "origin": [
+   0,
+   0
+  ],
+  "props": {
+   "front": {
+    "class": "sorted",
+    "file": "rooms/shaft_front.png",
+    "frames": 2,
+    "frames_are": [
+     "still",
+     "the deck moves"
+    ],
+    "h": 119,
+    "key": 7.02,
+    "pivot": [
+     193,
+     19
+    ],
+    "w": 104
+   },
+   "inside": {
+    "class": "sorted",
+    "file": "rooms/shaft_inside.png",
+    "frames": 1,
+    "h": 100,
+    "key": 7.0,
+    "pivot": [
+     186,
+     7
+    ],
+    "w": 84
+   },
+   "inside_dark": {
+    "class": "sorted",
+    "file": "rooms/shaft_inside_dark.png",
+    "frames": 1,
+    "h": 100,
+    "key": 7.0,
+    "pivot": [
+     186,
+     7
+    ],
+    "w": 84
+   }
+  }
  },
  "station": {
   "car_y": [
@@ -1131,6 +1255,34 @@
      -108.0
     ],
     "w": 201.0
+   },
+   "gate_n": {
+    "class": "ground",
+    "file": "rooms/station_gate_n.png",
+    "frames": 6,
+    "frames_are": "0 shut .. 5 up",
+    "h": 82,
+    "hz": 3.0,
+    "key": 0.2,
+    "pivot": [
+     -14,
+     46
+    ],
+    "w": 79
+   },
+   "gate_s": {
+    "class": "near",
+    "file": "rooms/station_gate_s.png",
+    "frames": 6,
+    "frames_are": "0 shut .. 5 up; cut at 1.1 m like the wall, so only 0 and 1 show the leaf",
+    "h": 60,
+    "hz": 3.0,
+    "key": 15.05,
+    "pivot": [
+     283,
+     -130
+    ],
+    "w": 96
    },
    "ground": {
     "class": "ground",

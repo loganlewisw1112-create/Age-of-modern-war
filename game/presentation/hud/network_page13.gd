@@ -7,6 +7,7 @@ const Network13 = preload("res://sim/systems/network13.gd")
 const Switcher13 = preload("res://presentation/hud/bunker_switcher13.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const RailPage13 = preload("res://presentation/hud/rail_page13.gd")
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
 const Freight13 = preload("res://sim/systems/freight13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
@@ -383,6 +384,7 @@ static func build(hud, e: Dictionary) -> void:
 	if int(paged.pages) > 1:
 		_page_button(hud, "<", ",", int(paged.page) - 1)
 		_page_button(hud, ">", ".", int(paged.page) + 1)
+	RailPage13.tab_button(hud)   # G13 slice 4: the Rail tab
 	var back = hud._card_button("Back", "floor controls", "J", "")
 	back.pressed.connect(hud.bunker.set_page.bind(hud, "floor"))
 	hud._register_hotkey("J", back)
@@ -761,10 +763,12 @@ static func _send_buttons(hud, w: SimWorld, e: Dictionary, fid: int, picked: int
 		var sent := Floor11.find_unit(e, picked)
 		if Trips13.is_carrier(sent):
 			tip += " The carrier takes its load with it."   # slice 2: a carrier sent by the player keeps its cargo
-		var cmd := {"type": "network13_send_vehicle", "building_id": int(e.id), "vehicle_id": picked, "to_bunker": int(b.id)}
+		var cmd := {"type": "network13_send_vehicle", "building_id": int(e.id), "vehicle_id": picked, "to_bunker": int(b.id)}.merged(RailPage13.by(hud))   # slice 4: by rail or road
+		tip += RailPage13.send_words(w, fid, int(e.id), int(b.id), sent)
 		_cmd_button(hud, "Send to %s" % b.name, "", SEND_KEYS[i], "us_send_vehicle", cmd, tip)
 	if pages > 1:
 		_more(hud, "net13_send_page", "M", pages)
+	RailPage13.way_button(hud, w, e)   # slice 4
 
 
 ## The parked vehicles among the selected unit ids, in any bunker of side `fid`, by id: [{id, bunker, name, unit}] (B-025).

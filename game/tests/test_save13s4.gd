@@ -84,3 +84,69 @@ func test_saves_while_laying_and_building() -> void:
 	Rail13.cut_track(w, lid, [0], "sabotage")
 	_roundtrip(w, "laying")
 	_books_ok()
+
+
+## The command post: the force on the stairs, waiting for and in the lift, fighting and coming home, all three orders on, the blast lock half breached.
+func test_saves_of_the_command_post() -> void:
+	const Command13 = preload("res://sim/systems/command13.gd")
+	var w := _world()
+	var e: Dictionary = _bunkers(w, 1)[0]
+	Command13.build_now(w, e)
+	var men: Array = Understrike.bunked_infantry(e).map(func(u): return int(u.id))
+	var car := _park(w, e, "ifv", 0)
+	_ok(w, _cmd("command13_force", e, {"bunker_unit_ids": men + [int(car.id)], "on": true}), "force")
+	for order in Command13.ORDERS:
+		_ok(w, _cmd("command13_set", e, {"order": order, "on": true}), order)
+	var fl: Array = e.understrike_floors
+	fl[2].raid = {"owner": 1, "strength": 6, "pressure": 0, "approach": Vector2i(1, 1), "opens_at": w.tick + 100000}
+	var seen := {}
+	for i in 2500:
+		w.step()
+		var unit := Floor11.find_unit(e, int(men[0]))
+		var way := "-out" if w.sys_state.command13[int(e.id)].target >= 0 else "-home"
+		var new: Array = [("stairs" if unit.has("ustair") else "walk") + way]
+		if String(car.get("uorder", {}).get("phase", "")) == "lift":
+			new.append(("cabin" if Floor11.in_cabin(e, int(car.id)) else "queue") + way)
+		for key in new:
+			if not seen.has(key):
+				seen[key] = true
+				_roundtrip(w, "command-" + key)
+		if _on_floor(e, int(men[0])) == 2 and _on_floor(e, int(car.id)) == 2 and fl[2].has("raid"):
+			_roundtrip(w, "command-fight")
+			fl[2].erase("raid")
+		if not fl[2].has("raid") and w.sys_state.command13[int(e.id)].out.is_empty() and w.sys_state.command13[int(e.id)].target < 0:
+			break
+	for key in ["stairs-out", "queue-out", "cabin-out", "cabin-home", "stairs-home"]:
+		check(seen.has(key), "saved in %s (%s)" % [key, seen.keys()])
+	fl[0].raid = {"owner": 1, "strength": 8, "pressure": 0, "approach": Vector2i(1, 1), "opens_at": w.tick}
+	e.understrike_infantry = []
+	fl[0].vehicles = []
+	_run(w, 200, func(): return int(fl[0].get("raid", {}).get("breach13", 0)) > 0)
+	check(int(fl[0].raid.breach13) > 0 and int(fl[0].raid.breach13) < 16, "the lock is half breached: %s" % [fl[0].raid])
+	_roundtrip(w, "command-breach")
+
+
+## Raiders hold a station, and a train stands in reach of raiders on its link: the clocks and what the side has found are saved.
+func test_saves_of_the_attacks() -> void:
+	var w := _world()
+	var bs := _bunkers(w, 2)
+	var lid := _link(w, bs[0], bs[1], 40)
+	_station(w, bs[0])
+	_station(w, bs[1])
+	var home := _train(w, bs[0], FREIGHT)
+	bs[0].understrike_floors[0].occupied_by = 1
+	bs[0].understrike_floors[0].occupation_strength = 8
+	_run(w, 100)
+	check(bs[0].understrike_floors[0].has("held13") and w.sys_state.rail13.found.has(1), "the clock runs")
+	_roundtrip(w, "attack-held")
+	var train := _train(w, bs[1], FREIGHT)
+	w.sys_state.rail13.tracks[lid].lock = int(train.id)
+	train.merge({"at": -1, "lk": lid, "pos": 20000, "state": "held", "route": [lid], "i": 0, "dir": -1, "hold": true, "leg": "home"}, true)
+	Rail13.cut_track(w, lid, [18, 22], "test")
+	w.sys_state.network13.link_raids = {lid: {"owner": 1, "cell": 20, "since": w.tick, "strength": 3}}
+	SimWorld.Network13.Attacks13._link_trains(w, lid, w.sys_state.network13.link_raids[lid])
+	check(w.sys_state.network13.link_raids[lid].trains.has(int(train.id)), "it stands in reach")
+	_roundtrip(w, "attack-link")
+	SimWorld.Network13.Attacks13.wreck(w, int(bs[0].id), false, 1)
+	check(not w.sys_state.rail13.trains.has(int(home.id)), "wrecked")
+	_roundtrip(w, "attack-wrecked")

@@ -7,6 +7,7 @@ signal menu_requested
 
 const HT = preload("res://presentation/hud/hud_theme.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")  # G13 NET-03 / LOG-01: Network page, link and trip orders
+const RailPage13 = preload("res://presentation/hud/rail_page13.gd")  # G13 slice 4: Rail tab, station, train, hub and lift cards
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")  # G13 slice 2: Stock page, carrier and upgrade buttons
 const Content13 = preload("res://sim/systems/content13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")  # G13 slice 2: full-floor part of the floor card (WP11b)
@@ -1154,6 +1155,9 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == "network" and SimWorld.Network13.plays(_world(), _pf()):   # G13 NET-03
 		NetworkPage13.build(self, e)
 		return
+	if bunker.page == RailPage13.PAGE and RailPage13.on(_world()):   # G13 slice 4
+		RailPage13.build(self, e)
+		return
 	if bunker.page == "stock" and SimWorld.Network13.plays(_world(), _pf()):   # G13 LOG-01c
 		FreightPage13.build(self, e)
 		return
@@ -1184,6 +1188,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 		NetworkPage13.add_floor_buttons(self, e)
 		FreightPage13.add_floor_buttons(self, e)   # G13 slice 2: Stock, carrier, upgrade buttons
 		FloorCard13.build(self, e, floors[index] if index >= 0 else {})
+		RailPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})   # G13 slice 4: station, hub
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
 	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
@@ -1290,6 +1295,8 @@ func _build_dig_card(e: Dictionary) -> void:
 	if SimWorld.Network13.plays(_world(), _pf()):   # G13 LOG-01a: the link portal is a wing tool
 		var pt: Dictionary = W11.template_def("portal")
 		tools.append(["wing", "portal", String(pt.name), HT.cost_text(pt.cost), String(pt.icon)])
+		if RailPage13.on(_world()):
+			tools.append(RailPage13.dig_tool(_world()))   # G13 slice 4
 	tools.append(["stair", "", "Stairway Down", HT.cost_text(W11.STAIR_COST), "us_stairs"])
 	var keys := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"]
 	for i in tools.size():
@@ -2192,7 +2199,7 @@ func _on_events(events: Array) -> void:
 	var pf := _pf()
 	objectives.update(w, pf, events)
 	for ev in events:
-		if String(ev.get("type", "")).begins_with("Network13"):   # G13: grouped bunker-network alerts (C14)
+		if String(ev.get("type", "")).begins_with("Network13") or String(ev.get("type", "")).begins_with("Rail13"):   # G13: grouped bunker-network alerts (C14)
 			_g13_alert(w, ev)
 			continue
 		match String(ev.get("type", "")):
@@ -2328,6 +2335,10 @@ func bunker_refresh() -> void:
 	_refresh()
 
 
+func bunker_rail(what: Dictionary) -> void:   # G13 slice 4: a train, platform, lift or hub clicked on the bunker screen
+	RailPage13.picked(self, what)
+
+
 func bunker_command(cmd: Dictionary) -> void:
 	bunker.command(self, cmd)
 
@@ -2353,7 +2364,7 @@ func _g13_alert(w: SimWorld, ev: Dictionary) -> void:
 	var showing: Array = []
 	for line in _alerts:
 		showing.append(String(line.get("key", "")))
-	var a := NetworkPage13.alert(w, ev, _pf(), showing)
+	var a := RailPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Rail13") else NetworkPage13.alert(w, ev, _pf(), showing)
 	if a.is_empty():
 		return
 	if bool(a.get("drop", false)):   # G13: the order is met again: its plan line goes

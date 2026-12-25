@@ -655,7 +655,7 @@ static func _auto_reinforce(w: SimWorld, entrance: Dictionary) -> void:
 		return
 	var sent := 0
 	for unit in U.bunked_infantry(entrance):
-		if unit.has("uorder") or unit.has("ustair") or unit.has("understrike_march") or not unit.has("ufp"):
+		if unit.has("uorder") or unit.has("ustair") or unit.has("understrike_march") or not unit.has("ufp") or unit.has("force13"):   # G13 slice 4: the command post sends its own
 			continue
 		var home := floor_of(entrance, unit)
 		if home.is_empty() or home == target or home.has("raid") or home.has("occupied_by"):

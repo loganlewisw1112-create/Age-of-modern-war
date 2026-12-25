@@ -45,6 +45,7 @@ func _ready() -> void:
 	floor_view.surface_requested.connect(leave)
 	floor_view.selection_changed.connect(func(_ids): _hud_call("bunker_refresh"))
 	floor_view.command_requested.connect(func(cmd): _hud_call("bunker_command", [cmd]))
+	floor_view.rail_picked.connect(func(what): _hud_call("bunker_rail", [what]))   # slice 4
 
 
 func bind_match_view(mv, fid: int) -> void:

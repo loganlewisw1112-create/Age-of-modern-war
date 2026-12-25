@@ -87,7 +87,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		"rail13_order":
 			return Trains13.order_error(w, cmd)
 		"rail13_lift":
-			return Lift13.lift_error(w, bunker, cmd.get("vehicle_ids"), cmd.get("to"))
+			var held: String = SimWorld.Network13.Command13.held_error(w, w.entities[bunker], cmd)
+			return held if held != "" else Lift13.lift_error(w, bunker, cmd.get("vehicle_ids"), cmd.get("to"))
 	return NOT_VALID
 
 

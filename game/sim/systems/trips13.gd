@@ -303,16 +303,15 @@ static func find_route(w: SimWorld, from: int, to: int, rail := "") -> Array:
 	var edges := {}
 	for lid in _sorted(net.links):
 		var link: Dictionary = net.links[lid]
-		if not _usable(w, link):
+		if String(link.get("state", "")) != "open" or not net.portals.has(int(link.a)) or not net.portals.has(int(link.b)):
 			continue
 		var ba := int(net.portals[int(link.a)].bunker)
 		var bb := int(net.portals[int(link.b)].bunker)
 		for pair in [[ba, bb], [bb, ba]]:
-			if rail != "" and not SimWorld.Network13.Rail13.passes(w, link, pair[0], pair[1], from, to, rail):
-				continue
 			if not edges.has(pair[0]):
 				edges[pair[0]] = []
 			edges[pair[0]].append([int(lid), int(pair[1]), int(link.length)])
+	var fit := {}   # slice 4: a link is judged (Links13.usable, Rail13.passes: both only read) when the search comes to it, not all of them each time
 	var best := {from: {"cost": 0, "path": []}}
 	var done := {}
 	while true:
@@ -329,7 +328,11 @@ static func find_route(w: SimWorld, from: int, to: int, rail := "") -> Array:
 			if done.has(e[1]):
 				continue
 			var cand := {"cost": int(best[node].cost) + int(e[2]), "path": (best[node].path as Array) + [e[0]]}
-			if not best.has(e[1]) or _better(cand, best[e[1]]):
+			if best.has(e[1]) and not _better(cand, best[e[1]]):
+				continue
+			if not fit.has(e[0]):
+				fit[e[0]] = _usable(w, net.links[e[0]])
+			if fit[e[0]] and (rail == "" or SimWorld.Network13.Rail13.passes(w, net.links[e[0]], node, e[1], from, to, rail)):
 				best[e[1]] = cand
 	return []
 

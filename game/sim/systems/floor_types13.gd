@@ -56,7 +56,13 @@ const TYPES := {
 		{"name": "escape shaft + cable vault", "zone": "north", "rect": [16.0, -6.0, 3.5, 3.0]},
 		{"name": "escape corridor", "zone": "north", "rect": [16.5, -3.0, 1.0, 3.0]},
 		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PLACEHOLDER: G12 points until slice 4 builds this floor
+		"landing": Vector2(5.6, 3.0), "bays": [Vector2(12.5, 1.75), Vector2(14.5, 1.75)],   # slice 4: the QRF vehicle bays, behind the sally port
+		"hall_items": [   # docs/g13/security/layout_security_v2.json, metres / 4
+		{"name": "gatehouse", "rect": [7.0, 4.0, 3.0, 2.0]}, {"name": "sally port", "rect": [7.5, 0.0, 4.0, 4.0]},
+		{"name": "QRF vehicle bays", "rect": [11.5, 0.0, 4.0, 3.5]}, {"name": "ready room", "rect": [15.5, 0.0, 2.25, 3.5]},
+		{"name": "armory", "rect": [18.0, 0.0, 2.0, 4.0]}, {"name": "guard mount room", "rect": [18.0, 5.0, 2.0, 3.0]},
+		{"name": "headquarters", "rect": [11.0, 5.0, 9.0, 9.0]},
+		],
 		"only_floor": 0, "deepest_only": false, "per_bunker": 1,
 		"cost": {"credits": 1000, "ore": 240, "timber": 250}, "ticks": 1600, "power": 40, "art": {}, "unlock_stage": 8,
 	},
@@ -428,6 +434,7 @@ const HALL_BLOCKS := {
 	"workshop": [[4.0, 10.0, 3.5, 3.5], [8.25, 10.0, 2.25, 3.5], [11.25, 10.0, 3.75, 3.5], [15.75, 9.5, 3.75, 2.5],
 		[15.75, 12.75, 3.75, 1.0]],
 	"hub": C4.HUB_BLOCKS,   # slice 4: the four through tracks and the signal cabin
+	"security": C4.SECURITY_BLOCKS,
 }
 ## B-352: hall rects closed beside the manifest's: the full Workshop's wash bay (layout: x 6 to 8.25, y 1 to 5; two solid side walls, a borer painted
 ## in it) with the one-tile gap between it and the lift, and the front tiles beside each repair bay's door, where the crane's legs stand (x 9, 11.75, 14.5,

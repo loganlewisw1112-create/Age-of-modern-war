@@ -70,8 +70,15 @@ const HUB_FLOOR := {
 	"cost": {"credits": 900, "ore": 220, "timber": 225}, "ticks": 1400, "power": 30, "art": {}, "unlock_stage": STAGE,
 	"function": "Transport hub: joins every link of this bunker, so trains run through it to the next one",
 }
+## The full Security + command floor (layout_security_v2.json on whole tiles): what nothing stands on. The west corner tower (P3, x 0 to 2, y 6 to 8) is
+## left out: a station's or portal's door opens there. Open: lift apron, court, sally port, screening hall, blast tunnel and lock, both spines,
+## vehicle bays and ready room.
+const SECURITY_BLOCKS := [[7.0, 4.0, 3.0, 2.0], [10.0, 4.0, 2.0, 1.0], [3.0, 13.0, 2.0, 1.0], [11.0, 6.0, 2.0, 2.0], [11.0, 8.0, 3.0, 2.0], [14.0, 5.0, 3.0, 3.0],
+	[14.0, 8.0, 3.0, 2.0], [18.0, 5.0, 2.0, 3.0], [18.0, 8.0, 2.0, 2.0], [9.0, 10.0, 1.0, 4.0], [11.0, 11.0, 9.0, 3.0], [18.0, 0.0, 2.0, 4.0]]
 const FLOORS := {"hub": HUB_FLOOR}   # rooms Understrike11.room_def names beside G12's
-const HUB_BLOCKS := [[6.0, 6.0, 14.0, 8.0], [16.0, 0.0, 4.0, 3.0]]   # four through tracks; the signal cabin
+## four through tracks; the signal cabin; then what the art shows (board fact s4.hub_blocks): the transfer deck and crane, the stores by the cabin (with the gap behind them, x 16 to 19, y 3),
+## the south-west plant and the bench beside the stairs. Open: the lift's east side x 5 to 7, the lane y 5 to 6, the stairs and their landing.
+const HUB_BLOCKS := [[6.0, 6.0, 14.0, 8.0], [16.0, 0.0, 4.0, 3.0], [7.0, 0.0, 9.0, 5.0], [16.0, 3.0, 4.0, 2.0], [0.0, 12.0, 6.0, 2.0], [4.0, 11.0, 2.0, 1.0]]
 
 const REPAIR_STEP := 10         # hp every RETRY_TICKS to a train standing idle at its powered home station
 const LOOT_CAP := 40            # G12 raid loot per key

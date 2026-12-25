@@ -90,11 +90,16 @@ static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> Stri
 	return "Unknown network order."
 
 
+## True when a small module of this type can become a full floor in this match (slice 4 adds Security).
+static func upgradable(w: SimWorld, type: String) -> bool:
+	return UPGRADABLE.has(type) or type == "security" and w.sys_state.has("rail13")
+
+
 ## The first reason an upgrade is refused, in D7's order, or "".
 static func upgrade_error(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> String:
 	var room: Dictionary = floor.get("room", {})
-	if floor.is_empty() or not UPGRADABLE.has(String(room.get("type", ""))) or int(room.get("remaining_ticks", 0)) > 0:
-		return "Choose a floor with a small Storage or Workshop."
+	if floor.is_empty() or not upgradable(w, String(room.get("type", ""))) or int(room.get("remaining_ticks", 0)) > 0:
+		return "Choose a floor with a small Storage or Workshop." if not w.sys_state.has("rail13") else "Choose a floor with a small Storage, Workshop or Security module."
 	if room.has("full13"):
 		return "This floor is already a full floor."
 	if room.has("up13"):
@@ -391,6 +396,7 @@ static func _tick_upgrade(w: SimWorld, entrance: Dictionary, floor: Dictionary) 
 		return
 	floor.room.full13 = String(up.type)
 	floor.room.erase("up13")
+	SimWorld.Network13.Command13.on_floor_done(w, entrance, floor)   # slice 4
 	U._track(w, entrance)
 	w.emit("Network13FloorUpgraded", ev.merged({"floor_type": String(floor.room.full13)}))   # B-142
 
@@ -955,7 +961,7 @@ static func hall_blocked(type: String) -> Array:
 ## "emergency" (raid, held, damaged: no fire state exists in the bunker sim) | "shutdown" (switched off, or no power when
 ## the bunker is given) | "running". Emergency wins. Pure; the view reads it.
 static func look_state(floor: Dictionary, w: SimWorld = null, entrance: Dictionary = {}) -> String:
-	if floor.has("raid") or floor.has("occupied_by") or int(floor.get("repair_ticks", 0)) > 0:
+	if floor.has("raid") or floor.has("occupied_by") or int(floor.get("repair_ticks", 0)) > 0 or SimWorld.Network13.Command13.locked_down(w, entrance, floor):
 		return "emergency"
 	if Stock13.floor_off(floor.get("room", {})):
 		return "shutdown"

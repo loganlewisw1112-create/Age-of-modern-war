@@ -16,6 +16,8 @@ const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
 const Raids13 = preload("res://sim/systems/raids13.gd")
 const Jam13 = preload("res://sim/systems/jam13.gd")
 const Rail13 = preload("res://sim/systems/rail13.gd")   # slice 4: rail, stations, hubs, freight lifts
+const Attacks13 = preload("res://sim/systems/attacks13.gd")   # slice 4: raiders on rail
+const Command13 = preload("res://sim/systems/command13.gd")   # slice 4: the Security + command floor
 
 const KEY := "network13"
 const HUMAN_A := "human_a"
@@ -277,6 +279,9 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if err != "":
 		return err
 	var entrance: Dictionary = w.entities[int(cmd.building_id)]
+	err = Command13.held_error(w, entrance, cmd)   # slice 4: a vehicle of the reaction force stays in its bunker
+	if err != "":
+		return err
 	if LINK_COMMANDS.has(String(cmd.type)):
 		return Links13.validate(w, cmd, entrance)
 	if TRIP_COMMANDS.has(String(cmd.type)):
@@ -330,6 +335,8 @@ static func tick(w: SimWorld) -> void:
 	Raids13.tick(w)   # slice 2: link discovery and raids
 	if w.sys_state.has(Rail13.KEY):
 		Rail13.tick(w)   # slice 4: tracks, trains, freight lifts
+		Attacks13.tick(w)   # slice 4: raiders on rail
+		Command13.tick(w)   # slice 4: the command posts
 
 
 ## First line of Understrike11.on_entrance_destroyed, before G12 destroys what is on the floors (C7).

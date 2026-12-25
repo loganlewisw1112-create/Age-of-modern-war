@@ -519,14 +519,14 @@ static func _depart(w: SimWorld, train: Dictionary) -> void:
 		train.book = -1
 		_arrived(w, train)
 		return
-	if String(train.leg) == "home" and _rail().holder(w, int(train.home)) != int(train.owner):   # lost: _tick_idle finds it another home
+	if String(train.leg) == "home" and SimWorld.Network13.Attacks13.gone(w, int(train.home), int(train.owner)):   # lost: _tick_idle finds it another home
 		if int(_st(w).stations.get(int(train.home), {}).get("home", -1)) == int(train.id):
 			_st(w).stations[int(train.home)].home = -1
 		train.home = -1
 		_finish(w, train)
 		return
-	if String(train.leg) != "home" and _rail().holder(w, _target(train)) != int(train.owner):
-		_give_up(w, train, "%s is no longer yours." % _rail().name_of(w, _target(train)))
+	if String(train.leg) != "home" and SimWorld.Network13.Attacks13.gone(w, _target(train), int(train.owner)):
+		_give_up(w, train, ("%s is no longer yours." if _rail().holder(w, _target(train)) != int(train.owner) else "%s has no station any more.") % _rail().name_of(w, _target(train)))
 		return
 	var why := _try_leave(w, train)
 	_say(w, train, why)
@@ -729,7 +729,7 @@ static func _node(w: SimWorld, train: Dictionary, track: Dictionary) -> void:
 		_enter(w, train, bunker)
 		return
 	if not _node_works(w, train, bunker):
-		if _rail().holder(w, bunker) != int(train.owner):   # lost for good: back with its load
+		if SimWorld.Network13.Attacks13.gone(w, bunker, int(train.owner), last):   # lost for good: back with its load
 			_turn(w, train, "%s is lost" % _rail().name_of(w, bunker))
 		else:
 			var shut: String = _rail().station_shut(w, _st(w).stations.get(bunker, {}))

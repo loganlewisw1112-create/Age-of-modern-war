@@ -5,7 +5,7 @@ const SaveSystem = preload("res://sim/save_system.gd")
 const HUMAN_A := "human_a"
 const MODERN_ONLY := "Only Modern Human bunkers can do this."
 const FIXTURE := "res://tests/fixtures/g12_save13.sav"
-const SLICE4 := ["rail13_lay", "rail13_hub", "rail13_train", "rail13_order", "rail13_lift"]
+const SLICE4 := ["rail13_lay", "rail13_hub", "rail13_train", "rail13_order", "rail13_lift", "command13_set", "command13_force"]
 
 
 func _others() -> Array:
@@ -21,6 +21,7 @@ func _railway(extra := {}) -> Dictionary:
 	var lid := _link(w, bs[0], bs[1], 20, false)
 	_station(w, bs[0])
 	bs[0].understrike_floors.append(Understrike._new_floor(w, bs[0], 4, Understrike.rock_at(w, bs[0].cell, 4)))
+	SimWorld.Network13.Command13.build_now(w, bs[0])
 	return {"w": w, "a": bs[0], "b": bs[1], "link": lid, "train": _train(w, bs[0], FREIGHT), "tank": _park(w, bs[0], "mbt")}
 
 
@@ -32,12 +33,14 @@ func _orders(r: Dictionary, fid: int) -> Dictionary:
 		"rail13_train": {"type": "rail13_train", "issuer": fid, "bunker_id": int(a.id), "train": FREIGHT},
 		"rail13_order": {"type": "rail13_order", "issuer": fid, "train_id": int(r.train.id), "order": "hold"},
 		"rail13_lift": {"type": "rail13_lift", "issuer": fid, "bunker_id": int(a.id), "vehicle_ids": [int(r.tank.id)], "to": "surface"},
+		"command13_set": {"type": "command13_set", "issuer": fid, "bunker_id": int(a.id), "order": "auto", "on": true},
+		"command13_force": {"type": "command13_force", "issuer": fid, "bunker_id": int(a.id), "bunker_unit_ids": [int(r.tank.id)], "on": true},
 		"understrike_plan": {"type": "understrike_plan", "issuer": fid, "building_id": int(r.b.id), "floor_id": int(r.b.understrike_floors[0].id), "kind": "wing", "template": "station", "x": -6, "y": 3},
 	}
 
 
 func test_the_order_list_is_complete() -> void:
-	var registered: Array = SimWorld.COMMANDS.keys().filter(func(t): return String(t).begins_with("rail13_"))
+	var registered: Array = SimWorld.COMMANDS.keys().filter(func(t): return String(t).begins_with("rail13_") or String(t).begins_with("command13_"))
 	registered.sort()
 	var listed := SLICE4.duplicate()
 	listed.sort()
@@ -58,7 +61,7 @@ func test_rule1_other_factions_are_refused() -> void:
 			check_eq(r.w.preview_command(orders[t]), MODERN_ONLY, "%s: %s" % [id, t])
 			r.w.submit(orders[t])
 		r.w.step()
-		check(r.w.events.filter(func(ev): return String(ev.type).begins_with("Rail13")).is_empty(), "%s: nothing began" % id)
+		check(r.w.events.filter(func(ev): return String(ev.type).begins_with("Rail13") or String(ev.type).begins_with("Command13")).is_empty(), "%s: nothing began" % id)
 
 
 func test_rule2_a_captured_bunker_works_for_nobody_else() -> void:
@@ -88,6 +91,8 @@ func test_rule3_no_other_side_builds_or_registers() -> void:
 		w.run_ticks(41)
 		check(w.sys_state.rail13.hubs.is_empty(), "%s: no hub record" % id)
 		check_eq(Rail13.page(w, 0), {}, "%s: no Rail page" % id)
+		SimWorld.Network13.Command13.build_now(w, e)
+		check(not w.sys_state.has("command13") and SimWorld.Garrison.cap_of(e) == 4, "%s: no command post" % id)
 
 
 func test_rule5_editor_options_and_difficulty_change_nothing() -> void:
@@ -108,12 +113,12 @@ func test_rule6_an_old_save_with_the_flag_added_gains_no_state() -> void:
 		w.cfg["network13"] = true
 		w.cfg["rail13"] = true
 		w.run_ticks(100)
-		check(not w.sys_state.has("rail13"), "no rail state appears")
+		check(not w.sys_state.has("rail13") and not w.sys_state.has("command13"), "no rail state and no command post appears")
 
 
 func test_rule7_the_ai_never_issues_them() -> void:
 	for path in DirAccess.get_files_at("res://sim/ai"):
-		check(not FileAccess.get_file_as_string("res://sim/ai/" + path).contains("rail13"), "%s names no rail order" % path)
+		check(not FileAccess.get_file_as_string("res://sim/ai/" + path).contains("rail13") and not FileAccess.get_file_as_string("res://sim/ai/" + path).contains("command13"), "%s names no slice 4 order" % path)
 	for path in DirAccess.get_files_at("res://sim/systems"):
 		if path.contains("ai") and path.ends_with(".gd") and not path.contains("rail") and not path.contains("train"):
-			check(not FileAccess.get_file_as_string("res://sim/systems/" + path).contains("rail13"), "%s names no rail order" % path)
+			check(not FileAccess.get_file_as_string("res://sim/systems/" + path).contains("rail13") and not FileAccess.get_file_as_string("res://sim/systems/" + path).contains("command13"), "%s names no slice 4 order" % path)

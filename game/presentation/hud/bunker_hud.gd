@@ -17,6 +17,7 @@ const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const RailPage13 = preload("res://presentation/hud/rail_page13.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
@@ -26,6 +27,9 @@ var switch = null           # UnderViewSwitch
 var stack: Control = null
 var page := "floor"         # command card page: "floor" (the floor's controls) or "dig" (corridors, wings, stairways)
 var _hidden: Array = []     # root children hidden on entry (restored on exit)
+
+
+var rail_hud: WeakRef = null   # slice 4: whose card state the Rail page's signature reads
 
 
 func floor_view():
@@ -89,10 +93,15 @@ func sig() -> String:
 	var g13 := vm   # G13: the Network page rows, or the floor card's link and trip buttons (empty with G13 off)
 	var gw: SimWorld = hud_world()
 	if gw != null:
-		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else NetworkPage13.floor_sig(gw, entrance(), floor))
+		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else rail_sig(gw) if page == "rail" else NetworkPage13.floor_sig(gw, entrance(), floor))
 	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
 		str(int(room.get("remaining_ticks", 0)) > 0), page, String(tool.get("kind", "")) + String(tool.get("template", "")),
 		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above), g13]
+
+
+func rail_sig(w: SimWorld) -> String:   # G13 slice 4
+	var h = rail_hud.get_ref() if rail_hud != null else null
+	return RailPage13.sig(RailPage13.state_of(h), w, int(entrance().get("owner", 0)), selected_ids()) if h != null else ""
 
 
 func hud_world() -> SimWorld:
@@ -103,6 +112,7 @@ func hud_world() -> SimWorld:
 ## Switch the command card page. Leaving the dig page puts the armed tool away.
 func set_page(hud, p: String) -> void:
 	page = p
+	rail_hud = weakref(hud)
 	var fv = floor_view()
 	if p != "dig" and fv != null:
 		fv.cancel_plan()
@@ -245,6 +255,8 @@ func inspect(hud, w: SimWorld) -> void:
 		hud._insp_counts.remove_child(c)
 		c.queue_free()
 	hud._insp_wound.set_unit({})
+	if RailPage13.inspect(hud, w):   # G13 slice 4: the open rail card's lines
+		return
 	if e.is_empty() or floor.is_empty():
 		hud._insp_name.text = "Bunker"
 		hud._insp_info.text = ""
@@ -499,7 +511,7 @@ static func status_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String
 	if room.is_empty():
 		return "Module slot free" + ("" if powered else "  ·  power offline")
 	if int(room.get("remaining_ticks", 0)) > 0:
-		return ("Building  %d%%" % int(100.0 * (1.0 - float(room.remaining_ticks) / Understrike11.ROOM_BUILD_TICKS))) + ("" if powered else "  ·  paused, no power")
+		return ("Building  %d%%" % int(100.0 * (1.0 - float(room.remaining_ticks) / maxf(1.0, float(Understrike11.room_def(room.type).get("ticks", Understrike11.ROOM_BUILD_TICKS)))))) + ("" if powered else "  ·  paused, no power")
 	if Stock13.floor_off(room) or bool(room.get("off13", false)):   # B-232: a full floor with enabled=false is switched off too
 		return "Switched off"   # B-230: the full floor's own switch; the line under it says the same
 	if not bool(room.get("enabled", true)):

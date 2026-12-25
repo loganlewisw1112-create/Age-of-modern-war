@@ -158,6 +158,8 @@ static func _signature_cells(w: SimWorld, link: Dictionary) -> Array:
 		var trip: Dictionary = trips[tid]
 		if String(trip.get("phase", "")) in Trips13.LINK_PHASES and Trips13.link_of(trip) == int(link.id):
 			cells[clampi(int(trip.pos) / 1000, 0, last)] = true
+	for i in SimWorld.Network13.Attacks13.signature(w, link):   # slice 4: (c) trains and the track gang
+		cells[i] = true
 	var out := cells.keys()
 	out.sort()
 	return out
@@ -267,6 +269,7 @@ static func _hit(w: SimWorld, link: Dictionary, rec: Dictionary) -> void:
 		Links13.cut(w, int(link.id), "sabotage", int(rec.cell))
 	else:
 		Links13.damage(w, int(link.id), DAMAGE_PER_RAIDER * int(rec.strength), "sabotage")
+		SimWorld.Network13.Attacks13.hit_track(w, link, rec)   # slice 4
 
 
 # ---------------------------------------------------------------- carriers in reach of a raid

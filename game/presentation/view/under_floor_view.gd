@@ -13,6 +13,7 @@ extends Node2D
 signal selection_changed(ids: Array)
 signal floor_requested(index: int)
 signal surface_requested
+signal rail_picked(what: Dictionary)   # slice 4: {kind: train | station | lift | hub, id}
 signal command_requested(cmd: Dictionary)
 
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
@@ -22,6 +23,7 @@ const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const HT = preload("res://presentation/hud/hud_theme.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
+const RailView13 = preload("res://presentation/view/rail_view13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const FFV = preload("res://presentation/view/full_floor_view13.gd")   # G13 slice 2: full floors drawn from the ART2 manifests
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
@@ -113,6 +115,7 @@ var _dig := {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "bl
 var _intel := {}           # floor id -> last raider positions seen with sensor coverage
 var _intel_live := true
 const PORTAL_LABEL_Y := 128.0   # px above the floor: over the chamber's wall top (sprite pivot y -121)
+var _rail13 := RailView13.new()        # G13 slice 4: station, hub, freight lift and trains, drawn from their own manifest
 var _portal13 := PortalView13.new()   # G13: the link portal drawn from its own manifest
 var _portals: Array = []              # PortalView13.info() of every portal wing on this floor (empty with G13 off)
 var _portal_anim: Dictionary = {}     # portal id -> {leaf, boom} frames in play
@@ -586,6 +589,8 @@ func _process(delta: float) -> void:
 	_update_plan()
 	_update_dig()
 	_update_portals(delta)
+	if RailView13.on(world()):
+		_rail13.step(world(), entrance(), floor_index, _world_free(), delta)
 	_update_scaffold(delta)
 	_update_cabin()
 	_update_hover()
@@ -690,6 +695,8 @@ func _on_hand_over(_events: Array) -> void:
 	var w := world()
 	if not visible or w == null or not PortalView13.on(w) or not _world_free():
 		return
+	if RailView13.on(w):
+		_rail13.read(w, entrance(), floor_index)   # slice 4
 	var net: Dictionary = w.sys_state[PortalView13.KEY]
 	var floor := current_floor()
 	for id in net.trips:
@@ -1216,6 +1223,8 @@ func _plan_cmd(m: Vector2) -> Dictionary:
 		return base.merged(c) if not (c.cells as Array).is_empty() else {}
 	var size: Vector2i = Works.STAIR_SIZE if kind == "stair" else Works.template_def(plan_mode.template).size
 	var o := _snap(cell, size, kind == "wing" and bool(Works.template_def(plan_mode.template).vehicles))
+	if kind == "wing" and String(plan_mode.template) == "station":
+		o = Vector2i(RailView13.ORIGIN)   # slice 4: a station has one place, beside the lift's shaft
 	return base.merged({"template": String(plan_mode.get("template", "")), "x": o.x, "y": o.y})
 
 
@@ -1286,8 +1295,8 @@ func _plan_input(mb: InputEventMouseButton) -> void:
 func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 	var open: Dictionary = _dig.open
 	for c in open:
-		if String(open[c].get("template", "")) == "portal":
-			continue   # the portal's own chamber pictures stand there
+		if String(open[c].get("template", "")) == "portal" or (String(open[c].get("template", "")) == "station" and RailView13.station_shown(floor)):
+			continue   # the portal's own chamber pictures stand there (slice 4: the station's too)
 		var back := Vector2i(c.x, c.y - 1)
 		if not _seen(back) and not _dig.cut.has(back) and not Works.is_hall(back):
 			items.append([float(c.x + c.y) - 0.6, _sprite.bind("wall_x_plain", Vector2(c), 0.0, dark)])
@@ -1310,7 +1319,7 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 				var po := o + Vector2(float(Works.template_def("portal").size.x) * 0.5 - 1.0, 4.0)
 				items.append([po.x + po.y + 2.0, _sprite.bind("cn_scaffold", po, 0.0, dark)])
 				items.append([o.x + o.y + 1.0, _sprite.bind("cn_pallet", o + Vector2(0.0, 3.0), 0.0, dark)])
-		elif kind == "wing":
+		elif kind == "wing" and not (String(work.template) == "station" and state in ["fitting", "done"]):   # slice 4: rail_view13 draws the station
 			var def: Dictionary = Works.template_def(work.template)
 			if state == "done":
 				for p in def.props:
@@ -1329,6 +1338,7 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 			if state == "fitting":
 				items.append([o.x + o.y + 3.0, _sprite.bind("cn_scaffold", o, 0.0, dark)])
 	_portal_items(items, dark)
+	_rail13.add_items(self, floor, items, dark)
 	# a collapsed main flight: rubble over the stairwell on both of its floors
 	if floor.has("blockage") or (floor_index > 0 and floors()[floor_index - 1].has("blockage")):
 		var s := Vector2(STAIRS.position)
@@ -1342,7 +1352,7 @@ func _draw_dig_marks(floor: Dictionary) -> void:
 	var paint := Color(0.86, 0.68, 0.24, 0.85)
 	for work in floor.get("works", []):
 		if String(work.kind) != "wing" or String(work.state) != "done" or not bool(Works.template_def(work.template).vehicles) \
-				or String(work.template) == "portal":   # the portal paints its own apron
+				or String(work.template) in ["portal", "station"]:   # the portal paints its own apron, the station its platform
 			continue
 		var c: Vector2 = Vector2(work.origin) + (Works.template_def(work.template).bay as Vector2)
 		var corners := [Vector2(-1.3, -1.1), Vector2(1.3, -1.1), Vector2(1.3, 1.1), Vector2(-1.3, 1.1)]
@@ -1448,6 +1458,7 @@ func _draw_floor_pass() -> void:
 		_draw_markings(floor)
 		_draw_dig_marks(floor)
 		_draw_portals(floor)
+		_rail13.draw_ground(self, floor, _dim(floor))
 		_draw_deepening(floor)
 	_ci = self
 
@@ -1547,7 +1558,7 @@ func _draw_floor(floor: Dictionary) -> void:
 
 ## B-222: the room's label, bay words, bay brackets and lamp pools are not drawn when the floor's picture holds the room: a finished full floor or a stage's art.
 func _picture_holds_room(floor: Dictionary) -> bool:
-	return floor.get("room", {}).has("full13") or FFV.uses(floor, shown_mode())
+	return floor.get("room", {}).has("full13") or FFV.uses(floor, shown_mode()) or RailView13.is_hub(floor)
 
 
 ## Painted floor markings: vehicle bay brackets, the walkway lane and the module-slot tape.
@@ -1673,7 +1684,10 @@ func _object_items(floor: Dictionary) -> Array:
 			items.append([float(x) - 0.6, _sprite.bind("wall_x_" + _wall_deco(x), Vector2(x, 0), 0.0, dark)])
 	if tunnel:
 		items.append([float(TUNNEL_X) - 0.6, _sprite.bind("tunnel", Vector2(TUNNEL_X, 0), 0.0, dark)])
+	var gap13 := RailView13.wall_gap(floor)   # slice 4: the station's or the hub's own pieces stand in the west wall
 	for y in (0 if ff else D):
+		if gap13.has(y):
+			continue
 		if _dig.doors.has(Vector2i(-1, y)) and _dig.open.has(Vector2i(-1, y)):
 			continue
 		if _hides_y(0, y):
@@ -1683,12 +1697,13 @@ func _object_items(floor: Dictionary) -> Array:
 	if floor.has("boring"):
 		items.append([float(TUNNEL_X) + 0.8, _sprite.bind("bore", Vector2(TUNNEL_X + 0.4, 0.15), 0.0, dark)])
 	# partitions + blast doors around the module room (a full floor has none: the hall is one room)
-	for x in range(ROOM.position.x, W if not ff else ROOM.position.x):
+	var hall := ff or RailView13.is_hub(floor)
+	for x in range(ROOM.position.x, W if not hall else ROOM.position.x):
 		if x == DOOR_X:
 			items.append([float(x + ROOM.position.y) + 0.4, _sprite.bind("door_x_closed" if Floor11.locked(floor) else "door_x", Vector2(x, ROOM.position.y), 0.0, dark)])
 		elif x != DOOR_X + 1:
 			items.append([float(x + ROOM.position.y) - 0.1, _sprite.bind("part_x", Vector2(x, ROOM.position.y), 0.0, dark)])
-	for y in range(ROOM.position.y + 1, D if not ff else ROOM.position.y + 1):
+	for y in range(ROOM.position.y + 1, D if not hall else ROOM.position.y + 1):
 		if y == DOOR_Y:
 			items.append([float(ROOM.position.x + y) + 0.4, _sprite.bind("door_y_closed" if Floor11.locked(floor) else "door_y", Vector2(ROOM.position.x, y), 0.0, dark)])
 		elif y != DOOR_Y + 1:
@@ -2609,7 +2624,7 @@ func _draw_labels() -> void:
 	if room.is_empty():
 		_tag(centre, "Build a module from the command card", TEXT, 14, true, true)
 	elif int(room.get("remaining_ticks", 0)) > 0:
-		var p := 1.0 - float(room.remaining_ticks) / Understrike11.ROOM_BUILD_TICKS
+		var p := 1.0 - float(room.remaining_ticks) / maxf(1.0, float(Understrike11.room_def(room.type).get("ticks", Understrike11.ROOM_BUILD_TICKS)))
 		var bw := 180.0
 		var bp := centre + Vector2(-bw * 0.5, 8.0)
 		_labels.draw_rect(Rect2(bp - Vector2(1, 1), Vector2(bw + 2, 8)), Color(0, 0, 0, 0.8))
@@ -2924,6 +2939,11 @@ func _finish_select(at: Vector2, additive: bool) -> void:
 				picked.append(int(rec.id))
 	elif hover_id >= 0:
 		picked.append(hover_id)
+	else:   # slice 4: a click on a train, the platform, the freight lift or the hub opens its card
+		var rail := _rail13.pick((at - position) / _scale, cell_of((at - position) / _scale)) if RailView13.on(world()) else {}
+		if not rail.is_empty() and not additive:
+			rail_picked.emit(rail)
+			return   # the selected vehicles stay selected: the lift and the train take them from there
 	if additive:
 		for id in picked:
 			if not selection.has(id):

@@ -1,12 +1,13 @@
 extends SceneTree
 ## G13 slice 4 LOG-04: cuts the scenes of tools/art/g13_rail_rooms.gd into game sprites (assets/art/g13_rail/rooms/*.png, rooms/rooms.json).
-##   godot --headless --path . -s tools/art/g13_rail_export.gd -- --gen[=station,hub,track,crew]     (all parts without a list; a part keeps the rest of rooms.json)
+##   godot --headless --path . -s tools/art/g13_rail_export.gd -- --gen[=station,hub,track,crew,gates]     (all parts without a list; a part keeps the rest of rooms.json)
 ## Every sprite is placed like the g11 props: draw at iso(origin tile) - pivot, iso(x, y) = ((x - y) * 32, (x + y) * 16). Origin: station wing (-6, 3),
 ## hub (0, 0), track tile = its own tile. `key`: draw order among units, origin.x + origin.y + key (ground = before every unit, near = after them).
 ## A sheet is a strip of `frames` cells of w x h with one pivot. Moving parts (deck, weight, bridge, trolley, grab) are drawn at an offset the game computes.
 const K = preload("res://tools/art/g13_floor_kit.gd")
 const R = preload("res://tools/art/g13_rail_rooms.gd")
 const Y = preload("res://tools/art/g13_rail_yard.gd")
+const G = preload("res://tools/art/g13_rail_gates.gd")
 const M = preload("res://tools/art/g7_cn_mesh.gd")
 const P = preload("res://tools/art/pix.gd")
 const C = preload("res://tools/art/g7_cn_lib.gd")
@@ -19,7 +20,7 @@ var recs := {}
 
 
 func _init() -> void:
-	var what: Array = ["station", "hub", "track", "crew"]
+	var what: Array = ["station", "hub", "track", "crew", "gates"]
 	for s in OS.get_cmdline_user_args():
 		if s.begins_with("--hall="):
 			K._load_art()
@@ -335,3 +336,47 @@ func _crew() -> void:
 			recs["crew"] = {"props": {}}
 		recs.crew.props[k] = {"file": "rooms/crew_%s.png" % k, "w": 48, "h": 56, "pivot": [24, 44], "rows": 8, "frame_names": frames, "class": "sorted", "walk_tile_per_frame": 0.1375, "hz": {"act": 2.0, "walk": 8.0}}
 	print("G13_RAIL_ROOM crew")
+
+
+# ================================================================== gates in the mouths, the shaft on the floors above, the hatch on the surface (g13_rail_gates.gd)
+func _gates() -> void:
+	var cut := func(build: Callable, poly: PackedVector2Array) -> Image:
+		var img := _blank()
+		_clip(img, _shot(build, false, false), poly)
+		return img
+	_view(600, 460, Vector2(340, 130))
+	var arch_n := PackedVector2Array(R.arch(0.12, 2.9).map(func(q): return _iso(q.x, 0.0, q.y)))
+	_put("station", "gate_n", range(6).map(func(i): return cut.call(func(S): G.mouth_gate(S, "n", 0.0, 0.12, 2.9, i / 5.0), arch_n)), "ground", 0.2, {"hz": 3.0, "frames_are": "0 shut .. 5 up"})
+	_put("station", "gate_s", range(6).map(func(i): return _shot(func(S): G.near_gate(S, i / 5.0), false)), "near", 15.05, {"hz": 3.0, "frames_are": "0 shut .. 5 up; cut at 1.1 m like the wall, so only 0 and 1 show the leaf"})
+	_view(1190, 700, Vector2(480, 100))
+	var arch_w := PackedVector2Array(R.arch(6.2, 9.0).map(func(q): return _iso(0.0, q.x, q.y)))
+	_put("hub", "gate_w", range(6).map(func(i): return cut.call(func(S): G.mouth_gate(S, "w", 0.0, 6.2, 9.0, i / 5.0), arch_w)), "sorted", 9.01, {"hz": 3.0, "frames_are": "0 shut .. 5 up"})
+	var hole := PackedVector2Array(G.shaft_opening().map(func(q): return _iso(0.0, q.x, q.y)))
+	var inside := func(lit: bool) -> Image:
+		var img := _blank()
+		var bl := _blank()
+		bl.fill(Color8(9, 11, 13))
+		_clip(img, bl, hole)
+		_clip(img, _shot(func(S): G.shaft_inside(S, lit), false, false), hole)
+		return img
+	_put("shaft", "inside", [inside.call(true)], "sorted", 7.0)
+	_put("shaft", "inside_dark", [inside.call(false)], "sorted", 7.0)
+	_put("shaft", "front", range(2).map(func(i): return _shot(func(S): G.shaft_front(S, i), false)), "sorted", 7.02, {"frames_are": ["still", "the deck moves"]})
+	recs.shaft["origin"] = [0, 0]
+	recs.shaft["opening"] = G.shaft_opening().map(func(q): return [q.x, q.y])
+	recs.shaft["note"] = "on every floor above the station, in the hall's west wall (x 0, y 3 .. 6): inside, then the deck clipped to `opening` (y tiles, z metres at x 0), then front"
+	_view(360, 300, Vector2(180, 90))
+	var rim := PackedVector2Array([_iso(0, 0), _iso(3, 0), _iso(3, 3), _iso(0, 3)])
+	var ground := func(i: int) -> Image:
+		var img := _blank()
+		_over(img, _shot(func(S): G.hatch_curb(S, i), false, false))
+		var bl := _blank()
+		bl.fill(Color8(9, 11, 13))
+		_clip(img, bl, rim)
+		_clip(img, _shot(func(S): G.hatch_hole(S), false, false), rim)
+		return img
+	_put("hatch", "ground", range(2).map(ground), "ground", 0.0, {"frames_are": ["beacons off", "beacons on"]})
+	_put("hatch", "leaves", range(6).map(func(i): return cut.call(func(S): G.hatch_leaves(S, i / 5.0), rim)), "ground", 0.2, {"hz": 3.0, "frames_are": "0 shut .. 5 open"})
+	recs.hatch["origin"] = [0, 0]
+	recs.hatch["size"] = [3, 3]
+	recs.hatch["note"] = "surface, beside the bunker entrance: ground, then the lift deck clipped to the 3 x 3 tile hole, then leaves"

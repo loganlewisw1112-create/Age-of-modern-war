@@ -18,7 +18,7 @@ const WAIT_FIT := "The rooms behind the walls are drawn once the fit-out is done
 ## Shown on a full floor, or one being upgraded (D14).
 static func has_rooms_button(floor: Dictionary) -> bool:
 	var room: Dictionary = floor.get("room", {})
-	return room.has("full13") or room.has("up13")
+	return (room.has("full13") or room.has("up13")) and String(room.get("full13", "")) != "hub"   # slice 4: a hub has no back rooms
 
 
 ## B-145: during an upgrade the button works once the stage art is drawn, so the stage's back rooms can be looked at; otherwise only on a finished floor.
