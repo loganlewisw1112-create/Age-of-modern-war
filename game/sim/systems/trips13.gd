@@ -295,7 +295,8 @@ static func _unit_name(unit: Dictionary) -> String:
 # ---------------------------------------------------------------- routing (C7)
 ## Cheapest route over usable links from bunker `from` to bunker `to`: [link_id, ...]; [] when there is none.
 ## Dijkstra on bunkers, cost = sum of lengths, ties broken by the sorted list of link ids.
-static func find_route(w: SimWorld, from: int, to: int) -> Array:
+## `rail`: "" for the road; a kind of track (slice 4) for a train, which takes only the links Rail13.passes.
+static func find_route(w: SimWorld, from: int, to: int, rail := "") -> Array:
 	if from == to:
 		return []
 	var net := _net(w)
@@ -307,6 +308,8 @@ static func find_route(w: SimWorld, from: int, to: int) -> Array:
 		var ba := int(net.portals[int(link.a)].bunker)
 		var bb := int(net.portals[int(link.b)].bunker)
 		for pair in [[ba, bb], [bb, ba]]:
+			if rail != "" and not SimWorld.Network13.Rail13.passes(w, link, pair[0], pair[1], from, to, rail):
+				continue
 			if not edges.has(pair[0]):
 				edges[pair[0]] = []
 			edges[pair[0]].append([int(lid), int(pair[1]), int(link.length)])
@@ -3199,7 +3202,7 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 	if held != "":
 		_say(w, trip, held)
 		return
-	if _load(w, int(link.id)) >= _rule("LINK_CAPACITY"):
+	if _load(w, int(link.id)) >= _rule("LINK_CAPACITY") or SimWorld.Network13.Rail13.fills(w, int(link.id), unit):   # slice 4: too wide to pass a train
 		_say(w, trip, "The link is full: waiting at the portal.")
 		return
 	_enter(w, trip, entrance, pfloor, unit, link)

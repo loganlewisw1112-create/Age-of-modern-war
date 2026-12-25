@@ -100,7 +100,7 @@ static func stage_art(floor: Dictionary, mode: String) -> String:
 ## The full floor type the view draws from the manifest: a finished full floor, or the type being dug / fitted when that stage's art has the pass.
 static func type_of(floor: Dictionary, mode: String) -> String:
 	var room: Dictionary = floor.get("room", {})
-	if room.has("full13") and FloorTypes13.TYPES.has(String(room.full13)):
+	if room.has("full13") and FloorTypes13.TYPES.has(String(room.full13)) and not manifest(String(room.full13)).is_empty():   # no picture yet (slice 4 hub): the plain hall
 		return String(room.full13)
 	if stage_art(floor, mode) != "":
 		return String(room.up13.type)

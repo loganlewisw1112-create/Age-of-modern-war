@@ -263,6 +263,11 @@ static func _shut13(room: Dictionary) -> bool:
 	return bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
 
 
+## A room type's name, cost and function: G12's rooms, then slice 4's hub.
+static func room_def(type: String) -> Dictionary:
+	return ROOMS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, {}))
+
+
 static func room_online(entrance: Dictionary, type: String) -> bool:
 	for floor in entrance.get("understrike_floors", []):
 		var room: Dictionary = floor.get("room", {})

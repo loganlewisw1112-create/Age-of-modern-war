@@ -480,7 +480,8 @@ static func _tick_severed(w: SimWorld, link: Dictionary) -> void:
 		var leg := int(trip.get("leg", 0))
 		if String(trip.phase) in ["in_link", "held", "returning"] and leg >= 0 and leg < route.size() and int(route[leg]) == int(link.id):
 			return
-	_lose(w, link)
+	if not SimWorld.Network13.Rail13.in_link(w, int(link.id)):   # slice 4: a train inside keeps it too
+		_lose(w, link)
 
 
 static func _link_owner(link: Dictionary) -> Array:
@@ -499,6 +500,7 @@ static func _lose(w: SimWorld, link: Dictionary) -> void:
 	net.links.erase(int(link.id))
 	w.emit("Network13LinkLost", {"link_id": int(link.id), "owners": owners})
 	SimWorld.Network13.Trips13.on_link_lost(w, int(link.id))
+	SimWorld.Network13.Rail13.on_link_lost(w, int(link.id))   # slice 4
 
 
 ## A finished portal wing: its record in sys_state.network13.portals (C3) and Network13PortalBuilt.
@@ -651,6 +653,7 @@ static func cut(w: SimWorld, link_id: int, cause: String, at := -1) -> String:
 	link.cut = {"at": where, "cause": cause, "tick": w.tick}
 	w.emit("Network13LinkCut", {"link_id": link_id, "cause": cause, "state": link.state, "at": where})
 	SimWorld.Network13.Trips13.on_cut(w, link, where)
+	SimWorld.Network13.Rail13.on_link_cut(w, link, where)   # slice 4: its track goes with the road
 	return ""
 
 

@@ -15,6 +15,7 @@ const Freight13 = preload("res://sim/systems/freight13.gd")
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
 const Raids13 = preload("res://sim/systems/raids13.gd")
 const Jam13 = preload("res://sim/systems/jam13.gd")
+const Rail13 = preload("res://sim/systems/rail13.gd")   # slice 4: rail, stations, hubs, freight lifts
 
 const KEY := "network13"
 const HUMAN_A := "human_a"
@@ -33,6 +34,7 @@ static func setup(w: SimWorld) -> void:
 	if not bool(w.cfg.get("network13", false)):
 		return
 	w.sys_state[KEY] = {"ver": 1, "named": 0, "bunkers": {}, "portals": {}, "links": {}, "trips": {}}
+	Rail13.setup(w)   # slice 4: state only when cfg.rail13
 
 
 ## D1 (U3-35): an old G12 save joins the network, only by the explicit `--load-options=network13` (main.gd), once, right
@@ -278,7 +280,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if LINK_COMMANDS.has(String(cmd.type)):
 		return Links13.validate(w, cmd, entrance)
 	if TRIP_COMMANDS.has(String(cmd.type)):
-		return Trips13.validate(w, cmd, entrance)
+		return Rail13.send_error(w, cmd, entrance, Trips13.validate(w, cmd, entrance))   # slice 4: a train may take what the road refuses
 	if FREIGHT_COMMANDS.has(String(cmd.type)):
 		return Freight13.validate(w, cmd, entrance)
 	if FLOOR_COMMANDS.has(String(cmd.type)):
@@ -293,7 +295,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if LINK_COMMANDS.has(String(cmd.type)):
 		Links13.apply(w, cmd, entrance)
 	elif TRIP_COMMANDS.has(String(cmd.type)):
-		Trips13.apply(w, cmd, entrance)
+		if not Rail13.send(w, cmd, entrance):   # slice 4: by train when that is sooner
+			Trips13.apply(w, cmd, entrance)
 	elif FREIGHT_COMMANDS.has(String(cmd.type)):
 		Freight13.apply(w, cmd, entrance)
 	elif FLOOR_COMMANDS.has(String(cmd.type)):
@@ -325,6 +328,8 @@ static func tick(w: SimWorld) -> void:
 	Freight13.tick(w)   # slice 2: orders and shipments
 	FullFloor13.tick(w)   # slice 2: upgrades and repair queues
 	Raids13.tick(w)   # slice 2: link discovery and raids
+	if w.sys_state.has(Rail13.KEY):
+		Rail13.tick(w)   # slice 4: tracks, trains, freight lifts
 
 
 ## First line of Understrike11.on_entrance_destroyed, before G12 destroys what is on the floors (C7).
@@ -332,6 +337,7 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 	var net: Dictionary = w.sys_state[KEY]
 	var id := int(entrance.id)
 	Stock13.on_destroyed(w, entrance)   # slice 2: its stock and held stock leave the ledger (D5)
+	Rail13.on_entrance_destroyed(w, entrance, killer)   # slice 4: before its portals and floors go
 	for pid in _sorted(net.portals):
 		if int(net.portals[pid].bunker) == id:
 			net.portals.erase(pid)
@@ -349,6 +355,7 @@ static func add_transit_population(w: SimWorld, pop: Dictionary) -> void:
 		var unit: Dictionary = trips[id].get("unit", {})
 		if not unit.is_empty():
 			U._count_vehicle_population([unit], pop)
+	U._count_vehicle_population(Rail13.rider_units(w), pop)   # slice 4: in trains and freight lifts
 
 
 ## B-039: why `unit` cannot be parked at bunker `to`, in words that are true. Nothing free anywhere: "Bunker 2 has no free
@@ -416,6 +423,9 @@ static func count_check(w: SimWorld) -> Array[String]:
 		if not unit.is_empty():
 			_count_unit(unit, "trip:%d" % int(tid), seen, where)
 			U._count_vehicle_population([unit], held_pop)
+	for r in Rail13.riders(w):   # slice 4
+		_count_unit(r.unit, r.at, seen, where)
+		U._count_vehicle_population([r.unit], held_pop)
 	# 1. every unit exactly once
 	for uid in _sorted(seen):
 		if int(seen[uid]) > 1:
@@ -444,6 +454,8 @@ static func count_check(w: SimWorld) -> Array[String]:
 		var reserve: Dictionary = trips[tid].get("reserve", {})
 		if not reserve.is_empty():
 			by_floor[int(reserve.floor_id)] = int(by_floor.get(int(reserve.floor_id), 0)) + int(reserve.bays)
+	Rail13.add_holds(w, by_floor)   # slice 4: bays held for trains and freight lifts
+	errors.append_array(Rail13.check(w))
 	for id in entrance_ids:
 		for floor in w.entities[id].get("understrike_floors", []):
 			var held := Floor11.reserved_bays(floor)

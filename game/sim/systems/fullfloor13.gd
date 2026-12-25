@@ -71,9 +71,10 @@ static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> Stri
 				return "The fit-out has started: it cannot be cancelled now."
 			return ""
 		"network13_clear_module":
-			return _clear_error(entrance, floor)
+			return _clear_error(entrance, floor) if SimWorld.Network13.Rail13.hub_free(w, entrance, floor) else "A train stands in this hub."   # slice 4
 		"network13_fill_work":
-			return _fill_error(w, entrance, floor, int(cmd.get("work_id", -1)))
+			var why := _fill_error(w, entrance, floor, int(cmd.get("work_id", -1)))
+			return why if why != "" else SimWorld.Network13.Rail13.fill_error(w, entrance, Works.find_work(floor, int(cmd.get("work_id", -1))))   # slice 4
 		"network13_floor_switch":
 			if typeof(cmd.get("on")) != TYPE_BOOL:
 				return NOT_VALID
