@@ -118,3 +118,21 @@ func test_the_other_sides_ai_runs_in_a_civil_match() -> void:
 					refused.append(e)
 		check(refused.is_empty(), "%s: the AI gives no slice 3 order: %s" % [def, str(refused.slice(0, 2))])
 		check(w.sys_state.get("people13", {}).keys().all(func(id): return int(w.entities[id].owner) == 0), def + ": no residents")
+
+
+## FCT-S3 (scope rule 2): the editor's cheats and every difficulty let no other side past the same table.
+func test_instant_build_unlimited_and_difficulty_change_nothing() -> void:
+	Content.load_all()
+	var difficulties: Array = Content.rules().ai_difficulties.keys()
+	difficulties.sort()
+	for difficulty in difficulties:
+		var sides: Array = SimWorld.default_config().sides.duplicate(true)
+		sides[1].ai = false
+		sides[0].unlimited = true
+		var w := make_world({"network13": true, "civil13": true, "land": true, "instant_build": true, "ai_difficulty": difficulty, "sides": sides})
+		var b := _entrance(w, 0)
+		_fit(w, b)
+		w.factions[0].faction_def = "machine"
+		w.run_ticks(C3.PEOPLE_TICKS)
+		check(not w.sys_state.get("people13", {}).has(int(b.id)), "%s: no residents" % difficulty)
+		_check_table(w, 0, b, "%s with cheats" % difficulty, true)

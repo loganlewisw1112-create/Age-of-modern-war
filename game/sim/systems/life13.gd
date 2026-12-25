@@ -712,6 +712,10 @@ static func floors_page(w: SimWorld, fid: int, entrance_id: int, floor_id: int) 
 ## Residents on top of the founding crew, so that every post of the practice bunker is manned.
 const PRACTICE_EXTRA := {"adult": 40, "child": 6, "elder": 2}
 const PRACTICE_FLOORS := ["power", "residential", "life_support", "water_plant", "medicine_lab", "hydroponics", "commons"]
+## The isolation run starts stocked and powered: one Power room cannot carry every civil floor once the surface feed is dead.
+const PRACTICE_CUT_FLOORS := ["power", "power"]   # PROVISIONAL: two more Power rooms (load about 118; one generator gives 60)
+const PRACTICE_CUT_FOOD := 600            # PROVISIONAL: about six days of meals for the 84 founders and newcomers
+const PRACTICE_CUT_MEDICINE := 40         # PROVISIONAL: a nearly full cold rack (MED_STORE_LAB 48); no feedstock comes in while cut off
 
 
 ## The two practice bunkers, linked, the second set civilian with one of each civil floor below its portal floor, a Power
@@ -730,17 +734,25 @@ static func setup_practice(w: SimWorld) -> void:
 	if not may_build(w, fid):
 		return
 	var floors: Array = b.understrike_floors
-	while floors.size() < PRACTICE_FLOORS.size() + 1:
+	var plan: Array = PRACTICE_FLOORS.duplicate()
+	if bool(w.cfg.get("practice13_s3_cut", false)):
+		plan.append_array(PRACTICE_CUT_FLOORS)
+		var larder = Food12._side(w, fid)
+		if larder != null:
+			larder.food = maxi(int(larder.food), PRACTICE_CUT_FOOD)
+	while floors.size() < plan.size() + 1:
 		var depth := floors.size() + 1
 		floors.append(U._new_floor(w, b, depth, U.rock_at(w, b.cell, depth)))
-	for i in PRACTICE_FLOORS.size():
+	for i in plan.size():
 		var floor: Dictionary = floors[i + 1]
 		floor.erase("vehicles")
-		floor.room = {"id": w._new_id(), "type": PRACTICE_FLOORS[i], "remaining_ticks": 0}
+		floor.room = {"id": w._new_id(), "type": plan[i], "remaining_ticks": 0}
 	_clinic_now(w, floors[0])
 	if bool(w.cfg.get("practice13_s3_cut", false)):   # the isolation run (LIFE-01c)
 		Supply13.cut(w, int(b.id), int(w.cfg.get("practice13_s3_days", 30)) * C3.DAY_TICKS)
 	U._track(w, b)
+	if net.has("practice"):
+		net.practice.cave_in = "done"   # slice 1's scripted cave-in is not part of this practice
 	if net.links.is_empty():
 		preload("res://sim/systems/practice13.gd")._open_link(w, fid, a, b)
 	if not bool(w.cfg.get("practice13_s2", false)):   # one carrier in the other bunker, so water and medicine can move
@@ -752,6 +764,9 @@ static func setup_practice(w: SimWorld) -> void:
 	people[int(b.id)] = People13._found(b)
 	for band in Xeno.BANDS:
 		Xeno.place_arrive(people[int(b.id)], band, "idle" if band == "adult" else "none", int(PRACTICE_EXTRA[band]))
+	if bool(w.cfg.get("practice13_s3_cut", false)):
+		book(w, fid, "made", "medicine", PRACTICE_CUT_MEDICINE)
+		_put_stock(w, b, "medicine", PRACTICE_CUT_MEDICINE)
 	People13.assign(w, b, people[int(b.id)])
 	People13._house(b, people[int(b.id)])
 
