@@ -1032,8 +1032,13 @@ static func loot(w: SimWorld, train_id: int, raider: int) -> Dictionary:
 	var ship := _ship(w, train)
 	if not ship.is_empty():
 		ship.goods = goods_of(train)
-	w.emit("Rail13TrainLooted", {"owners": [int(train.owner)], "train_id": train_id, "goods": out, "by": raider})
+	w.emit("Rail13TrainLooted", {"owners": [int(train.owner)], "train_id": train_id, "goods": out, "by": raider}.merged(place_of(train)))
 	return out
+
+
+## Where a train is, for the reports: the link it is in, else the bunker it stands at (the other one is -1).
+static func place_of(train: Dictionary) -> Dictionary:
+	return {"link_id": int(train.lk), "building_id": int(train.at) if int(train.lk) < 0 else -1}
 
 
 ## The train and all in it are gone, once: goods leave the ledger, vehicles die as units, locks, berths and bays are free.
@@ -1042,6 +1047,7 @@ static func destroy(w: SimWorld, train_id: int, by: int, reason: String, entranc
 	var pos: Vector2 = entrance.pos if entrance.has("pos") else Vector2(cell_of(w, train)) + Vector2(0.5, 0.5)
 	var goods := goods_of(train)
 	var units := vehicles_of(train)
+	var place := place_of(train)
 	var ship := _ship(w, train)
 	_call_off_boarding(w, train)
 	_forget(w, train)
@@ -1052,7 +1058,7 @@ static func destroy(w: SimWorld, train_id: int, by: int, reason: String, entranc
 		w.emit("Network13ShipmentFailed", {"owners": [int(ship.owner)], "ship_id": int(ship.id), "reason": reason, "goods_lost": lost})
 		SimWorld.Network13.Freight13._close(w, ship)
 	lose_units(w, units, pos, by, "rail13_train_lost")
-	w.emit("Rail13TrainLost", {"owners": [int(train.owner)], "train_id": train_id, "name": String(train.name), "count": units.size(), "goods_lost": lost, "reason": reason, "by": by})
+	w.emit("Rail13TrainLost", {"owners": [int(train.owner)], "train_id": train_id, "name": String(train.name), "count": units.size(), "goods_lost": lost, "reason": reason, "by": by}.merged(place))
 
 
 ## Vehicles that die inside a train or lift: put on the map where it was and destroyed there, as Understrike11 does with a bunker's.
