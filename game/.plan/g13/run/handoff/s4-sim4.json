@@ -1,0 +1,22 @@
+{
+ "from": "s4-sim4",
+ "for": "next slice 4 simulation helper",
+ "task": "RUN/BRIEF_COMMON.md, slice 4 in docs/G13_SCOPE.md; land DEF-05, DEF-06, PLAY-04, lift set-down",
+ "wt4": "nothing changed by me in wt4 until evidence/s4/sim4/landed.txt exists; md5 of wt4 sim and tests at 11:05: tmp/s4-sim4/wt4_now.md5",
+ "scratch_copy": "tmp/s4-sim3/devgame (all new code); tmp/s4-sim2/mutgame = its copy for mutants (tmp/s4-sim4/sync.sh)",
+ "done": [
+  "dev4.log read: test_borer13 22/22, fct13s4, command13, rail13 ok; practice and save test repaired (track must be ordered again after a cut: rail13_lay; the Delver of the save test stood on a full floor)",
+  "decision: no workshop repairs a borer at work: Signature13.repair_hold, asked by Understrike11.repair_why and the workshop wing; card data Signature13.card().repair, BorerParts13.card()[i].hold. A job whose borer broke at the face waits (parts13.wait) and IS repaired until it bores at full speed. 'Full power' as a setting on an idle borer does not block repair",
+  "s4.lift_set_down: Lift13.hatch_cell, deck_places, _drive_out; three tests in test_freight_lift13",
+  "SLICE4_PLAY.md: Relay step, key L"
+ ],
+ "chain": [
+  "tmp/s4-sim4/chain1.sh runs: dev1.log (borer, lift, save), dev2.log (practice, command, rail, fct), then reg1.log (regression)",
+  "bash tmp/s4-sim4/muts.sh : 8,24,46 to mutants_old3.log, then 59 new to mutants_new.log",
+  "tmp/s4-sim4/land.sh, then tmp/s4-sim4/after.sh (practice hash, 10k, tests, perf, hash5 on wt4)"
+ ],
+ "left": [
+  "read the logs in evidence/s4/sim4 (tmp/s4-sim4/sum.sh <log>), repair, mutants, land, after.sh, post s4.landed, bat through the window lane, delete scratch copies"
+ ],
+ "evidence": "evidence/s4/sim4/"
+}
