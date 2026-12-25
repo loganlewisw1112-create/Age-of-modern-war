@@ -271,6 +271,7 @@ class FxMV extends RefCounted:
 	var now := 0.0
 	var snap := {}
 	var player_fid := 0
+	var entity_layer = null
 	func anim_time() -> float:
 		return now
 	func cell_visible(_c) -> bool:
@@ -316,6 +317,20 @@ func test_drone_effects() -> void:
 		mv.now += 0.2
 	check(fx.list.size() == 1 and not fx.over(fx.list[0], mv.now), "one beam, held from pulse to pulse")
 	check(fx.over(fx.list[0], mv.now + 0.1), "then it ends")
+	fx.list.clear()
+	for d in Comp13.LASER_TIP:
+		for r in 8:
+			mv.entity_layer = {"drawn7": {7: [0, r, Vector2(300, 200), 0.0, d]}}
+			fx.take(fl, {"weapon": "ugv_laser", "shooter": 7, "target": 5}, a, b)
+			var tip: Vector2 = fx.list[0].at - Vector2(300, 200)
+			check(tip.y < -10.0 and tip.y > -22.0 and absf(tip.x) < 10.0 and fx.list.size() == 1, "%s row %d: the beam leaves the emitter on the roof: %s" % [d, r, tip])
+			check_eq(fx.list[0].to, ViewUtil.iso(b) - Vector2(0, 34), "and ends at the aircraft, not under it")
+	mv.entity_layer.drawn7[5] = [0, 0, ViewUtil.iso(b) - Vector2(3, 55), 0.0, "m_scout"]
+	fx.take(fl, {"weapon": "ugv_laser", "shooter": 7, "target": 5}, a, b)
+	check_eq(fx.list[0].to, ViewUtil.iso(b) - Vector2(3, 59), "where the aircraft is drawn")
+	mv.entity_layer = null
+	for d in Comp13.units:
+		check(fx.tips(d, 3).size() == 1 and fx.tips(d, 3)[0].x < 0.0 and fx.tips(d, 7)[0].x > 0.0, "%s: barrel tips" % d)
 	fx.list.clear()
 	check(not fx.take(fl, {"weapon": "ugv_agl40", "target": 5}, a, b), "the airburst keeps its tracer")
 	check_eq(fx.list.map(func(f): return f.fx), ["airburst_40mm"], "and bursts")

@@ -197,6 +197,8 @@ func muzzle_point(ev: Dictionary, from: Vector2, to: Vector2, cls: String) -> Ar
 					tips = tt
 			if tips.is_empty():
 				tips = Muzzle7.unit_tips(dn, pose, row)
+			if tips.is_empty() and ugv13 != null:   # G13 slice 8: the drones' own manifests
+				tips = ugv13.tips(dn, row)
 		if not tips.is_empty():
 			muzzle7.tip += 1
 			muzzle7_last = [sid, anchor + Muzzle7.pick(tips, n), anchor, n]

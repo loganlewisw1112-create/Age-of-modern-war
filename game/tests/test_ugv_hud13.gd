@@ -259,6 +259,7 @@ func test_bay_card() -> void:
 	check_eq(_press(hud, "UgvAuto", [b]).get("on"), false, "auto return off")
 	check_eq(_press(hud, "UgvIntake", [b]).get("on"), false, "new drones stay out")
 	check_eq(int(_press(hud, "UgvDeploy_%d" % x, [b]).get("exit_id", -1)), x, "tunnel deploy")
+	check(String(_rec(hud, "UgvDeploy_%d" % x).btn.text).begins_with("Tunnel: bunker\n") and String(_rec(hud, "UgvDeploy_%d" % x).btn.text).contains(" tiles, "), "the exit by its distance, not by a bare number: %s" % _rec(hud, "UgvDeploy_%d" % x).btn.text)
 	check(_rec(hud, "UgvSortie_picket").btn.disabled, "they are on their way: greyed")
 	check_eq(String(_rec(hud, "UgvLevel").reason), "The UGV Bay is at its highest level.", "no level 3")
 	_done()

@@ -54,7 +54,18 @@ func take(fl, ev: Dictionary, from: Vector2, to: Vector2) -> bool:
 		return false
 	var lift: Array = fl._snap_lift(int(ev.get("target", -1)))
 	var h: float = float(lift[0]) + 4.0 if bool(lift[1]) else 6.0
-	return shot(ev, fl.muzzle_point(ev, from, to, "mg")[0], fl._w2s(to) - Vector2(0, h))
+	var a: Array = fl.muzzle_point(ev, from, to, "mg")
+	var el = mv.get("entity_layer")
+	var b: Vector2 = fl._w2s(to) - Vector2(0, h)
+	var g = el.drawn7.get(int(ev.get("target", -1))) if el != null and wid != "ugv_agl40" else null
+	if g is Array and absf((g[2] as Vector2).x - b.x) < 40.0 and absf((g[2] as Vector2).y - b.y) < 90.0:
+		b = (g[2] as Vector2) - Vector2(0, 4.0)   # the target as drawn: some small drones fly without an `air` row
+	if wid == "ugv_laser":
+		var d = el.drawn7.get(int(ev.get("shooter", -1))) if el != null else null
+		var tip: Array = tips(String(d[4]), int(d[1]), true) if d is Array and d.size() >= 5 else []
+		if not tip.is_empty():
+			return shot(ev, (d[2] as Vector2) + tip[0], b)
+	return shot(ev, a[0], b)
 
 
 ## a = the barrel tip, b = the target as drawn.
@@ -76,6 +87,12 @@ func shot(ev: Dictionary, a: Vector2, b: Vector2) -> bool:
 	if wid == "ugv_agl40":
 		_add({"fx": "airburst_40mm", "t0": t + 0.1, "at": b})
 	return false
+
+
+## Barrel tip of a drone in the sheet row it is drawn in (its manifest), from the pivot: fx_layer.muzzle_point asks.
+static func tips(def: String, row: int, laser := false) -> Array:
+	var m: Array = Comp13.LASER_TIP.get(def, []) if laser else (Comp13.units.get(def, {}) as Dictionary).get("muzzle", [])
+	return [Vector2(m[posmod(row, 8)][0], m[posmod(row, 8)][1])] if m.size() == 8 else []
 
 
 ## A sim event of fx_layer._on_world_events.

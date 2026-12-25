@@ -29,6 +29,14 @@ const NIGHT_FROM := 0.5
 const ICON_TEAM := Color(0.35, 0.55, 0.85)
 const UNIT_GROUPS := ["g13_anvil", "g13_juggernaut"]
 const COMPOSITE_GROUPS := ["g13_anvil", "g13_juggernaut_hangar"]
+const HANGAR := "a_juggernaut_hangar"
+## Where a Skyward's laser leaves its emitter, per sheet row, from the pivot (measured from frame 0 of the "ow" sheets). The first two
+## frames there hold a short beam of their own, fixed to the row; the real beam goes to the target (ugv13_fx.gd), so only 2 and 3 are shown.
+const LASER_TIP := {
+	"a_ugv_l_skyward": [[2.2, -10.8], [-1.2, -10.8], [-2.2, -10.8], [-2.8, -11.8], [-2.2, -12.8], [1.2, -13.2], [2.2, -12.8], [2.8, -11.8]],
+	"a_ugv_m_skyward": [[-4.8, -12.2], [-4.2, -15.2], [-2.3, -15.9], [1.8, -15.8], [4.8, -14.8], [4.2, -11.8], [2.2, -11.2], [-1.8, -11.2]],
+	"a_ugv_h_skyward": [[-9.2, -16.8], [-3.8, -20.8], [0.1, -21.3], [6.8, -19.8], [9.2, -16.2], [3.8, -12.2], [-0.2, -11.8], [-6.8, -13.2]],
+}
 const UGV := "res://assets/art/g13_ugv/"
 const UGV_BUILDINGS := ["ugv_works", "ugv_bay"]
 const SITE_DARK := 0.5                # the drop facility has no construction pictures yet (ANV-R1): its empty yard, darkened
@@ -47,6 +55,7 @@ var dropped := 0
 var frame := 0
 var waits := 0                        # pictures asked for this frame that were not ready
 var _jobs := 0
+var _walker: Dictionary = {}          # sides whose Juggernaut pictures were asked for
 var _last: Dictionary = {}            # entity id -> the last picks that were ready
 var _since: Dictionary = {}           # entity id -> [state, start time]
 
@@ -312,7 +321,7 @@ static func _load(r: Dictionary, file: String, lut: PackedByteArray) -> void:
 		if img.get_format() != Image.FORMAT_RGBA8:
 			img.convert(Image.FORMAT_RGBA8)
 		var mf := file.get_basename() + "_mask.png"
-		if FileAccess.file_exists(mf):
+		if FileAccess.file_exists(mf) or ResourceLoader.exists(mf):   # an exported game holds only the imported texture
 			ArtCatalog.tint_bytes(img, ArtCatalog.decode(mf), lut)
 	r.img = img
 	r.done = true
@@ -379,6 +388,9 @@ func building(el, e: Dictionary, id: int, gs: Vector2, gd: Vector2, col: Color, 
 	var b: Dictionary = blds[def]
 	var night: bool = el.mv != null and "fac_atmo7" in el.mv and el.mv.fac_atmo7 != null and el.mv.fac_atmo7.night_amount() > NIGHT_FROM
 	var picks := building_picks(def, e, _x(sn, "b", id), side_of(e), night, t)
+	if def == HANGAR and not _walker.has(int(e.owner)):   # what walks out of it is read before the door opens
+		_walker[int(e.owner)] = true
+		el.art.prefetch("a_juggernaut", int(e.owner), 0, col, String(el._ck.get(int(e.owner), "x")))
 	if b.has("pad_variants") and not bool(e.get("built", true)):
 		mod = Color(mod.r * SITE_DARK, mod.g * SITE_DARK, mod.b * SITE_DARK, mod.a)
 	if night and String(picks[0][0]).ends_with("_night"):
@@ -545,7 +557,7 @@ func unit(el, id: int, def: String, fl: int, row: int, sp: Vector2, y: float, la
 	el._push(layer, y, PAGE + int(p.rec.page), p.src, sp + p.off, p.size, mod)
 	for o in [["w3", "ow"], ["a3", "oa"]]:
 		if bool(x.get(o[0], false)) and c.over.has(o[1]):
-			var q := pick(c, fr, ri, col, hd, o[1])
+			var q := pick(c, (fr | 2) if o[1] == "ow" and st.begins_with("fire") and LASER_TIP.has(def) else fr, ri, col, hd, o[1])
 			if not q.is_empty():
 				el._push(layer, y, PAGE + int(q.rec.page), q.src, sp + q.off, q.size, mod)
 	return true

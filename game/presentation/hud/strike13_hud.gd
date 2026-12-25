@@ -262,6 +262,13 @@ static func _place(mv, w, pf: int, p: Vector2) -> Dictionary:
 	return {"target": p}
 
 
+## Another selection (a control group, an alert, the loss of the ship) ends a click we still wait for: it was for the units before.
+static func on_selection(mv) -> void:
+	var g = mv.get("g4b")
+	if g != null and (MODES.has(g.mode) or g.mode == "ugv_loiter") and not g.unit_ids.any(func(i): return mv.selection.has(int(i))):
+		g.cancel()
+
+
 ## A left click in one of our modes (g4b_input.gd on_left). A refused click says why and keeps the cursor armed.
 static func click(g, p: Vector2) -> void:
 	var mv = g.mv

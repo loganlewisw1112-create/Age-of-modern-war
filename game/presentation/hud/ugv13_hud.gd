@@ -291,7 +291,10 @@ static func _exit_live(hud, v, bid: int, xid: int) -> Dictionary:
 	if x == null or not v.entities.has(bid):
 		return {"text": "Tunnel deploy", "why": "That exit is gone."}
 	var s := roundi(float(Bay13.transit_ticks(v.entities[bid], x)) / SimWorld.TICK_RATE)
-	return {"text": "Tunnel: %s %d\n%d s" % ["FOB" if String(x.def).contains("fob") else "entrance", xid, s], "tip": "All stored drones drive to this exit underground and come up %d s later with a relay node beside them." % s,
+	var where := String(SimWorld.Network13.bunker_name(v, xid))   # "" without the bunker network
+	if where == "":
+		where = "FOB" if String(x.def).contains("fob") else "bunker"
+	return {"text": "Tunnel: %s\n%d tiles, %d s" % [where, roundi(Vector2(x.pos).distance_to(v.entities[bid].pos)), s], "tip": "All stored drones drive to this exit underground and come up %d s later with a relay node beside them." % s,
 		"cmd": _cmd(hud, "ugv_deploy", {"building_id": bid, "exit_id": xid})}
 
 

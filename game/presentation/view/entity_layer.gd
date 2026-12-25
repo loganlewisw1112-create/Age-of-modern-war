@@ -2109,6 +2109,10 @@ func _refresh(rc: bool, rs: bool) -> void:
 			fi = view13.fi
 			sp = view13.sp
 			layer = maxi(layer, view13.ly)
+		if c.size() > 46:   # G13 slice 8: a sheet read frame by frame (BatchArt.cut): the frame that is there
+			fi = art.cut.pick(c, fi)
+			if fi < 0:
+				continue
 		if has_x7:   # G7 (VIS7): frame swap / hide from vis7_layer (no-op while x7 is empty)
 			var xv = x7.get(id)
 			if xv != null:
@@ -2679,6 +2683,8 @@ func _draw_body() -> void:
 		if pi >= BatchArt.HD_BASE:
 			if pi - BatchArt.HD_BASE < hdt.size() and hdt[pi - BatchArt.HD_BASE] != null:
 				draw_texture_rect_region(hdt[pi - BatchArt.HD_BASE], Rect2(_dst[i], _dsz[i]), Rect2(_src[i] * BatchArt.HD_K, _size[i] * BatchArt.HD_K), _mod[i])
+			elif pi >= BatchArt.Cut13.PAGE:   # G13 slice 8: Anvils and Juggernaut
+				art.cut.draw(self, pi, Rect2(_dst[i], _dsz[i]), Rect2(_src[i], _size[i]), _mod[i])
 			elif pi >= Comp13.PAGE:   # G13 slice 8
 				if comp13 != null:
 					comp13.draw(self, pi, Rect2(_dst[i], _dsz[i]), Rect2(_src[i], _size[i]), _mod[i])

@@ -158,6 +158,7 @@ func notify(text: String, color: Color) -> void:
 
 
 func _on_selection_changed() -> void:
+	Strike13Hud.on_selection(mv)
 	_card_sig = "?"
 	_refresh()
 
@@ -832,6 +833,8 @@ func _order_text(e: Dictionary) -> String:
 		"guard": return "Guarding"
 		"retreat": return "Retreating"
 		"repair": return "Repairing"
+		"anvil": return SimWorld.Anvil13.ship_text(e)   # G13 slice 8
+		"ugv_auto": return "On its own: no control link"
 	return String(o.get("type", "idle"))
 
 

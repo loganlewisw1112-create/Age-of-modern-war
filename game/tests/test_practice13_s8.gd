@@ -56,12 +56,18 @@ func test_setup() -> void:
 	check(SimWorld.Jugg13.row_of(w, w.entities[p.hangar]).has("b"), "a Juggernaut on the line")
 	check_eq(p.ew.size(), 4, "the EW party")
 	check(p.ew.all(func(id): return w.entities.has(id) and w.entities[id].order.type == "hold"), "it stands")
+	var called: Dictionary = w.entities[p.ew[0]]
+	called.order = {"type": "move", "target": Vector2(called.pos) + Vector2(20, 0)}   # what the AI does
+	w.run_ticks(2)
+	check_eq(called.order.type, "hold", "called away, it holds again")
 	var spots: Array = p.ew.map(func(id): return Vector2(w.entities[id].pos))
 	w.run_ticks(300)
 	check(p.ew.all(func(id): return not w.entities.has(id) or w.entities[id].pos.distance_to(spots[p.ew.find(id)]) < 1.0), "and stays, whatever the AI orders")
 	check(w.entities.has(int(p.exit)) and Vector2(w.entities[p.exit].pos).distance_to(w.entities[p.bay].pos) <= 60.0, "the entrance within the tunnel's reach")
 	var w2 := SimWorld.new_match(_cfg())
-	w2.run_ticks(340)
+	w2.run_ticks(40)
+	w2.entities[p.ew[0]].order = {"type": "move", "target": Vector2(w2.entities[p.ew[0]].pos) + Vector2(20, 0)}
+	w2.run_ticks(302)
 	check_eq(w2.state_hash(), w.state_hash(), "the same match again")
 	check(not SimWorld.new_match(_cfg({"practice13_s8_base": false})).sys_state.strike13.has("prac"), "nothing without the flag")
 

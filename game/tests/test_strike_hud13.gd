@@ -18,6 +18,7 @@ const YARD := "a_anvil_drop_facility"
 
 class ClickMV extends UTest.StubMV:
 	var at_cursor = null
+	var placing_def := ""
 	var picked := []
 	var seen := Vector2.ZERO
 	var attack_move_armed := false
@@ -326,3 +327,40 @@ func test_no_strike_building_over_a_deposit() -> void:
 			var id := w.spawn_resource("salvage", 500, Vector2(origin + c) + Vector2(0.5, 0.5))
 			check_eq(SimWorld.Construction.placement_error(w, 0, def, origin), "Blocked by a resource deposit.", "%s over a pile on tile %s" % [def, c])
 			w.destroy(id, "test")
+
+
+## The order line of the inspector: words, never the name of an order type.
+func test_order_line() -> void:
+	var g := _base()
+	var w: SimWorld = g[0]
+	var hud = g[6]
+	check_eq(hud._order_text(g[2]), "On its pad", "a parked ship")
+	check_eq(do_cmd(w, 0, {"type": "anvil_land", "unit_ids": [int(g[2].id)], "target": Vector2(60.5, 30.5)}).filter(func(ev): return ev.type == "CommandRejected"), [], "sent off")
+	for i in 40:
+		w.run_ticks(10)
+		var s: String = hud._order_text(g[2])
+		check(s != "" and s != "anvil" and s.substr(0, 1) == s.substr(0, 1).to_upper(), "ship: '%s'" % s)
+	check_eq(hud._order_text({"order": {"type": Ugv13.AUTO}}), "On its own: no control link", "a drone without a link")
+	_end()
+
+
+## A click we wait for belongs to the units it was asked for: another selection (a control group) ends it, a bigger one does not.
+func test_selection_ends_our_click() -> void:
+	var g := _base()
+	var hud = g[6]
+	var mv = hud.mv
+	mv.g4b = _input(hud)[0]
+	var ship := int(g[2].id)
+	for m in SHud.MODES.keys() + ["ugv_loiter"]:
+		mv.g4b.mode = m
+		mv.g4b.unit_ids = [ship]
+		mv.selection.assign([ship, int(g[5].id)])
+		hud._on_selection_changed()
+		check_eq(mv.g4b.mode, m, "%s stays while the ship is selected" % m)
+		mv.selection.assign([int(g[1].id)])
+		hud._on_selection_changed()
+		check_eq(mv.g4b.mode, "", "%s ends with the selection" % m)
+	mv.g4b.mode = "lay_mine"
+	hud._on_selection_changed()
+	check_eq(mv.g4b.mode, "lay_mine", "the older modes are left alone")
+	_end()

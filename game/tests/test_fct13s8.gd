@@ -4,6 +4,7 @@ extends "res://tests/test_base.gd"
 
 const Strike13 = preload("res://sim/systems/strike13.gd")
 const SaveSystem = preload("res://sim/save_system.gd")
+const MapIO13 = preload("res://sim/map_io.gd")
 const PTest = preload("res://tests/test_practice13_s8.gd")
 const FIXTURE := "res://tests/fixtures/g12_save13.sav"
 
@@ -86,3 +87,12 @@ func test_ai_editor_and_old_save() -> void:
 		old.cfg.strike13 = true
 		old.run_ticks(20)
 		check(not Strike13.on(old), "a flag added by hand to a G12 save switches nothing on")
+
+
+## A map file cannot hand a drone to another side inside a truck.
+func test_map_cargo() -> void:
+	var w := SimWorld.new_match(PTest.new()._cfg({}))
+	for f in 2:
+		var id := MapIO13.place_one(w, {"def": "apc", "pos": [20.5 + 6.0 * f, 20.5], "cargo": ["rifleman", "a_ugv_l_picket"]}, f)
+		if check(id >= 0, "the carrier of side %d stands" % f):
+			check_eq(w.entities[id].get("cargo", []).map(func(u): return u.def), ["rifleman", "a_ugv_l_picket"] if f == 0 else ["rifleman"], "side %d" % f)

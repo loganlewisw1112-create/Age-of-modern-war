@@ -11,8 +11,10 @@ const BatchAtlas = preload("res://presentation/view/batch_atlas.gd")
 const G3View = preload("res://presentation/view/g3_view.gd")
 const G5Art = preload("res://presentation/art/g5_art.gd")
 const RenderSnap = preload("res://sim/render_snap.gd")
+const Cut13 = preload("res://presentation/art/cut13.gd")   # G13 slice 8: very large sheets, read frame by frame
 
 var atlas = BatchAtlas.new()
+var cut = Cut13.new()
 var out_page := -1
 var out_src := Rect2()
 var out_off := Vector2.ZERO
@@ -316,6 +318,9 @@ func prefetch(def: String, owner: int, alive: int, team: Color, ck: String) -> v
 	var s := _unit_spec(def)
 	if s.is_empty():
 		return
+	if Cut13.has(def):
+		cut.first(cut.set_of(def, HD_K if hd else 1, team, ck))
+		return
 	_sh_prefetch_unit(s, def, team)   # draw12z: its turret and wreck sheets too
 	var sh: Dictionary = G5Art.squad_sheet(s.spec, alive)
 	if hd and hd_async:
@@ -444,7 +449,7 @@ func prefetch_spawn(def: String, team: Color, ck: String) -> void:
 	if not norm_async:
 		return
 	var s := _unit_spec(def)
-	if s.is_empty():
+	if s.is_empty() or Cut13.has(def):
 		return
 	var sh: Dictionary = G5Art.squad_sheet(s.spec, 0)
 	var key: String = String(sh.file) + "|" + ck
@@ -489,11 +494,12 @@ func flush_frame() -> void:
 		steps.up += atlas.uploads - n0
 		steps.up_us += Time.get_ticks_usec() - t
 	hd_flush()
+	cut.pump()
 
 
 ## view12e: true while a background build, a landing or a hi-def page upload is still to come.
 func busy() -> bool:
-	return not (_nm_jobs.is_empty() and _hd_jobs.is_empty() and _hd_land.is_empty() and _mip.is_empty() and _sh_jobs.is_empty())
+	return not (_nm_jobs.is_empty() and _hd_jobs.is_empty() and _hd_land.is_empty() and _mip.is_empty() and _sh_jobs.is_empty()) or cut.busy()
 
 
 # ---------------------------------------------------------------- draw12z: the other sheets off the main thread too
@@ -1292,6 +1298,11 @@ static func split_with(raw: Image, m: Image, lut: PackedByteArray, s: Dictionary
 ## (sets out_page, out_src, out_flip). Columns of block B map through the lut; rows 2/6/7 mirror rows 0/4/3.
 func frame_src(c: Array, fi: int, row: int) -> void:
 	var fsz := Vector2(c[4], c[5])
+	if c.size() > 46:   # G13 slice 8: a sheet read frame by frame
+		fi = cut.pick(c, fi)
+		if fi < 0:
+			out_page = -1
+			return
 	if fi >= int(c[35]):
 		var tb: PackedVector2Array = c[38]
 		var k := fi * 8 + row
@@ -1803,7 +1814,8 @@ func cache_unit(e: Dictionary, team: Color, ck: String) -> Array:
 		# G12 slice 12 (HD12): the hi-def sheet; a reduced squad uses its own alive_sheets[n].hd when the manifest has one
 		# (crew12 close-out), else the normal sheet
 		var hs := hd_spec(s) if String(sh.file) == String(s.file) else hd_alive_spec(s, sh)
-		var hpg := _cache_hd(c, hs, team, ck) if hd and not hs.is_empty() else -1
+		cut.sync = not norm_async
+		var hpg: int = cut.fill(c, def, team, ck, HD_K if hd else 1) if Cut13.has(def) else (_cache_hd(c, hs, team, ck) if hd and not hs.is_empty() else -1)
 		var pg := hpg if hpg >= 0 else atlas.page_of(key)
 		if hpg < 0 and pg < 0 and norm_async and not _nm_failed.has(key):
 			# view12e: the sheet builds on a worker thread. Meanwhile the unit's previous entry when only its squad size
