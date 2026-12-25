@@ -11,6 +11,7 @@ const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")  # G13
 const Content13 = preload("res://sim/systems/content13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")  # G13 slice 2: full-floor part of the floor card (WP11b)
 const Ugv13Hud = preload("res://presentation/hud/ugv13_hud.gd")  # G13 slice 8: UGV Works, UGV Bay, drones
+const Strike13Hud = preload("res://presentation/hud/strike13_hud.gd")  # G13 slice 8: Drop Facility, Anvils, R&D Hangar, Juggernaut
 const T12Hud = preload("res://presentation/hud/timber12_hud.gd")  # G12 close-out (wood12u): timber with land use on
 const F12Hud = preload("res://presentation/hud/food12_hud.gd")  # G12 close-out (food12): food with land use on
 const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
@@ -1128,6 +1129,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		_add_g6_building_buttons(b, d)
 		g4b_cmd.add_building_buttons(b)
 		Ugv13Hud.add_card(self, b)   # G13 slice 8
+		Strike13Hud.add_card(self, b)
 		T12Hud.add_card(self, b)   # G12 timber: a wood building's workers, deck, vehicle and Unassign buttons
 	elif mode == "bunker":
 		_build_bunker_card(ents[0])
@@ -1576,6 +1578,7 @@ func _add_unit_buttons(ids: Array, mode: String = "units") -> void:
 	g2_cmd.add_buttons(mode, ids)
 	g4b_cmd.add_buttons(mode, ids)
 	Ugv13Hud.add_units(self, ids)   # G13 slice 8 drones
+	Strike13Hud.add_units(self, ids)
 
 
 func _card_button(title: String, cost: String, hotkey: String, icon_id: String) -> Button:
@@ -1633,6 +1636,7 @@ func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 	var pf := _pf()
 	var hint := ""
 	Ugv13Hud.refresh(self, mode, ents, w)   # G13 slice 8: numbers and titles stay current
+	Strike13Hud.refresh(self, mode, ents, w)
 	for rec in _card_buttons:
 		var btn: Button = rec.btn
 		var reason := ""
@@ -2199,7 +2203,7 @@ func _on_events(events: Array) -> void:
 		if String(ev.get("type", "")).begins_with("Network13"):   # G13: grouped bunker-network alerts (C14)
 			_g13_alert(w, ev)
 			continue
-		if Ugv13Hud.on_event(self, w, pf, ev):   # G13 slice 8
+		if Ugv13Hud.on_event(self, w, pf, ev) or Strike13Hud.on_event(self, w, pf, ev):   # G13 slice 8
 			continue
 		match String(ev.get("type", "")):
 			"UnderstrikeRaidDetected":   # G11.1: bunker alerts (Space jumps to the floor)

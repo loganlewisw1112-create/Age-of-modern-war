@@ -23,6 +23,7 @@ const Freight13 = preload("res://sim/systems/freight13.gd")   # G13 standing ord
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")   # G13 full floors (slice 2)
 const Raids13 = preload("res://sim/systems/raids13.gd")   # G13 raids on links (slice 2)
 const Strike13 = preload("res://sim/systems/strike13.gd")   # G13 slice 8 data and match rule (off unless cfg.strike13)
+const Practice13S8 = preload("res://sim/systems/practice13_s8.gd")   # G13 slice 8
 const Anvil13 = preload("res://sim/systems/anvil13.gd")   # G13 slice 8 Anvil Drop Facility, dropships, carry and drop
 const Jugg13 = preload("res://sim/systems/jugg13.gd")   # G13 slice 8 Juggernaut, Juggernaut R&D Hangar
 const Ugv13 = preload("res://sim/systems/ugv13.gd")   # G13 slice 8 UGV Works, drones, control link
@@ -545,13 +546,15 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "strike13", "practice13_s8"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "strike13", "practice13_s8", "practice13_s8_base"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("practice13", false)) and not bool(c.get("network13", false)):
 		return "practice13 needs network13."
 	if bool(c.get("practice13_s2", false)) and not bool(c.get("practice13", false)):
 		return "practice13_s2 needs practice13."
+	if bool(c.get("practice13_s8_base", false)) and not bool(c.get("strike13", false)):
+		return "practice13_s8_base needs strike13."
 	if MatchWorld12.validate(c) != "":   # G12 close-out: languages, ecology
 		return MatchWorld12.validate(c)
 	if c.has("doctrine") and Doctrine12.validate(c.doctrine) != "":   # G12: doctrine per side
@@ -668,6 +671,8 @@ static func new_match(c: Dictionary) -> SimWorld:
 	Scenario12.setup(w)   # G12 scenario: its extra forces and objective state, only when cfg.scenario
 	if w.sys_state.has("network13") and bool(w.cfg.get("practice13", false)):
 		Network13.setup_practice(w)   # G13 practice bunkers, in the match config so a recorded match replays
+	if bool(w.cfg.get("practice13_s8_base", false)):
+		Practice13S8.setup(w)   # G13 slice 8: the strike group practice
 	w._spawn_bridge()
 	Movement.rebuild_nav(w)
 	Fog.init_faction_fog(w)
@@ -717,6 +722,8 @@ func step() -> void:
 		Anvil13.begin(self)   # G13 slice 8: ship phases, facilities
 	if sys_state.has("jugg13"):
 		Jugg13.begin(self)   # G13 slice 8: Juggernaut poses, the R&D Hangar
+		if sys_state.strike13.has("prac"):
+			Practice13S8.tick(self)
 	var live := bool(cfg.get("live_mode", false))
 	for sys in SYSTEM_ORDER:
 		if live and LIVE_SKIPS.has(sys):

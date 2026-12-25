@@ -295,6 +295,7 @@ func test_repair_and_rearm() -> void:
 	var w: SimWorld = g[0]
 	var e: Dictionary = w.entities[w.spawn_unit(JUGG, 0, Vector2(42.5, 34.5))]
 	var id := int(e.id)
+	w.spawn_unit("rifleman", 0, Vector2(20.5, 44.5))
 	w.run_ticks(12)
 	check(_do(w, "jugg_repair", {"unit_ids": [id]}).contains("good order"), "nothing to do")
 	e.hp = 1800.0
@@ -310,10 +311,13 @@ func test_repair_and_rearm() -> void:
 	check(not w.entities.has(id) and _count(w, id) == 1, "off the map, held once")
 	w.run_ticks(70)
 	check_eq(Snap13.provide(w).b[int(g[1].id)].st, "repair", "seen on the cradle")
-	check_eq(int(w.factions[0].pop), 8, "still counts for population")
+	check_eq(int(w.factions[0].pop), 8 + 1, "still counts for population, beside the rifleman")
 	check(_until(w, func(): return w.entities.has(id), 1200), "comes out by itself")
 	e = w.entities[id]
 	check(Jugg13.SimIndex.of(w, "unit").any(func(x): return int(x.id) == id), "every system finds it again")
+	var order := w.entities.keys()
+	order.sort()
+	check(int(order[-1]) > id and w.entities.keys() == order, "in its old place in the list, as after loading a save")
 	check_eq([float(e.hp), int(e.ammo), float(e.fuel), int(e.comp.weapon), int(e.jugg13.m), int(e.jugg13.era), int(e.jugg13.ml)], [2800.0, 120, 500.0, 100, 12, 6, 8], "whole and full")
 	check_eq(salvage - int(w._balance(w.factions[0], "salvage")), 200, "20 salvage for 100 points, as every repair")
 	check(_until(w, func(): return Vector2(e.pos).distance_to(PAD) < 0.5, 200), "out on the pad")

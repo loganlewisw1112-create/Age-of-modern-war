@@ -54,6 +54,7 @@ const CameraRig = preload("res://presentation/view/camera_rig.gd")
 const G2Input = preload("res://presentation/view/g2_input.gd")
 const G2Overlay = preload("res://presentation/view/g2_overlay.gd")
 const Ugv13Hud = preload("res://presentation/hud/ugv13_hud.gd")   # G13 slice 8
+const Strike13Hud = preload("res://presentation/hud/strike13_hud.gd")
 const G4bInput = preload("res://presentation/view/g4b_input.gd")    # G4b (UI4B): walls, transports, mines
 const G4bOverlay = preload("res://presentation/view/g4b_overlay.gd")
 const G2Demo = preload("res://presentation/view/g2_demo.gd")
@@ -361,6 +362,9 @@ func _init_view() -> void:
 		entity_layer.comp13 = Comp13.new()
 		entity_layer.view13 = preload("res://presentation/view/strike13_view.gd").new()   # registers snap.g71.strike13 (strike13_snap)
 		Comp13.open()
+		fx_layer.ugv13 = preload("res://presentation/view/ugv13_fx.gd").new()   # the drones' effect sheets
+		fx_layer.ugv13.setup(self, entity_layer.comp13)
+		fx_layer.add_child(fx_layer.ugv13)
 	world7_layer.setup(self)  # G7 LPMAP7
 	baseprops_layer.setup(self)  # G7 BASE7
 	fac_atmo7.setup(self)   # G7 ATMO7 CR 3757
@@ -1549,7 +1553,7 @@ func smart_command(p: Vector2, shift: bool = false) -> void:
 			fx_layer.add_marker(Vector2(best) + Vector2(0.5, 0.5), Color(0.4, 1.0, 0.4))
 			return
 	var engineers := _own_engineers_in_selection()
-	if Ugv13Hud.smart(self, world, player_fid, t, units):   # G13 slice 8: drones into their Bay
+	if Ugv13Hud.smart(self, world, player_fid, t, units) or Strike13Hud.smart(self, world, player_fid, t, units):   # G13 slice 8: drones into their Bay; Anvils, Juggernauts
 		return
 	if g4b.smart(p, t, units):
 		return

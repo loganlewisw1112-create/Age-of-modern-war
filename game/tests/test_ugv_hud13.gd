@@ -182,6 +182,7 @@ func test_fleet_targets_zero_to_twenty() -> void:
 	var b: Dictionary = r[1]
 	w.sys_state.ugv13.works[int(b.id)].off = 1
 	var hud = _hud(w)
+	hud.mv.selection = [int(b.id)]   # stays selected: the open page alone has to rebuild the card
 	_show(hud, [b])
 	_press(hud, "UgvFleet", [b])
 	var name := "UgvTarget_" + L
@@ -273,6 +274,9 @@ func test_drone_card() -> void:
 	w.run_ticks(11)
 	var hud = _hud(w)
 	_show(hud, [a])
+	if not check(not _rec(hud, "UgvSilent").is_empty() and not _rec(hud, "UgvHold").is_empty(), "a drone has its orders"):
+		_done()
+		return
 	check(_rec(hud, "UgvBrace").is_empty() and _rec(hud, "UgvLoiter").is_empty(), "a Picket has no legs and no munitions")
 	check(hud._card_title.text.contains("Link: good"), "link state: %s" % hud._card_title.text)
 	for pair in [["UgvSilent", "Requires research: Silent Drive."], ["UgvFiber", "Requires research: Fiber-Optic Spool."]]:

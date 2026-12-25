@@ -209,6 +209,17 @@ static func art_rows(w: SimWorld, b: Dictionary, u: Dictionary) -> void:
 				u[id] = x
 
 
+## For presentation/view/ugv13_fx.gd: relay nodes [[position, faction]] and munitions on their way [[from, to, 0..1, seconds under way]].
+static func fx_rows(w: SimWorld) -> Dictionary:
+	var st: Dictionary = w.sys_state.get(KEY, {})
+	var out := {}
+	if not st.get("nodes", []).is_empty():
+		out.nodes = st.nodes.map(func(n): return [n.pos, int(n.fid)])
+	if not st.get("loiter", []).is_empty():
+		out.loiter = st.loiter.map(func(m): return [m.from, m.at, 1.0 - float(m.left) / float(m.total), float(int(m.total) - int(m.left)) / SimWorld.TICK_RATE])
+	return out
+
+
 static func _art_unit(w: SimWorld, e: Dictionary) -> Dictionary:
 	var g: Dictionary = e[KEY]
 	var f := Tech13.fx(w, e)

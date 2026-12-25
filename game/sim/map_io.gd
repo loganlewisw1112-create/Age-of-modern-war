@@ -554,7 +554,7 @@ static func place_one(w: SimWorld, e: Dictionary, fid: int) -> int:
 		if not w.cache.has("cargo_of"):
 			w.cache["cargo_of"] = {}
 		for cd in cargo:
-			if Content.unit(String(cd)).is_empty():
+			if Content.unit(String(cd)).is_empty() or not SimWorld.Strike13.may_own(w, fid, String(cd)):   # G13 slice 8: nor as cargo
 				continue
 			var cid := w.spawn_unit(String(cd), fid, p)
 			var u: Dictionary = w.entities[cid]

@@ -20,6 +20,7 @@ const Fortify = preload("res://sim/systems/fortify.gd")
 const Transport = preload("res://sim/systems/transport.gd")
 const Airfield = preload("res://sim/systems/airfield.gd")
 const G6Modes = preload("res://presentation/ui6/b/g6_modes.gd")
+const Strike13Hud = preload("res://presentation/hud/strike13_hud.gd")   # G13 slice 8
 
 const G5_MODES := ["sortie", "rebase", "land_at", "bombard", "launch_drone", "tactical", "assign_engineers", "auto_area"]
 const SORTIE_R := 4.0
@@ -97,6 +98,8 @@ func flash(text: String, secs: float = 2.5) -> void:
 func status_text() -> String:
 	if G6Modes.has_mode(mode):
 		return g6.status_text(mode)
+	if Strike13Hud.MODES.has(mode):
+		return Strike13Hud.MODES[mode]
 	match mode:
 		"unload_point":
 			return "UNLOAD: click the point where the transport drops its cargo. Esc cancels."
@@ -225,6 +228,9 @@ func on_left(p: Vector2, _shift: bool) -> bool:
 		return g6.left(p)
 	if G5_MODES.has(mode):
 		return _g5_left(p)
+	if Strike13Hud.MODES.has(mode):
+		Strike13Hud.click(self, p)
+		return true
 	match mode:
 		"unload_point":
 			mv.issue({"type": "unload", "carrier": carrier_id, "target": p})

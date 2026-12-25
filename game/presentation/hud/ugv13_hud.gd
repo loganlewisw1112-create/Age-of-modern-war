@@ -21,6 +21,7 @@ const PAGE := "ugv13_page"      # hud meta: {bid, page, role, step}
 const STEPS := [1, 5, -1, -5]
 const TABS := ["picket", "skyward", "breaker", ""]   # "" = the three techs for all drones
 const ROLE_NAMES := {"picket": "Picket", "skyward": "Skyward", "breaker": "Breaker", "": "All drones"}
+const KEYS := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O"]   # the nine drones, and the upgrades of one role
 const C_DRONE := Color("7fb8d8")
 
 
@@ -66,11 +67,15 @@ static func with_extra(pages: Array, w, pf: int) -> Array:
 
 
 # ================================================================ buttons
-static func _btn(hud, w, kind: String, name: String, live: Callable, press = null, icon := "") -> Button:
+## key = its hotkey; left out when another button of this card has it already (mixed selections).
+static func _btn(hud, w, kind: String, name: String, live: Callable, press = null, icon := "", key := "") -> Button:
 	var r: Dictionary = live.call(w)
-	var btn: Button = hud._card_button(String(r.text), "", "", icon)
+	if hud._hotkeys.has(key):
+		key = ""
+	var btn: Button = hud._card_button(String(r.text), "", key, icon)
+	hud._register_hotkey(key, btn)
 	btn.name = name
-	var rec := {"btn": btn, "kind": kind, "live": live, "tip": String(r.get("tip", ""))}
+	var rec := {"btn": btn, "kind": kind, "live": live, "tip": String(r.get("tip", "")), "hk": key}
 	hud._card_buttons.append(rec)
 	btn.pressed.connect(press if press != null else func():
 		if rec.has("cmd"):
@@ -112,13 +117,13 @@ static func add_card(hud, b: Dictionary) -> void:
 
 static func _works_card(hud, w, bid: int) -> void:
 	for item in Ugv13.items():
-		_btn(hud, w, "ugv13", "Ugv_" + String(item), func(v): return _item_live(hud, v, bid, item))   # no icon: the whole price has to fit at 1280 x 720
-	_btn(hud, w, "ui6a", "UgvFleet", func(_v): return {"text": "Fleet targets\nkeep up to 20", "tip": "Set how many of each drone the Works keeps in the field. Losses are rebuilt by themselves."}, _turn(hud, bid, "page", "fleet"))
-	_btn(hud, w, "ui6a", "UgvTech", func(_v): return {"text": "Upgrades\nresearch here", "tip": "Weapon, armour and mobility tiers of each role, and three techs for all drones."}, _turn(hud, bid, "page", "tech"))
-	_btn(hud, w, "ui6a", "UgvCancel", func(v): return _cancel_live(hud, v, bid))
+		_btn(hud, w, "ugv13", "Ugv_" + String(item), func(v): return _item_live(hud, v, bid, item), null, "", KEYS[Ugv13.items().find(item)])   # no icon: the whole price has to fit at 1280 x 720
+	_btn(hud, w, "ui6a", "UgvFleet", func(_v): return {"text": "Fleet targets\nkeep up to 20", "tip": "Set how many of each drone the Works keeps in the field. Losses are rebuilt by themselves."}, _turn(hud, bid, "page", "fleet"), "", "F")
+	_btn(hud, w, "ui6a", "UgvTech", func(_v): return {"text": "Upgrades\nresearch here", "tip": "Weapon, armour and mobility tiers of each role, and three techs for all drones."}, _turn(hud, bid, "page", "tech"), "", "G")
+	_btn(hud, w, "ui6a", "UgvCancel", func(v): return _cancel_live(hud, v, bid), null, "", "C")
 	_btn(hud, w, "ui6a", "UgvPause", func(v):
 		var off := _row(v, bid).has("off")
-		return {"text": "Resume\nproduction" if off else "Pause\nproduction", "tip": "Stops or restarts both lines. Nothing in work is lost.", "cmd": _cmd(hud, "ugv_pause", {"building_id": bid, "on": not off})})
+		return {"text": "Resume\nproduction" if off else "Pause\nproduction", "tip": "Stops or restarts both lines. Nothing in work is lost.", "cmd": _cmd(hud, "ugv_pause", {"building_id": bid, "on": not off})}, null, "", "X")
 	_level_button(hud, w, bid, Ugv13.WORKS)
 
 
@@ -174,7 +179,7 @@ static func _level_button(hud, w, bid: int, def: String) -> void:
 		if not levels.has(str(to)):
 			return {"text": "Highest level", "tip": "Nothing more to add.", "cmd": cmd}
 		var cost: Dictionary = Ugv13.level_cost(v, int(hud._pf()), to, def)
-		return {"text": "Level %d\n%s" % [to, HT.cost_text(cost)], "tip": "%s\nCost: %s\nTime: %d s" % [_level_text(def, to), HT.cost_text_long(cost), int(levels[str(to)].time)], "cmd": cmd})
+		return {"text": "Level %d\n%s" % [to, HT.cost_text(cost)], "tip": "%s\nCost: %s\nTime: %d s" % [_level_text(def, to), HT.cost_text_long(cost), int(levels[str(to)].time)], "cmd": cmd}, null, "", "L")
 
 
 static func _level_text(def: String, to: int) -> String:
@@ -189,9 +194,9 @@ static func _fleet_card(hud, w, bid: int) -> void:
 		func():
 			var p := _state(hud, bid)
 			p.step = (int(p.step) + 1) % STEPS.size()
-			hud._refresh())
+			hud._refresh(), "", "X")
 	for item in Ugv13.items():
-		var btn := _btn(hud, w, "ugv13", "UgvTarget_" + String(item), func(v): return _target_live(hud, v, bid, item, 1), null, String(item))
+		var btn := _btn(hud, w, "ugv13", "UgvTarget_" + String(item), func(v): return _target_live(hud, v, bid, item, 1), null, String(item), KEYS[Ugv13.items().find(item)])
 		btn.gui_input.connect(func(ev: InputEvent):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
 				var r := _target_live(hud, hud._world(), bid, item, -1)
@@ -210,7 +215,7 @@ static func _target_live(hud, v, bid: int, item: String, way: int) -> Dictionary
 
 
 static func _back(hud, w, bid: int) -> void:
-	_btn(hud, w, "ui6a", "UgvBack", func(_v): return {"text": "Back", "tip": "To the production page."}, _turn(hud, bid, "page", "main"))
+	_btn(hud, w, "ui6a", "UgvBack", func(_v): return {"text": "Back", "tip": "To the production page."}, _turn(hud, bid, "page", "main"), "", "V")
 
 
 static func tech_ids(role: String) -> Array:
@@ -224,16 +229,18 @@ static func _tech_card(hud, w, bid: int) -> void:
 	var tab := int(_state(hud, bid).role)
 	_back(hud, w, bid)
 	var next := (tab + 1) % TABS.size()
-	_btn(hud, w, "ui6a", "UgvTab", func(_v): return {"text": "%s\nnext: %s" % [ROLE_NAMES[TABS[tab]], ROLE_NAMES[TABS[next]]], "tip": "Shows the upgrades of the next role."}, _turn(hud, bid, "role", next))
-	for id in tech_ids(TABS[tab]):
-		_btn(hud, w, "ugv13", "Research_" + String(id), func(v): return _tech_live(hud, v, bid, String(id)))
+	_btn(hud, w, "ui6a", "UgvTab", func(_v): return {"text": "%s\nnext: %s" % [ROLE_NAMES[TABS[tab]], ROLE_NAMES[TABS[next]]], "tip": "Shows the upgrades of the next role."}, _turn(hud, bid, "role", next), "", "F")
+	var list := tech_ids(TABS[tab])
+	for i in list.size():
+		var id := String(list[i])
+		_btn(hud, w, "ugv13", "Research_" + id, func(v): return _tech_live(hud, v, bid, id), null, "", KEYS[i] if i < KEYS.size() else "")
 	_btn(hud, w, "ui6a", "UgvTechCancel", func(v):
 		var r := {"text": "Cancel research\nfull refund", "tip": "Stops the running project."}
 		if Tech13.active_row(v, int(hud._pf())).is_empty():
 			r.why = "No upgrade is being researched."
 		else:
 			r.cmd = _cmd(hud, "research", {"project": "", "cancel": true, "building_id": bid})
-		return r)
+		return r, null, "", "C")
 
 
 static func progress(v, pf: int) -> int:
@@ -262,18 +269,18 @@ static func _bay_card(hud, w, bid: int) -> void:
 			if r != "":
 				cmd.role = r
 			return {"text": "Sortie: %s\n%d stored" % ["all" if r == "" else String(ROLE_NAMES[r]), n], "cmd": cmd,
-				"tip": "Sends them out to the rally point: the ground floor first, then the upper deck by the lift, two a trip."})
+				"tip": "Sends them out to the rally point: the ground floor first, then the upper deck by the lift, two a trip."}, null, "", {"": "Q", "picket": "W", "skyward": "E", "breaker": "R"}[r])
 	_btn(hud, w, "ui6a", "UgvAuto", func(v):
 		var on := not _row(v, bid).has("noauto")
-		return {"text": "Auto return\n%s" % ("on" if on else "off"), "tip": "Drones of this Bay that are badly hit or out of ammunition drive in for repair and rounds.", "cmd": _cmd(hud, "ugv_bay_auto", {"building_id": bid, "on": not on})})
+		return {"text": "Auto return\n%s" % ("on" if on else "off"), "tip": "Drones of this Bay that are badly hit or out of ammunition drive in for repair and rounds.", "cmd": _cmd(hud, "ugv_bay_auto", {"building_id": bid, "on": not on})}, null, "", "T")
 	_btn(hud, w, "ui6a", "UgvIntake", func(v):
 		var on := not _row(v, bid).has("noin")
-		return {"text": "New drones\n%s" % ("come in here" if on else "stay outside"), "tip": "Where drones go when they roll off the Works' lines.", "cmd": _cmd(hud, "ugv_bay_intake", {"building_id": bid, "on": not on})})
+		return {"text": "New drones\n%s" % ("come in here" if on else "stay outside"), "tip": "Where drones go when they roll off the Works' lines.", "cmd": _cmd(hud, "ugv_bay_intake", {"building_id": bid, "on": not on})}, null, "", "Y")
 	_level_button(hud, w, bid, Bay13.BAY)
 	var exits: Array = Bay13.exits(w, w.entities[bid])
 	for x in exits:
 		var xid := int(x.id)
-		_btn(hud, w, "ugv13", "UgvDeploy_%d" % xid, func(v): return _exit_live(hud, v, bid, xid))
+		_btn(hud, w, "ugv13", "UgvDeploy_%d" % xid, func(v): return _exit_live(hud, v, bid, xid), null, "", "U")
 	if exits.is_empty():
 		_btn(hud, w, "ui6a", "UgvDeploy_none", func(_v): return {"text": "Tunnel deploy", "tip": "Sends the stored drones underground.",
 			"why": "Needs one of your UNDERSTRIKE entrances or FOBs within %d tiles." % int(Bay13.bdef().abilities.tunnel_deploy.max_range_tiles)})
@@ -304,25 +311,23 @@ static func add_units(hud, ids: Array) -> void:
 		return
 	var mine := {"unit_ids": list.map(func(e): return int(e.id))}
 	var has := func(v, key: String) -> bool: return drones(v, mine.unit_ids, pf).all(func(e): return e.get("ugv13", {}).has(key))
-	_btn(hud, w, "ui6a", "UgvHome", func(_v): return {"text": "Return\nto the Works", "tip": "Drives home, with or without a link.", "cmd": _cmd(hud, "ugv_home", mine)})
-	_btn(hud, w, "ui6a", "UgvStore", func(_v): return {"text": "Into the Bay\nrepair, rearm", "tip": "Drives into the UGV Bay: safe there, repaired and rearmed. A right click on a Bay does the same.", "cmd": _cmd(hud, "ugv_store", mine)})
+	_btn(hud, w, "ui6a", "UgvHome", func(_v): return {"text": "Return\nto the Works", "tip": "Drives home, with or without a link.", "cmd": _cmd(hud, "ugv_home", mine)}, null, "", "R")
+	_btn(hud, w, "ui6a", "UgvStore", func(_v): return {"text": "Into the Bay\nrepair, rearm", "tip": "Drives into the UGV Bay: safe there, repaired and rearmed. A right click on a Bay does the same.", "cmd": _cmd(hud, "ugv_store", mine)}, null, "", "V")
 	_btn(hud, w, "ui6a", "UgvHold", func(v):
 		var on: bool = has.call(v, "hold")
-		return {"text": "No link:\n%s" % ("stay put" if on else "drive home"), "tip": "What a drone does after it lost its link for a while.", "cmd": _cmd(hud, "ugv_hold", mine.merged({"on": not on}))})
+		return {"text": "No link:\n%s" % ("stay put" if on else "drive home"), "tip": "What a drone does after it lost its link for a while.", "cmd": _cmd(hud, "ugv_hold", mine.merged({"on": not on}))}, null, "", "N")
 	var roles := {}
 	for e in list:
 		roles[Tech13.role(e)] = true
 	if roles.has("breaker"):
-		var brace := _btn(hud, w, "ui6a", "UgvBrace", func(v):
+		_btn(hud, w, "ui6a", "UgvBrace", func(v):
 			var up: bool = drones(v, mine.unit_ids, pf).filter(func(e): return Tech13.role(e) == "breaker").all(func(e): return bool(e.get("deployed", false)) or int(e.get("setup_left", 0)) > 0)
-			return {"text": "Stow legs\nto drive" if up else "Brace\nto fire", "tip": "A Breaker fires its missiles only with its legs down.", "cmd": _cmd(hud, "ugv_brace", mine.merged({"on": not up}))})
-		if not hud._hotkeys.has("E"):   # the deploy key, unless mortars in the selection hold it
-			hud._register_hotkey("E", brace)
-		_btn(hud, w, "ui6a", "UgvLoiter", func(v): return _loiter_live(hud, v, mine), func(): hud.mv.g4b.arm("ugv_loiter", mine))
-	_btn(hud, w, "ui6a", "UgvSilent", func(_v): return {"text": "Silent Drive\n15 s", "tip": "Harder to see and a little faster for 15 s; firing gives it away.", "cmd": _cmd(hud, "ugv_silent", mine)})
+			return {"text": "Stow legs\nto drive" if up else "Brace\nto fire", "tip": "A Breaker fires its missiles only with its legs down.", "cmd": _cmd(hud, "ugv_brace", mine.merged({"on": not up}))}, null, "", "E")   # the deploy key, unless mortars in the selection hold it
+		_btn(hud, w, "ui6a", "UgvLoiter", func(v): return _loiter_live(hud, v, mine), func(): hud.mv.g4b.arm("ugv_loiter", mine), "", "T")
+	_btn(hud, w, "ui6a", "UgvSilent", func(_v): return {"text": "Silent Drive\n15 s", "tip": "Harder to see and a little faster for 15 s; firing gives it away.", "cmd": _cmd(hud, "ugv_silent", mine)}, null, "", "U")
 	_btn(hud, w, "ui6a", "UgvFiber", func(v):
 		var on: bool = has.call(v, "fb")
-		return {"text": "Cable: %s\n12 tiles" % ("laid" if on else "off"), "tip": "Cannot be jammed, but reaches only 12 tiles from the Works and may break on rough ground.", "cmd": _cmd(hud, "ugv_fiber", mine.merged({"on": not on}))})
+		return {"text": "Cable: %s\n12 tiles" % ("laid" if on else "off"), "tip": "Cannot be jammed, but reaches only 12 tiles from the Works and may break on rough ground.", "cmd": _cmd(hud, "ugv_fiber", mine.merged({"on": not on}))}, null, "", "C")
 
 
 ## The button only arms the click; its reason is the sim's for the place the first ready Breaker stands on (research, reload).

@@ -1,5 +1,5 @@
 extends RefCounted
-## G13 slice 8: the one provider of snap.g71["strike13"] = {"b": {building id: row}, "u": {unit id: row}} (keys: presentation/art/
+## G13 slice 8: the one provider of snap.g71["strike13"] = {"b": {building id: row}, "u": {unit id: row}, "fx": relay nodes and munitions on their way, if any} (keys: presentation/art/
 ## composite13.gd and each system's art_rows). match_view registers provide() in a match with the rule. Runs on the simulation's thread,
 ## only reads w, returns fresh dictionaries. A system joins by a line in _parts and a static func art_rows(w, b, u).
 ## No class_name: preload by const.
@@ -24,4 +24,8 @@ static func provide(w, snap = null) -> Dictionary:
 		for id in u:
 			if u[id].has("anvil"):
 				snap.air[id] = {"ph": "air", "alt": maxf(0.0, (float(u[id].h) - SPINE_M) * PX_PER_M / 20.0), "field": -1, "strip": -1, "hot": false}
-	return {"b": b, "u": u}
+	var out := {"b": b, "u": u}
+	var fx := SimWorld.Ugv13.fx_rows(w)
+	if not fx.is_empty():
+		out.fx = fx
+	return out

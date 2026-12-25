@@ -414,6 +414,9 @@ func _height_for(eid: int) -> float:
 	return 8.0 + r * 12.0
 
 
+var ugv13 = null   # G13 slice 8: ugv13_fx.gd, only in a match with the rule strike13
+
+
 func on_shot(ev: Dictionary) -> void:
 	var from: Vector2 = ev.get("from", Vector2.ZERO)
 	var to: Vector2 = ev.get("to", Vector2.ZERO)
@@ -428,6 +431,8 @@ func on_shot(ev: Dictionary) -> void:
 		# G7 MUZZLE7: the shell leaves the barrel tip (was the unit centre + a height guess)
 		var sa: Vector2 = _fx61_muzzle(ev, from, to, "artillery") if lod < 2 else muzzle_point(ev, from, to, "artillery")[0]
 		_add_shell(ev, from, to, sa)
+		return
+	if ugv13 != null and ugv13.take(self, ev, from, to):   # G13 slice 8: interceptors, the laser, 40 mm airburst of the drones
 		return
 	if _air_shot(ev, from, to):
 		return
@@ -915,6 +920,8 @@ func _missile_landed(f: Dictionary) -> void:
 
 func _on_world_events(evs: Array) -> void:
 	for ev in evs:
+		if ugv13 != null:
+			ugv13.event(self, ev)   # G13 slice 8: hard-kill charge, loitering munitions
 		if String(ev.get("type", "")) == "AirStrike":
 			on_air_strike(ev)
 		elif String(ev.get("type", "")) == "DroneBlast" or String(ev.get("type", "")) == "DroneMunitionAway":

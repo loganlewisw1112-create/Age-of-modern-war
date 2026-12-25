@@ -244,3 +244,93 @@ func test_icons() -> void:
 		var t := ArtCatalog.icon(def)
 		check(t != null and t != ArtCatalog._ph(), "icon of %s" % def)
 	check(Comp13.icon_image("mbt") == null, "other definitions keep their own icon")
+
+
+## The yard lamp of every building stands at the corner nearest to the camera, in all four camera turns, also on an oblong footprint.
+func test_yard_lamps_in_every_camera_turn() -> void:
+	var a = preload("res://presentation/view/fac_atmo7.gd").new()
+	var st := {1: {"kind": "building", "def": "a_ugv_works", "cell": Vector2i(20, 30), "size": 9, "fp13": Vector2i(12, 9)},
+		2: {"kind": "building", "def": "barracks", "cell": Vector2i(60, 60), "size": 3}}
+	var was: int = ViewUtil.view_facing
+	for f in 4:
+		ViewUtil.view_facing = f
+		a._base_lights(st)
+		check_eq(a._bfix.size(), 2, "one lamp each in turn %d" % f)
+		for F in a._bfix:
+			var r := Rect2(20, 30, 12, 9) if float(F.at.x) < 50.0 else Rect2(60, 60, 3, 3)
+			var y: float = ViewUtil.iso(F.at).y
+			for c in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+				check(y > ViewUtil.iso(c).y, "turn %d: the lamp is in front of corner %s" % [f, c])
+			check(r.grow(0.4).has_point(F.at) and not r.has_point(F.at), "turn %d: at the building, not in it" % f)
+			check(ViewUtil.iso(F.aim).y < 0.0, "turn %d: its arm reaches back to the wall" % f)
+	ViewUtil.view_facing = was
+	a.free()
+
+
+class FxMV extends RefCounted:
+	var now := 0.0
+	var snap := {}
+	var player_fid := 0
+	func anim_time() -> float:
+		return now
+	func cell_visible(_c) -> bool:
+		return true
+
+
+class FxLayer extends RefCounted:
+	var lod := 0
+	var smoked := []
+	func _w2s(p: Vector2) -> Vector2:
+		return ViewUtil.iso(p)
+	func _snap_lift(_i: int) -> Array:
+		return [30.0, true]
+	func muzzle_point(_e, from: Vector2, _t, _c) -> Array:
+		return [ViewUtil.iso(from), Vector2.ZERO, true]
+	func _fx61_smoke(ev: Dictionary) -> void:
+		smoked.append(ev.unit_ids)
+
+
+## Each effect sheet of the drones has its shot or event (ugv13_fx.gd).
+func test_drone_effects() -> void:
+	var fx = preload("res://presentation/view/ugv13_fx.gd").new()
+	var mv := FxMV.new()
+	var fl := FxLayer.new()
+	Comp13.open()
+	var c := Comp13.new()
+	fx.setup(mv, c)
+	for n in ["interceptor_launch", "interceptor_burst", "laser_beam", "loiter_launch", "aps_intercept", "airburst_40mm", "relay_blink"]:
+		check(c.fx.has(n), "sheet %s" % n)
+	var a := Vector2(10, 10)
+	var b := Vector2(16, 12)
+	check(fx.take(fl, {"weapon": "ugv_interceptor", "target": 5, "hit": true}, a, b), "an interceptor is drawn here alone")
+	check_eq(fx.list.map(func(f): return f.fx), ["interceptor_launch", "missile", "interceptor_burst"], "launch, flight, burst")
+	check(fx.list[0].t0 < fx.list[1].t0 and fx.list[1].t0 < fx.list[2].t0 and fx.list[2].at == ViewUtil.iso(b) - Vector2(0, 34), "one after the other, up at the aircraft")
+	mv.now = 5.0
+	check(fx.list.all(func(f): return fx.over(f, mv.now)), "all over")
+	fx.list.clear()
+	fx.take(fl, {"weapon": "ugv_lr_sam", "target": 5, "hit": false}, a, b)
+	check_eq(fx.list.size(), 2, "a miss has no burst")
+	fx.list.clear()
+	for i in 3:
+		check(fx.take(fl, {"weapon": "ugv_laser", "shooter": 7, "target": 5}, a, b), "laser")
+		mv.now += 0.2
+	check(fx.list.size() == 1 and not fx.over(fx.list[0], mv.now), "one beam, held from pulse to pulse")
+	check(fx.over(fx.list[0], mv.now + 0.1), "then it ends")
+	fx.list.clear()
+	check(not fx.take(fl, {"weapon": "ugv_agl40", "target": 5}, a, b), "the airburst keeps its tracer")
+	check_eq(fx.list.map(func(f): return f.fx), ["airburst_40mm"], "and bursts")
+	check(not fx.take(fl, {"weapon": "ugv_mg762"}, a, b) and not fx.take(fl, {"weapon": "mbt_gun"}, a, b), "others stay with fx_layer")
+	fx.list.clear()
+	fx.event(fl, {"type": "UgvApsIntercept", "id": 4, "owner": 0, "by": "aps", "pos": a, "from": b})
+	check(is_equal_approx(fx.list[0].rot, (ViewUtil.iso(b) - ViewUtil.iso(a)).angle()), "the charge flies towards the shot")
+	fx.event(fl, {"type": "UgvApsIntercept", "id": 4, "owner": 0, "by": "decoy", "pos": a, "from": b})
+	check_eq([fx.list.size(), fl.smoked], [1, [[4]]], "decoys are smoke")
+	fx.list.clear()
+	fx.event(fl, {"type": "UgvLoiter", "id": 4, "owner": 0, "from": b, "to": a})
+	check_eq(fx.list.map(func(f): return [f.fx, f.flip]), [["loiter_launch", true], ["loiter_launch", true]], "two canisters, towards the target")
+	var w := SimWorld.new()
+	w.sys_state["ugv13"] = {"nodes": [{"fid": 0, "pos": a, "until": 50}], "loiter": [{"from": a, "at": b, "left": 20, "total": 40}]}
+	check_eq(SimWorld.Ugv13.fx_rows(w), {"nodes": [[a, 0]], "loiter": [[a, b, 0.5, 20.0 / SimWorld.TICK_RATE]]}, "nodes and munitions of the snapshot")
+	w.sys_state["ugv13"] = {"nodes": []}
+	check_eq(SimWorld.Ugv13.fx_rows(w), {}, "nothing, no rows")
+	fx.free()
