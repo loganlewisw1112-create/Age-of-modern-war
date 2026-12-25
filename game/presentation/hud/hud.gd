@@ -10,6 +10,7 @@ const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")  # G13
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")  # G13 slice 2: Stock page, carrier and upgrade buttons
 const Content13 = preload("res://sim/systems/content13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")  # G13 slice 2: full-floor part of the floor card (WP11b)
+const Ugv13Hud = preload("res://presentation/hud/ugv13_hud.gd")  # G13 slice 8: UGV Works, UGV Bay, drones
 const T12Hud = preload("res://presentation/hud/timber12_hud.gd")  # G12 close-out (wood12u): timber with land use on
 const F12Hud = preload("res://presentation/hud/food12_hud.gd")  # G12 close-out (food12): food with land use on
 const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
@@ -510,7 +511,7 @@ func _fit_card() -> void:
 		return
 	var pageable: Array = []
 	for rec in _card_buttons:
-		if is_instance_valid(rec.btn) and ["build", "train", "research", "fac"].has(String(rec.kind)):
+		if is_instance_valid(rec.btn) and ["build", "train", "research", "fac", "ugv13"].has(String(rec.kind)):
 			if cardbar != null and cardbar.hides(rec.btn):
 				continue   # G7 CARDBAR8C: hidden behind an open facility card tab (no page slot)
 			pageable.append(rec.btn)
@@ -1026,7 +1027,7 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 	var id_strs: Array = []
 	for e in ents:
 		id_strs.append(str(int(e.id)))
-	var sig := mode + ":" + ",".join(id_strs) + cardbar.sig(mode)   # G7 CARDBAR8: facility card set + tab
+	var sig := mode + ":" + ",".join(id_strs) + cardbar.sig(mode) + Ugv13Hud.sig(self, mode, ents, w)   # G7 CARDBAR8: facility card set + tab; G13 slice 8: open page
 	if mode == "bunker":
 		sig += bunker.sig()   # G11.1: floor, module and bunker selection
 		if bunker.page == "stock":
@@ -1078,7 +1079,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		# G3a: the player's faction's buildable defs; hotkeys from data (G3.build_hotkey remaps a
 		# key that collides with an order button, e.g. F = Formation, R = Repair)
 		var used := {}
-		for bid in Content.buildable_for(G3.faction_def(_world(), _pf())):
+		for bid in Content.buildable_for(G3.faction_def(_world(), _pf())) + Ugv13Hud.extra_builds(_world(), _pf()):   # G13 slice 8: strike group
 			if T12Hud.hide_build(_world(), String(bid)):
 				continue   # G12 timber: the wood buildings only with land use on
 			var d: Dictionary = Content.building(String(bid))
@@ -1116,7 +1117,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_assign_guards", "Assign Guards", {}, "us_guards")
 			_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
 			produces = []
-		for item in produces:
+		for item in produces.filter(func(i): return SimWorld.Strike13.replaced(_world(), String(i)) == ""):   # G13 slice 8: the Juggernaut replaces the Heavy Battle Mech
 			var p: Dictionary = Content.production(String(item))
 			var btn := _card_button(String(p.name), HT.cost_text(p.cost), String(p.get("hotkey", "")), String(item))
 			btn.pressed.connect(_on_train_pressed.bind(bid, String(item)))
@@ -1126,6 +1127,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_research_buttons(bid)
 		_add_g6_building_buttons(b, d)
 		g4b_cmd.add_building_buttons(b)
+		Ugv13Hud.add_card(self, b)   # G13 slice 8
 		T12Hud.add_card(self, b)   # G12 timber: a wood building's workers, deck, vehicle and Unassign buttons
 	elif mode == "bunker":
 		_build_bunker_card(ents[0])
@@ -1573,6 +1575,7 @@ func _add_unit_buttons(ids: Array, mode: String = "units") -> void:
 	_card_buttons.append({"btn": hold, "kind": "plain"})
 	g2_cmd.add_buttons(mode, ids)
 	g4b_cmd.add_buttons(mode, ids)
+	Ugv13Hud.add_units(self, ids)   # G13 slice 8 drones
 
 
 func _card_button(title: String, cost: String, hotkey: String, icon_id: String) -> Button:
@@ -1629,6 +1632,7 @@ func _register_hotkey(key: String, btn: Button) -> void:
 func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 	var pf := _pf()
 	var hint := ""
+	Ugv13Hud.refresh(self, mode, ents, w)   # G13 slice 8: numbers and titles stay current
 	for rec in _card_buttons:
 		var btn: Button = rec.btn
 		var reason := ""
@@ -1650,7 +1654,7 @@ Research time: %ds
 For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)), HT.cost_text_long(rp.get("cost", {})), int(rp.get("time", 0)), int(rp.get("for_stage", 8))]
 			if reason == "Already researched.":
 				btn.text = "[done] " + G3bData.project_name(String(rec.project), G3.faction_def(w, pf))
-		elif kind == "ui6a":
+		elif kind == "ui6a" or kind == "ugv13":
 			reason = w.preview_command(rec.cmd) if rec.has("cmd") else ""
 			if reason == "":
 				reason = String(rec.get("why", ""))   # `why`: a button's own reason when the sim has none (G13)
@@ -2194,6 +2198,8 @@ func _on_events(events: Array) -> void:
 	for ev in events:
 		if String(ev.get("type", "")).begins_with("Network13"):   # G13: grouped bunker-network alerts (C14)
 			_g13_alert(w, ev)
+			continue
+		if Ugv13Hud.on_event(self, w, pf, ev):   # G13 slice 8
 			continue
 		match String(ev.get("type", "")):
 			"UnderstrikeRaidDetected":   # G11.1: bunker alerts (Space jumps to the floor)

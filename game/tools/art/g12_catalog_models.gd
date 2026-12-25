@@ -400,7 +400,7 @@ const MACHINE_AIR := [
 	["new_m17_eclipse", "M-17 ECLIPSE (4X + TRUE SIZE)", "19B ADVANCED SPHERICAL DRONE, 1.2 M"]]
 const MACHINE_GROUND := [
 	["new_m09_mauler", "M-09 MAULER (2.6X + TRUE SIZE)", "08D HEAVY PREDATORY MACHINE, BEAR SIZE"], ["new_m10_jackal", "M-10 JACKAL (2.6X + TRUE SIZE)", "09B WHEELED COMBAT DRONE, 2.6 M"],
-	["new_m11_leviathan", "M-11 JUGGERNAUT", "09C HEAVY AUTONOMOUS TANK"], ["new_m12_crawler", "M-12 ROVER", "09D ALL-TERRAIN COMBAT ROVER"],
+	["new_m11_leviathan", "M-11 BEHEMOTH", "09C HEAVY AUTONOMOUS TANK"], ["new_m12_crawler", "M-12 ROVER", "09D ALL-TERRAIN COMBAT ROVER"],
 	["new_m13_arachnid", "M-13 ARACHNID", "10A ARMORED SPIDER TANK"], ["new_m14_enforcer", "M-14 ENFORCER (3.2X + TRUE SIZE)", "11C HUMANOID COMBAT UNIT, 2.1 M"],
 	["new_m15_colossus", "M-15 GOLIATH", "11D HEAVY BIPEDAL WALKER"], ["new_m16_harvester", "M-16 SALVOR", "13B SALVAGE COLLECTOR"]]
 const HUMAN := [

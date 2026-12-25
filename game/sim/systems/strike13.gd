@@ -72,6 +72,7 @@ static func setup(w: SimWorld) -> void:
 	w.sys_state[KEY] = {"ver": 1}
 	SimWorld.Ugv13.setup(w)
 	SimWorld.Anvil13.setup(w)
+	SimWorld.Jugg13.setup(w)
 
 
 static func on(w: SimWorld) -> bool:
@@ -91,12 +92,21 @@ static func may_own(w: SimWorld, fid: int, def_id: String) -> bool:
 
 
 ## "" or why side fid may not place building def_id (first question of Construction.placement_error).
-static func gate_place(w: SimWorld, fid: int, def_id: String) -> String:
+static func gate_place(w: SimWorld, fid: int, def_id: String, origin := Vector2i(-1, -1)) -> String:
 	if not _t.buildings.has(def_id):
 		return ""
 	if not on(w):
 		return NOT_ON
-	return "" if ours(w, fid) else NOT_OURS
+	if not ours(w, fid):
+		return NOT_OURS
+	if def_id == SimWorld.Jugg13.HANGAR:
+		return SimWorld.Jugg13.place_reason(w, fid)
+	return SimWorld.Ugv13.Bay13.place_reason(w, fid, origin) if def_id == "a_ugv_bay" else ""
+
+
+## "" or why production item `item` is not on offer in this match: the Juggernaut takes the place of the Heavy Battle Mech (JUG-01).
+static func replaced(w: SimWorld, item: String) -> String:
+	return "The Juggernaut takes its place: it is built at the Juggernaut R&D Hangar." if on(w) and item == String(_t.rules.juggernaut.replaces) else ""
 
 
 ## Building ids of this data side fid can build, in file order (the build menu's extra rows).

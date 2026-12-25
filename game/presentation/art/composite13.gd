@@ -427,7 +427,9 @@ func _draw_picks(el, id: int, b: Dictionary, picks: Array, gs: Vector2, gd: Vect
 	if int(ViewUtil.view_facing) & 1:
 		wh = Vector2i(wh.y, wh.x)
 	for p in got:
-		_strips(el, p, wh, flip, gs, gd, mod)
+		_strips(el, p, wh, flip, gs, gd, mod, b.has("pad_variants") or b.has("state_names"))
+		if b.has("state_names"):
+			_hall(el, p, gs, gd, mod)
 
 
 func _ready(b: Dictionary, picks: Array, col: Color, hd: bool) -> Array:
@@ -445,16 +447,19 @@ func _ready(b: Dictionary, picks: Array, col: Color, hd: bool) -> Array:
 
 ## Depth of the building in the screen column dx pixels from its centre, relative to the centre: half way between the
 ## back and front edge of the footprint there. 0 everywhere for a square.
-static func strip_depth(wh: Vector2i, dx: float) -> float:
+## back = its back edge there: for a building that vehicles drive onto (the Drop Facility's apron), they stand on the picture.
+static func strip_depth(wh: Vector2i, dx: float, back := false) -> float:
 	var hw := float(wh.x) * 0.5
 	var hh := float(wh.y) * 0.5
 	var d := clampf(dx / 32.0, -(hw + hh), hw + hh)
+	if back:
+		return 16.0 * (2.0 * maxf(-hh, -hw - d) + d)
 	return 16.0 * (maxf(-hh, -hw - d) + minf(hh, hw - d) + d)
 
 
 ## A unit beside a long wall must sort against the part of the building it stands at, so the picture is cut into
 ## columns that carry their own depth. Neighbours with the same depth stay one piece.
-func _strips(el, p: Dictionary, wh: Vector2i, flip: bool, gs: Vector2, gd: Vector2, mod: Color) -> void:
+func _strips(el, p: Dictionary, wh: Vector2i, flip: bool, gs: Vector2, gd: Vector2, mod: Color, back := false) -> void:
 	var sz: Vector2 = p.size
 	var left: float = -(p.off.x + sz.x) if flip else p.off.x
 	var k: float = p.src.size.x / sz.x
@@ -462,14 +467,49 @@ func _strips(el, p: Dictionary, wh: Vector2i, flip: bool, gs: Vector2, gd: Vecto
 	var x := left
 	var end := left + sz.x
 	while x < end:
-		var dep := int(strip_depth(wh, (floorf(x / STRIP) + 0.5) * STRIP))
+		var dep := int(strip_depth(wh, (floorf(x / STRIP) + 0.5) * STRIP, back))
 		var x2 := minf((floorf(x / STRIP) + 1.0) * STRIP, end)
-		while x2 < end and int(strip_depth(wh, x2 + STRIP * 0.5)) == dep:
+		while x2 < end and int(strip_depth(wh, x2 + STRIP * 0.5, back)) == dep:
 			x2 = minf(x2 + STRIP, end)
 		var sx := (end - x2 if flip else x - left) * k
 		el._push(0, gs.y + float(dep), page, Rect2(p.src.position + Vector2(sx, 0.0), Vector2((x2 - x) * k, p.src.size.y)),
 			gd + Vector2(x, p.off.y), Vector2((x - x2) if flip else (x2 - x), sz.y), mod)
 		x = x2
+
+
+## Where the wall of the R&D Hangar's hall that looks at the apron meets the ground, on the screen from the building's centre, left to
+## right, going on along the hall's side; empty when the apron lies in front of the hall.
+static func hall_line() -> PackedVector2Array:
+	var o := ViewUtil.iso(Vector2.ZERO)
+	var a := ViewUtil.iso(Vector2(1.0, -2.0)) - o
+	var b := ViewUtil.iso(Vector2(1.0, 1.9)) - o
+	var in_ward := ViewUtil.iso(Vector2(-3.6, 0.0)) - o
+	if in_ward.y < 0.0:
+		return PackedVector2Array()
+	var far := a if a.y < b.y else b
+	var pts := [a, b, far + in_ward]
+	pts.sort_custom(func(p, q): return p.x < q.x)
+	return PackedVector2Array(pts)
+
+
+const HALL_H := 112.0   # height of that wall in the picture
+
+
+## Seen from behind, the hall hides what stands on the apron: its part of the picture is drawn once more, in front of it.
+func _hall(el, p: Dictionary, gs: Vector2, gd: Vector2, mod: Color) -> void:
+	var l := hall_line()
+	if l.is_empty():
+		return
+	var k: float = p.src.size.x / p.size.x
+	var x := ceilf(l[0].x / 4.0) * 4.0
+	while x < l[2].x:
+		var i := 0 if x < l[1].x else 1
+		var y := lerpf(l[i].y, l[i + 1].y, (x - l[i].x) / (l[i + 1].x - l[i].x))
+		var top := roundf(y - HALL_H)
+		var sy: float = top - p.off.y
+		el._push(0, gs.y + y, PAGE + int(p.rec.page), Rect2(p.src.position + Vector2(x - p.off.x, sy) * k, Vector2(4.0, p.size.y - sy) * k),
+			gd + Vector2(x, top), Vector2(4.0, p.size.y - sy), mod)
+		x += 4.0
 
 
 ## Draws a drone. True when it is one. y = its depth.

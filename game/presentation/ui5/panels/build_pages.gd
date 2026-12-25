@@ -5,6 +5,7 @@ extends RefCounted
 ## Owned by G4bCommands (`pages`); the current page survives card rebuilds.
 
 const G3 = preload("res://presentation/hud/g3_faction.gd")
+const Ugv13Hud = preload("res://presentation/hud/ugv13_hud.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 
 var hud
@@ -25,7 +26,7 @@ func hide_bar() -> void:
 ## Called by G4bCommands.add_buttons for the engineer card (after hud added every build button).
 func apply(h) -> void:
 	hud = h
-	var pages: Array = G3.build_pages(G3.faction_def(hud._world(), hud._pf()))
+	var pages: Array = Ugv13Hud.with_extra(G3.build_pages(G3.faction_def(hud._world(), hud._pf())), hud._world(), hud._pf())   # G13 slice 8: strike group
 	if pages.is_empty():
 		hide_bar()
 		return

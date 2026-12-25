@@ -1132,7 +1132,7 @@ static func _tick_boarder(w: SimWorld, tc: Dictionary, uid: int) -> void:
 	var cp: Vector2 = c.pos
 	if p.distance_to(cp) <= LOAD_RANGE:
 		tc.boarding.erase(uid)
-		if is_air_carrier(c) and not bool(c.get("air_landed", false)):
+		if (is_air_carrier(c) and not bool(c.get("air_landed", false))) or (c.has("jugg13") and not SimWorld.Jugg13.hatch_open(w, c)):   # G13 slice 8: the stair first
 			Movement.stop_path(u)
 			tc.boarding[uid] = int(c.id)
 			return   # wait beside the aircraft until it is on the ground
@@ -1234,6 +1234,8 @@ static func load_now(w: SimWorld, c: Dictionary, u: Dictionary) -> bool:
 static func unload(w: SimWorld, c: Dictionary, ids: Array, center: Vector2, cause: String) -> void:
 	if not c.has("cargo"):
 		return
+	if cause == "unload" and c.has("jugg13") and not SimWorld.Jugg13.let_out(w, c, ids):
+		return   # G13 slice 8: they leave when the stair is down
 	if cause == "unload" and is_bay_air(c) and bool(c.get("air_landed", false)):
 		bay_unload(w, c, ids)  # G7 (CNFAC7-2): out through the rear ramp, one after another
 		return

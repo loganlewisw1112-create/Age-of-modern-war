@@ -1,8 +1,8 @@
 {
  "_meta": {
-  "slice": "G13 slice 8, UGV fleet (UGV-01 to UGV-03; the Bay row and research are for UGV-04 / UGV-05)",
+  "slice": "G13 slice 8, UGV fleet (UGV-01 to UGV-05)",
   "source": "docs/g13/ugv/UGV_FLEET_SPEC.md v1.3 [D] numbers, all PROVISIONAL (owner decision 29, 2026-12-14)",
-  "note": "Read only by sim/systems/strike13.gd. Speeds are the spec's; the loader multiplies them by rules.g71_speed_mult like every other unit. ammo_max, setup_ticks (brace) and components are first-pass numbers set against a_ugv (ammo 40), a_spaag (ammo 400) and the G4 mortar (setup). timber on a building level = a quarter of its credits, charged while the side uses timber (Timber12); the first build's timber comes from Timber12.cost_of at the same quarter."
+  "note": "Read only by sim/systems/strike13.gd. Speeds are the spec's; the loader multiplies them by rules.g71_speed_mult like every other unit. ammo_max, setup_ticks (brace) and components are first-pass numbers set against a_ugv (ammo 40), a_spaag (ammo 400) and the G4 mortar (setup). timber on a building level = a quarter of its credits, charged while the side uses timber (Timber12); the first build's timber comes from Timber12.cost_of at the same quarter. Research rows: spec 3b and 3c; effect is read by sim/systems/ugv_tech13.gd. ugv_loiter damage is set against g6_atgm (130) because two are launched; ugv_laser accuracy is a first pass. sortie_gap_ticks: one drone through the doors every half second."
  },
  "weapons": {
   "ugv_mg762": {
@@ -105,6 +105,29 @@
    "cooldown": 0.55,
    "accuracy": 0.72,
    "anti_air_low": true,
+   "provisional": true
+  },
+  "ugv_laser": {
+   "name": "Compact laser",
+   "class": "energy",
+   "damage": 3,
+   "range": 7,
+   "cooldown": 0.2,
+   "accuracy": 0.95,
+   "air_only": true,
+   "anti_air_low": true,
+   "anti_drone": true,
+   "no_ammo": true,
+   "provisional": true
+  },
+  "ugv_loiter": {
+   "name": "Loitering munition",
+   "class": "top_attack",
+   "damage": 90,
+   "range": 20,
+   "cooldown": 1.0,
+   "accuracy": 1.0,
+   "guided": true,
    "provisional": true
   }
  },
@@ -630,7 +653,8 @@
    "max_target": 20,
    "queue_max": 5,
    "strike13": true,
-   "provisional": true
+   "provisional": true,
+   "build_cat": "military"
   },
   "a_ugv_bay": {
    "name": "UGV Bay",
@@ -644,7 +668,7 @@
    "hp": 1800,
    "armor": "building",
    "sight": 8,
-   "buildable": false,
+   "buildable": true,
    "requires": [
     "a_ugv_works"
    ],
@@ -705,11 +729,12 @@
       "a_fob"
      ],
      "max_range_tiles": 60,
-     "transit_s": "20 + distance/3",
+     "transit_s": 20,
      "breadcrumb_relay": {
       "radius": 8,
       "duration_s": 90
-     }
+     },
+     "transit_per_tile_s": 0.3333
     }
    },
    "eject_on_destroyed_hp": 0.5,
@@ -720,41 +745,17 @@
     "bays": 32,
     "classes": [
      "l"
-    ],
-    "bay_m": [
-     1.5,
-     1.8
-    ],
-    "aisle_m": 2.4,
-    "columns": [
-     5,
-     7,
-     9,
-     11
     ]
    },
    "lift": {
     "level": 2,
-    "car_m": [
-     3.5,
-     3.4
-    ],
-    "turntable_m": 3.2,
-    "per_trip": {
-     "l": 2,
-     "m": 1,
-     "h": 0
-    },
-    "trip_s": 6,
-    "door_clear_m": [
-     2.7,
-     2.6
-    ],
-    "_d": "trip_s is a [D] default (spec 4a)"
+    "per_trip": 2,
+    "trip_s": 6
    },
-   "_note": "Not buildable until UGV-04 wires it.",
    "strike13": true,
-   "provisional": true
+   "provisional": true,
+   "sortie_gap_ticks": 10,
+   "build_cat": "military"
   }
  },
  "rules": {
@@ -794,6 +795,855 @@
    "accuracy": 0.05,
    "sight": 1,
    "cap": 3
+  }
+ },
+ "research": {
+  "ugv_picket_weapon_t1": {
+   "name": "Picket weapon 1: Stabilized mount",
+   "short": "Stabilized mount",
+   "desc": "Pickets hit 15 % more often.",
+   "role": "picket",
+   "track": "weapon",
+   "tier": 1,
+   "cost": {
+    "credits": 200,
+    "salvage": 80,
+    "ore": 40
+   },
+   "time": 30,
+   "facility": "a_ugv_works",
+   "facility_level": 1,
+   "requires_research": [],
+   "effect": {
+    "accuracy": 1.15
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_picket_weapon_t2": {
+   "name": "Picket weapon 2: Heavy belts",
+   "short": "Heavy belts",
+   "desc": "Pickets do 20 % more damage and carry 50 % more ammunition.",
+   "role": "picket",
+   "track": "weapon",
+   "tier": 2,
+   "cost": {
+    "credits": 400,
+    "salvage": 160,
+    "ore": 100
+   },
+   "time": 45,
+   "facility": "a_ugv_works",
+   "facility_level": 2,
+   "requires_research": [
+    "ugv_picket_weapon_t1"
+   ],
+   "effect": {
+    "damage": 1.2,
+    "ammo": 1.5
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_picket_weapon_t3": {
+   "name": "Picket weapon 3: Airburst pod",
+   "short": "Airburst pod",
+   "desc": "The UGV-L Picket gets the 40 mm airburst launcher that the M and H Pickets already carry.",
+   "role": "picket",
+   "track": "weapon",
+   "tier": 3,
+   "cost": {
+    "credits": 700,
+    "salvage": 280,
+    "ore": 200
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [
+    "ugv_picket_weapon_t2"
+   ],
+   "effect": {
+    "aux": "ugv_agl40"
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_picket_armor_t1": {
+   "name": "Picket armour 1: Net kit",
+   "short": "Net kit",
+   "desc": "30 % less damage from drones, shells and top-attack hits.",
+   "role": "picket",
+   "track": "armor",
+   "tier": 1,
+   "cost": {
+    "credits": 200,
+    "salvage": 80,
+    "ore": 40
+   },
+   "time": 30,
+   "facility": "a_ugv_works",
+   "facility_level": 1,
+   "requires_research": [],
+   "effect": {
+    "top_damage": 0.7
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_picket_armor_t2": {
+   "name": "Picket armour 2: Reactive tiles",
+   "short": "Reactive tiles",
+   "desc": "20 % more hit points.",
+   "role": "picket",
+   "track": "armor",
+   "tier": 2,
+   "cost": {
+    "credits": 400,
+    "salvage": 160,
+    "ore": 100
+   },
+   "time": 45,
+   "facility": "a_ugv_works",
+   "facility_level": 2,
+   "requires_research": [
+    "ugv_picket_armor_t1"
+   ],
+   "effect": {
+    "hp": 1.2
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_picket_armor_t3": {
+   "name": "Picket armour 3: Active protection",
+   "short": "Active protection",
+   "desc": "L hulls: smoke and decoys, one free miss every 20 seconds. M and H hulls stop one rocket or missile every 12 seconds.",
+   "role": "picket",
+   "track": "armor",
+   "tier": 3,
+   "cost": {
+    "credits": 700,
+    "salvage": 280,
+    "ore": 200
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [
+    "ugv_picket_armor_t2"
+   ],
+   "effect": {
+    "decoy_s": 20,
+    "aps_s": 12
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_picket_mobility_t1": {
+   "name": "Picket drive 1: Band tracks",
+   "short": "Band tracks",
+   "desc": "10 % more speed.",
+   "role": "picket",
+   "track": "mobility",
+   "tier": 1,
+   "cost": {
+    "credits": 200,
+    "salvage": 80,
+    "ore": 40
+   },
+   "time": 30,
+   "facility": "a_ugv_works",
+   "facility_level": 1,
+   "requires_research": [],
+   "effect": {
+    "speed": 1.1
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_picket_mobility_t2": {
+   "name": "Picket drive 2: Silent Drive",
+   "short": "Silent Drive",
+   "desc": "New order: 15 seconds on battery, seen only from half the distance, 10 % more speed. Recharges in 60 seconds.",
+   "role": "picket",
+   "track": "mobility",
+   "tier": 2,
+   "cost": {
+    "credits": 400,
+    "salvage": 160,
+    "ore": 100
+   },
+   "time": 45,
+   "facility": "a_ugv_works",
+   "facility_level": 2,
+   "requires_research": [
+    "ugv_picket_mobility_t1"
+   ],
+   "effect": {
+    "silent": {
+     "s": 15,
+     "recharge_s": 60,
+     "detect": 0.5,
+     "speed": 1.1
+    }
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_picket_mobility_t3": {
+   "name": "Picket drive 3: Autonomy kit",
+   "short": "Autonomy kit",
+   "desc": "Without a link they aim at 80 % instead of 60 %, and Guard still works as follow-me.",
+   "role": "picket",
+   "track": "mobility",
+   "tier": 3,
+   "cost": {
+    "credits": 700,
+    "salvage": 280,
+    "ore": 200
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [
+    "ugv_picket_mobility_t2"
+   ],
+   "effect": {
+    "auto_accuracy": 0.8,
+    "follow": 1
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_skyward_weapon_t1": {
+   "name": "Skyward weapon 1: Radar cueing",
+   "short": "Radar cueing",
+   "desc": "Skywards reach 2 tiles further against aircraft and drones.",
+   "role": "skyward",
+   "track": "weapon",
+   "tier": 1,
+   "cost": {
+    "credits": 200,
+    "salvage": 80,
+    "ore": 40
+   },
+   "time": 30,
+   "facility": "a_ugv_works",
+   "facility_level": 1,
+   "requires_research": [],
+   "effect": {
+    "air_range": 2
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_skyward_weapon_t2": {
+   "name": "Skyward weapon 2: Dual seekers",
+   "short": "Dual seekers",
+   "desc": "Skywards do 20 % more damage.",
+   "role": "skyward",
+   "track": "weapon",
+   "tier": 2,
+   "cost": {
+    "credits": 400,
+    "salvage": 160,
+    "ore": 100
+   },
+   "time": 45,
+   "facility": "a_ugv_works",
+   "facility_level": 2,
+   "requires_research": [
+    "ugv_skyward_weapon_t1"
+   ],
+   "effect": {
+    "damage": 1.2
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_skyward_weapon_t3": {
+   "name": "Skyward weapon 3: Compact laser",
+   "short": "Compact laser",
+   "desc": "Every Skyward adds a laser against low aircraft and drones. It uses no ammunition.",
+   "role": "skyward",
+   "track": "weapon",
+   "tier": 3,
+   "cost": {
+    "credits": 700,
+    "salvage": 280,
+    "ore": 200
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [
+    "ugv_skyward_weapon_t2"
+   ],
+   "effect": {
+    "aux": "ugv_laser"
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_skyward_armor_t1": {
+   "name": "Skyward armour 1: Net kit",
+   "short": "Net kit",
+   "desc": "30 % less damage from drones, shells and top-attack hits.",
+   "role": "skyward",
+   "track": "armor",
+   "tier": 1,
+   "cost": {
+    "credits": 200,
+    "salvage": 80,
+    "ore": 40
+   },
+   "time": 30,
+   "facility": "a_ugv_works",
+   "facility_level": 1,
+   "requires_research": [],
+   "effect": {
+    "top_damage": 0.7
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_skyward_armor_t2": {
+   "name": "Skyward armour 2: Reactive tiles",
+   "short": "Reactive tiles",
+   "desc": "20 % more hit points.",
+   "role": "skyward",
+   "track": "armor",
+   "tier": 2,
+   "cost": {
+    "credits": 400,
+    "salvage": 160,
+    "ore": 100
+   },
+   "time": 45,
+   "facility": "a_ugv_works",
+   "facility_level": 2,
+   "requires_research": [
+    "ugv_skyward_armor_t1"
+   ],
+   "effect": {
+    "hp": 1.2
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_skyward_armor_t3": {
+   "name": "Skyward armour 3: Active protection",
+   "short": "Active protection",
+   "desc": "L hulls: smoke and decoys, one free miss every 20 seconds. M and H hulls stop one rocket or missile every 12 seconds.",
+   "role": "skyward",
+   "track": "armor",
+   "tier": 3,
+   "cost": {
+    "credits": 700,
+    "salvage": 280,
+    "ore": 200
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [
+    "ugv_skyward_armor_t2"
+   ],
+   "effect": {
+    "decoy_s": 20,
+    "aps_s": 12
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_skyward_mobility_t1": {
+   "name": "Skyward drive 1: Band tracks",
+   "short": "Band tracks",
+   "desc": "10 % more speed.",
+   "role": "skyward",
+   "track": "mobility",
+   "tier": 1,
+   "cost": {
+    "credits": 200,
+    "salvage": 80,
+    "ore": 40
+   },
+   "time": 30,
+   "facility": "a_ugv_works",
+   "facility_level": 1,
+   "requires_research": [],
+   "effect": {
+    "speed": 1.1
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_skyward_mobility_t2": {
+   "name": "Skyward drive 2: Silent Drive",
+   "short": "Silent Drive",
+   "desc": "New order: 15 seconds on battery, seen only from half the distance, 10 % more speed. Recharges in 60 seconds.",
+   "role": "skyward",
+   "track": "mobility",
+   "tier": 2,
+   "cost": {
+    "credits": 400,
+    "salvage": 160,
+    "ore": 100
+   },
+   "time": 45,
+   "facility": "a_ugv_works",
+   "facility_level": 2,
+   "requires_research": [
+    "ugv_skyward_mobility_t1"
+   ],
+   "effect": {
+    "silent": {
+     "s": 15,
+     "recharge_s": 60,
+     "detect": 0.5,
+     "speed": 1.1
+    }
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_skyward_mobility_t3": {
+   "name": "Skyward drive 3: Autonomy kit",
+   "short": "Autonomy kit",
+   "desc": "Without a link they aim at 80 % instead of 60 %, and Guard still works as follow-me.",
+   "role": "skyward",
+   "track": "mobility",
+   "tier": 3,
+   "cost": {
+    "credits": 700,
+    "salvage": 280,
+    "ore": 200
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [
+    "ugv_skyward_mobility_t2"
+   ],
+   "effect": {
+    "auto_accuracy": 0.8,
+    "follow": 1
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_breaker_weapon_t1": {
+   "name": "Breaker weapon 1: Quick brace",
+   "short": "Quick brace",
+   "desc": "Breakers brace in half the time.",
+   "role": "breaker",
+   "track": "weapon",
+   "tier": 1,
+   "cost": {
+    "credits": 200,
+    "salvage": 80,
+    "ore": 40
+   },
+   "time": 30,
+   "facility": "a_ugv_works",
+   "facility_level": 1,
+   "requires_research": [],
+   "effect": {
+    "brace": 0.5
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_breaker_weapon_t2": {
+   "name": "Breaker weapon 2: Tandem warhead",
+   "short": "Tandem warhead",
+   "desc": "Breakers do 25 % more damage to heavy armour.",
+   "role": "breaker",
+   "track": "weapon",
+   "tier": 2,
+   "cost": {
+    "credits": 400,
+    "salvage": 160,
+    "ore": 100
+   },
+   "time": 45,
+   "facility": "a_ugv_works",
+   "facility_level": 2,
+   "requires_research": [
+    "ugv_breaker_weapon_t1"
+   ],
+   "effect": {
+    "heavy_damage": 1.25
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_breaker_weapon_t3": {
+   "name": "Breaker weapon 3: Loitering munitions",
+   "short": "Loitering munitions",
+   "desc": "Every Breaker can launch two loitering munitions, range 20 tiles, once every 90 seconds.",
+   "role": "breaker",
+   "track": "weapon",
+   "tier": 3,
+   "cost": {
+    "credits": 700,
+    "salvage": 280,
+    "ore": 200
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [
+    "ugv_breaker_weapon_t2"
+   ],
+   "effect": {
+    "loiter": {
+     "weapon": "ugv_loiter",
+     "count": 2,
+     "range": 20,
+     "recharge_s": 90,
+     "speed": 5.0,
+     "search": 3.0
+    }
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_breaker_armor_t1": {
+   "name": "Breaker armour 1: Net kit",
+   "short": "Net kit",
+   "desc": "30 % less damage from drones, shells and top-attack hits.",
+   "role": "breaker",
+   "track": "armor",
+   "tier": 1,
+   "cost": {
+    "credits": 200,
+    "salvage": 80,
+    "ore": 40
+   },
+   "time": 30,
+   "facility": "a_ugv_works",
+   "facility_level": 1,
+   "requires_research": [],
+   "effect": {
+    "top_damage": 0.7
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_breaker_armor_t2": {
+   "name": "Breaker armour 2: Reactive tiles",
+   "short": "Reactive tiles",
+   "desc": "20 % more hit points.",
+   "role": "breaker",
+   "track": "armor",
+   "tier": 2,
+   "cost": {
+    "credits": 400,
+    "salvage": 160,
+    "ore": 100
+   },
+   "time": 45,
+   "facility": "a_ugv_works",
+   "facility_level": 2,
+   "requires_research": [
+    "ugv_breaker_armor_t1"
+   ],
+   "effect": {
+    "hp": 1.2
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_breaker_armor_t3": {
+   "name": "Breaker armour 3: Active protection",
+   "short": "Active protection",
+   "desc": "L hulls: smoke and decoys, one free miss every 20 seconds. M and H hulls stop one rocket or missile every 12 seconds.",
+   "role": "breaker",
+   "track": "armor",
+   "tier": 3,
+   "cost": {
+    "credits": 700,
+    "salvage": 280,
+    "ore": 200
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [
+    "ugv_breaker_armor_t2"
+   ],
+   "effect": {
+    "decoy_s": 20,
+    "aps_s": 12
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_breaker_mobility_t1": {
+   "name": "Breaker drive 1: Band tracks",
+   "short": "Band tracks",
+   "desc": "10 % more speed.",
+   "role": "breaker",
+   "track": "mobility",
+   "tier": 1,
+   "cost": {
+    "credits": 200,
+    "salvage": 80,
+    "ore": 40
+   },
+   "time": 30,
+   "facility": "a_ugv_works",
+   "facility_level": 1,
+   "requires_research": [],
+   "effect": {
+    "speed": 1.1
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_breaker_mobility_t2": {
+   "name": "Breaker drive 2: Silent Drive",
+   "short": "Silent Drive",
+   "desc": "New order: 15 seconds on battery, seen only from half the distance, 10 % more speed. Recharges in 60 seconds.",
+   "role": "breaker",
+   "track": "mobility",
+   "tier": 2,
+   "cost": {
+    "credits": 400,
+    "salvage": 160,
+    "ore": 100
+   },
+   "time": 45,
+   "facility": "a_ugv_works",
+   "facility_level": 2,
+   "requires_research": [
+    "ugv_breaker_mobility_t1"
+   ],
+   "effect": {
+    "silent": {
+     "s": 15,
+     "recharge_s": 60,
+     "detect": 0.5,
+     "speed": 1.1
+    }
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_breaker_mobility_t3": {
+   "name": "Breaker drive 3: Autonomy kit",
+   "short": "Autonomy kit",
+   "desc": "Without a link they aim at 80 % instead of 60 %, and Guard still works as follow-me.",
+   "role": "breaker",
+   "track": "mobility",
+   "tier": 3,
+   "cost": {
+    "credits": 700,
+    "salvage": 280,
+    "ore": 200
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [
+    "ugv_breaker_mobility_t2"
+   ],
+   "effect": {
+    "auto_accuracy": 0.8,
+    "follow": 1
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_mesh_relay": {
+   "name": "Mesh Relay Network",
+   "desc": "Every linked drone passes the control link on, 6 tiles around it.",
+   "role": "",
+   "track": "global",
+   "tier": 1,
+   "cost": {
+    "credits": 1200,
+    "salvage": 500,
+    "ore": 300
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [],
+   "effect": {
+    "relay": 6
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_fiber_spool": {
+   "name": "Fiber-Optic Spool",
+   "desc": "New order: a drone on a cable cannot be jammed within 12 tiles of its Works. Rough ground can cut the cable.",
+   "role": "",
+   "track": "global",
+   "tier": 1,
+   "cost": {
+    "credits": 900,
+    "salvage": 400,
+    "ore": 250
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [],
+   "effect": {
+    "fiber": {
+     "radius": 12,
+     "snag_pct": 5,
+     "snag_tiles": 10
+    }
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
+  },
+  "ugv_swarm_ai": {
+   "name": "Swarm AI Targeting",
+   "desc": "Up to 5 swarm mates count instead of 3. Drones that share a target aim 10 % better.",
+   "role": "",
+   "track": "global",
+   "tier": 1,
+   "cost": {
+    "credits": 1500,
+    "salvage": 600,
+    "ore": 400
+   },
+   "time": 60,
+   "facility": "a_ugv_works",
+   "facility_level": 3,
+   "requires_research": [],
+   "effect": {
+    "cap": 5,
+    "shared_accuracy": 0.1
+   },
+   "factions": [
+    "human_a"
+   ],
+   "stage_min": 8,
+   "strike13": true,
+   "provisional": true
   }
  }
 }

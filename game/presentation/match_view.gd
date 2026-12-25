@@ -53,6 +53,7 @@ const CameraRig = preload("res://presentation/view/camera_rig.gd")
 # G2 (agent D2): order modes, overlays, demo scripts
 const G2Input = preload("res://presentation/view/g2_input.gd")
 const G2Overlay = preload("res://presentation/view/g2_overlay.gd")
+const Ugv13Hud = preload("res://presentation/hud/ugv13_hud.gd")   # G13 slice 8
 const G4bInput = preload("res://presentation/view/g4b_input.gd")    # G4b (UI4B): walls, transports, mines
 const G4bOverlay = preload("res://presentation/view/g4b_overlay.gd")
 const G2Demo = preload("res://presentation/view/g2_demo.gd")
@@ -358,6 +359,7 @@ func _init_view() -> void:
 		layer.setup(self)
 	if Strike13.on(world):   # G13 slice 8: the strike group's art groups load only in a match with the rule
 		entity_layer.comp13 = Comp13.new()
+		entity_layer.view13 = preload("res://presentation/view/strike13_view.gd").new()   # registers snap.g71.strike13 (strike13_snap)
 		Comp13.open()
 	world7_layer.setup(self)  # G7 LPMAP7
 	baseprops_layer.setup(self)  # G7 BASE7
@@ -1043,6 +1045,8 @@ func get_view_corners_world() -> PackedVector2Array:
 func placement_origin(def_id: String, p: Vector2) -> Vector2i:
 	if Content.building(def_id).has("wt7"):  # G7 WTUR7 CR 3640: snap to the nearest valid facility wall face
 		return WallTurret7.snap(world, player_fid, def_id, p)
+	if Content.building(def_id).has("attach_to"):   # G13 slice 8: the UGV Bay snaps to its Works
+		return SimWorld.Ugv13.Bay13.snap(world, player_fid, def_id, p)
 	return Foot13.origin_at(Content.building(def_id), p)
 
 
@@ -1545,6 +1549,8 @@ func smart_command(p: Vector2, shift: bool = false) -> void:
 			fx_layer.add_marker(Vector2(best) + Vector2(0.5, 0.5), Color(0.4, 1.0, 0.4))
 			return
 	var engineers := _own_engineers_in_selection()
+	if Ugv13Hud.smart(self, world, player_fid, t, units):   # G13 slice 8: drones into their Bay
+		return
 	if g4b.smart(p, t, units):
 		return
 	if g2.smart(p, shift, t, units, engineers):
@@ -1552,6 +1558,7 @@ func smart_command(p: Vector2, shift: bool = false) -> void:
 	if t != null:
 		if t.kind in ["unit", "building"] and world.is_enemy(player_fid, int(t.owner)):
 			issue({"type": "attack", "unit_ids": units, "target_id": int(t.id)})
+			Ugv13Hud.attack_note(self, world, player_fid, units)   # G13 slice 8: no link
 			fx_layer.add_marker(t.pos, Color(1.0, 0.25, 0.2))
 			return
 		# G3a (ORCH): gather uses can_gather (Machine haulers gather but cannot build)
@@ -1578,6 +1585,7 @@ func _command_attack_move(p: Vector2) -> void:
 	var t = entity_at(p, true)
 	if t != null and t.kind in ["unit", "building"] and world.is_enemy(player_fid, int(t.owner)):
 		issue({"type": "attack", "unit_ids": units, "target_id": int(t.id)})
+		Ugv13Hud.attack_note(self, world, player_fid, units)   # G13 slice 8: no link
 		fx_layer.add_marker(t.pos, Color(1.0, 0.25, 0.2))
 	else:
 		issue({"type": "attack_move", "unit_ids": units, "target": p})

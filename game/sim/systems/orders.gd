@@ -238,7 +238,7 @@ static func _guard_step(w: SimWorld, e: Dictionary) -> void:
 		return
 	if ot == "retreat":
 		return
-	if ot != "idle" and ot != "move" and ot != "attack_move":
+	if ot != "idle" and ot != "move" and ot != "attack_move" and not (ot == "ugv_auto" and SimWorld.Ugv13.follows(w, e)):   # G13 slice 8: autonomy kit
 		e.erase("guard")
 		return
 	var tp: Vector2 = t.pos

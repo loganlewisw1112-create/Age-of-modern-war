@@ -106,7 +106,7 @@ func add_buttons(_mode: String, ids: Array) -> void:  # _mode: "units" | "engine
 		if e == null:
 			continue
 		var d: Dictionary = Content.unit(String(e.def))
-		if int(d.get("setup_ticks", 0)) > 0:
+		if int(d.get("setup_ticks", 0)) > 0 and not d.has("ugv"):   # G13 slice 8: a Breaker has its own Brace button
 			_mortars.append(int(id))
 		if bool(d.get("can_mine", false)):
 			miners.append(int(id))

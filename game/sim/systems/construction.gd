@@ -136,7 +136,7 @@ static func placement_error(w: SimWorld, fid: int, def_id: String, origin: Vecto
 	var d := Content.building(def_id)
 	if d.is_empty():
 		return "Unknown building '%s'." % def_id
-	var strike_gate: String = SimWorld.Strike13.gate_place(w, fid, def_id)   # G13 slice 8
+	var strike_gate: String = SimWorld.Strike13.gate_place(w, fid, def_id, origin)   # G13 slice 8
 	if strike_gate != "":
 		return strike_gate
 	if d.has("wt7"):  # G7 WTUR7 CR 3637: wall turrets mount only on a facility wall face

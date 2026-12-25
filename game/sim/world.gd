@@ -24,6 +24,7 @@ const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")   # G13 full flo
 const Raids13 = preload("res://sim/systems/raids13.gd")   # G13 raids on links (slice 2)
 const Strike13 = preload("res://sim/systems/strike13.gd")   # G13 slice 8 data and match rule (off unless cfg.strike13)
 const Anvil13 = preload("res://sim/systems/anvil13.gd")   # G13 slice 8 Anvil Drop Facility, dropships, carry and drop
+const Jugg13 = preload("res://sim/systems/jugg13.gd")   # G13 slice 8 Juggernaut, Juggernaut R&D Hangar
 const Ugv13 = preload("res://sim/systems/ugv13.gd")   # G13 slice 8 UGV Works, drones, control link
 const Production = preload("res://sim/systems/production.gd")
 const Gather = preload("res://sim/systems/gather.gd")
@@ -187,7 +188,7 @@ const G3bData = preload("res://presentation/hud/g3b_data.gd")  # playable_stages
 ## Systems run in this exact order every tick, after due commands are applied.
 ## G2: Repair/Ops/Orders issue movement before Movement runs; Morale/Supply/Bridges react to combat.
 ## G10: tech/buildings after Progression; mech/dark after wounds; Ghost conductor after Exo (GhostExo/CG via Exo).
-const SYSTEM_ORDER := [Economy, Market, Trade9, Territory9, Construction, Fortify, Airfield, Production, CnFacility, WallWalk7, Walls71, Companies, Progression, CoalitionTech10, CoalitionBuildings10, Coalition10, Gather, Research9, Repair, Plans, Ops, CommandNet, Intel, AiCommand, Dipl9, Orders, SquadAI, Convoy, Flow71, Mines, Fieldworks, Garrison, Rail, Mobility, Movement, FacDrive7, VehDrive7, DronePilot, Air, Naval, Sonar, Transport, Airdef, Counterdrone, Ciws7, Vanta7, Apc7, KillZone71, Combat, Ugv13, Anvil13, Turrets7, Turrets71, WallTurret7, Wounds, Parts71, Gore71, Care71, Blast8, Combat9, Tunnels10, CivilianCells10, Ieds10, Patron10, WeldShop10, CoalitionDark10, Gas71, Weather71, Tod71, Night71, Smoke71, Sentinels7, LpReserve7, Engineer7, Supply8, G4bMech, G5Mech, MachineG6, Creep, Cores, Threats7, Skirm9, Sensors71, Strikes, Fires71, Fire71, Conductor71, CounterNanite, CnMission8, CnMission71, SpecOps8, CnOps7, DroneBay7, Cards8a, Cards8b, Cards8c, Callins, Engineering, Exo, GhostConductor10, Medical, Hospital71, Infect71, Stim71, Neural71, Horror71, Atmo71, Request71, Hive71, Death71, Harvest71, Capture71, Hive9, Count9, Evolve71, Support, Auras, Morale, Supply, AmmoBearer, Bridges, Fog, Waves, Triggers, BaseState7, Research71, Recomplex71, Warmind71, Conduct71, LastProtocol, CnProgress7, Victory, Adapt9]
+const SYSTEM_ORDER := [Economy, Market, Trade9, Territory9, Construction, Fortify, Airfield, Production, CnFacility, WallWalk7, Walls71, Companies, Progression, CoalitionTech10, CoalitionBuildings10, Coalition10, Gather, Research9, Repair, Plans, Ops, CommandNet, Intel, AiCommand, Dipl9, Orders, SquadAI, Convoy, Flow71, Mines, Fieldworks, Garrison, Rail, Mobility, Movement, FacDrive7, VehDrive7, DronePilot, Air, Naval, Sonar, Transport, Airdef, Counterdrone, Ciws7, Vanta7, Apc7, KillZone71, Combat, Ugv13, Anvil13, Jugg13, Turrets7, Turrets71, WallTurret7, Wounds, Parts71, Gore71, Care71, Blast8, Combat9, Tunnels10, CivilianCells10, Ieds10, Patron10, WeldShop10, CoalitionDark10, Gas71, Weather71, Tod71, Night71, Smoke71, Sentinels7, LpReserve7, Engineer7, Supply8, G4bMech, G5Mech, MachineG6, Creep, Cores, Threats7, Skirm9, Sensors71, Strikes, Fires71, Fire71, Conductor71, CounterNanite, CnMission8, CnMission71, SpecOps8, CnOps7, DroneBay7, Cards8a, Cards8b, Cards8c, Callins, Engineering, Exo, GhostConductor10, Medical, Hospital71, Infect71, Stim71, Neural71, Horror71, Atmo71, Request71, Hive71, Death71, Harvest71, Capture71, Hive9, Count9, Evolve71, Support, Auras, Morale, Supply, AmmoBearer, Bridges, Fog, Waves, Triggers, BaseState7, Research71, Recomplex71, Warmind71, Conduct71, LastProtocol, CnProgress7, Victory, Adapt9]
 ## G6 (ED6 CR live_mode_skips, CONTRACTS_G6 section 15 / D43): editor Live mode runs combat + AI tactics only.
 ## While cfg.live_mode is set these systems do not tick (Progression's EW jamming still does, it is combat),
 ## and these command types are rejected. The flag is absent outside Live, so no hash changes.
@@ -244,7 +245,10 @@ const COMMANDS := {
 	"ugv_queue": Ugv13, "ugv_cancel": Ugv13, "ugv_target": Ugv13, "ugv_level": Ugv13, "ugv_cancel_level": Ugv13, "ugv_pause": Ugv13,   # G13 slice 8 UGV Works
 	"anvil_carry": Anvil13, "anvil_drop": Anvil13, "anvil_home": Anvil13, "anvil_land": Anvil13, "anvil_smoke": Anvil13, "anvil_lights": Anvil13, "anvil_bay": Anvil13,   # G13 slice 8 dropships
 	"anvil_order": Anvil13, "anvil_cancel": Anvil13, "anvil_park": Anvil13,   # G13 slice 8 Drop Facility
+	"jugg_build": Jugg13, "jugg_cancel": Jugg13, "jugg_out": Jugg13, "jugg_repair": Jugg13, "jugg_stomp": Jugg13, "jugg_smoke": Jugg13,   # G13 slice 8 Juggernaut
+	"jugg_brace": Jugg13, "jugg_crouch": Jugg13, "jugg_hatch": Jugg13, "jugg_launchers": Jugg13, "jugg_pods": Jugg13,
 	"ugv_home": Ugv13, "ugv_hold": Ugv13, "ugv_brace": Ugv13,   # G13 slice 8 drones
+	"ugv_store": Ugv13, "ugv_silent": Ugv13, "ugv_fiber": Ugv13, "ugv_loiter": Ugv13, "ugv_sortie": Ugv13, "ugv_deploy": Ugv13, "ugv_bay_auto": Ugv13, "ugv_bay_intake": Ugv13,   # G13 slice 8 UGV Bay, drone upgrades
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -438,7 +442,7 @@ const COMMANDS := {
 }
 
 ## Direct orders that detach a unit from officer mission control (CONTRACTS_G2 section 4).
-const DIRECT_ORDERS := ["move", "attack_move", "attack", "stop", "hold", "patrol", "guard", "fall_back", "suppress_area", "clear_building", "flow_send", "flow_template_launch", "ugv_home", "anvil_carry", "anvil_drop", "anvil_home", "anvil_land"]  # G7: + SQUAD7 orders; G7.1: + FLOW71
+const DIRECT_ORDERS := ["move", "attack_move", "attack", "stop", "hold", "patrol", "guard", "fall_back", "suppress_area", "clear_building", "flow_send", "flow_template_launch", "ugv_home", "ugv_store", "anvil_carry", "anvil_drop", "anvil_home", "anvil_land", "jugg_repair"]  # G7: + SQUAD7 orders; G7.1: + FLOW71
 
 # ---------------------------------------------------------------- state
 var tick: int = 0
@@ -541,7 +545,7 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "strike13"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "strike13", "practice13_s8"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("practice13", false)) and not bool(c.get("network13", false)):
@@ -711,6 +715,8 @@ func step() -> void:
 		Ugv13.begin(self)   # G13 slice 8: control links, drones without one, the UGV Works
 	if sys_state.has("anvil13"):
 		Anvil13.begin(self)   # G13 slice 8: ship phases, facilities
+	if sys_state.has("jugg13"):
+		Jugg13.begin(self)   # G13 slice 8: Juggernaut poses, the R&D Hangar
 	var live := bool(cfg.get("live_mode", false))
 	for sys in SYSTEM_ORDER:
 		if live and LIVE_SKIPS.has(sys):

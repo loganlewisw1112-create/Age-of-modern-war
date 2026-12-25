@@ -33,18 +33,18 @@ static func damage_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictiona
 	return Elevation.defence_mult(w, src, t) * Fieldworks.cover_mult(w, src, s, t) \
 		* Garrison.protect_mult(w, src, s, t) * Loadouts.armor_mult(w, src, s, t) \
 		* MachineG6.shield_mult(w, src, s, t) * Counterdrone.damage_mult(w, src, s, t) * Apc7.damage_mult(w, src, s, t) 		* Sonar.torpedo_mult(w, src, s, t) * WallWalk7.defence_mult(w, src, t) * Sentinels7.damage_mult(w, src, s, t) \
-		* Catalog12.front_wall_mult(w, src, s, t)
+		* Catalog12.front_wall_mult(w, src, s, t) * Ugv13.Tech13.damage_mult(w, src, s, t) * SimWorld.Jugg13.damage_mult(w, src, s, t)
 
 
 ## Shooter-side accuracy factor for src firing at t.
 static func accuracy_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictionary) -> float:
 	return Companies.cohesion_acc(w, src) * Loadouts.acc_mult(w, src) \
-		* Callins.designated_mult(w, src, t) * Auras.acc_mult(w, src) * Airdef.acc_mult(w, src, s, t) * Ugv13.acc_mult(w, src)
+		* Callins.designated_mult(w, src, t) * Auras.acc_mult(w, src) * Airdef.acc_mult(w, src, s, t) * Ugv13.acc_mult(w, src) * SimWorld.Jugg13.acc_mult(w, src)
 
 
 ## Weapon range factor for src (acquisition and fire, GDScript and native paths).
 static func range_mult(w: SimWorld, src: Dictionary, s: Dictionary) -> float:
-	return Elevation.range_mult(w, src, s) * WallWalk7.range_mult(w, src, s) * Sentinels7.range_mult(w, src, s)
+	return Elevation.range_mult(w, src, s) * WallWalk7.range_mult(w, src, s) * Sentinels7.range_mult(w, src, s) * Ugv13.Tech13.range_mult(w, src, s) * SimWorld.Jugg13.range_mult(w, src, s)
 
 
 ## Height line of sight (in addition to the existing terrain LOS).
@@ -63,13 +63,13 @@ static func sight_bonus(w: SimWorld, e: Dictionary) -> float:
 ## True when a shot from src at t (resolving at `at`) is lost: a CIWS shoots down a shell / rocket, or a jam field
 ## drops a guided shot (AIRDEF6). PERF6 calls it in Combat._fire under the SHOT bit; no rng.
 static func shot_blocked(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictionary, at: Vector2) -> bool:
-	return Counterdrone.shot_blocked(w, src, s, t, at) or Apc7.shot_blocked(w, src, s, t, at) or Vanta7.shot_blocked(w, src, s, t, at)  # G7 CNSIM7 CR + AIRV7 CR 4527 (flares / deterrents / stealth lock)
+	return Counterdrone.shot_blocked(w, src, s, t, at) or Apc7.shot_blocked(w, src, s, t, at) or Vanta7.shot_blocked(w, src, s, t, at) or Ugv13.Tech13.shot_blocked(w, src, s, t, at) or SimWorld.Jugg13.shot_blocked(w, src, s, t, at)  # G7 CNSIM7 CR + AIRV7 CR 4527 (flares / deterrents / stealth lock)
 
 
 ## False when a G6 rule hides t from side fid (submerged, camouflaged, cloaked, garrisoned).
 static func visible_to(w: SimWorld, fid: int, t: Dictionary) -> bool:
 	return Sonar.visible_to(w, fid, t) and Fieldworks.camo_visible(w, fid, t) \
-		and MachineG6.cloak_visible(w, fid, t) and Garrison.visible_to(w, fid, t)
+		and MachineG6.cloak_visible(w, fid, t) and Garrison.visible_to(w, fid, t) and Ugv13.Tech13.visible_to(w, fid, t)
 
 
 ## ---------------------------------------------------------------- activity mask (PERF6 CR seq 40 / 211)
@@ -113,7 +113,7 @@ static func active(w: SimWorld) -> int:
 	var elev := w.map.has("height")
 	if elev:
 		m |= G6_RANGE | G6_LOS
-	if ss.has("sent7"):   # G7 SENT7 CR 3681: sidearm range
+	if ss.has("sent7") or Ugv13.Tech13.any(w, "air_range") or SimWorld.Jugg13.any(w):   # G7 SENT7 CR 3681: sidearm range; G13 slice 8: Skyward radar cueing
 		m |= G6_RANGE
 	if WallWalk7.any(w):   # G7 WALL7: soldiers on the facility wall top get range / sight
 		m |= G6_RANGE | G6_SIGHT
@@ -133,7 +133,7 @@ static func active(w: SimWorld) -> int:
 					break
 	if (m & G6_SPEED) == 0 and ss.has("parts71"):
 		m |= G6_SPEED   # G7.1 DAMAGE71 B2 (CR 955): LP Machine legs (Parts71)
-	if Counterdrone.active(w) or ss.has("apc7") or ss.has("vanta7"):  # G7: CN APC active protection / panels / dome need the SHOT hook
+	if Counterdrone.active(w) or ss.has("apc7") or ss.has("vanta7") or Ugv13.Tech13.any(w, "aps_s") or SimWorld.Jugg13.any(w):  # G7: CN APC active protection / panels / dome need the SHOT hook
 		m |= G6_SHOT
 	if not (ss.get("auras", {}).get("sources", []) as Array).is_empty() 			or not (ss.get("companies", {}).get("companies", {}) as Dictionary).is_empty():
 		m |= G6_MORALE

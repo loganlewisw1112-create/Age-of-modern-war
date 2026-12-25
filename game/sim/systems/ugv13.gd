@@ -15,23 +15,28 @@ extends RefCounted
 ## seconds drives home, unless told to hold. Linked drones of one role within 5 tiles gain accuracy and sight.
 ##
 ## Commands: Works (building_id): ugv_queue {item}, ugv_cancel {index | line}, ugv_target {item, count}, ugv_level {}, ugv_cancel_level {},
-##   ugv_pause {on}; rally with set_rally. Drones (unit_ids): ugv_home {}, ugv_hold {on}, ugv_brace {on}; and every ordinary order.
+##   ugv_pause {on}; rally with set_rally. Bay (building_id): ugv_sortie {role?}, ugv_deploy {exit_id, role?}, ugv_bay_auto {on}, ugv_bay_intake {on},
+##   ugv_level, ugv_cancel_level. Drones (unit_ids): ugv_home {}, ugv_hold {on}, ugv_brace {on}, ugv_store {building_id?}, ugv_silent {}, ugv_fiber {on},
+##   ugv_loiter {target_id | target}; and every ordinary order.
 ## State (saved): w.sys_state.ugv13 = {ver, ids: drones ascending, sw: drones with a swarm bonus,
 ##   works: {bid: {fid, lvl, q: [{item, paid}], ln: [{} or {item, left, total, paid, auto}], tgt: {item: n}, off?, up?: {to, left, total, paid}, wait?}},
 ##   nodes: [{fid, pos, until}]}
 ## e.ugv13 = {home: Works id or -1, ln: in range of a source, du?: dropout until tick, lt?: tick the link was lost, hs?: it held when
 ##   it was lost, hold?: told to stand fast without a link, hr?: next try to drive home, ac?: second weapon cooldown ticks,
-##   sw?: swarm mates counted}
+##   sw?: swarm mates counted, sh?: a mate has the same target, ac2?: third weapon cooldown, af?: tick of the last extra shot, bay?: the Bay it
+##   drives into (bt: next try, ar: sent there by itself), rb?: ramp burst until; the research keys are listed in ugv_tech13.gd}
 ## Events: UgvRolledOut {id, building_id, line, owner}, UgvLinkLost {id, owner, why: "range" | "jam"}, UgvLinkBack {id, owner},
 ##   UgvHoming {id, owner}, UgvWorksLevel {building_id, level, owner}, ProductionQueued / Completed / Cancelled / Blocked.
-## Open for UGV-04 / UGV-05: _rolled_out (the Bay takes a drone in), home_point, add_node, source level "bays", and the per side numbers
-## auto_acc, swarm_cap, brace_ticks.
+## The UGV Bay (UGV-04) is ugv_bay13.gd (rows in this state: bays, tun), the research (UGV-05) ugv_tech13.gd (loiter); both are called from here.
+## art_rows gives composite13.gd its picture state, snapshot the HUD's.
 ## Calls the other systems through SimWorld (G6Hooks preloads this file: a preload back would be a cycle).
 
 const Strike13 = preload("res://sim/systems/strike13.gd")
 const SimIndex = preload("res://sim/systems/sim_index.gd")
 const HotState = preload("res://sim/hot_state.gd")
 const Foot13 = preload("res://sim/systems/foot13.gd")
+const Bay13 = preload("res://sim/systems/ugv_bay13.gd")
+const Tech13 = preload("res://sim/systems/ugv_tech13.gd")
 
 const KEY := "ugv13"
 const WORKS := "a_ugv_works"
@@ -43,6 +48,8 @@ const RETRY := 100           # ticks before a drone that found no way home tries
 const AT_HOME := 5.0         # tiles from its home point that count as home
 const AUX_SCAN := 4          # second weapon: ticks between two looks for a target
 const RETURN_FIRE := 60      # Combat.RETURN_FIRE_TICKS
+const LAUNCH_LOOK := 12      # ticks the ramp launch picture runs
+const AUX_LOOK := 6          # ticks a shot of the second weapon shows
 
 const W_POP := "Paused: population cap reached."
 const W_POWER := "Paused: low power."
@@ -96,38 +103,46 @@ static func build_ticks(item: String, lvl: int) -> int:
 	return maxi(1, ceili(float(Content.production(item).train_time) * SimWorld.TICK_RATE / float(works_def().line_speed[lvl - 1]) - 0.0001))
 
 
-## Accuracy factor without a link. UGV-05 (autonomy kit) makes it depend on the side's upgrades.
-static func auto_acc(_w: SimWorld, _e: Dictionary) -> float:
-	return float(link_rule().auto.accuracy_mult)
+## Level of a Works or Bay (1 before its row exists).
+static func level_of(w: SimWorld, b: Dictionary) -> int:
+	var st: Dictionary = w.sys_state.get(KEY, {})
+	return int(st.get("works", {}).get(int(b.id), st.get("bays", {}).get(int(b.id), {})).get("lvl", 1))
 
 
-## Most swarm mates that count. UGV-05 (Swarm AI) raises it.
-static func swarm_cap(_w: SimWorld, _fid: int) -> int:
-	return int(swarm_rule().cap)
+## Accuracy factor without a link (the autonomy kit raises it).
+static func auto_acc(w: SimWorld, e: Dictionary) -> float:
+	return Tech13.auto_accuracy(w, e, float(link_rule().auto.accuracy_mult))
 
 
-## Ticks a Breaker needs to brace. UGV-05 (fire on the move) halves it.
-static func brace_ticks(_w: SimWorld, e: Dictionary) -> int:
-	return int(Content.unit(String(e.def)).get("setup_ticks", 0))
+## Most swarm mates that count (Swarm AI raises it).
+static func swarm_cap(w: SimWorld, fid: int) -> int:
+	return int(Tech13.global_fx(w, fid).get("cap", swarm_rule().cap))
 
 
-## Cost of Works level `to` for side fid; the timber part only while the side uses timber.
-static func level_cost(w: SimWorld, fid: int, to: int) -> Dictionary:
-	var c: Dictionary = (works_def().levels[str(to)].cost as Dictionary).duplicate()
+## Ticks a Breaker needs to brace (Quick brace halves it).
+static func brace_ticks(w: SimWorld, e: Dictionary) -> int:
+	var n := int(Content.unit(String(e.def)).get("setup_ticks", 0))
+	return ceili(n * float(Tech13.fx(w, e).get("brace", 1.0))) if n > 0 else 0
+
+
+## Cost of level `to` of the Works (or the Bay) for side fid; the timber part only while the side uses timber.
+static func level_cost(w: SimWorld, fid: int, to: int, def := WORKS) -> Dictionary:
+	var c: Dictionary = (Strike13.def("buildings", def).levels[str(to)].cost as Dictionary).duplicate()
 	if not SimWorld.Timber12.uses_timber(w, fid):
 		c.erase("timber")
 	return c
 
 
 # ================================================================ hooks read by other systems (G6Hooks, Fog)
-## Shooter accuracy: without a link x0.6, else the swarm bonus. 1.0 for every unit that is not a drone.
+## Shooter accuracy: the stabilized mount, and without a link x0.6, else the swarm bonus. 1.0 for every unit that is not a drone.
 static func acc_mult(w: SimWorld, e: Dictionary) -> float:
 	var u = e.get(KEY)
 	if u == null:
 		return 1.0
+	var m := float(Tech13.fx(w, e).get("accuracy", 1.0))
 	if u.has("lt"):
-		return auto_acc(w, e)
-	return 1.0 + float(swarm_rule().accuracy) * int(u.get("sw", 0))
+		return m * auto_acc(w, e)
+	return m * (1.0 + float(swarm_rule().accuracy) * int(u.get("sw", 0)) + (float(Tech13.global_fx(w, int(e.owner)).get("shared_accuracy", 0.0)) if u.has("sh") else 0.0))
 
 
 ## Extra sight tiles from the swarm.
@@ -142,7 +157,8 @@ static func swarms(w: SimWorld) -> bool:
 
 
 ## What the view and the HUD need each frame, copied (RenderSnap): {link: {drone id: 0 linked, 1 no link, 2 no link and driving home},
-## works: {bid: {lvl, up: 0..1 or -1, ln: [[item, 0..1]], why}}, nodes: [[pos, fid]]}.
+## works: {bid: {lvl, up: 0..1 or -1, ln: [[item, 0..1]], why}}, bays: {bid: {lvl, up, ground: slots used, deck: drones, n: drones}},
+## nodes: [[pos, fid]], loiter: [[from, to, 0..1]]}.
 static func snapshot(w: SimWorld) -> Dictionary:
 	var st: Dictionary = w.sys_state[KEY]
 	var link := {}
@@ -159,7 +175,61 @@ static func snapshot(w: SimWorld) -> Dictionary:
 		var b = w.entities.get(bid)
 		works[bid] = {"lvl": int(row.lvl), "ln": ln, "why": String(b.status) if b != null else "",
 			"up": 1.0 - float(row.up.left) / float(row.up.total) if row.has("up") else -1.0}
-	return {"link": link, "works": works, "nodes": st.nodes.map(func(n): return [n.pos, int(n.fid)])}
+	var bays := {}
+	for bid in st.get("bays", {}):
+		var row: Dictionary = st.bays[bid]
+		bays[bid] = {"lvl": int(row.lvl), "ground": Bay13.used(row.g), "deck": row.d.size(), "n": Bay13.inside(row).size(),
+			"up": 1.0 - float(row.up.left) / float(row.up.total) if row.has("up") else -1.0}
+	return {"link": link, "works": works, "bays": bays, "nodes": st.nodes.map(func(n): return [n.pos, int(n.fid)]),
+		"loiter": st.get("loiter", []).map(func(m): return [m.from, m.at, 1.0 - float(m.left) / float(m.total)])}
+
+
+## Picture state for composite13.gd (Strike13Snap): b[id] = {lvl, up, lines | st, k}, u[id] = {st, k, w3, a3}.
+static func art_rows(w: SimWorld, b: Dictionary, u: Dictionary) -> void:
+	var st: Dictionary = w.sys_state.get(KEY, {})
+	for bid in st.get("works", {}):
+		var row: Dictionary = st.works[bid]
+		var x := {"lvl": int(row.lvl)}
+		if row.has("up"):
+			x.up = 1.0 - float(row.up.left) / float(row.up.total)
+		var lines := []
+		for i in row.ln.size():
+			if not row.ln[i].is_empty():
+				lines.append([i + 1, String(ugv(String(row.ln[i].item)).role), 1.0 - float(row.ln[i].left) / float(row.ln[i].total)])
+		if not lines.is_empty():
+			x.lines = lines
+		b[bid] = x
+	for bid in st.get("bays", {}):
+		b[bid] = Bay13.art_row(w, st.bays[bid])
+	for id in st.get("ids", []):
+		var e = w.entities.get(id)
+		if e != null and e.has(KEY):
+			var x := _art_unit(w, e)
+			if not x.is_empty():
+				u[id] = x
+
+
+static func _art_unit(w: SimWorld, e: Dictionary) -> Dictionary:
+	var g: Dictionary = e[KEY]
+	var f := Tech13.fx(w, e)
+	var x := {}
+	if f.has("aux") or f.has("loiter"):
+		x.w3 = true
+	if f.has("aps_s"):
+		x.a3 = true
+	var burst := int(g.get("rb", 0)) - w.tick
+	var run := int(Bay13.bdef().abilities.ramp_launch.duration_s) * SimWorld.TICK_RATE
+	if burst > run - LAUNCH_LOOK:
+		x.st = "launch"
+		x.k = clampf(float(run - burst) / LAUNCH_LOOK, 0.0, 0.999)
+	elif int(e.get("setup_left", 0)) > 0:
+		x.st = "brace"
+		x.k = clampf(1.0 - float(e.setup_left) / float(maxi(1, brace_ticks(w, e))), 0.0, 0.999)
+	elif w.tick - int(g.get("af", -1000)) < AUX_LOOK:
+		x.st = "fire_aux"
+	elif g.has("lt") and int(e.get("firing", 0)) <= 0:
+		x.st = "jam"
+	return x
 
 
 # ================================================================ tick
@@ -172,11 +242,14 @@ static func begin(w: SimWorld) -> void:
 		var e = w.entities.get(id)
 		if e != null:
 			_link_step(w, e)
+	Tech13.loiter_step(w, st)
 	if bool(w.cfg.get("live_mode", false)):
 		return   # editor Live mode: combat only, as Production
+	Bay13.step(w, st)
 	for bid in _sorted(st.works):
 		var b = w.entities.get(bid)
 		if b == null:
+			mark_ruin(w, WORKS, st.works[bid].get("at", Vector2.ZERO), int(st.works[bid].lvl))
 			st.works.erase(bid)
 		else:
 			_works_step(w, st, b, st.works[bid])
@@ -191,6 +264,13 @@ static func tick(w: SimWorld) -> void:
 		var e = w.entities.get(id)
 		if e != null and e.has(KEY):
 			_aux_step(w, e)
+
+
+## The ruin of a building of level `lvl` shows that level (composite13.gd reads wreck.level).
+static func mark_ruin(w: SimWorld, def: String, at: Vector2, lvl: int) -> void:
+	for x in SimIndex.of(w, "wreck"):
+		if x.def == def and lvl > 1 and Vector2(x.pos) == at:
+			x.level = lvl
 
 
 static func _sorted(d: Dictionary) -> Array:
@@ -213,6 +293,8 @@ static func _look(w: SimWorld, st: Dictionary) -> void:
 		if b.def == WORKS and b.built and Strike13.ours(w, fid):
 			works.append(b)
 			_row(w, b)
+		if b.def == Bay13.BAY and b.built and Strike13.ours(w, fid):
+			Bay13.adopt(w, st, b)
 		if radii.has(b.def) and b.built and Strike13.ours(w, fid):
 			_add_source(src, fid, b.pos, _source_radius(st, b, radii[b.def]), Foot13.rect(b))
 	var ids := []
@@ -239,9 +321,11 @@ static func _look(w: SimWorld, st: Dictionary) -> void:
 		var u := _rec(w, e)
 		if int(u.home) >= 0 and not _home_ok(w, e, int(u.home)) or int(u.home) < 0:
 			u.home = _nearest(works, e)
-		u.ln = Strike13.ours(w, int(e.owner)) and in_link(w, e.pos, src.get(int(e.owner), []), tall)
+		u.ln = Strike13.ours(w, int(e.owner)) and (Tech13.cable(w, e, u) if u.has("fb") else in_link(w, e.pos, src.get(int(e.owner), []), tall))
+		Tech13.look(w, e)
 		if ugv(e.def).has("ew_pod"):
 			_ew_pod(w, e, jamable, float(ugv(e.def).ew_pod))
+	Tech13.mesh(w, ids, tall)
 	_swarm(w, st, ids)
 
 
@@ -251,7 +335,7 @@ static func _add_source(src: Dictionary, fid: int, pos: Vector2, r: float, own: 
 	src[fid].append([pos, r, own])
 
 
-## Radius of a source building at its level (Works: state works; the Bay's level is UGV-04's state bays).
+## Radius of a source building at its level (state works, bays).
 static func _source_radius(st: Dictionary, b: Dictionary, by_level: Array) -> float:
 	var row: Dictionary = st.works.get(int(b.id), st.get("bays", {}).get(int(b.id), {}))
 	return float(by_level[clampi(int(row.get("lvl", 1)), 1, by_level.size()) - 1])
@@ -314,6 +398,7 @@ static func _swarm(w: SimWorld, st: Dictionary, ids: Array) -> void:
 		var e: Dictionary = w.entities[id]
 		var u: Dictionary = e[KEY]
 		u.erase("sw")
+		u.erase("sh")
 		if not linked(w, u):
 			continue
 		var k := Vector3i(floori(e.pos.x / r), floori(e.pos.y / r), int(e.owner) * ROLES.size() + ROLES.find(ugv(e.def).role))
@@ -328,7 +413,10 @@ static func _swarm(w: SimWorld, st: Dictionary, ids: Array) -> void:
 		for dy in [-1, 0, 1]:
 			for dx in [-1, 0, 1]:
 				for m in cells.get(k + Vector3i(dx, dy, 0), []):
-					n += int(int(m.id) != id and Vector2(m.pos).distance_to(e.pos) <= r)
+					if int(m.id) != id and Vector2(m.pos).distance_to(e.pos) <= r:
+						n += 1
+						if int(e.target) >= 0 and int(m.target) == int(e.target):
+							e[KEY].sh = 1   # Swarm AI: one target for two or more
 		if n > 0:
 			e[KEY].sw = mini(n, swarm_cap(w, int(e.owner)))
 			st.sw = int(st.sw) + 1
@@ -352,6 +440,8 @@ static func jammed(w: SimWorld, e: Dictionary) -> bool:
 
 static func _jam_window(w: SimWorld, e: Dictionary, u: Dictionary) -> void:
 	var j: Dictionary = link_rule().jam
+	if u.has("fb"):
+		return   # on the cable
 	var t := w.tick + int(e.id) * 7   # each drone has its own window start, so a group does not drop out as one
 	if t % int(j.window_ticks) != 0 or not jammed(w, e):
 		return
@@ -371,6 +461,11 @@ static func _link_step(w: SimWorld, e: Dictionary) -> void:
 	if not e.has(KEY):
 		return   # spawned this moment: the next look adopts it
 	var u: Dictionary = e[KEY]
+	Bay13.drone_step(w, w.sys_state[KEY], e)
+	if not w.entities.has(int(e.id)):
+		return   # drove into the Bay
+	if int(e.get("setup_left", 0)) > 0 and int(e.setup_left) > brace_ticks(w, e):
+		e.setup_left = brace_ticks(w, e)   # braced by itself (G4bMech counts from the hull's own number)
 	_jam_window(w, e, u)
 	if u.has("du") and int(u.du) <= w.tick:
 		u.erase("du")
@@ -407,13 +502,18 @@ static func _autonomous(w: SimWorld, e: Dictionary, u: Dictionary) -> void:
 		return
 	if _recently_hit(w, e) and brace_ticks(w, e) > 0 and not bool(e.get("deployed", false)) and int(e.get("setup_left", 0)) <= 0:
 		_brace(w, e)   # returns fire: the missile needs a braced hull
-	if u.has("hs") or u.has("hold") or w.tick - int(u.lt) < int(link_rule().auto.home_after_ticks) or w.tick < int(u.get("hr", 0)):
+	if u.has("hs") or u.has("hold") or u.has("bay") or follows(w, e) or w.tick - int(u.lt) < int(link_rule().auto.home_after_ticks) or w.tick < int(u.get("hr", 0)):
 		return
 	var goal = home_point(w, e)
 	if goal != null and Vector2(e.pos).distance_to(goal) > AT_HOME and drive_home(w, e, goal):
 		w.emit("UgvHoming", {"id": int(e.id), "owner": int(e.owner)})
 	else:
 		u.hr = w.tick + RETRY
+
+
+## Autonomy kit: a drone on Guard goes on following without a link (Orders._guard_step).
+static func follows(w: SimWorld, e: Dictionary) -> bool:
+	return e.has("guard") and Tech13.fx(w, e).has("follow")
 
 
 static func _recently_hit(w: SimWorld, e: Dictionary) -> bool:
@@ -452,7 +552,7 @@ static func home_point(w: SimWorld, e: Dictionary):
 		u.home = _nearest(w.buildings_of(int(e.owner), WORKS).filter(func(b): return b.built), e)
 	var spread := Vector2(int(e.id) % 4, (int(e.id) / 4) % 5 - 2)
 	if _home_ok(w, e, int(u.home)):
-		return door(w.entities[int(u.home)], 0) + Vector2(2.0, 1.0) + spread
+		return door_at(w, w.entities[int(u.home)], 0) + Vector2(2.0, 1.0) + spread
 	var other := []
 	for b in w.buildings_of(int(e.owner)):
 		if b.built and (link_rule().sources.has(b.def) or bool(Content.building(b.def).get("is_hq", false))):
@@ -465,12 +565,30 @@ static func home_point(w: SimWorld, e: Dictionary):
 
 
 # ================================================================ weapons
-## Stats of the second weapon for Combat._fire ({} = none): the hull's own stats with the other gun, never braced, one shot a time.
-static func aux_stats(e: Dictionary) -> Dictionary:
-	if _aux.has(e.def):
-		return _aux[e.def]
+## The extra weapons of a drone: the hull's second gun and what its side's tier 3 weapon project adds, in that order.
+static func aux_list(w: SimWorld, e: Dictionary) -> Array:
+	var t := Tech13.tech(w, int(e.owner))
+	var known = t.guns.get(e.def) if t.has("guns") else null
+	if known != null:
+		return known
+	var out := []
+	for wid in [String(ugv(e.def).get("weapon_aux", "")), String(Tech13.fx(w, e).get("aux", ""))]:
+		if wid != "" and not out.has(wid):
+			out.append(wid)
+	if t.has("guns"):
+		t.guns[e.def] = out
+	return out
+
+
+## Stats of extra weapon `wid` (default: the hull's own) for Combat._fire ({} = none): the hull's stats with the other gun, never braced, one
+## shot a time.
+static func aux_stats(e: Dictionary, wid := "") -> Dictionary:
+	if wid == "":
+		wid = String(ugv(e.def).get("weapon_aux", ""))
+	var key := String(e.def) + "/" + wid
+	if _aux.has(key):
+		return _aux[key]
 	var s := {}
-	var wid := String(ugv(e.def).get("weapon_aux", ""))
 	if wid != "":
 		var wd := Content.weapon(wid)
 		s = SimWorld.Combat.stats(e).duplicate()
@@ -478,21 +596,26 @@ static func aux_stats(e: Dictionary) -> Dictionary:
 			s[k] = float(wd[k])
 		s.merge({"weapon": wid, "cls": String(wd["class"]), "setup": 0, "salvo": 1, "splash": float(wd.get("splash", 0)), "guided": false, "indirect": false,
 			"min_range": 0.0, "air_only": bool(wd.get("air_only", false)), "aa": bool(wd.get("anti_air_low", false)), "aa_low": bool(wd.get("anti_air_low", false)),
-			"aa_high": false, "anti_drone": bool(wd.get("anti_drone", false)), "inf13": float(wd.get("infantry_mult", 1.0))}, true)
-	_aux[e.def] = s
+			"aa_high": false, "anti_drone": bool(wd.get("anti_drone", false)), "inf13": float(wd.get("infantry_mult", 1.0)), "free13": bool(wd.get("no_ammo", false))}, true)
+	_aux[key] = s
 	return s
 
 
 static func _aux_step(w: SimWorld, e: Dictionary) -> void:
+	var list := aux_list(w, e)
+	for i in list.size():
+		if w.entities.has(int(e.id)):
+			_aux_gun(w, e, aux_stats(e, list[i]), "ac" if i == 0 else "ac2")
+
+
+## One extra gun; k = its cooldown key in e.ugv13.
+static func _aux_gun(w: SimWorld, e: Dictionary, s: Dictionary, k: String) -> void:
 	var u: Dictionary = e[KEY]
-	var cd := int(u.get("ac", 0)) - 1
+	var cd := int(u.get(k, 0)) - 1
 	if cd > 0:
-		u.ac = cd
+		u[k] = cd
 		return
-	u.erase("ac")
-	var s := aux_stats(e)
-	if s.is_empty():
-		return
+	u.erase(k)
 	var t = _aux_target(w, e, u, s)
 	if t == null:
 		return
@@ -501,10 +624,20 @@ static func _aux_step(w: SimWorld, e: Dictionary) -> void:
 		s.damage = float(s.damage) * float(s.inf13)
 	var main := [e.get("cd_ticks"), e.get("cooldown", 0.0)]   # Combat._fire works on one cooldown: lend it ours, then give it back
 	var n := w.events.size()
+	var rounds := [e.get("ammo", 0), e.get("ammo_acc")]
 	e.cd_ticks = 0
+	if bool(s.free13):
+		e.ammo = maxi(1, int(e.get("ammo", 0)))   # the laser needs no rounds
 	SimWorld.Combat._fire(w, e, s, t)
+	if bool(s.free13):
+		e.ammo = rounds[0]
+		if rounds[1] == null:
+			e.erase("ammo_acc")
+		else:
+			e.ammo_acc = rounds[1]
 	if int(e.cd_ticks) > 0:
-		u.ac = int(e.cd_ticks)
+		u[k] = int(e.cd_ticks)
+		u.af = w.tick
 	e.cooldown = main[1]
 	if main[0] == null:
 		e.erase("cd_ticks")
@@ -514,7 +647,7 @@ static func _aux_step(w: SimWorld, e: Dictionary) -> void:
 		for i in range(n, w.events.size()):
 			var ev: Dictionary = w.events[i]
 			if ev.type == "ShotFired" and int(ev.shooter) == int(e.id):
-				_airburst(w, e, t, ev.to)
+				_airburst(w, e, t, ev.to, s)
 				return
 
 
@@ -523,33 +656,50 @@ static func _aux_step(w: SimWorld, e: Dictionary) -> void:
 static func _aux_target(w: SimWorld, e: Dictionary, u: Dictionary, s: Dictionary):
 	var C := SimWorld.Combat
 	var fid := int(e.owner)
+	var moving: bool = u.has("lt") or (String(e.order.type) == "move" and not e.order.has("sq"))   # "sq": it steps back by itself and keeps firing
+	var scan: bool = (w.tick + int(e.id)) % AUX_SCAN == 0 and int(e.get("tier", 0)) == 0
+	if not moving and int(e.target) < 0 and not scan:
+		return null   # nothing to look at this tick: the common case, kept cheap
+	if moving and not _recently_hit(w, e):
+		return null
 	var r: float = float(s.range) * C._rm(w, e, s)
-	if u.has("lt") or String(e.order.type) == "move":
-		if not _recently_hit(w, e):
-			return null
+	if moving:
 		var a = C._valid_target(w, fid, int(e.get("last_attacker", -1)), s)
 		return a if a != null and C.dist_to(e.pos, a) <= r else null
 	if int(e.target) >= 0:
 		var m = C._valid_target(w, fid, int(e.target), s)
 		if m != null and C.dist_to(e.pos, m) <= r:
 			return m
-	if (w.tick + int(e.id)) % AUX_SCAN != 0 or int(e.get("tier", 0)) != 0:
+	if not scan:
 		return null
 	var best = null
 	var best_d := INF
-	for c in SimWorld.G4bMech.near_units(w, e.pos, r):
-		if not w.is_enemy(fid, int(c.owner)):
-			continue
+	for c in _enemies_near(w, fid, e.pos, r):
 		var d := Vector2(c.pos).distance_squared_to(e.pos)
-		if (d < best_d or (d == best_d and int(c.id) < int(best.id))) and C._valid_target(w, fid, int(c.id), s) != null:
+		if d <= r * r and (d < best_d or (d == best_d and int(c.id) < int(best.id))) and C._valid_target(w, fid, int(c.id), s) != null:
 			best = c
 			best_d = d
 	return best
 
 
+## Enemy units that may be within r of p (a superset): one list a tick for each 8 x 8 tile square, so a dense group of drones does not walk
+## through its own ranks sixty times.
+static func _enemies_near(w: SimWorld, fid: int, p: Vector2, r: float) -> Array:
+	var m = w.cache.get("ugv_near")
+	if m == null or int(m.tick) != w.tick:
+		m = {"tick": w.tick}
+		w.cache["ugv_near"] = m
+	var c := Vector2i((p / 8.0).floor())
+	var key := [fid, c, r]
+	var out = m.get(key)
+	if out == null:
+		out = SimWorld.G4bMech.near_units(w, (Vector2(c) + Vector2(0.5, 0.5)) * 8.0, r + 5.7).filter(func(x): return w.is_enemy(fid, int(x.owner)))
+		m[key] = out
+	return out
+
+
 ## 40 mm airburst: enemy ground units around the burst, besides the one aimed at; half damage at the edge.
-static func _airburst(w: SimWorld, e: Dictionary, t: Dictionary, at: Vector2) -> void:
-	var s := aux_stats(e)
+static func _airburst(w: SimWorld, e: Dictionary, t: Dictionary, at: Vector2, s := aux_stats(e)) -> void:
 	var r := float(s.splash)
 	var near: Array = SimWorld.G4bMech.near_units(w, at, r)
 	near.sort_custom(func(a, b): return int(a.id) < int(b.id))
@@ -558,6 +708,7 @@ static func _airburst(w: SimWorld, e: Dictionary, t: Dictionary, at: Vector2) ->
 			continue
 		var x := s.duplicate()
 		x.damage = float(s.damage) * (1.0 - 0.5 * Vector2(c.pos).distance_to(at) / r) * (float(s.inf13) if SimWorld.Combat.stats(c).armor == "infantry" else 1.0)
+		x.damage = float(x.damage) * SimWorld.G6Hooks.damage_mult(w, e, x, c)
 		SimWorld.Combat.Damage.apply_hit(w, e, c, x, true)
 
 
@@ -577,6 +728,7 @@ static func _row(w: SimWorld, b: Dictionary) -> Dictionary:
 		row = {"fid": int(b.owner), "lvl": 1 if row == null else int(row.lvl), "q": [], "ln": [], "tgt": {}}
 		for i in lines_at(int(row.lvl)):
 			row.ln.append({})
+		row.at = Vector2(b.pos)
 		works[int(b.id)] = row
 	return row
 
@@ -584,6 +736,12 @@ static func _row(w: SimWorld, b: Dictionary) -> Dictionary:
 ## Ground point just outside rollout door `line` (0 upper, 1 lower) on the +x end.
 static func door(b: Dictionary, line: int) -> Vector2:
 	return Vector2(b.cell) + Vector2(Foot13.of(b).x + 0.5, 1.5 + 2.0 * line)
+
+
+## Where a drone really comes out: with a Bay (or its building site) on the rollout end, before the Bay's doors.
+static func door_at(w: SimWorld, b: Dictionary, line: int) -> Vector2:
+	var bay = Bay13.bay_of(w, b)
+	return door(b, line) if bay == null else Bay13.door(bay, line)
 
 
 static func _works_step(w: SimWorld, st: Dictionary, b: Dictionary, row: Dictionary) -> void:
@@ -739,6 +897,8 @@ static func fleet_count(w: SimWorld, st: Dictionary, b: Dictionary, row: Diction
 	for q in row.q:
 		n += int(q.item == item)
 	if n < int(row.tgt.get(item, 0)):
+		for x in Bay13.all_stored(w):
+			n += _counts(x, item, int(b.id))
 		for e in w.units_of(int(b.owner)):
 			for x in e.get("cargo", []):
 				n += _counts(x, item, int(b.id))
@@ -755,7 +915,7 @@ static func _counts(e, item: String, bid: int) -> int:
 
 static func _roll_out(w: SimWorld, st: Dictionary, b: Dictionary, line: int, item: String) -> void:
 	var fid := int(b.owner)
-	var at := door(b, line)
+	var at := door_at(w, b, line)
 	var c: Vector2i = SimWorld.Movement.nearest_free_cell(w, w.cell_of(at), "vehicle")
 	var id := w.spawn_unit(item, fid, at if c == w.cell_of(at) else Vector2(c) + Vector2(0.5, 0.5))
 	var e: Dictionary = w.entities[id]
@@ -770,8 +930,10 @@ static func _roll_out(w: SimWorld, st: Dictionary, b: Dictionary, line: int, ite
 	w.emit("ProductionCompleted", {"building_id": int(b.id), "item": item, "unit_ids": [id], "owner": fid})
 
 
-## A new drone at the door: to the rally point. UGV-04: into the Bay when the Works has one.
+## A new drone at the door: into the Bay when the Works has one with room, else to the rally point.
 static func _rolled_out(w: SimWorld, b: Dictionary, e: Dictionary) -> void:
+	if Bay13.take_new(w, b, e):
+		return
 	var slot := Vector2(int(e.id) % 3 - 1, (int(e.id) / 3) % 3 - 1) * 0.9
 	SimWorld.Movement.order_move(w, e, Vector2(b.rally) + slot)
 
@@ -785,19 +947,22 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return Strike13.NOT_ON
 	if not Strike13.ours(w, int(cmd.issuer)):
 		return Strike13.NOT_OURS
+	if Bay13.ORDERS.has(String(cmd.type)):
+		return Bay13.bay_reason(w, cmd)
 	return _works_reason(w, cmd) if WORKS_ORDERS.has(String(cmd.type)) else _drone_reason(w, cmd)
 
 
 static func _works_reason(w: SimWorld, cmd: Dictionary) -> String:
 	var fid := int(cmd.issuer)
 	var b = w.entities.get(int(cmd.get("building_id", -1)))
-	if b == null or b.def != WORKS or int(b.owner) != fid:
+	var is_bay: bool = b != null and b.def == Bay13.BAY and ["ugv_level", "ugv_cancel_level"].has(String(cmd.type))
+	if b == null or (b.def != WORKS and not is_bay) or int(b.owner) != fid:
 		return "Select a UGV Works."
 	if bool(w.cfg.get("live_mode", false)):
 		return "Not available in Live mode."
 	if not b.built:
 		return "The building is still under construction."
-	var row: Dictionary = w.sys_state[KEY].works.get(int(b.id), {"lvl": 1, "q": [], "ln": [], "tgt": {}})
+	var row: Dictionary = w.sys_state[KEY].works.get(int(b.id), {"lvl": 1, "q": [], "ln": [], "tgt": {}}) if not is_bay else Bay13.rows(w).get(int(b.id), {"lvl": 1})
 	match String(cmd.type):
 		"ugv_queue":
 			var why := item_reason(w, fid, row, String(cmd.get("item", "")))
@@ -823,9 +988,9 @@ static func _works_reason(w: SimWorld, cmd: Dictionary) -> String:
 			if row.has("up"):
 				return "An upgrade is already under way."
 			var to := int(row.lvl) + 1
-			if not works_def().levels.has(str(to)):
-				return "The UGV Works is at its highest level."
-			return w.can_afford(fid, level_cost(w, fid, to))
+			if not Content.building(b.def).levels.has(str(to)):
+				return "The %s is at its highest level." % String(Content.building(b.def).name)
+			return w.can_afford(fid, level_cost(w, fid, to, b.def))
 		"ugv_cancel_level":
 			return "" if row.has("up") else "No upgrade is under way."
 		"ugv_pause":
@@ -874,7 +1039,9 @@ static func _drone_reason(w: SimWorld, cmd: Dictionary) -> String:
 			if bool(cmd.get("on", true)) and list.all(func(e): return bool(e.moving)):
 				return "Stop first: a moving Breaker cannot brace."
 			return ""
-	return "Unknown UGV order."
+		"ugv_store":
+			return Bay13.store_reason(w, cmd, list)
+	return Tech13.reason(w, cmd, list)
 
 
 static func home_point_any(w: SimWorld, list: Array) -> bool:
@@ -890,11 +1057,16 @@ static func home_point_any(w: SimWorld, list: Array) -> bool:
 
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var fid := int(cmd.issuer)
+	if Bay13.ORDERS.has(String(cmd.type)):
+		Bay13.apply_bay(w, cmd)
+		return
 	if not WORKS_ORDERS.has(String(cmd.type)):
 		_apply_drones(w, cmd)
 		return
 	var b: Dictionary = w.entities[int(cmd.building_id)]
-	var row := _row(w, b)
+	if b.def == Bay13.BAY:
+		Bay13.adopt(w, w.sys_state[KEY], b)
+	var row: Dictionary = _row(w, b) if b.def == WORKS else Bay13.rows(w)[int(b.id)]
 	match String(cmd.type):
 		"ugv_queue":
 			var item := String(cmd.item)
@@ -918,9 +1090,9 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			w.emit("ProductionCancelled", {"building_id": int(b.id), "item": String(gone.item), "owner": fid})
 		"ugv_level":
 			var to := int(row.lvl) + 1
-			var cost := level_cost(w, fid, to)
-			if w.spend(fid, cost, "upgrade:" + WORKS):
-				var n := int(works_def().levels[str(to)].time) * SimWorld.TICK_RATE
+			var cost := level_cost(w, fid, to, b.def)
+			if w.spend(fid, cost, "upgrade:" + b.def):
+				var n := int(Content.building(b.def).levels[str(to)].time) * SimWorld.TICK_RATE
 				row.up = {"to": to, "left": n, "total": n, "paid": _paid(cost)}
 		"ugv_cancel_level":
 			w.credit(fid, row.up.paid, "cancel_upgrade")
@@ -932,6 +1104,12 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 
 
 static func _apply_drones(w: SimWorld, cmd: Dictionary) -> void:
+	if Tech13.ORDERS.has(String(cmd.type)):
+		Tech13.apply(w, cmd, _drones(w, cmd))
+		return
+	if cmd.type == "ugv_store":
+		Bay13.apply_store(w, cmd, _drones(w, cmd))
+		return
 	var want := bool(cmd.get("on", true))
 	for e in _drones(w, cmd, cmd.type == "ugv_brace"):
 		var u := _rec(w, e)

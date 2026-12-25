@@ -922,6 +922,8 @@ func _on_world_events(evs: Array) -> void:
 		elif String(ev.get("type", "")) == "AiDecision":
 			if String(ev.get("tag", "")) == "smoke":
 				_fx61_smoke(ev)
+		elif String(ev.get("type", "")) in ["AnvilSmoke", "JuggSmoke"]:   # G13 slice 8: the dischargers of the dropship and the Juggernaut
+			_fx61_smoke({"fid": ev.owner, "unit_ids": [ev.id]})
 		elif D71_FX.has(String(ev.get("type", ""))):
 			_fx71(ev)
 		elif String(ev.get("type", "")) != "ShotFired":  # lasers come through on_shot (MatchView dispatch)

@@ -925,7 +925,7 @@ static func _g6_hidden(w: SimWorld, fid: int, c: Dictionary) -> bool:
 static func _rm(w: SimWorld, e: Dictionary, s: Dictionary) -> float:
 	if SimIndex.g6m(w) & SimIndex.G6_RANGE == 0:
 		return 1.0
-	if SimIndex.g6_spy != null or e.has("s7"):
+	if SimIndex.g6_spy != null or e.has("s7") or e.has("ugv13") or e.has("jugg13"):   # G13 slice 8: drones, a braced Juggernaut
 		return SimIndex.g6h().range_mult(w, e, s)
 	# PERFSIM7 (perf, exact): G6Hooks.range_mult = Elevation x WallWalk7 x Sentinels7, inlined; Sentinels7's factor is
 	# exactly 1.0 without e.s7 and WallWalk7's without its state, and a x 1.0 changes no float.

@@ -38,6 +38,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
 					return "Build a Barracks module in this bunker first."
 			var item := String(cmd.get("item", ""))
+			if SimWorld.Strike13.replaced(w, item) != "":
+				return SimWorld.Strike13.replaced(w, item)   # G13 slice 8: the Heavy Battle Mech
 			var p := Content.production(item)
 			if p.is_empty():
 				return "Unknown production item '%s'." % item

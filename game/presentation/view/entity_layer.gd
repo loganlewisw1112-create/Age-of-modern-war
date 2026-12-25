@@ -154,6 +154,7 @@ var g5_counts: Dictionary = {}             # shadows, lifted, wounded, markers, 
 var _burnt_src := PackedByteArray()        # last snap.burnt merged into `burnt`
 var _lift := 0.0                           # last _g5_lift result (px)
 var comp13 = null   # G13 slice 8: Composite13 (strike group art), only in a match with the rule strike13
+var view13 = null   # G13 slice 8: strike13_view (Anvil frames, height, hanging load), only in a match with the rule strike13
 var x7: Dictionary = {}  # G7 (VIS7): id -> [sheet spec ({} = hide), column, row (-1 = unit row), offset Vector2]; filled by vis7_layer before refresh()
 var _bay_fr: Dictionary = {}               # G7 (CNFAC7-3): craft id -> [sheet Image, frame origin, dst, frame size, sort depth]
 var _bay_hide: Array = []                  # G7 (CNFAC7-3): infantry near a landed craft [first push, end push, feet, depth]
@@ -2102,6 +2103,12 @@ func _refresh(rc: bool, rs: bool) -> void:
 			if art.resolve_sheet(wk, int(t * float(wk.get("fps", 6)) + id * 0.37) % maxi(1, int(wk.get("frames", 3))), row):
 				_push(layer, sp.y - 3.0, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, Color(1, 1, 1, 0.85))
 				gc5.wake_sheets += 1
+		if view13 != null and view13.ship(self, id, dname, ow, fl, fac_a[i], row, hp_a[i] if i < hp_a.size() else 1.0, sp, lift_now, hl, t, mod6, sn):   # G13 slice 8: Anvil frame, height, load
+			if view13.fi < 0:
+				continue   # on its pad: the facility's picture shows it
+			fi = view13.fi
+			sp = view13.sp
+			layer = maxi(layer, view13.ly)
 		if has_x7:   # G7 (VIS7): frame swap / hide from vis7_layer (no-op while x7 is empty)
 			var xv = x7.get(id)
 			if xv != null:

@@ -102,6 +102,8 @@ func status_text() -> String:
 			return "UNLOAD: click the point where the transport drops its cargo. Esc cancels."
 		"lay_mine":
 			return "LAY MINE: click a ground cell. Esc cancels."
+		"ugv_loiter":   # G13 slice 8
+			return "LOITERING MUNITIONS: click a ground target within 20 tiles of a Breaker. Esc cancels."
 		"plant_charge":
 			return "PLANT CHARGE: click a wall, building or bridge. Esc cancels."
 		"sortie":
@@ -231,6 +233,13 @@ func on_left(p: Vector2, _shift: bool) -> bool:
 			var c := _cell(p)
 			mv.issue({"type": "lay_mine", "unit_ids": unit_ids.duplicate(), "cell": [c.x, c.y]})
 			mv.fx_layer.add_marker(Vector2(c) + Vector2(0.5, 0.5), Color(1.0, 0.8, 0.3))
+		"ugv_loiter":   # G13 slice 8: a refused place keeps the cursor armed and says why
+			var ugv := {"type": "ugv_loiter", "issuer": int(mv.player_fid), "unit_ids": unit_ids.duplicate(), "target": p}
+			var no := String(mv.world.preview_command(ugv))   # submit() only queues: ask first
+			if no != "":
+				flash(no)
+				return true
+			_send(ugv, p, Color(1.0, 0.35, 0.2))
 		"plant_charge":
 			var t = mv.entity_at(p, true)
 			if t == null or not (String(t.kind) in ["building", "bridge"]):

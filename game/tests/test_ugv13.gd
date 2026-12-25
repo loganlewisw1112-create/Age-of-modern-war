@@ -104,7 +104,7 @@ func _until(w: SimWorld, n: int, f: Callable) -> int:
 func test_data_every_reference_exists_and_the_g12_tables_do_not_hold_it() -> void:
 	var items := Ugv13.items()
 	check_eq(items.size(), 9, "nine drones")
-	check_eq(Strike13.table("weapons").keys().filter(func(k): return String(k).begins_with("ugv_")).size(), 9, "nine weapons")
+	check_eq(Strike13.table("weapons").keys().filter(func(k): return String(k).begins_with("ugv_")).size(), 9 + 2, "nine weapons and the two of the research (UGV-05: laser, loitering munition)")
 	for id in items:
 		var d := Content.unit(id)
 		check(not d.is_empty() and not Content.production(id).is_empty(), "%s has a unit and a recipe" % id)

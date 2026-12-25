@@ -62,6 +62,8 @@ static func on_shot(w: SimWorld, e: Dictionary) -> void:
 	if not e.has("ammo"):
 		return
 	var mult := w.econ("ammo_use_mult")
+	if e.has("ugv13"):
+		mult *= SimWorld.Ugv13.Tech13.ammo_use(w, e)   # G13 slice 8 drones
 	if mult == 1.0:
 		e.ammo = maxi(0, int(e.ammo) - 1)
 		return
@@ -155,7 +157,7 @@ static func _serve_due(w: SimWorld) -> void:
 		var fid := int(e.owner)
 		if not w.factions.has(fid):
 			continue
-		if e.has("submerged"):
+		if e.has("submerged") or (e.has("anvil13") and String(e.anvil13.ph) != "down"):   # G13 slice 8: an Anvil refuels on its own pad
 			continue   # G6 NAVAL6 CR: only surfaced subs can be resupplied
 		var uc := _u(String(e.def))
 		var want_ammo := 0
@@ -289,7 +291,7 @@ static func _resupply(w: SimWorld) -> void:
 		var fid := int(e.owner)
 		if not sources.has(fid) or not w.entities.has(int(e.id)) or not bool(w.factions[fid].alive):
 			continue
-		if e.has("submerged"):
+		if e.has("submerged") or (e.has("anvil13") and String(e.anvil13.ph) != "down"):   # G13 slice 8: an Anvil refuels on its own pad
 			continue   # G6 NAVAL6 CR: only surfaced subs can be resupplied (e.submerged only on G6 subs)
 		var uc := _u(String(e.def))
 		var want_ammo := 0
