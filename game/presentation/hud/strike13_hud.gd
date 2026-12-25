@@ -3,6 +3,8 @@ extends RefCounted
 ## Dropships, and for the Juggernaut and its R&D Hangar. The buttons are the live records of ugv13_hud.gd (text, tip, order or reason, read at
 ## every refresh; the reason is always the sim's own, through preview_command).
 ##   Drop Facility   one button a ship: select it, order a lost one again, or cancel that order. Title: apron bays taken, why it stands still.
+##                   A third button selects its fuel robots and Repair Mites.
+##   Pad robots      refuel (fuel robots), back to the facility; a Mite repairs with the ordinary Repair button and right click.
 ##   Anvil           carry, set down, return, land, smoke, floodlights, roof missiles. Carry asks for the vehicle and then for the place.
 ##   R&D Hangar      build, cancel, send out what is inside, the three tiers, cancel research. Title: what it does and why it waits.
 ##   Juggernaut      brace, crouch, hatch, stomp, smoke, launchers, flank pods, repair. Boarding is the ordinary Unload and right click.
@@ -21,9 +23,10 @@ const MODES := {
 	"anvil_to": "CARRY: the Anvil is on its way. Click where to set the load down: ground, Drop Facility or Hangar. Esc: it hovers with it.",
 	"anvil_drop": "SET DOWN: click open ground, the Drop Facility's apron or the R&D Hangar's pad. Esc cancels.",
 	"anvil_land": "LAND: click 5 x 5 tiles of open ground. Esc cancels.",
+	"anvil_refuel": "REFUEL: click one of your vehicles, or an Anvil that landed away from its pad. Esc cancels.",
 }
 const C_SHIP := Color(0.45, 0.85, 1.0)
-const ASK := ["Say where to set it down.", "Say where to land.", "Select one of your own tanks or mechs to lift."]   # the sim's questions: the click answers them
+const ASK := ["Click one of your own vehicles, or an Anvil that landed away from its pad.", "Say where to set it down.", "Say where to land.", "Select one of your own tanks or mechs to lift."]   # the sim's questions: the click answers them
 
 
 static func _cmd(hud, type: String, extra := {}) -> Dictionary:
@@ -61,6 +64,7 @@ static func add_card(hud, b: Dictionary) -> void:
 	if _is_ours(hud, w, b, SimWorld.Anvil13.YARD):
 		for k in 2:
 			_ship_button(hud, w, int(b.id), k)
+		_crew_button(hud, w, int(b.id))
 	elif _is_ours(hud, w, b, SimWorld.Jugg13.HANGAR):
 		_hangar_card(hud, w, int(b.id))
 
@@ -93,6 +97,17 @@ static func _ship_live(hud, v, bid: int, k: int) -> Dictionary:
 		return {"text": "Select Anvil %d\n%s" % [k + 1, String(s.text)], "tip": "Selects the ship and shows it.", "pick": int(s.id)}
 	return {"text": "Order Anvil %d\n%s" % [k + 1, HT.cost_text(p.cost)], "tip": "Replaces the lost ship.\nCost: %s\nBuild time: %d s   Population: %d" % [HT.cost_text_long(p.cost), int(p.train_time), int(Content.unit(String(s.def)).pop)],
 		"cmd": _cmd(hud, "anvil_order", at)}
+
+
+## Selects the fuel robots and Repair Mites of the facility.
+static func _crew_button(hud, w, bid: int) -> void:
+	var list := func(v): return _yard(v, bid).get("crew", []).filter(func(i): return v.entities.has(int(i)))
+	UHud._btn(hud, w, "ui6a", "AnvilCrew", func(v):
+		var n: int = list.call(v).size()
+		var r := {"text": "Pad robots\n%d of %d" % [n, SimWorld.AnvilPad13.CREW.size()], "tip": "Selects the two fuel robots and the four Repair Mites. By themselves they fuel and repair vehicles on and beside the apron. A lost one is built again for %s." % HT.cost_text_long(SimWorld.AnvilPad13.rule().crew_cost)}
+		if n == 0:
+			r.why = "All its robots are lost: new ones are being built."
+		return r, func(): hud.mv.select_ids(list.call(hud._world())), "", "E")
 
 
 static func _hangar_card(hud, w, bid: int) -> void:
@@ -133,9 +148,19 @@ static func add_units(hud, ids: Array) -> void:
 	var ships := mine(w, ids, pf, "anvil13").map(func(e): return int(e.id))
 	if not ships.is_empty():
 		_ship_units(hud, w, pf, ships)
+	var crew := mine(w, ids, pf, "pad13")
+	if not crew.is_empty():
+		_crew_units(hud, w, crew)
 	var juggs := mine(w, ids, pf, "jugg13").map(func(e): return int(e.id))
 	if not juggs.is_empty():
 		_jugg_units(hud, w, pf, juggs)
+
+
+static func _crew_units(hud, w, crew: Array) -> void:
+	var bots := crew.filter(func(e): return e.def == SimWorld.AnvilPad13.ROBOT).map(func(e): return int(e.id))
+	if not bots.is_empty():
+		_arm(hud, w, "AnvilRefuel", "V", "anvil_refuel", _cmd(hud, "anvil_refuel", {"unit_ids": bots}), func(_v): return {"text": "Refuel\na vehicle", "tip": "Click one of your vehicles, or an Anvil that landed away from its pad. The fuel comes out of your stock.\nA right click on the vehicle does the same."})
+	UHud._btn(hud, w, "ui6a", "AnvilCrewHome", func(_v): return {"text": "Back to\nthe facility", "tip": "They wait before the apron and work there by themselves.", "cmd": _cmd(hud, "anvil_crew_home", {"unit_ids": crew.map(func(e): return int(e.id))})}, null, "", "B")
 
 
 static func _ship_units(hud, w, pf: int, ids: Array) -> void:
@@ -291,6 +316,9 @@ static func click(g, p: Vector2) -> void:
 			cmd.merge(_place(mv, w, pf, p))
 		"anvil_land":
 			cmd.target = p
+		"anvil_refuel":
+			var car = mv.entity_at(p, true)
+			cmd.target_id = int(car.id) if car != null else -1
 	var why := String(w.preview_command(cmd))
 	if why != "":
 		g.flash(why)
@@ -308,7 +336,13 @@ static func smart(mv, w, pf: int, t, units: Array) -> bool:
 		return false
 	var ships := mine(w, units, pf, "anvil13")
 	var cmds := []
-	if t.kind == "unit":
+	var crew := mine(w, units, pf, "pad13")
+	if t.kind == "unit" and not crew.is_empty() and crew.size() == units.size() and not units.has(int(t.id)):
+		var kinds := [[], []]
+		for e in crew:
+			kinds[0 if e.def == SimWorld.AnvilPad13.ROBOT else 1].append(int(e.id))
+		cmds = [{"type": "anvil_refuel", "unit_ids": kinds[0], "target_id": int(t.id)}, {"type": "repair", "unit_ids": kinds[1], "target_id": int(t.id)}]
+	elif t.kind == "unit":
 		if ships.is_empty() or ships.size() != units.size() or t.has("anvil13") or units.has(int(t.id)):
 			return false
 		cmds = [{"type": "anvil_carry", "unit_ids": units.duplicate(), "target_id": int(t.id)}]
@@ -359,6 +393,8 @@ static func on_event(hud, w, pf: int, ev: Dictionary) -> bool:
 			hud._push_alert("%s is low on fuel and flies home." % who, HT.YELLOW, at)
 		"AnvilOrderFailed":
 			hud._push_alert("%s: %s" % [who, String(ev.reason)], HT.YELLOW, at)
+		"AnvilRepaired":
+			hud._push_alert("%s is repaired." % who, HT.GREEN, at)
 		"JuggRepaired":
 			hud._push_alert("Juggernaut repaired and rearmed.", HT.GREEN, at)
 		"JuggHangarLost":

@@ -1,6 +1,6 @@
 extends "res://tests/test_base.gd"
 ## G13 slice 8 ANV-01 to ANV-03 (sim/systems/anvil13.gd): the Drop Facility and its two ships, flight, weapons, service, carry and drop,
-## recovery, the apron; saves in the middle of everything; Modern Human only; nothing without the rule.
+## recovery, the apron, the pad services (ANV-04); saves in the middle of everything; Modern Human only; nothing without the rule.
 
 const SaveSystem = preload("res://sim/save_system.gd")
 const Strike13 = preload("res://sim/systems/strike13.gd")
@@ -561,3 +561,175 @@ func test_no_loaded_transport_on_the_hook() -> void:
 	var man := w.spawn_unit("rifleman", 0, Vector2(21.5, 44.5))
 	check(SimWorld.Transport.load_now(w, w.entities[apc], w.entities[man]), "he boards")
 	check(_do(w, "anvil_carry", {"unit_ids": [int(g[2].id)], "target_id": apc}).contains("Unload it first"), "its men would not be counted")
+
+
+# ================================================================ ANV-04: Service Gantry, fuel robots, Repair Mites
+const Pad13 = preload("res://sim/systems/anvil_pad13.gd")
+
+
+func test_gantry_repairs_on_the_pad() -> void:
+	var g := _yard()
+	var w: SimWorld = g[0]
+	var e: Dictionary = g[2]
+	var row: Dictionary = w.sys_state.anvil13.yards[int(g[1].id)]
+	w.run_ticks(5)
+	check_eq(row.gan[0][0], "park", "nothing to do")
+	e.hp = 2000.0
+	var s0 := int(w.factions[0].stock.salvage)
+	w.run_ticks(3)
+	check_eq([row.gan[0][0], row.gan[1][0]], ["out", "park"], "only the gantry of the damaged ship rolls")
+	check_eq(Anvil13.ship_text(e), "Service Gantry moves in", "the card says it")
+	check_eq(float(e.hp), 2000.0, "no repair before it is there")
+	_until(w, func(): return float(e.hp) >= 2200.0, 600)
+	check_eq(float(e.hp), 2200.0, "whole again")
+	check_eq(s0 - int(w.factions[0].stock.salvage), 40, "200 hit points cost 40 salvage")
+	w.run_ticks(2)
+	check_eq(row.gan[0][0], "back", "it rolls back")
+	w.run_ticks(170)
+	check_eq(row.gan[0][0], "park", "and parks")
+	# no salvage, then no power
+	e.hp = 1000.0
+	_until(w, func(): return row.gan[0][0] == "work", 300)
+	w.factions[0].stock.salvage = 0
+	w.run_ticks(41)
+	var h := float(e.hp)
+	w.run_ticks(100)
+	check_eq([float(e.hp), Anvil13.ship_text(e)], [h, "Repair waits: no salvage"], "it waits and says so")
+	w.credit(0, {"salvage": 1000}, "test")
+	w.run_ticks(40)
+	check(float(e.hp) > h, "goes on")
+	# taking off breaks it off
+	_do(w, "move", {"unit_ids": [int(e.id)], "target": Vector2(e.pos) + Vector2(0, 14)})
+	w.run_ticks(40)
+	h = float(e.hp)
+	check_eq(row.gan[0][0], "back", "the gantry gives way")
+	w.run_ticks(100)
+	check_eq(float(e.hp), h, "no repair in the air")
+
+
+func test_gantry_needs_power() -> void:
+	var g := _yard()
+	var w: SimWorld = g[0]
+	g[2].hp = 1000.0
+	for x in w.buildings_of(0, "generator"):
+		w.destroy(int(x.id), "test")
+	w.run_ticks(400)
+	check_eq(float(g[2].hp), 1000.0, "no repair without power")
+
+
+func test_pad_crew_comes_with_it() -> void:
+	var g := _yard()
+	var w: SimWorld = g[0]
+	var row: Dictionary = w.sys_state.anvil13.yards[int(g[1].id)]
+	check_eq(row.crew.map(func(i): return w.entities[i].def), Pad13.CREW, "two fuel robots, four Mites")
+	check_eq(int(w.factions[0].pop), 16, "they take no population")
+	for i in row.crew:
+		check(not Rect2(Vector2(AT), Vector2(16, 11)).has_point(w.entities[i].pos), "outside the building")
+	w.run_ticks(50)
+	check_eq(w.sys_state.anvil13.crew.size(), 6, "only once")
+	w.destroy(int(row.crew[3]), "test")
+	var c0 := int(w.factions[0].stock.salvage)   # credits also come in from the headquarters
+	w.run_ticks(500)
+	check_eq(int(row.crew[3]), -1, "a lost Mite takes time")
+	w.run_ticks(150)
+	check(w.entities.has(int(row.crew[3])) and w.entities[int(row.crew[3])].def == Pad13.MITE, "a new Mite")
+	check_eq(c0 - int(w.factions[0].stock.salvage), 60, "paid once")
+	# taken over: the robots stay with their side; a side that is not Modern Human gets none
+	var old: Array = row.crew.duplicate()
+	g[1].owner = 1
+	w.run_ticks(700)
+	check(old.all(func(i): return int(w.entities[i].owner) == 0), "the robots are still ours")
+	check_eq(w.units_of(1).filter(func(e): return e.has("pad13")).size(), 0, "no robots for the other side")
+	check_eq(_do(w, "anvil_crew_home", {"unit_ids": [old[0]]}), Pad13.R_GONE, "no way home into a lost facility")
+
+
+func test_crew_works_by_itself_at_the_apron() -> void:
+	var g := _yard()
+	var w: SimWorld = g[0]
+	var row: Dictionary = w.sys_state.anvil13.yards[int(g[1].id)]
+	var t: Dictionary = w.entities[w.spawn_unit("mbt", 0, Vector2(AT) + Vector2(6.0, 11.7))]
+	t.hp = float(t.max_hp) - 60.0
+	t.fuel = 100.0
+	_until(w, func(): return float(t.hp) >= float(t.max_hp) and float(t.fuel) >= float(Content.unit("mbt").fuel_max) - 0.5, 1500)
+	check_eq(float(t.hp), float(t.max_hp), "repaired")
+	check(float(t.fuel) >= float(Content.unit("mbt").fuel_max) - 0.5, "fuelled: %s" % t.fuel)
+	w.run_ticks(400)
+	for i in 6:
+		var e: Dictionary = w.entities[row.crew[i]]
+		check(Vector2(e.pos).distance_to(Pad13.place(w, row, i)) < 1.5, "robot %d is back at its place: %s" % [i, e.pos])
+	# far away it is left alone, and a robot that the player parked stays there
+	var far: Dictionary = w.entities[w.spawn_unit("mbt", 0, Vector2(AT) + Vector2(6.0, 22.0))]
+	far.fuel = 100.0
+	_do(w, "move", {"unit_ids": [row.crew[0]], "target": Vector2(AT) + Vector2(12.0, 21.0)})
+	w.run_ticks(600)
+	check_eq(String(w.entities[row.crew[0]].order.type), "idle", "it waits where the player put it")
+	check(Vector2(w.entities[row.crew[0]].pos).distance_to(Vector2(AT) + Vector2(12.0, 21.0)) < 1.5, "at that place")
+	check(float(far.fuel) <= 100.0, "nobody drove to the far tank")
+
+
+func test_refuel_order() -> void:
+	var g := _yard()
+	var w: SimWorld = g[0]
+	var row: Dictionary = w.sys_state.anvil13.yards[int(g[1].id)]
+	var bot: Dictionary = w.entities[row.crew[0]]
+	var e: Dictionary = g[2]
+	var u := {"unit_ids": [int(bot.id)]}
+	check_eq(_do(w, "anvil_refuel", {"unit_ids": [row.crew[2]], "target_id": int(e.id)}), Pad13.R_ROBOT, "a Mite carries no fuel")
+	check_eq(_do(w, "anvil_refuel", u.merged({"target_id": int(e.id)})), Pad13.R_PAD, "on its pad")
+	check_eq(_do(w, "anvil_refuel", u.merged({"target_id": int(g[1].id)})), Pad13.R_WHAT, "a building")
+	_do(w, "anvil_land", {"unit_ids": [int(e.id)], "target": Vector2(AT) + Vector2(8, 18)})
+	w.run_ticks(30)
+	e.fuel = 300.0
+	check_eq(_do(w, "anvil_refuel", u.merged({"target_id": int(e.id)})), Pad13.R_AIR, "in the air")
+	_until(w, func(): return e.anvil13.ph == "down", 1500)
+	var stock := int(w.factions[0].stock.fuel)
+	var f0 := float(e.fuel)
+	check_eq(_do(w, "anvil_refuel", u.merged({"target_id": int(e.id)})), "", "landed in the field")
+	check(Pad13.text(w, bot).begins_with("On its way to refuel"), "its card: %s" % Pad13.text(w, bot))
+	_until(w, func(): return not bot.pad13.has("job"), 1500)
+	check(float(e.fuel) >= 499.5, "full: %s" % e.fuel)
+	check(absi(stock - int(w.factions[0].stock.fuel) - ceili(500.0 - f0)) <= 1, "out of the stock, not more")
+	check_eq(_do(w, "anvil_refuel", u.merged({"target_id": int(e.id)})), Pad13.R_FULL, "full")
+	check_eq(_do(w, "anvil_crew_home", u), "", "back")
+	w.run_ticks(500)
+	check(Vector2(bot.pos).distance_to(Pad13.place(w, row, 0)) < 1.5, "at the apron: %s" % bot.pos)
+	# another order ends the job; a save in the middle of one plays on the same
+	e.fuel = 100.0
+	_do(w, "anvil_refuel", u.merged({"target_id": int(e.id)}))
+	w.run_ticks(60)
+	g[3].hp = 1500.0
+	w.run_ticks(60)
+	var z := _again(w)
+	w.run_ticks(300)
+	z.run_ticks(300)
+	check_eq(z.state_hash(), w.state_hash(), "the loaded match is the same")
+	_do(w, "anvil_refuel", u.merged({"target_id": int(e.id)}))
+	_do(w, "move", u.merged({"target": Vector2(bot.pos) + Vector2(3, 0)}))
+	w.run_ticks(20)
+	check(not bot.pad13.has("job"), "the player's order wins")
+	w.factions[1].faction_def = "machine"
+	bot.owner = 1
+	check_eq(w.preview_command({"type": "anvil_refuel", "issuer": 1, "unit_ids": [int(bot.id)], "target_id": int(e.id)}), Strike13.NOT_OURS, "Modern Human only")
+
+
+## After a drop the ship makes room, so that the next click takes the vehicle. An order given meanwhile goes first.
+func test_steps_aside_after_a_drop() -> void:
+	for own in [false, true]:
+		var g := _yard()
+		var w: SimWorld = g[0]
+		var e: Dictionary = g[2]
+		var tank := w.spawn_unit("mbt", 0, Vector2(20.5, 44.5))
+		_do(w, "anvil_carry", {"unit_ids": [int(e.id)], "target_id": tank, "target": Vector2(50.5, 45.5)})
+		check(_until(w, func(): return e.anvil13.ph == "open", 3000), "it sets the tank down")
+		check(_until(w, func(): return e.anvil13.ph == "up"), "and climbs")
+		var at := Vector2(w.entities[tank].pos)
+		if own:
+			_do(w, "move", {"unit_ids": [int(e.id)], "target": Vector2(60.5, 30.5)})
+		w.run_ticks(500)
+		if own:
+			check(Vector2(e.pos).distance_to(Vector2(60.5, 30.5)) < 2.0, "the player's order goes first: %s" % e.pos)
+		else:
+			var d := Vector2(e.pos).distance_to(at)
+			check(d > 4.0 and d < 8.0, "hovers beside it: %s tiles away" % d)
+			check_eq([e.anvil13.ph, String(e.order.type)], ["air", "idle"], "and waits there")
+		check_eq(Vector2(w.entities[tank].pos), at, "the tank stands where it was put")

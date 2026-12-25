@@ -1205,6 +1205,7 @@ func entity_at(p: Vector2, only_actionable: bool = true):
 				continue
 			var r := float(Content.unit(e.def).get("radius", 0.3))
 			var d := ViewUtil.unit_dist(sp, ViewUtil.world_to_screen_h(hm, render_pos(e)), r, zm)
+			if d >= 0.0 and e.has("anvil13") and e.anvil13.ph in ["open", "up"]: d += 1e6   # G13 slice 8: the vehicle it has just set down goes first
 			if d >= 0.0 and d < best_d:
 				best = e
 				best_d = d

@@ -28,7 +28,7 @@ func _give(w: SimWorld, type: String, fid: int, b: int, units: Array) -> String:
 func test_no_other_faction() -> void:
 	var others := _others()
 	check(others.size() == 3, "factions looked at: %s" % [others])
-	check_eq(_orders().size(), 17 + 10 + 11, "orders looked at: %s" % [_orders()])
+	check_eq(_orders().size(), 17 + 12 + 11, "orders looked at: %s" % [_orders()])
 	var w := make_world({"strike13": true, "practice13_s8": true})
 	var foe := w.spawn_unit("mbt", 1, Vector2(60.5, 60.5))
 	var post := w.spawn_building("generator", 1, Vector2i(64, 60), true)
@@ -93,6 +93,6 @@ func test_ai_editor_and_old_save() -> void:
 func test_map_cargo() -> void:
 	var w := SimWorld.new_match(PTest.new()._cfg({}))
 	for f in 2:
-		var id := MapIO13.place_one(w, {"def": "apc", "pos": [20.5 + 6.0 * f, 20.5], "cargo": ["rifleman", "a_ugv_l_picket"]}, f)
+		var id := MapIO13.place_one(w, {"def": "a_apc", "pos": [20.5 + 6.0 * f, 20.5], "cargo": ["rifleman", "a_ugv_l_picket"]}, f)
 		if check(id >= 0, "the carrier of side %d stands" % f):
 			check_eq(w.entities[id].get("cargo", []).map(func(u): return u.def), ["rifleman", "a_ugv_l_picket"] if f == 0 else ["rifleman"], "side %d" % f)

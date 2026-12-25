@@ -364,3 +364,33 @@ func test_selection_ends_our_click() -> void:
 	hud._on_selection_changed()
 	check_eq(mv.g4b.mode, "lay_mine", "the older modes are left alone")
 	_end()
+
+
+## ANV-04: the facility's robots are selected from its card, and show refuel and the way back.
+func test_pad_robot_cards() -> void:
+	var g := _base()
+	var w: SimWorld = g[0]
+	var hud = g[6]
+	h._show(hud, [g[1]])
+	_keys(hud)
+	var r: Dictionary = h._rec(hud, "AnvilCrew")
+	check(r.btn.text.contains("6 of 6"), r.btn.text)
+	r.btn.pressed.emit()
+	var crew: Array = w.sys_state.anvil13.yards[int(g[1].id)].crew
+	check_eq(hud.mv.picked, crew, "all six are selected")
+	var bot: Dictionary = w.entities[crew[0]]
+	var mite: Dictionary = w.entities[crew[2]]
+	h._show(hud, [bot])
+	_keys(hud)
+	r = h._rec(hud, "AnvilRefuel")
+	check(not r.btn.disabled, "refuel is on offer: %s" % r.get("reason", ""))
+	check_eq(hud._order_text(bot), "Ready", "its order line")
+	check_eq(_press(hud, "AnvilCrewHome", [bot]).get("type"), "anvil_crew_home", "back to the facility")
+	h._show(hud, [mite])
+	check(h._rec(hud, "AnvilRefuel").is_empty(), "a Mite has no fuel button")
+	check_eq(_press(hud, "AnvilCrewHome", [mite]).get("type"), "anvil_crew_home", "back to the facility")
+	g[2].hp = 1000.0
+	w.run_ticks(3)
+	h._show(hud, [g[1]])
+	check(h._rec(hud, "AnvilShip_1").btn.text.contains("Service Gantry"), "the gantry stands on the ship's button: %s" % h._rec(hud, "AnvilShip_1").btn.text)
+	_end()

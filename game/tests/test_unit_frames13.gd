@@ -138,6 +138,8 @@ func test_budget() -> void:
 	check_eq(real, ba.cut.bytes, "the count is the truth")
 	for d in [ArtCatalog._imgs, ArtCatalog._sheets]:
 		for key in d:
+			if String(key).contains("/icons/"):
+				continue   # the small build menu picture has the same file name
 			for def in Cut13.DEFS:
 				check(not String(key).get_file().begins_with(def + ".png") and not String(key).get_file().begins_with(def + "@2x") and not String(key).get_file().begins_with(def + "_mask"),
 					"a whole sheet is kept: %s" % key)

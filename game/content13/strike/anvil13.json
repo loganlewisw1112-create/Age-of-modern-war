@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "slice": "G13 slice 8, Anvil Drop Facility and Anvil Dropships (ANV-01 to ANV-03)",
+  "slice": "G13 slice 8, Anvil Drop Facility and Anvil Dropships (ANV-01 to ANV-04)",
   "source": "docs/G13_SCOPE.md ANV-01 to ANV-03; docs/g13/anvil_dropship/HANDOFF.md; every number is a first pass, PROVISIONAL (owner decision 30, 2026-12-14)",
   "note": "Read only by sim/systems/strike13.gd. Timber: Timber12.cost_of adds a quarter of the building's credits while the side uses timber; the ships are units and cost none. `against` names the existing unit or building a number was set against."
  },
@@ -11,6 +11,8 @@
   "anvil_bay": {"name": "Roof bay missile", "class": "at", "damage": 160, "range": 13, "cooldown": 0.3, "accuracy": 0.85, "splash": 0.8, "indirect": true, "guided": true, "against": "a_guided_arty", "provisional": true}
  },
  "units": {
+  "a_anvil_fuel_robot": {"name": "Anvil Fuel Robot", "faction": "human_a", "stage_min": 10, "role": "logistics", "armor": "light", "move_class": "vehicle", "hp": 260, "speed": 2.8, "sight": 5, "weapon": "", "pop": 0, "radius": 0.45, "leaves_wreck": true, "ammo_max": 0, "robotic": true, "strike13": true, "provisional": true, "against": "logistics_truck (hp 300, speed 3.2, sight 7)"},
+  "a_anvil_repair_mite": {"name": "Repair Mite", "faction": "human_a", "stage_min": 10, "role": "logistics", "armor": "light", "move_class": "vehicle", "hp": 90, "speed": 2.6, "sight": 4, "weapon": "", "pop": 0, "radius": 0.25, "leaves_wreck": true, "ammo_max": 0, "can_repair": true, "robotic": true, "strike13": true, "provisional": true, "against": "a_ugv_l_picket (hp 190, speed 4.0) and engineer (hp 60)"},
   "a_anvil_dropship": {
    "name": "Anvil Dropship 1", "faction": "human_a", "stage_min": 10, "role": "air", "armor": "heavy", "move_class": "air_low", "is_air": true,
    "hp": 2200, "speed": 3.4, "sight": 12, "pop": 8, "radius": 0.9, "leaves_wreck": true, "weapon": "anvil_pods", "weapon_salvo": 4, "weapon_salvo_gap": 0.2,
@@ -47,6 +49,7 @@
    "bay": {"missiles": 12, "salvo": 4, "gap_ticks": 6, "move_ticks": 24, "reload_ticks": 400},
    "smoke": {"charges": 3, "reload_ticks": 600, "radius": 3.0, "secs": 12},
    "fuel": {"per_second": 1.0, "loaded_mult": 1.5, "home_frac": 0.2, "reserve_frac": 0.05},
+   "pad_service": {"roll_ticks": 160, "every_ticks": 20, "hp": 40, "fuel": 15, "reach": 1.0, "tries": 20, "crew_ticks": 600, "crew_cost": {"credits": 150, "salvage": 60}, "against": "repair (hp_per_second 25, the same salvage), a_ugv_l_picket's price for a robot"},
    "service": {"every_ticks": 20, "fuel": 15, "ammo": 2, "missile_every": 3, "missile_ammo": 5},
    "damage": {"light": 0.7, "damaged": 0.45, "critical": 0.2},
    "carry": {

@@ -25,6 +25,7 @@ const Raids13 = preload("res://sim/systems/raids13.gd")   # G13 raids on links (
 const Strike13 = preload("res://sim/systems/strike13.gd")   # G13 slice 8 data and match rule (off unless cfg.strike13)
 const Practice13S8 = preload("res://sim/systems/practice13_s8.gd")   # G13 slice 8
 const Anvil13 = preload("res://sim/systems/anvil13.gd")   # G13 slice 8 Anvil Drop Facility, dropships, carry and drop
+const AnvilPad13 = preload("res://sim/systems/anvil_pad13.gd")   # G13 slice 8 pad services: gantries, robots
 const Jugg13 = preload("res://sim/systems/jugg13.gd")   # G13 slice 8 Juggernaut, Juggernaut R&D Hangar
 const Ugv13 = preload("res://sim/systems/ugv13.gd")   # G13 slice 8 UGV Works, drones, control link
 const Production = preload("res://sim/systems/production.gd")
@@ -246,6 +247,7 @@ const COMMANDS := {
 	"ugv_queue": Ugv13, "ugv_cancel": Ugv13, "ugv_target": Ugv13, "ugv_level": Ugv13, "ugv_cancel_level": Ugv13, "ugv_pause": Ugv13,   # G13 slice 8 UGV Works
 	"anvil_carry": Anvil13, "anvil_drop": Anvil13, "anvil_home": Anvil13, "anvil_land": Anvil13, "anvil_smoke": Anvil13, "anvil_lights": Anvil13, "anvil_bay": Anvil13,   # G13 slice 8 dropships
 	"anvil_order": Anvil13, "anvil_cancel": Anvil13, "anvil_park": Anvil13,   # G13 slice 8 Drop Facility
+	"anvil_refuel": AnvilPad13, "anvil_crew_home": AnvilPad13,   # G13 slice 8 its fuel robots and Repair Mites
 	"jugg_build": Jugg13, "jugg_cancel": Jugg13, "jugg_out": Jugg13, "jugg_repair": Jugg13, "jugg_stomp": Jugg13, "jugg_smoke": Jugg13,   # G13 slice 8 Juggernaut
 	"jugg_brace": Jugg13, "jugg_crouch": Jugg13, "jugg_hatch": Jugg13, "jugg_launchers": Jugg13, "jugg_pods": Jugg13,
 	"ugv_home": Ugv13, "ugv_hold": Ugv13, "ugv_brace": Ugv13,   # G13 slice 8 drones

@@ -30,6 +30,7 @@ const YARD := "a_anvil_drop_facility"
 const SHIPS := ["a_anvil_dropship", "a_anvil_dropship_2"]
 const GROUND := ["pad", "down"]
 const LOW := ["over", "clamp", "lower", "open"]
+const ASIDE := 6.0             # tiles it flies back after it has set a load down
 const Q := 1.0 / 1024.0
 const NEAR := 0.3            # tiles from its goal at which the ship starts to descend; it drifts the rest
 const SCAN := 4              # ticks between two looks of a gun for a target
@@ -254,6 +255,7 @@ static func begin(w: SimWorld) -> void:
 			st.ids.erase(id)
 		else:
 			_ship_step(w, st, e)
+	SimWorld.AnvilPad13.begin(w, st)   # ANV-04: gantries, fuel robots, Repair Mites
 
 
 static func _gate(w: SimWorld, row: Dictionary, team: int) -> void:
@@ -696,6 +698,9 @@ static func _phase_done(w: SimWorld, e: Dictionary, a: Dictionary) -> void:
 			a.erase("job")
 			if j.has("then"):
 				a.job = j.then
+			elif not a.has("nx"):   # makes room: a click on the unloaded vehicle must not hit the ship over it
+				var aside := Vector2(e.pos) - Vector2.from_angle(float(e.facing)) * ASIDE
+				a.nx = {"type": "move", "target": aside.clamp(Vector2(2, 2), Vector2(w.map.w - 2, w.map.h - 2)).snapped(Vector2(Q, Q))}
 			_phase(a, "up", int(rule().up_ticks))
 
 
@@ -1164,6 +1169,8 @@ static func ship_text(e: Dictionary) -> String:
 	var a: Dictionary = e[KEY]
 	if a.has("msg"):
 		return String(a.msg)
+	if a.has("gan") and a.ph == "pad":
+		return SimWorld.AnvilPad13.GANTRY[int(a.gan)]
 	if a.ph == "air" and a.has("job"):
 		return {"home": "Flying home", "land": "Flying to a landing place", "pick": "Flying to pick up a vehicle", "drop": "Carrying a load"}[a.job.t]
 	if a.ph == "air" and bool(e.get("moving", false)):
@@ -1186,7 +1193,7 @@ static func yard_info(w: SimWorld, b: Dictionary) -> Dictionary:
 			s.progress = 1.0 - float(o.left) / maxf(1.0, float(o.total))
 			s.text = why if why != "" else (W_POP if int(o.left) == 0 else "Being built")
 		ships.append(s)
-	return {"ships": ships, "apron": row.apron.duplicate(), "status": why}
+	return {"ships": ships, "apron": row.apron.duplicate(), "status": why, "crew": row.get("crew", []).duplicate()}
 
 
 static func _night(w: SimWorld) -> bool:

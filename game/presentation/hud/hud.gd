@@ -820,6 +820,7 @@ func _def_name(e: Dictionary) -> String:
 
 
 func _order_text(e: Dictionary) -> String:
+	if e.has("pad13"): return SimWorld.AnvilPad13.text(_world(), e)   # G13 slice 8: fuel robots, Repair Mites
 	var o: Dictionary = e.get("order", {"type": "idle"})
 	match String(o.get("type", "idle")):
 		"idle": return "Idle"
