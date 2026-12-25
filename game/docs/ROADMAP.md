@@ -242,6 +242,8 @@ Survivors → Industrial Revival), Stages 11–13 (Synthetic → Distributed →
 bands **moved to G10** (owner 2026-11-23); G14 covers **other factions'** 1–6 and 11–13 only. UNDERSTRIKE's 13-stage
 unlock bands (early shelters, mechanized bunkers, advanced boring later). Owner addition, 2026-12-10: 14 new Machine units (Harrower, Warbeast, Drillfang, Grinder, Borer, Rift, Relay, Jammer, Skitters, Wasps, Shrike, Mantis, Pavise, Mantlet); art approved, no data or code. Owner addition, 2026-12-24: Blackline, an elite Human A robot force with its own building, vehicles and dropship, built first in G14; art approved except the building, no data or code. [Scope](G14_SCOPE.md).
 
+Owner addition, 2026-12-25: the war frigate, one Human A flagship per player for the last age. Its ground version is built last in G14 (slices F1 to F5), boarding after G16 and space in G19. Design and numbers approved, no sprites, data or code. [Plan](g14/war_frigate/PLAN.md).
+
 ## G15 "Inheritance" — the 13-chapter campaign (`CAMPAIGN_VISION.md` Part 1)
 
 **Expanded design integration:** WAR THEATRE foundations, WORLD ARCHIVE and causal objectives. See [expanded delivery](EXPANDED_GAMEPLAY_DELIVERY_PLAN.md); original frozen gates remain protected.
@@ -271,6 +273,8 @@ and advanced VFX (same outcome at any VFX level); programmable hybrid-material t
 blueprints); advanced vehicle variants; region-scale underground command; large-scale profiling and hardening;
 **underground survivor view** (follow one person through the bunkers and tunnels; owner decision 1, underground only).
 Tests DES-01..02, PER-01, PERF-01 at scale.
+
+Owner addition, 2026-12-25: boarding the war frigate, deck by deck, is built right after the rest of G16 (slice F6), because it grows out of the bunker floors. [Plan](g14/war_frigate/PLAN.md).
 
 ## G17 "Living World" — after the campaign (`CAMPAIGN_VISION.md` Part 1 + vision mockup 01)
 
@@ -331,6 +335,8 @@ endless crisis.
 - **The Blight (owner 2026-12-22):** a NEW late-game faction, an alien fungus-and-bug ecosystem woken from deep
   underground. 42 units; unit art imported (structures and the Turned are not in the package), no data or code. It is not one of
   the arrivals and has no ship roster; it wakes after the arrival war. Playable in Skirmish only. [G19 scope](G19_SCOPE.md).
+- **War frigate in space (owner 2026-12-25):** the Human A flagship, the Heirloom, joins the space battles and the campaign
+  here (slice F7). Its ground version comes in G14 and boarding after G16. [Plan](g14/war_frigate/PLAN.md).
 
 ## G11–G17 integration acceptance rule (completed by G17)
 

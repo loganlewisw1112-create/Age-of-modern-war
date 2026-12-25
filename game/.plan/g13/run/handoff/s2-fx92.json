@@ -1,0 +1,13 @@
+{"agent":"s2-fx92","head":"619fa9497 + uncommitted edits",
+"done":{
+ "B-250":"network_page13.gd clip_reason (REASON_MAX 20, drops 'Waiting: ', ellipsis) used in _row_button; full reason in tip. RED then green in tests/test_hud13s2d.gd. Real-window shot NOT yet read.",
+ "B-253":"bunker_hud.gd floor line uses BunkerStack.bays_text(floor,true). RED/green in test_hud13s2d. part b run printed 'Vehicle spaces 2 / 2' with the Leviathan (b.out).",
+ "B-256":"floor_card13.gd carrier_line no longer appends trip reason (activity line carries it once). RED/green. Controls line check is by text only; carrier-card shot not yet read.",
+ "B-259":"cause: _ship_row set cancel only when state=='assigned'. Now cancel whenever the order exists (Keep 0 leaves goods in transit alone, freight13 _apply_keep). RED/green incl. press -> issued network13_keep amount 0 -> order gone. BUT driver part s printed 'CANCEL ORDER pressed=false' (no button found in the real window at that point): must read s.out/cards lines and shots to see why (maybe order row/state or page not Network).",
+ "B-257":"cause: portal_view13.gd _through() ordered a unit box vs gate post by least-overlap axis (x) so the hull at (7.3,2.6) was 'behind' the post. Added _post_inside(): small post wholly inside hull box is placed by hull lateral axis. Render only, no sim. RED/green test_b257 in test_hud13s2d. After-fix part b shot NOT yet read."},
+"edited_files":["presentation/hud/network_page13.gd","presentation/hud/bunker_hud.gd","presentation/hud/floor_card13.gd","presentation/view/portal_view13.gd","tests/test_hud13s2d.gd (new)"],
+"parse":"all edited files load; test_hud13s2d 5/5 pass (TESTS OK)",
+"not_done":["fx92-tests.log (the 9 suites)","fx92-hash5.log","read shots","BUGS.md FIXED marks","post done B-259","delete scratch copy after reparse check"],
+"runs_in_flight":"none; parts b and s finished (EXIT 0). Outputs RUN/tmp/fx92/b.out, s.out; shots RUN/evidence/s2/fx92-shots/ (driver RUN/tmp/fx92/fx92.gd, go.sh)",
+"scratch_to_delete":"C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx92 (do reparse-point check first)",
+"next_step":"read s.out CARD lines and shots; resolve B-259 pressed=false; then run the 9 suites and hash5, mark BUGS.md, post done"}

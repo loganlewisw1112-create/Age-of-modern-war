@@ -1,0 +1,51 @@
+{
+ "from": "s8-fin1",
+ "tree": "G13_Dev/wt8/game (branch g13-s8, HEAD 30cb13d48, nothing committed by me)",
+ "read_first": "tmp/s8-fin1/w.sh XX 1 8 prints the tail of every chain; evidence logs in evidence/s8/fin1/<label>.log",
+ "done": [
+  "first-run step in PLAY_G13_S8.bat, tools/first_run/*.cfg and tests/test_first_run13.gd copied from wt3; class list is the same, no regeneration",
+  "ANV-04 written: sim/systems/anvil_pad13.gd (gantry repair, 2 fuel robots, 4 Repair Mites, orders anvil_refuel and anvil_crew_home, cards, tests)",
+  "fixed: Return to its pad promised repair but nothing repaired",
+  "fixed after the 1280x720 play: the ship hovered over the unloaded vehicle and took the click (anvil13.gd ASIDE, match_view.gd entity_at, test_steps_aside_after_a_drop)",
+  "corrected never-run tests: test_fct13s8 (a_apc, 40 orders), test_unit_frames13 (icons are not unit sheets)",
+  "ANV-R1 drafts rendered and looked at, OWNER_REVIEW.md row written, NOT in the game",
+  "BUGS.md row"
+ ],
+ "chains": {
+  "chain1": "4 mutants (mut2.out), t7 t8 u1 u2 u3",
+  "chain3": "after chain1: hash5, 10k (v4), t5 anvil13+juggernaut13, t6, u4..u11, x1, x2",
+  "chain4": "15 pad mutants (mut3.out)",
+  "chain7": "v2b test_unit_frames13",
+  "chain2": "play 1920x1080",
+  "chain9": "play 1280x720 again on the final files",
+  "chain10": "close-ups (evidence/s8/fin1/close_1280x720)",
+  "chain8": "the real .bat, then the .bat in a fresh copy without .godot",
+  "chain11": "play in the scratch copy without the 12 big PNG sheets (item 5 proof)",
+  "regen": "works and hangar; ends ALL DONE in evidence/s8/fin1/regen.log",
+  "chain12": "slice tests again on the final files (z1, z2)"
+ },
+ "left": [
+  "read the chains, look at the 1920 pictures, the second 1280 set (p08 Juggernaut card, p09 braced) and the close-ups",
+  "hash5 5/5 and 10k must be from after the last edit of the tree (match_view.gd, anvil13.gd 2026-12-25 20:28 UTC); a mutant 'aside' for test_steps_aside_after_a_drop",
+  "IMPORT_REPORT.md section 3: m_breaker, h_picket, h_skyward, h_breaker 73/73 byte identical, m_picket and m_skyward 73/73, l_breaker 61/61; add works and hangar when regen.log says ALL DONE",
+  "then delete tmp/s8-imp1/regen, tmp/s8-ugv2, tmp/s8-ugv3, tmp/s8-mem1 (checked with PowerShell: no links or junctions in any) and tmp/s8-fin1/fresh; copy regen/tools/art/g13_anvil_stages.gd to tmp/s8-fin1 first",
+  "touch tmp/s8-fin1/q.stop to end the status loop"
+ ],
+ "never": "the two private model files (g13_anvil_dropship_model.gd, g13_juggernaut_model.gd) never go into the tree or a commit",
+ "results": [
+  "four open mutants KILLED (mut2.out)",
+  "v3 25/0, u9 16/0, v2b test_unit_frames13 6/0, a1c test_anvil13 29/0 (before test_steps_aside_after_a_drop existed), a2 test_strike_hud13 12/0, v1b test_fct13s8 4/0, t7 7/0, t8 2/0, u1 19/0",
+  "play 1280x720 run 1: 1 fault (JuggBrace not reachable), fixed after it; pictures in evidence/s8/fin1/play_1280x720 are OVERWRITTEN by chain9, sheets of run 1: play720_a/b/c.jpg"
+ ],
+ "not_run_yet": [
+  "test_steps_aside_after_a_drop",
+  "hash5, 10k",
+  "1920x1080 play",
+  "close-ups (first driver run timed out; look3.gd repaired, chain10)",
+  "real .bat start and fresh start",
+  "play without the PNG sheets",
+  "15 pad mutants",
+  "u2 onward"
+ ],
+ "if_chains_died": "nohup jobs of this session; if a chain?.out has no END line and no process, start the same chain?.sh again"
+}

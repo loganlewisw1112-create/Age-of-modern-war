@@ -35,7 +35,7 @@ The Deadline and Sightline are one unit: bought, selected and ordered together. 
 | Who rides | Blackline only, in all four vehicles. This replaces the 2026-12-22 answer that the Mastodon carries ordinary troops and supplies |
 | Names | Deadline, Sightline, Nightline and Lifeline are final. The existing medical helicopter called Lifeline (`a_lifeline`) gets a new name |
 | Who uses them | The player and computer players on Human A. No other faction |
-| Space frigate | Saved here, planned later. It is not part of the G14 build |
+| Space frigate | Planned since 2026-12-25 on [its own page](../war_frigate/PLAN.md): the ground version comes last in G14 |
 
 "EMP and hacking hurt them" was offered as a balance rule and not picked, so there is no special weakness to either.
 
@@ -69,7 +69,7 @@ The folders keep the names they have on the owner's PC, because the scripts find
 | `blackline_study/out/designs/` | Design sheets |
 | `blackline_study/final/locations/`, `final/stills/` | Mission location pictures, the army picture and the line-up |
 | `atlas_blackline_trailer/` | The truck and trailer: models, clearance check, eight design sheets in `out/designs/` |
-| `war_frigate_study/` | The space frigate: models, notes, pictures 1 to 63, copied on 2026-12-24 while it was still being worked on. Its four films are with the videos |
+| `war_frigate_study/` | The space frigate: models, notes, pictures 1 to 63, copied on 2026-12-24 while it was still being worked on, so out of date. Its four films are with the videos |
 | `blackline_army/`, `blackline_lineup/` | Scripts for the two big stills |
 | `art_upgrade_preview/`, `desert_vehicle_study/` | Only the older vehicle models the frigate loads |
 

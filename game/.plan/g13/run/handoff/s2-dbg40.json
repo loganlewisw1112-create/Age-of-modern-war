@@ -1,0 +1,16 @@
+{
+ "done": [
+  "MUB: new test test_carrier_route13::test_dbg40_a_passenger_is_set_down_off_its_old_pose_and_clear_of_every_hull (B1 cleared to carrier+IFV, IFV old pose = first run of bays, carrier stands on it with a move order away so B-298 _drives_off counts it clear; the bay the IFV keeps is the last). PASS on HEAD code in scratch; MUTANT MUB KILLED (1 fails) - RUN/evidence/s2/dbg40-mutants.log.",
+  "Mc3: new test test_carrier_route13::test_dbg40_a_hull_moved_onto_the_bay_a_carrier_drives_to_is_never_driven_onto (real sequence: _held_in_lane, Atlas player-moved to bay 0, trip runs; when the carrier is on the hall with its PARK_KEY trip order to its bay, the Atlas is player-moved onto that target and stands there; checks pose gap >= 0 every tick (_pose_gap, B-238), end gap >= 0, ended off the taken bay or waits with Atlas named). PASS on HEAD code; MUTANT Mc3 SURVIVED (1 pass).",
+  "Finding (fixed code, artificial state, reachability NOT VERIFIED): with the IFV's old pose on its KEPT bay and the carrier standing there with a move order away, _unboard sets the IFV down on the carrier (gap -1.000), because _spot_clear treats a hull driving off as clear (B-298) for an instant set-down. Not a proven real sequence (a carrier unboards after arriving, without an order); no sim change made."
+ ],
+ "left": [
+  "Mc3 survives: likely _way_spoiled (trips13.gd, same condition line ~3408) already catches a hull that has come to STAND on the target (the given way ends in it), so _park_blocked only adds the window while the hull is still driving to the spot (or an empty path). Next: read _way_spoiled; either build the case where the hull drives toward the bay and the carrier would reach it first under the mutant, or prove redundancy for the standing case (file:line + probe) and say so; do not delete the re-check.",
+  "dbg40-mutants.log RESTORE lines say FAILED because r.sh compares scratch to the worktree trips13.gd; check whether the worktree trips13.gd differs from HEAD (git status) and cmp scratch vs git show HEAD:game/sim/systems/trips13.gd; fix the check in r.sh and rerun mut.",
+  "dbg40-tests.log not run yet: bash RUN/tmp/s2-dbg40/r.sh full",
+  "Delete scratch C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg40 after reparse-point check (it is imported; reuse it first)."
+ ],
+ "files_touched": ["tests/test_carrier_route13.gd", ".plan/g13/run/tmp/s2-dbg40/r.sh"],
+ "evidence": ["RUN/evidence/s2/dbg40-mutants.log", "RUN/tmp/s2-dbg40/probe.out (older run)"],
+ "next_step": "cd game; sed -n \"$(grep -n '^static func _way_spoiled' sim/systems/trips13.gd | cut -d: -f1),+20p\" sim/systems/trips13.gd; then extend the Mc3 test or prove redundancy; then bash .plan/g13/run/tmp/s2-dbg40/r.sh mut && bash .plan/g13/run/tmp/s2-dbg40/r.sh full"
+}

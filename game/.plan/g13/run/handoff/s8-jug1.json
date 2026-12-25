@@ -1,0 +1,61 @@
+{
+ "agent": "s8-jug1",
+ "state": "handed off at the call line; successor s8-ugv3; no run of mine is going",
+ "done": [
+  "Anvil: all four surviving mutants KILLED by new checks (evidence/s8/jug1/mutants1.log, mutants2.log)",
+  "JUG-00: Machine unit shown as Behemoth, sheet labels M-11 BEHEMOTH, docs/g12 updated, ids unchanged",
+  "JUG-01 to JUG-03 simulation, data, tiers, repair, Anvil carry, view hooks",
+  "test_anvil13 24/24 + test_juggernaut13 32/32 = 56 pass on the clean copy (first line of mutants2.log)",
+  "mutants: 50 Juggernaut ones, all KILLED except 'index not told of the return' (see left)",
+  "window pictures taken and looked at: evidence/s8/jug1/shots (45 files)",
+  "contract.jug_hud and s8.hook posted; both scratch copies (s8-anv1/mut, s8-jug1/mut) deleted after a link check"
+ ],
+ "left": [
+  "NOT RUN since the last edit: tests/test_juggernaut13.gd test_repair_and_rearm got a check that the unit is back in ascending id order; run the file, then the mutant 'index not' must be KILLED",
+  "full runs: test_juggernaut13,test_anvil13,test_ugv13,test_strike_art13,test_catalog12 and every test_transport*, test_squad*, test_combat* file (combat.gd 928, squad_ai.gd, transport.gd were touched)",
+  "hash5 5/5 and the 10k check on the final files: NOT RUN by me at all; JUG-00 changed shown names, so the G13-off hash must be recorded",
+  "picture 26_tier3 does not clearly show the tier 3 building (taken 0.6 s after the tier changed): take it again after a few seconds, also a night picture",
+  "no picture of the reactive tile frame (era), the close-in gun frame, or a Juggernaut wreck",
+  "command cards (later helper, contract.jug_hud); follow-ups in BUGS.md not written"
+ ],
+ "files_touched": [
+  "content13/strike/juggernaut13.json (new)",
+  "sim/systems/jugg13.gd (new)",
+  "tests/test_juggernaut13.gd (new)",
+  "sim/systems/anvil13.gd",
+  "sim/systems/strike13.gd",
+  "sim/systems/strike13_snap.gd",
+  "sim/world.gd",
+  "sim/systems/economy.gd",
+  "sim/systems/production.gd",
+  "sim/systems/pace71.gd",
+  "sim/systems/transport.gd",
+  "sim/systems/g6_hooks.gd",
+  "sim/systems/combat.gd (line 928)",
+  "sim/systems/squad_ai.gd (kite)",
+  "presentation/view/strike13_view.gd",
+  "presentation/view/entity_layer.gd",
+  "presentation/view/fx_layer.gd",
+  "presentation/art/composite13.gd",
+  "presentation/hud/hud.gd (Motor Pool list)",
+  "tests/test_anvil13.gd",
+  "content/g12/defs_g12_catalog.json",
+  "tools/art/g12_catalog.gd",
+  "tools/art/g12_catalog_models.gd",
+  "docs/g12 (7 files, name only)"
+ ],
+ "evidence": [
+  "evidence/s8/jug1/t1.log to t4.log",
+  "evidence/s8/jug1/mutants1.log",
+  "evidence/s8/jug1/shots/*.png"
+ ],
+ "runs_going": "none; logs: tmp/s8-jug1/look.out, look2.out",
+ "next_step": "cd RUN/tmp/s8-jug1 && py -3.13 mut.py mutants3.log 'index not'   (runs both test files on a fresh copy first; afterwards: py -3.13 mut.py x.log clean)",
+ "names": {
+  "sim": "SimWorld.Jugg13 (sim/systems/jugg13.gd), sys_state.jugg13, e.jugg13",
+  "ids": "a_juggernaut, a_juggernaut_hangar, jugg_t1 to jugg_t3",
+  "cfg": "practice13_s8 lifts the Last Protocol and research limits for a practice match",
+  "orders": "see board fact contract.jug_hud",
+  "anvil": "Anvil13.step_guns(w,e,a,guns), Anvil13.bay_step(w,e,a,r,wid,may)"
+ }
+}

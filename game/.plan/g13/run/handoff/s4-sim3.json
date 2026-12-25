@@ -1,0 +1,85 @@
+{
+ "from": "s4-sim3",
+ "for": "next slice 4 simulation helper",
+ "task": "RUN/BRIEF_COMMON.md, slice 4 in docs/G13_SCOPE.md; DEF-05, DEF-06, PLAY-04 and close-out",
+ "wt4": "I changed NOTHING in wt4. It holds no half work of mine.",
+ "scratch_copy": "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/s4-sim3/devgame (sim, tests and presentation copied from wt4 at 09:44; keep it, all new code lives only there)",
+ "done": [
+  "s4-sim2's regression: the 10k check and all test files rc 0, evidence/s4/sim2/reg_final.log; test_attacks13 with test_the_reports_name_the_place passes; answered s4-view2 on s4.train_event_place",
+  "s4-sim2's 47 mutants: 44 killed, 8 and 24 survived, 46 did not apply; evidence/s4/sim2/mutants.log",
+  "test_trips13: slow, not stuck (88/88, 1064 s in the regression)",
+  "DEF-05, DEF-06, PLAY-04 and track start: code and tests written, in the scratch copy only"
+ ],
+ "files_that_differ_from_wt4": {
+  "new sim": [
+   "sim/systems/borer_parts13.gd (DEF-05)",
+   "sim/systems/signature13.gd (DEF-06)",
+   "sim/systems/practice13_s4.gd (PLAY-04)"
+  ],
+  "hooks sim": {
+   "world.gd": "COMMANDS borer13_repair and borer13_mode; config key practice13_s4",
+   "network13.gd": "2 preloads, Signature13.tick",
+   "damage.gd": "armour factor and part wear in apply_hit and wound_hit",
+   "status.gd": "can_fire",
+   "morale.gd": "b13mv speed factor",
+   "transport.gd": "can_carry bay_error",
+   "command13.gd": "force vehicles: armour and part wear",
+   "raids13.gd": "_hears: reach per cell",
+   "links13.gd": "three refusals, _job_check pause, _work_tile steps",
+   "fullfloor13.gd": "hurt() instead of hp, twice",
+   "understrike_floor11.gd": "repair wing",
+   "understrike_works11.gd": "gallery refusal",
+   "understrike11.gd": "exit refusals, choice of borer, raid sooner, boring steps, workshop repair, both support loops",
+   "practice13.gd": "setup and tick call practice13_s4",
+   "rail13.gd": "track field start"
+  },
+  "new tests": [
+   "tests/test_borer13.gd",
+   "tests/test_practice13s4.gd"
+  ],
+  "changed tests": {
+   "test_command13.gd": "kills mutants 8 and 24",
+   "test_fct13s4.gd": "the two new orders",
+   "test_save13s4.gd": "test_saves_of_damaged_borers",
+   "test_rail13.gd": "test_a_track_remembers_the_end_it_was_begun_from",
+   "test_trips13.gd": "test_b104 and test_b105 share their four runs, same checks"
+  },
+  "NOT mine, wt4 is newer": [
+   "presentation/**",
+   "tests/test_command_page13.gd",
+   "tests/hud13s4_base.gd"
+  ],
+  "outside the copy, to go into wt4": [
+   "tmp/s4-sim3/SLICE4_PLAY.md",
+   "tmp/s4-sim3/PLAY_G13_S4.bat"
+  ],
+  "warning": "tmp/s4-sim3/{borer_parts13,signature13,practice13_s4,test_borer13,test_practice13s4}.gd, hooks*.py and apply.sh are OLDER than devgame. Do not run apply.sh again; land with land.sh"
+ },
+ "last_results": {
+  "test_borer13": "18 of 22 in evidence/s4/sim3/dev3.log. The four: (a) test_a_broken_leviathan_pauses_its_link, (b) test_a_worn_cutter_or_power_pack_halves_the_boring, (c) test_full_power_wears_the_cutter_and_ends_by_itself: my reading, not proven: the test's Leviathan stood on the workshop floor and was mended while it bored; the test now removes that room. Consequence in the game: a borer working from a workshop floor is mended while it bores, so fast mode costs little there; decide if that is wanted. (d) test_a_damaged_drive_slows_it_on_the_surface: the undamaged Viper had reached its goal before the measurement ended; the test now measures a shorter stretch.",
+  "test_practice13s4": "2 of 4 in dev3.log. No train was offered: a line is served only from the floor its portal is on (Rail13.serves). Portals of Bunkers 2 and 3 now stand on their station floors, column 3. Owner play-through not yet passed once.",
+  "running": "evidence/s4/sim3/dev4.log: test_borer13, test_practice13s4, test_fct13s4, test_save13s4, test_command13, test_rail13 on the scratch copy with those repairs, started 10:34 through slot.sh; needs no call from me. Lines '== <test> rc N' give the results. Read it first."
+ },
+ "state": {
+  "mutant 8": "behaviour read in command13.gd fighters(): only units with FLAG fight, right. Test added (a second vehicle outside the force). Not run against the mutant.",
+  "mutant 24": "behaviour read in command13.gd: an order without FLAG is left alone, right. New test test_a_raid_waits_for_the_players_order_to_end. Not run against the mutant; first see it pass in dev4.log.",
+  "mutant 46": "search text made unique in tmp/s4-sim2/mut_run.py. Not run.",
+  "DEF-05": "code complete, tests see above, own mutants not run",
+  "DEF-06": "code complete, tests see above, own mutants not run",
+  "PLAY-04": "code, bat, play text and test written; play-through not passed; play text not checked against the real keys and buttons",
+  "track start": "field and test written, test not run; s4-view2 was told it comes with DEF-05/06"
+ },
+ "left": [
+  "read dev4.log, repair what fails in the scratch copy",
+  "bash tmp/s4-sim3/m3.sh (runs test_command13, then mutants 8, 24, 46 in tmp/s4-sim2/mutgame; log evidence/s4/sim3/mutants_old3.log). First copy devgame/tests/test_command13.gd into mutgame/tests again if you changed it",
+  "50 mutants for the new code: tmp/s4-sim3/mut_run.py <copy> <log> (made by mk_mut.py; chk.py <copy> lists search texts that no longer match once; it was last run before my later edits). Use a copy, not devgame",
+  "on the scratch copy also: test_links13, test_raids13, test_attacks13, test_network13, test_fullfloor13, test_workshop13, test_trips13, test_practice13s2, test_save13s2, test_hot_state 10k, and the G12 tests of damage, morale, transport, status and understrike",
+  "bash tmp/s4-sim3/land.sh, only when all is green and wt4's sim files have not changed since (compare first); then tell s4-view3 and orch: DEF-05/06 cards (BorerParts13.card, Signature13.card), events Borer13PartBroken, Borer13RepairFirst, Borer13Mode, Borer13Eased, track start, practice ready for the window run",
+  "after landing: hash5 5/5, 10k check, practice hash of slice 2, worst rail tick again (tmp/s4-sim2/perf2.gd, perf2.py; before: 4547 us)",
+  "open need s4.lift_set_down (seq 15438, from s4-view3, looks only, no blocker): vehicles jump from the hatch to a set-down place 1.3 to 2.4 tiles aside, facing the other way. Its proposal: lift13.gd _drive_out sets unit i at hatch cell + Vector2(1.5 + [0,-0.95,0.95][i % 3], 1.6), facing -PI/2, when a free 3 x 3 place exists, then order_path to the same points; move the pure static hatch_cell from presentation/view/rail_surface13.gd into lift13.gd. Not started",
+  "delete tmp/s4-sim2/basegame and, after the three mutants, mutgame: a reparse-point search over both found no link or junction at 09:43"
+ ],
+ "rules": "every Godot run through RUN/tools/slot.sh; tmp/s4-sim3/t.sh <game> <log> <tests> does that per file and must not be put inside another slot.sh",
+ "provisional": "every number of DEF-05, DEF-06 and PLAY-04 is a first guess, marked in the code",
+ "next_command": "cd \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run\"; grep -E \"FAILURE|SCRIPT ERROR|RESULT|== \" evidence/s4/sim3/dev4.log | cut -c1-360"
+}

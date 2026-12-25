@@ -1,0 +1,40 @@
+{
+ "done": [
+  "B-129: full_floor_view13.rooms_bounds no longer merges the approved canvas crop (1760x920 incl. empty margins); bounds now hall+rooms rects only; on 1600x634 content _fit_rooms gives 0.75 (was 0.5). Measured: old 0.5 equalled the approved gif's scale (picture ~740 px vs gif 744 px bbox at 880x460), so the '55%' claim was a comparison artefact; new 0.75 is 1.5x the loop. test_floor_view13 rooms test extended (frame fits content; next 0.25 step would not).",
+  "B-128 view side: full_floor_view13 STANDINS table/clear code removed; show_standins=false flag, skipped(layer) used by _layer_files, ready, prop_items. tests/test_floor_view13.gd: three new tests (test_bay_standins_are_their_own_props, test_no_standin_is_drawn, test_composite_with_standins_is_the_approved_art) with APPROVED_F0 placeholders @RUNNING@ @EMERGENCY@ @SHUTDOWN@ to fill from the sha256 of frame 0 composite after export+verify.",
+  "B-128 exporter: tools/art/g13_fullfloor_sprites.gd: STANDINS table (mb08 IRONCLAD, mb05 BADGER, mb10 LEVI via the generator's own veh()), _standin_scan fingerprints, _frame renders base (no standins) + full, _standin_split writes standin.png layer (standin:true, last prop), zeroes base pieces under translucent vehicle pixels. First export had a bug (zeroing an Array element copy) -> 31 px diff vs kit; fixed (zero list applied to local arrays o0..o4/shadow). Needs a clean re-export + verify."
+ ],
+ "left": [
+  "Wait for bg job (bash RUN/tmp/s2-wp11h/par.sh, started by wp11h): per state export then --verify in dirs RUN/tmp/s2-wp11h/dA (running, shutdown) and dB (emergency); logs RUN/tmp/s2-wp11h/dA-export-*.log dA-verify-*.log dB-*.log; finished marks dA.fin dB.fin. Each verify must print ART2_COMPOSITE workshop hall <state> ... px_differ_from_kit=0 and no ART2_STANDIN_WARN.",
+  "Merge into assets/art/g13_floor_workshop/: copy dirs hall_running, hall_shutdown (from dA), hall_emergency (from dB) over the assets ones; merge manifest: draws.hall.<state> from dA/dB manifest.json (running, shutdown from dA; emergency from dB) into the assets manifest.json (keep rooms and everything else). Then rerun one full 'verify --type=workshop --view=hall' on assets if time (or cite the per-state verify lines) and copy logs to RUN/evidence/s2/wp11h-verify*.log.",
+  "Compute sha256 of frame-0 composite per state (ground + shadow + props incl standin, blend order as in the test's _composite0) and replace the three @...@ placeholders in tests/test_floor_view13.gd; then bash tests/run.sh --only=test_floor_view13,test_hud13,test_orders13s2 > RUN/evidence/s2/wp11h-tests.log.",
+  "Screenshots: RUN/tmp/s2-wp11h/run.sh <name> <only list> (driver shots.gd, saves RUN/evidence/s2/wp11h-<name>.png, prints vp/cr/scale): workshop-hall-four-vehicles, workshop-hall-emergency, workshop-hall-shutdown, workshop-hall-empty, storage-rooms-running, workshop-rooms-four-vehicles. Read each; compare storage rooms with docs/g13/contact/floors/floor_storage_rooms_loop.gif frame 0 (880x460, picture bbox 104,46-848,435) and workshop rooms loop side by side -> RUN/evidence/s2/wp11h-rooms-*.png (PIL available, no numpy). Check no ring hull behind the right shelf in emergency/shutdown, no stand-ins under the four vehicles.",
+  "Post done B-128,B-129; update BUGS.md rows B-128/B-129 only if orch allows (not owned); CONTRACTS A46 text is now obsolete (BAY_STANDINS table replaced by exporter-made standin layer, flag show_standins) - tell orch."
+ ],
+ "files_touched": [
+  "presentation/view/full_floor_view13.gd",
+  "tools/art/g13_fullfloor_sprites.gd",
+  "tests/test_floor_view13.gd",
+  "assets/art/g13_floor_workshop/ (manifest + hall_* currently from the discarded buggy export: MUST be replaced by the merge above)"
+ ],
+ "evidence": [
+  "RUN/evidence/s2/wp11h-storage-rooms-running.png (old 0.5 scale)"
+ ],
+ "next_step": "check dA.fin/dB.fin and verify logs, merge, fill hashes, run tests, take shots",
+ "exporter_bug": "First export: _standin_split zeroed base pieces via 'for o in outs: (o as PackedInt32Array)[i]=0', which edits a copy (GDScript Array element), so translucent vehicle pixels were still blended with the base piece: ~31 px/frame vs kit. Fix: _standin_split returns {img, zero}; _frame zeroes local o0..o4 and shadow, then rebuilds outs.",
+ "background_jobs": {
+  "script": "bash .plan/g13/run/tmp/s2-wp11h/par.sh (already running, do not restart/kill)",
+  "per_state_commands": [
+   "Godot --headless --path . -s tools/art/g13_fullfloor_sprites.gd -- --type=workshop --view=hall --state=<st> --out=<abs RUN/tmp/s2-wp11h/dX>",
+   "same with --verify --state=<st> --out=<dX> --scratch=<abs RUN/tmp/s2-wp11h/scr_<st>>"
+  ],
+  "dirs": {
+   "dA": "running then shutdown (own copy of manifest.json)",
+   "dB": "emergency"
+  },
+  "finished": "export log ends with 'ART2_EXPORT workshop hall <st> ms=...'; verify log ends with 'ART2_COMPOSITE_TOTAL workshop kit_frames_checked=32 px_differ_from_kit=0' (preceded by 'ART2_COMPOSITE workshop hall <st> frames=32 kit_frames_checked=32 px_differ_from_kit=0'); whole job done when dA.fin and dB.fin exist in RUN/tmp/s2-wp11h/. Any ART2_FRAME_DIFF or SCRIPT ERROR or ART2_STANDIN_WARN = fail.",
+  "logs": "RUN/tmp/s2-wp11h/{dA,dB}-export-<st>.log and -verify-<st>.log"
+ },
+ "merge_step": "cp -r dA/hall_running dA/hall_shutdown dB/hall_emergency over assets/art/g13_floor_workshop/ (replace dirs); python: load assets manifest.json, set draws.hall.running/shutdown from dA/manifest.json and draws.hall.emergency from dB/manifest.json, views.hall unchanged, write back with indent 2. Do not touch rooms entries.",
+ "b129_state": "_fit_rooms unchanged (already floors scale to 0.25 steps); rooms_bounds no longer merges the crop. Expect 0.75 on 1600x634 content; test asserts it fits and 1.0 would not."
+}

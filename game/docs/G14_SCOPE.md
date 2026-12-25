@@ -1,6 +1,6 @@
-# G14 "All Thirteen": scope, started with Blackline, the Machine units, the Human A air wing and four Human A vehicles
+# G14 "All Thirteen": scope, started with Blackline, the Machine units, the Human A air wing, four Human A vehicles and the war frigate
 
-**Status:** STARTED 2026-12-10. This is not a full G14 scope. It holds seven things: what the existing documents already assign to G14, a complete plan for the 14 new Machine units the owner approved on 2026-12-10, a complete plan for the Human A air wing (20 aircraft and the Skyforge Aerospace Complex) folded in on 2026-12-11, a plan for three more Human A vehicles (Glaive Mk II, Heavy VTOL, RDT-12) added on 2026-12-22, a plan for the Mastodon, a heavy armed carrier, added the same day, a plan for the Rocket Buggy, a small rocket raider, also added that day, and a plan for Blackline, an elite robot force with its own vehicles and dropship, added on 2026-12-24. The Mastodon is now part of Blackline. The rest of G14 (Stages 1-6 and 11-13 for every faction, the mod SDK, the Forge and XENOGENESIS work) is listed from its sources below and is not yet planned in slices. Nothing is built.
+**Status:** STARTED 2026-12-10. This is not a full G14 scope. It holds eight things: what the existing documents already assign to G14, a complete plan for the 14 new Machine units the owner approved on 2026-12-10, a complete plan for the Human A air wing (20 aircraft and the Skyforge Aerospace Complex) folded in on 2026-12-11, a plan for three more Human A vehicles (Glaive Mk II, Heavy VTOL, RDT-12) added on 2026-12-22, a plan for the Mastodon, a heavy armed carrier, added the same day, a plan for the Rocket Buggy, a small rocket raider, also added that day, a plan for Blackline, an elite robot force with its own vehicles and dropship, added on 2026-12-24, and the ground version of the war frigate, added on 2026-12-25. The Mastodon is now part of Blackline. The rest of G14 (Stages 1-6 and 11-13 for every faction, the mod SDK, the Forge and XENOGENESIS work) is listed from its sources below and is not yet planned in slices. Nothing is built.
 - **Order:** G12 → G13 → G13.1 → G14 (`ROADMAP.md:15`). G14 starts after G13.1 closes.
 - **Machine units:** the owner asked for the Machine unit handoff to be folded into the G14 plan on 2026-12-10 ("fold the g14 machin units (all plans) into g14 scope/plan seamlessly"). Their art is finished and approved ("they are all approved", 2026-12-10 12:01 PT, `g14/machine/RUN_STATUS.md:43-44`). No unit definitions, stats, costs or game code exist.
 - **Human A air wing:** folded in on 2026-12-11. The owner asked whether it belonged in G13; I recommended G14, and the owner said "Yes, fold into G14". The owner approved a concept for all 20 aircraft and the Skyforge before any sprites were made, the last being Zenith v3 (`g14/airwing/HANDOFF.md`, final checks row 2). Every sprite set passed its own checker (32 sprite keys, 0 failures). A draft data file with paper-balance numbers exists in the package; no game code exists.
@@ -8,6 +8,7 @@
 - **Blackline:** added on 2026-12-24 as slices B1 to B5, built first in G14. The owner approved the look of all its units and answered where it fits ([design page](g14/blackline/DESIGN.md)). Its models, clips, sprite sheets and pictures are in the repo. No definition, stats, costs or game code exist.
 - **Mastodon:** added on 2026-12-22, replaced on 2026-12-24 by the longer Blackline Mastodon (slice B3). The owner approved all 25 preview clips and the name ("All approved, Mastodon"). No definition, stats, costs, sprites or game code exist (decisions 18-20 answered the same day).
 - **Rocket Buggy:** added on 2026-12-22 ("addd to g14 like the others"). The owner approved its look, size and preview clips and says they hold the rights. No definition, stats, costs, sprite sheets or game code exist.
+- **War frigate:** added on 2026-12-25 ("Write it in") as slices F1 to F5, built last in G14. The owner approved the design and the whole game plan with its numbers ([plan](g14/war_frigate/PLAN.md)). Boarding follows after G16 and space in G19. No sprites, definitions or game code exist.
 - **What is in the repo:** only the written plans, under `g14/machine/`, `g14/airwing/` and `g14/vehicles/`. The packages themselves (sheets, masks, GIFs, generators, checkers, and the air wing's draft data file) are in the owner's `Downloads\NEW handoffs\` folder (`G14_Machine_Units_Handoff\`, `AoMW_AirWing_M5_final\`) until MCH-00 and AWG-00 import them. The three vehicle packages are zips in the same folder until HAV-00. Two sets are the exception and are already here: the Rocket Buggy's model and preview clips in `g14/vehicles/rocket_buggy/`, and Blackline in `g14/blackline/` (its videos are on the owner's PC only).
 - **What is mine:** the item breakdown, sizes, the grouping into slices and the defaults in the open decisions. None of it has been reviewed.
 
@@ -21,6 +22,7 @@
 - Blackline: [design page, owner decisions and file guide](g14/blackline/DESIGN.md), [every clip](g14/blackline/CLIPS.md), [support group design](g14/blackline/studies/blackline_study/SUPPORT_GROUP.md), [truck and trailer design](g14/blackline/studies/atlas_blackline_trailer/DESIGN.md).
 - First Mastodon, replaced: [design and animation list](g14/vehicles/mastodon/DESIGN.md).
 - Rocket Buggy: [approved design and animation list](g14/vehicles/rocket_buggy/DESIGN.md).
+- War frigate: [approved game plan and build items](g14/war_frigate/PLAN.md).
 
 ## What the sources already assign to G14
 
@@ -37,6 +39,7 @@
 | Three Human A vehicles (owner, 2026-12-22) | An orbiting assault drone, the upgraded VTOL Dropship and an unarmed troop van | `g14/vehicles/`; this document |
 | Blackline (owner, 2026-12-24) | An elite robot squad, a heavy and spotter pair, four vehicles, a dropship and the building that makes them | `g14/blackline/DESIGN.md`; this document |
 | Rocket Buggy (owner, 2026-12-22) | An ATV-sized armoured buggy for Human A with 20 rockets in two roof pods | `g14/vehicles/rocket_buggy/DESIGN.md`; this document |
+| War frigate, ground version (owner, 2026-12-25) | One huge flagship per player for the last age: launches 336 robots, drops vehicles, lands as a forward base | `g14/war_frigate/PLAN.md` |
 
 ## The 14 Machine units
 
@@ -135,7 +138,7 @@ An elite, quiet robot force for Human A, above Special Forces (stage 9) and besi
 
 **What the art still needs.** There is no building design. The robots have 113 sprite sheets at 3x, but the game cannot load many of them as they are: the 92 single-robot sheets would take about 8.2 GB of graphics memory unpacked, and many are wider than the 16,384 pixels a graphics card usually accepts as one picture. The pair, the vehicles, the truck and the dropship have models and videos but no game sprites, and most of their clips were approved from a few directions, not all eight. The 21 group sheets show how a team moves; in the game each robot plays its own part.
 
-**The space frigate** is saved with Blackline (`g14/blackline/studies/war_frigate_study/`) and is not in G14. The owner chose to plan it later.
+**The space frigate** has had its own plan since 2026-12-25: [the war frigate](g14/war_frigate/PLAN.md), slices F1 to F5 at the end of G14. An older copy of its study is saved with Blackline (`g14/blackline/studies/war_frigate_study/`).
 
 ## The Rocket Buggy
 
@@ -160,10 +163,11 @@ These are the owner's standing rules as G13 records them (`G13_SCOPE.md`, "Rules
 9. **The three vehicles are Human A only.** Rules 5 and 6 apply to them. Their approved shapes stay: every art change in HAV-02 is shown to the owner at game size before it replaces anything.
 10. **Blackline is Human A only,** for the player and for computer players. Rules 5 and 6 apply to every unit in it. Only Blackline robots ride in its vehicles. The owner sees every new or changed clip and the building's stills before they go in. Ramps, doors, pods, sentries and mechanics appear only while the game is really using them, never in base art. The rules on the [design page](g14/blackline/DESIGN.md) apply to all of it.
 11. **The Rocket Buggy is Human A only.** Rules 5 and 6 apply to it. Its shape and size stay as approved; the owner sees every new or changed clip before it goes in. The reload soldiers, spare pods and repair welders appear only while the game is really reloading or repairing it, never in its base art.
+12. **Only a player owns the war frigate,** on Human A, one at a time. Computer players never build one; they can only capture one by boarding, once that exists. Rules 5 and 6 apply to it. It carries no name and no team colours. The rules on the [plan page](g14/war_frigate/PLAN.md) apply to all of it.
 
 ## Build items
 
-Fifteen slices: five for Blackline (B1-B5), four for the Machine units (M1-M4), four for the air wing (A1-A4), one for the three Human A vehicles (H1) and one for the Rocket Buggy (H3). Blackline is built first (owner, 2026-12-24). H2, the first Mastodon, is replaced by B3. In the Machine and air wing sets the first slice makes the art loadable and playable as plain units; the rest add the systems the designs need. No slice starts until the owner says so.
+Twenty slices: five for Blackline (B1-B5), four for the Machine units (M1-M4), four for the air wing (A1-A4), one for the three Human A vehicles (H1), one for the Rocket Buggy (H3) and five for the war frigate (F1-F5). Blackline is built first (owner, 2026-12-24). H2, the first Mastodon, is replaced by B3. In the Machine and air wing sets the first slice makes the art loadable and playable as plain units; the rest add the systems the designs need. No slice starts until the owner says so.
 
 ### Slice B1: the Blackline building and sprites the game can use
 
@@ -330,6 +334,22 @@ H2 planned the first, 9 m Mastodon for ordinary troops and supplies. On 2026-12-
 
 **Size:** about 4 one-slice units by the same counting. This is my estimate, not reviewed.
 
+### Slices F1 to F5: the war frigate
+
+Built last in G14, on the owner's choice (2026-12-25). The items, sizes and approved numbers are on the [plan page](g14/war_frigate/PLAN.md).
+
+| Slice | What can be played after it | Size |
+|---|---|---|
+| F1 | The ship flies over a map, has six parts, can be crippled, repaired and wrecked | about 4.75 |
+| F2 | The 80 rotary guns, the main guns and the shield | about 2.75 |
+| F3 | Launch wave, Anvil and infantry drops | about 3.25 |
+| F4 | Landing, the great ramp, forward base, supply ships | about 3.75 |
+| F5 | Orbital strike, tractor beam, price and building steps, small maps, computer players that can fight it | about 4 |
+
+**Needs first:** Stage 13 and its units, which are not scoped yet; the Blackline building and dropship (BLK-04, BLK-15); the Skyforge (AWG-03); the Anvil from G13 (ANV-03); the Heavy VTOL (HAV-06). The approved plan seats 24 soldiers in the Heavy VTOL, which answers the seat part of decision 15.
+
+**Size:** about 18.5 one-slice units, on top of the G14 total given under slice A4. This is my estimate, not reviewed. Its five open questions are on the plan page.
+
 ## Loose ends from the package's own reviews (MCH-04)
 
 All 14 passed both checkers in the final run. The independent reviewer's first pass gave 13 "accept with notes" and one reject (Mantlet, for blank team masks, since fixed). After the fix pass the second reviewer found 26 fixed, 3 partly fixed, 1 not fixed and no regressions. A second round of fixes on four units was then checked by the orchestrating agent only, not by a separate reviewer (`g14/machine/RUN_STATUS.md`).
@@ -405,4 +425,4 @@ The final independent review (`g14/airwing/FINAL_REVIEW_M5.md`) passed every art
 
 Stages 1-6 and 11-13 for each faction, the UNDERSTRIKE stage bands, the maglev gate move, modular tech and retrofit for the other factions, the mod SDK and content pipeline, the remaining Forge engines and the XENOGENESIS capabilities. They are G14 by the sources above and need their own scoping pass before G14 starts.
 
-[Development roadmap](ROADMAP.md) · [G13 scope](G13_SCOPE.md) · [G13.1 scope](G13_1_SCOPE.md) · [Machine units package index](g14/machine/HANDOFF.md) · [Air wing package index](g14/airwing/HANDOFF.md) · [Heavy VTOL notes](g14/vehicles/heavy_vtol/README.md) · [Blackline design](g14/blackline/DESIGN.md) · [Rocket Buggy design](g14/vehicles/rocket_buggy/DESIGN.md)
+[Development roadmap](ROADMAP.md) · [G13 scope](G13_SCOPE.md) · [G13.1 scope](G13_1_SCOPE.md) · [Machine units package index](g14/machine/HANDOFF.md) · [Air wing package index](g14/airwing/HANDOFF.md) · [Heavy VTOL notes](g14/vehicles/heavy_vtol/README.md) · [Blackline design](g14/blackline/DESIGN.md) · [Rocket Buggy design](g14/vehicles/rocket_buggy/DESIGN.md) · [War frigate plan](g14/war_frigate/PLAN.md)

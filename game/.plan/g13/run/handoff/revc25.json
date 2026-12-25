@@ -1,0 +1,6 @@
+{"agent":"revc25","task":"S2 last play review of 33e1fe52e","verdict":"ACCEPT, no blocking finding","file":"RUN/reviews/s2/S2-last-play-review.md",
+"next_steps":["Build a scratch copy (git archive 33e1fe52e + .godot, .import files, bin/rts_core.dll as real files); mine is deleted. Change S in tmp/revc25/go25.sh to it.",
+"Run: bash go25.sh 1280x720 v  (part_v in add25b.gd, never run: IFV id 48 on the carrier, Shift+L, send, unload)",
+"Making way: park a vehicle where the carrier really needs the space on a portal floor with a free bay, send another, read the wait and park_why texts (part_w spot 9.5,1.0 does not block)",
+"Ore order: keep 100 ore at Bunker 2 from Bunker 1, print net().orders, check a second trip starts",
+"Fuel during Storage fit-out: print Stock13.surface_pool before and after to confirm the 75 went to the surface pool"]}

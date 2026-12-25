@@ -1,0 +1,15 @@
+{"agent":"s2-fx67","calls_used":65,"tokens_used_est":430000,
+"done":[
+"A52 stage art drawn (fx64 code kept): FFV.stage_sub/stage_art/drawn/_source, ad_pass per type+phase (storage true, workshop false), test_floor_view13 stage tests green.",
+"under_floor_view.gd shown_mode now allows 'rooms' when stage art is drawn; _fit_rooms uses FFV.type_of. NOTE floor_card13 (not mine) keeps the Back Rooms button disabled during upgrade (WAIT_FIT) -> post `need` to orch to enable it when FFV.stage_art(floor,'hall')!='' (not yet posted).",
+"A53 drawing: FFV.deck_frame(v, cargo) reads Trips13.portal_view fields (kneel/rise clips, work = sim pallet_step, goods aboard = goods_travel strapped), FFV.state_pic crops states sheet per frame; under_floor_view._deck13 + _draw_unit uses it both in the normal blit and in the portal ring cut (the carrier at the mouth is ring-cut, that was why first shots showed a bare bed).",
+"tests: test_floor_view13 RESULT pass=19 fail=0 before the last edits (fx67-tests-raw.log); RED run with mutated pallet index: pass=18 fail=1 (fx67-tests-red.log). Tests were edited AFTER those runs (unload kneel cargo cases, state_pic check) -> RERUN needed.",
+"headed shots (real SimWorld + real UnderFloorView, script RUN/tmp/s2-fx67/shots.gd, --part=stage|carrier): evidence/s2/fx67-carrier-load-{kneel,work,rise}-*.png (crops reviewed 2x: kneel low empty deck, pallets 1..3 grow, rise strapped goods, ring cut ok), fx67-storage-{dig,fit}{25,75}-{hall,rooms}-*.png (stage drawn, no G12 scaffold; fit75 rooms shows back rooms). Only dig75-hall and fit75-rooms were looked at full size; the other six stage shots and unload kneel shots NOT reviewed. Carrier shots were taken before the unload-kneel cargo fix (unload kneel not shot)."],
+"left":[
+"rerun test_floor_view13 -> evidence/s2/fx67-tests.log with RESULT + TESTS OK (cmd: godot --headless --path . -s tests/run_tests.gd -- --only=test_floor_view13, or tools/suite.sh)",
+"fx67-verify.log: --stages-verify gave checked=35 no_accepted=29 differ_px=0 (accepted dirs used: tmp/fx64/acc, evidence/s2/art3b/c/f-loops). fx64-verify.log has checked=64 no_accepted=0: find the extra accepted dir (the acc.sh renders under tmp/fx64/acc had few files; look at other evidence/s2/*loops dirs or re-run tmp/fx64/acc.sh for the missing frames) and rerun until no_accepted=0",
+"hash5: bash .plan/g13/run/tools/hash5.sh <game dir> RUN/evidence/s2/fx67-hash5.log -> HASH5 PASS (not run)",
+"post `need` to orch about floor_card13 Back Rooms button; mark B-144 drawing part and B-145 FIXED in BUGS.md last column only if checks pass; post `done B-145`",
+"review remaining screenshots at 2-3x and list defects looked for"],
+"files_touched":["presentation/view/full_floor_view13.gd","presentation/view/under_floor_view.gd","tests/test_floor_view13.gd","(fx64) tools/art/g13_fullfloor_sprites.gd, assets/art/g13_floor_stages/"],
+"running_godot":"none"}

@@ -1,0 +1,24 @@
+{
+ "agent": "dbg54",
+ "task": "B-349, B-350, B-351 combined with fx120 B-352",
+ "done": "finished: all checks run, combined files copied into the worktree, md5 checked",
+ "files": {
+  "sim/systems/trips13.gd": "b543e2616803619d670a59e06b7b18e7",
+  "sim/systems/jam13.gd": "59ac984d0b7755bf21dc6b2a4c0322de",
+  "sim/systems/network13.gd": "0730afb4acf8321a5070d186938f5f3c",
+  "sim/systems/understrike_floor11.gd": "82d50a65361363096c9e0a39103db0f6",
+  "sim/systems/floor_types13.gd": "a94d8565e1d5d2a1d8154c46e312cc6b",
+  "sim/systems/fullfloor13.gd": "a9751999c8bff5279a43d8924d32f265",
+  "presentation/view/under_floor_view.gd": "143584043924334447616617abf53315",
+  "tests/test_jam13.gd": "cf0007069611da891441531409f3bd91",
+  "tests/test_overlap13s2.gd": "2f367e3981b82b1d0bbf403f77e914e4",
+  "tests/test_floor_types13.gd": "daaa12b4a4954f050e1c6e8b81559f0f",
+  "tests/test_workshop13.gd": "f1f38eabc8a06943f3378347ceb5509d",
+  "docs/g13/SLICE2_PLAY.md": "a19e3456a490e320c247d1a8230e5a44"
+ },
+ "evidence": "evidence/s2/dbg54 (combined bytes; hash5.log and tests-A.log up to test_hud13s2d ran before the closed_cache edit, same cells), dbg54-v1 (before B-352)",
+ "left": [
+  "B-353 (fresh helper)"
+ ],
+ "next_command": "none"
+}

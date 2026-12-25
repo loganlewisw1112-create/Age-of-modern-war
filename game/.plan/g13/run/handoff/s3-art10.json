@@ -1,0 +1,50 @@
+{
+ "agent": "s3-art10",
+ "topic": "residential R1-R5, clinic C1-C4, clinic wing in the game",
+ "evidence": "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/art10/ (R1..R5, C1..C4, shots720, shots1080, tests-clinic-view.log, residential-ways.log)",
+ "done": {
+  "R1": "racks: grey frame, dark lining, blanket colour a row, plain dark curtains, one ladder; looked at at 1x, 3x and 0.75",
+  "R2": "burst main (jet, water out of the door) and gap in the duct show; the FALLEN duct length on the corridor (13.32,8.5)-(13.62,10.45) was not visible to me in the finished picture",
+  "R3": "red and blue pipe run over the washhouse wall to the basins",
+  "R4": "basket stands on the floor while the cupboard is open (loop frames 48-56)",
+  "R5": "living() = RESIDENTS and not GAME; looked at with RESIDENTS off in the day state only (--still=work:4 --empty)",
+  "C1": "two shelves, four legs, cloth, blue bowl, roll, clear floor to the couch",
+  "C2": "dark steel ring on a round grey door",
+  "C3": "fire light fades and ends at floor and wall edge",
+  "C4": "west version, floor_west.png",
+  "nice": "soft torch spots, mug on the desk, duct grille, wall lamps, longer white bandage, dim building 3",
+  "clinic_game": "10 looks exported (work quiet input nocrew power damaged off build1-3), clinic_view13.gd, 4 hooks in under_floor_view.gd; all looks seen in a real window at 1280x720, both walls; 1920x1080 rendered, only 'power' looked at"
+ },
+ "tested": "tests/test_clinic_view13.gd 10 pass, 1 FAIL (test_furniture_blocks_walking) until content13_s3.gd gets the props below",
+ "left": [
+  "sim/systems/content13_s3.gd line ~173 (not my file, need s3.clinic_props unanswered): WINGS.clinic.props = [[\"bk_lockers\",0.0,0.0,4,1],[\"bk_bunk\",0.0,1.0,1,2],[\"bk_lockers\",2.0,1.0,1,1]]; then run test_clinic_view13, test_housing13, test_life13, test_fct13s3, test_life_view13, test_life_blocks13",
+  "mutants NOT run: 18 are written; scratch copy mg/ (code + clinic art, props line already set) is ready but never run: it must first pass unmutated; delete mg/ afterwards (no junctions in it)",
+  "loops: docs loop_*.gif of residential were rendered before the last colour tweak of pillows and ladders; clinic loop_medic_*.gif and loop_wing.gif are still the OLD art; neither new clinic loop was stripped. Render, pack, strip every loop",
+  "look at the remaining 1920x1080 shots; look at the wing inside the real match (main.gd --debug-select=bunker2_view1, practice13_s3); no frame-time measurement was made",
+  "a wing dug deep in the rock and a passage that joins the wing at another tile: only the door rule is tested, not looked at",
+  "no run of the other suites after the hook in under_floor_view.gd"
+ ],
+ "files": [
+  "tools/art/g13_life_residential.gd",
+  "tools/art/g13_life_residential_parts.gd",
+  "tools/art/g13_life_residential_sheets.gd",
+  "tools/art/g13_life_clinic.gd",
+  "tools/art/g13_life_clinic_sheets.gd",
+  "tools/art/g13_life_clinic_export.gd",
+  "assets/art/g13_life/clinic/",
+  "presentation/view/clinic_view13.gd",
+  "presentation/view/under_floor_view.gd (const Clinic13; pulse in _process and _on_hand_over; draw_ground in _draw_floor_pass; elif in _dig_objects; skip in _draw_lights)",
+  "tests/test_clinic_view13.gd",
+  "docs/g13/life/clinic/",
+  "docs/g13/life/residential/"
+ ],
+ "scratch": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art10",
+ "next_command": "in C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art10: python scr/mutants.py C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art10/mg <evidence>/mutants.log   (after one clean run: godot --headless --path mg -s tests/run_tests.gd -- --only=test_clinic_view13)",
+ "other_commands": [
+  "GT=2400 bash scr/g.sh tools/art/g13_life_residential_sheets.gd -- --module=residential --frames=$PWD/fr",
+  "GT=1500 bash scr/g.sh tools/art/g13_life_clinic_sheets.gd -- --module=clinic --frames=$PWD/frc",
+  "python scr/gif.py fr <id> <out.gif> 3 8; python scr/gif.py frc wing <out.gif> 4 8 x0 y0 x1 y1",
+  "python scr/strip.py <dir> <id> <out.png> 1 16 3"
+ ],
+ "side_note": "one call ran 'python - </dev/null' by mistake (empty input, no effect), against the no-stdin rule"
+}

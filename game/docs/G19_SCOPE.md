@@ -5,6 +5,7 @@
 - **Order:** G18 → G19 → G20 ([roadmap](ROADMAP.md)). G19 is DLC 1 and starts only after the base game is accepted at G18.
 - **Vhessar:** already a G19 faction (the arrival war, 21 ships). On 2026-12-22 the owner approved adding the 26 ground units to the G19 plan.
 - **Blight:** on 2026-12-22 the owner said: "blight is NEW late game faction (add it to g19 as well)". This replaces the "base game" default in the Blight faction spec.
+- **War frigate (owner, 2026-12-25):** the Human A flagship, the Heirloom, gets its space battles and its place in the campaign here, as slice F7 of [its own plan](g14/war_frigate/PLAN.md). The ground version is built in G14 and boarding after G16.
 - **What exists:** finished art and animation for all 68 units, imported in full on 2026-12-22 (art only): `docs/g19/vhessar_v2/` and `docs/blight/`, with generators in `tools/art/`. No unit definitions, stats, costs or game code exist for either faction, so neither appears in the game yet.
 - **What is mine, not reviewed by the owner:** the work items and their order.
 
@@ -82,6 +83,7 @@ The spec also calls for the art below. The unit package leaves it out. Concept b
 | BLT-04 | Infection, the Turned, medics and hospitals, rot, bunker air filters and lockdown | BLT-03 |
 | BLT-05 | Horde movement and the speed budget for waves of 50 to several hundred | BLT-02 |
 | BLT-06 | Titans, Blight AI and skirmish setup | BLT-03, BLT-05 |
+| FRG (F7) | The war frigate in space. Not broken into items; it waits for the space battles to be scoped | F6 of the [frigate plan](g14/war_frigate/PLAN.md) |
 | ARR-01 | Balance and tests for both factions against every existing faction and each other | VHG-04, BLT-04, BLT-06 |
 
 ## Owner decisions (2026-12-22)

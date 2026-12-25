@@ -1,0 +1,9 @@
+{"done":[
+"S1 signs: */states.png","S2 depth order: */states.png","W1 element: water/cycle_membrane_tech.gif","M1 one generated list: medicine/IMPORT.md, IMPORT.md points to it",
+"H1 racks: hydro/machines.png, hydro/floor.png","H2 harvester: hydro/cycle_harvester.gif","H3 packer: hydro/cycle_packer.gif","H4 scissor lift: hydro/cycle_grower.gif",
+"point 6 fixes: water/cycle_water_chemist.gif, cycle_control_operator.gif, cycle_pump_fitter.gif, medicine/cycle_granulator_op.gif, */states.png, hydro/cycle_nutrient_tech.gif, hydro/machines.png",
+"LOOKED AT: all 144 frames of harvester, packer, grower, membrane at game size (packer before its last fix); sampled frames of chemist, fitter, operator at 2-3x; hydro machines sheet full size (before two titles changed); three plain floors at game size; idle and no-input states of hydro and medicine full size; all states and scale_compare reduced"],
+"left":["NOT LOOKED AT after rendering: three cycle.png; water and medicine machines.png; labelled floor.png finals; the six medicine loops; new nutrient_tech, seeder and filter_operator loops; final packer frames and hydro machines.png after the last fix; no crew, no power, damaged, building states only reduced","art director review"],
+"weak":["idle vs no crew 18.6-22.0 percent, lowest pair, down about 1 point on each floor","cut head is only a few px, gaps in the harvest tray hard to see","packer partly hidden by the table, close to the yellow crate feeder","young row small at game size","single foot slides up to 0.134 m at turns","hydro front-left floor still fairly empty"],
+"files_touched":["wt3/game/tools/art/g13_life_{kit,sheets,audit,water,hydro,medicine,med_crew,med_import}.gd","wt3/game/docs/g13/life/*"],
+"evidence":["tmp/s3-art5/fin.txt","tmp/s3-art5/fin2.txt"],"next_step":"art director checks docs/g13/life, starting with the pictures not looked at"}
