@@ -2,8 +2,8 @@
   "ad_note": "ad_pass is the art director's verdict per floor type and stage (A52). true: drawn in game, OWNER REVIEW PENDING. false: the view draws G12 _building props. Flip the flag only.",
   "ad_pass": {
     "security": {
-      "dig": false,
-      "fit": false
+      "dig": true,
+      "fit": true
     },
     "storage": {
       "dig": true,

@@ -1,4 +1,4 @@
-extends "res://tests/rail13_base.gd"
+extends "res://tests/hud13s4_base.gd"
 ## G13 slice 4 (FLR-04, DEF-02, DEF-04): the Command Post page, its buttons on other cards and its alerts (command_page13.gd), and the attack cards and the one
 ## alert line of each attack (attack_page13.gd). State in, right button and right words out.
 
@@ -8,14 +8,7 @@ const Rail = preload("res://presentation/hud/rail_page13.gd")
 const Freight = preload("res://presentation/hud/freight_page13.gd")
 const Command13 = preload("res://sim/systems/command13.gd")
 const Attacks13 = preload("res://sim/systems/attacks13.gd")
-const Hud = preload("res://presentation/hud/hud.gd")
-
-
-func _btn(c: Dictionary, title: String) -> Dictionary:
-	for b in c.buttons:
-		if String(b.title) == title:
-			return b
-	return {}
+const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 
 
 func _post(w: SimWorld, n := 3) -> Dictionary:
@@ -38,12 +31,6 @@ func _squad(w: SimWorld, e: Dictionary, n: int, squad: int) -> Array:
 	for id in ids:
 		Floor11.find_unit(e, id).understrike_floor_id = int(e.understrike_floors[0].id)
 	return ids
-
-
-func _press(w: SimWorld, b: Dictionary, what: String) -> void:
-	check(b.has("cmd"), "%s is an order" % what)
-	if b.has("cmd"):
-		_ok(w, (b.cmd as Dictionary).merged({"issuer": 0}), what)
 
 
 func _raid(w: SimWorld, floor: Dictionary) -> void:
@@ -81,7 +68,7 @@ func test_the_force_is_picked_shown_and_taken_off() -> void:
 	var c := Page.card(w, b, "force")
 	check(String(Page.card(w, b).lines[-2]).contains("2 of 2 squads"), "the card counts the squads (%s)" % str(Page.card(w, b).lines))
 	check_eq(c.buttons.size(), 3, "one button for each squad and Stand Down All")
-	check(String(c.buttons[0].title).begins_with("Take Off 4 "), "a squad leaves as one (%s)" % c.buttons[0].title)
+	check(String(c.buttons[0].title).ends_with(" x4"), "a squad leaves as one (%s)" % c.buttons[0].title)
 	check(String(c.buttons[0].sub).begins_with("B1"), "it says where it is")
 	_press(w, c.buttons[1], "take the second squad off")
 	check_eq(int(Command13.page(w, b).squads), 1, "one squad left")
@@ -242,3 +229,66 @@ func test_rail_off_leaves_the_old_lines() -> void:
 	check(Attack.alert(w, {"type": "Network13LinkRaided", "owners": [0], "link_id": 1}, 0).is_empty(), "slice 2's own raid line stands")
 	check_eq(Attack.floor_key(w, {"building_id": 1, "floor_id": 1}), "", "no key")
 	check(not Page.on(w, 1), "no command post")
+
+
+# ---------------------------------------------------------------- the buttons themselves
+## Lock Down Bunker pressed on the real card, with Auto-Defend standing: the doors shut and Auto-Defend stays on, on floor 1's own card and on the page.
+func test_the_real_lock_down_button_locks_and_leaves_auto_defend_on() -> void:
+	for page in ["floor", Page.PAGE]:
+		var w := _world()
+		var e := _post(w)
+		var b := int(e.id)
+		var hud := _hud(w, e, page)
+		for step in [["Auto-Defend Bunker", "auto", true], ["Lock Down Bunker", "lock", true], ["Open Bunker", "lock", false]]:
+			var btn := _real(hud, String(step[0]))
+			check(btn != null and not btn.disabled, "%s: %s is there to press" % [page, step[0]])
+			if btn == null:
+				continue
+			btn.pressed.emit()
+			_run(w, 25)
+			var orders: Dictionary = Command13.page(w, b).orders
+			check_eq(bool(orders[step[1]].on), bool(step[2]), "%s: %s does its own order" % [page, step[0]])
+			check(bool(orders.auto.on), "%s: Auto-Defend stands after %s" % [page, step[0]])
+			check(e.understrike_floors.all(func(f): return Floor11.locked(f) == bool(orders.lock.on)), "%s: every floor's doors follow (%s)" % [page, step[0]])
+			_redo(hud, e)
+		_free(hud)
+
+
+## The short names of the floor card leave room for their key in the corner, on the narrowest button too.
+func test_the_key_in_the_corner_does_not_cover_the_name() -> void:
+	var w := _world()
+	var hud := _hud(w, _post(w), "floor")
+	var f: Font = hud.layer.root.theme.get_font("font", "Button")
+	var btn: Button = null
+	for rec in hud._card_buttons:
+		if String(rec.get("hk", "")) == "Sh+P":
+			btn = rec.btn
+	check(btn != null, "the Command Post's button is on the floor card")
+	if btn != null:
+		var name_w := f.get_string_size(String(btn.text).split("\n")[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var badge := btn.get_node("HotkeyBadge") as Label
+		var key_w := UiKit.font(true).get_string_size(badge.text, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.layer.root.theme.get_font_size("font_size", "SmallLabel")).x
+		var pad: float = hud.layer.root.theme.get_stylebox("normal", "Button").get_margin(SIDE_LEFT)
+		check(pad + name_w <= Hud.BTN_MIN_W - 4.0 - key_w, "name %.0f + key %.0f px fit the narrowest button" % [pad + name_w, key_w])
+	_free(hud)
+
+
+func test_the_full_floor_says_eight_guards() -> void:
+	var w := _world()
+	var e := _post(w)
+	var hud := _hud(w, e, "floor")
+	hud.bunker.inspect(hud, w)
+	check(String(hud._insp_info.text).contains("Eight guard positions") and not String(hud._insp_info.text).contains("four"), "eight, not the small module's four (%s)" % hud._insp_info.text)
+	_free(hud)
+
+
+## "View NE [Q/E]" belongs to the surface: the bunker screen does not turn, and its red banner stands in the same place.
+func test_the_view_hint_goes_with_the_surface() -> void:
+	var mv = preload("res://presentation/match_view.gd").new()
+	mv._ensure_facing_hint()
+	check(mv._facing_hint.visible, "shown on the surface")
+	mv.visible = false
+	check(not mv._facing_hint.visible, "gone in the bunker")
+	mv.visible = true
+	check(mv._facing_hint.visible, "and back")
+	mv.free()

@@ -1,6 +1,6 @@
 extends "res://tools/art/g13_floor_security_rooms.gd"
 ## G13 FLR-04: SECURITY + COMMAND, the DIG and FIT-OUT stages (hall and back rooms), generated from the approved security generators so walls, gates, rooms and
-## equipment spots are the finished floor's. IN WORK: not judged yet (exporter STAGE_AD_PASS). Finished rooms are drawn by the approved functions without their
+## equipment spots are the finished floor's. ART DIRECTOR PASS 2026-12-25, OWNER REVIEW PENDING (exporter STAGE_AD_PASS). Finished rooms are drawn by the approved functions without their
 ## people (_empty); a stage adds only what is under way and leaves out what is not built yet.
 ##   godot --headless --path . -s tools/art/g13_air_floors.gd -- --floor=security_stage --stage=dig|fit --view=hall|rooms --frames=0-127 --out=<abs dir>
 ## The mucking chain is the accepted Storage stage's (g13_floor_storage_stage.gd), moved 3 tiles east onto this floor's gate at tiles 13-14 (K.shifted).
@@ -55,7 +55,7 @@ static func spec() -> Dictionary:
 		s.paint = []
 	s.hall = _stage_hall
 	s.tubes = _tubes()
-	s.sub = "IN WORK - NOT JUDGED - " + ("THE SMALL SECURITY POST WORKS ON WHILE CREWS DRIVE THE TWO BACK ROOMS THROUGH THEIR GATES" if is_dig()
+	s.sub = "ART DIRECTOR PASS - OWNER REVIEW PENDING - " + ("THE SMALL SECURITY POST WORKS ON WHILE CREWS DRIVE THE TWO BACK ROOMS THROUGH THEIR GATES" if is_dig()
 		else "HALL OFFLINE: THE LOCK'S INNER DOOR GOES IN, COMMAND POST AND COMMS ON THEIR RAISED FLOOR")
 	s.closeups = []
 	s.strip = []

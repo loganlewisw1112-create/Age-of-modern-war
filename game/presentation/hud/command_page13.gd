@@ -15,6 +15,7 @@ const NAMES := {"auto": "Auto-Defend Bunker", "send": "Send Reaction Force", "lo
 const TIPS := {"auto": "Every floor of this bunker defends itself, new floors too. The floors' own settings stay as they are.",
 	"send": "When a floor is raided the reaction force goes there and comes back when it is safe. Soldiers take the stairs, vehicles the lift.",
 	"lock": "Shuts the blast doors of every floor with one press, and opens them with the next. A floor you had locked yourself stays locked."}
+const GUARD_WORDS := "Eight guard positions, a blast lock and the command post"   # the full floor's line; the small module has four
 const STATE_WORDS := {"ready": "ready", "on its way": "on its way", "fighting": "fighting", "coming back": "coming back", "under orders": "under your orders", "hold": "on Hold"}
 
 
@@ -90,7 +91,7 @@ static func groups(w: SimWorld, bunker: int, p: Dictionary) -> Array:
 		squads[key].ids.append(int(m.id))
 	for g in out:
 		if g.ids.size() > 1:
-			g.name = "%d %s" % [g.ids.size(), g.name]
+			g.name = "%s x%d" % [g.name, g.ids.size()]
 	return out
 
 
@@ -211,7 +212,7 @@ static func add_floor_buttons(hud, e: Dictionary, floor: Dictionary) -> void:
 	var p := Command13.page(w, int(e.id))
 	if int(floor.get("id", -1)) == int(p.floor_id):
 		_put(hud, order_buttons(p, int(e.id)), int(e.id), false)
-	FreightPage13._btn(hud, "Command Post", "Sh+P", "SHIFT+P", "Standing orders, reaction force and guard posts of this bunker.", func(): open(hud), {}, "", "", state_words(p))
+	FreightPage13._btn(hud, "Command", "Sh+P", "SHIFT+P", "Standing orders, reaction force and guard posts of this bunker.", func(): open(hud), {}, "", "", state_words(p))
 
 
 static func add_surface_button(hud, bunker: int) -> void:

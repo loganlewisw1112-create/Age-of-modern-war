@@ -356,7 +356,7 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 	var lines: Array = []
 	lines.append(status_line(w, e, floor))
 	if not room.is_empty():
-		lines.append(String(Understrike11.room_def(room.type).function))
+		lines.append(CommandPage13.GUARD_WORDS if String(room.get("full13", "")) == "security" else String(Understrike11.room_def(room.type).function))
 	var troops := Understrike11.infantry_on_floor(e, int(floor.id)).size()
 	if Floor11.vehicle_capacity(floor) > 0:   # a floor with no vehicle bays (a full Storage) has no spaces line
 		var passing := BunkerStack.bays_passing(floor, w)

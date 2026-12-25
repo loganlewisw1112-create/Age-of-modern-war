@@ -1082,7 +1082,7 @@ func _ints(im: Image) -> PackedInt32Array:
 # ================================================================== stage art (A52)
 ## The stage generators' own loops (g13_floor_<type>_stage.gd), built by the kit exactly as tools/art/g13_air_floors.gd builds them (K.build with the
 ## default seed, no layer split): the picked frames are cut to the preview crop, trimmed and packed in one sheet per loop. Nothing is redrawn.
-const STAGE_AD_PASS := {"storage": {"dig": true, "fit": true}, "workshop": {"dig": true, "fit": true}, "security": {"dig": false, "fit": false}}   # A52: ad35 review 7 accepted Storage and Workshop; OWNER REVIEW PENDING
+const STAGE_AD_PASS := {"storage": {"dig": true, "fit": true}, "workshop": {"dig": true, "fit": true}, "security": {"dig": true, "fit": true}}   # A52: ad35 review 7 accepted Storage and Workshop, the orchestrator Security (2026-12-25); OWNER REVIEW PENDING
 const STAGE_LOOPS := {"dig1": 128, "dig2": 128, "fit1": 64, "fit2": 64}
 
 

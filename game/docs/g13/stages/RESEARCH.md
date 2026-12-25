@@ -130,7 +130,7 @@ search, the MEYCO Potenza thumbnail).
 Plume length (nozzle 2.1 m from the face) and colour are drawn from these photos at sprite scale; the spray distance a real
 manipulator keeps (about 1-2 m) is from general knowledge: NOT VERIFIED.
 
-## Security + command (slice 4, FLR-04; IN WORK, not judged)
+## Security + command (slice 4, FLR-04; ART DIRECTOR PASS 2026-12-25, OWNER REVIEW PENDING)
 Seen on 2026-12-25; the files stay outside the repo. Each URL is `https://commons.wikimedia.org/wiki/File:<name>`.
 | File | What it shows | What was taken |
 |---|---|---|

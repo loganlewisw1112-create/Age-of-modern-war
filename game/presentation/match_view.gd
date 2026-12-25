@@ -955,6 +955,7 @@ func _ensure_facing_hint() -> void:
 	_facing_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
 	_facing_hint.add_theme_constant_override("outline_size", 4)
 	layer.add_child(_facing_hint)
+	visibility_changed.connect(func(): _facing_hint.visible = visible)   # the bunker screen does not turn, and its banner stands here
 	_refresh_facing_hint()
 
 

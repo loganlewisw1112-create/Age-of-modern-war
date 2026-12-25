@@ -457,7 +457,7 @@ static func _upgrade_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary)
 	var type := String(room.get("type", ""))
 	var finished := not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0
 	if FullFloor13.upgradable(w, type) and finished and not room.has("full13") and not room.has("up13"):
-		_btn(hud, "Upgrade Floor", "Sh+F", "SHIFT+F", "Upgrade to a full floor. " + upgrade_tip(type) + hold_tip(floor), func(): pass,
+		_btn(hud, "Upgrade", "Sh+F", "SHIFT+F", "Upgrade to a full floor. " + upgrade_tip(type) + hold_tip(floor), func(): pass,
 			base.merged({"type": "network13_upgrade_floor"}), "", hold_tip(floor).strip_edges() if hold_tip(floor) != "" else (Q2_LINE if type == "storage" else ""))
 		var fills := FullFloor13.blocking_works(floor, type).filter(func(x): return FullFloor13.fillable(x))
 		for i in mini(2, fills.size()):
