@@ -8,7 +8,7 @@ All numbers are first guesses for you to judge.
 1. **Open the bunker.** Press **B**, then click "Bunker 2" in the small switcher at the bottom left. Click the floors B1 to B10 in the list
    there (or use PgUp / PgDn). Each floor card says what the floor does, its state and its workers.
 2. **Watch the people.** Stay on B7 Hydroponics for a while. Residents stand at their posts and work. At meal time and in free time many are in
-   B8 Commons. Homes are spread over all floors: B3 Residential Quarters holds only some of them.
+   B8 Commons. Residents sleep in B3 Residential Quarters; other floors take them only when it is full or lost.
 3. **Click a person.** Press **P**, click a resident. The card shows name, job, home, health and what they are doing now. Press **P** again.
 4. **Residents page.** Press **I**. It shows what is short, how many days each store lasts, health and morale with their causes.
 5. **Supplies and jobs.** **W** shows made, used, stored, days left and who gets power first. **E** shows every job and floor. The bunker

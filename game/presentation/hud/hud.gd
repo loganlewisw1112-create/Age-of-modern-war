@@ -40,6 +40,7 @@ const Companies = preload("res://sim/systems/companies.gd")
 const RealismInfo = preload("res://presentation/ui6/realism_info.gd")  # G6.1 (REAL61)
 const Progression = preload("res://sim/systems/progression.gd")       # G6 (UI6a): research_list (side's faction only)
 const Elevation = preload("res://sim/systems/elevation.gd")           # G6 (UI6a, PT6 CR 1193): HIGH GROUND inspector tag
+const BAR_FS := 14         # the two readout rows of the top bar
 const TOP_H := 34.0        # G5 layout (virtual canvas px; ScaledLayer scales them)
 const BOTTOM_H := 220.0    # keep <= 222: UI5b's cargo strip sits right above it (-284..-222)
 const EDGE_M := 12.0
@@ -186,6 +187,7 @@ func _build_ui() -> void:
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.custom_minimum_size = Vector2(0, TOP_H)
 	root.add_child(top)
+	F12Hud.slim(top, "panel", "HeaderPanel", 1)   # the two readout rows take the plate's margin: the bar stays as high as it was
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 10)
 	top.add_child(hb)
@@ -198,21 +200,27 @@ func _build_ui() -> void:
 	res_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	res_strip.mouse_filter = Control.MOUSE_FILTER_PASS
 	hb.add_child(res_strip)
-	var rb := HBoxContainer.new()
-	rb.add_theme_constant_override("separation", 16)
-	res_strip.add_child(rb)
+	# two rows (G13 PLAY-03 P2): one was wider than the canvas, and power, population, stage and clock fell off its end
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 0)
+	res_strip.add_child(rows)
+	var rb := HBoxContainer.new()   # stocks, power, population, stage
+	var rb2 := HBoxContainer.new()   # food and clock
+	for row in [rb, rb2]:
+		row.add_theme_constant_override("separation", 10)
+		rows.add_child(row)
 	_credits = _tb_label(rb, HT.AMBER, "Credits: spent on everything")
 	_salvage = _tb_label(rb, Color("c9ccc4"), "Salvage: gathered from wrecks and scrap fields")
 	_ore = _tb_label(rb, Color("e0944a"), "Ore: mined by gatherers")
 	_timber = _tb_label(rb, T12Hud.C_TIMBER, "Timber: sawn at your wood building from the logs its vehicle cuts. With Land use on, buildings cost timber too.")
 	_timber.visible = false
-	_food12 = F12Hud.build(self, rb)   # G12 food: stock, rates, Sell 50 / Sell surplus, hunger warning (hidden without food)
+	_food12 = F12Hud.build(self, rb2)  # G12 food: stock, rates, Sell 50 / Sell surplus, hunger warning (hidden without food)
 	_fuel = _tb_label(rb, Color("d9c05a"), "Fuel stock: vehicles and aircraft burn it")
 	_ammo = _tb_label(rb, Color("d08a4a"), "Ammo stock: units restock from it")
 	_power = _tb_label(rb, HT.YELLOW, "Power: use / production")
 	_pop = _tb_label(rb, HT.BLUE, "Population / supply cap")
 	_stage = _tb_label(rb, HT.DIM, "Tech stage")
-	_clock = _tb_label(rb, HT.TEXT, "Match time")
+	_clock = _tb_label(rb2, HT.TEXT, "Match time")
 	_btn_pause = UiKit.button("Pause", "P", "Pause or resume the match")
 	_btn_pause.toggle_mode = true
 	_btn_pause.pressed.connect(_on_pause_pressed)
@@ -659,7 +667,7 @@ func _cap_stacks() -> void:
 
 
 func _tb_label(parent: Control, col: Color, tip: String = "") -> Label:
-	var l := HT.make_label("", col, UiKit.FS_NUMBER)
+	var l := HT.make_label("", col, BAR_FS)
 	l.add_theme_font_override("font", UiKit.font(true))
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	l.tooltip_text = tip

@@ -389,10 +389,16 @@ static func _treat(w: SimWorld, entrance: Dictionary, rec: Dictionary, people: D
 static func beds(entrance: Dictionary) -> int:
 	var n := 0
 	for floor in entrance.get("understrike_floors", []):
-		if floor_type(floor) == "residential" and U.sector_operational(floor) and int(floor.room.get("remaining_ticks", 0)) == 0 \
-				and bool(floor.room.get("enabled", true)):
-			n += C3.BEDS_RESIDENTIAL
+		n += floor_beds(floor)
 	return n
+
+
+## The bunks of one floor's quarters: none unless it is a finished, switched-on Residential floor in working order.
+static func floor_beds(floor: Dictionary) -> int:
+	if floor_type(floor) == "residential" and U.sector_operational(floor) and int(floor.room.get("remaining_ticks", 0)) == 0 \
+			and bool(floor.room.get("enabled", true)):
+		return C3.BEDS_RESIDENTIAL
+	return 0
 
 
 static func served_by(mods: Array, type: String, each: int) -> int:

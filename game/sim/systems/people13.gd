@@ -199,7 +199,10 @@ static func _refugees(w: SimWorld, id: int, live: Array) -> void:
 			return
 
 
-## Homes: the dead and the gone lose theirs; a newcomer takes the floor with the fewest residents (highest floor wins a tie).
+## Homes: the dead and the gone lose theirs. A bunk on a working Residential floor comes first, whoever else holds one on
+## another floor moves in as soon as it is free; then the bunks of the plain floors; with every bunk taken the rest sleep
+## crowded. Ascending id; a resident with a place of the best kind keeps it; a newcomer takes the emptiest floor (highest
+## floor wins a tie).
 static func _house(entrance: Dictionary, rec: Dictionary) -> void:
 	var here := {}
 	for k in rec.cohorts:
@@ -208,20 +211,70 @@ static func _house(entrance: Dictionary, rec: Dictionary) -> void:
 	for id in rec.home.keys():
 		if not here.has(id):
 			rec.home.erase(id)
-	var used := {}
+	var quarters := {}   # floor id -> bunks, in floor order
+	var plain := {}
+	var open := {}       # any floor in working order
 	for floor in entrance.get("understrike_floors", []):
-		used[int(floor.id)] = 0
-	for id in rec.home:
+		if Life13.floor_beds(floor) > 0:
+			quarters[int(floor.id)] = Life13.floor_beds(floor)
+		elif Life13.floor_type(floor) == "" and U.sector_operational(floor):
+			plain[int(floor.id)] = C3.HOUSING_PER_FLOOR
+		if U.sector_operational(floor):
+			open[int(floor.id)] = 0
+	var used := {}
+	var rest: Array = _sorted(here)
+	for caps in [quarters, plain]:
+		rest = _bunk(rec.home, caps, used, rest)
+	if rest.is_empty():
+		return
+	# crowded: over the bunks of the bunk floors; a lost floor takes nobody while another stands
+	var spare := quarters.merged(plain)
+	if spare.is_empty():
+		spare = open
+	if spare.is_empty():
+		for floor in entrance.get("understrike_floors", []):
+			spare[int(floor.id)] = 0
+	var later: Array = []
+	for id in rest:
+		var home := int(rec.home.get(id, -1))
+		if spare.has(home):
+			used[home] = int(used.get(home, 0)) + 1
+		else:
+			later.append(id)
+	for id in later:
+		rec.home[id] = _emptiest(spare, used, false)
 		used[rec.home[id]] = int(used.get(rec.home[id], 0)) + 1
-	for id in _sorted(here):
-		if rec.home.has(id):
+
+
+## Fills one kind of bunk: first those who already sleep there, then the others. Returns who is still without one.
+static func _bunk(home: Dictionary, caps: Dictionary, used: Dictionary, ids: Array) -> Array:
+	var others: Array = []
+	for id in ids:
+		var at := int(home.get(id, -1))
+		if caps.has(at) and int(used.get(at, 0)) < int(caps[at]):
+			used[at] = int(used.get(at, 0)) + 1
+		else:
+			others.append(id)
+	var rest: Array = []
+	for id in others:
+		var at := _emptiest(caps, used, true)
+		if at < 0:
+			rest.append(id)
+		else:
+			home[id] = at
+			used[at] = int(used.get(at, 0)) + 1
+	return rest
+
+
+static func _emptiest(caps: Dictionary, used: Dictionary, with_room: bool) -> int:
+	var best := -1
+	for floor_id in caps:
+		var n := int(used.get(floor_id, 0))
+		if with_room and n >= int(caps[floor_id]):
 			continue
-		var best := -1
-		for floor in entrance.understrike_floors:
-			if best < 0 or used[int(floor.id)] < used[best]:
-				best = int(floor.id)
-		rec.home[id] = best
-		used[best] += 1
+		if best < 0 or n < int(used.get(best, 0)):
+			best = floor_id
+	return best
 
 
 ## why: life13's {supply: cause}; supplies short for one cause share one line.
