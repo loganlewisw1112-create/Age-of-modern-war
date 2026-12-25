@@ -129,3 +129,14 @@ search, the MEYCO Potenza thumbnail).
 
 Plume length (nozzle 2.1 m from the face) and colour are drawn from these photos at sprite scale; the spray distance a real
 manipulator keeps (about 1-2 m) is from general knowledge: NOT VERIFIED.
+
+## Security + command (slice 4, FLR-04; IN WORK, not judged)
+Seen on 2026-12-25; the files stay outside the repo. Each URL is `https://commons.wikimedia.org/wiki/File:<name>`.
+| File | What it shows | What was taken |
+|---|---|---|
+| Swiss_Civil_Defense_Bunker_(15710464478).jpg | Shelter plant room: a small gas filter with corrugated hoses to its fan, square duct on wire hangers, spare frames stacked against the wall | Filter, sleeve, duct order; duct lengths waiting on the floor |
+| Swiss_Civil_Defense_Bunker_(15710792200).jpg | Row of tall round gas filters with a yellow band, black rubber sleeves on their pipes, spiral duct above | The yellow band and rubber sleeves of the canisters; one canister still to be set (the approved green is kept) |
+| Vivos_E1_Blast_Door_Lowering.jpg | Tunnel blast door moved by two hydraulic rams, striped jambs, floor rail | Striped edge and jambs; the ram stays the approved lock's |
+| NORADBlast-Doors.jpg | Two blast doors one behind the other, thick slab in a concrete frame, rows of bolts, cables on the crown | Slab with its bolts hanging clear of a cast frame |
+
+No photo shows a door slab hung from a gantry crane, a raised floor being laid or a gate leaf on trestles: these are own choices. NOT VERIFIED against a photo.

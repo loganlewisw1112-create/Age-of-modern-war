@@ -18,6 +18,7 @@ const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const RailPage13 = preload("res://presentation/hud/rail_page13.gd")
+const CommandPage13 = preload("res://presentation/hud/command_page13.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
@@ -93,7 +94,8 @@ func sig() -> String:
 	var g13 := vm   # G13: the Network page rows, or the floor card's link and trip buttons (empty with G13 off)
 	var gw: SimWorld = hud_world()
 	if gw != null:
-		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else rail_sig(gw) if page == "rail" else NetworkPage13.floor_sig(gw, entrance(), floor))
+		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else rail_sig(gw) if page == "rail" else CommandPage13.sig(rail_hud.get_ref() if rail_hud != null else null, gw, int(entrance().get("id", -1)), selected_ids()) if page == "command" \
+			else NetworkPage13.floor_sig(gw, entrance(), floor) + CommandPage13.floor_sig(gw, int(entrance().get("id", -1))))
 	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
 		str(int(room.get("remaining_ticks", 0)) > 0), page, String(tool.get("kind", "")) + String(tool.get("template", "")),
 		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above), g13]
@@ -255,7 +257,7 @@ func inspect(hud, w: SimWorld) -> void:
 		hud._insp_counts.remove_child(c)
 		c.queue_free()
 	hud._insp_wound.set_unit({})
-	if RailPage13.inspect(hud, w):   # G13 slice 4: the open rail card's lines
+	if RailPage13.inspect(hud, w) or CommandPage13.inspect(hud, w):   # G13 slice 4: the open rail or command card's lines
 		return
 	if e.is_empty() or floor.is_empty():
 		hud._insp_name.text = "Bunker"
@@ -471,7 +473,7 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary, repairing := fal
 			if bool(o.get("reinforce", false)):
 				return "Reinforcing B%d" % dest
 			return "%s to B%d%s" % [verb, dest, wait_tail(o)]
-	return "Ready"
+	return "Ready" if not u.has("force13") else "In the reaction force: ready"   # G13 slice 4
 
 
 ## " · <reason>" for an order that stands (uorder.wait13, B-263: the sim writes and clears it); "" when it does not.

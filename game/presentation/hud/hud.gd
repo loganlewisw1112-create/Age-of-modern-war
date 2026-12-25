@@ -8,6 +8,8 @@ signal menu_requested
 const HT = preload("res://presentation/hud/hud_theme.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")  # G13 NET-03 / LOG-01: Network page, link and trip orders
 const RailPage13 = preload("res://presentation/hud/rail_page13.gd")  # G13 slice 4: Rail tab, station, train, hub and lift cards
+const CommandPage13 = preload("res://presentation/hud/command_page13.gd")  # G13 slice 4: Command Post page, standing orders
+const AttackPage13 = preload("res://presentation/hud/attack_page13.gd")  # G13 slice 4: attacks on the railway, one alert line each
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")  # G13 slice 2: Stock page, carrier and upgrade buttons
 const Content13 = preload("res://sim/systems/content13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")  # G13 slice 2: full-floor part of the floor card (WP11b)
@@ -1036,6 +1038,7 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 			sig += FreightPage13.floor_sig(w, ents[0], ents[0].understrike_floors[_us_index(ents[0].understrike_floors)] if not ents[0].get("understrike_floors", []).is_empty() else {})
 	var qsig := ""
 	if mode == "building":
+		sig += CommandPage13.floor_sig(w, int(ents[0].id))   # G13 slice 4
 		var items: Array = []
 		for q in ents[0].queue:
 			items.append(String(q.item))
@@ -1116,6 +1119,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {}, "us_lift")
 			_add_understrike_action(bid, "understrike_assign_guards", "Assign Guards", {}, "us_guards")
 			_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
+			CommandPage13.add_surface_button(self, bid)   # G13 slice 4
 			produces = []
 		for item in produces:
 			var p: Dictionary = Content.production(String(item))
@@ -1158,6 +1162,9 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == RailPage13.PAGE and RailPage13.on(_world()):   # G13 slice 4
 		RailPage13.build(self, e)
 		return
+	if bunker.page == CommandPage13.PAGE and CommandPage13.on(_world(), bid):   # G13 slice 4
+		CommandPage13.build(self, e)
+		return
 	if bunker.page == "stock" and SimWorld.Network13.plays(_world(), _pf()):   # G13 LOG-01c
 		FreightPage13.build(self, e)
 		return
@@ -1189,6 +1196,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 		FreightPage13.add_floor_buttons(self, e)   # G13 slice 2: Stock, carrier, upgrade buttons
 		FloorCard13.build(self, e, floors[index] if index >= 0 else {})
 		RailPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})   # G13 slice 4: station, hub
+		CommandPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
 	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
@@ -1698,7 +1706,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								btn.text = "Train Rifle Squad"
 								tip = HT.cost_text_long(Content.production("rifle_squad").cost)
 							"understrike_assign_guards":
-								btn.text = "Assign Guards (%d/4)" % SimWorld.Garrison.occupants(w, int(ents[0].id)).size()
+								btn.text = "Assign Guards (%d/%d)" % [SimWorld.Garrison.occupants(w, int(ents[0].id)).size(), SimWorld.Garrison.cap_of(ents[0])]
 								tip = "Uses bunker infantry first, then nearby idle infantry."
 							"understrike_toggle_utility":
 								var enabled := bool(installed.get("enabled", true))
@@ -1758,7 +1766,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							tip = "A second stairway from B%d down to B%d. Squads use it when the main landing is contested." % [index + 1, index + 2]
 						if order.type == "understrike_assign_guards" and not bunker.active:   # G11.1 surface card
 							btn.visible = SimWorld.Understrike11.room_online(ents[0], "security")
-							btn.text = "Assign Guards (%d/4)" % SimWorld.Garrison.occupants(w, int(ents[0].id)).size()
+							btn.text = "Assign Guards (%d/%d)" % [SimWorld.Garrison.occupants(w, int(ents[0].id)).size(), SimWorld.Garrison.cap_of(ents[0])]
 							tip = "Uses bunker infantry first, then nearby idle infantry."
 						if order.type == "understrike_deploy_infantry":
 							var ready := SimWorld.Understrike11.infantry_on_floor(ents[0], int(floor.id)).size()
@@ -2199,16 +2207,17 @@ func _on_events(events: Array) -> void:
 	var pf := _pf()
 	objectives.update(w, pf, events)
 	for ev in events:
-		if String(ev.get("type", "")).begins_with("Network13") or String(ev.get("type", "")).begins_with("Rail13"):   # G13: grouped bunker-network alerts (C14)
-			_g13_alert(w, ev)
+		if ["Network13", "Rail13", "Command13"].any(func(k): return String(ev.get("type", "")).begins_with(k)):   # G13: grouped bunker-network alerts (C14)
+			if not AttackPage13.told_elsewhere(ev, events):
+				_g13_alert(w, ev)
 			continue
 		match String(ev.get("type", "")):
 			"UnderstrikeRaidDetected":   # G11.1: bunker alerts (Space jumps to the floor)
-				_bunker_alert(w, ev, "Raid detected on %s  (Space: view)", HT.RED)
+				_bunker_alert(w, ev, "Raid detected on %s  (Space: view)", HT.RED, AttackPage13.floor_key(w, ev))
 			"UnderstrikeSectorOccupied":
-				_bunker_alert(w, ev, "Raiders occupied %s  (Space: view)", HT.RED)
+				_bunker_alert(w, ev, "Raiders occupied %s  (Space: view)", HT.RED, AttackPage13.floor_key(w, ev))
 			"UnderstrikeSectorSecured":
-				_bunker_alert(w, ev, "%s secured", HT.GREEN)
+				_bunker_alert(w, ev, "%s secured", HT.GREEN, AttackPage13.floor_key(w, ev))
 			"UnderstrikeSectorRestored":
 				_bunker_alert(w, ev, "%s restored", HT.GREEN)
 			"UnderstrikeFloorExcavated":
@@ -2364,7 +2373,11 @@ func _g13_alert(w: SimWorld, ev: Dictionary) -> void:
 	var showing: Array = []
 	for line in _alerts:
 		showing.append(String(line.get("key", "")))
-	var a := RailPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Rail13") else NetworkPage13.alert(w, ev, _pf(), showing)
+	var a := AttackPage13.alert(w, ev, _pf())
+	if a.has("drop_event"):
+		return
+	if a.is_empty():
+		a = CommandPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Command13") else RailPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Rail13") else NetworkPage13.alert(w, ev, _pf(), showing)
 	if a.is_empty():
 		return
 	if bool(a.get("drop", false)):   # G13: the order is met again: its plan line goes
@@ -2375,7 +2388,7 @@ func _g13_alert(w: SimWorld, ev: Dictionary) -> void:
 		_bunker_jump = {"building_id": int(a.building_id), "floor_id": int(a.floor_id), "at": Time.get_ticks_msec()}
 
 
-func _bunker_alert(w: SimWorld, ev: Dictionary, text: String, color: Color) -> void:
+func _bunker_alert(w: SimWorld, ev: Dictionary, text: String, color: Color, key := "") -> void:
 	var e: Dictionary = w.entities.get(int(ev.get("building_id", -1)), {})
 	if e.is_empty() or int(e.get("owner", -1)) != _pf():
 		return
@@ -2388,5 +2401,5 @@ func _bunker_alert(w: SimWorld, ev: Dictionary, text: String, color: Color) -> v
 	if SimWorld.Network13.plays(w, _pf()):   # G13: with several bunkers an alert names its bunker ("Bunker 2 · B3")
 		var bname := SimWorld.Network13.bunker_name(w, int(e.id))
 		where = "%s · %s" % [bname, where] if depth > 0 else bname
-	_push_alert(text % where, color)
+	_push_alert(text % where, color, null, key)
 	_bunker_jump = {"building_id": int(e.id), "floor_id": int(ev.get("floor_id", -1)), "at": Time.get_ticks_msec()}

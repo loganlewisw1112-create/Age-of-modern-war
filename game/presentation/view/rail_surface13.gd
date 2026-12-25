@@ -154,7 +154,7 @@ static func lines(w, fid: int) -> Array:
 		var cut: Array = (tk.get("cut", []) as Array).map(func(i): return int(i))
 		var laid: Array = []
 		var done := int(tk.done)
-		var from_a := int(tk.from) == int(tk.a)
+		var from_a := int(tk.get("start", tk.from)) == int(tk.a)   # start: the end the first tiles lie at (board need s4.track_start), kept when the other end resumes
 		for i in mini(done + (1 if done >= int(tk.length) else 0), n):
 			var k := i if from_a else n - 1 - i
 			if not cut.has(k):
