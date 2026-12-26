@@ -356,7 +356,7 @@ static func _picked_buttons(hud, w: SimWorld, e: Dictionary, key: String) -> voi
 		var carrier := Freight13.carrier_data()
 		var pallets := int(carrier.get("pallets", Freight13.PALLETS_MAX))
 		var cmd := {"type": "network13_ship", "building_id": int(e.id), "to_bunker": to, "key": key, "pallets": pallets}
-		_btn(hud, "Ship 1 Load", "Z", "Z", "A carrier takes up to %d pallets (%d each) to %s." % [pallets, Freight13.pallet_size(),
+		_btn(hud, "Ship 1 Load", "Z", "Z", "A carrier takes up to %d pallets (%d each) to %s. Always a whole load: a smaller amount cannot be chosen." % [pallets, Freight13.pallet_size(),
 			Network13.bunker_name(w, to) if to >= 0 else "the bunker you pick"], func(): pass, cmd)
 
 
@@ -465,7 +465,7 @@ static func _upgrade_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary)
 				"Fill in the %s for half its price back." % FullFloor13.work_name(fills[i]), func(): pass, base.merged({"type": "network13_fill_work", "work_id": int(fills[i].id)}))
 	var up: Dictionary = room.get("up13", {})
 	if not up.is_empty() and String(up.phase) == "dig":
-		_btn(hud, "Cancel Upgrade", "Sh+C", "SHIFT+C", "Stop and get back what is not dug yet.", func(): pass, base.merged({"type": "network13_cancel_upgrade"}))
+		_btn(hud, "Cancel Dig", "Sh+C", "SHIFT+C", "Stop and get back what is not dug yet.", func(): pass, base.merged({"type": "network13_cancel_upgrade"}))
 	if finished:
 		_btn(hud, "Clear Module", "Sh+X", "SHIFT+X", "Remove the module for half its price back.", func(): pass, base.merged({"type": "network13_clear_module"}))
 	if room.has("full13"):

@@ -270,7 +270,7 @@ static func plan(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dict
 		"corridor", "gallery":
 			if kind == "gallery":
 				if U._borer_support(floor, "vehicle_gallery") <= 0:
-					return out.merged({"error": "A vehicle gallery needs a Leviathan-class borer on this floor."}, true)
+					return out.merged({"error": SimWorld.Network13.BorerParts13.support_error(floor, "vehicle_gallery", "A vehicle gallery needs a Leviathan-class borer on this floor.")}, true)
 				tile_cost = GALLERY_COST
 			var state := cells_state(floor)
 			var cells: Array = []

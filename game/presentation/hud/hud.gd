@@ -9,6 +9,7 @@ const HT = preload("res://presentation/hud/hud_theme.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")  # G13 NET-03 / LOG-01: Network page, link and trip orders
 const RailPage13 = preload("res://presentation/hud/rail_page13.gd")  # G13 slice 4: Rail tab, station, train, hub and lift cards
 const CommandPage13 = preload("res://presentation/hud/command_page13.gd")  # G13 slice 4: Command Post page, standing orders
+const BorerPage13 = preload("res://presentation/hud/borer_page13.gd")  # G13 slice 4: how a borer bores, its parts
 const AttackPage13 = preload("res://presentation/hud/attack_page13.gd")  # G13 slice 4: attacks on the railway, one alert line each
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")  # G13 slice 2: Stock page, carrier and upgrade buttons
 const Content13 = preload("res://sim/systems/content13.gd")
@@ -595,6 +596,17 @@ func _fit_card() -> void:
 				b.icon = b.get_meta("ui5_icon")
 
 
+## G13 slice 4: the bunker card is built with every order and the ones that do not apply are hidden afterwards, so the first fit made all buttons as low as the
+## hidden ones needed too (34 px: the keys lay on the names) until a hint came up. Fits the card again whenever other buttons show.
+var _shown_now: Array = []
+func _fit_shown() -> void:
+	var kids := _card_grid.get_children()
+	var now: Array = [kids[0].get_instance_id() if not kids.is_empty() else 0, kids.filter(func(c): return (c as Control).visible).size()]
+	if now != _shown_now:
+		_shown_now = now
+		_fit_card()
+
+
 ## B-126: the largest font size from `fs` down to 11 at which the button's text fits its width on one line.
 func _shrink_to_one_line(b: Button, bw: float, fs: int) -> void:
 	var th: Theme = layer.root.theme if layer != null and layer.root != null and layer.root.theme != null else null
@@ -745,6 +757,8 @@ func _refresh() -> void:
 	_btn_pause.set_pressed_no_signal(paused)
 	_paused_banner.visible = paused and not suppress_banner
 	if _paused_banner.visible:
+		_paused_banner.anchor_top = 0.68 if bunker.active else 0.3   # slice 4: it stood on the lift's label
+		_paused_banner.anchor_bottom = _paused_banner.anchor_top
 		var queued := 0
 		for command in w.pending:
 			if int(command.get("issuer", -1)) == _pf():
@@ -887,6 +901,7 @@ func _refresh_selection(w: SimWorld) -> void:
 				var bl := SimWorld.AmmoBearer.load_line(e)  # G6.1 BEARER61 CR seq 331: "Ammo load 2.4 / 3"
 				if bl != "":
 					info += "\n" + bl
+				info += BorerPage13.insp_words(w, e, pf)   # G13 slice 4
 			if String(e.carry.get("res", "")) != "" and int(e.carry.get("amt", 0)) > 0:
 				info += "\nCarrying %d %s" % [int(e.carry.amt), e.carry.res]
 		elif e.kind == "building":
@@ -1037,6 +1052,8 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 		else:
 			sig += FreightPage13.floor_sig(w, ents[0], ents[0].understrike_floors[_us_index(ents[0].understrike_floors)] if not ents[0].get("understrike_floors", []).is_empty() else {})
 	var qsig := ""
+	if mode == "units":
+		sig += BorerPage13.surface_sig(w, ents)   # G13 slice 4
 	if mode == "building":
 		sig += CommandPage13.floor_sig(w, int(ents[0].id))   # G13 slice 4
 		var items: Array = []
@@ -1165,6 +1182,9 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == CommandPage13.PAGE and CommandPage13.on(_world(), bid):   # G13 slice 4
 		CommandPage13.build(self, e)
 		return
+	if bunker.page == BorerPage13.PAGE and RailPage13.on(_world()):   # G13 slice 4
+		BorerPage13.build(self)
+		return
 	if bunker.page == "stock" and SimWorld.Network13.plays(_world(), _pf()):   # G13 LOG-01c
 		FreightPage13.build(self, e)
 		return
@@ -1197,6 +1217,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 		FloorCard13.build(self, e, floors[index] if index >= 0 else {})
 		RailPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})   # G13 slice 4: station, hub
 		CommandPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})
+		BorerPage13.add_floor_button(self)
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
 	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
@@ -1588,6 +1609,7 @@ func _add_unit_buttons(ids: Array, mode: String = "units") -> void:
 	_card_buttons.append({"btn": hold, "kind": "plain"})
 	g2_cmd.add_buttons(mode, ids)
 	g4b_cmd.add_buttons(mode, ids)
+	BorerPage13.add_surface_buttons(self, ids)   # G13 slice 4
 
 
 func _card_button(title: String, cost: String, hotkey: String, icon_id: String) -> Button:
@@ -1700,7 +1722,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 					reason = w.preview_command(order)
 					if rec.cmd.type == "understrike_module_action":
 						var installed: Dictionary = floor.get("room", {})
-						btn.visible = not installed.is_empty() and int(installed.get("remaining_ticks", 1)) == 0
+						btn.visible = not installed.is_empty() and int(installed.get("remaining_ticks", 1)) == 0 and String(order.type) != "understrike_module_action"   # a Transport Hub has no order of this kind
 						match String(order.type):
 							"queue_unit":
 								btn.text = "Train Rifle Squad"
@@ -1951,6 +1973,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 		_hint.text = hint
 		_hint.visible = hint != ""   # an empty label still takes a line
 		_fit_card()
+	if mode == "bunker" and SimWorld.Network13.plays(w, _pf()):
+		_fit_shown()   # G13 slice 4
 	if mode == "building":
 		var q: Array = ents[0].queue
 		for i in _queue_bars.size():
@@ -2078,7 +2102,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_bunker_jump = {}
 			_handled()
 			return
-	if k.keycode == KEY_P:
+	if k.keycode == KEY_P and not (bunker.active and k.shift_pressed and _hotkeys.has("SHIFT+P")):   # slice 4: Shift+P opens the Command Post, it paused the game
 		_set_paused(not bool(mv.get("paused")))
 		_handled()
 		return
@@ -2207,7 +2231,7 @@ func _on_events(events: Array) -> void:
 	var pf := _pf()
 	objectives.update(w, pf, events)
 	for ev in events:
-		if ["Network13", "Rail13", "Command13"].any(func(k): return String(ev.get("type", "")).begins_with(k)):   # G13: grouped bunker-network alerts (C14)
+		if ["Network13", "Rail13", "Command13", "Borer13"].any(func(k): return String(ev.get("type", "")).begins_with(k)):   # G13: grouped bunker-network alerts (C14)
 			if not AttackPage13.told_elsewhere(ev, events):
 				_g13_alert(w, ev)
 			continue
@@ -2377,7 +2401,7 @@ func _g13_alert(w: SimWorld, ev: Dictionary) -> void:
 	if a.has("drop_event"):
 		return
 	if a.is_empty():
-		a = CommandPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Command13") else RailPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Rail13") else NetworkPage13.alert(w, ev, _pf(), showing)
+		a = BorerPage13.alert(ev, _pf()) if String(ev.type).begins_with("Borer13") else CommandPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Command13") else RailPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Rail13") else NetworkPage13.alert(w, ev, _pf(), showing)
 	if a.is_empty():
 		return
 	if bool(a.get("drop", false)):   # G13: the order is met again: its plan line goes

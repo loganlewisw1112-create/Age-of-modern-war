@@ -141,7 +141,7 @@ func test_surface_lines_trains_and_hatch() -> void:
 	var l: Dictionary = Surface.lines(w, 0)[0]
 	check(l.cut.has(5) and not l.laid.has(5) and l.laid.has(6), "the cut tile is marked, its neighbours stay")
 	check_eq(Surface.lines(w, 1), [], "the other side sees nothing")
-	var c := Surface.hatch_cell(w, s.es[0])
+	var c := Surface.Rail13.Lift13.hatch_cell(w, s.es[0])
 	var e: Dictionary = s.es[0]
 	check(c != Vector2i(-1, -1), "a place for the hatch")
 	check(not Rect2i(c, Vector2i(3, 3)).intersects(Rect2i(e.cell, Vector2i(int(e.size), int(e.size)))), "beside the entrance, not under it")

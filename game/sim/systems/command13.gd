@@ -151,8 +151,10 @@ static func at_lock(w: SimWorld, entrance: Dictionary, floor: Dictionary, raid: 
 ## The return fire falls on the force's vehicles as on the infantry beside them.
 static func hurt(w: SimWorld, entrance: Dictionary, floor: Dictionary, attacker: int, damage: float) -> void:
 	for unit in fighters(w, entrance, floor):
-		unit.hp = maxf(0.0, float(unit.hp) - damage)
+		var hit: float = damage * SimWorld.Network13.BorerParts13.armour(unit)
+		unit.hp = maxf(0.0, float(unit.hp) - hit)
 		if float(unit.hp) > 0.0:
+			SimWorld.Network13.BorerParts13.hit(w, unit, hit)   # DEF-05
 			continue
 		floor.vehicles.erase(unit)
 		w.factions[int(unit.owner)].stats.lost += 1
@@ -392,6 +394,7 @@ static func tick(w: SimWorld) -> void:
 			continue
 		if bool(post.lock):
 			_seal(w, entrance, post)
+		_note_fight(entrance, post)
 		if (w.tick + int(id)) % STEP == 0:
 			_aid(w, entrance)
 			_send(w, entrance, post)
@@ -428,6 +431,17 @@ static func _aid(w: SimWorld, entrance: Dictionary) -> void:
 				unit.erase(k)
 
 
+## A raid at home, however short: the force's vehicles drive out of their bays to fight without an order, and park again after it.
+static func _note_fight(entrance: Dictionary, post: Dictionary) -> void:
+	var home := _floor1(entrance)
+	if not _hostile(home):
+		return
+	for unit in _force(entrance, post.members):
+		if not post.out.has(int(unit.id)) and unit.get("uorder", {}).is_empty() and Floor11.is_vehicle(entrance, unit) and Floor11.floor_of(entrance, unit) == home:
+			post.out.append(int(unit.id))
+	post.out.sort()
+
+
 ## Standing order 2, once a second.
 static func _send(w: SimWorld, entrance: Dictionary, post: Dictionary) -> void:
 	for id in (post.members as Array).duplicate():   # killed, or gone from the bunker
@@ -459,6 +473,8 @@ static func _send(w: SimWorld, entrance: Dictionary, post: Dictionary) -> void:
 			continue
 		if not order.is_empty() and not order.has(FLAG):
 			continue   # the player's order first
+		if target.is_empty() and here == _floor1(entrance) and _hostile(here):   # Send is off: it fights on at home
+			continue
 		if target.is_empty():
 			if post.out.has(id) and _go_home(w, entrance, unit, here, order, k, why):
 				post.out.erase(id)
@@ -503,8 +519,9 @@ static func _go_home(w: SimWorld, entrance: Dictionary, unit: Dictionary, here: 
 		return false
 	if here == home and order.is_empty():
 		if Floor11.is_vehicle(entrance, unit):
-			return true
-		if (unit.ufp as Vector2).distance_to(_place(home, k, false)) < 0.8:
+			if _in_bay(home, unit):   # else it stands where the raid ended, the inner gate perhaps: on to a free bay
+				return true
+		elif (unit.ufp as Vector2).distance_to(_place(home, k, false)) < 0.8:
 			return true
 	elif here != home:
 		var block := _way(w, entrance, unit, here, home)
@@ -515,6 +532,16 @@ static func _go_home(w: SimWorld, entrance: Dictionary, unit: Dictionary, here: 
 	if err != "":
 		_say(why, err)
 	return false
+
+
+## A vehicle stands in a run of bays of its size, or in the service bay.
+static func _in_bay(floor: Dictionary, unit: Dictionary) -> bool:
+	var F = SimWorld.FullFloor13
+	var points: Array = F.bay_points(floor)
+	var size: int = F._size(unit)
+	var spots := range(points.size() - size + 1).map(func(b): return F._run_spot(points, b, size))
+	spots.append(F.service_spot(floor))
+	return spots.any(func(p): return (unit.ufp as Vector2).distance_to(p) < 0.8)
 
 
 ## Where the k-th soldier of the force stands: in the ready room, or on a raided floor in the open hall short of the module.
@@ -597,6 +624,8 @@ static func _state(entrance: Dictionary, post: Dictionary, unit: Dictionary) -> 
 		return "under orders"
 	if int(post.target) >= 0:
 		return "fighting" if int(Floor11.floor_of(entrance, unit).get("id", -1)) == int(post.target) else ("on its way" if post.out.has(int(unit.id)) else "ready")
+	if order.is_empty() and post.out.has(int(unit.id)) and _hostile(Floor11.floor_of(entrance, unit)):
+		return "fighting"   # Send is off and the raid is at home
 	return "coming back" if post.out.has(int(unit.id)) else "ready"
 
 

@@ -23,9 +23,13 @@ class StubView extends RefCounted:
 	var floor_index := 0
 	var plan_mode: Dictionary = {}
 	var view_mode := "hall"
-	var picked: Array = []
+	var picked: Array = []:        # one selection, as in the real view: the units and their ids
+		set(units):
+			picked = units
+			selection = units.map(func(u): return int(u.id))
 	var selection: Array = []
 	var w: SimWorld = null
+	var asked: Array = []          # where a button wanted the view to go
 	func world() -> SimWorld:
 		return w
 	func hover_text() -> String:
@@ -36,6 +40,8 @@ class StubView extends RefCounted:
 		return e.understrike_floors[floor_index]
 	func selected_units() -> Array:
 		return picked
+	func begin_plan(kind: String, template := "") -> void:
+		asked.append(["begin_plan", kind, template])
 	func cancel_plan() -> void:
 		plan_mode = {}
 
@@ -44,6 +50,10 @@ class StubSwitch extends RefCounted:
 	var floor_view = null
 	func leave() -> void:
 		pass
+	func has_bunker() -> bool:
+		return false
+	func jump_to(bunker: int, floor_id: int) -> void:
+		floor_view.asked = [bunker, floor_id]
 
 
 class StubMV extends Node:
@@ -54,8 +64,13 @@ class StubMV extends Node:
 	var speed := 1.0
 	var under_switch = null
 	var selection: Array = []
+	var issued: Array = []         # every order given through the card
+	var centre := Vector2.INF
 	func issue(cmd: Dictionary) -> void:
+		issued.append(cmd.duplicate(true))
 		_world.submit(cmd.merged({"issuer": player_fid}, true))
+	func center_camera_on(p: Vector2) -> void:
+		centre = p
 
 
 ## The real HUD (hud.gd) on bunker `e`, its orders going to the world as the match view's do.

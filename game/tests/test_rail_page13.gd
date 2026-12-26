@@ -1,15 +1,8 @@
-extends "res://tests/rail13_base.gd"
+extends "res://tests/hud13s4_base.gd"
 ## G13 slice 4: the Rail tab and the station, train, hub, track and lift cards (presentation/hud/rail_page13.gd). State in, right button out.
 
 const Page = preload("res://presentation/hud/rail_page13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
-
-
-func _btn(c: Dictionary, title: String) -> Dictionary:
-	for b in c.buttons:
-		if String(b.title) == title:
-			return b
-	return {}
 
 
 func _titles(c: Dictionary) -> Array:
@@ -35,6 +28,7 @@ func test_the_tab_lists_everything_with_its_reason() -> void:
 	var kinds: Array = (Page.rows(w, 0)).map(func(r): return String(r.go.view))
 	for k in ["train", "station", "hub", "lift", "track"]:
 		check(kinds.has(k), "a row for the %s" % k)
+	check(kinds.find("train") < kinds.find("track") and kinds.rfind("track") < kinds.find("station"), "tracks come right after the trains, a cut one is on the first page (%s)" % str(kinds))
 	check_eq(kinds.count("station"), 2, "both stations")
 	check_eq(kinds.count("track"), 2, "both tracks")
 	check(c.buttons.size() <= Page.PER_PAGE + 2, "a page holds eight rows and two arrows")
@@ -46,6 +40,26 @@ func test_the_tab_lists_everything_with_its_reason() -> void:
 	var row: Dictionary = Page.rows(w, 0).filter(func(r): return String(r.go.view) == "train")[0]
 	check(String(row.tip).contains("Waiting for the link to clear."), "the train row carries its reason")
 	s.train.reason = ""
+
+
+## A second, free portal of a linked bunker does not say that the bunker has no link: it names the floor that has it.
+func test_a_free_portal_names_the_floor_that_has_the_link() -> void:
+	var w := _world()
+	var es := _bunkers(w, 2)
+	var e: Dictionary = es[0]
+	var free: Dictionary = {}
+	_link(w, es[0], es[1])
+	var linked := -1
+	for i in e.understrike_floors.size():
+		if not SimWorld.Network13.portal_on(w, e, int(e.understrike_floors[i].id)).is_empty():
+			linked = i
+		elif free.is_empty():
+			free = e.understrike_floors[i]
+	check(linked >= 0 and not free.is_empty(), "one floor has the link, one is free")
+	check(SimWorld.Network13.Links13.build_portal_now(w, e, free, 8) >= 0, "a second portal")
+	var Net = load("res://presentation/hud/network_page13.gd")
+	check(String(Net.portal_line(w, e, free)).contains("this bunker's link is on B%d" % (linked + 1)), Net.portal_line(w, e, free))
+	check(String(Net.portal_line(w, e, e.understrike_floors[linked])).begins_with("Link portal: open"), Net.portal_line(w, e, e.understrike_floors[linked]))
 
 
 func test_track_card_lays_and_relays_with_cost_and_time() -> void:
@@ -129,8 +143,26 @@ func test_hub_floor_card() -> void:
 	var a: Dictionary = s.es[0]
 	a.understrike_floors.append(Understrike._new_floor(w, a, 4, Understrike.rock_at(w, a.cell, 4)))
 	var b: Dictionary = Page.floor_buttons(w, a, a.understrike_floors[-1])[0]
-	check_eq(String(b.title), "Build Transport Hub", "an empty floor can become one")
+	check_eq(String(b.title), "Build Hub", "an empty floor can become one")
 	check(String(b.sub).contains("900") and String(b.sub).contains("70 s"), "with price and time (%s)" % b.sub)
+
+
+## Build Hub gives an order and opens no card. Its button read the card it does not have: a script error at every press.
+func test_build_hub_is_pressed_on_the_real_card() -> void:
+	var w := _world()
+	var e: Dictionary = _bunkers(w, 1)[0]
+	e.understrike_floors[1].erase("room")
+	var hud = _hud(w, e, "floor")
+	hud.mv.under_switch.floor_view.floor_index = 1
+	_redo(hud, e)
+	hud._card_sig = "before"
+	_real(hud, "Build Hub").pressed.emit()
+	check_eq(hud.mv.issued.map(func(c): return c.type), ["rail13_hub"], "one order")
+	check_eq(String(hud.bunker.page), "floor", "the floor's own card stays")
+	check(hud._card_sig != "before", "and is made anew at once")
+	_run(w, 1)
+	check(not w.sys_state.rail13.hubs.is_empty() or not (e.understrike_floors[1].get("room", {}) as Dictionary).is_empty(), "the work has begun")
+	_free(hud)
 
 
 func test_lift_card() -> void:

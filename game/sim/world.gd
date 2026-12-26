@@ -239,6 +239,7 @@ const COMMANDS := {
 	"network13_fill_work": Network13, "network13_floor_switch": Network13,
 	"rail13_lay": Network13.Rail13, "rail13_hub": Network13.Rail13, "rail13_train": Network13.Rail13, "rail13_order": Network13.Rail13,   # G13 slice 4
 	"rail13_lift": Network13.Rail13, "command13_set": Network13.Command13, "command13_force": Network13.Command13,
+	"borer13_repair": Network13.BorerParts13, "borer13_mode": Network13.Signature13,
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -535,7 +536,7 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "rail13"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("practice13", false)) and not bool(c.get("network13", false)):
@@ -544,6 +545,8 @@ static func validate_config(c: Dictionary) -> String:
 		return "practice13_s2 needs practice13."
 	if bool(c.get("rail13", false)) and not bool(c.get("network13", false)):
 		return "rail13 needs network13."
+	if bool(c.get("practice13_s4", false)) and not (bool(c.get("practice13", false)) and bool(c.get("rail13", false))):
+		return "practice13_s4 needs practice13 and rail13."
 	if MatchWorld12.validate(c) != "":   # G12 close-out: languages, ecology
 		return MatchWorld12.validate(c)
 	if c.has("doctrine") and Doctrine12.validate(c.doctrine) != "":   # G12: doctrine per side

@@ -182,6 +182,7 @@ static func lay_error(w: SimWorld, fid: int, link_id: int, bunker: int, kind := 
 	return ""
 
 
+## start: the bunker the first tile was laid from, for the picture; `from` follows the last order (saves from before it have no start).
 ## A new track, or the crews go back to one that is unfinished or cut: only what is missing is laid (rail.gd's rule).
 static func _lay(w: SimWorld, link_id: int, bunker: int, kind: String) -> void:
 	var link: Dictionary = w.sys_state.network13.links[link_id]
@@ -189,7 +190,7 @@ static func _lay(w: SimWorld, link_id: int, bunker: int, kind: String) -> void:
 	var ends := _ends(w, link)
 	if not tracks.has(link_id):
 		tracks[link_id] = {"link": link_id, "kind": kind, "owner": int(link.owner) if link.has("owner") else holder(w, bunker), "a": ends[0], "b": ends[1],
-			"length": int(link.length), "done": 0, "ticks": 0, "from": bunker, "laying": false, "pause": "", "cut": [], "hp": [], "lock": -1}
+			"length": int(link.length), "done": 0, "ticks": 0, "from": bunker, "start": bunker, "laying": false, "pause": "", "cut": [], "hp": [], "lock": -1}
 	var track: Dictionary = tracks[link_id]
 	track.laying = true
 	track.from = bunker

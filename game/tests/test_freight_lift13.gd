@@ -165,3 +165,73 @@ func test_a_vehicle_ordered_away_is_left_behind() -> void:
 	check(w.entities.has(int(tanks[0].id)), "the first is up")
 	check_eq(_on_floor(e, int(tanks[1].id)), 1, "the second stayed")
 	_books_ok()
+
+
+## They come out where the raised deck shows them, nose to the back of the hatch, and drive off it; nothing jumps to the ring.
+func test_they_drive_off_the_deck() -> void:
+	var w := _world()
+	var e := _setup(w)
+	var at := Lift13.hatch_cell(w, e)
+	check(at != Vector2i(-1, -1), "there is ground for the hatch")
+	var ids := _riding(w, e)
+	_run(w, 1500, func(): return String(_lift(w, e).state) == "idle")
+	for i in 2:
+		var unit: Dictionary = w.entities[ids[i]]
+		var place := Vector2(at) + Vector2(1.5 + [0.0, -0.95][i], 1.6)
+		check((unit.pos as Vector2).distance_to(place) < 0.15 and absf(float(unit.facing) + PI / 2.0) < 0.01, "%d on the deck: %s for %s, facing %.2f" % [i, unit.pos, place, unit.facing])
+	var before := ids.map(func(id): return w.entities[id].pos)
+	var most := 0.0
+	for i in 200:
+		w.step()
+		for k in 2:
+			most = maxf(most, (w.entities[ids[k]].pos as Vector2).distance_to(before[k]))
+			before[k] = w.entities[ids[k]].pos
+	check(most < 0.4, "no step longer than a drive: %.2f" % most)
+	for id in ids:
+		var c: Vector2i = w.cell_of(w.entities[id].pos)
+		check(not Rect2i(at, Vector2i(3, 3)).has_point(c), "%d has left the hatch: %s" % [id, c])
+	check(not _lift(w, e).has("off"), "nothing left to do for the lift")
+	_books_ok()
+
+
+## The player's order given on the deck stands.
+func test_an_order_on_the_deck_stands() -> void:
+	var w := _world()
+	var e := _setup(w)
+	var ids := _riding(w, e)
+	_run(w, 1500, func(): return String(_lift(w, e).state) == "idle")
+	var to := Vector2(w.entities[ids[0]].pos) + Vector2(0.0, 12.0)
+	do_cmd(w, 0, {"type": "move", "unit_ids": [ids[0]], "target": to})
+	w.destroy(int(ids[1]), "killed", 1)
+	_run(w, 300)
+	check((w.entities[ids[0]].pos as Vector2).distance_to(to) < 1.5, "it went where it was sent: %s for %s" % [w.entities[ids[0]].pos, to])
+
+
+func test_a_blocked_hatch_is_not_driven_into() -> void:
+	var w := _world()
+	var e := _setup(w)
+	var at := Lift13.hatch_cell(w, e)
+	var ids := _riding(w, e)
+	var block := w.spawn_unit("mbt", 0, Vector2(at) + Vector2(1.5, 1.6))
+	check_eq(Lift13.deck_places(w, e, 2), [], "something stands on the deck's place")
+	_run(w, 1500, func(): return String(_lift(w, e).state) == "idle")
+	check(ids.all(func(id): return w.entities.has(id) and (w.entities[id].pos as Vector2).distance_to(w.entities[block].pos) >= 0.9), "they come out beside it")
+	for id in ids + [block]:
+		w.entities.erase(int(id))   # not destroyed: a crew would climb out
+	w.cache.erase("sim_index")
+	check_eq(Lift13.deck_places(w, e, 3).size(), 3, "free again: hatch %s, units near %s" % [Lift13.hatch_cell(w, e), w.entities.values().filter(func(u): return u.kind == "unit" and (u.pos as Vector2).distance_to(Vector2(at)) < 4.0).map(func(u): return [u.id, u.def, u.pos])])
+	_books_ok()
+
+
+func test_without_ground_for_a_hatch_they_come_out_at_the_ring() -> void:
+	var w := _world()
+	var e := _setup(w)
+	for c in SimWorld.Construction.ring_cells(e.cell, int(e.size), 2):
+		if not Rect2i(e.cell - Vector2i.ONE, Vector2i.ONE * (int(e.size) + 2)).has_point(c):
+			w.map.terrain[c.y * int(w.map.w) + c.x] = Terrain.RIDGE
+	SimWorld.Movement.rebuild_nav(w)
+	check_eq([Lift13.hatch_cell(w, e), Lift13.deck_places(w, e, 1)], [Vector2i(-1, -1), []], "one free tile round the entrance: no hatch")
+	var ids := _riding(w, e)
+	_run(w, 1500, func(): return String(_lift(w, e).state) == "idle")
+	check(ids.all(func(id): return w.entities.has(id) and SimWorld.Construction.ring_cells(e.cell, int(e.size), 1).has(w.cell_of(w.entities[id].pos))), "both on the ring, as before")
+	_books_ok()

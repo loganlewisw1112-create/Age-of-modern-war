@@ -19,6 +19,7 @@ const Stock13 = preload("res://sim/systems/stock13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const RailPage13 = preload("res://presentation/hud/rail_page13.gd")
 const CommandPage13 = preload("res://presentation/hud/command_page13.gd")
+const BorerPage13 = preload("res://presentation/hud/borer_page13.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
@@ -94,8 +95,8 @@ func sig() -> String:
 	var g13 := vm   # G13: the Network page rows, or the floor card's link and trip buttons (empty with G13 off)
 	var gw: SimWorld = hud_world()
 	if gw != null:
-		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else rail_sig(gw) if page == "rail" else CommandPage13.sig(rail_hud.get_ref() if rail_hud != null else null, gw, int(entrance().get("id", -1)), selected_ids()) if page == "command" \
-			else NetworkPage13.floor_sig(gw, entrance(), floor) + CommandPage13.floor_sig(gw, int(entrance().get("id", -1))))
+		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else rail_sig(gw) if page == "rail" else CommandPage13.sig(rail_hud.get_ref() if rail_hud != null else null, gw, int(entrance().get("id", -1)), selected_ids()) if page == "command" else BorerPage13.sig(gw, selected_units()) if page == BorerPage13.PAGE \
+			else NetworkPage13.floor_sig(gw, entrance(), floor) + CommandPage13.floor_sig(gw, int(entrance().get("id", -1))) + BorerPage13.floor_sig(gw, selected_units()))
 	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
 		str(int(room.get("remaining_ticks", 0)) > 0), page, String(tool.get("kind", "")) + String(tool.get("template", "")),
 		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above), g13]
@@ -257,7 +258,7 @@ func inspect(hud, w: SimWorld) -> void:
 		hud._insp_counts.remove_child(c)
 		c.queue_free()
 	hud._insp_wound.set_unit({})
-	if RailPage13.inspect(hud, w) or CommandPage13.inspect(hud, w):   # G13 slice 4: the open rail or command card's lines
+	if RailPage13.inspect(hud, w) or CommandPage13.inspect(hud, w) or BorerPage13.inspect(hud, w):   # G13 slice 4: the open rail or command card's lines
 		return
 	if e.is_empty() or floor.is_empty():
 		hud._insp_name.text = "Bunker"
@@ -280,7 +281,7 @@ func inspect(hud, w: SimWorld) -> void:
 		hud._insp_name.text = "%s  (B%d)" % [String(d.get("name", u.def)), depth]
 		var room: Dictionary = home.get("room", {})
 		var repair_why := SimWorld.Understrike11.repair_why(w, e, home, u)   # B-305 (orch round22): the sim's own repair gate, "" when it repairs it this tick
-		var repairing: bool = (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp) and repair_why == ""   # B-300: driving to its bay it says Moving
+		var repairing: bool = (home.get("vehicles", []) as Array).has(u) and SimWorld.Network13.BorerParts13.hurt(u) and repair_why == ""   # B-300: driving to its bay it says Moving
 		var act := activity(w, e, u, repairing)
 		if not (repairing and (act == "Ready" or act.begins_with("Moving"))):   # B-294: one state line: under repair the card says Repairing below, never Ready or Moving as well
 			info += "
@@ -296,13 +297,14 @@ func inspect(hud, w: SimWorld) -> void:
 			if extra != "":
 				info += "
 " + extra
-		if (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp):
+		if (home.get("vehicles", []) as Array).has(u) and SimWorld.Network13.BorerParts13.hurt(u):
 			if repairing:
 				info += "
 Repairing" + ("  (priority)" if int(room.get("priority_vehicle", -1)) == int(u.id) else "")
 			else:
 				info += "
 " + (repair_why if repair_why != "" else "Damaged: park it on a Workshop floor for repairs")   # B-305: why the sim does not repair it
+		info += BorerPage13.insp_words(w, u, int(e.owner))   # G13 slice 4
 		info += "
 Right-click the floor to move · A attack-move · S stop · H hold"
 		if Floor11.in_cabin(e, int(u.id)) and Floor11.is_vehicle(e, u):   # dbg39: a cabin rider's right-click is a move order: it rides on, then drives there

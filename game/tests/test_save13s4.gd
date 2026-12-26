@@ -126,6 +126,37 @@ func test_saves_of_the_command_post() -> void:
 	_roundtrip(w, "command-breach")
 
 
+## A borer with worn and broken parts bores at full power, one waits in the workshop, a third drives hurt on the surface, and an exit is being heard.
+func test_saves_of_damaged_borers() -> void:
+	var sides: Array = SimWorld.default_config().sides.duplicate(true)
+	sides[1].faction = "human_b"
+	sides[1].ai = true   # a side that raids
+	var w := _world({"sides": sides})
+	w.ai_state[1].next_think_tick = 1 << 40
+	var bs := _bunkers(w, 2)
+	var net: Dictionary = w.sys_state.network13
+	var pa := _portal(w, bs[0])
+	var pb := _portal(w, bs[1])
+	var lev := _park(w, bs[0], "a_mb_leviathan", Floor11.floor_index(bs[0], int(net.portals[pa].floor_id)))
+	_ok(w, _cmd("network13_connect", bs[0], {"portal_id": pa, "to_portal_id": pb, "vehicle_id": int(lev.id)}), "connect")
+	_ok(w, {"type": "borer13_mode", "issuer": 0, "vehicle_id": int(lev.id), "mode": "fast"}, "full power")
+	var link: Dictionary = net.links[int(net.portals[pa].link)]
+	_run(w, 1500, func(): return int(link.bore.done) >= 1)
+	var delver := _park(w, bs[1], "a_mb_delver", 0)
+	delver.parts13 = {"n": 2, "lost": {"cutter": 100000, "armour": 50000}}
+	_ok(w, {"type": "borer13_repair", "issuer": 0, "vehicle_id": int(delver.id), "part": "armour"}, "armour first")
+	var out: Dictionary = w.entities[w.spawn_unit("a_mb_viper", 0, Vector2(20.5, 40.5))]
+	SimWorld.Network13.BorerParts13.wear(w, out, "drive", 70000)
+	do_cmd(w, 0, {"type": "move", "unit_ids": [int(out.id)], "target": Vector2(40.5, 40.5)})
+	var floor: Dictionary = bs[1].understrike_floors[1]
+	floor.boring = {"cell": Understrike._breakthrough_site(w, bs[1]), "ticks": 400, "total": 1300}
+	for i in 3:
+		w.spawn_unit("rifleman", 1, Vector2(floor.boring.cell) + Vector2(4.5 + i * 0.4, 0.5))
+	_run(w, 40, func(): return w.sys_state.has("signature13"))
+	check(w.sys_state.has("signature13") and lev.has("parts13") and delver.has("parts13") and out.has("b13mv"), "all of it is there to save: %s" % [[w.sys_state.has("signature13"), lev.get("parts13"), delver.get("parts13"), out.get("b13mv")]])
+	_roundtrip(w, "borers")
+
+
 ## Raiders hold a station, and a train stands in reach of raiders on its link: the clocks and what the side has found are saved.
 func test_saves_of_the_attacks() -> void:
 	var w := _world()

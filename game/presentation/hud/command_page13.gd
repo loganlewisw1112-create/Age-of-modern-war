@@ -10,6 +10,7 @@ const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const PAGE := "command"
 const META := "command13_card"   # {view: post | force}
 const KEYS := ["Q", "W", "E", "R", "T", "Y", "U", "I"]
+const CARD_KEYS := ["A", "D", "K"]   # Shift chords of the three orders outside the page: Auto-Defend, Dispatch, locK
 const MEMBERS := 6               # Take Off buttons: two vehicles and two squads, or four of each half and half
 const NAMES := {"auto": "Auto-Defend Bunker", "send": "Send Reaction Force", "lock": "Lock Down Bunker"}
 const TIPS := {"auto": "Every floor of this bunker defends itself, new floors too. The floors' own settings stay as they are.",
@@ -135,7 +136,7 @@ static func _force_card(w: SimWorld, bunker: int, p: Dictionary, place: String) 
 	var out: Array = []
 	var all := groups(w, bunker, p)
 	for g in all.slice(0, MEMBERS):
-		out.append(_b("Take Off %s" % g.name, String(g.words), "It leaves the reaction force and takes your orders again. Free, at once.",
+		out.append(_b("Take Off", "%s\n%s" % [g.name, g.words], "It leaves the reaction force and takes your orders again. Free, at once.",
 			{"cmd": {"type": "command13_force", "bunker_id": bunker, "bunker_unit_ids": g.ids, "on": false}}))
 	if all.size() > 1:
 		out.append(_b("Stand Down All", "free · at once", "Everybody leaves the reaction force.",
@@ -172,11 +173,13 @@ static func build(hud, e: Dictionary) -> void:
 			FreightPage13._refresh(hud))
 
 
+## `keys`: the page's own letters; else the Shift chords of the floor's and the entrance's card.
 static func _put(hud, list: Array, bunker: int, keys: bool) -> void:
-	for b in list:
-		var key := String(b.get("key", "")) if keys else ""
+	for i in list.size():
+		var b: Dictionary = list[i]
+		var key := String(b.get("key", "")) if keys else "SHIFT+" + String(CARD_KEYS[i])
 		var next: Dictionary = b.get("then", b.get("go", {}))
-		FreightPage13._btn(hud, String(b.title), key, key, String(b.tip), func():
+		FreightPage13._btn(hud, String(b.title), key if keys else "", key, String(b.tip) + ("" if keys else " Key: Shift+%s." % CARD_KEYS[i]), func():   # no letters in the corner of a small card: they would lie on the name
 			if b.has("floor"):
 				show_floor(hud, bunker, int(b.floor))
 				return

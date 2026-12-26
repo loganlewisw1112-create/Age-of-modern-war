@@ -973,6 +973,8 @@ func _lay_flat(man: Dictionary, st: String, from: String) -> void:
 		K._labels = []
 		K._T = M.pose(K.ORG, 0.0)
 		K.O2.air = false
+		if APC_POSES.has(_type):   # the reaction carriers drive: worked out per frame, as in _frame, or the floor under them counts as standing and hides the real vehicles
+			_standin_prints = _apc_prints(scr)
 		var cap: Array = []
 		(spec.hall as Callable).call(cap)
 		var bare := _without_scaffold(cap.filter(func(pt): return not _standin_prints.has(_print(pt))))

@@ -98,6 +98,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "This floor already has a breakthrough or a boring job."
 		if not bunker_has_power(w, entrance):
 			return "Restore bunker power."
+		if SimWorld.Network13.BorerParts13.exit_error(floor, cmd) != "":
+			return SimWorld.Network13.BorerParts13.exit_error(floor, cmd)   # G13 slice 4 DEF-05
 		if cmd.has("vehicle_id") and _exit_borer(w, floor, int(cmd.vehicle_id)).is_empty():
 			return "That borer cannot open a surface exit now."
 		if cmd.has("cell"):
@@ -259,7 +261,7 @@ static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, uni
 		return "No repairs: this floor is not secure"
 	if w.sys_state.has("network13") and not SimWorld.FullFloor13.in_repair_bay(floor, unit):
 		return REPAIR_NOT_IN_BAY
-	return ""
+	return SimWorld.Network13.Signature13.repair_hold(w, unit)   # G13 slice 4: not while it bores
 
 
 static func _shut13(room: Dictionary) -> bool:
@@ -366,7 +368,7 @@ static func _exit_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1) ->
 	var best_ticks := 1 << 30
 	for unit in floor.get("vehicles", []):
 		var def := Content.unit(String(unit.def))
-		if not def.has("understrike_bore_ticks") or w.tick < int(unit.get("bore_ready_at", 0)):
+		if not def.has("understrike_bore_ticks") or w.tick < int(unit.get("bore_ready_at", 0)) or SimWorld.Network13.BorerParts13.bore_error(unit) != "":
 			continue
 		if vehicle_id >= 0 and int(unit.id) != vehicle_id:
 			continue
@@ -382,7 +384,8 @@ static func _site_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1) ->
 		var def := Content.unit(String(unit.def))
 		if vehicle_id >= 0 and int(unit.id) != vehicle_id:
 			continue
-		if bool(def.get("understrike_bore_site", false)) and def.has("understrike_bore_ticks") and w.tick >= int(unit.get("bore_ready_at", 0)):
+		if bool(def.get("understrike_bore_site", false)) and def.has("understrike_bore_ticks") and w.tick >= int(unit.get("bore_ready_at", 0)) \
+				and SimWorld.Network13.BorerParts13.bore_error(unit, true) == "":
 			return unit
 	return {}
 
@@ -646,6 +649,8 @@ static func _borer_support(floor: Dictionary, benefit: String) -> int:
 		return 0
 	var best := 0
 	for unit in floor.get("vehicles", []):
+		if unit.has("parts13") and SimWorld.Network13.BorerParts13.lost(unit, benefit):
+			continue
 		best = maxi(best, int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0)))
 	return best
 
@@ -656,6 +661,8 @@ static func _parked_support(floor: Dictionary, benefit: String) -> int:
 		return 0
 	var best := 0
 	for unit in floor.get("vehicles", []):
+		if unit.has("parts13") and SimWorld.Network13.BorerParts13.lost(unit, benefit):
+			continue
 		best = maxi(best, int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0)))
 	return best
 
@@ -776,7 +783,8 @@ static func _detect_raids(w: SimWorld, entrance: Dictionary, approaches: Array) 
 			if int(attackers[fid]) < 3:
 				continue
 			floor.raid = {"owner": fid, "strength": mini(8, int(attackers[fid])), "pressure": 0,
-				"approach": w.cell_of(site.pos), "opens_at": w.tick + ASSAULT_DIG_TICKS + _raid_warning(entrance, floor)}
+				"approach": w.cell_of(site.pos), "opens_at": w.tick + ASSAULT_DIG_TICKS + _raid_warning(entrance, floor)
+				- SimWorld.Network13.Signature13.alerted(w, fid, entrance, floor)}
 			w.emit("UnderstrikeRaidDetected", {"building_id": entrance.id, "floor_id": floor.id,
 				"attacker": fid, "approach": floor.raid.approach})
 			break
@@ -1225,7 +1233,7 @@ static func _tick_operations(w: SimWorld) -> void:
 				keep = true
 				if powered and sector_operational(floor) and not floor.has("raid"):
 					var job: Dictionary = floor.boring
-					job.ticks = maxi(0, int(job.ticks) - 1)
+					job.ticks = maxi(0, int(job.ticks) - SimWorld.Network13.Signature13.work(w, entrance, job))   # 1 without G13 slice 4
 					if int(job.ticks) == 0 and Terrain.buildable(w.terrain_at(job.cell)) and not SimWorld.Construction.building_at_cell(w, job.cell):
 						floor.surface_exit = job.cell
 						floor.exit_clearance = _bored_clearance(floor, job)
@@ -1252,7 +1260,8 @@ static func _tick_operations(w: SimWorld) -> void:
 						if mult != 100:
 							heal = heal * mult / 100.0
 					unit.hp = minf(float(unit.max_hp), float(unit.hp) + heal)
-					if priority and float(unit.hp) >= float(unit.max_hp):
+					SimWorld.Network13.BorerParts13.repair(unit, heal)   # G13 slice 4 DEF-05: a borer's parts
+					if priority and float(unit.hp) >= float(unit.max_hp) and not unit.has("parts13"):
 						room.erase("priority_vehicle")
 					repairing = repairing or float(unit.hp) < float(unit.max_hp)
 			keep = keep or building or repairing or not floor.get("vehicles", []).is_empty()

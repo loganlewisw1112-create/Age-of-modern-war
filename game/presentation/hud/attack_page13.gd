@@ -70,6 +70,15 @@ static func trains_in(w: SimWorld, fid: int, link_id: int) -> Array:
 	return Rail13.sorted(trains).filter(func(t): return int(trains[t].lk) == link_id and int(trains[t].owner) == fid)
 
 
+## Own trains at a station or in a hub whose way leads through this link and that can still be called back, by id.
+static func trains_before(w: SimWorld, fid: int, link_id: int) -> Array:
+	var trains: Dictionary = w.sys_state.rail13.trains
+	return Rail13.sorted(trains).filter(func(i):
+		var t: Dictionary = trains[i]
+		return int(t.lk) < 0 and int(t.owner) == fid and Trains13.order_error(w, {"issuer": fid, "train_id": int(i), "order": "recall"}) == "" \
+			and SimWorld.Network13.Trips13.find_route(w, int(t.at), Trains13._target(t), String(t.kind)).any(func(l): return int(l) == link_id))
+
+
 static func _trains_words(w: SimWorld, ids: Array) -> String:
 	return ", ".join(ids.map(func(t): return String(w.sys_state.rail13.trains[t].name)))
 
@@ -125,10 +134,12 @@ static func _link_card(w: SimWorld, fid: int, id: int) -> Dictionary:
 		var route: Array = link.route
 		out.append(RailPage13._b("Show on Map", "send troops there", "Goes to the surface above the raiders. Three of them make a raid: with fewer left it ends.",
 			{"map": Vector2(route[clampi(int(rec.cell), 0, route.size() - 1)]) + Vector2(0.5, 0.5)}))
-	for t in trains_in(w, fid, id).slice(0, 2):
-		var name := String(w.sys_state.rail13.trains[t].name)
-		for o in [["Hold", "hold", "It stops where it is, clear of the raiders if it is not yet there."], ["Recall", "recall", "It turns back and brings its goods home."]]:
-			out.append(RailPage13._b("%s %s" % [o[0], name], "free · at once", String(o[2]), {"cmd": {"type": "rail13_order", "train_id": int(t), "order": String(o[1])}}))
+	for t in trains_in(w, fid, id).slice(0, 2):   # in the tunnel a train can stop and go on, never turn back: Recall is for the ones that still stand before it
+		var held := bool(w.sys_state.rail13.trains[t].hold)
+		out.append(RailPage13._b("%s %s" % ["Go" if held else "Hold", w.sys_state.rail13.trains[t].name], "free · at once", "It goes on with its work." if held else "It stops where it is, clear of the raiders if it is not yet there. In the tunnel it cannot be called back.",
+			{"cmd": {"type": "rail13_order", "train_id": int(t), "order": "go" if held else "hold"}}))
+	for t in trains_before(w, fid, id).slice(0, 2):
+		out.append(RailPage13._b("Recall %s" % w.sys_state.rail13.trains[t].name, "free · it stays out", "It does not go into this link: it comes home, its goods go back to where they came from.", {"cmd": {"type": "rail13_order", "train_id": int(t), "order": "recall"}}))
 	if not bool(link.get("lined", false)):
 		out.append(RailPage13._b("Line the Link", "on the Network page", "A lined link does not collapse. A borer with a lining kit does it.", {"page": "network"}))
 	out.append(RailPage13._b("Track", "relay what is cut", "The track in this link.", RailPage13._go("track", id)))
@@ -150,7 +161,7 @@ static func _node_card(w: SimWorld, _fid: int, b: int, hub: bool) -> Dictionary:
 		var train: Dictionary = w.sys_state.rail13.trains[t]
 		out.append(RailPage13._b(String(train.name), RailPage13.first_line(RailPage13.train_words(w, train)), "Send it away.", RailPage13._go("train", int(t))))
 	out.append(RailPage13._b("Hub" if hub else "Station", "", "Its own card.", RailPage13._go("hub" if hub else "station", b)))
-	return {"title": "ATTACK  ·  %s of %s" % [node_word(hub), Rail13.name_of(w, b)], "lines": _node_lines(w, hub, b), "buttons": out}
+	return {"title": "ATTACK  ·  %s, %s" % [Rail13.name_of(w, b), "hub" if hub else "station"], "lines": _node_lines(w, hub, b), "buttons": out}
 
 
 ## The line on a track, station or hub card: under attack (first), else what is known of its being found (DEF-04).

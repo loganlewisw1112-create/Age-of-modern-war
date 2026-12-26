@@ -68,8 +68,9 @@ func test_the_force_is_picked_shown_and_taken_off() -> void:
 	var c := Page.card(w, b, "force")
 	check(String(Page.card(w, b).lines[-2]).contains("2 of 2 squads"), "the card counts the squads (%s)" % str(Page.card(w, b).lines))
 	check_eq(c.buttons.size(), 3, "one button for each squad and Stand Down All")
-	check(String(c.buttons[0].title).ends_with(" x4"), "a squad leaves as one (%s)" % c.buttons[0].title)
-	check(String(c.buttons[0].sub).begins_with("B1"), "it says where it is")
+	var off: Array = String(c.buttons[0].sub).split("\n")   # who on the first line under the order, where on the second
+	check(String(off[0]).ends_with(" x4"), "a squad leaves as one (%s)" % str(off))
+	check(off.size() == 2 and String(off[1]).begins_with("B1"), "it says where it is")
 	_press(w, c.buttons[1], "take the second squad off")
 	check_eq(int(Command13.page(w, b).squads), 1, "one squad left")
 	check_eq(String(_btn(Page.card(w, b, "post", four), "Add Selected").why), "These units are already in the reaction force.", "no second time")
@@ -165,12 +166,29 @@ func test_a_raided_link_has_a_row_a_card_and_orders() -> void:
 	check(c.lines.any(func(l): return String(l).contains("not lined")), "an unlined link can come down")
 	check(c.lines.any(func(l): return String(l).contains("destroyed")), "the Machine destroys a train that stands")
 	check(_btn(c, "Show on Map").map is Vector2, "the place on the map")
-	var call := _btn(c, "Recall %s" % r.train.name)
-	check(w.preview_command((call.cmd as Dictionary).merged({"issuer": 0})).begins_with("It is in the tunnel"), "Recall carries the simulation's reason")
+	check(w.preview_command({"type": "rail13_order", "issuer": 0, "train_id": int(r.train.id), "order": "recall"}).begins_with("It is in the tunnel"), "in the tunnel it cannot turn back")
+	check(_btn(c, "Recall %s" % r.train.name).is_empty() and String(_btn(c, "Hold %s" % r.train.name).tip).contains("cannot be called back"), "so the card has no Recall that is always grey, and Hold says why")
 	_press(w, _btn(c, "Hold %s" % r.train.name), "hold the train")
+	c = Rail.card(w, 0, row.go)
+	check(_btn(c, "Hold %s" % r.train.name).is_empty(), "held: the button is Go now")
+	_press(w, _btn(c, "Go %s" % r.train.name), "and on again")
 	check_eq(String(_btn(Rail.card(w, 0, {"view": "track", "id": int(r.lid)}), "Under Attack").go.view), "raid_link", "the track card leads there")
 	w.sys_state.network13.erase("link_raids")
 	check_eq(String(Rail.card(w, 0, row.go).lines[0]), "The raiders have left.", "over: the open card says so")
+
+
+func test_a_train_before_a_raided_link_can_be_called_back_there() -> void:
+	var w := _enemy()
+	var r := _line(w)
+	_fill(w, r.a, "ore", 100)
+	_link_raid(w, r)
+	var go := {"view": "raid_link", "id": int(r.lid), "page": 0}
+	check(_btn(Rail.card(w, 0, go), "Recall %s" % r.train.name).is_empty(), "a train without a job has nothing to call off")
+	_ok(w, _cmd("network13_ship", r.a, {"key": "ore", "pallets": 4, "to_bunker": int(r.b.id)}), "ship")
+	_run(w, 2000, func(): return String(r.train.state) == "loading")
+	_press(w, _btn(Rail.card(w, 0, go), "Recall %s" % r.train.name), "call it back before it goes in")
+	_run(w, 5)
+	check(int(r.train.lk) < 0 and _btn(Rail.card(w, 0, go), "Recall %s" % r.train.name).is_empty(), "it stays out")
 
 
 func test_a_held_station_counts_down_and_can_be_sealed() -> void:
@@ -254,23 +272,110 @@ func test_the_real_lock_down_button_locks_and_leaves_auto_defend_on() -> void:
 		_free(hud)
 
 
-## The short names of the floor card leave room for their key in the corner, on the narrowest button too.
+## The first line of every button on the cards stays clear of its key, on the buttons as _fit_card really makes them (their own width, height and font size: on a
+## tall button the name stands a pixel or more below the key: seen clear on the 40 high buttons at 1280x720, touching on the 36 high ones),
+## at the card widths where a column more just fits (576, 692, 808, 924: the narrowest buttons), at the least width and at that of a 1280x720 window.
+const CAP := 0.75   # a capital's height as a share of the font size
+const CARD_WIDTHS := [500.0, 576.0, 692.0, 808.0, 924.0, 1006.0]
+
+
 func test_the_key_in_the_corner_does_not_cover_the_name() -> void:
 	var w := _world()
-	var hud := _hud(w, _post(w), "floor")
-	var f: Font = hud.layer.root.theme.get_font("font", "Button")
-	var btn: Button = null
-	for rec in hud._card_buttons:
-		if String(rec.get("hk", "")) == "Sh+P":
-			btn = rec.btn
-	check(btn != null, "the Command Post's button is on the floor card")
-	if btn != null:
-		var name_w := f.get_string_size(String(btn.text).split("\n")[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var badge := btn.get_node("HotkeyBadge") as Label
-		var key_w := UiKit.font(true).get_string_size(badge.text, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.layer.root.theme.get_font_size("font_size", "SmallLabel")).x
-		var pad: float = hud.layer.root.theme.get_stylebox("normal", "Button").get_margin(SIDE_LEFT)
-		check(pad + name_w <= Hud.BTN_MIN_W - 4.0 - key_w, "name %.0f + key %.0f px fit the narrowest button" % [pad + name_w, key_w])
-	_free(hud)
+	var e := _post(w)
+	var seen := {}
+	var narrow := 999.0
+	var low := 999.0
+	for page in ["floor", "post", "force", "dig"]:
+		var hud := _hud(w, e, "floor")
+		if page == "post" or page == "force":
+			if page == "force":
+				var ids := _squad(w, e, 3, 77) + [int(Understrike.park_practice_vehicle(w, e, e.understrike_floors[0], "a_old_tank").id)]
+				_ok(w, {"type": "command13_force", "issuer": 0, "bunker_id": int(e.id), "bunker_unit_ids": ids, "on": true}, "a force to take off")
+			Page.open(hud, page)
+			_redo(hud, e)
+		elif page == "dig":
+			e.understrike_floors[0].room = {"id": w._new_id(), "type": "security", "remaining_ticks": 0, "up13": {"type": "security", "phase": "dig"}}
+			_redo(hud, e)
+		hud.layer.root.size = Vector2(1600.0, 900.0)
+		for card_w in CARD_WIDTHS:
+			hud._card_cv.size = Vector2(card_w, 200.0)
+			hud._fit_card()
+			for rec in hud._card_buttons:
+				if rec.btn.get_node_or_null("HotkeyBadge") != null:
+					seen[String(rec.btn.text).split("\n")[0]] = true
+					_key_clear(hud, rec.btn, "%s card at %d" % [page, int(card_w)])
+					narrow = minf(narrow, rec.btn.custom_minimum_size.x)
+			if card_w == 1006.0:
+				_redo(hud, e)
+				check(hud._card_buttons.any(func(r): return not r.btn.visible) or page == "post" or page == "force", "%s: orders that do not apply are hidden" % page)
+				low = minf(low, hud._card_buttons[0].btn.custom_minimum_size.y)
+		_free(hud)
+	for name in ["Command", "Take Off", "Cancel Dig"]:
+		check(seen.has(name), "%s was measured (%s)" % [name, str(seen.keys())])
+	check_eq(narrow, Hud.BTN_MIN_W, "the narrowest button the card makes was among them")
+	check(low > 45.0, "on a 1280x720 or 1920x1080 window the hidden orders take no room: the lowest button is %.0f high (34 with them)" % low)
+
+
+## The rows of the floor cards fit the card: a button with more text than its row holds makes the row higher, and then the last row is cut off by a scroll bar.
+func test_the_rows_of_the_floor_cards_fit_the_card() -> void:
+	var w := _world()
+	var e := _post(w)
+	var seen := {}
+	for name in ["command floor", "small module", "empty floor"]:
+		if name != "command floor":
+			e.understrike_floors[0].room = {} if name == "empty floor" else {"id": w._new_id(), "type": "security", "remaining_ticks": 0}
+		var hud := _hud(w, e, "floor")
+		hud.layer.root.size = Vector2(1600.0, 900.0)
+		var th: Theme = hud.layer.root.theme
+		var box: StyleBox = th.get_stylebox("normal", "Button")
+		for card_w in [924.0, 1006.0]:
+			hud._card_cv.size = Vector2(card_w, 200.0)
+			_redo(hud, e)
+			hud._fit_card()
+			var rows: Array = []
+			var why := ""
+			var n := 0
+			for btn in hud._card_grid.get_children():
+				if not btn.visible:
+					continue
+				seen[String(btn.text).split("\n")[0]] = true
+				var para := TextParagraph.new()
+				para.width = btn.custom_minimum_size.x - box.get_minimum_size().x - (0.0 if btn.icon == null else btn.get_theme_constant("icon_max_width") + 4.0)
+				para.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+				para.add_string(btn.text, th.get_font("font", "Button"), btn.get_theme_font_size("font_size"))
+				var need := para.get_size().y + box.get_minimum_size().y
+				if n % int(hud._card_grid.columns) == 0:
+					rows.append(btn.custom_minimum_size.y)
+				if need > float(rows[-1]):
+					rows[-1] = need
+					why += " '%s' needs %.0f of %.0f" % [btn.text.replace("\n", "|"), need, btn.custom_minimum_size.y]
+				n += 1
+			var high: float = rows.reduce(func(a, b): return a + b + 4.0)
+			var has: float = Hud.BOTTOM_H - 18.0 - hud._card_title.get_combined_minimum_size().y - 4.0
+			check(high <= has, "%s at %d: %d rows need %.0f, the card has %.0f:%s" % [name, int(card_w), rows.size(), high, has, why])
+		_free(hud)
+	for name in ["Build Hub", "Lock Down Bunker", "Upgrade"]:
+		check(seen.has(name), "%s was measured (%s)" % [name, str(seen.keys())])
+
+
+func _key_clear(hud, btn: Button, page: String) -> void:
+	var th: Theme = hud.layer.root.theme
+	var box: StyleBox = th.get_stylebox("normal", "Button")
+	var badge := btn.get_node("HotkeyBadge") as Label
+	var wide := btn.custom_minimum_size.x
+	var para := TextParagraph.new()
+	para.width = wide - box.get_margin(SIDE_LEFT) - box.get_margin(SIDE_RIGHT)
+	para.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	para.add_string(btn.text, th.get_font("font", "Button"), btn.get_theme_font_size("font_size"))
+	var ends := box.get_margin(SIDE_LEFT) + para.get_line_width(0)
+	var fs := btn.get_theme_font_size("font_size")
+	var top := (btn.custom_minimum_size.y - para.get_size().y) / 2.0 + th.get_font("font", "Button").get_ascent(fs) - CAP * fs   # where the letters begin, not the line
+	var kf := UiKit.font(true)
+	var ks := th.get_font_size("font_size", "SmallLabel")
+	var key_at := wide + badge.offset_right - kf.get_string_size(badge.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ks).x
+	var key_end := badge.offset_top + kf.get_ascent(ks)
+	check(ends <= key_at or top >= key_end + 1.0, "%s, '%s' (%s, font %d): the name ends at %.0f, its letters begin %.1f down, the key %s begins at %.0f and ends %.1f down" % [page,
+		btn.text.replace("\n", "|"), str(btn.custom_minimum_size), fs, ends, top, badge.text, key_at, key_end])
 
 
 func test_the_full_floor_says_eight_guards() -> void:
@@ -292,3 +397,68 @@ func test_the_view_hint_goes_with_the_surface() -> void:
 	mv.visible = true
 	check(mv._facing_hint.visible, "and back")
 	mv.free()
+
+## A Transport Hub has no order of its own kind: no empty button, and an icon of its own instead of the magenta stand-in.
+func test_the_hub_floor_has_an_icon_and_no_empty_button() -> void:
+	var w := _world()
+	var e: Dictionary = _bunkers(w, 1)[0]
+	_hub(w, e)
+	e.understrike_floors.push_front(e.understrike_floors.pop_back())   # the stand-in view shows the first floor
+	check_eq(String(e.understrike_floors[0].room.type), "hub", "the hub is the floor shown")
+	var hud := _hud(w, e, "floor")
+	check(_real(hud, "Transport Hub") != null, "its card")
+	for rec in hud._card_buttons:
+		check(not rec.btn.visible or String(rec.btn.text) != "", "no button without a name (%s)" % str(rec.get("cmd", {})))
+	check(not preload("res://presentation/view/view_util.gd").is_placeholder(preload("res://presentation/art/art_catalog.gd").icon("us_hub")), "the hub has an icon")
+	_free(hud)
+
+
+## Shift+P is the Command button's key: it paused the game, because P is looked at before the card's keys. P alone still pauses.
+func test_shift_p_opens_the_post_and_does_not_pause() -> void:
+	var w := _world()
+	var e := _post(w)
+	var hud := _hud(w, e, "floor")
+	check(hud._hotkeys.has("SHIFT+P"), "the floor card has the key")
+	for shift in [true, false]:
+		var k := InputEventKey.new()
+		k.keycode = KEY_P
+		k.shift_pressed = shift
+		k.pressed = true
+		hud._unhandled_input(k)
+		check_eq(String(hud.bunker.page), Page.PAGE, "the post is open (%s)" % ("Shift+P" if shift else "then P"))
+		check_eq(hud.mv.paused, not shift, "P alone pauses, Shift+P does not")
+	check(hud._paused_banner.visible, "the word PAUSED shows")
+	check(hud._paused_banner.anchor_top > 0.6, "below the floor's words, not on the lift's label (%s)" % hud._paused_banner.anchor_top)
+	_free(hud)
+
+
+## Rail Station, Transport Hub and Build Hub had no key at all: each has one, it is on the button, and it opens the same card as the click.
+func test_the_rail_buttons_of_a_floor_have_keys() -> void:
+	var w := _world()
+	var e: Dictionary = _bunkers(w, 1)[0]
+	_station(w, e, 0)
+	_hub(w, e)
+	e.understrike_floors.append(Understrike._new_floor(w, e, e.understrike_floors.size(), Understrike.rock_at(w, e.cell, e.understrike_floors.size())))
+	var hud := _hud(w, e, "floor")
+	var seen := {}
+	for i in e.understrike_floors.size():
+		hud.mv.under_switch.floor_view.floor_index = i
+		for q in [["Rail Station", "SHIFT+S", KEY_S], ["Transport Hub", "SHIFT+H", KEY_H], ["Build Hub", "SHIFT+H", KEY_H]]:
+			hud.bunker.set_page(hud, "floor")
+			_redo(hud, e)
+			var btn := _real(hud, q[0])
+			if btn == null:
+				continue
+			seen[q[0]] = true
+			check(hud._hotkeys.get(q[1], null) == btn, "%s is on %s" % [q[0], q[1]])
+			check_eq(hud.hotkey_clashes.size(), 0, "no key twice (%s)" % str(hud.hotkey_clashes))
+			if String(q[0]) == "Build Hub":
+				continue
+			var k := InputEventKey.new()
+			k.keycode = q[2]
+			k.shift_pressed = true
+			k.pressed = true
+			hud._unhandled_input(k)
+			check(String(hud.bunker.page) != "floor", "%s opens its card by key" % q[0])
+	check_eq(seen.size(), 3, "all three were on a floor's card (%s)" % str(seen.keys()))
+	_free(hud)

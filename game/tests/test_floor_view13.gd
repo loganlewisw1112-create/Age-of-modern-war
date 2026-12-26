@@ -802,6 +802,92 @@ func test_layers_decode_off_the_main_thread() -> void:
 	FFV._tex.clear()
 
 
+## Slice 4: a raid or a lockdown changes the look, and the floor went bare, walls and all, until the seven sheets of the new look were decoded.
+func test_s4_a_new_look_waits_behind_the_last_whole_picture() -> void:
+	var s := _fixture(true)
+	_full(s.f, "storage")
+	for id in FFV._jobs.values():
+		WorkerThreadPool.wait_for_task_completion(int(id))
+	FFV._jobs.clear()
+	FFV._imgs.clear()
+	FFV._tex.clear()
+	FFV._whole = {}
+	var v := _view(s.w, s.e)
+	v._dig = {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "blueprint": false}
+	var walls := func() -> int: return _keys(v, s.f).filter(func(k): return String(k[2]).contains("wall_x_")).size()
+	check(FFV.standing(s.f, "hall", s.w, s.e).is_empty(), "a floor just opened has no picture yet")
+	check(walls.call() > 0, "and shows the plain walls until it has")
+	var wait := func(state: String) -> bool:
+		var t0 := Time.get_ticks_msec()
+		while String(FFV.standing(s.f, "hall", s.w, s.e).get("state", "")) != state and Time.get_ticks_msec() - t0 < 20000:
+			OS.delay_msec(25)
+		return String(FFV.standing(s.f, "hall", s.w, s.e).get("state", "")) == state
+	check(wait.call("running"), "the running picture arrives")
+	check_eq(walls.call(), 0, "it has its own walls")
+	s.f.raid = {"owner": 1, "strength": 2, "pressure": 0}
+	check_eq(FFV.drawn(s.f, "hall", s.w, s.e).state, "emergency", "a raid asks for the emergency look")
+	check_eq(FFV.standing(s.f, "hall", s.w, s.e).get("state", ""), "running", "the running picture stands until that one is whole")
+	check_eq(walls.call(), 0, "with its own walls")
+	check(wait.call("emergency"), "then the emergency picture stands")
+	check(FFV._tex.keys().all(func(p): return String(p).contains("hall_emergency/")), "and the old sheets are dropped (%s)" % str(FFV._tex.keys()))
+	var other: Dictionary = s.e.understrike_floors[1]
+	_full(other, "storage")
+	check(FFV.standing(other, "hall", s.w, s.e).is_empty(), "another floor never shows this one's look")
+	check(FFV._tex.keys().all(func(p): return not String(p).contains("hall_emergency/")), "whose sheets go at once")
+	v.free()
+	FFV._tex.clear()
+	FFV._whole = {}
+
+
+## Raiders who hold a full floor darken its picture, ground and all: the colour behind it must follow, or a dark box stands round the hall.
+func test_s4_no_box_round_a_full_floor_that_raiders_hold() -> void:
+	var s := _fixture(true)
+	var bg: Color = UnderFloorView.BG
+	for type in ["security", "workshop", "storage"]:
+		var man: Dictionary = FFV.manifest(type)
+		for mode in man.draws:
+			for state in man.draws[mode]:
+				var img := Image.load_from_file(ProjectSettings.globalize_path((FFV.DIR % type) + String(man.draws[mode][state].ground.file)))
+				check(img.get_pixel(1, 1).to_rgba32() == bg.to_rgba32() and img.get_pixel(1, img.get_height() - 2).to_rgba32() == bg.to_rgba32(), "%s %s %s: the sheet's own ground is the view's" % [type, mode, state])
+	var v := _view(s.w, s.e)
+	var look := func() -> Color:
+		v._look_key = []   # the frame counter stands still in the suite
+		return v._behind(s.f)
+	_small(s.f, "storage")
+	s.f.occupied_by = 1
+	check_eq(look.call(), bg, "a small module's floor is drawn tile by tile: nothing to follow")
+	_full(s.f, "storage")
+	FFV.finish_jobs()
+	FFV._tex.clear()
+	FFV._whole = {}
+	check_eq(look.call(), bg, "no picture yet")
+	var t0 := Time.get_ticks_msec()
+	while FFV.standing(s.f, "hall", s.w, s.e).is_empty() and Time.get_ticks_msec() - t0 < 20000:
+		OS.delay_msec(25)
+	check_eq(look.call(), bg * v._dim(s.f), "held by raiders: as dark as the picture's ground")
+	check(look.call() != bg, "and that is darker")
+	s.f.erase("occupied_by")
+	check_eq(look.call(), bg, "taken back: as before")
+	v.free()
+	FFV.finish_jobs()
+	FFV._tex.clear()
+	FFV._whole = {}
+
+
+## The view that goes (the match ends, the game is left) waits for the sheets still decoding: with one in the pool the engine hung in its shutdown.
+func test_s4_no_sheet_is_left_decoding_when_the_view_goes() -> void:
+	var s := _fixture(true)
+	_full(s.f, "storage")
+	FFV.finish_jobs()
+	FFV._tex.clear()
+	FFV._whole = {}
+	var v := _view(s.w, s.e)
+	check(FFV.standing(s.f, "hall", s.w, s.e).is_empty() and not FFV._jobs.is_empty(), "sheets are decoding (%d)" % FFV._jobs.size())
+	v.free()
+	check(FFV._jobs.is_empty() and FFV._imgs.is_empty(), "none is left when the view is gone (%d)" % FFV._jobs.size())
+	FFV._tex.clear()
+
+
 # ---------------------------------------------------------------- B-131 the lockdown seal line on a full floor
 const BunkerHud = preload("res://presentation/hud/bunker_hud.gd")
 

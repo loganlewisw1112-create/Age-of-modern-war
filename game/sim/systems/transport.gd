@@ -403,6 +403,8 @@ static func free_slots(e) -> int:
 static func can_carry(c, u) -> String:
 	if not is_carrier(c):
 		return "That is not a transport."
+	if c.has("parts13") and SimWorld.Network13.BorerParts13.bay_error(c) != "":
+		return SimWorld.Network13.BorerParts13.bay_error(c)   # G13 slice 4 DEF-05
 	if u == null or u.kind != "unit" or int(u.id) == int(c.id):
 		return "Select units to load."
 	if int(u.owner) != int(c.owner):

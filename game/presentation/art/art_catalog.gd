@@ -1262,9 +1262,12 @@ static func effect_frames(name: String) -> Array:
 	return arr
 
 
+const ICONS13 := {"us_hub": "res://assets/art/g13_rail/icons/a_g13_rail_engine.png"}   # G13 slice 4: the Transport Hub's icon is the rail engine (its art group has a loader of its own)
+
+
 static func icon(id: String) -> Texture2D:
 	load_all()
-	var rel = _man.get("icons", {}).get(id)
+	var rel = _man.get("icons", {}).get(id, ICONS13.get(id))
 	if rel is Dictionary:
 		rel = rel.get("file")
 	if rel is String:

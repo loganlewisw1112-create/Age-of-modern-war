@@ -4,7 +4,6 @@ extends Node2D
 
 const Rail13 = preload("res://sim/systems/rail13.gd")
 const Trains13 = preload("res://sim/systems/trains13.gd")
-const Construction = preload("res://sim/systems/construction.gd")
 const ViewUtil = preload("res://presentation/view/view_util.gd")
 const NetworkSurface13 = preload("res://presentation/view/network_surface13.gd")
 const RailView13 = preload("res://presentation/view/rail_view13.gd")
@@ -113,7 +112,7 @@ func read(w, fid: int) -> void:
 		if e.is_empty() or int(e.owner) != fid:
 			continue
 		if not _spots.has(b):
-			_spots[b] = hatch_cell(w, e)
+			_spots[b] = Rail13.Lift13.hatch_cell(w, e)   # the simulation's own place: the vehicles stand on this deck
 		if _spots[b] == Vector2i(-1, -1):
 			continue
 		var look := RailView13.look(w, e, 0)
@@ -121,24 +120,6 @@ func read(w, fid: int) -> void:
 			_hatch[b] = {"cell": _spots[b], "lift": look.lift, "power": look.power}
 			for u in look.lift.units:   # its pictures are ready before the deck comes up, and before the vehicle stands on the map
 				ArtCatalog.warm_unit(_as_unit(u, look.lift), mv.team_color(int(mv.player_fid)), 0.0)
-
-
-## Where the hatch lies: the first free 3 x 3 place that touches the entrance, on the side where the lift sets vehicles down.
-static func hatch_cell(w, e: Dictionary) -> Vector2i:
-	var n := int(e.size)
-	var c: Vector2i = e.cell
-	var mid := (n - 3) / 2
-	var places: Array = [c + Vector2i(mid, n), c + Vector2i(n, mid), c + Vector2i(-3, mid), c + Vector2i(mid, -3), c + Vector2i(n, n), c + Vector2i(-3, n), c + Vector2i(n, -3), c + Vector2i(-3, -3)]
-	for at in places:
-		var ok := true
-		for y in 3:
-			for x in 3:
-				var q: Vector2i = at + Vector2i(x, y)
-				if not w.in_bounds(q) or Construction.building_at_cell(w, q) or not SimWorld.Movement.is_passable(w, q, "vehicle"):
-					ok = false
-		if ok:
-			return at
-	return Vector2i(-1, -1)
 
 
 ## The side's tracks: {id, cells, laid: indexes of whole tiles, cut: indexes, head: the tile being laid or -1}.

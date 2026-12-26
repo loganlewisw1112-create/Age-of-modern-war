@@ -71,6 +71,8 @@ static func setup(w: SimWorld) -> void:
 	w.sys_state.network13["practice"] = {"cave_in": "armed", "first": -1}
 	if bool(w.cfg.get("practice13_s2", false)) and not b.is_empty():
 		_slice2(w, fid, a, b)
+	if not b.is_empty() and preload("res://sim/systems/practice13_s4.gd").on(w):
+		preload("res://sim/systems/practice13_s4.gd").setup(w, fid, a, b)   # slice 4 PLAY-04
 
 
 static func _human_a(w: SimWorld) -> int:
@@ -178,6 +180,8 @@ static func tick(w: SimWorld) -> void:
 	var p: Dictionary = net.practice
 	if p.has("s2"):
 		_tick_s2(w, net, p.s2)
+	if p.has("s4"):
+		preload("res://sim/systems/practice13_s4.gd").tick(w, p.s4)
 	if String(p.cave_in) != "armed":
 		return
 	var ids: Array = net.trips.keys()

@@ -41,6 +41,25 @@ func test_lay_pays_tile_by_tile_and_relays_only_the_cut() -> void:
 	_books_ok()
 
 
+## The end the first tiles were laid from stays on the record when the other end goes on; a save from before the field plays on without it.
+func test_a_track_remembers_the_end_it_was_begun_from() -> void:
+	var w := _world()
+	var bs := _bunkers(w, 2)
+	var lid := _link(w, bs[0], bs[1], 10, false)
+	_ok(w, _cmd("rail13_lay", bs[1], {"link_id": lid}), "lay from the far end")
+	var track: Dictionary = w.sys_state.rail13.tracks[lid]
+	_run(w, 2000, func(): return int(track.done) >= 2)
+	track.laying = false
+	_ok(w, _cmd("rail13_lay", bs[0], {"link_id": lid}), "the other end goes on")
+	check_eq([int(track.start), int(track.from)], [int(bs[1].id), int(bs[0].id)], "begun from one end, laid from the other")
+	var old := w.to_dict().duplicate(true)
+	old.sys_state.rail13.tracks[lid].erase("start")
+	var back := SimWorld.from_dict(old)
+	var done := int(track.done)
+	_run(back, 2000, func(): return int(back.sys_state.rail13.tracks[lid].done) > done)
+	check(int(back.sys_state.rail13.tracks[lid].done) > done and not back.sys_state.rail13.tracks[lid].has("start"), "an older save lays on")
+
+
 func test_lay_refusals_and_pause() -> void:
 	var w := _world()
 	var bs := _bunkers(w, 3)

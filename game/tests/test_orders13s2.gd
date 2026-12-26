@@ -272,7 +272,7 @@ func test_ship_buttons_and_the_validator_reason() -> void:
 	var to := Network13.bunker_name(w, int(s.bunkers[1].id))
 	_prove(hud, w, "To " + to, "G", "Where the next load goes: %s." % to)
 	var pal := int(Freight13.carrier_data().pallets)
-	var rec := _prove(hud, w, "Ship 1 Load", "Z", "A carrier takes up to %d pallets (%d each) to %s." % [pal, Freight13.pallet_size(), to])
+	var rec := _prove(hud, w, "Ship 1 Load", "Z", "A carrier takes up to %d pallets (%d each) to %s. Always a whole load: a smaller amount cannot be chosen." % [pal, Freight13.pallet_size(), to])
 	check_eq(String(w.preview_command(rec.cmd)), "No free carrier in %s: build one in the workshop." % Network13.bunker_name(w, int(a.id)), "no carrier: the validator's words")
 	check(rec.btn.disabled and rec.btn.tooltip_text.contains("build one in the workshop"), "greyed with that reason in the tooltip")
 	_park(w, a, Freight13.CARRIER)
@@ -347,13 +347,13 @@ func test_upgrade_card_says_before_the_upgrade_that_storage_parks_nothing() -> v
 	var rec := _prove(hud, w, "Upgrade", "SHIFT+F", tip)
 	check(rec.btn.tooltip_text.contains("no longer parks vehicles"), "Storage upgrade tooltip: %s" % rec.btn.tooltip_text)
 	check(String(rec.get("note", "")).contains("no longer parks vehicles"), "and the hover line carries it")
-	check(not _find(hud, "Clear Module").is_empty() and _find(hud, "Cancel Upgrade").is_empty() and _find(hud, "Switch Off").is_empty(), "Clear Module yes, Cancel and Switch not yet")
+	check(not _find(hud, "Clear Module").is_empty() and _find(hud, "Cancel Dig").is_empty() and _find(hud, "Switch Off").is_empty(), "Clear Module yes, Cancel and Switch not yet")
 	_press(hud, a, KEY_F, true)
 	var mv: Node = hud.get_meta("stub_mv")
 	check_eq(String(mv.issued.back().type), "network13_upgrade_floor", "SHIFT+F issues the upgrade")
 	do_cmd(w, 0, mv.issued.back().duplicate())
 	_redo(hud, a)
-	_prove(hud, w, "Cancel Upgrade", "SHIFT+C", "Stop and get back what is not dug yet.")
+	_prove(hud, w, "Cancel Dig", "SHIFT+C", "Stop and get back what is not dug yet.")
 	check(_find(hud, "Upgrade").is_empty(), "no second upgrade button while it digs")
 	_free(hud)
 	var wk := _hud(w, a, "floor", [], 1)   # B2: the Workshop says nothing about parking
@@ -437,7 +437,7 @@ func test_every_card_has_unique_keys_clear_of_the_view_keys_and_one_line_buttons
 	cards.append(["carrier", _hud(w, a, "floor", [car])])
 	cards.append(["storage", _hud(w, a, "floor", [], 2)])
 	cards.append(["workshop", _hud(w, a, "floor", [], 1)])
-	var mine := ["Stock", "Keep ", "From", "Ship ", "Load", "Unload", "Home:", "Upgrade", "Cancel Upgrade", "Fill In", "Clear Module", "Switch ", "More", "Back"]
+	var mine := ["Stock", "Keep ", "From", "Ship ", "Load", "Unload", "Home:", "Upgrade", "Cancel Dig", "Fill In", "Clear Module", "Switch ", "More", "Back"]
 	for pair in cards:
 		var hud: Object = pair[1]
 		check(hud.hotkey_clashes.is_empty(), "%s card: no key claimed twice: %s" % [pair[0], str(hud.hotkey_clashes)])

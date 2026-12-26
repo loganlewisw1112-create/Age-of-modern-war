@@ -604,7 +604,7 @@ static func tick(w: SimWorld) -> void:
 				if int(floor.rear_stair.remaining_ticks) == 0:
 					w.emit("UnderstrikeStairwayOpened", {"building_id": entrance.id, "floor_id": floor.id})
 			Works.tick_floor(w, entrance, floor, powered)
-			_tick_wings(entrance, floor, powered)
+			_tick_wings(w, entrance, floor, powered)
 			_tick_lockdown(w, entrance, floor, powered)
 			_tick_raiders(w, floor)
 		var levels: Array = entrance.understrike_floors
@@ -625,7 +625,7 @@ static func tick(w: SimWorld) -> void:
 
 ## Finished wings at work: a Workshop Wing repairs the vehicle parked in its service bay, a Barracks Wing rests the
 ## infantry standing in it.
-static func _tick_wings(entrance: Dictionary, floor: Dictionary, powered: bool) -> void:
+static func _tick_wings(w: SimWorld, entrance: Dictionary, floor: Dictionary, powered: bool) -> void:
 	if not powered or not U.sector_operational(floor):
 		return
 	for work in floor.get("works", []):
@@ -635,8 +635,10 @@ static func _tick_wings(entrance: Dictionary, floor: Dictionary, powered: bool) 
 		match String(work.template):
 			"workshop":
 				for unit in floor.get("vehicles", []):
-					if unit.has("ufp") and r.has_point(unit.ufp) and float(unit.hp) < float(unit.max_hp):
+					if unit.has("ufp") and r.has_point(unit.ufp) and (float(unit.hp) < float(unit.max_hp) or unit.has("parts13")) \
+							and SimWorld.Network13.Signature13.repair_hold(w, unit) == "":
 						unit.hp = minf(float(unit.max_hp), float(unit.hp) + U.repair_per_tick(unit, false))
+						SimWorld.Network13.BorerParts13.repair(unit, U.repair_per_tick(unit, false))   # G13 slice 4 DEF-05
 			"barracks":
 				for unit in U.infantry_on_floor(entrance, int(floor.id)):
 					if unit.has("ufp") and not unit.has("ustair") and r.has_point(unit.ufp) and float(unit.hp) < float(unit.max_hp):

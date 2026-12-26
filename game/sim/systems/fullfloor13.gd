@@ -816,14 +816,14 @@ static func best_run(floor: Dictionary, taken_here := 0) -> int:
 ## A damaged vehicle on its way to this bunker (D7 send, D11): the floor it should be held on, a workshop with room first.
 ## {} = no workshop has room (the caller's own order applies, and queue_for_repair puts it in line).
 static func repair_target(entrance: Dictionary, unit: Dictionary) -> Dictionary:
-	if unit.is_empty() or float(unit.get("hp", 0.0)) >= float(unit.get("max_hp", 0.0)):
+	if unit.is_empty() or not SimWorld.Network13.BorerParts13.hurt(unit):   # hull, or a borer's parts
 		return {}
 	return repair_floor(entrance, unit)
 
 
 ## The D11 queue after a send: a damaged vehicle held anywhere but a workshop joins the nearest full workshop's queue.
 static func queue_for_repair(w: SimWorld, entrance: Dictionary, held_floor: Dictionary, unit: Dictionary) -> void:
-	if unit.is_empty() or float(unit.get("hp", 0.0)) >= float(unit.get("max_hp", 0.0)) or held_floor.get("room", {}).get("type") == "workshop":
+	if unit.is_empty() or not SimWorld.Network13.BorerParts13.hurt(unit) or held_floor.get("room", {}).get("type") == "workshop":
 		return
 	var shop := queue_floor(entrance)
 	if not shop.is_empty():

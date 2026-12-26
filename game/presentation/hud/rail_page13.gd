@@ -133,13 +133,17 @@ static func card(w: SimWorld, fid: int, st: Dictionary, picked: Array = []) -> D
 
 
 ## The Rail tab's rows, eight to a page.
-static func rows(w: SimWorld, fid: int) -> Array:
+static func rows(w: SimWorld, fid: int) -> Array:   # what an order often waits for comes first: attacks, trains, tracks; the rest may stand on a second page
 	var out: Array = load(ATTACKS).rows(w, fid)
 	var page := Rail13.page(w, fid)
 	for t in page.trains:
 		var rec: Dictionary = w.sys_state.rail13.trains[int(t.id)]
 		var reason := String(t.reason)
 		out.append(_b(String(t.name), first_line(reason if reason != "" else train_words(w, rec)), "%s: %s. %s" % [t.name, cars_words(t.cars), _cap(train_words(w, rec))] + ("\n" + reason if reason != "" else ""), _go("train", int(t.id))))
+	for id in links(w, fid):
+		var i := track_info(w, int(id))
+		var why := String(i.reason)
+		out.append(_b("Track %s" % short(link_words(w, int(id))), first_line(why if why != "" else String(i.words)), "Track %s: %s." % [link_words(w, int(id)), i.words] + ("\n" + why if why != "" else ""), _go("track", int(id))))
 	for s in page.stations:
 		var why := String(s.reason)
 		var shed: Dictionary = s.get("build", {})
@@ -152,10 +156,6 @@ static func rows(w: SimWorld, fid: int) -> Array:
 		var why := String(l.reason)
 		var sub := why if why != "" else String(LIFT_STATES.get(String(l.state), l.state))
 		out.append(_b("Lift %s" % short(l.name), first_line(sub), "Freight lift of %s: %s." % [l.name, sub.trim_suffix(".")], _go("lift", int(l.bunker))))
-	for id in links(w, fid):
-		var i := track_info(w, int(id))
-		var why := String(i.reason)
-		out.append(_b("Track %s" % short(link_words(w, int(id))), first_line(why if why != "" else String(i.words)), "Track %s: %s." % [link_words(w, int(id)), i.words] + ("\n" + why if why != "" else ""), _go("track", int(id))))
 	return out
 
 
@@ -450,7 +450,12 @@ static func add_floor_buttons(hud, e: Dictionary, floor: Dictionary) -> void:
 		return
 	for b in floor_buttons(w, e, floor):
 		var go: Dictionary = b.get("go", {})
-		FreightPage13._btn(hud, String(b.title), "", "", String(b.tip), func(): open(hud, String(go.view), int(go.id)), b.get("cmd", {}), "", "", String(b.sub))
+		var k := "S" if String(go.get("view", "")) == "station" else "H"   # a floor offers its hub or the building of one, never both
+		FreightPage13._btn(hud, String(b.title), "Sh+" + k, "SHIFT+" + k, String(b.tip), func():
+			if go.is_empty():   # Build Hub is an order, not a card: the floor's own card stays and shows the work
+				FreightPage13._refresh(hud)
+			else:
+				open(hud, String(go.view), int(go.id)), b.get("cmd", {}), "", "", String(b.sub))
 
 
 static func floor_buttons(w: SimWorld, e: Dictionary, floor: Dictionary) -> Array:
@@ -462,7 +467,7 @@ static func floor_buttons(w: SimWorld, e: Dictionary, floor: Dictionary) -> Arra
 	if int(rail.hubs.get(b, {}).get("floor_id", -1)) == int(floor.id):
 		out.append(_b("Transport Hub", "tracks, trains", "What this hub joins and what stands in it.", _go("hub", b)))
 	elif (floor.get("room", {}) as Dictionary).is_empty():
-		out.append(_b("Build Transport Hub", "%s · %s" % [HT.cost_text(C4.HUB_FLOOR.cost), secs(int(C4.HUB_FLOOR.ticks))], "The whole floor becomes a railway yard that joins every link of this bunker: trains run through it to the next one.",
+		out.append(_b("Build Hub", "%s · %s" % [HT.cost_text(C4.HUB_FLOOR.cost), secs(int(C4.HUB_FLOOR.ticks))], "The whole floor becomes a railway yard that joins every link of this bunker: trains run through it to the next one.",
 			{"cmd": {"type": "rail13_hub", "bunker_id": b, "floor_id": int(floor.id)}}))
 	return out
 
@@ -488,7 +493,7 @@ static func way_button(hud, w: SimWorld, e: Dictionary) -> void:
 	var way := String(hud.get_meta(BY_META, ""))
 	var next := "rail" if way == "" else "road" if way == "rail" else ""
 	var words: String = {"": "the sooner one", "rail": "by rail only", "road": "by road only"}[way]
-	FreightPage13._btn(hud, "Way", "", "", "How Send moves the vehicle: %s. Press to change it: the sooner one, by rail only, by road only." % words, func():
+	FreightPage13._btn(hud, "Way", "Sh+W", "SHIFT+W", "How Send moves the vehicle: %s. Press to change it: the sooner one, by rail only, by road only." % words, func():
 		hud.set_meta(BY_META, next)
 		hud._card_sig = "?"
 		hud._refresh(), {}, "", "", words)

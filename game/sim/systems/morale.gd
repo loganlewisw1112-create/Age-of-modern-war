@@ -334,6 +334,8 @@ static func _realism_pass(w: SimWorld, every: int) -> void:
 			mv *= float(e.t7mv)   # G7 (THREAT7 CR): Weaver web slow / burrower speed, vehicles included
 		if e.has("mud12"):
 			mv *= float(e.mud12)   # G12 mud season: vehicles off a road
+		if e.has("b13mv"):
+			mv *= float(e.b13mv)   # G13 slice 4 DEF-05: a borer's damaged drive
 		if doc12:
 			mv *= SimWorld.Doctrine12.speed_mult(w, e)   # G12 doctrine
 		if e.has("c8mv"):
