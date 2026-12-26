@@ -692,6 +692,7 @@ func _on_pause_pressed() -> void:
 func _process(delta: float) -> void:
 	# G4 (THREAD): while a sim step is in flight the HUD keeps its last state (it reads live
 	# dicts); it refreshes on the next frame after the hand-over.
+	_acc += delta   # G13: frames with a step in flight count too; at 3x speed most frames have one and the cards stood still for over a second
 	if mv != null and mv.has_method("sim_busy") and mv.sim_busy():
 		return
 	var w := _world()
@@ -705,7 +706,6 @@ func _process(delta: float) -> void:
 		_push_alert(String(a.text), HT.YELLOW, null, String(a.key))
 	drop_ended_trip_alerts(w, _pf())
 	_update_alerts()
-	_acc += delta
 	if _acc >= REFRESH_SECS:
 		_acc = 0.0
 		_refresh()

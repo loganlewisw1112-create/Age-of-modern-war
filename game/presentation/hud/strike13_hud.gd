@@ -173,7 +173,7 @@ static func _ship_units(hud, w, pf: int, ids: Array) -> void:
 	_arm(hud, w, "AnvilCarry", "C", "anvil_carry", _cmd(hud, "anvil_carry", u), func(v):
 		var r := {"text": "Carry\na vehicle", "tip": "Click a tank, a mech or another ground vehicle, then the place to set it down. A vehicle that cannot move is lifted with the recovery chains.\nA right click on the vehicle does the same."}
 		var list := mine(v, ids, pf, "anvil13")
-		if not list.is_empty() and list.all(func(e): return SimWorld.Anvil13.load_of(e) != null):
+		if not list.is_empty() and list.all(func(e): return SimWorld.Anvil13.laden(e)):
 			r.why = "Set the load down first."
 		return r)
 	_arm(hud, w, "AnvilDrop", "V", "anvil_drop", _cmd(hud, "anvil_drop", u), func(_v): return {"text": "Set down\nthe load", "tip": "Click open ground, the Drop Facility (a free apron bay) or the R&D Hangar (its pad, Juggernaut only)."})
@@ -181,7 +181,7 @@ static func _ship_units(hud, w, pf: int, ids: Array) -> void:
 	_arm(hud, w, "AnvilLand", "M", "anvil_land", _cmd(hud, "anvil_land", u), func(v):
 		var r := {"text": "Land\nopen ground", "tip": "Click 5 x 5 tiles of open ground. Any other order makes it take off again."}
 		var list := mine(v, ids, pf, "anvil13")
-		if not list.is_empty() and SimWorld.Anvil13.load_of(list[0]) != null:
+		if not list.is_empty() and SimWorld.Anvil13.laden(list[0]):
 			r.why = "Set the load down first."
 		return r)
 	UHud._btn(hud, w, "ui6a", "AnvilSmoke", func(v): return {"text": "Smoke\n%d left" % sum.call(v, "sm"), "tip": "A smoke cloud round the ship: shots at what is inside miss more often.", "cmd": _cmd(hud, "anvil_smoke", u)}, null, "", "K")
@@ -348,9 +348,9 @@ static func smart(mv, w, pf: int, t, units: Array) -> bool:
 		cmds = [{"type": "anvil_carry", "unit_ids": units.duplicate(), "target_id": int(t.id)}]
 	elif t.kind == "building" and bool(t.get("built", false)):
 		var bid := int(t.id)
-		var full := ships.filter(func(e): return SimWorld.Anvil13.load_of(e) != null).map(func(e): return int(e.id))
+		var full := ships.filter(func(e): return SimWorld.Anvil13.load_of(e) != null and e.anvil13.ph != "open").map(func(e): return int(e.id))
 		if String(t.def) == SimWorld.Anvil13.YARD:
-			var free := ships.filter(func(e): return SimWorld.Anvil13.load_of(e) == null).map(func(e): return int(e.id))
+			var free := ships.map(func(e): return int(e.id)).filter(func(i): return not full.has(i))
 			var cars := units.filter(func(i): return w.entities.has(i) and not SimWorld.Anvil13.carry_of(w.entities[i].def).is_empty())
 			cmds = [{"type": "anvil_drop", "unit_ids": full, "building_id": bid}, {"type": "anvil_home", "unit_ids": free}, {"type": "anvil_park", "unit_ids": cars, "building_id": bid}]
 		elif String(t.def) == SimWorld.Jugg13.HANGAR:

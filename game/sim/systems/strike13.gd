@@ -84,6 +84,21 @@ static func ours(w: SimWorld, fid: int) -> bool:
 	return w.factions.has(fid) and String(w.factions[fid].faction_def) == OWNER
 
 
+## {unit id: building def id}: units that a building has taken in and gives back alive, off the map meanwhile: the drones in a UGV Bay, on its
+## lift and in its tunnel, the Juggernaut in its Hangar. They are no losses (Ops keeps them with their officer).
+static func indoors(w: SimWorld) -> Dictionary:
+	var out := {}
+	if not on(w):
+		return out
+	for e in SimWorld.Ugv13.Bay13.all_stored(w):
+		out[int(e.id)] = SimWorld.Ugv13.Bay13.BAY
+	var yards: Dictionary = w.sys_state.get(SimWorld.Jugg13.KEY, {}).get("hangars", {})
+	for bid in yards:
+		if yards[bid].has("in"):
+			out[int(yards[bid]["in"].id)] = SimWorld.Jugg13.HANGAR
+	return out
+
+
 ## May side fid get a new `def_id` (editor, trigger, scenario, old save's map)? True for every def that is not a strike group one.
 static func may_own(w: SimWorld, fid: int, def_id: String) -> bool:
 	if not (_t.units.has(def_id) or _t.buildings.has(def_id)):

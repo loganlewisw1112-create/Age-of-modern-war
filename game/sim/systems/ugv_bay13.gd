@@ -420,6 +420,7 @@ static func put_out(w: SimWorld, e: Dictionary, p: Vector2) -> void:
 	for k in ["go", "sv"]:
 		e[KEY].erase(k)
 	SimWorld.Transport._reinsert(w, [e])
+	SimWorld.HotState.touch(w, int(e.id))
 	var ids: Array = w.sys_state[KEY].ids
 	if not ids.has(int(e.id)):
 		ids.append(int(e.id))

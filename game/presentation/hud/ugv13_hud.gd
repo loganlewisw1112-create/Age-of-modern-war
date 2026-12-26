@@ -371,6 +371,17 @@ static func link_why(w, lost: Array) -> String:
 	return "jammed" if jam == lost.size() else "too far from a relay" if jam == 0 else "jammed or too far from a relay"
 
 
+## On an officer's card: which of the members are off the map, "   1 in UGV Bay", "" when none is.
+static func indoors_text(w, members: Array) -> String:
+	var home: Dictionary = Strike13.indoors(w)
+	var s := ""
+	for d in [[Bay13.BAY, "UGV Bay"], [SimWorld.Jugg13.HANGAR, "Hangar"]]:
+		var n := members.filter(func(i): return home.get(int(i), "") == d[0]).size()
+		if n > 0:
+			s += "   %d in %s" % [n, d[1]]
+	return s
+
+
 # ================================================================ refresh
 ## hud.gd _update_card_state, before the reasons are asked.
 static func refresh(hud, mode: String, ents: Array, w) -> void:
@@ -407,6 +418,9 @@ static func title(hud, w, b: Dictionary) -> String:
 		var s := "UGV BAY  LEVEL %d   Ground floor %d/%d" % [lvl, Bay13.used(row.g), int(Bay13.bdef().slots_ground)]
 		if Bay13.deck_bays(row) > 0:
 			s += "   Upper deck %d/%d" % [row.d.size(), Bay13.deck_bays(row)]
+		var ride: int = row.lift.e.size() + row.o.size()   # the buttons count them too
+		if ride > 0:
+			s += "   On the lift %d" % ride
 		var fix: int = row.g.filter(func(e): return e.ugv13.has("sv")).size()
 		return s + ("   In service %d" % fix if fix > 0 else "")
 	var p := _state(hud, int(b.id))

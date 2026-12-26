@@ -17,6 +17,10 @@ Keys: every button on a card shows its own key. **Q** and **E** turn the camera.
    it (the ship's button on the Drop Facility says so). The same way each Anvil lifts a tank. **Pad robots** on the Drop Facility's card
    selects its two fuel robots and four Repair Mites: they fuel and repair vehicles beside the apron by themselves, and **Refuel** sends
    a fuel robot to any vehicle or to an Anvil that landed in the field.
+   **A new order in the middle of the work:** while the ship lowers over a vehicle or chains it up, **Stop** lets go (the vehicle stays where
+   it stands, the ship hovers over it) and a **Move** flies off without the load. Once the vehicle hangs on the hook, it stays there until you
+   set it down. While the ship sets a load down you can already give the next order (the next vehicle, landing, its pad): it finishes first,
+   then does that.
 3. **A fleet that keeps itself.** Click the UGV Works, press **Fleet targets**, and click a drone type until its target is above what
    you have. The Works builds the missing ones. Lose one (send it at the enemy) and the Works builds it again without a click.
 4. **Out of the Bay, out of reach.** Click the UGV Bay and press **Sortie: all**. The drones drive out. Send one far from every link
@@ -24,6 +28,9 @@ Keys: every button on a card shows its own key. **Q** and **E** turn the camera.
    seconds it drives home. The button **No link** on its card decides if it comes home or holds.
 5. **Through the tunnel.** Bring some drones back with **Into the Bay**. On the Bay's card press **Tunnel: bunker** (it shows the
    distance and the time). They drive underground and come up beside the far entrance with a small relay node, so they have a link there.
+6. **Drones under an officer.** Put drones under an officer and give a mission. One that is shot up drives home into the Bay by itself. It
+   stays in the officer's unit and is no loss: the officer's card says "1 in UGV Bay" beside the phase. Send it out again and it goes back
+   to the others. Are all of them inside, the mission waits. The same goes for the Juggernaut in its Hangar.
 
 What you should see throughout: a grey button says why it is grey; a refused click says why and lets you click again; Esc ends a click
 the game waits for; the picture of the Drop Facility shows which ships are home; at night the yard has lamps and the hangar lights up.

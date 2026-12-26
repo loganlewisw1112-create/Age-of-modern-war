@@ -13,6 +13,9 @@ extends RefCounted
 ##     yaw / to (what it turns and drifts to), sr (smoke reload), sk (smoke until tick), li (floodlights by hand), off (roof bay
 ##     held), g {gun: cooldown}, bay {ph, t, n, tg}, rl (roof reload), low (went home for fuel), msg (why it waits), hp (last seen)
 ##   job = {t: home | land | pick | drop, u: vehicle, at: [x, y], bay: apron bay, yard: building id, then: job, tries}
+## Orders in the middle of a phase: a new one breaks it off, also while the clamps or chains close: the vehicle stays where it stands and
+##     stop leaves the ship hovering over it. Once the load is on the hook it stays there until it is set down. While the ship sets a load
+##     down (SETTING), a carry, home or land order waits as `then` until the jaws are open; stop and every other order take that back.
 ## Phases: pad, lift, air, land, down (on open ground); picking up: over, clamp, up; setting down: lower, open, up.
 ## Movement flies it (air_low, straight lines); Combat fires the forward pods; the turrets, the nose ball and the roof bay fire here.
 ## The load rides in e.cargo like in every other transport: it left w.entities, Economy counts it there once, saves keep it, and when the
@@ -30,6 +33,8 @@ const YARD := "a_anvil_drop_facility"
 const SHIPS := ["a_anvil_dropship", "a_anvil_dropship_2"]
 const GROUND := ["pad", "down"]
 const LOW := ["over", "clamp", "lower", "open"]
+const SETTING := ["lower", "open"]
+const BESIDE := 0.75          # tiles: on the apron the next vehicle stands one tile away, closer is in the way
 const ASIDE := 6.0             # tiles it flies back after it has set a load down
 const Q := 1.0 / 1024.0
 const NEAR := 0.3            # tiles from its goal at which the ship starts to descend; it drifts the rest
@@ -147,7 +152,7 @@ static func lift_reason(w: SimWorld, fid: int, u, ship_id := -1) -> String:
 		return "It is not standing in the open."
 	for id in w.sys_state[KEY].ids:
 		var o = w.entities.get(id)
-		if o != null and int(id) != ship_id and o[KEY].has("job") and int(o[KEY].job.get("u", -1)) == int(u.id):
+		if o != null and int(id) != ship_id and _links(o[KEY]).any(func(j): return int(j.get("u", -1)) == int(u.id)):
 			return "Another Anvil is already on its way to it."
 	return ""
 
@@ -157,18 +162,33 @@ static func load_of(e: Dictionary):
 	return null if c.is_empty() else c[0]
 
 
+## Has a load that is not being set down: it cannot take the next job.
+static func laden(e: Dictionary) -> bool:
+	return load_of(e) != null and not SETTING.has(e[KEY].ph)
+
+
+## The job of a ship and what comes after it, first to last.
+static func _links(a: Dictionary) -> Array:
+	var out := []
+	var j: Dictionary = a.get("job", {})
+	while not j.is_empty():
+		out.append(j)
+		j = j.get("then", {})
+	return out
+
+
 # ================================================================ free ground
-static func _crowded(w: SimWorld, at: Vector2, r: float, skip: Array) -> bool:
+static func _crowded(w: SimWorld, at: Vector2, r: float, skip: Array, apron := false) -> bool:
 	for o in SimIndex.of(w, "unit"):
 		if SimIndex.alive(w, o) and not skip.has(int(o.id)) and not o.has("garrisoned_in") \
-				and Vector2(o.pos).distance_to(at) < r + float(Content.unit(o.def).get("radius", 0.3)) \
+				and Vector2(o.pos).distance_to(at) < (BESIDE if apron else r + float(Content.unit(o.def).get("radius", 0.3))) \
 				and (not SimWorld.Movement.is_air(SimWorld.Movement.move_class(o)) or bool(o.get("air_landed", false))):
 			return true
 	return false
 
 
 ## "" or why u cannot be set down with its middle at `at`. On an apron bay only the vehicle's own tile and other units count.
-static func drop_reason(w: SimWorld, e: Dictionary, u: Dictionary, at: Vector2, on_bay := false) -> String:
+static func drop_reason(w: SimWorld, e: Dictionary, u: Dictionary, at: Vector2, on_bay := false, apron := false) -> String:
 	var c := w.cell_of(at)
 	var r := 0 if on_bay else int(carry_of(u.def).get("clear", 0))
 	for y in range(-r, r + 1):
@@ -178,7 +198,7 @@ static func drop_reason(w: SimWorld, e: Dictionary, u: Dictionary, at: Vector2, 
 				return "That is outside the map."
 			if not SimWorld.Movement.is_passable_e(w, u, q) or (not on_bay and SimWorld.Construction.building_at_cell(w, q)):
 				return R_BLOCKED
-	return R_UNITS if _crowded(w, at, float(Content.unit(u.def).get("radius", 0.6)), [int(e.id), int(u.id)]) else ""
+	return R_UNITS if _crowded(w, at, float(Content.unit(u.def).get("radius", 0.6)), [int(e.id), int(u.id)], apron) else ""
 
 
 ## "" or why the ship cannot land on open ground at `at`.
@@ -308,8 +328,7 @@ static func _apron_step(w: SimWorld, st: Dictionary, b: Dictionary, row: Diction
 		var keep := false
 		for id in st.ids:   # on its way on a hook, or about to be
 			var e = w.entities.get(id)
-			var j: Dictionary = {} if e == null else e[KEY].get("job", {})
-			if int(j.get("u", -1)) == uid and int(j.get("then", j).get("yard", -1)) == int(b.id):
+			if e != null and _links(e[KEY]).any(func(j): return int(j.get("u", -1)) == uid and int(j.get("yard", -1)) == int(b.id)):
 				keep = true
 		if u != null and not keep:
 			var at := bay_pos(row, i, int(carry_of(u.def).get("bays", 1)))
@@ -438,25 +457,32 @@ static func _defer(w: SimWorld, e: Dictionary, a: Dictionary) -> void:
 		return   # goes on landing or taking off
 	if not stop:
 		a.nx = o
-	match String(a.ph):
-		"clamp":
-			a.job.erase("then")   # hooks up, then does the new order
-		"open":
-			pass
-		_:
-			_end_job(w, e, a)
-			_break_off(w, e, a)
+	if a.ph == "open":
+		_unplan(w, a)   # the load is as good as on the ground: finishes, then the new order
+		return
+	_end_job(w, e, a)
+	_break_off(w, e, a)
 
 
 static func _end_job(w: SimWorld, e: Dictionary, a: Dictionary) -> void:
-	var j: Dictionary = a.get("job", {})
+	_bays_back(w, _links(a))
 	a.erase("job")
 	a.erase("msg")
-	var d: Dictionary = j.get("then", j)
-	var row = w.sys_state[KEY].yards.get(int(d.get("yard", -1)))
-	if row != null:
-		_bay_clear(row, int(j.get("u", -1)))
 	HotState.mark(w, int(e.id))
+
+
+## Takes back what the ship would do after its job.
+static func _unplan(w: SimWorld, a: Dictionary) -> void:
+	_bays_back(w, _links(a).slice(1))
+	a.get("job", {}).erase("then")
+
+
+## The apron bays kept for these jobs are free again.
+static func _bays_back(w: SimWorld, links: Array) -> void:
+	for j in links:
+		var row = w.sys_state[KEY].yards.get(int(j.get("yard", -1)))
+		if row != null:
+			_bay_clear(row, int(j.u))
 
 
 ## From a phase near the ground back to flying height.
@@ -620,7 +646,7 @@ static func _fly(w: SimWorld, e: Dictionary, a: Dictionary) -> void:
 			if u == null:
 				_fail(w, e, a, "There is nothing on the hook.")
 				return
-			var why := drop_reason(w, e, u, goal, j.has("bay"))
+			var why := drop_reason(w, e, u, goal, j.has("bay"), j.has("yard"))
 			if why != "":
 				_wait(w, e, a, why)
 				return
@@ -703,7 +729,7 @@ static func _phase_done(w: SimWorld, e: Dictionary, a: Dictionary) -> void:
 			_phase(a, "up", int(rule().up_ticks))
 		"lower":
 			var u = load_of(e)
-			var why := drop_reason(w, e, u, e.pos, j.has("bay"))
+			var why := drop_reason(w, e, u, e.pos, j.has("bay"), j.has("yard"))
 			if why != "":
 				_wait(w, e, a, why)
 				if a.has("job"):
@@ -1025,10 +1051,15 @@ static func _ship_reason(w: SimWorld, cmd: Dictionary) -> String:
 		return R_STORM
 	match String(cmd.type):
 		"anvil_carry":
-			var held = _holder(list, int(cmd.get("target_id", -1)))
+			var tid := int(cmd.get("target_id", -1))
+			var held = _holder(list, tid)
 			if held != null and (cmd.has("target") or cmd.has("building_id")):
 				return _place_reason(w, cmd, held, load_of(held))   # hooked up since the click: the place still counts
-			var u = w.entities.get(int(cmd.get("target_id", -1)))
+			if held != null:
+				return "The Anvil is setting it down right now." if SETTING.has(held[KEY].ph) else "It already hangs on the hook: say where to set it down."
+			var u = w.entities.get(tid)
+			if u == null and _holder(w.sys_state[KEY].ids.map(func(i): return w.entities.get(i)).filter(func(x): return x != null and int(x.owner) == int(cmd.issuer)), tid) != null:
+				return "Another Anvil already has it on the hook."
 			var e = _carrier_for(list, u)
 			var why := lift_reason(w, int(cmd.issuer), u, int(list[0].id if e == null else e.id))
 			if why != "":
@@ -1045,13 +1076,13 @@ static func _ship_reason(w: SimWorld, cmd: Dictionary) -> String:
 		"anvil_home":
 			for e in list:
 				if home_row(w, e) != null:
-					return "" if load_of(e) == null else "Set the load down first."
+					return "" if not laden(e) else "Set the load down first."
 			return "This ship has no landing pad left: build an Anvil Drop Facility."
 		"anvil_land":
 			var at = _pt(cmd.get("target"))
 			if at == null:
 				return "Say where to land."
-			return "Set the load down first." if load_of(list[0]) != null else land_reason(w, list[0], at)
+			return "Set the load down first." if laden(list[0]) else land_reason(w, list[0], at)
 		"anvil_smoke":
 			for e in list:
 				if int(e[KEY].sm) > 0 and not e[KEY].has("sk"):
@@ -1062,21 +1093,20 @@ static func _ship_reason(w: SimWorld, cmd: Dictionary) -> String:
 	return "Unknown Anvil order."
 
 
-## The ship that is already on its way to the vehicle, else the empty one nearest to it.
+## The ship that is already on its way to the vehicle, else the nearest one that is empty or just sets its load down.
 static func _carrier_for(list: Array, u):
 	var best = null
 	for e in list:
 		if u != null and _picks(e, int(u.id)):
 			return e
 	for e in list:
-		if load_of(e) == null and u != null and (best == null or Vector2(e.pos).distance_squared_to(u.pos) < Vector2(best.pos).distance_squared_to(u.pos)):
+		if not laden(e) and u != null and (best == null or Vector2(e.pos).distance_squared_to(u.pos) < Vector2(best.pos).distance_squared_to(u.pos)):
 			best = e
 	return best
 
 
 static func _picks(e: Dictionary, uid: int) -> bool:
-	var j: Dictionary = e[KEY].get("job", {})
-	return j.get("t", "") == "pick" and int(j.u) == uid
+	return _links(e[KEY]).any(func(j): return j.t == "pick" and int(j.u) == uid)
 
 
 ## The ship that has unit uid on its hook, or null.
@@ -1100,7 +1130,9 @@ static func _place_reason(w: SimWorld, cmd: Dictionary, e: Dictionary, u: Dictio
 	return "Say where to set it down." if at == null else drop_reason(w, e, u, at)
 
 
-static func _drop_job(w: SimWorld, cmd: Dictionary, u: Dictionary) -> Dictionary:
+static func _drop_job(w: SimWorld, cmd: Dictionary, e: Dictionary, u: Dictionary) -> Dictionary:
+	if SETTING.has(e[KEY].ph):
+		_unplan(w, e[KEY])   # before a new bay is taken
 	if cmd.has("building_id"):
 		var hangar = SimWorld.Jugg13.row_of(w, w.entities[int(cmd.building_id)])
 		if hangar != null:   # the pad of the R&D Hangar: ground vehicles stand on it as on an apron bay
@@ -1118,10 +1150,11 @@ static func _drop_job(w: SimWorld, cmd: Dictionary, u: Dictionary) -> Dictionary
 ## Gives the ship a job, from whatever it is doing.
 static func _start(w: SimWorld, e: Dictionary, job: Dictionary) -> void:
 	var a: Dictionary = e[KEY]
-	if a.ph == "open":   # almost done: finish, then the new job
-		a.job.then = job
-		return
 	a.erase("nx")
+	if a.ph == "open" or (a.ph == "lower" and int(a.job.u) != int(job.get("u", -1))):   # sets the load down first, then the new job
+		_unplan(w, a)
+		a.job.then = job if job.t != "drop" else {"t": "pick", "u": int(job.u), "then": job}   # the same vehicle again: it has let go of it
+		return
 	if a.ph == "clamp":   # for something else: the vehicle is not on the hook yet, it stays
 		_end_job(w, e, a)
 	if a.has("job") and int(a.job.get("u", -1)) != int(job.get("u", -2)):
@@ -1144,30 +1177,29 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		"anvil_carry":
 			var held = _holder(list, int(cmd.target_id))
 			if held != null:
-				_start(w, held, _drop_job(w, cmd, load_of(held)))
+				_start(w, held, _drop_job(w, cmd, held, load_of(held)))
 				return
 			var u: Dictionary = w.entities[int(cmd.target_id)]
 			var j := {"t": "pick", "u": int(u.id)}
 			var e: Dictionary = _carrier_for(list, u)
 			var a: Dictionary = e[KEY]
 			var there: bool = a.ph in ["over", "clamp"] and _picks(e, int(u.id))
-			if a.has("job"):
+			if a.has("job") and not SETTING.has(a.ph):
 				_end_job(w, e, a)
 			if cmd.has("target") or cmd.has("building_id"):
-				j.then = _drop_job(w, cmd, u)
+				j.then = _drop_job(w, cmd, e, u)
 			if there:   # over it or chaining it up: it goes on, only the place is new
-				a.erase("nx")
 				a.job = j
 			else:
 				_start(w, e, j)
 		"anvil_drop":
 			for e in list:
 				if load_of(e) != null:
-					_start(w, e, _drop_job(w, cmd, load_of(e)))
+					_start(w, e, _drop_job(w, cmd, e, load_of(e)))
 					return
 		"anvil_home":
 			for e in list:
-				if home_row(w, e) != null and load_of(e) == null and e[KEY].ph != "pad":
+				if home_row(w, e) != null and not laden(e) and e[KEY].ph != "pad":
 					_start(w, e, {"t": "home"})
 		"anvil_land":
 			var at: Vector2 = Vector2(_pt(cmd.target)).snapped(Vector2(Q, Q))
