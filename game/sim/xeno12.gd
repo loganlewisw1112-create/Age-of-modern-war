@@ -335,14 +335,19 @@ static func audit(before: Dictionary, after: Dictionary) -> Array:
 	var out: Array = []
 	var moved := {}
 	for rid in after.ledger:
+		var changed := 0.0   # residents (G13): every change of cohort arrives in another cohort of the same place
 		for sid in after.ledger[rid]:
 			var L: Dictionary = after.ledger[rid][sid]
-			var exp := float(before.pop[rid][sid]) + float(L.births) + float(L.moved_in) - float(L.starved) - float(L.eaten) - float(L.died) - float(L.moved_out)
+			var exp := float(before.pop[rid][sid]) + float(L.births) + float(L.moved_in) - float(L.starved) - float(L.eaten) - float(L.died) - float(L.moved_out) \
+				+ float(L.get("changed_in", 0)) - float(L.get("changed_out", 0))   # changed: residents only (G13)
 			if absf(exp - float(after.pop[rid][sid])) > 0.002:
 				out.append("%s in %s: the books say %.3f, the population is %.3f." % [String(sid), String(rid), exp, float(after.pop[rid][sid])])
 			moved[sid] = float(moved.get(sid, 0.0)) + float(L.moved_in) - float(L.moved_out)
+			changed += float(L.get("changed_in", 0)) - float(L.get("changed_out", 0))
 			if float(after.pop[rid][sid]) < 0.0:
 				out.append("%s in %s is negative." % [String(sid), String(rid)])
+		if absf(changed) > 0.002:
+			out.append("%s: %.3f changed cohort without arriving in one." % [String(rid), changed])
 	for sid in moved:
 		if absf(float(moved[sid])) > 0.002:
 			out.append("%s: %.3f moved out without arriving anywhere." % [String(sid), float(moved[sid])])
@@ -382,3 +387,280 @@ static func summary(w: Dictionary) -> Array:
 				parts.append("%s %d" % [String(w.species[sid].name), int(round(float(w.pop[rid][sid])))])
 		out.append("%s: %s" % [String(w.regions[rid].get("name", rid)), ", ".join(parts) if not parts.is_empty() else "empty"])
 	return out
+
+
+# ================================================================ human residents (G13 POP-01)
+## The same population code, for people who are counted one by one: integer cohorts "band:job" in a place (a bunker), each
+## a list of resident ids in ascending order, with the ledger and audit() of the ecology above. A place is plain data:
+##   {no, cohorts: {"adult:idle": [ids]}, next_id, born, moved_in, died, moved_out, health 0..100, pressure 0..100,
+##    acc: {whole-number remainders}, ledger: {cohort: {births, starved, eaten, died, moved_in, moved_out, changed_in,
+##    changed_out}}}
+## changed_in / changed_out: growing up, growing old and taking or leaving a job: the same person in another cohort.
+## Rates (rules) are parts per million per resident per day; a day has rules.steps_per_day steps. No random numbers.
+
+const BANDS := ["child", "adult", "elder"]
+const IDLE := "adult:idle"
+const ID_SPAN := 1000000        # a resident's id = place number * ID_SPAN + serial
+const PPM := 1000000
+const BANDS_FRAIL := ["elder", "child", "adult"]   # who a famine or bad air takes first
+
+
+static func cohort(band: String, job: String) -> String:
+	return "%s:%s" % [band, job]
+
+
+static func place_new(no: int) -> Dictionary:
+	return {"no": no, "cohorts": {}, "next_id": 1, "born": 0, "moved_in": 0, "died": 0, "moved_out": 0, "health": 100,
+		"pressure": 0, "acc": {}, "ledger": {}}
+
+
+static func place_ledger_clear(p: Dictionary) -> void:
+	p.ledger = {}
+
+
+static func _row() -> Dictionary:
+	return {"births": 0, "starved": 0, "eaten": 0, "died": 0, "moved_in": 0, "moved_out": 0, "changed_in": 0, "changed_out": 0}
+
+
+static func _book(p: Dictionary, key: String, col: String, n: int) -> void:
+	if not p.ledger.has(key):
+		p.ledger[key] = _row()
+	p.ledger[key][col] += n
+
+
+static func _put(p: Dictionary, key: String, id: int) -> void:
+	if not p.cohorts.has(key):
+		p.cohorts[key] = []
+	var a: Array = p.cohorts[key]
+	a.insert(a.bsearch(id), id)
+
+
+static func _drop(p: Dictionary, key: String, id: int) -> void:
+	(p.cohorts[key] as Array).erase(id)
+	if (p.cohorts[key] as Array).is_empty():
+		p.cohorts.erase(key)
+
+
+static func place_counts(p: Dictionary) -> Dictionary:
+	var out := {}
+	for k in _sorted(p.cohorts):
+		out[k] = (p.cohorts[k] as Array).size()
+	return out
+
+
+static func place_total(p: Dictionary) -> int:
+	var t := 0
+	for k in p.cohorts:
+		t += (p.cohorts[k] as Array).size()
+	return t
+
+
+static func band_total(p: Dictionary, band: String) -> int:
+	var t := 0
+	for k in p.cohorts:
+		if String(k).begins_with(band + ":"):
+			t += (p.cohorts[k] as Array).size()
+	return t
+
+
+static func _new_id(p: Dictionary) -> int:
+	var id := int(p.no) * ID_SPAN + int(p.next_id)
+	p.next_id = int(p.next_id) + 1
+	return id
+
+
+## New people from outside (a founding crew): booked as moved in. Returns their ids.
+static func place_arrive(p: Dictionary, band: String, job: String, n: int) -> Array:
+	var out: Array = []
+	var key := cohort(band, job)
+	for i in n:
+		var id := _new_id(p)
+		_put(p, key, id)
+		out.append(id)
+	p.moved_in = int(p.moved_in) + out.size()
+	if not out.is_empty():
+		_book(p, key, "moved_in", out.size())
+	return out
+
+
+## The residents of one band (all jobs), longest here first: [[id, cohort]].
+static func _by_age(p: Dictionary, band: String) -> Array:
+	var rows: Array = []
+	for k in p.cohorts:
+		if String(k).begins_with(band + ":"):
+			for id in p.cohorts[k]:
+				rows.append([id, k])
+	rows.sort_custom(func(a, b): return a[0] < b[0])
+	return rows
+
+
+## Whole events due this step for n residents at a rate; the remainder is carried, so nothing is rounded away.
+static func _due(p: Dictionary, what: String, n: int, ppm: int, rules: Dictionary) -> int:
+	var unit := PPM * int(rules.steps_per_day)
+	var v := int(p.acc.get(what, 0)) + n * ppm
+	p.acc[what] = v % unit
+	return mini(v / unit, n)
+
+
+static func _change(p: Dictionary, what: String, band: String, to: String, rules: Dictionary) -> void:
+	var k := _due(p, what, band_total(p, band), int(rules[what]), rules)
+	for row in (_by_age(p, band).slice(0, k) if k > 0 else []):
+		_retask(p, row[1], to, row[0])
+
+
+static func _die(p: Dictionary, what: String, bands: Array, col: String, rules: Dictionary) -> Array:
+	var n := 0
+	for band in bands:
+		n += band_total(p, band)
+	var k := _due(p, what, n, int(rules[what]), rules)
+	var rows: Array = []
+	for band in bands:
+		if k > 0:
+			rows.append_array(_by_age(p, band))
+	var out: Array = []
+	for row in rows.slice(0, k):
+		_drop(p, row[1], row[0])
+		_book(p, row[1], col, 1)
+		p.died = int(p.died) + 1
+		out.append(row[0])
+	return out
+
+
+## One step of a place. cond: {fed, air (life support served), room (free bunks)}. Returns {born: [ids], died: [ids]}.
+static func place_step(p: Dictionary, rules: Dictionary, cond: Dictionary) -> Dictionary:
+	place_ledger_clear(p)
+	var fed := bool(cond.fed)
+	var air := bool(cond.air)
+	var water := bool(cond.get("water", true))   # G13 LIFE-01a: absent = enough (the ecology and older callers)
+	var warm := bool(cond.get("warm", true))
+	var morale := int(cond.get("morale", 50))   # POP-04: 50 = the plain rates
+	var harm := (0 if fed else int(rules.hunger_harm)) + (0 if air else int(rules.air_harm)) \
+		+ (0 if water else int(rules.thirst_harm)) + (0 if warm else int(rules.cold_harm))
+	p.health = clampi(int(p.health) + (int(rules.heal) if harm == 0 else -harm), 0, 100)
+	var mood := 0
+	if rules.has("morale_low") and morale < int(rules.morale_low):
+		mood = int(rules.morale_pressure)
+	elif rules.has("morale_high") and morale >= int(rules.morale_high):
+		mood = -int(rules.morale_pressure)
+	p.pressure = clampi(int(p.pressure) + (-int(rules.pressure_down) if harm == 0 else int(rules.pressure_up)) + mood, 0, 100)
+	_change(p, "age", "adult", cohort("elder", "none"), rules)
+	_change(p, "grow", "child", IDLE, rules)
+	var died := _die(p, "old_age", ["elder"], "died", rules)
+	if int(p.health) < int(rules.starve_under):
+		if not fed:
+			died.append_array(_die(p, "starve", BANDS_FRAIL, "starved", rules))
+		if not air:
+			died.append_array(_die(p, "suffocate", BANDS_FRAIL, "died", rules))
+		if not water:
+			died.append_array(_die(p, "thirst", BANDS_FRAIL, "died", rules))
+		if not warm:
+			died.append_array(_die(p, "freeze", BANDS_FRAIL, "died", rules))
+	var born: Array = []
+	var room := int(cond.room)
+	if harm == 0 and room > 0:
+		var key := cohort("child", "none")
+		var rate := int(rules.birth) * (50 + morale) / 100
+		if bool(rules.get("birth_by_health", false)):   # G13: a worn-out population has fewer children
+			rate = rate * int(p.health) / 100
+		for i in mini(_due(p, "birth", band_total(p, "adult"), rate, rules), room):
+			var id := _new_id(p)
+			_put(p, key, id)
+			_book(p, key, "births", 1)
+			born.append(id)
+		p.born = int(p.born) + born.size()
+	return {"born": born, "died": died}
+
+
+## Residents who want to leave this step (0 below the pressure line). The caller moves them if there is somewhere to go.
+static func place_refugees(p: Dictionary, rules: Dictionary) -> int:
+	if int(p.pressure) < int(rules.pressure_at):
+		return 0
+	return _due(p, "refugee", place_total(p), int(rules.refugee_move), rules)
+
+
+## Moves up to n residents (idle adults first, then children, elders, workers; newest first) with their ids and cohorts.
+static func place_move(from: Dictionary, to: Dictionary, n: int) -> Array:
+	var keys := [IDLE, cohort("child", "none"), cohort("elder", "none")]
+	for k in _sorted(from.cohorts):
+		if not keys.has(k):
+			keys.append(k)
+	var out: Array = []
+	for k in keys:
+		while out.size() < n and from.cohorts.has(k):
+			var id: int = (from.cohorts[k] as Array).back()
+			_drop(from, k, id)
+			_put(to, k, id)
+			_book(from, k, "moved_out", 1)
+			_book(to, k, "moved_in", 1)
+			out.append(id)
+	from.moved_out = int(from.moved_out) + out.size()
+	to.moved_in = int(to.moved_in) + out.size()
+	return out
+
+
+## Jobs {job: workers wanted}: idle adults take open places; where fewer are wanted the newest leave. Adults only.
+## fixed {id: job}: residents the player placed; they are never moved.
+static func place_assign(p: Dictionary, jobs: Dictionary, fixed: Dictionary = {}) -> void:
+	var held: Array = []
+	for k in _sorted(p.cohorts):
+		if String(k).begins_with("adult:") and k != IDLE:
+			held.append(k)
+	for k in held:
+		var want := int(jobs.get(String(k).get_slice(":", 1), 0))
+		while p.cohorts.has(k) and (p.cohorts[k] as Array).size() > want:
+			var out := _last_free(p.cohorts[k], fixed)
+			if out < 0:
+				break
+			_retask(p, k, IDLE, out)
+	for job in _sorted(jobs):
+		var k := cohort("adult", String(job))
+		while p.cohorts.has(IDLE) and (p.cohorts.get(k, []) as Array).size() < int(jobs[job]):
+			var next := _first_free(p.cohorts[IDLE], fixed)
+			if next < 0:
+				break
+			_retask(p, IDLE, k, next)
+
+
+static func _first_free(ids: Array, fixed: Dictionary) -> int:
+	for id in ids:
+		if not fixed.has(id):
+			return id
+	return -1
+
+
+static func _last_free(ids: Array, fixed: Dictionary) -> int:
+	for i in range(ids.size() - 1, -1, -1):
+		if not fixed.has(ids[i]):
+			return ids[i]
+	return -1
+
+
+static func _retask(p: Dictionary, from: String, to: String, id: int) -> void:
+	_drop(p, from, id)
+	_put(p, to, id)
+	_book(p, from, "changed_out", 1)
+	_book(p, to, "changed_in", 1)
+
+
+## The ecology's audit() on a place: `before` is place_counts() from before the step. People who moved are booked against
+## a second region "elsewhere", so the same moved-out-must-arrive rule holds for one place.
+static func place_audit(before: Dictionary, p: Dictionary) -> Array:
+	var now := place_counts(p)
+	var keys := {}
+	for d in [before, now, p.ledger]:
+		for k in d:
+			keys[k] = true
+	var was := {"pop": {"here": {}, "elsewhere": {}}}
+	var after := {"pop": {"here": {}, "elsewhere": {}}, "ledger": {"here": {}, "elsewhere": {}}}
+	for k in _sorted(keys):
+		var L: Dictionary = p.ledger.get(k, _row())
+		was.pop.here[k] = int(before.get(k, 0))
+		after.pop.here[k] = int(now.get(k, 0))
+		after.ledger.here[k] = L
+		var away := _row()
+		away.moved_in = int(L.moved_out)
+		away.moved_out = int(L.moved_in)
+		was.pop.elsewhere[k] = int(L.moved_in)
+		after.pop.elsewhere[k] = int(L.moved_out)
+		after.ledger.elsewhere[k] = away
+	return audit(was, after)

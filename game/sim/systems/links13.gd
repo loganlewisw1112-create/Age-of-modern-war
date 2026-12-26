@@ -559,6 +559,9 @@ static func usable(w: SimWorld, link: Dictionary) -> bool:
 		owner = fid
 	if link.has("owner") and int(link.owner) != owner:
 		return false
+	for end in [int(link.a), int(link.b)]:   # G13 civil13: the isolation run
+		if SimWorld.Supply13.cut_off(w, int(w.sys_state[KEY].portals[end].bunker)):
+			return false
 	return w.factions.has(owner) and String(w.factions[owner].faction_def) == "human_a"
 
 

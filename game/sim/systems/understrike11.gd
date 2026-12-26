@@ -163,9 +163,13 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if _available_reserve_guards(entrance).is_empty() and _nearby_guards(w, entrance).is_empty():
 			return "Move idle infantry near the entrance or clear the stairs to the reserve."
 		return ""
+	if cmd.type == "understrike_toggle_utility" and cmd.has("work_id"):   # G13 B-356: a clinic wing
+		return SimWorld.Life13.wing_switch_error(w, fid, entrance, cmd)
 	if cmd.type == "understrike_toggle_utility":
 		var room: Dictionary = _floor(entrance, int(cmd.get("floor_id", -1))).get("room", {})
-		if room.get("type") not in ["storage", "power", "air"] or int(room.get("remaining_ticks", 1)) > 0:
+		var civil: bool = SimWorld.Life13.C3.FLOORS.has(room.get("type", ""))   # G13 civil13: a civil floor switches too
+		if (room.get("type") not in ["storage", "power", "air"] and not (civil and SimWorld.Life13.may_build(w, fid))) \
+				or int(room.get("remaining_ticks", 1)) > 0:
 			return "Select a completed utility module."
 		return ""
 	if cmd.type == "understrike_service_template":
@@ -175,6 +179,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if cmd.type == "understrike_build_room":
 		var room := String(cmd.get("room", ""))
 		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
+		if SimWorld.Life13.C3.FLOORS.has(room):   # G13 civil13: a whole civil floor
+			return SimWorld.Life13.build_error(w, fid, entrance, floor, room)
 		if floor.is_empty() or not ROOMS.has(room):
 			return "Select an excavated floor and a room."
 		if not sector_operational(floor):
@@ -250,6 +256,8 @@ static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, uni
 		return "No repairs: the bunker has no power"
 	if String(room.get("up13", {}).get("phase", "")) == "fit":
 		return "No repairs: the Workshop is being fitted out"
+	if room.has("cut13"):   # G13 civil13: the bunker grid cut it
+		return "No repairs: power is cut to the Workshop"
 	if _shut13(room):
 		return "No repairs: the Workshop is switched off"
 	if not sector_operational(floor):
@@ -260,14 +268,19 @@ static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, uni
 
 
 static func _shut13(room: Dictionary) -> bool:
-	return bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
+	return room.has("cut13") or bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
+
+
+## A room type's name, cost and function: G12's rooms, then slice 3's civil floors.
+static func room_def(type: String) -> Dictionary:
+	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, {}))
 
 
 static func room_online(entrance: Dictionary, type: String) -> bool:
 	for floor in entrance.get("understrike_floors", []):
 		var room: Dictionary = floor.get("room", {})
 		if sector_operational(floor) and room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0 and bool(room.get("enabled", true)) \
-				and not bool(room.get("off13", false)) and String(room.get("up13", {}).get("phase", "")) != "fit":   # G13 full floors (D3)
+				and not bool(room.get("off13", false)) and not room.has("cut13") and String(room.get("up13", {}).get("phase", "")) != "fit":   # G13 full floors (D3), civil13 cut
 			return true
 	return false
 
@@ -281,7 +294,7 @@ static func wing_online(floor: Dictionary, template: String) -> bool:
 	if not sector_operational(floor):
 		return false
 	for work in floor.get("works", []):
-		if String(work.kind) == "wing" and String(work.template) == template and String(work.state) == "done":
+		if String(work.kind) == "wing" and String(work.template) == template and String(work.state) == "done" and not work.has("cut13"):
 			return true
 	return false
 
@@ -407,6 +420,8 @@ static func park_borer(w: SimWorld, entrance: Dictionary, id: int) -> void:
 
 
 static func bunker_has_power(w: SimWorld, entrance: Dictionary) -> bool:
+	if w.sys_state.has("power13") and w.sys_state.power13.has(int(entrance.id)):
+		return bool(w.sys_state.power13[int(entrance.id)].on)   # G13 civil13: this bunker's own grid (power13.gd)
 	return _has_power(w, int(entrance.owner)) or room_online(entrance, "power")
 
 
@@ -521,9 +536,13 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			SimWorld.Garrison.apply_command(w, {"type": "garrison", "issuer": cmd.issuer,
 				"building_id": id, "unit_ids": nearby})
 		return
+	if cmd.type == "understrike_toggle_utility" and cmd.has("work_id"):   # G13 B-356
+		SimWorld.Life13.wing_switch(w, entrance, cmd)
+		return
 	if cmd.type == "understrike_toggle_utility":
 		var room: Dictionary = _floor(entrance, int(cmd.floor_id)).room
 		room.enabled = not bool(room.get("enabled", true))
+		SimWorld.Life13.switched(w, entrance, room)
 		w.emit("UnderstrikeUtilityChanged", {"building_id": id, "floor_id": int(cmd.floor_id),
 			"module": room.type, "enabled": room.enabled})
 		return
@@ -541,6 +560,9 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		return
 	if cmd.type == "understrike_build_room":
 		var room := String(cmd.room)
+		if SimWorld.Life13.C3.FLOORS.has(room):   # G13 civil13
+			SimWorld.Life13.apply_build(w, entrance, _floor(entrance, int(cmd.floor_id)), room)
+			return
 		if w.spend(int(cmd.issuer), ROOMS[room].cost, "understrike_room"):
 			var floor := _floor(entrance, int(cmd.floor_id))
 			_install_room(w, floor, room)

@@ -24,7 +24,9 @@ const HT = preload("res://presentation/hud/hud_theme.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const FFV = preload("res://presentation/view/full_floor_view13.gd")   # G13 slice 2: full floors drawn from the ART2 manifests
+const Clinic13 = preload("res://presentation/view/clinic_view13.gd")   # G13 slice 3: the clinic wing's own pictures
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
+const Residents13 = preload("res://presentation/view/residents13.gd")   # G13 slice 3 POP-02: the people of a civilian bunker on the open floor
 const ART := "res://assets/art/g11_bunker/"
 
 const W := 20
@@ -107,6 +109,7 @@ var _units: Array = []   # last drawn: [{id, rect (screen), unit}]
 var _t := 0.0
 var _cabin := {"visible": false, "here": false, "z": 0.0}
 var plan_mode := {}        # {kind: corridor | wing | stair, template}: a dig tool is armed
+var picked_work := -1      # G13 B-356: the clinic wing the player clicked (-1: none); its card shows while no unit is selected
 var _plan := {}            # what the armed tool would dig under the cursor (Works.plan + the sim's verdict)
 var _plan_from = null      # corridor drag: the tile the press started on
 var _dig := {"open": {}, "planned": {}, "doors": {}, "shown": {}, "cut": {}, "blueprint": false}
@@ -114,6 +117,7 @@ var _intel := {}           # floor id -> last raider positions seen with sensor 
 var _intel_live := true
 const PORTAL_LABEL_Y := 128.0   # px above the floor: over the chamber's wall top (sprite pivot y -121)
 var _portal13 := PortalView13.new()   # G13: the link portal drawn from its own manifest
+var _residents := Residents13.new()
 var _portals: Array = []              # PortalView13.info() of every portal wing on this floor (empty with G13 off)
 var _portal_anim: Dictionary = {}     # portal id -> {leaf, boom} frames in play
 var _portal_notes: Array = []         # [{cell, text}] a vehicle waiting at the portal and why
@@ -182,6 +186,7 @@ func open(match_view, player_fid: int, bunker_id: int, index: int) -> void:
 		mv.world_events.connect(_on_hand_over)
 	fid = player_fid
 	entrance_id = bunker_id
+	FFV.Life.leave(bunker_id)
 	ArtCatalog.prefetch_units(Floor11.bunker_units(entrance()))   # B-095: the hi-def sheets of every vehicle and unit here decode on the worker pool
 	_load_art()
 	_face_clear()
@@ -199,6 +204,8 @@ func close() -> void:
 	_plan = {}
 	_plan_from = null
 	_ff_stop(false)
+	FFV.Life.leave()
+	_residents.leave()
 	_face_clear()
 	hide()
 
@@ -206,6 +213,7 @@ func close() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_ff_stop(false)   # B-080: no rebuild left running on the worker pool
+		FFV.Life.leave()
 		art_wait()        # B-095: nor the art decode
 
 
@@ -314,7 +322,7 @@ func hover_text() -> String:
 				return "Blast doors sealed  ·  open them with Lockdown on the command card"
 			if room.is_empty():
 				return "Module slot  ·  build a module from the command card"
-			return "%s  ·  %s" % [Understrike11.ROOMS[room.type].name, Understrike11.ROOMS[room.type].function]
+			return "%s  ·  %s" % [Understrike11.room_def(room.type).name, Understrike11.room_def(room.type).function]
 	return ""
 
 
@@ -536,6 +544,11 @@ func shown_mode() -> String:
 
 
 ## Where parked vehicles stand on the viewed floor (D11): G12's two bays, or the full floor's own points.
+## POP-02: the residents drawn on this floor in the last frame, back to front: [{id, rect}], rect in the same pixels as the mouse position.
+func residents_drawn() -> Array:
+	return _residents.drawn
+
+
 func bay_points() -> Array:
 	return Floor11.bay_points(current_floor())
 
@@ -579,6 +592,8 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
+	Clinic13.pulse(world(), entrance(), _world_free())   # before the life floors' pulse, which moves the loading on
+	FFV.Life.pulse(world(), entrance(), _world_free())
 	if shown_mode() == "rooms":
 		_fit_rooms()
 	else:
@@ -586,6 +601,7 @@ func _process(delta: float) -> void:
 	_update_plan()
 	_update_dig()
 	_update_portals(delta)
+	_residents.pulse(self, delta, _world_free())
 	_update_scaffold(delta)
 	_update_cabin()
 	_update_hover()
@@ -688,6 +704,9 @@ func _world_free() -> bool:
 ## frame free (B-328). So the questions of _pre_emerge are asked here, ASK_AHEAD ticks early: the answer is there on the first frame that draws the picture.
 func _on_hand_over(_events: Array) -> void:
 	var w := world()
+	if visible and w != null:
+		Clinic13.pulse(w, entrance(), _world_free())
+		FFV.Life.pulse(w, entrance(), _world_free())
 	if not visible or w == null or not PortalView13.on(w) or not _world_free():
 		return
 	var net: Dictionary = w.sys_state[PortalView13.KEY]
@@ -1310,6 +1329,8 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 				var po := o + Vector2(float(Works.template_def("portal").size.x) * 0.5 - 1.0, 4.0)
 				items.append([po.x + po.y + 2.0, _sprite.bind("cn_scaffold", po, 0.0, dark)])
 				items.append([o.x + o.y + 1.0, _sprite.bind("cn_pallet", o + Vector2(0.0, 3.0), 0.0, dark)])
+		elif Clinic13.uses(work):
+			items.append_array(Clinic13.items(self, self, floor, entrance(), work, _t))
 		elif kind == "wing":
 			var def: Dictionary = Works.template_def(work.template)
 			if state == "done":
@@ -1447,6 +1468,7 @@ func _draw_floor_pass() -> void:
 		_draw_floor(floor)
 		_draw_markings(floor)
 		_draw_dig_marks(floor)
+		Clinic13.draw_ground(_ci, self, floor, entrance(), _t)
 		_draw_portals(floor)
 		_draw_deepening(floor)
 	_ci = self
@@ -1610,7 +1632,7 @@ func _draw_orders(floor: Dictionary) -> void:
 			draw_circle(iso(t.x, t.y), 4.0, col)
 
 
-## B-337: a full floor's (or a stage's) picture has its own front edge.
+## B-337: a full floor's picture (also a stage's, a life floor's) has its own front edge.
 func has_lips(floor: Dictionary) -> bool:
 	return not FFV.uses(floor, shown_mode())
 
@@ -1723,6 +1745,7 @@ func _object_items(floor: Dictionary) -> Array:
 		var key := float(rec[1]) + float(rec[2]) + (fp.x + fp.y) * 0.5
 		items.append([key, _sprite.bind(String(rec[0]), Vector2(float(rec[1]), float(rec[2])), 0.0, dark)])
 	_dig_objects(floor, items, dark)
+	_residents.items(self, floor, items)
 	# units
 	_units.clear()
 	for u in _unit_slots(floor):
@@ -2446,12 +2469,14 @@ func _draw_lights() -> void:
 	var powered := _powered()
 	var raid := floor.has("raid") or floor.has("occupied_by")
 	var room: Dictionary = floor.get("room", {})
-	for c in LIGHTS_HALL:
+	for c in ([] if FFV.Life.uses(floor) else LIGHTS_HALL):   # a life floor's picture has its own lamps; its lift deck stays plain steel
 		_glow("glow_cool" if powered else "glow_amber", c, 0.42 if powered else 0.40 + 0.12 * sin(_t * 2.0 + c.x))
 	for c in ([] if _picture_holds_room(floor) else LIGHTS_ROOM):   # a full floor (or a dig / fit-out stage picture) has no module room to light
 		var lit := powered and not room.is_empty()
 		_glow("glow_warm" if lit else "glow_amber", c, 0.45 if lit else 0.25)
 	for work in floor.get("works", []):
+		if Clinic13.uses(work):
+			continue   # its picture has its own lamps
 		if String(work.kind) == "wing" and String(work.state) == "done" and String(work.template) != "portal":   # the portal chamber has its own lamps; a glow over it washes the parked machine pale
 			_glow("glow_warm" if powered else "glow_amber", Vector2(work.origin) + Vector2(work.size) * 0.5, 0.4)
 		elif String(work.state) in ["digging", "fitting"] and int(work.done) > 0:
@@ -2557,7 +2582,7 @@ func _draw_labels() -> void:
 	var room: Dictionary = floor.get("room", {})
 	var name := "MODULE SLOT"
 	if not room.is_empty():
-		name = String(Understrike11.ROOMS[room.type].name).to_upper()
+		name = String(Understrike11.room_def(room.type).name).to_upper()
 	var at := Vector2(ROOM.position.x + 0.6, ROOM.position.y + 0.3)
 	for i in _portals:
 		if String(i.look) == "launch":   # the launch fan's stand stands under the label's corner: the label moves down and left of it onto the open floor
@@ -2609,7 +2634,7 @@ func _draw_labels() -> void:
 	if room.is_empty():
 		_tag(centre, "Build a module from the command card", TEXT, 14, true, true)
 	elif int(room.get("remaining_ticks", 0)) > 0:
-		var p := 1.0 - float(room.remaining_ticks) / Understrike11.ROOM_BUILD_TICKS
+		var p := 1.0 - float(room.remaining_ticks) / float(room.get("total13", Understrike11.ROOM_BUILD_TICKS))
 		var bw := 180.0
 		var bp := centre + Vector2(-bw * 0.5, 8.0)
 		_labels.draw_rect(Rect2(bp - Vector2(1, 1), Vector2(bw + 2, 8)), Color(0, 0, 0, 0.8))
@@ -2905,7 +2930,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					cancel_plan()
 				elif attack_armed:
 					attack_armed = false
-				elif not selection.is_empty():
+				elif not selection.is_empty() or picked_work >= 0:
+					picked_work = -1   # G13 B-356
 					selection.clear()
 					selection_changed.emit(selection.duplicate())
 				else:
@@ -2930,6 +2956,7 @@ func _finish_select(at: Vector2, additive: bool) -> void:
 				selection.append(id)
 	else:
 		selection = picked
+	picked_work = Clinic13.pick(self, (at - position) / _scale) if picked.is_empty() and box.size.length() <= 6.0 else -1   # G13 B-356
 	selection_changed.emit(selection.duplicate())
 
 
