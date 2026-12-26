@@ -28,6 +28,13 @@ const Stock13 = preload("res://sim/systems/stock13.gd")   # G13 located stock (s
 const Freight13 = preload("res://sim/systems/freight13.gd")   # G13 standing orders and shipments (slice 2)
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")   # G13 full floors (slice 2)
 const Raids13 = preload("res://sim/systems/raids13.gd")   # G13 raids on links (slice 2)
+const Finds13 = preload("res://sim/systems/finds13.gd")   # G13 slice 6 finds in the rock (off unless cfg.finds13)
+const Lab13 = preload("res://sim/systems/lab13.gd")   # G13 slice 6 main lab and add-on labs
+const Refine13 = preload("res://sim/systems/refine13.gd")   # G13 slice 6 quartz, exotics, refinery
+const Spoil13 = preload("res://sim/systems/spoil13.gd")   # G13 slice 6 spoil
+const Cave13 = preload("res://sim/systems/cave13.gd")   # G13 slice 6 cave life
+const Raids13S6 = preload("res://sim/systems/raids13_s6.gd")   # G13 slice 6 raids on labs
+const Script13 = preload("res://sim/systems/script13.gd")   # G13 slice 6 names and signs (pure)
 const Production = preload("res://sim/systems/production.gd")
 const Gather = preload("res://sim/systems/gather.gd")
 const Movement = preload("res://sim/systems/movement.gd")
@@ -245,6 +252,11 @@ const COMMANDS := {
 	"network13_fill_work": Network13, "network13_floor_switch": Network13,
 	"civil13_set": Life13, "civil13_job": Life13,   # G13 slice 3
 	"gov13_set": Gov13, "evac13_start": Evac13, "evac13_stop": Evac13,   # G13 slice 3 POP-03, POP-05
+	"find13_survey": Network13, "find13_sample": Network13, "find13_open": Network13, "find13_work": Network13,   # G13 slice 6 (Finds13)
+	"find13_stop": Network13, "find13_decide": Network13,
+	"lab13_build": Network13, "lab13_addon": Network13, "lab13_research": Network13, "lab13_cancel": Network13,   # G13 slice 6 (Lab13)
+	"lab13_package": Network13, "lab13_tier": Network13, "lab13_send": Network13, "lab13_switch": Network13,
+	"refine13_set": Network13, "spoil13_auto": Network13, "haul13_order": Network13,   # G13 slice 6 (Refine13, Spoil13)
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -541,11 +553,13 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s3", "practice13_s3_cut", "civil13"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s3", "practice13_s3_cut", "civil13", "finds13", "practice13_s6"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("civil13", false)) and not bool(c.get("network13", false)):
 		return "civil13 needs network13."
+	if bool(c.get("finds13", false)) and not (bool(c.get("network13", false)) and bool(c.get("civil13", false))):
+		return "finds13 needs network13 and civil13."
 	if bool(c.get("practice13", false)) and not bool(c.get("network13", false)):
 		return "practice13 needs network13."
 	if bool(c.get("practice13_s2", false)) and not bool(c.get("practice13", false)):
@@ -554,6 +568,8 @@ static func validate_config(c: Dictionary) -> String:
 		return "practice13_s3 needs practice13 and civil13."
 	if bool(c.get("practice13_s3_cut", false)) and not bool(c.get("practice13_s3", false)):
 		return "practice13_s3_cut needs practice13_s3."
+	if bool(c.get("practice13_s6", false)) and not (bool(c.get("practice13", false)) and bool(c.get("finds13", false))):
+		return "practice13_s6 needs practice13 and finds13."
 	if MatchWorld12.validate(c) != "":   # G12 close-out: languages, ecology
 		return MatchWorld12.validate(c)
 	if c.has("doctrine") and Doctrine12.validate(c.doctrine) != "":   # G12: doctrine per side
@@ -659,6 +675,8 @@ static func new_match(c: Dictionary) -> SimWorld:
 	Power13.setup(w)   # G13 slice 3: state only when cfg.civil13
 	People13.setup(w)
 	Life13.setup(w)
+	for s6 in [Finds13, Lab13, Refine13, Spoil13, Cave13]:   # G13 slice 6: state only when cfg.finds13; Finds13 first, the others ask for its key
+		s6.setup(w)
 	for r in w.map.resources:
 		w.spawn_resource(String(r.res), int(r.amount), Vector2(r.cell) + Vector2(0.5, 0.5))
 	for fid in w.factions:
@@ -674,6 +692,8 @@ static func new_match(c: Dictionary) -> SimWorld:
 		Network13.setup_practice(w)   # G13 practice bunkers, in the match config so a recorded match replays
 		if bool(w.cfg.get("practice13_s3", false)):
 			Life13.setup_practice(w)   # G13 slice 3: one of them civilian
+		if bool(w.cfg.get("practice13_s6", false)):
+			preload("res://sim/systems/practice13_s6.gd").setup(w)   # G13 slice 6: a find and an ancient site
 	w._spawn_bridge()
 	Movement.rebuild_nav(w)
 	Fog.init_faction_fog(w)
@@ -913,6 +933,8 @@ func spend(fid: int, cost: Dictionary, cause: String) -> bool:
 	_apply_delta(fid, delta, cause)
 	if sys_state.has("life13"):
 		Life13.spent(self, fid, cost)   # G13 civil13: lost water / medicine leave their books
+	if sys_state.has("refine13"):
+		Refine13.spent(self, fid, cost)   # G13 slice 6: lost quartz / exotics leave their books
 	if factions[fid].has("unlimited"):
 		_unlimited_fill(fid)
 	return true

@@ -395,6 +395,8 @@ static func _tick_bore(w: SimWorld, link: Dictionary) -> void:
 			why = ""
 			w.emit("Network13BoreProgress", {"building_id": int(near.id), "link_id": int(link.id), "done": int(bore.done),
 				"length": int(link.length)})
+			if w.sys_state.has("finds13"):
+				SimWorld.Finds13.on_tile(w, link, int(bore.done))   # slice 6: the bore may cut through a find
 			var end := int(bore.span[1]) + 1 if bore.has("span") else int(link.length)
 			if int(bore.done) >= end:
 				_bore_done(w, link)

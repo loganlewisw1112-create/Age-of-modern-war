@@ -264,9 +264,7 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 				var back := int(up.paid[k]) * int(up.ticks) / maxi(1, dig)
 				if back > 0:
 					refund[k] = back
-			floor.room.erase("up13")
-			_refund(w, entrance, refund, "network13_upgrade_refund")
-			w.emit("Network13UpgradeCancelled", ev.merged({"refund": refund}))
+			withdraw(w, entrance, floor, refund)
 		"network13_clear_module":
 			var room: Dictionary = floor.room
 			var price: Dictionary = U.ROOMS.get(String(room.type), {}).get("cost", {})
@@ -293,6 +291,13 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 				if String(room.type) == "storage":
 					room.enabled = false   # the G12 flag (D3)
 			w.emit("Network13FloorSwitched", ev.merged({"on": bool(cmd.on)}))
+
+
+## An upgrade that is given up, by the cancel order or for a find in the rock (Finds13): the small module stays, `refund` is paid back.
+static func withdraw(w: SimWorld, entrance: Dictionary, floor: Dictionary, refund: Dictionary) -> void:
+	floor.room.erase("up13")
+	_refund(w, entrance, refund, "network13_upgrade_refund")
+	w.emit("Network13UpgradeCancelled", {"owners": _owners(entrance), "building_id": int(entrance.id), "floor_id": int(floor.id), "refund": refund})
 
 
 static func _start(w: SimWorld, entrance: Dictionary, floor: Dictionary, ev: Dictionary) -> void:
@@ -369,6 +374,10 @@ static func _tick_upgrade(w: SimWorld, entrance: Dictionary, floor: Dictionary) 
 		up.ticks = int(up.ticks) - 1
 		up.reason = ""
 		if int(up.ticks) > 0:
+			return
+	if w.sys_state.has("finds13") and String(up.phase) == "dig":   # slice 6: the new rooms may cut into a find
+		up.reason = SimWorld.Finds13.struck_floor(w, entrance, floor)
+		if String(up.reason) != "":
 			return
 	var parked: Array = floor.get("vehicles", [])
 	if not parked.is_empty():   # dig end (or fit end): nothing finishes while a vehicle is parked here

@@ -109,6 +109,7 @@ static func bat_roost(cv, c: Vector2, ppm: float, sway := 0.0) -> void:
 
 # ------------------------------------------------------------------ the habitat (called by g13_finds.gd, chamber "cavern" 10 x 7 tiles)
 static var OPEN := false       # the cavern has a mouth to the surface: bats live in it
+static var SHOW := [true, true]   # which animals are drawn: salamanders, bats (the game cuts them as layers of their own)
 static var HARM := 0           # 0 whole, 1 disturbed (spoil in the water, few animals), 2 dead (flooded with spoil, dry)
 
 
@@ -154,14 +155,14 @@ static func habitat(S: Array) -> void:
 		if HARM > 1:
 			ST.mound(pt, 5.6, 4.6, 1.4, 0.8, 1.7, 10, 0.0, 20)
 	animals(S)
-	if HARM == 0:
+	if HARM == 0 and not INGAME:
 		person(S, 4.9, 6.1, -PI / 2, {"suit": Color8(236, 150, 44), "trousers": NAVY, "head": "hardhat", "hat": Color8(244, 244, 236), "boot": Color8(24, 24, 28), "glove": Color8(240, 200, 60)}, p_hands(2.6, -1.6, 2.8, 2.6, 1.6, 2.8, 0.0, 0.0, "tablet"))
 
 
 static func animals(S: Array) -> void:
 	var o: Vector2 = _T.o
 	var ph := PH
-	if HARM < 2:
+	if HARM < 2 and SHOW[0]:
 		var many := 9 if HARM == 0 else 2
 		for i in many:
 			# each drifts round its own small loop in the pool; now and then one lies still
@@ -174,7 +175,7 @@ static func animals(S: Array) -> void:
 			var sb := M.scr_w(o, w(Vector3(q.x, q.y, 0.33)))
 			var yaw := (sb - sa).angle()
 			M.sprite(S, w(Vector3(p.x, p.y, 0.36)), func(cv): salamander(cv, sa, yaw, 16.0, ph * 9.0 + i * 0.3), 1.0, 0.2)
-	if OPEN and HARM < 2:
+	if OPEN and HARM < 2 and SHOW[1]:
 		for i in (46 if HARM == 0 else 8):      # the roost, high on the back wall
 			var x := 6.4 + 1.5 * float(ST.hs(i, 41) % 100) / 100.0
 			var z := 5.2 + 1.1 * float(ST.hs(i, 43) % 100) / 100.0

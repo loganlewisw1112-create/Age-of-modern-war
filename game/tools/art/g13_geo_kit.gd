@@ -11,6 +11,7 @@ const LOOP_S := 18.0          # one loop of the lab in seconds
 const SHEET_BG := Color8(22, 24, 24)
 const AMBER := Color8(227, 168, 58)
 static var WRECK := false     # the destroyed picture
+static var INGAME := false    # the picture is cut for the game (tools/art/g13_s6_rooms.gd): no access drive, no visitor, no door that the wing rules do not give
 static var _grounds := {}
 
 
@@ -165,6 +166,12 @@ static func shard(pt: Dictionary, a: Vector3, b: Vector3, r0: float, r1: float, 
 		if ax.dot(Vector3(1, 1, 0.82)) > -0.4:
 			pg(pt, [hi[i], hi[j], b], ST.shade(col.lightened(0.12), (out + ax).normalized()), Vector3.ZERO)
 	rec(a, b, r0)
+
+
+## The rock where the two back walls meet: both faces run on behind the corner, so the notch between their tops no longer stands open and black.
+static func rock_corner(pt: Dictionary, cols: Array, h := 7.3, sy := 21, sx := 22) -> void:
+	ST.rock_wall(pt, "y", 0.0, -0.62, 0.03, 0.0, h, sy, cols)
+	ST.rock_wall(pt, "x", 0.0, -0.62, 0.03, 0.0, h, sx, cols)
 
 
 static func rec(a: Vector3, b: Vector3, r: float) -> void:

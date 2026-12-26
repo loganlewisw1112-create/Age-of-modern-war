@@ -159,7 +159,7 @@ static func _hall_geo(S: Array) -> void:
 		damage(S)
 	if WRECK:
 		wreck(S)
-	if LSTATE == "work" and not WRECK:
+	if LSTATE == "work" and not WRECK and (CREW.is_empty() or CREW.has(true)):
 		staff_geo(S)
 		labels_geo()
 

@@ -251,7 +251,7 @@ static func _step(S: Array) -> void:
 	var pt = M.part(S, 0)
 	ST.rock_wall(pt, "y", 0.0, 0.0, 5.0, 0.0, 5.0, 41, ST.SHOT if MACH != "ejector" else ST.ROCKS)
 	ST.rock_wall(pt, "x", 0.0, 0.0, 4.0, 0.0, 5.0, 43, ST.ROCKS)
-	shard(pt, Vector3(0.02, 0.02, 0.0), Vector3(0.05, 0.05, 4.8), 0.9, 0.7, ST.ROCKS[1], 7, 0.3)
+	rock_corner(pt, ST.ROCKS, 5.0, 41, 43)
 	var q = M.part(S, 1)
 	ST.lamp_string(q, Vector3(0.3, 0.12, 4.2), Vector3(4.8, 0.12, 4.2), 0.9)
 	match MACH:
@@ -329,6 +329,10 @@ static func _find_block(pt: Dictionary, step: int) -> void:
 	pg(pt, [Vector3(0.03, 0.6, 0.0), Vector3(0.03, 2.4, 0.0), Vector3(0.03, 2.2, 2.6), Vector3(0.03, 0.8, 2.6)], c.darkened(0.25), Vector3(1, 0, 0))
 	if step == 0:
 		bx(pt, 0.03, 0.26, 1.3, 1.62, 0.35, 1.75, c)
+		var rim: Color = c.lightened(0.62)      # sawn edges catch the lamps: without them a black block on black rock does not read
+		for e in [[Vector3(0.265, 1.3, 1.76), Vector3(0.265, 1.625, 1.76)], [Vector3(0.265, 1.625, 0.35), Vector3(0.265, 1.625, 1.76)], [Vector3(0.265, 1.3, 0.35), Vector3(0.265, 1.3, 1.76)],
+				[Vector3(0.03, 1.3, 1.76), Vector3(0.265, 1.3, 1.76)], [Vector3(0.03, 1.625, 1.76), Vector3(0.265, 1.625, 1.76)]]:
+			ln(pt, e[0], e[1], rim)
 		for z in [0.45, 1.6]:
 			M.dpx(pt, _T, w(Vector3(0.27, 1.46, z)), LAMP, Vector3(1, 0, 0))
 
@@ -356,7 +360,7 @@ static func _spoil(S: Array) -> void:
 	if MACH == "chute":       # under the aggregate bunkers: a chute with a clam gate, truck below on a weighbridge
 		ST.rock_wall(pt, "y", 0.0, 0.0, 7.0, 0.0, 7.3, 51, ST.SHOT)
 		ST.rock_wall(pt, "x", 0.0, 0.0, 5.0, 0.0, 7.3, 52, ST.SHOT)
-		shard(pt, Vector3(0.02, 0.02, 0.0), Vector3(0.05, 0.05, 7.0), 0.9, 0.7, ST.SHOT[1], 7, 0.3)
+		rock_corner(pt, ST.SHOT, 7.3, 51, 52)
 		for i in 3:      # three bunkers against the wall, open at the top so the stone inside shows; each has a side chute with a gate
 			var x = 1.3 + 2.0 * i
 			var c: Color = [Color8(150, 146, 136), Color8(112, 106, 98), Color8(190, 180, 154)][i]
@@ -380,7 +384,7 @@ static func _spoil(S: Array) -> void:
 		ST.rough_top(M.part(S, -1), 0.0, 7.0, 0.0, 5.0, -0.2, 0.05, 0.06, 12, ST.ROCKS)
 		ST.rock_wall(pt, "y", 0.0, 0.0, 7.0, 0.0, 6.0, 53, ST.ROCKS)
 		ST.rock_wall(pt, "x", 0.0, 0.0, 5.0, 0.0, 6.0, 54, ST.ROCKS)
-		shard(pt, Vector3(0.02, 0.02, 0.0), Vector3(0.05, 0.05, 5.8), 0.9, 0.7, ST.ROCKS[1], 7, 0.3)
+		rock_corner(pt, ST.ROCKS, 6.0, 53, 54)
 		for i in 3:
 			ST.mound(q, 0.7, 0.8 + 1.4 * i, 1.1, 1.0, 4.6 - 0.5 * i, 60 + i, 0.0, 26)
 		ST.mound(q, 1.9, 1.9, 1.0, 1.1, 2.6, 64, 0.0, 26)

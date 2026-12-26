@@ -19,6 +19,9 @@ const PLATE := Color8(16, 18, 24)
 static var KIND := "ore"
 static var RW := 7
 static var RD := 5
+## How much of a find is left: fresh (as it was broken open), open (part of it cut away, from the middle outwards), worked (nothing left but the
+## marks of the cutting), lost (the roof came down on it).
+static var LOOK := "fresh"
 
 
 static func chamber(kind: String) -> Dictionary:
@@ -125,9 +128,21 @@ static func trace(S: Array, x0: float, ln_t: float) -> void:
 		"plates":
 			for k in 5:      # the rock's own bedding, running up to the plate and on again without a break
 				band(pt, "y", 0.0, [[X0.call(0.0), 0.8 + 1.3 * k, 0.07], [X0.call(0.5), 1.1 + 1.3 * k, 0.07], [X0.call(1.0), 0.9 + 1.3 * k, 0.07]], Color8(150, 140, 120), k)
-			pg(pt, [Vector3(X0.call(0.34), 0.016, 0.0), Vector3(X0.call(0.66), 0.016, 0.0), Vector3(X0.call(0.78), 0.016, 6.9), Vector3(X0.call(0.46), 0.016, 6.9)], PLATE, Vector3(0, 1, 0))
+			var taken := LOOK == "worked"
+			pg(pt, [Vector3(X0.call(0.34), 0.016, 0.0), Vector3(X0.call(0.66), 0.016, 0.0), Vector3(X0.call(0.78), 0.016, 6.9), Vector3(X0.call(0.46), 0.016, 6.9)], Color8(116, 108, 96) if taken else PLATE, Vector3(0, 1, 0))
+			if taken:      # the plate went on into the rock: its cut edge stays as a line
+				ln(pt, Vector3(X0.call(0.5), 0.02, 0.0), Vector3(X0.call(0.62), 0.02, 6.9), PLATE, Vector3(0, 1, 0))
+				ln(pt, Vector3(X0.call(0.505), 0.02, 0.0), Vector3(X0.call(0.625), 0.02, 6.9), PLATE, Vector3(0, 1, 0))
+				return
 			ln(pt, Vector3(X0.call(0.34), 0.02, 0.0), Vector3(X0.call(0.46), 0.02, 6.9), Color8(120, 134, 150), Vector3(0, 1, 0))
 			ln(pt, Vector3(X0.call(0.52), 0.02, 0.0), Vector3(X0.call(0.64), 0.02, 6.9), Color8(44, 50, 62), Vector3(0, 1, 0))
+
+
+## The two back walls and the corner between them.
+static func walls_ch(pt: Dictionary) -> void:
+	ST.rock_wall(pt, "y", 0.0, 0.0, float(RW), 0.0, 7.3, 21, rocks())
+	ST.rock_wall(pt, "x", 0.0, 0.0, float(RD), 0.0, 7.3, 22, rocks())
+	rock_corner(pt, rocks())
 
 
 static func shell_ch(S: Array) -> void:
@@ -139,19 +154,20 @@ static func shell_ch(S: Array) -> void:
 		cols = [Color8(150, 132, 92), Color8(130, 112, 84), Color8(176, 156, 86), Color8(112, 96, 80)]
 	ST.rough_top(fl, 0.0, float(RW), 0.0, float(RD), -0.2, 0.05, 0.1, 7, cols)
 	var pt := M.part(S, 0)
-	ST.rock_wall(pt, "y", 0.0, 0.0, float(RW), 0.0, 7.3, 21, rocks())
-	ST.rock_wall(pt, "x", 0.0, 0.0, float(RD), 0.0, 7.3, 22, rocks())
-	shard(pt, Vector3(0.02, 0.02, 0.0), Vector3(0.05, 0.05, 7.0), 0.9, 0.7, (rocks()[1] as Color).darkened(0.1), 7, 0.3)      # the corner itself
-	var q := M.part(S, 1)      # the lined drive that broke in from the south
+	walls_ch(pt)
+	var q := M.part(S, 1)
+	for m in [[0.35, 0.35, 0.5, 0.5, 1.2, 3], [RW - 0.4, 0.4, 0.55, 0.45, 1.0, 4], [0.35, RD - 0.6, 0.45, 0.6, 0.9, 5]]:
+		if KIND != "plates":
+			ST.mound(q, m[0], m[1], m[2], m[3], m[4], m[5], 0.0, 10)
+	if INGAME:
+		return
+	# the lined drive that broke in from the south
 	for x in [2.94, 4.0]:
 		bx(q, x, x + 0.06, float(RD), float(RD) + 3.0, 0.0, 1.1, Color8(136, 138, 130))
 	for x in [2.9, 4.02]:
 		bx(q, x, x + 0.08, float(RD) - 0.05, float(RD) + 0.05, 0.0, 3.6, STEEL_D)
 	bx(q, 2.9, 4.1, float(RD) - 0.05, float(RD) + 0.05, 3.5, 3.75, STEEL_D)
 	bx(q, 3.44, 3.56, float(RD) + 0.05, float(RD) + 0.09, 3.55, 3.7, LAMP)
-	for m in [[0.35, 0.35, 0.5, 0.5, 1.2, 3], [RW - 0.4, 0.4, 0.55, 0.45, 1.0, 4], [0.35, RD - 0.6, 0.45, 0.6, 0.9, 5]]:
-		if KIND != "plates":
-			ST.mound(q, m[0], m[1], m[2], m[3], m[4], m[5], 0.0, 10)
 	# a stand light, so every chamber is lit from the same side
 	rod(q, Vector3(2.55, RD - 0.35, 0.0), Vector3(2.55, RD - 0.35, 2.2), 0.06, YEL)
 	bx(q, 2.45, 2.65, RD - 0.39, RD - 0.31, 2.2, 2.5, LAMP)
@@ -162,24 +178,28 @@ static func _chamber(S: Array) -> void:
 	if KIND != "ribs":
 		trace(S, 0.3, RW - 0.6)
 	var pt := M.part(S, 1)
+	if KIND in ["ore", "coarse", "quartz"]:
+		_cut_face(S)
 	match KIND:
 		"ore":
-			boulders(pt, [[1.4, 1.1, 0.75], [2.0, 0.8, 0.5], [5.2, 1.0, 0.9], [4.6, 1.5, 0.5], [6.1, 2.4, 0.6], [1.0, 2.6, 0.55], [5.6, 3.3, 0.35], [2.4, 1.6, 0.3]], [GOSSAN[0], Color8(196, 164, 84), GOSSAN[1], GOSSAN[3]])
+			boulders(pt, _left([[1.4, 1.1, 0.75], [2.0, 0.8, 0.5], [5.2, 1.0, 0.9], [4.6, 1.5, 0.5], [6.1, 2.4, 0.6], [1.0, 2.6, 0.55], [5.6, 3.3, 0.35], [2.4, 1.6, 0.3]]), [GOSSAN[0], Color8(196, 164, 84), GOSSAN[1], GOSSAN[3]])
 		"coarse":
-			for c in [[1.2, 0.8, 1.5, 0.9, 0], [2.1, 0.7, 1.1, 0.7, 1], [4.4, 0.8, 1.9, 1.0, 2], [5.3, 1.0, 1.2, 0.8, 0], [6.0, 1.6, 0.9, 0.7, 3], [1.0, 1.9, 1.0, 0.7, 2], [3.4, 0.6, 0.9, 0.6, 1]]:
+			for c in _left([[1.2, 0.8, 1.5, 0.9, 0], [2.1, 0.7, 1.1, 0.7, 1], [4.4, 0.8, 1.9, 1.0, 2], [5.3, 1.0, 1.2, 0.8, 0], [6.0, 1.6, 0.9, 0.7, 3], [1.0, 1.9, 1.0, 0.7, 2], [3.4, 0.6, 0.9, 0.6, 1]]):
 				shard(pt, Vector3(c[0], c[1], 0.0), Vector3(c[0] + 0.1, c[1] + 0.05, c[2]), c[3], c[3] * 0.85, [Color8(222, 178, 160), Color8(232, 218, 206), Color8(204, 148, 128), Color8(196, 200, 196)][c[4]], 4, 0.4 + c[0])
 			for i in 9:       # black needles
 				var x := 1.5 + 0.55 * i
+				if _left([[x]]).is_empty():
+					continue
 				shard(pt, Vector3(x, 1.1 + 0.3 * (i % 3), 0.0), Vector3(x + 0.14 * (i % 3 - 1), 1.0 + 0.3 * (i % 3), 0.9 + 0.35 * (i % 4)), 0.12, 0.08, Color8(48, 46, 52), 6)
 		"quartz":
-			for cl in [[1.7, 0.75, 1.0, 11], [4.9, 0.8, 1.25, 13], [0.6, 2.4, 0.7, 7]]:      # clusters: every crystal grows from one foot and points away from the wall
+			for cl in _left([[1.7, 0.75, 1.0, 11], [4.9, 0.8, 1.25, 13], [0.6, 2.4, 0.7, 7]]):      # clusters: every crystal grows from one foot and points away from the wall
 				for i in cl[3]:
 					var an: float = -0.2 + 3.5 * i / float(cl[3] - 1)
 					var ou: float = (0.25 + 0.3 * float(ST.hs(i, 5) % 3)) * cl[2]
 					var h: float = (2.9 - 0.75 * float(i % 3)) * cl[2] * (1.0 - 0.18 * float(ST.hs(i, 9) % 3))
 					var ft := Vector3(cl[0] + 0.34 * cl[2] * cos(an) * (0.4 + 0.3 * (i % 3)), cl[1] + 0.26 * cl[2] * sin(an) * (0.4 + 0.3 * (i % 3)), 0.0)
 					shard(pt, ft, ft + Vector3(ou * 0.55 * cos(an), ou * 0.45 * sin(an), h), 0.5 * cl[2] * (1.0 - 0.15 * (i % 3)), 0.42 * cl[2] * (1.0 - 0.15 * (i % 3)), Color8(214, 226, 230).darkened(0.05 * (i % 3)), 6, i)
-			boulders(pt, [[3.0, 1.9, 0.25], [4.2, 2.1, 0.3], [1.7, 2.6, 0.22], [5.9, 2.9, 0.25]], [Color8(226, 230, 228)])
+			boulders(pt, _left([[3.0, 1.9, 0.25], [4.2, 2.1, 0.3], [1.7, 2.6, 0.22], [5.9, 2.9, 0.25]]), [Color8(226, 230, 228)])
 		"void":
 			var g := M.part(S, -0.5)
 			var edge := [Vector2(2.7, 0.0), Vector2(4.6, 0.0), Vector2(5.0, 1.0), Vector2(4.6, 1.9), Vector2(5.1, 2.8), Vector2(4.3, 3.6), Vector2(3.1, 3.2), Vector2(2.7, 2.3), Vector2(3.0, 1.4)]
@@ -195,7 +215,7 @@ static func _chamber(S: Array) -> void:
 				pg(g, [hole[i], hole[(i + 1) % 9], inner[(i + 1) % 9], inner[i]], Color8(58, 52, 46))
 			for sl in [[2.2, 0.8, 0.7], [5.6, 0.9, 0.8], [5.7, 2.3, 0.5], [2.0, 2.9, 0.45]]:
 				shard(pt, Vector3(sl[0], sl[1], 0.1), Vector3(sl[0] + 0.25, sl[1] + 0.1, sl[2]), sl[2], sl[2] * 0.8, ST.ROCKS[1], 4, sl[0])
-			for i in 5:           # rope barrier on posts, clear of the lip
+			for i in (0 if LOOK == "fresh" and INGAME else 5):           # rope barrier on posts, clear of the lip; the crew sets it once the split is made safe
 				var a := [Vector2(2.35, 3.2), Vector2(2.9, 3.85), Vector2(3.7, 4.2), Vector2(4.6, 4.05), Vector2(5.4, 3.3)]
 				rod(pt, Vector3(a[i].x, a[i].y, 0.0), Vector3(a[i].x, a[i].y, 1.1), 0.05, YEL)
 				if i < 4:
@@ -225,12 +245,83 @@ static func _chamber(S: Array) -> void:
 			_ribs(S, pt)
 		"plates":
 			_plates(S, pt)
-	if KIND != "cavern":
+	if LOOK == "lost":
+		_fallen(S)
+	if KIND != "cavern" and not INGAME:
 		person(S, 3.5, RD - 0.9, -PI / 2, {"suit": Color8(236, 150, 44), "trousers": NAVY, "head": "hardhat", "hat": Color8(244, 244, 236), "boot": Color8(24, 24, 28), "glove": Color8(240, 200, 60)}, p_hands(2.6, -1.6, 2.8, 2.6, 1.6, 2.8, 0.0, 0.0, "tablet"))
+
+
+## What of a list of pieces [x, ...] still lies there: the machine stands at x 3.5 and takes the middle first, then the rest.
+static func _left(a: Array) -> Array:
+	return a if LOOK in ["fresh", "lost"] else a.filter(func(c): return LOOK == "open" and absf(float(c[0]) - 3.5) > 1.55)
+
+
+## The place where the splitter has cut: a clean face behind the old one with the halves of its drill holes, a step at the foot and chips on the floor.
+static func _cut_face(S: Array) -> void:
+	if LOOK in ["fresh", "lost"]:
+		return
+	var x0 := 2.1 if LOOK == "open" else 0.55
+	var x1 := 4.9 if LOOK == "open" else 6.5
+	var pt := M.part(S, 0.5)
+	var col: Color = (rocks()[0] as Color).lightened(0.1)
+	var top: Array = []
+	var n := int((x1 - x0) / 0.35)
+	for i in n + 1:
+		top.append(Vector3(lerpf(x0, x1, float(i) / n), 0.03, (5.2 if i % (n) != 0 else 4.4) + 0.5 * float(ST.hs(i, 61) % 5) / 4.0))
+	for i in n:
+		var a: Vector3 = top[i]
+		var b2: Vector3 = top[i + 1]
+		var m := 9
+		for k in m:      # the cut rock: one flat face, its tone in soft patches
+			for h in 2:
+				var xa := lerpf(a.x, b2.x, 0.5 * h)
+				var xb := lerpf(a.x, b2.x, 0.5 * h + 0.5)
+				var ta := lerpf(a.z, b2.z, 0.5 * h)
+				var tb := lerpf(a.z, b2.z, 0.5 * h + 0.5)
+				var t := ST.nz(xa * 1.3, 0.45 * k, 77)
+				pg(pt, [Vector3(xa, 0.03, ta * k / m), Vector3(xb, 0.03, tb * k / m), Vector3(xb, 0.03, tb * (k + 1) / m), Vector3(xa, 0.03, ta * (k + 1) / m)], col.darkened(0.12).lerp(col.lightened(0.12), t), Vector3(0, 1, 0))
+		ln(pt, a, b2, Color8(44, 38, 34), Vector3(0, 1, 0))
+		ln(pt, a - Vector3(0, 0, 0.14), b2 - Vector3(0, 0, 0.14), Color8(70, 62, 56), Vector3(0, 1, 0))      # the old face stands out over the cut
+		if i % 2 == 0:
+			ln(pt, Vector3(a.x + 0.17, 0.034, 0.3), Vector3(a.x + 0.17, 0.034, a.z - 0.5), col.darkened(0.28), Vector3(0, 1, 0))
+			ln(pt, Vector3(a.x + 0.19, 0.034, 0.3), Vector3(a.x + 0.19, 0.034, a.z - 0.5), col.lightened(0.2), Vector3(0, 1, 0))
+	for z in [1.75, 3.5]:
+		ln(pt, Vector3(x0 + 0.1, 0.036, z), Vector3(x1 - 0.1, 0.036, z), col.darkened(0.25), Vector3(0, 1, 0))
+	var chips: Color = {"ore": GOSSAN[1], "coarse": Color8(222, 178, 160), "quartz": Color8(226, 230, 228)}[KIND]
+	for i in 16:
+		var x := lerpf(x0, x1, float(ST.hs(i, 71) % 100) / 100.0)
+		var y := 0.25 + 0.9 * float(ST.hs(i, 73) % 100) / 100.0
+		shard(pt, Vector3(x, y, 0.0), Vector3(x + 0.02, y, 0.16), 0.13, 0.07, chips if i % 3 != 0 else col, 5, i)
+
+
+## The roof came down: slabs and heaps over everything but the front edge.
+static func _fallen(S: Array) -> void:
+	var q := M.part(S, 1)
+	var c: Array = rocks()
+	var n := 0
+	for y in range(0, RD):
+		for x in range(0, RW):
+			var u := float(ST.hs(x, y, 83) % 100) / 100.0
+			if y > 0 and u < 0.34:
+				continue
+			var h := (2.9 - 0.36 * y) * (0.55 + 0.6 * u)
+			ST.mound(q, x + 0.5, y + 0.45, 0.62, 0.56, h, 90 + n, 0.0, 12)
+			if u > 0.55:
+				shard(q, Vector3(x + 0.35, y + 0.4, h * 0.45), Vector3(x + 0.75, y + 0.55, h * 0.6 + 0.9), 0.85, 0.7, c[n % c.size()], 4, u * 6.0)
+			n += 1
 
 
 ## Three nested door frames cut from the rock, a worn floor of slabs, steps, a fallen lintel, a band of unread cut marks.
 static func _worked(S: Array, pt: Dictionary) -> void:
+	if LOOK == "worked":      # sawn out block by block: a clean recess with the wire's lines, stumps, the bed of the lifted slabs
+		pg(pt, [Vector3(1.6, 0.03, 0.0), Vector3(5.4, 0.03, 0.0), Vector3(5.4, 0.03, 6.3), Vector3(1.6, 0.03, 6.3)], STONE.darkened(0.3), Vector3(0, 1, 0))
+		for i in 7:
+			ln(pt, Vector3(1.6, 0.036, 0.9 * i + 0.1), Vector3(5.4, 0.036, 0.9 * i + 0.1), STONE.darkened(0.5), Vector3(0, 1, 0))
+			ln(pt, Vector3(1.6 + 0.63 * i, 0.036, 0.0), Vector3(1.6 + 0.63 * i, 0.036, 6.3), STONE.darkened(0.42), Vector3(0, 1, 0))
+		for c2 in [[1.3, 1.5], [5.7, 1.5]]:
+			cz(pt, c2[0], c2[1], 0.0, 0.35, 0.75, STONE.darkened(0.08), 10)
+		_slabs(S, 3)
+		return
 	for k in 3:
 		var w0 := 1.15 - 0.3 * k
 		var y0 := 0.12 + 0.13 * (2 - k)
@@ -253,25 +344,37 @@ static func _worked(S: Array, pt: Dictionary) -> void:
 		pg(pt, [Vector3(x - 0.28, 0.03, 1.3), Vector3(x + 0.28, 0.03, 1.3), Vector3(x + 0.28, 0.03, 2.5), Vector3(x - 0.28, 0.03, 2.5)], Color8(30, 24, 20), Vector3(0, 1, 0))
 	for r in 3:
 		bx(pt, 2.6 - 0.18 * r, 4.4 + 0.18 * r, 0.42 + 0.14 * r, 0.56 + 0.14 * r, 0.0, 0.6 - 0.17 * r, STONE.darkened(0.03 * r))
+	_slabs(S, 0 if LOOK != "open" else 1)
+	for c2 in [[1.3, 1.5, 3.4], [5.7, 1.5, 1.4]]:   # a standing pillar and a broken one
+		cz(pt, c2[0], c2[1], 0.0, 0.35, 0.75, STONE.darkened(0.08), 10)
+		if LOOK != "open" or c2[2] > 2.0:
+			cz(pt, c2[0], c2[1], 0.35, c2[2], 0.52, STONE, 10, 0.46)
+	if LOOK == "open":      # the loose pieces went first
+		return
+	cyh(pt, Vector3(5.2, 2.7, 0.55), Vector3(6.0, 3.1, 0.55), 0.48, STONE.darkened(0.05), 10)
+	beam(pt, Vector3(1.3, 3.0, 0.4), Vector3(2.4, 3.5, 0.5), 0.6, 0.7, STONE.darkened(0.04))
+
+
+## The worn floor; gone = how many of four slabs were taken (0 none, 1 the middle rows, 3 nearly all).
+static func _slabs(S: Array, gone: int) -> void:
 	var g := M.part(S, -0.6)
 	for i in 5:
 		for j in 4:
-			if ST.hs(i, j, 6) % 5 == 0:
+			if ST.hs(i, j, 6) % 5 == 0 or (gone == 1 and i in [2, 3] and j > 1) or (gone == 3 and ST.hs(i, j, 9) % 4 != 0):
 				continue
 			var x0 := 1.2 + 0.95 * i
 			var y1 := 0.95 + 0.62 * j
 			pg(g, [Vector3(x0, y1, 0.27), Vector3(x0 + 0.88, y1 + 0.02, 0.27), Vector3(x0 + 0.9, y1 + 0.56, 0.27), Vector3(x0 + 0.02, y1 + 0.55, 0.27)], STONE.darkened(0.12 + 0.03 * float(ST.hs(j, i) % 4)))
-	for c2 in [[1.3, 1.5, 3.4], [5.7, 1.5, 1.4]]:   # a standing pillar and a broken one
-		cz(pt, c2[0], c2[1], 0.0, 0.35, 0.75, STONE.darkened(0.08), 10)
-		cz(pt, c2[0], c2[1], 0.35, c2[2], 0.52, STONE, 10, 0.46)
-	cyh(pt, Vector3(5.2, 2.7, 0.55), Vector3(6.0, 3.1, 0.55), 0.48, STONE.darkened(0.05), 10)
-	beam(pt, Vector3(1.3, 3.0, 0.4), Vector3(2.4, 3.5, 0.5), 0.6, 0.7, STONE.darkened(0.04))
 
 
 static func _ribs(S: Array, pt: Dictionary) -> void:
 	# seven ribs stand out of the wall and bend over; every one is one piece, thinner toward the tip
 	for k in 7:
 		var x := 0.75 + 0.92 * k
+		if LOOK == "worked" or LOOK == "open" and k in [2, 3, 4]:      # cut off at the foot: the stump shows the same smooth ring inside
+			cz(pt, x, 0.17, 0.0, 0.75, 0.44, RIB, 11, 0.42)
+			cz(pt, x, 0.17, 0.75, 0.78, 0.3, RIB_IN, 9)
+			continue
 		var last := Vector3(x, 0.15, 0.0)
 		for i in 9:
 			var t := (i + 1) / 9.0
@@ -290,6 +393,12 @@ static func _ribs(S: Array, pt: Dictionary) -> void:
 	# floor of seven-sided plates that run into each other without a gap line; a low swell instead of steps
 	var g := M.part(S, -0.6)
 	for p in [[2.0, 1.9, 0.62], [3.3, 2.1, 0.7], [4.7, 1.9, 0.62], [2.7, 3.0, 0.5], [4.0, 3.1, 0.5]]:
+		if LOOK == "worked":      # the bed a lifted plate leaves: the same seven sides, dark
+			var bed: Array = []
+			for i in 7:
+				bed.append(Vector3(p[0] + p[2] * cos(TAU * i / 7.0), p[1] + p[2] * 0.95 * sin(TAU * i / 7.0), 0.3))
+			pg(g, bed, Color8(58, 54, 50))
+			continue
 		var q: Array = []
 		for i in 7:
 			q.append(Vector3(p[0] + p[2] * cos(TAU * i / 7.0), p[1] + p[2] * 0.95 * sin(TAU * i / 7.0), 0.3))
@@ -314,6 +423,11 @@ static func _plates(S: Array, pt: Dictionary) -> void:
 		var a := Vector3(p[0], p[1], 0.0)
 		var up := Vector3(p[2] * 0.6, p[3] * 0.6, p[4])
 		var sd := Vector3(cos(p[5]), -sin(p[5]) * 0.8, 0.0) * 0.42
+		if LOOK == "worked" or LOOK == "open" and p[1] > 1.5:      # drawn out of the floor: a slot with sharp edges, no broken rock round it
+			var o := Vector3(sd.y, -sd.x, 0.0) * 0.2 + Vector3(0.0, 0.0, 0.33)
+			pg(g, [a - sd - o + Vector3(0, 0, 0.66), a + sd - o + Vector3(0, 0, 0.66), a + sd + o, a - sd + o], Color8(8, 9, 12))
+			ln(g, a - sd + o, a + sd + o, Color8(150, 146, 136))
+			continue
 		var q := [a - sd, a + sd, a + sd + up, a - sd + up]
 		pg(pt, q, PLATE, Vector3.ZERO)
 		ln(pt, q[0], q[3], Color8(150, 166, 184))
@@ -546,7 +660,8 @@ static func _surface(S: Array) -> void:
 			pg(pt, [a6 - sd, a6 + sd, a6 + sd + up, a6 - sd + up], PLATE, Vector3.ZERO)
 			ln(pt, a6 - sd, a6 - sd + up, Color8(150, 166, 184))
 			ln(pt, a6 - sd + up, a6 + sd + up, Color8(196, 210, 224))
-	fig(S, TROOP, 4.6, 4.7, 5)
+	if not INGAME:
+		fig(S, TROOP, 4.6, 4.7, 5)
 
 
 # ------------------------------------------------------------------ samples as they lie in the tray (four origins)

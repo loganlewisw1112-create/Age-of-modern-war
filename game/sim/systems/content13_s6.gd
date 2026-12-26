@@ -1,0 +1,127 @@
+extends RefCounted
+## G13 slice 6 numbers and tables (CONTRACTS_S6 "content13_s6"). Every number is PROVISIONAL (first pass, balance before the slice closes);
+## the comment after it is its anchor. Integers only. Pure data: no world is read or written here, no class_name, preload by const (C6).
+## Each table belongs to one job: KINDS, WINGS.find_*: finds13. FLOORS, POSTS, LOADS, ADDONS, PROJECTS: lab13. Units, recipes, WINGS.refinery: refine13.
+##
+## The TRUE ORIGIN of a find stands in KINDS and nowhere else. Only finds13.gd and script13.gd read it, and no page, event or refusal says it (or the
+## kind id) before research supports the find for that side. Pictures are asked for by the opaque key KINDS[kind].art (art_file).
+
+const DATA_DIR := "res://content13/finds/"
+
+# ---------------------------------------------------------------- DISC-01 seeding
+const SCAN_TICKS := 20            # PROVISIONAL: as Network13.OWNER_SYNC_TICKS
+const FLOOR_PCT := 45             # PROVISIONAL (contract section 3): floors in 100 that hold a find
+const LINK_PCT := 35              # PROVISIONAL (contract section 3): long links in 100 that hold one
+const LINK_MIN := 20              # PROVISIONAL (contract section 3): tiles; a shorter link holds none
+const RARE_MAX := 3               # PROVISIONAL (owner's text of 2026-12-25): rare finds in one match, all sides together
+
+## Every kind: weight in 100 (FINDS.md), what the eye sees (look), origin, the material it gives, its chamber, how much lies there, and the plain finding
+## research may name. link: may lie on a link (no floor view there, so nothing that needs a look inside). signs: script13 decides (scripts.json carries).
+## amounts are multiples of 35 where possible, one share a chamber tile. PROVISIONAL, anchors: ore 1400 = a G13 link of 175 tiles in BORE_ORE 8;
+## rare metals 280 = 56 floors of FullFloor13.on_floor_dug at depth 15; quartz 560 = 70 hoppers of 8 t (MATERIALS.md); casks: a cask is one unit there.
+const KINDS := {
+	"ore_body": {"weight": 40, "origin": "natural", "look": "rust-brown ore bands", "art": "c1", "material": "ore", "amount": 1400,
+		"template": "find_chamber", "link": true, "name": "Ore body", "finding": "Natural rock: a body of metal ore."},
+	"quartz_vein": {"weight": 16, "origin": "natural", "look": "white quartz vein", "art": "c2", "material": "quartz", "amount": 560,
+		"template": "find_chamber", "link": true, "name": "Quartz vein", "finding": "Natural rock: a vein of clean quartz."},
+	"crystal_body": {"weight": 12, "origin": "natural", "look": "coarse pink and white crystal", "art": "c3", "material": "rare_metals", "amount": 280,
+		"template": "find_chamber", "link": true, "name": "Coarse-crystal body", "finding": "Natural rock: coarse crystal that carries rare metals."},
+	"void": {"weight": 10, "origin": "natural", "look": "open split in the rock", "art": "c4", "material": "", "amount": 0,
+		"template": "find_chamber", "link": true, "name": "Void", "finding": "Natural rock: an empty split, nothing to mine."},
+	"cavern": {"weight": 8, "origin": "natural", "look": "wet cavern", "art": "c5", "material": "", "amount": 0,
+		"template": "find_cavern", "link": false, "name": "Wet cavern", "finding": "Natural rock: a cavern made by water, with life of its own."},
+	"hot_ground": {"weight": 7, "origin": "natural", "look": "hot ground", "art": "c6", "material": "", "amount": 0,
+		"template": "find_chamber", "link": true, "name": "Hot ground", "finding": "Natural rock heated from below: a source of power."},
+	"cut_stone": {"weight": 4, "origin": "ancient", "look": "cut and worn stone", "art": "c7", "material": "exotics", "amount": 6,
+		"template": "find_chamber", "link": false, "name": "Ancient stonework", "finding": "Made by people, long ago."},
+	"ribs": {"weight": 2, "origin": "nonhuman", "look": "ribs without a joint", "art": "c8", "material": "exotics", "amount": 5,
+		"template": "find_chamber", "link": false, "name": "Ribbed hall", "finding": "Not made by people."},
+	"plates": {"weight": 1, "origin": "unknown", "look": "black plates", "art": "c9", "material": "exotics", "amount": 4,
+		"template": "find_chamber", "link": false, "name": "Black plates", "finding": "Unexplained: the tests agree on nothing."},
+}
+const NATURAL := "natural"
+const IDENTITY_WORDS := ["unknown", "tentative", "supported"]
+const MATERIAL_WORDS := {"ore": "ore", "rare_metals": "rare metals", "quartz": "quartz", "exotics": "unclassified material"}
+
+# ---------------------------------------------------------------- DISC-01, DISC-02 survey, sample, open
+const SURVEY_COST := {"credits": 60}   # PROVISIONAL: two tiles of a vehicle gallery; cheap beside a chamber
+const SURVEY_TICKS := 200         # PROVISIONAL: 10 s, twice U.SECTOR_REPAIR_TICKS
+const SAMPLE_TICKS := 200         # PROVISIONAL: 10 s, as the survey
+const HEAT_OUTPUT := 20           # PROVISIONAL (contract section 8): grid units of an opened hot ground; a third of C3.EMERGENCY_GEN
+const FIT_LEFT_PCT := 33          # PROVISIONAL: share of an upgrade's price given back when the player stops it for a find: its fit-out third (FullFloor13 Q13)
+
+## Dig-zone wings of slice 6 (fields as understrike_works11 TEMPLATES). Works._cancel pays CELL_COST (10 credits, 2 ore) back for every undug tile,
+## whatever a wing cost: a 7 x 5 chamber must cost at least 350 / 70 and a 10 x 6 cavern 600 / 120, or cancelling would make money.
+const WINGS := {
+	"find_chamber": {"name": "Rock Chamber", "size": Vector2i(7, 5), "door": 3, "cost": {"credits": 400, "ore": 80, "timber": 100}, "fit_ticks": 160,   # PROVISIONAL: a G13 portal (400 / 90 / 100)
+		"vehicles": true, "icon": "us_portal", "bay": Vector2(3.5, 3.4), "function": "Chamber cut open round something found in the rock", "props": []},
+	"find_cavern": {"name": "Cavern", "size": Vector2i(10, 6), "door": 3, "cost": {"credits": 700, "ore": 140, "timber": 175}, "fit_ticks": 200,   # PROVISIONAL: the chamber's price a tile, by 60 tiles
+		"vehicles": true, "icon": "us_portal", "bay": Vector2(5.0, 4.4), "function": "Cavern opened to the hall", "props": []},
+}
+const FIND_WINGS := ["find_chamber", "find_cavern"]   # opened by find13_open only, never by a plain dig order
+## Chamber origins tried in this order, against the hall wall in the slanted north zone (understrike_works11 diggable: x + y >= -3). At x 2 a portal
+## still fits beside a chamber, at x 9 only; beside a cavern never.
+const PLACES := {"find_chamber": [2, 3, 4, 5, 6, 7], "find_cavern": [4, 3]}
+
+# ---------------------------------------------------------------- tables of the later jobs of slice 6 (their own rows, each PROVISIONAL)
+const FLOORS := {}                # floor types beside C3.FLOORS (understrike11 room_def)
+const POSTS := {}                 # {room type or add-on type or wing template: [[job, workers]]}
+const LOADS := {}                 # {room type or add-on type or wing template: [class, units]}
+const ADDONS := {}                # {add-on type: {name, first cost, next cost, dig, fit, ...}}
+
+## Filled whole when this script loads, before any match has a sim thread, and never written again (content13.gd, B-328).
+static var _units := _rows("units13_s6.json")
+static var _recipes := _rows("production13_s6.json")
+static var _projects := _rows("projects.json")
+static var _caves := _rows("caves.json")
+
+
+## The rows of a data file: keys starting "_" are notes.
+static func _rows(file: String) -> Dictionary:
+	var out := {}
+	if not FileAccess.file_exists(DATA_DIR + file):
+		return out
+	var raw = JSON.parse_string(FileAccess.get_file_as_string(DATA_DIR + file))
+	if raw is Dictionary:
+		for k in raw:
+			if not String(k).begins_with("_"):
+				out[k] = raw[k]
+	return out
+
+
+static func units() -> Dictionary:
+	return _units
+
+
+static func recipes() -> Dictionary:
+	return _recipes
+
+
+static func projects() -> Dictionary:
+	return _projects
+
+
+static func caves() -> Dictionary:
+	return _caves
+
+
+## True for a slice 6 recipe: every one is built in a workshop bay and parked there, like a borer (production.gd _workshop_recipe).
+static func is_bay_recipe(item: String) -> bool:
+	return item != "" and _recipes.has(item)
+
+
+static func rare(kind: String) -> bool:
+	return String(KINDS[kind].origin) != NATURAL
+
+
+static func size_of(kind: String) -> Vector2i:
+	return WINGS[KINDS[kind].template].size
+
+
+## The picture file stem of an opaque art key: art_file("c2", "chamber", "open") -> "chamber_quartz_vein_open", art_file("c2", "sign") -> "sign_quartz_vein".
+## For the views only (assets/art/g13_finds); never print it.
+static func art_file(art: String, part: String, state := "") -> String:
+	for kind in KINDS:
+		if String(KINDS[kind].art) == art:
+			return "%s_%s%s" % [part, kind, "" if state == "" else "_" + state]
+	return ""
