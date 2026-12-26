@@ -240,7 +240,7 @@ The owner placed this slice between G13 and G14 on 2026-12-06. It holds the 99 o
 Distinct playable mechanics for every stage and every faction, with full skirmish parity: Stages 1–6 (Scattered
 Survivors → Industrial Revival), Stages 11–13 (Synthetic → Distributed → Apex). **Shadow Coalition** early/late stage
 bands **moved to G10** (owner 2026-11-23); G14 covers **other factions'** 1–6 and 11–13 only. UNDERSTRIKE's 13-stage
-unlock bands (early shelters, mechanized bunkers, advanced boring later). Owner addition, 2026-12-10: 14 new Machine units (Harrower, Warbeast, Drillfang, Grinder, Borer, Rift, Relay, Jammer, Skitters, Wasps, Shrike, Mantis, Pavise, Mantlet); art approved, no data or code. Owner addition, 2026-12-24: Blackline, an elite Human A robot force with its own building, vehicles and dropship, built first in G14; art approved except the building, no data or code. [Scope](G14_SCOPE.md).
+unlock bands (early shelters, mechanized bunkers, advanced boring later). Owner addition, 2026-12-10: 14 new Machine units (Harrower, Warbeast, Drillfang, Grinder, Borer, Rift, Relay, Jammer, Skitters, Wasps, Shrike, Mantis, Pavise, Mantlet); art approved, no data or code. Owner addition, 2026-12-24: Blackline, an elite Human A robot force with its own building, vehicles and dropship, built first in G14; art approved, the building included, no data or code. [Scope](G14_SCOPE.md).
 
 Owner addition, 2026-12-25: the war frigate, one Human A flagship per player for the last age. Its ground version is built last in G14 (slices F1 to F5), boarding after G16 and space in G19. Design and numbers approved, no sprites, data or code. [Plan](g14/war_frigate/PLAN.md).
 
