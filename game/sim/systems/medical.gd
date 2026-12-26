@@ -127,6 +127,8 @@ static func _scan_medical(w: SimWorld, fid: int, mc: Dictionary) -> bool:
 		var bd := Content.building(String(b.def))
 		if bool(bd.get("hospital", false)) or bool(bd.get("field_hospital", false)):
 			return true
+	if SimWorld.Network13.AirWing13.Hospital13.serves(w, fid):   # G13 slice 5: a hospital floor, a Seraph in its hangar
+		return true
 	for u in SimIndex.units_by_owner(w).get(fid, []):
 		if _med_unit_ok(u, fid, defs) and w.entities.has(int(u.id)):
 			mc.hint[fid] = int(u.id)
@@ -172,6 +174,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return "Not your unit."
 	if capacity(String(e.def)) <= 0:
 		return "This unit cannot evacuate wounded."
+	if e.has("wing13"):
+		return "It flies from its bunker: order it there."   # G13 slice 5: the Seraph
 	if cmd.has("center"):
 		var c = cmd.center
 		if typeof(c) != TYPE_ARRAY or (c as Array).size() != 2:
@@ -522,6 +526,17 @@ static func _deliver(w: SimWorld, st: Dictionary, c: Dictionary, b: Dictionary, 
 static func _revive(w: SimWorld, st: Dictionary, u: Dictionary, b: Dictionary) -> void:
 	var id := int(u.id)
 	st.wounded.erase(id)
+	heal(u)
+	var mc := String(Content.unit(String(u.def)).get("move_class", "foot"))
+	var p := _bcenter(b) + Vector2(float(b.size) * 0.5 + 1.0, 0.0)
+	u.pos = Vector2(Movement.nearest_free_cell(w, w.cell_of(p), mc, Movement.team_of(w, u))) + Vector2(0.5, 0.5)
+	u.supply_prev_pos = u.pos
+	HotState.touch(w, id)
+	w.emit("Reinforcement", {"id": id, "owner": int(u.owner), "def": String(u.def), "building": int(b.id), "free": true})
+
+
+## The soldier himself is fit again, wherever he lies (also in the hospital floor of a bunker, G13 slice 5).
+static func heal(u: Dictionary) -> void:
 	for k in ["wounded", "wnd_pos", "evac_by"]:
 		u.erase(k)
 	_g7_scars(u)
@@ -541,12 +556,6 @@ static func _revive(w: SimWorld, st: Dictionary, u: Dictionary, b: Dictionary) -
 	u.target = -1
 	u.order = {"type": "idle"}
 	Movement.stop_path(u)
-	var mc := String(d.get("move_class", "foot"))
-	var p := _bcenter(b) + Vector2(float(b.size) * 0.5 + 1.0, 0.0)
-	u.pos = Vector2(Movement.nearest_free_cell(w, w.cell_of(p), mc, Movement.team_of(w, u))) + Vector2(0.5, 0.5)
-	u.supply_prev_pos = u.pos
-	HotState.touch(w, id)
-	w.emit("Reinforcement", {"id": id, "owner": int(u.owner), "def": String(u.def), "building": int(b.id), "free": true})
 
 
 ## G7 (WOUND7): healed soldiers return to duty with their wound zones kept as scars (newest last, capped at

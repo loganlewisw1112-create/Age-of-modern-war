@@ -403,6 +403,8 @@ static func _update_memory(w: SimWorld, fid: int, vis: PackedByteArray, mw: int)
 		if not w.is_enemy(fid, int(e.owner)) or not w.entities.has(int(e.id)):
 			continue
 		var id := int(e.id)
+		if e.has("camo_net") and not SimWorld.Network13.AirTube13.seen_by(w, fid, e):
+			continue   # G13 slice 5: a shut launch portal nobody has found is ground to them
 		if _building_seen(w, e, vis, mw):
 			mem[int(id)] = {"def": e.def, "kind": e.kind, "owner": int(e.owner), "pos": e.pos, "tick": w.tick}
 	var drop := []

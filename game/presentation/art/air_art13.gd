@@ -7,7 +7,8 @@ extends RefCounted
 ## MEMORY. Nothing is loaded before it is asked for. The unit of loading is a chunk: one sequence in one facing row at one density, or 16 frames of a floor.
 ## It is read and decoded on a worker thread; the decoded picture is let go as soon as its texture is made, so nothing is held twice. Team colour is painted in
 ## while decoding, no mask stays. A chunk is let go when it was not drawn for IDLE_MS, when the camera has turned away from its row (TURN_MS), or when
-## the budget needs its room (least recently used first). The budget is never passed: see _room_for.
+## the budget needs its room (least recently used first). The budget is never passed: see _room_for; from GOAL on everything nobody draws right now goes first.
+## One floor is shown at a time: as another one's picture comes in, what is left of the last goes. Textures are made in small steps, LAND_BYTES in a frame.
 ##
 ## USE, once per aircraft drawn (all lengths in 1x art px, 10 px a metre; `ground` is the point on the ground under the craft):
 ##   var art = AirArt13.shared();  art.tick()                                   # once a frame, before drawing
@@ -20,11 +21,16 @@ extends RefCounted
 const DIR := "res://assets/art/g13_air/"
 const SETS := ["wyvern", "gryphon", "basilisk", "seraph", "furies"]
 const BUDGET := 128 * 1024 * 1024     # bytes of texture; PROVISIONAL
+const GOAL := 96 * 1024 * 1024        # over this only what is drawn now is kept; PROVISIONAL
 const IDLE_MS := 12000                # a chunk nobody drew for so long goes
+const FLOOR_MS := 300                 # the same for a floor picture: 10 to 20 MB a chunk and one floor on the screen; the part after the one shown is asked for early
+const LOOP_MS := 2600                 # a loop of up to three parts stays whole while its floor is shown (a part runs 2.2 s)
+const AWAY := 2                       # frames a floor chunk is not drawn: it was the last floor's, or a part of the loop that is over
 const TURN_MS := 1500                 # after a camera turn: rows the new view does not draw go
 const BUSY_MS := 300                  # drawn this lately: in use
 const JOBS := 3                       # chunks decoded at the same time
-const LANDS := 2                      # textures made in one tick
+const LAND_BYTES := 4 * 1024 * 1024   # textures made in one tick (at least one)
+const BAND := 64                      # rows of tiles of a floor part in one texture, at most: 2 to 4 MB
 const PX_PER_M := 10.0
 const SEG := 16                       # frames of a floor in one chunk
 const TILE := 32
@@ -40,6 +46,8 @@ var _jobs := {}               # key -> {job, id, out}
 var _queue: Array = []        # keys waiting for a worker
 var _bad := {}                # key -> true: could not be read, not tried again
 var _bytes := 0
+var _ticks := 0
+var slow_us := 0              # the longest tick so far (measuring)
 var _turn := 0
 var _turned := -1000000
 var loads := 0
@@ -319,14 +327,14 @@ func floor_frame_at(view: String, t: float) -> int:
 	return posmod(floori(t * 1000.0 / float(_floors().get("ms", 140))), n)
 
 
-## Loads a floor picture for a frame, and the part of the loop after it. True when the frame can be drawn.
-func floor_ready(view: String, frame: int) -> bool:
+## Loads a floor picture for a frame, and the part of the loop after it (not when the loop ends here: `last`). True when the frame can be drawn.
+func floor_ready(view: String, frame: int, last := false) -> bool:
 	var d := floor_view(view)
 	if d.is_empty():
 		return false
 	var ok := not _floor_chunk(view, -1).is_empty()
 	ok = not _floor_chunk(view, frame / SEG).is_empty() and ok
-	if ok and int(d.frames) > SEG:
+	if ok and int(d.frames) > SEG and not last:
 		_floor_chunk(view, (frame / SEG + 1) % (d.segs as Array).size())
 	return ok
 
@@ -344,13 +352,19 @@ func floor_rects(view: String, layer: int, frame: int) -> Array:
 	if s.tex != null:
 		out.append([s.tex, Rect2(s.at, s.size), Rect2(Vector2.ZERO, s.size)])
 	var t: PackedInt32Array = seg.tab
+	var bands: Array = seg.get("bands", [])
 	var at := (frame % SEG) * int(seg.n_layers) + layer
 	for i in range(t[at], t[at + 1], 2):
 		var a := t[i]
 		var b := t[i + 1]
 		var size := Vector2((a & 255) * TILE, TILE)
 		var idx := a >> 8
-		out.append([seg.tex, Rect2(Vector2((b & 65535) * TILE, (b >> 16) * TILE), size), Rect2(Vector2((idx % seg.cols) * TILE, (idx / seg.cols) * TILE), size)])
+		var row: int = idx / seg.cols
+		var tex = seg.tex
+		if not bands.is_empty():
+			tex = bands[row / int(seg.band)]
+			row %= int(seg.band)
+		out.append([tex, Rect2(Vector2((b & 65535) * TILE, (b >> 16) * TILE), size), Rect2(Vector2((idx % seg.cols) * TILE, row * TILE), size)])
 	return out
 
 
@@ -387,7 +401,8 @@ func _floor_chunk(view: String, seg: int) -> Dictionary:
 	if d.is_empty():
 		return {}
 	var l: Array = d.still if seg < 0 else d.segs[seg]
-	return _ask(key, {"kind": "still" if seg < 0 else "seg", "path": DIR + "floors/" + String(d.file), "at": int(l[0]), "len": int(l[1]), "k": 1})
+	return _ask(key, {"kind": "still" if seg < 0 else "seg", "path": DIR + "floors/" + String(d.file), "at": int(l[0]), "len": int(l[1]), "k": 1, "band": BAND, "floor": view, "part": seg,
+		"keep": LOOP_MS if seg >= 0 and (d.segs as Array).size() <= 3 else FLOOR_MS})
 
 
 func _touch(key: String) -> Dictionary:
@@ -395,6 +410,7 @@ func _touch(key: String) -> Dictionary:
 	if not c.is_empty():
 		c.used = _clock()
 		c.turn = _turn
+		c.seen = _ticks
 	return c
 
 
@@ -451,6 +467,12 @@ static func _work(job: Dictionary, out: Dictionary) -> void:
 			out["n_layers"] = b.decode_u32(0)
 			out["cols"] = b.decode_u32(4)
 			out["img"] = _webp(b, 16 + ints * 4, b.decode_u32(12))
+			if int(job.get("band", 0)) > 0 and out.img != null:   # in pieces, so that no frame makes a large texture
+				var im: Image = out.img
+				var rows := clampi(LAND_BYTES / 2 / (im.get_width() * TILE * 4), 1, int(job.band))
+				out["band"] = rows
+				out["bands"] = range(0, im.get_height(), rows * TILE).map(func(y): return im.get_region(Rect2i(0, y, im.get_width(), mini(rows * TILE, im.get_height() - y))))
+				out["img"] = null
 
 
 static func _work_air(b: PackedByteArray, job: Dictionary, out: Dictionary) -> void:
@@ -496,7 +518,16 @@ static func _webp(b: PackedByteArray, at: int, size: int) -> Image:
 
 ## Makes the textures of a decoded chunk, when there is room for them.
 func _land(key: String, job: Dictionary, out: Dictionary) -> Dictionary:
-	var pics: Array = [out.get("img"), out.get("sh")] if String(job.kind) != "still" else out.get("layers", []).map(func(l): return l.img)
+	var c := _begin(key, job, out)
+	if not c.is_empty():
+		_step(c, 1 << 40)
+		_live[key] = c
+	return c
+
+
+## The pictures of a decoded chunk, and what it will be when their textures are made: `todo` holds [where it goes, its key there, picture]. {}: no room, or unreadable.
+func _begin(key: String, job: Dictionary, out: Dictionary) -> Dictionary:
+	var pics: Array = [out.get("img"), out.get("sh")] if String(job.kind) == "air" else (out.get("bands", [out.get("img")]) if String(job.kind) == "seg" else out.get("layers", []).map(func(l): return l.img))
 	if (pics.is_empty() or pics[0] == null):
 		_bad[key] = true
 		problems.append("%s: could not be read from %s" % [key, job.path])
@@ -505,24 +536,55 @@ func _land(key: String, job: Dictionary, out: Dictionary) -> Dictionary:
 	var size := 0
 	for im in pics:
 		size += 0 if im == null else (im as Image).get_data_size()
+	if job.has("floor"):
+		_leave(String(job.floor), int(job.part))
 	if not _room_for(size, int(job.k) == 1):
 		return {}
-	var c := {"bytes": size, "used": _clock(), "turn": _turn, "k": int(job.k)}
+	var c := {"bytes": size, "used": _clock(), "turn": _turn, "seen": _ticks, "k": int(job.k), "keep": int(job.get("keep", IDLE_MS)), "floor": String(job.get("floor", "")), "part": int(job.get("part", -1))}
+	var todo: Array = []
 	if String(job.kind) == "still":
 		c["layers"] = []
 		for l in out.layers:
-			c.layers.append({"at": l.at, "size": l.size, "tex": null if l.img == null else ImageTexture.create_from_image(l.img)})
+			c.layers.append({"at": l.at, "size": l.size, "tex": null})
+			todo.append([c.layers.back(), "tex", l.img])
 	else:
 		c["tab"] = out.tab
-		c["tex"] = ImageTexture.create_from_image(out.img)
-		c["sh"] = null if out.get("sh") == null else ImageTexture.create_from_image(out.sh)
+		c["tex"] = null
+		c["sh"] = null
 		c["cols"] = out.get("cols", 0)
 		c["n_layers"] = out.get("n_layers", 0)
-	_live[key] = c
+		todo.append([c, "tex", out.get("img")])
+		todo.append([c, "sh", out.get("sh")])
+		if out.has("bands"):
+			c["band"] = out.band
+			c["bands"] = range(out.bands.size()).map(func(_i): return null)
+			for i in out.bands.size():
+				todo.append([c.bands, i, out.bands[i]])
+	c["todo"] = todo.filter(func(q): return q[2] != null)
 	_bytes += size
 	peak = maxi(peak, _bytes)
 	loads += 1
 	return c
+
+
+## Makes textures of a chunk until `left` bytes are used up, at least one. Returns what is left.
+func _step(c: Dictionary, left: int) -> int:
+	while left > 0 and not (c.todo as Array).is_empty():
+		var q: Array = c.todo.pop_front()
+		q[0][q[1]] = ImageTexture.create_from_image(q[2])
+		left -= (q[2] as Image).get_data_size()
+	return left
+
+
+## Part `part` of floor `view` comes in: pictures of other floors nobody draws any more go, and of its own loop, when it is a long one, all but the part before it.
+func _leave(view: String, part: int) -> void:
+	for key in _live.keys():
+		var c: Dictionary = _live[key]
+		if String(c.get("floor", "")) == "" or _ticks - int(c.seen) < AWAY:
+			continue
+		var n: int = floor_view(view).segs.size()
+		if String(c.floor) != view or part >= 0 and int(c.part) >= 0 and n > 3 and int(c.part) != posmod(part - 1, n):
+			_drop(key)
 
 
 ## Lets chunks go, least recently used first, until `size` more bytes fit. What is being drawn stays, unless a 1x or floor picture needs the room (`must`): then the @2x
@@ -530,7 +592,7 @@ func _land(key: String, job: Dictionary, out: Dictionary) -> Dictionary:
 func _room_for(size: int, must: bool) -> bool:
 	if size > budget:
 		return false
-	if _bytes + size <= budget:
+	if _bytes + size <= mini(budget, GOAL):
 		return true
 	var now := _clock()
 	var order := _live.keys()
@@ -539,6 +601,13 @@ func _room_for(size: int, must: bool) -> bool:
 		var ra: int = rank.call(_live[a])
 		var rb: int = rank.call(_live[b])
 		return ra < rb if ra != rb else int(_live[a].used) < int(_live[b].used))
+	for key in order:   # over the goal: what nobody draws right now
+		if _bytes + size <= mini(budget, GOAL) or int(rank.call(_live[key])) > 0:
+			break
+		_drop(key)
+	if _bytes + size <= budget:
+		return true
+	order = order.filter(func(key): return _live.has(key))
 	var can := 0
 	for key in order:
 		if must or int(rank.call(_live[key])) == 0:
@@ -560,26 +629,37 @@ func _drop(key: String) -> void:
 
 ## Once a frame: takes in what the workers finished, and lets go of what is no longer drawn. `turn` is the camera's view facing.
 func tick(turn := 0) -> void:
+	var t0 := Time.get_ticks_usec()
 	var now := _clock()
+	_ticks += 1
 	if turn != _turn:
 		_turn = turn
 		_turned = now
 	for key in _live.keys():
 		var c: Dictionary = _live[key]
-		if now - int(c.used) > IDLE_MS or (int(c.turn) != _turn and now - _turned > TURN_MS):
+		var idle := now - int(c.used)
+		if idle > int(c.keep) and (idle > IDLE_MS or _ticks - int(c.get("seen", 0)) >= AWAY) or (int(c.turn) != _turn and now - _turned > TURN_MS):   # drawn in the frame before: kept, however long that took
 			_drop(key)
-	var landed := 0
+	var left := LAND_BYTES
 	for key in _jobs.keys():
 		var j: Dictionary = _jobs[key]
-		if landed >= LANDS:
+		if left <= 0:
 			break
-		if int(j.id) < 0 or not WorkerThreadPool.is_task_completed(int(j.id)):
-			continue
-		WorkerThreadPool.wait_for_task_completion(int(j.id))
+		if not j.has("chunk"):
+			if int(j.id) < 0 or not WorkerThreadPool.is_task_completed(int(j.id)):
+				continue
+			WorkerThreadPool.wait_for_task_completion(int(j.id))
+			j["chunk"] = _begin(key, j.job, j.out)
+			j.out = {}
+		if not (j.chunk as Dictionary).is_empty():
+			left = _step(j.chunk, left)
+			if not (j.chunk.todo as Array).is_empty():
+				break   # the rest in the next frame
+			j.chunk.merge({"used": now, "seen": _ticks, "turn": _turn}, true)
+			_live[key] = j.chunk
 		_jobs.erase(key)
-		_land(key, j.job, j.out)
-		landed += 1
 	_start()
+	slow_us = maxi(slow_us, Time.get_ticks_usec() - t0)
 
 
 ## True while something asked for is not there yet (tests, tools, a loading screen).
@@ -591,7 +671,7 @@ func busy() -> bool:
 func finish() -> void:
 	while busy():
 		for key in _jobs:
-			if int(_jobs[key].id) >= 0 and not WorkerThreadPool.is_task_completed(int(_jobs[key].id)):
+			if not _jobs[key].has("chunk") and int(_jobs[key].id) >= 0 and not WorkerThreadPool.is_task_completed(int(_jobs[key].id)):
 				OS.delay_msec(1)
 		tick(_turn)
 

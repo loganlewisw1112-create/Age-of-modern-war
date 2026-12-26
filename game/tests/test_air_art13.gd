@@ -319,6 +319,9 @@ func test_floors_are_whole() -> void:
 		for v in a.floor_views(t):
 			var d: Dictionary = a.floor_view(v)
 			var scr = load("res://tools/art/g13_floor_%s.gd" % v)
+			check(scr != null, "%s: the drawing it was made from is in the project" % v)
+			if scr == null:
+				continue
 			check_eq(int(d.frames), int(scr.spec().frames), "%s: the whole loop" % v)
 			var z := -1.0e9
 			for l in d.layers.slice(2):
@@ -383,3 +386,159 @@ func test_floor_loads_its_loop_in_parts() -> void:
 	check_eq(a.stats().chunks, 3, "parts of the loop that are over go")
 	check(a.stats().bytes < 64 * 1024 * 1024, "%s holds %d bytes" % [v, a.stats().bytes])
 	check_eq(a.floor_frame_at(v, 0.14 * 5 + 0.01), 5, "140 ms a frame")
+
+
+## A loop of many parts watched to its end: the part that is over goes as the next but one comes, so a floor never holds three parts of one.
+func test_a_long_loop_holds_two_parts() -> void:
+	var a = _reader()
+	for v in ["gryphon_lift", "wyvern_turn"]:
+		var d: Dictionary = a.floor_view(v)
+		for k in int(d.frames) * 2:
+			a.clock_test += 140
+			a.tick()
+			check(a.floor_ready(v, k % int(d.frames)), "%s frame %d is there" % [v, k])
+			a.tick()
+			a.floor_ready(v, k % int(d.frames))
+			var parts: Array = a._live.keys().filter(func(q): return not String(q).ends_with("|-1"))
+			if k > 3 and k % 16 > 3:
+				check(parts.size() <= 2, "%s frame %d: %s" % [v, k, parts])
+		a.clock_test += 100000
+		a.tick()
+		a.tick()
+		check_eq(a.stats().bytes, 0, "and nothing stays")
+
+
+func _part_bytes(d: Dictionary, i: int) -> int:
+	var out := {}
+	Art._work({"kind": "seg", "path": "res://assets/art/g13_air/floors/" + String(d.file), "at": int(d.segs[i][0]), "len": int(d.segs[i][1])}, out)
+	return out.img.get_data_size()
+
+
+## Textures of a floor part are made in pieces, a few MB in a frame, and show the same pixels as the whole picture.
+func test_a_floor_part_comes_in_pieces() -> void:
+	var a = _reader()
+	for v in ["gryphon_lift", "seraph_rooms"]:
+		var d: Dictionary = a.floor_view(v)
+		var job := {"kind": "seg", "path": "res://assets/art/g13_air/floors/" + String(d.file), "at": int(d.segs[0][0]), "len": int(d.segs[0][1]), "k": 1, "band": Art.BAND, "floor": v, "part": 0}
+		var out := {}
+		Art._work(job, out)
+		var c: Dictionary = a._begin("x", job, out)
+		var most := 0
+		var steps := 0
+		while not c.todo.is_empty():
+			var n := 0
+			for q in c.todo:
+				n += q[2].get_data_size()
+			a._step(c, Art.LAND_BYTES)
+			for q in c.todo:
+				n -= q[2].get_data_size()
+			most = maxi(most, n)
+			steps += 1
+		check(most <= Art.LAND_BYTES + Art.LAND_BYTES / 2 and steps > 1, "%s: at most %d bytes in a frame, in %d frames" % [v, most, steps])
+		check_eq(c.bytes, _part_bytes(d, 0), "all of it is counted")
+		var whole := {}
+		var plain := job.duplicate()
+		plain.erase("band")
+		Art._work(plain, whole)
+		check(a.floor_ready(v, 5), "there")
+		var bad := 0
+		var seen := 0
+		for l in d.layers.size():
+			var b = Art.new()
+			b._sets["floors"] = {"man": {"views": {"v": d}}}
+			b._live = {"floor|v|-1": a._live["floor|%s|-1" % v], "floor|v|0": {"tex": null, "tab": whole.tab, "cols": whole.cols, "n_layers": whole.n_layers, "used": 0, "turn": 0, "k": 1, "bytes": 0}}
+			var x: Array = a.floor_rects(v, l, 5).filter(func(r): return r[1].size.y == 32.0)
+			var y: Array = b.floor_rects("v", l, 5).filter(func(r): return r[1].size.y == 32.0)
+			check_eq(x.size(), y.size(), "as many pieces")
+			for i in x.size():
+				seen += 1
+				bad += 0 if x[i][1] == y[i][1] and x[i][0].get_image().get_region(Rect2i(x[i][2])).get_data() == whole.img.get_region(Rect2i(y[i][2])).get_data() else 1
+		check(seen > 20 and bad == 0, "%s: %d of %d pieces differ" % [v, bad, seen])
+
+
+## In the game a floor part takes several frames to come, however long a frame was: what was drawn in the frame before stays.
+func test_a_floor_part_takes_several_frames_and_a_slow_frame_loses_nothing() -> void:
+	var a = _reader()
+	a.threaded = true
+	var v := "gryphon_lift"
+	a.floor_ready(v, 0)
+	var steps := 0
+	var before := 0
+	while a.busy():
+		OS.delay_msec(2)
+		var left := _left(a)
+		a.tick()
+		before = maxi(before, left - _left(a))
+		steps += 1 if left != _left(a) else 0
+		a.floor_ready(v, 0)
+	check(before > 0 and before <= Art.LAND_BYTES * 2, "no frame made more than a few MB of textures (%d in %d frames)" % [before, steps])
+	check_eq(a.stats().chunks, 3, "still picture, part and next part")
+	a.clock_test += 900   # a frame of almost a second
+	a.tick()
+	check(a.floor_ready(v, 0) and a.stats().chunks == 3, "nothing on the screen went")
+	a.clock_test += 900
+	a.tick()
+	a.tick()
+	check_eq(a.stats().chunks, 0, "two frames without it: gone")
+
+
+## Bytes of pictures waiting to become textures.
+func _left(a) -> int:
+	var n := 0
+	for key in a._jobs:
+		for q in a._jobs[key].get("chunk", {}).get("todo", []):
+			n += q[2].get_data_size()
+	return n
+
+
+## From the goal on, what nobody draws right now makes room; what is drawn may use the rest of the budget.
+func test_over_the_goal_only_what_is_drawn_stays() -> void:
+	var a = _reader()
+	a._live = {"old": {"bytes": 60 * 1048576, "used": a.clock_test - 1000, "turn": 0, "seen": 0, "k": 1, "keep": 99999}, "now": {"bytes": 40 * 1048576, "used": a.clock_test, "turn": 0, "seen": 0, "k": 1, "keep": 99999}}
+	a._bytes = 100 * 1048576
+	check(a._room_for(10 * 1048576, true) and a._live.keys() == ["now"], "the old one went: %s" % [a._live.keys()])
+	check(a._room_for(80 * 1048576, true) and a._live.keys() == ["now"], "over the goal with what is drawn, inside the budget")
+	check(a._bytes == 40 * 1048576, "counted")
+
+
+## Looking through all air floors one after another: what is not on the screen any more goes soon, a short loop on the screen stays whole.
+func test_looking_through_the_floors_leaves_room_for_the_aircraft() -> void:
+	var a = _reader()
+	a.threaded = true   # as in the game: a picture comes some frames after it was asked for
+	var most := 0
+	var asked := 0
+	for pass_no in 2:
+		for t in TYPES:
+			for v in a.floor_views(t):
+				var n := int(a.floor_view(v).frames)
+				var there := false
+				for tenth in 12:   # a view for 1.2 seconds, as fast as anyone looks from floor to floor
+					a.clock_test += 100
+					there = a.floor_ready(v, int(tenth * 100 / 140.0) % n)
+					while a.busy():
+						OS.delay_msec(1)
+						a.tick()
+						a.floor_ready(v, int(tenth * 100 / 140.0) % n)
+						most = maxi(most, int(a.stats().bytes))
+					a.tick()
+				check(there, "%s is there" % v)
+				asked += 1
+				most = maxi(most, int(a.stats().bytes))
+	check(asked >= 14, "every view of every floor (%d)" % asked)
+	check(most < 80 * 1024 * 1024 and a.peak < 80 * 1024 * 1024, "never more than 80 of the 128 MB for floors (%d, at the most %d)" % [most, a.peak])
+	a.threaded = false
+	a.clear()
+	for t in TYPES:
+		for v in a.floor_views(t):
+			if int(a.floor_view(v).frames) in range(33, 49):   # a loop of three parts, watched for three rounds: no part is read twice
+				a.floor_ready(v, 0)
+				for k in 48:
+					a.clock_test += 140
+					a.floor_ready(v, k % int(a.floor_view(v).frames))
+					a.tick()
+				var before := int(a.stats().loads)
+				for k in 96:
+					a.clock_test += 140
+					a.floor_ready(v, k % int(a.floor_view(v).frames))
+					a.tick()
+				check_eq(int(a.stats().loads), before, "%s is not loaded again and again" % v)

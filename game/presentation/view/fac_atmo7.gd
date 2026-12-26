@@ -120,6 +120,7 @@ var _dmg: Array = []              # [{p (ground screen), z, size, h, def, seed}]
 var _zone_dmg: Dictionary = {}    # fid -> core hp 0..1
 var _stat_tick := -1
 var _blds: Array = []             # base building lights: [tile pos, size]
+var _flat13: Array = []           # slice 5: ground of the air wing's portals and pad
 var _blds_n := -1
 var _ev_tick := -1
 var _wired_ev := false
@@ -1228,6 +1229,7 @@ func _base_lights(stats: Dictionary) -> void:
 		return
 	_blds_n = stats.size()
 	_blds = []
+	_flat13 = []
 	_bfix = []
 	for id in stats:
 		var s: Dictionary = stats[id]
@@ -1235,6 +1237,9 @@ func _base_lights(stats: Dictionary) -> void:
 			continue
 		var def := String(s.get("def", ""))
 		if def.begins_with("cn_") or def.contains("wall") or def.contains("mine"):
+			continue
+		if def in ["a_g13_air_portal", "a_g13_air_ramp", "a_g13_air_cradle", "a_g13_air_pad"]:   # slice 5: flat ground, and a hidden portal has no lamp post to give it away
+			_flat13.append(Rect2(Vector2(s.get("cell", Vector2i.ZERO)), Vector2.ONE * float(s.get("size", 1))))
 			continue
 		_blds.append([Vector2(s.get("cell", Vector2i.ZERO)), int(s.get("size", 1))])
 		if _blds.size() >= 400:
@@ -3859,7 +3864,7 @@ var _bfix: Array = []   # [{k, base, hp, head, P}]
 func _plan_base() -> void:
 	_bfix = []
 	var sil := []
-	var foot := []
+	var foot := _flat13.duplicate()   # slice 5: no other lamp post stands on them
 	for b in _blds:
 		var r := Rect2(Vector2(b[0]), Vector2(float(b[1]), float(b[1])))
 		foot.append(r)

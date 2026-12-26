@@ -291,14 +291,28 @@ func test_tick_cost_with_full_hangars() -> void:
 
 func test_practice_base() -> void:
 	var w := make_world({"network13": true, "airwing13": true, "practice13": true, "practice13_s5": true, "seed": 1})
-	check_eq(AirWing13.list(w, 0).size(), 5, "three Wyverns and two Gryphons")
-	check_eq(w.sys_state[AirWing13.KEY].floors.size(), 2, "both floors have their record")
 	var list := AirWing13.list(w, 0)
+	for type in {"basilisk": 6, "wyvern": 3, "gryphon": 2, "seraph": 2}:
+		check_eq(list.filter(func(x): return Craft13.craft(w, int(x.id)).type == type).size(), {"basilisk": 6, "wyvern": 3, "gryphon": 2, "seraph": 2}[type], "%ss in their hangar" % type)
+	check_eq(w.sys_state[AirWing13.KEY].floors.size(), 4, "all four factories have their record")
+	list = list.filter(func(x): return Craft13.craft(w, int(x.id)).type == "wyvern")
 	var e: Dictionary = w.entities[int(list[0].building_id)]
 	var c := Craft13.craft(w, int(list[0].id))
 	check_eq(w.preview_command(_fly(c, "move", {"target": _spot(w, e, 10)})), "", "and they can be sent")
+	for r in w.sys_state[AirWing13.Basilisk13.KEY].ramps.values():
+		check(int(r.portal) >= 0, "the ramp portal stands")
+	for f in AirWing13.Furies13.state(w).floors.values():
+		check_eq(int(f.made), 120, "Furies in the store")
+	check(int(AirWing13.Stores13.of(w, int(e.id)).shelf) > 0, "ammo in the deep stores")
+	check(SimWorld.Airdef.radar_covers(w, 0, e.pos), "a radar watches the sky")
+	check_eq(int(AirWing13.Hospital13.of(w, int(e.id)).doses), 40, "the hospital's shelves are full")
+	check_eq(w.sys_state.medical.wounded.size(), 4, "four wounded in the field")
+	var hurt: Array = w.sys_state.medical.wounded.keys()
 	w.run_ticks(200)
 	check_eq(Network13.count_check(w), [], "sound")
+	w.run_ticks(1700)
+	check_eq(AirWing13.Hospital13.units(w).size() + (e.understrike_infantry as Array).filter(func(u): return hurt.has(int(u.id))).size(), 4, "a Seraph brings them in by itself")
+	check(SimWorld.Airdef.radar_covers(w, 0, e.pos), "the radar has its power")
 
 
 ## A shallow floor's deck still slides in when its aircraft is out already (Plan.where).

@@ -192,6 +192,8 @@ static func pad_error(w: SimWorld, bunker: int) -> String:
 		return "Build the aircraft pad first."
 	if not _holds(w, tube):
 		return "Not your bunker."
+	if tube.get("raid13", {}).has(int(tube.pad)):
+		return "Raiders hold the aircraft pad."   # DEF-07
 	return "The aircraft pad is damaged: crews are repairing it." if bool(tube.pad_low) else ""
 
 
@@ -590,6 +592,8 @@ static func _step_done(w: SimWorld, tube: Dictionary) -> void:
 			w.entities[int(tube.portal)].camo_net = int(tube.portal)   # the key every target search asks about (Fieldworks.camo_visible -> seen_by)
 			tube.hp = int(w.entities[int(tube.portal)].hp)
 			tube.portal_low = false
+			for fid in watchers(w, int(tube.owner), int(tube.portal)):
+				mark_found(w, fid, int(tube.bunker))
 			tube.guns.merge({"up": 0, "target": -1, "air": -1}, true)
 			if not tube.lanes.has(CENTRAL):
 				tube.lanes[CENTRAL] = Plan.new_lane("launch tube", true)
@@ -996,8 +1000,15 @@ static func next_repair(w: SimWorld, tube: Dictionary) -> String:
 # ---------------------------------------------------------------- undiscovered while shut (DEF-04), and the guns
 ## Fieldworks.camo_visible: side fid (never the owner or its ally) knows this portal.
 static func seen_by(w: SimWorld, fid: int, building: Dictionary) -> bool:
+	if String(building.def) in [C5.RAMP, C5.CRADLE]:
+		return found_by(w, fid, int(building.id))   # found on its own
 	var tube := tube_with(w, int(building.id))
 	return tube.is_empty() or found_by(w, fid, int(tube.bunker))
+
+
+## Enemy sides that saw this portal while it was being built: they know the place (Fog wrote it down).
+static func watchers(w: SimWorld, owner: int, building: int) -> Array:
+	return _sorted(w.memory).filter(func(fid): return w.is_enemy(int(fid), owner) and w.memory[fid].has(building))
 
 
 static func found_by(w: SimWorld, fid: int, bunker: int) -> bool:

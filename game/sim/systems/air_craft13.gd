@@ -21,12 +21,14 @@ const Movement = preload("res://sim/systems/movement.gd")
 const Transport = preload("res://sim/systems/transport.gd")
 const Attack13 = preload("res://sim/systems/air_attack13.gd")
 const Lift13 = preload("res://sim/systems/air_lift13.gd")
+const Basilisk13 = preload("res://sim/systems/air_basilisk13.gd")
+const Seraph13 = preload("res://sim/systems/air_seraph13.gd")
 
 const KEY := "air_wing13"
 const Q := 1.0 / 1024.0
 const DT := 1.0 / 20.0
 const BELOW := ["stowed", "service", "repair", "tow", "deck", "launch", "sink", "lift_up", "lift_down"]
-const MODULES := {"attack": Attack13, "lift": Lift13}   # sim3 and sim4 add theirs: mission_error, begin, tick, guns, docked, page
+const MODULES := {"attack": Attack13, "lift": Lift13, "hunt": Basilisk13, "medic": Seraph13}   # each: mission_error, begin, tick, guns, docked, page; the medic's stow, unstow and gone move the wounded aboard
 
 
 # ---------------------------------------------------------------- records
@@ -89,6 +91,11 @@ static func portal_pos(w: SimWorld, bunker: int) -> Vector2:
 	return w.entities.get(int(tube.get("portal", -1)), w.entities[bunker]).pos
 
 
+## Where this aircraft leaves and enters the ground: the central portal, or its own.
+static func door_pos(w: SimWorld, c: Dictionary) -> Vector2:
+	return Basilisk13.door(w, int(c.floor), int(c.bunker)) if String(kind(c).lane) != AirTube13.CENTRAL else portal_pos(w, int(c.bunker))
+
+
 static func floor_index(w: SimWorld, c: Dictionary) -> int:
 	return Floor11.floor_index(w.entities[int(c.bunker)], int(c.floor))
 
@@ -110,6 +117,8 @@ static func emerge(w: SimWorld, c: Dictionary, pos: Vector2, landed: bool) -> vo
 	e.path = []
 	c.v = 0.0
 	c.alt = 0
+	if module(c).has_method("unstow"):
+		module(c).unstow(w, c, e)
 	Transport._reinsert(w, [e])
 	w.cache.erase("transport")
 	Transport._cache(w)   # its cargo is known at once: an aircraft shot down this very tick takes it along
@@ -118,6 +127,8 @@ static func emerge(w: SimWorld, c: Dictionary, pos: Vector2, landed: bool) -> vo
 
 static func submerge(w: SimWorld, c: Dictionary) -> void:
 	var e: Dictionary = w.entities[int(c.id)]
+	if module(c).has_method("stow"):
+		module(c).stow(w, c, e)
 	Movement.stop_path(e)
 	e.order = {"type": "idle"}
 	e.target = -1
@@ -147,6 +158,8 @@ static func lose(w: SimWorld, c: Dictionary, cause: String, killer := SimWorld.N
 
 static func forget(w: SimWorld, c: Dictionary, cause: String) -> void:
 	_unbook(w, c)
+	if module(c).has_method("gone"):
+		module(c).gone(w, c)
 	AirTube13.pad_free(w, int(c.get("stand", c.bunker)), int(c.id))
 	leave_deck(w, c)
 	var f := factory(w, c)
@@ -184,6 +197,8 @@ static func tube_error(w: SimWorld, c: Dictionary) -> String:
 	var tube := AirTube13.tube_of(w, int(c.bunker))
 	if not tube.get("lanes", {}).has(lane):
 		return AirTube13.NO_TUBE
+	if Basilisk13.door_error(w, int(c.floor)) != "":
+		return Basilisk13.door_error(w, int(c.floor))
 	return String(tube.shut.get(index, Plan.block(tube.lanes[lane], {"rel": Plan.launch(index)})))
 
 
@@ -228,17 +243,18 @@ static func launch_deck(w: SimWorld, f: Dictionary) -> void:
 			c.why = why
 		return
 	var by_pad := String(group[0].way) == "pad" or tube_error(w, group[0]) != ""
-	if by_pad:
-		group = [group[0]]
+	var T := kind(group[0])
+	if by_pad or T.has("catapult"):
+		group = [group[0]]   # one platform, one sled
 	else:
 		group = group.filter(func(c): return String(c.way) != "pad")
 	var index := floor_index(w, group[0])
-	var T := kind(group[0])
 	var got: Dictionary
 	if by_pad:
 		got = AirTube13.book(w, int(f.owner), int(f.bunker), "pad", Plan.pad_move(index), {"who": int(group[0].id), "floor": index, "up": true})
 	else:
-		got = AirTube13.book(w, int(f.owner), int(f.bunker), "launch", Plan.launch_n(index, group.size(), int(T.get("deck", -1)), int(T.get("climb", -1))),
+		var rel := Basilisk13.launch_rel(index) if T.has("catapult") else Plan.launch_n(index, group.size(), int(T.get("deck", -1)), int(T.get("climb", -1)))
+		got = AirTube13.book(w, int(f.owner), int(f.bunker), "launch", rel,
 			{"who": int(group[0].id), "floor": index, "lane": String(T.lane)})
 	for k in group.size():
 		var c: Dictionary = group[k]
@@ -290,7 +306,7 @@ static func _tick_launch(w: SimWorld, c: Dictionary) -> void:
 	if w.tick >= int(b.cross[1]) - (int(c.n) - 1 - int(c.k)) * Plan.deck_gap(climb):
 		c.erase("moved")
 		leave_deck(w, c)
-		emerge(w, c, portal_pos(w, int(c.bunker)), false)
+		emerge(w, c, door_pos(w, c), false)
 		_rise(w, c)
 
 
@@ -386,10 +402,11 @@ static func fill(w: SimWorld, c: Dictionary) -> String:
 		var miss := int(P.n) - int(c.am.get(p, 0))
 		if miss <= 0:
 			continue
-		if SimWorld.Network13.Stock13.spend_at(w, entrance, {"ammo": (miss * int(P.ammo) + int(P.n) - 1) / int(P.n)}, "air_service"):
+		var err: String = SimWorld.Network13.AirWing13.Stores13.draw(w, int(c.bunker), int(c.floor), (miss * int(P.ammo) + int(P.n) - 1) / int(P.n))
+		if err == "":
 			c.am[p] = int(P.n)
 		else:
-			why = "Not enough ammo in stock to arm it."
+			why = err
 	var miss_fuel := (int(T.fuel) * 1000 - int(c.fuel) + 999) / 1000
 	if bool(T.get("electric", false)):
 		c.fuel = int(T.fuel) * 1000
@@ -516,7 +533,7 @@ static func turn_to(c: Dictionary, e: Dictionary, a: float) -> bool:
 
 ## Keeps station at a point (owner): a hover saves power, an orbit only while enemy anti-air reaches it.
 static func hold(w: SimWorld, c: Dictionary, e: Dictionary, at: Vector2) -> void:
-	if (w.tick + int(c.id)) % 20 == 0:
+	if w.tick % 20 == 7:   # all of them in the same tick: aa_covers goes through every unit once a tick and side
 		c.orbit = dist(e, at) < 12.0 and SimWorld.Network13.AirWing13.aa_covers(w, int(c.owner), Vector2(e.pos))
 	if not bool(c.orbit):
 		steer(w, c, e, at, true)
@@ -539,7 +556,7 @@ static func cruise_alt(c: Dictionary) -> int:
 ## Fuel it needs to fly home from here, in thousandths, with its reserve.
 static func bingo(w: SimWorld, c: Dictionary, e: Dictionary) -> int:
 	var T := kind(c)
-	var at := portal_pos(w, int(c.bunker)) if w.entities.has(int(c.bunker)) else Vector2(e.pos)
+	var at := door_pos(w, c) if w.entities.has(int(c.bunker)) else Vector2(e.pos)
 	return int(dist(e, at) / float(T.speed) * 20.0 * 1.3) * int(T.burn) + int(T.reserve) * 1000
 
 
@@ -548,13 +565,15 @@ static func _tick_out(w: SimWorld, c: Dictionary) -> void:
 	var T := kind(c)
 	c.fuel = maxi(0, int(c.fuel) - int(T.hover_burn if float(c.v) < float(T.slow) else T.burn))
 	_orders(w, c, e)
-	if String(c.act) == "mission" and int(c.fuel) <= bingo(w, c, e) and not String(c.leg) in ["down", "out", "up", "board", "jump"]:
+	if String(c.act) == "mission" and (w.tick + int(c.id)) % 10 == 0 and int(c.fuel) <= bingo(w, c, e) and not String(c.leg) in ["down", "out", "up", "board", "jump"]:
 		send_home(w, c, true)
 		_emit(w, "AirLowFuel", c)
 	match String(c.act):
 		"rise":
 			c.t = int(c.t) - 1
 			climb(c, cruise_alt(c), maxi(1, cruise_alt(c) / int(T.rise)))
+			if T.has("catapult"):
+				Basilisk13.shot_out(w, c, e)
 			if int(c.t) <= 0:
 				c.act = "mission" if not (c.mission as Dictionary).is_empty() else "home"
 				if c.act == "mission":
@@ -644,7 +663,7 @@ static func way_home(w: SimWorld, c: Dictionary) -> Dictionary:
 				if not (f.deck as Array).has(-1) and not (f.deck as Array).has(int(c.id)):
 					err = "Its launch deck is taken."
 			if err == "":
-				return {"way": way, "bunker": home, "at": portal_pos(w, home) if way == "tube" else pad_pos(w, home), "why": ""}
+				return {"way": way, "bunker": home, "at": door_pos(w, c) if way == "tube" else pad_pos(w, home), "why": ""}
 			why = err
 	var best := {"way": "", "bunker": -1, "at": Vector2.ZERO, "why": why}
 	var near := INF
@@ -699,7 +718,7 @@ static func _ask_tube(w: SimWorld, c: Dictionary) -> void:
 	var T := kind(c)
 	var index := floor_index(w, c)
 	var opts := {"who": int(c.id), "floor": index, "lane": String(T.lane), "gap": int(c.wait) < C5.wing_rule("gap_wait")}   # after half a minute overhead it takes its turn among the launches
-	var got: Dictionary = AirTube13.book(w, int(c.owner), int(c.bunker), "return", Plan.descend(index, int(T.get("deck", -1)), int(T.get("sink", -1))), opts)
+	var got: Dictionary = AirTube13.book(w, int(c.owner), int(c.bunker), "return", Basilisk13.return_rel(index) if T.has("catapult") else Plan.descend(index, int(T.get("deck", -1)), int(T.get("sink", -1))), opts)
 	if int(got.id) >= 0 and String(got.error) == "":
 		c.book = int(got.id)
 		return
@@ -734,7 +753,7 @@ static func _tick_arrival(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 		return
 	var pad: bool = b.lane == AirTube13.PAD_LANE
 	var from := int(b.start) if pad else int(b.cross[0])
-	var at := pad_pos(w, int(c.bunker)) if pad else portal_pos(w, int(c.bunker))
+	var at := pad_pos(w, int(c.bunker)) if pad else door_pos(w, c)
 	steer(w, c, e, at, true)
 	climb(c, 0 if w.tick >= from - 20 and b.state != "wait" else 150, 8)
 	if b.state == "wait" or w.tick < from:
@@ -764,7 +783,7 @@ static func _tick_sink(w: SimWorld, c: Dictionary) -> void:
 
 ## No way in and no pad anywhere: it hovers over its base, and sets down on open ground near it before its fuel is gone.
 static func _no_way(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
-	var at := portal_pos(w, int(c.bunker)) if w.entities.has(int(c.bunker)) else SimWorld.Network13.AirWing13.rally(w, int(c.owner), Vector2(e.pos))
+	var at := door_pos(w, c) if w.entities.has(int(c.bunker)) else SimWorld.Network13.AirWing13.rally(w, int(c.owner), Vector2(e.pos))
 	climb(c, cruise_alt(c))
 	if dist(e, at) > 6.0:
 		steer(w, c, e, at, true)
@@ -884,7 +903,11 @@ static func _show(c: Dictionary, e: Dictionary) -> void:
 		e.band13 = "air_low" if int(c.alt) < 150 else "air_mid" if int(c.alt) < 450 else "air_high"
 	var T := kind(c)
 	var act := String(c.act)
-	e.wing13.merge({"act": act if act != "mission" else String(c.leg), "alt": int(c.alt), "bank": int(c.get("bank", 0)), "sweep": 1 if float(c.v) > float(T.speed) + 0.5 else 0}, true)
+	var show: Dictionary = e.wing13
+	show.act = act if act != "mission" else String(c.leg)
+	show.alt = int(c.alt)
+	show.bank = int(c.get("bank", 0))
+	show.sweep = 1 if float(c.v) > float(T.speed) + 0.5 else 0
 	e.moving = false
 	e.cd_ticks = 5   # its module fires its weapons, never Combat
 	e.cooldown = 0.25

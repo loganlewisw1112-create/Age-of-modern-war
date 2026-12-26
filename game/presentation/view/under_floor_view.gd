@@ -556,11 +556,18 @@ func _home_cell(floor: Dictionary, unit: Dictionary) -> Vector2:
 ## The Back Rooms frame (s2 section 4): one fixed frame of the hall and every back room of the type, the same 0.25 scale steps, no pan or zoom.
 func _fit_rooms() -> void:
 	var type := FFV.type_of(current_floor(), "rooms")   # a full floor's, or the type whose stage art is drawn
-	var bounds := FFV.rooms_bounds(type)
+	var bounds := FFV.AirFloor13.bounds(current_floor()) if FFV.AirFloor13.uses(current_floor()) else FFV.rooms_bounds(type)
 	var s := minf(content_rect.size.x / bounds.size.x, content_rect.size.y / bounds.size.y)
 	_scale = clampf(floorf(s * 4.0) / 4.0, 0.25, 3.0)
 	position = (content_rect.get_center() - bounds.get_center() * _scale).round()
 	scale = Vector2(_scale, _scale)
+
+
+func _fit_view() -> void:
+	if shown_mode() == "rooms" or FFV.AirFloor13.uses(current_floor()):   # slice 5: an air floor is one picture, hall and rooms
+		_fit_rooms()
+	else:
+		_fit()
 
 
 func _fit() -> void:
@@ -582,10 +589,7 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
-	if shown_mode() == "rooms":
-		_fit_rooms()
-	else:
-		_fit()
+	_fit_view()
 	_update_plan()
 	_update_dig()
 	_update_portals(delta)

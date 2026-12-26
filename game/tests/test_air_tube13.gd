@@ -403,3 +403,22 @@ func test_cost_with_all_floors_stacked() -> void:
 		worst = maxi(worst, t1)
 	print("AIR13_COST tick average %.4f ms, worst %.3f ms; seven bookings at once, worst %.3f ms; %d ticks, 5 lanes, up to 28 bookings in the central one" % [total / 1000.0 / n, worst / 1000.0, most / 1000.0, n])
 	check(total / 1000.0 / n < 0.5, "under half a millisecond on average")
+
+
+## An owner sees his own pads and portals whole, and two tiles around them; a shut portal stays ground to the other side.
+func test_the_owner_sees_his_own_sites_whole() -> void:
+	for def in C5.buildings():
+		var size := int(C5.buildings()[def].size)
+		var w := _air_world()
+		var cell := Vector2i(40, 40)
+		var b: Dictionary = w.entities[w.spawn_building(def, 0, cell, true)]
+		var before := {}
+		w.run_ticks(20)
+		var dark: Array = []
+		for y in range(-2, size + 2):
+			for x in range(-2, size + 2):
+				if not SimWorld.Fog.is_visible(w, 0, Vector2(cell + Vector2i(x, y)) + Vector2(0.5, 0.5)):
+					dark.append(Vector2i(x, y))
+		check_eq(dark, [], "%s: its owner sees all of it and two tiles around" % def)
+		check(not SimWorld.Fog.is_visible(w, 1, Vector2(cell) + Vector2(0.5, 0.5)), "%s: the other side sees nothing by it" % def)
+		check(before.is_empty() and w.entities.has(int(b.id)), "it stands")

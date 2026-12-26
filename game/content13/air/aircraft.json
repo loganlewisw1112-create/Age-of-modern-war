@@ -6,7 +6,13 @@
    "_anchor": "5 cells and 7 + 16 places: approved floor; 5 x 200 ticks against the Strike Jet's 700; tow: the lift takes 60 a floor; hangar wing: Aircraft Pad 600 / 160 / 150"},
   "air_gryphon": {"craft": "gryphon", "cells": 3, "cell_ticks": 440, "bays": 6, "store": 0, "deck": 1, "tow": 160, "store_tow": 0,
    "hangar": {"bays": 3, "cost": {"credits": 700, "ore": 180, "timber": 175}, "ticks": 900, "most": 2, "cells": 20},
-   "_anchor": "3 stations and 6 bays: approved floor; 3 x 440 ticks against the VTOL Dropship's 1000; tow includes the tunnel and the turntable"}
+   "_anchor": "3 stations and 6 bays: approved floor; 3 x 440 ticks against the VTOL Dropship's 1000; tow includes the tunnel and the turntable"},
+  "air_basilisk": {"craft": "basilisk", "cells": 4, "cell_ticks": 150, "bays": 24, "store": 0, "deck": 4, "tow": 70, "store_tow": 0,
+   "hangar": {"bays": 8, "cost": {"credits": 700, "ore": 180, "timber": 175}, "ticks": 900, "most": 1, "cells": 20},
+   "_anchor": "24 places and four sleds: owner; 4 x 150 ticks against the Interceptor's 600; tow: the crane must feed a catapult that fires every 80 ticks"},
+  "air_seraph": {"craft": "seraph", "cells": 1, "cell_ticks": 1600, "bays": 2, "store": 0, "deck": 1, "tow": 80, "store_tow": 0, "comes_with": 2, "locked": true,
+   "hangar": {"bays": 2, "cost": {"credits": 3600, "ore": 840, "timber": 900}, "ticks": 4800, "most": 1, "cells": 0},
+   "_anchor": "two on the flight floor, no line without the module, which builds one and stores two at about double the floor's cost (1800 / 420 / 450): owner; module time: twice the floor's 2400 ticks; one aircraft 1600 ticks against the VTOL Dropship's 1000"}
  },
  "types": {
   "wyvern": {
@@ -29,17 +35,44 @@
    "jump_gap": 10, "drive_gap": 60, "down": 60, "corkscrew": 100, "wait": 1200, "slide": 1.0,
    "flare_gap": 12, "jam_ticks": 60, "pop": 20, "salvo_gap": 10, "missions": ["drop", "extract", "land", "pad", "move"],
    "_defence": "flares and jammers as the Vanta gunship's (gap 0.6 s, cooldown 3 s)"
+  },
+  "basilisk": {
+   "unit": "a_ua03_basilisk", "name": "Basilisk", "floor": "air_basilisk", "module": "hunt", "lane": "ramp", "home": "tube", "body": "jet",
+   "cost": {"credits": 1000, "ore": 200}, "_cost": "credits: design sheet; ore: Strike Jet 200",
+   "speed": 11.5, "dash": 13.0, "accel": 8.0, "turn": 100, "pivot": 100, "slow": 2.0, "_speed": "Interceptor 10 x 1.2 = 12; the FPV drone flies 14, so no global table grows",
+   "fuel": 300, "burn": 100, "hover_burn": 50, "reserve": 40, "_fuel": "Interceptor 400; it is smaller",
+   "band": "air_high", "attack_band": "air_mid", "rise": 30, "spool": 20, "prep": 40, "pit": 80, "service": 240, "unstow": 0,
+   "pack": {"missiles": {"n": 4, "ammo": 24}, "gun": {"n": 200, "ammo": 10}}, "_pack": "Interceptor: 8 missiles, one ammo each; a load weighs more here",
+   "catapult": {"load": 20, "shot": 30, "sled": 60, "sink": 20, "track": 80}, "_catapult": "sled 60 + the 1 s margin = the owner's 4 s; the shot: 52 m of ramp in 1.5 s",
+   "engage": 12, "missions": ["guard", "intercept", "patrol", "move"]
+  },
+  "seraph": {
+   "unit": "a_ua04_seraph", "name": "Seraph", "floor": "air_seraph", "module": "medic", "lane": "cradle", "home": "tube", "body": "hover",
+   "cost": {"credits": 2200, "ore": 460}, "_cost": "Gryphon 2000 / 420: a little larger, unarmed, full of medical gear",
+   "speed": 5.8, "dash": 7.8, "accel": 3.0, "turn": 90, "pivot": 60, "slow": 2.5, "_speed": "Gryphon 5.4 and 7.5",
+   "fuel": 500, "burn": 50, "hover_burn": 30, "reserve": 50, "electric": true, "_fuel": "as the Gryphon: the same maglev pods run on charge",
+   "band": "air_mid", "attack_band": "air_mid", "rise": 60, "spool": 40, "prep": 60, "pit": 80, "service": 300, "unstow": 0, "deck": 40, "climb": 20, "sink": 20, "_deck": "the cradle rolls onto the tube platform; nothing to arm: prep a third of the Gryphon's",
+   "down": 60, "corkscrew": 100, "reach": 8, "stretcher": 30, "walk": 12, "stagger": 40, "patience": 200, "hoist": 120, "unload": 100, "radius": 14, "length": 6.0, "width": 2.7,
+   "_medic": "length and width: 24 m and 10.8 m (owner's sheets); two litter teams, walk a tile each way at 1.7 tiles a second, stretcher: onto it, stagger: the second team sets out 2 s later (the G7.1 Medevac Hook takes 6 s a man); patience: 10 s above a place somebody stands on; hoist: 6 s; radius: medical.gd's own pick-up area 14",
+   "crew": 4, "medics": 6, "guards": 2, "missions": ["medevac", "deliver", "land", "pad", "move"]
   }
  },
- "rules": {"calm": 400, "ready_range": 30, "alert_range": 18, "repair_hp": 10, "repair_below": 85, "alert_fuel": 2, "alert_every": 200, "queue": 8, "board": 40, "light_hp": 300, "tow_vehicle": 200, "gap_wait": 600, "field_retry": 100, "aa_near": 3, "patrol": 10,
+ "rules": {"calm": 400, "ready_range": 30, "alert_range": 18, "repair_hp": 10, "repair_below": 85, "alert_fuel": 2, "alert_every": 200, "queue": 8, "board": 40, "light_hp": 300, "tow_vehicle": 200, "gap_wait": 600, "field_retry": 100, "aa_near": 3, "patrol": 10, "scramble": 26, "scramble_calm": 200, "per_threat": 2,
+   "_scramble": "range: inside ready_range 30, twice the Interceptor's sight 13",
   "_anchor": "repair: hangar level 2 gives 10 hp a second; ranges: aircraft sight 12"},
  "units": {
   "a_ua01_wyvern": {"name": "UA-01 Wyvern", "role": "air", "armor": "light", "move_class": "air_high", "hp": 460, "speed": 10.8, "sight": 12, "pop": 4, "radius": 0.5, "is_air": true, "faction": "human_a", "stage_min": 10,
    "weapon": "ua_wyvern_missile", "leaves_wreck": true, "wing13": true, "provisional": true, "_anchor": "Strike Jet: 380 hp, 900 credits"},
   "a_ua02_gryphon": {"name": "UA-02 Gryphon", "role": "air", "armor": "heavy", "move_class": "air_low", "hp": 1600, "speed": 5.4, "sight": 12, "pop": 8, "radius": 0.6, "is_air": true, "faction": "human_a", "stage_min": 10,
-   "weapon": "ua_gryphon_missile", "cargo_slots": 16, "cargo_caps": {"foot": 16, "vehicle": 1}, "cargo_accepts": ["foot", "vehicle_heavy"], "lz_size": 4, "leaves_wreck": true, "wing13": true, "provisional": true, "_anchor": "VTOL Dropship: 1400 hp, 1800 credits"}
+   "weapon": "ua_gryphon_missile", "cargo_slots": 16, "cargo_caps": {"foot": 16, "vehicle": 1}, "cargo_accepts": ["foot", "vehicle_heavy"], "lz_size": 4, "leaves_wreck": true, "wing13": true, "provisional": true, "_anchor": "VTOL Dropship: 1400 hp, 1800 credits"},
+  "a_ua03_basilisk": {"name": "UA-03 Basilisk", "role": "air", "armor": "light", "move_class": "air_high", "hp": 300, "speed": 11.5, "sight": 13, "pop": 2, "radius": 0.4, "is_air": true, "faction": "human_a", "stage_min": 10,
+   "weapon": "ua_basilisk_missile", "leaves_wreck": true, "wing13": true, "provisional": true, "_anchor": "Interceptor: 340 hp, supply 4 with its pilot; this one is smaller and has none"},
+  "a_ua04_seraph": {"name": "UA-04 Seraph", "role": "ambulance", "armor": "heavy", "move_class": "air_low", "hp": 1700, "speed": 5.8, "sight": 12, "pop": 8, "radius": 0.6, "is_air": true, "faction": "human_a", "stage_min": 10,
+   "weapon": "", "ammo_max": 0, "wounded_slots": 16, "lz_size": 5, "leaves_wreck": true, "wing13": true, "provisional": true, "_anchor": "Gryphon 1600 hp, supply 8; 16 stretchers and 12 aboard: owner"}
  },
  "weapons": {
+  "ua_basilisk_missile": {"class": "at", "damage": 110, "range": 10, "cooldown": 1.5, "accuracy": 0.88, "guided": true, "anti_air": true, "anti_air_low": true, "anti_air_high": true, "air_only": true, "splash": 0.0, "provisional": true, "_anchor": "aam_missile 70 damage, range 9, 3 s: four of these in all"},
+  "ua_basilisk_gun": {"class": "autocannon", "damage": 16, "range": 4, "cooldown": 0.2, "accuracy": 0.65, "anti_air": true, "anti_air_low": true, "anti_air_high": true, "air_only": true, "rounds": 10, "provisional": true, "_anchor": "heli_hmg 14 damage, 0.5 s"},
   "ua_wyvern_missile": {"class": "at", "damage": 130, "range": 8, "cooldown": 1.0, "accuracy": 0.9, "guided": true, "splash": 1.0, "provisional": true, "_anchor": "Strike Jet payload 260 with splash 2: two missiles make one"},
   "ua_wyvern_cannon": {"class": "autocannon", "damage": 18, "range": 5, "cooldown": 0.1, "accuracy": 0.6, "splash": 0.0, "rounds": 10, "provisional": true, "_anchor": "heli_hmg 14 damage each 0.5 s: a strafing pass lasts about a second"},
   "ua_gryphon_missile": {"class": "at", "damage": 60, "range": 8, "cooldown": 0.5, "accuracy": 0.85, "guided": true, "anti_air": true, "anti_air_low": true, "anti_air_high": true, "splash": 0.0, "provisional": true, "_anchor": "aam_missile 70 damage, range 9"},

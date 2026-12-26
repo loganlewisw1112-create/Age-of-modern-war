@@ -1,0 +1,11 @@
+{
+ "_note": "G13 slice 5, AIR-11: weapons lift rooms and the deep stores floor. Which floors share the shaft, the Wyvern's second shaft and the Basilisk's own magazine are the owner's (docs/g13/AIR_WING_DESIGNS.md, Bunker stack); every number is PROVISIONAL, its anchor in _anchor. Ticks, 20 a second. A frame holds one pre-packed load of 40 ammo and goes back down empty.",
+ "lifts": {
+  "shared": {"name": "weapons lift", "from": "deep", "floors": ["air_gryphon", "air_wyvern", "air_furies"]},
+  "wyvern": {"name": "Wyvern weapons lift", "from": "deep", "floors": ["air_wyvern"]},
+  "basilisk": {"name": "Basilisk weapons lift", "from": "top", "floors": ["air_basilisk"]}
+ },
+ "racks": {"air_gryphon": 120, "air_wyvern": 160, "air_furies": 160, "air_basilisk": 400},
+ "rules": {"frame": 40, "car": 2, "load": 40, "ride": 40, "hp": 600, "mend": 20, "frames_deep": 16, "frames_basilisk": 14, "shelf": 2000, "want": 400, "intake": 20,
+  "_anchor": "ride: the pad lift takes 40 a floor; hp: the pad lift 900, its car is smaller; frame: a Wyvern takes 40 ammo in all; racks: three to ten frames; shelf: a full Storage holds 1600 of each good; intake: 10 a second (stock13 INTAKE_STEP)"}
+}

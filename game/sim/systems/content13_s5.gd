@@ -8,6 +8,8 @@ const STAGE := 10            # owner: the air wing's chains start at Stage 10
 const PITCH := 6             # tiles from floor to floor: 24 m (owner, 2026-12-10)
 const PORTAL := "a_g13_air_portal"
 const PAD := "a_g13_air_pad"
+const RAMP := "a_g13_air_ramp"   # AIR-05: the Basilisk's own portal
+const CRADLE := "a_g13_air_cradle"   # AIR-06: the Seraph's own portal
 
 const AIR_BASILISK := {
 	"name": "Basilisk", "function": "Basilisk floor: air-defence interceptors, built here and shot up their own ramp tube",
@@ -103,6 +105,9 @@ const DIR := "res://content13/air/"
 static var _portals := _read("portals")
 static var _timings := _read("timings")
 static var _aircraft := _read("aircraft")   # AIR-03, 04, 08, 10: aircraft, their factories, weapons and research
+static var _drones := _read("drones")   # AIR-07: the Furies, their store, magazine and flight
+static var _stores := _read("stores")   # AIR-11: weapons lifts and the deep stores
+static var _hospital := _read("hospital")   # AIR-12: wards, the medical services lift, medical stores; DEF-07: raids
 
 
 ## One file, whole numbers as int, its notes (keys starting "_") left out.
@@ -154,13 +159,28 @@ static func wing_rule(id: String) -> int:
 	return int(_aircraft.rules[id])
 
 
+## AIR-07: types | magazine | store | lines | swarm (content13/air/drones.json).
+static func furies(part: String) -> Dictionary:
+	return _drones[part]
+
+
+## AIR-11: lifts | store | rules (content13/air/stores.json).
+static func stores(part: String) -> Dictionary:
+	return _stores[part]
+
+
+## AIR-12: wards | rules | lift | stores; DEF-07: raids (content13/air/hospital.json).
+static func hospital(part: String) -> Dictionary:
+	return _hospital[part]
+
+
 ## Unit, weapon and research definitions Content falls back to.
 static func units() -> Dictionary:
-	return _aircraft.get("units", {})
+	return _aircraft.get("units", {}).merged(_drones.get("units", {}))
 
 
 static func weapons() -> Dictionary:
-	return _aircraft.get("weapons", {})
+	return _aircraft.get("weapons", {}).merged(_drones.get("weapons", {}))
 
 
 static func research() -> Dictionary:

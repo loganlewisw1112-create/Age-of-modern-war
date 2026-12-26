@@ -1,0 +1,416 @@
+extends RefCounted
+## G13 slice 5 AIR-12: the hospital floor. The soldiers a Seraph brings in are treated here and go back to the bunker's reserve; medical.gd says who is wounded,
+## how badly, and what a healed one gets back (Medical.heal). Its own medical services lift, in its own shaft, brings stretchers down from the Seraph floor and
+## crates of medical stores, made up out of the bunker's stock, from the top. It has nothing to do with the weapons lifts (air_stores13.gd).
+## sys_state.air_hospital13 = {ver, floors {floor id: H}}, only when cfg.airwing13. Numbers: content13/air/hospital.json.
+##   H {id, bunker, owner, pats {unit id: P}, doses, want (what the stores are kept at), mass (mass-casualty mode), lift, why}
+##   P {unit (its record: it is nowhere else), tag red | yellow | green, step, ward "hall" | theatre | icu | ward, t (ticks left there), since, why}
+##   lift {hp, down, on, state idle | load | ride | unload | back, t, total, what "" | stretchers | stores, units [records], doses, from (floor id, -1 the top)}
+## Way through: red theatre, intensive care, recovery; yellow recovery; green a short stay in recovery. Red goes first. Each stage takes doses; without a bed or
+##   without stores a patient waits where he is, stable: nobody bleeds in here. Raided, held, damaged or switched off, all stands still; no power, half pace.
+## Hook for slice 3 (residents and civilians, another branch): `admit` takes any unit record, and `tag_of` reads only left13.
+## Events: AirPatientIn, AirPatientHealed (and Reinforcement, as from any hospital), AirMedLiftDown, AirMedLiftUp, AirHospitalLost.
+
+const U = preload("res://sim/systems/understrike11.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+const C5 = preload("res://sim/systems/content13_s5.gd")
+const AirTube13 = preload("res://sim/systems/air_tube13.gd")
+const Stock13 = preload("res://sim/systems/stock13.gd")
+
+const KEY := "air_hospital13"
+const PATH := {"red": ["theatre", "icu", "ward"], "yellow": ["ward"], "green": ["ward"]}
+const RANK := {"red": 0, "yellow": 1, "green": 2}
+
+
+static func _wing() -> Variant:
+	return SimWorld.Network13.AirWing13
+
+
+static func setup(w: SimWorld) -> void:
+	w.sys_state[KEY] = {"ver": 1, "floors": {}}
+
+
+static func _floors(w: SimWorld) -> Dictionary:
+	return w.sys_state.get(KEY, {}).get("floors", {})
+
+
+## The hospital floor of this bunker, or {}.
+static func of(w: SimWorld, bunker: int) -> Dictionary:
+	for H in _floors(w).values():
+		if int(H.bunker) == bunker:
+			return H
+	return {}
+
+
+static func _emit(w: SimWorld, type: String, H: Dictionary, data := {}) -> void:
+	w.emit(type, {"owners": [int(H.owner)], "building_id": int(H.bunker), "floor_id": int(H.id)}.merged(data, true))
+
+
+## Medical.has_medical: this side can treat its wounded: a hospital floor that works, or a Seraph (in its hangar; one outside is a medical unit itself).
+static func serves(w: SimWorld, fid: int) -> bool:
+	for H in _floors(w).values():
+		if int(H.owner) == fid and gate(w, H) == "":
+			return true
+	for c in w.sys_state.get("air_wing13", {}).get("crafts", {}).values():
+		if c.type == "seraph" and int(c.owner) == fid:
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- records and losses
+static func _sync(w: SimWorld) -> void:
+	var all := _floors(w)
+	var there := {}
+	for bunker in _wing()._ids(w.sys_state[AirTube13.KEY].tubes):
+		for floor in w.entities.get(bunker, {}).get("understrike_floors", []):
+			if String(floor.get("room", {}).get("full13", "")) != "air_hospital":
+				continue
+			there[int(floor.id)] = true
+			if not all.has(int(floor.id)):
+				all[int(floor.id)] = {"id": int(floor.id), "bunker": bunker, "owner": int(w.entities[bunker].owner), "pats": {}, "doses": 0, "want": int(C5.hospital("stores").want), "mass": false, "why": "",
+					"lift": {"hp": int(C5.hospital("lift").hp), "down": false, "on": true, "state": "idle", "t": 0, "total": 0, "what": "", "units": [], "doses": 0, "from": -1}}
+	for id in _wing()._ids(all):
+		if not there.has(id):
+			_drop(w, all[id], SimWorld.NEUTRAL)
+
+
+## The floor is gone, and all who lay in it.
+static func _drop(w: SimWorld, H: Dictionary, killer: int) -> void:
+	var lost := units_of(H)
+	_floors(w).erase(int(H.id))
+	_emit(w, "AirHospitalLost", H, {"patients": lost.size()})
+	for u in lost:
+		u.pos = w.entities[int(H.bunker)].pos if w.entities.has(int(H.bunker)) else u.pos
+		w.entities[int(u.id)] = u
+		w.destroy(int(u.id), "bunker_lost", killer)
+	SimWorld.Transport._invalidate(w)
+
+
+static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int) -> void:
+	var H := of(w, int(entrance.id))
+	if not H.is_empty():
+		_drop(w, H, killer)
+
+
+static func units_of(H: Dictionary) -> Array:
+	return _wing()._ids(H.pats).map(func(id): return H.pats[id].unit) + (H.lift.units as Array)
+
+
+## Every soldier in a hospital floor or its lift (AirWing13.units_below: supply and the count of units).
+static func units(w: SimWorld) -> Array:
+	var out: Array = []
+	for id in _wing()._ids(_floors(w)):
+		out.append_array(units_of(_floors(w)[id]))
+	return out
+
+
+# ---------------------------------------------------------------- room
+static func _ward(H: Dictionary, name: String) -> int:
+	return int(C5.hospital("wards")[name].beds) + (int(C5.hospital("rules").mass_beds) if name == "ward" and bool(H.mass) else 0)
+
+
+static func beds(H: Dictionary) -> int:
+	return _ward(H, "theatre") + _ward(H, "icu") + _ward(H, "ward")
+
+
+static func free_beds(H: Dictionary) -> int:
+	return beds(H) - (H.pats as Dictionary).size() - (H.lift.units as Array).size()
+
+
+## Why this floor stands still, or "".
+static func gate(w: SimWorld, H: Dictionary) -> String:
+	var entrance: Dictionary = w.entities.get(int(H.bunker), {})
+	if entrance.is_empty() or int(entrance.owner) != int(H.owner):
+		return "Another side holds this bunker."
+	return AirTube13.gate_error(entrance, Floor11.floor_index(entrance, int(H.id)))
+
+
+static func lift_error(H: Dictionary) -> String:
+	if bool(H.lift.down):
+		return "The medical services lift is damaged: crews are repairing it."
+	return "" if bool(H.lift.on) else "The medical services lift is stopped by your order."
+
+
+## Why a Seraph of this bunker cannot hand over its wounded here now, or "".
+static func room_error(w: SimWorld, bunker: int) -> String:
+	var H := of(w, bunker)
+	if H.is_empty():
+		return "This bunker has no hospital floor."
+	if gate(w, H) != "":
+		return "The hospital floor is raided, held, damaged or switched off."
+	if lift_error(H) != "":
+		return lift_error(H)
+	return "" if free_beds(H) > 0 else "The hospital floor is full."
+
+
+# ---------------------------------------------------------------- treatment
+## How badly: by the time he had left (medical.gd: light wounds are those that bled for light_s at most).
+static func tag_of(u: Dictionary) -> String:
+	var left := int(u.get("left13", 0))
+	if left >= SimWorld.Medical.bleed_ticks() - int(float(SimWorld.Medical.cfg().get("light_s", 30)) * 20.0):
+		return "green"
+	return "red" if left < int(C5.hospital("rules").red_left) else "yellow"
+
+
+## A wounded unit's record, taken from wherever it was, gets a place in the hall (triage).
+static func admit(w: SimWorld, H: Dictionary, u: Dictionary) -> void:
+	H.pats[int(u.id)] = {"unit": u, "tag": tag_of(u), "step": 0, "ward": "hall", "t": 0, "since": w.tick, "why": ""}
+	u.erase("left13")
+	_emit(w, "AirPatientIn", H, {"id": int(u.id), "tag": String(H.pats[int(u.id)].tag)})
+
+
+## Red, yellow, green; then who came first; then the id.
+static func _order(H: Dictionary) -> Array:
+	var ids := (H.pats as Dictionary).keys()
+	ids.sort_custom(func(a, b):
+		var p: Dictionary = H.pats[a]
+		var q: Dictionary = H.pats[b]
+		if p.tag != q.tag:
+			return RANK[p.tag] < RANK[q.tag]
+		return p.since < q.since if p.since != q.since else a < b)
+	return ids
+
+
+static func stage_ticks(H: Dictionary, P: Dictionary, ward: String) -> int:
+	var n := int(C5.hospital("wards")[ward].ticks)
+	if P.tag == "green":
+		n = n * int(C5.hospital("rules").green_percent) / 100
+	return n * int(C5.hospital("rules").mass_percent) / 100 if bool(H.mass) else n
+
+
+static func _round(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
+	var taken := {"hall": 0, "theatre": 0, "icu": 0, "ward": 0}
+	for P in H.pats.values():
+		taken[P.ward] += 1
+	H.why = ""
+	for id in _order(H):
+		var P: Dictionary = H.pats[id]
+		if int(P.t) > 0:
+			continue
+		if int(P.step) >= (PATH[P.tag] as Array).size():
+			_healed(w, H, P, entrance)
+			taken[P.ward] -= 1
+			continue
+		var next: String = PATH[P.tag][int(P.step)]
+		var need := int(C5.hospital("wards")[next].doses)
+		P.why = "No bed is free." if taken[next] >= _ward(H, next) else "Not enough medical stores." if int(H.doses) < need else ""
+		if P.why != "":
+			H.why = P.why
+			continue
+		H.doses = int(H.doses) - need
+		taken[P.ward] -= 1
+		taken[next] += 1
+		P.ward = next
+		P.step = int(P.step) + 1
+		P.t = stage_ticks(H, P, next)
+
+
+## Fit again: into the bunker's reserve on this floor.
+static func _healed(w: SimWorld, H: Dictionary, P: Dictionary, entrance: Dictionary) -> void:
+	var u: Dictionary = P.unit
+	H.pats.erase(int(u.id))
+	SimWorld.Medical.heal(u)
+	u.pos = entrance.pos
+	u.understrike_floor_id = int(H.id)
+	if not entrance.has("understrike_infantry"):
+		entrance.understrike_infantry = []
+	entrance.understrike_infantry.append(u)
+	U._track(w, entrance)
+	_emit(w, "AirPatientHealed", H, {"id": int(u.id), "def": String(u.def)})
+	w.emit("Reinforcement", {"id": int(u.id), "owner": int(u.owner), "def": String(u.def), "building": int(entrance.id), "free": true})
+
+
+# ---------------------------------------------------------------- tick (AirWing13.tick)
+static func tick(w: SimWorld) -> void:
+	var look := w.tick % 20 == 0
+	if look:
+		_sync(w)
+	for id in _wing()._ids(_floors(w)):
+		var H: Dictionary = _floors(w)[id]
+		var entrance: Dictionary = w.entities[int(H.bunker)]
+		var power := U.bunker_has_power(w, entrance)
+		if gate(w, H) != "" or w.tick % 2 == 1 and not power:
+			continue
+		if look:
+			_mend(w, H)
+		_tick_lift(w, H, entrance, power)
+		for P in H.pats.values():
+			P.t = maxi(0, int(P.t) - 1)
+		if look:
+			_round(w, H, entrance)
+
+
+static func _mend(w: SimWorld, H: Dictionary) -> void:
+	var L := C5.hospital("lift")
+	if int(H.lift.hp) >= int(L.hp):
+		return
+	H.lift.hp = mini(int(L.hp), int(H.lift.hp) + int(L.mend))
+	if bool(H.lift.down) and int(H.lift.hp) * 2 >= int(L.hp):
+		H.lift.down = false
+		_emit(w, "AirMedLiftUp", H)
+
+
+static func damage_lift(w: SimWorld, bunker: int, amount: int, by := -1) -> bool:
+	var H := of(w, bunker)
+	if H.is_empty() or amount <= 0 or int(H.lift.hp) <= 0:
+		return false
+	H.lift.hp = maxi(0, int(H.lift.hp) - amount)
+	if int(H.lift.hp) > 0 or bool(H.lift.down):
+		return false
+	H.lift.down = true
+	_emit(w, "AirMedLiftDown", H, {"by": by})
+	return true
+
+
+static func _go(lift: Dictionary, state: String, ticks: int) -> void:
+	lift.state = state
+	lift.t = ticks
+	lift.total = ticks
+
+
+static func _tick_lift(w: SimWorld, H: Dictionary, entrance: Dictionary, power: bool) -> void:
+	var lift: Dictionary = H.lift
+	if lift_error(H) != "":
+		return   # it stands where it is, with whoever is in it
+	if lift.state == "idle":
+		if _wing().turn(w.tick + int(H.id), 5, power):
+			_pick(w, H, entrance)
+		return
+	lift.t = int(lift.t) - 1
+	if int(lift.t) > 0:
+		return
+	var L := C5.hospital("lift")
+	var ride := int(L.ride) * maxi(1, absi(Floor11.floor_index(entrance, int(H.id)) - Floor11.floor_index(entrance, int(lift.from))))   # the top is floor -1, one above B1
+	match String(lift.state):
+		"load":
+			_go(lift, "ride", ride)
+		"ride":
+			_go(lift, "unload", int(L.unload))
+		"unload":
+			for u in lift.units:
+				admit(w, H, u)
+			H.doses = int(H.doses) + int(lift.doses)
+			lift.units = []
+			lift.doses = 0
+			_go(lift, "back", ride)
+		"back":
+			lift.what = ""
+			lift.from = -1
+			_go(lift, "idle", 0)
+
+
+## Stretchers before stores: a Seraph standing on its floor with wounded aboard, by id; else a crate when the shelves are below what they are kept at.
+static func _pick(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
+	var lift: Dictionary = H.lift
+	var L := C5.hospital("lift")
+	var crafts: Dictionary = w.sys_state[_wing().KEY].crafts
+	for id in _wing()._ids(crafts):
+		var c: Dictionary = crafts[id]
+		if c.type != "seraph" or int(c.bunker) != int(H.bunker) or not c.state in ["deck", "stowed", "service", "repair"]:
+			continue
+		var aboard: Array = c.unit.get("cargo", [])
+		var n := mini(mini(int(L.car), aboard.size()), free_beds(H))
+		if n <= 0 or AirTube13.gate_error(entrance, Floor11.floor_index(entrance, int(c.floor))) != "":
+			continue
+		lift.units = aboard.slice(0, n)
+		c.unit.cargo = aboard.slice(n)
+		if c.unit.cargo.is_empty():
+			c.unit.erase("cargo")
+			c.erase("note")
+		lift.what = "stretchers"
+		lift.from = int(c.floor)
+		_go(lift, "load", int(L.load))
+		return
+	var S := C5.hospital("stores")
+	if int(H.doses) + int(S.doses) <= int(H.want) and Stock13.spend_at(w, entrance, S.cost, "air_hospital"):
+		lift.doses = int(S.doses)
+		lift.what = "stores"
+		lift.from = -1
+		_go(lift, "load", int(L.load))
+
+
+# ---------------------------------------------------------------- orders
+## {type, issuer, building_id}: air_medlift (on), air_medstock (amount: what the medical stores are kept at), air_mass (on: mass-casualty mode, six more beds at a slower pace).
+static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
+	if not _wing().on(w):
+		return AirTube13.NOT_ON
+	for field in ["building_id", "amount"]:
+		if cmd.has(field) and not typeof(cmd[field]) in [TYPE_INT, TYPE_FLOAT]:
+			return AirTube13.NOT_VALID
+	var err: String = SimWorld.Network13.common_error(w, cmd)
+	if err != "":
+		return err
+	var H := of(w, int(cmd.building_id))
+	if H.is_empty():
+		return "This bunker has no hospital floor."
+	if int(H.owner) != int(cmd.issuer):
+		return "This floor was built by another side: it does not work for you."
+	if cmd.type == "air_medstock":
+		var n := int(cmd.get("amount", -1))
+		if n < 0 or n > int(C5.hospital("stores").most):
+			return "Its shelves hold %d treatments." % int(C5.hospital("stores").most)
+		return "This order already stands." if n == int(H.want) else ""
+	if typeof(cmd.get("on")) != TYPE_BOOL:
+		return AirTube13.NOT_VALID
+	if bool(cmd.on) == bool(H.lift.on if cmd.type == "air_medlift" else H.mass):
+		return "This order already stands."
+	if cmd.type == "air_mass" and not bool(cmd.on) and free_beds(H) < int(C5.hospital("rules").mass_beds):
+		return "The extra beds are taken: they are folded away when they are free."
+	return ""
+
+
+static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
+	if validate_command(w, cmd) != "":
+		return
+	var H := of(w, int(cmd.building_id))
+	match String(cmd.type):
+		"air_medlift":
+			H.lift.on = bool(cmd.on)
+		"air_medstock":
+			H.want = int(cmd.amount)
+		"air_mass":
+			H.mass = bool(cmd.on)
+
+
+## The practice builder and tests: full shelves.
+static func fill_now(w: SimWorld, bunker: int) -> void:
+	_sync(w)
+	var H := of(w, bunker)
+	if not H.is_empty():
+		H.doses = int(H.want)
+
+
+# ---------------------------------------------------------------- read side (pure): board fact s5.medevac.api
+static func page(w: SimWorld, building: int, fid: int) -> Dictionary:
+	var H := of(w, building)
+	if H.is_empty() or int(H.owner) != fid or not w.entities.has(building):
+		return {}
+	var wards := {"hall": {"taken": 0, "beds": 0}}
+	for name in ["theatre", "icu", "ward"]:
+		wards[name] = {"taken": 0, "beds": _ward(H, name)}
+	var list: Array = []
+	for id in _order(H):
+		var P: Dictionary = H.pats[id]
+		wards[P.ward].taken += 1
+		list.append({"id": id, "def": String(P.unit.def), "tag": String(P.tag), "ward": String(P.ward), "percent": 100 - int(P.t) * 100 / maxi(1, stage_ticks(H, P, P.ward)) if P.ward != "hall" else 0, "why": String(P.why)})
+	var orders := {}
+	for cmd in [["mass", {"type": "air_mass", "on": not bool(H.mass)}], ["lift", {"type": "air_medlift", "on": not bool(H.lift.on)}]]:
+		orders[cmd[0]] = validate_command(w, {"issuer": fid, "building_id": building}.merged(cmd[1]))
+	var lift: Dictionary = H.lift
+	return {"floor_id": int(H.id), "beds": beds(H), "free": free_beds(H), "wards": wards, "patients": list, "doses": int(H.doses), "want": int(H.want), "most": int(C5.hospital("stores").most), "crate": C5.hospital("stores").cost, "mass": bool(H.mass),
+		"off": gate(w, H), "why": String(H.why), "orders": orders, "lift": {"state": String(lift.state), "what": String(lift.what), "stretchers": (lift.units as Array).size(), "doses": int(lift.doses), "from": int(lift.from),
+			"percent": 100 - int(lift.t) * 100 / maxi(1, int(lift.total)), "hp": int(lift.hp), "on": bool(lift.on), "why": lift_error(H)}}
+
+
+static func check(w: SimWorld) -> Array[String]:
+	var errors: Array[String] = []
+	for id in _wing()._ids(_floors(w)):
+		var H: Dictionary = _floors(w)[id]
+		if free_beds(H) < 0:
+			errors.append("hospital %d: %d more patients than beds" % [id, -free_beds(H)])
+		if int(H.doses) < 0:
+			errors.append("hospital %d: %d treatments on its shelves" % [id, H.doses])
+		for u in units_of(H):
+			if w.entities.has(int(u.id)) or not bool(u.get("wounded", false)):
+				errors.append("hospital %d: patient %d is outside too, or not wounded" % [id, int(u.id)])
+	return errors

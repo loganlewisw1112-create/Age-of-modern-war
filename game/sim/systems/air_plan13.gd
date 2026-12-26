@@ -235,8 +235,13 @@ static func drop(lane: Dictionary, id: int, now: int) -> void:
 
 
 # ---------------------------------------------------------------- tick
+const QUIET := {"began": [], "ended": [], "opened": false, "shut": false}   # nobody in the lane, its iris shut: most lanes most of the time
+
+
 ## Moves the lane on to tick `now`. {began: [ids], ended: [ids], opened, shut}. `broken`: segments nothing may enter now.
 static func tick(lane: Dictionary, now: int, broken: Dictionary) -> Dictionary:
+	if lane.rows.is_empty() and (lane.iris.is_empty() or lane.iris.pos == 0 and lane.iris.mode != "open") and lane.broken == broken:
+		return QUIET
 	var out := {"began": [], "ended": [], "opened": false, "shut": false}
 	if lane.broken != broken:
 		lane.broken = broken.duplicate()

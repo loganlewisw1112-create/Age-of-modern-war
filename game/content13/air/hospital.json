@@ -1,0 +1,16 @@
+{
+ "_note": "G13 slice 5, AIR-12 the hospital floor, and DEF-07 raids on the air wing. Three theatres, six intensive care beds, six recovery beds and six more in mass-casualty mode: the approved floor (docs/g13/contact/floors/floor_hospital.png). Every other number is PROVISIONAL, its anchor in _anchor. Ticks, 20 a second.",
+ "wards": {
+  "theatre": {"beds": 3, "ticks": 400, "doses": 3},
+  "icu": {"beds": 6, "ticks": 300, "doses": 2},
+  "ward": {"beds": 6, "ticks": 300, "doses": 1},
+  "_anchor": "G7.1 trauma hospital (rules_g71_hospital): surgery 20 s, intensive care 4 hp a second up to half, 12 recovery beds"
+ },
+ "rules": {"red_left": 400, "mass_beds": 6, "mass_percent": 125, "green_percent": 40,
+  "_anchor": "red: 20 s from bleeding out (medical.gd: 60 s in all); green: medical.gd light_s, bleeding for 30 s at most; mass-casualty mode: more beds, the same staff, so a quarter slower"},
+ "lift": {"hp": 600, "mend": 20, "car": 4, "load": 60, "ride": 40, "unload": 40, "_anchor": "as the weapons lifts (stores.json): hp 600, 40 ticks a floor; four stretchers in a car"},
+ "stores": {"cost": {"credits": 40, "ore": 10}, "doses": 8, "want": 40, "most": 120,
+  "_anchor": "a crate for eight treatments comes out of the bunker's stock: about 5 credits each, against 20 to 60 for a new soldier"},
+ "raids": {"scan": 20, "raiders": 3, "near": 4, "hit": 200, "loot": 200, "wreck": 2400, "volley": 50, "haul": 80,
+  "_anchor": "as raids on links and rail (raids13.gd, attacks13.gd): 3 raiders, a charge or a haul each 10 s, a held floor wrecked after two minutes; near: four tiles from the rim; haul: two frames of 40 ammo"}
+}

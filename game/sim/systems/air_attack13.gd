@@ -36,10 +36,24 @@ static func enemies(w: SimWorld, fid: int, p: Vector2, r: float, buildings: bool
 	var out: Array = []
 	for what in (["unit", "building"] if buildings else ["unit"]):
 		for t in SimIndex.of(w, what):
-			if w.entities.has(int(t.id)) and w.is_enemy(fid, int(t.owner)) and p.distance_to(t.pos) <= r and seen(w, fid, t):
+			if p.distance_to(t.pos) <= r and w.entities.has(int(t.id)) and w.is_enemy(fid, int(t.owner)) and seen(w, fid, t):
 				out.append(t)
 	out.sort_custom(func(a, b): return int(a.id) < int(b.id))
 	return out
+
+
+## How far the nearest enemy unit within r of p is that side fid sees, or INF. Whether one is seen is the dear question: the nearest is asked first.
+static func closest(w: SimWorld, fid: int, p: Vector2, r: float) -> float:
+	var list: Array = []
+	for t in SimIndex.of(w, "unit"):
+		var d := p.distance_to(t.pos)
+		if d <= r and w.entities.has(int(t.id)) and w.is_enemy(fid, int(t.owner)):
+			list.append([d, t])
+	list.sort_custom(func(a, b): return a[0] < b[0])
+	for near in list:
+		if seen(w, fid, near[1]):
+			return near[0]
+	return INF
 
 
 static func nearest(list: Array, p: Vector2, ok: Callable) -> Dictionary:

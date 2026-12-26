@@ -1065,6 +1065,9 @@ func _hurt13(ii: int, dname: String, fi: int, row: int, share: float, use_hd: bo
 			_push(layer, ky, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, mod)
 
 
+const AIR13_PAGE := 1 << 16   # G13 slice 5: air_surface13.gd PAGE
+
+
 func _push(layer: int, y: float, page: int, src: Rect2, dst: Vector2, dsz: Vector2, mod: Color) -> void:
 	var i := _n
 	if i >= _page.size():
@@ -1434,6 +1437,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 	_n = 0
 	g4b_fx_drawn = 0
 	_reserve(n_u + statics.size() + decor_count + mem.size() + 16)
+	if mv.get("air13") != null:   # G13 slice 5
+		mv.air13.begin(self)
 	# decor (static, bucketed by chunk)
 	var t_sub := Time.get_ticks_usec()
 	_sync_burnt(sn.get("burnt", PackedByteArray()))
@@ -1811,6 +1816,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 			var ic: Array = icons.icon(art.atlas, String(_fac.get(ow, "")), icons.class_of(dname))
 			var isz: Vector2 = (ic[1] as Vector2) * inv_z
 			_push(2, sp.y, art.atlas.page_of(ic[0]), art.atlas.rect_of(ic[0]), sp + (ic[2] as Vector2) * inv_z, isz, _team.get(ow, neutral))
+			continue
+		if mv.get("air13") != null and mv.air13.push_craft(self, id, dname, sp, z, mod6):   # G13 slice 5: the air wing draws itself
 			continue
 		if dfl < 0:
 			dfl = _def_flags(dname)   # a def the table has not seen yet
@@ -2352,6 +2359,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 				ww_front += 1
 			continue
 		var col: Color = _team.get(ow if kind != "wreck" else int(e.get("from_owner", -1)), neutral)
+		if mv.get("air13") != null and mv.air13.push_static(self, e, gd, mod, ow == pf or kind == "wreck" or mv.entity_visible(e)):   # G13 slice 5: portals, pads and wrecks of the air wing
+			continue
 		var appearance := String(g10_building_art.get(id, {}).get(pf, "")) if g10_building_art.has(id) else ""
 		if appearance == "" and kind == "building" and Wood12BldView.DEFS.has(String(e.get("def", ""))):   # G12 timber (wood12b)
 			appearance = Wood12BldView.appearance(int(id), e, sn)
@@ -2368,6 +2377,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 			if w12b:   # G12 timber (wood12pb): the fixed scene goes under the parked vehicle
 				fdep = minf(gs.y, gs.y + _wood12_lane(e)) - 6.0
 			_push(0, fdep, art.out_page, art.out_src, gd + art.out_off + Vector2(0, sdy), art.out_src.size, mod)
+			if mv.get("air13") != null and kind == "building":   # G13 slice 5: what a low aircraft can be behind
+				mv.air13.stands(int(id), gs, art.out_off, art.out_src.size)
 			if w12b:
 				_push_wood12(int(id), e, sn, col, String(_ck.get(ow, "x")), gs, gd + Vector2(0, sdy), mod, fdep)
 			if (appearance == "b" or appearance == "bo") and kind == "building" and Farm12ViewB.DEFS.has(String(e.get("def", ""))):   # G12 farms (farm12gb)
@@ -2630,6 +2641,8 @@ func _push_ghosts(statics: Dictionary, mem: Dictionary, vr: Rect2, neutral: Colo
 		var gs: Vector2 = mv.world_to_screen(g.pos)
 		if not vr.has_point(gs):
 			continue
+		if mv.get("air13") != null and mv.air13.push_static(self, g, gs, bld_mod(true), false):   # G13 slice 5
+			continue
 		var ow := int(g.owner)
 		var appearance := "hidden" if String(g.def).begins_with("x_") else ""
 		art.resolve_static(g, _team.get(ow, neutral), String(_ck.get(ow, "x")), appearance)
@@ -2657,6 +2670,9 @@ func _draw_body() -> void:
 	for k in _sorted:
 		var i := k % IDX_MUL
 		var pi: int = _page[i]
+		if pi >= AIR13_PAGE:   # G13 slice 5: a picture of air_surface13.gd
+			mv.air13.draw_item(self, pi - AIR13_PAGE)
+			continue
 		if pi >= BatchArt.HD_BASE:
 			if pi - BatchArt.HD_BASE < hdt.size() and hdt[pi - BatchArt.HD_BASE] != null:
 				draw_texture_rect_region(hdt[pi - BatchArt.HD_BASE], Rect2(_dst[i], _dsz[i]), Rect2(_src[i] * BatchArt.HD_K, _size[i] * BatchArt.HD_K), _mod[i])

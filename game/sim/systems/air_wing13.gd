@@ -14,11 +14,18 @@ const Stock13 = preload("res://sim/systems/stock13.gd")
 const Craft13 = preload("res://sim/systems/air_craft13.gd")
 const Attack13 = preload("res://sim/systems/air_attack13.gd")
 const Lift13 = preload("res://sim/systems/air_lift13.gd")
+const Basilisk13 = preload("res://sim/systems/air_basilisk13.gd")
+const Stores13 = preload("res://sim/systems/air_stores13.gd")
+const Furies13 = preload("res://sim/systems/air_furies13.gd")
+const Seraph13 = preload("res://sim/systems/air_seraph13.gd")
+const Hospital13 = preload("res://sim/systems/air_hospital13.gd")
+const AirRaids13 = preload("res://sim/systems/air_raids13.gd")
 const Combat = preload("res://sim/systems/combat.gd")
 
 const KEY := "air_wing13"
 const NOT_VALID := "This order is not valid."
 const FLOOR_ORDERS := ["air_build", "air_unbuild", "air_keep", "air_hangar", "air_auto"]
+const LOCKED := "Its roll door is locked: buy the build-and-storage module first."
 const LEVELS := ["stowed", "ready", "alert"]
 const TURNS := ["", "service", "repair", "pit"]
 
@@ -27,6 +34,8 @@ const TURNS := ["", "service", "repair", "pit"]
 static func setup(w: SimWorld) -> void:
 	if AirTube13.on(w):
 		w.sys_state[KEY] = {"ver": 1, "crafts": {}, "floors": {}}
+		for part in [Basilisk13, Stores13, Furies13, Hospital13]:
+			part.setup(w)
 
 
 static func on(w: SimWorld) -> bool:
@@ -41,7 +50,11 @@ static func _ids(d: Dictionary) -> Array:
 
 static func crafts_of(w: SimWorld, floor_id: int) -> Array:
 	var all: Dictionary = Craft13.state(w).crafts
-	return _ids(all).filter(func(id): return int(all[id].floor) == floor_id).map(func(id): return all[id])
+	var out: Array = []
+	for id in _ids(all):   # asked all the time: a plain loop, half the price of filter and map
+		if int(all[id].floor) == floor_id:
+			out.append(all[id])
+	return out
 
 
 ## Ids of the wing's aircraft in the air, ascending (Air: enemy interceptors look for them here).
@@ -55,7 +68,7 @@ static func units_below(w: SimWorld) -> Array:
 	if not on(w):
 		return []
 	var all: Dictionary = w.sys_state[KEY].crafts
-	return _ids(all).filter(func(id): return Craft13.below(all[id])).map(func(id): return all[id].unit)
+	return _ids(all).filter(func(id): return Craft13.below(all[id])).map(func(id): return all[id].unit) + Hospital13.units(w)
 
 
 # ---------------------------------------------------------------- unlocks (AIR-10): plain research projects until slice 6
@@ -98,8 +111,9 @@ static func _new_factory(entrance: Dictionary, floor: Dictionary, type: String) 
 	var deck: Array = []
 	deck.resize(int(F.deck))
 	deck.fill(-1)
-	return {"id": int(floor.id), "bunker": int(entrance.id), "owner": int(entrance.owner), "type": type, "line": line, "queue": 0, "keep": 0, "halls": 0, "hall_t": 0, "cart": -1,
-		"repair": -1, "deck": deck, "auto": true, "near": -1, "alarm": "", "off": "", "why": ""}
+	var owed := {"owed": int(F.comes_with)} if F.has("comes_with") else {}   # aircraft that belong to the floor and are still to come
+	return owed.merged({"id": int(floor.id), "bunker": int(entrance.id), "owner": int(entrance.owner), "type": type, "line": line, "queue": 0, "keep": 0, "halls": 0, "hall_t": 0, "cart": -1,
+		"repair": -1, "deck": deck, "auto": true, "near": -1, "alarm": "", "off": "", "why": ""})
 
 
 ## A finished air floor gets its record; one that is gone takes with it what stood on it.
@@ -146,6 +160,8 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 		var f: Dictionary = w.sys_state[KEY].floors.get(id, {})
 		if not f.is_empty() and int(f.bunker) == int(entrance.id):
 			_drop_floor(w, f, killer)
+	for part in [Basilisk13, Stores13, Furies13, Hospital13]:
+		part.on_entrance_destroyed(w, entrance, killer)
 
 
 ## All hangar places in the order they are given out: the hangar, its added wings, the lower store.
@@ -243,11 +259,17 @@ static func tick(w: SimWorld) -> void:
 	var S: Dictionary = w.sys_state[KEY]
 	if w.tick % 20 == 0:
 		_sync(w)
+	Basilisk13.tick_ramps(w)
+	Stores13.tick(w)
+	Hospital13.tick(w)
 	var work := {}
+	var power := {}   # bunker -> it has power
 	for id in _ids(S.floors):
 		var f: Dictionary = S.floors[id]
 		f.off = floor_off(w, f)
-		work[id] = f.off == "" and (w.tick % 2 == 0 or U.bunker_has_power(w, w.entities[int(f.bunker)]))
+		if not power.has(f.bunker):
+			power[f.bunker] = U.bunker_has_power(w, w.entities[int(f.bunker)])
+		work[id] = f.off == "" and (w.tick % 2 == 0 or power[f.bunker])
 	for id in _ids(S.crafts):
 		if S.crafts.has(id):
 			Craft13.tick_one(w, S.crafts[id], work.get(int(S.crafts[id].floor), false))
@@ -255,12 +277,19 @@ static func tick(w: SimWorld) -> void:
 		if work[id]:
 			var f: Dictionary = S.floors[id]
 			_tick_line(w, f)
-			if (w.tick + id) % 20 < 2:   # at half pace only one of the two comes round
+			if turn(w.tick + id, 20, power[f.bunker]):
 				_tick_ready(w, f)
 				_tick_service(w, f)
-			if int(f.cart) < 0 and (w.tick + id) % 5 < 2:
+			if int(f.cart) < 0 and turn(w.tick + id, 5, power[f.bunker]):
 				_tick_cart(w, f)
 			Craft13.launch_deck(w, f)
+	Furies13.tick(w)
+	AirRaids13.tick(w)   # DEF-07: last, on what this tick has left standing
+
+
+## Once every `every` ticks. Without power only every second tick is worked: the round that falls on the other one comes a tick later.
+static func turn(n: int, every: int, power: bool) -> bool:
+	return n % every == 0 or not power and n % every == 1
 
 
 ## Why a factory floor stands still, or "".
@@ -302,6 +331,8 @@ static func _tick_line(w: SimWorld, f: Dictionary) -> void:
 		f.hall_t = int(f.hall_t) - 1
 		if int(f.hall_t) == 0:
 			f.halls = int(f.halls) + 1
+			if F.has("locked"):
+				U._floor(w.entities[int(f.bunker)], int(f.id)).room.module13 = true   # the floor view shows it from now on
 			w.emit("AirHangarBuilt", {"owners": [int(f.owner)], "building_id": int(f.bunker), "floor_id": int(f.id), "halls": int(f.halls)})
 	if int(f.keep) > 0 and w.tick % 20 == 0 and _count(w, f) < int(f.keep) and build_error(w, f, 1) == "":
 		_order(w, f, 1)
@@ -309,10 +340,14 @@ static func _tick_line(w: SimWorld, f: Dictionary) -> void:
 
 ## Readiness by itself: enemies near the portal bring the first aircraft up to Ready, close ones the very first to Alert; when it is calm they go back.
 static func _tick_ready(w: SimWorld, f: Dictionary) -> void:
+	if f.type == "air_basilisk":
+		Basilisk13.tick_floor(w, f)   # it does not wait on deck: it scrambles
+		return
+	if f.type == "air_seraph":
+		Seraph13.tick_floor(w, f)   # it goes when somebody lies wounded, not when enemies are near
+		return
 	var at := Craft13.portal_pos(w, int(f.bunker))
-	var close := INF
-	for t in Attack13.enemies(w, int(f.owner), at, float(C5.wing_rule("ready_range")), false):
-		close = minf(close, at.distance_to(t.pos))
+	var close: float = Attack13.closest(w, int(f.owner), at, float(C5.wing_rule("ready_range")))
 	if close < INF:
 		f.near = w.tick
 		f.alarm = "alert" if close <= float(C5.wing_rule("alert_range")) or f.alarm == "alert" else "ready"
@@ -407,6 +442,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return err if err != "" else _floor_order_error(w, cmd)
 	if not w.factions.has(fid) or not bool(w.factions[fid].alive):
 		return "Your side has been defeated."
+	if String(w.factions[fid].faction_def) != SimWorld.Network13.HUMAN_A:
+		return "Only Modern Human bunkers can do this."   # FCT-S5: also with aircraft from an old save or the editor
 	var why := "Select an aircraft of your air wing."
 	for id in cmd.get("craft_ids", []):
 		var c := Craft13.craft(w, int(id))
@@ -447,14 +484,21 @@ static func _floor_order_error(w: SimWorld, cmd: Dictionary) -> String:
 		"air_unbuild":
 			return "" if int(f.queue) > 0 else "Nothing is waiting: what is on the line is finished."
 		"air_keep":
+			if locked(f):
+				return LOCKED
 			return "" if int(cmd.get("keep", -1)) >= 0 and int(cmd.keep) <= places(f).size() else "Its hangar holds %d aircraft." % places(f).size()
 		"air_auto":
 			return NOT_VALID if not cmd.has("on") else "This order already stands." if bool(cmd.on) == bool(f.auto) else ""
 	if int(f.hall_t) > 0:
 		return "A hangar wing is being built already."
 	if int(f.halls) >= int(F.hangar.most):
-		return "This floor has no room for another hangar wing."
+		return "The build module stands already." if F.has("locked") else "This floor has no room for another hangar wing."
 	return Stock13.can_spend_at(w, w.entities[int(f.bunker)], F.hangar.cost)
+
+
+## AIR-06 (owner): the Seraph's build line stands in a module that is bought on its own; until then its roll door is locked.
+static func locked(f: Dictionary) -> bool:
+	return C5.factory(String(f.type)).has("locked") and int(f.halls) == 0
 
 
 static func build_error(w: SimWorld, f: Dictionary, count: int) -> String:
@@ -462,6 +506,8 @@ static func build_error(w: SimWorld, f: Dictionary, count: int) -> String:
 	var T := C5.craft(type)
 	if count < 1:
 		return NOT_VALID
+	if locked(f):
+		return LOCKED
 	var off := floor_off(w, f)
 	if off != "":
 		return off
@@ -781,7 +827,7 @@ static func page(w: SimWorld, building: int, floor_id: int, fid: int) -> Diction
 	var F := C5.factory(String(f.type))
 	return {"type": String(f.type), "craft": String(F.craft), "cost": C5.craft(String(F.craft)).cost, "line": (f.line as Array).duplicate(), "cell_ticks": int(F.cell_ticks), "queue": int(f.queue), "keep": int(f.keep),
 		"places": places(f).size(), "bays": int(F.bays), "store": int(F.store), "halls": int(f.halls), "halls_most": int(F.hangar.most), "hall_ticks": int(f.hall_t), "hall_cost": F.hangar.cost, "deck": (f.deck as Array).duplicate(),
-		"cart": int(f.cart), "repair": int(f.repair), "auto": bool(f.auto), "alarm": String(f.alarm), "off": String(f.off), "why": String(f.why), "build_error": build_error(w, f, 1),
+		"cart": int(f.cart), "repair": int(f.repair), "auto": bool(f.auto), "alarm": String(f.alarm), "off": String(f.off), "why": String(f.why), "build_error": build_error(w, f, 1), "locked": locked(f),
 		"crafts": crafts_of(w, floor_id).map(func(c): return craft_page(w, int(c.id), fid))}
 
 
@@ -822,4 +868,6 @@ static func check(w: SimWorld) -> Array[String]:
 		for who in (f.deck as Array) + [f.cart, f.repair]:
 			if int(who) >= 0 and (not S.crafts.has(int(who)) or int(S.crafts[int(who)].floor) != id):
 				errors.append("floor %d holds aircraft %d, which is not its own" % [id, who])
+	for part in [Basilisk13, Stores13, Furies13, Hospital13]:
+		errors.append_array(part.check(w))
 	return errors
