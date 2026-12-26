@@ -60,7 +60,7 @@ static func build(hud, rb: Control) -> Dictionary:
 	box.visible = false
 	box.add_theme_constant_override("separation", 6)
 	rb.add_child(box)
-	var lbl := HT.make_label("", C_FOOD, UiKit.FS_NUMBER)
+	var lbl := HT.make_label("", C_FOOD, 14)   # the top bar's row size (hud.gd BAR_FS)
 	lbl.name = "Food12Label"
 	lbl.add_theme_font_override("font", UiKit.font(true))
 	lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -83,7 +83,29 @@ static func _button(parent: Control, nm: String, text: String, tip: String) -> B
 	b.add_theme_font_size_override("font_size", 12)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	parent.add_child(b)
+	for box in ["normal", "hover", "pressed", "disabled"]:   # as low as the readouts: the bar has two rows
+		slim(b, box, "Button", 0)
 	return b
+
+
+## The HUD theme's box for this control with less room above and below its content (top bar). The theme is read from the
+## parents: a control not yet in the tree does not resolve it. duplicate() drops a MilBox's plain script variables.
+static func slim(c: Control, box: String, type: String, margin: int) -> void:
+	var n: Node = c
+	while n != null and not (n is Control and (n as Control).theme != null):
+		n = n.get_parent()
+	if n == null or not (n as Control).theme.has_stylebox(box, type):
+		return
+	var from: StyleBox = (n as Control).theme.get_stylebox(box, type)
+	var sb: StyleBox = from.duplicate()
+	for p in from.get_property_list():
+		if int(p.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			sb.set(p.name, from.get(p.name))
+	for side in [SIDE_LEFT, SIDE_RIGHT]:
+		sb.set_content_margin(side, from.get_margin(side))
+	sb.set_content_margin(SIDE_TOP, margin)
+	sb.set_content_margin(SIDE_BOTTOM, margin)
+	c.add_theme_stylebox_override(box, sb)
 
 
 static func _sell(hud, surplus: bool) -> void:

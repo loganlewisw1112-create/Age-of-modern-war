@@ -15,7 +15,7 @@ const Trips13 = preload("res://sim/systems/trips13.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
 const Switcher13 = preload("res://presentation/hud/bunker_switcher13.gd")
 
-const ROW_KEYS := ["Q", "W", "E", "R", "T", "Y", "U"]   # salvage ore fuel ammo rare metals timber food
+const ROW_KEYS := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O"]   # salvage ore fuel ammo rare metals timber food water medicine
 const STEP := 100                 # one Keep press (D14)
 const LOAD_SHOWN := 3             # Load buttons before More (D14)
 const NAMES := {"salvage": "Salvage", "ore": "Ore", "fuel": "Fuel", "ammo": "Ammo", "rare_metals": "Rare metals", "timber": "Timber", "food": "Food"}
@@ -326,11 +326,12 @@ static func _picked_buttons(hud, w: SimWorld, e: Dictionary, key: String) -> voi
 	var keep := int(order.get("amount", 0))
 	var src = source_of(hud, w, e, key)
 	var words := key_words(key)
-	var up := keep + STEP
+	var step := 10 if key == "medicine" else STEP   # G13 civil13: a medicine store holds under 100
+	var up := keep + step
 	var again := func(): hud._card_sig = "?"
-	_btn(hud, "Keep +%d" % STEP, ".", "PERIOD", "Keep %d %s here." % [up, words], again, _keep_cmd(w, hud, e, key, up, src))
-	var down := maxi(0, keep - STEP)
-	_btn(hud, "Keep -%d" % STEP, ",", "COMMA", "Keep %d %s here." % [down, words], again, _keep_cmd(w, hud, e, key, down, src),
+	_btn(hud, "Keep +%d" % step, ".", "PERIOD", "Keep %d %s here." % [up, words], again, _keep_cmd(w, hud, e, key, up, src))
+	var down := maxi(0, keep - step)
+	_btn(hud, "Keep -%d" % step, ",", "COMMA", "Keep %d %s here." % [down, words], again, _keep_cmd(w, hud, e, key, down, src),
 		"" if keep > 0 else "There is no keep level to lower.")
 	var choices := source_choices(w, e)
 	var next = _next_of(choices, src)

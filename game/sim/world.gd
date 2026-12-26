@@ -18,6 +18,12 @@ const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const UnderstrikeFloor11 = preload("res://sim/systems/understrike_floor11.gd")   # G11.1 floor map
 const UnderstrikeWorks11 = preload("res://sim/systems/understrike_works11.gd")   # G11.1 corridors, wings, stairways
 const Network13 = preload("res://sim/systems/network13.gd")   # G13 bunker network (off unless cfg.network13)
+const Power13 = preload("res://sim/systems/power13.gd")   # G13 slice 3 bunker grid (off unless cfg.civil13)
+const People13 = preload("res://sim/systems/people13.gd")   # G13 slice 3 residents (off unless cfg.civil13)
+const Life13 = preload("res://sim/systems/life13.gd")   # G13 slice 3 supplies, housing and morale
+const Gov13 = preload("res://sim/systems/gov13.gd")   # G13 slice 3 policies
+const Evac13 = preload("res://sim/systems/evac13.gd")
+const Supply13 = preload("res://sim/systems/supply13.gd")   # G13 slice 3 shortage alerts, isolation run
 const Stock13 = preload("res://sim/systems/stock13.gd")   # G13 located stock (slice 2, s2-contracts D4-D5)
 const Freight13 = preload("res://sim/systems/freight13.gd")   # G13 standing orders and shipments (slice 2)
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")   # G13 full floors (slice 2)
@@ -237,6 +243,8 @@ const COMMANDS := {
 	"network13_load_vehicle": Network13, "network13_unload_vehicle": Network13, "network13_set_home": Network13,   # G13 slice 2 carriers
 	"network13_upgrade_floor": Network13, "network13_cancel_upgrade": Network13, "network13_clear_module": Network13,   # G13 slice 2 full floors
 	"network13_fill_work": Network13, "network13_floor_switch": Network13,
+	"civil13_set": Life13, "civil13_job": Life13,   # G13 slice 3
+	"gov13_set": Gov13, "evac13_start": Evac13, "evac13_stop": Evac13,   # G13 slice 3 POP-03, POP-05
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -533,13 +541,19 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s3", "practice13_s3_cut", "civil13"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
+	if bool(c.get("civil13", false)) and not bool(c.get("network13", false)):
+		return "civil13 needs network13."
 	if bool(c.get("practice13", false)) and not bool(c.get("network13", false)):
 		return "practice13 needs network13."
 	if bool(c.get("practice13_s2", false)) and not bool(c.get("practice13", false)):
 		return "practice13_s2 needs practice13."
+	if bool(c.get("practice13_s3", false)) and not (bool(c.get("practice13", false)) and bool(c.get("civil13", false))):
+		return "practice13_s3 needs practice13 and civil13."
+	if bool(c.get("practice13_s3_cut", false)) and not bool(c.get("practice13_s3", false)):
+		return "practice13_s3_cut needs practice13_s3."
 	if MatchWorld12.validate(c) != "":   # G12 close-out: languages, ecology
 		return MatchWorld12.validate(c)
 	if c.has("doctrine") and Doctrine12.validate(c.doctrine) != "":   # G12: doctrine per side
@@ -642,6 +656,9 @@ static func new_match(c: Dictionary) -> SimWorld:
 	Depth12.setup(w)   # G12 soldier depth: state only when cfg.depth, so other matches hash as before
 	MatchWorld12.setup(w)   # G12 close-out: state only when cfg.languages / cfg.ecology
 	Network13.setup(w)   # G13 bunker network: state only when cfg.network13
+	Power13.setup(w)   # G13 slice 3: state only when cfg.civil13
+	People13.setup(w)
+	Life13.setup(w)
 	for r in w.map.resources:
 		w.spawn_resource(String(r.res), int(r.amount), Vector2(r.cell) + Vector2(0.5, 0.5))
 	for fid in w.factions:
@@ -655,6 +672,8 @@ static func new_match(c: Dictionary) -> SimWorld:
 	Scenario12.setup(w)   # G12 scenario: its extra forces and objective state, only when cfg.scenario
 	if w.sys_state.has("network13") and bool(w.cfg.get("practice13", false)):
 		Network13.setup_practice(w)   # G13 practice bunkers, in the match config so a recorded match replays
+		if bool(w.cfg.get("practice13_s3", false)):
+			Life13.setup_practice(w)   # G13 slice 3: one of them civilian
 	w._spawn_bridge()
 	Movement.rebuild_nav(w)
 	Fog.init_faction_fog(w)
@@ -694,6 +713,9 @@ func step() -> void:
 	events = []
 	_stepping = true
 	_apply_due_commands()
+	if sys_state.has("power13"):
+		Power13.tick(self)   # G13 slice 3: bunker grids first (cuts are read this tick), then residents
+		People13.tick(self)
 	Understrike11.tick(self)
 	UnderstrikeFloor11.tick(self)   # G11.1: positions, orders, raiders, rear stairways, lift transfers
 	if sys_state.has("network13"):
@@ -889,6 +911,8 @@ func spend(fid: int, cost: Dictionary, cause: String) -> bool:
 		if amt != 0:
 			delta[k] = -amt
 	_apply_delta(fid, delta, cause)
+	if sys_state.has("life13"):
+		Life13.spent(self, fid, cost)   # G13 civil13: lost water / medicine leave their books
 	if factions[fid].has("unlimited"):
 		_unlimited_fill(fid)
 	return true

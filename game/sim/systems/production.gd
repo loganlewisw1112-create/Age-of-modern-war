@@ -33,8 +33,13 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				var borer := _workshop_recipe(recipe)
 				if Content13.is_carrier_recipe(recipe) and not Content13.unlocks(w, b.def).has(recipe):
 					return "Unknown production item '%s'." % recipe   # G13 off: the carrier is not on offer
+				var cut13 := SimWorld.Power13.why(b, "workshop" if borer else "barracks") if w.sys_state.has("power13") else ""
+				if cut13 != "" and SimWorld.Power13.is_cut(b, "workshop" if borer else "barracks"):
+					return cut13
 				if borer and not SimWorld.Understrike11.room_online(b, "workshop"):
 					return "Build a Vehicle Workshop first."
+				if not borer and SimWorld.Gov13.civilian(w, b):
+					return SimWorld.Gov13.C3.CIVILIAN_REFUSAL   # G13 POP-03
 				if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
 					return "Build a Barracks module in this bunker first."
 			var item := String(cmd.get("item", ""))
@@ -152,10 +157,14 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 	var f: Dictionary = w.factions[fid]
 	var head: Dictionary = b.queue[0]
 	var p := Content.production(head.item)
+	if w.sys_state.has("power13") and b.def == SimWorld.Understrike11.ENTRANCE and SimWorld.Power13.is_cut(b, "workshop" if _workshop_recipe(String(head.item)) else "barracks"):
+		return "GRID_CUT"   # G13 civil13
 	if b.def == SimWorld.Understrike11.ENTRANCE:
 		var borer := _workshop_recipe(String(head.item))
 		if borer and SimWorld.Understrike11.borer_workshop(b, SimWorld.Understrike11.recipe_bays(String(head.item))).is_empty():
 			return "NO_WORKSHOP_BAY"
+		if not borer and SimWorld.Gov13.civilian(w, b):
+			return "CIVILIAN"   # G13 POP-03
 		if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
 			return "BARRACKS_OFFLINE"
 	if SimWorld.CoalitionDark10.blackout_power_cut(w, int(b.id)):

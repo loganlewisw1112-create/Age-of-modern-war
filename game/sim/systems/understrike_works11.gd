@@ -59,7 +59,7 @@ const TEMPLATES := {
 
 ## G13 (A1): a wing template by id, G12's own table first, then G13's (Content13). Every template read goes through it.
 static func template_def(id: String) -> Dictionary:
-	return TEMPLATES.get(id, Content13.template(id))
+	return TEMPLATES.get(id, SimWorld.Life13.C3.WINGS.get(id, Content13.template(id)))
 
 
 # ---------------------------------------------------------------- geometry
@@ -406,6 +406,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		var side_error := _g13_side_error(w, fid)   # G13 (C5 refusals 2-3): G12 templates keep their checks unchanged
 		if side_error != "":
 			return side_error
+	if SimWorld.Life13.C3.WINGS.has(String(cmd.get("template", ""))) and not SimWorld.Life13.may_build(w, fid):
+		return "Choose a wing."   # G13 civil13: the clinic is Human A's, in civilian matches
 	var entrance: Dictionary = w.entities.get(int(cmd.get("building_id", -1)), {})
 	if entrance.get("def") != U.ENTRANCE or int(entrance.get("owner", -1)) != fid:
 		return "Select a bunker entrance you control."

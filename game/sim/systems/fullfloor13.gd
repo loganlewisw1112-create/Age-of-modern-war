@@ -272,6 +272,7 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 			var price: Dictionary = U.ROOMS.get(String(room.type), {}).get("cost", {})
 			if room.has("full13"):
 				price = _add(price, FloorTypes13.TYPES[String(room.full13)].cost)
+			price = U.room_def(String(room.type)).get("cost", price) if SimWorld.Life13.C3.FLOORS.has(String(room.type)) else price   # G13 civil13
 			floor.erase("room")
 			_overflow_up(w, entrance)
 			var refund := _half(price)
