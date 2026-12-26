@@ -2799,7 +2799,7 @@ func _push_strips(sn: Dictionary, vr: Rect2, pf: int, mem: Dictionary, statics: 
 			var st = statics.get(bid)
 			if st == null or (not mv.entity_visible(st) and not mem.has(bid)):
 				continue
-		var sig := "%d|%d" % [int(af.get("facing_i", 0)), (af.strips as Array).size()]
+		var sig := "%d|%d|%d" % [int(af.get("facing_i", 0)), (af.strips as Array).size(), int(ViewUtil.view_facing)]   # screen places: new after a camera turn
 		for s in af.strips:
 			sig += "|%d%d" % [1 if bool(s.open) else 0, 1 if float(s.crater_t) < rep_s * 0.5 else 0]
 		var c = _strip_cache.get(bid)

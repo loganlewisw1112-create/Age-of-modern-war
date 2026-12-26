@@ -48,7 +48,7 @@
    "ground_m": 2.76, "cruise_m": 8.0, "swing_m": 3.2,
    "bay": {"missiles": 12, "salvo": 4, "gap_ticks": 6, "move_ticks": 24, "reload_ticks": 400},
    "smoke": {"charges": 3, "reload_ticks": 600, "radius": 3.0, "secs": 12},
-   "fuel": {"per_second": 1.0, "loaded_mult": 1.5, "home_frac": 0.2, "reserve_frac": 0.05},
+   "fuel": {"per_second": 1.0, "loaded_mult": 1.5, "home_frac": 0.2, "again_frac": 0.1, "reserve_frac": 0.05},
    "pad_service": {"roll_ticks": 160, "every_ticks": 20, "hp": 40, "fuel": 15, "reach": 1.0, "tries": 20, "crew_ticks": 600, "crew_cost": {"credits": 150, "salvage": 60}, "against": "repair (hp_per_second 25, the same salvage), a_ugv_l_picket's price for a robot"},
    "service": {"every_ticks": 20, "fuel": 15, "ammo": 2, "missile_every": 3, "missile_ammo": 5},
    "damage": {"light": 0.7, "damaged": 0.45, "critical": 0.2},

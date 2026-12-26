@@ -185,6 +185,7 @@ const Patron10 = preload("res://sim/systems/patron10.gd")
 const WeldShop10 = preload("res://sim/systems/weld_shop10.gd")
 const CoalitionDark10 = preload("res://sim/systems/coalition_dark10.gd")
 const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
+const Back13 = preload("res://sim/systems/back13.gd")  # G13: a unit that comes back to the map is listed again
 const G3bData = preload("res://presentation/hud/g3b_data.gd")  # playable_stages_for (NEED 183)
 
 ## Systems run in this exact order every tick, after due commands are applied.

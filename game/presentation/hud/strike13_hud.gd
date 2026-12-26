@@ -385,12 +385,13 @@ static func on_event(hud, w, pf: int, ev: Dictionary) -> bool:
 		return true
 	var e = w.entities.get(int(ev.get("id", -1)))
 	var at = Vector2(e.pos) if e != null else null
-	var who := "Anvil %d" % (int(e.anvil13.k) + 1) if e != null and e.has("anvil13") else "Anvil"
+	var who := "Anvil %d" % (int(e.anvil13.k) + 1) if e != null and e.has("anvil13") else "Anvil" if e == null else String(Content.unit(e.def).name)
 	match type:
 		"AnvilDelivered":
 			hud._push_alert("%s stands on its pad." % who, HT.GREEN, at)
 		"AnvilLowFuel":
-			hud._push_alert("%s is low on fuel and flies home." % who, HT.YELLOW, at)
+			var how: String = "flies home" if String(ev.get("to", "home")) == "home" else "lands on open ground: send a fuel robot or a supply truck"
+			hud._push_alert("%s is low on fuel%s and %s." % [who, ", sets its load down" if bool(ev.get("load", false)) else "", how], HT.YELLOW, at)
 		"AnvilOrderFailed":
 			hud._push_alert("%s: %s" % [who, String(ev.reason)], HT.YELLOW, at)
 		"AnvilRepaired":

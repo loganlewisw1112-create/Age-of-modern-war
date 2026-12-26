@@ -472,6 +472,8 @@ static func _break_off(w: SimWorld, e: Dictionary, a: Dictionary) -> void:
 			var k := 1.0 - float(a.t) / maxf(1.0, float(a.n))
 			_phase(a, "up", int(rule().up_ticks))
 			a.t = maxi(1, int(float(a.n) * k))
+		"clamp":
+			_phase(a, "up", int(rule().up_ticks))
 
 
 static func _take_off(w: SimWorld, e: Dictionary, a: Dictionary) -> void:
@@ -496,28 +498,48 @@ static func _fuel(w: SimWorld, e: Dictionary, a: Dictionary) -> bool:
 		return false
 	if a.ph != "air":
 		return true
-	if float(e.fuel) <= full * float(r.reserve_frac):   # down on the nearest open ground, the load first
-		if String(a.get("low", "")) != "out" and (w.tick + int(e.id)) % RETRY == 0:
+	var reserve := full * float(r.reserve_frac)
+	var again := full * float(r.again_frac)
+	if float(e.fuel) > full * float(r.home_frac) or (float(e.fuel) > reserve and String(a.get("low", "")) == "out"):
+		a.erase("low")   # refuelled, by whatever it was: the next empty tank is a first one again
+	if float(e.fuel) <= reserve:   # down on the nearest open ground, the load first
+		if (w.tick + int(e.id)) % RETRY == 0 and not _coming_down(w, e, a):
 			var at = _open_ground(w, e)
 			if at != null:
 				a.low = "out"
 				_end_job(w, e, a)
-				var j := {"t": "land", "at": [at.x, at.y]}
+				var j := {"t": "land", "at": [at.x, at.y], "em": 1}
 				var u = load_of(e)
-				a.job = j if u == null else {"t": "drop", "u": int(u.id), "at": [at.x, at.y], "then": {"t": "home"} if home_row(w, e) != null and _in_reach(w, e) else {"t": "land", "at": [at.x, at.y + 3.0]}}
+				var home := u != null and home_row(w, e) != null and _in_reach(w, e)
+				a.job = j if u == null else {"t": "drop", "u": int(u.id), "at": [at.x, at.y], "em": 1, "then": {"t": "home"} if home else {"t": "land", "at": [at.x, at.y + 3.0]}}
 				_go(w, e, a)
-				w.emit("AnvilLowFuel", {"id": int(e.id), "owner": int(e.owner)})
-	elif float(e.fuel) <= full * float(r.home_frac) and not a.has("low") and not a.has("job") and load_of(e) == null and home_row(w, e) != null:
-		a.low = "home"
+				w.emit("AnvilLowFuel", {"id": int(e.id), "owner": int(e.owner), "to": "home" if home else "ground", "load": u != null})
+	elif float(e.fuel) <= full * float(r.home_frac) and not a.has("job") and load_of(e) == null and home_row(w, e) != null \
+			and (not a.has("low") or (a.low == "home" and float(e.fuel) <= again)):   # called off by the player: once more at half of that
+		a.low = "home" if float(e.fuel) > again else "again"
 		a.job = {"t": "home"}
 		_go(w, e, a)
-		w.emit("AnvilLowFuel", {"id": int(e.id), "owner": int(e.owner)})
+		w.emit("AnvilLowFuel", {"id": int(e.id), "owner": int(e.owner), "to": "home", "load": false})
 	return true
 
 
+## With its last fuel: already on the way down, or (once it has landed empty) on an order that ends within reach. Anything else
+## would end in a crash.
+static func _coming_down(w: SimWorld, e: Dictionary, a: Dictionary) -> bool:
+	if a.has("job"):
+		if a.job.has("em"):
+			return true
+		var goal = _goal(w, e, a.job)
+		return a.job.t in ["home", "land"] and goal != null and _reaches(e, goal)
+	return a.get("low", "") == "out" and e.order.type == "move" and _reaches(e, e.order.target)
+
+
 static func _in_reach(w: SimWorld, e: Dictionary) -> bool:
-	var d: float = Vector2(e.pos).distance_to(pad_pos(home_row(w, e), int(e[KEY].k)))
-	return d / float(Content.unit(e.def).speed) * float(rule().fuel.per_second) * 1.3 + 8.0 < float(e.fuel)
+	return _reaches(e, pad_pos(home_row(w, e), int(e[KEY].k)))
+
+
+static func _reaches(e: Dictionary, goal: Vector2) -> bool:
+	return Vector2(e.pos).distance_to(goal) / float(Content.unit(e.def).speed) * float(rule().fuel.per_second) * 1.3 + 8.0 < float(e.fuel)
 
 
 # ---------------------------------------------------------------- the job in the air
@@ -1003,6 +1025,9 @@ static func _ship_reason(w: SimWorld, cmd: Dictionary) -> String:
 		return R_STORM
 	match String(cmd.type):
 		"anvil_carry":
+			var held = _holder(list, int(cmd.get("target_id", -1)))
+			if held != null and (cmd.has("target") or cmd.has("building_id")):
+				return _place_reason(w, cmd, held, load_of(held))   # hooked up since the click: the place still counts
 			var u = w.entities.get(int(cmd.get("target_id", -1)))
 			var e = _carrier_for(list, u)
 			var why := lift_reason(w, int(cmd.issuer), u, int(list[0].id if e == null else e.id))
@@ -1037,13 +1062,30 @@ static func _ship_reason(w: SimWorld, cmd: Dictionary) -> String:
 	return "Unknown Anvil order."
 
 
-## The empty ship nearest to the vehicle.
+## The ship that is already on its way to the vehicle, else the empty one nearest to it.
 static func _carrier_for(list: Array, u):
 	var best = null
+	for e in list:
+		if u != null and _picks(e, int(u.id)):
+			return e
 	for e in list:
 		if load_of(e) == null and u != null and (best == null or Vector2(e.pos).distance_squared_to(u.pos) < Vector2(best.pos).distance_squared_to(u.pos)):
 			best = e
 	return best
+
+
+static func _picks(e: Dictionary, uid: int) -> bool:
+	var j: Dictionary = e[KEY].get("job", {})
+	return j.get("t", "") == "pick" and int(j.u) == uid
+
+
+## The ship that has unit uid on its hook, or null.
+static func _holder(list: Array, uid: int):
+	for e in list:
+		var u = load_of(e)
+		if u != null and int(u.id) == uid:
+			return e
+	return null
 
 
 static func _place_reason(w: SimWorld, cmd: Dictionary, e: Dictionary, u: Dictionary) -> String:
@@ -1076,10 +1118,12 @@ static func _drop_job(w: SimWorld, cmd: Dictionary, u: Dictionary) -> Dictionary
 ## Gives the ship a job, from whatever it is doing.
 static func _start(w: SimWorld, e: Dictionary, job: Dictionary) -> void:
 	var a: Dictionary = e[KEY]
-	if a.ph == "open" or a.ph == "clamp":   # almost done: finish, then the new job
+	if a.ph == "open":   # almost done: finish, then the new job
 		a.job.then = job
 		return
 	a.erase("nx")
+	if a.ph == "clamp":   # for something else: the vehicle is not on the hook yet, it stays
+		_end_job(w, e, a)
 	if a.has("job") and int(a.job.get("u", -1)) != int(job.get("u", -2)):
 		_end_job(w, e, a)
 	a.erase("msg")
@@ -1098,14 +1142,24 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var list := _ships(w, cmd)
 	match String(cmd.type):
 		"anvil_carry":
+			var held = _holder(list, int(cmd.target_id))
+			if held != null:
+				_start(w, held, _drop_job(w, cmd, load_of(held)))
+				return
 			var u: Dictionary = w.entities[int(cmd.target_id)]
 			var j := {"t": "pick", "u": int(u.id)}
 			var e: Dictionary = _carrier_for(list, u)
-			if e[KEY].has("job"):
-				_end_job(w, e, e[KEY])
+			var a: Dictionary = e[KEY]
+			var there: bool = a.ph in ["over", "clamp"] and _picks(e, int(u.id))
+			if a.has("job"):
+				_end_job(w, e, a)
 			if cmd.has("target") or cmd.has("building_id"):
 				j.then = _drop_job(w, cmd, u)
-			_start(w, e, j)
+			if there:   # over it or chaining it up: it goes on, only the place is new
+				a.erase("nx")
+				a.job = j
+			else:
+				_start(w, e, j)
 		"anvil_drop":
 			for e in list:
 				if load_of(e) != null:

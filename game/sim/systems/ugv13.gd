@@ -318,6 +318,7 @@ static func _look(w: SimWorld, st: Dictionary) -> void:
 			_add_source(src, int(e.owner), e.pos, float(radii[e.def][0]), Rect2i(w.cell_of(e.pos), Vector2i.ONE))
 	st.ids = ids
 	st.sw = 0
+	_rehome_held(w, works)
 	if ids.is_empty():
 		return
 	for n in st.nodes:
@@ -338,6 +339,17 @@ static func _look(w: SimWorld, st: Dictionary) -> void:
 			_ew_pod(w, e, jamable, float(ugv(e.def).ew_pod))
 	Tech13.mesh(w, ids, tall)
 	_swarm(w, st, ids)
+
+
+## Drones away from the map whose Works is gone belong to the nearest other one, as those on the map do: its fleet targets count them.
+static func _rehome_held(w: SimWorld, works: Array) -> void:
+	var sides := {}
+	for b in works:
+		sides[int(b.owner)] = true
+	for fid in _sorted(sides):
+		for e in held(w, fid):
+			if not _home_ok(w, e, int(_rec(w, e).home)):
+				e[KEY].home = _nearest(works, e)
 
 
 static func _add_source(src: Dictionary, fid: int, pos: Vector2, r: float, own: Rect2i) -> void:
@@ -884,44 +896,72 @@ static func _pop_free(w: SimWorld, st: Dictionary, fid: int, item: String) -> bo
 
 
 ## The drone furthest below its target (lowest share of it; ties in menu order), "" when the fleet is complete.
-static func _short_of(w: SimWorld, st: Dictionary, b: Dictionary, row: Dictionary) -> String:
+static func _short_of(w: SimWorld, _st: Dictionary, b: Dictionary, row: Dictionary) -> String:
 	var best := ""
 	var best_have := 0
+	var all = null
 	for item in items():
 		var want := int(row.tgt.get(item, 0))
 		if want <= 0:
 			continue
-		var have := fleet_count(w, st, b, row, item)
+		if all == null:
+			all = fleet(w, b, row)   # one look at the side's units for all kinds
+		var have := int(all.get(item, 0))
 		if have < want and (best == "" or have * int(row.tgt[best]) < best_have * want):
 			best = item
 			best_have = have
 	return best
 
 
-## Drones of `item` that belong to this Works: alive, riding in a carrier or parked in a bunker, on a line or in the hand queue.
-static func fleet_count(w: SimWorld, st: Dictionary, b: Dictionary, row: Dictionary, item: String) -> int:
-	var n := 0
-	for id in st.ids:
-		n += _counts(w.entities.get(id), item, int(b.id))
-	for l in row.ln:
-		n += int(l.get("item", "") == item)
-	for q in row.q:
-		n += int(q.item == item)
-	if n < int(row.tgt.get(item, 0)):
-		for x in Bay13.all_stored(w):
-			n += _counts(x, item, int(b.id))
-		for e in w.units_of(int(b.owner)):
-			for x in e.get("cargo", []):
-				n += _counts(x, item, int(b.id))
-		for h in w.buildings_of(int(b.owner), SimWorld.Understrike11.ENTRANCE):
-			for fl in h.get("understrike_floors", []):
-				for x in fl.get("vehicles", []):
-					n += _counts(x, item, int(b.id))
-	return n
+## The drones of this Works, kind -> number: on the map, away from it (held), on a line or in the hand queue. The map is asked, not
+## st.ids: a drone that came back a moment ago is in st.ids only from the next look on.
+static func fleet(w: SimWorld, b: Dictionary, row: Dictionary) -> Dictionary:
+	var out := {}
+	for list in [w.units_of(int(b.owner)), held(w, int(b.owner))]:
+		for e in list:
+			if e.has(KEY) and int(e[KEY].home) == int(b.id):
+				out[e.def] = int(out.get(e.def, 0)) + 1
+	for l in row.ln + row.q:
+		if l.has("item"):
+			out[l.item] = int(out.get(l.item, 0)) + 1
+	return out
 
 
-static func _counts(e, item: String, bid: int) -> int:
-	return int(e != null and e.def == item and e.has(KEY) and int(e[KEY].home) == bid)
+static func fleet_count(w: SimWorld, _st: Dictionary, b: Dictionary, row: Dictionary, item: String) -> int:
+	return int(fleet(w, b, row).get(item, 0))
+
+
+## Every drone of side fid that is alive but not on the map: in the UGV Bay and its tunnel, in a carrier or on the Anvil's hook, on a
+## bunker's floors, on its lift, on a trip through a link, and in a vehicle at one of these places.
+static func held(w: SimWorld, fid: int) -> Array:
+	var out: Array = Bay13.all_stored(w).filter(func(e): return int(e.owner) == fid)
+	for e in w.units_of(fid):
+		_aboard(e, out)
+	var parked := []
+	for h in w.buildings_of(fid, SimWorld.Understrike11.ENTRANCE):
+		for fl in h.get("understrike_floors", []):
+			parked.append_array(fl.get("vehicles", []))
+		parked.append_array(h.get("understrike_lift", {}).get("units", []))
+	var trips: Dictionary = w.sys_state.get("network13", {}).get("trips", {})
+	for tid in _sorted(trips):
+		if not trips[tid].get("unit", {}).is_empty() and int(trips[tid].unit.owner) == fid:
+			parked.append(trips[tid].unit)
+	for e in parked:
+		if is_drone(e.def):
+			out.append(e)
+		_aboard(e, out)
+	return out
+
+
+## The drones in vehicle e, also those in a vehicle in it. A bunker carrier's cargo is {vehicle: ...}, every other cargo is a list.
+static func _aboard(e: Dictionary, out: Array) -> void:
+	var c = e.get("cargo", [])
+	if c is Dictionary:
+		c = [] if c.get("vehicle", {}).is_empty() else [c.vehicle]
+	for x in c:
+		if is_drone(x.def):
+			out.append(x)
+		_aboard(x, out)
 
 
 static func _roll_out(w: SimWorld, st: Dictionary, b: Dictionary, line: int, item: String) -> void:

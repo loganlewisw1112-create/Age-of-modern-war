@@ -127,9 +127,17 @@ static func _works_card(hud, w, bid: int) -> void:
 	_level_button(hud, w, bid, Ugv13.WORKS)
 
 
+static var _fleet := [0, -1, -1, {}]   # match, tick, Works, its drones by kind: nine buttons ask at once
+
+
 static func _count(v, bid: int, item: String) -> int:
 	var row := _row(v, bid)
-	return Ugv13.fleet_count(v, v.sys_state["ugv13"], v.entities[bid], row, item) if not row.is_empty() and v.entities.has(bid) else 0
+	if row.is_empty() or not v.entities.has(bid):
+		return 0
+	var key := [v.get_instance_id(), int(v.tick), bid]
+	if _fleet.slice(0, 3) != key:
+		_fleet = key + [Ugv13.fleet(v, v.entities[bid], row)]
+	return int(_fleet[3].get(item, 0))
 
 
 static func _item_live(hud, v, bid: int, item: String) -> Dictionary:
