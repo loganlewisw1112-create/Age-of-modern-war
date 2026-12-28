@@ -125,6 +125,8 @@ static func _validate_research(w: SimWorld, fid: int, f: Dictionary, cmd: Dictio
 		return "%s is not available to your faction." % nm
 	if (r.done as Array).has(id):
 		return "%s is already researched." % nm
+	if w.sys_state.has("lab13") and SimWorld.Lab13.running(w, fid, id):   # G13 slice 6
+		return "%s is already being researched in a bunker lab." % nm
 	if String(r.active) != "":
 		return "Already researching %s." % PData.project_name(String(r.active), String(f.faction_def))
 	var why := PData.unavailable_reason(w, fid, p)  # stage_min, stage_max, requires_research (G6 chains)

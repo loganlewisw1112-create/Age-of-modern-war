@@ -21,6 +21,7 @@ const INTAKE_TICKS := 20        # surface intake step (PROPOSED, Q5)
 const INTAKE_STEP := 10         # units a step: 10 a second (PROPOSED, Q5)
 const LOOT_CAP := 40            # G12 raid loot cap per key (understrike11.gd storage loot block)
 const SALVAGE_PER_DEPTH := 12   # G12 excavation recovery with a Storage online (understrike11.gd excavation)
+const CAGED := ["rare_metals", "exotics"]   # what the secure cage of a full Storage holds (exotics: slice 6)
 const CAGE_HOLD_TICKS := 600    # a full Storage's secure cage holds this long against raiders on the floor (Q12, PROPOSED)
 const CARRIER := "a_g13_carrier"   # = Freight13.CARRIER; its carrier13 data holds the load times (Q7)
 
@@ -53,11 +54,14 @@ static func keys_of(w: SimWorld, fid: int) -> Array:
 		out.erase("food")
 	if w.sys_state.has("life13") and _human_a(w, fid):
 		out.append_array(CIVIL_KEYS)
+	if w.sys_state.has("refine13") and _human_a(w, fid):
+		out.append_array(SimWorld.Refine13.KEYS)   # slice 6: quartz and exotics, side books in refine13
 	return out
 
 
 static func all_keys(w: SimWorld) -> Array:
-	return KEYS + CIVIL_KEYS if w.sys_state.has("life13") else KEYS
+	var out: Array = KEYS + CIVIL_KEYS if w.sys_state.has("life13") else KEYS
+	return out + SimWorld.Refine13.KEYS if w.sys_state.has("refine13") else out
 
 
 static func ledger(w: SimWorld, fid: int, key: String) -> int:
@@ -65,6 +69,8 @@ static func ledger(w: SimWorld, fid: int, key: String) -> int:
 		return Food12.stock(w, fid)
 	if CIVIL_KEYS.has(key):
 		return SimWorld.Life13.ledger(w, fid, key)
+	if SimWorld.Refine13.KEYS.has(key):
+		return SimWorld.Refine13.ledger(w, fid, key)
 	if not w.factions.has(fid):
 		return 0
 	return int(w.factions[fid].stock.get(key, 0))
@@ -196,7 +202,8 @@ static func can_spend_at(w: SimWorld, entrance: Dictionary, cost: Dictionary) ->
 		var pool := maxi(0, surface_pool(w, fid, key))
 		if need > here + pool and need <= ledger(w, fid, key):
 			return "Not enough %s in %s (%d here, %d on the surface)." % [words, String(rec.name), here, pool]
-	return w.can_afford(fid, cost)
+	var why := SimWorld.Refine13.can_pay(w, entrance, cost) if w.sys_state.has("refine13") else ""   # slice 6: quartz and exotics, from this bunker's own stock
+	return why if why != "" else w.can_afford(fid, cost)
 
 
 ## Pays a bunker-local cost: the whole cost leaves the ledger once (w.spend), and this bunker's stock is lowered by the
@@ -211,8 +218,10 @@ static func spend_at(w: SimWorld, entrance: Dictionary, cost: Dictionary, cause:
 	for key in KEYS:
 		if key != "food":
 			local[key] = mini(int(cost.get(key, 0)), _amt(rec, "stock", key))
-	if not w.spend(int(entrance.owner), cost, cause):
+	if not w.spend(int(entrance.owner), SimWorld.Refine13.without(cost), cause):
 		return false
+	if w.sys_state.has("refine13"):
+		SimWorld.Refine13.pay(w, entrance, cost)   # slice 6: its quartz and exotics are used, not lost
 	for key in KEYS:
 		if local.has(key) and int(local[key]) > 0:
 			_add(rec, "stock", key, -int(local[key]))
@@ -355,7 +364,7 @@ static func loot(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
 		return
 	var cage := String(room.get("full13", "")) == "storage"
 	for key in keys_of(w, owner):
-		if cage and key == "rare_metals":
+		if cage and CAGED.has(key):
 			continue
 		_loot_key(w, entrance, rec, raider, key)
 	if cage:
@@ -374,7 +383,9 @@ static func cage_tick(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> v
 	floor.erase("cage13")
 	var rec := _rec(w, entrance)
 	if not rec.is_empty() and int(rec.owner) == int(entrance.owner) and w.factions.has(int(cage.by)):
-		_loot_key(w, entrance, rec, int(cage.by), "rare_metals")
+		for key in CAGED:
+			if key != "exotics" or w.sys_state.has("refine13"):
+				_loot_key(w, entrance, rec, int(cage.by), key)
 
 
 ## One key of a raid: up to LOOT_CAP leaves the owner's ledger and this bunker's stock in the same tick (salvage tops up from

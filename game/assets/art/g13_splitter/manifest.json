@@ -1,0 +1,505 @@
+{
+  "ad_pass": false,
+  "approved": false,
+  "buildings": {},
+  "group": "g13_splitter",
+  "icons": {
+    "a_g13_splitter": "icons/a_g13_splitter.png"
+  },
+  "infantry": {},
+  "status": "ART DIRECTOR PASS PENDING - OWNER REVIEW PENDING",
+  "tile": [
+    64,
+    32
+  ],
+  "vehicles": {
+    "a_g13_splitter": {
+      "anim12_unarmed": true,
+      "anim61": {
+        "damaged": "damaged_light",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "tracked"
+          ],
+          "ride": {
+            "bounces_per_cycle": 2,
+            "heave_m": 0.025
+          },
+          "roll": {
+            "note": "pads of the tracks move with the way",
+            "pad_m": 0.5
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 4.0,
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "v": 1
+      },
+      "clips": {
+        "damaged_heavy": {
+          "frames": [
+            "damaged_heavy"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "damaged_light": {
+          "frames": [
+            "damaged_light"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "flow_crystal_body": {
+          "frames": [
+            "flow_crystal_body_0",
+            "flow_crystal_body_1",
+            "flow_crystal_body_2",
+            "flow_crystal_body_3",
+            "flow_crystal_body_4",
+            "flow_crystal_body_5",
+            "flow_crystal_body_6",
+            "flow_crystal_body_7",
+            "flow_crystal_body_8",
+            "flow_crystal_body_9",
+            "flow_crystal_body_10",
+            "flow_crystal_body_11",
+            "flow_crystal_body_12",
+            "flow_crystal_body_13",
+            "flow_crystal_body_14",
+            "flow_crystal_body_15",
+            "flow_crystal_body_16",
+            "flow_crystal_body_17",
+            "flow_crystal_body_18",
+            "flow_crystal_body_19",
+            "flow_crystal_body_20",
+            "flow_crystal_body_21",
+            "flow_crystal_body_22",
+            "flow_crystal_body_23"
+          ],
+          "hz": 8.0,
+          "loop": true,
+          "note": "layer over work, same frame",
+          "sheet": "flow"
+        },
+        "flow_ore_body": {
+          "frames": [
+            "flow_ore_body_0",
+            "flow_ore_body_1",
+            "flow_ore_body_2",
+            "flow_ore_body_3",
+            "flow_ore_body_4",
+            "flow_ore_body_5",
+            "flow_ore_body_6",
+            "flow_ore_body_7",
+            "flow_ore_body_8",
+            "flow_ore_body_9",
+            "flow_ore_body_10",
+            "flow_ore_body_11",
+            "flow_ore_body_12",
+            "flow_ore_body_13",
+            "flow_ore_body_14",
+            "flow_ore_body_15",
+            "flow_ore_body_16",
+            "flow_ore_body_17",
+            "flow_ore_body_18",
+            "flow_ore_body_19",
+            "flow_ore_body_20",
+            "flow_ore_body_21",
+            "flow_ore_body_22",
+            "flow_ore_body_23"
+          ],
+          "hz": 8.0,
+          "loop": true,
+          "note": "layer over work, same frame",
+          "sheet": "flow"
+        },
+        "flow_quartz_vein": {
+          "frames": [
+            "flow_quartz_vein_0",
+            "flow_quartz_vein_1",
+            "flow_quartz_vein_2",
+            "flow_quartz_vein_3",
+            "flow_quartz_vein_4",
+            "flow_quartz_vein_5",
+            "flow_quartz_vein_6",
+            "flow_quartz_vein_7",
+            "flow_quartz_vein_8",
+            "flow_quartz_vein_9",
+            "flow_quartz_vein_10",
+            "flow_quartz_vein_11",
+            "flow_quartz_vein_12",
+            "flow_quartz_vein_13",
+            "flow_quartz_vein_14",
+            "flow_quartz_vein_15",
+            "flow_quartz_vein_16",
+            "flow_quartz_vein_17",
+            "flow_quartz_vein_18",
+            "flow_quartz_vein_19",
+            "flow_quartz_vein_20",
+            "flow_quartz_vein_21",
+            "flow_quartz_vein_22",
+            "flow_quartz_vein_23"
+          ],
+          "hz": 8.0,
+          "loop": true,
+          "note": "layer over work, same frame",
+          "sheet": "flow"
+        },
+        "idle": {
+          "frames": [
+            "idle"
+          ],
+          "hz": 0.0,
+          "loop": true,
+          "sheet": "main"
+        },
+        "idle12": {
+          "frames": [
+            "idle",
+            "idle12_1",
+            "idle12_2"
+          ],
+          "hz": 4.0,
+          "loop": true,
+          "sheet": "main"
+        },
+        "move12": {
+          "frames": [
+            "move12_0",
+            "move12_1",
+            "move12_2",
+            "move12_3",
+            "move12_4",
+            "move12_5",
+            "move12_6",
+            "move12_7"
+          ],
+          "hz": 0.0,
+          "loop": true,
+          "sheet": "main"
+        },
+        "turn_l12": {
+          "frames": [
+            "turn_l12"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "main"
+        },
+        "turn_r12": {
+          "frames": [
+            "turn_r12"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "main"
+        },
+        "unload": {
+          "frames": [
+            "unload_0",
+            "unload_1",
+            "unload_2",
+            "unload_3",
+            "unload_4",
+            "unload_5",
+            "unload_6",
+            "unload_7"
+          ],
+          "hz": 8.0,
+          "loop": true,
+          "sheet": "states"
+        },
+        "work": {
+          "frames": [
+            "work_0",
+            "work_1",
+            "work_2",
+            "work_3",
+            "work_4",
+            "work_5",
+            "work_6",
+            "work_7",
+            "work_8",
+            "work_9",
+            "work_10",
+            "work_11",
+            "work_12",
+            "work_13",
+            "work_14",
+            "work_15",
+            "work_16",
+            "work_17",
+            "work_18",
+            "work_19",
+            "work_20",
+            "work_21",
+            "work_22",
+            "work_23"
+          ],
+          "hz": 8.0,
+          "loop": true,
+          "note": "drill in, wedge in, the slab breaks off, the arms sweep it onto the belt. Draw flow_<kind>_<same frame> over it.",
+          "sheet": "work"
+        },
+        "wreck": {
+          "frames": [
+            "wreck"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        }
+      },
+      "facings": 8,
+      "fh": 89,
+      "file": "units/a_g13_splitter.png",
+      "fill": {
+        "draw": "over idle, idle12, move12 and work at the same pivot; level 0 draws nothing",
+        "frames": "fill_<kind>_<1..3>",
+        "kinds": [
+          "quartz_vein",
+          "ore_body",
+          "crystal_body"
+        ],
+        "levels": 3,
+        "sheet": "fill"
+      },
+      "frames": [
+        "idle",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "turn_l12",
+        "turn_r12"
+      ],
+      "fw": 103,
+      "g7": {
+        "art": "G13 slice 6 (DISC-R1, IND-R1)",
+        "class": "vehicle",
+        "exporter": "tools/art/g13_s6_units.gd",
+        "mirror": -1,
+        "model": "tools/art/g13_finds_vehicles.gd",
+        "scale": "4 m/tile, 9.8 px/m"
+      },
+      "hd": {
+        "file": "units/a_g13_splitter@2x.png",
+        "k": 2,
+        "mask": "units/a_g13_splitter@2x_mask.png"
+      },
+      "mask": "units/a_g13_splitter_mask.png",
+      "pivot": [
+        48,
+        63
+      ],
+      "sheets": {
+        "fill": {
+          "file": "units/a_g13_splitter_fill.png",
+          "frames": [
+            "fill_quartz_vein_1",
+            "fill_quartz_vein_2",
+            "fill_quartz_vein_3",
+            "fill_ore_body_1",
+            "fill_ore_body_2",
+            "fill_ore_body_3",
+            "fill_crystal_body_1",
+            "fill_crystal_body_2",
+            "fill_crystal_body_3"
+          ],
+          "hd": {
+            "file": "units/a_g13_splitter_fill@2x.png",
+            "k": 2
+          },
+          "layer": true
+        },
+        "flow": {
+          "cols": 12,
+          "facing": 6,
+          "fh": 69,
+          "file": "units/a_g13_splitter_flow.png",
+          "frames": [
+            "flow_quartz_vein_0",
+            "flow_quartz_vein_1",
+            "flow_quartz_vein_2",
+            "flow_quartz_vein_3",
+            "flow_quartz_vein_4",
+            "flow_quartz_vein_5",
+            "flow_quartz_vein_6",
+            "flow_quartz_vein_7",
+            "flow_quartz_vein_8",
+            "flow_quartz_vein_9",
+            "flow_quartz_vein_10",
+            "flow_quartz_vein_11",
+            "flow_quartz_vein_12",
+            "flow_quartz_vein_13",
+            "flow_quartz_vein_14",
+            "flow_quartz_vein_15",
+            "flow_quartz_vein_16",
+            "flow_quartz_vein_17",
+            "flow_quartz_vein_18",
+            "flow_quartz_vein_19",
+            "flow_quartz_vein_20",
+            "flow_quartz_vein_21",
+            "flow_quartz_vein_22",
+            "flow_quartz_vein_23",
+            "flow_ore_body_0",
+            "flow_ore_body_1",
+            "flow_ore_body_2",
+            "flow_ore_body_3",
+            "flow_ore_body_4",
+            "flow_ore_body_5",
+            "flow_ore_body_6",
+            "flow_ore_body_7",
+            "flow_ore_body_8",
+            "flow_ore_body_9",
+            "flow_ore_body_10",
+            "flow_ore_body_11",
+            "flow_ore_body_12",
+            "flow_ore_body_13",
+            "flow_ore_body_14",
+            "flow_ore_body_15",
+            "flow_ore_body_16",
+            "flow_ore_body_17",
+            "flow_ore_body_18",
+            "flow_ore_body_19",
+            "flow_ore_body_20",
+            "flow_ore_body_21",
+            "flow_ore_body_22",
+            "flow_ore_body_23",
+            "flow_crystal_body_0",
+            "flow_crystal_body_1",
+            "flow_crystal_body_2",
+            "flow_crystal_body_3",
+            "flow_crystal_body_4",
+            "flow_crystal_body_5",
+            "flow_crystal_body_6",
+            "flow_crystal_body_7",
+            "flow_crystal_body_8",
+            "flow_crystal_body_9",
+            "flow_crystal_body_10",
+            "flow_crystal_body_11",
+            "flow_crystal_body_12",
+            "flow_crystal_body_13",
+            "flow_crystal_body_14",
+            "flow_crystal_body_15",
+            "flow_crystal_body_16",
+            "flow_crystal_body_17",
+            "flow_crystal_body_18",
+            "flow_crystal_body_19",
+            "flow_crystal_body_20",
+            "flow_crystal_body_21",
+            "flow_crystal_body_22",
+            "flow_crystal_body_23"
+          ],
+          "fw": 103,
+          "grid": true,
+          "hd": {
+            "file": "units/a_g13_splitter_flow@2x.png",
+            "k": 2
+          },
+          "layer": true,
+          "pivot": [
+            43,
+            46
+          ]
+        },
+        "states": {
+          "file": "units/a_g13_splitter_states.png",
+          "frames": [
+            "damaged_light",
+            "damaged_heavy",
+            "wreck",
+            "unload_0",
+            "unload_1",
+            "unload_2",
+            "unload_3",
+            "unload_4",
+            "unload_5",
+            "unload_6",
+            "unload_7"
+          ],
+          "hd": {
+            "file": "units/a_g13_splitter_states@2x.png",
+            "k": 2,
+            "mask": "units/a_g13_splitter_states@2x_mask.png"
+          },
+          "mask": "units/a_g13_splitter_states_mask.png"
+        },
+        "work": {
+          "cols": 12,
+          "facing": 6,
+          "fh": 69,
+          "file": "units/a_g13_splitter_work.png",
+          "frames": [
+            "work_0",
+            "work_1",
+            "work_2",
+            "work_3",
+            "work_4",
+            "work_5",
+            "work_6",
+            "work_7",
+            "work_8",
+            "work_9",
+            "work_10",
+            "work_11",
+            "work_12",
+            "work_13",
+            "work_14",
+            "work_15",
+            "work_16",
+            "work_17",
+            "work_18",
+            "work_19",
+            "work_20",
+            "work_21",
+            "work_22",
+            "work_23"
+          ],
+          "fw": 103,
+          "grid": true,
+          "hd": {
+            "file": "units/a_g13_splitter_work@2x.png",
+            "k": 2,
+            "mask": "units/a_g13_splitter_work@2x_mask.png"
+          },
+          "mask": "units/a_g13_splitter_work_mask.png",
+          "pivot": [
+            43,
+            46
+          ]
+        }
+      },
+      "size_m": [
+        8.0,
+        2.2,
+        2.3
+      ]
+    }
+  },
+  "version": 1
+}

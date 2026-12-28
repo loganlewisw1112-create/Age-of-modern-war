@@ -1,0 +1,862 @@
+{
+	"ad_pass": false,
+	"approved": false,
+	"bays": [
+		[
+			21,
+			2,
+			10,
+			5
+		],
+		[
+			32,
+			2,
+			10,
+			5
+		],
+		[
+			21,
+			9,
+			10,
+			5
+		],
+		[
+			32,
+			9,
+			10,
+			5
+		]
+	],
+	"carts": {
+		"at": [
+			20,
+			28
+		],
+		"cell": [
+			40,
+			40
+		],
+		"cols": 16,
+		"file": "carts.png",
+		"list": "carts.json"
+	},
+	"corridor": {
+		"end": {
+			"long": 19,
+			"short": 8,
+			"stub": 3
+		},
+		"looks": {
+			"long_dark": {
+				"atlas": "corridor_a.png",
+				"bytes": 3728,
+				"frames": 1,
+				"ground": "corridor_long_dark.png",
+				"hz": 6,
+				"quads": "corridor_long_dark_a.bin"
+			},
+			"long_open": {
+				"atlas": "corridor_a.png",
+				"bytes": 3776,
+				"frames": 1,
+				"ground": "corridor_long_open.png",
+				"hz": 6,
+				"quads": "corridor_long_open_a.bin"
+			},
+			"long_shut": {
+				"atlas": "corridor_a.png",
+				"bytes": 3728,
+				"frames": 1,
+				"ground": "corridor_long_shut.png",
+				"hz": 6,
+				"quads": "corridor_long_shut_a.bin"
+			},
+			"short_dark": {
+				"atlas": "corridor_a.png",
+				"bytes": 1880,
+				"frames": 1,
+				"ground": "corridor_short_dark.png",
+				"hz": 6,
+				"quads": "corridor_short_dark_a.bin"
+			},
+			"short_open": {
+				"atlas": "corridor_a.png",
+				"bytes": 1928,
+				"frames": 1,
+				"ground": "corridor_short_open.png",
+				"hz": 6,
+				"quads": "corridor_short_open_a.bin"
+			},
+			"short_shut": {
+				"atlas": "corridor_a.png",
+				"bytes": 1880,
+				"frames": 1,
+				"ground": "corridor_short_shut.png",
+				"hz": 6,
+				"quads": "corridor_short_shut_a.bin"
+			},
+			"stub": {
+				"atlas": "corridor_a.png",
+				"bytes": 1112,
+				"frames": 1,
+				"ground": "corridor_stub.png",
+				"hz": 6,
+				"quads": "corridor_stub_a.bin"
+			}
+		},
+		"origin": [
+			320,
+			-48
+		],
+		"size": [
+			752,
+			432
+		]
+	},
+	"draw": "strip, then the corridor's ground, then the ground of every bay 0..3 that is built. Then for every band: the corridor, then bay 0, 1, 2, 3 (bands are the strip's own x + y, so the pictures interleave). A bay that is not built is drawn with its look rock (it closes the door's place in the corridor wall), but only if its door lies on the corridor shown: bays 1 and 3 need the long one. No bay built: corridor stub alone. short = only bays 0 and 2 in use, long = 1 or 3 too. dark = the main lab has no power. Bay k shows picture (f + phase) % 108 of its running look and of its carts, so that the carts of two bays never meet. Carts: carts.json bays[k][picture] = [cell, x, y, band, ...] far to near, x and y the pixel of the cart's ground point round the strip's tile (0, 0); each is drawn from carts.png after everything of its band (of all bays), bay 0 to 3, only while the bay runs. The four bays share one atlas for each look.",
+	"hall_tile": [
+		20,
+		0
+	],
+	"idle": "the running look without its motion and crew layers",
+	"posts": 6,
+	"read": "life format (presentation/view/life_view13.gd): ground picture, atlas of 16 px tiles, quads per layer and band; bands are the strip's own x + y; origin = the pixel of the strip's tile (0, 0) in each picture",
+	"slots": [
+		{
+			"at": [
+				1,
+				2
+			],
+			"blocked": [
+				[
+					0,
+					0
+				],
+				[
+					2,
+					0
+				],
+				[
+					3,
+					0
+				],
+				[
+					5,
+					0
+				],
+				[
+					7,
+					0
+				],
+				[
+					8,
+					0
+				],
+				[
+					9,
+					0
+				],
+				[
+					0,
+					1
+				],
+				[
+					0,
+					2
+				],
+				[
+					1,
+					2
+				],
+				[
+					2,
+					2
+				],
+				[
+					6,
+					2
+				],
+				[
+					8,
+					2
+				],
+				[
+					9,
+					2
+				],
+				[
+					1,
+					3
+				],
+				[
+					6,
+					3
+				],
+				[
+					8,
+					3
+				],
+				[
+					1,
+					4
+				],
+				[
+					2,
+					4
+				],
+				[
+					6,
+					4
+				],
+				[
+					8,
+					4
+				],
+				[
+					9,
+					4
+				]
+			],
+			"corridor": "short",
+			"door": [
+				5,
+				7
+			],
+			"looks": {
+				"damaged": {
+					"atlas": "bay_damaged_a.png",
+					"bytes": 21276,
+					"frames": 24,
+					"ground": "bay0_damaged.png",
+					"hz": 6,
+					"quads": "bay0_damaged_a.bin"
+				},
+				"destroyed": {
+					"atlas": "bay_destroyed_a.png",
+					"bytes": 15884,
+					"frames": 24,
+					"ground": "bay0_destroyed.png",
+					"hz": 6,
+					"quads": "bay0_destroyed_a.bin"
+				},
+				"dug": {
+					"atlas": "bay_dug_a.png",
+					"bytes": 6908,
+					"frames": 1,
+					"ground": "bay0_dug.png",
+					"hz": 6,
+					"quads": "bay0_dug_a.bin"
+				},
+				"fit1": {
+					"atlas": "bay_fit1_a.png",
+					"bytes": 5180,
+					"frames": 1,
+					"ground": "bay0_fit1.png",
+					"hz": 6,
+					"quads": "bay0_fit1_a.bin"
+				},
+				"fit2": {
+					"atlas": "bay_fit2_a.png",
+					"bytes": 7340,
+					"frames": 1,
+					"ground": "bay0_fit2.png",
+					"hz": 6,
+					"quads": "bay0_fit2_a.bin"
+				},
+				"rock": {
+					"atlas": "bay_rock_a.png",
+					"bytes": 452,
+					"frames": 1,
+					"ground": "bay0_rock.png",
+					"hz": 6,
+					"quads": "bay0_rock_a.bin"
+				},
+				"running": {
+					"atlas": "bay_running_a.png",
+					"bytes": 229156,
+					"frames": 108,
+					"ground": "bay0_running.png",
+					"hz": 6,
+					"quads": "bay0_running_a.bin"
+				},
+				"shutdown": {
+					"atlas": "bay_shutdown_a.png",
+					"bytes": 7316,
+					"frames": 1,
+					"ground": "bay0_shutdown.png",
+					"hz": 6,
+					"quads": "bay0_shutdown_a.bin"
+				}
+			},
+			"origin": [
+				224,
+				176
+			],
+			"phase": 0,
+			"size": [
+				736,
+				480
+			],
+			"tiles": [
+				10,
+				5
+			]
+		},
+		{
+			"at": [
+				12,
+				2
+			],
+			"blocked": [
+				[
+					0,
+					0
+				],
+				[
+					2,
+					0
+				],
+				[
+					3,
+					0
+				],
+				[
+					5,
+					0
+				],
+				[
+					7,
+					0
+				],
+				[
+					8,
+					0
+				],
+				[
+					9,
+					0
+				],
+				[
+					0,
+					1
+				],
+				[
+					0,
+					2
+				],
+				[
+					1,
+					2
+				],
+				[
+					2,
+					2
+				],
+				[
+					6,
+					2
+				],
+				[
+					8,
+					2
+				],
+				[
+					9,
+					2
+				],
+				[
+					1,
+					3
+				],
+				[
+					6,
+					3
+				],
+				[
+					8,
+					3
+				],
+				[
+					1,
+					4
+				],
+				[
+					2,
+					4
+				],
+				[
+					6,
+					4
+				],
+				[
+					8,
+					4
+				],
+				[
+					9,
+					4
+				]
+			],
+			"corridor": "long",
+			"door": [
+				16,
+				7
+			],
+			"looks": {
+				"damaged": {
+					"atlas": "bay_damaged_a.png",
+					"bytes": 21372,
+					"frames": 24,
+					"ground": "bay1_damaged.png",
+					"hz": 6,
+					"quads": "bay1_damaged_a.bin"
+				},
+				"destroyed": {
+					"atlas": "bay_destroyed_a.png",
+					"bytes": 15992,
+					"frames": 24,
+					"ground": "bay1_destroyed.png",
+					"hz": 6,
+					"quads": "bay1_destroyed_a.bin"
+				},
+				"dug": {
+					"atlas": "bay_dug_a.png",
+					"bytes": 5636,
+					"frames": 1,
+					"ground": "bay1_dug.png",
+					"hz": 6,
+					"quads": "bay1_dug_a.bin"
+				},
+				"fit1": {
+					"atlas": "bay_fit1_a.png",
+					"bytes": 5360,
+					"frames": 1,
+					"ground": "bay1_fit1.png",
+					"hz": 6,
+					"quads": "bay1_fit1_a.bin"
+				},
+				"fit2": {
+					"atlas": "bay_fit2_a.png",
+					"bytes": 7460,
+					"frames": 1,
+					"ground": "bay1_fit2.png",
+					"hz": 6,
+					"quads": "bay1_fit2_a.bin"
+				},
+				"rock": {
+					"atlas": "bay_rock_a.png",
+					"bytes": 452,
+					"frames": 1,
+					"ground": "bay1_rock.png",
+					"hz": 6,
+					"quads": "bay1_rock_a.bin"
+				},
+				"running": {
+					"atlas": "bay_running_a.png",
+					"bytes": 224520,
+					"frames": 108,
+					"ground": "bay1_running.png",
+					"hz": 6,
+					"quads": "bay1_running_a.bin"
+				},
+				"shutdown": {
+					"atlas": "bay_shutdown_a.png",
+					"bytes": 7436,
+					"frames": 1,
+					"ground": "bay1_shutdown.png",
+					"hz": 6,
+					"quads": "bay1_shutdown_a.bin"
+				}
+			},
+			"origin": [
+				-144,
+				0
+			],
+			"phase": 12,
+			"size": [
+				720,
+				480
+			],
+			"tiles": [
+				10,
+				5
+			]
+		},
+		{
+			"at": [
+				1,
+				9
+			],
+			"blocked": [
+				[
+					0,
+					0
+				],
+				[
+					2,
+					0
+				],
+				[
+					3,
+					0
+				],
+				[
+					5,
+					0
+				],
+				[
+					7,
+					0
+				],
+				[
+					8,
+					0
+				],
+				[
+					9,
+					0
+				],
+				[
+					0,
+					1
+				],
+				[
+					0,
+					2
+				],
+				[
+					1,
+					2
+				],
+				[
+					2,
+					2
+				],
+				[
+					6,
+					2
+				],
+				[
+					8,
+					2
+				],
+				[
+					9,
+					2
+				],
+				[
+					1,
+					3
+				],
+				[
+					6,
+					3
+				],
+				[
+					8,
+					3
+				],
+				[
+					1,
+					4
+				],
+				[
+					2,
+					4
+				],
+				[
+					6,
+					4
+				],
+				[
+					8,
+					4
+				],
+				[
+					9,
+					4
+				]
+			],
+			"corridor": "short",
+			"door": [
+				5,
+				8
+			],
+			"looks": {
+				"damaged": {
+					"atlas": "bay_damaged_a.png",
+					"bytes": 22564,
+					"frames": 24,
+					"ground": "bay2_damaged.png",
+					"hz": 6,
+					"quads": "bay2_damaged_a.bin"
+				},
+				"destroyed": {
+					"atlas": "bay_destroyed_a.png",
+					"bytes": 17388,
+					"frames": 24,
+					"ground": "bay2_destroyed.png",
+					"hz": 6,
+					"quads": "bay2_destroyed_a.bin"
+				},
+				"dug": {
+					"atlas": "bay_dug_a.png",
+					"bytes": 2576,
+					"frames": 1,
+					"ground": "bay2_dug.png",
+					"hz": 6,
+					"quads": "bay2_dug_a.bin"
+				},
+				"fit1": {
+					"atlas": "bay_fit1_a.png",
+					"bytes": 6020,
+					"frames": 1,
+					"ground": "bay2_fit1.png",
+					"hz": 6,
+					"quads": "bay2_fit1_a.bin"
+				},
+				"fit2": {
+					"atlas": "bay_fit2_a.png",
+					"bytes": 7952,
+					"frames": 1,
+					"ground": "bay2_fit2.png",
+					"hz": 6,
+					"quads": "bay2_fit2_a.bin"
+				},
+				"rock": {
+					"atlas": "bay_rock_a.png",
+					"bytes": 452,
+					"frames": 1,
+					"ground": "bay2_rock.png",
+					"hz": 6,
+					"quads": "bay2_rock_a.bin"
+				},
+				"running": {
+					"atlas": "bay_running_a.png",
+					"bytes": 227812,
+					"frames": 108,
+					"ground": "bay2_running.png",
+					"hz": 6,
+					"quads": "bay2_running_a.bin"
+				},
+				"shutdown": {
+					"atlas": "bay_shutdown_a.png",
+					"bytes": 7832,
+					"frames": 1,
+					"ground": "bay2_shutdown.png",
+					"hz": 6,
+					"quads": "bay2_shutdown_a.bin"
+				}
+			},
+			"origin": [
+				432,
+				-48
+			],
+			"phase": 37,
+			"size": [
+				512,
+				368
+			],
+			"tiles": [
+				10,
+				5
+			]
+		},
+		{
+			"at": [
+				12,
+				9
+			],
+			"blocked": [
+				[
+					0,
+					0
+				],
+				[
+					2,
+					0
+				],
+				[
+					3,
+					0
+				],
+				[
+					5,
+					0
+				],
+				[
+					7,
+					0
+				],
+				[
+					8,
+					0
+				],
+				[
+					9,
+					0
+				],
+				[
+					0,
+					1
+				],
+				[
+					0,
+					2
+				],
+				[
+					1,
+					2
+				],
+				[
+					2,
+					2
+				],
+				[
+					6,
+					2
+				],
+				[
+					8,
+					2
+				],
+				[
+					9,
+					2
+				],
+				[
+					1,
+					3
+				],
+				[
+					6,
+					3
+				],
+				[
+					8,
+					3
+				],
+				[
+					1,
+					4
+				],
+				[
+					2,
+					4
+				],
+				[
+					6,
+					4
+				],
+				[
+					8,
+					4
+				],
+				[
+					9,
+					4
+				]
+			],
+			"corridor": "long",
+			"door": [
+				16,
+				8
+			],
+			"looks": {
+				"damaged": {
+					"atlas": "bay_damaged_a.png",
+					"bytes": 22612,
+					"frames": 24,
+					"ground": "bay3_damaged.png",
+					"hz": 6,
+					"quads": "bay3_damaged_a.bin"
+				},
+				"destroyed": {
+					"atlas": "bay_destroyed_a.png",
+					"bytes": 17388,
+					"frames": 24,
+					"ground": "bay3_destroyed.png",
+					"hz": 6,
+					"quads": "bay3_destroyed_a.bin"
+				},
+				"dug": {
+					"atlas": "bay_dug_a.png",
+					"bytes": 2576,
+					"frames": 1,
+					"ground": "bay3_dug.png",
+					"hz": 6,
+					"quads": "bay3_dug_a.bin"
+				},
+				"fit1": {
+					"atlas": "bay_fit1_a.png",
+					"bytes": 6056,
+					"frames": 1,
+					"ground": "bay3_fit1.png",
+					"hz": 6,
+					"quads": "bay3_fit1_a.bin"
+				},
+				"fit2": {
+					"atlas": "bay_fit2_a.png",
+					"bytes": 7964,
+					"frames": 1,
+					"ground": "bay3_fit2.png",
+					"hz": 6,
+					"quads": "bay3_fit2_a.bin"
+				},
+				"rock": {
+					"atlas": "bay_rock_a.png",
+					"bytes": 452,
+					"frames": 1,
+					"ground": "bay3_rock.png",
+					"hz": 6,
+					"quads": "bay3_rock_a.bin"
+				},
+				"running": {
+					"atlas": "bay_running_a.png",
+					"bytes": 229144,
+					"frames": 108,
+					"ground": "bay3_running.png",
+					"hz": 6,
+					"quads": "bay3_running_a.bin"
+				},
+				"shutdown": {
+					"atlas": "bay_shutdown_a.png",
+					"bytes": 7856,
+					"frames": 1,
+					"ground": "bay3_shutdown.png",
+					"hz": 6,
+					"quads": "bay3_shutdown_a.bin"
+				}
+			},
+			"origin": [
+				80,
+				-224
+			],
+			"phase": 61,
+			"size": [
+				512,
+				368
+			],
+			"tiles": [
+				10,
+				5
+			]
+		}
+	],
+	"source": "tools/art/g13_s6_rooms.gd",
+	"status": "ART DIRECTOR PASS PENDING - OWNER REVIEW PENDING",
+	"strip": {
+		"ground": "strip.png",
+		"origin": [
+			528,
+			160
+		],
+		"size": [
+			1504,
+			816
+		]
+	},
+	"tile": 16,
+	"type": "geolab",
+	"version": 2
+}

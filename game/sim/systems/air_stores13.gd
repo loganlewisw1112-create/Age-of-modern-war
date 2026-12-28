@@ -162,8 +162,11 @@ static func tick(w: SimWorld) -> void:
 		if look:
 			_intake(w, B, entrance)
 			Bank13.tick(w, B, entrance)
+		var asks: bool = _wing().turn(w.tick + int(B.bunker), 5, power)
 		for name in _wing()._ids(B.lifts):
 			var lift: Dictionary = B.lifts[name]
+			if not asks and not look and lift.state == "idle":
+				continue
 			if look and int(lift.hp) < rule("hp"):
 				_mend(w, B, lift)
 			_tick_lift(w, B, lift, entrance, power)
@@ -221,11 +224,17 @@ static func _go(lift: Dictionary, state: String, ticks: int) -> void:
 	lift.total = ticks
 
 
+## Within the tick, from what the gates have just found: nothing stands in this lift's way. False: lift_error says what.
+static func _runs(w: SimWorld, B: Dictionary, lift: Dictionary) -> bool:
+	var found := AirTube13.found_now(w, int(B.bunker))
+	return not bool(lift.down) and bool(lift.on) and (found.has(int(B.deep)) or C5.stores("lifts")[lift.name].from != "deep") and (int(lift.to) < 0 or found.has(int(lift.to)))
+
+
 static func _tick_lift(w: SimWorld, B: Dictionary, lift: Dictionary, entrance: Dictionary, power: bool) -> void:
 	var idle: bool = lift.state == "idle"
 	if idle and not _wing().turn(w.tick + int(B.bunker), 5, power):
 		return
-	lift.why = lift_error(w, B, lift)
+	lift.why = "" if _runs(w, B, lift) else lift_error(w, B, lift)
 	if lift.why != "":
 		return   # it stands where it is, with what it carries
 	if idle:
@@ -278,15 +287,20 @@ static func _pick(w: SimWorld, B: Dictionary, lift: Dictionary, entrance: Dictio
 	var best := -1
 	var least := 1000
 	var fetch := -1
+	var serves: Array = C5.stores("lifts")[lift.name].floors
+	var found := AirTube13.found_now(w, int(B.bunker))
+	var on_way := {}
+	for other in B.lifts.values():
+		on_way[int(other.to)] = int(on_way.get(int(other.to), 0)) + int(other.ammo)
 	for id in _wing()._ids(B.racks):
 		var rack: Dictionary = B.racks[id]
+		if not serves.has(rack.type):
+			continue
 		var cap := int(C5.stores("racks")[rack.type])
-		var coming := 0
-		for other in B.lifts.values():
-			coming += int(other.ammo) if int(other.to) == id else 0
+		var coming: int = on_way.get(id, 0)
 		var full := int(rack.ammo) + coming + F > cap
 		var empties := spent(rack) > 0
-		if full and not empties or not (C5.stores("lifts")[lift.name].floors as Array).has(rack.type) or _floor_error(w, B, id) != "":
+		if full and not empties or not found.has(id) and _floor_error(w, B, id) != "":
 			continue   # the floor last: finding it costs the most, and a full rack wants nothing
 		if empties:
 			fetch = id
@@ -406,7 +420,7 @@ static func page(w: SimWorld, building: int, fid: int) -> Dictionary:
 		lifts.append(lift.merged({"title": String(C5.stores("lifts")[name].name), "why": lift_error(w, B, lift), "percent": 100 - int(lift.t) * 100 / maxi(1, int(lift.total))}, true))
 	var racks: Array = []
 	for id in _wing()._ids(B.racks):
-		racks.append({"floor_id": id, "type": B.racks[id].type, "ammo": int(B.racks[id].ammo), "cap": int(C5.stores("racks")[B.racks[id].type]), "spent": spent(B.racks[id]), "wait": wait_reason(w, B, id)})
+		racks.append({"floor_id": id, "type": B.racks[id].type, "ammo": int(B.racks[id].ammo), "cap": int(C5.stores("racks")[B.racks[id].type]), "spent": spent(B.racks[id]), "wait": "" if int(C5.stores("racks")[B.racks[id].type]) - int(B.racks[id].ammo) < rule("frame") else wait_reason(w, B, id)})   # loads are whole frames: with less than one missing it waits for nothing
 	return {"deep": int(B.deep), "shelf": int(B.shelf), "want": int(B.want), "shelf_cap": rule("shelf"), "first": int(B.first), "lifts": lifts, "racks": racks, "pool": (B.pool as Dictionary).duplicate(), "why": String(B.why)}.merged(Bank13.page(B))
 
 

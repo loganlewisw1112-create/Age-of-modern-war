@@ -149,7 +149,20 @@ const TYPES := {
 		{"name": "test control room", "zone": "west", "rect": [-5.0, 11.0, 2.0, 2.0]},
 		{"name": "east add-on lab strip", "zone": "east", "rect": [21.0, 0.0, 21.0, 14.0]},
 		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PLACEHOLDER: G12 points until slice 6 builds this floor
+		"landing": AISLE_LANDING, "bays": [],   # slice 6: no vehicle on this floor; G12's landing point stands in the entry lobby
+		"hall_items": [   # docs/g13/lab/layout_lab_v1_1.json "hall" items, metres / 4
+		{"name": "entry lobby", "rect": [5.0, 1.0, 2.0, 4.0]},
+		{"name": "gowning room", "rect": [7.0, 1.0, 1.5, 2.5]},
+		{"name": "air shower", "rect": [7.0, 3.5, 1.5, 1.5]},
+		{"name": "reagent + utility bay", "rect": [1.0, 6.2, 2.0, 2.0]},
+		{"name": "sample cold store", "rect": [5.0, 9.0, 4.0, 4.0]},
+		{"name": "clean room gowning", "rect": [8.5, 5.75, 1.5, 1.75]},
+		{"name": "material pass box", "rect": [9.5, 2.5, 0.5, 1.0]},
+		{"name": "package clean room", "rect": [10.0, 2.0, 9.0, 5.5]},
+		{"name": "compute room", "rect": [10.0, 9.0, 4.0, 4.0]},
+		{"name": "package dispatch", "rect": [15.0, 8.5, 4.0, 2.0]},
+		{"name": "research office", "rect": [15.0, 11.5, 4.0, 1.5]},
+		],
 		"only_floor": -1, "deepest_only": false, "per_bunker": 1,
 		"cost": {"credits": 1600, "ore": 300, "timber": 400}, "ticks": 2000, "power": 60, "art": {}, "unlock_stage": 8,
 	},
@@ -370,6 +383,8 @@ const HALL_BLOCKS := {
 		[10.75, 10.75, 3.25, 2.75], [14.75, 7.0, 2.25, 3.0], [14.75, 10.75, 2.25, 2.75], [17.75, 7.0, 2.25, 6.5]],
 	"workshop": [[4.0, 10.0, 3.5, 3.5], [8.25, 10.0, 2.25, 3.5], [11.25, 10.0, 3.75, 3.5], [15.75, 9.5, 3.75, 2.5],
 		[15.75, 12.75, 3.75, 1.0]],
+	"lab": [[5.0, 1.0, 2.0, 4.0], [7.0, 1.0, 1.5, 2.5], [7.0, 3.5, 1.5, 1.5], [1.0, 6.2, 2.0, 2.0], [5.0, 9.0, 4.0, 4.0], [8.5, 5.75, 1.5, 1.75],
+		[9.5, 2.5, 0.5, 1.0], [10.0, 2.0, 9.0, 5.5], [10.0, 9.0, 4.0, 4.0], [15.0, 8.5, 4.0, 2.0], [15.0, 11.5, 4.0, 1.5]],   # slice 6: every room of the hall
 	"hub": C4.HUB_BLOCKS,   # slice 4: the four through tracks and the signal cabin
 	"security": C4.SECURITY_BLOCKS,
 }
@@ -396,7 +411,8 @@ static var _blocked_cache := _fill_blocked()   # B-328 (orch round26b): whole at
 ## s2-int (wp9b.storage_stair_landing): hall tiles under a HALL_BLOCKS rect that stay walkable ON FOOT because the approved art
 ## shows open floor there. The full Storage's high-bay store starts at x 3.75: column 3 beside the main stairs is a 3 m walkway
 ## (docs/g13/contact/floors/floor_storage_sheet.png), and the stair landing (3, 10) stands in it. blocked_cells keeps the manifest.
-const STAIR_AISLE := {"storage": [[3, 7], [3, 8], [3, 9], [3, 10], [3, 11], [3, 12], [3, 13]]}
+## The lab (slice 6): the drawn 4 m lane to the add-on tunnel (y 7.5 to 8.5) between the clean room and the dispatch, whose cells round it shut.
+const STAIR_AISLE := {"storage": [[3, 7], [3, 8], [3, 9], [3, 10], [3, 11], [3, 12], [3, 13]], "lab": [[15, 8], [16, 8], [17, 8], [18, 8]]}
 
 
 ## The foot-only tiles of a full floor type kept open beside the main stairs (STAIR_AISLE), [] for a type without them.

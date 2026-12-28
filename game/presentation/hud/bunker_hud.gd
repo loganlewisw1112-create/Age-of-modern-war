@@ -22,6 +22,8 @@ const RailPage13 = preload("res://presentation/hud/rail_page13.gd")
 const CommandPage13 = preload("res://presentation/hud/command_page13.gd")
 const BorerPage13 = preload("res://presentation/hud/borer_page13.gd")
 const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")
+const FindsPage13 = preload("res://presentation/hud/finds_page13.gd")
+const LabPage13 = preload("res://presentation/hud/lab_page13.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
@@ -180,6 +182,7 @@ func set_mode(hud, on: bool, sw) -> void:
 			stack.visible = false
 		hud._minimap.visible = true
 		CivilPage13.hide(hud)
+		LabPage13.hide(hud)
 	hud._card_sig = "?"
 	hud._refresh()
 
@@ -203,6 +206,7 @@ func enforce(hud) -> void:
 	group_alerts(hud)
 	place_alerts(hud)
 	CivilPage13.sync(hud)   # G13 civil13: the residents page
+	LabPage13.sync(hud)   # G13 slice 6: the Finds and Lab pages
 	var strip = hud.cardbar.get("strip")   # facility-card strip + FRONT / ATTACK HERE flow bar: surface only
 	if strip is CanvasItem and strip.visible:
 		strip.visible = false
@@ -309,7 +313,7 @@ func inspect(hud, w: SimWorld) -> void:
 		if park_why != "" and not act.contains(park_why):
 			info += "
 " + park_why
-		var load_line := FloorCard13.carrier_line(w, u)
+		var load_line := FloorCard13.carrier_line(w, u).replace(" exotics", " unclassified material")   # slice 6: never the raw name
 		if NetworkPage13.trip_line(w, u) != "" and not FloorCard13.carries(u):
 			load_line = ""   # B-339: an empty carrier's line would only say its name and where it goes, both already above
 		for extra in [load_line, FloorCard13.queue_line(e.get("understrike_floors", []), int(u.id))]:   # G13: carrier load, repair queue
@@ -324,6 +328,9 @@ Repairing" + ("  (priority)" if int(room.get("priority_vehicle", -1)) == int(u.i
 				info += "
 " + (repair_why if repair_why != "" else "Damaged: park it on a Workshop floor for repairs")   # B-305: why the sim does not repair it
 		info += BorerPage13.insp_words(w, u, int(e.owner))   # G13 slice 4
+		var s6_line := FindsPage13.unit_line(w, e, u)   # G13 slice 6: what a splitter, cask carrier or ejector truck does and carries
+		if s6_line != "":
+			info += "\n" + s6_line
 		info += "
 Right-click the floor to move · A attack-move · S stop · H hold"
 		if Floor11.in_cabin(e, int(u.id)) and Floor11.is_vehicle(e, u):   # dbg39: a cabin rider's right-click is a move order: it rides on, then drives there
@@ -368,6 +375,8 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 			hud._insp_counts.add_child(tr)
 			hud._insp_counts.add_child(hud.HT.make_label("%s x%d   " % [String(Content.unit(String(def)).get("name", def)), int(counts[def])], hud.HT.TEXT, 14))
 		return
+	if FindsPage13.inspect_picked(hud, w, e):   # G13 slice 6: a clicked find or refinery
+		return
 	if CivilPage13.inspect_clinic(hud, w, e, floor):   # G13 B-356: a picked clinic's own card
 		return
 	# the floor itself
@@ -376,6 +385,8 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 	hud._insp_icon.texture = ArtCatalog.icon("us_" + String(room.type) if not room.is_empty() else "us_dig")
 	hud._insp_name.text = "B%d  ·  %s" % [index + 1, name]
 	hud._insp_hp.visible = false
+	if LabPage13.inspect(hud, w, e, floor):   # G13 slice 6: the lab floor, a clicked add-on lab
+		return
 	if CivilPage13.inspect_floor(hud, w, e, floor):   # G13 civil13: a civil floor's own card
 		return
 	var lines: Array = []

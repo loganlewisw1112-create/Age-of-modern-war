@@ -1,7 +1,7 @@
 {
   "ad_note": "ad_pass is the art director's verdict per floor type and stage (A52). true: drawn in game, OWNER REVIEW PENDING. false: the view draws G12 _building props. Flip the flag only.",
   "ad_pass": {
-    "security": {
+    "lab": {
       "dig": true,
       "fit": true
     },
@@ -12,396 +12,400 @@
     "workshop": {
       "dig": true,
       "fit": true
+    },
+    "security": {
+      "dig": true,
+      "fit": true
     }
   },
   "draws": {
-    "security": {
+    "lab": {
       "hall": {
         "dig": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_dig_hall/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_dig_hall/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
-          "stem": "floor_security_dig_hall"
+          "stem": "floor_lab_dig_hall"
         },
         "dig1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_dig_hall/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_dig_hall/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
-          "stem": "floor_security_dig_hall"
+          "stem": "floor_lab_dig_hall"
         },
         "dig2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_dig_hall/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_dig_hall/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
-          "stem": "floor_security_dig_hall"
+          "stem": "floor_lab_dig_hall"
         },
         "fit": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_fit_hall/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_fit_hall/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
-          "stem": "floor_security_fit_hall"
+          "stem": "floor_lab_fit_hall"
         },
         "fit1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_fit_hall/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_fit_hall/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
-          "stem": "floor_security_fit_hall"
+          "stem": "floor_lab_fit_hall"
         },
         "fit2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_fit_hall/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_fit_hall/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
-          "stem": "floor_security_fit_hall"
+          "stem": "floor_lab_fit_hall"
         }
       },
       "rooms": {
         "dig": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1920,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_dig_rooms/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_dig_rooms/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
-          "stem": "floor_security_dig_rooms"
+          "stem": "floor_lab_dig_rooms"
         },
         "dig1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1920,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_dig_rooms/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_dig_rooms/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
-          "stem": "floor_security_dig_rooms"
+          "stem": "floor_lab_dig_rooms"
         },
         "dig2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1920,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_dig_rooms/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_dig_rooms/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
-          "stem": "floor_security_dig_rooms"
+          "stem": "floor_lab_dig_rooms"
         },
         "fit": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1920,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_fit_rooms/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_fit_rooms/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
-          "stem": "floor_security_fit_rooms"
+          "stem": "floor_lab_fit_rooms"
         },
         "fit1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1920,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_fit_rooms/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_fit_rooms/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
-          "stem": "floor_security_fit_rooms"
+          "stem": "floor_lab_fit_rooms"
         },
         "fit2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1920,
+              920
             ],
-            "cols": 4.0,
-            "file": "security_fit_rooms/frames.png",
-            "frames": 8.0,
+            "cols": 4,
+            "file": "lab_fit_rooms/frames.png",
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
-          "stem": "floor_security_fit_rooms"
+          "stem": "floor_lab_fit_rooms"
         }
       }
     },
@@ -410,128 +414,128 @@
         "dig1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "storage_dig1_hall/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
           "stem": "floor_storage_dig1_hall"
         },
         "dig2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "storage_dig2_hall/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
           "stem": "floor_storage_dig2_hall"
         },
         "fit1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "storage_fit1_hall/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
           "stem": "floor_storage_fit1_hall"
         },
         "fit2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "storage_fit2_hall/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
           "stem": "floor_storage_fit2_hall"
         }
@@ -540,128 +544,128 @@
         "dig1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "storage_dig1_rooms/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
           "stem": "floor_storage_dig1_rooms"
         },
         "dig2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "storage_dig2_rooms/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
           "stem": "floor_storage_dig2_rooms"
         },
         "fit1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "storage_fit1_rooms/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
           "stem": "floor_storage_fit1_rooms"
         },
         "fit2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "storage_fit2_rooms/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
           "stem": "floor_storage_fit2_rooms"
         }
@@ -672,192 +676,192 @@
         "dig": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_dig_hall/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
           "stem": "floor_workshop_dig_hall"
         },
         "dig1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_dig_hall/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
           "stem": "floor_workshop_dig_hall"
         },
         "dig2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_dig_hall/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
           "stem": "floor_workshop_dig_hall"
         },
         "fit": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_fit_hall/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
           "stem": "floor_workshop_fit_hall"
         },
         "fit1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_fit_hall/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
           "stem": "floor_workshop_fit_hall"
         },
         "fit2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_fit_hall/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
           "stem": "floor_workshop_fit_hall"
         }
@@ -866,194 +870,584 @@
         "dig": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_dig_rooms/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
           "stem": "floor_workshop_dig_rooms"
         },
         "dig1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_dig_rooms/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
           "stem": "floor_workshop_dig_rooms"
         },
         "dig2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_dig_rooms/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              16.0,
-              32.0,
-              48.0,
-              64.0,
-              80.0,
-              96.0,
-              112.0
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 128.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
           },
           "stem": "floor_workshop_dig_rooms"
         },
         "fit": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_fit_rooms/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
           "stem": "floor_workshop_fit_rooms"
         },
         "fit1": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_fit_rooms/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
           "stem": "floor_workshop_fit_rooms"
         },
         "fit2": {
           "ground": {
             "cell": [
-              1760.0,
-              920.0
+              1760,
+              920
             ],
-            "cols": 4.0,
+            "cols": 4,
             "file": "workshop_fit_rooms/frames.png",
-            "frames": 8.0,
+            "frames": 8,
             "picked": [
-              0.0,
-              8.0,
-              16.0,
-              24.0,
-              32.0,
-              40.0,
-              48.0,
-              56.0
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
             ],
             "pos": [
-              0.0,
-              0.0
+              0,
+              0
             ],
-            "rows": 2.0
+            "rows": 2
           },
           "loop": {
-            "frames": 8.0,
-            "ms": 1000.0,
-            "of": 64.0
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
           },
           "stem": "floor_workshop_fit_rooms"
+        }
+      }
+    },
+    "security": {
+      "hall": {
+        "dig": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_dig_hall/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
+          },
+          "stem": "floor_security_dig_hall"
+        },
+        "dig1": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_dig_hall/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
+          },
+          "stem": "floor_security_dig_hall"
+        },
+        "dig2": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_dig_hall/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
+          },
+          "stem": "floor_security_dig_hall"
+        },
+        "fit": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_fit_hall/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
+          },
+          "stem": "floor_security_fit_hall"
+        },
+        "fit1": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_fit_hall/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
+          },
+          "stem": "floor_security_fit_hall"
+        },
+        "fit2": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_fit_hall/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
+          },
+          "stem": "floor_security_fit_hall"
+        }
+      },
+      "rooms": {
+        "dig": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_dig_rooms/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
+          },
+          "stem": "floor_security_dig_rooms"
+        },
+        "dig1": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_dig_rooms/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
+          },
+          "stem": "floor_security_dig_rooms"
+        },
+        "dig2": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_dig_rooms/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              16,
+              32,
+              48,
+              64,
+              80,
+              96,
+              112
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 128
+          },
+          "stem": "floor_security_dig_rooms"
+        },
+        "fit": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_fit_rooms/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
+          },
+          "stem": "floor_security_fit_rooms"
+        },
+        "fit1": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_fit_rooms/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
+          },
+          "stem": "floor_security_fit_rooms"
+        },
+        "fit2": {
+          "ground": {
+            "cell": [
+              1760,
+              920
+            ],
+            "cols": 4,
+            "file": "security_fit_rooms/frames.png",
+            "frames": 8,
+            "picked": [
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              48,
+              56
+            ],
+            "pos": [
+              0,
+              0
+            ],
+            "rows": 2
+          },
+          "loop": {
+            "frames": 8,
+            "ms": 1000,
+            "of": 64
+          },
+          "stem": "floor_security_fit_rooms"
         }
       }
     }
@@ -1080,129 +1474,171 @@
   ],
   "version": 1,
   "views": {
-    "security": {
+    "lab": {
       "hall": {
         "canvas": [
-          1800.0,
-          960.0
+          1800,
+          960
         ],
         "crop": [
-          20.0,
-          30.0,
-          1760.0,
-          920.0
+          20,
+          30,
+          1760,
+          920
         ],
         "hall": [
-          20.0,
-          14.0
+          20,
+          14
         ],
         "origin": [
-          880.0,
-          300.0
+          880,
+          300
         ]
       },
       "rooms": {
         "canvas": [
-          1800.0,
-          960.0
+          1960,
+          960
         ],
         "crop": [
-          20.0,
-          30.0,
-          1760.0,
-          920.0
+          20,
+          30,
+          1920,
+          920
         ],
         "hall": [
-          20.0,
-          14.0
+          20,
+          14
         ],
         "origin": [
-          880.0,
-          300.0
+          880,
+          300
         ]
       }
     },
     "storage": {
       "hall": {
         "canvas": [
-          1800.0,
-          960.0
+          1800,
+          960
         ],
         "crop": [
-          20.0,
-          30.0,
-          1760.0,
-          920.0
+          20,
+          30,
+          1760,
+          920
         ],
         "hall": [
-          20.0,
-          14.0
+          20,
+          14
         ],
         "origin": [
-          880.0,
-          300.0
+          880,
+          300
         ]
       },
       "rooms": {
         "canvas": [
-          1800.0,
-          960.0
+          1800,
+          960
         ],
         "crop": [
-          20.0,
-          30.0,
-          1760.0,
-          920.0
+          20,
+          30,
+          1760,
+          920
         ],
         "hall": [
-          20.0,
-          14.0
+          20,
+          14
         ],
         "origin": [
-          880.0,
-          300.0
+          880,
+          300
         ]
       }
     },
     "workshop": {
       "hall": {
         "canvas": [
-          1800.0,
-          960.0
+          1800,
+          960
         ],
         "crop": [
-          20.0,
-          30.0,
-          1760.0,
-          920.0
+          20,
+          30,
+          1760,
+          920
         ],
         "hall": [
-          20.0,
-          14.0
+          20,
+          14
         ],
         "origin": [
-          880.0,
-          300.0
+          880,
+          300
         ]
       },
       "rooms": {
         "canvas": [
-          1800.0,
-          960.0
+          1800,
+          960
         ],
         "crop": [
-          20.0,
-          30.0,
-          1760.0,
-          920.0
+          20,
+          30,
+          1760,
+          920
         ],
         "hall": [
-          20.0,
-          14.0
+          20,
+          14
         ],
         "origin": [
-          880.0,
-          300.0
+          880,
+          300
+        ]
+      }
+    },
+    "security": {
+      "hall": {
+        "canvas": [
+          1800,
+          960
+        ],
+        "crop": [
+          20,
+          30,
+          1760,
+          920
+        ],
+        "hall": [
+          20,
+          14
+        ],
+        "origin": [
+          880,
+          300
+        ]
+      },
+      "rooms": {
+        "canvas": [
+          1800,
+          960
+        ],
+        "crop": [
+          20,
+          30,
+          1760,
+          920
+        ],
+        "hall": [
+          20,
+          14
+        ],
+        "origin": [
+          880,
+          300
         ]
       }
     }

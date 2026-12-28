@@ -1,0 +1,6 @@
+{
+	"_note": "Slice 6 recipes by recipe id, the shape of content/production.json rows (job 5, s6-sim3), built in a workshop bay like a borer. Keys starting with _ are notes. Every number is PROVISIONAL (MATERIALS.md, SPOIL.md), set against the freight carrier (600 / 150, 30 s). No timber: units cost none (decision 19), and a cancelled order pays only credits, salvage and ore back.",
+	"a_g13_splitter": {"name": "Quartz Splitter-Loader", "spawns": ["a_g13_splitter"], "cost": {"credits": 350, "ore": 60}, "train_time": 20, "faction": "human_a", "provisional": true},
+	"a_g13_cask": {"name": "Cask Carrier", "spawns": ["a_g13_cask"], "cost": {"credits": 450, "ore": 80}, "train_time": 24, "faction": "human_a", "provisional": true},
+	"a_g13_ejector": {"name": "Spoil Ejector Truck", "spawns": ["a_g13_ejector"], "cost": {"credits": 300, "ore": 60}, "train_time": 18, "faction": "human_a", "provisional": true}
+}

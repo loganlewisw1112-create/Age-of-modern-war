@@ -278,7 +278,7 @@ static func _shut13(room: Dictionary) -> bool:
 
 ## A room type's name, cost and function: G12's rooms, then slice 3's civil floors, then slice 4's hub.
 static func room_def(type: String) -> Dictionary:
-	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, SimWorld.Network13.AirTube13.C5.FLOORS.get(type, {}))))
+	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, SimWorld.Network13.AirTube13.C5.FLOORS.get(type, SimWorld.Lab13.C6.FLOORS.get(type, {})))))
 
 
 static func room_online(entrance: Dictionary, type: String) -> bool:
@@ -631,6 +631,8 @@ static func tick(w: SimWorld) -> void:
 			SimWorld.FullFloor13.on_floor_dug(w, entrance, int(job.depth))   # G13: the recovery goes into this bunker's Storage
 		elif room_online(entrance, "storage"):
 			w.credit(int(entrance.owner), {"salvage": 12 * int(job.depth)}, "understrike_excavation_recovery")
+		if w.sys_state.has("spoil13"):
+			SimWorld.Network13.Spoil13.made(w, entrance, int(floor.id), SimWorld.Network13.Spoil13.C6.SPOIL_FLOOR)   # G13 slice 6
 		jobs.erase(id)
 		w.emit("UnderstrikeFloorExcavated", {"building_id": id, "floor_id": floor.id})
 	if jobs.is_empty():
@@ -875,6 +877,8 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 			_collapse_stairs(w, entrance, floor)
 			if w.sys_state.has("network13"):
 				SimWorld.Stock13.loot(w, entrance, floor)   # G13: located stock; the Machine destroys, never loots (Q15)
+				if w.sys_state.has("finds13"):
+					SimWorld.Network13.Raids13S6.on_occupied(w, entrance, floor)   # G13 slice 6: a lab, a refinery or a find is held from now
 			elif floor.get("room", {}).get("type") == "storage" and w.factions.has(int(floor.occupied_by)) \
 					and not bool(floor.get("lockdown", false)):   # G11.1: a sealed store is not looted
 				var owner := int(entrance.owner)
