@@ -344,6 +344,8 @@ func _begin_world(w: SimWorld) -> void:
 	preload("res://presentation/view/network_surface13.gd").attach(match_view, hud)   # G13: bored links on the surface map (only when the network is on)
 	preload("res://presentation/view/rail_surface13.gd").attach(match_view, hud)   # G13 slice 4: rails, trains and the freight lift's hatch on the surface map (only with rail on)
 	preload("res://presentation/view/air_surface13.gd").attach(match_view, hud)   # G13 slice 5: portals, pads and aircraft on the surface map (only with the air wing on)
+	preload("res://presentation/view/maglev_link13.gd").attach(match_view, hud)   # G13 slice 9: maglev lines and trains on the surface map (only with the maglev on)
+	preload("res://presentation/view/grid_view13.gd").attach(match_view, hud)   # G13 slice 9: the shared grid (only with it on)
 	if (_args.has("understrike-practice") or _args.has("tunnel-fleet")) and not bool(w.cfg.get("practice13", false)):   # G11.1: PLAY_G11_1.bat practice skirmish (three-floor bunker)
 		_setup_understrike_practice(w)
 	if _args.has("tunnel-fleet"):   # G12: PLAY_G12_1.bat (borers to build, two parked, the Counter-Ghost corps on show)

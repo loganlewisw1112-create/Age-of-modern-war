@@ -264,6 +264,10 @@ const COMMANDS := {
 	"air_fuel": Network13.AirWing13.Stores13, "air_bank": Network13.AirWing13.Stores13, "air_blood": Network13.AirWing13.Hospital13, "air_quarantine": Network13.AirWing13.Hospital13,   # answers 7, 13
 	"air_lift": Network13.AirWing13.Stores13, "air_first": Network13.AirWing13.Stores13, "air_shelf": Network13.AirWing13.Stores13,   # AIR-11
 	"air_medlift": Network13.AirWing13.Hospital13, "air_medstock": Network13.AirWing13.Hospital13, "air_mass": Network13.AirWing13.Hospital13,   # AIR-12
+	"maglev13_build": Network13.Maglev13, "maglev13_take_up": Network13.Maglev13, "maglev13_module": Network13.Maglev13, "maglev13_train": Network13.Maglev13,   # G13 slice 9
+	"maglev13_layout": Network13.Maglev13, "maglev13_send": Network13.Maglev13, "maglev13_order": Network13.Maglev13, "maglev13_bay": Network13.Maglev13, "maglev13_table": Network13.Maglev13,
+	"maglev13_heavy": Network13.Maglev13, "maglev13_service": Network13.Maglev13, "maglev13_on": Network13.Maglev13,
+	"grid13_set": Network13.Grid13, "grid13_line": Network13.Grid13, "grid13_repair": Network13.Grid13,
 	"borer13_repair": Network13.BorerParts13, "borer13_mode": Network13.Signature13,
 	"ugv_queue": Ugv13, "ugv_cancel": Ugv13, "ugv_target": Ugv13, "ugv_level": Ugv13, "ugv_cancel_level": Ugv13, "ugv_pause": Ugv13,   # G13 slice 8 UGV Works
 	"anvil_carry": Anvil13, "anvil_drop": Anvil13, "anvil_home": Anvil13, "anvil_land": Anvil13, "anvil_smoke": Anvil13, "anvil_lights": Anvil13, "anvil_bay": Anvil13,   # G13 slice 8 dropships
@@ -571,7 +575,7 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13", "airwing13", "practice13_s5", "practice13_s3", "practice13_s3_cut", "civil13", "strike13", "practice13_s8", "practice13_s8_base"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13", "airwing13", "practice13_s5", "practice13_s3", "practice13_s3_cut", "civil13", "strike13", "practice13_s8", "practice13_s8_base", "maglev13", "grid13", "far13", "practice13_s9"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("civil13", false)) and not bool(c.get("network13", false)):
@@ -588,6 +592,14 @@ static func validate_config(c: Dictionary) -> String:
 		return "practice13_s5 needs practice13 and airwing13."
 	if bool(c.get("practice13_s4", false)) and not (bool(c.get("practice13", false)) and bool(c.get("rail13", false))):
 		return "practice13_s4 needs practice13 and rail13."
+	if bool(c.get("maglev13", false)) and not (bool(c.get("network13", false)) and bool(c.get("rail13", false))):   # G13 slice 9
+		return "maglev13 needs network13 and rail13."
+	if bool(c.get("grid13", false)) and not (bool(c.get("network13", false)) and bool(c.get("civil13", false))):
+		return "grid13 needs network13 and civil13."
+	if bool(c.get("far13", false)) and not bool(c.get("network13", false)):
+		return "far13 needs network13."
+	if bool(c.get("practice13_s9", false)) and not (bool(c.get("practice13", false)) and bool(c.get("maglev13", false)) and bool(c.get("grid13", false))):
+		return "practice13_s9 needs practice13, maglev13 and grid13."
 	if bool(c.get("practice13_s8_base", false)) and not bool(c.get("strike13", false)):
 		return "practice13_s8_base needs strike13."
 	if bool(c.get("practice13_s3", false)) and not (bool(c.get("practice13", false)) and bool(c.get("civil13", false))):
@@ -700,6 +712,9 @@ static func new_match(c: Dictionary) -> SimWorld:
 	Power13.setup(w)   # G13 slice 3: state only when cfg.civil13
 	People13.setup(w)
 	Life13.setup(w)
+	Network13.Maglev13.setup(w)   # G13 slice 9: state only when cfg.maglev13; after Rail13
+	Network13.Grid13.setup(w)   # only when cfg.grid13; after Power13
+	Network13.Far13.setup(w)   # only when cfg.far13
 	for r in w.map.resources:
 		w.spawn_resource(String(r.res), int(r.amount), Vector2(r.cell) + Vector2(0.5, 0.5))
 	for fid in w.factions:
@@ -715,6 +730,8 @@ static func new_match(c: Dictionary) -> SimWorld:
 		Network13.setup_practice(w)   # G13 practice bunkers, in the match config so a recorded match replays
 		if bool(w.cfg.get("practice13_s3", false)):
 			Life13.setup_practice(w)   # G13 slice 3: one of them civilian
+		if bool(w.cfg.get("practice13_s9", false)):
+			preload("res://sim/systems/practice13_s9.gd").setup(w)   # G13 slice 9
 	if bool(w.cfg.get("practice13_s8_base", false)):
 		Practice13S8.setup(w)   # G13 slice 8: the strike group practice
 	w._spawn_bridge()
@@ -871,6 +888,8 @@ func _apply_due_commands() -> void:
 			emit("CommandRejected", {"command_id": c.id, "type": c.type, "issuer": c.issuer, "reason": reason})
 			continue
 		COMMANDS[c.type].apply_command(self, c)
+		if sys_state.has("far13"):
+			Network13.Far13.note(self, c)  # G13 slice 9: the bunker an order names is near again
 		CnMission8.on_applied(self, c)  # G7 CNMISSION8: a fresh player order to a team on a purge mission takes over
 		Ops12.on_applied(self, c)  # G12: another order takes a soldier off a special operations mission
 		Land12.on_applied(self, c)  # G12: another order ends a soldier's foraging

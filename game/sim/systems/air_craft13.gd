@@ -28,7 +28,7 @@ const Seraph13 = preload("res://sim/systems/air_seraph13.gd")
 const KEY := "air_wing13"
 const Q := 1.0 / 1024.0
 const DT := 1.0 / 20.0
-const BELOW := ["stowed", "service", "repair", "tow", "deck", "launch", "sink", "lift_up", "lift_down"]
+const BELOW := ["stowed", "service", "repair", "tow", "deck", "launch", "sink", "lift_up", "lift_down", "car"]   # car: slice 9, in a maglev car or on its way to one
 const MODULES := {"attack": Attack13, "lift": Lift13, "hunt": Basilisk13, "medic": Seraph13}   # each: mission_error, begin, tick, guns, docked, page; the medic's stow, unstow and gone move the wounded aboard
 
 

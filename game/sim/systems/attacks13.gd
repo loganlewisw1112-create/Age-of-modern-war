@@ -64,6 +64,8 @@ static func signature(w: SimWorld, link: Dictionary) -> Array:
 ## Raids13._hit on a lined link: the lining stands, the track at the raiders' cell takes the charge.
 static func hit_track(w: SimWorld, link: Dictionary, rec: Dictionary) -> void:
 	if bool(link.get("lined", false)):
+		if SimWorld.Network13.Maglev13.on(w) and SimWorld.Network13.Maglev13.MagAttacks13.hit_line(w, link, rec):
+			return   # slice 9: the power line took it
 		Rail13.damage_track(w, int(link.id), int(rec.cell), VOLLEY * int(rec.strength), int(rec.owner))
 
 
@@ -114,7 +116,7 @@ static func _take(w: SimWorld, train_id: int, by: int) -> void:
 # ---------------------------------------------------------------- stations and hubs
 static func _trains_at(w: SimWorld, bunker: int, hub: bool) -> Array:
 	var trains: Dictionary = Rail13.state(w).trains
-	return Rail13.sorted(trains).filter(func(id): return int(trains[id].lk) < 0 and int(trains[id].at) == bunker and (String(trains[id].berth) == "hub") == hub)
+	return Rail13.sorted(trains).filter(func(id): return String(trains[id].kind) != "maglev" and int(trains[id].lk) < 0 and int(trains[id].at) == bunker and (String(trains[id].berth) == "hub") == hub)
 
 
 static func _node(w: SimWorld, rec: Dictionary, hub: bool) -> void:
@@ -166,6 +168,8 @@ static func wreck(w: SimWorld, bunker: int, hub: bool, by: int) -> void:
 	else:
 		for id in Rail13.sorted(st.trains):
 			var train: Dictionary = st.trains[id]
+			if String(train.kind) == "maglev":   # slice 9: it calls the terminal home
+				continue
 			if int(train.home) == bunker:
 				train.home = -1
 			for part in ["book", "from_visit"]:

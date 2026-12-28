@@ -13,6 +13,7 @@ const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 
 const C5 = preload("res://sim/systems/content13_s5.gd")
+const C9 = preload("res://sim/systems/content13_s9.gd")
 
 const KEY := "power13"
 
@@ -43,6 +44,8 @@ static func tick(w: SimWorld) -> void:
 			grid.erase(id)
 	var ids: Array = w.sys_state.network13.bunkers.keys()
 	ids.sort()
+	var shared: bool = SimWorld.Network13.Grid13.on(w)   # slice 9: all needs are read before anybody is fed
+	var due: Array = []
 	for id in ids:
 		var entrance: Dictionary = w.entities.get(id, {})
 		if not runs(w, entrance):
@@ -54,8 +57,14 @@ static func tick(w: SimWorld) -> void:
 		if new:
 			grid[id] = {"gen": 0, "load": 0, "store": store_max(entrance), "store_max": store_max(entrance), "backup": 0,
 				"loss": 0, "served": _zero(), "want": _zero(), "on": true, "short": false}
-		if new or w.tick % C3.GRID_TICKS == 0:
+		if shared and (new or w.tick % C3.GRID_TICKS == 0):
+			due.append(int(id))
+		elif new or w.tick % C3.GRID_TICKS == 0:
 			_step(w, entrance, grid[id])
+	if not due.is_empty():
+		SimWorld.Network13.Grid13.step(w, due)
+		for id in due:
+			_step(w, w.entities[id], grid[id])
 
 
 static func _zero() -> Dictionary:
@@ -100,12 +109,16 @@ static func store_max(entrance: Dictionary) -> int:
 static func sources(w: SimWorld, entrance: Dictionary) -> Array:
 	var side := U._has_power(w, int(entrance.owner)) and not SimWorld.CoalitionDark10.blackout_power_cut(w, int(entrance.id))
 	side = side and not SimWorld.Supply13.cut_off(w, int(entrance.id))   # LIFE-01c isolation run
-	return [{"id": "surface", "backup": false, "output": C3.SURFACE_FEED if side else 0},
+	var out: Array = [{"id": "surface", "backup": false, "output": C3.SURFACE_FEED if side else 0},
 		{"id": "emergency", "backup": true, "output": C3.EMERGENCY_GEN * power_rooms(entrance)}]
+	if SimWorld.Network13.Grid13.on(w):
+		out.append_array(SimWorld.Network13.Grid13.sources(w, entrance))   # slice 9
+	return out
 
 
 ## Everything that draws, in shortage order (class, then floor): [{cls, load, type, floor_id, floor, ref}]. Reads only.
-static func consumers(entrance: Dictionary) -> Array:
+## `more`: slice 9's rows (trains, modules, what goes out to the shared grid), each after its class's own.
+static func consumers(entrance: Dictionary, more: Array = []) -> Array:
 	var by_class := {"life": [], "defense": [], "production": []}
 	var floors: Array = entrance.get("understrike_floors", [])
 	by_class.life.append({"cls": "life", "load": C3.BASE_LIFE + C3.LIFE_PER_FLOOR * floors.size(), "type": "base",
@@ -121,12 +134,16 @@ static func consumers(entrance: Dictionary) -> Array:
 				rows.append([row[0], int(full.get("power", row[1])), String(room.type), room])
 			elif C5.FLOORS.has(String(room.get("type", ""))):
 				rows.append(C5.grid_row(String(room.type)) + [String(room.type), room])   # G13 slice 5, answer 7
+			elif C9.FLOORS.has(String(room.get("type", ""))):
+				rows.append(C9.grid_row(String(room.type)) + [String(room.type), room])   # slice 9
 		for work in _wings(floor):
 			var row: Array = C3.WING_LOADS.get(String(work.template), [])
 			if not row.is_empty() and bool(work.get("enabled", true)):   # G13 B-356: a switched-off clinic draws nothing
 				rows.append([row[0], int(row[1]), String(work.template) + " wing", work])
 		for r in rows:
 			by_class[r[0]].append({"cls": r[0], "load": r[1], "type": r[2], "floor_id": int(floor.id), "floor": i + 1, "ref": r[3]})
+	for c in more:
+		by_class[c.cls].append(c)
 	var out: Array = []
 	for cls in C3.CLASSES:
 		out.append_array(by_class[cls])
@@ -134,7 +151,7 @@ static func consumers(entrance: Dictionary) -> Array:
 
 
 static func _step(w: SimWorld, entrance: Dictionary, st: Dictionary) -> void:
-	var list := consumers(entrance)
+	var list := consumers(entrance, SimWorld.Network13.Maglev13.power_rows(w, entrance) + SimWorld.Network13.Grid13.power_rows(w, entrance))
 	var load := 0
 	var want := _zero()
 	for c in list:
@@ -211,6 +228,8 @@ static func why_first(entrance: Dictionary) -> String:
 
 
 static func _why_text(c: Dictionary) -> String:
+	if C9.FLOORS.has(String(c.type)):
+		return C5.GRID_WHY % C9.FLOORS[c.type].name   # slice 9
 	if C5.FLOORS.has(String(c.type)):
 		return C5.GRID_WHY % C5.FLOORS[c.type].name
 	var key := String(c.type).get_slice(" ", 0)

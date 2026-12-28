@@ -18,6 +18,8 @@ const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const AirPage13 = preload("res://presentation/hud/air_page13.gd")
+const MaglevPage13 = preload("res://presentation/hud/maglev_page13.gd")   # G13 slice 9
+const GridPage13 = preload("res://presentation/hud/grid_page13.gd")   # G13 slice 9
 const RailPage13 = preload("res://presentation/hud/rail_page13.gd")
 const CommandPage13 = preload("res://presentation/hud/command_page13.gd")
 const BorerPage13 = preload("res://presentation/hud/borer_page13.gd")
@@ -276,6 +278,8 @@ func inspect(hud, w: SimWorld) -> void:
 		c.queue_free()
 	hud._insp_wound.set_unit({})
 	if AirPage13.inspect(hud, w):   # G13 slice 5: the open air wing card's lines
+		return
+	if MaglevPage13.inspect(hud, w) or GridPage13.inspect(hud, w):   # G13 slice 9: the open maglev or grid card's lines
 		return
 	if RailPage13.inspect(hud, w) or CommandPage13.inspect(hud, w) or BorerPage13.inspect(hud, w):   # G13 slice 4: the open rail or command card's lines
 		return

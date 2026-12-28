@@ -519,6 +519,16 @@ static func _lost(w: SimWorld, b, row: Dictionary) -> void:
 	w.emit("JuggHangarLost", {"id": int(e.id), "owner": int(e.owner)})
 
 
+## Entry points (slice 9, LOG-05f; bodies: job S5, on _store and _back). A Juggernaut leaves the map for the maglev's heavy strip as one whole unit; {} when it cannot.
+static func take_below(_w: SimWorld, _id: int) -> Dictionary:
+	return {}
+
+
+## The unit take_below gave is on the map again at `at`. False when there is no room.
+static func come_up(_w: SimWorld, _unit: Dictionary, _at: Vector2) -> bool:
+	return false
+
+
 ## The unit is on the map again under its old id.
 static func _back(w: SimWorld, e: Dictionary, at: Vector2) -> void:
 	e.pos = at

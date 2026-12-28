@@ -247,9 +247,13 @@ static func _clearing_needed(w: SimWorld, order: Dictionary, text: String) -> bo
 
 # ---------------------------------------------------------------- commands (D7)
 static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
+	var mag: bool = SimWorld.Network13.Maglev13.on(w)   # slice 9: `by`, "maglev" or none
+	if mag and cmd.has("by") and typeof(cmd.by) != TYPE_STRING:
+		return INVALID
 	if String(cmd.get("type", "")) == "network13_keep":
 		return _keep_error(w, cmd, entrance)
-	return _ship_error(w, cmd, entrance)
+	var err := _ship_error(w, cmd, entrance)
+	return SimWorld.Network13.Maglev13.Squads13.ship_error(w, cmd, entrance, err) if mag else err
 
 
 static func _keep_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
@@ -346,6 +350,8 @@ static func _apply_keep(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> v
 			"plan": String(old.get("plan", ""))}
 		if old.has("plan_clear"):
 			order.plan_clear = true
+		if String(cmd.get("by", "")) == "maglev" and SimWorld.Network13.Maglev13.on(w):
+			order.by = "maglev"   # slice 9
 		if not net.has("orders"):
 			net.orders = {}
 		net.orders[oid] = order
@@ -357,6 +363,8 @@ static func _apply_ship(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> v
 	var key := String(cmd.key)
 	var dest: Dictionary = w.entities[int(cmd.to_bunker)]
 	var n := mini(mini(int(cmd.pallets) * pallet_size(), load_max()), mini(Stock13.stock_of(w, entrance, key), _room(w, dest, key)))
+	if SimWorld.Network13.Maglev13.on(w) and SimWorld.Network13.Maglev13.Squads13.ship(w, cmd, entrance, n):
+		return   # slice 9: a maglev train took it
 	if SimWorld.Network13.Rail13.Trains13.ship_goods(w, int(entrance.owner), -1, int(entrance.id), int(dest.id), key, n):
 		return   # slice 4: a train took it
 	var carrier := pick_carrier(w, int(entrance.owner), int(entrance.id))
@@ -391,7 +399,7 @@ static func tick(w: SimWorld) -> void:
 	if not net.has("orders"):
 		return
 	var orders: Dictionary = net.orders
-	for oid in _sorted(orders):
+	for oid in (SimWorld.Network13.Maglev13.Squads13.order_ids(w, _sorted(orders)) if SimWorld.Network13.Maglev13.on(w) else _sorted(orders)):   # slice 9: life goods first
 		if (w.tick + int(oid)) % ORDER_TICKS == 0 and orders.has(oid):
 			_plan(w, orders[oid])
 
@@ -434,6 +442,10 @@ static func _plan_text(w: SimWorld, order: Dictionary, dest: Dictionary) -> Stri
 	var spare := Stock13.stock_of(w, src, key) - keep_level(w, from, key)
 	if spare <= 0:
 		return "%s has only %d %s above its own keep level." % [_name(w, from), maxi(0, spare), _words(key)]
+	if SimWorld.Network13.Maglev13.on(w):   # slice 9
+		var mag: String = SimWorld.Network13.Maglev13.Squads13.plan(w, order, mini(mini(deficit, spare), _room(w, dest, key)))
+		if mag != SimWorld.Network13.Maglev13.Squads13.GO_ON:
+			return mag
 	if SimWorld.Network13.Rail13.Trains13.ship_goods(w, int(order.owner), int(order.id), from, to, key, mini(mini(deficit, spare), _room(w, dest, key))):
 		return ""   # slice 4: a train took it
 	var carrier := pick_carrier(w, int(order.owner), from)

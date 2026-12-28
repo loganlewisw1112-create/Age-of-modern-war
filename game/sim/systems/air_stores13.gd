@@ -52,7 +52,7 @@ static func _sync(w: SimWorld) -> void:
 			var type := String(floor.get("room", {}).get("full13", ""))
 			if type == "air_stores":
 				deep = int(floor.id)
-			elif C5.stores("racks").has(type):
+			elif C5.stores("racks").has(type) and (type != "maglev_terminal" or SimWorld.Network13.Maglev13.on(w) and SimWorld.Network13.Maglev13.MagModules13.weapons_stop(w, bunker)):   # slice 9: with its weapons lift room
 				there[int(floor.id)] = type
 		if not all.has(bunker):
 			if deep < 0 and not there.values().has("air_basilisk"):

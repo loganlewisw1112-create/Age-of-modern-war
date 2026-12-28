@@ -288,6 +288,16 @@ static func _gate(w: SimWorld, row: Dictionary, team: int) -> void:
 	row.gate = team
 
 
+## Entry points (slice 9, LOG-05f; bodies: job S5). A landed, empty Anvil leaves the map for the maglev's heavy strip as one whole unit, and its yard keeps its place; {} when it cannot.
+static func take_below(_w: SimWorld, _id: int) -> Dictionary:
+	return {}
+
+
+## The unit take_below gave is on the map again at `at`, under its old id. False when there is no room.
+static func come_up(_w: SimWorld, _unit: Dictionary, _at: Vector2) -> bool:
+	return false
+
+
 static func _yard_step(w: SimWorld, st: Dictionary, b: Dictionary) -> void:
 	var fid := int(b.owner)
 	var ours := Strike13.ours(w, fid)

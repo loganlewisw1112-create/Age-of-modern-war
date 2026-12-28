@@ -61,7 +61,7 @@ static func tick(w: SimWorld) -> void:
 	Evac13.tick(w)   # POP-05
 	if w.tick % C3.PEOPLE_TICKS != 0 or live.is_empty():
 		return
-	for id in live:
+	for id in (SimWorld.Network13.Far13.due(w, live) if w.sys_state.has("far13") else live):   # slice 9: a distant bunker is summed up later
 		_step(w, w.entities[id], people[id])
 	for id in live:
 		_refugees(w, id, live)
@@ -194,6 +194,8 @@ static func _refugees(w: SimWorld, id: int, live: Array) -> void:
 			continue
 		var to: Dictionary = people[other]
 		var room: int = capacity(w.entities[other]) - Xeno.place_total(to)
+		if SimWorld.Network13.Maglev13.on(w):
+			room -= SimWorld.Network13.Maglev13.Squads13.coming(w, other)   # slice 9: who sits in a train has a place there
 		if int(to.pressure) < int(C3.POP_RULES.pressure_at) and room > 0:
 			var moved := Xeno.place_move(rec, to, mini(n, room))
 			w.emit("People13Moved", {"building_id": id, "to_bunker": other, "people": moved.size(), "owner": int(w.entities[id].owner)})

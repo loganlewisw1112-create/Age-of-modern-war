@@ -119,6 +119,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if not hostile:
 			if int(floor.origin.y) != -floors.size() or floors.size() >= MAX_FLOORS:
 				return "Select the deepest floor to survey the next stratum."
+			if SimWorld.Network13.Maglev13.dig_error(entrance) != "":   # G13 slice 9
+				return SimWorld.Network13.Maglev13.dig_error(entrance)
 			if floor.has("next_stratum"):
 				return "The next stratum has already been surveyed."
 		elif int(floor.get("survey_until", 0)) > w.tick:
@@ -216,6 +218,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return ""
 	if floors.size() >= MAX_FLOORS:
 		return "This bunker has reached its floor limit."
+	if SimWorld.Network13.Maglev13.dig_error(entrance) != "":   # G13 slice 9
+		return SimWorld.Network13.Maglev13.dig_error(entrance)
 	if w.sys_state.get(JOBS, {}).has(id):
 		return excavation_status(w, id)
 	var depth := floors.size() + 1
@@ -278,7 +282,7 @@ static func _shut13(room: Dictionary) -> bool:
 
 ## A room type's name, cost and function: G12's rooms, then slice 3's civil floors, then slice 4's hub.
 static func room_def(type: String) -> Dictionary:
-	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, SimWorld.Network13.AirTube13.C5.FLOORS.get(type, {}))))
+	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, SimWorld.Network13.AirTube13.C5.FLOORS.get(type, SimWorld.Network13.Maglev13.C9.FLOORS.get(type, {})))))
 
 
 static func room_online(entrance: Dictionary, type: String) -> bool:

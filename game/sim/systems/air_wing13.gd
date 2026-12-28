@@ -216,6 +216,11 @@ static func _move_home(w: SimWorld, c: Dictionary, f: Dictionary) -> void:
 	Craft13._emit(w, "AirRebased", c)
 
 
+## Entry point (slice 9, LOG-05e): a stowed aircraft goes to another floor by way of the maglev (state "car" while it is on its way). "" or why not. Body: job S4, on _move_home.
+static func move_craft(_w: SimWorld, _craft_id: int, _to_floor_id: int) -> String:
+	return SimWorld.Network13.NOT_BUILT
+
+
 ## Where an aircraft without any bunker waits: over the nearest building of its side.
 static func rally(w: SimWorld, fid: int, from: Vector2) -> Vector2:
 	var best := from

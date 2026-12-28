@@ -24,6 +24,10 @@ const Signature13 = preload("res://sim/systems/signature13.gd")   # slice 4 DEF-
 const AirTube13 = preload("res://sim/systems/air_tube13.gd")   # slice 5: launch tube, portal, pad, launch control
 const AirWing13 = preload("res://sim/systems/air_wing13.gd")   # slice 5: factories, hangars, aircraft
 
+const Maglev13 = preload("res://sim/systems/maglev13.gd")   # slice 9: maglev terminals, tracks, trains
+const Grid13 = preload("res://sim/systems/grid13.gd")   # slice 9: the shared grid
+const Far13 = preload("res://sim/systems/far13.gd")   # slice 9: distant bunkers sleep
+
 const KEY := "network13"
 const HUMAN_A := "human_a"
 const OWNER_SYNC_TICKS := 20   # bunker owner scan (capture), over bunker records only
@@ -348,6 +352,12 @@ static func tick(w: SimWorld) -> void:
 	if w.sys_state.has(AirTube13.KEY):
 		AirTube13.tick(w)   # slice 5: tubes, portals, launch control
 		AirWing13.tick(w)   # slice 5: aircraft, after the tube has moved on
+	if w.sys_state.has(Maglev13.KEY):
+		Maglev13.tick(w)   # slice 9: terminals, halls; its trains moved with Rail13's
+	if w.sys_state.has(Far13.KEY):
+		Far13.tick(w)   # slice 9
+	if net.has("practice") and bool(w.cfg.get("practice13_s9", false)):
+		preload("res://sim/systems/practice13_s9.gd").tick(w)   # PLAY-09
 
 
 ## First line of Understrike11.on_entrance_destroyed, before G12 destroys what is on the floors (C7).
@@ -355,6 +365,7 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 	var net: Dictionary = w.sys_state[KEY]
 	var id := int(entrance.id)
 	Stock13.on_destroyed(w, entrance)   # slice 2: its stock and held stock leave the ledger (D5)
+	Maglev13.on_entrance_destroyed(w, entrance, killer)   # slice 9: the hall; Rail13's line takes the trains in it
 	Rail13.on_entrance_destroyed(w, entrance, killer)   # slice 4: before its portals and floors go
 	AirWing13.on_entrance_destroyed(w, entrance, killer)   # slice 5: aircraft below go with it, those outside look for a home
 	AirTube13.on_entrance_destroyed(w, entrance, killer)   # slice 5
@@ -482,6 +493,9 @@ static func count_check(w: SimWorld) -> Array[String]:
 	errors.append_array(Rail13.check(w))
 	errors.append_array(AirTube13.check(w))   # slice 5
 	errors.append_array(AirWing13.check(w))   # slice 5
+	errors.append_array(Maglev13.check(w))   # slice 9
+	errors.append_array(Grid13.check(w))
+	errors.append_array(Far13.check(w))
 	for id in entrance_ids:
 		for floor in w.entities[id].get("understrike_floors", []):
 			var held := Floor11.reserved_bays(floor)

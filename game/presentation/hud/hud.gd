@@ -9,6 +9,8 @@ const HT = preload("res://presentation/hud/hud_theme.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")  # G13 NET-03 / LOG-01: Network page, link and trip orders
 const RailPage13 = preload("res://presentation/hud/rail_page13.gd")  # G13 slice 4: Rail tab, station, train, hub and lift cards
 const AirPage13 = preload("res://presentation/hud/air_page13.gd")  # G13 slice 5: the air wing's cards and alerts
+const MaglevPage13 = preload("res://presentation/hud/maglev_page13.gd")  # G13 slice 9: Maglev tab, terminal and train cards, alerts
+const GridPage13 = preload("res://presentation/hud/grid_page13.gd")  # G13 slice 9: Grid tab and alerts
 const CommandPage13 = preload("res://presentation/hud/command_page13.gd")  # G13 slice 4: Command Post page, standing orders
 const BorerPage13 = preload("res://presentation/hud/borer_page13.gd")  # G13 slice 4: how a borer bores, its parts
 const AttackPage13 = preload("res://presentation/hud/attack_page13.gd")  # G13 slice 4: attacks on the railway, one alert line each
@@ -744,6 +746,7 @@ func _refresh() -> void:
 		_timber.text = T12Hud.bar_text(w, _pf())
 	F12Hud.refresh(self, _food12, w, _pf())   # G12 food
 	AirPage13.watch(self, w)   # G13 slice 5: aircraft that cannot leave or come home
+	MaglevPage13.watch(self, w)   # G13 slice 9: what waits in a terminal
 	var fuel := int(f.stock.get("fuel", 0))
 	var ammo := int(f.stock.get("ammo", 0))
 	_fuel.text = "FUEL %d%s" % [fuel, " LOW" if fuel < 100 else ""]
@@ -1074,6 +1077,7 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 		else:
 			sig += FreightPage13.floor_sig(w, ents[0], ents[0].understrike_floors[_us_index(ents[0].understrike_floors)] if not ents[0].get("understrike_floors", []).is_empty() else {})
 	sig += AirPage13.sig(self, w)   # G13 slice 5
+	sig += MaglevPage13.sig(self, w) + GridPage13.sig(self, w)   # G13 slice 9
 	var qsig := ""
 	if mode == "units":
 		sig += BorerPage13.surface_sig(w, ents)   # G13 slice 4
@@ -1204,6 +1208,8 @@ func _build_bunker_card(e: Dictionary) -> void:
 		return
 	if AirPage13.build(self, e):   # G13 slice 5: an air wing card is open, or the floor is an air floor
 		return
+	if MaglevPage13.build(self, e) or GridPage13.build(self, e):   # G13 slice 9: a maglev or grid card is open
+		return
 	if bunker.page == RailPage13.PAGE and RailPage13.on(_world()):   # G13 slice 4
 		RailPage13.build(self, e)
 		return
@@ -1250,6 +1256,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 		FloorCard13.build(self, e, floors[index] if index >= 0 else {})
 		RailPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})   # G13 slice 4: station, hub
 		AirPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})   # G13 slice 5
+		MaglevPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})   # G13 slice 9: the terminal
 		CommandPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})
 		BorerPage13.add_floor_button(self)
 		CivilPage13.add_floor_buttons(self, e)   # G13 civil13: Residents, Civil Floors
@@ -2285,6 +2292,8 @@ func _on_events(events: Array) -> void:
 	objectives.update(w, pf, events)
 	for ev in events:
 		if AirPage13.event(self, w, ev):   # G13 slice 5
+			continue
+		if MaglevPage13.event(self, w, ev) or GridPage13.event(self, w, ev):   # G13 slice 9: Mag13..., Grid13...
 			continue
 		if ["Network13", "Rail13", "Command13", "Borer13"].any(func(k): return String(ev.get("type", "")).begins_with(k)):   # G13: grouped bunker-network alerts (C14)
 			if not AttackPage13.told_elsewhere(ev, events):

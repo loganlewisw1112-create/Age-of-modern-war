@@ -580,6 +580,9 @@ func _fit_rooms() -> void:
 
 
 func _fit_view() -> void:
+	if FFV.MaglevFloor13.uses(current_floor()):   # slice 9: 48 x 29 tiles, it pans
+		FFV.MaglevFloor13.fit(self)
+		return
 	if shown_mode() == "rooms" or FFV.AirFloor13.uses(current_floor()):   # slice 5: an air floor is one picture, hall and rooms
 		_fit_rooms()
 	else:
@@ -723,6 +726,7 @@ func _on_hand_over(_events: Array) -> void:
 		return
 	if RailView13.on(w):
 		_rail13.read(w, entrance(), floor_index)   # slice 4
+	FFV.MaglevFloor13.read(w, entrance(), floor_index)   # slice 9
 	var net: Dictionary = w.sys_state[PortalView13.KEY]
 	var floor := current_floor()
 	for id in net.trips:

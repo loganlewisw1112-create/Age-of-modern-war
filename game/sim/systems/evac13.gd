@@ -66,6 +66,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return "Choose another bunker to move to."
 	if _route(w, from, to) < 0:
 		return "There is no open link to %s." % _name(w, to)
+	if cmd.has("by") and typeof(cmd.by) != TYPE_STRING and SimWorld.Network13.Maglev13.on(w):   # slice 9: "maglev" or none
+		return "This order is not valid."
 	return ""
 
 
@@ -83,10 +85,14 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if not w.sys_state.has(KEY):
 		w.sys_state[KEY] = {}
 	w.sys_state[KEY][from] = {"from": from, "to": to, "left": n, "moved": 0, "next": w.tick + C3.EVAC_TICKS, "reason": "", "owner": owner}
+	if cmd.has("by") and SimWorld.Network13.Maglev13.on(w):
+		w.sys_state[KEY][from].by = String(cmd.by)   # slice 9
 	w.emit("Evac13", {"owner": owner, "building_id": from, "to_bunker": to, "moved": 0, "state": "started"})
 
 
 static func _end(w: SimWorld, from: int) -> void:
+	if SimWorld.Network13.Maglev13.on(w):
+		SimWorld.Network13.Maglev13.Squads13.evac_over(w, running(w, from))   # slice 9
 	w.sys_state[KEY].erase(from)
 	if (w.sys_state[KEY] as Dictionary).is_empty():
 		w.sys_state.erase(KEY)
@@ -115,6 +121,8 @@ static func tick(w: SimWorld) -> void:
 			job.reason = _cut_text(w, from, to)
 			continue
 		job.reason = ""
+		if SimWorld.Network13.Maglev13.on(w) and SimWorld.Network13.Maglev13.Squads13.evac_step(w, job):
+			continue   # slice 9: a train carries this group
 		var a := People13.record(w, from)
 		var b := People13.record(w, to)
 		var moved := move_group(a, b, mini(int(job.left), C3.EVAC_GROUP))
@@ -175,6 +183,7 @@ static func page(w: SimWorld, fid: int, entrance_id: int) -> Dictionary:
 	if job.is_empty():
 		return {}
 	var to := int(job.to)
-	var over: int = maxi(0, Xeno.place_total(People13.record(w, to)) + int(job.left) - People13.capacity(w.entities[to]))
+	var aboard: int = SimWorld.Network13.Maglev13.Squads13.coming(w, to) if SimWorld.Network13.Maglev13.on(w) else 0   # slice 9
+	var over: int = maxi(0, aboard + Xeno.place_total(People13.record(w, to)) + int(job.left) - People13.capacity(w.entities[to]))
 	return {"from": entrance_id, "to": to, "to_name": _name(w, to), "left": int(job.left), "moved": int(job.moved),
 		"reason": String(job.reason), "over": over, "effect": "" if over == 0 else C3.CROWD_TEXT % [_name(w, to), over]}
