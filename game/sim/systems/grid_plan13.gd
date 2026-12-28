@@ -31,7 +31,7 @@ static func own(row: Dictionary) -> Dictionary:
 	return {"short": short, "from_battery": used, "refill": refill, "spare_make": make if missing == 0 else 0, "spare_battery": above if missing == 0 else 0}
 
 
-## {sent {id: n}, got {id: n}, by_class {id: {class: n}}, short {id: {class: n}}, from_battery {id: n of `sent` out of the battery}, line_use {line id: n},
+## {sent {id: n}, got {id: n}, from {id: {donor id: n of `got`}}, by_class {id: {class: n}}, short {id: {class: n}}, from_battery {id: n of `sent` out of the battery}, line_use {line id: n},
 ## line_flow {line id: n, + from the lower bunker id to the higher}}. Every bunker and every line has its entry, in id order.
 static func share(rows: Array, lines: Array, turn := TURN) -> Dictionary:
 	var by_id := {}
@@ -41,11 +41,12 @@ static func share(rows: Array, lines: Array, turn := TURN) -> Dictionary:
 	ids.sort()
 	var net := _net(ids, lines)
 	var spare := {}
-	var out := {"sent": {}, "got": {}, "by_class": {}, "short": {}, "from_battery": {}, "line_use": {}, "line_flow": {}}
+	var out := {"sent": {}, "got": {}, "from": {}, "by_class": {}, "short": {}, "from_battery": {}, "line_use": {}, "line_flow": {}}
 	for id in ids:
 		spare[id] = int(by_id[id].spare_make) + int(by_id[id].spare_battery)
 		out.sent[id] = 0
 		out.got[id] = 0
+		out.from[id] = {}
 		out.by_class[id] = {"life": 0, "defense": 0, "production": 0}
 		out.short[id] = (by_id[id].short as Dictionary).duplicate()
 	for c in CLASSES:
@@ -53,7 +54,7 @@ static func share(rows: Array, lines: Array, turn := TURN) -> Dictionary:
 		while not open.is_empty():
 			var still: Array = []
 			for id in open:
-				var got := _draw(id, mini(maxi(1, turn), int(out.short[id][c])), spare, net, out.sent)
+				var got := _draw(id, mini(maxi(1, turn), int(out.short[id][c])), spare, net, out.sent, out.from[id])
 				out.got[id] += got
 				out.by_class[id][c] += got
 				out.short[id][c] -= got
@@ -86,7 +87,7 @@ static func _net(ids: Array, lines: Array) -> Dictionary:
 		next[list[i].b].append([list[i].a, list[i].id, i])
 	for id in ids:
 		next[id].sort()
-	return {"lines": list, "next": next}
+	return {"lines": list, "next": next, "turn": 0, "ways": {}}   # ways {bunker: [turn, way]}: a way found holds until `turn` moves on
 
 
 static func _room(l: Dictionary, from: int) -> int:   # what the line still carries away from this bunker; what flows against it makes room
@@ -94,10 +95,12 @@ static func _room(l: Dictionary, from: int) -> int:   # what the line still carr
 
 
 ## Up to n units for one bunker from the nearest donor that can reach it (fewest lines, then the lowest id), then the next one. Returns what came.
-static func _draw(to: int, n: int, spare: Dictionary, net: Dictionary, sent: Dictionary) -> int:
+static func _draw(to: int, n: int, spare: Dictionary, net: Dictionary, sent: Dictionary, from: Dictionary) -> int:
 	var got := 0
 	while got < n:
-		var way := _nearest(to, spare, net)
+		if not net.ways.has(to) or int(net.ways[to][0]) != int(net.turn):
+			net.ways[to] = [net.turn, _nearest(to, spare, net)]
+		var way: Dictionary = net.ways[to][1]
 		if way.is_empty():
 			break
 		var part := mini(n - got, int(spare[way.donor]))
@@ -105,9 +108,16 @@ static func _draw(to: int, n: int, spare: Dictionary, net: Dictionary, sent: Dic
 			part = mini(part, _room(net.lines[q[0]], q[1]))
 		for q in way.steps:
 			var l: Dictionary = net.lines[q[0]]
+			var back: int = int(l.b) if q[1] == int(l.a) else int(l.a)
+			var opens := _room(l, back) == 0
 			l.flow += part if q[1] == int(l.a) else -part
+			if opens or _room(l, q[1]) == 0:   # a line filled up, or one that was full the other way has room again: every way is looked for anew
+				net.turn += 1
 		spare[way.donor] -= part
+		if int(spare[way.donor]) == 0:
+			net.turn += 1
 		sent[way.donor] += part
+		from[way.donor] = int(from.get(way.donor, 0)) + part
 		got += part
 	return got
 

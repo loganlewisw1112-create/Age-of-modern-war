@@ -464,6 +464,8 @@ static func _bunkers(st: Dictionary, sp: Dictionary) -> String:
 	var Construction = _sim("construction")
 	w.factions[0].stage = 10
 	w.factions[0].credits = 5000000
+	for key in ["ore", "timber"]:   # the terminals cost both
+		w.factions[0].stock[key] = 500000
 	for k in w.factions[0].stock:
 		w.factions[0].stock[k] = 200000
 	var hq: Dictionary = w.buildings_of(0, "hq")[0]
@@ -591,6 +593,10 @@ static func _maglev(st: Dictionary) -> String:
 		if not _until(st, row[0], row[1], row[3]):
 			return "NOT BUILT: %d times %s did not come in %d ticks" % [row[1], row[0], row[3]]
 	st.built.trains = n
+	for b in st.bunkers:   # something to send
+		if _sim("stock13").capacity(w, b, "ore") <= 0:
+			b.understrike_floors[0].room = {"id": w._new_id(), "type": "storage", "remaining_ticks": 0}
+		_sim("stock13").put(w, b, "ore", 400)
 	return ""
 
 
