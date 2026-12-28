@@ -24,9 +24,6 @@ const NONE := {}
 const ORDERS := ["ugv_silent", "ugv_fiber", "ugv_loiter"]
 const FIRED_SEEN := 60        # a silent drone that fired this many ticks ago is seen like any other
 
-static var _role := {}        # def -> role of the drone ("" = none)
-static var _drone_src := {}   # def -> it is a flying drone (content is read-only)
-
 
 # ================================================================ the finished rows of a side
 ## {picket / skyward / breaker: merged effects, "": effects of the global techs, n}. Rebuilt when the side finished another project.
@@ -52,12 +49,9 @@ static func tech(w: SimWorld, fid: int) -> Dictionary:
 	return t
 
 
+## Role of the drone ("" = none).
 static func role(e: Dictionary) -> String:
-	var r = _role.get(e.def)
-	if r == null:
-		r = String(Strike13.def("units", String(e.def)).get("ugv", NONE).get("role", ""))
-		_role[e.def] = r
-	return r
+	return String(Strike13.def("units", String(e.def)).get("ugv", NONE).get("role", ""))
 
 
 ## Effects of drone e's role track.
@@ -129,12 +123,10 @@ static func from_above(src: Dictionary, s: Dictionary) -> bool:
 
 
 static func _flying_drone(def: String) -> bool:
-	if not _drone_src.has(def):
-		var d := Content.unit(def)
-		var cd: Dictionary = SimWorld.Airdef.cfg().get("counter_drone", {})
-		_drone_src[def] = bool(d.get("drone", false)) or (cd.get("drone_roles", []) as Array).has(String(d.get("role", ""))) \
-			or (cd.get("drone_aircraft", []) as Array).has(String(d.get("aircraft", ""))) or String(d.get("aircraft", "")).contains("drone")
-	return _drone_src[def]
+	var d := Content.unit(def)
+	var cd: Dictionary = SimWorld.Airdef.cfg().get("counter_drone", {})
+	return bool(d.get("drone", false)) or (cd.get("drone_roles", []) as Array).has(String(d.get("role", ""))) \
+		or (cd.get("drone_aircraft", []) as Array).has(String(d.get("aircraft", ""))) or String(d.get("aircraft", "")).contains("drone")
 
 
 ## Weapon range: Skywards against aircraft (their guns that also hit the ground reach further only while they aim at one).

@@ -800,11 +800,10 @@ static func tick(w: SimWorld) -> void:
 		bay_step(w, e, a, rule().bay, "anvil_bay", not a.has("off") and not a.ph in ["pad", "down", "lift", "land"])
 
 
-static var _stats := {}
-
-
-static func gun_stats(e: Dictionary, wid: String) -> Dictionary:
-	if not _stats.has(wid):
+## Stats of a gun by weapon, kept with the match (B-328: no static table that fills while the view may read it).
+static func gun_stats(w: SimWorld, e: Dictionary, wid: String) -> Dictionary:
+	var known: Dictionary = w.cache.get_or_add("anvil_guns", {})
+	if not known.has(wid):
 		var wd := Content.weapon(wid)
 		var s: Dictionary = SimWorld.Combat.stats(e).duplicate()
 		for k in ["range", "cooldown", "accuracy", "damage"]:
@@ -812,8 +811,8 @@ static func gun_stats(e: Dictionary, wid: String) -> Dictionary:
 		var low := bool(wd.get("anti_air_low", false))
 		s.merge({"weapon": wid, "cls": String(wd["class"]), "setup": 0, "salvo": 1, "splash": float(wd.get("splash", 0)), "guided": bool(wd.get("guided", false)),
 			"indirect": bool(wd.get("indirect", false)), "min_range": 0.0, "air_only": bool(wd.get("air_only", false)), "aa": low, "aa_low": low, "aa_high": false}, true)
-		_stats[wid] = s
-	return _stats[wid]
+		known[wid] = s
+	return known[wid]
 
 
 static func _find_target(w: SimWorld, e: Dictionary, s: Dictionary):
@@ -868,7 +867,7 @@ static func step_guns(w: SimWorld, e: Dictionary, a: Dictionary, guns: Array) ->
 			g[row[0]] = left
 			continue
 		g.erase(row[0])
-		var s := gun_stats(e, String(row[1]))
+		var s := gun_stats(w, e, String(row[1]))
 		var t = _find_target(w, e, s)
 		if t != null:
 			var cd := _shoot(w, e, s, t)
@@ -893,7 +892,7 @@ static func bay_step(w: SimWorld, e: Dictionary, a: Dictionary, r: Dictionary, w
 			return
 		if not may or int(a.m) <= 0:
 			return
-		var t = _find_target(w, e, gun_stats(e, wid))
+		var t = _find_target(w, e, gun_stats(w, e, wid))
 		if t != null:
 			a.bay = {"ph": "rise", "t": int(r.move_ticks), "n": 0, "tg": int(t.id)}
 		return
@@ -905,7 +904,7 @@ static func bay_step(w: SimWorld, e: Dictionary, a: Dictionary, r: Dictionary, w
 		"rise":
 			b.ph = "fire"
 		"fire":
-			var s := gun_stats(e, wid)
+			var s := gun_stats(w, e, wid)
 			var t = SimWorld.Combat._valid_target(w, int(e.owner), int(b.tg), s)
 			if t == null or SimWorld.Combat.dist_to(e.pos, t) > float(s.range):
 				t = _find_target(w, e, s)

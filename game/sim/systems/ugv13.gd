@@ -57,9 +57,6 @@ const W_BLACKOUT := "Paused: blackout."
 const W_OFF := "Paused by order."
 const W_SAB := "Sabotaged: repairs under way"
 
-static var _aux := {}        # drone def -> stats of its second weapon ({} = none); content is read-only
-static var _low := {}        # building def -> true: too low to cut a link (walls, wire, sandbags)
-
 
 # ================================================================ data
 static func on(w: SimWorld) -> bool:
@@ -391,11 +388,10 @@ static func _blocked(w: SimWorld, a: Vector2, s: Array, tall: Dictionary) -> boo
 	return false
 
 
+## Too low to cut a link: walls, wire, sandbags.
 static func _is_low(def_id: String) -> bool:
-	if not _low.has(def_id):
-		var d := Content.building(def_id)
-		_low[def_id] = d.has("wall") or d.has("gate") or d.has("line") or d.has("passable_for") or d.has("field_buildable")
-	return _low[def_id]
+	var d := Content.building(def_id)
+	return d.has("wall") or d.has("gate") or d.has("line") or d.has("passable_for") or d.has("field_buildable")
 
 
 ## A relay node (the breadcrumb the Bay's tunnel deploy drops, UGV-04): a link source of radius rules.relay_node until `ticks` from now.
@@ -605,12 +601,13 @@ static func aux_list(w: SimWorld, e: Dictionary) -> Array:
 
 ## Stats of extra weapon `wid` (default: the hull's own) for Combat._fire ({} = none): the hull's stats with the other gun, never braced, one
 ## shot a time.
-static func aux_stats(e: Dictionary, wid := "") -> Dictionary:
+static func aux_stats(w: SimWorld, e: Dictionary, wid := "") -> Dictionary:
 	if wid == "":
 		wid = String(ugv(e.def).get("weapon_aux", ""))
 	var key := String(e.def) + "/" + wid
-	if _aux.has(key):
-		return _aux[key]
+	var known: Dictionary = w.cache.get_or_add("ugv_aux", {})   # by drone and weapon, kept with the match
+	if known.has(key):
+		return known[key]
 	var s := {}
 	if wid != "":
 		var wd := Content.weapon(wid)
@@ -620,7 +617,7 @@ static func aux_stats(e: Dictionary, wid := "") -> Dictionary:
 		s.merge({"weapon": wid, "cls": String(wd["class"]), "setup": 0, "salvo": 1, "splash": float(wd.get("splash", 0)), "guided": false, "indirect": false,
 			"min_range": 0.0, "air_only": bool(wd.get("air_only", false)), "aa": bool(wd.get("anti_air_low", false)), "aa_low": bool(wd.get("anti_air_low", false)),
 			"aa_high": false, "anti_drone": bool(wd.get("anti_drone", false)), "inf13": float(wd.get("infantry_mult", 1.0)), "free13": bool(wd.get("no_ammo", false))}, true)
-	_aux[key] = s
+	known[key] = s
 	return s
 
 
@@ -628,7 +625,7 @@ static func _aux_step(w: SimWorld, e: Dictionary) -> void:
 	var list := aux_list(w, e)
 	for i in list.size():
 		if w.entities.has(int(e.id)):
-			_aux_gun(w, e, aux_stats(e, list[i]), "ac" if i == 0 else "ac2")
+			_aux_gun(w, e, aux_stats(w, e, list[i]), "ac" if i == 0 else "ac2")
 
 
 ## One extra gun; k = its cooldown key in e.ugv13.
@@ -722,7 +719,7 @@ static func _enemies_near(w: SimWorld, fid: int, p: Vector2, r: float) -> Array:
 
 
 ## 40 mm airburst: enemy ground units around the burst, besides the one aimed at; half damage at the edge.
-static func _airburst(w: SimWorld, e: Dictionary, t: Dictionary, at: Vector2, s := aux_stats(e)) -> void:
+static func _airburst(w: SimWorld, e: Dictionary, t: Dictionary, at: Vector2, s := aux_stats(w, e)) -> void:
 	var r := float(s.splash)
 	var near: Array = SimWorld.G4bMech.near_units(w, at, r)
 	near.sort_custom(func(a, b): return int(a.id) < int(b.id))

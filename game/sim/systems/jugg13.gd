@@ -408,7 +408,7 @@ static func _launchers(w: SimWorld, e: Dictionary, a: Dictionary, may: bool) -> 
 		return
 	if not may:
 		return
-	var s := SimWorld.Anvil13.gun_stats(e, "jugg_missile")
+	var s := SimWorld.Anvil13.gun_stats(w, e, "jugg_missile")
 	var t = SimWorld.Anvil13._find_target(w, e, s)
 	if t != null:
 		var cd := SimWorld.Anvil13._shoot(w, e, s, t)
