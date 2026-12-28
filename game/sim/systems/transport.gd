@@ -414,6 +414,8 @@ static func can_carry(c, u) -> String:
 		return "This transport cannot carry that unit."
 	if capacity(String(u.def)) > 0 and bay(String(c.def)).is_empty():
 		return "This transport cannot carry that unit."
+	if c.has("wing13") and SimWorld.Network13.AirWing13.Lift13.board_error(c, u) != "":
+		return SimWorld.Network13.AirWing13.Lift13.board_error(c, u)   # G13 slice 5: the Gryphon
 	var cp := caps(String(c.def))
 	if not cp.is_empty():
 		if int(cp.get(_group(cls), 0)) < _count_of(String(u.def)):
@@ -455,7 +457,7 @@ static func group_load(c) -> Dictionary:
 static func fits(c, u) -> bool:
 	if not bay(String(c.def)).is_empty():
 		return _bay_ok(c, u)
-	var cp := caps(String(c.def))
+	var cp: Dictionary = c.wing13.cap if c.has("wing13") else caps(String(c.def))   # G13 slice 5: set up for troops, or for troops and a vehicle
 	if cp.is_empty():
 		return cargo_size_of(String(u.def)) <= free_slots(c)
 	var g := _group(cargo_class_of(String(u.def)))
@@ -740,6 +742,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var c = w.entities.get(int(cmd.get("carrier", -1)))
 	if not is_carrier(c) or int(c.owner) != int(cmd.issuer):
 		return "Select one of your transports."
+	if c.has("wing13") and String(cmd.type) != "load":
+		return "Give it a landing zone to drop its load."   # G13 slice 5: air_mission
 	match String(cmd.type):
 		"load":
 			var why := "Select units to load."

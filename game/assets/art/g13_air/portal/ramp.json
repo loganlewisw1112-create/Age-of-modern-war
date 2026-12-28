@@ -1,0 +1,282 @@
+{
+ "cells": 0,
+ "domes": [
+  3.14159265358979
+ ],
+ "go": 2.66034118443435,
+ "guns": [
+  [
+   -2.45,
+   -2.45
+  ],
+  [
+   2.45,
+   2.45
+  ]
+ ],
+ "h": 1.2,
+ "lid": 0.62,
+ "mean": 0.851,
+ "n": 6,
+ "note": "pivot = the middle of the portal on the ground; *_cover is multiplied with the ground's colour",
+ "parts": {
+  "ramp_blade_0": {
+   "file": "portal/ramp_blade_0.png",
+   "frames": 1,
+   "h": 57,
+   "pivot": [
+    29,
+    0
+   ],
+   "w": 120,
+   "way": [
+    -0.500000059604645,
+    0.866025388240814
+   ]
+  },
+  "ramp_blade_0_cover": {
+   "file": "portal/ramp_blade_0_cover.png",
+   "frames": 1,
+   "h": 54,
+   "pivot": [
+    27,
+    -3
+   ],
+   "w": 117
+  },
+  "ramp_blade_1": {
+   "file": "portal/ramp_blade_1.png",
+   "frames": 1,
+   "h": 75,
+   "pivot": [
+    109,
+    0
+   ],
+   "w": 109,
+   "way": [
+    -1.0,
+    -0.0000000874227765734759
+   ]
+  },
+  "ramp_blade_1_cover": {
+   "file": "portal/ramp_blade_1_cover.png",
+   "frames": 1,
+   "h": 60,
+   "pivot": [
+    108,
+    -2
+   ],
+   "w": 104
+  },
+  "ramp_blade_2": {
+   "file": "portal/ramp_blade_2.png",
+   "frames": 1,
+   "h": 68,
+   "pivot": [
+    131,
+    40
+   ],
+   "w": 131,
+   "way": [
+    -0.499999910593033,
+    -0.866025447845459
+   ]
+  },
+  "ramp_blade_2_cover": {
+   "file": "portal/ramp_blade_2_cover.png",
+   "frames": 1,
+   "h": 54,
+   "pivot": [
+    125,
+    39
+   ],
+   "w": 120
+  },
+  "ramp_blade_3": {
+   "file": "portal/ramp_blade_3.png",
+   "frames": 1,
+   "h": 68,
+   "pivot": [
+    96,
+    57
+   ],
+   "w": 126,
+   "way": [
+    0.499999910593033,
+    -0.866025447845459
+   ]
+  },
+  "ramp_blade_3_cover": {
+   "file": "portal/ramp_blade_3_cover.png",
+   "frames": 1,
+   "h": 55,
+   "pivot": [
+    90,
+    57
+   ],
+   "w": 116
+  },
+  "ramp_blade_4": {
+   "file": "portal/ramp_blade_4.png",
+   "frames": 1,
+   "h": 74,
+   "pivot": [
+    0,
+    63
+   ],
+   "w": 111,
+   "way": [
+    1.0,
+    0.000000174845553146952
+   ]
+  },
+  "ramp_blade_4_cover": {
+   "file": "portal/ramp_blade_4_cover.png",
+   "frames": 1,
+   "h": 60,
+   "pivot": [
+    -4,
+    62
+   ],
+   "w": 104
+  },
+  "ramp_blade_5": {
+   "file": "portal/ramp_blade_5.png",
+   "frames": 1,
+   "h": 68,
+   "pivot": [
+    0,
+    17
+   ],
+   "w": 126,
+   "way": [
+    0.500000059604645,
+    0.866025388240814
+   ]
+  },
+  "ramp_blade_5_cover": {
+   "file": "portal/ramp_blade_5_cover.png",
+   "frames": 1,
+   "h": 55,
+   "pivot": [
+    -5,
+    16
+   ],
+   "w": 120
+  },
+  "ramp_collar_back": {
+   "file": "portal/ramp_collar_back.png",
+   "frames": 1,
+   "h": 60,
+   "pivot": [
+    120,
+    60
+   ],
+   "w": 240
+  },
+  "ramp_collar_back_cover": {
+   "file": "portal/ramp_collar_back_cover.png",
+   "frames": 1,
+   "h": 61,
+   "pivot": [
+    121,
+    61
+   ],
+   "w": 242
+  },
+  "ramp_collar_front": {
+   "file": "portal/ramp_collar_front.png",
+   "frames": 1,
+   "h": 74,
+   "pivot": [
+    122,
+    0
+   ],
+   "w": 245
+  },
+  "ramp_collar_front_cover": {
+   "file": "portal/ramp_collar_front_cover.png",
+   "frames": 1,
+   "h": 61,
+   "pivot": [
+    121,
+    0
+   ],
+   "w": 242
+  },
+  "ramp_props": {
+   "file": "portal/ramp_props.png",
+   "frames": 1,
+   "h": 75,
+   "pivot": [
+    148,
+    8
+   ],
+   "w": 309
+  },
+  "ramp_ruin": {
+   "file": "portal/ramp_ruin.png",
+   "frames": 1,
+   "h": 145,
+   "pivot": [
+    147,
+    74
+   ],
+   "w": 292
+  },
+  "ramp_scar": {
+   "file": "portal/ramp_scar.png",
+   "frames": 1,
+   "h": 136,
+   "pivot": [
+    106,
+    74
+   ],
+   "w": 240
+  },
+  "ramp_shut_cover": {
+   "file": "portal/ramp_shut_cover.png",
+   "frames": 1,
+   "h": 124,
+   "pivot": [
+    123,
+    62
+   ],
+   "w": 246
+  },
+  "ramp_site": {
+   "file": "portal/ramp_site.png",
+   "frames": 1,
+   "h": 192,
+   "pivot": [
+    191,
+    96
+   ],
+   "w": 382
+  },
+  "ramp_skin_cover": {
+   "file": "portal/ramp_skin_cover.png",
+   "frames": 1,
+   "h": 190,
+   "pivot": [
+    191,
+    94
+   ],
+   "w": 382
+  },
+  "ramp_well": {
+   "file": "portal/ramp_well.png",
+   "frames": 2,
+   "h": 100,
+   "pivot": [
+    100,
+    50
+   ],
+   "w": 200
+  }
+ },
+ "r": 2.2,
+ "ro": 2.7,
+ "size": 6,
+ "thick": 1.1
+}

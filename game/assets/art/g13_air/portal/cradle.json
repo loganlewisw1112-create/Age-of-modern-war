@@ -1,0 +1,330 @@
+{
+ "cells": 0,
+ "domes": [
+  3.14159265358979
+ ],
+ "go": 4.01661192105262,
+ "guns": [
+  [
+   -3.75,
+   -3.75
+  ],
+  [
+   3.75,
+   3.75
+  ]
+ ],
+ "h": 1.5,
+ "lid": 0.62,
+ "mean": 0.851,
+ "n": 8,
+ "note": "pivot = the middle of the portal on the ground; *_cover is multiplied with the ground's colour",
+ "parts": {
+  "cradle_blade_0": {
+   "file": "portal/cradle_blade_0.png",
+   "frames": 1,
+   "h": 88,
+   "pivot": [
+    0,
+    0
+   ],
+   "w": 135,
+   "way": [
+    -0.382683396339417,
+    0.923879563808441
+   ]
+  },
+  "cradle_blade_0_cover": {
+   "file": "portal/cradle_blade_0_cover.png",
+   "frames": 1,
+   "h": 85,
+   "pivot": [
+    -2,
+    -3
+   ],
+   "w": 129
+  },
+  "cradle_blade_1": {
+   "file": "portal/cradle_blade_1.png",
+   "frames": 1,
+   "h": 95,
+   "pivot": [
+    125,
+    0
+   ],
+   "w": 125,
+   "way": [
+    -0.923879504203796,
+    0.382683485746384
+   ]
+  },
+  "cradle_blade_1_cover": {
+   "file": "portal/cradle_blade_1_cover.png",
+   "frames": 1,
+   "h": 92,
+   "pivot": [
+    123,
+    -3
+   ],
+   "w": 121
+  },
+  "cradle_blade_2": {
+   "file": "portal/cradle_blade_2.png",
+   "frames": 1,
+   "h": 77,
+   "pivot": [
+    176,
+    0
+   ],
+   "w": 176,
+   "way": [
+    -0.923879504203796,
+    -0.382683426141739
+   ]
+  },
+  "cradle_blade_2_cover": {
+   "file": "portal/cradle_blade_2_cover.png",
+   "frames": 1,
+   "h": 65,
+   "pivot": [
+    176,
+    -1
+   ],
+   "w": 170
+  },
+  "cradle_blade_3": {
+   "file": "portal/cradle_blade_3.png",
+   "frames": 1,
+   "h": 73,
+   "pivot": [
+    191,
+    62
+   ],
+   "w": 191,
+   "way": [
+    -0.382683575153351,
+    -0.923879504203796
+   ]
+  },
+  "cradle_blade_3_cover": {
+   "file": "portal/cradle_blade_3_cover.png",
+   "frames": 1,
+   "h": 60,
+   "pivot": [
+    190,
+    61
+   ],
+   "w": 183
+  },
+  "cradle_blade_4": {
+   "file": "portal/cradle_blade_4.png",
+   "frames": 1,
+   "h": 99,
+   "pivot": [
+    135,
+    88
+   ],
+   "w": 135,
+   "way": [
+    0.382683604955673,
+    -0.923879444599152
+   ]
+  },
+  "cradle_blade_4_cover": {
+   "file": "portal/cradle_blade_4_cover.png",
+   "frames": 1,
+   "h": 85,
+   "pivot": [
+    131,
+    88
+   ],
+   "w": 129
+  },
+  "cradle_blade_5": {
+   "file": "portal/cradle_blade_5.png",
+   "frames": 1,
+   "h": 106,
+   "pivot": [
+    0,
+    95
+   ],
+   "w": 125,
+   "way": [
+    0.923879563808441,
+    -0.382683426141739
+   ]
+  },
+  "cradle_blade_5_cover": {
+   "file": "portal/cradle_blade_5_cover.png",
+   "frames": 1,
+   "h": 91,
+   "pivot": [
+    -2,
+    95
+   ],
+   "w": 121
+  },
+  "cradle_blade_6": {
+   "file": "portal/cradle_blade_6.png",
+   "frames": 1,
+   "h": 78,
+   "pivot": [
+    0,
+    67
+   ],
+   "w": 176,
+   "way": [
+    0.923879563808441,
+    0.382683306932449
+   ]
+  },
+  "cradle_blade_6_cover": {
+   "file": "portal/cradle_blade_6_cover.png",
+   "frames": 1,
+   "h": 65,
+   "pivot": [
+    -7,
+    66
+   ],
+   "w": 169
+  },
+  "cradle_blade_7": {
+   "file": "portal/cradle_blade_7.png",
+   "frames": 1,
+   "h": 71,
+   "pivot": [
+    0,
+    0
+   ],
+   "w": 191,
+   "way": [
+    0.382683277130127,
+    0.923879623413086
+   ]
+  },
+  "cradle_blade_7_cover": {
+   "file": "portal/cradle_blade_7_cover.png",
+   "frames": 1,
+   "h": 60,
+   "pivot": [
+    -6,
+    -1
+   ],
+   "w": 184
+  },
+  "cradle_collar_back": {
+   "file": "portal/cradle_collar_back.png",
+   "frames": 1,
+   "h": 95,
+   "pivot": [
+    190,
+    95
+   ],
+   "w": 380
+  },
+  "cradle_collar_back_cover": {
+   "file": "portal/cradle_collar_back_cover.png",
+   "frames": 1,
+   "h": 96,
+   "pivot": [
+    191,
+    96
+   ],
+   "w": 382
+  },
+  "cradle_collar_front": {
+   "file": "portal/cradle_collar_front.png",
+   "frames": 1,
+   "h": 112,
+   "pivot": [
+    192,
+    0
+   ],
+   "w": 385
+  },
+  "cradle_collar_front_cover": {
+   "file": "portal/cradle_collar_front_cover.png",
+   "frames": 1,
+   "h": 96,
+   "pivot": [
+    191,
+    0
+   ],
+   "w": 382
+  },
+  "cradle_props": {
+   "file": "portal/cradle_props.png",
+   "frames": 1,
+   "h": 226,
+   "pivot": [
+    251,
+    113
+   ],
+   "w": 505
+  },
+  "cradle_ruin": {
+   "file": "portal/cradle_ruin.png",
+   "frames": 1,
+   "h": 217,
+   "pivot": [
+    209,
+    111
+   ],
+   "w": 426
+  },
+  "cradle_scar": {
+   "file": "portal/cradle_scar.png",
+   "frames": 1,
+   "h": 215,
+   "pivot": [
+    157,
+    110
+   ],
+   "w": 357
+  },
+  "cradle_shut_cover": {
+   "file": "portal/cradle_shut_cover.png",
+   "frames": 1,
+   "h": 194,
+   "pivot": [
+    193,
+    97
+   ],
+   "w": 386
+  },
+  "cradle_site": {
+   "file": "portal/cradle_site.png",
+   "frames": 1,
+   "h": 288,
+   "pivot": [
+    287,
+    144
+   ],
+   "w": 574
+  },
+  "cradle_skin_cover": {
+   "file": "portal/cradle_skin_cover.png",
+   "frames": 1,
+   "h": 287,
+   "pivot": [
+    287,
+    144
+   ],
+   "w": 573
+  },
+  "cradle_well": {
+   "file": "portal/cradle_well.png",
+   "frames": 2,
+   "h": 164,
+   "pivot": [
+    164,
+    82
+   ],
+   "w": 328
+  }
+ },
+ "r": 3.6,
+ "ro": 4.25,
+ "size": 9,
+ "thick": 1.1
+}

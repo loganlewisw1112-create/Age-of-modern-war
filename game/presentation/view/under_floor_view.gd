@@ -572,11 +572,18 @@ func _home_cell(floor: Dictionary, unit: Dictionary) -> Vector2:
 ## The Back Rooms frame (s2 section 4): one fixed frame of the hall and every back room of the type, the same 0.25 scale steps, no pan or zoom.
 func _fit_rooms() -> void:
 	var type := FFV.type_of(current_floor(), "rooms")   # a full floor's, or the type whose stage art is drawn
-	var bounds := FFV.rooms_bounds(type)
+	var bounds := FFV.AirFloor13.bounds(current_floor()) if FFV.AirFloor13.uses(current_floor()) else FFV.rooms_bounds(type)
 	var s := minf(content_rect.size.x / bounds.size.x, content_rect.size.y / bounds.size.y)
 	_scale = clampf(floorf(s * 4.0) / 4.0, 0.25, 3.0)
 	position = (content_rect.get_center() - bounds.get_center() * _scale).round()
 	scale = Vector2(_scale, _scale)
+
+
+func _fit_view() -> void:
+	if shown_mode() == "rooms" or FFV.AirFloor13.uses(current_floor()):   # slice 5: an air floor is one picture, hall and rooms
+		_fit_rooms()
+	else:
+		_fit()
 
 
 func _fit() -> void:
@@ -600,10 +607,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	Clinic13.pulse(world(), entrance(), _world_free())   # before the life floors' pulse, which moves the loading on
 	FFV.Life.pulse(world(), entrance(), _world_free())
-	if shown_mode() == "rooms":
-		_fit_rooms()
-	else:
-		_fit()
+	_fit_view()
 	_update_plan()
 	_update_dig()
 	_update_portals(delta)
@@ -2560,6 +2564,11 @@ func _label_clear(p: Vector2, text: String, col: Color, size: int, bold := true,
 
 
 ## A line with a fixed place (what goes on here, the floor's name): the tags drawn after it step clear of it.
+## How far right of the floor's big number its name begins: from B10 on the number is wider than the usual 60.
+static func name_x(index: int) -> float:
+	return maxf(60.0, UiKit.font(true).get_string_size("B%d" % (index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 12.0)
+
+
 func _fixed(p: Vector2, text: String, col: Color, size: int, bold := true, center := false) -> void:
 	_tags.append(label_box(p, UiKit.font(bold).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x, size, center))
 	_label(p, text, col, size, bold, center)
@@ -2730,8 +2739,9 @@ func _draw_state_labels(floor: Dictionary, e: Dictionary, room: Dictionary, name
 		_fixed(Vector2(content_rect.get_center().x, content_rect.position.y + 78.0), "NO SENSOR COVERAGE  ·  last known contacts", AMBER, 12, true, true)
 	var badge := content_rect.position + Vector2(16, 34)
 	_fixed(badge, "B%d" % (floor_index + 1), AMBER, 28)
-	_fixed(badge + Vector2(60, -6), name if not room.is_empty() else "UNFITTED FLOOR", TEXT, 16)
-	_fixed(badge + Vector2(60, 14), "%s  ·  floor %d of %d" % [String(floor.get("rock", "rock")).capitalize(), floor_index + 1, floors().size()], DIM, 12, false)
+	var beside := name_x(floor_index)
+	_fixed(badge + Vector2(beside, -6), name if not room.is_empty() else "UNFITTED FLOOR", TEXT, 16)
+	_fixed(badge + Vector2(beside, 14), "%s  ·  floor %d of %d" % [String(floor.get("rock", "rock")).capitalize(), floor_index + 1, floors().size()], DIM, 12, false)
 	var keys := "V / Esc  surface     PgUp / PgDn / wheel  floors"
 	var kf: Font = UiKit.font(false)
 	_fixed(Vector2(content_rect.end.x - 16 - kf.get_string_size(keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, content_rect.position.y + 26), keys, DIM, 12, false)

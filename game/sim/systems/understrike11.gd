@@ -278,7 +278,7 @@ static func _shut13(room: Dictionary) -> bool:
 
 ## A room type's name, cost and function: G12's rooms, then slice 3's civil floors, then slice 4's hub.
 static func room_def(type: String) -> Dictionary:
-	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, {})))
+	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, SimWorld.Network13.AirTube13.C5.FLOORS.get(type, {}))))
 
 
 static func room_online(entrance: Dictionary, type: String) -> bool:

@@ -128,6 +128,7 @@ var baseprops_layer: Node2D  # G7 BASE7
 var entity_layer: Node2D
 var fog_layer: Node2D
 var fx_layer: Node2D
+var air13 = null   # G13 slice 5: air_surface13.gd, only with the air wing on
 var fx12: Node2D   # G12 FX12 (presentation/view/fx12.gd)
 var ring_layer: Node2D
 var overlay_layer: Node2D
@@ -1139,6 +1140,8 @@ func entity_visible(e: Dictionary) -> bool:
 	var o := int(e.owner)
 	if o == player_fid:
 		return true
+	if air13 != null and air13.hides(e):   # G13 slice 5: an enemy portal nobody has found
+		return false
 	if e.kind == "building":
 		for c in Foot13.tiles(e):
 			if cell_visible(c):
@@ -1185,7 +1188,9 @@ func entity_at(p: Vector2, only_actionable: bool = true):
 	var hm: Dictionary = camera.height_map() if camera != null and camera.has_method("height_map") else {}
 	var sp := ViewUtil.world_to_screen_h(hm, p)
 	var zm: float = camera.zoom.x if camera != null else 1.0
-	var best = null
+	var best = air13.at(sp) if air13 != null else null   # G13 slice 5: an aircraft is picked by its picture, high over its ground point
+	if best != null:
+		return best
 	var best_d := 1e9
 	var rej := ViewUtil.world_reject(ViewUtil.unit_reach(0.9, zm))
 	var c := Vector2i(floori(p.x), floori(p.y))
@@ -1221,7 +1226,7 @@ func entity_at(p: Vector2, only_actionable: bool = true):
 			if bpick != null:
 				continue   # a footprint hit already wins over every roof
 			# G7.1 CONTROL71: no footprint hit -> the nearest building sprite body (the roof of a tall building, a thin wall)
-			var bd := ViewUtil.building_dist(sp, o, s, zm, Foot13.of(e))
+			var bd := ViewUtil.building_dist(sp, o, s, zm, Foot13.of(e)) if air13 == null or not air13.is_flat(String(e.def)) else -1.0   # G13 slice 5: a portal or a pad has no roof
 			if bd >= 0.0 and bd < bd_best and (entity_visible(e) or (not only_actionable and _remembered(int(e.id)))):
 				bd_best = bd
 				rpick = e
@@ -1238,6 +1243,8 @@ func entity_at(p: Vector2, only_actionable: bool = true):
 
 
 func _remembered(eid: int) -> bool:
+	if air13 != null and world.memory.get(player_fid, {}).has(eid) and air13.hides_memory(eid, world.memory[player_fid][eid]):   # G13 slice 5
+		return false
 	return world.memory.get(player_fid, {}).has(eid)
 
 

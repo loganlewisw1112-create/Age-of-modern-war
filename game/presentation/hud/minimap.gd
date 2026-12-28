@@ -348,6 +348,8 @@ func _rebuild_dots(w: SimWorld) -> void:
 	for eid in mem:
 		var m: Dictionary = mem[eid]
 		var mp: Vector2 = m.pos
+		if mv.get("air13") != null and mv.air13.hides_memory(int(eid), m):   # G13 slice 5
+			continue
 		if w.entities.has(int(eid)) and _seen_idx(own_vis, floori(mp.x), floori(mp.y)):
 			continue  # drawn live below
 		var ocol := G3.side_color(w, int(m.owner)) if w.factions.has(int(m.owner)) else Color.RED
@@ -376,6 +378,8 @@ func _rebuild_dots(w: SimWorld) -> void:
 		var ally: bool = cc[1]
 		# Enemies only where the player (or an ally) can see.
 		if not cc[2] and not ally and not _seen_idx(vis, floori(p.x), floori(p.y)):
+			continue
+		if mv.get("air13") != null and mv.air13.hides(e):   # G13 slice 5: an enemy portal nobody has found
 			continue
 		# G4b: concealed enemy snipers stay off the minimap unless our team spots them
 		if not cc[2] and not ally and k == "unit" and e.get("hid", false) and not (e.get("spot", []) as Array).has(G3.team_of(w, pf)):
