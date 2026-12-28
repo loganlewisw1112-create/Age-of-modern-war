@@ -1,0 +1,18 @@
+{
+ "running": "tmp/s2-dbg8/all.sh (nohup, two Godot chains) -> evidence/s2/dbg8-loops/frames (896 frames), chk.sh (parse + audits tmp/s2-dbg8/audit_*.json), unch sheets tmp/s2-dbg8/unch, exports dig1/dig2 hall/rooms -> assets/art/g13_floor_stages, merge, verify -> evidence/s2/dbg8-verify.log. DONE FILE: tmp/s2-dbg8/ALLDONE. A background waiter then runs tmp/s2-dbg8/post.sh (dbg8-parse/seams/screen/unchanged/fresh logs, 8 GIFs, 2 sheets + lessons) -> tmp/s2-dbg8/POSTDONE.",
+ "done": [
+  "B-159 kit fix in g13_floor_storage_stage.gd (_hopper floor grizzly 0.9 tile, _skip2 side-hinged flaps 75 deg, _uvb, TIP_FZ 2.0 in _hd_state, rolling rocks + stream in _handler)",
+  "B-160 dig2 path end 12.55, k=[4,38,42,50,78,86,90,124]",
+  "B-161 workshop _fit_movers + SS._fork_crate",
+  "B-162 workshop _mewp scissor lift at (11.75,3.25) and west room",
+  "STAGES.md updated (backup tmp/s2-dbg8/STAGES.md.bak)",
+  "tmp/s2-dbg8/RESEARCH.md"
+ ],
+ "left": [
+  "after POSTDONE: check logs (VIOLATIONS 0, screen 0/0/0 + unconnected 0, unchanged 0 px x4, fresh 0 px, verify checked=all no_accepted=0 differ_px=0)",
+  "rename art5b-* log refs in STAGES.md lines 9,12,56,61,62,72 to dbg8-*",
+  "3x crops f118-f6 every dig view",
+  "evidence/s2/dbg8-final.md, BUGS.md B-159..B-162 last column FIXED, post done B-159"
+ ],
+ "status": "COMPLETE: see evidence/s2/dbg8-final.md"
+}

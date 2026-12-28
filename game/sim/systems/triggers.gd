@@ -382,6 +382,8 @@ static func _act(w: SimWorld, ti: int, a: Dictionary) -> void:
 ## outwards; falls back to the side's spawn). Buildings: one, complete, at the region origin.
 static func _spawn(w: SimWorld, fid: int, def: String, count: int, rid, wounded: bool = false) -> void:
 	var rect = _rect_of(w, rid)
+	if not SimWorld.Strike13.may_own(w, fid, def):
+		return   # G13 slice 8
 	if not Content.building(def).is_empty():
 		var o: Vector2i = (rect as Rect2i).position if rect != null else Vector2i(w.factions[fid].spawn)
 		w.spawn_building(def, fid, o, true)

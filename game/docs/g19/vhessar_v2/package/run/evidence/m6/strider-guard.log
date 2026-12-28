@@ -1,0 +1,15 @@
+GUARD strider strider_blade_cut.png moved=4
+GUARD strider strider_blade_cut@2x.png moved=50
+GUARD strider strider_death.png moved=1
+GUARD strider strider_death@2x.png moved=23
+GUARD strider strider_disrupted@2x.png moved=54
+GUARD strider strider_idle.png moved=2
+GUARD strider strider_idle@2x.png moved=34
+GUARD strider strider_light_guard.png moved=2
+GUARD strider strider_light_guard@2x.png moved=36
+GUARD strider strider_phase_dash.png moved=3
+GUARD strider strider_phase_dash@2x.png moved=23
+GUARD strider strider_pulse_lance@2x.png moved=49
+GUARD strider strider_stride.png moved=5
+GUARD strider strider_stride@2x.png moved=40
+G18_VH2_PALETTE_GUARD strider moved=326

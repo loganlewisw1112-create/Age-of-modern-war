@@ -276,7 +276,7 @@ static func _mask_of(st: Dictionary, e: Dictionary) -> int:
 			bits |= B_JAM
 		if d.has("drone_cc"):
 			bits |= B_DCC
-	elif e.kind == "unit":
+	else:   # a wreck keeps the bits of its unit: after a load it can be the first of its def to be asked, and the units after it share its key
 		var d := Content.unit(String(e.def))
 		var air := bool(d.get("is_air", false)) or String(d.get("move_class", "")).begins_with("air")
 		if air:

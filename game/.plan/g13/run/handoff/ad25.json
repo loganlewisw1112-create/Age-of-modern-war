@@ -1,0 +1,5 @@
+{"done":["FLR-02-R round-2 review written: REJECT, 9 findings (.plan/g13/run/reviews/s2/FLR-02-R-storage-art2.md)"],
+"left":["open research photos (none opened)","3x view of walker 180-deg flip","labels and scale measurement","fit1 hall crushers/scaffold/welder, fit2 magnet/cabin/screen/towers, jumbo hoses","MOTION12 checker","re-run approved GIF diff (accepted on reasoning)"],
+"files_touched":[".plan/g13/run/reviews/s2/FLR-02-R-storage-art2.md",".plan/g13/run/handoff/ad25.json",".plan/g13/run/tmp/ad25/"],
+"evidence":[".plan/g13/run/tmp/ad25/dig2_gate3x.png",".plan/g13/run/tmp/ad25/fit1_gantry.png",".plan/g13/run/tmp/ad25/lhd_turn.png",".plan/g13/run/tmp/ad25/rock3x.png",".plan/g13/run/tmp/ad25/vpos.py"],
+"next_step":"Builder fixes findings 1-8 (9 minor); fresh AD reviews round 3 and covers the left list"}

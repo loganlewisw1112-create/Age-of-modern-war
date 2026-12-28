@@ -3,6 +3,7 @@ const Status = preload("res://sim/systems/status.gd")
 const NativeCore = preload("res://sim/native_core.gd")
 const Tiers = preload("res://sim/systems/tiers.gd")
 const SimIndex = preload("res://sim/systems/sim_index.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const Inert7 = preload("res://sim/systems/inert7.gd")   # G7 PERF7A: on/off switch of the _fp_cmask cache
 const Fortify = preload("res://sim/systems/fortify.gd")   # G5 (CORE10K): player breach hook
 const HotState = preload("res://sim/hot_state.gd")       # G5 (CORE10K): pos mirror + dirty marks for the gather
@@ -366,8 +367,9 @@ static func rebuild_nav(w: SimWorld) -> void:
 			pfp[pk].append(cm)
 			pfl.append([o, s, cm])
 			continue
-		for y in range(o.y, o.y + s):
-			for x in range(o.x, o.x + s):
+		var wh := Foot13.of(e)
+		for y in range(o.y, o.y + wh.y):
+			for x in range(o.x, o.x + wh.x):
 				if x >= 0 and y >= 0 and x < mw and y < mh:
 					blocked[y * mw + x] = mini(blocked[y * mw + x] + 1, 255)
 	var native := NativeCore.enabled(w)
@@ -753,7 +755,7 @@ static func is_passable(w: SimWorld, cell: Vector2i, mc: String, team: int = -1)
 		return false
 	for id in w.entities:
 		var e: Dictionary = w.entities[id]
-		if e.kind == "building" and Rect2i(e.cell, Vector2i(int(e.size), int(e.size))).has_point(cell):
+		if e.kind == "building" and Foot13.has_tile(e, cell):
 			return false
 	return true
 

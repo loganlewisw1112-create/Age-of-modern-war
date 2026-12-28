@@ -1,0 +1,3 @@
+G13_UGV_VERIFY mbt widest drawn blob 63 px (/home/claude/loganlewisw1112-create/age-of-modern-war/game/assets/generated/units/mbt.png)
+G13_UGV_VERIFY drawn widths px: {"a_ugv_l_picket": 25, "a_ugv_m_picket": 34, "a_ugv_h_picket": 45, "a_ugv_l_skyward": 25, "a_ugv_m_skyward": 34, "a_ugv_h_skyward": 45, "a_ugv_l_breaker": 25, "a_ugv_m_breaker": 35, "a_ugv_h_breaker": 45}
+G13_UGV_VERIFY checks=2293 failures=0

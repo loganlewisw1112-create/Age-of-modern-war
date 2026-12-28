@@ -36,6 +36,7 @@ extends RefCounted
 const Movement = preload("res://sim/systems/movement.gd")
 const Damage = preload("res://sim/systems/damage.gd")
 const SimIndex = preload("res://sim/systems/sim_index.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const Garrison = preload("res://sim/systems/garrison.gd")  # G6 (MECH6a): end-of-tick occupant re-pin
 
 const CONCEAL_TICKS := 60
@@ -221,10 +222,7 @@ static func _spot_teams(w: SimWorld, e: Dictionary) -> Array:
 		var tb := team_of(w, int(b.owner))
 		if tb == my or out.has(tb) or not w.entities.has(int(b.id)):
 			continue
-		var o: Vector2i = b.cell
-		var sz := float(b.size)
-		var q := Vector2(clampf(p.x, float(o.x), float(o.x) + sz), clampf(p.y, float(o.y), float(o.y) + sz))
-		if p.distance_to(q) <= CONCEAL_RANGE:
+		if Foot13.dist(p, b) <= CONCEAL_RANGE:
 			out.append(tb)
 	out.sort()
 	return out
@@ -357,9 +355,7 @@ static func _engineer_step(w: SimWorld, e: Dictionary) -> void:
 ## Distance from p to target t: building footprint, bridge cells, else centre.
 static func _dist_to(p: Vector2, t: Dictionary) -> float:
 	if t.kind == "building":
-		var o: Vector2i = t.cell
-		var sz := float(t.size)
-		return p.distance_to(Vector2(clampf(p.x, float(o.x), float(o.x) + sz), clampf(p.y, float(o.y), float(o.y) + sz)))
+		return Foot13.dist(p, t)
 	if t.kind == "structure":
 		var best := INF
 		for c in t.get("cells", []):
@@ -373,8 +369,8 @@ static func _approach(e: Dictionary, t: Dictionary) -> Vector2:
 	var p: Vector2 = e.pos
 	if t.kind == "building":
 		var o: Vector2i = t.cell
-		var sz := float(t.size)
-		return Vector2(clampf(p.x, float(o.x) - 0.6, float(o.x) + sz + 0.6), clampf(p.y, float(o.y) - 0.6, float(o.y) + sz + 0.6))
+		var far := Vector2(o) + Vector2(Foot13.of(t))
+		return Vector2(clampf(p.x, float(o.x) - 0.6, far.x + 0.6), clampf(p.y, float(o.y) - 0.6, far.y + 0.6))
 	if t.kind == "structure":
 		var best := Vector2(t.pos)
 		var bd := INF

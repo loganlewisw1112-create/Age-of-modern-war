@@ -1,0 +1,9 @@
+GUARD mender mender_death.png moved=1
+GUARD mender mender_death@2x.png moved=9
+GUARD mender mender_idle@2x.png moved=8
+GUARD mender mender_regrow@2x.png moved=1
+GUARD mender mender_relink.png moved=6
+GUARD mender mender_relink@2x.png moved=4
+GUARD mender mender_sap_lash@2x.png moved=10
+GUARD mender mender_walk@2x.png moved=19
+G18_VH2_PALETTE_GUARD mender moved=58

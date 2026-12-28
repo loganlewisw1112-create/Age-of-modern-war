@@ -1,0 +1,292 @@
+{
+  "unit": "stinger",
+  "name": "Stinger",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "stinger_idle.png",
+      "hd": "stinger_idle@2x.png",
+      "mask": "stinger_idle_mask.png",
+      "mask_hd": "stinger_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        75,
+        54
+      ],
+      "pivot": [
+        34,
+        35
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "scuttle",
+      "kind": "move",
+      "file": "stinger_scuttle.png",
+      "hd": "stinger_scuttle@2x.png",
+      "mask": "stinger_scuttle_mask.png",
+      "mask_hd": "stinger_scuttle_mask@2x.png",
+      "frames": [
+        "scuttle_0",
+        "scuttle_1",
+        "scuttle_2",
+        "scuttle_3",
+        "scuttle_4",
+        "scuttle_5",
+        "scuttle_6",
+        "scuttle_7"
+      ],
+      "cell": [
+        76,
+        54
+      ],
+      "pivot": [
+        34,
+        35
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "pinch",
+      "kind": "attack",
+      "file": "stinger_pinch.png",
+      "hd": "stinger_pinch@2x.png",
+      "mask": "stinger_pinch_mask.png",
+      "mask_hd": "stinger_pinch_mask@2x.png",
+      "frames": [
+        "pinch_0",
+        "pinch_1",
+        "pinch_2",
+        "pinch_3",
+        "pinch_4",
+        "pinch_5"
+      ],
+      "cell": [
+        84,
+        62
+      ],
+      "pivot": [
+        38,
+        40
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "brace",
+      "kind": "defense",
+      "file": "stinger_brace.png",
+      "hd": "stinger_brace@2x.png",
+      "mask": "stinger_brace_mask.png",
+      "mask_hd": "stinger_brace_mask@2x.png",
+      "frames": [
+        "brace_0",
+        "brace_1",
+        "brace_2",
+        "brace_3"
+      ],
+      "cell": [
+        72,
+        56
+      ],
+      "pivot": [
+        30,
+        39
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "sting",
+      "kind": "signature",
+      "file": "stinger_sting.png",
+      "hd": "stinger_sting@2x.png",
+      "mask": "stinger_sting_mask.png",
+      "mask_hd": "stinger_sting_mask@2x.png",
+      "frames": [
+        "sting_0",
+        "sting_1",
+        "sting_2",
+        "sting_3",
+        "sting_4",
+        "sting_5",
+        "sting_6",
+        "sting_7"
+      ],
+      "cell": [
+        81,
+        61
+      ],
+      "pivot": [
+        36,
+        40
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "stinger_death.png",
+      "hd": "stinger_death@2x.png",
+      "mask": "stinger_death_mask.png",
+      "mask_hd": "stinger_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        98,
+        63
+      ],
+      "pivot": [
+        41,
+        40
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "stinger_icon.png",
+  "contact": "stinger_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/scuttle.gif",
+      "sets": [
+        "scuttle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/pinch.gif",
+      "sets": [
+        "pinch"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/brace.gif",
+      "sets": [
+        "brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/sting.gif",
+      "sets": [
+        "sting"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "scuttle",
+        "pinch",
+        "brace",
+        "sting",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/pinch_kill.gif",
+      "sets": [
+        "pinch"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/sting_hit.gif",
+      "sets": [
+        "sting"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "stinger_concept.png",
+  "soldier": {
+    "file": "stinger_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

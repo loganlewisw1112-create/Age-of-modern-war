@@ -26,7 +26,7 @@ static func research_table() -> Dictionary:
 
 
 static func project(id: String) -> Dictionary:
-	return research_table().get(id, {})
+	return research_table().get(id, SimWorld.Strike13.def("research", id))   # G13 slice 8: only ids missing from the G12 table
 
 
 ## Project ids in content order (keys starting with "_" are metadata).

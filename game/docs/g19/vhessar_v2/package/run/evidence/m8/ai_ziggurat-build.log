@@ -1,0 +1,20 @@
+# ORCH resume build log: sets built per run after restart; earlier sets from the 00:54 full run (log lost in restart)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+G18_VH2_SHEET unit=ai_ziggurat sets=14 cells=96 ms=584555
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+G18_VH2_SHEET unit=ai_ziggurat sets=14 cells=96 ms=557972
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+G18_VH2_SHEET unit=ai_ziggurat sets=14 cells=64 ms=363853
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+G18_VH2_SHEET unit=ai_ziggurat sets=14 cells=96 ms=541470
+# s13b FX-only rebuild 2026-12-12 05:40:52: plasma_cannon and artillery_fire re-rendered after the frame-gated fx_reach change (model diff evidence/m8/ai_ziggurat-s13b-model.diff); the other 12 sets above are from the model before that change
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+G18_VH2_SHEET unit=ai_ziggurat sets=14 cells=96 ms=511400
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+G18_VH2_SHEET unit=ai_ziggurat sets=14 cells=96 ms=530586

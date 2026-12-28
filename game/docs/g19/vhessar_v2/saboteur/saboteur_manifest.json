@@ -1,0 +1,274 @@
+{
+  "contact": "saboteur_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_saboteur.gd",
+  "icon": "saboteur_icon.png",
+  "name": "Saboteur",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/sneak.gif",
+      "sets": [
+        "sneak"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/knife.gif",
+      "sets": [
+        "knife"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/plant_charge.gif",
+      "sets": [
+        "plant_charge"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/crouch_hide.gif",
+      "sets": [
+        "crouch_hide"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "sneak",
+        "knife",
+        "plant_charge",
+        "crouch_hide",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        78,
+        58
+      ],
+      "file": "saboteur_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "saboteur_idle@2x.png",
+      "hd_mask": "saboteur_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "saboteur_idle_mask.png",
+      "pivot": [
+        39,
+        36
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        78,
+        58
+      ],
+      "file": "saboteur_sneak.png",
+      "fps": 8,
+      "frames": [
+        "sneak_0",
+        "sneak_1",
+        "sneak_2",
+        "sneak_3",
+        "sneak_4",
+        "sneak_5",
+        "sneak_6",
+        "sneak_7"
+      ],
+      "hd": "saboteur_sneak@2x.png",
+      "hd_mask": "saboteur_sneak@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "saboteur_sneak_mask.png",
+      "pivot": [
+        39,
+        36
+      ],
+      "root_motion_m": [],
+      "set": "sneak"
+    },
+    {
+      "cell": [
+        78,
+        58
+      ],
+      "file": "saboteur_knife.png",
+      "fps": 11,
+      "frames": [
+        "knife_0",
+        "knife_1",
+        "knife_2",
+        "knife_3",
+        "knife_4",
+        "knife_5"
+      ],
+      "hd": "saboteur_knife@2x.png",
+      "hd_mask": "saboteur_knife@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "saboteur_knife_mask.png",
+      "pivot": [
+        39,
+        36
+      ],
+      "root_motion_m": [],
+      "set": "knife"
+    },
+    {
+      "cell": [
+        78,
+        58
+      ],
+      "file": "saboteur_plant_charge.png",
+      "fps": 8,
+      "frames": [
+        "plant_charge_0",
+        "plant_charge_1",
+        "plant_charge_2",
+        "plant_charge_3",
+        "plant_charge_4",
+        "plant_charge_5",
+        "plant_charge_6",
+        "plant_charge_7"
+      ],
+      "hd": "saboteur_plant_charge@2x.png",
+      "hd_mask": "saboteur_plant_charge@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "saboteur_plant_charge_mask.png",
+      "pivot": [
+        39,
+        36
+      ],
+      "root_motion_m": [],
+      "set": "plant_charge"
+    },
+    {
+      "cell": [
+        78,
+        58
+      ],
+      "file": "saboteur_crouch_hide.png",
+      "fps": 6,
+      "frames": [
+        "crouch_hide_0",
+        "crouch_hide_1",
+        "crouch_hide_2",
+        "crouch_hide_3"
+      ],
+      "hd": "saboteur_crouch_hide@2x.png",
+      "hd_mask": "saboteur_crouch_hide@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "saboteur_crouch_hide_mask.png",
+      "pivot": [
+        39,
+        36
+      ],
+      "root_motion_m": [],
+      "set": "crouch_hide"
+    },
+    {
+      "cell": [
+        78,
+        58
+      ],
+      "file": "saboteur_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "saboteur_death@2x.png",
+      "hd_mask": "saboteur_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "saboteur_death_mask.png",
+      "pivot": [
+        39,
+        36
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 2.27,
+  "unit": "saboteur",
+  "version": "v2"
+}

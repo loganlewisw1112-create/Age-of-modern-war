@@ -1,0 +1,40 @@
+{
+ "done": [
+  "B-303 siblings (every command name in SimWorld.COMMANDS that can reach a bunker vehicle): Understrike11 (understrike_expand_floor, build_room, lift, service, service_template, toggle_utility, deploy_infantry, move_infantry, secure_sector, sector_defense, survey_sector, bore_exit, emerge_vehicle, assign_guards), UnderstrikeFloor11 (understrike_order move/stop/hold/attack/attack_move, build_stairway, lockdown, prioritize_lift, auto_reinforce), Network13 links (connect, line_link, reopen_link), trips (send_vehicle, cancel_trip), carriers (load_vehicle, unload_vehicle, set_home), floors (upgrade_floor, cancel_upgrade, clear_module, fill_work, floor_switch); no vehicle field: network13_keep, network13_ship (Freight13), understrike_plan, work_decision, blockage (UnderstrikeWorks11). Vehicle fields: vehicle_id, carrier_id, bunker_unit_ids, trip_id (Trips13.CMD_VEHICLE_KEYS).",
+  "B-303 fix: one helper Trips13.player_command (trips13.gd:425) called first in every bunker apply: understrike11.gd:437, understrike_floor11.gd:505, trips13.gd:751 (trip + carrier), links13.gd:182, fullfloor13.gd:253; it erases PARK_WHY on every named vehicle (and a carrier's passenger) and sets PARK_LOCK on a G13 park order in progress, so its re-check may stop it short but never makes it wait again (trips13.gd:532). The old per-site erases (understrike_floor11 apply_command, trips13 trip send) are removed; links13 _send_to_eye's own erase is kept (a G13 drive). The test walks every COMMANDS name (test_b303_every_bunker_command_passes_the_one_park_wait_end).",
+  "B-304 siblings (every G13 order that sends a vehicle to a spot): retry_parks trips13.gd:542/544, clear_landing :1492, _send_clear :2428, _make_way :2527, _drive_on (the home order near old 757) :834, _to_bay incl. two-bay branch :2846-2855, held-floor re-reserve :3408, links13 _send_home :283, FullFloor13._move_off fullfloor13.gd:405, FullFloor13._tick_queue :858. Not park orders (left as is): portal eye/approach orders trips13 ~1003/1018, lift landing :~848, make_landing_way (policy unchanged), carrier _drive_off _free_spot target tweak (same order dict, carries park13 from _to_bay).",
+  "B-304 fix: one helper Trips13._park_order (trips13.gd:467) sets park13; retry_parks re-checks only on the target's floor (:528); _to_bay checks the two-bay spot before giving it; _spot_clear counts a hull driving TO the spot (lower id keeps it) and _drives_off(v, spot) leaves a spot only when its target is clear of it; _park_try checks a claim_spot spot with _spot_clear before giving it (trips13.gd:396-398) - this is also B-306 (the give/re-check flicker).",
+  "B-305 fix: Understrike11.repair_why (understrike11.gd:242), read-only, used by the repair loop (:1230) and the card (bunker_hud.gd:264); the card gives the reason in one line when not repairing.",
+  "RED on 12e335235 code: 9 of 10 new tests FAIL (the command-walk test hits a script error on the missing helper), RED2 cross-floor test FAIL; GREEN 18/18 + 8/8 (RUN/tmp/s2-dbg38/red.log)",
+  "B-306 (coordinator added): same root as B-304 - _park_try gave a claim_spot spot without the _spot_clear test the re-check uses, so give/stop alternated and the parker crept onto the hull. Fixed at trips13.gd:396-398 (one test of spot-free for giving and re-check). RED: test_b304_a_borer_sent_home_never_drives_into_a_leaver_the_player_stopped (player-stopped leaver on the claimed spot) showed the per-tick flicker in a scratch probe and failed (worst gap -1.72) until this line; mutant M304claim KILLED.",
+  "Chain (RUN/tmp/s2-dbg38/chain.sh, finished): dbg38-tests.log RESULT pass=354 fail=2 files=15 TESTS FAILED; dbg38-hash5.log HASH5 PASS (5/5); dbg38-route.log overlap_ticks=0; dbg38-perf.log practice 59c75b27 and held b02a6bf9 unchanged; dbg38-play.log parts c, d, e EXIT 0 (176 TOUCH lines NOT classified); dbg38-mutants.log 39/40 KILLED, MUB SURVIVED, RESTORED."
+ ],
+ "left": [
+  "FIX FIRST: two existing tests in test_carrier_route13 fail at their fixture checks under the new code: test_b237_a_vehicle_moved_onto_the_carriers_end_spot_is_never_overlapped (\"fixture: the vehicle rests over the carrier own end spot (12.5, 2.6)\") and test_b239_a_vehicle_held_right_ahead_of_a_carrier_driving_to_its_bay_stops_it_until_it_goes (\"fixture: the carrier drives off with a pose right ahead of it inside its re-plan window\"). Cause NOT found. Suspects: the new toward rule in _spot_clear/_drives_off(v, spot) (trips13.gd:476-512), the claim-spot check (:396-398), or park13 now on the carrier _to_bay order (:2855) making retry_parks stop the carrier short. Probe: print blocker ufp/uorder and carrier uorder every 50 ticks in a scratch copy (do not change those tests; a needed expectation change needs a need to orch first).",
+  "MUB survived: the dbg36 passenger set-down test passes with p.ufp = Vector2(-99,-99) removed, likely because the new claim-spot check now rejects the old pose too (two guards on one case). Confirm by reading test_dbg36_a_passenger_is_never_set_down_at_its_old_pose_on_its_carrier; strengthen it or report as equivalent.",
+  "Classify the 176 TOUCH lines in RUN/evidence/s2/dbg38-play.log (compare with dbg37-play.log).",
+  "Then re-run the chain (copy chain.sh, new log prefix), mark B-303..B-306 FIXED in BUGS.md with the evidence, post done.",
+  "test_look13s2 (s2-fx104 holds it): test_b299's 'only the normal order path' assert is vacuous headless because _right_click returns before _order when the view is not in the tree. Needed change: add the view to the scene tree in that test (get_tree().root.add_child(v) before the clicks, v.queue_free() after) or call the order branch directly (v._order(...) with the selection) and assert that every emitted command type is understrike_order and that at least one was emitted (got.size() > 0), so the all() cannot pass on an empty list.",
+  "Possible bug, not fixed: FullFloor13._tick_queue sends a queued vehicle with Floor11.apply_command, whose group offset puts the target 1.2 tiles off the bay (slot 0 offset -1.2,0), more than AT_SPOT 0.75, so in_repair_bay may never hold for it (compare B-262's target fix in _move_off). NOT VERIFIED by a run."
+ ],
+ "files_touched": [
+  "sim/systems/trips13.gd",
+  "sim/systems/links13.gd",
+  "sim/systems/fullfloor13.gd",
+  "sim/systems/understrike_floor11.gd",
+  "sim/systems/understrike11.gd",
+  "presentation/hud/bunker_hud.gd",
+  "tests/test_carrier_route13.gd",
+  "tests/test_hud13s2d.gd"
+ ],
+ "evidence": [
+  ".plan/g13/run/tmp/s2-dbg38/red.log",
+  ".plan/g13/run/evidence/s2/dbg38-tests.log",
+  ".plan/g13/run/evidence/s2/dbg38-hash5.log",
+  ".plan/g13/run/evidence/s2/dbg38-route.log",
+  ".plan/g13/run/evidence/s2/dbg38-perf.log",
+  ".plan/g13/run/evidence/s2/dbg38-play.log",
+  ".plan/g13/run/evidence/s2/dbg38-mutants.log"
+ ],
+ "next_step": "In a scratch copy (git archive HEAD game + the 8 files_touched, .godot/*.cfg, own APPDATA): bash tests/run.sh --only=test_carrier_route13::test_b237_a_vehicle_moved_onto_the_carriers_end_spot_is_never_overlapped,test_carrier_route13::test_b239_a_vehicle_held_right_ahead_of_a_carrier_driving_to_its_bay_stops_it_until_it_goes with debug prints, find which dbg38 change breaks the fixture, fix at root, then re-run RUN/tmp/s2-dbg38/chain.sh with a new log prefix."
+}

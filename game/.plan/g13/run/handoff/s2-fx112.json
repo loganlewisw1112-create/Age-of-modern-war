@@ -1,0 +1,78 @@
+{
+ "agent": "s2-fx112",
+ "state": "STOPPED AT 70% BY GUARD NUDGE. No fault is finished. I changed NO game, exporter, asset or test file in the worktree: they are as s2-fx111 left them. My code is one draft script that has never been run.",
+ "paths": {
+  "SCR": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad",
+  "copy": "SCR/fx110/game",
+  "mine": "RUN/tmp/fx112 (durable) and SCR/fx112"
+ },
+ "faults": {
+  "B-330": {
+   "state": "half done",
+   "in_worktree": "only fx111's work: full_floor_view13.gd 535-700, g13_carrier_sprites.gd, test_animb61.gd, test_floor_view13.gd (uncommitted)",
+   "mine": "draft only: hurt_fx replaced by hurt_fires/fire_pics/draw_fires; smoke in its own cell; heavy ramp bent less",
+   "test": "b330 tests NOT rerun by me and not yet changed for hurt_fires, for RingView's picture count [1,1,2,1], or for the derived jump limit",
+   "red_on_head": "not shown"
+  },
+  "B-333": {
+   "state": "draft only",
+   "design": "entity_layer._hurt13 after the inlined push: page >= BatchArt.HURT_BASE is a single damaged picture with its own texture, so atlas pages of other units are never touched; one local bool per unit while no carrier has been drawn, then a def lookup per unit and an hp check per carrier. This is slightly more than 'one hp check per carrier': say so or move it.",
+   "OPEN": "the lift roll-out cannot work as drafted: sim/render_snap.gd:388 builds the shaft vehicle as {id, def, kind, apron} WITHOUT hp, so hurt_level() reads it as whole. Either the debugger adds hp and max_hp there, or overlay_layer reads the unit from the bunker's understrike_lift.units.",
+   "test": "none",
+   "red_on_head": "no test; fx111's game shots fx111-s-01..04 show the fault"
+  },
+  "B-334": {
+   "state": "CONFIRMED BY EYE, draft only for the helpers",
+   "proof": "RUN/evidence/s2/fx111-shots/portal-vehicle-* and ring-vehicle-* (whole, light, heavy): the deck is empty at and in the ring; vehicle-* on the open floor shows the IFV. Those shots come from the scratch copy with fx111's lines in under_floor_view.gd, not from clean HEAD; the ring branch that skips the passenger is HEAD's own code (under_floor_view.gd:2230-2249).",
+   "design": "call _draw_passenger13 with the ring record in the ring branch, before the fires and before 'if not cut_only: return'. The carrier has no BODY entry in portal_view13.gd, so it uses the fallback height 88 px, the opening's own height, and the same record cuts the vehicle too. bed/lash: _draw_in_ring(FFV.layer_pic(frame,row), origin, false, mod, ring, pics.size); vehicle: _draw_in_ring(ptex.texture, ptex.at, ptex.flip, mod, ring, ptex.size); chains: PortalView13.line_pieces(ring_pieces of the carrier rect, a, b).",
+   "test": "none",
+   "red_on_head": "not shown"
+  }
+ },
+ "final_layer": {
+  "exists": false,
+  "note": "the set in SCR/fx110/final/units/damage (2922534 bytes, composite 0 px, spill 7) is fx111's OLD layer: it fails the derived jump limit and has the cut smoke. Do not install it.",
+  "in_assets": false,
+  "one_pass_export_log": "none; no export was run by me"
+ },
+ "ramp_jump": {
+  "state": "NOT solved",
+  "limit": "max over the four outline edges of the whole carrier's step between the same two frames, plus 1 px",
+  "measured": "RUN/tmp/fx112/jump.py on the old layer: 64 hits, all heavy, all ramp_a_down*; every light clip and every other heavy clip passes",
+  "cause": "the approved heavy ramp is bent and twisted and the hull lists; from closed to down its low corner travels 18 px in facing 1, where the limit allows 15 in total, so no choice of in-between frames can fix the approved bend",
+  "tried": "model options kink (1 = approved), twist (0.45 = approved), sag (0.30 = approved) and the opening u of frames 1, 2, 3 (0 closed .. 1 down). Fully within the limit: kink 0.4 or 0.5, twist -0.12, sag 0.30*kink, u 6/20, 12/20 or 13/20, 14/20, BUT frame 3 is then a ramp only 70 percent down, hanging in the air: I rejected it. Nearest with the ramp 95 percent down: kink 0.3, twist -0.12, sag 0, u 26/80, 56/80, 76/80 (one miss, 1 px, facing 1, last step) and kink 0.2, twist -0.14, sag 0, u 26/80, 58/80, 76/80 (one miss, 1 px, facing 6, last step). With the ramp fully down (80/80): kink 0.3, twist -0.12, sag -0.03, u 26/80, 52/80, 80/80 (one miss, 2 px, facing 1).",
+  "limits_of_the_probe": "only the empty ramp_a frames were rendered, not the goods ones; run jump.py on the exported layer. Any less bent ramp is new art: derived, owner review pending. The approved heavy picture must stay 0 px (options default to the approved values).",
+  "last_probe": "FINISHED, all 7 combinations (tmp/fx112/k8.out, rc 0). 0 misses on the empty ramp frames with the ramp 87.5 percent down (70/80): kink 0.3, twist -0.12, sag 0, u 26/80, 56/80, 70/80; also kink 0.2, twist -0.1, sag -0.05, u 26/80, 56/80, 70/80. Nothing at 73/80 or more passes. Tip height above the floor at 70/80 not measured and not looked at; goods frames not probed."
+ },
+ "spill_7": "not proven on an export. In the probes no ramp frame left the cell for kink <= 0.6 with twist -0.12 or 0.12; it did for twist -0.3 with kink 0.35 and 0.45 (facing 7).",
+ "smoke_cut": {
+  "state": "drafted, not run",
+  "cell": "the exporter measures one cell that holds every smoke picture of every facing and stores it in damage.json smoke.cell; the view draws it at its own place",
+  "second_cut_found": "in kneel-heavy and ring-goods-heavy the plume of a fire still out in the room is cut along the tunnel arch and leaves a loose tuft left of it. Draft: draw_fires + PortalView13.out_share draw it whole while its fire is in front of the wall plane, crossfading over 0.4 tiles behind it. Not seen in a picture yet."
+ },
+ "shots_opened": "contact sheets of stand, drive, vehicle, kneel, kneel-goods, ring-goods, portal-vehicle, ring-vehicle (whole, light, heavy) and 4x views of drive-heavy, kneel-heavy, ring-goods-heavy, vehicle-heavy. Good: goods and the IFV sit on the deck, damage reads. Bad: smoke cut at the arch, no vehicle in the ring. Also seen: in drive-heavy the far-side bay plume starts a few px above the rail with a gap; the approved model leaves out its three lowest puffs there, compare with docs/g13/carrier/carrier_damage.png. NOT opened: doors-*, rise-goods-*.",
+ "done_logs": {
+  "fx112-tests.log": "not made",
+  "fx112-mutants.log": "not made",
+  "fx112-shots": "not made",
+  "B-330-carrier-damage-sheet.png": "not made",
+  "comparison of a scene without carriers": "not made"
+ },
+ "under_floor_view_script": "ufv112.py NOT written. RUN/tmp/ufv110.py still fits fx111's code but calls FFV.hurt_fx, which the draft removes. ufv112 needs: ufv110's first two edits; in the ring block _draw_passenger13(slot, pics, mod, rdrive), then FFV.draw_fires(self, FFV.hurt_fires(u, rdeck, row, _t), pics.at, pics.size, mod, rdrive, float(slot.facing)); on the open floor the same call without ring; a 4th parameter ring := {} in _draw_passenger13; and an error if 'B-330' is already in the file.",
+ "scratch_copy": "SCR/fx110/game equals the worktree in presentation (except under_floor_view.gd with ufv110's lines), sim and tests; its tools/art/g13_carrier_model.gd has my probe options, so restore it from the worktree before running the draft; it also has d111.gd (shots) and p112.gd (probe)",
+ "needs": [
+  "g13_carrier_model.gd is not on my owned list; the draft edits it, claim it first",
+  "hp and max_hp for lift vehicles, see B-333"
+ ],
+ "rule_breaches": [
+  "Once ran 'python -' with empty stdin (tail of my call 26); it did nothing, but the brief forbids it."
+ ],
+ "next_command": "render kink 0.3, twist -0.12, sag 0, u 26/80 56/80 70/80 and LOOK whether the ramp tip hangs visibly above the floor; if it does not, use: python tmp/fx112/edit112_draft.py <scratch game> 0.3 -0.12 0.0 0.325 0.7 0.875",
+ "then": [
+  "choose the ramp values (or report to orch that no real ramp-down pose meets the limit)",
+  "cp the worktree's g13_carrier_model.gd over the scratch copy's, then: python RUN/tmp/fx112/edit112_draft.py <scratch game> <kink> <twist> <sag> <u1> <u2> <u3>",
+  "bash SCR/fx112/godot.sh 600 <abs log> --headless -s tools/art/g13_carrier_sprites.gd -- --damage=<abs log2> --out=<export folder with a copy of assets/art/g13_carrier>  (about 11 min: run it in the background with a longer limit)",
+  "jump.py on the result, ufv112.py, tests RED then green, shots, mutants, sheet",
+  "delete SCR/fx110 at the end"
+ ]
+}

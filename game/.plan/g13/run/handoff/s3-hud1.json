@@ -1,0 +1,17 @@
+{"agent":"s3-hud1","ts":"2026-12-22","why_stopped":"70% of the tool-call cap (150). Screens built and working; checks below are unfinished.",
+"tree":"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game",
+"files_new":["presentation/hud/civil_page13.gd","tests/test_hud13s3.gd"],
+"hooks":["presentation/hud/hud.gd:13,991,1033,1163,1174,1192,1747,2162,2213 (also the dig-card clinic tool with key list A and the understrike_toggle_utility type line)","presentation/hud/bunker_hud.gd:20,166,189,337,367","presentation/hud/bunker_stack.gd:11,175, and ~178-179 (short name 'Residential')","presentation/hud/freight_page13.gd:263-268 medicine Keep step 10 (fx116 also edits this file)"],
+"verified":"test_hud13s3 19/19 pass, script_errors 0 (evidence/s3/hud1/logs/t6.log). bunker_stack short-name edit came after t6: rerun.",
+"todo":[
+"1. Run every other test file that names a changed script, one Godot at a time, own APPDATA: test_hud13,test_hud13s2b,test_hud13s2c,test_hud13s2d,test_orders13,test_orders13s2,test_text13s2,test_look13s2,test_floor_view13,test_fullfloor13,test_trip_alert13,test_lower_pick13,test_food12,test_wood12u,test_ui6a,test_borers12,test_accuracy8,test_director71,test_fixes_s1_13,test_h9_score,test_squad7. NONE of these has been run.",
+"2. Mutants: NONE run. 16 are defined in evidence/s3/hud1/scripts/mutants.py. It runs against <its dir>/copy: cp .gitignore .godot assets bin content content13 native presentation project.godot sim tests tools into a scratch copy, put mutants.py beside it, run, delete the copy. Check each search string still matches (fix4-fix8 changed civil_page13 after they were written).",
+"3. Open the pictures not yet opened in evidence/s3/hud1 (56 there). Opened after the last layout change: 720 policies, build, stock_medicine, dig_card, floor b1_clinic, unfitted, residential (twice), medicine_lab, network, cut_supplies, cut_after_click; 1080 jobs, residents, evac_running, cut_residents. 1080 shots taken before the short-name edit still show 'Residential Quarter' cut off in the stack (re-shoot with scripts/run_shots.sh; 1080 first, ~4 min per run). 720_cut_* copies may mix two runs.",
+"4. Contract question seq 12698: the sim refuses understrike_toggle_utility for civil floors (understrike11.gd:168; life13.modules ignores room.enabled), so Switch Off is greyed with a plain reason. Re-check the committed sim."
+],
+"notes":["network_page13.gd:1395 lost_stock alert has an empty bunker name when the bunker is destroyed (not ours; warn posted)",
+"one supply13 alert line per cause: its text is from the first event (said medicine only; water joined later), and a click goes to the first maker floor by floor order (water plant)",
+"seen in the cut run: resident Health 0 of 100 with 61 living, births 104% (sim values, shown as given)",
+"job name shows 'Qc Analyst' (should read 'QC Analyst')",
+"cut shots: shots.gd holds owner 0 hp full so the Machine AI does not end the match, and replays the sim's own supply13 events into the alert list",
+"s3-hud1 once ran `python - <<EOF` with empty input, against the rule; it did nothing"]}

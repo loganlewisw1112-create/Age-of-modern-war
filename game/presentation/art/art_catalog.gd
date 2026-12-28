@@ -63,13 +63,24 @@ static func _merge_shared_art() -> void:
 ## G6 (VIEW6, CR artcatalog_g6_groups): the ART-G6 / ART-G6b groups use the same schema and merge
 ## through the same path after the G5 groups (new ids only). g6_bld buildings carry `g6: {variants:
 ## "rot", fire}` (G5Art.variant_of reads g5 or g6); squads carry their own fw/fh (b_conscripts 64x44).
-const G5_GROUPS := ["g5_units", "g5_bld", "g5_air", "g5_naval", "g6_units", "g6_bld", "g6_new", "g61_bearer", "drone7", "g7_cn", "g7_turrets", "g7_threats", "g7_threats2", "g7_growths", "g7_turrets2", "g7_rollout", "g7_baseprops", "g7_fac7f", "g7_seq7", "g7_life7", "g7_wallturret", "g7_atmo7", "g7_eng7", "g7_sentinels", "g7_vanta", "g7_cnsuits", "g7_ciws7", "g7_icons7", "g8_supply", "g71_farp", "g71_fires", "g71_defences", "g71_army", "g71_damage", "g71_cn", "g71_siege", "g71_special", "g71_fleet", "g71_hive9", "g10_coalition", "g11_bunker", "g12_roster", "g12_borers", "g12_catalog", "g12_machine", "g12_cnb", "g12_fit", "g12_wrecks", "g12_anim", "g12_land", "g12_wood_units", "g12_wood_bld", "g12_farm_b", "g12_farm_a", "g13_carrier"]  # + G12 timber gatherer vehicles (wood12v) and wood buildings (wood12b); + G10 Shadow Coalition approved-core bulk (tools/art/g10_coalition.gd); TECHNICAL/SAFEHOUSE deferred; + G9 HIVE9 blended Machine roster (tools/art/g71_hive9.gd); + G7.1 Wave6 specials/fleet (g71_special.gd / g71_fleet.gd); + G7.1 Wave6 siege Machines (tools/art/g71_siege.gd); + G7.1 CNOPS71 hospital (tools/art/g71_cn.gd); + G7.1 DAMAGE71 field surgery tent (tools/art/g71_damage.gd);+ G7.1 BASTION71 turret / wall / engineer art (tools/art/g71_defences.gd); + G7.1 FIRES71 FO team / MLRS art; + G7.1 ARTFIX71 FARP art (a_g71_farp); + G7 AIRV7 CN Vanta loadout sheets; + G7 SENTART7 Sentinel sheets; + G6.1 BEARER61 CR seq 331; + G7 DRONE7 CR; + G7 THREAT7 / FISSURE7 CRs; + ART7F facility art; + G7 WTUR7 wall turrets; + G7 EXO7 counter-nanite armoured suits (13.9c-20)
+const G5_GROUPS := ["g5_units", "g5_bld", "g5_air", "g5_naval", "g6_units", "g6_bld", "g6_new", "g61_bearer", "drone7", "g7_cn", "g7_turrets", "g7_threats", "g7_threats2", "g7_growths", "g7_turrets2", "g7_rollout", "g7_baseprops", "g7_fac7f", "g7_seq7", "g7_life7", "g7_wallturret", "g7_atmo7", "g7_eng7", "g7_sentinels", "g7_vanta", "g7_cnsuits", "g7_ciws7", "g7_icons7", "g8_supply", "g71_farp", "g71_fires", "g71_defences", "g71_army", "g71_damage", "g71_cn", "g71_siege", "g71_special", "g71_fleet", "g71_hive9", "g10_coalition", "g11_bunker", "g12_roster", "g12_borers", "g12_catalog", "g12_machine", "g12_cnb", "g12_fit", "g12_wrecks", "g12_anim", "g12_land", "g12_wood_units", "g12_wood_bld", "g12_farm_b", "g12_farm_a", "g13_carrier", "g13_civil_icons"]  # + G12 timber gatherer vehicles (wood12v) and wood buildings (wood12b); + G10 Shadow Coalition approved-core bulk (tools/art/g10_coalition.gd); TECHNICAL/SAFEHOUSE deferred; + G9 HIVE9 blended Machine roster (tools/art/g71_hive9.gd); + G7.1 Wave6 specials/fleet (g71_special.gd / g71_fleet.gd); + G7.1 Wave6 siege Machines (tools/art/g71_siege.gd); + G7.1 CNOPS71 hospital (tools/art/g71_cn.gd); + G7.1 DAMAGE71 field surgery tent (tools/art/g71_damage.gd);+ G7.1 BASTION71 turret / wall / engineer art (tools/art/g71_defences.gd); + G7.1 FIRES71 FO team / MLRS art; + G7.1 ARTFIX71 FARP art (a_g71_farp); + G7 AIRV7 CN Vanta loadout sheets; + G7 SENTART7 Sentinel sheets; + G6.1 BEARER61 CR seq 331; + G7 DRONE7 CR; + G7 THREAT7 / FISSURE7 CRs; + ART7F facility art; + G7 WTUR7 wall turrets; + G7 EXO7 counter-nanite armoured suits (13.9c-20)
 const G5_SKIP := ["files", "version", "group", "tile"]
 static var g5_groups: Array = []   # groups merged this session (tests / playtest evidence; G6 groups too)
 
 
 static func _merge_g5() -> void:
-	for grp in G5_GROUPS:
+	_merge_groups(G5_GROUPS)
+
+
+## G13 slice 8: adds one more art group later, for a match that needs it (composite13.gd). Existing entries stay.
+static func merge_group(grp: String) -> void:
+	load_all()
+	if not g5_groups.has(grp):
+		_merge_groups([grp])
+
+
+static func _merge_groups(groups: Array) -> void:
+	for grp in groups:
 		var p := "res://assets/art/%s/manifest.json" % grp
 		if not FileAccess.file_exists(p):
 			continue
@@ -1263,6 +1274,7 @@ static func effect_frames(name: String) -> Array:
 
 
 const ICONS13 := {"us_hub": "res://assets/art/g13_rail/icons/a_g13_rail_engine.png"}   # G13 slice 4: the Transport Hub's icon is the rail engine (its art group has a loader of its own)
+static var icon13 := Callable()   # G13 slice 8: set by composite13.gd open(): definition id -> Image or null
 
 
 static func icon(id: String) -> Texture2D:
@@ -1283,6 +1295,10 @@ static func icon(id: String) -> Texture2D:
 	var def := String(units[0]) if not units.is_empty() else id
 	var key := "derived_icon:" + def
 	if _texs.has(key):
+		return _texs[key]
+	var im13 = icon13.call(def) if icon13.is_valid() else null
+	if im13 != null:
+		_texs[key] = _fit_icon(im13)
 		return _texs[key]
 	var spec: Dictionary = _man.get("infantry", {}).get(def, _man.get("vehicles", {}).get(def, {}))
 	var building: Dictionary = _man.get("buildings", {}).get(def, {})

@@ -1,0 +1,5 @@
+GUARD ai_ziggurat ai_ziggurat_artillery_fire.png moved=606
+GUARD ai_ziggurat ai_ziggurat_artillery_fire@2x.png moved=1454
+GUARD ai_ziggurat ai_ziggurat_plasma_cannon.png moved=771
+GUARD ai_ziggurat ai_ziggurat_plasma_cannon@2x.png moved=1279
+G18_VH2_PALETTE_GUARD ai_ziggurat moved=4110

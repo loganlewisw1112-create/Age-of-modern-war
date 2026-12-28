@@ -18,10 +18,22 @@ const Understrike11 = preload("res://sim/systems/understrike11.gd")
 const UnderstrikeFloor11 = preload("res://sim/systems/understrike_floor11.gd")   # G11.1 floor map
 const UnderstrikeWorks11 = preload("res://sim/systems/understrike_works11.gd")   # G11.1 corridors, wings, stairways
 const Network13 = preload("res://sim/systems/network13.gd")   # G13 bunker network (off unless cfg.network13)
+const Power13 = preload("res://sim/systems/power13.gd")   # G13 slice 3 bunker grid (off unless cfg.civil13)
+const People13 = preload("res://sim/systems/people13.gd")   # G13 slice 3 residents (off unless cfg.civil13)
+const Life13 = preload("res://sim/systems/life13.gd")   # G13 slice 3 supplies, housing and morale
+const Gov13 = preload("res://sim/systems/gov13.gd")   # G13 slice 3 policies
+const Evac13 = preload("res://sim/systems/evac13.gd")
+const Supply13 = preload("res://sim/systems/supply13.gd")   # G13 slice 3 shortage alerts, isolation run
 const Stock13 = preload("res://sim/systems/stock13.gd")   # G13 located stock (slice 2, s2-contracts D4-D5)
 const Freight13 = preload("res://sim/systems/freight13.gd")   # G13 standing orders and shipments (slice 2)
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")   # G13 full floors (slice 2)
 const Raids13 = preload("res://sim/systems/raids13.gd")   # G13 raids on links (slice 2)
+const Strike13 = preload("res://sim/systems/strike13.gd")   # G13 slice 8 data and match rule (off unless cfg.strike13)
+const Practice13S8 = preload("res://sim/systems/practice13_s8.gd")   # G13 slice 8
+const Anvil13 = preload("res://sim/systems/anvil13.gd")   # G13 slice 8 Anvil Drop Facility, dropships, carry and drop
+const AnvilPad13 = preload("res://sim/systems/anvil_pad13.gd")   # G13 slice 8 pad services: gantries, robots
+const Jugg13 = preload("res://sim/systems/jugg13.gd")   # G13 slice 8 Juggernaut, Juggernaut R&D Hangar
+const Ugv13 = preload("res://sim/systems/ugv13.gd")   # G13 slice 8 UGV Works, drones, control link
 const Production = preload("res://sim/systems/production.gd")
 const Gather = preload("res://sim/systems/gather.gd")
 const Movement = preload("res://sim/systems/movement.gd")
@@ -178,12 +190,14 @@ const Ieds10 = preload("res://sim/systems/ieds10.gd")
 const Patron10 = preload("res://sim/systems/patron10.gd")
 const WeldShop10 = preload("res://sim/systems/weld_shop10.gd")
 const CoalitionDark10 = preload("res://sim/systems/coalition_dark10.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
+const Back13 = preload("res://sim/systems/back13.gd")  # G13: a unit that comes back to the map is listed again
 const G3bData = preload("res://presentation/hud/g3b_data.gd")  # playable_stages_for (NEED 183)
 
 ## Systems run in this exact order every tick, after due commands are applied.
 ## G2: Repair/Ops/Orders issue movement before Movement runs; Morale/Supply/Bridges react to combat.
 ## G10: tech/buildings after Progression; mech/dark after wounds; Ghost conductor after Exo (GhostExo/CG via Exo).
-const SYSTEM_ORDER := [Economy, Market, Trade9, Territory9, Construction, Fortify, Airfield, Production, CnFacility, WallWalk7, Walls71, Companies, Progression, CoalitionTech10, CoalitionBuildings10, Coalition10, Gather, Research9, Repair, Plans, Ops, CommandNet, Intel, AiCommand, Dipl9, Orders, SquadAI, Convoy, Flow71, Mines, Fieldworks, Garrison, Rail, Mobility, Movement, FacDrive7, VehDrive7, DronePilot, Air, Naval, Sonar, Transport, Airdef, Counterdrone, Ciws7, Vanta7, Apc7, KillZone71, Combat, Turrets7, Turrets71, WallTurret7, Wounds, Parts71, Gore71, Care71, Blast8, Combat9, Tunnels10, CivilianCells10, Ieds10, Patron10, WeldShop10, CoalitionDark10, Gas71, Weather71, Tod71, Night71, Smoke71, Sentinels7, LpReserve7, Engineer7, Supply8, G4bMech, G5Mech, MachineG6, Creep, Cores, Threats7, Skirm9, Sensors71, Strikes, Fires71, Fire71, Conductor71, CounterNanite, CnMission8, CnMission71, SpecOps8, CnOps7, DroneBay7, Cards8a, Cards8b, Cards8c, Callins, Engineering, Exo, GhostConductor10, Medical, Hospital71, Infect71, Stim71, Neural71, Horror71, Atmo71, Request71, Hive71, Death71, Harvest71, Capture71, Hive9, Count9, Evolve71, Support, Auras, Morale, Supply, AmmoBearer, Bridges, Fog, Waves, Triggers, BaseState7, Research71, Recomplex71, Warmind71, Conduct71, LastProtocol, CnProgress7, Victory, Adapt9]
+const SYSTEM_ORDER := [Economy, Market, Trade9, Territory9, Construction, Fortify, Airfield, Production, CnFacility, WallWalk7, Walls71, Companies, Progression, CoalitionTech10, CoalitionBuildings10, Coalition10, Gather, Research9, Repair, Plans, Ops, CommandNet, Intel, AiCommand, Dipl9, Orders, SquadAI, Convoy, Flow71, Mines, Fieldworks, Garrison, Rail, Mobility, Movement, FacDrive7, VehDrive7, DronePilot, Air, Naval, Sonar, Transport, Airdef, Counterdrone, Ciws7, Vanta7, Apc7, KillZone71, Combat, Ugv13, Anvil13, Jugg13, Turrets7, Turrets71, WallTurret7, Wounds, Parts71, Gore71, Care71, Blast8, Combat9, Tunnels10, CivilianCells10, Ieds10, Patron10, WeldShop10, CoalitionDark10, Gas71, Weather71, Tod71, Night71, Smoke71, Sentinels7, LpReserve7, Engineer7, Supply8, G4bMech, G5Mech, MachineG6, Creep, Cores, Threats7, Skirm9, Sensors71, Strikes, Fires71, Fire71, Conductor71, CounterNanite, CnMission8, CnMission71, SpecOps8, CnOps7, DroneBay7, Cards8a, Cards8b, Cards8c, Callins, Engineering, Exo, GhostConductor10, Medical, Hospital71, Infect71, Stim71, Neural71, Horror71, Atmo71, Request71, Hive71, Death71, Harvest71, Capture71, Hive9, Count9, Evolve71, Support, Auras, Morale, Supply, AmmoBearer, Bridges, Fog, Waves, Triggers, BaseState7, Research71, Recomplex71, Warmind71, Conduct71, LastProtocol, CnProgress7, Victory, Adapt9]
 ## G6 (ED6 CR live_mode_skips, CONTRACTS_G6 section 15 / D43): editor Live mode runs combat + AI tactics only.
 ## While cfg.live_mode is set these systems do not tick (Progression's EW jamming still does, it is combat),
 ## and these command types are rejected. The flag is absent outside Live, so no hash changes.
@@ -240,6 +254,16 @@ const COMMANDS := {
 	"rail13_lay": Network13.Rail13, "rail13_hub": Network13.Rail13, "rail13_train": Network13.Rail13, "rail13_order": Network13.Rail13,   # G13 slice 4
 	"rail13_lift": Network13.Rail13, "command13_set": Network13.Command13, "command13_force": Network13.Command13,
 	"borer13_repair": Network13.BorerParts13, "borer13_mode": Network13.Signature13,
+	"ugv_queue": Ugv13, "ugv_cancel": Ugv13, "ugv_target": Ugv13, "ugv_level": Ugv13, "ugv_cancel_level": Ugv13, "ugv_pause": Ugv13,   # G13 slice 8 UGV Works
+	"anvil_carry": Anvil13, "anvil_drop": Anvil13, "anvil_home": Anvil13, "anvil_land": Anvil13, "anvil_smoke": Anvil13, "anvil_lights": Anvil13, "anvil_bay": Anvil13,   # G13 slice 8 dropships
+	"anvil_order": Anvil13, "anvil_cancel": Anvil13, "anvil_park": Anvil13,   # G13 slice 8 Drop Facility
+	"anvil_refuel": AnvilPad13, "anvil_crew_home": AnvilPad13,   # G13 slice 8 its fuel robots and Repair Mites
+	"jugg_build": Jugg13, "jugg_cancel": Jugg13, "jugg_out": Jugg13, "jugg_repair": Jugg13, "jugg_stomp": Jugg13, "jugg_smoke": Jugg13,   # G13 slice 8 Juggernaut
+	"jugg_brace": Jugg13, "jugg_crouch": Jugg13, "jugg_hatch": Jugg13, "jugg_launchers": Jugg13, "jugg_pods": Jugg13,
+	"ugv_home": Ugv13, "ugv_hold": Ugv13, "ugv_brace": Ugv13,   # G13 slice 8 drones
+	"ugv_store": Ugv13, "ugv_silent": Ugv13, "ugv_fiber": Ugv13, "ugv_loiter": Ugv13, "ugv_sortie": Ugv13, "ugv_deploy": Ugv13, "ugv_bay_auto": Ugv13, "ugv_bay_intake": Ugv13,   # G13 slice 8 UGV Bay, drone upgrades
+	"civil13_set": Life13, "civil13_job": Life13,   # G13 slice 3
+	"gov13_set": Gov13, "evac13_start": Evac13, "evac13_stop": Evac13,   # G13 slice 3 POP-03, POP-05
 	"assist_build": Construction,
 	"cancel_building": Construction,
 	"queue_unit": Production,
@@ -433,7 +457,7 @@ const COMMANDS := {
 }
 
 ## Direct orders that detach a unit from officer mission control (CONTRACTS_G2 section 4).
-const DIRECT_ORDERS := ["move", "attack_move", "attack", "stop", "hold", "patrol", "guard", "fall_back", "suppress_area", "clear_building", "flow_send", "flow_template_launch"]  # G7: + SQUAD7 orders; G7.1: + FLOW71
+const DIRECT_ORDERS := ["move", "attack_move", "attack", "stop", "hold", "patrol", "guard", "fall_back", "suppress_area", "clear_building", "flow_send", "flow_template_launch", "ugv_home", "ugv_store", "anvil_carry", "anvil_drop", "anvil_home", "anvil_land", "jugg_repair"]  # G7: + SQUAD7 orders; G7.1: + FLOW71
 
 # ---------------------------------------------------------------- state
 var tick: int = 0
@@ -536,9 +560,11 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13", "practice13_s3", "practice13_s3_cut", "civil13", "strike13", "practice13_s8", "practice13_s8_base"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
+	if bool(c.get("civil13", false)) and not bool(c.get("network13", false)):
+		return "civil13 needs network13."
 	if bool(c.get("practice13", false)) and not bool(c.get("network13", false)):
 		return "practice13 needs network13."
 	if bool(c.get("practice13_s2", false)) and not bool(c.get("practice13", false)):
@@ -547,6 +573,12 @@ static func validate_config(c: Dictionary) -> String:
 		return "rail13 needs network13."
 	if bool(c.get("practice13_s4", false)) and not (bool(c.get("practice13", false)) and bool(c.get("rail13", false))):
 		return "practice13_s4 needs practice13 and rail13."
+	if bool(c.get("practice13_s8_base", false)) and not bool(c.get("strike13", false)):
+		return "practice13_s8_base needs strike13."
+	if bool(c.get("practice13_s3", false)) and not (bool(c.get("practice13", false)) and bool(c.get("civil13", false))):
+		return "practice13_s3 needs practice13 and civil13."
+	if bool(c.get("practice13_s3_cut", false)) and not bool(c.get("practice13_s3", false)):
+		return "practice13_s3_cut needs practice13_s3."
 	if MatchWorld12.validate(c) != "":   # G12 close-out: languages, ecology
 		return MatchWorld12.validate(c)
 	if c.has("doctrine") and Doctrine12.validate(c.doctrine) != "":   # G12: doctrine per side
@@ -649,6 +681,10 @@ static func new_match(c: Dictionary) -> SimWorld:
 	Depth12.setup(w)   # G12 soldier depth: state only when cfg.depth, so other matches hash as before
 	MatchWorld12.setup(w)   # G12 close-out: state only when cfg.languages / cfg.ecology
 	Network13.setup(w)   # G13 bunker network: state only when cfg.network13
+	Strike13.setup(w)   # G13 slice 8 surface strike group: state only when cfg.strike13
+	Power13.setup(w)   # G13 slice 3: state only when cfg.civil13
+	People13.setup(w)
+	Life13.setup(w)
 	for r in w.map.resources:
 		w.spawn_resource(String(r.res), int(r.amount), Vector2(r.cell) + Vector2(0.5, 0.5))
 	for fid in w.factions:
@@ -662,6 +698,10 @@ static func new_match(c: Dictionary) -> SimWorld:
 	Scenario12.setup(w)   # G12 scenario: its extra forces and objective state, only when cfg.scenario
 	if w.sys_state.has("network13") and bool(w.cfg.get("practice13", false)):
 		Network13.setup_practice(w)   # G13 practice bunkers, in the match config so a recorded match replays
+		if bool(w.cfg.get("practice13_s3", false)):
+			Life13.setup_practice(w)   # G13 slice 3: one of them civilian
+	if bool(w.cfg.get("practice13_s8_base", false)):
+		Practice13S8.setup(w)   # G13 slice 8: the strike group practice
 	w._spawn_bridge()
 	Movement.rebuild_nav(w)
 	Fog.init_faction_fog(w)
@@ -701,10 +741,21 @@ func step() -> void:
 	events = []
 	_stepping = true
 	_apply_due_commands()
+	if sys_state.has("power13"):
+		Power13.tick(self)   # G13 slice 3: bunker grids first (cuts are read this tick), then residents
+		People13.tick(self)
 	Understrike11.tick(self)
 	UnderstrikeFloor11.tick(self)   # G11.1: positions, orders, raiders, rear stairways, lift transfers
 	if sys_state.has("network13"):
 		Network13.tick(self)   # G13: bunker owners, links, trips
+	if sys_state.has("ugv13"):
+		Ugv13.begin(self)   # G13 slice 8: control links, drones without one, the UGV Works
+	if sys_state.has("anvil13"):
+		Anvil13.begin(self)   # G13 slice 8: ship phases, facilities
+	if sys_state.has("jugg13"):
+		Jugg13.begin(self)   # G13 slice 8: Juggernaut poses, the R&D Hangar
+		if sys_state.strike13.has("prac"):
+			Practice13S8.tick(self)
 	var live := bool(cfg.get("live_mode", false))
 	for sys in SYSTEM_ORDER:
 		if live and LIVE_SKIPS.has(sys):
@@ -896,6 +947,8 @@ func spend(fid: int, cost: Dictionary, cause: String) -> bool:
 		if amt != 0:
 			delta[k] = -amt
 	_apply_delta(fid, delta, cause)
+	if sys_state.has("life13"):
+		Life13.spent(self, fid, cost)   # G13 civil13: lost water / medicine leave their books
 	if factions[fid].has("unlimited"):
 		_unlimited_fill(fid)
 	return true
@@ -1001,6 +1054,8 @@ func spawn_building(def_id: String, owner: int, origin: Vector2i, complete: bool
 		var faction: Dictionary = factions.get(owner, {})
 		if faction.get("faction_def") != "human_a" or int(faction.get("stage", 0)) < 8:
 			return -1
+	if not Strike13.may_own(self, owner, def_id):
+		return -1   # G13 slice 8: Modern Human sides only, and only with the rule on
 	var size := int(d.size)
 	var id := _new_id()
 	entities[id] = {
@@ -1015,7 +1070,9 @@ func spawn_building(def_id: String, owner: int, origin: Vector2i, complete: bool
 	}
 	if complete and def_id == Understrike11.ENTRANCE:
 		Understrike11.open_first_floor(self, entities[id])
-	Movement.on_footprint_changed(self, origin, size, true)
+	Foot13.on_spawn(entities[id], d)
+	for q in Foot13.squares(entities[id]):   # one square for a square building
+		Movement.on_footprint_changed(self, q[0], int(q[1]), true)
 	emit("EntitySpawned", {"id": id, "kind": "building", "def": def_id, "owner": owner, "pos": entities[id].pos})
 	return id
 
@@ -1074,7 +1131,8 @@ func destroy(id: int, cause: String, killer_owner: int = NEUTRAL) -> void:
 	# G7.1 I7: machine death effects must run even when destroy is out-of-band (step clears events).
 	Death71.on_destroyed(self, e)
 	if e.kind == "building":
-		Movement.on_footprint_changed(self, e.cell, int(e.size), false)
+		for q in Foot13.squares(e):
+			Movement.on_footprint_changed(self, q[0], int(q[1]), false)
 		if e.def == Understrike11.ENTRANCE:
 			Understrike11.on_entrance_destroyed(self, e, killer_owner)
 		_spawn_wreck(e)

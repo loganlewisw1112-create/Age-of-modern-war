@@ -1,0 +1,18 @@
+extends SceneTree
+## The slice 2 fixture s2_save13.sav: run on a clean export of 33e1fe52e: -s make_s2_save13.gd -- <abs file> s2
+const SaveSystem = preload("res://sim/save_system.gd")
+
+func _init() -> void:
+	var a := OS.get_cmdline_user_args()
+	var out := String(a[0])
+	var c := SimWorld.default_config()
+	c.sides[1].ai = false
+	c.merge({"network13": true, "land": true, "practice13": true}, true)
+	if a[1] == "s2":
+		c.practice13_s2 = true
+	else:
+		c.merge({"civil13": true, "practice13_s3": true, "practice13_s3_cut": true}, true)
+	var w := SimWorld.new_match(c)
+	w.run_ticks(1500)
+	print("save: '", SaveSystem.save(w, out), "' tick ", w.tick, " hash ", w.state_hash())
+	quit()

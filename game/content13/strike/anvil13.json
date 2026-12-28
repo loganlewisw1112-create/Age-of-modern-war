@@ -1,0 +1,68 @@
+{
+ "_meta": {
+  "slice": "G13 slice 8, Anvil Drop Facility and Anvil Dropships (ANV-01 to ANV-04)",
+  "source": "docs/G13_SCOPE.md ANV-01 to ANV-03; docs/g13/anvil_dropship/HANDOFF.md; every number is a first pass, PROVISIONAL (owner decision 30, 2026-12-14)",
+  "note": "Read only by sim/systems/strike13.gd. Timber: Timber12.cost_of adds a quarter of the building's credits while the side uses timber; the ships are units and cost none. `against` names the existing unit or building a number was set against."
+ },
+ "weapons": {
+  "anvil_pods": {"name": "Forward missile pods", "class": "at", "damage": 70, "range": 9, "cooldown": 4.0, "accuracy": 0.8, "splash": 0.8, "against": "heli_rockets (a_attack_heli)", "provisional": true},
+  "anvil_turret": {"name": "Rear turret autocannon", "class": "autocannon", "damage": 22, "range": 8, "cooldown": 0.5, "accuracy": 0.65, "anti_air_low": true, "against": "vtol_aa (a_vtol_dropship)", "provisional": true},
+  "anvil_nose": {"name": "Nose ball gun", "class": "small_arms", "damage": 12, "range": 8, "cooldown": 0.3, "accuracy": 0.65, "suppress": true, "against": "heli_hmg (a_outrider)", "provisional": true},
+  "anvil_bay": {"name": "Roof bay missile", "class": "at", "damage": 160, "range": 13, "cooldown": 0.3, "accuracy": 0.85, "splash": 0.8, "indirect": true, "guided": true, "against": "a_guided_arty", "provisional": true}
+ },
+ "units": {
+  "a_anvil_fuel_robot": {"name": "Anvil Fuel Robot", "faction": "human_a", "stage_min": 10, "role": "logistics", "armor": "light", "move_class": "vehicle", "hp": 260, "speed": 2.8, "sight": 5, "weapon": "", "pop": 0, "radius": 0.45, "leaves_wreck": true, "ammo_max": 0, "robotic": true, "strike13": true, "provisional": true, "against": "logistics_truck (hp 300, speed 3.2, sight 7)"},
+  "a_anvil_repair_mite": {"name": "Repair Mite", "faction": "human_a", "stage_min": 10, "role": "logistics", "armor": "light", "move_class": "vehicle", "hp": 90, "speed": 2.6, "sight": 4, "weapon": "", "pop": 0, "radius": 0.25, "leaves_wreck": true, "ammo_max": 0, "can_repair": true, "robotic": true, "strike13": true, "provisional": true, "against": "a_ugv_l_picket (hp 190, speed 4.0) and engineer (hp 60)"},
+  "a_anvil_dropship": {
+   "name": "Anvil Dropship 1", "faction": "human_a", "stage_min": 10, "role": "air", "armor": "heavy", "move_class": "air_low", "is_air": true,
+   "hp": 2200, "speed": 3.4, "sight": 12, "pop": 8, "radius": 0.9, "leaves_wreck": true, "weapon": "anvil_pods", "weapon_salvo": 4, "weapon_salvo_gap": 0.2,
+   "ammo_max": 48, "fuel_max": 500, "fuel_per_tile": 0.0, "lz_size": 5, "anvil": {"ship": 1}, "strike13": true, "provisional": true,
+   "against": "a_overlord (hp 1500, speed 3.8, pop 7) and a_vtol_dropship (hp 1400, speed 3.6, pop 8)"
+  },
+  "a_anvil_dropship_2": {
+   "name": "Anvil Dropship 2", "faction": "human_a", "stage_min": 10, "role": "air", "armor": "heavy", "move_class": "air_low", "is_air": true,
+   "hp": 2200, "speed": 3.4, "sight": 12, "pop": 8, "radius": 0.9, "leaves_wreck": true, "weapon": "anvil_pods", "weapon_salvo": 4, "weapon_salvo_gap": 0.2,
+   "ammo_max": 48, "fuel_max": 500, "fuel_per_tile": 0.0, "lz_size": 5, "anvil": {"ship": 2}, "strike13": true, "provisional": true,
+   "against": "a_anvil_dropship (same ship, second marking set)"
+  }
+ },
+ "production": {
+  "a_anvil_dropship": {"name": "Anvil Dropship 1", "spawns": ["a_anvil_dropship"], "yard": "a_anvil_drop_facility", "cost": {"credits": 2000, "salvage": 680, "ore": 460}, "train_time": 60, "faction": "human_a", "stage_min": 10, "strike13": true, "provisional": true, "against": "a_overlord (1900 / 620 / 420, 52 s)"},
+  "a_anvil_dropship_2": {"name": "Anvil Dropship 2", "spawns": ["a_anvil_dropship_2"], "yard": "a_anvil_drop_facility", "cost": {"credits": 2000, "salvage": 680, "ore": 460}, "train_time": 60, "faction": "human_a", "stage_min": 10, "strike13": true, "provisional": true, "against": "a_overlord (1900 / 620 / 420, 52 s)"}
+ },
+ "buildings": {
+  "a_anvil_drop_facility": {
+   "name": "Anvil Drop Facility", "footprint": [16, 11], "hp": 5000, "armor": "building", "sight": 9, "buildable": true, "requires": ["a_airfield"],
+   "cost": {"credits": 5200, "salvage": 1800, "ore": 1200}, "build_time": 120, "faction": "human_a", "stage_min": 10, "power": -100,
+   "comes_with": ["a_anvil_dropship", "a_anvil_dropship_2"], "strike13": true, "provisional": true,
+   "against": "two a_overlord (3800 / 1240 / 840) plus the yard, a little over a_ugv_works (900 / 400 / 200, 60 s, power -80)"
+  }
+ },
+ "rules": {
+  "anvil": {
+   "guns": [["turret_l", "anvil_turret"], ["turret_r", "anvil_turret"], ["nose", "anvil_nose"]],
+   "pads": [[4.65, 3.03], [11.65, 3.03]],
+   "bays": [[3.75, 8.5], [4.75, 8.5], [5.75, 8.5], [6.75, 8.5], [7.75, 8.5]],
+   "apron": [2, 7, 7, 4],
+   "lift_ticks": 60, "land_ticks": 70, "over_ticks": 30, "clamp_ticks": 30, "give_up_tries": 40, "recover_ticks": 60, "open_ticks": 20, "up_ticks": 30,
+   "ground_m": 2.76, "cruise_m": 8.0, "swing_m": 3.2,
+   "bay": {"missiles": 12, "salvo": 4, "gap_ticks": 6, "move_ticks": 24, "reload_ticks": 400},
+   "smoke": {"charges": 3, "reload_ticks": 600, "radius": 3.0, "secs": 12},
+   "fuel": {"per_second": 1.0, "loaded_mult": 1.5, "home_frac": 0.2, "again_frac": 0.1, "reserve_frac": 0.05},
+   "pad_service": {"roll_ticks": 160, "every_ticks": 20, "hp": 40, "fuel": 15, "reach": 1.0, "tries": 20, "crew_ticks": 600, "crew_cost": {"credits": 150, "salvage": 60}, "against": "repair (hp_per_second 25, the same salvage), a_ugv_l_picket's price for a robot"},
+   "service": {"every_ticks": 20, "fuel": 15, "ammo": 2, "missile_every": 3, "missile_ammo": 5},
+   "damage": {"light": 0.7, "damaged": 0.45, "critical": 0.2},
+   "carry": {
+    "kinds": {"tank": {"offset_m": -2.5, "clear": 0, "bays": 1}, "mech": {"offset_m": -5.95, "clear": 1, "bays": 2}},
+    "units": {
+     "a_g71_heavy_mech": {"kind": "mech"},
+     "a_juggernaut": {"kind": "mech", "crouch": true},
+     "a_g71_light_mech": {"kind": "mech", "bays": 1, "clear": 0},
+     "g71_hunter_tank": {"kind": "tank"}
+    },
+    "never": ["a_timber_harwarder", "a_aerostat"],
+    "never_roles": ["exo_suit", "static_defense", "engineering"]
+   }
+  }
+ }
+}

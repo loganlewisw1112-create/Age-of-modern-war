@@ -1,0 +1,37 @@
+{
+ "agent": "s3-sim3", "tree": "G13_Dev/wt3/game (branch g13-s3, uncommitted)", "why": "call limit 70%",
+ "done": [
+  "step 1 baseline on merged tree: test_power13/people13/life13/housing13/xeno12/net_flow13 59/59 pass",
+  "water/medicine located goods: sim/systems/stock13.gd keys_of/all_keys/ledger/capacity/entrance_open (lines 17,55-67,114,174,296-319,456,464); sim/systems/life13.gd level:86 book:98 ledger:113 spent:118 tank:124; side books sys_state.civil13_books; world.gd:915 spend hook",
+  "automatic freight: sim/systems/supply13.gd _ship:140 (normal network13_ship command, no part loads); tests test_supply13 automation/player/hold/books/destroyed bunker",
+  "POP-03: sim/systems/gov13.gd value:26 civilian:47 validate:54 apply:69 page:94; policies + texts end of content13_s3.gd; production.gd:41,166 no soldiers in a civilian bunker; tests/test_gov13.gd",
+  "POP-05: sim/systems/evac13.gd validate:42 apply:72 tick:96 move_group:133 page:171; tests/test_evac13.gd",
+  "LIFE-01c: supply13.gd causes:43 step:64 page:113, event supply13 {bunker_id,cause,supplies,what,why,next_step,cleared}; practice13_s3_cut (+practice13_s3_days) cut:33; power13.gd sources, links13.gd:563, stock13 entrance_open",
+  "FCT-S3: test_gov13 test_fct_by_command/capture/editor/old_save/difficulty",
+  "practice13_s3 parks one carrier in the non-civil bunker when not practice13_s2 (life13.gd setup_practice:658)"
+ ],
+ "left": [
+  "ONLY: run test_supply13 to the end on the final files and get TESTS OK (about 30 min). Not yet green as one file: test_books_over_thirty_days_with_a_carrier_destroyed (its assertion was fixed after its last run), test_a_bunker_set_to_hold_gives_nothing_by_itself and the new asserts in test_isolation_length_is_configurable (only ever run against mutants), test_water_and_medicine..., test_a_destroyed..., test_one_alert..., test_isolation_run... passed in an earlier full run (new2) on nearly the same sim",
+  "optional: claim doc line in CONTRACTS_S3 for civil13_books / evac13 / gov13 / supply13 state"
+ ],
+ "next_command": "cd 'C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game' && APPDATA=\"$(cygpath -w <scratch>/appdata)\" bash tests/run.sh --only=test_supply13 >> 'C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/sim3-tests.log' 2>&1   (run in background with a heartbeat)",
+ "evidence": [
+  "evidence/s3/sim3-tests.log: final files, groups A 85/0, B 139/0, C 196/0, D 308/0, E 76/0 (E includes test_gov13, test_evac13); group F stopped, not a result; test_trips13 not run (trips13 untouched)",
+  "evidence/s3/sim3-hash5.log: HASH5 PASS 5/5 (final sim)",
+  "evidence/s3/sim3-network13-hash.log: civil13 off equals 33e1fe52e, practice13 and practice13_s2 (final sim)",
+  "evidence/s3/sim3-mutants.log: m1-m17 caught on a scratch copy (m8, m12, m15 survived first tests; tests added/tightened, rerun caught)",
+  "evidence/s3/sim3-bench.log: 1000 residents us/tick civil on median 3005 before, 2255 after (noisy machine); population step mean 3854 us before, 3319 us after"
+ ],
+ "choices": [
+  "water/medicine side ledger = made - used - lost in sys_state.civil13_books; surface keeps none unless an unload did not fit",
+  "bunker capacity = floor tanks/racks + Storage floors",
+  "Human B looting a Storage takes water/medicine off the owner (lost); Machine destroys (decision 16)",
+  "a cut route holds an evacuation; it goes on when the link reopens; evac13_stop cancels",
+  "evacuation groups of 20 every 5 s or longer by route; bands move in proportion; destination health = average by heads",
+  "over-bunks: morale -15, no births (part 'policy')",
+  "an alert clears after 48 quiet population steps (2 days); supplies joining an open cause are silent",
+  "food stays side-wide G12 stock: the isolation run does not cut it; a cut bunker buys no medicine feedstock"
+ ],
+ "hud_art_need": "HUD: pages Gov13.page, Evac13.page, Supply13.page, Life13.page/services; event supply13 for the alert list; orders gov13_set, evac13_start/stop; production blocked code CIVILIAN needs a label; freight page now has water/medicine rows on keys I,O (only the ROW_KEYS line changed: icons/names/layout for 9 rows not viewed). Art: no new assets made; an evacuation has no visible movement yet; water/medicine carrier loads draw as other goods",
+ "scripts": "scratchpad s3-sim3: mutants.py, bench.gd, h13.gd, measure.sh, hb.sh (scratch copies deleted)"
+}

@@ -1,0 +1,76 @@
+{
+ "agent": "s8-ugv3",
+ "calls_used": 116,
+ "tree": "G13_Dev/wt8/game, nothing committed, no git write made",
+ "rules_kept": "private models g13_anvil_dropship_model.gd and g13_juggernaut_model.gd not copied, not listed. All Godot runs through tools/slot.sh (q1.sh and go3.sh and mem.sh already do).",
+ "done": [
+  "item 1: hash5 5/5 (evidence/s8/ugv3/hash5_a.log; before any sim edit of mine), 10k check 1/1 (a3.log; before the practice hooks in world.gd), test_juggernaut13 no failure in a1.log (the failures there are in test_strike_art13 and test_strike_hud13, fixed later), ugv13+ugv_bay13+ugv_hud13 85/85 (a4.log), anvil13+strike_art13 35/35 (b3.log)",
+  "item 2: cards of Drop Facility, Anvil, Hangar, Juggernaut (presentation/hud/strike13_hud.gd), click and right-click orders, alerts, drone and Works hotkeys; tests/test_strike_hud13.gd 9/9 (a6.log); cards looked at in both sizes",
+  "item 3: presentation/view/ugv13_fx.gd draws all seven drone effect sheets; unit-tested (test_strike_art13::test_drone_effects), NOT SEEN in the game",
+  "item 4 part: yard lamps in every camera turn (fac_atmo7.gd), oblong footprints too; tested, NOT SEEN in the game",
+  "item 5 part: tests/test_safe13s8.gd 2/2 (b2.log). tests/test_fct13s8.gd: 2 of 3 passed in the last run (b1.log); the third failed only on my own wrong number of factions (I expected 4 or more, there are 3); expectation set to 3, NOT RERUN. Closed a gap: a map could give another side these units as cargo (map_io.gd)",
+  "item 6 part: sim/systems/practice13_s8.gd (cfg.practice13_s8_base), PLAY_G13_S8.bat, tests/test_practice13_s8.gd 2/2 (a7.log): all five owner steps by orders",
+  "scrap on the hangar roof: a real placement over a deposit is refused ('Blocked by a resource deposit.') for hangar, facility and Works (test_no_strike_building_over_a_deposit). The old scene used spawn_building, which has no check. I did not identify the entity in the old picture itself; that it was a deposit is an inference. A plain wreck is NOT checked by placement",
+  "emblem outline over the open door: the approved sheet hangar_states.png panel 6 shows the same lines; no change"
+ ],
+ "left": [
+  "MEMORY (first): evidence/s8/ugv3/mem_rule1.log against mem_rule0.log. Match start: static 2936 MB with rule + practice base, 636 MB without; it falls to 1370 MB (636 MB without). Composite13 holds only 36 to 73 MB, so its cache is not the cause. Cause NOT found. The two runs differ in more than the rule: the practice also has an airfield, aircraft, a bunker and a Barracks. Next: mem.gd with strike13 alone, then with one building type at a time",
+  "docs/g13/SLICE8_PLAY.md does not exist yet, and PLAY_G13_S8.bat points the owner to it. The bat itself was never started",
+  "test_fct13s8 rerun; test_strike_hud13, anvil13, juggernaut13, ugv13 after the last sim edits (world.gd, map_io.gd); catalog12, all test_transport*, test_squad*, test_combat*, map and scenario tests, ui/hotkey tests: never run",
+  "hash5 and 10k again: sim changed since (world.gd, map_io.gd, practice13_s8.gd)",
+  "mutants: s8-jug1 'index not'; s8-ugv2 aps_mask (search text repaired by me in its mut.py), no_sig (I made the test keep the selection so the line should be needed), no_units (test now stops before the script error); none run. Also mutants for strike13_hud, ugv13_fx, the lamp corner, the cargo gate, practice hold",
+  "inspector shows the raw word 'anvil' as the order of an Anvil: add a case in hud.gd _order_text (line ~822)",
+  "pictures: tmp/s8-ugv3/go3.sh night|fx|jug 1280x720 (look3.gd has the sets ready); LOOK at them: lamps in 4 turns, 7 effects, tier 3 hangar, night, reactive tiles, close-in gun, wreck",
+  "PLAY-08 real-window play by input events at both sizes",
+  "ANV-R1 (construction, gantry and mite pictures, owner sees them before use) and ANV-04 (fuel robot and Repair Mite as units with orders, gantry repair): not started",
+  "item 7: paused art regeneration, IMPORT_REPORT.md, delete tmp/s8-imp1/regen, then tmp/s8-ugv2 (check links first): not started. Delete tmp/s8-ugv3 when done",
+  "BUGS.md: close the lamp line after the night pictures; OWNER_REVIEW entries"
+ ],
+ "pictures_looked_at": {
+  "files": [
+   "evidence/s8/ugv3/cards_a.png",
+   "evidence/s8/ugv3/cards_b.png",
+   "evidence/s8/ugv3/cards_c.png",
+   "evidence/s8/ugv3/cards_1280x720/c00_base.png",
+   "evidence/s8/ugv3/cards_1280x720/c07_carry_click.png",
+   "evidence/s8/ugv2/night n01 in 4 turns"
+  ],
+  "looked_for": "cut or overlapping words, missing keys, two buttons with one key, buttons off the panel, buildings on piles, grey buttons that should be live",
+  "faults": [
+   "order line says 'anvil'",
+   "CARRY hint and armed click stay when another building is selected by script (c08, c09); not checked whether a player can get there",
+   "Tunnel button names the entrance by a bare number ('entrance 59')",
+   "mixed selection of ships and Juggernaut fills four rows in small type at 1280x720, still readable"
+  ]
+ },
+ "runs_going": "none of mine; the status loop ends by itself within 4 minutes (q.stop is set; rm it before starting stloop.sh again)",
+ "slips": [
+  "py -3.13 - with empty stdin used twice, against the brief; no effect",
+  "some headless runs before the slot rule ran outside slot.sh"
+ ],
+ "new_files": [
+  "presentation/hud/strike13_hud.gd",
+  "presentation/view/ugv13_fx.gd",
+  "sim/systems/practice13_s8.gd",
+  "tests/test_strike_hud13.gd",
+  "tests/test_practice13_s8.gd",
+  "tests/test_fct13s8.gd",
+  "tests/test_safe13s8.gd",
+  "../PLAY_G13_S8.bat"
+ ],
+ "hooks": [
+  "hud.gd",
+  "ugv13_hud.gd",
+  "match_view.gd",
+  "view/g4b_input.gd",
+  "ui5/panels/g5_unit_cmds.gd",
+  "view/fx_layer.gd",
+  "view/fac_atmo7.gd",
+  "sim/world.gd",
+  "sim/map_io.gd",
+  "sim/systems/ugv13.gd fx_rows",
+  "sim/systems/strike13_snap.gd",
+  "tests test_juggernaut13, test_ugv_hud13, test_strike_art13"
+ ],
+ "next_command": "bash \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/s8-ugv3/q1.sh\" c1:test_fct13s8,test_strike_hud13 c2:test_catalog12"
+}

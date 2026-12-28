@@ -1,0 +1,3 @@
+{"done":["B-264/B-265 clip_reason table","B-266 tests","B-267 shipment row","shots read","mutants 8/8 killed","tests 33 pass","BUGS.md FIXED x4","scratch deleted (0 reparse points)"],"left":[],
+"files_touched":["presentation/hud/network_page13.gd","tests/test_hud13s2c.gd","tests/test_hud13s2d.gd",".plan/g13/run/BUGS.md"],
+"evidence":["evidence/s2/fx94-tests.log","evidence/s2/fx94-mutants.log","evidence/s2/fx94-red.log","evidence/s2/fx94-shots/"],"next_step":"orch review; commit"}

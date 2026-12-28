@@ -1,0 +1,346 @@
+{
+  "unit": "crusher",
+  "name": "Crusher",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "crusher_idle.png",
+      "hd": "crusher_idle@2x.png",
+      "mask": "crusher_idle_mask.png",
+      "mask_hd": "crusher_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        121,
+        79
+      ],
+      "pivot": [
+        50,
+        53
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "march",
+      "kind": "move",
+      "file": "crusher_march.png",
+      "hd": "crusher_march@2x.png",
+      "mask": "crusher_march_mask.png",
+      "mask_hd": "crusher_march_mask@2x.png",
+      "frames": [
+        "march_0",
+        "march_1",
+        "march_2",
+        "march_3",
+        "march_4",
+        "march_5",
+        "march_6",
+        "march_7"
+      ],
+      "cell": [
+        126,
+        81
+      ],
+      "pivot": [
+        54,
+        53
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "ram",
+      "kind": "attack",
+      "file": "crusher_ram.png",
+      "hd": "crusher_ram@2x.png",
+      "mask": "crusher_ram_mask.png",
+      "mask_hd": "crusher_ram_mask@2x.png",
+      "frames": [
+        "ram_0",
+        "ram_1",
+        "ram_2",
+        "ram_3",
+        "ram_4",
+        "ram_5",
+        "ram_6",
+        "ram_7"
+      ],
+      "cell": [
+        174,
+        93
+      ],
+      "pivot": [
+        85,
+        52
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "stomp",
+      "kind": "attack",
+      "file": "crusher_stomp.png",
+      "hd": "crusher_stomp@2x.png",
+      "mask": "crusher_stomp_mask.png",
+      "mask_hd": "crusher_stomp_mask@2x.png",
+      "frames": [
+        "stomp_0",
+        "stomp_1",
+        "stomp_2",
+        "stomp_3",
+        "stomp_4",
+        "stomp_5",
+        "stomp_6",
+        "stomp_7"
+      ],
+      "cell": [
+        150,
+        93
+      ],
+      "pivot": [
+        70,
+        57
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "brace",
+      "kind": "defense",
+      "file": "crusher_brace.png",
+      "hd": "crusher_brace@2x.png",
+      "mask": "crusher_brace_mask.png",
+      "mask_hd": "crusher_brace_mask@2x.png",
+      "frames": [
+        "brace_0",
+        "brace_1",
+        "brace_2",
+        "brace_3"
+      ],
+      "cell": [
+        122,
+        79
+      ],
+      "pivot": [
+        52,
+        52
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "breach",
+      "kind": "signature",
+      "file": "crusher_breach.png",
+      "hd": "crusher_breach@2x.png",
+      "mask": "crusher_breach_mask.png",
+      "mask_hd": "crusher_breach_mask@2x.png",
+      "frames": [
+        "breach_0",
+        "breach_1",
+        "breach_2",
+        "breach_3",
+        "breach_4",
+        "breach_5",
+        "breach_6",
+        "breach_7"
+      ],
+      "cell": [
+        197,
+        106
+      ],
+      "pivot": [
+        94,
+        60
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "crusher_death.png",
+      "hd": "crusher_death@2x.png",
+      "mask": "crusher_death_mask.png",
+      "mask_hd": "crusher_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        120,
+        77
+      ],
+      "pivot": [
+        50,
+        51
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  ],
+  "icon": "crusher_icon.png",
+  "contact": "crusher_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/march.gif",
+      "sets": [
+        "march"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/ram.gif",
+      "sets": [
+        "ram"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/stomp.gif",
+      "sets": [
+        "stomp"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/brace.gif",
+      "sets": [
+        "brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/breach.gif",
+      "sets": [
+        "breach"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "march",
+        "ram",
+        "stomp",
+        "brace",
+        "breach",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/ram_kill.gif",
+      "sets": [
+        "ram"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/mbt.png + wrecks/mbt_wreck.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/stomp_kill.gif",
+      "sets": [
+        "stomp"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/mbt.png + wrecks/mbt_wreck.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/breach_kill.gif",
+      "sets": [
+        "breach"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/buildings/b_bunker_built.png + wrecks/rubble_2.png (game source, g71 branch)",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "crusher_concept.png",
+  "soldier": {
+    "file": "crusher_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

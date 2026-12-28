@@ -1,0 +1,331 @@
+{
+  "unit": "delver",
+  "name": "Delver",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "delver_idle.png",
+      "hd": "delver_idle@2x.png",
+      "mask": "delver_idle_mask.png",
+      "mask_hd": "delver_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        69,
+        46
+      ],
+      "pivot": [
+        33,
+        28
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "crawl",
+      "kind": "move",
+      "file": "delver_crawl.png",
+      "hd": "delver_crawl@2x.png",
+      "mask": "delver_crawl_mask.png",
+      "mask_hd": "delver_crawl_mask@2x.png",
+      "frames": [
+        "crawl_0",
+        "crawl_1",
+        "crawl_2",
+        "crawl_3",
+        "crawl_4",
+        "crawl_5",
+        "crawl_6",
+        "crawl_7"
+      ],
+      "cell": [
+        69,
+        47
+      ],
+      "pivot": [
+        33,
+        29
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "set": "tunnel",
+      "kind": "move",
+      "file": "delver_tunnel.png",
+      "hd": "delver_tunnel@2x.png",
+      "mask": "delver_tunnel_mask.png",
+      "mask_hd": "delver_tunnel_mask@2x.png",
+      "frames": [
+        "tunnel_0",
+        "tunnel_1",
+        "tunnel_2",
+        "tunnel_3",
+        "tunnel_4",
+        "tunnel_5",
+        "tunnel_6",
+        "tunnel_7"
+      ],
+      "cell": [
+        69,
+        38
+      ],
+      "pivot": [
+        33,
+        21
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "dig",
+      "kind": "attack",
+      "file": "delver_dig.png",
+      "hd": "delver_dig@2x.png",
+      "mask": "delver_dig_mask.png",
+      "mask_hd": "delver_dig_mask@2x.png",
+      "frames": [
+        "dig_0",
+        "dig_1",
+        "dig_2",
+        "dig_3",
+        "dig_4",
+        "dig_5"
+      ],
+      "cell": [
+        93,
+        58
+      ],
+      "pivot": [
+        42,
+        37
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "burrow",
+      "kind": "defense",
+      "file": "delver_burrow.png",
+      "hd": "delver_burrow@2x.png",
+      "mask": "delver_burrow_mask.png",
+      "mask_hd": "delver_burrow_mask@2x.png",
+      "frames": [
+        "burrow_0",
+        "burrow_1",
+        "burrow_2",
+        "burrow_3"
+      ],
+      "cell": [
+        81,
+        46
+      ],
+      "pivot": [
+        38,
+        27
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "tunnel_raid",
+      "kind": "signature",
+      "file": "delver_tunnel_raid.png",
+      "hd": "delver_tunnel_raid@2x.png",
+      "mask": "delver_tunnel_raid_mask.png",
+      "mask_hd": "delver_tunnel_raid_mask@2x.png",
+      "frames": [
+        "tunnel_raid_0",
+        "tunnel_raid_1",
+        "tunnel_raid_2",
+        "tunnel_raid_3",
+        "tunnel_raid_4",
+        "tunnel_raid_5",
+        "tunnel_raid_6",
+        "tunnel_raid_7"
+      ],
+      "cell": [
+        97,
+        61
+      ],
+      "pivot": [
+        44,
+        40
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "delver_death.png",
+      "hd": "delver_death@2x.png",
+      "mask": "delver_death_mask.png",
+      "mask_hd": "delver_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        85,
+        57
+      ],
+      "pivot": [
+        35,
+        37
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "delver_icon.png",
+  "contact": "delver_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/crawl.gif",
+      "sets": [
+        "crawl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/tunnel.gif",
+      "sets": [
+        "tunnel"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/dig.gif",
+      "sets": [
+        "dig"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/burrow.gif",
+      "sets": [
+        "burrow"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/tunnel_raid.gif",
+      "sets": [
+        "tunnel_raid"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "crawl",
+        "tunnel",
+        "dig",
+        "burrow",
+        "tunnel_raid",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/dig_kill.gif",
+      "sets": [
+        "dig"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/tunnel_raid_kill.gif",
+      "sets": [
+        "tunnel_raid"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "delver_concept.png",
+  "soldier": {
+    "file": "delver_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

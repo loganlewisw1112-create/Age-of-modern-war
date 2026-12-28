@@ -1,0 +1,274 @@
+{
+  "contact": "fang_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_fang.gd",
+  "icon": "fang_icon.png",
+  "name": "Fang",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/glaive_combo.gif",
+      "sets": [
+        "glaive_combo"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/board_leap.gif",
+      "sets": [
+        "board_leap"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/brace.gif",
+      "sets": [
+        "brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "glaive_combo",
+        "board_leap",
+        "brace",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "fang_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "fang_idle@2x.png",
+      "hd_mask": "fang_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "fang_idle_mask.png",
+      "pivot": [
+        50,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "fang_walk.png",
+      "fps": 10,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "fang_walk@2x.png",
+      "hd_mask": "fang_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "fang_walk_mask.png",
+      "pivot": [
+        50,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "fang_glaive_combo.png",
+      "fps": 10,
+      "frames": [
+        "glaive_combo_0",
+        "glaive_combo_1",
+        "glaive_combo_2",
+        "glaive_combo_3",
+        "glaive_combo_4",
+        "glaive_combo_5"
+      ],
+      "hd": "fang_glaive_combo@2x.png",
+      "hd_mask": "fang_glaive_combo@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "fang_glaive_combo_mask.png",
+      "pivot": [
+        50,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "glaive_combo"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "fang_board_leap.png",
+      "fps": 9,
+      "frames": [
+        "board_leap_0",
+        "board_leap_1",
+        "board_leap_2",
+        "board_leap_3",
+        "board_leap_4",
+        "board_leap_5",
+        "board_leap_6",
+        "board_leap_7"
+      ],
+      "hd": "fang_board_leap@2x.png",
+      "hd_mask": "fang_board_leap@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "fang_board_leap_mask.png",
+      "pivot": [
+        50,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "board_leap"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "fang_brace.png",
+      "fps": 8,
+      "frames": [
+        "brace_0",
+        "brace_1",
+        "brace_2",
+        "brace_3"
+      ],
+      "hd": "fang_brace@2x.png",
+      "hd_mask": "fang_brace@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "fang_brace_mask.png",
+      "pivot": [
+        50,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "brace"
+    },
+    {
+      "cell": [
+        100,
+        90
+      ],
+      "file": "fang_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "fang_death@2x.png",
+      "hd_mask": "fang_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "fang_death_mask.png",
+      "pivot": [
+        50,
+        64
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 2.68,
+  "unit": "fang",
+  "version": "v2"
+}

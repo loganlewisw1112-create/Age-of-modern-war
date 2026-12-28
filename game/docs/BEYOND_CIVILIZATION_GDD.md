@@ -44,7 +44,7 @@ Explore: select destination, dispatch fleet, investigate interesting signals or 
 Owned faction rosters immediately unlocked; no campaign gate. Existing customizer expanded with legal map/domain combinations, independent stages/tech/resources/team/difficulty, wildlife, events and victory. Presets Classic RTS, Alien Invasion, First Contact, Planetary Conquest, Fleet Warfare, Civilization Wars, Survival Outpost and Total Sandbox. Save scenarios; optional advanced settings; quick launch. Major and minor factions require full coherent playable roster where introduced as playable; historical precursor remnants not automatically a playable faction. No unsupported start quietly substituted.
 
 ## Approved finalization components
-1. Five initial major powers (two existing + three new), four minor/emerging concepts, one precursor; all eight archetypes covered; minors can rise. Canon names pending Forge and review.
+1. Five initial major powers (two existing + three new), three minor/emerging concepts, one precursor (the hive concept was removed 2026-12-22, its role now filled by the Blight in G19); the other seven archetypes covered; minors can rise. Canon names pending Forge and review.
 2. Seven regions, fifty-system baseline including home; fixed stellar layout, evolving politics, varied density; exact catalog/coordinates/planet inventories pending.
 3. Full Forge production/runtime across both DLCs; all 15 engines and 8 adapters; universal integration where useful.
 4. One XENOGENESIS director, 20 logical subsystems; shared authoritative state with existing four.

@@ -1,0 +1,352 @@
+{
+	"group": "g13_ugv",
+	"hull": "L",
+	"id": "a_ugv_l_picket",
+	"muzzle": [
+		[
+			6.6,
+			-5.9
+		],
+		[
+			-3.3,
+			-4.9
+		],
+		[
+			-6.6,
+			-5.9
+		],
+		[
+			-9.3,
+			-9.2
+		],
+		[
+			-6.6,
+			-12.5
+		],
+		[
+			3.3,
+			-13.5
+		],
+		[
+			6.6,
+			-12.5
+		],
+		[
+			9.3,
+			-9.2
+		]
+	],
+	"name": "UGV-L Picket",
+	"overlay_note": "ow = Weapon tier-3 kit, oa = Armor tier-3 kit: draw over the base frame (same cell, same pivot).",
+	"role": "picket",
+	"row_yaw_deg": [
+		0.0,
+		65.6264806247096,
+		90.0,
+		135.0,
+		180.0,
+		245.62648062471,
+		270.0,
+		315.0
+	],
+	"rows": 8,
+	"scale": "true size, 4 m per 64x32 tile (g7_cn_mesh); hull length L 1.6 m, M 2.4 m, H 3.5 m (owner: smaller than a tank)",
+	"spec": "docs/g13/ugv/UGV_FLEET_SPEC.md 5a",
+	"states": {
+		"brace": {
+			"cell": [
+				30,
+				26
+			],
+			"cell@2x": [
+				58,
+				51
+			],
+			"file": "a_ugv_l_picket_brace.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				15.0,
+				17.0
+			],
+			"pivot@2x": [
+				29.0,
+				33.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"death": {
+			"cell": [
+				28,
+				25
+			],
+			"cell@2x": [
+				54,
+				46
+			],
+			"file": "a_ugv_l_picket_death.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				14.0,
+				17.0
+			],
+			"pivot@2x": [
+				26.0,
+				32.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"fire": {
+			"cell": [
+				28,
+				26
+			],
+			"cell@2x": [
+				54,
+				50
+			],
+			"file": "a_ugv_l_picket_fire.png",
+			"fps": 12,
+			"frames": 4,
+			"loop": false,
+			"overlays": {
+				"oa": "a_ugv_l_picket_fire_oa.png",
+				"ow": "a_ugv_l_picket_fire_ow.png"
+			},
+			"pivot": [
+				14.0,
+				18.0
+			],
+			"pivot@2x": [
+				26.0,
+				36.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"idle": {
+			"cell": [
+				28,
+				26
+			],
+			"cell@2x": [
+				54,
+				50
+			],
+			"file": "a_ugv_l_picket_idle.png",
+			"fps": 4,
+			"frames": 4,
+			"loop": true,
+			"overlays": {
+				"oa": "a_ugv_l_picket_idle_oa.png",
+				"ow": "a_ugv_l_picket_idle_ow.png"
+			},
+			"pivot": [
+				14.0,
+				18.0
+			],
+			"pivot@2x": [
+				26.0,
+				36.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"jam": {
+			"cell": [
+				28,
+				25
+			],
+			"cell@2x": [
+				54,
+				47
+			],
+			"file": "a_ugv_l_picket_jam.png",
+			"fps": 8,
+			"frames": 4,
+			"loop": true,
+			"pivot": [
+				14.0,
+				17.0
+			],
+			"pivot@2x": [
+				26.0,
+				33.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"launch": {
+			"cell": [
+				76,
+				45
+			],
+			"cell@2x": [
+				148,
+				87
+			],
+			"file": "a_ugv_l_picket_launch.png",
+			"fps": 12,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				38.0,
+				25.0
+			],
+			"pivot@2x": [
+				74.0,
+				48.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"move": {
+			"cell": [
+				28,
+				26
+			],
+			"cell@2x": [
+				54,
+				50
+			],
+			"file": "a_ugv_l_picket_move.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": true,
+			"overlays": {
+				"oa": "a_ugv_l_picket_move_oa.png",
+				"ow": "a_ugv_l_picket_move_ow.png"
+			},
+			"pivot": [
+				14.0,
+				18.0
+			],
+			"pivot@2x": [
+				26.0,
+				36.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"repair": {
+			"cell": [
+				29,
+				24
+			],
+			"cell@2x": [
+				57,
+				45
+			],
+			"file": "a_ugv_l_picket_repair.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				14.0,
+				16.0
+			],
+			"pivot@2x": [
+				28.0,
+				31.0
+			],
+			"rows": [
+				0,
+				4
+			]
+		},
+		"wreck": {
+			"cell": [
+				28,
+				24
+			],
+			"cell@2x": [
+				53,
+				44
+			],
+			"file": "a_ugv_l_picket_wreck.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				14.0,
+				16.0
+			],
+			"pivot@2x": [
+				26.0,
+				30.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		}
+	},
+	"team_mask": "white = team colour, sheet pixels there are greyscale"
+}

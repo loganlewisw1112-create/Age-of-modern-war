@@ -1,0 +1,24 @@
+{
+  "done": [
+    "Root cause B-169: party scout 86 (m_scout_crawler, drone_gun range 5), standing IDLE at its place (14.2,7.2) beside the link, auto-engaged the nearest enemy (G12 Combat idle stance) and shot engineer id 30 at (13,11.9) seven times t=128-188; killed t=198 (probe RUN/tmp/s2-dbg14/killer.gd, log killer.log). Scouts 86 and 89 also fired on the recon from their places.",
+    "practice13.gd fixes: B-168 _old_keys() defaults every setup key (raid ids at home cell spot trip lead side); old waiting without index -> armed; sent without all -> leaving straight home (via=ids); leaving without left/via gets them; new _away(): a leaving scout standing at its edge in the player's sight walks on to the nearest unseen edge cell (needed when the recon follows them).",
+    "B-169: _hold_fire() each tick before Combat: idle scouts get G12 SquadAI order hold_fire (return fire only), last_attacker/target that is an unarmed Human A unit is dropped; scouts settle on their place on hold_fire before the move ends (snap within SLOT_SNAP, stop_path); _still() treats hold_fire as idle in _astray/_past; _unarmed = no weapon or can_build or can_gather; _bend prefers (RAID_CREW_TRIES=8) bends whose walk keeps gun range+SLOT_SAFE from unarmed units (outside RAID_REACH of the spot), falls back to the old choice (forward and rev plans unchanged: bend (9,11) / home (15,2)).",
+    "B-170: _raid_step: until the raid has begun (_begun: seen, link not open, or link_raids has it) _too_late (lead - enter > late) -> trip to skip, again=true, _leave(late=true) walks home from where they are; when all removed the raid re-arms for the next goods trip. _wait_step: visible-edge re-plan now happens before the A55d late check and recomputes walk_in.",
+    "Stale comments fixed: _places doc [edge, spot, bend]; :333 gap comment. The :468 orphan 'The place of scout number n' is not in 84faacab5 (only the real one at _slot_pos).",
+    "tests/test_practice13s2.gd: forward amounts [1,50,100,200,300,350,cap], rev [100,200,300,350,400], let-through 1/50 = 14 runs, each asserts no unarmed Human A unit lost (and in raided runs no party shot at one); test_b168_an_old_save_with_the_party_out_loads_and_plays_on (sent, leaving; 828118944 keys; from_dict load); test_b170_a_late_party_does_not_cut (party held at its edge until carrier in link).",
+    "RED on 84faacab5 practice13 (swap, run, restore, cmp silent printed 'RESTORED cmp silent'): RUN/evidence/s2/dbg14-red.log: FAIL raid_for_every_keep_amount, raid_from_bunker_2 (engineer 30 killed in all 12 raided runs), b168 (raid stays leaving, 4 scouts on map, 3000 SCRIPT ERRORs), b170 (Network13LinkCut t=620).",
+    "GREEN on final practice13: RUN/evidence/s2/dbg14-green.log 'RESULT pass=10 fail=0 files=1 time_ms=83833' / 'TESTS OK'.",
+    "docs/g13/SLICE2_PLAY.md step 3: scouts fire only on armed units, only to shoot back (recon can be lost); never Work Crew, carrier, unarmed unit or building; walk keeps away from Work Crew where it can."
+  ],
+  "left": [
+    "Rerun the 14 traces on the FINAL practice13 (preliminary set RUN/evidence/s2/dbg14-trace-*.log ran partly before the late-leave and _away edits; preliminary result: all 12 cuts at index 18 same ticks as dbg12, 0 unarmed lost, 0 party shots at unarmed, rev 1/50 skip [85]). Command: bash RUN/tmp/s2-dbg14/traces.sh (serial, ~8 min, writes traces.done), then python RUN/tmp/s2-dbg14/table.py > table and write RUN/evidence/s2/dbg14-traces.md (column 'unarmed Human A lost').",
+    "Targeted tests into RUN/evidence/s2/dbg14-tests.log: bash tests/run.sh --only=test_practice13s2,test_save13s2,test_save13,test_fct13s2,test_raids13* (expand the glob to file names),test_trips13,test_carrier_trips13,test_cut_freight13,test_integrate13s2; expect TESTS OK.",
+    "hash5: bash RUN/tools/hash5.sh into RUN/evidence/s2/dbg14-hash5.log; expect HASH5 PASS.",
+    "BUGS.md last column only: B-168 FIXED, B-169 FIXED, B-170 FIXED, B-171 'practice13 part FIXED'.",
+    "Post done B-168 with evidence list."
+  ],
+  "files_touched": ["sim/systems/practice13.gd", "tests/test_practice13s2.gd", "docs/g13/SLICE2_PLAY.md"],
+  "evidence": ["RUN/evidence/s2/dbg14-red.log", "RUN/evidence/s2/dbg14-green.log", "RUN/tmp/s2-dbg14/killer.log", "RUN/tmp/s2-dbg14/killer-fix.log", "RUN/evidence/s2/dbg14-trace-*.log (preliminary)"],
+  "running": "nothing of mine is running; red.done and traces.done exist. Copies: RUN/tmp/s2-dbg14/practice13.84f.gd (84faacab5), practice13.final.gd (final fix).",
+  "next_step": "bash RUN/tmp/s2-dbg14/traces.sh, then the targeted tests, then hash5, then BUGS.md and done post."
+}

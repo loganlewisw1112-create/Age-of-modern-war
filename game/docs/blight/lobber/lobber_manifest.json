@@ -1,0 +1,294 @@
+{
+  "unit": "lobber",
+  "name": "Lobber",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "lobber_idle.png",
+      "hd": "lobber_idle@2x.png",
+      "mask": "lobber_idle_mask.png",
+      "mask_hd": "lobber_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        81,
+        60
+      ],
+      "pivot": [
+        31,
+        44
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "walk",
+      "kind": "move",
+      "file": "lobber_walk.png",
+      "hd": "lobber_walk@2x.png",
+      "mask": "lobber_walk_mask.png",
+      "mask_hd": "lobber_walk_mask@2x.png",
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "cell": [
+        83,
+        63
+      ],
+      "pivot": [
+        34,
+        45
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "set": "lob",
+      "kind": "attack",
+      "file": "lobber_lob.png",
+      "hd": "lobber_lob@2x.png",
+      "mask": "lobber_lob_mask.png",
+      "mask_hd": "lobber_lob_mask@2x.png",
+      "frames": [
+        "lob_0",
+        "lob_1",
+        "lob_2",
+        "lob_3",
+        "lob_4",
+        "lob_5",
+        "lob_6",
+        "lob_7"
+      ],
+      "cell": [
+        187,
+        112
+      ],
+      "pivot": [
+        88,
+        69
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "brace",
+      "kind": "defense",
+      "file": "lobber_brace.png",
+      "hd": "lobber_brace@2x.png",
+      "mask": "lobber_brace_mask.png",
+      "mask_hd": "lobber_brace_mask@2x.png",
+      "frames": [
+        "brace_0",
+        "brace_1",
+        "brace_2",
+        "brace_3"
+      ],
+      "cell": [
+        76,
+        58
+      ],
+      "pivot": [
+        31,
+        42
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "barrage",
+      "kind": "signature",
+      "file": "lobber_barrage.png",
+      "hd": "lobber_barrage@2x.png",
+      "mask": "lobber_barrage_mask.png",
+      "mask_hd": "lobber_barrage_mask@2x.png",
+      "frames": [
+        "barrage_0",
+        "barrage_1",
+        "barrage_2",
+        "barrage_3",
+        "barrage_4",
+        "barrage_5",
+        "barrage_6",
+        "barrage_7"
+      ],
+      "cell": [
+        179,
+        113
+      ],
+      "pivot": [
+        86,
+        70
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "lobber_death.png",
+      "hd": "lobber_death@2x.png",
+      "mask": "lobber_death_mask.png",
+      "mask_hd": "lobber_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        86,
+        64
+      ],
+      "pivot": [
+        35,
+        45
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "lobber_icon.png",
+  "contact": "lobber_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/lob.gif",
+      "sets": [
+        "lob"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/brace.gif",
+      "sets": [
+        "brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/barrage.gif",
+      "sets": [
+        "barrage"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "lob",
+        "brace",
+        "barrage",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/lob_kill.gif",
+      "sets": [
+        "lob"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/barrage_kill.gif",
+      "sets": [
+        "barrage"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "lobber_concept.png",
+  "soldier": {
+    "file": "lobber_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

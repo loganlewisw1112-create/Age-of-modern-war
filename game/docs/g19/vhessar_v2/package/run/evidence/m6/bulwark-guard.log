@@ -1,0 +1,9 @@
+GUARD bulwark bulwark_block@2x.png moved=7
+GUARD bulwark bulwark_death.png moved=19
+GUARD bulwark bulwark_death@2x.png moved=234
+GUARD bulwark bulwark_idle@2x.png moved=23
+GUARD bulwark bulwark_shield_bash.png moved=1
+GUARD bulwark bulwark_shield_bash@2x.png moved=37
+GUARD bulwark bulwark_walk@2x.png moved=49
+GUARD bulwark bulwark_wall_plant@2x.png moved=12
+G18_VH2_PALETTE_GUARD bulwark moved=382

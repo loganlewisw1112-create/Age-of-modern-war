@@ -1,0 +1,290 @@
+{
+  "unit": "hatchripper",
+  "name": "Hatchripper",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "hatchripper_idle.png",
+      "hd": "hatchripper_idle@2x.png",
+      "mask": "hatchripper_idle_mask.png",
+      "mask_hd": "hatchripper_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        58,
+        45
+      ],
+      "pivot": [
+        21,
+        32
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "skitter",
+      "kind": "move",
+      "file": "hatchripper_skitter.png",
+      "hd": "hatchripper_skitter@2x.png",
+      "mask": "hatchripper_skitter_mask.png",
+      "mask_hd": "hatchripper_skitter_mask@2x.png",
+      "frames": [
+        "skitter_0",
+        "skitter_1",
+        "skitter_2",
+        "skitter_3",
+        "skitter_4",
+        "skitter_5",
+        "skitter_6",
+        "skitter_7"
+      ],
+      "cell": [
+        60,
+        45
+      ],
+      "pivot": [
+        23,
+        32
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "set": "drill",
+      "kind": "attack",
+      "file": "hatchripper_drill.png",
+      "hd": "hatchripper_drill@2x.png",
+      "mask": "hatchripper_drill_mask.png",
+      "mask_hd": "hatchripper_drill_mask@2x.png",
+      "frames": [
+        "drill_0",
+        "drill_1",
+        "drill_2",
+        "drill_3",
+        "drill_4",
+        "drill_5"
+      ],
+      "cell": [
+        74,
+        49
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "coil",
+      "kind": "defense",
+      "file": "hatchripper_coil.png",
+      "hd": "hatchripper_coil@2x.png",
+      "mask": "hatchripper_coil_mask.png",
+      "mask_hd": "hatchripper_coil_mask@2x.png",
+      "frames": [
+        "coil_0",
+        "coil_1",
+        "coil_2",
+        "coil_3"
+      ],
+      "cell": [
+        55,
+        41
+      ],
+      "pivot": [
+        20,
+        29
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "crew_kill",
+      "kind": "signature",
+      "file": "hatchripper_crew_kill.png",
+      "hd": "hatchripper_crew_kill@2x.png",
+      "mask": "hatchripper_crew_kill_mask.png",
+      "mask_hd": "hatchripper_crew_kill_mask@2x.png",
+      "frames": [
+        "crew_kill_0",
+        "crew_kill_1",
+        "crew_kill_2",
+        "crew_kill_3",
+        "crew_kill_4",
+        "crew_kill_5"
+      ],
+      "cell": [
+        112,
+        77
+      ],
+      "pivot": [
+        44,
+        53
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "hatchripper_death.png",
+      "hd": "hatchripper_death@2x.png",
+      "mask": "hatchripper_death_mask.png",
+      "mask_hd": "hatchripper_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        60,
+        46
+      ],
+      "pivot": [
+        22,
+        33
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "hatchripper_icon.png",
+  "contact": "hatchripper_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/skitter.gif",
+      "sets": [
+        "skitter"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/drill.gif",
+      "sets": [
+        "drill"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/coil.gif",
+      "sets": [
+        "coil"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/crew_kill.gif",
+      "sets": [
+        "crew_kill"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "skitter",
+        "drill",
+        "coil",
+        "crew_kill",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/drill_kill.gif",
+      "sets": [
+        "drill"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/crew_kill_hit.gif",
+      "sets": [
+        "crew_kill"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/a_apc.png + wrecks/a_apc_wreck.png (game source, g71 branch)",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "hatchripper_concept.png",
+  "soldier": {
+    "file": "hatchripper_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

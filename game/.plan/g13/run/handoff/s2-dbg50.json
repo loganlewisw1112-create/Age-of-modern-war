@@ -1,0 +1,70 @@
+{
+ "state": "HANDED OFF at the 70% nudge. All code is written. The worktree is untouched (my files there are HEAD 65f7aa360's). The final chain has NOT passed yet: it runs as one background script (see chain).",
+ "bytes": {
+  "durable": "RUN/tmp/s2-dbg50/bytes/<repo path> (15 files), md5 list RUN/tmp/s2-dbg50/final.md5",
+  "md5": {
+   "sim/systems/trips13.gd": "32cf5b4cbb4b205f8eaab6ad40cf4199",
+   "sim/systems/freight13.gd": "aa071b55e65ae338785fb6724e9ee528",
+   "sim/systems/fullfloor13.gd": "40b4d441239615668f52307b123f53f1",
+   "sim/systems/understrike_floor11.gd": "10ca82ccf44addb0a25bb9a0540c942b",
+   "sim/systems/content13.gd": "23411a3ddbff65c63c52286cb2d50674",
+   "sim/systems/floor_types13.gd": "b9e1e7daa385de1448ef6aa9051d2723",
+   "presentation/view/under_floor_view.gd": "25d3169a848e82c3c756784dd499101f",
+   "presentation/hud/network_page13.gd": "267b91f6d0953f2f5840cd6f5a3ac101",
+   "presentation/hud/freight_page13.gd": "9ed386a20fba2ef5da9d48668e990e6a",
+   "tests/test_overlap13s2.gd": "81e180b71bf3df226ba03507d48b88e7",
+   "tests/test_trips13.gd": "42ac1c45bf2c8b3d2f38452220a56c62",
+   "tests/test_freight13.gd": "cd63e22a9ddb89ad4e6e6347cf517d5d",
+   "tests/test_fullfloor13.gd": "403104c5e72381e7a72982ce3ed6ed01",
+   "tests/test_hud13s2d.gd": "242ed27104a48dedfdb9c2abae0d6e64",
+   "tests/test_links13.gd": "26753a0e539ec4580c791ffb53a04927"
+  },
+  "copies": "scratchpad/dbg49: c = HEAD + the 15 files + the one granted line in test_portal_motion13.gd:1464 (not among my bytes: orch applies it); r = the same bytes with race hooks (mkr.sh puts them in, head.sh puts HEAD in); w and h = mutant copies"
+ },
+ "faults": {
+  "B-324": "code final since dbg48 (trips13 _pose_face); test_b324_* passed in group 2 on dbg49 bytes; RED dbg48-red-head.log",
+  "B-325": "code final; added now: a ring with an ARRIVING vehicle. trips13.gd:2280 _waits_for (to_bay), :2431 _frees (to_bay branch). Test test_trips13::test_a_ring_with_an_arriving_vehicle_ends, RED on HEAD and on dbg49's bytes: evidence/s2/dbg50-red-making-way.log. test_b325_* passed in group 2 on dbg49 bytes. Carriers: 9 variants of the same case all ended without extra code; not proven for other layouts",
+  "B-326": "code final (fullfloor13.gd:589 only the way the literal is written changed: a source-scan test of test_hud13s2d failed on it); test_b326_* passed in group 3 on dbg49 bytes; RED dbg49-red-head.log",
+  "B-327": "code final since dbg48, test passed in group 2 on dbg49 bytes; RED dbg48-red-head.log",
+  "B-328": "sim part unchanged. View changed now: under_floor_view.gd:671 _on_hand_over, :704 _ask_emerge, :711 _pre_emerge: it asks at every MatchView hand-over (world_events) since at speed 4 no whole frame was free. New test test_overlap13s2::test_b328_the_picture_starts_on_time_with_no_free_frame: NEVER SEEN GREEN YET (my one try hit its time limit without output); in group 2",
+  "B-329": "code final since dbg48; test_net_flow13 passed in group 3 on dbg49 bytes",
+  "B-331": "code final since dbg49; passed in group 2 on dbg49 bytes; RED dbg49-red-head.log",
+  "B-332": "trips13.gd:849: a Send replaces Hold and a player's drive, but a drive G13 itself gave on this floor (making way, to its bay) goes on as that of the queued trip. dbg49's erase stopped the Leviathan half way: that was the failure of test_a25_five_vehicles (x0 3). Test test_trips13::test_a_send_does_not_stop_a_vehicle_that_makes_way, RED dbg50-red-making-way.log",
+  "B-335": "CONFIRMED by a run on HEAD, fixed: freight13.gd:161 pick_carrier, :179 _held_note, and its two callers. Tests test_freight13::test_b335_* (2), RED and GREEN evidence/s2/dbg50-red-b335.log"
+ },
+ "chain": {
+  "started_by": "RUN/tmp/s2-dbg50/chain50.sh, RUNNING since 13:21:09Z (hash5 and tests2 first). Steps in chain50.step, end mark chain50.done. Two lanes, one Godot each",
+  "tests_on_dbg49_bytes": "all 45 files ran once: group 2 143/0, group 3 200/1, group 4 370/1, test_trips13 85/1. Causes: hud13s2d source scan (fixed in code), five_vehicles (fixed), portal_motion13 source text (granted by orch)",
+  "tests_final": "group 1 test_trips13 on trips13 32cf5b4c: TESTS OK, evidence/s2/dbg50-tests1.log (RUN/tmp/s2-dbg50/tests1.part). It started before the last view change. Groups 2-4 run in the chain: tests2..4.part, copied to evidence/s2/dbg50-tests<n>.log",
+  "hash5": "not run yet: dbg50-hash5.log",
+  "route": "not run yet: dbg50-route.log",
+  "perf": "not run yet: dbg50-perf.log; if the hashes moved, the switched-off proof is still to do",
+  "play": "not run yet: dbg50-play.log; TOUCH lines to be explained",
+  "race": "not run on final bytes: dbg50-race-open/closed/cmp.log",
+  "mutants": "70 of dbg49 (muts49b.sh: patterns of N328gate and N332 adapted to the new code) + 10 new (muts50.sh): dbg50-mutants.log at the end, mut0.part and mut1.part before. Dry run dry.out: only N332 did not apply; its pattern was changed after that, see dry2.out",
+  "liveness": "not measured; the 12-convoy test is in test_carrier_route13 (group 2 passed on dbg49 bytes)",
+  "query_cost": "not measured"
+ },
+ "smoothness": {
+  "log": "evidence/s2/dbg50-smooth.log",
+  "speed1": "HEAD and new: first drawn at the same tick (815) and place, 0 steps back, longest stand still 43 ms each, longest hole 101 ms (HEAD) and 57 ms (new). One coming-out each",
+  "speed4": "new: 4 comings-out, 0 steps back, longest stand still 89 ms, longest hole 103 ms, picture before the sim's drive seen once (4 frames). HEAD: NO RESULT: the run ended without its END line and without a script error in the log; cause unknown. The chain repeats new4 and runs head4 twice",
+  "before_the_view_change": "at speed 4 with dbg49's gate a run had 0 free frames at my sampling point, and its one coming-out had no early picture. That run does not prove the gate was the cause: something else at the eye also holds the picture back (seen at HEAD too)",
+  "limits": "taken beside a test run and other agents' Godot processes; one run each"
+ },
+ "invalid_runs": "head4 and head1 of about 12:43-12:45Z overlapped by my mistake (three Godot processes, out-of-memory errors) and were thrown away; test_trips13 ran beside them",
+ "do_not_redo": [
+  "RED runs",
+  "B-335 confirmation",
+  "cause of the three failures",
+  "carrier variants of the arriving ring"
+ ],
+ "rulings_open": [
+  "Ship with only carriers on Hold is a refusal, not a wait, so it says: No free carrier in <bunker>: the <name> is on Hold. Take it off Hold. Accept?",
+  "A carrier the player puts on Hold in the middle of a job while it stands at a stop between two legs: by reading, _carrier_go would drive it on. Not run"
+ ],
+ "files_touched": [
+  "none in the worktree's sim/, presentation/, tests/"
+ ],
+ "next_step": "cat RUN/tmp/s2-dbg50/chain50.step; then from game/: grep -hE '^  FAIL|^FAILURE|^RESULT|^TESTS|SCRIPT ERROR' .plan/g13/run/tmp/s2-dbg50/tests?.part"
+}

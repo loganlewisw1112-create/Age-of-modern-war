@@ -1,0 +1,17 @@
+GUARD sentinel_obelisk sentinel_obelisk_aa_fire.png moved=16
+GUARD sentinel_obelisk sentinel_obelisk_aa_fire@2x.png moved=37
+GUARD sentinel_obelisk sentinel_obelisk_bulwark_field.png moved=10
+GUARD sentinel_obelisk sentinel_obelisk_bulwark_field@2x.png moved=23
+GUARD sentinel_obelisk sentinel_obelisk_death.png moved=33
+GUARD sentinel_obelisk sentinel_obelisk_death@2x.png moved=51
+GUARD sentinel_obelisk sentinel_obelisk_disrupted.png moved=18
+GUARD sentinel_obelisk sentinel_obelisk_disrupted@2x.png moved=51
+GUARD sentinel_obelisk sentinel_obelisk_idle.png moved=9
+GUARD sentinel_obelisk sentinel_obelisk_idle@2x.png moved=16
+GUARD sentinel_obelisk sentinel_obelisk_move.png moved=26
+GUARD sentinel_obelisk sentinel_obelisk_move@2x.png moved=75
+GUARD sentinel_obelisk sentinel_obelisk_plant.png moved=30
+GUARD sentinel_obelisk sentinel_obelisk_plant@2x.png moved=91
+GUARD sentinel_obelisk sentinel_obelisk_uproot.png moved=19
+GUARD sentinel_obelisk sentinel_obelisk_uproot@2x.png moved=43
+G18_VH2_PALETTE_GUARD sentinel_obelisk moved=548

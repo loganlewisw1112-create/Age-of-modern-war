@@ -1,0 +1,277 @@
+{
+  "unit": "alpha",
+  "name": "Alpha",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "alpha_idle.png",
+      "hd": "alpha_idle@2x.png",
+      "mask": "alpha_idle_mask.png",
+      "mask_hd": "alpha_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        99,
+        70
+      ],
+      "pivot": [
+        36,
+        49
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "stalk",
+      "kind": "move",
+      "file": "alpha_stalk.png",
+      "hd": "alpha_stalk@2x.png",
+      "mask": "alpha_stalk_mask.png",
+      "mask_hd": "alpha_stalk_mask@2x.png",
+      "frames": [
+        "stalk_0",
+        "stalk_1",
+        "stalk_2",
+        "stalk_3",
+        "stalk_4",
+        "stalk_5",
+        "stalk_6",
+        "stalk_7"
+      ],
+      "cell": [
+        98,
+        70
+      ],
+      "pivot": [
+        36,
+        49
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "impale",
+      "kind": "attack",
+      "file": "alpha_impale.png",
+      "hd": "alpha_impale@2x.png",
+      "mask": "alpha_impale_mask.png",
+      "mask_hd": "alpha_impale_mask@2x.png",
+      "frames": [
+        "impale_0",
+        "impale_1",
+        "impale_2",
+        "impale_3",
+        "impale_4",
+        "impale_5"
+      ],
+      "cell": [
+        106,
+        73
+      ],
+      "pivot": [
+        45,
+        50
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "coil",
+      "kind": "defense",
+      "file": "alpha_coil.png",
+      "hd": "alpha_coil@2x.png",
+      "mask": "alpha_coil_mask.png",
+      "mask_hd": "alpha_coil_mask@2x.png",
+      "frames": [
+        "coil_0",
+        "coil_1",
+        "coil_2",
+        "coil_3"
+      ],
+      "cell": [
+        88,
+        65
+      ],
+      "pivot": [
+        36,
+        45
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "pack_hunt",
+      "kind": "signature",
+      "file": "alpha_pack_hunt.png",
+      "hd": "alpha_pack_hunt@2x.png",
+      "mask": "alpha_pack_hunt_mask.png",
+      "mask_hd": "alpha_pack_hunt_mask@2x.png",
+      "frames": [
+        "pack_hunt_0",
+        "pack_hunt_1",
+        "pack_hunt_2",
+        "pack_hunt_3",
+        "pack_hunt_4",
+        "pack_hunt_5"
+      ],
+      "cell": [
+        108,
+        78
+      ],
+      "pivot": [
+        40,
+        56
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "alpha_death.png",
+      "hd": "alpha_death@2x.png",
+      "mask": "alpha_death_mask.png",
+      "mask_hd": "alpha_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        90,
+        69
+      ],
+      "pivot": [
+        36,
+        49
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "alpha_icon.png",
+  "contact": "alpha_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/stalk.gif",
+      "sets": [
+        "stalk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/impale.gif",
+      "sets": [
+        "impale"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/coil.gif",
+      "sets": [
+        "coil"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/pack_hunt.gif",
+      "sets": [
+        "pack_hunt"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "stalk",
+        "impale",
+        "coil",
+        "pack_hunt",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/impale_kill.gif",
+      "sets": [
+        "impale"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "alpha_concept.png",
+  "soldier": {
+    "file": "alpha_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

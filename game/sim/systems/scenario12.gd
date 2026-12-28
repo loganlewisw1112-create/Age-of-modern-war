@@ -551,6 +551,8 @@ static func _place(w: SimWorld, st: Dictionary, a: Dictionary) -> void:
 	var p := point(w, a.get("at", {}), side)
 	var tag := String(a.get("tag", ""))
 	var taken := {}
+	if not SimWorld.Strike13.may_own(w, side, String(a.get("unit", a.get("building", "")))):
+		return   # G13 slice 8
 	for i in int(a.get("n", 1)):
 		var id := -1
 		if a.has("unit"):

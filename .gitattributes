@@ -4,3 +4,5 @@
 *.zip binary
 *.docx binary
 *.pdf binary
+# Windows reads batch files with Unix line endings wrongly (lines are cut in the middle)
+*.bat text eol=crlf

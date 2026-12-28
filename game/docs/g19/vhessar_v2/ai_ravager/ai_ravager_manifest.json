@@ -1,0 +1,397 @@
+{
+  "contact": "ai_ravager_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_ai_ravager.gd",
+  "icon": "ai_ravager_icon.png",
+  "name": "Ravager",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/move.gif",
+      "sets": [
+        "move"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/fist_smash.gif",
+      "sets": [
+        "fist_smash"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/leap_slam.gif",
+      "sets": [
+        "leap_slam"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/missile_artillery.gif",
+      "sets": [
+        "missile_artillery"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/blade_sweep.gif",
+      "sets": [
+        "blade_sweep"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/brace.gif",
+      "sets": [
+        "brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/disrupted.gif",
+      "sets": [
+        "disrupted"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "move",
+        "fist_smash",
+        "leap_slam",
+        "missile_artillery",
+        "blade_sweep",
+        "brace",
+        "disrupted",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        220,
+        190
+      ],
+      "file": "ai_ravager_idle.png",
+      "fps": 6,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3",
+        "idle_4",
+        "idle_5"
+      ],
+      "hd": "ai_ravager_idle@2x.png",
+      "hd_mask": "ai_ravager_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "ai_ravager_idle_mask.png",
+      "pivot": [
+        110,
+        150
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        220,
+        190
+      ],
+      "file": "ai_ravager_move.png",
+      "fps": 10,
+      "frames": [
+        "move_0",
+        "move_1",
+        "move_2",
+        "move_3",
+        "move_4",
+        "move_5",
+        "move_6",
+        "move_7"
+      ],
+      "hd": "ai_ravager_move@2x.png",
+      "hd_mask": "ai_ravager_move@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "ai_ravager_move_mask.png",
+      "pivot": [
+        110,
+        150
+      ],
+      "root_motion_m": [],
+      "set": "move"
+    },
+    {
+      "cell": [
+        220,
+        190
+      ],
+      "file": "ai_ravager_fist_smash.png",
+      "fps": 9,
+      "frames": [
+        "fist_smash_0",
+        "fist_smash_1",
+        "fist_smash_2",
+        "fist_smash_3",
+        "fist_smash_4",
+        "fist_smash_5"
+      ],
+      "hd": "ai_ravager_fist_smash@2x.png",
+      "hd_mask": "ai_ravager_fist_smash@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_ravager_fist_smash_mask.png",
+      "pivot": [
+        110,
+        150
+      ],
+      "root_motion_m": [],
+      "set": "fist_smash"
+    },
+    {
+      "cell": [
+        220,
+        190
+      ],
+      "file": "ai_ravager_leap_slam.png",
+      "fps": 9,
+      "frames": [
+        "leap_slam_0",
+        "leap_slam_1",
+        "leap_slam_2",
+        "leap_slam_3",
+        "leap_slam_4",
+        "leap_slam_5",
+        "leap_slam_6",
+        "leap_slam_7"
+      ],
+      "hd": "ai_ravager_leap_slam@2x.png",
+      "hd_mask": "ai_ravager_leap_slam@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_ravager_leap_slam_mask.png",
+      "pivot": [
+        110,
+        150
+      ],
+      "root_motion_m": [],
+      "set": "leap_slam"
+    },
+    {
+      "cell": [
+        220,
+        190
+      ],
+      "file": "ai_ravager_missile_artillery.png",
+      "fps": 9,
+      "frames": [
+        "missile_artillery_0",
+        "missile_artillery_1",
+        "missile_artillery_2",
+        "missile_artillery_3",
+        "missile_artillery_4",
+        "missile_artillery_5",
+        "missile_artillery_6",
+        "missile_artillery_7"
+      ],
+      "hd": "ai_ravager_missile_artillery@2x.png",
+      "hd_mask": "ai_ravager_missile_artillery@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_ravager_missile_artillery_mask.png",
+      "pivot": [
+        110,
+        150
+      ],
+      "root_motion_m": [],
+      "set": "missile_artillery"
+    },
+    {
+      "cell": [
+        220,
+        190
+      ],
+      "file": "ai_ravager_blade_sweep.png",
+      "fps": 10,
+      "frames": [
+        "blade_sweep_0",
+        "blade_sweep_1",
+        "blade_sweep_2",
+        "blade_sweep_3",
+        "blade_sweep_4",
+        "blade_sweep_5",
+        "blade_sweep_6",
+        "blade_sweep_7"
+      ],
+      "hd": "ai_ravager_blade_sweep@2x.png",
+      "hd_mask": "ai_ravager_blade_sweep@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "ai_ravager_blade_sweep_mask.png",
+      "pivot": [
+        110,
+        150
+      ],
+      "root_motion_m": [],
+      "set": "blade_sweep"
+    },
+    {
+      "cell": [
+        220,
+        190
+      ],
+      "file": "ai_ravager_brace.png",
+      "fps": 8,
+      "frames": [
+        "brace_0",
+        "brace_1",
+        "brace_2",
+        "brace_3"
+      ],
+      "hd": "ai_ravager_brace@2x.png",
+      "hd_mask": "ai_ravager_brace@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "ai_ravager_brace_mask.png",
+      "pivot": [
+        110,
+        150
+      ],
+      "root_motion_m": [],
+      "set": "brace"
+    },
+    {
+      "cell": [
+        220,
+        190
+      ],
+      "file": "ai_ravager_disrupted.png",
+      "fps": 8,
+      "frames": [
+        "disrupted_0",
+        "disrupted_1",
+        "disrupted_2",
+        "disrupted_3",
+        "disrupted_4",
+        "disrupted_5"
+      ],
+      "hd": "ai_ravager_disrupted@2x.png",
+      "hd_mask": "ai_ravager_disrupted@2x_mask.png",
+      "hold_last": true,
+      "kind": "disrupted",
+      "loop": false,
+      "mask": "ai_ravager_disrupted_mask.png",
+      "pivot": [
+        110,
+        150
+      ],
+      "root_motion_m": [],
+      "set": "disrupted"
+    },
+    {
+      "cell": [
+        220,
+        190
+      ],
+      "file": "ai_ravager_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "ai_ravager_death@2x.png",
+      "hd_mask": "ai_ravager_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "ai_ravager_death_mask.png",
+      "pivot": [
+        110,
+        150
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 6.0,
+  "unit": "ai_ravager",
+  "version": "v2"
+}

@@ -1,0 +1,15 @@
+{"done":[
+"creep test fixture reworked (to and fro along the hull side, steps under 0.001 keep the facing, beside==1000 check): RED at HEAD end -0.070082, green -0.010099 (RUN/tmp/s2-dbg32/red.out, quick.out)",
+"claims(): an except unit parked off any run keeps its kept bay as own (fixed test_trips13 idle ifv sent home; a hold drifted onto its bay)",
+"ping-pong fixed: floor11 _tick_transfer re-sends the cabin only when no rider bound for this landing is held; Trips13.cabin_wait(aboard) gives re-ordered carriers waiting aboard the cabin-wait words. RED on dbg31 code: 13 re-sends in 1500 ticks (quick2.out)",
+"new tests: test_b278_two_held_carriers_re_ordered_to_each_others_floor_never_send_the_cabin_to_and_fro, test_b278_a_non_carrier_re_ordered_in_the_cabin_is_set_down_the_g12_way, test_b280_a_vehicle_driving_to_a_bay_on_its_floor_keeps_it_with_no_hold, test_b280_the_service_bay_a_vehicle_is_ordered_to_from_another_floor_is_never_given; strengthened: test_b279 (phase lift), test_b280 later-move-off (bays + hull), test_escape_creep",
+"claims() cost: 1 call in 3000 practice ticks, ~50 us; deterministic (list order, sorted hold ids)",
+"G13 off: every floor11 edit gated on network13 (read); hash5 PASS 5/5",
+"chain run2: dbg31-tests.log 314 pass TESTS OK; dbg31-mutants.log 16/16 KILLED; dbg31-hash5.log PASS; dbg31-route.log overlap_ticks=0; dbg31-perf.log 59c75b27 / b02a6bf9 unchanged; dbg31-play.log c,d EXIT 0",
+"run1 logs kept: evidence/s2/dbg32-mutants-run1.log (4 survivors MF279 MF280 M2 M3), dbg32-tests-run1-stopped.log (stopped by me to add tests)",
+"BUGS.md rows B-278..B-283 + escape.creep updated; scratch dbg31 deleted after reparse-point check (0 found)"],
+"left":["need play.escape (posted): part c a_released t3526-3539 the carrier drives out while overlapped with the moving Leviathan (gap better every tick, Leviathan never moved); dbg30 stood still instead; not root-caused. done B-283 NOT posted until orch rules on it",
+"warn user.saves still open: test_trips13/test_save13s2 save to user://"],
+"files_touched":["sim/systems/fullfloor13.gd","sim/systems/understrike_floor11.gd","sim/systems/trips13.gd","tests/test_carrier_route13.gd",".plan/g13/run/BUGS.md"],
+"evidence":["RUN/evidence/s2/dbg31-tests.log","RUN/evidence/s2/dbg31-mutants.log","RUN/evidence/s2/dbg31-hash5.log","RUN/evidence/s2/dbg31-route.log","RUN/evidence/s2/dbg31-perf.log","RUN/evidence/s2/dbg31-play.log","RUN/tmp/s2-dbg32/red.out","RUN/tmp/s2-dbg32/quick.out","RUN/tmp/s2-dbg32/quick2.out","RUN/tmp/s2-dbg32/surv.out","RUN/tmp/s2-dbg32/green.out"],
+"next_step":"orch: rule on need play.escape; if it is fine, post done B-283; else probe t3525 HEAD vs worktree _step_blocker"}

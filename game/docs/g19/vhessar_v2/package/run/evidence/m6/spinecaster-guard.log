@@ -1,0 +1,5 @@
+GUARD spinecaster spinecaster_death@2x.png moved=1
+GUARD spinecaster spinecaster_spine_barrage@2x.png moved=4
+GUARD spinecaster spinecaster_spine_volley@2x.png moved=2
+GUARD spinecaster spinecaster_walk@2x.png moved=1
+G18_VH2_PALETTE_GUARD spinecaster moved=8

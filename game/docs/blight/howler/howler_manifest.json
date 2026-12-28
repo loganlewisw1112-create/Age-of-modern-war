@@ -1,0 +1,277 @@
+{
+  "unit": "howler",
+  "name": "Howler",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "howler_idle.png",
+      "hd": "howler_idle@2x.png",
+      "mask": "howler_idle_mask.png",
+      "mask_hd": "howler_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        72,
+        58
+      ],
+      "pivot": [
+        26,
+        44
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "creep",
+      "kind": "move",
+      "file": "howler_creep.png",
+      "hd": "howler_creep@2x.png",
+      "mask": "howler_creep_mask.png",
+      "mask_hd": "howler_creep_mask@2x.png",
+      "frames": [
+        "creep_0",
+        "creep_1",
+        "creep_2",
+        "creep_3",
+        "creep_4",
+        "creep_5",
+        "creep_6",
+        "creep_7"
+      ],
+      "cell": [
+        75,
+        61
+      ],
+      "pivot": [
+        29,
+        45
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "shriek",
+      "kind": "attack",
+      "file": "howler_shriek.png",
+      "hd": "howler_shriek@2x.png",
+      "mask": "howler_shriek_mask.png",
+      "mask_hd": "howler_shriek_mask@2x.png",
+      "frames": [
+        "shriek_0",
+        "shriek_1",
+        "shriek_2",
+        "shriek_3",
+        "shriek_4",
+        "shriek_5"
+      ],
+      "cell": [
+        86,
+        67
+      ],
+      "pivot": [
+        29,
+        50
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "huddle",
+      "kind": "defense",
+      "file": "howler_huddle.png",
+      "hd": "howler_huddle@2x.png",
+      "mask": "howler_huddle_mask.png",
+      "mask_hd": "howler_huddle_mask@2x.png",
+      "frames": [
+        "huddle_0",
+        "huddle_1",
+        "huddle_2",
+        "huddle_3"
+      ],
+      "cell": [
+        60,
+        51
+      ],
+      "pivot": [
+        26,
+        37
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "listen",
+      "kind": "signature",
+      "file": "howler_listen.png",
+      "hd": "howler_listen@2x.png",
+      "mask": "howler_listen_mask.png",
+      "mask_hd": "howler_listen_mask@2x.png",
+      "frames": [
+        "listen_0",
+        "listen_1",
+        "listen_2",
+        "listen_3",
+        "listen_4",
+        "listen_5"
+      ],
+      "cell": [
+        74,
+        56
+      ],
+      "pivot": [
+        27,
+        41
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "howler_death.png",
+      "hd": "howler_death@2x.png",
+      "mask": "howler_death_mask.png",
+      "mask_hd": "howler_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        71,
+        57
+      ],
+      "pivot": [
+        26,
+        42
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "howler_icon.png",
+  "contact": "howler_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/creep.gif",
+      "sets": [
+        "creep"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shriek.gif",
+      "sets": [
+        "shriek"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/huddle.gif",
+      "sets": [
+        "huddle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/listen.gif",
+      "sets": [
+        "listen"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "creep",
+        "shriek",
+        "huddle",
+        "listen",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/shriek_hit.gif",
+      "sets": [
+        "shriek"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "howler_concept.png",
+  "soldier": {
+    "file": "howler_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

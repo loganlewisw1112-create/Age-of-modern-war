@@ -4,6 +4,8 @@
 > Control bar for Human A (and default for others unless overridden): **Empire at War–simple** — select → order, clear build bar, light queues; intent cards default; Advanced optional.  
 > **Vehicle homes (owner 2026-11-23):** each vehicle type needs its **own** garage / landing pad / helipad / bay — Counter-Ghost table is the template; same rule when other faction vehicle lists freeze.
 
+> **Slice numbers corrected 2026-12-22 (owner):** the space and arrivals slice was G18 when these answers were locked and is now G19. The Vhessar and Unbound entries below say G19; the decisions themselves are unchanged. See [G19 scope](../../../game/docs/G19_SCOPE.md).
+
 **Proposal catalogue reference:** chat pass 2026-11-23 (Human A #1–34, Machine #35–66, Coalition #67–95, Vhessar #96–123, Unbound #124–151, shared #152–156).  
 **IN PIPELINE** items stay in ROADMAP / CAMPAIGN_VISION / understrike / ghost-exo spec — this file only records *new depth decisions*.
 
@@ -73,7 +75,7 @@ Skirmish uses **Stage doctrine packs** for A’s identity branching.
 ### Machine plan implications
 - G9_SCOPE / G9 GOAL must include: doctrine triad, adaptation ledger + visible/ping tells, relay bandwidth economy, creep/seed/dormant layer, EaW+intent+autonomy UX.
 - Facing Machine ≠ playing Machine for doctrine rigidity (AI may shift; player may not).
-- Vhessar contamination (proposal #41) can still wait for G18 unless pulled into G9 later — **not locked in this Q&A**.
+- Vhessar contamination (proposal #41) can still wait for G19 unless pulled into G9 later — **not locked in this Q&A**.
 
 ---
 
@@ -109,7 +111,7 @@ Skirmish uses **Stage doctrine packs** for A’s identity branching.
 **Removed from game/plans:** Vhessar kneel targets, kneel pulse, kneel meter, fear-diplomacy-as-faction-identity.
 - Arrival war outcome renamed **Viceroy** (was "Kneel") — story only, not a button.
 - Dominion doctrine = beachheads/seed ground only — no envoys that force kneel.
-- Do **not** reintroduce kneel UX in G18 or faction-depth proposals.
+- Do **not** reintroduce kneel UX in G19 or faction-depth proposals.
 
 ## Vhessar — LOCKED 2026-11-23
 
@@ -121,7 +123,7 @@ Skirmish uses **Stage doctrine packs** for A’s identity branching.
 **C sans Kneel:** EaW build bar + intent goals + high autonomy + ritual buttons **Duel** and **Board** only.
 
 ### Q3 — Ship slice
-**A — all in G18.**
+**A — all in G19.**
 
 ### Q4 — Doctrine rules
 - **Player:** unlock Seedbond / Ritual War / Dominion at a **tech stage**, then locked.
@@ -134,7 +136,7 @@ Skirmish uses **Stage doctrine packs** for A’s identity branching.
 - Caste defection drama = secondary flavor, not the #1 pressure
 
 ### Vhessar plan implications
-- G18_SCOPE: full Vhessar roster/buildings/features; no kneel systems; Dominion = seed/beachhead only.
+- G19_SCOPE: full Vhessar roster/buildings/features; no kneel systems; Dominion = seed/beachhead only.
 - Arrival ending label = **Viceroy** (not Kneel).
 - Herald remains hunt/story ship, not a kneel button.
 
@@ -147,7 +149,7 @@ Skirmish uses **Stage doctrine packs** for A’s identity branching.
 **D:** EaW build bar + intent goals + high autonomy + loud buttons **Strip / Turn Crew / Unseed** + warbands partly self-direct (can ignore the player).
 
 ### Q3 — Ship slice
-**A — all in G18** (with Vhessar).
+**A — all in G19** (with Vhessar).
 
 ### Q4 — Doctrine rules (owner: agent recommend)
 **A:** player unlocks Defection / Saboteur / Free Yards at a **tech stage**, then locked; **AI mixes/adapts live**.
@@ -159,7 +161,7 @@ Skirmish uses **Stage doctrine packs** for A’s identity branching.
 3. Warband unpredictability (splits, sudden rushes)
 
 ### Unbound plan implications
-- G18_SCOPE: full Unbound alongside Vhessar; paired doctrine unlock rules; no kneel systems (global cut).
+- G19_SCOPE: full Unbound alongside Vhessar; paired doctrine unlock rules; no kneel systems (global cut).
 - Free Yards still require human ally or captured yard (pipeline).
 - Distinguish from Coalition: Unbound = open rebel salvage/defection; Coalition = secret buy/steal/unseal + Death Conductor.
 

@@ -1,0 +1,20 @@
+332a333,335
+> 		# M8 s13b: "fx_reach" (m) is set only on plasma_cannon f4 and artillery_fire f4: it caps the beam length / bolt head
+> 		# offset there (the uncapped 12.4 m beam and 10.65 m bolt ran past the 612x494 cell). Absent everywhere else = unchanged.
+> 		var rch := float(a.get("fx_reach", 0.0))
+334c337
+< 			ML.bolt(S, Tb, mz + md * (3.0 + 9.0 * shot), md, 3.0, 0.55)
+---
+> 			ML.bolt(S, Tb, mz + md * (rch if rch > 0.0 else 3.0 + 9.0 * shot), md, 2.2 if rch > 0.0 else 3.0, 0.55)
+336c339
+< 			AL.beam(S, Tb, mz, md, 4.0 + 12.0 * shot, 0.38)
+---
+> 			AL.beam(S, Tb, mz, md, rch if rch > 0.0 else 4.0 + 12.0 * shot, 0.38)
+1146c1149
+< 		with(pc, {"charge": 0.0, "shot": 0.7, "recoil": 0.6}), with(mix(pc, nu, 0.6), {"charge": 0.0, "recoil": 0.2, "open": 0.0})]
+---
+> 		with(pc, {"charge": 0.0, "shot": 0.7, "recoil": 0.6, "fx_reach": 8.0}), with(mix(pc, nu, 0.6), {"charge": 0.0, "recoil": 0.2, "open": 0.0})]
+1168c1171
+< 		with(sg, {"shot": 0.85, "recoil": 0.3, "hit": 0.0}), with(dp, {"recoil": 0.1})]
+---
+> 		with(sg, {"shot": 0.85, "recoil": 0.3, "hit": 0.0, "fx_reach": 8.3}), with(dp, {"recoil": 0.1})]

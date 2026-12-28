@@ -1,0 +1,274 @@
+{
+  "contact": "thrall_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_thrall.gd",
+  "icon": "thrall_icon.png",
+  "name": "Thrall",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/tool_swing.gif",
+      "sets": [
+        "tool_swing"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/build.gif",
+      "sets": [
+        "build"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/cower.gif",
+      "sets": [
+        "cower"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "tool_swing",
+        "build",
+        "cower",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        72,
+        72
+      ],
+      "file": "thrall_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "thrall_idle@2x.png",
+      "hd_mask": "thrall_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "thrall_idle_mask.png",
+      "pivot": [
+        36,
+        45
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        72,
+        72
+      ],
+      "file": "thrall_walk.png",
+      "fps": 9,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "thrall_walk@2x.png",
+      "hd_mask": "thrall_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "thrall_walk_mask.png",
+      "pivot": [
+        36,
+        45
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        72,
+        72
+      ],
+      "file": "thrall_tool_swing.png",
+      "fps": 10,
+      "frames": [
+        "tool_swing_0",
+        "tool_swing_1",
+        "tool_swing_2",
+        "tool_swing_3",
+        "tool_swing_4",
+        "tool_swing_5"
+      ],
+      "hd": "thrall_tool_swing@2x.png",
+      "hd_mask": "thrall_tool_swing@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "thrall_tool_swing_mask.png",
+      "pivot": [
+        36,
+        45
+      ],
+      "root_motion_m": [],
+      "set": "tool_swing"
+    },
+    {
+      "cell": [
+        72,
+        72
+      ],
+      "file": "thrall_build.png",
+      "fps": 8,
+      "frames": [
+        "build_0",
+        "build_1",
+        "build_2",
+        "build_3",
+        "build_4",
+        "build_5",
+        "build_6",
+        "build_7"
+      ],
+      "hd": "thrall_build@2x.png",
+      "hd_mask": "thrall_build@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "thrall_build_mask.png",
+      "pivot": [
+        36,
+        45
+      ],
+      "root_motion_m": [],
+      "set": "build"
+    },
+    {
+      "cell": [
+        72,
+        72
+      ],
+      "file": "thrall_cower.png",
+      "fps": 8,
+      "frames": [
+        "cower_0",
+        "cower_1",
+        "cower_2",
+        "cower_3"
+      ],
+      "hd": "thrall_cower@2x.png",
+      "hd_mask": "thrall_cower@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "thrall_cower_mask.png",
+      "pivot": [
+        36,
+        45
+      ],
+      "root_motion_m": [],
+      "set": "cower"
+    },
+    {
+      "cell": [
+        72,
+        72
+      ],
+      "file": "thrall_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "thrall_death@2x.png",
+      "hd_mask": "thrall_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "thrall_death_mask.png",
+      "pivot": [
+        36,
+        45
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 2.3,
+  "unit": "thrall",
+  "version": "v2"
+}

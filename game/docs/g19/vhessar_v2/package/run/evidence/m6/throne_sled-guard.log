@@ -1,0 +1,15 @@
+GUARD throne_sled throne_sled_aura_ward.png moved=14
+GUARD throne_sled throne_sled_aura_ward@2x.png moved=45
+GUARD throne_sled throne_sled_death.png moved=19
+GUARD throne_sled throne_sled_death@2x.png moved=75
+GUARD throne_sled throne_sled_disrupted.png moved=17
+GUARD throne_sled throne_sled_disrupted@2x.png moved=54
+GUARD throne_sled throne_sled_idle.png moved=13
+GUARD throne_sled throne_sled_idle@2x.png moved=76
+GUARD throne_sled throne_sled_move.png moved=34
+GUARD throne_sled throne_sled_move@2x.png moved=104
+GUARD throne_sled throne_sled_ritual_stage.png moved=15
+GUARD throne_sled throne_sled_ritual_stage@2x.png moved=113
+GUARD throne_sled throne_sled_sun_disc.png moved=71
+GUARD throne_sled throne_sled_sun_disc@2x.png moved=138
+G18_VH2_PALETTE_GUARD throne_sled moved=788
