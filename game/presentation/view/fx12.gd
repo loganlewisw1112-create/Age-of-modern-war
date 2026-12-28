@@ -238,7 +238,8 @@ func info(def: String) -> Dictionary:
 	d = {"def": def, "kind": kind, "fw": fw, "fh": fh, "s": s,
 		"exhaust": kind in ["tracked", "wheeled", "hover"] and not pulse,
 		"speed": maxf(0.2, float(ud.get("speed", 2.0))), "weapon": String(ud.get("weapon", "")),
-		"alt": float(v.get("altitude", 16)) if v is Dictionary else 16.0}
+		"alt": float(v.get("altitude", 16)) if v is Dictionary else 16.0,
+		"own_flame": v is Dictionary and bool(v.get("own_rows", false))}   # G13 slice 7: a redrawn aircraft, its flames are in its pictures
 	_info[def] = d
 	return d
 
@@ -368,7 +369,7 @@ func fire(sid: int, n: int, tick: int, cls: String, a: Vector2, b: Vector2, grou
 			var sd := side if side.y <= 0.3 else -side
 			c.v = sd * _r(28.0, 46.0) + Vector2(0, -_r(38.0, 62.0)) - dir * _r(0.0, 10.0)
 			c.g = 380.0
-			c.gy = ground.y + _r(-2.0, 2.5)
+			c.gy = maxf(ground.y + _r(-2.0, 2.5), c.p.y)   # G13 slice 7: a long gun pointing at the viewer ends below its unit on the screen
 			c.spin = _r(14.0, 26.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
 			c.len = 1.6 if cls == "rifle" else 1.3
 			c.r0 = 0.7
@@ -597,7 +598,7 @@ func _emit(delta: float) -> void:
 								Color(dc3.r, dc3.g, dc3.b, 0.22 * inten), 1.8, 0.0, 0.0, 0.75)
 						_made("rotor_wash")
 			"jet":
-				if bool(e[6]) and lod == 0:
+				if bool(e[6]) and lod == 0 and not bool(inf.own_flame):
 					var lift := _lift(id, float(e[7]), String(inf.def))
 					var dir := _sdir(w, f)
 					var tail := _w2s(w) + Vector2(0, -lift) - dir * float(inf.fw) * 0.36

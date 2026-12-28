@@ -334,6 +334,16 @@ func _pushed(el, id: int, cols: Array) -> Array:
 	var c = el.art._ec.get(id)
 	if not (c is Array):
 		return ["nocache"]
+	if int(c[33]) >= Cut13.PAGE:   # G13 slice 7: a cut unit has a page for every picture, and the places in them repeat
+		var pages := {}
+		for col in cols:
+			for r in 8:
+				pages[int((c[43] as PackedInt32Array)[int(col) * 8 + r])] = int(col)
+		var got: Array = []
+		for ii in int(el._n):
+			if pages.has(int(el._page[ii])):
+				got.append(pages[int(el._page[ii])])
+		return got
 	var tb: PackedVector2Array = c[38]
 	var dep := {}
 	for col in cols:
@@ -402,6 +412,7 @@ func test_entity_layer_hook_draws_hoist_columns() -> void:
 
 # ================================================================ hookpic12 (picture review findings_rv6p P1 - P3)
 const BatchArt = preload("res://presentation/view/batch_art.gd")
+const Cut13 = preload("res://presentation/art/cut13.gd")
 
 
 ## The layer with its spin-layer push recorded: spin_ii = index of the last spin sprite pushed (-1 none), spin_at the
@@ -423,7 +434,12 @@ static func sprite_img(el, ii: int) -> Array:
 	var pi: int = el._page[ii]
 	var src := Rect2(el._src[ii], el._size[ii])
 	var page: Image
-	if pi >= BatchArt.HD_BASE:
+	if pi >= Cut13.PAGE:   # G13 slice 7: a cut unit's own picture
+		var s: Dictionary = el.art.cut.sets[(pi - Cut13.PAGE) / Cut13.COLS]
+		var tex: Texture2D = s.recs[(pi - Cut13.PAGE) % Cut13.COLS].tex
+		page = (tex.diffuse_texture if tex is CanvasTexture else tex).get_image()
+		src = Rect2(src.position * float(s.k), src.size * float(s.k))
+	elif pi >= BatchArt.HD_BASE:
 		page = el.art.hd_atlas.pages[pi - BatchArt.HD_BASE].img
 		src = Rect2(src.position * BatchArt.HD_K, src.size * BatchArt.HD_K)
 	else:

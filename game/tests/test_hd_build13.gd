@@ -151,8 +151,12 @@ func test_c_one_build_stays_under_its_time_budget() -> void:
 	var col := Color(0.31, 0.62, 0.27)
 	for e in specs:
 		var sp: Dictionary = e[1]
-		ac._image(String(sp.hd.file))
-		ac._image(String(sp.hd.get("mask", "")))
+		if bool(sp.get("cut", false)):   # slice 7: read from its .cut file, not from the sheet: that file open and its index read stand for the sheet
+			var cut = load("res://presentation/art/cut13.gd")
+			cut._open(String(cut.index(String(sp.file).get_file().get_basename()).path))
+		else:
+			ac._image(String(sp.hd.file))
+			ac._image(String(sp.hd.get("mask", "")))
 		var nf := (sp.frames as Array).size()
 		for fi in [0, nf - 1]:
 			for row in [1, 6]:
@@ -198,20 +202,25 @@ func test_d_build_ahead_is_bounded_and_lands_the_same_frame() -> void:
 	print("    build ahead: queue at most %d (cap %d), running at most %d (cap %d)" % [most_q, ac.HD_QUEUE, most_r, ac.HD_RUNNING])
 	check(most_q <= ac.HD_QUEUE and most_q > 0, "queue bounded: %d <= %d" % [most_q, ac.HD_QUEUE])
 	check(most_r <= ac.HD_RUNNING and most_r > 0, "running bounded: %d <= %d" % [most_r, ac.HD_RUNNING])
-	# a frame whose build is running is drawn at once (synchronous, as before)
-	var running: Array = ac._hd_jobs.keys()
+	# a frame whose build is running is drawn at once (synchronous, as before). The builds of the loop land first: a draw pumps before it
+	# queues, so its neighbours start with the next frame's pump. Until slice 7 the check passed only while four older builds happened to run.
 	var sp0: Dictionary = specs[0][1]
 	ac._hd_queue.clear()
 	ac._hd_queued.clear()
+	ac.hd_flush()
 	ac._hd_pumped = -1
 	var before: int = ac.hd_ahead_built
-	ac.hd_sprite(sp0, col, 0, 7)   # queues rows 0, 6, 1, 5 of frame 0 (0 is built), starts them
+	ac.hd_sprite(sp0, col, 0, 7)   # queues rows 6, 1, 5 of frame 0 (0 is built)
 	var started: Array = []
-	for r in [6, 1, 5]:
-		var k := "%s|%s|%d|%d" % [String(sp0.hd.file), col.to_html(), 0, r]
-		if ac._hd_jobs.has(k):
-			started.append(r)
-	check(not started.is_empty() or running.size() >= ac.HD_RUNNING, "a neighbour row's build started")
+	for i in 4:                    # four frames: a pump starts builds for one millisecond, at least one
+		ac._hd_pumped = -1
+		ac.hd_pump()
+		for r in [6, 1, 5]:
+			if ac._hd_jobs.has("%s|%s|%d|%d" % [String(sp0.hd.file), col.to_html(), 0, r]):
+				started.append(r)
+		if not started.is_empty():
+			break
+	check(not started.is_empty(), "a neighbour row's build started")
 	if not started.is_empty():
 		var s: Dictionary = ac.hd_sprite(sp0, col, 0, started[0])
 		check(not s.is_empty() and s.texture is Texture2D, "a row drawn while its build runs is drawn at once")

@@ -46,7 +46,7 @@ func _defs() -> Dictionary:
 	var fx = Fx12.new()
 	var man: Dictionary = AC.manifest()
 	var pref := {"tracked": ["mbt"], "foot": ["rifleman"], "wheeled": ["supply_truck", "humvee", "g7_op_tactical_apc_gun", "apc"],
-		"rotor": ["a_attack_heli", "a_transport_gunship"], "jet": ["a_strike_jet", "a_falcon"]}
+		"rotor": ["a_attack_heli", "a_transport_gunship"], "jet": ["b_bomber"]}   # slice 7: the redrawn jets carry their own flames
 	for k in pref:
 		for def in pref[k]:
 			if not _kinds.has(k) and not Content.unit(def).is_empty() and String(fx.info(def).kind) == k:
@@ -154,6 +154,19 @@ func test_idle_exhaust_only() -> void:
 		check(_m(fx, k) == 0, "idle: no %s" % k)
 	check(_m(fx, "rotor_wash") > 0, "a hovering rotorcraft still washes the ground")
 	fx.free()
+
+
+## G13 slice 7: the flame and shimmer fx12 lays behind a jet sat beside the redrawn ones, and behind aircraft with propellers.
+func test_no_loose_flame_behind_the_redrawn_aircraft() -> void:
+	var was: String = _defs().jet
+	for d in ["b_bomber", "a_strike_jet", "a_falcon", "a_interceptor", "a_stormwing", "a_airlift", "a_awacs"]:
+		_kinds["jet"] = d
+		var a := _fx()
+		_run(a[0], a[1], 60, true)
+		var n := _m(a[0], "jet_flame") + _m(a[0], "heat_shimmer")
+		check(n > 0 if d == "b_bomber" else n == 0, "%s: %d flames and shimmers" % [d, n])
+		a[0].free()
+	_kinds["jet"] = was
 
 
 func test_firing_effects_by_weapon_class() -> void:

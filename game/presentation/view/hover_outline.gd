@@ -4,6 +4,7 @@ extends Node2D
 ## building = its footprint box). Presentation only: reads MatchView.hover_entity() (the HUD's per-frame hover pick,
 ## reused, so it adds no pick of its own), draws one small polyline set, redraws only while something is hovered.
 const ViewUtil = preload("res://presentation/view/view_util.gd")
+const Ring13 = preload("res://presentation/view/ring13.gd")   # G13 slice 7
 
 var mv: Node = null
 var _tgt = null   # copy of the hovered entity, refreshed only when the sim is idle
@@ -58,13 +59,14 @@ func _draw() -> void:
 	if String(e.kind) == "unit":
 		var r := float(Content.unit(e.def).get("radius", 0.3))
 		var feet: Vector2 = mv.entity_canvas_pos(e)
-		var rx := 12.0 + r * 26.0
+		var wide: float = Ring13.radius(String(e.get("art_def", e.def)), 0.0) * 2.0 * Ring13.PX   # half the drawn length of a redrawn unit, 0 else
+		var rx := maxf(12.0 + r * 26.0, wide)
 		var ring := _ellipse(feet, rx, rx * 0.5)
 		draw_polyline(ring, under, w + 2.0 / z, true)
 		draw_polyline(ring, col, w, true)
 		var body := feet + Vector2(0.0, -10.0 - r * 12.0)
-		var hw := 7.0 + r * 14.0
-		var hh := 12.0 + r * 14.0
+		var hw := maxf(7.0 + r * 14.0, wide * 0.85)
+		var hh := maxf(12.0 + r * 14.0, wide * 0.5)
 		var rect := Rect2(body - Vector2(hw, hh), Vector2(hw, hh) * 2.0)
 		_brackets(rect, under, w + 2.0 / z, min(hw, hh) * 0.55)
 		_brackets(rect, col, w, min(hw, hh) * 0.55)
@@ -92,6 +94,8 @@ func _draw() -> void:
 		_last_hit = {"id": int(e.id), "kind": "building", "rect": Rect2(g[3], Vector2.ZERO).expand(g[1]).expand(top[0]).expand(top[2])}
 	else:
 		var p: Vector2 = mv.entity_canvas_pos(e)
+		if String(e.kind) == "resource" and mv.get("entity_layer") != null:
+			p += ViewUtil.iso(mv.entity_layer.piles.at(e)) - ViewUtil.iso(e.pos)   # slice 7: salvage is drawn beside its wreck
 		var ring2 := _ellipse(p, 22.0, 11.0)
 		draw_polyline(ring2, under, w + 2.0 / z, true)
 		draw_polyline(ring2, col, w, true)

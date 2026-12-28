@@ -1,0 +1,618 @@
+{
+"a_airlift": [
+"a_airlift",
+"U",
+"airlift",
+"a_cg_cap_knife",
+"4.0",
+"600.0"
+],
+"mbt": [
+"mbt",
+"U",
+"mbt",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_awacs": [
+"a_awacs",
+"U2",
+"awacs",
+"a_cg_cap_knife",
+"4.0",
+"520.0"
+],
+"a_attack_heli": [
+"a_attack_heli",
+"U2",
+"attack_heli",
+"a_cg_cap_knife",
+"4.0",
+"340.0"
+],
+"a_strike_jet": [
+"a_strike_jet",
+"U2",
+"strike_jet",
+"a_cg_cap_knife",
+"4.0",
+"320.0"
+],
+"a_g71_medevac_heli": [
+"a_g71_medevac_heli",
+"U3",
+"medevac",
+"a_cg_cap_knife",
+"4.0",
+"380.0"
+],
+"a_vtol_dropship": [
+"a_vtol_dropship",
+"U3",
+"vtol",
+"a_cg_cap_knife",
+"4.0",
+"404.0"
+],
+"a_interceptor": [
+"a_interceptor",
+"U3",
+"interceptor",
+"a_cg_cap_knife",
+"4.0",
+"240.0"
+],
+"g71_ew_drone": [
+"g71_ew_drone",
+"U3",
+"ew_drone",
+"a_cg_cap_knife",
+"4.0",
+"90.0"
+],
+"a_transport_gunship": [
+"a_transport_gunship",
+"U4",
+"transport_gunship",
+"a_transport_gunship",
+"4.0",
+"380.0"
+],
+"a_g71_conductor": [
+"a_g71_conductor",
+"U4",
+"conductor",
+"a_g71_conductor",
+"4.0",
+"280.0"
+],
+"cn_vanta_a": [
+"cn_vanta_a",
+"U4",
+"vanta",
+"cn_vanta_b",
+"4.0",
+"320.0"
+],
+"ifv": [
+"ifv",
+"U4",
+"ifv",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_apc": [
+"a_apc",
+"U4",
+"apc",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_old_tank": [
+"a_old_tank",
+"U5",
+"old_tank",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_sp_howitzer": [
+"a_sp_howitzer",
+"U5",
+"sp_howitzer",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_spaag": [
+"a_spaag",
+"U5",
+"spaag",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_g71_mlrs": [
+"a_g71_mlrs",
+"U5",
+"mlrs",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_recon_car": [
+"a_recon_car",
+"U5",
+"recon_car",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"logistics_truck": [
+"logistics_truck",
+"U7",
+"logistics_truck",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_ew_truck": [
+"a_ew_truck",
+"U7",
+"ew_truck",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_loiter_truck": [
+"a_loiter_truck",
+"U7",
+"loiter_truck",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_ambulance": [
+"a_ambulance",
+"U7",
+"ambulance",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_g71_breacher": [
+"a_g71_breacher",
+"U7",
+"breacher",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_mine_clearer": [
+"a_mine_clearer",
+"U8",
+"mine_clearer",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_bridge_layer": [
+"a_bridge_layer",
+"U8",
+"bridge_layer",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"g8_cargo_carrier": [
+"g8_cargo_carrier",
+"U8",
+"cargo_carrier",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_command_vehicle": [
+"a_command_vehicle",
+"U8",
+"command_vehicle",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_g71_flame_tank": [
+"a_g71_flame_tank",
+"U8",
+"flame_tank",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_guided_arty": [
+"a_guided_arty",
+"U9",
+"guided_arty",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"g71_hunter_tank": [
+"g71_hunter_tank",
+"U9",
+"hunter_tank",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_laser_tank": [
+"a_laser_tank",
+"U9",
+"laser_tank",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_mlrs": [
+"a_mlrs",
+"U9",
+"mlrs_tracked",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"g7_op_tactical_apc": [
+"g7_op_tactical_apc",
+"U9",
+"tactical_apc",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"g7_cn_strike_apc": [
+"g7_cn_strike_apc",
+"U9",
+"strike_apc",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_drone_frag": [
+"a_drone_frag",
+"U10",
+"drone_frag",
+"a_cg_cap_knife",
+"3.0",
+"40.0"
+],
+"a_drone_strike": [
+"a_drone_strike",
+"U10",
+"drone_strike",
+"a_cg_cap_knife",
+"3.0",
+"32.0"
+],
+"a_drone_recon": [
+"a_drone_recon",
+"U10",
+"drone_recon",
+"a_cg_cap_knife",
+"3.0",
+"44.0"
+],
+"a_drone_emp": [
+"a_drone_emp",
+"U10",
+"drone_emp",
+"a_cg_cap_knife",
+"3.0",
+"44.0"
+],
+"a_uav": [
+"a_uav",
+"U10",
+"uav",
+"a_cg_cap_knife",
+"3.0",
+"68.0"
+],
+"a_g71_wingman": [
+"a_g71_wingman",
+"U10",
+"wingman",
+"a_cg_cap_knife",
+"3.0",
+"48.0"
+],
+"g71_ucav": [
+"g71_ucav",
+"U10",
+"ucav",
+"a_cg_cap_knife",
+"3.0",
+"48.0"
+],
+"a_g71_light_mech": [
+"a_g71_light_mech",
+"U11",
+"light_mech",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_mb_needle": [
+"a_mb_needle",
+"U11",
+"mb_needle",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_mb_viper": [
+"a_mb_viper",
+"U11",
+"mb_viper",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"g13_basilisk": [
+"g13_basilisk",
+"U11",
+"basilisk",
+"a_cg_cap_knife",
+"4.0",
+"177.0"
+],
+"aw_pinpoint": [
+"aw_pinpoint",
+"U11",
+"pinpoint",
+"a_cg_cap_knife",
+"4.0",
+"161.0"
+],
+"aw_veil": [
+"aw_veil",
+"U12",
+"veil",
+"a_cg_cap_knife",
+"4.0",
+"258.0"
+],
+"aw_mantaray": [
+"aw_mantaray",
+"U12",
+"mantaray",
+"a_cg_cap_knife",
+"4.0",
+"260.0"
+],
+"aw_flail": [
+"aw_flail",
+"U13",
+"flail",
+"a_cg_cap_knife",
+"4.0",
+"263.0"
+],
+"aw_faraday": [
+"aw_faraday",
+"U12",
+"faraday",
+"a_cg_cap_knife",
+"4.0",
+"280.0"
+],
+"aw_glare": [
+"aw_glare",
+"U12",
+"glare",
+"a_cg_cap_knife",
+"4.0",
+"285.0"
+],
+"aw_spindle": [
+"aw_spindle",
+"U13",
+"spindle",
+"a_cg_cap_knife",
+"4.0",
+"266.0"
+],
+"aw_chimera": [
+"aw_chimera",
+"U12",
+"chimera",
+"a_cg_cap_knife",
+"4.0",
+"256.0"
+],
+"aw_stonefall": [
+"aw_stonefall",
+"U13",
+"stonefall",
+"a_cg_cap_knife",
+"4.0",
+"266.0"
+],
+"aw_hammerhead": [
+"aw_hammerhead",
+"U13",
+"hammerhead",
+"a_cg_cap_knife",
+"4.0",
+"301.0"
+],
+"aw_nightjar": [
+"aw_nightjar",
+"U13",
+"nightjar",
+"a_cg_cap_knife",
+"4.0",
+"221.0"
+],
+"aw_canopy": [
+"aw_canopy",
+"U14",
+"canopy_ship",
+"a_cg_cap_knife",
+"4.0",
+"312.0"
+],
+"aw_lodestar": [
+"aw_lodestar",
+"U13",
+"lodestar",
+"a_cg_cap_knife",
+"4.0",
+"440.0"
+],
+"a_stormwing": [
+"a_stormwing",
+"U13",
+"stormwing",
+"a_cg_cap_knife",
+"4.0",
+"280.0"
+],
+"a_falcon": [
+"a_falcon",
+"U13",
+"falcon",
+"a_cg_cap_knife",
+"4.0",
+"330.0"
+],
+"a_cg_watch_rotor": [
+"a_cg_watch_rotor",
+"U14",
+"watch_rotor",
+"a_cg_cap_knife",
+"4.0",
+"250.0"
+],
+"a_cg_medevac_hook": [
+"a_cg_medevac_hook",
+"U14",
+"medevac_hook",
+"a_cg_cap_knife",
+"4.0",
+"400.0"
+],
+"a_cg_qrf_vtol": [
+"a_cg_qrf_vtol",
+"U14",
+"qrf_vtol",
+"a_cg_cap_knife",
+"4.0",
+"400.0"
+],
+"g7_cn_interceptor_drone": [
+"g7_cn_interceptor_drone",
+"U14",
+"interceptor_drone",
+"a_cg_cap_knife",
+"3.0",
+"18.0"
+],
+"g7_a_fpv": [
+"g7_a_fpv",
+"U14",
+"fpv",
+"a_cg_cap_knife",
+"3.0",
+"12.0"
+],
+"a_aerostat": [
+"a_aerostat",
+"U14",
+"aerostat",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_g71_drone_ambulance": [
+"a_g71_drone_ambulance",
+"U14",
+"drone_ambulance",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"g71_purge_bot": [
+"g71_purge_bot",
+"U14",
+"purge_bot",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"rifleman": [
+"rifleman",
+"U15",
+"rifleman",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"aw_pathmaker": [
+"aw_pathmaker",
+"U6",
+"pathmaker",
+"a_cg_cap_knife",
+"6.0",
+"1092.0"
+],
+"aw_meteor": [
+"aw_meteor",
+"U6",
+"meteor",
+"a_cg_cap_knife",
+"6.0",
+"1626.0"
+],
+"aw_zenith": [
+"aw_zenith",
+"U6",
+"zenith",
+"a_cg_cap_knife",
+"6.0",
+"2082.0"
+],
+"aw_overlord": [
+"aw_overlord",
+"U16",
+"overlord",
+"a_cg_cap_knife",
+"6.0",
+"1456.0"
+],
+"a_mb_wraith": [
+"a_mb_wraith",
+"U17",
+"wraith",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_mb_delver": [
+"a_mb_delver",
+"U17",
+"delver",
+"a_cg_apc",
+"0.0",
+"0.0"
+],
+"a_mb_atlas": [
+"a_mb_atlas",
+"U17",
+"atlas",
+"a_cg_apc",
+"0.0",
+"0.0"
+]
+}

@@ -220,13 +220,44 @@ func _hd_files(defs: Array) -> Array:
 	return out
 
 
+## G13 slice 7: a unit whose sheets are cut into single pictures (presentation/art/cut13.gd) has no sheet to ask for: its picture as the floor
+## shows it is asked for ahead by the warm-up, and is there before the floor opens. sw: a switch bound to a WarmMV.
+func _check_cut_ahead(sw, defs: Array, why: String) -> void:
+	var col := WarmMV.new().team_color(0)
+	var frames := 0
+	while not sw._warm.is_empty() and frames < 200:   # one step is one surface frame within its budget
+		frames += 1
+		sw.warm_step()
+	for d in defs:
+		var pre := "%s|%s|" % [String(ArtCatalog._man.vehicles[d].hd.file), col.to_html()]
+		var mine := func(k): return String(k).begins_with(pre)
+		check(ArtCatalog._hd_queued.keys().any(mine) or ArtCatalog._hd_jobs.keys().any(mine) or ArtCatalog._hdf.keys().any(mine), "%s: its picture is asked for ahead (%s)" % [d, why])
+	check(ArtCatalog._hd_jobs.size() <= ArtCatalog.PF_MAX and ArtCatalog._pf_jobs.size() <= ArtCatalog.PF_MAX, "never more than PF_MAX in flight")
+	var steps := 0
+	while (not ArtCatalog._hd_queue.is_empty() or not ArtCatalog._hd_jobs.is_empty()) and steps < 2000:
+		steps += 1
+		ArtCatalog._hd_pumped = -1
+		ArtCatalog.hd_pump()
+		OS.delay_usec(1000)
+	for d in defs:
+		var pre := "%s|%s|" % [String(ArtCatalog._man.vehicles[d].hd.file), col.to_html()]
+		check(ArtCatalog._hdf.keys().any(func(k): return String(k).begins_with(pre)), "%s: its picture landed" % d)
+
+
+func _is_cut(d: String) -> bool:
+	ArtCatalog.load_all()
+	return load("res://presentation/art/cut13.gd").has(d)
+
+
 func test_d_the_switch_prefetches_bunker_sheets_early_and_bounded() -> void:
 	var S = _uvs()
 	if not check(_has(S, "prefetch_bunkers"), "the bunker switch prefetches bunker sheets (prefetch_bunkers)"):
 		return
 	var b := _bunker_world(["a_mb_atlas", "ifv"], "a_mb_leviathan")
-	var files := _hd_files(["a_mb_atlas", "ifv", "a_mb_leviathan"])
-	check(files.size() >= 2, "the Atlas and the Leviathan have hi-def sheets (%d)" % files.size())
+	var defs := ["a_mb_atlas", "ifv", "a_mb_leviathan"]
+	var cuts := defs.filter(_is_cut)
+	var files := _hd_files(defs.filter(func(d): return not _is_cut(d)))
+	check(files.size() >= 1 and files.size() + cuts.size() >= 2, "hi-def sheets: %d whole, %d cut" % [files.size(), cuts.size()])
 	ArtCatalog.hd_clear()
 	for f in files:
 		ArtCatalog._imgs.erase(f)
@@ -248,6 +279,14 @@ func test_d_the_switch_prefetches_bunker_sheets_early_and_bounded() -> void:
 	for f in files:
 		check(ArtCatalog._imgs.get(f) is Image, "%s landed" % f.get_file())
 	sw.free()
+	var mv := WarmMV.new()
+	mv._world = b.w
+	ArtCatalog.hd_clear()
+	var sw2 = S.new()
+	sw2.bind_match_view(mv, 0)
+	_check_cut_ahead(sw2, cuts, "parked or on the lift")
+	ArtCatalog.hd_flush()
+	sw2.free()
 
 
 func test_e_entry_without_a_lead_draws_the_same_frame() -> void:
@@ -383,7 +422,7 @@ func test_g_the_surface_warm_up_never_waits_for_a_decode() -> void:
 				var k := 2 if String(sp12.get("hd_file", "")) != "" else 1
 				var st = ArtCatalog._spt.get("%s|%d|%d" % [sf, scol, srow])
 				check(st is Texture2D, "%s: its spin cell was cut ahead" % u.def)
-				var cut: Image = (ArtCatalog._imgs[sf] as Image).get_region(Rect2i(scol * int(sp12.fw) * k, srow * int(sp12.fh) * k, int(sp12.fw) * k, int(sp12.fh) * k))
+				var cut: Image = ArtCatalog._image(sf).get_region(Rect2i(scol * int(sp12.fw) * k, srow * int(sp12.fh) * k, int(sp12.fw) * k, int(sp12.fh) * k))
 				if k == 2:
 					cut.fix_alpha_edges()
 					cut.generate_mipmaps()
@@ -409,19 +448,30 @@ func test_h_the_defs_being_trained_are_prefetched() -> void:
 	if not check(_has(S, "prefetch_bunkers"), "the bunker switch prefetches bunker sheets (prefetch_bunkers)"):
 		return
 	var b := _bunker_world(["ifv"], "")
-	var files := _hd_files(["a_mb_atlas"])
-	check(files.size() >= 1, "the Atlas has a hi-def sheet (%d)" % files.size())
+	var defs := ["a_mb_atlas", "a_mb_leviathan"]
+	var cuts := defs.filter(_is_cut)
+	var files := _hd_files(defs.filter(func(d): return not _is_cut(d)))
+	check(files.size() >= 1, "one of the two has a whole hi-def sheet (%d)" % files.size())
 	ArtCatalog.hd_clear()
 	for f in files:
 		ArtCatalog._imgs.erase(f)
 	var sw = S.new()
 	sw.bind_match_view({"_world": b.w}, 0)
 	for f in files:
-		check(not ArtCatalog._pf_jobs.has(f), "%s: no Atlas anywhere, nothing queued: not requested" % f.get_file())
+		check(not ArtCatalog._pf_jobs.has(f), "%s: none anywhere, nothing queued: not requested" % f.get_file())
+	var mv := WarmMV.new()
+	mv._world = b.w
+	var sw2 = S.new()
+	sw2.bind_match_view(mv, 0)
+	for d in cuts:
+		check(not sw2._warm.any(func(q): return q[0].def == d), "%s: none anywhere, nothing queued: not requested" % d)
 	var e: Dictionary = b.w.buildings_of(0, U.ENTRANCE)[0]
-	e.queue = [{"item": "a_mb_atlas", "progress": 0.0, "paid": {}}]
+	e.queue = defs.map(func(d): return {"item": d, "progress": 0.0, "paid": {}})
 	sw.prefetch_bunkers()
 	for f in files:
-		check(ArtCatalog._pf_jobs.has(f) or ArtCatalog._imgs.has(f), "%s: requested once the Atlas is in the queue" % f.get_file())
+		check(ArtCatalog._pf_jobs.has(f) or ArtCatalog._imgs.has(f), "%s: requested once it is in the queue" % f.get_file())
+	sw2.prefetch_bunkers()
+	_check_cut_ahead(sw2, cuts, "in the queue")
 	ArtCatalog.hd_flush()
 	sw.free()
+	sw2.free()

@@ -1215,7 +1215,7 @@ func entity_at(p: Vector2, only_actionable: bool = true):
 				bd_best = bd
 				rpick = e
 		elif k == "resource":
-			if res_pick == null and best == null and (e.pos as Vector2).distance_to(p) < 0.8 and cell_explored(world.cell_of(e.pos)):
+			if res_pick == null and best == null and (e.pos if entity_layer == null else entity_layer.piles.at(e)).distance_to(p) < 0.8 and cell_explored(world.cell_of(e.pos)):
 				res_pick = e
 	if best != null:
 		return best

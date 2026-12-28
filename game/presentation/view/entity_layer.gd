@@ -20,6 +20,8 @@ const Morale = preload("res://sim/systems/morale.gd")                     # G6.1
 const Fatigue = preload("res://sim/systems/fatigue.gd")
 const RealInfo = preload("res://presentation/ui6/realism_info.gd")
 const AmmoBearer = preload("res://sim/systems/ammo_bearer.gd")            # G6.1 BEARER61 load pips
+const Ring13 = preload("res://presentation/view/ring13.gd")       # G13 slice 7: which units are redrawn, how wide they are
+const Turret13 = preload("res://presentation/view/turret13.gd")   # G13 slice 7: separate turrets of mbt / ifv
 const VehAnim61 = preload("res://presentation/view/veh_anim61.gd")        # G6.1 (ANIMC61) vehicle frame selection
 const ApcGun7 = preload("res://presentation/view/apc_gun7.gd")          # G7 MUZZLE7-2 CR 5911 (13.9c-28a) CN APC roof-gun overlays
 const Wood12BldView = preload("res://presentation/view/wood12_bld_view.gd")   # G12 timber (wood12b): wood building deck / sawing pictures
@@ -76,9 +78,10 @@ var decor_count := 0
 var drawn := 0               # items drawn last frame (perf evidence)
 var _seen_wrecks: Dictionary = {}
 # G7 (CNFAC7-2): C-17-style ramp loading playback (fact art.dropship_sizes rev4) + footprint y-sort (ARTCN7-5 CR seq 1193)
-const BAY_ART := {"cn_stealth_dropship": "g7_cn_stealth_dropship", "a_vtol_dropship": "g7_a_vtol_dropship_xl",
-	"g7_cn_stealth_dropship": "g7_cn_stealth_dropship", "g7_a_vtol_dropship_xl": "g7_a_vtol_dropship_xl"}
-const XL_REMAP := true      # a_vtol_dropship draws as the enlarged g7_a_vtol_dropship_xl (scope 6.9 "upgraded, enlarged")
+## G13 slice 7: the Human A dropship flies as its own approved sheet and loads with pictures of the same model (up14_bay.gd).
+const BAY_ART := {"cn_stealth_dropship": "g7_cn_stealth_dropship", "a_vtol_dropship": "a_vtol_dropship_bay",
+	"g7_cn_stealth_dropship": "g7_cn_stealth_dropship"}
+const BAY_FILE_EMPTY := {"a_vtol_dropship_bay": true}   # its boarding pictures show no vehicle: they play without one aboard too
 const BAY_LANDED := 3       # main-sheet columns: hover flight transition landed ramp_down apc_ramp bay_open squad_in drones
 const BAY_RAMP := 4
 const BAY_OPEN := 6
@@ -345,6 +348,8 @@ var _rc_dsz := PackedVector2Array()
 var _rc_sz := PackedVector2Array()
 ## Statics (plain buildings, resources, wrecks: no facility part, roof badge or sinking wreck) keep one record per
 ## snapshot too: their single item is fixed for the snapshot, so later frames only cull it against the view and push it.
+var work13 = preload("res://presentation/view/work13.gd").new()   # G13 slice 7
+var piles = preload("res://presentation/view/pile13.gd").new()   # G13 slice 7
 var rs_hits := 0     # statics pushed from a record in the last refresh
 var rs_used := false
 var _rs_sn = null
@@ -353,6 +358,7 @@ var _rs_k := PackedInt32Array()     # per statics iteration index: 0 not tried, 
 var _rs_wk := PackedByteArray()     # 1 = wreck (its seen flag is re-checked every frame)
 var _rs_gs := PackedVector2Array()  # ground screen point (the cull test)
 var _rs_ky := PackedInt64Array()    # (int(depth) + Y_OFF) * IDX_MUL
+var _rs_asked := 0                  # art.sh_waits before the static being drawn asked for its picture
 var _rs_pg := PackedInt32Array()
 var _rs_src := PackedVector2Array()
 var _rs_sz := PackedVector2Array()
@@ -380,6 +386,8 @@ func _height_lift(sn: Dictionary) -> PackedFloat32Array:
 
 func setup(view) -> void:
 	mv = view
+	if mv != null and mv.has_signal("world_events"):
+		mv.world_events.connect(func(evs: Array) -> void: work13.on_events(evs, mv.anim_time()))   # G13 slice 7
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# view12: in a window, hi-def sheets build on a worker thread (no 2 s stall per team colour); headless runs (tests,
 	# tools) keep the in-line build, so a cache call returns the hi-def entry at once. HD12_ASYNC=0/1 overrides.
@@ -849,7 +857,7 @@ func _refresh_post(id: int, e: Dictionary) -> void:
 var _dfl_names := PackedStringArray()   # names _dfl was built from (reset check)
 var _dfl := PackedInt32Array()   # G7 PERFFPS7: _def_flags per snap defs index (extended in refresh as the table grows)
 static func _def_flags(nm: String) -> int:
-	return (1 if BAY_ART.has(nm) else 0) | (2 if nm == "a_vtol_dropship" else 0)
+	return 1 if BAY_ART.has(nm) else 0
 
 
 static func _sq_col_may(b: int, posture: int) -> bool:
@@ -1300,6 +1308,8 @@ func _rc_put(i: int, id: int, c: Array, fl: int, a61: Dictionary, row: int, fi: 
 ## G7.1 PERFDRAW71-8: record of static e (statics iteration index j) whose generic draw just ended at push _n - 1; -1 for
 ## the ones with per-frame parts (roof badge, sinking wreck).
 func _rs_put(j: int, id, e: Dictionary, kind: String, ow: int, pf: int, gs: Vector2, sn: Dictionary, xf: int) -> int:
+	if art.sh_waits != _rs_asked:
+		return 0   # G13 slice 7: its picture is still being read: a stand-in kept here stayed as long as the match was paused
 	if kind == "building" and roof_open_for(e.get("roof_open"), pf, mv._ally_fids) and not WALL_LINK.has(String(e.get("def", ""))):
 		return -1
 	if kind == "wreck" and (sn.get("sinking", {}) as Dictionary).get(id) != null:
@@ -1675,6 +1685,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 					_reserve(r_ii * 2 + 16)
 				_keys[r_ii] = r_layer * LAYER_MUL + (int(r_sp.y + r_hl) + Y_OFF) * IDX_MUL + r_ii
 				if r_m == RC_FIX:
+					if r_c.size() > 46:   # slice 7: a sheet read frame by frame: the picture stays loaded while it is drawn
+						art.cut.touch(_rc_pg[i])
 					_page[r_ii] = _rc_pg[i]
 					_src[r_ii] = _rc_src[i]
 					_dst[r_ii] = r_sp + _rc_off[i]
@@ -1683,6 +1695,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 					if r_cb & CB_FLIP:
 						gc61.flipped += 1
 				else:
+					if r_c.size() > 46:   # slice 7: the frame that is there
+						r_fi = art.cut.pick(r_c, r_fi, _rc_row[i])
 					if r_fi < 0:
 						r_fi = 0
 					var r_row: int = _rc_row[i]
@@ -1766,7 +1780,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 		elif fl & RenderSnap.FLAG_S7 and has_s7 and ow != pf and not allies.has(ow) 				and not RenderSnap.s7_sees(s7v, id, int(s7ot.get(ow, -1)), my_team):
 			continue   # G7 PERF7D: hidden by Senses7 from this team (= the old FLAG_HID + hid_spot rule)
 		var dname: String = defs[def_a[i]]
-		var dfl := -1   # G7 PERFFPS7: per-def flags (1 BAY_ART, 2 the XL-remapped dropship) from the append-only snap defs table
+		var dfl := -1   # G7 PERFFPS7: per-def flags (1 BAY_ART) from the append-only snap defs table
 		if def_a[i] < _dfl.size():
 			dfl = _dfl[def_a[i]]
 		var mod6 := Color.WHITE
@@ -1814,10 +1828,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 			continue
 		if dfl < 0:
 			dfl = _def_flags(dname)   # a def the table has not seen yet
-		if XL_REMAP and dfl & 2:
-			dname = "g7_a_vtol_dropship_xl"  # G7 (CNFAC7-2): the upgraded, enlarged VTOL dropship
-			dfl = _def_flags(dname)
-		if dfl & 1:   # = BAY_ART.has(dname) (flags follow dname through the G6 override and the XL remap)
+		if dfl & 1:   # = BAY_ART.has(dname) (flags follow dname through the G6 override)
 			var gb = g7u.get(id) if has_g7 else null
 			if not (gb is Dictionary and (gb as Dictionary).has("bay")):
 				gb = {"bay": "closed"} if (fl & RenderSnap.FLAG_LANDED) != 0 else null   # landed, ramp up
@@ -2023,6 +2034,14 @@ func _refresh(rc: bool, rs: bool) -> void:
 						dep_rope = true   # no hover bob: the litter on the ground stays on the sim's foot point
 						spin_dy = -VehAnim61.HOIST12_HZ_PX   # hookpic12 (P1): the hoist frame's hub is drawn that much higher
 					dep_dy = VehAnim61.hy12
+			fi = Turret13.rise(dname, fi, id, t)   # G13 slice 7: a rocket launcher goes up before it fires and down after
+			fi = work13.col(dname, fi, id, t)
+			var t13: Dictionary = Turret13.of(dname)   # G13 slice 7: hull and turret of mbt / ifv are separate pictures (turret13.gd)
+			if not t13.is_empty():
+				var hc13: Vector2i = Turret13.split(t13, v61, fi, vmv, motion if mcls >= 0 else null, id, hpf, t)
+				fi = hc13.x
+				if t13.own:
+					tur = [t13, hc13.y]
 			gc61.veh += 1
 			if fi != fb:
 				if fi == int(v61.get("bank_l", -2)) or fi == int(v61.get("bank_r", -2)):
@@ -2095,6 +2114,17 @@ func _refresh(rc: bool, rs: bool) -> void:
 			if art.resolve_sheet(wk, int(t * float(wk.get("fps", 6)) + id * 0.37) % maxi(1, int(wk.get("frames", 3))), row):
 				_push(layer, sp.y - 3.0, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, Color(1, 1, 1, 0.85))
 				gc5.wake_sheets += 1
+		var held13 := false
+		if c.size() > 46:   # G13 slice 8: a sheet read frame by frame (BatchArt.cut): the frame that is there
+			fi = art.cut.pick(c, fi, row, BatchArt.Cut13.POSE, ((c[45] as Dictionary).is_empty() or art.spin_ready(c[45], row, int(c[44]) > 1))
+				and (tur.size() != 2 or int(c[47]) >= 0 or not _tur13(tur, id, ow, row, neutral, g7u.get(id) if has_g7 else null).is_empty()))
+			if fi < 0:
+				continue
+			held13 = art.cut.row_out != row
+			if held13:   # slice 7: it turned: the last heading until the new one is read, body, turret ring, rotor and muzzle alike
+				row = art.cut.row_out
+				if mcls >= 0:
+					drawn7[id][1] = row
 		if has_x7:   # G7 (VIS7): frame swap / hide from vis7_layer (no-op while x7 is empty)
 			var xv = x7.get(id)
 			if xv != null:
@@ -2144,11 +2174,13 @@ func _refresh(rc: bool, rs: bool) -> void:
 			_hurt13(ii, dname, fi, row, hp_a[i], c.size() > 44 and int(c[44]) > 1, _team.get(ow, neutral), layer, float(ky), sp, id, t, mod6)
 		if use_sw and (mcls > 0 or (mcls == 0 and _sw65)) and not is_same(_sw_reg.get(id), c):   # G7.1 SWARMNAT71: plain from the next frame on?
 			_sw_reg_unit(id, c, def_a[i], ow, mcls, v61, dname, defs[def_a[i]])
-		if use_rc and _rc_k[i] == 0:   # G7.1 PERFDRAW71-8: first full draw of this unit in this snapshot: record it?
+		if use_rc and _rc_k[i] == 0 and not held13:   # G7.1 PERFDRAW71-8: first full draw of this unit in this snapshot: record it?
 			_rc_k[i] = _rc_put(i, id, c, fl, a61, row, fi, ii, dname, defs[def_a[i]], sq_al > 0, gv == null and sqb == 0 and ad == null \
 				and ww_ky < 0 and not has_cr and tur.is_empty() and mcls < 0 and not a12 and not Wood12Anim.DEFS.has(dname) and not (c.size() > 45 and not (c[45] as Dictionary).is_empty()) and not (has_g6 and (fl & RenderSnap.FLAG_G6) != 0) \
 				and not (has_x7 and x7.get(id) != null) and not (not v61.is_empty() and ApcGun7.DEFS.has(dname)) and layer == (1 if c[12] else 0), t)
-		if not tur.is_empty():  # G6.1 (ANIMC61): turret over its hull (same depth, later index sorts after)
+		if tur.size() == 2:   # G13 slice 7: the turret on its ring, on the simulated bearing
+			_push_tur13(tur, id, ow, fi, row, sp, hl, layer, mod6, neutral, g7u.get(id) if has_g7 else null)
+		elif not tur.is_empty():  # G6.1 (ANIMC61): turret over its hull (same depth, later index sorts after)
 			_push(layer, sp.y + hl, tur[0], Rect2(tur[1], tur[3]), sp + (tur[2] as Vector2), tur[3], mod6)
 			gc61.turret += 1
 		if not v61.is_empty() and ApcGun7.DEFS.has(dname):   # G7 MUZZLE7-2 CR 5911 (13.9c-28a): APC pods / RWS over the hull, same depth key
@@ -2164,7 +2196,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 		if lod == 0 and motion_on and (int(_chev.get(id, 0)) > 0 or int(_pips.get(id, 0)) > 0):   # G7 PERFFPS7: no call for unmarked men
 			_push_marks(id, sp, c, layer, hl, gc61)
 		if fl & RenderSnap.FLAG_SLUNG:
-			_g5_slung(sling.get(id, []), id, ow, fac_a[i], sp, t, gc5)
+			_g5_slung(sling.get(id, []), id, ow, fac_a[i], sp, t, gc5, int((G5Art.unit_spec(dname).get("sling", {}) as Dictionary).get("ground_dy", 0)))
 		if fl & (RenderSnap.FLAG_WOUNDED | RenderSnap.FLAG_EVAC):
 			_g5_markers(sp, fl, id, t, neutral, gc5)
 		if gv != null and gv.has("b8u") and not far:   # G7 BLAST8: knocked out by a blast: "zzz" over him until he wakes
@@ -2252,6 +2284,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 			_n = s_ii + 1
 			rs_hits += 1
 			continue
+		_rs_asked = art.sh_waits
 		var e: Dictionary = statics[id]
 		var kind: String = e.kind
 		var ow := int(e.owner)
@@ -2292,6 +2325,9 @@ func _refresh(rc: bool, rs: bool) -> void:
 			"resource":
 				if not mv.cell_explored(gc):
 					continue
+				var pile := ViewUtil.iso(piles.place(e, statics, mv._world if live else null)) - gs   # G13 slice 7: beside its wreck, not on it
+				gs += pile
+				gd += pile
 			"wreck":
 				if not _seen_wrecks.has(id):
 					if not mv.cell_visible(gc):
@@ -2516,6 +2552,20 @@ func _push_corpses(vr: Rect2, t: float, gc61: Dictionary) -> void:
 
 
 ## Minimal unit dict for the art cache / fallback sprite (built only on a cache miss).
+func _push_tur13(tur: Array, id: int, ow: int, fi: int, row: int, sp: Vector2, hl: float, layer: int, mod6: Color, neutral: Color, g7) -> void:
+	var p := _tur13(tur, id, ow, row, neutral, g7)
+	var ring: PackedVector2Array = tur[0].ring[fi]
+	if not p.is_empty() and ring.size() == 8:
+		_push(layer, sp.y + hl, p[0], p[1], sp + ring[row] + (p[2] as Vector2), p[3], mod6)
+
+
+## The picture of the turret on its simulated bearing (Turret13.part), [] while its first one is read.
+func _tur13(tur: Array, id: int, ow: int, row: int, neutral: Color, g7) -> Array:
+	var tb = (g7 as Dictionary).get("tb") if g7 is Dictionary else null
+	var tr := ViewFacing.sheet_row(posmod(int(round(float(tb) * FACING_INV)), 8)) if tb != null else row
+	return Turret13.part(self, tur[0].sheet, -6000000 - id, ow, 0.0, tur[1], tr, _team.get(ow, neutral), String(_ck.get(ow, "x")))
+
+
 func _proxy(id: int, dname: String, ow: int, facing: float, fl: int, sq_al: int = 0) -> Dictionary:
 	return {"id": id, "kind": "unit", "def": dname, "owner": ow, "facing": facing, "squad_alive": sq_al,
 		"moving": (fl & RenderSnap.FLAG_MOVING) != 0, "firing": 1 if (fl & RenderSnap.FLAG_FIRING) != 0 else 0,
@@ -2660,6 +2710,8 @@ func _draw_body() -> void:
 		if pi >= BatchArt.HD_BASE:
 			if pi - BatchArt.HD_BASE < hdt.size() and hdt[pi - BatchArt.HD_BASE] != null:
 				draw_texture_rect_region(hdt[pi - BatchArt.HD_BASE], Rect2(_dst[i], _dsz[i]), Rect2(_src[i] * BatchArt.HD_K, _size[i] * BatchArt.HD_K), _mod[i])
+			elif pi >= BatchArt.Cut13.PAGE:   # G13 slice 8: Anvils and Juggernaut
+				art.cut.draw(self, pi, Rect2(_dst[i], _dsz[i]), Rect2(_src[i], _size[i]), _mod[i])
 			elif pi >= BatchArt.HURT_BASE:   # B-333: one whole picture
 				draw_texture_rect(art.hurt_tex[pi - BatchArt.HURT_BASE], Rect2(_dst[i], _dsz[i]), false, _mod[i])
 			continue
@@ -2726,7 +2778,7 @@ func _g5_lift(dname: String, id: int, ad: Dictionary, fl: int, facing: float, t:
 		_push(0, 1 - Y_OFF, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, Color(1, 1, 1, a))  # over runways / burnt ground
 		gc5.shadows += 1
 	_g5_air_fx(dname, ad, fl, facing, t, gc5, sp)
-	if fl & RenderSnap.FLAG_DRONE and fl & RenderSnap.FLAG_MOVING:
+	if fl & RenderSnap.FLAG_DRONE and fl & RenderSnap.FLAG_MOVING and not Ring13.upgraded(dname):   # slice 7: the square puff belongs to the older, tiny drones
 		var d := Vector2(cos(facing), sin(facing))
 		var sd := ViewUtil.iso(d).normalized()
 		if art.resolve_fx("g5_drone_trail", Color.WHITE, "-", int(t * 8.0) + id):
@@ -2747,12 +2799,12 @@ func _g5_markers(sp: Vector2, fl: int, id: int, t: float, neutral: Color, gc5: D
 
 
 ## Sling load: the first slung vehicle hangs under its (lifted) carrier, drawn just behind it.
-func _g5_slung(defs: Array, id: int, ow: int, facing: float, sp: Vector2, t: float, gc5: Dictionary) -> void:
+func _g5_slung(defs: Array, id: int, ow: int, facing: float, sp: Vector2, t: float, gc5: Dictionary, ground_dy := 0) -> void:
 	if defs.is_empty():
 		return
 	art.resolve_unit(_proxy(-1 - id, String(defs[0]), ow, facing, 0), _team.get(ow, mv.team_color(-1)), String(_ck.get(ow, "x")), t)
 	if art.out_page >= 0:
-		_push(1, sp.y - 2.0, art.out_page, art.out_src, sp + Vector2(0, 18) + art.out_off, art.out_src.size, Color.WHITE)
+		_push(1, sp.y - 2.0, art.out_page, art.out_src, sp + Vector2(0, 18 - ground_dy) + art.out_off, art.out_src.size, Color.WHITE)
 		gc5.slung += 1
 
 
@@ -2818,7 +2870,7 @@ func _g5_air_fx(dname: String, ad: Dictionary, fl: int, facing: float, t: float,
 			if art.resolve_fx("g5_rotor_wash", Color.WHITE, "-", int(t * 10.0)):
 				_push(0, 2 - Y_OFF, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, Color(1, 1, 1, 0.7))
 				gc5["wash"] = int(gc5.get("wash", 0)) + 1
-	elif ac == "jet" and String(ad.get("ph", "")) in ["roll", "sortie"]:
+	elif ac == "jet" and String(ad.get("ph", "")) in ["roll", "sortie"] and not Ring13.upgraded(dname):   # slice 7: the redrawn jets carry their own flames, at their own nozzles
 		var d := Vector2(cos(facing), sin(facing))
 		var sd := ViewUtil.iso(d).normalized()
 		if art.resolve_fx("g5_afterburner", Color.WHITE, "-", int(t * 12.0)):
@@ -2925,7 +2977,7 @@ func _push_bay(id: int, dname: String, ow: int, facing: float, gb: Dictionary, s
 			sk = 1
 			col = 5 - int(k * 6.0)
 		"squad_in", "squad_out":
-			if bv:
+			if bv or BAY_FILE_EMPTY.has(base):
 				sk = 2 if ph == "squad_in" else 3
 				col = int(t * BAY_FILE_FPS + float(id) * 0.37) % 4
 	var sheet: String = base + ["", "_apcload", "_squadload", "_squadunload"][sk]
@@ -2943,14 +2995,18 @@ func _push_bay(id: int, dname: String, ow: int, facing: float, gb: Dictionary, s
 	var cy := _craft_y(id, int(sp.y + hl))
 	if hd2:
 		art.frame_src(c, col, row)
+		if art.out_page < 0:   # slice 7: its first picture is still being read: the craft's own landed picture until then
+			return false
 		_push(0, float(cy), art.out_page, art.out_src, sp + art.out_doff, art.out_dsz, mod6)
 	else:
 		_push(0, float(cy), int(c[2]), Rect2((c[3] as Vector2) + Vector2(col, row) * fsz, fsz), sp + (c[6] as Vector2), fsz, mod6)
 	bay_drawn += 1
 	if not _crafts.is_empty():
-		var img: Image = ArtCat._image(String(art._unit_spec(sheet).get("file", "")))
+		var cut := BatchArt.Cut13.has(sheet)   # slice 7: read frame by frame, so the one cell, not the whole sheet
+		var spec: Dictionary = art._unit_spec(sheet)
+		var img: Image = BatchArt.Cut13.cell_image(spec.spec, PackedByteArray(), col, row, 1) if cut else ArtCat._image(String(spec.get("file", "")))
 		if img != null:
-			_bay_fr[id] = [img, Vector2(col, row) * fsz, sp + (c[6] as Vector2), fsz, cy]
+			_bay_fr[id] = [img, Vector2.ZERO if cut else Vector2(col, row) * fsz, sp + (c[6] as Vector2), fsz, cy]
 	return true
 
 

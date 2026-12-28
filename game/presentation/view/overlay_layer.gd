@@ -452,6 +452,7 @@ func _diamond(o: Vector2, s: float) -> PackedVector2Array:
 		_w2s(o + Vector2(s, s)), _w2s(o + Vector2(0, s))])
 
 
+const Ring13 = preload("res://presentation/view/ring13.gd")   # G13 slice 7
 const _MotionW = preload("res://presentation/view/motion.gd")   # G7 WALL7
 const PIP_MAX := 16   # G7: garrisons with more slots show a count badge instead of one pip per slot
 
@@ -471,8 +472,10 @@ func _draw_rings() -> void:
 			draw_polyline(pts, col, 2.0)
 			continue
 		var rp: Vector2 = mv.render_pos(e)
-		var c: Vector2 = _w2s(rp)
 		var el = mv.get("entity_layer")
+		if e.kind == "resource" and el != null:
+			rp = el.piles.at(e)   # G13 slice 7: where the pile is drawn
+		var c: Vector2 = _w2s(rp)
 		if el != null and e.kind == "unit" and not (el._ww_cells as Dictionary).is_empty():   # G7 WALL7 CR 3428: ring on the wall top
 			var ww = el._ww_cells.get(Vector2i(floori(rp.x), floori(rp.y)))
 			if ww != null:
@@ -481,7 +484,7 @@ func _draw_rings() -> void:
 		# flight lift, so it does not take the drop / hoist hover's extra height either (only the bar does, _bar_pos12)
 		var r := 0.5
 		if e.kind == "unit":
-			r = float(Content.unit(e.def).get("radius", 0.3)) + 0.25
+			r = Ring13.radius(String(e.get("art_def", e.def)), float(Content.unit(e.def).get("radius", 0.3)) + 0.25)   # G13 slice 7: round the picture
 		var tex = _ring(r * 2.0)
 		if tex != null:
 			draw_texture(tex, c - tex.get_size() * 0.5, col)

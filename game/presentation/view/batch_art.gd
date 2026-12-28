@@ -11,8 +11,10 @@ const BatchAtlas = preload("res://presentation/view/batch_atlas.gd")
 const G3View = preload("res://presentation/view/g3_view.gd")
 const G5Art = preload("res://presentation/art/g5_art.gd")
 const RenderSnap = preload("res://sim/render_snap.gd")
+const Cut13 = preload("res://presentation/art/cut13.gd")   # G13 slice 8: very large sheets, read frame by frame
 
 var atlas = BatchAtlas.new()
+var cut = Cut13.new()
 var out_page := -1
 var out_src := Rect2()
 var out_off := Vector2.ZERO
@@ -317,6 +319,9 @@ func prefetch(def: String, owner: int, alive: int, team: Color, ck: String) -> v
 	if s.is_empty():
 		return
 	_sh_prefetch_unit(s, def, team)   # draw12z: its turret and wreck sheets too
+	if Cut13.has(def):
+		cut.first(cut.set_of(def, HD_K if hd else 1, team, ck))
+		return
 	var sh: Dictionary = G5Art.squad_sheet(s.spec, alive)
 	if hd and hd_async:
 		var hs := hd_spec(s) if String(sh.file) == String(s.file) else hd_alive_spec(s, sh)
@@ -444,7 +449,7 @@ func prefetch_spawn(def: String, team: Color, ck: String) -> void:
 	if not norm_async:
 		return
 	var s := _unit_spec(def)
-	if s.is_empty():
+	if s.is_empty() or Cut13.has(def):
 		return
 	var sh: Dictionary = G5Art.squad_sheet(s.spec, 0)
 	var key: String = String(sh.file) + "|" + ck
@@ -489,11 +494,12 @@ func flush_frame() -> void:
 		steps.up += atlas.uploads - n0
 		steps.up_us += Time.get_ticks_usec() - t
 	hd_flush()
+	cut.pump()
 
 
 ## view12e: true while a background build, a landing or a hi-def page upload is still to come.
 func busy() -> bool:
-	return not (_nm_jobs.is_empty() and _hd_jobs.is_empty() and _hd_land.is_empty() and _mip.is_empty() and _sh_jobs.is_empty())
+	return not (_nm_jobs.is_empty() and _hd_jobs.is_empty() and _hd_land.is_empty() and _mip.is_empty() and _sh_jobs.is_empty()) or cut.busy()
 
 
 # ---------------------------------------------------------------- draw12z: the other sheets off the main thread too
@@ -1077,7 +1083,9 @@ static func _v61_block(s: Dictionary, frames: Array) -> Dictionary:
 	if v.has("bank_l") and v.has("bank_r"):
 		swap[int(v.bank_l)] = int(v.bank_r)
 		swap[int(v.bank_r)] = int(v.bank_l)
-	return {"b": b, "keep": keep, "mirror": -1, "swap": swap}
+	# G13 slice 7: "own_rows": the owner approved each heading of the redrawn units, so none is replaced by a mirrored one
+	var own := s.get("spec") is Dictionary and bool((s.spec as Dictionary).get("own_rows", false))
+	return {"b": b, "keep": keep, "mirror": 0 if own else -1, "swap": swap}
 
 
 ## G6.1 (ANIMC61): opaque-pixel overlap of flip(row r0) vs row r1 (column 0) for the three mirrored pairs.
@@ -1290,8 +1298,15 @@ static func split_with(raw: Image, m: Image, lut: PackedByteArray, s: Dictionary
 
 ## G6.1: atlas page / source rect / mirror flag of column fi, sheet row `row` for a cache_unit entry c
 ## (sets out_page, out_src, out_flip). Columns of block B map through the lut; rows 2/6/7 mirror rows 0/4/3.
+## A thing that turns keeps its last picture until the one of the new row is read (Cut13.pick).
 func frame_src(c: Array, fi: int, row: int) -> void:
 	var fsz := Vector2(c[4], c[5])
+	if c.size() > 46:   # G13 slice 8: a sheet read frame by frame
+		fi = cut.pick(c, fi, row, Cut13.LAST)
+		row = cut.row_out
+		if fi < 0:
+			out_page = -1
+			return
 	if fi >= int(c[35]):
 		var tb: PackedVector2Array = c[38]
 		var k := fi * 8 + row
@@ -1612,6 +1627,7 @@ static func spin12_of(spec: Dictionary, frames: Array) -> Dictionary:
 			sc.append(ci)
 	var pv: Array = spec.get("pivot", [0, 0])
 	return {"file": String(src.file), "hd_file": String(src.get("hd_file", "")), "n": int(src.n), "part": String(src.get("part", "")),
+		"def": String(spec.get("file", "")).get_file().get_basename() if bool(spec.get("cut", false)) else "",   # G13 slice 7: read cell by cell (Cut13)
 		"hz": hza, "ramp_s": maxf(0.01, float(src.get("ramp_s", 0.6))), "skip": skip, "skip_cols": sc,
 		"fw": int(spec.get("fw", 0)), "fh": int(spec.get("fh", 0)), "pivot": Vector2(float(pv[0]), float(pv[1])),
 		"facings": int(spec.get("facings", 8))}
@@ -1639,7 +1655,43 @@ static func gutter_sheet(img: Image, cw: int, ch: int, cols: int, rows: int, g: 
 	if fix:
 		out.fix_alpha_edges()
 	return out
+func _spin_entry(cd: String, use_hd: bool) -> Array:
+	var ck := "%s|cut%d" % [cd, HD_K if use_hd else 1]
+	if not _spc.has(ck):
+		var e := []
+		e.resize(48)
+		e[46] = cut.spin_set(cd, HD_K if use_hd else 1)
+		e[47] = -1
+		_spc[ck] = e
+	cut.sync = not norm_async
+	return _spc[ck]
+
+
+## G13 slice 7: can the turning layer of sp12 (spin12_of) be drawn in this heading? When not, it is being read from now on.
+func spin_ready(sp12: Dictionary, row: int, use_hd: bool) -> bool:
+	var cd := String(sp12.get("def", ""))
+	if cd == "" or Cut13.spin_index(cd).is_empty():
+		return true
+	return cut.any_of(int(_spin_entry(cd, use_hd)[46]), 0, row) >= 0
+
+
 func resolve_spin(sp12: Dictionary, col: int, row: int, use_hd: bool) -> bool:
+	var cd := String(sp12.get("def", ""))
+	if cd != "" and not Cut13.spin_index(cd).is_empty():   # G13 slice 7: the cells on the screen, not the whole sheet
+		var se := _spin_entry(cd, use_hd)
+		var s: Dictionary = cut.sets[int(se[46])]
+		var want := posmod(col, (s.frames as Array).size())
+		var fi: int = cut.pick(se, want, row)
+		if fi < 0:   # another phase of the turn until this one is read
+			fi = cut.any_of(int(se[46]), want, row)
+		out_page = -1
+		if fi < 0:
+			return false
+		var q := fi * 8 + row
+		out_page = s.pg[q]
+		out_src = Rect2(s.tb[q], s.sz[q])
+		out_off = s.off[q]
+		return true
 	var file := String(sp12.get("hd_file", "")) if use_hd else String(sp12.get("file", ""))
 	if use_hd and file == "":
 		file = String(sp12.get("file", ""))
@@ -1803,7 +1855,8 @@ func cache_unit(e: Dictionary, team: Color, ck: String) -> Array:
 		# G12 slice 12 (HD12): the hi-def sheet; a reduced squad uses its own alive_sheets[n].hd when the manifest has one
 		# (crew12 close-out), else the normal sheet
 		var hs := hd_spec(s) if String(sh.file) == String(s.file) else hd_alive_spec(s, sh)
-		var hpg := _cache_hd(c, hs, team, ck) if hd and not hs.is_empty() else -1
+		cut.sync = not norm_async
+		var hpg: int = cut.fill(c, def, team, ck, HD_K if hd else 1) if Cut13.has(def) else (_cache_hd(c, hs, team, ck) if hd and not hs.is_empty() else -1)
 		var pg := hpg if hpg >= 0 else atlas.page_of(key)
 		if hpg < 0 and pg < 0 and norm_async and not _nm_failed.has(key):
 			# view12e: the sheet builds on a worker thread. Meanwhile the unit's previous entry when only its squad size
@@ -2009,12 +2062,13 @@ func resolve_static(e: Dictionary, team: Color, ck: String, appearance := "") ->
 		_static_art(e, kind, team, ck, appearance)
 		if _st_wait:
 			# draw12z: its sheet builds on a worker thread: the previous picture of the same thing (a state change: damaged,
-			# next build stage, turned head), else the fallback sprite; nothing is kept, so it asks again next frame
+			# next build stage, turned head), else nothing for those few frames (G13 slice 7: a new building stood there as a
+			# team-coloured block first); nothing is kept, so it asks again next frame
 			static_waits += 1
 			if c == null or int(c[1]) < 0 or String(c[0]).get_slice("|", 0) != String(e.get("def", "")) \
 					or String(c[0]).get_slice("|", 1) != ck:   # never another side's colour
 				static_standins += 1
-				_fallback(e, team)
+				out_page = -1
 				return
 		else:
 			if out_page >= 0:
@@ -2052,7 +2106,7 @@ func _state_code(e: Dictionary, kind: String) -> int:
 
 var _st_wait := false        # draw12z: the last _static_art handed its sheet to a worker thread
 var static_waits := 0        # draw12z: static requests answered "not yet" (probe / tests)
-var static_standins := 0     # draw12z: of those, drawn as the fallback sprite (no earlier picture of the same thing)
+var static_standins := 0     # draw12z: of those, not drawn yet (no earlier picture of the same thing)
 
 
 func _static_art(e: Dictionary, kind: String, team: Color, ck: String, appearance: String) -> void:

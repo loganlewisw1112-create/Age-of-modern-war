@@ -25,6 +25,7 @@ const SNAP := 0.45           # rad: a shot assigned to a gun further off than th
 const BURST_RELOAD := 6.0    # s of fire on one belt before it changes (while the other pod covers, or in a lull)
 const RELOAD_S := 1.8
 const LULL := 1.4            # s without a shot = a lull (belt change if the belt is half spent)
+const Turret13 = preload("res://presentation/view/turret13.gd")
 const STEP := PI / 8.0       # 16 aim steps
 const ROW := PI / 4.0
 const VehAnim61 = preload("res://presentation/view/veh_anim61.gd")
@@ -78,7 +79,7 @@ func def_of(dname: String) -> Dictionary:
 						b.append(Vector2(float(p[0]), float(p[1])))
 					tips.append(b)
 				if not ms.is_empty() and tips.size() == 16 and cols.has("rest"):
-					d = {"m": ms, "sheet": sh, "cols": cols, "tips": tips}
+					d = {"id": String(gm[0].sheet), "m": ms, "sheet": sh, "cols": cols, "tips": tips}
 	_defs[dname] = d
 	return d
 
@@ -192,6 +193,11 @@ func sprites(el, id: int, dname: String, row: int, face: float, t: float, team: 
 			if rk != Vector2.ZERO:
 				counts.recoil += 1
 				last_recoil = [id, g, rk]
+		var p13: Array = Turret13.part(el, d.id, -7000000 - id * 2 - g, ck.hash(), 0.0, c, r, team, ck) if (d.sheet as Dictionary).has("hd") else []
+		if not p13.is_empty():   # G13 slice 7: the redrawn guns in hi-def
+			out.append([p13[0], p13[1], an + (p13[2] as Vector2) + rk, p13[3]])
+			counts.drawn += 1
+			continue
 		out.append([ts[0], Rect2((ts[1] as Vector2) + Vector2(c * fw, r * fh), Vector2(fw, fh)), an + (ts[4] as Vector2) + rk, Vector2(fw, fh)])
 		counts.drawn += 1
 	_prune += 1

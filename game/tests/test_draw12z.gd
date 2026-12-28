@@ -7,6 +7,7 @@ const AC = preload("res://presentation/art/art_catalog.gd")
 const BatchArt = preload("res://presentation/view/batch_art.gd")
 const World12View = preload("res://presentation/hud/world12_view.gd")
 const G5Art = preload("res://presentation/art/g5_art.gd")
+const Cut13 = preload("res://presentation/art/cut13.gd")
 
 const TEAM := Color(0.85, 0.25, 0.2)
 
@@ -62,7 +63,8 @@ func test_building_sheet_on_worker_thread_matches_inline() -> void:
 	asy.static_async = true
 	asy._st_pf[""] = true   # no prefetch of rubble and resources in this test
 	asy.resolve_static(e, TEAM, "t1")
-	check_eq(asy.static_standins, 1, "first sight: the fallback sprite while the sheet builds")
+	check_eq(asy.static_standins, 1, "first sight: not drawn yet while the sheet builds")
+	check(asy.out_page < 0 and asy._tex_keys.is_empty(), "no team-coloured block in its place")
 	check(not asy._ec.has(71), "nothing kept: it asks again next frame")
 	check_eq(int(asy.steps.get("sh_inline", 0)), 0, "nothing built on the main thread")
 	check(asy._sh_jobs.has("%s|%s" % [bd[1], TEAM.to_html()]), "its sheet builds on a worker thread")
@@ -99,12 +101,12 @@ func test_next_building_state_keeps_the_old_picture_until_it_lands() -> void:
 	e2["built"] = false
 	e2["progress"] = 0.5
 	ba.resolve_static(e2, TEAM, "t1")
-	check_eq(ba.static_standins, 1, "no new fallback (only the first sight had one)")
+	check_eq(ba.static_standins, 1, "never missing again (only the first sight was)")
 	check(ba.out_page == pg and ba.out_src == src, "the earlier picture while build_1 builds")
 	var e3 := e2.duplicate()
 	e3["owner"] = 2
 	ba.resolve_static(e3, Color(0.2, 0.4, 0.9), "t2")
-	check_eq(ba.static_standins, 2, "another colour: the fallback, never the old side's colour")
+	check_eq(ba.static_standins, 2, "another colour: not drawn yet, never the old side's colour")
 	check(_wait(ba, 2), "build_1 landed")
 	ba.resolve_static(e2, TEAM, "t1")
 	check(ba.out_page >= 0 and ba.out_src != src, "now drawn from build_1")
@@ -797,14 +799,21 @@ func test_production_queue_prefetches_unit_sheets() -> void:
 	AC.load_all()
 	var pid := ""
 	var unit := ""
+	var pcut := ""                   # G13 slice 7: the same for a unit whose sheets are cut into single pictures
+	var ucut := ""
 	var el = EntityLayer.new()
 	el.art = _async_ba()
 	for p in Content.table("production"):
 		var sp: Array = (Content.table("production")[p] as Dictionary).get("spawns", [])
 		if sp.size() == 1 and not el.art._unit_spec(String(sp[0])).is_empty():
-			pid = String(p)
-			unit = String(sp[0])
-			break
+			if Cut13.has(String(sp[0])):
+				if pcut == "":
+					pcut = String(p)
+					ucut = String(sp[0])
+			elif pid == "":
+				pid = String(p)
+				unit = String(sp[0])
+	check(pcut != "", "a production item whose unit has a cut file")
 	if not check(pid != "", "a production item with unit art"):
 		el.free()
 		return
@@ -822,4 +831,16 @@ func test_production_queue_prefetches_unit_sheets() -> void:
 	check_eq(el.queued_prefetches, 1, "once per item and side")
 	_drain(el.art)
 	check(el.art.atlas.page_of(key) >= 0, "landed before the unit leaves its factory")
+	# a cut unit: its standing pictures, in all eight headings, are asked for from its file and there before it leaves the factory
+	ents[41].queue = [{"item": pcut, "progress": 0.0}]
+	el._prefetch_queued(ents, statics, Color.WHITE)
+	check_eq(el.queued_prefetches, 2, "the queued cut unit's pictures start")
+	check(el.art.cut.busy(), "%s: they are being read" % ucut)
+	_drain(el.art)
+	check(el.art.cut.sets.size() == 1 and el.art.cut.sets[0].def == ucut, "%s: its cut file is open" % ucut)
+	for si in el.art.cut.sets:
+		var idle: int = (si.frames as Array).find("idle")
+		for r in 8:
+			var rec = si.recs[int(si.units[idle * 8 + r])]
+			check(rec != null and rec.tex is Texture2D, "%s: standing picture, heading %d, landed" % [ucut, r])
 	el.free()

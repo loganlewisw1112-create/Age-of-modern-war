@@ -124,6 +124,7 @@ func _fx61_muzzle(ev: Dictionary, from: Vector2, to: Vector2, cls: String) -> Ve
 ## prone); buildings / turrets / wall turrets on their drawn art state (rot_<f>_fire, aim_<k>_fire, rot_<m>_a<n>_fire).
 ## Barrels alternate per shooter (twin guns, squads: each soldier's rifle in turn). Display only: reads the snapshot,
 ## the live entity's def / facing and the entity layer's draw state, writes nothing back.
+const Turret13 = preload("res://presentation/view/turret13.gd")
 const Muzzle7 = preload("res://presentation/art/muzzle_g61.gd")
 var _m7n: Dictionary = {}          # shooter id -> shots drawn (barrel alternation)
 var muzzle7 := {"tip": 0, "fallback": 0, "bld": 0, "air": 0, "apc": 0}   # counters (tests / playtest evidence)
@@ -191,7 +192,10 @@ func muzzle_point(ev: Dictionary, from: Vector2, to: Vector2, cls: String) -> Ar
 			var aim := ArtCatalog.facing_index((to - from).angle())   # turret / fallback row: toward the target
 			if row < 0:
 				row = aim
-			if Muzzle7.has_turret7(dn):
+			var t13: Array = Turret13.tips(dn, aim, row)   # G13 slice 7: the redrawn turrets carry their own barrel tips
+			if not t13.is_empty():
+				tips = t13
+			elif Muzzle7.has_turret7(dn):
 				var tt: Array = Muzzle7.unit_tips(dn, "t", aim)
 				if not tt.is_empty():
 					tips = tt
@@ -226,15 +230,11 @@ func muzzle_point(ev: Dictionary, from: Vector2, to: Vector2, cls: String) -> Ar
 	return [ground + Fx61Core.muzzle_offset(String(se.def) if se != null else "", cls, (to - from).angle(), _height_for(sid)), ground, false]
 
 
-## Art sheet a live unit is drawn with (entity_layer: e.art_def override, XL dropship remap).
+## Art sheet a live unit is drawn with (entity_layer: e.art_def override).
 func _art_name(se) -> String:
 	var dn := String(se.get("art_def", "")) if se is Dictionary else ""
 	if dn == "":
 		dn = String(se.def)
-	if dn == "a_vtol_dropship" and Muzzle7.data7().get("u", {}).has("g7_a_vtol_dropship_xl"):
-		var el = mv.get("entity_layer") if mv != null else null
-		if el != null and bool(el.get("XL_REMAP")):
-			dn = "g7_a_vtol_dropship_xl"
 	return dn
 
 
@@ -924,6 +924,8 @@ func _on_world_events(evs: Array) -> void:
 				_fx61_smoke(ev)
 		elif D71_FX.has(String(ev.get("type", ""))):
 			_fx71(ev)
+		elif String(ev.get("type", "")) == "PalletDropped" and Work13.shows_drop(mv.snap, int(ev.get("carrier", -1))):
+			pass   # G13 slice 7: the pallet and its parachute are in the airlifter's own picture
 		elif String(ev.get("type", "")) != "ShotFired":  # lasers come through on_shot (MatchView dispatch)
 			_add_g6_list(G6Fx.from_event(ev, mv.snap, int(mv.player_fid), mv._ally_fids))
 
@@ -981,6 +983,7 @@ func _fx71(ev: Dictionary) -> void:
 # ---------------------------------------------------------------- G6 (VIEW6) effects
 # Specs from presentation/art/g6_fx.gd (world space) -> screen-space fx items of kind "g6".
 const G6Fx = preload("res://presentation/art/g6_fx.gd")
+const Work13 = preload("res://presentation/view/work13.gd")
 var g6_made: Dictionary = {}   # kind -> effects started this session (probe / tests)
 var _g6_smoke_tick := -1
 
