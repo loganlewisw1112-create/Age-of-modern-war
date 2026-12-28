@@ -919,6 +919,8 @@ func _common_validate(c: Dictionary) -> String:
 			if grounded != "":
 				return grounded
 	if c.has("building_id"):
+		if not typeof(c.building_id) in [TYPE_INT, TYPE_FLOAT]:   # int() on a list or null is an error, and "x" would be building 0
+			return "This order is not valid."
 		var b = entities.get(int(c.building_id))
 		# G6 (NAVAL6 CR naval6_carrier_building_id): a carrier registered as a mobile field is a valid
 		# building_id for `rebase` only; every other command still needs a real building.
@@ -1311,6 +1313,7 @@ static func from_dict(d: Dictionary) -> SimWorld:
 	w.ai_state = d.ai_state
 	w.sys_state = d.sys_state
 	Understrike11.restore_parked_tracking(w)
+	Finds13.complete(w)
 	Movement.rebuild_nav(w)
 	return w
 

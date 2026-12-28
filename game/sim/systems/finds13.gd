@@ -47,6 +47,16 @@ static func setup(w: SimWorld) -> void:
 		w.sys_state[KEY] = {"ver": 1, "rare": 0, "places": {}, "surveyed": {}, "surveys": {}, "finds": {}}
 
 
+## A save from before a part of the slice was built (world.gd from_dict): what is missing starts empty.
+static func complete(w: SimWorld) -> void:
+	if on(w):
+		for sys in [SimWorld.Lab13, SimWorld.Refine13, SimWorld.Spoil13, SimWorld.Cave13]:
+			if not w.sys_state.has(sys.KEY):
+				sys.setup(w)
+		if not w.sys_state.has(SimWorld.Refine13.BOOKS):
+			w.sys_state[SimWorld.Refine13.BOOKS] = {}
+
+
 static func on(w: SimWorld) -> bool:
 	return w.sys_state.has(KEY)
 

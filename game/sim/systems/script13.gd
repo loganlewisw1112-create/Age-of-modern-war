@@ -174,8 +174,12 @@ static func place_key(w: SimWorld, find: Dictionary) -> String:
 	var entrance: Dictionary = w.entities.get(int(find.get("bunker", -1)), {})
 	for floor in entrance.get("understrike_floors", []):
 		if int(floor.id) == int(find.get("floor_id", -1)):
-			return "f:%d,%d:%d" % [int(floor.origin.x), int(floor.origin.z), -int(floor.origin.y)]
+			return floor_key(Vector2i(int(floor.origin.x), int(floor.origin.z)), -int(floor.origin.y))
 	return ""
+
+
+static func floor_key(cell: Vector2i, depth: int) -> String:
+	return "f:%d,%d:%d" % [cell.x, cell.y, depth]
 
 
 static func site_name(w: SimWorld, find: Dictionary) -> String:
