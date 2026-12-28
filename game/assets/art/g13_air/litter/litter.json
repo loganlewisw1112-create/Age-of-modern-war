@@ -1,0 +1,29 @@
+{
+  "fw": 44,
+  "fh": 38,
+  "pivot": [
+    22,
+    27
+  ],
+  "rows": 16,
+  "frames": [
+    "empty_0",
+    "empty_1",
+    "empty_2",
+    "empty_3",
+    "empty_4",
+    "empty_5",
+    "full_0",
+    "full_1",
+    "full_2",
+    "full_3",
+    "full_4",
+    "full_5",
+    "lay_0",
+    "lay_1",
+    "guard"
+  ],
+  "walk": 6,
+  "fps": 8,
+  "note": "made by tools/art/g13_air_litter.gd from the approved Seraph sheets' figures and litter; the shadow is in the picture"
+}

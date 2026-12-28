@@ -12,6 +12,8 @@ const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 const Lab13View = preload("res://presentation/view/lab_view13.gd")   # slice 6
 const Life = preload("res://presentation/view/life_view13.gd")   # slice 3: the life floors draw themselves
 
+const AirFloor13 = preload("res://presentation/view/air_floor13.gd")  # slice 5: the air floors' own pictures
+
 const DIR := "res://assets/art/g13_floor_%s/"
 const W := 20
 const D := 14
@@ -110,7 +112,7 @@ static func type_of(floor: Dictionary, mode: String) -> String:
 
 
 static func uses(floor: Dictionary, mode: String) -> bool:
-	return type_of(floor, mode) != "" or Life.uses(floor)
+	return type_of(floor, mode) != "" or Life.uses(floor) or AirFloor13.uses(floor)
 
 
 ## What is drawn: {type, mode, state, file (the ground's), approved}. The look state is the sim's (D10); a stage replaces it. A stage also has `stage` (its loop).
@@ -383,6 +385,9 @@ static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: D
 	if Life.uses(floor):
 		Life.draw_ground(ci, floor, e, t)
 		return
+	if AirFloor13.uses(floor):
+		AirFloor13.draw_ground(ci, floor, w, e, t, mod)
+		return
 	for item in ground_items(ci, floor, mode, w, e, t, mod, scaffold, look):
 		item.call()
 
@@ -409,6 +414,8 @@ static func ground_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: 
 static func prop_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color, scaffold := 1.0, look = null) -> Array:
 	if Life.uses(floor):
 		return Life.prop_items(ci, floor, e, t)
+	if AirFloor13.uses(floor):
+		return AirFloor13.prop_items(ci, floor, w, e, t, mod)
 	var d: Dictionary = standing(floor, mode, w, e) if look == null else look
 	var out: Array = []
 	if d.is_empty() or d.has("stage"):   # a stage picture holds its props

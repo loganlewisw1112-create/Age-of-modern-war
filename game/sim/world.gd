@@ -260,6 +260,17 @@ const COMMANDS := {
 	"network13_fill_work": Network13, "network13_floor_switch": Network13,
 	"rail13_lay": Network13.Rail13, "rail13_hub": Network13.Rail13, "rail13_train": Network13.Rail13, "rail13_order": Network13.Rail13,   # G13 slice 4
 	"rail13_lift": Network13.Rail13, "command13_set": Network13.Command13, "command13_force": Network13.Command13,
+	"air_tube": Network13.AirTube13, "air_pad": Network13.AirTube13, "air_floor": Network13.AirTube13, "air_cancel": Network13.AirTube13,   # G13 slice 5
+	"air_portal": Network13.AirTube13, "air_guns": Network13.AirTube13, "air_repair": Network13.AirTube13,
+	"air_build": Network13.AirWing13, "air_unbuild": Network13.AirWing13, "air_keep": Network13.AirWing13, "air_hangar": Network13.AirWing13, "air_auto": Network13.AirWing13,
+	"air_mission": Network13.AirWing13, "air_home": Network13.AirWing13, "air_ready": Network13.AirWing13, "air_turn": Network13.AirWing13, "air_rebase": Network13.AirWing13,
+	"air_setup": Network13.AirWing13, "air_load": Network13.AirWing13, "air_unload": Network13.AirWing13, "air_fire": Network13.AirWing13, "air_pack": Network13.AirWing13, "air_squad": Network13.AirWing13,
+	"air_ramp": Network13.AirWing13.Basilisk13, "air_scramble": Network13.AirWing13.Basilisk13, "air_rule": Network13.AirWing13.Basilisk13,   # AIR-05
+	"air_drone_build": Network13.AirWing13.Furies13, "air_drone_keep": Network13.AirWing13.Furies13, "air_drone_launch": Network13.AirWing13.Furies13, "air_drone_cancel": Network13.AirWing13.Furies13,   # AIR-07
+	"air_drone_home": Network13.AirWing13.Furies13, "air_drone_auto": Network13.AirWing13.Furies13, "air_drone_nose": Network13.AirWing13.Furies13, "air_drone_mix": Network13.AirWing13.Furies13,
+	"air_fuel": Network13.AirWing13.Stores13, "air_bank": Network13.AirWing13.Stores13, "air_blood": Network13.AirWing13.Hospital13, "air_quarantine": Network13.AirWing13.Hospital13,   # answers 7, 13
+	"air_lift": Network13.AirWing13.Stores13, "air_first": Network13.AirWing13.Stores13, "air_shelf": Network13.AirWing13.Stores13,   # AIR-11
+	"air_medlift": Network13.AirWing13.Hospital13, "air_medstock": Network13.AirWing13.Hospital13, "air_mass": Network13.AirWing13.Hospital13,   # AIR-12
 	"borer13_repair": Network13.BorerParts13, "borer13_mode": Network13.Signature13,
 	"ugv_queue": Ugv13, "ugv_cancel": Ugv13, "ugv_target": Ugv13, "ugv_level": Ugv13, "ugv_cancel_level": Ugv13, "ugv_pause": Ugv13,   # G13 slice 8 UGV Works
 	"anvil_carry": Anvil13, "anvil_drop": Anvil13, "anvil_home": Anvil13, "anvil_land": Anvil13, "anvil_smoke": Anvil13, "anvil_lights": Anvil13, "anvil_bay": Anvil13,   # G13 slice 8 dropships
@@ -572,7 +583,7 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13", "practice13_s3", "practice13_s3_cut", "civil13", "finds13", "practice13_s6", "strike13", "practice13_s8", "practice13_s8_base"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13", "airwing13", "practice13_s5", "practice13_s3", "practice13_s3_cut", "civil13", "finds13", "practice13_s6", "strike13", "practice13_s8", "practice13_s8_base"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("civil13", false)) and not bool(c.get("network13", false)):
@@ -585,6 +596,10 @@ static func validate_config(c: Dictionary) -> String:
 		return "practice13_s2 needs practice13."
 	if bool(c.get("rail13", false)) and not bool(c.get("network13", false)):
 		return "rail13 needs network13."
+	if bool(c.get("airwing13", false)) and not bool(c.get("network13", false)):
+		return "airwing13 needs network13."
+	if bool(c.get("practice13_s5", false)) and not (bool(c.get("practice13", false)) and bool(c.get("airwing13", false))):
+		return "practice13_s5 needs practice13 and airwing13."
 	if bool(c.get("practice13_s4", false)) and not (bool(c.get("practice13", false)) and bool(c.get("rail13", false))):
 		return "practice13_s4 needs practice13 and rail13."
 	if bool(c.get("practice13_s8_base", false)) and not bool(c.get("strike13", false)):
@@ -1050,6 +1065,8 @@ func spawn_unit(def_id: String, owner: int, pos: Vector2) -> int:
 		e.supp = 0.0
 		e.pinned = false
 		e.broken = false
+	if d.has("wing13"):
+		Network13.AirWing13.Craft13.plain(e)   # G13 slice 5
 	emit("EntitySpawned", {"id": id, "kind": "unit", "def": def_id, "owner": owner, "pos": pos})
 	return id
 

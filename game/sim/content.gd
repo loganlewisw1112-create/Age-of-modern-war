@@ -231,16 +231,21 @@ static func _strike13():
 
 ## G3b research project def (content/research.json); {} when unknown.
 static func research(id: String) -> Dictionary:
-	return table("research").get(id, {})
+	var d: Dictionary = table("research").get(id, {})
+	return d if not d.is_empty() else _content13().research().get(id, {})   # G13: only ids missing from the G12 table
 
 
 static func building(id: String) -> Dictionary:
 	var d: Dictionary = table("buildings").get(id, {})
+	if d.is_empty():
+		d = _content13().buildings().get(id, {})   # G13: only ids missing from the G12 table
 	return d if not d.is_empty() else _strike13().def("buildings", id)   # G13 slice 8
 
 
 static func weapon(id: String) -> Dictionary:
 	var d: Dictionary = table("weapons").get(id, {})
+	if d.is_empty() and id != "":
+		d = _content13().weapons().get(id, {})   # G13: only ids missing from the G12 table
 	return d if not d.is_empty() else _strike13().def("weapons", id)   # G13 slice 8
 
 

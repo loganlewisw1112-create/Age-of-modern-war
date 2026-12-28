@@ -115,6 +115,10 @@ static func _validate_research(w: SimWorld, fid: int, f: Dictionary, cmd: Dictio
 	var p := PData.project(id)
 	if p.is_empty():
 		return "Unknown research project '%s'." % id
+	if p.has("craft"):   # G13 slice 5 (AIR-10): the air wing's projects
+		var why13: String = SimWorld.Network13.AirWing13.research_error(w, fid, p)
+		if why13 != "":
+			return why13
 	var nm := PData.project_name(id, String(f.faction_def))
 	var only: Array = p.get("factions", [])  # G6 (CONTENT6 CR): faction-only projects
 	if not only.is_empty() and not only.has(String(f.faction_def)):
@@ -201,7 +205,7 @@ static func research_list(w: SimWorld, fid: int) -> Array:
 	var f: Dictionary = w.factions[fid]
 	var r: Dictionary = f.research
 	var out := []
-	for id in PData.project_ids():
+	for id in PData.project_ids() + SimWorld.Network13.AirWing13.projects(w, fid):   # G13 slice 5
 		var p := PData.project(id)
 		if not (p.get("factions", []) as Array).is_empty() and not (p.factions as Array).has(String(f.faction_def)):
 			continue  # G6 (CONTENT6 CR): hide other factions' projects

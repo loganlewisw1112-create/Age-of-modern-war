@@ -16,6 +16,7 @@ const MAP_FALLBACK := {
 }
 const SIZE_NAMES := {"s": "Small", "m": "Medium", "l": "Large"}
 
+const Air13 = preload("res://presentation/hud/air_projects13.gd")
 static var _cache: Dictionary = {}
 
 
@@ -156,6 +157,7 @@ static func research_projects() -> Dictionary:
 	for k in src:
 		if not String(k).begins_with("_") and src[k] is Dictionary:
 			out[String(k)] = src[k]
+	out.merge(Air13.projects_shown())   # G13 slice 5: the air wing's projects are not in research.json
 	return out
 
 

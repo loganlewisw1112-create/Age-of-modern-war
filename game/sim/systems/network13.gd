@@ -27,6 +27,9 @@ const Spoil13 = preload("res://sim/systems/spoil13.gd")
 const Raids13S6 = preload("res://sim/systems/raids13_s6.gd")
 const Cave13 = preload("res://sim/systems/cave13.gd")
 
+const AirTube13 = preload("res://sim/systems/air_tube13.gd")   # slice 5: launch tube, portal, pad, launch control
+const AirWing13 = preload("res://sim/systems/air_wing13.gd")   # slice 5: factories, hangars, aircraft
+
 const KEY := "network13"
 const HUMAN_A := "human_a"
 const OWNER_SYNC_TICKS := 20   # bunker owner scan (capture), over bunker records only
@@ -47,6 +50,8 @@ static func setup(w: SimWorld) -> void:
 		return
 	w.sys_state[KEY] = {"ver": 1, "named": 0, "bunkers": {}, "portals": {}, "links": {}, "trips": {}}
 	Rail13.setup(w)   # slice 4: state only when cfg.rail13
+	AirTube13.setup(w)   # slice 5: state only when cfg.airwing13
+	AirWing13.setup(w)   # slice 5
 
 
 ## D1 (U3-35): an old G12 save joins the network, only by the explicit `--load-options=network13` (main.gd), once, right
@@ -376,6 +381,9 @@ static func tick(w: SimWorld) -> void:
 		Attacks13.tick(w)   # slice 4: raiders on rail
 		Command13.tick(w)   # slice 4: the command posts
 		Signature13.tick(w)   # slice 4: who hears a bore to the surface
+	if w.sys_state.has(AirTube13.KEY):
+		AirTube13.tick(w)   # slice 5: tubes, portals, launch control
+		AirWing13.tick(w)   # slice 5: aircraft, after the tube has moved on
 	if w.sys_state.has("finds13"):
 		for sys in S6:   # slice 6
 			sys.tick(w)
@@ -390,6 +398,8 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 			sys.on_entrance_destroyed(w, entrance)
 	Stock13.on_destroyed(w, entrance)   # slice 2: its stock and held stock leave the ledger (D5)
 	Rail13.on_entrance_destroyed(w, entrance, killer)   # slice 4: before its portals and floors go
+	AirWing13.on_entrance_destroyed(w, entrance, killer)   # slice 5: aircraft below go with it, those outside look for a home
+	AirTube13.on_entrance_destroyed(w, entrance, killer)   # slice 5
 	for pid in _sorted(net.portals):
 		if int(net.portals[pid].bunker) == id:
 			net.portals.erase(pid)
@@ -408,6 +418,7 @@ static func add_transit_population(w: SimWorld, pop: Dictionary) -> void:
 		if not unit.is_empty():
 			U._count_vehicle_population([unit], pop)
 	U._count_vehicle_population(Rail13.rider_units(w), pop)   # slice 4: in trains and freight lifts
+	U._count_vehicle_population(AirWing13.units_below(w), pop)   # slice 5: aircraft in their hangars
 
 
 ## B-039: why `unit` cannot be parked at bunker `to`, in words that are true. Nothing free anywhere: "Bunker 2 has no free
@@ -478,6 +489,9 @@ static func count_check(w: SimWorld) -> Array[String]:
 	for r in Rail13.riders(w):   # slice 4
 		_count_unit(r.unit, r.at, seen, where)
 		U._count_vehicle_population([r.unit], held_pop)
+	for unit in AirWing13.units_below(w):   # slice 5: aircraft below, with their loads
+		_count_unit(unit, "hangar", seen, where)
+		U._count_vehicle_population([unit], held_pop)
 	# 1. every unit exactly once
 	for uid in _sorted(seen):
 		if int(seen[uid]) > 1:
@@ -508,6 +522,8 @@ static func count_check(w: SimWorld) -> Array[String]:
 			by_floor[int(reserve.floor_id)] = int(by_floor.get(int(reserve.floor_id), 0)) + int(reserve.bays)
 	Rail13.add_holds(w, by_floor)   # slice 4: bays held for trains and freight lifts
 	errors.append_array(Rail13.check(w))
+	errors.append_array(AirTube13.check(w))   # slice 5
+	errors.append_array(AirWing13.check(w))   # slice 5
 	for id in entrance_ids:
 		for floor in w.entities[id].get("understrike_floors", []):
 			var held := Floor11.reserved_bays(floor)

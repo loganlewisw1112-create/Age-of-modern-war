@@ -475,6 +475,23 @@ Per floor:
 - **Hospital** (approved 2026-12-09). Medical services lift and the Wyvern weapons lift are separate lifts in separate shafts.
 - **Deep stores.** Weapons lift loading station behind the north door, L-shaped in three bays round the floor's blast vent shaft; the shaft is the Wyvern's, at the same plan position. Vent header duct runs in a grated floor trench.
 
+### Answers and layouts side by side: what the game does (slice 5, 2026-12-28)
+
+Where one of the 18 answers and a later approved floor differ, the later one counts.
+
+- **Answer 3, stations of the build lines** (`content13/air/aircraft.json`, `factories`):
+  - Basilisk 5: the answer, and the approved floor draws five (`tools/art/g13_floor_basilisk.gd`, "Five stations").
+  - Wyvern 5 instead of 4: "Five-cell automated build line" above is later.
+  - Gryphon 3: the answer.
+  - Seraph 1 instead of 3: the flight floor is "refit only" above, and the approved module "builds one": one jig in which one
+    aircraft goes through all its steps (`tools/art/g13_floor_seraph_module.gd`, "THE ONE-AIRFRAME BUILD LINE").
+- **Answer 14, two casualty lifts:** both, as the approved Seraph and hospital floors draw them (lifts A and B), beside the
+  medical services lift in its own shaft, which carries only medical stores (`sim/systems/air_hospital13.gd`).
+- **Answer 17, the target mix:** numbers per drone type; the line that is furthest from its number is built first.
+- **Answer 5:** Alert burns fuel or charge; Ready costs nothing.
+- **Answer 7, Defense in a shortage:** where bunkers run their own grid (slice 3), an air floor draws 30 percent of its `power`
+  value in the Defense class (15 for a factory; PROVISIONAL, `sim/systems/content13_s5.gd`).
+
 ## Bunker stack: every floor in one bunker (owner, 2026-12-10)
 
 Checked by putting every approved floor on one plan grid (hall tile 0,0 = 0 m; rooms only behind the north and west

@@ -448,6 +448,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var p := plan(w, entrance, floor, cmd)
 	if String(p.error) == "" and w.sys_state.has("network13"):
 		p.error = SimWorld.Network13.Rail13.plan_error(w, entrance, floor, p)   # G13 slice 4: stations and freight shafts
+		if String(p.error) == "":
+			p.error = SimWorld.Network13.AirTube13.plan_error(w, entrance, floor, p)   # G13 slice 5: the launch tube
 	if String(p.error) != "":
 		return p.error
 	if _g13_local(w, p):

@@ -75,6 +75,8 @@ static func setup(w: SimWorld) -> void:
 		_slice2(w, fid, a, b)
 	if not b.is_empty() and preload("res://sim/systems/practice13_s4.gd").on(w):
 		preload("res://sim/systems/practice13_s4.gd").setup(w, fid, a, b)   # slice 4 PLAY-04
+	if bool(w.cfg.get("practice13_s5", false)):
+		preload("res://sim/systems/air_practice13.gd").setup(w, fid, a)   # slice 5: the air wing
 
 
 static func _human_a(w: SimWorld) -> int:
@@ -186,6 +188,8 @@ static func tick(w: SimWorld) -> void:
 		_tick_s2(w, net, p.s2)
 	if p.has("s4"):
 		preload("res://sim/systems/practice13_s4.gd").tick(w, p.s4)
+	if p.has("s5"):
+		preload("res://sim/systems/air_practice13.gd").tick(w, p.s5)   # slice 5: the Machine's flights
 	if p.has("s6"):
 		S6.tick(w, p.s6)
 	if String(p.cave_in) != "armed":
