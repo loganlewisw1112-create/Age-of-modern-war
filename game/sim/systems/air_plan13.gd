@@ -239,8 +239,12 @@ const QUIET := {"began": [], "ended": [], "opened": false, "shut": false}   # no
 
 
 ## Moves the lane on to tick `now`. {began: [ids], ended: [ids], opened, shut}. `broken`: segments nothing may enter now.
+static func quiet(lane: Dictionary, broken: Dictionary) -> bool:
+	return lane.rows.is_empty() and (lane.iris.is_empty() or lane.iris.pos == 0 and lane.iris.mode != "open") and lane.broken == broken
+
+
 static func tick(lane: Dictionary, now: int, broken: Dictionary) -> Dictionary:
-	if lane.rows.is_empty() and (lane.iris.is_empty() or lane.iris.pos == 0 and lane.iris.mode != "open") and lane.broken == broken:
+	if quiet(lane, broken):
 		return QUIET
 	var out := {"began": [], "ended": [], "opened": false, "shut": false}
 	if lane.broken != broken:
@@ -311,13 +315,19 @@ static func _iris(lane: Dictionary, now: int, out: Dictionary) -> void:
 		return
 	var step := 2 if iris.slow else 1
 	var want: bool = iris.mode == "open"
+	var soon: int = (iris.full - iris.pos) * step + C5.ticks("iris_lead")
+	if iris.pos == iris.full:
+		soon = maxi(soon, C5.ticks("iris_hold"))
 	for id in lane.rows:
+		if want:
+			break
 		var row: Dictionary = lane.rows[id]
-		if want or row.start < 0 or row.state == "past":
+		if row.start < 0 or row.state == "past":
 			continue
 		for c in row.claims:
-			if c[0] == PORTAL and c[2] > now and (c[1] - now <= (iris.full - iris.pos) * step + C5.ticks("iris_lead") or iris.pos == iris.full and c[1] - now <= C5.ticks("iris_hold")):
+			if c[0] == PORTAL and c[2] > now and c[1] - now <= soon:
 				want = true
+				break
 	if iris.slow and now % 2 == 1:
 		return
 	if want and iris.pos < iris.full:
