@@ -1068,7 +1068,7 @@ func _hurt13(ii: int, dname: String, fi: int, row: int, share: float, use_hd: bo
 			_push(layer, ky, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, mod)
 
 
-const AIR13_PAGE := 1 << 16   # G13 slice 5: air_surface13.gd PAGE
+const AIR13_PAGE := 1 << 28   # G13 slice 5: air_surface13.gd PAGE, far above BatchArt.Cut13.PAGE
 
 
 func _push(layer: int, y: float, page: int, src: Rect2, dst: Vector2, dsz: Vector2, mod: Color) -> void:

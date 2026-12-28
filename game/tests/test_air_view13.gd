@@ -425,6 +425,9 @@ func test_a_portal_is_picked_on_its_ground_and_nowhere_above() -> void:
 
 func test_off_without_the_air_wing() -> void:
 	check_eq(preload("res://presentation/view/entity_layer.gd").AIR13_PAGE, Surface.PAGE, "the entity layer knows this node's pictures")
+	const Cut13 := preload("res://presentation/art/cut13.gd")
+	check(Surface.PAGE >= Cut13.PAGE + 100000 * Cut13.COLS, "the pages of the Anvil and Juggernaut sheets are not taken for pictures of this node")
+	check(Surface.PAGE < 1 << 31, "a page number fits the packed list")
 	var w := _world()
 	var mv = MatchViewScript.new()
 	mv.world = w
