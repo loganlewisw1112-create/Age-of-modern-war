@@ -532,7 +532,7 @@ static func _load_error(w: SimWorld, fid: int, from: int, to: int, L: Dictionary
 			return why
 		L.sizes.append([int(id), C9.millimetres(Content13.CARRY_MEASURED[String(unit.def)])])
 		bays += _rail().bays_of(unit)
-	if bays > 0 and _bay_floor(w, to, bays, -1).is_empty():
+	if bays > 0 and not _bays_free(w, to, L.vehicles.map(func(id): return Floor11.find_unit(entrance, int(id))), bays, -1):
 		return "%s has no free bay for that." % _name(w, to)
 	var here := U.bunked_infantry(entrance)
 	for id in L.squads:
@@ -562,7 +562,13 @@ static func vehicle_error(w: SimWorld, entrance: Dictionary, unit: Dictionary) -
 	return "" if its.is_empty() else "It already waits for %s." % its.name
 
 
-## The floor whose bays wait for the vehicles of one train: all on one, so that one booking (train.reserve) holds them. {} = none has room.
+## These vehicles find bays in `bunker`: through the hall each on a floor of its own, else all on one floor.
+static func _bays_free(w: SimWorld, bunker: int, units: Array, bays: int, train: int) -> bool:
+	var T: Dictionary = _mag().terminal(w, bunker)
+	return _mag().Yard13.room_for(w, T, units, train) if bool(T.get("hall", false)) else not _bay_floor(w, bunker, bays, train).is_empty()
+
+
+## The floor whose bays wait for the vehicles of one train: all on one, so that one booking (train.reserve) holds them. {} = none has room: with the hall on nothing is booked then.
 static func _bay_floor(w: SimWorld, bunker: int, bays: int, train: int, unit := {}) -> Dictionary:
 	return SimWorld.Network13.Trips13._pick_bay(w.entities[bunker], -1, bays, true, train, unit)
 
@@ -732,11 +738,13 @@ static func _to_join(w: SimWorld, from: int, to: int, unit: Dictionary) -> Dicti
 			continue
 		var sizes: Array = []
 		var bays: int = _rail().bays_of(unit)
+		var units: Array = []
 		for other in (t.job.ids as Array).map(func(i): return Floor11.find_unit(w.entities[from], int(i))) + [unit]:
 			if not other.is_empty():
 				sizes.append([int(other.id), C9.millimetres(Content13.CARRY_MEASURED[String(other.def)])])
+				units.append(other)
 		bays += int(t.get("reserve", {}).get("bays", 0))
-		if assign(types(t), {"goods": {}, "sizes": sizes, "squad": []}).ids.is_empty() and not _bay_floor(w, to, bays, int(id)).is_empty():
+		if assign(types(t), {"goods": {}, "sizes": sizes, "squad": []}).ids.is_empty() and _bays_free(w, to, units, bays, int(id)):
 			return t
 	return {}
 
@@ -782,7 +790,7 @@ static func send(w: SimWorld, cmd: Dictionary, entrance: Dictionary, forced: boo
 		_begin(w, p)
 	else:
 		var bays: int = int(join.get("reserve", {}).get("bays", 0)) + _rail().bays_of(unit)
-		_rail().hold_bays(w, join, int(join.id), to, int(_bay_floor(w, to, bays, int(join.id)).id), bays)
+		_rail().hold_bays(w, join, int(join.id), to, int(_bay_floor(w, to, bays, int(join.id)).get("id", -1)), bays)
 		_call(w, join, entrance, unit)
 	return true
 
@@ -1395,11 +1403,8 @@ static func _in_link(w: SimWorld, train: Dictionary) -> void:
 		why = "%s is lost" % _name(w, node)
 	elif dark == "" and left <= MagPlan13.brake_way(int(m.v), 0, C9.SPEED) + int(m.v) * (C9.SWITCH_TICKS + 2) + THROAT:
 		why = _run_in(w, train, node, left)
-	if left == 0 and why == "":
-		_node(w, train, track, node, 0)
-		return
 	var end := mini(int(m.v) + int(C9.SPEED.gain), int(C9.SPEED.end))
-	if why == "" and left <= end:                                  # over the end of the link within this tick, as fast as before
+	if why == "" and left <= end:                                  # over the end of the link within this tick, as fast as before; one that stood right at the end too
 		m.v = end
 		_node(w, train, track, node, end - left)
 		return

@@ -718,6 +718,7 @@ static func add_holds(w: SimWorld, by_floor: Dictionary) -> void:
 			var hold: Dictionary = state(w)[part][id].get("reserve", {})
 			if not hold.is_empty():
 				by_floor[int(hold.floor_id)] = int(by_floor.get(int(hold.floor_id), 0)) + int(hold.bays)
+	SimWorld.Network13.Maglev13.Yard13.add_holds(w, by_floor)   # slice 9: for vehicles that drive through a hall
 
 
 ## Bays held on a floor for a train or lift (`key`: an id of its own, never a trip's).

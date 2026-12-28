@@ -333,7 +333,7 @@ static func _finish(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> voi
 	for track in ["A1", "A2"]:
 		for i in C9.CARS_MAX:
 			bays["%s:%d" % [track, i]] = {"open": true, "hold": "", "job": {}}
-	state(w).terminals[int(entrance.id)] = {"bunker": int(entrance.id), "floor_id": int(floor.id), "owner": int(entrance.owner), "hp": C9.TERMINAL_HP, "held_by": -1,
+	state(w).terminals[int(entrance.id)] = {"bunker": int(entrance.id), "floor_id": int(floor.id), "owner": int(entrance.owner), "hp": C9.TERMINAL_HP, "held_by": -1, "hall": true,
 		"berths": berths, "pool": {}, "siding": {"H1": [], "H2": []}, "tables": {"T1": {"st": "idle", "t": 0, "car": {}}, "T2": {"st": "idle", "t": 0, "car": {}}},
 		"bays": bays, "lanes": {}, "actors": {}, "lift": {"at": 0, "t": 0, "load": -1, "on": true}, "mods": {}, "heavy": {}, "jobs": [],
 		"sub": {"hp": C9.SUB_HP, "trip_until": 0, "on": true}}
@@ -372,6 +372,7 @@ static func lose_terminal(w: SimWorld, bunker: int, by: int, reason: String) -> 
 ## Vehicles, squads and cars in the hall die with it; goods in parked cars leave the ledger. The record goes first: nobody counts them twice.
 static func _lose_contents(w: SimWorld, T: Dictionary, entrance: Dictionary, by: int) -> void:
 	state(w).terminals.erase(int(T.bunker))
+	Yard13.forget(w, T)
 	for id in w.sys_state.rail13.trains:   # one that calls it home looks for another
 		var train: Dictionary = w.sys_state.rail13.trains[id]
 		if is_maglev(train) and int(train.home) == int(T.bunker):

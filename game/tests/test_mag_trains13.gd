@@ -147,6 +147,9 @@ func _check_books(w: SimWorld) -> void:
 		for id in trains:
 			for u in Trains13.vehicles_of(trains[id]):
 				seen[int(u.id)] = int(seen.get(int(u.id), 0)) + 1
+		for id in w.sys_state.maglev13.terminals:                  # driving or walking through a hall
+			for u in Maglev13.units_in(w.sys_state.maglev13.terminals[id]):
+				seen[int(u.id)] = int(seen.get(int(u.id), 0)) + 1
 		for id in keep:
 			if int(seen.get(int(id), 0)) != 1:
 				first_error = "tick %d: unit %d is there %d times" % [w.tick, int(id), int(seen.get(int(id), 0))]
@@ -171,6 +174,17 @@ func _until(w: SimWorld, what: String, n: int, done: Callable) -> Array:
 
 func _idle_at(t: Dictionary, e: Dictionary) -> Callable:
 	return func(): return String(t.state) == "idle" and int(t.at) == int(e.id) and Mag._docked(t)
+
+
+## All of them are through the hall: the vehicles on a floor with bays and out of the lift, the soldiers at rest.
+func _through(w: SimWorld, e: Dictionary, units: Array) -> Callable:
+	return func(): return units.all(func(id):
+		var unit := Floor11.find_unit(e, int(id))
+		if unit.is_empty():
+			return false
+		if not Floor11.is_vehicle(e, unit):
+			return true
+		return not Floor11.in_cabin(e, int(id)) and int(Floor11.floor_of(e, unit).get("id", -1)) != int(_T(w, e).floor_id) and String(unit.get("uorder", {}).get("phase", "")) != "lift")
 
 
 # ---------------------------------------------------------------- making one up
@@ -273,6 +287,62 @@ func test_goods_go_there_and_the_train_comes_home() -> void:
 	_books_ok()
 
 
+## One that changes tracks has given its old track back already and may still stand on it: nobody runs in before it is gone.
+func test_a_track_given_back_is_not_clear_while_a_train_stands_on_it() -> void:
+	var f := _row([12])
+	var w: SimWorld = f[0]
+	var one := _mtrain(w, f[1][0], SUPPLY)
+	var two := _mtrain(w, f[1][0], SUPPLY)
+	var bunker := int(f[1][0].id)
+	_T(w, f[1][0]).berths[one.berth] = -1
+	check_eq([Mag._clear_berth(w, two, bunker, one.berth), Mag._clear_berth(w, one, bunker, one.berth)], [false, true], "not for the other, for itself it is")
+	one.berth = "BY"
+	check(Mag._clear_berth(w, two, bunker, "A1") or Mag._clear_berth(w, two, bunker, "A2"), "gone: it is clear")
+
+
+## Whatever a link measures: _check_books sees every jump at its ends, in the throat and where a train goes through.
+func test_no_jump_at_the_ends_of_links_of_any_length() -> void:
+	for lengths in [[7, 9, 10], [11, 13, 8], [17, 21, 6]]:
+		var f := _row(lengths)
+		var w: SimWorld = f[0]
+		_fill(w, f[1][0], "ore", 100)
+		var t := _mtrain(w, f[1][0], SUPPLY)
+		_ok(w, _send(f[1][0], f[1][3], {"goods": {"ore": 100}}), "through all of %s" % str(lengths))
+		_until(w, "home again", 3000, _idle_at(t, f[1][0]))
+		check_eq(_stock(w, f[1][3]), 100, "it was there")
+		_books_ok()
+
+
+## It crept to the very end of the link and may run in now: it goes on in the same tick, at the speed it shows.
+func test_one_that_stands_at_the_end_of_the_link_runs_in_at_once() -> void:
+	var f := _row([14])
+	var w: SimWorld = f[0]
+	_fill(w, f[1][0], "ore", 100)
+	var t := _mtrain(w, f[1][0], SUPPLY)
+	_ok(w, _send(f[1][0], f[1][1], {"goods": {"ore": 100}}), "send")
+	var to := func(): return absi((14000 if int(t.dir) > 0 else 0) - int(t.pos))
+	_until(w, "just before the end, its switches thrown", 1500, func(): return int(t.lk) >= 0 and String(t.leg) == "dest" and to.call() < 700)
+	t.pos = 14000 if int(t.dir) > 0 else 0
+	t.mag.v = 11
+	Mag._in_link(w, t)
+	check_eq([t.mag.phase, Mag.THROAT - int(t.mag.way)], ["in", int(t.mag.v)], "in the throat, as far as it is fast")
+	check(int(t.mag.v) >= 11, "%d milli-tiles a tick" % int(t.mag.v))
+
+
+## What is sent is what lies there; and the last ore of a side, all of it on the train, finds its place in Storage: it is not counted as still on its way.
+func test_the_last_ore_of_a_side_arrives_in_storage() -> void:
+	var f := _row([12])
+	var w: SimWorld = f[0]
+	_fill(w, f[1][0], "ore", 100)
+	w.factions[0].stock.ore = 100
+	var t := _mtrain(w, f[1][0], SUPPLY)
+	_ok(w, _send(f[1][0], f[1][1], {"goods": {"ore": 900}}), "send more than there is")
+	check_eq(t.job.goods, {"ore": 100}, "only what lies there is on the list")
+	_until(w, "home again", 2500, _idle_at(t, f[1][0]))
+	check_eq([_stock(w, f[1][0]), _stock(w, f[1][1]), int(w.factions[0].stock.ore)], [0, 100, 100], "all of it is stored there")
+	_books_ok()
+
+
 func test_it_speeds_up_brakes_and_stops_in_its_berth() -> void:
 	var f := _row([90])
 	var w: SimWorld = f[0]
@@ -314,13 +384,15 @@ func test_vehicles_and_soldiers_ride_and_get_off() -> void:
 		return
 	check_eq(int(ifv.get(Trains13.BOARD_KEY, -1)), int(t.id), "it waits for its train")
 	var evs := _until(w, "home again", 2500, _idle_at(t, a))
+	_until(w, "the IFV and the soldiers are through the other hall", 1500, _through(w, b, [int(ifv.id)] + men))
 	check_eq(_on_floor(b, int(ifv.id)) >= 0, true, "the IFV stands in the other bunker")
 	check(men.all(func(id): return _soldiers(b).has(id)), "so do the soldiers")
+	check_eq([_T(w, a).actors, _T(w, b).actors], [{}, {}], "nobody is left in the halls")
 	check(not Floor11.find_unit(b, int(ifv.id)).has(Trains13.BOARD_KEY), "no mark is left on it")
 	check_eq(evs.filter(func(e): return e.type == "Mag13BayDone").size(), 4, "two bays at each end")
 	check_eq(int(t.mag.prio), MagPlan13.RANKS.size() - 1, "its rank is gone")
 	_ok(w, {"type": "network13_send_vehicle", "issuer": 0, "building_id": int(b.id), "vehicle_id": int(ifv.id), "to_bunker": int(a.id), "by": "maglev"}, "and back by the vehicle's own order")
-	_until(w, "back", 3000, func(): return _on_floor(a, int(ifv.id)) >= 0)
+	_until(w, "back", 3000, _through(w, a, [int(ifv.id)]))
 	_books_ok()
 
 
@@ -335,6 +407,7 @@ func test_a_train_from_elsewhere_fetches_the_load() -> void:
 	if not _ok(w, _send(f[1][2], f[1][1], {"vehicles": [int(ifv.id)], "goods": {"ore": 100}}), "send from the far end"):
 		return
 	_until(w, "home again", 4000, _idle_at(t, f[1][0]))
+	_until(w, "it is through the hall", 1500, _through(w, f[1][1], [int(ifv.id)]))
 	check_eq([_on_floor(f[1][1], int(ifv.id)) >= 0, _stock(w, f[1][1])], [true, 100], "both were fetched and brought")
 	_books_ok()
 
@@ -357,6 +430,7 @@ func test_one_vehicle_by_the_quickest_way() -> void:
 	_ok(w, cmd.call(two, "maglev"), "a second one joins the same train")
 	check_eq([t.job.ids, int(two.get(Trains13.BOARD_KEY, -1))], [[int(one.id), int(two.id)], int(t.id)], "one trip for both")
 	_until(w, "both there, the train home", 2500, _idle_at(t, a))
+	_until(w, "both are through the hall", 1500, _through(w, b, keep))
 	check_eq([_on_floor(b, int(one.id)) >= 0, _on_floor(b, int(two.id)) >= 0], [true, true], "both are there")
 	# without a way named the train is taken only when it is sooner than the road
 	var short := _row([6])
@@ -418,6 +492,10 @@ func test_the_other_side_is_refused_and_sees_nothing() -> void:
 	for cell in Construction.ring_cells(hq.cell, int(hq.size), 6):
 		if w.buildings_of(1, Understrike.ENTRANCE).is_empty() and Construction.placement_error(w, 1, Understrike.ENTRANCE, cell).is_empty():
 			_bunker(w, cell, 1)
+	_fill(w, f[1][0], "ore", 50)
+	var theirs: Dictionary = w.buildings_of(1, Understrike.ENTRANCE)[0]
+	_terminal(w, theirs)
+	_refused(w, _send(f[1][0], theirs, {"goods": {"ore": 5}}), "Choose another bunker of yours as the destination.", "to a terminal of the other side")
 	for act in ["hold", "go", "recall", "home", "scrap"]:
 		_refused(w, _act(t, act, {"issuer": 1, "to": int(f[1][1].id)}), YOURS, act)
 		_refused(w, _act({"id": 424242}, act, {"issuer": 1, "to": int(f[1][1].id)}), YOURS, act + " to a train that is not")
@@ -443,7 +521,7 @@ func test_cars_are_changed_for_the_load() -> void:
 	_ok(w, _send(a, f[1][1], {"vehicles": [int(ifv.id)]}), "the terminal has a carrier car")
 	check_eq([t.cars.map(func(c): return c.type), _T(w, a).pool, int(t.hp)], [["mag_nose", "mag_vehicle"], {"mag_supply": 1, "mag_troop": 1}, 1500], "changed, the others stay here")
 	_until(w, "home again", 3000, _idle_at(t, a))
-	check(_on_floor(f[1][1], int(ifv.id)) >= 0, "brought")
+	_until(w, "brought", 1500, _through(w, f[1][1], keep))
 	_fill(w, a, "fuel", 100)
 	var was := int(w.factions[0].credits)
 	_ok(w, _send(a, f[1][1], {"goods": {"fuel": 100}}, {"cars": ["mag_fuel", "mag_supply"]}), "own choice of cars")
@@ -637,10 +715,12 @@ func test_recall_before_and_after_loading() -> void:
 			_run(w, 30)
 		elif when == "loaded":
 			Rail13.cut_track(w, f[2][0], [3], "test")
-			_until(w, "loaded", 400, func(): return String(t.leg) == "dest")
+			_until(w, "loaded", 1500, func(): return String(t.leg) == "dest")
+			check(not Mag._empty(t), "with the vehicle aboard")
 			_relay(w, f[2][0])
 		_ok(w, _act(t, "recall"), "recall while %s" % when)
 		_until(w, "idle", 900, _idle_at(t, a))
+		_until(w, "the vehicle is out of the hall", 1500, _through(w, a, keep))
 		check_eq([_stock(w, a), _on_floor(a, int(ifv.id)) >= 0, ifv.has(Trains13.BOARD_KEY), t.job, Mag._empty(t)], [200, true, false, {}, true], "%s: all is back in its place" % when)
 		check_eq(_T(w, a).bays.values().all(func(bay): return bay.job.is_empty()), true, "no bay works on")
 		check(t.get("reserve", {}).is_empty(), "nothing is kept for it")
@@ -684,6 +764,7 @@ func test_the_player_takes_a_waiting_vehicle_away() -> void:
 	_run(w, 30)
 	check_eq(int(t.reserve.bays) < both, true, "one bay less is kept for them (%d)" % both)
 	_until(w, "home again", 3000, _idle_at(t, f[1][0]))
+	_until(w, "the other is through the hall", 1500, _through(w, f[1][2], [int(other.id)]))
 	check_eq([_on_floor(f[1][1], int(ifv.id)) >= 0, _on_floor(f[1][2], int(other.id)) >= 0], [true, true], "one stayed, one went")
 	_ok(w, _send(f[1][1], f[1][2], {"vehicles": [int(ifv.id)]}), "again")
 	_run(w, 40)
@@ -705,7 +786,7 @@ func test_a_cut_line_turns_it_back() -> void:
 	Rail13.cut_track(w, f[2][0], [30 if int(t.dir) > 0 else 10], "test")
 	var evs := _until(w, "back where it came from", 900, func(): return int(t.at) == int(a.id))
 	check_eq(_count(evs, "Mag13Rerouted"), 1, "it turned once")
-	check(evs.any(func(e): return e.type == "Mag13Held" and String(e.reason).begins_with("Turning back")), "and said so")
+	check(evs.any(func(e): return e.type == "Mag13Held" and String(e.reason) == "Turning back: the track is cut ahead."), "and said so")
 	_run(w, 100)
 	check_eq([t.state, t.leg, int(track.lock), Trains13.goods_of(t)], ["wait", "dest", -1, {"ore": 200}], "it waits with its load: %s" % t.reason)
 	_relay(w, f[2][0])
@@ -782,9 +863,11 @@ func test_a_lost_goal_sends_the_load_home() -> void:
 	keep = [int(ifv.id)]
 	var t := _mtrain(w, a, ["mag_supply", "mag_vehicle"])
 	_ok(w, _send(a, b, {"goods": {"ore": 100}, "vehicles": [int(ifv.id)]}), "send")
-	_until(w, "in the tunnel", 900, func(): return int(t.lk) >= 0 and int(t.mag.v) > 500)
+	_until(w, "in the tunnel", 2000, func(): return int(t.lk) >= 0 and int(t.mag.v) > 500)
+	check_eq(Trains13.vehicles_of(t).size(), 1, "with the vehicle")
 	Maglev13.floor_of(w, _T(w, b)).erase("room")
 	_until(w, "back and unloaded", 2000, _idle_at(t, a))
+	_until(w, "the vehicle is through the hall", 1500, _through(w, a, keep))
 	check_eq([_stock(w, a), _on_floor(a, int(ifv.id)) >= 0], [100, true], "everything is back")
 	check((w.sys_state.network13.get("shipments", {}) as Dictionary).is_empty(), "the shipment is closed")
 	_books_ok()
@@ -822,7 +905,7 @@ func test_a_train_is_shot_to_pieces() -> void:
 		var t := _mtrain(w, f[1][0], ["mag_vehicle", "mag_supply"])
 		if state != "idle":
 			_ok(w, _send(f[1][0], f[1][1], {"vehicles": [int(ifv.id)], "goods": {"ore": 100}}), state)
-			_until(w, state, 900, func(): return String(t.state) == state and (state != "run" or int(t.lk) >= 0 and int(t.mag.v) > 300))
+			_until(w, state, 2500, func(): return String(t.state) == state and (state != "run" or int(t.lk) >= 0 and int(t.mag.v) > 300))
 		Trains13.damage(w, int(t.id), 200, -1)
 		check_eq(int(t.hp), 1700, "no armour")
 		_run(w, 3)
@@ -855,9 +938,12 @@ func test_a_shut_bay_makes_it_wait() -> void:
 	_books_ok()
 
 
+## A terminal whose hall does not move units itself: straight between floor and car.
 func test_vehicles_wait_aboard_for_a_free_bay() -> void:
 	var f := _row([12])
 	var w: SimWorld = f[0]
+	for e in f[1]:
+		_T(w, e).hall = false
 	var b: Dictionary = f[1][1]
 	var ifv := _park(w, f[1][0], "ifv", 0)
 	keep = [int(ifv.id)]
@@ -875,6 +961,33 @@ func test_vehicles_wait_aboard_for_a_free_bay() -> void:
 	for floor in b.understrike_floors:
 		floor.erase("raid")
 	_until(w, "it gets off", 400, func(): return _on_floor(b, int(ifv.id)) >= 0)
+
+
+## With the hall it gets off, waits there and says for what; the train is free meanwhile.
+func test_vehicles_wait_in_the_hall_for_a_free_bay() -> void:
+	var f := _row([12])
+	var w: SimWorld = f[0]
+	var b: Dictionary = f[1][1]
+	var ifv := _park(w, f[1][0], "ifv", 0)
+	keep = [int(ifv.id)]
+	var t := _mtrain(w, f[1][0], CARRIER)
+	for i in Floor11.arrival_free(b.understrike_floors[0]):    # the floor of the portals stays in order: the line hangs on it
+		_park(w, b, "a_recon_car", 0)
+	_T(w, b).lift.on = false
+	_ok(w, _send(f[1][0], b, {"vehicles": [int(ifv.id)]}), "send")
+	_until(w, "there", 2000, func(): return String(t.state) == "unloading")
+	var floors: Array = b.understrike_floors.slice(1).filter(func(floor): return int(floor.id) != int(_T(w, b).floor_id))
+	for floor in floors:
+		floor.repair_ticks = 100000
+	_until(w, "it is off the train", 400, func(): return Mag._empty(t) and String(t.leg) == "home")
+	_run(w, 400)
+	check_eq(_T(w, b).actors.values().map(func(x): return [int(x.unit.id), x.wait]), [[int(ifv.id), "%s has no free vehicle bay: it waits for the terminal lift." % Rail13.name_of(w, int(b.id))]], "it waits in the hall and says why")
+	_until(w, "the train is home without it", 2500, _idle_at(t, f[1][0]))
+	for floor in floors:
+		floor.repair_ticks = 0
+	_until(w, "a bay is free: it goes there", 1500, _through(w, b, keep))
+	check_eq([_T(w, b).actors, _on_floor(b, int(ifv.id)) >= 0], [{}, true], "it stands in its bay")
+	_books_ok()
 
 
 # ---------------------------------------------------------------- saves
@@ -960,7 +1073,7 @@ func test_random_orders_without_a_jam_that_lasts() -> void:
 			_mtrain(w, e, ["mag_supply", "mag_troop"])
 		var taken := {}
 		var why := {}
-		for i in 220:
+		for i in 260:                                              # with the hall a load takes longer
 			var a: Dictionary = bs[rng.randi() % 4]
 			var b: Dictionary = bs[rng.randi() % 4]
 			var trains := Mag.ids(w)

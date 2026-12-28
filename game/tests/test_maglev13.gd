@@ -411,7 +411,7 @@ func test_the_hall_is_counted_once_and_lost_once() -> void:
 		tank.erase("ufp")
 		tank.erase("ufloor")
 		tank.erase("uorder")
-		T.actors[7] = {"id": 7, "kind": "vehicle", "unit": tank}
+		T.actors[7] = {"id": 7, "kind": "vehicle", "unit": tank, "at_bay": "A1:0", "way": [], "i": 0, "goal": "", "wait": "", "since": w.tick}   # as MagTrains13 lets one off
 		var pop := {0: 0}
 		Network13.add_transit_population(w, pop)
 		check_eq(int(pop[0]), int(Content.unit("ifv").pop), "it counts for its side")
