@@ -16,6 +16,7 @@ const C5 = preload("res://sim/systems/content13_s5.gd")
 const AirTube13 = preload("res://sim/systems/air_tube13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 
+const Bank13 = preload("res://sim/systems/air_bank13.gd")
 const KEY := "air_stores13"
 
 
@@ -67,6 +68,7 @@ static func _fit(B: Dictionary, deep: int, there: Dictionary) -> void:
 		B.shelf = 0   # lost with the floor
 		B.pool.erase("deep")
 	B.deep = deep
+	Bank13.fit(B)
 	for id in there:
 		var own: bool = there[id] == "air_basilisk"
 		if not B.racks.has(id) and (own or deep >= 0):
@@ -159,6 +161,7 @@ static func tick(w: SimWorld) -> void:
 			continue
 		if look:
 			_intake(w, B, entrance)
+			Bank13.tick(w, B, entrance)
 		for name in _wing()._ids(B.lifts):
 			var lift: Dictionary = B.lifts[name]
 			if look and int(lift.hp) < rule("hp"):
@@ -339,6 +342,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if int(B.owner) != int(cmd.issuer):
 		return "This floor was built by another side: it does not work for you."
 	match String(cmd.type):
+		"air_fuel", "air_bank":
+			return Bank13.order_error(B, cmd)
 		"air_lift":
 			if typeof(cmd.get("lift")) != TYPE_STRING or not B.lifts.has(cmd.lift) or typeof(cmd.get("on")) != TYPE_BOOL:
 				return AirTube13.NOT_VALID
@@ -361,6 +366,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		return
 	var B := of(w, int(cmd.building_id))
 	match String(cmd.type):
+		"air_fuel", "air_bank":
+			Bank13.apply(B, cmd)
 		"air_lift":
 			B.lifts[cmd.lift].on = bool(cmd.on)
 		"air_first":
@@ -374,6 +381,9 @@ static func fill_now(w: SimWorld, bunker: int) -> void:
 	_sync(w)
 	var B := of(w, bunker)
 	B.shelf = int(B.want) if int(B.deep) >= 0 else 0
+	if B.has("bank"):
+		B.bank.e = Bank13.rule("full")
+		B.fuel = int(B.fuel_want)
 	for id in _wing()._ids(B.racks):
 		var rack: Dictionary = B.racks[id]
 		var pool := "basilisk" if rack.type == "air_basilisk" else "deep"
@@ -395,7 +405,7 @@ static func page(w: SimWorld, building: int, fid: int) -> Dictionary:
 	var racks: Array = []
 	for id in _wing()._ids(B.racks):
 		racks.append({"floor_id": id, "type": B.racks[id].type, "ammo": int(B.racks[id].ammo), "cap": int(C5.stores("racks")[B.racks[id].type]), "spent": spent(B.racks[id]), "wait": wait_reason(w, B, id)})
-	return {"deep": int(B.deep), "shelf": int(B.shelf), "want": int(B.want), "shelf_cap": rule("shelf"), "first": int(B.first), "lifts": lifts, "racks": racks, "pool": (B.pool as Dictionary).duplicate(), "why": String(B.why)}
+	return {"deep": int(B.deep), "shelf": int(B.shelf), "want": int(B.want), "shelf_cap": rule("shelf"), "first": int(B.first), "lifts": lifts, "racks": racks, "pool": (B.pool as Dictionary).duplicate(), "why": String(B.why)}.merged(Bank13.page(B))
 
 
 ## All ammo of a bunker's stores, wherever it is on its way (tests, check).
@@ -421,6 +431,7 @@ static func check(w: SimWorld) -> Array[String]:
 		var B := of(w, id)
 		if frames_in(B) > rule("frames_deep") + rule("frames_basilisk"):
 			errors.append("stores of bunker %d: more frames than were made" % id)
+		errors.append_array(Bank13.check(B))
 		if int(B.shelf) < 0 or B.pool.values().any(func(n): return int(n) < 0):
 			errors.append("stores of bunker %d: less than nothing on a shelf" % id)
 		for f in B.racks:

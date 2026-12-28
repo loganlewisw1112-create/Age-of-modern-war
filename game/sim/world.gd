@@ -246,7 +246,8 @@ const COMMANDS := {
 	"air_setup": Network13.AirWing13, "air_load": Network13.AirWing13, "air_unload": Network13.AirWing13, "air_fire": Network13.AirWing13,
 	"air_ramp": Network13.AirWing13.Basilisk13, "air_scramble": Network13.AirWing13.Basilisk13, "air_rule": Network13.AirWing13.Basilisk13,   # AIR-05
 	"air_drone_build": Network13.AirWing13.Furies13, "air_drone_keep": Network13.AirWing13.Furies13, "air_drone_launch": Network13.AirWing13.Furies13, "air_drone_cancel": Network13.AirWing13.Furies13,   # AIR-07
-	"air_drone_home": Network13.AirWing13.Furies13, "air_drone_auto": Network13.AirWing13.Furies13, "air_drone_nose": Network13.AirWing13.Furies13,
+	"air_drone_home": Network13.AirWing13.Furies13, "air_drone_auto": Network13.AirWing13.Furies13, "air_drone_nose": Network13.AirWing13.Furies13, "air_drone_mix": Network13.AirWing13.Furies13,
+	"air_fuel": Network13.AirWing13.Stores13, "air_bank": Network13.AirWing13.Stores13, "air_blood": Network13.AirWing13.Hospital13, "air_quarantine": Network13.AirWing13.Hospital13,   # answers 7, 13
 	"air_lift": Network13.AirWing13.Stores13, "air_first": Network13.AirWing13.Stores13, "air_shelf": Network13.AirWing13.Stores13,   # AIR-11
 	"air_medlift": Network13.AirWing13.Hospital13, "air_medstock": Network13.AirWing13.Hospital13, "air_mass": Network13.AirWing13.Hospital13,   # AIR-12
 	"assist_build": Construction,

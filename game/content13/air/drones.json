@@ -8,9 +8,9 @@
   "halo": {"name": "Halo", "unit": "a_ua05c_halo", "noses": ["charge", "jammer"], "cost": {"credits": 120, "ore": 10}, "ammo": 2, "canister": 5, "life": 1200, "speed": 11.0, "dive": 1.2, "turn": 240, "body": "hover", "drops": 1, "drop_gap": 1,
    "_anchor": "no folding, so the fastest reload (owner); speed: helicopters fly 5 to 7, the FPV 14"}
  },
- "magazine": {"salvo": 6, "cool": 160, "_anchor": "medium pause (owner): 8 s of gas recharge, then six canisters at half a second each (a Halo a quarter)"},
- "store": {"places": 1000, "feed_gap": 10, "service": 10, "collar_percent": 60},
- "lines": {"cells": 2, "batch": 6, "ticks": 240, "queue": 10, "_anchor": "batches of six (owner); six Harpies in 12 s, a Rifleman takes 6 s"},
+ "magazine": {"salvo": 6, "chain": 48, "cool": 160, "_anchor": "medium pause (owner): 8 s of gas recharge and nothing else; about 48 canisters on the chain (owner), hung on it one by one, half a second each (a Halo a quarter)"},
+ "store": {"places": 1000, "feed_gap": 10, "service": 10, "collar_percent": 60, "broken_percent": 50, "strip": 120, "_bench": "PROVISIONAL: below half its hp a drone goes to the strip-down bench, two make one in 6 s (half a batch)"},
+ "lines": {"cells": 2, "batch": 6, "ticks": 240, "queue": 10, "retool": 60, "_retool": "PROVISIONAL: a quarter of a batch to change a cell over", "_anchor": "batches of six (owner); six Harpies in 12 s, a Rifleman takes 6 s"},
  "swarm": {"most": 60, "ground_range": 16, "air_range": 22, "per_ground": 2, "per_air": 2, "area": 8, "scan": 20, "think": 4, "idle": 100,
   "_most": "one floor puts six up every 13.5 to 17 s and a drone stays up 60 to 90 s, so about 36 is what a floor keeps in the air by itself; 60 is the ceiling the tick cost was measured at",
   "_anchor": "ranges: ready_range 30, the bunker sees 9"},

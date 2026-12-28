@@ -291,7 +291,7 @@ static func power(w: SimWorld, bunker: int) -> bool:
 		known = {"tick": w.tick}
 		w.cache["air13_power"] = known
 	if not known.has(bunker):
-		known[bunker] = U.bunker_has_power(w, w.entities[bunker])
+		known[bunker] = U.bunker_has_power(w, w.entities[bunker]) or Stores13.Bank13.carries(w, bunker)
 	return known[bunker]
 
 

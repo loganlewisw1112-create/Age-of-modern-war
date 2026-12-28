@@ -15,6 +15,7 @@ extends RefCounted
 const U = preload("res://sim/systems/understrike11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const C5 = preload("res://sim/systems/content13_s5.gd")
+const Bank13 = preload("res://sim/systems/air_bank13.gd")
 const Plan = preload("res://sim/systems/air_plan13.gd")
 const AirTube13 = preload("res://sim/systems/air_tube13.gd")
 const Movement = preload("res://sim/systems/movement.gd")
@@ -265,12 +266,20 @@ static func launch_deck(w: SimWorld, f: Dictionary) -> void:
 		group = group.filter(func(c): return String(c.way) != "pad")
 	var index := floor_index(w, group[0])
 	var got: Dictionary
+	var surge: int = 0 if by_pad else Bank13.rule("catapult" if T.has("catapult") else "launch") * group.size()   # the pad lift needs none
+	why = "" if surge == 0 else Bank13.surge_error(w, int(f.bunker), surge)
+	if why != "":
+		for c in group:
+			c.why = why
+		return
 	if by_pad:
 		got = AirTube13.book(w, int(f.owner), int(f.bunker), "pad", Plan.pad_move(index), {"who": int(group[0].id), "floor": index, "up": true})
 	else:
 		var rel := Basilisk13.launch_rel(index) if T.has("catapult") else Plan.launch_n(index, group.size(), int(T.get("deck", -1)), int(T.get("climb", -1)))
 		got = AirTube13.book(w, int(f.owner), int(f.bunker), "launch", rel,
 			{"who": int(group[0].id), "floor": index, "lane": String(T.lane)})
+	if surge > 0 and int(got.id) >= 0:
+		Bank13.pay(w, int(f.bunker), surge)
 	for k in group.size():
 		var c: Dictionary = group[k]
 		c.why = String(got.error)
@@ -423,8 +432,13 @@ static func fill(w: SimWorld, c: Dictionary) -> String:
 			why = err
 	var miss_fuel := (int(T.fuel) * 1000 - int(c.fuel) + 999) / 1000
 	if bool(T.get("electric", false)):
+		if miss_fuel > 0:
+			Bank13.pay(w, int(c.bunker), Bank13.rule("top_up") * miss_fuel / int(T.fuel))
 		c.fuel = int(T.fuel) * 1000
 	elif miss_fuel > 0:
+		var piped := Bank13.draw_fuel(w, int(c.bunker), miss_fuel)
+		c.fuel = mini(int(T.fuel) * 1000, int(c.fuel) + piped * 1000)
+		miss_fuel -= piped
 		var got := mini(miss_fuel, maxi(0, w._balance(w.factions[int(c.owner)], "fuel")))
 		if w.factions[int(c.owner)].has("unlimited"):
 			got = miss_fuel
@@ -453,7 +467,9 @@ static func _tick_deck(w: SimWorld, c: Dictionary) -> void:
 			c.t = C5.wing_rule("field_retry")   # nothing to arm it with: it asks again
 	elif String(c.level) == "alert":   # engines idle on the hydrant
 		c.t = C5.wing_rule("alert_every")
-		if not bool(kind(c).get("electric", false)) and not SimWorld.Network13.Stock13.spend_at(w, w.entities[int(c.bunker)], {"fuel": C5.wing_rule("alert_fuel")}, "air_alert"):
+		if bool(kind(c).get("electric", false)):
+			Bank13.pay(w, int(c.bunker), Bank13.rule("alert"))
+		elif not SimWorld.Network13.Stock13.spend_at(w, w.entities[int(c.bunker)], {"fuel": C5.wing_rule("alert_fuel")}, "air_alert"):
 			c.level = "ready"
 
 

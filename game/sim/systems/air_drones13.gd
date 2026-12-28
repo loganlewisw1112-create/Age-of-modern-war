@@ -52,7 +52,10 @@ static func _emit(w: SimWorld, type: String, F: Dictionary, id: int, data := {})
 ## Into the reload feed.
 static func stow(w: SimWorld, F: Dictionary, id: int) -> void:
 	var R: Dictionary = _furies().state(w).flights[id]
-	F.worn[R.type] = int(F.worn[R.type]) + 1
+	_furies()._fit(F)
+	var e: Dictionary = w.entities[id]
+	var where := "broken" if float(e.hp) * 100.0 < float(e.max_hp) * float(C5.furies("store").broken_percent) else "worn"
+	F[where][R.type] = int(F[where][R.type]) + 1
 	_furies().state(w).flights.erase(id)
 	w.entities.erase(id)
 	HotState.touch(w, id)

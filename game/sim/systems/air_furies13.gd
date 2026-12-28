@@ -22,6 +22,7 @@ const Stores13 = preload("res://sim/systems/air_stores13.gd")
 const Drones13 = preload("res://sim/systems/air_drones13.gd")
 const Attack13 = preload("res://sim/systems/air_attack13.gd")
 
+const Bank13 = preload("res://sim/systems/air_bank13.gd")
 const KEY := "air_furies13"
 const TYPES := ["strix", "harpy", "halo"]
 const CELLS := "drone_cells"
@@ -83,6 +84,15 @@ static func _sync(w: SimWorld) -> void:
 	for id in _wing()._ids(floors):
 		if not there.has(id):
 			_drop(w, floors[id])
+		else:
+			_fit(floors[id])
+
+
+## The chain magazine, the lines' tools and the strip-down bench (owner's answers 15 and 17); a save from before them gets them empty. chain: of the drones in
+## `stock`, how many hang loaded on the chain.
+static func _fit(F: Dictionary) -> void:
+	if not F.has("chain"):
+		F.merge({"chain": each(0), "chain_t": 0, "recipe": each(2), "broken": each(0), "strip": 0, "strips": "", "sky": 0})
 
 
 ## The floor is lost with all in it. What flies goes to another Furies floor of its side, or flies on until its charge is used up.
@@ -147,7 +157,7 @@ static func _coming(F: Dictionary) -> int:
 
 
 static func of_type(w: SimWorld, F: Dictionary, type: String) -> int:
-	var n := int(F.stock[type]) + int(F.worn[type]) + (int(F.mag.left) if F.mag.state == "fire" and F.mag.order.get("type", "") == type else 0)
+	var n := int(F.stock[type]) + int(F.worn[type]) + rounds(F).count(type)
 	for R in state(w).flights.values():
 		n += 1 if int(R.floor) == int(F.id) and R.type == type else 0
 	return n
@@ -166,6 +176,7 @@ static func tick(w: SimWorld) -> void:
 			_put_back(w, F)
 			continue
 		F.off = _wing().off_now(w, F)
+		_fit(F)
 		_tick_feed(w, F)
 		_tick_fire(w, F)   # canisters on their way up leave whatever becomes of the floor
 		var power: bool = _wing().power(w, int(F.bunker))
@@ -173,6 +184,8 @@ static func tick(w: SimWorld) -> void:
 			continue
 		_tick_lines(w, F)
 		_tick_serve(w, F)
+		_tick_bench(w, F)
+		_tick_chain(w, F)
 		_tick_magazine(w, F)
 		if _wing().turn(w.tick + id, swarm("scan"), power):
 			_tick_guard(w, F)
@@ -185,7 +198,8 @@ static func _tick_lines(w: SimWorld, F: Dictionary) -> void:
 		if line.type == "":
 			if not (F.queue as Array).is_empty():
 				line.type = F.queue.pop_front()
-				line.t = int(L.ticks)
+				line.t = int(L.ticks) + (0 if line.get("tool", line.type) == line.type else int(L.retool))
+				line.tool = line.type   # the cell's fixtures are changed over first
 			continue
 		line.t = int(line.t) - 1
 		if int(line.t) <= 0:
@@ -194,9 +208,37 @@ static func _tick_lines(w: SimWorld, F: Dictionary) -> void:
 			_emit(w, "AirDronesBuilt", F, {"drone": line.type, "count": int(L.batch)})
 			line.type = ""
 	if w.tick % 20 < 2 and (F.queue as Array).is_empty():
+		var best := ""
+		var least := 1000
+		for type in TYPES:   # who is furthest from its number; Halos before all when enemies are in the air
+			if int(F.keep[type]) <= 0:
+				continue
+			var part := (of_type(w, F, type) + (F.lines as Array).filter(func(l): return l.type == type).size() * int(L.batch)) * 1000 / int(F.keep[type])
+			if part < 1000 and type == "halo" and int(F.sky) > 0:
+				part = -1
+			if part < least and build_error(w, F, type, 1) == "":
+				best = type
+				least = part
+		if best != "":
+			_order(w, F, best, 1)
+
+
+## Two damaged drones of a type make one whole one on the strip-down bench; the rest of them is scrap.
+static func _tick_bench(w: SimWorld, F: Dictionary) -> void:
+	if F.strips != "":
+		F.strip = int(F.strip) - 1
+		if int(F.strip) <= 0:
+			F.worn[F.strips] = int(F.worn[F.strips]) + 1
+			_emit(w, "AirDroneRebuilt", F, {"drone": String(F.strips)})
+			F.strips = ""
+		return
+	if w.tick % 20 < 2:
 		for type in TYPES:
-			if of_type(w, F, type) + (F.lines as Array).filter(func(l): return l.type == type).size() * int(L.batch) < int(F.keep[type]) and build_error(w, F, type, 1) == "":
-				_order(w, F, type, 1)
+			if int(F.broken[type]) >= 2:
+				F.broken[type] = int(F.broken[type]) - 2
+				F.lost = int(F.lost) + 1
+				F.strips = type
+				F.strip = int(C5.furies("store").strip)
 				return
 
 
@@ -245,36 +287,119 @@ static func launch_error(w: SimWorld, F: Dictionary) -> String:
 	return String(_way(w, F).why)
 
 
+## What a waiting order holds: [{type, nose, n, target_id}].
+static func _parts(o: Dictionary) -> Array:
+	return o.parts if o.has("parts") else [{"type": o.type, "nose": o.nose, "n": o.n, "target_id": o.target_id}]
+
+
+## The next canisters of an order, [type, nose, target_id] each, taken in turn from its parts, as far as the store has them.
+static func _pull(F: Dictionary, o: Dictionary, most: int) -> Array:
+	var out: Array = []
+	var left: Dictionary = F.stock.duplicate()
+	var rest := _parts(o).map(func(p): return int(p.n))
+	var more := true
+	while more and out.size() < most:
+		more = false
+		for i in rest.size():
+			var p: Dictionary = _parts(o)[i]
+			if out.size() < most and int(rest[i]) > 0 and int(left[p.type]) > 0:
+				rest[i] = int(rest[i]) - 1
+				left[p.type] = int(left[p.type]) - 1
+				out.append([String(p.type), String(p.nose), int(p.target_id)])
+				more = true
+	return out
+
+
+## The types still in the barrels, one entry for each canister.
+static func rounds(F: Dictionary) -> Array:
+	var M: Dictionary = F.mag
+	if M.state != "fire":
+		return []
+	if M.has("list"):
+		return (M.list as Array).slice(int(M.k)).map(func(x): return x[0])
+	var out: Array = []
+	out.resize(int(M.left))
+	out.fill(String(M.order.get("type", "")))
+	return out
+
+
+static func hung(F: Dictionary) -> int:
+	return TYPES.reduce(func(n, t): return n + int(F.chain[t]), 0)
+
+
+## One canister at a time goes from the store onto the chain: first what the next salvo lacks (a full chain gives another type back for it), then an even mix.
+static func _tick_chain(w: SimWorld, F: Dictionary) -> void:
+	F.chain_t = int(F.chain_t) - 1
+	if int(F.chain_t) > 0:
+		return
+	F.chain_t = 5
+	var type := _next_canister(F)
+	if type != "":
+		F.chain[type] = int(F.chain[type]) + 1
+		F.chain_t = int(T(type).canister)
+
+
+static func _next_canister(F: Dictionary) -> String:
+	var full := hung(F) >= int(C5.furies("magazine").chain)
+	for o in F.orders:
+		var list := _pull(F, o, int(C5.furies("magazine").salvo))
+		if list.is_empty():
+			continue
+		var need := each(0)
+		for x in list:
+			need[x[0]] = int(need[x[0]]) + 1
+		for type in TYPES:
+			if int(F.chain[type]) >= int(need[type]):
+				continue
+			if full:
+				var spare: Array = TYPES.filter(func(t): return int(F.chain[t]) > int(need[t]))
+				spare.sort_custom(func(a, b): return int(F.chain[a]) > int(F.chain[b]) if int(F.chain[a]) != int(F.chain[b]) else TYPES.find(a) < TYPES.find(b))
+				F.chain[spare[0]] = int(F.chain[spare[0]]) - 1
+			return type
+		break
+	if full:
+		return ""
+	var best := ""
+	for type in TYPES:
+		if int(F.stock[type]) > int(F.chain[type]) and (best == "" or int(F.chain[type]) < int(F.chain[best])):
+			best = type
+	return best
+
+
+## The pause between two salvos is the gas recharge alone (owner's answer 15): the chain is loaded all the while. ("load": a save from before.)
 static func _tick_magazine(w: SimWorld, F: Dictionary) -> void:
 	var M: Dictionary = F.mag
 	if M.state in ["cool", "load"]:
 		M.t = int(M.t) - 1
 		if int(M.t) > 0:
 			return
-		if M.state == "cool":
-			M.state = "load"
-			M.t = int(C5.furies("magazine").salvo) * int(T(String(M.order.type)).canister)
-			return
 		M.state = "ready"
 		M.order = {}
+		M.erase("list")
 		_emit(w, "AirSalvoLoaded", F)
 	if M.state != "ready" or (F.orders as Array).is_empty():
 		return
 	F.orders = (F.orders as Array).filter(func(o): return int(o.n) > 0)
 	for o in F.orders:
-		var n := mini(mini(int(o.n), int(C5.furies("magazine").salvo)), int(F.stock[o.type]))
-		n = mini(n, swarm("most") - flying(w, F))
-		if n <= 0:
+		var list := _pull(F, o, mini(int(C5.furies("magazine").salvo), swarm("most") - flying(w, F)))
+		if list.is_empty():
 			continue
 		var err := launch_error(w, F)
 		if err != "":
 			F.why = err
 			return
-		if _book(w, F, o, n):
+		if TYPES.any(func(t): return int(F.chain[t]) < list.filter(func(x): return x[0] == t).size()):
+			return   # still being hung on the chain
+		err = Bank13.surge_error(w, int(F.bunker), Bank13.rule("salvo"))
+		if err != "":
+			F.why = err
+			return
+		if _book(w, F, o, list):
 			return
 
 
-static func _book(w: SimWorld, F: Dictionary, o: Dictionary, n: int) -> bool:
+static func _book(w: SimWorld, F: Dictionary, o: Dictionary, list: Array) -> bool:
+	var n := list.size()
 	var way := _way(w, F)
 	var i := _index(w, F)
 	var rel := Plan.eject(i, n) if way.lane == AirTube13.CENTRAL else Plan.eject(-1, n)   # its own cells: only the rim is in use
@@ -284,9 +409,15 @@ static func _book(w: SimWorld, F: Dictionary, o: Dictionary, n: int) -> bool:
 		if int(got.id) >= 0:
 			AirTube13.cancel(w, int(F.bunker), int(got.id))
 		return false
+	Bank13.pay(w, int(F.bunker), Bank13.rule("salvo"))
 	o.n = int(o.n) - n
-	F.stock[o.type] = int(F.stock[o.type]) - n
-	F.mag.merge({"state": "fire", "t": 0, "order": o.duplicate(true), "left": n, "k": 0, "book": int(got.id), "lane": String(way.lane)}, true)
+	for x in list:
+		F.stock[x[0]] = int(F.stock[x[0]]) - 1
+		F.chain[x[0]] = int(F.chain[x[0]]) - 1
+		for p in o.get("parts", []):
+			if p.type == x[0]:
+				p.n = int(p.n) - 1
+	F.mag.merge({"state": "fire", "t": 0, "order": o.duplicate(true), "left": n, "k": 0, "book": int(got.id), "lane": String(way.lane), "list": list}, true)
 	_emit(w, "AirSalvoBooked", F, {"drone": o.type, "nose": o.nose, "count": n, "booking": int(got.id), "lane": String(way.lane), "start": int(got.start)})
 	return true
 
@@ -306,7 +437,8 @@ static func _tick_fire(w: SimWorld, F: Dictionary) -> void:
 		return
 	M.k = int(M.k) + 1
 	M.left = int(M.left) - 1
-	Drones13.launch(w, F, M.order, int(M.k))
+	var x: Array = M.list[int(M.k) - 1] if M.has("list") else [M.order.type, M.order.nose, M.order.target_id]
+	Drones13.launch(w, F, (M.order as Dictionary).merged({"type": x[0], "nose": x[1], "target_id": x[2]}, true), int(M.k))
 	if int(M.left) == 0:
 		_cool(F)
 
@@ -320,11 +452,19 @@ static func _put_back(w: SimWorld, F: Dictionary) -> void:
 	if M.state != "fire":
 		return
 	AirTube13.cancel(w, int(F.bunker), int(M.book))
-	F.stock[M.order.type] = int(F.stock[M.order.type]) + int(M.left)
+	_fit(F)
+	var back := rounds(F)
+	for type in back:
+		F.stock[type] = int(F.stock[type]) + 1
+		if hung(F) < int(C5.furies("magazine").chain):
+			F.chain[type] = int(F.chain[type]) + 1
 	if not bool(M.order.get("auto", false)):
 		var o: Dictionary = M.order.duplicate(true)
-		o.n = int(M.left)
+		o.n = back.size()
+		for p in o.get("parts", []):
+			p.n = back.count(p.type)
 		F.orders.push_front(o)   # the player's order stands
+	M.erase("list")
 	if int(M.k) > 0:
 		_cool(F)
 	else:
@@ -370,6 +510,7 @@ static func _tick_guard(w: SimWorld, F: Dictionary) -> void:
 	var seen := {"harpy": Drones13.scan(w, int(F.owner), at, swarm("ground_range"), "ground").size(), "halo": Drones13.scan(w, int(F.owner), at, swarm("air_range"), "sky").size()}
 	if int(seen.harpy) + int(seen.halo) > 0:
 		F.near = w.tick
+	F.sky = int(seen.halo)
 	F.orders = (F.orders as Array).filter(func(o): return not bool(o.get("auto", false)) or int(o.n) > 0 and int(seen[o.type]) > 0)
 	for type in ["halo", "harpy"]:
 		if not bool(F.auto[type]) or int(seen[type]) == 0:
@@ -377,8 +518,8 @@ static func _tick_guard(w: SimWorld, F: Dictionary) -> void:
 		var have := 0
 		for R in state(w).flights.values():
 			have += 1 if int(R.floor) == int(F.id) and R.type == type and bool(R.auto) and not R.leg in ["home", "wait"] else 0
-		if F.mag.state == "fire" and F.mag.order.type == type:
-			have += int(F.mag.left)
+		if F.mag.state == "fire" and bool(F.mag.order.get("auto", false)):
+			have += rounds(F).count(type)
 		var want := mini(int(seen[type]) * swarm("per_air" if type == "halo" else "per_ground"), swarm("most")) - have
 		var mine := (F.orders as Array).filter(func(o): return bool(o.get("auto", false)) and o.type == type)
 		want = mini(maxi(0, want), int(F.stock[type]))
@@ -395,7 +536,8 @@ static func _tick_guard(w: SimWorld, F: Dictionary) -> void:
 # ---------------------------------------------------------------- orders
 ## {type, issuer, building_id, floor_id} and: air_drone_build (drone, count: batches of six), air_drone_keep (drone, keep: how many it holds itself at), air_drone_launch (drone, nose,
 ## count, target or target_id), air_drone_cancel (order_id, or -1: every waiting salvo), air_drone_home (all that fly; or drone: that type), air_drone_auto (drone harpy | halo, on),
-## air_drone_nose (drone, nose: what it carries when it launches by itself). Drones outside are units: move and attack orders work on them as on any unit.
+## air_drone_mix (drone, count: how many of it one mixed salvo holds, six in all), air_drone_launch with drone "mix" (count: how many such salvos),
+## air_drone_nose (drone, nose: what it carries when it launches by itself, or in a mixed salvo). Drones outside are units: move and attack orders work on them as on any unit.
 static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if not _wing().on(w):
 		return AirTube13.NOT_ON
@@ -414,7 +556,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if int(F.owner) != int(cmd.issuer):
 		return "This floor was built by another side: it does not work for you."
 	var type := String(cmd.get("drone", ""))
-	if not TYPES.has(type) and not (type == "" and String(cmd.type) in ["air_drone_cancel", "air_drone_home"]):
+	if not TYPES.has(type) and not (type == "" and String(cmd.type) in ["air_drone_cancel", "air_drone_home"]) and not (type == "mix" and cmd.type == "air_drone_launch"):
 		return "Choose Strix, Harpy or Halo."
 	match String(cmd.type):
 		"air_drone_build":
@@ -422,7 +564,13 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		"air_drone_keep":
 			return "" if int(cmd.get("keep", -1)) >= 0 and int(cmd.keep) <= int(C5.furies("store").places) else "Its store holds %d drones." % int(C5.furies("store").places)
 		"air_drone_launch":
-			return salvo_error(w, F, type, cmd)
+			return mix_error(w, F, cmd) if type == "mix" else salvo_error(w, F, type, cmd)
+		"air_drone_mix":
+			var n := int(cmd.get("count", -1))
+			var now: Dictionary = F.get("recipe", each(2))
+			if n < 0 or n - int(now[type]) + TYPES.reduce(func(sum, t): return sum + int(now[t]), 0) > int(C5.furies("magazine").salvo):
+				return "A salvo is six canisters: take one of another type out first." if n > 0 else AirTube13.NOT_VALID
+			return "This order already stands." if n == int(now[type]) else ""
 		"air_drone_cancel":
 			return "" if (F.orders as Array).any(func(o): return int(cmd.get("order_id", -1)) in [-1, int(o.id)]) else "No salvo is waiting."
 		"air_drone_home":
@@ -478,12 +626,58 @@ static func salvo_error(w: SimWorld, F: Dictionary, type: String, cmd: Dictionar
 	return Attack13.point_error(w, {"target": cmd.get("target")})
 
 
+## Who of a mixed salvo cannot attack the target you click flies there and looks for one of its own.
+static func mix_error(w: SimWorld, F: Dictionary, cmd: Dictionary) -> String:
+	var n := int(cmd.get("count", 1))
+	if n < 1 or n > 8:
+		return AirTube13.NOT_VALID
+	var off: String = _wing().floor_off(w, F)
+	if off != "":
+		return off
+	if (F.orders as Array).size() >= 8:
+		return "Eight salvos are waiting already."
+	var now: Dictionary = F.get("recipe", each(2))
+	var types: Array = TYPES.filter(func(t): return int(now[t]) > 0)
+	if types.is_empty():
+		return "Choose what a mixed salvo holds first."
+	for t in types:
+		if int(F.stock[t]) < int(now[t]):
+			return "Not enough %s ready in the store for this mix." % NAMES[t]
+	if not cmd.has("target_id"):
+		return Attack13.point_error(w, {"target": cmd.get("target")})
+	var why := ""
+	for t in types:
+		var err := Drones13.target_error(w, int(F.owner), t, w.entities.get(int(cmd.target_id), {}))
+		if err == "":
+			return ""
+		why = err if why == "" else why
+	return why
+
+
+static func _mix(w: SimWorld, F: Dictionary, cmd: Dictionary) -> void:
+	var id := int(cmd.get("target_id", -1))
+	var parts: Array = []
+	var n := 0
+	for t in TYPES:
+		var k := mini(int(F.recipe[t]) * int(cmd.get("count", 1)), int(F.stock[t]))
+		if k > 0:
+			parts.append({"type": t, "nose": String(F.nose[t]), "n": k, "target_id": id if id >= 0 and Drones13.target_error(w, int(F.owner), t, w.entities[id]) == "" else -1})
+			n += k
+	F.orders.append({"id": w._new_id(), "type": parts[0].type, "nose": parts[0].nose, "n": n, "target": Vector2(w.entities[id].pos) if id >= 0 else Vector2(cmd.target), "target_id": id, "auto": false, "parts": parts})
+
+
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if validate_command(w, cmd) != "":
 		return
 	var F := floor_of(w, int(cmd.floor_id))
 	var type := String(cmd.get("drone", ""))
+	_fit(F)
+	if type == "mix":
+		_mix(w, F, cmd)
+		return
 	match String(cmd.type):
+		"air_drone_mix":
+			F.recipe[type] = int(cmd.count)
 		"air_drone_build":
 			_order(w, F, type, int(cmd.get("count", 1)))
 		"air_drone_keep":
@@ -511,6 +705,8 @@ static func stock_now(w: SimWorld, floor_id: int, type: String, n: int) -> void:
 	var F := floor_of(w, floor_id)
 	F.stock[type] = int(F.stock[type]) + n
 	F.made = int(F.made) + n
+	while _next_canister(F) == type:
+		F.chain[type] = int(F.chain[type]) + 1
 
 
 static func page(w: SimWorld, building: int, floor_id: int, fid: int) -> Dictionary:
@@ -528,6 +724,7 @@ static func page(w: SimWorld, building: int, floor_id: int, fid: int) -> Diction
 		errors[type] = build_error(w, F, type, 1)
 	return {"stock": F.stock.duplicate(), "worn": F.worn.duplicate(), "out": out, "places": int(C5.furies("store").places), "held": count(w, F), "lines": F.lines.duplicate(true), "queue": F.queue.duplicate(), "keep": F.keep.duplicate(),
 		"nose": F.nose.duplicate(), "auto": F.auto.duplicate(), "orders": F.orders.duplicate(true), "magazine": F.mag.duplicate(true), "feed": (F.feed.ids as Array).size(), "most": swarm("most"), "costs": costs, "build_errors": errors,
+		"chain": F.get("chain", each(0)).duplicate(), "chain_places": int(C5.furies("magazine").chain), "recipe": F.get("recipe", each(2)).duplicate(), "broken": F.get("broken", each(0)).duplicate(), "bench": String(F.get("strips", "")),
 		"batch": int(C5.furies("lines").batch), "off": String(F.off), "why": String(F.why) if String(F.why) != "" else launch_error(w, F)}
 
 
@@ -535,9 +732,11 @@ static func check(w: SimWorld) -> Array[String]:
 	var errors: Array[String] = []
 	for id in _wing()._ids(state(w).floors):
 		var F := floor_of(w, id)
-		var n := int(F.mag.left) if F.mag.state == "fire" else 0
+		var n := (int(F.mag.left) if F.mag.state == "fire" else 0) + (1 if F.get("strips", "") != "" else 0)
 		for type in TYPES:
-			n += int(F.stock[type]) + int(F.worn[type])
+			n += int(F.stock[type]) + int(F.worn[type]) + int(F.get("broken", {}).get(type, 0))
+			if int(F.get("chain", {}).get(type, 0)) > int(F.stock[type]) or int(F.get("chain", {}).get(type, 0)) < 0:
+				errors.append("Furies floor %d: more %s on the chain than in the store" % [id, type])
 			if int(F.stock[type]) < 0 or int(F.worn[type]) < 0:
 				errors.append("Furies floor %d: less than no %s" % [id, type])
 		n += flying(w, F)

@@ -17,6 +17,7 @@ const C5 = preload("res://sim/systems/content13_s5.gd")
 const AirTube13 = preload("res://sim/systems/air_tube13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 
+const Ward13 = preload("res://sim/systems/air_ward13.gd")
 const KEY := "air_hospital13"
 const PATH := {"red": ["theatre", "icu", "ward"], "yellow": ["ward"], "green": ["ward"]}
 const RANK := {"red": 0, "yellow": 1, "green": 2}
@@ -72,6 +73,8 @@ static func _sync(w: SimWorld) -> void:
 	for id in _wing()._ids(all):
 		if not there.has(id):
 			_drop(w, all[id], SimWorld.NEUTRAL)
+		else:
+			Ward13.fit(all[id])
 
 
 ## The floor is gone, and all who lay in it.
@@ -155,8 +158,14 @@ static func tag_of(u: Dictionary) -> String:
 ## A wounded unit's record, taken from wherever it was, gets a place in the hall (triage).
 static func admit(w: SimWorld, H: Dictionary, u: Dictionary) -> void:
 	H.pats[int(u.id)] = {"unit": u, "tag": tag_of(u), "step": 0, "ward": "hall", "t": 0, "since": w.tick, "why": ""}
+	Ward13.admit(H, H.pats[int(u.id)], PATH[tag_of(u)])
 	u.erase("left13")
 	_emit(w, "AirPatientIn", H, {"id": int(u.id), "tag": String(H.pats[int(u.id)].tag)})
+
+
+## The wards this patient goes through.
+static func path_of(P: Dictionary) -> Array:
+	return P.get("path", PATH[P.tag])
 
 
 ## Red, yellow, green; then who came first; then the id.
@@ -165,6 +174,8 @@ static func _order(H: Dictionary) -> Array:
 	ids.sort_custom(func(a, b):
 		var p: Dictionary = H.pats[a]
 		var q: Dictionary = H.pats[b]
+		if bool(H.mass) and p.has("black") != q.has("black"):
+			return q.has("black")   # many wounded: those who can be saved come first
 		if p.tag != q.tag:
 			return RANK[p.tag] < RANK[q.tag]
 		return p.since < q.since if p.since != q.since else a < b)
@@ -179,7 +190,10 @@ static func stage_ticks(H: Dictionary, P: Dictionary, ward: String) -> int:
 
 
 static func _round(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
-	var taken := {"hall": 0, "theatre": 0, "icu": 0, "ward": 0}
+	var taken := {"hall": 0, "theatre": 0, "icu": 0, "ward": 0, "quarantine": 0, "fitting": 0}
+	for id in Ward13.round_start(w, H, entrance):
+		_emit(w, "AirPatientDied", H, {"id": id, "def": String(H.pats[id].unit.def)})
+		Ward13.die(w, H, id)
 	for P in H.pats.values():
 		taken[P.ward] += 1
 	H.why = ""
@@ -187,13 +201,20 @@ static func _round(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
 		var P: Dictionary = H.pats[id]
 		if int(P.t) > 0:
 			continue
-		if int(P.step) >= (PATH[P.tag] as Array).size():
+		if P.has("on"):
+			P.erase("on")
+			Ward13.leave(H, P)
+		var early := Ward13.early(H, P)
+		if early or int(P.step) >= path_of(P).size():
 			_healed(w, H, P, entrance)
+			if early:
+				H.early = int(H.early) + 1
+				P.unit.hp = float(P.unit.max_hp) * Ward13.rule("early_percent") / 100.0
 			taken[P.ward] -= 1
 			continue
-		var next: String = PATH[P.tag][int(P.step)]
+		var next: String = path_of(P)[int(P.step)]
 		var need := int(C5.hospital("wards")[next].doses)
-		P.why = "No bed is free." if taken[next] >= _ward(H, next) else "Not enough medical stores." if int(H.doses) < need else ""
+		P.why = "No bed is free." if taken[next] >= _ward(H, next) else "Not enough medical stores." if int(H.doses) < need else Ward13.stop(H, P, next)
 		if P.why != "":
 			H.why = P.why
 			continue
@@ -202,7 +223,8 @@ static func _round(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
 		taken[next] += 1
 		P.ward = next
 		P.step = int(P.step) + 1
-		P.t = stage_ticks(H, P, next)
+		P.t = Ward13.enter(H, P, next, stage_ticks(H, P, next))
+		P.on = true
 
 
 ## Fit again: into the bunker's reserve on this floor.
@@ -345,6 +367,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return "This bunker has no hospital floor."
 	if int(H.owner) != int(cmd.issuer):
 		return "This floor was built by another side: it does not work for you."
+	if cmd.type in ["air_blood", "air_quarantine"]:
+		return Ward13.order_error(H, cmd)
 	if cmd.type == "air_medstock":
 		var n := int(cmd.get("amount", -1))
 		if n < 0 or n > int(C5.hospital("stores").most):
@@ -363,7 +387,10 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if validate_command(w, cmd) != "":
 		return
 	var H := of(w, int(cmd.building_id))
+	Ward13.fit(H)
 	match String(cmd.type):
+		"air_blood", "air_quarantine":
+			Ward13.apply(H, cmd)
 		"air_medlift":
 			H.lift.on = bool(cmd.on)
 		"air_medstock":
@@ -378,6 +405,7 @@ static func fill_now(w: SimWorld, bunker: int) -> void:
 	var H := of(w, bunker)
 	if not H.is_empty():
 		H.doses = int(H.want)
+		H.blood = int(H.blood_want)
 
 
 # ---------------------------------------------------------------- read side (pure): board fact s5.medevac.api
@@ -386,20 +414,21 @@ static func page(w: SimWorld, building: int, fid: int) -> Dictionary:
 	if H.is_empty() or int(H.owner) != fid or not w.entities.has(building):
 		return {}
 	var wards := {"hall": {"taken": 0, "beds": 0}}
-	for name in ["theatre", "icu", "ward"]:
+	for name in Ward13.ALL:
 		wards[name] = {"taken": 0, "beds": _ward(H, name)}
 	var list: Array = []
 	for id in _order(H):
 		var P: Dictionary = H.pats[id]
 		wards[P.ward].taken += 1
-		list.append({"id": id, "def": String(P.unit.def), "tag": String(P.tag), "ward": String(P.ward), "percent": 100 - int(P.t) * 100 / maxi(1, stage_ticks(H, P, P.ward)) if P.ward != "hall" else 0, "why": String(P.why)})
+		list.append({"id": id, "def": String(P.unit.def), "tag": String(P.tag), "ward": String(P.ward), "percent": clampi(100 - int(P.t) * 100 / maxi(1, stage_ticks(H, P, P.ward)), 0, 100) if P.ward != "hall" else 0, "why": String(P.why),
+			"black": P.has("black"), "sick": P.has("sick"), "caught": P.has("caught"), "dry": P.has("dry"), "path": path_of(P).duplicate()})
 	var orders := {}
 	for cmd in [["mass", {"type": "air_mass", "on": not bool(H.mass)}], ["lift", {"type": "air_medlift", "on": not bool(H.lift.on)}]]:
 		orders[cmd[0]] = validate_command(w, {"issuer": fid, "building_id": building}.merged(cmd[1]))
 	var lift: Dictionary = H.lift
 	return {"floor_id": int(H.id), "beds": beds(H), "free": free_beds(H), "wards": wards, "patients": list, "doses": int(H.doses), "want": int(H.want), "most": int(C5.hospital("stores").most), "crate": C5.hospital("stores").cost, "mass": bool(H.mass),
 		"off": gate(w, H), "why": String(H.why), "orders": orders, "lift": {"state": String(lift.state), "what": String(lift.what), "stretchers": (lift.units as Array).size(), "doses": int(lift.doses), "from": int(lift.from),
-			"percent": 100 - int(lift.t) * 100 / maxi(1, int(lift.total)), "hp": int(lift.hp), "on": bool(lift.on), "why": lift_error(H)}}
+			"percent": 100 - int(lift.t) * 100 / maxi(1, int(lift.total)), "hp": int(lift.hp), "on": bool(lift.on), "why": lift_error(H)}}.merged(Ward13.page(H))
 
 
 static func check(w: SimWorld) -> Array[String]:
