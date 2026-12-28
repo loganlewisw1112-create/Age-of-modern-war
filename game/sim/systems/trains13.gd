@@ -3,9 +3,11 @@ extends RefCounted
 ##   {id, owner, name, kind, cars [{type, goods {key: n}, vehicle {unit}}], hp, max_hp, home (bunker or -1), at (bunker or -1), berth "home" | "visitor" | "hub" | "",
 ##    state idle | wait | boarding | loading | unloading | run | held, leg "" | source | dest | home, route [link ids], i, lk (link or -1), pos (milli-tiles from the
 ##    link's end a), dir, back, from_visit (bunker whose visitor berth it still keeps, or -1), book (bunker whose visitor berth waits for it, or -1),
+##    book_to? (on its way to a load and while it takes it aboard: the bunker it brings it to, whose visitor berth waits for it too),
 ##    job {} | {kind "goods", ship, from, to} | {kind "vehicles", from, to, ids, limit}, ticks, hold, reason, reserve?}
 ## Safety, in this order: a train locks every link of its way in one go, keeps the berth it left until its first link is behind it, and has its next berth booked before
-## it starts. So no two trains meet, none waits for another in a ring, and a train that must turn back always has somewhere to stand.
+## it starts; one that sets off for a load books the berth where it brings it as well (_second). So no two trains meet, a train that must turn back always has
+## somewhere to stand, and none waits for another in a ring; a ring out of an older save is ended by one of them (_gives_way).
 ## Goods jobs are slice 2 shipments (net.shipments, `train` set); the routes come from Trips13.find_route.
 
 const U = preload("res://sim/systems/understrike11.gd")
@@ -638,6 +640,9 @@ static func _depart(w: SimWorld, train: Dictionary) -> void:
 		_give_up(w, train, ("%s is no longer yours." if _rail().holder(w, _target(train)) != int(train.owner) else "%s has no station any more.") % _rail().name_of(w, _target(train)))
 		return
 	var why := _try_leave(w, train)
+	if why != "" and _gives_way(w, train):
+		_give_up(w, train, "It and %s waited for each other's tracks: it goes home." % _st(w).trains[_waits_for(w, train)].name)
+		return
 	_say(w, train, why)
 	var ship := _ship(w, train)
 	if not ship.is_empty():
@@ -656,25 +661,74 @@ static func _try_leave(w: SimWorld, train: Dictionary) -> String:
 	var route: Array = SimWorld.Network13.Trips13.find_route(w, int(train.at), to, String(train.kind))
 	if route.is_empty():
 		return "Waiting: no whole rail line to %s. %s" % [_rail().name_of(w, to), _missing_words(w, train, to)]
-	var st: Dictionary = _st(w).stations[to]
-	if int(st.home) != id and not int(st.visitor) in [-1, id]:
-		return "Waiting: %s has the visitors' track of %s." % [_st(w).trains.get(int(st.visitor), {}).get("name", "a train"), _rail().name_of(w, to)]
+	var taken := _taken(w, train)
+	if taken >= 0:
+		return "Waiting: %s has the visitors' track of %s." % [_st(w).trains.get(int(_st(w).stations[taken].visitor), {}).get("name", "a train"), _rail().name_of(w, taken)]
 	for lid in route:
 		var busy := _busy_link(w, train, int(lid))
 		if busy != "":
 			return busy
+	var second := _second(w, train)
+	train.erase("book_to")
+	if second >= 0:
+		_st(w).stations[second].visitor = id
+		train.book_to = second
+	var st: Dictionary = _st(w).stations[to]
 	if int(st.home) != id:
 		st.visitor = id
 		train.book = to
 	for lid in route:
 		_st(w).tracks[int(lid)].lock = id
-	if String(train.berth) == "visitor":
+	if String(train.berth) == "visitor" and int(train.at) != second:   # the track it comes back to stays booked
 		train.from_visit = int(train.at)
 	train.route = route.map(func(l): return int(l))
 	train.i = 0
 	train.state = "run"
 	_enter(w, train, int(train.at))
 	return ""
+
+
+## On its way to a load: the station it brings it to, when it is a visitor there; else -1. Both berths are booked at once: two trains with loads the other way round
+## would each hold the one the other needs. One whose load lies at its home station holds no visitors' track while it waits, so it books its goal when it leaves.
+static func _second(w: SimWorld, train: Dictionary) -> int:
+	if String(train.leg) != "source" or int(train.job.from) == int(train.home):
+		return -1
+	var to := int(train.job.to)
+	return to if _st(w).stations.has(to) and int(_st(w).stations[to].home) != int(train.id) else -1
+
+
+## The first station whose visitors' track it needs before it sets off and another train has, or -1.
+static func _taken(w: SimWorld, train: Dictionary) -> int:
+	for bunker in [_target(train), _second(w, train)]:
+		var st: Dictionary = _st(w).stations.get(bunker, {})
+		if not st.is_empty() and int(st.home) != int(train.id) and not int(st.visitor) in [-1, int(train.id)]:
+			return bunker
+	return -1
+
+
+## The train whose track this one waits for while it stands on a visitors' track itself, or -1. On Hold, at a shut station or without a whole line it waits for that.
+static func _waits_for(w: SimWorld, train: Dictionary) -> int:
+	if String(train.state) != "wait" or String(train.leg) == "home" or String(train.berth) != "visitor" or bool(train.hold) or _shut_here(w, train) != "" \
+			or _no_way(w, train, _target(train)) != "":
+		return -1
+	var bunker := _taken(w, train)
+	return int(_st(w).stations[bunker].visitor) if bunker >= 0 else -1
+
+
+## True when this train ends a ring of trains that stand on visitors' tracks and each wait for the next one's: none of them could ever leave. The first of them
+## that has a way home does it, or the first of all when none has, so that its text names the line to mend. Its load goes home with it: nothing is lost.
+static func _gives_way(w: SimWorld, train: Dictionary) -> bool:
+	var trains: Dictionary = _st(w).trains
+	var ring: Array = []
+	var id := int(train.id)
+	while trains.has(id) and not ring.has(id):
+		ring.append(id)
+		id = _waits_for(w, trains[id])
+	if id != int(train.id):
+		return false
+	ring.sort()
+	var free: Array = ring.filter(func(i): return int(trains[i].home) >= 0 and _no_way(w, trains[i], int(trains[i].home)) == "")
+	return (ring if free.is_empty() else free)[0] == id
 
 
 static func _missing_words(w: SimWorld, train: Dictionary, to: int) -> String:
@@ -776,11 +830,11 @@ static func _turn(w: SimWorld, train: Dictionary, why: String) -> void:
 	if _cut_ahead(track, int(train.pos), -int(train.dir)):
 		_hold(w, train, "Stopped in the tunnel %s: %s, and behind too. Relay it." % [_rail().line_name(w, track), why])
 		return
-	_unlock_ahead(w, train)
 	var behind := int(track.a) if int(train.dir) > 0 else int(track.b)
-	if not _node_works(w, train, behind):
+	if not _node_works(w, train, behind):   # it keeps its berth ahead: another train there would wait for this very tunnel
 		_hold(w, train, "Stopped in the tunnel %s: %s, and no place is free behind." % [_rail().line_name(w, track), why])
 		return
+	_unlock_ahead(w, train, behind)
 	train.dir = -int(train.dir)
 	train.back = not bool(train.back)
 	train.state = "run"
@@ -799,18 +853,30 @@ static func _berth_at(w: SimWorld, train: Dictionary, bunker: int) -> String:
 	if int(st.home) == int(train.id):
 		return "home"
 	if int(st.visitor) == -1 and _rail().serves(w, bunker, w.sys_state.network13.links.get(int(train.lk), {})):
+		_unbook(w, train, "book")   # the one it does not get to now
 		st.visitor = int(train.id)
 		train.book = bunker
 	return "visitor" if int(st.visitor) == int(train.id) else ""
 
 
-## Gives back the locks of the links after this one and the berth it had booked.
-static func _unlock_ahead(w: SimWorld, train: Dictionary) -> void:
+## It stops at `bunker`, or turns back to it: the locks of the links after this one and the berths it had booked elsewhere are free again.
+static func _unlock_ahead(w: SimWorld, train: Dictionary, bunker: int) -> void:
 	for lid in train.route:
 		var track: Dictionary = _st(w).tracks.get(int(lid), {})
 		if int(lid) != int(train.lk) and int(track.get("lock", -1)) == int(train.id):
 			track.lock = -1
-	_unbook(w, train, "book")
+	if int(train.book) != bunker:
+		_unbook(w, train, "book")
+	if int(train.get("book_to", -1)) == bunker:   # it stops at the goal of its load
+		train.book = bunker
+		train.erase("book_to")
+	_unbook_second(w, train)
+
+
+static func _unbook_second(w: SimWorld, train: Dictionary) -> void:
+	if train.has("book_to"):
+		_unbook(w, train, "book_to")
+		train.erase("book_to")
 
 
 static func _unbook(w: SimWorld, train: Dictionary, what: String) -> void:
@@ -868,8 +934,8 @@ static func _node(w: SimWorld, train: Dictionary, track: Dictionary) -> void:
 			_hold(w, train, "Waiting outside %s: %s" % [_rail().name_of(w, bunker), shut if shut != "" else "its tracks are taken."])
 		return
 	var berth := _berth_at(w, train, bunker)
-	if bool(train.back) or not last:
-		_unlock_ahead_but(w, train, bunker)
+	if bool(train.back) or not last or berth == "":
+		_unlock_ahead(w, train, bunker)
 	_leave_link(w, train, track, bunker)
 	train.lk = -1
 	train.at = bunker
@@ -901,13 +967,6 @@ static func _next_ok(w: SimWorld, train: Dictionary) -> bool:
 	var track: Dictionary = _st(w).tracks.get(lid, {})
 	return not track.is_empty() and _rail().whole(track) and int(track.lock) == int(train.id) \
 		and SimWorld.Network13.Links13.usable(w, w.sys_state.network13.links.get(lid, {}))
-
-
-## It stops at `bunker` before its goal: the way on and the berth at the goal are free again, the berth here stays.
-static func _unlock_ahead_but(w: SimWorld, train: Dictionary, bunker: int) -> void:
-	if int(train.book) == bunker:
-		train.book = -1
-	_unlock_ahead(w, train)
 
 
 ## The link is behind it: its lock, and the berth the train came from (unless it is back there), are free again.
@@ -993,12 +1052,13 @@ static func _load(w: SimWorld, train: Dictionary) -> void:
 static func _unload(w: SimWorld, train: Dictionary) -> void:
 	var ship := _ship(w, train)
 	train.ticks = load_ticks(train, total(goods_of(train)))
+	if not ship.is_empty():
+		ship.goods = {}   # first, as Freight13._unload: what is on its way is no surface stock, and Storage takes in no more than that
 	var put := _put_goods(w, train, int(train.at))
 	if ship.is_empty():
 		return
 	ship.state = "unloading"
 	ship.reason = ""
-	ship.goods = {}
 	ship.delivered = true
 	ship.ticks = int(train.ticks)
 	w.emit("Network13ShipmentDelivered", {"owners": [int(ship.owner)], "ship_id": int(ship.id), "building_id": int(ship.to), "goods": put})
@@ -1175,6 +1235,7 @@ static func _give_up(w: SimWorld, train: Dictionary, reason: String, tell := tru
 	if tell and String(train.job.get("kind", "")) == "vehicles":
 		_left(w, train, waited, reason)
 	_rail().free_bays(w, train, int(train.id))
+	_unbook_second(w, train)
 	train.job = {}
 	_go(w, train, "home")
 
@@ -1288,6 +1349,8 @@ static func on_bunker_lost(w: SimWorld, entrance: Dictionary, killer: int) -> vo
 		for part in ["book", "from_visit"]:
 			if int(train[part]) == bunker:
 				train[part] = -1
+		if int(train.get("book_to", -1)) == bunker:
+			train.erase("book_to")
 
 
 # ---------------------------------------------------------------- read side (pure)

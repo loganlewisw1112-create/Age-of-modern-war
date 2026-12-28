@@ -235,3 +235,26 @@ func test_without_ground_for_a_hatch_they_come_out_at_the_ring() -> void:
 	_run(w, 1500, func(): return String(_lift(w, e).state) == "idle")
 	check(ids.all(func(id): return w.entities.has(id) and SimWorld.Construction.ring_cells(e.cell, int(e.size), 1).has(w.cell_of(w.entities[id].pos))), "both on the ring, as before")
 	_books_ok()
+
+
+## G3: a ground drone without a control link would stand where it is: refused with the reason. In range of a command vehicle it rides down and up again.
+func test_a_drone_without_a_link_is_refused() -> void:
+	for def in ["a_ugv_l_picket", "a_ugv_h_breaker"]:
+		var w := _world({"strike13": true})
+		w.factions[0].power_prod = 5000
+		var e := _setup(w)
+		var drone := int(_surface(w, e, def, 1)[0])
+		_run(w, 30)
+		var down := _down(w, e, [drone])
+		check(not SimWorld.Ugv13.linked(w, w.entities[drone].ugv13), "fixture: no link")
+		check(w.preview_command(down).contains("has no control link: it does not drive onto the lift."), "%s: %s" % [def, w.preview_command(down)])
+		w.spawn_unit("a_command_vehicle", 0, Vector2(w.entities[drone].pos) + Vector2(1.5, 1.5))
+		_run(w, 30)
+		if not _ok(w, down, "%s with a link" % def):
+			continue
+		_run(w, 2500, func(): return String(_lift(w, e).state) == "idle")
+		check_eq(_on_floor(e, drone), 1, "it rode down")
+		_ok(w, _cmd("rail13_lift", e, {"vehicle_ids": [drone], "to": "surface"}), "and up")
+		_run(w, 2500, func(): return String(_lift(w, e).state) == "idle")
+		check(w.entities.has(drone), "on the map again")
+		_books_ok()

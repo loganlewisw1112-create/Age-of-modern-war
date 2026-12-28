@@ -92,6 +92,8 @@ static func _ride_error(w: SimWorld, unit: Dictionary, up: bool) -> String:
 	var name: String = _rail().unit_name(unit)
 	if not SimWorld.Network13.Trips13._lift_ok(unit) or _rail().bays_of(unit) >= C4.WIDE_BAYS:
 		return "The %s is too big for the freight lift." % name
+	if not up and unit.has(SimWorld.Ugv13.KEY) and not SimWorld.Ugv13.linked(w, unit[SimWorld.Ugv13.KEY]):
+		return "The %s has no control link: it does not drive onto the lift. Bring it into range of a UGV Works or a command vehicle." % name
 	if up and SimWorld.Network13.Trips13.carrier_busy(w, int(unit.id)):
 		return "The %s is busy with another job." % name
 	return ""

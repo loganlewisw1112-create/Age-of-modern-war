@@ -583,3 +583,59 @@ func test_a_wrecked_station_holds_no_bays() -> void:
 	check(not floor.has("net13_reserved"), "no bay stays held")
 	_run(w, 5)
 	_books_ok()
+
+
+## G1: Raise All names no vehicle: the one that waited for a train is off its list and carries no mark, on its way to the platform too.
+func test_raise_all_ends_the_wait() -> void:
+	for near in [false, true]:
+		var s := _far(60 if near else 160)
+		var w: SimWorld = s.w
+		w.factions[0].power_prod = 5000
+		var car := _park(w, s.b, "ifv")
+		_ok(w, _send(s.b, car, s.a), "send")
+		_run(w, 2000 if near else 40, func(): return near and car.get("uorder", {}).has(Trains13.BOARD_KEY))
+		var f := int(s.b.understrike_floors[0].id)
+		_ok(w, _cmd("understrike_lift", s.b, {"floor_id": f, "up": true}), "raise all")
+		check(not car.has(Trains13.BOARD_KEY), "no mark")
+		check_eq([s.train.job.get("ids", []), s.train.has("reserve")], [[], false], "off the list, its bay is free")
+		_run(w, 3000, func(): return w.entities.has(int(car.id)) and String(s.train.state) == "idle")
+		_run(w, 40)
+		_ok(w, _cmd("understrike_lift", s.b, {"floor_id": f, "up": false}), "down again")
+		_run(w, 1500, func(): return _on_floor(s.b, int(car.id)) == 0)
+		_run(w, 200)
+		car = Floor11.find_unit(s.b, int(car.id))
+		check(not car.is_empty() and not car.has(Trains13.BOARD_KEY) and not car.has("uorder"), "parked and free: %s" % [car.get("uorder")])
+		_books_ok()
+
+
+## G4: a civil floor takes every bay, so none is begun while a vehicle is on its way there: by train, from another floor, with the main lift.
+func test_no_civil_floor_under_a_vehicle_that_comes() -> void:
+	const COMES := "A vehicle is on its way to this floor: a full floor leaves no bays."
+	var w := _world({"civil13": true, "land": true})
+	w.factions[0].power_prod = 5000
+	var bs := _bunkers(w, 2)
+	_link(w, bs[0], bs[1], 60)
+	_station(w, bs[0])
+	_station(w, bs[1])
+	var train := _train(w, bs[0], MOTORAIL)
+	var goal: Dictionary = bs[1].understrike_floors[0]
+	goal.erase("room")
+	var build := _cmd("understrike_build_room", bs[1], {"floor_id": int(goal.id), "room": "commons"})
+	check_eq(w.preview_command(build), "", "fixture: it may be built")
+	var car := _park(w, bs[0], "ifv")
+	_ok(w, _send(bs[0], car, bs[1]), "send")
+	check_eq(w.preview_command(build), COMES, "the train brings one")
+	_run(w, 4000, func(): return _on_floor(bs[1], int(car.id)) == 0 and String(train.state) == "idle")
+	check(w.preview_command(build).begins_with("Move the vehicles off this floor first"), "it is there")
+	_ok(w, _order(bs[1], car, "move", 1), "to B2")
+	_run(w, 1500, func(): return _on_floor(bs[1], int(car.id)) == 1 and not car.has("uorder"))
+	check_eq(w.preview_command(build), "", "gone again: it may be built")
+	_ok(w, _order(bs[1], car, "move", 0), "back to B1")
+	check_eq(w.preview_command(build), COMES, "one comes from B2")
+	_ok(w, _order(bs[1], car, "stop"), "stop")
+	_run(w, 400, func(): return not car.has("uorder") and w.preview_command(build) != COMES)
+	check_eq([_on_floor(bs[1], int(car.id)), w.preview_command(build)], [1, ""], "called off")
+	w.spawn_unit("ifv", 0, Vector2(bs[1].pos) + Vector2(3, 3))
+	_ok(w, _cmd("understrike_lift", bs[1], {"floor_id": int(goal.id), "up": false}), "one from the surface")
+	check_eq(w.preview_command(build), COMES, "the main lift brings one")
+	_books_ok()
