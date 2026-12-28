@@ -270,7 +270,7 @@ static func plan(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dict
 		"corridor", "gallery":
 			if kind == "gallery":
 				if U._borer_support(floor, "vehicle_gallery") <= 0:
-					return out.merged({"error": "A vehicle gallery needs a Leviathan-class borer on this floor."}, true)
+					return out.merged({"error": SimWorld.Network13.BorerParts13.support_error(floor, "vehicle_gallery", "A vehicle gallery needs a Leviathan-class borer on this floor.")}, true)
 				tile_cost = GALLERY_COST
 			var state := cells_state(floor)
 			var cells: Array = []
@@ -444,6 +444,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "There is no room for a bypass. Reopen the stairs instead."
 		return w.can_afford(fid, site.cost)
 	var p := plan(w, entrance, floor, cmd)
+	if String(p.error) == "" and w.sys_state.has("network13"):
+		p.error = SimWorld.Network13.Rail13.plan_error(w, entrance, floor, p)   # G13 slice 4: stations and freight shafts
 	if String(p.error) != "":
 		return p.error
 	if _g13_local(w, p):
@@ -525,7 +527,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 ## G13 (A39): a link portal's price comes from this bunker's located stock first (Stock13.spend_at). G12 works and G13 off
 ## keep the plain ledger spend.
 static func _g13_local(w: SimWorld, p: Dictionary) -> bool:
-	return w.sys_state.has("network13") and String(p.get("template", "")) == "portal"
+	return w.sys_state.has("network13") and Content13.is_g13_template(String(p.get("template", "")))
 
 
 ## Open a planned work (and, for a stairway, its foot on the floor below). Returns the work id.
@@ -693,6 +695,8 @@ static func _finished(w: SimWorld, entrance: Dictionary, floor: Dictionary, work
 		"kind": work.kind, "template": work.template})
 	if w.sys_state.has("network13") and String(work.template) == "portal":
 		SimWorld.Network13.Links13.on_portal_built(w, entrance, floor, work)   # G13 (C9): the link portal is ready
+	elif w.sys_state.has("network13") and String(work.template) == "station":
+		SimWorld.Network13.Rail13.on_station_built(w, entrance, floor, work)   # G13 slice 4
 
 
 # ---------------------------------------------------------------- G13 fill-in (slice 2, D7; FULL_FLOORS section 3 Proposed)
@@ -718,6 +722,7 @@ static func fill_in(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: 
 	(floor.works as Array).erase(work)
 	if String(work.get("template", "")) == "portal" and w.sys_state.has("network13"):
 		(w.sys_state.network13.get("portals", {}) as Dictionary).erase(int(work.id))
+	SimWorld.Network13.Rail13.on_filled(w, entrance, work)   # G13 slice 4: a station's record and shaft
 	if not refund.is_empty():
 		w.credit(int(entrance.owner), refund, "network13_fill_refund")
 		for key in SimWorld.Network13.Stock13.KEYS:

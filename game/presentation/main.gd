@@ -342,6 +342,7 @@ func _begin_world(w: SimWorld) -> void:
 	hud.menu_requested.connect(open_pause)
 	preload("res://presentation/hud/world12_view.gd").attach(match_view, hud)   # G12 close-out: barks, intercepts, ecology map (only when those options are on)
 	preload("res://presentation/view/network_surface13.gd").attach(match_view, hud)   # G13: bored links on the surface map (only when the network is on)
+	preload("res://presentation/view/rail_surface13.gd").attach(match_view, hud)   # G13 slice 4: rails, trains and the freight lift's hatch on the surface map (only with rail on)
 	if (_args.has("understrike-practice") or _args.has("tunnel-fleet")) and not bool(w.cfg.get("practice13", false)):   # G11.1: PLAY_G11_1.bat practice skirmish (three-floor bunker)
 		_setup_understrike_practice(w)
 	if _args.has("tunnel-fleet"):   # G12: PLAY_G12_1.bat (borers to build, two parked, the Counter-Ghost corps on show)

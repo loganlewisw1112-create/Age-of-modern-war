@@ -494,4 +494,4 @@ static func _cargoes(w: SimWorld) -> Array:
 		var cargo = unit.get("cargo", null)
 		if cargo is Dictionary and not (cargo.get("goods", {}) as Dictionary).is_empty():
 			out.append({"owner": int(unit.owner), "goods": cargo.goods})
-	return out
+	return out + SimWorld.Network13.Rail13.cargoes(w)   # slice 4: freight cars

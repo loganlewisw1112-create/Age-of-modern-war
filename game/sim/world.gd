@@ -251,6 +251,9 @@ const COMMANDS := {
 	"network13_load_vehicle": Network13, "network13_unload_vehicle": Network13, "network13_set_home": Network13,   # G13 slice 2 carriers
 	"network13_upgrade_floor": Network13, "network13_cancel_upgrade": Network13, "network13_clear_module": Network13,   # G13 slice 2 full floors
 	"network13_fill_work": Network13, "network13_floor_switch": Network13,
+	"rail13_lay": Network13.Rail13, "rail13_hub": Network13.Rail13, "rail13_train": Network13.Rail13, "rail13_order": Network13.Rail13,   # G13 slice 4
+	"rail13_lift": Network13.Rail13, "command13_set": Network13.Command13, "command13_force": Network13.Command13,
+	"borer13_repair": Network13.BorerParts13, "borer13_mode": Network13.Signature13,
 	"ugv_queue": Ugv13, "ugv_cancel": Ugv13, "ugv_target": Ugv13, "ugv_level": Ugv13, "ugv_cancel_level": Ugv13, "ugv_pause": Ugv13,   # G13 slice 8 UGV Works
 	"anvil_carry": Anvil13, "anvil_drop": Anvil13, "anvil_home": Anvil13, "anvil_land": Anvil13, "anvil_smoke": Anvil13, "anvil_lights": Anvil13, "anvil_bay": Anvil13,   # G13 slice 8 dropships
 	"anvil_order": Anvil13, "anvil_cancel": Anvil13, "anvil_park": Anvil13,   # G13 slice 8 Drop Facility
@@ -557,7 +560,7 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s3", "practice13_s3_cut", "civil13", "strike13", "practice13_s8", "practice13_s8_base"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13", "practice13_s3", "practice13_s3_cut", "civil13", "strike13", "practice13_s8", "practice13_s8_base"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("civil13", false)) and not bool(c.get("network13", false)):
@@ -566,6 +569,10 @@ static func validate_config(c: Dictionary) -> String:
 		return "practice13 needs network13."
 	if bool(c.get("practice13_s2", false)) and not bool(c.get("practice13", false)):
 		return "practice13_s2 needs practice13."
+	if bool(c.get("rail13", false)) and not bool(c.get("network13", false)):
+		return "rail13 needs network13."
+	if bool(c.get("practice13_s4", false)) and not (bool(c.get("practice13", false)) and bool(c.get("rail13", false))):
+		return "practice13_s4 needs practice13 and rail13."
 	if bool(c.get("practice13_s8_base", false)) and not bool(c.get("strike13", false)):
 		return "practice13_s8_base needs strike13."
 	if bool(c.get("practice13_s3", false)) and not (bool(c.get("practice13", false)) and bool(c.get("civil13", false))):

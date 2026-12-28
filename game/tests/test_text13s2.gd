@@ -127,6 +127,52 @@ func test_b223_alert_feed_ends_above_the_floor_info_line() -> void:
 	o._free(hud)
 
 
+## A new alert of two lines is placed by its wrapped height at once, not one refresh later: its second line lay behind the bottom panel (720 play, a wrecked station).
+func test_s4_a_new_two_line_alert_is_never_behind_the_bottom_panel() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var hud: Object = o._hud(s.w, s.bunkers[0], "floor")
+	hud.layer.root.size = Vector2(1600, 900)
+	hud._alerts.clear()
+	hud._update_alerts()
+	BunkerHud.place_alerts(hud)   # the last refresh, before the line comes
+	check(hud.bunker.active, "the bunker screen is open")
+	hud._push_alert("Bunker 3: Machine forces wrecked the rail station. Train 1 went with it. It has to be built again.", hud.HT.RED)
+	hud._update_alerts()   # what every frame does; the next refresh is up to 0.2 s away
+	var l: Label = hud._alert_box.get_child(0)
+	var f: Font = l.get_theme_font("font")
+	var fs := l.get_theme_font_size("font_size")
+	var wide := f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	check(wide > l.custom_minimum_size.x, "the line wraps (%.0f px in %.0f)" % [wide, l.custom_minimum_size.x])
+	var ends: float = hud._left_scroll.position.y + 2.0 * f.get_height(fs)
+	var bottom: float = hud.layer.canvas_size().y + hud._hover_lbl.offset_top - 2.0
+	check(ends <= bottom + 0.5, "its second line ends at %.0f, the row above the panel begins at %.0f" % [ends, bottom])
+	o._free(hud)
+
+
+## The floor list: with the main stairs cut, the red bar and the words "stairs down cut" leave the row's own line readable.
+func test_s4_the_cut_stairs_mark_covers_no_words_in_the_floor_list() -> void:
+	var stack := preload("res://presentation/hud/bunker_stack.gd")
+	var font: Font = preload("res://presentation/ui5/kit/ui_kit.gd").font(false)
+	var row := Rect2(24, 40, 213, stack.ROW_H - 2.0)
+	var bar: Rect2 = stack.cut_bar(row)
+	check(bar.position.y >= row.position.y + 21.0 + font.get_descent(9) - 1.0, "the bar begins at %.1f, under the line at 21" % (bar.position.y - row.position.y))
+	check(bar.end.y <= row.position.y + stack.ROW_H + 0.01, "and ends before the next row")
+	var room := row.end.x - 74.0 - (row.position.x + 54.0) - 4.0
+	for blocked in [false, true]:
+		for troops in [0, 8, 24]:
+			var floor := {"id": 1, "room": {"type": "barracks"}, "vehicles": []}
+			if blocked:
+				floor["blockage"] = {"kind": "stairs"}
+			var line: String = stack.floor_line(floor, troops, null, font, room)
+			if blocked:
+				check(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x <= room, "'%s' ends before 'stairs down cut'" % line)
+			else:
+				check(line.ends_with("bays") if troops == 0 else line.ends_with("%d troops" % troops), "'%s' is written out" % line)
+			check(troops == 0 or line.contains(str(troops)), "the troops are counted: '%s'" % line)
+	check_eq(stack.floor_line({"occupied_by": 1, "blockage": {}}, 8, null, font, room), "OCCUPIED", "raiders first")
+
+
 ## B-224: a Shift chord the card does not bind (SHIFT+R on a small Storage) must not fire the plain letter's module button: no refusal, no order.
 func test_b224_unbound_shift_chord_is_not_the_plain_key() -> void:
 	var o = Orders.new()

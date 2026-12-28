@@ -1,0 +1,6124 @@
+{
+ "buildings": {},
+ "group": "g13_rail",
+ "icons": {
+  "a_g13_rail_armour": "icons/a_g13_rail_armour.png",
+  "a_g13_rail_engine": "icons/a_g13_rail_engine.png",
+  "a_g13_rail_freight": "icons/a_g13_rail_freight.png",
+  "a_g13_rail_vehicle": "icons/a_g13_rail_vehicle.png"
+ },
+ "infantry": {},
+ "rooms": {
+  "crew": {
+   "props": {
+    "loader": {
+     "class": "sorted",
+     "file": "rooms/crew_loader.png",
+     "frame_names": [
+      "idle",
+      "act_0",
+      "act_1",
+      "walk_0",
+      "walk_1",
+      "walk_2",
+      "walk_3",
+      "walk_4",
+      "walk_5"
+     ],
+     "h": 56.0,
+     "hz": {
+      "act": 2.0,
+      "walk": 8.0
+     },
+     "pivot": [
+      24.0,
+      44.0
+     ],
+     "rows": 8.0,
+     "w": 48.0,
+     "walk_tile_per_frame": 0.1375
+    },
+    "signaller": {
+     "class": "sorted",
+     "file": "rooms/crew_signaller.png",
+     "frame_names": [
+      "idle",
+      "act_0",
+      "act_1",
+      "walk_0",
+      "walk_1",
+      "walk_2",
+      "walk_3",
+      "walk_4",
+      "walk_5"
+     ],
+     "h": 56.0,
+     "hz": {
+      "act": 2.0,
+      "walk": 8.0
+     },
+     "pivot": [
+      24.0,
+      44.0
+     ],
+     "rows": 8.0,
+     "w": 48.0,
+     "walk_tile_per_frame": 0.1375
+    }
+   }
+  },
+  "hatch": {
+   "note": "surface, beside the bunker entrance: ground, then the lift deck clipped to the 3 x 3 tile hole, then leaves",
+   "origin": [
+    0.0,
+    0.0
+   ],
+   "props": {
+    "ground": {
+     "class": "ground",
+     "file": "rooms/hatch_ground.png",
+     "frames": 2.0,
+     "frames_are": [
+      "beacons off",
+      "beacons on"
+     ],
+     "h": 136.0,
+     "key": 0.0,
+     "pivot": [
+      122.0,
+      27.0
+     ],
+     "w": 244.0
+    },
+    "leaves": {
+     "class": "ground",
+     "file": "rooms/hatch_leaves.png",
+     "frames": 6.0,
+     "frames_are": "0 shut .. 5 open",
+     "h": 96.0,
+     "hz": 3.0,
+     "key": 0.2,
+     "pivot": [
+      95.0,
+      0.0
+     ],
+     "w": 190.0
+    }
+   },
+   "size": [
+    3.0,
+    3.0
+   ]
+  },
+  "hub": {
+   "blocks": [
+    [
+     7.0,
+     0.0,
+     9.0,
+     5.0
+    ],
+    [
+     16.0,
+     4.0,
+     4.0,
+     1.0
+    ],
+    [
+     0.0,
+     12.0,
+     6.0,
+     2.0
+    ],
+    [
+     4.0,
+     11.0,
+     2.0,
+     1.0
+    ]
+   ],
+   "car_key": "20 + (y - 6) + x * 0.01 for a car whose middle is at x, y",
+   "gantry_cycle": {
+    "keys": [
+     [
+      0.0,
+      13.49,
+      1.6,
+      4.9,
+      0.0
+     ],
+     [
+      0.1,
+      13.49,
+      1.6,
+      2.24,
+      0.0
+     ],
+     [
+      0.14,
+      13.49,
+      1.6,
+      2.24,
+      1.0
+     ],
+     [
+      0.26,
+      13.49,
+      1.6,
+      4.9,
+      1.0
+     ],
+     [
+      0.42,
+      11.4,
+      2.45,
+      4.9,
+      1.0
+     ],
+     [
+      0.56,
+      11.4,
+      2.45,
+      1.84,
+      1.0
+     ],
+     [
+      0.62,
+      11.4,
+      2.45,
+      1.84,
+      0.0
+     ],
+     [
+      0.74,
+      11.4,
+      2.45,
+      4.9,
+      0.0
+     ],
+     [
+      1.0,
+      13.49,
+      1.6,
+      4.9,
+      0.0
+     ]
+    ],
+    "note": "keys [time 0..1, gantry x, trolley y, hook z m, hook frame]: a wheel set from the rack's empty place to the wagon's open end; play backwards to take one out",
+    "s": 24.0
+   },
+   "note": "ground lies over the hall's own concrete; leave the hall's west wall sprites out for y 6..8. blades: only the ids listed in turnouts move; a road sets w1 (T3, T4) and w2 (T4)",
+   "origin": [
+    0.0,
+    0.0
+   ],
+   "props": {
+    "blades_e1": {
+     "class": "ground",
+     "file": "rooms/hub_blades_e1.png",
+     "frames": 4.0,
+     "frames_are": "0 straight on .. 3 set to the side",
+     "h": 23.0,
+     "hz": 6.0,
+     "key": 0.1,
+     "pivot": [
+      -119.0,
+      -398.0
+     ],
+     "w": 41.0
+    },
+    "blades_e2": {
+     "class": "ground",
+     "file": "rooms/hub_blades_e2.png",
+     "frames": 4.0,
+     "frames_are": "0 straight on .. 3 set to the side",
+     "h": 23.0,
+     "hz": 6.0,
+     "key": 0.1,
+     "pivot": [
+      -206.0,
+      -481.0
+     ],
+     "w": 27.0
+    },
+    "blades_m1": {
+     "class": "ground",
+     "file": "rooms/hub_blades_m1.png",
+     "frames": 4.0,
+     "frames_are": "0 straight on .. 3 set to the side",
+     "h": 22.0,
+     "hz": 6.0,
+     "key": 0.1,
+     "pivot": [
+      -39.0,
+      -240.0
+     ],
+     "w": 41.0
+    },
+    "blades_m2": {
+     "class": "ground",
+     "file": "rooms/hub_blades_m2.png",
+     "frames": 4.0,
+     "frames_are": "0 straight on .. 3 set to the side",
+     "h": 23.0,
+     "hz": 6.0,
+     "key": 0.1,
+     "pivot": [
+      -126.0,
+      -323.0
+     ],
+     "w": 27.0
+    },
+    "blades_w1": {
+     "class": "ground",
+     "file": "rooms/hub_blades_w1.png",
+     "frames": 4.0,
+     "frames_are": "0 straight on .. 3 set to the side",
+     "h": 22.0,
+     "hz": 6.0,
+     "key": 0.1,
+     "pivot": [
+      182.0,
+      -178.0
+     ],
+     "w": 41.0
+    },
+    "blades_w2": {
+     "class": "ground",
+     "file": "rooms/hub_blades_w2.png",
+     "frames": 4.0,
+     "frames_are": "0 straight on .. 3 set to the side",
+     "h": 22.0,
+     "hz": 6.0,
+     "key": 0.1,
+     "pivot": [
+      54.0,
+      -312.0
+     ],
+     "w": 41.0
+    },
+    "cabin": {
+     "class": "sorted",
+     "file": "rooms/hub_cabin.png",
+     "frames": 1.0,
+     "h": 152.0,
+     "key": 19.6,
+     "pivot": [
+      -424.0,
+      -210.0
+     ],
+     "w": 219.0
+    },
+    "cabin_dark": {
+     "class": "sorted",
+     "file": "rooms/hub_cabin_dark.png",
+     "frames": 1.0,
+     "h": 152.0,
+     "key": 19.6,
+     "pivot": [
+      -424.0,
+      -210.0
+     ],
+     "w": 219.0
+    },
+    "gantry": {
+     "at": [
+      11.4,
+      0.0
+     ],
+     "class": "move",
+     "file": "rooms/hub_gantry.png",
+     "frames": 1.0,
+     "h": 132.0,
+     "key": 16.6,
+     "pivot": [
+      -222.0,
+      -126.0
+     ],
+     "w": 158.0
+    },
+    "gantry_hook": {
+     "at": [
+      11.4,
+      2.45
+     ],
+     "class": "move",
+     "file": "rooms/hub_gantry_hook.png",
+     "frames": 2.0,
+     "frames_are": [
+      "empty",
+      "wheel set"
+     ],
+     "h": 27.0,
+     "key": 16.65,
+     "pivot": [
+      -273.0,
+      -179.0
+     ],
+     "rope": "two dark lines from the hook up to z 5.6, drawn in code",
+     "w": 27.0,
+     "z_m": 4.0
+    },
+    "gantry_trolley": {
+     "at": [
+      11.4,
+      2.45
+     ],
+     "class": "move",
+     "file": "rooms/hub_gantry_trolley.png",
+     "frames": 1.0,
+     "h": 18.0,
+     "key": 16.7,
+     "pivot": [
+      -273.0,
+      -151.0
+     ],
+     "w": 27.0
+    },
+    "gate_w": {
+     "class": "sorted",
+     "file": "rooms/hub_gate_w.png",
+     "frames": 6.0,
+     "frames_are": "0 shut .. 5 up",
+     "h": 82.0,
+     "hz": 3.0,
+     "key": 9.01,
+     "pivot": [
+      288.0,
+      -52.0
+     ],
+     "w": 80.0
+    },
+    "ground": {
+     "class": "ground",
+     "file": "rooms/hub_ground.png",
+     "frames": 1.0,
+     "h": 496.0,
+     "key": 0.0,
+     "pivot": [
+      439.0,
+      -27.0
+     ],
+     "w": 944.0
+    },
+    "ground_damaged": {
+     "class": "ground",
+     "file": "rooms/hub_ground_damaged.png",
+     "frames": 1.0,
+     "h": 496.0,
+     "key": 0.0,
+     "pivot": [
+      439.0,
+      -27.0
+     ],
+     "w": 944.0
+    },
+    "ground_dark": {
+     "class": "ground",
+     "file": "rooms/hub_ground_dark.png",
+     "frames": 1.0,
+     "h": 496.0,
+     "key": 0.0,
+     "pivot": [
+      439.0,
+      -27.0
+     ],
+     "w": 944.0
+    },
+    "ground_ruin": {
+     "class": "ground",
+     "file": "rooms/hub_ground_ruin.png",
+     "frames": 1.0,
+     "h": 496.0,
+     "key": 0.0,
+     "pivot": [
+      439.0,
+      -27.0
+     ],
+     "w": 944.0
+    },
+    "island": {
+     "class": "sorted",
+     "file": "rooms/hub_island.png",
+     "frames": 1.0,
+     "h": 93.0,
+     "key": 23.664,
+     "pivot": [
+      -165.0,
+      -349.0
+     ],
+     "w": 112.0
+    },
+    "island_dark": {
+     "class": "sorted",
+     "file": "rooms/hub_island_dark.png",
+     "frames": 1.0,
+     "h": 89.0,
+     "key": 23.664,
+     "pivot": [
+      -184.0,
+      -349.0
+     ],
+     "w": 90.0
+    },
+    "jacks": {
+     "class": "sorted",
+     "file": "rooms/hub_jacks.png",
+     "frames": 6.0,
+     "frames_are": "0 wagon low .. 5 up 1.15 m; up, wait, down again",
+     "h": 116.0,
+     "hz": 0.8,
+     "key": 11.6,
+     "pivot": [
+      -144.0,
+      -105.0
+     ],
+     "w": 148.0
+    },
+    "machine_e1": {
+     "class": "sorted",
+     "file": "rooms/hub_machine_e1.png",
+     "frames": 4.0,
+     "h": 24.0,
+     "hz": 6.0,
+     "key": 24.126,
+     "pivot": [
+      -136.0,
+      -376.0
+     ],
+     "w": 22.0
+    },
+    "machine_e2": {
+     "class": "sorted",
+     "file": "rooms/hub_machine_e2.png",
+     "frames": 4.0,
+     "h": 26.0,
+     "hz": 6.0,
+     "key": 26.911,
+     "pivot": [
+      -195.0,
+      -488.0
+     ],
+     "w": 21.0
+    },
+    "machine_m1": {
+     "class": "sorted",
+     "file": "rooms/hub_machine_m1.png",
+     "frames": 4.0,
+     "h": 24.0,
+     "hz": 6.0,
+     "key": 20.364,
+     "pivot": [
+      -56.0,
+      -218.0
+     ],
+     "w": 22.0
+    },
+    "machine_m2": {
+     "class": "sorted",
+     "file": "rooms/hub_machine_m2.png",
+     "frames": 4.0,
+     "h": 25.0,
+     "hz": 6.0,
+     "key": 23.149,
+     "pivot": [
+      -115.0,
+      -330.0
+     ],
+     "w": 21.0
+    },
+    "machine_w1": {
+     "class": "sorted",
+     "file": "rooms/hub_machine_w1.png",
+     "frames": 4.0,
+     "h": 24.0,
+     "hz": 6.0,
+     "key": 21.81,
+     "pivot": [
+      164.0,
+      -155.0
+     ],
+     "w": 21.0
+    },
+    "machine_w2": {
+     "class": "sorted",
+     "file": "rooms/hub_machine_w2.png",
+     "frames": 4.0,
+     "h": 23.0,
+     "hz": 6.0,
+     "key": 24.072,
+     "pivot": [
+      36.0,
+      -291.0
+     ],
+     "w": 22.0
+    },
+    "mouth": {
+     "class": "sorted",
+     "file": "rooms/hub_mouth.png",
+     "frames": 1.0,
+     "h": 119.0,
+     "key": 9.0,
+     "note": "the west mouth alone, over the hall's own wall sprites",
+     "pivot": [
+      292.0,
+      -27.0
+     ],
+     "w": 99.0
+    },
+    "rack": {
+     "class": "sorted",
+     "file": "rooms/hub_rack.png",
+     "frames": 1.0,
+     "h": 74.0,
+     "key": 16.4,
+     "pivot": [
+      -298.0,
+      -210.0
+     ],
+     "w": 128.0
+    },
+    "rail_n": {
+     "class": "sorted",
+     "file": "rooms/hub_rail_n.png",
+     "frames": 1.0,
+     "h": 148.0,
+     "key": 19.95,
+     "pivot": [
+      -45.0,
+      -202.0
+     ],
+     "w": 275.0
+    },
+    "rail_s": {
+     "class": "sorted",
+     "file": "rooms/hub_rail_s.png",
+     "frames": 1.0,
+     "h": 112.0,
+     "key": 27.7,
+     "pivot": [
+      -11.0,
+      -411.0
+     ],
+     "w": 204.0
+    },
+    "rails_e": {
+     "class": "sorted",
+     "file": "rooms/hub_rails_e.png",
+     "frames": 1.0,
+     "h": 77.0,
+     "key": 27.6,
+     "pivot": [
+      138.0,
+      -353.0
+     ],
+     "w": 143.0
+    },
+    "rails_w": {
+     "class": "sorted",
+     "file": "rooms/hub_rails_w.png",
+     "frames": 1.0,
+     "h": 73.0,
+     "key": 27.5,
+     "pivot": [
+      273.0,
+      -284.0
+     ],
+     "w": 131.0
+    },
+    "reels": {
+     "class": "sorted",
+     "file": "rooms/hub_reels.png",
+     "frames": 1.0,
+     "h": 39.0,
+     "key": 27.1,
+     "pivot": [
+      316.0,
+      -245.0
+     ],
+     "w": 58.0
+    },
+    "saw": {
+     "class": "sorted",
+     "file": "rooms/hub_saw.png",
+     "frames": 4.0,
+     "h": 66.0,
+     "hz": 12.0,
+     "key": 19.7,
+     "pivot": [
+      -375.0,
+      -322.0
+     ],
+     "w": 111.0
+    },
+    "shelves": {
+     "class": "sorted",
+     "file": "rooms/hub_shelves.png",
+     "frames": 1.0,
+     "h": 114.0,
+     "key": 9.0,
+     "pivot": [
+      -215.0,
+      -92.0
+     ],
+     "w": 178.0
+    },
+    "shunter": {
+     "at": [
+      9.0,
+      4.5
+     ],
+     "class": "move",
+     "file": "rooms/hub_shunter.png",
+     "frames": 4.0,
+     "h": 55.0,
+     "key": 13.9,
+     "note": "frames forward for +x, backward for -x",
+     "pivot": [
+      -110.0,
+      -178.0
+     ],
+     "range_x": [
+      8.2,
+      14.6
+     ],
+     "tile_per_frame": 0.028,
+     "w": 69.0
+    },
+    "signal_e": {
+     "class": "sorted",
+     "file": "rooms/hub_signal_e.png",
+     "frames": 3.0,
+     "frames_are": [
+      "red",
+      "green",
+      "off"
+     ],
+     "h": 41.0,
+     "key": 23.693,
+     "pivot": [
+      -306.0,
+      -426.0
+     ],
+     "w": 25.0
+    },
+    "signal_m": {
+     "class": "sorted",
+     "file": "rooms/hub_signal_m.png",
+     "frames": 3.0,
+     "frames_are": [
+      "red",
+      "green",
+      "off"
+     ],
+     "h": 41.0,
+     "key": 23.622,
+     "pivot": [
+      -79.0,
+      -312.0
+     ],
+     "w": 25.0
+    },
+    "signal_w": {
+     "class": "sorted",
+     "file": "rooms/hub_signal_w.png",
+     "frames": 3.0,
+     "frames_are": [
+      "red",
+      "green",
+      "off"
+     ],
+     "h": 41.0,
+     "key": 19.924,
+     "pivot": [
+      120.0,
+      -98.0
+     ],
+     "w": 25.0
+    },
+    "slabs_n": {
+     "class": "sorted",
+     "file": "rooms/hub_slabs_n.png",
+     "frames": 1.0,
+     "h": 48.0,
+     "key": 16.5,
+     "pivot": [
+      -435.0,
+      -229.0
+     ],
+     "w": 62.0
+    },
+    "slabs_n2": {
+     "class": "sorted",
+     "file": "rooms/hub_slabs_n2.png",
+     "frames": 1.0,
+     "h": 43.0,
+     "key": 17.9,
+     "pivot": [
+      -390.0,
+      -256.0
+     ],
+     "w": 61.0
+    },
+    "slabs_s": {
+     "class": "sorted",
+     "file": "rooms/hub_slabs_s.png",
+     "frames": 1.0,
+     "h": 43.0,
+     "key": 25.552,
+     "pivot": [
+      231.0,
+      -240.0
+     ],
+     "w": 61.0
+    },
+    "stage_bed": {
+     "class": "ground",
+     "file": "rooms/hub_stage_bed.png",
+     "frames": 1.0,
+     "h": 496.0,
+     "key": 0.0,
+     "pivot": [
+      292.0,
+      -27.0
+     ],
+     "w": 729.0
+    },
+    "stage_prep": {
+     "class": "ground",
+     "file": "rooms/hub_stage_prep.png",
+     "frames": 1.0,
+     "h": 421.0,
+     "key": 0.0,
+     "pivot": [
+      285.0,
+      -102.0
+     ],
+     "w": 722.0
+    },
+    "stop_a": {
+     "class": "sorted",
+     "file": "rooms/hub_stop_a.png",
+     "frames": 1.0,
+     "h": 30.0,
+     "key": 11.95,
+     "pivot": [
+      -78.0,
+      -170.0
+     ],
+     "w": 36.0
+    },
+    "stop_b": {
+     "class": "sorted",
+     "file": "rooms/hub_stop_b.png",
+     "frames": 1.0,
+     "h": 30.0,
+     "key": 19.95,
+     "pivot": [
+      -334.0,
+      -298.0
+     ],
+     "w": 36.0
+    },
+    "store": {
+     "class": "sorted",
+     "file": "rooms/hub_store.png",
+     "frames": 1.0,
+     "h": 95.0,
+     "key": 27.0,
+     "pivot": [
+      423.0,
+      -171.0
+     ],
+     "w": 127.0
+    }
+   },
+   "roads": [
+    [
+     [
+      -3.0,
+      6.9
+     ],
+     [
+      23.0,
+      6.9
+     ]
+    ],
+    [
+     [
+      -3.0,
+      8.4
+     ],
+     [
+      23.0,
+      8.4
+     ]
+    ],
+    [
+     [
+      -3.0,
+      8.4
+     ],
+     [
+      3.2,
+      8.4
+     ],
+     [
+      3.9,
+      8.586
+     ],
+     [
+      8.311,
+      10.414
+     ],
+     [
+      9.011,
+      10.6
+     ],
+     [
+      23.0,
+      10.6
+     ]
+    ],
+    [
+     [
+      -3.0,
+      8.4
+     ],
+     [
+      3.2,
+      8.4
+     ],
+     [
+      3.9,
+      8.586
+     ],
+     [
+      8.311,
+      10.414
+     ],
+     [
+      9.011,
+      10.6
+     ],
+     [
+      9.411,
+      10.6
+     ],
+     [
+      10.111,
+      10.786
+     ],
+     [
+      12.833,
+      11.914
+     ],
+     [
+      13.533,
+      12.1
+     ],
+     [
+      23.0,
+      12.1
+     ]
+    ]
+   ],
+   "size": [
+    20.0,
+    14.0
+   ],
+   "tracks_y": [
+    6.9,
+    8.4,
+    10.6,
+    12.1
+   ],
+   "turnouts": [
+    {
+     "at": [
+      3.0,
+      8.39999961853027
+     ],
+     "id": "w1",
+     "to": [
+      9.211,
+      10.6000003814697
+     ]
+    },
+    {
+     "at": [
+      9.211,
+      10.6000003814697
+     ],
+     "id": "w2",
+     "to": [
+      13.733,
+      12.1000003814697
+     ]
+    },
+    {
+     "at": [
+      8.4,
+      6.90000009536743
+     ],
+     "id": "m1",
+     "to": [
+      12.921,
+      8.39999961853027
+     ]
+    },
+    {
+     "at": [
+      12.921,
+      8.39999961853027
+     ],
+     "id": "m2",
+     "to": [
+      8.4,
+      6.90000009536743
+     ]
+    },
+    {
+     "at": [
+      14.6,
+      10.6000003814697
+     ],
+     "id": "e1",
+     "to": [
+      19.121,
+      12.1000003814697
+     ]
+    },
+    {
+     "at": [
+      19.121,
+      12.1000003814697
+     ],
+     "id": "e2",
+     "to": [
+      14.6,
+      10.6000003814697
+     ]
+    }
+   ],
+   "wall_gap_w": [
+    6.0,
+    9.0
+   ]
+  },
+  "shaft": {
+   "note": "on every floor above the station, in the hall's west wall (x 0, y 3 .. 6): inside, then the deck clipped to `opening` (y tiles, z metres at x 0), then front",
+   "opening": [
+    [
+     3.20000004768372,
+     0.0
+    ],
+    [
+     5.80000019073486,
+     0.0
+    ],
+    [
+     5.80000019073486,
+     5.90000009536743
+    ],
+    [
+     3.20000004768372,
+     5.90000009536743
+    ]
+   ],
+   "origin": [
+    0.0,
+    0.0
+   ],
+   "props": {
+    "front": {
+     "class": "sorted",
+     "file": "rooms/shaft_front.png",
+     "frames": 2.0,
+     "frames_are": [
+      "still",
+      "the deck moves"
+     ],
+     "h": 119.0,
+     "key": 7.02,
+     "pivot": [
+      193.0,
+      19.0
+     ],
+     "w": 104.0
+    },
+    "inside": {
+     "class": "sorted",
+     "file": "rooms/shaft_inside.png",
+     "frames": 1.0,
+     "h": 100.0,
+     "key": 7.0,
+     "pivot": [
+      186.0,
+      7.0
+     ],
+     "w": 84.0
+    },
+    "inside_dark": {
+     "class": "sorted",
+     "file": "rooms/shaft_inside_dark.png",
+     "frames": 1.0,
+     "h": 100.0,
+     "key": 7.0,
+     "pivot": [
+      186.0,
+      7.0
+     ],
+     "w": 84.0
+    }
+   }
+  },
+  "station": {
+   "car_y": [
+    6.25,
+    2.75
+   ],
+   "crane_cycle": {
+    "keys": [
+     [
+      0.0,
+      6.0,
+      2.2,
+      5.6,
+      0.0
+     ],
+     [
+      0.12,
+      6.0,
+      2.2,
+      2.95,
+      0.0
+     ],
+     [
+      0.2,
+      6.0,
+      2.2,
+      2.95,
+      2.0
+     ],
+     [
+      0.22,
+      6.0,
+      2.2,
+      2.95,
+      3.0
+     ],
+     [
+      0.36,
+      6.0,
+      2.2,
+      5.6,
+      3.0
+     ],
+     [
+      0.52,
+      5.2,
+      3.9,
+      5.6,
+      3.0
+     ],
+     [
+      0.64,
+      5.2,
+      3.9,
+      1.85,
+      3.0
+     ],
+     [
+      0.68,
+      5.2,
+      3.9,
+      1.85,
+      2.0
+     ],
+     [
+      0.72,
+      5.2,
+      3.9,
+      1.85,
+      0.0
+     ],
+     [
+      0.84,
+      5.2,
+      3.9,
+      5.6,
+      0.0
+     ],
+     [
+      1.0,
+      6.0,
+      2.2,
+      5.6,
+      0.0
+     ]
+    ],
+    "note": "keys [time 0..1, bridge y, trolley x, hook z m, grab frame]; the car's side: track centre x, the box: 3.9. Unloading; play backwards (grab frames too) to load",
+    "s": 12.0
+   },
+   "deck_rect": [
+    3.0,
+    0.0,
+    3.0,
+    3.0
+   ],
+   "origin": [
+    -6.0,
+    3.0
+   ],
+   "props": {
+    "booth": {
+     "class": "sorted",
+     "file": "rooms/station_booth.png",
+     "frames": 4.0,
+     "h": 67.0,
+     "hz": 4.0,
+     "key": 13.9,
+     "pivot": [
+      134.0,
+      -169.0
+     ],
+     "w": 73.0
+    },
+    "booth_dark": {
+     "class": "sorted",
+     "file": "rooms/station_booth_dark.png",
+     "frames": 1.0,
+     "h": 55.0,
+     "key": 13.9,
+     "pivot": [
+      125.0,
+      -181.0
+     ],
+     "w": 63.0
+    },
+    "crane_bridge": {
+     "at": [
+      0.0,
+      6.0
+     ],
+     "class": "move",
+     "file": "rooms/station_crane_bridge.png",
+     "frames": 1.0,
+     "h": 117.0,
+     "key": 14.0,
+     "pivot": [
+      206.0,
+      -20.0
+     ],
+     "w": 217.0
+    },
+    "crane_grab": {
+     "at": [
+      2.0,
+      6.0
+     ],
+     "class": "move",
+     "file": "rooms/station_crane_grab.png",
+     "frames": 4.0,
+     "frames_are": [
+      "open",
+      "closing",
+      "closed",
+      "closed with 4 pallets"
+     ],
+     "h": 36.0,
+     "key": 13.9,
+     "pivot": [
+      149.0,
+      -71.0
+     ],
+     "w": 42.0,
+     "z_m": 5.0
+    },
+    "crane_trolley": {
+     "at": [
+      2.0,
+      6.0
+     ],
+     "class": "move",
+     "file": "rooms/station_crane_trolley.png",
+     "frames": 4.0,
+     "h": 24.0,
+     "hz": 10.0,
+     "key": 14.05,
+     "pivot": [
+      145.0,
+      -41.0
+     ],
+     "w": 34.0
+    },
+    "door": {
+     "class": "near",
+     "file": "rooms/station_door.png",
+     "frames": 6.0,
+     "h": 111.0,
+     "hz": 3.0,
+     "key": 15.1,
+     "pivot": [
+      49.0,
+      -108.0
+     ],
+     "w": 201.0
+    },
+    "gate_n": {
+     "class": "ground",
+     "file": "rooms/station_gate_n.png",
+     "frames": 6.0,
+     "frames_are": "0 shut .. 5 up",
+     "h": 82.0,
+     "hz": 3.0,
+     "key": 0.2,
+     "pivot": [
+      -14.0,
+      46.0
+     ],
+     "w": 79.0
+    },
+    "gate_s": {
+     "class": "near",
+     "file": "rooms/station_gate_s.png",
+     "frames": 6.0,
+     "frames_are": "0 shut .. 5 up; cut at 1.1 m like the wall, so only 0 and 1 show the leaf",
+     "h": 60.0,
+     "hz": 3.0,
+     "key": 15.05,
+     "pivot": [
+      283.0,
+      -130.0
+     ],
+     "w": 96.0
+    },
+    "ground": {
+     "class": "ground",
+     "file": "rooms/station_ground.png",
+     "frames": 1.0,
+     "h": 318.0,
+     "key": 0.0,
+     "pivot": [
+      325.0,
+      78.0
+     ],
+     "w": 557.0
+    },
+    "ground_damaged": {
+     "class": "ground",
+     "file": "rooms/station_ground_damaged.png",
+     "frames": 1.0,
+     "h": 318.0,
+     "key": 0.0,
+     "pivot": [
+      325.0,
+      78.0
+     ],
+     "w": 557.0
+    },
+    "ground_dark": {
+     "class": "ground",
+     "file": "rooms/station_ground_dark.png",
+     "frames": 1.0,
+     "h": 318.0,
+     "key": 0.0,
+     "pivot": [
+      325.0,
+      78.0
+     ],
+     "w": 557.0
+    },
+    "ground_ruin": {
+     "class": "ground",
+     "file": "rooms/station_ground_ruin.png",
+     "frames": 1.0,
+     "h": 318.0,
+     "key": 0.0,
+     "pivot": [
+      325.0,
+      78.0
+     ],
+     "w": 557.0
+    },
+    "lift_deck": {
+     "class": "move",
+     "file": "rooms/station_lift_deck.png",
+     "frames": 2.0,
+     "frames_are": [
+      "free",
+      "wedges out (braked)"
+     ],
+     "h": 108.0,
+     "key": 3.0,
+     "pivot": [
+      -1.0,
+      -45.0
+     ],
+     "w": 190.0
+    },
+    "lift_gate": {
+     "class": "sorted",
+     "file": "rooms/station_lift_gate.png",
+     "frames": 5.0,
+     "h": 62.0,
+     "hz": 6.0,
+     "key": 7.55,
+     "pivot": [
+      1.0,
+      -83.0
+     ],
+     "w": 97.0
+    },
+    "lift_post_e": {
+     "class": "sorted",
+     "file": "rooms/station_lift_post_e.png",
+     "frames": 1.0,
+     "h": 97.0,
+     "key": 9.0,
+     "pivot": [
+      -83.0,
+      -59.0
+     ],
+     "w": 49.0
+    },
+    "lift_post_w": {
+     "class": "sorted",
+     "file": "rooms/station_lift_post_w.png",
+     "frames": 1.0,
+     "h": 97.0,
+     "key": 6.2,
+     "pivot": [
+      5.0,
+      -15.0
+     ],
+     "w": 49.0
+    },
+    "lift_ropes": {
+     "class": "sorted",
+     "draw": "over the deck while it is at or below this floor, cut at the deck's sockets; z 0.5 .. 7.9 m",
+     "file": "rooms/station_lift_ropes.png",
+     "frames": 1.0,
+     "h": 141.0,
+     "key": 4.4,
+     "pivot": [
+      -28.0,
+      16.0
+     ],
+     "w": 136.0
+    },
+    "lift_sheaves": {
+     "class": "sorted",
+     "file": "rooms/station_lift_sheaves.png",
+     "frames": 6.0,
+     "h": 53.0,
+     "hz": 12.0,
+     "key": 3.06,
+     "note": "plays while the lift moves; backwards on the way up",
+     "pivot": [
+      -87.0,
+      21.0
+     ],
+     "w": 87.0
+    },
+    "lift_weight": {
+     "class": "move",
+     "file": "rooms/station_lift_weight.png",
+     "frames": 1.0,
+     "h": 72.0,
+     "key": 3.05,
+     "pivot": [
+      -118.0,
+      -13.0
+     ],
+     "w": 43.0
+    },
+    "near": {
+     "class": "near",
+     "file": "rooms/station_near.png",
+     "frames": 1.0,
+     "h": 162.0,
+     "key": 15.0,
+     "pivot": [
+      291.0,
+      -80.0
+     ],
+     "w": 487.0
+    },
+    "pallet": {
+     "at": [
+      3.68,
+      4.4
+     ],
+     "class": "sorted",
+     "file": "rooms/station_pallet.png",
+     "frames": 4.0,
+     "h": 23.0,
+     "key": 8.1,
+     "note": "one pallet of the lay-down box, four kinds; slots every 0.26 tile in y and 0.34 in x",
+     "pivot": [
+      33.0,
+      -112.0
+     ],
+     "w": 22.0
+    },
+    "runway": {
+     "class": "sorted",
+     "file": "rooms/station_runway.png",
+     "frames": 1.0,
+     "h": 165.0,
+     "key": 13.5,
+     "pivot": [
+      102.0,
+      -80.0
+     ],
+     "w": 214.0
+    },
+    "signal_n": {
+     "class": "sorted",
+     "file": "rooms/station_signal_n.png",
+     "frames": 3.0,
+     "frames_are": [
+      "red",
+      "green",
+      "off"
+     ],
+     "h": 42.0,
+     "key": 3.4,
+     "pivot": [
+      -74.0,
+      -19.0
+     ],
+     "w": 25.0
+    },
+    "signal_s": {
+     "class": "sorted",
+     "file": "rooms/station_signal_s.png",
+     "frames": 3.0,
+     "frames_are": [
+      "red",
+      "green",
+      "off"
+     ],
+     "h": 42.0,
+     "key": 11.6,
+     "pivot": [
+      186.0,
+      -149.0
+     ],
+     "w": 25.0
+    },
+    "stage_dig": {
+     "class": "ground",
+     "file": "rooms/station_stage_dig.png",
+     "frames": 1.0,
+     "h": 319.0,
+     "key": 0.0,
+     "pivot": [
+      300.0,
+      79.0
+     ],
+     "w": 533.0
+    },
+    "stage_fit": {
+     "class": "ground",
+     "file": "rooms/station_stage_fit.png",
+     "frames": 1.0,
+     "h": 318.0,
+     "key": 0.0,
+     "pivot": [
+      299.0,
+      78.0
+     ],
+     "w": 531.0
+    },
+    "stage_shell": {
+     "class": "ground",
+     "file": "rooms/station_stage_shell.png",
+     "frames": 1.0,
+     "h": 319.0,
+     "key": 0.0,
+     "pivot": [
+      300.0,
+      79.0
+     ],
+     "w": 533.0
+    }
+   },
+   "size": [
+    6.0,
+    9.0
+   ],
+   "track_x": {
+    "home": 0.8,
+    "visitor": 2.2
+   }
+  },
+  "track": {
+   "note": "x along +x, y along +y, cAB a quarter curve between tile sides A and B (0 +x, 1 +y, 2 -x, 3 -y)",
+   "props": {
+    "c01": {
+     "class": "ground",
+     "file": "rooms/track_c01.png",
+     "frames": 7.0,
+     "frames_are": [
+      "laid",
+      "lay_0 cut out",
+      "lay_1 slab",
+      "lay_2 rails in",
+      "lay_3 welding",
+      "cut",
+      "relaid"
+     ],
+     "h": 38.0,
+     "key": 0.0,
+     "pivot": [
+      31.0,
+      6.0
+     ],
+     "w": 62.0
+    },
+    "c12": {
+     "class": "ground",
+     "file": "rooms/track_c12.png",
+     "frames": 7.0,
+     "frames_are": [
+      "laid",
+      "lay_0 cut out",
+      "lay_1 slab",
+      "lay_2 rails in",
+      "lay_3 welding",
+      "cut",
+      "relaid"
+     ],
+     "h": 37.0,
+     "key": 0.0,
+     "pivot": [
+      31.0,
+      6.0
+     ],
+     "w": 57.0
+    },
+    "c23": {
+     "class": "ground",
+     "file": "rooms/track_c23.png",
+     "frames": 7.0,
+     "frames_are": [
+      "laid",
+      "lay_0 cut out",
+      "lay_1 slab",
+      "lay_2 rails in",
+      "lay_3 welding",
+      "cut",
+      "relaid"
+     ],
+     "h": 35.0,
+     "key": 0.0,
+     "pivot": [
+      31.0,
+      6.0
+     ],
+     "w": 62.0
+    },
+    "c30": {
+     "class": "ground",
+     "file": "rooms/track_c30.png",
+     "frames": 7.0,
+     "frames_are": [
+      "laid",
+      "lay_0 cut out",
+      "lay_1 slab",
+      "lay_2 rails in",
+      "lay_3 welding",
+      "cut",
+      "relaid"
+     ],
+     "h": 37.0,
+     "key": 0.0,
+     "pivot": [
+      26.0,
+      6.0
+     ],
+     "w": 57.0
+    },
+    "x": {
+     "class": "ground",
+     "file": "rooms/track_x.png",
+     "frames": 7.0,
+     "frames_are": [
+      "laid",
+      "lay_0 cut out",
+      "lay_1 slab",
+      "lay_2 rails in",
+      "lay_3 welding",
+      "cut",
+      "relaid"
+     ],
+     "h": 38.0,
+     "key": 0.0,
+     "pivot": [
+      32.0,
+      6.0
+     ],
+     "w": 65.0
+    },
+    "y": {
+     "class": "ground",
+     "file": "rooms/track_y.png",
+     "frames": 7.0,
+     "frames_are": [
+      "laid",
+      "lay_0 cut out",
+      "lay_1 slab",
+      "lay_2 rails in",
+      "lay_3 welding",
+      "cut",
+      "relaid"
+     ],
+     "h": 38.0,
+     "key": 0.0,
+     "pivot": [
+      32.0,
+      6.0
+     ],
+     "w": 65.0
+    }
+   }
+  }
+ },
+ "tile": [
+  64,
+  32
+ ],
+ "vehicles": {
+  "a_g13_rail_armour": {
+   "anim61": {
+    "damaged": "damaged_light",
+    "fire12": [
+     "fire12_0",
+     "fire12_1",
+     "fire12_2",
+     "fire12_3"
+    ],
+    "idle12": [
+     "idle",
+     "idle12_1",
+     "idle12_2"
+    ],
+    "kick12": 0.03,
+    "motion12": {
+     "kinds": [
+      "wheeled"
+     ],
+     "ride_dy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "roll": {
+      "back": "play move12 backwards when the car moves toward its end B",
+      "deg_per_frame": 22.5,
+      "sym": 4.0,
+      "wheel_r_m": 0.46
+     }
+    },
+    "move12": [
+     "move12_0",
+     "move12_1",
+     "move12_2",
+     "move12_3",
+     "move12_4",
+     "move12_5",
+     "move12_6",
+     "move12_7"
+    ],
+    "move12_tile": 2.7679,
+    "reload12": [
+     "reload12_0",
+     "reload12_1",
+     "reload12_2"
+    ],
+    "turn_l12": "turn_l12",
+    "turn_r12": "turn_r12",
+    "v": 1.0
+   },
+   "clips": {
+    "brake": [
+     "brake_0",
+     "brake_1",
+     "brake_2"
+    ],
+    "couple": [
+     "couple_0",
+     "couple_1",
+     "couple_2",
+     "couple_3"
+    ],
+    "door": [
+     "door_0",
+     "door_1",
+     "door_2"
+    ]
+   },
+   "damage": {
+    "destroyed": "destroyed",
+    "heavy": "damaged_heavy",
+    "light": "damaged_light"
+   },
+   "facings": 16.0,
+   "fh": 133.0,
+   "file": "units/a_g13_rail_armour.png",
+   "fires": [
+    [
+     [
+      116.8,
+      67.3
+     ],
+     [
+      59.2,
+      41.7
+     ]
+    ],
+    [
+     [
+      108.5,
+      70.6
+     ],
+     [
+      74.9,
+      36.0
+     ]
+    ],
+    [
+     [
+      98.3,
+      72.1
+     ],
+     [
+      93.7,
+      33.6
+     ]
+    ],
+    [
+     [
+      87.7,
+      71.5
+     ],
+     [
+      113.0,
+      35.1
+     ]
+    ],
+    [
+     [
+      78.4,
+      68.9
+     ],
+     [
+      129.6,
+      40.1
+     ]
+    ],
+    [
+     [
+      71.8,
+      64.8
+     ],
+     [
+      141.1,
+      47.9
+     ]
+    ],
+    [
+     [
+      68.8,
+      59.7
+     ],
+     [
+      145.8,
+      57.4
+     ]
+    ],
+    [
+     [
+      70.0,
+      54.4
+     ],
+     [
+      142.9,
+      67.0
+     ]
+    ],
+    [
+     [
+      75.2,
+      49.7
+     ],
+     [
+      132.8,
+      75.3
+     ]
+    ],
+    [
+     [
+      83.5,
+      46.4
+     ],
+     [
+      117.1,
+      81.1
+     ]
+    ],
+    [
+     [
+      93.7,
+      44.9
+     ],
+     [
+      98.3,
+      83.4
+     ]
+    ],
+    [
+     [
+      104.3,
+      45.5
+     ],
+     [
+      79.0,
+      81.9
+     ]
+    ],
+    [
+     [
+      113.6,
+      48.1
+     ],
+     [
+      62.4,
+      76.9
+     ]
+    ],
+    [
+     [
+      120.2,
+      52.3
+     ],
+     [
+      50.9,
+      69.1
+     ]
+    ],
+    [
+     [
+      123.2,
+      57.4
+     ],
+     [
+      46.2,
+      59.7
+     ]
+    ],
+    [
+     [
+      122.0,
+      62.7
+     ],
+     [
+      49.1,
+      50.0
+     ]
+    ]
+   ],
+   "frames": [
+    "idle",
+    "idle12_1",
+    "idle12_2",
+    "move12_0",
+    "move12_1",
+    "move12_2",
+    "move12_3",
+    "move12_4",
+    "move12_5",
+    "move12_6",
+    "move12_7",
+    "turn_l12",
+    "turn_r12",
+    "fire12_0",
+    "fire12_1",
+    "fire12_2",
+    "fire12_3",
+    "reload12_0",
+    "reload12_1",
+    "reload12_2"
+   ],
+   "fw": 199.0,
+   "g7": {
+    "art": "G13 slice 4 s4-art1 (LOG-03)",
+    "class": "vehicle",
+    "exporter": "tools/art/g13_rail_sprites.gd",
+    "mirror": -1.0,
+    "model": "tools/art/g13_rail_model.gd",
+    "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+   },
+   "lamps": {
+    "a": [
+     [
+      [
+       157.4,
+       94.1
+      ],
+      [
+       137.8,
+       103.9
+      ]
+     ],
+     [
+      [
+       136.7,
+       104.3
+      ],
+      [
+       111.2,
+       109.6
+      ]
+     ],
+     [
+      [
+       109.8,
+       109.7
+      ],
+      [
+       82.2,
+       109.7
+      ]
+     ],
+     [
+      [
+       80.8,
+       109.6
+      ],
+      [
+       55.3,
+       104.3
+      ]
+     ],
+     [
+      [
+       54.2,
+       103.9
+      ],
+      [
+       34.6,
+       94.1
+      ]
+     ],
+     [
+      [
+       33.9,
+       93.6
+      ],
+      [
+       23.3,
+       80.8
+      ]
+     ],
+     [
+      [
+       23.0,
+       80.1
+      ],
+      [
+       23.0,
+       66.3
+      ]
+     ],
+     [
+      [
+       23.3,
+       65.6
+      ],
+      [
+       33.9,
+       52.9
+      ]
+     ],
+     [
+      [
+       34.6,
+       52.3
+      ],
+      [
+       54.2,
+       42.5
+      ]
+     ],
+     [
+      [
+       55.3,
+       42.2
+      ],
+      [
+       80.8,
+       36.9
+      ]
+     ],
+     [
+      [
+       82.2,
+       36.7
+      ],
+      [
+       109.8,
+       36.7
+      ]
+     ],
+     [
+      [
+       111.2,
+       36.9
+      ],
+      [
+       136.7,
+       42.2
+      ]
+     ],
+     [
+      [
+       137.8,
+       42.5
+      ],
+      [
+       157.4,
+       52.3
+      ]
+     ],
+     [
+      [
+       158.1,
+       52.9
+      ],
+      [
+       168.7,
+       65.6
+      ]
+     ],
+     [
+      [
+       169.0,
+       66.3
+      ],
+      [
+       169.0,
+       80.1
+      ]
+     ],
+     [
+      [
+       168.7,
+       80.8
+      ],
+      [
+       158.1,
+       93.6
+      ]
+     ]
+    ],
+    "b": [
+     [
+      [
+       54.2,
+       42.5
+      ],
+      [
+       34.6,
+       52.3
+      ]
+     ],
+     [
+      [
+       80.8,
+       36.9
+      ],
+      [
+       55.3,
+       42.2
+      ]
+     ],
+     [
+      [
+       109.8,
+       36.7
+      ],
+      [
+       82.2,
+       36.7
+      ]
+     ],
+     [
+      [
+       136.7,
+       42.2
+      ],
+      [
+       111.2,
+       36.9
+      ]
+     ],
+     [
+      [
+       157.4,
+       52.3
+      ],
+      [
+       137.8,
+       42.5
+      ]
+     ],
+     [
+      [
+       168.7,
+       65.6
+      ],
+      [
+       158.1,
+       52.9
+      ]
+     ],
+     [
+      [
+       169.0,
+       80.1
+      ],
+      [
+       169.0,
+       66.3
+      ]
+     ],
+     [
+      [
+       158.1,
+       93.6
+      ],
+      [
+       168.7,
+       80.8
+      ]
+     ],
+     [
+      [
+       137.8,
+       103.9
+      ],
+      [
+       157.4,
+       94.1
+      ]
+     ],
+     [
+      [
+       111.2,
+       109.6
+      ],
+      [
+       136.7,
+       104.3
+      ]
+     ],
+     [
+      [
+       82.2,
+       109.7
+      ],
+      [
+       109.8,
+       109.7
+      ]
+     ],
+     [
+      [
+       55.3,
+       104.3
+      ],
+      [
+       80.8,
+       109.6
+      ]
+     ],
+     [
+      [
+       34.6,
+       94.1
+      ],
+      [
+       54.2,
+       103.9
+      ]
+     ],
+     [
+      [
+       23.3,
+       80.8
+      ],
+      [
+       33.9,
+       93.6
+      ]
+     ],
+     [
+      [
+       23.0,
+       66.3
+      ],
+      [
+       23.0,
+       80.1
+      ]
+     ],
+     [
+      [
+       33.9,
+       52.9
+      ],
+      [
+       23.3,
+       65.6
+      ]
+     ]
+    ]
+   },
+   "length_m": 14.0,
+   "mask": "units/a_g13_rail_armour_mask.png",
+   "name": "UR-2 Armoured car",
+   "pivot": [
+    96.0,
+    84.0
+   ],
+   "row_deg": 22.5,
+   "sheets": {
+    "hull": {
+     "file": "units/a_g13_rail_armour_hull.png",
+     "frames": [
+      "hull_idle",
+      "hull_idle12_1",
+      "hull_idle12_2",
+      "hull_move12_0",
+      "hull_move12_1",
+      "hull_move12_2",
+      "hull_move12_3",
+      "hull_move12_4",
+      "hull_move12_5",
+      "hull_move12_6",
+      "hull_move12_7",
+      "hull_turn_l12",
+      "hull_turn_r12",
+      "hull_damaged_light",
+      "hull_damaged_heavy"
+     ],
+     "mask": "units/a_g13_rail_armour_hull_mask.png"
+    },
+    "states": {
+     "file": "units/a_g13_rail_armour_states.png",
+     "frames": [
+      "brake_0",
+      "brake_1",
+      "brake_2",
+      "couple_0",
+      "couple_1",
+      "couple_2",
+      "couple_3",
+      "lamps_a",
+      "lamps_b",
+      "damaged_light",
+      "damaged_heavy",
+      "destroyed",
+      "door_0",
+      "door_1",
+      "door_2"
+     ],
+     "mask": "units/a_g13_rail_armour_states_mask.png"
+    }
+   },
+   "size_m": [
+    14.0,
+    3.2
+   ],
+   "turrets": {
+    "draw": "to aim: hull sheet frame (hull_*), then each turret at its `at` point of the car's row, the turret's own row = its world yaw; the baked main sheet is the car at rest and in transit",
+    "gun": {
+     "at": [
+      [
+       122.8,
+       68.5
+      ],
+      [
+       110.5,
+       72.6
+      ],
+      [
+       96.0,
+       74.0
+      ],
+      [
+       81.5,
+       72.6
+      ],
+      [
+       69.2,
+       68.5
+      ],
+      [
+       61.0,
+       62.3
+      ],
+      [
+       58.1,
+       55.1
+      ],
+      [
+       61.0,
+       47.8
+      ],
+      [
+       69.2,
+       41.7
+      ],
+      [
+       81.5,
+       37.6
+      ],
+      [
+       96.0,
+       36.1
+      ],
+      [
+       110.5,
+       37.6
+      ],
+      [
+       122.8,
+       41.7
+      ],
+      [
+       131.0,
+       47.8
+      ],
+      [
+       133.9,
+       55.1
+      ],
+      [
+       131.0,
+       62.3
+      ]
+     ],
+     "facings": 16.0,
+     "fh": 128.0,
+     "file": "units/a_g13_rail_armour_gun.png",
+     "fire_hz": 12.0,
+     "frames": [
+      "idle",
+      "fire_0",
+      "fire_1",
+      "fire_2",
+      "fire_3",
+      "reload_0",
+      "reload_1",
+      "reload_2"
+     ],
+     "fw": 128.0,
+     "mask": "units/a_g13_rail_armour_gun_mask.png",
+     "pivot": [
+      64.0,
+      72.0
+     ],
+     "turn_deg_s": 40.0
+    },
+    "twin": {
+     "at": [
+      [
+       66.0,
+       40.1
+      ],
+      [
+       79.8,
+       35.5
+      ],
+      [
+       96.0,
+       33.9
+      ],
+      [
+       112.2,
+       35.5
+      ],
+      [
+       126.0,
+       40.1
+      ],
+      [
+       135.2,
+       47.0
+      ],
+      [
+       138.4,
+       55.1
+      ],
+      [
+       135.2,
+       63.2
+      ],
+      [
+       126.0,
+       70.1
+      ],
+      [
+       112.2,
+       74.7
+      ],
+      [
+       96.0,
+       76.3
+      ],
+      [
+       79.8,
+       74.7
+      ],
+      [
+       66.0,
+       70.1
+      ],
+      [
+       56.8,
+       63.2
+      ],
+      [
+       53.6,
+       55.1
+      ],
+      [
+       56.8,
+       47.0
+      ]
+     ],
+     "facings": 16.0,
+     "fh": 128.0,
+     "file": "units/a_g13_rail_armour_twin.png",
+     "fire_hz": 12.0,
+     "frames": [
+      "idle",
+      "fire_0",
+      "fire_1",
+      "fire_2",
+      "fire_3"
+     ],
+     "fw": 128.0,
+     "pivot": [
+      64.0,
+      72.0
+     ],
+     "turn_deg_s": 90.0
+    }
+   }
+  },
+  "a_g13_rail_engine": {
+   "anim12_unarmed": true,
+   "anim61": {
+    "damaged": "damaged_light",
+    "idle12": [
+     "idle",
+     "idle12_1",
+     "idle12_2"
+    ],
+    "motion12": {
+     "kinds": [
+      "wheeled",
+      "spin"
+     ],
+     "ride_dy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "roll": {
+      "back": "play move12 backwards when the car moves toward its end B",
+      "deg_per_frame": 22.5,
+      "sym": 4.0,
+      "wheel_r_m": 0.46
+     }
+    },
+    "move12": [
+     "move12_0",
+     "move12_1",
+     "move12_2",
+     "move12_3",
+     "move12_4",
+     "move12_5",
+     "move12_6",
+     "move12_7"
+    ],
+    "move12_tile": 2.7679,
+    "turn_l12": "turn_l12",
+    "turn_r12": "turn_r12",
+    "v": 1.0
+   },
+   "clips": {
+    "brake": [
+     "brake_0",
+     "brake_1",
+     "brake_2"
+    ],
+    "couple": [
+     "couple_0",
+     "couple_1",
+     "couple_2",
+     "couple_3"
+    ],
+    "door": [
+     "door_0",
+     "door_1",
+     "door_2",
+     "door_3"
+    ]
+   },
+   "damage": {
+    "destroyed": "destroyed",
+    "heavy": "damaged_heavy",
+    "light": "damaged_light"
+   },
+   "facings": 16.0,
+   "fh": 110.0,
+   "file": "units/a_g13_rail_engine.png",
+   "fires": [
+    [
+     [
+      102.8,
+      51.3
+     ],
+     [
+      45.2,
+      25.7
+     ]
+    ],
+    [
+     [
+      94.5,
+      54.6
+     ],
+     [
+      60.9,
+      20.0
+     ]
+    ],
+    [
+     [
+      84.3,
+      56.1
+     ],
+     [
+      79.7,
+      17.6
+     ]
+    ],
+    [
+     [
+      73.7,
+      55.5
+     ],
+     [
+      99.0,
+      19.1
+     ]
+    ],
+    [
+     [
+      64.4,
+      52.9
+     ],
+     [
+      115.6,
+      24.1
+     ]
+    ],
+    [
+     [
+      57.8,
+      48.8
+     ],
+     [
+      127.1,
+      31.9
+     ]
+    ],
+    [
+     [
+      54.8,
+      43.7
+     ],
+     [
+      131.8,
+      41.4
+     ]
+    ],
+    [
+     [
+      56.0,
+      38.4
+     ],
+     [
+      128.9,
+      51.0
+     ]
+    ],
+    [
+     [
+      61.2,
+      33.7
+     ],
+     [
+      118.8,
+      59.3
+     ]
+    ],
+    [
+     [
+      69.5,
+      30.4
+     ],
+     [
+      103.1,
+      65.1
+     ]
+    ],
+    [
+     [
+      79.7,
+      28.9
+     ],
+     [
+      84.3,
+      67.4
+     ]
+    ],
+    [
+     [
+      90.3,
+      29.5
+     ],
+     [
+      65.0,
+      65.9
+     ]
+    ],
+    [
+     [
+      99.6,
+      32.1
+     ],
+     [
+      48.4,
+      60.9
+     ]
+    ],
+    [
+     [
+      106.2,
+      36.3
+     ],
+     [
+      36.9,
+      53.1
+     ]
+    ],
+    [
+     [
+      109.2,
+      41.4
+     ],
+     [
+      32.2,
+      43.7
+     ]
+    ],
+    [
+     [
+      108.0,
+      46.7
+     ],
+     [
+      35.1,
+      34.0
+     ]
+    ]
+   ],
+   "frames": [
+    "idle",
+    "idle12_1",
+    "idle12_2",
+    "move12_0",
+    "move12_1",
+    "move12_2",
+    "move12_3",
+    "move12_4",
+    "move12_5",
+    "move12_6",
+    "move12_7",
+    "turn_l12",
+    "turn_r12"
+   ],
+   "fw": 167.0,
+   "g7": {
+    "art": "G13 slice 4 s4-art1 (LOG-03)",
+    "class": "vehicle",
+    "exporter": "tools/art/g13_rail_sprites.gd",
+    "mirror": -1.0,
+    "model": "tools/art/g13_rail_model.gd",
+    "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+   },
+   "lamps": {
+    "a": [
+     [
+      [
+       143.4,
+       78.1
+      ],
+      [
+       123.8,
+       87.9
+      ]
+     ],
+     [
+      [
+       122.7,
+       88.3
+      ],
+      [
+       97.2,
+       93.6
+      ]
+     ],
+     [
+      [
+       95.8,
+       93.7
+      ],
+      [
+       68.2,
+       93.7
+      ]
+     ],
+     [
+      [
+       66.8,
+       93.6
+      ],
+      [
+       41.3,
+       88.3
+      ]
+     ],
+     [
+      [
+       40.2,
+       87.9
+      ],
+      [
+       20.6,
+       78.1
+      ]
+     ],
+     [
+      [
+       19.9,
+       77.6
+      ],
+      [
+       9.3,
+       64.8
+      ]
+     ],
+     [
+      [
+       9.0,
+       64.1
+      ],
+      [
+       9.0,
+       50.3
+      ]
+     ],
+     [
+      [
+       9.3,
+       49.6
+      ],
+      [
+       19.9,
+       36.9
+      ]
+     ],
+     [
+      [
+       20.6,
+       36.3
+      ],
+      [
+       40.2,
+       26.5
+      ]
+     ],
+     [
+      [
+       41.3,
+       26.2
+      ],
+      [
+       66.8,
+       20.9
+      ]
+     ],
+     [
+      [
+       68.2,
+       20.7
+      ],
+      [
+       95.8,
+       20.7
+      ]
+     ],
+     [
+      [
+       97.2,
+       20.9
+      ],
+      [
+       122.7,
+       26.2
+      ]
+     ],
+     [
+      [
+       123.8,
+       26.5
+      ],
+      [
+       143.4,
+       36.3
+      ]
+     ],
+     [
+      [
+       144.1,
+       36.9
+      ],
+      [
+       154.7,
+       49.6
+      ]
+     ],
+     [
+      [
+       155.0,
+       50.3
+      ],
+      [
+       155.0,
+       64.1
+      ]
+     ],
+     [
+      [
+       154.7,
+       64.8
+      ],
+      [
+       144.1,
+       77.6
+      ]
+     ]
+    ],
+    "b": [
+     [
+      [
+       40.2,
+       26.5
+      ],
+      [
+       20.6,
+       36.3
+      ]
+     ],
+     [
+      [
+       66.8,
+       20.9
+      ],
+      [
+       41.3,
+       26.2
+      ]
+     ],
+     [
+      [
+       95.8,
+       20.7
+      ],
+      [
+       68.2,
+       20.7
+      ]
+     ],
+     [
+      [
+       122.7,
+       26.2
+      ],
+      [
+       97.2,
+       20.9
+      ]
+     ],
+     [
+      [
+       143.4,
+       36.3
+      ],
+      [
+       123.8,
+       26.5
+      ]
+     ],
+     [
+      [
+       154.7,
+       49.6
+      ],
+      [
+       144.1,
+       36.9
+      ]
+     ],
+     [
+      [
+       155.0,
+       64.1
+      ],
+      [
+       155.0,
+       50.3
+      ]
+     ],
+     [
+      [
+       144.1,
+       77.6
+      ],
+      [
+       154.7,
+       64.8
+      ]
+     ],
+     [
+      [
+       123.8,
+       87.9
+      ],
+      [
+       143.4,
+       78.1
+      ]
+     ],
+     [
+      [
+       97.2,
+       93.6
+      ],
+      [
+       122.7,
+       88.3
+      ]
+     ],
+     [
+      [
+       68.2,
+       93.7
+      ],
+      [
+       95.8,
+       93.7
+      ]
+     ],
+     [
+      [
+       41.3,
+       88.3
+      ],
+      [
+       66.8,
+       93.6
+      ]
+     ],
+     [
+      [
+       20.6,
+       78.1
+      ],
+      [
+       40.2,
+       87.9
+      ]
+     ],
+     [
+      [
+       9.3,
+       64.8
+      ],
+      [
+       19.9,
+       77.6
+      ]
+     ],
+     [
+      [
+       9.0,
+       50.3
+      ],
+      [
+       9.0,
+       64.1
+      ]
+     ],
+     [
+      [
+       19.9,
+       36.9
+      ],
+      [
+       9.3,
+       49.6
+      ]
+     ]
+    ]
+   },
+   "length_m": 14.0,
+   "mask": "units/a_g13_rail_engine_mask.png",
+   "name": "UR-1 Engine",
+   "pivot": [
+    82.0,
+    68.0
+   ],
+   "row_deg": 22.5,
+   "sheets": {
+    "states": {
+     "file": "units/a_g13_rail_engine_states.png",
+     "frames": [
+      "brake_0",
+      "brake_1",
+      "brake_2",
+      "couple_0",
+      "couple_1",
+      "couple_2",
+      "couple_3",
+      "lamps_a",
+      "lamps_b",
+      "damaged_light",
+      "damaged_heavy",
+      "destroyed",
+      "door_0",
+      "door_1",
+      "door_2",
+      "door_3"
+     ],
+     "mask": "units/a_g13_rail_engine_states_mask.png"
+    }
+   },
+   "size_m": [
+    14.0,
+    3.2
+   ],
+   "spin12": {
+    "file": "units/a_g13_rail_engine_spin.png",
+    "hz": {
+     "idle": 10.0,
+     "move": 24.0,
+     "work": 24.0
+    },
+    "n": 4.0,
+    "part": "fan",
+    "ramp_s": 1.5,
+    "skip": [
+     "destroyed",
+     "damaged_heavy"
+    ]
+   }
+  },
+  "a_g13_rail_freight": {
+   "anim12_unarmed": true,
+   "anim61": {
+    "damaged": "damaged_light",
+    "idle12": [
+     "idle",
+     "idle12_1",
+     "idle12_2"
+    ],
+    "motion12": {
+     "kinds": [
+      "wheeled"
+     ],
+     "ride_dy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "roll": {
+      "back": "play move12 backwards when the car moves toward its end B",
+      "deg_per_frame": 22.5,
+      "sym": 4.0,
+      "wheel_r_m": 0.42
+     }
+    },
+    "move12": [
+     "move12_0",
+     "move12_1",
+     "move12_2",
+     "move12_3",
+     "move12_4",
+     "move12_5",
+     "move12_6",
+     "move12_7"
+    ],
+    "move12_tile": 3.0315,
+    "turn_l12": "turn_l12",
+    "turn_r12": "turn_r12",
+    "v": 1.0
+   },
+   "clips": {
+    "brake": [
+     "brake_0",
+     "brake_1",
+     "brake_2"
+    ],
+    "couple": [
+     "couple_0",
+     "couple_1",
+     "couple_2",
+     "couple_3"
+    ],
+    "sides": [
+     "sides_0",
+     "sides_1",
+     "sides_2",
+     "sides_3"
+    ]
+   },
+   "damage": {
+    "destroyed": "destroyed",
+    "heavy": "damaged_heavy",
+    "light": "damaged_light"
+   },
+   "facings": 16.0,
+   "fh": 119.0,
+   "file": "units/a_g13_rail_freight.png",
+   "fires": [
+    [
+     [
+      102.8,
+      73.0
+     ],
+     [
+      45.2,
+      47.4
+     ]
+    ],
+    [
+     [
+      94.5,
+      76.4
+     ],
+     [
+      60.9,
+      41.7
+     ]
+    ],
+    [
+     [
+      84.3,
+      77.8
+     ],
+     [
+      79.7,
+      39.3
+     ]
+    ],
+    [
+     [
+      73.7,
+      77.2
+     ],
+     [
+      99.0,
+      40.8
+     ]
+    ],
+    [
+     [
+      64.4,
+      74.6
+     ],
+     [
+      115.6,
+      45.8
+     ]
+    ],
+    [
+     [
+      57.8,
+      70.5
+     ],
+     [
+      127.1,
+      53.7
+     ]
+    ],
+    [
+     [
+      54.8,
+      65.4
+     ],
+     [
+      131.8,
+      63.1
+     ]
+    ],
+    [
+     [
+      56.0,
+      60.1
+     ],
+     [
+      128.9,
+      72.7
+     ]
+    ],
+    [
+     [
+      61.2,
+      55.4
+     ],
+     [
+      118.8,
+      81.0
+     ]
+    ],
+    [
+     [
+      69.5,
+      52.1
+     ],
+     [
+      103.1,
+      86.8
+     ]
+    ],
+    [
+     [
+      79.7,
+      50.7
+     ],
+     [
+      84.3,
+      89.1
+     ]
+    ],
+    [
+     [
+      90.3,
+      51.3
+     ],
+     [
+      65.0,
+      87.7
+     ]
+    ],
+    [
+     [
+      99.6,
+      53.8
+     ],
+     [
+      48.4,
+      82.6
+     ]
+    ],
+    [
+     [
+      106.2,
+      58.0
+     ],
+     [
+      36.9,
+      74.8
+     ]
+    ],
+    [
+     [
+      109.2,
+      63.1
+     ],
+     [
+      32.2,
+      65.4
+     ]
+    ],
+    [
+     [
+      108.0,
+      68.4
+     ],
+     [
+      35.1,
+      55.8
+     ]
+    ]
+   ],
+   "frames": [
+    "idle",
+    "idle12_1",
+    "idle12_2",
+    "move12_0",
+    "move12_1",
+    "move12_2",
+    "move12_3",
+    "move12_4",
+    "move12_5",
+    "move12_6",
+    "move12_7",
+    "turn_l12",
+    "turn_r12"
+   ],
+   "fw": 172.0,
+   "g7": {
+    "art": "G13 slice 4 s4-art1 (LOG-03)",
+    "class": "vehicle",
+    "exporter": "tools/art/g13_rail_sprites.gd",
+    "mirror": -1.0,
+    "model": "tools/art/g13_rail_model.gd",
+    "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+   },
+   "lamps": {
+    "a": [
+     [
+      [
+       143.4,
+       86.1
+      ],
+      [
+       123.8,
+       95.9
+      ]
+     ],
+     [
+      [
+       122.7,
+       96.3
+      ],
+      [
+       97.2,
+       101.6
+      ]
+     ],
+     [
+      [
+       95.8,
+       101.7
+      ],
+      [
+       68.2,
+       101.7
+      ]
+     ],
+     [
+      [
+       66.8,
+       101.6
+      ],
+      [
+       41.3,
+       96.3
+      ]
+     ],
+     [
+      [
+       40.2,
+       95.9
+      ],
+      [
+       20.6,
+       86.1
+      ]
+     ],
+     [
+      [
+       19.9,
+       85.6
+      ],
+      [
+       9.3,
+       72.8
+      ]
+     ],
+     [
+      [
+       9.0,
+       72.1
+      ],
+      [
+       9.0,
+       58.3
+      ]
+     ],
+     [
+      [
+       9.3,
+       57.6
+      ],
+      [
+       19.9,
+       44.9
+      ]
+     ],
+     [
+      [
+       20.6,
+       44.3
+      ],
+      [
+       40.2,
+       34.5
+      ]
+     ],
+     [
+      [
+       41.3,
+       34.2
+      ],
+      [
+       66.8,
+       28.9
+      ]
+     ],
+     [
+      [
+       68.2,
+       28.7
+      ],
+      [
+       95.8,
+       28.7
+      ]
+     ],
+     [
+      [
+       97.2,
+       28.9
+      ],
+      [
+       122.7,
+       34.2
+      ]
+     ],
+     [
+      [
+       123.8,
+       34.5
+      ],
+      [
+       143.4,
+       44.3
+      ]
+     ],
+     [
+      [
+       144.1,
+       44.9
+      ],
+      [
+       154.7,
+       57.6
+      ]
+     ],
+     [
+      [
+       155.0,
+       58.3
+      ],
+      [
+       155.0,
+       72.1
+      ]
+     ],
+     [
+      [
+       154.7,
+       72.8
+      ],
+      [
+       144.1,
+       85.6
+      ]
+     ]
+    ],
+    "b": [
+     [
+      [
+       40.2,
+       34.5
+      ],
+      [
+       20.6,
+       44.3
+      ]
+     ],
+     [
+      [
+       66.8,
+       28.9
+      ],
+      [
+       41.3,
+       34.2
+      ]
+     ],
+     [
+      [
+       95.8,
+       28.7
+      ],
+      [
+       68.2,
+       28.7
+      ]
+     ],
+     [
+      [
+       122.7,
+       34.2
+      ],
+      [
+       97.2,
+       28.9
+      ]
+     ],
+     [
+      [
+       143.4,
+       44.3
+      ],
+      [
+       123.8,
+       34.5
+      ]
+     ],
+     [
+      [
+       154.7,
+       57.6
+      ],
+      [
+       144.1,
+       44.9
+      ]
+     ],
+     [
+      [
+       155.0,
+       72.1
+      ],
+      [
+       155.0,
+       58.3
+      ]
+     ],
+     [
+      [
+       144.1,
+       85.6
+      ],
+      [
+       154.7,
+       72.8
+      ]
+     ],
+     [
+      [
+       123.8,
+       95.9
+      ],
+      [
+       143.4,
+       86.1
+      ]
+     ],
+     [
+      [
+       97.2,
+       101.6
+      ],
+      [
+       122.7,
+       96.3
+      ]
+     ],
+     [
+      [
+       68.2,
+       101.7
+      ],
+      [
+       95.8,
+       101.7
+      ]
+     ],
+     [
+      [
+       41.3,
+       96.3
+      ],
+      [
+       66.8,
+       101.6
+      ]
+     ],
+     [
+      [
+       20.6,
+       86.1
+      ],
+      [
+       40.2,
+       95.9
+      ]
+     ],
+     [
+      [
+       9.3,
+       72.8
+      ],
+      [
+       19.9,
+       85.6
+      ]
+     ],
+     [
+      [
+       9.0,
+       58.3
+      ],
+      [
+       9.0,
+       72.1
+      ]
+     ],
+     [
+      [
+       19.9,
+       44.9
+      ],
+      [
+       9.3,
+       57.6
+      ]
+     ]
+    ]
+   },
+   "length_m": 14.0,
+   "load": {
+    "draw": "over the body frame, same cell; shut while the sides are up, open from sides_3; add motion12.ride_dy on move frames",
+    "max": 24.0,
+    "open": "loadopen_%02d",
+    "sheet": "layers",
+    "shut": "load_%02d",
+    "slot": [
+     [
+      [
+       91.8,
+       64.5
+      ],
+      [
+       80.3,
+       70.2
+      ],
+      [
+       83.7,
+       60.4
+      ],
+      [
+       72.2,
+       66.2
+      ],
+      [
+       99.9,
+       68.5
+      ],
+      [
+       88.4,
+       74.3
+      ],
+      [
+       75.6,
+       56.4
+      ],
+      [
+       64.1,
+       62.1
+      ],
+      [
+       108.0,
+       72.5
+      ],
+      [
+       96.4,
+       78.3
+      ],
+      [
+       67.6,
+       52.3
+      ],
+      [
+       56.0,
+       58.1
+      ],
+      [
+       116.0,
+       76.6
+      ],
+      [
+       104.5,
+       82.3
+      ],
+      [
+       59.5,
+       48.3
+      ],
+      [
+       48.0,
+       54.1
+      ],
+      [
+       124.1,
+       80.6
+      ],
+      [
+       112.6,
+       86.4
+      ],
+      [
+       51.4,
+       44.3
+      ],
+      [
+       39.9,
+       50.0
+      ],
+      [
+       132.2,
+       84.7
+      ],
+      [
+       120.7,
+       90.4
+      ],
+      [
+       43.3,
+       40.2
+      ],
+      [
+       31.8,
+       46.0
+      ]
+     ],
+     [
+      [
+       91.7,
+       66.4
+      ],
+      [
+       76.7,
+       69.5
+      ],
+      [
+       87.3,
+       61.1
+      ],
+      [
+       72.3,
+       64.2
+      ],
+      [
+       96.1,
+       71.7
+      ],
+      [
+       81.0,
+       74.8
+      ],
+      [
+       83.0,
+       55.8
+      ],
+      [
+       67.9,
+       59.0
+      ],
+      [
+       100.5,
+       77.0
+      ],
+      [
+       85.4,
+       80.1
+      ],
+      [
+       78.6,
+       50.6
+      ],
+      [
+       63.5,
+       53.7
+      ],
+      [
+       104.8,
+       82.2
+      ],
+      [
+       89.8,
+       85.4
+      ],
+      [
+       74.2,
+       45.3
+      ],
+      [
+       59.2,
+       48.4
+      ],
+      [
+       109.2,
+       87.5
+      ],
+      [
+       94.2,
+       90.6
+      ],
+      [
+       69.8,
+       40.0
+      ],
+      [
+       54.8,
+       43.1
+      ],
+      [
+       113.6,
+       92.8
+      ],
+      [
+       98.5,
+       95.9
+      ],
+      [
+       65.5,
+       34.7
+      ],
+      [
+       50.4,
+       37.8
+      ]
+     ],
+     [
+      [
+       90.1,
+       68.2
+      ],
+      [
+       73.9,
+       68.2
+      ],
+      [
+       90.1,
+       62.5
+      ],
+      [
+       73.9,
+       62.5
+      ],
+      [
+       90.1,
+       73.9
+      ],
+      [
+       73.9,
+       73.9
+      ],
+      [
+       90.1,
+       56.7
+      ],
+      [
+       73.9,
+       56.7
+      ],
+      [
+       90.1,
+       79.6
+      ],
+      [
+       73.9,
+       79.6
+      ],
+      [
+       90.1,
+       51.0
+      ],
+      [
+       73.9,
+       51.0
+      ],
+      [
+       90.1,
+       85.3
+      ],
+      [
+       73.9,
+       85.3
+      ],
+      [
+       90.1,
+       45.3
+      ],
+      [
+       73.9,
+       45.3
+      ],
+      [
+       90.1,
+       91.0
+      ],
+      [
+       73.9,
+       91.0
+      ],
+      [
+       90.1,
+       39.6
+      ],
+      [
+       73.9,
+       39.6
+      ],
+      [
+       90.1,
+       96.7
+      ],
+      [
+       73.9,
+       96.7
+      ],
+      [
+       90.1,
+       33.9
+      ],
+      [
+       73.9,
+       33.9
+      ]
+     ],
+     [
+      [
+       87.3,
+       69.5
+      ],
+      [
+       72.3,
+       66.4
+      ],
+      [
+       91.7,
+       64.2
+      ],
+      [
+       76.7,
+       61.1
+      ],
+      [
+       83.0,
+       74.8
+      ],
+      [
+       67.9,
+       71.7
+      ],
+      [
+       96.1,
+       59.0
+      ],
+      [
+       81.0,
+       55.8
+      ],
+      [
+       78.6,
+       80.1
+      ],
+      [
+       63.5,
+       77.0
+      ],
+      [
+       100.5,
+       53.7
+      ],
+      [
+       85.4,
+       50.6
+      ],
+      [
+       74.2,
+       85.4
+      ],
+      [
+       59.2,
+       82.2
+      ],
+      [
+       104.8,
+       48.4
+      ],
+      [
+       89.8,
+       45.3
+      ],
+      [
+       69.8,
+       90.6
+      ],
+      [
+       54.8,
+       87.5
+      ],
+      [
+       109.2,
+       43.1
+      ],
+      [
+       94.2,
+       40.0
+      ],
+      [
+       65.5,
+       95.9
+      ],
+      [
+       50.4,
+       92.8
+      ],
+      [
+       113.6,
+       37.8
+      ],
+      [
+       98.5,
+       34.7
+      ]
+     ],
+     [
+      [
+       83.7,
+       70.2
+      ],
+      [
+       72.2,
+       64.5
+      ],
+      [
+       91.8,
+       66.2
+      ],
+      [
+       80.3,
+       60.4
+      ],
+      [
+       75.6,
+       74.3
+      ],
+      [
+       64.1,
+       68.5
+      ],
+      [
+       99.9,
+       62.1
+      ],
+      [
+       88.4,
+       56.4
+      ],
+      [
+       67.6,
+       78.3
+      ],
+      [
+       56.0,
+       72.5
+      ],
+      [
+       108.0,
+       58.1
+      ],
+      [
+       96.4,
+       52.3
+      ],
+      [
+       59.5,
+       82.3
+      ],
+      [
+       48.0,
+       76.6
+      ],
+      [
+       116.0,
+       54.1
+      ],
+      [
+       104.5,
+       48.3
+      ],
+      [
+       51.4,
+       86.4
+      ],
+      [
+       39.9,
+       80.6
+      ],
+      [
+       124.1,
+       50.0
+      ],
+      [
+       112.6,
+       44.3
+      ],
+      [
+       43.3,
+       90.4
+      ],
+      [
+       31.8,
+       84.7
+      ],
+      [
+       132.2,
+       46.0
+      ],
+      [
+       120.7,
+       40.2
+      ]
+     ],
+     [
+      [
+       79.8,
+       70.2
+      ],
+      [
+       73.6,
+       62.6
+      ],
+      [
+       90.4,
+       68.0
+      ],
+      [
+       84.2,
+       60.5
+      ],
+      [
+       69.3,
+       72.4
+      ],
+      [
+       63.0,
+       64.8
+      ],
+      [
+       101.0,
+       65.8
+      ],
+      [
+       94.7,
+       58.3
+      ],
+      [
+       58.7,
+       74.5
+      ],
+      [
+       52.5,
+       67.0
+      ],
+      [
+       111.5,
+       63.6
+      ],
+      [
+       105.3,
+       56.1
+      ],
+      [
+       48.2,
+       76.7
+      ],
+      [
+       41.9,
+       69.2
+      ],
+      [
+       122.1,
+       61.4
+      ],
+      [
+       115.8,
+       53.9
+      ],
+      [
+       37.6,
+       78.9
+      ],
+      [
+       31.4,
+       71.4
+      ],
+      [
+       132.6,
+       59.2
+      ],
+      [
+       126.4,
+       51.7
+      ],
+      [
+       27.1,
+       81.1
+      ],
+      [
+       20.8,
+       73.6
+      ],
+      [
+       143.2,
+       57.1
+      ],
+      [
+       136.9,
+       49.5
+      ]
+     ],
+     [
+      [
+       76.3,
+       69.4
+      ],
+      [
+       76.3,
+       61.2
+      ],
+      [
+       87.7,
+       69.4
+      ],
+      [
+       87.7,
+       61.2
+      ],
+      [
+       64.9,
+       69.4
+      ],
+      [
+       64.9,
+       61.2
+      ],
+      [
+       99.1,
+       69.4
+      ],
+      [
+       99.1,
+       61.2
+      ],
+      [
+       53.4,
+       69.4
+      ],
+      [
+       53.4,
+       61.2
+      ],
+      [
+       110.6,
+       69.4
+      ],
+      [
+       110.6,
+       61.2
+      ],
+      [
+       42.0,
+       69.4
+      ],
+      [
+       42.0,
+       61.2
+      ],
+      [
+       122.0,
+       69.4
+      ],
+      [
+       122.0,
+       61.2
+      ],
+      [
+       30.6,
+       69.4
+      ],
+      [
+       30.6,
+       61.2
+      ],
+      [
+       133.4,
+       69.4
+      ],
+      [
+       133.4,
+       61.2
+      ],
+      [
+       19.2,
+       69.4
+      ],
+      [
+       19.2,
+       61.2
+      ],
+      [
+       144.8,
+       69.4
+      ],
+      [
+       144.8,
+       61.2
+      ]
+     ],
+     [
+      [
+       73.6,
+       68.0
+      ],
+      [
+       79.8,
+       60.5
+      ],
+      [
+       84.2,
+       70.2
+      ],
+      [
+       90.4,
+       62.6
+      ],
+      [
+       63.0,
+       65.8
+      ],
+      [
+       69.3,
+       58.3
+      ],
+      [
+       94.7,
+       72.4
+      ],
+      [
+       101.0,
+       64.8
+      ],
+      [
+       52.5,
+       63.6
+      ],
+      [
+       58.7,
+       56.1
+      ],
+      [
+       105.3,
+       74.5
+      ],
+      [
+       111.5,
+       67.0
+      ],
+      [
+       41.9,
+       61.4
+      ],
+      [
+       48.2,
+       53.9
+      ],
+      [
+       115.8,
+       76.7
+      ],
+      [
+       122.1,
+       69.2
+      ],
+      [
+       31.4,
+       59.2
+      ],
+      [
+       37.6,
+       51.7
+      ],
+      [
+       126.4,
+       78.9
+      ],
+      [
+       132.6,
+       71.4
+      ],
+      [
+       20.8,
+       57.1
+      ],
+      [
+       27.1,
+       49.5
+      ],
+      [
+       136.9,
+       81.1
+      ],
+      [
+       143.2,
+       73.6
+      ]
+     ],
+     [
+      [
+       72.2,
+       66.2
+      ],
+      [
+       83.7,
+       60.4
+      ],
+      [
+       80.3,
+       70.2
+      ],
+      [
+       91.8,
+       64.5
+      ],
+      [
+       64.1,
+       62.1
+      ],
+      [
+       75.6,
+       56.4
+      ],
+      [
+       88.4,
+       74.3
+      ],
+      [
+       99.9,
+       68.5
+      ],
+      [
+       56.0,
+       58.1
+      ],
+      [
+       67.6,
+       52.3
+      ],
+      [
+       96.4,
+       78.3
+      ],
+      [
+       108.0,
+       72.5
+      ],
+      [
+       48.0,
+       54.1
+      ],
+      [
+       59.5,
+       48.3
+      ],
+      [
+       104.5,
+       82.3
+      ],
+      [
+       116.0,
+       76.6
+      ],
+      [
+       39.9,
+       50.0
+      ],
+      [
+       51.4,
+       44.3
+      ],
+      [
+       112.6,
+       86.4
+      ],
+      [
+       124.1,
+       80.6
+      ],
+      [
+       31.8,
+       46.0
+      ],
+      [
+       43.3,
+       40.2
+      ],
+      [
+       120.7,
+       90.4
+      ],
+      [
+       132.2,
+       84.7
+      ]
+     ],
+     [
+      [
+       72.3,
+       64.2
+      ],
+      [
+       87.3,
+       61.1
+      ],
+      [
+       76.7,
+       69.5
+      ],
+      [
+       91.7,
+       66.4
+      ],
+      [
+       67.9,
+       59.0
+      ],
+      [
+       83.0,
+       55.8
+      ],
+      [
+       81.0,
+       74.8
+      ],
+      [
+       96.1,
+       71.7
+      ],
+      [
+       63.5,
+       53.7
+      ],
+      [
+       78.6,
+       50.6
+      ],
+      [
+       85.4,
+       80.1
+      ],
+      [
+       100.5,
+       77.0
+      ],
+      [
+       59.2,
+       48.4
+      ],
+      [
+       74.2,
+       45.3
+      ],
+      [
+       89.8,
+       85.4
+      ],
+      [
+       104.8,
+       82.2
+      ],
+      [
+       54.8,
+       43.1
+      ],
+      [
+       69.8,
+       40.0
+      ],
+      [
+       94.2,
+       90.6
+      ],
+      [
+       109.2,
+       87.5
+      ],
+      [
+       50.4,
+       37.8
+      ],
+      [
+       65.5,
+       34.7
+      ],
+      [
+       98.5,
+       95.9
+      ],
+      [
+       113.6,
+       92.8
+      ]
+     ],
+     [
+      [
+       73.9,
+       62.5
+      ],
+      [
+       90.1,
+       62.5
+      ],
+      [
+       73.9,
+       68.2
+      ],
+      [
+       90.1,
+       68.2
+      ],
+      [
+       73.9,
+       56.7
+      ],
+      [
+       90.1,
+       56.7
+      ],
+      [
+       73.9,
+       73.9
+      ],
+      [
+       90.1,
+       73.9
+      ],
+      [
+       73.9,
+       51.0
+      ],
+      [
+       90.1,
+       51.0
+      ],
+      [
+       73.9,
+       79.6
+      ],
+      [
+       90.1,
+       79.6
+      ],
+      [
+       73.9,
+       45.3
+      ],
+      [
+       90.1,
+       45.3
+      ],
+      [
+       73.9,
+       85.3
+      ],
+      [
+       90.1,
+       85.3
+      ],
+      [
+       73.9,
+       39.6
+      ],
+      [
+       90.1,
+       39.6
+      ],
+      [
+       73.9,
+       91.0
+      ],
+      [
+       90.1,
+       91.0
+      ],
+      [
+       73.9,
+       33.9
+      ],
+      [
+       90.1,
+       33.9
+      ],
+      [
+       73.9,
+       96.7
+      ],
+      [
+       90.1,
+       96.7
+      ]
+     ],
+     [
+      [
+       76.7,
+       61.1
+      ],
+      [
+       91.7,
+       64.2
+      ],
+      [
+       72.3,
+       66.4
+      ],
+      [
+       87.3,
+       69.5
+      ],
+      [
+       81.0,
+       55.8
+      ],
+      [
+       96.1,
+       59.0
+      ],
+      [
+       67.9,
+       71.7
+      ],
+      [
+       83.0,
+       74.8
+      ],
+      [
+       85.4,
+       50.6
+      ],
+      [
+       100.5,
+       53.7
+      ],
+      [
+       63.5,
+       77.0
+      ],
+      [
+       78.6,
+       80.1
+      ],
+      [
+       89.8,
+       45.3
+      ],
+      [
+       104.8,
+       48.4
+      ],
+      [
+       59.2,
+       82.2
+      ],
+      [
+       74.2,
+       85.4
+      ],
+      [
+       94.2,
+       40.0
+      ],
+      [
+       109.2,
+       43.1
+      ],
+      [
+       54.8,
+       87.5
+      ],
+      [
+       69.8,
+       90.6
+      ],
+      [
+       98.5,
+       34.7
+      ],
+      [
+       113.6,
+       37.8
+      ],
+      [
+       50.4,
+       92.8
+      ],
+      [
+       65.5,
+       95.9
+      ]
+     ],
+     [
+      [
+       80.3,
+       60.4
+      ],
+      [
+       91.8,
+       66.2
+      ],
+      [
+       72.2,
+       64.5
+      ],
+      [
+       83.7,
+       70.2
+      ],
+      [
+       88.4,
+       56.4
+      ],
+      [
+       99.9,
+       62.1
+      ],
+      [
+       64.1,
+       68.5
+      ],
+      [
+       75.6,
+       74.3
+      ],
+      [
+       96.4,
+       52.3
+      ],
+      [
+       108.0,
+       58.1
+      ],
+      [
+       56.0,
+       72.5
+      ],
+      [
+       67.6,
+       78.3
+      ],
+      [
+       104.5,
+       48.3
+      ],
+      [
+       116.0,
+       54.1
+      ],
+      [
+       48.0,
+       76.6
+      ],
+      [
+       59.5,
+       82.3
+      ],
+      [
+       112.6,
+       44.3
+      ],
+      [
+       124.1,
+       50.0
+      ],
+      [
+       39.9,
+       80.6
+      ],
+      [
+       51.4,
+       86.4
+      ],
+      [
+       120.7,
+       40.2
+      ],
+      [
+       132.2,
+       46.0
+      ],
+      [
+       31.8,
+       84.7
+      ],
+      [
+       43.3,
+       90.4
+      ]
+     ],
+     [
+      [
+       84.2,
+       60.5
+      ],
+      [
+       90.4,
+       68.0
+      ],
+      [
+       73.6,
+       62.6
+      ],
+      [
+       79.8,
+       70.2
+      ],
+      [
+       94.7,
+       58.3
+      ],
+      [
+       101.0,
+       65.8
+      ],
+      [
+       63.0,
+       64.8
+      ],
+      [
+       69.3,
+       72.4
+      ],
+      [
+       105.3,
+       56.1
+      ],
+      [
+       111.5,
+       63.6
+      ],
+      [
+       52.5,
+       67.0
+      ],
+      [
+       58.7,
+       74.5
+      ],
+      [
+       115.8,
+       53.9
+      ],
+      [
+       122.1,
+       61.4
+      ],
+      [
+       41.9,
+       69.2
+      ],
+      [
+       48.2,
+       76.7
+      ],
+      [
+       126.4,
+       51.7
+      ],
+      [
+       132.6,
+       59.2
+      ],
+      [
+       31.4,
+       71.4
+      ],
+      [
+       37.6,
+       78.9
+      ],
+      [
+       136.9,
+       49.5
+      ],
+      [
+       143.2,
+       57.1
+      ],
+      [
+       20.8,
+       73.6
+      ],
+      [
+       27.1,
+       81.1
+      ]
+     ],
+     [
+      [
+       87.7,
+       61.2
+      ],
+      [
+       87.7,
+       69.4
+      ],
+      [
+       76.3,
+       61.2
+      ],
+      [
+       76.3,
+       69.4
+      ],
+      [
+       99.1,
+       61.2
+      ],
+      [
+       99.1,
+       69.4
+      ],
+      [
+       64.9,
+       61.2
+      ],
+      [
+       64.9,
+       69.4
+      ],
+      [
+       110.6,
+       61.2
+      ],
+      [
+       110.6,
+       69.4
+      ],
+      [
+       53.4,
+       61.2
+      ],
+      [
+       53.4,
+       69.4
+      ],
+      [
+       122.0,
+       61.2
+      ],
+      [
+       122.0,
+       69.4
+      ],
+      [
+       42.0,
+       61.2
+      ],
+      [
+       42.0,
+       69.4
+      ],
+      [
+       133.4,
+       61.2
+      ],
+      [
+       133.4,
+       69.4
+      ],
+      [
+       30.6,
+       61.2
+      ],
+      [
+       30.6,
+       69.4
+      ],
+      [
+       144.8,
+       61.2
+      ],
+      [
+       144.8,
+       69.4
+      ],
+      [
+       19.2,
+       61.2
+      ],
+      [
+       19.2,
+       69.4
+      ]
+     ],
+     [
+      [
+       90.4,
+       62.6
+      ],
+      [
+       84.2,
+       70.2
+      ],
+      [
+       79.8,
+       60.5
+      ],
+      [
+       73.6,
+       68.0
+      ],
+      [
+       101.0,
+       64.8
+      ],
+      [
+       94.7,
+       72.4
+      ],
+      [
+       69.3,
+       58.3
+      ],
+      [
+       63.0,
+       65.8
+      ],
+      [
+       111.5,
+       67.0
+      ],
+      [
+       105.3,
+       74.5
+      ],
+      [
+       58.7,
+       56.1
+      ],
+      [
+       52.5,
+       63.6
+      ],
+      [
+       122.1,
+       69.2
+      ],
+      [
+       115.8,
+       76.7
+      ],
+      [
+       48.2,
+       53.9
+      ],
+      [
+       41.9,
+       61.4
+      ],
+      [
+       132.6,
+       71.4
+      ],
+      [
+       126.4,
+       78.9
+      ],
+      [
+       37.6,
+       51.7
+      ],
+      [
+       31.4,
+       59.2
+      ],
+      [
+       143.2,
+       73.6
+      ],
+      [
+       136.9,
+       81.1
+      ],
+      [
+       27.1,
+       49.5
+      ],
+      [
+       20.8,
+       57.1
+      ]
+     ]
+    ],
+    "step": 3.0
+   },
+   "mask": "units/a_g13_rail_freight_mask.png",
+   "name": "UR-3 Freight car",
+   "pivot": [
+    82.0,
+    76.0
+   ],
+   "row_deg": 22.5,
+   "sheets": {
+    "layers": {
+     "file": "units/a_g13_rail_freight_layers.png",
+     "frames": [
+      "load_03",
+      "load_06",
+      "load_09",
+      "load_12",
+      "load_15",
+      "load_18",
+      "load_21",
+      "load_24",
+      "loadopen_03",
+      "loadopen_06",
+      "loadopen_09",
+      "loadopen_12",
+      "loadopen_15",
+      "loadopen_18",
+      "loadopen_21",
+      "loadopen_24"
+     ]
+    },
+    "states": {
+     "file": "units/a_g13_rail_freight_states.png",
+     "frames": [
+      "brake_0",
+      "brake_1",
+      "brake_2",
+      "couple_0",
+      "couple_1",
+      "couple_2",
+      "couple_3",
+      "lamps_a",
+      "lamps_b",
+      "damaged_light",
+      "damaged_heavy",
+      "destroyed",
+      "sides_0",
+      "sides_1",
+      "sides_2",
+      "sides_3"
+     ],
+     "mask": "units/a_g13_rail_freight_states_mask.png"
+    }
+   },
+   "size_m": [
+    14.0,
+    3.2
+   ]
+  },
+  "a_g13_rail_vehicle": {
+   "anim12_unarmed": true,
+   "anim61": {
+    "damaged": "damaged_light",
+    "idle12": [
+     "idle",
+     "idle12_1",
+     "idle12_2"
+    ],
+    "motion12": {
+     "kinds": [
+      "wheeled"
+     ],
+     "ride_dy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "roll": {
+      "back": "play move12 backwards when the car moves toward its end B",
+      "deg_per_frame": 22.5,
+      "sym": 4.0,
+      "wheel_r_m": 0.35
+     }
+    },
+    "move12": [
+     "move12_0",
+     "move12_1",
+     "move12_2",
+     "move12_3",
+     "move12_4",
+     "move12_5",
+     "move12_6",
+     "move12_7"
+    ],
+    "move12_tile": 3.6378,
+    "turn_l12": "turn_l12",
+    "turn_r12": "turn_r12",
+    "v": 1.0
+   },
+   "clips": {
+    "brake": [
+     "brake_0",
+     "brake_1",
+     "brake_2"
+    ],
+    "couple": [
+     "couple_0",
+     "couple_1",
+     "couple_2",
+     "couple_3"
+    ],
+    "ramp_a": [
+     "ramp_a_1",
+     "ramp_a_2",
+     "ramp_a_3",
+     "ramp_a_4"
+    ],
+    "ramp_b": [
+     "ramp_b_1",
+     "ramp_b_2",
+     "ramp_b_3",
+     "ramp_b_4"
+    ],
+    "swing": [
+     "swing_0",
+     "swing_1",
+     "swing_2",
+     "swing_3",
+     "swing_4"
+    ],
+    "swing_ramps": [
+     "swing_ramp_1",
+     "swing_ramp_2",
+     "swing_ramp_3",
+     "swing_ramp_4"
+    ]
+   },
+   "damage": {
+    "destroyed": "destroyed",
+    "heavy": "damaged_heavy",
+    "light": "damaged_light"
+   },
+   "deck": {
+    "anchor": [
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ]
+    ],
+    "draw": "body frame, the passenger's own sprite at `anchor` (yaw = the car's, plus swing_deg while swung), then lash_<n> or lash_swing_<n> of the layers sheet",
+    "swing_deg": 24.0,
+    "z_m": 0.9
+   },
+   "facings": 16.0,
+   "fh": 113.0,
+   "file": "units/a_g13_rail_vehicle.png",
+   "fires": [
+    [
+     [
+      122.8,
+      58.0
+     ],
+     [
+      65.2,
+      32.4
+     ]
+    ],
+    [
+     [
+      114.5,
+      61.4
+     ],
+     [
+      80.9,
+      26.7
+     ]
+    ],
+    [
+     [
+      104.3,
+      62.8
+     ],
+     [
+      99.7,
+      24.3
+     ]
+    ],
+    [
+     [
+      93.7,
+      62.2
+     ],
+     [
+      119.0,
+      25.8
+     ]
+    ],
+    [
+     [
+      84.4,
+      59.6
+     ],
+     [
+      135.6,
+      30.8
+     ]
+    ],
+    [
+     [
+      77.8,
+      55.5
+     ],
+     [
+      147.1,
+      38.7
+     ]
+    ],
+    [
+     [
+      74.8,
+      50.4
+     ],
+     [
+      151.8,
+      48.1
+     ]
+    ],
+    [
+     [
+      76.0,
+      45.1
+     ],
+     [
+      148.9,
+      57.7
+     ]
+    ],
+    [
+     [
+      81.2,
+      40.4
+     ],
+     [
+      138.8,
+      66.0
+     ]
+    ],
+    [
+     [
+      89.5,
+      37.1
+     ],
+     [
+      123.1,
+      71.8
+     ]
+    ],
+    [
+     [
+      99.7,
+      35.7
+     ],
+     [
+      104.3,
+      74.1
+     ]
+    ],
+    [
+     [
+      110.3,
+      36.3
+     ],
+     [
+      85.0,
+      72.7
+     ]
+    ],
+    [
+     [
+      119.6,
+      38.8
+     ],
+     [
+      68.4,
+      67.6
+     ]
+    ],
+    [
+     [
+      126.2,
+      43.0
+     ],
+     [
+      56.9,
+      59.8
+     ]
+    ],
+    [
+     [
+      129.2,
+      48.1
+     ],
+     [
+      52.2,
+      50.4
+     ]
+    ],
+    [
+     [
+      128.0,
+      53.4
+     ],
+     [
+      55.1,
+      40.8
+     ]
+    ]
+   ],
+   "frames": [
+    "idle",
+    "idle12_1",
+    "idle12_2",
+    "move12_0",
+    "move12_1",
+    "move12_2",
+    "move12_3",
+    "move12_4",
+    "move12_5",
+    "move12_6",
+    "move12_7",
+    "turn_l12",
+    "turn_r12"
+   ],
+   "fw": 207.0,
+   "g7": {
+    "art": "G13 slice 4 s4-art1 (LOG-03)",
+    "class": "vehicle",
+    "exporter": "tools/art/g13_rail_sprites.gd",
+    "mirror": -1.0,
+    "model": "tools/art/g13_rail_model.gd",
+    "scale": "4 m/tile, 9.8 px/m (fact art.scale)"
+   },
+   "lamps": {
+    "a": [
+     [
+      [
+       163.4,
+       71.1
+      ],
+      [
+       143.8,
+       80.9
+      ]
+     ],
+     [
+      [
+       142.7,
+       81.3
+      ],
+      [
+       117.2,
+       86.6
+      ]
+     ],
+     [
+      [
+       115.8,
+       86.7
+      ],
+      [
+       88.2,
+       86.7
+      ]
+     ],
+     [
+      [
+       86.8,
+       86.6
+      ],
+      [
+       61.3,
+       81.3
+      ]
+     ],
+     [
+      [
+       60.2,
+       80.9
+      ],
+      [
+       40.6,
+       71.1
+      ]
+     ],
+     [
+      [
+       39.9,
+       70.6
+      ],
+      [
+       29.3,
+       57.8
+      ]
+     ],
+     [
+      [
+       29.0,
+       57.1
+      ],
+      [
+       29.0,
+       43.3
+      ]
+     ],
+     [
+      [
+       29.3,
+       42.6
+      ],
+      [
+       39.9,
+       29.9
+      ]
+     ],
+     [
+      [
+       40.6,
+       29.3
+      ],
+      [
+       60.2,
+       19.5
+      ]
+     ],
+     [
+      [
+       61.3,
+       19.2
+      ],
+      [
+       86.8,
+       13.9
+      ]
+     ],
+     [
+      [
+       88.2,
+       13.7
+      ],
+      [
+       115.8,
+       13.7
+      ]
+     ],
+     [
+      [
+       117.2,
+       13.9
+      ],
+      [
+       142.7,
+       19.2
+      ]
+     ],
+     [
+      [
+       143.8,
+       19.5
+      ],
+      [
+       163.4,
+       29.3
+      ]
+     ],
+     [
+      [
+       164.1,
+       29.9
+      ],
+      [
+       174.7,
+       42.6
+      ]
+     ],
+     [
+      [
+       175.0,
+       43.3
+      ],
+      [
+       175.0,
+       57.1
+      ]
+     ],
+     [
+      [
+       174.7,
+       57.8
+      ],
+      [
+       164.1,
+       70.6
+      ]
+     ]
+    ],
+    "b": [
+     [
+      [
+       60.2,
+       19.5
+      ],
+      [
+       40.6,
+       29.3
+      ]
+     ],
+     [
+      [
+       86.8,
+       13.9
+      ],
+      [
+       61.3,
+       19.2
+      ]
+     ],
+     [
+      [
+       115.8,
+       13.7
+      ],
+      [
+       88.2,
+       13.7
+      ]
+     ],
+     [
+      [
+       142.7,
+       19.2
+      ],
+      [
+       117.2,
+       13.9
+      ]
+     ],
+     [
+      [
+       163.4,
+       29.3
+      ],
+      [
+       143.8,
+       19.5
+      ]
+     ],
+     [
+      [
+       174.7,
+       42.6
+      ],
+      [
+       164.1,
+       29.9
+      ]
+     ],
+     [
+      [
+       175.0,
+       57.1
+      ],
+      [
+       175.0,
+       43.3
+      ]
+     ],
+     [
+      [
+       164.1,
+       70.6
+      ],
+      [
+       174.7,
+       57.8
+      ]
+     ],
+     [
+      [
+       143.8,
+       80.9
+      ],
+      [
+       163.4,
+       71.1
+      ]
+     ],
+     [
+      [
+       117.2,
+       86.6
+      ],
+      [
+       142.7,
+       81.3
+      ]
+     ],
+     [
+      [
+       88.2,
+       86.7
+      ],
+      [
+       115.8,
+       86.7
+      ]
+     ],
+     [
+      [
+       61.3,
+       81.3
+      ],
+      [
+       86.8,
+       86.6
+      ]
+     ],
+     [
+      [
+       40.6,
+       71.1
+      ],
+      [
+       60.2,
+       80.9
+      ]
+     ],
+     [
+      [
+       29.3,
+       57.8
+      ],
+      [
+       39.9,
+       70.6
+      ]
+     ],
+     [
+      [
+       29.0,
+       43.3
+      ],
+      [
+       29.0,
+       57.1
+      ]
+     ],
+     [
+      [
+       39.9,
+       29.9
+      ],
+      [
+       29.3,
+       42.6
+      ]
+     ]
+    ]
+   },
+   "length_m": 14.0,
+   "mask": "units/a_g13_rail_vehicle_mask.png",
+   "name": "UR-4 Vehicle car",
+   "pivot": [
+    102.0,
+    61.0
+   ],
+   "row_deg": 22.5,
+   "sheets": {
+    "layers": {
+     "file": "units/a_g13_rail_vehicle_layers.png",
+     "frames": [
+      "lash_1",
+      "lash_2",
+      "lash_3",
+      "lash_swing_1",
+      "lash_swing_2",
+      "lash_swing_3"
+     ]
+    },
+    "states": {
+     "file": "units/a_g13_rail_vehicle_states.png",
+     "frames": [
+      "brake_0",
+      "brake_1",
+      "brake_2",
+      "couple_0",
+      "couple_1",
+      "couple_2",
+      "couple_3",
+      "lamps_a",
+      "lamps_b",
+      "damaged_light",
+      "damaged_heavy",
+      "destroyed",
+      "swing_0",
+      "swing_1",
+      "swing_2",
+      "swing_3",
+      "swing_4",
+      "swing_ramp_1",
+      "swing_ramp_2",
+      "swing_ramp_3",
+      "swing_ramp_4",
+      "ramp_a_1",
+      "ramp_a_2",
+      "ramp_a_3",
+      "ramp_a_4",
+      "ramp_b_1",
+      "ramp_b_2",
+      "ramp_b_3",
+      "ramp_b_4"
+     ],
+     "mask": "units/a_g13_rail_vehicle_states_mask.png"
+    }
+   },
+   "size_m": [
+    14.0,
+    3.2
+   ]
+  }
+ },
+ "version": 1
+}
