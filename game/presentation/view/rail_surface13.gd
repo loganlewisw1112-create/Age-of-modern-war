@@ -153,7 +153,7 @@ static func trains(w, fid: int) -> Array:
 	var rail: Dictionary = w.sys_state.rail13
 	for id in Rail13.sorted(rail.trains):
 		var tr: Dictionary = rail.trains[id]
-		if String(tr.kind) == "maglev" or int(tr.owner) != fid or int(tr.lk) < 0 or not w.sys_state.network13.links.has(int(tr.lk)):
+		if String(tr.get("kind", "")) == "maglev" or int(tr.owner) != fid or int(tr.lk) < 0 or not w.sys_state.network13.links.has(int(tr.lk)):
 			continue
 		out.append({"id": int(id), "link": int(tr.lk), "at": float(tr.pos) / 1000.0, "dir": int(tr.dir), "held": bool(tr.get("hold", false)) or String(tr.state) == "held",
 			"cars": (tr.cars as Array).map(func(c): return String(c.type) if Trains13.total(c.goods) == 0 and (c.vehicle as Dictionary).is_empty() else String(c.type) + "+"),

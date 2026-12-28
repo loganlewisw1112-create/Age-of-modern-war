@@ -414,7 +414,7 @@ static func hub_busy(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> St
 	if standing(w, int(entrance.id)) > 0:
 		return "A train stands in this hub."
 	for id in sorted(state(w).trains):
-		if String(state(w).trains[id].kind) != "maglev" and Trains13.needs_hub(w, state(w).trains[id], int(entrance.id)):
+		if String(state(w).trains[id].get("kind", "")) != "maglev" and Trains13.needs_hub(w, state(w).trains[id], int(entrance.id)):
 			return "%s is on its way to this hub: wait until it is through." % state(w).trains[id].name
 	return ""
 
@@ -680,7 +680,7 @@ static func riders(w: SimWorld) -> Array:
 	if not on(w):
 		return out
 	for id in sorted(state(w).trains):
-		if String(state(w).trains[id].kind) == "maglev":   # slice 9: vehicles and soldiers
+		if String(state(w).trains[id].get("kind", "")) == "maglev":   # slice 9: vehicles and soldiers
 			for unit in Trains13.vehicles_of(state(w).trains[id]):
 				out.append({"unit": unit, "at": "train:%d" % int(id)})
 			continue
@@ -826,7 +826,7 @@ static func page(w: SimWorld, fid: int) -> Dictionary:
 		if int(st.hubs[id].owner) == fid:
 			out.hubs.append({"bunker": int(id), "name": name_of(w, int(id)), "floor_id": int(st.hubs[id].floor_id), "open": hub_open(w, int(id)), "standing": standing(w, int(id))})
 	for id in sorted(st.trains):
-		if int(st.trains[id].owner) == fid and String(st.trains[id].kind) != "maglev":   # those are Maglev13.page's
+		if int(st.trains[id].owner) == fid and String(st.trains[id].get("kind", "")) != "maglev":   # those are Maglev13.page's
 			out.trains.append(Trains13.row(w, st.trains[id]))
 	for id in sorted(st.lifts):
 		if int(st.lifts[id].owner) == fid:
@@ -870,7 +870,7 @@ static func check(w: SimWorld) -> Array[String]:
 			errors.append("Train %d is in link %d and at bunker %d." % [int(id), int(t.lk), int(t.at)])
 		if int(t.lk) >= 0 and int(st.tracks.get(int(t.lk), {}).get("lock", -1)) != int(id):
 			errors.append("Train %d is in link %d without its lock." % [int(id), int(t.lk)])
-		if int(t.home) >= 0 and String(t.kind) != "maglev":   # a terminal keeps more than one train: MagTrains13.check
+		if int(t.home) >= 0 and String(t.get("kind", "")) != "maglev":   # a terminal keeps more than one train: MagTrains13.check
 			if at_home.has(int(t.home)):
 				errors.append("Two trains call station %d home." % int(t.home))
 			at_home[int(t.home)] = int(id)

@@ -428,8 +428,8 @@ func test_the_hall_is_counted_once_and_lost_once() -> void:
 			check_eq(w.preview_command(_order("maglev13_build", e, {"floor_id": int(floor.id)})), "", "built anew in its place")
 		else:
 			w.destroy(int(e.id), "test", 1)
-			evs = _run(w, 21)
-			evs.append_array(w.events)
+			evs = w.events.duplicate()   # the next tick clears them
+			evs.append_array(_run(w, 21))
 		check(Maglev13.terminal(w, int(e.id)).is_empty(), "%s: the terminal is gone" % how)
 		check(not w.entities.has(int(tank.id)) and Maglev13.riders(w).is_empty(), "%s: the vehicle died with it" % how)
 		check_eq(evs.filter(func(ev): return ev.type == "EntityDestroyed" and int(ev.id) == int(tank.id)).size(), 1, "%s: the vehicle's loss is told and counted once" % how)
@@ -481,7 +481,8 @@ func test_the_railway_leaves_a_maglev_train_alone() -> void:
 		check_eq([Trains13.vehicles_of(t).size(), Rail13.riders(w).size()], [1, 1], "its vehicle is counted once")
 		check_eq(Rail13.page(w, 0).trains, [], "not on the Rail page")
 		check_eq(SimWorld.Network13.Attacks13._trains_at(w, int(f[1].id), false), [], "raiders at the station do not find it there")
-		check_eq(w.preview_command({"type": "rail13_order", "issuer": 0, "train_id": int(t.id), "order": "scrap"}), "Not built yet.", "its orders are the maglev's")
+		check_eq(w.preview_command({"type": "rail13_order", "issuer": 0, "train_id": int(t.id), "order": "scrap"}),
+			Maglev13.MagTrains13.order_error(w, {"type": "rail13_order", "issuer": 0, "train_id": int(t.id), "order": "scrap"}), "its orders are the maglev's")
 		check_eq(w.preview_command({"type": "network13_clear_module", "issuer": 0, "building_id": int(f[1].id), "floor_id": int(Maglev13.terminal(w, int(f[1].id)).floor_id)}),
 			"A train stands in the maglev terminal or is on its way to it.", "its terminal is not cleared")
 		check_eq(int(Trains13.pose(w, t).v), 0, "pose() gives its speed")
@@ -525,11 +526,10 @@ func test_broken_shapes_are_refused_before_anything_reads_them() -> void:
 	check_eq(w.preview_command({"type": "rail13_lay", "issuer": 0, "link_id": f[3], "kind": 4}), NOT_VALID, "a kind that is no word")
 
 
-func test_orders_of_the_next_jobs_say_so() -> void:
+func test_orders_to_a_bunker_without_a_terminal() -> void:
 	var f := _line()
 	var bare: Dictionary = _bunkers(f[0], 3)[2]
 	for cmd in _every_order(f[1], f[3]).slice(2):
-		check_eq(f[0].preview_command(cmd), "Not built yet.", cmd.type)
 		if not cmd.type in ["maglev13_layout", "maglev13_order"]:
 			check_eq(f[0].preview_command(cmd.merged({"building_id": int(bare.id)}, true)), "Build the maglev terminal first.", cmd.type + " without a terminal")
 

@@ -200,7 +200,7 @@ static func _track_card(w: SimWorld, fid: int, link_id: int) -> Dictionary:
 			{"cmd": {"type": "rail13_lay", "link_id": link_id, "bunker_id": int(b)}}))
 	for id in Rail13.sorted(w.sys_state.rail13.trains):
 		var t: Dictionary = w.sys_state.rail13.trains[id]
-		if int(t.lk) == link_id and int(t.owner) == fid and String(t.kind) != "maglev":
+		if int(t.lk) == link_id and int(t.owner) == fid and String(t.get("kind", "")) != "maglev":
 			out.append(_b(String(t.name), first_line(train_words(w, t)), "The train in this link.", _go("train", int(id))))
 	return {"title": "TRACK  ·  %s" % link_words(w, link_id), "lines": lines, "buttons": out.slice(0, PER_PAGE)}
 

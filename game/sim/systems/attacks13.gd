@@ -116,7 +116,7 @@ static func _take(w: SimWorld, train_id: int, by: int) -> void:
 # ---------------------------------------------------------------- stations and hubs
 static func _trains_at(w: SimWorld, bunker: int, hub: bool) -> Array:
 	var trains: Dictionary = Rail13.state(w).trains
-	return Rail13.sorted(trains).filter(func(id): return String(trains[id].kind) != "maglev" and int(trains[id].lk) < 0 and int(trains[id].at) == bunker and (String(trains[id].berth) == "hub") == hub)
+	return Rail13.sorted(trains).filter(func(id): return String(trains[id].get("kind", "")) != "maglev" and int(trains[id].lk) < 0 and int(trains[id].at) == bunker and (String(trains[id].berth) == "hub") == hub)
 
 
 static func _node(w: SimWorld, rec: Dictionary, hub: bool) -> void:
@@ -168,7 +168,7 @@ static func wreck(w: SimWorld, bunker: int, hub: bool, by: int) -> void:
 	else:
 		for id in Rail13.sorted(st.trains):
 			var train: Dictionary = st.trains[id]
-			if String(train.kind) == "maglev":   # slice 9: it calls the terminal home
+			if String(train.get("kind", "")) == "maglev":   # slice 9: it calls the terminal home
 				continue
 			if int(train.home) == bunker:
 				train.home = -1
